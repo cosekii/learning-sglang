@@ -259,7 +259,7 @@ $$y_{(0)}=y_{(1)}=17+53=70$$
 
 ### 边界与出处
 
-这些数字是为了看清切分和归约而构造的，不是 Qwen3-Omni 实测。第 7 步才讲请求怎样送到各个 rank，本步不画这段投递过程。
+这些数字是为了看清切分和归约而构造的，不是 Qwen3-Omni 实测。第 8 步才讲请求怎样送到各个 rank，本步不画这段投递过程。
 
 以下来源位于 sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f15da0e<wbr>85d1dbdee3bfe6ffc7cbc84</code>，另有其固定的 SGLang 版本：
 
@@ -331,7 +331,7 @@ $$y_{(0)}=y_{(1)}=[17,23]$$
 
 ### 边界与出处
 
-这些数字是为了看清输出切分和收集而构造的，不是 Qwen3-Omni 实测。collective 和第 4 步一样留在同一个 TP 副本内。第 6 步讲 false 分支，第 7 步才讲请求怎样送到各个 rank，本步不画这段投递过程。
+这些数字是为了看清输出切分和收集而构造的，不是 Qwen3-Omni 实测。collective 和第 4 步一样留在同一个 TP 副本内。第 6 步讲 false 分支，第 8 步才讲请求怎样送到各个 rank，本步不画这段投递过程。
 
 以下来源位于 sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f15da0e<wbr>85d1dbdee3bfe6ffc7cbc84</code>，另有其固定的 SGLang 版本：
 
@@ -414,9 +414,79 @@ true 分支还原一个进程的完整输出清单。false 分支在每个进程
 
 ### 接下来
 
-下一步把两个 TP 进程叫作 rank 0 和 rank 1，再展示请求 A 怎样经 leader 和内部工作队列到达两个 rank。
+下一步复制一个 TP2 stage，看四个 GPU 编号怎样组成两个完整的 TP 组，再检查组内重复编号怎样被拒绝。
 
-## 第 7 步 · 一个 stage 用上两张 GPU
+## 第 7 步 · 每个 TP 副本各拿一组 GPU
+
+> **一句话：** `num_replicas = 2`、`tp_size = 2` 时，`replica_devices = [0, 1, 2, 3]` 分成 `r0: [0, 1]` 和 `r1: [2, 3]`；另一个输入在 `r0` 里重复写 GPU 0，校验会拒绝。
+
+### 图上是什么
+
+- 通过例面板跟随公开的整组 TP 副本单测，被拒例面板跟随另一个公开拒绝单测。它们是两份输入，不是同一次启动的两个状态。手机上下排列，桌面左右排列。
+- `replica_devices` 按副本顺序列出 GPU 编号。每个副本都需要一个完整的 TP 组，本例每组有两个 TP 进程。前两个编号归 `r0`，后两个归 `r1`。
+- 五个停驻相位依次形成记录：配置、`r0: [0, 1]`、`r1: [2, 3]`、通过校验的展开结果，最后出现另一份被拒输入。
+- 蓝卡是配置里的 GPU 组，橙色表示通过校验后展开的 worker 进程，红色标出被拒 `r0` 组里的重复编号。每种颜色和图例都只随对应对象出现。
+- 通过例展开成 `thinker@r0` 和 `thinker@r1` 两个逻辑 stage 实例。每个实例的 `tp_size = 2`，所以完整布局可推出四个 worker 进程。公开 fixture 检查两份展开记录及 GPU 分组，worker 数量则由下面的进程规格和 spawn 代码推出。图中不启动这些进程，也不启动模型。
+- 被拒例的 `r0: [0, 0]` 让同一 TP 组的两个进程使用同一张 GPU，配置校验在展开副本前报错。另一组 `r1: [2, 3]` 不能消除这个错误。
+
+### 公式
+
+$$R=2,\qquad T=2,\qquad D=R\times T=4$$
+
+输入列表为 $d$，副本编号为 $r$：
+
+$$G_r=(d_{rT},\ldots,d_{rT+T-1}),\qquad |G_r|=T$$
+
+$$P=R\times T$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $R$ | 整进程副本数 | stage 上的 `num_replicas = 2` |
+| $T$ | 一个副本里的 TP 进程数 | stage 上的 `tp_size = 2` |
+| $D$ | `replica_devices` 需要的项数 | 两幅图各有四项 |
+| $d$ | 按副本顺序排列的 GPU 编号 | `[0, 1, 2, 3]` 和 `[0, 0, 2, 3]` |
+| $G_r$ | 分给副本 $r$ 的 GPU 组 | 每幅图的两张分组卡 |
+| $P$ | TP 展开后推出的 worker 进程数 | 通过例为四个 |
+
+### 代入图上的数
+
+通过例得到：
+
+$$G_0=(0,1),\qquad G_1=(2,3)$$
+
+$$D=2\times2=4,\qquad P=2\times2=4$$
+
+被拒例得到：
+
+$$G_0=(0,0),\qquad |\{0,0\}|=1\ne2=T$$
+
+所以第二份输入没有通过组内唯一性检查。两份输入都有四项，列表长度正确仍不能保证分组有效。
+
+### 实现怎样分组和检查
+
+`resolve_replica_devices` 先算 `expected = num_replicas × tp_size`，把平铺列表按 `tp_size` 连续切成几组，再检查组内编号是否唯一。随后 `expand_replica_stages` 为每个副本选取对应的一组。对于 TP stage，`replica_stage_gpu` 保留整组编号，不只取一个。
+
+每份展开后的 TP stage 记录，由 `mp_runner` 为每个 TP rank 生成一个 `StageWorkerProcessSpec`。`StageGroup.spawn` 再为每个 spec 启动一个 worker 进程，所以最小完整布局可推出 $2\times2=4$ 个 worker 进程。公开 fixture 没有启动这些进程。
+
+唯一性检查只看同一个 TP 副本内部。它本身不禁止不同副本共用一张 GPU，也不代替后续的 placement、可见设备、显存或启动检查。这些后续检查**不在本步展开**。
+
+### 边界与出处
+
+以下来源位于 sglang-omni<br><code>origin/<wbr>main@<wbr>48ee40b2563492de95<wbr>efc952a0c7470db087d8a9</code>：
+
+- [数量要求、连续分组和逐副本唯一性检查：<code>sglang_omni/config/<wbr>topology.py:237-289</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/sglang_omni/config/topology.py#L237-L289)。
+- [选择每个副本的设备组，并保留完整 TP 列表：<code>sglang_omni/pipeline/<wbr>replicas.py:214-230,251-268</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/sglang_omni/pipeline/replicas.py#L214-L230)。
+- [每个 TP rank 一个进程规格：<code>sglang_omni/pipeline/<wbr>mp_runner.py:219-242</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/sglang_omni/pipeline/mp_runner.py#L219-L242)；[每个规格启动一个 worker 进程：<code>sglang_omni/pipeline/<wbr>stage_workers.py:422-477</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/sglang_omni/pipeline/stage_workers.py#L422-L477)。
+- [组内重复的拒绝例：<code>tests/unit_test/pipeline/<wbr>test_replicas.py:115-130</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/tests/unit_test/pipeline/test_replicas.py#L115-L130)。
+- [整组展开的通过例及 GPU 分组：<code>tests/unit_test/pipeline/<wbr>test_replicas.py:216-228</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/tests/unit_test/pipeline/test_replicas.py#L216-L228)。
+
+公开测试只经过阅读，没有在本机运行。本步没有运行模型或 GPU。
+
+### 接下来
+
+下一步回到一个 TP 组，看哪个 rank 接收请求 A、哪个 rank 读取内部工作队列，以及哪个 rank 和其他 stage 收发。
+
+## 第 8 步 · 一个 stage 用上两张 GPU
 
 > **一句话：** `thinker` 仍是一个逻辑 stage。rank 0 接收请求 A，经内部工作队列把活交给 rank 1；两个 rank 各用一张 GPU 一起算，只有 rank 0 和其他 stage 收发。
 

@@ -259,7 +259,7 @@ The topology guide places cooperating TP ranks inside each replica and keeps TP 
 
 ### Scope and sources
 
-The numbers are constructed to make the partitioning and reduction visible. They are not a Qwen3-Omni measurement. Step 7 covers request delivery to the ranks; this step does not draw that delivery.
+The numbers are constructed to make the partitioning and reduction visible. They are not a Qwen3-Omni measurement. Step 8 covers request delivery to the ranks; this step does not draw that delivery.
 
 Sources on sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f15da0e<wbr>85d1dbdee3bfe6ffc7cbc84</code>, plus its pinned SGLang version:
 
@@ -331,7 +331,7 @@ With `gather_output = false`, each process returns only its local answer. Step 6
 
 ### Scope and sources
 
-The numbers are constructed to make output partitioning and gathering visible. They are not a Qwen3-Omni measurement. The collective stays inside one TP replica, as in Step 4. Step 6 covers the false branch; Step 7 covers request delivery to the ranks. This step does not draw that delivery.
+The numbers are constructed to make output partitioning and gathering visible. They are not a Qwen3-Omni measurement. The collective stays inside one TP replica, as in Step 4. Step 6 covers the false branch; Step 8 covers request delivery to the ranks. This step does not draw that delivery.
 
 Sources on sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f15da0e<wbr>85d1dbdee3bfe6ffc7cbc84</code>, plus its pinned SGLang version:
 
@@ -414,9 +414,79 @@ In SGLang `v0.5.23` (commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90<
 
 ### Next
 
-The next step names the two TP processes rank 0 and rank 1, then shows how request A reaches both through the leader and its internal work queue.
+The next step makes two replicas of a TP2 stage. It shows how four GPU ids form two complete TP pairs, then rejects a repeated id inside one pair.
 
-## Step 7 · One stage uses two GPUs
+## Step 7 · Give each TP replica a complete GPU pair
+
+> **In one sentence:** With `num_replicas = 2` and `tp_size = 2`, `replica_devices = [0, 1, 2, 3]` becomes `r0: [0, 1]` and `r1: [2, 3]`; a separate input repeats GPU 0 inside `r0` and fails validation.
+
+### What the picture shows
+
+- The accepted panel follows the public whole-rank-group test. The separate rejected panel follows the public rejection test. They are two inputs, not two states of one launch. On phones the panels stack; on desktop they sit side by side.
+- `replica_devices` lists GPU ids in replica order. Each replica needs one complete TP group, and this example has two TP processes per group. The first two ids belong to `r0`; the next two belong to `r1`.
+- Five held phases form the records. The configuration appears first, then `r0: [0, 1]`, `r1: [2, 3]`, and the accepted expansion. The last phase reveals the separate rejected input.
+- Blue cards hold configured GPU groups. Orange marks the accepted expansion into worker processes. Red marks the duplicate inside the rejected `r0` group. Each colour and its legend appear only when a matching object is visible.
+- The accepted example expands to two logical stage instances, `thinker@r0` and `thinker@r1`. Each instance has `tp_size = 2`, so the complete layout has a derived count of four worker processes. The public fixture checks the two expanded stage records and their GPU pairs; the worker-count derivation comes from the process-spec and spawn code below. The slide does not start those processes or a model.
+- The rejected example has `r0: [0, 0]`. Its two TP processes would use the same GPU inside one TP group, so configuration validation raises before replica expansion. The other group, `r1: [2, 3]`, does not repair that error.
+
+### Formula
+
+$$R=2,\qquad T=2,\qquad D=R\times T=4$$
+
+For an input list $d$ and replica index $r$:
+
+$$G_r=(d_{rT},\ldots,d_{rT+T-1}),\qquad |G_r|=T$$
+
+$$P=R\times T$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $R$ | Whole-process replica count | `num_replicas = 2` on the stage |
+| $T$ | TP processes in one replica | `tp_size = 2` on the stage |
+| $D$ | Required entries in `replica_devices` | Four entries on both input panels |
+| $d$ | GPU ids in replica order | `[0, 1, 2, 3]` and `[0, 0, 2, 3]` |
+| $G_r$ | GPU group assigned to replica $r$ | Two cards per panel |
+| $P$ | Derived worker processes after TP expansion | Four in the accepted example |
+
+### The numbers on the stage
+
+The accepted input gives:
+
+$$G_0=(0,1),\qquad G_1=(2,3)$$
+
+$$D=2\times2=4,\qquad P=2\times2=4$$
+
+The rejected input gives:
+
+$$G_0=(0,0),\qquad |\{0,0\}|=1\ne2=T$$
+
+The within-group uniqueness rule therefore rejects the second input. Both inputs have the required four list entries; length alone does not make the second input valid.
+
+### How the implementation groups and checks devices
+
+`resolve_replica_devices` computes `expected = num_replicas × tp_size`, slices the flat list into consecutive groups of length `tp_size`, and checks uniqueness within each group. `expand_replica_stages` then selects the group for each replica. For a TP stage, `replica_stage_gpu` retains the whole device list instead of selecting one id.
+
+For each expanded TP stage record, `mp_runner` builds one `StageWorkerProcessSpec` per TP rank. `StageGroup.spawn` starts one worker process per spec. The complete minimal layout therefore has a derived count of $2\times2=4$ worker processes; the public fixture does not launch them.
+
+This uniqueness check is local to one TP replica. It does not by itself forbid two different replicas from sharing a GPU, and it does not replace later placement, visible-device, memory, or startup checks. Those checks are **not expanded in this deep dive**.
+
+### Scope and sources
+
+Sources on sglang-omni<br><code>origin/<wbr>main@<wbr>48ee40b2563492de95<wbr>efc952a0c7470db087d8a9</code>:
+
+- [Required count, consecutive slicing, and per-replica uniqueness: <code>sglang_omni/config/<wbr>topology.py:237-289</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/sglang_omni/config/topology.py#L237-L289).
+- [Selecting each replica's device group and preserving the full TP list: <code>sglang_omni/pipeline/<wbr>replicas.py:214-230,251-268</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/sglang_omni/pipeline/replicas.py#L214-L230).
+- [One process spec per TP rank: <code>sglang_omni/pipeline/<wbr>mp_runner.py:219-242</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/sglang_omni/pipeline/mp_runner.py#L219-L242); [one spawned worker process per spec: <code>sglang_omni/pipeline/<wbr>stage_workers.py:422-477</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/sglang_omni/pipeline/stage_workers.py#L422-L477).
+- [The rejected duplicate fixture: <code>tests/unit_test/pipeline/<wbr>test_replicas.py:115-130</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/tests/unit_test/pipeline/test_replicas.py#L115-L130).
+- [The accepted whole-rank-group fixture and its expanded GPU pairs: <code>tests/unit_test/pipeline/<wbr>test_replicas.py:216-228</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/tests/unit_test/pipeline/test_replicas.py#L216-L228).
+
+The public tests were read, not run. No model or GPU ran for this step.
+
+### Next
+
+The next step returns to one TP group and shows which rank accepts request A, which rank reads the internal work queue, and which rank talks to other stages.
+
+## Step 8 · One stage uses two GPUs
 
 > **In one line:** `thinker` remains one logical stage. Rank 0 leads request A through an internal work queue to rank 1, both ranks compute on their own GPU, and only rank 0 talks to other stages.
 

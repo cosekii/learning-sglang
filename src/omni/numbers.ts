@@ -306,6 +306,27 @@ export const TP_COLUMN_EXAMPLE_PARTITIONS = TP_EXAMPLE_GPU_IDS.map((rank) => {
   return { rank, weights, products, output: TP_COLUMN_EXAMPLE_OUTPUTS[rank] };
 });
 
+// The public whole-rank-group replica fixture in tests/unit_test/pipeline/test_replicas.py.
+export const TP_REPLICA_EXAMPLE_REPLICA_COUNT = 2;
+export const TP_REPLICA_EXAMPLE_DEVICES = [0, 1, 2, 3] as const;
+export const TP_REPLICA_EXAMPLE_DEVICE_COUNT = TP_REPLICA_EXAMPLE_REPLICA_COUNT * TP_EXAMPLE_SIZE;
+export const TP_REPLICA_EXAMPLE_GROUPS = Array.from({ length: TP_REPLICA_EXAMPLE_REPLICA_COUNT }, (_, replica) =>
+  TP_REPLICA_EXAMPLE_DEVICES.slice(replica * TP_EXAMPLE_SIZE, (replica + 1) * TP_EXAMPLE_SIZE),
+);
+export const TP_REPLICA_DUPLICATE_DEVICES = [0, 0, 2, 3] as const;
+export const TP_REPLICA_DUPLICATE_GROUPS = Array.from({ length: TP_REPLICA_EXAMPLE_REPLICA_COUNT }, (_, replica) =>
+  TP_REPLICA_DUPLICATE_DEVICES.slice(replica * TP_EXAMPLE_SIZE, (replica + 1) * TP_EXAMPLE_SIZE),
+);
+if (TP_REPLICA_EXAMPLE_DEVICES.length !== TP_REPLICA_EXAMPLE_DEVICE_COUNT) {
+  throw new Error('TP replica device count must equal replicas × tp_size');
+}
+if (TP_REPLICA_EXAMPLE_GROUPS.flat().join(',') !== TP_REPLICA_EXAMPLE_DEVICES.join(',')) {
+  throw new Error('TP replica grouping must preserve device order');
+}
+if (new Set(TP_REPLICA_DUPLICATE_GROUPS[0]).size === TP_EXAMPLE_SIZE) {
+  throw new Error('The rejected TP replica example must repeat a GPU inside replica 0');
+}
+
 // A fresh round-robin counter and two talker_ar replicas; requests arrive in order.
 export const REQUEST_BINDING_PROCESS_NAME = 'talker_ar';
 export const REQUEST_BINDING_REPLICA_COUNT = 2;

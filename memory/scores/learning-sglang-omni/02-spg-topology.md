@@ -80,3 +80,14 @@
 - Step 1 双语 MDX 与 deep 将泛指的「容量」收窄为 **codec 状态容量**，不再让读者把 `codec_state_slots = 64` 误读成部署请求容量。Step 3 将 `TP cost rule` 改为 `TP cost example`，明确引用的是构造计时例子；桌面脚注恢复「每个 GPU 都算同一个请求，不是各算不同请求」，手机用短句保留同一对比。
 - build（73 页）、全章 readability、deep-check、zh-check、英中三宽度 mobile、中文逐步字号门和双次 transcript 全过；transcript **1,224 词**，SHA-256 `be434a8335c748a188e763cb3795e0299e00dcfab681cc68ad714b7e6f69339f`。Step 1／3 定向复跑合计 **66 相位 + 6 deep、0 failures**；独立 `explore` 对三处补正终审 **PASS**。分数不变，Omni-72 继续 queued，不自行核销。
 - 审计清理改为隔离启动时捕获的唯一 Chrome profile，正常 `browser.close()` 后再按该 profile 兜底终止并删除；最终单步复跑只清理 `cdp-jQxJvU`，不再扫入并行检查创建的 profile。先前确认的残留 `cdp-S9ybWn` 已停止并删除。
+
+## 新第 7 步：TP 副本的 GPU 分组（2026-12-07）
+
+| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 冷读者洞数 | 最差的两条 | 日期 |
+|---|---:|---|---:|---:|---|---|
+| 7 | 12 | 四个 GPU 编号分成 `[0,1]` 和 `[2,3]` 两组；同组写成 `[0,0]` 会被拒绝。 | 24 | 0 | — | 2026-12-07 |
+
+- 本步插在 TP 计算与请求投递之间，原第 7 步顺延为第 8 步。`replica_devices = [0,1,2,3]` 按列表顺序分成两个 TP 组；另一份公开输入 `[0,0,2,3]` 在 `r0` 内重复 GPU 0，配置校验在展开前拒绝。四个 worker 进程是 `2 replicas × tp_size 2` 的推导值，不声称公开 fixture 启动了进程。
+- 独立 general reviewer 首轮 **NO-GO（11/12、18/24）**，指出旧接缝、TP/OS 未定义、蓝色图例早于对象、中文相邻编号的歧义和 worker 数量出处缺环。次轮 **NO-GO（11/12、23/24）**，只剩 Step 6 提前使用 TP。最终 **GO（12/12、24/24、内容洞／最终显示洞 0/0）**。冷读范围为 `sequential: all previous ready chapters + current transcript`；这是作者复核材料，不是协调 verdict，Omni-73 不自行关闭。
+- 最终 build 104 页；transcript 连续两次均为 8 步、0 flags，SHA-256 均为 `6bb257ebb278bfd45401e55ae2b7a54742e6d9f25a7c67a8a6095019820476f0`；readability 8 步 0 机械问题，deep-check、zh-check、英文章级与中文 Step 7 的三宽度 mobile 全过。矩阵 **14 entries、30 舞台＋8 drawer 状态、24 次机制转变、0 failures**，最低可见 SVG **10.760416666666666 CSS px**；中文 390 px 的 caption 与 controls 留在首屏预算内。动画 census **M=1、S=0、F=0、X=0**。
+- 证据 `.bot/out/omni73-tp-replica-devices-audit/report.json` 与同目录 PNG。当前模型不能读取 PNG，未目检，不声称视觉通过；未执行 reduced-motion 浏览器案例，终态链由组件分支与最终相位 DOM 复核。未运行上游公开 Python 测试、真实模型、GPU、CI、辅助技术、实际儿童冷读或主人最终验收。
