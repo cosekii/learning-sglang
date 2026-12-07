@@ -10174,3 +10174,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：组件、双语 deep、MDX、重生成的 transcript、本报告随 `[d]` 跟进提交推 `origin/tutorials`；矩阵脚本与 `report.json` 留在 `.bot/out`（不入库）。dev server 关闭，临时 Vite 缓存与配置删除。
 
 **本轮总结（≤5 行）**：lane d 跟进 Voxt-90 两点：半截文件保留完整时间戳 `07,850`，只截文字，矩阵新增 phase 1 重建 96 字节成功文件并断言 phase 2 是其真前缀（8 个 Step 9 组合 bytes=96、prefix=true）；“失败就写警告行”收窄为识别／socket 请求失败，写盘失败发生在 hook 之后，舞台、ARIA、双语 deep、MDX、transcript 同步。build 101、transcript 11 步 0 flags、zh-check all clear、deep-check ok、readability 0、全章与中文 Step 9/10 mobile no breaks、矩阵 32 states/204 checks 0 failures。PNG 未目检，视觉留复审。
+
+---
+
+## 2026-12-06 23:59 PST · lane d · Voxt-90 二次复审：警告只限收下的请求，Step 9 三次运行分开
+
+- **复审发现 1（拨号失败没有应用日志）**：`net.Dial` 失败在任何服务端处理之前返回（`Voxt/internal/fileasr/socket.go:141-143`），命令自己打印 `Voxt is not running…` 后退出（`Voxt/transcribe_cli.go:82-85`），服务端 `Done` 不会跑（`socket.go:99-101`），所以没有应用日志行。舞台 Step 10（桌面／手机）、ARIA、双语 deep、MDX 全部改成“**Voxt 收下请求后**，识别失败或数据流断开才多一行警告”；deep Step 10 新增拨号失败反例，明确这条警告只覆盖运行中的应用收下的请求。手机长句拆三行，避免与第一条陈述和 loop 徽标重叠。
+- **复审发现 2（互斥结果被画成一次运行）**：Step 9 现在标题为 `THREE RUNS · ONE TALK.SRT` / `三次运行 · 同一个 talk.srt`；文件卡和记录卡都按相位标 `RUN A/B/C · talk.srt` 与 `RUN A/B/C · RECORD`（中文 `运行 A/B/C · …`），caption 写明“三次运行都从同一个 talk.srt 开始，一次识别失败、一次写成新文件、一次写盘失败”。记录卡底行改为 `every run: no history row, no recording`。双语 deep 的 On the stage、Plugging 表把 `left/right` 全改成 run A／run B／run C／run B with `-o -`，并写明三个相位是同一起始文件的三种结果，不是一次命令的顺序；补 run C 的 `96 − 4 = 92 B` 前缀算式。MDX 同步，并声明没有运行真实 Voxt。
+- **矩阵加固与证据订正（`.bot/out/voxt90-file-record-matrix.mjs`）**：Step 9 断言三个 run 身份（A/B/C 的文件卡与记录卡标签，中英各一套）、phase 1 成功文件 96 字节、phase 2 是 92 字节真前缀；相位计数改为 Step 9 三次快照、Step 10 两次，重叠与出舞台检查把 mid（phase 1）算进去。本轮 **16 组合、40 states、284 checks、0 failures**。
+- **门（本次实跑）**：isolated-cache `build` **101 页**；`BOOK=voxt ONLY=10 npm run transcript` **11 步 0 flags**（transcript 已重生成，Step 9 显示 run 标签与完整时间戳 + `See you at no`，Step 10 显示新范围）；`zh-check` **all clear**；`deep-check 10` **ok（11 步）**；`STEP=9`／`STEP=10 readability` **0**；全章 `mobile` 与中文 Step 9／10 `mobile` 在 360／390／430 px **no layout breaks**；`git diff --check` 通过。
+- **证据边界与剩余**：本模型无图像输入，**未目检 PNG**；新截图为 `/tmp/ls-shot-d90c/s9p0.png`、`s9p1.png`、`s9p2.png`、`s10p2.png`。未运行真实 Voxt／模型／音频／CI／辅助技术／全站回归与主人验收。**Voxt-90 不自行关闭**；下一步按指示接 Voxt-91。
+- **提交**：组件、双语 deep、MDX、重生成的 transcript、本报告随 `[d]` 提交推 `origin/tutorials`；矩阵脚本与 `report.json` 留在 `.bot/out`（不入库）。dev server 关闭，临时 Vite 缓存与配置删除。
+
+**本轮总结（≤5 行）**：lane d 二次跟进 Voxt-90：警告行收窄为“Voxt 收下请求后的识别失败或数据流断开”，deep 补拨号失败反例（`socket.go:141-143`、`transcribe_cli.go:82-85`）；Step 9 改成同一文件的 A/B/C 三次独立运行，文件卡与记录卡都按 run 标注，deep 表名同步。矩阵加跑 phase 1、断言 96 B 成功文件与 92 B 真前缀、按 run 校验身份，并计入 mid 的重叠／出舞台检查：40 states、284 checks、0 failures。build 101、transcript 11 步 0 flags、zh-check all clear、deep-check ok、readability 0、全章与中文 Step 9/10 mobile no breaks。PNG 未目检，视觉留复审。
