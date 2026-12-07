@@ -36,20 +36,20 @@
 
 默认在出字前就留一行。第 3 步看那个面怎样长高。
 
-## 第 3 步 · 默认多行面：500 × 76，再长高
+## 第 3 步 · 默认多行面：520 × 76，再长高
 
-> **一句话：** 默认多行设置下，浮窗还没出字就有 500 宽、76 高，之后每行加 16，最多十行。
+> **一句话：** 默认多行设置下，浮窗还没出字就有 520 宽、76 高，之后每行加 16，最多十行。
 
 ### 图上是什么
 
-- **还没出字**时浮窗已经是 500 宽、76 高；它先留一行，第一个字出来时不再跳大小。
+- **还没出字**时浮窗已经是 520 宽、76 高；它先留一行，第一个字出来时不再跳大小。
 - **每多一行**加 16：一行 76，三行 108，十行 220。
 - **超过十行**框就不再长高，文字在框里滚动；第 4 步画这个。
 - **改成单行时**：宽取一行和文字（最多 260）中较宽的一个再加 40；一行还可以加标题、时间、app 名。
 
 ### 代码里
 
-`Overlay.LiveLines` 开着时，`overlay_size.go:170-185` 设 `model.Width = layout.LinesW`（`LinesTextW = 480` 加两边 `LivePadX = 20`，所以 500），`model.Height = layout.LinesHeight(textHeight)`；没有文字或只有提示时用 `LinesHeight(0)`，即 `RowH + LiveGap + max(0, LineH) + 2*LivePadY = 76`（`Voxt/internal/overlay/layout/layout.go:143-148`）。`LinesMax = 10`（`:70-72`）。超过十行不会再长高，文字在框里滚动（第 4 步）。单行那支用 `LiveWidth(row, text) = max(row, min(text, LiveTextW)) + 2*LivePadX`（`layout.go:134-140`）。
+`Overlay.LiveLines` 开着时，`overlay_size.go:170-185` 设 `model.Width = layout.LinesW`（`LinesTextW = 480` 加两边 `LivePadX = 20`，所以 520），`model.Height = layout.LinesHeight(textHeight)`；没有文字或只有提示时用 `LinesHeight(0)`，即 `RowH + LiveGap + max(0, LineH) + 2*LivePadY = 76`（`Voxt/internal/overlay/layout/layout.go:143-148`）。`LinesMax = 10`（`:70-72`）。超过十行不会再长高，文字在框里滚动（第 4 步）。单行那支用 `LiveWidth(row, text) = max(row, min(text, LiveTextW)) + 2*LivePadX`（`layout.go:134-140`）。
 
 ### 接下来
 

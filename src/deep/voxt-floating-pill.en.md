@@ -36,20 +36,20 @@ The geometry is in `Voxt/internal/overlay/layout/layout.go`: `IconSlot = 16`, `G
 
 The default reserves a line before any word. Step 3 shows that face and how it grows.
 
-## Step 3 · The default multi-line face: 500 × 76, then grows
+## Step 3 · The default multi-line face: 520 × 76, then grows
 
-> **In one line:** With the default multi-line setting the pill is 500 wide and 76 tall before words, and grows 16 a line up to ten lines.
+> **In one line:** With the default multi-line setting the pill is 520 wide and 76 tall before words, and grows 16 a line up to ten lines.
 
 ### On the stage
 
-- **Before any word** the face is already 500 wide and 76 tall; it reserves one line so the first word does not resize it.
+- **Before any word** the face is already 520 wide and 76 tall; it reserves one line so the first word does not resize it.
 - **Each added line** adds 16: 76 for one line, 108 for three, 220 for ten.
 - **Past ten lines** the box stops growing and the text scrolls inside it; Step 4 draws that.
 - **Single line instead:** the width is the wider of the row and the text (at most 260) plus 40; the row can add title, time and app name.
 
 ### In code
 
-With `Overlay.LiveLines` true, `overlay_size.go:170-185` sets `model.Width = layout.LinesW` (`LinesTextW = 480` plus two `LivePadX = 20`, so 500) and `model.Height = layout.LinesHeight(textHeight)`; with no text or a hint it uses `LinesHeight(0)`, which is `RowH + LiveGap + max(0, LineH) + 2*LivePadY = 76` (`Voxt/internal/overlay/layout/layout.go:143-148`). `LinesMax = 10` (`:70-72`). Text past ten lines does not make it taller; it scrolls inside the box (Step 4). The single-line branch uses `LiveWidth(row, text) = max(row, min(text, LiveTextW)) + 2*LivePadX` (`layout.go:134-140`).
+With `Overlay.LiveLines` true, `overlay_size.go:170-185` sets `model.Width = layout.LinesW` (`LinesTextW = 480` plus two `LivePadX = 20`, so 520) and `model.Height = layout.LinesHeight(textHeight)`; with no text or a hint it uses `LinesHeight(0)`, which is `RowH + LiveGap + max(0, LineH) + 2*LivePadY = 76` (`Voxt/internal/overlay/layout/layout.go:143-148`). `LinesMax = 10` (`:70-72`). Text past ten lines does not make it taller; it scrolls inside the box (Step 4). The single-line branch uses `LiveWidth(row, text) = max(row, min(text, LiveTextW)) + 2*LivePadX` (`layout.go:134-140`).
 
 ### Next
 

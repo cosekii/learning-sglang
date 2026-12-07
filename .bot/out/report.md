@@ -10250,3 +10250,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 
 **本轮总结（≤5 行）**：lane d 修 Voxt-92：Ch.23 Step 3 多行浮窗高度公式改为 `28 + 8 + max(lines,1) × 16 + 12 + 12`，首相的 1 就是预留行，四个可见相位求值为 76／76／108／220，框高同源。逐相矩阵 6 组合、24 states、224 assertions、0 failures，旧公式首相会在 left 60≠76 处失败。build 101、transcript 7 步 0 flags、全章与中文 Step 3 三宽度 mobile no breaks、zh-check all clear、deep-check ok、readability 0、diff check 通过。PNG 未目检，视觉留复审；Voxt-92 保持开放。
 
+---
+
+## 2026-12-07 01:07 PST · lane d · Voxt-92 复审跟进：宽度 500 → 520，报告 EOF 空行清理
+
+- **复审发现 1（Step 3 宽度错）**：`VOXT_PILL_LINES_W = 480 + 2 × 20 = 520`（`src/voxt/numbers.ts:819-820`），pinned `layout.go:70-71` 同式，`overlay_size.go:184` 设 `model.Width = layout.LinesW`。舞台却写 500：组件 caption／ARIA／Step 3 标题／手机公式共 6 处，MDX 第 20／43 行，双语 deep 第 39／41／45／52 行，deep 还把 480＋两个 20 算成 500。
+- **改法**：组件里 500 全部改为从 `VOXT_PILL_LINES_W` 推导（caption、ARIA 用模板串，标题与手机公式直接用常量）；Step 4 滚动条偏移改为 `VOXT_PILL_LINES_W - VOXT_PILL_LIVE_PAD_X`（仍离右边 20，几何不变）。MDX 与双语 deep 全部改 520，并把“480 加两个 20，所以 520”写对。重新生成 `transcript/voxt/floating-pill.md`。
+- **复审发现 2（报告 EOF 空行）**：上一提交的 `report.md` 以两个换行结束，`git diff --check HEAD^ HEAD` 报 `new blank line at EOF`，与上一节“diff check 通过”矛盾。已把文件尾规范为单个换行；本提交内容对 `git diff HEAD --check` 通过（等价于提交后的 `HEAD^ HEAD` 检查）。
+- **矩阵扩展（`.bot/out/voxt92-formula-matrix.mjs`）**：新增 `EXPECT_W = 480 + 20 + 20 = 520`；桌面每相断言框 rect 宽 520、标题含 `520 × 76`；手机断言公式宽 520。**6 组合、24 states、256 assertions、0 failures**；旧 500 会在宽度断言处失败（负控）。`report.json` 同目录。
+- **门（本树 4326 dev，实跑）**：build **101 页**；`BOOK=voxt ONLY=23 transcript` **7 步 0 flags**（Step 3 现为 520）；全章与 `STEP=3 LANG=zh` mobile 在 360／390／430 px **no layout breaks**；`zh-check 23` all clear；`deep-check 23` ok（7 步）；`STEP=3 readability` 0；`git diff HEAD --check` 通过。
+- **证据边界与剩余**：PNG 未目检；本模型无图像输入。未运行真实 Voxt／模型／音频／CI／辅助技术／全站回归与主人验收。**Voxt-92 不自行关闭。**
+- **提交**：组件、MDX、双语 deep、重生成的 transcript、本报告同一提交 `[d] Fix the Voxt Ch.23 Step 3 width to 520 and record it (Voxt-92)`，推 `origin/tutorials`；矩阵脚本与 `report.json` 留在 `.bot/out`。
+
+**本轮总结（≤5 行）**：复审两点已修：Ch.23 Step 3 宽度从 500 改为 `LinesTextW 480 + 2 × LivePadX 20 = 520`，组件从 `VOXT_PILL_LINES_W` 推导，MDX、双语 deep、transcript 同步；报告末尾多出的空行已去掉，`git diff HEAD --check` 通过。矩阵加宽度断言：6 组合、24 states、256 assertions、0 failures。build 101、transcript 7 步 0 flags、全章与中文 Step 3 mobile no breaks、zh-check、deep-check、readability 全过。PNG 未目检；Voxt-92 保持开放。

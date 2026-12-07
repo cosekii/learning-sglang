@@ -17,7 +17,7 @@ Step 1 follows one `overlayMode` field through its five values (`Voxt/overlay.go
 
 Step 2 is the empty single-line face: `Overlay.LiveLines` off, no text, and a minimal row with no title, time or app name. `IconSlot = 16`, `Gap = 10`, `WaveSlotW = 94`, `RowH = 28`, `PillPadX = 14`, `PillPadY = 10` (`Voxt/internal/overlay/layout/layout.go:41-50`), so `PillW = 148` and `PillH = 48` (`:51-52`); the single-line branch with no text sets exactly those (`Voxt/overlay_size.go:180-183`). The row is wider when it carries the feature title, time, app name or capsules (`recordingPillRow`, `overlay_size.go:45-83`), and with text the width is `max(row, min(text, 260)) + 40`, not a universal 300 cap (`layout.go:129-141`, `overlay_size.go:192-207`). The default `Overlay.LiveLines` is true (`Voxt/internal/settings/settings.go:386`).
 
-Step 3 is the default multi-line face: 500 wide (`LinesW`) and 76 tall before words (`LinesHeight(0)`), growing 16 a line up to `LinesMax = 10` (`Voxt/overlay_size.go:170-185`; `layout.go:143-148`, `:70-72`).
+Step 3 is the default multi-line face: 520 wide (`LinesW`) and 76 tall before words (`LinesHeight(0)`), growing 16 a line up to `LinesMax = 10` (`Voxt/overlay_size.go:170-185`; `layout.go:143-148`, `:70-72`).
 
 Step 4 is the ten-line cap and the scroll (`Voxt/internal/overlay/layout/layout.go:69-72`, `143-148`; `Voxt/overlay_face.go:198-229`). `LinesHeight` caps the measured height at `LinesMax*LineH = 160` px, so the face reaches `28 + 8 + 160 + 24 = 220` and stops; eight lines are 188, ten are 220. `liveLines` keeps the full text in a `ui.Scroll` box with `MaxHeight = LinesMax * LineH`, follows the newest words while `follow` is true, and sets `follow` from whether the last frame sat at the end, so a wheel up stops the follow. Earlier lines stay above the window, and while scrolled up more words keep arriving but the window and thumb stay put. `TestLiveLinesScroll` scrolls up, adds words and asserts the view did not move, then scrolls back and asserts it follows again (`Voxt/live_text_test.go:341-380`; `behavior.md §5.18g`).
 
@@ -40,7 +40,7 @@ Source revision: `sglang-omni origin/main@3ca67c18c90233017d7f6aae9a1d6cd70e2319
 
 第 2 步是空的单行面：`Overlay.LiveLines` 关、没有文字、而且是最小一行（没有标题、时间、app 名）。`IconSlot = 16`、`Gap = 10`、`WaveSlotW = 94`、`RowH = 28`、`PillPadX = 14`、`PillPadY = 10`（`Voxt/internal/overlay/layout/layout.go:41-50`），所以 `PillW = 148`、`PillH = 48`（`:51-52`）；单行无文字那一支正好设这两个（`Voxt/overlay_size.go:180-183`）。一行带功能标题、时间、app 名或胶囊时会更宽（`recordingPillRow`，`overlay_size.go:45-83`）；有文字时宽度是 `max(row, min(text, 260)) + 40`，不是一律 300（`layout.go:129-141`、`overlay_size.go:192-207`）。默认 `Overlay.LiveLines` 是开的（`Voxt/internal/settings/settings.go:386`）。
 
-第 3 步是默认多行面：500 宽（`LinesW`）、出字前 76 高（`LinesHeight(0)`），每行加 16，最多 `LinesMax = 10`（`Voxt/overlay_size.go:170-185`；`layout.go:143-148`、`:70-72`）。
+第 3 步是默认多行面：520 宽（`LinesW`）、出字前 76 高（`LinesHeight(0)`），每行加 16，最多 `LinesMax = 10`（`Voxt/overlay_size.go:170-185`；`layout.go:143-148`、`:70-72`）。
 
 第 4 步是十行上限和滚动（`Voxt/internal/overlay/layout/layout.go:69-72`、`143-148`；`Voxt/overlay_face.go:198-229`）。`LinesHeight` 把量到的高度封顶在 `LinesMax*LineH = 160` 像素，所以面长到 `28 + 8 + 160 + 24 = 220` 就停；八行 188、十行 220。`liveLines` 把全部文字放进一个 `ui.Scroll` 框，`MaxHeight = LinesMax * LineH`，`follow` 为真时跟着最新的字，而 `follow` 由上一帧是否在末尾决定，所以滚轮往上就把跟随停住。前面的行留在窗口上方；翻上去以后新字还会进来，但窗口和滑块不动。`TestLiveLinesScroll` 先往上翻、再补新字，断言视图没有移动，然后滚回末尾，断言又开始跟随（`Voxt/live_text_test.go:341-380`；`behavior.md §5.18g`）。
 

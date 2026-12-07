@@ -53,8 +53,8 @@
     caption: 'An empty single-line pill is 148 wide and 48 tall. The row is icon, gap, waveform, with 14 pad each side.',
     captionZh: '空的单行浮窗宽 148、高 48。一行是图标、间隔、波形，两边各 14 的内边距。',
   }, {
-    caption: 'The default multi-line pill is 500 wide and 76 tall even before words. Text adds 16 a line up to ten lines; past that it scrolls.',
-    captionZh: '默认的多行浮窗还没出字就有 500 宽、76 高。每多一行加 16，最多十行；再多的就在框里滚动。',
+    caption: `The default multi-line pill is ${VOXT_PILL_LINES_W} wide and 76 tall even before words. Text adds 16 a line up to ten lines; past that it scrolls.`,
+    captionZh: `默认的多行浮窗还没出字就有 ${VOXT_PILL_LINES_W} 宽、76 高。每多一行加 16，最多十行；再多的就在框里滚动。`,
   }, {
     caption: 'At most ten lines show while it follows the newest words. Scroll up and new words keep coming, but the view stays put until you return.',
     captionZh: '最多显示十行，并跟着最新的字。往上翻后新字照样进来，窗口停在原处。',
@@ -76,8 +76,8 @@
     en: 'The empty single-line pill builds from its parts: a 16 icon slot, a 10 gap and a 94 waveform slot make 120; two 14 pads make 148 wide. The 28 row plus two 10 pads makes 48 tall. This is the single-line setting with no title, time or app name.',
     zh: '空的单行浮窗由零件搭成：16 的图标槽、10 的间隔、94 的波形槽组成 120；两边各 14 内边距得到宽 148。28 的一行加两个 10 内边距得到高 48。这是单行设置、没有标题、时间或 app 名的情形。',
   }, {
-    en: 'The default multi-line face starts 500 wide and 76 tall before any words, then grows by 16 a line as text arrives: 76, 108, then up to 220 for ten lines; past ten it scrolls. A single-line face instead uses the wider of its row and its text (at most 260) plus 40.',
-    zh: '默认的多行浮窗还没出字就是 500 宽、76 高，随文字每行加 16：76、108，最多十行到 220；超过十行就滚动。单行浮窗则取一行和文字（最多 260）中较宽的一个再加 40。',
+    en: `The default multi-line face starts ${VOXT_PILL_LINES_W} wide and 76 tall before any words, then grows by 16 a line as text arrives: 76, 108, then up to 220 for ten lines; past ten it scrolls. A single-line face instead uses the wider of its row and its text (at most 260) plus 40.`,
+    zh: `默认的多行浮窗还没出字就是 ${VOXT_PILL_LINES_W} 宽、76 高，随文字每行加 16：76、108，最多十行到 220；超过十行就滚动。单行浮窗则取一行和文字（最多 260）中较宽的一个再加 40。`,
   }, {
     en: 'The multi-line pill grows line by line: eight lines make it 188 tall, ten lines make it 220. Past ten lines the height stays 220 and the text scrolls inside the box, following the newest words. Scrolling up moves the window to earlier lines and the thumb up; while scrolled up, new words keep arriving (the total rises) but the window stays put, so the count below the window grows. The earlier lines are kept above the window. Scrolling to the bottom resumes following.',
     zh: '多行浮窗随文字一行行长高：八行 188 高，十行 220 高。超过十行时高度停在 220，文字在框里滚动，跟着最新的字。往上翻时窗口移到前面的行，滚动条滑块也往上；翻上去以后新的字照样进来（总行数增加），但窗口不动，所以窗口下方的行数增加。前面的行留在窗口上方。滚到底部会恢复跟随。',
@@ -292,7 +292,7 @@
         {/if}
 
       {:else if step === 2}
-        <text x={W / 2} y="27" text-anchor="middle" class="title">{t('DEFAULT MULTI-LINE · 500 × 76', '默认多行 · 500 × 76')}</text>
+        <text x={W / 2} y="27" text-anchor="middle" class="title">{t(`DEFAULT MULTI-LINE · ${VOXT_PILL_LINES_W} × ${VOXT_PILL_LIVE_H}`, `默认多行 · ${VOXT_PILL_LINES_W} × ${VOXT_PILL_LIVE_H}`)}</text>
         <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('it reserves a line before any word', '出字前先留一行')}</text>
         {#if !phone}
           {@const lines = phase <= 0 ? 0 : phase === 1 ? 1 : phase === 2 ? 3 : VOXT_PILL_LINES_MAX}
@@ -324,7 +324,7 @@
               <line x1="32" y1={112 + i * VOXT_PILL_LINE_H} x2="268" y2={112 + i * VOXT_PILL_LINE_H} stroke="var(--line)" stroke-width="4" stroke-linecap="round" />
             {/each}
           {/if}
-          <text x={W / 2} y={70 + boxH + 24} text-anchor="middle" class="formula">{phase <= 0 ? `500 × ${VOXT_PILL_LIVE_H}` : `500 × ${boxH}`}</text>
+          <text x={W / 2} y={70 + boxH + 24} text-anchor="middle" class="formula">{phase <= 0 ? `${VOXT_PILL_LINES_W} × ${VOXT_PILL_LIVE_H}` : `${VOXT_PILL_LINES_W} × ${boxH}`}</text>
           {#if phase >= 3}<text x={W / 2} y={70 + boxH + 50} text-anchor="middle" class="detail">{t('up to ten lines', '最多十行')}</text>{/if}
           <text x={W / 2} y={H - 40} text-anchor="middle" class="detail">{t('single-line: max(row, text) + 40', '单行：max(一行, 文字) + 40')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: settings.go; overlay_size.go.', '出处：settings.go；overlay_size.go。')}</text>
@@ -355,8 +355,8 @@
           {#if written > visible}
             {@const thumbH = Math.max(12, trackH * visible / written)}
             {@const thumbY = trackTop + (trackH - thumbH) * ((start - 1) / Math.max(1, written - visible))}
-            <line x1={px + 500} y1={trackTop} x2={px + 500} y2={trackTop + trackH} stroke="var(--line)" stroke-width="3" stroke-linecap="round" />
-            <line x1={px + 500} y1={thumbY} x2={px + 500} y2={thumbY + thumbH} stroke="var(--accent)" stroke-width="4" stroke-linecap="round" />
+            <line x1={px + VOXT_PILL_LINES_W - VOXT_PILL_LIVE_PAD_X} y1={trackTop} x2={px + VOXT_PILL_LINES_W - VOXT_PILL_LIVE_PAD_X} y2={trackTop + trackH} stroke="var(--line)" stroke-width="3" stroke-linecap="round" />
+            <line x1={px + VOXT_PILL_LINES_W - VOXT_PILL_LIVE_PAD_X} y1={thumbY} x2={px + VOXT_PILL_LINES_W - VOXT_PILL_LIVE_PAD_X} y2={thumbY + thumbH} stroke="var(--accent)" stroke-width="4" stroke-linecap="round" />
           {/if}
           <line x1={px - 16} y1={py} x2={px - 16} y2={py + boxH} stroke="var(--muted)" stroke-width="1.5" marker-start="url(#fp-arrow)" marker-end="url(#fp-arrow)" />
           <text x={px - 24} y={py + boxH / 2 + 4} text-anchor="end" class="detail">{boxH}</text>
