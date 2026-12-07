@@ -247,13 +247,14 @@ $$ \text{cue start} = \max(0,\ \text{speech onset} - 300\ \text{ms}),\qquad \tex
 - 上面两条蓝线是第 1 段 0–6.51 s 和第 2 段 6.51–9 s。
 - 桌面写出两句的时间 0–6.51 s 和 6.51–9 s；手机只标 CUE 1 和 CUE 2，不写数字；两边都直接看下面的放大面板。
 - 面板把 6.0–7.0 s 这一秒画成一排柱子。桌面上一个 100 ms 窗口宽 64 像素，手机上宽 26 像素。
-- 一个蓝色窗口按 10 ms 一帧扫过放大后的这一秒，窗口下面的一行读它的 RMS（采样振幅的均方根）。琥珀色窗口记住扫到现在 RMS 最低的那一个，扫到它时读数写出它的 6.45–6.55 s 范围。这段构造波形在 6.45 s 和 6.46 s 一样安静；严格 `<` 保留先到的 6.45 s。
+- 安静窗以外的每一帧都在 800 讲话门限之上，所以这段构造波形凑不满 450 ms 安静，到 7 秒仍是长度上限那条规则先触发。只有 6.45–6.55 秒是安静的。
+- 一个蓝色窗口依次停在几个有代表性的 100 ms 窗口上，每个相位停一个：6.10–6.20、6.30–6.40、6.45–6.55、6.46–6.56、6.90–7.00 秒。窗口下面一行读它的 RMS（采样振幅的均方根）。琥珀色窗口记住到现在 RMS 最低的那一个：先到 6.30–6.40，再到 6.45–6.55。6.46 秒窗口和 6.45 秒一样安静，严格 `<` 保留先到的 6.45 秒。
 - 灰色虚线标出那个安静窗口的 6.50 秒中点；10 ms 之后的实线就是 6.51 秒的报告切点。
-- 下面三行：到 7 秒没有停顿、在最后 1 秒里扫 RMS 最低的窗口、剩下的 2.49 秒成为下一句。
+- 下面三行：到 7 秒没有停顿、依次看几个窗口留 RMS 最低的、剩下的 2.49 秒成为下一句。
 
 ### 触发和切点
 
-`pushFrame` 在 `end - c.utterStart >= cutterMaxSegment` 且没有触发 450 ms 规则时调用 `cutAtQuietest`（`cutter.go:75-78`）。`cutterMaxSegment` 是 7 秒。`cutAtQuietest` 搜索 `cutterQuietSearch = 1 s`、窗口 `cutterQuietWindow = 100 ms`（`cutter.go:16-17`、`cutter.go:130-147`）。候选窗口按 10 ms 一帧移动，严格用 `rms < best` 比较，所以先达到最小值的窗口胜出（`cutter.go:189-199`）。
+`pushFrame` 在 `end - c.utterStart >= cutterMaxSegment` 且没有触发 450 ms 规则时调用 `cutAtQuietest`（`cutter.go:75-78`）。`cutterMaxSegment` 是 7 秒。`cutAtQuietest` 搜索 `cutterQuietSearch = 1 s`、窗口 `cutterQuietWindow = 100 ms`（`cutter.go:16-17`、`cutter.go:130-147`）。这段构造波形让安静窗以外的每一帧都不低于 `cutterSpeechRMS = 800`（`cutter.go:18`），所以 7 秒前不会出现 450 ms 的连续安静，先触发的是长度上限。代码里候选窗口按 10 ms 一帧移动，严格用 `rms < best` 比较，先到最小值的窗口胜出（`cutter.go:189-199`）；图上停五个代表窗口，好让每个都看得清。
 
 $$ \text{search} = [\,7 - 1,\ 7\,]\ \text{s},\qquad w^* = \arg\min_{w \subset \text{search}} \mathrm{RMS}(w),\qquad \text{cut} = \text{mid}(w^*) $$
 

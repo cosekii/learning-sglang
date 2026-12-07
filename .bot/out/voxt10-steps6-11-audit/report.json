@@ -7,7 +7,7 @@
       "early": 7,
       "mid": 11,
       "late": 17,
-      "finalPhase": "4",
+      "finalPhase": "5",
       "minFont": 11
     },
     {
@@ -61,7 +61,7 @@
       "early": 7,
       "mid": 11,
       "late": 17,
-      "finalPhase": "4",
+      "finalPhase": "5",
       "minFont": 11
     },
     {
@@ -113,9 +113,9 @@
       "view": "zh-390",
       "step": 6,
       "early": 8,
-      "mid": 13,
-      "late": 19,
-      "finalPhase": "4",
+      "mid": 12,
+      "late": 18,
+      "finalPhase": "5",
       "minFont": 11
     },
     {

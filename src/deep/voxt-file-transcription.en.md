@@ -246,13 +246,14 @@ If someone keeps talking, the 450 ms rule never fires. Step 6 covers the 7-secon
 - The two blue rules are piece 1, 0–6.51 s, and piece 2, 6.51–9 s.
 - Desktop prints the cue times, 0–6.51 s and 6.51–9 s. Phone labels the same two pieces CUE 1 and CUE 2 and leaves the numbers off; both go straight to the zoomed panel below.
 - The panel zooms the 6.0–7.0 s search second into bars. On desktop one 100 ms window is 64 px wide; on the phone it is 26 px.
-- A blue window slides across the zoomed second one 10 ms frame at a time, and a line under it reads the window's RMS, the root-mean-square sample amplitude. The amber window holds the lowest RMS found so far, and the readout names its 6.45–6.55 s span once the sweep reaches it. This constructed waveform is equally quiet at 6.45 and 6.46 s; the strict `<` keeps the first, 6.45 s.
+- Every frame outside the trough is at or above the 800 speech gate, so the constructed waveform never collects 450 ms of quiet and the 7 s cap still fires. Only 6.45–6.55 s is quiet.
+- A blue window is held on a few representative 100 ms windows, one per phase: 6.10–6.20, 6.30–6.40, 6.45–6.55, 6.46–6.56 and 6.90–7.00 s. A line under it reads the window's RMS, the root-mean-square sample amplitude. The amber window holds the lowest RMS found so far: it moves to 6.30–6.40 and then to 6.45–6.55. The 6.46 s window has the same RMS as 6.45 s, and the strict `<` keeps the first, 6.45 s.
 - The dashed grey line marks the 6.50 s midpoint of that quiet window; the solid line 10 ms later is the 6.51 s reported cut.
-- The bottom lines say: 7 s arrived without a pause, scan the last second for the lowest RMS, and the remaining 2.49 s becomes the next cue.
+- The bottom lines say: 7 s arrived without a pause, hold a few windows and keep the lowest RMS, and the remaining 2.49 s becomes the next cue.
 
 ### Trigger and cut point
 
-When `end - c.utterStart >= cutterMaxSegment` and the 450 ms rule did not fire, `pushFrame` calls `cutAtQuietest` (`cutter.go:75-78`). `cutterMaxSegment` is 7 seconds. `cutAtQuietest` searches `cutterQuietSearch = 1 s` with a `cutterQuietWindow = 100 ms` window (`cutter.go:16-17`, `cutter.go:130-147`). The candidate window steps one 10 ms frame at a time, and the strict `rms < best` keeps the first window that reaches the minimum (`cutter.go:189-199`).
+When `end - c.utterStart >= cutterMaxSegment` and the 450 ms rule did not fire, `pushFrame` calls `cutAtQuietest` (`cutter.go:75-78`). `cutterMaxSegment` is 7 seconds. `cutAtQuietest` searches `cutterQuietSearch = 1 s` with a `cutterQuietWindow = 100 ms` window (`cutter.go:16-17`, `cutter.go:130-147`). The constructed waveform keeps every non-trough frame at or above `cutterSpeechRMS = 800` (`cutter.go:18`), so a 450 ms quiet run never forms before 7 s and this cap is the rule that fires. In the code the candidate window steps one 10 ms frame at a time, and the strict `rms < best` keeps the first window that reaches the minimum (`cutter.go:189-199`); the stage holds five representative windows so each can be read.
 
 $$ \text{search} = [\,7 - 1,\ 7\,]\ \text{s},\qquad w^* = \arg\min_{w \subset \text{search}} \mathrm{RMS}(w),\qquad \text{cut} = \text{mid}(w^*) $$
 

@@ -13,7 +13,7 @@ const base = (process.env.BASE || 'http://localhost:4321/learning-sglang').repla
 const out = process.env.OUT || '.bot/out/voxt10-steps6-11-audit';
 const chapter = `${base}/voxt/ch/file-transcription/`;
 const steps = [
-  { n: 6, phases: 5 },
+  { n: 6, phases: 6 },
   { n: 7, phases: 5 },
   { n: 8, phases: 5 },
   { n: 9, phases: 3 },
