@@ -1,0 +1,62 @@
+[
+  {
+    "name": "s3-en-1440-direct",
+    "step": "s3",
+    "lang": "en",
+    "answers": {
+      "retell": "The picture shows a speech recognition process where a sentence is being converted from sound to text. The orange box highlights the final text \"Good morning,\" which replaces the draft text as the sound continues to arrive.",
+      "change": "The object that changed is the text in the \"LIVE DRAFT\" box. It changed from \"Good mor\" to \"Good morning.\"",
+      "colours": "The picture contains the following colors and their corresponding objects:\n\n1. **Orange**: This color marks the \"Final\" box, which contains the text \"Good morning.\" It is used to highlight the final result of the speech recognition process.\n2. **Blue**: This color is used to mark the text \"EACH SEND REPLACES THE WHOLE TEXT,\" indicating that each send call replaces the entire text.\n3. **White**: The background of the image is white, which is the default color for the interface.\n4. **Black**: The text \"STREAMING · DRAFTS CAN CHANGE\" and \"stream = recognise while sound is still arriving\" are written in black, providing additional information about the streaming recognition process.\n5. **Gray**: The progress bar at the bottom of the image is gray, indicating the progress of the chapter or the current section being viewed.\n\nNo color is used for two different things at once in this image. Each color serves a distinct purpose in marking different elements of the interface."
+    }
+  },
+  {
+    "name": "s3-zh-1440-direct",
+    "step": "s3",
+    "lang": "zh",
+    "answers": {
+      "retell": "这一步在发生语音转文字的过程，图中橙色的对象显示了“Good morning.”这句话，表示语音识别系统正在将语音转换为文字。",
+      "change": "在这两张图中，对象“Good mor”变成了“Good morning.”。具体变化如下：\n\n1. 前一张图中，文本框内显示的是“Good mor”，而后一张图中，文本框内显示的是“Good morning.”。\n2. 文本框的边框颜色从灰色变为橙色，表示从草稿状态变为最终文字状态。\n3. 文本框右上角的标签从“SEND 2”变为“FINISH”，表示从发送状态变为完成状态。",
+      "colours": "图中出现了以下颜色及其对应的对象：\n\n1. **橙色**：用于框选“最终文字·同一个框”和“每次 Send 替换整份文字·不是多加一句”。\n2. **蓝色**：用于“流式识别·草稿可以变化”和“每次 Send 替换整份文字·不是多加一句”。\n3. **黑色**：用于“Good morning.”和“Final 在这个框里替换了草稿”。\n4. **灰色**：用于页面底部的进度条和一些按钮。\n\n没有一种颜色同时表示两件不同的事。每种颜色都只用于标记特定的对象或文本。"
+    }
+  },
+  {
+    "name": "s3-zh-390-direct",
+    "step": "s3",
+    "lang": "zh-phone",
+    "answers": {
+      "retell": "这一步在发生语音识别，图中橙色的对象显示了“Good morning.”的最终文字。",
+      "change": "在这两张图中，对象“Good mor”变成了“Good morning.”。具体变化如下：\n\n1. 前一张图中显示的是“Good mor”，后一张图中显示的是“Good morning.”。\n2. 变化发生在文本内容上，从“mor”变成了“morning.”。",
+      "colours": "图中出现了以下颜色及其对应的对象：\n\n1. **橙色**：用于框选“最终文字·同一个框”和“Good morning.”。\n2. **蓝色**：用于文字“流式 = 声音还在送来，识别已经开始”和“每次 Send 替换整份文字 · 不是多加一句”。\n3. **黑色**：用于文字“Good morning.”和“Final 在这个框里替换了草稿”。\n4. **白色**：用于背景色。\n5. **灰色**：用于“循环”和“本例 3 次 3 次 3 次 调用”。\n6. **红色**：用于“FINISH”按钮。\n\n没有一种颜色同时表示两件不同的事。"
+    }
+  },
+  {
+    "name": "s5-en-1440-direct",
+    "step": "s5",
+    "lang": "en",
+    "answers": {
+      "retell": "The picture shows a computer screen displaying a speech recognition process where a phrase \"Good morning\" is being recognized and joined into text. The orange box highlights the final joined text.",
+      "change": "The object that changed is the text in the highlighted box. It changed from \"Good\" to \"Good morning.\"",
+      "colours": "The picture contains the following colors and their corresponding objects:\n\n1. **White**: The background of the page.\n2. **Black**: Used for text and some UI elements.\n3. **Blue**: Used for some UI elements and text links.\n4. **Orange**: Used for the \"JOINED FINAL TEXT\" box.\n5. **Gray**: Used for some UI elements and the progress bar at the bottom.\n6. **Light Blue**: Used for the progress bar at the bottom.\n7. **Light Gray**: Used for the progress bar at the bottom.\n\nNo color is used for two different things at once in the picture. Each color is distinct and marks a specific object or element."
+    }
+  },
+  {
+    "name": "s5-zh-1440-direct",
+    "step": "s5",
+    "lang": "zh",
+    "answers": {
+      "retell": "这一步在发生声音识别并生成文字的过程，图中橙色的对象显示了识别出的文本“Good morning.”。",
+      "change": "在这两张图中，以下对象发生了变化：\n\n1. **文本内容**：第一张图中显示的文本内容是“Good”和“morning.”，而第二张图中合并后的文本内容是“Good morning.”，中间多了一个空格。\n2. **合并后的文本框**：第一张图中没有显示合并后的文本框，而第二张图中出现了合并后的文本框，显示为“Good morning.”。",
+      "colours": "图中出现了以下颜色及其对应的对象：\n\n1. **橙色**：用于突出显示“Good morning.”这句话。\n2. **蓝色**：用于高亮显示“第 4 章”和“声音变文字的几条路”等标题。\n3. **灰色**：用于背景色，使页面内容更加突出。\n4. **黑色**：用于文字内容，包括标题和正文。\n5. **白色**：用于文字内容的背景色，与黑色文字形成对比。\n\n没有一种颜色同时表示两件不同的事。每种颜色都有其特定的用途，用于区分不同的内容类型。"
+    }
+  },
+  {
+    "name": "s5-zh-390-direct",
+    "step": "s5",
+    "lang": "zh-phone",
+    "answers": {
+      "retell": "这一步在进行语音识别并按顺序接回文字，图中橙色的对象显示了合并后的文字，并补了一个空格。",
+      "change": "在这两张图中，以下对象发生了变化：\n\n1. **第2块的停顿时间**：从0秒变为10秒。\n2. **第2块的文字内容**：从“Good”变为“morning.”。",
+      "colours": "图中出现了以下颜色及其对应的对象：\n\n1. **白色**：背景色，用于页面的主体部分。\n2. **黑色**：用于文字和标题，提供良好的对比度。\n3. **蓝色**：用于链接和强调文字，如“按顺序识别 · 按顺序接回文字”和“合并 = 按录音顺序把文字接回来”。\n4. **橙色**：用于强调的标题，如“合并后的文字 · 补 1 个空格”。\n5. **灰色**：用于进度条，表示当前页面的加载状态。\n6. **红色**：未在图中出现。\n\n没有一种颜色同时表示两件不同的事。"
+    }
+  }
+]

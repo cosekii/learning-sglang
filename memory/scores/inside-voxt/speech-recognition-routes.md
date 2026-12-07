@@ -54,3 +54,12 @@
 - 呈现与字号：12 组末相均为 **0 文字重叠、0 SVG 文字出界**，最低可见 SVG 字号 **11 CSS px**（桌面与中文 390 px 相同）。中文 390 px 第一轮测得 `SEND 3` 与 `Good morning` 重叠 2.5 px，把 `SEND` 标签从行基线 −20 上移到 −26 后复跑为 0。drawer 矩阵（STEPS=3,5，英中 × 桌面／360／390／430）无 `.deep-body`／页面／KaTeX／表格横溢。
 - 机械门：`npm run build -- --config .bot/out/astro-d25.mjs` **105 页**；`BOOK=voxt ONLY=4 transcript` 8 步、无 flag；`readability` Steps 3／5 各 0 机械问题；`deep-check 04` 8 步；`BASE=… BOOK=voxt ONLY=4 zh-check` all clear；`BOOK=voxt ONLY=4 mobile` 三宽度 no layout breaks；中文 Step 3／5 字号门同过。
 - 评分边界：本轮只重做机制与几何，不重打其他步的易读分；R6 与 #4/#5 仍需有图像输入的冷读，**不记整章完成**。未跑真实 Voxt、模型或音频。
+
+## 2026-12-07 复审后重做 · Step 3 一个持久草稿槽、Step 5 两组切分柱原位变文字再合流（取代上一节的两版）
+
+- 复审结论：上一版 Step 3 仍并排三行草稿，只是套在一个大框里，不算同一个对象；Step 5 另画 16 柱新行，和 Step 4 的 81 柱切分坐标不一致。本轮按这两点重做，并修正 `report.md` 的起始提交为 `37f9ac71`。
+- **Step 3 同一对象**：一个持久草稿槽（`data-slot="draft"`），文字依次为 `Good → Good mor → Good morning`，位置和中心不变；`FINISH` 把同一格的草稿换成带句号的最终文字 `Good morning.`，边框转橙、角标从 `SEND 3` 改成 `FINISH`，不再出现第二张最终卡。双语 ARIA 与 deep 同步。
+- **Step 5 同一对象**：Step 4 和 Step 5 共用同一个 81 柱序列函数 `asrBars(left, track)`，在同一个 `cutSeconds` 处分成第 1／2 块。Step 5 第 0 相的两行柱与 Step 4 末相逐柱同 x／同 y／同数量；随后第 1 行原位的柱变成 `Good`，第 2 行变成 `morning.`，两份文字再一起下移进同一个合并条，末相 `JOINED FINAL TEXT · +1 SPACE` 与 `Good morning.`。中文手机把两份文字的中心夹进舞台内，再按同一合并条排开。
+- **同对象矩阵**：`.bot/out/voxt04-us35-audit.mjs`（SHA-256 `7dbe2bec4a2285d7194d1ccb3e43c73136cbd7dba9ee66d565937c94651fd0fb`）覆盖英中桌面、中文 390 px × 直开／前一步进入 × Steps 3／5，共 **12 组 × 5 个机制相位**，并先取 Step 4 末相做柱表对照；`failures=0`。断言包括：草稿槽每相恰好 1 个、四相中心不变、末相带句号且框标签为 FINAL、没有第二张最终卡；Step 5 第 0 相 81 柱与 Step 4 末相逐柱 x／y 相同、每块柱数相同；两份文字分居两行、再下移到合并条、末相出现 `+1 space`。所有 5 个相位都检查 **0 文字重叠、0 SVG 出界**，最低可见字号 **11 CSS px**。报告 `report.json` SHA-256 `401cc54e7c0f841afb1b20dc4146885614cef6bb12d42c87b71dda7e571f1b95`。
+- **有图像输入的冷读**：本写作模型仍不能读图，改用本机 Ollama `qwen2.5vl:7b`（temperature 0）读 Steps 3／5 的英中桌面与中文手机 p2／p4 截图；原始问答在 `.bot/out/voxt04-us35-audit/coldread.json`，脚本 `.bot/out/voxt04-vlm-coldread.mjs`。它复述 Step 3「同一个框里的文字从 Good mor 换成 Good morning.，边框转橙、角标 SEND 2 → FINISH」；Step 5 中文桌面复述「两份文字 Good 和 morning. 合进合并框，中间多一个空格」。据此给两步 **R6 2/2、#4 2/2、#5 2/2**；R1–R5 按文本仍各 10/10，原十二项各 24/24。边界：这不是儿童或独立真人冷读，手机 Step 3 的答案把灰色 `FINISH` 误认成红色，颜色语义按桌面答案与设计变量核对；不写成人类视觉验收。
+- **机械门**：`npm run build -- --config .bot/out/astro-d25.mjs` **105 页**；`BOOK=voxt ONLY=4 transcript` 8 步、无 flag，SHA-256 `5c0a2c8b94f5683f2e962a3437455b926fdb9423e44819b63915494f72b3ec88`；`readability` Steps 3／5 各 0 机械问题；`deep-check 04` 8 步；`zh-check` all clear；`ONLY=4 mobile` 与中文 Step 3／5 字号门三宽度 no layout breaks；Steps 3／5 的 drawer 矩阵无横溢。未跑全站回归、真实 Voxt、模型或音频。
