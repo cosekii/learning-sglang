@@ -1,3 +1,18 @@
+## 2026-12-06 16:22 PST · lane k2 · ML-103：短桌面改用自然舞台高度
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `3569bac1`，工作树干净。ML-127 不再触碰；ML-79 的 `dfb6a572` 与 ML-80 的 `a09c4e10` 已读当前源码，所需 bypass 与 switching-cost 内容均已在树中，未重复返工。先核 ML-39，再修仍复现的 **ML-103**；不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；ML-103 保持开放，等协调固定复审。
+- **ML-39 当前源核销，不改代码**：`.bot/out/ml39-loop-audit.mjs` 对 ML Ch.1／2 全部 14 步跑英中 × 360／390／430 px 终相，共 **84 状态**。逐状态读取 LoopProgress 的 `text.loops`、进度条和 `.title`／`.rowlabel` 的真实 DOM box，label-title 与 bar-title 交叠均为 **0**。`.bot/out/ml39-loop-before/report.json` 为 `collisionCount=0`，因此没有借旧 finding 做无缺陷改动。
+- **ML-103 根因与修复**：1024×768 下，固定 `height:100vh` 的 `.stage` 把 Step 5 的 850-unit SVG 压到 **235.53125 CSS px**，继续增大字体声明也无法达到 10 CSS px。改前 `.bot/out/ml103-before-s5-1024/report.json` 的 36 相位状态最低英文 **4.710625**、英文脚注 **6.650294**、中文 **6.918438**，几何其余项通过。修复只给 `AgentLoop.svelte` 的根 figure 增加 `agent-loop` 类，并在 `min-width:901px` 时让对应 `.stage` 使用 `height:auto; min-height:100vh`：桌面允许页面纵向增长，不再把整张 SVG 压小。caption、舞台文字、数字、相位、ARIA、deep、MDX 与 transcript 内容均未改。
+- **边界复核与独立 reviewer**：首版规则另有 `max-height:800px`，reviewer 在 801 与 900 px 复现小字并给 NO-GO；移除高度上限后，1024×800／801／900 各 6 个终态均为 **12.348394、`failures=[]`**。同一 reviewer 终审 **scoped GO、remaining must-fix 0**，确认无机制变化、顺序文本冷读新增洞 **0**。本单元只改布局，不重打 R1–R6 或原十二项；#4／#5 视觉验收 **unrun**，不报 24/24。
+- **最终矩阵**：Step 5 在 1024×768 的 36 相位状态为 **30 次机制转变、最低 12.348394、0 failures**。1440×900、1280×800、1440×720、1024×768 各 36 个全章终相均通过；最终 1440×900 审计另有 **48 个 deep drawer 状态**，最低舞台 **12.348388**、drawer 打开后脚注 **11.298388**，焦点、开关、页面／deep 溢出均通过。探针 `.bot/out/ml103-footnote-audit.mjs` 的 phase counts 已更新为 `[7,5,6,7,6,5]`，新增 `FINAL_ONLY=1`；末相采样计数不冒充机制转变。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **100 页**通过；既有其他章 KaTeX 中文警告保留。Ch.21 transcript **6 步、0 flags**，目标文件与改前逐字一致；生成器造成的 `transcript/README.md` 无关 Voxt churn 已还原。Step 5 readability **0 机械问题**；`deep-check 21`、英文章级和中文 Step 5 的 360／390／430 px mobile、`zh-check 21` 均通过；`git diff --check` 通过。未跑全站回归。
+- **证据边界与剩余**：代表图 `.bot/out/ml103-final-1440/s5-en-desktop-direct-p5.png` 与 `.bot/out/ml103-after-1024/s5-en-desktop-direct-p5.png` 已生成；当前模型与 reviewer 均无 PNG 图像输入，未目检，不声称视觉通过。未运行真实 verl、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。**ML-103 留待协调复审；下一单元按 owner order 继续核当前源中的最老开放 P1，不重复已覆盖修复。**
+- **复看与提交**：自起 **4771** dev server 将在收尾停止。复看前运行 `npx astro dev --background --port 4771 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4771/learning-sglang/ml-sys/ch/21-agent-loop/?step=5`。组件、更新后的探针和本报告同批提交 `[k2] Keep ML 21 text readable on short desktops (ML-103)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 先用 84 个手机状态确认 ML-39 无交叠，再修复 ML-103：ML 21 桌面改用自然舞台高度，避免 SVG 被压成 4.71 px 小字。reviewer 指出 800 px 边界后已移除高度上限并终审 GO，顺序文本冷读新增洞 0。build 100 页、transcript／readability／deep-check／zh-check／mobile 全过，四组桌面尺寸与 48 个 drawer 状态均 0 failures；截图在 `.bot/out/ml103-final-1440/`，视觉冷读未做，ML-103 不自行关闭。
+
+---
+
 ## 2026-12-06 15:36 PST · lane k2 · ML-127：四个组件的空态改用已定义底色
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `31d61c26`，工作树干净。最新提交已覆盖 ML-125／126，本轮按 direction 只修 P1 **ML-127**，不返工已推修复，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；ML-127 保持开放，等协调固定复审。

@@ -137,7 +137,7 @@
   ];
 </script>
 
-<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
+<figure class="viz agent-loop" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
   <div class="canvas">
     <svg class:mask-step={step === 5} viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
@@ -626,6 +626,9 @@
     .viz[data-animation-step="4"] .footnote { font-size: 24px; }
   }
   .reveal { transition: opacity 400ms; }
+  @media (min-width: 901px) {
+    :global(.stage:has(.agent-loop)) { height: auto; min-height: 100vh; }
+  }
   @media (max-width: 600px) {
     .title { font-size: 16px; }
     .label, .small { font-size: 12px; }

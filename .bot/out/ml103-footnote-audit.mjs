@@ -6,7 +6,8 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 const base = (process.env.BASE || 'http://localhost:4863/learning-sglang').replace(/\/$/, '');
 const out = process.env.OUT || '.bot/out/ml103-footnote-audit';
 const steps = (process.env.STEPS || '1,2,3,4,5,6').split(',').map(Number);
-const phaseCounts = [4, 5, 5, 6, 6, 4];
+const phaseCounts = [7, 5, 6, 7, 6, 5];
+const finalOnly = process.env.FINAL_ONLY === '1';
 const screenshots = process.env.SCREENSHOTS !== '0';
 const allText = process.env.ALL_TEXT === '1';
 const desktop = { width: Number(process.env.DESKTOP_WIDTH) || 1440, height: Number(process.env.DESKTOP_HEIGHT) || 900 };
@@ -104,7 +105,7 @@ try {
       const page = await browser.tab(combo.vp);
       check(await openStep(page, step, combo.lang, entry), `s${step} ${combo.name} ${entry}: step did not open`);
       let previous = '';
-      for (let phase = 0; phase <= finalPhase; phase++) {
+      for (let phase = finalOnly ? finalPhase : 0; phase <= finalPhase; phase++) {
         const reached = await waitFor(page, `document.querySelector('.viz')?.getAttribute('data-animation-phase') === '${phase}'`);
         await sleep(450);
         const state = await page.evaluate(inspect);
