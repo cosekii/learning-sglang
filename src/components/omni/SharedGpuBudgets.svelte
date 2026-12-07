@@ -400,7 +400,7 @@
         <g data-budget="kv-mechanism" opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
           {#if phone}
             <rect x="15" y="166" width="270" height="180" rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="28" y="182" class="rowlabel">{t('1 LAYER/HEAD · ATTENTION = USE OLD TOKENS', '一层一个 head · attention = 使用旧 token')}</text>
+            <text x="28" y="182" class="rowlabel">{t('ONE K/V COLUMN GROUP · REUSE OLD K/V', '一组 k、v 列 · 复用旧 k、v')}</text>
             <rect data-budget-kv="token" x="28" y="196" width="70" height="26" rx="5" fill="var(--bg)" stroke="var(--fg)" />
             <text x="63" y="214" text-anchor="middle" class="tag strong">TOKEN {BUDGET_KV_NEXT_TOKEN_NUMBER}</text>
             <line data-budget-kv="arrow" x1="102" y1="209" x2="116" y2="209" stroke="var(--fg)" stroke-width="2" marker-end="url(#budget-arrow-neutral)" />
@@ -419,7 +419,7 @@
             </g>
           {:else}
             <rect x="20" y="246" width="680" height="140" rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="34" y="264" class="rowlabel">{t('WHY KV · ONE LAYER, ONE HEAD · ATTENTION USES EARLIER TOKENS', '为什么要有 KV · 一层一个 head · attention 使用旧 token')}</text>
+            <text x="34" y="264" class="rowlabel">{t('WHY KV · ONE K/V COLUMN GROUP · ATTENTION REUSES OLD K/V', '为什么要有 KV · 一组 k、v 列 · attention 复用旧 k、v')}</text>
             <rect data-budget-kv="token" x="34" y="280" width="136" height="30" rx="5" fill="var(--bg)" stroke="var(--fg)" />
             <text x="102" y="300" text-anchor="middle" class="tag strong">TOKEN {BUDGET_KV_NEXT_TOKEN_NUMBER}</text>
             <line data-budget-kv="arrow" x1="178" y1="295" x2="220" y2="295" stroke="var(--fg)" stroke-width="2" marker-end="url(#budget-arrow-neutral)" />
@@ -446,7 +446,7 @@
           <rect data-budget="card" x={budgetX} y={budgetY} width={budgetWidth} height={budgetBarHeight} rx="8" fill="var(--bg)" />
           <rect data-budget="weights" x={budgetX} y={budgetY} width={phase >= 6 ? budgetWeightWidth : 0} height={budgetBarHeight} fill="var(--accent)" style="transition: width 450ms" />
           <rect data-budget="kv" x={budgetX + budgetWeightWidth} y={budgetY} width={phase >= 7 ? budgetKvWidth : 0} height={budgetBarHeight} fill="var(--gen)" style="transition: width 450ms" />
-          <rect x={budgetX} y={budgetY} width={budgetWidth} height={budgetBarHeight} rx="8" fill="none" stroke={phase === 5 ? 'var(--text)' : 'var(--line)'} stroke-width={phase === 5 ? 2 : 1} style="transition: stroke 250ms" />
+          <rect data-budget="frame" x={budgetX} y={budgetY} width={budgetWidth} height={budgetBarHeight} rx="8" fill="none" stroke={phase === 5 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 5 ? 2 : 1} style="transition: stroke 250ms" />
           <g opacity={phase >= 6 ? 1 : 0} style="transition: opacity 300ms">
             <text x={budgetX + budgetWeightWidth / 2} y={budgetY + (phone ? 15 : 16)} text-anchor="middle" class="tag strong" fill="white">{t('WEIGHTS', '权重')}</text>
             <text x={budgetX + budgetWeightWidth / 2} y={budgetY + (phone ? 31 : 34)} text-anchor="middle" class="mono strong" fill="white">{BUDGET_WEIGHT_GIB} GiB</text>

@@ -25,6 +25,20 @@
 
 ---
 
+## 2026-12-06 18:13 PST · lane k1 · Omni Chapter 7 Step 1 跟进：恢复卡框高亮并解释 head
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `e1e630a8`，工作树干净。按主人最新指示用**新提交**只处理两处跟进，不改写已推的 `e1e630a8`，不返工 Omni-107～110，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。可选的 `budgetNow` 空项和舞台 `b` 全公式本次不扩做；报告中两处 P2 阅读洞仍排在新步之后、最多两条。Omni-110 保持开放，不自行关闭。
+- **两处修复**：(1) Step 1 phase 5 的外层卡框由未定义的 `var(--text)` 改为 `var(--fg)`，并加 `data-budget="frame"` 供真实 DOM 复核。四种英中桌面／390 px 状态在 phase 5 均为 `stroke=rgb(28, 27, 25)`、`stroke-width=2px`，phase 8 回到既有 `rgb(230, 227, 219)` 和 1px，卡框高亮不再消失。(2) 舞台去掉未解释的 `one layer, one head`，改成 `ONE K/V COLUMN GROUP`／「一组 k、v 列」。双语 deep 第一次出现 head 时定义为「一组 k、v 列」，并说明真实模型每层有许多组；双语 MDX 同步。原有 100→101 机制、live-context 求和和布局不变。
+- **独立 reviewer**：general 只读 reviewer **GO、remaining must-fix 0、sequential 冷读未答问题 0**。它独立复测四种英中桌面／390 px 的 phase 5 计算色与 2px 高亮，确认舞台不再出现 head，deep／MDX 均在首次使用时解释；未把可选项或其他 finding 扩成本轮阻塞项。
+- **可重跑审计**：`.bot/out/omni110-followup-audit.mjs` 与教程同批留下。`node .bot/out/omni110-followup-audit.mjs` 生成 `.bot/out/omni110-followup-audit/report.json` 和英中桌面／390 px 的 phase 5、phase 8、deep PNG，共 **12 状态、504 assertions、`failures=[]`**，最低 **10.45766129032258 CSS px**。脚本检查 phase 5 实际 stroke／width、白话标签、终态因果链、deep 首次定义、焦点和页面／deep 横溢；可用 `BASE=... OUT=...` 重跑。
+- **硬门**：`npm run build` 通过；Chapter 7 transcript 连续两次均为 **7 步、0 flags**，SHA-256 均为 `8d714db4e8b295b176cef4287642f35b21efc6c8dc4d6821d4a015e3569c8b3d`；Step 1 readability **0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 07` **ok（7 步）**；正确 BASE 的 zh-check **all clear**；英文章级和中文 Step 1 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已还原，`http:/` 下检查截图已删除。origin 后来新增的 Voxt／ML 提交不改本单元文件，提交后将 rebase 并再跑 build。
+- **边界与剩余**：本单元只修颜色变量和术语解释，不重打 Omni-110 分数。PNG 已生成供主人与协调复审，当前模型与 reviewer 未目检，不声称视觉通过；未运行真实 SGLang-Omni、模型、GPU、CI、辅助技术或实际儿童冷读。**下一新单元按 direction 回 Omni-73 尚无未审修复的最老来源缺口，再接 Omni-91～100，避开已推未审修复和当前 dirty。**
+- **复看与提交**：自起 **4769** dev server 将在收尾停止。复看前运行 `npx astro dev --background --port 4769`，打开 `http://localhost:4769/learning-sglang/omni/ch/07-shared-gpu-budgets/?step=1`。组件、双语 deep、双语 MDX、生成 transcript、复核脚本和本报告同批提交 `[k1] Restore Step 1 card highlight and define KV heads`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k1 用新提交修复 Step 1 两处跟进：phase 5 卡框改用已定义的 `--fg`，舞台把未解释的 head 改为「一组 k、v 列」，双语 deep／MDX 在首次使用时定义 head。reviewer GO、must-fix 0、顺序冷读洞 0；build、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过。留下的审计脚本复跑为 12 状态、504 assertions、0 failures。可选项未扩做，Omni-110 不自行关闭，下一项回 Omni-73 最老来源缺口。
+
+---
+
 ## 2026-12-06 17:50 PST · lane k1 · Omni-110：Chapter 7 Step 1 讲清 KV 复用、增长与完整字节预算
 
 - **范围**：开始 `git pull --rebase origin tutorials`，fast-forward 到 `72bad7c9`，工作树干净。按 direction 只修 P1 **Omni-110**，不返工 Omni-101～109，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。最新回归只有已分诊的 CDP `(exit 13)`，没有可执行布局行。本轮交付 **1 个作者修复材料**，关闭 finding **0**；Omni-110 保持开放，等协调固定复审。
