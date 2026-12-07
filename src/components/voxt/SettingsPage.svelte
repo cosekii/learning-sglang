@@ -128,14 +128,17 @@
     ['openingMillis', '3000'],
     ['mainLanguage', '"zh"'],
   ];
-  const defaults = [
-    ['keepHistory', 'true'],
-    ['keepAudio', 'false'],
-    ['scale', '1'],
-    ['windowTransparency', '8'],
-    ['openingMillis', '2000'],
-    ['mainLanguage', '""'],
-  ];
+  const SETTINGS_TYPES: Record<string, string> = {
+    keepHistory: 'bool',
+    keepAudio: 'bool',
+    scale: 'number',
+    windowTransparency: 'integer',
+    openingMillis: 'integer',
+    mainLanguage: 'string',
+  };
+  const showValue = (v: unknown) => (typeof v === 'string' ? JSON.stringify(v) : String(v));
+  const pageSlots = Object.entries(VOXT_SETTINGS_DEMO).map(([k, v]) => [k, showValue(v), SETTINGS_TYPES[k]] as [string, string, string]);
+  const defaults = Object.entries(VOXT_SETTINGS_DEFAULT).map(([k, v]) => [k, showValue(v)] as [string, string]);
   const memoryPage = $derived(
     pageLines.map(([k, v]) => [k, k === 'keepAudio' && phase >= 2 ? 'false' : v] as [string, string]),
   );
@@ -302,7 +305,7 @@
           <rect x="16" y="70" width="360" height="310" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="34" y="94" class="label">{t('THE PAGE · six typed slots', '这张纸 · 六个带类型的格子')}</text>
           <g id="sp-page-slots">
-          {#each [['keepHistory', 'false', 'bool'], ['keepAudio', 'true', 'bool'], ['scale', '1.1', 'number'], ['windowTransparency', '8', 'integer'], ['openingMillis', '3000', 'integer'], ['mainLanguage', '"zh"', 'string']] as [k, v, ty], i}
+          {#each pageSlots as [k, v, ty], i}
             {#if i === 0 && phase >= 2}
               <rect x="30" y="112" width="330" height="24" rx="5" fill="var(--eos-soft)" stroke="var(--eos)" />
               <text x="34" y={128 + i * 34} class="mono" fill="var(--eos)">keepHistory: "false"</text>
@@ -338,7 +341,7 @@
           <rect x="12" y="58" width="276" height="270" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="28" y="82" class="label">{t('THE PAGE · SIX TYPED SLOTS', '这张纸 · 六个带类型的格子')}</text>
           <g id="sp-page-slots">
-          {#each [['keepHistory', 'false', 'bool'], ['keepAudio', 'true', 'bool'], ['scale', '1.1', 'number'], ['windowTransparency', '8', 'integer'], ['openingMillis', '3000', 'integer'], ['mainLanguage', '"zh"', 'string']] as [k, v, ty], i}
+          {#each pageSlots as [k, v, ty], i}
             {#if i === 0 && phase >= 2}
               <rect x="24" y="96" width="252" height="24" rx="5" fill="var(--eos-soft)" stroke="var(--eos)" />
               <text x="28" y={112 + i * 30} class="mono" fill="var(--eos)">keepHistory: "false"</text>

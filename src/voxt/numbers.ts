@@ -764,6 +764,7 @@ export const VOXT_SETTINGS_DEMO = {
   scale: 1.1,
   windowTransparency: 8,
   openingMillis: 3000,
+  mainLanguage: 'zh',
 };
 export const VOXT_SETTINGS_DEFAULT = {
   keepHistory: true,
@@ -771,6 +772,7 @@ export const VOXT_SETTINGS_DEFAULT = {
   scale: 1,
   windowTransparency: 8,
   openingMillis: 2000,
+  mainLanguage: '',
 };
 export const VOXT_SETTINGS_TRANSPARENCY_MIN = 5;
 export const VOXT_SETTINGS_TRANSPARENCY_MAX = 15;

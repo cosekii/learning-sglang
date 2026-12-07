@@ -1,5 +1,21 @@
 {
-  "expected": [
+  "inputConstant": {
+    "keepHistory": "false",
+    "keepAudio": "true",
+    "scale": "1.1",
+    "windowTransparency": "8",
+    "openingMillis": "3000",
+    "mainLanguage": "\"zh\""
+  },
+  "defaultConstant": {
+    "keepHistory": "true",
+    "keepAudio": "false",
+    "scale": "1",
+    "windowTransparency": "8",
+    "openingMillis": "2000",
+    "mainLanguage": "\"\""
+  },
+  "keys": [
     "keepHistory",
     "keepAudio",
     "scale",
@@ -7,32 +23,101 @@
     "openingMillis",
     "mainLanguage"
   ],
-  "defaultsKeys": [
-    "keepHistory",
-    "keepAudio",
-    "scale",
-    "windowTransparency",
-    "openingMillis",
-    "mainLanguage"
-  ],
-  "slotLists": [
-    [
-      "keepHistory",
-      "keepAudio",
-      "scale",
-      "windowTransparency",
-      "openingMillis",
-      "mainLanguage"
-    ],
-    [
-      "keepHistory",
-      "keepAudio",
-      "scale",
-      "windowTransparency",
-      "openingMillis",
-      "mainLanguage"
-    ]
-  ],
+  "sourceProblems": [],
+  "controls": {
+    "missingKeyCaught": true,
+    "valueDriftCaught": true,
+    "cleanPasses": true
+  },
   "failures": 0,
-  "results": []
+  "results": [
+    {
+      "view": "en-1440",
+      "phase": 5,
+      "page": {
+        "keepHistory": "\"false\"",
+        "keepAudio": "true",
+        "scale": "1.1",
+        "windowTransparency": "8",
+        "openingMillis": "3000",
+        "mainLanguage": "\"zh\""
+      },
+      "reset": {
+        "keepHistory": "true",
+        "keepAudio": "false",
+        "scale": "1",
+        "windowTransparency": "8",
+        "openingMillis": "2000",
+        "mainLanguage": "\"\""
+      },
+      "ok": true,
+      "problems": []
+    },
+    {
+      "view": "zh-1440",
+      "phase": 5,
+      "page": {
+        "keepHistory": "\"false\"",
+        "keepAudio": "true",
+        "scale": "1.1",
+        "windowTransparency": "8",
+        "openingMillis": "3000",
+        "mainLanguage": "\"zh\""
+      },
+      "reset": {
+        "keepHistory": "true",
+        "keepAudio": "false",
+        "scale": "1",
+        "windowTransparency": "8",
+        "openingMillis": "2000",
+        "mainLanguage": "\"\""
+      },
+      "ok": true,
+      "problems": []
+    },
+    {
+      "view": "en-390",
+      "phase": 5,
+      "page": {
+        "keepHistory": "\"false\"",
+        "keepAudio": "true",
+        "scale": "1.1",
+        "windowTransparency": "8",
+        "openingMillis": "3000",
+        "mainLanguage": "\"zh\""
+      },
+      "reset": {
+        "keepHistory": "true",
+        "keepAudio": "false",
+        "scale": "1",
+        "windowTransparency": "8",
+        "openingMillis": "2000",
+        "mainLanguage": "\"\""
+      },
+      "ok": true,
+      "problems": []
+    },
+    {
+      "view": "zh-390",
+      "phase": 5,
+      "page": {
+        "keepHistory": "\"false\"",
+        "keepAudio": "true",
+        "scale": "1.1",
+        "windowTransparency": "8",
+        "openingMillis": "3000",
+        "mainLanguage": "\"zh\""
+      },
+      "reset": {
+        "keepHistory": "true",
+        "keepAudio": "false",
+        "scale": "1",
+        "windowTransparency": "8",
+        "openingMillis": "2000",
+        "mainLanguage": "\"\""
+      },
+      "ok": true,
+      "problems": []
+    }
+  ]
 }
