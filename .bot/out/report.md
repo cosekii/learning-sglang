@@ -10084,3 +10084,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：`numbers.ts`、Ch.16 组件、Voxt-81 审计、Voxt-82 Step 5 矩阵、重生成的 Ch.16 transcript、矩阵截图与本报告同批提交 `[d] Keep the Voxt Step 5 text at 10px and derive the 200-byte limit (Voxt-82)`，推 `origin/tutorials`。dev server 4790 与自起 Chrome 收尾停止清理。
 
 **本轮总结（≤5 行）**：lane d 按复审修三点：Ch.16 Step 5 桌面 H 回 520、诊断面板压到五排，English desktop 最低字号从 9.945 回到 **10.224**，矩阵新增 en/zh desktop phase 5/6 字号断言；`200` 改为 `VOXT_MALFORMED_TEXT_FRAME_LOG_BYTES` 派生；Voxt-81 审计键集改为 demo/default 并集并加键不匹配负控。build 101、transcript 7 步 0 flags、两边 mobile no breaks、zh-check all clear、readability 0、deep-check ok、两个矩阵 0 failures。PNG 未目检，视觉/分数留复审。
+
+---
+
+## 2026-12-06 22:40 PST · lane d · Voxt-83：桌面和手机导出同一条历史记录
+
+- **问题（协调复审，`memory/review.md` Voxt-83 行）**：第 9 章 `history-retry-retention` Step 8（Markdown 导出）桌面写 `- 09:14 · Mail: send it to Priya.`，手机分支却写成 `- 09:14 · Mail: hello Priya.`。同一行记录在两个视口变了文字，说明布局分支改了数据。
+- **修法**：`src/voxt/numbers.ts` 新增一条记录的三个字段 `VOXT_HISTORY_DEMO_TIME = '09:14'`、`VOXT_HISTORY_DEMO_APP = 'Mail'`、`VOXT_HISTORY_DEMO_TEXT = 'send it to Priya.'`；`HistoryRetryRetention.svelte` 的 Step 7（JSONL）与 Step 8（Markdown）桌面、手机四个节点都从这三个常量插值，两视口只剩坐标和排版不同，文字、时间、应用不再各写各的。`hello Priya` 已全部删除。
+- **审计（`.bot/out/voxt83-export-consistency.mjs`，负控已验）**：在 en／zh × 桌面 1000 px／手机 390 px 打开 Step 7、Step 8 到终相，Step 7 断言两视口都含 `"id":"7f3"`、`"2026-11-26T09:14:00Z"`、`"app":"Mail"`、`"text":"send it to Priya."`、`"heard":"send it to Priya."` 且无 `hello Priya`；Step 8 断言两视口的记录行逐字等于 `- 09:14 · Mail: send it to Priya.`，并比较桌面与手机两行完全一致。负控：把手机分支改回 `hello Priya.` 后重建，审计报 `one viewport still shows "hello Priya"`、`desktop and phone rows differ`、phone `got "- 09:14 · Mail: hello Priya."` 并失败；恢复后四组检查 `failures=0`。
+- **门（最终树实跑）**：`npm run build` **101 页**；`BOOK=voxt ONLY=9 node scripts/transcript.mjs …4371` **10 步 0 flags**（该章 transcript 与已提交逐字相同，桌面视角本来就没出现过 `hello Priya`，所以没有 transcript diff；重生成带来的 `transcript/README.md` churn 已还原）；`BOOK=voxt ONLY=9 mobile` 与 `ONLY=9 STEP=8 LANG=zh mobile` 在 360／390／430 px **no layout breaks**；`BASE=… BOOK=voxt ONLY=9 node scripts/zh-check.mjs` **all clear**；`ONLY=9 STEP=8 readability` **0 mechanical problem(s)**；`git diff --check` 通过。
+- **截图（稳定终相，本地路径）**：`.bot/out/voxt83-shots/s8-en.png`、`s8-zh.png`、`s8-en-phone.png`、`s8-zh-phone.png`。本模型无图像输入，**未目检 PNG，未声称视觉通过**；截图留给复审。
+- **证据边界与剩余**：本轮未跑真实 Voxt、模型、音频、CI、辅助技术、全站回归与主人验收。**Voxt-83 不自行关闭，留协调复审；下一项回 Voxt-94 三类文字碰撞。**
+- **提交**：`numbers.ts`、Ch.9 组件、导出一致性审计、审计输出、四张代表图与本报告同批提交 `[d] Use one exported history record on desktop and phone (Voxt-83)`，推 `origin/tutorials`。preview 4371 与自起 Chrome 收尾停止清理。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-83：Ch.9 Step 8 Markdown 导出的记录改为时间／应用／文字三个常量，桌面与手机四个节点共用，删掉手机误写的 `hello Priya.`。审计在 en/zh × 桌面/手机跑 Step 7+8，断言 id、时间、应用、文字和整行一致；负控改回 `hello Priya.` 能被抓。build 101、transcript 10 步 0 flags、两边 mobile no breaks、zh-check all clear、readability 0、diff check 通过。PNG 未目检，视觉留复审；下一项 Voxt-94。

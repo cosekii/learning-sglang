@@ -231,6 +231,12 @@ export const VOXT_HISTORY_COUNT_EXAMPLE = 100;
 export const VOXT_HISTORY_COUNT_ROWS = 102;
 export const VOXT_HISTORY_COUNT_DELETED = VOXT_HISTORY_COUNT_ROWS - VOXT_HISTORY_COUNT_EXAMPLE;
 
+// The one finished row drawn by the JSONL and Markdown export steps. Desktop
+// and phone both read the same time, app and text; only their layout differs.
+export const VOXT_HISTORY_DEMO_TIME = '09:14';
+export const VOXT_HISTORY_DEMO_APP = 'Mail';
+export const VOXT_HISTORY_DEMO_TEXT = 'send it to Priya.';
+
 // Constructed file example: eight seconds of speech, two cues.
 export const VOXT_TRANSCRIBE_DEMO_SECONDS = 8;
 export const VOXT_TRANSCRIBE_PCM_BYTES = VOXT_TRANSCRIBE_DEMO_SECONDS * VOXT_PCM_BYTES_PER_SECOND;

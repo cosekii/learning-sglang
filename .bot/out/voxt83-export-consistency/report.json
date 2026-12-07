@@ -1,0 +1,63 @@
+{
+  "base": "http://localhost:4371/learning-sglang",
+  "checks": 4,
+  "failures": [],
+  "rows": [
+    {
+      "lang": "en",
+      "step": 7,
+      "view": "desktop",
+      "phase": 5,
+      "row": null
+    },
+    {
+      "lang": "en",
+      "step": 7,
+      "view": "phone",
+      "phase": 5,
+      "row": null
+    },
+    {
+      "lang": "en",
+      "step": 8,
+      "view": "desktop",
+      "phase": 5,
+      "row": "- 09:14 · Mail: send it to Priya."
+    },
+    {
+      "lang": "en",
+      "step": 8,
+      "view": "phone",
+      "phase": 5,
+      "row": "- 09:14 · Mail: send it to Priya."
+    },
+    {
+      "lang": "zh",
+      "step": 7,
+      "view": "desktop",
+      "phase": 5,
+      "row": null
+    },
+    {
+      "lang": "zh",
+      "step": 7,
+      "view": "phone",
+      "phase": 5,
+      "row": null
+    },
+    {
+      "lang": "zh",
+      "step": 8,
+      "view": "desktop",
+      "phase": 5,
+      "row": "- 09:14 · Mail: send it to Priya."
+    },
+    {
+      "lang": "zh",
+      "step": 8,
+      "view": "phone",
+      "phase": 5,
+      "row": "- 09:14 · Mail: send it to Priya."
+    }
+  ]
+}

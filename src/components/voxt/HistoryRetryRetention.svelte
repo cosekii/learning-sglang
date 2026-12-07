@@ -13,6 +13,7 @@
     VOXT_HISTORY_TODAY, VOXT_HISTORY_CUTOFF, VOXT_HISTORY_OLD_DATE, VOXT_HISTORY_KEPT_DATE,
     VOXT_HISTORY_OLD_DAYS, VOXT_HISTORY_KEPT_DAYS,
     VOXT_HISTORY_COUNT_EXAMPLE, VOXT_HISTORY_COUNT_ROWS, VOXT_HISTORY_COUNT_DELETED,
+    VOXT_HISTORY_DEMO_TIME, VOXT_HISTORY_DEMO_APP, VOXT_HISTORY_DEMO_TEXT,
   } from '../../voxt/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -766,8 +767,8 @@
           {/if}
           {#if phase >= 3}
             <text x="20" y="356" class="mono">"2026-11-26T09:14:00Z","kind":"transcribe",</text>
-            <text x="20" y="374" class="mono">"app":"Mail","text":"send it to Priya.",</text>
-            <text x="20" y="392" class="mono">"heard":"send it to Priya."}</text>
+            <text x="20" y="374" class="mono">"app":"{VOXT_HISTORY_DEMO_APP}","text":"{VOXT_HISTORY_DEMO_TEXT}",</text>
+            <text x="20" y="392" class="mono">"heard":"{VOXT_HISTORY_DEMO_TEXT}"}</text>
           {/if}
           {#if phase >= 5}
             <text x="20" y="418" class="tag">{t('One line in the file; wrapped here to fit.', '文件里是一行；这里为排版折开。')}</text>
@@ -802,7 +803,7 @@
           {/if}
           {#if phase >= 3}
             <text x="20" y="360" class="mono">"2026-11-26T09:14:00Z","kind":"transcribe",</text>
-            <text x="20" y="380" class="mono">"app":"Mail","text":"send it to Priya.","heard":"send it to Priya."}</text>
+            <text x="20" y="380" class="mono">"app":"{VOXT_HISTORY_DEMO_APP}","text":"{VOXT_HISTORY_DEMO_TEXT}","heard":"{VOXT_HISTORY_DEMO_TEXT}"}</text>
           {/if}
           {#if phase >= 5}
             <text x="20" y="404" class="tag">{t('One line in the file; wrapped here to fit.', '文件里是一行；这里为排版折开。')}</text>
@@ -822,7 +823,7 @@
             <text x="34" y="122" class="mono" in:fly={{ y: 8, duration: 300 }}>## 2026-11-26</text>
           {/if}
           {#if phase >= 3}
-            <text x="34" y="152" class="mono" in:fly={{ y: 8, duration: 300 }}>- 09:14{phase >= 4 ? ' · Mail' : ''}{phase >= 5 ? ': hello Priya.' : ''}</text>
+            <text x="34" y="152" class="mono" in:fly={{ y: 8, duration: 300 }}>- {VOXT_HISTORY_DEMO_TIME}{phase >= 4 ? ' · ' + VOXT_HISTORY_DEMO_APP : ''}{phase >= 5 ? ': ' + VOXT_HISTORY_DEMO_TEXT : ''}</text>
           {/if}
           {#if phase >= 5}
             <g transition:fade>
@@ -848,7 +849,7 @@
             <text x="40" y="112" class="mono" in:fly={{ y: 8, duration: 300 }}>## 2026-11-26</text>
           {/if}
           {#if phase >= 3}
-            <text x="40" y="142" class="mono" in:fly={{ y: 8, duration: 300 }}>- 09:14{phase >= 4 ? ' · Mail' : ''}{phase >= 5 ? ': send it to Priya.' : ''}</text>
+            <text x="40" y="142" class="mono" in:fly={{ y: 8, duration: 300 }}>- {VOXT_HISTORY_DEMO_TIME}{phase >= 4 ? ' · ' + VOXT_HISTORY_DEMO_APP : ''}{phase >= 5 ? ': ' + VOXT_HISTORY_DEMO_TEXT : ''}</text>
           {/if}
           {#if phase >= 5}
             <g transition:fade>
