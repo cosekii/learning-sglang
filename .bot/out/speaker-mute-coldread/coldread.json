@@ -1,0 +1,487 @@
+{
+  "model": "qwen2.5vl:7b",
+  "shots": [
+    {
+      "s": 1,
+      "entry": "direct",
+      "phase": 2,
+      "view": "en-desktop",
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s1-direct-p2.png"
+    },
+    {
+      "s": 1,
+      "entry": "prev",
+      "phase": 2,
+      "view": "en-desktop",
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s1-prev-p2.png"
+    },
+    {
+      "s": 2,
+      "entry": "direct",
+      "phase": 3,
+      "view": "en-desktop",
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s2-direct-p3.png"
+    },
+    {
+      "s": 2,
+      "entry": "prev",
+      "phase": 3,
+      "view": "en-desktop",
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s2-prev-p3.png"
+    },
+    {
+      "s": 3,
+      "entry": "direct",
+      "phase": 4,
+      "view": "en-desktop",
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s3-direct-p4.png"
+    },
+    {
+      "s": 3,
+      "entry": "prev",
+      "phase": 4,
+      "view": "en-desktop",
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s3-prev-p4.png"
+    },
+    {
+      "s": 4,
+      "entry": "direct",
+      "phase": 3,
+      "view": "en-desktop",
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s4-direct-p3.png"
+    },
+    {
+      "s": 4,
+      "entry": "prev",
+      "phase": 3,
+      "view": "en-desktop",
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s4-prev-p3.png"
+    },
+    {
+      "s": 5,
+      "entry": "direct",
+      "phase": 3,
+      "view": "en-desktop",
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s5-direct-p3.png"
+    },
+    {
+      "s": 5,
+      "entry": "prev",
+      "phase": 3,
+      "view": "en-desktop",
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s5-prev-p3.png"
+    },
+    {
+      "s": 6,
+      "entry": "direct",
+      "phase": 3,
+      "view": "en-desktop",
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s6-direct-p3.png"
+    },
+    {
+      "s": 6,
+      "entry": "prev",
+      "phase": 3,
+      "view": "en-desktop",
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s6-prev-p3.png"
+    },
+    {
+      "s": 3,
+      "entry": "direct",
+      "phase": 0,
+      "view": "en-desktop",
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s3-direct-p0.png"
+    },
+    {
+      "s": 3,
+      "entry": "prev",
+      "phase": 0,
+      "view": "en-desktop",
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s3-prev-p0.png"
+    },
+    {
+      "s": 5,
+      "entry": "direct",
+      "phase": 0,
+      "view": "en-desktop",
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s5-direct-p0.png"
+    },
+    {
+      "s": 5,
+      "entry": "prev",
+      "phase": 0,
+      "view": "en-desktop",
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s5-prev-p0.png"
+    },
+    {
+      "s": 1,
+      "entry": "direct",
+      "phase": 2,
+      "view": "zh-phone",
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s1-direct-p2.png"
+    },
+    {
+      "s": 1,
+      "entry": "prev",
+      "phase": 2,
+      "view": "zh-phone",
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s1-prev-p2.png"
+    },
+    {
+      "s": 2,
+      "entry": "direct",
+      "phase": 3,
+      "view": "zh-phone",
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s2-direct-p3.png"
+    },
+    {
+      "s": 2,
+      "entry": "prev",
+      "phase": 3,
+      "view": "zh-phone",
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s2-prev-p3.png"
+    },
+    {
+      "s": 3,
+      "entry": "direct",
+      "phase": 4,
+      "view": "zh-phone",
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s3-direct-p4.png"
+    },
+    {
+      "s": 3,
+      "entry": "prev",
+      "phase": 4,
+      "view": "zh-phone",
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s3-prev-p4.png"
+    },
+    {
+      "s": 4,
+      "entry": "direct",
+      "phase": 3,
+      "view": "zh-phone",
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s4-direct-p3.png"
+    },
+    {
+      "s": 4,
+      "entry": "prev",
+      "phase": 3,
+      "view": "zh-phone",
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s4-prev-p3.png"
+    },
+    {
+      "s": 5,
+      "entry": "direct",
+      "phase": 3,
+      "view": "zh-phone",
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s5-direct-p3.png"
+    },
+    {
+      "s": 5,
+      "entry": "prev",
+      "phase": 3,
+      "view": "zh-phone",
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s5-prev-p3.png"
+    },
+    {
+      "s": 6,
+      "entry": "direct",
+      "phase": 3,
+      "view": "zh-phone",
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s6-direct-p3.png"
+    },
+    {
+      "s": 6,
+      "entry": "prev",
+      "phase": 3,
+      "view": "zh-phone",
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s6-prev-p3.png"
+    },
+    {
+      "s": 3,
+      "entry": "direct",
+      "phase": 0,
+      "view": "zh-phone",
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s3-direct-p0.png"
+    },
+    {
+      "s": 3,
+      "entry": "prev",
+      "phase": 0,
+      "view": "zh-phone",
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s3-prev-p0.png"
+    },
+    {
+      "s": 5,
+      "entry": "direct",
+      "phase": 0,
+      "view": "zh-phone",
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s5-direct-p0.png"
+    },
+    {
+      "s": 5,
+      "entry": "prev",
+      "phase": 0,
+      "view": "zh-phone",
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s5-prev-p0.png"
+    }
+  ],
+  "answers": [
+    {
+      "view": "en-desktop",
+      "step": 1,
+      "entry": "direct",
+      "phase": 2,
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s1-direct-p2.png",
+      "response": "On this slide, the microphone hears the room when the speakers are muted, but it only hears the speaker's voice when the speakers are on. The output state changes when the switch is toggled, affecting what the microphone captures."
+    },
+    {
+      "view": "en-desktop",
+      "step": 1,
+      "entry": "prev",
+      "phase": 2,
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s1-prev-p2.png",
+      "response": "On this slide, the microphone hears the room when the speakers are muted, but it only hears the speaker's voice when the speakers are on. The output state changes when the switch is toggled, affecting what the microphone captures."
+    },
+    {
+      "view": "en-desktop",
+      "step": 2,
+      "entry": "direct",
+      "phase": 3,
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s2-direct-p3.png",
+      "response": "On this slide, the speaker is muted after the start sound is played, and the recording begins. The output is muted for a short period, and then the speaker is unmuted before the stop sound is played. The output state is muted during the recording and then unmuted before the stop sound."
+    },
+    {
+      "view": "en-desktop",
+      "step": 2,
+      "entry": "prev",
+      "phase": 3,
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s2-prev-p3.png",
+      "response": "On this slide, the speaker is muted after the start sound is played, and the recording begins. The output is muted for a short period, and then the speaker is unmuted before the stop sound is played. The output state is muted during the recording and then unmuted before the stop sound."
+    },
+    {
+      "view": "en-desktop",
+      "step": 3,
+      "entry": "direct",
+      "phase": 4,
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s3-direct-p4.png",
+      "response": "On this slide, the app decides when to mute the speakers, and the helper process writes a claim to a journal before muting. The output state is unmuted after the mute is undone by the helper."
+    },
+    {
+      "view": "en-desktop",
+      "step": 3,
+      "entry": "prev",
+      "phase": 4,
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s3-prev-p4.png",
+      "response": "On this slide, the app decides when to mute the speakers, and the helper process does the actual muting. After muting, the output is unmuted, and the helper writes a journal entry to document the action. The output state is unmuted after the journal entry is made."
+    },
+    {
+      "view": "en-desktop",
+      "step": 4,
+      "entry": "direct",
+      "phase": 3,
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s4-direct-p3.png",
+      "response": "On this slide, the default output device changes from the MacBook Speakers to the AirPods, and the Mac goes to sleep, which causes the sound to return. The output state is now set to the AirPods, and the Mac is in a sleep mode."
+    },
+    {
+      "view": "en-desktop",
+      "step": 4,
+      "entry": "prev",
+      "phase": 3,
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s4-prev-p3.png",
+      "response": "On this slide, the default output device changes from the MacBook Speakers to the AirPods, and the Mac goes to sleep, which causes the sound to return. The output state is now set to the AirPods, and the Mac is in a sleep mode."
+    },
+    {
+      "view": "en-desktop",
+      "step": 5,
+      "entry": "direct",
+      "phase": 3,
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s5-direct-p3.png",
+      "response": "On this slide, the book explains what happens when the speakers are muted during a recording. It describes three scenarios where muting fails: 1) the old helper has no output methods, 2) there is no settable mute, and 3) there is no answer due to a timeout. The output state in each case is different: in the first scenario, the output is left alone with one log line and no pill; in the second, the recording continues; and in the third, the release still goes on with no pill."
+    },
+    {
+      "view": "en-desktop",
+      "step": 5,
+      "entry": "prev",
+      "phase": 3,
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s5-prev-p3.png",
+      "response": "On this slide, the book explains what happens when the speakers are muted during a recording. It describes three scenarios where muting fails: 1) the old helper has no output methods, 2) there is no settable mute, and 3) there is no answer due to a timeout. The output state in each case is different: in the first scenario, the output is left alone with one log line and no pill; in the second, the recording continues; and in the third, the release still goes on with no pill."
+    },
+    {
+      "view": "en-desktop",
+      "step": 6,
+      "entry": "direct",
+      "phase": 3,
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s6-direct-p3.png",
+      "response": "On this slide, the book explains how the recording ends with four possible outcomes: stopping, canceling, failing, or turning the switch off. Each of these actions returns the output back to normal, except for a normal stop, which plays the stop sound. The output state is muted when the switch is turned off in settings."
+    },
+    {
+      "view": "en-desktop",
+      "step": 6,
+      "entry": "prev",
+      "phase": 3,
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s6-prev-p3.png",
+      "response": "On this slide, the book explains how the recording ends with four possible outcomes: stopping, canceling, failing, or turning the switch off. Each of these actions returns the output back to normal, except for a normal stop, which plays the stop sound. The output state is muted when the switch is turned off in settings."
+    },
+    {
+      "view": "en-desktop",
+      "step": 3,
+      "entry": "direct",
+      "phase": 0,
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s3-direct-p0.png",
+      "response": "On this slide, the app decides when to mute the speakers, and the helper does the actual muting. The output state is muted."
+    },
+    {
+      "view": "en-desktop",
+      "step": 3,
+      "entry": "prev",
+      "phase": 0,
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s3-prev-p0.png",
+      "response": "On this slide, the app decides when to mute the speakers, and the helper does the actual muting. The output state is muted."
+    },
+    {
+      "view": "en-desktop",
+      "step": 5,
+      "entry": "direct",
+      "phase": 0,
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s5-direct-p0.png",
+      "response": "On this slide, it explains what happens when the speakers are muted during a recording. If the mute fails, the output state can be one of three: the output is left alone, the recording continues without a mute, or the call times out, leaving the recording unchanged."
+    },
+    {
+      "view": "en-desktop",
+      "step": 5,
+      "entry": "prev",
+      "phase": 0,
+      "file": ".bot/out/speaker-mute-coldread/en-desktop-s5-prev-p0.png",
+      "response": "On this slide, it explains what happens when the speakers are muted during a recording. If the mute fails, the output state can be one of three: the output is left alone, the recording continues, or the claim is marked as uncertain."
+    },
+    {
+      "view": "zh-phone",
+      "step": 1,
+      "entry": "direct",
+      "phase": 2,
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s1-direct-p2.png",
+      "response": "这张图上显示了一个关于录音时静音系统声音的设置，当前设置为“录音时静音系统声音：开”。麦克风只听到说话者的声音，而扬声器播放视频时，麦克风也会听到视频中的声音。"
+    },
+    {
+      "view": "zh-phone",
+      "step": 1,
+      "entry": "prev",
+      "phase": 2,
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s1-prev-p2.png",
+      "response": "这张图上显示了一个关于录音时静音系统声音的设置，当前设置为“录音时静音系统声音：开”。麦克风只听到说话人的声音，而扬声器播放视频时，麦克风也会听到视频中的声音。"
+    },
+    {
+      "view": "zh-phone",
+      "step": 2,
+      "entry": "direct",
+      "phase": 3,
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s2-direct-p3.png",
+      "response": "这张图展示了录音时如何静音扬声器。当前输出状态是静音，等待开始音播放，静音最多等1000毫秒，结束音最多等300毫秒。"
+    },
+    {
+      "view": "zh-phone",
+      "step": 2,
+      "entry": "prev",
+      "phase": 3,
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s2-prev-p3.png",
+      "response": "这张图展示了录音时如何静音扬声器。当前输出状态是静音，等待开始音播放，静音最多等1000毫秒，结束音最多等300毫秒。"
+    },
+    {
+      "view": "zh-phone",
+      "step": 3,
+      "entry": "direct",
+      "phase": 4,
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s3-direct-p4.png",
+      "response": "这张图上描述了一个关于录音时静音和恢复声音的流程。当前状态是“已恢复”，表示录音时扬声器已经恢复了声音输出。"
+    },
+    {
+      "view": "zh-phone",
+      "step": 3,
+      "entry": "prev",
+      "phase": 4,
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s3-prev-p4.png",
+      "response": "这张图上描述了一个关于录音时静音和恢复声音的流程。当前状态是“已恢复”，表示录音时扬声器已经恢复了声音输出。"
+    },
+    {
+      "view": "zh-phone",
+      "step": 4,
+      "entry": "direct",
+      "phase": 3,
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s4-direct-p3.png",
+      "response": "这张图上显示了一个关于Mac扬声器静音的设置，当录音时，Mac默认输出被静音，直到开始音之后才恢复，结束音之前就恢复。当前输出设置为MacBook Speakers，但默认输出已切换为AirPods。"
+    },
+    {
+      "view": "zh-phone",
+      "step": 4,
+      "entry": "prev",
+      "phase": 3,
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s4-prev-p3.png",
+      "response": "这张图上显示了一个关于Mac设备输出设置的界面，其中默认输出设置为MacBook的扬声器。当前输出设置为AirPods，但Mac处于睡眠状态，声音已经恢复。"
+    },
+    {
+      "view": "zh-phone",
+      "step": 5,
+      "entry": "direct",
+      "phase": 3,
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s5-direct-p3.png",
+      "response": "这张图上描述了在录音时，如果扬声器被静音，Mac 默认输出会静音，直到开始音之后才恢复。如果静音设备没有设置静音，录音会继续进行。"
+    },
+    {
+      "view": "zh-phone",
+      "step": 5,
+      "entry": "prev",
+      "phase": 3,
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s5-prev-p3.png",
+      "response": "这张图上描述了在录音时，如果扬声器被静音，Mac 默认输出会静音，直到开始音之后才恢复。如果静音设备没有设置静音，录音会继续进行。"
+    },
+    {
+      "view": "zh-phone",
+      "step": 6,
+      "entry": "direct",
+      "phase": 3,
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s6-direct-p3.png",
+      "response": "这张图展示了录音时如何结束录音，包括停止、取消、出错和关掉开关四种方式。每种方式都会立即恢复输出，只有正常停止才会播放结束音。当前输出状态是静音。"
+    },
+    {
+      "view": "zh-phone",
+      "step": 6,
+      "entry": "prev",
+      "phase": 3,
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s6-prev-p3.png",
+      "response": "这张图展示了录音时如何结束录音，包括停止、取消、出错和关掉开关四种方式。每种方式都会立即恢复输出，只有正常停止才会播放结束音。当前输出状态是静音。"
+    },
+    {
+      "view": "zh-phone",
+      "step": 3,
+      "entry": "direct",
+      "phase": 0,
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s3-direct-p0.png",
+      "response": "这张图上描述了一个关于录音时静音的规则，规定在录音开始前需要静音，并且静音前需要写一张认领条。当前的状态是静音前需要写一张认领条。"
+    },
+    {
+      "view": "zh-phone",
+      "step": 3,
+      "entry": "prev",
+      "phase": 0,
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s3-prev-p0.png",
+      "response": "这张图上描述了一个关于录音时静音的规则，规定在录音开始前需要静音，并且静音前需要写一张认领条。当前的状态是静音前需要写一张认领条。"
+    },
+    {
+      "view": "zh-phone",
+      "step": 5,
+      "entry": "direct",
+      "phase": 0,
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s5-direct-p0.png",
+      "response": "这张图上描述了在录音时把扬声器静音的情况，以及在不同情况下扬声器静音的处理方式。输出状态是默认输出静音，开始音之后才静音，结束音之前就恢复。"
+    },
+    {
+      "view": "zh-phone",
+      "step": 5,
+      "entry": "prev",
+      "phase": 0,
+      "file": ".bot/out/speaker-mute-coldread/zh-phone-s5-prev-p0.png",
+      "response": "这张图上描述了在录音时把扬声器静音的情况，以及在不同情况下扬声器静音的处理方式。输出状态是默认输出静音，开始音之后才静音，结束音之前就恢复。"
+    }
+  ]
+}

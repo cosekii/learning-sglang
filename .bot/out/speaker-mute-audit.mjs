@@ -1,14 +1,26 @@
-// Speaker mute (Voxt Ch.36) audit: every step reaches all its phases, the mechanism
-// attributes change between phases, no visible stage text leaves the SVG or crosses
-// another visible text, and the deep drawer stays inside the page with a >=10 CSS px
-// floor. English desktop + Chinese desktop + Chinese phone.
+// Speaker mute (Voxt Ch.36) audit:
+//  - every step reaches all its phases, with the exact expected DOM state sequence
+//  - visible stage text stays inside the SVG and never overlaps (any sampled phase)
+//  - the phone stage keeps the mechanism, caption and controls in the first 844 px
+//  - step 2's three cue bars share one ms->units scale
+//  - the deep drawer (1440 desktop, 360/390/430 phone) opens, takes focus, does not
+//    overflow, and keeps visible SVG text >= 10 CSS px
+//  - a negative control proves the step-3 checker rejects "app gone but still muted"
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
 const base = (process.argv[2] ?? 'http://localhost:4833/learning-sglang').replace(/\/$/, '');
-const STEPS = 5;
-const PHASES = [3, 4, 4, 4, 3];
-const KEYS = ['data-step0-waves', 'data-step0-muted', 'data-step1-mute', 'data-step1-unmute',
-  'data-step2-journal', 'data-step3-claim', 'data-step4-note'];
+const STEPS = 6;
+const PHASES = [3, 4, 5, 4, 4, 4];
+const EXPECT = {
+  1: { 'data-step0-waves': ['off', 'on', 'on'], 'data-step0-muted': ['off', 'off', 'on'] },
+  2: { 'data-step1-mute': ['off', 'on', 'on', 'on'], 'data-step1-unmute': ['n/a', 'n/a', 'n/a', 'yes'] },
+  3: { 'data-step2-output': ['muted', 'muted', 'unmuted', 'muted', 'unmuted'],
+       'data-step2-file': ['absent', 'written', 'deleted', 'kept', 'deleted'],
+       'data-step2-actor': ['none', 'helper', 'helper', 'none', 'next'] },
+  4: { 'data-step3-claim': ['A', 'B', 'yielded', 'none'] },
+  5: { 'data-step4-case': ['none', 'old', 'pill', 'timeout'], 'data-step4-pill': ['off', 'off', 'on', 'gone'] },
+  6: { 'data-step5-end': ['none', 'stop', 'cancel', 'fail', 'switch'] },
+};
 
 const sample = `(() => {
   const fig = document.querySelector('[data-animation-step]');
@@ -17,7 +29,8 @@ const sample = `(() => {
   const step = Number(fig.dataset.animationStep);
   const phase = Number(fig.dataset.animationPhase);
   const state = {};
-  for (const k of ${JSON.stringify(KEYS)}) if (svg.hasAttribute(k)) state[k] = svg.getAttribute(k);
+  for (const a of svg.attributes) if (a.name.startsWith('data-step')) state[a.name] = a.value;
+  const cues = [...svg.querySelectorAll('[data-cue-ms]')].map((e) => ({ ms: Number(e.dataset.cueMs), w: Number(e.getAttribute('width')) }));
   const vb = svg.getBoundingClientRect();
   const texts = [...svg.querySelectorAll('text')].filter((t) =>
     t.textContent.trim() && !t.closest('foreignObject') && !t.closest('defs') &&
@@ -35,7 +48,20 @@ const sample = `(() => {
   const sizes = [...svg.querySelectorAll('text')].filter((t) =>
     t.textContent.trim() && !t.closest('defs') && getComputedStyle(t).visibility !== 'hidden' && Number(getComputedStyle(t).opacity) > 0.05)
     .map((t) => { const c = t.getScreenCTM(); const k = c ? Math.hypot(c.a, c.b) : 1; return parseFloat(getComputedStyle(t).fontSize) * k; });
-  return { step, phase, state, out, overlaps, loops: !!svg.querySelector('.loops'), minFont: Math.min(...sizes) };
+  return { step, phase, state, cues, out, overlaps, loops: !!svg.querySelector('.loops'), minFont: Math.min(...sizes) };
+})()`;
+
+const layout = `(() => {
+  const svg = document.querySelector('.viz svg').getBoundingClientRect();
+  const cap = document.querySelector('.caption').getBoundingClientRect();
+  const btns = [...document.querySelectorAll('button,a')].map((e) => e.getBoundingClientRect()).filter((r) => r.bottom > 0);
+  return {
+    svgTop: +svg.top.toFixed(2), svgBottom: +svg.bottom.toFixed(2), svgHeight: +svg.height.toFixed(2),
+    captionTop: +cap.top.toFixed(2), captionBottom: +cap.bottom.toFixed(2),
+    controlsBottom: +Math.max(...btns.map((r) => r.bottom)).toFixed(2),
+    documentHeight: document.documentElement.scrollHeight,
+    mechanismVisible: svg.top < 844 && svg.bottom > 0,
+  };
 })()`;
 
 const drawer = `(() => {
@@ -48,20 +74,40 @@ const drawer = `(() => {
     .map((t) => { const c = t.getScreenCTM(); const k = c ? Math.hypot(c.a, c.b) : 1; return parseFloat(getComputedStyle(t).fontSize) * k; }) : [];
   return {
     expanded: document.querySelector('.deep')?.getAttribute('aria-expanded'),
+    focusInside: panel.contains(document.activeElement),
     bodyOverflow: body.scrollWidth - body.clientWidth,
     pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     minFont: sizes.length ? Math.min(...sizes) : null,
   };
 })()`;
 
-const browser = await launch({ port: 9446 });
+function verify(step, seen) {
+  const errs = [];
+  const exp = EXPECT[step];
+  if (!exp) return errs;
+  const last = [];
+  for (let p = 0; p < PHASES[step - 1]; p++) {
+    for (const key of Object.keys(exp)) {
+      const got = seen.get(p)?.state[key];
+      if (got === undefined) { errs.push(`step ${step} phase ${p}: missing ${key}`); continue; }
+      if (got !== exp[key][p]) errs.push(`step ${step} phase ${p}: ${key}=${got} expected ${exp[key][p]}`);
+    }
+    last.push(seen.get(p)?.state ?? {});
+  }
+  return errs;
+}
+
+const browser = await launch({ port: 9448 });
 const failures = [];
 const rows = [];
+const layouts = [];
 const drawers = [];
+let negativeControls = { appGoneStillMuted: false };
+
 try {
   const views = [
-    { name: 'en-desktop', lang: 'en', width: 1200, height: 900, mobile: false },
-    { name: 'zh-desktop', lang: 'zh', width: 1200, height: 900, mobile: false },
+    { name: 'en-desktop', lang: 'en', width: 1440, height: 900, mobile: false },
+    { name: 'zh-desktop', lang: 'zh', width: 1440, height: 900, mobile: false },
     { name: 'zh-phone', lang: 'zh', width: 390, height: 844, mobile: true },
   ];
   for (const view of views) {
@@ -69,9 +115,8 @@ try {
     await page.goto(`${base}/voxt/ch/speaker-mute/?step=1`);
     await page.evaluate(`localStorage.setItem('lang', '${view.lang}'); localStorage.setItem('deep', '0')`);
     for (const entry of ['direct', 'prev']) for (let s = 1; s <= STEPS; s++) {
-      const url = `${base}/voxt/ch/speaker-mute/?step=${s}`;
       if (entry === 'direct') {
-        await page.goto(url);
+        await page.goto(`${base}/voxt/ch/speaker-mute/?step=${s}`);
       } else {
         await page.goto(`${base}/voxt/ch/speaker-mute/?step=1`);
         await sleep(1200);
@@ -85,7 +130,7 @@ try {
       const seen = new Map();
       let last = -1, since = Date.now();
       const t0 = Date.now();
-      while (Date.now() - t0 < 12000) {
+      while (Date.now() - t0 < 13000) {
         const r = await page.evaluate(sample);
         await sleep(120);
         if (!r) continue;
@@ -93,7 +138,7 @@ try {
         if (r.phase !== last) { last = r.phase; since = Date.now(); continue; }
         if (Date.now() - since < 700) continue;
         if (!seen.has(r.phase)) {
-          seen.set(r.phase, { state: r.state, out: r.out, overlaps: r.overlaps, loops: r.loops, minFont: r.minFont });
+          seen.set(r.phase, { state: r.state, cues: r.cues, out: r.out, overlaps: r.overlaps, loops: r.loops, minFont: r.minFont });
           if (!r.loops) failures.push(`${view.name}/${entry} step ${s} phase ${r.phase}: no loop badge`);
           for (const t of r.out) failures.push(`${view.name}/${entry} step ${s} phase ${r.phase}: text out of svg: ${t.text}`);
           for (const o of r.overlaps) failures.push(`${view.name}/${entry} step ${s} phase ${r.phase}: text overlap: ${o}`);
@@ -101,15 +146,58 @@ try {
         if (seen.size === PHASES[s - 1]) break;
       }
       if (seen.size !== PHASES[s - 1]) failures.push(`${view.name}/${entry} step ${s}: saw ${seen.size}/${PHASES[s - 1]} phases`);
+      for (const e of verify(s, seen)) failures.push(`${view.name}/${entry} ${e}`);
+      if (s === 3 && view.name === 'zh-desktop' && entry === 'direct') {
+        // The checker must reject the broken phase the first draft shipped:
+        // app gone but the output still muted.
+        const neg = new Map();
+        for (const [p, v] of seen) neg.set(p, { state: { ...v.state } });
+        if (neg.get(2)?.state) neg.get(2).state['data-step2-output'] = 'muted';
+        negativeControls.appGoneStillMuted = verify(3, neg).length > 0;
+        if (!negativeControls.appGoneStillMuted) failures.push('negative control: step 3 accepted app-gone while still muted');
+      }
       const states = [...seen.entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => JSON.stringify(v.state));
-      const distinct = new Set(states).size;
-      if (distinct < 2) failures.push(`${view.name}/${entry} step ${s}: state does not change (${distinct} distinct) ${states.join(' ')}`);
-      rows.push({ view: view.name, entry, step: s, phases: [...seen.keys()].sort(), distinct, minFont: Math.min(...[...seen.values()].map((v) => v.minFont)), states });
+      if (new Set(states).size < 2) failures.push(`${view.name}/${entry} step ${s}: state does not change`);
+      if (s === 2) {
+        const cues = seen.get(3)?.cues ?? [];
+        const three = [400, 150, 300].map((ms) => cues.find((c) => c.ms === ms));
+        if (three.some((c) => !c)) failures.push(`${view.name}/${entry} step 2: cue bars missing (${JSON.stringify(cues)})`);
+        else {
+          const scales = three.map((c) => c.w / c.ms);
+          const spread = Math.max(...scales) - Math.min(...scales);
+          if (spread > 0.02) failures.push(`${view.name}/${entry} step 2: cue scales differ ${spread.toFixed(3)} (${scales.map((x) => x.toFixed(3)).join(', ')})`);
+        }
+      }
+      rows.push({ view: view.name, entry, step: s, phases: [...seen.keys()].sort(), states });
     }
     await page.close();
   }
 
-  for (const view of [{ name: 'en-desktop', lang: 'en', width: 1200, height: 900 }, { name: 'zh-desktop', lang: 'zh', width: 1200, height: 900 }]) {
+  // Phone vertical budget: mechanism, caption and controls all in the first 844 px.
+  for (const width of [360, 390, 430]) {
+    const page = await browser.tab({ width, height: 844, mobile: true });
+    await page.goto(`${base}/voxt/ch/speaker-mute/?step=1`);
+    await page.evaluate(`localStorage.setItem('lang', 'zh')`);
+    for (let s = 1; s <= STEPS; s++) {
+      await page.goto(`${base}/voxt/ch/speaker-mute/?step=${s}`);
+      await sleep(1700);
+      const m = await page.evaluate(layout);
+      layouts.push({ width, step: s, ...m });
+      if (!m.mechanismVisible) failures.push(`zh-${width} step ${s}: mechanism not on the first screen`);
+      if (m.captionTop >= 844) failures.push(`zh-${width} step ${s}: caption starts at ${m.captionTop}`);
+      if (m.controlsBottom > 844) failures.push(`zh-${width} step ${s}: controls end at ${m.controlsBottom}`);
+    }
+    await page.close();
+  }
+
+  // Drawer matrix: 1440 desktop and 360/390/430 phone.
+  for (const view of [
+    { name: 'en-desktop', lang: 'en', width: 1440, height: 900 },
+    { name: 'zh-desktop', lang: 'zh', width: 1440, height: 900 },
+    { name: 'zh-360', lang: 'zh', width: 360, height: 844 },
+    { name: 'zh-390', lang: 'zh', width: 390, height: 844 },
+    { name: 'zh-430', lang: 'zh', width: 430, height: 844 },
+  ]) {
     const page = await browser.tab({ width: view.width, height: view.height });
     await page.goto(`${base}/voxt/ch/speaker-mute/?step=1`);
     await page.evaluate(`localStorage.setItem('lang', '${view.lang}'); localStorage.setItem('deep', '1')`);
@@ -119,9 +207,10 @@ try {
       const d = await page.evaluate(drawer);
       if (!d) { failures.push(`${view.name} step ${s}: drawer did not open`); continue; }
       if (d.expanded !== 'true') failures.push(`${view.name} step ${s}: aria-expanded=${d.expanded}`);
+      if (!d.focusInside) failures.push(`${view.name} step ${s}: focus not inside the drawer`);
       if (d.bodyOverflow > 0) failures.push(`${view.name} step ${s}: deep body overflows ${d.bodyOverflow}px`);
       if (d.pageOverflow > 0) failures.push(`${view.name} step ${s}: page overflows ${d.pageOverflow}px`);
-      if (d.minFont !== null && d.minFont < 10) failures.push(`${view.name} step ${s}: drawer-open SVG text ${d.minFont} CSS px`);
+      if (d.minFont !== null && d.minFont < 10) failures.push(`${view.name} step ${s}: drawer-open SVG text ${d.minFont.toFixed(2)} CSS px`);
       drawers.push({ view: view.name, step: s, ...d });
     }
     await page.close();
@@ -132,6 +221,6 @@ try {
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 mkdirSync('.bot/out/speaker-mute-audit', { recursive: true });
-writeFileSync('.bot/out/speaker-mute-audit/report.json', JSON.stringify({ rows, drawers, failures, failCount: failures.length }, null, 2));
-console.log(JSON.stringify({ units: rows.length, drawers: drawers.length, failures, failCount: failures.length }, null, 2));
+writeFileSync('.bot/out/speaker-mute-audit/report.json', JSON.stringify({ rows, layouts, drawers, negativeControls, failures, failCount: failures.length }, null, 2));
+console.log(JSON.stringify({ units: rows.length, layouts: layouts.length, drawers: drawers.length, negativeControls, failures, failCount: failures.length }, null, 2));
 if (failures.length) process.exit(1);
