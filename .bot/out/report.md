@@ -1,3 +1,17 @@
+## 2026-12-06 18:08 PST · lane k2 · ML 35 Step 1：全注意力的平方成本
+
+- **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `72bad7c9`，工作树干净。逐项复核后，34 个开放 P0／P1（P0 2／P1 32）和 20 个开放 P2 均已有已推未审修复，没有可重写的合格缺口；当前规划也没有未制作步。按本轮主人给出的 TASK 顺序与「下一章下一步」fallback，只续写 Chapter 35 Step 1，不返工任何待审批次，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本步是作者新材料，不宣布整章完成。
+- **设计取舍**：两份草图与 same-model judge 选择同尺双面板：2k 和 128k 的橙色网格用相同 SVG 单位，边长比 64、面积比 4,096。固定面积的密度图没有采用，因为它不能显示面积变化；手机缩小网格并保留精确比例。`numbers.ts` 从 2、128、1,024 推导所有输入和结果，并用 drift guard 固定 64 与 4,096。
+- **本步内容**：只讲完整 n × n 模型中的 query-key 分数对。2,048 和 131,072 个 token 分别得到 4,194,304 和 17,179,869,184 对，长度比 64，分数对数量比 64² = 4,096。四相循环依次形成 token 轴、第二轴与空网格、填充网格和精确总数、章末问题。Retrieval heads、streaming heads、sink/recent、KV 裁剪和 chunked prefill 留到后续步；不推断 FLOP、耗时、显存或收益。双语 deep 明确写出 Step 2 尚未写入，未留下虚构下一步。
+- **独立复核与作者评分**：general reviewer 给出 **scoped GO、must-fix 0**，sequential 文本冷读洞 0；手机修正后续审维持 GO。R1 复述为「一个 head 的 prompt 长度变为 64 倍，它要比较的 token 对就变为 64 × 64 = 4,096 倍。」本步作者定点 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**；原十二项非视觉十项 **20/20**，#4／#5 **unrun**，不记 24/24，不扩成整章或协调 verdict。
+- **硬门（最终树）**：`npm run build` **101 页**通过；Chapter 35 transcript 连续两次一致，**1 步、0 flags**，SHA-256 均为 `7d1995a8e6f2183ff6e51adf975db12542be6b106ec5870ed01e1a876f68d88f`；Step 1 readability **0 机械问题**；`deep-check 35`、正确 BASE 的 `zh-check 35`、英文章级和中文 Step 1 的 360／390／430 px mobile、`git diff --check` 全过。`transcript/README.md` 只保留新增 ML 35 行，生成器造成的 Voxt churn 已还原。未跑全站回归。
+- **动画与呈现矩阵**：最终主审计 **12 舞台状态＋8 drawer 状态**，覆盖英中桌面、中文 390 px、direct／前章入口和初相／末相；六个入口各 **4 次机制转变**，边长比均 64、面积比均 4,096，`failures=[]`。补充审计另有 **6 状态**，覆盖英中 phase 1／2、6 次 Tab 圈定、Escape 关闭、焦点返回和 drawer-open caption／字号检查，均 `failures=[]`；最低 **15.556 CSS px**。英文手机两处长行已缩短；中文手机输入式与轴标签碰撞已改为在公式内命名 query／key 轴。SSR 采样、fill 断言和 drawer 状态设置的探针问题也已修正后重跑。
+- **证据边界与剩余**：代表图 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-zommyiyb/opencode/ml35-s1-audit/en-desktop-final.png`、`zh-phone390-phase2.png` 与 `deep-zh390.png` 已生成；当前模型无 PNG 图像输入，未目检或声称视觉通过。未跑 reduced-motion 探针、真实 SGLang、模型、GPU、benchmark、CI、辅助技术、实际儿童冷读或主人最终视觉验收。Chapter 35 目前只有 Step 1，后续步未写，finding 状态不变。自起 **4782** dev server 将于收尾停止。复看前运行 `npx astro dev --background --port 4782`，打开 `http://localhost:4782/learning-sglang/ml-sys/ch/35-duoattention/?step=1`。提交 `[k2] Show the quadratic cost of long-context attention`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 新增 Learning ML Systems Chapter 35 Step 1，用同尺网格展示 64× token 长度如何形成 4,096× 分数对，不改既有章或待审批次。general reviewer scoped GO，作者定点易读 12/12、原十二项非视觉 20/20，#4／#5 未评分。build 101 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过；主审计 12 舞台＋8 drawer、补充 6 状态均 0 failures。截图在 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-zommyiyb/opencode/ml35-s1-audit/`，PNG 未目检；整章尚未完成。
+
+---
+
 ## 2026-12-06 17:13 PST · lane k2 · ML 14 英中「Profiling 与 Trace 分析」课程链接
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `c4ca369d`，工作树干净。按主人复核，本轮只给最后一个缺 MDX 课程链接的 mapped Chapter 14 补链接，不改其他章、其他书或 `.bot/memory/`；ML-79／80 和所有待审批次保持原样。改动限于本章双语 MDX、生成 transcript 和本报告。

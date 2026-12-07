@@ -1,0 +1,25 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 35-duoattention
+---
+import DuoAttention from '../../../components/ml-sys/DuoAttention.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-35-duoattention');
+
+<DuoAttention client:load {...mlSysNeighbors('35-duoattention')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 follows `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/light-duoattention/light-duoattention.md:7`, which motivates full attention's quadratic cost with a 2k-to-128k example. The stage chooses k = 1,024 tokens, giving 2,048 and 131,072 tokens. Their full-grid score-pair counts are 4,194,304 and 17,179,869,184. The length ratio is 64, so the pair ratio is 64² = 4,096. These are full n × n model counts, not exact whole-model FLOPs, a causal-mask triangle, elapsed time, memory use, or measured savings. Retrieval heads, streaming heads, sink tokens, recent windows, KV pruning and chunked prefill belong to later steps, not this opening slide.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步依据 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/light-duoattention/light-duoattention.md:7`。原文用 2k 到 128k 的例子说明全注意力的二次方成本。图上约定 k = 1,024 个 token，所以两段长度分别是 2,048 和 131,072；完整网格的分数对分别是 4,194,304 和 17,179,869,184。长度比为 64，分数对数量比为 64² = 4,096。这里按完整 n × n 模型计数，不代表整模型精确 FLOP、因果 mask 三角形、耗时、显存或实测收益。Retrieval heads、streaming heads、sink token、recent window、KV 裁剪和 chunked prefill 属于后续步骤，不在开场步展开。
+
+</details>

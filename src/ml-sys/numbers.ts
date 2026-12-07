@@ -1499,3 +1499,17 @@ export const TRIM_TOKEN_EXAMPLE = [
 if (TRIM_FIRST_FULL_ROUND !== 120 || TRIM_RETAINED_TOKENS !== 288_000 || TRIM_SHIFTED_TOKENS !== 264_000 || TRIM_ROUNDS_PER_CYCLE !== 32 || TRIM_COST_RATIO !== 3.75) {
   throw new Error('Trim example arithmetic drifted');
 }
+
+// Chapter 35: the source's 2k-to-128k full-attention example, with k = 1,024 tokens.
+export const DUO_SHORT_PROMPT_K = 2;
+export const DUO_LONG_PROMPT_K = 128;
+export const DUO_TOKENS_PER_K = 1_024;
+export const DUO_SHORT_TOKENS = DUO_SHORT_PROMPT_K * DUO_TOKENS_PER_K;
+export const DUO_LONG_TOKENS = DUO_LONG_PROMPT_K * DUO_TOKENS_PER_K;
+export const DUO_LENGTH_RATIO = DUO_LONG_TOKENS / DUO_SHORT_TOKENS;
+export const DUO_SHORT_SCORE_PAIRS = DUO_SHORT_TOKENS ** 2;
+export const DUO_LONG_SCORE_PAIRS = DUO_LONG_TOKENS ** 2;
+export const DUO_SCORE_PAIR_RATIO = DUO_LONG_SCORE_PAIRS / DUO_SHORT_SCORE_PAIRS;
+if (DUO_LENGTH_RATIO !== 64 || DUO_SCORE_PAIR_RATIO !== 4_096 || DUO_SHORT_SCORE_PAIRS !== 4_194_304 || DUO_LONG_SCORE_PAIRS !== 17_179_869_184) {
+  throw new Error('DuoAttention full-grid arithmetic drifted');
+}
