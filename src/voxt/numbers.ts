@@ -980,3 +980,19 @@ export const VOXT_FAMILY_ASK_WAIT_S = 1; // famruntime.RequestMemory then a shor
 export const VOXT_FAMILY_PASTE_WAIT_MS = 500;
 export const VOXT_FAMILY_MODEL_COMMIT = VOXT_MODEL_COMMIT.slice(0, 7); // a8379a2: the pinned Qwen3-ASR 1.7B 8bit snapshot
 export const VOXT_FAMILY_MODEL_NAME = 'Qwen3-ASR-1.7B-8bit'; // the model whose nine files make the 2.47 GB job
+
+// Ch. 33 (appendix), scripts reading the history. Sources:
+// Voxt/internal/historyapi/server.go:18-29 (SocketName, 30 s WriteTimeout,
+// 64 KiB request, 64-char name), :101-115 (Listen, 0600); row.go:16-19,22-54
+// (PageSize 500; Row fields; FromEntry's heard and selection); render.go:15-70
+// (jsonl, Markdown sections); Voxt/history_cli.go:22-28,116-156 (exit codes,
+// half-open range); Voxt/history_access_controller.go:78-118,175-200 (socket
+// only with the switch; audit; first-name notice); Voxt/internal/settings/
+// history.go:27-45 (90 days); and Voxt/docs/history-access.md.
+export const VOXT_HISTORY_SOCKET = 'history.sock';
+export const VOXT_HISTORY_SCHEMA = 1;
+export const VOXT_HISTORY_WRITE_TIMEOUT_S = 30;
+export const VOXT_HISTORY_PAGE_SIZE = 500;
+// Constructed: three finished entries over Nov 1..8; the first is the oldest.
+export const VOXT_HISTORY_DEMO_ENTRIES = 3;
+export const VOXT_HISTORY_DEMO_OLDEST = '2026-11-01T09:14:00+08:00';

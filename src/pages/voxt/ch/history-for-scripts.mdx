@@ -1,0 +1,49 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: voxt
+slug: history-for-scripts
+---
+import HistoryForScripts from '../../../components/voxt/HistoryForScripts.svelte';
+import { voxtNeighbors } from '../../../voxt/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('voxt-history-for-scripts');
+
+<HistoryForScripts client:load {...voxtNeighbors('history-for-scripts')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This appendix follows the documented way a program reads the history: `Voxt/docs/history-access.md`, `Voxt/internal/historyapi/` and `Voxt/history_cli.go`.
+
+Step 1 is the switch. `privacy.historyAccess` is false by default (`Voxt/internal/settings/settings.go:112-115`); `syncHistoryAccess` starts a socket only when it is on (`Voxt/history_access_controller.go:78-118`). `historyapi.Listen` removes a stale socket, binds a Unix socket and chmods it to 0600 (`Voxt/internal/historyapi/server.go:101-115`); the name is `history.sock` (`server.go:18-19`) in `~/Library/Application Support/VoxtNew` (`history_cli.go:43-48`). Exit 3 is `ErrUnavailable` (`history_cli.go:149-156`).
+
+Step 2 is the boundary. `history-access.md` says the switch governs this command and its socket only, that any non-sandboxed program under your account can read `voxtnew.db` directly without a log, and that other accounts and the network cannot reach the 0600 socket. The server's exported row never includes files (`Voxt/internal/historyapi/row.go:37-54`).
+
+Step 3 is the range. `historyRange` builds a half-open `[from, to)`; `--day` is local midnight to the next, 23 or 25 hours on clock-change days; `--since`/`--until` take RFC 3339 or a date; no range is exit 2 (`Voxt/history_cli.go:116-147`). Requests carry Unix milliseconds; `Walk` pages oldest first with `Finished: true` (`Voxt/internal/historyapi/row.go:56-75`). `status` is schema, `keep_history`, `keep_days`, entries and oldest (`server.go:198-219`); `DefaultKeepDays = 90` (`Voxt/internal/settings/history.go:27-45`).
+
+Step 4 is the shape. `Row` lists the fields; `FromEntry` empties `heard` on a rewrite with an instruction and adds `selection`/`typed` only with `privacy.historySelection` (`Voxt/internal/historyapi/row.go:22-54`; `settings.go:115-116`). JSONL is one object a line; Markdown is a `## YYYY-MM-DD` section a day with `- HH:MM · App: text` (`Voxt/internal/historyapi/render.go:15-70`). The never-exported list is in `history-access.md`.
+
+Step 5 is the record. The server answers one connection at a time, uses a 30-second write deadline, pages 500 at a time, and audits `{At, Op, Count, Program, As}`; `historyAudit` stores the read log and notifies on a first-seen name (`server.go:21-29,98-240`; `history_access_controller.go:175-200`). `Read` has no text field; the log holds no history text. The command opens no database and leaves windows alone (`history_cli.go:1-8`).
+
+Source revision: `sglang-omni origin/main@4c9e486a1d`. The example history (Nov 1, 4 and 8 entries, 2026) is constructed; the switch defaults, socket, modes, exit codes, ranges, formats, fields and 500/30 s/90-day numbers are real.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+这个附录跟着一条有记录的路走：程序怎样读历史。来源是 `Voxt/docs/history-access.md`、`Voxt/internal/historyapi/` 和 `Voxt/history_cli.go`。
+
+第 1 步是开关。`privacy.historyAccess` 默认 false（`Voxt/internal/settings/settings.go:112-115`）；只有打开时 `syncHistoryAccess` 才起 socket（`Voxt/history_access_controller.go:78-118`）。`historyapi.Listen` 先删旧 socket，再绑 Unix socket 并 chmod 成 0600（`Voxt/internal/historyapi/server.go:101-115`）；名字是 `history.sock`（`server.go:18-19`），在 `~/Library/Application Support/VoxtNew`（`history_cli.go:43-48`）。退出 3 是 `ErrUnavailable`（`history_cli.go:149-156`）。
+
+第 2 步是边界。`history-access.md` 说开关只管这条命令和它的 socket；以你账号运行的非沙盒程序能直接读 `voxtnew.db`，不留记录；别的账号和网络都到不了 0600 的 socket。服务器导出的行从不带文件（`Voxt/internal/historyapi/row.go:37-54`）。
+
+第 3 步是范围。`historyRange` 生成半开区间 `[from, to)`；`--day` 是本地零点到下一个零点，改钟那天 23 或 25 小时；`--since`／`--until` 收 RFC 3339 或日期；不给范围退出 2（`Voxt/history_cli.go:116-147`）。请求带 Unix 毫秒；`Walk` 设 `Finished: true` 并从最老的翻页（`Voxt/internal/historyapi/row.go:56-75`）。`status` 是 schema、`keep_history`、`keep_days`、entries 和 oldest（`server.go:198-219`）；`DefaultKeepDays = 90`（`Voxt/internal/settings/history.go:27-45`）。
+
+第 4 步是样子。`Row` 列出字段；带指令的改写 `heard` 为空，`selection`／`typed` 只在 `privacy.historySelection` 打开时才有（`Voxt/internal/historyapi/row.go:22-54`；`settings.go:115-116`）。JSONL 一行一个对象；Markdown 一天一个 `## YYYY-MM-DD` 小节，行是 `- HH:MM · App: text`（`Voxt/internal/historyapi/render.go:15-70`）。永不导出的清单在 `history-access.md`。
+
+第 5 步是记录。服务器一次答一个连接，写截止 30 秒，每次读 500 条，并审计 `{At, Op, Count, Program, As}`；`historyAudit` 存下读记录，第一次见的名字发通知（`server.go:21-29,98-240`；`history_access_controller.go:175-200`）。`Read` 没有文字字段；记录里没有历史文字。命令不打开数据库、不碰窗口（`history_cli.go:1-8`）。
+
+本章源码版本：`sglang-omni origin/main@4c9e486a1d`。例子里 2026 年 11 月 1、4、8 日的三条记录是构造的；开关默认、socket、权限、退出码、范围、格式、字段和 500／30 秒／90 天这些数字是真的。
+
+</details>
