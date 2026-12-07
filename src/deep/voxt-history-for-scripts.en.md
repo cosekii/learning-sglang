@@ -32,7 +32,7 @@ The socket is the documented way in. What does the switch not protect?
 
 ### On the stage
 
-- `THE DOCUMENTED DOOR` is the switch plus the command and its socket: opt-in, every read logged, exit 3 when off.
+- `THE DOCUMENTED DOOR` is the switch plus the command and its socket: opt-in; each export or status through it is logged; exit 3 when off.
 - `THE FILE ON DISK` is `VoxtNew/voxtnew.db`: any non-sandboxed program running under your account opens it directly, with no socket, and that read is not logged.
 - `OTHER MACOS ACCOUNTS` cannot enter your home folder; the socket is inside it, mode 0600, with no network port.
 - The closing line: a visible door, not a security boundary.
@@ -73,11 +73,14 @@ With the door open, how does a script say which entries it wants?
 | 1 row | the entry inside `--day 2026-11-08` |
 | 3 | all finished entries in the example history |
 | 90 | the default history retention in days (`keep_days`) |
-| 23 or 25 hours | a `--day` on a clock-change day |
 
 ### In code
 
 `historyRange` turns the flags into a half-open `[from, to)` pair: `--day` is parsed in local time and the end is the next local midnight, which keeps 23- and 25-hour days right; `--since`/`--until` accept RFC 3339 or a date meaning local midnight; `--day` cannot be combined with either (`Voxt/history_cli.go:116-147`). No range is a usage error with exit 2 (`history_cli.go:88-91,149-156`). The request carries the bounds as Unix milliseconds, the kind and the `--as` name (`Voxt/internal/historyapi/server.go:43-49`), and the server maps them to `HistoryQuery.After`/`Before` (`server.go:179-195`). `Walk` sets `Finished: true, Oldest: true` and pages by the last row, so a concurrent cleanup cannot make it skip one (`Voxt/internal/historyapi/row.go:56-75`). `status` counts finished entries and asks for the oldest one (`server.go:198-219`); `keep_days` is `DefaultKeepDays = 90` unless the user changed it, and 0 means no age cleanup (`Voxt/internal/settings/history.go:27-45`).
+
+### Not on the stage
+
+A clock-change day is 23 or 25 hours long, but the stage does not draw that; `--day` still means local 00:00 to the next local 00:00.
 
 ### Next
 
@@ -113,9 +116,9 @@ The range picks the rows. What shape do they come out in?
 
 The script has its rows. What does the read leave behind?
 
-## Step 5 · Every read leaves a record
+## Step 5 · Each export leaves a record
 
-> **In one line:** Each read writes a log line with the time, op, row count and program name, a first-seen name raises a notice, and the log holds no history text.
+> **In one line:** Each export or status request through the socket writes a log line with the time, op, row count and program name; a first-seen name raises a notice, and the log holds no history text.
 
 ### On the stage
 
@@ -134,7 +137,6 @@ The script has its rows. What does the read leave behind?
 | 500 | entries per store page; paging by the last row |
 | 30 s | the write deadline for one reply |
 | 07:00 | the constructed time the daily script runs |
-| 64 | the longest client name kept (truncated after that) |
 
 ### In code
 
@@ -142,7 +144,7 @@ The server answers one connection at a time (`Voxt/internal/historyapi/server.go
 
 ### Not on the stage
 
-The 64 KiB request cap (`server.go:25-26`), the 2-second shutdown wait (`history_access_controller.go:130-140`), the launchd daily script and the 90-day retention cleanup are not drawn. The deep dive keeps the scope to the door, the range, the shapes and the record.
+The 64 KiB request cap (`server.go:25-26`), the 64-rune client-name limit (`server.go:28-29,230-240`; it bounds the name, not the request), the 2-second shutdown wait (`history_access_controller.go:130-140`), the launchd daily script and the 90-day retention cleanup are not drawn. The deep dive keeps the scope to the door, the range, the shapes and the record.
 
 ### Next
 

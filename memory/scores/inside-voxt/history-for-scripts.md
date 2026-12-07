@@ -3,6 +3,8 @@
 日期：2026-12-07。评分办法：`.bot/EVAL.md` 第 0 节 R1–R6 与第 2 节原 12 项，每项 0 / 1 / 2。
 
 > **状态：`ready: false`（草稿，等视觉复审）。** 本模型不能读图，#4／#5 与视觉 R6 仍 **unrun**；本轮不声称看图通过，也不认领视觉分。build／transcript／deep／zh／readability／mobile 的数字在临时 `ready: true` 树上跑，最终树只把 roster 标志改回 `false`。
+>
+> **复审修正（2026-12-07）：** 上一版评分卡把 Step 2／4／5 的 5 组事实矛盾漏成 **0 洞、十项全 20/20**，不计为通过记录。本版按修正后的内容重记，并在末尾列出改动；复审仍没有视觉分，也没有替 #4／#5 补分。
 
 材料：`src/components/voxt/HistoryForScripts.svelte`、双语 `src/deep/voxt-history-for-scripts.{en,zh}.md`、`src/pages/voxt/ch/history-for-scripts.mdx`、`transcript/voxt/history-for-scripts.md`、审计 `.bot/out/history-for-scripts-audit.mjs` 与 `.bot/out/history-for-scripts-audit/report.json`。
 
@@ -11,10 +13,10 @@
 | 步 | R1 小学生复述 | R1–R5（文本） | R6（DOM） | #4／#5 | 文本洞 | 日期 |
 |---|---|---|---|---|---|---|
 | 1 | 隐私页有个开关，关着就没有管子，命令以 3 退出；打开后主文件夹里出现一根 0600、不走网络的管子。 | 10/10 | 2/2 | unrun | 0 | 2026-12-07 |
-| 2 | 开关只管这条命令；以你身份运行的程序能直接读数据库，开关拦不住，也不留记录；别的账号连管子都进不来。 | 10/10 | 2/2 | unrun | 0 | 2026-12-07 |
+| 2 | 开关只管这条命令；以你身份运行的程序能直接读数据库，开关拦不住，也不留记录；别的账号连管子都进不来。 | 10/10 | 2/2 | unrun | 0（修正后；上一版误记 0） | 2026-12-07 |
 | 3 | 范围算开始、不算结束；不给范围命令就不跑；2 条和 1 条就是半开区间的结果。 | 10/10 | 2/2 | unrun | 0 | 2026-12-07 |
-| 4 | 同一条记录能输出成一行 JSON，也能进当天的 Markdown；只列做完的，不带录音、错误、模型名和耗时。 | 10/10 | 2/2 | unrun | 0 | 2026-12-07 |
-| 5 | 每次读都写一行：时间、行数、程序名；新名字发通知，记录里没有历史文字。 | 10/10 | 2/2 | unrun | 0 | 2026-12-07 |
+| 4 | 同一条记录能输出成一行完整 JSON（含 id 和时间），也能进当天的 Markdown；Markdown 只留时间、app 和文字。 | 10/10 | 2/2 | unrun | 0（修正后；上一版误记 0） | 2026-12-07 |
+| 5 | 每次 export 或 status 都写一行：时间、行数、程序名；新名字发通知，记录里没有历史文字。 | 10/10 | 2/2 | unrun | 0（修正后；上一版误记 0） | 2026-12-07 |
 
 ## 原 12 项（0 / 1 / 2）
 
@@ -28,27 +30,35 @@
 
 - **#1 = 2**：第 1 步先给代价/问题：开关关着就没有任何读历史的路，脚本以 3 失败；打开才多一根管子。
 - **#2 = 2**：`switch`（开关）、`socket`（本机管子）、`JSONL`、`Markdown`、`range`（范围）、`selection`／`typed` 都在第一次出现的步里用大白话讲清；`Unix socket` 在第 1 步的 deep 里说明是本机程序之间的一根管子。
-- **#3 = 2**：3、0600、90、500、30、64、2 条／1 条都有来源或同页推导；构造的 2026 年 11 月 1／4／8 日三条记录在台上和 deep 明说；`23/25 小时` 由 `--day` 的日历解释。
+- **#3 = 2**：3、0600、90、500、30、2 条／1 条都有来源或同页推导；构造的 2026 年 11 月 1／4／8 日三条记录在台上和 deep 明说；`23／25 小时` 和 `64 个字符名字上限` 已移到 deep 的“图上没画的”，不再冒充舞台数字。
 - **#6 = 2**：第 1 步开关翻到 on、管子出现、命令从 3 变 1 条；第 2 步 direct read 和 other accounts 分相出现；第 3 步 since 括号、2 条、day 括号、1 条、status 分相；第 4 步 JSONL/MD 与字段卡分相；第 5 步请求、读页、回行、日志、通知分相。
 - **#7 = 2**：问题依次是：门是什么 → 它不保护什么 → 读哪些 → 出来什么样子 → 留下什么记录；末步收回第 9、16、26 章。
-- **#8 = 2**：caption 和台上文字只讲机制与数字，没有口号、钩子或金句。
-- **#9 = 2**：第 5 步的 `Not on the stage` 明说 64 KiB 请求上限、2 秒关机等待、launchd 脚本和 90 天清理不画；第 2 步明说开关不是安全边界。
-- **#10 = 2**：`history_cli.go`、`history_access_controller.go`、`historyapi/server.go`、`row.go`、`render.go`、`settings/history.go`、`settings.go` 都有 `文件:行号`；公开行为用 `docs/history-access.md`。
+- **#8 = 2**：caption 和台上文字只讲机制与数字；`每次读` 之类的绝对说法已收窄到 `export`／`status`，没有口号、钩子或金句。
+- **#9 = 2**：第 5 步的 `Not on the stage` 明说 64 KiB 请求上限、64 个字符名字上限、2 秒关机等待、launchd 脚本和 90 天清理不画；第 3 步另有 `Not on the stage` 说 23／25 小时不画；第 2 步明说开关不是安全边界。
+- **#10 = 2**：`history_cli.go`、`history_access_controller.go`、`historyapi/server.go`、`row.go`、`render.go`、`settings/history.go`、`settings.go` 都有 `文件:行号`；公开行为用 `docs/history-access.md`。JSON 示例的 `id`／`created_at` 与 pinned `row.go:22-35` 一致。
 - **#11 = 2**：中文自写，`socket`／`JSONL`／`Markdown`／`selection`／`typed` 等术语保留英文。
-- **#12 = 2**：deep 每步有「图上是什么／图上的数／代码里／接下来」，`On the stage` 与舞台逐句对过；第 5 步另有“图上没画的”。
+- **#12 = 2**：deep 每步有「图上是什么／图上的数／代码里／接下来」，`On the stage` 与舞台逐句对过；第 3、5 步另有“图上没画的”。
 - **#4／#5 unrun**：需有图像能力的复审看五步 early／final。
+
+## 复审修正（2026-12-07）
+
+1. **Step 2 手机自相矛盾**：删掉手机 `THE DOCUMENTED DOOR` 里的 `on or off, a log line`／「开着关着，都记一行」；手机和桌面都改为 `each export or status is logged`／「每次导出或 status 都记录」。审计新增 `phoneLogging` 负控，任何 `a log line`／`记一行` 出现在 Step 2 都失败。
+2. **Step 4 JSON 缺 mandatory 字段**：JSON 示例改成从同一个 `demoJson` 派生的完整对象，含构造的 `id`（`01JCC5Q7ZK3N8V2W4X6Y9A0B1D`）和 `created_at`（`2026-11-08T14:37:00+08:00`），`row.go:22-35` 的五个 always 字段都在。审计把可见 JSON 行拼起来 `JSON.parse`，并逐个检查 `id`、`created_at`、`kind`、`text`、`heard`；`missingJsonKey` 负控通过。
+3. **Markdown 投影与换行**：把 `same row, same fields` 改为 `same entry; Markdown keeps time, app, text`，并补 `no id, kind or heard in this shape`；caption 改为 `a Markdown entry under its day`，deep 说明换行缩进两格。审计改为检查投影说明，`markdownFullFields` 负控在出现 `same fields` 时报错。
+4. **`every read` 绝对说法**：按钮标题、caption、ARIA、章节 hook 和双语 deep 都收窄为 `export`／`status` 经这根 socket；第 2 步的直读反例保持不变。
+5. **图外数字**：把 `23 or 25 hours` 和 `64` 从 `The numbers on the stage` 移到第 3／5 步的 `Not on the stage`，并区分 64 个字符的客户端名字上限与 64 KiB 请求上限。
 
 ## 机制与抽屉证据（EVAL §6）
 
 - `.bot/out/history-for-scripts-audit.mjs`：英桌面／中桌面／中文 390 × 五步 × direct／previous（第 1 步只有直开）= **27 组、132 个阶段状态**。逐相断言：
   - Step 1：`data-gate` 相 0 为 off、相 1 起 on；`data-socket` 相 2 起 present；`data-command` 相 0–2 为 exit3、相 3 起 rows；相 3 起有 `reads 1 row`，之前有 `exit 3`。
-  - Step 2：`data-direct` 相 2 起 read；`data-other` 相 3 起 blocked；相 2 起有 `not logged`，相 3 起有 `no network port`；`visible door` 只在相 4 出现。
+  - Step 2：`data-direct` 相 2 起 read；`data-other` 相 3 起 blocked；相 2 起有 `not logged`，相 3 起有 `no network port`；`visible door` 只在相 4 出现；全程禁止 `a log line`／`记一行`。
   - Step 3：相 0 没有任何 bracket；相 1 起有 `--since 2026-11-01`；相 2 起有 `2 rows`；相 3 起有 `--day 2026-11-08` 和 `1 row`；`data-status` 只在相 4 为 shown。
-  - Step 4：`data-format` 相 0 为 none、相 1 起 jsonl；JSONL 对象和 Markdown 行全程在；相 2 起有 `same row`；相 4 起有 `finished only`。
+  - Step 4：`data-format` 相 0 为 none、相 1 起 jsonl；`data-json` 与可见 JSON 行都能解析；`id`／`created_at`／`kind`／`text`／`heard` 五个 always 字段齐全；相 2 起有投影说明，且禁止 `same fields`；相 4 起有 `finished only`。
   - Step 5：`data-log` 相 3 起 written；`data-notice` 相 4 起 sent；全程有 `500` 和 `30`。
   - 每相还检查文字不出 SVG 边界、可见文字两两不重叠；`failures=[]`。
 - **抽屉矩阵**：五步 × 八种视口（英中 × 1440/430/390/360）= **40 个 drawer 状态**，`aria-expanded=true`、面板存在、焦点进入、`.deep-body` 与页面横溢均 0、桌面 caption ≤3 行、Escape 关闭并把焦点还给按钮；`failures=[]`。
-- **负控**：gate 提前 on、socket 提前 present、direct 提前 read、bracket 提前出现、status 提前 shown、log 提前 written、notice 提前 sent——七项都按预期报错。
+- **负控**：gate 提前 on、socket 提前 present、direct 提前 read、bracket 提前出现、status 提前 shown、log 提前 written、notice 提前 sent、手机 logging 矛盾、JSON 缺 `id`／`created_at`、Markdown 冒充完整字段——十项都按预期报错。
 
 ## 硬门（临时 `ready: true` 树）
 
@@ -58,10 +68,11 @@
 - `BASE=… BOOK=voxt ONLY=33 node scripts/zh-check.mjs` all clear。
 - `BOOK=voxt ONLY=33 node scripts/readability.mjs` 0 mechanical problem。
 - `BOOK=voxt ONLY=33 node scripts/mobile.mjs <base>` 与 `STEP=1..5 LANG=zh` 在 360／390／430 px 均 no layout breaks。
-- 最终树 `ready:false`：`ONLY=33` 的 roster 选择器会按设计跳过本章；上面的数字只在临时 `ready:true` 树成立。
+- 最终树 `ready:false`：`ONLY=33` 的 roster 选择器会按设计跳过本章；上面的数字只在临时 `ready:true` 树成立，不能当作最终单元已通过全部硬门的证据。
 
 ## 来源与边界
 
 - 公开基线 `sglang-omni origin/main@4c9e486a1d`：`Voxt/docs/history-access.md`；`Voxt/history_cli.go:1-8,22-28,43-48,88-111,116-156`；`Voxt/history_access_controller.go:78-118,130-140,175-200`；`Voxt/internal/historyapi/server.go:18-29,43-49,62-68,98-176,179-219,230-240`；`row.go:16-19,22-54,56-75`；`render.go:15-70`；`Voxt/internal/settings/history.go:27-45`；`Voxt/internal/settings/settings.go:105-116,407`。
-- 构造：2026 年 11 月 1／4／8 日三条记录、`daily-obsidian` 脚本和 07:00 的运行时刻。真实：默认关的开关、0600 的 `history.sock`、没有网络端口、退出码 0／2／3／4、半开范围与 `--day` 的 23／25 小时、JSONL／Markdown 两种格式、字段的 includes／optional 规则、每次读 500 条、30 秒写截止、90 天默认保留、第一次见的名字发通知、日志里没有历史文字。
+- 构造：`01JCC5Q7ZK3N8V2W4X6Y9A0B1D`、`2026-11-08T14:37:00+08:00`、2026 年 11 月 1／4／8 日三条记录、`daily-obsidian` 脚本和 07:00 的运行时刻。真实：默认关的开关、0600 的 `history.sock`、没有网络端口、退出码 0／2／3／4、半开范围、JSONL／Markdown 两种格式、字段的 includes／optional 规则、每次读 500 条、30 秒写截止、90 天默认保留、第一次见的名字发通知、日志里没有历史文字。
 - **隐私边界**：开关只管这条命令和它的 socket；以你账号运行的非沙盒程序可以直接读 `voxtnew.db`，且不记录；别的 macOS 账号和网络都到不了 0600 的 socket。舞台与 deep 都这样写，不把开关说成安全边界。
+- **仍未验收**：#4／#5 与视觉 R6；真实 Voxt、模型、音频和全站回归。
