@@ -1,3 +1,24 @@
+## 2026-12-07 02:22 PST · lane k2 · ML 13 新增 Step 9：响应超过 12 格时怎样切片
+
+- **开始范围**：HEAD 与 `origin/tutorials` 均为 `d32e8d5a`，工作树干净。direction 提到的 ML 13 dirty 不在这个 fresh clone；没有搬写其他树。逐项用 `git merge-base --is-ancestor` 复核当前 **34 个开放 ML P0/P1** 的已推修复，全部已在 `origin/tutorials`，没有最老无修复项。ML-79／80 不重推，ML 35 保持 `ready:false`，避开 `b1ed0bdf` 和其他已推未审修复。本轮修复协调 review finding **0**、关闭 finding **0**，交付一个未审新步。
+- **P0/P1 逐项证据（1/5）**：ML-68 `79cab446`；ML-69 `c4e5e816`；ML-70 `aad375cb`；ML-71 `54b8b1c5`；ML-72 `d73cda97`；ML-73 `52f918f9`；ML-74 `b9c43baa`；ML-77 `b1c8c935`。
+- **P0/P1 逐项证据（2/5）**：ML-78 `75e1466e`；ML-79 `dfb6a572`；ML-80 `a09c4e10`；ML-103 `f9e97917`；ML-105 `ce399cef`；ML-106 `c51cc0ea`；ML-108 `2c1b6768`；ML-109 `9d6bc561`。
+- **P0/P1 逐项证据（3/5）**：ML-110 `148a8b63`；ML-111 `27421f63`；ML-112 `b921d8ae`；ML-113 `1723719a`；ML-114 `edc35f28`；ML-115 `a5a6bdff`；ML-116 `7d7c6a08`；ML-117 `ac6b798c`。
+- **P0/P1 逐项证据（4/5）**：ML-118 `b62b9395`；ML-119 `22258e80`；ML-120 `9e5e1a16`；ML-121 `0023ea88`；ML-122 `465717c4`；ML-123 `327398b2`；ML-124 `c3444198`；ML-125 `260742c2`。
+- **P0/P1 逐项证据（5/5）**：ML-126 `31d61c26`；ML-127 `3569bac1`。上述 finding 均保持协调台账原状态。
+- **新步机制**：ML 13 在原 padding Step 8 后新增 **Step 9 · Slice an overlong response to fit／把过长响应截到预算内**，全章由 8 步变 9 步。备选构造运行沿用 `A(4) → O(3) → B(5)`，多加一个动作 token `C`，得到 `4+3+5+1=13>12`。输出构造器对 `response_ids` 和 `response_mask` 同切 `[:12]`，中间的同一份记录逐相从 13 格＋13 个 mask 值变成 12 格＋12 个 mask 值，`C` 与它的 mask 一起消失；末相接 Ch.14 Step 1 的「一步 rollout 等最慢请求」。Step 8 只改下一问，其他七步不重打分。
+- **派生与出处**：`src/ml-sys/numbers.ts` 从已有 12 格响应派生额外 1 格、13 格输入、丢弃 1 格和截后 12 格，并用断言锁住。pinned `verl-project/verl@c5b189a1` 的 `verl/experimental/agent_loop/tool_agent_loop.py:124-131` 证明输出构造器的两个 `[: self.response_length]` 切片。停止门不在本步展开，避免把切片和另一套控制流合成两个新概念。
+- **独立复核与返工**：`pstack-reviewer` 因既有模型配置 `Model not found` 未运行，改用 general 只读 reviewer。首轮 **NO-GO** 指出切片与停止门混讲、蓝色两义、平行行无相邻标签、390 px 纵向断裂；已删停止门、让蓝色只标保留 ID、给两行加标签并重排手机。次轮 **NO-GO** 指出旧 transcript 和训练卡仍蓝色；已重生成 transcript、训练卡改无色并缩短手机脚注。终审 **GO、must-fix 0**。该结论不是协调 verdict。
+- **作者与终审评分**：新步 R1–R5 **10/10**、机制 R6 **2/2**，易读 **12/12**；原十二项 **24/24**（source／text／DOM 范围）。R1 复述：「13 个 token 只能留 12 个，所以第 13 个 C 和它的 mask 一起不要了。」内容冷读洞 **0**。同一记录的 ID 和 mask 同步变短，动画 census 为 **M=1、S=0、F=0、X=0**；不重打既有八步分数。
+- **硬门（最终树）**：`git diff --check` 与 `npm run build -- --config .bot/out/astro-k2.mjs` **102 页**通过。Chapter 13 transcript 连续两次均为 **9 步、0 flags**，SHA-256 均为 `4926d8253a895f68fb275bf20333c8d4e308f628fdcb09ada70ed2f26767f09f`。全章 readability **9 步、0 机械问题**；`deep-check 13`、正确 BASE 的 `zh-check 13`、英文章级和中文 Step 9 的 360／390／430 px mobile 全过。`transcript/README.md` 只保留 ML 13 的 8→9 变化。未跑全站回归。
+- **动画、deep、颜色与手机证据**：`.bot/out/ml13-overlong-response-audit.mjs` 覆盖 English desktop、中文 desktop、中文 390 px × direct／前步入口 × 四相，共 **24 个舞台状态**，另覆盖英中 × 桌面／360／390／430 px 共 **8 个 drawer 状态**，最终 `failures=[]`。逐相断言同一记录的 26→24 格、C 消失、counter `09 / 09`、ARIA、caption、文字重叠／出界、计算颜色、蓝色一义和 C 色块对象；drawer 检查正文、KaTeX、表格、焦点和 Esc 返回。最低舞台与 drawer-open 字号均为 **10.130859375 CSS px**。中文 390 px 终相实测 SVG bottom **579.984**、caption top **592.969**、controls bottom **838.328 < 844**，输入、caption 和控件留在同一阅读上下文。
+- **截图与边界**：代表图 `/Volumes/Dev/shuohuang/code/hmz-work/ls-k2-1207-014352/.bot/out/ml13-overlong-response-audit/en-desktop-direct-p3.png`、`zh-390-direct-p3.png`，报告为同目录 `report.json`。当前模型不支持图像输入，所有 PNG **未目检**，不声称人类视觉验收；GO 与评分仅覆盖 pinned source、文字、DOM、计算颜色和几何。未运行真实 verl、模型、训练、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与复看**：自起 **4785** dev server（PID `59463`）已停止，本轮浏览器均已关闭，`pgrep -P 1` 无 PPID-1 headless Chrome，其他 lane 的进程未动。复看前运行 `npx astro dev --background --config .bot/out/astro-k2.mjs --port 4785`，打开 `http://localhost:4785/learning-sglang/ml-sys/ch/13-multi-turn-agent-rl/?step=9`。提交 `[k2] Slice overlong responses in ML 13`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 核对 34 个开放 ML P0/P1 均已有已推修复后，给 ML 13 新增 Step 9：13 个响应 token 超过配置的 12 格时，两个平行数组同切 `[:12]`，C 与它的 mask 一起消失。新步易读与终审原十二项分别为 12/12、24/24，general reviewer 终审 GO、must-fix 0。build 102 页、transcript 双跑同 SHA、readability／deep-check／zh-check／定向 mobile 全过；24 个舞台状态与 8 个 drawer 状态零失败。截图在 `/Volumes/Dev/shuohuang/code/hmz-work/ls-k2-1207-014352/.bot/out/ml13-overlong-response-audit/`，PNG 未目检。
+
+---
+
 ## 2026-12-07 01:09 PST · lane k2 · ML 12 新增 Step 7：一个保留位置为何仍除以 2
 
 - **开始范围**：HEAD 与 `origin/tutorials` 均为 `20d6a9d0`，工作树干净。逐项核对当前 **34 个开放 ML P0/P1** 的已推修复，`git merge-base --is-ancestor <sha> origin/tutorials` 全部通过，没有最老无修复项。ML-79／80 不重推，ML 35 保持 `ready:false`，避开已审 ML 9／11、未审 ML 8 和其他已推修复。本轮修复 review finding **0**、关闭 finding **0**，改做下一 substantive ML 步。

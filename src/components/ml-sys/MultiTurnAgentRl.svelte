@@ -283,7 +283,7 @@
       { en: 'S2 attention_mask: 1×7 → 0×5', zh: 'S2 attention_mask：1×7 → 0×5' },
       { en: 'raw padding value = 0 in this constructed example', zh: '本构造例的原始 padding 值 = 0' },
       { en: 'response_mask = raw mask × response attention mask', zh: 'response_mask = 原始 mask × 响应 attention mask' },
-      { en: 'This chapter does not time making A, getting O, or training this batch.', zh: '本章不测量生成 A、得到 O 和训练这个 batch 的等待。' },
+      { en: 'Next: what if a response arrives with 13 tokens?', zh: '下一步：如果响应已有 13 个 token 呢？' },
     ],
     mobile: {
       title: 'Pad responses for training', titleZh: '把响应 padding 成训练 batch',
@@ -296,7 +296,39 @@
         { en: 'attention_mask: 1×7 → 0×5', zh: 'attention_mask：1×7 → 0×5' },
         { en: 'raw padding value = 0 in this example', zh: '本例的原始 padding 值 = 0' },
         { en: 'response_mask = raw mask × attention', zh: 'response_mask = 原始 mask × attention' },
-        { en: 'A, O, and training waits are not measured here.', zh: '本章不测量 A、O 和训练的等待。' },
+        { en: 'Next: a response with 13 tokens', zh: '下一步：13 个 token 的响应' },
+      ],
+    },
+  }, {
+    caption: 'The response has 13 tokens, one over the budget. Keep the first 12 tokens and mask values.',
+    captionZh: '响应有 13 个 token，超出预算 1 个。保留前 12 个 token 和 mask 值。',
+    title: 'Slice an overlong response to fit', titleZh: '把过长响应截到预算内',
+    subtitle: 'response_ids[:12] · response_mask[:12] · slice = keep the left prefix', subtitleZh: 'response_ids[:12] · response_mask[:12] · slice = 保留左侧前缀',
+    foot: 'Alternative run: C is one extra action token. Slicing happens when the output is built.', footZh: '备选运行：C 是多出的一个动作 token。切片发生在构造输出时。',
+    legend: 'Blue = kept IDs · grey = mask values · orange = dropped C · red = current', legendZh: '蓝 = 保留的 ID · 灰 = mask 值 · 橙 = 丢弃的 C · 红 = 当前',
+    compare: true,
+    nodes: [
+      { title: 'LONGER RESPONSE', titleZh: '更长的响应', result: `4 + 3 + 5 + 1 = ${N.AGENT_OVERLONG_RESPONSE_TOKENS}`, resultZh: `4 + 3 + 5 + 1 = ${N.AGENT_OVERLONG_RESPONSE_TOKENS}`, body: 'C pushes the response over 12', bodyZh: 'C 让响应超过 12 格', tone: 'plain' },
+      { title: 'SLICE AT 12', titleZh: '在第 12 格切片', result: '[:12] → 12 tokens', resultZh: '[:12] → 12 个 token', body: 'C is outside the kept prefix', bodyZh: 'C 不在保留的前缀里', tone: 'plain' },
+      { title: 'FOR TRAINING', titleZh: '交给训练', result: '12 tokens · 12 mask values', resultZh: '12 个 token · 12 个 mask 值', body: 'no padding needed here', bodyZh: '这里不需要 padding', tone: 'plain' },
+    ],
+    formulas: [
+      { en: 'alternative run: A(4) → O(3) → B(5) → C(1)', zh: '备选运行：A(4) → O(3) → B(5) → C(1)' },
+      { en: `input: 4 + 3 + 5 + 1 = ${N.AGENT_OVERLONG_RESPONSE_TOKENS} > ${N.AGENT_CONFIGURED_RESPONSE_LENGTH}`, zh: `输入：4 + 3 + 5 + 1 = ${N.AGENT_OVERLONG_RESPONSE_TOKENS} > ${N.AGENT_CONFIGURED_RESPONSE_LENGTH}` },
+      { en: 'response_ids = response_ids[:12] → drop C', zh: 'response_ids = response_ids[:12] → 丢弃 C' },
+      { en: 'response_mask = response_mask[:12] → 1×4, 0×3, 1×5', zh: 'response_mask = response_mask[:12] → 1×4、0×3、1×5' },
+      { en: 'output: 12 = configured response_length from Step 8', zh: '输出：12 = 第 8 步配置的 response_length' },
+      { en: 'Next: where does one rollout step wait?', zh: '下一步：一步 rollout 在哪里等待？' },
+    ],
+    mobile: {
+      title: 'Slice the response to 12', titleZh: '把响应截到 12 格',
+      subtitle: 'ids[:12] · mask[:12] · keep the left prefix', subtitleZh: 'ids[:12] · mask[:12] · 保留左侧前缀',
+      foot: 'Alternative run: C extra · output slices both', footZh: '备选运行：C 是多出的。构造输出时切两个数组。',
+      legend: 'Blue = kept IDs · grey = mask · orange = dropped C', legendZh: '蓝 = 保留 ID · 灰 = mask · 橙 = 丢弃 C',
+      formulas: [
+        { en: 'response_length = 12 · input = 13', zh: 'response_length = 12 · 输入 = 13' },
+        { en: 'ids[:12] + mask[:12] → drop C · no pad', zh: 'ids[:12] + mask[:12] → 丢弃 C · 无补格' },
+        { en: 'Next: where does the rollout step wait?', zh: '下一步：rollout 步在哪里等待？' },
       ],
     },
   }];
@@ -345,16 +377,23 @@
   const W = $derived(phone ? 300 : 720);
   const start = 80;
   const phoneStride = 136;
+  const mobileNodes = $derived(step === 8 ? cur.nodes.slice(0, 2) : cur.nodes);
+  const mobileStart = $derived(step === 8 ? 60 : start);
+  const mobileStride = $derived(step === 8 ? 88 : phoneStride);
   const formulas = $derived(phone && cur.mobile?.formulas ? cur.mobile.formulas : cur.formulas);
   const formulaStart = 315;
-  const phoneFormulaStart = $derived(start + cur.nodes.length * phoneStride + 10);
-  const legendY = $derived(phone ? phoneFormulaStart + (formulas.length - 1) * 27 + 30 : formulaStart + (cur.formulas.length - 1) * 29 + 45);
-  const H = $derived(phone ? legendY + 55 : Math.max(500, legendY + 55));
+  const phoneFormulaStart = $derived(step === 8 ? mobileStart + mobileNodes.length * mobileStride + 5 : start + cur.nodes.length * phoneStride + 10);
+  const legendY = $derived(phone ? phoneFormulaStart + (formulas.length - 1) * (step === 8 ? 18 : 27) + (step === 8 ? 18 : 30) : formulaStart + (cur.formulas.length - 1) * 29 + 45);
+  const H = $derived(phone ? legendY + (step === 8 ? 25 : 55) : Math.max(500, legendY + 55));
   const nodeW = (count: number) => count === 2 ? 260 : count === 3 ? 200 : 155;
   const nodeX = (i: number, count: number) => count === 2 ? 65 + i * 330 : count === 3 ? 35 + i * 225 : 25 + i * 175;
   const shown = (i: number) => cur.compare || i <= phase;
   const resultFor = (i: number) => {
     if (step === 6 && i === 0) return t(phase >= 4 ? 'P+A+O → server' : 'P → server', phase >= 4 ? 'P+A+O → server' : 'P → server');
+    if (step === 8 && i === 1) {
+      if (phone && phase >= 3) return t('12 IDs + mask · no pad', '12 ID + mask · 无补格');
+      return t(phase >= 2 ? '[:12] → 12 tokens' : '13 tokens + 13 mask values', phase >= 2 ? '[:12] → 12 个 token' : '13 个 token + 13 个 mask 值');
+    }
     return t(cur.nodes[i].result, cur.nodes[i].resultZh);
   };
   const aria = $derived([
@@ -490,13 +529,36 @@
     {:else if i === 2 && phase >= 3}
       {@render tokenStrip(x + 10, y + 67, w - 20, [...tokenCells('1', N.AGENT_SHORT_RESPONSE_TOKENS, 'blue'), ...tokenCells('0', N.AGENT_SHORT_PADDING_TOKENS, 'orange')])}
     {/if}
+  {:else if step === 8}
+    {#if i < 2}
+      {@const response = [...tokenCells('A', N.AGENT_FIRST_ACTION_TOKENS, 'blue'), ...tokenCells('O', N.AGENT_OBSERVATION_TOKENS, 'blue'), ...tokenCells('B', N.AGENT_SECOND_ACTION_TOKENS, 'blue'), ...tokenCells('C', N.AGENT_EXTRA_ACTION_TOKENS, 'orange', true)]}
+      {@const mask = [...tokenCells('1', N.AGENT_FIRST_ACTION_TOKENS), ...tokenCells('0', N.AGENT_OBSERVATION_TOKENS), ...tokenCells('1', N.AGENT_SECOND_ACTION_TOKENS), ...tokenCells('1', N.AGENT_EXTRA_ACTION_TOKENS, 'orange', true)]}
+      {#if i === 0 || phase >= 1}
+        {#if phone}
+          <text x={x + 4} y={y + 48} class="tiny">ids</text>
+          <text x={x + 4} y={y + 66} class="tiny">mask</text>
+          {@render tokenStrip(x + 34, y + 35, w - 44, i === 1 && phase >= 2 ? response.slice(0, N.AGENT_CONFIGURED_RESPONSE_LENGTH) : response)}
+          {@render tokenStrip(x + 34, y + 53, w - 44, i === 1 && phase >= 2 ? mask.slice(0, N.AGENT_CONFIGURED_RESPONSE_LENGTH) : mask)}
+        {:else}
+          <text x={x + 10} y={y + 59} class="tiny">response_ids</text>
+          <text x={x + 10} y={y + 90} class="tiny">response_mask</text>
+          {@render tokenStrip(x + 10, y + 63, w - 20, i === 1 && phase >= 2 ? response.slice(0, N.AGENT_CONFIGURED_RESPONSE_LENGTH) : response)}
+          {@render tokenStrip(x + 10, y + 94, w - 20, i === 1 && phase >= 2 ? mask.slice(0, N.AGENT_CONFIGURED_RESPONSE_LENGTH) : mask)}
+        {/if}
+      {/if}
+    {:else if phase >= 3}
+      <text x={x + 10} y={y + 59} class="tiny">response_ids</text>
+      <text x={x + 10} y={y + 90} class="tiny">response_mask</text>
+      {@render tokenStrip(x + 10, y + 63, w - 20, [...tokenCells('A', N.AGENT_FIRST_ACTION_TOKENS, 'blue'), ...tokenCells('O', N.AGENT_OBSERVATION_TOKENS, 'blue'), ...tokenCells('B', N.AGENT_SECOND_ACTION_TOKENS, 'blue')])}
+      {@render tokenStrip(x + 10, y + 94, w - 20, [...tokenCells('1', N.AGENT_FIRST_ACTION_TOKENS), ...tokenCells('0', N.AGENT_OBSERVATION_TOKENS), ...tokenCells('1', N.AGENT_SECOND_ACTION_TOKENS)])}
+    {/if}
   {/if}
   </g>
 {/snippet}
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.nodes.length}>
   <div class="canvas">
-    <svg class:history-step={step === 6} viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={aria}>
+    <svg class:history-step={step === 6} class:slice-step={step === 8} viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={aria}>
       <defs><marker id="agent-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--line)" /></marker></defs>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} label={step === 5 ? t('loops · red = example', '循环 · 红 = 示例') : t('loops · red = current', '循环 · 红 = 当前')} />{/if}
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobile?.title ?? cur.title, cur.mobile?.titleZh ?? cur.titleZh) : t(cur.title, cur.titleZh)}</text>
@@ -515,18 +577,18 @@
           {#if phase >= 2}<path data-fork="training" d="M275 140 H288 V352 H275" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#agent-arrow)" transition:fade />{/if}
         {/if}
         {#if step === 6 && phase >= 4}<path data-return="next-call" d="M25 548 H10 V140 H25" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#agent-arrow)" transition:fade />{/if}
-        {#each cur.nodes as node, i}
-          {@const y = start + i * phoneStride}
+        {#each mobileNodes as node, i}
+          {@const y = mobileStart + i * mobileStride}
           <g data-card={i} opacity={shown(i) ? 1 : 0.3} class="reveal">
-            <rect x="25" y={y} width="250" height="120" rx="11" fill={fill(node.tone)} stroke={phase === i ? 'var(--eos)' : stroke(node.tone)} stroke-width={phase === i ? 3 : 1} stroke-dasharray={node.dashed ? '5 4' : '0'} />
-            <text x="150" y={y + 20} text-anchor="middle" class={node.title === 'RESPONSE ATTENTION MASK' ? 'tiny strong' : 'small strong'}>{t(node.title, node.titleZh)}</text>
-            <text x="150" y={y + 43} text-anchor="middle" class="result">{resultFor(i)}</text>
+            <rect x="25" y={y} width="250" height={step === 8 ? 78 : 120} rx="11" fill={fill(node.tone)} stroke={phase === i ? 'var(--eos)' : stroke(node.tone)} stroke-width={phase === i ? 3 : 1} stroke-dasharray={node.dashed ? '5 4' : '0'} />
+            <text x="150" y={y + (step === 8 ? 13 : 20)} text-anchor="middle" class={node.title === 'RESPONSE ATTENTION MASK' || step === 8 ? 'tiny strong' : 'small strong'}>{step === 8 && i === 1 ? t('SLICE → TRAINING', '切片 → 训练') : t(node.title, node.titleZh)}</text>
+            <text x="150" y={y + (step === 8 ? 31 : 43)} text-anchor="middle" class="result">{resultFor(i)}</text>
             {@render mechanism(i, 25, y, 250)}
-            <text x="150" y={y + 114} text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>
-            {#if cur.flow && i < cur.nodes.length - 1}<line x1="150" y1={y + 120} x2="150" y2={y + 132} stroke="var(--line)" stroke-width="2.5" marker-end="url(#agent-arrow)" />{/if}
+            {#if step !== 8}<text x="150" y={y + 114} text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>{/if}
+            {#if cur.flow && i < mobileNodes.length - 1}<line x1="150" y1={y + 120} x2="150" y2={y + 132} stroke="var(--line)" stroke-width="2.5" marker-end="url(#agent-arrow)" />{/if}
           </g>
         {/each}
-        {#each formulas as line, i}<text x="150" y={phoneFormulaStart + i * 27} text-anchor="middle" class={i === 0 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>{/each}
+        {#each formulas as line, i}<text x="150" y={phoneFormulaStart + i * (step === 8 ? 18 : 27)} text-anchor="middle" class={i === 0 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>{/each}
         <text x="150" y={legendY} text-anchor="middle" class="small">{t(cur.mobile?.legend ?? cur.legend, cur.mobile?.legendZh ?? cur.legendZh)}</text>
       {:else}
         {#each cur.nodes as node, i}
@@ -535,7 +597,7 @@
           <g data-card={i} opacity={shown(i) ? 1 : 0.3} class="reveal">
             <rect x={x} y="105" width={w} height="160" rx="12" fill={fill(node.tone)} stroke={phase === i ? 'var(--eos)' : stroke(node.tone)} stroke-width={phase === i ? 3 : 1} stroke-dasharray={node.dashed ? '5 4' : '0'} />
             <text x={x + w / 2} y="129" text-anchor="middle" class={node.title === 'RESPONSE ATTENTION MASK' ? 'tiny strong' : 'small strong'}>{t(node.title, node.titleZh)}</text>
-            <text x={x + w / 2} y="155" text-anchor="middle" class="result">{resultFor(i)}</text>
+            <text x={x + w / 2} y={step === 8 ? 150 : 155} text-anchor="middle" class="result">{resultFor(i)}</text>
             {@render mechanism(i, x, 105, w)}
             <text x={x + w / 2} y="250" text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>
             {#if cur.flow && i < cur.nodes.length - 1}<line x1={x + w} y1="185" x2={nodeX(i + 1, cur.nodes.length)} y2="185" stroke="var(--line)" stroke-width="2.5" marker-end="url(#agent-arrow)" />{/if}
@@ -558,6 +620,7 @@
   .strong { font-weight: 650; }
   .result { font-family: var(--mono); font-size: 14px; font-weight: 650; fill: var(--fg); }
   .history-step .celltext, .history-step .footnote { font-size: 12px; }
+  .slice-step .celltext { font-size: 11px; }
   .reveal { transition: opacity 450ms; }
   @media (max-width: 600px) { .title { font-size: 16px; } .label, .small { font-size: 12px; } .tiny { font-size: 10px; } .result { font-size: 12px; } .history-step .celltext { font-size: 10px; } .history-step .footnote { font-size: 11px; } }
   @media (prefers-reduced-motion: reduce) { .reveal { transition: none; } }

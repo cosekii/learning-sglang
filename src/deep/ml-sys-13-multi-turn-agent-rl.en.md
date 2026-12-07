@@ -303,6 +303,42 @@ Sample S2's width comes from the configuration: $7+5=12$. A longer response cann
 
 ### Next
 
-One batch can now hold different-length trajectories. This chapter does not measure the waits for model generation, tool execution, or training.
+Padding handles a short response. The next step follows an alternative run whose response is already longer than the configured width.
 
 Sources: <code>verl-project/<wbr>verl@<wbr>c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a</code>, <code>verl/<wbr>experimental/<wbr>agent_loop/<wbr>agent_loop.py:321-385</code> and `tool_agent_loop.py:124-131`.
+
+## Step 9 · Slice an overlong response to the configured width
+
+**One sentence.** In an alternative run with one extra action token, `ToolAgentLoop` keeps the first twelve response IDs and the first twelve response-mask values.
+
+### On the stage
+
+- The input reuses `A(4) → O(3) → B(5)` and adds `C`, one extra model-action token. This is a new constructed branch, not more tokens appended to Step 8's finished batch.
+- The thirteen input cells have thirteen mask values. The adjacent labels name the parallel rows `response_ids` and `response_mask`; the compact phone labels abbreviate them as `ids` and `mask`. Blue marks response IDs retained by the slice, grey marks mask values without assigning the color a second meaning, and dashed orange marks `C` in both rows.
+- The output constructor applies `[:12]` to both parallel arrays. `C` and its mask value disappear together.
+- The output keeps `A(4) → O(3) → B(5)`, with mask `1×4 → 0×3 → 1×5`. Its width already equals the configured `response_length`, so this branch needs no padding.
+- The last line asks where a rollout step waits. Chapter 14 Step 1 answers with the slowest request in the step.
+
+### Formula and symbols
+
+$$R'=R[:L],\qquad M'=M[:L]$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $R$ | Thirteen response IDs in this alternative run | Step 1's twelve IDs plus constructed `C` |
+| $M$ | Thirteen response-mask values aligned with $R$ | Step 2's mask rule plus 1 for `C` |
+| $L$ | Configured response width | Step 8: `response_length = 12` |
+| $R'$ | Response IDs returned by `ToolAgentLoop` | Slice $R$ at $L$ |
+| $M'$ | Response-mask values returned by `ToolAgentLoop` | Slice $M$ at the same $L$ |
+
+### The numbers on the stage
+
+$$|R|=|M|=4+3+5+1=13,\qquad |R'|=|M'|=12$$
+
+The input mask is `[1,1,1,1, 0,0,0, 1,1,1,1,1, 1]`. Slicing at twelve removes the final 1 belonging to `C`. The output mask is `[1,1,1,1, 0,0,0, 1,1,1,1,1]`, so nine action positions teach the model and three observation positions stay out of the loss.
+
+### Next
+
+The response now fits the training width without padding. Chapter 14 Step 1 opens a rollout step and shows that it ends when its slowest request ends.
+
+Source: <code>verl-project/<wbr>verl@<wbr>c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a</code>, <code>verl/<wbr>experimental/<wbr>agent_loop/<wbr>tool_agent_loop.py:124-131</code>, the final `[: self.response_length]` slices in the output constructor. Stop gates are not expanded in this step.

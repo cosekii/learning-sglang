@@ -303,6 +303,42 @@ S2 的原始 response mask 为 `[1,1,1,1,0,0,0,0,0,0,0,0]`，响应 attention ma
 
 ### 接下来
 
-一个 batch 现在能装下不同长度的轨迹。本章不测量模型生成、工具执行和训练的等待。
+padding 处理较短的响应。下一步跟随另一个构造运行，看响应已经超过配置宽度时怎么办。
 
 来源：<code>verl-project/<wbr>verl@<wbr>c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a</code> 的 <code>verl/<wbr>experimental/<wbr>agent_loop/<wbr>agent_loop.py:321-385</code> 和 `tool_agent_loop.py:124-131`。
+
+## 第 9 步 · 把过长响应截到配置宽度
+
+**一句话。** 备选运行多出一个动作 token，`ToolAgentLoop` 只保留前 12 个 response ID 和前 12 个 response mask 值。
+
+### 图上是什么
+
+- 输入沿用 `A(4) → O(3) → B(5)`，再增加 `C`，也就是一个额外的模型动作 token。这是新的构造分支，不是往第 8 步已完成的 batch 里继续加 token。
+- 13 个输入格对应 13 个 mask 值。相邻标签把两个平行行命名为 `response_ids` 和 `response_mask`，手机紧凑版缩写为 `ids` 和 `mask`。蓝色只标切片保留的 response ID，灰色只标 mask 值，橙色虚线在两行里都标 `C`。
+- 输出构造器对两个平行数组都执行 `[:12]`，`C` 和它的 mask 值一起消失。
+- 输出保留 `A(4) → O(3) → B(5)`，mask 为 `1×4 → 0×3 → 1×5`。宽度已经等于配置的 `response_length`，所以这个分支不需要 padding。
+- 最后一行问一步 rollout 在哪里等待。第 14 章第 1 步用本步最慢的请求回答。
+
+### 公式与符号
+
+$$R'=R[:L],\qquad M'=M[:L]$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $R$ | 备选运行的 13 个 response ID | 第 1 步的 12 个 ID 加构造的 `C` |
+| $M$ | 与 $R$ 逐格对应的 13 个 response mask 值 | 第 2 步的 mask 规则，再给 `C` 标 1 |
+| $L$ | 配置的响应宽度 | 第 8 步，`response_length = 12` |
+| $R'$ | `ToolAgentLoop` 返回的 response ID | 在 $L$ 处切 $R$ |
+| $M'$ | `ToolAgentLoop` 返回的 response mask 值 | 在同一个 $L$ 处切 $M$ |
+
+### 代入图上的数
+
+$$|R|=|M|=4+3+5+1=13,\qquad |R'|=|M'|=12$$
+
+输入 mask 是 `[1,1,1,1, 0,0,0, 1,1,1,1,1, 1]`。在第 12 格切片会去掉属于 `C` 的最后一个 1。输出 mask 是 `[1,1,1,1, 0,0,0, 1,1,1,1,1]`，所以 9 个动作位置参与学习，3 个观察位置不参与 loss。
+
+### 接下来
+
+响应不用 padding 就符合训练宽度。第 14 章第 1 步打开一步 rollout，展示它要等最慢的请求结束才结束。
+
+来源：<code>verl-project/<wbr>verl@<wbr>c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a</code> 的 <code>verl/<wbr>experimental/<wbr>agent_loop/<wbr>tool_agent_loop.py:124-131</code>，输出构造器最后的 `[: self.response_length]` 切片。停止门不在本步展开。
