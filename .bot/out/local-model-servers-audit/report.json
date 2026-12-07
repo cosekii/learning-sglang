@@ -292,5 +292,157 @@
       "fails": []
     }
   ],
+  "drawers": [
+    {
+      "view": "en-1440",
+      "step": 1,
+      "expanded": "true",
+      "panel": true,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "captionLines": 2,
+      "fails": []
+    },
+    {
+      "view": "en-1440",
+      "step": 2,
+      "expanded": "true",
+      "panel": true,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "captionLines": 2,
+      "fails": []
+    },
+    {
+      "view": "en-1440",
+      "step": 3,
+      "expanded": "true",
+      "panel": true,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "captionLines": 2,
+      "fails": []
+    },
+    {
+      "view": "en-1440",
+      "step": 4,
+      "expanded": "true",
+      "panel": true,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "captionLines": 2,
+      "fails": []
+    },
+    {
+      "view": "zh-1440",
+      "step": 1,
+      "expanded": "true",
+      "panel": true,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "captionLines": 2,
+      "fails": []
+    },
+    {
+      "view": "zh-1440",
+      "step": 2,
+      "expanded": "true",
+      "panel": true,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "captionLines": 2,
+      "fails": []
+    },
+    {
+      "view": "zh-1440",
+      "step": 3,
+      "expanded": "true",
+      "panel": true,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "captionLines": 2,
+      "fails": []
+    },
+    {
+      "view": "zh-1440",
+      "step": 4,
+      "expanded": "true",
+      "panel": true,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "captionLines": 2,
+      "fails": []
+    },
+    {
+      "view": "zh-390",
+      "step": 1,
+      "expanded": "true",
+      "panel": true,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "captionLines": 3,
+      "fails": []
+    },
+    {
+      "view": "zh-390",
+      "step": 2,
+      "expanded": "true",
+      "panel": true,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "captionLines": 3,
+      "fails": []
+    },
+    {
+      "view": "zh-390",
+      "step": 3,
+      "expanded": "true",
+      "panel": true,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "captionLines": 2,
+      "fails": []
+    },
+    {
+      "view": "zh-390",
+      "step": 4,
+      "expanded": "true",
+      "panel": true,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "captionLines": 3,
+      "fails": []
+    }
+  ],
+  "negativeControls": {
+    "staleLease": [
+      "use 1 active true != false",
+      "active uses 1 != leases 0",
+      "drain label missing"
+    ],
+    "wrongLeaseCount": [
+      "leases 2 != 1"
+    ],
+    "mixedRuns": [
+      "no setup row",
+      "RUN B missing at phase 4",
+      "one panel mixes ready and failed"
+    ],
+    "earlyFailed": [
+      "RUN B shown before phase 4",
+      "failed text before phase 4"
+    ],
+    "staticTicks": [
+      "ticks 3 != 1",
+      "stall fill 0.4 != 0"
+    ],
+    "noKill": [
+      "stall fill 0.4 != 1",
+      "stall kill false != true"
+    ],
+    "oneRun": [
+      "runs not labelled idle/stall"
+    ]
+  },
   "failures": []
 }

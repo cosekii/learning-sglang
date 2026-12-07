@@ -10409,3 +10409,12 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **评估**：`npx astro build --config .bot/out/astro-d25.mjs` **103 页**；`BOOK=voxt ONLY=31 transcript` 4 步 0 flag；`deep-check 31` ok；`zh-check ONLY=31` ok／all clear；`readability ONLY=31` 0 mechanical problem；`mobile ONLY=31` 与 `STEP=1..4 LANG=zh` 在 360／390／430 px 均 no layout breaks。审计 `.bot/out/local-model-servers-audit.mjs`：英中桌面＋中文 390 × 四步 × direct／previous（第 1 步只有直开）**21 组**，相 0 与末相、文字变化、边界与重叠全过，`failures=[]`。
 - **评分边界**：原 12 项已判十项四步均 **20/20**；#4／#5 与视觉 R6 仍 **unrun**，本章的 R6 只是 DOM 机制分，不声称看图通过。等有图像能力的复审补视觉项。
 - **清理**：dev server（4388）已 `astro dev stop`；审计 Chrome 在 `finally` 关闭；未跑真实 Voxt／模型／音频、全站回归或主人验收。
+
+## 2026-12-07 · lane d · Ch.31 机制修正：租用顺序、两段运行、心跳重置、排空时限与 Close 例外
+
+- **触发**：复审指出 Ch.31 不应按完成发布：Step 3 的租用 2→1→0 与可见高亮不一致、手机缺 `switch to B`／`A drains`；Step 2 把 ready 与 failed 两结局叠在一次运行上；Step 4 在同一次运行里先空闲停又继续心跳，且 14 个 250 ms 心跳只代表 3.25 秒；`waitDrained` 到 180 秒会照样启动 B；`Close` 不清 `rt.draining`；启动例子没限定 warm／draft；审计只按文字是否变化。全部按复审修正。
+- **组件**：Step 3 改成 use 1 在相 2 结束、use 2 在相 3 结束，`leases` 2→1→0 与 `data-lease` 高亮一致；手机补 `switch to B`、`A drains`、`A stopped`。Step 2 改成 `SETUP` + 两次分开的 `RUN A · READY` / `RUN B · FAILED`，各自有输入与终态。Step 4 改成 `RUN A · UNUSED` 与 `RUN B · SILENT` 两次运行；心跳逐相到来并每次把 15 秒计时条归零，相 3 显示 6 秒、相 4 明确跳到 15 秒并出现 kill。所有关键对象加 `data-run`／`data-lease`／`data-active`／`data-timer`／`data-tick`／`data-terminal`。
+- **文案**：双语 deep 与 MDX 写清 `waitDrained` 的 180 秒例外（`server.go:361-377`，`launch` 在 `server.go:113-121`）、`Close` 只停 `rt.servers` 并清 `rt.draining`（`runtime.go:232-246`）、例子是没有 warm、没有 draft 的冷启动（`Warm` `runtime.go:337-342`，draft 重试 `server.go:155-162`）。把 `runtime.go:337-...`、`server.go:358-...` 换成精确行号；组件用 `VOXT_OMNI_DEMO_READY_S`，不再手写 0.4 秒。
+- **审计重写**：`.bot/out/local-model-servers-audit.mjs` 逐相断言租用样式与计数、`RUN A/B` 只在自己的相出现且不同面板不混结局、心跳逐相到达且计时条在相 0–2 归零、相 3 为 0.4、相 4 为 1 并出现 kill；每相加查边界与重叠。**21 组运行、每相都查**，另加 **12 个 drawer 状态**（`aria-expanded`、body／page 横溢 0、caption ≤3 行）；八项负控（错租用样式、错计数、混结局、提前 failed、心跳一次出现、计时不归零、没 kill、单 run）全部按预期报错。`failures=[]`。
+- **状态**：`ready:false`（草稿，等视觉复审）；#4／#5 与视觉 R6 仍 unrun，本轮不声称看图通过。临时 `ready:true` 树上 build **103 页**、transcript 4 步 0 flag 两次同 SHA `b4b415d4…`、deep／zh／readability／mobile 全过；最终树把 roster 标志改回 false。桌面最低 **10.517 CSS px** 是复审实测。
+- **清理**：dev server（4388）停止；审计 Chrome 在 `finally` 关闭。

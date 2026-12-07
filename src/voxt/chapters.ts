@@ -42,7 +42,7 @@ export const voxtChapters: Chapter[] = [
   { part: 'after', slug: 'end-word', title: 'Stopping by saying a word', hook: 'Say the chosen word last and pause: the recording stops and the word is left out.', titleZh: '说一句就停', hookZh: '把选好的词说在最后，再停一下：录音停下，这个词不留在文字里。', ready: false },
   { part: 'after', slug: 'menu-bar-icon', title: 'The icon at the top of the screen', hook: 'One microphone in the menu bar turns on a recording dot, lists the last three results and the microphones, and keeps the app running when its window closes.', titleZh: '屏幕顶上的那个图标', hookZh: '菜单栏里一只麦克风：录音时亮起小圆点，列出最近三条结果和麦克风，关掉窗口后应用还能继续跑。', ready: true },
   { part: 'after', slug: 'helper-supervisor', title: 'The helper process behind the app', hook: 'One small helper owns the microphone and keys; the app says hello, restarts it after a crash, and refuses a newer one after an update.', titleZh: '应用背后那个 helper 进程', hookZh: '一个小 helper 管着麦克风和键盘；应用先报名字，崩了隔 1／2／4 秒重启，更新后停掉更新的那个。', ready: true },
-  { part: 'after', slug: 'local-model-servers', title: 'The local model servers', hook: 'The speech models run in their own processes: started on first use, leased one at a time, and stopped when unused or hung.', titleZh: '本机模型服务器', hookZh: '语音模型跑在自己的进程里：第一次用到才启动，同一时间只租用一个，没人用或卡住就停。', ready: true },
+  { part: 'after', slug: 'local-model-servers', title: 'The local model servers', hook: 'The speech models run in their own processes: started on first use, leased one at a time, and stopped when unused or hung.', titleZh: '本机模型服务器', hookZh: '语音模型跑在自己的进程里：第一次用到才启动，同一时间只租用一个，没人用或卡住就停。', ready: false },
 ];
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');

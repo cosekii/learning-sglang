@@ -106,4 +106,4 @@ Read it to check wording and numbers across chapters without opening the compone
 | voxt | 28 | [Stopping by saying a word](voxt/end-word.md) (draft, pending visual review) | 4 |
 | voxt | 29 | [The icon at the top of the screen](voxt/menu-bar-icon.md) (draft, pending visual review) | 4 |
 | voxt | 30 | [The helper process behind the app](voxt/helper-supervisor.md) | 5 |
-| voxt | 31 | [The local model servers](voxt/local-model-servers.md) | 4 |
+| voxt | 31 | [The local model servers](voxt/local-model-servers.md) (draft, pending visual review) | 4 |
