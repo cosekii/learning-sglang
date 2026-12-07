@@ -565,6 +565,13 @@ export const SNAP_SGLANG_PROCESSES = 3;
 // Recording caps from the article's verl PR 3099 helper.
 export const SNAP_TRACE_MAX_ENTRIES = 200_000;
 export const SNAP_STACK_DEPTH = 32;
+// Constructed filename for the helper's timestamp/tag/rank/pid naming rule.
+export const SNAP_DUMP_DIRECTORY = '20261207-0945';
+export const SNAP_DUMP_TAG = 'step2';
+export const SNAP_DUMP_RANK = '0';
+export const SNAP_DUMP_PID = '4012';
+export const SNAP_DUMP_FILENAME = `${SNAP_DUMP_TAG}_rank${SNAP_DUMP_RANK}_pid${SNAP_DUMP_PID}.pickle`;
+export const SNAP_DUMP_PATH = `${SNAP_DUMP_DIRECTORY}/${SNAP_DUMP_FILENAME}`;
 
 // The drift test across three training-step-end snapshots (VLM RL run).
 export const SNAP_OPT_BLOCK_MB = 512;

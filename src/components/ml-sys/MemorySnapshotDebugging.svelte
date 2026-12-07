@@ -5,11 +5,10 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { SNAP_BENCH_REQUESTS, SNAP_SPIKE_GB, SNAP_BASELINE_GB, SNAP_GPU_NAME, SNAP_TIMELINE_PEAK_GB, SNAP_TRACE_MAX_ENTRIES, SNAP_STACK_DEPTH, SNAP_OPT_BLOCK_MB, SNAP_BLOCK_STAY_GB, SNAP_BLOCK_START_GB, SNAP_BLOCK_THIRD_GB, SNAP_BLOCK_STEP3_GB, SNAP_BLOCK_STEP4_GB, SNAP_DRIFT_PER_STEP_GB, SNAP_OPT_ALLOC_MIB, SNAP_FSDP2_EXPANDABLE_PR, SNAP_FSDP2_EXPANDABLE_SETTING, SNAP_RECLAIM_MAX_RETRIES, SNAP_RECLAIM_RETRY_GIB, SNAP_RECLAIM_ATTEMPTS, SNAP_RECLAIM_SCALE_GIB, SNAP_RECLAIM_EVERY_S, SNAP_RECLAIM_EVERY_REQUESTS, SNAP_MEM_FRAC_LLM, SNAP_MEM_FRAC_VLM, SNAP_MEM_FRAC_LOW, SNAP_REQS_PER_WORKER_RULE } from '../../ml-sys/numbers';
+  import { SNAP_BENCH_REQUESTS, SNAP_SPIKE_GB, SNAP_BASELINE_GB, SNAP_GPU_NAME, SNAP_TIMELINE_PEAK_GB, SNAP_DUMP_PATH, SNAP_DUMP_DIRECTORY, SNAP_DUMP_FILENAME, SNAP_DUMP_RANK, SNAP_DUMP_PID, SNAP_OPT_BLOCK_MB, SNAP_BLOCK_STAY_GB, SNAP_BLOCK_START_GB, SNAP_BLOCK_THIRD_GB, SNAP_BLOCK_STEP3_GB, SNAP_BLOCK_STEP4_GB, SNAP_DRIFT_PER_STEP_GB, SNAP_OPT_ALLOC_MIB, SNAP_FSDP2_EXPANDABLE_PR, SNAP_FSDP2_EXPANDABLE_SETTING, SNAP_RECLAIM_MAX_RETRIES, SNAP_RECLAIM_RETRY_GIB, SNAP_RECLAIM_ATTEMPTS, SNAP_RECLAIM_SCALE_GIB, SNAP_RECLAIM_EVERY_S, SNAP_RECLAIM_EVERY_REQUESTS, SNAP_MEM_FRAC_LLM, SNAP_MEM_FRAC_VLM, SNAP_MEM_FRAC_LOW, SNAP_REQS_PER_WORKER_RULE } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
-  const entries = `${(SNAP_TRACE_MAX_ENTRIES / 1000).toFixed(0)},000`;
   const steps = [{
     caption: `Five hundred requests end; allocated returns to ${SNAP_BASELINE_GB} GB. Without reclaim, reserved keeps growing.`,
     captionZh: `${SNAP_BENCH_REQUESTS} 条请求结束，allocated 回到 ${SNAP_BASELINE_GB} GB。不回收，reserved 一直涨。`,
@@ -17,8 +16,8 @@
     caption: 'memory_summary and snapshots each see one process. list_gpu_processes lists the whole rank.',
     captionZh: 'memory_summary 和快照都只看一个进程。list_gpu_processes 列出整卡进程。',
   }, {
-    caption: 'Start recording before the big allocations, then dump one pickle per process. memory_viz draws the views.',
-    captionZh: '大块分配前先开录像，每个进程存一份 pickle。memory_viz 把记录画成图。',
+    caption: 'Record before big allocations. Each process waits for its GPU, dumps one pickle, and memory_viz draws the views.',
+    captionZh: '大块分配前先开录像。各进程先等 GPU，再存一份 pickle，交给 memory_viz 画图。',
   }, {
     caption: `The timeline peaks near ${SNAP_TIMELINE_PEAK_GB} GB. One spike's stack names FSDP forward.`,
     captionZh: `时间线最高约 ${SNAP_TIMELINE_PEAK_GB} GB。一个尖峰的调用栈指向 FSDP forward。`,
@@ -82,7 +81,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [590, 670, 700, 340, 730, 700, 360, 720, 730][step] : [460, 430, 430, 460, 480, 470, 500, 480, 480][step]);
+  const H = $derived(phone ? [590, 670, 360, 340, 730, 700, 360, 720, 730][step] : [460, 430, 430, 460, 480, 470, 500, 480, 480][step]);
   // Step 1 chart: GB on the rank, 120..190 GB over y 90..300 (desktop) or a vertical-scale phone chart.
   const gy = (gb: number) => 300 - ((gb - 120) / 70) * 210;
   const gyp = (gb: number) => 430 - ((gb - 120) / 70) * 330;
@@ -292,13 +291,14 @@
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'worker and engine: different processes.' : 'verl’s FSDP worker starts the SGLang engine, so they live in different processes.', phone ? 'worker 和 engine 在不同进程。' : 'verl 的 FSDP worker 进程里启动 SGLang engine，两边不同进程。')}</text>
       {:else if step === 2}
-        <text x={phone ? 18 : 36} y="30" class="title">{t('Record first, then run, then dump', '先开录像，再跑，再存盘')}</text>
-        <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'a camera on every allocation' : 'the recorder is a camera on every allocation in this process', '录像机盯着本进程每一次显存分配')}</text>
+        <g data-dump-flow data-sync={phase >= 3 ? 'done' : 'pending'} data-path={phase >= 3 ? SNAP_DUMP_PATH : ''} data-all-rank-sync={phase >= 4 ? 'todo' : 'not-shown'}></g>
+        <text x={phone ? 18 : 36} y="30" class="title">{t('Record, run, dump: one process', '录像、照跑、存盘：一个进程')}</text>
+        <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'record early · late starts miss earlier tensors' : 'the recorder is a camera on every allocation in this process', phone ? '早开录像 · 开晚会漏掉早建 tensor' : '录像机盯着本进程每一次显存分配')}</text>
         {#if !phone}
           {#each [
-            { title: 'RECORDER ON', titleZh: '开录像', code: '_record_memory_history', body: `≤ ${entries} entries · stack ≤ ${SNAP_STACK_DEPTH}`, bodyZh: `≤ ${entries} 条 · 栈 ≤ ${SNAP_STACK_DEPTH} 层`, warn: 'start before big allocations', warnZh: '大块分配之前开', tone: 'orange' },
+            { title: 'RECORDER ON', titleZh: '开录像', code: '_record_memory_history', body: 'capped entries · capped stack', bodyZh: '条数有上限 · 栈深有上限', warn: 'start before big allocations', warnZh: '大块分配之前开', tone: 'orange' },
             { title: 'RUN', titleZh: '照跑', code: 'training as usual', body: 'every alloc / free is logged', bodyZh: '每次创建、销毁都记一条', warn: 'longer recording, larger files', warnZh: '录得越久文件越大', tone: 'blue' },
-            { title: 'DUMP', titleZh: '存盘', code: '_dump_snapshot', body: 'one pickle per process', bodyZh: '每个进程一份 pickle', warn: 'pickle = a Python data file', warnZh: 'pickle = Python 数据文件', tone: 'blue' },
+            { title: 'DUMP', titleZh: '存盘', code: 'device.synchronize()', body: '_dump_snapshot → one pickle', bodyZh: '_dump_snapshot → 一份 pickle', warn: 'sync = wait for GPU work', warnZh: '同步 = 等 GPU 工作完成', tone: 'blue' },
             { title: 'VIEW', titleZh: '看图', code: 'memory_viz', body: 'upload the pickles', bodyZh: '上传 pickle 文件', warn: 'timeline · allocator state', warnZh: 'timeline · allocator state', tone: 'blue' },
           ] as card, i}
             {@const x = 30 + i * 175}
@@ -311,34 +311,53 @@
               <text x={x + 77} y="204" text-anchor="middle" class="tiny">{t(card.warn, card.warnZh)}</text>
             {/if}
           {/each}
-          {#if phase >= 4}
-            <rect x="30" y="272" width="645" height="86" rx="12" fill="var(--panel)" stroke="var(--line)" />
-            <text x="352" y="306" text-anchor="middle" class="result">{t('Started late? Tensors created earlier stay invisible.', '开晚了？更早创建的 tensor 就看不到。')}</text>
-            <text x="352" y="336" text-anchor="middle" class="small">{t('caps keep files small: 200,000 entries, 32 stack frames each', '限制条数和栈深，文件才不会爆')}</text>
+          {#if phase >= 1}
+            <rect x="30" y="270" width="300" height="118" rx="12" fill="var(--panel)" stroke="var(--line)" />
+            <text x="46" y="292" class="tiny strong">{t('TIMING TRAP', '时机提醒')}</text>
+            <text x="46" y="324" class="small strong">{t('Started late? Earlier tensors stay invisible.', '开晚了，早建的 tensor 看不到。')}</text>
+            <text x="46" y="354" class="tiny">{t('The caps limit file growth.', '上限管住文件增长。')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="345" y="270" width="330" height="118" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="360" y="292" class="tiny strong">{t('one pickle = Python data file · constructed', '一份 pickle = Python 数据文件 · 构造名')}</text>
+            <text x="360" y="314" class="tiny">order: device.synchronize() → _dump_snapshot</text>
+            <text x="360" y="338" class="tiny code" data-dump-path={SNAP_DUMP_PATH}>{SNAP_DUMP_PATH}</text>
+            <text x="360" y="360" class="tiny">rank {SNAP_DUMP_RANK} = {t('GPU worker id', 'GPU worker 编号')} · pid {SNAP_DUMP_PID} = {t('process id', '进程编号')}</text>
+            {#if phase >= 4}
+              <text x="360" y="380" class="tiny strong">{t('same folder does not prove same time · all-rank sync: not done', '同目录不代表同一时刻 · 全 rank 同步：未做')}</text>
+            {/if}
           {/if}
         {:else}
           {#each [
-            { title: 'RECORDER ON', titleZh: '开录像', code: '_record_memory_history', body: `≤ ${entries} · stack ≤ ${SNAP_STACK_DEPTH}`, bodyZh: `≤ ${entries} 条 · 栈 ≤ ${SNAP_STACK_DEPTH} 层`, warn: 'before big allocations', warnZh: '大块分配之前开', tone: 'orange' },
-            { title: 'RUN', titleZh: '照跑', code: 'training as usual', body: 'every alloc / free logged', bodyZh: '每次创建销毁都记', warn: 'longer run, larger files', warnZh: '越久文件越大', tone: 'blue' },
-            { title: 'DUMP', titleZh: '存盘', code: '_dump_snapshot', body: 'one pickle per process', bodyZh: '每个进程一份 pickle', warn: 'pickle = Python data file', warnZh: 'pickle = Python 数据文件', tone: 'blue' },
-            { title: 'VIEW', titleZh: '看图', code: 'memory_viz', body: 'upload the pickles', bodyZh: '上传 pickle', warn: 'timeline · allocator state', warnZh: '两种图', tone: 'blue' },
+            { title: 'RECORD', titleZh: '开录像', code: '_record_memory_history', body: 'capped entries · stack', bodyZh: '条数 · 栈深有上限', tone: 'orange' },
+            { title: 'RUN', titleZh: '照跑', code: 'training as usual', body: 'alloc / free logged', bodyZh: '创建销毁都记', tone: 'blue' },
+            { title: 'DUMP', titleZh: '存盘', code: 'device.synchronize()', body: '→ _dump_snapshot', bodyZh: '→ _dump_snapshot', tone: 'blue' },
+            { title: 'VIEW', titleZh: '看图', code: 'memory_viz', body: 'upload pickles', bodyZh: '上传 pickle', tone: 'blue' },
           ] as card, i}
-            {@const y = 76 + i * 118}
+            {@const x = i % 2 === 0 ? 15 : 155}
+            {@const y = 70 + Math.floor(i / 2) * 76}
             {#if phase > i}
-              {#if i > 0}<line x1="150" y1={y - 42} x2="150" y2={y - 8} stroke="var(--accent)" stroke-width="3" marker-end="url(#snap-arrow-blue)" />{/if}
-              <rect x="30" y={y} width="240" height="76" rx="11" fill={card.tone === 'orange' ? 'var(--gen-soft)' : 'var(--bg)'} stroke={card.tone === 'orange' ? 'var(--gen)' : 'var(--line)'} />
-              <text x="150" y={y + 23} text-anchor="middle" class="small strong">{t(card.title, card.titleZh)} · <tspan class="code tiny">{card.code}</tspan></text>
-              <text x="150" y={y + 46} text-anchor="middle" class="tiny">{t(card.body, card.bodyZh)}</text>
-              <text x="150" y={y + 65} text-anchor="middle" class="tiny">{t(card.warn, card.warnZh)}</text>
+              <rect x={x} y={y} width="130" height="64" rx="10" fill={card.tone === 'orange' ? 'var(--gen-soft)' : 'var(--bg)'} stroke={card.tone === 'orange' ? 'var(--gen)' : 'var(--line)'} />
+              <text x={x + 65} y={y + 18} text-anchor="middle" class="tiny strong">{i + 1} · {t(card.title, card.titleZh)}</text>
+              <text x={x + 65} y={y + 36} text-anchor="middle" class="tiny code">{card.code}</text>
+              <text x={x + 65} y={y + 54} text-anchor="middle" class="tiny">{t(card.body, card.bodyZh)}</text>
             {/if}
           {/each}
-          {#if phase >= 4}
-            <rect x="20" y="560" width="260" height="72" rx="11" fill="var(--panel)" stroke="var(--line)" />
-            <text x="150" y="588" text-anchor="middle" class="small strong">{t('Started late? Earlier tensors stay invisible.', '开晚了，早建的 tensor 看不到。')}</text>
-            <text x="150" y="614" text-anchor="middle" class="tiny">{t('caps: 200,000 entries · 32 frames', '上限：200,000 条 · 32 层栈')}</text>
+          {#if phase >= 3}
+            <rect x="15" y="224" width="270" height="114" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="27" y="240" class="tiny strong">{t('one pickle = Python data file · constructed', '一份 pickle = Python 数据文件 · 构造名')}</text>
+            <g data-dump-path={SNAP_DUMP_PATH}>
+              <text x="27" y="258" class="tiny code">{SNAP_DUMP_DIRECTORY}/</text>
+              <text x="27" y="276" class="tiny code">{SNAP_DUMP_FILENAME}</text>
+            </g>
+            <text x="27" y="294" class="tiny">rank {SNAP_DUMP_RANK} = {t('GPU worker id', 'GPU worker 编号')} · pid {SNAP_DUMP_PID} = {t('process id', '进程编号')}</text>
+            {#if phase >= 4}
+              <text x="27" y="312" class="tiny strong">{t('same folder does not prove same time', '同目录不代表同一时刻')}</text>
+              <text x="27" y="330" class="tiny strong">{t('all-rank sync: not done', '全 rank 同步：未做')}</text>
+            {/if}
           {/if}
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('The helper the article contributed to verl as PR 3099.', '文章作者交给 verl 的 PR 3099 的写法。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'PR 3099 · constructed filename.' : 'PR 3099 helper; filename values are constructed.', phone ? 'PR 3099；文件名各值都是构造例。' : 'PR 3099 辅助代码；文件名各值都是构造例。')}</text>
       {:else if step === 3}
         <g data-timeline-inspection data-peak={phase >= 2 ? SNAP_TIMELINE_PEAK_GB : 0} data-selected={phase >= 3 ? 'one spike' : 'none'} data-work={phase >= 4 ? 'FSDP forward' : '?'}></g>
         <text x={phone ? 18 : 36} y="30" class="title">{t('From the peak to one spike', '从最高点看到一个尖峰')}</text>

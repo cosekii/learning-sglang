@@ -105,6 +105,10 @@ const probe = `(() => {
       };
     })(),
     aria: svg.getAttribute('aria-label'),
+    dump: (() => {
+      const el = svg.querySelector('[data-dump-flow]');
+      return el ? { sync: el.dataset.sync, path: el.dataset.path, allRankSync: el.dataset.allRankSync } : null;
+    })(),
     timeline: (() => {
       const el = svg.querySelector('[data-timeline-inspection]');
       return el ? { peak: Number(el.dataset.peak), selected: el.dataset.selected, work: el.dataset.work } : null;
@@ -176,6 +180,31 @@ for (const step of steps) {
           if (phase === 2 && (tools.includes('_dump_snapshot') || tools.includes('list_gpu_processes'))) failures.push(`${key}: later tool visible in phase 2`);
           if (phase === 3 && (!tools.includes('_dump_snapshot') || tools.includes('list_gpu_processes'))) failures.push(`${key}: wrong phase 3 tools ${tools}`);
           if (phase === 4 && !tools.includes('list_gpu_processes')) failures.push(`${key}: whole-rank tool missing in phase 4`);
+        }
+      }
+      if (step === 3) {
+        const dumpPath = '20261207-0945/step2_rank0_pid4012.pickle';
+        trace.forEach((state, phase) => {
+          const want = {
+            sync: phase >= 3 ? 'done' : 'pending',
+            path: phase >= 3 ? dumpPath : '',
+            allRankSync: phase >= 4 ? 'todo' : 'not-shown',
+          };
+          if (JSON.stringify(state.dump) !== JSON.stringify(want)) failures.push(`${key}: phase ${phase} dump ${JSON.stringify(state.dump)}, want ${JSON.stringify(want)}`);
+          if (state.overlap || state.out || state.minFont < 10) failures.push(`${key}: phase ${phase} geometry ${JSON.stringify({ overlap: state.overlap, overlapPairs: state.overlapPairs, out: state.out, minFont: state.minFont })}`);
+        });
+        for (const text of vp.name.startsWith('zh')
+          ? ['device.synchronize()', '_dump_snapshot', '一份 pickle', 'GPU worker 编号', '进程编号', '同目录不代表同一时刻', '全 rank 同步：未做']
+          : ['device.synchronize()', '_dump_snapshot', 'one pickle', 'GPU worker id', 'process id', 'same folder does not prove same time', 'all-rank sync: not done']) {
+          if (!final.texts.includes(text)) failures.push(`${key}: missing ${text}`);
+        }
+        const timing = vp.name === 'zh-390' ? '开晚会漏掉早建 tensor'
+          : vp.name.startsWith('zh') ? '开晚了，早建的 tensor 看不到。'
+            : vp.name === 'en-desktop' ? 'Started late? Earlier tensors stay invisible.' : 'late starts miss earlier tensors';
+        if (!final.texts.includes(timing)) failures.push(`${key}: missing late-start condition ${timing}`);
+        if (!final.aria.includes('memory_viz') || !final.aria.includes('GPU')) failures.push(`${key}: current-step ARIA missing dump mechanism`);
+        if (vp.name === 'zh-390' && (final.captionY === null || final.captionY > 844 || final.controlsBottom === null || final.controlsBottom > 844)) {
+          failures.push(`${key}: phone vertical budget ${JSON.stringify({ captionY: final.captionY, controlsBottom: final.controlsBottom })}`);
         }
       }
       if (step === 4) {
@@ -351,8 +380,10 @@ for (const step of steps) {
         ? (lang === 'zh' ? ['没有记录进程被杀', '另一个 multi-turn 业务案例'] : ['records no process kill', 'separate multi-turn business case'])
         : step === 2
           ? (lang === 'zh' ? ['调用它的进程', 'list_gpu_processes', 'NVML'] : ['calling process', 'list_gpu_processes', 'NVML'])
-          : step === 4
-            ? (lang === 'zh' ? ['约 25 GB', '选中的尖峰不是 25 GB 全图最高点', 'FSDP forward', '本深入讲解不展开'] : ['approximate 25 GB', 'selected spike is not the 25 GB global peak', 'FSDP forward', 'Not expanded in this deep dive'])
+          : step === 3
+            ? (lang === 'zh' ? ['先同步再存盘', '不代表各 rank 在同一时刻存盘', '图外推导', 'TODO'] : ['synchronize-then-dump', 'shared directory does not prove', 'Derived · not drawn', 'TODO'])
+            : step === 4
+              ? (lang === 'zh' ? ['约 25 GB', '选中的尖峰不是 25 GB 全图最高点', 'FSDP forward', '本深入讲解不展开'] : ['approximate 25 GB', 'selected spike is not the 25 GB global peak', 'FSDP forward', 'Not expanded in this deep dive'])
             : step === 7
               ? (lang === 'zh' ? ['没有公开', 'PR 3020', '不代表每次申请新段都会失败', '构造布局', '下一步回到空闲池块'] : ['no byte sizes', 'PR 3020', 'not a claim that every new-segment request fails', 'constructed layout', 'next step returns to unused pool blocks'])
               : step === 8
@@ -371,7 +402,7 @@ for (const step of steps) {
         focusReturned: document.activeElement === document.querySelector('button.deep'),
       }))()`);
       if (closed.expanded !== 'false' || !closed.focusReturned) failures.push(`${key}: Escape or focus return failed ${JSON.stringify(closed)}`);
-      deepReport.push({ key, ...deep, text: undefined, stage: { minFont: stage.minFont, overlap: stage.overlap, out: stage.out, expandPanelBoxes: stage.expandPanelBoxes, expandTailBoxes: stage.expandTailBoxes, expandStyle: stage.expandStyle, captionY: stage.captionY, controlsBottom: stage.controlsBottom }, closed });
+      deepReport.push({ key, ...deep, text: undefined, stage: { minFont: stage.minFont, overlap: stage.overlap, out: stage.out, dump: stage.dump, expandPanelBoxes: stage.expandPanelBoxes, expandTailBoxes: stage.expandTailBoxes, expandStyle: stage.expandStyle, captionY: stage.captionY, controlsBottom: stage.controlsBottom }, closed });
       await page.close();
     }
   }

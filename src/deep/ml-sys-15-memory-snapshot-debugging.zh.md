@@ -61,37 +61,47 @@ $$S_{\text{summary}}=\{\text{scheduler}\},\quad S_{\text{snap}}=\{\text{worker}\
 
 出处：<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>，`torch/mem-snapshot/readme.md:168,172` 说明进程分离。API 视野见 [PyTorch v2.9.1 `memory_summary`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L630-L648)：它调用的 [`memory_stats`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L227-L277) 返回当前设备的 allocator 统计；[`list_gpu_processes`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L757-L782) 使用 NVML。不采用原文第 170 行把 `memory_summary` 说成整卡视野的说法。
 
-## 第 3 步 · 先开录像，再跑，再存盘
+## 第 3 步 · 录像、照跑、存盘：一个进程
 
-**一句话。** 在大块分配之前用 `_record_memory_history` 开一个有上限的录像机，训练照跑，`_dump_snapshot` 给每个进程存一份 pickle，交给 memory_viz 画图。
+**一句话。** 每个进程先在大块分配前开有上限的录像机，再等当前设备的 GPU 工作完成，存一份 pickle 交给 memory_viz。
 
 ### 图上是什么
 
-- 橙色卡开录像：`_record_memory_history`，上限 200,000 条记录、每条 32 层栈。上限管住文件大小；录得越久，事件越多，文件越大。
-- 第二张卡照常训练：本进程里每一次分配和释放都被记一条。
-- 第三张卡存盘：`_dump_snapshot` 每个进程写一份 pickle，文件名带 rank 和 pid。
-- 最后一张卡上传：pickle 传到 PyTorch 的 memory_viz 网站，画出后续几步要用的两种图：Active Memory Timeline 和 Allocator State History。
-- 底部面板是时机坑：录像机开启之前创建的 tensor 它看不到，所以要在大块分配之前开。
+- 橙色卡用 `_record_memory_history` 开录像，并写明条数和栈深有上限。上限管住文件增长，确切数值见下面的图外计算。
+- 第二张卡照常训练：本进程里每一次分配和释放都被记一条。桌面卡还写明录得越久文件越大；手机把这条提醒留在本深入讲解。
+- 第三张卡给出存盘顺序。`device.synchronize()` 先等本进程当前设备上排队的 GPU 工作完成，`_dump_snapshot` 再写本进程的 pickle。这个等待不是跨 rank 的集合点。
+- 最后一张卡把 pickle 上传到 PyTorch 的 memory_viz 网站。桌面卡点名 Active Memory Timeline 和 Allocator State History；手机只画上传，第 4 步再画时间线，第 6 步再画 allocator state。
+- 桌面的左下面板，或手机的顶行，是时机坑：开晚会漏掉早建的 tensor，所以要在大块分配之前开。手机把同样四张卡按编号排成 2×2。
+- 桌面的右下回执，或手机的底部回执，给出一条构造的输出路径。`rank` 是 GPU worker 编号，`pid` 是进程编号。文件放进同一个目录，不代表各 rank 在同一时刻存盘：辅助代码把全 rank 同步留成 TODO，舞台上写成「未做」。
 
 ### 公式与符号
 
-$$E \le 200{,}000,\quad d \le 32,\quad F = \{\text{每个进程一份 pickle}\}$$
+$$E \le 200{,}000,\quad d \le 32$$
+$$\operatorname{sync}(p) \rightarrow \operatorname{dump}(p) \rightarrow f_p,\qquad f_p=\text{\{tag\}\_rank\{RANK\}\_pid\{PID\}.pickle}$$
 
 | 符号 | 含义 | 来源 |
 |---|---|---|
-| $E$ | 记录的分配条数 | 录像卡上的上限 |
-| $d$ | 每条记录的栈层数 | 录像卡上的上限 |
-| $F$ | 存盘得到的文件 | 存盘卡 |
+| $E$ | 记录的分配条数 | 图外计算 |
+| $d$ | 每条记录的栈层数 | 图外计算 |
+| $p$ | 各自执行存盘的一个进程 | 存盘回执 |
+| $f_p$ | 这个进程的输出文件名 | 回执上的构造路径 |
+| $\text{tag}$ | 自己选的文件名标签 | 构造文件名里的 `step2` |
+| $\text{RANK}$ | 环境里的 rank，标识 GPU worker | 构造文件名里的 `rank0` |
+| $\text{PID}$ | 操作系统给的进程编号 | 构造文件名里的 `pid4012` |
 
 ### 代入图上的数
 
-上限来自文章作者交给 verl 的 PR 3099 辅助代码：`trace_alloc_max_entries = 200,000`、`stack_depth = 32`。文件名带 rank 和 pid，同一时刻各进程的文件放进同一个目录。
+构造路径是 `20261207-0945/step2_rank0_pid4012.pickle`，里面的时间戳、标签、rank 和 pid 都是教学值，不是真实存盘记录。文件名模板和先同步再存盘的顺序来自辅助代码。**图外推导：** 不传 `sub_dir` 时，辅助代码选时间戳子目录；传入 `sub_dir` 时改用这个明确目录。舞台画的是时间戳情况。
+
+### 图外计算
+
+**图外推导：** 确切上限来自源码，舞台只写「有上限」。文章作者交给 verl 的 PR 3099 辅助代码设置 `trace_alloc_max_entries = 200,000`、`stack_depth = 32`，所以公式里是 $E \le 200{,}000$、$d \le 32$。上限能管住增长，但原文没有给结果文件的字节大小。
 
 ### 接下来
 
 查看器的第一种图按时间画出存活显存。下一步读这张 Active Memory Timeline：先看全图最高点，再读一个尖峰记录的调用栈。
 
-出处：<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>，`torch/mem-snapshot/readme.md:179-336`；开启时机警告见第 334 行。
+出处：<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>，`torch/mem-snapshot/readme.md:179-336`；目录和文件名构造见第 293-317 行，先同步再存盘见第 319-329 行，全 rank 同步 TODO 见第 315 行，开启时机警告见第 334 行。
 
 ## 第 4 步 · 从最高点看到一个尖峰
 

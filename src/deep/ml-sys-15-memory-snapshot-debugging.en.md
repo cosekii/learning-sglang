@@ -61,37 +61,47 @@ Choosing the snapshot tool is not enough: it records nothing until told to start
 
 Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `torch/mem-snapshot/readme.md:168,172` for the process split. API scope: [PyTorch v2.9.1 `memory_summary`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L630-L648) calls `memory_stats`; [`memory_stats`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L227-L277) returns the current device's allocator statistics. [`list_gpu_processes`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L757-L782) uses NVML. The article's rank-wide `memory_summary` wording at line 170 is not used.
 
-## Step 3 · Record first, then run, then dump
+## Step 3 · Record, run, dump: one process
 
-**One sentence.** `_record_memory_history` starts a capped recorder before the big allocations, training runs as usual, and `_dump_snapshot` writes one pickle per process for the memory_viz viewer.
+**One sentence.** Each process starts a capped recorder before the big allocations, waits for its current device's GPU work, and dumps one pickle for memory_viz.
 
 ### On the stage
 
-- The orange card starts recording with `_record_memory_history`, capped at 200,000 entries and 32 stack frames per entry. The caps bound the file size; a longer recording means more events and larger files.
-- The second card is the run itself: every allocation and free in this process is logged while training proceeds unchanged.
-- The third card dumps: `_dump_snapshot` writes one pickle per process, named by rank and pid.
-- The last card uploads the pickles to PyTorch's memory_viz site, which draws the two views the next steps use: the Active Memory Timeline and the Allocator State History.
-- The bottom panel is the timing trap: tensors created before the recorder starts are invisible to it, so recording begins before the big allocations.
+- The orange card starts recording with `_record_memory_history` and says the entry count and stack depth are capped. The caps bound file growth; the worked numbers below give their exact values.
+- The second card is the run itself: every allocation and free in this process is logged while training proceeds unchanged. The desktop card also warns that a longer recording means a larger file; phones leave that warning to this deep dive.
+- The third card gives the dump order. `device.synchronize()` waits for queued GPU work on this process's current device. Only then does `_dump_snapshot` write this process's pickle. This wait is not a barrier between ranks.
+- The last card uploads the pickles to PyTorch's memory_viz site. The desktop card names the Active Memory Timeline and Allocator State History; phones show the upload only, then Step 4 draws the timeline and Step 6 draws allocator state.
+- The lower-left panel on desktop, or the top line on phones, is the timing trap: a late start misses tensors created earlier, so recording begins before the big allocations. Phones keep the same four cards in a numbered 2×2 grid.
+- The lower-right receipt on desktop, or the bottom receipt on phones, shows one constructed output path. `rank` identifies the GPU worker and `pid` identifies the process. A shared directory does not prove that every rank dumped at one instant: the helper leaves all-rank synchronization as a TODO, shown on the stage as `not done`.
 
 ### Formula and symbols
 
-$$E \le 200{,}000,\quad d \le 32,\quad F = \{\text{one pickle per process}\}$$
+$$E \le 200{,}000,\quad d \le 32$$
+$$\operatorname{sync}(p) \rightarrow \operatorname{dump}(p) \rightarrow f_p,\qquad f_p=\text{\{tag\}\_rank\{RANK\}\_pid\{PID\}.pickle}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $E$ | Recorded allocation entries | The recorder card's cap |
-| $d$ | Stack frames per entry | The recorder card's cap |
-| $F$ | The dump's output files | The dump card |
+| $E$ | Recorded allocation entries | Worked numbers behind the stage |
+| $d$ | Stack frames per entry | Worked numbers behind the stage |
+| $p$ | One process doing its own dump | The dump receipt |
+| $f_p$ | That process's output filename | The constructed path on the receipt |
+| $\text{tag}$ | A chosen filename label | The `step2` part of the constructed filename |
+| $\text{RANK}$ | The environment rank, identifying the GPU worker | The `rank0` part of the constructed filename |
+| $\text{PID}$ | The operating-system process id | The `pid4012` part of the constructed filename |
 
 ### The numbers on the stage
 
-The caps come from the article's helper, contributed to verl as PR 3099: `trace_alloc_max_entries = 200,000` and `stack_depth = 32`. The dump filename carries the rank and pid, so one directory holds every process's file for the same moment.
+The constructed path is `20261207-0945/step2_rank0_pid4012.pickle`. Its timestamp, tag, rank and pid are teaching values, not a real dump. The filename template and the synchronize-then-dump order come from the helper. **Derived · not drawn:** with no `sub_dir`, the helper chooses a timestamp subdirectory; an explicit `sub_dir` replaces that timestamp. The stage shows the timestamp case.
+
+### Worked numbers behind the stage
+
+**Derived · not drawn:** the exact caps are source values, while the stage only says `capped`. The article's helper, contributed to verl as PR 3099, sets `trace_alloc_max_entries = 200,000` and `stack_depth = 32`, hence $E \le 200{,}000$ and $d \le 32$ in the formula. These caps bound growth; the article gives no byte-size measurement for a resulting file.
 
 ### Next
 
 The viewer's first view plots live memory over time. The next step reads that Active Memory Timeline: first its overall peak, then one spike's recorded stack.
 
-Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `torch/mem-snapshot/readme.md:179-336`; the late-start warning is line 334.
+Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `torch/mem-snapshot/readme.md:179-336`; directory and filename construction is lines 293-317, synchronize-then-dump is lines 319-329, the all-rank synchronization TODO is line 315, and the late-start warning is line 334.
 
 ## Step 4 · From the peak to one spike
 
