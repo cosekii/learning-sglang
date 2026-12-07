@@ -70,7 +70,7 @@ $$S_{\text{summary}}=\{\text{scheduler}\},\quad S_{\text{snap}}=\{\text{worker}\
 - 橙色卡开录像：`_record_memory_history`，上限 200,000 条记录、每条 32 层栈。上限管住文件大小；录得越久，事件越多，文件越大。
 - 第二张卡照常训练：本进程里每一次分配和释放都被记一条。
 - 第三张卡存盘：`_dump_snapshot` 每个进程写一份 pickle，文件名带 rank 和 pid。
-- 最后一张卡上传：pickle 传到 PyTorch 的 memory_viz 网站，画出后两步要用的两种图：Active Memory Timeline 和 Allocator State History。
+- 最后一张卡上传：pickle 传到 PyTorch 的 memory_viz 网站，画出后续几步要用的两种图：Active Memory Timeline 和 Allocator State History。
 - 底部面板是时机坑：录像机开启之前创建的 tensor 它看不到，所以要在大块分配之前开。
 
 ### 公式与符号
@@ -89,11 +89,43 @@ $$E \le 200{,}000,\quad d \le 32,\quad F = \{\text{每个进程一份 pickle}\}$
 
 ### 接下来
 
-查看器的第一种图按时间画出存活显存。下一步读三张这样的图——每个训练 step 结束各一张，盯住一块不肯待在原地的显存。
+查看器的第一种图按时间画出存活显存。下一步读这张 Active Memory Timeline：先看全图最高点，再读一个尖峰记录的调用栈。
 
 出处：<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>，`torch/mem-snapshot/readme.md:179-336`；开启时机警告见第 334 行。
 
-## 第 4 步 · 同一块显存，每步都在往上挪
+## 第 4 步 · 从最高点看到一个尖峰
+
+**一句话。** Active Memory Timeline 的全图最高点约为 25 GB；选中另一个尖峰后，它记录的调用栈指出背后的工作是 verl FSDP forward。
+
+### 图上是什么
+
+- 左卡是第 3 步录像得到的 Active Memory Timeline。蓝线是 active memory：每个记录时刻还活着的 tensor。横轴是记录时间；原文没有给这张概括图的时间戳。
+- 第一个橙圈标出全图最高点，约 25 GB。水平虚线把这个最高点连到 GB 纵轴。
+- 第二个橙圈选中另一个尖峰。尖峰是 active memory 暂时升高。选中的尖峰不是 25 GB 全图最高点，图上不给它编确切字节数或时间戳。
+- 右卡是这个尖峰的检查记录。调用栈认出生产者后，`work` 从 `?` 变成 `FSDP forward`。forward 是模型计算一批数据；这份工作创建的临时 tensor 会抬高 active memory。
+- 收尾问题从一个时刻走到不同训练步的比较。原文没有公开更深的调用栈，本步不补写。
+
+### 公式与符号
+
+$$P \approx 25\ \text{GB},\qquad \operatorname{stack}(s) \rightarrow \text{FSDP forward}$$
+
+| 符号 | 含义 | 来源 |
+|---|---|---|
+| $P$ | 整张 Active Memory Timeline 的近似最高点 | 橙圈和虚线 |
+| $s$ | 另外选中的尖峰，不是全图最高点 | 第二个橙圈 |
+| $\operatorname{stack}(s)$ | 选中分配记录的创建调用栈 | 检查卡 |
+
+### 代入图上的数
+
+只有约 25 GB 的最高点来自报告。时间线的形状和选中的尖峰都是示意，未标数字的高度不代表测量值。原文说查看器能看分配时机、分配过程和具体大小，却没有给出这个尖峰的这些数值。**本深入讲解不展开**：未公开的详细调用栈，以及选中尖峰的确切大小。
+
+### 接下来
+
+一份调用栈解释一次暂时升高。下一步比较三个训练步末的快照，跟着一块地址不断移动的 512 MB 显存。
+
+出处：<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>，`torch/mem-snapshot/readme.md:337-351`。
+
+## 第 5 步 · 同一块显存，每步都在往上挪
 
 **一句话。** 在训练第 2、3、4 步结束各拍一张快照，同一块 512 MB 优化器状态每次都高出 1 GB，因为漏掉的碎片在它下面越堆越多。
 
@@ -115,7 +147,7 @@ $$p_B(k+1)-p_B(k)=+1.0\ \text{GB},\quad |A|=|B|=512\ \text{MB}$$
 
 ### 代入图上的数
 
-第 2 步的快照里有三块 512 MB，分别在 7.2、7.6 和 7.8 GB；第三块没有画出。到第 3 步末，7.2 GB 的块原地不动，7.6 GB 的块出现在 8.6 GB；到第 4 步末已在 9.6 GB 以上。漂移量是 $8.6-7.6=1.0$ GB 一步。
+训练第 2 步的快照里有三块 512 MB，分别在 7.2、7.6 和 7.8 GB；第三块没有画出。到第 3 步末，7.2 GB 的块原地不动，7.6 GB 的块出现在 8.6 GB；到第 4 步末已在 9.6 GB 以上。漂移量是 $8.6-7.6=1.0$ GB 一步。
 
 ### 接下来
 
@@ -123,7 +155,7 @@ $$p_B(k+1)-p_B(k)=+1.0\ \text{GB},\quad |A|=|B|=512\ \text{MB}$$
 
 出处：<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>，`torch/mem-snapshot/readme.md:352-358`。
 
-## 第 5 步 · 调用栈说出主人是谁
+## 第 6 步 · 调用栈说出主人是谁
 
 **一句话。** Allocator State History 里，allocated 块之间露出 reserved 白洞；每块碎片记下的调用栈，都指向 fast tokenizer 的图像处理。
 
@@ -145,7 +177,7 @@ $$M_{\text{res}}=M_{\text{alloc}}+M_{\text{holes}}$$
 
 ### 代入图上的数
 
-合法持有者的记录是真实的：518.8 MiB（543,956,992 字节），由 `adam.py` 的 `step` 里 `zeros_like` 分配，与第 4 步的 512 MB 块对应。碎片栈是报告的原栈，从约十二层精简到三层；保留的每层都在报告路径上。
+合法持有者的记录是真实的：518.8 MiB（543,956,992 字节），由 `adam.py` 的 `step` 里 `zeros_like` 分配，与第 5 步的 512 MB 块对应。碎片栈是报告的原栈，从约十二层精简到三层；保留的每层都在报告路径上。
 
 ### 接下来
 
@@ -153,7 +185,7 @@ $$M_{\text{res}}=M_{\text{alloc}}+M_{\text{holes}}$$
 
 出处：<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>，`torch/mem-snapshot/readme.md:396-434`；SGLang 升级见第 394 行。
 
-## 第 6 步 · 在对的时刻回收
+## 第 7 步 · 在对的时刻回收
 
 **一句话。** SGLang scheduler 可以定期回收，也可以在 rollout 结束时回收；FSDP 的 sleep/wake 路径用错进程和时机，VLM 场景还要调低 KV 预算，因为图像处理不归它管。
 

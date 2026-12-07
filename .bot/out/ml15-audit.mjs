@@ -1,4 +1,4 @@
-// ML 15 chapter audit: 6 steps × {en-desktop, zh-desktop, zh-390} × {direct ?step=N, prev-step ArrowRight}.
+// ML 15 chapter audit: 7 steps × {en-desktop, zh-desktop, zh-390} × {direct ?step=N, prev-step ArrowRight}.
 // Two mechanism states per combo (early phase and settled final). Checks counter, data-animation-step,
 // phase progression, min visible font, text overlap, SVG overflow; direct and prev final states must match.
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 const base = process.env.BASE || 'http://localhost:4335/learning-sglang/ml-sys/ch/15-memory-snapshot-debugging/';
 const outDir = process.env.OUT ? `${process.env.OUT.replace(/\/$/, '')}/` : new URL('./ml15-audit/', import.meta.url).pathname;
 mkdirSync(outDir, { recursive: true });
-const steps = (process.env.STEPS || '1,2,3,4,5,6').split(',').map(Number);
+const steps = (process.env.STEPS || '1,2,3,4,5,6,7').split(',').map(Number);
 const viewports = [
   { name: 'en-desktop', lang: '', tab: {} },
   { name: 'zh-desktop', lang: '&lang=zh', tab: {} },
@@ -57,6 +57,15 @@ const probe = `(() => {
     out,
     scopes: [...svg.querySelectorAll('[data-tool]')].map((el) => ({ tool: el.dataset.tool, scope: el.dataset.scope })),
     reclaim: [...svg.querySelectorAll('[data-reclaim]')].map((el) => el.dataset.reclaim),
+    aria: svg.getAttribute('aria-label'),
+    timeline: (() => {
+      const el = svg.querySelector('[data-timeline-inspection]');
+      return el ? { peak: Number(el.dataset.peak), selected: el.dataset.selected, work: el.dataset.work } : null;
+    })(),
+    svgHeight: svgRect.height,
+    captionY: document.querySelector('.caption')?.getBoundingClientRect().top ?? null,
+    controlsBottom: document.querySelector('.controls')?.getBoundingClientRect().bottom ?? null,
+    documentHeight: document.documentElement.scrollHeight,
   };
 })()`;
 
@@ -90,7 +99,7 @@ for (const step of steps) {
       const key = `s${step}/${vp.name}/${entry}`;
       report.push({ key, trace });
       if (final.step !== String(step - 1)) failures.push(`${key}: data-animation-step=${final.step}, want ${step - 1}`);
-      if (!final.counter.startsWith(`0${step} / 06`)) failures.push(`${key}: counter "${final.counter}"`);
+      if (!final.counter.startsWith(`0${step} / 07`)) failures.push(`${key}: counter "${final.counter}"`);
       if (final.phase !== final.finalPhase) failures.push(`${key}: final phase ${final.phase} != ${final.finalPhase}`);
       trace.forEach((state, phase) => {
         if (state.phase !== phase) failures.push(`${key}: trace ${phase} has phase ${state.phase}`);
@@ -122,7 +131,28 @@ for (const step of steps) {
           if (phase === 4 && !tools.includes('list_gpu_processes')) failures.push(`${key}: whole-rank tool missing in phase 4`);
         }
       }
-      if (step === 6) {
+      if (step === 4) {
+        const expected = [
+          { peak: 0, selected: 'none', work: '?' },
+          { peak: 0, selected: 'none', work: '?' },
+          { peak: 25, selected: 'none', work: '?' },
+          { peak: 25, selected: 'one spike', work: '?' },
+          { peak: 25, selected: 'one spike', work: 'FSDP forward' },
+        ];
+        trace.forEach((state, phase) => {
+          const want = expected[phase];
+          if (JSON.stringify(state.timeline) !== JSON.stringify(want)) failures.push(`${key}: phase ${phase} timeline ${JSON.stringify(state.timeline)}, want ${JSON.stringify(want)}`);
+          if (state.overlap || state.out || state.minFont < 10) failures.push(`${key}: phase ${phase} geometry ${JSON.stringify({ overlap: state.overlap, out: state.out, minFont: state.minFont })}`);
+        });
+        for (const text of vp.name.startsWith('zh')
+          ? ['全图最高 ≈ 25 GB', '选中：一个尖峰', '这个尖峰 ≠ 25 GB 最高点', '来源：它记录的调用栈']
+          : ['whole peak ≈ 25 GB', 'selected: one spike', 'this spike ≠ the 25 GB peak', 'source: its recorded stack']) {
+          if (!final.texts.includes(text)) failures.push(`${key}: missing ${text}`);
+        }
+        if (!final.texts.includes('FSDP forward') || !final.aria.includes('25 GB')) failures.push(`${key}: missing final producer or current-step ARIA`);
+        if (vp.name === 'zh-390' && (final.controlsBottom === null || final.controlsBottom > 844)) failures.push(`${key}: phone controls bottom ${final.controlsBottom}`);
+      }
+      if (step === 7) {
         for (const pattern of [/SCHEDULER · (periodic|定期)/, /SCHEDULER · (rollout end|rollout 结束)/, /FSDP → sleep \/ wake_up/]) {
           if (!pattern.test(final.texts)) failures.push(`${key}: missing ${pattern}`);
         }
@@ -182,7 +212,7 @@ for (const step of steps) {
         };
       })()`);
       const stage = await page.evaluate(probe);
-      if (deep.expanded !== 'true' || !deep.counter.startsWith(`0${step} / 06`)) failures.push(`${key}: wrong open state ${deep.expanded} ${deep.counter}`);
+      if (deep.expanded !== 'true' || !deep.counter.startsWith(`0${step} / 07`)) failures.push(`${key}: wrong open state ${deep.expanded} ${deep.counter}`);
       if (!deep.text || deep.overflow > 1 || deep.pageOverflow || deep.captionClipped || deep.katexErrors || deep.rawMath) failures.push(`${key}: deep rendering failed ${JSON.stringify({ ...deep, text: undefined })}`);
       if (!deep.focusInside) failures.push(`${key}: focus did not enter the drawer`);
       if (stage.minFont < 10 || stage.overlap || stage.out) failures.push(`${key}: open-drawer stage geometry failed ${JSON.stringify({ minFont: stage.minFont, overlap: stage.overlap, overlapPairs: stage.overlapPairs, out: stage.out })}`);
@@ -190,9 +220,11 @@ for (const step of steps) {
         ? (lang === 'zh' ? ['没有记录进程被杀', '另一个 multi-turn 业务案例'] : ['records no process kill', 'separate multi-turn business case'])
         : step === 2
           ? (lang === 'zh' ? ['调用它的进程', 'list_gpu_processes', 'NVML'] : ['calling process', 'list_gpu_processes', 'NVML'])
-          : step === 6
-            ? (lang === 'zh' ? ['定期循环', 'rollout 结束', '调用进程和时机都错'] : ['periodic loop', 'rollout end', 'wrong caller and moment'])
-            : [];
+          : step === 4
+            ? (lang === 'zh' ? ['约 25 GB', '选中的尖峰不是 25 GB 全图最高点', 'FSDP forward', '本深入讲解不展开'] : ['approximate 25 GB', 'selected spike is not the 25 GB global peak', 'FSDP forward', 'Not expanded in this deep dive'])
+            : step === 7
+              ? (lang === 'zh' ? ['定期循环', 'rollout 结束', '调用进程和时机都错'] : ['periodic loop', 'rollout end', 'wrong caller and moment'])
+              : [];
       for (const text of required) if (!deep.text.includes(text)) failures.push(`${key}: missing deep text ${text}`);
       if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) {
         writeFileSync(`${outDir}${lang}-${width}-s${step}-deep.png`, await page.screenshot());

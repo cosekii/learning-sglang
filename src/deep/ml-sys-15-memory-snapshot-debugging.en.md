@@ -89,11 +89,43 @@ The caps come from the article's helper, contributed to verl as PR 3099: `trace_
 
 ### Next
 
-The viewer's first view plots live memory over time. The next step reads three such timelines — one at each training step's end — and watches one block that will not sit still.
+The viewer's first view plots live memory over time. The next step reads that Active Memory Timeline: first its overall peak, then one spike's recorded stack.
 
 Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `torch/mem-snapshot/readme.md:179-336`; the late-start warning is line 334.
 
-## Step 4 · One block climbs at every step
+## Step 4 · From the peak to one spike
+
+**One sentence.** The Active Memory Timeline reaches an approximate 25 GB overall peak, and the recorded stack of one selected spike identifies verl FSDP forward as the work behind it.
+
+### On the stage
+
+- The left card is the Active Memory Timeline from the recorder in Step 3. Its blue line is active memory: tensors alive at each recorded moment. The horizontal axis is recorded time; the article supplies no timestamps for this summary.
+- The first orange ring marks the whole timeline's highest point, approximately 25 GB. The dashed horizontal line ties that peak to the GB axis.
+- The second orange ring selects a different spike. A spike is a temporary rise in active memory. This selected spike is not the 25 GB global peak, and the stage assigns it no exact byte size or timestamp.
+- The right card is the inspection record for that selected spike. Its `work` field changes from `?` to `FSDP forward` when the recorded stack identifies the producer. Forward means the model computes a batch; temporary tensors from that work can raise active memory.
+- The closing question moves from one moment to a comparison across training steps. The article does not publish the deeper stack frames, so this step does not reconstruct them.
+
+### Formula and symbols
+
+$$P \approx 25\ \text{GB},\qquad \operatorname{stack}(s) \rightarrow \text{FSDP forward}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $P$ | The whole Active Memory Timeline's approximate peak | The orange ring and dashed line |
+| $s$ | The separately selected spike, not the global peak | The second orange ring |
+| $\operatorname{stack}(s)$ | The recorded creation stack for the selected allocation | The inspection card |
+
+### The numbers on the stage
+
+Only the approximate 25 GB peak is a reported number. The timeline's shape and the selected spike are schematic summaries; their unlabelled heights carry no measurements. The source says the viewer can inspect when an allocation happened, its allocation path and its exact size, but the article does not print those values for this selected spike. **Not expanded in this deep dive:** the withheld detailed frames and any numerical size for the selected spike.
+
+### Next
+
+One stack explains one temporary rise. The next step compares three training-step-end snapshots and follows one 512 MB block whose address keeps moving.
+
+Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `torch/mem-snapshot/readme.md:337-351`.
+
+## Step 5 · One block climbs at every step
 
 **One sentence.** Across snapshots taken at the end of training steps 2, 3 and 4, the same 512 MB optimizer-state block sits 1 GB higher each time, because leaked fragments pile up below it.
 
@@ -115,7 +147,7 @@ $$p_B(k+1)-p_B(k)=+1.0\ \text{GB},\quad |A|=|B|=512\ \text{MB}$$
 
 ### The numbers on the stage
 
-Step 2's snapshot held three 512 MB blocks, at 7.2, 7.6 and 7.8 GB; the third is not drawn. By step 3's end the 7.2 GB block had not moved while the 7.6 GB block appeared at 8.6 GB; by step 4's end it sat above 9.6 GB. The drift is $8.6-7.6=1.0$ GB per step.
+Training step 2's snapshot held three 512 MB blocks, at 7.2, 7.6 and 7.8 GB; the third is not drawn. By step 3's end the 7.2 GB block had not moved while the 7.6 GB block appeared at 8.6 GB; by step 4's end it sat above 9.6 GB. The drift is $8.6-7.6=1.0$ GB per step.
 
 ### Next
 
@@ -123,7 +155,7 @@ The drift says fragments leak, not who leaks them. The next step reads one fragm
 
 Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `torch/mem-snapshot/readme.md:352-358`.
 
-## Step 5 · The stack names the owner
+## Step 6 · The stack names the owner
 
 **One sentence.** The Allocator State History shows reserved holes between allocated pieces, and each fragment's recorded stack points to the fast tokenizer's image processing.
 
@@ -145,7 +177,7 @@ $$M_{\text{res}}=M_{\text{alloc}}+M_{\text{holes}}$$
 
 ### The numbers on the stage
 
-The known holder's record is real: 518.8 MiB (543,956,992 bytes), allocated by `zeros_like` inside `adam.py`'s `step`, which matches the 512 MB blocks of Step 4. The fragment stack is the reported one, shortened from about a dozen frames to three; every kept frame is on the reported path.
+The known holder's record is real: 518.8 MiB (543,956,992 bytes), allocated by `zeros_like` inside `adam.py`'s `step`, which matches the 512 MB blocks of Step 5. The fragment stack is the reported one, shortened from about a dozen frames to three; every kept frame is on the reported path.
 
 ### Next
 
@@ -153,7 +185,7 @@ Knowing the owner suggests the cure, but the cure has a wrong moment that looks 
 
 Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `torch/mem-snapshot/readme.md:396-434`; the SGLang bump is line 394.
 
-## Step 6 · Reclaim at the right moment
+## Step 7 · Reclaim at the right moment
 
 **One sentence.** The SGLang scheduler reclaims on a timer or request count and at rollout end; the FSDP sleep/wake path uses the wrong process and moment, and VLM serving lowers the KV budget because the image processor lives outside it.
 

@@ -559,6 +559,7 @@ export const SNAP_BENCH_REQUESTS = 500;
 export const SNAP_SPIKE_GB = 30;
 export const SNAP_BASELINE_GB = 145;
 export const SNAP_GPU_NAME = 'B200';
+export const SNAP_TIMELINE_PEAK_GB = 25;
 export const SNAP_SGLANG_PROCESSES = 3;
 
 // Recording caps from the article's verl PR 3099 helper.

@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { SNAP_BENCH_REQUESTS, SNAP_SPIKE_GB, SNAP_BASELINE_GB, SNAP_GPU_NAME, SNAP_TRACE_MAX_ENTRIES, SNAP_STACK_DEPTH, SNAP_OPT_BLOCK_MB, SNAP_BLOCK_STAY_GB, SNAP_BLOCK_START_GB, SNAP_BLOCK_THIRD_GB, SNAP_BLOCK_STEP3_GB, SNAP_BLOCK_STEP4_GB, SNAP_DRIFT_PER_STEP_GB, SNAP_OPT_ALLOC_MIB, SNAP_RECLAIM_EVERY_S, SNAP_RECLAIM_EVERY_REQUESTS, SNAP_MEM_FRAC_LLM, SNAP_MEM_FRAC_VLM, SNAP_MEM_FRAC_LOW, SNAP_REQS_PER_WORKER_RULE } from '../../ml-sys/numbers';
+  import { SNAP_BENCH_REQUESTS, SNAP_SPIKE_GB, SNAP_BASELINE_GB, SNAP_GPU_NAME, SNAP_TIMELINE_PEAK_GB, SNAP_TRACE_MAX_ENTRIES, SNAP_STACK_DEPTH, SNAP_OPT_BLOCK_MB, SNAP_BLOCK_STAY_GB, SNAP_BLOCK_START_GB, SNAP_BLOCK_THIRD_GB, SNAP_BLOCK_STEP3_GB, SNAP_BLOCK_STEP4_GB, SNAP_DRIFT_PER_STEP_GB, SNAP_OPT_ALLOC_MIB, SNAP_RECLAIM_EVERY_S, SNAP_RECLAIM_EVERY_REQUESTS, SNAP_MEM_FRAC_LLM, SNAP_MEM_FRAC_VLM, SNAP_MEM_FRAC_LOW, SNAP_REQS_PER_WORKER_RULE } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -19,6 +19,9 @@
   }, {
     caption: 'Start recording before the big allocations, then dump one pickle per process. memory_viz draws the views.',
     captionZh: '大块分配前先开录像，每个进程存一份 pickle。memory_viz 把记录画成图。',
+  }, {
+    caption: `The timeline peaks near ${SNAP_TIMELINE_PEAK_GB} GB. One spike's stack names FSDP forward.`,
+    captionZh: `时间线最高约 ${SNAP_TIMELINE_PEAK_GB} GB。一个尖峰的调用栈指向 FSDP forward。`,
   }, {
     caption: `The same ${SNAP_OPT_BLOCK_MB} MB block sits higher at every training step's end. The piling fragments are the leak.`,
     captionZh: `同一个 ${SNAP_OPT_BLOCK_MB} MB 块，每个训练步结束都更高。堆起来的碎片就是泄露。`,
@@ -50,7 +53,7 @@
       motion.removeEventListener('change', updateMotion);
     };
   });
-  const PHASE_COUNTS = [5, 5, 5, 4, 4, 7];
+  const PHASE_COUNTS = [5, 5, 5, 5, 4, 4, 7];
   const PHASE_MS = 1000, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -73,13 +76,25 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [590, 670, 700, 730, 700, 730][step] : [460, 430, 430, 480, 470, 480][step]);
+  const H = $derived(phone ? [590, 670, 700, 340, 730, 700, 730][step] : [460, 430, 430, 460, 480, 470, 480][step]);
   // Step 1 chart: GB on the rank, 120..190 GB over y 90..300 (desktop) or a vertical-scale phone chart.
   const gy = (gb: number) => 300 - ((gb - 120) / 70) * 210;
   const gyp = (gb: number) => 430 - ((gb - 120) / 70) * 330;
-  // Step 4 address bar: 7.0..10.0 GB inside a 190 px panel bar (desktop) or 240 px (phone).
+  // Step 5 address bar: 7.0..10.0 GB inside a 190 px panel bar (desktop) or 240 px (phone).
   const ax = (gb: number, x0: number) => x0 + ((gb - 7.0) / 3.0) * 190;
   const blockW = (SNAP_OPT_BLOCK_MB / 1024 / 3.0) * 190;
+  // Step 4: a schematic Active Memory Timeline; only the reported peak and producer are claims.
+  const timelinePoints = [
+    { x: 0, gb: 2 }, { x: 0.07, gb: 3 }, { x: 0.14, gb: 10 }, { x: 0.2, gb: 4 },
+    { x: 0.29, gb: 13 }, { x: 0.36, gb: 5 }, { x: 0.45, gb: 11 }, { x: 0.52, gb: 6 },
+    { x: 0.6, gb: 16 }, { x: 0.67, gb: 7 }, { x: 0.75, gb: 12 }, { x: 0.82, gb: 8 },
+    { x: 0.88, gb: SNAP_TIMELINE_PEAK_GB }, { x: 0.94, gb: 9 }, { x: 1, gb: 14 },
+  ];
+  const selectedSpike = { x: 0.6, gb: 16 };
+  const wholePeak = { x: 0.88, gb: SNAP_TIMELINE_PEAK_GB };
+  const tx = (x: number) => (phone ? 26 : 50) + x * (phone ? 248 : 350);
+  const ty = (gb: number) => (phone ? 150 : 280) - (gb / SNAP_TIMELINE_PEAK_GB) * (phone ? 70 : 170);
+  const timelinePath = $derived(timelinePoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${tx(p.x)} ${ty(p.gb)}`).join(' '));
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -291,6 +306,50 @@
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('The helper the article contributed to verl as PR 3099.', '文章作者交给 verl 的 PR 3099 的写法。')}</text>
       {:else if step === 3}
+        <g data-timeline-inspection data-peak={phase >= 2 ? SNAP_TIMELINE_PEAK_GB : 0} data-selected={phase >= 3 ? 'one spike' : 'none'} data-work={phase >= 4 ? 'FSDP forward' : '?'}></g>
+        <text x={phone ? 18 : 36} y="30" class="title">{t('From the peak to one spike', '从最高点看到一个尖峰')}</text>
+        <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'timeline = live memory over time' : 'Active Memory Timeline = live memory over time', phone ? '时间线 = 存活 tensor 随时间的变化' : 'Active Memory Timeline = 存活 tensor 随时间的变化')}</text>
+        {#if phase >= 1}
+          <rect x={phone ? 20 : 30} y={phone ? 58 : 80} width={phone ? 260 : 390} height={phone ? 120 : 250} rx="12" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 34 : 50} y={phone ? 76 : 106} class="small strong">ACTIVE MEMORY TIMELINE</text>
+          <line x1={tx(0)} y1={ty(0)} x2={tx(1)} y2={ty(0)} stroke="var(--line)" stroke-width="2" />
+          <line x1={tx(0)} y1={ty(0)} x2={tx(0)} y2={ty(SNAP_TIMELINE_PEAK_GB)} stroke="var(--line)" stroke-width="2" />
+          <text x={tx(0) - 6} y={ty(0) + 4} text-anchor="end" class="tiny">0</text>
+          <text x={tx(0) - 6} y={ty(SNAP_TIMELINE_PEAK_GB) + 4} text-anchor="end" class="tiny">{SNAP_TIMELINE_PEAK_GB}</text>
+          <text x={tx(0)} y={ty(SNAP_TIMELINE_PEAK_GB) + (phone ? 20 : 28)} class="tiny">GB</text>
+          <path d={timelinePath} fill="none" stroke="var(--accent)" stroke-width="3" />
+          <text x={tx(1)} y={ty(0) + (phone ? 20 : 25)} text-anchor="end" class="tiny">{t('recorded time →', '记录时间 →')}</text>
+          {#if !phone}<text x={tx(0) + 12} y={ty(0) + 42} class="tiny">{t('active = tensors alive now', 'active = 此刻存活的 tensor')}</text>{/if}
+        {/if}
+        {#if phase >= 2}
+          <line x1={tx(0)} y1={ty(SNAP_TIMELINE_PEAK_GB)} x2={tx(1)} y2={ty(SNAP_TIMELINE_PEAK_GB)} stroke="var(--gen)" stroke-width="1.5" stroke-dasharray="5 4" />
+          <circle cx={tx(wholePeak.x)} cy={ty(wholePeak.gb)} r="10" fill="none" stroke="var(--gen)" stroke-width="3" data-timeline-peak-marker />
+          <text x={tx(1) - 4} y={ty(SNAP_TIMELINE_PEAK_GB) + 24} text-anchor="end" class="tiny strong">{t(`whole peak ≈ ${SNAP_TIMELINE_PEAK_GB} GB`, `全图最高 ≈ ${SNAP_TIMELINE_PEAK_GB} GB`)}</text>
+        {/if}
+        {#if phase >= 3}
+          <circle cx={tx(selectedSpike.x)} cy={ty(selectedSpike.gb)} r="13" fill="var(--gen-soft)" stroke="var(--gen)" stroke-width="3" data-timeline-selected-marker />
+          {#if !phone}<line x1={tx(selectedSpike.x) + 14} y1={ty(selectedSpike.gb)} x2="440" y2={ty(selectedSpike.gb)} stroke="var(--gen)" stroke-width="2" />{/if}
+          <rect x={phone ? 20 : 445} y={phone ? 190 : 80} width={phone ? 260 : 245} height={phone ? 110 : 250} rx="12" fill="var(--panel)" stroke="var(--gen)" />
+          <text x={phone ? 34 : 462} y={phone ? 208 : 108} class="small strong">{t('ZOOMED SPIKE', '放大一个尖峰')}</text>
+          <text x={phone ? 34 : 462} y={phone ? 226 : 144} class="tiny">{t(phone ? 'selected: one spike · a temporary rise' : 'selected: one spike', phone ? '选中：一个尖峰 · 暂时升高' : '选中：一个尖峰')}</text>
+          <text x={phone ? 34 : 462} y={phone ? 244 : 176} class="tiny">work: <tspan class="strong" data-timeline-work>{phase >= 4 ? 'FSDP forward' : '?'}</tspan></text>
+          <text x={phone ? 34 : 462} y={phone ? 260 : 206} class="tiny">{phase >= 4 ? t('source: its recorded stack', '来源：它记录的调用栈') : t('next: read its stack', '接着：读它的调用栈')}</text>
+          {#if !phone}<text x="462" y="248" class="tiny">{t('spike = a temporary rise', '尖峰 = 暂时升高')}</text>{/if}
+          <text x={phone ? 34 : 462} y={phone ? 292 : 278} class="tiny">{t(`this spike ≠ the ${SNAP_TIMELINE_PEAK_GB} GB peak`, `这个尖峰 ≠ ${SNAP_TIMELINE_PEAK_GB} GB 最高点`)}</text>
+          {#if phase >= 4}
+            <text x={phone ? 34 : 462} y={phone ? 276 : 306} class="tiny">{t('forward = the model computes a batch', 'forward = 模型计算一批数据')}</text>
+          {/if}
+        {/if}
+        {#if phase >= 4}
+          {#if phone}
+            <text x="150" y="312" text-anchor="middle" class="small strong">{t('What changes between training steps?', '不同训练步之间，什么变了？')}</text>
+          {:else}
+            <text x="360" y="382" text-anchor="middle" class="small strong">{t('One spike names one moment. What changes between training steps?', '一个尖峰说清一个时刻。不同训练步之间，什么变了？')}</text>
+          {/if}
+        {/if}
+        {#if !phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('The selected spike is illustrative; the article does not publish the deeper frames.', '选中的尖峰是示意；原文未公开更深的调用栈。')}</text>{/if}
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? '25 GB reported; shape schematic; deeper frames withheld.' : `Reported peak ≈${SNAP_TIMELINE_PEAK_GB} GB; the timeline shape is a schematic summary.`, phone ? '25 GB 有报告；形状为示意；更深调用栈未公开。' : `最高点约 ${SNAP_TIMELINE_PEAK_GB} GB 来自报告；曲线形状是示意。`)}</text>
+      {:else if step === 4}
         <text x={phone ? 18 : 36} y="30" class="title">{t('One block climbs at every step', '同一块显存，每步都在往上挪')}</text>
         <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'same purpose = same colour and size' : 'same-purpose blocks keep one colour and size across snapshots', '用途相同的块，在各快照里颜色、大小一致')}</text>
         {#if !phone}
@@ -356,9 +415,9 @@
             <text x="150" y="580" text-anchor="middle" class="small strong">{t('the piling fragments are the leak', '越堆越多的碎片 = 泄露')}</text>
           {/if}
         {/if}
-        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(`Step 2 held a third ${SNAP_OPT_BLOCK_MB} MB block at ${SNAP_BLOCK_THIRD_GB} GB, not drawn.`, `第 2 步还有第三个 ${SNAP_OPT_BLOCK_MB} MB 块在 ${SNAP_BLOCK_THIRD_GB} GB，未画出。`)}</text>
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? `Training step 2: third ${SNAP_OPT_BLOCK_MB} MB @ ${SNAP_BLOCK_THIRD_GB} GB, omitted` : `Training step 2 held a third ${SNAP_OPT_BLOCK_MB} MB block at ${SNAP_BLOCK_THIRD_GB} GB, not drawn.`, phone ? `训练第 2 步：第三块 ${SNAP_OPT_BLOCK_MB} MB @ ${SNAP_BLOCK_THIRD_GB} GB，未画出` : `训练第 2 步还有第三个 ${SNAP_OPT_BLOCK_MB} MB 块在 ${SNAP_BLOCK_THIRD_GB} GB，未画出。`)}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Three real snapshots; reported addresses.' : 'Three real snapshots from one VLM RL run; addresses as reported.', '一次 VLM RL 运行的三份真实快照；地址按报告。')}</text>
-      {:else if step === 4}
+      {:else if step === 5}
         <text x={phone ? 18 : 36} y="30" class="title">{t('The stack names the owner', '调用栈说出主人是谁')}</text>
         <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'image processor = picture → tensors' : 'image processor = the code that turns a picture into tensors', 'image processor = 把图片变成 tensor 的代码')}</text>
         {#if !phone}
@@ -447,7 +506,7 @@
           {/if}
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Stacks shortened; sizes stay exact.' : 'Stack frames shortened to three; the reported sizes stay exact.', '调用栈精简到三层；报告的尺寸照原样。')}</text>
-      {:else if step === 5}
+      {:else if step === 6}
         <text x={phone ? 18 : 36} y="30" class="title">{t('Reclaim at the right moment', '在对的时刻回收')}</text>
         <text x={phone ? 18 : 36} y="55" class="label">{t('mem-fraction-static = the KV budget from Ch. 2', 'mem-fraction-static = 第 2 章的 KV 预算')}</text>
         {#if !phone}
