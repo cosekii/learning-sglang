@@ -10656,3 +10656,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **清理**：本轮 dev server（4321，`astro dev --config .bot/out/astro-d25.mjs`）已 `astro dev stop`；审计 Chrome 在 `finally` 关闭，无残留 PPID-1 Chrome。
 
 **本轮总结（≤5 行）**：lane d 新增 Voxt 附录 Ch.34「用哪个麦克风，设备没了怎么办」：按你的顺序试输入、最后用系统默认；停下的引擎留着复用；蓝牙输入停后保持醒着、声音关掉；1.2 秒没声音就重建，第二次换默认、第三次结束，设备消失换下一个。开放 Voxt finding 都已有已推修复，Ch.4／33 在等复审，按方向取 fallback 的新 substantive 单元。build 106 页、transcript 4 步 0 flag、deep／zh／readability／mobile 全过；审计 96 阶段、0 失败、11 项负控有效。`ready:false`，视觉与 #4／#5 留复审；未跑真实 Voxt／蓝牙设备／全站回归。
+
+## 2026-12-07 · lane d · 新附录 Ch.35：每个应用自己的规则
+
+- **选单元**：按 `memory/direction.md` lane d 08:43，先核「最老尚无已推未审修复的开放 Voxt 项」：04／13／15／31／33～40／57～77／79～82／84／85／87／88 逐项都能对到 `origin/tutorials` 祖先上的已推修复（Ch.34 `f2ae400c` 已是未审新内容，Ch.4 Step 3／5 与 Ch.33 三轮后续在等复审），无合格 finding。Ch.25／27／28 仍等授权，按方向不碰。于是走 fallback 的「下一 substantive Voxt 单元」：新增附录第 35 章 `app-enhancement`，讲一份分组文档、网址规则的具体长度和四层退让、命中后加的那一层场景。开始 HEAD＝`d195e5c8`，工作树干净。
+- **来源**：`sglang-omni origin/main@4f73f7b753c5c43431d4f2c7ddc9192142a87dd2` 的 `Voxt/internal/appctx/appctx.go`（Key／Version／九个字段／Parse 与 Normalized／Features 默认／Cleanup 覆盖）、`match.go`（四层 Resolve 与内置浏览器）、`url.go`（ParseAddress、CanonicalPattern、MatchPattern、specificity）、`Voxt/appenhance.go`（800 ms 的 `urlTimeout`、副本整份换、启动读一次）、`Voxt/internal/session/scene.go`（后台读地址、800 ms 回退为普通应用、场景层、按键条件）和 `Voxt/internal/compose/compose.go`（层序与 Scene 加入）。真实：字段、顺序、地址规范化、21／16 的固定字符、800 ms、按键条件；构造：Chrome 邮件标签、Slack 场景与 Return 键。
+- **改动**：新增 `src/components/voxt/AppEnhancement.svelte`（5 步逐相状态）、双语 `src/deep/voxt-app-enhancement.{en,zh}.md`、`src/pages/voxt/ch/app-enhancement.mdx`、`src/voxt/numbers.ts` 常量、`memory/scores/inside-voxt/app-enhancement.md`；`src/voxt/chapters.ts` 加章并更新附录 blurb；`docs/plan-voxt.md` 加行 35；`transcript/README.md` 加一行 draft 标记。未改任何已有章的正文或编号。
+- **评估（临时 `ready: true` 树）**：`npx astro build --config .bot/out/astro-d25.mjs` **107 页**；`BOOK=voxt ONLY=35 transcript` 5 步无 caption／clipped／overlap／rule flag；`BOOK=voxt deep-check 35` ok；`zh-check ONLY=35` all clear；逐步 `readability` 五步 ok；`mobile ONLY=35` 与 `STEP=1..5 LANG=zh` 三宽度全过。审计 `.bot/out/app-enhancement-audit.mjs`：英桌面＋中桌面＋中文 390 × 五步 × direct／previous = **30 组、120 个阶段状态**，逐相断言地址、字段、规范化、胜出规则、四行顺序和场景层；每个采样相位检查文字不出 SVG、文字两两不重叠、有 `loops` 徽标，`failures=[]`。1440×900 五步 drawer 开／关最低 **11 CSS px**（共享 `loops`），其余 ≥12 px；deep 抽屉打开后 `aria-expanded=true`、焦点进入、正文与页面横溢 0。
+- **评分边界**：原 12 项已判十项五步均 **20/20**；#4／#5 与视觉 R6 仍 **unrun**，本章保持 `ready:false`，等有图像能力的复审补视觉项。未跑真实 Voxt／浏览器／模型／全站回归或主人验收。
+- **清理**：本轮 dev server（4322，`astro dev --config .bot/out/astro-d25.mjs`）已 `astro dev stop`；审计 Chrome 在 `finally` 关闭，截图脚本 Chrome 已退出。
+
+**本轮总结（≤5 行）**：lane d 新增 Voxt 附录 Ch.35「每个应用自己的规则」：一份 `appctx:rules` 文档、九个字段、整份换副本；网址先剪成小写主机加路径、固定字符多者胜；无规则时按浏览器组→前台应用组→全局退让；命中只加一层场景，再改清理、范围与插入后按键。开放 Voxt finding 都已有已推修复，按方向取 fallback 的新 substantive 单元。build 107 页、transcript 5 步 0 flag、deep／zh／readability／mobile 全过；审计 30 组 120 状态、0 失败。`ready:false`，视觉与 #4／#5 留复审；未跑真实 Voxt／浏览器／模型／全站回归。

@@ -110,3 +110,4 @@ Read it to check wording and numbers across chapters without opening the compone
 | voxt | 32 | [The model library other apps share](voxt/shared-model-library.md) (draft, pending visual review) | 5 |
 | voxt | 33 | [A door for scripts into the history](voxt/history-for-scripts.md) (draft, pending visual review) | 5 |
 | voxt | 34 | [Which microphone, and what if it goes away](voxt/microphone-inputs.md) (draft, pending visual review) | 4 |
+| voxt | 35 | [Rules for each app](voxt/app-enhancement.md) (draft, pending visual review) | 5 |

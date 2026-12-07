@@ -1,0 +1,546 @@
+{
+  "rows": [
+    {
+      "view": "en-desktop",
+      "entry": "direct",
+      "step": 1,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"wait\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"in\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"in\",\"data-step0-group\":\"mail\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"in\",\"data-step0-group\":\"mail\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "en-desktop",
+      "entry": "direct",
+      "step": 2,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"closed\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"open\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"open\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"open\",\"data-step1-swap\":\"yes\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "en-desktop",
+      "entry": "direct",
+      "step": 3,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"raw\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"yes\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"yes\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"yes\",\"data-step2-winner\":\"long\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "en-desktop",
+      "entry": "direct",
+      "step": 4,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 4,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"0\",\"data-step3-group\":\"—\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"2\",\"data-step3-group\":\"G-Browse\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"3\",\"data-step3-group\":\"G-Code\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"4\",\"data-step3-group\":\"none\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "en-desktop",
+      "entry": "direct",
+      "step": 5,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"off\",\"data-step4-cleanup\":\"global\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"on\",\"data-step4-cleanup\":\"global\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"on\",\"data-step4-cleanup\":\"off\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"on\",\"data-step4-cleanup\":\"off\"}"
+      ]
+    },
+    {
+      "view": "en-desktop",
+      "entry": "prev",
+      "step": 1,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"wait\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"in\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"in\",\"data-step0-group\":\"mail\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"in\",\"data-step0-group\":\"mail\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "en-desktop",
+      "entry": "prev",
+      "step": 2,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"closed\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"open\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"open\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"open\",\"data-step1-swap\":\"yes\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "en-desktop",
+      "entry": "prev",
+      "step": 3,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"raw\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"yes\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"yes\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"yes\",\"data-step2-winner\":\"long\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "en-desktop",
+      "entry": "prev",
+      "step": 4,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 4,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"0\",\"data-step3-group\":\"—\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"2\",\"data-step3-group\":\"G-Browse\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"3\",\"data-step3-group\":\"G-Code\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"4\",\"data-step3-group\":\"none\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "en-desktop",
+      "entry": "prev",
+      "step": 5,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"off\",\"data-step4-cleanup\":\"global\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"on\",\"data-step4-cleanup\":\"global\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"on\",\"data-step4-cleanup\":\"off\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"on\",\"data-step4-cleanup\":\"off\"}"
+      ]
+    },
+    {
+      "view": "zh-desktop",
+      "entry": "direct",
+      "step": 1,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"wait\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"in\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"in\",\"data-step0-group\":\"mail\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"in\",\"data-step0-group\":\"mail\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "zh-desktop",
+      "entry": "direct",
+      "step": 2,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"closed\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"open\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"open\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"open\",\"data-step1-swap\":\"yes\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "zh-desktop",
+      "entry": "direct",
+      "step": 3,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"raw\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"yes\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"yes\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"yes\",\"data-step2-winner\":\"long\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "zh-desktop",
+      "entry": "direct",
+      "step": 4,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 4,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"0\",\"data-step3-group\":\"—\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"2\",\"data-step3-group\":\"G-Browse\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"3\",\"data-step3-group\":\"G-Code\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"4\",\"data-step3-group\":\"none\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "zh-desktop",
+      "entry": "direct",
+      "step": 5,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"off\",\"data-step4-cleanup\":\"global\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"on\",\"data-step4-cleanup\":\"global\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"on\",\"data-step4-cleanup\":\"off\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"on\",\"data-step4-cleanup\":\"off\"}"
+      ]
+    },
+    {
+      "view": "zh-desktop",
+      "entry": "prev",
+      "step": 1,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"wait\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"in\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"in\",\"data-step0-group\":\"mail\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"in\",\"data-step0-group\":\"mail\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "zh-desktop",
+      "entry": "prev",
+      "step": 2,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"closed\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"open\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"open\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"open\",\"data-step1-swap\":\"yes\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "zh-desktop",
+      "entry": "prev",
+      "step": 3,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"raw\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"yes\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"yes\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"yes\",\"data-step2-winner\":\"long\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "zh-desktop",
+      "entry": "prev",
+      "step": 4,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 4,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"0\",\"data-step3-group\":\"—\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"2\",\"data-step3-group\":\"G-Browse\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"3\",\"data-step3-group\":\"G-Code\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"4\",\"data-step3-group\":\"none\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "zh-desktop",
+      "entry": "prev",
+      "step": 5,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"off\",\"data-step4-cleanup\":\"global\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"on\",\"data-step4-cleanup\":\"global\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"on\",\"data-step4-cleanup\":\"off\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"on\",\"data-step4-cleanup\":\"off\"}"
+      ]
+    },
+    {
+      "view": "zh-phone",
+      "entry": "direct",
+      "step": 1,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"wait\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"in\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"in\",\"data-step0-group\":\"mail\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"in\",\"data-step0-group\":\"mail\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "zh-phone",
+      "entry": "direct",
+      "step": 2,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"closed\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"open\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"open\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"open\",\"data-step1-swap\":\"yes\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "zh-phone",
+      "entry": "direct",
+      "step": 3,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"raw\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"yes\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"yes\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"yes\",\"data-step2-winner\":\"long\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "zh-phone",
+      "entry": "direct",
+      "step": 4,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 4,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"0\",\"data-step3-group\":\"—\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"2\",\"data-step3-group\":\"G-Browse\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"3\",\"data-step3-group\":\"G-Code\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"4\",\"data-step3-group\":\"none\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "zh-phone",
+      "entry": "direct",
+      "step": 5,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"off\",\"data-step4-cleanup\":\"global\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"on\",\"data-step4-cleanup\":\"global\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"on\",\"data-step4-cleanup\":\"off\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"on\",\"data-step4-cleanup\":\"off\"}"
+      ]
+    },
+    {
+      "view": "zh-phone",
+      "entry": "prev",
+      "step": 1,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"wait\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"in\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"in\",\"data-step0-group\":\"mail\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"in\",\"data-step0-group\":\"mail\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "zh-phone",
+      "entry": "prev",
+      "step": 2,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"closed\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"open\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"open\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"open\",\"data-step1-swap\":\"yes\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "zh-phone",
+      "entry": "prev",
+      "step": 3,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"raw\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"yes\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"yes\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"yes\",\"data-step2-winner\":\"long\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "zh-phone",
+      "entry": "prev",
+      "step": 4,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 4,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"0\",\"data-step3-group\":\"—\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"2\",\"data-step3-group\":\"G-Browse\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"3\",\"data-step3-group\":\"G-Code\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"4\",\"data-step3-group\":\"none\",\"data-step4-scene\":\"n/a\",\"data-step4-cleanup\":\"n/a\"}"
+      ]
+    },
+    {
+      "view": "zh-phone",
+      "entry": "prev",
+      "step": 5,
+      "phases": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "distinct": 3,
+      "states": [
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"off\",\"data-step4-cleanup\":\"global\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"on\",\"data-step4-cleanup\":\"global\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"on\",\"data-step4-cleanup\":\"off\"}",
+        "{\"data-step0-addr\":\"n/a\",\"data-step0-group\":\"n/a\",\"data-step1-fields\":\"n/a\",\"data-step1-swap\":\"n/a\",\"data-step2-canon\":\"n/a\",\"data-step2-winner\":\"n/a\",\"data-step3-row\":\"n/a\",\"data-step3-group\":\"n/a\",\"data-step4-scene\":\"on\",\"data-step4-cleanup\":\"off\"}"
+      ]
+    }
+  ],
+  "failures": [],
+  "failCount": 0
+}

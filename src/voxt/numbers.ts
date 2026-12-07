@@ -1021,3 +1021,26 @@ export const VOXT_INPUT_HOLD_DICTATION_S = 20;
 export const VOXT_INPUT_AIRPODS_ZERO_MS = 500;
 // Constructed: a 15 s demo hold and the example device names.
 export const VOXT_INPUT_DEMO_HOLD_S = 15;
+
+// Ch. 35 (appendix), the rules each app gets. Source:
+// Voxt/internal/appctx/appctx.go:10-18 (matching order 1-4), :33 (Key), :36
+// (Version), :69-92 (Rules/Group fields), :109-128 (feature switch and
+// DefaultFeatures), :160-200 (Parse drops id-less groups, Normalized trims
+// and de-duplicates apps/URLs); url.go:25-56 (ParseAddress), :73-141
+// (CanonicalPattern and CheckPattern), :152-167 (MatchPattern, `*.notion.so`
+// matches the domain), :169-173 (specificity); match.go:12-22 (match
+// sources), :69-115 (Resolve); Voxt/appenhance.go:32-33,190-194 (800 ms URL
+// wait) and :35-64 (rule copy swapped whole); Voxt/internal/session/
+// scene.go:20-100,150-224 (background URL read, browser-as-app fallback,
+// scene layer, cleanup override, auto key).
+export const VOXT_SCENE_URL_TIMEOUT_MS = 800;
+export const VOXT_SCENE_DOC_VERSION = 1;
+export const VOXT_SCENE_GROUP_FIELDS = 9;
+// Constructed example: a mail tab and two URL rules on the same host.
+export const VOXT_SCENE_DEMO_RAW_URL = 'https://www.mail.google.com/mail/u/0?x=1#top';
+export const VOXT_SCENE_DEMO_HOST_PATH = 'mail.google.com/mail/u/0';
+export const VOXT_SCENE_DEMO_PATTERN_LONG = 'mail.google.com/mail/*';
+export const VOXT_SCENE_DEMO_PATTERN_SHORT = 'mail.google.com/*';
+// Literal characters (everything but "*") in each canonical pattern.
+export const VOXT_SCENE_DEMO_LONG_FIXED = 21;
+export const VOXT_SCENE_DEMO_SHORT_FIXED = 16;
