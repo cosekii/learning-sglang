@@ -586,6 +586,10 @@ export const AUK_OFFLOAD_SLEEPING_COUNT = AUK_OFFLOAD_COMPONENT_COUNT - AUK_OFFL
 export const AUK_OFFLOAD_REQUEST_OWNER_COUNT = 1;
 export const AUK_OFFLOAD_MAX_BATCH_SIZE = 1;
 export const AUK_OFFLOAD_PROCESS_REPLICA_COUNT = 1;
+// Constructed component weights for the serial-versus-parallel peak comparison, not AuK measurements.
+export const AUK_OFFLOAD_COMPONENT_GIB = { conditioning: 2, DiT: 6, VAE: 1 } as const;
+export const AUK_OFFLOAD_PARALLEL_COMPONENT_GIB = AUK_OFFLOAD_COMPONENTS.reduce((sum, component) => sum + AUK_OFFLOAD_COMPONENT_GIB[component], 0);
+export const AUK_OFFLOAD_SERIAL_COMPONENT_GIB = Math.max(...AUK_OFFLOAD_COMPONENTS.map((component) => AUK_OFFLOAD_COMPONENT_GIB[component]));
 
 // PR #1235: p90 first sound on H200, two runs per talker placement.
 const mean = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;

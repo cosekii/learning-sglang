@@ -33,6 +33,8 @@
     AUK_OFFLOAD_RESIDENT_COUNT,
     AUK_OFFLOAD_MAX_BATCH_SIZE,
     AUK_OFFLOAD_PROCESS_REPLICA_COUNT,
+    AUK_OFFLOAD_COMPONENT_GIB, AUK_OFFLOAD_PARALLEL_COMPONENT_GIB,
+    AUK_OFFLOAD_SERIAL_COMPONENT_GIB,
     STREAM_P90_SHARED_S, STREAM_P90_ALONE_S, STREAM_P90_EXTRA_S, STREAM_P90_RULER_S,
   } from '../../omni/numbers';
 
@@ -54,8 +56,8 @@
     caption: 'Without MPS, processes take turns; MPS lets kernels overlap. Two eligible processes trigger auto and one pipeline lease.',
     captionZh: '没有 MPS，进程轮流；有 MPS，kernel 可以重叠。两个合格进程触发 auto 和一份 pipeline 租约。',
   }, {
-    caption: 'One request owns this AuK offload path while its components wake one at a time. Each old component sleeps before the next wakes.',
-    captionZh: '一个请求持有 AuK offload 路线，组件一次只唤醒一件。旧组件先休眠，下一组件再唤醒。',
+    caption: `Constructed component memory falls from ${AUK_OFFLOAD_PARALLEL_COMPONENT_GIB} to ${AUK_OFFLOAD_SERIAL_COMPONENT_GIB} GiB with serial offload. One request holds the resident slot until release.`,
+    captionZh: `构造例：${AUK_OFFLOAD_PARALLEL_COMPONENT_GIB} GiB 组件 → ${AUK_OFFLOAD_SERIAL_COMPONENT_GIB} GiB 组件。一个请求持有常驻槽，释放后下一个才能进。`,
   }, {
     caption: `Four questions map this chapter's memory objects. The talker moved: did p90 first sound fall from ${STREAM_P90_SHARED_S.toFixed(1)} to ${STREAM_P90_ALONE_S.toFixed(1)} seconds?`,
     captionZh: `本章对象都回答四个问题。talker 换卡后，首音 p90 从 ${STREAM_P90_SHARED_S.toFixed(1)} 秒降到 ${STREAM_P90_ALONE_S.toFixed(1)} 秒了吗？`,
@@ -95,7 +97,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [274, 396, 396, 360, 710, 660, 620][step] : [540, 560, 540, 540, 480, 540, 560][step]);
+  const H = $derived(phone ? [274, 396, 396, 360, 710, 820, 620][step] : [540, 560, 540, 540, 480, 540, 560][step]);
   const fractionPct = (value: number) => (value * 100).toFixed(2);
   const budgetX = $derived(phone ? 20 : 60);
   const budgetWidth = $derived(phone ? 260 : 600);
@@ -250,6 +252,14 @@
     t(phone ? 'cancel(A) · not computing → owner = none' : 'cancel(A) · no compute running → owner = none', phone ? 'cancel(A) · 没有计算 → owner = none' : 'cancel(A) · 没有计算在跑 → owner = none'),
     t('owner = B · scope = this AuK offload path', 'owner = B · 范围 = 这条 AuK offload 路线'),
   ][phase]);
+  const aukMemoryX = $derived(phone ? 41 : 48);
+  const aukMemoryWidth = $derived(phone ? 218 : 600);
+  const aukMemoryWidthFor = (gib: number) => aukMemoryWidth * gib / AUK_OFFLOAD_PARALLEL_COMPONENT_GIB;
+  const aukParallelSegments = $derived(AUK_OFFLOAD_COMPONENTS.map((component, index) => ({
+    component,
+    gib: AUK_OFFLOAD_COMPONENT_GIB[component],
+    offset: AUK_OFFLOAD_COMPONENTS.slice(0, index).reduce((sum, earlier) => sum + AUK_OFFLOAD_COMPONENT_GIB[earlier], 0),
+  })));
   const mapLayers = $derived([
     {
       name: 'declare',
@@ -649,9 +659,9 @@
         </g>
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: keep one AuK component resident', '下一步：只让一件 AuK 组件常驻') : t('Next: instead of more replicas, keep only one AuK component resident', '下一步：不增加副本，改为只让一件 AuK 组件常驻')}</text>
       {:else if step === 5}
-        <text x="20" y="22" class="tag strong">AuK serial offload · {t('speech from text', '文字生成语音')}</text>
+        <text x="20" y="22" class="tag strong">AuK serial offload · {phone ? t('weights out, then back', '权重移出再恢复') : t('weights leave GPU, then return', '权重移出 GPU，之后再恢复')}</text>
         <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
-        <text x="20" y="46" class="tag">offload = {phone ? t('weights leave GPU, then return', '权重移出 GPU，之后再恢复') : t('move weights out of GPU memory, then restore them for a later stage', '把权重移出 GPU 显存，轮到后续 stage 再恢复')}</text>
+        <text x="20" y="46" class="tag">text → conditioning → DiT → VAE → audio</text>
         <rect x="20" y="58" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text x="36" y="68" class="tag">{t(phone ? 'resident' : 'resident on GPU', '常驻')}</text>
         <rect x={phone ? 100 : 160} y="58" width="10" height="10" rx="2" fill="var(--panel)" stroke="var(--faint)" />
@@ -665,19 +675,35 @@
         <text x={phone ? 216 : 196} y={phone ? 121 : 126} text-anchor="middle" class="tag strong">B · {aukBState}</text>
         <rect data-auk="coordinator" x={phone ? 29 : 280} y={phone ? 146 : 96} width={phone ? 242 : 406} height={phone ? 46 : 50} rx="7" fill="var(--bg)" stroke="var(--faint)" stroke-dasharray={aukOwner === 'none' ? '4 3' : 'none'} />
         <text data-auk="owner" x={phone ? 150 : 483} y={phone ? 164 : 116} text-anchor="middle" class="tag strong">{t('ownership · coordinator', '所有权 · coordinator')} · owner = {aukOwner}</text>
-        <text x={phone ? 150 : 483} y={phone ? 183 : 136} text-anchor="middle" class="tag">{t('scope = this AuK offload path, not the GPU', '范围 = 这条 AuK offload 路线，不是整张 GPU')}</text>
+        <text x={phone ? 150 : 483} y={phone ? 183 : 136} text-anchor="middle" class="tag">{phone ? t('path only, not GPU · B waits for A’s slot', '只管路线，不管整卡 · B 等 A 的常驻槽') : t('scope = this AuK path, not the GPU · B waits for A’s resident slot', '范围 = 这条 AuK 路线，不是整卡 · B 等 A 的常驻槽')}</text>
         <rect x={phone ? 15 : 20} y={phone ? 218 : 174} width={phone ? 270 : 680} height={phone ? 252 : 198} rx="10" fill="var(--bg)" stroke="var(--line)" />
         <text data-auk="execution" x={phone ? 29 : 34} y={phone ? 242 : 198} class="rowlabel">GPU execution · {aukExecution}</text>
         {#each AUK_OFFLOAD_COMPONENTS as component, i}
           <rect data-auk="component" data-component={component} x={phone ? 29 : 34} y={phone ? 254 + i * 61 : 210 + i * 50} width={phone ? 242 : 652} height={phone ? 50 : 38} rx="6" fill={component === aukResident ? 'var(--accent-soft)' : 'var(--panel)'} stroke={component === aukResident ? 'var(--accent)' : 'var(--faint)'} style="transition: fill 300ms, stroke 300ms" />
-          <text x={phone ? 41 : 48} y={phone ? 275 + i * 61 : 234 + i * 50} class="tag strong">{component} · {aukRole(component)}</text>
+          <text x={phone ? 41 : 48} y={phone ? 275 + i * 61 : 234 + i * 50} class="tag strong">{component} · {aukRole(component)} · C={AUK_OFFLOAD_COMPONENT_GIB[component]} GiB</text>
           <text data-auk="residency" data-component={component} x={phone ? 41 : 672} y={phone ? 295 + i * 61 : 234 + i * 50} text-anchor={phone ? 'start' : 'end'} class="tag">{component === aukResident ? t('resident on GPU', '常驻 GPU') : t('sleeping · copy outside GPU', '休眠 · 副本在 GPU 外')}</text>
         {/each}
-        <text data-auk="now" x={W / 2} y={phone ? 500 : 398} text-anchor="middle" class="tag strong">now: {aukNow}</text>
-        <text data-auk="operation" x={W / 2} y={phone ? 530 : 426} text-anchor="middle" class="mono strong">{aukOperation}</text>
-        <text data-auk="counts" x={W / 2} y={phone ? 560 : 454} text-anchor="middle" class="mono strong">{AUK_OFFLOAD_COMPONENT_COUNT} components · {aukResidentCount} resident · {aukSleepingCount} sleeping</text>
-        <text x={W / 2} y={phone ? 590 : 480} text-anchor="middle" class="tag">declare: max_batch_size = {AUK_OFFLOAD_MAX_BATCH_SIZE} · process_replicas = {AUK_OFFLOAD_PROCESS_REPLICA_COUNT} · tp_size = 1</text>
-        <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Two sleeping boxes do not prove two-thirds byte savings', '两件休眠不等于省三分之二字节') : t('Component sizes differ: 2 sleeping boxes do not prove a two-thirds byte saving', '三件组件大小不同：两件休眠不等于省三分之二字节')}</text>
+        {#if phone}<text data-auk="now" x={W / 2} y="500" text-anchor="middle" class="tag strong">now: {aukNow}</text>{/if}
+        <text data-auk="operation" x={W / 2} y={phone ? 530 : 366} text-anchor="middle" class="mono strong">{aukOperation}</text>
+        <text data-auk="counts" x={W / 2} y={phone ? 560 : 382} text-anchor="middle" class="mono strong">{phone ? `${AUK_OFFLOAD_COMPONENT_COUNT} components · ${aukResidentCount} resident · ${aukSleepingCount} sleeping` : t(`${AUK_OFFLOAD_RESIDENT_COUNT} resident slot = GPU room for ${AUK_OFFLOAD_RESIDENT_COUNT} component · ${AUK_OFFLOAD_COMPONENT_COUNT} components · ${aukResidentCount} resident · ${aukSleepingCount} sleeping`, `${AUK_OFFLOAD_RESIDENT_COUNT} 个常驻槽 = GPU 上放 ${AUK_OFFLOAD_RESIDENT_COUNT} 件组件的空间 · ${AUK_OFFLOAD_COMPONENT_COUNT} 件组件 · ${aukResidentCount} 件常驻 · ${aukSleepingCount} 件休眠`)}</text>
+        <text x={W / 2} y={phone ? 590 : 400} text-anchor="middle" class="tag">declare: max_batch_size = {AUK_OFFLOAD_MAX_BATCH_SIZE} · process_replicas = {AUK_OFFLOAD_PROCESS_REPLICA_COUNT} · tp_size = 1</text>
+        <rect data-auk="memory-panel" x={phone ? 15 : 20} y={phone ? 604 : 408} width={phone ? 270 : 680} height={phone ? 170 : 88} rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text data-auk="memory-title" x={phone ? 29 : 34} y={phone ? 624 : 422} class="rowlabel">{phone ? t(`CONSTRUCTED · GiB · one 0–${AUK_OFFLOAD_PARALLEL_COMPONENT_GIB} scale`, `构造显存例 · 组件 GiB 共用 0–${AUK_OFFLOAD_PARALLEL_COMPONENT_GIB} 刻度`) : t(`CONSTRUCTED MEMORY EXAMPLE · component GiB on one 0–${AUK_OFFLOAD_PARALLEL_COMPONENT_GIB} scale`, `构造显存例 · 组件 GiB 共用 0–${AUK_OFFLOAD_PARALLEL_COMPONENT_GIB} 刻度`)}</text>
+        <text data-auk="parallel-formula" x={W / 2} y={phone ? 648 : 442} text-anchor="middle" class="mono strong">{phone ? `parallel = ${AUK_OFFLOAD_COMPONENT_GIB.conditioning}+${AUK_OFFLOAD_COMPONENT_GIB.DiT}+${AUK_OFFLOAD_COMPONENT_GIB.VAE}+fixed = ${AUK_OFFLOAD_PARALLEL_COMPONENT_GIB}+fixed GiB` : `parallel peak = ΣC + fixed = ${AUK_OFFLOAD_COMPONENT_GIB.conditioning}+${AUK_OFFLOAD_COMPONENT_GIB.DiT}+${AUK_OFFLOAD_COMPONENT_GIB.VAE}+fixed = ${AUK_OFFLOAD_PARALLEL_COMPONENT_GIB}+fixed GiB`}</text>
+        <rect data-auk="parallel-track" x={aukMemoryX} y={phone ? 656 : 448} width={aukMemoryWidth} height="14" rx="3" fill="var(--bg)" stroke="var(--faint)" />
+        {#each aukParallelSegments as segment}
+          <rect data-auk="parallel-component" data-component={segment.component} x={aukMemoryX + aukMemoryWidthFor(segment.offset)} y={phone ? 656 : 448} width={aukMemoryWidthFor(segment.gib)} height="14" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={aukMemoryX + aukMemoryWidthFor(segment.offset) + aukMemoryWidthFor(segment.gib) / 2} y={phone ? 667 : 459} text-anchor="middle" class="tag strong">{segment.gib}</text>
+        {/each}
+        <text data-auk="serial-formula" x={W / 2} y={phone ? 692 : 472} text-anchor="middle" class="mono strong">{phone ? `serial = max(C)+fixed = ${AUK_OFFLOAD_SERIAL_COMPONENT_GIB}+fixed GiB` : `serial peak = max(C) + fixed = max(${AUK_OFFLOAD_COMPONENT_GIB.conditioning},${AUK_OFFLOAD_COMPONENT_GIB.DiT},${AUK_OFFLOAD_COMPONENT_GIB.VAE}) + fixed = ${AUK_OFFLOAD_SERIAL_COMPONENT_GIB}+fixed GiB`}</text>
+        <rect data-auk="serial-track" x={aukMemoryX} y={phone ? 700 : 478} width={aukMemoryWidth} height="14" rx="3" fill="var(--bg)" stroke="var(--faint)" />
+        <rect data-auk="serial-resident" x={aukMemoryX} y={phone ? 700 : 478} width={aukMemoryWidthFor(AUK_OFFLOAD_SERIAL_COMPONENT_GIB)} height="14" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <rect data-auk="serial-sleeping" x={aukMemoryX + aukMemoryWidthFor(AUK_OFFLOAD_SERIAL_COMPONENT_GIB)} y={phone ? 700 : 478} width={aukMemoryWidth - aukMemoryWidthFor(AUK_OFFLOAD_SERIAL_COMPONENT_GIB)} height="14" fill="var(--panel)" stroke="var(--faint)" />
+        <text x={aukMemoryX + aukMemoryWidthFor(AUK_OFFLOAD_SERIAL_COMPONENT_GIB) / 2} y={phone ? 711 : 489} text-anchor="middle" class="tag strong">{AUK_OFFLOAD_SERIAL_COMPONENT_GIB}</text>
+        <text x={aukMemoryX + aukMemoryWidthFor(AUK_OFFLOAD_SERIAL_COMPONENT_GIB) + (aukMemoryWidth - aukMemoryWidthFor(AUK_OFFLOAD_SERIAL_COMPONENT_GIB)) / 2} y={phone ? 711 : 489} text-anchor="middle" class="tag">{AUK_OFFLOAD_COMPONENT_GIB.conditioning} + {AUK_OFFLOAD_COMPONENT_GIB.VAE} {t('sleeping', '休眠')}</text>
+        <text data-auk="fixed-note" x={phone ? W / 2 : 686} y={phone ? 738 : 422} text-anchor={phone ? 'middle' : 'end'} class="tag">{t('fixed = unchanged other GPU bytes in both cases', 'fixed = 两种情况都不变的其他 GPU 字节')}</text>
+        {#if phone}<text data-auk="slot-note" x={W / 2} y="758" text-anchor="middle" class="tag">{t(`${AUK_OFFLOAD_RESIDENT_COUNT} resident slot = GPU room for ${AUK_OFFLOAD_RESIDENT_COUNT} component`, `${AUK_OFFLOAD_RESIDENT_COUNT} 个常驻槽 = GPU 上放 ${AUK_OFFLOAD_RESIDENT_COUNT} 件组件的空间`)}</text>{/if}
+        <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Constructed values · no AuK memory or timing test', `${AUK_OFFLOAD_COMPONENT_GIB.conditioning}／${AUK_OFFLOAD_COMPONENT_GIB.DiT}／${AUK_OFFLOAD_COMPONENT_GIB.VAE} GiB 是构造值 · 未测 AuK 显存或切换耗时`) : t(`Constructed ${AUK_OFFLOAD_COMPONENT_GIB.conditioning}/${AUK_OFFLOAD_COMPONENT_GIB.DiT}/${AUK_OFFLOAD_COMPONENT_GIB.VAE} GiB values · no AuK memory or timing measurement`, `${AUK_OFFLOAD_COMPONENT_GIB.conditioning}／${AUK_OFFLOAD_COMPONENT_GIB.DiT}／${AUK_OFFLOAD_COMPONENT_GIB.VAE} GiB 是构造值 · 未测 AuK 显存或切换耗时`)}</text>
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: the map of these four layers', '下一步：这四层的地图') : t('Next: one map of the four layers these steps used', '下一步：把这几步用到的四层画成一张地图')}</text>
       {:else if step === 6}
         <text x="20" y="22" class="tag strong">{phone ? t('four layers · recap + timing', '四层 · 回顾 + 计时') : t('four layers · recap, then verify a GPU move', '四层 · 先回顾，再检查一次换卡')}</text>

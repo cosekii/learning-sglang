@@ -380,15 +380,17 @@ $$K_{before}=K_{after}=2\ \mathrm{GiB}$$
 
 ## 第 6 步 · AuK 用串行换入换出减少同时常驻
 
-> **一句话：** 一个请求持有这条 AuK offload 路线，coordinator 每次只唤醒一件组件，终态交付后才释放路线。
+> **一句话：** 构造例在相同的 fixed 之外，把组件显存从 9 GiB 降到 6 GiB；一个请求持有唯一的常驻槽，直到释放。
 
 ### 图上是什么
 
-- AuK 是本例文字生成语音的模型。conditioning 准备请求，DiT 生成 latent 声音数据，也就是尚未变成音频的数据，VAE 再把这些数据变成音频。
+- AuK 是本例文字生成语音的模型。顶行写着 `text → conditioning → DiT → VAE → audio`。conditioning 准备请求，DiT 生成 latent 声音数据，也就是尚未变成音频的数据，VAE 再把这些数据变成音频。
 - serial offload 把组件权重移出 GPU，需要时再恢复，不把计算交给 CPU。
 - 图中分开四层。底行声明 batch、replica 和 TP 限制。coordinator 面板管理一个请求对这条 AuK offload 路线的所有权。GPU 行标出当前执行，三行组件标出各自常驻状态。
-- 构造最后注册 DiT，所以开场在 A 请求开始前显示 DiT 常驻。coordinator 随后把这条 AuK offload 路线交给 A，先让 DiT 休眠，再允许 conditioning 唤醒。B 等待时保持橙色。所有权不包括物理 GPU。
+- 每行组件标出构造权重：$C_{conditioning}=2$ GiB、$C_{DiT}=6$ GiB、$C_{VAE}=1$ GiB。这些值方便口算，不是 AuK checkpoint 的实测大小。
+- 构造最后注册 DiT，所以开场在 A 请求开始前显示 DiT 常驻。coordinator 随后把这条 AuK offload 路线交给 A，先让 DiT 休眠，再允许 conditioning 唤醒。B 等待时保持橙色，不能替换 A 的常驻组件。所有权不包括物理 GPU。
 - 接着五相依次执行 `conditioning.wake()` → `conditioning.sleep()` → `DiT.wake()` → `DiT.sleep()` → `VAE.wake()`。蓝色表示一件组件常驻 GPU，灰色表示组件休眠并把副本留在 GPU 外。每次 sleep 和下一次 wake 之间，三件组件都在休眠。
+- 下方的两种情况共用 0–9 GiB 组件刻度。并行例让三件组件都常驻：$2+6+1=9$ GiB。串行例只留最大的 DiT，占 6 GiB；另外 $2+1$ GiB 休眠。两条公式都加上同一个符号 `fixed`，表示其他 GPU 状态的字节，不给它指定大小。
 - A 的终态结果交付后释放路线所有权，VAE 保持常驻。随后 B 取得同一路线。B 的 conditioning 唤醒前，VAE 先休眠。
 - 最后三相开始另一个构造情况：A 的 VAE 结果已生成，但未交付。`release_result(delivered=false)` 调用 `cancel()`；因为没有计算在跑，路线 owner 从 A 变成无。随后 B 取得路线，VAE 仍保持常驻。
 
@@ -400,7 +402,19 @@ $$S_t=C-R_t$$
 
 wake 后 $R_t=1$，所以 $S_t=3-1=2$。sleep 和下一次 wake 之间 $R_t=0$，所以 $S_t=3-0=3$。
 
-路线 owner 数为 $O_t\in\{0,1\}$。A 或 B 持有路线时为 1，A 的终态结果交付后，或没有计算时取消 A 后为 0。配置还固定：
+构造的字节对照里，设 $C_i$ 为一件组件的权重，$F$ 为两种情况都不变的其他 GPU 字节。并行峰值让三件组件都常驻：
+
+$$P_{parallel}=\sum_i C_i+F=2+6+1+F=9+F\ \mathrm{GiB}$$
+
+串行峰值只留最大的一件组件：
+
+$$P_{serial}=\max_i(C_i)+F=\max(2,6,1)+F=6+F\ \mathrm{GiB}$$
+
+组件显存因此减少：
+
+$$P_{parallel}-P_{serial}=9-6=3\ \mathrm{GiB}$$
+
+路线 owner 数为 $O_t\in\{0,1\}$。A 或 B 持有路线时为 1，A 的终态结果交付后，或没有计算时取消 A 后为 0。一个常驻槽是 GPU 上放一件组件的空间，所以 B 等 A 释放路线，不能覆盖 A 的常驻组件。配置还固定：
 
 $$B_{max}=1,\qquad N_{process}=1,\qquad TP=1$$
 
@@ -410,14 +424,17 @@ $$B_{max}=1,\qquad N_{process}=1,\qquad TP=1$$
 | $R_t$ | 第 $t$ 相的 GPU 常驻组件数 | coordinator 的 <code>resident_<wbr>component</code> |
 | $S_t$ | 第 $t$ 相的休眠组件数 | 3 减当前常驻数 |
 | $O_t$ | 第 $t$ 相持有这条 AuK 路线的请求数 | coordinator 的 <code>owner_<wbr>request_id</code> |
+| $C_i$ | 一件组件的构造权重 | conditioning 为 2 GiB、DiT 为 6 GiB、VAE 为 1 GiB |
+| $F$ | 两种情况都不变的其他 GPU 字节 | 符号 `fixed`，不指定大小 |
+| $P_{parallel},P_{serial}$ | 构造的并行与串行 GPU 峰值 | $\sum_i C_i+F=9+F$ 和 $\max_i(C_i)+F=6+F$ GiB |
 | $B_{max}$ | offload 模式的 batch 上限 | 配置强制为 1 |
 | $N_{process},TP$ | 进程副本数与张量并行度 | 配置强制都为 1 |
 
-两件休眠只表示组件个数为 2。三件组件权重字节数不同，所以不能从 $S_t/C=2/3$ 推出节省三分之二的显存；本图没有这个结论。
+两件休眠只表示组件个数为 2。构造对照把组件显存从 9 GiB 降到 6 GiB，减少 3 GiB；但 $F$ 没有指定大小，真实组件权重也不同于教学值，所以不能据此声称总显存节省三分之二。
 
 ### 为什么所有权要留到结果交付
 
-终态结果交付后会释放路线。结果未交付时改为取消请求。图中这种情况没有计算在跑，所以取消会立即释放 owner。A 仍持有路线时，B 不能进入。
+终态结果交付后会释放路线。结果未交付时改为取消请求。图中这种情况没有计算在跑，所以取消会立即释放 owner。A 仍持有路线时，B 不能进入。这条独占规则防止 B 在唯一的常驻槽里替换 A 的组件。
 
 ### 实现细节 · 未画出
 
@@ -433,7 +450,7 @@ scheduler 在自己的 stream 上计算，随后调用 `torch.cuda.synchronize(d
 
 ### 边界与出处
 
-serial offload 要求标准线性 pipeline、同一 CUDA GPU、同一 process、一个 process replica、TP1 和 batch size 1，并同时启用三个 GPU stage。`serial_offload_cache_dir` 选择上文所述的非 tmpfs 运行时权重缓存目录。换入换出耗时和性能收益需要测量，本章不给出。
+serial offload 要求标准线性 pipeline、同一 CUDA GPU、同一 process、一个 process replica、TP1 和 batch size 1，并同时启用三个 GPU stage。`serial_offload_cache_dir` 选择上文所述的非 tmpfs 运行时权重缓存目录。2、6、1 GiB 组件权重和符号 `fixed` 是构造算式，不是 AuK 实测。换入换出耗时、host-copy 成本和性能收益需要测量，本章不给出。
 
 舞台固定为没有参考音频的文字生成语音请求。有参考音频时，conditioning 可以先唤醒 VAE 来编码参考音频，再唤醒 conditioning。图中没有画这次额外切换。
 

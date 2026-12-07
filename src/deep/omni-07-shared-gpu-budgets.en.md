@@ -380,15 +380,17 @@ Step 6 uses a different memory strategy: instead of adding replicas, AuK wakes i
 
 ## Step 6 · AuK serial offload reduces simultaneous residency
 
-> **In one sentence:** One request owns this AuK offload path while the coordinator wakes one component at a time, then releases that path after terminal delivery.
+> **In one sentence:** A constructed comparison lowers component memory from 9 to 6 GiB before unchanged fixed bytes, while one request holds the single resident slot until release.
 
 ### What the picture shows
 
-- AuK is the speech model in this text-only example. Conditioning prepares the request. DiT generates latent sound data, meaning data that is not audio yet. VAE turns that data into audio.
+- AuK is the speech model in this text-only example. The top line reads `text → conditioning → DiT → VAE → audio`. Conditioning prepares the request. DiT generates latent sound data, meaning data that is not audio yet. VAE turns that data into audio.
 - Serial offload moves component weights out of GPU memory and restores them when needed; it does not move computation onto the CPU.
 - The figure separates four layers. The bottom line declares batch, replica and TP limits. The coordinator panel owns one request's AuK offload path. The GPU line names the current execution. The three rows show component residency.
-- Construction registers DiT last, so the opening phase shows DiT resident before A asks to begin. The coordinator then assigns this AuK offload path to A and sleeps DiT before conditioning can wake. B stays orange while it waits. This ownership scope does not include the physical GPU.
+- Each component row carries a constructed weight: $C_{conditioning}=2$ GiB, $C_{DiT}=6$ GiB and $C_{VAE}=1$ GiB. These values make the byte comparison readable; they are not AuK checkpoint measurements.
+- Construction registers DiT last, so the opening phase shows DiT resident before A asks to begin. The coordinator then assigns this AuK offload path to A and sleeps DiT before conditioning can wake. B stays orange while it waits so it cannot replace A's resident component. This ownership scope does not include the physical GPU.
 - The next five phases run `conditioning.wake()` → `conditioning.sleep()` → `DiT.wake()` → `DiT.sleep()` → `VAE.wake()`. Blue marks the one resident component; grey marks sleeping components with copies outside the GPU. Between each sleep and the next wake, all three components sleep.
+- The lower comparison draws both cases on one 0–9 GiB component scale. The parallel case keeps all three components resident: $2+6+1=9$ GiB. The serial case keeps only the largest, DiT at 6 GiB; the other $2+1$ GiB sleeps. Both formulas add the same symbolic `fixed` bytes for other GPU state. The figure does not assign `fixed` a size.
 - A's delivered terminal result releases path ownership while VAE stays resident. B then acquires the same path. Before B's conditioning can wake, VAE sleeps.
 - The final three phases start a separate constructed alternative: A's VAE result is ready but not delivered. `release_result(delivered=false)` calls `cancel()`; with no compute running, ownership changes from A to none. B can then acquire the path while VAE stays resident.
 
@@ -400,7 +402,19 @@ $$S_t=C-R_t$$
 
 After a wake, $R_t=1$ and $S_t=3-1=2$. Between a sleep and the next wake, $R_t=0$ and $S_t=3-0=3$.
 
-The path-owner count is $O_t\in\{0,1\}$. It is one while A or B owns the path and zero after A's terminal delivery or no-compute cancellation. The configuration fixes:
+For the constructed byte comparison, let $C_i$ be one component's weight and $F$ be the other GPU bytes that stay unchanged in both cases. The parallel peak keeps all three components resident:
+
+$$P_{parallel}=\sum_i C_i+F=2+6+1+F=9+F\ \mathrm{GiB}$$
+
+The serial peak keeps only the largest component resident:
+
+$$P_{serial}=\max_i(C_i)+F=\max(2,6,1)+F=6+F\ \mathrm{GiB}$$
+
+The component-memory reduction is therefore:
+
+$$P_{parallel}-P_{serial}=9-6=3\ \mathrm{GiB}$$
+
+The path-owner count is $O_t\in\{0,1\}$. It is one while A or B owns the path and zero after A's terminal delivery or no-compute cancellation. One resident slot is GPU room for one component, so B waits until A releases the path instead of overwriting A's resident component. The configuration fixes:
 
 $$B_{max}=1,\qquad N_{process}=1,\qquad TP=1$$
 
@@ -410,14 +424,17 @@ $$B_{max}=1,\qquad N_{process}=1,\qquad TP=1$$
 | $R_t$ | GPU-resident components in phase $t$ | The coordinator's <code>resident_<wbr>component</code> |
 | $S_t$ | Sleeping components in phase $t$ | Three minus the current resident count |
 | $O_t$ | Requests owning this AuK path in phase $t$ | The coordinator's <code>owner_<wbr>request_id</code> |
+| $C_i$ | Constructed weight of one component | Conditioning 2 GiB, DiT 6 GiB and VAE 1 GiB |
+| $F$ | Other GPU bytes unchanged in both cases | Symbolic `fixed`; no size assigned |
+| $P_{parallel},P_{serial}$ | Constructed parallel and serial GPU peaks | $\sum_i C_i+F=9+F$ and $\max_i(C_i)+F=6+F$ GiB |
 | $B_{max}$ | Offload-mode batch cap | Forced to one by configuration |
 | $N_{process},TP$ | Process replicas and tensor-parallel size | Both forced to one |
 
-Two sleeping components is a count, not a byte ratio. Their weight sizes differ, so $S_t/C=2/3$ does not prove a two-thirds memory saving.
+Two sleeping components is a count, not a byte ratio. The constructed 9-to-6-GiB comparison reduces component memory by 3 GiB, but it does not prove a two-thirds saving in total GPU memory because $F$ has no assigned size and real component weights differ from these teaching values.
 
 ### Why ownership lasts through result delivery
 
-A delivered terminal result releases the path. An undelivered result cancels the request instead. In the drawn no-compute case, cancellation releases ownership immediately. B cannot enter while A still owns the path.
+A delivered terminal result releases the path. An undelivered result cancels the request instead. In the drawn no-compute case, cancellation releases ownership immediately. B cannot enter while A still owns the path. This exclusivity prevents B from replacing A's component in the single resident slot.
 
 ### Implementation details · not drawn
 
@@ -433,7 +450,7 @@ The default `mmap` source snapshots the finalized weights into a non-tmpfs disk 
 
 ### Boundaries and sources
 
-Serial offload requires the standard linear pipeline, one shared CUDA GPU, one process, one process replica, TP1 and batch size one, with all three GPU stages enabled together. `serial_offload_cache_dir` selects the non-tmpfs runtime-weight cache described above. Transition delays and performance gains require measurement and are not claimed here.
+Serial offload requires the standard linear pipeline, one shared CUDA GPU, one process, one process replica, TP1 and batch size one, with all three GPU stages enabled together. `serial_offload_cache_dir` selects the non-tmpfs runtime-weight cache described above. The 2, 6 and 1 GiB component weights and symbolic `fixed` bytes are constructed arithmetic, not AuK measurements. Transition delays, host-copy costs and performance gains require measurement and are not claimed here.
 
 This stage fixes a text-only request without reference audio. With reference audio, conditioning can wake VAE first to encode that reference, then wake conditioning. That extra switch is not drawn.
 
