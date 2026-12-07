@@ -107,14 +107,14 @@
     [{ x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 140, w: 252, h: 38 }],
     [{ x: 154, y: 42, w: 140, h: 74 }, { x: 162, y: 86, w: 124, h: 30 }, { x: 162, y: 86, w: 124, h: 30 }, { x: 162, y: 86, w: 124, h: 30 }],
     [{ x: 15, y: 64, w: 270, h: 150 }, { x: 15, y: 64, w: 270, h: 150 }, { x: 15, y: 226, w: 270, h: 220 }, { x: 15, y: 516, w: 270, h: 180 }, { x: 15, y: 516, w: 270, h: 180 }],
-    [{ x: 15, y: 62, w: 270, h: 350 }, { x: 10, y: 60, w: 280, h: 60 }, { x: 10, y: 124, w: 280, h: 116 }, { x: 10, y: 292, w: 280, h: 58 }, { x: 10, y: 354, w: 280, h: 56 }],
+    [{ x: 15, y: 62, w: 270, h: 350 }, { x: 10, y: 60, w: 280, h: 60 }, { x: 10, y: 124, w: 280, h: 104 }, { x: 10, y: 292, w: 280, h: 58 }, { x: 10, y: 354, w: 280, h: 56 }],
   ] : [
     [{ x: 20, y: 72, w: 212, h: 225 }, { x: 20, y: 72, w: 212, h: 225 }, { x: 191, y: 413, w: 338, h: 28 }, { x: 239, y: 38, w: 242, h: 15 }],
     [{ x: 20, y: 74, w: 250, h: 190 }, { x: 310, y: 110, w: 380, h: 44 }, { x: 310, y: 158, w: 380, h: 56 }, { x: 310, y: 219, w: 380, h: 18 }],
     [{ x: 44, y: 84, w: 632, h: 92 }, { x: 44, y: 84, w: 632, h: 92 }, { x: 44, y: 84, w: 632, h: 92 }, { x: 44, y: 152, w: 632, h: 26 }],
     [{ x: 354, y: 68, w: 350, h: 148 }, { x: 370, y: 150, w: 318, h: 64 }, { x: 370, y: 150, w: 318, h: 64 }, { x: 370, y: 150, w: 318, h: 64 }],
     [{ x: 20, y: 72, w: 330, h: 190 }, { x: 20, y: 72, w: 330, h: 190 }, { x: 370, y: 72, w: 330, h: 190 }, { x: 20, y: 340, w: 680, h: 96 }, { x: 20, y: 340, w: 680, h: 96 }],
-    [{ x: 25, y: 68, w: 675, h: 242 }, { x: 25, y: 84, w: 675, h: 38 }, { x: 25, y: 132, w: 675, h: 62 }, { x: 25, y: 216, w: 675, h: 38 }, { x: 25, y: 264, w: 675, h: 38 }],
+    [{ x: 25, y: 68, w: 675, h: 232 }, { x: 25, y: 84, w: 675, h: 38 }, { x: 25, y: 132, w: 675, h: 62 }, { x: 25, y: 216, w: 675, h: 38 }, { x: 25, y: 264, w: 675, h: 34 }],
   ])[s];
   const frames = $derived(motionFrames(phone, step));
   const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
@@ -559,8 +559,8 @@
           <text x="704" y="288" text-anchor="end" class="label">{phase >= 4 ? t('restarted ✓', '已重启 ✓') : t('old bundle', '旧包')}</text>
           <line x1="20" y1="300" x2="700" y2="300" stroke="var(--line)" />
 
-          <rect x="20" y="308" width="680" height="32" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
-          <text x="38" y="328" class="detail">{t('DELETE CAN FAIL · another app holds the repo lock → BusyError; claim and files unchanged', '删除会失败 · 别的应用占着仓库锁 → BusyError；认领和文件都不变')}</text>
+          <rect x="20" y="312" width="680" height="32" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
+          <text x="38" y="332" class="detail">{t('DELETE CAN FAIL · another app holds the repo lock → BusyError; claim and files unchanged', '删除会失败 · 别的应用占着仓库锁 → BusyError；认领和文件都不变')}</text>
 
           <text x="28" y="360" class="pt">·</text>
           <text x="38" y="360" class="detail">{t('updating the app downloads no model', '更新应用不下载模型')}</text>

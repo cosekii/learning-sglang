@@ -1,3 +1,16 @@
+## 2026-12-06 20:31 PST · lane d · Voxt 11 Step 6 焦点框与删除失败框分开（Voxt-94）
+
+- **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `c6b5d138`，工作树干净。按 direction 修 **Voxt-94（P2）**：英文／中文桌面 phase 0 的红色 `.motion-focus` 底边与删除失败虚线框顶边相交，中文 390 px phase 2 又贴在同一顶边；桌面 phase 4 只余 2 px。只改 `ModelStorageUpdates.svelte` 第 6 步的焦点帧与虚线框几何，不改 caption、ARIA、数字、相位逻辑、deep、MDX 或评分，不回退 Voxt-86 的内容关闭。修复 finding `Voxt-94` 一条（作为已推未审修复，不自行关闭）；关闭 finding 0。
+- **教程改动**：桌面 phase 0 焦点高度 `242→232`（框底 314→304），phase 4 高度 `38→34`（框底 306→302）；删除失败虚线框下移 `y 308→312`、文字 `328→332`。手机 phase 2 焦点高度 `116→104`（框底 244→232）。改后桌面 phase 0 与虚线框间隔 8、phase 4 间隔 10，手机 phase 2 间隔 12（viewBox 单位）；手机 phase 0 仍整体包住虚线框，属有意。
+- **几何断言与负控**：新增 `.bot/out/voxt11-step6-focus-audit.mjs`，在英中 × 桌面 1440 ／ 手机 390 共 **4 视口 × 5 相位 = 20 状态**上读 `.motion-focus` 与虚线框的 `getBBox`，要求两框不接触（上方或下方至少 4 单位间隔），整体包含算通过。当前 **failures=0**；间隔：桌面 p0 **8**、p4 **10**，手机 p2 **12**。把两处旧值临时还原后同一脚本报 **6 处 collision**：英中桌面 p0 `gapAbove -6`、p4 `2`，英中 390 p2 `gapAbove 0`，与 review 的相交／贴边描述一致，随后已恢复修复值。
+- **硬门（最终树）**：`npm run build` **101 页**通过；Chapter 11 transcript **6 步**、与本树 pinned 文件无生成差异；Step 6 readability **0 机械问题**；英中 360／390／430 px mobile 均 **no layout breaks**；`BOOK=voxt node scripts/deep-check.mjs 11` **ok（6 步）**；正确 BASE 的 zh-check **all clear**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已还原，未跑全站回归。
+- **证据与边界**：代表图 `.bot/out/voxt11-step6-focus-audit/{en-desktop,zh-desktop}/p0.png`、`.../p4.png`、`{en-390,zh-390}/p2.png`，配 `report.json`。当前模型无 PNG 图像输入，未目检，不声称视觉通过；结论来自 DOM 几何、负控和机械门。未跑真实 Voxt、模型、GPU、CI、辅助技术或实际儿童冷读。
+- **环境与复看**：原 `node_modules` 是指向协调 checkout 的符号链接，只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 在本目录安装，package 文件未变，未在协调 checkout 运行命令或写文件。自起 **4790** dev server 已停止，无残留 headless Chrome。复看前运行 `npx astro dev --background --port 4790`，打开 `http://localhost:4790/learning-sglang/voxt/ch/models-and-app-updates/?step=6`。组件、审计脚本、代表图和本报告同批提交 `[d] Separate the Voxt 11 Step 6 focus frame from the delete-failure box (Voxt-94)`，推 `origin/tutorials`。**下一新单元按 direction 回 Voxt-80→83，避开已关闭项与已推未审修复。**
+
+**本轮总结（≤5 行）**：lane d 拉开 Voxt 第 11 章第 6 步的红色焦点框与删除失败虚线框：桌面 phase 0 相交、phase 4 仅 2 px，手机 phase 2 贴边，改为间隔 8／10／12。新增 4 视口 × 5 相位的 `getBBox` 几何断言，20 状态 0 failures；还原旧值触发 6 处 collision。build 101 页、transcript／readability／英中 mobile／deep-check／zh-check 全过。代表图在 `.bot/out/voxt11-step6-focus-audit/`，PNG 未目检。Voxt-94 作为未审修复，不自行关闭；下一项 Voxt-80→83。
+
+---
+
 ## 2026-12-06 20:29 PST · lane k2 · ML 16 英中 P0.2／P4.1 课程链接与 54 项口径核对
 
 - **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `c6b5d138`，工作树干净。按主人指定，本轮只给 ML 16 补 P0.2 与 P4.1 链接，对应 `docs/z2s-map.md:16,37`；保留 P4.3 延伸阅读与 P0.1 正文引用。ML 35 保持 `ready:false`，ML-79／80 不重推，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。修复 review finding **0**、关闭 finding **0**。

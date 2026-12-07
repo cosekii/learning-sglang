@@ -1,0 +1,405 @@
+{
+  "failures": [],
+  "states": [
+    {
+      "view": "en-desktop",
+      "phase": 0,
+      "focus": {
+        "x": 21,
+        "y": 64,
+        "w": 683,
+        "h": 240
+      },
+      "dashed": {
+        "x": 20,
+        "y": 312,
+        "w": 680,
+        "h": 32
+      },
+      "relation": "above",
+      "gapAbove": 8,
+      "gapBelow": -280,
+      "dashedText": "DELETE CAN FAIL · another app holds the repo lock → BusyError; claim and files unchanged"
+    },
+    {
+      "view": "en-desktop",
+      "phase": 1,
+      "focus": {
+        "x": 21,
+        "y": 80,
+        "w": 683,
+        "h": 46
+      },
+      "dashed": {
+        "x": 20,
+        "y": 312,
+        "w": 680,
+        "h": 32
+      },
+      "relation": "above",
+      "gapAbove": 186,
+      "gapBelow": -264,
+      "dashedText": "DELETE CAN FAIL · another app holds the repo lock → BusyError; claim and files unchanged"
+    },
+    {
+      "view": "en-desktop",
+      "phase": 2,
+      "focus": {
+        "x": 21,
+        "y": 128,
+        "w": 683,
+        "h": 70
+      },
+      "dashed": {
+        "x": 20,
+        "y": 312,
+        "w": 680,
+        "h": 32
+      },
+      "relation": "above",
+      "gapAbove": 114,
+      "gapBelow": -216,
+      "dashedText": "DELETE CAN FAIL · another app holds the repo lock → BusyError; claim and files unchanged"
+    },
+    {
+      "view": "en-desktop",
+      "phase": 3,
+      "focus": {
+        "x": 21,
+        "y": 212,
+        "w": 683,
+        "h": 46
+      },
+      "dashed": {
+        "x": 20,
+        "y": 312,
+        "w": 680,
+        "h": 32
+      },
+      "relation": "above",
+      "gapAbove": 54,
+      "gapBelow": -132,
+      "dashedText": "DELETE CAN FAIL · another app holds the repo lock → BusyError; claim and files unchanged"
+    },
+    {
+      "view": "en-desktop",
+      "phase": 4,
+      "focus": {
+        "x": 21,
+        "y": 260,
+        "w": 683,
+        "h": 42
+      },
+      "dashed": {
+        "x": 20,
+        "y": 312,
+        "w": 680,
+        "h": 32
+      },
+      "relation": "above",
+      "gapAbove": 10,
+      "gapBelow": -84,
+      "dashedText": "DELETE CAN FAIL · another app holds the repo lock → BusyError; claim and files unchanged"
+    },
+    {
+      "view": "zh-desktop",
+      "phase": 0,
+      "focus": {
+        "x": 21,
+        "y": 64,
+        "w": 683,
+        "h": 240
+      },
+      "dashed": {
+        "x": 20,
+        "y": 312,
+        "w": 680,
+        "h": 32
+      },
+      "relation": "above",
+      "gapAbove": 8,
+      "gapBelow": -280,
+      "dashedText": "删除会失败 · 别的应用占着仓库锁 → BusyError；认领和文件都不变"
+    },
+    {
+      "view": "zh-desktop",
+      "phase": 1,
+      "focus": {
+        "x": 21,
+        "y": 80,
+        "w": 683,
+        "h": 46
+      },
+      "dashed": {
+        "x": 20,
+        "y": 312,
+        "w": 680,
+        "h": 32
+      },
+      "relation": "above",
+      "gapAbove": 186,
+      "gapBelow": -264,
+      "dashedText": "删除会失败 · 别的应用占着仓库锁 → BusyError；认领和文件都不变"
+    },
+    {
+      "view": "zh-desktop",
+      "phase": 2,
+      "focus": {
+        "x": 21,
+        "y": 128,
+        "w": 683,
+        "h": 70
+      },
+      "dashed": {
+        "x": 20,
+        "y": 312,
+        "w": 680,
+        "h": 32
+      },
+      "relation": "above",
+      "gapAbove": 114,
+      "gapBelow": -216,
+      "dashedText": "删除会失败 · 别的应用占着仓库锁 → BusyError；认领和文件都不变"
+    },
+    {
+      "view": "zh-desktop",
+      "phase": 3,
+      "focus": {
+        "x": 21,
+        "y": 212,
+        "w": 683,
+        "h": 46
+      },
+      "dashed": {
+        "x": 20,
+        "y": 312,
+        "w": 680,
+        "h": 32
+      },
+      "relation": "above",
+      "gapAbove": 54,
+      "gapBelow": -132,
+      "dashedText": "删除会失败 · 别的应用占着仓库锁 → BusyError；认领和文件都不变"
+    },
+    {
+      "view": "zh-desktop",
+      "phase": 4,
+      "focus": {
+        "x": 21,
+        "y": 260,
+        "w": 683,
+        "h": 42
+      },
+      "dashed": {
+        "x": 20,
+        "y": 312,
+        "w": 680,
+        "h": 32
+      },
+      "relation": "above",
+      "gapAbove": 10,
+      "gapBelow": -84,
+      "dashedText": "删除会失败 · 别的应用占着仓库锁 → BusyError；认领和文件都不变"
+    },
+    {
+      "view": "en-390",
+      "phase": 0,
+      "focus": {
+        "x": 11,
+        "y": 58,
+        "w": 278,
+        "h": 358
+      },
+      "dashed": {
+        "x": 15,
+        "y": 244,
+        "w": 270,
+        "h": 34
+      },
+      "relation": "contains",
+      "gapAbove": -172,
+      "gapBelow": -220,
+      "dashedText": "FAIL: repo lock held → BusyError; nothing changes"
+    },
+    {
+      "view": "en-390",
+      "phase": 1,
+      "focus": {
+        "x": 6,
+        "y": 56,
+        "w": 288,
+        "h": 68
+      },
+      "dashed": {
+        "x": 15,
+        "y": 244,
+        "w": 270,
+        "h": 34
+      },
+      "relation": "above",
+      "gapAbove": 120,
+      "gapBelow": -222,
+      "dashedText": "FAIL: repo lock held → BusyError; nothing changes"
+    },
+    {
+      "view": "en-390",
+      "phase": 2,
+      "focus": {
+        "x": 6,
+        "y": 120,
+        "w": 288,
+        "h": 112
+      },
+      "dashed": {
+        "x": 15,
+        "y": 244,
+        "w": 270,
+        "h": 34
+      },
+      "relation": "above",
+      "gapAbove": 12,
+      "gapBelow": -158,
+      "dashedText": "FAIL: repo lock held → BusyError; nothing changes"
+    },
+    {
+      "view": "en-390",
+      "phase": 3,
+      "focus": {
+        "x": 6,
+        "y": 288,
+        "w": 288,
+        "h": 66
+      },
+      "dashed": {
+        "x": 15,
+        "y": 244,
+        "w": 270,
+        "h": 34
+      },
+      "relation": "below",
+      "gapAbove": -110,
+      "gapBelow": 10,
+      "dashedText": "FAIL: repo lock held → BusyError; nothing changes"
+    },
+    {
+      "view": "en-390",
+      "phase": 4,
+      "focus": {
+        "x": 6,
+        "y": 350,
+        "w": 288,
+        "h": 64
+      },
+      "dashed": {
+        "x": 15,
+        "y": 244,
+        "w": 270,
+        "h": 34
+      },
+      "relation": "below",
+      "gapAbove": -170,
+      "gapBelow": 72,
+      "dashedText": "FAIL: repo lock held → BusyError; nothing changes"
+    },
+    {
+      "view": "zh-390",
+      "phase": 0,
+      "focus": {
+        "x": 11,
+        "y": 58,
+        "w": 278,
+        "h": 358
+      },
+      "dashed": {
+        "x": 15,
+        "y": 244,
+        "w": 270,
+        "h": 34
+      },
+      "relation": "contains",
+      "gapAbove": -172,
+      "gapBelow": -220,
+      "dashedText": "失败：仓库锁被占 → BusyError，什么都不变"
+    },
+    {
+      "view": "zh-390",
+      "phase": 1,
+      "focus": {
+        "x": 6,
+        "y": 56,
+        "w": 288,
+        "h": 68
+      },
+      "dashed": {
+        "x": 15,
+        "y": 244,
+        "w": 270,
+        "h": 34
+      },
+      "relation": "above",
+      "gapAbove": 120,
+      "gapBelow": -222,
+      "dashedText": "失败：仓库锁被占 → BusyError，什么都不变"
+    },
+    {
+      "view": "zh-390",
+      "phase": 2,
+      "focus": {
+        "x": 6,
+        "y": 120,
+        "w": 288,
+        "h": 112
+      },
+      "dashed": {
+        "x": 15,
+        "y": 244,
+        "w": 270,
+        "h": 34
+      },
+      "relation": "above",
+      "gapAbove": 12,
+      "gapBelow": -158,
+      "dashedText": "失败：仓库锁被占 → BusyError，什么都不变"
+    },
+    {
+      "view": "zh-390",
+      "phase": 3,
+      "focus": {
+        "x": 6,
+        "y": 288,
+        "w": 288,
+        "h": 66
+      },
+      "dashed": {
+        "x": 15,
+        "y": 244,
+        "w": 270,
+        "h": 34
+      },
+      "relation": "below",
+      "gapAbove": -110,
+      "gapBelow": 10,
+      "dashedText": "失败：仓库锁被占 → BusyError，什么都不变"
+    },
+    {
+      "view": "zh-390",
+      "phase": 4,
+      "focus": {
+        "x": 6,
+        "y": 350,
+        "w": 288,
+        "h": 64
+      },
+      "dashed": {
+        "x": 15,
+        "y": 244,
+        "w": 270,
+        "h": 34
+      },
+      "relation": "below",
+      "gapAbove": -170,
+      "gapBelow": 72,
+      "dashedText": "失败：仓库锁被占 → BusyError，什么都不变"
+    }
+  ]
+}
