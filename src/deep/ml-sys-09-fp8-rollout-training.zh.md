@@ -120,7 +120,7 @@ Post-training quantization（PTQ，训练后量化）只转换训练好的 check
 
 训练也需要 FP8 矩阵乘法，但它要在前向和反向中使用，同时保留高精度训练状态。下一步打开训练路径。
 
-来源：<code>THUDM/<wbr>slime@<wbr>15fbd2ef<wbr>82c765fe<wbr>22f78e28<wbr>8db2bb79<wbr>ebf582bd</code> 的 `examples/low_precision/README.md:23-27` 和 `tools/convert_hf_to_fp8.py:179-188`；`Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:40-54`；zero-to-sglang 第 3 部分第 2 章。
+来源：<code>THUDM/<wbr>slime@<wbr>15fbd2ef<wbr>82c765fe<wbr>22f78e28<wbr>8db2bb79<wbr>ebf582bd</code> 的 `examples/low_precision/README.md:23-27` 和 `tools/convert_hf_to_fp8.py:179-188`；`Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:40-54`；[zero-to-sglang 第 3 部分第 2 章：量化与低精度推理](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC2%E7%AB%A0_%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BD%8E%E7%B2%BE%E5%BA%A6%E6%8E%A8%E7%90%86.html)。
 
 ## 第 4 步 · 在训练内部使用 FP8 矩阵乘法
 

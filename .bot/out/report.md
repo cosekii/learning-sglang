@@ -1,3 +1,17 @@
+## 2026-12-06 22:21 PST · lane k2 · ML 9 Step 3 双语 deep 补量化课程链接
+
+- **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `8962df92`，工作树干净。逐项复核当前 **34 个 P0／P1 开放 ML finding**，每项均已有进入 `origin/tutorials` 的未审修复；没有合格的最老缺口可返工。ML-79／80 不原样重推，ML 35 保持 `ready:false`。按 fallback 只补有直接用途的既定课程链接，修复 review finding **0**、关闭 finding **0**。
+- **确实缺失的来源对照**：`docs/z2s-map.md:33` 把 P3.2 映射到 ML 9，Step 3 的量化范围直接讲解 W8A8-FP8、独立 KV cache 精度、scale 与 PTQ。章末 MDX 已有英中课程链接，但双语 deep 的 Step 3 Sources 只写课程名，不能点击。
+- **修改**：`src/deep/ml-sys-09-fp8-rollout-training.en.md:123` 与 `.zh.md:123` 把原有纯文本课程名改成完整的 P3.2「Quantization and Low-Precision Inference／量化与低精度推理」链接，文字和 URL 与 MDX 一致。未新增重复出处，未改八个步骤、captions、舞台、动画、数字、MDX、评分或章节导航。两个 URL 均返回 HTTP **200**，目标页面标题一致。
+- **独立复核**：general 只读 reviewer 给出 **scoped GO、must-fix 0、未答读者问题 0**，确认链接位置、语言映射、唯一性及与 Step 3 内容的关系正确，diff 无无关改动。该结论不是协调 verdict，不关闭任何 finding。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **101 页**通过；Chapter 9 transcript 连续两次成功，均为 **8 步、0 flags**，SHA-256 均为 `198d538fb5d0da913fae4201f68f10c8e57606f77bcfd339ad70624b49e33552`，与入库文件一致。全章 readability **8 步、0 机械问题**；`deep-check 09`、正确 BASE 的 `zh-check 9`、英文章级和中文 Step 3 的 360／390／430 px mobile、`git diff --check` 全过。生成器造成的 `transcript/README.md` 无关 Voxt churn 已还原。未跑全站回归。
+- **deep 呈现**：真实浏览器覆盖英中 × 桌面／360／390／430 px 共 **8 个 drawer 状态**，counter 均为 `03 / 08`，`aria-expanded=true`、面板打开且焦点进入；P3.2 链接各出现一次并 DOM 可见，`.deep-body` 与页面横溢均为 0。Esc 关闭后焦点均回到 Deep dive 按钮。代表图 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-ofh4qbjp/opencode/ml09-deep-course-link/en-desktop.png` 和 `zh-phone390.png` 已生成；工具返回当前模型不支持图像输入，因此 PNG **未目检**，不声称视觉通过。
+- **环境与边界**：本目录使用既有本地 `node_modules`，未在协调 checkout 运行命令或写文件，package 文件未变。未运行真实 SGLang、模型、GPU、benchmark、CI、辅助技术、实际儿童冷读或主人最终视觉验收，分数不变。自起 **4785** dev server（PID `37340`）已停止，本轮浏览器均已关闭。复看前运行 `npx astro dev --background --config .bot/out/astro-k2.mjs --port 4785`，打开 `http://localhost:4785/learning-sglang/ml-sys/ch/09-fp8-rollout-training/?step=3`，再按 D 展开深入讲解。提交 `[k2] Link ML 9 deep dive to quantization course`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 把 Learning ML Systems 第 9 章 Step 3 双语 deep 的 P3.2 纯文本出处改成可点击课程链接，与章末 MDX 对齐，未改八步内容或评分。34 个 P0／P1 开放项均已有已推未审修复，不返工。general reviewer scoped GO、must-fix 0；build 101 页、transcript 两次同 SHA 且零 diff、readability／deep-check／zh-check／定向 mobile 全过。8 个英中桌面／手机 drawer 状态的链接、焦点和横溢检查全过，两个 URL 均 HTTP 200；截图在 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-ofh4qbjp/opencode/ml09-deep-course-link/`，PNG 未目检。
+
+---
+
 ## 2026-12-06 21:59 PST · lane k2 · ML 16 Step 6 补 benchmark 记录的课程出处
 
 - **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `c5101869`，工作树干净。ML-79 当前已覆盖：双语 deep `:200` 说明 rollout log probs 作为 old policy、`--use-rollout-logprobs` 选择该路并省去训练端 old-policy re-forward，`TrainInferenceMismatch.svelte:192-193` 在 Step 6 回指 Step 5，`dfb6a572` 已推。ML-80 当前已覆盖：`RolloutTradeoffs.svelte:351-360` 保留 `all 1,024 before loss 1` 并显示 `switching cost · possible · not timed`，双语 deep `:123-124` 一致，`a09c4e10` 已推。两项无需 scoped follow-up，不原样重推；ML 35 保持 draft。修复 review finding **0**、关闭 finding **0**。
