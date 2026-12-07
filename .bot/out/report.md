@@ -19,6 +19,19 @@
 
 ---
 
+## 2026-12-07 02:37 PST · lane k1 · Omni-73 Chapter 1 Step 20：stop 被取消仍释放 MPS
+
+- **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `b1ed0bdf`，工作树干净。按 direction 取 Step 19 明确留白的正常停止后续清理，新增 **Step 20**，原 Steps 20–32 机械顺延为 **21–33**。避开已审 `bbbe3aca` 的 Step 17、Omni-91～110、其他章、其他书和第 1 本受保护英文；`.bot/memory/` 未动。覆盖 **1 个来源缺口**，关闭协调 finding **0**；Omni-73 保持开放。
+- **机制与来源**：舞台演示公开正常停止取消测试，不是失败启动。`stop()` 先设 `started=false` 并取消 monitor task；等待 `shutdown_stages` 时再次取消，`finish_despite_cancellation()` 仍让各批关闭完成，再依次关闭 MPS、取消 completion task、停止 coordinator、清空进程组并关闭运行目录，最后把 `CancelledError` 交给调用方。同一条资源计数从 `1` 变为 `0`，完成标题只在末相出现。来源固定 `sglang-omni@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566` 的 `mp_runner.py:1025-1116` 与 `test_mps_runner_wiring.py:648-684`。公开测试证明取消、MPS 关闭和零租约；完整父资源顺序来自实现。测试使用假对象，只读未跑。
+- **独立冷读与返工**：general reviewer 首轮 **NO-GO**，指出四处旧步编号、资源计数一直为 1、完成标题提前出现和公式卡数不符。逐项修正并补回 Step 19→20、Step 21 完整请求和 Step 24 裁剪路线的双语回指后，同一 reviewer 终审 **scoped GO、remaining must-fix 0**。终审 R1–R6 **12/12**、原十二项 **24/24**、内容洞／最终显示洞 **0/0**。R1 复述：「程序停止时又收到取消，也会先放好 MPS 资源，再把取消告诉调用方。」这是作者复核材料，不转成协调 verdict。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **101 页**通过；Chapter 1 transcript 连续两次均为 **33 步、0 flags**，SHA-256 均为 `34c9968edfaeb42eee0ecd65a0da0661d0b46867d42f210aabc3c6f841cc154d`；Step 20 readability **0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 01` **ok（33 步）**；zh-check **all clear**；英文章级和中文 Step 20 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。首次 transcript 遇到既有 `(exit 13)` 浏览器采集问题，重跑后完成；生成器造成的无关 Voxt README churn 已还原，只保留 Omni **32→33 步**。未跑全站回归。
+- **动画与呈现矩阵**：`.bot/out/omni73-normal-stop-audit.mjs` 覆盖 English／中文 × desktop／390 px × direct／前步入口 × phase 0–9，共 **80 舞台状态**；另覆盖英中 × 1440／360／390／430 px 的 **8 个 deep drawer 状态**。合计 **72 次机制转变、`failures=[]`**，最低可见 SVG 字号 **10.760351562499999 CSS px**，八个负控全部检出。逐相检查取消不跳过关闭、资源 `1→0`、完成标题不提前、清理顺序、旧编号、ARIA、计算颜色、文字出界／重叠、drawer 尺寸、native modal、背景 inert、焦点和公式／表格横溢。动画 census **M=1、S=0、F=0、X=0**。报告固定 HEAD `b1ed0bdf`、scoped diff SHA-256 `1f276d98063495a2f5dc07ab38254b4ee9132f51b029f962a1a2fcfab9e14516` 和审计脚本 SHA-256 `3c1c03c52ed45a2b11278485c781342cd72c27ce5a6f3cfd71269ed1b484ecab`。复跑：`BASE=http://localhost:4792/learning-sglang node .bot/out/omni73-normal-stop-audit.mjs`。
+- **证据边界与剩余**：代表图 `.bot/out/omni73-normal-stop-audit/s20-en-desktop-direct-p0.png`、`s20-en-desktop-direct-p3.png`、`s20-en-desktop-direct-p5.png`、`s20-en-desktop-direct-p9.png`、`s20-zh-390-direct-p9.png` 与 `s20-deep-zh-390.png` 已生成。当前模型读取 PNG 返回不支持图像输入，主线程与 reviewer 均未目检，不声称视觉通过；结论来自 pinned 来源、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 SGLang-Omni、公开 Python 单测、模型、GPU、真实 MPS daemon、CI、辅助技术、实际儿童冷读或主人最终视觉验收。**下一单元继续 Omni-73 尚无未审修复的最老来源缺口，随后 Omni-91～100。**
+- **环境、复看与提交**：沿用当前目录既有 `node_modules`，Vite cache 写入本目录，package 文件未变；未在协调 checkout 运行命令或写文件。自起 **4792** dev server 将于收尾停止，本轮浏览器均已关闭，其他 lane 进程未动。复看前运行 `npx astro dev --background --port 4792 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4792/learning-sglang/omni/ch/01-config-to-runtime/?step=20`。组件、numbers、双语 deep、双语 MDX、生成 transcript、定向审计和本报告同批提交 `[k1] Finish MPS cleanup when stop is cancelled`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Chapter 1 Step 20，演示正常 stop 再次取消后仍完成各批关闭、MPS 与父资源清理，资源计数从 1 变为 0；原 Steps 20–32 顺延为 21–33。general reviewer 四类返工后 scoped GO，R1–R6 12/12、原十二项 24/24、洞 0/0；build 101 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 80 舞台＋8 deep 状态、72 次机制转变、0 failures，最低 10.760 CSS px。代表图 `.bot/out/omni73-normal-stop-audit/s20-en-desktop-direct-p9.png` 已生成但未目检；Omni-73 不自行关闭。
+---
+
 ## 2026-12-07 01:09 PST · lane k2 · ML 12 新增 Step 7：一个保留位置为何仍除以 2
 
 - **开始范围**：HEAD 与 `origin/tutorials` 均为 `20d6a9d0`，工作树干净。逐项核对当前 **34 个开放 ML P0/P1** 的已推修复，`git merge-base --is-ancestor <sha> origin/tutorials` 全部通过，没有最老无修复项。ML-79／80 不重推，ML 35 保持 `ready:false`，避开已审 ML 9／11、未审 ML 8 和其他已推修复。本轮修复 review finding **0**、关闭 finding **0**，改做下一 substantive ML 步。
