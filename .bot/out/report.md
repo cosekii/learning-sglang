@@ -10098,3 +10098,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：`numbers.ts`、Ch.9 组件、导出一致性审计、审计输出、四张代表图与本报告同批提交 `[d] Use one exported history record on desktop and phone (Voxt-83)`，推 `origin/tutorials`。preview 4371 与自起 Chrome 收尾停止清理。
 
 **本轮总结（≤5 行）**：lane d 修 Voxt-83：Ch.9 Step 8 Markdown 导出的记录改为时间／应用／文字三个常量，桌面与手机四个节点共用，删掉手机误写的 `hello Priya.`。审计在 en/zh × 桌面/手机跑 Step 7+8，断言 id、时间、应用、文字和整行一致；负控改回 `hello Priya.` 能被抓。build 101、transcript 10 步 0 flags、两边 mobile no breaks、zh-check all clear、readability 0、diff check 通过。PNG 未目检，视觉留复审；下一项 Voxt-94。
+
+---
+
+## 2026-12-06 23:00 PST · lane d · Voxt-94：Ch.11 Step 6 三类文字碰撞
+
+- **问题（协调复审，`memory/review.md` Voxt-94 行）**：第 11 章 `models-and-app-updates` Step 6 的焦点框与删除失败框已经分开，但 12 个稳定相位仍有文字碰撞：桌面焦点框右边框压在右侧状态标签上；英文 390 px 的失败文字右出虚线框 **5.814207077026417 SVG units**；手机焦点框底边穿过下方一行的标题。只修框间几何修不掉这三类。
+- **修法（组件坐标）**：`src/components/voxt/ModelStorageUpdates.svelte` 的 Step 6 焦点帧按实测文字外框重排：桌面右边框从 704 移到 708（状态标签最右 704，留 4），每一行上下边框改到文字外框与分隔线之间的空档（例如第一行 73–116、第二行 123–199）；手机第一行 57–115、第三行 286–343、第四行 348–405，整表白框底边 416→408，避开下面的圆点行。英文手机失败行 `FAIL: repo lock held → BusyError; nothing changes` 改成 `… ; no changes`，文字右缘从 290.8 收到 264.8（框内右边缘 284.5，留 **19.7**）。
+- **稳定相位断言（`.bot/out/voxt11-step6-focus-audit.mjs`，已扩写）**：每次相位都取 `.motion-focus` 与虚线框的 `getBBox`，并遍历所有可见 `<text>`：任何文字外框与焦点框四条边的描边带相交即失败；虚线框里那条失败文字任一边出框也失败。四视口 en／zh × 桌面／390 × 五个相位共 **20 states、0 failures**；`report.json` 记录每相的 `focusCross` 和 `dashedTextOverflow`。修复前同一探针报出桌面右框 704 穿「校验中…／在库里／运行中／旧包」、桌面逐行框上下边穿行首文字、手机整表框底 416 穿圆点行、英文失败行右出 5.814；修复后 `focusCross=[]`、`dashedTextOverflow.right=-19.687`。
+- **门（最终树实跑）**：`npm run build` **101 页**；`BOOK=voxt ONLY=11 npm run transcript` **6 步 0 flags**（`transcript/README.md` 的无关 churn 已还原）；`BOOK=voxt ONLY=11 npm run mobile` 与 `BOOK=voxt ONLY=11 STEP=6 LANG=zh npm run mobile` 在 360／390／430 px **no layout breaks**；`BOOK=voxt ONLY=11 node scripts/zh-check.mjs` **all clear**；`BOOK=voxt ONLY=11 STEP=6 npm run readability` **0 mechanical problem(s)**；`BOOK=voxt node scripts/deep-check.mjs 11` **ok（6 步）**；`git diff --check` 通过。
+- **证据边界与剩余**：本模型无图像输入，**未目检 PNG，未声称视觉通过，也不认领 R1–R6／24 分或冷读洞**；结论只来自 DOM 几何探针和机械门，视觉与动画评分留协调复审。**Voxt-94 不自行关闭；下一单元回 Voxt-80→83 中最老尚无已推未审修复的项。**
+- **提交**：Ch.11 组件、扩写的焦点／文字审计、审计 `report.json` 与代表图、本报告同批提交 `[d] Keep the Voxt 11 Step 6 focus frame and failure text clear of text (Voxt-94)`，推 `origin/tutorials`。dev server 4321 与自起 Chrome 收尾停止清理。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-94：Ch.11 Step 6 按实测文字外框重排桌面／手机焦点帧，桌面右边框让开状态标签，手机整表与逐行框避开下一行文字；英文手机失败行缩短，右缘回到虚线框内 19.7 units（原出框 5.814）。焦点审计扩成 20 个稳定相位的文字碰撞断言，`focusCross=[]`、失败文字不出框，0 failures。build 101、transcript 6 步 0 flags、两边 mobile no breaks、zh-check all clear、readability 0、deep-check ok、diff check 通过。PNG 未目检，视觉留复审；Voxt-94 保持开放，下一项 Voxt-80→83 最老合格缺口。

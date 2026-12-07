@@ -6,9 +6,9 @@
       "phase": 0,
       "focus": {
         "x": 21,
-        "y": 62,
-        "w": 683,
-        "h": 244
+        "y": 61,
+        "w": 687,
+        "h": 245
       },
       "dashed": {
         "x": 20,
@@ -21,11 +21,11 @@
       "sepGaps": [
         {
           "y": 68,
-          "gap": 4
+          "gap": 5
         },
         {
           "y": 120,
-          "gap": 56
+          "gap": 57
         },
         {
           "y": 204,
@@ -43,9 +43,16 @@
       "focusStroke": 3,
       "dashedStroke": 1,
       "gapAbove": 6,
-      "gapBelow": -282,
+      "gapBelow": -283,
       "gapAboveStroke": 4,
-      "gapBelowStroke": -284,
+      "gapBelowStroke": -285,
+      "focusCross": [],
+      "dashedTextOverflow": {
+        "right": -184.036,
+        "left": -17.5,
+        "bottom": -8.389,
+        "top": -9.131
+      },
       "dashedText": "DELETE CAN FAIL · another app holds the repo lock → BusyError; claim and files unchanged"
     },
     {
@@ -53,40 +60,9 @@
       "phase": 1,
       "focus": {
         "x": 21,
-        "y": 80,
-        "w": 683,
-        "h": 46
-      },
-      "dashed": {
-        "x": 20,
-        "y": 312,
-        "w": 680,
-        "h": 32
-      },
-      "relation": "above",
-      "sepMin": 4,
-      "sepGaps": [
-        {
-          "y": 120,
-          "gap": 4
-        }
-      ],
-      "focusStroke": 3,
-      "dashedStroke": 1,
-      "gapAbove": 186,
-      "gapBelow": -264,
-      "gapAboveStroke": 184,
-      "gapBelowStroke": -266,
-      "dashedText": "DELETE CAN FAIL · another app holds the repo lock → BusyError; claim and files unchanged"
-    },
-    {
-      "view": "en-desktop",
-      "phase": 2,
-      "focus": {
-        "x": 21,
-        "y": 128,
-        "w": 683,
-        "h": 70
+        "y": 73,
+        "w": 687,
+        "h": 43
       },
       "dashed": {
         "x": 20,
@@ -99,10 +75,50 @@
       "sepGaps": [],
       "focusStroke": 3,
       "dashedStroke": 1,
-      "gapAbove": 114,
-      "gapBelow": -216,
-      "gapAboveStroke": 112,
-      "gapBelowStroke": -218,
+      "gapAbove": 196,
+      "gapBelow": -271,
+      "gapAboveStroke": 194,
+      "gapBelowStroke": -273,
+      "focusCross": [],
+      "dashedTextOverflow": {
+        "right": -184.036,
+        "left": -17.5,
+        "bottom": -8.389,
+        "top": -9.131
+      },
+      "dashedText": "DELETE CAN FAIL · another app holds the repo lock → BusyError; claim and files unchanged"
+    },
+    {
+      "view": "en-desktop",
+      "phase": 2,
+      "focus": {
+        "x": 21,
+        "y": 123,
+        "w": 687,
+        "h": 76
+      },
+      "dashed": {
+        "x": 20,
+        "y": 312,
+        "w": 680,
+        "h": 32
+      },
+      "relation": "above",
+      "sepMin": null,
+      "sepGaps": [],
+      "focusStroke": 3,
+      "dashedStroke": 1,
+      "gapAbove": 113,
+      "gapBelow": -221,
+      "gapAboveStroke": 111,
+      "gapBelowStroke": -223,
+      "focusCross": [],
+      "dashedTextOverflow": {
+        "right": -184.036,
+        "left": -17.5,
+        "bottom": -8.389,
+        "top": -9.131
+      },
       "dashedText": "DELETE CAN FAIL · another app holds the repo lock → BusyError; claim and files unchanged"
     },
     {
@@ -110,9 +126,9 @@
       "phase": 3,
       "focus": {
         "x": 21,
-        "y": 212,
-        "w": 683,
-        "h": 46
+        "y": 207,
+        "w": 687,
+        "h": 41
       },
       "dashed": {
         "x": 20,
@@ -121,19 +137,21 @@
         "h": 32
       },
       "relation": "above",
-      "sepMin": 4,
-      "sepGaps": [
-        {
-          "y": 252,
-          "gap": 4
-        }
-      ],
+      "sepMin": null,
+      "sepGaps": [],
       "focusStroke": 3,
       "dashedStroke": 1,
-      "gapAbove": 54,
-      "gapBelow": -132,
-      "gapAboveStroke": 52,
-      "gapBelowStroke": -134,
+      "gapAbove": 64,
+      "gapBelow": -137,
+      "gapAboveStroke": 62,
+      "gapBelowStroke": -139,
+      "focusCross": [],
+      "dashedTextOverflow": {
+        "right": -184.036,
+        "left": -17.5,
+        "bottom": -8.389,
+        "top": -9.131
+      },
       "dashedText": "DELETE CAN FAIL · another app holds the repo lock → BusyError; claim and files unchanged"
     },
     {
@@ -141,9 +159,9 @@
       "phase": 4,
       "focus": {
         "x": 21,
-        "y": 260,
-        "w": 683,
-        "h": 46
+        "y": 255,
+        "w": 687,
+        "h": 41
       },
       "dashed": {
         "x": 20,
@@ -152,19 +170,21 @@
         "h": 32
       },
       "relation": "above",
-      "sepMin": 4,
-      "sepGaps": [
-        {
-          "y": 300,
-          "gap": 4
-        }
-      ],
+      "sepMin": null,
+      "sepGaps": [],
       "focusStroke": 3,
       "dashedStroke": 1,
-      "gapAbove": 6,
-      "gapBelow": -84,
-      "gapAboveStroke": 4,
-      "gapBelowStroke": -86,
+      "gapAbove": 16,
+      "gapBelow": -89,
+      "gapAboveStroke": 14,
+      "gapBelowStroke": -91,
+      "focusCross": [],
+      "dashedTextOverflow": {
+        "right": -184.036,
+        "left": -17.5,
+        "bottom": -8.389,
+        "top": -9.131
+      },
       "dashedText": "DELETE CAN FAIL · another app holds the repo lock → BusyError; claim and files unchanged"
     },
     {
@@ -172,9 +192,9 @@
       "phase": 0,
       "focus": {
         "x": 21,
-        "y": 62,
-        "w": 683,
-        "h": 244
+        "y": 61,
+        "w": 687,
+        "h": 245
       },
       "dashed": {
         "x": 20,
@@ -187,11 +207,11 @@
       "sepGaps": [
         {
           "y": 68,
-          "gap": 4
+          "gap": 5
         },
         {
           "y": 120,
-          "gap": 56
+          "gap": 57
         },
         {
           "y": 204,
@@ -209,9 +229,16 @@
       "focusStroke": 3,
       "dashedStroke": 1,
       "gapAbove": 6,
-      "gapBelow": -282,
+      "gapBelow": -283,
       "gapAboveStroke": 4,
-      "gapBelowStroke": -284,
+      "gapBelowStroke": -285,
+      "focusCross": [],
+      "dashedTextOverflow": {
+        "right": -331.645,
+        "left": -17.5,
+        "bottom": -8.608,
+        "top": -8.898
+      },
       "dashedText": "删除会失败 · 别的应用占着仓库锁 → BusyError；认领和文件都不变"
     },
     {
@@ -219,40 +246,9 @@
       "phase": 1,
       "focus": {
         "x": 21,
-        "y": 80,
-        "w": 683,
-        "h": 46
-      },
-      "dashed": {
-        "x": 20,
-        "y": 312,
-        "w": 680,
-        "h": 32
-      },
-      "relation": "above",
-      "sepMin": 4,
-      "sepGaps": [
-        {
-          "y": 120,
-          "gap": 4
-        }
-      ],
-      "focusStroke": 3,
-      "dashedStroke": 1,
-      "gapAbove": 186,
-      "gapBelow": -264,
-      "gapAboveStroke": 184,
-      "gapBelowStroke": -266,
-      "dashedText": "删除会失败 · 别的应用占着仓库锁 → BusyError；认领和文件都不变"
-    },
-    {
-      "view": "zh-desktop",
-      "phase": 2,
-      "focus": {
-        "x": 21,
-        "y": 128,
-        "w": 683,
-        "h": 70
+        "y": 73,
+        "w": 687,
+        "h": 43
       },
       "dashed": {
         "x": 20,
@@ -265,10 +261,50 @@
       "sepGaps": [],
       "focusStroke": 3,
       "dashedStroke": 1,
-      "gapAbove": 114,
-      "gapBelow": -216,
-      "gapAboveStroke": 112,
-      "gapBelowStroke": -218,
+      "gapAbove": 196,
+      "gapBelow": -271,
+      "gapAboveStroke": 194,
+      "gapBelowStroke": -273,
+      "focusCross": [],
+      "dashedTextOverflow": {
+        "right": -331.645,
+        "left": -17.5,
+        "bottom": -8.608,
+        "top": -8.898
+      },
+      "dashedText": "删除会失败 · 别的应用占着仓库锁 → BusyError；认领和文件都不变"
+    },
+    {
+      "view": "zh-desktop",
+      "phase": 2,
+      "focus": {
+        "x": 21,
+        "y": 123,
+        "w": 687,
+        "h": 76
+      },
+      "dashed": {
+        "x": 20,
+        "y": 312,
+        "w": 680,
+        "h": 32
+      },
+      "relation": "above",
+      "sepMin": null,
+      "sepGaps": [],
+      "focusStroke": 3,
+      "dashedStroke": 1,
+      "gapAbove": 113,
+      "gapBelow": -221,
+      "gapAboveStroke": 111,
+      "gapBelowStroke": -223,
+      "focusCross": [],
+      "dashedTextOverflow": {
+        "right": -331.645,
+        "left": -17.5,
+        "bottom": -8.608,
+        "top": -8.898
+      },
       "dashedText": "删除会失败 · 别的应用占着仓库锁 → BusyError；认领和文件都不变"
     },
     {
@@ -276,9 +312,9 @@
       "phase": 3,
       "focus": {
         "x": 21,
-        "y": 212,
-        "w": 683,
-        "h": 46
+        "y": 207,
+        "w": 687,
+        "h": 41
       },
       "dashed": {
         "x": 20,
@@ -287,19 +323,21 @@
         "h": 32
       },
       "relation": "above",
-      "sepMin": 4,
-      "sepGaps": [
-        {
-          "y": 252,
-          "gap": 4
-        }
-      ],
+      "sepMin": null,
+      "sepGaps": [],
       "focusStroke": 3,
       "dashedStroke": 1,
-      "gapAbove": 54,
-      "gapBelow": -132,
-      "gapAboveStroke": 52,
-      "gapBelowStroke": -134,
+      "gapAbove": 64,
+      "gapBelow": -137,
+      "gapAboveStroke": 62,
+      "gapBelowStroke": -139,
+      "focusCross": [],
+      "dashedTextOverflow": {
+        "right": -331.645,
+        "left": -17.5,
+        "bottom": -8.608,
+        "top": -8.898
+      },
       "dashedText": "删除会失败 · 别的应用占着仓库锁 → BusyError；认领和文件都不变"
     },
     {
@@ -307,9 +345,9 @@
       "phase": 4,
       "focus": {
         "x": 21,
-        "y": 260,
-        "w": 683,
-        "h": 46
+        "y": 255,
+        "w": 687,
+        "h": 41
       },
       "dashed": {
         "x": 20,
@@ -318,19 +356,21 @@
         "h": 32
       },
       "relation": "above",
-      "sepMin": 4,
-      "sepGaps": [
-        {
-          "y": 300,
-          "gap": 4
-        }
-      ],
+      "sepMin": null,
+      "sepGaps": [],
       "focusStroke": 3,
       "dashedStroke": 1,
-      "gapAbove": 6,
-      "gapBelow": -84,
-      "gapAboveStroke": 4,
-      "gapBelowStroke": -86,
+      "gapAbove": 16,
+      "gapBelow": -89,
+      "gapAboveStroke": 14,
+      "gapBelowStroke": -91,
+      "focusCross": [],
+      "dashedTextOverflow": {
+        "right": -331.645,
+        "left": -17.5,
+        "bottom": -8.608,
+        "top": -8.898
+      },
       "dashedText": "删除会失败 · 别的应用占着仓库锁 → BusyError；认领和文件都不变"
     },
     {
@@ -340,7 +380,7 @@
         "x": 11,
         "y": 58,
         "w": 278,
-        "h": 358
+        "h": 350
       },
       "dashed": {
         "x": 15,
@@ -357,29 +397,36 @@
         },
         {
           "y": 236,
-          "gap": 176
+          "gap": 170
         },
         {
           "y": 346,
-          "gap": 68
+          "gap": 60
         }
       ],
       "focusStroke": 3,
       "dashedStroke": 1,
-      "gapAbove": -172,
+      "gapAbove": -164,
       "gapBelow": -220,
-      "gapAboveStroke": -174,
+      "gapAboveStroke": -166,
       "gapBelowStroke": -222,
-      "dashedText": "FAIL: repo lock held → BusyError; nothing changes"
+      "focusCross": [],
+      "dashedTextOverflow": {
+        "right": -19.687,
+        "left": -12.5,
+        "bottom": -9.949,
+        "top": -9.446
+      },
+      "dashedText": "FAIL: repo lock held → BusyError; no changes"
     },
     {
       "view": "en-390",
       "phase": 1,
       "focus": {
         "x": 6,
-        "y": 56,
+        "y": 57,
         "w": 288,
-        "h": 68
+        "h": 58
       },
       "dashed": {
         "x": 15,
@@ -388,20 +435,22 @@
         "h": 34
       },
       "relation": "above",
-      "sepMin": 4,
-      "sepGaps": [
-        {
-          "y": 118,
-          "gap": 4
-        }
-      ],
+      "sepMin": null,
+      "sepGaps": [],
       "focusStroke": 3,
       "dashedStroke": 1,
-      "gapAbove": 120,
-      "gapBelow": -222,
-      "gapAboveStroke": 118,
-      "gapBelowStroke": -224,
-      "dashedText": "FAIL: repo lock held → BusyError; nothing changes"
+      "gapAbove": 129,
+      "gapBelow": -221,
+      "gapAboveStroke": 127,
+      "gapBelowStroke": -223,
+      "focusCross": [],
+      "dashedTextOverflow": {
+        "right": -19.687,
+        "left": -12.5,
+        "bottom": -9.949,
+        "top": -9.446
+      },
+      "dashedText": "FAIL: repo lock held → BusyError; no changes"
     },
     {
       "view": "en-390",
@@ -427,47 +476,23 @@
       "gapBelow": -158,
       "gapAboveStroke": 10,
       "gapBelowStroke": -160,
-      "dashedText": "FAIL: repo lock held → BusyError; nothing changes"
+      "focusCross": [],
+      "dashedTextOverflow": {
+        "right": -19.687,
+        "left": -12.5,
+        "bottom": -9.949,
+        "top": -9.446
+      },
+      "dashedText": "FAIL: repo lock held → BusyError; no changes"
     },
     {
       "view": "en-390",
       "phase": 3,
       "focus": {
         "x": 6,
-        "y": 288,
+        "y": 286,
         "w": 288,
-        "h": 66
-      },
-      "dashed": {
-        "x": 15,
-        "y": 244,
-        "w": 270,
-        "h": 34
-      },
-      "relation": "below",
-      "sepMin": 6,
-      "sepGaps": [
-        {
-          "y": 346,
-          "gap": 6
-        }
-      ],
-      "focusStroke": 3,
-      "dashedStroke": 1,
-      "gapAbove": -110,
-      "gapBelow": 10,
-      "gapAboveStroke": -112,
-      "gapBelowStroke": 8,
-      "dashedText": "FAIL: repo lock held → BusyError; nothing changes"
-    },
-    {
-      "view": "en-390",
-      "phase": 4,
-      "focus": {
-        "x": 6,
-        "y": 350,
-        "w": 288,
-        "h": 64
+        "h": 57
       },
       "dashed": {
         "x": 15,
@@ -480,11 +505,51 @@
       "sepGaps": [],
       "focusStroke": 3,
       "dashedStroke": 1,
-      "gapAbove": -170,
-      "gapBelow": 72,
-      "gapAboveStroke": -172,
-      "gapBelowStroke": 70,
-      "dashedText": "FAIL: repo lock held → BusyError; nothing changes"
+      "gapAbove": -99,
+      "gapBelow": 8,
+      "gapAboveStroke": -101,
+      "gapBelowStroke": 6,
+      "focusCross": [],
+      "dashedTextOverflow": {
+        "right": -19.687,
+        "left": -12.5,
+        "bottom": -9.949,
+        "top": -9.446
+      },
+      "dashedText": "FAIL: repo lock held → BusyError; no changes"
+    },
+    {
+      "view": "en-390",
+      "phase": 4,
+      "focus": {
+        "x": 6,
+        "y": 348,
+        "w": 288,
+        "h": 57
+      },
+      "dashed": {
+        "x": 15,
+        "y": 244,
+        "w": 270,
+        "h": 34
+      },
+      "relation": "below",
+      "sepMin": null,
+      "sepGaps": [],
+      "focusStroke": 3,
+      "dashedStroke": 1,
+      "gapAbove": -161,
+      "gapBelow": 70,
+      "gapAboveStroke": -163,
+      "gapBelowStroke": 68,
+      "focusCross": [],
+      "dashedTextOverflow": {
+        "right": -19.687,
+        "left": -12.5,
+        "bottom": -9.949,
+        "top": -9.446
+      },
+      "dashedText": "FAIL: repo lock held → BusyError; no changes"
     },
     {
       "view": "zh-390",
@@ -493,7 +558,7 @@
         "x": 11,
         "y": 58,
         "w": 278,
-        "h": 358
+        "h": 350
       },
       "dashed": {
         "x": 15,
@@ -510,19 +575,26 @@
         },
         {
           "y": 236,
-          "gap": 176
+          "gap": 170
         },
         {
           "y": 346,
-          "gap": 68
+          "gap": 60
         }
       ],
       "focusStroke": 3,
       "dashedStroke": 1,
-      "gapAbove": -172,
+      "gapAbove": -164,
       "gapBelow": -220,
-      "gapAboveStroke": -174,
+      "gapAboveStroke": -166,
       "gapBelowStroke": -222,
+      "focusCross": [],
+      "dashedTextOverflow": {
+        "right": -35.019,
+        "left": -12.5,
+        "bottom": -9.949,
+        "top": -9.446
+      },
       "dashedText": "失败：仓库锁被占 → BusyError，什么都不变"
     },
     {
@@ -530,9 +602,9 @@
       "phase": 1,
       "focus": {
         "x": 6,
-        "y": 56,
+        "y": 57,
         "w": 288,
-        "h": 68
+        "h": 58
       },
       "dashed": {
         "x": 15,
@@ -541,19 +613,21 @@
         "h": 34
       },
       "relation": "above",
-      "sepMin": 4,
-      "sepGaps": [
-        {
-          "y": 118,
-          "gap": 4
-        }
-      ],
+      "sepMin": null,
+      "sepGaps": [],
       "focusStroke": 3,
       "dashedStroke": 1,
-      "gapAbove": 120,
-      "gapBelow": -222,
-      "gapAboveStroke": 118,
-      "gapBelowStroke": -224,
+      "gapAbove": 129,
+      "gapBelow": -221,
+      "gapAboveStroke": 127,
+      "gapBelowStroke": -223,
+      "focusCross": [],
+      "dashedTextOverflow": {
+        "right": -35.019,
+        "left": -12.5,
+        "bottom": -9.949,
+        "top": -9.446
+      },
       "dashedText": "失败：仓库锁被占 → BusyError，什么都不变"
     },
     {
@@ -580,6 +654,13 @@
       "gapBelow": -158,
       "gapAboveStroke": 10,
       "gapBelowStroke": -160,
+      "focusCross": [],
+      "dashedTextOverflow": {
+        "right": -35.019,
+        "left": -12.5,
+        "bottom": -9.949,
+        "top": -9.446
+      },
       "dashedText": "失败：仓库锁被占 → BusyError，什么都不变"
     },
     {
@@ -587,40 +668,9 @@
       "phase": 3,
       "focus": {
         "x": 6,
-        "y": 288,
+        "y": 286,
         "w": 288,
-        "h": 66
-      },
-      "dashed": {
-        "x": 15,
-        "y": 244,
-        "w": 270,
-        "h": 34
-      },
-      "relation": "below",
-      "sepMin": 6,
-      "sepGaps": [
-        {
-          "y": 346,
-          "gap": 6
-        }
-      ],
-      "focusStroke": 3,
-      "dashedStroke": 1,
-      "gapAbove": -110,
-      "gapBelow": 10,
-      "gapAboveStroke": -112,
-      "gapBelowStroke": 8,
-      "dashedText": "失败：仓库锁被占 → BusyError，什么都不变"
-    },
-    {
-      "view": "zh-390",
-      "phase": 4,
-      "focus": {
-        "x": 6,
-        "y": 350,
-        "w": 288,
-        "h": 64
+        "h": 57
       },
       "dashed": {
         "x": 15,
@@ -633,10 +683,50 @@
       "sepGaps": [],
       "focusStroke": 3,
       "dashedStroke": 1,
-      "gapAbove": -170,
-      "gapBelow": 72,
-      "gapAboveStroke": -172,
-      "gapBelowStroke": 70,
+      "gapAbove": -99,
+      "gapBelow": 8,
+      "gapAboveStroke": -101,
+      "gapBelowStroke": 6,
+      "focusCross": [],
+      "dashedTextOverflow": {
+        "right": -35.019,
+        "left": -12.5,
+        "bottom": -9.949,
+        "top": -9.446
+      },
+      "dashedText": "失败：仓库锁被占 → BusyError，什么都不变"
+    },
+    {
+      "view": "zh-390",
+      "phase": 4,
+      "focus": {
+        "x": 6,
+        "y": 348,
+        "w": 288,
+        "h": 57
+      },
+      "dashed": {
+        "x": 15,
+        "y": 244,
+        "w": 270,
+        "h": 34
+      },
+      "relation": "below",
+      "sepMin": null,
+      "sepGaps": [],
+      "focusStroke": 3,
+      "dashedStroke": 1,
+      "gapAbove": -161,
+      "gapBelow": 70,
+      "gapAboveStroke": -163,
+      "gapBelowStroke": 68,
+      "focusCross": [],
+      "dashedTextOverflow": {
+        "right": -35.019,
+        "left": -12.5,
+        "bottom": -9.949,
+        "top": -9.446
+      },
       "dashedText": "失败：仓库锁被占 → BusyError，什么都不变"
     }
   ]

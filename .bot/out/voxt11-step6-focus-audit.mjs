@@ -113,6 +113,47 @@ for (const view of views) {
           sepGaps.push({ y: y1, gap: Number(Math.min(distTop, distBottom).toFixed(2)) });
         }
         const sepMin = sepGaps.length ? Math.min(...sepGaps.map((s) => s.gap)) : null;
+        const shown = (el) => {
+          for (let n = el; n && n.nodeType === 1; n = n.parentNode) {
+            const st = getComputedStyle(n);
+            if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) < 0.05) return false;
+          }
+          return true;
+        };
+        const focusCross = [];
+        for (const t of svg.querySelectorAll('text')) {
+          if (!shown(t)) continue;
+          const text = (t.textContent || '').replace(/\s+/g, ' ').trim();
+          if (!text) continue;
+          const b = t.getBBox();
+          if (b.width <= 0 || b.height <= 0) continue;
+          const left = b.x, right = b.x + b.width, top = b.y, bottom = b.y + b.height;
+          const borders = [
+            { name: 'left', axis: 'x', at: focus.x },
+            { name: 'right', axis: 'x', at: focus.x + focus.w },
+            { name: 'top', axis: 'y', at: focus.y },
+            { name: 'bottom', axis: 'y', at: focus.y + focus.h },
+          ];
+          for (const border of borders) {
+            if (border.axis === 'x') {
+              if (right > border.at - fs / 2 - 0.01 && left < border.at + fs / 2 + 0.01 && bottom > focus.y && top < focus.y + focus.h)
+                focusCross.push({ text: text.slice(0, 70), border: border.name, at: Number(border.at.toFixed(2)) });
+            } else if (bottom > border.at - fs / 2 - 0.01 && top < border.at + fs / 2 + 0.01 && right > focus.x && left < focus.x + focus.w) {
+              focusCross.push({ text: text.slice(0, 70), border: border.name, at: Number(border.at.toFixed(2)) });
+            }
+          }
+        }
+        let dashedTextOverflow = null;
+        const dTextEl = dashedEl.nextElementSibling;
+        if (dTextEl && dTextEl.tagName === 'text') {
+          const b = dTextEl.getBBox();
+          dashedTextOverflow = {
+            right: Number((b.x + b.width - (d.x + d.width - ds / 2)).toFixed(3)),
+            left: Number(((d.x + ds / 2) - b.x).toFixed(3)),
+            bottom: Number((b.y + b.height - (d.y + d.height - ds / 2)).toFixed(3)),
+            top: Number(((d.y + ds / 2) - b.y).toFixed(3)),
+          };
+        }
         return {
           phase: Number(root.getAttribute('data-animation-phase')),
           focus, dashed, relation, sepMin, sepGaps,
@@ -121,6 +162,7 @@ for (const view of views) {
           gapBelow: Number(gapBelow.toFixed(2)),
           gapAboveStroke: Number(gapAboveStroke.toFixed(2)),
           gapBelowStroke: Number(gapBelowStroke.toFixed(2)),
+          focusCross, dashedTextOverflow,
           dashedText: dashedEl.nextElementSibling?.textContent?.trim().slice(0, 90) || '',
         };
       })()`);
@@ -128,6 +170,9 @@ for (const view of views) {
       if (!/BusyError|仓库锁/.test(state.dashedText)) failures.push(`${view.name} p${target}: dashed box text ${state.dashedText}`);
       if (state.relation === 'collision') failures.push(`${view.name} p${target}: focus border collides with delete-failure box (stroke gaps ${state.gapAboveStroke}/${state.gapBelowStroke})`);
       if (state.sepMin !== null && state.sepMin < MIN_SEP - 1e-6) failures.push(`${view.name} p${target}: focus border touches a row separator (min stroke gap ${state.sepMin}, ${JSON.stringify(state.sepGaps)})`);
+      for (const c of state.focusCross || []) failures.push(`${view.name} p${target}: focus ${c.border} border at ${c.at} crosses text ${JSON.stringify(c.text)}`);
+      const o = state.dashedTextOverflow;
+      if (o && (o.right > 0 || o.left > 0 || o.bottom > 0 || o.top > 0)) failures.push(`${view.name} p${target}: delete-failure text sticks out of the dashed box (right ${o.right} left ${o.left} bottom ${o.bottom} top ${o.top})`);
       states.push({ view: view.name, ...state });
       const png = await page.screenshot();
       writeFileSync(join(dir, `p${target}.png`), png);
