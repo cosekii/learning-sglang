@@ -46,3 +46,11 @@
 - 跨章链路：Ch.5／Ch.6 的引用已改为 **Ch.4 Step 8**（组件与双语 deep）；示例统一为预览 `Good morning`、Final 与 Step 8 识别结果 `Good morning.`，Ch.5／Ch.6 的 `Good morning.` 与之一致；重生成 Ch.5、Ch.6 transcript。
 - 机械门：`npm run build` **88 页**；`transcript` 8 步、无 flag，连续两次 SHA-256 均为 `49e3d5d6e3601fe47dfd0a3f7b92be11cb4548f0f791d9c0242c5e59a11f9eb7`；`deep-check 4` 8 步；`zh-check` 8 步 all clear；英中全章 `mobile` 三宽度 no layout breaks；中文 Step 7 字号门通过；`git diff --check` 干净。
 - 证据边界：本模型无图像输入，未目视 PNG；R6 与 #4/#5 记 **未评**，不记完成。未跑真实 Voxt、模型或音频。
+
+## 2026-12-07 追加 · Voxt-04 的两个剩余同对象返工：Step 3 一个草稿框、Step 5 两块波形原位变文字后合流
+
+- 范围：只改 Voxt-04 指出的两个仍未在同一对象上发生的机制，不新增步、不改 Step 2／6 已成立的同对象链、不改 Ch.5／Ch.6 接缝。Step 3 从三张并列草稿卡改为**一个实时草稿框**：第 1 次 `Send` 放入 `Good`，第 2、3 次在同一框内划掉上一份并替换成 `Good mor`、`Good morning`；`Finish` 的最终文字另起一张最终卡。Step 5 直接沿用 Step 4 切出的**两行波形**：每行在原位变成自己的文字，两份文字随后一起落进同一个合并条，`+1 space` 标出补上的一个空格，末相显示 `Good morning.`。
+- 同一对象证据：`.bot/out/voxt04-us35-audit.mjs` 覆盖英中桌面 1440×900、中文 390 px × `?step=3/5` 直开／前一步进入，共 **12 组、每组 5 个机制相位**，`failures=0`。Step 3 逐相断言：空框 → `Good` → `Good` 加 `Good mor` → `Good morning` 替换同框上一份 → 最终卡；Step 5 逐相断言：两块波形 → `Good` → 加 `morning.` → 两份文字下移到合并条 → 合并文字与 `+1 space`。报告 `.bot/out/voxt04-us35-audit/report.json`。
+- 呈现与字号：12 组末相均为 **0 文字重叠、0 SVG 文字出界**，最低可见 SVG 字号 **11 CSS px**（桌面与中文 390 px 相同）。中文 390 px 第一轮测得 `SEND 3` 与 `Good morning` 重叠 2.5 px，把 `SEND` 标签从行基线 −20 上移到 −26 后复跑为 0。drawer 矩阵（STEPS=3,5，英中 × 桌面／360／390／430）无 `.deep-body`／页面／KaTeX／表格横溢。
+- 机械门：`npm run build -- --config .bot/out/astro-d25.mjs` **105 页**；`BOOK=voxt ONLY=4 transcript` 8 步、无 flag；`readability` Steps 3／5 各 0 机械问题；`deep-check 04` 8 步；`BASE=… BOOK=voxt ONLY=4 zh-check` all clear；`BOOK=voxt ONLY=4 mobile` 三宽度 no layout breaks；中文 Step 3／5 字号门同过。
+- 评分边界：本轮只重做机制与几何，不重打其他步的易读分；R6 与 #4/#5 仍需有图像输入的冷读，**不记整章完成**。未跑真实 Voxt、模型或音频。

@@ -1,3 +1,16 @@
+## 2026-12-07 07:30 PST · lane d · Voxt-04 剩余两个同对象机制：Step 3 一个草稿框、Step 5 两块波形原位变文字后合流
+
+- **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `82afba27`，工作树干净。按 direction 06:56，先确认当前可提交单元已收尾，再取最老尚无已审修复覆盖其返工点的开放 Voxt 项。逐项核对：Voxt-63～99 的修复提交（`b03a2dff`～`82afba27`）均已推送并等待固定复审，Ch.33 三轮修正按 direction 视为等待复审，Ch.25／27／28 无授权不动；Voxt-04 的旧修复只加了「Final 失败留住预览」的 Step 7，评分卡也写明原返工点仍在 Step 2／4／5／6，本轮只做其中仍不在同一对象上的 Step 3／5。不新增步、不改 Step 2／6 已成立的同对象链、不改 Ch.5／Ch.6 接缝、不改 `.bot/memory/`。协调 finding 新增／关闭 **0／0**，修复留待固定复审。
+- **Step 3 同一对象**：三张并列草稿卡改为**一个实时草稿框**。第 1 次 `Send` 把整份 `Good` 放进框；第 2、3 次在同一个框里划掉上一份并替换成 `Good mor`、`Good morning`；`Finish` 的最终文字另起一张最终卡。字幕、ARIA、双语 deep 同步从「三个框」改为「一个框、每份替换整份文字」。
+- **Step 5 同一对象**：沿用 Step 4 切出的**两行波形**，不再另画两张新块卡。每行波形在原位变成自己的文字（`Good`／`morning.`），两份文字随后一起下移进同一个合并条；末相显示 `Good morning.` 并用 `+1 space` 标出补上的一个空格。英文用 `transform: translate` 的 600 ms 过渡做下移，中文同样；双语 deep 同步改为两行波形原位变文字。
+- **同对象矩阵证据**：`.bot/out/voxt04-us35-audit.mjs`（SHA-256 `1324696a68bfb86a927ca090916b497aad30ffa34aa2417fbe98206b78935777`）覆盖 English desktop 1440×900、中文 desktop、中文 390 px，各走 `?step=3/5` 直开和前一步 ArrowRight 两条入口，共 **12 组 × 5 个机制相位**，`failures=0`。Step 3 逐相断言空框→`Good`→同框加 `Good mor`→同框替换成 `Good morning`→最终卡；Step 5 逐相断言两块波形→第一块文字→第二块文字→两份文字下移进合并条→合并文字与 `+1 space`。12 组末相均为 **0 文字重叠、0 SVG 文字出界**，最低可见 SVG 字号 **11 CSS px**（桌面与中文手机相同）。中文 390 px 首轮测得 `SEND 3` 与 `Good morning` 相交 2.5 px，把 `SEND` 标签从行基线 −20 上移到 −26 后复跑为 0。报告 `.bot/out/voxt04-us35-audit/report.json`（SHA-256 `01769a4eba93bce24bb40000278a555372a9275b1ce320fe45d3a32a567cc016`）。
+- **drawer 与硬门**：drawer 矩阵（STEPS=3,5，英中 × 桌面／360／390／430）`aria-expanded=true`，`.deep-body`／页面／KaTeX／表格横溢均为 **0**。`npm run build -- --config .bot/out/astro-d25.mjs` **105 页**；`BOOK=voxt ONLY=4 transcript` 8 步、无 flag，终稿 SHA-256 `aa042285f1958d802c160177177c667d9ec1875575adc57237c4fec7e7a79f3c`；`readability` Steps 3／5 各 0 机械问题；`deep-check 04` 8 步；`BASE=… BOOK=voxt ONLY=4 zh-check` all clear；`BOOK=voxt ONLY=4 mobile` 与中文 Step 3／5 字号门三宽度均 no layout breaks；`git diff --check` 干净。未跑全站回归。
+- **证据边界与后续**：本轮只重做机制与几何，不重打其他步的易读分；R6 与 #4/#5 仍需有图像输入的冷读，**不记整章完成**，也不声称视觉通过。未运行真实 Voxt、模型、音频或主人最终验收。自起 **4820** dev server 已停止，本轮浏览器均已关闭，`pgrep -P 1` 无 PPID-1 headless Chrome；运行时发现 **4321** 上有别的 lane 的旧 dev server，所有检查均显式使用 `http://localhost:4820/learning-sglang`，未连它。复看前运行 `npx astro dev --background --port 4820 --config .bot/out/astro-d25.mjs`，打开 `http://localhost:4820/learning-sglang/voxt/ch/speech-recognition-routes/?step=3`。组件、双语 deep、生成 transcript、评分卡、progress、定向审计和本报告同批提交 `[d] Keep the Voxt Ch.4 draft and join on one object`，推 `origin/tutorials`。下一单元仍取最老尚无已推未审修复的开放 Voxt 项；Ch.33 内容留给固定复审。
+
+**本轮总结（≤5 行）**：lane d 按 Voxt-04 剩余返工点，把 Ch.4 Step 3 的三张草稿卡并成一个实时草稿框内替换，Step 5 沿用 Step 4 两行波形原位变文字后进同一合并条。12 组英中桌面／中文手机 × 直开／前进入 × 5 相位零失败，0 重叠、0 出界、最低 11 CSS px。build 105 页、transcript 8 步无 flag、readability／deep-check／zh-check／定向 mobile 全过；R6／#4/#5 仍待有图像输入的冷读，不记整章完成。截图与报告在 `.bot/out/voxt04-us35-audit/`。
+
+---
+
 ## 2026-12-07 06:51 PST · lane k2 · ML 16 Step 8 五项跟进：命令、颜色与白话边界
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `9e541221`，工作树干净。按用户点名的五项跟进修改，不重写 Step 8，不改固定指南 URL 和触发语义，不处理下一单元或 `.bot/memory/`。协调 finding 新增／关闭 **0／0**。

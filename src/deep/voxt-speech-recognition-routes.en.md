@@ -117,7 +117,7 @@ Public baseline: same as Step 1.
 ### On the stage
 
 - A `Streamer` accepts sound and returns text before recording has finished.
-- The three boxes correspond to this example's three `Send` calls. After some audio, the recogniser can emit `EventPartial`, shortened to “draft” on the stage.
+- The one live-draft box holds this example's three `Send` calls. After some audio, the recogniser can emit `EventPartial`, shortened to “draft” on the stage; each new draft replaces the whole text in that same box.
 - “Good” → “Good mor” → “Good morning” are three successive whole drafts, not three parts to concatenate. Each contains or revises the previous hypothesis.
 - This example only adds characters; a real model can also change words already shown, so a draft is not final.
 - `Finish` follows the stop. `EventFinal` supplies the result in orange, replacing the draft.
@@ -224,7 +224,7 @@ Public baseline: same as Step 1.
 ### On the stage
 
 - Piece one returns “Good” before piece two returns “morning.” The code waits for each result before starting the next, so recognition cannot reorder them.
-- The two piece cards carry over from Step 4; each one turns into its own text, and those two texts then meet in one join bar. The space closes the gap between them in that same bar.
+- The same two waveform rows from Step 4 are the two pieces; each row's bars turn into its own text in place, and those two texts then move into one join bar. The space between them is the one inserted space.
 - `JoinText` combines non-empty text in recording order. It does not reorder the words or recognise the audio again.
 - English uses spaces between words, so this boundary receives one space and becomes “Good morning.”
 - Orange marks the joined text. It is the file recognition's final text, not a replaceable streaming draft from Step 3.

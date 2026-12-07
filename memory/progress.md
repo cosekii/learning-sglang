@@ -318,7 +318,7 @@
 | 01 | one-dictation | 完成：4/4 步易读满分 | 24.00 |
 | 02 | helper-permissions-hotkeys | 完成：3/3 步易读满分 | 24.00 |
 | 03 | microphone-to-voice-frames | 完成：8/8 步易读满分 | 23.75 |
-| 04 | speech-recognition-routes | 完成：7/7 步易读满分 | 23.86 |
+| 04 | speech-recognition-routes | 旧 7 步分不变；8 步机制待复审：12-07 返工 Step 3／5 的同对象链（评分卡追加节） | 23.86 |
 | 05 | language-model-connection | 完成：5/5 步易读满分 | 24.00 |
 | 06 | compose-and-cleanup | 完成：8/8 步易读满分 | 23.88 |
 | 07 | deliver-text-safely | 待目视：5 个源码级内容洞已修；R6/#4/#5 未评 | — |
@@ -331,3 +331,5 @@
 | 14 | meeting-speaker-labels | 规划 | — |
 | 15 | meeting-summary-and-export | 规划 | — |
 | 16 | logs-tests-and-evaluation | 规划 | — |
+
+- 2026-12-07：按 Voxt-04 剩余返工点改 Inside Voxt 第 4 章 Step 3／5：Step 3 三张草稿卡并在一个实时草稿框里替换，Step 5 沿用 Step 4 两行波形原位变文字再进同一合并条；12 组×5 相同对象相位审计 0 failures，R6／#4/#5 仍待有图像输入的冷读。

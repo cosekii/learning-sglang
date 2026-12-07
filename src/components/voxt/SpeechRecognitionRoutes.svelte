@@ -67,14 +67,14 @@
     en: 'One recording card builds in order: its waveform draws one second at a time up to the stop at three seconds, the same card becomes a WAV file with a 44-byte header and its size formula, and the same card then shows the final text after one upload.',
     zh: '同一张录音卡按顺序变化：波形一秒一秒画出，直到三秒处停止；同一张卡变成带 44 字节文件头的 WAV 文件并给出大小算式；一次上传后，同一张卡显示最终文字。',
   }, {
-    en: 'The picture builds in order: draft one Good appears, then draft two Good mor replaces it — the old draft is struck through — then draft three Good morning replaces it, and Finish produces the final text.',
-    zh: '画面按顺序形成：先出现草稿 Good，再出现 Good mor 并划掉旧草稿，随后 Good morning 取代上一份，最后 Finish 产生最终文字。',
+    en: 'The picture builds in order: one live-draft box appears empty; the first Send puts the whole draft Good in that box, the second Send strikes it out and puts Good mor in the same box, and the third Send strikes that out and puts Good morning in the same box; Finish then supplies the final text Good morning. in a separate final card.',
+    zh: '画面按顺序形成：先出现一个空的实时草稿框；第 1 次 Send 把整份草稿 Good 放进这个框；第 2 次 Send 划掉它，把 Good mor 放进同一个框；第 3 次 Send 再划掉上一份，把 Good morning 放进同一个框；最后 Finish 在单独的最终卡里给出 Good morning.。',
   }, {
     en: 'The picture builds in order: the ten-second waveform appears, then the nine-second limit line, then the search window over the last quarter, then the quiet pause where the cut lands; at the cut the same waveform bars split into two rows, piece one before the pause and piece two after it.',
     zh: '画面按顺序形成：先出现十秒波形，再出现九秒上限线，随后出现最后四分之一的搜索窗，再标出切点所在的安静停顿；在切点处，同一组波形柱分成两行，第 1 块在停顿前，第 2 块在停顿后。',
   }, {
-    en: 'The same two pieces from the previous step carry over; piece one turns into its text Good, then piece two into morning., and those two texts move into one join bar where one space closes the gap into the joined text Good morning.',
-    zh: '上一步的两块原样接过来；第 1 块变成文字 Good，第 2 块变成 morning.；两份文字进入同一个合并条，补上的一个空格合上缺口，变成合并后的 Good morning。',
+    en: 'The same two waveform rows from the previous step are the two pieces; the first row turns into its text Good in place, then the second row turns into morning. in place; the same two texts then move down into one join bar, where the joined text Good morning. carries an inserted space between them.',
+    zh: '上一步切出的两行波形原样接过来，就是这两块；第一行在原位变成文字 Good，接着第二行在原位变成 morning.；这两份文字一起落进下面的合并条，在它们之间补一个空格，接成 Good morning.。',
   }, {
     en: 'The picture builds in order: the same live text box waits, then shows draft one Good at 0.1 seconds, replaces it in place with Good mor at 1.1 seconds, then Good morning at 2.1 seconds; after the three-second stop the default Final decodes the whole clip again, because three seconds is shorter than one eight-second window; the preview text is offered only as a guess the Final checks; last, a separate public measurement on an M4 MacBook Air, Qwen3-ASR 1.7B 8-bit with DFlash, 93 clips of 2–38 seconds and no dictionary, shows guess plus window reuse cut the Final mean from 535 to 290 milliseconds; guess alone was 15% faster and window reuse alone 30% faster, so 290 milliseconds needs both.',
     zh: '画面按顺序形成：同一个实时文字框先等待，在零点一秒显示草稿 Good，原地换成一点一秒的 Good mor，再换成二点一秒的 Good morning；三秒停止后，默认 Final 又把整段声音解码一遍，因为三秒短于一个八秒窗口；预览文字只作为待核对的猜测交给 Final；最后另起一行给出公开测量：M4 MacBook Air、Qwen3-ASR 1.7B 8-bit 加 DFlash、93 段 2–38 秒、无词典；猜测加窗口复用把 Final 平均从 535 毫秒降到 290 毫秒；只给猜测快 15%，只复用窗口快 30%，290 毫秒要两者一起。',
@@ -104,11 +104,11 @@
   const draftText = ['Good', 'Good mor', 'Good morning'];
   // Every step builds its mechanism as a looping process: Step 1 forms the
   // three routes then the selection; Step 2 draws speech up to the stop, then
-  // the upload and the final text; Step 3 replaces each draft with the next;
-  // Step 4 forms the limit, the search window, the pause and the cut; Step 5
-  // recognises piece by piece; Step 6 plays preview drafts then the final
-  // pass; Step 7 keeps the preview when that Final fails; Step 8 hands the
-  // raw text over.
+  // the upload and the final text; Step 3 replaces each draft inside one live
+  // box, then finishes; Step 4 forms the limit, the search window, the pause
+  // and the cut; Step 5 turns the two split rows into text and moves both into
+  // one join bar; Step 6 plays preview drafts then the final pass; Step 7 keeps
+  // the preview when that Final fails; Step 8 hands the raw text over.
   const PHASE_COUNTS = [5, 7, 5, 7, 5, 8, 4, 4];
   // Phone LoopProgress spot per step, kept clear of rows, cards and footnotes.
   const LP_PHONE: [number, number][] = [[225, 608], [225, 528], [225, 514], [225, 566], [225, 462], [225, 532], [225, 518], [225, 426]];
@@ -261,34 +261,33 @@
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t(`${VOXT_ASR_FILE_SECONDS} s example · OpenAI-compatible WAV upload.`, `构造的 ${VOXT_ASR_FILE_SECONDS} 秒例子；OpenAI 兼容接口上传 WAV。`)}</text>
       {:else if step === 2}
+      {@const draftBox = phone ? { x: 25, y: 78, w: 250, h: 250 } : { x: 180, y: 84, w: 360, h: 210 }}
       <text x={W / 2} y="27" text-anchor="middle" class="title">{t('STREAMING · DRAFTS CAN CHANGE', '流式识别 · 草稿可以变化')}</text>
       <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('stream = recognise while sound is still arriving', '流式 = 声音还在送来，识别已经开始')}</text>
+      <rect x={draftBox.x} y={draftBox.y} width={draftBox.w} height={draftBox.h} rx="12" fill="var(--bg)" stroke={phase >= 4 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
+      <text x={W / 2} y={draftBox.y + (phone ? 28 : 26)} text-anchor="middle" class="label">{t('LIVE DRAFT · THE SAME BOX', '实时草稿 · 一直是同一个框')}</text>
+      {#if phase < 1}
+      <text x={W / 2} y={draftBox.y + draftBox.h / 2} text-anchor="middle" class="detail muted">{t('waiting for the first Send', '等第 1 次 Send')}</text>
+      {/if}
       {#each draftText as text, i}
-        {@const x = phone ? 35 : 30 + i * 230}
-        {@const y = phone ? 75 + i * 95 : 80}
-        {@const struck = phase >= i + 1}
-        {#if phase >= i}
-        <g in:fade={{ duration: 250 }}>
-        <rect x={x} y={y} width={phone ? 230 : 200} height="78" rx="9" fill="var(--bg)" stroke="var(--line)" />
-        <text x={x + (phone ? 115 : 100)} y={y + 21} text-anchor="middle" class="detail">SEND {i + 1} → {t('DRAFT', '草稿')} {i + 1}</text>
-        <text x={x + (phone ? 115 : 100)} y={y + 50} text-anchor="middle" class="result" class:struck={struck}>“{text}”</text>
-        {#if struck}<line x1={x + (phone ? 115 : 100) - 52} y1={y + 46} x2={x + (phone ? 115 : 100) + 52} y2={y + 46} stroke="var(--muted)" stroke-width="2" />{/if}
-        <text x={x + (phone ? 115 : 100)} y={y + 69} text-anchor="middle" class="detail">{t('the whole current draft', '当前整份草稿')}</text>
-        </g>
-        {/if}
-        {#if i < 2 && phase >= i + 1}
-          <line in:fade={{ duration: 250 }} x1={phone ? 150 : x + 200} y1={phone ? y + 78 : 119} x2={phone ? 150 : x + 225} y2={phone ? y + 91 : 119} stroke="var(--muted)" stroke-width="2" marker-end="url(#asr-route-arrow)" />
+        {#if phase >= i + 1}
+          {@const lineY = draftBox.y + (phone ? 66 : 56) + i * (phone ? 46 : 44)}
+          {@const half = [26, 50, 64][i]}
+          <g in:fade={{ duration: 250 }}>
+          <text x={draftBox.x + 14} y={lineY - 26} class="detail muted">SEND {i + 1}</text>
+          <text x={W / 2} y={lineY} text-anchor="middle" class="result" class:struck={phase >= i + 2}>“{text}”</text>
+          {#if phase >= i + 2}<line x1={W / 2 - half} y1={lineY - 7} x2={W / 2 + half} y2={lineY - 7} stroke="var(--muted)" stroke-width="2" />{/if}
+          </g>
         {/if}
       {/each}
       {#if phase >= 3}
-      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 373 : 190} text-anchor="middle" class="cut">{t('NEW DRAFT REPLACES OLD', '每份新草稿替换上一份 · 不是多加一句话')}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 352 : 320} text-anchor="middle" class="cut">{t('NEW DRAFT REPLACES THE WHOLE TEXT', '每份新草稿替换整份文字 · 不是多加一句')}</text>
       {/if}
       {#if phase >= 4}
-      <line in:fade={{ duration: 250 }} x1={W / 2} y1={phone ? 385 : 205} x2={W / 2} y2={phone ? 414 : 240} stroke="var(--muted)" stroke-width="2" marker-end="url(#asr-route-arrow)" />
       <g in:fade={{ duration: 250 }}>
-      <rect x={phone ? 35 : 180} y={phone ? 420 : 250} width={phone ? 230 : 360} height="82" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
-      <text x={W / 2} y={phone ? 444 : 276} text-anchor="middle" class="label amber">FINISH → {t('FINAL TEXT', '最终文字')}</text>
-      <text x={W / 2} y={phone ? 477 : 309} text-anchor="middle" class="result">“Good morning.”</text>
+      <rect x={phone ? 25 : 180} y={phone ? 372 : 336} width={phone ? 250 : 360} height={phone ? 84 : 76} rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x={W / 2} y={phone ? 398 : 360} text-anchor="middle" class="label amber">FINISH → {t('FINAL TEXT', '最终文字')}</text>
+      <text x={W / 2} y={phone ? 430 : 390} text-anchor="middle" class="result">“Good morning.”</text>
       </g>
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t(`${VOXT_ASR_STREAM_SENDS} Send calls + 1 Finish = ${VOXT_ASR_STREAM_CALLS} calls in this example.`, `本例 ${VOXT_ASR_STREAM_SENDS} 次 Send + 1 次 Finish = ${VOXT_ASR_STREAM_CALLS} 次调用。`)}</text>
@@ -341,40 +340,45 @@
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Public test fixture · cut depends on sound energy.', '公开测试例；实际切点由声音能量决定。')}</text>
       {:else if step === 4}
-      {@const piece1 = phone ? { x: 25, y: 68 } : { x: 60, y: 76 }}
-      {@const piece2 = phone ? { x: 25, y: 182 } : { x: 390, y: 76 }}
-      {@const pieceW = phone ? 250 : 270}
-      {@const pieceH = phone ? 108 : 118}
-      {@const join = phone ? { x: 25, y: 320, w: 250, h: 120 } : { x: 130, y: 232, w: 460, h: 100 }}
+      {@const left = phone ? 20 : 40}
+      {@const track = phone ? 260 : 640}
+      {@const rowA = phone ? 100 : 110}
+      {@const rowB = phone ? 178 : 190}
+      {@const join = phone ? { x: 25, y: 300, w: 250, h: 92 } : { x: 120, y: 262, w: 480, h: 84 }}
+      {@const p1Row = { x: W / 2, y: rowA + 8 }}
+      {@const p2Row = { x: W / 2, y: rowB + 8 }}
+      {@const p1Join = { x: W / 2 - (phone ? 46 : 52), y: join.y + (phone ? 62 : 52) }}
+      {@const p2Join = { x: W / 2 + (phone ? 40 : 46), y: join.y + (phone ? 62 : 52) }}
       <text x={W / 2} y="27" text-anchor="middle" class="title">{t('RECOGNISE IN ORDER · JOIN IN ORDER', '按顺序识别 · 按顺序接回文字')}</text>
       <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('join = put the text back in recording order', '合并 = 按录音顺序把文字接回来')}</text>
-      <g in:fade={{ duration: 250 }}>
-      <rect x={piece1.x} y={piece1.y} width={pieceW} height={pieceH} rx="9" fill="var(--bg)" stroke="var(--line)" />
-      <text x={piece1.x + pieceW / 2} y={piece1.y + 20} text-anchor="middle" class="label">{t('PIECE 1 · 0 s → pause', '第 1 块 · 0 秒 → 停顿')}</text>
-      {#each Array.from({ length: 9 }, (_, i) => i) as i}
-        {@const height = 8 + ((i * 5) % 15)}
-        <line x1={piece1.x + 24 + i * (pieceW - 48) / 8} y1={piece1.y + 47 - height / 2} x2={piece1.x + 24 + i * (pieceW - 48) / 8} y2={piece1.y + 47 + height / 2} stroke="var(--muted)" stroke-width={phone ? 2 : 3} stroke-linecap="round" />
-      {/each}
-      {#if phase >= 1}<text in:fade={{ duration: 250 }} x={piece1.x + pieceW / 2} y={piece1.y + 92} text-anchor="middle" class="result">“Good”</text>{/if}
-      </g>
-      <g in:fade={{ duration: 250 }}>
-      <rect x={piece2.x} y={piece2.y} width={pieceW} height={pieceH} rx="9" fill="var(--bg)" stroke="var(--line)" />
-      <text x={piece2.x + pieceW / 2} y={piece2.y + 20} text-anchor="middle" class="label">{t('PIECE 2 · pause → 10 s', '第 2 块 · 停顿 → 10 秒')}</text>
-      {#each Array.from({ length: 9 }, (_, i) => i) as i}
-        {@const height = 8 + ((i * 7) % 15)}
-        <line x1={piece2.x + 24 + i * (pieceW - 48) / 8} y1={piece2.y + 47 - height / 2} x2={piece2.x + 24 + i * (pieceW - 48) / 8} y2={piece2.y + 47 + height / 2} stroke="var(--muted)" stroke-width={phone ? 2 : 3} stroke-linecap="round" />
-      {/each}
-      {#if phase >= 2}<text in:fade={{ duration: 250 }} x={piece2.x + pieceW / 2} y={piece2.y + 92} text-anchor="middle" class="result">“morning.”</text>{/if}
-      </g>
+      <text x={left} y={rowA - 24} class="label">{t('PIECE 1 · 0 s → pause', '第 1 块 · 0 秒 → 停顿')}</text>
+      <text x={left} y={rowB - 24} class="label">{t('PIECE 2 · pause → 10 s', '第 2 块 · 停顿 → 10 秒')}</text>
+      {#if phase < 1}
+        {#each Array.from({ length: 16 }, (_, i) => i) as i}
+          {@const height = 8 + ((i * 7) % 15)}
+          <line x1={left + track * i / 15} y1={rowA - height / 2} x2={left + track * i / 15} y2={rowA + height / 2} stroke="var(--muted)" stroke-width={phone ? 2 : 3} stroke-linecap="round" />
+        {/each}
+      {:else if phase < 4}
+        <text in:fade={{ duration: 250 }} x={p1Row.x} y={p1Row.y} text-anchor="middle" class="result"
+          style="transform: translate({phase >= 3 ? p1Join.x - p1Row.x : 0}px, {phase >= 3 ? p1Join.y - p1Row.y : 0}px); transition: transform 600ms ease;">“Good”</text>
+      {/if}
+      {#if phase < 2}
+        {#each Array.from({ length: 16 }, (_, i) => i) as i}
+          {@const height = 8 + ((i * 5) % 15)}
+          <line x1={left + track * i / 15} y1={rowB - height / 2} x2={left + track * i / 15} y2={rowB + height / 2} stroke="var(--muted)" stroke-width={phone ? 2 : 3} stroke-linecap="round" />
+        {/each}
+      {:else if phase < 4}
+        <text in:fade={{ duration: 250 }} x={p2Row.x} y={p2Row.y} text-anchor="middle" class="result"
+          style="transform: translate({phase >= 3 ? p2Join.x - p2Row.x : 0}px, {phase >= 3 ? p2Join.y - p2Row.y : 0}px); transition: transform 600ms ease;">“morning.”</text>
+      {/if}
       {#if phase >= 3}
       <rect in:fade={{ duration: 250 }} x={join.x} y={join.y} width={join.w} height={join.h} rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
       {#if phase >= 4}
-      <text in:fade={{ duration: 250 }} x={W / 2} y={join.y + 30} text-anchor="middle" class="label amber">{t('JOINED FINAL TEXT', '合并后的文字')}</text>
-      <text in:fade={{ duration: 250 }} x={W / 2} y={join.y + join.h - 28} text-anchor="middle" class="result">“Good morning.”</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={join.y + 26} text-anchor="middle" class="label amber">{t('JOINED FINAL TEXT', '合并后的文字')}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={join.y + join.h - 34} text-anchor="middle" class="result">“Good morning.”</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={join.y + join.h - 8} text-anchor="middle" class="detail picked">+1 {t('space', '空格')}</text>
       {:else}
-      <text in:fade={{ duration: 250 }} x={W / 2} y={join.y + 30} text-anchor="middle" class="label amber">{t('KEEP THIS ORDER · ADD ONE ENGLISH SPACE', '保持这个顺序 · 英文之间补一个空格')}</text>
-      <text in:fade={{ duration: 250 }} x={W / 2 - 14} y={join.y + join.h - 28} text-anchor="end" class="result">“Good</text>
-      <text in:fade={{ duration: 250 }} x={W / 2 + 14} y={join.y + join.h - 28} text-anchor="start" class="result">morning.”</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={join.y + 26} text-anchor="middle" class="label amber">{t('SAME TWO TEXTS · ONE BAR', '两份文字 · 同一个合并条')}</text>
       {/if}
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{VOXT_ASR_JOIN_PIECE_COUNT} {t('pieces', '块')} · {VOXT_ASR_JOIN_INSERTED_SPACES} {t('inserted space', '个补充空格')}</text>

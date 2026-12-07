@@ -1,0 +1,875 @@
+{
+  "failures": 0,
+  "cases": [
+    {
+      "view": "en-1440",
+      "lang": "en",
+      "width": 1440,
+      "entry": "direct",
+      "step": 3,
+      "counter": "03 / 08",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "mechanism": [
+        {
+          "phase": 0,
+          "drafts": [],
+          "keyTexts": [
+            "LIVE DRAFT · THE SAME BOX"
+          ]
+        },
+        {
+          "phase": 1,
+          "drafts": [
+            "“Good”"
+          ],
+          "keyTexts": [
+            "LIVE DRAFT · THE SAME BOX"
+          ]
+        },
+        {
+          "phase": 2,
+          "drafts": [
+            "“Good”",
+            "“Good mor”"
+          ],
+          "keyTexts": [
+            "LIVE DRAFT · THE SAME BOX"
+          ]
+        },
+        {
+          "phase": 3,
+          "drafts": [
+            "“Good”",
+            "“Good mor”",
+            "“Good morning”"
+          ],
+          "keyTexts": [
+            "LIVE DRAFT · THE SAME BOX"
+          ]
+        },
+        {
+          "phase": 4,
+          "drafts": [
+            "“Good”",
+            "“Good mor”",
+            "“Good morning”",
+            "“Good morning.”"
+          ],
+          "keyTexts": [
+            "LIVE DRAFT · THE SAME BOX",
+            "FINISH → FINAL TEXT"
+          ]
+        }
+      ],
+      "minFont": 11,
+      "overlaps": 0,
+      "outOfBounds": 0,
+      "problems": []
+    },
+    {
+      "view": "en-1440",
+      "lang": "en",
+      "width": 1440,
+      "entry": "previous",
+      "step": 3,
+      "counter": "03 / 08",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "mechanism": [
+        {
+          "phase": 0,
+          "drafts": [],
+          "keyTexts": [
+            "LIVE DRAFT · THE SAME BOX"
+          ]
+        },
+        {
+          "phase": 1,
+          "drafts": [
+            "“Good”"
+          ],
+          "keyTexts": [
+            "LIVE DRAFT · THE SAME BOX"
+          ]
+        },
+        {
+          "phase": 2,
+          "drafts": [
+            "“Good”",
+            "“Good mor”"
+          ],
+          "keyTexts": [
+            "LIVE DRAFT · THE SAME BOX"
+          ]
+        },
+        {
+          "phase": 3,
+          "drafts": [
+            "“Good”",
+            "“Good mor”",
+            "“Good morning”"
+          ],
+          "keyTexts": [
+            "LIVE DRAFT · THE SAME BOX"
+          ]
+        },
+        {
+          "phase": 4,
+          "drafts": [
+            "“Good”",
+            "“Good mor”",
+            "“Good morning”",
+            "“Good morning.”"
+          ],
+          "keyTexts": [
+            "LIVE DRAFT · THE SAME BOX",
+            "FINISH → FINAL TEXT"
+          ]
+        }
+      ],
+      "minFont": 11,
+      "overlaps": 0,
+      "outOfBounds": 0,
+      "problems": []
+    },
+    {
+      "view": "en-1440",
+      "lang": "en",
+      "width": 1440,
+      "entry": "direct",
+      "step": 5,
+      "counter": "05 / 08",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "mechanism": [
+        {
+          "phase": 0,
+          "drafts": [],
+          "keyTexts": [
+            "PIECE 1 · 0 s → pause",
+            "PIECE 2 · pause → 10 s"
+          ]
+        },
+        {
+          "phase": 1,
+          "drafts": [
+            "“Good”"
+          ],
+          "keyTexts": [
+            "PIECE 1 · 0 s → pause",
+            "PIECE 2 · pause → 10 s"
+          ]
+        },
+        {
+          "phase": 2,
+          "drafts": [
+            "“Good”",
+            "“morning.”"
+          ],
+          "keyTexts": [
+            "PIECE 1 · 0 s → pause",
+            "PIECE 2 · pause → 10 s"
+          ]
+        },
+        {
+          "phase": 3,
+          "drafts": [
+            "“Good”",
+            "“morning.”"
+          ],
+          "keyTexts": [
+            "PIECE 1 · 0 s → pause",
+            "PIECE 2 · pause → 10 s",
+            "SAME TWO TEXTS · ONE BAR"
+          ]
+        },
+        {
+          "phase": 4,
+          "drafts": [
+            "“Good morning.”"
+          ],
+          "keyTexts": [
+            "PIECE 1 · 0 s → pause",
+            "PIECE 2 · pause → 10 s",
+            "JOINED FINAL TEXT",
+            "+1 space"
+          ]
+        }
+      ],
+      "minFont": 11,
+      "overlaps": 0,
+      "outOfBounds": 0,
+      "problems": []
+    },
+    {
+      "view": "en-1440",
+      "lang": "en",
+      "width": 1440,
+      "entry": "previous",
+      "step": 5,
+      "counter": "05 / 08",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "mechanism": [
+        {
+          "phase": 0,
+          "drafts": [],
+          "keyTexts": [
+            "PIECE 1 · 0 s → pause",
+            "PIECE 2 · pause → 10 s"
+          ]
+        },
+        {
+          "phase": 1,
+          "drafts": [
+            "“Good”"
+          ],
+          "keyTexts": [
+            "PIECE 1 · 0 s → pause",
+            "PIECE 2 · pause → 10 s"
+          ]
+        },
+        {
+          "phase": 2,
+          "drafts": [
+            "“Good”",
+            "“morning.”"
+          ],
+          "keyTexts": [
+            "PIECE 1 · 0 s → pause",
+            "PIECE 2 · pause → 10 s"
+          ]
+        },
+        {
+          "phase": 3,
+          "drafts": [
+            "“Good”",
+            "“morning.”"
+          ],
+          "keyTexts": [
+            "PIECE 1 · 0 s → pause",
+            "PIECE 2 · pause → 10 s",
+            "SAME TWO TEXTS · ONE BAR"
+          ]
+        },
+        {
+          "phase": 4,
+          "drafts": [
+            "“Good morning.”"
+          ],
+          "keyTexts": [
+            "PIECE 1 · 0 s → pause",
+            "PIECE 2 · pause → 10 s",
+            "JOINED FINAL TEXT",
+            "+1 space"
+          ]
+        }
+      ],
+      "minFont": 11,
+      "overlaps": 0,
+      "outOfBounds": 0,
+      "problems": []
+    },
+    {
+      "view": "zh-1440",
+      "lang": "zh",
+      "width": 1440,
+      "entry": "direct",
+      "step": 3,
+      "counter": "03 / 08",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "mechanism": [
+        {
+          "phase": 0,
+          "drafts": [],
+          "keyTexts": [
+            "实时草稿 · 一直是同一个框"
+          ]
+        },
+        {
+          "phase": 1,
+          "drafts": [
+            "“Good”"
+          ],
+          "keyTexts": [
+            "实时草稿 · 一直是同一个框"
+          ]
+        },
+        {
+          "phase": 2,
+          "drafts": [
+            "“Good”",
+            "“Good mor”"
+          ],
+          "keyTexts": [
+            "实时草稿 · 一直是同一个框"
+          ]
+        },
+        {
+          "phase": 3,
+          "drafts": [
+            "“Good”",
+            "“Good mor”",
+            "“Good morning”"
+          ],
+          "keyTexts": [
+            "实时草稿 · 一直是同一个框"
+          ]
+        },
+        {
+          "phase": 4,
+          "drafts": [
+            "“Good”",
+            "“Good mor”",
+            "“Good morning”",
+            "“Good morning.”"
+          ],
+          "keyTexts": [
+            "实时草稿 · 一直是同一个框",
+            "FINISH → 最终文字"
+          ]
+        }
+      ],
+      "minFont": 11,
+      "overlaps": 0,
+      "outOfBounds": 0,
+      "problems": []
+    },
+    {
+      "view": "zh-1440",
+      "lang": "zh",
+      "width": 1440,
+      "entry": "previous",
+      "step": 3,
+      "counter": "03 / 08",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "mechanism": [
+        {
+          "phase": 0,
+          "drafts": [],
+          "keyTexts": [
+            "实时草稿 · 一直是同一个框"
+          ]
+        },
+        {
+          "phase": 1,
+          "drafts": [
+            "“Good”"
+          ],
+          "keyTexts": [
+            "实时草稿 · 一直是同一个框"
+          ]
+        },
+        {
+          "phase": 2,
+          "drafts": [
+            "“Good”",
+            "“Good mor”"
+          ],
+          "keyTexts": [
+            "实时草稿 · 一直是同一个框"
+          ]
+        },
+        {
+          "phase": 3,
+          "drafts": [
+            "“Good”",
+            "“Good mor”",
+            "“Good morning”"
+          ],
+          "keyTexts": [
+            "实时草稿 · 一直是同一个框"
+          ]
+        },
+        {
+          "phase": 4,
+          "drafts": [
+            "“Good”",
+            "“Good mor”",
+            "“Good morning”",
+            "“Good morning.”"
+          ],
+          "keyTexts": [
+            "实时草稿 · 一直是同一个框",
+            "FINISH → 最终文字"
+          ]
+        }
+      ],
+      "minFont": 11,
+      "overlaps": 0,
+      "outOfBounds": 0,
+      "problems": []
+    },
+    {
+      "view": "zh-1440",
+      "lang": "zh",
+      "width": 1440,
+      "entry": "direct",
+      "step": 5,
+      "counter": "05 / 08",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "mechanism": [
+        {
+          "phase": 0,
+          "drafts": [],
+          "keyTexts": [
+            "第 1 块 · 0 秒 → 停顿",
+            "第 2 块 · 停顿 → 10 秒"
+          ]
+        },
+        {
+          "phase": 1,
+          "drafts": [
+            "“Good”"
+          ],
+          "keyTexts": [
+            "第 1 块 · 0 秒 → 停顿",
+            "第 2 块 · 停顿 → 10 秒"
+          ]
+        },
+        {
+          "phase": 2,
+          "drafts": [
+            "“Good”",
+            "“morning.”"
+          ],
+          "keyTexts": [
+            "第 1 块 · 0 秒 → 停顿",
+            "第 2 块 · 停顿 → 10 秒"
+          ]
+        },
+        {
+          "phase": 3,
+          "drafts": [
+            "“Good”",
+            "“morning.”"
+          ],
+          "keyTexts": [
+            "第 1 块 · 0 秒 → 停顿",
+            "第 2 块 · 停顿 → 10 秒",
+            "两份文字 · 同一个合并条"
+          ]
+        },
+        {
+          "phase": 4,
+          "drafts": [
+            "“Good morning.”"
+          ],
+          "keyTexts": [
+            "第 1 块 · 0 秒 → 停顿",
+            "第 2 块 · 停顿 → 10 秒",
+            "合并后的文字",
+            "+1 空格"
+          ]
+        }
+      ],
+      "minFont": 11,
+      "overlaps": 0,
+      "outOfBounds": 0,
+      "problems": []
+    },
+    {
+      "view": "zh-1440",
+      "lang": "zh",
+      "width": 1440,
+      "entry": "previous",
+      "step": 5,
+      "counter": "05 / 08",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "mechanism": [
+        {
+          "phase": 0,
+          "drafts": [],
+          "keyTexts": [
+            "第 1 块 · 0 秒 → 停顿",
+            "第 2 块 · 停顿 → 10 秒"
+          ]
+        },
+        {
+          "phase": 1,
+          "drafts": [
+            "“Good”"
+          ],
+          "keyTexts": [
+            "第 1 块 · 0 秒 → 停顿",
+            "第 2 块 · 停顿 → 10 秒"
+          ]
+        },
+        {
+          "phase": 2,
+          "drafts": [
+            "“Good”",
+            "“morning.”"
+          ],
+          "keyTexts": [
+            "第 1 块 · 0 秒 → 停顿",
+            "第 2 块 · 停顿 → 10 秒"
+          ]
+        },
+        {
+          "phase": 3,
+          "drafts": [
+            "“Good”",
+            "“morning.”"
+          ],
+          "keyTexts": [
+            "第 1 块 · 0 秒 → 停顿",
+            "第 2 块 · 停顿 → 10 秒",
+            "两份文字 · 同一个合并条"
+          ]
+        },
+        {
+          "phase": 4,
+          "drafts": [
+            "“Good morning.”"
+          ],
+          "keyTexts": [
+            "第 1 块 · 0 秒 → 停顿",
+            "第 2 块 · 停顿 → 10 秒",
+            "合并后的文字",
+            "+1 空格"
+          ]
+        }
+      ],
+      "minFont": 11,
+      "overlaps": 0,
+      "outOfBounds": 0,
+      "problems": []
+    },
+    {
+      "view": "zh-390",
+      "lang": "zh",
+      "width": 390,
+      "entry": "direct",
+      "step": 3,
+      "counter": "03 / 08",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "mechanism": [
+        {
+          "phase": 0,
+          "drafts": [],
+          "keyTexts": [
+            "实时草稿 · 一直是同一个框"
+          ]
+        },
+        {
+          "phase": 1,
+          "drafts": [
+            "“Good”"
+          ],
+          "keyTexts": [
+            "实时草稿 · 一直是同一个框"
+          ]
+        },
+        {
+          "phase": 2,
+          "drafts": [
+            "“Good”",
+            "“Good mor”"
+          ],
+          "keyTexts": [
+            "实时草稿 · 一直是同一个框"
+          ]
+        },
+        {
+          "phase": 3,
+          "drafts": [
+            "“Good”",
+            "“Good mor”",
+            "“Good morning”"
+          ],
+          "keyTexts": [
+            "实时草稿 · 一直是同一个框"
+          ]
+        },
+        {
+          "phase": 4,
+          "drafts": [
+            "“Good”",
+            "“Good mor”",
+            "“Good morning”",
+            "“Good morning.”"
+          ],
+          "keyTexts": [
+            "实时草稿 · 一直是同一个框",
+            "FINISH → 最终文字"
+          ]
+        }
+      ],
+      "minFont": 11,
+      "overlaps": 0,
+      "outOfBounds": 0,
+      "problems": []
+    },
+    {
+      "view": "zh-390",
+      "lang": "zh",
+      "width": 390,
+      "entry": "previous",
+      "step": 3,
+      "counter": "03 / 08",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "mechanism": [
+        {
+          "phase": 0,
+          "drafts": [],
+          "keyTexts": [
+            "实时草稿 · 一直是同一个框"
+          ]
+        },
+        {
+          "phase": 1,
+          "drafts": [
+            "“Good”"
+          ],
+          "keyTexts": [
+            "实时草稿 · 一直是同一个框"
+          ]
+        },
+        {
+          "phase": 2,
+          "drafts": [
+            "“Good”",
+            "“Good mor”"
+          ],
+          "keyTexts": [
+            "实时草稿 · 一直是同一个框"
+          ]
+        },
+        {
+          "phase": 3,
+          "drafts": [
+            "“Good”",
+            "“Good mor”",
+            "“Good morning”"
+          ],
+          "keyTexts": [
+            "实时草稿 · 一直是同一个框"
+          ]
+        },
+        {
+          "phase": 4,
+          "drafts": [
+            "“Good”",
+            "“Good mor”",
+            "“Good morning”",
+            "“Good morning.”"
+          ],
+          "keyTexts": [
+            "实时草稿 · 一直是同一个框",
+            "FINISH → 最终文字"
+          ]
+        }
+      ],
+      "minFont": 11,
+      "overlaps": 0,
+      "outOfBounds": 0,
+      "problems": []
+    },
+    {
+      "view": "zh-390",
+      "lang": "zh",
+      "width": 390,
+      "entry": "direct",
+      "step": 5,
+      "counter": "05 / 08",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "mechanism": [
+        {
+          "phase": 0,
+          "drafts": [],
+          "keyTexts": [
+            "第 1 块 · 0 秒 → 停顿",
+            "第 2 块 · 停顿 → 10 秒"
+          ]
+        },
+        {
+          "phase": 1,
+          "drafts": [
+            "“Good”"
+          ],
+          "keyTexts": [
+            "第 1 块 · 0 秒 → 停顿",
+            "第 2 块 · 停顿 → 10 秒"
+          ]
+        },
+        {
+          "phase": 2,
+          "drafts": [
+            "“Good”",
+            "“morning.”"
+          ],
+          "keyTexts": [
+            "第 1 块 · 0 秒 → 停顿",
+            "第 2 块 · 停顿 → 10 秒"
+          ]
+        },
+        {
+          "phase": 3,
+          "drafts": [
+            "“Good”",
+            "“morning.”"
+          ],
+          "keyTexts": [
+            "第 1 块 · 0 秒 → 停顿",
+            "第 2 块 · 停顿 → 10 秒",
+            "两份文字 · 同一个合并条"
+          ]
+        },
+        {
+          "phase": 4,
+          "drafts": [
+            "“Good morning.”"
+          ],
+          "keyTexts": [
+            "第 1 块 · 0 秒 → 停顿",
+            "第 2 块 · 停顿 → 10 秒",
+            "合并后的文字",
+            "+1 空格"
+          ]
+        }
+      ],
+      "minFont": 11,
+      "overlaps": 0,
+      "outOfBounds": 0,
+      "problems": []
+    },
+    {
+      "view": "zh-390",
+      "lang": "zh",
+      "width": 390,
+      "entry": "previous",
+      "step": 5,
+      "counter": "05 / 08",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "mechanism": [
+        {
+          "phase": 0,
+          "drafts": [],
+          "keyTexts": [
+            "第 1 块 · 0 秒 → 停顿",
+            "第 2 块 · 停顿 → 10 秒"
+          ]
+        },
+        {
+          "phase": 1,
+          "drafts": [
+            "“Good”"
+          ],
+          "keyTexts": [
+            "第 1 块 · 0 秒 → 停顿",
+            "第 2 块 · 停顿 → 10 秒"
+          ]
+        },
+        {
+          "phase": 2,
+          "drafts": [
+            "“Good”",
+            "“morning.”"
+          ],
+          "keyTexts": [
+            "第 1 块 · 0 秒 → 停顿",
+            "第 2 块 · 停顿 → 10 秒"
+          ]
+        },
+        {
+          "phase": 3,
+          "drafts": [
+            "“Good”",
+            "“morning.”"
+          ],
+          "keyTexts": [
+            "第 1 块 · 0 秒 → 停顿",
+            "第 2 块 · 停顿 → 10 秒",
+            "两份文字 · 同一个合并条"
+          ]
+        },
+        {
+          "phase": 4,
+          "drafts": [
+            "“Good morning.”"
+          ],
+          "keyTexts": [
+            "第 1 块 · 0 秒 → 停顿",
+            "第 2 块 · 停顿 → 10 秒",
+            "合并后的文字",
+            "+1 空格"
+          ]
+        }
+      ],
+      "minFont": 11,
+      "overlaps": 0,
+      "outOfBounds": 0,
+      "problems": []
+    }
+  ]
+}
