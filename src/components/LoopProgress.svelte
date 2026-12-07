@@ -5,7 +5,7 @@
   // (and changes per step), so compute the user-unit size from the live CTM instead of a fixed SVG size.
   import { onMount } from 'svelte';
   import { lang } from '../i18n';
-  let { ms, lap, x = 640, y = 20, label = 'loops' }: { ms: number; lap: number; x?: number; y?: number; label?: string } = $props();
+  let { ms, lap, x = 640, y = 20, label = 'loops', minPx = 0 }: { ms: number; lap: number; x?: number; y?: number; label?: string; minPx?: number } = $props();
   const TARGET_CSS = 11;
   let textEl = $state<SVGTextElement>();
   function fitLabel() {
@@ -13,7 +13,8 @@
     const ctm = textEl.getScreenCTM();
     if (!ctm) return;
     const scale = Math.hypot(ctm.b, ctm.d);
-    if (scale > 0) textEl.style.fontSize = `${TARGET_CSS / scale}px`;
+    // 11 CSS px on screen; a chapter can also floor the SVG user-unit font-size (the unit some audits read).
+    if (scale > 0) textEl.style.fontSize = `${Math.max(TARGET_CSS / scale, minPx)}px`;
   }
   onMount(() => {
     fitLabel();

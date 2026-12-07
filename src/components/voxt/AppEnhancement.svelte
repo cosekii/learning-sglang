@@ -24,34 +24,34 @@
     caption: 'One dictation lands in different apps. Voxt picks a group from the app in front, its browser tab and the feature.',
     captionZh: '同一次听写会落进不同应用。Voxt 用前台应用、它的浏览器标签和当前功能来挑一个分组。',
   }, {
-    caption: 'All groups live in one document. Voxt reads it once at startup and swaps a whole copy into the running sessions.',
-    captionZh: '所有分组存在同一份文档里。Voxt 启动时读一次，把整份副本换给正在运行的会话。',
+    caption: 'One document on disk holds every group; Voxt reads it once into a running copy. A save writes the whole document back and swaps that copy.',
+    captionZh: '所有分组都在磁盘上一份文档里；Voxt 启动时读一次，存成副本。保存时整份写回，再换上新副本。',
   }, {
-    caption: "A browser tab's address is cut to a host and path. The rule with the most fixed characters wins.",
-    captionZh: '浏览器标签的地址只留主机和路径。固定字符最多的规则胜出。',
+    caption: "A browser tab's address is cut to a host and path. Only rules for that host compete; the rule with the most fixed characters wins.",
+    captionZh: '浏览器标签的地址只留主机和路径。只有管这台主机的规则才算候选，固定字符最多的胜出。',
   }, {
-    caption: 'With no address or no URL rule, the browser\'s own group comes first. Then the front app\'s group, then no group.',
-    captionZh: '没有地址或没有网址规则时，先看浏览器自己的分组。再看前台应用的分组，最后是全局规则。',
+    caption: 'Four separate examples: a URL rule wins first, then the front app\'s group, then none.',
+    captionZh: '四个独立的例子。先看网址规则，再看前台应用的分组，最后可能没有。',
   }, {
-    caption: "A matched group adds a scene layer to the prompt. It does not replace the feature's own rules.",
-    captionZh: '命中的分组在提示词上加一层场景。它不会替换功能自己的规则。',
+    caption: 'A matched group changes three things. It adds a scene, overrides the Transcribe clean-up, and sets the features and key.',
+    captionZh: '命中的分组改三件事。它加一层场景、覆盖听写清理，并定下功能和插入按键。',
   }];
 
   const ariaLabels = [{
     en: 'A dictation starts in Chrome on a mail tab, for the Transcribe feature. The tab address is read in the background and arrives; the session then resolves to the mail group. A session waits at most 800 milliseconds for that address; if it never comes, the browser is matched as an app.',
     zh: '一次听写从 Chrome 的邮件标签开始，功能是听写整理。标签地址在后台读取并到达，会话随后匹配到邮件分组。一次会话最多等这个地址 800 毫秒；一直读不到，就把浏览器当成普通应用来匹配。',
   }, {
-    en: 'The rules are one document named appctx:rules, version 1, read once at startup. Each group has nine fields: id, name, enabled, prompt, apps, urls, autoKey, features and transcribeCleanup. Parsing drops a group with no id and removes duplicate apps and URL rules; each save writes the newest whole document, and sessions read a swapped whole copy.',
-    zh: '规则是一份叫 appctx:rules 的文档，版本 1，启动时读一次。每个分组有九个字段：id、name、enabled、prompt、apps、urls、autoKey、features 和 transcribeCleanup。解析会丢掉没有 id 的分组，去掉重复的应用和网址规则；每次保存写回最新的整份文档，会话读的是整份换过的副本。',
+    en: 'The rules are one document on disk named appctx:rules, version 1. Each group carries an id, its unique key: a group with no id cannot be told apart, so parsing drops it. The app reads the document once at startup into a running copy that sessions read; a save writes the whole document back to disk and swaps in a new copy.',
+    zh: '规则是磁盘上一份叫 appctx:rules 的文档，版本 1。每个分组都有一个 id，是它在文档里的唯一编号；没有 id 就没法区分，解析时会整组丢掉。应用在启动时读一次，放进一个会话要读的运行副本；保存时把整份文档写回磁盘，再换上新副本。',
   }, {
-    en: 'The tab address is canonicalized: the scheme, www., port, query and fragment are dropped and the rest is lower-cased, leaving mail.google.com/mail/u/0. Two rules match this host: mail.google.com/mail/* has 21 fixed characters and mail.google.com/* has 16. The longer one wins. A rule without a path means the whole site, and *.notion.so also matches notion.so.',
-    zh: '标签地址先规范化：去掉协议、www.、端口、问号和片段，其余转小写，得到 mail.google.com/mail/u/0。两条规则命中这台主机：mail.google.com/mail/* 有 21 个固定字符，mail.google.com/* 有 16 个，长的胜出。不带路径的规则等于整个站点，*.notion.so 也能匹配 notion.so。',
+    en: 'The tab address is canonicalized: the scheme, www., port, query and fragment are dropped and the rest is lower-cased, leaving mail.google.com/mail/u/0. Every group rule is a candidate, but only the rules for this host can match: mail.google.com/mail/* has 21 fixed characters and mail.google.com/* has 16. A rule for another host, *.notion.so, cannot match mail.google.com. The longer rule wins, and a rule without a path means the whole site.',
+    zh: '标签地址先规范化：去掉协议、www.、端口、问号和片段，其余转小写，得到 mail.google.com/mail/u/0。所有分组的规则都是候选，但只有管这台主机的规则能命中：mail.google.com/mail/* 有 21 个固定字符，mail.google.com/* 有 16 个。另一台主机的规则 *.notion.so 不可能命中 mail.google.com。长的胜出，不带路径的规则等于整个站点。',
   }, {
-    en: 'First a URL rule is tried. With none, or with no address read in 800 milliseconds, the group the browser itself belongs to is used. Next, the group the front app belongs to. With no group, the feature uses its global rules only. Disabled groups and groups not enabled for this feature are skipped as if they were absent.',
-    zh: '先试网址规则。没有规则，或 800 毫秒内没读到地址，就用浏览器自己所在的分组。再没有，就用前台应用所在的分组。都没有，功能只用全局规则。停用的分组和不作用于当前功能的分组，当作不存在。',
+    en: 'Four separate examples of one decision. First a URL rule matching the tab wins. With none, the group the front app belongs to is used; when the front app is a browser, that browser group is the same lookup as any app group. With no group, the feature uses its global rules only. Disabled groups and groups not enabled for this feature are skipped as if they were absent.',
+    zh: '同一个决定的四个独立例子。先看命中标签的网址规则。没有规则，就用前台应用所在的分组；当前台应用是浏览器时，它的浏览器分组和其他应用分组是同一次查找。都没有，功能只用全局规则。停用的分组和不作用于当前功能的分组，当作不存在。',
   }, {
-    en: 'The matched group adds a scene layer after the task and dictionary: the app name and the group prompt. The base layers stay, so basic clean-up is not lost. The group can also override Transcribe clean-up (on, off, or default to the global setting), choose which of the three features it applies to, and press a key after inserting.',
-    zh: '命中的分组在任务和词典之后加一层场景：应用名和分组提示词。基础几层都留着，所以基本清理不会丢。分组还能覆盖听写整理的清理开关（开、关，或跟随全局），选择作用于三个功能中的哪些，并在插入后按一个键。',
+    en: 'The matched group changes three things without deleting the base prompt. First it adds a scene layer after the task and dictionary: the app name and the group prompt. Second it can override the Transcribe clean-up as on, off, or default to the global setting. Third it picks which features it applies to, T for Transcribe, Tr for Translate and Rw for Rewrite, and an optional key pressed after inserting.',
+    zh: '命中的分组改三件事，但不删掉基础提示词。第一，在任务和词典之后加一层场景：应用名和分组提示词。第二，可以覆盖听写整理的清理，选开、关或跟随全局。第三，选择作用于哪些功能：T 是听写、Tr 是翻译、Rw 是改写；还能选插入后按的一个键。',
   }];
 
   let step = $state(0);
@@ -69,7 +69,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [560, 590, 540, 600, 620] : [380, 400, 370, 410, 420])[step]);
+  const H = $derived((phone ? [560, 620, 600, 620, 640] : [380, 440, 430, 440, 440])[step]);
 
   const PHASE_COUNTS = [4, 4, 4, 4, 4];
   const PHASE_MS = 1300;
@@ -95,11 +95,13 @@
 
   const fields = ['id', 'name', 'enabled', 'prompt', 'apps', 'urls', 'autoKey', 'features', 'transcribeCleanup'];
 
-  const scene = $derived(step === 3
-    ? (phase === 0 ? { app: 'Chrome · github.com', group: '—', row: 0, src: 'no rule' }
-      : phase === 1 ? { app: 'Chrome · github.com', group: 'G-Browse', row: 2, src: 'browser app' }
-      : phase === 2 ? { app: 'Terminal', group: 'G-Code', row: 3, src: 'front app' }
-      : { app: 'Notes', group: 'none', row: 4, src: 'global' })
+  const example = $derived(step === 3
+    ? [
+        { app: 'Chrome · mail.google.com', group: 'G-Mail', stop: 1, src: 'URL rule wins' },
+        { app: 'Chrome · github.com', group: 'G-Browse', stop: 2, src: 'browser group' },
+        { app: 'Terminal', group: 'G-Code', stop: 2, src: 'front app' },
+        { app: 'Notes', group: 'none', stop: 3, src: 'global rules' },
+      ][Math.min(phase, 3)]
     : null);
 
   const layerState = $derived(step === 4
@@ -113,11 +115,13 @@
       data-step0-addr={step === 0 ? (phase >= 1 ? 'in' : 'wait') : 'n/a'}
       data-step0-group={step === 0 && phase >= 2 ? 'mail' : 'n/a'}
       data-step1-fields={step === 1 ? (phase >= 1 ? 'open' : 'closed') : 'n/a'}
+      data-step1-id={step === 1 ? (phase >= 2 ? 'shown' : 'n/a') : 'n/a'}
       data-step1-swap={step === 1 && phase >= 3 ? 'yes' : 'n/a'}
       data-step2-canon={step === 2 ? (phase >= 1 ? 'yes' : 'raw') : 'n/a'}
       data-step2-winner={step === 2 && phase >= 3 ? 'long' : 'n/a'}
-      data-step3-row={scene ? String(scene.row) : 'n/a'}
-      data-step3-group={scene ? scene.group : 'n/a'}
+      data-step3-example={example ? String(Math.min(phase, 3) + 1) : 'n/a'}
+      data-step3-row={example ? String(example.stop) : 'n/a'}
+      data-step3-group={example ? example.group : 'n/a'}
       data-step4-scene={layerState ? (layerState.scene ? 'on' : 'off') : 'n/a'}
       data-step4-cleanup={layerState ? (layerState.cleanupOff ? 'off' : 'global') : 'n/a'}>
       <defs>
@@ -167,38 +171,103 @@
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('ONE DOCUMENT, MANY GROUPS', '一份文档，很多分组')}</text>
         <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t(`appctx:rules · version ${VOXT_SCENE_DOC_VERSION}`, `appctx:rules · 版本 ${VOXT_SCENE_DOC_VERSION}`)}</text>
 
-        <rect x={phone ? 12 : 28} y="76" width={phone ? 130 : 220} height={phone ? 210 : 190} rx="9" fill="var(--bg)" stroke="var(--line)" />
-        <text x={phone ? 24 : 44} y={phone ? 98 : 100} class="boxtitle">{t('THE DOCUMENT', '整份文档')}</text>
-        <text x={phone ? 24 : 44} y={phone ? 124 : 128} class="mono">{t('G-Mail', '邮件组')}</text>
-        <text x={phone ? 24 : 44} y={phone ? 146 : 150} class="mono">{t('G-Code (disabled)', '代码组（停用）')}</text>
-        <text x={phone ? 24 : 44} y={phone ? 168 : 172} class="mono" fill={phase >= 2 ? 'var(--muted)' : 'var(--fg)'}>{t('no-id group', '没有 id 的分组')}</text>
-        {#if phase >= 2}
-          <line x1={phone ? 24 : 44} y1={phone ? 164 : 168} x2={phone ? 116 : 170} y2={phone ? 164 : 168} stroke="var(--muted)" stroke-width="1" />
-          <text x={phone ? 24 : 44} y={phone ? 192 : 196} class="detail" fill="var(--muted)">{t('dropped: no id', '丢掉：没有 id')}</text>
-          <text x={phone ? 24 : 44} y={phone ? 214 : 218} class="detail" fill="var(--muted)">{t('duplicate app/URL removed', '重复的应用/网址去掉')}</text>
-        {/if}
+        {#if phase < 3}
+          {#if phone}
+            <rect x="12" y="76" width="276" height="200" rx="9" fill="var(--bg)" stroke="var(--line)" />
+            <text x="24" y="98" class="boxtitle">{t('ON DISK: appctx:rules', '磁盘上：appctx:rules')}</text>
+            <text x="24" y="122" class="mono">{t('G-Mail', '邮件组')}</text>
+            <text x="24" y="144" class="mono">{t('G-Code (disabled)', '代码组（停用）')}</text>
+            <text x="24" y="166" class="mono" fill={phase >= 2 ? 'var(--muted)' : 'var(--fg)'}>{t('no-id group', '没有 id 的分组')}</text>
+            {#if phase >= 2}
+              <line x1="24" y1="162" x2="150" y2="162" stroke="var(--muted)" stroke-width="1" />
+              <text x="24" y="190" class="detail" fill="var(--muted)">{t("id = the group's unique key", 'id 是这一组唯一的编号')}</text>
+              <text x="24" y="210" class="detail" fill="var(--muted)">{t('no id → cannot tell it apart', '没有 id → 分不清是哪一组')}</text>
+              <text x="24" y="230" class="detail" fill="var(--muted)">{t('so it is dropped; duplicates removed', '所以丢掉；重复的也去掉')}</text>
+            {/if}
 
-        {#if phase >= 1}
-          <rect x={phone ? 150 : 268} y="76" width={phone ? 138 : 300} height={phone ? 210 : 150} rx="9" fill="var(--bg)" stroke="var(--accent)" />
-          <text x={phone ? 162 : 284} y={phone ? 98 : 100} class="boxtitle">{t('G-MAIL · FIELDS', '邮件组 · 字段')}</text>
-          {#each fields as f, i}
-            <text x={phone ? 162 : 284 + (i % 2) * 150} y={phone ? 116 + i * 18 : 124 + Math.floor(i / 2) * 18} class="mono">{f}</text>
-          {/each}
-          <text x={phone ? 162 : 284} y={phone ? 276 : 214} class="detail">{VOXT_SCENE_GROUP_FIELDS} {t('fields', '个字段')}</text>
-        {/if}
+            {#if phase >= 1}
+              <rect x="12" y="288" width="276" height="160" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+              <text x="24" y="310" class="boxtitle">{t('G-MAIL · FIELDS', '邮件组 · 字段')}</text>
+              {#each fields as f, i}
+                <text x={24 + (i % 2) * 140} y={334 + Math.floor(i / 2) * 20} class="mono">{f}</text>
+              {/each}
+              <text x="24" y="436" class="detail">{VOXT_SCENE_GROUP_FIELDS} {t('fields', '个字段')}</text>
+            {/if}
+          {:else}
+            <rect x="26" y="76" width="270" height="200" rx="9" fill="var(--bg)" stroke="var(--line)" />
+            <text x="42" y="100" class="boxtitle">{t('ON DISK: appctx:rules', '磁盘上：appctx:rules')}</text>
+            <text x="42" y="128" class="mono">{t('G-Mail', '邮件组')}</text>
+            <text x="42" y="152" class="mono">{t('G-Code (disabled)', '代码组（停用）')}</text>
+            <text x="42" y="176" class="mono" fill={phase >= 2 ? 'var(--muted)' : 'var(--fg)'}>{t('no-id group', '没有 id 的分组')}</text>
+            {#if phase >= 2}
+              <line x1="42" y1="172" x2="170" y2="172" stroke="var(--muted)" stroke-width="1" />
+              <text x="42" y="200" class="detail" fill="var(--muted)">{t("id = the group's unique key", 'id 是这一组唯一的编号')}</text>
+              <text x="42" y="220" class="detail" fill="var(--muted)">{t('no id → cannot tell it apart', '没有 id → 分不清是哪一组')}</text>
+              <text x="42" y="240" class="detail" fill="var(--muted)">{t('so it is dropped; duplicates removed', '所以丢掉；重复的也去掉')}</text>
+            {/if}
 
-        {#if phase >= 3}
-          <line x1={phone ? 150 : 568} y1={phone ? 296 : 230} x2={phone ? 150 : 568} y2={phone ? 312 : 250} stroke="var(--accent)" stroke-width="1.5" marker-end="url(#aeArrow)" />
-          <rect x={phone ? 12 : 468} y={phone ? 320 : 258} width={phone ? 276 : 224} height="60" rx="9" fill="var(--bg)" stroke="var(--accent)" />
-          <text x={phone ? 24 : 484} y={phone ? 342 : 280} class="boxtitle">{t('SESSIONS READ A COPY', '会话读的是副本')}</text>
-          <text x={phone ? 24 : 484} y={phone ? 366 : 304} class="detail">{t('swapped whole on every save', '每次保存整份换掉')}</text>
+            {#if phase >= 1}
+              <rect x="320" y="76" width="210" height="176" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+              <text x="336" y="100" class="boxtitle">{t('G-MAIL · FIELDS', '邮件组 · 字段')}</text>
+              {#each fields as f, i}
+                <text x={336 + (i % 2) * 104} y={124 + Math.floor(i / 2) * 18} class="mono">{f}</text>
+              {/each}
+              <text x="336" y="222" class="detail">{VOXT_SCENE_GROUP_FIELDS} {t('fields', '个字段')}</text>
+            {/if}
+          {/if}
+        {:else if phone}
+          <rect x="12" y="76" width="276" height="86" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="24" y="98" class="boxtitle">{t('ON DISK', '磁盘上')}</text>
+          <text x="24" y="122" class="mono">appctx:rules</text>
+          <text x="24" y="144" class="detail">{t('one whole document', '一整份文档')}</text>
+
+          <rect x="12" y="198" width="276" height="100" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+          <text x="24" y="220" class="boxtitle">{t('RUNNING COPY', '运行副本')}</text>
+          <text x="24" y="244" class="detail">{t("in the app's memory", '在应用的内存里')}</text>
+          <text x="24" y="266" class="detail">{t('sessions read this copy', '会话读这份副本')}</text>
+          <text x="24" y="288" class="detail">{t('a save swaps it whole', '保存时整份换掉')}</text>
+
+          <rect x="12" y="334" width="276" height="64" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="24" y="356" class="boxtitle">{t('SESSION', '会话')}</text>
+          <text x="24" y="380" class="detail">{t('asks for one group', '来要一个分组')}</text>
+
+          <line x1="150" y1="162" x2="150" y2="198" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#aeArrow)" />
+          <text x="158" y="184" class="detail" fill="var(--accent)">{t('startup: read once', '启动：读一次')}</text>
+          <line x1="120" y1="198" x2="120" y2="162" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#aeArrow)" />
+          <text x="112" y="184" text-anchor="end" class="detail" fill="var(--accent)">{t('save: whole doc', '保存：整份写回')}</text>
+          <line x1="150" y1="298" x2="150" y2="334" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#aeArrow)" />
+          <text x="158" y="320" class="detail" fill="var(--accent)">{t('reads the copy', '读这份副本')}</text>
+        {:else}
+          <rect x="26" y="110" width="196" height="118" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="42" y="134" class="boxtitle">{t('ON DISK', '磁盘上')}</text>
+          <text x="42" y="160" class="mono">appctx:rules</text>
+          <text x="42" y="184" class="detail">{t('one whole document', '一整份文档')}</text>
+          <text x="42" y="206" class="detail" fill="var(--muted)">{t('no id → group dropped', '没有 id → 整组丢掉')}</text>
+
+          <rect x="300" y="110" width="196" height="118" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+          <text x="316" y="134" class="boxtitle">{t('RUNNING COPY', '运行副本')}</text>
+          <text x="316" y="160" class="detail">{t("in the app's memory", '在应用的内存里')}</text>
+          <text x="316" y="184" class="detail">{t('sessions read this', '会话读这份')}</text>
+          <text x="316" y="206" class="detail">{t('a save swaps it whole', '保存时整份换掉')}</text>
+
+          <rect x="574" y="110" width="120" height="118" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="590" y="134" class="boxtitle">{t('SESSION', '会话')}</text>
+          <text x="590" y="160" class="detail">{t('asks for', '来要')}</text>
+          <text x="590" y="184" class="detail">{t('one group', '一个分组')}</text>
+
+          <line x1="222" y1="150" x2="300" y2="150" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#aeArrow)" />
+          <text x="261" y="142" text-anchor="middle" class="detail" fill="var(--accent)">{t('read once', '读一次')}</text>
+          <line x1="300" y1="196" x2="222" y2="196" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#aeArrow)" />
+          <text x="261" y="214" text-anchor="middle" class="detail" fill="var(--accent)">{t('save: whole doc', '保存：整份')}</text>
+          <line x1="496" y1="150" x2="574" y2="150" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#aeArrow)" />
+          <text x="535" y="142" text-anchor="middle" class="detail" fill="var(--accent)">{t('reads', '读')}</text>
         {/if}
 
         {#if phone}
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('read once at startup', '启动时读一次')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('each save writes the whole document', '每次保存写回整份文档')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('a save rewrites it all, then swaps', '保存时整份写回，再换上新副本')}</text>
         {:else}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('read once at startup; each save writes the newest whole document', '启动时读一次；每次保存写回最新的整份文档')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('read once at startup; a save writes the whole document and swaps the running copy', '启动时读一次；保存时把整份文档写回，再换掉运行副本')}</text>
         {/if}
       {/if}
 
@@ -212,73 +281,75 @@
         </text>
 
         {#if phase >= 1}
-          <text x={phone ? 16 : 30} y={phone ? 136 : 152} class="boxtitle">{t('CANONICAL ADDRESS', '规范化地址')}</text>
-          <text x={phone ? 16 : 30} y={phone ? 158 : 176} class="mono strong" fill="var(--accent)">{VOXT_SCENE_DEMO_HOST_PATH}</text>
-          <text x={phone ? 16 : 30} y={phone ? 180 : 198} class="detail">{t('scheme, www., port, ?query and #fragment dropped', '去掉协议、www.、端口、问号和片段')}</text>
+          <text x={phone ? 16 : 30} y={phone ? 136 : 150} class="boxtitle">{t('CANONICAL ADDRESS', '规范化地址')}</text>
+          <text x={phone ? 16 : 30} y={phone ? 158 : 174} class="mono strong" fill="var(--accent)">{VOXT_SCENE_DEMO_HOST_PATH}</text>
+          <text x={phone ? 16 : 30} y={phone ? 180 : 196} class="detail">{t('scheme, www., port, ?query and #fragment dropped', '去掉协议、www.、端口、问号和片段')}</text>
         {/if}
 
         {#if phase >= 2}
-          <rect x={phone ? 12 : 30} y={phone ? 200 : 220} width={phone ? 276 : 300} height={phone ? 120 : 120} rx="9" fill="var(--bg)" stroke="var(--line)" />
-          <text x={phone ? 24 : 46} y={phone ? 222 : 244} class="boxtitle">{t('RULES THAT MATCH THE HOST', '命中这台主机的规则')}</text>
-          <text x={phone ? 24 : 46} y={phone ? 246 : 268} class="mono">{t('notion rule: ', 'notion 规则：')}*.notion.so</text>
-          <text x={phone ? 24 : 46} y={phone ? 268 : 292} class="mono">{VOXT_SCENE_DEMO_PATTERN_SHORT} · {VOXT_SCENE_DEMO_SHORT_FIXED} {t('fixed', '个固定')}</text>
-          <text x={phone ? 24 : 46} y={phone ? 290 : 316} class="mono">{VOXT_SCENE_DEMO_PATTERN_LONG} · {VOXT_SCENE_DEMO_LONG_FIXED} {t('fixed', '个固定')}</text>
+          <rect x={phone ? 12 : 30} y={phone ? 200 : 222} width={phone ? 276 : 330} height={phone ? 190 : 150} rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 24 : 46} y={phone ? 222 : 246} class="boxtitle">{t('CANDIDATE RULES (ALL GROUPS)', '全部候选规则（所有分组）')}</text>
+          <text x={phone ? 24 : 46} y={phone ? 244 : 268} class="detail">{t('for mail.google.com:', '管 mail.google.com 的：')}</text>
+          <text x={phone ? 24 : 46} y={phone ? 266 : 290} class="mono">{VOXT_SCENE_DEMO_PATTERN_SHORT} · {VOXT_SCENE_DEMO_SHORT_FIXED} {t('fixed', '个固定')}</text>
+          <text x={phone ? 24 : 46} y={phone ? 288 : 312} class="mono">{VOXT_SCENE_DEMO_PATTERN_LONG} · {VOXT_SCENE_DEMO_LONG_FIXED} {t('fixed', '个固定')}</text>
+          <text x={phone ? 24 : 46} y={phone ? 312 : 336} class="detail" fill="var(--muted)">{t('other host, no match:', '别的机器，不命中：')}</text>
+          <text x={phone ? 24 : 46} y={phone ? 332 : 358} class="mono" fill="var(--muted)">*.notion.so</text>
         {/if}
 
         {#if phase >= 3}
-          <rect x={phone ? 12 : 350} y={phone ? 332 : 220} width={phone ? 276 : 340} height={phone ? 96 : 120} rx="9" fill="var(--bg)" stroke="var(--accent)" />
-          <text x={phone ? 24 : 366} y={phone ? 354 : 244} class="boxtitle">{t('WINNER: MOST FIXED CHARACTERS', '胜出：固定字符最多')}</text>
-          <text x={phone ? 24 : 366} y={phone ? 380 : 272} class="mono strong" fill="var(--accent)">{VOXT_SCENE_DEMO_PATTERN_LONG}</text>
-          <text x={phone ? 24 : 366} y={phone ? 404 : 296} class="detail">{VOXT_SCENE_DEMO_LONG_FIXED} &gt; {VOXT_SCENE_DEMO_SHORT_FIXED}</text>
-          <text x={phone ? 24 : 366} y={phone ? 424 : 320} class="detail">{t('a tie goes to the earlier group', '一样长就取更早的分组')}</text>
+          <rect x={phone ? 12 : 390} y={phone ? 398 : 222} width={phone ? 276 : 300} height={phone ? 110 : 150} rx="9" fill="var(--bg)" stroke="var(--accent)" />
+          <text x={phone ? 24 : 406} y={phone ? 420 : 246} class="boxtitle">{t('WINNER: MOST FIXED', '胜出：固定字符最多')}</text>
+          <text x={phone ? 24 : 406} y={phone ? 446 : 274} class="mono strong" fill="var(--accent)">{VOXT_SCENE_DEMO_PATTERN_LONG}</text>
+          <text x={phone ? 24 : 406} y={phone ? 470 : 298} class="detail">{VOXT_SCENE_DEMO_LONG_FIXED} &gt; {VOXT_SCENE_DEMO_SHORT_FIXED}</text>
+          <text x={phone ? 24 : 406} y={phone ? 492 : 320} class="detail">{t('a tie goes to the earlier group', '一样长就取更早的分组')}</text>
         {/if}
 
         {#if phone}
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('a rule without a path means the whole site', '不带路径的规则等于整个站点')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('*.notion.so also matches notion.so', '*.notion.so 也能匹配 notion.so')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('*.notion.so matches notion.so, not this host', '*.notion.so 匹配 notion.so，不匹配这台主机')}</text>
         {:else}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('a rule without a path means the whole site; *.notion.so also matches notion.so', '不带路径的规则等于整个站点；*.notion.so 也能匹配 notion.so')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('a rule without a path means the whole site; *.notion.so matches notion.so, not this host', '不带路径的规则等于整个站点；*.notion.so 匹配 notion.so，不匹配这台主机')}</text>
         {/if}
       {/if}
 
-      {#if step === 3}
+      {#if step === 3 && example}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('WHICH GROUP WINS?', '哪个分组胜出？')}</text>
-        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('first hit wins; later rows are not tried', '先命中先用；后面的不再看')}</text>
+        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('four separate examples · first hit wins', '四个独立的例子 · 先命中先用')}</text>
 
-        <rect x={phone ? 12 : 26} y="72" width={phone ? 276 : 388} height="188" rx="9" fill="var(--bg)" stroke="var(--line)" />
+        <rect x={phone ? 12 : 26} y="72" width={phone ? 276 : 388} height={phone ? 180 : 170} rx="9" fill="var(--bg)" stroke="var(--line)" />
         <text x={phone ? 24 : 42} y={phone ? 94 : 96} class="boxtitle">{t('MATCH ORDER', '匹配顺序')}</text>
 
-        <text x={phone ? 24 : 42} y={phone ? 120 : 124} class="mono" fill={scene?.row === 1 ? 'var(--accent)' : 'var(--fg)'}>1 {t('URL rule matches the tab', '网址规则命中标签')}</text>
-        <text x={phone ? 24 : 42} y={phone ? 144 : 152} class="mono" fill={scene?.row === 2 ? 'var(--accent)' : 'var(--fg)'}>2 {t("browser's own group", '浏览器自己的分组')}</text>
-        <text x={phone ? 24 : 42} y={phone ? 168 : 180} class="mono" fill={scene?.row === 3 ? 'var(--accent)' : 'var(--fg)'}>3 {t("front app's group", '前台应用的分组')}</text>
-        <text x={phone ? 24 : 42} y={phone ? 192 : 208} class="mono" fill={scene?.row === 4 ? 'var(--accent)' : 'var(--muted)'}>4 {t('no group: global rules', '没有分组：全局规则')}</text>
-
-        {#if scene && scene.row > 0}
-          <text x={phone ? 24 : 42} y={phone ? 222 : 240} class="detail" fill="var(--accent)">{t('hit by: ', '命中依据：')}{scene.src}</text>
-        {:else}
-          <text x={phone ? 24 : 42} y={phone ? 222 : 240} class="detail" fill="var(--muted)">{t('no URL rule matches github.com', 'github.com 没有网址规则')}</text>
-        {/if}
+        <text x={phone ? 24 : 42} y={phone ? 120 : 124} class="mono" fill={example.stop === 1 ? 'var(--accent)' : 'var(--fg)'}>1 {t('a URL rule matches the tab', '网址规则命中标签')}</text>
+        <text x={phone ? 24 : 42} y={phone ? 148 : 152} class="mono" fill={example.stop === 2 ? 'var(--accent)' : 'var(--fg)'}>2 {t('the group the front app is in', '前台应用所在的分组')}</text>
+        <text x={phone ? 24 : 42} y={phone ? 176 : 180} class="mono" fill={example.stop === 3 ? 'var(--accent)' : 'var(--muted)'}>3 {t('no group: global rules', '没有分组：全局规则')}</text>
 
         {#if phone}
-          <rect x={12} y="276" width={276} height="112" rx="9" fill="var(--bg)" stroke={scene && scene.row > 0 ? 'var(--accent)' : 'var(--line)'} />
-          <text x={24} y="298" class="boxtitle">{t('SESSION', '这次会话')}</text>
-          <text x={24} y="322" class="mono">{t('front: ', '前台：')}{scene?.app}</text>
-          <text x={24} y="346" class="mono">{t('group: ', '分组：')}{scene?.group}</text>
-          <text x={24} y="370" class="detail">{scene?.src}</text>
+          <text x="24" y="206" class="detail" fill="var(--muted)">{t("a browser's own group is this same", '浏览器的分组就是这一次')}</text>
+          <text x="24" y="224" class="detail" fill="var(--muted)">{t('lookup, not a second row', '查找，不是另一行')}</text>
         {:else}
-          <rect x="430" y="72" width="260" height="96" rx="9" fill="var(--bg)" stroke={scene && scene.row > 0 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="448" y="96" class="boxtitle">{t('SESSION', '这次会话')}</text>
-          <text x="448" y="122" class="mono">{t('front: ', '前台：')}{scene?.app}</text>
-          <text x="448" y="146" class="mono">{t('group: ', '分组：')}{scene?.group}</text>
-
-          <rect x="430" y="184" width="260" height="76" rx="9" fill="var(--bg)" stroke="var(--line)" />
-          <text x="448" y="208" class="boxtitle">{t('GROUPS', '分组')}</text>
-          <text x="448" y="232" class="mono">G-Browse = Chrome</text>
-          <text x="448" y="252" class="mono">G-Code = Terminal</text>
+          <text x="42" y="208" class="detail" fill="var(--muted)">{t("a browser's own group is this same lookup, not a second row", '浏览器的分组就是这一次查找，不是另一行')}</text>
         {/if}
 
-        {#if phase >= 3}
-          <text x={phone ? 24 : 42} y={phone ? 274 : 300} class="detail">{t('unlisted app: the feature keeps its own rules', '没列出的应用：功能用自己的规则')}</text>
+        <rect x="12" y={phone ? 266 : 258} width={phone ? 276 : 388} height={phone ? 120 : 120} rx="9" fill="var(--bg)" stroke="var(--accent)" />
+        <text x={phone ? 24 : 42} y={phone ? 290 : 282} class="boxtitle">{t(`EXAMPLE ${Math.min(phase, 3) + 1} OF 4`, `第 ${Math.min(phase, 3) + 1} 个例子（共 4 个）`)}</text>
+        <text x={phone ? 24 : 42} y={phone ? 316 : 308} class="mono">{t('front: ', '前台：')}{example.app}</text>
+        <text x={phone ? 24 : 42} y={phone ? 342 : 332} class="mono">{t('group: ', '分组：')}{example.group}</text>
+        <text x={phone ? 24 : 42} y={phone ? 368 : 356} class="detail" fill="var(--accent)">{t('hit by: ', '命中依据：')}{example.src}</text>
+
+        {#if phone}
+          <rect x="12" y="398" width="276" height="130" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="24" y="422" class="boxtitle">{t('GROUPS', '分组')}</text>
+          <text x="24" y="448" class="mono">G-Mail = mail rule</text>
+          <text x="24" y="470" class="mono">G-Browse = Chrome</text>
+          <text x="24" y="492" class="mono">G-Code = Terminal</text>
+          <text x="24" y="514" class="mono">Notes = no group</text>
+        {:else}
+          <rect x="430" y="72" width="264" height="170" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="448" y="96" class="boxtitle">{t('GROUPS', '分组')}</text>
+          <text x="448" y="124" class="mono">G-Mail = mail rule</text>
+          <text x="448" y="148" class="mono">G-Browse = Chrome</text>
+          <text x="448" y="172" class="mono">G-Code = Terminal</text>
+          <text x="448" y="196" class="mono">Notes = no group</text>
         {/if}
 
         {#if phone}
@@ -290,38 +361,39 @@
       {/if}
 
       {#if step === 4}
-        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('A SCENE, NOT A REPLACEMENT', '加一层场景，不是替换')}</text>
-        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('the base prompt stays; the scene is added', '基础提示词留着，场景加在上面')}</text>
+        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('WHAT A GROUP CHANGES', '分组改了什么')}</text>
+        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('three changes; the base prompt stays', '改三件事；基础提示词留着')}</text>
 
-        <rect x={phone ? 12 : 30} y="72" width={phone ? 276 : 320} height={phone ? 150 : 250} rx="9" fill="var(--bg)" stroke="var(--line)" />
+        <rect x={phone ? 12 : 30} y="72" width={phone ? 276 : 320} height={phone ? 200 : 300} rx="9" fill="var(--bg)" stroke="var(--line)" />
         <text x={phone ? 24 : 46} y={phone ? 94 : 96} class="boxtitle">{t('SYSTEM PROMPT', '系统提示词')}</text>
-        <text x={phone ? 24 : 46} y={phone ? 120 : 126} class="mono">Role · Input</text>
-        <text x={phone ? 24 : 46} y={phone ? 142 : 152} class="mono" fill={layerState?.cleanupOff ? 'var(--muted)' : 'var(--fg)'}>{t('Cleanup', '基础清理')}{layerState?.cleanupOff ? t(' · off here', ' · 这组关掉') : ''}</text>
-        <text x={phone ? 24 : 46} y={phone ? 164 : 178} class="mono">Task · Dictionary</text>
+        <text x={phone ? 24 : 46} y={phone ? 122 : 126} class="mono">Role · Input</text>
+        <text x={phone ? 24 : 46} y={phone ? 148 : 156} class="mono" fill={layerState?.cleanupOff ? 'var(--muted)' : 'var(--fg)'}>{t('Cleanup', '基础清理')}{layerState?.cleanupOff ? t(' · off here', ' · 这组关掉') : ''}</text>
+        <text x={phone ? 24 : 46} y={phone ? 174 : 186} class="mono">Task · Dictionary</text>
         {#if layerState?.scene}
-          <text x={phone ? 24 : 46} y={phone ? 190 : 208} class="mono strong" fill="var(--accent)">{t('Scene: Slack', '场景：Slack')}</text>
-          <text x={phone ? 24 : 46} y={phone ? 212 : 232} class="detail" fill="var(--accent)">{t('“rules for this app”', '「这个应用的规则」')}</text>
+          <text x={phone ? 24 : 46} y={phone ? 200 : 216} class="mono strong" fill="var(--accent)">{t('Scene: Slack', '场景：Slack')}</text>
+          <text x={phone ? 24 : 46} y={phone ? 222 : 240} class="detail" fill="var(--accent)">{t('“rules for this app”', '「这个应用的规则」')}</text>
         {/if}
-        <text x={phone ? 24 : 46} y={phone ? 234 : 262} class="mono">{t('Output contract', '输出约定')}</text>
+        <text x={phone ? 24 : 46} y={phone ? 256 : 300} class="mono">{t('Output contract', '输出约定')}</text>
 
-        {#if phase >= 1}
-          <rect x={phone ? 12 : 376} y={phone ? 276 : 72} width={phone ? 276 : 314} height={phone ? 92 : 84} rx="9" fill="var(--bg)" stroke="var(--accent)" />
-          <text x={phone ? 24 : 392} y={phone ? 298 : 96} class="boxtitle">{t('THE SCENE LAYER', '场景这一层')}</text>
-          <text x={phone ? 24 : 392} y={phone ? 322 : 120} class="detail">{t('app name + the group prompt', '应用名 + 分组提示词')}</text>
-          <text x={phone ? 24 : 392} y={phone ? 344 : 142} class="detail">{t('added after Task and Dictionary', '加在任务和词典之后')}</text>
-        {/if}
-
-        {#if phase >= 2}
-          <rect x={phone ? 12 : 376} y={phone ? 380 : 168} width={phone ? 276 : 314} height={phone ? 78 : 74} rx="9" fill="var(--bg)" stroke="var(--line)" />
-          <text x={phone ? 24 : 392} y={phone ? 402 : 192} class="boxtitle">{t('TRANSCRIBE CLEAN-UP', '听写整理的清理')}</text>
-          <text x={phone ? 24 : 392} y={phone ? 426 : 216} class="mono">{t('group: off  (on / default)', '分组：关（或开 / 跟随全局）')}</text>
+        {#if layerState?.scene}
+          <rect x={phone ? 12 : 376} y={phone ? 280 : 72} width={phone ? 276 : 316} height={phone ? 90 : 108} rx="9" fill="var(--bg)" stroke="var(--accent)" />
+          <text x={phone ? 24 : 392} y={phone ? 302 : 96} class="boxtitle">{t('1 · SCENE LAYER', '1 · 场景这一层')}</text>
+          <text x={phone ? 24 : 392} y={phone ? 326 : 122} class="detail">{t('app name + the group prompt', '应用名 + 分组提示词')}</text>
+          <text x={phone ? 24 : 392} y={phone ? 348 : 146} class="detail">{t('added; the base stays', '加上去，基础留着')}</text>
         {/if}
 
-        {#if phase >= 3}
-          <rect x={phone ? 12 : 376} y={phone ? 472 : 248} width={phone ? 276 : 314} height={phone ? 84 : 74} rx="9" fill="var(--bg)" stroke="var(--line)" />
-          <text x={phone ? 24 : 392} y={phone ? 494 : 272} class="boxtitle">{t('SCOPE AND KEY', '作用范围和按键')}</text>
-          <text x={phone ? 24 : 392} y={phone ? 518 : 296} class="mono">{t('T: on  Tr: off  Rw: on', '听写：开  翻译：关  改写：开')}</text>
-          <text x={phone ? 24 : 392} y={phone ? 540 : 318} class="mono">{t('after insert: Return', '插入后按：Return')}</text>
+        {#if layerState?.cleanupOff}
+          <rect x={phone ? 12 : 376} y={phone ? 382 : 192} width={phone ? 276 : 316} height={phone ? 80 : 96} rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 24 : 392} y={phone ? 404 : 216} class="boxtitle">{t('2 · TRANSCRIBE CLEAN-UP', '2 · 听写整理的清理')}</text>
+          <text x={phone ? 24 : 392} y={phone ? 428 : 240} class="mono">{t('off here  (on / default)', '这里关（或开 / 跟随全局）')}</text>
+        {/if}
+
+        {#if layerState?.scope}
+          <rect x={phone ? 12 : 376} y={phone ? 474 : 300} width={phone ? 276 : 316} height={phone ? 120 : 120} rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 24 : 392} y={phone ? 496 : 324} class="boxtitle">{t('3 · FEATURES AND KEY', '3 · 功能和按键')}</text>
+          <text x={phone ? 24 : 392} y={phone ? 520 : 348} class="detail">{t('T=Transcribe  Tr=Translate  Rw=Rewrite', 'T=听写  Tr=翻译  Rw=改写')}</text>
+          <text x={phone ? 24 : 392} y={phone ? 542 : 372} class="mono">{t('T on · Tr off · Rw on', '听写开 · 翻译关 · 改写开')}</text>
+          <text x={phone ? 24 : 392} y={phone ? 566 : 396} class="detail">{t('after insert: Return', '插入后按：Return')}</text>
         {/if}
 
         {#if phone}
@@ -332,7 +404,7 @@
         {/if}
       {/if}
 
-      <LoopProgress ms={lapMs} {lap} x={phone ? W - 80 : 640} y={phone ? 56 : 20} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? W - 80 : 640} y={phone ? 56 : 20} minPx={10} />
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

@@ -6,8 +6,8 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 const base = (process.argv[2] ?? 'http://localhost:4322/learning-sglang').replace(/\/$/, '');
 const STEPS = 5;
 const PHASES = 4;
-const KEYS = ['data-step0-addr', 'data-step0-group', 'data-step1-fields', 'data-step1-swap',
-  'data-step2-canon', 'data-step2-winner', 'data-step3-row', 'data-step3-group',
+const KEYS = ['data-step0-addr', 'data-step0-group', 'data-step1-fields', 'data-step1-id', 'data-step1-swap',
+  'data-step2-canon', 'data-step2-winner', 'data-step3-example', 'data-step3-row', 'data-step3-group',
   'data-step4-scene', 'data-step4-cleanup'];
 
 const sample = `(() => {
