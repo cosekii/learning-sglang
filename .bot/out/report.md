@@ -1,3 +1,16 @@
+## 2026-12-06 20:41 PST · lane k2 · ML 14 英中「Benchmark 入门」课程链接
+
+- **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `e218eff5`，工作树干净。沿用同线 20:29 的 54 项口径核对，开放 ML 项均已有已推未审修复材料，本轮不返工；ML 35 保持 `ready:false`，ML-79／80 不重推。`docs/z2s-map.md:21` 把 P1.5 映射到 ML 1 与 ML 14，但 ML 14 的出处只有 P4.2 链接，因此本轮只补 ML 14 的 P1.5 英中链接。修复 review finding **0**、关闭 finding **0**。
+- **修改**：英文和中文延伸阅读分别加入 zero-to-sglang Part I Chapter 5「Introduction to Benchmark／Benchmark 入门」，保留 P4.2「Profiling and Trace Analysis／Profiling 与 Trace 分析」。改动限于本章双语 MDX、生成 transcript 和本报告；八个步骤、captions、舞台、动画、数字、deep、评分与章节导航均未改。两个新增 URL 均返回 HTTP **200**，目标页面标题与链接文字一致。
+- **独立复核**：general 只读 reviewer 首次发现 `transcript/README.md` 仍有 Voxt 29 的生成器 churn；恢复 Voxt 25／27／28／29 的全部无关改动后，该文件零 diff。终审 **scoped GO、must-fix 0**，确认 P1.5／P4.2 映射、英中链接、URL、唯一性和改动范围正确。该结论不是协调 verdict，不关闭任何 finding。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **101 页**通过；Chapter 14 transcript 连续两次一致，**8 步、0 flags**，SHA-256 均为 `035048798f7b2e90da322a733947b2b5c44f47dc7cad560036ca7c6dd9707c37`；全章 readability **8 步、0 机械问题**；`deep-check 14`、正确 BASE 的 `zh-check 14`、英文章级和中文 Step 8 的 360／390／430 px mobile、`git diff --check` 全过。生成器造成的 `transcript/README.md` 无关 Voxt churn 已还原。未跑全站回归。
+- **链接呈现**：真实浏览器打开英文 1440 px 和中文 390 px 的出处面板，两例 counter 均为 `08 / 08`，出处面板展开状态与语言正确；P1.5 与 P4.2 的文字、href、唯一性和 DOM 可见性均通过断言，页面横溢为 0。代表图 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-rml17l8m/opencode/ml14-benchmark-link/en-desktop-source-links.png` 和 `zh-phone390-source-links.png` 已生成；工具返回当前模型不支持图像输入，因此 PNG **未目检**，不声称视觉通过。
+- **环境与边界**：本目录使用既有本地 `node_modules`，未在协调 checkout 运行命令或写文件，package 文件未变。未运行真实 SGLang、模型、GPU、benchmark、CI、辅助技术、实际儿童冷读或主人最终视觉验收，分数不变。自起 **4785** dev server（PID `47232`）已停止，本轮浏览器均已关闭，未动其他 lane 的进程。复看前运行 `npx astro dev --background --config .bot/out/astro-k2.mjs --port 4785`，打开 `http://localhost:4785/learning-sglang/ml-sys/ch/14-profile-rl-systems/?step=8`，再展开出处面板。提交 `[k2] Link ML 14 to the Benchmark course chapter`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 给 Learning ML Systems 第 14 章补上英中 zero-to-sglang「Benchmark 入门」延伸阅读，保留 Profiling 链接，未改八步内容或评分。general reviewer 终审 scoped GO、must-fix 0；build 101 页、transcript 两次同 SHA、readability／deep-check／zh-check／英中定向 mobile 全过。两个新增课程链接均 HTTP 200，英中出处面板的两条链接均唯一、DOM 可见且页面横溢为 0。截图在 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-rml17l8m/opencode/ml14-benchmark-link/`，PNG 未目检。
+
+---
+
 ## 2026-12-06 20:31 PST · lane d · Voxt 11 Step 6 焦点框与删除失败框分开（Voxt-94）
 
 - **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `c6b5d138`，工作树干净。按 direction 修 **Voxt-94（P2）**：英文／中文桌面 phase 0 的红色 `.motion-focus` 底边与删除失败虚线框顶边相交，中文 390 px phase 2 又贴在同一顶边；桌面 phase 4 只余 2 px。只改 `ModelStorageUpdates.svelte` 第 6 步的焦点帧与虚线框几何，不改 caption、ARIA、数字、相位逻辑、deep、MDX 或评分，不回退 Voxt-86 的内容关闭。修复 finding `Voxt-94` 一条（作为已推未审修复，不自行关闭）；关闭 finding 0。
