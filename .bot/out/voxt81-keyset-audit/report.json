@@ -23,18 +23,28 @@
     "openingMillis",
     "mainLanguage"
   ],
+  "wrongType": "\"false\"",
   "sourceProblems": [],
   "controls": {
+    "cleanResetPasses": true,
     "missingKeyCaught": true,
     "valueDriftCaught": true,
-    "cleanPasses": true
+    "wrongTypeCaught": true
   },
   "failures": 0,
   "results": [
     {
       "view": "en-1440",
-      "phase": 5,
-      "page": {
+      "input": {
+        "keepHistory": "false",
+        "keepAudio": "true",
+        "scale": "1.1",
+        "windowTransparency": "8",
+        "openingMillis": "3000",
+        "mainLanguage": "\"zh\""
+      },
+      "currentPhase": 5,
+      "current": {
         "keepHistory": "\"false\"",
         "keepAudio": "true",
         "scale": "1.1",
@@ -55,8 +65,16 @@
     },
     {
       "view": "zh-1440",
-      "phase": 5,
-      "page": {
+      "input": {
+        "keepHistory": "false",
+        "keepAudio": "true",
+        "scale": "1.1",
+        "windowTransparency": "8",
+        "openingMillis": "3000",
+        "mainLanguage": "\"zh\""
+      },
+      "currentPhase": 5,
+      "current": {
         "keepHistory": "\"false\"",
         "keepAudio": "true",
         "scale": "1.1",
@@ -77,8 +95,16 @@
     },
     {
       "view": "en-390",
-      "phase": 5,
-      "page": {
+      "input": {
+        "keepHistory": "false",
+        "keepAudio": "true",
+        "scale": "1.1",
+        "windowTransparency": "8",
+        "openingMillis": "3000",
+        "mainLanguage": "\"zh\""
+      },
+      "currentPhase": 5,
+      "current": {
         "keepHistory": "\"false\"",
         "keepAudio": "true",
         "scale": "1.1",
@@ -99,8 +125,16 @@
     },
     {
       "view": "zh-390",
-      "phase": 5,
-      "page": {
+      "input": {
+        "keepHistory": "false",
+        "keepAudio": "true",
+        "scale": "1.1",
+        "windowTransparency": "8",
+        "openingMillis": "3000",
+        "mainLanguage": "\"zh\""
+      },
+      "currentPhase": 5,
+      "current": {
         "keepHistory": "\"false\"",
         "keepAudio": "true",
         "scale": "1.1",

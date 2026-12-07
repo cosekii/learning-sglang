@@ -1,0 +1,198 @@
+{
+  "step": 5,
+  "failures": 0,
+  "cases": [
+    {
+      "view": "en-1440",
+      "lang": "en",
+      "width": 1440,
+      "entry": "direct",
+      "counter": 5,
+      "stateA": {
+        "phase": 5,
+        "logging": "text logging off (default): logs keep lengths, not words",
+        "exceptionLine": true,
+        "bytes200": true
+      },
+      "stateB": {
+        "phase": 6,
+        "logging": "text logging ON: logs can hold your words",
+        "exceptionLine": true,
+        "bytes200": true
+      },
+      "changes": [
+        {
+          "object": "logging line",
+          "from": "text logging off (default): logs keep lengths, not words",
+          "to": "text logging ON: logs can hold your words"
+        },
+        {
+          "object": "exception line",
+          "from": true,
+          "to": true
+        }
+      ],
+      "problems": []
+    },
+    {
+      "view": "en-1440",
+      "lang": "en",
+      "width": 1440,
+      "entry": "previous",
+      "counter": 5,
+      "stateA": {
+        "phase": 5,
+        "logging": "text logging off (default): logs keep lengths, not words",
+        "exceptionLine": true,
+        "bytes200": true
+      },
+      "stateB": {
+        "phase": 6,
+        "logging": "text logging ON: logs can hold your words",
+        "exceptionLine": true,
+        "bytes200": true
+      },
+      "changes": [
+        {
+          "object": "logging line",
+          "from": "text logging off (default): logs keep lengths, not words",
+          "to": "text logging ON: logs can hold your words"
+        },
+        {
+          "object": "exception line",
+          "from": true,
+          "to": true
+        }
+      ],
+      "problems": []
+    },
+    {
+      "view": "zh-1440",
+      "lang": "zh",
+      "width": 1440,
+      "entry": "direct",
+      "counter": 5,
+      "stateA": {
+        "phase": 5,
+        "logging": "文字记录关（默认）：日志只记长度，不记文字",
+        "exceptionLine": true,
+        "bytes200": true
+      },
+      "stateB": {
+        "phase": 6,
+        "logging": "文字记录打开：日志可能带上你的话",
+        "exceptionLine": true,
+        "bytes200": true
+      },
+      "changes": [
+        {
+          "object": "logging line",
+          "from": "文字记录关（默认）：日志只记长度，不记文字",
+          "to": "文字记录打开：日志可能带上你的话"
+        },
+        {
+          "object": "exception line",
+          "from": true,
+          "to": true
+        }
+      ],
+      "problems": []
+    },
+    {
+      "view": "zh-1440",
+      "lang": "zh",
+      "width": 1440,
+      "entry": "previous",
+      "counter": 5,
+      "stateA": {
+        "phase": 5,
+        "logging": "文字记录关（默认）：日志只记长度，不记文字",
+        "exceptionLine": true,
+        "bytes200": true
+      },
+      "stateB": {
+        "phase": 6,
+        "logging": "文字记录打开：日志可能带上你的话",
+        "exceptionLine": true,
+        "bytes200": true
+      },
+      "changes": [
+        {
+          "object": "logging line",
+          "from": "文字记录关（默认）：日志只记长度，不记文字",
+          "to": "文字记录打开：日志可能带上你的话"
+        },
+        {
+          "object": "exception line",
+          "from": true,
+          "to": true
+        }
+      ],
+      "problems": []
+    },
+    {
+      "view": "zh-390",
+      "lang": "zh",
+      "width": 390,
+      "entry": "direct",
+      "counter": 5,
+      "stateA": {
+        "phase": 5,
+        "logging": "文字记录关：只记长度，不记文字",
+        "exceptionLine": true,
+        "bytes200": true
+      },
+      "stateB": {
+        "phase": 6,
+        "logging": "文字记录打开：日志可能带上你的话",
+        "exceptionLine": true,
+        "bytes200": true
+      },
+      "changes": [
+        {
+          "object": "logging line",
+          "from": "文字记录关：只记长度，不记文字",
+          "to": "文字记录打开：日志可能带上你的话"
+        },
+        {
+          "object": "exception line",
+          "from": true,
+          "to": true
+        }
+      ],
+      "problems": []
+    },
+    {
+      "view": "zh-390",
+      "lang": "zh",
+      "width": 390,
+      "entry": "previous",
+      "counter": 5,
+      "stateA": {
+        "phase": 5,
+        "logging": "文字记录关：只记长度，不记文字",
+        "exceptionLine": true,
+        "bytes200": true
+      },
+      "stateB": {
+        "phase": 6,
+        "logging": "文字记录打开：日志可能带上你的话",
+        "exceptionLine": true,
+        "bytes200": true
+      },
+      "changes": [
+        {
+          "object": "logging line",
+          "from": "文字记录关：只记长度，不记文字",
+          "to": "文字记录打开：日志可能带上你的话"
+        },
+        {
+          "object": "exception line",
+          "from": true,
+          "to": true
+        }
+      ],
+      "problems": []
+    }
+  ]
+}

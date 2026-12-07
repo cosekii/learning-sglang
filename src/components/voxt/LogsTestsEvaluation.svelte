@@ -90,8 +90,8 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [700, 660, 640, 560, 700, 780, 680] : [470, 460, 470, 430, 520, 530, 530])[step]);
-  const LP_PHONE = [664, 624, 604, 528, 664, 744, 20];
+  const H = $derived((phone ? [700, 660, 640, 560, 740, 780, 680] : [470, 460, 470, 430, 560, 530, 530])[step]);
+  const LP_PHONE = [664, 624, 604, 528, 704, 744, 20];
 
   const PHASE_COUNTS = [6, 6, 5, 8, 7, 6, 6];
   const PHASE_MS = 900;
@@ -120,7 +120,7 @@
     [{ x: 13, y: 60, w: 274, h: 330 }, { x: 13, y: 60, w: 274, h: 330 }, { x: 13, y: 60, w: 274, h: 330 }, { x: 13, y: 406, w: 274, h: 90 }, { x: 13, y: 406, w: 274, h: 90 }, { x: 13, y: 512, w: 274, h: 90 }],
     [{ x: 13, y: 60, w: 274, h: 190 }, { x: 13, y: 266, w: 274, h: 50 }, { x: 13, y: 352, w: 274, h: 120 }, { x: 13, y: 352, w: 274, h: 120 }, { x: 13, y: 490, w: 274, h: 90 }],
     [{ x: 13, y: 60, w: 274, h: 70 }, { x: 13, y: 146, w: 274, h: 54 }, { x: 13, y: 208, w: 274, h: 54 }, { x: 13, y: 270, w: 274, h: 54 }, { x: 13, y: 332, w: 274, h: 54 }, { x: 13, y: 398, w: 274, h: 44 }, { x: 13, y: 446, w: 274, h: 40 }, { x: 13, y: 492, w: 274, h: 40 }],
-    [{ x: 13, y: 60, w: 274, h: 130 }, { x: 13, y: 206, w: 274, h: 40 }, { x: 13, y: 262, w: 274, h: 90 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 504, w: 274, h: 140 }, { x: 13, y: 504, w: 274, h: 140 }],
+    [{ x: 13, y: 60, w: 274, h: 130 }, { x: 13, y: 206, w: 274, h: 40 }, { x: 13, y: 262, w: 274, h: 90 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 504, w: 274, h: 180 }, { x: 13, y: 504, w: 274, h: 180 }],
     [{ x: 13, y: 60, w: 274, h: 340 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 440, w: 274, h: 190 }, { x: 13, y: 646, w: 274, h: 80 }],
     [{ x: 13, y: 450, w: 274, h: 40 }, { x: 13, y: 84, w: 274, h: 410 }, { x: 13, y: 178, w: 274, h: 316 }, { x: 13, y: 272, w: 274, h: 222 }, { x: 13, y: 366, w: 274, h: 152 }, { x: 13, y: 456, w: 274, h: 200 }],
   ] : [
@@ -128,7 +128,7 @@
     [{ x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 20, y: 336, w: 680, h: 96 }],
     [{ x: 20, y: 66, w: 680, h: 130 }, { x: 20, y: 212, w: 680, h: 56 }, { x: 20, y: 284, w: 680, h: 108 }, { x: 20, y: 284, w: 680, h: 108 }, { x: 20, y: 390, w: 680, h: 46 }],
     [{ x: 20, y: 66, w: 680, h: 54 }, { x: 20, y: 136, w: 330, h: 78 }, { x: 370, y: 136, w: 330, h: 78 }, { x: 20, y: 222, w: 330, h: 78 }, { x: 370, y: 222, w: 330, h: 78 }, { x: 20, y: 312, w: 680, h: 32 }, { x: 20, y: 338, w: 680, h: 32 }, { x: 20, y: 362, w: 680, h: 32 }],
-    [{ x: 20, y: 66, w: 680, h: 104 }, { x: 20, y: 186, w: 680, h: 34 }, { x: 20, y: 230, w: 680, h: 70 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 394, w: 680, h: 100 }, { x: 20, y: 394, w: 680, h: 100 }],
+    [{ x: 20, y: 66, w: 680, h: 104 }, { x: 20, y: 186, w: 680, h: 34 }, { x: 20, y: 230, w: 680, h: 70 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 394, w: 680, h: 140 }, { x: 20, y: 394, w: 680, h: 140 }],
     [{ x: 30, y: 96, w: 660, h: 130 }, { x: 30, y: 96, w: 660, h: 160 }, { x: 30, y: 96, w: 660, h: 190 }, { x: 30, y: 96, w: 660, h: 190 }, { x: 20, y: 296, w: 680, h: 110 }, { x: 20, y: 422, w: 680, h: 60 }],
     [{ x: 20, y: 320, w: 680, h: 30 }, { x: 20, y: 74, w: 680, h: 272 }, { x: 20, y: 134, w: 680, h: 212 }, { x: 20, y: 194, w: 680, h: 152 }, { x: 20, y: 254, w: 680, h: 120 }, { x: 20, y: 320, w: 680, h: 130 }],
   ])[s];  const frames = $derived(motionFrames(phone, step));
@@ -408,7 +408,7 @@
           <text x="40" y="162" class="mono">2026-11-28 09:15:02.113 INFO app · session A started</text>
         {/if}
         {#if phase >= 1}
-          <text x={W / 2} y={phone ? 224 : 204} text-anchor="middle" class="detail">{t(`the newest ${VOXT_LOG_RING_LINES} lines stay in memory — older ones roll off`, `最新 ${VOXT_LOG_RING_LINES} 行留在内存 —— 更老的滚出去`)}</text>
+          <text x={W / 2} y={phone ? 224 : 204} text-anchor="middle" class="detail">{t(phone ? `newest ${VOXT_LOG_RING_LINES} lines stay; older roll off` : `the newest ${VOXT_LOG_RING_LINES} lines stay in memory — older ones roll off`, phone ? `最新 ${VOXT_LOG_RING_LINES} 行留着；更老的滚出去` : `最新 ${VOXT_LOG_RING_LINES} 行留在内存 —— 更老的滚出去`)}</text>
         {/if}
         {#if phase >= 2}
           {#each ['voxtnew.log', 'voxtnew.log.1', 'voxtnew.log.2'] as name, i}
@@ -431,18 +431,21 @@
           {/if}
         {/if}
         {#if phase >= 5}
-          <rect x={phone ? 13 : 20} y={phone ? 504 : 394} width={phone ? 274 : 680} height={phone ? 140 : 100} rx="10" fill={phase >= 6 ? 'var(--eos-soft)' : 'var(--bg)'} stroke={phase >= 6 ? 'var(--eos)' : 'var(--accent)'} stroke-width="1.5" style="transition: fill 0.3s, stroke 0.3s" />
+          <rect x={phone ? 13 : 20} y={phone ? 504 : 394} width={phone ? 274 : 680} height={phone ? 180 : 140} rx="10" fill={phase >= 6 ? 'var(--eos-soft)' : 'var(--bg)'} stroke={phase >= 6 ? 'var(--eos)' : 'var(--accent)'} stroke-width="1.5" style="transition: fill 0.3s, stroke 0.3s" />
           <text x={phone ? 30 : 40} y={phone ? 530 : 420} class="label blue">{t('REPORT A BUG → a diagnostics .zip', '报告问题 → 一个诊断 .zip')}</text>
           {#if phone}
             <text x="30" y="556" class="detail">{t('diagnostics.txt · no words you said', 'diagnostics.txt · 没有你说的话')}</text>
-            <text x="30" y="580" class="detail" fill={phase >= 6 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 6 ? t('text logging ON: logs can hold your words', '文字记录打开：日志可能带上你的话') : t('text logging off: lengths, not words', '文字记录关：只记长度，不记文字')}</text>
-            <text x="30" y="604" class="detail">{t('settings.json · may hold text you saved', 'settings.json · 可能存着你写过的文字')}</text>
-            <text x="30" y="628" class="detail">{t(`diagnostics in issue cut to ${VOXT_ISSUE_BODY_MAX_BYTES} bytes`, `issue 里的诊断裁到 ${VOXT_ISSUE_BODY_MAX_BYTES} 字节`)}</text>
+            <text x="30" y="582" class="detail" fill={phase >= 6 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 6 ? t('text logging ON: logs can hold your words', '文字记录打开：日志可能带上你的话') : t('text logging off: lengths, not words', '文字记录关：只记长度，不记文字')}</text>
+            <text x="30" y="608" class="detail" style="fill: var(--eos)">{t('exception: a malformed text frame', '例外：异常文本帧')}</text>
+            <text x="30" y="628" class="detail" style="fill: var(--eos)">{t('can keep up to 200 B in a warning', '最多留 200 字节在警告行')}</text>
+            <text x="30" y="650" class="detail">{t('settings.json · may hold text you saved', 'settings.json · 可能存着你写过的文字')}</text>
+            <text x="30" y="672" class="detail">{t(`diagnostics in issue cut to ${VOXT_ISSUE_BODY_MAX_BYTES} bytes`, `issue 里的诊断裁到 ${VOXT_ISSUE_BODY_MAX_BYTES} 字节`)}</text>
           {:else}
             <text x="40" y="440" class="detail">{t('diagnostics.txt · no words you said', 'diagnostics.txt · 没有你说的话')}</text>
             <text x="680" y="440" text-anchor="end" class="detail">{t(`diagnostics in issue cut to ${VOXT_ISSUE_BODY_MAX_BYTES} bytes`, `issue 里的诊断裁到 ${VOXT_ISSUE_BODY_MAX_BYTES} 字节`)}</text>
             <text x="40" y="462" class="detail" fill={phase >= 6 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 6 ? t('text logging ON: logs can hold your words', '文字记录打开：日志可能带上你的话') : t('text logging off (default): logs keep lengths, not words', '文字记录关（默认）：日志只记长度，不记文字')}</text>
-            <text x="40" y="484" class="detail">{t('settings.json · may hold text you saved', 'settings.json · 可能存着你写过的文字')}</text>
+            <text x="40" y="484" class="detail" style="fill: var(--eos)">{t('logs · exception: a malformed text frame can leave up to 200 B of its text in a warning line', '日志 · 例外：异常文本帧最多可把 200 字节文字留在一条警告行里')}</text>
+            <text x="40" y="506" class="detail">{t('settings.json · may hold text you saved', 'settings.json · 可能存着你写过的文字')}</text>
           {/if}
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: logs.go; settings_about_controller.go.', '出处：logs.go；settings_about_controller.go。')}</text>

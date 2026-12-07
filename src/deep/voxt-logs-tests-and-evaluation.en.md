@@ -97,7 +97,7 @@ Where the app writes down what it did — and what it never writes down.
 - The newest 2,000 lines stay in memory; older ones roll off.
 - Three files — `voxtnew.log`, `.1`, `.2` — each capped at 5 MB, two old ones kept.
 - An Authorization line lands whole, and the strike then lands on it: keys, tokens and passwords never reach the diary; normal result lines carry recognized or generated text only when text logging is on. A malformed provider text frame can still log up to 200 bytes (see below).
-- REPORT A BUG packs a diagnostics .zip: diagnostics.txt (no words you said) plus settings.json and the logs. The logs keep lengths and timings while text logging is off (the default); the last phase turns it on, and the logs can then carry your words. settings.json is the other path: it serializes the saved settings, which can include the speech context, dictionary notes or a recognition prompt, so the zip can hold user text even with logging off.
+- REPORT A BUG packs a diagnostics .zip: diagnostics.txt (no words you said) plus settings.json and the logs. The logs keep lengths and timings while text logging is off (the default), except the malformed-frame warning that can still carry up to 200 B; the last phase turns it on, and the logs can then carry your words. settings.json is the other path: it serializes the saved settings, which can include the speech context, dictionary notes or a recognition prompt, so the zip can hold user text even with logging off.
 
 ### The diary, in code
 

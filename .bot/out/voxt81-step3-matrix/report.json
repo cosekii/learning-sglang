@@ -1,0 +1,246 @@
+{
+  "step": 3,
+  "failures": 0,
+  "cases": [
+    {
+      "view": "en-1440",
+      "lang": "en",
+      "width": 1440,
+      "entry": "direct",
+      "startedAt": null,
+      "counter": 3,
+      "stateA": {
+        "phase": 2,
+        "badSlot": "keepHistory: \"false\"",
+        "resetRows": 0,
+        "badSlotFill": "rgb(28, 27, 25)",
+        "warnRect": "rgb(253, 216, 216)"
+      },
+      "stateB": {
+        "phase": 5,
+        "resetRows": 6,
+        "windowTransparency": "8",
+        "saveNote": true
+      },
+      "changes": [
+        {
+          "object": "reset page (#sp-defaults)",
+          "from": "0 rows",
+          "to": "6 rows"
+        },
+        {
+          "object": "wrong-type keepHistory",
+          "from": "keepHistory: \"false\"",
+          "to": "keepHistory: \"false\"",
+          "fill": "rgb(28, 27, 25)"
+        },
+        {
+          "object": "loss note",
+          "from": false,
+          "to": true
+        }
+      ],
+      "problems": []
+    },
+    {
+      "view": "en-1440",
+      "lang": "en",
+      "width": 1440,
+      "entry": "previous",
+      "startedAt": 1,
+      "counter": 3,
+      "stateA": {
+        "phase": 2,
+        "badSlot": "keepHistory: \"false\"",
+        "resetRows": 0,
+        "badSlotFill": "rgb(28, 27, 25)",
+        "warnRect": "rgb(253, 216, 216)"
+      },
+      "stateB": {
+        "phase": 5,
+        "resetRows": 6,
+        "windowTransparency": "8",
+        "saveNote": true
+      },
+      "changes": [
+        {
+          "object": "reset page (#sp-defaults)",
+          "from": "0 rows",
+          "to": "6 rows"
+        },
+        {
+          "object": "wrong-type keepHistory",
+          "from": "keepHistory: \"false\"",
+          "to": "keepHistory: \"false\"",
+          "fill": "rgb(28, 27, 25)"
+        },
+        {
+          "object": "loss note",
+          "from": false,
+          "to": true
+        }
+      ],
+      "problems": []
+    },
+    {
+      "view": "zh-1440",
+      "lang": "zh",
+      "width": 1440,
+      "entry": "direct",
+      "startedAt": null,
+      "counter": 3,
+      "stateA": {
+        "phase": 2,
+        "badSlot": "keepHistory: \"false\"",
+        "resetRows": 0,
+        "badSlotFill": "rgb(28, 27, 25)",
+        "warnRect": "rgb(253, 216, 216)"
+      },
+      "stateB": {
+        "phase": 5,
+        "resetRows": 6,
+        "windowTransparency": "8",
+        "saveNote": true
+      },
+      "changes": [
+        {
+          "object": "reset page (#sp-defaults)",
+          "from": "0 rows",
+          "to": "6 rows"
+        },
+        {
+          "object": "wrong-type keepHistory",
+          "from": "keepHistory: \"false\"",
+          "to": "keepHistory: \"false\"",
+          "fill": "rgb(28, 27, 25)"
+        },
+        {
+          "object": "loss note",
+          "from": false,
+          "to": true
+        }
+      ],
+      "problems": []
+    },
+    {
+      "view": "zh-1440",
+      "lang": "zh",
+      "width": 1440,
+      "entry": "previous",
+      "startedAt": 1,
+      "counter": 3,
+      "stateA": {
+        "phase": 2,
+        "badSlot": "keepHistory: \"false\"",
+        "resetRows": 0,
+        "badSlotFill": "rgb(28, 27, 25)",
+        "warnRect": "rgb(253, 216, 216)"
+      },
+      "stateB": {
+        "phase": 5,
+        "resetRows": 6,
+        "windowTransparency": "8",
+        "saveNote": true
+      },
+      "changes": [
+        {
+          "object": "reset page (#sp-defaults)",
+          "from": "0 rows",
+          "to": "6 rows"
+        },
+        {
+          "object": "wrong-type keepHistory",
+          "from": "keepHistory: \"false\"",
+          "to": "keepHistory: \"false\"",
+          "fill": "rgb(28, 27, 25)"
+        },
+        {
+          "object": "loss note",
+          "from": false,
+          "to": true
+        }
+      ],
+      "problems": []
+    },
+    {
+      "view": "zh-390",
+      "lang": "zh",
+      "width": 390,
+      "entry": "direct",
+      "startedAt": null,
+      "counter": 3,
+      "stateA": {
+        "phase": 2,
+        "badSlot": "keepHistory: \"false\"",
+        "resetRows": 0,
+        "badSlotFill": "rgb(28, 27, 25)",
+        "warnRect": "rgb(253, 216, 216)"
+      },
+      "stateB": {
+        "phase": 5,
+        "resetRows": 6,
+        "windowTransparency": "8",
+        "saveNote": true
+      },
+      "changes": [
+        {
+          "object": "reset page (#sp-defaults)",
+          "from": "0 rows",
+          "to": "6 rows"
+        },
+        {
+          "object": "wrong-type keepHistory",
+          "from": "keepHistory: \"false\"",
+          "to": "keepHistory: \"false\"",
+          "fill": "rgb(28, 27, 25)"
+        },
+        {
+          "object": "loss note",
+          "from": false,
+          "to": true
+        }
+      ],
+      "problems": []
+    },
+    {
+      "view": "zh-390",
+      "lang": "zh",
+      "width": 390,
+      "entry": "previous",
+      "startedAt": 1,
+      "counter": 3,
+      "stateA": {
+        "phase": 2,
+        "badSlot": "keepHistory: \"false\"",
+        "resetRows": 0,
+        "badSlotFill": "rgb(28, 27, 25)",
+        "warnRect": "rgb(253, 216, 216)"
+      },
+      "stateB": {
+        "phase": 5,
+        "resetRows": 6,
+        "windowTransparency": "8",
+        "saveNote": true
+      },
+      "changes": [
+        {
+          "object": "reset page (#sp-defaults)",
+          "from": "0 rows",
+          "to": "6 rows"
+        },
+        {
+          "object": "wrong-type keepHistory",
+          "from": "keepHistory: \"false\"",
+          "to": "keepHistory: \"false\"",
+          "fill": "rgb(28, 27, 25)"
+        },
+        {
+          "object": "loss note",
+          "from": false,
+          "to": true
+        }
+      ],
+      "problems": []
+    }
+  ]
+}
