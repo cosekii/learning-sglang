@@ -18,6 +18,7 @@
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const fill = (tone: Tone) => tone === 'blue' ? 'var(--accent-soft)' : tone === 'orange' ? 'var(--gen-soft)' : 'var(--bg)';
   const stroke = (tone: Tone) => tone === 'blue' ? 'var(--accent)' : tone === 'orange' ? 'var(--gen)' : 'var(--line)';
+  const signed = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`;
   const steps: Step[] = [{
     caption: 'One rollout step ends when its slowest request ends. 80% of requests finish in the first 40% of the time.',
     captionZh: '一步 rollout 等到最慢的请求才结束。80% 的请求在前 40% 的时间里就完成了。',
@@ -257,7 +258,7 @@
       { en: 'code location: sglang_rollout.py (the event logger from Step 2)', zh: '代码位置：sglang_rollout.py（第 2 步的事件计时器）' },
       { en: 'inside trace ≠ whole run: profiler OFF, then compare reward + time for each run', zh: 'trace 内部 ≠ 整次运行：关闭 profiler，再比较 reward 和逐次时间' },
       { en: 'missing: actual trace files and per-run results — no speed claim', zh: '没有真实 trace 文件和逐次结果，就不能声称提速' },
-      { en: 'Next chapter: requests finish, so why does reserved memory keep growing?', zh: '下一章：请求都结束了，reserved 为什么还一直涨？' },
+      { en: 'Next: a real PR compares a local segment with the whole service', zh: '下一步：看一个真实 PR 怎样对照局部和整个服务' },
     ],
     mobile: {
       title: 'Compare the same window', titleZh: '比较同一窗口',
@@ -270,7 +271,42 @@
         { en: 'code: sglang_rollout.py', zh: '代码：sglang_rollout.py' },
         { en: 'profiler OFF → reward + time per run', zh: '关闭 profiler → reward + 逐次时间' },
         { en: 'no trace files or run results = no speed claim', zh: '没有文件和逐次结果，不能声称提速' },
-        { en: 'Next chapter: why does reserved keep growing?', zh: '下一章：reserved 为什么还涨？' },
+        { en: 'Next: one PR, local and whole-service results', zh: '下一步：一个 PR 的局部与整体结果' },
+      ],
+    },
+  }, {
+    caption: "In the author's selected trace, one removed fill cuts 16.7%. At concurrency 16 and 32, throughput gains stay near 1%.",
+    captionZh: '这段 trace 少一个 fill，局部降 16.7%。并发 16 和 32 吞吐增约 1%。',
+    title: 'Measure one segment and the whole service', titleZh: '局部与整个服务',
+    subtitle: 'operation cards are schematic · duration bars share one μs scale', subtitleZh: '操作卡是示意 · 时长条共用一把 μs 尺',
+    foot: 'Successful/total and null/∞ handling not reported; no local rerun.', footZh: '成功数／总数和 null／∞ 处理未报告；本章未重跑。',
+    legend: 'Orange = separate fill call · blue = alignment fills the extra slot · red = current', legendZh: '橙 = 独立 fill 调用 · 蓝 = alignment 仍填额外位置 · 红 = 当前',
+    phases: 5,
+    nodes: [
+      { title: 'ONE GPU SEGMENT', titleZh: '一小段 GPU 工作', result: `${N.PROFILE_PR_BEFORE_US.toFixed(3)} → ${N.PROFILE_PR_AFTER_US.toFixed(3)} μs`, resultZh: `${N.PROFILE_PR_BEFORE_US.toFixed(3)} → ${N.PROFILE_PR_AFTER_US.toFixed(3)} μs`, body: 'one less fill call · padding still happens', bodyZh: '少一次独立 fill · padding 仍会做', tone: 'plain' },
+      { title: 'WHOLE SERVICE', titleZh: '整个服务', result: 'output throughput', resultZh: '输出吞吐', body: 'c = requests served together', bodyZh: 'c = 同时服务的请求数', tone: 'plain' },
+    ],
+    formulas: [
+      { en: `${N.PROFILE_PR_BEFORE_US.toFixed(3)} − ${N.PROFILE_PR_AFTER_US.toFixed(3)} = ${N.PROFILE_PR_SAVED_US.toFixed(3)} μs; ${N.PROFILE_PR_SAVED_US.toFixed(3)} ÷ ${N.PROFILE_PR_BEFORE_US.toFixed(3)} = ${N.PROFILE_PR_LOCAL_PERCENT.toFixed(1)}%`, zh: `${N.PROFILE_PR_BEFORE_US.toFixed(3)} − ${N.PROFILE_PR_AFTER_US.toFixed(3)} = ${N.PROFILE_PR_SAVED_US.toFixed(3)} μs；${N.PROFILE_PR_SAVED_US.toFixed(3)} ÷ ${N.PROFILE_PR_BEFORE_US.toFixed(3)} = ${N.PROFILE_PR_LOCAL_PERCENT.toFixed(1)}%` },
+      { en: 'selected path: buffer >4,096 elements; smaller buffers already padded inside alignment', zh: '本例路径：元素数 >4,096；更小的 buffer 早已在 alignment 内补格' },
+      { en: 'fill_ = separate GPU call · alignment = arrange slots and write the invalid ID', zh: 'fill_ = 独立 GPU 调用 · alignment = 排列位置并写入无效 ID' },
+      { en: 'reported setup: DeepSeek-R1 · TP8 · random in/out 1,000 · 5 warm-up', zh: '报告配置：DeepSeek-R1 · TP8 · 随机输入／输出 1,000 · 5 次 warm-up' },
+      { en: `c16: ${N.PROFILE_PR_BENCHMARK[2].pr.toFixed(3)} ÷ ${N.PROFILE_PR_BENCHMARK[2].main.toFixed(3)} − 1 = ${signed(N.PROFILE_PR_BENCHMARK[2].changePercent)}`, zh: `c16：${N.PROFILE_PR_BENCHMARK[2].pr.toFixed(3)} ÷ ${N.PROFILE_PR_BENCHMARK[2].main.toFixed(3)} − 1 = ${signed(N.PROFILE_PR_BENCHMARK[2].changePercent)}` },
+      { en: `c32: ${N.PROFILE_PR_BENCHMARK[3].pr.toFixed(3)} ÷ ${N.PROFILE_PR_BENCHMARK[3].main.toFixed(3)} − 1 = ${signed(N.PROFILE_PR_BENCHMARK[3].changePercent)}`, zh: `c32：${N.PROFILE_PR_BENCHMARK[3].pr.toFixed(3)} ÷ ${N.PROFILE_PR_BENCHMARK[3].main.toFixed(3)} − 1 = ${signed(N.PROFILE_PR_BENCHMARK[3].changePercent)}` },
+      { en: `prompts 5/20/80/160 · c1: ${signed(N.PROFILE_PR_BENCHMARK[0].changePercent)} · c4: ${signed(N.PROFILE_PR_BENCHMARK[1].changePercent)} · no repeated-run spread`, zh: `prompt 5/20/80/160 · c1：${signed(N.PROFILE_PR_BENCHMARK[0].changePercent)} · c4：${signed(N.PROFILE_PR_BENCHMARK[1].changePercent)} · 没有逐次波动` },
+      { en: 'Recap: find the slow tail, match the window, check required work, then compare local and end-to-end', zh: '回顾：找长尾，对齐窗口，确认必要工作仍做，再比较局部与端到端' },
+      { en: 'Next chapter: requests finish, so why does reserved memory keep growing?', zh: '下一章：请求都结束了，reserved 为什么还一直涨？' },
+    ],
+    mobile: {
+      title: 'Local → whole service', titleZh: '局部 → 整体',
+      subtitle: 'TP8 · in/out 1,000 · 5 warm-up · schematic', subtitleZh: 'TP8 · 输入／输出 1,000 · 5 次 warm-up · 示意',
+      foot: 'prompts 5/20/80/160 · success/null + spread unreported', footZh: 'prompt 5/20/80/160 · 成功数、null 与波动未报告',
+      legend: 'Orange = fill_ · blue = alignment', legendZh: '橙 = fill_ · 蓝 = alignment',
+      formulas: [
+        { en: `${N.PROFILE_PR_BEFORE_US.toFixed(3)}→${N.PROFILE_PR_AFTER_US.toFixed(3)} μs · ${N.PROFILE_PR_SAVED_US.toFixed(3)}÷${N.PROFILE_PR_BEFORE_US.toFixed(3)}=${N.PROFILE_PR_LOCAL_PERCENT.toFixed(1)}%`, zh: `${N.PROFILE_PR_BEFORE_US.toFixed(3)}→${N.PROFILE_PR_AFTER_US.toFixed(3)} μs · ${N.PROFILE_PR_SAVED_US.toFixed(3)}÷${N.PROFILE_PR_BEFORE_US.toFixed(3)}=${N.PROFILE_PR_LOCAL_PERCENT.toFixed(1)}%` },
+        { en: `c16: ${signed(N.PROFILE_PR_BENCHMARK[2].changePercent)} · c32: ${signed(N.PROFILE_PR_BENCHMARK[3].changePercent)}`, zh: `c16：${signed(N.PROFILE_PR_BENCHMARK[2].changePercent)} · c32：${signed(N.PROFILE_PR_BENCHMARK[3].changePercent)}` },
+        { en: `c1: ${signed(N.PROFILE_PR_BENCHMARK[0].changePercent)} · c4: ${signed(N.PROFILE_PR_BENCHMARK[1].changePercent)} · spread unreported`, zh: `c1：${signed(N.PROFILE_PR_BENCHMARK[0].changePercent)} · c4：${signed(N.PROFILE_PR_BENCHMARK[1].changePercent)} · 波动未报告` },
+        { en: 'Next: why does reserved memory grow?', zh: '下一章：reserved 为什么还涨？' },
       ],
     },
   }];
@@ -309,7 +345,7 @@
       phase = 0;
       for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * 1400));
       const ms = count * 1400 + 4500;
-      if (s < 6) {
+      if (s < 6 || s === 8) {
         timers.push(setTimeout(run, ms));
         nextLap(ms);
       }
@@ -320,22 +356,27 @@
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
   const start = 80;
-  const phoneStride = $derived(step >= 6 ? 166 : step === 4 ? 156 : 136);
-  const phoneCardH = $derived(step >= 6 ? 150 : step === 4 ? 140 : 120);
+  const phoneStride = $derived(step === 8 ? 150 : step >= 6 ? 166 : step === 4 ? 156 : 136);
+  const phoneCardH = $derived(step === 8 ? 140 : step >= 6 ? 150 : step === 4 ? 140 : 120);
   const formulas = $derived(phone && cur.mobile?.formulas ? cur.mobile.formulas : cur.formulas);
-  const formulaStart = 315;
+  const formulaStart = $derived(step === 8 ? 335 : 315);
   const phoneFormulaStart = $derived(start + cur.nodes.length * phoneStride + 10);
   const legendY = $derived(phone ? phoneFormulaStart + (formulas.length - 1) * 27 + 30 : formulaStart + (cur.formulas.length - 1) * 29 + 45);
-  const H = $derived(phone ? legendY + 55 : Math.max(500, legendY + 55));
+  const H = $derived(phone && step === 8 ? 332 : phone ? legendY + 55 : Math.max(500, legendY + 55));
   const nodeW = (count: number) => count === 2 ? 260 : 200;
   const nodeX = (i: number, count: number) => count === 2 ? 65 + i * 330 : 35 + i * 225;
   const finalPhase = $derived(cur.phases ?? cur.nodes.length);
-  const shown = (i: number) => step === 4 ? i === 0 || phase >= 1 : cur.compare || (step === 6 ? i === 0 || (i === 1 && phase >= 1) || (i === 2 && phase >= 4) : step === 7 ? i <= Math.min(phase, 2) : i <= phase);
-  const currentNode = (i: number) => step === 4 ? (phase === 0 ? i === 0 : i === 1) : step === 6 ? (phase === 0 ? i === 0 : phase < 4 ? i === 1 : i === 2) : step === 7 ? i === Math.min(phase, 2) : phase === i;
+  const shown = (i: number) => step === 4 ? i === 0 || phase >= 1 : step === 8 ? i === 0 || (i === 1 && phase >= 2) : cur.compare || (step === 6 ? i === 0 || (i === 1 && phase >= 1) || (i === 2 && phase >= 4) : step === 7 ? i <= Math.min(phase, 2) : i <= phase);
+  const currentNode = (i: number) => step === 4 ? (phase === 0 ? i === 0 : i === 1) : step === 8 ? i === (phase < 2 ? 0 : 1) : step === 6 ? (phase === 0 ? i === 0 : phase < 4 ? i === 1 : i === 2) : step === 7 ? i === Math.min(phase, 2) : phase === i;
   const resultFor = (node: Node, i: number) => {
     if (step === 4 && i === 1) {
       if (phase === 0) return t('not run yet', '还没运行');
       if (phase === 1) return t('one change: length cap', '只改长度上限');
+    }
+    if (step === 8 && i === 0 && phase === 0) return t(`before: ${N.PROFILE_PR_BEFORE_US.toFixed(3)} μs`, `修改前：${N.PROFILE_PR_BEFORE_US.toFixed(3)} μs`);
+    if (step === 8 && i === 1) {
+      if (phase < 2) return t('not compared yet', '还没对照');
+      return t(`c16 ${signed(N.PROFILE_PR_BENCHMARK[2].changePercent)} · c32 ${signed(N.PROFILE_PR_BENCHMARK[3].changePercent)}`, `c16 ${signed(N.PROFILE_PR_BENCHMARK[2].changePercent)} · c32 ${signed(N.PROFILE_PR_BENCHMARK[3].changePercent)}`);
     }
     return t(node.result, node.resultZh);
   };
@@ -343,6 +384,11 @@
     if (step === 4 && i === 1) {
       if (phase === 0) return t('the cap change comes next', '下一步才改上限');
       if (phase === 1) return t('then compare reward and step time', '再看 reward 和每步时间');
+    }
+    if (step === 8 && i === 1 && phase < 2) return t('benchmark rows come next', '接下来才看 benchmark 行');
+    if (step === 8) {
+      if (i === 0 && !phone) return t('example: [0,1,2] + invalid 3 → [0,1,2,3]', '例子：[0,1,2] + 无效 3 → [0,1,2,3]');
+      return '';
     }
     return t(node.body, node.bodyZh);
   };
@@ -489,18 +535,95 @@
       <rect x={x + 12} y={y + 110} width={w - 24} height="18" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
       <text data-trace="final" x={x + w / 2} y={y + 123} text-anchor="middle" class="recordtext">{t('profiler OFF + reward', '关闭 profiler + reward')}</text>
     {/if}
+  {:else if step === 8}
+    {#if i === 0}
+      <text x={x + 12} y={y + 68} class="tiny strong">{t('BEFORE', '修改前')}</text>
+      <rect x={x + 65} y={y + 56} width="48" height="18" rx="4" fill={fill('orange')} stroke={stroke('orange')} />
+      <text x={x + 89} y={y + 69} text-anchor="middle" class="celltext">fill_</text>
+      <rect x={x + 118} y={y + 56} width="92" height="18" rx="4" fill={fill('blue')} stroke={stroke('blue')} />
+      <text x={x + 164} y={y + 69} text-anchor="middle" class="celltext">alignment</text>
+      <rect data-before-duration-bar x={x + 12} y={y + 80} width={w - 24} height="10" rx="3" fill={fill('plain')} stroke={stroke('plain')} />
+      <text x={x + w - 16} y={y + 88} text-anchor="end" class="tiny">{N.PROFILE_PR_BEFORE_US.toFixed(3)} μs</text>
+      <text x={x + 12} y={y + 108} class="tiny strong">{t('AFTER', '修改后')}</text>
+      {#if phase >= 1}
+        <g data-trace-after>
+          <rect x={x + 65} y={y + 96} width="48" height="18" rx="4" fill="none" stroke={stroke('orange')} stroke-dasharray="3 3" />
+          <text x={x + 89} y={y + 109} text-anchor="middle" class="celltext">{t('gone', '消失')}</text>
+          <rect x={x + 118} y={y + 96} width="108" height="18" rx="4" fill={fill('blue')} stroke={stroke('blue')} />
+          <text x={x + 172} y={y + 109} text-anchor="middle" class="celltext">align+pad</text>
+          <rect data-after-duration-bar x={x + 12} y={y + (phone ? 116 : 120)} width={(w - 24) * N.PROFILE_PR_AFTER_BAR_FRACTION} height="10" rx="3" fill={fill('plain')} stroke={stroke('plain')} />
+          <text data-after-duration x={x + w - 16} y={y + (phone ? 124 : 128)} text-anchor="end" class="tiny">{N.PROFILE_PR_AFTER_US.toFixed(3)} μs</text>
+        </g>
+      {/if}
+    {:else if phase < 2}
+      <text x={x + w / 2} y={y + 78} text-anchor="middle" class="tiny">{t('benchmark rows come after the local comparison', '局部对照后，再看 benchmark 行')}</text>
+    {:else}
+      <text x={x + 12} y={y + 72} class="tiny strong">{t('c = requests together', 'c = 同时服务的请求数')}</text>
+      <text x={x + 12} y={y + 92} class="tiny">{t('before→after token/s · change', '修改前→后 token/s · 变化')}</text>
+      {#each N.PROFILE_PR_BENCHMARK as row, j}
+        {#if phase >= j + 2}
+          <g data-benchmark-row={row.concurrency} in:fly={{ y: -4, duration: 250 }}>
+            <text x={x + 12} y={y + 114 + j * 20} class="celltext">c{row.concurrency}</text>
+            <text x={x + 52} y={y + 114 + j * 20} class="celltext">{row.main.toFixed(3)}→{row.pr.toFixed(3)}</text>
+            <text x={x + w - 12} y={y + 114 + j * 20} text-anchor="end" class="celltext">{signed(row.changePercent)}</text>
+          </g>
+        {/if}
+      {/each}
+    {/if}
   {/if}
   </g>
 {/snippet}
 
-<figure class="viz" class:profile-font-floor={step === 4 || step === 5} data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
+<figure class="viz" class:profile-font-floor={step === 4 || step === 5} class:profile-pr-font={step === 8} data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={aria}>
       <defs><marker id="profile-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--line)" /></marker></defs>
-      {#if !reduceMotion && step < 6}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} label={t('loops · red = current', '循环 · 红 = 当前')} />{/if}
+      {#if !reduceMotion && (step < 6 || step === 8)}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} label={step === 8 && phone ? t('loops', '循环') : t('loops · red = current', '循环 · 红 = 当前')} />{/if}
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobile?.title ?? cur.title, cur.mobile?.titleZh ?? cur.titleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 18 : 36} y="55" class="label">{phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh)}</text>
-      {#if phone}
+      {#if phone && step === 8}
+        <text x="18" y="75" class="tiny strong">{t('BEFORE · >4,096', '修改前 · >4,096')}</text>
+        <rect x="125" y="63" width="42" height="18" rx="4" fill={fill('orange')} stroke={stroke('orange')} />
+        <text x="146" y="76" text-anchor="middle" class="celltext">fill_</text>
+        <rect x="175" y="63" width="82" height="18" rx="4" fill={fill('blue')} stroke={stroke('blue')} />
+        <text x="216" y="76" text-anchor="middle" class="celltext">alignment</text>
+        <rect data-before-duration-bar x="18" y="83" width="264" height="4" rx="2" fill={fill('plain')} stroke={stroke('plain')} />
+        <text x="18" y="101" class="tiny strong">{t('AFTER', '修改后')}</text>
+        {#if phase >= 1}
+          <g data-trace-after>
+            <rect x="125" y="89" width="42" height="18" rx="4" fill="none" stroke={stroke('orange')} stroke-dasharray="3 3" />
+            <text x="146" y="102" text-anchor="middle" class="celltext">{t('gone', '消失')}</text>
+            <rect x="175" y="89" width="92" height="18" rx="4" fill={fill('blue')} stroke={stroke('blue')} />
+            <text x="221" y="102" text-anchor="middle" class="celltext">align+pad</text>
+            <rect data-after-duration-bar x="18" y="109" width={264 * N.PROFILE_PR_AFTER_BAR_FRACTION} height="4" rx="2" fill={fill('plain')} stroke={stroke('plain')} />
+          </g>
+        {/if}
+        <text x="150" y="129" text-anchor="middle" class="result">{phase === 0 ? t(`before: ${N.PROFILE_PR_BEFORE_US.toFixed(3)} μs`, `修改前：${N.PROFILE_PR_BEFORE_US.toFixed(3)} μs`) : t(`${N.PROFILE_PR_BEFORE_US.toFixed(3)}−${N.PROFILE_PR_AFTER_US.toFixed(3)}=${N.PROFILE_PR_SAVED_US.toFixed(3)} μs; ${N.PROFILE_PR_SAVED_US.toFixed(3)}÷${N.PROFILE_PR_BEFORE_US.toFixed(3)}=${N.PROFILE_PR_LOCAL_PERCENT.toFixed(1)}%`, `${N.PROFILE_PR_BEFORE_US.toFixed(3)}−${N.PROFILE_PR_AFTER_US.toFixed(3)}=${N.PROFILE_PR_SAVED_US.toFixed(3)} μs；${N.PROFILE_PR_SAVED_US.toFixed(3)}÷${N.PROFILE_PR_BEFORE_US.toFixed(3)}=${N.PROFILE_PR_LOCAL_PERCENT.toFixed(1)}%`)}</text>
+        <text x="150" y="143" text-anchor="middle" class="tiny">{t('example: 0,1,2 + invalid 3 → [0,1,2,3]', '例子：0、1、2 + 无效 3 → [0,1,2,3]')}</text>
+        <text x="150" y="157" text-anchor="middle" class="tiny">{t('>4,096 buffer elements · smaller: alignment pads inside', '元素数 >4,096 · 更小 buffer：alignment 内部补格')}</text>
+        <text x="150" y="171" text-anchor="middle" class="tiny">{t('fill_ = GPU call · alignment = arrange slots + invalid ID', 'fill_ = GPU 调用 · alignment = 排列位置 + 无效 ID')}</text>
+        {#if phase < 2}
+          <text x="150" y="193" text-anchor="middle" class="tiny">{t('benchmark rows come next', '接下来才看 benchmark 行')}</text>
+        {:else}
+          <text x="18" y="193" class="tiny strong">{t('c = requests together · before→after token/s', 'c = 同时服务请求数 · 修改前→后 token/s')}</text>
+          {#each N.PROFILE_PR_BENCHMARK as row, j}
+            {#if phase >= j + 2}
+              <g data-benchmark-row={row.concurrency} in:fly={{ y: -4, duration: 250 }}>
+                <text x="18" y={211 + j * 16} class="celltext">c{row.concurrency}</text>
+                <text x="64" y={211 + j * 16} class="celltext">{row.main.toFixed(3)}→{row.pr.toFixed(3)}</text>
+                <text x="282" y={211 + j * 16} text-anchor="end" class="celltext">{signed(row.changePercent)}</text>
+              </g>
+            {/if}
+          {/each}
+        {/if}
+        {#if phase >= 4}
+          <text x="150" y="276" text-anchor="middle" class="tiny">c16: {N.PROFILE_PR_BENCHMARK[2].pr.toFixed(3)}÷{N.PROFILE_PR_BENCHMARK[2].main.toFixed(3)}−1={signed(N.PROFILE_PR_BENCHMARK[2].changePercent)}</text>
+        {/if}
+        {#if phase >= 5}
+          <text x="150" y="292" text-anchor="middle" class="tiny">c32: {N.PROFILE_PR_BENCHMARK[3].pr.toFixed(3)}÷{N.PROFILE_PR_BENCHMARK[3].main.toFixed(3)}−1={signed(N.PROFILE_PR_BENCHMARK[3].changePercent)}</text>
+        {/if}
+        <text x="150" y="308" text-anchor="middle" class="small">{t('tail → same window → local+whole · Next: reserved?', '长尾 → 同窗口 → 局部＋整体 · 下一章：reserved？')}</text>
+      {:else if phone}
         {#each cur.nodes as node, i}
           {@const y = start + i * phoneStride}
           <g data-card={i} opacity={shown(i) ? 1 : 0.3} class="reveal">
@@ -519,11 +642,11 @@
           {@const w = nodeW(cur.nodes.length)}
           {@const x = nodeX(i, cur.nodes.length)}
           <g data-card={i} opacity={shown(i) ? 1 : 0.3} class="reveal">
-            <rect {x} y="105" width={w} height="160" rx="12" fill={fill(node.tone)} stroke={currentNode(i) ? 'var(--eos)' : stroke(node.tone)} stroke-width={currentNode(i) ? 3 : 1} />
+            <rect {x} y="105" width={w} height={step === 8 ? 180 : 160} rx="12" fill={fill(node.tone)} stroke={currentNode(i) ? 'var(--eos)' : stroke(node.tone)} stroke-width={currentNode(i) ? 3 : 1} />
             <text x={x + w / 2} y="129" text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
             <text x={x + w / 2} y="155" text-anchor="middle" class="result">{resultFor(node, i)}</text>
             {#if shown(i)}{@render mechanism(i, x, 105, w)}{/if}
-            <text x={x + w / 2} y="250" text-anchor="middle" class="small">{bodyFor(node, i)}</text>
+            <text x={x + w / 2} y={step === 8 ? 270 : 250} text-anchor="middle" class="small">{bodyFor(node, i)}</text>
             {#if cur.flow && i < cur.nodes.length - 1}<line x1={x + w} y1="185" x2={nodeX(i + 1, cur.nodes.length)} y2="185" stroke="var(--line)" stroke-width="2.5" marker-end="url(#profile-arrow)" />{/if}
           </g>
         {/each}
@@ -546,6 +669,7 @@
   .result { font-family: var(--mono); font-size: 14px; font-weight: 650; fill: var(--fg); }
   .reveal { transition: opacity 450ms; }
   @media (min-width: 601px) { .profile-font-floor :global(.tag), .profile-font-floor .celltext { font-size: 11px; } }
-  @media (max-width: 600px) { .title { font-size: 16px; } .label, .small { font-size: 12px; } .tiny { font-size: 10px; } .result { font-size: 12px; } }
+  @media (min-width: 601px) { .profile-pr-font .tiny, .profile-pr-font .celltext, .profile-pr-font :global(.footnote) { font-size: 13px; } }
+  @media (max-width: 600px) { .title { font-size: 16px; } .label, .small { font-size: 12px; } .tiny { font-size: 10px; } .result { font-size: 12px; } .profile-pr-font .celltext { font-size: 12px; } .profile-pr-font .canvas { max-width: 360px; margin-inline: auto; } }
   @media (prefers-reduced-motion: reduce) { .reveal { transition: none; } }
 </style>

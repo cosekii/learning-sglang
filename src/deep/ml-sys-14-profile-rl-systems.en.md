@@ -277,6 +277,64 @@ The comparison record has four checks:
 
 ### Next
 
-Even a well-controlled trace comparison measures time, not which tensor still holds memory. The next chapter starts with requests whose allocated memory returns to its baseline while reserved memory keeps growing, then asks who holds the extra pool memory.
+Step 9 gives the comparison a real PR. It connects a shorter local trace to all four end-to-end rows instead of claiming a speedup from this constructed plan.
 
 Sources: [zero-to-sglang Part IV Chapter 2: Profiling and Trace Analysis](https://zero-to-sglang.datawhale.cc/eng/part4/Chapter2_Profiling-and-Trace-Analysis.html), §§2.1–2.3; [Part I Chapter 5: Introduction to Benchmark](https://zero-to-sglang.datawhale.cc/eng/part1/Chapter5_Introduction_to_Benchmark.html), §§4–5. The window labels reuse [`profile.md:187-259`](https://github.com/cosekii/Awesome-ML-SYS-Tutorial/blob/d1f309b46f81a23e8b6ca0718c05bc897fafacf7/rlhf/verl/multi-turn/tool_examples/profile.md); the logger location is [`sglang_rollout.py`](https://raw.githubusercontent.com/PrinsYin/verl/f1c6ee60ae701789875b00616e45bd0ae5cb171c/verl/workers/rollout/sglang_rollout/sglang_rollout.py) at `PrinsYin/verl@f1c6ee60`.
+
+## Step 9 · Measure one segment and the whole service
+
+**One sentence.** PR #13587 removes a standalone padding fill from one GPU segment, and the author's end-to-end table shows the 16.7% local saving beside much smaller whole-service gains.
+
+### On the stage
+
+- This BEFORE/AFTER pair covers the old large-buffer branch above 4,096 elements. Smaller buffers already used alignment's internal padding.
+- **BEFORE** contains two operation cards. `fill_` is the separate GPU operation that writes an invalid ID into an unused slot. `alignment` is the existing operation that arranges token slots for expert computation.
+- **AFTER** appears next. The dashed `gone` card marks the removed standalone call. `align+pad` keeps the required work: alignment still writes the same invalid ID. The operation cards show order, not individual durations.
+- The duration bars use one scale. The selected local segment falls from 7.854 μs to 6.544 μs, saving 1.310 μs.
+- A constructed padding record stays unchanged across the two states: real IDs `[0,1,2]` plus invalid ID 3 produce `[0,1,2,3]`. Here `numel = 3`, the input token count, so the final 3 is the invalid sentinel rather than a fourth real token. This record explains the mechanism; it is not trace data.
+- The service comparison then reveals all four author-reported benchmark rows. `c` is the maximum concurrency, meaning how many requests the server handles together. `before → after` compares output throughput in tokens per second. The planned prompt counts — 5, 20, 80 and 160 — appear with the measurement boundary.
+- Orange marks the separate fill call. Blue marks alignment filling the extra slot. Desktop uses red for the current card; the compact phone layout labels the operations directly. All operation cards are redrawn schematics, not the author's screenshots.
+
+### Formula and symbols
+
+$$\Delta t=7.854-6.544=1.310\ \mu s,\qquad p_{local}=\frac{1.310}{7.854}\times100\%=16.7\%$$
+
+$$p_c=\left(\frac{T^{PR}_c}{T^{main}_c}-1\right)\times100\%$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $\Delta t$ | Time saved in the selected local segment | The PR's trace selections |
+| $p_{local}$ | Percentage saved in that segment | $\Delta t$ divided by the before duration |
+| $c$ | Maximum concurrency for one benchmark row | The author's benchmark commands |
+| $T^{main}_c$ | Output throughput before the change at $c$ | The author's `ds_r1_main` summary |
+| $T^{PR}_c$ | Output throughput after the change at $c$ | The author's `ds_r1_pr` summary |
+| $p_c$ | Throughput change at $c$ | Derived from the two reported values |
+
+### The numbers on the stage
+
+- $c=1$, 5 prompts: $105.806\rightarrow105.542$ token/s, or −0.25%.
+- $c=4$, 20 prompts: $372.914\rightarrow373.976$ token/s, or +0.28%.
+- $c=16$, 80 prompts: $1{,}049.407\rightarrow1{,}060.126$ token/s, or +1.02%.
+- $c=32$, 160 prompts: $1{,}657.395\rightarrow1{,}675.659$ token/s, or +1.10%.
+
+For the two larger configurations, the stage evaluates $1{,}060.126÷1{,}049.407-1=+1.02\%$ and $1{,}675.659÷1{,}657.395-1=+1.10\%$. It keeps the negative concurrency-1 result and the small concurrency-4 result instead of selecting only favorable rows.
+
+The prompt counts are planned inputs, not reported successful/total counts. The source does not classify null or infinite samples, and it gives no repeated-run distribution. These rows therefore do not establish a stable gain for every workload.
+
+### Measurement boundary
+
+The author's commands use DeepSeek-R1 with TP8, random input and output lengths of 1,000, `random-range-ratio=1`, and five warm-up requests per configuration. The local trace and all four serving rows are author-reported values, not a local rerun. Attention, expert computation and communication still occupy the rest of the model's execution, so the local percentage cannot become the whole-service percentage by itself.
+
+**Mean TPOT · not drawn.** The same source reports 9.067 → 9.164, 10.243 → 10.211, 14.590 → 14.482 and 18.158 → 18.030 ms for the four configurations. This slide compares output throughput only; those TPOT values stay off the stage.
+
+The merge diff passes `True` for `pad_sorted_token_ids`. At the same revision, `sgl-kernel/csrc/moe/moe_align_kernel.cu` fills the padding region with `numel` inside `if (pad_sorted_token_ids)`. This is why the stage says the separate call disappears while the padding work remains.
+
+### Correctness evidence · not drawn
+
+The PR also reports one GSM8K run that completed 1,319 questions with accuracy 0.938 and invalid rate 0. It supplies no paired main/PR accuracy comparison, so it does not prove output equivalence. This evidence stays off the slide.
+
+### Next
+
+The closing recap returns to Step 1's slow tail and Step 8's matched window: check that required work remains, then compare local and end-to-end results. The next chapter changes the resource being measured: requests end and allocated memory returns to its baseline, but reserved memory keeps growing.
+
+Sources: [zero-to-sglang Part IV Chapter 2 §3](https://zero-to-sglang.datawhale.cc/eng/part4/Chapter2_Profiling-and-Trace-Analysis.html); [SGLang PR #13587](https://github.com/sgl-project/sglang/pull/13587) and its [benchmark comment](https://github.com/sgl-project/sglang/pull/13587#issuecomment-3558359315); merge commit [<code>bfcf15a<wbr>129fd4e26ef8d4af140f30cbcf02a6696</code>](https://github.com/sgl-project/sglang/commit/bfcf15a129fd4e26ef8d4af140f30cbcf02a6696), <code>python/sglang/srt/layers/moe/<wbr>fused_moe_triton/<wbr>moe_align_block_size.py:69-81</code> and <code>sgl-kernel/csrc/moe/<wbr>moe_align_kernel.cu</code>, the `pad_sorted_token_ids` branch.

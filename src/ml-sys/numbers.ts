@@ -536,6 +536,23 @@ export const PROFILE_CAP_LOWEST = 400;
 export const PROFILE_LOWEST_STEP0_REWARD_DROP = 0.1;
 export const PROFILE_LOWEST_FINAL_REWARD = 0.95;
 
+// PR #13587's reported local trace selections and DeepSeek-R1 serving results.
+// The operation cards are redrawn schematics, not the author's screenshots.
+export const PROFILE_PR_BEFORE_US = 7.854;
+export const PROFILE_PR_AFTER_US = 6.544;
+export const PROFILE_PR_SAVED_US = Number((PROFILE_PR_BEFORE_US - PROFILE_PR_AFTER_US).toFixed(3));
+export const PROFILE_PR_LOCAL_PERCENT = Number((PROFILE_PR_SAVED_US / PROFILE_PR_BEFORE_US * 100).toFixed(1));
+export const PROFILE_PR_AFTER_BAR_FRACTION = PROFILE_PR_AFTER_US / PROFILE_PR_BEFORE_US;
+export const PROFILE_PR_BENCHMARK = [
+  { concurrency: 1, prompts: 5, main: 105.806, pr: 105.542 },
+  { concurrency: 4, prompts: 20, main: 372.914, pr: 373.976 },
+  { concurrency: 16, prompts: 80, main: 1049.407, pr: 1060.126 },
+  { concurrency: 32, prompts: 160, main: 1657.395, pr: 1675.659 },
+].map((row) => ({ ...row, changePercent: Number(((row.pr / row.main - 1) * 100).toFixed(2)) }));
+if (PROFILE_PR_SAVED_US !== 1.31 || PROFILE_PR_LOCAL_PERCENT !== 16.7 || PROFILE_PR_BENCHMARK.map((row) => row.changePercent).join(',') !== '-0.25,0.28,1.02,1.1') {
+  throw new Error('Unexpected PR 13587 profile arithmetic');
+}
+
 // Reported memory-leak investigation in Awesome-ML-SYS torch/mem-snapshot/readme.md.
 // Curves and block layouts that use these values are illustrative summaries of the report.
 export const SNAP_BENCH_REQUESTS = 500;

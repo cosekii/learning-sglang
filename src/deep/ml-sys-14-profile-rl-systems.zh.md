@@ -277,6 +277,64 @@ cap 是有意改变的实验条件，不属于识别同一执行窗口的字段�
 
 ### 接下来
 
-受控的 trace 对照量的是时间，看不出哪块 tensor 仍占着显存。下一章先让一批请求结束：allocated 回到原值，reserved 却一直涨，再问多出的内存池空间归谁持有。
+第 9 步用一个真实 PR 做对照，把局部 trace 的变短和全部四行端到端结果放在一起，不再根据上面的构造计划声称提速。
 
 出处：[zero-to-sglang 第 4 部分第 2 章：Profiling 与 Trace 分析](https://zero-to-sglang.datawhale.cc/ch/part4/%E7%AC%AC2%E7%AB%A0_Profiling%E4%B8%8ETrace%E5%88%86%E6%9E%90.html) §§2.1–2.3；[第 1 部分第 5 章：Benchmark 入门](https://zero-to-sglang.datawhale.cc/ch/part1/%E7%AC%AC5%E7%AB%A0_Benchmark%E5%85%A5%E9%97%A8.html) §§4–5。窗口标签复用 [`profile.md:187-259`](https://github.com/cosekii/Awesome-ML-SYS-Tutorial/blob/d1f309b46f81a23e8b6ca0718c05bc897fafacf7/rlhf/verl/multi-turn/tool_examples/profile.md)；计时器位置为 `PrinsYin/verl@f1c6ee60` 的 [`sglang_rollout.py`](https://raw.githubusercontent.com/PrinsYin/verl/f1c6ee60ae701789875b00616e45bd0ae5cb171c/verl/workers/rollout/sglang_rollout/sglang_rollout.py)。
+
+## 第 9 步 · 局部与整个服务
+
+**一句话。** PR #13587 从一小段 GPU 工作里删掉独立的 padding 填充，作者的端到端表格则说明：局部省下的 16.7%，放到整个服务里只剩很小的增益。
+
+### 图上是什么
+
+- 这组修改前后只讲旧实现里元素数大于 4,096 的大 buffer 分支。更小的 buffer 早已在 alignment 内补格。
+- **修改前**有两张操作卡。`fill_` 是独立的 GPU 操作，负责把无效 ID 写进多余位置。`alignment` 是已有的操作，负责排列专家计算所需的 token 位置。
+- 随后出现**修改后**。虚线 `消失` 表示独立调用被删掉，`align+pad` 则保留必需的工作：alignment 仍会写入同一个无效 ID。操作卡只表示顺序，不表示每个操作各占多长时间。
+- 两根时长条共用一把尺。这段局部工作从 7.854 μs 降到 6.544 μs，省下 1.310 μs。
+- 一个构造的补格记录在两种状态里保持不变：真实 ID `[0,1,2]` 加无效 ID 3，得到 `[0,1,2,3]`。这里 `numel = 3`，表示输入 token 数，所以最后的 3 是无效标记，不是第四个真实 token。这个记录只解释机制，不是 trace 数据。
+- 随后逐行展示作者报告的全部四组服务 benchmark。`c` 是最大并发数，也就是服务同时处理多少条请求。`修改前 → 修改后` 比较输出吞吐，单位是每秒 token 数。计划的 prompt 数 5、20、80、160 写在测量边界里。
+- 橙色表示独立 fill 调用，蓝色表示 alignment 仍填额外位置。桌面用红色表示当前卡片；手机紧凑布局直接标记操作。所有操作卡都是重新画的示意，不是作者原始截图。
+
+### 公式
+
+$$\Delta t=7.854-6.544=1.310\ \mu s,\qquad p_{local}=\frac{1.310}{7.854}\times100\%=16.7\%$$
+
+$$p_c=\left(\frac{T^{PR}_c}{T^{main}_c}-1\right)\times100\%$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $\Delta t$ | 选中的局部工作省下的时间 | PR 的 trace 选区 |
+| $p_{local}$ | 这段工作省下的百分比 | $\Delta t$ 除以修改前的时长 |
+| $c$ | 一组 benchmark 的最大并发数 | 作者的 benchmark 命令 |
+| $T^{main}_c$ | 并发为 $c$ 时，修改前的输出吞吐 | 作者的 `ds_r1_main` 汇总 |
+| $T^{PR}_c$ | 并发为 $c$ 时，修改后的输出吞吐 | 作者的 `ds_r1_pr` 汇总 |
+| $p_c$ | 并发为 $c$ 时的吞吐变化 | 由两个报告值算出 |
+
+### 代入图上的数
+
+- $c=1$，5 个 prompt：$105.806\rightarrow105.542$ token/s，即 −0.25%。
+- $c=4$，20 个 prompt：$372.914\rightarrow373.976$ token/s，即 +0.28%。
+- $c=16$，80 个 prompt：$1{,}049.407\rightarrow1{,}060.126$ token/s，即 +1.02%。
+- $c=32$，160 个 prompt：$1{,}657.395\rightarrow1{,}675.659$ token/s，即 +1.10%。
+
+对较大的两档并发，图上分别算出 $1{,}060.126÷1{,}049.407-1=+1.02\%$ 和 $1{,}675.659÷1{,}657.395-1=+1.10\%$。并发 1 的负结果和并发 4 的小幅正结果也保留，不能只挑有利行。
+
+prompt 数是计划输入数，不是报告的成功数／总数。来源没有分类 null 或无穷样本，也没有逐次重复运行的分布，所以这些行不能证明每种负载都能稳定获益。
+
+### 测量边界
+
+作者的命令使用 DeepSeek-R1、TP8、随机输入和输出长度 1,000、`random-range-ratio=1`，每档配置有 5 次 warm-up。局部 trace 和全部四行服务结果都来自作者报告，本章没有重跑。attention、专家计算和通信仍占着模型其余的执行时间，所以局部百分比不能直接当成整个服务的百分比。
+
+**Mean TPOT · 不画到台上。** 同一来源给四档配置的 mean TPOT 分别为 9.067 → 9.164、10.243 → 10.211、14.590 → 14.482 和 18.158 → 18.030 ms。本步只比较输出吞吐，这些 TPOT 数值不画到台上。
+
+合并 diff 给 `pad_sorted_token_ids` 传入 `True`。同一版本的 `sgl-kernel/csrc/moe/moe_align_kernel.cu` 在 `if (pad_sorted_token_ids)` 里给 padding 区域写入 `numel`。因此图上说的是独立调用消失，padding 工作仍保留。
+
+### 正确性证据 · 不在图上
+
+PR 还报告了一次完成 1,319 道题的 GSM8K 运行，accuracy 为 0.938，invalid 为 0。它没有给出配对的 main／PR accuracy，不能据此证明两版输出等价。这项证据不画到本步。
+
+### 接下来
+
+收尾回顾第 1 步的长尾和第 8 步的对齐窗口：先确认必要工作仍完成，再比较局部与端到端结果。下一章改看另一种资源：请求结束，allocated 回到原值，reserved 却继续增长。
+
+出处：[zero-to-sglang 第 4 部分第 2 章 §3](https://zero-to-sglang.datawhale.cc/ch/part4/%E7%AC%AC2%E7%AB%A0_Profiling%E4%B8%8ETrace%E5%88%86%E6%9E%90.html)；[SGLang PR #13587](https://github.com/sgl-project/sglang/pull/13587) 及其 [benchmark 评论](https://github.com/sgl-project/sglang/pull/13587#issuecomment-3558359315)；合并提交 [<code>bfcf15a<wbr>129fd4e26ef8d4af140f30cbcf02a6696</code>](https://github.com/sgl-project/sglang/commit/bfcf15a129fd4e26ef8d4af140f30cbcf02a6696)，<code>python/sglang/srt/layers/moe/<wbr>fused_moe_triton/<wbr>moe_align_block_size.py:69-81</code> 与 <code>sgl-kernel/csrc/moe/<wbr>moe_align_kernel.cu</code> 的 `pad_sorted_token_ids` 分支。
