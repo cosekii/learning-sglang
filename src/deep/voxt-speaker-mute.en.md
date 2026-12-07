@@ -33,8 +33,8 @@ If the sound must be heard at the start of the recording, when exactly does the 
 
 - The `start sound` bar is 400 ms of audible sound; a lighter bar adds the 150 ms margin, and the wait ends at 550 ms.
 - `output` turns blue (`MUTED`) at that point and stays blue through the recording.
-- At `unmute` the blue band ends, and the `stop sound` bar appears within 300 ms, even if the sound is slow to return; the stop sound plays anyway.
-- The microphone is already recording while the start cue plays; the cue is a short chime, not speech, so it writes no words.
+- At `unmute` the blue band ends; the `stop sound` bar appears when the output returns or after 300 ms, whichever comes first.
+- The microphone is already recording while the start cue plays; in a 48-dictation test that mixed in the cue, the recognized words did not change.
 - On the desktop a grey dashed cursor moves left to right: the cue, the wait, the recording, the stop.
 - On the phone the same bars stack vertically, and all three use one scale: 400 ms is 120 units, 150 ms is 45, and 300 ms is 90.
 - The footnote: the start sound waits at most 1 s, and the microphone does not wait for it.
@@ -52,7 +52,7 @@ If the sound must be heard at the start of the recording, when exactly does the 
 
 ### In code
 
-A session's snapshots say when the recording starts and stops. Entering the recording starts the cue; the mute waits `min(audible part + 150 ms, 1 s)` (`Voxt/mute_link.go:66-76`, with the margin at `Voxt/settings_sounds_controller.go:152-154`). Leaving the recording releases the output and starts a 300 ms timer for the stop cue; the cue plays after the output is back, or when the timer fires if it is still late (`Voxt/mute_link.go:54-64,154-163`). The tests pin the order: the recorded cue log is `pebble:audible, nib:audible`, so neither cue plays while the speakers are muted (`Voxt/mute_link_test.go:85-103`). The start cue also reaches the microphone, because capture is already running: Voxt mixed the cue into 48 dictations (192 segments) at voice level and ran Whisper Turbo, and the recognized text matched the recordings without the cue, since a chime is not speech (`Voxt/docs/behavior.md` §9.2). The 400 ms cue and 550 ms wait are constructed; the 1 s and 300 ms limits are the code's. The desktop and phone bars each derive from one unit-per-ms scale, so their lengths stay in the same ratio as the times.
+A session's snapshots say when the recording starts and stops. Entering the recording starts the cue; the mute waits `min(audible part + 150 ms, 1 s)` (`Voxt/mute_link.go:66-76`, with the margin at `Voxt/settings_sounds_controller.go:152-154`). Leaving the recording releases the output and starts a 300 ms timer for the stop cue; the cue plays when the output is back or when the timer fires, whichever comes first (`Voxt/mute_link.go:54-64,154-163`). The tests pin the order: the recorded cue log is `pebble:audible, nib:audible`, so neither cue plays while the speakers are muted (`Voxt/mute_link_test.go:85-103`). The start cue also reaches the microphone, because capture is already running: Voxt mixed the cue into 48 dictations (192 segments) at voice level and ran Whisper Turbo, and the recognized text matched the recordings without the cue, because in that test the cue is a musical tone rather than speech (`Voxt/docs/behavior.md` §9.2). The 400 ms cue and 550 ms wait are constructed; the 1 s and 300 ms limits are the code's. The desktop and phone bars each derive from one unit-per-ms scale, so their lengths stay in the same ratio as the times.
 
 ### Next
 
@@ -64,9 +64,11 @@ Who actually writes the mute, and what happens if a process dies?
 
 ### On the stage
 
-- `APP · GO` sends `Engage` to the `HELPER`, and the helper sends `mute` to the `OUTPUT`; the output has a blue dot while it is muted.
-- A `JOURNAL` card appears at `output-mute/4012.json`, written before the mute.
+- `APP · GO` sends `Engage` to the `HELPER`, and the helper sends `mute` to the `OUTPUT`.
+- A `JOURNAL` card appears at `output-mute/4012.json` while the output is still `unmuted`: the claim is written before the mute.
+- Then the output reads `muted`, with a blue dot.
 - Case 1: the app goes away. The helper is still alive, unmutes its own claim, and the file is struck through as `deleted`; the output reads `unmuted`.
+- A new session writes a new claim and mutes again, labelled `new session`.
 - Case 2: the helper dies. The file is kept, and the output stays `muted`.
 - The last phase: a `NEXT HELPER` reads the kept file, recovers the dead claim, deletes the file, and the output reads `unmuted`.
 

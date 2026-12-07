@@ -1,3 +1,17 @@
+## 2026-12-07 11:18 PST · lane d · Ch.36 复审五项返工：先写 journal、结束音措辞、清除终态、提示路径、可见 DOM 断言
+
+- **范围与触发**：开始 HEAD＝`origin/tutorials`＝`06f30e3c`，工作树干净。协调复审对上一轮给出五项必须返工；只改 Ch.36、`src/voxt/chapters.ts` 的本章 hook 与评分卡／报告，不碰其他章或 `.bot/memory/`。`ready:false` 保持。
+- **Voxt-107（先写 journal）**：Step 3 改为 7 相 `idle(未静音,无文件) → 写 journal(仍静音) → 静音 → 应用没了(活 helper 自撤销) → 新会话重写并静音(actor=helper) → helper 没了(文件留着) → 下一个 helper 恢复`。`data-step2-output` 不再出现 `muted+absent`；审计新增 `muted+absent` 负控，`negativeControls.mutedBeforeWrite=true`。
+- **Voxt-106（结束音措辞）**：caption、aria、手机台文字、Step 6 deep、MDX 与 roster hook 统一为「结束音在输出回来时或 300 毫秒计时到点时播，谁先到就按谁」；开始音进麦克风的说法收窄到 48 段口述／192 段识别测试（`docs/behavior.md` §9.2），不再写「任何识别都不成字」。
+- **Voxt-109（清除终态）**：`cleared`（提示移除、浮窗复原、写 `已消失`）保持到末相（phase≥3），第 3 行 timeout 各自独立。审计改为读取可见 DOM：`data-pill-note` 在第 3、4 相必须缺席、`data-pill-back` 必须可见；`data-step4-pill` 序列 `off→off→on→gone→gone`。
+- **提示路径（Voxt-109 文案）**：Step 5 caption 去掉「only」，改为「静音缺失、被拒绝，或 journal 写不进去」三条路径，与舞台和 MDX 一致。
+- **可见 DOM 断言（Voxt-105／108／109）**：删掉自证的 `data-step0-mute-side`；审计选实际 `data-mute-marker`／`data-mute-cross`，断桌面 marker 在右卡（cx>0.55）并有叉、手机在列中央，旧左卡坐标 cx≈0.289 作负控必须被拒（`muteMarkerLeft=true`）；Step 4 `default` 标签与 Step 5 复原浮窗也按可见元素几何断言。
+- **评分卡**：删除无法支撑的 12/12、24/24 满分，改记协调固定 `f3c17641` 的整章 NO-GO（46/60、97/120、内容洞 10、显示洞 9），本轮修复标「待复审、不认领满分」。
+- **硬门**：build **108 页**；`transcript` 6 步 0 flag；`deep-check 36` ok；`zh-check` all clear；`readability` 六步 0 机械问题；`mobile` 与中文 Step 1–5 的 360／390／430 px 全过；`git diff --check` 干净。审计 **36 组、162 阶段状态（3/4/7/4/5/4）、18 首屏、30 drawer、`failures=[]`**，三项负控全为 true。
+- **边界与提交**：本会话不能读 PNG，只报 DOM／几何，不声称视觉通过；未跑真实 Voxt／helper／Core Audio／模型／儿童冷读。组件、双语 deep／MDX、生成 transcript、审计与报告、评分卡、roster hook 同批提交 `[d] Write the mute journal before muting and fix the stop-cue and pill wording`，推 `origin/tutorials`。下一单元按 direction 修 Ch.35 Voxt-100→104。
+
+**本轮总结（≤5 行）**：lane d 按复审五项返工 Ch.36：Step 3 改成「先写 journal 再静音」的 7 相并加 muted+absent 负控；结束音措辞在所有层统一为「回来就播或 300 毫秒后播」并把提示音证据收窄到测试集；Step 5 的 cleared 保持到末相、审计按可见 DOM 断言提示消失与浮窗复原；提示路径补全三条；Step 1／4／5 改为读可见元素几何，左卡 marker 负控被拒。build 108、transcript／deep／zh／readability／mobile 全过；审计 36 组＋162 状态＋18 首屏＋30 drawer 0 失败，三项负控 true。评分卡删去未支撑满分、记协调 NO-GO 基线，仍 `ready:false`。
+
 ## 2026-12-07 10:56 PST · lane k2 · ML 15 Step 3：一个进程怎样存出快照
 
 - **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `ccff591d`，工作树干净。逐项核对开放 ML P0／P1 的指定修复均已在 `origin/tutorials` 祖先中，ML-128／129 已关闭，其余新步按 direction 避开，故取 ML 15 最老未覆盖来源缺口：只改 Step 3 的存盘交接，不改步号，不重开 Steps 4／7／8、ML 16 Step 8、ML 14 Step 9、ML-79／80 或其他待审批次；ML 35 保持 `ready:false`。未动其他书、其他章和 `.bot/memory/`。协调 finding 修复／关闭 **0／0**，交付一个未审来源补全单元。

@@ -3,22 +3,26 @@
 //  - visible stage text stays inside the SVG and never overlaps (any sampled phase)
 //  - the phone stage keeps the mechanism, caption and controls in the first 844 px
 //  - step 2's three cue bars share one ms->units scale
+//  - step 1's mute marker is read from the visible DOM and sits on the SWITCH ON card
+//    (desktop) / the column centre (phone); a left-card marker is a negative control
+//  - step 3 never shows output=muted while the journal is absent; negative control
+//  - step 4's default tag is read from the visible DOM and follows A then B
+//  - step 5's pill note is gone and the restored pill is visible in the last two phases
 //  - the deep drawer (1440 desktop, 360/390/430 phone) opens, takes focus, does not
 //    overflow, and keeps visible SVG text >= 10 CSS px
-//  - a negative control proves the step-3 checker rejects "app gone but still muted"
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
 const base = (process.argv[2] ?? 'http://localhost:4833/learning-sglang').replace(/\/$/, '');
 const STEPS = 6;
-const PHASES = [3, 4, 5, 4, 5, 4];
+const PHASES = [3, 4, 7, 4, 5, 4];
 const EXPECT = {
   1: { 'data-step0-waves': ['off', 'on', 'on'], 'data-step0-muted': ['off', 'off', 'on'] },
   2: { 'data-step1-mute': ['off', 'on', 'on', 'on'], 'data-step1-unmute': ['n/a', 'n/a', 'n/a', 'yes'] },
-  3: { 'data-step2-output': ['muted', 'muted', 'unmuted', 'muted', 'unmuted'],
-       'data-step2-file': ['absent', 'written', 'deleted', 'kept', 'deleted'],
-       'data-step2-actor': ['none', 'helper', 'helper', 'none', 'next'] },
-  4: { 'data-step3-claim': ['A', 'B', 'yielded', 'none'], 'data-step3-default': ['A', 'B', 'B', 'B'] },
-  5: { 'data-step4-case': ['none', 'old', 'pill', 'cleared', 'timeout'], 'data-step4-pill': ['off', 'off', 'on', 'gone', 'off'] },
+  3: { 'data-step2-output': ['unmuted', 'unmuted', 'muted', 'unmuted', 'muted', 'muted', 'unmuted'],
+       'data-step2-file': ['absent', 'written', 'written', 'deleted', 'written', 'kept', 'deleted'],
+       'data-step2-actor': ['none', 'helper', 'helper', 'helper', 'helper', 'none', 'next'] },
+  4: { 'data-step3-claim': ['A', 'B', 'yielded', 'none'] },
+  5: { 'data-step4-case': ['none', 'old', 'pill', 'cleared', 'timeout'], 'data-step4-pill': ['off', 'off', 'on', 'gone', 'gone'] },
   6: { 'data-step5-end': ['none', 'stop', 'cancel', 'fail', 'switch'] },
 };
 
@@ -48,7 +52,20 @@ const sample = `(() => {
   const sizes = [...svg.querySelectorAll('text')].filter((t) =>
     t.textContent.trim() && !t.closest('defs') && getComputedStyle(t).visibility !== 'hidden' && Number(getComputedStyle(t).opacity) > 0.05)
     .map((t) => { const c = t.getScreenCTM(); const k = c ? Math.hypot(c.a, c.b) : 1; return parseFloat(getComputedStyle(t).fontSize) * k; });
-  return { step, phase, state, cues, out, overlaps, loops: !!svg.querySelector('.loops'), minFont: Math.min(...sizes) };
+  const rel = (el) => { const r = el.getBoundingClientRect(); return { cx: (r.x + r.width / 2 - vb.x) / vb.width, cy: (r.y + r.height / 2 - vb.y) / vb.height }; };
+  const markerEl = svg.querySelector('[data-mute-marker]');
+  const crossEl = svg.querySelector('[data-mute-cross]');
+  const defEl = svg.querySelector('[data-default-tag]');
+  const noteEl = svg.querySelector('[data-pill-note]');
+  const backEl = svg.querySelector('[data-pill-back]');
+  const dom = {
+    marker: markerEl ? rel(markerEl) : null,
+    cross: !!crossEl,
+    default: defEl ? { label: defEl.getAttribute('data-default-tag'), ...rel(defEl) } : null,
+    pillNote: !!noteEl,
+    pillBack: backEl ? rel(backEl) : null,
+  };
+  return { step, phase, state, cues, out, overlaps, loops: !!svg.querySelector('.loops'), minFont: Math.min(...sizes), dom };
 })()`;
 
 const layout = `(() => {
@@ -85,14 +102,26 @@ function verify(step, seen) {
   const errs = [];
   const exp = EXPECT[step];
   if (!exp) return errs;
-  const last = [];
   for (let p = 0; p < PHASES[step - 1]; p++) {
     for (const key of Object.keys(exp)) {
       const got = seen.get(p)?.state[key];
       if (got === undefined) { errs.push(`step ${step} phase ${p}: missing ${key}`); continue; }
       if (got !== exp[key][p]) errs.push(`step ${step} phase ${p}: ${key}=${got} expected ${exp[key][p]}`);
     }
-    last.push(seen.get(p)?.state ?? {});
+  }
+  return errs;
+}
+
+const mutedAbsent = (o) => o.output === 'muted' && o.file === 'absent';
+
+function muteSideErrors(isPhone, dom) {
+  const errs = [];
+  if (!dom || !dom.marker) { errs.push('no visible muted marker'); return errs; }
+  if (isPhone) {
+    if (dom.marker.cx < 0.3 || dom.marker.cx > 0.7) errs.push(`phone marker cx=${dom.marker.cx.toFixed(3)} not centred`);
+  } else {
+    if (dom.marker.cx < 0.55) errs.push(`marker cx=${dom.marker.cx.toFixed(3)} not on the SWITCH ON (right) card`);
+    if (!dom.cross) errs.push('no cross beside the marker');
   }
   return errs;
 }
@@ -102,7 +131,7 @@ const failures = [];
 const rows = [];
 const layouts = [];
 const drawers = [];
-let negativeControls = { appGoneStillMuted: false };
+const negativeControls = { appGoneStillMuted: false, mutedBeforeWrite: false, muteMarkerLeft: false };
 
 try {
   const views = [
@@ -130,7 +159,7 @@ try {
       const seen = new Map();
       let last = -1, since = Date.now();
       const t0 = Date.now();
-      while (Date.now() - t0 < 13000) {
+      while (Date.now() - t0 < 26000) {
         const r = await page.evaluate(sample);
         await sleep(120);
         if (!r) continue;
@@ -138,7 +167,7 @@ try {
         if (r.phase !== last) { last = r.phase; since = Date.now(); continue; }
         if (Date.now() - since < 700) continue;
         if (!seen.has(r.phase)) {
-          seen.set(r.phase, { state: r.state, cues: r.cues, out: r.out, overlaps: r.overlaps, loops: r.loops, minFont: r.minFont });
+          seen.set(r.phase, { state: r.state, cues: r.cues, out: r.out, overlaps: r.overlaps, loops: r.loops, minFont: r.minFont, dom: r.dom });
           if (!r.loops) failures.push(`${view.name}/${entry} step ${s} phase ${r.phase}: no loop badge`);
           for (const t of r.out) failures.push(`${view.name}/${entry} step ${s} phase ${r.phase}: text out of svg: ${t.text}`);
           for (const o of r.overlaps) failures.push(`${view.name}/${entry} step ${s} phase ${r.phase}: text overlap: ${o}`);
@@ -147,23 +176,64 @@ try {
       }
       if (seen.size !== PHASES[s - 1]) failures.push(`${view.name}/${entry} step ${s}: saw ${seen.size}/${PHASES[s - 1]} phases`);
       for (const e of verify(s, seen)) failures.push(`${view.name}/${entry} ${e}`);
+
       if (s === 1) {
-        // The mute marker must sit on the SWITCH ON card (right panel; phone column), never on SWITCH OFF.
-        const want = (p) => (p >= 2 ? (view.mobile ? 'phone' : 'right') : 'none');
+        // The marker is read from the actual visible DOM, not a self-reported attribute.
         for (let p = 0; p < PHASES[0]; p++) {
-          const got = seen.get(p)?.state['data-step0-mute-side'];
-          if (got !== want(p)) failures.push(`${view.name}/${entry} step1 phase ${p}: mute-side=${got} expected ${want(p)}`);
+          const d = seen.get(p)?.dom;
+          if (p < 2) {
+            if (d?.marker) failures.push(`${view.name}/${entry} step1 phase ${p}: muted marker visible before phase 2`);
+            if (d?.cross) failures.push(`${view.name}/${entry} step1 phase ${p}: cross visible before phase 2`);
+          } else for (const e of muteSideErrors(view.mobile, d)) failures.push(`${view.name}/${entry} step1 phase ${p}: ${e}`);
+        }
+        if (view.name === 'zh-desktop' && entry === 'direct') {
+          negativeControls.muteMarkerLeft = muteSideErrors(false, { marker: { cx: 0.289, cy: 0.4 }, cross: true }).length > 0;
+          if (!negativeControls.muteMarkerLeft) failures.push('negative control: a left-card marker was accepted');
         }
       }
       if (s === 3 && view.name === 'zh-desktop' && entry === 'direct') {
         // The checker must reject the broken phase the first draft shipped:
-        // app gone but the output still muted.
+        // app gone but the output still muted (now phase 3).
         const neg = new Map();
         for (const [p, v] of seen) neg.set(p, { state: { ...v.state } });
-        if (neg.get(2)?.state) neg.get(2).state['data-step2-output'] = 'muted';
+        if (neg.get(3)?.state) neg.get(3).state['data-step2-output'] = 'muted';
         negativeControls.appGoneStillMuted = verify(3, neg).length > 0;
         if (!negativeControls.appGoneStillMuted) failures.push('negative control: step 3 accepted app-gone while still muted');
       }
+      if (s === 3) {
+        for (let p = 0; p < PHASES[2]; p++) {
+          const st = seen.get(p)?.state;
+          if (st && mutedAbsent({ output: st['data-step2-output'], file: st['data-step2-file'] }))
+            failures.push(`${view.name}/${entry} step3 phase ${p}: output muted before the journal was written`);
+        }
+        negativeControls.mutedBeforeWrite = mutedAbsent({ output: 'muted', file: 'absent' });
+        if (!negativeControls.mutedBeforeWrite) failures.push('negative control: muted+absent was accepted');
+      }
+      if (s === 4) {
+        for (let p = 0; p < PHASES[3]; p++) {
+          const d = seen.get(p)?.dom;
+          const want = p === 0 ? 'A' : 'B';
+          if (!d?.default) { failures.push(`${view.name}/${entry} step4 phase ${p}: no visible default tag`); continue; }
+          if (d.default.label !== want) failures.push(`${view.name}/${entry} step4 phase ${p}: default tag ${d.default.label} expected ${want}`);
+          const onSide = view.mobile
+            ? (want === 'A' ? d.default.cy < 0.5 : d.default.cy > 0.5)
+            : (want === 'A' ? d.default.cx < 0.5 : d.default.cx > 0.5);
+          if (!onSide) failures.push(`${view.name}/${entry} step4 phase ${p}: default tag for ${want} is on the wrong side (${d.default.cx.toFixed(3)}, ${d.default.cy.toFixed(3)})`);
+        }
+      }
+      if (s === 5) {
+        for (let p = 0; p < PHASES[4]; p++) {
+          const d = seen.get(p)?.dom;
+          if (p === 2) {
+            if (!d?.pillNote) failures.push(`${view.name}/${entry} step5 phase ${p}: the pill note is not visible`);
+            if (d?.pillBack) failures.push(`${view.name}/${entry} step5 phase ${p}: the pill is already restored during the note`);
+          } else {
+            if (d?.pillNote) failures.push(`${view.name}/${entry} step5 phase ${p}: the pill note is still visible`);
+            if (p >= 3 && !d?.pillBack) failures.push(`${view.name}/${entry} step5 phase ${p}: the restored pill is not visible`);
+          }
+        }
+      }
+
       const states = [...seen.entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => JSON.stringify(v.state));
       if (new Set(states).size < 2) failures.push(`${view.name}/${entry} step ${s}: state does not change`);
       if (s === 2) {
