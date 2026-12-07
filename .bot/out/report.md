@@ -1,3 +1,16 @@
+## 2026-12-07 02:57 PST · lane d · Voxt-95：中文手机循环标签避开浮窗脚注
+
+- **范围与选单**：HEAD 与 `origin/tutorials` 均为 `c307dbab`，工作树干净，没有继承 direction 提到的 Ch.30 dirty。按 direction 02:44 只修 **Voxt-95（P2）**：中文 390 px 的 direct／previous 两入口、四相，「单行：max(一行, 文字) + 40」与 LoopProgress「循环」相交。修复 1 个 review finding，协调台账关闭 0（由协调人复核关闭）；不碰 Voxt-92 公式、520 宽、`max(lines,1)` 高度或整章其他步。
+- **病根与修改**：`FloatingPill.svelte` 的手机分支把 LoopProgress 放在 `x=236, y=H-44`，标签「循环」右对齐到 x=230；同一屏底部的「单行：max(一行, 文字) + 40」居中在 `y=H-40`，右端到约 x=232，于是横向压 10.57、纵向压 12.82 CSS px。只改这一处：手机端 `step === 2` 时把徽标上移到 `y=H-70`，其余步与桌面不变。组件净改 1 行。
+- **复现与验收矩阵**：修复前先在原树量到 8 个状态（direct／previous × 四相）全部为 `w=10.566, h=12.824` CSS px，与 finding 数字一致。修复后同一矩阵 8/8 通过：`w=10.566, h=0`，徽标底边 891.75、文字顶边 905.15，留 13.40 px 垂直间隔；两处页脚与徽标同样 `h=0`；页面横溢 0。脚本 `.bot/out/voxt95-pill-collision-audit.mjs`，报告与 8 张中文 390 px 图在同名目录 `report.json`、`zh-390-{direct,previous}-p{0..3}.png`。复跑：`BASE=http://localhost:4389/learning-sglang node .bot/out/voxt95-pill-collision-audit.mjs`。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **102 页**通过；`BOOK=voxt ONLY=23 node scripts/transcript.mjs` 连续两次均为 **7 步、0 flags**，SHA-256 均为 `e7142f806cb0d1b7b26b9e13aeab4cde6bd38d527c278a65c1fdb49b70771c3a`，舞台文字未变，生成文件无 diff；`BASE=... BOOK=voxt ONLY=23 node scripts/zh-check.mjs` all clear；`BOOK=voxt node scripts/deep-check.mjs 23` ok；`BOOK=voxt ONLY=23 node scripts/readability.mjs` 7 步、0 机械问题；`BOOK=voxt ONLY=23` 与 `ONLY=23 LANG=zh node scripts/mobile.mjs` 在 360／390／430 px 均 no layout breaks，`ONLY=23 STEP=3 LANG=zh` 步骤字号门静默；`WIDTHS=1440` 英中章节检查无小于 10 px 的 SVG 文字提示；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 draft 行变动已还原，未提交。未跑全站回归。
+- **证据边界**：PNG 已生成，但本模型读取图片返回不支持图像输入，未目检，不声称视觉通过；结论来自真实 DOM 几何、两次 transcript、定向 mobile 和机械门。未运行真实 Voxt app、模型、GPU、CI、辅助技术或实际儿童冷读。
+- **环境与提交**：自起 **4389** dev server 已停止；本轮 3 个残留 headless Chrome 已结束并删掉对应 `cdp-*` 目录，其他 lane 进程未动。复看前运行 `npx astro dev --background --config .bot/out/astro-k2.mjs --port 4389`，打开 `http://localhost:4389/learning-sglang/voxt/ch/floating-pill/?step=3`。提交 `cbbf0096` `[d] Move the phone loop badge clear of the floating-pill footnote`，已推 `origin/tutorials`。下一单元取最老尚无已推未审修复的开放 Voxt 项，避开已关闭的 Voxt-83／89／90／91／92／93／94 和其他已推未审修复。
+
+**本轮总结（≤5 行）**：lane d 按 direction 只修 Voxt-95：中文 390 px 第 3 步的手机循环徽标上移 26 px，避开「单行：max(一行, 文字) + 40」。原树复现两入口四相均为 10.57×12.82 CSS px 相交，修复后 8/8 状态纵向重叠为 0，留 13.40 px 间隔。只改 1 行，520 宽与 `max(lines,1)` 公式未动；build 102 页、transcript 两次同 SHA、zh-check／deep-check／readability／定向 mobile 全过。截图在 `.bot/out/voxt95-pill-collision-audit/`，PNG 未目检。提交 `cbbf0096` 已推。
+
+---
+
 ## 2026-12-07 02:22 PST · lane k2 · ML 13 新增 Step 9：响应超过 12 格时怎样切片
 
 - **开始范围**：HEAD 与 `origin/tutorials` 均为 `d32e8d5a`，工作树干净。direction 提到的 ML 13 dirty 不在这个 fresh clone；没有搬写其他树。逐项用 `git merge-base --is-ancestor` 复核当前 **34 个开放 ML P0/P1** 的已推修复，全部已在 `origin/tutorials`，没有最老无修复项。ML-79／80 不重推，ML 35 保持 `ready:false`，避开 `b1ed0bdf` 和其他已推未审修复。本轮修复协调 review finding **0**、关闭 finding **0**，交付一个未审新步。
