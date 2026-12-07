@@ -1,3 +1,18 @@
+## 2026-12-07 05:56 PST · lane k2 · ML-128／129：真实 PR 与局部／整体的机制桥
+
+- **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `bbb9e9b3`，工作树干净。按 direction 05:24 只修 **ML-128→ML-129** 所在 ML 14 Step 9，不碰其他书、其他章、ML 35 的 `ready:false` 或 `.bot/memory/`。本轮修复 **2 个开放 P1 finding**，协调关闭 **0**，留待固定复审。
+- **ML-128 实验身份**：桌面副标题写成 `real PR #13587 · new experiment ≠ Step 8's request-A plan`，手机保留短版 `PR #13587 ≠ Step 8 plan · local→whole`。双语 deep 和 MDX 同步说明：第 8 步是请求 A／cap 1,000→600 的构造计划，第 9 步换成 PR 作者的真实测量，不共享同一请求或窗口。原有四档 benchmark、c1 负结果、逐档算式、六相动画和章末问题全部保留。
+- **ML-129 剩余工作**：末相新增一句 `fill is small; other work still runs · schematic bar`，并用一小格橙色 fill 对剩余工作条，明确列出 attention、expert computation、communication。条长标为示意，没有请求分布或总步占比。桌面使用全宽条，手机压缩既有间距但保留同一记录；第一次矩阵发现桌面字号不足后改为全宽条，随后增大条内两行文字的间距。
+- **独立冷读与评分**：general 只读 reviewer 按 `sequential: ML 14 Steps 1–9 transcript and Step 8/9 deep dives` 终审 **GO、remaining must-fix 0、内容洞／证据内显示洞 0/0**，R1–R6 **12/12**、原十二项 **24/24**。R1：「少写一次 padding，这一小段少了 16.7% 的时间；attention、专家计算和通信还在，所以 16 或 32 条请求一起处理时，整个服务每秒只多约 1% 的 token。」固定协调复审旧 head 为 **9/12、22/24、2 内容洞**；本轮是作者修复材料，不自行关闭 finding，不重打 Steps 1–8。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **104 页**通过；Chapter 14 transcript 连续两次均为 **9 步、0 flags**，SHA-256 均为 `0c6a6cd47127385e0a8fa33288eef402fc86de6b7766e6f4576a8238644e7705`；全章 readability **9 步、0 机械问题**；`deep-check 14`、`zh-check 14`、英文章级与中文 Step 9 的 360／390／430 px mobile、`git diff --check` 全过。生成器造成的其他 Voxt draft README 变动已还原。未跑全站回归。
+- **动画与呈现矩阵**：`.bot/out/ml14-pr-trace-audit.mjs` 覆盖 English desktop、中文 desktop、中文 360／390／430 px × direct／前步入口 × 六相，共 **60 舞台状态**，另有英中 × 桌面／360／390／430 px 共 **8 个 drawer 状态**，最终 `failures=[]`。逐相核对真实 PR 身份、剩余工作条仅在末相出现、四档行、时长条比例、ARIA、caption、计算颜色、文字重叠／出界、drawer 焦点与内容横溢。最低舞台与 drawer-open 字号均 **10 CSS px**，手机控件底边最高 **842.078125 < 844 px**。新步动画 census **M=1、S=0、F=0、X=0**。脚本 SHA-256 `86f5fa2e9f85e431543708e576f69d95d18e02919da1fbcc3787398628d79688`，报告 SHA-256 `721b6e2a05e8fa058b2d784f6e0b82a8e092161e78e519e9dfd5f0c3a801c779`。
+- **截图与证据边界**：代表图 `.bot/out/ml14-pr-trace-audit/en-desktop-direct-p5.png`、`zh-390-direct-p5.png`、`zh-390-deep.png` 已生成；当前模型不支持图像输入，PNG **未目检**，不声称人类视觉验收。GO 和分数只覆盖 pinned source、文字、DOM、计算颜色和几何。未运行真实 SGLang、模型、训练、GPU benchmark、CI、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与后续**：自起 **4812** dev server（PID `76186`）已停止，本轮浏览器均已关闭，`pgrep -P 1` 无 PPID-1 headless Chrome，其他 lane 进程未动。复看前运行 `npx astro dev --background --port 4812 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4812/learning-sglang/ml-sys/ch/14-profile-rl-systems/?step=9`。组件、双语 deep／MDX、生成 transcript、评分卡、定向审计和本报告同批提交 `[k2] Explain ML 14 local and whole-service gains`，推 `origin/tutorials`。下一单元回最老尚无已推未审修复的开放 ML 项，ML 35 保持 `ready:false`。
+
+**本轮总结（≤5 行）**：lane k2 修复 ML-128／129，Step 9 台上区分真实 PR #13587 与第 8 步构造计划，并用白话和示意剩余工作条解释局部 16.7% 不等于整体 16.7%。general reviewer GO，易读 12/12、原十二项 24/24、洞 0/0；build 104 页、transcript 双跑同 SHA、readability／deep-check／zh-check／定向 mobile 全过。矩阵 60 舞台＋8 drawer 状态零失败，最低 10 CSS px。截图在 `.bot/out/ml14-pr-trace-audit/`，PNG 未目检；两个 finding 留协调复审，不自行关闭。
+
+---
+
 ## 2026-12-07 04:19 PST · lane k1 · Omni-73 Chapter 1 Step 5：层级先于合并输入顺序
 
 - **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `2427d01a`，工作树干净。按 direction 取最老且尚无已推未审修复的来源缺口：Step 4 只在 deep 的图外验算中提到两种合并顺序，舞台没有展示。新增 **Step 5**，原 Steps 5–33 机械顺延为 **6–34**。避开 `c307dbab` 的 Step 21、`bbbe3aca` 的 Step 18、Omni-91～110、其他章、其他书和第 1 本受保护英文；`.bot/memory/` 未动。覆盖 **1 个来源缺口**，关闭协调 finding **0**；Omni-73 保持开放。

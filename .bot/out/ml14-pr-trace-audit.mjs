@@ -54,6 +54,7 @@ const inspect = `(() => {
     captionClipped: caption ? caption.scrollHeight > caption.clientHeight + 1 : true,
     texts: texts.map((el) => el.textContent.trim().replace(/ +/g, ' ')),
     after: Boolean(svg.querySelector('[data-trace-after]')),
+    remainingWork: Boolean(svg.querySelector('[data-remaining-work]')),
     rows: [...svg.querySelectorAll('[data-benchmark-row]')].map((el) => Number(el.getAttribute('data-benchmark-row'))),
     beforeBar: barWidth('[data-before-duration-bar]'),
     afterBar: barWidth('[data-after-duration-bar]'),
@@ -120,6 +121,7 @@ try {
       check(!state.overlaps.length && !state.overflow.length && !state.pageOverflow, `${name}: geometry failed ${JSON.stringify({ overlaps: state.overlaps, overflow: state.overflow })}`);
       check(state.blueFills.every((fill) => fill !== 'rgb(0, 0, 0)') && state.orangeFills.every((fill) => fill !== 'rgb(0, 0, 0)'), `${name}: unresolved black fill`);
       check(state.after === (phase >= 1), `${name}: AFTER visibility is wrong`);
+      check(state.remainingWork === (phase >= 5), `${name}: remaining-work bar visibility is wrong`);
       check(JSON.stringify(state.rows) === JSON.stringify(expectedRows(phase)), `${name}: benchmark rows ${JSON.stringify(state.rows)}`);
       check(state.beforeBar > 0, `${name}: missing BEFORE duration bar`);
       if (phase >= 1) {
@@ -133,8 +135,9 @@ try {
         check(state.controlsBottom <= state.viewportHeight + 1, `${name}: input, caption and controls do not fit one reading context ${JSON.stringify({ svgBottom: state.svgBottom, captionTop: state.captionTop, controlsBottom: state.controlsBottom, viewportHeight: state.viewportHeight })}`);
       }
       const joined = state.texts.join(' ');
-      for (const marker of ['7.854', 'alignment', combo.lang === 'zh' ? '局部' : 'local']) check(joined.includes(marker), `${name}: missing ${marker}`);
+      for (const marker of ['7.854', 'alignment', 'PR #13587', combo.lang === 'zh' ? '第 8 步' : 'Step 8', combo.lang === 'zh' ? '局部' : 'local']) check(joined.includes(marker), `${name}: missing ${marker}`);
       if (phase >= 1) for (const marker of ['6.544', '16.7%']) check(joined.includes(marker), `${name}: missing ${marker}`);
+      if (phase >= 5) for (const marker of [combo.lang === 'zh' ? '专家计算' : 'expert computation', combo.lang === 'zh' ? '通信' : 'communication', combo.lang === 'zh' ? '条长示意' : 'schematic bar']) check(joined.includes(marker), `${name}: missing ${marker}`);
       if (phase === 0 || phase === 1 || phase === 5) writeFileSync(join(out, `${name}.png`), await page.screenshot());
       states.push({ name, combo: combo.name, entry, ...state });
     }

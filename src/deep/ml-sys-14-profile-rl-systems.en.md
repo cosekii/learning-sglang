@@ -287,12 +287,14 @@ Sources: [zero-to-sglang Part IV Chapter 2: Profiling and Trace Analysis](https:
 
 ### On the stage
 
+- The header names real PR #13587 and marks it as a different experiment from Step 8's constructed plan. Desktop spells out the request-A plan; the phone title shortens this to `Step 8 plan`. The PR author's local trace and serving rows do not continue request A's cap 1,000 → 600 experiment.
 - This BEFORE/AFTER pair covers the old large-buffer branch above 4,096 elements. Smaller buffers already used alignment's internal padding.
 - **BEFORE** contains two operation cards. `fill_` is the separate GPU operation that writes an invalid ID into an unused slot. `alignment` is the existing operation that arranges token slots for expert computation.
 - **AFTER** appears next. The dashed `gone` card marks the removed standalone call. `align+pad` keeps the required work: alignment still writes the same invalid ID. The operation cards show order, not individual durations.
 - The duration bars use one scale. The selected local segment falls from 7.854 μs to 6.544 μs, saving 1.310 μs.
 - A constructed padding record stays unchanged across the two states: real IDs `[0,1,2]` plus invalid ID 3 produce `[0,1,2,3]`. Here `numel = 3`, the input token count, so the final 3 is the invalid sentinel rather than a fourth real token. This record explains the mechanism; it is not trace data.
 - The service comparison then reveals all four author-reported benchmark rows. `c` is the maximum concurrency, meaning how many requests the server handles together. `before → after` compares output throughput in tokens per second. The planned prompt counts — 5, 20, 80 and 160 — appear with the measurement boundary.
+- The final phase says that the removed fill is only a small piece and other work still runs. A schematic bar keeps a small orange fill piece beside the remaining attention, expert computation and communication. Its lengths are illustrative, not measured total-step shares. This is why the local 16.7% saving does not become a 16.7% whole-service gain.
 - Orange marks the separate fill call. Blue marks alignment filling the extra slot. Desktop uses red for the current card; the compact phone layout labels the operations directly. All operation cards are redrawn schematics, not the author's screenshots.
 
 ### Formula and symbols

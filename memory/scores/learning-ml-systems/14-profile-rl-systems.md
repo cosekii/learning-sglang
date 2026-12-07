@@ -15,3 +15,12 @@
 - 目标硬门全过：`npm run build`（69 页，本章 +1，同期 d 的 Voxt 19 +1）、`BOOK=ml-sys ONLY=14` transcript 静默且重生成与库内逐字一致（1,337 词）、`readability 14` 全 6 步 0 机械问题、`deep-check 14` ok（6 节 == 6 步，双语）、`zh-check 14` all clear、英 + `LANG=zh` 中 360/390/430 mobile 均 no layout breaks、`git diff --check` 干净。z2s 延伸阅读两条链接 curl 均 200。
 - 入口矩阵（`.bot/out/ml14-audit.mjs`）：6 步 × {英桌面、中桌面、中 390 px} × {direct、前步 ArrowRight} 共 **33 状态、failures=[]**，每组合采相位 0 与末相两个机制状态；可见文字逐相累加，最低 **10.0 CSS px**，重叠与 SVG 出界为 0。当前模型不能读 PNG，视觉验收、原 #4/#5 与整章 verdict 待协调；未跑全站回归、真实训练、rollout 或 GPU。本轮类型：**新书**。
 - 冷读洞 0：冷读后补过两处——`preprocessing` 舞台释义「生成前准备请求」、nsys 在双语 deep 补 NVIDIA Nsight Systems 释义。
+
+## 2026-12-07 · ML-128／129 返工（作者材料）
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 洞数 | 最差的两条 |
+|---|---:|---|---:|---:|---|
+| 9 | 12 | 少写一次 padding，这一小段少了 16.7% 的时间；attention、专家计算和通信还在，所以 16 或 32 条请求一起处理时，整个服务每秒只多约 1% 的 token。 | 24 | 0 | 无未决内容项 |
+
+- 固定协调复审 `8c98526b` 的旧结果为易读 **9/12**、原十二项 **22/24**、内容洞 **2**。本轮只修 **ML-128／129**：台上标明真实 PR #13587 与第 8 步构造计划不是同一实验，再用白话和示意剩余工作条说明局部 16.7% 不会变成整体 16.7%。
+- general 只读 reviewer 按 `sequential: ML 14 Steps 1–9 transcript and Step 8/9 deep dives` 冷读，终审 **GO、remaining must-fix 0、内容洞／证据内显示洞 0/0**。未目检 PNG，未做真实儿童冷读；该结果是作者材料，不是协调 verdict，两个 finding 保持开放。Steps 1–8 不重打分。
