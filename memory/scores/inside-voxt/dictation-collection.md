@@ -6,7 +6,7 @@
 >
 > 下面的机械门与 DOM 证据是在 `ready: true` 的临时树上跑的，用来确认内容本身；最终树只把 roster 标志改回 `false`，组件、deep、MDX、transcript 与跑门时逐字节一致。`ONLY=25` 的 roster 选择器在最终树上会按设计报 `no ready chapters matched`。
 
-材料：`src/components/voxt/DictationCollection.svelte`、双语 `src/deep/voxt-dictation-collection.{en,zh}.md`、`transcript/voxt/dictation-collection.md`、审计 `.bot/out/voxt25-audit.mjs` 与 `.bot/out/voxt25-audit/report.json`（Step 4 英中桌面与中文 390 px × direct／previous 的早期与末相 DOM、几何和截图）。
+材料：`src/components/voxt/DictationCollection.svelte`、双语 `src/deep/voxt-dictation-collection.{en,zh}.md`、`transcript/voxt/dictation-collection.md`、审计 `.bot/out/voxt25-audit.mjs` 与 `.bot/out/voxt25-audit/report.json`（Step 4 英中桌面与中文 390 px × direct／previous × 全部 0–5 相，共 6 组、36 张截图；逐相断言高亮对象与 zip 几何）。
 
 ## 易读 R1–R6
 
@@ -34,13 +34,16 @@
 - **#12 = 2（本轮冷读）**：逐句把双语 deep 的 `On the stage` 与四步实际舞台对照：Step 1 的三格、计数与清理行，Step 2 的开关、录音格与清理条，Step 3 的数据库框、五行、计数和两条补充说明，Step 4 的页面三行、代号、同意、Pack 计数、zip 三件套和「永远没有」都逐项对上；Step 3 补上先前漏写的两条补充说明，Step 4 补上 zip 外层文件夹。
 - **#3、#6–#9、#11 = 2**：数字有算式或出处；Step 1／2／4 有同尺前后对比（含 3 条→2 条的取消勾选结果）；步间相连；caption 无修辞；deep 标出构造／真实／图外；中文保留术语。
 - **#4／#5 unrun**：需有图像能力的复审看 early/late 图；不能由 DOM 状态代替。
+- **Step 4 R6（DOM）= 2/2 的依据**：高亮框逐相落在本相变化的对象上——页面卡（0）、被取消勾选的第 2 行（1）、代号 + 同意（2）、Pack（3）、zip 面板（4）、`NEVER IN THE ZIP`（5）；桌面与手机四个陈旧目标（手机第 1 相指错行、第 5 相指到设置行、zip 高度仍旧 300／240、桌面第 2 相短于同意框）已修，审计逐相比对 `.motion-focus` 的 x／y／w／h，并用旧高度做负控。
 
 ## 机制动画证据（EVAL §6）
 
-- `.bot/out/voxt25-audit.mjs`：英桌面 1440×900、中桌面 1440×900、中文 390 px × Step 4 × **直开 `?step=4` 与「第 3 步→ArrowRight」两条入口**，共 **6 组运行**，每组采相 0 与末相 5。断言早期 `Pack · 3 selected`、没有 `left out` 与文件夹；末相 `Pack · 2 selected`、`left out`、`voxt-history-<alias>-<time>/`、zip 三件套和 `NEVER IN THE ZIP` 都出现；`failures=[]`，截图在 `.bot/out/voxt25-audit/`。
-- 12-03 的四步 × 三视口 × 两入口 **24 组运行**仍是其余三步的机制证据：Step 1 `parts filled` 0→3 与清理行出现，Step 2 开关 `OFF→ON`、录音格 `—→32,044`，Step 3 判定 `…→IN/skip`、计数 `in 0→1`；Step 4 的 early 3／late 2 与本轮 6 组一致。
-- 新审计对每个采相断言文字不出 SVG 左右边界、可见 `<text>` 两两不重叠（排除装饰 `loops`）：`failures=[]`。
-- 桌面 1440×900 逐可见 SVG 文字最低沿用 12-03 的 **10.14 CSS px**；本轮只移动同字号 11 px 的 mono 行，未加新字号。中文手机 Step 4 的 `≥10 CSS px` 门本轮重跑通过。
+- `.bot/out/voxt25-audit.mjs`：英桌面 1440×900、中桌面 1440×900、中文 390 px × Step 4 × **直开 `?step=4` 与「第 3 步→ArrowRight」两条入口**，共 **6 组运行**，每组采齐 **相 0–5**（6/6）。
+- 每组逐相断言：`data-animation-step=3`、`data-animation-final-phase=5`、计数器 `4 / 4`、中文组不出现英文占位符、英文组不出现中文占位符。
+- 逐相文本：相 0 没有 `left out`／`没选`；相 1 出现本语言的未勾选行标签，且高亮框包含它；相 2 出现 `ljx` 与同意行并落在同一高亮框；相 3 出现 `Pack · 2 selected`／`打包 · 选 2 条`；相 4 文件夹名称按语言出现且排在 `audio/<id>.wav` → `entries.jsonl` → `manifest.json` 之前，`设置：`／`settings:` 也在框内；相 5 出现 `NEVER IN THE ZIP`／`ZIP 里永远没有`。
+- 几何：逐相把 `.motion-focus` 的 x／y／w／h 与独立常量比对（桌面 zip 焦点 `416,76,288,334`，底 410；手机 `11,456,278,328`，底 784），并要求相 4 焦点包含 zip 面板文字、底部不短于 zip 底边（桌面 406、手机 780）。负控用旧高度（桌面 308、手机 248）重跑同一检查，必须报错；本轮负控两处均报 `focus != expected` 与 `focus bottom < zip bottom`。
+- 其余三步沿用 12-03 的四步 × 三视口 × 两入口 **24 组** 机制证据：Step 1 `parts filled` 0→3 与清理行出现，Step 2 开关 `OFF→ON`、录音格 `—→32,044`，Step 3 判定 `…→IN/skip`、计数 `in 0→1`。
+- 桌面 1440×900 逐可见 SVG 文字最低沿用 12-03 的 **10.14 CSS px**；本轮只移动同字号 11 px 的 mono 行与高亮框，未加新字号。中文手机 Step 4 的 `≥10 CSS px` 门本轮重跑通过。
 
 ## deep drawer 矩阵
 
@@ -61,6 +64,7 @@
 - **第三轮**：Pack 计数按相位 3→2，审计断言 early 3／late 2；`0 recordings` 改为 `0 permanent recordings`；加 90 天动机与 `benchmark` 白话；去掉 `SQLite` 舞台术语；脚注解释 manifest／SHA-256／alias／consent；修两处脚注相交。
 - **第四轮**：Step 1 的 90 天改为「默认清理删记录和录音，或按条数更早，清理可关」；Step 1 构造例标为 `final`／`applied` 并写明 `salvaged`／`failed`／`off`；`entries.jsonl` 字段名与 `record()` 额外字段修正；设置声明收窄到「无逐条提示词或完整快照」；摘要改为只打印非零原因；MDX 中文改为「被排除的记录」；Step 2 的 Next 改为「存下的录音决定可导出行，数据库随时能读」；deep 的 `On the stage` 去掉不存在的 bracket 与舞台没有的细节，ARIA 同步；按复审要求最终 `ready: false`。
 - **第五轮**：按源码 `write_bundle`（`collect-dictations.py:322-365`，文件夹名在 `:330`）把 zip 画成**一个文件夹** `voxt-history-<alias>-<time>/`，里面放 `audio/<id>.wav`、`entries.jsonl`、`manifest.json`；桌面和手机舞台、ARIA、双语 deep、MDX 与 `numbers.ts` 注释同步；deep Step 3 的 `On the stage` 补上舞台原有的两条补充说明（别的测试也计数、数据库只复制进内存）。源码复核仍以 `collect-dictations.py` 的 `SKIP_REASONS`、`snapshot_db`、`write_bundle` 为准。
+- **第六轮（复审几何／审计跟进）**：按复审实测修正 Step 4 的 `motionFrames`：手机第 1 相改指第 2 行（被取消勾选的那行）、第 2 相改覆盖代号 + 同意、第 3 相单独覆盖 Pack、第 4 相高度跟 zip 面板 320、第 5 相改指 `NEVER IN THE ZIP` 块；桌面第 2 相加高到覆盖同意框底边、第 4 相高度跟 zip 面板 326、第 3 相单独覆盖 Pack、第 5 相覆盖永远没有清单。中文舞台的文件夹占位符改为 `voxt-history-<代号>-<时间>/`，与中文 ARIA／deep 一致；英文仍 `voxt-history-<alias>-<time>/`。审计重写为逐相 0–5、逐相高亮几何、语言／计数／末相身份、文件夹在文件之前、zip 焦点包含与底边，并加旧高度负控。
 - **未提交只有记录的改动**：本轮评分／报告与组件、deep、MDX、transcript、roster、transcript 索引同批提交。
 
 ## 来源与边界

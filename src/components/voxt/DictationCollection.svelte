@@ -88,12 +88,12 @@
     [{ x: 15, y: 70, w: 270, h: 360 }, { x: 28, y: 110, w: 244, h: 100 }, { x: 28, y: 220, w: 244, h: 90 }, { x: 28, y: 320, w: 244, h: 90 }, { x: 15, y: 440, w: 270, h: 24 }, { x: 15, y: 470, w: 270, h: 150 }],
     [{ x: 15, y: 64, w: 270, h: 170 }, { x: 15, y: 64, w: 270, h: 170 }, { x: 15, y: 250, w: 270, h: 200 }, { x: 15, y: 466, w: 270, h: 170 }, { x: 15, y: 466, w: 270, h: 170 }, { x: 15, y: 640, w: 270, h: 40 }],
     [{ x: 15, y: 64, w: 270, h: 80 }, { x: 15, y: 156, w: 270, h: 84 }, { x: 15, y: 156, w: 270, h: 84 }, { x: 15, y: 244, w: 270, h: 84 }, { x: 15, y: 332, w: 270, h: 84 }, { x: 15, y: 504, w: 270, h: 84 }, { x: 15, y: 598, w: 270, h: 60 }],
-    [{ x: 15, y: 64, w: 270, h: 380 }, { x: 15, y: 92, w: 270, h: 80 }, { x: 15, y: 344, w: 270, h: 100 }, { x: 15, y: 344, w: 270, h: 100 }, { x: 15, y: 460, w: 270, h: 240 }, { x: 15, y: 710, w: 270, h: 40 }],
+    [{ x: 15, y: 64, w: 270, h: 380 }, { x: 15, y: 174, w: 270, h: 78 }, { x: 15, y: 338, w: 270, h: 62 }, { x: 15, y: 404, w: 270, h: 38 }, { x: 15, y: 460, w: 270, h: 320 }, { x: 15, y: 774, w: 270, h: 64 }],
   ] : [
     [{ x: 20, y: 84, w: 680, h: 230 }, { x: 36, y: 130, w: 200, h: 96 }, { x: 256, y: 130, w: 200, h: 96 }, { x: 476, y: 130, w: 200, h: 96 }, { x: 20, y: 320, w: 680, h: 26 }, { x: 20, y: 350, w: 680, h: 104 }],
     [{ x: 20, y: 84, w: 300, h: 180 }, { x: 20, y: 84, w: 300, h: 180 }, { x: 340, y: 84, w: 360, h: 180 }, { x: 20, y: 290, w: 680, h: 120 }, { x: 20, y: 290, w: 680, h: 120 }, { x: 20, y: 424, w: 680, h: 28 }],
     [{ x: 20, y: 84, w: 190, h: 120 }, { x: 230, y: 84, w: 300, h: 56 }, { x: 230, y: 84, w: 300, h: 56 }, { x: 230, y: 146, w: 300, h: 56 }, { x: 230, y: 208, w: 300, h: 56 }, { x: 230, y: 332, w: 300, h: 56 }, { x: 550, y: 84, w: 150, h: 150 }],
-    [{ x: 20, y: 80, w: 380, h: 380 }, { x: 36, y: 198, w: 348, h: 70 }, { x: 20, y: 366, w: 380, h: 46 }, { x: 20, y: 400, w: 380, h: 60 }, { x: 420, y: 80, w: 280, h: 300 }, { x: 20, y: 456, w: 680, h: 60 }],
+    [{ x: 20, y: 80, w: 380, h: 380 }, { x: 36, y: 198, w: 348, h: 70 }, { x: 20, y: 362, w: 380, h: 58 }, { x: 36, y: 426, w: 150, h: 38 }, { x: 420, y: 80, w: 280, h: 326 }, { x: 20, y: 452, w: 680, h: 62 }],
   ])[s];
   const frames = $derived(motionFrames(phone, step));
   const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
@@ -355,7 +355,7 @@
           <rect x="420" y="80" width="280" height="326" rx="12" fill="var(--bg)" stroke={phase >= 4 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
           <text x="436" y="104" class="label amber">{t('ZIP → ~/Downloads', 'ZIP → 下载')}</text>
           {#if phase >= 4}
-            <text x="436" y="126" class="mono muted">voxt-history-&lt;alias&gt;-&lt;time&gt;/</text>
+            <text x="436" y="126" class="mono muted">{t('voxt-history-<alias>-<time>/', 'voxt-history-<代号>-<时间>/')}</text>
             <rect x="436" y="136" width="248" height="46" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="448" y="156" class="mono">audio/&lt;id&gt;.wav</text>
             <text x="448" y="174" class="detail muted">{t('16 kHz mono PCM', '16 kHz 单声道 PCM')}</text>
@@ -408,7 +408,7 @@
           <rect x="15" y="460" width="270" height="320" rx="12" fill="var(--bg)" stroke={phase >= 4 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
           <text x="30" y="482" class="label amber">{t('ZIP → Downloads', 'ZIP → 下载')}</text>
           {#if phase >= 4}
-            <text x="30" y="504" class="mono muted">voxt-history-&lt;alias&gt;-&lt;time&gt;/</text>
+            <text x="30" y="504" class="mono muted">{t('voxt-history-<alias>-<time>/', 'voxt-history-<代号>-<时间>/')}</text>
             <rect x="30" y="514" width="240" height="42" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="42" y="532" class="mono">audio/&lt;id&gt;.wav</text>
             <text x="42" y="548" class="detail muted">{t('16 kHz mono PCM', '16 kHz 单声道 PCM')}</text>

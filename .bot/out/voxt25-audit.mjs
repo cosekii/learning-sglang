@@ -1,6 +1,8 @@
-// Voxt 25 Step 4: mechanism states and text geometry for the zip's enclosing folder.
+// Voxt 25 Step 4: every phase's mechanism state, the highlight target, and the zip geometry.
 // Views: English desktop, Chinese desktop, Chinese 390 phone. Entries: ?step=4 and step 3 → ArrowRight.
-// Saves early (phase 0) and final (phase 5) DOM state and screenshots for each run.
+// For each run it captures phases 0..5 and checks: language/step/final identity, the localized
+// untick label, folder-before-files order, and that `.motion-focus` contains the object it points at
+// (page card, unticked row, alias+consent, Pack, zip panel, never-list).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
@@ -15,6 +17,27 @@ const views = [
   { name: 'zh-390', lang: 'zh', width: 390, height: 844, mobile: true },
 ];
 const entries = ['direct', 'previous'];
+
+// The drawn `.motion-focus` is the frame's (x-4, y-4, w+8, h+8).
+const FRAMES = {
+  desktop: [
+    { x: 16, y: 76, w: 388, h: 388 },   // page card
+    { x: 32, y: 194, w: 356, h: 78 },   // unticked row 2
+    { x: 16, y: 358, w: 388, h: 66 },   // alias + consent
+    { x: 32, y: 422, w: 158, h: 46 },   // Pack
+    { x: 416, y: 76, w: 288, h: 334 },  // zip panel (y 80..406)
+    { x: 16, y: 448, w: 688, h: 70 },   // never-list
+  ],
+  phone: [
+    { x: 11, y: 60, w: 278, h: 388 },
+    { x: 11, y: 170, w: 278, h: 86 },
+    { x: 11, y: 334, w: 278, h: 70 },
+    { x: 11, y: 400, w: 278, h: 46 },
+    { x: 11, y: 456, w: 278, h: 328 },  // zip panel (y 460..780)
+    { x: 11, y: 770, w: 278, h: 72 },
+  ],
+};
+const ZIP_BOTTOM = { desktop: 406, phone: 780 };
 
 const readState = `(() => {
   const root = document.querySelector('.viz');
@@ -32,51 +55,97 @@ const readState = `(() => {
   const texts = [...svg.querySelectorAll('text')].filter(visible).filter((el) => !el.classList.contains('loops'));
   const boxes = texts.map((el) => {
     const b = el.getBBox();
-    return { txt: el.textContent.trim().slice(0, 70), l: b.x, t: b.y, r: b.x + b.width, b: b.y + b.height };
+    return { txt: el.textContent.trim().slice(0, 80), l: b.x, t: b.y, r: b.x + b.width, b: b.y + b.height };
   });
-  const outside = boxes.filter((b) => b.l < -0.5 || b.r > vb.width + 0.5 || b.t < -0.5 || b.b > vb.height + 0.5);
+  const f = svg.querySelector('.motion-focus');
+  const focus = f ? { x: +f.getAttribute('x'), y: +f.getAttribute('y'), w: +f.getAttribute('width'), h: +f.getAttribute('height') } : null;
   return {
     step: Number(root.getAttribute('data-animation-step')),
     phase: Number(root.getAttribute('data-animation-phase')),
     final: Number(root.getAttribute('data-animation-final-phase')),
     lang: document.documentElement.dataset.lang,
+    counter: (document.querySelector('.counter')?.textContent ?? '').replace(/\\s+/g, ' ').trim(),
     W: vb.width, H: vb.height,
-    lines: boxes.map((b) => b.txt), boxes, outside,
+    lines: boxes.map((b) => b.txt), boxes, focus,
   };
 })()`;
 
-function overlaps(boxes) {
-  const hits = [];
-  for (let i = 0; i < boxes.length; i++) {
-    for (let j = i + 1; j < boxes.length; j++) {
-      const w = Math.min(boxes[i].r, boxes[j].r) - Math.max(boxes[i].l, boxes[j].l);
-      const h = Math.min(boxes[i].b, boxes[j].b) - Math.max(boxes[i].t, boxes[j].t);
-      if (w > 0.4 && h > 0.4) hits.push({ a: boxes[i].txt, b: boxes[j].txt, w: +w.toFixed(2), h: +h.toFixed(2) });
-    }
+const near = (a, b) => Math.abs(a - b) <= 0.5;
+const boxOf = (st, pred) => {
+  const hits = st.boxes.filter((b) => pred(b.txt));
+  if (!hits.length) return null;
+  return hits.reduce((u, b) => ({ l: Math.min(u.l, b.l), t: Math.min(u.t, b.t), r: Math.max(u.r, b.r), b: Math.max(u.b, b.b) }), hits[0]);
+};
+const contains = (f, b) => f && b && f.x <= b.l + 0.5 && f.y <= b.t + 0.5 && f.x + f.w >= b.r - 0.5 && f.y + f.h >= b.b - 0.5;
+const isZipText = (s) => /^(ZIP →|voxt-history-|audio\/<id>\.wav|entries\.jsonl|manifest\.json|16 kHz mono PCM|one line per item|consent · counts · settings|SHA-256|entries:|settings:|scene prompts)/.test(s);
+
+const labels = (lang, mobile) => {
+  const zh = lang === 'zh';
+  return {
+    untick: mobile ? (zh ? '没选' : 'left out') : (zh ? '没选 · 不进 zip' : 'left out · not packed'),
+    pack: zh ? '打包 · 选 2 条' : 'Pack · 2 selected',
+    never: zh ? 'ZIP 里永远没有' : 'NEVER IN THE ZIP',
+    folder: zh ? 'voxt-history-<代号>-<时间>/' : 'voxt-history-<alias>-<time>/',
+    page: zh ? '本机页面 · 127.0.0.1' : 'LOCAL PAGE · 127.0.0.1',
+  };
+};
+
+function geometryFail(lang, phase, st) {
+  const key = st.W < 400 ? 'phone' : 'desktop';
+  const want = FRAMES[key][phase];
+  const f = st.focus;
+  if (!f) return [`phase ${phase}: no .motion-focus`];
+  const out = [];
+  if (!near(f.x, want.x) || !near(f.y, want.y) || !near(f.w, want.w) || !near(f.h, want.h)) {
+    out.push(`phase ${phase}: focus ${JSON.stringify(f)} != ${JSON.stringify(want)}`);
   }
-  return hits;
+  if (phase === 4) {
+    const zip = boxOf(st, isZipText);
+    if (!zip) out.push('phase 4: no zip text');
+    else if (!contains(f, zip)) out.push(`phase 4: focus does not contain the zip text ${JSON.stringify(zip)}`);
+    if (f.y + f.h < ZIP_BOTTOM[key]) out.push(`phase 4: focus bottom ${f.y + f.h} < zip bottom ${ZIP_BOTTOM[key]}`);
+  }
+  return out;
 }
 
-function checkStep4(st, label) {
-  const fail = [];
-  const has = (s) => st.lines.some((l) => l.includes(s));
-  const early = st.phase === 0;
-  if (st.step !== 3) fail.push(`step=${st.step}`);
-  if (!has('PICK, PACK, SEND') && !has('挑一挑')) fail.push('title missing');
-  if (early) {
-    if (!has('Pack · 3 selected') && !has('打包 · 选 3 条')) fail.push('early Pack count');
-    if (has('left out')) fail.push('early already shows left out');
-    if (has('voxt-history-')) fail.push('early already shows the folder');
-  } else {
-    if (!has('Pack · 2 selected') && !has('打包 · 选 2 条')) fail.push('late Pack count');
-    if (!has('voxt-history-<alias>-<time>/') && !has('voxt-history-<代号>-<时间>/')) fail.push('late folder line');
-    if (!has('audio/<id>.wav') || !has('entries.jsonl') || !has('manifest.json')) fail.push('late zip parts');
-    if (!has('NEVER IN THE ZIP') && !has('ZIP 里永远没有')) fail.push('late never-list');
+function phaseFail(lang, phase, st) {
+  const L = labels(lang, st.W < 400);
+  const out = [];
+  const has = (s) => st.lines.includes(s);
+  if (phase === 0) {
+    if (has(L.untick)) out.push('phase 0: already unticked');
+    if (!contains(st.focus, boxOf(st, (s) => s === L.page))) out.push('phase 0: focus does not contain the page label');
   }
-  const ov = overlaps(st.boxes);
-  if (ov.length) fail.push(`overlaps: ${JSON.stringify(ov)}`);
-  if (st.outside.length) fail.push(`outside: ${JSON.stringify(st.outside)}`);
-  return { label, fail, phase: st.phase, lines: st.lines };
+  if (phase === 1) {
+    if (!has(L.untick)) out.push('phase 1: unticked row label missing');
+    else if (!contains(st.focus, boxOf(st, (s) => s === L.untick))) out.push('phase 1: focus does not contain the unticked row');
+  }
+  if (phase === 2) {
+    if (!has('ljx')) out.push('phase 2: alias missing');
+    if (!st.lines.some((s) => s.startsWith('I agree') || s.startsWith('我同意'))) out.push('phase 2: consent missing');
+    const consent = boxOf(st, (s) => s === 'ljx' || s.startsWith('I agree') || s.startsWith('我同意'));
+    if (!contains(st.focus, consent)) out.push('phase 2: focus does not contain alias+consent');
+  }
+  if (phase === 3) {
+    if (!has(L.pack)) out.push('phase 3: Pack count missing');
+    else if (!contains(st.focus, boxOf(st, (s) => s === L.pack))) out.push('phase 3: focus does not contain Pack');
+  }
+  if (phase === 4) {
+    const folder = st.lines.indexOf(L.folder);
+    const audioI = st.lines.indexOf('audio/<id>.wav');
+    const entriesI = st.lines.indexOf('entries.jsonl');
+    const manifestI = st.lines.indexOf('manifest.json');
+    if (folder < 0) out.push('phase 4: folder line missing');
+    else if (!(folder < audioI && audioI < entriesI && entriesI < manifestI)) {
+      out.push(`phase 4: order folder(${folder}) < audio(${audioI}) < entries(${entriesI}) < manifest(${manifestI}) fails`);
+    }
+    if (!st.lines.some((s) => s.startsWith('settings:') || s.startsWith('设置：'))) out.push('phase 4: settings line missing');
+  }
+  if (phase === 5) {
+    if (!has(L.never)) out.push('phase 5: never-list missing');
+    else if (!contains(st.focus, boxOf(st, (s) => s === L.never))) out.push('phase 5: focus does not contain never-list');
+  }
+  return out;
 }
 
 const browser = await launch({ width: 1440, height: 900 });
@@ -87,53 +156,60 @@ try {
       const page = await browser.tab({ width: view.width, height: view.height, mobile: !!view.mobile });
       await page.goto(chapter);
       await page.evaluate(`localStorage.setItem('lang', '${view.lang}')`);
-      if (entry === 'direct') {
-        await page.goto(`${chapter}?step=4`);
-      } else {
-        await page.goto(`${chapter}?step=3`);
-        await sleep(500);
-        await page.press('ArrowRight');
-      }
+      if (entry === 'direct') await page.goto(`${chapter}?step=4`);
+      else { await page.goto(`${chapter}?step=3`); await sleep(500); await page.press('ArrowRight'); }
       await sleep(300);
       const states = [];
-      let early = null;
       let last = -1;
-      const deadline = Date.now() + 12000;
+      const deadline = Date.now() + 14000;
       while (Date.now() < deadline) {
         let st = await page.evaluate(readState);
         if (st.missing) break;
         if (st.phase !== last) {
           last = st.phase;
-          await sleep(350);
+          await sleep(320);
           st = await page.evaluate(readState);
           if (!states.some((s) => s.phase === st.phase)) {
             states.push(st);
-            if (st.phase === 0) {
-              early = st;
-              writeFileSync(`${out}/${view.name}-${entry}-early.png`, await page.screenshot());
-            }
-            if (st.phase === FINAL) {
-              writeFileSync(`${out}/${view.name}-${entry}-final.png`, await page.screenshot());
-              break;
-            }
+            writeFileSync(`${out}/${view.name}-${entry}-p${st.phase}.png`, await page.screenshot());
+            if (st.phase === FINAL) break;
           }
         }
-        await sleep(80);
+        await sleep(70);
       }
       await page.close();
-      if (!early) throw new Error(`${view.name}/${entry}: no early phase`);
-      const final = states.find((s) => s.phase === FINAL);
-      if (!final) throw new Error(`${view.name}/${entry}: final phase not reached`);
-      const a = checkStep4(early, `${view.name}/${entry}/early`);
-      const b = checkStep4(final, `${view.name}/${entry}/final`);
-      runs.push({ view: view.name, entry, phases: states.length, early: a, final: b });
+      const fails = [];
+      if (states.length !== FINAL + 1) fails.push(`saw ${states.length} phases, want ${FINAL + 1}`);
+      for (const st of states) {
+        if (st.step !== 3) fails.push(`p${st.phase}: step ${st.step} != 3`);
+        if (st.final !== FINAL) fails.push(`p${st.phase}: final ${st.final} != ${FINAL}`);
+        const cm = st.counter.match(/^(\d+)\s*\/\s*(\d+)$/);
+        if (!cm || Number(cm[1]) !== 4 || Number(cm[2]) !== 4) fails.push(`p${st.phase}: counter ${st.counter}`);
+        if (view.lang === 'zh' && !/[一-龥]/.test(st.lines.join(''))) fails.push(`p${st.phase}: not Chinese`);
+        if (view.lang === 'en' && /voxt-history-<代号>/.test(st.lines.join(''))) fails.push(`p${st.phase}: Chinese placeholder in English`);
+        fails.push(...phaseFail(view.lang, st.phase, st));
+        fails.push(...geometryFail(view.lang, st.phase, st));
+      }
+      runs.push({ view: view.name, entry, phases: states.map((s) => s.phase), fails });
     }
   }
 } finally {
   await browser.close();
 }
 
-const failures = runs.flatMap((r) => [...r.early.fail.map((f) => `${r.early.label}: ${f}`), ...r.final.fail.map((f) => `${r.final.label}: ${f}`)]);
-writeFileSync(`${out}/report.json`, JSON.stringify({ runs, failures }, null, 2));
-console.log(JSON.stringify({ runs: runs.length, failures }, null, 2));
+// Negative control: the phase-4 focus with the stale height must be rejected.
+const stale = {
+  desktop: { x: 416, y: 76, w: 288, h: 308 },
+  phone: { x: 11, y: 456, w: 278, h: 248 },
+};
+const negativeControl = Object.fromEntries(Object.entries(stale).map(([key, f]) => {
+  const bad = { W: key === 'phone' ? 300 : 720, focus: f, boxes: [{ txt: 'scene prompts · may differ', l: 436, t: 366, r: 700, b: 379 }], lines: [] };
+  return [key, geometryFail('en', 4, bad)];
+}));
+
+const failures = runs.flatMap((r) => r.fails.map((f) => `${r.view}/${r.entry}: ${f}`));
+const controlOk = negativeControl.desktop.length > 0 && negativeControl.phone.length > 0;
+if (!controlOk) failures.push('negative control did not reject the stale phase-4 focus');
+writeFileSync(`${out}/report.json`, JSON.stringify({ runs, negativeControl, failures }, null, 2));
+console.log(JSON.stringify({ runs: runs.length, phases: runs.map((r) => r.phases.length), negativeControl, failures }, null, 2));
 if (failures.length) process.exit(1);

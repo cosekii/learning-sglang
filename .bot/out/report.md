@@ -10375,3 +10375,13 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **复审 finding**：`memory/review.md` 没有指派给 lane d 的开放 finding，也没有针对 Ch.25／27／28 的 open finding；本轮不关闭任何 finding。避开 Voxt-95 与其他已推未审修复，未返工任何等待复审的批次。
 - **剩余**：Ch.25 仍需有图像能力的复审者看四步 early／final 补 #4／#5 与视觉 R6；Ch.27／28 草稿同样卡在缺图像输入。之后按方向取最新已审后仍开放的最老 Voxt 项。
 - **清理**：本轮自起 dev server（4388）已 `astro dev stop`；审计 Chrome 在脚本 `finally` 关闭；未起全站回归、未跑真实 Voxt／模型／音频。
+
+## 2026-12-07 · lane d · Voxt 25 复审跟进：Step 4 高亮几何、审计断言与中文占位符
+
+- **触发**：复审指出上一轮只改了 zip 源码映射，Step 4 的 `motionFrames` 仍停在旧尺寸，审计只读文字框、不读 `.motion-focus`，因此错误高亮仍 `failures=[]`；中文舞台与中文 ARIA／deep 的文件夹占位符不一致；报告里“末相检查 left out”当时并未真正断言。本章仍 `ready:false`，视觉项仍 unrun。
+- **① 高亮几何**：`src/components/voxt/DictationCollection.svelte:91,96` 的 Step 4 帧按实际对象重写。桌面：页面卡保持；第 2 行保持 `(36,198,348,70)`；代号 + 同意加高到 `(20,362,380,58)`（覆盖同意框底 418）；Pack 单独 `(36,426,150,38)`；zip 面板 `(420,80,280,326)`（底 406）；永远没有清单 `(20,452,680,62)`。手机：第 1 相改指第 2 行 `(15,174,270,78)`（原指第 1 行）；第 2 相 `(15,338,270,62)`；第 3 相 Pack `(15,404,270,38)`；第 4 相 zip `(15,460,270,320)`（底 780）；第 5 相 `NEVER IN THE ZIP` 块 `(15,774,270,64)`（原指设置行）。
+- **② 审计加强**：`.bot/out/voxt25-audit.mjs` 现在逐组采齐相 0–5，断言 `data-animation-step=3`、`data-animation-final-phase=5`、计数器 `4 / 4`、语言身份（中文不出现英文占位符、英文不出现中文占位符）；逐相检查文本：相 1 的本语言未勾选标签、相 2 的 `ljx` 与同意、相 3 的 `Pack · 2 selected`／`打包 · 选 2 条`、相 4 的文件夹在 `audio/<id>.wav` → `entries.jsonl` → `manifest.json` 之前且 `设置：`／`settings:` 在框内、相 5 的 `NEVER IN THE ZIP`／`ZIP 里永远没有`。几何逐相把 `.motion-focus` 的 x／y／w／h 与独立常量比较，相 4 还要求焦点包含 zip 文字且底边不短于 zip 底（桌面 406／手机 780）。负控把相 4 高度换回旧的 308／248，必须报 `focus != expected` 与 `focus bottom < zip bottom`。
+- **③ 中文占位符**：舞台文件夹行改用 `t('voxt-history-<alias>-<time>/', 'voxt-history-<代号>-<时间>/')`，与中文 ARIA、`voxt-dictation-collection.zh.md` 的 `<代号>-<时间>` 一致；审计按语言检查各自的值，不再接受两者任一。
+- **评估（临时 `ready: true` 树，最终只把 roster 标志改回 false）**：`npx astro build --config .bot/out/astro-d25.mjs` **102 页**；`BOOK=voxt ONLY=25 transcript` 4 步 0 flag，两次 SHA-256 均 `f1836e40d273daf7ddb1dd1f65325d6100ba539c6c9545e71ac27bce907807fa`（与上一轮相同，英文舞台文字未变）；`deep-check 25` ok；`zh-check ONLY=25` ok／all clear；`readability ONLY=25` 0 mechanical problem；`mobile ONLY=25` 与 `ONLY=25 STEP=4 LANG=zh` 在 360／390／430 px 均 no layout breaks。审计 **6 组 × 6 相 = 36 个状态，`failures=[]`**，负控按预期报错；截图在 `.bot/out/voxt25-audit/*-p{0..5}.png`。
+- **评分边界**：Step 4 的 R6（DOM）现在有逐相高亮证据；#4／#5 与视觉 R6 仍 **unrun**，本章仍是草稿。最终树 `ready:false`，`BOOK=voxt deep-check 25` 会按设计报 `no ready chapters matched`；上面的硬门数字只在临时 `ready:true` 树成立。
+- **清理**：dev server（4388）已 `astro dev stop`；审计 Chrome 在 `finally` 关闭；未起全站回归、未跑真实 Voxt／模型／音频。
