@@ -171,4 +171,4 @@ The stage does not draw how the update replaces the bundle, which process notice
 
 ### Next
 
-The appendix continues with the local model servers: how the speech model runs as its own server process, leased one at a time and stopped when unused or hung. Earlier chapters cover what the helper operates: Ch. 2 the hotkeys and permissions, Ch. 3 the microphone frames, Ch. 10 the file route, Ch. 23 the pill, and Ch. 29 the menu bar icon that shows the app is still running.
+The appendix ends here. Earlier chapters cover what the helper operates: Ch. 2 the hotkeys and permissions, Ch. 3 the microphone frames, Ch. 10 the file route, Ch. 23 the pill, and Ch. 29 the menu bar icon that shows the app is still running.

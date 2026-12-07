@@ -41,16 +41,16 @@
 - `.bot/out/local-model-servers-audit.mjs`：英桌面／中桌面／中文 390 × 四步 × direct／previous（第 1 步只有直开）= **21 组**，每组采齐全部相（4／5／5／5），逐相断言：
   - Step 2：`RUN A` 只在相 3 起出现且 `data-terminal=ready`，`RUN B` 只在相 4 起出现且 `data-terminal=failed`，同一面板不同时出现两种结局。
   - Step 3：`data-leases` 为 2→2→1→0→0→0，`use 1` 在相 2 清掉、`use 2` 在相 3 清掉，活动租用数等于 `leases`；`switch`、`drain`、`B ready` 按相出现。
-  - Step 4：`idle` 填充 0→0.5→1；`stall` 心跳逐相 1→2→3 个，计时条在相 0–2 保持 0（每次心跳归零），相 3 到 0.4（6 秒），相 4 到 1（15 秒）并出现 `stall-kill`。
+  - Step 4：`idle` 填充 0→0.5→1；`stall` 心跳真正按相渲染（`data-tick` 元素数 = 可见元素数 = 1→2→3，computed display/visibility/opacity 都检查），计时条在相 0–2 保持 0（每次心跳归零），相 3 到 0.4（6 秒），相 4 到 1（15 秒）并出现 `stall-kill`；台上标了 `heartbeats: real 250 ms, slowed`、`10 min compressed into this bar` 和 `time jump 6 s → 15 s`。
   - 每相还检查文字不出 SVG 边界、可见文字两两不重叠；`failures=[]`。
-- **抽屉矩阵**：四步 × 三种视口 = **12 个 drawer 状态**，`aria-expanded=true`、面板存在、`.deep-body` 与页面横溢均 0、caption ≤3 行；`failures=[]`。
+- **抽屉矩阵**：四步 × 八种视口（英中 × 1440/430/390/360）= **32 个 drawer 状态**，`aria-expanded=true`、面板存在、焦点进入面板、`.deep-body` 与页面横溢均 0、桌面 caption ≤3 行、Escape 关闭并把焦点还给 Deep dive 按钮；`failures=[]`。
 - **负控**：错误租用样式、错误租用数、同一面板混 ready／failed、提前出现 failed、心跳全部一次出现、计时不归零、没有 kill、只有一个 run——八项都按预期报错。
 - 桌面可见 SVG 文字最低 **10.517 CSS px**（复审实测）；手机中文四步的 `≥10 CSS px` 门本轮重跑通过。
 
 ## 硬门（临时 `ready: true` 树）
 
 - `npx astro build --config .bot/out/astro-d25.mjs` **103 页**。
-- `BOOK=voxt ONLY=31 node scripts/transcript.mjs <base>` 4 步 0 flag；两次 SHA-256 均 `b4b415d40309eb222d91d2881504d9d4af909d1079addde9110b10e4e500181a`。
+- `BOOK=voxt ONLY=31 node scripts/transcript.mjs <base>` 4 步 0 flag；两次 SHA-256 均 `41349a3fc11dfcef82c06b1a42dd0b04f8a72404ec6e5b06db8a1c2a5d813ae1`。
 - `deep-check 31` ok；`zh-check ONLY=31` ok／all clear；`readability ONLY=31` 0 mechanical problem；`mobile ONLY=31` 与 `STEP=1..4 LANG=zh` 在 360／390／430 px 均 no layout breaks。
 - 最终树 `ready:false`：`ONLY=31` 的 roster 选择器会按设计跳过本章；上面的数字只在临时 `ready:true` 树成立。
 

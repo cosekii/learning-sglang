@@ -26,8 +26,8 @@
     caption: 'When no warm server exists, the app finds the program and starts it. It waits for the first JSON line; failed or 180 s without one kills it.',
     captionZh: '没有热好的服务器时，应用找到程序并启动它。应用等第一行 JSON；failed 或 180 秒没等到就杀掉它。',
   }, {
-    caption: 'Each use of a server is a lease; the first marks it busy. A switch waits for the old one to stop, or 180 s.',
-    captionZh: '每次使用服务器都算一次租用；第一次把它标成忙。换模型要等旧的停，或者等满 180 秒。',
+    caption: 'Each use of a server is a lease; the first marks it busy. A switch waits for the old one to stop; at 180s the next starts anyway.',
+    captionZh: '每次使用服务器都算一次租用；第一次把它标成忙。换模型要等旧的停；满 180 秒就启动下一个。',
   }, {
     caption: 'After the last use, ten minutes with no use stops the server. While it serves, each heartbeat resets a 15s timer; a 15s gap kills it.',
     captionZh: '最后一次用完之后，十分钟没人用就停掉服务器。服务时，每次心跳把 15 秒的计时器归零；15 秒没心跳就杀掉它。',
@@ -215,8 +215,8 @@
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Source: runtime.go:69-98,125-137; process.go:57-176', '出处：runtime.go:69-98,125-137；process.go:57-176')}</text>
         {/if}
       {:else if step === 2}
-        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('ONE SPEECH MODEL AT A TIME', '同一时间只跑一个语音模型')}</text>
-        <text x={W / 2} y={phone ? 45 : 56} text-anchor="middle" class="subtitle">{t('leases · a switch waits for the old server', '租用 · 换模型要等旧服务器')}</text>
+        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('ONE SPEECH MODEL, UP TO 180 S', '同一时间一个语音模型，最多等 180 秒')}</text>
+        <text x={W / 2} y={phone ? 45 : 56} text-anchor="middle" class="subtitle">{t('a switch waits for the old server, or 180 s', '换模型等旧服务器，或等满 180 秒')}</text>
         {#if phone}
           <rect data-run="switch" x="15" y="66" width="270" height="220" rx="10" fill="var(--bg)" stroke={phase >= 1 ? 'var(--muted)' : 'var(--accent)'} />
           <text x="30" y="92" class="label">{t('MODEL A', '模型 A')}</text>
@@ -241,7 +241,12 @@
           {:else}
             <text x="30" y="350" class="detail">{t('A stopped', 'A 已停')}</text>
             <text x="30" y="378" class="cut" data-event="b-ready">{t('B starts · ready', 'B 启动 · 就绪')}</text>
+            <text x="30" y="406" class="detail muted">{t('rule: at 180 s B starts even if A runs', '规则：满 180 秒，A 还在跑也启动 B')}</text>
           {/if}
+          <rect x="15" y="508" width="270" height="90" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="30" y="534" class="label">{t('SILERO VAD', 'SILERO 语音检测')}</text>
+          <text x="30" y="560" class="detail">{t('runs beside the speech model', '陪语音模型一起跑')}</text>
+          <text x="30" y="584" class="detail muted">{t('a second small server', '第二个小服务器')}</text>
           <text x={W / 2} y={H - 24} text-anchor="middle" class="footnote">{t('Source: runtime.go:196-230; server.go:267-292,361-377.', '出处：runtime.go:196-230；server.go:267-292,361-377。')}</text>
         {:else}
           <rect data-run="switch" x="20" y="90" width="330" height="220" rx="10" fill="var(--bg)" stroke={phase >= 1 ? 'var(--muted)' : 'var(--accent)'} />
@@ -266,6 +271,7 @@
           {:else}
             <text x="396" y="150" class="detail">{t('A stopped', 'A 已停')}</text>
             <text x="396" y="178" class="cut" data-event="b-ready">{t('B starts · ready', 'B 启动 · 就绪')}</text>
+            <text x="396" y="208" class="detail muted">{t('rule: at 180 s B starts even if A runs', '规则：满 180 秒，A 还在跑也启动 B')}</text>
           {/if}
           <rect x="380" y="340" width="320" height="100" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="396" y="368" class="label">{t('SILERO VAD', 'SILERO 语音检测')}</text>
@@ -282,15 +288,16 @@
           <rect data-timer="idle" data-fill={idleFill} x="30" y="108" width={Math.round(240 * idleFill)} height="16" rx="8" fill="var(--accent)" />
           <text x="30" y="148" class="detail">{t('last use ends', '最后一次用完')}</text>
           <text x="270" y="148" text-anchor="end" class="detail amber">{VOXT_OMNI_IDLE_TIMEOUT_MIN} min</text>
+          <text x="30" y="168" class="detail muted">{t('10 min compressed into this bar', '10 分钟压缩进这条横条')}</text>
           {#if phase >= 2}
-            <text x="30" y="180" class="cut">{t('stop this server', '停掉这个服务器')}</text>
+            <text x="30" y="192" class="cut">{t('stop this server', '停掉这个服务器')}</text>
           {/if}
           <rect data-run="stall" x="15" y="236" width="270" height="260" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="30" y="262" class="label">{t(`RUN B · SILENT ${VOXT_OMNI_STALL_TIMEOUT_S} S`, `运行 B · 沉默 ${VOXT_OMNI_STALL_TIMEOUT_S} 秒`)}</text>
-          {#each [0, 1, 2] as i}
-            <line data-tick={i} data-visible={i < ticksShown ? '1' : '0'} x1={36 + i * 16} y1="278" x2={36 + i * 16} y2="296" stroke="var(--accent)" stroke-width="2" />
+          {#each [0, 1, 2].slice(0, ticksShown) as i}
+            <line data-tick={i} x1={36 + i * 16} y1="278" x2={36 + i * 16} y2="296" stroke="var(--accent)" stroke-width="2" />
           {/each}
-          <text x="90" y="294" class="detail">{t('heartbeats, every 250 ms', '心跳，每 250 毫秒')}</text>
+          <text x="90" y="276" class="detail">{t('heartbeats: real 250 ms, slowed', '心跳：真实 250 毫秒，放慢')}</text>
           <rect x="30" y="314" width="240" height="16" rx="8" fill="var(--accent-soft)" stroke="var(--line)" />
           <rect data-timer="stall" data-fill={stallFill} x="30" y="314" width={Math.round(240 * stallFill)} height="16" rx="8" fill={stallKilled ? 'var(--eos)' : 'var(--accent)'} />
           <text x="30" y="354" class="detail">{t('time since the last heartbeat', '距上次心跳的时间')}</text>
@@ -298,7 +305,7 @@
             <text x="30" y="382" class="cut">{t(`silence: ${stallElapsed} s`, `沉默：${stallElapsed} 秒`)}</text>
           {/if}
           {#if phase >= 4}
-            <text x="30" y="410" class="cut" data-terminal="stall-kill">{t(`${VOXT_OMNI_STALL_TIMEOUT_S} s → kill this server`, `${VOXT_OMNI_STALL_TIMEOUT_S} 秒 → 杀掉这个服务器`)}</text>
+            <text x="30" y="410" class="cut" data-terminal="stall-kill">{t(`time jump 6 s → ${VOXT_OMNI_STALL_TIMEOUT_S} s → kill`, `时间跳变 6 秒 → ${VOXT_OMNI_STALL_TIMEOUT_S} 秒 → 杀`)}</text>
             <text x="30" y="438" class="detail">{t('the next use starts another', '下次用再启动一个')}</text>
           {/if}
           <text x={W / 2} y={H - 40} text-anchor="middle" class="footnote">{t(`stop: shutdown → ${VOXT_OMNI_SHUTDOWN_GRACE_S} s → SIGTERM → ${VOXT_OMNI_TERMINATE_GRACE_S} s → kill`, `停止：shutdown → ${VOXT_OMNI_SHUTDOWN_GRACE_S} 秒 → SIGTERM → ${VOXT_OMNI_TERMINATE_GRACE_S} 秒 → 杀`)}</text>
@@ -310,15 +317,16 @@
           <rect data-timer="idle" data-fill={idleFill} x="36" y="136" width={Math.round(600 * idleFill)} height="18" rx="9" fill="var(--accent)" />
           <text x="36" y="182" class="detail">{t('last use ends', '最后一次用完')}</text>
           <text x="636" y="182" text-anchor="end" class="detail amber">{VOXT_OMNI_IDLE_TIMEOUT_MIN} min</text>
+          <text x="36" y="206" class="detail muted">{t('10 min compressed into this bar', '10 分钟压缩进这条横条')}</text>
           {#if phase >= 2}
-            <text x="36" y="216" class="cut">{t('stop this server', '停掉这个服务器')}</text>
+            <text x="36" y="232" class="cut">{t('stop this server', '停掉这个服务器')}</text>
           {/if}
           <rect data-run="stall" x="20" y="280" width="680" height="200" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="36" y="308" class="label">{t(`RUN B · SILENT ${VOXT_OMNI_STALL_TIMEOUT_S} S`, `运行 B · 沉默 ${VOXT_OMNI_STALL_TIMEOUT_S} 秒`)}</text>
-          {#each [0, 1, 2] as i}
-            <line data-tick={i} data-visible={i < ticksShown ? '1' : '0'} x1={48 + i * 18} y1="326" x2={48 + i * 18} y2="348" stroke="var(--accent)" stroke-width="2" />
+          {#each [0, 1, 2].slice(0, ticksShown) as i}
+            <line data-tick={i} x1={48 + i * 18} y1="326" x2={48 + i * 18} y2="348" stroke="var(--accent)" stroke-width="2" />
           {/each}
-          <text x="120" y="344" class="detail">{t('heartbeats, every 250 ms', '心跳，每 250 毫秒')}</text>
+          <text x="120" y="324" class="detail">{t('heartbeats: real 250 ms, replayed slower', '心跳：真实 250 毫秒，放慢演示')}</text>
           <rect x="36" y="366" width="600" height="18" rx="9" fill="var(--accent-soft)" stroke="var(--line)" />
           <rect data-timer="stall" data-fill={stallFill} x="36" y="366" width={Math.round(600 * stallFill)} height="18" rx="9" fill={stallKilled ? 'var(--eos)' : 'var(--accent)'} />
           <text x="36" y="410" class="detail">{t('time since the last heartbeat', '距上次心跳的时间')}</text>
@@ -326,7 +334,7 @@
             <text x="36" y="436" class="cut">{t(`silence: ${stallElapsed} s`, `沉默：${stallElapsed} 秒`)}</text>
           {/if}
           {#if phase >= 4}
-            <text x="36" y="462" class="cut" data-terminal="stall-kill">{t(`${VOXT_OMNI_STALL_TIMEOUT_S} s → kill this server`, `${VOXT_OMNI_STALL_TIMEOUT_S} 秒 → 杀掉这个服务器`)}</text>
+            <text x="36" y="462" class="cut" data-terminal="stall-kill">{t(`time jump 6 s → ${VOXT_OMNI_STALL_TIMEOUT_S} s → kill this server`, `时间跳变 6 秒 → ${VOXT_OMNI_STALL_TIMEOUT_S} 秒 → 杀掉这个服务器`)}</text>
           {/if}
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(`stop: shutdown → ${VOXT_OMNI_SHUTDOWN_GRACE_S} s → SIGTERM → ${VOXT_OMNI_TERMINATE_GRACE_S} s → kill · Source: runtime.go:30-34; final.go:117-180`, `停止：shutdown → ${VOXT_OMNI_SHUTDOWN_GRACE_S} 秒 → SIGTERM → ${VOXT_OMNI_TERMINATE_GRACE_S} 秒 → 杀 · 出处：runtime.go:30-34；final.go:117-180`)}</text>
         {/if}

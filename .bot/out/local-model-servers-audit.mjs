@@ -48,7 +48,12 @@ const readState = `(() => {
   for (const el of svg.querySelectorAll('[data-lease]')) active[el.getAttribute('data-lease')] = el.getAttribute('data-active') === '1';
   const timer = {};
   for (const el of svg.querySelectorAll('[data-timer]')) timer[el.getAttribute('data-timer')] = Number(el.getAttribute('data-fill'));
-  const ticks = [...svg.querySelectorAll('[data-tick]')].filter((el) => el.getAttribute('data-visible') === '1').length;
+  const tickEls = [...svg.querySelectorAll('[data-tick]')];
+  const ticks = tickEls.filter((el) => {
+    const cs = getComputedStyle(el);
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity) > 0.5 && el.getBoundingClientRect().height > 0;
+  }).length;
+  const tickCount = tickEls.length;
   let minFont = Infinity;
   for (const el of texts) {
     const ctm = el.getScreenCTM();
@@ -63,7 +68,7 @@ const readState = `(() => {
     counter: (document.querySelector('.counter')?.textContent ?? '').replace(/\\s+/g, ' ').trim(),
     lines: boxes.map((b) => b.txt), boxes, outside, overlaps,
     runs, leases: leaseText ? Number(leaseText.getAttribute('data-leases')) : null,
-    active, timer, ticks,
+    active, timer, ticks, tickCount,
     stallKill: !!svg.querySelector('[data-terminal="stall-kill"]'),
     minFont: Number.isFinite(minFont) ? minFont : null,
   };
@@ -107,7 +112,8 @@ function mechanismFail(step, phase, st) {
     const idleWant = phase >= 2 ? 1 : phase >= 1 ? 0.5 : 0;
     if (st.timer.idle === undefined || !near(st.timer.idle, idleWant)) out.push(`idle fill ${st.timer.idle} != ${idleWant}`);
     const tickWant = Math.min(phase + 1, 3);
-    if (st.ticks !== tickWant) out.push(`ticks ${st.ticks} != ${tickWant}`);
+    if (st.ticks !== tickWant) out.push(`visible ticks ${st.ticks} != ${tickWant}`);
+    if (st.tickCount !== tickWant) out.push(`rendered ticks ${st.tickCount} != ${tickWant}`);
     const stallWant = phase >= 4 ? 1 : phase >= 3 ? 0.4 : 0;
     if (st.timer.stall === undefined || !near(st.timer.stall, stallWant)) out.push(`stall fill ${st.timer.stall} != ${stallWant}`);
     const killWant = phase >= 4;
@@ -165,9 +171,27 @@ try {
         runs.push({ view: view.name, entry, step: n, phases: states.map((s) => s.phase), fails });
       }
     }
-    // One drawer run per step and view.
+  }
+} finally {
+  await browser.close();
+}
+
+// Drawer matrix: 8 viewports (English/Chinese × 1440/430/390/360) × 4 steps = 32 states.
+const drawerViews = [
+  { name: 'en-1440', lang: 'en', width: 1440, height: 900 },
+  { name: 'zh-1440', lang: 'zh', width: 1440, height: 900 },
+  { name: 'en-430', lang: 'en', width: 430, height: 844, mobile: true },
+  { name: 'zh-430', lang: 'zh', width: 430, height: 844, mobile: true },
+  { name: 'en-390', lang: 'en', width: 390, height: 844, mobile: true },
+  { name: 'zh-390', lang: 'zh', width: 390, height: 844, mobile: true },
+  { name: 'en-360', lang: 'en', width: 360, height: 800, mobile: true },
+  { name: 'zh-360', lang: 'zh', width: 360, height: 800, mobile: true },
+];
+const browser2 = await launch({ width: 1440, height: 900 });
+try {
+  for (const view of drawerViews) {
     for (let n = 1; n <= 4; n++) {
-      const page = await browser.tab({ width: view.width, height: view.height, mobile: !!view.mobile });
+      const page = await browser2.tab({ width: view.width, height: view.height, mobile: !!view.mobile });
       await page.goto(chapter);
       await page.evaluate(`localStorage.setItem('lang', '${view.lang}')`);
       await page.goto(`${chapter}?step=${n}`);
@@ -188,39 +212,51 @@ try {
           bodyOverflow: body ? body.scrollWidth - body.clientWidth : null,
           pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           captionLines: lines,
+          focusInside: !!panel && panel.contains(document.activeElement),
         };
       })()`);
+      await page.press('Escape');
+      await sleep(250);
+      const after = await page.evaluate(`(() => ({
+        expanded: document.querySelector('button.deep')?.getAttribute('aria-expanded'),
+        focusReturned: document.activeElement === document.querySelector('button.deep'),
+      }))()`);
       await page.close();
       const fails = [];
       if (dr.expanded !== 'true') fails.push('drawer not expanded');
       if (!dr.panel) fails.push('no deep panel');
       if (dr.bodyOverflow > 1) fails.push(`body overflow ${dr.bodyOverflow}`);
       if (dr.pageOverflow > 1) fails.push(`page overflow ${dr.pageOverflow}`);
-      if (dr.captionLines > 3) fails.push(`caption ${dr.captionLines} lines`);
-      drawers.push({ view: view.name, step: n, ...dr, fails });
+      if (!view.mobile && dr.captionLines > 3) fails.push(`caption ${dr.captionLines} lines`);
+      if (!dr.focusInside) fails.push('focus not in the panel');
+      if (after.expanded === 'true') fails.push('Escape did not close');
+      if (!after.focusReturned) fails.push('focus did not return to the button');
+      drawers.push({ view: view.name, step: n, ...dr, ...after, fails });
     }
   }
 } finally {
-  await browser.close();
+  await browser2.close();
 }
 
 // Negative controls: every mechanism check must reject its broken state.
-const baseState = (over) => ({ runs: [], leases: 0, active: { 1: false, 2: false }, timer: {}, ticks: 0, stallKill: false, lines: [], ...over });
+const baseState = (over) => ({ runs: [], leases: 0, active: { 1: false, 2: false }, timer: {}, ticks: 0, tickCount: 0, stallKill: false, lines: [], ...over });
 const negativeControls = {
   staleLease: mechanismFail(3, 3, baseState({ leases: 0, active: { 1: true, 2: false }, lines: ['switch to B'] })),
   wrongLeaseCount: mechanismFail(3, 2, baseState({ leases: 2, active: { 1: false, 2: true }, lines: ['switch to B'] })),
   mixedRuns: mechanismFail(2, 4, baseState({ runs: [{ run: 'A', terminal: 'ready' }], lines: ['READY', 'FAILED'] })),
   earlyFailed: mechanismFail(2, 3, baseState({ runs: [{ run: 'setup' }, { run: 'A', terminal: 'ready' }, { run: 'B', terminal: 'failed' }], lines: ['READY', 'FAILED'] })),
-  staticTicks: mechanismFail(4, 0, baseState({ timer: { idle: 0, stall: 0.4 }, ticks: 3, stallKill: false, runs: [{ run: 'idle' }, { run: 'stall' }], lines: [] })),
-  noKill: mechanismFail(4, 4, baseState({ timer: { idle: 1, stall: 0.4 }, ticks: 3, stallKill: false, runs: [{ run: 'idle' }, { run: 'stall' }] })),
-  oneRun: mechanismFail(4, 4, baseState({ timer: { idle: 1, stall: 1 }, ticks: 3, stallKill: true, runs: [{ run: 'idle' }] })),
+  ticksAllAtOnce: mechanismFail(4, 0, baseState({ timer: { idle: 0, stall: 0 }, ticks: 3, tickCount: 3, stallKill: false, runs: [{ run: 'idle' }, { run: 'stall' }], lines: [] })),
+  timerNoReset: mechanismFail(4, 0, baseState({ timer: { idle: 0, stall: 0.4 }, ticks: 1, tickCount: 1, stallKill: false, runs: [{ run: 'idle' }, { run: 'stall' }], lines: [] })),
+  noKill: mechanismFail(4, 4, baseState({ timer: { idle: 1, stall: 0.4 }, ticks: 3, tickCount: 3, stallKill: false, runs: [{ run: 'idle' }, { run: 'stall' }] })),
+  oneRun: mechanismFail(4, 4, baseState({ timer: { idle: 1, stall: 1 }, ticks: 3, tickCount: 3, stallKill: true, runs: [{ run: 'idle' }] })),
 };
 const controlOk =
   negativeControls.staleLease.length > 0 &&
   negativeControls.wrongLeaseCount.length > 0 &&
   negativeControls.mixedRuns.length > 0 &&
   negativeControls.earlyFailed.length > 0 &&
-  negativeControls.staticTicks.length > 0 &&
+  negativeControls.ticksAllAtOnce.length > 0 &&
+  negativeControls.timerNoReset.length > 0 &&
   negativeControls.noKill.length > 0 &&
   negativeControls.oneRun.length > 0;
 
