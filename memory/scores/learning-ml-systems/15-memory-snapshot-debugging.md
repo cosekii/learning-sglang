@@ -1,6 +1,6 @@
-# 第 15 章评分卡 · 作者自评（Step 7 新步跟进）
+# 第 15 章评分卡 · 作者自评（Step 7 expandable segments 新步跟进）
 
-日期：2026-12-07。本章 `15-memory-snapshot-debugging` 新增 Step 7，原 Step 7 顺延为 Step 8。新步把 PR 3136 的独立回收办法与 Step 6 的 PR 3183 根治分开，用同一根 reserved 柱的两次收缩演示重试规则。general 只读 reviewer 首轮 NO-GO（10/12、22/24、5 个内容洞），修复根治／ workaround 身份、`gc.collect`／`empty_cache`／GiB 定义和辅助函数／直接清理接缝后，终审 **scoped GO、must-fix 0**。下表保留既有步作者分，新步分数只覆盖本步与 Step 6→7→8 接缝，**不转成协调 verdict，不自行核销 finding**，不记 `complete-under-EVAL`。
+日期：2026-12-07。本章 `15-memory-snapshot-debugging` 新增 Step 7，原 Steps 7–8 顺延为 Steps 8–9。新步用同一个构造 allocator 布局对照默认路径与 expandable segments 路径，讲清 PR 3020 如何把已有段接长，并明确这是另一个 FSDP2 OOM，不是第 6 步图像处理泄露的根治。general 只读 reviewer 首轮因中文 390 px 纵向预算 NO-GO；手机改为紧凑双面板后，终审 **scoped GO、must-fix 0**。下表保留既有步作者分，新步分数只覆盖本步与 Step 6→7→8 接缝，**不转成协调 verdict，不自行核销 finding**，不记 `complete-under-EVAL`。
 
 | 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 洞数 | 最差的两条 |
 |---|---:|---|---:|---:|---|
@@ -10,12 +10,13 @@
 | 4 | 12 | 时间线最高约 25 GB；放大另一个尖峰，调用栈指出是 FSDP forward。 | 24 | 0 | 既有作者分，不在本轮重评 |
 | 5 | 12 | 同一块显存每一步都被顶高一截，底下堆的碎片就是漏的。 | 24 | 0 | 既有作者分，不在本轮重评 |
 | 6 | 12 | 每块碎片都记得是谁造的它，一查是把图片变 tensor 的那段代码。 | 24 | 0 | 既有作者分，不在本轮重评 |
-| 7 | 12 | 第一次清理释放 1.5 GiB，够 1 GiB 就再试；第二次只释放 0.3 GiB，不到门槛就停。 | 24 | 0 | 首轮 R2／R3 与原 #2／#7 失分，修后全 2 |
-| 8 | 12 | 要在 rollout 结束的时候打扫，不是睡觉的时候；放图片的显存不归 KV 预算管，预算调小点。 | 24 | 0 | 既有作者分，不在本轮重评 |
+| 7 | 12 | 程序需要一整块空位，小洞都放不下；默认路径在这个案例里 OOM，接长已有段后 U 就能放下。 | 24 | 0 | 首轮手机纵向预算失败，改后全 2 |
+| 8 | 12 | 第一次清理释放 1.5 GiB，够 1 GiB 就再试；第二次只释放 0.3 GiB，不到门槛就停。 | 24 | 0 | 既有作者分，不在本轮重评 |
+| 9 | 12 | 要在 rollout 结束的时候打扫，不是睡觉的时候；放图片的显存不归 KV 预算管，预算调小点。 | 24 | 0 | 既有作者分，不在本轮重评 |
 
-- 新 Step 7 的机制 R6 为 **2/2**，动画 census **M=1、S=0、F=0、X=0**：Attempt 1 的同一记录从 `6.0 / measuring` 变为 `4.5 / 1.5 freed / retry`，Attempt 2 从 `4.5 / measuring` 变为 `4.2 / 0.3 freed / stop`；柱长按同一 0–6.0 GiB 尺收缩。`6.0→4.5→4.2 GiB` 全标为构造值，1 GiB 门槛、三次上限和操作顺序来自 pinned `readme.md:510,523-553`。
-- 最终硬门全过：`npm run build -- --config .bot/out/astro-k2.mjs` **105 页**；八步 transcript 连续两次 SHA-256 均为 `762287359813a769a0cfe101e3e2ec615823756e348b07bb562593308213be7a`，**0 flags、1,736 词**；Step 7 readability **0 机械问题**；`deep-check 15` ok（8 节 == 8 步，双语）；`zh-check` all clear；英文章级与中文 Step 7 的 360/390/430 px mobile 均 no layout breaks；`git diff --check` 干净。未跑全站回归。
-- 定点审计（`.bot/out/ml15-audit.mjs`）覆盖 Step 7 × {英桌面、中桌面、中 390 px} × {direct、前步入口}，共 **6 舞台入口、36 舞台状态＋8 deep 状态、`failures=[]`**。逐相核对两条记录、决策和柱长比例；英中桌面与中文手机最低分别约 **14.468／13.508／10.760 CSS px**（手机其他宽度最低 10.760）。drawer 的页面／正文横溢、KaTeX 错误、caption 截断和焦点失败均为 0。
-- general reviewer 终审 **scoped GO、must-fix 0、内容洞／DOM 证据内显示洞 0/0**，新步易读 **12/12**、原十二项 **24/24**。首轮五洞是根治与 workaround 不分、`gc.collect`、`empty_cache`、GiB 未解释、辅助函数与下一步直接清理混同；均已上图或写入双语 deep。
-- 本地 `qwen2.5vl:7b` 读取了经 `data-animation-step=6`、`data-animation-phase` 与 `07 / 08` 验明身份的截图。英文桌面正确复述 6.0→4.5、释放 1.5 与重试，并未报告碰撞、出界或颜色混用；中文手机正确复述第一次，但把第二次部分状态误读为 4.2→4.2，颜色回答也自相矛盾。原始回答存 `.bot/out/ml15-step7-final/coldread.json`，**不把该 VLM 当作儿童或人类视觉验收**；这些误读与逐相 DOM 冲突，不记教程洞。最终人工视觉验收未运行。
-- 厚度说明：transcript **1,736 词**，低于第 1 本约 2,000 词均值；来源为单篇 570 行排查文。覆盖矩阵：FSDP2 OOM 背景 named only（第 8 章已讲 FSDP2）、memory_summary shown（S2）、快照录制 shown（S3）、Active Memory Timeline shown（S4）、漂移诊断 shown（S5）、Allocator State History 与碎片栈／SGLang 升级 shown（S6）、`aggressive_empty_cache` 顺序／减法／门槛／上限 shown（S7）、gc 对照实验 shown（S1）、回收时机与 PR 3136 调用失败 shown（S8）、mem-fraction 建议 shown（S8）、B200 安装轶事 omitted（非机制）。
+- 新 Step 7 的机制 R6 为 **2/2**，动画 census **M=1、S=0、F=0、X=0**。两张面板从同一份记录开始；默认路径的 U 从 `waiting` 变为 `oom`，expandable 路径的段从 180→230（手机 96→118）并新增一段尾巴，同一个 U 从 `waiting` 移到连续空位并变为 `allocated`。布局与宽度全是示意，未编造字节数。
+- 最终硬门全过：`npm run build -- --config .bot/out/astro-k2.mjs` **106 页**；九步 transcript 连续两次 SHA-256 均为 `df7633ecc303ce1a9219786661e18b1d1837d25d1ef7c25bcc5d0a131f46b1ae`，**0 flags、1,954 词**；Step 7 readability **0 机械问题**；`deep-check 15` ok（9 节 == 9 步，双语）；`zh-check` ok（9 步）且 all clear；英文章级与中文 Step 7 的 360/390/430 px mobile 均 no layout breaks；`git diff --check` 干净。未跑全站回归。
+- 定点审计（`.bot/out/ml15-audit.mjs`）覆盖 Step 7 × {英桌面、中桌面、中 390 px} × {direct、前步入口}，共 **6 舞台入口、30 舞台状态＋8 deep 状态、`failures=[]`**。逐相核对两条路径、段宽、U 的状态和位置、颜色、ARIA、出界、重叠与 drawer。最低普通舞台／drawer-open 字号分别 **11／10.760 CSS px**。中文 390 px 两入口末相均为 `captionY=640.016`、`controlsBottom=838.188<844`；audit 已把这项纵向预算写成断言。deep `wide` 项中 `right>1` 为 0。
+- general reviewer 终审 **scoped GO、must-fix 0、内容洞／DOM 证据内显示洞 0/0**，新步易读 **12/12**、原十二项 **24/24**。首轮唯一问题是 800 单位手机画布让 caption 与 controls 分别落到 1,157／1,356 px；改成 360 单位紧凑双面板后关闭。审计脚本 SHA-256 `706d88b4081f405867a38746fc0a222d90b2159b62f65e3756279ce9b69615bb`，报告 SHA-256 `a6672ea61f56513b78418479740dee6f6e7019d15663c0fdef6c23f982a127b9`。
+- 本机 `qwen2.5vl:7b` 读取了经 `data-animation-step=6`、`data-animation-phase` 与 `07 / 09` 验明身份的逐相截图。英文桌面正确复述默认申请新段、expandable 接长已有段、U 移入连续空位，并未报告碰撞或出界；中文手机短复述正确，但详细回答仍把 OOM 误说成必然结果，并虚报碰撞和出界，与逐相 DOM 及 scoped reviewer 核对冲突。原始回答存 `.bot/out/ml15-step7-expandable/coldread.json`（SHA-256 `f5f293a8c5ac12e1def4aeb4bab7ae71e4f846cd8c8711f580def63fa18aa598`）。**不把该 VLM 当作儿童或人类视觉验收**；最终人工视觉验收未运行。
+- 厚度说明：transcript **1,954 词**，接近第 1 本约 2,000 词均值；来源为单篇 570 行排查文。覆盖矩阵：FSDP2 连续分配 OOM 与 expandable segments shown（S7），3B／8B 案例结果 omitted（避免误读成模型大小规律）；memory_summary shown（S2）、快照录制 shown（S3）、Active Memory Timeline shown（S4）、漂移诊断 shown（S5）、Allocator State History 与碎片栈／SGLang 升级 shown（S6）、`aggressive_empty_cache` 顺序／减法／门槛／上限 shown（S8）、gc 对照实验 shown（S1）、回收时机与 PR 3136 调用失败 shown（S9）、mem-fraction 建议 shown（S9）、B200 安装轶事 omitted（非机制）。

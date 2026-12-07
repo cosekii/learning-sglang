@@ -56,7 +56,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | ml-sys | 12 | [Speculative decoding in RL](ml-sys/12-rl-speculative-decoding.md) | 9 |
 | ml-sys | 13 | [Multi-turn agent RL](ml-sys/13-multi-turn-agent-rl.md) | 9 |
 | ml-sys | 14 | [Profile a multi-turn training run](ml-sys/14-profile-rl-systems.md) | 9 |
-| ml-sys | 15 | [Find a memory leak with snapshots](ml-sys/15-memory-snapshot-debugging.md) | 8 |
+| ml-sys | 15 | [Find a memory leak with snapshots](ml-sys/15-memory-snapshot-debugging.md) | 9 |
 | ml-sys | 16 | [From source reading to public contribution](ml-sys/16-engineering-practice.md) | 10 |
 | ml-sys | 17 | [Partial rollout and unfinished requests](ml-sys/17-partial-rollout.md) | 6 |
 | ml-sys | 18 | [Rollout resource tradeoffs](ml-sys/18-rollout-tradeoffs.md) | 5 |

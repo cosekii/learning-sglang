@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { SNAP_BENCH_REQUESTS, SNAP_SPIKE_GB, SNAP_BASELINE_GB, SNAP_GPU_NAME, SNAP_TIMELINE_PEAK_GB, SNAP_TRACE_MAX_ENTRIES, SNAP_STACK_DEPTH, SNAP_OPT_BLOCK_MB, SNAP_BLOCK_STAY_GB, SNAP_BLOCK_START_GB, SNAP_BLOCK_THIRD_GB, SNAP_BLOCK_STEP3_GB, SNAP_BLOCK_STEP4_GB, SNAP_DRIFT_PER_STEP_GB, SNAP_OPT_ALLOC_MIB, SNAP_RECLAIM_MAX_RETRIES, SNAP_RECLAIM_RETRY_GIB, SNAP_RECLAIM_ATTEMPTS, SNAP_RECLAIM_SCALE_GIB, SNAP_RECLAIM_EVERY_S, SNAP_RECLAIM_EVERY_REQUESTS, SNAP_MEM_FRAC_LLM, SNAP_MEM_FRAC_VLM, SNAP_MEM_FRAC_LOW, SNAP_REQS_PER_WORKER_RULE } from '../../ml-sys/numbers';
+  import { SNAP_BENCH_REQUESTS, SNAP_SPIKE_GB, SNAP_BASELINE_GB, SNAP_GPU_NAME, SNAP_TIMELINE_PEAK_GB, SNAP_TRACE_MAX_ENTRIES, SNAP_STACK_DEPTH, SNAP_OPT_BLOCK_MB, SNAP_BLOCK_STAY_GB, SNAP_BLOCK_START_GB, SNAP_BLOCK_THIRD_GB, SNAP_BLOCK_STEP3_GB, SNAP_BLOCK_STEP4_GB, SNAP_DRIFT_PER_STEP_GB, SNAP_OPT_ALLOC_MIB, SNAP_FSDP2_EXPANDABLE_PR, SNAP_FSDP2_EXPANDABLE_SETTING, SNAP_RECLAIM_MAX_RETRIES, SNAP_RECLAIM_RETRY_GIB, SNAP_RECLAIM_ATTEMPTS, SNAP_RECLAIM_SCALE_GIB, SNAP_RECLAIM_EVERY_S, SNAP_RECLAIM_EVERY_REQUESTS, SNAP_MEM_FRAC_LLM, SNAP_MEM_FRAC_VLM, SNAP_MEM_FRAC_LOW, SNAP_REQS_PER_WORKER_RULE } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -28,6 +28,9 @@
   }, {
     caption: 'Every fragment carries the stack that created it. These stacks point to the fast image processor.',
     captionZh: '每块碎片都带着创建它的调用栈。这些栈指向 fast tokenizer 的图像处理。',
+  }, {
+    caption: 'FSDP2 all-gather needs a large temporary block. Expandable segments grow an existing segment when scattered holes cannot fit it.',
+    captionZh: 'FSDP2 要一整块临时空间，零散白洞放不下。expandable segments 把已有段接长。',
   }, {
     caption: `Cleanup retries after freeing ${SNAP_RECLAIM_RETRY_GIB} GiB or more. It stops below that, or after ${SNAP_RECLAIM_MAX_RETRIES} tries.`,
     captionZh: `释放至少 ${SNAP_RECLAIM_RETRY_GIB} GiB 就再试。不到就停，最多 ${SNAP_RECLAIM_MAX_RETRIES} 次。`,
@@ -56,7 +59,7 @@
       motion.removeEventListener('change', updateMotion);
     };
   });
-  const PHASE_COUNTS = [5, 5, 5, 5, 4, 4, 6, 7];
+  const PHASE_COUNTS = [5, 5, 5, 5, 4, 4, 5, 6, 7];
   const PHASE_MS = 1000, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -79,7 +82,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [590, 670, 700, 340, 730, 700, 720, 730][step] : [460, 430, 430, 460, 480, 470, 480, 480][step]);
+  const H = $derived(phone ? [590, 670, 700, 340, 730, 700, 360, 720, 730][step] : [460, 430, 430, 460, 480, 470, 500, 480, 480][step]);
   // Step 1 chart: GB on the rank, 120..190 GB over y 90..300 (desktop) or a vertical-scale phone chart.
   const gy = (gb: number) => 300 - ((gb - 120) / 70) * 210;
   const gyp = (gb: number) => 430 - ((gb - 120) / 70) * 330;
@@ -98,12 +101,34 @@
   const tx = (x: number) => (phone ? 26 : 50) + x * (phone ? 248 : 350);
   const ty = (gb: number) => (phone ? 150 : 280) - (gb / SNAP_TIMELINE_PEAK_GB) * (phone ? 70 : 170);
   const timelinePath = $derived(timelinePoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${tx(p.x)} ${ty(p.gb)}`).join(' '));
-  // Step 7: one constructed record per attempt; the same reserved bar shrinks after cleanup.
+  // Step 8: one constructed record per attempt; the same reserved bar shrinks after cleanup.
   const retryX = (i: number) => phone ? 20 : 30 + i * 340;
   const retryY = (i: number) => phone ? 146 + i * 194 : 126;
   const retryW = $derived(phone ? 260 : 320);
   const retryInnerW = $derived(phone ? 220 : 280);
   const retryBarW = (gb: number) => (gb / SNAP_RECLAIM_SCALE_GIB) * retryInnerW;
+  // Step 7: the same schematic allocator record in both panels; widths are not byte measurements.
+  const expandBlocks = [{ x: 8, w: 34 }, { x: 56, w: 34 }, { x: 104, w: 30 }];
+  const expandHoles = [{ x: 42, w: 14 }, { x: 90, w: 14 }, { x: 134, w: 46 }];
+  const expandPanels = $derived([0, 1].map((i) => {
+    const x = phone ? 18 + i * 138 : 30 + i * 340;
+    const y = phone ? 112 : 138;
+    const scale = phone ? 96 / 180 : 1;
+    const segX = x + (phone ? 8 : 20);
+    const segY = y + (phone ? 28 : 42);
+    const uX = segX + 55 * scale;
+    const uY = segY + (phone ? 45 : 78);
+    return {
+      kind: i === 0 ? 'default' : 'expandable', x, y, scale, segX, segY, uX, uY,
+      center: x + (phone ? 63 : 160),
+      segW: phone ? 96 : 180,
+      tailW: phone ? 22 : 50,
+      uW: 70 * scale,
+      uH: phone ? 22 : 34,
+      uEndX: segX + 139 * scale,
+      uEndY: segY + (phone ? 8 : 10),
+    };
+  }));
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -516,6 +541,60 @@
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Stacks shortened; sizes stay exact.' : 'Stack frames shortened to three; the reported sizes stay exact.', '调用栈精简到三层；报告的尺寸照原样。')}</text>
       {:else if step === 6}
+        <text x={phone ? 18 : 36} y="30" class="title">{t(phone ? 'FSDP2 OOM: grow one segment' : 'A separate FSDP2 OOM: grow one segment', '另一个 FSDP2 OOM：把已有段接长')}</text>
+        {#if !phone}
+          <text x="36" y="55" class="label">{t("segment = one continuous container · block = a tensor's space inside", 'segment = 一整块连续空间 · block = 里面放 tensor 的小块')}</text>
+          <text x="36" y="82" class="tiny">{t('all-gather joins parameter shards into full layer U · Ch. 8 Step 4 · U size not reported', 'all-gather 把参数分片聚成完整一层 U · 第 8 章第 4 步 · U 的大小未公开')}</text>
+        {:else}
+          <text x="18" y="43" class="tiny">{t('segment = one continuous container', 'segment = 一整块连续空间')}</text>
+          <text x="18" y="58" class="tiny">{t("block = a tensor's space inside", 'block = 里面放 tensor 的小块')}</text>
+          <text x="18" y="76" class="tiny">{t('all-gather = shards → full layer U · Ch. 8 Step 4', 'all-gather = 分片 → 整层 U · 第 8 章第 4 步')}</text>
+          <text x="18" y="91" class="tiny">{t('U size not reported', 'U 大小未公开')}</text>
+        {/if}
+        {#if phase >= 1}
+          <rect x={phone ? 18 : 36} y={phone ? 96 : 100} width="10" height="10" rx="2" fill="var(--accent)" />
+          <text x={phone ? 34 : 52} y={phone ? 105 : 109} class="tiny">{t(phone ? 'allocated' : 'allocated block', '已用块')}</text>
+          <rect x={phone ? 94 : 180} y={phone ? 96 : 100} width="10" height="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
+          <text x={phone ? 110 : 196} y={phone ? 105 : 109} class="tiny">{t(phone ? 'free' : 'free hole', '白洞')}</text>
+          <rect x={phone ? 170 : 294} y={phone ? 96 : 100} width="10" height="10" rx="2" fill="var(--gen)" />
+          <text x={phone ? 186 : 310} y={phone ? 105 : 109} class="tiny">{t(phone ? 'U' : 'temporary U', '临时 U')}</text>
+          {#each expandPanels as p}
+            <rect x={p.x} y={p.y} width={phone ? 126 : 320} height={phone ? 128 : 200} rx="12" fill="var(--bg)" stroke="var(--line)" />
+            <text x={p.center} y={p.y + (phone ? 16 : 22)} text-anchor="middle" class="small strong">{p.kind === 'default' ? t('DEFAULT', '默认') : (phone ? 'EXPANDABLE' : 'EXPANDABLE SEGMENTS')}</text>
+            <rect x={p.segX} y={p.segY} width={p.kind === 'expandable' && phase >= 3 ? p.segW + p.tailW : p.segW} height={phone ? 36 : 54} rx="5" fill="var(--panel)" stroke="var(--line)" data-expand-segment={p.kind} data-width={p.kind === 'expandable' && phase >= 3 ? p.segW + p.tailW : p.segW} />
+            {#each expandBlocks as b}
+              <rect x={p.segX + b.x * p.scale} y={p.segY + (phone ? 4 : 5)} width={b.w * p.scale} height={phone ? 28 : 44} rx="3" fill="var(--accent)" opacity="0.78" />
+            {/each}
+            {#each expandHoles as h}
+              <rect x={p.segX + h.x * p.scale} y={p.segY + (phone ? 4 : 5)} width={h.w * p.scale} height={phone ? 28 : 44} fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
+            {/each}
+            {#if p.kind === 'expandable' && phase >= 3}
+              <rect x={p.segX + p.segW} y={p.segY} width={p.tailW} height={phone ? 36 : 54} rx="5" fill="var(--gen-soft)" stroke="var(--gen)" stroke-dasharray="4 3" data-expand-tail />
+            {/if}
+            <g data-expand-u={p.kind} data-state={p.kind === 'default' ? (phase >= 2 ? 'oom' : 'waiting') : (phase >= 3 ? 'allocated' : 'waiting')}
+              transform={`translate(${p.kind === 'expandable' && phase >= 3 ? p.uEndX - p.uX : 0} ${p.kind === 'expandable' && phase >= 3 ? p.uEndY - p.uY : 0})`} style="transition: transform 600ms">
+              <rect x={p.uX} y={p.uY} width={p.uW} height={p.uH} rx="5" fill={p.kind === 'expandable' && phase >= 3 ? 'var(--gen)' : 'var(--gen-soft)'} stroke="var(--gen)" stroke-width="2" stroke-dasharray={p.kind === 'expandable' && phase >= 3 ? undefined : '5 3'} />
+              <text x={p.uX + p.uW / 2} y={p.uY + (phone ? 16 : 23)} text-anchor="middle" class="small strong">U</text>
+            </g>
+            {#if p.kind === 'default' && phase >= 2}
+              <text x={p.center} y={p.y + (phone ? 102 : 170)} text-anchor="middle" class="tiny">{t(phone ? 'no fit → new segment' : 'No hole fits U → request a new segment', phone ? '放不下 → 新段' : '白洞都放不下 U → 申请新段')}</text>
+              <text x={p.center} y={p.y + (phone ? 120 : 190)} text-anchor="middle" class="tiny strong">{t(phone ? 'reported OOM' : 'reported FSDP2 case: OOM', phone ? '报告：OOM' : '报告的 FSDP2 案例：OOM')}</text>
+            {:else if p.kind === 'expandable' && phase >= 3}
+              <text x={p.center} y={p.y + (phone ? 102 : 170)} text-anchor="middle" class="tiny">{t(phone ? 'grows → U fits' : 'the segment grows; U fits', phone ? '接长，U 放得下' : '已有段接长，U 放得下')}</text>
+              <text x={p.center} y={p.y + (phone ? 120 : 190)} text-anchor="middle" class="tiny">{t(phone ? 'no new segment' : 'no new segment in this path', phone ? '不申请新段' : '这条路径不申请新段')}</text>
+            {/if}
+          {/each}
+        {/if}
+        {#if phase >= 4}
+          <rect x={phone ? 20 : 30} y={phone ? 252 : 370} width={phone ? 260 : 660} height={phone ? 56 : 82} rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 28 : 48} y={phone ? 272 : 398} class="pt">·</text>
+          <text x={phone ? 38 : 58} y={phone ? 272 : 398} class={phone ? 'tiny' : 'small'}>{t(phone ? "Separate case ≠ Step 6 leak" : "This is a separate FSDP2 case, not Step 6's live-tensor leak.", phone ? '另一个案例 ≠ 第 6 步泄露' : '另一个 FSDP2 案例，不是第 6 步的泄露。')}</text>
+          <text x={phone ? 28 : 48} y={phone ? 294 : 428} class="pt">·</text>
+          <text x={phone ? 38 : 58} y={phone ? 294 : 428} class={phone ? 'tiny' : 'small'}>{t(phone ? 'Unused blocks → cleanup next' : 'Unused pool blocks still need cleanup; the next step decides when to retry.', phone ? '空闲块 → 下一步清理' : '空闲块仍要清理；下一步看何时重试。')}</text>
+        {/if}
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? `verl PR ${SNAP_FSDP2_EXPANDABLE_PR} · ${SNAP_FSDP2_EXPANDABLE_SETTING}` : `verl PR ${SNAP_FSDP2_EXPANDABLE_PR} · torch.cuda.memory._set_allocator_settings("${SNAP_FSDP2_EXPANDABLE_SETTING}")`, phone ? `verl PR ${SNAP_FSDP2_EXPANDABLE_PR} · ${SNAP_FSDP2_EXPANDABLE_SETTING}` : `verl PR ${SNAP_FSDP2_EXPANDABLE_PR} · torch.cuda.memory._set_allocator_settings("${SNAP_FSDP2_EXPANDABLE_SETTING}")`)}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Schematic; no sizes published.' : 'Schematic layout; U and segment sizes were not reported.', phone ? '布局为示意；大小均未公开。' : '布局为示意；U 和段的大小均未公开。')}</text>
+      {:else if step === 7}
         <text x={phone ? 18 : 36} y="30" class="title">{t('Retry while cleanup frees enough', '腾出够多，就再清理一次')}</text>
         <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'one attempt: gc.collect → empty_cache → sync' : 'one attempt = gc.collect → empty_cache → synchronize', phone ? '一次：gc.collect → empty_cache → 同步' : '一次清理 = gc.collect → empty_cache → synchronize')}</text>
         {#if !phone}
@@ -560,7 +639,7 @@
         {/if}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Separate workaround, not Step 6’s PR 3183 root fix.' : 'Separate cleanup workaround, not Step 6’s PR 3183 root fix.', '另一项回收办法，不是第 6 步 PR 3183 的根治。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Constructed values; rule and cap: verl PR 3136.' : 'Constructed GiB values; the retry rule and attempt cap come from verl PR 3136.', phone ? '数值为构造；规则和上限来自 verl PR 3136。' : '数值为构造；重试规则和次数上限来自 verl PR 3136。')}</text>
-      {:else if step === 7}
+      {:else if step === 8}
         <text x={phone ? 18 : 36} y="30" class="title">{t('Reclaim at the right moment', '在对的时刻回收')}</text>
         <text x={phone ? 18 : 36} y="55" class="label">{t('mem-fraction-static = the KV budget from Ch. 2', 'mem-fraction-static = 第 2 章的 KV 预算')}</text>
         {#if !phone}

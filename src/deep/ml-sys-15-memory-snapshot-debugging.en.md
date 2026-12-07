@@ -181,11 +181,49 @@ The known holder's record is real: 518.8 MiB (543,956,992 bytes), allocated by `
 
 ### Next
 
-Upgrading SGLang is the root fix. The next step examines a separate cleanup workaround from verl PR 3136: two attempts, then the rule that decides whether it retries.
+Upgrading SGLang is the root fix for this leak. The next step examines a separate FSDP2 OOM, where a large temporary tensor cannot fit into the scattered holes.
 
 Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `torch/mem-snapshot/readme.md:396-434`; the SGLang bump is line 394.
 
-## Step 7 · Retry while cleanup frees enough
+## Step 7 · A separate FSDP2 OOM: grow one segment
+
+**One sentence.** FSDP2 all-gather needs a large continuous temporary block, and expandable segments let the allocator extend an existing segment when none of its free holes is large enough.
+
+### On the stage
+
+- The top definitions separate a segment, one continuous region requested from the CUDA driver, from a block, the space a tensor occupies inside a segment. Reserved memory counts the segments; allocated memory counts the blocks, as in Step 1.
+- The all-gather line points back to Ch. 8 Step 4. FSDP2 gathers parameter shards into a full layer during forward and backward. Here $U$ is that temporary full layer. The article does not report its byte size.
+- Both panels start with the same schematic record. Blue blocks are allocated, dashed white holes are free, and orange is the temporary $U$. No individual hole is continuous enough for $U$.
+- On the default path, the allocator asks the CUDA driver for a new segment when no existing hole fits. The reported FSDP2 case still ends in OOM. This is one reported case, not a claim that every new-segment request fails.
+- On the expandable-segments path, the allocator extends an existing segment. The new tail continues the trailing free hole, so $U$ moves into one continuous space. The footnote gives the setting, `torch.cuda.memory._set_allocator_settings("expandable_segments:True")`, and verl PR 3020.
+- The closing card separates this FSDP2 case from Step 6's live image-processor tensors. Growing a segment does not free those tensors. Unused pool blocks still lead to the next step's cleanup decision.
+
+### Formula and symbols
+
+$$\text{fits}(U)\iff |U|\le H$$
+
+$$H'=H+G$$
+
+This equality describes growth that extends the same free tail.
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $\lvert U\rvert$ | Continuous bytes required by the temporary full layer | The orange $U$; exact size not reported |
+| $H$ | Largest continuous free hole before the decision | The white holes |
+| $G$ | Bytes added to the existing segment | The orange dashed tail; exact size not reported |
+| $H'$ | Continuous free bytes after extending that tail | The expandable panel |
+
+### The numbers on the stage
+
+The article publishes no byte sizes for $U$, $H$ or $G$, so this step has no numeric memory substitution. The equal panel widths and the orange block widths are schematic geometry, not measurements. The visible comparison is qualitative: $|U|>H$ before growth, and $|U|\le H'$ after growth in this constructed layout. PR 3020 is a source identifier, not a performance result.
+
+### Next
+
+The next step returns to unused pool blocks. It follows two cleanup attempts and retries only when an attempt frees at least 1 GiB, up to three attempts.
+
+Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `torch/mem-snapshot/readme.md:17-31`. The FSDP2 OOM and PR 3020 are line 17, segments and blocks are lines 22-27, all-gather's contiguous temporary allocation is line 29, and the allocator setting and growth mechanism are line 31.
+
+## Step 8 · Retry while cleanup frees enough
 
 **One sentence.** A separate cleanup workaround, verl's `aggressive_empty_cache`, retries when an attempt frees at least 1 GiB of reserved memory and stops below that threshold or after three attempts.
 
@@ -220,7 +258,7 @@ The next step leaves this retrying helper. It compares direct `gc.collect()` plu
 
 Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `torch/mem-snapshot/readme.md:504-554`. The operation order is lines 523-540, the subtraction is lines 543-544, and the threshold and loop bound are lines 510 and 551-553.
 
-## Step 8 · Reclaim at the right moment
+## Step 9 · Reclaim at the right moment
 
 **One sentence.** The SGLang scheduler reclaims on a timer or request count and at rollout end; the FSDP sleep/wake path uses the wrong process and moment, and VLM serving lowers the KV budget because the image processor lives outside it.
 

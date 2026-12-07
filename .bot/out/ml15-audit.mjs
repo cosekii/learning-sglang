@@ -1,4 +1,4 @@
-// ML 15 chapter audit: 8 steps × {en-desktop, zh-desktop, zh-390} × {direct ?step=N, prev-step ArrowRight}.
+// ML 15 chapter audit: 9 steps × {en-desktop, zh-desktop, zh-390} × {direct ?step=N, prev-step ArrowRight}.
 // Two mechanism states per combo (early phase and settled final). Checks counter, data-animation-step,
 // phase progression, min visible font, text overlap, SVG overflow; direct and prev final states must match.
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 const base = process.env.BASE || 'http://localhost:4335/learning-sglang/ml-sys/ch/15-memory-snapshot-debugging/';
 const outDir = process.env.OUT ? `${process.env.OUT.replace(/\/$/, '')}/` : new URL('./ml15-audit/', import.meta.url).pathname;
 mkdirSync(outDir, { recursive: true });
-const steps = (process.env.STEPS || '1,2,3,4,5,6,7,8').split(',').map(Number);
+const steps = (process.env.STEPS || '1,2,3,4,5,6,7,8,9').split(',').map(Number);
 const viewports = [
   { name: 'en-desktop', lang: '', tab: {} },
   { name: 'zh-desktop', lang: '&lang=zh', tab: {} },
@@ -64,6 +64,17 @@ const probe = `(() => {
       decision: el.dataset.decision,
       barWidth: el.querySelector('[data-reclaim-reserved-bar]')?.getBoundingClientRect().width ?? 0,
     })),
+    expandSegments: [...svg.querySelectorAll('[data-expand-segment]')].map((el) => ({
+      kind: el.dataset.expandSegment,
+      width: Number(el.dataset.width),
+      box: el.getBoundingClientRect().toJSON(),
+    })),
+    expandUs: [...svg.querySelectorAll('[data-expand-u]')].map((el) => ({
+      kind: el.dataset.expandU,
+      state: el.dataset.state,
+      box: el.getBoundingClientRect().toJSON(),
+    })),
+    expandTails: svg.querySelectorAll('[data-expand-tail]').length,
     aria: svg.getAttribute('aria-label'),
     timeline: (() => {
       const el = svg.querySelector('[data-timeline-inspection]');
@@ -106,7 +117,7 @@ for (const step of steps) {
       const key = `s${step}/${vp.name}/${entry}`;
       report.push({ key, trace });
       if (final.step !== String(step - 1)) failures.push(`${key}: data-animation-step=${final.step}, want ${step - 1}`);
-      if (!final.counter.startsWith(`0${step} / 08`)) failures.push(`${key}: counter "${final.counter}"`);
+      if (!final.counter.startsWith(`0${step} / 09`)) failures.push(`${key}: counter "${final.counter}"`);
       if (final.phase !== final.finalPhase) failures.push(`${key}: final phase ${final.phase} != ${final.finalPhase}`);
       trace.forEach((state, phase) => {
         if (state.phase !== phase) failures.push(`${key}: trace ${phase} has phase ${state.phase}`);
@@ -160,6 +171,42 @@ for (const step of steps) {
         if (vp.name === 'zh-390' && (final.controlsBottom === null || final.controlsBottom > 844)) failures.push(`${key}: phone controls bottom ${final.controlsBottom}`);
       }
       if (step === 7) {
+        trace.forEach((state, phase) => {
+          const segmentCount = phase === 0 ? 0 : 2;
+          if (state.expandSegments.length !== segmentCount || state.expandUs.length !== segmentCount) {
+            failures.push(`${key}: phase ${phase} expand objects ${state.expandSegments.length}/${state.expandUs.length}, want ${segmentCount}`);
+          }
+          if (phase > 0) {
+            for (const segment of state.expandSegments) {
+              const baseWidth = vp.name === 'zh-390' ? 96 : 180;
+              const want = segment.kind === 'expandable' && phase >= 3 ? baseWidth + (vp.name === 'zh-390' ? 22 : 50) : baseWidth;
+              if (segment.width !== want) failures.push(`${key}: phase ${phase} ${segment.kind} width ${segment.width}, want ${want}`);
+            }
+            for (const u of state.expandUs) {
+              const want = u.kind === 'default' ? (phase >= 2 ? 'oom' : 'waiting') : (phase >= 3 ? 'allocated' : 'waiting');
+              if (u.state !== want) failures.push(`${key}: phase ${phase} ${u.kind} U ${u.state}, want ${want}`);
+            }
+          }
+          const wantTails = phase >= 3 ? 1 : 0;
+          if (state.expandTails !== wantTails) failures.push(`${key}: phase ${phase} tails ${state.expandTails}, want ${wantTails}`);
+          if (state.overlap || state.out || state.minFont < 10) failures.push(`${key}: phase ${phase} geometry ${JSON.stringify({ overlap: state.overlap, overlapPairs: state.overlapPairs, out: state.out, minFont: state.minFont })}`);
+        });
+        const before = trace[1].expandUs.find((u) => u.kind === 'expandable')?.box;
+        const after = trace[3].expandUs.find((u) => u.kind === 'expandable')?.box;
+        if (!before || !after || (before.x === after.x && before.y === after.y)) failures.push(`${key}: expandable U did not move into the grown segment`);
+        if (after && before && (after.x <= before.x || after.y >= before.y)) failures.push(`${key}: unexpected U movement ${JSON.stringify({ before, after })}`);
+        const required = vp.name === 'zh-390'
+          ? ['放不下 → 新段', '报告：OOM', '接长，U 放得下', '不申请新段', '空闲块 → 下一步清理', '布局为示意']
+          : vp.name.startsWith('zh')
+            ? ['白洞都放不下 U', '报告的 FSDP2 案例：OOM', '已有段接长，U 放得下', '这条路径不申请新段', '空闲块仍要清理', '布局为示意']
+            : ['No hole fits U', 'reported FSDP2 case: OOM', 'the segment grows; U fits', 'no new segment in this path', 'Unused', 'Schematic'];
+        for (const text of required) if (!final.texts.includes(text)) failures.push(`${key}: missing ${text}`);
+        if (!final.texts.includes('expandable_segments:True')) failures.push(`${key}: allocator setting missing`);
+        if (vp.name === 'zh-390' && (final.captionY === null || final.captionY > 844 || final.controlsBottom === null || final.controlsBottom > 844)) {
+          failures.push(`${key}: phone vertical budget ${JSON.stringify({ captionY: final.captionY, controlsBottom: final.controlsBottom })}`);
+        }
+      }
+      if (step === 8) {
         const expected = [
           [],
           [{ attempt: 1, reserved: 6, freed: '?', decision: 'measuring' }],
@@ -184,7 +231,7 @@ for (const step of steps) {
         }
         if (!final.texts.includes(vp.name.startsWith('zh') ? '数值为构造' : 'Constructed')) failures.push(`${key}: constructed-example boundary missing`);
       }
-      if (step === 8) {
+      if (step === 9) {
         for (const pattern of [/SCHEDULER · (periodic|定期)/, /SCHEDULER · (rollout end|rollout 结束)/, /FSDP → sleep \/ wake_up/]) {
           if (!pattern.test(final.texts)) failures.push(`${key}: missing ${pattern}`);
         }
@@ -244,7 +291,7 @@ for (const step of steps) {
         };
       })()`);
       const stage = await page.evaluate(probe);
-      if (deep.expanded !== 'true' || !deep.counter.startsWith(`0${step} / 08`)) failures.push(`${key}: wrong open state ${deep.expanded} ${deep.counter}`);
+      if (deep.expanded !== 'true' || !deep.counter.startsWith(`0${step} / 09`)) failures.push(`${key}: wrong open state ${deep.expanded} ${deep.counter}`);
       if (!deep.text || deep.overflow > 1 || deep.pageOverflow || deep.captionClipped || deep.katexErrors || deep.rawMath) failures.push(`${key}: deep rendering failed ${JSON.stringify({ ...deep, text: undefined })}`);
       if (!deep.focusInside) failures.push(`${key}: focus did not enter the drawer`);
       if (stage.minFont < 10 || stage.overlap || stage.out) failures.push(`${key}: open-drawer stage geometry failed ${JSON.stringify({ minFont: stage.minFont, overlap: stage.overlap, overlapPairs: stage.overlapPairs, out: stage.out })}`);
@@ -255,10 +302,12 @@ for (const step of steps) {
           : step === 4
             ? (lang === 'zh' ? ['约 25 GB', '选中的尖峰不是 25 GB 全图最高点', 'FSDP forward', '本深入讲解不展开'] : ['approximate 25 GB', 'selected spike is not the 25 GB global peak', 'FSDP forward', 'Not expanded in this deep dive'])
             : step === 7
-              ? (lang === 'zh' ? ['最多也只试 3 次', '数值是构造例', 'allocated_freed', '不再用到的 Python 对象', '1024^3', '离开这个会重试的辅助函数'] : ['cap is three attempts', 'constructed example', 'allocated_freed', 'unreachable Python objects', '1024^3', 'leaves this retrying helper'])
+              ? (lang === 'zh' ? ['没有公开', 'PR 3020', '不代表每次申请新段都会失败', '构造布局', '下一步回到空闲池块'] : ['no byte sizes', 'PR 3020', 'not a claim that every new-segment request fails', 'constructed layout', 'next step returns to unused pool blocks'])
               : step === 8
-                ? (lang === 'zh' ? ['定期循环', 'rollout 结束', '调用进程和时机都错'] : ['periodic loop', 'rollout end', 'wrong caller and moment'])
-                : [];
+                ? (lang === 'zh' ? ['最多也只试 3 次', '数值是构造例', 'allocated_freed', '不再用到的 Python 对象', '1024^3', '离开这个会重试的辅助函数'] : ['cap is three attempts', 'constructed example', 'allocated_freed', 'unreachable Python objects', '1024^3', 'leaves this retrying helper'])
+                : step === 9
+                  ? (lang === 'zh' ? ['定期循环', 'rollout 结束', '调用进程和时机都错'] : ['periodic loop', 'rollout end', 'wrong caller and moment'])
+                  : [];
       for (const text of required) if (!deep.text.includes(text)) failures.push(`${key}: missing deep text ${text}`);
       if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) {
         writeFileSync(`${outDir}${lang}-${width}-s${step}-deep.png`, await page.screenshot());

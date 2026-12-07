@@ -580,6 +580,10 @@ export const SNAP_OPT_ALLOC_MIB = 518.8;
 
 // verl PR 3136's cleanup helper retries below its attempt cap only while reserved_freed >= 1 GiB.
 // The two before/after pairs are a constructed teaching example, not a measured run.
+// Separate FSDP2 contiguous-allocation case from torch/mem-snapshot/readme.md:17-31.
+export const SNAP_FSDP2_EXPANDABLE_PR = 3020;
+export const SNAP_FSDP2_EXPANDABLE_SETTING = 'expandable_segments:True';
+
 export const SNAP_RECLAIM_MAX_RETRIES = 3;
 export const SNAP_RECLAIM_RETRY_GIB = 1;
 export const SNAP_RECLAIM_ATTEMPTS = [

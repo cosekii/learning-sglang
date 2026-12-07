@@ -181,11 +181,49 @@ $$M_{\text{res}}=M_{\text{alloc}}+M_{\text{holes}}$$
 
 ### 接下来
 
-升级 SGLang 是根治。下一步另看 verl PR 3136 的回收办法：两次清理各释放多少，以及它怎样决定要不要重试。
+升级 SGLang 是这条泄露的根治。下一步看另一个 FSDP2 OOM：临时大 tensor 放不进零散白洞时，已有段能不能接长。
 
 出处：<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>，`torch/mem-snapshot/readme.md:396-434`；SGLang 升级见第 394 行。
 
-## 第 7 步 · 腾出够多，就再清理一次
+## 第 7 步 · 另一个 FSDP2 OOM：把已有段接长
+
+**一句话。** FSDP2 的 all-gather 需要一整块连续临时空间；现有白洞都放不下时，expandable segments 可以把已有段接长。
+
+### 图上是什么
+
+- 顶部先分开两个词：segment 是向 CUDA 驱动申请的一整块连续空间，block 是 tensor 在段里占的一小块。reserved 统计所有 segment，allocated 统计所有 block，与第 1 步一致。
+- all-gather 一行回指第 8 章第 4 步。FSDP2 在 forward 和 backward 中把参数分片聚成完整一层。这里的 $U$ 就是那层临时张量，原文没有公开它的字节数。
+- 两张面板从同一份示意记录开始。蓝块是已用空间，虚线白洞是空闲空间，橙色是临时 $U$。没有任何一个白洞能单独放下 $U$。
+- 默认路径里，现有白洞都不合适，allocator 就向 CUDA 驱动申请新段。报告的 FSDP2 案例最后仍然 OOM。这只是该案例的结果，不代表每次申请新段都会失败。
+- expandable segments 路径里，allocator 把已有段接长。新尾巴接在段尾的白洞后面，形成一整块连续空间，$U$ 因而能移进去。脚注给出设置 `torch.cuda.memory._set_allocator_settings("expandable_segments:True")` 和 verl PR 3020。
+- 收尾卡把这件事与第 6 步仍被持有的图像处理 tensor 分开。接长段不会释放那些 tensor；空闲池块仍要交给下一步决定怎样清理。
+
+### 公式与符号
+
+$$\text{fits}(U)\iff |U|\le H$$
+
+$$H'=H+G$$
+
+这个等式说的是接长延续同一个段尾白洞的情况。
+
+| 符号 | 含义 | 来源 |
+|---|---|---|
+| $\lvert U\rvert$ | 临时完整一层需要的连续字节数 | 橙色 $U$；精确大小未公开 |
+| $H$ | 决定前最大的连续白洞 | 图上的白洞 |
+| $G$ | 已有段新增的字节数 | 橙色虚线新尾；精确大小未公开 |
+| $H'$ | 接长后这段连续空闲空间的字节数 | expandable 面板 |
+
+### 代入图上的数
+
+原文没有公开 $U$、$H$ 或 $G$ 的字节数，所以本步没有显存数值可代入。相同面板宽度、橙色块宽度都是示意几何，不是测量值。图上比较的是关系：接长前 $|U|>H$，这个构造布局接长后 $|U|\le H'$。PR 3020 是出处编号，不是性能结果。
+
+### 接下来
+
+下一步回到空闲池块，跟随两次清理：每次至少释放 1 GiB 才重试，最多三次。
+
+出处：<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>，`torch/mem-snapshot/readme.md:17-31`。FSDP2 OOM 和 PR 3020 见第 17 行，segment 和 block 见第 22-27 行，all-gather 的连续临时分配见第 29 行，allocator 设置和接长机制见第 31 行。
+
+## 第 8 步 · 腾出够多，就再清理一次
 
 **一句话。** 另一项回收办法是 verl 的 `aggressive_empty_cache`：一次释放至少 1 GiB reserved 就重试；不到 1 GiB，或已经试了 3 次，就停止。
 
@@ -220,7 +258,7 @@ $$\text{重试} \iff f \ge 1\ \text{GiB}\ \text{且}\ a<3$$
 
 出处：<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>，`torch/mem-snapshot/readme.md:504-554`。操作顺序见第 523-540 行，减法见第 543-544 行，门槛和循环上限见第 510、551-553 行。
 
-## 第 8 步 · 在对的时刻回收
+## 第 9 步 · 在对的时刻回收
 
 **一句话。** SGLang scheduler 可以定期回收，也可以在 rollout 结束时回收；FSDP 的 sleep/wake 路径用错进程和时机，VLM 场景还要调低 KV 预算，因为图像处理不归它管。
 
