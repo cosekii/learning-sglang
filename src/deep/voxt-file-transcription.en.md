@@ -244,11 +244,11 @@ If someone keeps talking, the 450 ms rule never fires. Step 6 covers the 7-secon
 ### On the stage
 
 - The two blue rules are piece 1, 0–6.51 s, and piece 2, 6.51–9 s.
-- The top waveform is blue except for a small grey stretch at 6.45–6.55 s: a constructed quiet window.
-- The orange box marks the 6.0–7.0 s search range. The lower panel zooms that same second, so one 100 ms window there is 64 px wide.
-- A blue window slides across the zoomed second in 10 ms steps, and a line under it reads the window's RMS, its sound energy. The amber window holds the lowest RMS found so far, and the readout names its 6.45–6.55 s span once the sweep reaches it.
+- Desktop prints the cue times, 0–6.51 s and 6.51–9 s. Phone labels the same two pieces CUE 1 and CUE 2 and leaves the numbers off; both go straight to the zoomed panel below.
+- The panel zooms the 6.0–7.0 s search second into bars. On desktop one 100 ms window is 64 px wide; on the phone it is 26 px.
+- A blue window slides across the zoomed second one 10 ms frame at a time, and a line under it reads the window's RMS, the root-mean-square sample amplitude. The amber window holds the lowest RMS found so far, and the readout names its 6.45–6.55 s span once the sweep reaches it. This constructed waveform is equally quiet at 6.45 and 6.46 s; the strict `<` keeps the first, 6.45 s.
 - The dashed grey line marks the 6.50 s midpoint of that quiet window; the solid line 10 ms later is the 6.51 s reported cut.
-- The three lines below say: 7 s arrived without a pause, scan the last second for the lowest RMS, and the remaining 2.49 s becomes the next cue.
+- The bottom lines say: 7 s arrived without a pause, scan the last second for the lowest RMS, and the remaining 2.49 s becomes the next cue.
 
 ### Trigger and cut point
 
@@ -262,7 +262,7 @@ $$ \text{search} = [\,7 - 1,\ 7\,]\ \text{s},\qquad w^* = \arg\min_{w \subset \t
 | search | the last second | `cutterQuietSearch`, `cutter.go:16` |
 | $w$ | a 100 ms window | `cutterQuietWindow`, `cutter.go:17` |
 | $w^*$ | the quietest window | `quietestCutOffset`, `cutter.go:189-199` |
-| RMS | sound energy inside the window | `frameRMS`, `cutter.go:165` |
+| RMS | root-mean-square sample amplitude, $\sqrt{\mathrm{mean}(v^2)}$ | `frameRMS`, `cutter.go:165` |
 | cut | the midpoint of $w^*$ in the buffer | `bestOff + winBytes/2`, `cutter.go:199`; 6.51 s here |
 
 ### Worked numbers behind the stage · not drawn

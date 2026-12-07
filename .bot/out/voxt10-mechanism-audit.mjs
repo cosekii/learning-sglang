@@ -27,7 +27,7 @@ const ALL_STEPS = [
   { n: 2, maxPhase: 3, re: null, check: (s) => new Set(s.barW).size >= 2 }, // decode bar fills
   { n: 3, maxPhase: 5, re: /bytes, all sent|B sent|字节已送|字节，全部送完/, check: (s) => new Set(s.fillW).size >= 3 && new Set(s.counters).size >= 3 }, // send bar grows + counter
   { n: 5, maxPhase: 3, re: null, check: (s) => new Set(s.fgX).size >= 2 }, // playhead sweeps
-  { n: 6, maxPhase: 3, re: null, check: (s) => new Set(s.dotX).size >= 2 }, // scan dot moves to the cut
+  { n: 6, maxPhase: 4, re: null, check: (s) => s.scanCands.length >= 2 && s.scanCands.every((x) => Number.isInteger(x) && x % 10 === 0) && s.scanCands.includes(6900) && s.scanBests.includes(6450) && s.candRms.length >= 2 && s.bestRms.includes(3) && s.mids === 1 && s.cuts === 1 }, // candidate windows scan the 10 ms grid, best sticks to 6.45 s
   { n: 7, maxPhase: 4, re: /of 2 cues answered|已识别 \d+ \/ 2 句|已识别 \d+ \/ 2/, check: (s) => new Set(s.counters).size >= 3 && new Set(s.modelStrokes).size >= 2 }, // answered count + stroke
   { n: 8, maxPhase: 4, re: /preview: (SRT|TXT)|预览 (SRT|TXT)/, check: (s) => new Set(s.counters).size >= 4 }, // preview status advances
   { n: 9, maxPhase: 2, re: /output: (none|written once|a partial file is possible)|输出：(没有|写一次|可能留下半个文件)/, check: (s) => new Set(s.counters).size >= 3 }, // output chip
@@ -48,7 +48,12 @@ const readState = `(() => {
     }
     return v;
   };
-  const phase = document.querySelector('.viz').getAttribute('data-animation-phase');
+  const root = document.querySelector('.viz');
+  const phase = root.getAttribute('data-animation-phase');
+  const scanCand = Number(root.dataset.scanCand);
+  const scanBest = Number(root.dataset.scanBest);
+  const scanCandRms = Number(root.dataset.scanCandRms);
+  const scanBestRms = Number(root.dataset.scanBestRms);
   const texts = [...svg.querySelectorAll('text')].filter((e) => e.textContent.trim() && opacity(e) >= 0.05)
     .map((e) => e.textContent.trim().replace(/\\s+/g, ' '));
   const fillW = [...svg.querySelectorAll('rect')]
@@ -64,8 +69,19 @@ const readState = `(() => {
   const barW = [...svg.querySelectorAll('rect')]
     .filter((r) => r.getAttribute('fill') === 'var(--accent)' && [150, 240].includes(Number(r.getAttribute('y'))))
     .map((r) => Number(r.getAttribute('width'))).filter(Number.isFinite);
-  return { phase, texts, fillW, modelStrokes, fgX, dotX, hlX: hl.map((h) => h.x), hlY: hl.map((h) => h.y), barW };
+  return { phase, texts, scanCand, scanBest, scanCandRms, scanBestRms, fillW, modelStrokes, fgX, dotX, hlX: hl.map((h) => h.x), hlY: hl.map((h) => h.y), barW };
 })()`;
+
+// Boundary assertion for the constructed 6.45–6.55 s trough: 6.45 and 6.46 s are
+// equally quiet (RMS 3), the strict `<` must keep 6.45 s, and 6.9 s is not quieter.
+function ampAt(ms) { return ms >= 6450 && ms <= 6550 ? 3 : 10 + ((Math.floor(ms / 50) * 11) % 42); }
+function rmsOver(left) { let sum = 0, n = 0; for (let t = left; t < left + 100; t += 10) { const a = ampAt(t); sum += a * a; n++; } return Math.sqrt(sum / n); }
+function firstBest(end) { let bl = 6000, br = Infinity; for (let l = 6000; l <= end; l += 10) { const r = rmsOver(l); if (r < br) { br = r; bl = l; } } return { bl, br }; }
+const boundary = [];
+if (Math.abs(rmsOver(6450) - rmsOver(6460)) > 1e-9) boundary.push(`trough tie broken: ${rmsOver(6450)} vs ${rmsOver(6460)}`);
+if (firstBest(6900).bl !== 6450) boundary.push(`strict < kept ${firstBest(6900).bl}, want 6450`);
+if (!(rmsOver(6900) > 3)) boundary.push(`endpoint 6900 RMS ${rmsOver(6900)} not above the trough`);
+if (boundary.length) { console.error('BOUNDARY ASSERTION FAILED: ' + boundary.join('; ')); process.exit(1); }
 
 const browser = await launch({ width: 1440, height: 900 });
 const keepAlive = setInterval(() => {}, 1000);
@@ -97,6 +113,12 @@ async function sample(page, step) {
       hlX: [...new Set(recs.flatMap((r) => r.s.hlX))],
       hlY: [...new Set(recs.flatMap((r) => r.s.hlY))],
       barW: [...new Set(recs.flatMap((r) => r.s.barW))],
+      scanCands: [...new Set(recs.map((r) => r.s.scanCand).filter(Number.isFinite))],
+      scanBests: [...new Set(recs.map((r) => r.s.scanBest).filter(Number.isFinite))],
+      candRms: [...new Set(recs.map((r) => r.s.scanCandRms).filter(Number.isFinite))],
+      bestRms: [...new Set(recs.map((r) => r.s.scanBestRms).filter(Number.isFinite))],
+      mids: recs.some((r) => r.s.texts.some((t) => /window mid 6\.50|窗口中点 6\.50/.test(t))) ? 1 : 0,
+      cuts: recs.some((r) => r.s.texts.some((t) => /reported cut 6\.51|报告切点 6\.51|cut 6\.51|切点 6\.51/.test(t))) ? 1 : 0,
     },
   };
 }
@@ -130,10 +152,12 @@ try {
         }
         await sleep(600);
         const res = await sample(page, step);
+        console.log('sampled', step.n, view.name, entry, 'phases', JSON.stringify(res.recs.map((r) => r.phase)));
         const ok = res.recs.length >= 2 && step.check(res.sets);
         report.push({ step: step.n, view: view.name, entry, ok, phases: res.recs.map((r) => r.phase), sets: res.sets });
         if (!ok) failures.push({ step: step.n, view: view.name, entry, sets: res.sets, phases: res.recs.map((r) => r.phase) });
         if (view.name === 'en-desktop') {
+          console.log('screenshots', step.n, view.name, entry);
           const dir = join(out, `s${step.n}-${view.name}-${entry}`);
           mkdirSync(dir, { recursive: true });
           const targets = Array.from({ length: Math.min(3, step.maxPhase + 1) }, (_, i) => step.maxPhase - i).reverse();
@@ -152,6 +176,6 @@ try {
 }
 
 writeFileSync(join(out, 'report.json'), JSON.stringify({ failures, report }, null, 2));
-for (const r of report) console.log(`${r.step} ${r.view} ${r.entry}: ${r.ok ? 'OK' : 'FAIL'} phases=${JSON.stringify(r.phases)} counters=${JSON.stringify(r.sets.counters)} fillW=${JSON.stringify(r.sets.fillW)} strokes=${JSON.stringify(r.sets.modelStrokes)} fgX=${JSON.stringify(r.sets.fgX)} dotX=${JSON.stringify(r.sets.dotX)} hlX=${JSON.stringify(r.sets.hlX)} hlY=${JSON.stringify(r.sets.hlY)} barW=${JSON.stringify(r.sets.barW)}`);
+for (const r of report) console.log(`${r.step} ${r.view} ${r.entry}: ${r.ok ? 'OK' : 'FAIL'} phases=${JSON.stringify(r.phases)} counters=${JSON.stringify(r.sets.counters)} fillW=${JSON.stringify(r.sets.fillW)} strokes=${JSON.stringify(r.sets.modelStrokes)} fgX=${JSON.stringify(r.sets.fgX)} dotX=${JSON.stringify(r.sets.dotX)} hlX=${JSON.stringify(r.sets.hlX)} hlY=${JSON.stringify(r.sets.hlY)} barW=${JSON.stringify(r.sets.barW)} scanCands=${JSON.stringify(r.sets.scanCands)} scanBests=${JSON.stringify(r.sets.scanBests)} candRms=${JSON.stringify(r.sets.candRms)} bestRms=${JSON.stringify(r.sets.bestRms)} mids=${r.sets.mids} cuts=${r.sets.cuts}`);
 console.log(`\n${failures.length} failures`);
 process.exit(failures.length ? 1 : 0);

@@ -220,7 +220,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [810, 760, 820, 760, 760, 700, 760, 650, 720, 620, 720] : [470, 430, 450, 460, 450, 580, 430, 470, 440, 470, 460])[step]);
+  const H = $derived((phone ? [810, 760, 820, 760, 760, 500, 760, 650, 720, 620, 720] : [470, 430, 450, 460, 450, 424, 430, 470, 440, 470, 460])[step]);
 
   const srt = (ms: number) => {
     const h = Math.floor(ms / 3_600_000);
@@ -255,8 +255,9 @@
     }
     return Math.sqrt(sum / Math.max(1, n));
   };
-  // Candidate window's left edge walks 6.0→6.9 s; each 100 ms window steps 10 ms.
-  const candLeft = $derived(searchStartMs + scanT * (searchEndMs - VOXT_CUTTER_QUIET_WINDOW_MS - searchStartMs));
+  // Candidate window's left edge walks 6.0→6.9 s, quantized to the cutter's 10 ms frame grid.
+  const scanSpanMs = searchEndMs - VOXT_CUTTER_QUIET_WINDOW_MS - searchStartMs;
+  const candLeft = $derived(searchStartMs + Math.round((scanT * scanSpanMs) / VOXT_CUTTER_FRAME_MS) * VOXT_CUTTER_FRAME_MS);
   const candRms = $derived(rmsOver(candLeft));
   const bestOf = $derived.by(() => {
     let bl = searchStartMs, br = Number.POSITIVE_INFINITY;
@@ -268,7 +269,7 @@
   });
 </script>
 
-<figure class="viz" data-animation-step={step in STEP_PHASES ? step : undefined} data-animation-phase={step in STEP_PHASES ? phase : undefined} data-animation-final-phase={step in STEP_PHASES ? STEP_PHASES[step] - 1 : undefined}>
+<figure class="viz" data-animation-step={step in STEP_PHASES ? step : undefined} data-animation-phase={step in STEP_PHASES ? phase : undefined} data-animation-final-phase={step in STEP_PHASES ? STEP_PHASES[step] - 1 : undefined} data-scan-cand={candLeft} data-scan-best={bestOf.left} data-scan-cand-rms={candRms.toFixed(2)} data-scan-best-rms={bestOf.rms.toFixed(2)}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)}>
       <defs>
@@ -670,112 +671,96 @@
           {#if !reduced}<LoopProgress ms={lapMs} {lap} x={236} y={H - 44} />{/if}
         {/if}
       {:else if step === 5}
-        <text x={W / 2} y="27" text-anchor="middle" class="title">{t('NO PAUSE? CUT AT THE QUIETEST POINT', '没有停顿？在最安静处切')}</text>
-        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t(`the quietest ${VOXT_CUTTER_QUIET_WINDOW_MS} ms in the last second`, `在最后 1 秒找最安静的 ${VOXT_CUTTER_QUIET_WINDOW_MS} ms`)}</text>
+        <text x={W / 2} y="24" text-anchor="middle" class="title">{t('NO PAUSE? CUT AT THE QUIETEST POINT', '没有停顿？在最安静处切')}</text>
+        <text x={W / 2} y="44" text-anchor="middle" class="subtitle">{t(`the quietest ${VOXT_CUTTER_QUIET_WINDOW_MS} ms in the last second`, `在最后 1 秒找最安静的 ${VOXT_CUTTER_QUIET_WINDOW_MS} ms`)}</text>
         {#if !phone}
           {#if phase >= 4}
-            <text x="240" y="78" text-anchor="middle" class="label">{t('CUE 1', '第 1 段')} 0–{sec(VOXT_TRANSCRIBE_CUT_MS)} s</text>
-            <text x={40 + 640 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000) + 90} y="78" text-anchor="middle" class="label">{t('CUE 2', '第 2 段')} {sec(VOXT_TRANSCRIBE_CUT_MS)}–{VOXT_TRANSCRIBE_LONG_SECONDS} s</text>
-            <line x1="40" y1="90" x2={40 + 640 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y2="90" stroke="var(--accent)" stroke-width="2" />
-            <line x1="40" y1="84" x2="40" y2="96" stroke="var(--accent)" stroke-width="2" />
-            <line x1={40 + 640 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y1="84" x2={40 + 640 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y2="96" stroke="var(--accent)" stroke-width="2" />
-            <line x1={40 + 640 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y1="90" x2="680" y2="90" stroke="var(--accent)" stroke-width="2" />
-            <line x1="680" y1="84" x2="680" y2="96" stroke="var(--accent)" stroke-width="2" />
+            <text x="240" y="62" text-anchor="middle" class="label">{t('CUE 1', '第 1 段')} 0–{sec(VOXT_TRANSCRIBE_CUT_MS)} s</text>
+            <text x={40 + 640 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000) + 90} y="62" text-anchor="middle" class="label">{t('CUE 2', '第 2 段')} {sec(VOXT_TRANSCRIBE_CUT_MS)}–{VOXT_TRANSCRIBE_LONG_SECONDS} s</text>
+            <line x1="40" y1="72" x2={40 + 640 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y2="72" stroke="var(--accent)" stroke-width="2" />
+            <line x1="40" y1="66" x2="40" y2="78" stroke="var(--accent)" stroke-width="2" />
+            <line x1={40 + 640 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y1="66" x2={40 + 640 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y2="78" stroke="var(--accent)" stroke-width="2" />
+            <line x1={40 + 640 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y1="72" x2="680" y2="72" stroke="var(--accent)" stroke-width="2" />
+            <line x1="680" y1="66" x2="680" y2="78" stroke="var(--accent)" stroke-width="2" />
           {/if}
-          <rect x={40 + 640 * searchStartMs / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y="112" width={640 * (searchEndMs - searchStartMs) / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} height="66" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x={40 + 640 * (searchStartMs + searchEndMs) / 2 / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y="198" text-anchor="middle" class="detail amber">{t(`search ${searchStartMs / 1000}–${searchEndMs / 1000} s`, `在 ${searchStartMs / 1000}–${searchEndMs / 1000} 秒找`)}</text>
-          {#each Array.from({ length: 180 }, (_, i) => i) as i}
-            {@const time = i * VOXT_TRANSCRIBE_LONG_SECONDS * 1000 / 180}
-            {@const quiet = time >= quietFromMs && time <= quietToMs}
-            {@const height = quiet ? 3 : 10 + (i * 11 % 42)}
-            <line x1={40 + 640 * i / 180} y1={150 - height / 2} x2={40 + 640 * i / 180} y2={150 + height / 2} stroke={quiet ? 'var(--muted)' : 'var(--accent)'} stroke-width="2.5" stroke-linecap="round" />
-          {/each}
-          {#if phase >= 3}
-            <line x1={40 + 640 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y1="110" x2={40 + 640 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y2="178" stroke="var(--gen)" stroke-width="2" stroke-dasharray="4 3" />
-          {/if}
-
-          <rect x="40" y="214" width="640" height="250" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="52" y="236" class="label">{t('SEARCH 6.0–7.0 s, ZOOMED · one 100 ms window = 64 px', '搜索 6.0–7.0 秒放大 · 一个 100 ms 窗口 = 64 像素')}</text>
+          <rect x="40" y="86" width="640" height="238" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="52" y="108" class="label">{t('SEARCH 6.0–7.0 s, ZOOMED · one 100 ms window = 64 px', '搜索 6.0–7.0 秒放大 · 一个 100 ms 窗口 = 64 像素')}</text>
           {#each Array.from({ length: 100 }, (_, i) => i) as i}
             {@const tm = searchStartMs + i * 10}
             {@const q = tm >= quietFromMs && tm <= quietToMs}
             {@const hh = ampAt(tm)}
-            <line x1={40 + i * 6.4} y1={316 - hh / 2} x2={40 + i * 6.4} y2={316 + hh / 2} stroke={q ? 'var(--muted)' : 'var(--accent)'} stroke-width="2.2" stroke-linecap="round" />
+            <line x1={40 + i * 6.4} y1={196 - hh / 2} x2={40 + i * 6.4} y2={196 + hh / 2} stroke={q ? 'var(--muted)' : 'var(--accent)'} stroke-width="2.2" stroke-linecap="round" />
           {/each}
           {#if phase >= 1}
-            <rect x={40 + 640 * (candLeft - searchStartMs) / (searchEndMs - searchStartMs)} y="288" width={640 * VOXT_CUTTER_QUIET_WINDOW_MS / (searchEndMs - searchStartMs)} height="58" fill="var(--accent-soft)" fill-opacity="0.35" stroke="var(--accent)" stroke-width="2" />
+            <rect x={40 + 640 * (candLeft - searchStartMs) / (searchEndMs - searchStartMs)} y="168" width={640 * VOXT_CUTTER_QUIET_WINDOW_MS / (searchEndMs - searchStartMs)} height="58" fill="var(--accent-soft)" fill-opacity="0.35" stroke="var(--accent)" stroke-width="2" />
+            <rect x={40 + 640 * (bestOf.left - searchStartMs) / (searchEndMs - searchStartMs)} y="168" width={640 * VOXT_CUTTER_QUIET_WINDOW_MS / (searchEndMs - searchStartMs)} height="58" fill="var(--gen-soft)" fill-opacity="0.45" stroke="var(--gen)" stroke-width="2" />
           {/if}
           {#if phase >= 1}
-            <rect x={40 + 640 * (bestOf.left - searchStartMs) / (searchEndMs - searchStartMs)} y="288" width={640 * VOXT_CUTTER_QUIET_WINDOW_MS / (searchEndMs - searchStartMs)} height="58" fill="var(--gen-soft)" fill-opacity="0.45" stroke="var(--gen)" stroke-width="2" />
+            <text x="52" y="250" class="detail">{t('candidate window RMS', '候选窗口 RMS')} {Math.round(candRms)}</text>
+            <text x="52" y="270" class="detail amber">{t('best so far', '当前最安静')} RMS {Math.round(bestOf.rms)} · {sec(bestOf.left)}–{sec(bestOf.left + VOXT_CUTTER_QUIET_WINDOW_MS)} s</text>
           {/if}
           {#if phase >= 3}
-            <line x1={40 + 640 * (quietFromMs + VOXT_CUTTER_QUIET_WINDOW_MS / 2 - searchStartMs) / (searchEndMs - searchStartMs)} y1="284" x2={40 + 640 * (quietFromMs + VOXT_CUTTER_QUIET_WINDOW_MS / 2 - searchStartMs) / (searchEndMs - searchStartMs)} y2="350" stroke="var(--muted)" stroke-dasharray="4 3" />
-            <line x1={40 + 640 * (VOXT_TRANSCRIBE_CUT_MS - searchStartMs) / (searchEndMs - searchStartMs)} y1="284" x2={40 + 640 * (VOXT_TRANSCRIBE_CUT_MS - searchStartMs) / (searchEndMs - searchStartMs)} y2="350" stroke="var(--gen)" stroke-width="2" />
+            <line x1={40 + 640 * (quietFromMs + VOXT_CUTTER_QUIET_WINDOW_MS / 2 - searchStartMs) / (searchEndMs - searchStartMs)} y1="164" x2={40 + 640 * (quietFromMs + VOXT_CUTTER_QUIET_WINDOW_MS / 2 - searchStartMs) / (searchEndMs - searchStartMs)} y2="230" stroke="var(--muted)" stroke-dasharray="4 3" />
+            <line x1={40 + 640 * (VOXT_TRANSCRIBE_CUT_MS - searchStartMs) / (searchEndMs - searchStartMs)} y1="164" x2={40 + 640 * (VOXT_TRANSCRIBE_CUT_MS - searchStartMs) / (searchEndMs - searchStartMs)} y2="230" stroke="var(--gen)" stroke-width="2" />
+            <text x={40 + 640 * (quietFromMs + VOXT_CUTTER_QUIET_WINDOW_MS / 2 - searchStartMs) / (searchEndMs - searchStartMs)} y="292" text-anchor="middle" class="detail">{t('window mid 6.50 s', '窗口中点 6.50 秒')}</text>
+            <text x={40 + 640 * (quietFromMs + VOXT_CUTTER_QUIET_WINDOW_MS / 2 - searchStartMs) / (searchEndMs - searchStartMs)} y="312" text-anchor="middle" class="detail amber">{t('reported cut 6.51 s = mid + one 10 ms slice', '报告切点 6.51 秒 = 中点 + 一个 10 ms 小片')}</text>
           {/if}
+          <text x="40" y="348" class="pt">·</text>
+          <text x="50" y="348" class="detail">{t(`at ${VOXT_CUTTER_MAX_SEGMENT_S} s, no 450 ms pause arrived`, `到 ${VOXT_CUTTER_MAX_SEGMENT_S} 秒还没有 450 ms 停顿`)}</text>
           {#if phase >= 1}
-            <text x="52" y="368" class="detail">{t('candidate window RMS', '候选窗口 RMS')} {Math.round(candRms)}</text>
+            <text x="40" y="368" class="pt">·</text>
+            <text x="50" y="368" class="detail">{t(`scan 100 ms windows across the last second, keep the lowest RMS (quietest sound)`, `在最后 1 秒里扫过 100 ms 窗口，留下 RMS 最低（最安静）的`)}</text>
           {/if}
-          {#if phase >= 1}
-            <text x="52" y="390" class="detail amber">{t('best so far', '当前最安静')} RMS {Math.round(bestOf.rms)} · {sec(bestOf.left)}–{sec(bestOf.left + VOXT_CUTTER_QUIET_WINDOW_MS)} s</text>
+          {#if phase >= 4}
+            <text x="40" y="388" class="pt">·</text>
+            <text x="50" y="388" class="detail">{t(`the rest is ${sec(VOXT_TRANSCRIBE_REMAIN_MS)} s and becomes the next cue`, `剩下 ${sec(VOXT_TRANSCRIBE_REMAIN_MS)} 秒，成为下一句`)}</text>
           {/if}
-          {#if phase >= 3}
-            <text x={40 + 640 * (quietFromMs + VOXT_CUTTER_QUIET_WINDOW_MS / 2 - searchStartMs) / (searchEndMs - searchStartMs)} y="414" text-anchor="middle" class="detail">{t('window mid 6.50 s', '窗口中点 6.50 秒')}</text>
-            <text x={40 + 640 * (quietFromMs + VOXT_CUTTER_QUIET_WINDOW_MS / 2 - searchStartMs) / (searchEndMs - searchStartMs)} y="436" text-anchor="middle" class="detail amber">{t('reported cut 6.51 s = mid + one 10 ms slice', '报告切点 6.51 秒 = 中点 + 一个 10 ms 小片')}</text>
-          {/if}
-          <text x="40" y="496" class="pt">·</text>
-          <text x="50" y="496" class="detail">{t(`at ${VOXT_CUTTER_MAX_SEGMENT_S} s, no 450 ms pause arrived`, `到 ${VOXT_CUTTER_MAX_SEGMENT_S} 秒还没有 450 ms 停顿`)}</text>
-          <text x="40" y="518" class="pt">·</text>
-          <text x="50" y="518" class="detail">{t(`scan 100 ms windows across the last second, keep the lowest RMS (quietest sound)`, `在最后 1 秒里扫过 100 ms 窗口，留下 RMS 最低（最安静）的`)}</text>
-          <text x="40" y="540" class="pt">·</text>
-          <text x="50" y="540" class="detail">{t(`the rest is ${sec(VOXT_TRANSCRIBE_REMAIN_MS)} s and becomes the next cue`, `剩下 ${sec(VOXT_TRANSCRIBE_REMAIN_MS)} 秒，成为下一句`)}</text>
-          <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Constructed 9-second stretch; input quiet window 6.45–6.55 s, reported cut 6.51 s.', '构造的 9 秒连续讲话；输入的安静窗 6.45–6.55 秒，报告切点 6.51 秒。')}</text>
+          <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Constructed 9-second stretch; the input quiet window is 6.45–6.55 s.', '构造的 9 秒连续讲话；输入的安静窗是 6.45–6.55 秒。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
         {:else}
           {#if phase >= 4}
-            <text x="70" y="78" text-anchor="middle" class="label">{t('CUE 1', '第 1 段')}</text>
-            <text x="225" y="78" text-anchor="middle" class="label">{t('CUE 2', '第 2 段')}</text>
-            <line x1="20" y1="90" x2={20 + 260 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y2="90" stroke="var(--accent)" stroke-width="2" />
-            <line x1="20" y1="84" x2="20" y2="96" stroke="var(--accent)" stroke-width="2" />
-            <line x1={20 + 260 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y1="84" x2={20 + 260 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y2="96" stroke="var(--accent)" stroke-width="2" />
-            <line x1={20 + 260 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y1="90" x2="280" y2="90" stroke="var(--accent)" stroke-width="2" />
-            <line x1="280" y1="84" x2="280" y2="96" stroke="var(--accent)" stroke-width="2" />
+            <text x="70" y="62" text-anchor="middle" class="label">{t('CUE 1', '第 1 段')}</text>
+            <text x="225" y="62" text-anchor="middle" class="label">{t('CUE 2', '第 2 段')}</text>
+            <line x1="20" y1="72" x2={20 + 260 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y2="72" stroke="var(--accent)" stroke-width="2" />
+            <line x1="20" y1="66" x2="20" y2="78" stroke="var(--accent)" stroke-width="2" />
+            <line x1={20 + 260 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y1="66" x2={20 + 260 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y2="78" stroke="var(--accent)" stroke-width="2" />
+            <line x1={20 + 260 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y1="72" x2="280" y2="72" stroke="var(--accent)" stroke-width="2" />
+            <line x1="280" y1="66" x2="280" y2="78" stroke="var(--accent)" stroke-width="2" />
           {/if}
-          <rect x="15" y="100" width="270" height="440" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="27" y="122" class="label">{t('SEARCH 6.0–7.0 s', '搜索 6.0–7.0 秒')}</text>
-          <text x="27" y="142" class="detail">{t('zoomed · one 100 ms window = 26 px', '放大 · 一个 100 ms 窗口 = 26 像素')}</text>
+          <rect x="15" y="84" width="270" height="300" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="27" y="104" class="label">{t('SEARCH 6.0–7.0 s, ZOOMED', '搜索 6.0–7.0 秒放大')}</text>
+          <text x="27" y="122" class="detail">{t('one 100 ms window = 26 px', '一个 100 ms 窗口 = 26 像素')}</text>
           {#each Array.from({ length: 50 }, (_, i) => i) as i}
             {@const tm = searchStartMs + i * 20}
             {@const q = tm >= quietFromMs && tm <= quietToMs}
             {@const hh = ampAt(tm)}
-            <line x1={20 + i * 5.2} y1={300 - hh / 2} x2={20 + i * 5.2} y2={300 + hh / 2} stroke={q ? 'var(--muted)' : 'var(--accent)'} stroke-width="2.2" stroke-linecap="round" />
+            <line x1={20 + i * 5.2} y1={200 - hh / 2} x2={20 + i * 5.2} y2={200 + hh / 2} stroke={q ? 'var(--muted)' : 'var(--accent)'} stroke-width="2.2" stroke-linecap="round" />
           {/each}
           {#if phase >= 1}
-            <rect x={20 + 260 * (candLeft - searchStartMs) / (searchEndMs - searchStartMs)} y="276" width={260 * VOXT_CUTTER_QUIET_WINDOW_MS / (searchEndMs - searchStartMs)} height="56" fill="var(--accent-soft)" fill-opacity="0.35" stroke="var(--accent)" stroke-width="2" />
+            <rect x={20 + 260 * (candLeft - searchStartMs) / (searchEndMs - searchStartMs)} y="172" width={260 * VOXT_CUTTER_QUIET_WINDOW_MS / (searchEndMs - searchStartMs)} height="56" fill="var(--accent-soft)" fill-opacity="0.35" stroke="var(--accent)" stroke-width="2" />
+            <rect x={20 + 260 * (bestOf.left - searchStartMs) / (searchEndMs - searchStartMs)} y="172" width={260 * VOXT_CUTTER_QUIET_WINDOW_MS / (searchEndMs - searchStartMs)} height="56" fill="var(--gen-soft)" fill-opacity="0.45" stroke="var(--gen)" stroke-width="2" />
           {/if}
           {#if phase >= 1}
-            <rect x={20 + 260 * (bestOf.left - searchStartMs) / (searchEndMs - searchStartMs)} y="276" width={260 * VOXT_CUTTER_QUIET_WINDOW_MS / (searchEndMs - searchStartMs)} height="56" fill="var(--gen-soft)" fill-opacity="0.45" stroke="var(--gen)" stroke-width="2" />
+            <text x="27" y="252" class="detail">{t('candidate window RMS', '候选窗口 RMS')} {Math.round(candRms)}</text>
+            <text x="27" y="274" class="detail amber">{t('best so far', '当前最安静')} RMS {Math.round(bestOf.rms)}</text>
+            <text x="27" y="294" class="detail amber">{sec(bestOf.left)}–{sec(bestOf.left + VOXT_CUTTER_QUIET_WINDOW_MS)} s</text>
           {/if}
           {#if phase >= 3}
-            <line x1={20 + 260 * (quietFromMs + VOXT_CUTTER_QUIET_WINDOW_MS / 2 - searchStartMs) / (searchEndMs - searchStartMs)} y1="272" x2={20 + 260 * (quietFromMs + VOXT_CUTTER_QUIET_WINDOW_MS / 2 - searchStartMs) / (searchEndMs - searchStartMs)} y2="336" stroke="var(--muted)" stroke-dasharray="4 3" />
-            <line x1={20 + 260 * (VOXT_TRANSCRIBE_CUT_MS - searchStartMs) / (searchEndMs - searchStartMs)} y1="272" x2={20 + 260 * (VOXT_TRANSCRIBE_CUT_MS - searchStartMs) / (searchEndMs - searchStartMs)} y2="336" stroke="var(--gen)" stroke-width="2" />
+            <line x1={20 + 260 * (quietFromMs + VOXT_CUTTER_QUIET_WINDOW_MS / 2 - searchStartMs) / (searchEndMs - searchStartMs)} y1="168" x2={20 + 260 * (quietFromMs + VOXT_CUTTER_QUIET_WINDOW_MS / 2 - searchStartMs) / (searchEndMs - searchStartMs)} y2="232" stroke="var(--muted)" stroke-dasharray="4 3" />
+            <line x1={20 + 260 * (VOXT_TRANSCRIBE_CUT_MS - searchStartMs) / (searchEndMs - searchStartMs)} y1="168" x2={20 + 260 * (VOXT_TRANSCRIBE_CUT_MS - searchStartMs) / (searchEndMs - searchStartMs)} y2="232" stroke="var(--gen)" stroke-width="2" />
+            <text x="150" y="320" text-anchor="middle" class="detail">{t('window mid 6.50 s', '窗口中点 6.50 秒')}</text>
+            <text x="150" y="342" text-anchor="middle" class="detail amber">{t('cut 6.51 s = mid + one 10 ms slice', '切点 6.51 秒 = 中点 + 一个 10 ms 小片')}</text>
           {/if}
+          <text x="20" y="408" class="pt">·</text>
+          <text x="30" y="408" class="detail">{t('no 450 ms pause by 7 s', '到 7 秒还没有停顿')}</text>
           {#if phase >= 1}
-            <text x="27" y="356" class="detail">{t('candidate window RMS', '候选窗口 RMS')} {Math.round(candRms)}</text>
+            <text x="20" y="430" class="pt">·</text>
+            <text x="30" y="430" class="detail">{t('scan 100 ms windows, keep lowest RMS (quietest)', '扫过 100 ms 窗口，留 RMS 最低（最安静）的')}</text>
           {/if}
-          {#if phase >= 1}
-            <text x="27" y="378" class="detail amber">{t('best so far', '当前最安静')} RMS {Math.round(bestOf.rms)}</text>
-            <text x="27" y="398" class="detail amber">{sec(bestOf.left)}–{sec(bestOf.left + VOXT_CUTTER_QUIET_WINDOW_MS)} s</text>
+          {#if phase >= 4}
+            <text x="20" y="452" class="pt">·</text>
+            <text x="30" y="452" class="detail">{t(`the rest is ${sec(VOXT_TRANSCRIBE_REMAIN_MS)} s, the next cue`, `剩下 ${sec(VOXT_TRANSCRIBE_REMAIN_MS)} 秒，成为下一句`)}</text>
           {/if}
-          {#if phase >= 3}
-            <text x="150" y="424" text-anchor="middle" class="detail">{t('window mid 6.50 s', '窗口中点 6.50 秒')}</text>
-            <text x="150" y="446" text-anchor="middle" class="detail amber">{t('cut 6.51 s = mid + one 10 ms slice', '切点 6.51 秒 = 中点 + 一个 10 ms 小片')}</text>
-          {/if}
-          <text x="20" y="566" class="pt">·</text>
-          <text x="30" y="566" class="detail">{t('no 450 ms pause by 7 s', '到 7 秒还没有停顿')}</text>
-          <text x="20" y="590" class="pt">·</text>
-          <text x="30" y="590" class="detail">{t('scan 100 ms windows, keep lowest RMS (quietest)', '扫过 100 ms 窗口，留 RMS 最低（最安静）的')}</text>
-          <text x="20" y="614" class="pt">·</text>
-          <text x="30" y="614" class="detail">{t(`the rest is ${sec(VOXT_TRANSCRIBE_REMAIN_MS)} s, the next cue`, `剩下 ${sec(VOXT_TRANSCRIBE_REMAIN_MS)} 秒，成为下一句`)}</text>
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Constructed 9-second example.', '构造的 9 秒例子。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} x={236} y={H - 44} />{/if}
         {/if}
