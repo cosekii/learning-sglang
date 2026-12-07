@@ -475,14 +475,16 @@ serial offload 要求标准线性 pipeline、同一 CUDA GPU、同一 process、
 
 ## 第 7 步 · 回顾四层，再测量换卡
 
-> **一句话：** 本章的每个显存对象都回答四个问题；收尾的 p90 对照问 talker 换卡是否把首音等待从 2.7 秒缩到 1.4 秒。
+> **一句话：** thinker TP2 跨 GPU 4 和 5，talker 要么只与 GPU 4 的 thinker half 0 同卡，要么移到 GPU 2；收尾的 p90 对照问这次移动是否把首音等待从 2.7 秒缩到 1.4 秒。
 
 ### 图上画了什么
 
-- 四个紧凑行始终留在台上作为回顾，分别是 `declare`、`ownership`、`execution`、`residency`，旁边压缩列出前面的例子。四层是四个正交的问题，不是四选一。
+- 一个紧凑网格始终留在台上作为回顾，分别是 `declare`、`ownership`、`execution`、`residency`，旁边压缩列出前面的例子。它们回答四个正交的问题，不是四选一。
 - `declare`：启动前申报要多少——75% 和 25%、60 和 92 GiB、2 GiB KV。`ownership`：谁领取或持有——一个 engine、一份 pipeline 租约、先 A 后 B。
 - `execution`：谁在 GPU 上跑——两个 MPS 进程、一次一件组件。`residency`：字节此刻在哪——一份 W 加两个 KV 池、常驻与休眠。
-- 回顾下方，两个空长条在同一根 0–3 秒尺度上逐相形成。第二相同卡长条到 2.7 秒，第三相独占长条到 1.4 秒，最后一相算出约 1.2 秒差值。变化的是长条宽度，不只是渐亮回顾卡。
+- 第二相先用白话定义角色和比较理由。thinker 写回答 token，talker 把它们变成声音编码，code2wav 再把编码变成音频。各组件的显存已经装下后，摆卡仍会改变哪些步骤排队等 GPU。此时还没有对照标题、标签、轨道或计时数值。
+- 随后摆出实测拓扑。thinker TP2 拆成 GPU 4 上的 half 0 和 GPU 5 上的 half 1，code2wav 在两幅图都留在 GPU 5。共用图里，talker 只与 GPU 4 的 thinker half 0 同卡，不是与未拆分的 thinker 同卡。独占图里，thinker TP2 和 code2wav 不动，talker 移到 GPU 2。
+- 随后两个空长条在同一根 0–3 秒尺度上逐相形成。第三相同卡长条到 2.7 秒，第四相独占长条到 1.4 秒，最后一相算出约 1.2 秒差值。同卡标签写 `GPU 4 + THINKER HALF 0`，把计时值对应到上方拓扑。变化的是长条宽度，不只是渐亮回顾卡。
 - 首音是返回给客户端的第一段声音。p90 表示十个首音里九个在此时间内到达。两个结果是 PR #1235 在 H200、同时 8 个请求下各跑两次的均值，不是本章构造显存例的实测。
 
 ### 四层在代码里的落点
@@ -506,14 +508,15 @@ $$\Delta t=2.680-1.439=1.241\ \text{s}\approx1.2\ \text{s}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $\bar t_{shared}$ | talker 与 thinker 同卡时的平均 p90 首音 | PR #1235 的两次放置实验 |
+| $\bar t_{shared}$ | talker 只与 GPU 4 的 thinker half 0 同卡时的平均 p90 首音 | PR #1235 的两次放置实验 |
 | $\bar t_{alone}$ | talker 独占 GPU 时的平均 p90 首音 | PR #1235 的两次放置实验 |
 | $\Delta t$ | 同卡等待减去独占等待 | 上面两个均值 |
 
 ### 边界与出处
 
-四层回顾不引入新机制。p90 面板复用第 8 章第 1 步在 H200、同时 8 个请求下的公开测量，不是本机实测，也没有指出内部哪段等待变了；其他负载不保证得到同样结果。
+四层回顾不引入新机制。拓扑复用第 13 章第 3 步的 PR #1235 摆卡，p90 面板复用第 8 章第 1 步在 H200、同时 8 个请求下的公开测量。这是实测的 TP2 摆法，不是把 thinker 简化成未拆分的一张卡。这里不是本机实测，也没有指出内部哪段等待变了；其他负载不保证得到同样结果。
 
+- `docs/cookbook/qwen3_omni/tuning.md:52-69`：H200 thinker-TP2 摆卡实验与首音测量。
 - `sglang_omni/config/placement.py:73-119`：配置的比例和比例上限检查（declare）。
 - <code>sglang_omni/scheduling/<wbr>stage_kv_budget.py:20-88</code>：预算申报和它的唯一领取者（declare 和 ownership）。
 - <code>sglang_omni/mps/<wbr>runtime.py:81-279,390-492</code>：合格进程和 pipeline 的租约（ownership 和 execution）。

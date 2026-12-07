@@ -35,6 +35,9 @@
     AUK_OFFLOAD_PROCESS_REPLICA_COUNT,
     AUK_OFFLOAD_COMPONENT_GIB, AUK_OFFLOAD_PARALLEL_COMPONENT_GIB,
     AUK_OFFLOAD_SERIAL_COMPONENT_GIB,
+    QWEN_MEASURED_THINKER_GPU_IDS, QWEN_MEASURED_THINKER_TP_SIZE,
+    QWEN_MEASURED_CODE2WAV_GPU_ID, QWEN_MEASURED_SHARED_TALKER_GPU_ID,
+    QWEN_MEASURED_ISOLATED_TALKER_GPU_ID,
     STREAM_P90_SHARED_S, STREAM_P90_ALONE_S, STREAM_P90_EXTRA_S, STREAM_P90_RULER_S,
   } from '../../omni/numbers';
 
@@ -59,8 +62,8 @@
     caption: 'Two runs release A before B enters: delivery and no-compute cancellation. Computing cancellation waits for device synchronization.',
     captionZh: '两个 RUN 都先释放 A，再让 B 进入：交付与空闲取消。计算中取消先等设备同步。',
   }, {
-    caption: `Four questions map this chapter's memory objects. The talker moved: did p90 first sound fall from ${STREAM_P90_SHARED_S.toFixed(1)} to ${STREAM_P90_ALONE_S.toFixed(1)} seconds?`,
-    captionZh: `本章对象都回答四个问题。talker 换卡后，首音 p90 从 ${STREAM_P90_SHARED_S.toFixed(1)} 秒降到 ${STREAM_P90_ALONE_S.toFixed(1)} 秒了吗？`,
+    caption: `Memory fits each stage. Thinker TP2 spans GPUs ${QWEN_MEASURED_THINKER_GPU_IDS.join(' and ')}; where should the talker run?`,
+    captionZh: `显存已装下各组件。thinker TP2 跨 GPU ${QWEN_MEASURED_THINKER_GPU_IDS.join('、')}，talker 该放哪张卡？`,
   }];
   let step = $state(0);
   $effect(() => {
@@ -68,7 +71,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [6, 5, 5, 6, 8, 14, 4];
+  const PHASE_COUNTS = [6, 5, 5, 6, 8, 14, 5];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -97,7 +100,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [274, 396, 396, 360, 710, 820, 620][step] : [540, 560, 540, 540, 480, 540, 560][step]);
+  const H = $derived(phone ? [274, 396, 396, 360, 710, 820, 750][step] : [540, 560, 540, 540, 480, 540, 540][step]);
   const fractionPct = (value: number) => (value * 100).toFixed(2);
   const budgetX = $derived(phone ? 20 : 60);
   const budgetWidth = $derived(phone ? 260 : 600);
@@ -289,32 +292,61 @@
   const mapLayers = $derived([
     {
       name: 'declare',
-      gloss: t('declare · needs before startup', 'declare · 启动前申报'),
-      refs: t('75% + 25% · 60 and 92 GiB · 2 GiB KV', '75% + 25% · 60／92 GiB · 2 GiB KV'),
+      gloss: t('declare · startup needs', 'declare · 启动前申报'),
+      phoneGloss: t('declare · needs', 'declare · 申报'),
+      refs: ['75% + 25%', t('60 / 92 GiB · 2 GiB KV', '60／92 GiB · 2 GiB KV')],
+      refsPhone: ['75% + 25%', t('60/92 GiB · 2 GiB KV', '60／92 GiB · 2 GiB KV')],
     },
     {
       name: 'ownership',
-      gloss: t('ownership · who consumes or holds', 'ownership · 谁领取、谁持有'),
-      refs: t('one engine · one pipeline lease · A, then B', '一个 engine · 一份租约 · 先 A 后 B'),
+      gloss: t('ownership · who holds', 'ownership · 谁持有'),
+      phoneGloss: t('ownership · holds', 'ownership · 持有'),
+      refs: [t('one engine · pipeline lease', '一个 engine · pipeline 租约'), 'A → B'],
+      refsPhone: [t('one engine · lease', '一个 engine · 租约'), 'A → B'],
     },
     {
       name: 'execution',
-      gloss: t('execution · what runs on GPU', 'execution · 谁在 GPU 上跑'),
-      refs: t('two MPS processes · one component at a time', '两个 MPS 进程 · 一次一件组件'),
+      gloss: t('execution · what runs', 'execution · 谁在跑'),
+      phoneGloss: t('execution · runs', 'execution · 执行'),
+      refs: [t('two MPS processes', '两个 MPS 进程'), t('one component at a time', '一次一件组件')],
+      refsPhone: [t('two MPS processes', '两个 MPS 进程'), t('one at a time', '一次一件')],
     },
     {
       name: 'residency',
-      gloss: t('residency · where bytes live', 'residency · 字节此刻在哪'),
-      refs: t('one W + two KV pools · resident vs sleeping', '一份 W + 两个 KV 池 · 常驻／休眠'),
+      gloss: t('residency · where bytes live', 'residency · 字节在哪'),
+      phoneGloss: t('residency · bytes', 'residency · 字节'),
+      refs: [t('one W + two KV pools', '一份 W + 两个 KV 池'), t('resident vs sleeping', '常驻／休眠')],
+      refsPhone: [t('one W + two KV', '一份 W + 两个 KV'), t('resident / sleeping', '常驻／休眠')],
+    },
+  ]);
+  const topologyPanels = $derived([
+    {
+      id: 'shared',
+      title: t(`SHARED · TALKER ON GPU ${QWEN_MEASURED_SHARED_TALKER_GPU_ID}`, `共用 · TALKER 在 GPU ${QWEN_MEASURED_SHARED_TALKER_GPU_ID}`),
+      rows: [
+        `GPU ${QWEN_MEASURED_THINKER_GPU_IDS[0]} · thinker half 0 + talker`,
+        `GPU ${QWEN_MEASURED_THINKER_GPU_IDS[1]} · thinker half 1 + code2wav`,
+        t('talker joins only half 0', 'talker 只与 half 0 同卡'),
+      ],
+    },
+    {
+      id: 'isolated',
+      title: t(`ISOLATED · TALKER ON GPU ${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID}`, `独占 · TALKER 在 GPU ${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID}`),
+      rows: [
+        `GPU ${QWEN_MEASURED_THINKER_GPU_IDS.join(' + GPU ')} · thinker TP${QWEN_MEASURED_THINKER_TP_SIZE}`,
+        `GPU ${QWEN_MEASURED_CODE2WAV_GPU_ID} · code2wav · ${t('unchanged', '不变')}`,
+        `GPU ${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID} · talker`,
+      ],
     },
   ]);
   const mapNow = $derived([
     t('keep the four-layer recap; now test a GPU move', '先看四层回顾，再检查一次换卡'),
-    t(`shared placement forms a ${STREAM_P90_SHARED_S.toFixed(1)} s wait`, `先形成同卡等待 ${STREAM_P90_SHARED_S.toFixed(1)} 秒`),
-    t(`own GPU forms a ${STREAM_P90_ALONE_S.toFixed(1)} s wait`, `再形成独占等待 ${STREAM_P90_ALONE_S.toFixed(1)} 秒`),
-    t('compare both waits on one scale; the next chapter names this measurement', '在同一尺度比较两段等待；下一章讲清这个测量'),
+    phone ? t('memory fits · placement changes GPU waits', '显存装下后，摆卡仍会改变哪些步骤排队等 GPU') : t('memory fits; placement still changes which steps wait for a GPU', '显存装下后，摆卡仍会改变哪些步骤排队等 GPU'),
+    t(`memory fits; shared placement forms a ${STREAM_P90_SHARED_S.toFixed(1)} s wait`, `显存装下后，同卡等待 ${STREAM_P90_SHARED_S.toFixed(1)} 秒`),
+    t(`memory fits; own GPU forms a ${STREAM_P90_ALONE_S.toFixed(1)} s wait`, `显存装下后，独占等待 ${STREAM_P90_ALONE_S.toFixed(1)} 秒`),
+    phone ? t('memory fits · placement changes queueing', '显存装下后，摆卡改变排队 · 两等待同尺比较') : t('memory fits; placement changes queueing · both waits use one scale', '显存装下后，摆卡改变排队 · 两等待同尺比较'),
   ][phase]);
-  const verifyY = $derived(phone ? 300 : 278);
+  const verifyY = $derived(phone ? 424 : 280);
   const p90Start = $derived(phone ? 32 : 60);
   const p90Width = $derived(phone ? 236 : 600);
   const p90BarWidth = (seconds: number) => seconds / STREAM_P90_RULER_S * p90Width;
@@ -752,11 +784,32 @@
         <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
         <text x="20" y="46" class="tag">{phone ? t('recap above · timing below', '上面回顾 · 下面计时') : t('not four alternatives: every object answers all four questions', '不是四选一：每个对象四个问题都要答')}</text>
         {#each mapLayers as layer, i}
-          {@const rowY = (phone ? 68 : 70) + i * (phone ? 50 : 44)}
-          <rect data-map="row" data-layer={layer.name} x={phone ? 15 : 20} y={rowY} width={phone ? 270 : 680} height={phone ? 44 : 38} rx="9" fill="var(--bg)" stroke="var(--line)" />
-          <text data-map="gloss" data-layer={layer.name} x={phone ? 29 : 34} y={rowY + 16} class="tag strong">{layer.gloss}</text>
-          <text data-map="refs" data-layer={layer.name} x={phone ? 29 : 34} y={rowY + (phone ? 35 : 32)} class="tag">{layer.refs}</text>
+          {@const cellX = phone ? 15 + (i % 2) * 140 : 20 + i * 170}
+          {@const rowY = phone ? 68 + Math.floor(i / 2) * 72 : 70}
+          <rect data-map="row" data-layer={layer.name} x={cellX} y={rowY} width={phone ? 130 : 160} height={phone ? 64 : 76} rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text data-map="gloss" data-layer={layer.name} x={cellX + (phone ? 8 : 10)} y={rowY + 16} class="tag strong">{phone ? layer.phoneGloss : layer.gloss}</text>
+          {#each (phone ? layer.refsPhone : layer.refs) as line, j}
+            <text data-map="refs" data-layer={layer.name} x={cellX + (phone ? 8 : 10)} y={rowY + (phone ? 34 : 36) + j * (phone ? 18 : 20)} class="tag">{line}</text>
+          {/each}
         {/each}
+        <g data-topology="measured" opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+          {#if phone}
+            <text data-topology="role" x="20" y="216" class="tag strong">{t('thinker = answer tokens · talker = sound codes', 'thinker = 写回答 token · talker = 生成声音编码')}</text>
+            <text data-topology="role" x="20" y="232" class="tag strong">code2wav = {t(`makes audio · TP2 = thinker split in ${QWEN_MEASURED_THINKER_TP_SIZE}`, `生成音频 · TP2 = thinker 拆成 ${QWEN_MEASURED_THINKER_TP_SIZE} 半`)}</text>
+          {:else}
+            <text data-topology="role" x="20" y="160" class="tag strong">{t(`thinker = writes answer tokens · talker = makes sound codes · code2wav = makes audio · TP2 = thinker split in ${QWEN_MEASURED_THINKER_TP_SIZE}`, `thinker = 写回答 token · talker = 生成声音编码 · code2wav = 生成音频 · TP2 = thinker 拆成 ${QWEN_MEASURED_THINKER_TP_SIZE} 半`)}</text>
+          {/if}
+          {#each topologyPanels as panel, i}
+            {@const panelX = phone ? 15 : 20 + i * 350}
+            {@const panelY = phone ? 238 + i * 92 : 174}
+            <rect data-topology="panel" data-panel={panel.id} x={panelX} y={panelY} width={phone ? 270 : 330} height={phone ? 82 : 94} rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x={panelX + 14} y={panelY + (phone ? 18 : 20)} class="rowlabel">{panel.title}</text>
+            {#each panel.rows as row, j}
+              <text data-topology="row" data-panel={panel.id} x={panelX + 14} y={panelY + (phone ? 38 : 42) + j * (phone ? 18 : 20)} class="tag">{row}</text>
+            {/each}
+          {/each}
+        </g>
+        <g data-timing="comparison" opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
         <text x="20" y={verifyY} class="rowlabel">{t(phone ? `MEAN p90 · one 0–${STREAM_P90_RULER_S} s scale` : `VERIFY THE MOVE · MEAN p90 FIRST SOUND · one 0–${STREAM_P90_RULER_S} s scale`, phone ? `平均 p90 · 0–${STREAM_P90_RULER_S} 秒同尺` : `检查换卡 · 平均 p90 首音 · 0–${STREAM_P90_RULER_S} 秒同尺`)}</text>
         {#if phone}
           <text x="20" y={verifyY + 20} class="tag">first sound = {t('first returned audio', '返回的第一段声音')}</text>
@@ -764,22 +817,23 @@
         {:else}
           <text x="20" y={verifyY + 24} class="tag">first sound = {t('first returned audio', '返回的第一段声音')} · p90 = {t('9 in 10 within this time', '十个里九个在此时间内')}</text>
         {/if}
-        <text x={p90Start} y={verifyY + (phone ? 68 : 60)} class="tag strong">{t('TALKER BESIDE THINKER', 'talker 与 thinker 同卡')}</text>
+        <text x={p90Start} y={verifyY + (phone ? 68 : 60)} class="tag strong">{phone ? t(`SHARED · GPU ${QWEN_MEASURED_SHARED_TALKER_GPU_ID} + THINKER HALF 0`, `共用 · GPU ${QWEN_MEASURED_SHARED_TALKER_GPU_ID} + THINKER HALF 0`) : t(`SHARED TALKER · GPU ${QWEN_MEASURED_SHARED_TALKER_GPU_ID} + THINKER HALF 0`, `共用 TALKER · GPU ${QWEN_MEASURED_SHARED_TALKER_GPU_ID} + THINKER HALF 0`)}</text>
         <rect x={p90Start} y={verifyY + (phone ? 80 : 72)} width={p90Width} height="30" rx="6" fill="var(--bg)" stroke="var(--faint)" />
-        <rect data-p90="shared" x={p90Start} y={verifyY + (phone ? 80 : 72)} width={phase >= 1 ? p90BarWidth(STREAM_P90_SHARED_S) : 0} height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 800ms" />
-        {#if phase >= 1}
+        <rect data-p90="shared" x={p90Start} y={verifyY + (phone ? 80 : 72)} width={phase >= 2 ? p90BarWidth(STREAM_P90_SHARED_S) : 0} height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 800ms" />
+        {#if phase >= 2}
           <text data-p90-value="shared" x={p90Start + p90BarWidth(STREAM_P90_SHARED_S) + 8} y={verifyY + (phone ? 101 : 93)} class="mono strong">{STREAM_P90_SHARED_S.toFixed(1)} s</text>
         {/if}
-        <text x={p90Start} y={verifyY + (phone ? 142 : 134)} class="tag strong">{t('TALKER ON ITS OWN GPU', 'talker 独占 GPU')}</text>
+        <text x={p90Start} y={verifyY + (phone ? 142 : 134)} class="tag strong">{t(`ISOLATED TALKER · GPU ${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID}`, `独占 TALKER · GPU ${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID}`)}</text>
         <rect x={p90Start} y={verifyY + (phone ? 154 : 146)} width={p90Width} height="30" rx="6" fill="var(--bg)" stroke="var(--faint)" />
-        <rect data-p90="alone" x={p90Start} y={verifyY + (phone ? 154 : 146)} width={phase >= 2 ? p90BarWidth(STREAM_P90_ALONE_S) : 0} height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 800ms" />
-        {#if phase >= 2}
+        <rect data-p90="alone" x={p90Start} y={verifyY + (phone ? 154 : 146)} width={phase >= 3 ? p90BarWidth(STREAM_P90_ALONE_S) : 0} height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 800ms" />
+        {#if phase >= 3}
           <text data-p90-value="alone" x={p90Start + p90BarWidth(STREAM_P90_ALONE_S) + 8} y={verifyY + (phone ? 175 : 167)} class="mono strong">{STREAM_P90_ALONE_S.toFixed(1)} s</text>
         {/if}
-        {#if phase >= 3}
+        {#if phase >= 4}
           <text data-p90="difference" x={W / 2} y={verifyY + (phone ? 206 : 196)} text-anchor="middle" class="mono strong">{STREAM_P90_SHARED_S.toFixed(2)} − {STREAM_P90_ALONE_S.toFixed(2)} ≈ {STREAM_P90_EXTRA_S.toFixed(1)} s {t('less wait', '更少等待')}</text>
         {/if}
-        <text data-map="now" x={W / 2} y={H - 64} text-anchor="middle" class="tag strong">now: {mapNow}</text>
+        </g>
+        <text data-map="now" x={W / 2} y={H - 44} text-anchor="middle" class="tag strong">now: {mapNow}</text>
         <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t(phone ? 'PR #1235 · H200 · 8 requests · two runs each' : 'PR #1235 · H200 · 8 concurrent requests · two runs per placement', 'PR #1235 · H200 · 同时 8 个请求 · 每种放置各两次')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: Ch. 8 Step 1 checks which wait changed.', '下一章第 1 步：看哪段等待变了。')}</text>
       {/if}

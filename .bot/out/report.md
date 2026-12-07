@@ -9578,6 +9578,7 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 
 ---
 
+
 ## 2026-12-06 16:28 PST · lane d · Voxt-87 第一轮：把「最安静处」画成候选窗口扫描与 best-so-far
 
 - **范围**：只改 Voxt `file-transcription` 的 Step 6（组件索引 5，也就是 review 里的 17/6）与它的英中深入讲解、生成 transcript；不做 Voxt-88，不改 numbers 常量。一个 `[d]` 提交。
@@ -9591,3 +9592,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **复看与提交**：自起 4321 dev server 已停止。复看前 `npx astro dev --background`，打开 `http://localhost:4321/learning-sglang/voxt/ch/file-transcription/?step=6`。组件、双语 deep、生成 transcript 与本报告同批提交 `[d] Show the quietest-window scan in Voxt file transcription step 6 (Voxt-87)`，推 `origin/tutorials`。
 
 **本轮总结（≤5 行）**：lane d 修 Voxt-87，把 Step 6 的跳点换成放大的 6.0–7.0 s 面板：100 ms 候选窗按 10 ms 扫、RMS 随窗读、琥珀窗保留 best-so-far、中点 6.50 与切点 6.51（+一个 10 ms 小片）分开标。DOM 证实 best 34→16→3 并在后续相出现中点／切点标签。build 100 页、transcript／readability／deep／zh／mobile 全过、diff check 干净。未目检 PNG，视觉 R4／R6 不声称通过；Voxt-87 留协调复审，下一项 Voxt-88。
+---
+
+## 2026-12-06 16:51 PST · lane k1 · Omni-109：Chapter 7 Step 7 先摆实测拓扑，再比较首音等待
+
+- **范围**：开始 `git pull --rebase origin tutorials`，fast-forward 到 `f9e97917`，工作树干净。按 direction 只修 P1 **Omni-109**，保留已推 Omni-107／108，不提前做 Omni-110，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。最新回归只有已分诊的 CDP `(exit 13)`，没有可执行布局行。本轮交付 **1 个作者修复材料**，关闭 finding **0**；Omni-109 保持开放，等协调固定复审。
+- **来源与改法**：按 pinned Ch.13 Step 3 的 PR #1235 记录，在 numbers 写入 thinker GPU 4＋5、code2wav GPU 5、shared talker GPU 4、isolated talker GPU 2 和 TP2。Step 7 先定义 `thinker = 写回答 token`、`talker = 生成声音编码`、`code2wav = 生成音频`，再画 thinker TP2 的 half 0／1 与两种 talker 位置；shared 只与 GPU 4 的 thinker half 0 同卡，不再写成与未拆分 thinker 同卡。phase 1 还明确「显存装下后，摆卡仍会改变哪些步骤排队等 GPU」，后续 `now:` 保留这一点。整个对照组到 phase 2 才出现，开场 caption 不再提前泄露 2.7／1.4 秒。计时标签对应为 `GPU 4 + THINKER HALF 0` 与 `GPU 2`，两个 p90 长条仍在同一 0–3 秒尺度上得出 2.7、1.4 和约 1.2 秒差值。caption、numbers、双语 deep、双语 MDX 与生成 transcript 同批更新。
+- **复审返工**：独立 reviewer 首轮指出开场 caption 和对照标题先于拓扑，以及三个 stage 没有白话职责；已分别修正。第二轮实测发现英文手机角色行出界并与 recap 矩形相交，中文探针未覆盖；已缩短英文行、把角色文字移出卡片，并增加英中 390 px 与文字对矩形碰撞断言。最终独立 reviewer **GO、must-fix 0**。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k1.mjs` **100 页**通过；Chapter 7 transcript 连续两次均为 **7 步、0 flags**，SHA-256 均为 `35a5e8832ace894895ce04518e7aca57df60c755c4ee9f36ea50ca182b16ef71`；Step 7 readability **0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 07` **ok（7 步）**；正确 BASE 的 zh-check **all clear**；英文章级与中文 Step 7 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。所有浏览器门均显式使用 `http://localhost:4768/learning-sglang`，未读取其他 lane 的 4321 旧树。生成器造成的 `transcript/README.md` 无关 churn 已还原。未跑全站回归。
+- **动画与呈现矩阵**：`.bot/out/omni109-step7-audit/report.json` 覆盖 English desktop、中文 desktop、中文 390 px、English 390 px × direct／previous × phase 0／1／2／3／4，共 **40 舞台状态＋3 deep 状态、804 assertions、`failures=[]`**。`.bot/out/omni109-step7-reduced/report.json` 用 forced reduced-motion 覆盖同样四种视口与 direct／previous 两种入口，共 **8 个末相状态、176 assertions、`failures=[]`**。合计 **48 舞台状态＋3 deep 状态、980 assertions、0 failures**。探针确认 phase 0 无拓扑或对照内容，phase 1 有角色、TP2 和显存合格后的排队理由但没有对照标题、轨道或数值，phase 2 才出现同卡计时，phase 3 出现独占计时，phase 4 保留完整拓扑和差值；还逐例检查角色文字与 recap／拓扑矩形不相交、计时宽度比与 2.680／1.439 一致、可见文本不低于 **10 CSS px**。动画 census 为 **M=1、S=0、F=0、X=0**。
+- **独立文本冷读与作者评分（非协调 verdict）**：reviewer 按 Chapter 7 前文和本步文字冷读，第一轮 NO-GO 两项，修后第二轮 NO-GO 一项手机几何问题，补英文手机与碰撞检查后最终 **GO、must-fix 0**。R1 复述「thinker 分两卡，talker 可以与 GPU 4 的 half 0 同卡或移到 GPU 2；显存够用时，位置仍会改变等待」；R1–R5 **10/10**，R6 机制 **2/2**；原十二项中非视觉项 **20/20**，#4 图自己说话与 #5 颜色一义因无图像输入标 **unrun**。未解决文字内容洞 **0**，最终显示洞 **0**。完整全书 sequential 冷读和实际儿童冷读均为 **unrun**。
+- **证据边界与剩余**：代表图 `.bot/out/omni109-step7-audit/en-desktop-direct-p4.png`、`zh-desktop-direct-p4.png`、`en-phone390-direct-p1.png`、`zh-phone390-direct-p4.png` 与 `.bot/out/omni109-step7-reduced/en-phone390-previous-p4.png` 已生成。当前模型无 PNG 图像输入，主线程与 reviewer 均未目检，也不声称视觉通过；结论来自 pinned 公开源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本复核。未运行真实 SGLang-Omni、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。**Omni-109 留待协调复审；下一单元按 direction 修 Omni-110。**
+- **复看与提交**：自起 **4768** dev server 将在收尾停止。复看前运行 `npx astro dev --background --port 4768 --config .bot/out/astro-k1.mjs`，打开 `http://localhost:4768/learning-sglang/omni/ch/07-shared-gpu-budgets/?step=7`。组件、numbers、双语 deep、双语 MDX、生成 transcript 和本报告同批提交 `[k1] Establish measured talker topology before p90 (Omni-109)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni Chapter 7 Step 7 的 Omni-109，先定义 thinker／talker／code2wav，再摆 thinker TP2、GPU 4 的 half 0＋talker、GPU 5 的 half 1＋code2wav 和独占 GPU 2，最后才比较 p90，并保留显存合格后的排队理由。reviewer 两轮返工后 GO、must-fix 0；build 100 页、transcript 同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 48 舞台状态＋3 deep 状态、980 assertions、0 failures，含英中手机角色碰撞检查。PNG 无图像输入，视觉冷读未做；Omni-109 不自行关闭，下一项是 Omni-110。

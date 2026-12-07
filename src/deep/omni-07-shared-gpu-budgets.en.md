@@ -475,14 +475,16 @@ Step 7 draws the four layers these six steps used — declare, ownership, execut
 
 ## Step 7 · Recap the layers, then measure the GPU move
 
-> **In one sentence:** Every memory object answers four questions; the closing p90 comparison asks whether moving the talker shortened first-sound wait from 2.7 to 1.4 seconds.
+> **In one sentence:** Thinker TP2 spans GPUs 4 and 5, the talker either joins only thinker half 0 on GPU 4 or moves to GPU 2, and the closing p90 comparison asks whether that move shortened first-sound wait from 2.7 to 1.4 seconds.
 
 ### What the picture shows
 
-- Four compact rows stay visible as a recap. They name `declare`, `ownership`, `execution` and `residency`, with the earlier examples compressed beside them. The rows are orthogonal questions, not alternatives.
+- A compact grid stays visible as a recap. It names `declare`, `ownership`, `execution` and `residency`, with the earlier examples compressed beside them. These are orthogonal questions, not alternatives.
 - `declare`: needs before startup — 75% and 25%, 60 and 92 GiB, and two-GiB KV. `ownership`: who consumes or holds — one engine, one pipeline lease, then A and B.
 - `execution`: what runs on the GPU — two MPS processes and one component at a time. `residency`: where bytes live — one W with two KV pools, and resident versus sleeping components.
-- Below the recap, two empty bars form in sequence on one 0–3 s scale. The shared-placement bar reaches 2.7 s in the second phase, the own-GPU bar reaches 1.4 s in the third, and the last phase derives their roughly 1.2 s difference. Their widths change; the animation does not merely reveal recap cards.
+- The second phase first defines the roles and the reason to compare placements. Thinker writes answer tokens, talker turns them into sound codes, and code2wav turns those codes into audio. With the stages' memory needs already fit, placement still changes which steps wait for a GPU. No comparison heading, label, track or value is visible before this point.
+- It then establishes the measured topology. Thinker TP2 splits into half 0 on GPU 4 and half 1 on GPU 5. Code2wav stays on GPU 5 in both panels. In the shared panel, the talker joins only thinker half 0 on GPU 4, not an unsplit thinker. In the isolated panel, thinker TP2 and code2wav stay fixed while the talker uses GPU 2.
+- Two empty bars then form in sequence on one 0–3 s scale. The shared-placement bar reaches 2.7 s in the third phase, the own-GPU bar reaches 1.4 s in the fourth, and the last phase derives their roughly 1.2 s difference. The shared label reads `GPU 4 + THINKER HALF 0`, tying the timing value to the panel above it. Their widths change; the animation does not merely reveal recap cards.
 - `First sound` is the first audio returned to the client. `p90` means 9 in 10 first sounds arrived within that time. The two results are means of two PR #1235 runs on H200s with eight concurrent requests, not measurements from this chapter's constructed memory examples.
 
 ### How the layers meet in the code
@@ -506,14 +508,15 @@ $$\Delta t=2.680-1.439=1.241\ \text{s}\approx1.2\ \text{s}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $\bar t_{shared}$ | Mean p90 first sound beside the thinker | Two PR #1235 placement runs |
+| $\bar t_{shared}$ | Mean p90 first sound with the talker joining thinker half 0 on GPU 4 | Two PR #1235 placement runs |
 | $\bar t_{alone}$ | Mean p90 first sound on the talker's own GPU | Two PR #1235 placement runs |
 | $\Delta t$ | Shared-placement wait minus own-GPU wait | The two means above |
 
 ### Boundaries and sources
 
-The recap introduces no new mechanism. The p90 panel reuses Chapter 8 Step 1's public H200 measurements at eight concurrent requests. It is not a local benchmark, does not identify which internal wait changed, and does not promise the same result for another workload.
+The recap introduces no new mechanism. The topology and p90 panel reuse Chapter 13 Step 3's PR #1235 layout and Chapter 8 Step 1's public H200 measurements at eight concurrent requests. This is the measured TP2 arrangement, not a simplified unsplit-thinker drawing. It is not a local benchmark, does not identify which internal wait changed, and does not promise the same result for another workload.
 
+- `docs/cookbook/qwen3_omni/tuning.md:52-69`: the H200 thinker-TP2 placement experiment and first-audio measurements.
 - `sglang_omni/config/placement.py:73-119`: configured fractions and the fraction-limit check (declare).
 - <code>sglang_omni/scheduling/<wbr>stage_kv_budget.py:20-88</code>: the budget declaration and its single consumer (declare and ownership).
 - <code>sglang_omni/mps/<wbr>runtime.py:81-279,390-492</code>: eligible processes and the pipeline's lease (ownership and execution).

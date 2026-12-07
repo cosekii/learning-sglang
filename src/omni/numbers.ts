@@ -591,7 +591,12 @@ export const AUK_OFFLOAD_COMPONENT_GIB = { conditioning: 2, DiT: 6, VAE: 1 } as 
 export const AUK_OFFLOAD_PARALLEL_COMPONENT_GIB = AUK_OFFLOAD_COMPONENTS.reduce((sum, component) => sum + AUK_OFFLOAD_COMPONENT_GIB[component], 0);
 export const AUK_OFFLOAD_SERIAL_COMPONENT_GIB = Math.max(...AUK_OFFLOAD_COMPONENTS.map((component) => AUK_OFFLOAD_COMPONENT_GIB[component]));
 
-// PR #1235: p90 first sound on H200, two runs per talker placement.
+// PR #1235's measured thinker-TP2 topology and p90 first sound, two runs per talker placement.
+export const QWEN_MEASURED_THINKER_GPU_IDS = [4, 5] as const;
+export const QWEN_MEASURED_THINKER_TP_SIZE = QWEN_MEASURED_THINKER_GPU_IDS.length;
+export const QWEN_MEASURED_CODE2WAV_GPU_ID = 5;
+export const QWEN_MEASURED_SHARED_TALKER_GPU_ID = 4;
+export const QWEN_MEASURED_ISOLATED_TALKER_GPU_ID = 2;
 const mean = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
 export const STREAM_P90_SHARED_RUNS_S = [2.697, 2.663] as const;
 export const STREAM_P90_ALONE_RUNS_S = [1.463, 1.415] as const;
