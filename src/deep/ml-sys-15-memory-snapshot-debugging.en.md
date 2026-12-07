@@ -181,11 +181,46 @@ The known holder's record is real: 518.8 MiB (543,956,992 bytes), allocated by `
 
 ### Next
 
-Knowing the owner suggests the cure, but the cure has a wrong moment that looks right. The next step places the reclaim where it actually reaches the fragments.
+Upgrading SGLang is the root fix. The next step examines a separate cleanup workaround from verl PR 3136: two attempts, then the rule that decides whether it retries.
 
 Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `torch/mem-snapshot/readme.md:396-434`; the SGLang bump is line 394.
 
-## Step 7 · Reclaim at the right moment
+## Step 7 · Retry while cleanup frees enough
+
+**One sentence.** A separate cleanup workaround, verl's `aggressive_empty_cache`, retries when an attempt frees at least 1 GiB of reserved memory and stops below that threshold or after three attempts.
+
+### On the stage
+
+- The top line defines one attempt: `gc.collect()` frees unreachable Python objects, `empty_cache()` returns unused caching-allocator pool blocks to the GPU driver, then `synchronize()` waits for GPU work to finish before the helper measures the result.
+- The unit line says $1\ \text{GiB}=1024^3$ bytes. Earlier steps keep the article's GB labels; this step uses GiB because the source's retry threshold is `1024**3` bytes.
+- Both cards use the same constructed 0–6.0 GiB scale. Orange is reserved memory, the pool total from Step 1. Blue marks the retry decision.
+- Attempt 1 starts at 6.0 GiB and its bar shrinks to 4.5 GiB after cleanup. The subtraction gives 1.5 GiB freed, which meets the 1 GiB threshold, so the same helper starts attempt 2.
+- Attempt 2 starts at 4.5 GiB and shrinks to 4.2 GiB. Only 0.3 GiB is freed, so the helper stops after two attempts. The cap is three attempts even if an attempt frees 1 GiB or more.
+- The footnote separates this PR 3136 workaround from Step 6's PR 3183 root fix. The GiB values are a constructed example. The threshold, operation order and attempt cap come from PR 3136; they are not measurements from the article's leak case.
+
+### Formula and symbols
+
+$$f=R_{\text{before}}-R_{\text{after}}$$
+
+$$\text{retry} \iff f \ge 1\ \text{GiB}\ \text{and}\ a<3$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $R_{\text{before}}, R_{\text{after}}$ | Reserved bytes before and after one attempt | The orange bar on each card |
+| $f$ | Reserved bytes freed by that attempt | The subtraction on the card |
+| $a$ | Attempts already used, at most three | The attempt heading |
+
+### The numbers on the stage
+
+Attempt 1 gives $6.0-4.5=1.5$ GiB. Since $1.5\ge1$ and one attempt has been used, the helper retries. Attempt 2 gives $4.5-4.2=0.3$ GiB. Since $0.3<1$, it stops. The code also logs `allocated_freed`; **not drawn:** that log does not control the retry condition. The article reports no speedup for this helper, and this example makes no performance claim.
+
+### Next
+
+The next step leaves this retrying helper. It compares direct `gc.collect()` plus `empty_cache()` calls inside the scheduler, periodically and at rollout end, with PR 3136's failed helper calls from FSDP sleep/wake.
+
+Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `torch/mem-snapshot/readme.md:504-554`. The operation order is lines 523-540, the subtraction is lines 543-544, and the threshold and loop bound are lines 510 and 551-553.
+
+## Step 8 · Reclaim at the right moment
 
 **One sentence.** The SGLang scheduler reclaims on a timer or request count and at rollout end; the FSDP sleep/wake path uses the wrong process and moment, and VLM serving lowers the KV budget because the image processor lives outside it.
 

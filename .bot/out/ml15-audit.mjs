@@ -1,4 +1,4 @@
-// ML 15 chapter audit: 7 steps × {en-desktop, zh-desktop, zh-390} × {direct ?step=N, prev-step ArrowRight}.
+// ML 15 chapter audit: 8 steps × {en-desktop, zh-desktop, zh-390} × {direct ?step=N, prev-step ArrowRight}.
 // Two mechanism states per combo (early phase and settled final). Checks counter, data-animation-step,
 // phase progression, min visible font, text overlap, SVG overflow; direct and prev final states must match.
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 const base = process.env.BASE || 'http://localhost:4335/learning-sglang/ml-sys/ch/15-memory-snapshot-debugging/';
 const outDir = process.env.OUT ? `${process.env.OUT.replace(/\/$/, '')}/` : new URL('./ml15-audit/', import.meta.url).pathname;
 mkdirSync(outDir, { recursive: true });
-const steps = (process.env.STEPS || '1,2,3,4,5,6,7').split(',').map(Number);
+const steps = (process.env.STEPS || '1,2,3,4,5,6,7,8').split(',').map(Number);
 const viewports = [
   { name: 'en-desktop', lang: '', tab: {} },
   { name: 'zh-desktop', lang: '&lang=zh', tab: {} },
@@ -57,6 +57,13 @@ const probe = `(() => {
     out,
     scopes: [...svg.querySelectorAll('[data-tool]')].map((el) => ({ tool: el.dataset.tool, scope: el.dataset.scope })),
     reclaim: [...svg.querySelectorAll('[data-reclaim]')].map((el) => el.dataset.reclaim),
+    retries: [...svg.querySelectorAll('[data-reclaim-attempt]')].map((el) => ({
+      attempt: Number(el.dataset.reclaimAttempt),
+      reserved: Number(el.dataset.reserved),
+      freed: el.dataset.freed,
+      decision: el.dataset.decision,
+      barWidth: el.querySelector('[data-reclaim-reserved-bar]')?.getBoundingClientRect().width ?? 0,
+    })),
     aria: svg.getAttribute('aria-label'),
     timeline: (() => {
       const el = svg.querySelector('[data-timeline-inspection]');
@@ -99,7 +106,7 @@ for (const step of steps) {
       const key = `s${step}/${vp.name}/${entry}`;
       report.push({ key, trace });
       if (final.step !== String(step - 1)) failures.push(`${key}: data-animation-step=${final.step}, want ${step - 1}`);
-      if (!final.counter.startsWith(`0${step} / 07`)) failures.push(`${key}: counter "${final.counter}"`);
+      if (!final.counter.startsWith(`0${step} / 08`)) failures.push(`${key}: counter "${final.counter}"`);
       if (final.phase !== final.finalPhase) failures.push(`${key}: final phase ${final.phase} != ${final.finalPhase}`);
       trace.forEach((state, phase) => {
         if (state.phase !== phase) failures.push(`${key}: trace ${phase} has phase ${state.phase}`);
@@ -153,6 +160,31 @@ for (const step of steps) {
         if (vp.name === 'zh-390' && (final.controlsBottom === null || final.controlsBottom > 844)) failures.push(`${key}: phone controls bottom ${final.controlsBottom}`);
       }
       if (step === 7) {
+        const expected = [
+          [],
+          [{ attempt: 1, reserved: 6, freed: '?', decision: 'measuring' }],
+          [{ attempt: 1, reserved: 4.5, freed: '1.5', decision: 'retry' }],
+          [{ attempt: 1, reserved: 4.5, freed: '1.5', decision: 'retry' }, { attempt: 2, reserved: 4.5, freed: '?', decision: 'measuring' }],
+          [{ attempt: 1, reserved: 4.5, freed: '1.5', decision: 'retry' }, { attempt: 2, reserved: 4.2, freed: '0.3', decision: 'stop' }],
+          [{ attempt: 1, reserved: 4.5, freed: '1.5', decision: 'retry' }, { attempt: 2, reserved: 4.2, freed: '0.3', decision: 'stop' }],
+        ];
+        trace.forEach((state, phase) => {
+          const actual = state.retries.map(({ barWidth, ...record }) => record);
+          if (JSON.stringify(actual) !== JSON.stringify(expected[phase])) failures.push(`${key}: phase ${phase} retry state ${JSON.stringify(actual)}, want ${JSON.stringify(expected[phase])}`);
+          if (state.overlap || state.out || state.minFont < 10) failures.push(`${key}: phase ${phase} geometry ${JSON.stringify({ overlap: state.overlap, overlapPairs: state.overlapPairs, out: state.out, minFont: state.minFont })}`);
+        });
+        const ratio1 = trace[2].retries[0].barWidth / trace[1].retries[0].barWidth;
+        const ratio2 = trace[4].retries[1].barWidth / trace[3].retries[1].barWidth;
+        if (Math.abs(ratio1 - 4.5 / 6) > 0.002) failures.push(`${key}: attempt 1 bar ratio ${ratio1}, want 0.75`);
+        if (Math.abs(ratio2 - 4.2 / 4.5) > 0.002) failures.push(`${key}: attempt 2 bar ratio ${ratio2}, want ${4.2 / 4.5}`);
+        for (const text of vp.name.startsWith('zh')
+          ? ['1.5 ≥ 1 GiB → 再试', '0.3 < 1 GiB → 停止', '这个例子试了 2 次', '该由谁清理，在什么时刻？', '不再用到', '空闲池块还给驱动', '1,024³', '另一项回收办法']
+          : ['1.5 ≥ 1 GiB → RETRY', '0.3 < 1 GiB → STOP', '2 attempts in this example', 'Who should run cleanup, and when?', 'unreachable Python objects', 'unused pool blocks', '1,024³', 'Separate cleanup workaround']) {
+          if (!final.texts.includes(text)) failures.push(`${key}: missing ${text}`);
+        }
+        if (!final.texts.includes(vp.name.startsWith('zh') ? '数值为构造' : 'Constructed')) failures.push(`${key}: constructed-example boundary missing`);
+      }
+      if (step === 8) {
         for (const pattern of [/SCHEDULER · (periodic|定期)/, /SCHEDULER · (rollout end|rollout 结束)/, /FSDP → sleep \/ wake_up/]) {
           if (!pattern.test(final.texts)) failures.push(`${key}: missing ${pattern}`);
         }
@@ -212,7 +244,7 @@ for (const step of steps) {
         };
       })()`);
       const stage = await page.evaluate(probe);
-      if (deep.expanded !== 'true' || !deep.counter.startsWith(`0${step} / 07`)) failures.push(`${key}: wrong open state ${deep.expanded} ${deep.counter}`);
+      if (deep.expanded !== 'true' || !deep.counter.startsWith(`0${step} / 08`)) failures.push(`${key}: wrong open state ${deep.expanded} ${deep.counter}`);
       if (!deep.text || deep.overflow > 1 || deep.pageOverflow || deep.captionClipped || deep.katexErrors || deep.rawMath) failures.push(`${key}: deep rendering failed ${JSON.stringify({ ...deep, text: undefined })}`);
       if (!deep.focusInside) failures.push(`${key}: focus did not enter the drawer`);
       if (stage.minFont < 10 || stage.overlap || stage.out) failures.push(`${key}: open-drawer stage geometry failed ${JSON.stringify({ minFont: stage.minFont, overlap: stage.overlap, overlapPairs: stage.overlapPairs, out: stage.out })}`);
@@ -223,8 +255,10 @@ for (const step of steps) {
           : step === 4
             ? (lang === 'zh' ? ['约 25 GB', '选中的尖峰不是 25 GB 全图最高点', 'FSDP forward', '本深入讲解不展开'] : ['approximate 25 GB', 'selected spike is not the 25 GB global peak', 'FSDP forward', 'Not expanded in this deep dive'])
             : step === 7
-              ? (lang === 'zh' ? ['定期循环', 'rollout 结束', '调用进程和时机都错'] : ['periodic loop', 'rollout end', 'wrong caller and moment'])
-              : [];
+              ? (lang === 'zh' ? ['最多也只试 3 次', '数值是构造例', 'allocated_freed', '不再用到的 Python 对象', '1024^3', '离开这个会重试的辅助函数'] : ['cap is three attempts', 'constructed example', 'allocated_freed', 'unreachable Python objects', '1024^3', 'leaves this retrying helper'])
+              : step === 8
+                ? (lang === 'zh' ? ['定期循环', 'rollout 结束', '调用进程和时机都错'] : ['periodic loop', 'rollout end', 'wrong caller and moment'])
+                : [];
       for (const text of required) if (!deep.text.includes(text)) failures.push(`${key}: missing deep text ${text}`);
       if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) {
         writeFileSync(`${outDir}${lang}-${width}-s${step}-deep.png`, await page.screenshot());

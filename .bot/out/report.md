@@ -6,6 +6,20 @@
 
 ---
 
+## 2026-12-07 08:30 PST · lane k2 · ML 15 新增 Step 7：回收何时重试
+
+- **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `32382c83`，工作树干净。按 direction 的 fallback 继续当前 ML 15 的下一 substantive 单元，避开 ML 16 Step 8、ML 14 Step 9、ML-79／80 和其他待审修复；ML 35 保持 `ready:false`，其他书与 `.bot/memory/` 未动。本轮修复协调 finding **0**、关闭 **0**，交付一个未审新步。
+- **新步机制与出处**：ML 15 从 7 步变 8 步。新 Step 7 把 PR 3136 的独立回收办法与 Step 6 的 PR 3183 根治分开：每次 `gc.collect → empty_cache → synchronize`，再算 `reserved_freed = before − after`；至少释放 1 GiB 且已试次数小于 3 才重试。构造例用同一 0–6.0 GiB 尺演示 `6.0→4.5` 释放 1.5 后再试，`4.5→4.2` 释放 0.3 后停止。来源固定 `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `torch/mem-snapshot/readme.md:504-554`；构造数值不冒充实测。原 Step 7 顺延为 Step 8，明确下一步是 scheduler 直接清理，不声称调用这个会重试的辅助函数。
+- **独立复核与返工**：pstack-reviewer 因模型配置不存在未运行，改用 general 只读 reviewer。首轮 **NO-GO：10/12、22/24、5 内容洞**，指出根治与 workaround 不分、`gc.collect`／`empty_cache`／GiB 未解释、辅助函数与直接清理混同。台上和双语 deep 补齐这些定义及接缝后，终审 **scoped GO、must-fix 0、内容洞／DOM 证据内显示洞 0/0**，R1–R6 **12/12**、原十二项 **24/24**。R1：「第一次清理释放 1.5 GiB，够 1 GiB 就再试；第二次只释放 0.3 GiB，不到门槛就停。」动画 census **M=1、S=0、F=0、X=0**。该结论是作者材料，不是协调 verdict；既有步不重打分。
+- **最终硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **105 页**通过；八步 transcript 连续两次 SHA-256 均为 `762287359813a769a0cfe101e3e2ec615823756e348b07bb562593308213be7a`，**0 flags、1,736 词**；Step 7 readability **0 机械问题**；`deep-check 15`、正确 BASE 的 `zh-check 15`、英文章级与中文 Step 7 的 360／390／430 px mobile、`git diff --check` 全过。生成器造成的无关 Voxt README 变动已还原，只保留 ML 15 的 7→8。未跑全站回归。
+- **动画与呈现矩阵**：`.bot/out/ml15-audit.mjs` 对 Step 7 完成 **6 舞台入口、36 舞台状态＋8 deep 状态、`failures=[]`**，覆盖英中桌面、中文 390 px、direct／前步入口和全部六相。逐相断言两条记录的 reserved／freed／decision、柱长比 `0.75` 与 `0.9333`、定义、颜色、ARIA、出界／重叠、drawer 焦点与内容横溢。最低可见字号约 **10.760 CSS px**。脚本 SHA-256 `4d06f87b95de06624f6958845ded6027c7977c2d1b14cc018658c38b704e6e1f`，报告 SHA-256 `096f00487ba3b9785baeb7a468a6d47800149c50a7476112fde6e703c119113b`。中途给审计逐相截图导致相位跳过，该探针改动已撤回并用 fresh tabs 重采；失败结果未计证据。
+- **截图与证据边界**：`.bot/out/ml15-vlm-coldread.mjs` 在 fresh tabs 中核验 `07 / 08`、step 和 phase 后保存代表图。英文桌面 VLM 正确复述第一次收缩与重试，未报告碰撞、出界或颜色混用；中文手机 VLM 误读第二次部分数值并给出矛盾颜色回答，因此**不记视觉通过**。原始回答 `.bot/out/ml15-step7-final/coldread.json`（SHA-256 `55852303e0e1b86fb1e53494eb2db48713439c002ec7b75ec5e7ca0d81f9b54a`）保留，误读与 DOM 冲突，不转成教程洞。写作模型和 general reviewer 均不能读 PNG；本地 `qwen2.5vl:7b` 不是儿童或人类验收。未运行真实训练、模型、GPU、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与提交**：自起 **4814** dev server（PID `91121`）已停止，本轮脚本浏览器均已关闭，其他 lane 进程未动。复看前运行 `npx astro dev --background --port 4814 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4814/learning-sglang/ml-sys/ch/15-memory-snapshot-debugging/?step=7`。组件、numbers、双语 deep／MDX、生成 transcript、评分卡、定向审计与 VLM 脚本和本报告同批提交 `[k2] Show when memory cleanup retries`，推 `origin/tutorials`。下一单元回最老尚无已推未审修复的开放 ML 项，ML 35 保持 `ready:false`。
+
+**本轮总结（≤5 行）**：lane k2 给 ML 15 新增 Step 7，用同一根 reserved 柱的 `6.0→4.5→4.2 GiB` 构造例讲清 1 GiB 重试门槛和三次上限；原 Step 7 顺延。general reviewer 修后 scoped GO，易读 12/12、原十二项 24/24、洞 0/0；build 105 页、transcript 双跑同 SHA、readability／deep-check／zh-check／定向 mobile 全过。矩阵 36 舞台＋8 deep 状态零失败，最低 10.760 CSS px。截图在 `.bot/out/ml15-step7-final/`，中文 VLM 有误读，最终人工视觉验收未跑。
+
+---
+
 ## 2026-12-07 07:58 PST · lane d · 复审后重做 Voxt-04：Step 3 一个持久草稿槽、Step 5 与 Step 4 共用切分柱
 
 - **范围与选单**：起点 `37f9ac71`，上一轮 `d14042aa` 已推；复审指出三处不留：Step 3 仍是三行草稿、Step 5 另画 16 柱新行、视觉项未跑且报告起始提交写错。本轮只改这三处与对应记录，不新增步、不改 Step 2／6、不改 Ch.5／Ch.6 接缝、不动 `.bot/memory/`。协调 finding 新增／关闭 **0／0**，修复留待固定复审。

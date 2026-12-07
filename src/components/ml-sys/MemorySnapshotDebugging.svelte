@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { SNAP_BENCH_REQUESTS, SNAP_SPIKE_GB, SNAP_BASELINE_GB, SNAP_GPU_NAME, SNAP_TIMELINE_PEAK_GB, SNAP_TRACE_MAX_ENTRIES, SNAP_STACK_DEPTH, SNAP_OPT_BLOCK_MB, SNAP_BLOCK_STAY_GB, SNAP_BLOCK_START_GB, SNAP_BLOCK_THIRD_GB, SNAP_BLOCK_STEP3_GB, SNAP_BLOCK_STEP4_GB, SNAP_DRIFT_PER_STEP_GB, SNAP_OPT_ALLOC_MIB, SNAP_RECLAIM_EVERY_S, SNAP_RECLAIM_EVERY_REQUESTS, SNAP_MEM_FRAC_LLM, SNAP_MEM_FRAC_VLM, SNAP_MEM_FRAC_LOW, SNAP_REQS_PER_WORKER_RULE } from '../../ml-sys/numbers';
+  import { SNAP_BENCH_REQUESTS, SNAP_SPIKE_GB, SNAP_BASELINE_GB, SNAP_GPU_NAME, SNAP_TIMELINE_PEAK_GB, SNAP_TRACE_MAX_ENTRIES, SNAP_STACK_DEPTH, SNAP_OPT_BLOCK_MB, SNAP_BLOCK_STAY_GB, SNAP_BLOCK_START_GB, SNAP_BLOCK_THIRD_GB, SNAP_BLOCK_STEP3_GB, SNAP_BLOCK_STEP4_GB, SNAP_DRIFT_PER_STEP_GB, SNAP_OPT_ALLOC_MIB, SNAP_RECLAIM_MAX_RETRIES, SNAP_RECLAIM_RETRY_GIB, SNAP_RECLAIM_ATTEMPTS, SNAP_RECLAIM_SCALE_GIB, SNAP_RECLAIM_EVERY_S, SNAP_RECLAIM_EVERY_REQUESTS, SNAP_MEM_FRAC_LLM, SNAP_MEM_FRAC_VLM, SNAP_MEM_FRAC_LOW, SNAP_REQS_PER_WORKER_RULE } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -28,6 +28,9 @@
   }, {
     caption: 'Every fragment carries the stack that created it. These stacks point to the fast image processor.',
     captionZh: '每块碎片都带着创建它的调用栈。这些栈指向 fast tokenizer 的图像处理。',
+  }, {
+    caption: `Cleanup retries after freeing ${SNAP_RECLAIM_RETRY_GIB} GiB or more. It stops below that, or after ${SNAP_RECLAIM_MAX_RETRIES} tries.`,
+    captionZh: `释放至少 ${SNAP_RECLAIM_RETRY_GIB} GiB 就再试。不到就停，最多 ${SNAP_RECLAIM_MAX_RETRIES} 次。`,
   }, {
     caption: 'The scheduler reclaims periodically or at rollout end, not at sleep. Lower the KV budget for images.',
     captionZh: 'scheduler 定期或在 rollout 结束时回收，不在 sleep 时。图像处理不归 KV 预算管，预算调低。',
@@ -53,7 +56,7 @@
       motion.removeEventListener('change', updateMotion);
     };
   });
-  const PHASE_COUNTS = [5, 5, 5, 5, 4, 4, 7];
+  const PHASE_COUNTS = [5, 5, 5, 5, 4, 4, 6, 7];
   const PHASE_MS = 1000, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -76,7 +79,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [590, 670, 700, 340, 730, 700, 730][step] : [460, 430, 430, 460, 480, 470, 480][step]);
+  const H = $derived(phone ? [590, 670, 700, 340, 730, 700, 720, 730][step] : [460, 430, 430, 460, 480, 470, 480, 480][step]);
   // Step 1 chart: GB on the rank, 120..190 GB over y 90..300 (desktop) or a vertical-scale phone chart.
   const gy = (gb: number) => 300 - ((gb - 120) / 70) * 210;
   const gyp = (gb: number) => 430 - ((gb - 120) / 70) * 330;
@@ -95,6 +98,12 @@
   const tx = (x: number) => (phone ? 26 : 50) + x * (phone ? 248 : 350);
   const ty = (gb: number) => (phone ? 150 : 280) - (gb / SNAP_TIMELINE_PEAK_GB) * (phone ? 70 : 170);
   const timelinePath = $derived(timelinePoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${tx(p.x)} ${ty(p.gb)}`).join(' '));
+  // Step 7: one constructed record per attempt; the same reserved bar shrinks after cleanup.
+  const retryX = (i: number) => phone ? 20 : 30 + i * 340;
+  const retryY = (i: number) => phone ? 146 + i * 194 : 126;
+  const retryW = $derived(phone ? 260 : 320);
+  const retryInnerW = $derived(phone ? 220 : 280);
+  const retryBarW = (gb: number) => (gb / SNAP_RECLAIM_SCALE_GIB) * retryInnerW;
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -507,6 +516,51 @@
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Stacks shortened; sizes stay exact.' : 'Stack frames shortened to three; the reported sizes stay exact.', '调用栈精简到三层；报告的尺寸照原样。')}</text>
       {:else if step === 6}
+        <text x={phone ? 18 : 36} y="30" class="title">{t('Retry while cleanup frees enough', '腾出够多，就再清理一次')}</text>
+        <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'one attempt: gc.collect → empty_cache → sync' : 'one attempt = gc.collect → empty_cache → synchronize', phone ? '一次：gc.collect → empty_cache → 同步' : '一次清理 = gc.collect → empty_cache → synchronize')}</text>
+        {#if !phone}
+          <text x="36" y="78" class="tiny">{t('gc.collect frees unreachable Python objects · empty_cache returns unused pool blocks to the driver', 'gc.collect 释放不再用到的 Python 对象 · empty_cache 把空闲池块还给驱动')}</text>
+          <text x="36" y="100" class="tiny">{t(`synchronize waits for GPU work · 1 GiB = 1,024³ bytes · max ${SNAP_RECLAIM_MAX_RETRIES} attempts · earlier GB = article units`, `同步 = 等 GPU 做完 · 1 GiB = 1,024³ 字节 · 最多 ${SNAP_RECLAIM_MAX_RETRIES} 次 · 前文 GB 照原文`)}</text>
+        {:else}
+          <text x="18" y="76" class="tiny">{t('gc.collect = free unreachable Python objects', 'gc.collect = 释放不再用到的对象')}</text>
+          <text x="18" y="96" class="tiny">{t('empty_cache = return unused pool blocks to driver', 'empty_cache = 把空闲池块还给驱动')}</text>
+          <text x="18" y="116" class="tiny">{t(`sync = wait for GPU work · max ${SNAP_RECLAIM_MAX_RETRIES} attempts`, `同步 = 等 GPU 做完 · 最多 ${SNAP_RECLAIM_MAX_RETRIES} 次`)}</text>
+          <text x="18" y="136" class="tiny">{t('1 GiB = 1,024³ B · earlier GB = article units', '1 GiB = 1,024³ 字节 · GB 照原文')}</text>
+        {/if}
+        {#each SNAP_RECLAIM_ATTEMPTS as attempt, i}
+          {@const complete = phase >= i * 2 + 2}
+          {@const current = complete ? attempt.after : attempt.before}
+          {@const decision = complete ? (attempt.freed >= SNAP_RECLAIM_RETRY_GIB && i + 1 < SNAP_RECLAIM_MAX_RETRIES ? 'retry' : 'stop') : 'measuring'}
+          {#if phase >= i * 2 + 1}
+            <g data-reclaim-attempt={i + 1} data-reserved={current.toFixed(1)} data-freed={complete ? attempt.freed.toFixed(1) : '?'} data-decision={decision}>
+              <rect x={retryX(i)} y={retryY(i)} width={retryW} height="180" rx="12" fill="var(--bg)" stroke={complete ? 'var(--accent)' : 'var(--line)'} />
+              <text x={retryX(i) + 20} y={retryY(i) + 30} class="small strong">{t(`ATTEMPT ${i + 1} / ${SNAP_RECLAIM_MAX_RETRIES}`, `第 ${i + 1} 次 / 最多 ${SNAP_RECLAIM_MAX_RETRIES} 次`)}</text>
+              <rect x={retryX(i) + 20} y={retryY(i) + 45} width="10" height="10" rx="2" fill="var(--gen)" />
+              <text x={retryX(i) + 38} y={retryY(i) + 55} class="tiny">{complete ? t('after' , '清理后') : t('before', '清理前')}: reserved {current.toFixed(1)} GiB</text>
+              <rect x={retryX(i) + 20} y={retryY(i) + 68} width={retryInnerW} height="24" rx="5" fill="var(--panel)" stroke="var(--line)" />
+              <rect x={retryX(i) + 20} y={retryY(i) + 68} width={retryBarW(current)} height="24" rx="5" fill="var(--gen)" data-reclaim-reserved-bar />
+              <text x={retryX(i) + 20} y={retryY(i) + 106} class="tiny">0</text>
+              <text x={retryX(i) + 20 + retryInnerW} y={retryY(i) + 106} text-anchor="end" class="tiny">{SNAP_RECLAIM_SCALE_GIB.toFixed(1)} GiB</text>
+              {#if complete}
+                <text x={retryX(i) + 20} y={retryY(i) + 140} class="small">{attempt.before.toFixed(1)} − {attempt.after.toFixed(1)} = {attempt.freed.toFixed(1)} GiB {t('freed', '释放')}</text>
+                <rect x={retryX(i) + 20} y={retryY(i) + 158} width="10" height="10" rx="2" fill="var(--accent)" />
+                <text x={retryX(i) + 38} y={retryY(i) + 168} class="small strong" fill="var(--accent)">{attempt.freed.toFixed(1)} {attempt.freed >= SNAP_RECLAIM_RETRY_GIB ? '≥' : '<'} {SNAP_RECLAIM_RETRY_GIB} GiB → {decision === 'retry' ? t('RETRY', '再试') : t('STOP', '停止')}</text>
+              {:else}
+                <text x={retryX(i) + 20} y={retryY(i) + 140} class="small">{t('freed = before − after', '释放量 = 清理前 − 清理后')}</text>
+                <text x={retryX(i) + 20} y={retryY(i) + 168} class="tiny">{t('clean, synchronize, then measure', '清理、同步，再量一次')}</text>
+              {/if}
+            </g>
+          {/if}
+        {/each}
+        {#if phase >= 5}
+          <rect x={phone ? 20 : 30} y={phone ? 544 : 350} width={phone ? 260 : 660} height={phone ? 110 : 82} rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={W / 2} y={phone ? 574 : 380} text-anchor="middle" class="result">{t(`2 attempts in this example · cap = ${SNAP_RECLAIM_MAX_RETRIES}`, `这个例子试了 2 次 · 上限 ${SNAP_RECLAIM_MAX_RETRIES} 次`)}</text>
+          <text x={W / 2} y={phone ? 608 : 410} text-anchor="middle" class="small strong">{t('Who should run cleanup, and when?', '该由谁清理，在什么时刻？')}</text>
+          {#if phone}<text x={W / 2} y="636" text-anchor="middle" class="tiny">{t('Next: the right process and moment', '下一步：对的进程和时机')}</text>{/if}
+        {/if}
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Separate workaround, not Step 6’s PR 3183 root fix.' : 'Separate cleanup workaround, not Step 6’s PR 3183 root fix.', '另一项回收办法，不是第 6 步 PR 3183 的根治。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Constructed values; rule and cap: verl PR 3136.' : 'Constructed GiB values; the retry rule and attempt cap come from verl PR 3136.', phone ? '数值为构造；规则和上限来自 verl PR 3136。' : '数值为构造；重试规则和次数上限来自 verl PR 3136。')}</text>
+      {:else if step === 7}
         <text x={phone ? 18 : 36} y="30" class="title">{t('Reclaim at the right moment', '在对的时刻回收')}</text>
         <text x={phone ? 18 : 36} y="55" class="label">{t('mem-fraction-static = the KV budget from Ch. 2', 'mem-fraction-static = 第 2 章的 KV 预算')}</text>
         {#if !phone}

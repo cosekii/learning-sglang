@@ -578,6 +578,19 @@ export const SNAP_DRIFT_PER_STEP_GB = Number((SNAP_BLOCK_STEP3_GB - SNAP_BLOCK_S
 // One known holder's allocator record from the same article.
 export const SNAP_OPT_ALLOC_MIB = 518.8;
 
+// verl PR 3136's cleanup helper retries below its attempt cap only while reserved_freed >= 1 GiB.
+// The two before/after pairs are a constructed teaching example, not a measured run.
+export const SNAP_RECLAIM_MAX_RETRIES = 3;
+export const SNAP_RECLAIM_RETRY_GIB = 1;
+export const SNAP_RECLAIM_ATTEMPTS = [
+  { before: 6.0, after: 4.5 },
+  { before: 4.5, after: 4.2 },
+].map((attempt) => ({ ...attempt, freed: Number((attempt.before - attempt.after).toFixed(1)) }));
+export const SNAP_RECLAIM_SCALE_GIB = SNAP_RECLAIM_ATTEMPTS[0].before;
+if (SNAP_RECLAIM_ATTEMPTS.map((attempt) => attempt.freed).join(',') !== '1.5,0.3') {
+  throw new Error('Unexpected reclaim retry arithmetic');
+}
+
 // The fix: periodic reclaim timing and the VLM memory-fraction knob.
 export const SNAP_RECLAIM_EVERY_S = 10;
 export const SNAP_RECLAIM_EVERY_REQUESTS = 10;

@@ -181,11 +181,46 @@ $$M_{\text{res}}=M_{\text{alloc}}+M_{\text{holes}}$$
 
 ### 接下来
 
-知道了主人，治病还要看时机：有个看起来对的时刻其实是错的。下一步把回收放到真正够得着碎片的地方。
+升级 SGLang 是根治。下一步另看 verl PR 3136 的回收办法：两次清理各释放多少，以及它怎样决定要不要重试。
 
 出处：<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>，`torch/mem-snapshot/readme.md:396-434`；SGLang 升级见第 394 行。
 
-## 第 7 步 · 在对的时刻回收
+## 第 7 步 · 腾出够多，就再清理一次
+
+**一句话。** 另一项回收办法是 verl 的 `aggressive_empty_cache`：一次释放至少 1 GiB reserved 就重试；不到 1 GiB，或已经试了 3 次，就停止。
+
+### 图上是什么
+
+- 顶部定义一次清理：`gc.collect()` 释放不再用到的 Python 对象；`empty_cache()` 把 caching allocator 里空闲的池块还给 GPU 驱动；`synchronize()` 等 GPU 工作结束，然后再量清理结果。
+- 单位行写明 $1\ \text{GiB}=1024^3$ 字节。前几步照原文标 GB；本步用 GiB，因为源码的重试门槛是 `1024**3` 字节。
+- 两张卡共用构造的 0–6.0 GiB 刻度。橙色是第 1 步的 reserved，也就是显存池总量；蓝色标重试决定。
+- 第 1 次从 6.0 GiB 开始，清理后同一条橙柱缩到 4.5 GiB。相减得到释放 1.5 GiB，达到 1 GiB 门槛，所以同一个辅助函数开始第 2 次。
+- 第 2 次从 4.5 GiB 缩到 4.2 GiB，只释放 0.3 GiB，所以试完两次就停。即使某次释放达到 1 GiB，最多也只试 3 次。
+- 脚注把 PR 3136 的回收办法与第 6 步 PR 3183 的根治分开。这些 GiB 数值是构造例。门槛、操作顺序和次数上限来自 PR 3136，不是原文泄露案例的实测值。
+
+### 公式与符号
+
+$$f=R_{\text{before}}-R_{\text{after}}$$
+
+$$\text{重试} \iff f \ge 1\ \text{GiB}\ \text{且}\ a<3$$
+
+| 符号 | 含义 | 来源 |
+|---|---|---|
+| $R_{\text{before}}, R_{\text{after}}$ | 一次清理前后的 reserved 字节数 | 每张卡的橙柱 |
+| $f$ | 这一次释放的 reserved 字节数 | 卡上的减法 |
+| $a$ | 已使用的次数，最多三次 | 次数标题 |
+
+### 代入图上的数
+
+第 1 次：$6.0-4.5=1.5$ GiB。$1.5\ge1$，而且只试了一次，所以重试。第 2 次：$4.5-4.2=0.3$ GiB。$0.3<1$，所以停止。代码还会记录 `allocated_freed`；**未画出：**这个日志不参与重试判断。原文没有报告这个辅助函数的提速，本例也不声称性能收益。
+
+### 接下来
+
+下一步离开这个会重试的辅助函数，对照两条路：scheduler 内部直接调用 `gc.collect()` 和 `empty_cache()`，定期或在 rollout 结束清理；PR 3136 从 FSDP sleep/wake 调用辅助函数的失败路径。
+
+出处：<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>，`torch/mem-snapshot/readme.md:504-554`。操作顺序见第 523-540 行，减法见第 543-544 行，门槛和循环上限见第 510、551-553 行。
+
+## 第 8 步 · 在对的时刻回收
 
 **一句话。** SGLang scheduler 可以定期回收，也可以在 rollout 结束时回收；FSDP 的 sleep/wake 路径用错进程和时机，VLM 场景还要调低 KV 预算，因为图像处理不归它管。
 
