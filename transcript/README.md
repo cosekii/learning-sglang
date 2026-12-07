@@ -104,10 +104,11 @@ Read it to check wording and numbers across chapters without opening the compone
 | voxt | 26 | [The page behind every switch](voxt/settings-page.md) | 7 |
 | voxt | 27 | [Reading a browser's front tab](voxt/browser-front-tab.md) (draft, pending visual review) | 4 |
 | voxt | 28 | [Stopping by saying a word](voxt/end-word.md) (draft, pending visual review) | 4 |
-| voxt | 29 | [The icon at the top of the screen](voxt/menu-bar-icon.md) (draft, pending visual review) | 4 |
+| voxt | 29 | [The icon at the top of the screen](voxt/menu-bar-icon.md) | 4 |
 | voxt | 30 | [The helper process behind the app](voxt/helper-supervisor.md) | 5 |
 | voxt | 31 | [The local model servers](voxt/local-model-servers.md) (draft, pending visual review) | 4 |
 | voxt | 32 | [The model library other apps share](voxt/shared-model-library.md) (draft, pending visual review) | 5 |
 | voxt | 33 | [A door for scripts into the history](voxt/history-for-scripts.md) (draft, pending visual review) | 5 |
 | voxt | 34 | [Which microphone, and what if it goes away](voxt/microphone-inputs.md) (draft, pending visual review) | 4 |
 | voxt | 35 | [Rules for each app](voxt/app-enhancement.md) (draft, pending visual review) | 5 |
+| voxt | 36 | [Muting the speakers while you record](voxt/speaker-mute.md) (draft, pending visual review) | 5 |

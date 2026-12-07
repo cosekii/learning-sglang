@@ -1044,3 +1044,33 @@ export const VOXT_SCENE_DEMO_PATTERN_SHORT = 'mail.google.com/*';
 // Literal characters (everything but "*") in each canonical pattern.
 export const VOXT_SCENE_DEMO_LONG_FIXED = 21;
 export const VOXT_SCENE_DEMO_SHORT_FIXED = 16;
+
+// Ch. 36 (appendix), muting the speakers while you record. Source:
+// Voxt/internal/outmute/outmute.go:1-34 (the rules), :71-73 (a helper call
+// times out after 2 s), :299-318 (the last 16 released sessions are
+// remembered, so a late Engage does nothing); Voxt/mute_link.go:54-64 (cue
+// times), :66-76 (startCueWait), :78-99 (the journal folder output-mute),
+// :142-192 (engage and release around the cues), :194-221 (the switch off,
+// quitting, the pill note); Voxt/internal/helper/proto/output.go:16-106
+// (device by UID, claim, release, recover, sleep); Voxt/helper/Sources/
+// VoxtNewHelper/Output.swift:30-58 (signals and sleep), :108-124 (20 ms
+// settle before a change is read); VoxtNewHelperKit/OutputMute.swift:65-95
+// (the journal is written before the mute), :131-161 (recover), :169-193
+// (undo, and <pid>.json); Voxt/internal/settings/settings.go:179-181 (on
+// unless the user turned it off); Voxt/settings_sounds_controller.go:152-154
+// (150 ms after a cue's audible part).
+export const VOXT_MUTE_START_CUE_MAX_MS = 1000;
+export const VOXT_MUTE_CUE_MARGIN_MS = 150;
+export const VOXT_MUTE_STOP_CUE_MAX_MS = 300;
+export const VOXT_MUTE_NOTE_MS = 3000;
+export const VOXT_MUTE_CALL_TIMEOUT_MS = 2000;
+export const VOXT_MUTE_ENDED_KEEP = 16;
+export const VOXT_MUTE_SETTLE_MS = 20;
+// Constructed: a 400 ms audible start cue, and the 550 ms wait that follows
+// it (400 + 150), under the 1 s cap.
+export const VOXT_MUTE_DEMO_AUDIBLE_MS = 400;
+export const VOXT_MUTE_DEMO_WAIT_MS = 550;
+// Constructed: the two output devices and a helper's pid.
+export const VOXT_MUTE_DEMO_DEVICE_A = 'MacBook Speakers';
+export const VOXT_MUTE_DEMO_DEVICE_B = 'AirPods';
+export const VOXT_MUTE_DEMO_PID = 4012;
