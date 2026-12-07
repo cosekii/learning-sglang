@@ -21,7 +21,22 @@ const read = `(() => {
   const root = document.querySelector('.viz');
   if (!root) return { missing: true };
   const svg = root.querySelector('svg');
-  const texts = [...svg.querySelectorAll('text')];
+  const all = [...svg.querySelectorAll('text')];
+  const visible = (el) => {
+    if (!el.textContent.trim()) return false;
+    for (let node = el; node && node !== svg; node = node.parentElement) {
+      const st = getComputedStyle(node);
+      if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) < 0.01) return false;
+    }
+    return el.getBoundingClientRect().width > 0;
+  };
+  const fonts = all.filter(visible).map((t) => {
+    const ctm = t.getScreenCTM();
+    const size = ctm ? parseFloat(getComputedStyle(t).fontSize) * Math.hypot(ctm.b, ctm.d) : null;
+    return { text: t.textContent.trim().replace(/\\s+/g, ' ').slice(0, 50), size: size === null ? null : Math.round(size * 1000) / 1000 };
+  }).filter((f) => f.size !== null);
+  const small = fonts.filter((f) => f.size < 10);
+  const texts = all;
   const has = (re) => texts.some((t) => re.test(t.textContent.trim()));
   const logging = texts.find((t) => /^(text logging|文字记录(打开|关))/.test(t.textContent.trim()))?.textContent.trim() ?? null;
   return {
@@ -32,6 +47,8 @@ const read = `(() => {
     exceptionLine: has(/exception:|例外：/),
     bytes200: has(/200 B|200 字节/),
     saveNote: has(/text logging|文字记录/),
+    minFont: fonts.length ? Math.min(...fonts.map((f) => f.size)) : null,
+    small: small.slice(0, 5),
   };
 })()`;
 
@@ -86,8 +103,12 @@ try {
         if (!stateB.bytes200) problems.push('phase 6 200 B text missing');
       }
       if (stateA && stateB && stateA.logging === stateB.logging) problems.push('logging line did not change between the two states');
+      if (view.width >= 1000) {
+        if (stateA && stateA.small.length) problems.push(`phase 5 desktop text below 10 CSS px: ${JSON.stringify(stateA.small)}`);
+        if (stateB && stateB.small.length) problems.push(`phase 6 desktop text below 10 CSS px: ${JSON.stringify(stateB.small)}`);
+      }
       if (problems.length) failures++;
-      cases.push({ view: view.name, lang: view.lang, width: view.width, entry, counter: stateB ? stateB.step + 1 : null, stateA: { phase: stateA?.phase ?? null, logging: stateA?.logging ?? null, exceptionLine: stateA?.exceptionLine ?? null, bytes200: stateA?.bytes200 ?? null }, stateB: { phase: stateB?.phase ?? null, logging: stateB?.logging ?? null, exceptionLine: stateB?.exceptionLine ?? null, bytes200: stateB?.bytes200 ?? null }, changes: [{ object: 'logging line', from: stateA?.logging ?? 'miss', to: stateB?.logging ?? 'miss' }, { object: 'exception line', from: stateA?.exceptionLine ?? 'miss', to: stateB?.exceptionLine ?? 'miss' }], problems });
+      cases.push({ view: view.name, lang: view.lang, width: view.width, entry, counter: stateB ? stateB.step + 1 : null, stateA: { phase: stateA?.phase ?? null, logging: stateA?.logging ?? null, exceptionLine: stateA?.exceptionLine ?? null, bytes200: stateA?.bytes200 ?? null, minFont: stateA?.minFont ?? null, small: stateA?.small ?? null }, stateB: { phase: stateB?.phase ?? null, logging: stateB?.logging ?? null, exceptionLine: stateB?.exceptionLine ?? null, bytes200: stateB?.bytes200 ?? null, minFont: stateB?.minFont ?? null, small: stateB?.small ?? null }, changes: [{ object: 'logging line', from: stateA?.logging ?? 'miss', to: stateB?.logging ?? 'miss' }, { object: 'exception line', from: stateA?.exceptionLine ?? 'miss', to: stateB?.exceptionLine ?? 'miss' }], problems });
     }
   }
 } finally {

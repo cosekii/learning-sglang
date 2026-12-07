@@ -8,6 +8,7 @@
   import {
     VOXT_LOG_RING_LINES,
     VOXT_LOG_KEEP_FILES,
+    VOXT_MALFORMED_TEXT_FRAME_LOG_BYTES,
     VOXT_ISSUE_BODY_MAX_BYTES,
     VOXT_EVAL_SHORT_CLIPS,
     VOXT_EVAL_SHORT_SECONDS,
@@ -66,8 +67,8 @@
     en: 'The picture builds in order: a card saying one person, one real Mac, about 80 minutes. Four checklist cards appear, each marked "in the manual": real microphone, permission dialogs, the key listener, reading other apps. A line says the manual documents these checks but this book did not run them, so nothing is ticked. A later line explains a fake helper cannot press a real key, and a last line names the mac-e2e and mac-regress scripts.',
     zh: '画面按顺序形成：一张卡写着一个人、一台真 Mac、约 80 分钟。四张清单卡出现，每张都标着「写进手册」：真麦克风、权限弹窗、按键监听、读别的 app。一行说明手册记录了这些检查，但本书没有跑，所以不打勾。随后一行解释假 helper 按不了真的键，最后一行点名 mac-e2e 和 mac-regress 两个脚本。',
   }, {
-    en: 'The picture builds in order: a log panel where three lines arrive, the rule that the newest 2,000 lines stay in memory, three log files each capped at 5 MB, an authorization line that lands whole and is then struck through as the redaction lands, the rule that keys and tokens never reach the log and normal result lines carry recognized or generated text only when text logging is on (a malformed text frame from a remote speech provider can still put up to 200 bytes of its text into a warning line, even with logging off), and a diagnostics bundle. Its diagnostics.txt holds no words you said; its logs follow the text-logging switch; its settings.json can independently hold text you saved, such as the speech context, dictionary notes or a recognition prompt, so the zip is not word-free even with logging off. The last state shows the logs carrying words when text logging is on. The prefilled issue cuts only the diagnostics to 5,000 bytes, then adds its headings and a code fence.',
-    zh: '画面按顺序形成：一个日志面板到达三行，出现最新 2,000 行留在内存的规则，三个各不超过 5 MB 的日志文件，一条授权行先完整落下、随后删除线落在它上面，还有钥匙和令牌永远进不了日志、正常的日志行只在打开文字记录时才带上识别或生成的文字（远端语音服务返回异常的文本帧时，就算文字记录关着，最多 200 字节的文字仍会作为警告进日志）；然后是一个诊断包：diagnostics.txt 不含你说的话，日志跟着文字记录开关，settings.json 则可能独立存着你写过的文字，比如语音上下文、词典备注或识别提示词——所以就算文字记录关着，诊断包也不是完全没字。最后一相显示打开文字记录时日志带上你的话。预填 issue 只把诊断裁到 5,000 字节，再加标题和代码围栏。',
+    en: `The picture builds in order: a log panel where three lines arrive, the rule that the newest 2,000 lines stay in memory, three log files each capped at 5 MB, an authorization line that lands whole and is then struck through as the redaction lands, the rule that keys and tokens never reach the log and normal result lines carry recognized or generated text only when text logging is on (a malformed text frame from a remote speech provider can still put up to ${VOXT_MALFORMED_TEXT_FRAME_LOG_BYTES} bytes of its text into a warning line, even with logging off), and a diagnostics bundle. Its diagnostics.txt holds no words you said; its logs follow the text-logging switch; its settings.json can independently hold text you saved, such as the speech context, dictionary notes or a recognition prompt, so the zip is not word-free even with logging off. The last state shows the logs carrying words when text logging is on. The prefilled issue cuts only the diagnostics to 5,000 bytes, then adds its headings and a code fence.`,
+    zh: `画面按顺序形成：一个日志面板到达三行，出现最新 2,000 行留在内存的规则，三个各不超过 5 MB 的日志文件，一条授权行先完整落下、随后删除线落在它上面，还有钥匙和令牌永远进不了日志、正常的日志行只在打开文字记录时才带上识别或生成的文字（远端语音服务返回异常的文本帧时，就算文字记录关着，最多 ${VOXT_MALFORMED_TEXT_FRAME_LOG_BYTES} 字节的文字仍会作为警告进日志）；然后是一个诊断包：diagnostics.txt 不含你说的话，日志跟着文字记录开关，settings.json 则可能独立存着你写过的文字，比如语音上下文、词典备注或识别提示词——所以就算文字记录关着，诊断包也不是完全没字。最后一相显示打开文字记录时日志带上你的话。预填 issue 只把诊断裁到 5,000 字节，再加标题和代码围栏。`,
   }, {
     en: 'The picture builds in order: the six-station route, then blue test tags land on every station, an amber sample tag lands on sound to words, and dashed manual tags land on you press, helper and you see text. A solid tag is evidence shown here; a dashed tag is documented in the manual and not run. A dashed band lists what stays open: noisy rooms and real voices, more than four speakers, your Mac with your apps. A closing line says code says what it does, samples say how well on those recordings, and the manual\'s human parts stay open because this book did not run them.',
     zh: '画面按顺序形成：六站路线，蓝色测试标签落到每一站，琥珀色样本标签落到声音变文字，虚线的「手册」标签落到你按一下、helper 和看到文字。实心标签是这里展示过的证据；虚线标签是手册有记录、但没跑。一条虚线带列出仍空白的：噪声房间和真人嗓音、超过四人的会议、你的 Mac 和你的 app。收束行说：代码说清了做什么，样本说清了那些录音上的成绩，手册里人的部分因为本书没跑，仍留在空白里。',
@@ -90,7 +91,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [700, 660, 640, 560, 740, 780, 680] : [470, 460, 470, 430, 560, 530, 530])[step]);
+  const H = $derived((phone ? [700, 660, 640, 560, 740, 780, 680] : [470, 460, 470, 430, 520, 530, 530])[step]);
   const LP_PHONE = [664, 624, 604, 528, 704, 744, 20];
 
   const PHASE_COUNTS = [6, 6, 5, 8, 7, 6, 6];
@@ -128,7 +129,7 @@
     [{ x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 20, y: 336, w: 680, h: 96 }],
     [{ x: 20, y: 66, w: 680, h: 130 }, { x: 20, y: 212, w: 680, h: 56 }, { x: 20, y: 284, w: 680, h: 108 }, { x: 20, y: 284, w: 680, h: 108 }, { x: 20, y: 390, w: 680, h: 46 }],
     [{ x: 20, y: 66, w: 680, h: 54 }, { x: 20, y: 136, w: 330, h: 78 }, { x: 370, y: 136, w: 330, h: 78 }, { x: 20, y: 222, w: 330, h: 78 }, { x: 370, y: 222, w: 330, h: 78 }, { x: 20, y: 312, w: 680, h: 32 }, { x: 20, y: 338, w: 680, h: 32 }, { x: 20, y: 362, w: 680, h: 32 }],
-    [{ x: 20, y: 66, w: 680, h: 104 }, { x: 20, y: 186, w: 680, h: 34 }, { x: 20, y: 230, w: 680, h: 70 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 394, w: 680, h: 140 }, { x: 20, y: 394, w: 680, h: 140 }],
+    [{ x: 20, y: 66, w: 680, h: 104 }, { x: 20, y: 186, w: 680, h: 34 }, { x: 20, y: 230, w: 680, h: 70 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 394, w: 680, h: 100 }, { x: 20, y: 394, w: 680, h: 100 }],
     [{ x: 30, y: 96, w: 660, h: 130 }, { x: 30, y: 96, w: 660, h: 160 }, { x: 30, y: 96, w: 660, h: 190 }, { x: 30, y: 96, w: 660, h: 190 }, { x: 20, y: 296, w: 680, h: 110 }, { x: 20, y: 422, w: 680, h: 60 }],
     [{ x: 20, y: 320, w: 680, h: 30 }, { x: 20, y: 74, w: 680, h: 272 }, { x: 20, y: 134, w: 680, h: 212 }, { x: 20, y: 194, w: 680, h: 152 }, { x: 20, y: 254, w: 680, h: 120 }, { x: 20, y: 320, w: 680, h: 130 }],
   ])[s];  const frames = $derived(motionFrames(phone, step));
@@ -431,21 +432,21 @@
           {/if}
         {/if}
         {#if phase >= 5}
-          <rect x={phone ? 13 : 20} y={phone ? 504 : 394} width={phone ? 274 : 680} height={phone ? 180 : 140} rx="10" fill={phase >= 6 ? 'var(--eos-soft)' : 'var(--bg)'} stroke={phase >= 6 ? 'var(--eos)' : 'var(--accent)'} stroke-width="1.5" style="transition: fill 0.3s, stroke 0.3s" />
-          <text x={phone ? 30 : 40} y={phone ? 530 : 420} class="label blue">{t('REPORT A BUG → a diagnostics .zip', '报告问题 → 一个诊断 .zip')}</text>
+          <rect x={phone ? 13 : 20} y={phone ? 504 : 394} width={phone ? 274 : 680} height={phone ? 180 : 100} rx="10" fill={phase >= 6 ? 'var(--eos-soft)' : 'var(--bg)'} stroke={phase >= 6 ? 'var(--eos)' : 'var(--accent)'} stroke-width="1.5" style="transition: fill 0.3s, stroke 0.3s" />
+          <text x={phone ? 30 : 40} y={phone ? 530 : 418} class="label blue">{t('REPORT A BUG → a diagnostics .zip', '报告问题 → 一个诊断 .zip')}</text>
           {#if phone}
             <text x="30" y="556" class="detail">{t('diagnostics.txt · no words you said', 'diagnostics.txt · 没有你说的话')}</text>
             <text x="30" y="582" class="detail" fill={phase >= 6 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 6 ? t('text logging ON: logs can hold your words', '文字记录打开：日志可能带上你的话') : t('text logging off: lengths, not words', '文字记录关：只记长度，不记文字')}</text>
             <text x="30" y="608" class="detail" style="fill: var(--eos)">{t('exception: a malformed text frame', '例外：异常文本帧')}</text>
-            <text x="30" y="628" class="detail" style="fill: var(--eos)">{t('can keep up to 200 B in a warning', '最多留 200 字节在警告行')}</text>
+            <text x="30" y="628" class="detail" style="fill: var(--eos)">{t(`can keep up to ${VOXT_MALFORMED_TEXT_FRAME_LOG_BYTES} B in a warning`, `最多留 ${VOXT_MALFORMED_TEXT_FRAME_LOG_BYTES} 字节在警告行`)}</text>
             <text x="30" y="650" class="detail">{t('settings.json · may hold text you saved', 'settings.json · 可能存着你写过的文字')}</text>
             <text x="30" y="672" class="detail">{t(`diagnostics in issue cut to ${VOXT_ISSUE_BODY_MAX_BYTES} bytes`, `issue 里的诊断裁到 ${VOXT_ISSUE_BODY_MAX_BYTES} 字节`)}</text>
           {:else}
-            <text x="40" y="440" class="detail">{t('diagnostics.txt · no words you said', 'diagnostics.txt · 没有你说的话')}</text>
-            <text x="680" y="440" text-anchor="end" class="detail">{t(`diagnostics in issue cut to ${VOXT_ISSUE_BODY_MAX_BYTES} bytes`, `issue 里的诊断裁到 ${VOXT_ISSUE_BODY_MAX_BYTES} 字节`)}</text>
-            <text x="40" y="462" class="detail" fill={phase >= 6 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 6 ? t('text logging ON: logs can hold your words', '文字记录打开：日志可能带上你的话') : t('text logging off (default): logs keep lengths, not words', '文字记录关（默认）：日志只记长度，不记文字')}</text>
-            <text x="40" y="484" class="detail" style="fill: var(--eos)">{t('logs · exception: a malformed text frame can leave up to 200 B of its text in a warning line', '日志 · 例外：异常文本帧最多可把 200 字节文字留在一条警告行里')}</text>
-            <text x="40" y="506" class="detail">{t('settings.json · may hold text you saved', 'settings.json · 可能存着你写过的文字')}</text>
+            <text x="40" y="436" class="detail">{t('diagnostics.txt · no words you said', 'diagnostics.txt · 没有你说的话')}</text>
+            <text x="680" y="436" text-anchor="end" class="detail">{t(`diagnostics in issue cut to ${VOXT_ISSUE_BODY_MAX_BYTES} bytes`, `issue 里的诊断裁到 ${VOXT_ISSUE_BODY_MAX_BYTES} 字节`)}</text>
+            <text x="40" y="454" class="detail" fill={phase >= 6 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 6 ? t('text logging ON: logs can hold your words', '文字记录打开：日志可能带上你的话') : t('text logging off (default): logs keep lengths, not words', '文字记录关（默认）：日志只记长度，不记文字')}</text>
+            <text x="40" y="472" class="detail" style="fill: var(--eos)">{t(`logs · exception: a malformed text frame can leave up to ${VOXT_MALFORMED_TEXT_FRAME_LOG_BYTES} B of its text in a warning line`, `日志 · 例外：异常文本帧最多可把 ${VOXT_MALFORMED_TEXT_FRAME_LOG_BYTES} 字节文字留在一条警告行里`)}</text>
+            <text x="40" y="490" class="detail">{t('settings.json · may hold text you saved', 'settings.json · 可能存着你写过的文字')}</text>
           {/if}
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: logs.go; settings_about_controller.go.', '出处：logs.go；settings_about_controller.go。')}</text>

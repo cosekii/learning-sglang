@@ -15,6 +15,22 @@
     "openingMillis": "2000",
     "mainLanguage": "\"\""
   },
+  "demoKeys": [
+    "keepHistory",
+    "keepAudio",
+    "scale",
+    "windowTransparency",
+    "openingMillis",
+    "mainLanguage"
+  ],
+  "defaultKeys": [
+    "keepHistory",
+    "keepAudio",
+    "scale",
+    "windowTransparency",
+    "openingMillis",
+    "mainLanguage"
+  ],
   "keys": [
     "keepHistory",
     "keepAudio",
@@ -23,13 +39,15 @@
     "openingMillis",
     "mainLanguage"
   ],
+  "constantProblems": [],
   "wrongType": "\"false\"",
   "sourceProblems": [],
   "controls": {
     "cleanResetPasses": true,
     "missingKeyCaught": true,
     "valueDriftCaught": true,
-    "wrongTypeCaught": true
+    "wrongTypeCaught": true,
+    "constantKeyMismatchCaught": true
   },
   "failures": 0,
   "results": [

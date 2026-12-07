@@ -24,7 +24,9 @@ const views = [
 const show = (v) => (typeof v === 'string' ? JSON.stringify(v) : String(v));
 const input = Object.fromEntries(Object.entries(VOXT_SETTINGS_DEMO).map(([k, v]) => [k, show(v)]));
 const defaults = Object.fromEntries(Object.entries(VOXT_SETTINGS_DEFAULT).map(([k, v]) => [k, show(v)]));
-const KEYS = Object.keys(defaults);
+const DEMO_KEYS = Object.keys(input);
+const DEFAULT_KEYS = Object.keys(defaults);
+const KEYS = [...new Set([...DEMO_KEYS, ...DEFAULT_KEYS])];
 const WRONG_TYPE = '"false"';
 
 const read = `(() => {
@@ -52,6 +54,16 @@ const read = `(() => {
 
 const keysOf = (o) => Object.keys(o || {});
 const diff = (a, b) => a.filter((x) => !b.includes(x));
+
+function constantKeyProblems(demoKeys, defaultKeys) {
+  const problems = [];
+  const onlyDemo = diff(demoKeys, defaultKeys);
+  const onlyDefault = diff(defaultKeys, demoKeys);
+  if (onlyDemo.length) problems.push(`VOXT_SETTINGS_DEMO has keys the default lacks: ${JSON.stringify(onlyDemo)}`);
+  if (onlyDefault.length) problems.push(`VOXT_SETTINGS_DEFAULT has keys the demo lacks: ${JSON.stringify(onlyDefault)}`);
+  return problems;
+}
+const constantProblems = constantKeyProblems(DEMO_KEYS, DEFAULT_KEYS);
 
 function keysetProblems(label, obj) {
   const problems = [];
@@ -90,7 +102,7 @@ if (!/Object\.entries\(VOXT_SETTINGS_DEMO\)/.test(src)) sourceProblems.push('pag
 const browser = await launch({ width: 1440, height: 900 });
 const keepAlive = setInterval(() => {}, 1000);
 const results = [];
-let failures = sourceProblems.length ? sourceProblems.length : 0;
+let failures = sourceProblems.length + constantProblems.length;
 try {
   for (const view of views) {
     const page = await browser.tab({ width: view.width, height: view.height, mobile: !!view.mobile });
@@ -131,15 +143,17 @@ const cleanReset = resetProblems({ ...defaults });
 const missingReset = resetProblems((() => { const o = { ...defaults }; delete o.windowTransparency; return o; })());
 const driftedReset = resetProblems({ ...defaults, windowTransparency: '9' });
 const wrongType = currentProblems({ ...input, keepHistory: 'false' });
+const keyMismatch = constantKeyProblems(DEMO_KEYS.filter((k) => k !== 'keepAudio'), DEFAULT_KEYS);
 const controls = {
   cleanResetPasses: cleanReset.length === 0,
   missingKeyCaught: missingReset.some((p) => p.includes('lost') && p.includes('windowTransparency')),
   valueDriftCaught: driftedReset.some((p) => p.includes('reset[windowTransparency]')),
   wrongTypeCaught: wrongType.some((p) => p.includes('current keepHistory')),
+  constantKeyMismatchCaught: keyMismatch.some((p) => p.includes('keepAudio')),
 };
 for (const [k, v] of Object.entries(controls)) if (!v) { failures++; }
 
-const report = { inputConstant: input, defaultConstant: defaults, keys: KEYS, wrongType: WRONG_TYPE, sourceProblems, controls, failures, results };
+const report = { inputConstant: input, defaultConstant: defaults, demoKeys: DEMO_KEYS, defaultKeys: DEFAULT_KEYS, keys: KEYS, constantProblems, wrongType: WRONG_TYPE, sourceProblems, controls, failures, results };
 writeFileSync(`${out}/report.json`, JSON.stringify(report, null, 2));
-console.log(JSON.stringify({ sourceProblems, controls, failures, results: results.map((r) => ({ view: r.view, currentPhase: r.currentPhase, ok: r.ok, problems: r.problems })) }, null, 2));
+console.log(JSON.stringify({ sourceProblems, constantProblems, controls, failures, results: results.map((r) => ({ view: r.view, currentPhase: r.currentPhase, ok: r.ok, problems: r.problems })) }, null, 2));
 if (failures) process.exit(1);

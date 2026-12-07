@@ -416,6 +416,12 @@ export const VOXT_LOG_RING_LINES = 2000;
 export const VOXT_LOG_MAX_FILE_BYTES = 5 << 20;
 export const VOXT_LOG_KEEP_FILES = 2;
 
+// Doubao's stream decoder returns a text-frame error with the frame text clipped
+// to 200 bytes (Voxt/internal/asr/doubao/stream.go:92-94 @ a6e2fc6d); run.endFailed
+// logs that error, so a malformed text frame can carry up to this many bytes into
+// a warning line even when Privacy.LogText is off.
+export const VOXT_MALFORMED_TEXT_FRAME_LOG_BYTES = 200;
+
 // Public diagnostics report (Voxt/settings_about_controller.go:265-271): the
 // prefilled bug issue carries the diagnostics text truncated to 5,000 bytes
 // (Go len/diag[:n] count bytes, so non-ASCII text can be cut mid-character).
