@@ -80,7 +80,7 @@
   const W = $derived(phone ? 300 : 720);
   const H = $derived((phone ? [690, 610, 700, 280, 720, 590] : [470, 450, 460, 505, 525, 525])[step]);
 
-  const PHASE_COUNTS = [4, 4, 4, 4, 5, 5];
+  const PHASE_COUNTS = [4, 4, 4, 4, 6, 5];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -106,14 +106,14 @@
     [{ x: 15, y: 64, w: 270, h: 110 }, { x: 22, y: 241, w: 256, h: 38 }, { x: 22, y: 287, w: 256, h: 56 }, { x: 22, y: 352, w: 256, h: 13 }],
     [{ x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 140, w: 252, h: 38 }],
     [{ x: 154, y: 42, w: 140, h: 74 }, { x: 162, y: 86, w: 124, h: 30 }, { x: 162, y: 86, w: 124, h: 30 }, { x: 162, y: 86, w: 124, h: 30 }],
-    [{ x: 15, y: 64, w: 270, h: 150 }, { x: 15, y: 64, w: 270, h: 150 }, { x: 15, y: 226, w: 270, h: 220 }, { x: 15, y: 516, w: 270, h: 180 }, { x: 15, y: 516, w: 270, h: 180 }],
+    [{ x: 15, y: 64, w: 270, h: 150 }, { x: 15, y: 64, w: 270, h: 150 }, { x: 15, y: 226, w: 270, h: 220 }, { x: 15, y: 64, w: 270, h: 150 }, { x: 12, y: 530, w: 276, h: 163 }, { x: 12, y: 530, w: 276, h: 146 }],
     [{ x: 15, y: 62, w: 270, h: 342 }, { x: 10, y: 61, w: 280, h: 50 }, { x: 10, y: 124, w: 280, h: 104 }, { x: 10, y: 290, w: 280, h: 49 }, { x: 10, y: 352, w: 280, h: 49 }],
   ] : [
     [{ x: 20, y: 72, w: 212, h: 225 }, { x: 20, y: 72, w: 212, h: 225 }, { x: 191, y: 413, w: 338, h: 28 }, { x: 239, y: 38, w: 242, h: 15 }],
     [{ x: 20, y: 74, w: 250, h: 190 }, { x: 310, y: 110, w: 380, h: 44 }, { x: 310, y: 158, w: 380, h: 56 }, { x: 310, y: 219, w: 380, h: 18 }],
     [{ x: 44, y: 84, w: 632, h: 92 }, { x: 44, y: 84, w: 632, h: 92 }, { x: 44, y: 84, w: 632, h: 92 }, { x: 44, y: 152, w: 632, h: 26 }],
     [{ x: 354, y: 68, w: 350, h: 148 }, { x: 370, y: 150, w: 318, h: 64 }, { x: 370, y: 150, w: 318, h: 64 }, { x: 370, y: 150, w: 318, h: 64 }],
-    [{ x: 20, y: 72, w: 330, h: 190 }, { x: 20, y: 72, w: 330, h: 190 }, { x: 370, y: 72, w: 330, h: 190 }, { x: 20, y: 340, w: 680, h: 96 }, { x: 20, y: 340, w: 680, h: 96 }],
+    [{ x: 20, y: 72, w: 330, h: 190 }, { x: 20, y: 72, w: 330, h: 190 }, { x: 370, y: 72, w: 330, h: 190 }, { x: 20, y: 72, w: 330, h: 190 }, { x: 16, y: 352, w: 688, h: 88 }, { x: 16, y: 352, w: 688, h: 60 }],
     [{ x: 25, y: 65, w: 679, h: 237 }, { x: 25, y: 77, w: 679, h: 35 }, { x: 25, y: 127, w: 679, h: 68 }, { x: 25, y: 211, w: 679, h: 33 }, { x: 25, y: 259, w: 679, h: 33 }],
   ])[s];
   const frames = $derived(motionFrames(phone, step));
@@ -456,8 +456,8 @@
           <text x="684" y="158" text-anchor="end" class="detail">{t('ends .dmg + holds 2.1.0', '.dmg 结尾 + 含 2.1.0')}</text>
           <text x="390" y="176" class="mono small">{phase >= 2 ? '✗ ' : ''}Voxt-2.0.0.dmg</text>
           <text x="684" y="176" text-anchor="end" class="detail">{t('.dmg but holds 2.0.0', '.dmg 但含 2.0.0')}</text>
-          <text x="535" y="200" text-anchor="middle" class="detail">{t('a match downloads the DMG; no match opens the release page', '匹配就下载 DMG；没有匹配才开发布页')}</text>
-          <text x="535" y="218" text-anchor="middle" class="detail">{t('DMG = a Mac installer file', 'DMG = Mac 安装包')}</text>
+          <text x="535" y="200" text-anchor="middle" class={phase >= 2 ? 'detail blue' : 'detail'}>{phase < 2 ? t('a match downloads the DMG; no match opens the release page', '匹配就下载 DMG；没有匹配才开发布页') : t('✓ match → download Voxt-2.1.0.dmg', '✓ 匹配 → 下载 Voxt-2.1.0.dmg')}</text>
+          <text x="535" y="218" text-anchor="middle" class="detail">{phase < 2 ? t('DMG = a Mac installer file', 'DMG = Mac 安装包') : t('no match → open the release page', '没有匹配 → 打开 Release 页')}</text>
           <text x="535" y="244" text-anchor="middle" class="label">{t('development build · no updater', '开发版 · 没有更新器')}</text>
 
           <rect x="20" y="278" width="680" height="40" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -468,15 +468,17 @@
           <text x="40" y="342" class="label">{t('UNTIL RESTART · WHO REFUSES WHOM', '重启之前 · 谁拒绝谁')}</text>
           <rect x="20" y="352" width="150" height="58" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
           <text x="95" y="372" text-anchor="middle" class="label">{t('APP · RUNNING', '应用 · 运行中')}</text>
-          <text x="95" y="393" text-anchor="middle" class="detail">{t(`Voxt ${phase >= 4 ? '2.1.0' : '2.0.0'}`, `Voxt ${phase >= 4 ? '2.1.0' : '2.0.0'}`)}</text>
+          <text x="95" y="393" text-anchor="middle" class="detail">{t(`Voxt ${phase >= 5 ? '2.1.0' : '2.0.0'}`, `Voxt ${phase >= 5 ? '2.1.0' : '2.0.0'}`)}</text>
           <rect x="190" y="352" width="150" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="265" y="372" text-anchor="middle" class="label">{t('HELPER · COMPANION', 'HELPER · 辅助程序')}</text>
-          <text x="265" y="393" text-anchor="middle" class="detail">{t(`Voxt ${phase >= 3 ? '2.1.0' : '2.0.0'}`, `Voxt ${phase >= 3 ? '2.1.0' : '2.0.0'}`)}</text>
+          <text x="265" y="393" text-anchor="middle" class="detail">{t(`Voxt ${phase >= 4 ? '2.1.0' : '2.0.0'}`, `Voxt ${phase >= 4 ? '2.1.0' : '2.0.0'}`)}</text>
           <line x1="344" y1="381" x2="364" y2="381" stroke="var(--muted)" stroke-width="2" marker-end="url(#ms-arrow)" />
-          <rect x="370" y="352" width="330" height="58" rx="8" fill={phase === 3 ? 'var(--eos-soft)' : 'var(--bg)'} stroke={phase === 3 ? 'var(--eos)' : 'var(--accent)'} />
-          <text x="535" y="376" text-anchor="middle" class="detail">{phase < 3 ? t('app 2.0.0 = helper 2.0.0', '应用 2.0.0 = helper 2.0.0') : phase === 3 ? t('app 2.0.0 ≠ helper 2.1.0 · mismatch', '应用 2.0.0 ≠ helper 2.1.0 · 对不上') : t('app 2.1.0 = helper 2.1.0', '应用 2.1.0 = helper 2.1.0')}</text>
-          <text x="535" y="396" text-anchor="middle" class="detail">{phase < 3 ? t('versions match · helper runs', '版本相同 · helper 运行') : phase === 3 ? t("the app's helper manager refuses helper 2.1.0", '应用的 helper 管理器不启动 helper 2.1.0') : t('after restart · helper runs', '重启后 · helper 运行')}</text>
+          <rect x="370" y="352" width="330" height="58" rx="8" fill={phase === 4 ? 'var(--eos-soft)' : 'var(--bg)'} stroke={phase === 4 ? 'var(--eos)' : 'var(--accent)'} />
+          <text x="535" y="376" text-anchor="middle" class="detail">{phase < 4 ? t('app 2.0.0 = helper 2.0.0', '应用 2.0.0 = helper 2.0.0') : phase === 4 ? t('app 2.0.0 ≠ helper 2.1.0 · mismatch', '应用 2.0.0 ≠ helper 2.1.0 · 对不上') : t('app 2.1.0 = helper 2.1.0', '应用 2.1.0 = helper 2.1.0')}</text>
+          <text x="535" y="396" text-anchor="middle" class="detail">{phase < 4 ? t('versions match · helper runs', '版本相同 · helper 运行') : phase === 4 ? t("the app's helper manager refuses helper 2.1.0", '应用的 helper 管理器不启动 helper 2.1.0') : t('after restart · helper runs', '重启后 · helper 运行')}</text>
+          {#if phase >= 4}
           <text x={W / 2} y="432" text-anchor="middle" class="cut">{t('CARD: RESTART VOXT → APP 2.1.0 + HELPER 2.1.0', '卡片请重启 → 应用 2.1.0 + helper 2.1.0')}</text>
+          {/if}
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: Voxt/updates.go, updates_github.go, docs/release.md.', '出处：Voxt/updates.go、updates_github.go、docs/release.md。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="150" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -499,8 +501,8 @@
           <text x="30" y="328" class="mono small">{phase >= 2 ? '✗ ' : ''}Voxt-2.0.0.dmg</text>
           <text x="30" y="348" class="detail">{t('✓ ends .dmg + holds 2.1.0', '✓ .dmg 结尾 + 含 2.1.0')}</text>
           <text x="30" y="366" class="detail">{t('✗ .dmg but holds 2.0.0', '✗ .dmg 但含 2.0.0')}</text>
-          <text x="30" y="386" class="detail">{t('match → DMG · no match → page', '匹配 → DMG；不匹配 → 发布页')}</text>
-          <text x="30" y="404" class="detail">{t('DMG = a Mac installer file', 'DMG = Mac 安装包')}</text>
+          <text x="30" y="386" class={phase >= 2 ? 'detail blue' : 'detail'}>{phase < 2 ? t('match → DMG · no match → page', '匹配 → DMG；不匹配 → 发布页') : t('✓ match → download Voxt-2.1.0.dmg', '✓ 匹配 → 下载 Voxt-2.1.0.dmg')}</text>
+          <text x="30" y="404" class="detail">{phase < 2 ? t('DMG = a Mac installer file', 'DMG = Mac 安装包') : t('no match → open the release page', '没有匹配 → 打开 Release 页')}</text>
           <text x="30" y="430" class="label">{t('development build · no updater', '开发版 · 没有更新器')}</text>
 
           <rect x="15" y="458" width="270" height="40" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -509,13 +511,15 @@
           <text x="30" y="522" class="label">{t('UNTIL RESTART', '重启之前')}</text>
           <rect x="15" y="532" width="270" height="42" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
           <text x="150" y="548" text-anchor="middle" class="label">{t('APP · RUNNING', '应用 · 运行中')}</text>
-          <text x="150" y="566" text-anchor="middle" class="detail">{t(`Voxt ${phase >= 4 ? '2.1.0' : '2.0.0'}`, `Voxt ${phase >= 4 ? '2.1.0' : '2.0.0'}`)}</text>
+          <text x="150" y="566" text-anchor="middle" class="detail">{t(`Voxt ${phase >= 5 ? '2.1.0' : '2.0.0'}`, `Voxt ${phase >= 5 ? '2.1.0' : '2.0.0'}`)}</text>
           <rect x="15" y="580" width="270" height="42" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="150" y="596" text-anchor="middle" class="label">{t('HELPER · COMPANION', 'HELPER · 辅助程序')}</text>
-          <text x="150" y="614" text-anchor="middle" class="detail">{t(`Voxt ${phase >= 3 ? '2.1.0' : '2.0.0'}`, `Voxt ${phase >= 3 ? '2.1.0' : '2.0.0'}`)}</text>
-          <rect x="15" y="628" width="270" height="46" rx="8" fill={phase === 3 ? 'var(--eos-soft)' : 'var(--bg)'} stroke={phase === 3 ? 'var(--eos)' : 'var(--accent)'} />
-          <text x="150" y="656" text-anchor="middle" class="detail">{phase < 3 ? t('2.0.0 = 2.0.0 · helper runs', '2.0.0 = 2.0.0 · helper 运行') : phase === 3 ? t('2.0.0 ≠ 2.1.0 · app manager refuses 2.1.0', '2.0.0 ≠ 2.1.0 · 应用管理器不启动 2.1.0') : t('restart → 2.1.0 = 2.1.0 · runs', '重启 → 2.1.0 = 2.1.0 · 运行')}</text>
+          <text x="150" y="614" text-anchor="middle" class="detail">{t(`Voxt ${phase >= 4 ? '2.1.0' : '2.0.0'}`, `Voxt ${phase >= 4 ? '2.1.0' : '2.0.0'}`)}</text>
+          <rect x="15" y="628" width="270" height="46" rx="8" fill={phase === 4 ? 'var(--eos-soft)' : 'var(--bg)'} stroke={phase === 4 ? 'var(--eos)' : 'var(--accent)'} />
+          <text x="150" y="656" text-anchor="middle" class="detail">{phase < 4 ? t('2.0.0 = 2.0.0 · helper runs', '2.0.0 = 2.0.0 · helper 运行') : phase === 4 ? t('2.0.0 ≠ 2.1.0 · app manager refuses 2.1.0', '2.0.0 ≠ 2.1.0 · 应用管理器不启动 2.1.0') : t('restart → 2.1.0 = 2.1.0 · runs', '重启 → 2.1.0 = 2.1.0 · 运行')}</text>
+          {#if phase >= 4}
           <text x={W / 2} y="692" text-anchor="middle" class="cut">{t('CARD: RESTART VOXT → UPDATE DONE', '卡片请重启 Voxt → 更新完成')}</text>
+          {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: updates.go, updates_github.go.', '出处：updates.go、updates_github.go。')}</text>
         {/if}
       {:else if step === 5}
