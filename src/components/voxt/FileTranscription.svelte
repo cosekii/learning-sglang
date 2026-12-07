@@ -265,6 +265,7 @@
   const cue1RightMs = $derived(Math.min(clock, cue1EndMs));
   const quietBuiltMs = $derived(Math.max(0, Math.min(clock - speechEnd0Ms, VOXT_CUTTER_SILENCE_MS)));
   const cue1Closed = $derived(clock >= cue1EndMs);
+  const quietStarted = $derived(clock >= speechEnd0Ms);
   const cue2Open = $derived(clock >= VOXT_TRANSCRIBE_CUE_STARTS_MS[1]);
   const prerollFrac = $derived([0, 0.5, 1, 1][Math.min(phase, 3)]);
   const secX = (ms: number) => 40 + (ms / 1000) * 80;
@@ -567,8 +568,8 @@
           {#if cue1Closed}
             <rect x={secX(speechEnd0Ms)} y="182" width={secX(cue1EndMs) - secX(speechEnd0Ms)} height="12" fill="none" stroke="var(--fg)" stroke-width="2" />
           {/if}
-          <text x="290" y="214" text-anchor="middle" class="detail amber">{t(`quiet ${Math.round(quietBuiltMs)} / ${VOXT_CUTTER_SILENCE_MS} ms`, `安静 ${Math.round(quietBuiltMs)} / ${VOXT_CUTTER_SILENCE_MS} ms`)}</text>
-          <text x="290" y="232" text-anchor="middle" class="detail">{cue1Closed ? t(`${VOXT_CUTTER_SILENCE_MS} ms closes cue 1 at ${sec(cue1EndMs)} s`, `${VOXT_CUTTER_SILENCE_MS} ms 安静在第 ${sec(cue1EndMs)} 秒结束第 1 句`) : t('quiet is still building', '安静还在累计')}</text>
+          <text data-role="quiet-count" x="290" y="214" text-anchor="middle" class="detail amber">{!quietStarted ? t('quiet has not started', '安静还没开始') : t(`quiet ${Math.round(quietBuiltMs)} / ${VOXT_CUTTER_SILENCE_MS} ms`, `安静 ${Math.round(quietBuiltMs)} / ${VOXT_CUTTER_SILENCE_MS} ms`)}</text>
+          <text data-role="quiet-state" x="290" y="232" text-anchor="middle" class="detail">{cue1Closed ? t(`${VOXT_CUTTER_SILENCE_MS} ms closes cue 1 at ${sec(cue1EndMs)} s`, `${VOXT_CUTTER_SILENCE_MS} ms 安静在第 ${sec(cue1EndMs)} 秒结束第 1 句`) : quietStarted ? t('quiet is building', '安静在累计') : t('speech is still going', '讲话还在进行')}</text>
           <text x="40" y="270" class="pt">·</text>
           <text x="50" y="270" class="detail">{t(`the cutter looks at ${VOXT_CUTTER_FRAME_MS} ms slices`, `切句器每 ${VOXT_CUTTER_FRAME_MS} ms 看一小片`)}</text>
           <text x="40" y="294" class="pt">·</text>
@@ -609,7 +610,7 @@
             <text x="222" y="178" text-anchor="middle" class="detail">{sec(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])}–{sec(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} s</text>
           {/if}
           <text x="30" y="216" class="pt">·</text>
-          <text x="40" y="216" class="detail">{t(`quiet ${Math.round(quietBuiltMs)} / ${VOXT_CUTTER_SILENCE_MS} ms closes cue 1`, `安静 ${Math.round(quietBuiltMs)} / ${VOXT_CUTTER_SILENCE_MS} ms 结束第 1 句`)}</text>
+          <text data-role="quiet-state" x="40" y="216" class="detail">{cue1Closed ? t(`${VOXT_CUTTER_SILENCE_MS} ms quiet closes cue 1`, `满 ${VOXT_CUTTER_SILENCE_MS} ms 安静结束第 1 句`) : quietStarted ? t(`quiet ${Math.round(quietBuiltMs)} / ${VOXT_CUTTER_SILENCE_MS} ms, building`, `安静 ${Math.round(quietBuiltMs)} / ${VOXT_CUTTER_SILENCE_MS} ms，在累计`) : t('speech still going; quiet not started', '还在讲话，安静还没开始')}</text>
           <text x="30" y="242" class="pt">·</text>
           <text x="40" y="242" class="detail">{t('10 ms slices', '每片 10 ms')}</text>
           <text x="30" y="268" class="pt">·</text>

@@ -9726,3 +9726,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **复看与提交**：自起 4892 dev server 收尾停止。复看前 `npx astro dev --port 4892 --config .bot/out/astro-d.mjs`，打开 `http://localhost:4892/learning-sglang/voxt/ch/file-transcription/?step=4`（`?step=5` 看预滚）。组件、双语 deep、生成 transcript、机制审计与报告同批提交 `[d] Grow the Voxt cue edge with the quiet and derive the preroll (Voxt-88)`，推 `origin/tutorials`。
 
 **本轮总结（≤5 行）**：lane d 修 Voxt-88：Step 4 的第 1 句右边界改为随 `clock` 累计的安静一起往后长、满 450 ms 锁在 3.35 s，第 2 句括号合上后才出现；Step 5 的第 2 句左边界改为从 3.70 s 讲话锚点向左扩 300 ms（相位 150→300 ms）落在 3.40 s，区分「找到停顿」与「加预滚」。英中 ARIA 与 deep 同步。机制审计 n=4 改按时钟采样右边界（桌面锁 308、手机 128.875、安静满宽 36／15），n=5 查左沿 324→312，六组合 0 failures；中间相 DOM 探针无重叠无出界。build 100 页、transcript 0 flags、mobile／readability／deep／zh 全过。PNG 未目检，Voxt-88 留协调复审，下一项 Voxt-89。
+
+---
+
+## 2026-12-06 18:12 PST · lane d · Voxt-88 跟进：按三态修正 Step 4 旁白并加文本断言
+
+- **问题（协调复审）**：讲话还没到 2.90 s 时，桌面写 `quiet 0 / 450 ms` 与 `quiet is still building`，中文 390 px 写 `安静 0 / 450 ms 结束第 1 句`，英文手机写 `quiet 0 / 450 ms closes cue 1`。此时安静还没开始累计，0 ms 也不会结束句子；违反 EVAL 同相状态规则，也把因果和时机教错。
+- **修法**：新增 `quietStarted = clock >= speechEnd0Ms`，把旁白拆三态。讲话中：桌面 `quiet has not started` + `speech is still going`（中 `安静还没开始` + `讲话还在进行`）、手机 `speech still going; quiet not started`（中 `还在讲话，安静还没开始`）；累计中：桌面 `quiet N / 450 ms` + `quiet is building`（中 `安静在累计`）、手机 `quiet N / 450 ms, building`（中 `在累计`）；合上后：`450 ms closes cue 1 at 3.35 s`（中 `满 450 ms 安静结束第 1 句`）。只有 `cue1Closed` 才出现「closes／结束」。中文讲话态避开「结束」二字，避免和关合语义混淆。
+- **审计加文本断言**：`sampleBoundary` 现在每 45 ms 同时读 `data-role="cue1-end"`、`quiet-build` 宽度、`data-role="quiet-state"`／`quiet-count` 文本，按几何分三态后分别断言：讲话态不得出现 `building／累计／closes／结束` 且必须说安静未开始；累计态必须说 `building／累计` 且不得说 `closes／结束`；合上态必须说 `closes／结束`。旧旁白（`quiet is still building`／`quiet 0 / 450 ms closes cue 1`）在新断言下会被判失败。
+- **复跑（最终树）**：重建 100 页后起 4892 dev server。`BOOK=voxt ONLY=10 transcript` 11 步 0 flags（Step 4 终态文本不变）；`BOOK=voxt ONLY=10 mobile` 与 `STEP=4/5 LANG=zh` 三宽度 no layout breaks；`BOOK=voxt ONLY=10 STEP=4/5 readability` 各 0 机械问题；deep-check ok、zh-check all clear；`STEPS=4,5` 机制审计六组合 **0 failures**（三态均已采样）；自写 DOM 中间相探针 en/zh 桌面与 zh-390 无重叠无出界。
+- **证据边界与剩余**：未目检 PNG。**Voxt-88 仍不自行关闭，留协调复审；下一单元按 direction 修 Voxt-89，随后 93→94，再回 Voxt-80→83。**
+- **提交**：本轮组件与机制审计同批提交 `[d] Fix the Voxt cue pause narration before quiet starts (Voxt-88 follow-up)`，推 `origin/tutorials`。4892 dev server 收尾停止。
+
+**本轮总结（≤5 行）**：lane d Voxt-88 跟进：按协调复审把 Step 4 旁白拆三态——讲话中「安静还没开始／还在讲话」、累计中「quiet N/450／在累计」、合上后才「结束」；中文避用「结束」做讲话态。机制审计 `sampleBoundary` 每 45 ms 同时读边界、安静宽度和旁白，按几何分态断言旁白，旧错误旁白会被判失败。重建 100 页，transcript 11 步 0 flags，mobile／readability／deep／zh 全过，机制审计六组合 0 failures，中间相探针无重叠无出界。PNG 未目检，Voxt-88 留协调复审，下一项 Voxt-89。

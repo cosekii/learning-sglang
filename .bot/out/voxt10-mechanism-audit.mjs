@@ -215,25 +215,39 @@ function negativeControls(obs) {
   return bad;
 }
 
-// Step 4 is clock-driven, not phase-driven: sample the growing cue-1 edge and the
-// accumulating quiet bar over time, then require the edge to move and lock at 3.35 s.
+// Step 4 is clock-driven, not phase-driven: sample the growing cue-1 edge, the quiet
+// width and the stage narration over time. Three states must each be sampled and must
+// narrate correctly: speech before 2.90 s, quiet accumulating, and closed at 3.35 s.
 async function sampleBoundary(page, view) {
   const xs = new Set();
   const widths = [];
+  const states = { pre: [], quiet: [], closed: [] };
+  const fullW = view.mobile ? (450 * 32.5) / 1000 : (450 * 80) / 1000;
+  const expected = view.mobile ? 20 + 3.35 * 32.5 : 40 + 3.35 * 80;
   const deadline = Date.now() + 6500;
   while (Date.now() < deadline) {
     const r = await page.evaluate(`(() => {
       const svg = document.querySelector('.viz svg');
       const end = svg && svg.querySelector('line[data-role="cue1-end"]');
       const q = svg && svg.querySelector('rect[data-role="quiet-build"]');
-      return { end: end ? Number(end.getAttribute('x1')) : null, qw: q ? Number(q.getAttribute('width')) : null };
+      const state = svg && svg.querySelector('[data-role="quiet-state"]');
+      const count = svg && svg.querySelector('[data-role="quiet-count"]');
+      const txt = (el) => el ? el.textContent.replace(/\\s+/g, ' ').trim() : '';
+      return { end: end ? Number(end.getAttribute('x1')) : null, qw: q ? Number(q.getAttribute('width')) : null, state: txt(state), count: txt(count) };
     })()`);
     if (r && Number.isFinite(r.end)) xs.add(Math.round(r.end));
     if (r && Number.isFinite(r.qw)) widths.push(Math.round(r.qw));
-    await sleep(80);
+    if (r) {
+      const qw = Number.isFinite(r.qw) ? r.qw : 0;
+      let cls = null;
+      if (qw >= fullW - 1 && Math.abs(r.end - expected) <= 2) cls = 'closed';
+      else if (qw > 0.5 && qw < fullW - 1) cls = 'quiet';
+      else if (qw <= 0.5 && r.end < expected - 2) cls = 'pre';
+      if (cls) states[cls].push({ state: r.state, count: r.count });
+    }
+    await sleep(45);
   }
   const endXs = [...xs].sort((a, b) => a - b);
-  const expected = view.mobile ? 20 + 3.35 * 32.5 : 40 + 3.35 * 80;
   const maxX = endXs.length ? endXs[endXs.length - 1] : null;
   const maxW = widths.length ? Math.max(...widths) : 0;
   const minW = view.mobile ? 13 : 34;
@@ -241,6 +255,22 @@ async function sampleBoundary(page, view) {
   if (endXs.length < 3) reasons.push('cue edge did not move: ' + JSON.stringify(endXs));
   if (maxX == null || Math.abs(maxX - expected) > 2) reasons.push('cue edge did not lock at ' + expected + ': ' + maxX);
   if (maxW < minW) reasons.push('quiet did not accumulate to its full width: ' + maxW);
+  const { pre, quiet, closed } = states;
+  if (!pre.length) reasons.push('never sampled the pre-speech state');
+  if (!quiet.length) reasons.push('never sampled the accumulating state');
+  if (!closed.length) reasons.push('never sampled the closed state');
+  for (const s of pre) {
+    if (/closes|结束|building|累计/.test(s.state)) reasons.push('pre-speech narration claims accumulation or closure: ' + s.state);
+    if (!/still going|not started|讲话|还没开始/.test(s.state)) reasons.push('pre-speech narration does not say quiet has not started: ' + s.state);
+    if (s.count && /\/\s*450/.test(s.count) && !/not started|还没开始/.test(s.count)) reasons.push('pre-speech quiet count shown before quiet: ' + s.count);
+  }
+  for (const s of quiet) {
+    if (/closes|结束/.test(s.state)) reasons.push('accumulating narration claims closure: ' + s.state);
+    if (!/building|累计/.test(s.state)) reasons.push('accumulating narration does not say it is building: ' + s.state);
+  }
+  for (const s of closed) {
+    if (!/closes|结束/.test(s.state)) reasons.push('closed narration does not say the cue closed: ' + s.state);
+  }
   return { ok: reasons.length === 0, endXs, maxW, reasons };
 }
 
