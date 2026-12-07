@@ -94,6 +94,31 @@ export const MODEL_PATH_RESOLVED_NAME = MODEL_PATH_PUBLIC_FLAG_VALUE;
 export const MODEL_PATH_YAML_LAYER = 10;
 export const MODEL_PATH_CLI_LAYER = 20;
 
+// Public resolver fixture in tests/unit_test/config/test_config_set.py:312-327.
+export const MODEL_PATH_RESOLVER_YAML_PATCH = {
+  path: 'model_path',
+  source: 'YAML',
+  value: '/models/file',
+  layer: MODEL_PATH_YAML_LAYER,
+} as const;
+export const MODEL_PATH_RESOLVER_CLI_PATCH = {
+  path: 'model_path',
+  source: 'CLI',
+  value: '/models/flag',
+  layer: MODEL_PATH_CLI_LAYER,
+} as const;
+export const MODEL_PATH_RESOLVER_FILE_FIRST = [MODEL_PATH_RESOLVER_YAML_PATCH, MODEL_PATH_RESOLVER_CLI_PATCH] as const;
+export const MODEL_PATH_RESOLVER_FLAG_FIRST = [MODEL_PATH_RESOLVER_CLI_PATCH, MODEL_PATH_RESOLVER_YAML_PATCH] as const;
+export const MODEL_PATH_RESOLVER_FILE_FIRST_APPLICATION = [...MODEL_PATH_RESOLVER_FILE_FIRST].sort((a, b) => a.layer - b.layer);
+export const MODEL_PATH_RESOLVER_FLAG_FIRST_APPLICATION = [...MODEL_PATH_RESOLVER_FLAG_FIRST].sort((a, b) => a.layer - b.layer);
+export const MODEL_PATH_RESOLVER_FILE_FIRST_WINNER = MODEL_PATH_RESOLVER_FILE_FIRST_APPLICATION[MODEL_PATH_RESOLVER_FILE_FIRST_APPLICATION.length - 1].value;
+export const MODEL_PATH_RESOLVER_FLAG_FIRST_WINNER = MODEL_PATH_RESOLVER_FLAG_FIRST_APPLICATION[MODEL_PATH_RESOLVER_FLAG_FIRST_APPLICATION.length - 1].value;
+const resolverApplicationOrdersMatch = MODEL_PATH_RESOLVER_FILE_FIRST_APPLICATION.length === MODEL_PATH_RESOLVER_FLAG_FIRST_APPLICATION.length
+  && MODEL_PATH_RESOLVER_FILE_FIRST_APPLICATION.every((patch, index) => patch === MODEL_PATH_RESOLVER_FLAG_FIRST_APPLICATION[index]);
+if (!resolverApplicationOrdersMatch || MODEL_PATH_RESOLVER_FILE_FIRST_WINNER !== MODEL_PATH_RESOLVER_FLAG_FIRST_WINNER) {
+  throw new Error('Both public merge orders must apply the same patches and resolve to the same model path');
+}
+
 // Stage connections in models/qwen3_omni/config.py, pruned per request in request_builders.py.
 export const COLOCATED_REQUEST_EDGES = [
   { from: 'preprocessing', to: 'image_encoder' },
@@ -554,7 +579,7 @@ export const READY_GROUP_STARTUP_GROUPS = ['gen@r0', 'gen@r1'] as const;
 export const READY_GROUP_STARTUP_GROUP_COUNT = READY_GROUP_STARTUP_GROUPS.length;
 export const READY_GROUP_STARTUP_READY_COUNT = 1;
 export const READY_GROUP_STARTUP_REPORTED_FAILURE_MESSAGE = 'gen@r0 failed';
-// Step 9's five remaining children, partitioned to show per-group cleanup order.
+// Step 11's five remaining children, partitioned to show per-group cleanup order.
 export const FAILED_START_CLEANUP_CHILD_COUNT = COLOCATED_PROCESS_COUNT - 1;
 export const FAILED_START_CLEANUP_GROUPS = [
   { id: 'group-0', childCount: 2 },
