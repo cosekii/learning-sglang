@@ -117,6 +117,7 @@ const browser = await launch({ width: 1440, height: 900 });
 const keepAlive = setInterval(() => {}, 1000);
 const failures = [];
 const report = [];
+for (const reason of judgeNegativeControls()) failures.push({ step: 4, view: 'n/a', entry: 'n/a', negative: reason });
 
 async function sample(page, step) {
   const byPhase = new Map();
@@ -215,63 +216,152 @@ function negativeControls(obs) {
   return bad;
 }
 
-// Step 4 is clock-driven, not phase-driven: sample the growing cue-1 edge, the quiet
-// width and the stage narration over time. Three states must each be sampled and must
-// narrate correctly: speech before 2.90 s, quiet accumulating, and closed at 3.35 s.
+// Step 4 is clock-driven, not phase-driven. The component exposes data-pause-state,
+// data-quiet-ms and data-clock-ms, so the checks read the real state instead of
+// inferring it from geometry tolerances (which earlier mislabelled 3340 ms as closed).
+const PX_PER_MS = { desktop: 80 / 1000, phone: 32.5 / 1000 };
+const ORIGIN = { desktop: 40, phone: 20 };
+
+// Judge one sample. state comes from the DOM attribute; quietMs from data-quiet-ms.
+// Closed narration must carry the exact 450 ms and 3.35 s; the quiet count must be
+// "N / 450 ms" with N equal to the built quiet, so "999 ms ... 9.99 s" or "-500 ms"
+// cannot pass.
+function judge(state, stateText, countText, quietMs, mobile) {
+  const reasons = [];
+  if (state === 'speech') {
+    if (/closes|结束|building|累计/.test(stateText)) reasons.push('speech narration claims accumulation or closure: ' + stateText);
+    if (!/still going|not started|讲话|还没开始/.test(stateText)) reasons.push('speech narration does not say quiet has not started: ' + stateText);
+    if (quietMs !== 0) reasons.push('speech state has quietMs ' + quietMs);
+    if (countText && /\/\s*450/.test(countText)) reasons.push('speech shows a quiet count: ' + countText);
+  } else if (state === 'quiet') {
+    if (/closes|结束/.test(stateText)) reasons.push('quiet narration claims closure: ' + stateText);
+    if (!/building|累计/.test(stateText)) reasons.push('quiet narration does not say it is building: ' + stateText);
+    if (!(quietMs >= 0 && quietMs <= 449)) reasons.push('quiet state has quietMs ' + quietMs);
+    if (!mobile) {
+      const m = countText.match(/quiet\s+(\d+)\s*\/\s*450\s*ms|安静\s*(\d+)\s*\/\s*450\s*ms/);
+      if (!m) reasons.push('quiet count not in exact 450 ms form: ' + countText);
+      else if (Number(m[1] ?? m[2]) !== quietMs) reasons.push('quiet count ' + (m[1] ?? m[2]) + ' != quietMs ' + quietMs);
+    }
+  } else if (state === 'closed') {
+    if (!/closes|结束/.test(stateText)) reasons.push('closed narration does not say the cue closed: ' + stateText);
+    if (!/450/.test(stateText) || !/3\.35/.test(stateText)) reasons.push('closed narration lacks exact 450 ms / 3.35 s: ' + stateText);
+    if (quietMs !== 450) reasons.push('closed state has quietMs ' + quietMs);
+    if (!mobile && !/quiet\s+450\s*\/\s*450\s*ms|安静\s*450\s*\/\s*450\s*ms/.test(countText)) reasons.push('closed count not quiet 450 / 450 ms: ' + countText);
+  } else {
+    reasons.push('unknown pause state: ' + state);
+  }
+  return reasons;
+}
+
+const readPause = `(() => {
+  const root = document.querySelector('.viz');
+  const svg = root && root.querySelector('svg');
+  if (!svg) return { missing: true };
+  const end = svg.querySelector('line[data-role="cue1-end"]');
+  const q = svg.querySelector('rect[data-role="quiet-build"]');
+  const state = svg.querySelector('[data-role="quiet-state"]');
+  const count = svg.querySelector('[data-role="quiet-count"]');
+  const txt = (el) => el ? el.textContent.replace(/\\s+/g, ' ').trim() : '';
+  return {
+    pauseState: root.getAttribute('data-pause-state'),
+    quietMs: Number(root.getAttribute('data-quiet-ms')),
+    clockMs: Number(root.getAttribute('data-clock-ms')),
+    stateText: txt(state), countText: txt(count),
+    edgeX: end ? Number(end.getAttribute('x1')) : null,
+    quietW: q ? Number(q.getAttribute('width')) : 0,
+    cue2Open: !!svg.querySelector('[data-role="cue2-open"]'),
+    stageTexts: [...svg.querySelectorAll('text')].map((t) => t.textContent.trim()),
+  };
+})()`;
+
 async function sampleBoundary(page, view) {
+  const phone = view.mobile;
+  const pxPerMs = phone ? PX_PER_MS.phone : PX_PER_MS.desktop;
+  const origin = phone ? ORIGIN.phone : ORIGIN.desktop;
   const xs = new Set();
   const widths = [];
-  const states = { pre: [], quiet: [], closed: [] };
-  const fullW = view.mobile ? (450 * 32.5) / 1000 : (450 * 80) / 1000;
-  const expected = view.mobile ? 20 + 3.35 * 32.5 : 40 + 3.35 * 80;
+  const seen = { speech: 0, quiet: 0, closed: 0 };
+  const reasons = new Set();
   const deadline = Date.now() + 6500;
   while (Date.now() < deadline) {
-    const r = await page.evaluate(`(() => {
-      const svg = document.querySelector('.viz svg');
-      const end = svg && svg.querySelector('line[data-role="cue1-end"]');
-      const q = svg && svg.querySelector('rect[data-role="quiet-build"]');
-      const state = svg && svg.querySelector('[data-role="quiet-state"]');
-      const count = svg && svg.querySelector('[data-role="quiet-count"]');
-      const txt = (el) => el ? el.textContent.replace(/\\s+/g, ' ').trim() : '';
-      return { end: end ? Number(end.getAttribute('x1')) : null, qw: q ? Number(q.getAttribute('width')) : null, state: txt(state), count: txt(count) };
-    })()`);
-    if (r && Number.isFinite(r.end)) xs.add(Math.round(r.end));
-    if (r && Number.isFinite(r.qw)) widths.push(Math.round(r.qw));
-    if (r) {
-      const qw = Number.isFinite(r.qw) ? r.qw : 0;
-      let cls = null;
-      if (qw >= fullW - 1 && Math.abs(r.end - expected) <= 2) cls = 'closed';
-      else if (qw > 0.5 && qw < fullW - 1) cls = 'quiet';
-      else if (qw <= 0.5 && r.end < expected - 2) cls = 'pre';
-      if (cls) states[cls].push({ state: r.state, count: r.count });
+    const r = await page.evaluate(readPause);
+    if (r && !r.missing && r.pauseState) {
+      const quietMs = Math.max(0, Math.min(r.clockMs - 2900, 450));
+      const edgeExpected = origin + Math.min(r.clockMs, 3350) * pxPerMs;
+      const wExpected = quietMs * pxPerMs;
+      if (Math.abs(r.edgeX - edgeExpected) > 0.6) reasons.add(`edge ${r.edgeX} != ${edgeExpected} at ${r.clockMs} ms`);
+      if (Math.abs(r.quietW - wExpected) > 0.6) reasons.add(`quiet width ${r.quietW} != ${wExpected} at ${r.clockMs} ms`);
+      seen[r.pauseState] = (seen[r.pauseState] || 0) + 1;
+      for (const x of judge(r.pauseState, r.stateText, r.countText, r.quietMs, phone)) reasons.add(x);
+      xs.add(Math.round(r.edgeX));
+      widths.push(Math.round(r.quietW));
     }
     await sleep(45);
   }
   const endXs = [...xs].sort((a, b) => a - b);
-  const maxX = endXs.length ? endXs[endXs.length - 1] : null;
   const maxW = widths.length ? Math.max(...widths) : 0;
-  const minW = view.mobile ? 13 : 34;
+  const minW = phone ? 13 : 34;
+  if (endXs.length < 3) reasons.add('cue edge did not move: ' + JSON.stringify(endXs));
+  if (maxW < minW) reasons.add('quiet did not accumulate to its full width: ' + maxW);
+  if (!seen.speech) reasons.add('never sampled the pre-speech state');
+  if (!seen.quiet) reasons.add('never sampled the accumulating state');
+  if (!seen.closed) reasons.add('never sampled the closed state');
+  return { ok: reasons.size === 0, endXs, maxW, reasons: [...reasons] };
+}
+
+// Deterministic pinned-clock checks: 2890/2900/2910/3340/3350 ms, plus cue 2 opens
+// at speech arrival (3400 absent, 3700 present) and never draws its 7.85 s end here.
+async function pinnedPause(page, view) {
+  const phone = view.mobile;
+  const pxPerMs = phone ? PX_PER_MS.phone : PX_PER_MS.desktop;
+  const origin = phone ? ORIGIN.phone : ORIGIN.desktop;
   const reasons = [];
-  if (endXs.length < 3) reasons.push('cue edge did not move: ' + JSON.stringify(endXs));
-  if (maxX == null || Math.abs(maxX - expected) > 2) reasons.push('cue edge did not lock at ' + expected + ': ' + maxX);
-  if (maxW < minW) reasons.push('quiet did not accumulate to its full width: ' + maxW);
-  const { pre, quiet, closed } = states;
-  if (!pre.length) reasons.push('never sampled the pre-speech state');
-  if (!quiet.length) reasons.push('never sampled the accumulating state');
-  if (!closed.length) reasons.push('never sampled the closed state');
-  for (const s of pre) {
-    if (/closes|结束|building|累计/.test(s.state)) reasons.push('pre-speech narration claims accumulation or closure: ' + s.state);
-    if (!/still going|not started|讲话|还没开始/.test(s.state)) reasons.push('pre-speech narration does not say quiet has not started: ' + s.state);
-    if (s.count && /\/\s*450/.test(s.count) && !/not started|还没开始/.test(s.count)) reasons.push('pre-speech quiet count shown before quiet: ' + s.count);
+  const cases = [[2890, 'speech', 0], [2900, 'quiet', 0], [2910, 'quiet', 10], [3340, 'quiet', 440], [3350, 'closed', 450]];
+  for (const [ms, want, wantQuiet] of cases) {
+    await page.goto(`${base}/voxt/ch/file-transcription/?step=4&clock=${ms}`);
+    await sleep(500);
+    const r = await page.evaluate(readPause);
+    if (r.missing) { reasons.push(`${ms}: no stage`); continue; }
+    if (r.pauseState !== want) reasons.push(`${ms}: state ${r.pauseState} != ${want}`);
+    if (r.quietMs !== wantQuiet) reasons.push(`${ms}: quietMs ${r.quietMs} != ${wantQuiet}`);
+    for (const x of judge(r.pauseState, r.stateText, r.countText, r.quietMs, phone)) reasons.push(`${ms}: ${x}`);
+    const edgeExpected = origin + Math.min(ms, 3350) * pxPerMs;
+    const wExpected = wantQuiet * pxPerMs;
+    if (Math.abs(r.edgeX - edgeExpected) > 0.6) reasons.push(`${ms}: edge ${r.edgeX} != ${edgeExpected}`);
+    if (Math.abs(r.quietW - wExpected) > 0.6) reasons.push(`${ms}: quiet width ${r.quietW} != ${wExpected}`);
   }
-  for (const s of quiet) {
-    if (/closes|结束/.test(s.state)) reasons.push('accumulating narration claims closure: ' + s.state);
-    if (!/building|累计/.test(s.state)) reasons.push('accumulating narration does not say it is building: ' + s.state);
+  for (const [ms, present] of [[3400, false], [3690, false], [3700, true]]) {
+    await page.goto(`${base}/voxt/ch/file-transcription/?step=4&clock=${ms}`);
+    await sleep(500);
+    const r = await page.evaluate(readPause);
+    if (r.cue2Open !== present) reasons.push(`${ms}: cue2Open ${r.cue2Open} want ${present}`);
+    if (!present && r.stageTexts.some((t) => /7\.85/.test(t))) reasons.push(`${ms}: draws a 7.85 s cue-2 end before its speech`);
   }
-  for (const s of closed) {
-    if (!/closes|结束/.test(s.state)) reasons.push('closed narration does not say the cue closed: ' + s.state);
+  await page.goto(`${base}/voxt/ch/file-transcription/?step=4&clock=3700`);
+  await sleep(500);
+  const r3700 = await page.evaluate(readPause);
+  if (r3700.stageTexts.some((t) => /3\.40/.test(t))) reasons.push('Step 4 names the backdated 3.40 s start before Step 5');
+  if (r3700.stageTexts.some((t) => /7\.85/.test(t))) reasons.push('Step 4 draws the 7.85 s end');
+  return reasons;
+}
+
+// The judge itself must reject wrong narration and accept the correct samples.
+function judgeNegativeControls() {
+  const bad = [];
+  const mustReject = [
+    ['closed', '999 ms closes cue 1 at 9.99 s', 'quiet -500 / 450 ms', -500],
+    ['closed', 'quiet is building', 'quiet 450 / 450 ms', 450],
+    ['closed', '450 ms closes cue 1 at 9.99 s', 'quiet 450 / 450 ms', 450],
+    ['quiet', '450 ms closes cue 1 at 3.35 s', 'quiet 5 / 450 ms', 5],
+    ['speech', 'quiet 0 / 450 ms closes cue 1', 'quiet 0 / 450 ms', 0],
+    ['speech', 'quiet is building', '', 0],
+  ];
+  for (const [st, text, count, qm] of mustReject) {
+    if (judge(st, text, count, qm, false).length === 0) bad.push('judge accepted bad sample: ' + st + ' | ' + text + ' | ' + count);
   }
-  return { ok: reasons.length === 0, endXs, maxW, reasons };
+  if (judge('closed', '450 ms closes cue 1 at 3.35 s', 'quiet 450 / 450 ms', 450, false).length) bad.push('judge rejected the correct closed sample');
+  if (judge('quiet', '安静 10 / 450 ms，在累计', 'quiet 10 / 450 ms', 10, false).length) bad.push('judge rejected the correct quiet sample');
+  return bad;
 }
 
 async function shotAt(page, n, target, path) {
@@ -306,10 +396,12 @@ try {
         let logLine;
         if (step.clock) {
           const obs = await sampleBoundary(page, view);
-          ok = obs.ok;
-          if (!ok) failures.push({ step: step.n, view: view.name, entry, reasons: obs.reasons, endXs: obs.endXs, maxW: obs.maxW });
-          report.push({ step: step.n, view: view.name, entry, ok, endXs: obs.endXs, maxW: obs.maxW, reasons: obs.reasons });
-          logLine = `${step.n} ${view.name} ${entry}: ${ok ? 'OK' : 'FAIL'} cueEndXs=${JSON.stringify(obs.endXs)} quietMaxW=${obs.maxW}${obs.reasons.length ? ' reasons=' + JSON.stringify(obs.reasons) : ''}`;
+          const pinned = entry === 'direct' ? await pinnedPause(page, view) : [];
+          ok = obs.ok && pinned.length === 0;
+          if (!obs.ok) failures.push({ step: step.n, view: view.name, entry, reasons: obs.reasons, endXs: obs.endXs, maxW: obs.maxW });
+          if (pinned.length) failures.push({ step: step.n, view: view.name, entry, pinned });
+          report.push({ step: step.n, view: view.name, entry, ok, endXs: obs.endXs, maxW: obs.maxW, reasons: obs.reasons, pinned });
+          logLine = `${step.n} ${view.name} ${entry}: ${ok ? 'OK' : 'FAIL'} cueEndXs=${JSON.stringify(obs.endXs)} quietMaxW=${obs.maxW} pinned=${JSON.stringify(pinned)}${obs.reasons.length ? ' reasons=' + JSON.stringify(obs.reasons) : ''}`;
         } else if (step.scan) {
           const obs = await sampleScan(page, step, axisByView[view.name]);
           const verdict = assessScan(obs);

@@ -159,9 +159,9 @@ The app cuts cues while the PCM arrives. Step 4 covers how a pause ends a cue.
 
 ### On the stage
 
-- The top rules are the time ranges of cue 1 and, once it opens, cue 2: 0.00–3.35 s and 3.40–7.85 s.
+- The top rule is cue 1's range, 0.00–3.35 s. Cue 2 has no fixed end on this step.
 - The waveform is blue for speech and grey for quiet.
-- After cue 1's speech ends at 2.90 s, an orange bar grows with the quiet; at 450 ms it closes cue 1's right edge at 3.35 s, and cue 2 then opens at 3.40 s.
+- After cue 1's speech ends at 2.90 s, an orange bar grows with the quiet; at 450 ms it closes cue 1's right edge at 3.35 s. Cue 2 only opens when its speech arrives at 3.70 s, and its bar is left open on the right; Step 5 explains the 300 ms backdated start at 3.40 s.
 - The two lines below say: the cutter looks at 10 ms slices; the quiet at the end stays with the cue.
 
 ### The end condition and the slice
