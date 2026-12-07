@@ -170,8 +170,9 @@ Public baseline: same as Step 1.
 - This example comes from a public test: ten seconds of sound, a nine-second per-piece limit and a 300 ms pause at 8.5 seconds.
 - The blue region is the last quarter of the nine-second budget, from 6.75 through 9 seconds. Restricting the search to this region prevents a very short first piece.
 - The lower chart shows candidate 100 ms windows at six start times, left to right. Their energy values are a constructed illustration; the 100 ms window and the selection rule are pinned.
-- The scan starts at the limit and steps back, keeping the first window with the lowest energy: a later window of equal energy does not replace it. On the chart the best window starts at `8.7` s; `8.6` s ties at energy 9 but is scanned later, so the tie keeps `8.7`.
+- The scan starts at the limit and steps back, so the windows appear right to left. The first is `8.9` s (energy 26), the best so far; `8.7` s (energy 9) is lower and becomes the new best; `8.6` s ties at 9, but it was scanned later, so the tie keeps `8.7`.
 - The cut is the winning window's middle, `8.7 + 0.1/2 = 8.75` s, inside the 8.5–8.8 s pause. Orange marks the chosen window and the cut.
+- The final phase drops the chart but keeps the chain `best 8.7–8.8 s → cut 8.75 s → 2 pieces` above the two rows.
 - Two pieces result. The remainder starts at the cut, so no sound is copied or lost; both pieces fit the nine-second limit.
 - At the cut the same waveform bars move into two rows: the bars before the cut become piece one and the bars after it become piece two. The dashed line is the one cut both rows share.
 

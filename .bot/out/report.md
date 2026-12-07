@@ -1,3 +1,15 @@
+## 2026-12-07 15:45 PST · lane d · Voxt Ch.4 Step 4 真正实现逐相扫描，终相保留选择链
+
+- **触发**：协调人复核 `fdd90319` 指出 Step 4 的 `scanBest` 是六个候选的全局最优，相位 2 已把 8.7 标成 best，没有从 9 秒上限逐个回扫和“当前最优从 8.9 更新到 8.7”；探针只查“有 best／有 tie／最终 8.7”所以全绿；终相移除整张搜索图、丢了 8.7 窗→8.75 切点的选择链；中文 deep 还有“从上往限回退”的笔误。只改 Ch.4 组件、双语 deep、生成 transcript 与本报告，`.bot/memory/` 未动，Voxt-04 保持开放。
+- **逐相扫描**：新增 `scanOrder`（按 t 降序＝从上限回退）。按相位维护已扫描前缀和 `currentBest`：相位 2 只显示 8.9（能量 26）且它为 best；相位 3 显示 8.9、8.7，`currentBest` 由 8.9 更新为 8.7（能量 9，更低）；相位 4 显示全部六个，8.7 仍是 best，8.6（能量 9）并列但未替换。标签逐相为 `scan 8.9 s → 26 · best so far 8.9 s`、`scan 8.7 s → 9 · lower, new best 8.7 s`、`tie 9=9 · keep the first scanned (8.7–8.8 s) · cut 8.75 s`（中文对应）。
+- **终相选择链**：相位 ≥5 时把顶部标签换成 `BEST 8.7–8.8 s → CUT 8.75 s → 2 PIECES`（中文「最优窗 8.7–8.8 秒 → 切点 8.75 秒 → 2 块」），两行分块仍保留，`transcript/voxt/speech-recognition-routes.md` 终相现在含这条链。
+- **ARIA 与 deep**：Step 4 ARIA 改写为六个候选从上限往回逐扫、8.9 当前最优、8.7 更新、8.6 并列保留 8.7、切点 8.75；双语 deep 第 4 步「图上是什么」按同一顺序写，并加一条「终相去掉搜索图但保留 best→cut→2 pieces 链」；中文表项笔误改为「从上限往回退」。
+- **探针加强**：`.bot/out/voxt04-survivors-audit.mjs` 改为逐相序列断言：相位 2 可见候选必须恰为 `[8.9]` 且 best=8.9、标签含 8.9/26、不得提 8.7；相位 3 必须 `[8.7,8.9]`、best=8.7、标签含 lower/新最优；相位 4 必须六个、恰一个 best=8.7、tie=8.6、标签含 tie/8.75；终相必须出现 `BEST 8.7…CUT 8.75…2 PIECES` 链。断言读可见 `data-probe` 与可见标签文本，不只信 `data-best`。实测 `report.json`：p2 `[(8.9,26,best)]`、p3 `[(8.7,9,best),(8.9,26)]`、p4 六个含 `(8.6,9,tie)` 与 `(8.7,9,best)`。
+- **门与证据**：survivors 审计 English 1440／中文 390 × Steps 1／2／4／7／8 全相位 **`failures=0`、最低 11 CSS px、0 重叠、0 出界**；旧 Steps 3／5 审计 **`failures=0`**。`npm run build` **109 页**；transcript 仅 Step 4 终相改为选择链、README churn 已还原；`readability` 八步 0 问题；`deep-check 4` ok；`zh-check` all clear；`mobile` 英文整章与中文 Steps 2／4／8 的 360／390／430 px 全过；`git diff --check` 干净。
+- **边界与提交**：本会话不能读 PNG，只报 DOM／相位／语义断言与机械门；未运行真实 Voxt、helper、模型或儿童冷读。提交 `[d] Make the Voxt Ch.4 search scan and keep the selection chain`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane d 修 `fdd90319` 复核项：Step 4 改为按相位扫描——p2 只扫 8.9（26）为 best，p3 扫 8.7（9）更新 best，p4 全六个、8.6（9）并列保留 8.7，切点 8.75；终相保留 `BEST 8.7–8.8 s → CUT 8.75 s → 2 PIECES` 链；Step 4 ARIA 与双语 deep 写清扫描、更新、并列和终相链，中文「从上限往回退」笔误已改。探针改为逐相序列断言（不只 data-best），实测 p2=[8.9]、p3=[8.7更新]、p4 六个含 8.6 tie；两种宽度全相位 `failures=0`、旧 3/5 审计 `failures=0`。build 109、transcript／readability／deep-check／zh-check／mobile 全过；未目检 PNG、未跑真实 Voxt，Voxt-04 不自行关闭。
+
 ## 2026-12-07 15:35 PST · lane d · Voxt Ch.4 存活步返工：标题随相位、手机路线、搜索过程与 7→8 身份
 
 - **触发与范围**：协调人对上一提交 `9a403b37` 提出四个内容缺陷，均属 lane d 的 Voxt-04 存活步。只改 Inside Voxt Ch.4 `speech-recognition-routes` 的组件、双语 deep 与生成 transcript，不碰其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。Voxt-04 保持开放，不自行关闭。

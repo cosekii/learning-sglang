@@ -70,8 +70,8 @@
     en: 'The picture builds in order: one live-draft box appears empty; the first Send writes the whole draft Good into the same slot, the second Send replaces that slot with Good mor, the third Send replaces it with Good morning, and Finish replaces the draft with the final text Good morning. in that same box.',
     zh: '画面按顺序形成：先出现一个空的实时草稿框；第 1 次 Send 在同一个位置写入整份草稿 Good；第 2 次 Send 把同一格换成 Good mor；第 3 次 Send 再换成 Good morning；最后 Finish 又把同一格的草稿换成最终文字 Good morning.。',
   }, {
-    en: 'The picture builds in order: the ten-second waveform appears, then the nine-second limit line, then the search window over the last quarter, then the quiet pause where the cut lands; at the cut the same waveform bars split into two rows, piece one before the pause and piece two after it.',
-    zh: '画面按顺序形成：先出现十秒波形，再出现九秒上限线，随后出现最后四分之一的搜索窗，再标出切点所在的安静停顿；在切点处，同一组波形柱分成两行，第 1 块在停顿前，第 2 块在停顿后。',
+    en: 'The picture builds in order: the ten-second waveform appears, then the nine-second limit and the last-quarter search range; six candidate 100 ms windows appear one scan step at a time from the limit backward. The first window, 8.9 s with energy 26, is the best so far; the next, 8.7 s with energy 9, is lower and becomes the new best; 8.6 s ties at 9 but keeps 8.7 because 8.7 was scanned first. The cut lands at 8.75 s inside the pause, and the same waveform bars split into two rows, piece one before the cut and piece two after it.',
+    zh: '画面按顺序形成：先出现十秒波形，再出现九秒上限和最后四分之一的搜索范围；六个候选 100 ms 窗从上限往回逐扫出现。第一个 8.9 秒、能量 26，是当前最优；下一个 8.7 秒、能量 9 更低，成为新最优；8.6 秒也是能量 9，但 8.7 先扫到，所以保留 8.7。切点落在 8.75 秒的停顿里，同一组波形柱分成两行，第 1 块在切点前，第 2 块在切点后。',
   }, {
     en: 'The same two waveform rows from the previous step, split at the same cut, are the two pieces; the first row turns into its text Good in place, then the second row turns into morning. in place; the same two texts then move down into one join bar, where one inserted space joins them into Good morning.',
     zh: '上一步在同一个切点分出的两行波形原样接过来，就是这两块；第一行在原位变成文字 Good，接着第二行在原位变成 morning.；这两份文字一起落进下面的合并条，在它们之间补一个空格，接成 Good morning.。',
@@ -150,7 +150,9 @@
     { t: 6.9, e: 61 }, { t: 7.6, e: 33 }, { t: 8.2, e: 18 },
     { t: 8.6, e: 9 }, { t: 8.7, e: 9 }, { t: 8.9, e: 26 },
   ];
-  const scanBest = [...scanProbes].sort((a, b) => b.t - a.t).reduce((best, p) => (p.e < best.e ? p : best));
+  // Scan order starts at the limit (largest window end) and steps back.
+  const scanOrder = [...scanProbes].sort((a, b) => b.t - a.t);
+  const scanBest = scanOrder.reduce((best, p) => (p.e < best.e ? p : best));
   const cutSeconds = scanBest.t + VOXT_ASR_SPLIT_QUIET_MS / 2000;
   // Steps 4 and 5 share one bar series so the split rows carry over unchanged.
   const ASR_BAR_COUNT = 81;
@@ -306,7 +308,7 @@
       {@const rowB = phone ? 450 : 360}
       <text x={W / 2} y="27" text-anchor="middle" class="title">{t('SPLIT OVERSIZED AUDIO AT A QUIET PLACE', '超长上传 · 在安静处切开')}</text>
       <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('last quarter = the final 1/4 of the 9-second budget', '最后四分之一 = 9 秒上限的最后 1/4')}</text>
-      <text x={W / 2} y="74" text-anchor="middle" class="label">{VOXT_ASR_SPLIT_SECONDS} s {t('RECORDING', '录音')} · {t('LIMIT', '上限')} {VOXT_ASR_SPLIT_MAX_SECONDS} s</text>
+      <text x={W / 2} y="74" text-anchor="middle" class={phase >= 5 ? 'cut' : 'label'}>{phase >= 5 ? t(`BEST 8.7–8.8 s → CUT ${cutSeconds.toFixed(2)} s → 2 PIECES`, `最优窗 8.7–8.8 秒 → 切点 ${cutSeconds.toFixed(2)} 秒 → 2 块`) : `${VOXT_ASR_SPLIT_SECONDS} s ${t('RECORDING', '录音')} · ${t('LIMIT', '上限')} ${VOXT_ASR_SPLIT_MAX_SECONDS} s`}</text>
       {#if phase < 5}
       <line x1={left} y1="133" x2={left + track} y2="133" stroke="var(--line)" />
       {/if}
@@ -327,20 +329,23 @@
       {#if phase >= 2}
       {@const cx0 = phone ? 45 : 95}
       {@const cx1 = phone ? 255 : 625}
+      {@const scanStep = phase >= 4 ? scanOrder.length : phase >= 3 ? 2 : 1}
+      {@const scanned = scanOrder.slice(0, scanStep)}
+      {@const currentBest = scanned.reduce((best, p) => (best === null || p.e < best.e ? p : best), null)}
       <text x={W / 2} y="212" text-anchor="middle" class="label">{t('QUIETEST 100 ms WINDOW · SCAN FROM THE LIMIT', '最安静的 100 ms 窗 · 从上限往回扫')}</text>
       {#each scanProbes as probe, i}
         {@const px = cx0 + (cx1 - cx0) * i / (scanProbes.length - 1)}
         {@const barH = 46 * probe.e / 61}
         {@const top = 282 - barH}
-        {@const isBest = probe === scanBest}
-        {@const isTie = phase >= 3 && probe.e === scanBest.e && probe !== scanBest}
-        {#if phase >= 3 || probe.t >= 8.2}
+        {@const isBest = currentBest !== null && probe === currentBest}
+        {@const isTie = phase >= 4 && currentBest !== null && probe !== currentBest && probe.e === currentBest.e}
+        {#if scanned.includes(probe)}
         <rect data-probe={probe.t} data-e={probe.e} data-best={isBest ? '1' : '0'} data-tie={isTie ? '1' : '0'} x={px - 5} y={top} width="10" height={barH} fill={isBest ? 'var(--gen)' : 'var(--accent-soft)'} stroke={isBest ? 'var(--gen)' : isTie ? 'var(--muted)' : 'var(--accent)'} stroke-dasharray={isTie ? '3 2' : ''} />
         <text x={px} y={top - 5} text-anchor="middle" class="detail">{probe.e}</text>
         <text x={px} y="298" text-anchor="middle" class="detail">{probe.t.toFixed(1)}</text>
         {/if}
       {/each}
-      <text data-best-label={scanBest.t} x={W / 2} y="318" text-anchor="middle" class="detail amber">{phase >= 4 ? t(`tie 9=9 · keep the first scanned (8.7–8.8 s) · cut ${cutSeconds.toFixed(2)} s`, `并列 9=9 · 保留先扫到的 8.7–8.8 秒 · 切在 ${cutSeconds.toFixed(2)} 秒`) : phase >= 3 ? t('8.6 ties at 9 · keep 8.7 (scanned first)', '8.6 也是 9 · 保留先扫到的 8.7') : t('best 8.7 s · energy 9', '最优 8.7 秒 · 能量 9')}</text>
+      <text data-best-label={currentBest ? currentBest.t : ''} x={W / 2} y="318" text-anchor="middle" class="detail amber">{phase >= 4 ? t(`tie 9=9 · keep the first scanned (8.7–8.8 s) · cut ${cutSeconds.toFixed(2)} s`, `并列 9=9 · 保留先扫到的 8.7–8.8 秒 · 切在 ${cutSeconds.toFixed(2)} 秒`) : phase >= 3 ? t('scan 8.7 s → 9 · lower, new best 8.7 s', '扫到 8.7 秒 → 9 · 更低，新最优 8.7 秒') : t('scan 8.9 s → 26 · best so far 8.9 s', '扫到 8.9 秒 → 26 · 当前最优 8.9 秒')}</text>
       {/if}
 
       {#if phase >= 4}
