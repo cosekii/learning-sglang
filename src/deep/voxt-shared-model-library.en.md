@@ -7,7 +7,7 @@
 - Two apps, `VOXT` and a `SISTER APP`, both want the same speech model.
 - The family folder is `Application Support/ActNow/`. It holds `family.json`, the shared `settings.json`, each app's manifest under `apps/`, each app's claim under `models/claims/`, and `models/removed.json`.
 - `settings.json` carries `models.root`, which points at one model folder. When it is set, the apps use that folder together; when it is not, Voxt keeps its own.
-- The model folder uses the Hugging Face layout: `models--<owner>--<name>/` with `blobs/`, `snapshots/<commit>/` and `refs/main`. Both apps point at snapshot `313d8501`.
+- The model folder uses the Hugging Face layout: `models--<owner>--<name>/` with `blobs/`, `snapshots/<commit>/` and `refs/main`. Both apps point at snapshot `a8379a2`.
 - One copy is 2.47 GB; two separate copies would be 4.94 GB.
 
 ### The numbers on the stage
@@ -16,7 +16,7 @@
 |---|---|
 | 2.47 GB | the catalogue job from Ch. 11 Step 3: the model's nine files plus the VAD's two |
 | 4.94 GB | two separate copies, 2 × 2.47 (constructed from the same size) |
-| 313d8501 | the short commit of the pinned Qwen3-ASR 0.6B 4bit snapshot |
+| a8379a2 | the short commit of the pinned Qwen3-ASR 1.7B 8bit snapshot, the 2.47 GB model |
 
 ### In code
 
@@ -32,7 +32,7 @@ If one app already downloaded the snapshot, how does the other one know it may u
 
 ### On the stage
 
-- The model folder already holds snapshot `313d8501`, 2.47 GB, downloaded once; the claims folder holds only the sister app's claim.
+- The model folder already holds snapshot `a8379a2`, 2.47 GB, downloaded once; the claims folder holds only the sister app's claim.
 - Voxt checks the same `repo@commit`, finds it on disk, and downloads `0 B`.
 - Its card says the sister app installed it. Clicking "use directly" writes `voxt.json` with origin `reused`.
 - Removing the Voxt claim leaves the sister claim and the files; the shared files stay.
@@ -55,26 +55,26 @@ So a claim decides whether the model counts as installed. What happens when some
 
 ## Step 3 · Who gets to delete it
 
-> **In one line:** Removing Voxt's claim leaves shared files while another claim holds them; deleting for all apps writes a tombstone into `models/removed.json`, the other app reads it and drops its claim, and only then do the files go.
+> **In one line:** This App drops Voxt's claim and leaves the files while another claim holds them; All Apps drops the claim, deletes the files even while the other app claims them, and then writes a delete note that the other app reads and acts on later.
 
 ### On the stage
 
-- One model, two claims.
-- The left path removes only the Voxt claim: the sister claim keeps the files, so nothing is deleted.
-- The right path writes a delete note into `models/removed.json`; the code calls this note a tombstone. The sister app reads it and drops its claim; with no claim left, the files are removed and the card offers a new download.
-- The failure strip: if the sister app is downloading the model and holds its repo lock, the delete fails at once with `BusyError`, and the claim and files are unchanged.
+- `START` shows the shared state: both claims, files 2.47 GB.
+- The left card is `THIS APP · KEEP THE FILES`: Voxt drops its claim; the sister claim still wants the model, so the files stay and nothing is deleted.
+- The right card is `ALL APPS · DELETE THE FILES`, in order: Voxt drops its claim; the files are deleted even in use; a delete note goes into `models/removed.json`; the sister app reads it later and drops its claim.
+- The failure strip: if the sister app is downloading the model and holds its repo lock, the delete fails at once with `BusyError`; the claim is restored and the files are unchanged.
 
 ### The numbers on the stage
 
 | Value | Meaning |
 |---|---|
-| two scopes | This App removes this app's claim; All Apps removes the files even in use |
-| one tombstone | `models/removed.json` records a deletion for the other apps |
+| two scopes | This App removes this app's claim; All Apps deletes the files even in use |
 | 2.47 GB | the files that stay or go, depending on the scope |
+| one delete note | `models/removed.json` records the deletion for the other apps |
 
 ### In code
 
-`Manager.Decide` answers whether other apps claim or load the model before the dialog is shown (`Voxt/internal/models/claims.go:25-35`; `Voxt/docs/behavior.md:68`). `Manager.Delete` takes a scope: with This App it removes Voxt's claim and lets the store delete the files only when no other claim or loaded model needs them; with All Apps it deletes the files even when another app uses them and writes a tombstone (`claims.go:38-55`; `Voxt/docs/behavior.md:45,68`). Other apps apply tombstones on their next refresh (`Voxt/internal/models/manager.go:197-211`; `Voxt/docs/behavior.md:71`), so the sister card becomes "download again". A repo lock held by another app that is downloading the model returns a `*fammodels.BusyError`; `Busy` recovers that app's bundle id, and nothing is removed (`claims.go:36-38,328-336`; `Voxt/docs/behavior.md:45`). The stage's sister app and the 2.47 GB are constructed; the scopes, the tombstone and the failure are real.
+`Store.Delete` follows spec §7.6 step 1 (`actnowkit@v0.9.1/models/decide.go:185-241`): Voxt's claim goes first; an exclusive repo lock is taken without waiting; with This App and another app still using the model it returns and leaves the files; otherwise `DeleteSnapshot` removes the files; only then, with All Apps and other users present, `AddTombstone` writes the note (`decide.go:228,234-238`). A repo lock held by another app that is downloading the model returns a `*fammodels.BusyError`, and the claim is restored (`Voxt/internal/models/claims.go:36-38,328-336`; `Voxt/docs/behavior.md:45,68`). The other app applies the tombstone on its next refresh (`actnowkit@v0.9.1/models/removed.go:119-142`; `Voxt/internal/models/manager.go:197-211`), so it drops its claim later (`Voxt/docs/behavior.md:71`). The stage's sister app, 2.47 GB and file count are constructed; the order, the scopes, the note and the failure are real.
 
 ### Next
 
@@ -113,14 +113,15 @@ Memory is one shared resource. The clipboard is the other one.
 
 ## Step 5 · One clipboard, two apps
 
-> **In one line:** Each app writes a paste flag while it uses the clipboard; another app waits at most 500 ms for that flag to clear, then pastes anyway, so two voice apps never overwrite each other's clipboard and neither one hangs.
+> **In one line:** Each app writes a paste flag while it uses the clipboard; another app waits at most 500 ms for that flag, then pastes anyway, so a paste never waits longer than 500 ms and two pastes can overlap after that.
 
 ### On the stage
 
 - Two runtime files, one per app.
 - The sister app is pasting, so its `pasting` is `true`; Voxt waits.
-- The sister clears its flag. Voxt sets its own `pasting: true`, writes the clipboard, sends ⌘V, restores the clipboard, then clears the flag.
-- The rule under the bar: wait at most 500 ms, then paste anyway.
+- If the sister clears its flag in time, Voxt sets its own `pasting: true`, writes the clipboard, sends ⌘V, restores the clipboard, then clears the flag.
+- The red line states the timeout branch: at 500 ms Voxt pastes anyway, even if the sister flag is still `true`.
+- The status line is derived from the same phase state, so it never says "voxt pasting" after both flags are false.
 
 ### The numbers on the stage
 
@@ -132,7 +133,7 @@ Memory is one shared resource. The clipboard is the other one.
 
 ### In code
 
-`Runtime.Paste` calls `famruntime.WaitPasting` with the family dir and bundle id, sets `pasting` to true and writes the runtime file, runs the paste function, then clears the flag and writes again (`Voxt/internal/actnow/runtime.go:240-254`). The paste function is the usual route: write the clipboard, send ⌘V, and restore the clipboard when `textio.paste` returns; the wait is 500 ms and then the paste proceeds even if the other app is still pasting (`Voxt/docs/behavior.md:76`). The runtime file is the channel: the other app reads it and waits in turn (`Voxt/docs/architecture.md:247`). The stage's sister app and the timeline positions are constructed; the flag, the 500 ms bound and the three clipboard steps are real.
+`Runtime.Paste` calls `famruntime.WaitPasting` with the family dir and bundle id, sets `pasting` to true and writes the runtime file, runs the paste function, then clears the flag and writes again (`Voxt/internal/actnow/runtime.go:240-254`). `WaitPasting` polls every 20 ms and returns `false` at `PasteWait` = 500 ms while the other flag is still set (`actnowkit@v0.9.1/runtime/runtime.go:259-286`); `Paste` ignores that answer and pastes anyway, so two pastes can overlap after the timeout. The paste function is the usual route: write the clipboard, send ⌘V, and restore the clipboard when `textio.paste` returns (`Voxt/docs/behavior.md:76`). The stage's sister app and timeline are constructed; the flag, the 500 ms bound and the three clipboard steps are real.
 
 ### Not on the stage
 

@@ -978,4 +978,5 @@ export const VOXT_FAMILY_AFTER_GB = VOXT_FAMILY_BEFORE_GB - VOXT_FAMILY_OWN_IDLE
 export const VOXT_FAMILY_IDLE_UNLOAD_S = 60;
 export const VOXT_FAMILY_ASK_WAIT_S = 1; // famruntime.RequestMemory then a short wait
 export const VOXT_FAMILY_PASTE_WAIT_MS = 500;
-export const VOXT_FAMILY_MODEL_COMMIT = '313d8501'; // the catalogue's pinned Qwen3-ASR 0.6B 4bit snapshot
+export const VOXT_FAMILY_MODEL_COMMIT = VOXT_MODEL_COMMIT.slice(0, 7); // a8379a2: the pinned Qwen3-ASR 1.7B 8bit snapshot
+export const VOXT_FAMILY_MODEL_NAME = 'Qwen3-ASR-1.7B-8bit'; // the model whose nine files make the 2.47 GB job

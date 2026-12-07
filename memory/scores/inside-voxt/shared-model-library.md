@@ -12,9 +12,9 @@
 |---|---|---|---|---|---|---|
 | 1 | 一个语音模型 2.47 GB；两个应用共用一份，盘上只放一份，不是两份。 | 10/10 | 2/2 | unrun | 0 | 2026-12-07 |
 | 2 | 认领条写着「我要用」；别人下过的同一个版本，第二个应用写张纸条就行，不用再下。 | 10/10 | 2/2 | unrun | 0 | 2026-12-07 |
-| 3 | 只去掉自己的认领，文件别人还要就留着；所有应用一起删，写墓碑让别人也知道，最后才删文件。 | 10/10 | 2/2 | unrun | 0 | 2026-12-07 |
+| 3 | 只删本应用：去掉认领，文件别人还要就留着；所有应用一起删：先去认领，别人还用也删文件，再写删除条让别人下次也知道。 | 10/10 | 2/2 | unrun | 0 | 2026-12-07 |
 | 4 | 一个应用最多用内存的 60%，还要减掉别人占的；不够先卸自己闲着的模型。 | 10/10 | 2/2 | unrun | 0 | 2026-12-07 |
-| 5 | 两个应用共用一个剪贴板，每个粘贴时打标记，另一个最多等 500 毫秒。 | 10/10 | 2/2 | unrun | 0 | 2026-12-07 |
+| 5 | 两个应用共用一个剪贴板，每个粘贴时打标记，另一个最多等 500 毫秒；等不到就照样粘，超时后两次可能重叠。 | 10/10 | 2/2 | unrun | 0 | 2026-12-07 |
 
 ## 原 12 项（0 / 1 / 2）
 
@@ -41,14 +41,14 @@
 ## 机制与抽屉证据（EVAL §6）
 
 - `.bot/out/shared-model-library-audit.mjs`：英桌面／中桌面／中文 390 × 五步 × direct／previous（第 1 步只有直开）= **27 组、135 个阶段状态**。逐相断言：
-  - Step 1：`family` 只在相 1 起出现，`library` 只在相 3 起出现，`models.root` 在相 2 起出现，相 4 有「both point at 313d8501」。
+  - Step 1：`family` 只在相 1 起出现，`library` 只在相 3 起出现，`models.root` 在相 2 起出现，相 4 有「both point at a8379a2」，并同时出现模型名 `Qwen3-ASR-1.7B-8bit`、`a8379a2` 和 `2.47`。
   - Step 2：`sister` 认领全程在；`voxt` 认领相 3 出现为 `claimed`、相 4 变 `gone`；相 2 起有 `download 0 B`；相 4 有 `files stay`。
-  - Step 3：两条路径都在；相 1 起 `files stay`，相 2 起 `delete note`，相 3 起 `reads it`，相 4 起 `files removed`；`BusyError` 在相 1 起出现。
+  - Step 3：左边只删本应用，相 1 起 `files stay`、`nothing deleted`；右边所有应用一起删，相 2 起去认领，相 3 起同时出现 `delete files, even in use` 和 `delete note`，相 4 起才出现 `sister reads it`；`BusyError` 在相 1 起出现。审计读 `data-path`／`data-this-claim`／`data-all-claim`／`data-all-files`／`data-all-note`／`data-all-sister`，断言顺序不能在相 3 之前出现 `sister dropped`。
   - Step 4：相 1 起有 `7.47`，相 2 起有 `1.20`，相 3 起有 `6.27`，相 4 起有 `load anyway`。
-  - Step 5：`sister` 标记相 0 为 `true`、相 1 起 `false`；`voxt` 标记只在相 2–3 为 `true`；相 3 起有恢复剪贴板，全程有 `500`。
+  - Step 5：`sister` 标记相 0 为 `true`、相 1 起 `false`；`voxt` 标记只在相 2–3 为 `true`，相 4 两个都 `false`；`data-status` 相 0–4 依次为 `sister-pasting／sister-done／voxt-pasting／voxt-pasting／both-done`，相 4 不得再出现「voxt pasting」；相 3 起有恢复剪贴板，全程有 `500`。
   - 每相还检查文字不出 SVG 边界、可见文字两两不重叠；`failures=[]`。
 - **抽屉矩阵**：五步 × 八种视口（英中 × 1440/430/390/360）= **40 个 drawer 状态**，`aria-expanded=true`、面板存在、焦点进入、`.deep-body` 与页面横溢均 0、桌面 caption ≤3 行、Escape 关闭并把焦点还给按钮；`failures=[]`。
-- **负控**：`family` 提前、`library` 缺失、`voxt` 认领提前、没有 `0 B`、没有删除条、没有 `6.27`、`sister` 标记提前为 false——七项都按预期报错。
+- **负控**：`family` 提前、`library` 缺失、`voxt` 认领提前、没有 `0 B`、没有删除条、没有 `6.27`、`sister` 标记提前为 false——七项都按预期报错；另加一项：相 4 仍写 `voxt-pasting` 必须报错。
 
 ## 硬门（临时 `ready: true` 树）
 
@@ -62,5 +62,5 @@
 
 ## 来源与边界
 
-- 公开基线 `sglang-omni origin/main@4c9e486a1d`：`Voxt/internal/actnow/actnow.go:89-92`；`manifest.go:1-5,108-117`；`library.go:1-5`；`shared.go:15-21`；`runtime.go:1-13,122-135,202-254,256-297`；`Voxt/internal/models/claims.go:25-78,262-283,328-336`；`manager.go:197-211`；`Voxt/docs/behavior.md:43-45,66-68,71,74,76`；`Voxt/docs/architecture.md:247,345-346`。
-- 构造：16 GB 的 Mac、同系列应用的名字、2.5 GB 和 1.2 GB 的已加载／闲着模型、时间线位置。真实：小队文件名、`models.root`、HF 布局、认领与来源、两种删除范围、墓碑、`BusyError`、60% 上限、60 秒闲着、等 1 秒、500 毫秒粘贴等待、2.47 GB 模型大小。
+- 公开基线 `sglang-omni origin/main@4c9e486a1d`：`Voxt/internal/actnow/actnow.go:89-92`；`manifest.go:1-5,108-117`；`library.go:1-5`；`shared.go:15-21`；`runtime.go:1-13,122-135,202-254,256-297`；`Voxt/internal/models/claims.go:25-78,262-283,328-336`；`manager.go:197-211`；`actnowkit@v0.9.1/models/decide.go:185-241`；`actnowkit@v0.9.1/models/removed.go:119-142`；`actnowkit@v0.9.1/runtime/runtime.go:259-286`；`Voxt/docs/behavior.md:43-45,66-68,71,74,76`；`Voxt/docs/architecture.md:247,345-346`。
+- 构造：16 GB 的 Mac、同系列应用的名字、2.5 GB 和 1.2 GB 的已加载／没在用模型、时间线位置。真实：小队文件名、`models.root`、HF 布局、认领与来源（`reused`／`migrated`）、两种删除范围与“先删文件再写删除条”的顺序、墓碑、`BusyError` 恢复认领、60% 上限、60 秒没在用、等 1 秒、500 毫秒粘贴等待、2.47 GB 模型大小。模型身份：`Qwen3-ASR-1.7B-8bit`、`a8379a2`（由 `VOXT_MODEL_COMMIT.slice(0, 7)` 派生）。

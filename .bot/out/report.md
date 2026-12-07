@@ -10461,3 +10461,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **跟进**：把舞台和 caption 的 `tombstone` 改成大白话 `deletion note`（deep 才点明代码里叫墓碑），`idle model` 改成 `unused model`；重跑 transcript／readability（5 步 0 problem）、mobile（三宽度＋中文逐步全过）和审计（27 组、40 抽屉、0 失败、七项负控有效）。
 
 **本轮总结（≤5 行）**：lane d 新增 Voxt 附录 Ch.32「几个应用共用的模型库」：一个小队文件夹、认领条说谁要用、别人下过的不再下、只删本应用 vs 所有应用删并留删除条、60% 内存上限＋60 秒没在用先卸、500 毫秒剪贴板等待。开放 Voxt finding 都已有所推修复，Ch.25／27／28／31 在等复审，按方向取 fallback 的新 substantive 单元。build 104 页、transcript 5 步 0 flag、deep／zh／readability／mobile 全过；审计 135 阶段＋40 抽屉、0 失败、七项负控有效。`ready:false`，视觉与 #4／#5 留复审；未跑真实 Voxt／模型／全站回归。
+
+## 2026-12-07 · lane d · Ch.32 复审整改：删除顺序、模型身份、粘贴终态
+
+- **复审 1（删除顺序）**：按 pinned `actnowkit@v0.9.1/models/decide.go:185-241`（`DeleteSnapshot` 在 `:228`、`AddTombstone` 在 `:234-238`）和 `removed.go:119-142` 改成：先去本应用认领 → 锁 / Decide（This App 且别人还在用就返回，文件留着）→ 删文件 → All Apps 再写删除条 → 别的应用下次刷新读到才去掉认领。`docs/behavior.md` §3.21“删文件、写墓碑”与之一致。Step 3 改成 `START` 共用状态＋两张独立路径卡（THIS APP 保留文件、ALL APPS 删文件），删掉原先共享的 `claims: sister ✓` 与 `no claims` 同屏矛盾；caption／ARIA／双语 deep 同步。
+- **复审 2（模型身份）**：`VOXT_FAMILY_MODEL_COMMIT` 改为 `VOXT_MODEL_COMMIT.slice(0, 7)` = `a8379a2`，新增 `VOXT_FAMILY_MODEL_NAME = 'Qwen3-ASR-1.7B-8bit'`；Step 1／2 的 commit、Stage 1 的模型名、双语 deep 和 MDX 全部改成 1.7B 8bit + 2.47 GB；审计加一条断言，相 4 必须同时出现模型名、`a8379a2` 和 `2.47`，负控用 `313d8501` 混搭时失败。
+- **复审 3（Step 5 终态与超时）**：状态行改由 `pasteStage` 派生（`sister-pasting／sister-done／voxt-pasting／both-done`），相 4 两个标记都 false 时只显示 `both done`；台上加红线“满 500 毫秒照样粘，即使同系列还是 true”；ARIA 和双语 deep 删掉“永不打断／永不覆盖”的绝对保证，改成 500 毫秒后可能重叠。审计新增 `data-status` 逐相断言和相 4 终态断言，负控“相 4 仍写 voxt-pasting”必须失败。
+- **复审 4（未完成项）**：仍保持 `ready:false`；#4／#5 与视觉 R6 仍 **unrun**，本模型不能读图，不声称视觉通过，等有图像能力的复审。机械门全部在最终内容上重跑。
+- **评估**：build **104 页**；transcript 5 步 0 flag；readability 5 步 0 problem；deep／zh ok；英中三宽度与中文逐步 mobile 全过；审计 **27 组、135 阶段、40 抽屉、0 失败**，九项负控全部按预期报错（含删除顺序、混合模型身份、终态状态）。
+- **清理**：dev server（4388）停止；审计 Chrome 在 `finally` 关闭。
+
+**整改总结（≤5 行）**：按复审修 1–3：Step 3 改成先删文件再写删除条、别的应用下次读到才去认领，并用两张独立路径卡消掉同屏矛盾；把 2.47 GB 统一到 `Qwen3-ASR-1.7B-8bit／a8379a2`，审计用模型名＋commit＋大小三合一断言防混搭；Step 5 状态行由相位派生，终态只显示 `both done`，并明确 500 毫秒超时后可能重叠。机械门重跑全过，审计 135 阶段＋40 抽屉、0 失败、九项负控有效。`ready:false` 不变，视觉 R6 与 #4／#5 仍留给能读图的复审；未跑真实 Voxt／模型／全站回归。
