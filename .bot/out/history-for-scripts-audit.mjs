@@ -1,6 +1,7 @@
 // Scripts reading the history (Voxt Ch. 33): mechanism state, layout, and the deep drawer.
 // Views: English desktop, Chinese desktop, Chinese 390 phone. Entries: ?step=N and previous→ArrowRight.
-import { mkdirSync, writeFileSync } from 'node:fs';
+// Step 4 must transform one record slot from JSONL to Markdown; the probe compares visible text.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
 const base = (process.env.BASE || 'http://127.0.0.1:4388/learning-sglang').replace(/\/$/, '');
@@ -41,6 +42,9 @@ const readState = `(() => {
     if (w > 0.4 && h > 0.4) overlaps.push({ a: boxes[i].txt, b: boxes[j].txt, w: +w.toFixed(2), h: +h.toFixed(2) });
   }
   const attr = (sel, name) => svg.querySelector(sel)?.getAttribute(name) ?? null;
+  const rec = svg.querySelector('[data-record]');
+  const recordMode = rec?.getAttribute('data-record-mode') ?? null;
+  const recordText = rec ? [...rec.querySelectorAll('text')].filter(visible).map((el) => el.textContent.trim()).join(' | ') : '';
   const jsonCard = svg.querySelector('[data-json]');
   let jsonKeys = null, jsonOk = false, shownKeys = null, shownOk = false, jsonEqual = false;
   if (jsonCard) {
@@ -70,11 +74,9 @@ const readState = `(() => {
     other: attr('[data-other]', 'data-other'),
     bracket: attr('[data-bracket]', 'data-bracket'),
     status: attr('[data-status]', 'data-status'),
-    format: attr('[data-format]', 'data-format'),
     log: attr('[data-log]', 'data-log'),
     notice: attr('[data-notice]', 'data-notice'),
-    jsonl: svg.textContent.includes('{"id":') || svg.textContent.includes('{"kind":"rewrite"'),
-    md: svg.textContent.includes('## 2026-11-08'),
+    recordMode, recordText,
     jsonKeys, jsonOk, shownKeys, shownOk, jsonEqual,
     minFont: Number.isFinite(minFont) ? minFont : null,
   };
@@ -86,7 +88,6 @@ function mechanismFail(step, phase, st) {
   if (step === 1) {
     const wantGate = phase >= 1 ? 'on' : 'off';
     if (st.gate !== wantGate) out.push(`gate ${st.gate} != ${wantGate}`);
-    const wantSocket = phase >= 2 ? 'present' : 'none';
     if (phase >= 2 ? st.socket !== 'present' : st.socket !== null) out.push(`socket at ${phase}: ${st.socket}`);
     const wantCommand = phase >= 3 ? 'rows' : 'exit3';
     if (st.command !== wantCommand) out.push(`command ${st.command} != ${wantCommand}`);
@@ -107,8 +108,6 @@ function mechanismFail(step, phase, st) {
     if (!has('non-sandboxed') && !has('非沙盒')) out.push('non-sandboxed qualifier missing');
   }
   if (step === 3) {
-    if (!has('status needs no range') && !has('status 不用范围')) out.push('status no-range scope missing');
-    if (has('command needs --day') || has('命令必须给')) out.push('range requirement overgeneralized');
     if (phase === 0 && st.bracket) out.push('a bracket before any range');
     if (phase >= 1 && !st.lines.some((l) => l.includes('--since 2026-11-01'))) out.push('since bracket missing');
     if (phase >= 3 && !st.lines.some((l) => l.includes('--day 2026-11-08'))) out.push('day bracket missing');
@@ -116,37 +115,53 @@ function mechanismFail(step, phase, st) {
     if (phase >= 3 && !has('1 row') && !has('1 条')) out.push('1 row missing');
     const wantStatus = phase >= 4 ? 'shown' : null;
     if (st.status !== wantStatus) out.push(`status ${st.status} != ${wantStatus}`);
+    if (!has('status needs no range') && !has('status 不用范围')) out.push('status no-range scope missing');
+    if (has('command needs --day') || has('命令必须给')) out.push('range requirement overgeneralized');
   }
   if (step === 4) {
-    const wantFormat = phase >= 2 ? 'md' : phase >= 1 ? 'jsonl' : 'none';
-    if (st.format !== wantFormat) out.push(`format ${st.format} != ${wantFormat}`);
-    if (!st.jsonl) out.push('jsonl object missing');
-    if (!st.md) out.push('markdown row missing');
-    for (const k of ['id', 'created_at', 'kind', 'text', 'heard']) {
-      if (!(st.jsonKeys || []).includes(k)) out.push(`json missing ${k}`);
-      if (!(st.shownKeys || []).includes(k)) out.push(`displayed json missing ${k}`);
+    const wantMode = phase >= 2 ? 'md' : phase >= 1 ? 'json' : 'entry';
+    if (st.recordMode !== wantMode) out.push(`record mode ${st.recordMode} != ${wantMode}`);
+    if (phase === 0) {
+      if (!st.recordText.includes('Nov 8') && !st.recordText.includes('11-08')) out.push('entry summary missing');
+      if (st.recordText.includes('{"id')) out.push('json shown before phase 1');
+      if (st.recordText.includes('## 2026')) out.push('markdown shown before phase 2');
     }
-    if (!st.jsonOk) out.push('json does not parse');
-    if (!st.shownOk) out.push('displayed json does not parse');
-    if (!st.jsonEqual) out.push('visible json differs from data-json');
-    if (has('same fields') || has('同样的字段')) out.push('markdown claims the full field set');
-    const projection = (has('same entry') && has('time, app')) || (has('同一条记录') && has('只留时间'));
-    if (phase >= 2 && !projection) out.push('markdown projection note missing');
+    if (phase === 1) {
+      if (!st.recordText.includes('{"id')) out.push('json missing at phase 1');
+      if (st.recordText.includes('## 2026')) out.push('markdown at phase 1');
+      for (const k of ['id', 'created_at', 'kind', 'text', 'heard']) {
+        if (!(st.jsonKeys || []).includes(k)) out.push(`json missing ${k}`);
+        if (!(st.shownKeys || []).includes(k)) out.push(`displayed json missing ${k}`);
+      }
+      if (!st.jsonOk) out.push('json does not parse');
+      if (!st.shownOk) out.push('displayed json does not parse');
+      if (!st.jsonEqual) out.push('visible json differs from data-json');
+    }
+    if (phase >= 2) {
+      if (!st.recordText.includes('## 2026')) out.push('markdown missing');
+      if (st.recordText.includes('{"id')) out.push('json still shown after the switch');
+      if (has('same fields') || has('同样的字段')) out.push('markdown claims the full field set');
+      const projection = (has('same entry') && has('time, app')) || (has('同一条记录') && has('只留时间'));
+      if (!projection) out.push('markdown projection note missing');
+      if (!has('embedded newline') && !has('文字里的换行')) out.push('newline wording missing');
+      if (has('wraps with two spaces') || has('换行时缩进')) out.push('markdown wrapping claim is inaccurate');
+    }
+    if (phase >= 3 && !has('always:') && !has('一直有')) out.push('field rules missing');
     if (phase >= 4 && !has('finished only') && !has('只列做完')) out.push('finished-only note missing');
-    if (phase >= 2 && !has('embedded newline') && !has('文字里的换行')) out.push('newline wording missing');
-    if (has('wraps with two spaces') || has('换行时缩进')) out.push('markdown wrapping claim is inaccurate');
   }
   if (step === 5) {
+    if (!has('ACCEPTED') && !has('被接受')) out.push('accepted-request scope missing');
     const wantLog = phase >= 3 ? 'written' : null;
     if (phase >= 3 ? st.log !== 'written' : st.log !== null) out.push(`log at ${phase}: ${st.log}`);
     const wantNotice = phase >= 4 ? 'sent' : null;
     if (phase >= 4 ? st.notice !== 'sent' : st.notice !== null) out.push(`notice at ${phase}: ${st.notice}`);
     if (!has('500')) out.push('500 page size missing');
     if (!has('30')) out.push('30 s missing');
-    if (phase >= 3 && !has('ACCEPTED') && !has('被接受')) out.push('accepted-request scope missing');
   }
   return out;
 }
+
+const recordChanged = (a, b) => !!(a && b && a.recordText !== b.recordText);
 
 const browser = await launch({ width: 1440, height: 900 });
 const runs = [];
@@ -192,6 +207,11 @@ try {
           fails.push(...mechanismFail(n, st.phase, st).map((f) => `p${st.phase}: ${f}`));
           if (st.outside.length) fails.push(`p${st.phase}: text outside ${JSON.stringify(st.outside)}`);
           if (st.overlaps.length) fails.push(`p${st.phase}: overlap ${JSON.stringify(st.overlaps)}`);
+        }
+        if (n === 4) {
+          const p1 = states.find((s) => s.phase === 1);
+          const p2 = states.find((s) => s.phase === 2);
+          if (!recordChanged(p1, p2)) fails.push('visible record did not change from JSONL to Markdown');
         }
         runs.push({ view: view.name, entry, step: n, phases: states.map((s) => s.phase), fails });
       }
@@ -263,31 +283,70 @@ try {
 }
 
 const fullKeys = ['id', 'created_at', 'kind', 'text', 'heard', 'app', 'instruction'];
-const baseState = (over) => ({ gate: 'off', socket: null, command: 'exit3', direct: 'idle', other: 'idle', bracket: null, status: null, format: 'none', log: null, notice: null, jsonl: true, md: true, jsonKeys: fullKeys, jsonOk: true, shownKeys: fullKeys, shownOk: true, jsonEqual: true, lines: [], ...over });
-const negativeControls = {
-  gateEarly: mechanismFail(1, 0, baseState({ gate: 'on' })),
-  socketEarly: mechanismFail(1, 1, baseState({ gate: 'on', socket: 'present' })),
-  directEarly: mechanismFail(2, 1, baseState({ direct: 'read' })),
-  bracketEarly: mechanismFail(3, 0, baseState({ bracket: 'since' })),
-  statusEarly: mechanismFail(3, 3, baseState({ bracket: 'since', status: 'shown' })),
-  logEarly: mechanismFail(5, 2, baseState({ log: 'written' })),
-  noticeEarly: mechanismFail(5, 3, baseState({ log: 'written', notice: 'sent' })),
-  phoneLogging: mechanismFail(2, 2, baseState({ direct: 'read', lines: ['on or off, a log line'] })),
-  missingJsonKey: mechanismFail(4, 0, baseState({ format: 'jsonl', jsonKeys: ['kind', 'text', 'heard'], shownKeys: ['kind', 'text', 'heard'], lines: ['same entry', 'time, app'] })),
-  markdownFullFields: mechanismFail(4, 2, baseState({ format: 'jsonl', lines: ['same row, same fields'] })),
-  markdownNever: mechanismFail(4, 4, baseState({ format: 'jsonl', lines: ['same entry', 'time, app'] })),
-  jsonMismatch: mechanismFail(4, 0, baseState({ jsonEqual: false })),
-  rangeOvergeneralized: mechanismFail(3, 0, baseState({ lines: ['The command needs --day or --since'] })),
-  sandboxOmitted: mechanismFail(2, 2, baseState({ direct: 'read', lines: ['any program running as you'] })),
-  wrapClaim: mechanismFail(4, 2, baseState({ format: 'md', lines: ['a long text wraps with two spaces'] })),
+const baseState = (over) => ({ gate: 'off', socket: null, command: 'exit3', direct: 'idle', other: 'idle', bracket: null, status: null, log: null, notice: null, recordMode: null, recordText: '', jsonKeys: null, jsonOk: false, shownKeys: null, shownOk: false, jsonEqual: false, lines: [], ...over });
+const valid = {
+  '1/0': { gate: 'off', socket: null, command: 'exit3', lines: ['exit 3'] },
+  '1/1': { gate: 'on', socket: null, command: 'exit3', lines: ['exit 3'] },
+  '2/1': { direct: 'idle', other: 'idle', lines: ['any non-sandboxed program running as you'] },
+  '2/2': { direct: 'read', other: 'idle', lines: ['any non-sandboxed program running as you', 'not logged'] },
+  '3/0': { bracket: null, status: null, lines: ['export refuses with exit 2 · status needs no range'] },
+  '3/3': { bracket: 'since', status: null, lines: ['--since 2026-11-01', '--day 2026-11-08', '2 rows', '1 row', 'status needs no range'] },
+  '4/0': { recordMode: 'entry', recordText: 'ONE FINISHED ENTRY | Nov 8 14:37 · Notes · rewrite', lines: ['ONE FINISHED ENTRY'] },
+  '4/1': { recordMode: 'json', recordText: 'JSONL (DEFAULT) | {"id":"x","created_at":"y"', jsonKeys: fullKeys, jsonOk: true, shownKeys: fullKeys, shownOk: true, jsonEqual: true, lines: ['one object per line'] },
+  '4/2': { recordMode: 'md', recordText: 'MARKDOWN | ## 2026-11-08 | - 14:37', lines: ['same entry; Markdown keeps time, app, text', 'an embedded newline gets two spaces'] },
+  '5/2': { log: null, notice: null, lines: ['EACH ACCEPTED EXPORT IS RECORDED', '500', '30'] },
+  '5/3': { log: 'written', notice: null, lines: ['EACH ACCEPTED EXPORT IS RECORDED', '500', '30', '4 LOG LINE · ACCEPTED'] },
 };
+const V = (key) => baseState(valid[key]);
+const baseControls = {};
+for (const [key, state] of Object.entries(valid)) {
+  const [step, phase] = key.split('/').map(Number);
+  baseControls[key] = mechanismFail(step, phase, baseState(state));
+}
+const baseStatesClean = Object.values(baseControls).every((f) => f.length === 0);
+
+const negativeControls = {};
+negativeControls.gateEarly = mechanismFail(1, 0, { ...V('1/0'), gate: 'on' });
+negativeControls.socketEarly = mechanismFail(1, 1, { ...V('1/1'), socket: 'present' });
+negativeControls.directEarly = mechanismFail(2, 1, { ...V('2/1'), direct: 'read' });
+negativeControls.phoneLogging = mechanismFail(2, 2, { ...V('2/2'), lines: [...V('2/2').lines, 'on or off, a log line'] });
+negativeControls.sandboxOmitted = mechanismFail(2, 2, { ...V('2/2'), lines: ['not logged'] });
+negativeControls.bracketEarly = mechanismFail(3, 0, { ...V('3/0'), bracket: 'since' });
+negativeControls.statusEarly = mechanismFail(3, 3, { ...V('3/3'), status: 'shown' });
+negativeControls.rangeOvergeneralized = mechanismFail(3, 0, { ...V('3/0'), lines: [...V('3/0').lines, 'The command needs --day or --since'] });
+negativeControls.missingJsonKey = mechanismFail(4, 1, { ...V('4/1'), jsonKeys: ['kind', 'text', 'heard'], shownKeys: ['kind', 'text', 'heard'] });
+negativeControls.jsonMismatch = mechanismFail(4, 1, { ...V('4/1'), jsonEqual: false });
+negativeControls.markdownNever = mechanismFail(4, 2, { ...V('4/2'), recordMode: 'json', recordText: 'JSONL (DEFAULT) | {"id":"x"' });
+negativeControls.markdownFullFields = mechanismFail(4, 2, { ...V('4/2'), lines: [...V('4/2').lines, 'same row, same fields'] });
+negativeControls.wrapClaim = mechanismFail(4, 2, { ...V('4/2'), lines: ['same entry; Markdown keeps time, app, text', 'a long text wraps with two spaces'] });
+negativeControls.logEarly = mechanismFail(5, 2, { ...V('5/2'), log: 'written' });
+negativeControls.noticeEarly = mechanismFail(5, 3, { ...V('5/3'), notice: 'sent' });
+negativeControls.unqualifiedTitle = mechanismFail(5, 2, { ...V('5/2'), lines: ['EACH EXPORT IS RECORDED', '500', '30'] });
+negativeControls.sameRecord = recordChanged({ recordText: 'a' }, { recordText: 'a' }) ? [] : ['record did not change'];
 const controlOk = Object.values(negativeControls).every((v) => v.length > 0);
+
+const staticFails = [];
+try {
+  const hook = readFileSync('src/voxt/chapters.ts', 'utf8');
+  if (!hook.includes('each accepted export or status through its socket is logged')) staticFails.push('chapter hook not scoped to accepted requests');
+  if (/each export or status through its socket is logged/.test(hook)) staticFails.push('chapter hook still unqualified');
+  const den = readFileSync('src/deep/voxt-history-for-scripts.en.md', 'utf8');
+  if (den.includes('each export or status through it is logged')) staticFails.push('en deep still unqualified in Step 2');
+  if (den.includes('## Step 5 · Each export leaves a record')) staticFails.push('en deep heading still unqualified');
+  const dzh = readFileSync('src/deep/voxt-history-for-scripts.zh.md', 'utf8');
+  if (dzh.includes('每次导出或 status 都记录')) staticFails.push('zh deep still unqualified in Step 2');
+  if (dzh.includes('## Step 5 · 每次导出都记录')) staticFails.push('zh deep heading still unqualified');
+} catch (e) {
+  staticFails.push(`static read failed: ${e.message}`);
+}
 
 const failures = [
   ...runs.flatMap((r) => r.fails.map((f) => `${r.view}/${r.entry}/s${r.step}: ${f}`)),
   ...drawers.flatMap((d) => d.fails.map((f) => `${d.view}/s${d.step} drawer: ${f}`)),
+  ...staticFails,
 ];
+if (!baseStatesClean) failures.push(`a valid base state already fails: ${JSON.stringify(baseControls)}`);
 if (!controlOk) failures.push('a negative control did not reject its broken state');
-writeFileSync(`${out}/report.json`, JSON.stringify({ runs, drawers, negativeControls, failures }, null, 2));
-console.log(JSON.stringify({ runs: runs.length, drawers: drawers.length, negativeControls, failures }, null, 2));
-if (failures.length) process.exit(1);
+writeFileSync(`${out}/report.json`, JSON.stringify({ runs, drawers, baseControls, baseStatesClean, negativeControls, staticFails, failures }, null, 2));
+console.log(JSON.stringify({ runs: runs.length, phases: runs.reduce((n, r) => n + r.phases.length, 0), drawers: drawers.length, baseStatesClean, negativeControls, staticFails, failures }, null, 2));
+if (failures.length || !baseStatesClean || !controlOk) process.exit(1);

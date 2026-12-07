@@ -32,7 +32,7 @@ The socket is the documented way in. What does the switch not protect?
 
 ### On the stage
 
-- `THE DOCUMENTED DOOR` is the switch plus the command and its socket: opt-in; each export or status through it is logged; exit 3 when off.
+- `THE DOCUMENTED DOOR` is the switch plus the command and its socket: opt-in; each accepted export or status through it is logged; exit 3 when off.
 - `THE FILE ON DISK` is `VoxtNew/voxtnew.db`: any non-sandboxed program running under your account opens it directly, with no socket, and that read is not logged.
 - `OTHER MACOS ACCOUNTS` cannot enter your home folder; the socket is inside it, mode 0600, with no network port.
 - The closing line: a visible door, not a security boundary.
@@ -116,7 +116,7 @@ The range picks the rows. What shape do they come out in?
 
 The script has its rows. What does the read leave behind?
 
-## Step 5 · Each export leaves a record
+## Step 5 · Each accepted export leaves a record
 
 > **In one line:** Each accepted export or status request through the socket writes a log line with the time, op, row count and program name; a first-seen name raises a notice, and the log holds no history text.
 

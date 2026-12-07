@@ -831,81 +831,79 @@
       "fails": []
     }
   ],
+  "baseControls": {
+    "1/0": [],
+    "1/1": [],
+    "2/1": [],
+    "2/2": [],
+    "3/0": [],
+    "3/3": [],
+    "4/0": [],
+    "4/1": [],
+    "4/2": [],
+    "5/2": [],
+    "5/3": []
+  },
+  "baseStatesClean": true,
   "negativeControls": {
     "gateEarly": [
-      "gate on != off",
-      "exit 3 missing"
+      "gate on != off"
     ],
     "socketEarly": [
-      "socket at 1: present",
-      "exit 3 missing"
+      "socket at 1: present"
     ],
     "directEarly": [
-      "direct read != idle",
+      "direct read != idle"
+    ],
+    "phoneLogging": [
+      "documented-door logging contradicts the off state"
+    ],
+    "sandboxOmitted": [
       "non-sandboxed qualifier missing"
     ],
     "bracketEarly": [
-      "status no-range scope missing",
       "a bracket before any range"
     ],
     "statusEarly": [
-      "status no-range scope missing",
-      "since bracket missing",
-      "day bracket missing",
-      "2 rows missing",
-      "1 row missing",
       "status shown != null"
     ],
-    "logEarly": [
-      "log at 2: written",
-      "500 page size missing",
-      "30 s missing"
-    ],
-    "noticeEarly": [
-      "notice at 3: sent",
-      "500 page size missing",
-      "30 s missing",
-      "accepted-request scope missing"
-    ],
-    "phoneLogging": [
-      "not logged missing",
-      "documented-door logging contradicts the off state",
-      "non-sandboxed qualifier missing"
+    "rangeOvergeneralized": [
+      "range requirement overgeneralized"
     ],
     "missingJsonKey": [
-      "format jsonl != none",
       "json missing id",
       "displayed json missing id",
       "json missing created_at",
       "displayed json missing created_at"
     ],
-    "markdownFullFields": [
-      "format jsonl != md",
-      "markdown claims the full field set",
-      "markdown projection note missing",
-      "newline wording missing"
-    ],
-    "markdownNever": [
-      "format jsonl != md",
-      "finished-only note missing",
-      "newline wording missing"
-    ],
     "jsonMismatch": [
       "visible json differs from data-json"
     ],
-    "rangeOvergeneralized": [
-      "status no-range scope missing",
-      "range requirement overgeneralized"
+    "markdownNever": [
+      "record mode json != md",
+      "markdown missing",
+      "json still shown after the switch"
     ],
-    "sandboxOmitted": [
-      "not logged missing",
-      "non-sandboxed qualifier missing"
+    "markdownFullFields": [
+      "markdown claims the full field set"
     ],
     "wrapClaim": [
-      "markdown projection note missing",
       "newline wording missing",
       "markdown wrapping claim is inaccurate"
+    ],
+    "logEarly": [
+      "log at 2: written"
+    ],
+    "noticeEarly": [
+      "notice at 3: sent"
+    ],
+    "unqualifiedTitle": [
+      "accepted-request scope missing"
+    ],
+    "sameRecord": [
+      "record did not change"
     ]
   },
+  "staticFails": [],
   "failures": []
 }

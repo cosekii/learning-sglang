@@ -40,7 +40,7 @@
     zh: '设置里隐私页的「让本机程序读历史」开关一开始是关的：没有小门，Voxt history 以 3 退出。打开后，Application Support 的 VoxtNew 文件夹里出现一根 Unix socket，叫 history.sock，权限 0600，没有网络端口。命令通过这根管子发请求，拿回记录。',
   }, {
     en: 'Two ways to reach the same history. The documented door is the switch plus the command and its socket: opt-in, each accepted export or status through it logged, exit 3 when off. The data file, voxtnew.db in the same VoxtNew folder, has no door: any non-sandboxed program running under your account can open it directly, with the switch on or off, and that read is not logged. Other macOS accounts cannot enter your home folder or the 0600 socket, and there is no network port. The switch is a visible door, not a security boundary.',
-    zh: '同一个历史有两条路。有记录的门是开关加命令和它的 socket：要你打开，每次被接受的导出或 status 都记录，关着就以 3 退出。数据文件 voxtnew.db 就在同一个 VoxtNew 文件夹里，它没有门：以你账号运行的程序，不管开关开不开，都能直接打开它，这种读不留记录。别的 macOS 账号进不了你的主文件夹，也连不上 0600 的 socket，而且没有网络端口。开关是一道看得见的门，不是一堵墙。',
+    zh: '同一个历史有两条路。有记录的门是开关加命令和它的 socket：要你打开，每次被接受的导出或 status 都记录，关着就以 3 退出。数据文件 voxtnew.db 就在同一个 VoxtNew 文件夹里，它没有门：以你账号运行的非沙盒程序，不管开关开不开，都能直接打开它，这种读不留记录。别的 macOS 账号进不了你的主文件夹，也连不上 0600 的 socket，而且没有网络端口。开关是一道看得见的门，不是一堵墙。',
   }, {
     en: 'A range is half-open: its start is included and its end is not. --day 2026-11-08 is the calendar day from 00:00 to the next 00:00, 23 or 25 hours long when the clocks change. --since 2026-11-01 --until 2026-11-08 covers November 1 through 7. Rows come oldest first. An export with no range refuses with exit 2; status needs no range. --kind keeps one feature. status prints schema, keep_history, keep_days, entries and oldest as one JSON line.',
     zh: '范围是半开的：开始算，结束不算。--day 2026-11-08 是那天 00:00 到第二天 00:00 的一个日历日，改钟时是 23 或 25 小时。--since 2026-11-01 --until 2026-11-08 覆盖 11 月 1 日到 7 日。记录从最老的开始。export 不给范围就以 2 退出；status 不用范围。--kind 只留一种功能。status 用一行 JSON 打印 schema、keep_history、keep_days、entries 和 oldest。',
@@ -122,7 +122,7 @@
   const other = $derived(phase >= 3 ? 'blocked' : 'idle');
   const bracketSince = $derived(phase >= 1);
   const bracketDay = $derived(phase >= 3);
-  const format = $derived(phase >= 2 ? 'md' : phase >= 1 ? 'jsonl' : 'none');
+  const recordMode = $derived(phase >= 2 ? 'md' : phase >= 1 ? 'json' : 'entry');
   const log = $derived(phase >= 3 ? 'written' : 'none');
   const notice = $derived(phase >= 4 ? 'sent' : 'none');
 
@@ -358,72 +358,81 @@
         {/if}
       {:else if step === 3}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('ONE ROW, TWO SHAPES', '一行记录，两种样子')}</text>
-        <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('a JSON object a line, or a Markdown entry', '一行一个 JSON 对象，或一条 Markdown')}</text>
+        <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('the same entry, JSONL then Markdown', '同一条记录，先 JSONL 再 Markdown')}</text>
         {#if phone}
-          <rect data-format={format} data-json={demoJson} x="15" y="62" width="270" height="206" rx="9" fill="var(--bg)" stroke={format === 'jsonl' ? 'var(--accent)' : 'var(--line)'} />
-          <text x="28" y="86" class="label">{t('JSONL (DEFAULT)', 'JSONL（默认）')}</text>
-          {#each phoneJsonLines as line, i}
-            <text data-json-line x="28" y={110 + i * 18} class="mono">{line}</text>
-          {/each}
-          <text x="28" y="240" class="detail muted">{t('one object per line (wrapped here)', '一行一个对象（这里为宽度折行）')}</text>
+          <g data-record data-json={demoJson} data-record-mode={recordMode}>
+            <rect x="15" y="62" width="270" height="230" rx="9" fill="var(--bg)" stroke={recordMode === 'md' ? 'var(--accent)' : 'var(--line)'} />
+          <text x="28" y="86" class="label">{recordMode === 'md' ? t('MARKDOWN', 'MARKDOWN') : recordMode === 'json' ? t('JSONL (DEFAULT)', 'JSONL（默认）') : t('ONE FINISHED ENTRY', '一条做完的记录')}</text>
+          {#if recordMode === 'entry'}
+            <text x="28" y="114" class="detail">{t('Nov 8 14:37 · Notes · rewrite', '11-08 14:37 · Notes · 改写')}</text>
+            <text x="28" y="138" class="detail">{t('text: Send the report.', '文字：Send the report.')}</text>
+            <text x="28" y="164" class="detail muted">{t('the entry Step 3 selected', '第 3 步选中的那条')}</text>
+          {:else if recordMode === 'json'}
+            {#each phoneJsonLines as line, i}
+              <text data-json-line x="28" y={112 + i * 18} class="mono">{line}</text>
+            {/each}
+            <text x="28" y="252" class="detail muted">{t('one object per line (wrapped here)', '一行一个对象（这里为宽度折行）')}</text>
+          {:else}
+            <text x="28" y="116" class="mono">## 2026-11-08</text>
+            <text x="28" y="142" class="mono">{t('- 14:37 · Notes: Send the report.', '- 14:37 · Notes: Send the report.')}</text>
+            <text x="28" y="174" class="cut">{t('same entry; Markdown keeps time, app, text', '同一条记录；Markdown 只留时间、app、文字')}</text>
+            <text x="28" y="200" class="detail muted">{t('an embedded newline gets two spaces', '文字里的换行会缩进两个空格')}</text>
+            <text x="28" y="226" class="detail muted">{t('no id, kind or heard in this shape', '这种样子没有 id、kind 或 heard')}</text>
+          {/if}
+          </g>
+          <rect x="15" y="310" width="270" height="200" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="334" class="label">{t('WHAT A ROW CARRIES', '一行记录带什么')}</text>
           {#if phase >= 3}
-            <text x="28" y="260" class="detail">{t('heard empty: a rewrite with an instruction', '带指令的改写，heard 是空的')}</text>
+            <text x="28" y="360" class="detail">{t('always: id, created_at, kind, text, heard', '一直有：id、created_at、kind、text、heard')}</text>
+            <text x="28" y="384" class="detail">{t('when present: app, instruction, target_lang', '有时有：app、instruction、target_lang')}</text>
+            <text x="28" y="408" class="detail">{t('only with the selected-text setting:', '只在「包含选中的文字」打开时：')}</text>
+            <text x="28" y="432" class="detail">{t('selection, and typed for a rewrite', 'selection，以及改写的 typed')}</text>
+          {:else}
+            <text x="28" y="360" class="detail muted">{t('the JSONL fields and their rules', 'JSONL 的字段和规则')}</text>
           {/if}
-          <rect x="15" y="282" width="270" height="130" rx="9" fill="var(--bg)" stroke={format === 'md' ? 'var(--accent)' : 'var(--line)'} />
-          <text x="28" y="306" class="label">{t('MARKDOWN', 'MARKDOWN')}</text>
-          <text x="28" y="330" class="mono">## 2026-11-08</text>
-          <text x="28" y="354" class="mono">{t('- 14:37 · Notes: Send the report.', '- 14:37 · Notes: Send the report.')}</text>
-          {#if phase >= 2}
-            <text x="28" y="378" class="cut">{t('same entry; Markdown keeps time, app, text', '同一条记录；Markdown 只留时间、app、文字')}</text>
-            <text x="28" y="400" class="detail muted">{t('an embedded newline gets two spaces', '文字里的换行会缩进两个空格')}</text>
-          {/if}
-          <rect x="15" y="430" width="270" height="220" rx="9" fill="var(--bg)" stroke="var(--line)" />
-          <text x="28" y="454" class="label">{t('FIELDS', '字段')}</text>
-          <text x="28" y="478" class="detail">{t('always: id, created_at, kind, text, heard', '一直有：id、created_at、kind、text、heard')}</text>
-          <text x="28" y="500" class="detail">{t('when present: app, instruction, target_lang', '有时有：app、instruction、target_lang')}</text>
-          <text x="28" y="522" class="detail">{t('only with the selected-text setting:', '只在「包含选中的文字」打开时：')}</text>
-          <text x="28" y="544" class="detail">{t('selection, and typed for a rewrite', 'selection，以及改写的 typed')}</text>
           {#if phase >= 4}
-            <text x="28" y="572" class="cut">{t('finished rows only', '只列做完的记录')}</text>
-            <text x="28" y="596" class="detail">{t('never: recordings, URL host, errors,', '不带：录音、网址主机、错误、')}</text>
-            <text x="28" y="616" class="detail">{t('rule names, model names, timings', '规则名、模型名、耗时')}</text>
+            <text x="28" y="464" class="cut">{t('finished rows only', '只列做完的记录')}</text>
+            <text x="28" y="488" class="detail">{t('never: recordings, URL host, errors, rule names, model names, timings', '不带：录音、网址主机、错误、规则名、模型名、耗时')}</text>
           {/if}
           <text x={W / 2} y={H - 40} text-anchor="middle" class="footnote">{t('Source: docs/history-access.md', '出处：docs/history-access.md')}</text>
           <text x={W / 2} y={H - 24} text-anchor="middle" class="footnote">{t('historyapi/row.go:22-75', 'historyapi/row.go:22-75')}</text>
         {:else}
-          <rect data-format={format} data-json={demoJson} x="20" y="76" width="330" height="280" rx="10" fill="var(--bg)" stroke={format === 'jsonl' ? 'var(--accent)' : 'var(--line)'} />
-          <text x="36" y="102" class="label">{t('JSONL (DEFAULT)', 'JSONL（默认）')}</text>
-          {#each deskJsonLines as line, i}
-            <text data-json-line x="36" y={130 + i * 22} class="mono">{line}</text>
-          {/each}
-          <text x="36" y="246" class="detail muted">{t('one object per line; wrapped here to fit', '一行一个对象；这里为宽度折行')}</text>
+          <g data-record data-json={demoJson} data-record-mode={recordMode}>
+            <rect x="20" y="76" width="680" height="250" rx="10" fill="var(--bg)" stroke={recordMode === 'md' ? 'var(--accent)' : 'var(--line)'} />
+          <text x="36" y="102" class="label">{recordMode === 'md' ? t('MARKDOWN', 'MARKDOWN') : recordMode === 'json' ? t('JSONL (DEFAULT)', 'JSONL（默认）') : t('ONE FINISHED ENTRY', '一条做完的记录')}</text>
+          {#if recordMode === 'entry'}
+            <text x="36" y="134" class="detail">{t('Nov 8 14:37 · Notes · rewrite', '11-08 14:37 · Notes · 改写')}</text>
+            <text x="36" y="162" class="detail">{t('text: Send the report.', '文字：Send the report.')}</text>
+            <text x="36" y="194" class="detail muted">{t('the entry Step 3 selected', '第 3 步选中的那条')}</text>
+          {:else if recordMode === 'json'}
+            {#each deskJsonLines as line, i}
+              <text data-json-line x="36" y={134 + i * 22} class="mono">{line}</text>
+            {/each}
+            <text x="36" y="260" class="detail muted">{t('one object per line; wrapped here to fit', '一行一个对象；这里为宽度折行')}</text>
+          {:else}
+            <text x="36" y="134" class="mono">## 2026-11-08</text>
+            <text x="36" y="162" class="mono">{t('- 14:37 · Notes: Send the report.', '- 14:37 · Notes: Send the report.')}</text>
+            <text x="36" y="194" class="cut">{t('same entry; Markdown keeps time, app, text', '同一条记录；Markdown 只留时间、app、文字')}</text>
+            <text x="36" y="220" class="detail muted">{t('an embedded newline gets two spaces', '文字里的换行会缩进两个空格')}</text>
+            <text x="36" y="246" class="detail muted">{t('no id, kind or heard in this shape', '这种样子没有 id、kind 或 heard')}</text>
+          {/if}
+          </g>
+          <rect x="20" y="346" width="680" height="160" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="36" y="372" class="label">{t('WHAT A ROW CARRIES', '一行记录带什么')}</text>
           {#if phase >= 3}
-            <text x="36" y="272" class="detail">{t('heard is empty: a rewrite with an instruction', '带指令的改写，heard 是空的')}</text>
-            <text x="36" y="298" class="detail">{t('selection and typed wait for the setting', 'selection 和 typed 等设置打开')}</text>
+            <text x="36" y="398" class="detail">{t('always: id · created_at · kind · text · heard', '一直有：id · created_at · kind · text · heard')}</text>
+            <text x="36" y="422" class="detail">{t('when present: app · instruction · target_lang', '有时有：app · instruction · target_lang')}</text>
+            <text x="36" y="446" class="detail">{t('only with "Also include the text you selected": selection · typed', '只在「同时包含选中的文字」打开时：selection · typed')}</text>
+          {:else}
+            <text x="36" y="398" class="detail muted">{t('the JSONL fields and their rules', 'JSONL 的字段和规则')}</text>
           {/if}
-          <text x="36" y="330" class="detail muted">{t('the row from Step 3, Nov 8, Notes', '第 3 步 11 月 8 日 Notes 那条')}</text>
-          <rect x="370" y="76" width="330" height="280" rx="10" fill="var(--bg)" stroke={format === 'md' ? 'var(--accent)' : 'var(--line)'} />
-          <text x="386" y="102" class="label">{t('MARKDOWN', 'MARKDOWN')}</text>
-          <text x="386" y="130" class="mono">## 2026-11-08</text>
-          <text x="386" y="158" class="mono">{t('- 14:37 · Notes: Send the report.', '- 14:37 · Notes: Send the report.')}</text>
-          <text x="386" y="190" class="detail muted">{t('one section a day; rows oldest first', '一天一个；记录从最老的开始')}</text>
-          {#if phase >= 2}
-            <text x="386" y="220" class="cut">{t('same entry; Markdown keeps time, app, text', '同一条记录；Markdown 只留时间、app、文字')}</text>
-            <text x="386" y="246" class="detail muted">{t('an embedded newline gets two spaces', '文字里的换行会缩进两个空格')}</text>
-            <text x="386" y="272" class="detail muted">{t('no id, kind or heard in this shape', '这种样子没有 id、kind 或 heard')}</text>
-          {/if}
-          <rect x="20" y="376" width="680" height="190" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="36" y="402" class="label">{t('WHAT A ROW CARRIES', '一行记录带什么')}</text>
-          <text x="36" y="428" class="detail">{t('always: id · created_at · kind · text · heard', '一直有：id · created_at · kind · text · heard')}</text>
-          <text x="36" y="452" class="detail">{t('when present: app · instruction · target_lang', '有时有：app · instruction · target_lang')}</text>
-          <text x="36" y="476" class="detail">{t('only with "Also include the text you selected": selection · typed', '只在「同时包含选中的文字」打开时：selection · typed')}</text>
           {#if phase >= 4}
-            <text x="36" y="510" class="cut">{t('finished only · never recordings, URL host, errors, rule names, model names or timings', '只列做完的记录 · 不带录音、网址主机、错误、规则名、模型名或耗时')}</text>
+            <text x="36" y="474" class="cut">{t('finished only · never recordings, URL host, errors, rule names, model names or timings', '只列做完的记录 · 不带录音、网址主机、错误、规则名、模型名或耗时')}</text>
           {/if}
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Source: docs/history-access.md · historyapi/row.go:22-75', '出处：docs/history-access.md · historyapi/row.go:22-75')}</text>
         {/if}
       {:else if step === 4}
-        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('EACH EXPORT IS RECORDED', '每次导出都记录')}</text>
+        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('EACH ACCEPTED EXPORT IS RECORDED', '每次被接受的导出都记录')}</text>
         <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('time, rows, and the name it gave', '时间、行数、它给的名字')}</text>
         {#if phone}
           <rect x="15" y="62" width="270" height="70" rx="9" fill="var(--bg)" stroke="var(--line)" />

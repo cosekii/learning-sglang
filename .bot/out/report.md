@@ -10545,3 +10545,13 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **评分卡**：R1 第 2／3／4／5 步同步；Step 4 的 R6 有 `jsonl → md` 的 DOM 相变化，DOM R6 记 2/2，视觉 R6 仍 unrun；#4／#5 与视觉 R6 继续留给能读图的复审。`report.md`、审计脚本与 `report.json` 随本次教程提交。
 
 **第二轮修正总结（≤5 行）**：JSON 改为 `demoRow` 单一序列化，审计深比隐藏与可见对象；Step 4 补 `md` 相并重评 DOM R6；范围限定到 `export`、日志限定到被接受请求；补非沙盒限定和换行措辞。审计新增五项负控（共十五项），132 阶段＋40 抽屉、0 失败。build 105 页、transcript／deep／zh／readability／mobile 在临时树全过，最终 `ready:false`。仍缺 #4／#5 与视觉 R6 复审；未跑真实 Voxt／模型／全站回归。
+
+## 2026-12-07 · lane d · Ch.33 第三轮复审修正：单槽 JSON→Markdown、标题与 deep 作用域、负控隔离
+
+- **触发**：复审指出 Step 4 的 R6 只改 `data-format` 和描边，JSONL 与 Markdown 从相 0 就并排存在，属于 F 不是 M；`chapters.ts` hook、Step 5 标题和双语 deep 仍有未限定的 `every export`／`每次导出`；多个负控同时缺投影、缺 `not logged` 或缺换行措辞，失败不隔离。
+- **改动**：Step 4 改成同一个 `data-record` 槽：相 0 条目摘要 → 相 1 JSONL → 相 2 Markdown，后两相可见文本不同；审计比较该槽的可见文本，不再信 `data-format`。Step 5 标题改为 `EACH ACCEPTED EXPORT IS RECORDED`／「每次被接受的导出都记录」，hook、ARIA、双语 deep 与 plan 全部改成“被接受的 export／status”，并静态检查旧的未限定说法不再出现。
+- **负控**：每个负控先构造一个通过对应 `mechanismFail` 的基准状态，断言 `baseStatesClean=true`，再只改一个缺陷；新增 `unqualifiedTitle`、`sameRecord`，共 **十七项**，全部按预期报错，`failures=[]`，`staticFails=[]`。
+- **评估（临时 `ready:true` 树）**：build 105 页；transcript 5 步 0 flag；deep／zh／readability／mobile（含中文逐步）全过；审计 27 组／132 阶段＋40 抽屉。最终树恢复 `ready:false`。
+- **评分卡**：Step 4 的 DOM R6 依据同一槽的 `entry → jsonl → md` 可见变化重记 2/2；#4／#5 与视觉 R6 仍 unrun。复审没有图，不补视觉分，本章仍不标完成。
+
+**第三轮修正总结（≤5 行）**：Step 4 改为同一槽位 `entry → JSONL → Markdown`，审计比可见文本；标题、hook、ARIA 和双语 deep 统一成“被接受的 export／status”；负控改成一基准一缺陷，十七项全过。审计 27 组／132 阶段＋40 抽屉、0 失败、`baseStatesClean=true`。build 105 页、transcript／deep／zh／readability／mobile 在临时树全过，最终 `ready:false`。仍缺 #4／#5 与视觉 R6 复审；未跑真实 Voxt／模型／全站回归。
