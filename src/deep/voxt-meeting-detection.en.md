@@ -101,7 +101,7 @@ Once a meeting is recording, Voxt also has to tell when it is over. Step 4 shows
 $$ \text{floor}(t) = \text{20th percentile of the levels in } [t-30\text{s}, t] $$
 $$ \text{speech}(t) \iff \text{level} \ge \text{floor} + 8\text{ dB for } 0.25\text{ s, through gaps} \le 0.3\text{ s} $$
 $$ 3 \times 100\text{ ms} = 300\text{ ms (grid)} \ge 250\text{ ms (hold)} $$
-$$ \text{ask ended} \iff \text{no speech for } 300\text{ s} $$
+$$ \text{ask ended} \iff \text{no speech detected for } 300\text{ s} $$
 
 ### The numbers on the stage
 

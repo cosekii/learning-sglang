@@ -101,7 +101,7 @@
 $$ \text{底噪}(t) = [t-30\text{ 秒}, t] \text{ 内音量的第 20 百分位} $$
 $$ \text{说话}(t) \iff \text{音量} \ge \text{底噪} + 8\text{ dB，持续 } 0.25\text{ 秒，停顿} \le 0.3\text{ 秒} $$
 $$ 3 \times 100\text{ 毫秒} = 300\text{ 毫秒（分格）} \ge 250\text{ 毫秒（门槛）} $$
-$$ \text{问结束} \iff \text{连续 } 300\text{ 秒没有说话} $$
+$$ \text{问结束} \iff \text{连续 } 300\text{ 秒未检测到说话} $$
 
 ### 代入图上的数
 
