@@ -1,3 +1,16 @@
+## 2026-12-06 18:45 PST · lane k2 · ML 16 英中「SGLang PR 工作流」课程链接
+
+- **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `23149114`，工作树干净。只读复核确认当前 **34 个开放 ML P0／P1** 均已有已推未审修复，没有可重写的合格缺口；ML-79／80 不重推，ML 35 保持 `ready:false`，不新增步、不修其视觉、不另开新章。按 SOUL 的已完成章课程链接规则，本轮只给 Chapter 16 补 `docs/z2s-map.md:39` 对应的 P4.3 链接，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。修复 review finding **0**、关闭 finding **0**，所有开放项保持原状态。
+- **修改**：英文和中文出处末尾分别加入 zero-to-sglang Part IV Chapter 3「SGLang PR Workflow／SGLang PR 工作流」链接。改动限于本章双语 MDX、生成 transcript 和本报告；九个步骤、captions、舞台、动画、数字、deep、评分与章节导航均未改。英文链接和中文链接均返回 HTTP **200**。
+- **独立复核**：`pstack-reviewer` 因既有模型配置 `Model not found` 未运行，改用 general 只读 reviewer。终审 **scoped GO、must-fix 0**，确认链接匹配 P4.3、位于正确的英中出处块，目标页面标题与链接一致，且没有改动其他内容。范围冷读未答问题 **0**：链接只提供对应课程的延伸阅读，Step 7 已解释 PR，不在本轮新增课程概念。该结论不是协调 verdict，不关闭任何 finding。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **101 页**通过；Chapter 16 transcript 连续两次一致，**9 步、0 flags**，SHA-256 均为 `0a8b59f1c0924e19af1e9e31c974a2b0b416675adbe118b1f2b00ee8dc93e39c`；全章 readability **9 步、0 机械问题**；`deep-check 16`、正确 BASE 的 `zh-check 16`、英文章级和中文 Step 9 的 360／390／430 px mobile、`git diff --check` 全过。生成器造成的 `transcript/README.md` 无关 Voxt churn 已还原。未跑全站回归。
+- **链接呈现**：真实浏览器打开英文 1440 px 和中文 390 px 的出处面板，两例 counter 均为 `09 / 09`，目标链接文字与 href 正确且可见，页面横溢为 0，`failures=[]`。代表图 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-0cb5h46e/opencode/ml16-course-link/en-desktop-source-link.png` 和 `zh-phone390-source-link.png` 已生成；当前模型无 PNG 图像输入，未目检或声称视觉通过。
+- **环境与边界**：首次默认 build 因 `node_modules` 指向协调 checkout 且 Vite 尝试写其缓存而 EPERM；随后使用本目录已有的 `.bot/out/astro-k2.mjs`，把缓存写入本目录，未在协调 checkout 运行命令或写文件。未运行真实 SGLang、模型、GPU、benchmark、CI、辅助技术、实际儿童冷读或主人最终视觉验收，分数不变。自起 **4323** dev server 将于收尾停止。复看前运行 `npx astro dev --background --config .bot/out/astro-k2.mjs`，打开输出的本地地址加 `/learning-sglang/ml-sys/ch/16-engineering-practice/?step=9`，再展开出处面板。提交 `[k2] Link ML 16 to the PR workflow course chapter`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 给 Learning ML Systems 第 16 章补上英中 zero-to-sglang「SGLang PR 工作流」延伸阅读，未改九步内容或评分。general reviewer scoped GO、must-fix 0；build 101 页、transcript 两次同 SHA、readability／deep-check／zh-check／英中 mobile 全过。两个课程链接均 HTTP 200，英中出处面板的目标链接可见且页面横溢为 0。截图在 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-0cb5h46e/opencode/ml16-course-link/`，PNG 未目检。
+
+---
+
 ## 2026-12-06 18:43 PST · lane k1 · Omni Chapter 7 Step 1 颜色变量跟进收尾
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `23149114`，工作树干净；本目录仍保留 direction 指出的 Step 1 三处 `var(--text)`。本轮只收尾这一个 Omni-110 跟进单元，不改 Step 2／6 的同类遗留，不返工 Omni-101～110 的已推内容，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。Omni-110 保持开放，关闭 finding **0**。
