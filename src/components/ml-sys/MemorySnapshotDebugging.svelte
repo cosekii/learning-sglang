@@ -16,8 +16,8 @@
     caption: 'memory_summary and snapshots each see one process. list_gpu_processes lists the whole rank.',
     captionZh: 'memory_summary 和快照都只看一个进程。list_gpu_processes 列出整卡进程。',
   }, {
-    caption: 'Record before big allocations. Each process waits for its GPU, dumps one pickle, and memory_viz draws the views.',
-    captionZh: '大块分配前先开录像。各进程先等 GPU，再存一份 pickle，交给 memory_viz 画图。',
+    caption: 'Record before big allocations. Each process finishes queued GPU work, dumps one pickle, and memory_viz draws the views.',
+    captionZh: '大块分配前先开录像。各进程等 GPU 排队工作完成，再存 pickle 给 memory_viz。',
   }, {
     caption: `The timeline peaks near ${SNAP_TIMELINE_PEAK_GB} GB. One spike's stack names FSDP forward.`,
     captionZh: `时间线最高约 ${SNAP_TIMELINE_PEAK_GB} GB。一个尖峰的调用栈指向 FSDP forward。`,
@@ -81,7 +81,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [590, 670, 360, 340, 730, 700, 360, 720, 730][step] : [460, 430, 430, 460, 480, 470, 500, 480, 480][step]);
+  const H = $derived(phone ? [590, 670, 360, 340, 730, 700, 360, 720, 730][step] : [460, 430, 450, 460, 480, 470, 500, 480, 480][step]);
   // Step 1 chart: GB on the rank, 120..190 GB over y 90..300 (desktop) or a vertical-scale phone chart.
   const gy = (gb: number) => 300 - ((gb - 120) / 70) * 210;
   const gyp = (gb: number) => 430 - ((gb - 120) / 70) * 330;
@@ -293,44 +293,46 @@
       {:else if step === 2}
         <g data-dump-flow data-sync={phase >= 3 ? 'done' : 'pending'} data-path={phase >= 3 ? SNAP_DUMP_PATH : ''} data-all-rank-sync={phase >= 4 ? 'todo' : 'not-shown'}></g>
         <text x={phone ? 18 : 36} y="30" class="title">{t('Record, run, dump: one process', '录像、照跑、存盘：一个进程')}</text>
-        <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'record early · late starts miss earlier tensors' : 'the recorder is a camera on every allocation in this process', phone ? '早开录像 · 开晚会漏掉早建 tensor' : '录像机盯着本进程每一次显存分配')}</text>
+        <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'record early · late misses · sync ends queue' : 'the recorder watches new allocations after it starts', phone ? '早开录像 · 开晚会漏 · 同步等排队完成' : '录像机只盯开启后的新分配')}</text>
         {#if !phone}
           {#each [
-            { title: 'RECORDER ON', titleZh: '开录像', code: '_record_memory_history', body: 'capped entries · capped stack', bodyZh: '条数有上限 · 栈深有上限', warn: 'start before big allocations', warnZh: '大块分配之前开', tone: 'orange' },
-            { title: 'RUN', titleZh: '照跑', code: 'training as usual', body: 'every alloc / free is logged', bodyZh: '每次创建、销毁都记一条', warn: 'longer recording, larger files', warnZh: '录得越久文件越大', tone: 'blue' },
-            { title: 'DUMP', titleZh: '存盘', code: 'device.synchronize()', body: '_dump_snapshot → one pickle', bodyZh: '_dump_snapshot → 一份 pickle', warn: 'sync = wait for GPU work', warnZh: '同步 = 等 GPU 工作完成', tone: 'blue' },
-            { title: 'VIEW', titleZh: '看图', code: 'memory_viz', body: 'upload the pickles', bodyZh: '上传 pickle 文件', warn: 'timeline · allocator state', warnZh: 'timeline · allocator state', tone: 'blue' },
+            { title: 'RECORDER ON', titleZh: '开录像', code: '_record_memory_history', body: 'entries capped', bodyZh: '条数有上限', detail: 'new replaces oldest', detailZh: '新记录覆盖最旧', warn: 'stack cap if supported', warnZh: '栈深上限看版本', tone: 'orange' },
+            { title: 'RUN', titleZh: '照跑', code: 'training as usual', body: 'new alloc / free logged', bodyZh: '每次创建、销毁都记一条', detail: 'history keeps recording', detailZh: '录像继续 · 旧记录会被覆盖', warn: 'more entries → larger file', warnZh: '保留条目越多，文件越大', tone: 'blue' },
+            { title: 'DUMP', titleZh: '存盘', code: 'device.synchronize()', body: 'queued GPU work finishes', bodyZh: '先做完排队 GPU 工作', detail: '_dump_snapshot → pickle', detailZh: '_dump_snapshot → pickle', warn: 'then save this moment', warnZh: '再存下这个时刻', tone: 'blue' },
+            { title: 'VIEW', titleZh: '看图', code: 'memory_viz', body: 'upload pickles → timeline', bodyZh: '上传 pickle → timeline', detail: 'allocator state', detailZh: 'allocator state', warn: '= used blocks + free holes', warnZh: '= 已用块＋空闲洞', tone: 'blue' },
           ] as card, i}
             {@const x = 30 + i * 175}
             {#if phase > i}
-              {#if i > 0}<line x1={x - 22} y1="160" x2={x - 5} y2="160" stroke="var(--accent)" stroke-width="3" marker-end="url(#snap-arrow-blue)" />{/if}
+              {#if i > 0}<line x1={x - 22} y1="76" x2={x - 5} y2="76" stroke="var(--accent)" stroke-width="3" marker-end="url(#snap-arrow-blue)" />{/if}
               <rect x={x} y="90" width="155" height="150" rx="12" fill={card.tone === 'orange' ? 'var(--gen-soft)' : 'var(--bg)'} stroke={card.tone === 'orange' ? 'var(--gen)' : 'var(--line)'} />
-              <text x={x + 77} y="120" text-anchor="middle" class="small strong">{t(card.title, card.titleZh)}</text>
-              <text x={x + 77} y="148" text-anchor="middle" class="tiny code">{card.code}</text>
-              <text x={x + 77} y="176" text-anchor="middle" class="tiny">{t(card.body, card.bodyZh)}</text>
-              <text x={x + 77} y="204" text-anchor="middle" class="tiny">{t(card.warn, card.warnZh)}</text>
+              <text x={x + 77} y="116" text-anchor="middle" class="small strong">{t(card.title, card.titleZh)}</text>
+              <text x={x + 77} y="142" text-anchor="middle" class="tiny code">{card.code}</text>
+              <text x={x + 77} y="168" text-anchor="middle" class="tiny">{t(card.body, card.bodyZh)}</text>
+              <text x={x + 77} y="192" text-anchor="middle" class="tiny">{t(card.detail, card.detailZh)}</text>
+              <text x={x + 77} y="216" text-anchor="middle" class="tiny">{t(card.warn, card.warnZh)}</text>
             {/if}
           {/each}
           {#if phase >= 1}
             <rect x="30" y="270" width="300" height="118" rx="12" fill="var(--panel)" stroke="var(--line)" />
             <text x="46" y="292" class="tiny strong">{t('TIMING TRAP', '时机提醒')}</text>
-            <text x="46" y="324" class="small strong">{t('Started late? Earlier tensors stay invisible.', '开晚了，早建的 tensor 看不到。')}</text>
+            <text x="46" y="324" class="small strong">{t('Started late? Earlier creation stacks stay missing.', '开晚会漏掉早建 tensor 的创建栈。')}</text>
             <text x="46" y="354" class="tiny">{t('The caps limit file growth.', '上限管住文件增长。')}</text>
           {/if}
           {#if phase >= 3}
-            <rect x="345" y="270" width="330" height="118" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="345" y="270" width="330" height="144" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="360" y="292" class="tiny strong">{t('one pickle = Python data file · constructed', '一份 pickle = Python 数据文件 · 构造名')}</text>
-            <text x="360" y="314" class="tiny">order: device.synchronize() → _dump_snapshot</text>
+            <text x="360" y="314" class="tiny">{t('sync: finish this device’s queued work before this dump', '同步：先做完本设备排队工作，再存这个时刻')}</text>
             <text x="360" y="338" class="tiny code" data-dump-path={SNAP_DUMP_PATH}>{SNAP_DUMP_PATH}</text>
             <text x="360" y="360" class="tiny">rank {SNAP_DUMP_RANK} = {t('GPU worker id', 'GPU worker 编号')} · pid {SNAP_DUMP_PID} = {t('process id', '进程编号')}</text>
             {#if phase >= 4}
-              <text x="360" y="380" class="tiny strong">{t('same folder does not prove same time · all-rank sync: not done', '同目录不代表同一时刻 · 全 rank 同步：未做')}</text>
+              <text x="360" y="380" class="tiny strong">{t('same folder does not prove same time', '同目录不代表同一时刻')}</text>
+              <text x="360" y="400" class="tiny strong">{t('all-rank sync: not done', '全 rank 同步：未做')}</text>
             {/if}
           {/if}
         {:else}
           {#each [
-            { title: 'RECORD', titleZh: '开录像', code: '_record_memory_history', body: 'capped entries · stack', bodyZh: '条数 · 栈深有上限', tone: 'orange' },
-            { title: 'RUN', titleZh: '照跑', code: 'training as usual', body: 'alloc / free logged', bodyZh: '创建销毁都记', tone: 'blue' },
+            { title: 'RECORD', titleZh: '开录像', code: '_record_memory_history', body: 'latest · old replaced', bodyZh: '留最新 · 覆盖最旧', tone: 'orange' },
+            { title: 'RUN', titleZh: '照跑', code: 'training as usual', body: 'new alloc / free logged', bodyZh: '新创建、销毁都记', tone: 'blue' },
             { title: 'DUMP', titleZh: '存盘', code: 'device.synchronize()', body: '→ _dump_snapshot', bodyZh: '→ _dump_snapshot', tone: 'blue' },
             { title: 'VIEW', titleZh: '看图', code: 'memory_viz', body: 'upload pickles', bodyZh: '上传 pickle', tone: 'blue' },
           ] as card, i}

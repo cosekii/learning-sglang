@@ -1,5 +1,16 @@
 # 第 15 章评分卡 · 作者自评（Step 3 本进程存盘回执）
 
+## 2026-12-07 · ML-130／131 作者修复材料，待协调复审
+
+- 固定 `123487fc` 的协调结论仍是本步基线：**易读 10/12、原十二项 22/24、3 内容洞、2 显示洞 NO-GO**。本轮只修 Step 3 的 ML-130／131，不重打其他步分数，不自行关闭 finding。
+- ML-130：DUMP 卡与回执说明先完成本进程当前设备排队的 GPU 工作，再存这个时刻；VIEW 卡把 `allocator state` 解释为已用块＋空闲洞；录制继续但只保留最近记录，新记录覆盖最旧记录。deep 用 **200 份×1,000 条**和支持版本最多 **32 个函数名**给数量直觉，并明确 v2.9.1 接受 `max_entries`、不接受 `stack_depth`。
+- 独立冷读首轮另发现三处口径错误：v2.9.1 的 32 层条件、开晚漏创建历史而非 tensor 本体、ring 满后文件不随录制时长无限增长。全部修正后，同一 reviewer 给 **scoped GO、剩余 must-fix 0**。R1 复述：「每个程序启动有上限的显存录像，等自己的 GPU 工作做完，存一份显示已用和空闲显存的文件。」该 GO 是作者材料，不是协调 verdict。
+- ML-131：连接箭头移到卡片上方，RECORDER／DUMP 文案缩短并拆行，回执的同目录与全 rank 边界分两行。最终审计 **6 entries、30 stage＋8 deep states、failures=[]**，普通舞台／drawer-open 最低 **11／10.76 CSS px**，文字重叠与 SVG 出界均 0。
+- 最终硬门：build **109 页**；Step 3 readability **0 机械问题**；九步 transcript 两次 SHA-256 均 `6a6312d7ec137ea99a0b8d2e15ab337eb78b873a22e60c67ce3d112fbab8a0ad`、0 flags；deep-check／zh-check 通过；英中全章 360／390／430 px mobile 均 no layout breaks；`git diff --check` 通过。
+- 五相英中截图存 `.bot/out/ml15-ml130-vlm/`，每张都核验 `03 / 09`、step 与 phase。VLM 正确读出 ring 覆盖与 `allocator state` 白话，但英文仍颠倒 sync／dump 顺序，中文仍误答同目录含义；这些与可见 DOM 冲突的回答原样保留，不记为显示通过，也不替代独立文本冷读、实际儿童或主人视觉验收。
+
+## 2026-12-07 · 上一轮 Step 3 作者材料
+
 日期：2026-12-07。本轮只重评 `15-memory-snapshot-debugging` Step 3 及 Step 2→3→4 接缝，保留其他步既有作者分，不改步号。Step 3 用一个进程本地存盘的边界串起录制、训练、`device.synchronize()`、`_dump_snapshot`、rank／pid 文件名和 memory_viz；同目录不证明各 rank 同时存盘，因为辅助代码没有做全 rank 同步。general 只读 reviewer 首轮 **NO-GO：8/12、20/24、6 内容洞**；修正手机开晚条件、构造值范围、tag／TODO 释义、视口对照和精确上限的图外归属后，终审 **scoped GO：12/12、24/24、内容洞／DOM 证据内显示洞 0/0、must-fix 0**。该结果是作者材料，**不转成协调 verdict，不自行核销 finding**，不记 `complete-under-EVAL`。
 
 | 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 洞数 | 最差的两条 |

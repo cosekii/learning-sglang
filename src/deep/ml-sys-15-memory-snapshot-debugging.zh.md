@@ -63,26 +63,26 @@ $$S_{\text{summary}}=\{\text{scheduler}\},\quad S_{\text{snap}}=\{\text{worker}\
 
 ## 第 3 步 · 录像、照跑、存盘：一个进程
 
-**一句话。** 每个进程先在大块分配前开有上限的录像机，再等当前设备的 GPU 工作完成，存一份 pickle 交给 memory_viz。
+**一句话。** 每个进程先在大块分配前开有上限的录像机，再做完当前设备排队的 GPU 工作，把这个时刻存成一份 pickle 交给 memory_viz。
 
 ### 图上是什么
 
-- 橙色卡用 `_record_memory_history` 开录像，并写明条数和栈深有上限。上限管住文件增长，确切数值见下面的图外计算。
-- 第二张卡照常训练：本进程里每一次分配和释放都被记一条。桌面卡还写明录得越久文件越大；手机把这条提醒留在本深入讲解。
-- 第三张卡给出存盘顺序。`device.synchronize()` 先等本进程当前设备上排队的 GPU 工作完成，`_dump_snapshot` 再写本进程的 pickle。这个等待不是跨 rank 的集合点。
-- 最后一张卡把 pickle 上传到 PyTorch 的 memory_viz 网站。桌面卡点名 Active Memory Timeline 和 Allocator State History；手机只画上传，第 4 步再画时间线，第 6 步再画 allocator state。
-- 桌面的左下面板，或手机的顶行，是时机坑：开晚会漏掉早建的 tensor，所以要在大块分配之前开。手机把同样四张卡按编号排成 2×2。
+- 橙色卡用 `_record_memory_history` 开录像。条数有上限，达到上限后也不会停录：新记录会覆盖最旧的一条。辅助代码只在版本接受 `stack_depth` 参数时才传栈深上限；PyTorch v2.9.1 不接受这个参数。
+- 第二张卡照常训练：本进程里每一次新的分配和释放都进入记录。录像会继续，但不会永远留下每一条。桌面卡还写明保留条目越多文件越大；手机把这条提醒留在本深入讲解。
+- 第三张卡给出存盘顺序和目的。`device.synchronize()` 先做完本进程当前设备上排队的 GPU 工作，`_dump_snapshot` 再把这个时刻存成本进程的 pickle。这个等待不是跨 rank 的集合点。
+- 最后一张卡把 pickle 上传到 PyTorch 的 memory_viz 网站。桌面卡点名 timeline，并把 `allocator state` 解释成已用块＋空闲洞；手机只画上传，第 4 步再画时间线，第 6 步再画 allocator state。
+- 桌面的左下面板，或手机的顶行，是时机坑：开晚会漏掉早期的创建栈和事件记录，所以要在大块分配之前开。当前 allocator 快照仍可能含有较早创建的块。手机把同样四张卡按编号排成 2×2。
 - 桌面的右下回执，或手机的底部回执，给出一条构造的输出路径。`rank` 是 GPU worker 编号，`pid` 是进程编号。文件放进同一个目录，不代表各 rank 在同一时刻存盘：辅助代码把全 rank 同步留成 TODO，舞台上写成「未做」。
 
 ### 公式与符号
 
-$$E \le 200{,}000,\quad d \le 32$$
+$$E \le 200{,}000,\qquad d \le 32\ \text{仅在支持 }\texttt{stack\_depth}\text{ 时}$$
 $$\operatorname{sync}(p) \rightarrow \operatorname{dump}(p) \rightarrow f_p,\qquad f_p=\text{\{tag\}\_rank\{RANK\}\_pid\{PID\}.pickle}$$
 
 | 符号 | 含义 | 来源 |
 |---|---|---|
-| $E$ | 记录的分配条数 | 图外计算 |
-| $d$ | 每条记录的栈层数 | 图外计算 |
+| $E$ | 保留的 allocator 事件数 | 图外计算 |
+| $d$ | 版本接受 `stack_depth` 时，每条记录请求的栈层数；v2.9.1 不接受 | 图外计算 |
 | $p$ | 各自执行存盘的一个进程 | 存盘回执 |
 | $f_p$ | 这个进程的输出文件名 | 回执上的构造路径 |
 | $\text{tag}$ | 自己选的文件名标签 | 构造文件名里的 `step2` |
@@ -95,13 +95,15 @@ $$\operatorname{sync}(p) \rightarrow \operatorname{dump}(p) \rightarrow f_p,\qqu
 
 ### 图外计算
 
-**图外推导：** 确切上限来自源码，舞台只写「有上限」。文章作者交给 verl 的 PR 3099 辅助代码设置 `trace_alloc_max_entries = 200,000`、`stack_depth = 32`，所以公式里是 $E \le 200{,}000$、$d \le 32$。上限能管住增长，但原文没有给结果文件的字节大小。
+**图外推导：** 请求的上限来自源码，舞台写它们的作用。文章作者交给 verl 的 PR 3099 辅助代码设置 `trace_alloc_max_entries = 200,000`、`stack_depth = 32`，但只在已安装的 `_record_memory_history` 签名接受对应名称时才转发。PyTorch v2.9.1 接受 `max_entries`，所以 $E \le 200{,}000$ 成立；它不接受 `stack_depth`，所以请求的 $d \le 32$ 不适用于这个版本。
+
+数量直觉：200,000 条记录相当于 **200 份各含 1,000 条短事件记录的清单**。它们是被保留的 allocator 事件，不是 200,000 个存活 tensor，也不是文件字节数。记录满了以后，新事件仍然进入，并覆盖最旧的保留事件。在支持该参数的版本中，栈深 32 表示一条事件的创建轨迹最多留 **32 个函数名**，不是 32 个模型层或 32 个 tensor。原文没有给结果文件的字节大小。
 
 ### 接下来
 
 查看器的第一种图按时间画出存活显存。下一步读这张 Active Memory Timeline：先看全图最高点，再读一个尖峰记录的调用栈。
 
-出处：<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>，`torch/mem-snapshot/readme.md:179-336`；目录和文件名构造见第 293-317 行，先同步再存盘见第 319-329 行，全 rank 同步 TODO 见第 315 行，开启时机警告见第 334 行。
+出处：<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>，`torch/mem-snapshot/readme.md:179-336`；目录和文件名构造见第 293-317 行，先同步再存盘见第 319-329 行，全 rank 同步 TODO 见第 315 行，开启时机警告见第 334 行。循环覆盖行为见 [PyTorch v2.9.1 `torch/cuda/memory.py:864-944`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L864-L944)；`_dump_snapshot` 写出当前快照字典见 [`memory.py:1046-1060`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L1046-L1060)。
 
 ## 第 4 步 · 从最高点看到一个尖峰
 

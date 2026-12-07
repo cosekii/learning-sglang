@@ -12,7 +12,7 @@ for (const view of [
   { name: 'en-desktop', lang: 'en', tab: {} },
   { name: 'zh-390', lang: 'zh', tab: { width: 390, height: 844, mobile: true, scale: 2 } },
 ]) {
-  for (const target of [1, 3, 4]) {
+  for (const target of [0, 1, 2, 3, 4]) {
     const page = await browser.tab(view.tab);
     const url = `${base}?step=3${view.lang === 'zh' ? '&lang=zh' : ''}`;
     await page.goto(url);
@@ -32,8 +32,8 @@ for (const view of [
           })(),
         };
       })()`);
-      if (state.phase === target) break;
-      if (state.phase > target) throw new Error(`${view.name}: skipped phase ${target}: ${JSON.stringify(state)}`);
+      if (state.step === 3 && state.phase === target) break;
+      if (state.step === 3 && state.phase > target) throw new Error(`${view.name}: skipped phase ${target}: ${JSON.stringify(state)}`);
       await sleep(100);
     }
     if (state.phase !== target || state.step !== 3 || state.counter !== '03 / 09') {
@@ -67,6 +67,12 @@ for (const view of ['en-desktop', 'zh-390']) {
   answers.dumpOrder = await ask([image(1), image(3)], zh
     ? '这两张是同一动画的先后两个时刻。新增了哪些对象？device.synchronize() 和 _dump_snapshot 谁先谁后？rank、pid 和 pickle 在图中是什么意思？只根据图中文字回答。'
     : 'These are two moments of one animation. Which objects appear? Does device.synchronize() or _dump_snapshot come first? What do rank, pid and pickle mean in the picture? Answer only from visible text.');
+  answers.capsAndViews = await ask([image(1), image(2), image(4)], zh
+    ? '比较这些相位：录像到达条数上限后是停止，还是新记录覆盖最旧记录？训练期间的分配和释放还记不记？allocator state 在图中用什么白话解释？只根据可见文字回答。'
+    : 'Compare these phases: when the entry cap is reached, does recording stop or do new entries replace the oldest? Are new allocations and frees still logged during training? Which plain words explain allocator state? Answer only from visible text.');
+  answers.allPhasesLayout = await ask([image(0), image(1), image(2), image(3), image(4)], zh
+    ? '这五张是同一舞台的五个连续相位。逐张说新增了哪个对象，并逐张检查文字是否互相盖住、越出所在卡片、被箭头穿过或小到无法读。看不清就写看不清，不要猜。'
+    : 'These are five consecutive phases of one stage. For each picture, name the new object and check whether texts overlap, leave their cards, cross an arrow, or become unreadably small. Say unclear when needed; do not guess.');
   answers.boundaryAndLayout = await ask([image(4)], zh
     ? '同一个目录是否被说成所有 rank 同一时刻存盘？全 rank 同步是什么状态？图中有没有文字互相盖住、超出边框或小到无法读？逐项短答，只根据真正看得见的内容。'
     : 'Does the picture claim that one directory means all ranks dumped at the same instant? What is the all-rank sync status? Do any texts overlap, leave their boxes, or become unreadably small? Answer each briefly using only visible content.');

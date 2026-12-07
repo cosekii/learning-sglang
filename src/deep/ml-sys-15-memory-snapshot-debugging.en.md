@@ -63,26 +63,26 @@ Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca07
 
 ## Step 3 · Record, run, dump: one process
 
-**One sentence.** Each process starts a capped recorder before the big allocations, waits for its current device's GPU work, and dumps one pickle for memory_viz.
+**One sentence.** Each process starts a bounded recorder before the big allocations, finishes its current device's queued GPU work, and dumps one pickle of that moment for memory_viz.
 
 ### On the stage
 
-- The orange card starts recording with `_record_memory_history` and says the entry count and stack depth are capped. The caps bound file growth; the worked numbers below give their exact values.
-- The second card is the run itself: every allocation and free in this process is logged while training proceeds unchanged. The desktop card also warns that a longer recording means a larger file; phones leave that warning to this deep dive.
-- The third card gives the dump order. `device.synchronize()` waits for queued GPU work on this process's current device. Only then does `_dump_snapshot` write this process's pickle. This wait is not a barrier between ranks.
-- The last card uploads the pickles to PyTorch's memory_viz site. The desktop card names the Active Memory Timeline and Allocator State History; phones show the upload only, then Step 4 draws the timeline and Step 6 draws allocator state.
-- The lower-left panel on desktop, or the top line on phones, is the timing trap: a late start misses tensors created earlier, so recording begins before the big allocations. Phones keep the same four cards in a numbered 2×2 grid.
+- The orange card starts recording with `_record_memory_history`. The entry count is capped, and recording does not stop at that cap: a new entry replaces the oldest one. The helper requests a stack-depth cap only on versions that accept `stack_depth`; PyTorch v2.9.1 does not accept that parameter.
+- The second card is the run itself: each new allocation and free in this process enters the history while training proceeds unchanged. The history keeps recording; it does not retain every event forever. The desktop card also warns that more retained entries mean a larger file; phones leave that warning to this deep dive.
+- The third card gives the dump order and its purpose. `device.synchronize()` finishes queued GPU work on this process's current device before `_dump_snapshot` saves this moment's pickle. This wait is not a barrier between ranks.
+- The last card uploads the pickles to PyTorch's memory_viz site. The desktop card names the timeline and glosses `allocator state` as used blocks plus free holes; phones show the upload only. Step 4 draws the timeline and Step 6 draws allocator state.
+- The lower-left panel on desktop, or the top line on phones, is the timing trap: a late start misses earlier creation stacks and event history, so recording begins before the big allocations. The current allocator snapshot can still contain older blocks. Phones keep the same four cards in a numbered 2×2 grid.
 - The lower-right receipt on desktop, or the bottom receipt on phones, shows one constructed output path. `rank` identifies the GPU worker and `pid` identifies the process. A shared directory does not prove that every rank dumped at one instant: the helper leaves all-rank synchronization as a TODO, shown on the stage as `not done`.
 
 ### Formula and symbols
 
-$$E \le 200{,}000,\quad d \le 32$$
+$$E \le 200{,}000,\qquad d \le 32\ \text{only where }\texttt{stack\_depth}\text{ is accepted}$$
 $$\operatorname{sync}(p) \rightarrow \operatorname{dump}(p) \rightarrow f_p,\qquad f_p=\text{\{tag\}\_rank\{RANK\}\_pid\{PID\}.pickle}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $E$ | Recorded allocation entries | Worked numbers behind the stage |
-| $d$ | Stack frames per entry | Worked numbers behind the stage |
+| $E$ | Retained allocator events | Worked numbers behind the stage |
+| $d$ | Requested stack frames per entry, only on versions accepting `stack_depth`; v2.9.1 does not | Worked numbers behind the stage |
 | $p$ | One process doing its own dump | The dump receipt |
 | $f_p$ | That process's output filename | The constructed path on the receipt |
 | $\text{tag}$ | A chosen filename label | The `step2` part of the constructed filename |
@@ -95,13 +95,15 @@ The constructed path is `20261207-0945/step2_rank0_pid4012.pickle`. Its timestam
 
 ### Worked numbers behind the stage
 
-**Derived · not drawn:** the exact caps are source values, while the stage only says `capped`. The article's helper, contributed to verl as PR 3099, sets `trace_alloc_max_entries = 200,000` and `stack_depth = 32`, hence $E \le 200{,}000$ and $d \le 32$ in the formula. These caps bound growth; the article gives no byte-size measurement for a resulting file.
+**Derived · not drawn:** the exact requested caps are source values, while the stage describes their effect. The article's helper, contributed to verl as PR 3099, sets `trace_alloc_max_entries = 200,000` and `stack_depth = 32`. It forwards each one only if the installed `_record_memory_history` signature accepts that name. PyTorch v2.9.1 accepts `max_entries`, so $E \le 200{,}000$ applies there; it does not accept `stack_depth`, so the requested $d \le 32$ does not apply to that version.
+
+For quantity intuition, 200,000 entries are **200 lists of 1,000 short event rows each**. They are retained allocator events, not 200,000 live tensors and not a byte size. Once that history is full, each new event still enters and overwrites the oldest retained event. On versions that accept it, a stack depth of 32 means at most **32 function names in one event's creation trail**, not 32 model layers or 32 tensors. The article gives no byte-size measurement for a resulting file.
 
 ### Next
 
 The viewer's first view plots live memory over time. The next step reads that Active Memory Timeline: first its overall peak, then one spike's recorded stack.
 
-Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `torch/mem-snapshot/readme.md:179-336`; directory and filename construction is lines 293-317, synchronize-then-dump is lines 319-329, the all-rank synchronization TODO is line 315, and the late-start warning is line 334.
+Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `torch/mem-snapshot/readme.md:179-336`; directory and filename construction is lines 293-317, synchronize-then-dump is lines 319-329, the all-rank synchronization TODO is line 315, and the late-start warning is line 334. Ring-buffer behaviour: [PyTorch v2.9.1 `torch/cuda/memory.py:864-944`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L864-L944); `_dump_snapshot` writes the current snapshot dictionary at [`memory.py:1046-1060`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L1046-L1060).
 
 ## Step 4 · From the peak to one spike
 

@@ -193,14 +193,21 @@ for (const step of steps) {
           if (JSON.stringify(state.dump) !== JSON.stringify(want)) failures.push(`${key}: phase ${phase} dump ${JSON.stringify(state.dump)}, want ${JSON.stringify(want)}`);
           if (state.overlap || state.out || state.minFont < 10) failures.push(`${key}: phase ${phase} geometry ${JSON.stringify({ overlap: state.overlap, overlapPairs: state.overlapPairs, out: state.out, minFont: state.minFont })}`);
         });
-        for (const text of vp.name.startsWith('zh')
-          ? ['device.synchronize()', '_dump_snapshot', '一份 pickle', 'GPU worker 编号', '进程编号', '同目录不代表同一时刻', '全 rank 同步：未做']
-          : ['device.synchronize()', '_dump_snapshot', 'one pickle', 'GPU worker id', 'process id', 'same folder does not prove same time', 'all-rank sync: not done']) {
+        for (const text of vp.name === 'zh-390'
+          ? ['device.synchronize()', '_dump_snapshot', '一份 pickle', 'GPU worker 编号', '进程编号', '同目录不代表同一时刻', '全 rank 同步：未做', '同步等排队完成', '留最新 · 覆盖最旧', '新创建、销毁都记']
+          : vp.name.startsWith('zh')
+            ? ['device.synchronize()', '_dump_snapshot', '一份 pickle', 'GPU worker 编号', '进程编号', '同目录不代表同一时刻', '全 rank 同步：未做', '先做完排队 GPU 工作', '再存下这个时刻', '新记录覆盖最旧', '录像继续 · 旧记录会被覆盖']
+            : ['device.synchronize()', '_dump_snapshot', 'one pickle', 'GPU worker id', 'process id', 'same folder does not prove same time', 'all-rank sync: not done', 'queued GPU work finishes', 'then save this moment', 'new replaces oldest', 'history keeps recording']) {
           if (!final.texts.includes(text)) failures.push(`${key}: missing ${text}`);
         }
-        const timing = vp.name === 'zh-390' ? '开晚会漏掉早建 tensor'
-          : vp.name.startsWith('zh') ? '开晚了，早建的 tensor 看不到。'
-            : vp.name === 'en-desktop' ? 'Started late? Earlier tensors stay invisible.' : 'late starts miss earlier tensors';
+        for (const text of vp.name === 'zh-390' ? [] : vp.name.startsWith('zh')
+          ? ['allocator state', '= 已用块＋空闲洞']
+          : ['allocator state', '= used blocks + free holes']) {
+          if (!final.texts.includes(text)) failures.push(`${key}: missing allocator-state gloss ${text}`);
+        }
+        const timing = vp.name === 'zh-390' ? '开晚会漏'
+          : vp.name.startsWith('zh') ? '开晚会漏掉早建 tensor 的创建栈。'
+            : vp.name === 'en-desktop' ? 'Started late? Earlier creation stacks stay missing.' : 'late misses tensors';
         if (!final.texts.includes(timing)) failures.push(`${key}: missing late-start condition ${timing}`);
         if (!final.aria.includes('memory_viz') || !final.aria.includes('GPU')) failures.push(`${key}: current-step ARIA missing dump mechanism`);
         if (vp.name === 'zh-390' && (final.captionY === null || final.captionY > 844 || final.controlsBottom === null || final.controlsBottom > 844)) {
@@ -381,7 +388,7 @@ for (const step of steps) {
         : step === 2
           ? (lang === 'zh' ? ['调用它的进程', 'list_gpu_processes', 'NVML'] : ['calling process', 'list_gpu_processes', 'NVML'])
           : step === 3
-            ? (lang === 'zh' ? ['先同步再存盘', '不代表各 rank 在同一时刻存盘', '图外推导', 'TODO'] : ['synchronize-then-dump', 'shared directory does not prove', 'Derived · not drawn', 'TODO'])
+            ? (lang === 'zh' ? ['先做完本进程当前设备上排队的 GPU 工作', '不代表各 rank 在同一时刻存盘', '图外推导', 'TODO', '200 份各含 1,000 条', '32 个函数名', '覆盖最旧的保留事件'] : ['finishes queued GPU work', 'shared directory does not prove', 'Derived · not drawn', 'TODO', '200 lists of 1,000', '32 function names', 'overwrites the oldest retained event'])
             : step === 4
               ? (lang === 'zh' ? ['约 25 GB', '选中的尖峰不是 25 GB 全图最高点', 'FSDP forward', '本深入讲解不展开'] : ['approximate 25 GB', 'selected spike is not the 25 GB global peak', 'FSDP forward', 'Not expanded in this deep dive'])
             : step === 7

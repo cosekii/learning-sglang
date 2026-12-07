@@ -20,6 +20,25 @@
 
 **本轮总结（≤5 行）**：lane d 在 fresh 树按 item 1 回 Ch.4 Voxt-04：Step 2 标题改为随相位（`SPEAKING → STOPPED → WAV → ONE UPLOAD → TEXT`），不再出现「已上传并显示文字却写 wait for the stop」；Step 1 在选中相位把两条未选路线连线改虚线并去箭头，只有选中路线保留交付箭头，双语 deep 同步。审计 5 步 × 2 宽度全相位 `failures=0`、最低 11 CSS px；build 109 页，transcript／readability／deep-check／zh-check／mobile 全过；Steps 4／7／8 复核一致不改。未目检 PNG、未跑真实 Voxt，Voxt-04 不自行关闭。
 
+---
+
+## 2026-12-07 15:40 PST · lane k2 · 金标准研究＋ML 15 Step 3 ML-130／131
+
+- **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `0d88f327`，工作树干净。按 direction 先完成金标准视频研究，再只修 ML Systems Ch.15 Step 3 的 **ML-130／131**；不开新章，不改其他 lane 的书，不编辑 `.bot/memory/`。回归最新记录只有两条无具体布局行的 `exit 13`，不据此另立修复。
+- **金标准前置研究**：逐段对照 16:33.30 视频、854 张每秒抽帧、12 张接触表、24 个原始抽帧时间点与文字稿语境，产出 `.bot/out/golden-video-study.md` 和 `.bot/out/golden-video-gaps.md`。记录时间段、画面、旁白顺序、新概念负荷、术语解释、比喻、节奏与颜色，并标出转写噪声、VLM 看不清和不能覆盖原始 30 fps 全帧的边界。原始视频、截图和转写文件未复制进教程或提交。
+- **ML-130**：Step 3 台上现在说明 `device.synchronize()` 先完成本进程当前设备排队的 GPU 工作，`_dump_snapshot` 再存这个时刻；`allocator state` 首次出现就解释为「已用块＋空闲洞」。录制继续接受新 alloc／free，但 ring 满后新记录覆盖最旧记录，不再让读者猜成停止录制或永久保留全部历史。deep 用 **200 份×1,000 条**和支持版本最多 **32 个函数名**给数量直觉，明确这些不是存活 tensor 数、模型层数或文件字节数。
+- **冷读发现与修正**：独立 reviewer 首轮 NO-GO，另指出三个事实问题：辅助代码只在签名接受时转发 `stack_depth`，PyTorch v2.9.1 不接受它；开晚漏的是早期创建栈与事件历史，不是旧 tensor 从当前快照消失；ring 满后不能写「录得越久文件越大」。组件、双语 deep、双语 MDX 和 numbers 注释统一修正为「保留条目越多，文件越大」，并标明 v2.9.1 接受 `max_entries`、不接受 `stack_depth`。来源为 PR 3099 辅助代码和 PyTorch v2.9.1 `torch/cuda/memory.py:864-944,1046-1060`。
+- **ML-131**：桌面四张卡的连接箭头移到卡片上方；RECORDER／DUMP 文案缩短、拆行；回执的「同目录不代表同一时刻」与「全 rank 同步：未做」分成两行。英文末相回执、英文 RECORDER 与中文 DUMP 不再使用原越框长行。
+- **独立冷读与评分口径**：同一 reviewer 修后给 **scoped GO、剩余 must-fix 0**，认为 ML-130／131 的作者材料已覆盖指定缺口，协调仍需复审后才能关闭。R1：「每个程序启动有上限的显存录像，等自己的 GPU 工作做完，存一份显示已用和空闲显存的文件。」不重打全章分，不把作者分数转成协调 verdict。
+- **最终硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **109 页**；Step 3 readability **0 机械问题**；九步 transcript 连续两次 SHA-256 均为 `6a6312d7ec137ea99a0b8d2e15ab337eb78b873a22e60c67ce3d112fbab8a0ad`，**0 flags**；deep-check／zh-check 通过；英中全章 360／390／430 px mobile 均 no layout breaks；`git diff --check` 通过。生成器造成的无关 `transcript/README.md` 变动已手工还原。
+- **动画与呈现矩阵**：`.bot/out/ml15-audit.mjs` 对 Step 3 覆盖英中桌面、中文 390 px、direct／前步入口和全部五相，另测英中 1440／360／390／430 px drawer。最终 **6 entries、30 stage＋8 deep states、failures=[]**；普通舞台／drawer-open 最低 **11／10.76 CSS px**，文字重叠和 SVG 出界均 0。同步状态、构造路径、全 rank 边界、ring 文案、ARIA、drawer 焦点和横溢均逐相断言。
+- **逐相实图与边界**：`.bot/out/ml15-step3-vlm-coldread.mjs` 保存英桌面与中文 390 px 的 phase 0–4 共 **10 张**图到 `.bot/out/ml15-ml130-vlm/`，每张核验 `03 / 09`、step 和 phase。VLM 正确复述 ring 覆盖与 allocator state 白话，未报碰撞；但英文仍颠倒 sync／dump 顺序，中文仍把「同目录不代表同一时刻」答反，原始回答留在 `coldread.json`。这些误答不覆盖 DOM 与独立 reviewer 证据，也不被写成视觉通过。未运行真实训练、模型、GPU、全站回归、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与提交**：自起 **4828** dev server（PID `81275`）收尾停止；成功运行的浏览器脚本均调用 `browser.close()`，`pgrep -P 1` 无 PPID-1 headless Chrome；其他 lane 与回归资源不动。复看命令：`npx astro dev --background --port 4828 --config .bot/out/astro-k2.mjs`，地址 `http://localhost:4828/learning-sglang/ml-sys/ch/15-memory-snapshot-debugging/?step=3`。组件、numbers、双语 deep／MDX、生成 transcript、评分卡、审计脚本与本报告同批提交 `[k2] Clarify snapshot recording caps and dump layout`，推 `origin/tutorials`。下一单元按 review.md 取最老且无已推未审修复的开放 ML P0／P1，逐步处理 ML-132～141。
+
+**本轮总结（≤5 行）**：lane k2 完成金标准研究，并修 ML 15 Step 3 的 ML-130／131：讲清同步目的、ring 覆盖、allocator state、200,000／32 的数量直觉与版本边界，修掉桌面越框和箭头压字。独立 reviewer scoped GO、must-fix 0；build 109 页，transcript 双跑同 SHA，readability／deep／zh／英中 mobile 全过。矩阵 30 舞台＋8 deep 状态零失败，五相图在 `.bot/out/ml15-ml130-vlm/`；VLM 两处旧误读仍保留，未代替人工视觉验收。
+
+---
+
 ## 2026-12-07 14:45 PST · lane k1 · Omni Chapter 1 P2：Ch.19 回指改为 Step 3
 
 - **范围与证据**：只改 `src/deep/omni-01-config-to-runtime.en.md:7` 一处。英文原写五份显存份额来自 Ch.19 Step 4；中文同行为 Step 3，第一本书 `transcript/19-sharing-gpus.md` 的 **Step 3 of 6** 也给出 `2 + 2 + 78 + 10 + 2 = 94%`，故英文改为 **Ch.19 Step 3**。未改其他章、组件、数字或 `.bot/memory/`。

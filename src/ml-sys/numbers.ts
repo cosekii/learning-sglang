@@ -562,7 +562,8 @@ export const SNAP_GPU_NAME = 'B200';
 export const SNAP_TIMELINE_PEAK_GB = 25;
 export const SNAP_SGLANG_PROCESSES = 3;
 
-// Recording caps from the article's verl PR 3099 helper.
+// Requested recording caps from the article's verl PR 3099 helper.
+// The helper forwards each cap only when the installed _record_memory_history signature accepts it.
 export const SNAP_TRACE_MAX_ENTRIES = 200_000;
 export const SNAP_STACK_DEPTH = 32;
 // Constructed filename for the helper's timestamp/tag/rank/pid naming rule.
