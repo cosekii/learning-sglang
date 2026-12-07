@@ -61,7 +61,7 @@ So a claim decides whether the model counts as installed. What happens when some
 
 - One model, two claims.
 - The left path removes only the Voxt claim: the sister claim keeps the files, so nothing is deleted.
-- The right path writes a tombstone into `models/removed.json`; the sister app reads it and drops its claim; with no claim left, the files are removed and the card offers a new download.
+- The right path writes a delete note into `models/removed.json`; the code calls this note a tombstone. The sister app reads it and drops its claim; with no claim left, the files are removed and the card offers a new download.
 - The failure strip: if the sister app is downloading the model and holds its repo lock, the delete fails at once with `BusyError`, and the claim and files are unchanged.
 
 ### The numbers on the stage

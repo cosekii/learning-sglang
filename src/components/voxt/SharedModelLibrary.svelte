@@ -34,11 +34,11 @@
     caption: 'A claim is a note that says "I use this model". The second app sees the same model and writes its note without downloading.',
     captionZh: '认领条是一张小纸条，写着「我要用这个模型」。另一个应用看到同一个模型，写下自己的纸条，不用下载。',
   }, {
-    caption: 'Removing one claim leaves the files while another claim holds them. Deleting for every app writes a tombstone the other app reads before the files go.',
-    captionZh: '去掉一张认领，只要别的认领还要，文件就留着。所有应用一起删会写一张墓碑，别的应用读到后，文件才删。',
+    caption: 'Removing one claim leaves the files while another claim holds them. Deleting for every app writes a delete note the others read before files go.',
+    captionZh: '去掉一张认领，只要别的认领还要，文件就留着。所有应用一起删会写一张删除条，别的应用读到后，文件才删。',
   }, {
-    caption: 'An app may use 60% of the Mac memory, minus what other apps hold. If it is short, it drops its own idle models first.',
-    captionZh: '一个应用最多用 Mac 内存的 60%，再减去别的应用占的。还不够时，先卸掉自己闲着的模型。',
+    caption: 'An app may use 60% of the Mac memory, minus what other apps hold. If it is short, it drops its own unused models first.',
+    captionZh: '一个应用最多用 Mac 内存的 60%，再减去别的应用占的。还不够时，先卸掉自己没在用的模型。',
   }, {
     caption: 'Two apps paste through one clipboard. Each says "I am pasting"; the other waits up to 500 ms, then pastes.',
     captionZh: '两个应用共用一个剪贴板。每个都说「我正在粘贴」，另一个最多等 500 毫秒，然后照样粘。',
@@ -281,7 +281,7 @@
           {#if phase < 3}
             <text x="28" y="138" class="detail">{t('voxt ✓', 'voxt ✓')}</text>
           {:else}
-            <text x="28" y="138" class="detail muted">{t('voxt — · sister read the tombstone', 'voxt — · 同系列读到了墓碑')}</text>
+            <text x="28" y="138" class="detail muted">{t('voxt — · sister read the delete note', 'voxt — · 同系列读到了删除条')}</text>
           {/if}
           <rect data-path="thisapp" x="15" y="168" width="270" height="150" rx="9" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
           <text x="28" y="192" class="label">{t('REMOVE FROM VOX', '只从 VOX 移除')}</text>
@@ -294,7 +294,7 @@
           <rect data-path="allapps" x="15" y="334" width="270" height="170" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
           <text x="28" y="358" class="label">{t('DELETE FOR ALL APPS', '所有应用一起删')}</text>
           {#if phase >= 2}
-            <text x="28" y="384" class="detail">{t('write a tombstone', '写一张墓碑')}</text>
+            <text x="28" y="384" class="detail">{t('write a deletion note', '写一张删除条')}</text>
             <text x="28" y="406" class="mono">models/removed.json</text>
           {/if}
           {#if phase >= 3}
@@ -329,7 +329,7 @@
           <rect data-path="allapps" x="370" y="166" width="330" height="250" rx="10" fill="var(--bg)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
           <text x="386" y="192" class="label">{t('DELETE FOR ALL APPS', '所有应用一起删')}</text>
           {#if phase >= 2}
-            <text x="386" y="222" class="detail">{t('1 write a tombstone', '1 写一张墓碑')}</text>
+            <text x="386" y="222" class="detail">{t('1 write a deletion note', '1 写一张删除条')}</text>
             <text x="386" y="246" class="mono">models/removed.json</text>
           {/if}
           {#if phase >= 3}
@@ -364,14 +364,14 @@
             <text x="28" y="286" class="detail eos">{t(`short ${gb(VOXT_FAMILY_SHORT_GB)} GB`, `差 ${gb(VOXT_FAMILY_SHORT_GB)} GB`)}</text>
           {/if}
           {#if phase >= 2}
-            <text x="28" y="322" class="detail">{t('drop own idle 1.20 first', '先卸自己闲着的 1.20')}</text>
+            <text x="28" y="322" class="detail">{t('drop own unused 1.20 first', '先卸自己没在用的 1.20')}</text>
           {/if}
           {#if phase >= 3}
             <text x="28" y="348" class="cut">{gb(VOXT_FAMILY_AFTER_GB, 2)} ≤ {gb(VOXT_FAMILY_BUDGET_GB, 1)} ✓</text>
           {/if}
           {#if phase >= 4}
             <text x="15" y="420" class="detail">{t('still short? ask others, wait 1 s, load anyway', '还不够？问别的应用，等 1 秒，照样装')}</text>
-            <text x="15" y="444" class="detail muted">{t('idle = no use for 60 s', '闲着 = 60 秒没用')}</text>
+            <text x="15" y="444" class="detail muted">{t('unused = no use for 60 s', '没在用 = 60 秒没用')}</text>
           {/if}
           <text x={W / 2} y={H - 40} text-anchor="middle" class="footnote">{t('Source: behavior.md §3.29; runtime.go:122-135,202-238', '出处：behavior.md §3.29；runtime.go:122-135,202-238')}</text>
           <text x={W / 2} y={H - 24} text-anchor="middle" class="footnote">{t('16 GB, 2.5 GB and 1.2 GB are a constructed example', '16 GB、2.5 GB、1.2 GB 是构造的例子')}</text>
@@ -386,7 +386,7 @@
           <text x="20" y="150" class="detail">{t('sister 2.5', '同系列 2.5')}</text>
           <text x="126" y="150" class="detail">{t('voxt 5.0', 'voxt 5.0')}</text>
           {#if phase >= 3}
-            <text x="250" y="150" class="detail">{t('idle 1.2 dropped', '卸掉闲着的 1.2')}</text>
+            <text x="250" y="150" class="detail">{t('unused 1.2 dropped', '卸掉没在用的 1.2')}</text>
           {/if}
           <text x="420" y="150" class="detail">{t('want 2.47', '要装 2.47')}</text>
           <rect x="20" y="180" width="330" height="170" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -398,14 +398,14 @@
           <text x="386" y="234" class="cut">5.00 + 2.47 = {gb(VOXT_FAMILY_BEFORE_GB)}</text>
           <text x="386" y="262" class="detail eos">{t(`> ${gb(VOXT_FAMILY_BUDGET_GB)} → short ${gb(VOXT_FAMILY_SHORT_GB)} GB`, `> ${gb(VOXT_FAMILY_BUDGET_GB)} → 差 ${gb(VOXT_FAMILY_SHORT_GB)} GB`)}</text>
           {#if phase >= 2}
-            <text x="386" y="290" class="detail">{t('drop own idle 1.20 (largest first)', '先卸自己闲着的 1.20（大的先）')}</text>
+            <text x="386" y="290" class="detail">{t('drop own unused 1.20 (largest first)', '先卸自己没在用的 1.20（大的先）')}</text>
           {/if}
           {#if phase >= 3}
             <text x="386" y="318" class="cut">{gb(VOXT_FAMILY_AFTER_GB, 2)} ≤ {gb(VOXT_FAMILY_BUDGET_GB, 1)} ✓</text>
           {/if}
           <rect x="20" y="380" width="680" height="90" rx="10" fill="var(--bg)" stroke="var(--line)" />
           {#if phase >= 3}
-            <text x="36" y="408" class="detail">{t('own models idle for 60 s or more go first', '自己闲了 60 秒以上的模型先让')}</text>
+            <text x="36" y="408" class="detail">{t('own models unused for 60 s or more go first', '自己 60 秒以上没在用的模型先让')}</text>
           {/if}
           {#if phase >= 4}
             <text x="36" y="436" class="detail">{t('still short? ask the other apps, wait 1 s, then load anyway', '还不够？问别的应用，等 1 秒，然后照样装')}</text>

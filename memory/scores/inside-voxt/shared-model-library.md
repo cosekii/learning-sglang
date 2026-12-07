@@ -43,12 +43,12 @@
 - `.bot/out/shared-model-library-audit.mjs`：英桌面／中桌面／中文 390 × 五步 × direct／previous（第 1 步只有直开）= **27 组、135 个阶段状态**。逐相断言：
   - Step 1：`family` 只在相 1 起出现，`library` 只在相 3 起出现，`models.root` 在相 2 起出现，相 4 有「both point at 313d8501」。
   - Step 2：`sister` 认领全程在；`voxt` 认领相 3 出现为 `claimed`、相 4 变 `gone`；相 2 起有 `download 0 B`；相 4 有 `files stay`。
-  - Step 3：两条路径都在；相 1 起 `files stay`，相 2 起 `tombstone`，相 3 起 `reads it`，相 4 起 `files removed`；`BusyError` 在相 1 起出现。
+  - Step 3：两条路径都在；相 1 起 `files stay`，相 2 起 `delete note`，相 3 起 `reads it`，相 4 起 `files removed`；`BusyError` 在相 1 起出现。
   - Step 4：相 1 起有 `7.47`，相 2 起有 `1.20`，相 3 起有 `6.27`，相 4 起有 `load anyway`。
   - Step 5：`sister` 标记相 0 为 `true`、相 1 起 `false`；`voxt` 标记只在相 2–3 为 `true`；相 3 起有恢复剪贴板，全程有 `500`。
   - 每相还检查文字不出 SVG 边界、可见文字两两不重叠；`failures=[]`。
 - **抽屉矩阵**：五步 × 八种视口（英中 × 1440/430/390/360）= **40 个 drawer 状态**，`aria-expanded=true`、面板存在、焦点进入、`.deep-body` 与页面横溢均 0、桌面 caption ≤3 行、Escape 关闭并把焦点还给按钮；`failures=[]`。
-- **负控**：`family` 提前、`library` 缺失、`voxt` 认领提前、没有 `0 B`、没有墓碑、没有 `6.27`、`sister` 标记提前为 false——七项都按预期报错。
+- **负控**：`family` 提前、`library` 缺失、`voxt` 认领提前、没有 `0 B`、没有删除条、没有 `6.27`、`sister` 标记提前为 false——七项都按预期报错。
 
 ## 硬门（临时 `ready: true` 树）
 
