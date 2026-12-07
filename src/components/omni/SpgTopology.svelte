@@ -41,6 +41,9 @@
     TP_REPLICA_EXAMPLE_GROUPS,
     TP_REPLICA_DUPLICATE_DEVICES,
     TP_REPLICA_DUPLICATE_GROUPS,
+    SHARED_GPU_REPLICA_EXAMPLE,
+    SHARED_GPU_REPLICA_GROUPS,
+    SHARED_GPU_REPLICA_STAGE_NAMES,
     PROCESS_REPLICA_EXAMPLE,
     PROCESS_REPLICA_INDICES,
     PROCESS_REPLICA_STAGE_INSTANCE_COUNT,
@@ -70,6 +73,9 @@
     caption: `Four GPU ids form two TP pairs. A repeated GPU inside one pair is rejected.`,
     captionZh: `四个 GPU 编号组成两个 TP 组。组内重复使用一张 GPU 会被拒绝。`,
   }, {
+    caption: `Two one-process copies may share GPU 0. The two 0s sit in separate groups; Step 7 put both in one TP group.`,
+    captionZh: `两个单进程副本可以共用 GPU 0。这里两个 0 分属两组；第 7 步的两个 0 同在一组。`,
+  }, {
     caption: `Rank 0 accepts A, queues work for rank 1, and sends results to other stages. Both ranks compute; which Step 1 copy takes next?`,
     captionZh: `rank 0 接收 A，经内部队列分活给 rank 1，再发结果给其他 stage。两个 rank 一起算；下个请求去哪份？`,
   }];
@@ -79,7 +85,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [6, 5, 5, 5, 6, 5, 5, 5];
+  const PHASE_COUNTS = [6, 5, 5, 5, 6, 5, 5, 5, 5];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -106,7 +112,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 0 ? 850 : step === 1 ? 900 : step === 2 ? 810 : step === 3 || step === 4 || step === 5 ? 850 : step === 6 ? 345 : 790) : 480);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 0 ? 850 : step === 1 ? 900 : step === 2 ? 810 : step === 3 || step === 4 || step === 5 ? 850 : step === 6 || step === 7 ? 345 : 790) : 480);
   const panels = $derived(phone ? [
     { x: 15, y: 75, w: 270, h: 350, replica2: false },
     { x: 15, y: 440, w: 270, h: 350, replica2: true },
@@ -157,7 +163,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? 'First separate the speech stages: seven total processes and GPU ids 0 and 1, then add one copy of each: nine total processes and GPU ids 0, 1, and 2' : step === 1 ? t('One logical tail process becomes tail@r0 and tail@r1. Each replica keeps decode and postprocess with the same index and logical route, giving four stage copies', '一个 tail 逻辑进程变成 tail@r0 和 tail@r1。每份保留相同编号的 decode 和 postprocess，逻辑路线不变，共有四个 stage 副本') : step === 2 ? t(cur.caption, cur.captionZh) : step === 3 ? t(`A constructed layer splits four input-weight pairs across two processes. Local results ${TP_ROW_EXAMPLE_PARTITIONS[0].partial} and ${TP_ROW_EXAMPLE_PARTITIONS[1].partial} are summed by all-reduce, so both processes produce ${TP_ROW_EXAMPLE_TOTAL}, matching one process`, `一个构造层把四对输入和权重分给两个进程。SUM all-reduce 把局部结果 ${TP_ROW_EXAMPLE_PARTITIONS[0].partial} 和 ${TP_ROW_EXAMPLE_PARTITIONS[1].partial} 相加，两个进程都得到 ${TP_ROW_EXAMPLE_TOTAL}，与一个进程相同`) : step === 4 ? t(`Two processes share input [${TP_COLUMN_EXAMPLE_INPUT.join(', ')}] but compute different answers ${TP_COLUMN_EXAMPLE_OUTPUTS.join(' and ')}. all-gather gives both the full output [${TP_COLUMN_EXAMPLE_OUTPUTS.join(', ')}], matching one process`, `两个进程共用输入 [${TP_COLUMN_EXAMPLE_INPUT.join(', ')}]，分别算出 ${TP_COLUMN_EXAMPLE_OUTPUTS.join(' 和 ')}。all-gather 让两边都得到完整答案 [${TP_COLUMN_EXAMPLE_OUTPUTS.join(', ')}]，与一个进程相同`) : step === 5 ? t(`The same two TP processes compute ${TP_COLUMN_EXAMPLE_OUTPUTS.join(' and ')}. gather_output = true gives both [${TP_COLUMN_EXAMPLE_OUTPUTS.join(', ')}]; false returns only [${TP_COLUMN_EXAMPLE_OUTPUTS[0]}] on process 0 and [${TP_COLUMN_EXAMPLE_OUTPUTS[1]}] on process 1`, `同样的两个 TP 进程分别算出 ${TP_COLUMN_EXAMPLE_OUTPUTS.join(' 和 ')}。gather_output = true 让两边都得到 [${TP_COLUMN_EXAMPLE_OUTPUTS.join(', ')}]；false 时进程 0 只返回 [${TP_COLUMN_EXAMPLE_OUTPUTS[0]}]，进程 1 只返回 [${TP_COLUMN_EXAMPLE_OUTPUTS[1]}]`) : step === 6 ? t('Two TP replicas split four GPU ids into [0, 1] and [2, 3]. A separate configuration repeats 0 inside replica 0 and is rejected before worker startup', '两个 TP 副本把四个 GPU 编号分成 [0, 1] 和 [2, 3]。另一个配置在副本 0 里重复写 0，在 worker 启动前被拒绝') : t('tp_size two forms leader rank 0 and follower rank 1 on two GPUs; only rank 0 accepts request A and sends results to other stages, while an internal work queue passes work to rank 1', 'tp_size 为 2 时，rank 0 是 leader，rank 1 是 follower；只有 rank 0 接收请求 A 并发结果给其他 stage，内部工作队列把活交给 rank 1')}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 7 ? t('Two one-process copies use replica_devices [0, 0]. The list becomes r0 [0] and r1 [0], so both groups pass and s@r0 and s@r1 use GPU 0. Step 7 instead repeated GPU 0 inside one TP pair', '两个单进程副本使用 replica_devices [0, 0]。列表分成 r0 [0] 和 r1 [0]，两组都通过，s@r0 和 s@r1 都用 GPU 0。第 7 步则是在同一个 TP 组里重复 GPU 0') : step === 0 ? 'First separate the speech stages: seven total processes and GPU ids 0 and 1, then add one copy of each: nine total processes and GPU ids 0, 1, and 2' : step === 1 ? t('One logical tail process becomes tail@r0 and tail@r1. Each replica keeps decode and postprocess with the same index and logical route, giving four stage copies', '一个 tail 逻辑进程变成 tail@r0 和 tail@r1。每份保留相同编号的 decode 和 postprocess，逻辑路线不变，共有四个 stage 副本') : step === 2 ? t(cur.caption, cur.captionZh) : step === 3 ? t(`A constructed layer splits four input-weight pairs across two processes. Local results ${TP_ROW_EXAMPLE_PARTITIONS[0].partial} and ${TP_ROW_EXAMPLE_PARTITIONS[1].partial} are summed by all-reduce, so both processes produce ${TP_ROW_EXAMPLE_TOTAL}, matching one process`, `一个构造层把四对输入和权重分给两个进程。SUM all-reduce 把局部结果 ${TP_ROW_EXAMPLE_PARTITIONS[0].partial} 和 ${TP_ROW_EXAMPLE_PARTITIONS[1].partial} 相加，两个进程都得到 ${TP_ROW_EXAMPLE_TOTAL}，与一个进程相同`) : step === 4 ? t(`Two processes share input [${TP_COLUMN_EXAMPLE_INPUT.join(', ')}] but compute different answers ${TP_COLUMN_EXAMPLE_OUTPUTS.join(' and ')}. all-gather gives both the full output [${TP_COLUMN_EXAMPLE_OUTPUTS.join(', ')}], matching one process`, `两个进程共用输入 [${TP_COLUMN_EXAMPLE_INPUT.join(', ')}]，分别算出 ${TP_COLUMN_EXAMPLE_OUTPUTS.join(' 和 ')}。all-gather 让两边都得到完整答案 [${TP_COLUMN_EXAMPLE_OUTPUTS.join(', ')}]，与一个进程相同`) : step === 5 ? t(`The same two TP processes compute ${TP_COLUMN_EXAMPLE_OUTPUTS.join(' and ')}. gather_output = true gives both [${TP_COLUMN_EXAMPLE_OUTPUTS.join(', ')}]; false returns only [${TP_COLUMN_EXAMPLE_OUTPUTS[0]}] on process 0 and [${TP_COLUMN_EXAMPLE_OUTPUTS[1]}] on process 1`, `同样的两个 TP 进程分别算出 ${TP_COLUMN_EXAMPLE_OUTPUTS.join(' 和 ')}。gather_output = true 让两边都得到 [${TP_COLUMN_EXAMPLE_OUTPUTS.join(', ')}]；false 时进程 0 只返回 [${TP_COLUMN_EXAMPLE_OUTPUTS[0]}]，进程 1 只返回 [${TP_COLUMN_EXAMPLE_OUTPUTS[1]}]`) : step === 6 ? t('Two TP replicas split four GPU ids into [0, 1] and [2, 3]. A separate configuration repeats 0 inside replica 0 and is rejected before worker startup', '两个 TP 副本把四个 GPU 编号分成 [0, 1] 和 [2, 3]。另一个配置在副本 0 里重复写 0，在 worker 启动前被拒绝') : t('tp_size two forms leader rank 0 and follower rank 1 on two GPUs; only rank 0 accepts request A and sends results to other stages, while an internal work queue passes work to rank 1', 'tp_size 为 2 时，rank 0 是 leader，rank 1 是 follower；只有 rank 0 接收请求 A 并发结果给其他 stage，内部工作队列把活交给 rank 1')}>
       {#if step === 0}
       <text x={phone ? 15 : 30} y={phone ? 18 : 22} class="tag strong">copy = {t(phone ? 'one more stage process' : 'one more process for the same stage', '同一个 stage 多一个进程')}</text>
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 0 : 10} />
@@ -623,6 +629,70 @@
         t('separate input: r0 [0, 0] is rejected', '另一个输入：r0 的 [0, 0] 被拒绝'),
       ][phase]}</text>
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Public unit-test fixtures · validation only, not a model launch', '公开单测输入 · 只讲配置校验，不启动模型')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: can two copies use one GPU?', '下一步：两个副本能共用一张 GPU 吗？')}</text>
+      {:else if step === 7}
+      <LoopProgress ms={lapMs} {lap} x={phone ? 200 : 640} y="10" />
+      <text x={phone ? 15 : 30} y={phone ? 14 : 22} class="tag strong">tp_size = 1 = {t('one process per copy', '每个副本一个进程')}</text>
+      <text x={phone ? 15 : 30} y={phone ? 31 : 44} class="tag">replica_devices = {t('GPU ids in copy order', '按副本顺序排列的 GPU 编号')}</text>
+      <g data-shared="configured-legend" opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+        <rect x={phone ? 15 : 30} y={phone ? 43 : 56} width="11" height="11" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={phone ? 32 : 48} y={phone ? 53 : 66} class="tag strong">{t('configured groups', '配置分组')}</text>
+      </g>
+      <g data-shared="accepted-legend" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
+        <rect x={phone ? 160 : 250} y={phone ? 43 : 56} width="11" height="11" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x={phone ? 177 : 268} y={phone ? 53 : 66} class="tag strong">{t('expanded copies', '展开的副本')}</text>
+      </g>
+      <g data-shared="contrast-legend" opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">
+        <rect x={phone ? 15 : 440} y={phone ? 63 : 56} width="11" height="11" rx="2" fill="var(--eos-soft)" stroke="var(--eos)" />
+        <text x={phone ? 32 : 458} y={phone ? 73 : 66} class="tag strong">{t('earlier TP rejection', '此前的 TP 拒绝')}</text>
+      </g>
+
+      {@const box = { x: phone ? 15 : 20, y: phone ? 78 : 95, w: phone ? 270 : 680, h: phone ? 160 : 270 }}
+      {@const inner = box.x + 14}
+      {@const cardW = (box.w - 38) / 2}
+      <rect x={box.x} y={box.y} width={box.w} height={box.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
+      <text x={inner} y={box.y + (phone ? 14 : 22)} class="rowlabel">{t('PUBLIC TEST INPUT · stage s', '公开单测输入 · stage s')}</text>
+      <text x={inner} y={box.y + (phone ? 31 : 44)} class="tag">num_replicas = {SHARED_GPU_REPLICA_EXAMPLE.replicaCount} · tp_size = {SHARED_GPU_REPLICA_EXAMPLE.tpSize}</text>
+      <text x={inner} y={box.y + (phone ? 49 : 66)} class="mono">replica_devices = [{SHARED_GPU_REPLICA_EXAMPLE.devices.join(', ')}]</text>
+      {#if !phone}
+        <text x={inner} y={box.y + 88} class="tag">{SHARED_GPU_REPLICA_EXAMPLE.replicaCount} × {SHARED_GPU_REPLICA_EXAMPLE.tpSize} = {SHARED_GPU_REPLICA_EXAMPLE.devices.length} {t('GPU ids', '个 GPU 编号')}</text>
+      {/if}
+      {#each SHARED_GPU_REPLICA_GROUPS as devices, replica}
+        {@const x = inner + replica * (cardW + 10)}
+        {@const y = box.y + (phone ? 60 : 104)}
+        <g data-shared="device-group" data-replica={replica} data-devices={devices.join(',')} opacity={phase >= replica + 1 ? 1 : 0} style="transition: opacity 300ms">
+          <rect {x} {y} width={cardW} height={phone ? 42 : 62} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={x + 9} y={y + (phone ? 15 : 21)} class="tag strong">r{replica} {t('group', '组')} · [{devices.join(', ')}]</text>
+          <text x={x + 9} y={y + (phone ? 32 : 43)} class="tag">{phone ? t('1 process · unique', '1 进程 · 无重复') : t('1 process · no repeated id', '1 个进程 · 组内没有重复')}</text>
+        </g>
+      {/each}
+      <g data-shared="accepted" data-stage-names={SHARED_GPU_REPLICA_STAGE_NAMES.join(',')} opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
+        <rect x={inner} y={box.y + (phone ? 110 : 182)} width={box.w - 28} height={phone ? 42 : 62} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x={box.x + box.w / 2} y={box.y + (phone ? 126 : 204)} text-anchor="middle" class="tag strong">{phone ? t('PASS', '通过') : t('GROUP CHECK PASSED', '分组检查通过')} · {SHARED_GPU_REPLICA_STAGE_NAMES.join(' + ')}</text>
+        {#if phone}
+          <text x={box.x + box.w / 2} y={box.y + 146} text-anchor="middle" class="tag">{SHARED_GPU_REPLICA_EXAMPLE.replicaCount} × {SHARED_GPU_REPLICA_EXAMPLE.tpSize} = {SHARED_GPU_REPLICA_EXAMPLE.devices.length} {t('ids', '编号')} · {t('both GPU 0', '都用 GPU 0')}</text>
+        {:else}
+          <text x={box.x + box.w / 2} y={box.y + 228} text-anchor="middle" class="tag">{t('both use GPU 0 · repeats are in different groups', '都用 GPU 0 · 两个 0 分属不同组')}</text>
+        {/if}
+      </g>
+
+      <g data-shared="tp-contrast" opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">
+        <rect x={phone ? 15 : 20} y={phone ? 246 : 381} width={phone ? 270 : 680} height={phone ? 46 : 38} rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
+        <text x={W / 2} y={phone ? 265 : 405} text-anchor="middle" class="tag strong">{t('Step 7 · both 0s in one TP2 group → rejected', '第 7 步 · 两个 0 在同一个 TP2 组里 → 拒绝')}</text>
+        {#if phone}
+          <text x={W / 2} y="285" text-anchor="middle" class="tag">{t('this step · separate groups → accepted', '本步 · 分属两组 → 通过')}</text>
+        {/if}
+      </g>
+      {#if !phone}
+        <text data-shared="now" x={W / 2} y="435" text-anchor="middle" class="tag strong">now: {[
+        t('two 0s wait in copy order', '两个 0 按副本顺序排列'),
+        t('r0 takes the first 0 as a one-id group', 'r0 把第一个 0 分成一组'),
+        t('r1 takes the second 0 as another group', 'r1 把第二个 0 分成另一组'),
+        t('both copies pass and expand on GPU 0', '两个副本都通过，并在 GPU 0 上展开'),
+        t('separate groups may repeat; one TP group may not', '不同组可以重复；同一 TP 组不行'),
+      ][phase]}</text>
+      {/if}
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('Public test · grouping only · memory + launch later', '公开单测 · 只讲分组 · 显存和启动后查') : t('Public unit test · device grouping only; memory and launch checks come later', '公开单测 · 只讲设备分组；显存和启动检查在后面')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: who accepts request A inside one TP copy?', '下一步：一个 TP 副本里谁接收请求 A？')}</text>
       {:else}
       <defs>

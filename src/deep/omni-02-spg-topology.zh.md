@@ -259,7 +259,7 @@ $$y_{(0)}=y_{(1)}=17+53=70$$
 
 ### 边界与出处
 
-这些数字是为了看清切分和归约而构造的，不是 Qwen3-Omni 实测。第 8 步才讲请求怎样送到各个 rank，本步不画这段投递过程。
+这些数字是为了看清切分和归约而构造的，不是 Qwen3-Omni 实测。第 9 步才讲请求怎样送到各个 rank，本步不画这段投递过程。
 
 以下来源位于 sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f15da0e<wbr>85d1dbdee3bfe6ffc7cbc84</code>，另有其固定的 SGLang 版本：
 
@@ -331,7 +331,7 @@ $$y_{(0)}=y_{(1)}=[17,23]$$
 
 ### 边界与出处
 
-这些数字是为了看清输出切分和收集而构造的，不是 Qwen3-Omni 实测。collective 和第 4 步一样留在同一个 TP 副本内。第 6 步讲 false 分支，第 8 步才讲请求怎样送到各个 rank，本步不画这段投递过程。
+这些数字是为了看清输出切分和收集而构造的，不是 Qwen3-Omni 实测。collective 和第 4 步一样留在同一个 TP 副本内。第 6 步讲 false 分支，第 9 步才讲请求怎样送到各个 rank，本步不画这段投递过程。
 
 以下来源位于 sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f15da0e<wbr>85d1dbdee3bfe6ffc7cbc84</code>，另有其固定的 SGLang 版本：
 
@@ -484,9 +484,80 @@ $$G_0=(0,0),\qquad |\{0,0\}|=1\ne2=T$$
 
 ### 接下来
 
+下一步用另一份公开单测，看两个单进程副本什么时候可以重复使用同一个 GPU 编号。
+
+## 第 8 步 · 不同单进程副本共用一张 GPU
+
+> **一句话：** `num_replicas = 2`、`tp_size = 1` 时，`replica_devices = [0, 0]` 分成 `r0: [0]` 和 `r1: [0]`；每组内部都没有重复，所以两个副本都通过设备分组，并在 GPU 0 上展开。
+
+### 图上是什么
+
+- 这份公开单测输入有一个叫 `s` 的 stage、两个整进程副本，每个副本只有一个进程。`s` 只是小测试里的名字，不是模型名。两个单进程副本是独立的两份，不是一个副本里协作的两个 TP rank。
+- 五个停驻相位依次改变同一份记录。先出现平铺列表 `[0, 0]`，第一个 0 形成 `r0: [0]`，第二个 0 形成 `r1: [0]`，两组都通过。展开的 `s@r0` 和 `s@r1` 都使用 GPU 0。最后一相对照第 7 步的另一份输入：两个 0 在同一个 TP2 组里，校验拒绝。
+- 蓝卡是配置里的单编号组，橙色标展开的 stage 副本，红色只随最后对比第 7 步的被拒 TP 组出现。每种图例都与对应对象同相出现。
+- caption 比较的是分组边界。本步在两个组之间重复 GPU 0，第 7 步是在一个双 TP 进程组内部重复 GPU 0。相同的数字因为分组不同，校验结果也不同。
+
+### 公式
+
+$$R=2,\qquad T=1,\qquad D=R\times T=2$$
+
+副本编号为 $r$：
+
+$$G_r=(d_r),\qquad |G_r|=T=1$$
+
+$$P=R\times T=2$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $R$ | 整进程副本数 | 图上的 `num_replicas = 2` |
+| $T$ | 一个副本里的进程数 | 图上的 `tp_size = 1` |
+| $D$ | `replica_devices` 需要的项数 | 公开输入的两项 |
+| $d_r$ | 分给副本 $r$ 的 GPU 编号 | 两项都是 0 |
+| $G_r$ | 副本 $r$ 的单编号 GPU 组 | `r0: [0]` 和 `r1: [0]` |
+| $P$ | 展开的单进程 stage 副本数 | `s@r0` 和 `s@r1` |
+
+### 代入图上的数
+
+列表需要的长度是：
+
+$$D=2\times1=2$$
+
+分组得到：
+
+$$G_0=(0),\qquad G_1=(0)$$
+
+每一组分别看：
+
+$$|\{0\}|=1=T$$
+
+所以两组都通过组内唯一性检查。重复发生在两组之间，不在任一组内部。展开时，每个单进程副本都取自己那一组唯一的编号，因此 `s@r0` 和 `s@r1` 都使用 GPU 0。
+
+第 7 步的被拒 TP2 组则是 $G_0=(0,0)$，所以 $|\{0,0\}|=1\ne2=T$。分组不同，结果不同，并不矛盾。
+
+### 实现怎样分开这两种情况
+
+`resolve_replica_devices` 先算 `expected = num_replicas × tp_size`，把平铺列表按 `tp_size` 连续切成几组，再检查组内编号是否唯一。`tp_size = 1` 时，每组只有一个编号，自然满足组内唯一。随后 `expand_replica_stages` 把副本命名为 `s@r0` 和 `s@r1`；`replica_stage_gpu` 为每个单进程 stage 选择 `devices[0]`。
+
+公开的 `test_replicas_may_share_one_device` 单测断言展开后的 GPU 分配是 `[0, 0]`。展开后的 stage 名来自副本展开实现。这份 fixture 不启动模型或 GPU。
+
+### 边界与出处
+
+本步只讲设备分组和副本展开。官方指南还规定，副本共用一张 GPU 时，每个 GPU stage 都要声明总占用预算。后续的 placement、可见设备、显存和启动检查仍然要做，**不在本步展开**。本图不声称启用了 MPS、共享权重、显存一定够、模型已经启动或速度得到提升。
+
+以下来源位于 sglang-omni<br><code>origin/<wbr>main@<wbr>48ee40b2563492de95<wbr>efc952a0c7470db087d8a9</code>：
+
+- [共用同一设备的通过例：<code>tests/unit_test/pipeline/<wbr>test_replicas.py:106-113</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/tests/unit_test/pipeline/test_replicas.py#L106-L113)。
+- [单进程副本可以重复编号、与 TP 的区别，以及显存预算条件：<code>docs/basic_usage/<wbr>process_topology.md:96-122</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/docs/basic_usage/process_topology.md#L96-L122)。
+- [数量要求、连续分组和逐副本唯一性检查：<code>sglang_omni/config/<wbr>topology.py:237-289</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/sglang_omni/config/topology.py#L237-L289)。
+- [副本命名和单进程设备选择：<code>sglang_omni/pipeline/<wbr>replicas.py:214-230,251-268</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/sglang_omni/pipeline/replicas.py#L214-L230)。
+
+公开测试只经过阅读，没有在本机运行。本步没有运行模型或 GPU。
+
+### 接下来
+
 下一步回到一个 TP 组，看哪个 rank 接收请求 A、哪个 rank 读取内部工作队列，以及哪个 rank 和其他 stage 收发。
 
-## 第 8 步 · 一个 stage 用上两张 GPU
+## 第 9 步 · 一个 stage 用上两张 GPU
 
 > **一句话：** `thinker` 仍是一个逻辑 stage。rank 0 接收请求 A，经内部工作队列把活交给 rank 1；两个 rank 各用一张 GPU 一起算，只有 rank 0 和其他 stage 收发。
 

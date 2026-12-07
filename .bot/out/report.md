@@ -37,6 +37,20 @@
 
 ---
 
+## 2026-12-07 07:50 PST · lane k1 · Omni-73 Chapter 2 Step 8：不同单进程副本共用 GPU 0
+
+- **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `37f9ac71`，工作树干净。按 direction 和 plan 来源矩阵取最老且尚无已推修复的来源缺口：Step 7 只展示 TP 组内重复被拒绝，还缺公开 fixture 证明两个单进程副本可跨组重复 GPU。新增 **Step 8**，原 Step 8 顺延为 **Step 9**。避开 `13a317eb`、`66974095`、`c307dbab`、`bbbe3aca`、`10430be5`、其他已推未审修复、Omni-91～110、其他章和第 1 本受保护英文；`.bot/memory/` 未动。覆盖 **1 个来源缺口**，关闭协调 finding **0**；Omni-73 保持开放。
+- **机制与来源**：公开 `test_replicas_may_share_one_device` fixture 使用 `num_replicas = 2`、`tp_size = 1`、`replica_devices = [0,0]`。列表分成 `r0:[0]` 与 `r1:[0]`，每组内部唯一，所以 `s@r0`、`s@r1` 都在 GPU 0 上展开；末相对照第 7 步同一个 TP2 组内的 `[0,0]`，不把跨组共享误套到组内。来源固定 `sglang-omni@48ee40b2563492de95efc952a0c7470db087d8a9` 的 `test_replicas.py:106-113`、`topology.py:237-289`、`replicas.py:214-230,251-268` 和 `process_topology.md:96-122`。范围只覆盖设备分组与副本展开，不声称通过完整 placement、显存、MPS、权重共享或启动检查；公开测试只读未跑。
+- **独立冷读与评分**：general 只读 reviewer 按 `sequential: all previous ready chapters + current transcript` 终审 **GO、remaining must-fix 0**，R1–R6 **12/12**、原十二项 **24/24**、内容洞／证据内显示洞 **0/0**。R1：「两个 0 分进两组，每组一个，所以两份都能用 GPU 0；第 7 步把两个 0 放进同一个双进程组，就会被拒绝。」该结论只是作者复核材料，不是协调 verdict；既有步不重打分。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **105 页**通过；Chapter 2 transcript 连续两次均为 **9 步、0 flags**，SHA-256 均为 `8723d2416ab8d39c6cab3a360b3fb490c5dbc7efdfbd720c6be8245b54b7c504`；全章 readability **9 步、0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 02` 通过；zh-check **all clear**；英文章级和中文 Step 8 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的无关 Voxt README 变动已还原，只保留 Omni **8→9 步**。未跑全站回归。
+- **动画与呈现矩阵**：`.bot/out/omni73-shared-device-replicas-audit.mjs` 覆盖 English／中文 × desktop／390 px × direct／前步入口 × phase 0–4，共 **30 舞台状态**；另覆盖英中 × 1440／360／390／430 px 的 **8 个 deep drawer 状态**。合计 **14 entries、24 次机制转变、`failures=[]`、`negativeControlDetected=true`**，最低可见 SVG 字号 **10.760416666666666 CSS px**。逐相检查分组与展开、Step 7 对照、颜色及其实体对象、计算色非黑、ARIA、算式、文字出界／重叠、drawer 焦点与公式／表格横溢。中文 390 px 终相 `captionY=644.453125`、`controlsBottom=842.625<844`、`documentHeight=894`。动画 census **M=1、S=0、F=0、X=0**。脚本 SHA-256 `6e94ea26e00eba4d0c084937caaec9e4b46da0ace4b66857b679f5d26aa692fc`，报告 SHA-256 `c15f16051c6b2c67bd868385d23fe8fcb6dd2f32423073323f902a2bd5351ab6`。复跑：`BASE=http://localhost:4794/learning-sglang node .bot/out/omni73-shared-device-replicas-audit.mjs`。
+- **证据边界与剩余**：代表图 `.bot/out/omni73-shared-device-replicas-audit/s8-en-desktop-direct-p0.png`、`s8-en-desktop-direct-p4.png`、`s8-zh-390-direct-p4.png` 和 `s8-deep-zh-390.png` 已生成。当前模型读取 PNG 返回不支持图像输入，主线程与 reviewer 均未目检，不声称视觉通过；结论来自 pinned 来源、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未执行 reduced-motion 浏览器案例，末相因果链由组件分支和最终 DOM 复核。未运行上游公开 Python 测试、真实 SGLang-Omni、模型、GPU、完整 placement、显存、MPS、权重共享、CI、辅助技术、实际儿童冷读或主人最终视觉验收。**下一单元继续 Omni-73 尚无未审修复的最老来源缺口，随后 Omni-91～100。**
+- **环境、复看与提交**：沿用当前目录既有 `node_modules`，Vite cache 写入本目录，package 文件未变；未在协调 checkout 运行命令或写文件。自起 **4794** dev server（PID `10139`）已停止；本轮脚本均关闭浏览器，`pgrep -P 1` 无 PPID-1 headless Chrome，其他 lane 进程未动。复看前运行 `npx astro dev --background --port 4794 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4794/learning-sglang/omni/ch/02-spg-topology/?step=8`。组件、numbers、双语 deep、双语 MDX、生成 transcript、评分卡、定向审计脚本和本报告同批提交 `[k1] Let one-process replicas share a GPU`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Chapter 2 Step 8，用公开 fixture 展示 `[0,0]` 怎样分成两个单编号组，让 `s@r0` 和 `s@r1` 都用 GPU 0，并对照第 7 步 TP 组内重复被拒；原 Step 8 顺延为 Step 9。general reviewer GO，R1–R6 12/12、原十二项 24/24、洞 0/0；build 105 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 30 舞台＋8 deep 状态、24 次机制转变、0 failures，最低 10.760 CSS px。代表图 `.bot/out/omni73-shared-device-replicas-audit/s8-en-desktop-direct-p4.png` 已生成但未目检；Omni-73 不自行关闭。
+
+---
+
 ## 2026-12-07 06:51 PST · lane k2 · ML 16 Step 8 五项跟进：命令、颜色与白话边界
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `9e541221`，工作树干净。按用户点名的五项跟进修改，不重写 Step 8，不改固定指南 URL 和触发语义，不处理下一单元或 `.bot/memory/`。协调 finding 新增／关闭 **0／0**。

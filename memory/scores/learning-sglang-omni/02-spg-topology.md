@@ -91,3 +91,15 @@
 - 独立 general reviewer 首轮 **NO-GO（11/12、18/24）**，指出旧接缝、TP/OS 未定义、蓝色图例早于对象、中文相邻编号的歧义和 worker 数量出处缺环。次轮 **NO-GO（11/12、23/24）**，只剩 Step 6 提前使用 TP。最终 **GO（12/12、24/24、内容洞／最终显示洞 0/0）**。冷读范围为 `sequential: all previous ready chapters + current transcript`；这是作者复核材料，不是协调 verdict，Omni-73 不自行关闭。
 - 最终 build 104 页；transcript 连续两次均为 8 步、0 flags，SHA-256 均为 `6bb257ebb278bfd45401e55ae2b7a54742e6d9f25a7c67a8a6095019820476f0`；readability 8 步 0 机械问题，deep-check、zh-check、英文章级与中文 Step 7 的三宽度 mobile 全过。矩阵 **14 entries、30 舞台＋8 drawer 状态、24 次机制转变、0 failures**，最低可见 SVG **10.760416666666666 CSS px**；中文 390 px 的 caption 与 controls 留在首屏预算内。动画 census **M=1、S=0、F=0、X=0**。
 - 证据 `.bot/out/omni73-tp-replica-devices-audit/report.json` 与同目录 PNG。当前模型不能读取 PNG，未目检，不声称视觉通过；未执行 reduced-motion 浏览器案例，终态链由组件分支与最终相位 DOM 复核。未运行上游公开 Python 测试、真实模型、GPU、CI、辅助技术、实际儿童冷读或主人最终验收。
+
+## 新第 8 步：不同单进程副本共用一张 GPU（2026-12-07）
+
+| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 冷读者洞数 | 最差的两条 | 日期 |
+|---|---:|---|---:|---:|---|---|
+| 8 | 12 | 两个 0 分进两组，每组一个，所以两份都能用 GPU 0；第 7 步把两个 0 放进同一个双进程组，就会被拒绝。 | 24 | 0 | — | 2026-12-07 |
+
+- 本步插在 TP 分组与请求投递之间，原第 8 步顺延为第 9 步。公开 fixture 的 `[0,0]` 按 `tp_size = 1` 分成 `r0:[0]`、`r1:[0]`，两组各自无重复，展开后的 `s@r0`、`s@r1` 都用 GPU 0。末相对照第 7 步同一个 TP2 组内的 `[0,0]`，不把跨组共享误套到组内。范围只覆盖设备分组与副本展开，不声称通过完整 placement、显存、MPS、权重共享或启动检查。
+- general 只读 reviewer 按 `sequential: all previous ready chapters + current transcript` 终审 **GO、remaining must-fix 0**，R1–R6 **12/12**、原十二项 **24/24**、内容洞／证据内显示洞 **0/0**。该结论只是作者复核材料，不是协调 verdict，Omni-73 不自行关闭；既有步不重打分。
+- 最终 build 105 页；transcript 连续两次均为 9 步、0 flags，SHA-256 均为 `8723d2416ab8d39c6cab3a360b3fb490c5dbc7efdfbd720c6be8245b54b7c504`；readability 9 步 0 机械问题，deep-check、zh-check、英文章级与中文第 8 步的三宽度 mobile 全过，范围 `git diff --check` 通过。未跑全站回归。
+- 定向矩阵 `.bot/out/omni73-shared-device-replicas-audit.mjs` 为 **14 entries、30 舞台＋8 deep 状态、24 次机制转变、failures=[]、`negativeControlDetected=true`**，最低可见 SVG 字号 **10.760416666666666 CSS px**。中文 390 px 终相 `captionY=644.453125`、`controlsBottom=842.625<844`、`documentHeight=894`。动画 census **M=1、S=0、F=0、X=0**。
+- 证据 `.bot/out/omni73-shared-device-replicas-audit/report.json` 与同目录 PNG。当前模型不能读取 PNG，主线程和 reviewer 均未目检，不声称视觉通过；评分覆盖 pinned 来源、文字、DOM、逐相几何与机械门。未运行上游公开 Python 测试、真实 SGLang-Omni、模型、GPU、完整 placement、显存、MPS、权重共享、CI、辅助技术、reduced-motion 浏览器案例、实际儿童冷读或主人最终验收。

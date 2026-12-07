@@ -327,6 +327,27 @@ if (new Set(TP_REPLICA_DUPLICATE_GROUPS[0]).size === TP_EXAMPLE_SIZE) {
   throw new Error('The rejected TP replica example must repeat a GPU inside replica 0');
 }
 
+// The public non-TP fixture: two one-process replicas may repeat a GPU across groups.
+export const SHARED_GPU_REPLICA_EXAMPLE = {
+  stage: 's',
+  replicaCount: 2,
+  tpSize: 1,
+  devices: [0, 0],
+} as const;
+export const SHARED_GPU_REPLICA_GROUPS = Array.from({ length: SHARED_GPU_REPLICA_EXAMPLE.replicaCount }, (_, replica) =>
+  SHARED_GPU_REPLICA_EXAMPLE.devices.slice(replica * SHARED_GPU_REPLICA_EXAMPLE.tpSize, (replica + 1) * SHARED_GPU_REPLICA_EXAMPLE.tpSize),
+);
+export const SHARED_GPU_REPLICA_STAGE_NAMES = SHARED_GPU_REPLICA_GROUPS.map((_, replica) => `${SHARED_GPU_REPLICA_EXAMPLE.stage}@r${replica}`);
+if (SHARED_GPU_REPLICA_EXAMPLE.devices.length !== SHARED_GPU_REPLICA_EXAMPLE.replicaCount * SHARED_GPU_REPLICA_EXAMPLE.tpSize) {
+  throw new Error('Shared-GPU replica device count must equal replicas × tp_size');
+}
+if (SHARED_GPU_REPLICA_GROUPS.some((group) => new Set(group).size !== group.length)) {
+  throw new Error('Each one-process replica group must contain one distinct GPU id');
+}
+if (SHARED_GPU_REPLICA_GROUPS[0][0] !== SHARED_GPU_REPLICA_GROUPS[1][0]) {
+  throw new Error('The shared-GPU fixture must repeat GPU 0 across separate replica groups');
+}
+
 // A fresh round-robin counter and two talker_ar replicas; requests arrive in order.
 export const REQUEST_BINDING_PROCESS_NAME = 'talker_ar';
 export const REQUEST_BINDING_REPLICA_COUNT = 2;
