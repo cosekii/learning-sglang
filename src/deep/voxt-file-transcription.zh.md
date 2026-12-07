@@ -394,11 +394,11 @@ TXT 只有两行：`Good morning.` 和 `See you at noon.`。
 - 识别失败时，卡片还是那一句旧的，因为命令根本没有打开文件。
 - 成功时，卡片一次换成新的两句：`Good morning.` 和 `See you at noon.`，96 字节。
 - 写盘失败时，卡片是虚线，第 2 句只写了一截。
-- 右边是这次任务的记录，每个相位都一样：0 条历史、不留录音。只有日志行不同：失败的运行是 `+1 条警告`，其余是 `+1 行`。
+- 右边是这次任务的记录，每个相位都一样：0 条历史、不留录音。只有日志行不同：识别失败是 `+1 条警告`，其余是 `+1 行`。末相的写盘失败发生在这行日志之后，不会改它。
 
 ### 为什么识别失败不会创建或覆盖输出
 
-命令先把结果写进内存里的 `bytes.Buffer`。如果识别在中途失败，`err != nil`，函数在打开输出前返回，所以不会创建新文件，也不会覆盖旧文件（`Voxt/transcribe_cli.go:73-87`）。`-o -` 或没有 `-o` 时，它把缓冲区写到标准输出，也不创建文件（`transcribe_cli.go:94-97`）。`-o FILE` 时，识别成功后命令才调用 `os.WriteFile`（`transcribe_cli.go:98-101`）。这个写入不是原子的：写盘失败可能截断旧文件或留下部分新文件，本章不保证所有失败都不留半个文件。记录来自 socket 服务端，它把每次请求的结尾交给 `logFileTranscription`；出错时字段不变，但这条记成警告并附上错误（`Voxt/transcribe_socket.go:90-98`、`Voxt/internal/fileasr/socket.go:98-101`）。本步表格里的 `cli.go` 是 `Voxt/transcribe_cli.go`。
+命令先把结果写进内存里的 `bytes.Buffer`。如果识别在中途失败，`err != nil`，函数在打开输出前返回，所以不会创建新文件，也不会覆盖旧文件（`Voxt/transcribe_cli.go:73-87`）。`-o -` 或没有 `-o` 时，它把缓冲区写到标准输出，也不创建文件（`transcribe_cli.go:94-97`）。`-o FILE` 时，识别成功后命令才调用 `os.WriteFile`（`transcribe_cli.go:98-101`）。这个写入不是原子的：写盘失败可能截断旧文件或留下部分新文件，本章不保证所有失败都不留半个文件。记录来自 socket 服务端，它把每次请求的结尾交给 `logFileTranscription`；socket 请求出错时字段不变，但这条记成警告并附上错误；`os.WriteFile` 在 `fileasr.Transcribe` 返回后才执行（`transcribe_cli.go:98-101`），写盘失败到不了这个回调（`Voxt/transcribe_socket.go:90-98`、`Voxt/internal/fileasr/socket.go:98-101`）。本步表格里的 `cli.go` 是 `Voxt/transcribe_cli.go`。
 
 $$ \text{output} = \begin{cases} \text{none} & \text{任一句失败} \\ \text{写标准输出} & \text{成功，无 \texttt{-o} 或 \texttt{-o -}} \\ \text{WriteFile} & \text{成功，\texttt{-o FILE}} \end{cases} $$
 
@@ -436,11 +436,11 @@ $$ \text{output} = \begin{cases} \text{none} & \text{任一句失败} \\ \text{�
 
 - 左边是同一个任务的记录：`历史记录 0`、`留下的录音 没有`、`日志里的文字 没有`。听写可能写历史，这条路线不写。
 - 右边是它唯一写下的东西：一行日志，`transcribed a file for the command line: 8s of audio, 2 segments`。
-- 两句说明：日志只有长度和句子数，没有文字；失败的运行只多一行警告，历史仍是 0。
+- 两句说明：日志只有长度和句子数，没有文字；识别或 socket 请求失败才多一行警告，历史仍是 0；之后的写盘失败两样都不改。
 
 ### 代码怎么保证
 
-听写只在 `Privacy.KeepHistory` 开启时写历史，默认开启；关闭时不写（`Voxt/internal/session/run.go:572-576`、`Voxt/internal/settings/settings.go:373-380`）。文件路线的 `fileRecognizer` 直接调用 `asr.Recognize`（`transcribe_socket.go:84-87`），没有调用 `session` 的 `keep()`，所以不写历史记录，也不保留历史 WAV。命令解码时确实会写一个临时 `audio.wav`，返回时删掉临时目录（`transcribe_cli.go:111-139`）。完成回调只拼一条 `core.LogEntry`，消息是 `fmt.Sprintf("transcribed a file for the command line: %s of audio, %d segments", ...)`（`transcribe_socket.go:90-98`）。这段消息里没有识别出的文字。这是应用自己的诊断日志，不是第 9 章的访问日志；一个 segment 就是一句。请求以错误结束时，回调保留同样的长度和句数，但把这条记成警告并附上错误（`transcribe_socket.go:95-97`）；历史记录仍然不写，也不留录音。
+听写只在 `Privacy.KeepHistory` 开启时写历史，默认开启；关闭时不写（`Voxt/internal/session/run.go:572-576`、`Voxt/internal/settings/settings.go:373-380`）。文件路线的 `fileRecognizer` 直接调用 `asr.Recognize`（`transcribe_socket.go:84-87`），没有调用 `session` 的 `keep()`，所以不写历史记录，也不保留历史 WAV。命令解码时确实会写一个临时 `audio.wav`，返回时删掉临时目录（`transcribe_cli.go:111-139`）。完成回调只拼一条 `core.LogEntry`，消息是 `fmt.Sprintf("transcribed a file for the command line: %s of audio, %d segments", ...)`（`transcribe_socket.go:90-98`）。这段消息里没有识别出的文字。这是应用自己的诊断日志，不是第 9 章的访问日志；一个 segment 就是一句。socket 请求以错误结束（识别失败或数据流断开）时，回调保留同样的长度和句数，但把这条记成警告并附上错误（`transcribe_socket.go:95-97`）；历史记录仍然不写，也不留录音。
 
 $$ \text{log} = \{\text{audio length},\ \text{segment count},\ \text{error?}\} $$
 

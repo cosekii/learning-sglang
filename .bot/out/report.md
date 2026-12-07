@@ -10150,3 +10150,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：`FileTranscription.svelte`、双语 deep、MDX、重生成的 `transcript/voxt/file-transcription.md`、本报告同批提交；矩阵脚本与 `report.json` 留在 `.bot/out`（`.bot/` 被 exclude，不入库） `[d] Follow the file and job record through a failed transcription (Voxt-90)`，推 `origin/tutorials`。dev server 关闭，自起 Chrome 清理。
 
 **本轮总结（≤5 行）**：lane d 修 Voxt-90：Ch.10 Step 9 不再只换 chip，改为跟随同一个 `talk.srt`（旧 49 B 原样 → 96 B 写一次 → 写失败只剩半截）并摆出任务记录（0 条历史、不留录音、失败 +1 警告行）；Step 10 用同一记录字段加真实日志行替换 `logChip`。双语 deep 补字节算式与 `socket.go:98-101` 失败也写记录，MDX 与 transcript 同步。build 101、transcript 11 步 0 flags、mobile 全章与中文 Step 9/10 三宽度 no breaks、zh-check all clear、readability 0、deep-check ok、16 组合 32 states/172 checks 0 failures。PNG 未目检，视觉留复审；Voxt-90 保持开放。
+
+---
+
+## 2026-12-06 23:46 PST · lane d · Voxt-90 复审跟进：半截文件必须是前缀，警告行只限识别／socket 失败
+
+- **复审发现 1（半截文件不可能是 `os.WriteFile` 结果）**：原 phase 2 把时间戳截成 `00:00:03,400 --> 00:00:07,8` 再把文字写成 `See you at no`，后面不可能接上被吃掉的 `50`；按字节算 `shownIsPrefix:false`，第一个不匹配在 76 字节。现在桌面与手机都保留完整时间戳 `00:00:03,400 --> 00:00:07,850`，只把文字截成 `See you at no`（`"See you at noon."` 的前 14 个字符），半截文件因此是成功文件的前缀。
+- **复审发现 2（“每个失败都写警告行”过宽）**：写盘失败也是失败，但 `os.WriteFile` 在 `fileasr.Transcribe` 返回之后才执行（`Voxt/transcribe_cli.go:98-101`），socket 的 `logFileTranscription`（`Voxt/transcribe_socket.go:90-98`）此时已记下正常的成功行，看不到后来的磁盘错误。舞台 Step 10（桌面／手机）、Step 9／10 ARIA、双语 deep、MDX 全部收窄为“识别失败或 socket 请求失败才多一行警告”；Step 9 phase 2 的 `+1 line` 不再与 Step 10 矛盾。手机上的长句拆成两行以免出界。
+- **矩阵加固（`.bot/out/voxt90-file-record-matrix.mjs`）**：文件行加 `class="mono file-line"`，SNAP 单独收集；Step 9 现在额外等 phase 1 并快照。每个组合用 phase 1 的六行重建成功 SRT（`编号 / 时间 / 文字` + 空行 + 第二句 + 结尾换行），断言 **96 字节**；再把 phase 2 的六行重建为无结尾换行的截断文本，断言它是该 96 字节文件的**真前缀且不相等**。phase 2 的期望串加入完整时间戳。负控思路：旧示例的 `07,8` 会在 `startsWith` 处失败。
+- **门（本次实跑）**：`build` **101 页**；`BOOK=voxt ONLY=10 npm run transcript` **11 步 0 flags**（transcript 已重生成，Step 9 显示 `00:00:03,400 --> 00:00:07,850` + `See you at no`，Step 10 显示新措辞）；`BOOK=voxt ONLY=10 node scripts/zh-check.mjs` **all clear**；`BOOK=voxt node scripts/deep-check.mjs 10` **ok（11 步）**；`STEP=9`／`STEP=10 readability` **0**；全章 `mobile` 与中文 Step 9／10 `mobile` 在 360／390／430 px **no layout breaks**；矩阵 **16 组合、32 states（含 phase 1）、204 checks、0 failures**，8 个 Step 9 组合的 `bytes=96`、`prefix=true`、`mid=1`；`git diff --check` 通过。
+- **证据边界与剩余**：本模型无图像输入，**未目检 PNG**；新截图为 `/tmp/ls-shot-d90b/s9p2.png`、`s10p2.png`。未跑真实 Voxt、模型、音频、CI、辅助技术、全站回归与主人验收。**Voxt-90 不自行关闭**；下一项取 Voxt-91／92 中最老。
+- **提交**：组件、双语 deep、MDX、重生成的 transcript、本报告随 `[d]` 跟进提交推 `origin/tutorials`；矩阵脚本与 `report.json` 留在 `.bot/out`（不入库）。dev server 关闭，临时 Vite 缓存与配置删除。
+
+**本轮总结（≤5 行）**：lane d 跟进 Voxt-90 两点：半截文件保留完整时间戳 `07,850`，只截文字，矩阵新增 phase 1 重建 96 字节成功文件并断言 phase 2 是其真前缀（8 个 Step 9 组合 bytes=96、prefix=true）；“失败就写警告行”收窄为识别／socket 请求失败，写盘失败发生在 hook 之后，舞台、ARIA、双语 deep、MDX、transcript 同步。build 101、transcript 11 步 0 flags、zh-check all clear、deep-check ok、readability 0、全章与中文 Step 9/10 mobile no breaks、矩阵 32 states/204 checks 0 failures。PNG 未目检，视觉留复审。

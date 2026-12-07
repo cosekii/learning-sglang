@@ -97,11 +97,11 @@
     en: 'The same two cues shown in two formats as previews. SRT keeps a number, the start and end times, and the text of each cue. TXT keeps only the text, one line per cue. The command writes one chosen format per run, not both.',
     zh: '同样的两句，用两种格式预览。SRT 保留编号、起止时间和每句文字；TXT 只保留文字，每句一行。命令每次运行只写其中一种格式，不会两个都写。',
   }, {
-    en: 'A constructed talk.srt from an earlier one-cue run sits on disk. Recognition finishes before the file is opened. If any cue fails, the command opens no file, so talk.srt keeps its old cue. The job record beside it shows zero history rows and no recording kept either way; the log gains one warning line on failure. After success the command writes once, replacing all of talk.srt with the two new cues; a failed write can still leave the file cut short. In this demo a cue line is `number`, the times, then the text; 2 cues write 96 bytes.',
-    zh: '磁盘上放着一段构造的 talk.srt，来自更早一次只有一句的运行。识别全部完成后才打开文件。任何一句失败时命令不打开文件，所以 talk.srt 还是旧的那一句。旁边的任务记录无论成败都是 0 条历史、不留录音；失败时日志多一行警告。全部成功后命令写一次盘，用新的两句整份替换 talk.srt；写盘失败仍可能只留下一截。这个例子里每句一行是编号、时间、文字；两句合起来 96 字节。',
+    en: 'A constructed talk.srt from an earlier one-cue run sits on disk. Recognition finishes before the file is opened. If any cue fails, the command opens no file, so talk.srt keeps its old cue. The job record beside it shows zero history rows and no recording kept either way; the log gains one warning line on a recognition failure. After success the command writes once, replacing all of talk.srt with the two new cues; a failed write can still leave the file cut short. In this demo a cue line is `number`, the times, then the text; 2 cues write 96 bytes.',
+    zh: '磁盘上放着一段构造的 talk.srt，来自更早一次只有一句的运行。识别全部完成后才打开文件。任何一句失败时命令不打开文件，所以 talk.srt 还是旧的那一句。旁边的任务记录无论成败都是 0 条历史、不留录音；识别失败时日志多一行警告。全部成功后命令写一次盘，用新的两句整份替换 talk.srt；写盘失败仍可能只留下一截。这个例子里每句一行是编号、时间、文字；两句合起来 96 字节。',
   }, {
-    en: 'Dictation writes history only when history is enabled, which is the default. The file route writes no history row and keeps no recording; the record shows 0 history rows and no recording kept, and a failed run only adds a warning line. It writes one log line with the audio length and the cue count, not the text.',
-    zh: '听写只在历史开启时写历史，默认开启。文件路线不写历史记录，也不留录音；记录上是 0 条历史、不留录音，失败的运行只多一行警告。它只写一行日志，记音频长度和句子数，不记文字。',
+    en: 'Dictation writes history only when history is enabled, which is the default. The file route writes no history row and keeps no recording; the record shows 0 history rows and no recording kept, and a recognition or socket-request failure only adds a warning line. It writes one log line with the audio length and the cue count, not the text.',
+    zh: '听写只在历史开启时写历史，默认开启。文件路线不写历史记录，也不留录音；记录上是 0 条历史、不留录音，识别或 socket 请求失败才多一行警告。它只写一行日志，记音频长度和句子数，不记文字。',
   }, {
     en: 'The audio goes to the one model set for Transcribe: on this Mac or a configured remote service. A selector shows both choices, but only the chosen model receives each cue\'s audio and the other is marked not selected. The next chapter asks how the on-device model files reach this Mac.',
     zh: '声音送给 Transcribe 选定的那一个模型：本机或配置的远端服务。一个选择器列出两个选项，但每句声音只送给选中的那个，另一个标成未选中。下一章问本机模型的文件怎样到达这台 Mac。',
@@ -916,26 +916,26 @@
           <rect x="25" y="76" width="330" height="250" rx="10" fill="var(--bg)" stroke={phase === 0 ? 'var(--eos)' : 'var(--accent)'} stroke-dasharray={phase === 2 ? '5 4' : undefined} />
           <text x="45" y="102" class="label" fill={phase === 0 ? 'var(--eos)' : 'var(--accent)'}>{t('TALK.SRT · ON DISK', 'TALK.SRT · 磁盘上')}</text>
           {#if phase === 0}
-            <text x="45" y="136" class="mono">1</text>
-            <text x="45" y="158" class="mono">00:00:00,000 --> 00:00:02,000</text>
-            <text x="45" y="180" class="mono">Meeting at noon.</text>
+            <text x="45" y="136" class="mono file-line">1</text>
+            <text x="45" y="158" class="mono file-line">00:00:00,000 --> 00:00:02,000</text>
+            <text x="45" y="180" class="mono file-line">Meeting at noon.</text>
             <text x="45" y="224" class="detail">{t('recognition failed at cue 1', '第 1 句识别失败')}</text>
             <text x="45" y="248" class="detail">{t('the file is never opened · unchanged', '文件没有打开 · 保持原样')}</text>
           {:else if phase === 1}
-            <text x="45" y="126" class="mono">1</text>
-            <text x="45" y="148" class="mono">00:00:00,000 --> 00:00:03,350</text>
-            <text x="45" y="170" class="mono">Good morning.</text>
-            <text x="45" y="192" class="mono">2</text>
-            <text x="45" y="214" class="mono">00:00:03,400 --> 00:00:07,850</text>
-            <text x="45" y="236" class="mono">See you at noon.</text>
+            <text x="45" y="126" class="mono file-line">1</text>
+            <text x="45" y="148" class="mono file-line">00:00:00,000 --> 00:00:03,350</text>
+            <text x="45" y="170" class="mono file-line">Good morning.</text>
+            <text x="45" y="192" class="mono file-line">2</text>
+            <text x="45" y="214" class="mono file-line">00:00:03,400 --> 00:00:07,850</text>
+            <text x="45" y="236" class="mono file-line">See you at noon.</text>
             <text x="45" y="280" class="detail">{t('opened once · 96 B', '打开一次 · 96 B')}</text>
           {:else}
-            <text x="45" y="126" class="mono">1</text>
-            <text x="45" y="148" class="mono">00:00:00,000 --> 00:00:03,350</text>
-            <text x="45" y="170" class="mono">Good morning.</text>
-            <text x="45" y="192" class="mono">2</text>
-            <text x="45" y="214" class="mono">00:00:03,400 --> 00:00:07,8</text>
-            <text x="45" y="236" class="mono">See you at no</text>
+            <text x="45" y="126" class="mono file-line">1</text>
+            <text x="45" y="148" class="mono file-line">00:00:00,000 --> 00:00:03,350</text>
+            <text x="45" y="170" class="mono file-line">Good morning.</text>
+            <text x="45" y="192" class="mono file-line">2</text>
+            <text x="45" y="214" class="mono file-line">00:00:03,400 --> 00:00:07,850</text>
+            <text x="45" y="236" class="mono file-line">See you at no</text>
             <text x="45" y="280" class="detail amber">{t('a failed write left it cut short', '写盘失败，只留下半截')}</text>
           {/if}
 
@@ -954,27 +954,27 @@
           <rect x="15" y="64" width="270" height="330" rx="10" fill="var(--bg)" stroke={phase === 0 ? 'var(--eos)' : 'var(--accent)'} stroke-dasharray={phase === 2 ? '5 4' : undefined} />
           <text x="30" y="88" class="label" fill={phase === 0 ? 'var(--eos)' : 'var(--accent)'}>{t('TALK.SRT · ON DISK', 'TALK.SRT · 磁盘上')}</text>
           {#if phase === 0}
-            <text x="30" y="122" class="mono">1</text>
-            <text x="30" y="144" class="mono">00:00:00,000 --> 00:00:02,000</text>
-            <text x="30" y="166" class="mono">Meeting at noon.</text>
+            <text x="30" y="122" class="mono file-line">1</text>
+            <text x="30" y="144" class="mono file-line">00:00:00,000 --> 00:00:02,000</text>
+            <text x="30" y="166" class="mono file-line">Meeting at noon.</text>
             <text x="30" y="208" class="detail">{t('recognition failed at cue 1', '第 1 句识别失败')}</text>
             <text x="30" y="232" class="detail">{t('the file is never opened', '文件没有打开')}</text>
             <text x="30" y="256" class="detail">{t('unchanged', '保持原样')}</text>
           {:else if phase === 1}
-            <text x="30" y="114" class="mono">1</text>
-            <text x="30" y="136" class="mono">00:00:00,000 --> 00:00:03,350</text>
-            <text x="30" y="158" class="mono">Good morning.</text>
-            <text x="30" y="180" class="mono">2</text>
-            <text x="30" y="202" class="mono">00:00:03,400 --> 00:00:07,850</text>
-            <text x="30" y="224" class="mono">See you at noon.</text>
+            <text x="30" y="114" class="mono file-line">1</text>
+            <text x="30" y="136" class="mono file-line">00:00:00,000 --> 00:00:03,350</text>
+            <text x="30" y="158" class="mono file-line">Good morning.</text>
+            <text x="30" y="180" class="mono file-line">2</text>
+            <text x="30" y="202" class="mono file-line">00:00:03,400 --> 00:00:07,850</text>
+            <text x="30" y="224" class="mono file-line">See you at noon.</text>
             <text x="30" y="264" class="detail">{t('opened once · 96 B', '打开一次 · 96 B')}</text>
           {:else}
-            <text x="30" y="114" class="mono">1</text>
-            <text x="30" y="136" class="mono">00:00:00,000 --> 00:00:03,350</text>
-            <text x="30" y="158" class="mono">Good morning.</text>
-            <text x="30" y="180" class="mono">2</text>
-            <text x="30" y="202" class="mono">00:00:03,400 --> 00:00:07,8</text>
-            <text x="30" y="224" class="mono">See you at no</text>
+            <text x="30" y="114" class="mono file-line">1</text>
+            <text x="30" y="136" class="mono file-line">00:00:00,000 --> 00:00:03,350</text>
+            <text x="30" y="158" class="mono file-line">Good morning.</text>
+            <text x="30" y="180" class="mono file-line">2</text>
+            <text x="30" y="202" class="mono file-line">00:00:03,400 --> 00:00:07,850</text>
+            <text x="30" y="224" class="mono file-line">See you at no</text>
             <text x="30" y="264" class="detail amber">{t('a failed write left it cut short', '写盘失败，只留下半截')}</text>
           {/if}
 
@@ -1017,7 +1017,7 @@
             <text x="26" y="280" class="pt">·</text>
             <text x="36" y="280" class="detail">{t('length and cue count, never the text', '只有长度和句子数，没有文字')}</text>
             <text x="26" y="308" class="pt">·</text>
-            <text x="36" y="308" class="detail">{t('a failed run adds a warning line; history stays 0', '失败时只多一行警告：历史仍是 0')}</text>
+            <text x="36" y="308" class="detail">{t('a recognition or socket failure adds a warning line; history stays 0', '识别或 socket 失败才多一行警告，历史仍是 0')}</text>
           {/if}
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Source: Voxt/transcribe_socket.go.', '出处：Voxt/transcribe_socket.go。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
@@ -1044,7 +1044,8 @@
             <text x="16" y="500" class="pt">·</text>
             <text x="26" y="500" class="detail">{t('length and cue count, never the text', '只有长度和句子数，没有文字')}</text>
             <text x="16" y="526" class="pt">·</text>
-            <text x="26" y="526" class="detail">{t('a failed run adds a warning line', '失败时只多一行警告')}</text>
+            <text x="26" y="526" class="detail">{t('a recognition or socket failure', '识别或 socket 失败')}</text>
+            <text x="26" y="548" class="detail">{t('adds a warning line', '才多一行警告')}</text>
           {/if}
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Source: transcribe_socket.go, docs/transcribe.md.', '出处：transcribe_socket.go、docs/transcribe.md。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} x={236} y={570} />{/if}
