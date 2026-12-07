@@ -1,3 +1,10 @@
+## 2026-12-07 14:45 PST · lane k1 · Omni Chapter 1 P2：Ch.19 回指改为 Step 3
+
+- **范围与证据**：只改 `src/deep/omni-01-config-to-runtime.en.md:7` 一处。英文原写五份显存份额来自 Ch.19 Step 4；中文同行为 Step 3，第一本书 `transcript/19-sharing-gpus.md` 的 **Step 3 of 6** 也给出 `2 + 2 + 78 + 10 + 2 = 94%`，故英文改为 **Ch.19 Step 3**。未改其他章、组件、数字或 `.bot/memory/`。
+- **检查与提交**：`git diff --check` 通过。提交 `[k1] Correct the memory-share chapter reference` 并推 `origin/tutorials`。下一单元继续 Omni-73 的下一处最老来源缺口。
+
+---
+
 ## 2026-12-07 14:40 PST · lane k1 · Omni-73 Chapter 1 Step 20：退役失败后仍发退出信号
 
 - **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `6ef292fa`，工作树干净。本 fresh clone 没有 direction 所指旧树的 Ch.1 Step 17 dirty；不搬写、不返工该旧稿，也不碰更早的 Ch.3 Step 8 dirty。按 plan 来源矩阵选择 Step 19 双语 deep 已注明「失败时不画」的 `retire_mps_clients()` 异常分支，新增独立 **Step 20**，原 Steps 20–35 顺延为 **21–36**。避开已审步、已推未审修复、Omni-91～110、其他章和 `.bot/memory/`。覆盖 **1 个来源缺口**，协调 finding 修复／关闭 **0／0**，Omni-73 保持开放。
