@@ -9792,3 +9792,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：组件、双语 deep、生成 transcript、机制审计与报告同批提交 `[d] Open the Voxt cue 2 at speech and judge pause states by attribute (Voxt-88 follow-up)`，推 `origin/tutorials`。4892 dev server 收尾停止。
 
 **本轮总结（≤5 行）**：lane d Voxt-88 第二轮跟进：Step 4 的 cue 2 改为讲话到达 3.70 s 才开，右边不封口、不画 7.85 s 端点、不提前说 3.40 s，回拨起点留给 Step 5；英中 ARIA／deep 同步。审计按 `.viz` 的 `data-pause-state`／`data-quiet-ms`／`data-clock-ms` 判态，不再用几何容差；加 `?clock=` 钩子做 2890／2900／2910／3340／3350 与 3400／3690／3700 确定性断言，合上态要求精确 450 ms／3.35 s，账户负数与 9.99 s 等错误旁白作负控。build 101 页、transcript 0 flags、mobile／readability／deep／zh 全过，机制审计六组合 0 failures（pinned=[]），中间相探针无重叠无出界。PNG 未目检，Voxt-88 留协调复审，下一项 Voxt-89。
+
+---
+
+## 2026-12-06 19:02 PST · lane d · Voxt-88 第三轮跟进：cue 2 也在 7.85 s 合上，Step 5 末相才显示右端
+
+- **问题 1（协调复审）**：Step 4 的 cue 2 一直画成虚线开口，从不在 7.85 s 合上；且 Step 5 phase 2 就把 `3.40–7.85 s` 和右端描边画出来，而播放头才到约 5.33 s。两处都把尚未到来的右端提前画死。
+- **修法 1（Step 4）**：cue 2 的右边现在随 `clock` 增长（`cue2RightMs = min(clock, 7850)`）：讲话到 3.70 s 才开，7.40 s 讲话结束后 `cue2QuietMs` 随安静累计，满 450 ms 在 7.85 s 合上；合上前不出现 7.85 标签，合上后标签为 `CUE 2 · ends 7.85 s`（中 `第 2 句 · 7.85 秒结束`）并画出右端描边与安静条。英中 ARIA、两份 deep 的 Step 4 同步。
+- **修法 2（Step 5）**：cue 2 括号在 phase 2 保持右边开口（虚线到舞台右沿、无右端描边、标签只写 `CUE 2`）；只有 phase 3 播放头越过后才画 `3.40–7.85 s` 标签、实线右端与 `data-role="cue2-end"` 右端描边。手机同改。两份 deep 的 Step 5 说明同步。
+- **审计**：Step 4 的 `pinnedPause` 新增 7390／7400／7840／7850／8000 五个确定性时钟，断言 `data-cue2-state`、`data-cue2-quiet-ms`、合上前无 7.85 标签、7850／8000 有 7.85 标签且右端描边落在 668（手机 275.125）。Step 5 改为专用 `sampleStep5` 逐相采样，要求 phase 0／1／2 无 7.85 标签与右端描边、phase 3 两者都有，并保留左沿 324→312（手机 135→131）与播放头扫动。
+- **复跑（最终树）**：`npx astro build --config .bot/out/astro-d.mjs` **101 页**；`BOOK=voxt ONLY=10 transcript` 11 步 0 flags（Step 4 终态 `CUE 2 · ends 7.85 s`、Step 5 终态 `CUE 2 3.40–7.85 s`）；`BOOK=voxt ONLY=10 mobile` 与 `STEP=4/5 LANG=zh` 三宽度 no layout breaks；`STEP=4/5 readability` 各 0 机械问题；deep-check ok、zh-check all clear；`STEPS=4,5` 机制审计六组合 **0 failures**（含新 cue2 时钟组与 Step 5 逐相组）；中间相 DOM 探针无重叠无出界；`git diff --check` 通过，`transcript/README.md` churn 已还原。
+- **证据边界与剩余**：PNG 未目检（本模型无图像输入）；结论来自源码、真实 DOM 采样与可执行探针。**Voxt-88 仍不自行关闭，留协调复审；下一单元按 direction 修 Voxt-89，随后 93→94，再回 Voxt-80→83。**
+- **提交**：组件、双语 deep、生成 transcript、机制审计与报告同批提交 `[d] Close the Voxt cue 2 at 7.85s and hold Step 5's right end (Voxt-88 follow-up)`，推 `origin/tutorials`。4892 dev server 收尾停止。
+
+**本轮总结（≤5 行）**：lane d Voxt-88 第三轮跟进：Step 4 的 cue 2 右边改为随 `clock` 和自身安静增长，7.40 s 后累计满 450 ms 在 7.85 s 合上，合上前后标签／右端描边按状态切换；Step 5 phase 2 保持右边开口，只有 phase 3 播放头越过后才显示 `3.40–7.85 s` 和右端描边。英中 ARIA／deep 同步。审计加 7390／7400／7840／7850／8000 的 cue2 确定性时钟，以及 Step 5 逐相无早画 7.85 的断言。build 101 页、transcript 0 flags、mobile／readability／deep／zh 全过，机制审计六组合 0 failures，中间相探针无重叠无出界。PNG 未目检，Voxt-88 留协调复审，下一项 Voxt-89。

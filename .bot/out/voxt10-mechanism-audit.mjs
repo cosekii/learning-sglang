@@ -38,7 +38,7 @@ const ALL_STEPS = [
   { n: 2, maxPhase: 3, re: null, check: (s) => new Set(s.barW).size >= 2 }, // decode bar fills
   { n: 3, maxPhase: 5, re: /bytes, all sent|B sent|字节已送|字节，全部送完/, check: (s) => new Set(s.fillW).size >= 3 && new Set(s.counters).size >= 3 }, // send bar grows + counter
   { n: 4, clock: true }, // cue 1's right edge grows with the quiet and locks at 3.35 s
-  { n: 5, maxPhase: 3, re: null, check: (s) => new Set(s.cueStartX).size >= 2 && new Set(s.fgX).size >= 2 }, // cue 2 left edge extends 300 ms left + playhead sweeps
+  { n: 5, maxPhase: 3, step5: true }, // cue 2 left edge extends; its right end appears only when reached
   { n: 6, maxPhase: 5, scan: true }, // five held candidate windows, best updates, tie and endpoint
   { n: 7, maxPhase: 4, re: /of 2 cues answered|已识别 \d+ \/ 2 句|已识别 \d+ \/ 2/, check: (s) => new Set(s.counters).size >= 3 && new Set(s.modelStrokes).size >= 2 }, // answered count + stroke
   { n: 8, maxPhase: 4, re: /preview: (SRT|TXT)|预览 (SRT|TXT)/, check: (s) => new Set(s.counters).size >= 4 }, // preview status advances
@@ -270,6 +270,9 @@ const readPause = `(() => {
     edgeX: end ? Number(end.getAttribute('x1')) : null,
     quietW: q ? Number(q.getAttribute('width')) : 0,
     cue2Open: !!svg.querySelector('[data-role="cue2-open"]'),
+    cue2State: root.getAttribute('data-cue2-state'),
+    cue2QuietMs: Number(root.getAttribute('data-cue2-quiet-ms')),
+    cue2EndX: (() => { const e = svg.querySelector('line[data-role="cue2-end"]'); return e ? Number(e.getAttribute('x1')) : null; })(),
     stageTexts: [...svg.querySelectorAll('text')].map((t) => t.textContent.trim()),
   };
 })()`;
@@ -337,12 +340,72 @@ async function pinnedPause(page, view) {
     if (r.cue2Open !== present) reasons.push(`${ms}: cue2Open ${r.cue2Open} want ${present}`);
     if (!present && r.stageTexts.some((t) => /7\.85/.test(t))) reasons.push(`${ms}: draws a 7.85 s cue-2 end before its speech`);
   }
+  // Cue 2 derives its own right edge from its quiet after 7.40 s and closes at 7.85 s.
+  const cue2Cases = [[7390, 'open', 0], [7400, 'open', 0], [7840, 'open', 440], [7850, 'closed', 450], [8000, 'closed', 450]];
+  for (const [ms, wantState, wantQuiet] of cue2Cases) {
+    await page.goto(`${base}/voxt/ch/file-transcription/?step=4&clock=${ms}`);
+    await sleep(500);
+    const r = await page.evaluate(readPause);
+    if (r.missing) { reasons.push(`${ms}: no stage`); continue; }
+    if (r.cue2State !== wantState) reasons.push(`${ms}: cue2State ${r.cue2State} != ${wantState}`);
+    if (r.cue2QuietMs !== wantQuiet) reasons.push(`${ms}: cue2QuietMs ${r.cue2QuietMs} != ${wantQuiet}`);
+    if (wantState === 'closed') {
+      if (!r.stageTexts.some((t) => /7\.85/.test(t))) reasons.push(`${ms}: cue 2 closed but 7.85 s not shown`);
+      const endX = origin + 7850 * pxPerMs;
+      if (r.cue2EndX == null || Math.abs(r.cue2EndX - endX) > 0.6) reasons.push(`${ms}: cue2 end tick ${r.cue2EndX} != ${endX}`);
+    } else if (r.stageTexts.some((t) => /7\.85/.test(t))) {
+      reasons.push(`${ms}: draws the 7.85 s end before cue 2 closes`);
+    }
+  }
   await page.goto(`${base}/voxt/ch/file-transcription/?step=4&clock=3700`);
   await sleep(500);
   const r3700 = await page.evaluate(readPause);
   if (r3700.stageTexts.some((t) => /3\.40/.test(t))) reasons.push('Step 4 names the backdated 3.40 s start before Step 5');
   if (r3700.stageTexts.some((t) => /7\.85/.test(t))) reasons.push('Step 4 draws the 7.85 s end');
   return reasons;
+}
+
+// Step 5 is phase-driven: cue 2's 7.85 s end and its right cap must stay off the
+// stage until the playhead reaches it on the last phase; phase 2 must stay open.
+const readStep5 = `(() => {
+  const root = document.querySelector('.viz');
+  const svg = root && root.querySelector('svg');
+  if (!svg) return { missing: true };
+  const start = svg.querySelector('rect[data-role="cue2-start"]');
+  const cap = svg.querySelector('line[data-role="cue2-end"]');
+  const fg = [...svg.querySelectorAll('line')].filter((l) => l.getAttribute('stroke') === 'var(--fg)').map((l) => Number(l.getAttribute('x1')));
+  return {
+    phase: root.getAttribute('data-animation-phase'),
+    cueStartX: start ? Number(start.getAttribute('x')) : null,
+    hasEndCap: !!cap,
+    has785: [...svg.querySelectorAll('text')].some((t) => /7\\.85/.test(t.textContent)),
+    fgX: fg,
+  };
+})()`;
+
+async function sampleStep5(page) {
+  const seen = new Map();
+  const deadline = Date.now() + 6500;
+  while (Date.now() < deadline) {
+    const r = await page.evaluate(readStep5);
+    if (r && !r.missing && r.phase != null) {
+      const p = Number(r.phase);
+      if (!seen.has(p)) seen.set(p, r);
+      if (seen.size >= 4) break;
+    }
+    await sleep(60);
+  }
+  const reasons = [];
+  if (seen.size < 4) reasons.push('sampled phases ' + JSON.stringify([...seen.keys()]));
+  const startXs = new Set([...seen.values()].map((r) => Math.round(r.cueStartX)).filter(Number.isFinite));
+  if (startXs.size < 2) reasons.push('cue 2 left edge did not extend: ' + JSON.stringify([...startXs]));
+  const fgXs = new Set([...seen.values()].flatMap((r) => r.fgX).filter(Number.isFinite).map((x) => Math.round(x)));
+  if (fgXs.size < 2) reasons.push('playhead did not sweep');
+  for (const [p, r] of seen) {
+    if (p < 3 && (r.has785 || r.hasEndCap)) reasons.push(`phase ${p}: draws the 7.85 s end before the playhead reaches it`);
+    if (p >= 3 && !(r.has785 && r.hasEndCap)) reasons.push(`phase ${p}: missing the 7.85 s end or right cap`);
+  }
+  return { ok: reasons.length === 0, phases: [...seen.keys()].sort(), startXs: [...startXs].sort((a, b) => a - b), reasons };
 }
 
 // The judge itself must reject wrong narration and accept the correct samples.
@@ -402,6 +465,12 @@ try {
           if (pinned.length) failures.push({ step: step.n, view: view.name, entry, pinned });
           report.push({ step: step.n, view: view.name, entry, ok, endXs: obs.endXs, maxW: obs.maxW, reasons: obs.reasons, pinned });
           logLine = `${step.n} ${view.name} ${entry}: ${ok ? 'OK' : 'FAIL'} cueEndXs=${JSON.stringify(obs.endXs)} quietMaxW=${obs.maxW} pinned=${JSON.stringify(pinned)}${obs.reasons.length ? ' reasons=' + JSON.stringify(obs.reasons) : ''}`;
+        } else if (step.step5) {
+          const res = await sampleStep5(page);
+          ok = res.ok;
+          report.push({ step: step.n, view: view.name, entry, ok, phases: res.phases, startXs: res.startXs, reasons: res.reasons });
+          if (!ok) failures.push({ step: step.n, view: view.name, entry, phases: res.phases, startXs: res.startXs, reasons: res.reasons });
+          logLine = `${step.n} ${view.name} ${entry}: ${ok ? 'OK' : 'FAIL'} phases=${JSON.stringify(res.phases)} startXs=${JSON.stringify(res.startXs)}${res.reasons.length ? ' reasons=' + JSON.stringify(res.reasons) : ''}`;
         } else if (step.scan) {
           const obs = await sampleScan(page, step, axisByView[view.name]);
           const verdict = assessScan(obs);
