@@ -76,3 +76,11 @@
 - **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **107 页**；transcript 连续两次 SHA-256 均为 `c2f622a33d1cbbfeb865ecf1e7de8e3fcd8078372608ccde51d375e25385ee7c`，**35 步、0 flags**；Step 16 readability **0 机械问题**；`deep-check 01`、`zh-check`、英文章级与中文 Step 16 的 360／390／430 px mobile、`git diff --check` 全过。
 - **矩阵**：五个 fresh-browser 舞台报告覆盖英中桌面与中文 360／390／430 px × direct／前步入口，合计 **10 entries、60 舞台状态、50 次机制转变**；两个 deep 报告合计 **8 drawer 状态**。全部 `failures=[]`，最低可见 SVG 字号 **10.760 CSS px**，三宽度手机 controls 均在首屏内。取消等待用虚线灰框和 `cancelled wait` 标签，未执行用实心灰框。报告位于 `.bot/out/omni73-shared-ready-{en-desktop,zh-desktop,zh-360,zh-390,zh-430,deep-en,deep-zh}/report.json`。
 - **证据边界**：公开测试只读未跑；测试断言最终 `RuntimeError`，两批分配、中间名单状态和等待取消来自 `sglang-omni@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`。写作模型和 reviewer 均未读 PNG，不声称人类视觉通过；未运行真实模型、GPU、完整 startup、辅助技术、实际儿童冷读或主人最终视觉验收。
+
+## 新 Step 20：退役失败后仍发退出信号（2026-12-07，lane k1）
+
+- **范围**：本步补上 Step 19 双语 deep 已注明但未上演的 `retire_mps_clients()` 失败边界。构造普通 `RuntimeError("retire failed")`，同一个 `pipeline` 子进程依次经过退役失败、记录日志并返回、仍调用 `terminate()`；不声称 CUDA 上下文已销毁，也不把 `asyncio.CancelledError` 归入这个 `except Exception` 分支。原 Steps 20–35 顺延为 21–36。只覆盖 1 个来源缺口，Omni-73 不自行关闭。
+- **独立冷读**：pstack-reviewer 因配置模型不存在未运行；general reviewer 对 Step 19→20→21 接缝给出 scoped **GO**，内容洞和证据内最终显示洞均为 0。作者参考值为 R1–R6 **12/12**、原十二项 **24/24**；这不是协调 verdict，也没有图像输入支持。R1：「清理工具遇到错误，记下来后停止清理；runner 仍让同一个子进程退出。」动画 census **M=1、S=0、F=0、X=0**。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **109 页**；transcript 连续两次 SHA-256 均为 `2e15bb755347e4649e70f7225aab589a5fc9da2b7b321791e3f6260377a2cb85`，**36 步、0 flags**；Step 20 readability **0 机械问题**；`deep-check 01`、zh-check、英文章级与中文 Step 20 的 360／390／430 px mobile、`git diff --check` 全过。
+- **矩阵**：`.bot/out/omni73-retire-failure-audit/report.json` 覆盖 **18 entries、50 舞台状态＋8 deep 状态、40 次机制转变**，全部 `failures=[]`，最低可见 SVG 字号 **10.760 CSS px**，负控可检出。英中桌面与中文 360／390／430 px 均覆盖 direct／前步入口，drawer 覆盖英中 × 1440／360／390／430 px；三宽度手机 controls 均在 844 px 首屏内。
+- **证据边界**：分支来自 `sglang-omni@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566` 的 `mp_runner.py:1120-1155,1157-1178`，没有对应的特定公开测试。代表图位于 `.bot/out/omni73-retire-failure-audit/`，主线程和 general reviewer 均无 PNG 图像输入，不声称人类视觉通过；未运行真实模型、GPU、真实 MPS daemon、上游 Python 测试、辅助技术、实际儿童冷读或主人最终视觉验收。

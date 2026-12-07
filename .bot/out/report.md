@@ -1,3 +1,17 @@
+## 2026-12-07 14:40 PST · lane k1 · Omni-73 Chapter 1 Step 20：退役失败后仍发退出信号
+
+- **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `6ef292fa`，工作树干净。本 fresh clone 没有 direction 所指旧树的 Ch.1 Step 17 dirty；不搬写、不返工该旧稿，也不碰更早的 Ch.3 Step 8 dirty。按 plan 来源矩阵选择 Step 19 双语 deep 已注明「失败时不画」的 `retire_mps_clients()` 异常分支，新增独立 **Step 20**，原 Steps 20–35 顺延为 **21–36**。避开已审步、已推未审修复、Omni-91～110、其他章和 `.bot/memory/`。覆盖 **1 个来源缺口**，协调 finding 修复／关闭 **0／0**，Omni-73 保持开放。
+- **机制与来源**：同一个存活 `pipeline` 子进程先进入 `retire_mps_clients`，构造普通 `RuntimeError("retire failed")`；`except Exception` 记录日志并从清理函数返回，`cleanup_on_failure()` 随后仍调用 `terminate()`。末相保留完整链，图上明确 `CUDA state: not proved`，不画 join、通道、父资源或 MPS 关闭。双语 deep 另说明本例不覆盖 `asyncio.CancelledError`。来源固定 `sglang-omni@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566` 的 `mp_runner.py:1120-1155,1157-1178`；没有对应的特定公开测试，未运行模型、GPU 或真实 MPS daemon。
+- **接缝与复核**：Step 19 改为问「清理失败怎么办」，Step 20 回答后再接 Step 21 的逐批 timeout；双语 deep 的 `Next`、MDX、ARIA、章节出处和所有后续步号同步。pstack-reviewer 因配置模型不存在未运行；general reviewer 对 Step 19→20→21 做顺序冷读后给 scoped **GO**，内容洞／证据内最终显示洞 **0/0**，R1–R6 **12/12**、原十二项 **24/24**。R1：「清理工具遇到错误，记下来后停止清理；runner 仍让同一个子进程退出。」该结论只是作者材料，不是协调 verdict；动画 census **M=1、S=0、F=0、X=0**。
+- **最终硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **109 页**；Chapter 1 transcript 连续两次 SHA-256 均为 `2e15bb755347e4649e70f7225aab589a5fc9da2b7b321791e3f6260377a2cb85`，**36 步、0 flags**；Step 20 readability **0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 01` 通过；zh-check **all clear**；英文章级和中文 Step 20 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的无关 Voxt README 变动已还原，只保留 Omni **35→36 步**。未跑全站回归。
+- **动画与呈现矩阵**：`.bot/out/omni73-retire-failure-audit.mjs` 覆盖英中桌面与中文 360／390／430 px × direct／前步入口 × phase 0–4，另有英中 × 1440／360／390／430 px drawer。最终 **18 entries、50 舞台状态＋8 deep 状态、40 次机制转变、`failures=[]`、`negativeControlDetected=true`**，最低可见 SVG 字号 **10.760 CSS px**。逐相检查失败、日志返回、terminate 的顺序、色块、ARIA、文字出界／重叠、drawer 焦点与横溢。中文三宽度 controls 均在 844 px 首屏内。首轮 430 px controls 底边为 860 px，手机画布由 340 收到 320 单位并压缩卡片间距后复跑全矩阵通过。
+- **截图与证据边界**：代表图 `.bot/out/omni73-retire-failure-audit/s20-en-desktop-direct-p2.png`、`s20-en-desktop-direct-p4.png`、`s20-zh-390-direct-p4.png`、`s20-deep-zh-390.png` 已生成。主线程和 general reviewer 读取 PNG 均返回不支持图像输入，未目检，不声称人类视觉通过；结论来自 pinned 来源、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行上游 Python 测试、真实 SGLang-Omni、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。**下一单元继续 Omni-73 尚无已推未审修复的最老来源缺口，随后 Omni-91～100。**
+- **环境、复看与提交**：沿用当前目录既有 `node_modules` 符号链接，Vite cache 显式写入 `.bot/out/vite-cache`，未在协调 checkout 运行命令或写文件。自起 **4797** dev server（PID `82478`）已停止，本轮脚本浏览器均已关闭，`pgrep -P 1` 无 PPID-1 headless Chrome，其他 lane 进程未动。复看前运行 `npx astro dev --background --port 4797 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4797/learning-sglang/omni/ch/01-config-to-runtime/?step=20`。组件、双语 deep、双语 MDX、生成 transcript、评分卡和本报告同批提交 `[k1] Continue cleanup after MPS retirement fails`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Chapter 1 Step 20，用同一个 `pipeline` 子进程展示退役报错、记录日志并返回、仍调用 `terminate()`；原 Steps 20–35 顺延。general reviewer scoped GO，R1–R6 12/12、原十二项 24/24、洞 0/0；build 109 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 50 舞台＋8 deep 状态、40 次机制转变、0 failures，最低 10.760 CSS px。代表图 `.bot/out/omni73-retire-failure-audit/s20-en-desktop-direct-p4.png` 已生成但未目检；Omni-73 不自行关闭。
+
+---
+
 ## 2026-12-07 12:52 PST · lane d · Ch.35 复审三项更正：保存顺序、候选术语、例子盒名字
 
 - **触发**：协调人复核 `5b81bf8f` 后确认 build／Voxt-104／Step 4 三层回退通过，但指出三处文本与源码或舞台不一致，并另要求下轮总结附截图路径。只改 Ch.35 的组件、双语 deep／MDX、生成 transcript 与本报告，`ready:false` 保持。
