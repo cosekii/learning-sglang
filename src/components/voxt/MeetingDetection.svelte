@@ -39,8 +39,8 @@
     caption: 'Zoom with its meeting process asks at once; other meeting apps wait one second. Chat apps count only microphone time, need two minutes, and forget after two minutes off.',
     captionZh: '带会议进程的 Zoom 马上问，其他会议 app 等 1 秒。聊天 app 只累计麦克风时间，攒够 2 分钟，离开 2 分钟就清零。',
   }, {
-    caption: "Five minutes quiet asks if the meeting ended. Speech means levels 8 dB over the room's 30 s floor for 0.25 s.",
-    captionZh: '安静五分钟就问是不是结束了。说话是比 30 秒房间底噪高 8 dB、持续 0.25 秒。',
+    caption: "Five minutes with no speech detected asks if the meeting ended. Speech means levels 8 dB over the room's 30 s floor for 0.25 s.",
+    captionZh: '连续五分钟没检测到说话，就问是不是结束了。说话是比 30 秒房间底噪高 8 dB、持续 0.25 秒。',
   }];
   const ariaLabels = [{
     en: 'The picture builds one row at a time. A row names a process using the microphone and a verdict chip resolves. Zoom with its meeting process aomhost running asks. Zoom with only its microphone test has no meeting process, so it does not ask. Chrome asks only when its front tab is a meeting page such as meet.google.com; a document tab does not. WeChat is not a meeting app, so it does not ask. The stage reads which process uses the microphone and, for a browser, its front tab; it does not read the sound, the microphone check needs no permission, and the browser tab is read with Accessibility.',
@@ -52,8 +52,8 @@
     en: 'Three lanes fill at different rates. Zoom has its meeting process running, so it skips the wait and asks at once. Other meeting apps fill a one-second bar. The chat lane counts only time on the microphone: 30 seconds on, 45 seconds off holds at 30 seconds, on again to 120 seconds, and two minutes off resets it to 0 seconds. The chat lane never starts a meeting automatically.',
     zh: '三条道以不同速度填满。Zoom 的会议进程在跑，跳过等待，马上问。其他会议 app 填满 1 秒的条。聊天这条道只累计用麦克风的时间：用 30 秒，停 45 秒仍停在 30 秒，再用到 120 秒；离开满 2 分钟就清零回 0 秒。聊天这条道从不自动开始会议。',
   }, {
-    en: 'A constructed volume trace is revealed as a cursor crosses it, under a line eight decibels above the room floor, which is the 20th-percentile level of the last thirty seconds. The trace has 24 bars of 100 ms, so it covers 2.4 s; the last speech sample is index 7 (the 8th bar), so the stage shows 1.6 s of quiet, then an explicit time jump, not to scale, to the five-minute state. Levels count as speech only when they stay over the line and add to 0.25 seconds through dips of up to 0.3 seconds; a single spike does not count. At five minutes with no speech, the card asks whether the meeting ended. A fixed threshold fails because the microphone itself sits at minus 32 to minus 42 dBFS; the dictation energy detector never raises its floor. The 8 dB line was chosen from replays: 352 false detections per 1000 minutes at 6 dB, 7 at 8 dB, and 1200 simulated 5-minute runs with no false positive.',
-    zh: '一条构造的音量波形随游标前进逐根出现，画在房间底噪上方 8 dB 的线下面；底噪是最近 30 秒音量的第 20 百分位。波形有 24 根、每根 100 毫秒，共 2.4 秒；最后一根说话在索引 7（第 8 根），所以图上先显示已安静 1.6 秒，再明确跳一下时间（不按比例）到五分钟后的状态。只有音量越过这条线、并且累计 0.25 秒才算说话，0.3 秒以内的停顿不打断，单独一下的尖峰不算。五分钟没有声音，卡片就问会议是不是结束了。固定音量门槛不行，因为麦克风自己就有 −32 到 −42 dBFS 的底噪；听写用的能量检测又从不抬高底噪。8 dB 这条线是回放定出来的：6 dB 时每 1000 分钟误报 352 次，8 dB 时 7 次；模拟 1200 段 5 分钟，没有一次误报。',
+    en: 'A constructed volume trace is revealed as a cursor crosses it, under a line eight decibels above the room floor, which is the 20th-percentile level of the last thirty seconds. The trace has 24 bars of 100 ms, so it covers 2.4 s; the last speech sample is index 7 (the 8th bar), so the stage shows 1.6 s of quiet, then an explicit time jump, not to scale, to the five-minute state. Levels count as speech only when they stay over the line and add to 0.25 seconds through dips of up to 0.3 seconds; a single spike does not count. At five minutes with no speech detected, the card asks whether the meeting ended. A fixed threshold fails because the microphone itself sits at minus 32 to minus 42 dBFS; the dictation energy detector never raises its floor. The 8 dB line was chosen from replays: 352 false detections per 1000 minutes at 6 dB, 7 at 8 dB, and 1200 simulated 5-minute runs with no false positive.',
+    zh: '一条构造的音量波形随游标前进逐根出现，画在房间底噪上方 8 dB 的线下面；底噪是最近 30 秒音量的第 20 百分位。波形有 24 根、每根 100 毫秒，共 2.4 秒；最后一根说话在索引 7（第 8 根），所以图上先显示已安静 1.6 秒，再明确跳一下时间（不按比例）到五分钟后的状态。只有音量越过这条线、并且累计 0.25 秒才算说话，0.3 秒以内的停顿不打断，单独一下的尖峰不算。连续五分钟没检测到说话，卡片就问会议是不是结束了。固定音量门槛不行，因为麦克风自己就有 −32 到 −42 dBFS 的底噪；听写用的能量检测又从不抬高底噪。8 dB 这条线是回放定出来的：6 dB 时每 1000 分钟误报 352 次，8 dB 时 7 次；模拟 1200 段 5 分钟，没有一次误报。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -300,7 +300,7 @@
         {/if}
       {:else if step === 3}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('FIVE QUIET MINUTES', '安静的五分钟')}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('silence asks if the meeting ended', '没声音就问会议结束了吗')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('no speech detected asks if the meeting ended', '未检测到说话就问会议结束了吗')}</text>
         {#if !phone}
           <rect x="20" y="82" width="440" height="240" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <line x1="40" y1="250" x2="440" y2="250" stroke="var(--muted)" stroke-dasharray="6 4" />
@@ -323,12 +323,12 @@
           {#if atFiveMin}
             <rect x="480" y="120" width="220" height="120" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="496" y="148" class="label">{t('The meeting ended?', '会议结束了？')}</text>
-            <text x="496" y="170" class="detail">{t(`no sound for ${VOXT_QUIET_ASK_SEC / 60} min`, `已经 ${VOXT_QUIET_ASK_SEC / 60} 分钟没声音`)}</text>
+            <text x="496" y="170" class="detail">{t(`no speech detected for ${VOXT_QUIET_ASK_SEC / 60} min`, `已经 ${VOXT_QUIET_ASK_SEC / 60} 分钟没检测到说话`)}</text>
             <rect x="496" y="186" width="120" height="28" rx="7" fill="var(--accent)" />
             <text x="556" y="205" text-anchor="middle" class="cta">{t('Stop recording', '结束记录')}</text>
           {/if}
           <text x="28" y="408" class="pt">·</text>
-          <text x="38" y="408" class="detail">{t(`mic noise alone: ${VOXT_QUIET_NOISE_LOW_DBFS} to ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS`, `麦克风自己的底噪：${VOXT_QUIET_NOISE_LOW_DBFS} 到 ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS`)}</text>
+          <text x="38" y="408" class="detail">{t(`mic noise alone: ${VOXT_QUIET_NOISE_LOW_DBFS} to ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS, sound below the line`, `麦克风自己的底噪：${VOXT_QUIET_NOISE_LOW_DBFS} 到 ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS，有声音但在线下面`)}</text>
           <text x="28" y="432" class="pt">·</text>
           <text x="38" y="432" class="detail">{t('one spike over the line is not speech; the run that clears it is', '单独一根越过线不算说话；能连续越过的那串才算')}</text>
           <text x="28" y="456" class="pt">·</text>
@@ -359,12 +359,12 @@
           {#if atFiveMin}
             <rect x="15" y="360" width="270" height="96" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="30" y="386" class="label">{t('The meeting ended?', '会议结束了？')}</text>
-            <text x="30" y="408" class="detail">{t(`${VOXT_QUIET_ASK_SEC / 60} min no sound`, `${VOXT_QUIET_ASK_SEC / 60} 分钟没声音`)}</text>
+            <text x="30" y="408" class="detail">{t(`${VOXT_QUIET_ASK_SEC / 60} min no speech detected`, `${VOXT_QUIET_ASK_SEC / 60} 分钟没检测到说话`)}</text>
             <rect x="30" y="420" width="120" height="26" rx="7" fill="var(--accent)" />
             <text x="90" y="438" text-anchor="middle" class="cta">{t('Stop', '结束')}</text>
           {/if}
           <text x="20" y="474" class="pt">·</text>
-          <text x="30" y="474" class="detail">{t(`mic noise: ${VOXT_QUIET_NOISE_LOW_DBFS} to ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS`, `麦克风底噪：${VOXT_QUIET_NOISE_LOW_DBFS} 到 ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS`)}</text>
+          <text x="30" y="474" class="detail">{t(`mic noise: ${VOXT_QUIET_NOISE_LOW_DBFS} to ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS, below the line`, `麦克风底噪：${VOXT_QUIET_NOISE_LOW_DBFS} 到 ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS，在线下面`)}</text>
           <text x="20" y="502" class="pt">·</text>
           <text x="30" y="502" class="detail">{t('one spike is not speech; a clear run is', '单独一根不算；连续越过才算')}</text>
           <text x="20" y="530" class="pt">·</text>

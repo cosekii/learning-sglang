@@ -9845,3 +9845,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：组件、双语 deep、生成 transcript、机制审计与本报告同批提交 `[d] Draw the Voxt provider choice as one selected path (Voxt-89)`，推 `origin/tutorials`。本线 dev server 收尾停止。
 
 **本轮总结（≤5 行）**：lane d Voxt-89：Step 11 改成 `This Mac`／`Remote service` 选择器，decoded audio 只有一条箭头到当前 provider；phase 1 远端、phase 2 本机，另一路虚线标 `not selected`，删掉 T 形双写与 `both` 文案，手机同槽互换。英中 ARIA／deep 同步。build 101 页、transcript 0 flags、mobile 三宽度／readability／deep／zh／桌面字号全过，机制审计六组合 0 failures，DOM 探针证明只有一条路径且桌面端点 530→190 改向。PNG 未目检，Voxt-89 留协调复审，下一项 Voxt-93。
+
+---
+
+## 2026-12-06 19:47 PST · lane d · Voxt-93：把「没声音」改成「未检测到说话」，保留底噪未过门限反例
+
+- **问题（协调复审，`memory/review.md:1763`）**：第 24 章 `meeting-detection` Step 4 把「五分钟没有过说话门限」写成 `no sound`／`没声音`（`silence asks if the meeting ended`、`no sound for 5 min`、`5 min no sound`、caption「安静五分钟」、中文 deep「连续五分钟没声音」、中文 MDX「连续五分钟没声音」）。检测器判断的是 speech（高出房间 30 秒底噪 8 dB 持续 0.25 秒），不是房间绝对静音；底噪和低音量本来就一直在。
+- **修法**：Step 4 的英文／中文 caption、舞台 subtitle、两张结束卡片（桌面 + 手机）、英文／中文 ARIA、中文 MDX 第 4 步说明、双语 deep 的 `In one line`／「一句话」全部统一为 `no speech detected`／`未检测到说话`。为保留「底噪可存在但未过说话门限」的反例，桌面把麦克风底噪那条改成 `mic noise alone: … dBFS, sound below the line`、手机改成 `mic noise: … dBFS, below the line`，并保留灰色低柱（2–3 dB，在线下）与「单独一根越过线不算说话；能连续越过的那串才算」。
+- **复跑（最终树，dev server 4323）**：`npm run build` **101 页**；`BOOK=voxt ONLY=24 transcript` **4 步 0 flags**（Step 4 现为 `no speech detected for 5 min`、`· mic noise alone: -42 to -32 dBFS, sound below the line`）；`BOOK=voxt ONLY=24 mobile` 与 `STEP=4 LANG=zh` 三宽度 **no layout breaks**；`STEP=4 readability` **0 机械问题**；`BOOK=voxt deep-check 24` **ok**；`BOOK=voxt ONLY=24 zh-check` **all clear**；`git diff --check` 通过；`transcript/README.md` churn 已还原（本轮只提交本章 transcript）。
+- **证据边界与剩余**：代表图 `.bot/out/voxt93-shots/en-desktop-s4.png` 已生成但未目检（本模型无图像输入）；结论来自源码、生成 transcript、真实 DOM 与机械门。**Voxt-93 不自行关闭，留协调复审；下一单元按 direction 修 Voxt-94，再回 Voxt-80→83。**
+- **环境记录**：本工作树 `node_modules` 原为指向只读协调检出 `~/code/learning-sglang/node_modules` 的符号链接，Vite 写 `.vite` 缓存时 `EPERM`；已把工作树内 `node_modules` 换成本地可写副本（`.gitignore` 忽略，不入提交），build/dev 恢复正常。
+- **提交**：组件、双语 deep、中文 MDX、生成 transcript 与本报告同批提交 `[d] Say no speech detected in the Voxt quiet-end step (Voxt-93)`，推 `origin/tutorials`。4323 dev server 收尾停止。
+
+**本轮总结（≤5 行）**：lane d Voxt-93：`meeting-detection` Step 4 的 `no sound`／`没声音`（caption、subtitle、两张结束卡、ARIA、中文 MDX、双语 deep）统一为 `no speech detected`／`未检测到说话`，并把底噪说明改成「有声音但在线下面」，保留低柱与「单独尖峰不算说话」的反例。机械门全过：build 101 页、transcript 4 步 0 flags、mobile 三宽度与中文 step 字号 no breaks、readability 0、deep-check ok、zh-check all clear、diff check 通过。PNG 未目检，Voxt-93 留协调复审，下一项 Voxt-94。

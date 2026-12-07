@@ -84,7 +84,7 @@ Once a meeting is recording, Voxt also has to tell when it is over. Step 4 shows
 
 ## Step 4 · Five quiet minutes
 
-> **In one line:** Five minutes with no speech asks whether the meeting ended; speech means a level 8 dB over the room's 30 s floor for 0.25 s.
+> **In one line:** Five minutes with no speech detected asks whether the meeting ended; speech means a level 8 dB over the room's 30 s floor for 0.25 s.
 
 ### On the stage
 
