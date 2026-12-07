@@ -210,7 +210,7 @@
       { en: 'second position: 1 × 1 = 1 · original mask is 0', zh: '第二个位置：1 × 1 = 1 · 原始 mask 是 0' },
       { en: 't+1 supplies the input token; t+2 supplies the label', zh: 't+1 提供输入 token；t+2 提供标签' },
       { en: '1 counts for draft CE · 0 leaves it out', zh: '1 计入 draft CE · 0 跳过' },
-      { en: 'Next: does faster rollout outweigh extra training?', zh: '下一步：rollout 加速能盖住额外训练吗？' },
+      { en: 'Next: how is the selected CE weighted?', zh: '下一步：选出的 CE 怎样加权？' },
     ],
     mobile: {
       title: 'Keep two valid future tokens', titleZh: '两个后续 token 都有效才计分',
@@ -222,7 +222,39 @@
         { en: 'Second position: 1 × 1 = 1', zh: '第二个位置：1 × 1 = 1' },
         { en: 'Its original mask is 0', zh: '它的原始 mask 是 0' },
         { en: 't+1 gives input; t+2 gives the label', zh: 't+1 提供输入；t+2 提供标签' },
-        { en: 'Next: compare speed and training cost', zh: '下一步：比较加速与训练成本' },
+        { en: 'Next: weight the selected CE', zh: '下一步：给选出的 CE 加权' },
+      ],
+    },
+  }, {
+    caption: 'The twice-shifted mask sums to 2; only one position remains. Weighting changes CE 5 to 0.5.',
+    captionZh: '左移两次的 mask 求和为 2，保留位置只有 1 个。CE 5 经加权变成 0.5。',
+    title: 'Keep one position, still divide by 2', titleZh: '只留一个位置，仍除以 2',
+    subtitle: 'weighted CE list = apply the mask, ×0.2, then ÷2',
+    subtitleZh: '加权后的 CE 数列 = 先乘 mask 和 0.2，再除以 2',
+    foot: 'Constructed CP1, unpacked example; CE values are teaching inputs.',
+    footZh: 'CP1、未打包的构造示例；CE 数值是教学输入。',
+    legend: 'Orange = inputs · grey = recipe · blue = weighted CE', legendZh: '橙 = 输入 · 灰 = 配置 · 蓝 = 加权后的 CE',
+    nodes: [
+      { title: 'TWICE-SHIFTED MASK', titleZh: '左移两次的 MASK', result: `[${N.SPEC_MASK_SHIFT_TWICE.join(', ')}]`, resultZh: `[${N.SPEC_MASK_SHIFT_TWICE.join(', ')}]`, body: `sum = ${N.SPEC_MTP_DENOMINATOR}`, bodyZh: `求和 = ${N.SPEC_MTP_DENOMINATOR}`, tone: 'orange', compact: true },
+      { title: 'KEEP MASK · STEP 6', titleZh: '保留 MASK · 第 6 步', result: `[${N.SPEC_MTP_MASK.join(', ')}]`, resultZh: `[${N.SPEC_MTP_MASK.join(', ')}]`, body: `one position stays`, bodyZh: `只留一个位置`, tone: 'orange', compact: true },
+      { title: 'ONE-LAYER RECIPE', titleZh: '一层 MTP 的配置', result: `scale = ${N.SPEC_MTP_LAYER_SCALE}`, resultZh: `系数 = ${N.SPEC_MTP_LAYER_SCALE}`, body: `${N.SPEC_MTP_LOSS_SCALING_FACTOR} ÷ ${N.SPEC_MTP_LAYER_COUNT}`, bodyZh: `${N.SPEC_MTP_LOSS_SCALING_FACTOR} ÷ ${N.SPEC_MTP_LAYER_COUNT}`, tone: 'plain', compact: true },
+    ],
+    formulas: [
+      { en: `CE [${N.SPEC_MTP_CE_VALUES.join(', ')}] × keep [${N.SPEC_MTP_MASK.join(', ')}]`, zh: `CE [${N.SPEC_MTP_CE_VALUES.join(', ')}] × 保留 [${N.SPEC_MTP_MASK.join(', ')}]` },
+      { en: `second position: ${N.SPEC_MTP_LAYER_SCALE} × ${N.SPEC_MTP_MASKED_CE[1]} ÷ ${N.SPEC_MTP_DENOMINATOR} = ${N.SPEC_MTP_AUXILIARY[1]}`, zh: `第二个位置：${N.SPEC_MTP_LAYER_SCALE} × ${N.SPEC_MTP_MASKED_CE[1]} ÷ ${N.SPEC_MTP_DENOMINATOR} = ${N.SPEC_MTP_AUXILIARY[1]}` },
+      { en: `Here, ÷ kept count ${N.SPEC_MTP_KEPT_COUNT} gives the wrong ${(N.SPEC_MTP_LAYER_SCALE * N.SPEC_MTP_MASKED_CE[1] / N.SPEC_MTP_KEPT_COUNT).toFixed(1)}`, zh: `本例若除以保留位置数 ${N.SPEC_MTP_KEPT_COUNT}，会错算成 ${(N.SPEC_MTP_LAYER_SCALE * N.SPEC_MTP_MASKED_CE[1] / N.SPEC_MTP_KEPT_COUNT).toFixed(1)}` },
+      { en: 'Next: compare reported rollout throughput', zh: '下一步：比较公开实验的 rollout 吞吐' },
+    ],
+    mobile: {
+      title: 'Keep one, still divide by 2', titleZh: '只留一个，仍除以 2',
+      subtitle: 'mask, ×0.2, then ÷2', subtitleZh: '先乘 mask 和 0.2，再除以 2',
+      foot: 'Constructed CP1, unpacked example.', footZh: 'CP1、未打包的构造示例。',
+      legend: 'Orange = inputs · grey = recipe · blue = weighted CE', legendZh: '橙 = 输入 · 灰 = 配置 · 蓝 = 加权后的 CE',
+      formulas: [
+        { en: `CE [${N.SPEC_MTP_CE_VALUES.join(', ')}] × keep [${N.SPEC_MTP_MASK.join(', ')}]`, zh: `CE [${N.SPEC_MTP_CE_VALUES.join(', ')}] × 保留 [${N.SPEC_MTP_MASK.join(', ')}]` },
+        { en: `second position: ${N.SPEC_MTP_LAYER_SCALE} × ${N.SPEC_MTP_MASKED_CE[1]} ÷ ${N.SPEC_MTP_DENOMINATOR} = ${N.SPEC_MTP_AUXILIARY[1]}`, zh: `第二个位置：${N.SPEC_MTP_LAYER_SCALE} × ${N.SPEC_MTP_MASKED_CE[1]} ÷ ${N.SPEC_MTP_DENOMINATOR} = ${N.SPEC_MTP_AUXILIARY[1]}` },
+        { en: `Here, ÷ kept count ${N.SPEC_MTP_KEPT_COUNT} gives the wrong ${(N.SPEC_MTP_LAYER_SCALE * N.SPEC_MTP_MASKED_CE[1] / N.SPEC_MTP_KEPT_COUNT).toFixed(1)}`, zh: `本例若除以保留位置数 ${N.SPEC_MTP_KEPT_COUNT}，会错算成 ${(N.SPEC_MTP_LAYER_SCALE * N.SPEC_MTP_MASKED_CE[1] / N.SPEC_MTP_KEPT_COUNT).toFixed(1)}` },
+        { en: 'Next: reported rollout throughput', zh: '下一步：公开实验的 rollout 吞吐' },
       ],
     },
   }, {
@@ -321,7 +353,7 @@
       motion.removeEventListener('change', updateMotion);
     };
   });
-  const PHASE_COUNTS = [3, 4, 5, 5, 5, 5, 4, 4];
+  const PHASE_COUNTS = [3, 4, 5, 5, 5, 5, 5, 4, 4];
   const PHASE_MS = 1000, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -344,11 +376,20 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
+  const ceOperations = [
+    { en: 'START · CE FROM STEP 4', zh: '开始 · 第 4 步的 CE' },
+    { en: '× KEEP MASK', zh: '× 保留 MASK' },
+    { en: `× ${N.SPEC_MTP_LAYER_SCALE}`, zh: `× ${N.SPEC_MTP_LAYER_SCALE}` },
+    { en: `÷ ${N.SPEC_MTP_DENOMINATOR} · MASK SUM`, zh: `÷ ${N.SPEC_MTP_DENOMINATOR} · mask 求和` },
+    { en: 'WEIGHTED CE LIST', zh: '加权后的 CE 数列' },
+  ];
+  const ceRecord = $derived(phase === 0 ? N.SPEC_MTP_CE_VALUES : phase === 1 ? N.SPEC_MTP_MASKED_CE : phase === 2 ? N.SPEC_MTP_SCALED_CE : N.SPEC_MTP_AUXILIARY);
+  const ceOperation = $derived(ceOperations[Math.min(phase, ceOperations.length - 1)]);
   const start = 80;
   const formulas = $derived(phone && cur.mobile?.formulas ? cur.mobile.formulas : cur.formulas);
   const formulaStart = 290;
   const legendY = $derived(phone ? start + cur.nodes.length * 96 + 15 + formulas.length * 27 : formulaStart + (cur.formulas.length - 1) * 18 + 32);
-  const H = $derived(phone ? legendY + 55 : Math.max(500, legendY + 24));
+  const H = $derived(step === 6 ? (phone ? 630 : 530) : phone ? legendY + 55 : Math.max(500, legendY + 24));
   const nodeW = (count: number) => count === 2 ? 260 : count === 3 ? 200 : 155;
   const nodeX = (i: number, count: number) => count === 2 ? 65 + i * 330 : count === 3 ? 35 + i * 225 : 25 + i * 175;
 </script>
@@ -360,7 +401,49 @@
       <defs><marker id="rl-spec-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--line)" /></marker></defs>
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobile?.title ?? cur.title, cur.mobile?.titleZh ?? cur.titleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 18 : 36} y="55" class="label">{phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh)}</text>
-      {#if phone}
+      {#if step === 6}
+        {#if phone}
+          {#each cur.nodes as node, i}
+            {@const y = 80 + i * 86}
+            <rect x="25" y={y} width="250" height="70" rx="11" fill={fill(node.tone)} stroke={stroke(node.tone)} />
+            <text x="150" y={y + 20} text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
+            <text x="150" y={y + 43} text-anchor="middle" class="small">{t(node.result, node.resultZh)}</text>
+            <text x="150" y={y + 61} text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>
+          {/each}
+          <text x="150" y="350" text-anchor="middle" class="small strong" data-ce-operation>{t(ceOperation.en, ceOperation.zh)}</text>
+          <rect x="25" y="370" width="250" height="75" rx="12" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--gen)'} />
+          <text x="150" y="415" text-anchor="middle" class="result" data-ce-record>[{ceRecord.join(', ')}]</text>
+          <g opacity={phase >= 4 ? 1 : 0}>
+            {#each formulas as line, i}<text x="150" y={480 + i * 24} text-anchor="middle" class={i === 1 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>{/each}
+            <rect x="20" y="566" width="10" height="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="36" y="575" class="small">{t('Orange = inputs', '橙 = 输入')}</text>
+            <rect x="155" y="566" width="10" height="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="171" y="575" class="small">{t('grey = recipe', '灰 = 配置')}</text>
+            <rect x="65" y="586" width="10" height="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="81" y="595" class="small">{t('blue = weighted CE', '蓝 = 加权后的 CE')}</text>
+          </g>
+        {:else}
+          {#each cur.nodes as node, i}
+            {@const x = 30 + i * 230}
+            <rect x={x} y="85" width="200" height="95" rx="11" fill={fill(node.tone)} stroke={stroke(node.tone)} />
+            <text x={x + 100} y="110" text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
+            <text x={x + 100} y="140" text-anchor="middle" class="small">{t(node.result, node.resultZh)}</text>
+            <text x={x + 100} y="165" text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>
+          {/each}
+          <text x="360" y="220" text-anchor="middle" class="small strong" data-ce-operation>{t(ceOperation.en, ceOperation.zh)}</text>
+          <rect x="80" y="240" width="560" height="90" rx="12" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--gen)'} />
+          <text x="360" y="295" text-anchor="middle" class="result" data-ce-record>[{ceRecord.join(', ')}]</text>
+          <g opacity={phase >= 4 ? 1 : 0}>
+            {#each cur.formulas as line, i}<text x="360" y={370 + i * 24} text-anchor="middle" class={i === 1 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>{/each}
+            <rect x="150" y="466" width="10" height="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="166" y="475" class="small">{t('Orange = inputs', '橙 = 输入')}</text>
+            <rect x="300" y="466" width="10" height="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="316" y="475" class="small">{t('grey = recipe', '灰 = 配置')}</text>
+            <rect x="435" y="466" width="10" height="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="451" y="475" class="small">{t('blue = weighted CE', '蓝 = 加权后的 CE')}</text>
+          </g>
+        {/if}
+      {:else if phone}
         {#each cur.nodes as node, i}
           {@const y = start + i * 96}
           <g opacity={phase >= i ? 1 : 0}>

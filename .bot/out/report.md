@@ -1,3 +1,24 @@
+## 2026-12-07 01:09 PST · lane k2 · ML 12 新增 Step 7：一个保留位置为何仍除以 2
+
+- **开始范围**：HEAD 与 `origin/tutorials` 均为 `20d6a9d0`，工作树干净。逐项核对当前 **34 个开放 ML P0/P1** 的已推修复，`git merge-base --is-ancestor <sha> origin/tutorials` 全部通过，没有最老无修复项。ML-79／80 不重推，ML 35 保持 `ready:false`，避开已审 ML 9／11、未审 ML 8 和其他已推修复。本轮修复 review finding **0**、关闭 finding **0**，改做下一 substantive ML 步。
+- **P0/P1 逐项证据（1/5）**：ML-68 `79cab446`；ML-69 `c4e5e816`；ML-70 `aad375cb`；ML-71 `54b8b1c5`；ML-72 `d73cda97`；ML-73 `52f918f9`；ML-74 `b9c43baa`；ML-77 `b1c8c935`。
+- **P0/P1 逐项证据（2/5）**：ML-78 `75e1466e`；ML-79 `dfb6a572`；ML-80 `a09c4e10`；ML-103 `f9e97917`；ML-105 `ce399cef`；ML-106 `c51cc0ea`；ML-108 `2c1b6768`；ML-109 `9d6bc561`。
+- **P0/P1 逐项证据（3/5）**：ML-110 `148a8b63`；ML-111 `27421f63`；ML-112 `b921d8ae`；ML-113 `1723719a`；ML-114 `edc35f28`；ML-115 `a5a6bdff`；ML-116 `7d7c6a08`；ML-117 `ac6b798c`。
+- **P0/P1 逐项证据（4/5）**：ML-118 `b62b9395`；ML-119 `22258e80`；ML-120 `9e5e1a16`；ML-121 `0023ea88`；ML-122 `465717c4`；ML-123 `327398b2`；ML-124 `c3444198`；ML-125 `260742c2`。
+- **P0/P1 逐项证据（5/5）**：ML-126 `31d61c26`；ML-127 `3569bac1`。上述 finding 均保持协调台账原状态，本轮新 Step 7 只算未审新内容。
+- **新步机制**：ML 12 在原 mask Step 6 后新增 **Step 7 · Keep one position, still divide by 2／只留一个位置，仍除以 2**，全章由 8 步变 9 步。twice-shifted mask `[1,1,0,0,0]` 在交集前求和为 2，keep mask 只留第二个位置。构造 CE `[2,5,3,4,6]` 在同一个 `[data-ce-record]` 上依次变为 `[0,5,0,0,0]`、`[0,1,0,0,0]`、`[0,0.5,0,0,0]`，依次上演乘 keep mask、乘 0.2、除以 2。末相保留原输入、完整算式和三色 swatch，明确本例错除以保留位置数会得到 1.0。Step 6 改问 CE 如何加权，Step 7 回答后接回原吞吐对照，旧 Steps 7／8 顺延为 8／9。
+- **派生与出处**：`src/ml-sys/numbers.ts` 从已有两个移位 mask 和 keep mask 派生分母 2、保留位置数 1、masked CE、缩放 CE 和最终 0.5，并用断言锁住四个关键结果。pinned `THUDM/slime@1278475e` 的 `docs/zh/advanced/speculative-decoding.md:24-38` 给出一层 MTP 与 0.2；`megatron.patch:146-191` 证明交集前的 `new_loss_mask` 与 `num_tokens`；pinned `NVIDIA/Megatron-LM@23e00ed0` 的 `multi_token_prediction.py:108-133,349-382` 和 `gpt_model.py:487-508` 证明 CP1 求和、`0.2 ÷ 1`、非 per-token 分支和 `MTPLossAutoScaler`。反向触发与替代分支只在标为图外实现的 deep 段落展开，不塞进舞台。
+- **独立复核**：general 只读 reviewer 首轮 **NO-GO**，指出静态卡片累积不算机制动画、舞台新词过多、线性箭头让生产者含混。已改为同一 CE 记录逐相变值，删去 auxiliary tensor、`aux[1]`、`non-per-token`、`denominator` 和 backward 的舞台措辞，并用三个静态输入卡和操作标签连接机制。次轮 **scoped GO、must-fix 0**；最后修正中文「会错算成」并补三色 swatch 后，终审 **scoped GO、must-fix 0**。该结论不是协调 verdict。
+- **作者与终审评分**：新步 R1–R5 **10/10**、机制 R6 **2/2**，易读 **12/12**；原十二项 **24/24**（source／text／DOM 范围）。R1 复述：「只留下第二个位置，把它的 CE 5 乘 0.2，再除以 mask 的和 2，就得到 0.5。」内容冷读洞 **0**。终审确认同一 DOM 记录逐相变化，动画 census 为 **M=1、S=0、F=0、X=0**；不重打既有八步分数。
+- **硬门（最终树）**：`git diff --check` 与 `npm run build -- --config .bot/out/astro-k2.mjs` **101 页**通过。Chapter 12 transcript 连续两次均为 **9 步、0 flags**，SHA-256 均为 `c83c4e0c82549ca929c128ee2840d841a3742d102c148c583c65ed2247736186`。全章 readability **9 步、0 机械问题**；`deep-check 12`、正确 BASE 的 `zh-check 12`、英文章级和中文 Step 7 的 360／390／430 px mobile 全过。`transcript/README.md` 只保留 ML 12 的 8→9 变化，Voxt 生成器 churn 已还原。未跑全站回归。
+- **动画、deep 与颜色证据**：`.bot/out/ml12-mtp-loss-weighting-audit.mjs` 覆盖 English desktop、中文 desktop、中文 390 px × direct／前步入口 × 五相，共 **30 个舞台状态**，另覆盖英中 × 桌面／360／390／430 px 共 **8 个 drawer 状态**，最终 `failures=[]`。逐相断言同一 `[data-ce-record]` 的四个精确值、操作标签、counter `07 / 09`、ARIA、caption、文字重叠／出界、计算颜色与 swatch；drawer 检查正文、KaTeX、表格、焦点和 Esc 返回。最低舞台与 drawer-open 字号均为 **10.22883254716981 CSS px**。
+- **截图与边界**：代表图 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-9kzkc5op/opencode/ml12-mtp-loss-weighting-audit/en-desktop-direct-p4.png`、`zh-390-direct-p4.png`，报告为同目录 `report.json`。当前模型不支持图像输入，所有 PNG **未目检**，不声称人类视觉验收；GO 与评分仅覆盖 pinned source、文字、DOM、计算颜色和几何。未运行真实 Megatron、模型、训练、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与复看**：自起 **4785** dev server（PID `5005`）已停止，本轮浏览器均已关闭，`pgrep -P 1` 无 PPID-1 headless Chrome，其他 lane 的进程未动。复看前运行 `npx astro dev --background --config .bot/out/astro-k2.mjs --port 4785`，打开 `http://localhost:4785/learning-sglang/ml-sys/ch/12-rl-speculative-decoding/?step=7`。提交 `[k2] Show MTP loss weighting in ML 12`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 核对 34 个开放 ML P0/P1 均已有已推修复后，给 ML 12 新增 Step 7：交集前 mask 求和为 2，所以一个保留位置的 CE 5 仍按 `0.2 × 5 ÷ 2` 变为 0.5。同一 CE 记录四相变值，新步易读与终审原十二项分别为 12/12、24/24，general reviewer 终审 scoped GO、must-fix 0。build 101 页、transcript 双跑同 SHA、readability／deep-check／zh-check／定向 mobile 全过；30 个舞台状态与 8 个 drawer 状态零失败。截图在 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-9kzkc5op/opencode/ml12-mtp-loss-weighting-audit/`，PNG 未目检。
+
+---
+
 ## 2026-12-07 00:12 PST · lane k2 · ML 8 新增 Step 8：桶何时冲刷
 
 - **开始范围**：HEAD 与 `origin/tutorials` 均为 `91d85bbd`，工作树干净。按 direction 23:24 逐项核对当前 **34 个开放 ML P0/P1** 的已推修复，`git merge-base --is-ancestor <sha> origin/tutorials` 全部通过，没有最老无修复项。ML-79／80 不重推，ML 35 保持 `ready:false`，避开 queued 的 ML 11 Step 6 和 ML 9 课程链接。本轮修复 review finding **0**、关闭 finding **0**，改做下一 substantive ML 步。

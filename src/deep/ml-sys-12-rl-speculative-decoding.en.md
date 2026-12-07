@@ -128,7 +128,7 @@ $$\mathcal L_{\mathrm{MTP}}=-\log p_{\mathrm{draft}}(x_{t+2}\mid u_t)$$
 
 At position `a`, the input is $u_a=\operatorname{concat}(h(a),e(b))$. Step 3's MTP layer produces `draft_hidden_state`, then the shared LM head produces draft scores. The label is `c`, so this term is $-\log p_{\mathrm{draft}}(c\mid u_a)$. Raising the correct token's probability lowers its negative logarithm. The stage invents no probability or CE value.
 
-The formula above is one per-position CE term, not the whole normalized loss. The documented one-layer recipe sets `--mtp-loss-scaling-factor 0.2`, or one-fifth. Megatron applies the mask and, unless per-token loss is enabled, also divides by the implementation's `num_tokens` count from `new_loss_mask` before applying this factor. The main output's backward then triggers the auxiliary branch; there is no separate `mtp_loss.backward()` call. Do not equate `num_tokens` with Step 6's post-intersection position count.
+The formula above is one per-position CE term, not the whole normalized loss. Step 6 selects the positions; Step 7 shows the normalization denominator, the documented 0.2 factor and the backward trigger.
 
 ### Next
 
@@ -203,7 +203,7 @@ $$m^{\mathrm{MTP}}_t=m_{t+1}m_{t+2}$$
 
 With zero-based indexing, $t=1$ is the second position. $m_2=1$ and $m_3=1$, so $m^{\mathrm{MTP}}_1=1\times1=1$. Original $m_1=0$ is absent from this formula because the current position is neither the intermediate nor the target token being checked.
 
-Before shifting, slime pads the prompt portion with zeros, then slices and aligns the mask under context parallelism. This diagram covers only the one-layer intersection. The implementation's CE normalization denominator and deeper-stack mask progression require separate code reading and do not follow from this picture.
+Before shifting, slime pads the prompt portion with zeros, then slices and aligns the mask under context parallelism. This diagram covers only the one-layer intersection. Step 7 reads the implementation's CE normalization denominator and weighting; deeper-stack mask progression remains outside this chapter's scope.
 
 ### Scope · not expanded
 
@@ -211,11 +211,59 @@ This is a constructed CP1, unpacked example: one context-parallel rank, so no se
 
 ### Next
 
-The next step returns to the public experiment and compares rollout throughput for all three configurations.
+The next step uses the same masks to show why the implementation divides by two shifted tokens, not by the one kept position.
 
 Sources: <code>Awesome-ML-SYS-Tutorial@<wbr>d1f309b4<wbr>6f81a23e<wbr>8b6ca071<wbr>8c05bc89<wbr>7fafacf7</code>, `rlhf/slime/spec/readme.md:144-176`; <code>THUDM/<wbr>slime@<wbr>1278475e<wbr>f4757ac8<wbr>b03b1836<wbr>dc1dc20f<wbr>cc2dd56a</code>, <code>slime/<wbr>backends/<wbr>megatron_<wbr>utils/<wbr>model.py:408-467</code> and `docker/patch/latest/megatron.patch:158-191`.
 
-## Step 7 · Compare rollout throughput on one scale
+## Step 7 · Keep one position, still divide by 2
+
+**One sentence.** The implementation sums the twice-shifted mask before intersecting it with the once-shifted mask, so this example divides the weighted CE by 2 even though only one position remains.
+
+### On the stage
+
+- The first input card repeats the twice-shifted mask `[1,1,0,0,0]` and shows its sum, 2. This sum is taken before the intersection from Step 6. The second input card shows Step 6's keep mask `[0,1,0,0,0]`; the third gives the documented one-layer scale `0.2 ÷ 1 = 0.2`.
+- One persistent CE record starts as `[2,5,3,4,6]`. Applying the keep mask changes the same record to `[0,5,0,0,0]`; multiplying by 0.2 changes it to `[0,1,0,0,0]`; dividing by the mask sum 2 changes it to `[0,0.5,0,0,0]`.
+- The operation label above this record names the current operation. Its fill changes from orange to blue when the weighted CE list is complete.
+- The final lines calculate the second position as `0.2 × 5 ÷ 2 = 0.5`, contrast this branch's incorrect kept-count result 1.0, and lead to reported rollout throughput.
+
+### Formula and symbols
+
+$$n=\sum_t m_{t+2},\qquad k=\sum_t m_{t+1}m_{t+2}$$
+
+$$a_t=\frac{0.2}{L}\frac{m_{t+1}m_{t+2}\mathcal L_t}{n}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $m_{t+2}$ | Twice-shifted mask entry | Step 6 |
+| $n$ | `num_tokens`, the denominator before intersection | Megatron's CP1 `roll_tensor` sum |
+| $k$ | Number of positions kept by the intersection | Step 6; not the denominator on this branch |
+| $\mathcal L_t$ | Per-position cross entropy | Constructed CE input in this step |
+| $L$ | Number of MTP layers | Documented one-layer recipe, $L=1$ |
+| $a_t$ | Weighted CE-list entry, called an auxiliary-tensor entry in the implementation | Computed here; not a returned total loss |
+
+### The numbers on the stage
+
+$$n=1+1+0+0+0=2,\qquad k=1$$
+
+$$m_2m_3\mathcal L_1=1\times1\times5=5$$
+
+$$0.2\times[0,5,0,0,0]=[0,1,0,0,0]$$
+
+$$a_1=\frac{0.2}{1}\frac{5}{2}=0.5$$
+
+On this branch, dividing by $k=1$ instead would give the wrong 1.0. The CE values are teaching inputs. The example is CP1 and unpacked, and it does not establish the public H200 experiment's per-token configuration or a rationale for choosing 0.2.
+
+### Implementation behind the stage
+
+On the per-token branch, Megatron applies `mtp_loss_scale` without this `num_tokens` division; that alternative is not drawn. On the shown branch, `MTPLossAutoScaler` leaves the main output and its gradient unchanged and triggers the auxiliary branch from the main output's backward. The constructed 0.5 is an auxiliary-tensor entry, not a separately returned total loss or a logged MTP-loss metric.
+
+### Next
+
+The next step returns to the public experiment and compares rollout throughput for all three configurations.
+
+Sources: <code>THUDM/<wbr>slime@<wbr>1278475ef4757ac8b03b1836dc1dc20fcc2dd56a</code>, `docs/zh/advanced/speculative-decoding.md:24-38` and `docker/patch/latest/megatron.patch:146-191`; <code>NVIDIA/<wbr>Megatron-LM@<wbr>23e00ed0963c35382dfe8a5a94fb3cda4d21e133</code>, <code>megatron/core/transformer/<wbr>multi_token_prediction.py:108-133,<wbr>349-382</code> and <code>megatron/core/models/gpt/<wbr>gpt_model.py:487-508</code>.
+
+## Step 8 · Compare rollout throughput on one scale
 
 **One sentence.** The public summary table gives online draft training the highest rollout throughput: 13.9% over frozen and 36.8% over no speculation.
 
@@ -250,7 +298,7 @@ The next step measures the added training seconds and explains why throughput ga
 
 Source: <code>Awesome-ML-SYS-Tutorial@<wbr>d1f309b4<wbr>6f81a23e<wbr>8b6ca071<wbr>8c05bc89<wbr>7fafacf7</code>, <code>rlhf/<wbr>slime/<wbr>spec/<wbr>readme.md:66-114</code>.
 
-## Step 8 · Online draft training adds 7 seconds
+## Step 9 · Online draft training adds 7 seconds
 
 **One sentence.** The same public table lists a training metric of 141, 143 and 148 seconds. Online is 7 seconds higher, but the article does not say which training steps those seconds cover, so the values cannot establish a whole-round speedup.
 
@@ -280,7 +328,7 @@ $$c_{online:no}=148/141-1=5.0\%$$
 
 $$\Delta T_{online:frozen}=148-143=5\ \text{s}$$
 
-Step 7 reports tokens/s, while this step reports a training metric in seconds. The article does not say which training steps the 141, 143 and 148 seconds cover. It also omits a common rollout token count and complete round timeline, so these values cannot produce an end-to-end gain. The 5.0% figure is an increase in this reported metric, not a claim that the whole round becomes 5.0% slower.
+Step 8 reports tokens/s, while this step reports a training metric in seconds. The article does not say which training steps the 141, 143 and 148 seconds cover. It also omits a common rollout token count and complete round timeline, so these values cannot produce an end-to-end gain. The 5.0% figure is an increase in this reported metric, not a claim that the whole round becomes 5.0% slower.
 
 ### Derived · not drawn
 

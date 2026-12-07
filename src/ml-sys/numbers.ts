@@ -441,6 +441,18 @@ export const SPEC_EXAMPLE_MASK = [1, 0, 1, 1, 0];
 export const SPEC_MASK_SHIFT_ONCE = SPEC_EXAMPLE_MASK.map((_, i) => SPEC_EXAMPLE_MASK[i + 1] ?? 0);
 export const SPEC_MASK_SHIFT_TWICE = SPEC_MASK_SHIFT_ONCE.map((_, i) => SPEC_MASK_SHIFT_ONCE[i + 1] ?? 0);
 export const SPEC_MTP_MASK = SPEC_MASK_SHIFT_ONCE.map((value, i) => value * SPEC_MASK_SHIFT_TWICE[i]);
+export const SPEC_MTP_LAYER_COUNT = 1;
+export const SPEC_MTP_LOSS_SCALING_FACTOR = 0.2;
+export const SPEC_MTP_LAYER_SCALE = SPEC_MTP_LOSS_SCALING_FACTOR / SPEC_MTP_LAYER_COUNT;
+export const SPEC_MTP_DENOMINATOR = SPEC_MASK_SHIFT_TWICE.reduce((sum, value) => sum + value, 0);
+export const SPEC_MTP_KEPT_COUNT = SPEC_MTP_MASK.reduce((sum, value) => sum + value, 0);
+export const SPEC_MTP_CE_VALUES = [2, 5, 3, 4, 6];
+export const SPEC_MTP_MASKED_CE = SPEC_MTP_CE_VALUES.map((value, i) => value * SPEC_MTP_MASK[i]);
+export const SPEC_MTP_SCALED_CE = SPEC_MTP_MASKED_CE.map((value) => value * SPEC_MTP_LAYER_SCALE);
+export const SPEC_MTP_AUXILIARY = SPEC_MTP_SCALED_CE.map((value) => value / SPEC_MTP_DENOMINATOR);
+if (SPEC_MTP_DENOMINATOR !== 2 || SPEC_MTP_KEPT_COUNT !== 1 || SPEC_MTP_MASKED_CE[1] !== 5 || SPEC_MTP_SCALED_CE[1] !== 1 || SPEC_MTP_AUXILIARY[1] !== 0.5) {
+  throw new Error('Unexpected one-layer MTP loss-weighting example');
+}
 
 export const SPEC_NO_SPEC_ROLLOUT_TOKENS_S = 1219;
 export const SPEC_FROZEN_OVER_NO_SPEC = SPEC_FROZEN_ROLLOUT_TOKENS_S / SPEC_NO_SPEC_ROLLOUT_TOKENS_S - 1;

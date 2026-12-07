@@ -128,7 +128,7 @@ $$\mathcal L_{\mathrm{MTP}}=-\log p_{\mathrm{draft}}(x_{t+2}\mid u_t)$$
 
 位置 `a` 的输入是 $u_a=\operatorname{concat}(h(a),e(b))$。第 3 步的 MTP 层产出 `draft_hidden_state`，共享 LM head 再产出 draft 分数。标签是 `c`，所以这一项是 $-\log p_{\mathrm{draft}}(c\mid u_a)$。如果正确 token 的概率上升，负对数就下降。图上没有编造概率或 CE 数值。
 
-上式是一项逐位置 CE，不是整份归一化损失。固定的一层 MTP recipe 设置 `--mtp-loss-scaling-factor 0.2`，即五分之一。Megatron 先应用 mask；关闭 per-token loss 时，还除以实现从 `new_loss_mask` 得到的 `num_tokens`，再把这个系数用于辅助分支。主模型输出的反向节点随后触发该分支，不需要另写一次 `mtp_loss.backward()`。这里的 `num_tokens` 不能直接当成第 6 步交集后的位置数。
+上式是一项逐位置 CE，不是整份归一化损失。第 6 步选择位置；第 7 步展示归一化分母、公开配置的 0.2 系数和反向触发方式。
 
 ### 接下来
 
@@ -203,7 +203,7 @@ $$m^{\mathrm{MTP}}_t=m_{t+1}m_{t+2}$$
 
 从 0 开始编号，$t=1$ 是第二个位置：$m_2=1$ 且 $m_3=1$，所以 $m^{\mathrm{MTP}}_1=1\times1=1$。原始 $m_1=0$ 不进入这条公式，因为当前位置不是本步要检查的中间 token 或目标 token。
 
-slime 在移位前先把 prompt 部分补成 0，再按 context parallelism 的规则切分并对齐 mask。这里只展示一层 MTP 的位置交集；实现的 CE 归一化分母和多层 MTP 的掩码推进需要另看代码，不能从这张图推断。
+slime 在移位前先把 prompt 部分补成 0，再按 context parallelism 的规则切分并对齐 mask。这里只展示一层 MTP 的位置交集；第 7 步读取实现的 CE 归一化分母和加权方式，多层 MTP 的掩码推进仍不在本章范围内。
 
 ### 范围 · 不展开
 
@@ -211,11 +211,59 @@ slime 在移位前先把 prompt 部分补成 0，再按 context parallelism 的�
 
 ### 接下来
 
-下一步回到公开实验，比较三种配置的 rollout 吞吐，看在线训练 draft 的收益有多大。
+下一步沿用同一组 mask，说明实现为什么除以两个移位后的 token，而不是一个保留位置。
 
 来源：<code>Awesome-ML-SYS-Tutorial@<wbr>d1f309b4<wbr>6f81a23e<wbr>8b6ca071<wbr>8c05bc89<wbr>7fafacf7</code>, `rlhf/slime/spec/readme.md:144-176`；<code>THUDM/<wbr>slime@<wbr>1278475e<wbr>f4757ac8<wbr>b03b1836<wbr>dc1dc20f<wbr>cc2dd56a</code> 的 <code>slime/<wbr>backends/<wbr>megatron_<wbr>utils/<wbr>model.py:408-467</code>、`docker/patch/latest/megatron.patch:158-191`。
 
-## 第 7 步 · 用同一比例比较 rollout 吞吐
+## 第 7 步 · 只留一个位置，仍除以 2
+
+**一句话。** 实现先把左移两次的 mask 求和，再与左移一次的 mask 相交，所以本例只剩一个计分位置，加权 CE 仍除以 2。
+
+### 图上是什么
+
+- 第一张输入卡重复左移两次的 mask `[1,1,0,0,0]`，标出求和为 2。这个和在第 6 步的交集之前计算。第二张输入卡是第 6 步的保留 mask `[0,1,0,0,0]`，第三张给出公开的一层配置系数 `0.2 ÷ 1 = 0.2`。
+- 同一个 CE 数列从 `[2,5,3,4,6]` 开始。乘保留 mask 后变为 `[0,5,0,0,0]`，乘 0.2 后变为 `[0,1,0,0,0]`，再除以 mask 的和 2，变为 `[0,0.5,0,0,0]`。
+- 数列上方的标签说明当前操作。加权后的 CE 数列完成时，卡片从橙色变为蓝色。
+- 最后几行把第二个位置算成 `0.2 × 5 ÷ 2 = 0.5`，对照本分支错用保留位置数得到的 1.0，并引向公开实验的 rollout 吞吐。
+
+### 公式与符号
+
+$$n=\sum_t m_{t+2},\qquad k=\sum_t m_{t+1}m_{t+2}$$
+
+$$a_t=\frac{0.2}{L}\frac{m_{t+1}m_{t+2}\mathcal L_t}{n}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $m_{t+2}$ | 左移两次后的 mask 元素 | 第 6 步 |
+| $n$ | `num_tokens`，交集之前的分母 | Megatron 在 CP1 下对 `roll_tensor` 结果求和 |
+| $k$ | 交集保留的位置数 | 第 6 步；不是这个分支的分母 |
+| $\mathcal L_t$ | 每个位置的 cross entropy | 本步构造的 CE 输入 |
+| $L$ | MTP 层数 | 公开的一层配置，$L=1$ |
+| $a_t$ | 加权后的 CE 数列元素，实现中称为辅助张量元素 | 本步计算；不是返回的总损失 |
+
+### 代入图上的数
+
+$$n=1+1+0+0+0=2,\qquad k=1$$
+
+$$m_2m_3\mathcal L_1=1\times1\times5=5$$
+
+$$0.2\times[0,5,0,0,0]=[0,1,0,0,0]$$
+
+$$a_1=\frac{0.2}{1}\frac{5}{2}=0.5$$
+
+在这个分支里，如果误把分母换成 $k=1$，会错算成 1.0。CE 数值是教学输入。本例是 CP1、未打包的构造示例，不能证明公开 H200 实验的 per-token 配置，也不解释为什么选择 0.2。
+
+### 图外实现
+
+per-token 分支应用 `mtp_loss_scale` 时不除以这里的 `num_tokens`，图中没有画这条替代路径。在所示分支里，`MTPLossAutoScaler` 不改变主输出及其梯度，而是在主输出反向时触发辅助分支。构造的 0.5 是辅助张量的一项，不是单独返回的总损失或日志中的 MTP loss 指标。
+
+### 接下来
+
+下一步回到公开实验，比较三种配置的 rollout 吞吐，看在线训练 draft 的收益有多大。
+
+来源：<code>THUDM/<wbr>slime@<wbr>1278475ef4757ac8b03b1836dc1dc20fcc2dd56a</code> 的 `docs/zh/advanced/speculative-decoding.md:24-38`、`docker/patch/latest/megatron.patch:146-191`；<code>NVIDIA/<wbr>Megatron-LM@<wbr>23e00ed0963c35382dfe8a5a94fb3cda4d21e133</code> 的 <code>megatron/core/transformer/<wbr>multi_token_prediction.py:108-133,<wbr>349-382</code>、<code>megatron/core/models/gpt/<wbr>gpt_model.py:487-508</code>。
+
+## 第 8 步 · 用同一比例比较 rollout 吞吐
 
 **一句话。** 公开汇总表中，在线训练 draft 的 rollout 吞吐最高，比冻结 draft 高 13.9%，比不用投机高 36.8%。
 
@@ -250,7 +298,7 @@ $$g_{online:frozen}=1667/1464-1=13.9\%,\qquad g_{online:no}=1667/1219-1=36.8\%$$
 
 来源：<code>Awesome-ML-SYS-Tutorial@<wbr>d1f309b4<wbr>6f81a23e<wbr>8b6ca071<wbr>8c05bc89<wbr>7fafacf7</code>, <code>rlhf/<wbr>slime/<wbr>spec/<wbr>readme.md:66-114</code>。
 
-## 第 8 步 · 在线训练 draft 多付 7 秒
+## 第 9 步 · 在线训练 draft 多付 7 秒
 
 **一句话。** 同一公开表把训练指标列为 141、143、148 秒。在线版高 7 秒，但原文没说这些秒数覆盖哪些训练步，现有数据也算不出整轮加速。
 
@@ -280,7 +328,7 @@ $$c_{online:no}=148/141-1=5.0\%$$
 
 $$\Delta T_{online:frozen}=148-143=5\ \text{s}$$
 
-第 7 步给的是 token/s，本步给的是以秒表示的训练指标。原文没有说明 141、143、148 秒各自覆盖哪些训练步，也没有统一的 rollout token 数和完整轮次时间线，因此不能把二者合成端到端收益。这里的 5.0% 是这个报告指标的增幅，不是整轮变慢 5.0%。
+第 8 步给的是 token/s，本步给的是以秒表示的训练指标。原文没有说明 141、143、148 秒各自覆盖哪些训练步，也没有统一的 rollout token 数和完整轮次时间线，因此不能把二者合成端到端收益。这里的 5.0% 是这个报告指标的增幅，不是整轮变慢 5.0%。
 
 ### 图外推导
 

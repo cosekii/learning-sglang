@@ -53,7 +53,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | ml-sys | 09 | [FP8 rollout and training](ml-sys/09-fp8-rollout-training.md) | 8 |
 | ml-sys | 10 | [INT4 QAT and rollout](ml-sys/10-int4-qat-rollout.md) | 9 |
 | ml-sys | 11 | [Training–inference numerical mismatch](ml-sys/11-train-inference-mismatch.md) | 7 |
-| ml-sys | 12 | [Speculative decoding in RL](ml-sys/12-rl-speculative-decoding.md) | 8 |
+| ml-sys | 12 | [Speculative decoding in RL](ml-sys/12-rl-speculative-decoding.md) | 9 |
 | ml-sys | 13 | [Multi-turn agent RL](ml-sys/13-multi-turn-agent-rl.md) | 8 |
 | ml-sys | 14 | [Profile a multi-turn training run](ml-sys/14-profile-rl-systems.md) | 8 |
 | ml-sys | 15 | [Find a memory leak with snapshots](ml-sys/15-memory-snapshot-debugging.md) | 6 |
