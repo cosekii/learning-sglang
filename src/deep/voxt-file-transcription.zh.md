@@ -245,14 +245,15 @@ $$ \text{cue start} = \max(0,\ \text{speech onset} - 300\ \text{ms}),\qquad \tex
 ### 图上是什么
 
 - 上面两条蓝线是第 1 段 0–6.51 s 和第 2 段 6.51–9 s。
-- 波形整段都是蓝色，只有 6.45–6.55 s 这一小段是灰色：这是构造出来的最安静窗口。
-- 橙色框标出 6.0–7.0 s 的搜索范围，虚线落在 6.51 s 的报告切点。
-- 一个小圆点从搜索范围的左边缘出发，随相位走到 6.51 s 的切点，表示搜索收窄到报告的那个点。
-- 下面三行：到 7 秒没有停顿、在最安静的 100 ms 里切、剩下的 2.49 秒成为下一句。
+- 上面的波形整段都是蓝色，只有 6.45–6.55 s 这一小段是灰色：这是构造出来的最安静窗口。
+- 橙色框标出 6.0–7.0 s 的搜索范围。下面的面板把这一秒放大，一个 100 ms 窗口在放大后宽 64 像素。
+- 一个蓝色窗口按 10 ms 一步扫过放大后的这一秒，窗口下面的一行读它的 RMS（声音能量）。琥珀色窗口记住扫到现在最安静的那一个，扫到它时读数写出它的 6.45–6.55 s 范围。
+- 灰色虚线标出那个安静窗口的 6.50 秒中点；10 ms 之后的实线就是 6.51 秒的报告切点。
+- 下面三行：到 7 秒没有停顿、在最后 1 秒里扫 RMS 最低的窗口、剩下的 2.49 秒成为下一句。
 
 ### 触发和切点
 
-`pushFrame` 在 `end - c.utterStart >= cutterMaxSegment` 且没有触发 450 ms 规则时调用 `cutAtQuietest`（`cutter.go:75-78`）。`cutterMaxSegment` 是 7 秒。`cutAtQuietest` 搜索 `cutterQuietSearch = 1 s`、窗口 `cutterQuietWindow = 100 ms`（`cutter.go:16-17`、`cutter.go:130-147`）。
+`pushFrame` 在 `end - c.utterStart >= cutterMaxSegment` 且没有触发 450 ms 规则时调用 `cutAtQuietest`（`cutter.go:75-78`）。`cutterMaxSegment` 是 7 秒。`cutAtQuietest` 搜索 `cutterQuietSearch = 1 s`、窗口 `cutterQuietWindow = 100 ms`（`cutter.go:16-17`、`cutter.go:130-147`）。候选窗口按 10 ms 一帧移动，严格用 `rms < best` 比较，所以先达到最小值的窗口胜出（`cutter.go:189-199`）。
 
 $$ \text{search} = [\,7 - 1,\ 7\,]\ \text{s},\qquad w^* = \arg\min_{w \subset \text{search}} \mathrm{RMS}(w),\qquad \text{cut} = \text{mid}(w^*) $$
 

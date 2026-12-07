@@ -244,14 +244,15 @@ If someone keeps talking, the 450 ms rule never fires. Step 6 covers the 7-secon
 ### On the stage
 
 - The two blue rules are piece 1, 0–6.51 s, and piece 2, 6.51–9 s.
-- The waveform is blue except for a small grey stretch at 6.45–6.55 s: a constructed quiet window.
-- The orange box marks the 6.0–7.0 s search range, and the dashed line falls on the 6.51 s reported cut.
-- A small dot starts at the search window's left edge and moves to that 6.51 s cut as the phases advance, showing the search narrowing to the reported point.
-- The three lines below say: 7 s arrived without a pause, cut inside the quietest 100 ms, and the remaining 2.49 s becomes the next cue.
+- The top waveform is blue except for a small grey stretch at 6.45–6.55 s: a constructed quiet window.
+- The orange box marks the 6.0–7.0 s search range. The lower panel zooms that same second, so one 100 ms window there is 64 px wide.
+- A blue window slides across the zoomed second in 10 ms steps, and a line under it reads the window's RMS, its sound energy. The amber window holds the lowest RMS found so far, and the readout names its 6.45–6.55 s span once the sweep reaches it.
+- The dashed grey line marks the 6.50 s midpoint of that quiet window; the solid line 10 ms later is the 6.51 s reported cut.
+- The three lines below say: 7 s arrived without a pause, scan the last second for the lowest RMS, and the remaining 2.49 s becomes the next cue.
 
 ### Trigger and cut point
 
-When `end - c.utterStart >= cutterMaxSegment` and the 450 ms rule did not fire, `pushFrame` calls `cutAtQuietest` (`cutter.go:75-78`). `cutterMaxSegment` is 7 seconds. `cutAtQuietest` searches `cutterQuietSearch = 1 s` with a `cutterQuietWindow = 100 ms` window (`cutter.go:16-17`, `cutter.go:130-147`).
+When `end - c.utterStart >= cutterMaxSegment` and the 450 ms rule did not fire, `pushFrame` calls `cutAtQuietest` (`cutter.go:75-78`). `cutterMaxSegment` is 7 seconds. `cutAtQuietest` searches `cutterQuietSearch = 1 s` with a `cutterQuietWindow = 100 ms` window (`cutter.go:16-17`, `cutter.go:130-147`). The candidate window steps one 10 ms frame at a time, and the strict `rms < best` keeps the first window that reaches the minimum (`cutter.go:189-199`).
 
 $$ \text{search} = [\,7 - 1,\ 7\,]\ \text{s},\qquad w^* = \arg\min_{w \subset \text{search}} \mathrm{RMS}(w),\qquad \text{cut} = \text{mid}(w^*) $$
 

@@ -9575,3 +9575,19 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **复看与提交**：自起 **4768** dev server 将在收尾停止。复看前运行 `npx astro dev --background --port 4768 --config .bot/out/astro-k1.mjs`，打开 `http://localhost:4768/learning-sglang/omni/ch/07-shared-gpu-budgets/?step=6`。组件、双语 deep、双语 MDX、生成 transcript 和本报告同批提交 `[k1] Keep AuK delivery and cancellation branches visible (Omni-108)`，推 `origin/tutorials`。
 
 **本轮总结（≤5 行）**：lane k1 修复 Omni Chapter 7 Step 6 的 Omni-108，从同一 VAE 常驻初态分出 RUN 1 成功交付与 RUN 2 空闲取消，两条链及计算中设备同步规则都留在终态和 reduced-motion。独立 reviewer 两轮均为 GO、must-fix 0；build 100 页、transcript 同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 36 舞台状态＋3 deep 状态、792 assertions、0 failures。PNG 无图像输入，视觉冷读未做；Omni-108 不自行关闭，下一项是 Omni-109。
+
+---
+
+## 2026-12-06 16:28 PST · lane d · Voxt-87 第一轮：把「最安静处」画成候选窗口扫描与 best-so-far
+
+- **范围**：只改 Voxt `file-transcription` 的 Step 6（组件索引 5，也就是 review 里的 17/6）与它的英中深入讲解、生成 transcript；不做 Voxt-88，不改 numbers 常量。一个 `[d]` 提交。
+- **问题 → 修法**：旧图只有一个圆点从搜索起点直接跳到 6.51 s，候选窗、RMS、best-so-far 都看不到。现在 Step 6 多了一块「搜索 6.0–7.0 s 放大」面板：一个 100 ms 候选窗按 10 ms 一步从左向右扫；窗下读当前窗的 RMS（与画出的波形共用同一振幅，数字和柱子对得上）；琥珀窗记住扫到现在 RMS 最低的那一个，读数写出它的 `6.45–6.55 s` 范围；扫完后灰色虚线标出窗口 6.50 s 中点，实线是 `6.51 s` 报告切点，标注 `mid + one 10 ms slice`；末相才出现 CUE 1 / CUE 2 的 0–6.51 / 6.51–9 和剩下的 2.49 s。相位从 4 增到 5。
+- **源码对齐**：`cutAtQuietest` 在 7 s 无 450 ms 停顿时触发（`cutter.go:75-78`），搜索最后 1 s（`cutterQuietSearch`）、100 ms 窗口（`cutterQuietWindow`），按 10 ms 帧滑动并用严格 `rms < best` 保留先到的最小值（`cutter.go:189-199`、`frameRMS` `cutter.go:166-171`），返回 `bestOff + winBytes/2` 作为切点（`cutter.go:199`）。`6.51 = 6.50 中点 + 一个重复帧` 来自 `pushFrame`/`startUtterance` 把首个讲话帧存两份（`cutter.go:51-62`）；删掉了旧舞台上的「buffered frame」术语，改用读者在第 4 步见过的「10 ms 小片」。
+- **深入讲解**：英中 Step 6 的「On the stage / 图上是什么」改成描述放大面板、候选窗扫描、RMS、best-so-far 与中点／切点；触发段补一句候选窗 10 ms 一步、严格 `<` 先到者胜。`Worked numbers` 与 701/601/45/5 帧推导保留不动。不把构造波形的 RMS 读数说成真实测量。
+- **硬门（最终树）**：`npm run build` **100 页**；`BOOK=voxt ONLY=10 npm run transcript` **11 步、0 flags**；`BOOK=voxt ONLY=10 npm run mobile` 与 `STEP=6 LANG=zh` 在 360／390／430 px 均 **no layout breaks**；`BOOK=voxt ONLY=10 STEP=6 npm run readability` **0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 10` **ok（11 步）**；`BOOK=voxt ONLY=10 node scripts/zh-check.mjs` **all clear**；`git diff --check` 通过；`transcript/README.md` 的生成器 churn 已还原。
+- **相位证据（真实 DOM，1440×900，`?step=6`）**：1200 ms phase 1 `candidate RMS 42 / best RMS 34 · 6.00–6.10 s`；1700 ms phase 1 `candidate RMS 27 / best RMS 16 · 6.30–6.40 s`；2600 ms phase 2 `best RMS 3 · 6.45–6.55 s`；3400 ms phase 3 出现 `window mid 6.50 s` 与 `reported cut 6.51 s = mid + one 10 ms slice`。best-so-far 从 34→16→3 证明当前最优在扫描中更新，不是一次跳变。
+- **评分边界**：caption 仍两句；R4 句长通过 readability。R1/R3 由舞台文字与既有术语支撑；R6 有两个以上机制状态差（候选窗位置、RMS、best、切点标签）支持，但本模型读取 PNG 明确返回无图像输入，**未目检，不声称视觉通过**，故不写 24/24，只报机械与 DOM 可核项。代表图 `/tmp/ls-ft-shots/en_mid.png`、`en_final.png`、`zh_final.png`、`en_phone.png`、`zh_phone.png` 已生成供主人与协调复审。
+- **证据边界与剩余**：未跑真实 Voxt、模型、语音服务、CI、辅助技术、实际儿童冷读或主人验收；未做全站回归。**Voxt-87 不自行关闭，留协调复审；下一单元按 direction 修 Voxt-88，随后 89→93，再回 Voxt-80→83。**
+- **复看与提交**：自起 4321 dev server 已停止。复看前 `npx astro dev --background`，打开 `http://localhost:4321/learning-sglang/voxt/ch/file-transcription/?step=6`。组件、双语 deep、生成 transcript 与本报告同批提交 `[d] Show the quietest-window scan in Voxt file transcription step 6 (Voxt-87)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-87，把 Step 6 的跳点换成放大的 6.0–7.0 s 面板：100 ms 候选窗按 10 ms 扫、RMS 随窗读、琥珀窗保留 best-so-far、中点 6.50 与切点 6.51（+一个 10 ms 小片）分开标。DOM 证实 best 34→16→3 并在后续相出现中点／切点标签。build 100 页、transcript／readability／deep／zh／mobile 全过、diff check 干净。未目检 PNG，视觉 R4／R6 不声称通过；Voxt-87 留协调复审，下一项 Voxt-88。
