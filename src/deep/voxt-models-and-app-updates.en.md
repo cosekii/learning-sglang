@@ -321,27 +321,29 @@ Step 6 puts the four actions into one table.
 
 ## Step 6 · Four actions, four endings
 
-> **In one line:** A download ends when the checks pass and the files are in the library, a delete when Voxt's claim is dropped and the chosen scope is applied, an unload when the process exits, and an in-app update after the app restarts; the completion tests are distinct, and the delete also requests an unload but does not wait for the exit.
+> **In one line:** A download ends when the checks pass and the files are in the library, a delete succeeds when Voxt's claim is dropped and the chosen scope is applied, an unload when the process exits, and an in-app update after the app restarts; the completion tests are distinct, and the delete also requests an unload but does not wait for the exit. A repo lock held by another app makes the delete fail with `BusyError`, not finish.
 
 ### On the stage
 
-Each row names its three fields: `thing`, `action`, `done when`.
+Each row names its three fields: `thing`, `action`, `done when`. A **claim** is Voxt's keep-this-model record; the **choice** is This App or All Apps; a **tombstone** is a deletion record the other apps read; a **repo lock** can mean another app is downloading the model.
 
 | thing | action | done when |
 |---|---|---|
 | model files (fresh install) | download | every content check passes, files sit in the library |
-| model files (delete) | delete; the request also asks for an unload but returns without waiting for the exit | the claim is dropped and the scope is applied: with This App the files go only when no other app claims or loads them, otherwise the shared files stay; with All Apps a successful delete removes them even in use and writes a tombstone; a repo lock held by another app returns `BusyError` with nothing removed |
+| model files (delete) | delete; the request also asks for an unload but returns without waiting for the exit | success: the claim is dropped and the scope is applied: with This App the files go only when no other app claims or loads them, otherwise the shared files stay; with All Apps files are removed even in use and a tombstone is written |
 | speech server | unload | the process exits, memory is freed |
 | app bundle | in-app update | the bundle is replaced, the app restarts |
 
 - Each row has a status chip that moves from in progress to done: this fresh-install download from `checking…` to `11/11 ✓` (nine model files plus two VAD files), the delete from `in library` to `done ✓`, the server from `running` to `exited ✓`, the app bundle from `old bundle` to `restarted ✓`. The four completion tests are distinct; the row order is presentational.
 - Three boundary lines: updating the app downloads no model; stopping the server deletes no file; deleting a model updates no app.
+- A dashed line separates a failed delete from the four completion tests: if another app holds the repo lock, `Manager.Delete` returns `BusyError`, the claim is not dropped and the files are unchanged.
 - The closing panel shows a meeting with two candidate sound sources, the microphone and other apps, and asks which sounds Voxt records.
 
 ### Formula
 
 $$ \text{download done} \iff \text{checks pass} \land \text{files in library} $$
 $$ \text{delete done} \iff \text{claim dropped} \land \text{scope outcome applied} $$
+$$ \text{delete failed} \iff \text{repo lock held by another app} \Rightarrow \text{BusyError, nothing changed} $$
 $$ \text{unload done} \iff \text{server process exited} $$
 $$ \text{in-app update done} \iff \text{bundle replaced} \land \text{app restarted} $$
 
@@ -352,7 +354,8 @@ $$ \text{in-app update done} \iff \text{bundle replaced} \land \text{app restart
 | files in library | the files are in the model library on disk | Steps 1 and 2 |
 | delete done | the completion condition for deleting a model from Voxt | Step 4 |
 | claim dropped | Voxt stops claiming the model, so no other app is waiting on it | Step 4 |
-| scope outcome applied | This App removes the files only when no other app claims or loads them, and keeps shared files otherwise; All Apps removes them even when another app uses them and leaves a tombstone; a repo lock held by another app returns `BusyError` with nothing removed | Step 4 |
+| scope outcome applied | This App removes the files only when no other app claims or loads them, and keeps shared files otherwise; All Apps removes them even when another app uses them and leaves a tombstone | Step 4 |
+| delete failed | another app holds the repo lock, so `Manager.Delete` returns `BusyError`; the claim and the files are unchanged | Step 4 |
 | unload done | the completion condition for freeing the server's memory | Step 4 |
 | server process exited | the program running the model has stopped | Step 4 |
 | in-app update done | the new version can take over | Step 5 |
@@ -364,13 +367,14 @@ $$ \text{in-app update done} \iff \text{bundle replaced} \land \text{app restart
 | Action | What the stage shows when it is done |
 |---|---|
 | download | the chip reads `11/11 ✓` on this fresh-install job: the nine model files and the two VAD files pass their checks, and the files are in the library; a later job that already has the VAD checks only the nine |
-| delete | the chip reads `done ✓`: Voxt drops its claim and the scope outcome is applied: This App removes the files only when no other app claims or loads them and keeps shared files otherwise; All Apps removes them even in use and writes a tombstone; another app holding the repo lock returns `BusyError` with nothing removed. The request returns before the speech server exits |
+| delete (success) | the chip reads `done ✓`: Voxt drops its claim and the scope outcome is applied: This App removes the files only when no other app claims or loads them and keeps shared files otherwise; All Apps removes them even in use and writes a tombstone. The request returns before the speech server exits |
+| delete (failure) | the dashed line, not the chip, says the outcome: another app holds the repo lock, `Manager.Delete` returns `BusyError`, and the claim and files are unchanged |
 | unload | the chip reads `exited ✓`: the server process exits and frees its memory |
 | in-app update | the chip reads `restarted ✓`: the bundle is replaced and the app has restarted |
 
 ### Why the boundaries matter
 
-Each mechanism has its own trigger and success test. A download can fail from a bad network, a full disk or a content mismatch (`internal/models/manager.go:319-384`). An active use is not an unload failure: the server stops taking new work and waits for that use, with no fixed time bound (`runtime.go:249-266`, `server.go:215-229`). A delete request asks for an unload and then returns before the server process exits, so its completion is the claim being dropped and the scope outcome applied, not the process stopping (`internal/local/library.go:72-79`, `internal/models/claims.go:33-55`). A shared file can stay under This App, and a repo lock held by another app returns `BusyError` with nothing removed. A feed-based update can leave a refused helper after the swap, which a restart fixes (`updates.go:12-16`). A feedless release takes the external-installer path instead.
+Each mechanism has its own trigger and success test. A download can fail from a bad network, a full disk or a content mismatch (`internal/models/manager.go:319-384`). An active use is not an unload failure: the server stops taking new work and waits for that use, with no fixed time bound (`runtime.go:249-266`, `server.go:215-229`). A delete request asks for an unload and then returns before the server process exits, so its completion is the claim being dropped and the scope outcome applied, not the process stopping (`internal/local/library.go:72-79`, `internal/models/claims.go:33-55`). A shared file can stay under This App. A repo lock held by another app is a failure, not a completion: `Manager.Delete` returns `BusyError`, the claim is not dropped and the files are unchanged. A feed-based update can leave a refused helper after the swap, which a restart fixes (`updates.go:12-16`). A feedless release takes the external-installer path instead.
 
 Keeping them separate also explains the two expectations from Step 1. Updating the app cannot bring a new model, because the model is not in the bundle. Deleting a model cannot free the app's own disk space, because the app is not in the model library. The user sees different toasts and cards for these mechanisms.
 

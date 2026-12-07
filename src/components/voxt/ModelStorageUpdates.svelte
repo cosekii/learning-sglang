@@ -41,8 +41,8 @@
     caption: 'A feed is a signed list of new versions. Without one, a DMG whose name holds the new version.',
     captionZh: '更新源是一份签名的新版本清单。没有它时，只有文件名带新版本的 DMG 才匹配。',
   }, {
-    caption: 'Downloads, deletes, unloads, and in-app updates each finish in their own way.',
-    captionZh: '下载、删除、卸载和应用内更新，各有各的完成条件。',
+    caption: 'Downloads, deletes, unloads, and in-app updates each have their own finish line. A locked delete fails instead.',
+    captionZh: '下载、删除、卸载和应用内更新，各有各的完成线。锁被占的删除会失败。',
   }];
   const ariaLabels = [{
     en: 'The 2.47 gigabyte model arrives separately and is about nine times the 280 megabyte app. The total is 2,467,856,503 bytes; divided by 280,000,000 app bytes, the ratio is about 8.8. Three things have different lifetimes: model files on disk; the local model server, which turns recorded audio into text, starts on first use, runs in memory, and is asked to stop after ten minutes with no use; and the app on disk. Chapters 4 and 10 already introduced the server and the files; this step adds one idea, that their results differ: an app update downloads no model, a server stop deletes no file, deleting a model requests removal of its files and updates no app.',
@@ -60,8 +60,8 @@
     en: "An app update has two routes, and the feed is the signed list of new versions the first route reads. A release build with that feed checks it every 24 hours; when it lists Voxt 2.1.0, the card reads listed in feed. The updater then replaces the app bundle, with its helper, while Voxt 2.0.0 runs; from that swap the card reads on disk, and a card asks for a restart. The helper is the companion program from Chapter 2. The running app stays 2.0.0 while the helper on disk becomes 2.1.0; the app's helper manager compares the two versions, sees 2.0.0 is not 2.1.0, and refuses to start helper 2.1.0. A restart puts app 2.1.0 in place, so app 2.1.0 and helper 2.1.0 match again. A release build without a feed cannot replace itself: it reads GitHub's newest release, and an asset matches only when its name ends in .dmg and holds the new version string 2.1.0, so Voxt-2.1.0.dmg matches and Voxt-2.0.0.dmg does not; a match downloads that DMG, and only when none matches does it open the release page. A development build has no updater. Neither route touches the model folder.",
     zh: '应用更新有两条路，更新源就是第一条路读的签名新版本清单。发布版有这个更新源时每 24 小时查一次；清单里列出 Voxt 2.1.0 时，卡片标「在清单里」。更新器随后替换应用包和它带的 helper，此时 Voxt 2.0.0 还在运行；换包后卡片改标「在磁盘上」，并请用户重启。helper 是第 2 章讲的辅助程序。运行的应用仍是 2.0.0，磁盘上的 helper 变成 2.1.0；应用的 helper 管理器把两个版本一比，2.0.0 不等于 2.1.0，就不启动 helper 2.1.0。重启后应用 2.1.0 上场，应用 2.1.0 和 helper 2.1.0 又相同。发布版没有更新源时不能替换自己：它读 GitHub 上最新的发布，资源名以 .dmg 结尾、并且含新版本字符串 2.1.0 才算匹配，所以 Voxt-2.1.0.dmg 匹配，Voxt-2.0.0.dmg 不匹配；匹配就下载那个 DMG，只有都没有匹配时才打开发布页。开发版没有更新器。两条路都不动模型文件夹。',
   }, {
-    en: 'Four actions finish in four ways, and each row names its thing, its action and its done-when condition. On this fresh-install job, a download is done when the nine model files and the two VAD files all pass their checks, eleven files in all, and the files sit in the library; a later job that already has the VAD checks only the model\'s nine. A delete is done when Voxt\'s claim is dropped and the chosen scope is applied: with This App the files go only when no other app claims or loads them, otherwise the shared files stay; with All Apps a successful delete removes them even in use and writes a tombstone; when another app holds the model\'s repo lock, the call returns BusyError with nothing removed. The delete request also asks for an unload but does not wait for the server process to exit. An unload is done when the server process exits and frees memory. An in-app update is done after the app bundle is replaced and the app restarts. Each row shows a status chip that moves from in progress to done: this download goes from checking to 11/11, the delete from in library to done, the server from running to exited, the app bundle from old to restarted. The four completion tests are distinct; the row order is only how they are shown. Updating the app downloads no model, stopping the server deletes no file, and deleting a model updates no app. The next panel asks which sounds Voxt records in a meeting: the microphone, other apps, or both.',
-    zh: '四个动作有四种收尾，每一行都写明它的东西、动作和算完成的条件。这次全新安装的下载，九个模型文件和两个 VAD 文件全部校验通过，共十一个文件，文件进入模型库，才算完成；VAD 已经在磁盘上后，后来的任务只校验模型的九个。删除在 Voxt 的认领去掉、所选范围处理完时完成：只删本应用时，只有没有别的应用认领或加载才删文件，否则共享文件留着；所有应用一起删时，成功就删，即使别人在用，并留一个墓碑；别的应用占着这个模型的仓库锁时，调用返回 BusyError，什么都没删。删除请求也会请求卸载，但不等服务器进程退出。卸载在服务器进程退出、内存释放时完成。应用内更新在应用包被替换、应用重启后完成。每一行都有一个状态小框，从进行中变成完成：这次下载从校验中变成 11/11，删除从在模型库里变成已完成，服务器从运行中变成已退出，应用包从旧包变成已重启。四种完成条件各不相同；图上的先后只是展示顺序。更新应用不下载模型，停服务器不删文件，删模型不更新应用。下一幅图问会议会录下哪些声音：麦克风、其他应用，还是两者都录。',
+    en: 'Four actions finish in four ways, and each row names its thing, its action and its done-when condition. On this fresh-install job, a download is done when the nine model files and the two VAD files all pass their checks, eleven files in all, and the files sit in the library; a later job that already has the VAD checks only the model\'s nine. A delete is done when Voxt\'s claim is dropped and the chosen scope is applied: with This App the files go only when no other app claims or loads them, otherwise the shared files stay; with All Apps a successful delete removes them even in use and writes a tombstone. A repo lock held by another app makes the delete fail, not finish: it returns BusyError, and the claim and files are unchanged. The delete request also asks for an unload but does not wait for the server process to exit. An unload is done when the server process exits and frees memory. An in-app update is done after the app bundle is replaced and the app restarts. Each row shows a status chip that moves from in progress to done: this download goes from checking to 11/11, the delete from in library to done, the server from running to exited, the app bundle from old to restarted. The four completion tests are distinct; the row order is only how they are shown. Updating the app downloads no model, stopping the server deletes no file, and deleting a model updates no app. The next panel asks which sounds Voxt records in a meeting: the microphone, other apps, or both.',
+    zh: '四个动作有四种收尾，每一行都写明它的东西、动作和算完成的条件。这次全新安装的下载，九个模型文件和两个 VAD 文件全部校验通过，共十一个文件，文件进入模型库，才算完成；VAD 已经在磁盘上后，后来的任务只校验模型的九个。删除在 Voxt 的认领去掉、所选范围处理完时完成：只删本应用时，只有没有别的应用认领或加载才删文件，否则共享文件留着；所有应用一起删时，成功就删，即使别人在用，并留一个墓碑。别的应用占着这个模型的仓库锁时，删除是失败，不是完成：返回 BusyError，认领和文件都不变。删除请求也会请求卸载，但不等服务器进程退出。卸载在服务器进程退出、内存释放时完成。应用内更新在应用包被替换、应用重启后完成。每一行都有一个状态小框，从进行中变成完成：这次下载从校验中变成 11/11，删除从在模型库里变成已完成，服务器从运行中变成已退出，应用包从旧包变成已重启。四种完成条件各不相同；图上的先后只是展示顺序。更新应用不下载模型，停服务器不删文件，删模型不更新应用。下一幅图问会议会录下哪些声音：麦克风、其他应用，还是两者都录。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -78,7 +78,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [690, 610, 700, 280, 720, 560] : [470, 450, 460, 505, 525, 525])[step]);
+  const H = $derived((phone ? [690, 610, 700, 280, 720, 590] : [470, 450, 460, 505, 525, 525])[step]);
 
   const PHASE_COUNTS = [4, 4, 4, 4, 5, 5];
   const PHASE_MS = 900;
@@ -107,14 +107,14 @@
     [{ x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 140, w: 252, h: 38 }],
     [{ x: 154, y: 42, w: 140, h: 74 }, { x: 162, y: 86, w: 124, h: 30 }, { x: 162, y: 86, w: 124, h: 30 }, { x: 162, y: 86, w: 124, h: 30 }],
     [{ x: 15, y: 64, w: 270, h: 150 }, { x: 15, y: 64, w: 270, h: 150 }, { x: 15, y: 226, w: 270, h: 220 }, { x: 15, y: 516, w: 270, h: 180 }, { x: 15, y: 516, w: 270, h: 180 }],
-    [{ x: 15, y: 62, w: 270, h: 310 }, { x: 10, y: 60, w: 280, h: 60 }, { x: 10, y: 124, w: 280, h: 120 }, { x: 10, y: 258, w: 280, h: 56 }, { x: 10, y: 322, w: 280, h: 56 }],
+    [{ x: 15, y: 62, w: 270, h: 350 }, { x: 10, y: 60, w: 280, h: 60 }, { x: 10, y: 124, w: 280, h: 116 }, { x: 10, y: 292, w: 280, h: 58 }, { x: 10, y: 354, w: 280, h: 56 }],
   ] : [
     [{ x: 20, y: 72, w: 212, h: 225 }, { x: 20, y: 72, w: 212, h: 225 }, { x: 191, y: 413, w: 338, h: 28 }, { x: 239, y: 38, w: 242, h: 15 }],
     [{ x: 20, y: 74, w: 250, h: 190 }, { x: 310, y: 110, w: 380, h: 44 }, { x: 310, y: 158, w: 380, h: 56 }, { x: 310, y: 219, w: 380, h: 18 }],
     [{ x: 44, y: 84, w: 632, h: 92 }, { x: 44, y: 84, w: 632, h: 92 }, { x: 44, y: 84, w: 632, h: 92 }, { x: 44, y: 152, w: 632, h: 26 }],
     [{ x: 354, y: 68, w: 350, h: 148 }, { x: 370, y: 150, w: 318, h: 64 }, { x: 370, y: 150, w: 318, h: 64 }, { x: 370, y: 150, w: 318, h: 64 }],
     [{ x: 20, y: 72, w: 330, h: 190 }, { x: 20, y: 72, w: 330, h: 190 }, { x: 370, y: 72, w: 330, h: 190 }, { x: 20, y: 340, w: 680, h: 96 }, { x: 20, y: 340, w: 680, h: 96 }],
-    [{ x: 25, y: 68, w: 675, h: 252 }, { x: 25, y: 84, w: 675, h: 38 }, { x: 25, y: 132, w: 675, h: 84 }, { x: 25, y: 234, w: 675, h: 38 }, { x: 25, y: 282, w: 675, h: 38 }],
+    [{ x: 25, y: 68, w: 675, h: 242 }, { x: 25, y: 84, w: 675, h: 38 }, { x: 25, y: 132, w: 675, h: 62 }, { x: 25, y: 216, w: 675, h: 38 }, { x: 25, y: 264, w: 675, h: 38 }],
   ])[s];
   const frames = $derived(motionFrames(phone, step));
   const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
@@ -400,11 +400,11 @@
           <text x="390" y="350" class="label">{t('ALL APPS', '所有应用一起删')}</text>
           <text x="390" y="372" class="detail">{t('files removed even if other apps use them', '别的应用还在用也删')}</text>
           <text x="390" y="390" class="detail">{t('a tombstone says it is gone', '留个墓碑说文件没了')}</text>
-          <rect x="20" y="410" width="680" height="44" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
-          <text x="40" y="430" class="label">{t('ANOTHER APP IS DOWNLOADING IT', '别的应用正在下载它')}</text>
-          <text x="40" y="448" class="detail">{t('its lock is held → the delete fails at once; BusyError names that app; nothing is removed', '锁被占着 → 删除马上失败；BusyError 报出那个应用；什么都没删')}</text>
-          <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Settings: 5, 15, 30, 60 min, or keep until quit.', '设置：5、15、30 或 60 分钟，或一直留到退出应用。')}</text>
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: internal/local/library.go:72-79, internal/models/claims.go:34-55.', '出处：internal/local/library.go:72-79、internal/models/claims.go:34-55。')}</text>
+          <rect x="20" y="398" width="680" height="44" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
+          <text x="40" y="418" class="label">{t('ANOTHER APP IS DOWNLOADING IT', '别的应用正在下载它')}</text>
+          <text x="40" y="436" class="detail">{t('a repo lock can mean that app is downloading → the delete fails at once; BusyError names that app; nothing is removed', '仓库锁可能表示那个应用正在下载 → 删除马上失败；BusyError 报出那个应用；什么都没删')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t("claim = keep-this-model record · choice = This App/All Apps · tombstone = deletion record other apps read", 'claim = 要留着这个模型的记录 · 选择 = 只删本应用／所有应用 · tombstone = 别的应用会读的删除记录')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('a repo lock can mean another app is downloading · Settings: 5, 15, 30, 60 min, or keep · Sources: local/library.go, models/claims.go', '仓库锁可能表示别的应用正在下载 · 设置：5、15、30 或 60 分钟，或留到退出 · 出处：local/library.go、models/claims.go')}</text>
         {:else}
           <rect x="10" y="46" width="132" height="66" rx="10" fill="var(--bg)" stroke="var(--accent)" />
           <text x="76" y="62" text-anchor="middle" class="label blue">{t('ON DISK', '在磁盘上')}</text>
@@ -539,37 +539,39 @@
           <text x="420" y="156" class="detail">{t('This App: files go only if no other', '只删本应用：没有别的应用认领')}</text>
           <text x="420" y="174" class="detail">{t('app claims or loads; else they stay', '或加载才删；否则留着')}</text>
           <text x="420" y="192" class="detail">{t('All Apps: in use too, + tombstone', '所有应用：在用也删 + 墓碑')}</text>
-          <text x="420" y="210" class="detail">{t('lock: BusyError, nothing removed', '锁：BusyError，什么都没删')}</text>
           <circle cx="616" cy="156" r="5" fill={phase >= 2 ? 'var(--accent)' : 'none'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--muted)'} />
           <text x="704" y="156" text-anchor="end" class="label">{phase >= 2 ? t('done ✓', '已完成 ✓') : t('in library', '在库里')}</text>
-          <line x1="20" y1="222" x2="700" y2="222" stroke="var(--line)" />
+          <line x1="20" y1="204" x2="700" y2="204" stroke="var(--line)" />
 
-          <text x="40" y="240" class="label amber">{t('thing: speech server', '东西：语音服务器')}</text>
-          <text x="240" y="240" class="detail">{t('action: unload', '动作：卸载')}</text>
-          <text x="420" y="240" class="detail">{t('done when: the process exits;', '算完成：进程退出；')}</text>
-          <text x="420" y="258" class="detail">{t('memory is freed', '内存释放')}</text>
-          <circle cx="616" cy="254" r="5" fill={phase >= 3 ? 'var(--accent)' : 'none'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--muted)'} />
-          <text x="704" y="258" text-anchor="end" class="label">{phase >= 3 ? t('exited ✓', '已退出 ✓') : t('running', '运行中')}</text>
-          <line x1="20" y1="270" x2="700" y2="270" stroke="var(--line)" />
+          <text x="40" y="222" class="label amber">{t('thing: speech server', '东西：语音服务器')}</text>
+          <text x="240" y="222" class="detail">{t('action: unload', '动作：卸载')}</text>
+          <text x="420" y="222" class="detail">{t('done when: the process exits;', '算完成：进程退出；')}</text>
+          <text x="420" y="240" class="detail">{t('memory is freed', '内存释放')}</text>
+          <circle cx="616" cy="236" r="5" fill={phase >= 3 ? 'var(--accent)' : 'none'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--muted)'} />
+          <text x="704" y="240" text-anchor="end" class="label">{phase >= 3 ? t('exited ✓', '已退出 ✓') : t('running', '运行中')}</text>
+          <line x1="20" y1="252" x2="700" y2="252" stroke="var(--line)" />
 
-          <text x="40" y="288" class="label blue">{t('thing: app bundle', '东西：应用包')}</text>
-          <text x="240" y="288" class="detail">{t('action: in-app update', '动作：应用内更新')}</text>
-          <text x="420" y="288" class="detail">{t('done when: the bundle is replaced;', '算完成：应用包被替换；')}</text>
-          <text x="420" y="306" class="detail">{t('the app restarts', '应用重启')}</text>
-          <circle cx="616" cy="302" r="5" fill={phase >= 4 ? 'var(--accent)' : 'none'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--muted)'} />
-          <text x="704" y="306" text-anchor="end" class="label">{phase >= 4 ? t('restarted ✓', '已重启 ✓') : t('old bundle', '旧包')}</text>
-          <line x1="20" y1="318" x2="700" y2="318" stroke="var(--line)" />
+          <text x="40" y="270" class="label blue">{t('thing: app bundle', '东西：应用包')}</text>
+          <text x="240" y="270" class="detail">{t('action: in-app update', '动作：应用内更新')}</text>
+          <text x="420" y="270" class="detail">{t('done when: the bundle is replaced;', '算完成：应用包被替换；')}</text>
+          <text x="420" y="288" class="detail">{t('the app restarts', '应用重启')}</text>
+          <circle cx="616" cy="284" r="5" fill={phase >= 4 ? 'var(--accent)' : 'none'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--muted)'} />
+          <text x="704" y="288" text-anchor="end" class="label">{phase >= 4 ? t('restarted ✓', '已重启 ✓') : t('old bundle', '旧包')}</text>
+          <line x1="20" y1="300" x2="700" y2="300" stroke="var(--line)" />
 
-          <text x="28" y="344" class="pt">·</text>
-          <text x="38" y="344" class="detail">{t('updating the app downloads no model', '更新应用不下载模型')}</text>
-          <text x="28" y="368" class="pt">·</text>
-          <text x="38" y="368" class="detail">{t('stopping the server deletes no file', '停服务器不删文件')}</text>
-          <text x="28" y="392" class="pt">·</text>
-          <text x="38" y="392" class="detail">{t('deleting a model updates no app', '删模型不更新应用')}</text>
-          <text x={W / 2} y="416" text-anchor="middle" class="label">{t('NEXT · ONE MEETING', '下一步 · 一场会议')}</text>
-          <rect x="160" y="428" width="400" height="40" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x={W / 2} y="453" text-anchor="middle" class="detail">{t('microphone ?  ·  app sounds ?', '麦克风？ · 其他应用的声音？')}</text>
-          <text x={W / 2} y="486" text-anchor="middle" class="cut">{t(phone ? 'APP READY: WHAT DOES A MEETING RECORD?' : 'WITH THE APP READY, WHAT DOES A MEETING RECORD?', '应用就绪后，会议要录下什么？')}</text>
+          <rect x="20" y="308" width="680" height="32" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
+          <text x="38" y="328" class="detail">{t('DELETE CAN FAIL · another app holds the repo lock → BusyError; claim and files unchanged', '删除会失败 · 别的应用占着仓库锁 → BusyError；认领和文件都不变')}</text>
+
+          <text x="28" y="360" class="pt">·</text>
+          <text x="38" y="360" class="detail">{t('updating the app downloads no model', '更新应用不下载模型')}</text>
+          <text x="28" y="382" class="pt">·</text>
+          <text x="38" y="382" class="detail">{t('stopping the server deletes no file', '停服务器不删文件')}</text>
+          <text x="28" y="404" class="pt">·</text>
+          <text x="38" y="404" class="detail">{t('deleting a model updates no app', '删模型不更新应用')}</text>
+          <text x={W / 2} y="426" text-anchor="middle" class="label">{t('NEXT · ONE MEETING', '下一步 · 一场会议')}</text>
+          <rect x="160" y="438" width="400" height="40" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x={W / 2} y="463" text-anchor="middle" class="detail">{t('microphone ?  ·  app sounds ?', '麦克风？ · 其他应用的声音？')}</text>
+          <text x={W / 2} y="494" text-anchor="middle" class="cut">{t(phone ? 'APP READY: WHAT DOES A MEETING RECORD?' : 'WITH THE APP READY, WHAT DOES A MEETING RECORD?', '应用就绪后，会议要录下什么？')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: models, omni/runtime.go, updates.go.', '出处：models、omni/runtime.go、updates.go。')}</text>
         {:else}
           <line x1="15" y1="56" x2="285" y2="56" stroke="var(--line)" />
@@ -587,31 +589,33 @@
           <text x="30" y="188" class="detail">{t('This App: files go only if no other app', '只删本应用：没有别的应用认领')}</text>
           <text x="30" y="206" class="detail">{t('claims or loads; otherwise they stay', '或加载时才删；否则共享文件留着')}</text>
           <text x="30" y="224" class="detail">{t('All Apps: removes even in use + tombstone', '所有应用：在用也删 + 墓碑')}</text>
-          <text x="30" y="242" class="detail">{t('lock held: BusyError, nothing removed', '占着锁：BusyError，什么都没删')}</text>
-          <line x1="15" y1="252" x2="285" y2="252" stroke="var(--line)" />
+          <line x1="15" y1="236" x2="285" y2="236" stroke="var(--line)" />
 
-          <text x="30" y="268" class="label amber">{t('thing: speech server · unload', '东西：语音服务器 · 卸载')}</text>
-          <text x="282" y="268" text-anchor="end" class="detail">{phase >= 3 ? t('exited ✓', '已退出 ✓') : t('running', '运行中')}</text>
-          <text x="30" y="286" class="detail">{t('action: unload · done when: process exits', '动作：卸载 · 算完成：进程退出')}</text>
-          <text x="30" y="304" class="detail">{t('memory is freed', '内存释放')}</text>
-          <line x1="15" y1="314" x2="285" y2="314" stroke="var(--line)" />
+          <rect x="15" y="244" width="270" height="34" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
+          <text x="28" y="265" class="detail">{t('FAIL: repo lock held → BusyError; nothing changes', '失败：仓库锁被占 → BusyError，什么都不变')}</text>
 
-          <text x="30" y="330" class="label blue">{t('thing: app bundle · in-app update', '东西：应用包 · 应用内更新')}</text>
-          <text x="282" y="330" text-anchor="end" class="detail">{phase >= 4 ? t('restarted ✓', '已重启 ✓') : t('old bundle', '旧包')}</text>
-          <text x="30" y="348" class="detail">{t('action: in-app update · done when:', '动作：应用内更新 · 算完成：')}</text>
-          <text x="30" y="366" class="detail">{t('bundle replaced; the app restarts', '应用包替换；应用重启')}</text>
+          <text x="30" y="300" class="label amber">{t('thing: speech server · unload', '东西：语音服务器 · 卸载')}</text>
+          <text x="282" y="300" text-anchor="end" class="detail">{phase >= 3 ? t('exited ✓', '已退出 ✓') : t('running', '运行中')}</text>
+          <text x="30" y="318" class="detail">{t('action: unload · done when: process exits', '动作：卸载 · 算完成：进程退出')}</text>
+          <text x="30" y="336" class="detail">{t('memory is freed', '内存释放')}</text>
+          <line x1="15" y1="346" x2="285" y2="346" stroke="var(--line)" />
 
-          <text x="20" y="392" class="pt">·</text>
-          <text x="30" y="392" class="detail">{t('an update downloads no model', '更新不下载模型')}</text>
-          <text x="20" y="414" class="pt">·</text>
-          <text x="30" y="414" class="detail">{t('a stop deletes no file', '停服务器不删文件')}</text>
-          <text x="20" y="436" class="pt">·</text>
-          <text x="30" y="436" class="detail">{t('a delete updates no app', '删模型不更新应用')}</text>
+          <text x="30" y="362" class="label blue">{t('thing: app bundle · in-app update', '东西：应用包 · 应用内更新')}</text>
+          <text x="282" y="362" text-anchor="end" class="detail">{phase >= 4 ? t('restarted ✓', '已重启 ✓') : t('old bundle', '旧包')}</text>
+          <text x="30" y="380" class="detail">{t('action: in-app update · done when:', '动作：应用内更新 · 算完成：')}</text>
+          <text x="30" y="398" class="detail">{t('bundle replaced; the app restarts', '应用包替换；应用重启')}</text>
 
-          <text x={W / 2} y="460" text-anchor="middle" class="label">{t('NEXT · ONE MEETING', '下一步 · 一场会议')}</text>
-          <rect x="15" y="472" width="270" height="40" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x={W / 2} y="497" text-anchor="middle" class="detail">{t('microphone ? · app sounds ?', '麦克风？ · 其他应用的声音？')}</text>
-          <text x={W / 2} y="528" text-anchor="middle" class="cut">{t('APP READY: WHAT DOES A MEETING RECORD?', '应用就绪后，会议要录下什么？')}</text>
+          <text x="20" y="424" class="pt">·</text>
+          <text x="30" y="424" class="detail">{t('an update downloads no model', '更新不下载模型')}</text>
+          <text x="20" y="446" class="pt">·</text>
+          <text x="30" y="446" class="detail">{t('a stop deletes no file', '停服务器不删文件')}</text>
+          <text x="20" y="468" class="pt">·</text>
+          <text x="30" y="468" class="detail">{t('a delete updates no app', '删模型不更新应用')}</text>
+
+          <text x={W / 2} y="490" text-anchor="middle" class="label">{t('NEXT · ONE MEETING', '下一步 · 一场会议')}</text>
+          <rect x="15" y="502" width="270" height="40" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x={W / 2} y="527" text-anchor="middle" class="detail">{t('microphone ? · app sounds ?', '麦克风？ · 其他应用的声音？')}</text>
+          <text x={W / 2} y="560" text-anchor="middle" class="cut">{t('APP READY: WHAT DOES A MEETING RECORD?', '应用就绪后，会议要录下什么？')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: models, runtime.go, updates.go.', '出处：models、runtime.go、updates.go。')}</text>
         {/if}
       {/if}

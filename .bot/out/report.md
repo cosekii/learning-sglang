@@ -9530,3 +9530,19 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **复看与提交**：自起 **4768** dev server 将在收尾停止。复看前运行 `npx astro dev --background --port 4768 --config .bot/out/astro-k1.mjs`，打开 `http://localhost:4768/learning-sglang/omni/ch/07-shared-gpu-budgets/?step=6`。组件、numbers、双语 deep、双语 MDX、生成 transcript 和本报告同批提交 `[k1] Compare AuK serial and parallel GPU peaks (Omni-107)`，推 `origin/tutorials`。
 
 **本轮总结（≤5 行）**：lane k1 修复 Omni Chapter 7 Step 6 的 Omni-107，用同一 0–9 GiB 组件刻度比较 `2+6+1+fixed = 9+fixed` 与 `max(2,6,1)+fixed = 6+fixed`，减少 3 GiB，并解释 B 等 A 释放唯一常驻槽。独立 reviewer 两轮均为 GO、must-fix 0；build 100 页、transcript 同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 18 舞台状态＋3 deep 状态、294 assertions、0 failures，可见文字均不低于 10 CSS px。PNG 无图像输入，视觉冷读未做；Omni-107 不自行关闭，下一项是 Omni-108。
+
+---
+
+## 2026-12-06 16:05 PST · lane d · Voxt-86 第二轮复审：术语白话补齐，删除成功与失败分开
+
+- **范围**：只改 Voxt 11 Step 6 与其入口 Step 4，不提前做 Voxt-87；`a11e531f` 不改、不 amend。新增一个 `[d]` 提交。
+- **术语白话（Step 4，读者已走过）**：桌面 Step 4 底部两条脚注写全四个词——`claim = keep-this-model record · choice = This App/All Apps · tombstone = deletion record other apps read`；第二条 `a repo lock can mean another app is downloading · Settings… · Sources…`。ARIA 与双语 deep 同步；手机 Step 4 仍无空间加同屏注，依靠既有 ARIA／deep，Step 6 手机行表本身保留 `fresh install` 与四动作。
+- **成功／失败分开**：Step 6 的删除行只保留成功条件（claim 去掉、choice 执行；This App 可留共享文件，All Apps 在用也删加墓碑），不再把 `BusyError` 写在 `done when` 里；下方单独虚线框写失败分支 `DELETE CAN FAIL · another app holds the repo lock → BusyError; claim and files unchanged`（手机 `FAIL: repo lock held → BusyError; nothing changes`）。双语 deep 增加 `delete failed` 公式行、`delete failed` 符号与 `删除（失败）` 代入行，并把 `BusyError` 从 `scope outcome applied` 与成功代入中移出；ARIA、MDX 和生成 transcript 同样分开。caption 改为 `…each have their own finish line. A locked delete fails instead.`
+- **硬门（最终树）**：`npm run build` **100 页**；`BOOK=voxt ONLY=11 npm run transcript` **6 步、0 flags**（生成器的 `transcript/README.md` churn 已还原）；Step 6 readability **0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 11` **ok（6 步）**；`BASE=4321 BOOK=voxt ONLY=11 node scripts/zh-check.mjs` **all clear**；`BOOK=voxt ONLY=11 npm run mobile` 与 `STEP=6 LANG=zh` 在 360／390／430 px 均 **no layout breaks**；`git diff --check` 通过。
+- **相位与视口探针**：`probe86b.mjs` 在 1440×900、430×900、390×844、360×780、英中各 5 相共 **40 状态**，`failures=0`（0 重叠、0 出界、最小有效字号 10.12 CSS px）。桌面 SVG 底 651.8／caption 顶 674.3／controls 底 814.4；390 中文 SVG 底 897.5／caption 顶 910.5／controls 底 1,155.9，文档高 1,239（此前 1,383）。
+- **冷读（范围：sequential·current chapter only，Steps 1–6 的 caption 与舞台文字，不含 deep 与后续章；英中各一位，最终 transcript）**：英文复述四动作与完成点，并单独说出「另一个应用占着仓库锁时删除立刻失败，BusyError 指出该应用，claim 和文件都不变」；中文同样复述，并明确指出删除会请求卸载但不等退出。两位读者都用上了 `claim = keep-this-model record`、`choice = This App/All Apps`、`tombstone = deletion record`、`repo lock = another app downloading`。剩余问题是对这些记录「谁写、存在哪里」和旧步 VAD／ASR／snapshot 等细节的追问，属于第 2–5 步的更细材料，不阻断本步 R3；已记录，不宣称全部消失。
+- **评分**：易读 **R1 2／R2 2／R3 2／R4 2／R5 2／R6 2 = 12/12**（R3 现在四词均有白话注；R6 由 40 状态的相位变化支持，节奏仍未目检）。24 项评分卡只对可核项计分：**20/20**（#1–#3、#6–#12）；**#4 图自己说话、#5 颜色一义 unrun**（无图像输入，不计为通过），不写 24/24。`a11e531f` 报告中的 R3 1/2、11/12 与 23/24 作废，以本节为准。
+- **证据与边界**：代表图 `/tmp/ls86/en-p0.png`、`en-p4.png`、`zh-p2.png`、`zh-phone-p4.png`（1440×900 与 390×844，`?step=6`）。本模型读取 PNG 无图像输入，未目检、不声称视觉通过。未运行真实 Voxt、模型、更新、CI、辅助技术、主人验收或全站回归。**Voxt-86 不自行关闭，留协调复审；下一单元仍为 Voxt-87。**
+- **复看与提交**：自起 **4321** dev server 收尾停止。复看前 `npx astro dev --background`，打开 `http://localhost:4321/learning-sglang/voxt/ch/models-and-app-updates/?step=6` 与 `?step=4`。组件、双语 deep、MDX、生成 transcript 与本报告同批提交 `[d] Explain Voxt 11 Step 6 terms and split delete success from failure (Voxt-86)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane d 按第二轮复审补 Step 4 四词白话（claim／choice／tombstone／repo lock），并把 Step 6 删除的成功条件与 `BusyError` 失败分支在舞台、ARIA、双语 deep、MDX、transcript 中彻底分开；caption 说明锁住会失败。40 状态探针 0 重叠 0 出界、最小 10.12 CSS px，build／transcript／readability／deep／zh／mobile 全过；最终英中冷读都正确复述四动作与失败分支，易读 12/12，可核项 20/20，视觉 #4／#5 unrun。Voxt-86 不自行关闭，下一项仍为 Voxt-87。
