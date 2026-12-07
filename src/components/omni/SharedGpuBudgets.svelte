@@ -56,8 +56,8 @@
     caption: 'Without MPS, processes take turns; MPS lets kernels overlap. Two eligible processes trigger auto and one pipeline lease.',
     captionZh: '没有 MPS，进程轮流；有 MPS，kernel 可以重叠。两个合格进程触发 auto 和一份 pipeline 租约。',
   }, {
-    caption: `Constructed component memory falls from ${AUK_OFFLOAD_PARALLEL_COMPONENT_GIB} to ${AUK_OFFLOAD_SERIAL_COMPONENT_GIB} GiB with serial offload. One request holds the resident slot until release.`,
-    captionZh: `构造例：${AUK_OFFLOAD_PARALLEL_COMPONENT_GIB} GiB 组件 → ${AUK_OFFLOAD_SERIAL_COMPONENT_GIB} GiB 组件。一个请求持有常驻槽，释放后下一个才能进。`,
+    caption: 'Two runs release A before B enters: delivery and no-compute cancellation. Computing cancellation waits for device synchronization.',
+    captionZh: '两个 RUN 都先释放 A，再让 B 进入：交付与空闲取消。计算中取消先等设备同步。',
   }, {
     caption: `Four questions map this chapter's memory objects. The talker moved: did p90 first sound fall from ${STREAM_P90_SHARED_S.toFixed(1)} to ${STREAM_P90_ALONE_S.toFixed(1)} seconds?`,
     captionZh: `本章对象都回答四个问题。talker 换卡后，首音 p90 从 ${STREAM_P90_SHARED_S.toFixed(1)} 秒降到 ${STREAM_P90_ALONE_S.toFixed(1)} 秒了吗？`,
@@ -201,7 +201,7 @@
   const aukRole = (component: string) => component === 'conditioning'
     ? t('prepares the request', '准备请求')
     : component === 'DiT' ? t('generates sound data', '生成声音数据') : t('turns it into audio', '变成音频');
-  const aukResident = $derived(['DiT', null, 'conditioning', null, 'DiT', null, 'VAE', 'VAE', 'VAE', null, 'conditioning', 'VAE', 'VAE', 'VAE'][phase]);
+  const aukResident = $derived(['DiT', null, 'conditioning', null, 'DiT', null, 'VAE', 'VAE', 'VAE', 'VAE', 'VAE', 'VAE', 'VAE', 'VAE'][phase]);
   const aukResidentCount = $derived(aukResident ? AUK_OFFLOAD_RESIDENT_COUNT : 0);
   const aukSleepingCount = $derived(AUK_OFFLOAD_COMPONENT_COUNT - aukResidentCount);
   const aukExecution = $derived([
@@ -260,6 +260,32 @@
     gib: AUK_OFFLOAD_COMPONENT_GIB[component],
     offset: AUK_OFFLOAD_COMPONENTS.slice(0, index).reduce((sum, earlier) => sum + AUK_OFFLOAD_COMPONENT_GIB[earlier], 0),
   })));
+  const aukRuns = $derived([
+    {
+      id: 'delivery',
+      x: phone ? 15 : 20, y: 84, width: phone ? 270 : 330, height: phone ? 150 : 288,
+      title: t('RUN 1 · DELIVERY', 'RUN 1 · 交付'),
+      events: [
+        { reveal: 8, text: 'release_result(delivered=true)', mono: true },
+        { reveal: 8, text: t('owner: A → none · release', 'owner：A → 无 · 释放') },
+        { reveal: 9, text: t('B enters · owner = B', 'B 进入 · owner = B') },
+        { reveal: 9, text: t('A · delivered · B running', 'A · 已交付 · B 运行中') },
+      ],
+    },
+    {
+      id: 'alternative',
+      x: phone ? 15 : 370, y: phone ? 244 : 84, width: phone ? 270 : 330, height: phone ? 226 : 288,
+      title: phone ? t('RUN 2 · ALTERNATIVE · NOT DELIVERED', 'RUN 2 · 另一种情况 · 未交付') : t('RUN 2 · ALTERNATIVE · RESULT NOT DELIVERED', 'RUN 2 · 另一种情况 · 结果未交付'),
+      events: [
+        { reveal: 10, text: 'release_result(delivered=false)', mono: true },
+        { reveal: 11, text: t('no compute running · cancel(A) → release now', '没有计算在跑 · cancel(A) → 立即释放') },
+        { reveal: 12, text: t('owner: A → none → B · B enters', 'owner：A → 无 → B · B 进入') },
+        { reveal: 12, text: t('A · cancelled · B running', 'A · 已取消 · B 运行中') },
+        { reveal: 13, text: t('during compute: cancel(A)', '计算中：cancel(A)') },
+        { reveal: 13, text: t('finish + device synchronization → release', 'finish + 设备同步 → 释放'), mono: true },
+      ],
+    },
+  ]);
   const mapLayers = $derived([
     {
       name: 'declare',
@@ -666,8 +692,11 @@
         <text x="36" y="68" class="tag">{t(phone ? 'resident' : 'resident on GPU', '常驻')}</text>
         <rect x={phone ? 100 : 160} y="58" width="10" height="10" rx="2" fill="var(--panel)" stroke="var(--faint)" />
         <text x={phone ? 116 : 176} y="68" class="tag">{t(phone ? 'sleeping' : 'sleeping · copy outside GPU', '休眠')}</text>
-        <rect x={phone ? 194 : 340} y="58" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
-        <text x={phone ? 210 : 356} y="68" class="tag">{t(phone ? 'waiting' : 'waiting request', '等待')}</text>
+        {#if phase < 7}
+          <rect x={phone ? 194 : 340} y="58" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={phone ? 210 : 356} y="68" class="tag">{t(phone ? 'waiting' : 'waiting request', '等待')}</text>
+        {/if}
+        {#if phase < 7}
         <rect x={phone ? 15 : 20} y="84" width={phone ? 270 : 680} height={phone ? 120 : 74} rx="10" fill="var(--bg)" stroke="var(--line)" />
         <rect data-auk="request-a" x={phone ? 29 : 34} y={phone ? 96 : 98} width={phone ? 110 : 100} height={phone ? 40 : 44} rx="7" fill="var(--bg)" stroke={aukOwner === 'A' ? 'var(--text)' : 'var(--faint)'} stroke-width={aukOwner === 'A' ? 2 : 1} />
         <text x="84" y={phone ? 121 : 126} text-anchor="middle" class="tag strong">A · {aukAState}</text>
@@ -685,6 +714,19 @@
         {/each}
         {#if phone}<text data-auk="now" x={W / 2} y="500" text-anchor="middle" class="tag strong">now: {aukNow}</text>{/if}
         <text data-auk="operation" x={W / 2} y={phone ? 530 : 366} text-anchor="middle" class="mono strong">{aukOperation}</text>
+        {:else}
+        {#each aukRuns as run}
+          <g data-auk-run={run.id}>
+            <rect x={run.x} y={run.y} width={run.width} height={run.height} rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x={run.x + 14} y={run.y + 24} class="rowlabel">{run.title}</text>
+            <rect x={run.x + 12} y={run.y + 38} width={run.width - 24} height="28" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text data-auk-run-start={run.id} x={run.x + 20} y={run.y + 57} class="tag strong">{t('same start: VAE resident · result ready', '同一初态：VAE 常驻 · 结果已生成')}</text>
+            {#each run.events as event, i}
+              <text data-auk-run-event={i} data-run={run.id} x={run.x + 14} y={run.y + (phone ? 72 : 86) + i * (phone ? 22 : 32)} class={event.mono ? 'mono strong' : 'tag strong'} opacity={phase >= event.reveal ? 1 : 0} style="transition: opacity 300ms">{event.text}</text>
+            {/each}
+          </g>
+        {/each}
+        {/if}
         <text data-auk="counts" x={W / 2} y={phone ? 560 : 382} text-anchor="middle" class="mono strong">{phone ? `${AUK_OFFLOAD_COMPONENT_COUNT} components · ${aukResidentCount} resident · ${aukSleepingCount} sleeping` : t(`${AUK_OFFLOAD_RESIDENT_COUNT} resident slot = GPU room for ${AUK_OFFLOAD_RESIDENT_COUNT} component · ${AUK_OFFLOAD_COMPONENT_COUNT} components · ${aukResidentCount} resident · ${aukSleepingCount} sleeping`, `${AUK_OFFLOAD_RESIDENT_COUNT} 个常驻槽 = GPU 上放 ${AUK_OFFLOAD_RESIDENT_COUNT} 件组件的空间 · ${AUK_OFFLOAD_COMPONENT_COUNT} 件组件 · ${aukResidentCount} 件常驻 · ${aukSleepingCount} 件休眠`)}</text>
         <text x={W / 2} y={phone ? 590 : 400} text-anchor="middle" class="tag">declare: max_batch_size = {AUK_OFFLOAD_MAX_BATCH_SIZE} · process_replicas = {AUK_OFFLOAD_PROCESS_REPLICA_COUNT} · tp_size = 1</text>
         <rect data-auk="memory-panel" x={phone ? 15 : 20} y={phone ? 604 : 408} width={phone ? 270 : 680} height={phone ? 170 : 88} rx="10" fill="var(--bg)" stroke="var(--line)" />

@@ -380,7 +380,7 @@ $$K_{before}=K_{after}=2\ \mathrm{GiB}$$
 
 ## 第 6 步 · AuK 用串行换入换出减少同时常驻
 
-> **一句话：** 构造例在相同的 fixed 之外，把组件显存从 9 GiB 降到 6 GiB；一个请求持有唯一的常驻槽，直到释放。
+> **一句话：** 两个 RUN 从同一个 VAE 常驻、结果已生成的初态开始：交付和空闲取消都先释放 A 再让 B 进入，计算中取消则要等设备同步后才释放。
 
 ### 图上是什么
 
@@ -391,8 +391,10 @@ $$K_{before}=K_{after}=2\ \mathrm{GiB}$$
 - 构造最后注册 DiT，所以开场在 A 请求开始前显示 DiT 常驻。coordinator 随后把这条 AuK offload 路线交给 A，先让 DiT 休眠，再允许 conditioning 唤醒。B 等待时保持橙色，不能替换 A 的常驻组件。所有权不包括物理 GPU。
 - 接着五相依次执行 `conditioning.wake()` → `conditioning.sleep()` → `DiT.wake()` → `DiT.sleep()` → `VAE.wake()`。蓝色表示一件组件常驻 GPU，灰色表示组件休眠并把副本留在 GPU 外。每次 sleep 和下一次 wake 之间，三件组件都在休眠。
 - 下方的两种情况共用 0–9 GiB 组件刻度。并行例让三件组件都常驻：$2+6+1=9$ GiB。串行例只留最大的 DiT，占 6 GiB；另外 $2+1$ GiB 休眠。两条公式都加上同一个符号 `fixed`，表示其他 GPU 状态的字节，不给它指定大小。
-- A 的终态结果交付后释放路线所有权，VAE 保持常驻。随后 B 取得同一路线。B 的 conditioning 唤醒前，VAE 先休眠。
-- 最后三相开始另一个构造情况：A 的 VAE 结果已生成，但未交付。`release_result(delivered=false)` 调用 `cancel()`；因为没有计算在跑，路线 owner 从 A 变成无。随后 B 取得路线，VAE 仍保持常驻。
+- `VAE.wake()` 后，舞台从同一个初态分出两个独立的 RUN 面板。两边都以 VAE 常驻、结果已生成开始，不是一个请求里先后发生的两件事。手机把同样两个面板上下排列，不丢任何事件。
+- RUN 1 保留成功交付链：`release_result(delivered=true)`，owner 从 A 变成无，B 进入，最后写着 `A · 已交付 · B 运行中`。
+- RUN 2 保留没有计算时的另一种情况：`release_result(delivered=false)`，当前没有计算在跑，`cancel(A)` 立即释放，B 进入，最后写着 `A · 已取消 · B 运行中`。
+- 最后一相补上另一种取消时机，同时保留两个 RUN：计算中先 `cancel(A)`，再经过 `finish + 设备同步 → 释放`。这里说明顺序，不给实测延迟。减少动画时直接跳到这一相，两个 RUN 及完整链条仍留在 transcript 里。
 
 ### 代入图上的数
 
@@ -414,7 +416,7 @@ $$P_{serial}=\max_i(C_i)+F=\max(2,6,1)+F=6+F\ \mathrm{GiB}$$
 
 $$P_{parallel}-P_{serial}=9-6=3\ \mathrm{GiB}$$
 
-路线 owner 数为 $O_t\in\{0,1\}$。A 或 B 持有路线时为 1，A 的终态结果交付后，或没有计算时取消 A 后为 0。一个常驻槽是 GPU 上放一件组件的空间，所以 B 等 A 释放路线，不能覆盖 A 的常驻组件。配置还固定：
+在任意一个独立的 RUN 里，路线 owner 数为 $O_t\in\{0,1\}$。两条链都显示 $O_A=1\rightarrow O_{none}=0\rightarrow O_B=1$：RUN 1 交付后释放 A，RUN 2 空闲取消后释放 A。一个常驻槽是 GPU 上放一件组件的空间，所以 B 等 A 释放路线，不能覆盖 A 的常驻组件。配置还固定：
 
 $$B_{max}=1,\qquad N_{process}=1,\qquad TP=1$$
 
@@ -434,15 +436,15 @@ $$B_{max}=1,\qquad N_{process}=1,\qquad TP=1$$
 
 ### 为什么所有权要留到结果交付
 
-终态结果交付后会释放路线。结果未交付时改为取消请求。图中这种情况没有计算在跑，所以取消会立即释放 owner。A 仍持有路线时，B 不能进入。这条独占规则防止 B 在唯一的常驻槽里替换 A 的组件。
+RUN 1 在终态结果交付后释放路线，RUN 2 在结果未交付时取消请求。RUN 2 这种情况没有计算在跑，所以取消会立即释放 owner。两个独立的 RUN 里，B 都只在 A 释放后进入。这条独占规则防止 B 在唯一的常驻槽里替换 A 的组件。
 
 ### 实现细节 · 未画出
 
 `begin()` 让 conditioning 在已有 owner 时等待，并检查后续 stage 是否属于同一个 request 和预期 phase。`finish()` 推进 conditioning → auk_engine → decode → result，失败、取消或关闭则释放 owner。`claim_result()` 确认请求仍有所有权，`release_result()` 选择交付后释放或取消。
 
-scheduler 在自己的 stream 上计算，随后调用 `torch.cuda.synchronize(device)`，再调用 finish。这个调用等待整块 CUDA device 上的工作，不只等待 scheduler stream。`switch()` 先让旧组件 sleep，清空 `resident_component`，再让下一组件 wake。`StageResidency.sleep()` 和 `wake()` 也在物理页操作前后做设备级同步。这些同步没有画成额外相位。
+scheduler 在自己的 stream 上计算，随后调用 `torch.cuda.synchronize(device)`，再调用 finish。这个调用等待整块 CUDA device 上的工作，不只等待 scheduler stream。`switch()` 先让旧组件 sleep，清空 `resident_component`，再让下一组件 wake。`StageResidency.sleep()` 和 `wake()` 也在物理页操作前后做设备级同步。图中写出这些顺序，但没有动画播放同步耗时。
 
-图中的另一种情况只覆盖没有计算时的取消。若取消发生在计算中，`cancel()` 会标记 abort，`finish()` 在设备级同步后释放 owner。这条计算中取消的分支没有画出。
+RUN 2 播放没有计算时的取消。最后两行写出另一种情况：若取消发生在计算中，`cancel()` 会标记 abort，`finish()` 在设备级同步后释放 owner。
 
 ### 权重来源 · 未画出
 

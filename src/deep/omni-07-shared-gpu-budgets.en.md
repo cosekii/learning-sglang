@@ -380,7 +380,7 @@ Step 6 uses a different memory strategy: instead of adding replicas, AuK wakes i
 
 ## Step 6 · AuK serial offload reduces simultaneous residency
 
-> **In one sentence:** A constructed comparison lowers component memory from 9 to 6 GiB before unchanged fixed bytes, while one request holds the single resident slot until release.
+> **In one sentence:** Two RUNs share a VAE-resident result-ready start: delivery and no-compute cancellation each release A before B, while computing cancellation releases only after device synchronization.
 
 ### What the picture shows
 
@@ -391,8 +391,10 @@ Step 6 uses a different memory strategy: instead of adding replicas, AuK wakes i
 - Construction registers DiT last, so the opening phase shows DiT resident before A asks to begin. The coordinator then assigns this AuK offload path to A and sleeps DiT before conditioning can wake. B stays orange while it waits so it cannot replace A's resident component. This ownership scope does not include the physical GPU.
 - The next five phases run `conditioning.wake()` → `conditioning.sleep()` → `DiT.wake()` → `DiT.sleep()` → `VAE.wake()`. Blue marks the one resident component; grey marks sleeping components with copies outside the GPU. Between each sleep and the next wake, all three components sleep.
 - The lower comparison draws both cases on one 0–9 GiB component scale. The parallel case keeps all three components resident: $2+6+1=9$ GiB. The serial case keeps only the largest, DiT at 6 GiB; the other $2+1$ GiB sleeps. Both formulas add the same symbolic `fixed` bytes for other GPU state. The figure does not assign `fixed` a size.
-- A's delivered terminal result releases path ownership while VAE stays resident. B then acquires the same path. Before B's conditioning can wake, VAE sleeps.
-- The final three phases start a separate constructed alternative: A's VAE result is ready but not delivered. `release_result(delivered=false)` calls `cancel()`; with no compute running, ownership changes from A to none. B can then acquire the path while VAE stays resident.
+- After `VAE.wake()`, the stage splits one shared initial state into two independent RUN panels. Both begin with VAE resident and a result ready. They are alternatives, not successive moments in one request. Phones stack the same two panels without dropping any event.
+- RUN 1 keeps the successful delivery chain visible: `release_result(delivered=true)`, owner A becomes none, B enters, and the final record reads `A · delivered · B running`.
+- RUN 2 keeps the no-compute alternative visible: `release_result(delivered=false)`, no compute is running, `cancel(A)` releases immediately, B enters, and the final record reads `A · cancelled · B running`.
+- The last phase adds the other cancellation timing without erasing either RUN: during compute, `cancel(A)` is followed by `finish + device synchronization → release`. This names the order, not a measured delay. Reduced motion jumps to this final phase, so both RUN panels and their complete chains remain in the transcript.
 
 ### Work through the numbers
 
@@ -414,7 +416,7 @@ The component-memory reduction is therefore:
 
 $$P_{parallel}-P_{serial}=9-6=3\ \mathrm{GiB}$$
 
-The path-owner count is $O_t\in\{0,1\}$. It is one while A or B owns the path and zero after A's terminal delivery or no-compute cancellation. One resident slot is GPU room for one component, so B waits until A releases the path instead of overwriting A's resident component. The configuration fixes:
+Within either independent RUN, the path-owner count is $O_t\in\{0,1\}$. Both chains show $O_A=1\rightarrow O_{none}=0\rightarrow O_B=1$: delivery releases A in RUN 1, and no-compute cancellation releases A in RUN 2. One resident slot is GPU room for one component, so B waits until A releases the path instead of overwriting A's resident component. The configuration fixes:
 
 $$B_{max}=1,\qquad N_{process}=1,\qquad TP=1$$
 
@@ -434,15 +436,15 @@ Two sleeping components is a count, not a byte ratio. The constructed 9-to-6-GiB
 
 ### Why ownership lasts through result delivery
 
-A delivered terminal result releases the path. An undelivered result cancels the request instead. In the drawn no-compute case, cancellation releases ownership immediately. B cannot enter while A still owns the path. This exclusivity prevents B from replacing A's component in the single resident slot.
+A delivered terminal result releases the path in RUN 1. An undelivered result cancels the request instead in RUN 2. In that panel's no-compute case, cancellation releases ownership immediately. In both independent RUNs, B enters only after A releases the path. This exclusivity prevents B from replacing A's component in the single resident slot.
 
 ### Implementation details · not drawn
 
 `begin()` makes conditioning wait for an existing owner and checks that later stages belong to the same request and expected phase. `finish()` advances conditioning → auk_engine → decode → result, or releases ownership after failure, cancellation or shutdown. `claim_result()` verifies continuing ownership, and `release_result()` selects delivery-triggered release or cancellation.
 
-The scheduler runs compute on its own stream, then calls `torch.cuda.synchronize(device)` before `finish()`. This waits for all work on the CUDA device, not only the scheduler's stream. `switch()` sleeps the old component, clears `resident_component`, then wakes the next one. `StageResidency.sleep()` and `wake()` also synchronize the whole device around their physical-page operations. These synchronizations are not drawn as extra phases.
+The scheduler runs compute on its own stream, then calls `torch.cuda.synchronize(device)` before `finish()`. This waits for all work on the CUDA device, not only the scheduler's stream. `switch()` sleeps the old component, clears `resident_component`, then wakes the next one. `StageResidency.sleep()` and `wake()` also synchronize the whole device around their physical-page operations. The figure names this order but does not animate the duration of those synchronizations.
 
-The stage's alternative covers only cancellation while no compute is running. If cancellation arrives during compute, `cancel()` marks the request aborted and `finish()` releases ownership after the device-wide synchronization. That computing branch is not drawn.
+RUN 2 plays cancellation while no compute is running. Its last two lines name the other case: if cancellation arrives during compute, `cancel()` marks the request aborted and `finish()` releases ownership after the device-wide synchronization.
 
 ### Weight sources · not drawn
 
