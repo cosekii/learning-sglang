@@ -8,7 +8,7 @@ export const voxtParts: Part[] = [
   { id: 'surface', title: 'The floating surface', blurb: 'What the pill shows while you speak: its modes, size, pace, waits and warnings.', titleZh: '浮在屏幕上的小窗', blurbZh: '说话时头顶那块小浮窗：换模式、变大小、滚字、在等什么、快到上限时提醒。' },
   { id: 'detection', title: 'Noticing a meeting', blurb: 'Watch who uses the microphone, ask once, and tell when the room goes quiet.', titleZh: '发现会议', blurbZh: '看谁在用麦克风，问一次，再察觉房间什么时候安静下来。' },
   { id: 'sharing', title: 'Sharing for evidence', blurb: 'Pack chosen dictations into one zip for the ASR benchmark, and keep everything else local.', titleZh: '送去评测', blurbZh: '把挑好的听写打成一个 zip 交给评测，别的一概留在本机。' },
-  { id: 'after', title: 'Appendix', blurb: 'Drawers behind the book: settings, the browser tab, the end word, the menu bar, the helper and the local model servers.', titleZh: '附录', blurbZh: '全书背后的抽屉：设置页、浏览器标签、结束词、菜单栏、helper，以及本机模型服务器。' },
+  { id: 'after', title: 'Appendix', blurb: 'Drawers behind the book: settings, the browser tab, the end word, the menu bar, the helper, the local model servers and the shared model library.', titleZh: '附录', blurbZh: '全书背后的抽屉：设置页、浏览器标签、结束词、菜单栏、helper、本机模型服务器，以及几个应用共用的模型库。' },
 ];
 
 export const voxtChapters: Chapter[] = [
@@ -43,6 +43,7 @@ export const voxtChapters: Chapter[] = [
   { part: 'after', slug: 'menu-bar-icon', title: 'The icon at the top of the screen', hook: 'One microphone in the menu bar turns on a recording dot, lists the last three results and the microphones, and keeps the app running when its window closes.', titleZh: '屏幕顶上的那个图标', hookZh: '菜单栏里一只麦克风：录音时亮起小圆点，列出最近三条结果和麦克风，关掉窗口后应用还能继续跑。', ready: true },
   { part: 'after', slug: 'helper-supervisor', title: 'The helper process behind the app', hook: 'One small helper owns the microphone and keys; the app says hello, restarts it after a crash, and refuses a newer one after an update.', titleZh: '应用背后那个 helper 进程', hookZh: '一个小 helper 管着麦克风和键盘；应用先报名字，崩了隔 1／2／4 秒重启，更新后停掉更新的那个。', ready: true },
   { part: 'after', slug: 'local-model-servers', title: 'The local model servers', hook: 'The speech models run in their own processes: started on first use, leased one at a time with a 180 s drain limit, and stopped when unused or hung.', titleZh: '本机模型服务器', hookZh: '语音模型跑在自己的进程里：第一次用到才启动，同一时间只租用一个、旧的排空最多等 180 秒，没人用或卡住就停。', ready: false },
+  { part: 'after', slug: 'shared-model-library', title: 'The model library other apps share', hook: 'One model folder on your Mac: each app writes a claim for the model it uses, reuses a copy another app downloaded, and takes turns in memory and on the clipboard.', titleZh: '几个应用共用的模型库', hookZh: '同一个 Mac 上的一个模型文件夹：每个应用写一张「我要用」的认领条，别人下过的直接复用，内存和剪贴板轮流用。', ready: false },
 ];
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');

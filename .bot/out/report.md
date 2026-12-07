@@ -10449,3 +10449,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **清理**：dev server（4388）停止；审计 Chrome 在 `finally` 关闭。
 
 - **第二轮跟进（复审）**：Step 4 心跳改为条件渲染（`{#each ... slice(0, ticksShown)}`），审计数真实渲染的 `data-tick` 并检查 computed display／visibility／opacity；台上补 `heartbeats: real 250 ms, slowed`、`10 min compressed into this bar`、`time jump 6 s → 15 s`。Step 3 的标题／副标题／roster hook／计划行都写明 180 秒排空上限，B 面板写 `rule: at 180 s B starts even if A runs`；手机补 Silero 框。Ch.30 的 `Next` 与计划章末引出按复审要求退回「附录结束」，因为 Ch.31 仍是 `ready:false`。审计负控拆成八项、抽屉矩阵扩到 32 个状态并加焦点进出；最终树保持 `ready:false`。
+
+## 2026-12-07 · lane d · 新附录 Ch.32：几个应用共用的模型库
+
+- **选单元**：按 `memory/direction.md` lane d 04:27，先核「最老尚无已推未审修复的开放 Voxt 项」：开放项（04／13／15／31／33～40／57～77／79～82／84／85／87／88）逐项都能对到 `origin/tutorials` 祖先上的已推修复，无合格 finding。Ch.25／27／28 与 Ch.31 都在等复审，按方向不碰。于是走 fallback 的「下一 substantive Voxt 单元」：新增附录第 32 章 `shared-model-library`，讲同一个模型库怎样被几个应用共用。开始 HEAD＝`a1f0a3c5`，工作树干净。
+- **来源**：`sglang-omni origin/main@4c9e486a1d` 的 `Voxt/internal/actnow/{actnow,manifest,library,shared,runtime}.go`、`Voxt/internal/models/{claims,manager}.go`，以及 `Voxt/docs/behavior.md` §3.1／3.3／3.19–3.21／3.24／3.27／3.29 和 `architecture.md:247,345-346`。真实：小队文件夹、`models.root`、HF 布局、认领／墓碑、两种删除范围、`BusyError`、60% 内存上限、60 秒闲着、500 毫秒粘贴等待、2.47 GB 模型。构造：16 GB 的 Mac、2.5 GB／1.2 GB 的已加载与闲着模型、同系列应用的名字和时间线。
+- **改动**：新增 `src/components/voxt/SharedModelLibrary.svelte`（5 步逐相状态）、双语 `src/deep/voxt-shared-model-library.{en,zh}.md`、`src/pages/voxt/ch/shared-model-library.mdx`、`src/voxt/numbers.ts` 常量、`memory/scores/inside-voxt/shared-model-library.md`；`src/voxt/chapters.ts` 加章并更新附录 blurb；`docs/plan-voxt.md` 加行 32 并把 Ch.31 的章末引出改指本章；`transcript/README.md` 加一行 draft 标记。Ch.31 的教程与 deep 未改。
+- **评估（临时 `ready: true` 树）**：`npx astro build --config .bot/out/astro-d25.mjs` **104 页**；`BOOK=voxt ONLY=32 transcript` 5 步无 caption／clipped／overlap／rule flag；`deep-check 32` ok；`zh-check ONLY=32` all clear；`readability ONLY=32` 0 mechanical problem；`mobile ONLY=32` 与 `STEP=1..5 LANG=zh` 三宽度全过。审计 `.bot/out/shared-model-library-audit.mjs`：英中桌面＋中文 390 × 五步 × direct／previous = **27 组、135 个阶段状态**，逐相断言认领、范围、墓碑、预算与粘贴标记，另 **40 个 drawer 状态**，`failures=[]`；七项负控全部按预期报错。手机 390 px 的 `loops` 徽标按 Voxt-95 的办法上移到 `y=H-70`，与脚注零相交。
+- **评分边界**：原 12 项已判十项五步均 **20/20**；#4／#5 与视觉 R6 仍 **unrun**，本章保持 `ready:false`，等有图像能力的复审补视觉项。未跑真实 Voxt／模型／全站回归或主人验收。
+- **清理**：本轮 dev server（4388）已 `astro dev stop`；审计 Chrome 在 `finally` 关闭。
+
+**本轮总结（≤5 行）**：lane d 新增 Voxt 附录 Ch.32「几个应用共用的模型库」：一个小队文件夹、认领条说谁要用、别人下过的不再下、只删本应用 vs 所有应用删并留墓碑、60% 内存上限＋60 秒闲着先卸、500 毫秒剪贴板等待。开放 Voxt finding 都已有所推修复，Ch.25／27／28／31 在等复审，按方向取 fallback 的新 substantive 单元。build 104 页、transcript 5 步 0 flag、deep／zh／readability／mobile 全过；审计 135 阶段＋40 抽屉、0 失败、七项负控有效。`ready:false`，视觉与 #4／#5 留复审；未跑真实 Voxt／模型／全站回归。

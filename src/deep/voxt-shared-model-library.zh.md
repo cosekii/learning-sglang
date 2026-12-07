@@ -1,0 +1,143 @@
+## Step 1 · 一个模型库，几个应用
+
+> **一句话：** 同一台 Mac 上几个小应用把共用记录放在同一个小队文件夹里，小队的 `models.root` 可以让它们都指向同一个模型文件夹，所以一个 2.47 GB 的语音模型在磁盘上只放一份，不是每个应用一份。
+
+### 图上是什么
+
+- 两个应用，`VOXT` 和一个同系列应用，都要同一个语音模型。
+- 小队文件夹是 `Application Support/ActNow/`。里面有 `family.json`、共享的 `settings.json`、`apps/` 下每个应用的名片、`models/claims/` 下每个应用的认领条，以及 `models/removed.json`。
+- `settings.json` 里有 `models.root`，指向一个模型文件夹。设了它，几个应用就共用这个文件夹；没设，Voxt 用自己的。
+- 模型文件夹用 Hugging Face 的样子：`models--<owner>--<name>/`，里面是 `blobs/`、`snapshots/<commit>/` 和 `refs/main`。两个应用都指向快照 `313d8501`。
+- 最后一行是重点：2.47 GB 只有一份，不是两份 4.94 GB。
+
+### 代入图上的数
+
+| 数 | 意思 |
+|---|---|
+| 2.47 GB | 第 11 章第 3 步那个目录任务：模型的九个文件加 VAD 的两个 |
+| 4.94 GB | 两份各 2.47，2 × 2.47（用同一个大小构造） |
+| 313d8501 | 钉住的 Qwen3-ASR 0.6B 4bit 快照的短 commit |
+
+### 代码里
+
+小队文件夹默认是 `~/Library/Application Support/ActNow`（`Voxt/internal/actnow/actnow.go:89-92`），不用 1.x 的旧布局。里面的文件见 `Voxt/docs/architecture.md:346`：`family.json`、`apps/<bundle id>.json`、`models/claims/<bundle id>.json`、`models/removed.json`、`runtime/<bundle id>.json` 和共享的 `settings.json`。应用每次启动都会写名片，版本、快捷键、能力或模型文件夹变了也重写（`Voxt/internal/actnow/manifest.go:1-5,108-117`）。Voxt 参与的共享键是 `general.language`、`network.proxy`、`network.hfEndpoints` 和 `models.root`（`Voxt/internal/actnow/shared.go:15-21`）。模型文件夹是 `$HUB`，默认 `~/Library/Application Support/SGLang Omni/models`，用标准 Hugging Face 布局（`Voxt/internal/actnow/library.go:1-5`；`Voxt/docs/behavior.md:43,74`）。共用不是自动的：Voxt 2.0.1 默认用自己的文件夹，只有小队 `models.root` 指定了同一个文件夹时才共用（`Voxt/docs/behavior.md:74`）。台上两个应用是构造的；文件名、布局和指针是真的。
+
+### 接下来
+
+一个应用已经下好了这份快照，另一个怎样知道它可以直接用？
+
+## Step 2 · 认领条说「我要用」
+
+> **一句话：** 认领条是一张记录，说某个应用要用这个模型；同一个仓库和版本已经在磁盘上时，另一个应用下载 0 字节，卡片写「由某个应用安装」，用户选「直接使用」时才写下自己的认领。
+
+### 图上是什么
+
+- 模型文件夹里已经有快照 `313d8501`，2.47 GB，只下过一次；认领文件夹里只有同系列应用的认领。
+- Voxt 核对同一个 `repo@commit`，发现磁盘上已经有，下载 `0 B`。
+- 卡片写「由同系列应用安装」。点「直接使用」写 `voxt.json`，来源是复用。
+- 去掉 Voxt 的认领后，同系列应用的认领和文件都还在；共享文件留着。
+
+### 代入图上的数
+
+| 数 | 意思 |
+|---|---|
+| 0 B | 同一个仓库和版本已在磁盘上时，什么都不用下 |
+| 2.47 GB | 已经在盘上的字节；第二个应用不再加一份 |
+| 两张认领 | 同系列和 Voxt 都要同一份快照 |
+
+### 代码里
+
+认领在小队的模型存储里；`Use` 以来源 `reused` 认领已装的模型，`Migrate` 以 `migrated` 认领（`Voxt/internal/models/claims.go:57-78`）。认领时写入模型的版本和来源（`claims.go:262-283`）。Voxt 的模型管理每次刷新读目录、墓碑列表和所有认领，再只留下适用于 Voxt 的（`Voxt/internal/models/manager.go:197-211`）。别的应用声明过的模型显示为「由那个应用安装」；点「直接使用」才归 Voxt 用（`Voxt/docs/behavior.md:43,67`）。选「只删本应用」时去掉 Voxt 的认领，只有没有别的应用认领或加载才删文件（`Voxt/docs/behavior.md:68,71`；`claims.go:25-55`）。台上的卡片文字和 0 字节是真实的分支结果；应用名是构造的。
+
+### 接下来
+
+认领决定模型算不算装了。那要删文件的时候，谁说了算？
+
+## Step 3 · 谁说了算
+
+> **一句话：** 去掉 Voxt 的认领时，只要别的认领还要这些文件，文件就留着；选择所有应用一起删，会往 `models/removed.json` 写一张墓碑，别的应用读到后去掉认领，等一张都不剩才删文件。
+
+### 图上是什么
+
+- 一个模型，两张认领。
+- 左边只去掉 Voxt 的认领：同系列的认领还要文件，所以什么都没删。
+- 右边往 `models/removed.json` 写一张墓碑；同系列应用读到后去掉认领；没有认领了，文件才删，卡片变成重新下载。
+- 下面的失败条：同系列应用正在下载、占着仓库锁时，删除马上失败，报 `BusyError`，认领和文件都不变。
+
+### 代入图上的数
+
+| 数 | 意思 |
+|---|---|
+| 两种范围 | 只删本应用：去掉本应用的认领；所有应用：别人在用也删 |
+| 一张墓碑 | `models/removed.json` 给别的应用记下这次删除 |
+| 2.47 GB | 按范围留下或删掉的文件 |
+
+### 代码里
+
+`Manager.Decide` 在弹框前回答别的应用有没有认领或加载它（`Voxt/internal/models/claims.go:25-35`；`Voxt/docs/behavior.md:68`）。`Manager.Delete` 带范围：只删本应用时去掉 Voxt 的认领，并让存储在没人认领、没人加载时才删文件；所有应用时别人在用也删，并写墓碑（`claims.go:38-55`；`Voxt/docs/behavior.md:45,68`）。别的应用下次刷新时应用墓碑（`Voxt/internal/models/manager.go:197-211`；`Voxt/docs/behavior.md:71`），所以同系列的卡片变成「重新下载」。别的应用正在下载、占着仓库锁时会返回 `*fammodels.BusyError`；`Busy` 取回那个应用的 bundle id，什么都没删（`claims.go:36-38,328-336`；`Voxt/docs/behavior.md:45`）。台上的同系列应用和 2.47 GB 是构造的；范围、墓碑和失败是真的。
+
+### 接下来
+
+同一台 Mac 还只有一份内存和一个剪贴板。几个应用怎样共用而不打架？
+
+## Step 4 · 装之前先腾地方
+
+> **一句话：** 一个应用给模型用的上限，是 Mac 内存的 60% 再减去别的应用占用的；一次加载放不下时，它先卸掉自己闲了 60 秒的模型（大的先），再问别的应用，等一小会儿然后照样加载。
+
+### 图上是什么
+
+- 一台 16 GB 的 Mac；小队上限是 60%，9.6 GB。同系列应用占了 2.5 GB，所以 Voxt 的上限是 9.6 − 2.5 = 7.1 GB。
+- Voxt 自己占着 5.0 GB，还想装 2.47 GB 的模型：5.00 + 2.47 = 7.47，比上限多 0.37 GB。
+- Voxt 卸掉自己闲着的 1.20 GB 模型（大的先）：7.47 − 1.20 = 6.27，低于 7.1。
+- 如果还不够，Voxt 给别的应用发一个要内存的通知，等 1 秒，然后照样加载；模型要 60 秒没人用才算闲着。
+
+### 代入图上的数
+
+| 数 | 意思 |
+|---|---|
+| 60% | 小队能用的那部分物理内存（`famruntime.FamilyCap`） |
+| 9.6 GB | 构造的 16 GB Mac 的 60% |
+| 2.5 GB | 同系列应用已加载的模型（构造） |
+| 7.1 GB | Voxt 的上限：小队上限减去同系列的字节 |
+| 2.47 GB | Voxt 要装的模型，来自第 11 章第 3 步 |
+| 0.37 GB | 5.00 + 2.47 超出 7.1 的部分 |
+| 1.20 GB、60 秒 | 构造的、被卸掉的闲着模型，以及闲着的门槛 |
+
+### 代码里
+
+每个运行中的应用写一份运行时文件 `runtime/<bundle id>.json`，里面有 pid、预算、已加载的模型（仓库、版本、worker、字节数，闲着时还有 `idleSince`）和粘贴标记；每次变化都重写，退出时删除（`Voxt/internal/actnow/runtime.go:1-13,256-297`；`Voxt/docs/architecture.md:247`）。`Budget` 是 `famruntime.Budget(0, famruntime.FamilyCap(physical), famruntime.OthersLoadedBytes(dir, bundleID))`（`runtime.go:122-124`），小队上限和闲着规则来自规范：物理内存的 60%，闲着 60 秒（`Voxt/docs/behavior.md:76`）。`Reserve` 算 `need = bytes - (Budget() - othersOf(id))`；大于 0 时，把自己闲了 `UnloadIdleAfter` 的模型按字节从大到小卸掉，最多等 3 秒让它们退出；还不够就发 `famruntime.RequestMemory`，等 1 秒，然后照样加载（`runtime.go:130-177`）。`OnMemory` 回应别的应用的请求时，只卸闲了 60 秒的模型；正在用的不动（`runtime.go:202-238`；`Voxt/docs/behavior.md:76`）。台上的 16 GB、2.5 GB、5.0 GB 和 1.2 GB 是构造的；60%、60 秒、等 1 秒、大的先和「照样加载」是真的。
+
+### 接下来
+
+内存是一份共用的资源，剪贴板是另一份。
+
+## Step 5 · 一个剪贴板，两个应用
+
+> **一句话：** 每个应用用剪贴板时都写下「正在粘贴」；另一个应用最多等这个标记 500 毫秒，然后照样粘贴，所以两个语音应用不会互相覆盖剪贴板，谁也不会卡住。
+
+### 图上是什么
+
+- 两份运行时文件，每个应用一份。
+- 同系列应用正在粘贴，它的 `pasting` 是 `true`；Voxt 等着。
+- 同系列清掉标记。Voxt 打开自己的 `pasting: true`，写剪贴板、发 ⌘V、恢复剪贴板，再清掉标记。
+- 横条下面那条规则：最多等 500 毫秒，然后照样粘。
+
+### 代入图上的数
+
+| 数 | 意思 |
+|---|---|
+| 500 毫秒 | 等别的应用粘完的最长时间（`famruntime.PasteWait`） |
+| 一个标记 | 每个应用运行时文件里的 `pasting` |
+| 三步 | 写剪贴板、发 ⌘V、恢复剪贴板 |
+
+### 代码里
+
+`Runtime.Paste` 先用小队文件夹和 bundle id 调 `famruntime.WaitPasting`，把 `pasting` 设成 true 并写运行时文件，运行粘贴函数，再清掉标记并重写（`Voxt/internal/actnow/runtime.go:240-254`）。粘贴函数就是平常那条路：写剪贴板、发 ⌘V，`textio.paste` 返回后恢复剪贴板；等待是 500 毫秒，之后即使别的应用还在粘也照样进行（`Voxt/docs/behavior.md:76`）。运行时文件就是通道：别的应用读到它，再轮到自己等（`Voxt/docs/architecture.md:247`）。台上的同系列应用和时间线的位置是构造的；标记、500 毫秒上限和剪贴板三步是真的。
+
+### 图上没有的
+
+图上不画小队的快捷键冲突检查、共享的语言和代理设置、换模型文件夹，以及两个应用之间的下载分段锁；这些留在 `Voxt/docs/behavior.md` §3.19–3.29 和 `actnow` 包里。
+
+### 接下来
+
+附录到这里结束。前面几章讲的是这层共用关系连接的东西：第 9 章的历史和录音文件，第 11 章的模型文件和删除，第 30 章的 helper 进程，以及第 31 章加载模型的语音服务器。

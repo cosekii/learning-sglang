@@ -953,3 +953,29 @@ export const VOXT_OMNI_BEFORE_LOAD_S = 5;
 export const VOXT_OMNI_SHUTDOWN_GRACE_S = 5;
 export const VOXT_OMNI_TERMINATE_GRACE_S = 3;
 export const VOXT_OMNI_DEMO_READY_S = 0.4; // constructed, like Ch. 30's handshake
+
+// Ch. 32 (appendix), the model library several apps share. Sources:
+// Voxt/docs/behavior.md:43-45,66-68,71,74,76 (the family directory, claims,
+// tombstones, models.root, the runtime file, the 60% memory cap, the 60 s
+// idle rule and the 500 ms paste wait) and Voxt/docs/architecture.md:247,345-346.
+// Voxt/internal/actnow/runtime.go:122-135 (Budget, Reserve), :202-238
+// (OnMemory, idle), :240-254 (Paste), :256-297 (write, remove);
+// Voxt/internal/models/claims.go:25-62,262-283 (Decide, Delete, Use, claim);
+// Voxt/internal/models/manager.go:197-211 (ApplyTombstones).
+// The model size reuses the public catalogue constant above. The Mac's
+// 16 GB, the sister app's 2.5 GB and the idle 1.2 GB are constructed.
+export const VOXT_FAMILY_CAP_PCT = 60;
+export const VOXT_FAMILY_PHYSICAL_GB = 16;
+export const VOXT_FAMILY_CAP_GB = (VOXT_FAMILY_PHYSICAL_GB * VOXT_FAMILY_CAP_PCT) / 100;
+export const VOXT_FAMILY_SISTER_LOADED_GB = 2.5;
+export const VOXT_FAMILY_BUDGET_GB = VOXT_FAMILY_CAP_GB - VOXT_FAMILY_SISTER_LOADED_GB;
+export const VOXT_FAMILY_OWN_LOADED_GB = 5.0;
+export const VOXT_FAMILY_WANT_GB = VOXT_MODEL_JOB_BYTES / 1_000_000_000;
+export const VOXT_FAMILY_BEFORE_GB = VOXT_FAMILY_OWN_LOADED_GB + VOXT_FAMILY_WANT_GB;
+export const VOXT_FAMILY_SHORT_GB = VOXT_FAMILY_BEFORE_GB - VOXT_FAMILY_BUDGET_GB;
+export const VOXT_FAMILY_OWN_IDLE_GB = 1.2;
+export const VOXT_FAMILY_AFTER_GB = VOXT_FAMILY_BEFORE_GB - VOXT_FAMILY_OWN_IDLE_GB;
+export const VOXT_FAMILY_IDLE_UNLOAD_S = 60;
+export const VOXT_FAMILY_ASK_WAIT_S = 1; // famruntime.RequestMemory then a short wait
+export const VOXT_FAMILY_PASTE_WAIT_MS = 500;
+export const VOXT_FAMILY_MODEL_COMMIT = '313d8501'; // the catalogue's pinned Qwen3-ASR 0.6B 4bit snapshot

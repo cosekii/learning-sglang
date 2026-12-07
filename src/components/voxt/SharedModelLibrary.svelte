@@ -1,0 +1,502 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import StepControls from '../StepControls.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import {
+    VOXT_FAMILY_CAP_PCT,
+    VOXT_FAMILY_PHYSICAL_GB,
+    VOXT_FAMILY_CAP_GB,
+    VOXT_FAMILY_SISTER_LOADED_GB,
+    VOXT_FAMILY_BUDGET_GB,
+    VOXT_FAMILY_OWN_LOADED_GB,
+    VOXT_FAMILY_WANT_GB,
+    VOXT_FAMILY_BEFORE_GB,
+    VOXT_FAMILY_SHORT_GB,
+    VOXT_FAMILY_OWN_IDLE_GB,
+    VOXT_FAMILY_AFTER_GB,
+    VOXT_FAMILY_IDLE_UNLOAD_S,
+    VOXT_FAMILY_ASK_WAIT_S,
+    VOXT_FAMILY_PASTE_WAIT_MS,
+    VOXT_FAMILY_MODEL_COMMIT,
+  } from '../../voxt/numbers';
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const gb = (n: number, digits = 2) => n.toFixed(digits);
+
+  const steps = [{
+    caption: 'A speech model is 2.47 GB. Two apps share one copy; the disk holds 2.47 GB, not 4.94 GB.',
+    captionZh: '一个语音模型 2.47 GB。两个应用共用一份，磁盘上只放 2.47 GB，不是两份 4.94 GB。',
+  }, {
+    caption: 'A claim is a note that says "I use this model". The second app sees the same model and writes its note without downloading.',
+    captionZh: '认领条是一张小纸条，写着「我要用这个模型」。另一个应用看到同一个模型，写下自己的纸条，不用下载。',
+  }, {
+    caption: 'Removing one claim leaves the files while another claim holds them. Deleting for every app writes a tombstone the other app reads before the files go.',
+    captionZh: '去掉一张认领，只要别的认领还要，文件就留着。所有应用一起删会写一张墓碑，别的应用读到后，文件才删。',
+  }, {
+    caption: 'An app may use 60% of the Mac memory, minus what other apps hold. If it is short, it drops its own idle models first.',
+    captionZh: '一个应用最多用 Mac 内存的 60%，再减去别的应用占的。还不够时，先卸掉自己闲着的模型。',
+  }, {
+    caption: 'Two apps paste through one clipboard. Each says "I am pasting"; the other waits up to 500 ms, then pastes.',
+    captionZh: '两个应用共用一个剪贴板。每个都说「我正在粘贴」，另一个最多等 500 毫秒，然后照样粘。',
+  }];
+
+  const ariaLabels = [{
+    en: 'Two apps on one Mac, Voxt and a sister app, both want the same speech model. The family folder holds their manifests, the shared settings with models.root, and the claims folder. models.root points at one model folder, where a single snapshot holds the model bytes. Both apps point at the same snapshot, so 2.47 GB is stored once instead of 4.94 GB.',
+    zh: '同一台 Mac 上两个应用，Voxt 和一个同系列应用，都要同一个语音模型。小队文件夹里放着各自的名片、带 models.root 的共享设置和认领文件夹。models.root 指向一个模型文件夹，里面一个快照放着模型文件。两个应用都指向同一个快照，所以 2.47 GB 只存一份，不是 4.94 GB。',
+  }, {
+    en: 'The model folder already holds snapshot 313d8501, 2.47 GB. The claims folder has the sister app note. Voxt checks the same repository and commit, finds it on disk, and downloads 0 bytes; its card says the sister app installed it. After "use directly", Voxt writes its own claim with origin reused. Removing Voxt claim leaves the sister claim and the files.',
+    zh: '模型文件夹里已经有快照 313d8501，2.47 GB。认领文件夹里有一张同系列应用的纸条。Voxt 核对同一个仓库和版本，发现磁盘上已经有，下载 0 字节，卡片写「由同系列应用安装」。点「直接使用」后，Voxt 写下自己的认领，来源是复用。去掉 Voxt 的认领后，同系列应用的认领和文件都还在。',
+  }, {
+    en: 'One model with two claims. The left path removes only the Voxt claim: the sister claim keeps the files, so nothing is deleted. The right path is delete for all apps: it writes a tombstone into models/removed.json, the sister app reads it and drops its claim, and only when no claim is left are the files removed. If the sister app is downloading the model and holds its repo lock, the delete fails at once with BusyError and nothing changes.',
+    zh: '一个模型，两张认领。左边只去掉 Voxt 的认领：同系列应用还认领，文件留着，什么都没删。右边是所有应用一起删：往 models/removed.json 写一张墓碑，同系列应用读到后去掉自己的认领，等一张认领都不剩才删文件。如果同系列应用正在下载它、占着仓库锁，删除马上失败，报 BusyError，什么都没变。',
+  }, {
+    en: 'A Mac with 16 GB of memory. The family cap is 60% of it, 9.6 GB. The sister app already holds 2.5 GB, so Voxt budget is 7.1 GB. Voxt holds 5.0 GB and wants a 2.47 GB model: 5.00 + 2.47 = 7.47, which is 0.37 GB past the budget. Voxt drops its own idle model of 1.2 GB first, bringing the total to 6.27 GB, under the budget. If it were still short, it would ask the other app, wait 1 second, and load anyway.',
+    zh: '一台 16 GB 内存的 Mac。小队上限是它的 60%，9.6 GB。同系列应用已经占了 2.5 GB，所以 Voxt 的上限是 7.1 GB。Voxt 自己占着 5.0 GB，还想装一个 2.47 GB 的模型：5.00 + 2.47 = 7.47，比上限多 0.37 GB。Voxt 先卸掉自己闲着的一个 1.2 GB 模型，总数变成 6.27 GB，低于上限。如果还不够，它会去问别的应用，等 1 秒，然后照样加载。',
+  }, {
+    en: 'Two runtime files, one per app. The sister app is pasting, so its pasting flag is true; Voxt waits up to 500 ms. The sister finishes and clears the flag. Voxt sets its own flag, writes the clipboard, sends Command-V, restores the clipboard, and clears the flag. A pasting app is never interrupted, and a wait never lasts more than 500 ms.',
+    zh: '两份运行时文件，每个应用一份。同系列应用正在粘贴，它的 pasting 是 true；Voxt 最多等 500 毫秒。同系列应用粘完，把标记清掉。Voxt 打开自己的标记，写剪贴板、发 Command-V、恢复剪贴板，再把标记清掉。正在粘贴的应用不会被打断，等待也不会超过 500 毫秒。',
+  }];
+
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  let phone = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 600px)');
+    const update = () => (phone = query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  });
+  const cur = $derived(steps[step]);
+  const W = $derived(phone ? 300 : 720);
+  const H = $derived((phone ? [660, 660, 660, 700, 640] : [540, 540, 560, 560, 520])[step]);
+
+  const PHASE_COUNTS = [5, 5, 5, 5, 5];
+  const PHASE_MS = 1000;
+  const REST_MS = 2400;
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  $effect(() => {
+    const s = step;
+    phase = 0;
+    const count = PHASE_COUNTS[s];
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
+      timers.push(setTimeout(run, ms));
+      nextLap(ms);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+
+  // Memory bar, in SVG pixels. 16 GB across 680 px.
+  const BAR_X = 20, BAR_W = 680;
+  const pxPerGb = BAR_W / VOXT_FAMILY_PHYSICAL_GB;
+  const phoneBarW = 270;
+  const phonePxPerGb = phoneBarW / VOXT_FAMILY_PHYSICAL_GB;
+  const capX = BAR_X + VOXT_FAMILY_CAP_GB * pxPerGb;
+  const phoneCapX = 15 + VOXT_FAMILY_CAP_GB * phonePxPerGb;
+  const sisterW = VOXT_FAMILY_SISTER_LOADED_GB * pxPerGb;
+  const ownW = VOXT_FAMILY_OWN_LOADED_GB * pxPerGb;
+  const idleW = VOXT_FAMILY_OWN_IDLE_GB * pxPerGb;
+  const wantW = VOXT_FAMILY_WANT_GB * pxPerGb;
+  const voxtNowW = $derived(phase >= 3 ? ownW - idleW : ownW);
+  const wantX = $derived(BAR_X + sisterW + voxtNowW);
+  const sisterPast = $derived(phase >= 1);
+</script>
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)}>
+      {#if step === 0}
+        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('ONE LIBRARY, MANY APPS', '一个模型库，几个应用')}</text>
+        <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('2.47 GB once, not 4.94 GB for two copies', '存一份 2.47 GB，不是两份 4.94 GB')}</text>
+        {#if phone}
+          <rect data-part="apps" x="15" y="66" width="270" height="58" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+          <text x="28" y="90" class="label">{t('VOXT', 'VOXT')}</text>
+          <text x="28" y="110" class="detail">{t('wants the speech model', '要用这个语音模型')}</text>
+          <rect data-part="apps" x="15" y="132" width="270" height="58" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="156" class="label">{t('SISTER APP', '同系列应用')}</text>
+          <text x="28" y="176" class="detail">{t('wants the same model', '也要同一个模型')}</text>
+          {#if phase >= 1}
+            <rect data-part="family" x="15" y="206" width="270" height="150" rx="9" fill="var(--bg)" stroke="var(--line)" />
+            <text x="28" y="230" class="mono">Application Support/ActNow/</text>
+            <text x="28" y="256" class="detail">family.json</text>
+            <text x="28" y="280" class="detail">settings.json</text>
+            <text x="28" y="304" class="detail">apps/ · models/claims/</text>
+            <text x="28" y="328" class="detail">models/removed.json</text>
+          {/if}
+          {#if phase >= 2}
+            <text x="28" y="350" class="cut">{t('models.root → one model folder', 'models.root → 一个模型文件夹')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect data-part="library" x="15" y="374" width="270" height="150" rx="9" fill="var(--bg)" stroke="var(--gen)" />
+            <text x="28" y="398" class="mono">SGLang Omni/models/</text>
+            <text x="28" y="424" class="detail">models--&lt;owner&gt;--&lt;name&gt;/</text>
+            <text x="28" y="448" class="detail">snapshots/{VOXT_FAMILY_MODEL_COMMIT}/</text>
+            <text x="28" y="472" class="detail">blobs/ · refs/main</text>
+          {/if}
+          {#if phase >= 4}
+            <text x="28" y="512" class="cut">{t(`one copy ${gb(VOXT_FAMILY_WANT_GB)} GB`, `一份 ${gb(VOXT_FAMILY_WANT_GB)} GB`)}</text>
+            <text x="28" y="548" class="detail">{t(`both point at ${VOXT_FAMILY_MODEL_COMMIT}`, `两个都指向 ${VOXT_FAMILY_MODEL_COMMIT}`)}</text>
+          {/if}
+          <text x={W / 2} y={H - 40} text-anchor="middle" class="footnote">{t('Source: behavior.md §3.19/3.27', '出处：behavior.md §3.19/3.27')}</text>
+          <text x={W / 2} y={H - 24} text-anchor="middle" class="footnote">{t('2.47 GB is the catalogue job from Ch. 11 Step 3', '2.47 GB 是第 11 章第 3 步的目录任务')}</text>
+        {:else}
+          <rect data-part="apps" x="20" y="74" width="230" height="160" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="36" y="100" class="label">{t('YOUR MAC', '你的 MAC')}</text>
+          <rect x="34" y="112" width="200" height="52" rx="8" fill="var(--bg)" stroke="var(--accent)" />
+          <text x="48" y="134" class="label">{t('VOXT', 'VOXT')}</text>
+          <text x="48" y="152" class="detail muted">{t('wants the speech model', '要用语音模型')}</text>
+          <rect x="34" y="172" width="200" height="52" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="48" y="194" class="label">{t('SISTER APP', '同系列应用')}</text>
+          <text x="48" y="212" class="detail muted">{t('wants the same model', '也要同一个')}</text>
+          {#if phase >= 1}
+            <rect data-part="family" x="300" y="74" width="400" height="190" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="316" y="100" class="mono">Application Support/ActNow/</text>
+            <text x="316" y="126" class="detail">family.json</text>
+            <text x="316" y="150" class="detail">settings.json</text>
+            <text x="316" y="174" class="detail">apps/ · models/claims/</text>
+            <text x="316" y="198" class="detail">models/removed.json</text>
+          {/if}
+          {#if phase >= 2}
+            <text x="316" y="228" class="cut">{t('models.root → one model folder', 'models.root → 一个模型文件夹')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect data-part="library" x="300" y="284" width="400" height="168" rx="10" fill="var(--bg)" stroke="var(--gen)" />
+            <text x="316" y="310" class="mono">SGLang Omni/models/</text>
+            <text x="316" y="336" class="detail">models--&lt;owner&gt;--&lt;name&gt;/</text>
+            <text x="316" y="360" class="detail">snapshots/{VOXT_FAMILY_MODEL_COMMIT}/</text>
+            <text x="316" y="384" class="detail">blobs/ · refs/main</text>
+          {/if}
+          {#if phase >= 4}
+            <line x1="234" y1="138" x2="300" y2="340" stroke="var(--accent)" stroke-width="2" />
+            <line x1="234" y1="198" x2="300" y2="340" stroke="var(--accent)" stroke-width="2" />
+            <text x="300" y="424" class="cut">{t(`both point at ${VOXT_FAMILY_MODEL_COMMIT}`, `两个都指向 ${VOXT_FAMILY_MODEL_COMMIT}`)}</text>
+            <text x="300" y="448" class="detail">{t(`one ${gb(VOXT_FAMILY_WANT_GB)} GB copy, not ${gb(VOXT_FAMILY_WANT_GB * 2)} GB`, `一份 ${gb(VOXT_FAMILY_WANT_GB)} GB，不是 ${gb(VOXT_FAMILY_WANT_GB * 2)} GB`)}</text>
+          {/if}
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Source: behavior.md §3.19, §3.27; architecture.md:345-346 · 2.47 GB is Ch. 11 Step 3', '出处：behavior.md §3.19、§3.27；architecture.md:345-346 · 2.47 GB 来自第 11 章第 3 步')}</text>
+        {/if}
+      {:else if step === 1}
+        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('A CLAIM SAYS I USE THIS', '认领条说「我要用」')}</text>
+        <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('the files are on disk; a claim says who wants them', '文件已在磁盘上；认领条说谁要用')}</text>
+        {#if phone}
+          <rect x="15" y="66" width="270" height="140" rx="9" fill="var(--bg)" stroke="var(--gen)" />
+          <text x="28" y="90" class="label">{t('THE MODEL FOLDER', '模型文件夹')}</text>
+          <text x="28" y="116" class="detail">models--&lt;owner&gt;--&lt;name&gt;/</text>
+          <text x="28" y="140" class="detail">snapshots/{VOXT_FAMILY_MODEL_COMMIT}/</text>
+          <text x="28" y="164" class="cut">{t(`on disk · ${gb(VOXT_FAMILY_WANT_GB)} GB`, `在磁盘上 · ${gb(VOXT_FAMILY_WANT_GB)} GB`)}</text>
+          <text x="28" y="188" class="detail muted">{t('downloaded once', '只下过一次')}</text>
+          <rect x="15" y="220" width="270" height="120" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="244" class="label">{t('models/claims/', 'models/claims/')}</text>
+          <g data-claim="sister" data-state="claimed">
+            <text x="28" y="272" class="detail">sister.json ✓</text>
+            <text x="126" y="272" class="detail muted">{t('I use it', '我要用')}</text>
+          </g>
+          {#if phase >= 3}
+            <g data-claim="voxt" data-state={phase >= 4 ? 'gone' : 'claimed'}>
+              <text x="28" y="300" class="detail" class:muted={phase < 4}>voxt.json {phase < 4 ? '✓' : '—'}</text>
+              <text x="126" y="300" class="detail muted">{phase < 4 ? t('I use it too', '我也要用') : t('claim removed', '认领已去掉')}</text>
+            </g>
+          {/if}
+          {#if phase >= 4}
+            <text x="28" y="324" class="cut">{t('sister claim keeps the files', '同系列的认领留下文件')}</text>
+          {/if}
+          <text x="28" y="386" class="label">{t('WHAT VOX DOES', 'VOXT 做什么')}</text>
+          {#if phase >= 1}
+            <text x="28" y="412" class="detail">{t('check repo@commit → found 313d8501', '查仓库和版本 → 找到 313d8501')}</text>
+          {/if}
+          {#if phase >= 2}
+            <text x="28" y="436" class="cut">{t('download 0 B', '下载 0 字节')}</text>
+            <text x="28" y="460" class="detail">{t('card: installed by sister app', '卡片：由同系列应用安装')}</text>
+          {/if}
+          {#if phase >= 3 && phase < 4}
+            <text x="28" y="484" class="detail">{t('use directly → voxt claim written (reused)', '直接使用 → 写 voxt 认领（复用）')}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x="28" y="484" class="detail">{t('remove voxt claim → files stay', '去掉 voxt 认领 → 文件留着')}</text>
+          {/if}
+          <text x={W / 2} y={H - 40} text-anchor="middle" class="footnote">{t('Source: behavior.md §3.1, §3.19', '出处：behavior.md §3.1、§3.19')}</text>
+          <text x={W / 2} y={H - 24} text-anchor="middle" class="footnote">{t('manager.go:57-78 · claims.go:25-62,262-283', 'manager.go:57-78 · claims.go:25-62,262-283')}</text>
+        {:else}
+          <rect x="20" y="80" width="320" height="160" rx="10" fill="var(--bg)" stroke="var(--gen)" />
+          <text x="36" y="106" class="label">{t('THE MODEL FOLDER', '模型文件夹')}</text>
+          <text x="36" y="132" class="detail">models--&lt;owner&gt;--&lt;name&gt;/</text>
+          <text x="36" y="156" class="detail">snapshots/{VOXT_FAMILY_MODEL_COMMIT}/</text>
+          <text x="36" y="184" class="cut">{t(`on disk · ${gb(VOXT_FAMILY_WANT_GB)} GB · downloaded once`, `在磁盘上 · ${gb(VOXT_FAMILY_WANT_GB)} GB · 只下过一次`)}</text>
+          <text x="36" y="212" class="detail muted">{t('byte-for-byte a real snapshot', '就是一份真的快照')}</text>
+          <rect x="20" y="262" width="320" height="180" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="36" y="288" class="label">{t('models/claims/', 'models/claims/')}</text>
+          <g data-claim="sister" data-state="claimed">
+            <text x="36" y="318" class="detail">sister.json ✓</text>
+            <text x="150" y="318" class="detail muted">{t('I use it', '我要用')}</text>
+          </g>
+          <text x="36" y="344" class="detail muted">{t('written when the sister app installed it', '同系列应用安装时写的')}</text>
+          {#if phase >= 3}
+            <g data-claim="voxt" data-state={phase >= 4 ? 'gone' : 'claimed'}>
+              <rect x="30" y="362" width="300" height="52" rx="8" fill={phase >= 4 ? 'var(--bg)' : 'var(--accent-soft)'} stroke={phase >= 4 ? 'var(--line)' : 'var(--accent)'} />
+              <text x="46" y="384" class="detail">voxt.json {phase < 4 ? '✓' : '—'}</text>
+              <text x="46" y="404" class="detail muted">{phase < 4 ? t('I use it too · origin reused', '我也要用 · 来源是复用') : t('claim removed', '认领已去掉')}</text>
+            </g>
+          {/if}
+          {#if phase >= 4}
+            <text x="36" y="432" class="cut">{t('sister claim keeps the files', '同系列的认领留下文件')}</text>
+          {/if}
+          <rect x="380" y="80" width="320" height="180" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="396" y="106" class="label">{t('WHAT VOX DOES', 'VOXT 做什么')}</text>
+          {#if phase >= 1}
+            <text x="396" y="136" class="detail">{t('check repo@commit', '查仓库和版本')}</text>
+            <text x="396" y="160" class="cut">{t('→ found 313d8501 on disk', '→ 磁盘上找到 313d8501')}</text>
+          {/if}
+          {#if phase >= 2}
+            <text x="396" y="192" class="cut">{t('download 0 B', '下载 0 字节')}</text>
+            <text x="396" y="216" class="detail">{t('card: installed by the sister app', '卡片：由同系列应用安装')}</text>
+          {/if}
+          {#if phase >= 3 && phase < 4}
+            <text x="396" y="244" class="detail">{t('"use directly" writes voxt claim', '「直接使用」写 voxt 认领')}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x="396" y="244" class="detail">{t('remove voxt claim → files stay', '去掉 voxt 认领 → 文件留着')}</text>
+          {/if}
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Source: behavior.md §3.1, §3.19 · manager.go:57-78 · claims.go:25-62,262-283', '出处：behavior.md §3.1、§3.19 · manager.go:57-78 · claims.go:25-62,262-283')}</text>
+        {/if}
+      {:else if step === 2}
+        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('WHO GETS TO DELETE IT', '谁说了算')}</text>
+        <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('remove my claim, or delete for every app', '只去掉我的认领，或者所有应用一起删')}</text>
+        {#if phone}
+          <rect x="15" y="66" width="270" height="86" rx="9" fill="var(--bg)" stroke="var(--gen)" />
+          <text x="28" y="90" class="label">{t(`the model · ${gb(VOXT_FAMILY_WANT_GB)} GB`, `这个模型 · ${gb(VOXT_FAMILY_WANT_GB)} GB`)}</text>
+          <text x="28" y="114" class="detail">{t('claims: sister ✓', '认领：同系列 ✓')}</text>
+          {#if phase < 3}
+            <text x="28" y="138" class="detail">{t('voxt ✓', 'voxt ✓')}</text>
+          {:else}
+            <text x="28" y="138" class="detail muted">{t('voxt — · sister read the tombstone', 'voxt — · 同系列读到了墓碑')}</text>
+          {/if}
+          <rect data-path="thisapp" x="15" y="168" width="270" height="150" rx="9" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="28" y="192" class="label">{t('REMOVE FROM VOX', '只从 VOX 移除')}</text>
+          {#if phase >= 1}
+            <text x="28" y="218" class="detail">{t('drop the voxt claim', '去掉 voxt 认领')}</text>
+            <text x="28" y="242" class="cut">{t('files stay', '文件留着')}</text>
+            <text x="28" y="266" class="detail muted">{t('the sister claim still wants them', '同系列的认领还要它')}</text>
+            <text x="28" y="290" class="detail">{t('nothing deleted', '什么都没删')}</text>
+          {/if}
+          <rect data-path="allapps" x="15" y="334" width="270" height="170" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
+          <text x="28" y="358" class="label">{t('DELETE FOR ALL APPS', '所有应用一起删')}</text>
+          {#if phase >= 2}
+            <text x="28" y="384" class="detail">{t('write a tombstone', '写一张墓碑')}</text>
+            <text x="28" y="406" class="mono">models/removed.json</text>
+          {/if}
+          {#if phase >= 3}
+            <text x="28" y="430" class="detail">{t('sister reads it, drops its claim', '同系列读到，去掉认领')}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x="28" y="454" class="cut">{t('no claims → files removed', '没有认领 → 删文件')}</text>
+            <text x="28" y="478" class="detail">{t('card: download again', '卡片：重新下载')}</text>
+          {/if}
+          {#if phase >= 1}
+            <text x={W / 2} y="524" text-anchor="middle" class="detail eos">{t('sister downloading? BusyError · nothing changes', '同系列正在下载？BusyError · 什么都没变')}</text>
+          {/if}
+          <text x={W / 2} y={H - 40} text-anchor="middle" class="footnote">{t('Source: behavior.md §3.3, §3.21, §3.24', '出处：behavior.md §3.3、§3.21、§3.24')}</text>
+          <text x={W / 2} y={H - 24} text-anchor="middle" class="footnote">{t('claims.go:25-55; manager.go:197-211', 'claims.go:25-55；manager.go:197-211')}</text>
+        {:else}
+          <rect x="20" y="74" width="680" height="72" rx="10" fill="var(--bg)" stroke="var(--gen)" />
+          <text x="36" y="100" class="label">{t(`the model folder · ${gb(VOXT_FAMILY_WANT_GB)} GB`, `模型文件夹 · ${gb(VOXT_FAMILY_WANT_GB)} GB`)}</text>
+          <text x="36" y="126" class="detail">{t('claims: sister ✓', '认领：同系列 ✓')}</text>
+          {#if phase < 3}
+            <text x="182" y="126" class="detail">voxt ✓</text>
+          {:else}
+            <text x="182" y="126" class="detail muted">{t('voxt — on the left path', 'voxt —（走左边那条）')}</text>
+          {/if}
+          <rect data-path="thisapp" x="20" y="166" width="330" height="250" rx="10" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="36" y="192" class="label">{t('REMOVE FROM VOX', '只从 VOX 移除')}</text>
+          {#if phase >= 1}
+            <text x="36" y="222" class="detail">{t('1 drop the voxt claim', '1 去掉 voxt 认领')}</text>
+            <text x="36" y="250" class="cut">{t('2 files stay: sister claims them', '2 文件留着：同系列还要')}</text>
+            <text x="36" y="278" class="detail muted">{t('the folder is unchanged', '文件夹没变')}</text>
+            <text x="36" y="306" class="detail">{t('nothing is deleted', '什么都没删')}</text>
+          {/if}
+          <rect data-path="allapps" x="370" y="166" width="330" height="250" rx="10" fill="var(--bg)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
+          <text x="386" y="192" class="label">{t('DELETE FOR ALL APPS', '所有应用一起删')}</text>
+          {#if phase >= 2}
+            <text x="386" y="222" class="detail">{t('1 write a tombstone', '1 写一张墓碑')}</text>
+            <text x="386" y="246" class="mono">models/removed.json</text>
+          {/if}
+          {#if phase >= 3}
+            <text x="386" y="278" class="detail">{t('2 sister reads it, drops its claim', '2 同系列读到，去掉认领')}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x="386" y="310" class="cut">{t('3 no claims → files removed', '3 没有认领 → 删文件')}</text>
+            <text x="386" y="338" class="detail">{t('card: download again', '卡片：重新下载')}</text>
+          {/if}
+          {#if phase >= 1}
+            <text x="36" y="390" class="detail eos">{t('sister downloading, holding the repo lock? → BusyError; claim and files unchanged', '同系列正在下载、占着仓库锁？→ BusyError；认领和文件都不变')}</text>
+          {/if}
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Source: behavior.md §3.3, §3.21, §3.24 · claims.go:25-55 · manager.go:197-211', '出处：behavior.md §3.3、§3.21、§3.24 · claims.go:25-55 · manager.go:197-211')}</text>
+        {/if}
+      {:else if step === 3}
+        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('MAKE ROOM BEFORE LOADING', '装之前先腾地方')}</text>
+        <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t(`budget = ${VOXT_FAMILY_CAP_PCT}% of ${VOXT_FAMILY_PHYSICAL_GB} GB − the other app`, `上限 = ${VOXT_FAMILY_PHYSICAL_GB} GB 的 ${VOXT_FAMILY_CAP_PCT}%，减去别的应用`)}</text>
+        {#if phone}
+          <text x="15" y="82" class="detail">{t(`RAM ${VOXT_FAMILY_PHYSICAL_GB} GB · cap ${gb(VOXT_FAMILY_CAP_GB, 1)} GB`, `内存 ${VOXT_FAMILY_PHYSICAL_GB} GB · 上限 ${gb(VOXT_FAMILY_CAP_GB, 1)} GB`)}</text>
+          <rect x="15" y="94" width={phoneBarW} height="26" rx="6" fill="var(--accent-soft)" stroke="var(--line)" />
+          <rect data-seg="sister" x="15" y="94" width={Math.round(VOXT_FAMILY_SISTER_LOADED_GB * phonePxPerGb)} height="26" fill="var(--gen)" />
+          <rect data-seg="voxt" x={15 + Math.round(VOXT_FAMILY_SISTER_LOADED_GB * phonePxPerGb)} y="94" width={Math.round((phase >= 3 ? VOXT_FAMILY_OWN_LOADED_GB - VOXT_FAMILY_OWN_IDLE_GB : VOXT_FAMILY_OWN_LOADED_GB) * phonePxPerGb)} height="26" fill="var(--accent)" />
+          <rect data-seg="want" x={15 + Math.round((VOXT_FAMILY_SISTER_LOADED_GB + (phase >= 3 ? VOXT_FAMILY_OWN_LOADED_GB - VOXT_FAMILY_OWN_IDLE_GB : VOXT_FAMILY_OWN_LOADED_GB)) * phonePxPerGb)} y="94" width={Math.round(VOXT_FAMILY_WANT_GB * phonePxPerGb)} height="26" fill="var(--eos)" opacity="0.55" />
+          <line x1={phoneCapX} y1="88" x2={phoneCapX} y2="126" stroke="var(--fg)" stroke-width="1.5" stroke-dasharray="4 3" />
+          <text x={phoneCapX} y="136" text-anchor="middle" class="detail">{t(`cap ${gb(VOXT_FAMILY_CAP_GB, 1)}`, `上限 ${gb(VOXT_FAMILY_CAP_GB, 1)}`)}</text>
+          <text x="15" y="164" class="detail">{t('sister 2.5 · voxt 5.0 · want 2.47', '同系列 2.5 · voxt 5.0 · 要装 2.47')}</text>
+          <rect x="15" y="182" width="270" height="220" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="206" class="label">{t('BUDGET', '可用上限')}</text>
+          <text x="28" y="234" class="cut">{gb(VOXT_FAMILY_CAP_GB, 1)} − {gb(VOXT_FAMILY_SISTER_LOADED_GB, 1)} = {gb(VOXT_FAMILY_BUDGET_GB, 1)} GB</text>
+          {#if phase >= 1}
+            <text x="28" y="262" class="detail">{t('before: 5.00 + 2.47 = 7.47', '装之前：5.00 + 2.47 = 7.47')}</text>
+            <text x="28" y="286" class="detail eos">{t(`short ${gb(VOXT_FAMILY_SHORT_GB)} GB`, `差 ${gb(VOXT_FAMILY_SHORT_GB)} GB`)}</text>
+          {/if}
+          {#if phase >= 2}
+            <text x="28" y="322" class="detail">{t('drop own idle 1.20 first', '先卸自己闲着的 1.20')}</text>
+          {/if}
+          {#if phase >= 3}
+            <text x="28" y="348" class="cut">{gb(VOXT_FAMILY_AFTER_GB, 2)} ≤ {gb(VOXT_FAMILY_BUDGET_GB, 1)} ✓</text>
+          {/if}
+          {#if phase >= 4}
+            <text x="15" y="420" class="detail">{t('still short? ask others, wait 1 s, load anyway', '还不够？问别的应用，等 1 秒，照样装')}</text>
+            <text x="15" y="444" class="detail muted">{t('idle = no use for 60 s', '闲着 = 60 秒没用')}</text>
+          {/if}
+          <text x={W / 2} y={H - 40} text-anchor="middle" class="footnote">{t('Source: behavior.md §3.29; runtime.go:122-135,202-238', '出处：behavior.md §3.29；runtime.go:122-135,202-238')}</text>
+          <text x={W / 2} y={H - 24} text-anchor="middle" class="footnote">{t('16 GB, 2.5 GB and 1.2 GB are a constructed example', '16 GB、2.5 GB、1.2 GB 是构造的例子')}</text>
+        {:else}
+          <text x="20" y="84" class="detail">{t(`RAM ${VOXT_FAMILY_PHYSICAL_GB} GB · family cap ${VOXT_FAMILY_CAP_PCT}% = ${gb(VOXT_FAMILY_CAP_GB, 1)} GB`, `内存 ${VOXT_FAMILY_PHYSICAL_GB} GB · 小队上限 ${VOXT_FAMILY_CAP_PCT}% = ${gb(VOXT_FAMILY_CAP_GB, 1)} GB`)}</text>
+          <rect x={BAR_X} y="94" width={BAR_W} height="30" rx="6" fill="var(--accent-soft)" stroke="var(--line)" />
+          <rect data-seg="sister" x={BAR_X} y="94" width={sisterW} height="30" fill="var(--gen)" />
+          <rect data-seg="voxt" x={BAR_X + sisterW} y="94" width={voxtNowW} height="30" fill="var(--accent)" />
+          <rect data-seg="want" x={wantX} y="94" width={wantW} height="30" fill="var(--eos)" opacity="0.55" />
+          <line x1={capX} y1="88" x2={capX} y2="132" stroke="var(--fg)" stroke-width="1.5" stroke-dasharray="4 3" />
+          <text x={capX} y="82" text-anchor="middle" class="detail">{t(`cap ${gb(VOXT_FAMILY_CAP_GB, 1)}`, `上限 ${gb(VOXT_FAMILY_CAP_GB, 1)}`)}</text>
+          <text x="20" y="150" class="detail">{t('sister 2.5', '同系列 2.5')}</text>
+          <text x="126" y="150" class="detail">{t('voxt 5.0', 'voxt 5.0')}</text>
+          {#if phase >= 3}
+            <text x="250" y="150" class="detail">{t('idle 1.2 dropped', '卸掉闲着的 1.2')}</text>
+          {/if}
+          <text x="420" y="150" class="detail">{t('want 2.47', '要装 2.47')}</text>
+          <rect x="20" y="180" width="330" height="170" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="36" y="206" class="label">{t('BUDGET', '可用上限')}</text>
+          <text x="36" y="234" class="cut">{gb(VOXT_FAMILY_CAP_GB, 1)} − {gb(VOXT_FAMILY_SISTER_LOADED_GB, 1)} = {gb(VOXT_FAMILY_BUDGET_GB, 1)} GB</text>
+          <text x="36" y="262" class="detail muted">{t('take the other app’s 2.5 GB off first', '先减掉别的应用的 2.5 GB')}</text>
+          <rect x="370" y="180" width="330" height="170" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="386" y="206" class="label">{t('BEFORE', '装之前')}</text>
+          <text x="386" y="234" class="cut">5.00 + 2.47 = {gb(VOXT_FAMILY_BEFORE_GB)}</text>
+          <text x="386" y="262" class="detail eos">{t(`> ${gb(VOXT_FAMILY_BUDGET_GB)} → short ${gb(VOXT_FAMILY_SHORT_GB)} GB`, `> ${gb(VOXT_FAMILY_BUDGET_GB)} → 差 ${gb(VOXT_FAMILY_SHORT_GB)} GB`)}</text>
+          {#if phase >= 2}
+            <text x="386" y="290" class="detail">{t('drop own idle 1.20 (largest first)', '先卸自己闲着的 1.20（大的先）')}</text>
+          {/if}
+          {#if phase >= 3}
+            <text x="386" y="318" class="cut">{gb(VOXT_FAMILY_AFTER_GB, 2)} ≤ {gb(VOXT_FAMILY_BUDGET_GB, 1)} ✓</text>
+          {/if}
+          <rect x="20" y="380" width="680" height="90" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          {#if phase >= 3}
+            <text x="36" y="408" class="detail">{t('own models idle for 60 s or more go first', '自己闲了 60 秒以上的模型先让')}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x="36" y="436" class="detail">{t('still short? ask the other apps, wait 1 s, then load anyway', '还不够？问别的应用，等 1 秒，然后照样装')}</text>
+          {/if}
+          {#if phase < 3}
+            <text x="36" y="424" class="detail muted">{t('over budget: unload, then load', '超过上限：先卸，再照样装')}</text>
+          {/if}
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Source: behavior.md §3.29; runtime.go:122-135,202-238 · 16/2.5/1.2 GB are constructed', '出处：behavior.md §3.29；runtime.go:122-135,202-238 · 16／2.5／1.2 GB 是构造的')}</text>
+        {/if}
+      {:else if step === 4}
+        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('ONE CLIPBOARD, TWO APPS', '一个剪贴板，两个应用')}</text>
+        <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t(`wait for the other paste, at most ${VOXT_FAMILY_PASTE_WAIT_MS} ms`, `等别人粘完，最多 ${VOXT_FAMILY_PASTE_WAIT_MS} 毫秒`)}</text>
+        {#if phone}
+          <rect x="15" y="66" width="270" height="120" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="28" y="90" class="label">{t('VOXT runtime', 'VOXT 运行时')}</text>
+          <text x="28" y="114" class="detail">{t('pasting:', '正在粘贴：')}</text>
+          <text x="100" y="114" class="cut" data-paste="voxt" data-state={phase >= 2 && phase < 4 ? 'true' : 'false'}>{phase >= 2 && phase < 4 ? 'true' : 'false'}</text>
+          <text x="28" y="142" class="detail muted">{t('writes clipboard → ⌘V → restores', '写剪贴板 → ⌘V → 恢复')}</text>
+          <text x="28" y="166" class="detail">{phase < 1 ? t('waits for sister', '等同学系列') : t('sister done', '同系列粘完')}</text>
+          <rect x="15" y="198" width="270" height="120" rx="9" fill="var(--bg)" stroke={phase < 1 ? 'var(--gen)' : 'var(--line)'} />
+          <text x="28" y="222" class="label">{t('SISTER runtime', '同系列 运行时')}</text>
+          <text x="28" y="246" class="detail">{t('pasting:', '正在粘贴：')}</text>
+          <text x="100" y="246" class="cut" data-paste="sister" data-state={phase < 1 ? 'true' : 'false'}>{phase < 1 ? 'true' : 'false'}</text>
+          <rect x="28" y="262" width="244" height="12" rx="6" fill="var(--accent-soft)" stroke="var(--line)" />
+          <rect x="28" y="262" width={phase < 1 ? 150 : 244} height="12" rx="6" fill={phase < 1 ? 'var(--gen)' : 'var(--accent)'} />
+          <text x="28" y="300" class="detail">{t(`wait ≤ ${VOXT_FAMILY_PASTE_WAIT_MS} ms, then paste anyway`, `最多等 ${VOXT_FAMILY_PASTE_WAIT_MS} 毫秒，然后照样粘`)}</text>
+          {#if phase >= 1}
+            <text x="28" y="336" class="cut">{t('sister clears pasting', '同系列清掉标记')}</text>
+          {/if}
+          {#if phase >= 2}
+            <text x="28" y="360" class="detail">{t('voxt sets pasting', 'voxt 打开标记')}</text>
+          {/if}
+          {#if phase >= 3}
+            <text x="28" y="384" class="detail">{t('⌘V · restore clipboard', '⌘V · 恢复剪贴板')}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x="28" y="408" class="cut">{t('voxt clears pasting', 'voxt 清掉标记')}</text>
+          {/if}
+          <text x={W / 2} y={H - 40} text-anchor="middle" class="footnote">{t('Source: behavior.md §3.29; runtime.go:240-254', '出处：behavior.md §3.29；runtime.go:240-254')}</text>
+          <text x={W / 2} y={H - 24} text-anchor="middle" class="footnote">{t('the runtime file carries the paste flag', '运行时文件带着这个粘贴标记')}</text>
+        {:else}
+          <rect x="20" y="80" width="330" height="180" rx="10" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="36" y="106" class="label">{t('VOXT runtime', 'VOXT 运行时')}</text>
+          <text x="36" y="134" class="detail">{t('pasting:', '正在粘贴：')}</text>
+          <text x="116" y="134" class="cut" data-paste="voxt" data-state={phase >= 2 && phase < 4 ? 'true' : 'false'}>{phase >= 2 && phase < 4 ? 'true' : 'false'}</text>
+          <text x="36" y="164" class="detail muted">{t('writes clipboard → ⌘V → restores', '写剪贴板 → ⌘V → 恢复')}</text>
+          <text x="36" y="192" class="detail">{phase < 1 ? t('waits for the sister app', '等同学系列') : phase < 2 ? t('sister finished', '同系列粘完了') : t('its turn', '轮到它')}</text>
+          <rect x="370" y="80" width="330" height="180" rx="10" fill="var(--bg)" stroke={phase < 1 ? 'var(--gen)' : 'var(--line)'} />
+          <text x="386" y="106" class="label">{t('SISTER runtime', '同系列 运行时')}</text>
+          <text x="386" y="134" class="detail">{t('pasting:', '正在粘贴：')}</text>
+          <text x="466" y="134" class="cut" data-paste="sister" data-state={phase < 1 ? 'true' : 'false'}>{phase < 1 ? 'true' : 'false'}</text>
+          <rect x="386" y="160" width="280" height="14" rx="7" fill="var(--accent-soft)" stroke="var(--line)" />
+          <rect x="386" y="160" width={phase < 1 ? 170 : 280} height="14" rx="7" fill={phase < 1 ? 'var(--gen)' : 'var(--accent)'} />
+          <text x="386" y="200" class="detail">{t(`voxt waits ≤ ${VOXT_FAMILY_PASTE_WAIT_MS} ms, then pastes anyway`, `voxt 最多等 ${VOXT_FAMILY_PASTE_WAIT_MS} 毫秒，然后照样粘`)}</text>
+          <rect x="20" y="286" width="680" height="30" rx="8" fill="var(--accent-soft)" stroke="var(--line)" />
+          <rect x="20" y="286" width={phase < 1 ? 260 : 340} height="30" rx="8" fill={phase < 1 ? 'var(--gen)' : 'var(--accent)'} />
+          <text x="36" y="306" class="detail">{phase < 1 ? t('sister pasting · voxt waiting', '同系列在粘 · voxt 等') : t('sister done · voxt pasting', '同系列粘完 · voxt 在粘')}</text>
+          {#if phase >= 1}
+            <text x="20" y="346" class="detail">{t('1 sister clears pasting', '1 同系列清掉标记')}</text>
+          {/if}
+          {#if phase >= 2}
+            <text x="20" y="372" class="detail">{t('2 voxt sets pasting', '2 voxt 打开标记')}</text>
+          {/if}
+          {#if phase >= 3}
+            <text x="20" y="398" class="detail">{t('3 write clipboard · ⌘V · restore', '3 写剪贴板 · ⌘V · 恢复')}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x="20" y="424" class="cut">{t('4 voxt clears pasting', '4 voxt 清掉标记')}</text>
+          {/if}
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Source: behavior.md §3.29; runtime.go:240-254 · the runtime file carries the flag', '出处：behavior.md §3.29；runtime.go:240-254 · 运行时文件带着标记')}</text>
+        {/if}
+      {/if}
+      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? H - 70 : 20} />
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 16px; font-weight: 650; fill: var(--fg); }
+  .subtitle { font-size: 13px; font-weight: 600; fill: var(--accent); }
+  .label { font-size: 12px; font-weight: 700; fill: var(--fg); }
+  .detail { font-size: 11px; fill: var(--fg); }
+  .cut { font-size: 12px; font-weight: 650; fill: var(--accent); }
+  .mono { font-family: var(--mono); font-size: 11px; fill: var(--fg); }
+  .eos { fill: var(--eos); }
+  .muted { fill: var(--muted); }
+  .footnote { font-size: 11px; }
+  @media (max-width: 600px) {
+    .title { font-size: 13px; }
+    .subtitle, .label, .detail, .cut, .mono, .footnote { font-size: 11px; }
+  }
+</style>
