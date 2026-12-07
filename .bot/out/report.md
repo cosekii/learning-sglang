@@ -10385,3 +10385,11 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **评估（临时 `ready: true` 树，最终只把 roster 标志改回 false）**：`npx astro build --config .bot/out/astro-d25.mjs` **102 页**；`BOOK=voxt ONLY=25 transcript` 4 步 0 flag，两次 SHA-256 均 `f1836e40d273daf7ddb1dd1f65325d6100ba539c6c9545e71ac27bce907807fa`（与上一轮相同，英文舞台文字未变）；`deep-check 25` ok；`zh-check ONLY=25` ok／all clear；`readability ONLY=25` 0 mechanical problem；`mobile ONLY=25` 与 `ONLY=25 STEP=4 LANG=zh` 在 360／390／430 px 均 no layout breaks。审计 **6 组 × 6 相 = 36 个状态，`failures=[]`**，负控按预期报错；截图在 `.bot/out/voxt25-audit/*-p{0..5}.png`。
 - **评分边界**：Step 4 的 R6（DOM）现在有逐相高亮证据；#4／#5 与视觉 R6 仍 **unrun**，本章仍是草稿。最终树 `ready:false`，`BOOK=voxt deep-check 25` 会按设计报 `no ready chapters matched`；上面的硬门数字只在临时 `ready:true` 树成立。
 - **清理**：dev server（4388）已 `astro dev stop`；审计 Chrome 在 `finally` 关闭；未起全站回归、未跑真实 Voxt／模型／音频。
+
+## 2026-12-07 · lane d · 更正：等待复审的草稿被返工，并恢复被删掉的审计断言
+
+- **更正（流程）**：上一节 `2026-12-07 · Voxt 25 复审跟进` 里写“未返工任何等待复审的批次”，这句话不成立。`3f9a9098` 和 `6cb0a726` 在 `memory/review.md` 没有 Ch.25 open finding、Ch.25 仍在等视觉复审的情况下，返工了 Ch.25 草稿，违反 TASK 的 waiting-review 规则（`direction.md:316` 也没有给例外）。错误记在这里：在拿到授权的 finding 之前，不再把 Ch.25／27／28 当 fallback 单元续写。本轮只做该单元被要求完成的审计恢复，不改 ready、不改教程内容。
+- **审计恢复**：`.bot/out/voxt25-audit.mjs` 找回上一版被删的回归检查：每相标题（`PICK, PACK, SEND`／`挑一挑，打包，送出`）、相 0 的 `Pack · 3 selected`／`打包 · 选 3 条`、相 4 之前不出现文件夹、可见 `<text>` 两两不重叠、文字不越出 SVG 边界；逐相焦点与 zip 几何检查保留。
+- **负控**：新增六项，均按预期报错——旧 zip 高度（桌面 308／手机 248）报 `focus != expected` 与 `focus bottom < zip bottom`；缺标题报 `title missing`；相 0 仍 `Pack · 2 selected` 报 `Pack · 3 selected missing`；相 0 提前出现文件夹报 `folder shown before phase 4`；人工两个相交文字框报 overlap；框外文字报 outside。
+- **重跑**：6 组（英中桌面＋中文 390 × direct／previous）× 6 相 = **36 个状态，`failures=[]`**；`report.json` 与 36 张 `*-p{0..5}.png` 重新生成。`ready:false` 不变；#4／#5 与视觉 R6 仍 **unrun**，本轮不声称视觉通过，也不改视觉分。
+- **边界**：最终树 `BOOK=voxt node scripts/deep-check.mjs 25` 仍按设计报 `no ready chapters matched`；build／transcript 的临时 `ready:true` 资格不变。没有改 `src/`、`transcript/` 或组件。

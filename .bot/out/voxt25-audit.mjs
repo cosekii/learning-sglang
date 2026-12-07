@@ -57,6 +57,7 @@ const readState = `(() => {
     const b = el.getBBox();
     return { txt: el.textContent.trim().slice(0, 80), l: b.x, t: b.y, r: b.x + b.width, b: b.y + b.height };
   });
+  const outside = boxes.filter((b) => b.l < -0.5 || b.r > vb.width + 0.5 || b.t < -0.5 || b.b > vb.height + 0.5);
   const f = svg.querySelector('.motion-focus');
   const focus = f ? { x: +f.getAttribute('x'), y: +f.getAttribute('y'), w: +f.getAttribute('width'), h: +f.getAttribute('height') } : null;
   return {
@@ -66,7 +67,7 @@ const readState = `(() => {
     lang: document.documentElement.dataset.lang,
     counter: (document.querySelector('.counter')?.textContent ?? '').replace(/\\s+/g, ' ').trim(),
     W: vb.width, H: vb.height,
-    lines: boxes.map((b) => b.txt), boxes, focus,
+    lines: boxes.map((b) => b.txt), boxes, outside, focus,
   };
 })()`;
 
@@ -78,6 +79,18 @@ const boxOf = (st, pred) => {
 };
 const contains = (f, b) => f && b && f.x <= b.l + 0.5 && f.y <= b.t + 0.5 && f.x + f.w >= b.r - 0.5 && f.y + f.h >= b.b - 0.5;
 const isZipText = (s) => /^(ZIP →|voxt-history-|audio\/<id>\.wav|entries\.jsonl|manifest\.json|16 kHz mono PCM|one line per item|consent · counts · settings|SHA-256|entries:|settings:|scene prompts)/.test(s);
+
+function overlaps(boxes) {
+  const hits = [];
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
+      const w = Math.min(boxes[i].r, boxes[j].r) - Math.max(boxes[i].l, boxes[j].l);
+      const h = Math.min(boxes[i].b, boxes[j].b) - Math.max(boxes[i].t, boxes[j].t);
+      if (w > 0.4 && h > 0.4) hits.push({ a: boxes[i].txt, b: boxes[j].txt, w: +w.toFixed(2), h: +h.toFixed(2) });
+    }
+  }
+  return hits;
+}
 
 const labels = (lang, mobile) => {
   const zh = lang === 'zh';
@@ -112,7 +125,15 @@ function phaseFail(lang, phase, st) {
   const L = labels(lang, st.W < 400);
   const out = [];
   const has = (s) => st.lines.includes(s);
+  const title = lang === 'zh' ? '挑一挑，打包，送出' : 'PICK, PACK, SEND';
+  if (!has(title)) out.push(`title missing (${title})`);
+  if (st.outside.length) out.push(`text outside the stage: ${JSON.stringify(st.outside)}`);
+  const ov = overlaps(st.boxes);
+  if (ov.length) out.push(`overlapping text: ${JSON.stringify(ov)}`);
+  if (phase < 4 && st.lines.some((s) => s.includes('voxt-history-'))) out.push(`phase ${phase}: folder shown before phase 4`);
   if (phase === 0) {
+    const pack3 = lang === 'zh' ? '打包 · 选 3 条' : 'Pack · 3 selected';
+    if (!has(pack3)) out.push(`phase 0: ${pack3} missing`);
     if (has(L.untick)) out.push('phase 0: already unticked');
     if (!contains(st.focus, boxOf(st, (s) => s === L.page))) out.push('phase 0: focus does not contain the page label');
   }
@@ -197,19 +218,42 @@ try {
   await browser.close();
 }
 
-// Negative control: the phase-4 focus with the stale height must be rejected.
-const stale = {
-  desktop: { x: 416, y: 76, w: 288, h: 308 },
-  phone: { x: 11, y: 456, w: 278, h: 248 },
+// Negative controls: each restored/added check must reject the broken condition.
+const mk = (phase, over) => ({
+  W: 720, H: 560, phase, lines: [], boxes: [], outside: [], focus: { x: 416, y: 76, w: 288, h: 334 }, ...over,
+});
+const negativeControls = {
+  staleDesktopFocus: geometryFail('en', 4, mk(4, { focus: { x: 416, y: 76, w: 288, h: 308 } })),
+  stalePhoneFocus: geometryFail('en', 4, mk(4, { W: 300, focus: { x: 11, y: 456, w: 278, h: 248 } })),
+  missingTitle: phaseFail('en', 0, mk(0, { lines: ['LOCAL PAGE · 127.0.0.1', 'Pack · 3 selected'] })),
+  earlyPack2: phaseFail('en', 0, mk(0, { lines: ['PICK, PACK, SEND', 'LOCAL PAGE · 127.0.0.1', 'Pack · 2 selected'] })),
+  earlyFolder: phaseFail('en', 0, mk(0, { lines: ['PICK, PACK, SEND', 'LOCAL PAGE · 127.0.0.1', 'Pack · 3 selected', 'voxt-history-<alias>-<time>/'] })),
+  overlap: (() => ({
+    hits: overlaps([{ txt: 'a', l: 0, t: 0, r: 10, b: 10 }, { txt: 'b', l: 5, t: 5, r: 15, b: 15 }]),
+  }))(),
+  outside: [{ txt: 'wide', l: 700, t: 0, r: 760, b: 12 }],
 };
-const negativeControl = Object.fromEntries(Object.entries(stale).map(([key, f]) => {
-  const bad = { W: key === 'phone' ? 300 : 720, focus: f, boxes: [{ txt: 'scene prompts · may differ', l: 436, t: 366, r: 700, b: 379 }], lines: [] };
-  return [key, geometryFail('en', 4, bad)];
-}));
+negativeControls.outsideDetected = mk(0, { outside: negativeControls.outside }).outside.length;
+const negativeControl = {
+  staleDesktopFocus: negativeControls.staleDesktopFocus,
+  stalePhoneFocus: negativeControls.stalePhoneFocus,
+  missingTitle: negativeControls.missingTitle,
+  earlyPack2: negativeControls.earlyPack2,
+  earlyFolder: negativeControls.earlyFolder,
+  overlap: negativeControls.overlap.hits,
+  outside: negativeControls.outsideDetected,
+};
+const controlOk =
+  negativeControl.staleDesktopFocus.length > 0 &&
+  negativeControl.stalePhoneFocus.length > 0 &&
+  negativeControl.missingTitle.some((f) => f.includes('title missing')) &&
+  negativeControl.earlyPack2.some((f) => f.includes('Pack · 3 selected')) &&
+  negativeControl.earlyFolder.some((f) => f.includes('folder shown before phase 4')) &&
+  negativeControl.overlap.length > 0 &&
+  negativeControl.outside > 0;
 
 const failures = runs.flatMap((r) => r.fails.map((f) => `${r.view}/${r.entry}: ${f}`));
-const controlOk = negativeControl.desktop.length > 0 && negativeControl.phone.length > 0;
-if (!controlOk) failures.push('negative control did not reject the stale phase-4 focus');
+if (!controlOk) failures.push('a negative control did not reject its broken condition');
 writeFileSync(`${out}/report.json`, JSON.stringify({ runs, negativeControl, failures }, null, 2));
 console.log(JSON.stringify({ runs: runs.length, phases: runs.map((r) => r.phases.length), negativeControl, failures }, null, 2));
 if (failures.length) process.exit(1);
