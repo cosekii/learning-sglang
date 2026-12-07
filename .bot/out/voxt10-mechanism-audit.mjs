@@ -37,7 +37,8 @@ const ALL_STEPS = [
   { n: 1, maxPhase: 2, re: null, check: (s) => new Set(s.hlY).size >= 2 }, // accent outline moves down the file route
   { n: 2, maxPhase: 3, re: null, check: (s) => new Set(s.barW).size >= 2 }, // decode bar fills
   { n: 3, maxPhase: 5, re: /bytes, all sent|B sent|字节已送|字节，全部送完/, check: (s) => new Set(s.fillW).size >= 3 && new Set(s.counters).size >= 3 }, // send bar grows + counter
-  { n: 5, maxPhase: 3, re: null, check: (s) => new Set(s.fgX).size >= 2 }, // playhead sweeps
+  { n: 4, clock: true }, // cue 1's right edge grows with the quiet and locks at 3.35 s
+  { n: 5, maxPhase: 3, re: null, check: (s) => new Set(s.cueStartX).size >= 2 && new Set(s.fgX).size >= 2 }, // cue 2 left edge extends 300 ms left + playhead sweeps
   { n: 6, maxPhase: 5, scan: true }, // five held candidate windows, best updates, tie and endpoint
   { n: 7, maxPhase: 4, re: /of 2 cues answered|已识别 \d+ \/ 2 句|已识别 \d+ \/ 2/, check: (s) => new Set(s.counters).size >= 3 && new Set(s.modelStrokes).size >= 2 }, // answered count + stroke
   { n: 8, maxPhase: 4, re: /preview: (SRT|TXT)|预览 (SRT|TXT)/, check: (s) => new Set(s.counters).size >= 4 }, // preview status advances
@@ -88,7 +89,11 @@ const readState = `(() => {
   const barW = [...svg.querySelectorAll('rect')]
     .filter((r) => r.getAttribute('fill') === 'var(--accent)' && [150, 240].includes(Number(r.getAttribute('y'))))
     .map((r) => Number(r.getAttribute('width'))).filter(Number.isFinite);
-  return { phase, stepAttr, texts, candGeom, bestGeom, candLine, bestLine, fillW, modelStrokes, fgX, dotX, hlX: hl.map((h) => h.x), hlY: hl.map((h) => h.y), barW };
+  const cueEnd = svg.querySelector('line[data-role="cue1-end"]');
+  const cueStart = svg.querySelector('rect[data-role="cue2-start"]');
+  const cueEndX = cueEnd ? Number(cueEnd.getAttribute('x1')) : null;
+  const cueStartX = cueStart ? Number(cueStart.getAttribute('x')) : null;
+  return { phase, stepAttr, texts, candGeom, bestGeom, candLine, bestLine, fillW, modelStrokes, fgX, dotX, hlX: hl.map((h) => h.x), hlY: hl.map((h) => h.y), barW, cueEndX, cueStartX };
 })()`;
 
 // Boundary assertion for the constructed waveform: it must be continuous speech.
@@ -138,6 +143,8 @@ async function sample(page, step) {
       hlX: [...new Set(recs.flatMap((r) => r.s.hlX))],
       hlY: [...new Set(recs.flatMap((r) => r.s.hlY))],
       barW: [...new Set(recs.flatMap((r) => r.s.barW))],
+      cueEndX: [...new Set(recs.flatMap((r) => r.s.cueEndX))].filter((v) => Number.isFinite(v)),
+      cueStartX: [...new Set(recs.flatMap((r) => r.s.cueStartX))].filter((v) => Number.isFinite(v)),
     },
   };
 }
@@ -208,6 +215,35 @@ function negativeControls(obs) {
   return bad;
 }
 
+// Step 4 is clock-driven, not phase-driven: sample the growing cue-1 edge and the
+// accumulating quiet bar over time, then require the edge to move and lock at 3.35 s.
+async function sampleBoundary(page, view) {
+  const xs = new Set();
+  const widths = [];
+  const deadline = Date.now() + 6500;
+  while (Date.now() < deadline) {
+    const r = await page.evaluate(`(() => {
+      const svg = document.querySelector('.viz svg');
+      const end = svg && svg.querySelector('line[data-role="cue1-end"]');
+      const q = svg && svg.querySelector('rect[data-role="quiet-build"]');
+      return { end: end ? Number(end.getAttribute('x1')) : null, qw: q ? Number(q.getAttribute('width')) : null };
+    })()`);
+    if (r && Number.isFinite(r.end)) xs.add(Math.round(r.end));
+    if (r && Number.isFinite(r.qw)) widths.push(Math.round(r.qw));
+    await sleep(80);
+  }
+  const endXs = [...xs].sort((a, b) => a - b);
+  const expected = view.mobile ? 20 + 3.35 * 32.5 : 40 + 3.35 * 80;
+  const maxX = endXs.length ? endXs[endXs.length - 1] : null;
+  const maxW = widths.length ? Math.max(...widths) : 0;
+  const minW = view.mobile ? 13 : 34;
+  const reasons = [];
+  if (endXs.length < 3) reasons.push('cue edge did not move: ' + JSON.stringify(endXs));
+  if (maxX == null || Math.abs(maxX - expected) > 2) reasons.push('cue edge did not lock at ' + expected + ': ' + maxX);
+  if (maxW < minW) reasons.push('quiet did not accumulate to its full width: ' + maxW);
+  return { ok: reasons.length === 0, endXs, maxW, reasons };
+}
+
 async function shotAt(page, n, target, path) {
   const deadline = Date.now() + 13000;
   while (Date.now() < deadline) {
@@ -238,7 +274,13 @@ try {
         await sleep(600);
         let ok;
         let logLine;
-        if (step.scan) {
+        if (step.clock) {
+          const obs = await sampleBoundary(page, view);
+          ok = obs.ok;
+          if (!ok) failures.push({ step: step.n, view: view.name, entry, reasons: obs.reasons, endXs: obs.endXs, maxW: obs.maxW });
+          report.push({ step: step.n, view: view.name, entry, ok, endXs: obs.endXs, maxW: obs.maxW, reasons: obs.reasons });
+          logLine = `${step.n} ${view.name} ${entry}: ${ok ? 'OK' : 'FAIL'} cueEndXs=${JSON.stringify(obs.endXs)} quietMaxW=${obs.maxW}${obs.reasons.length ? ' reasons=' + JSON.stringify(obs.reasons) : ''}`;
+        } else if (step.scan) {
           const obs = await sampleScan(page, step, axisByView[view.name]);
           const verdict = assessScan(obs);
           ok = verdict.ok;
@@ -255,7 +297,7 @@ try {
           logLine = `${step.n} ${view.name} ${entry}: ${ok ? 'OK' : 'FAIL'} phases=${JSON.stringify(res.recs.map((r) => r.phase))} counters=${JSON.stringify(res.sets.counters)} fillW=${JSON.stringify(res.sets.fillW)} strokes=${JSON.stringify(res.sets.modelStrokes)} fgX=${JSON.stringify(res.sets.fgX)} dotX=${JSON.stringify(res.sets.dotX)} hlX=${JSON.stringify(res.sets.hlX)} hlY=${JSON.stringify(res.sets.hlY)} barW=${JSON.stringify(res.sets.barW)}`;
         }
         console.log('sampled', logLine);
-        if (view.name === 'en-desktop') {
+        if (view.name === 'en-desktop' && !step.clock) {
           const dir = join(out, `s${step.n}-${view.name}-${entry}`);
           mkdirSync(dir, { recursive: true });
           const targets = Array.from({ length: Math.min(3, step.maxPhase + 1) }, (_, i) => step.maxPhase - i).reverse();

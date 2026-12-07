@@ -159,9 +159,9 @@ The app cuts cues while the PCM arrives. Step 4 covers how a pause ends a cue.
 
 ### On the stage
 
-- The two blue rules on top are the time ranges of cue 1 and cue 2: 0.00–3.35 s and 3.40–7.85 s.
+- The top rules are the time ranges of cue 1 and, once it opens, cue 2: 0.00–3.35 s and 3.40–7.85 s.
 - The waveform is blue for speech and grey for quiet.
-- The small orange box marks the 450 ms of quiet at the end of cue 1, from 2.90 to 3.35 s.
+- After cue 1's speech ends at 2.90 s, an orange bar grows with the quiet; at 450 ms it closes cue 1's right edge at 3.35 s, and cue 2 then opens at 3.40 s.
 - The two lines below say: the cutter looks at 10 ms slices; the quiet at the end stays with the cue.
 
 ### The end condition and the slice
@@ -202,7 +202,7 @@ The start of a cue has one more rule. Step 5 covers the 300 ms lead-in.
 
 - The waveform is the same as Step 4: cue 1 0.00–3.35 s and cue 2 3.40–7.85 s.
 - A thin playhead sweeps left to right across the waveform as the phases advance, so the 300 ms lead-in can be seen before the speech.
-- The small blue box at the start of cue 2 marks the 300 ms lead-in.
+- The blue block's right edge sits at cue 2's speech onset (3.70 s); it grows 300 ms leftward so the cue's left edge lands at 3.40 s. The boundary is the result of the lead-in, not a fixed line.
 - The two lines below say: speech starts at 3.70 s, the cue starts at 3.40 s, and that keeps the first consonant.
 
 ### The start and the minimum

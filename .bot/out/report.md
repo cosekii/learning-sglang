@@ -9681,3 +9681,20 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **复看与提交**：自起 4874 dev server 收尾停止。复看前 `npx astro dev --background --port 4874`，打开 `http://localhost:4874/learning-sglang/voxt/ch/file-transcription/?step=6`。组件、双语 deep、生成 transcript、两份审计与报告同批提交 `[d] Give the Voxt quiet-search candidate a readable RMS scan (Voxt-87 round 3)`，推 `origin/tutorials`。
 
 **本轮总结（≤5 行）**：lane d 第三轮修 Voxt-87：构造波形让安静窗以外每帧 ≥800 讲话门限（只有 6.45–6.55 s 是 40），7 秒前最多 10 帧连续安静，长度上限规则真正触发；候选改成 6 相各停 900 ms 的代表窗口，best 914→850→40，6.46 s 并列保留 6.45，6.90 s 端点不更安静。机制审计改读可见矩形几何与 RMS 文本、相位内多次采样，要求 5 个候选和 intermediate best，并加 direct-jump／hidden 两个负控（都被拒）。build／transcript／readability／deep／zh／mobile／字体门全过，1440 最小 11 px、1366 10.112 px；两份审计 0 failures／all clear。PNG 未目检，Voxt-87 留协调复审，下一项 Voxt-88。
+
+---
+
+## 2026-12-06 18:04 PST · lane d · Voxt-88：让安静累计关闭 cue 右边界、预滚从讲话起点往左扩 300 ms
+
+- **范围**：只改 Voxt `file-transcription` Step 4／Step 5（索引 3／4）、双语 deep、生成 transcript 与机制审计；不改 numbers、MDX 出处、其他步。一个新 `[d]` 提交。
+- **1）Step 4 右边界随安静累计移动**：删掉预先固定在第 1 句 3.35 s 的右括号。播放头走过讲话结束 2.90 s 后，橙色安静条从 2.90 s 随 `clock` 一起变长，第 1 句右边界跟播放头一起往后长；累计满 `cutterSilenceCut = 450 ms` 时右边界锁在 3.35 s 并加方框。顺序改成「先讲话、再累计安静、到 450 ms 合上」，第 2 句的 3.40–7.85 s 括号等右边界合上后才出现。桌面与手机同一套 `cue1RightMs`／`quietBuiltMs`／`cue1Closed`／`cue2Open` 推导。
+- **2）Step 5 左边界由提前量算出**：第 2 句不再一开始就画 3.40–7.85 s。先在 3.70 s 讲话起点立一条虚线锚点，蓝色块从这条锚点向左扩；相位 1 扩一半（150 ms），相位 2 扩满 300 ms，左沿落在 3.40 s，CUE 2 括号这时才出现。旧「starts early」标签改成逐相 `150 ms／300 ms` 与 `extending／lead-in`。明确区分「找到停顿（右边界）」与「加预滚（左边界）」。
+- **3）文案同步**：英中 ARIA 与双语 deep Step 4／5 的图上说明改为「安静累计关闭右边界、预滚从讲话起点左扩 300 ms」，不再说「小橙框标出固定 450 ms 区间」「小蓝框标出提前量」。caption 与 MDX 出处未改。
+- **4）审计加证**：机制审计新增 `data-role="cue1-end"`／`"cue2-start"` 读取；n=4 改为按 `clock` 采样（时钟步不走相位），要求右边界至少 3 个位置、锁在桌面 308／手机 128.875 px、安静条到满宽 36／15 px；n=5 改查 `cue2-start` 左沿移动（324→312）加播放头扫动。Step 6 扫描检查与两个负控保留。
+- **审计结果**：`STEPS=4,5` 机制审计六组合（en/zh 桌面、zh-390 × direct/previous）**0 failures**；Step 4 `cueEndXs` 覆盖 40…308（手机 …129）、`quietMaxW=36`（手机 15）；Step 5 `phases=[0..3]`、`cue2-start` 左沿 324→312、`fgX` 四位置。
+- **中间相几何**：自写 DOM 探针在 Step 4 时钟扫动的 14 个采样点、Step 5 四个相位，en/zh 桌面与 zh-390 均 **无文字重叠、无出界**。
+- **硬门（最终树）**：`npx astro build --config .bot/out/astro-d.mjs` **100 页**（共享 node_modules 的 `.vite` 被其他线占用，用独立 cacheDir 配置，不碰共享缓存）；`BOOK=voxt ONLY=10 npm run transcript -- http://localhost:4892/learning-sglang` **11 步、0 flags**；`BOOK=voxt ONLY=10 npm run mobile` 与 `BOOK=voxt ONLY=10 STEP=4/5 LANG=zh npm run mobile` 在 360／390／430 px **no layout breaks**；`BOOK=voxt ONLY=10 STEP=4/5 npm run readability` 各 **0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 10` **ok（11 步）**；`BASE=… BOOK=voxt ONLY=10 node scripts/zh-check.mjs` **all clear**；`git diff --check` 通过；`transcript/README.md` churn 已还原。
+- **证据边界与剩余**：本模型无图像输入，未目检 PNG；视觉 R4／R6 留给主人与协调复审。未跑真实 Voxt、模型、语音服务、CI、辅助技术、儿童冷读或全站回归。**Voxt-88 不自行关闭，留协调复审；下一单元按 direction 修 Voxt-89，随后 93→94，再回 Voxt-80→83。**
+- **复看与提交**：自起 4892 dev server 收尾停止。复看前 `npx astro dev --port 4892 --config .bot/out/astro-d.mjs`，打开 `http://localhost:4892/learning-sglang/voxt/ch/file-transcription/?step=4`（`?step=5` 看预滚）。组件、双语 deep、生成 transcript、机制审计与报告同批提交 `[d] Grow the Voxt cue edge with the quiet and derive the preroll (Voxt-88)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-88：Step 4 的第 1 句右边界改为随 `clock` 累计的安静一起往后长、满 450 ms 锁在 3.35 s，第 2 句括号合上后才出现；Step 5 的第 2 句左边界改为从 3.70 s 讲话锚点向左扩 300 ms（相位 150→300 ms）落在 3.40 s，区分「找到停顿」与「加预滚」。英中 ARIA 与 deep 同步。机制审计 n=4 改按时钟采样右边界（桌面锁 308、手机 128.875、安静满宽 36／15），n=5 查左沿 324→312，六组合 0 failures；中间相 DOM 探针无重叠无出界。build 100 页、transcript 0 flags、mobile／readability／deep／zh 全过。PNG 未目检，Voxt-88 留协调复审，下一项 Voxt-89。

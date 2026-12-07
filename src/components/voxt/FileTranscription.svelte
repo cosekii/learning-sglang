@@ -82,11 +82,11 @@
     en: 'The command sends one JSON request line and 256000 PCM bytes to the running Voxt through a local socket named transcribe.sock. The command writes the PCM while it reads replies, and the app cuts and recognizes the stream as it arrives, so one reply for each finished piece of speech can come back before the last PCM byte.',
     zh: '命令把一行 JSON 请求和 256000 字节 PCM，通过名为 transcribe.sock 的本机 socket 送给运行中的 Voxt。命令一边写 PCM 一边读回复，应用边收边切句、识别，所以最后一块 PCM 还没传完，就可能已经有句子回来。',
   }, {
-    en: 'The cutter looks at 10 ms slices, a different, smaller unit than the 100 ms audio frames of chapter 3. 450 ms of quiet ends a cue. The cue keeps that quiet at its end.',
-    zh: '切句器每 10 ms 看一小片，比第 3 章 100 ms 的音频帧更小。安静满 450 ms 结束一句。这句末尾的安静也一起留下。',
+    en: 'The cutter looks at 10 ms slices, a different, smaller unit than the 100 ms audio frames of chapter 3. After cue one\'s speech ends, its right edge grows with the quiet that accumulates; once 450 ms has built up, the edge closes at 3.35 seconds. That quiet stays with the cue, and cue two opens at 3.40 seconds.',
+    zh: '切句器每 10 ms 看一小片，比第 3 章 100 ms 的音频帧更小。第 1 句讲话结束后，右边随累计的安静一点点往后长；累计满 450 ms，就在 3.35 秒合上。这段安静跟着句子留下，第 2 句从 3.40 秒开始。',
   }, {
-    en: 'A new cue starts 300 ms before its first speech frame, so the first consonant is not lost. Cue two starts at 3.40 seconds while its speech starts at 3.70.',
-    zh: '新的一句在第一个讲话帧前 300 ms 开始，这样第一个辅音不会被切掉。第 2 句从 3.40 秒开始，而讲话从 3.70 秒开始。',
+    en: 'A new cue starts 300 ms before its first speech frame, so the first consonant is not lost. Cue two\'s left edge is drawn by extending 300 ms back from its speech at 3.70 seconds, which lands at 3.40 seconds.',
+    zh: '新的一句在第一个讲话帧前 300 ms 开始，这样第一个辅音不会被切掉。第 2 句的左边界，是从 3.70 秒的讲话往回扩 300 ms 得到的，落在 3.40 秒。',
   }, {
     en: 'A constructed nine-second stretch never pauses for 450 ms. At seven seconds the cutter searches the last second for the quietest 100 ms and reports the cut at 6.51 seconds. The rest is 2.49 seconds and becomes the next cue.',
     zh: '构造的九秒连续讲话没有 450 ms 的停顿。到七秒时，切句器在最后 1 秒里找最安静的 100 ms，报告切点在 6.51 秒。剩下 2.49 秒，成为下一句。',
@@ -124,7 +124,6 @@
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   });
-  const quietNow = $derived(clock >= 2900 && clock <= 3350);
   // Mechanism values make an animated step change an object the reader can point
   // at, not just reveal new lines: the send bar fills, the answer count climbs, and
   // the write status advances. Each value is a pure function of the phase.
@@ -259,6 +258,17 @@
     return { left: bl, rms: br };
   });
   const tieNow = $derived(candLeft === 6460 && bestOf.left === 6450);
+  // Step 4 grows cue 1's right edge with the quiet and closes it once 450 ms has built
+  // up; step 5 derives cue 2's left edge by extending 300 ms back from its speech.
+  const cue1EndMs = VOXT_TRANSCRIBE_CUE_ENDS_MS[0];
+  const speechEnd0Ms = VOXT_TRANSCRIBE_SPEECH_ENDS_MS[0];
+  const cue1RightMs = $derived(Math.min(clock, cue1EndMs));
+  const quietBuiltMs = $derived(Math.max(0, Math.min(clock - speechEnd0Ms, VOXT_CUTTER_SILENCE_MS)));
+  const cue1Closed = $derived(clock >= cue1EndMs);
+  const cue2Open = $derived(clock >= VOXT_TRANSCRIBE_CUE_STARTS_MS[1]);
+  const prerollFrac = $derived([0, 0.5, 1, 1][Math.min(phase, 3)]);
+  const secX = (ms: number) => 40 + (ms / 1000) * 80;
+  const secXPhone = (ms: number) => 20 + (ms / 1000) * 32.5;
 </script>
 
 <figure class="viz" data-animation-step={step in STEP_PHASES ? step : undefined} data-animation-phase={step in STEP_PHASES ? phase : undefined} data-animation-final-phase={step in STEP_PHASES ? STEP_PHASES[step] - 1 : undefined}>
@@ -532,14 +542,16 @@
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('A PAUSE ENDS A CUE', '停顿结束一句')}</text>
         <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('cue = one stretch of speech sent to the model', '一句 = 送去模型的一段讲话')}</text>
         {#if !phone}
-          <text x="174" y="84" text-anchor="middle" class="label">{t('CUE 1', '第 1 句')} 0.00–{sec(VOXT_TRANSCRIBE_CUE_ENDS_MS[0])} s</text>
-          <text x="490" y="84" text-anchor="middle" class="label">{t('CUE 2', '第 2 句')} {sec(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])}–{sec(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} s</text>
-          <line x1="40" y1="96" x2="308" y2="96" stroke="var(--accent)" stroke-width="2" />
+          <text x="174" y="84" text-anchor="middle" class="label">{t('CUE 1', '第 1 句')}{cue1Closed ? ` 0.00–${sec(cue1EndMs)} s` : ''}</text>
+          <line x1="40" y1="96" x2={secX(cue1RightMs)} y2="96" stroke="var(--accent)" stroke-width="2" />
           <line x1="40" y1="90" x2="40" y2="102" stroke="var(--accent)" stroke-width="2" />
-          <line x1="308" y1="90" x2="308" y2="102" stroke="var(--accent)" stroke-width="2" />
-          <line x1="312" y1="96" x2="668" y2="96" stroke="var(--accent)" stroke-width="2" />
-          <line x1="312" y1="90" x2="312" y2="102" stroke="var(--accent)" stroke-width="2" />
-          <line x1="668" y1="90" x2="668" y2="102" stroke="var(--accent)" stroke-width="2" />
+          <line data-role="cue1-end" x1={secX(cue1RightMs)} y1="90" x2={secX(cue1RightMs)} y2="102" stroke="var(--accent)" stroke-width="2" />
+          {#if cue2Open}
+            <text x="490" y="84" text-anchor="middle" class="label">{t('CUE 2', '第 2 句')} {sec(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])}–{sec(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} s</text>
+            <line x1={secX(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])} y1="96" x2={secX(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} y2="96" stroke="var(--accent)" stroke-width="2" />
+            <line x1={secX(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])} y1="90" x2={secX(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])} y2="102" stroke="var(--accent)" stroke-width="2" />
+            <line x1={secX(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} y1="90" x2={secX(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} y2="102" stroke="var(--accent)" stroke-width="2" />
+          {/if}
           {#each Array.from({ length: 160 }, (_, i) => i) as i}
             {@const time = i / 20}
             {@const speech = (time <= VOXT_TRANSCRIBE_SPEECH_ENDS_MS[0] / 1000) || (time >= VOXT_TRANSCRIBE_SPEECH_STARTS_MS[1] / 1000 && time <= VOXT_TRANSCRIBE_SPEECH_ENDS_MS[1] / 1000)}
@@ -547,12 +559,16 @@
             <line x1={40 + i * 4} y1={150 - height / 2} x2={40 + i * 4} y2={150 + height / 2}
               stroke={speech ? 'var(--accent)' : 'var(--line)'} stroke-width="3" stroke-linecap="round" />
           {/each}
-          <line x1={40 + clock / 8000 * 636} y1="128" x2={40 + clock / 8000 * 636} y2="172" stroke="var(--fg)" stroke-width="2" />
-          <circle cx={40 + clock / 8000 * 636} cy="124" r="4" fill="var(--fg)" />
-          <rect x="272" y="182" width="36" height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
-          {#if quietNow}<rect x="272" y="182" width="36" height="12" fill="none" stroke="var(--fg)" stroke-width="2" />{/if}
-          <text x="290" y="214" text-anchor="middle" class="detail amber">{sec(VOXT_TRANSCRIBE_SPEECH_ENDS_MS[0])}–{sec(VOXT_TRANSCRIBE_CUE_ENDS_MS[0])} s</text>
-          <text x="290" y="232" text-anchor="middle" class="detail">{t(`${VOXT_CUTTER_SILENCE_MS} ms quiet ends cue 1`, `${VOXT_CUTTER_SILENCE_MS} ms 安静结束第 1 句`)}</text>
+          <line x1={secX(clock)} y1="128" x2={secX(clock)} y2="172" stroke="var(--fg)" stroke-width="2" />
+          <circle cx={secX(clock)} cy="124" r="4" fill="var(--fg)" />
+          {#if clock >= speechEnd0Ms}
+            <rect data-role="quiet-build" x={secX(speechEnd0Ms)} y="182" width={Math.max(0, secX(cue1RightMs) - secX(speechEnd0Ms))} height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+          {/if}
+          {#if cue1Closed}
+            <rect x={secX(speechEnd0Ms)} y="182" width={secX(cue1EndMs) - secX(speechEnd0Ms)} height="12" fill="none" stroke="var(--fg)" stroke-width="2" />
+          {/if}
+          <text x="290" y="214" text-anchor="middle" class="detail amber">{t(`quiet ${Math.round(quietBuiltMs)} / ${VOXT_CUTTER_SILENCE_MS} ms`, `安静 ${Math.round(quietBuiltMs)} / ${VOXT_CUTTER_SILENCE_MS} ms`)}</text>
+          <text x="290" y="232" text-anchor="middle" class="detail">{cue1Closed ? t(`${VOXT_CUTTER_SILENCE_MS} ms closes cue 1 at ${sec(cue1EndMs)} s`, `${VOXT_CUTTER_SILENCE_MS} ms 安静在第 ${sec(cue1EndMs)} 秒结束第 1 句`) : t('quiet is still building', '安静还在累计')}</text>
           <text x="40" y="270" class="pt">·</text>
           <text x="50" y="270" class="detail">{t(`the cutter looks at ${VOXT_CUTTER_FRAME_MS} ms slices`, `切句器每 ${VOXT_CUTTER_FRAME_MS} ms 看一小片`)}</text>
           <text x="40" y="294" class="pt">·</text>
@@ -560,14 +576,18 @@
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Constructed 8-second example; quiet parts depend on the sound.', '构造的 8 秒例子；安静段由实际声音决定。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
         {:else}
-          <text x="65" y="82" text-anchor="middle" class="label">{t('CUE 1', '第 1 句')}</text>
-          <text x="222" y="82" text-anchor="middle" class="label">{t('CUE 2', '第 2 句')}</text>
-          <line x1="20" y1="94" x2="129" y2="94" stroke="var(--accent)" stroke-width="2" />
+          <text x="65" y="82" text-anchor="middle" class="label">{t('CUE 1', '第 1 句')}{cue1Closed ? t(' · closed', ' · 已结束') : ''}</text>
+          {#if cue2Open}
+            <text x="222" y="82" text-anchor="middle" class="label">{t('CUE 2', '第 2 句')}</text>
+          {/if}
+          <line x1="20" y1="94" x2={secXPhone(cue1RightMs)} y2="94" stroke="var(--accent)" stroke-width="2" />
           <line x1="20" y1="88" x2="20" y2="100" stroke="var(--accent)" stroke-width="2" />
-          <line x1="129" y1="88" x2="129" y2="100" stroke="var(--accent)" stroke-width="2" />
-          <line x1="131" y1="94" x2="276" y2="94" stroke="var(--accent)" stroke-width="2" />
-          <line x1="131" y1="88" x2="131" y2="100" stroke="var(--accent)" stroke-width="2" />
-          <line x1="276" y1="88" x2="276" y2="100" stroke="var(--accent)" stroke-width="2" />
+          <line data-role="cue1-end" x1={secXPhone(cue1RightMs)} y1="88" x2={secXPhone(cue1RightMs)} y2="100" stroke="var(--accent)" stroke-width="2" />
+          {#if cue2Open}
+            <line x1={secXPhone(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])} y1="94" x2={secXPhone(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} y2="94" stroke="var(--accent)" stroke-width="2" />
+            <line x1={secXPhone(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])} y1="88" x2={secXPhone(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])} y2="100" stroke="var(--accent)" stroke-width="2" />
+            <line x1={secXPhone(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} y1="88" x2={secXPhone(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} y2="100" stroke="var(--accent)" stroke-width="2" />
+          {/if}
           {#each Array.from({ length: 80 }, (_, i) => i) as i}
             {@const time = i / 10}
             {@const x = 20 + i * 3.25}
@@ -576,14 +596,20 @@
             <line x1={x} y1={150 - height / 2} x2={x} y2={150 + height / 2}
               stroke={speech ? 'var(--accent)' : 'var(--line)'} stroke-width="2.5" stroke-linecap="round" />
           {/each}
-          <line x1={20 + clock / 8000 * 256} y1="132" x2={20 + clock / 8000 * 256} y2="168" stroke="var(--fg)" stroke-width="2" />
-          <circle cx={20 + clock / 8000 * 256} cy="128" r="3.5" fill="var(--fg)" />
-          <rect x="113" y="172" width="14" height="10" fill="var(--gen-soft)" stroke="var(--gen)" />
-          {#if quietNow}<rect x="113" y="172" width="14" height="10" fill="none" stroke="var(--fg)" stroke-width="2" />{/if}
-          <text x="65" y="178" text-anchor="middle" class="detail">0.00–{sec(VOXT_TRANSCRIBE_CUE_ENDS_MS[0])} s</text>
-          <text x="222" y="178" text-anchor="middle" class="detail">{sec(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])}–{sec(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} s</text>
+          <line x1={secXPhone(clock)} y1="132" x2={secXPhone(clock)} y2="168" stroke="var(--fg)" stroke-width="2" />
+          <circle cx={secXPhone(clock)} cy="128" r="3.5" fill="var(--fg)" />
+          {#if clock >= speechEnd0Ms}
+            <rect data-role="quiet-build" x={secXPhone(speechEnd0Ms)} y="172" width={Math.max(0, secXPhone(cue1RightMs) - secXPhone(speechEnd0Ms))} height="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+          {/if}
+          {#if cue1Closed}
+            <rect x={secXPhone(speechEnd0Ms)} y="172" width={secXPhone(cue1EndMs) - secXPhone(speechEnd0Ms)} height="10" fill="none" stroke="var(--fg)" stroke-width="2" />
+          {/if}
+          <text x="65" y="178" text-anchor="middle" class="detail">{cue1Closed ? `0.00–${sec(cue1EndMs)} s` : ''}</text>
+          {#if cue2Open}
+            <text x="222" y="178" text-anchor="middle" class="detail">{sec(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])}–{sec(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} s</text>
+          {/if}
           <text x="30" y="216" class="pt">·</text>
-          <text x="40" y="216" class="detail">{t('2.90–3.35 s: 450 ms quiet ends a cue', '2.90–3.35 秒：450 ms 安静结束一句')}</text>
+          <text x="40" y="216" class="detail">{t(`quiet ${Math.round(quietBuiltMs)} / ${VOXT_CUTTER_SILENCE_MS} ms closes cue 1`, `安静 ${Math.round(quietBuiltMs)} / ${VOXT_CUTTER_SILENCE_MS} ms 结束第 1 句`)}</text>
           <text x="30" y="242" class="pt">·</text>
           <text x="40" y="242" class="detail">{t('10 ms slices', '每片 10 ms')}</text>
           <text x="30" y="268" class="pt">·</text>
@@ -595,15 +621,17 @@
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('A CUE STARTS A LITTLE EARLY', '一句稍微提前开始')}</text>
         <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('so the first consonant is not cut off', '这样第一个辅音不会被切掉')}</text>
         {#if !phone}
-          <text x="174" y="84" text-anchor="middle" class="label">{t('CUE 1', '第 1 句')} 0.00–{sec(VOXT_TRANSCRIBE_CUE_ENDS_MS[0])} s</text>
-          <line x1="40" y1="96" x2="308" y2="96" stroke="var(--accent)" stroke-width="2" />
+          <text x="174" y="84" text-anchor="middle" class="label">{t('CUE 1', '第 1 句')} 0.00–{sec(cue1EndMs)} s</text>
+          <line x1="40" y1="96" x2={secX(cue1EndMs)} y2="96" stroke="var(--accent)" stroke-width="2" />
           <line x1="40" y1="90" x2="40" y2="102" stroke="var(--accent)" stroke-width="2" />
-          <line x1="308" y1="90" x2="308" y2="102" stroke="var(--accent)" stroke-width="2" />
-          {#if phase >= 1}
+          <line x1={secX(cue1EndMs)} y1="90" x2={secX(cue1EndMs)} y2="102" stroke="var(--accent)" stroke-width="2" />
+          <line x1={secX(VOXT_TRANSCRIBE_SPEECH_STARTS_MS[1])} y1="100" x2={secX(VOXT_TRANSCRIBE_SPEECH_STARTS_MS[1])} y2="176" stroke="var(--muted)" stroke-dasharray="3 3" />
+          <text x={secX(VOXT_TRANSCRIBE_SPEECH_STARTS_MS[1])} y="84" text-anchor="middle" class="detail">{t('speech starts 3.70 s', '讲话从 3.70 秒开始')}</text>
+          {#if phase >= 2}
             <text x="490" y="84" text-anchor="middle" class="label">{t('CUE 2', '第 2 句')} {sec(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])}–{sec(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} s</text>
-            <line x1="312" y1="96" x2="668" y2="96" stroke="var(--accent)" stroke-width="2" />
-            <line x1="312" y1="90" x2="312" y2="102" stroke="var(--accent)" stroke-width="2" />
-            <line x1="668" y1="90" x2="668" y2="102" stroke="var(--accent)" stroke-width="2" />
+            <line x1={secX(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])} y1="96" x2={secX(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} y2="96" stroke="var(--accent)" stroke-width="2" />
+            <line x1={secX(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])} y1="90" x2={secX(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])} y2="102" stroke="var(--accent)" stroke-width="2" />
+            <line x1={secX(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} y1="90" x2={secX(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} y2="102" stroke="var(--accent)" stroke-width="2" />
           {/if}
           {#each Array.from({ length: 160 }, (_, i) => i) as i}
             {@const time = i / 20}
@@ -614,10 +642,10 @@
           {/each}
           <line x1={40 + (Math.min(phase, 3) / 3) * 636} y1="116" x2={40 + (Math.min(phase, 3) / 3) * 636} y2="184" stroke="var(--fg)" stroke-width="2" />
           <circle cx={40 + (Math.min(phase, 3) / 3) * 636} cy="112" r="4" fill="var(--fg)" />
-          {#if phase >= 2}
-            <rect x="312" y="182" width="24" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="368" y="214" text-anchor="middle" class="detail">{VOXT_CUTTER_PREROLL_MS} ms</text>
-            <text x="368" y="232" text-anchor="middle" class="detail">{t('starts early', '提前开始')}</text>
+          {#if phase >= 1}
+            <rect data-role="cue2-start" x={secX(VOXT_TRANSCRIBE_SPEECH_STARTS_MS[1]) - prerollFrac * (secX(VOXT_TRANSCRIBE_SPEECH_STARTS_MS[1]) - secX(VOXT_TRANSCRIBE_CUE_STARTS_MS[1]))} y="182" width={prerollFrac * (secX(VOXT_TRANSCRIBE_SPEECH_STARTS_MS[1]) - secX(VOXT_TRANSCRIBE_CUE_STARTS_MS[1]))} height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="368" y="214" text-anchor="middle" class="detail">{Math.round(prerollFrac * VOXT_CUTTER_PREROLL_MS)} ms</text>
+            <text x="368" y="232" text-anchor="middle" class="detail">{prerollFrac < 1 ? t('extending', '还在扩') : t('lead-in', '提前量')}</text>
           {/if}
           {#if phase >= 3}
             <text x="40" y="270" class="pt">·</text>
@@ -629,14 +657,15 @@
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
         {:else}
           <text x="65" y="82" text-anchor="middle" class="label">{t('CUE 1', '第 1 句')}</text>
-          <line x1="20" y1="94" x2="129" y2="94" stroke="var(--accent)" stroke-width="2" />
+          <line x1="20" y1="94" x2={secXPhone(cue1EndMs)} y2="94" stroke="var(--accent)" stroke-width="2" />
           <line x1="20" y1="88" x2="20" y2="100" stroke="var(--accent)" stroke-width="2" />
-          <line x1="129" y1="88" x2="129" y2="100" stroke="var(--accent)" stroke-width="2" />
-          {#if phase >= 1}
+          <line x1={secXPhone(cue1EndMs)} y1="88" x2={secXPhone(cue1EndMs)} y2="100" stroke="var(--accent)" stroke-width="2" />
+          <line x1={secXPhone(VOXT_TRANSCRIBE_SPEECH_STARTS_MS[1])} y1="98" x2={secXPhone(VOXT_TRANSCRIBE_SPEECH_STARTS_MS[1])} y2="176" stroke="var(--muted)" stroke-dasharray="3 3" />
+          {#if phase >= 2}
             <text x="222" y="82" text-anchor="middle" class="label">{t('CUE 2', '第 2 句')}</text>
-            <line x1="131" y1="94" x2="276" y2="94" stroke="var(--accent)" stroke-width="2" />
-            <line x1="131" y1="88" x2="131" y2="100" stroke="var(--accent)" stroke-width="2" />
-            <line x1="276" y1="88" x2="276" y2="100" stroke="var(--accent)" stroke-width="2" />
+            <line x1={secXPhone(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])} y1="94" x2={secXPhone(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} y2="94" stroke="var(--accent)" stroke-width="2" />
+            <line x1={secXPhone(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])} y1="88" x2={secXPhone(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])} y2="100" stroke="var(--accent)" stroke-width="2" />
+            <line x1={secXPhone(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} y1="88" x2={secXPhone(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} y2="100" stroke="var(--accent)" stroke-width="2" />
           {/if}
           {#each Array.from({ length: 80 }, (_, i) => i) as i}
             {@const time = i / 10}
@@ -648,10 +677,10 @@
           {/each}
           <line x1={20 + (Math.min(phase, 3) / 3) * 256} y1="126" x2={20 + (Math.min(phase, 3) / 3) * 256} y2="176" stroke="var(--fg)" stroke-width="2" />
           <circle cx={20 + (Math.min(phase, 3) / 3) * 256} cy="122" r="3.5" fill="var(--fg)" />
-          {#if phase >= 2}
-            <rect x="131" y="182" width="10" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="216" text-anchor="middle" class="detail">{VOXT_CUTTER_PREROLL_MS} ms</text>
-            <text x="150" y="234" text-anchor="middle" class="detail">{t('starts early', '提前开始')}</text>
+          {#if phase >= 1}
+            <rect data-role="cue2-start" x={secXPhone(VOXT_TRANSCRIBE_SPEECH_STARTS_MS[1]) - prerollFrac * (secXPhone(VOXT_TRANSCRIBE_SPEECH_STARTS_MS[1]) - secXPhone(VOXT_TRANSCRIBE_CUE_STARTS_MS[1]))} y="182" width={prerollFrac * (secXPhone(VOXT_TRANSCRIBE_SPEECH_STARTS_MS[1]) - secXPhone(VOXT_TRANSCRIBE_CUE_STARTS_MS[1]))} height="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="150" y="216" text-anchor="middle" class="detail">{Math.round(prerollFrac * VOXT_CUTTER_PREROLL_MS)} ms</text>
+            <text x="150" y="234" text-anchor="middle" class="detail">{prerollFrac < 1 ? t('extending', '还在扩') : t('lead-in', '提前量')}</text>
           {/if}
           {#if phase >= 3}
             <text x="30" y="270" class="pt">·</text>
