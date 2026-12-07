@@ -30,7 +30,7 @@ try {
     await page.goto(PAGE);
     await page.evaluate(`localStorage.setItem('lang', '${view.lang}'); localStorage.setItem('deep', '0')`);
     await page.goto(PAGE);
-    for (const phase of [5, 8]) {
+    for (const phase of [1, 5, 8]) {
       await waitFor(page, `document.querySelector('.viz')?.getAttribute('data-animation-phase') === '${phase}'`, `${view.lang} ${view.name} phase ${phase}`);
       await sleep(400);
       const id = `${view.lang}-${view.name}-p${phase}`;
@@ -42,7 +42,7 @@ try {
         const svg = root.querySelector('svg');
         const visible = (el) => {
           const r = el.getBoundingClientRect();
-          if (!r.width || !r.height) return false;
+          if (!r.width && !r.height) return false;
           for (let node = el; node instanceof SVGElement; node = node.parentElement) {
             const style = getComputedStyle(node);
             if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
@@ -57,9 +57,21 @@ try {
           check(getComputedStyle(frame).stroke === 'rgb(28, 27, 25)', 'phase 5 frame stroke is --fg, not none');
           check(getComputedStyle(frame).strokeWidth === '2px', 'phase 5 frame is highlighted at 2px');
         }
+        const introColors = [
+          ['limit', svg.querySelector('[data-intro="limit"]'), 'stroke'],
+          ['total', svg.querySelector('[data-intro="total"]'), 'stroke'],
+          ['endpoint', svg.querySelector('[data-intro="endpoint"]'), 'fill'],
+        ];
+        if (${phase === 1 || !view.mobile}) for (const [name, el, property] of introColors) {
+          check(el && visible(el), name + ' is visible');
+          if (!el) continue;
+          const color = getComputedStyle(el)[property];
+          check(color === 'rgb(28, 27, 25)', name + ' computed ' + property + ' is --fg');
+          check(color !== 'rgb(0, 0, 0)', name + ' does not fall back to black');
+        }
         const stageText = [...svg.querySelectorAll('text')].filter(visible).map((el) => el.textContent).join(' | ');
         check(!/head/i.test(stageText), 'stage has no unexplained head term');
-        check(stageText.includes(${JSON.stringify(view.lang === 'zh' ? '一组 k、v 列' : 'K/V COLUMN GROUP')}), 'stage explains the narrowed example as a k/v column group');
+        if (${phase >= 5}) check(stageText.includes(${JSON.stringify(view.lang === 'zh' ? '一组 k、v 列' : 'K/V COLUMN GROUP')}), 'stage explains the narrowed example as a k/v column group');
         if (${phase === 8}) for (const needle of ['TOKEN 101', '+ k101,v101', '151b', '75% + 25%']) check(stageText.includes(needle), 'final retains ' + needle);
         const bounds = svg.getBoundingClientRect();
         const boxes = [];

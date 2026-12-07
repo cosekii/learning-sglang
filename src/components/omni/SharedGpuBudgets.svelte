@@ -379,12 +379,12 @@
         <text x={phone ? 29 : 34} y={phone ? 120 : 140} class="tag">{CAPACITY_CARD_GIB}-GiB card · {fractionPct(CAPACITY_FAIL_FRACTION)}% + {CAPACITY_RESERVE_GIB} GiB {t('reserve', '预留')}</text>
         <text data-intro="declaration" x={phone ? 29 : 34} y={phone ? 142 : 166} class="mono strong">{phase >= 1 ? `${CAPACITY_FAIL_FRACTION.toFixed(2)} × ${CAPACITY_CARD_GIB} + ${CAPACITY_RESERVE_GIB} = ${CAPACITY_FAIL_DECLARED_GIB} GiB` : t('declared = fraction × card + reserve', '申报 = 比例 × 整卡 + 预留')}</text>
         <line data-intro="track" x1={introBarX} y1={phone ? 164 : 134} x2={introEndX} y2={phone ? 164 : 134} stroke="var(--faint)" stroke-width="3" />
-        <line data-intro="limit" x1={introLimitX} y1={phone ? 150 : 116} x2={introLimitX} y2={phone ? 184 : 154} stroke="var(--text)" stroke-width="2" stroke-dasharray="4 3" />
+        <line data-intro="limit" x1={introLimitX} y1={phone ? 150 : 116} x2={introLimitX} y2={phone ? 184 : 154} stroke="var(--fg)" stroke-width="2" stroke-dasharray="4 3" />
         <text x={introLimitX} y={phone ? 200 : 174} text-anchor="middle" class="tag">{CAPACITY_CARD_GIB} GiB</text>
         <text x={introBarX} y={phone ? 200 : 174} text-anchor="middle" class="tag">0</text>
         <g opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
-          <line data-intro="total" x1={introBarX} y1={phone ? 164 : 134} x2={introEndX} y2={phone ? 164 : 134} stroke="var(--text)" stroke-width="3" />
-          <circle cx={introEndX} cy={phone ? 164 : 134} r="5" fill="var(--text)" />
+          <line data-intro="total" x1={introBarX} y1={phone ? 164 : 134} x2={introEndX} y2={phone ? 164 : 134} stroke="var(--fg)" stroke-width="3" />
+          <circle data-intro="endpoint" cx={introEndX} cy={phone ? 164 : 134} r="5" fill="var(--fg)" />
           <text x={introEndX} y={phone ? 152 : 120} text-anchor="end" class="mono strong">{CAPACITY_FAIL_DECLARED_GIB} GiB</text>
           <text x={introEndX} y={phone ? 184 : 194} text-anchor="end" class="tag strong">{CAPACITY_FAIL_OVERFLOW_GIB} GiB {t('over', '超出')}</text>
         </g>

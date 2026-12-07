@@ -1,3 +1,16 @@
+## 2026-12-06 18:43 PST · lane k1 · Omni Chapter 7 Step 1 颜色变量跟进收尾
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `23149114`，工作树干净；本目录仍保留 direction 指出的 Step 1 三处 `var(--text)`。本轮只收尾这一个 Omni-110 跟进单元，不改 Step 2／6 的同类遗留，不返工 Omni-101～110 的已推内容，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。Omni-110 保持开放，关闭 finding **0**。
+- **教程改动**：`SharedGpuBudgets.svelte` 的 80 GiB limit、92 GiB total 和端点圆点改用已定义的 `var(--fg)`；端点补 `data-intro="endpoint"` 供 DOM 断言。只改计算色，不改 caption、舞台文字、数字、相位或几何。Step 2／6 与 AuK 的 `var(--text)` 留待各自单元。
+- **可重跑断言**：`omni110-followup-audit.mjs` 新增 phase 1，在英中桌面和 390 px 上都检查 limit／total／端点的可见性、computed `stroke`／`fill = rgb(28, 27, 25)` 和非黑色负控；桌面 phase 5／8 也保留这三项断言。探针最初把水平／垂直线的零高／零宽误判为不可见，改为只排除宽高同时为零后重跑。最终 **16 状态、696 assertions、`failures=[]`**，最低 **10.45766129032258 CSS px**。
+- **独立 reviewer**：专用 `pstack-reviewer` 因既有模型配置 `Model not found` 未运行，改用 general 只读 reviewer，结论 **scoped GO、remaining must-fix 0、sequential 文本冷读未答问题 0**。reviewer 独立复测四种视口的 **12 个元素组合**均为 `rgb(28, 27, 25)`；恢复旧 `var(--text)` 后，两条线计算色为 `none`、端点为黑色，对应断言全部失败。
+- **硬门（最终教程树）**：`npm run build` **101 页**通过；Chapter 7 transcript 连续两次均为 **7 步、0 flags**，SHA-256 均为 `8d714db4e8b295b176cef4287642f35b21efc6c8dc4d6821d4a015e3569c8b3d`；Step 1 readability **0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 07`、正确 BASE 的 zh-check、英文章级和中文 Step 1 的 360／390／430 px mobile、`git diff --check` 全过。生成器造成的 `transcript/README.md` 无关 Voxt churn 已恢复，未跑全站回归。
+- **边界、剩余与复看**：本轮是 paint-only 跟进，不重打 Omni-110 分数。代表图 `.bot/out/omni110-followup-audit/en-desktop-p1.png`、`zh-desktop-p8.png`、`en-phone390-p1.png`、`zh-phone390-p8.png` 已生成；当前模型读取 PNG 返回无图像输入，主线程与 reviewer 均未目检，不声称视觉通过。未运行真实 SGLang-Omni、模型、GPU、CI、辅助技术或实际儿童冷读。**下一新单元按 direction 回 Omni-73 尚无未审修复的最老来源缺口，再接 Omni-91～100。** 原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 在本目录安装，package 文件未变。自起 **4783** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4783`，打开 `http://localhost:4783/learning-sglang/omni/ch/07-shared-gpu-budgets/?step=1`。组件、审计脚本和本报告同批提交 `[k1] Fix Step 1 budget marker colours`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k1 收尾 Omni Chapter 7 Step 1 的 Omni-110 颜色跟进，limit、total 和端点改用已定义的 `--fg`，Step 2／6 不扩做。general reviewer scoped GO、must-fix 0、顺序冷读洞 0，并验证旧值会触发全部颜色断言。build 101 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过；审计 16 状态、696 assertions、0 failures。PNG 无图像输入，视觉冷读未做；Omni-110 不自行关闭，下一项回 Omni-73 最老来源缺口。
+
+---
+
 ## 2026-12-06 18:20 PST · lane k2 · 停用未完成的 ML 35 并复核 ML-79／80
 
 - **范围与纠偏**：开始 HEAD 与 `origin/tutorials` 均为 `a1019c86`，工作树干净。上一轮违反 direction 的「不要继续扩写 ML 35 或另开新章」，并把只有一步的章标为 ready。本轮按主人要求只停用该章，不新增步、不改其素材、不碰其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。`docs/plan-ml-sys.md` 和 Ch.35 文件保持原样且不再作为 ready 内容交付。
