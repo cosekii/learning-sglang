@@ -1,3 +1,18 @@
+## 2026-12-07 06:51 PST · lane k2 · ML 16 Step 8 五项跟进：命令、颜色与白话边界
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `9e541221`，工作树干净。按用户点名的五项跟进修改，不重写 Step 8，不改固定指南 URL 和触发语义，不处理下一单元或 `.bot/memory/`。协调 finding 新增／关闭 **0／0**。
+- **命令与颜色**：中英 caption 改为 `/tag-and-rerun-ci starts CI on the current commit`，不再让读者误以为任意授权评论都会启动当前提交。图例改为 `Orange = trigger state or action`，覆盖 NO LABEL 的等待状态和 COMMENT 的触发操作；手机新增短颜色说明，桌面与手机审计均断言图例存在且文本正确。
+- **白话与资源边界**：删除唯一的 `green`，改为 `A passed ≠ B passed`。台上写明 `label = a named PR switch`、authorized user 是指南允许启动 CI 的人，以及 CI 机器有限、只有受信任的贡献者能启动。手机保留同义短句。双语 deep 同步解释颜色和资源边界。
+- **结构与编号**：PUSH A→B 的重复 `body2Zh` 已删除，审计在源码层断言只剩一个；`docs/ideas.md` 的 Z25 原六问和非代码贡献由 Steps 8–9 改为 **9–10**。
+- **独立复核**：general 只读 reviewer 对五项逐项检查，终审 **GO、remaining must-fix 0**，R1–R6 **12/12**、原十二项 **24/24**。该结论仍是作者材料，不是协调 verdict；不重打其他步。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **105 页**通过；Chapter 16 transcript 连续两次均为 **10 步、0 flags**，SHA-256 均为 `8c384e3a8deb553bbcb0afe71b6a88eabe2f8e448ce972465c3e4d5e16c153fc`；全章 readability **10 步、0 机械问题**；`deep-check 16`、`zh-check 16`、英文章级与中文 Step 8 的 360／390／430 px mobile、`git diff --check` 全过。生成器造成的其他 Voxt draft README 变动已还原。未跑全站回归。
+- **矩阵与证据**：`.bot/out/ml16-ci-trigger-audit.mjs` 最终 **40 舞台状态＋8 drawer 状态、`failures=[]`**，新增 caption 命令、图例、白话定义、有限 CI、无 `green`、重复键和 Z25 编号断言，保留文字与卡框相交检查。最低舞台与 drawer-open 字号均 **10.899717514124294 CSS px**，手机控件底边最高 **842.96875 < 844 px**。脚本 SHA-256 `2ccd224d33a16673ac7829a62a839b7a78342bafeccea0047d2271ab14f0b33e`，报告 SHA-256 `2d97beef11d81d4637b3c9e9bb2d0f3f9b39d842d2b69fa373e8733deca44903`。代表图 `.bot/out/ml16-ci-trigger-audit/zh-390-direct-p3.png` 已生成但未目检；未运行真实 CI、实际儿童冷读或主人最终视觉验收。
+- **环境与提交**：自起 **4812** dev server（PID `25648`）已停止，本轮浏览器均已关闭，`pgrep -P 1` 无 PPID-1 headless Chrome。复看前运行 `npx astro dev --background --port 4812 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4812/learning-sglang/ml-sys/ch/16-engineering-practice/?step=8`。组件、双语 deep、Z25、生成 transcript、评分卡、定向审计和本报告同批提交 `[k2] Clarify the ML 16 CI trigger step`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 完成 ML 16 Step 8 五项跟进：caption 点名 `/tag-and-rerun-ci`，图例覆盖触发状态与操作，手机补颜色说明，白话定义 label／受信任的人／有限 CI 机器，并清理重复键和 Z25 编号。general reviewer GO，易读 12/12、原十二项 24/24；build 105 页、transcript 双跑同 SHA、readability／deep-check／zh-check／定向 mobile 全过。矩阵 40 舞台＋8 drawer 状态零失败，最低 10.900 CSS px。截图在 `.bot/out/ml16-ci-trigger-audit/`，PNG 未目检。
+
+---
+
 ## 2026-12-07 06:34 PST · lane k2 · ML 16 新增 Step 8：CI 检查当前提交
 
 - **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `9e854fb0`，工作树干净。逐项用 `git merge-base --is-ancestor <sha> origin/tutorials` 复核当前 **36 个开放 ML P0/P1**：ML-68～74／77～80／103／105／106／108～129 的修复提交全部已推送，包括本轮前的 ML-128／129，故没有最老尚无已推未审修复的开放项。按 direction 的 fallback 取下一 substantive ML 单元；避开另一 k2 树正在写的 ML 15，保持 ML 35 `ready:false`，不返工 ML 14 Step 9，不修改 `.bot/memory/`。

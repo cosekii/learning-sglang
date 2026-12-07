@@ -196,9 +196,10 @@ Sources: [zero-to-sglang Part IV Chapter 3: SGLang PR Workflow](https://zero-to-
 
 ### On the stage
 
-- The first orange card has no `run-ci` label, so CI waits. The pinned guide requires that label before CI starts.
-- The second orange card shows an authorized user commenting `/tag-and-rerun-ci`. This command adds the label and runs CI on the PR head visible when the comment is posted.
+- The first orange card has no `run-ci` label. A label is a named switch on the PR, and CI waits without it. The pinned guide requires that label before CI starts.
+- The second orange card shows a trusted person commenting `/tag-and-rerun-ci`. This is someone the guide allows to start CI. CI machines are limited, so only top and trusted contributors may trigger them. The command adds the label and runs CI on the PR head visible when the comment is posted.
 - The blue card changes the same PR from commit A to commit B. Checks on A do not validate B, so the next run targets B.
+- Orange marks the trigger state or action; blue marks commit evidence. The compact phone stage keeps a short color key.
 - The formula area separates `/tag-run-ci-label` from `/tag-and-rerun-ci`: the first adds only the label and affects future commits, while the second also starts the current commit.
 - The footnote pins these commands to one guide revision. Starting CI is not evidence that it finished or passed.
 

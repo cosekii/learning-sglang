@@ -225,34 +225,34 @@
       ],
     },
   }, {
-    caption: 'An authorized comment starts CI on the current commit. A new push needs fresh checks.',
-    captionZh: '有权限的评论让 CI 检查当前提交。新 push 要在新的提交上重查。',
+    caption: '/tag-and-rerun-ci starts CI on the current commit. A new push needs fresh checks.',
+    captionZh: '/tag-and-rerun-ci 让 CI 检查当前提交。新 push 要在新的提交上重查。',
     title: 'Start CI on the current commit', titleZh: '让 CI 检查当前提交',
     subtitle: 'run-ci = the label CI needs · head = the PR commit visible now', subtitleZh: 'run-ci = CI 需要的标签 · head = 现在看到的 PR 提交',
     foot: 'Guide pinned at 50ed4c; starting CI does not prove it passed.', footZh: '指南固定在 50ed4c；启动 CI 不等于 CI 通过。',
-    legend: 'Orange = the trigger action · blue = commit evidence · red = current', legendZh: '橙 = 触发操作 · 蓝 = 提交证据 · 红 = 当前',
+    legend: 'Orange = trigger state or action · blue = commit evidence · red = current', legendZh: '橙 = 触发状态或操作 · 蓝 = 提交证据 · 红 = 当前',
     nodes: [
       { title: 'NO LABEL', titleZh: '没有标签', result: 'CI waits', resultZh: 'CI 等待', body: 'run-ci required', bodyZh: '需要 run-ci', body2: 'no checks started yet', body2Zh: '还没有启动检查', tone: 'orange' },
-      { title: 'COMMENT', titleZh: '评论', result: '/tag-and-rerun-ci', resultZh: '/tag-and-rerun-ci', body: 'authorized user', bodyZh: '有权限的人', body2: 'add label + run this head', body2Zh: '加标签并检查这个 head', tone: 'orange' },
-      { title: 'PUSH A → B', titleZh: '从 A 推到 B', result: 'new checks', resultZh: '重新检查', body: "A's green ≠ B's green", bodyZh: 'A 通过不等于 B 通过', body2Zh: '在 B 上重跑', body2: 'rerun on B', body2Zh: '在 B 上重跑', tone: 'blue' },
+      { title: 'COMMENT', titleZh: '评论', result: '/tag-and-rerun-ci', resultZh: '/tag-and-rerun-ci', body: 'trusted person', bodyZh: '指南信任的人', body2: 'label + run this head', body2Zh: '加标签并检查这个 head', tone: 'orange' },
+      { title: 'PUSH A → B', titleZh: '从 A 推到 B', result: 'new checks', resultZh: '重新检查', body: 'A passed ≠ B passed', bodyZh: 'A 通过不等于 B 通过', body2: 'rerun on B', body2Zh: '在 B 上重跑', tone: 'blue' },
     ],
     formulas: [
-      { en: 'without run-ci, CI does not start (pinned guide)', zh: '没有 run-ci，CI 不启动（固定指南）' },
+      { en: 'label = a named PR switch · authorized user = someone the guide lets start CI', zh: 'label = PR 上的命名开关 · 有权限的人 = 指南允许启动 CI 的人' },
       { en: '/tag-run-ci-label = label only; only future commits trigger CI', zh: '/tag-run-ci-label = 只加标签；只有未来提交会触发 CI' },
       { en: '/tag-and-rerun-ci = add run-ci + run CI on the commit visible now', zh: '/tag-and-rerun-ci = 加 run-ci，并检查现在看到的提交' },
-      { en: "head A's checks belong to A, not B · push B, then rerun on B", zh: 'A 的检查只属于 A，不属于 B；推到 B 后在 B 上重跑' },
+      { en: 'CI machines are limited, so only trusted contributors start them · checks on A ≠ checks on B', zh: 'CI 机器有限，只有受信任的贡献者能启动 · A 的检查 ≠ B 的检查' },
       { en: 'next: six answers for your own PR', zh: '下一步：答清自己 PR 的六个问题' },
     ],
     mobile: {
       title: 'Start CI on this commit', titleZh: '检查当前提交',
       subtitle: 'run-ci = label · head = current commit', subtitleZh: 'run-ci = 必需标签 · head = 当前 PR 提交',
       foot: 'Pinned guide; started ≠ passed.', footZh: '固定指南；启动 ≠ 通过。',
-      legend: 'Orange = action · blue = new head', legendZh: '橙 = 操作 · 蓝 = 新提交',
+      legend: 'Orange = state/action · blue = evidence', legendZh: '橙 = 状态或操作 · 蓝 = 证据',
       formulas: [
         { en: 'no run-ci → CI waits', zh: '没有 run-ci → CI 等待' },
-        { en: '/tag-and-rerun-ci = label + this head', zh: '/tag-and-rerun-ci = 标签 + 当前提交' },
-        { en: '/tag-run-ci-label = future commits only', zh: '/tag-run-ci-label = 只影响未来提交' },
-        { en: 'push B → rerun B · next: six answers', zh: '推到 B → 在 B 上重跑 · 下一步：六问' },
+        { en: 'label = PR switch · authorized = trusted person', zh: 'label = PR 开关 · 有权限 = 指南信任的人' },
+        { en: '/tag-run-ci-label = future only · /tag-and-rerun-ci = this head', zh: '/tag-run-ci-label = 未来提交 · /tag-and-rerun-ci = 当前提交' },
+        { en: 'limited CI machines · push B → rerun B · next: six answers', zh: 'CI 机器有限 · 推到 B → 在 B 上重跑 · 下一步：六问' },
       ],
     },
   }, {
@@ -401,9 +401,10 @@
           </g>
         {/each}
         <text x="150" y="228" text-anchor="middle" class="small">{t('/tag-run-ci-label = label only', '/tag-run-ci-label = 只加标签')}</text>
-        <text x="150" y="248" text-anchor="middle" class="small">{t('label-only reaches future commits', '只加标签只影响未来提交')}</text>
-        <text x="150" y="272" text-anchor="middle" class="small">{t('push B → rerun B', '推到 B → 在 B 上重跑')}</text>
-        <text x="150" y="299" text-anchor="middle" class="small">{t('Next: six answers for your own PR', '下一步：答清自己 PR 的六个问题')}</text>
+        <text x="150" y="246" text-anchor="middle" class="small">{t('label = PR switch · label-only → future', 'label = PR 开关 · 只加标签只影响未来')}</text>
+        <text x="150" y="264" text-anchor="middle" class="small">{t('limited CI machines · push B → rerun B', 'CI 机器有限 · 推到 B → 在 B 上重跑')}</text>
+        <text x="150" y="282" text-anchor="middle" class="small">{t('Next: six answers for your own PR', '下一步：答清自己 PR 的六个问题')}</text>
+        <text data-legend="ci" x="150" y="300" text-anchor="middle" class="small">{t(cur.mobile?.legend ?? cur.legend, cur.mobile?.legendZh ?? cur.legendZh)}</text>
       {:else if phone}
         {#each cur.nodes as node, i}
           {@const y = start + i * phoneStride}
@@ -432,7 +433,7 @@
           </g>
         {/each}
         {#each cur.formulas as line, i}<text x="360" y={formulaStart + i * 29} text-anchor="middle" class={i === 0 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>{/each}
-        <text x="360" y={H - 55} text-anchor="middle" class="small">{t(cur.legend, cur.legendZh)}</text>
+        <text data-legend={step === 7 ? 'ci' : undefined} x="360" y={H - 55} text-anchor="middle" class="small">{t(cur.legend, cur.legendZh)}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobile?.foot ?? cur.foot, cur.mobile?.footZh ?? cur.footZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

@@ -1,5 +1,5 @@
 // ML 16 Step 8: CI trigger sequence, geometry, color and deep-drawer audit.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
@@ -11,6 +11,11 @@ const deepStates = [];
 const failures = [];
 mkdirSync(out, { recursive: true });
 const check = (condition, message) => { if (!condition) failures.push(message); };
+const componentSource = readFileSync('src/components/ml-sys/EngineeringPractice.svelte', 'utf8');
+const pushCard = componentSource.match(/\{ title: 'PUSH A → B'[\s\S]*?tone: 'blue' \}/)?.[0] || '';
+check((pushCard.match(/body2Zh:/g) || []).length === 1, 'PUSH card must have exactly one body2Zh key');
+const ideasSource = readFileSync('docs/ideas.md', 'utf8');
+check(ideasSource.includes('Steps 9–10 保留原作者六问和非代码贡献'), 'Z25 keeps the shifted checklist step numbers');
 
 const inspect = `(() => {
   const root = document.querySelector('.viz');
@@ -66,6 +71,7 @@ const inspect = `(() => {
     captionClipped: caption ? caption.scrollHeight > caption.clientHeight + 1 : true,
     texts: texts.map((el) => el.textContent.trim().replace(/ +/g, ' ')),
     cards,
+    legends: [...svg.querySelectorAll('[data-legend]')].filter((el) => opacity(el) >= 0.9).map((el) => el.textContent.trim().replace(/ +/g, ' ')),
     minFont: sizes.length ? Math.min(...sizes.map((item) => item.size)) : 0,
     minFontText: sizes.sort((a, b) => a.size - b.size)[0]?.text || '',
     blueFills: fills('--accent-soft'),
@@ -119,6 +125,8 @@ try {
       if (state.missing) continue;
       check(state.step === 8 && state.phase === phase && state.finalPhase === 3 && state.counter === '08 / 10', `${name}: wrong identity`);
       check(state.aria.includes(state.caption) && !state.captionClipped, `${name}: ARIA or caption failed`);
+      check(state.caption.includes('/tag-and-rerun-ci'), `${name}: caption does not name the trigger command`);
+      check(state.legends.length === 1 && state.legends[0].includes(combo.lang === 'zh' ? '状态或操作' : 'trigger state or action'), `${name}: missing trigger-state/action legend ${JSON.stringify(state.legends)}`);
       check(state.minFont >= 10, `${name}: minimum font ${state.minFont} on ${state.minFontText}`);
       check(!state.overlaps.length && !state.overflow.length && !state.shapeCrossings.length && !state.pageOverflow, `${name}: geometry failed ${JSON.stringify({ overlaps: state.overlaps, overflow: state.overflow, shapeCrossings: state.shapeCrossings })}`);
       check(state.blueFills.every((fill) => fill !== 'rgb(0, 0, 0)') && state.orangeFills.every((fill) => fill !== 'rgb(0, 0, 0)'), `${name}: unresolved black fill`);
@@ -129,6 +137,9 @@ try {
       if (phase >= 2) check(joinedCards.includes(combo.lang === 'zh' ? '从 A 推到 B' : 'PUSH A') && joinedCards.includes(combo.lang === 'zh' ? '在 B 上重跑' : 'rerun on B'), `${name}: missing new-commit recheck`);
       const joined = state.texts.join(' ');
       for (const marker of ['run-ci', combo.lang === 'zh' ? '当前提交' : 'current commit']) check(joined.includes(marker), `${name}: missing ${marker}`);
+      check(joined.includes(combo.name.endsWith('desktop') ? (combo.lang === 'zh' ? 'label = PR 上的命名开关' : 'label = a named PR switch') : (combo.lang === 'zh' ? 'label = PR 开关' : 'label = PR switch')), `${name}: missing plain label definition`);
+      check(joined.includes(combo.lang === 'zh' ? 'CI 机器有限' : 'CI machines are limited'), `${name}: missing limited-CI boundary`);
+      if (combo.lang === 'en') check(!joined.includes('green'), `${name}: unexplained green wording remains`);
       if (combo.name.startsWith('zh-') && combo.name !== 'zh-desktop') {
         check(state.captionTop >= state.svgBottom - 1, `${name}: caption starts inside the SVG`);
         check(state.controlsBottom <= state.viewportHeight + 1, `${name}: input, caption and controls do not fit one reading context ${JSON.stringify({ svgBottom: state.svgBottom, captionTop: state.captionTop, controlsBottom: state.controlsBottom, viewportHeight: state.viewportHeight })}`);
@@ -171,6 +182,7 @@ try {
     check(state.stageMinFont >= 10, `${name}: drawer-open stage font ${state.stageMinFont} on ${state.stageMinFontText}`);
     check(state.guideHref.includes('docs_new/docs/developer_guide/contribution_guide.mdx'), `${name}: wrong pinned guide URL ${state.guideHref}`);
     check(!state.text.includes('non-draft') && !state.text.includes('非草稿'), `${name}: stale non-draft claim remains`);
+    check(state.text.includes(lang === 'zh' ? '状态或操作' : 'trigger state or action'), `${name}: deep color key mismatch`);
     for (const marker of ['/tag-and-rerun-ci', '/tag-run-ci-label', '50ed4c', lang === 'zh' ? '第 9 步' : 'Step 9']) check(state.text.includes(marker), `${name}: missing deep marker ${marker}`);
     writeFileSync(join(out, `${name}.png`), await page.screenshot());
     await page.press('Escape');
