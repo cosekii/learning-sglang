@@ -55,11 +55,11 @@ With the door open, how does a script say which entries it wants?
 
 ## Step 3 · Say which entries
 
-> **In one line:** A range includes its start and excludes its end, rows come oldest first, and the command refuses to run without `--day` or `--since`.
+> **In one line:** A range includes its start and excludes its end, rows come oldest first, and an export refuses to run without `--day` or `--since`; `status` needs neither.
 
 ### On the stage
 
-- No range: the command refuses with exit 2; there is no all-entries default.
+- No range for an export: it refuses with exit 2; `status` needs no range.
 - `--since 2026-11-01 --until 2026-11-08` covers Nov 1 through 7 and returns 2 rows; the end tick is dashed because Nov 8 is not included.
 - `--day 2026-11-08` covers 00:00 to the next 00:00 and returns 1 row.
 - Three finished entries: Nov 1 09:14 Mail transcribe, Nov 4 11:02 Slack translate, Nov 8 14:37 Notes rewrite; oldest first.
@@ -76,7 +76,7 @@ With the door open, how does a script say which entries it wants?
 
 ### In code
 
-`historyRange` turns the flags into a half-open `[from, to)` pair: `--day` is parsed in local time and the end is the next local midnight, which keeps 23- and 25-hour days right; `--since`/`--until` accept RFC 3339 or a date meaning local midnight; `--day` cannot be combined with either (`Voxt/history_cli.go:116-147`). No range is a usage error with exit 2 (`history_cli.go:88-91,149-156`). The request carries the bounds as Unix milliseconds, the kind and the `--as` name (`Voxt/internal/historyapi/server.go:43-49`), and the server maps them to `HistoryQuery.After`/`Before` (`server.go:179-195`). `Walk` sets `Finished: true, Oldest: true` and pages by the last row, so a concurrent cleanup cannot make it skip one (`Voxt/internal/historyapi/row.go:56-75`). `status` counts finished entries and asks for the oldest one (`server.go:198-219`); `keep_days` is `DefaultKeepDays = 90` unless the user changed it, and 0 means no age cleanup (`Voxt/internal/settings/history.go:27-45`).
+`historyRange` turns the flags into a half-open `[from, to)` pair: `--day` is parsed in local time and the end is the next local midnight, which keeps 23- and 25-hour days right; `--since`/`--until` accept RFC 3339 or a date meaning local midnight; `--day` cannot be combined with either (`Voxt/history_cli.go:116-147`). No range for an export is a usage error with exit 2; `status` takes no range (`history_cli.go:52-75,88-91,149-156`). The request carries the bounds as Unix milliseconds, the kind and the `--as` name (`Voxt/internal/historyapi/server.go:43-49`), and the server maps them to `HistoryQuery.After`/`Before` (`server.go:179-195`). `Walk` sets `Finished: true, Oldest: true` and pages by the last row, so a concurrent cleanup cannot make it skip one (`Voxt/internal/historyapi/row.go:56-75`). `status` counts finished entries and asks for the oldest one (`server.go:198-219`); `keep_days` is `DefaultKeepDays = 90` unless the user changed it, and 0 means no age cleanup (`Voxt/internal/settings/history.go:27-45`).
 
 ### Not on the stage
 
@@ -118,13 +118,13 @@ The script has its rows. What does the read leave behind?
 
 ## Step 5 · Each export leaves a record
 
-> **In one line:** Each export or status request through the socket writes a log line with the time, op, row count and program name; a first-seen name raises a notice, and the log holds no history text.
+> **In one line:** Each accepted export or status request through the socket writes a log line with the time, op, row count and program name; a first-seen name raises a notice, and the log holds no history text.
 
 ### On the stage
 
 - A script exports with `--as daily-obsidian`, the name it gives itself.
 - The app answers one connection at a time and reads finished entries 500 at a time; the row goes back on stdout.
-- The log line: at 07:00, export, 1 row, program `daily-obsidian`.
+- The log line: at 07:00, export, 1 row, program `daily-obsidian`. A request with an unknown op or kind is rejected before any log line.
 - A new name raises a notice: "daily-obsidian read the history"; the read list lives in Settings → Privacy.
 - Names are best effort and can be forged.
 - The read opens no database, leaves Voxt windows alone, and any one write may take 30 seconds.
@@ -140,7 +140,7 @@ The script has its rows. What does the read leave behind?
 
 ### In code
 
-The server answers one connection at a time (`Voxt/internal/historyapi/server.go:98-140`), sets a 30-second deadline for each line it writes (`server.go:21-23,160-176`), and pages with `PageSize = 500` (`Voxt/internal/historyapi/row.go:16-19`). After a request it calls `Audit` with `{At, Op, Count, Program, As}`, where `Program` comes from the process tree and `As` is cleaned to one line of at most 64 runes (`server.go:28-29,142-170`; `cleanName` at `:230-240`). `historyAudit` stores the read log as a JSON document, keeps the newest entries and seen names, and posts a notice when the name is new (`Voxt/history_access_controller.go:175-200`). The log's `Read` type has no text field (`server.go:62-68`), and the docs say the app log holds no history text. The command opens no database and does not touch windows: it only talks to the socket (`Voxt/history_cli.go:1-8`).
+The server answers one connection at a time (`Voxt/internal/historyapi/server.go:98-140`), sets a 30-second deadline for each line it writes (`server.go:21-23,160-176`), and pages with `PageSize = 500` (`Voxt/internal/historyapi/row.go:16-19`). After a request whose op and kind are valid it calls `Audit` with `{At, Op, Count, Program, As}`, where `Program` comes from the process tree and `As` is cleaned to one line of at most 64 runes (`server.go:28-29,142-170`; `cleanName` at `:230-240`). `historyAudit` stores the read log as a JSON document, keeps the newest entries and seen names, and posts a notice when the name is new (`Voxt/history_access_controller.go:175-200`). The log's `Read` type has no text field (`server.go:62-68`), and the docs say the app log holds no history text. The command opens no database and does not touch windows: it only talks to the socket (`Voxt/history_cli.go:1-8`).
 
 ### Not on the stage
 

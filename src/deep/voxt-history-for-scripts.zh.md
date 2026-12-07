@@ -55,11 +55,11 @@ socket 是有记录的那条路。开关不保护什么？
 
 ## Step 3 · 说要哪些记录
 
-> **一句话：** 范围算开始、不算结束，记录从最老的开始；不给 `--day` 或 `--since`，命令直接拒绝。
+> **一句话：** 范围算开始、不算结束，记录从最老的开始；export 不给 `--day` 或 `--since` 就拒绝，status 两个都不用。
 
 ### 图上是什么
 
-- 没给范围：命令以 2 退出；没有「全部」默认。
+- export 没给范围：以 2 退出；status 不用范围。
 - `--since 2026-11-01 --until 2026-11-08` 覆盖 11 月 1 日到 7 日，返回 2 条；末端刻度是虚线，因为不含 11 月 8 日。
 - `--day 2026-11-08` 从 00:00 到第二天 00:00，返回 1 条。
 - 三条做完的记录：11-01 09:14 Mail transcribe、11-04 11:02 Slack translate、11-08 14:37 Notes rewrite；最老的在前。
@@ -76,7 +76,7 @@ socket 是有记录的那条路。开关不保护什么？
 
 ### 代码里
 
-`historyRange` 把参数变成半开区间 `[from, to)`：`--day` 按本地时区解析，结束是下一个本地零点，所以 23 和 25 小时的日子也对；`--since`／`--until` 收 RFC 3339，或收一个日期当本地零点；`--day` 不能和它们同时用（`Voxt/history_cli.go:116-147`）。没给范围是用法错误，退出 2（`history_cli.go:88-91,149-156`）。请求把边界写成 Unix 毫秒，带上 kind 和 `--as` 名字（`Voxt/internal/historyapi/server.go:43-49`），服务器把它们映射成 `HistoryQuery.After`／`Before`（`server.go:179-195`）。`Walk` 设 `Finished: true, Oldest: true`，并按最后一行翻页，所以同时发生的清理不会让它漏掉一条（`Voxt/internal/historyapi/row.go:56-75`）。`status` 数做完的记录并取最老一条（`server.go:198-219`）；`keep_days` 默认是 `DefaultKeepDays = 90`，除非用户改了，0 表示不按时间清理（`Voxt/internal/settings/history.go:27-45`）。
+`historyRange` 把参数变成半开区间 `[from, to)`：`--day` 按本地时区解析，结束是下一个本地零点，所以 23 和 25 小时的日子也对；`--since`／`--until` 收 RFC 3339，或收一个日期当本地零点；`--day` 不能和它们同时用（`Voxt/history_cli.go:116-147`）。export 没给范围是用法错误，退出 2；status 不收范围（`history_cli.go:52-75,88-91,149-156`）。请求把边界写成 Unix 毫秒，带上 kind 和 `--as` 名字（`Voxt/internal/historyapi/server.go:43-49`），服务器把它们映射成 `HistoryQuery.After`／`Before`（`server.go:179-195`）。`Walk` 设 `Finished: true, Oldest: true`，并按最后一行翻页，所以同时发生的清理不会让它漏掉一条（`Voxt/internal/historyapi/row.go:56-75`）。`status` 数做完的记录并取最老一条（`server.go:198-219`）；`keep_days` 默认是 `DefaultKeepDays = 90`，除非用户改了，0 表示不按时间清理（`Voxt/internal/settings/history.go:27-45`）。
 
 ### 图上没画的
 
@@ -118,13 +118,13 @@ socket 是有记录的那条路。开关不保护什么？
 
 ## Step 5 · 每次导出都记录
 
-> **一句话：** 每次 export 或 status 经这根 socket 都写一行记录：时间、操作、行数、程序名；第一次见的名字发通知，记录里没有历史文字。
+> **一句话：** 每次被接受的 export 或 status 经这根 socket 都写一行记录：时间、操作、行数、程序名；第一次见的名字发通知，记录里没有历史文字。
 
 ### 图上是什么
 
 - 一个脚本用 `--as daily-obsidian` 导出，这是它给自己的名字。
 - 应用一次答一个连接，每次读 500 条做完的记录；那条记录从 stdout 送回去。
-- 记录行：07:00、export、1 条、程序 `daily-obsidian`。
+- 记录行：07:00、export、1 条、程序 `daily-obsidian`。op 或 kind 不认识的请求在写记录之前就被拒绝。
 - 新名字发通知：「daily-obsidian 读了历史」；读过的程序列在设置 → 隐私。
 - 名字只是尽力识别，可以伪造。
 - 这次读不打开数据库，不动 Voxt 窗口，任何一次写最多 30 秒。
@@ -140,7 +140,7 @@ socket 是有记录的那条路。开关不保护什么？
 
 ### 代码里
 
-服务器一次答一个连接（`Voxt/internal/historyapi/server.go:98-140`），写每一行都设 30 秒截止（`server.go:21-23,160-176`），翻页用 `PageSize = 500`（`Voxt/internal/historyapi/row.go:16-19`）。处理完一个请求，它调用 `Audit`，传入 `{At, Op, Count, Program, As}`；`Program` 来自进程树，`As` 被清成一行、最多 64 个字（`server.go:28-29,142-170`；`cleanName` 在 `:230-240`）。`historyAudit` 把读记录存成 JSON 文档，保留最新的记录和见过的名字，名字第一次见时发通知（`Voxt/history_access_controller.go:175-200`）。读记录的 `Read` 类型没有文字字段（`server.go:62-68`），文档也说应用日志里没有历史文字。命令不打开数据库、不碰窗口，只和 socket 说话（`Voxt/history_cli.go:1-8`）。
+服务器一次答一个连接（`Voxt/internal/historyapi/server.go:98-140`），写每一行都设 30 秒截止（`server.go:21-23,160-176`），翻页用 `PageSize = 500`（`Voxt/internal/historyapi/row.go:16-19`）。处理完一个 op 和 kind 都合法的请求，它调用 `Audit`，传入 `{At, Op, Count, Program, As}`；`Program` 来自进程树，`As` 被清成一行、最多 64 个字（`server.go:28-29,142-170`；`cleanName` 在 `:230-240`）。`historyAudit` 把读记录存成 JSON 文档，保留最新的记录和见过的名字，名字第一次见时发通知（`Voxt/history_access_controller.go:175-200`）。读记录的 `Read` 类型没有文字字段（`server.go:62-68`），文档也说应用日志里没有历史文字。命令不打开数据库、不碰窗口，只和 socket 说话（`Voxt/history_cli.go:1-8`）。
 
 ### 图上没画的
 

@@ -1,0 +1,293 @@
+// Scripts reading the history (Voxt Ch. 33): mechanism state, layout, and the deep drawer.
+// Views: English desktop, Chinese desktop, Chinese 390 phone. Entries: ?step=N and previous→ArrowRight.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { launch, sleep } from '../../scripts/lib/browser.mjs';
+
+const base = (process.env.BASE || 'http://127.0.0.1:4388/learning-sglang').replace(/\/$/, '');
+const out = '.bot/out/history-for-scripts-audit';
+mkdirSync(out, { recursive: true });
+const chapter = `${base}/voxt/ch/history-for-scripts/`;
+const FINAL = { 1: 3, 2: 4, 3: 4, 4: 4, 5: 4 };
+const views = [
+  { name: 'en-1440', lang: 'en', width: 1440, height: 900 },
+  { name: 'zh-1440', lang: 'zh', width: 1440, height: 900 },
+  { name: 'zh-390', lang: 'zh', width: 390, height: 844, mobile: true },
+];
+const entries = ['direct', 'previous'];
+
+const readState = `(() => {
+  const root = document.querySelector('.viz');
+  const svg = root?.querySelector('svg');
+  if (!root || !svg) return { missing: true };
+  const vb = svg.viewBox.baseVal;
+  const visible = (el) => {
+    if (!el.textContent.trim() || el.closest('foreignObject')) return false;
+    for (let node = el; node && node !== svg; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) < 0.01) return false;
+    }
+    return el.getBoundingClientRect().width > 0;
+  };
+  const texts = [...svg.querySelectorAll('text')].filter(visible).filter((el) => !el.classList.contains('loops'));
+  const boxes = texts.map((el) => {
+    const b = el.getBBox();
+    return { txt: el.textContent.trim().slice(0, 80), l: b.x, t: b.y, r: b.x + b.width, b: b.y + b.height };
+  });
+  const outside = boxes.filter((b) => b.l < -0.5 || b.r > vb.width + 0.5 || b.t < -0.5 || b.b > vb.height + 0.5);
+  const overlaps = [];
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const w = Math.min(boxes[i].r, boxes[j].r) - Math.max(boxes[i].l, boxes[j].l);
+    const h = Math.min(boxes[i].b, boxes[j].b) - Math.max(boxes[i].t, boxes[j].t);
+    if (w > 0.4 && h > 0.4) overlaps.push({ a: boxes[i].txt, b: boxes[j].txt, w: +w.toFixed(2), h: +h.toFixed(2) });
+  }
+  const attr = (sel, name) => svg.querySelector(sel)?.getAttribute(name) ?? null;
+  const jsonCard = svg.querySelector('[data-json]');
+  let jsonKeys = null, jsonOk = false, shownKeys = null, shownOk = false, jsonEqual = false;
+  if (jsonCard) {
+    const hidden = jsonCard.getAttribute('data-json');
+    const shown = [...svg.querySelectorAll('[data-json-line]')].map((el) => el.textContent).join('');
+    try { jsonKeys = Object.keys(JSON.parse(hidden)); jsonOk = true; } catch {}
+    try { shownKeys = Object.keys(JSON.parse(shown)); shownOk = true; } catch {}
+    try { jsonEqual = JSON.stringify(JSON.parse(hidden)) === JSON.stringify(JSON.parse(shown)); } catch {}
+  }
+  let minFont = Infinity;
+  for (const el of texts) {
+    const ctm = el.getScreenCTM();
+    if (!ctm) continue;
+    minFont = Math.min(minFont, parseFloat(getComputedStyle(el).fontSize) * Math.hypot(ctm.b, ctm.d));
+  }
+  return {
+    step: Number(root.getAttribute('data-animation-step')),
+    phase: Number(root.getAttribute('data-animation-phase')),
+    final: Number(root.getAttribute('data-animation-final-phase')),
+    lang: document.documentElement.dataset.lang,
+    counter: (document.querySelector('.counter')?.textContent ?? '').replace(/\\s+/g, ' ').trim(),
+    lines: boxes.map((b) => b.txt), boxes, outside, overlaps,
+    gate: attr('[data-gate]', 'data-gate'),
+    socket: attr('[data-socket]', 'data-socket'),
+    command: attr('[data-command]', 'data-command'),
+    direct: attr('[data-direct]', 'data-direct'),
+    other: attr('[data-other]', 'data-other'),
+    bracket: attr('[data-bracket]', 'data-bracket'),
+    status: attr('[data-status]', 'data-status'),
+    format: attr('[data-format]', 'data-format'),
+    log: attr('[data-log]', 'data-log'),
+    notice: attr('[data-notice]', 'data-notice'),
+    jsonl: svg.textContent.includes('{"id":') || svg.textContent.includes('{"kind":"rewrite"'),
+    md: svg.textContent.includes('## 2026-11-08'),
+    jsonKeys, jsonOk, shownKeys, shownOk, jsonEqual,
+    minFont: Number.isFinite(minFont) ? minFont : null,
+  };
+})()`;
+
+function mechanismFail(step, phase, st) {
+  const out = [];
+  const has = (s) => st.lines.some((l) => l.includes(s));
+  if (step === 1) {
+    const wantGate = phase >= 1 ? 'on' : 'off';
+    if (st.gate !== wantGate) out.push(`gate ${st.gate} != ${wantGate}`);
+    const wantSocket = phase >= 2 ? 'present' : 'none';
+    if (phase >= 2 ? st.socket !== 'present' : st.socket !== null) out.push(`socket at ${phase}: ${st.socket}`);
+    const wantCommand = phase >= 3 ? 'rows' : 'exit3';
+    if (st.command !== wantCommand) out.push(`command ${st.command} != ${wantCommand}`);
+    if (phase >= 3 && !has('reads 1 row') && !has('读到 1 条')) out.push('rows text missing');
+    if (phase < 3 && !has('exit 3') && !has('退出 3')) out.push('exit 3 missing');
+  }
+  if (step === 2) {
+    const wantDirect = phase >= 2 ? 'read' : 'idle';
+    if (st.direct !== wantDirect) out.push(`direct ${st.direct} != ${wantDirect}`);
+    const wantOther = phase >= 3 ? 'blocked' : 'idle';
+    if (st.other !== wantOther) out.push(`other ${st.other} != ${wantOther}`);
+    if (phase >= 2 && !has('not logged') && !has('不留记录')) out.push('not logged missing');
+    if (phase >= 3 && !has('no network port') && !has('没有网络端口')) out.push('no network missing');
+    const boundary = has('visible door') || has('看得见的门');
+    if (phase >= 4 && !boundary) out.push('boundary summary missing');
+    if (phase < 4 && boundary) out.push('boundary summary early');
+    if (has('a log line') || has('记一行')) out.push('documented-door logging contradicts the off state');
+    if (!has('non-sandboxed') && !has('非沙盒')) out.push('non-sandboxed qualifier missing');
+  }
+  if (step === 3) {
+    if (!has('status needs no range') && !has('status 不用范围')) out.push('status no-range scope missing');
+    if (has('command needs --day') || has('命令必须给')) out.push('range requirement overgeneralized');
+    if (phase === 0 && st.bracket) out.push('a bracket before any range');
+    if (phase >= 1 && !st.lines.some((l) => l.includes('--since 2026-11-01'))) out.push('since bracket missing');
+    if (phase >= 3 && !st.lines.some((l) => l.includes('--day 2026-11-08'))) out.push('day bracket missing');
+    if (phase >= 2 && !has('2 rows') && !has('2 条')) out.push('2 rows missing');
+    if (phase >= 3 && !has('1 row') && !has('1 条')) out.push('1 row missing');
+    const wantStatus = phase >= 4 ? 'shown' : null;
+    if (st.status !== wantStatus) out.push(`status ${st.status} != ${wantStatus}`);
+  }
+  if (step === 4) {
+    const wantFormat = phase >= 2 ? 'md' : phase >= 1 ? 'jsonl' : 'none';
+    if (st.format !== wantFormat) out.push(`format ${st.format} != ${wantFormat}`);
+    if (!st.jsonl) out.push('jsonl object missing');
+    if (!st.md) out.push('markdown row missing');
+    for (const k of ['id', 'created_at', 'kind', 'text', 'heard']) {
+      if (!(st.jsonKeys || []).includes(k)) out.push(`json missing ${k}`);
+      if (!(st.shownKeys || []).includes(k)) out.push(`displayed json missing ${k}`);
+    }
+    if (!st.jsonOk) out.push('json does not parse');
+    if (!st.shownOk) out.push('displayed json does not parse');
+    if (!st.jsonEqual) out.push('visible json differs from data-json');
+    if (has('same fields') || has('同样的字段')) out.push('markdown claims the full field set');
+    const projection = (has('same entry') && has('time, app')) || (has('同一条记录') && has('只留时间'));
+    if (phase >= 2 && !projection) out.push('markdown projection note missing');
+    if (phase >= 4 && !has('finished only') && !has('只列做完')) out.push('finished-only note missing');
+    if (phase >= 2 && !has('embedded newline') && !has('文字里的换行')) out.push('newline wording missing');
+    if (has('wraps with two spaces') || has('换行时缩进')) out.push('markdown wrapping claim is inaccurate');
+  }
+  if (step === 5) {
+    const wantLog = phase >= 3 ? 'written' : null;
+    if (phase >= 3 ? st.log !== 'written' : st.log !== null) out.push(`log at ${phase}: ${st.log}`);
+    const wantNotice = phase >= 4 ? 'sent' : null;
+    if (phase >= 4 ? st.notice !== 'sent' : st.notice !== null) out.push(`notice at ${phase}: ${st.notice}`);
+    if (!has('500')) out.push('500 page size missing');
+    if (!has('30')) out.push('30 s missing');
+    if (phase >= 3 && !has('ACCEPTED') && !has('被接受')) out.push('accepted-request scope missing');
+  }
+  return out;
+}
+
+const browser = await launch({ width: 1440, height: 900 });
+const runs = [];
+const drawers = [];
+try {
+  for (const view of views) {
+    for (const entry of entries) {
+      for (let n = 1; n <= 5; n++) {
+        if (n === 1 && entry === 'previous') continue;
+        const page = await browser.tab({ width: view.width, height: view.height, mobile: !!view.mobile });
+        await page.goto(chapter);
+        await page.evaluate(`localStorage.setItem('lang', '${view.lang}')`);
+        if (entry === 'direct') await page.goto(`${chapter}?step=${n}`);
+        else { await page.goto(`${chapter}?step=${n - 1}`); await sleep(500); await page.press('ArrowRight'); }
+        await sleep(300);
+        const states = [];
+        let last = -1;
+        const deadline = Date.now() + 14000;
+        while (Date.now() < deadline) {
+          let st = await page.evaluate(readState);
+          if (st.missing) break;
+          if (st.phase !== last) {
+            last = st.phase;
+            await sleep(300);
+            st = await page.evaluate(readState);
+            if (!states.some((s) => s.phase === st.phase)) {
+              states.push(st);
+              if (st.phase === 0 || st.phase === FINAL[n]) writeFileSync(`${out}/${view.name}-${entry}-s${n}-p${st.phase}.png`, await page.screenshot());
+              if (st.phase === FINAL[n]) break;
+            }
+          }
+          await sleep(60);
+        }
+        await page.close();
+        const fails = [];
+        if (states.length !== FINAL[n] + 1) fails.push(`saw ${states.length} phases, want ${FINAL[n] + 1}`);
+        for (const st of states) {
+          if (st.step !== n - 1) fails.push(`p${st.phase}: step ${st.step} != ${n - 1}`);
+          if (st.final !== FINAL[n]) fails.push(`p${st.phase}: final ${st.final}`);
+          const cm = st.counter.match(/^(\d+)\s*\/\s*(\d+)$/);
+          if (!cm || Number(cm[1]) !== n) fails.push(`p${st.phase}: counter ${st.counter}`);
+          if (view.lang === 'zh' && !/[\u4e00-\u9fff]/.test(st.lines.join(''))) fails.push(`p${st.phase}: not Chinese`);
+          fails.push(...mechanismFail(n, st.phase, st).map((f) => `p${st.phase}: ${f}`));
+          if (st.outside.length) fails.push(`p${st.phase}: text outside ${JSON.stringify(st.outside)}`);
+          if (st.overlaps.length) fails.push(`p${st.phase}: overlap ${JSON.stringify(st.overlaps)}`);
+        }
+        runs.push({ view: view.name, entry, step: n, phases: states.map((s) => s.phase), fails });
+      }
+    }
+  }
+} finally {
+  await browser.close();
+}
+
+const drawerViews = [
+  { name: 'en-1440', lang: 'en', width: 1440, height: 900 },
+  { name: 'zh-1440', lang: 'zh', width: 1440, height: 900 },
+  { name: 'en-430', lang: 'en', width: 430, height: 844, mobile: true },
+  { name: 'zh-430', lang: 'zh', width: 430, height: 844, mobile: true },
+  { name: 'en-390', lang: 'en', width: 390, height: 844, mobile: true },
+  { name: 'zh-390', lang: 'zh', width: 390, height: 844, mobile: true },
+  { name: 'en-360', lang: 'en', width: 360, height: 800, mobile: true },
+  { name: 'zh-360', lang: 'zh', width: 360, height: 800, mobile: true },
+];
+const browser2 = await launch({ width: 1440, height: 900 });
+try {
+  for (const view of drawerViews) {
+    for (let n = 1; n <= 5; n++) {
+      const page = await browser2.tab({ width: view.width, height: view.height, mobile: !!view.mobile });
+      await page.goto(chapter);
+      await page.evaluate(`localStorage.setItem('lang', '${view.lang}')`);
+      await page.goto(`${chapter}?step=${n}`);
+      await sleep(500);
+      const already = await page.evaluate(`document.querySelector('button.deep')?.getAttribute('aria-expanded')`);
+      if (already !== 'true') await page.evaluate(`document.querySelector('button.deep')?.click()`);
+      await sleep(400);
+      const dr = await page.evaluate(`(() => {
+        const body = document.querySelector('.deep-body');
+        const panel = document.querySelector('#deep-panel');
+        const cap = document.querySelector('.caption');
+        const span = cap?.querySelector('span');
+        const lh = cap ? parseFloat(getComputedStyle(cap).lineHeight) : 0;
+        const lines = span && lh ? Math.round(span.getBoundingClientRect().height / lh) : 0;
+        return {
+          expanded: document.querySelector('button.deep')?.getAttribute('aria-expanded'),
+          panel: !!panel,
+          bodyOverflow: body ? body.scrollWidth - body.clientWidth : null,
+          pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          captionLines: lines,
+          focusInside: !!panel && panel.contains(document.activeElement),
+        };
+      })()`);
+      await page.press('Escape');
+      await sleep(250);
+      const after = await page.evaluate(`(() => ({
+        expanded: document.querySelector('button.deep')?.getAttribute('aria-expanded'),
+        focusReturned: document.activeElement === document.querySelector('button.deep'),
+      }))()`);
+      await page.close();
+      const fails = [];
+      if (dr.expanded !== 'true') fails.push('drawer not expanded');
+      if (!dr.panel) fails.push('no deep panel');
+      if (dr.bodyOverflow > 1) fails.push(`body overflow ${dr.bodyOverflow}`);
+      if (dr.pageOverflow > 1) fails.push(`page overflow ${dr.pageOverflow}`);
+      if (!view.mobile && dr.captionLines > 3) fails.push(`caption ${dr.captionLines} lines`);
+      if (!dr.focusInside) fails.push('focus not in the panel');
+      if (after.expanded === 'true') fails.push('Escape did not close');
+      if (!after.focusReturned) fails.push('focus did not return to the button');
+      drawers.push({ view: view.name, step: n, ...dr, ...after, fails });
+    }
+  }
+} finally {
+  await browser2.close();
+}
+
+const fullKeys = ['id', 'created_at', 'kind', 'text', 'heard', 'app', 'instruction'];
+const baseState = (over) => ({ gate: 'off', socket: null, command: 'exit3', direct: 'idle', other: 'idle', bracket: null, status: null, format: 'none', log: null, notice: null, jsonl: true, md: true, jsonKeys: fullKeys, jsonOk: true, shownKeys: fullKeys, shownOk: true, jsonEqual: true, lines: [], ...over });
+const negativeControls = {
+  gateEarly: mechanismFail(1, 0, baseState({ gate: 'on' })),
+  socketEarly: mechanismFail(1, 1, baseState({ gate: 'on', socket: 'present' })),
+  directEarly: mechanismFail(2, 1, baseState({ direct: 'read' })),
+  bracketEarly: mechanismFail(3, 0, baseState({ bracket: 'since' })),
+  statusEarly: mechanismFail(3, 3, baseState({ bracket: 'since', status: 'shown' })),
+  logEarly: mechanismFail(5, 2, baseState({ log: 'written' })),
+  noticeEarly: mechanismFail(5, 3, baseState({ log: 'written', notice: 'sent' })),
+  phoneLogging: mechanismFail(2, 2, baseState({ direct: 'read', lines: ['on or off, a log line'] })),
+  missingJsonKey: mechanismFail(4, 0, baseState({ format: 'jsonl', jsonKeys: ['kind', 'text', 'heard'], shownKeys: ['kind', 'text', 'heard'], lines: ['same entry', 'time, app'] })),
+  markdownFullFields: mechanismFail(4, 2, baseState({ format: 'jsonl', lines: ['same row, same fields'] })),
+  markdownNever: mechanismFail(4, 4, baseState({ format: 'jsonl', lines: ['same entry', 'time, app'] })),
+  jsonMismatch: mechanismFail(4, 0, baseState({ jsonEqual: false })),
+  rangeOvergeneralized: mechanismFail(3, 0, baseState({ lines: ['The command needs --day or --since'] })),
+  sandboxOmitted: mechanismFail(2, 2, baseState({ direct: 'read', lines: ['any program running as you'] })),
+  wrapClaim: mechanismFail(4, 2, baseState({ format: 'md', lines: ['a long text wraps with two spaces'] })),
+};
+const controlOk = Object.values(negativeControls).every((v) => v.length > 0);
+
+const failures = [
+  ...runs.flatMap((r) => r.fails.map((f) => `${r.view}/${r.entry}/s${r.step}: ${f}`)),
+  ...drawers.flatMap((d) => d.fails.map((f) => `${d.view}/s${d.step} drawer: ${f}`)),
+];
+if (!controlOk) failures.push('a negative control did not reject its broken state');
+writeFileSync(`${out}/report.json`, JSON.stringify({ runs, drawers, negativeControls, failures }, null, 2));
+console.log(JSON.stringify({ runs: runs.length, drawers: drawers.length, negativeControls, failures }, null, 2));
+if (failures.length) process.exit(1);

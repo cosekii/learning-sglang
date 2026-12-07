@@ -109,4 +109,3 @@ Read it to check wording and numbers across chapters without opening the compone
 | voxt | 31 | [The local model servers](voxt/local-model-servers.md) (draft, pending visual review) | 4 |
 | voxt | 32 | [The model library other apps share](voxt/shared-model-library.md) (draft, pending visual review) | 5 |
 | voxt | 33 | [A door for scripts into the history](voxt/history-for-scripts.md) (draft, pending visual review) | 5 |
-| voxt | 33 | [A door for scripts into the history](voxt/history-for-scripts.md) (draft, pending visual review) | 5 |

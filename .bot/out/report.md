@@ -10514,3 +10514,34 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **清理**：dev server（4388）停止；审计 Chrome 在 `finally` 关闭。
 
 **整改总结（≤5 行）**：按复审修 1–3：Step 3 改成先删文件再写删除条、别的应用下次读到才去认领，并用两张独立路径卡消掉同屏矛盾；把 2.47 GB 统一到 `Qwen3-ASR-1.7B-8bit／a8379a2`，审计用模型名＋commit＋大小三合一断言防混搭；Step 5 状态行由相位派生，终态只显示 `both done`，并明确 500 毫秒超时后可能重叠。机械门重跑全过，审计 135 阶段＋40 抽屉、0 失败、九项负控有效。`ready:false` 不变，视觉 R6 与 #4／#5 仍留给能读图的复审；未跑真实 Voxt／模型／全站回归。
+
+## 2026-12-07 · lane d · 新附录 Ch.33：脚本怎样读历史
+
+- **选单元**：按 `memory/direction.md` lane d 05:24，先核「最老尚无已推未审修复的开放 Voxt 项」：开放项（04／13／15／31／33～40／57～77／79～82／84／85／87／88）逐项都能对到 `origin/tutorials` 祖先上的已推修复，无合格 finding。Ch.25／27／28 与 Ch.31／32 都在等复审，按方向不碰。于是走 fallback 的「下一 substantive Voxt 单元」：新增附录第 33 章 `history-for-scripts`，讲程序怎样通过一个开关、一个 socket 和一条命令读做好的听写。开始 HEAD＝`bbb9e9b3`，工作树干净。
+- **来源**：`sglang-omni origin/main@4c9e486a1d` 的 `Voxt/docs/history-access.md`、`Voxt/history_cli.go`、`Voxt/history_access_controller.go`、`Voxt/internal/historyapi/{server,row,render}.go`、`Voxt/internal/settings/{history,settings}.go`。真实：默认关的 `privacy.historyAccess`、0600 的 `history.sock`、没有网络端口、退出码 0／2／3／4、半开范围与 23／25 小时日、JSONL／Markdown 两种格式、字段的 always／when／setting 规则、每次 500 条、30 秒写截止、90 天默认保留、首次程序名通知、日志无历史文字。构造：2026 年 11 月 1／4／8 日三条记录、`daily-obsidian` 脚本和 07:00 运行时刻。
+- **改动**：新增 `src/components/voxt/HistoryForScripts.svelte`（5 步逐相状态）、双语 `src/deep/voxt-history-for-scripts.{en,zh}.md`、`src/pages/voxt/ch/history-for-scripts.mdx`、`src/voxt/numbers.ts` 常量、`memory/scores/inside-voxt/history-for-scripts.md`；`src/voxt/chapters.ts` 加章并更新附录 blurb；`docs/plan-voxt.md` 加行 33 并把 Ch.32 的章末引出改指本章；`transcript/README.md` 加一行 draft 标记。Ch.31／32 的教程、deep 与评分卡未改。
+- **评估（临时 `ready: true` 树）**：`npx astro build --config .bot/out/astro-d25.mjs` **105 页**；`BOOK=voxt ONLY=33 transcript` 5 步无 caption／clipped／overlap／rule flag；`deep-check 33` ok；`zh-check ONLY=33` all clear；`readability ONLY=33` 0 mechanical problem；英中三宽度 mobile 与 `STEP=1..5 LANG=zh` 全过。审计 `.bot/out/history-for-scripts-audit.mjs`：英中桌面＋中文 390 × 五步 × direct／previous（第 1 步只有直开）**27 组、132 个阶段状态**，逐相断言开关／管子／命令、直读／别的账号、since／day 括号与计数、JSONL／MD／字段、日志与通知；另 **40 个 drawer 状态**，`failures=[]`；七项负控全部按预期报错。
+- **评分边界**：原 12 项已判十项五步均 **20/20**；#4／#5 与视觉 R6 仍 **unrun**，本章保持 `ready:false`，等有图像能力的复审补视觉项。未跑真实 Voxt／模型／全站回归或主人验收。
+- **清理**：本轮 dev server（4388）已 `astro dev stop`；审计 Chrome 在 `finally` 关闭，无残留 PPID-1 Chrome。
+
+**本轮总结（≤5 行）**：lane d 新增 Voxt 附录 Ch.33「脚本怎样读历史」：开关开出一根 0600、不走本机网络的 socket；命令用半开范围挑做完的记录，输出一行一个 JSON 或当天的 Markdown；每次读记时间、行数和程序名并发新名字通知，但开关不拦以你账号直接读数据库。开放 Voxt finding 都已有所推修复，Ch.25／27／28／31／32 在等复审，按方向取 fallback 的新 substantive 单元。build 105 页、transcript 5 步 0 flag、deep／zh／readability／mobile 全过；审计 132 阶段＋40 抽屉、0 失败、七项负控有效。`ready:false`，视觉与 #4／#5 留复审；未跑真实 Voxt／模型／全站回归。
+
+## 2026-12-07 · lane d · Ch.33 复审修正：手机矛盾、JSON 必填字段、Markdown 投影、日志范围、图外数字
+
+- **触发**：复审指出上一版 33 章有 5 组事实矛盾：Step 2 手机把 `on or off, a log line` 放进 `THE DOCUMENTED DOOR`，与同屏 `off → exit 3` 和文件面板的 `not logged` 矛盾；Step 4 的 JSON 示例缺 `id`／`created_at`，却把两者列为 always；`same row, same fields` 错，Markdown 只写时间、app 与 text；`every read`／`每次读` 被写成全部记录，与直读数据库不记录相矛盾；deep 表把 `23/25 小时` 和 `64` 列进图上数字，但舞台没有。
+- **改动（第一轮复审）**：删手机矛盾行，手机与桌面统一为 `each export or status is logged`；**上一版声称 JSON 同源但其实是 `demoJson` 加两套手写行，第二次修正才改成单一 `demoRow` 序列化**；补构造 `id` 与 `created_at`；Markdown 投影改为 `same entry; Markdown keeps time, app, text` 并补 `no id, kind or heard`；caption 改为 `a Markdown entry`，deep 说明换行缩进；标题／caption／ARIA／hook／双语 deep 的 `every read` 收窄到 `export`／`status` 经 socket；`23/25 小时` 与 `64` 移到第 3／5 步的 `Not on the stage`，并区分 64 个字符名字上限与 64 KiB 请求上限。
+- **审计**：`.bot/out/history-for-scripts-audit.mjs` 新增 `data-json`／`data-json-line` 解析与五个 always 字段检查、Markdown 投影检查、Step 2 禁用 `a log line`／`记一行`，并加 `phoneLogging`／`missingJsonKey`／`markdownFullFields` 三项负控；`failures=[]`，27 组／132 阶段＋40 抽屉，十项负控全部按预期报错。
+- **评估（临时 `ready:true` 树）**：build 105 页；transcript 5 步 0 flag；deep／zh／readability／mobile（含中文逐步）全过。最终树恢复 `ready:false`，这些数字不作为最终单元已完成硬门的证据。
+- **评分卡**：撤回上一版「0 洞、十项全 20/20」的记录，写清 5 组矛盾与修正；#4／#5 与视觉 R6 仍 unrun，`ready:false`。复审没有视觉分，仍需能读图的复审。
+
+**修正总结（≤5 行）**：按复审修 5 组：手机日志矛盾、JSON 缺 id／created_at、Markdown 投影与换行、`every read` 范围、图外 23/25 与 64。审计新增 JSON 解析、投影与手机禁用词，并加三项负控；132 阶段＋40 抽屉、0 失败。build 105 页、transcript／deep／zh／readability／mobile 在临时树全过，最终 `ready:false`。上一版零洞评分已撤回，#4／#5 与视觉 R6 仍留复审；未跑真实 Voxt／模型／全站回归。
+
+## 2026-12-07 · lane d · Ch.33 第二轮复审修正：单一 JSON 来源、Markdown 相、范围与日志作用域、换行措辞
+
+- **触发**：复审指出 6 组问题：JSON 并非单一来源，`demoJson` 与两套手写行可以各说各话，审计只比键名；Step 4 的 `format` 永远到不了 `md`，已删的 Markdown 相仍被审计放过；Step 3 把 `export` 的范围要求写成整条命令的要求，与同屏 `status` 矛盾；Step 2 caption／手机漏 `non-sandboxed`，Step 5 把无效请求也算进日志；Markdown 换行文案写成按长度折行；最终仍 `ready:false` 且 `report.md` 与审计未入 commit。
+- **改动**：只有一个 `demoRow`，`demoJson = JSON.stringify(demoRow)`，桌面和手机的行都由同一个序列化经 `jsonLines()` 折行；`format` 改为 `none → jsonl → md`，第 2 相同一记录换成 Markdown；Step 3 的 caption／舞台／ARIA／双语 deep／本卡 R1 改成 `export` 要范围、`status` 不用；Step 2 caption 与手机补 `non-sandboxed`／「非沙盒」；Step 5 caption／ARIA／deep 与 `docs/plan-voxt.md` 改成「被接受的 export／status」，无效 op／kind 先拒绝、不写读记录；换行文案改成「文字里的换行会缩进两个空格」／`an embedded newline gets two spaces`。
+- **审计**：新增隐藏 `data-json` 与可见 JSON 的深相等断言、`md` 相断言、范围／沙盒／换行措辞断言、Step 5 `ACCEPTED` 标注；新增 `markdownNever`、`jsonMismatch`、`rangeOvergeneralized`、`sandboxOmitted`、`wrapClaim` 五项负控，共十五项，全部按预期报错，`failures=[]`。
+- **评估（临时 `ready:true` 树）**：build 105 页；transcript 5 步 0 flag；deep／zh／readability／mobile（含中文逐步）全过；审计 27 组／132 阶段＋40 抽屉、0 失败。最终树恢复 `ready:false`，这些数字不作为最终单元已完成硬门的证据。
+- **评分卡**：R1 第 2／3／4／5 步同步；Step 4 的 R6 有 `jsonl → md` 的 DOM 相变化，DOM R6 记 2/2，视觉 R6 仍 unrun；#4／#5 与视觉 R6 继续留给能读图的复审。`report.md`、审计脚本与 `report.json` 随本次教程提交。
+
+**第二轮修正总结（≤5 行）**：JSON 改为 `demoRow` 单一序列化，审计深比隐藏与可见对象；Step 4 补 `md` 相并重评 DOM R6；范围限定到 `export`、日志限定到被接受请求；补非沙盒限定和换行措辞。审计新增五项负控（共十五项），132 阶段＋40 抽屉、0 失败。build 105 页、transcript／deep／zh／readability／mobile 在临时树全过，最终 `ready:false`。仍缺 #4／#5 与视觉 R6 复审；未跑真实 Voxt／模型／全站回归。

@@ -22,55 +22,59 @@
     caption: 'Off: no local pipe, and the command stops with exit 3. On: one pipe in your home folder, mode 0600, no network.',
     captionZh: '关着：没有本机管子，命令以 3 退出。开着：主文件夹里多一根管子，0600，不走网络。',
   }, {
-    caption: 'The switch covers this command, not the data file. A program running as you can read voxtnew.db directly; that is not logged.',
-    captionZh: '开关只管这条命令，不管数据文件。以你身份运行的程序能直接读 voxtnew.db，不留记录。',
+    caption: 'The switch covers this command, not the data file. A non-sandboxed program running as you can read voxtnew.db directly; that is not logged.',
+    captionZh: '开关只管这条命令，不管数据文件。以你身份运行的非沙盒程序能直接读 voxtnew.db，不留记录。',
   }, {
-    caption: 'A range includes its start and stops before its end. The command needs --day or --since; there is no all-entries default.',
-    captionZh: '范围算开始，不算结束。命令必须给 --day 或 --since，没有「全部」默认。',
+    caption: 'A range includes its start and stops before its end. export needs --day or --since; status needs neither.',
+    captionZh: '范围算开始，不算结束。export 要给 --day 或 --since，status 不用。',
   }, {
     caption: 'Each finished entry becomes one JSON object, or a Markdown entry under its day. Failed or cancelled entries are not listed.',
     captionZh: '每条做完的记录变成一行 JSON，或当天 Markdown 里的一条。失败或取消的不列出。',
   }, {
-    caption: 'Each export or status through this socket is logged: time, rows, program name. A new name raises a notice; the log holds no history text.',
-    captionZh: '每次 export 或 status 都写一行记录：时间、行数、程序名。第一次见的程序名会发通知，记录里没有历史文字。',
+    caption: 'Each accepted export or status through this socket is logged: time, rows, program name. A new name raises a notice; the log holds no history text.',
+    captionZh: '每次被接受的 export 或 status 都写一行记录：时间、行数、程序名。第一次见的程序名会发通知，记录里没有历史文字。',
   }];
 
   const ariaLabels = [{
     en: 'A switch in Settings, Privacy, "Let programs on this Mac read the history", is off at first: no socket exists, and Voxt history exits 3. Turning it on makes one Unix socket, history.sock, in the VoxtNew folder under Application Support, mode 0600, with no network port. The command then sends its request through that socket and receives the rows.',
     zh: '设置里隐私页的「让本机程序读历史」开关一开始是关的：没有小门，Voxt history 以 3 退出。打开后，Application Support 的 VoxtNew 文件夹里出现一根 Unix socket，叫 history.sock，权限 0600，没有网络端口。命令通过这根管子发请求，拿回记录。',
   }, {
-    en: 'Two ways to reach the same history. The documented door is the switch plus the command and its socket: opt-in, each export or status through it logged, exit 3 when off. The data file, voxtnew.db in the same VoxtNew folder, has no door: any non-sandboxed program running under your account can open it directly, with the switch on or off, and that read is not logged. Other macOS accounts cannot enter your home folder or the 0600 socket, and there is no network port. The switch is a visible door, not a security boundary.',
-    zh: '同一个历史有两条路。有记录的门是开关加命令和它的 socket：要你打开，每次导出或 status 都记录，关着就以 3 退出。数据文件 voxtnew.db 就在同一个 VoxtNew 文件夹里，它没有门：以你账号运行的程序，不管开关开不开，都能直接打开它，这种读不留记录。别的 macOS 账号进不了你的主文件夹，也连不上 0600 的 socket，而且没有网络端口。开关是一道看得见的门，不是一堵墙。',
+    en: 'Two ways to reach the same history. The documented door is the switch plus the command and its socket: opt-in, each accepted export or status through it logged, exit 3 when off. The data file, voxtnew.db in the same VoxtNew folder, has no door: any non-sandboxed program running under your account can open it directly, with the switch on or off, and that read is not logged. Other macOS accounts cannot enter your home folder or the 0600 socket, and there is no network port. The switch is a visible door, not a security boundary.',
+    zh: '同一个历史有两条路。有记录的门是开关加命令和它的 socket：要你打开，每次被接受的导出或 status 都记录，关着就以 3 退出。数据文件 voxtnew.db 就在同一个 VoxtNew 文件夹里，它没有门：以你账号运行的程序，不管开关开不开，都能直接打开它，这种读不留记录。别的 macOS 账号进不了你的主文件夹，也连不上 0600 的 socket，而且没有网络端口。开关是一道看得见的门，不是一堵墙。',
   }, {
-    en: 'A range is half-open: its start is included and its end is not. --day 2026-11-08 is the calendar day from 00:00 to the next 00:00, 23 or 25 hours long when the clocks change. --since 2026-11-01 --until 2026-11-08 covers November 1 through 7. Rows come oldest first. With no range the command refuses with exit 2; there is no everything default. --kind keeps one feature. status prints schema, keep_history, keep_days, entries and oldest as one JSON line.',
-    zh: '范围是半开的：开始算，结束不算。--day 2026-11-08 是那天 00:00 到第二天 00:00 的一个日历日，改钟时是 23 或 25 小时。--since 2026-11-01 --until 2026-11-08 覆盖 11 月 1 日到 7 日。记录从最老的开始。不给范围时命令以 2 退出；没有「全部」默认。--kind 只留一种功能。status 用一行 JSON 打印 schema、keep_history、keep_days、entries 和 oldest。',
+    en: 'A range is half-open: its start is included and its end is not. --day 2026-11-08 is the calendar day from 00:00 to the next 00:00, 23 or 25 hours long when the clocks change. --since 2026-11-01 --until 2026-11-08 covers November 1 through 7. Rows come oldest first. An export with no range refuses with exit 2; status needs no range. --kind keeps one feature. status prints schema, keep_history, keep_days, entries and oldest as one JSON line.',
+    zh: '范围是半开的：开始算，结束不算。--day 2026-11-08 是那天 00:00 到第二天 00:00 的一个日历日，改钟时是 23 或 25 小时。--since 2026-11-01 --until 2026-11-08 覆盖 11 月 1 日到 7 日。记录从最老的开始。export 不给范围就以 2 退出；status 不用范围。--kind 只留一种功能。status 用一行 JSON 打印 schema、keep_history、keep_days、entries 和 oldest。',
   }, {
     en: 'The same finished entry in two shapes. JSONL writes one object a line: id, created_at, kind, text and heard always; app, instruction and target_lang when they exist; selection, and typed for a rewrite with an instruction, only when the selected-text setting is on. heard is empty on a rewrite that carried an instruction. Markdown writes a "## YYYY-MM-DD" section a day and "- HH:MM · App: text" a row. Neither format carries recordings, the URL host, error messages, rule names, model names or timings, and failed or cancelled entries are not listed.',
     zh: '同一条做完的记录有两种样子。JSONL 一行一个对象：id、created_at、kind、text、heard 一直有；app、instruction、target_lang 有时才有；selection 和带指令改写的 typed，只在「同时包含选中的文字」打开时才有。带指令的改写，heard 是空的。Markdown 一天一个「## YYYY-MM-DD」小节，一行「- HH:MM · App: text」。两种都不带录音、网址主机、错误消息、规则名、模型名和耗时；失败或取消的记录也不列。',
   }, {
-    en: 'Each export or status request becomes a log record: time, op, row count, the program name from the process tree and the name given with --as. A name the log has not seen before raises a notice; names are best effort and can be forged. The log stores no history text. The server answers one connection at a time, gives each write 30 seconds, and pages the store 500 entries at a time so a cleanup cannot make it skip one. The command opens no database and leaves Voxt windows alone.',
-    zh: '每次 export 或 status 都变成一条记录：时间、操作、行数、从进程树读到的程序名，以及 --as 给的名字。记录里第一次见的名字会发通知；名字只是尽力识别，可以伪造。记录本身不存历史文字。服务器一次答一个连接，每次写最多 30 秒，每次从数据库读 500 条，所以清理旧记录也不会让它漏掉一条。命令不打开数据库，也不动 Voxt 的窗口。',
+    en: 'Each accepted export or status request becomes a log record: time, op, row count, the program name from the process tree and the name given with --as. A name the log has not seen before raises a notice; names are best effort and can be forged. The log stores no history text. The server answers one connection at a time, gives each write 30 seconds, and pages the store 500 entries at a time so a cleanup cannot make it skip one. The command opens no database and leaves Voxt windows alone.',
+    zh: '每次被接受的 export 或 status 都变成一条记录：时间、操作、行数、从进程树读到的程序名，以及 --as 给的名字。记录里第一次见的名字会发通知；名字只是尽力识别，可以伪造。记录本身不存历史文字。服务器一次答一个连接，每次写最多 30 秒，每次从数据库读 500 条，所以清理旧记录也不会让它漏掉一条。命令不打开数据库，也不动 Voxt 的窗口。',
   }];
 
-  const demoId = '01JCC5Q7ZK3N8V2W4X6Y9A0B1D';
-  const demoCreatedAt = '2026-11-08T14:37:00+08:00';
-  const demoJson = JSON.stringify({ id: demoId, created_at: demoCreatedAt, kind: 'rewrite', app: 'Notes', text: 'Send the report.', heard: '', instruction: 'polite' });
-  const deskJsonLines = [
-    `{"id":"${demoId}",`,
-    `"created_at":"${demoCreatedAt}",`,
-    '"kind":"rewrite","app":"Notes",',
-    '"text":"Send the report.",',
-    '"heard":"","instruction":"polite"}',
-  ];
-  const phoneJsonLines = [
-    '{"id":',
-    `"${demoId}",`,
-    '"created_at":',
-    `"${demoCreatedAt}",`,
-    '"kind":"rewrite","app":"Notes",',
-    '"text":"Send the report.",',
-    '"heard":"","instruction":"polite"}',
-  ];
+  const demoRow = { id: '01JCC5Q7ZK3N8V2W4X6Y9A0B1D', created_at: '2026-11-08T14:37:00+08:00', kind: 'rewrite', app: 'Notes', text: 'Send the report.', heard: '', instruction: 'polite' };
+  const demoJson = JSON.stringify(demoRow);
+  const jsonLines = (json: string, max: number) => {
+    const cuts: number[] = [];
+    let inStr = false, esc = false;
+    for (let i = 0; i < json.length; i++) {
+      const c = json[i];
+      if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inStr = false; continue; }
+      if (c === '"') inStr = true;
+      else if (c === ',' || c === ':') cuts.push(i + 1);
+    }
+    cuts.push(json.length);
+    const lines: string[] = [];
+    let start = 0, prev = 0;
+    for (const cut of cuts) {
+      if (cut - start > max && prev > start) { lines.push(json.slice(start, prev)); start = prev; }
+      prev = cut;
+    }
+    lines.push(json.slice(start));
+    return lines;
+  };
+  const deskJsonLines = jsonLines(demoJson, 42);
+  const phoneJsonLines = jsonLines(demoJson, 34);
 
   let step = $state(0);
   $effect(() => {
@@ -118,7 +122,7 @@
   const other = $derived(phase >= 3 ? 'blocked' : 'idle');
   const bracketSince = $derived(phase >= 1);
   const bracketDay = $derived(phase >= 3);
-  const format = $derived(phase >= 1 ? 'jsonl' : 'none');
+  const format = $derived(phase >= 2 ? 'md' : phase >= 1 ? 'jsonl' : 'none');
   const log = $derived(phase >= 3 ? 'written' : 'none');
   const notice = $derived(phase >= 4 ? 'sent' : 'none');
 
@@ -209,12 +213,12 @@
           <rect x="15" y="62" width="270" height="150" rx="9" fill="var(--bg)" stroke="var(--accent)" />
           <text x="28" y="86" class="label">{t('THE DOCUMENTED DOOR', '有记录的门')}</text>
           <text x="28" y="110" class="detail">{t('switch + command + socket', '开关 + 命令 + 管子')}</text>
-          <text x="28" y="134" class="detail">{t('opt-in · each export or status logged', '要你打开 · 每次导出或 status 都记')}</text>
+          <text x="28" y="134" class="detail">{t('opt-in · each accepted request logged', '要你打开 · 每次被接受的请求都记')}</text>
           <text x="28" y="158" class="detail">{t('off → exit 3', '关着 → 退出 3')}</text>
           <rect data-direct={direct} x="15" y="224" width="270" height="150" rx="9" fill="var(--bg)" stroke={direct === 'read' ? 'var(--eos)' : 'var(--line)'} />
           <text x="28" y="248" class="label">{t('THE FILE ON DISK', '磁盘上的文件')}</text>
           <text x="28" y="272" class="mono">VoxtNew/voxtnew.db</text>
-          <text x="28" y="296" class="detail">{t('any program running as you', '以你身份运行的程序')}</text>
+          <text x="28" y="296" class="detail">{t('any non-sandboxed program running as you', '以你身份运行的非沙盒程序')}</text>
           {#if direct === 'read'}
             <text x="28" y="320" class="detail eos">{t('opens it directly', '能直接打开')}</text>
             <text x="28" y="344" class="cut">{t('not logged · switch does not matter', '不留记录 · 开关无关')}</text>
@@ -236,13 +240,13 @@
           <text x="36" y="102" class="label">{t('THE DOCUMENTED DOOR', '有记录的门')}</text>
           <text x="36" y="130" class="detail">{t('the switch + the command + one socket', '开关 + 命令 + 一根管子')}</text>
           <text x="36" y="156" class="detail">{t('opt-in: turning it on asks once', '要你打开：打开前问一次')}</text>
-          <text x="36" y="182" class="detail">{t('each export or status is logged', '每次导出或 status 都记录')}</text>
+          <text x="36" y="182" class="detail">{t('each accepted request is logged', '每次被接受的请求都记录')}</text>
           <text x="36" y="208" class="detail">{t('off → the command exits 3', '关着 → 命令以 3 退出')}</text>
           <text x="36" y="286" class="detail muted">{t('the switch creates this door', '开关造出这道门')}</text>
           <rect data-direct={direct} x="370" y="76" width="330" height="236" rx="10" fill="var(--bg)" stroke={direct === 'read' ? 'var(--eos)' : 'var(--line)'} />
           <text x="386" y="102" class="label">{t('THE FILE ON DISK', '磁盘上的文件')}</text>
           <text x="386" y="130" class="mono">VoxtNew/voxtnew.db</text>
-          <text x="386" y="156" class="detail">{t('any non-sandboxed program', '任何没沙盒的程序')}</text>
+          <text x="386" y="156" class="detail">{t('any non-sandboxed program', '任何非沙盒的程序')}</text>
           <text x="386" y="180" class="detail">{t('running under your account', '以你的账号运行')}</text>
           {#if direct === 'read'}
             <text x="386" y="214" class="detail eos">{t('opens it directly, no socket', '直接打开，不用管子')}</text>
@@ -263,8 +267,8 @@
         <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('start counts · end does not', '开始算 · 结束不算')}</text>
         {#if phone}
           <rect x="15" y="62" width="270" height="74" rx="9" fill="var(--bg)" stroke={phase === 0 ? 'var(--eos)' : 'var(--line)'} />
-          <text x="28" y="86" class="label">{t('NO RANGE', '没给范围')}</text>
-          <text x="28" y="110" class="detail eos">{t('exit 2 · say --day or --since', '退出 2 · 要给 --day 或 --since')}</text>
+          <text x="28" y="86" class="label">{t('NO RANGE FOR EXPORT', 'export 没给范围')}</text>
+          <text x="28" y="110" class="detail eos">{t('export exits 2 · status needs no range', 'export 退出 2 · status 不用范围')}</text>
           {#if bracketSince}
             <g data-bracket="since">
               <rect x="15" y="148" width="270" height="92" rx="9" fill="var(--bg)" stroke="var(--accent)" />
@@ -307,8 +311,8 @@
           <text x={W / 2} y={H - 24} text-anchor="middle" class="footnote">{t('history_cli.go:116-156', 'history_cli.go:116-156')}</text>
         {:else}
           <rect x="20" y="72" width="680" height="50" rx="9" fill="var(--bg)" stroke={phase === 0 ? 'var(--eos)' : 'var(--line)'} />
-          <text x="36" y="94" class="label">{t('NO RANGE', '没给范围')}</text>
-          <text x="36" y="112" class="detail eos">{t('the command refuses with exit 2 · there is no all-entries default', '命令以 2 退出 · 没有「全部」默认')}</text>
+          <text x="36" y="94" class="label">{t('NO RANGE FOR EXPORT', 'export 没给范围')}</text>
+          <text x="36" y="112" class="detail eos">{t('export refuses with exit 2 · status needs no range', 'export 以 2 退出 · status 不用范围')}</text>
           {#if bracketSince}
             <g data-bracket="since">
               <rect x="20" y="134" width="680" height="104" rx="9" fill="var(--bg)" stroke="var(--accent)" />
@@ -371,7 +375,7 @@
           <text x="28" y="354" class="mono">{t('- 14:37 · Notes: Send the report.', '- 14:37 · Notes: Send the report.')}</text>
           {#if phase >= 2}
             <text x="28" y="378" class="cut">{t('same entry; Markdown keeps time, app, text', '同一条记录；Markdown 只留时间、app、文字')}</text>
-            <text x="28" y="400" class="detail muted">{t('a long text wraps with two spaces', '文字换行时缩进两个空格')}</text>
+            <text x="28" y="400" class="detail muted">{t('an embedded newline gets two spaces', '文字里的换行会缩进两个空格')}</text>
           {/if}
           <rect x="15" y="430" width="270" height="220" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x="28" y="454" class="label">{t('FIELDS', '字段')}</text>
@@ -405,7 +409,7 @@
           <text x="386" y="190" class="detail muted">{t('one section a day; rows oldest first', '一天一个；记录从最老的开始')}</text>
           {#if phase >= 2}
             <text x="386" y="220" class="cut">{t('same entry; Markdown keeps time, app, text', '同一条记录；Markdown 只留时间、app、文字')}</text>
-            <text x="386" y="246" class="detail muted">{t('a long text wraps with two spaces', '文字换行时缩进两个空格')}</text>
+            <text x="386" y="246" class="detail muted">{t('an embedded newline gets two spaces', '文字里的换行会缩进两个空格')}</text>
             <text x="386" y="272" class="detail muted">{t('no id, kind or heard in this shape', '这种样子没有 id、kind 或 heard')}</text>
           {/if}
           <rect x="20" y="376" width="680" height="190" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -436,7 +440,7 @@
           {#if log === 'written'}
             <g data-log="written">
               <rect x="15" y="270" width="270" height="112" rx="9" fill="var(--bg)" stroke="var(--accent)" />
-              <text x="28" y="294" class="label">{t('4 LOG LINE', '4 一行记录')}</text>
+              <text x="28" y="294" class="label">{t('4 LOG LINE · ACCEPTED', '4 一行记录 · 被接受')}</text>
               <text x="28" y="318" class="mono">{t('07:00 · export · 1 row', '07:00 · export · 1 条')}</text>
               <text x="28" y="340" class="mono">daily-obsidian</text>
               <text x="28" y="366" class="detail muted">{t('no history text in the log', '记录里没有历史文字')}</text>
@@ -477,7 +481,7 @@
           {#if log === 'written'}
             <g data-log="written">
               <rect x="20" y="212" width="330" height="150" rx="10" fill="var(--bg)" stroke="var(--accent)" />
-              <text x="36" y="238" class="label">{t('4 LOG LINE', '4 一行记录')}</text>
+              <text x="36" y="238" class="label">{t('4 LOG LINE · ACCEPTED', '4 一行记录 · 被接受')}</text>
               <text x="36" y="266" class="mono">{t('at 07:00 · export · 1 row', '07:00 · export · 1 条')}</text>
               <text x="36" y="290" class="mono">{t('program: daily-obsidian (--as)', '程序：daily-obsidian（--as）')}</text>
               <text x="36" y="320" class="cut">{t('no history text in the log', '记录里没有历史文字')}</text>

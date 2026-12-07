@@ -13,10 +13,10 @@
 | 步 | R1 小学生复述 | R1–R5（文本） | R6（DOM） | #4／#5 | 文本洞 | 日期 |
 |---|---|---|---|---|---|---|
 | 1 | 隐私页有个开关，关着就没有管子，命令以 3 退出；打开后主文件夹里出现一根 0600、不走网络的管子。 | 10/10 | 2/2 | unrun | 0 | 2026-12-07 |
-| 2 | 开关只管这条命令；以你身份运行的程序能直接读数据库，开关拦不住，也不留记录；别的账号连管子都进不来。 | 10/10 | 2/2 | unrun | 0（修正后；上一版误记 0） | 2026-12-07 |
-| 3 | 范围算开始、不算结束；不给范围命令就不跑；2 条和 1 条就是半开区间的结果。 | 10/10 | 2/2 | unrun | 0 | 2026-12-07 |
-| 4 | 同一条记录能输出成一行完整 JSON（含 id 和时间），也能进当天的 Markdown；Markdown 只留时间、app 和文字。 | 10/10 | 2/2 | unrun | 0（修正后；上一版误记 0） | 2026-12-07 |
-| 5 | 每次 export 或 status 都写一行：时间、行数、程序名；新名字发通知，记录里没有历史文字。 | 10/10 | 2/2 | unrun | 0（修正后；上一版误记 0） | 2026-12-07 |
+| 2 | 开关只管这条命令；以你身份运行的非沙盒程序能直接读数据库，开关拦不住，也不留记录；别的账号连管子都进不来。 | 10/10 | 2/2 | unrun | 0（修正后；上一版误记 0） | 2026-12-07 |
+| 3 | 范围算开始、不算结束；export 不给范围就不跑，status 不用范围；2 条和 1 条就是半开区间的结果。 | 10/10 | 2/2 | unrun | 0 | 2026-12-07 |
+| 4 | 同一条记录先显示成一行完整 JSON（含 id 和时间），再换成当天的 Markdown；Markdown 只留时间、app 和文字。 | 10/10 | 2/2 | unrun | 0（修正后；上一版误记 0） | 2026-12-07 |
+| 5 | 每次被接受的 export 或 status 都写一行：时间、行数、程序名；新名字发通知，记录里没有历史文字。 | 10/10 | 2/2 | unrun | 0（修正后；上一版误记 0） | 2026-12-07 |
 
 ## 原 12 项（0 / 1 / 2）
 
@@ -31,21 +31,22 @@
 - **#1 = 2**：第 1 步先给代价/问题：开关关着就没有任何读历史的路，脚本以 3 失败；打开才多一根管子。
 - **#2 = 2**：`switch`（开关）、`socket`（本机管子）、`JSONL`、`Markdown`、`range`（范围）、`selection`／`typed` 都在第一次出现的步里用大白话讲清；`Unix socket` 在第 1 步的 deep 里说明是本机程序之间的一根管子。
 - **#3 = 2**：3、0600、90、500、30、2 条／1 条都有来源或同页推导；构造的 2026 年 11 月 1／4／8 日三条记录在台上和 deep 明说；`23／25 小时` 和 `64 个字符名字上限` 已移到 deep 的“图上没画的”，不再冒充舞台数字。
-- **#6 = 2**：第 1 步开关翻到 on、管子出现、命令从 3 变 1 条；第 2 步 direct read 和 other accounts 分相出现；第 3 步 since 括号、2 条、day 括号、1 条、status 分相；第 4 步 JSONL/MD 与字段卡分相；第 5 步请求、读页、回行、日志、通知分相。
+- **#6 = 2**：第 1 步开关翻到 on、管子出现、命令从 3 变 1 条；第 2 步 direct read 和 other accounts 分相出现；第 3 步 since 括号、2 条、day 括号、1 条、status 分相；第 4 步先亮 JSONL、再换成 Markdown，然后字段卡分相；第 5 步请求、读页、回行、日志、通知分相。
 - **#7 = 2**：问题依次是：门是什么 → 它不保护什么 → 读哪些 → 出来什么样子 → 留下什么记录；末步收回第 9、16、26 章。
-- **#8 = 2**：caption 和台上文字只讲机制与数字；`每次读` 之类的绝对说法已收窄到 `export`／`status`，没有口号、钩子或金句。
+- **#8 = 2**：caption 和台上文字只讲机制与数字；`每次读` 已收窄到经 socket 的、被接受的 `export`／`status`，没有口号、钩子或金句。
 - **#9 = 2**：第 5 步的 `Not on the stage` 明说 64 KiB 请求上限、64 个字符名字上限、2 秒关机等待、launchd 脚本和 90 天清理不画；第 3 步另有 `Not on the stage` 说 23／25 小时不画；第 2 步明说开关不是安全边界。
-- **#10 = 2**：`history_cli.go`、`history_access_controller.go`、`historyapi/server.go`、`row.go`、`render.go`、`settings/history.go`、`settings.go` 都有 `文件:行号`；公开行为用 `docs/history-access.md`。JSON 示例的 `id`／`created_at` 与 pinned `row.go:22-35` 一致。
+- **#10 = 2**：`history_cli.go`、`history_access_controller.go`、`historyapi/server.go`、`row.go`、`render.go`、`settings/history.go`、`settings.go` 都有 `文件:行号`；公开行为用 `docs/history-access.md`。JSON 的 `demoRow` 序列化带 `id`／`created_at`，与 pinned `row.go:22-35` 一致；`status` 不收范围、无效 op／kind 先拒绝，均按 `history_cli.go:52-75` 与 `server.go:154-160`。
 - **#11 = 2**：中文自写，`socket`／`JSONL`／`Markdown`／`selection`／`typed` 等术语保留英文。
 - **#12 = 2**：deep 每步有「图上是什么／图上的数／代码里／接下来」，`On the stage` 与舞台逐句对过；第 3、5 步另有“图上没画的”。
 - **#4／#5 unrun**：需有图像能力的复审看五步 early／final。
+- **Step 4 的 R6**：修正后 `format` 有 `none → jsonl → md` 三相，DOM 上能看到 JSONL 换成 Markdown，所以 DOM R6 记 2/2；视觉 R6 仍未看。
 
 ## 复审修正（2026-12-07）
 
-1. **Step 2 手机自相矛盾**：删掉手机 `THE DOCUMENTED DOOR` 里的 `on or off, a log line`／「开着关着，都记一行」；手机和桌面都改为 `each export or status is logged`／「每次导出或 status 都记录」。审计新增 `phoneLogging` 负控，任何 `a log line`／`记一行` 出现在 Step 2 都失败。
-2. **Step 4 JSON 缺 mandatory 字段**：JSON 示例改成从同一个 `demoJson` 派生的完整对象，含构造的 `id`（`01JCC5Q7ZK3N8V2W4X6Y9A0B1D`）和 `created_at`（`2026-11-08T14:37:00+08:00`），`row.go:22-35` 的五个 always 字段都在。审计把可见 JSON 行拼起来 `JSON.parse`，并逐个检查 `id`、`created_at`、`kind`、`text`、`heard`；`missingJsonKey` 负控通过。
-3. **Markdown 投影与换行**：把 `same row, same fields` 改为 `same entry; Markdown keeps time, app, text`，并补 `no id, kind or heard in this shape`；caption 改为 `a Markdown entry under its day`，deep 说明换行缩进两格。审计改为检查投影说明，`markdownFullFields` 负控在出现 `same fields` 时报错。
-4. **`every read` 绝对说法**：按钮标题、caption、ARIA、章节 hook 和双语 deep 都收窄为 `export`／`status` 经这根 socket；第 2 步的直读反例保持不变。
+1. **Step 2 手机自相矛盾与沙盒限定**：删掉手机 `THE DOCUMENTED DOOR` 里的 `on or off, a log line`／「开着关着，都记一行」；手机和桌面都改为 `each accepted request is logged`／「每次被接受的请求都记录」。caption、手机文本、ARIA 都补 `non-sandboxed`／「非沙盒」。审计新增 `phoneLogging` 与 `sandboxOmitted` 负控。
+2. **Step 4 JSON 单一来源与必填字段**：上一版声称同源，实际是 `demoJson` 加两套手写行；本版只有一个 `demoRow`，`demoJson = JSON.stringify(demoRow)`，两种视口的折行都由同一个序列化用 `jsonLines()` 派生，含构造 `id`（`01JCC5Q7ZK3N8V2W4X6Y9A0B1D`）和 `created_at`（`2026-11-08T14:37:00+08:00`）。审计把隐藏 `data-json` 和可见 JSON 行分别 `JSON.parse`，要求 `JSON.stringify` 深相等，并逐个检查五个 always 字段；`missingJsonKey`、`jsonMismatch` 负控通过。
+3. **Markdown 状态、投影与换行**：`format` 改为 `none → jsonl → md`，同一记录在第 2 相换成 Markdown；把 `same row, same fields` 改为 `same entry; Markdown keeps time, app, text`，并补 `no id, kind or heard in this shape`；caption 改为 `a Markdown entry under its day`。换行文案改成 `an embedded newline gets two spaces`／「文字里的换行会缩进两个空格」，不再说按长度折行。审计检查 `md` 相、投影说明和换行措辞，`markdownNever`、`markdownFullFields`、`wrapClaim` 负控通过。
+4. **范围与日志作用域**：Step 3 的 caption、舞台、ARIA、双语 deep 和本卡 R1 都改成 `export` 要 `--day`／`--since`、`status` 不用；Step 5 的 caption、ARIA、双语 deep 和 `docs/plan-voxt.md` 改成「被接受的 export／status 才记」，无效 op／kind 先拒绝、不写读记录；Step 2 的直读反例保持不变。审计新增 `rangeOvergeneralized` 负控。
 5. **图外数字**：把 `23 or 25 hours` 和 `64` 从 `The numbers on the stage` 移到第 3／5 步的 `Not on the stage`，并区分 64 个字符的客户端名字上限与 64 KiB 请求上限。
 
 ## 机制与抽屉证据（EVAL §6）
@@ -54,11 +55,11 @@
   - Step 1：`data-gate` 相 0 为 off、相 1 起 on；`data-socket` 相 2 起 present；`data-command` 相 0–2 为 exit3、相 3 起 rows；相 3 起有 `reads 1 row`，之前有 `exit 3`。
   - Step 2：`data-direct` 相 2 起 read；`data-other` 相 3 起 blocked；相 2 起有 `not logged`，相 3 起有 `no network port`；`visible door` 只在相 4 出现；全程禁止 `a log line`／`记一行`。
   - Step 3：相 0 没有任何 bracket；相 1 起有 `--since 2026-11-01`；相 2 起有 `2 rows`；相 3 起有 `--day 2026-11-08` 和 `1 row`；`data-status` 只在相 4 为 shown。
-  - Step 4：`data-format` 相 0 为 none、相 1 起 jsonl；`data-json` 与可见 JSON 行都能解析；`id`／`created_at`／`kind`／`text`／`heard` 五个 always 字段齐全；相 2 起有投影说明，且禁止 `same fields`；相 4 起有 `finished only`。
+  - Step 4：`data-format` 相 0 为 none、相 1 为 jsonl、相 2 起为 md；`data-json` 与可见 JSON 行都能解析且深相等；`id`／`created_at`／`kind`／`text`／`heard` 五个 always 字段齐全；相 2 起有投影说明，且禁止 `same fields`；相 4 起有 `finished only`。
   - Step 5：`data-log` 相 3 起 written；`data-notice` 相 4 起 sent；全程有 `500` 和 `30`。
   - 每相还检查文字不出 SVG 边界、可见文字两两不重叠；`failures=[]`。
 - **抽屉矩阵**：五步 × 八种视口（英中 × 1440/430/390/360）= **40 个 drawer 状态**，`aria-expanded=true`、面板存在、焦点进入、`.deep-body` 与页面横溢均 0、桌面 caption ≤3 行、Escape 关闭并把焦点还给按钮；`failures=[]`。
-- **负控**：gate 提前 on、socket 提前 present、direct 提前 read、bracket 提前出现、status 提前 shown、log 提前 written、notice 提前 sent、手机 logging 矛盾、JSON 缺 `id`／`created_at`、Markdown 冒充完整字段——十项都按预期报错。
+- **负控**：gate 提前 on、socket 提前 present、direct 提前 read、bracket 提前出现、status 提前 shown、log 提前 written、notice 提前 sent、手机 logging 矛盾、JSON 缺 `id`／`created_at`、JSON 两处不等、Markdown 没被选中、Markdown 冒充完整字段、范围过度泛化、沙盒限定缺失、换行措辞过宽——十五项都按预期报错。
 
 ## 硬门（临时 `ready: true` 树）
 
