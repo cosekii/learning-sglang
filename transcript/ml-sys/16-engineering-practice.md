@@ -286,4 +286,4 @@ Step 7 inspects [SGLang PR #2279](https://github.com/sgl-project/sglang/pull/227
 
 Steps 8–9 adapt the pre-submission questions, profiling sequence and non-code contribution examples from [zero-to-sglang Part 0.1: Coding Ethics and Open-Source Spirit](https://zero-to-sglang.datawhale.cc/eng/part0/Part0-Coding-Ethics-and-Open-Source-Spirit.html). This is course guidance, not a replacement for each project's own contribution rules.
 
-Further reading: [zero-to-sglang Part IV Chapter 3: SGLang PR Workflow](https://zero-to-sglang.datawhale.cc/eng/part4/Chapter3_SGLang-PR-Workflow.html).
+Further reading: [zero-to-sglang Part 0.2: Deploy Your First SGLang Server](https://zero-to-sglang.datawhale.cc/eng/part0/Part0-Deploy-Your-First-SGLang-Server.html), [Part IV Chapter 1: Deploying SGLang with the Cookbook](https://zero-to-sglang.datawhale.cc/eng/part4/Chapter1_Deploying-SGLang-with-the-Cookbook.html) and [Part IV Chapter 3: SGLang PR Workflow](https://zero-to-sglang.datawhale.cc/eng/part4/Chapter3_SGLang-PR-Workflow.html).
