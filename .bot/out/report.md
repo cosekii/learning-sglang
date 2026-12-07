@@ -10364,3 +10364,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **证据边界**：本模型无图像输入，**未目检 PNG，未声称视觉通过，也不认领 R1–R6／24 分**；截图在 `.bot/out/voxt30-shots/`，最终视觉验收仍归协调／主人。未运行真实 Voxt、模型、音频、CI、辅助技术、全站回归。
 
 **本轮总结（≤5 行）**：lane d 按 NO-GO 返工 Ch.30：Step 5 改成“更新→stale 检查→不启动”的正常路径并单列非更新协议错误；Step 2 拆成两个独立握手；Step 4 去掉不存在的 stopping、首相 running/false；Step 3 统一桌面/手机计数并把 retries 改 restarts；deep 与舞台、手机与桌面的记录全部对齐。探针重写为逐相语义断言，44 条 control（含负控）+ 30 个 deep drawer 状态全过。build 102、transcript 5 步 0 flag、deep/zh/readability/mobile 全过；三轮独立文本冷读后仅剩“为什么崩”“为什么 3 秒”两个非机制问题。PNG 未目检，视觉仍留协调／主人；Ch.30 保持 ready，README 去掉本章 draft 标记。
+
+## 2026-12-07 · lane d · Voxt 25 草稿第五轮：zip 外层文件夹与 Step 3 舞台对齐
+
+- **触发与范围**：按 `memory/direction.md` lane d 2026-12-07 02:58：先取「最老尚无已推未审修复的开放 Voxt 项」，避开 Voxt-95。逐项核对开放 Voxt-38／39／40、57–73、74–85、87／88 均有已推未审修复材料，无合格项，故按 fallback 续写下一 substantive Voxt 单元：阅读顺序里唯一未 ready 的最老章草稿 Ch.25 `dictation-collection`。开始 HEAD＝`origin/tutorials`＝`2427d01a`，工作树干净。
+- **源码核对**：`sglang-omni origin/main@4c9e486a1d` 的 `Voxt/scripts/collect-dictations.py`：`write_bundle` 以 `name = "voxt-history-{alias}-{stamp}"`（`:330`）把录音、`entries.jsonl`、`manifest.json` 全部写进这一层文件夹（`:337-346,360`），manifest 的 `files` 键是相对这一层的 `audio/<id>.wav` 与 `entries.jsonl`。另复核 `SKIP_REASONS` 九行里的七条跳过原因（`:267-276`）、`snapshot_db`（`:123-145`）、`statuses`（`:158-172`）、`record`（`:310-319`）与 manifest 字段（`:322-365`）均与本章一致。
+- **改动**：Step 4 的 zip 面板在桌面和手机都先画外层文件夹 `voxt-history-<alias>-<time>/`，三件套放在其下；ARIA、双语 deep（`图上是什么`／`代入图上的数`／`代码里`）、MDX 出处与 `numbers.ts` 注释同步。deep Step 3 的 `On the stage` 补上舞台本来就有的两条补充说明（别的跳过原因也计数、数据库只复制进内存）。按复审既有要求最终仍 `ready: false`。
+- **评估（临时 `ready: true` 树，最终只把 roster 标志改回 false）**：本线 `node_modules` 只读软链使 `npm run build` 写 `.vite` 失败，改用 `npx astro build --config .bot/out/astro-d25.mjs`，**102 页**通过。`BOOK=voxt ONLY=25 transcript` 4 步 0 flag，连跑两次 SHA-256 均 `f1836e40d273daf7ddb1dd1f65325d6100ba539c6c9545e71ac27bce907807fa`；`deep-check 25` ok；`zh-check ONLY=25` ok／all clear；`readability ONLY=25` 0 mechanical problem；`mobile ONLY=25` 与 `ONLY=25 STEP=4 LANG=zh` 在 360／390／430 px 均 no layout breaks。新审计 `.bot/out/voxt25-audit.mjs`：英中桌面＋中文 390 × direct／previous × Step 4 早期／末相 **6 组**，断言早期 `Pack · 3 selected`、末相 `Pack · 2 selected`／`left out`／文件夹行／三件套／`NEVER IN THE ZIP`，文字不出界、不重叠，`failures=[]`。
+- **评分**：原 12 项 #12 由 1 升 2（本轮逐句冷读对上），四步已判十项均 **20/20**；#4／#5 与视觉 R6 仍 **unrun**，本章不是完成章。
+- **复审 finding**：`memory/review.md` 没有指派给 lane d 的开放 finding，也没有针对 Ch.25／27／28 的 open finding；本轮不关闭任何 finding。避开 Voxt-95 与其他已推未审修复，未返工任何等待复审的批次。
+- **剩余**：Ch.25 仍需有图像能力的复审者看四步 early／final 补 #4／#5 与视觉 R6；Ch.27／28 草稿同样卡在缺图像输入。之后按方向取最新已审后仍开放的最老 Voxt 项。
+- **清理**：本轮自起 dev server（4388）已 `astro dev stop`；审计 Chrome 在脚本 `finally` 关闭；未起全站回归、未跑真实 Voxt／模型／音频。
