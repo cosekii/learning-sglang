@@ -280,6 +280,10 @@
   const prerollFrac = $derived([0, 0.5, 1, 1][Math.min(phase, 3)]);
   const secX = (ms: number) => 40 + (ms / 1000) * 80;
   const secXPhone = (ms: number) => 20 + (ms / 1000) * 32.5;
+  // Step 5's cue-2 bracket left edge moves with the preroll, from the speech onset
+  // (3.70 s) toward the backdated start (3.40 s), not a fixed line.
+  const cue2BracketX = $derived(secX(VOXT_TRANSCRIBE_SPEECH_STARTS_MS[1]) - prerollFrac * (secX(VOXT_TRANSCRIBE_SPEECH_STARTS_MS[1]) - secX(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])));
+  const cue2BracketXPhone = $derived(secXPhone(VOXT_TRANSCRIBE_SPEECH_STARTS_MS[1]) - prerollFrac * (secXPhone(VOXT_TRANSCRIBE_SPEECH_STARTS_MS[1]) - secXPhone(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])));
 </script>
 
 <figure class="viz" data-animation-step={step in STEP_PHASES || step === 3 ? step : undefined} data-animation-phase={step === 3 ? pausePhase : step in STEP_PHASES ? phase : undefined} data-animation-final-phase={step === 3 ? 4 : step in STEP_PHASES ? STEP_PHASES[step] - 1 : undefined} data-pause-state={step === 3 ? (cue1Closed ? 'closed' : quietStarted ? 'quiet' : 'speech') : undefined} data-quiet-ms={step === 3 ? Math.round(quietBuiltMs) : undefined} data-clock-ms={step === 3 ? Math.round(clock) : undefined} data-cue2-state={step === 3 ? (cue2Open ? (cue2Closed ? 'closed' : 'open') : 'none') : undefined} data-cue2-quiet-ms={step === 3 ? Math.round(cue2QuietMs) : undefined}>
@@ -641,10 +645,10 @@
           <line x1={secX(cue1EndMs)} y1="90" x2={secX(cue1EndMs)} y2="102" stroke="var(--accent)" stroke-width="2" />
           <line x1={secX(VOXT_TRANSCRIBE_SPEECH_STARTS_MS[1])} y1="100" x2={secX(VOXT_TRANSCRIBE_SPEECH_STARTS_MS[1])} y2="176" stroke="var(--muted)" stroke-dasharray="3 3" />
           <text x={secX(VOXT_TRANSCRIBE_SPEECH_STARTS_MS[1])} y="84" text-anchor="middle" class="detail">{t('speech starts 3.70 s', '讲话从 3.70 秒开始')}</text>
-          {#if phase >= 2}
+          {#if phase >= 1}
             <text x="490" y="84" text-anchor="middle" class="label">{phase >= 3 ? `${t('CUE 2', '第 2 句')} ${sec(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])}–${sec(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} s` : t('CUE 2', '第 2 句')}</text>
-            <line x1={secX(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])} y1="96" x2={phase >= 3 ? secX(VOXT_TRANSCRIBE_CUE_ENDS_MS[1]) : 676} y2="96" stroke="var(--accent)" stroke-width="2" stroke-dasharray={phase >= 3 ? 'none' : '6 4'} />
-            <line x1={secX(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])} y1="90" x2={secX(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])} y2="102" stroke="var(--accent)" stroke-width="2" />
+            <line data-role="cue2-bracket" x1={cue2BracketX} y1="96" x2={phase >= 3 ? secX(VOXT_TRANSCRIBE_CUE_ENDS_MS[1]) : 676} y2="96" stroke="var(--accent)" stroke-width="2" stroke-dasharray={phase >= 3 ? 'none' : '6 4'} />
+            <line x1={cue2BracketX} y1="90" x2={cue2BracketX} y2="102" stroke="var(--accent)" stroke-width="2" />
             {#if phase >= 3}
               <line data-role="cue2-end" x1={secX(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} y1="90" x2={secX(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} y2="102" stroke="var(--accent)" stroke-width="2" />
             {/if}
@@ -677,10 +681,10 @@
           <line x1="20" y1="88" x2="20" y2="100" stroke="var(--accent)" stroke-width="2" />
           <line x1={secXPhone(cue1EndMs)} y1="88" x2={secXPhone(cue1EndMs)} y2="100" stroke="var(--accent)" stroke-width="2" />
           <line x1={secXPhone(VOXT_TRANSCRIBE_SPEECH_STARTS_MS[1])} y1="98" x2={secXPhone(VOXT_TRANSCRIBE_SPEECH_STARTS_MS[1])} y2="176" stroke="var(--muted)" stroke-dasharray="3 3" />
-          {#if phase >= 2}
+          {#if phase >= 1}
             <text x="222" y="82" text-anchor="middle" class="label">{phase >= 3 ? `${t('CUE 2', '第 2 句')} ${sec(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])}–${sec(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} s` : t('CUE 2', '第 2 句')}</text>
-            <line x1={secXPhone(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])} y1="94" x2={phase >= 3 ? secXPhone(VOXT_TRANSCRIBE_CUE_ENDS_MS[1]) : 276} y2="94" stroke="var(--accent)" stroke-width="2" stroke-dasharray={phase >= 3 ? 'none' : '5 3'} />
-            <line x1={secXPhone(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])} y1="88" x2={secXPhone(VOXT_TRANSCRIBE_CUE_STARTS_MS[1])} y2="100" stroke="var(--accent)" stroke-width="2" />
+            <line data-role="cue2-bracket" x1={cue2BracketXPhone} y1="94" x2={phase >= 3 ? secXPhone(VOXT_TRANSCRIBE_CUE_ENDS_MS[1]) : 276} y2="94" stroke="var(--accent)" stroke-width="2" stroke-dasharray={phase >= 3 ? 'none' : '5 3'} />
+            <line x1={cue2BracketXPhone} y1="88" x2={cue2BracketXPhone} y2="100" stroke="var(--accent)" stroke-width="2" />
             {#if phase >= 3}
               <line data-role="cue2-end" x1={secXPhone(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} y1="88" x2={secXPhone(VOXT_TRANSCRIBE_CUE_ENDS_MS[1])} y2="100" stroke="var(--accent)" stroke-width="2" />
             {/if}

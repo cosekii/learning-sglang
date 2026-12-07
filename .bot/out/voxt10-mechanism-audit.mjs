@@ -273,6 +273,8 @@ const readPause = `(() => {
     cue2State: root.getAttribute('data-cue2-state'),
     cue2QuietMs: Number(root.getAttribute('data-cue2-quiet-ms')),
     cue2EndX: (() => { const e = svg.querySelector('line[data-role="cue2-end"]'); return e ? Number(e.getAttribute('x1')) : null; })(),
+    cue2Span: (() => { const l = svg.querySelector('line[data-role="cue2-open"]'); return l ? { x1: Number(l.getAttribute('x1')), x2: Number(l.getAttribute('x2')) } : null; })(),
+    cue2QuietW: (() => { const q = svg.querySelector('rect[data-role="cue2-quiet"]'); return q ? Number(q.getAttribute('width')) : null; })(),
     stageTexts: [...svg.querySelectorAll('text')].map((t) => t.textContent.trim()),
   };
 })()`;
@@ -349,6 +351,16 @@ async function pinnedPause(page, view) {
     if (r.missing) { reasons.push(`${ms}: no stage`); continue; }
     if (r.cue2State !== wantState) reasons.push(`${ms}: cue2State ${r.cue2State} != ${wantState}`);
     if (r.cue2QuietMs !== wantQuiet) reasons.push(`${ms}: cue2QuietMs ${r.cue2QuietMs} != ${wantQuiet}`);
+    if (!r.cue2Span) {
+      reasons.push(`${ms}: cue 2 span missing`);
+    } else {
+      const wantSpanX1 = origin + 3700 * pxPerMs;
+      const wantSpanX2 = origin + Math.min(ms, 7850) * pxPerMs;
+      if (Math.abs(r.cue2Span.x1 - wantSpanX1) > 0.6) reasons.push(`${ms}: visible cue 2 left edge ${r.cue2Span.x1} != ${wantSpanX1}`);
+      if (Math.abs(r.cue2Span.x2 - wantSpanX2) > 0.6) reasons.push(`${ms}: visible cue 2 right edge ${r.cue2Span.x2} != ${wantSpanX2}`);
+    }
+    const showQuietW = r.cue2QuietW == null ? 0 : r.cue2QuietW;
+    if (Math.abs(showQuietW - wantQuiet * pxPerMs) > 0.6) reasons.push(`${ms}: visible cue 2 quiet width ${showQuietW} != ${wantQuiet * pxPerMs}`);
     if (wantState === 'closed') {
       if (!r.stageTexts.some((t) => /7\.85/.test(t))) reasons.push(`${ms}: cue 2 closed but 7.85 s not shown`);
       const endX = origin + 7850 * pxPerMs;
@@ -365,18 +377,19 @@ async function pinnedPause(page, view) {
   return reasons;
 }
 
-// Step 5 is phase-driven: cue 2's 7.85 s end and its right cap must stay off the
-// stage until the playhead reaches it on the last phase; phase 2 must stay open.
+// Step 5 is phase-driven: cue 2's bracket left edge must move with the preroll, its
+// 7.85 s end and right cap must stay off the stage until the playhead reaches them.
+// Read the bracket line itself, not the separate preroll rectangle.
 const readStep5 = `(() => {
   const root = document.querySelector('.viz');
   const svg = root && root.querySelector('svg');
   if (!svg) return { missing: true };
-  const start = svg.querySelector('rect[data-role="cue2-start"]');
+  const bracket = svg.querySelector('line[data-role="cue2-bracket"]');
   const cap = svg.querySelector('line[data-role="cue2-end"]');
   const fg = [...svg.querySelectorAll('line')].filter((l) => l.getAttribute('stroke') === 'var(--fg)').map((l) => Number(l.getAttribute('x1')));
   return {
     phase: root.getAttribute('data-animation-phase'),
-    cueStartX: start ? Number(start.getAttribute('x')) : null,
+    cueBracketX: bracket ? Number(bracket.getAttribute('x1')) : null,
     hasEndCap: !!cap,
     has785: [...svg.querySelectorAll('text')].some((t) => /7\\.85/.test(t.textContent)),
     fgX: fg,
@@ -397,15 +410,15 @@ async function sampleStep5(page) {
   }
   const reasons = [];
   if (seen.size < 4) reasons.push('sampled phases ' + JSON.stringify([...seen.keys()]));
-  const startXs = new Set([...seen.values()].map((r) => Math.round(r.cueStartX)).filter(Number.isFinite));
-  if (startXs.size < 2) reasons.push('cue 2 left edge did not extend: ' + JSON.stringify([...startXs]));
+  const bracketXs = new Set([...seen.entries()].filter(([p]) => p >= 1).map(([, r]) => Math.round(r.cueBracketX)).filter(Number.isFinite));
+  if (bracketXs.size < 2) reasons.push('cue 2 bracket left edge did not move with the preroll: ' + JSON.stringify([...bracketXs]));
   const fgXs = new Set([...seen.values()].flatMap((r) => r.fgX).filter(Number.isFinite).map((x) => Math.round(x)));
   if (fgXs.size < 2) reasons.push('playhead did not sweep');
   for (const [p, r] of seen) {
     if (p < 3 && (r.has785 || r.hasEndCap)) reasons.push(`phase ${p}: draws the 7.85 s end before the playhead reaches it`);
     if (p >= 3 && !(r.has785 && r.hasEndCap)) reasons.push(`phase ${p}: missing the 7.85 s end or right cap`);
   }
-  return { ok: reasons.length === 0, phases: [...seen.keys()].sort(), startXs: [...startXs].sort((a, b) => a - b), reasons };
+  return { ok: reasons.length === 0, phases: [...seen.keys()].sort(), startXs: [...bracketXs].sort((a, b) => a - b), reasons };
 }
 
 // The judge itself must reject wrong narration and accept the correct samples.

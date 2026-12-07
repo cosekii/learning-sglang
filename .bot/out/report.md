@@ -9806,3 +9806,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：组件、双语 deep、生成 transcript、机制审计与报告同批提交 `[d] Close the Voxt cue 2 at 7.85s and hold Step 5's right end (Voxt-88 follow-up)`，推 `origin/tutorials`。4892 dev server 收尾停止。
 
 **本轮总结（≤5 行）**：lane d Voxt-88 第三轮跟进：Step 4 的 cue 2 右边改为随 `clock` 和自身安静增长，7.40 s 后累计满 450 ms 在 7.85 s 合上，合上前后标签／右端描边按状态切换；Step 5 phase 2 保持右边开口，只有 phase 3 播放头越过后才显示 `3.40–7.85 s` 和右端描边。英中 ARIA／deep 同步。审计加 7390／7400／7840／7850／8000 的 cue2 确定性时钟，以及 Step 5 逐相无早画 7.85 的断言。build 101 页、transcript 0 flags、mobile／readability／deep／zh 全过，机制审计六组合 0 failures，中间相探针无重叠无出界。PNG 未目检，Voxt-88 留协调复审，下一项 Voxt-89。
+
+---
+
+## 2026-12-06 19:19 PST · lane d · Voxt-88 第四轮跟进：Step 5 括号随预滚移动，审计改测括号
+
+- **问题（协调复审）**：Step 5 的 CUE 2 括号只在 `phase >= 2` 出现且 `x1`／左端固定在 3.40 s；移动的只是单独那块预滚矩形，而 `memory/review.md:1731` 要的是 cue 边界本身跟着动。审计 `readStep5` 也选 `rect[data-role="cue2-start"]`（预滚矩形），证的是矩形在动而非括号在动。
+- **修法 1**：把 Step 5 括号改到 `phase >= 1` 就出现，水平线 `x1` 与左端描边都用 `cue2BracketX`／`cue2BracketXPhone`，由 `prerollFrac` 推出，从讲话起点 3.70 s 向左移向回拨起点 3.40 s（桌面 336→324→312，手机 140.25→135.375→130.5）。保留第三轮加的「右端描边与 7.85 标签只在 phase 3 出现」。
+- **修法 2**：`readStep5` 改选 `line[data-role="cue2-bracket"]` 的 `x1`；`sampleStep5` 只统计 `phase >= 1` 的括号位置并要求至少两个不同值（桌面 324／312、手机 135／131），这样矩形动而括号不动会失败。
+- **修法 3**：`readPause` 增读可见的 `line[data-role="cue2-open"]` 两端和 `rect[data-role="cue2-quiet"]` 宽度；Step 4 的 cue2 确定性时钟除属性外还断言合上前可见右沿随 `min(ms,7850)` 增长（7390→631.2、7400→632、7840→667.2）与安静条宽度（0／0／35.2），合上后右沿 668、安静 36；不再只信数据属性或只看合上后几何。
+- **复跑（最终树）**：`npx astro build --config .bot/out/astro-d.mjs` **101 页**；`BOOK=voxt ONLY=10 transcript` 11 步 0 flags（文本未变）；`BOOK=voxt ONLY=10 mobile` 与 `STEP=4/5 LANG=zh` 三宽度 no layout breaks；`STEP=4/5 readability` 各 0 机械问题；deep-check ok、zh-check all clear；`STEPS=4,5` 机制审计六组合 **0 failures**（Step 5 startXs 桌面 [312,324]、手机 [131,135]；Step 4 pinned 含可见右沿／安静条断言）；中间相 DOM 探针无重叠无出界；`git diff --check` 通过，`transcript/README.md` churn 已还原。
+- **证据边界与剩余**：PNG 未目检（本模型无图像输入）；结论来自源码、真实 DOM 采样与可执行探针。**Voxt-88 仍不自行关闭，留协调复审；下一单元按 direction 修 Voxt-89，随后 93→94，再回 Voxt-80→83。**
+- **提交**：组件、机制审计与报告同批提交 `[d] Move the Voxt Step 5 cue bracket with the preroll (Voxt-88 follow-up)`，推 `origin/tutorials`。4892 dev server 收尾停止。
+
+**本轮总结（≤5 行）**：lane d Voxt-88 第四轮跟进：Step 5 的 CUE 2 括号改为 `phase >= 1` 就出现，水平 `x1` 与左端由 `prerollFrac` 推出、随预滚从 3.70 s 移到 3.40 s（桌面 336→324→312、手机 140.25→135.375→130.5），右端描边与 7.85 标签仍只在 phase 3 出现。审计改选 `line[data-role="cue2-bracket"]` 的 `x1` 并要求 phase ≥1 至少两个不同值，矩形动而括号不动会失败；Step 4 的 cue2 时钟另测可见右沿与安静条在合上前逐步增长。build 101 页、transcript 0 flags、mobile／readability／deep／zh 全过，机制审计六组合 0 failures，中间相探针无重叠无出界。PNG 未目检，Voxt-88 留协调复审，下一项 Voxt-89。
