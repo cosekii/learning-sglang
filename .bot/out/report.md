@@ -1,3 +1,15 @@
+## 2026-12-07 15:35 PST · lane d · Voxt Ch.4 存活步返工：标题随相位、手机路线、搜索过程与 7→8 身份
+
+- **触发与范围**：协调人对上一提交 `9a403b37` 提出四个内容缺陷，均属 lane d 的 Voxt-04 存活步。只改 Inside Voxt Ch.4 `speech-recognition-routes` 的组件、双语 deep 与生成 transcript，不碰其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。Voxt-04 保持开放，不自行关闭。
+- **缺陷 1（Step 2 标题领先卡片）**：相位 3 现在标题 `FILE RECOGNITION · STOPPED`、卡片 `ONE RECORDING · STOPPED`；相位 4 标题 `STOPPED → WAV`、卡片 `SAME RECORDING → WAV FILE`；相位 5–6 `ONE UPLOAD → TEXT`／`FINAL TEXT`。相位 0–2 各自 `SPEAKING`／`YOU SPEAK`。标题、卡片、WAV 头三者同相；探针逐相断言 `titleKey === cardKey`，并做「相位 0–3 不得出现 WAV 头」的负控。
+- **缺陷 2（Step 1 deep 对手机不真）**：双语 deep 第 1 步把「未选中连线改虚线、只有路线 1 保留交付箭头」限定为**桌面**，并写明手机布局不画路线箭头、只用卡片标签标出选中。探针在相位 4 断言桌面路线连线 ≥3、手机 =0（负控）。
+- **缺陷 3（Step 4 未演示搜索）**：Step 4 新增六个候选 100 ms 窗的能量图，从上限往回扫，标出当前最优、并列（8.6 与 8.7 都是能量 9，保留先扫到的 8.7＝较大 end），并在最优窗中点 `8.7+0.05=8.75 s` 处切、落在 8.5–8.8 s 停顿里。`cutSeconds` 改由最优窗推导（8.65→8.75），Step 5 共用同一切点。窗能量是**构造示意值**，舞台上脚注与双语 deep 都标明；窗宽、最后四分之一、严格 `<` 与扫描方向来自 pinned `SplitPCM`（`Voxt/internal/asr/split.go:12-45`）。探针逐相断言：相位 2 有候选与最优、无并列；相位 3 出现并列；相位 4 恰一个最优且为 8.7 s、标签含切点。
+- **缺陷 4（7→8 静默换记录）**：Ch.5 Step 1 与 deep 都引用 Ch.4 Step 8 的 “Good morning.”，所以不改下游。Step 8 改为**新的构造成功运行**：舞台加 `NEW CONSTRUCTED RUN · FINAL SUCCEEDED` 标签、ARIA 同标，双语 deep 第 8 步首条写明与第 7 步失败 Final 不是同一次、文字带预览所缺的句号；双语 deep 第 7 步 `Next` 改写为「下一步另起一个构造成功运行」。Step 7 舞台仍是降级预览 `Good morning`（无句号），探针断言第 7 步末相不出现带句号文本。
+- **门与证据**：`.bot/out/voxt04-survivors-audit.mjs` 升级为带语义断言与负控，English 1440 与中文 390 两种宽度 × Steps 1／2／4／7／8 全部相位，**`failures=0`、最低 11 CSS px、0 重叠、0 出界**。旧 Steps 3／5 审计 `voxt04-us35-audit.mjs` 复跑 **`failures=0`**。默认 `npm run build` **109 页**；`transcript` 仅 Step 4 脚注与 Step 8 新标签变化、生成器 README churn 已还原；`readability` 八步 0 问题；`deep-check 4` ok；`zh-check` all clear；`mobile` 英文整章与中文 Steps 1／2／4／8 的 360／390／430 px 全过；`git diff --check` 干净。
+- **边界与提交**：本会话不能读 PNG，只报 DOM／相位／语义断言与机械门，不声称视觉通过；未运行真实 Voxt、helper、模型或儿童冷读。组件、双语 deep、生成 transcript 与本报告同批提交 `[d] Rework the Voxt Ch.4 title, phone routes, search and step 7-8 identity`，推 `origin/tutorials`。下一单元继续 Ch.4 Voxt-04 尚无已推修复的步，或取本书最老无已推未审修复的开放项。
+
+**本轮总结（≤5 行）**：lane d 按协调四项返工 Ch.4：Step 2 标题与卡片、WAV 头逐相同步（0–3 无 WAV 头负控）；Step 1 deep 把路线连线限定桌面并写明手机靠卡片标签；Step 4 新增六候选能量图，演扫描、最优更新、8.6/8.7 并列保留 8.7，切在最优窗中点 8.75 s，能量标为构造、规则来自 `SplitPCM`；Step 8 明标为新的构造成功运行并改写 Step 7 `Next`，Ch.5/6 不变。审计 semantic＋负控两种宽度全相位 `failures=0`、旧 3/5 审计 `failures=0`；build 109、transcript／readability／deep-check／zh-check／mobile 全过。未目检 PNG、未跑真实 Voxt，Voxt-04 不自行关闭。
+
 ## 2026-12-07 15:15 PST · lane d · Voxt Ch.4 存活步：选中路线与相位标题一致
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`0d88f327`，工作树干净。本 fresh clone 没有 direction 所指旧树 `ls-d-1207-140316` 的 **4 条 Ch.11 Step 5 dirty**；按共同规则「旧工作树的 dirty 不搬到新树」和 item 2「避开 Ch.11 Step 5 已推或未提交后续直到固定复审」，不搬写、不返工已推的 `8e087ffd`/`26941bb`。按 item 1「下一单元回 Ch.4 的 Voxt-04 存活步」只改 References Ch.4 `speech-recognition-routes` 的组件、双语 deep 与生成 transcript；不碰其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。协调 finding 新增／关闭 **0／0**，Voxt-04 保持开放。

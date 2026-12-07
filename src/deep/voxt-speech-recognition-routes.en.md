@@ -7,7 +7,7 @@
 - The blue box is the same processed recording. This constructed one-second example uses Chapter 3's 16 kHz, mono, PCM16 LE format and contains 32,000 bytes.
 - `ASR` means automatic speech recognition: sound goes in and text comes out.
 - The three routes are alternatives, not three consecutive stations: local Omni, macOS system dictation and a configured ASR API.
-- This example selects route 1: its card is marked `selected in this example`, and the other two cards are marked `receives nothing`, because a session hands the recording to exactly one provider. The two unselected route links turn dashed and lose their arrowhead, so only route 1 keeps a delivery arrow.
+- This example selects route 1: its card is marked `selected in this example`, and the other two cards are marked `receives nothing`, because a session hands the recording to exactly one provider. On desktop the two unselected route links turn dashed and lose their arrowhead, so only route 1 keeps a delivery arrow; the phone layout draws no route arrows and marks the selection with the card labels only.
 - Local Omni starts a model server on this Mac and talks to it through `127.0.0.1`, an address that refers to this machine.
 - System dictation uses macOS's built-in `SFSpeechRecognizer` through Chapter 2's helper. It is not another download in Voxt's model catalogue.
 - A configured ASR API can be remote. This example places it outside the Mac; an API at `127.0.0.1` is local too.
@@ -169,8 +169,9 @@ Public baseline: same as Step 1.
 
 - This example comes from a public test: ten seconds of sound, a nine-second per-piece limit and a 300 ms pause at 8.5 seconds.
 - The blue region is the last quarter of the nine-second budget, from 6.75 through 9 seconds. Restricting the search to this region prevents a very short first piece.
-- “Quietest 100 ms” means the interval with the lowest sound energy. The code sums squared PCM samples; a smaller sum is quieter.
-- Orange marks the pause and cut. The test requires a cut inside the pause, not one fixed timestamp for every recording.
+- The lower chart shows candidate 100 ms windows at six start times, left to right. Their energy values are a constructed illustration; the 100 ms window and the selection rule are pinned.
+- The scan starts at the limit and steps back, keeping the first window with the lowest energy: a later window of equal energy does not replace it. On the chart the best window starts at `8.7` s; `8.6` s ties at energy 9 but is scanned later, so the tie keeps `8.7`.
+- The cut is the winning window's middle, `8.7 + 0.1/2 = 8.75` s, inside the 8.5–8.8 s pause. Orange marks the chosen window and the cut.
 - Two pieces result. The remainder starts at the cut, so no sound is copied or lost; both pieces fit the nine-second limit.
 - At the cut the same waveform bars move into two rows: the bars before the cut become piece one and the bars after it become piece two. The dashed line is the one cut both rows share.
 
@@ -195,7 +196,14 @@ The implementation works in bytes, not seconds. This test's PCM has a fixed byte
 | Search-range length | $9/4$ | 2.25 seconds |
 | Search-range start | $9-2.25$ | 6.75 seconds |
 | Pause range | $8.5$ through $8.5+0.3$ | 8.5–8.8 seconds |
+| Candidate window | 100 ms start times, scan from 9 s back | 6 probes |
+| Best start time | lowest energy in the chart | 8.7 s |
+| Best window | $8.7$ through $8.7+0.1$ | 8.7–8.8 s |
+| Cut | $8.7+0.1/2$ | 8.75 s |
+| Tie at energy 9 | 8.6 s and 8.7 s both 9 | keep 8.7 s (scanned first) |
 | Resulting pieces | Public test assertion | 2 pieces |
+
+The six candidate energies are constructed to make the scan and the tie visible; the 100 ms window, the last-quarter restriction, the strict `<` comparison and the scan direction are pinned in `SplitPCM`.
 
 Without a pause, the code still cuts at an allowed boundary rather than extending a piece indefinitely. Once the remainder fits, the loop stops and that remainder becomes the final piece.
 
@@ -382,7 +390,7 @@ The chapter's other steps stay pinned at `sglang-omni@0e641996…`. On that revi
 
 ### Next
 
-On this degraded path, the kept preview goes on to cleanup. The next step is the recognition result that cleanup receives.
+On this degraded path, the kept preview goes on to cleanup. The next step starts a new constructed successful run to show the raw text the next chapter receives; that run's Final succeeds, so its text keeps the closing period the kept preview lacked.
 
 ### Sources
 
@@ -402,7 +410,7 @@ Pinned baseline `sglang-omni@0e641996a0c269601d03f1cb29d3f46d7cb345a6`; re-verif
 
 ### On the stage
 
-- Orange contains the recognition result cleanup receives: the provider's Final text on a successful run (this example's “Good morning.”), or the kept preview on the degraded path from Step 7. It is not three drafts added together or two file pieces left separate.
+- This step starts a new constructed successful run, separate from Step 7's failed Final. Orange contains the recognition result cleanup receives: this run's Final text, “Good morning.” (Step 7's kept preview had no closing period). It is not three drafts added together or two file pieces left separate.
 - “Raw text” means recognized wording before language-model cleanup. It does not mean raw PCM audio.
 - `Snapshot.Raw` is the session field that stores this text. The code also trims surrounding whitespace and removes a configured end word; this sentence has neither, so it remains unchanged.
 - The dashed blue box asks the next chapter's questions: what else the language model receives and where its API key lives. A language model organises the wording; this chapter has not performed that cleanup.

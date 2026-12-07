@@ -82,8 +82,8 @@
     en: 'The picture builds in order: the recording stops and the same live text box holds the preview Good morning; the Final starts and fails; the same box keeps that preview instead of dropping it and shows a warning; the kept text goes on to cleanup. A break during recording is different: it ends failed with nothing.',
     zh: '画面按顺序形成：录音停止，同一个实时文字框显示预览 Good morning；Final 开始后失败；同一个框没有丢字，保留这份预览并显示一个警告；留下的文字继续交给整理。录音途中出错则不同：直接以失败结束，不贴字。',
   }, {
-    en: 'The picture builds in order: the recognition result appears first, then the arrow into the next chapter box, then its two questions, and last the closing line that recognition is done.',
-    zh: '画面按顺序形成：先出现识别结果，再出现指向下一章框的箭头，随后出现两个问题，最后出现识别阶段完成的收尾行。',
+    en: 'A new constructed successful run: the recognition result appears first, then the arrow into the next chapter box, then its two questions, and last the closing line that recognition is done.',
+    zh: '这是一个新的构造成功运行：先出现识别结果，再出现指向下一章框的箭头，随后出现两个问题，最后出现识别阶段完成的收尾行。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -140,10 +140,18 @@
   const speakX1 = $derived(phone ? 256 : 620);
   const speakY = $derived(phone ? 250 : 190);
   const speakRevealW = $derived(speakX0 + (speakX1 - speakX0) * Math.min(phase, 3) / 3 + 6);
-  // Step 4: the cut sits inside the 300 ms pause that starts at 8.5 s.
+  // Step 4: SplitPCM scans 100 ms windows from the limit backward, keeps the
+  // first strictly-lowest energy (ties keep the window scanned first, i.e. the
+  // one nearer the limit), and cuts at that window's middle. The candidate
+  // energies are a constructed illustration; the selection rule is pinned.
   const pauseStart = VOXT_ASR_SPLIT_PAUSE_START_MS / 1000;
   const pauseEnd = pauseStart + VOXT_ASR_SPLIT_PAUSE_MS / 1000;
-  const cutSeconds = (pauseStart + pauseEnd) / 2;
+  const scanProbes = [
+    { t: 6.9, e: 61 }, { t: 7.6, e: 33 }, { t: 8.2, e: 18 },
+    { t: 8.6, e: 9 }, { t: 8.7, e: 9 }, { t: 8.9, e: 26 },
+  ];
+  const scanBest = [...scanProbes].sort((a, b) => b.t - a.t).reduce((best, p) => (p.e < best.e ? p : best));
+  const cutSeconds = scanBest.t + VOXT_ASR_SPLIT_QUIET_MS / 2000;
   // Steps 4 and 5 share one bar series so the split rows carry over unchanged.
   const ASR_BAR_COUNT = 81;
   const asrBars = (left: number, track: number) =>
@@ -229,14 +237,14 @@
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('An API at 127.0.0.1 stays on this Mac too.', 'API 地址是 127.0.0.1 时，声音也留在本机。')}</text>
       {:else if step === 1}
-      <text x={W / 2} y="27" text-anchor="middle" class="title">{t(
-        phase >= 5 ? 'FILE RECOGNITION · ONE UPLOAD → TEXT' : phase >= 3 ? 'FILE RECOGNITION · STOPPED → WAV' : 'FILE RECOGNITION · SPEAKING',
-        phase >= 5 ? '文件型识别 · 一次上传 → 文字' : phase >= 3 ? '文件型识别 · 停了 → WAV' : '文件型识别 · 正在说话',
+      <text data-step2-title={phase >= 5 ? 'final' : phase >= 4 ? 'wav' : phase >= 3 ? 'stopped' : 'speaking'} x={W / 2} y="27" text-anchor="middle" class="title">{t(
+        phase >= 5 ? 'FILE RECOGNITION · ONE UPLOAD → TEXT' : phase >= 4 ? 'FILE RECOGNITION · STOPPED → WAV' : phase >= 3 ? 'FILE RECOGNITION · STOPPED' : 'FILE RECOGNITION · SPEAKING',
+        phase >= 5 ? '文件型识别 · 一次上传 → 文字' : phase >= 4 ? '文件型识别 · 停了 → WAV' : phase >= 3 ? '文件型识别 · 已停止' : '文件型识别 · 正在说话',
       )}</text>
       <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('file transcriber = receives one finished recording', '文件型识别 = 接收一段完整录音')}</text>
 
       <rect x={phone ? 20 : 60} y="78" width={phone ? 260 : 600} height={phone ? 372 : 248} rx="12" fill="var(--bg)" stroke={phase >= 5 ? 'var(--gen)' : phase >= 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
-      <text x={W / 2} y={phone ? 102 : 106} text-anchor="middle" class="label" class:amber={phase >= 5}>{phase >= 5 ? t('SAME RECORDING → FINAL TEXT', '同一段录音 → 最终文字') : phase >= 4 ? t('SAME RECORDING → WAV FILE', '同一段录音 → WAV 文件') : t('ONE RECORDING · YOU SPEAK', '一段录音 · 你正在说话')}</text>
+      <text data-step2-card={phase >= 5 ? 'final' : phase >= 4 ? 'wav' : phase >= 3 ? 'stopped' : 'speaking'} x={W / 2} y={phone ? 102 : 106} text-anchor="middle" class="label" class:amber={phase >= 5}>{phase >= 5 ? t('SAME RECORDING → FINAL TEXT', '同一段录音 → 最终文字') : phase >= 4 ? t('SAME RECORDING → WAV FILE', '同一段录音 → WAV 文件') : phase >= 3 ? t('ONE RECORDING · STOPPED', '一段录音 · 已停止') : t('ONE RECORDING · YOU SPEAK', '一段录音 · 你正在说话')}</text>
 
       {#if phase >= 1 && phase < 5}
       <g clip-path="url(#asr-speak-reveal)">
@@ -307,25 +315,36 @@
         <line x1={bar.x} y1={baseY - bar.height / 2} x2={bar.x} y2={baseY + bar.height / 2} stroke={bar.quiet ? 'var(--muted)' : 'var(--accent)'} stroke-width={phone ? 2 : 4} stroke-linecap="round" />
       {/each}
       {#if phase < 5}
-      <text x={left} y="194" class="detail">0 s</text>
-      <text x={left + track} y="194" text-anchor="end" class="detail">10 s</text>
+      <text x={left} y="172" class="detail">0 s</text>
+      <text x={left + track * 0.675} y="172" text-anchor="middle" class="detail">{VOXT_ASR_SPLIT_SEARCH_SECONDS} s</text>
+      <text x={left + track} y="172" text-anchor="end" class="detail">10 s</text>
       {#if phase >= 1}
       <line in:fade={{ duration: 250 }} x1={left + track * 0.9} y1="96" x2={left + track * 0.9} y2="166" stroke="var(--muted)" stroke-dasharray="3 3" />
-      <text in:fade={{ duration: 250 }} x={left + track * 0.9} y={phone ? 229 : 194} text-anchor="middle" class="detail">9 s · {t('LIMIT', '上限')}</text>
-      {/if}
-      {#if phase >= 2}
+      <text in:fade={{ duration: 250 }} x={left + track * 0.9} y="88" text-anchor="middle" class="detail">{VOXT_ASR_SPLIT_MAX_SECONDS} s · {t('LIMIT', '上限')}</text>
       <rect in:fade={{ duration: 250 }} x={left + track * 0.675} y="91" width={track * 0.225} height="82" fill="var(--accent-soft)" />
-      <text in:fade={{ duration: 250 }} x={left + track * 0.7875} y={phone ? 108 : 87} text-anchor="middle" class="detail">{t('SEARCH HERE', '在这里找安静处')}</text>
-      <text in:fade={{ duration: 250 }} x={left + track * 0.675} y="194" text-anchor="middle" class="detail">{VOXT_ASR_SPLIT_SEARCH_SECONDS} s</text>
       {/if}
-      {#if phase >= 3}
-      <rect in:fade={{ duration: 250 }} x={left + track * pauseStart / VOXT_ASR_SPLIT_SECONDS} y="105" width={track * (pauseEnd - pauseStart) / VOXT_ASR_SPLIT_SECONDS} height="56" fill="none" stroke="var(--gen)" stroke-width="2" />
-      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 255 : 218} text-anchor="middle" class="detail amber">{t(`CUT INSIDE ${VOXT_ASR_SPLIT_PAUSE_MS} ms PAUSE · ${pauseStart}–${pauseEnd} s`, `在 ${VOXT_ASR_SPLIT_PAUSE_MS} ms 停顿里切开 · ${pauseStart}–${pauseEnd} 秒`)}</text>
-      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 275 : 238} text-anchor="middle" class="detail">{t(`find the quietest ${VOXT_ASR_SPLIT_QUIET_MS} ms`, `寻找最安静的 ${VOXT_ASR_SPLIT_QUIET_MS} ms`)}</text>
+
+      {#if phase >= 2}
+      {@const cx0 = phone ? 45 : 95}
+      {@const cx1 = phone ? 255 : 625}
+      <text x={W / 2} y="212" text-anchor="middle" class="label">{t('QUIETEST 100 ms WINDOW · SCAN FROM THE LIMIT', '最安静的 100 ms 窗 · 从上限往回扫')}</text>
+      {#each scanProbes as probe, i}
+        {@const px = cx0 + (cx1 - cx0) * i / (scanProbes.length - 1)}
+        {@const barH = 46 * probe.e / 61}
+        {@const top = 282 - barH}
+        {@const isBest = probe === scanBest}
+        {@const isTie = phase >= 3 && probe.e === scanBest.e && probe !== scanBest}
+        {#if phase >= 3 || probe.t >= 8.2}
+        <rect data-probe={probe.t} data-e={probe.e} data-best={isBest ? '1' : '0'} data-tie={isTie ? '1' : '0'} x={px - 5} y={top} width="10" height={barH} fill={isBest ? 'var(--gen)' : 'var(--accent-soft)'} stroke={isBest ? 'var(--gen)' : isTie ? 'var(--muted)' : 'var(--accent)'} stroke-dasharray={isTie ? '3 2' : ''} />
+        <text x={px} y={top - 5} text-anchor="middle" class="detail">{probe.e}</text>
+        <text x={px} y="298" text-anchor="middle" class="detail">{probe.t.toFixed(1)}</text>
+        {/if}
+      {/each}
+      <text data-best-label={scanBest.t} x={W / 2} y="318" text-anchor="middle" class="detail amber">{phase >= 4 ? t(`tie 9=9 · keep the first scanned (8.7–8.8 s) · cut ${cutSeconds.toFixed(2)} s`, `并列 9=9 · 保留先扫到的 8.7–8.8 秒 · 切在 ${cutSeconds.toFixed(2)} 秒`) : phase >= 3 ? t('8.6 ties at 9 · keep 8.7 (scanned first)', '8.6 也是 9 · 保留先扫到的 8.7') : t('best 8.7 s · energy 9', '最优 8.7 秒 · 能量 9')}</text>
       {/if}
+
       {#if phase >= 4}
-      <line in:fade={{ duration: 250 }} x1={cutX} y1="98" x2={cutX} y2="169" stroke="var(--gen)" stroke-width="2" stroke-dasharray="4 3" />
-      <line in:fade={{ duration: 250 }} x1={W / 2} y1={phone ? 285 : 248} x2={W / 2} y2={phone ? 302 : 263} stroke="var(--muted)" stroke-width="2" marker-end="url(#asr-route-arrow)" />
+      <line in:fade={{ duration: 250 }} x1={cutX} y1="96" x2={cutX} y2="166" stroke="var(--gen)" stroke-width="2" stroke-dasharray="4 3" />
       {/if}
       {:else}
       <line in:fade={{ duration: 250 }} x1={cutX} y1={rowA - 30} x2={cutX} y2={rowB + 30} stroke="var(--gen)" stroke-width="2" stroke-dasharray="4 3" />
@@ -334,7 +353,7 @@
       <text in:fade={{ duration: 250 }} x={left + track} y={rowB - 26} text-anchor="end" class="label">{t('PIECE 2', '第 2 块')} · {t('pause', '停顿')} → 10 s</text>
       <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 520 : 420} text-anchor="middle" class="cut">{VOXT_ASR_SPLIT_PIECE_COUNT} {t('PIECES · EACH FITS THE 9-SECOND LIMIT', '块 · 每块都不超过 9 秒上限')}</text>
       {/if}
-      <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Public test fixture · cut depends on sound energy.', '公开测试例；实际切点由声音能量决定。')}</text>
+      <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Public fixture; window energies are illustrative.', '公开测试例；窗能量为示意值。')}</text>
       {:else if step === 4}
       {@const left = phone ? 20 : 40}
       {@const track = phone ? 260 : 640}
@@ -443,6 +462,7 @@
       {:else if step === 7}
       <text x={W / 2} y="27" text-anchor="middle" class="title">{t('THE ASR ROUTE HANDS OVER RAW TEXT', '识别路线交出原话')}</text>
       <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('raw text = recognised words before cleanup', '原话 = 识别出来、尚未由语言模型整理的文字')}</text>
+      <text data-step8="new-run" x={W / 2} y="74" text-anchor="middle" class="detail amber">{t('NEW CONSTRUCTED RUN · FINAL SUCCEEDED', '新的构造例 · Final 成功')}</text>
       <g in:fade={{ duration: 250 }}>
       <rect x={phone ? 35 : 55} y="90" width={phone ? 230 : 260} height="130" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
       <text x={phone ? 150 : 185} y="120" text-anchor="middle" class="label amber">{t('ONE RECOGNITION RESULT', '一份识别结果')}</text>
