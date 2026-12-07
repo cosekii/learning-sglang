@@ -1,3 +1,16 @@
+## 2026-12-06 17:05 PST · lane k2 · ML 34 英中「分层缓存」课程链接
+
+- **范围与旧项**：开始 HEAD 与 `origin/tutorials` 均为 `6b8d275f`，工作树干净。按 direction 先核 ML-79／80：`dfb6a572` 已在 Step 5 双语 deep 和 Step 6 舞台说明 rollout log probs 作为 old policy、`--use-rollout-logprobs` 与省去训练端 old-policy re-forward；`a09c4e10` 已显示 `switching cost · possible · not timed`，并保留 `all 1,024 before loss 1`。两项无需 scoped follow-up，不返工其他已推未审修复。按 SOUL 的已完成章课程链接规则，本轮只给 Chapter 34 补链接，不加步、不另开新章。改动限于本章双语 MDX、生成 transcript 和本报告；其他章、其他书与 `.bot/memory/` 未动。
+- **修改**：英文和中文出处末尾分别加入 zero-to-sglang Part III Chapter 3「Hierarchical Caching／分层缓存」的延伸阅读链接。`docs/z2s-map.md` 的 P3.3 行把 ML Sys 34 列为关联章，同时明确本章不讲分层存储；新链接只提供延伸阅读，不声称本章已经覆盖 HiCache。未改六个步骤、captions、舞台、动画、数字、deep、评分或章节导航。英文链接和中文链接均返回 HTTP **200**。
+- **独立复核**：`pstack-reviewer` 因既有模型配置 `Model not found` 未运行；general reviewer 给出 **scoped GO、must-fix 0**，确认关联章补链接符合范围，英中文字和 URL 与 pinned 课程一致，且没有改动其他内容。链接不引入新的教学概念，本轮不重打步骤分；修复 review finding **0**、关闭 finding **0**，所有开放项保持原状态。
+- **硬门**：`npm run build` **100 页**通过；Chapter 34 transcript 连续两次一致，**6 步、0 flags**，SHA-256 均为 `3a3733e387c57f4629789e1237b3f5c888900de2a5ebb79bf1c5c56c8f24fd4b`；全章 readability **6 步、0 机械问题**；`deep-check 34`、正确 BASE 的 `zh-check 34`、英文章级和中文 Step 6 的 360／390／430 px mobile、`git diff --check` 全过。生成器造成的 `transcript/README.md` 无关 Voxt churn 已还原。未跑全站回归。
+- **链接呈现**：真实浏览器打开英文 1440 px 和中文 390 px 的出处面板，两例 counter 均为 `06 / 06`，目标链接文字与 href 正确且可见，页面横溢为 0，`failures=[]`。代表图 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-zommyiyb/opencode/ml34-course-link/en-desktop-source-link.png` 和 `zh-phone390-source-link.png` 已生成；当前模型无 PNG 图像输入，未目检或声称视觉通过。
+- **边界、环境与复看**：未运行真实 SGLang、模型、GPU、benchmark、CI、辅助技术、实际儿童冷读或主人最终视觉验收，分数不变。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 在本目录安装，package 文件未变。自起 **4782** dev server 将于收尾停止。复看前运行 `npx astro dev --background --port 4782`，打开 `http://localhost:4782/learning-sglang/ml-sys/ch/34-context-trimming/?step=6`，再展开出处面板。提交 `[k2] Link ML 34 to the hierarchical caching course chapter`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 给 Learning ML Systems 第 34 章补上英中 zero-to-sglang「分层缓存」延伸阅读，未改六步内容或评分。general reviewer GO、must-fix 0；build 100 页、transcript 两次同 SHA、readability／deep-check／zh-check／英中 mobile 全过。两个课程链接均 HTTP 200，英中出处面板的目标链接可见且页面横溢为 0。截图在 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-zommyiyb/opencode/ml34-course-link/`，PNG 未目检。
+
+---
+
 ## 2026-12-06 16:22 PST · lane k2 · ML-103：短桌面改用自然舞台高度
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `3569bac1`，工作树干净。ML-127 不再触碰；ML-79 的 `dfb6a572` 与 ML-80 的 `a09c4e10` 已读当前源码，所需 bypass 与 switching-cost 内容均已在树中，未重复返工。先核 ML-39，再修仍复现的 **ML-103**；不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；ML-103 保持开放，等协调固定复审。
