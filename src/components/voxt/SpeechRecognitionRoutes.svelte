@@ -204,7 +204,7 @@
       {/if}
 
       {#if phase >= 2}
-      {#if !phone}<line in:fade={{ duration: 250 }} x1="360" y1="175" x2="340" y2="240" stroke="var(--muted)" stroke-width="2" marker-end="url(#asr-route-arrow)" />{/if}
+      {#if !phone}<line in:fade={{ duration: 250 }} x1="360" y1="175" x2="340" y2="240" stroke="var(--muted)" stroke-width="2" stroke-dasharray={phase >= 4 ? '4 3' : ''} marker-end={phase >= 4 ? '' : 'url(#asr-route-arrow)'} />{/if}
       <g in:fade={{ duration: 250 }}>
       <rect x={phone ? 35 : 245} y={phone ? 352 : 245} width={phone ? 230 : 180} height={phone ? 108 : 125} rx="9" fill="var(--bg)" stroke="var(--line)" />
       <text x={phone ? 150 : 335} y={phone ? 375 : 270} text-anchor="middle" class="label">{t('2 · SYSTEM DICTATION', '2 · 系统听写')}</text>
@@ -216,7 +216,7 @@
       {/if}
 
       {#if phase >= 3}
-      {#if !phone}<line in:fade={{ duration: 250 }} x1={W / 2} y1="175" x2="585" y2="240" stroke="var(--muted)" stroke-width="2" marker-end="url(#asr-route-arrow)" />{/if}
+      {#if !phone}<line in:fade={{ duration: 250 }} x1={W / 2} y1="175" x2="585" y2="240" stroke="var(--muted)" stroke-width="2" stroke-dasharray={phase >= 4 ? '4 3' : ''} marker-end={phase >= 4 ? '' : 'url(#asr-route-arrow)'} />{/if}
       <g in:fade={{ duration: 250 }}>
       <rect x={phone ? 35 : 465} y={phone ? 474 : 245} width={phone ? 230 : 230} height={phone ? 118 : 125} rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
       <text x={phone ? 150 : 580} y={phone ? 498 : 270} text-anchor="middle" class="label amber">{t('3 · CONFIGURED ASR API', '3 · 配置的 ASR API')}</text>
@@ -229,7 +229,10 @@
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('An API at 127.0.0.1 stays on this Mac too.', 'API 地址是 127.0.0.1 时，声音也留在本机。')}</text>
       {:else if step === 1}
-      <text x={W / 2} y="27" text-anchor="middle" class="title">{t('FILE RECOGNITION · WAIT FOR THE STOP', '文件型识别 · 等说话停止')}</text>
+      <text x={W / 2} y="27" text-anchor="middle" class="title">{t(
+        phase >= 5 ? 'FILE RECOGNITION · ONE UPLOAD → TEXT' : phase >= 3 ? 'FILE RECOGNITION · STOPPED → WAV' : 'FILE RECOGNITION · SPEAKING',
+        phase >= 5 ? '文件型识别 · 一次上传 → 文字' : phase >= 3 ? '文件型识别 · 停了 → WAV' : '文件型识别 · 正在说话',
+      )}</text>
       <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('file transcriber = receives one finished recording', '文件型识别 = 接收一段完整录音')}</text>
 
       <rect x={phone ? 20 : 60} y="78" width={phone ? 260 : 600} height={phone ? 372 : 248} rx="12" fill="var(--bg)" stroke={phase >= 5 ? 'var(--gen)' : phase >= 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />

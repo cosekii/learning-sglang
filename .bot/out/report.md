@@ -1,3 +1,13 @@
+## 2026-12-07 15:15 PST · lane d · Voxt Ch.4 存活步：选中路线与相位标题一致
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`0d88f327`，工作树干净。本 fresh clone 没有 direction 所指旧树 `ls-d-1207-140316` 的 **4 条 Ch.11 Step 5 dirty**；按共同规则「旧工作树的 dirty 不搬到新树」和 item 2「避开 Ch.11 Step 5 已推或未提交后续直到固定复审」，不搬写、不返工已推的 `8e087ffd`/`26941bb`。按 item 1「下一单元回 Ch.4 的 Voxt-04 存活步」只改 References Ch.4 `speech-recognition-routes` 的组件、双语 deep 与生成 transcript；不碰其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。协调 finding 新增／关闭 **0／0**，Voxt-04 保持开放。
+- **逐项复核**：写 `.bot/out/voxt04-survivors-audit.mjs`（test check），在 English 桌面 1440×900 与中文 390 px 两种宽度下取 Steps 1／2／4／7／8 的**每一个机制相位**，记录标题、可见文字、文字重叠、出界和最小可见 SVG 字号。结果 **`failures=0`、最低 11 CSS px、无重叠、无出界**；Steps 4／7／8 的标题在全部相位都与本步情景一致（`SPLIT…`／`FINAL FAILS…`／`THE ASR ROUTE…`），不改。真正的矛盾在 Step 2：静态标题 `WAIT FOR THE STOP` 在相位 5–6 仍显示，而台上已经停止、上传并显示 `Good morning.`；以及 Step 1 的选择结果，未选中的两条路线写着 `receives nothing`，却仍有一条实线箭头指进卡片。
+- **修复**：Step 2 标题随相位变：相位 0–2 `FILE RECOGNITION · SPEAKING`、3–4 `FILE RECOGNITION · STOPPED → WAV`、5–6 `FILE RECOGNITION · ONE UPLOAD → TEXT`（中文「正在说话／停了 → WAV／一次上传 → 文字」），与台上卡片标签和相位同相。Step 1 在选中的相位（`phase >= 4`）把两条未选中路线的连线改成虚线并去掉箭头，只有第 1 条保留交付箭头；双语 deep 第 1 步「图上是什么」补一句对应说明。文案只陈述机制，无修辞。
+- **硬门**：默认 `npm run build` **109 页**；`BOOK=voxt ONLY=4 node scripts/transcript.mjs` 8 步，`transcript/voxt/speech-recognition-routes.md` 仅 Step 2 末相标题由 `WAIT FOR THE STOP` 改为 `ONE UPLOAD → TEXT`，生成器造成的 `transcript/README.md` 无关 churn 已还原；`readability` 八步 **0 机械问题**；`BOOK=voxt deep-check 4` **ok**；`BASE=http://localhost:4831/learning-sglang BOOK=voxt ONLY=4 zh-check` **all clear**；`BOOK=voxt ONLY=4 mobile` 与中文 Step 1／2 的 360／390／430 px 均 **no layout breaks**；`git diff --check` 干净。
+- **证据边界与提交**：本会话不能读 PNG，只报 DOM 相位与机械门，不声称视觉通过；未运行真实 Voxt、helper、模型或儿童冷读。组件、双语 deep、生成 transcript 与本报告同批提交 `[d] Make the Voxt Ch.4 card and unchosen routes track the phase`，推 `origin/tutorials`。下一单元按 direction 继续 Ch.4 Voxt-04 尚无已推修复的步，或取本书最老无已推未审修复的开放项；Ch.11 Step 5 等固定复审。
+
+**本轮总结（≤5 行）**：lane d 在 fresh 树按 item 1 回 Ch.4 Voxt-04：Step 2 标题改为随相位（`SPEAKING → STOPPED → WAV → ONE UPLOAD → TEXT`），不再出现「已上传并显示文字却写 wait for the stop」；Step 1 在选中相位把两条未选路线连线改虚线并去箭头，只有选中路线保留交付箭头，双语 deep 同步。审计 5 步 × 2 宽度全相位 `failures=0`、最低 11 CSS px；build 109 页，transcript／readability／deep-check／zh-check／mobile 全过；Steps 4／7／8 复核一致不改。未目检 PNG、未跑真实 Voxt，Voxt-04 不自行关闭。
+
 ## 2026-12-07 14:45 PST · lane k1 · Omni Chapter 1 P2：Ch.19 回指改为 Step 3
 
 - **范围与证据**：只改 `src/deep/omni-01-config-to-runtime.en.md:7` 一处。英文原写五份显存份额来自 Ch.19 Step 4；中文同行为 Step 3，第一本书 `transcript/19-sharing-gpus.md` 的 **Step 3 of 6** 也给出 `2 + 2 + 78 + 10 + 2 = 94%`，故英文改为 **Ch.19 Step 3**。未改其他章、组件、数字或 `.bot/memory/`。

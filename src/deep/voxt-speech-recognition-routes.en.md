@@ -7,7 +7,7 @@
 - The blue box is the same processed recording. This constructed one-second example uses Chapter 3's 16 kHz, mono, PCM16 LE format and contains 32,000 bytes.
 - `ASR` means automatic speech recognition: sound goes in and text comes out.
 - The three routes are alternatives, not three consecutive stations: local Omni, macOS system dictation and a configured ASR API.
-- This example selects route 1: its card is marked `selected in this example`, and the other two cards are marked `receives nothing`, because a session hands the recording to exactly one provider.
+- This example selects route 1: its card is marked `selected in this example`, and the other two cards are marked `receives nothing`, because a session hands the recording to exactly one provider. The two unselected route links turn dashed and lose their arrowhead, so only route 1 keeps a delivery arrow.
 - Local Omni starts a model server on this Mac and talks to it through `127.0.0.1`, an address that refers to this machine.
 - System dictation uses macOS's built-in `SFSpeechRecognizer` through Chapter 2's helper. It is not another download in Voxt's model catalogue.
 - A configured ASR API can be remote. This example places it outside the Mac; an API at `127.0.0.1` is local too.
