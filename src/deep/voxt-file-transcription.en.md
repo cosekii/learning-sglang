@@ -389,14 +389,15 @@ The cues now have a format. Step 9 covers when the output file is opened.
 
 ### On the stage
 
-- The red panel on the left is recognition failure: no output file opens, an old file stays as it was, and no new file appears.
-- The blue panel on the right is success: only then does the output open, and SRT or TXT is written once.
-- The dashed note says a disk-write failure can still truncate an old file or leave part of a new one.
-- A chip under the panels states the output for the phase: `output: none` when a cue fails, `output: written once` on success, then `output: a partial file is possible` for the non-atomic write.
+- The left card is the same `talk.srt` from an earlier one-cue run: `1`, `00:00:00,000 --> 00:00:02,000`, `Meeting at noon.`
+- On recognition failure the card keeps that old cue, because the command never opens the file.
+- On success the card becomes the two new cues in one write: `Good morning.` and `See you at noon.`, 96 bytes.
+- On a failed write the card is dashed and cut short inside the second cue.
+- The right card is the job's record, the same in every phase: 0 history rows, no recording kept. Only the log line differs: `+1 warning` on a failed run, `+1 line` otherwise.
 
 ### Why recognition failure creates or overwrites no output
 
-The command builds the whole result in an in-memory `bytes.Buffer`. If recognition fails midway, `err != nil` and the function returns before opening the output, so it creates no new file and overwrites no old file (`Voxt/transcribe_cli.go:73-87`). With `-o -` or no `-o`, it writes the buffer to standard output and creates no file (`transcribe_cli.go:94-97`). With `-o FILE`, only after recognition succeeds does the command call `os.WriteFile` (`transcribe_cli.go:98-101`). That write is not atomic: a disk-write failure can truncate an old file or leave a partial new file, so the chapter does not promise that every failure leaves no partial file. In this step's tables, `cli.go` is `Voxt/transcribe_cli.go`.
+The command builds the whole result in an in-memory `bytes.Buffer`. If recognition fails midway, `err != nil` and the function returns before opening the output, so it creates no new file and overwrites no old file (`Voxt/transcribe_cli.go:73-87`). With `-o -` or no `-o`, it writes the buffer to standard output and creates no file (`transcribe_cli.go:94-97`). With `-o FILE`, only after recognition succeeds does the command call `os.WriteFile` (`transcribe_cli.go:98-101`). That write is not atomic: a disk-write failure can truncate the old file or leave a partial new file, so the chapter does not promise that every failure leaves no partial file. The record comes from the socket server, which reports each request's end to `logFileTranscription`; on error it writes the same fields but marks the entry a warning and appends the error (`Voxt/transcribe_socket.go:90-98`, `Voxt/internal/fileasr/socket.go:98-101`). In this step's tables, `cli.go` is `Voxt/transcribe_cli.go`.
 
 $$ \text{output} = \begin{cases} \text{none} & \text{any cue fails} \\ \text{to stdout} & \text{success, no \texttt{-o} or \texttt{-o -}} \\ \text{WriteFile} & \text{success, \texttt{-o FILE}} \end{cases} $$
 
@@ -409,14 +410,18 @@ $$ \text{output} = \begin{cases} \text{none} & \text{any cue fails} \\ \text{to 
 | WriteFile | the single non-atomic write, only with `-o FILE` | `cli.go:98-101` |
 | stdout | standard output; the buffer goes there when `-o` is `-` | `cli.go:94-97` |
 | output | none, standard output, or the file | `cli.go:73-101` |
+| record | history rows, recording kept and the one log line | `socket.go:90-101` |
 
 ### Plugging in the stage's numbers
 
-| Run | Cues | Failures | Output |
-|---|---|---|---|
-| left | 2 | 1 (cue 1 fails) | none; an old file stays as it was |
-| right, `-o talk.srt` | 2 | 0 | one WriteFile: `talk.srt` |
-| right, `-o -` or no `-o` | 2 | 0 | the SRT text on standard output; no file created |
+| Run | Cues | Failures | `talk.srt` | Record |
+|---|---|---|---|---|
+| left | 2 | 1 (cue 1 fails) | unchanged: the earlier one-cue file, 49 B | 0 history rows, no recording, +1 warning line |
+| right, success | 2 | 0 | the two new cues, written once, 96 B | 0 history rows, no recording, +1 line |
+| right, write fails | 2 | 0 | cut short inside cue 2 | same record, +1 line |
+| right, `-o -` or no `-o` | 2 | 0 | no file is created; the SRT text goes to standard output | same record, +1 line |
+
+An SRT cue is the number and its newline (2 bytes), the `HH:MM:SS,mmm --> HH:MM:SS,mmm` line (29 bytes) plus its newline, then the text plus its newline. A later cue also adds the blank separator line. Old file: $2 + 30 + 17 = 49$. New file: $(2 + 30 + 14) + 1 + (2 + 30 + 17) = 46 + 50 = 96$.
 
 ### Next
 
@@ -428,13 +433,13 @@ The output is done. Step 10 looks at what this route leaves on the Mac.
 
 ### On the stage
 
-- The subtitle contrasts dictation, which may write history, with this route, which does not. The left panel "NOT WRITTEN" lists three things: a history row, a recording, and the text in the log.
-- The right panel "WRITTEN" is one log line: length and cue count, no text.
-- A chip under the panels counts what this route writes: `writes: no history · no recording`, then `writes: 1 log line`, then `writes: 1 log line · length + cues`.
+- The left card is the same job's record: `history rows 0`, `recording kept no`, `text in the log none`. Dictation may write history; this route does not.
+- The right card is the one thing it writes: a single log line, `transcribed a file for the command line: 8s of audio, 2 segments`.
+- Two statement lines say the log holds the length and cue count, never the text, and that a failed run only adds a warning line while the history stays 0.
 
 ### How the code keeps it clean
 
-Dictation writes history only when `Privacy.KeepHistory` is enabled, which is the default; it writes none when the setting is off (`Voxt/internal/session/run.go:572-576`, `Voxt/internal/settings/settings.go:373-380`). The file route's `fileRecognizer` calls `asr.Recognize` directly (`transcribe_socket.go:84-87`); it never calls the session's `keep()`, so it writes no history record and keeps no history WAV. The command does write a temporary `audio.wav` while decoding, and removes the temporary folder when it returns (`transcribe_cli.go:111-139`). The completion hook builds one `core.LogEntry` whose message is `fmt.Sprintf("transcribed a file for the command line: %s of audio, %d segments", ...)` (`transcribe_socket.go:90-98`). That message contains no recognized text. This is the app's own diagnostic log, not chapter 9's access log; each segment is one cue.
+Dictation writes history only when `Privacy.KeepHistory` is enabled, which is the default; it writes none when the setting is off (`Voxt/internal/session/run.go:572-576`, `Voxt/internal/settings/settings.go:373-380`). The file route's `fileRecognizer` calls `asr.Recognize` directly (`transcribe_socket.go:84-87`); it never calls the session's `keep()`, so it writes no history record and keeps no history WAV. The command does write a temporary `audio.wav` while decoding, and removes the temporary folder when it returns (`transcribe_cli.go:111-139`). The completion hook builds one `core.LogEntry` whose message is `fmt.Sprintf("transcribed a file for the command line: %s of audio, %d segments", ...)` (`transcribe_socket.go:90-98`). That message contains no recognized text. This is the app's own diagnostic log, not chapter 9's access log; each segment is one cue. When the request ends with an error, the hook keeps the same length and segment count but marks the entry a warning and appends the error (`transcribe_socket.go:95-97`); the history row is still not written and no recording is kept.
 
 $$ \text{log} = \{\text{audio length},\ \text{segment count},\ \text{error?}\} $$
 

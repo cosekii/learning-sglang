@@ -10131,3 +10131,22 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：Ch.11 组件、扩写的焦点／文字审计、审计 `report.json` 与代表图、本报告同批提交 `[d] Keep the Voxt 11 Step 6 focus frame and failure text clear of text (Voxt-94)`，推 `origin/tutorials`。dev server 4321 与自起 Chrome 收尾停止清理。
 
 **本轮总结（≤5 行）**：lane d 修 Voxt-94：Ch.11 Step 6 按实测文字外框重排桌面／手机焦点帧，桌面右边框让开状态标签，手机整表与逐行框避开下一行文字；英文手机失败行缩短，右缘回到虚线框内 19.7 units（原出框 5.814）。焦点审计扩成 20 个稳定相位的文字碰撞断言，`focusCross=[]`、失败文字不出框，0 failures。build 101、transcript 6 步 0 flags、两边 mobile no breaks、zh-check all clear、readability 0、deep-check ok、diff check 通过。PNG 未目检，视觉留复审；Voxt-94 保持开放，下一项 Voxt-80→83 最老合格缺口。
+
+---
+
+## 2026-12-06 23:20 PST · lane d · Voxt-90：Ch.10 失败步跟随 talk.srt 与任务记录
+
+- **选单元依据（`memory/direction.md` lane d 22:57 + `memory/review.md` Voxt 表）**：Voxt-80～82 及更老的开放项都已有已推未审修复，Voxt-83／89／93 已关闭，Voxt-94 已有未审修复；逐项核对后，最老一件完全没有已推修复的是 **Voxt-90**（P1，`file-transcription` Steps 9–10，台账写作 17/9–10）。Voxt-91／92 同批也没有修复，但按“最老”先做这一项。
+- **问题**：Step 9 的失败只会换面板下的小 chip（`output: none` → `output: written once` → `output: a partial file is possible`），没有跟随同一个 `talk.srt` 的旧字节／半截文件，也没有把 job 记录摆出来；Step 10 同样用 `writes: …` chip 代替了历史结果。复审要求逐步展示失败时 `historyRows:0`、`recordingRetained:false`。
+- **修法（组件 + 双语 deep + MDX + transcript）**：
+  - Step 9：删掉 `outputChip`，左卡改为磁盘上的同一个 `talk.srt`：phase 0 是更早一次只有一句的旧文件（`1 / 00:00:00,000 --> 00:00:02,000 / Meeting at noon.`，49 B）并标“没有打开 · 保持原样”；phase 1 一次写成新的两句（96 B）；phase 2 虚线、第二句写到一半（`00:00:07,8` / `See you at no`）并标“只留下半截”。右卡是这次任务的记录：`history rows 0`、`recording kept no`、`log lines +1 warning`（失败）／`+1 line`，底下固定一句“failed or not: no history row, no recording”。
+  - Step 10：删掉 `logChip`，左卡改成同一个记录的三行字段（`history rows 0`、`recording kept no`、`text in the log none`），右卡是真正的日志行；下面两条带点的陈述说明“只有长度和句子数”和“失败只多一行警告，历史仍是 0”。
+  - 数字来源：`talk.srt` 96 B = $(2+30+14)+1+(2+30+17)$，旧文件 49 B = $2+30+17$，写进双语 deep 的“代入图上的数”；失败警告行来自 `transcribe_socket.go:95-97` 的 `SeverityWarning + ": " + err`，`fileasr/socket.go:98-101` 证明 `Done` 在出错时也调用。LED 的 `output` 决策表、`-o -` 行仍保留。
+  - 手机版同一组对象拆成两张卡（上：talk.srt；下：记录），桌面两张并排；脚注缩短以过手机出界门，来源留在 deep 与桌面脚注。
+- **门（最终树实跑）**：`npm run build` **101 页**；`BOOK=voxt ONLY=10 npm run transcript` **11 步 0 flags**；`BOOK=voxt ONLY=10 npm run mobile`（全章）与 `BOOK=voxt ONLY=10 STEP=9／10 LANG=zh npm run mobile` 在 360／390／430 px **no layout breaks**；`BOOK=voxt ONLY=10 node scripts/zh-check.mjs` **all clear**；`BOOK=voxt ONLY=10 STEP=9`、`STEP=10 readability` **0 mechanical problem(s)**；`BOOK=voxt node scripts/deep-check.mjs 10` **ok（11 步）**；`git diff --check` 通过。
+- **入口／视口／相位矩阵（`.bot/out/voxt90-file-record-matrix.mjs`）**：English／中文 × 桌面 1000×900／手机 390×844 × 直接 `?step=N`／「前一步 → ArrowRight」× 两个稳定相位（phase 0 与终相 2），断言 counter、step、phase、`talk.srt` 三段与记录字段、日志行、两相文本不同，并逐个 `<text>` 检查互相重叠与出舞台；**16 组合、32 states、172 checks、0 failures**（`report.json` 同目录）。
+- **证据边界与剩余**：本模型无图像输入，**未目检 PNG，未声称视觉通过，也不认领 R1–R6／24 分或冷读洞**；截图在 `/tmp/ls-shot-d90/s9p0.png`、`s9p1.png`、`s9p2.png`、`s10p0.png`、`s10p1.png`、`s10p2.png`，视觉与动画评分留协调复审。未跑真实 Voxt、模型、音频、CI、辅助技术、全站回归与主人验收。**Voxt-90 不自行关闭，留协调复审；下一项取 Voxt-91／92 中最老，再回已推未审项的复审结果。**
+- **构建环境说明**：本 checkout 的 `node_modules` 是指向共享目录的符号链接，沙箱只允许写工作区，直接 `npm run build` 会在 `node_modules/.vite` 报 EPERM。本轮用临时 `astro.config.sandbox.mjs`（`cacheDir: ./.vite-sandbox` + `server.fs.allow` 真实 node_modules 路径）跑 build／dev，收尾已删除，未进提交。
+- **提交**：`FileTranscription.svelte`、双语 deep、MDX、重生成的 `transcript/voxt/file-transcription.md`、本报告同批提交；矩阵脚本与 `report.json` 留在 `.bot/out`（`.bot/` 被 exclude，不入库） `[d] Follow the file and job record through a failed transcription (Voxt-90)`，推 `origin/tutorials`。dev server 关闭，自起 Chrome 清理。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-90：Ch.10 Step 9 不再只换 chip，改为跟随同一个 `talk.srt`（旧 49 B 原样 → 96 B 写一次 → 写失败只剩半截）并摆出任务记录（0 条历史、不留录音、失败 +1 警告行）；Step 10 用同一记录字段加真实日志行替换 `logChip`。双语 deep 补字节算式与 `socket.go:98-101` 失败也写记录，MDX 与 transcript 同步。build 101、transcript 11 步 0 flags、mobile 全章与中文 Step 9/10 三宽度 no breaks、zh-check all clear、readability 0、deep-check ok、16 组合 32 states/172 checks 0 failures。PNG 未目检，视觉留复审；Voxt-90 保持开放。
