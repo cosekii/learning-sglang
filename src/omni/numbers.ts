@@ -528,6 +528,15 @@ export const MPS_VERIFY_SNAPSHOTS = [
 export const MPS_VERIFY_TEST_TIMEOUT_S = 0.02;
 export const MPS_VERIFY_DEFAULT_TIMEOUT_S = 30.0;
 export const MPS_VERIFY_MISSING_PROCESS = 'a';
+// Three public failed-start tests use one live pipeline child and preserve CancelledError.
+export const MPS_CLEANUP_PROCESS_NAME = 'pipeline';
+export const MPS_CLEANUP_PROCESS_START_ATTEMPTS = [MPS_CLEANUP_PROCESS_NAME] as const;
+export const MPS_CLEANUP_PROCESS_COUNT = MPS_CLEANUP_PROCESS_START_ATTEMPTS.length;
+export const MPS_CLEANUP_ORIGINAL_ERROR = 'CancelledError';
+export const MPS_CLEANUP_CLOSE_ERROR = 'MpsDirtyStateError: dirty state persisted';
+export const MPS_CLEANUP_FINAL_LEASE_COUNT = 0;
+export const MPS_CLEANUP_EVENT_KEYS = ['attempts', 'retire', 'terminate', 'reap', 'parent', 'close', 'raise'] as const;
+export const MPS_CLEANUP_EVENT_COUNT = MPS_CLEANUP_EVENT_KEYS.length;
 // Public test: shutdown_waves() retires the follower wave before the leader wave.
 export const WEIGHT_SHARE_SHUTDOWN_WAVES = [
   { role: 'follower', groupName: 'gen@r1', stageName: 'engine@r1' },
