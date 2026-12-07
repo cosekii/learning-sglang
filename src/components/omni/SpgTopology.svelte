@@ -651,7 +651,7 @@
       {@const inner = box.x + 14}
       {@const cardW = (box.w - 38) / 2}
       <rect x={box.x} y={box.y} width={box.w} height={box.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
-      <text x={inner} y={box.y + (phone ? 14 : 22)} class="rowlabel">{t('PUBLIC TEST INPUT · stage s', '公开单测输入 · stage s')}</text>
+      <text x={inner} y={box.y + (phone ? 14 : 22)} class="rowlabel">{t('PUBLIC TEST INPUT · s = one test stage', '公开单测输入 · s 是一个测试 stage')}</text>
       <text x={inner} y={box.y + (phone ? 31 : 44)} class="tag">num_replicas = {SHARED_GPU_REPLICA_EXAMPLE.replicaCount} · tp_size = {SHARED_GPU_REPLICA_EXAMPLE.tpSize}</text>
       <text x={inner} y={box.y + (phone ? 49 : 66)} class="mono">replica_devices = [{SHARED_GPU_REPLICA_EXAMPLE.devices.join(', ')}]</text>
       {#if !phone}
