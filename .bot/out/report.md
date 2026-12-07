@@ -10319,3 +10319,22 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **证据边界与剩余**：本模型无图像输入，`Read` 打开 PNG 返回 `Cannot read image`，**未目检截图，未声称视觉通过，也不认领 R1–R6／24 分或冷读洞**；结论只来自 DOM 几何／相位矩阵和机械门。未运行真实 Voxt、模型、音频、CI、辅助技术、全站回归与主人验收。**本章不自行关闭，留协调复审；`Voxt-92` 及其他已推未审修复不回退。** 下一单元按 direction 取最老尚未推未审修复的开放 Voxt 项；若无，则续写本书下一机制或等固定复审。
 
 **本轮总结（≤5 行）**：lane d 新增 Voxt 附录 Ch.30 `helper-supervisor`：一行一条 JSON、`helper.hello` 10 秒超时、崩溃后 1／2／4 秒重启且 10 分钟最多 3 次、故意停止的 shutdown／3 秒、更新后协议不匹配不重启；Ch.29 末节改为指向本章。isolation build 102 页、transcript 5 步 0 flag、deep-check ok、zh-check all clear、readability 每步 0、全章与中文 1–5 步三宽度 mobile no breaks。动画／几何矩阵 en／zh × 桌面／手机 × 直接／前步 × 5 步共 40 组合、0 failures。PNG 未目检，视觉与冷读留复审；无开放 Voxt 项缺已推修复，本轮未返工 finding。下一项按 direction 取合格单元。
+
+---
+
+## 2026-12-07 02:40 PST · lane d · Ch.30 复审返工（NO-GO `d32e8d5a`）
+
+- **触发**：协调对 `d32e8d5a` 的 NO-GO 列了 7 项。本轮只改 Ch.30 的组件、MDX、双语 deep、生成 transcript 与探针；`Voxt-92` 等已推未审修复不动，其他书与 `.bot/memory/` 不动。
+- **① 更新顺序（`supervise_proc.go:44-58`）**：Step 5 改为正常路径 = 更新换包 → 下次启动前 `stale()` 为真 → **不启动 helper、不发 hello** → `FailUpdated`、不重启；舞台不再画“helper 报协议 2 再被停”。「没换包但 helper 报别的协议号 → `FailProtocol` → 重新构建」单独画成虚线分支；第一次检查后包才变旧的那个窄竞态在 deep 明写为 off-stage，不冒充正常路径。删除 deep 里“ready 行走不匹配分支”的错误说法。
+- **② 两步握手不再共用一次运行**：Step 2 画成两个独立面板，各有自己的 hello、时钟和结果。A 运行 0.4 秒回答、时钟停住、ready；B 运行没有回答、时钟到 10 秒、被杀、failed。结果行只在对应相位出现，不再从首相同屏预写。
+- **③ 停止状态按实现**：Step 4 首相同步为 `state: running`、`intentional: false`、没有已完成动作行；Stop 开始后直接 `state: stopped`、`intentional: true`（`supervise.go:183-206`；`helper.go:61-66` 没有 `stopping`）。deep 改正为 `Stop` 先清 `s.proc`，后来的 `exited` 在 `supervise_proc.go:245-248` 返回，早于 intentional 检查。
+- **④ 重启计数统一**：桌面与手机都用 `min(phase, 3)`；第 1/2/3 次崩溃后显示 `1/3、2/3、3/3`，第 4 次仍 3/3 且不重启。caption 从 retries 改成 **restarts**，中文从“再试”改成“重启”，因为等待中的请求失败、不重试。
+- **⑤ deep／舞台对齐**：第四次崩溃在两种布局都是 8 px 标记，30 秒上限已写在舞台上；比例尺统一为 50 px = 1 s；表格改成 `wait before restart 1/2/3`；Step 2 的 build version 从“图上的数字”移出，舞台只点名“version / methods / device”不给值。
+- **⑥ 响应式不再换记录**：Step 1 手机卡片改用与桌面相同的 `capture.start`、`"result":"ok"`、`capture.pcm`，并补 `protocol 1` 与 4 MiB 上限；Step 4 手机补 `state`、`intentional`、`restartAt` 三字段，与桌面同源。
+- **⑦ 探针重写（`.bot/out/voxt30-matrix.mjs`）**：逐相采集 0..终相，逐步断言语义：Step 1 记录两边一致、请求/回答移动；Step 2 首相无结果、A 钟 0.4 秒停、B 钟 5→10 秒、终相 ready/failed；Step 3 每相计数 = `min(phase,3)` 且桌面=手机；Step 4 首相 running/false、无 `stopping`、Stop 后 stopped/true；Step 5 正常路径有 `stale()`/不启动/无 hello/`FailUpdated`，且不含 helper 报协议 2 的回答。共 **44 条 control**（含每个修复点的负控）、0 失败。另跑 **30 个 deep drawer 状态**（en/zh × 360/390/430 × 5 步），`aria-expanded=true`、焦点进面板、`.deep-body` 与 document 横溢 ≤1、KaTeX/表格不越界、最小可见字号 ≥10 CSS px，全过。
+- **门（最终树实跑）**：isolated-cache `build` **102 页**；`BOOK=voxt ONLY=30 transcript` **5 步 0 flag**；`deep-check 30` **ok**；`zh-check` **all clear**；`STEP=1..5 readability` 每步 **0**；`ONLY=30 mobile` 与 `STEP=1..5 LANG=zh mobile` 在 360／390／430 px 全过；`git diff --check` 通过。
+- **冷读**：独立 `general` 子代理只读本章 transcript 做了三轮小学生冷读。第三轮剩余 open 只有“为什么会崩”和“为什么正好 3 秒”两个非机制决策问题；前两类（4 MiB 超限、hello 还有哪些字段、3 秒前先发 shutdown 的原因、旧协议、bundle、等 3 秒）已补进舞台或 deep。
+- **ready／README**：两条现在一致：Ch.30 保持 `ready: true`，`transcript/README.md` 去掉本章的 draft 标记（25/27/28 仍按 `ready:false` 保留 draft；29 的既有 draft 行不动）。
+- **证据边界**：本模型无图像输入，**未目检 PNG，未声称视觉通过，也不认领 R1–R6／24 分**；截图在 `.bot/out/voxt30-shots/`，最终视觉验收仍归协调／主人。未运行真实 Voxt、模型、音频、CI、辅助技术、全站回归。
+
+**本轮总结（≤5 行）**：lane d 按 NO-GO 返工 Ch.30：Step 5 改成“更新→stale 检查→不启动”的正常路径并单列非更新协议错误；Step 2 拆成两个独立握手；Step 4 去掉不存在的 stopping、首相 running/false；Step 3 统一桌面/手机计数并把 retries 改 restarts；deep 与舞台、手机与桌面的记录全部对齐。探针重写为逐相语义断言，44 条 control（含负控）+ 30 个 deep drawer 状态全过。build 102、transcript 5 步 0 flag、deep/zh/readability/mobile 全过；三轮独立文本冷读后仅剩“为什么崩”“为什么 3 秒”两个非机制问题。PNG 未目检，视觉仍留协调／主人；Ch.30 保持 ready，README 去掉本章 draft 标记。

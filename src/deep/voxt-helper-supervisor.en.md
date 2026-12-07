@@ -23,6 +23,8 @@ One line is bounded by `MaxLine = 4 << 20` bytes, which is 4 MiB (`proto.go:31-3
 | id on an answer | the request's id | `supervise_io.go:14-27` |
 | id on a note | none | `supervise_io.go:29-46` |
 
+The stage shows these same four values in both the desktop and the phone layout: the protocol and the 4 MiB cap on the card, the id on the request and answer lines, and the note without an id.
+
 ### Not on the stage
 
 The stage draws one request, one answer and one capture note. It does not draw the job-cancel request, the log notification's own payload, or the Swift side of the wire; those are named, not pictured.
@@ -33,19 +35,19 @@ The first line the app sends is not a normal request. Step 2 is the hello that m
 
 ## Step 2 · Say hello first
 
-> **In one line:** Right after the process starts, the app sends `helper.hello` with protocol 1 and waits 10 s; no answer kills the helper and marks it failed.
+> **In one line:** Two runs send `helper.hello`; one is answered in 0.4 s and its clock stops, the other gets no answer and reaches the 10 s timeout.
 
-- The app sends `helper.hello` before any other request.
-- The answer carries the helper's protocol, build version, pid and method list; then the helper is ready.
-- If no answer arrives within 10 s, the app kills it and marks the handshake failed.
+- Both runs send `helper.hello` with protocol 1 before any other request.
+- Run A's answer arrives at 0.4 s, so its clock stops there and the helper becomes ready.
+- Run B gets no answer; its clock reaches 10 s, and the app kills the helper and marks it failed.
 
-### The handshake and its timeout
+### Two runs of the same handshake
 
 `handshake` builds a context bounded by `HelloTimeout` and calls `helper.hello` with `Protocol: proto.Version` (`supervise.go:23-25`; `supervise_proc.go:158-161`). The default is 10 seconds (`supervise.go:23-24`). `HelloParams` carries the protocol, the app version and a log level (`methods.go:77-84`); `HelloResult` carries the helper's protocol, build version, pid, method list and device (`methods.go:86-95`).
 
-The app refuses a helper whose protocol differs from `Version` (`methods.go:86-88`). Until hello is answered, every other request fails with `not_initialized` (`methods.go:77-79`). A timeout takes the deadline branch and kills the process with `FailHandshake` (`supervise_proc.go:182-184`); an answer with another protocol goes to `protocolMismatch` instead (`supervise_proc.go:185-193`), which Step 5 returns to.
+Run A is the normal path: an answer arrives, the app refuses it only if its protocol differs from `Version` (`methods.go:86-88`), and a successful answer sets the state to `Ready` with the hello's pid (`supervise_proc.go:195-210`). The stage's 0.4 s is a constructed answer time; only the 10 s bound is real.
 
-A successful answer sets the state to `Ready` and records the hello, including the helper's own pid if it reports one (`supervise_proc.go:195-210`).
+Run B is a separate run with no answer. Until hello is answered, every other request fails with `not_initialized` (`methods.go:77-79`). When the 10 s context expires, the code takes the deadline branch and kills the process with `FailHandshake` (`supervise_proc.go:182-184`).
 
 ### The numbers on the stage
 
@@ -53,13 +55,13 @@ A successful answer sets the state to `Ready` and records the hello, including t
 | --- | --- | --- |
 | hello timeout | 10 s | `HelloTimeout`, `supervise.go:23-24` |
 | protocol sent | 1 | `proto.Version`, `proto.go:28` |
-| build version | one string | `HelloResult.Version`, `methods.go:91` |
-| pid | `HelloResult.PID` | `methods.go:92` |
-| methods | the helper's list | `HelloResult.Methods`, `methods.go:93` |
+| run A answer time | 0.4 s | constructed example |
+| run A pid | 512 | constructed example |
+| run A methods | `capture.*`, `hotkey.*` | constructed summary of `HelloResult.Methods`, `methods.go:93` |
 
 ### Not on the stage
 
-The stage draws one good answer and one timeout as separate inputs. It does not draw the helper's device name, the app-version string, or the log-level parameter; those travel in the same line but add nothing to the timing question.
+The stage names the answer's other fields (build version, methods, device) but draws no values for them; they do not change the timing question. The helper's device name, the app-version string and the log level are off stage.
 
 ### Next
 
@@ -75,7 +77,7 @@ Once hello is answered the helper runs, and then it can crash. Step 3 is the res
 
 ### The exit, the budget and the wait
 
-`exited` closes the process, fails every pending call with `ErrExited`, and marks the helper `FailCrashed` when no other reason was set (`supervise_proc.go:232-261`). An intentional exit returns earlier and is not a crash (`supervise_proc.go:251-254`).
+`exited` closes the process, fails every pending call with `ErrExited`, and marks the helper `FailCrashed` when no other reason was set (`supervise_proc.go:232-261`). An intentional exit returns earlier and is not a crash (`supervise_proc.go:245-254`).
 
 The restart budget is `MaxRestarts = 3` inside `RestartWindow = 10 minutes` (`supervise.go:26-30`). Before each automatic restart the code drops the entries older than the window and checks how many are left (`supervise_proc.go:263-266`). The wait is `min(1 second << len(restarts), 30 seconds)` (`supervise_proc.go:267`): with no restart yet that is 1 s, then 2 s, then 4 s. A fourth crash inside the window leaves the state failed with no timer; `Restart()` clears the list and resets the budget (`supervise.go:157-181`).
 
@@ -87,14 +89,17 @@ While a restart is pending, `readyProc` makes new calls wait for the new process
 | --- | --- | --- |
 | max automatic restarts | 3 | `MaxRestarts`, `supervise.go:26-27` |
 | window | 10 min | `RestartWindow`, `supervise.go:29-30` |
-| wait after restart 1 | 1 s | `1 << 0`, `supervise_proc.go:267` |
-| wait after restart 2 | 2 s | `1 << 1` |
-| wait after restart 3 | 4 s | `1 << 2` |
+| wait before restart 1 | 1 s | `1 << 0`, `supervise_proc.go:267` |
+| wait before restart 2 | 2 s | `1 << 1` |
+| wait before restart 3 | 4 s | `1 << 2` |
 | wait cap | 30 s | `min(..., 30 s)` |
+| scale | 50 px = 1 s | both layouts |
+
+The counter is the same in both layouts: `restarts used` is 0 before the first crash, then 1, 2, 3 as each restart is scheduled. A fourth crash leaves it at 3.
 
 ### Not on the stage
 
-The stage uses one scale for the three waits (50 px per second) and shows the fourth crash as a zero-length bar. It does not draw manual `Restart()`, the 30 s cap, or the details of the failed calls' errors.
+The fourth crash is an 8 px marker in both layouts, and the 30 s cap is named on the stage while the exact shift formula stays here. Manual `Restart()`, the failed calls' individual errors, and a deliberate stop's absence of a restart are not drawn.
 
 ### Next
 
@@ -102,17 +107,17 @@ A crash is not the only way the process ends. Step 4 is the stop the app asks fo
 
 ## Step 4 · Stop on purpose
 
-> **In one line:** A deliberate stop sends `helper.shutdown`, closes the input and waits up to 3 s before killing, and it schedules no restart.
+> **In one line:** A deliberate stop sets the state to stopped, sends `helper.shutdown`, closes the input and waits up to 3 s before killing, and it schedules no restart.
 
-- Stop first marks this exit as intentional.
-- It sends `helper.shutdown` with a one-second limit, then closes the helper's input.
+- Before Stop the helper is running and is not marked intentional.
+- Stop marks it intentional and sets the state straight to stopped, then sends `helper.shutdown` with a one-second limit and closes the input.
 - It waits up to three seconds for the process to exit; if it stays, it kills it. None of this counts as a crash.
 
 ### The stop sequence
 
-`Stop` sets `stopped`, stops any pending restart timer, marks the process `intentional`, and clears the running process and status before it talks to the helper (`supervise.go:183-200`). It then sends `helper.shutdown` under a context of one second and closes the helper's stdin (`supervise.go:203-206`). It waits for `p.exited`, or after three seconds kills the process and waits for it (`supervise.go:207-212`).
+`Stop` sets `stopped`, stops any pending restart timer, marks the process `intentional`, clears `s.proc` and sets the state to `Stopped` before it talks to the helper (`supervise.go:183-200`). The state enum has no `stopping` value (`Voxt/internal/helper/helper.go:61-66`). It then sends `helper.shutdown` under a context of one second and closes the helper's stdin (`supervise.go:203-206`). It waits for `p.exited`, or after three seconds kills the process and waits for it (`supervise.go:207-212`).
 
-Because `intentional` is set, `exited` returns before the crash branch, so no failure is recorded and no restart is scheduled (`supervise_proc.go:251-254`). The shutdown request's own one-second limit and the three-second exit wait are both literal in `Stop` (`supervise.go:203`, `:209`).
+Because `Stop` has already set `s.proc = nil`, the later `exited` returns at `s.proc != p` (`supervise_proc.go:245-248`) before the intentional check below it. So this path records no failure and schedules no restart. The intentional branch at `supervise_proc.go:251-254` is the second guard for a process that is still current.
 
 ### The numbers on the stage
 
@@ -120,12 +125,13 @@ Because `intentional` is set, `exited` returns before the crash branch, so no fa
 | --- | --- | --- |
 | shutdown request limit | 1 s | `supervise.go:203` |
 | wait for exit | 3 s | `supervise.go:209` |
-| restart scheduled | none | `supervise_proc.go:251-254` |
-| `intentional` | true | `supervise.go:191-193` |
+| state | running → stopped | `helper.go:61-66`; `supervise.go:195` |
+| intentional | false → true | `supervise.go:191-193` |
+| restart scheduled | none | `supervise_proc.go:245-248` |
 
 ### Not on the stage
 
-The stage does not draw what happens to the jobs the helper was running, or the cancel path's separate `CancelGrace` (3 s). It shows only the stop handshake and the exit.
+The stage shows a waiting call failing, but not what happens to a job the helper was already running, or the cancel path's separate `CancelGrace` (3 s). It shows the stop handshake and the exit.
 
 ### Next
 
@@ -133,31 +139,35 @@ There is one more way the helper ends without a crash: the app itself was replac
 
 ## Step 5 · After an update
 
-> **In one line:** An update puts a newer helper on disk, so a protocol mismatch stops it with "restart Voxt" and schedules no restart.
+> **In one line:** An update puts a newer helper on disk, so before the next start the stale check fails and the app starts no helper, with no restart.
 
 - Before each start the app asks whether its own bundle is stale.
-- After an update the helper on disk is the new version's, and it speaks protocol 2.
-- The app stops it, marks it failed with a restart message, and does not restart it; without an update the same mismatch asks to rebuild the helper.
+- After an update the answer is yes, so no helper is started and no hello is sent.
+- The state is failed with a restart message and no automatic restart; a non-stale protocol mismatch is a separate branch that asks for a rebuild.
 
-### Stale bundle and protocol mismatch
+### Stale bundle before the start
 
-`spawn` checks `stale()` before it starts a process (`supervise_proc.go:44-55`). `Config.Stale` reports that the app on disk is no longer the one running, because an update replaced the bundle including the helper; the supervisor then starts no helper and fails with `FailUpdated`, no restart (`helper.go:152-158`; `supervise_proc.go:44-56`).
+`spawn` checks `stale()` before it calls `startProcess` (`supervise_proc.go:44-58`). `Config.Stale` reports that the app on disk is no longer the one running, because an update replaced the bundle including the helper; the supervisor then starts no helper and fails with `FailUpdated`, no restart (`helper.go:152-158`; `supervise_proc.go:44-56`).
 
-If hello answers a different protocol, `protocolMismatch` branches on the same check (`supervise_proc.go:191-193`, `:219-228`). With a stale bundle it kills the helper with `FailUpdated` and the message `Voxt was updated: restart it to finish the update (the helper on disk is the new version's)` (`supervise_proc.go:213-214`, `:223-225`). Without a stale bundle it kills with `FailProtocol` and asks to rebuild the helper (`supervise_proc.go:227`). Both set `noRestart = true`, so the automatic restart budget is not used (`supervise_proc.go:222-227`).
+So the normal updated-bundle path never spawns the new helper and never runs a handshake. The stage draws that path: update, stale check, no start, `FailUpdated`.
+
+A protocol mismatch is a different branch. `protocolMismatch` is reached only after a spawned helper answers hello with another protocol (`supervise_proc.go:191-193`, `:219-228`). Without a stale bundle it kills the helper with `FailProtocol` and asks to rebuild it (`supervise_proc.go:227`). If the bundle becomes stale in the narrow window after that first check and before the answer arrives, the same branch takes the `FailUpdated` path (`supervise_proc.go:223-225`); that race is not the normal path and is not drawn.
+
+Both mismatch outcomes set `noRestart = true`, so the automatic restart budget is not used (`supervise_proc.go:222-227`).
 
 ### The numbers on the stage
 
-| case | app protocol | helper protocol | outcome |
+| case | app protocol | helper on disk | outcome |
 | --- | --- | --- | --- |
 | before the update | 1 | 1 | ready |
-| after the update | 1 | 2 | stop, `FailUpdated`, no restart |
-| mismatch without an update | 1 | 2 | stop, `FailProtocol`, rebuild |
+| after the update, next start | 1 | 2 | stale check fails: no start, `FailUpdated`, no restart |
+| not stale, helper answers 2 | 1 | 2 | stop, `FailProtocol`, rebuild |
 
-All three rows use `proto.Version = 1` (`proto.go:28`) and the mismatch branch in `supervise_proc.go:191-193`.
+All rows use `proto.Version = 1` (`proto.go:28`); the stale check is `supervise_proc.go:44-55` and the mismatch branch is `supervise_proc.go:191-193`.
 
 ### Not on the stage
 
-The stage does not draw how the update replaces the bundle, which process notices it first, or the macOS restart prompt. It draws the two protocols and the two outcomes.
+The stage does not draw how the update replaces the bundle, which process notices it first, the macOS restart prompt, or the narrow race where a helper already spawned answers after the bundle becomes stale. It draws the normal updated-bundle path and the separate non-stale mismatch branch.
 
 ### Next
 

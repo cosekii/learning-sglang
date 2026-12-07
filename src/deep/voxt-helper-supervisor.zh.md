@@ -23,6 +23,8 @@
 | 回答的编号 | 请求的 id | `supervise_io.go:14-27` |
 | 通知的编号 | 没有 | `supervise_io.go:29-46` |
 
+这四个值在桌面和手机布局里都写在舞台上：协议号和 4 MiB 上限在卡片上，编号在请求和回答行上，通知没有编号。
+
 ### 图上没有画
 
 舞台画一个请求、一个回答和一个采集通知。它不画取消 job 的请求、日志通知自己的内容，也不画管道 Swift 那一头；这些只点名，不画出来。
@@ -33,19 +35,19 @@
 
 ## 第 2 步 · 先说 hello
 
-> **一句话：** 进程刚启动，应用就发 `helper.hello`，带协议 1，等 10 秒；没有回答就杀掉它并标成失败。
+> **一句话：** 两次运行都发 `helper.hello`；一次 0.4 秒就回答、时钟停住，另一次没有回答、走到 10 秒超时。
 
-- 任何其他请求之前，应用先发 `helper.hello`。
-- 回答带 helper 的协议号、构建版本、pid 和方法清单，然后它才是 ready。
-- 10 秒内没有回答，应用就杀掉它，把这次握手标成失败。
+- 两次运行都在任何其他请求之前发 `helper.hello`，带协议 1。
+- A 运行的答案 0.4 秒就到，时钟停在那里，helper 变成 ready。
+- B 运行没有回答，时钟走到 10 秒，应用杀掉它并标成失败。
 
-### 握手和它的超时
+### 同一个握手的两次运行
 
 `handshake` 建一个受 `HelloTimeout` 限制的 context，调用 `helper.hello`，带上 `Protocol: proto.Version`（`supervise.go:23-25`；`supervise_proc.go:158-161`）。默认是 10 秒（`supervise.go:23-24`）。`HelloParams` 带协议、应用版本和日志级别（`methods.go:77-84`）；`HelloResult` 带 helper 的协议、构建版本、pid、方法清单和设备（`methods.go:86-95`）。
 
-helper 报的协议和 `Version` 不同，应用就拒绝它（`methods.go:86-88`）。hello 没回答之前，其他请求一律返回 `not_initialized`（`methods.go:77-79`）。超时走 deadline 分支，用 `FailHandshake` 杀掉进程（`supervise_proc.go:182-184`）；协议不同则走 `protocolMismatch`（`supervise_proc.go:185-193`），第 5 步再回来讲。
+A 运行是正常路径：答案到了，只有协议和 `Version` 不同才会被拒绝（`methods.go:86-88`）；回答成功后状态设为 `Ready`，并记住 hello 里的 pid（`supervise_proc.go:195-210`）。台上的 0.4 秒是构造的回答时间；只有 10 秒上限是真的。
 
-回答成功后，状态设为 `Ready` 并记住 hello，包括 helper 自己报告的 pid（`supervise_proc.go:195-210`）。
+B 运行是另一次、没有回答的运行。hello 没回答之前，其他请求一律返回 `not_initialized`（`methods.go:77-79`）。10 秒的 context 到点后，代码走 deadline 分支，用 `FailHandshake` 杀掉进程（`supervise_proc.go:182-184`）。
 
 ### 图上的数字
 
@@ -53,13 +55,13 @@ helper 报的协议和 `Version` 不同，应用就拒绝它（`methods.go:86-88
 | --- | --- | --- |
 | hello 超时 | 10 秒 | `HelloTimeout`，`supervise.go:23-24` |
 | 发出的协议号 | 1 | `proto.Version`，`proto.go:28` |
-| 构建版本 | 一个字符串 | `HelloResult.Version`，`methods.go:91` |
-| pid | `HelloResult.PID` | `methods.go:92` |
-| 方法清单 | helper 自己报的 | `HelloResult.Methods`，`methods.go:93` |
+| A 运行的回答时间 | 0.4 秒 | 构造的示例 |
+| A 运行的 pid | 512 | 构造的示例 |
+| A 运行的方法 | `capture.*`、`hotkey.*` | `HelloResult.Methods` 的构造摘要，`methods.go:93` |
 
 ### 图上没有画
 
-舞台把正常回答和超时画成两个分开的输入。它不画 helper 的设备名、应用版本字符串和日志级别参数；它们在同一条消息里，但对这步的时间问题没有帮助。
+舞台点名了回答里的其他字段（构建版本、方法、设备），但不画它们的值；它们不改变这个时间问题。helper 的设备名、应用版本字符串和日志级别不在图上。
 
 ### 接下来
 
@@ -75,7 +77,7 @@ hello 回答后 helper 就开跑了，然后它可能崩。第 3 步是重启预
 
 ### 退出、预算和等待
 
-`exited` 关掉进程，让每个还在等的调用返回 `ErrExited`；如果没有别的原因，就把 helper 标成 `FailCrashed`（`supervise_proc.go:232-261`）。故意退出会提前返回，不算崩溃（`supervise_proc.go:251-254`）。
+`exited` 关掉进程，让每个还在等的调用返回 `ErrExited`；如果没有别的原因，就把 helper 标成 `FailCrashed`（`supervise_proc.go:232-261`）。故意退出会提前返回，不算崩溃（`supervise_proc.go:245-254`）。
 
 重启预算是 `RestartWindow = 10 分钟` 内的 `MaxRestarts = 3` 次（`supervise.go:26-30`）。每次自动重启前，代码先丢掉窗口外的记录，再看还剩几次（`supervise_proc.go:263-266`）。等待时间是 `min(1 秒 << 已重启次数, 30 秒)`（`supervise_proc.go:267`）：第一次 1 秒，然后 2 秒，然后 4 秒。窗口内第四次崩溃就停在失败，没有定时器；`Restart()` 清空列表并重置预算（`supervise.go:157-181`）。
 
@@ -87,14 +89,17 @@ hello 回答后 helper 就开跑了，然后它可能崩。第 3 步是重启预
 | --- | --- | --- |
 | 自动重启上限 | 3 次 | `MaxRestarts`，`supervise.go:26-27` |
 | 窗口 | 10 分钟 | `RestartWindow`，`supervise.go:29-30` |
-| 第一次重启等待 | 1 秒 | `1 << 0`，`supervise_proc.go:267` |
+| 第一次重启前等待 | 1 秒 | `1 << 0`，`supervise_proc.go:267` |
 | 第二次 | 2 秒 | `1 << 1` |
 | 第三次 | 4 秒 | `1 << 2` |
 | 等待上限 | 30 秒 | `min(..., 30 秒)` |
+| 比例尺 | 50 像素 = 1 秒 | 两种布局相同 |
+
+计数器在两种布局里是同一个值：第一次崩溃前 `已用重启` 是 0，之后每次安排重启加一，变成 1、2、3；第四次崩溃仍停在 3。
 
 ### 图上没有画
 
-舞台给三次等待用同一把尺（50 像素 = 1 秒），第四次崩溃画成零长度的柱。它不画手动 `Restart()`、30 秒上限，也不画失败调用各自的错误内容。
+第四次崩溃在两种布局里都是 8 像素的标记，30 秒上限写在舞台上，精确的左移公式留在这里。手动 `Restart()`、失败调用各自的错误，以及故意停止为什么不重启，都不画。
 
 ### 接下来
 
@@ -102,17 +107,17 @@ hello 回答后 helper 就开跑了，然后它可能崩。第 3 步是重启预
 
 ## 第 4 步 · 故意停止
 
-> **一句话：** 故意停止先发 `helper.shutdown`，关掉输入，最多等 3 秒再杀，而且不安排重启。
+> **一句话：** 故意停止把状态直接设成 stopped，发 `helper.shutdown`、关输入、最多等 3 秒再杀，而且不安排重启。
 
-- 停止先把这次退出标成 intentional。
-- 它发 `helper.shutdown`，最多等 1 秒，然后关掉 helper 的输入。
+- 停止之前 helper 在跑，也没有标成 intentional。
+- Stop 先把它标成 intentional，状态直接设成 stopped，然后发最多等 1 秒的 `helper.shutdown`，关掉输入。
 - 它最多等 3 秒让进程退出；还不走就杀掉。这些都不算崩溃。
 
 ### 停止的顺序
 
-`Stop` 设 `stopped`，停掉还在等的重启定时器，把进程标成 `intentional`，清掉进程和状态，再去和 helper 说话（`supervise.go:183-200`）。然后它在 1 秒的 context 下发 `helper.shutdown`，并关掉 helper 的标准输入（`supervise.go:203-206`）。它等 `p.exited`；3 秒还没到就杀掉进程再等（`supervise.go:207-212`）。
+`Stop` 设 `stopped`，停掉还在等的重启定时器，把进程标成 `intentional`，清掉 `s.proc`，并在和 helper 说话之前就把状态设成 `Stopped`（`supervise.go:183-200`）。状态枚举里没有 `stopping`（`Voxt/internal/helper/helper.go:61-66`）。然后它在 1 秒的 context 下发 `helper.shutdown`，并关掉 helper 的标准输入（`supervise.go:203-206`）。它等 `p.exited`；3 秒还没到就杀掉进程再等（`supervise.go:207-212`）。
 
-因为 `intentional` 已经设好，`exited` 会在崩溃分支前返回，所以不记录失败，也不安排重启（`supervise_proc.go:251-254`）。shutdown 请求自己的 1 秒上限和退出等待的 3 秒都直接写在 `Stop` 里（`supervise.go:203`、`:209`）。
+因为 `Stop` 已经把 `s.proc` 设成 nil，后来的 `exited` 在 `s.proc != p` 处就返回（`supervise_proc.go:245-248`），走到下面的 intentional 检查之前。所以这条路径不记录失败，也不安排重启。`supervise_proc.go:251-254` 的 intentional 分支是给「进程仍然是当前进程」的情况留的第二道检查。
 
 ### 图上的数字
 
@@ -120,12 +125,13 @@ hello 回答后 helper 就开跑了，然后它可能崩。第 3 步是重启预
 | --- | --- | --- |
 | shutdown 请求上限 | 1 秒 | `supervise.go:203` |
 | 等退出 | 3 秒 | `supervise.go:209` |
-| 安排的重启 | 没有 | `supervise_proc.go:251-254` |
-| `intentional` | true | `supervise.go:191-193` |
+| 状态 | running → stopped | `helper.go:61-66`；`supervise.go:195` |
+| intentional | false → true | `supervise.go:191-193` |
+| 安排的重启 | 没有 | `supervise_proc.go:245-248` |
 
 ### 图上没有画
 
-舞台不画 helper 正在跑的 job 会怎样，也不画取消路径另外的 `CancelGrace`（3 秒）。它只画停止的握手和退出。
+舞台画了还在等的请求会失败，但不画 helper 已经在跑的 job 会怎样，也不画取消路径另外的 `CancelGrace`（3 秒）。它画的是停止的握手和退出。
 
 ### 接下来
 
@@ -133,31 +139,35 @@ hello 回答后 helper 就开跑了，然后它可能崩。第 3 步是重启预
 
 ## 第 5 步 · 更新之后
 
-> **一句话：** 更新把更新的 helper 放到磁盘上，于是协议不匹配时应用停掉它、提示重启 Voxt，并且不安排重启。
+> **一句话：** 更新把更新的 helper 放到磁盘上，所以下次启动前的检查失败，应用不启动 helper，也不重启。
 
 - 每次启动前，应用先问自己的包是不是已经被换掉。
-- 更新后磁盘上的 helper 是新版本的，报协议 2。
-- 应用停掉它，标成需要重启，也不自动重启；如果包没被换掉，同样不匹配就提示重新构建 helper。
+- 更新后答案是「是」，所以它不启动 helper，也不发 hello。
+- 状态标成失败并提示重启，没有自动重启；包没被换掉但协议不匹配是另一条分支，提示重新构建。
 
-### 包被换掉和协议不匹配
+### 启动前的包检查
 
-`spawn` 在启动进程前先查 `stale()`（`supervise_proc.go:44-55`）。`Config.Stale` 表示磁盘上的应用已经不是正在跑的那个，因为更新换掉了应用包，连 helper 一起换；这时 supervisor 不启动 helper，用 `FailUpdated` 失败，不重启（`helper.go:152-158`；`supervise_proc.go:44-56`）。
+`spawn` 在调用 `startProcess` 之前先查 `stale()`（`supervise_proc.go:44-58`）。`Config.Stale` 表示磁盘上的应用已经不是正在跑的那个，因为更新换掉了应用包，连 helper 一起换；这时 supervisor 不启动 helper，用 `FailUpdated` 失败，不重启（`helper.go:152-158`；`supervise_proc.go:44-56`）。
 
-如果 hello 报出别的协议号，`protocolMismatch` 用同一个检查分支（`supervise_proc.go:191-193`、`:219-228`）。包已被换掉时，它用 `FailUpdated` 杀掉 helper，消息是 `Voxt was updated: restart it to finish the update (the helper on disk is the new version's)`（`supervise_proc.go:213-214`、`:223-225`）。包没被换掉时，它用 `FailProtocol` 杀掉，并提示重新构建 helper（`supervise_proc.go:227`）。两条都设 `noRestart = true`，所以不动自动重启预算（`supervise_proc.go:222-227`）。
+所以更新后的正常路径根本不启动新 helper，也不做握手。舞台画的就是这条：更新、检查、不启动、`FailUpdated`。
+
+协议不匹配是另一条分支。只有已经启动的 helper 在 hello 里报出别的协议号，才会走到 `protocolMismatch`（`supervise_proc.go:191-193`、`:219-228`）。包没被换掉时，它用 `FailProtocol` 杀掉 helper 并提示重新构建（`supervise_proc.go:227`）。如果包在第一次检查之后、答案到达之前这很窄的窗口里才被换掉，同一条分支会走 `FailUpdated`（`supervise_proc.go:223-225`）；这个竞态不是正常路径，图上不画。
+
+两种不匹配结果都设 `noRestart = true`，所以不动自动重启预算（`supervise_proc.go:222-227`）。
 
 ### 图上的数字
 
-| 情况 | 应用协议 | helper 协议 | 结果 |
+| 情况 | 应用协议 | 磁盘上的 helper | 结果 |
 | --- | --- | --- | --- |
 | 更新前 | 1 | 1 | ready |
-| 更新后 | 1 | 2 | 停掉，`FailUpdated`，不重启 |
-| 不是更新但不匹配 | 1 | 2 | 停掉，`FailProtocol`，重新构建 |
+| 更新后、下次启动 | 1 | 2 | 检查失败：不启动，`FailUpdated`，不重启 |
+| 没换包、helper 报 2 | 1 | 2 | 停掉，`FailProtocol`，重新构建 |
 
-三行都用 `proto.Version = 1`（`proto.go:28`）和 `supervise_proc.go:191-193` 的不匹配分支。
+三行都用 `proto.Version = 1`（`proto.go:28`）；检查在 `supervise_proc.go:44-55`，不匹配分支在 `supervise_proc.go:191-193`。
 
 ### 图上没有画
 
-舞台不画更新怎样换掉应用包、哪个进程先发现，也不画 macOS 的重启提示。它只画两个协议和两种结果。
+舞台不画更新怎样换掉应用包、哪个进程先发现、macOS 的重启提示，也不画「已经启动的 helper 在包变旧之后才回答」那个窄竞态。它画的是更新后的正常路径和另一条「没换包但不匹配」的分支。
 
 ### 接下来
 
