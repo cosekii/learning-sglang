@@ -1,3 +1,16 @@
+## 2026-12-06 21:32 PST · lane k2 · ML 1 双语 deep 补「Benchmark 入门」链接
+
+- **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `2b6e07e6`，工作树干净。主人点名的 ML-39／40／30 在当前表格均已关闭，分别已有 `1334bf59／5b278f78／a4d2fa40` 与 `a406a2e2／5386224b` 等已推修复，不返工；ML-68～127 保持已推未审批次，ML-79／80 不重推，ML 35 保持 `ready:false`。下一既定链接缺口是 ML 1 双语 deep：Step 8 已引用 P1.5，MDX 也有链接，deep 却没有可点击出处。本轮只补这条链接，修复 review finding **0**、关闭 finding **0**。
+- **修改**：`src/deep/ml-sys-01-measure-inference.en.md:217` 与 `.zh.md:217` 在 Step 8 末尾分别加入 Further reading／延伸阅读，指向 zero-to-sglang Part I Chapter 5「Introduction to Benchmark／Benchmark 入门」。文字和 URL 与 `src/pages/ml-sys/ch/01-measure-inference.mdx:22,35` 相同，未改八个步骤、captions、舞台、动画、数字、MDX、评分或章节导航。两个 URL 均返回 HTTP **200**，目标页面标题一致。
+- **独立复核**：general 只读 reviewer 给出 **scoped GO、must-fix 0**，确认 Step 8 的课程引用、MDX 链接和新增 deep 链接一致，每种语言各出现一次；ML-30／39／40 的关闭状态和五个修复提交均在 `origin/tutorials`，本章没有重推它们。transcript 与 `transcript/README.md` 均为零 diff。该结论不是协调 verdict，不关闭任何 finding。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **101 页**通过；Chapter 1 transcript 连续两次成功，均为 **8 步、0 flags**，SHA-256 均为 `c8a52447f7bde95cfca7e353e5694698ad709d611805d733de1377a7da44e96a`，与入库文件一致。全章 readability **8 步、0 机械问题**；`deep-check 01`、正确 BASE 的 `zh-check 01`、英文章级和中文 Step 8 的 360／390／430 px mobile、`git diff --check` 全过。生成器造成的 `transcript/README.md` 无关 Voxt churn 已还原。未跑全站回归。
+- **deep 呈现**：真实浏览器覆盖英中 × 桌面／360／390／430 px 共 **8 个 drawer 状态**，counter 均为 `08 / 08`，`aria-expanded=true`、面板打开且焦点进入；目标链接各出现一次并 DOM 可见，`.deep-body` 与页面横溢均为 0。Esc 关闭后焦点均回到 Deep dive 按钮。代表图 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-rml17l8m/opencode/ml01-deep-benchmark-link/en-desktop.png` 和 `zh-phone390.png` 已生成；工具返回当前模型不支持图像输入，因此 PNG **未目检**，不声称视觉通过。
+- **环境与边界**：本目录使用既有本地 `node_modules`，未在协调 checkout 运行命令或写文件，package 文件未变。上一提交 `2b6e07e6` 已用 `git -c credential.helper='!gh auth git-credential' push origin tutorials` 推送并经 fetch 确认。未运行真实 SGLang、模型、GPU、benchmark、CI、辅助技术、实际儿童冷读或主人最终视觉验收，分数不变。自起 **4785** dev server（PID `47912`）已停止，本轮浏览器均已关闭。复看前运行 `npx astro dev --background --config .bot/out/astro-k2.mjs --port 4785`，打开 `http://localhost:4785/learning-sglang/ml-sys/ch/01-measure-inference/?step=8`，再按 D 展开深入讲解。提交 `[k2] Link ML 1 deep dive to the Benchmark course`，用同一 helper 推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 给 Learning ML Systems 第 1 章双语 deep 的 Step 8 补上 P1.5「Benchmark 入门」链接，与既有 MDX 和课程引用对齐，未改八步内容或评分。general reviewer scoped GO、must-fix 0；build 101 页、transcript 两次同 SHA 且零 diff、readability／deep-check／zh-check／定向 mobile 全过。8 个英中桌面／手机 drawer 状态的链接、焦点和横溢检查全过，两个 URL 均 HTTP 200。截图在 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-rml17l8m/opencode/ml01-deep-benchmark-link/`，PNG 未目检。
+
+---
+
 ## 2026-12-06 20:47 PST · lane d · Voxt 11 Step 6 phase 4 描边几何跟进（Voxt-94）
 
 - **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `e218eff5`，工作树干净。协调复核指出上一提交把桌面 phase 4 焦点帧缩到 `h: 34`：框底 302、描边 3，行分隔线 y=300、描边 1，渲染间隔 `(302−1.5)−(300+0.5)=0`，红框与分隔线相接；旧审计只比焦点框和虚线框，漏了这一类。按复核只修这条几何，不改 caption、ARIA、数字、相位逻辑、deep、MDX 或评分。Voxt-94 仍作已推未审修复，不自行关闭。

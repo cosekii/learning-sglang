@@ -213,3 +213,5 @@ $$G=\frac{51\ \mathrm{requests}}{20\ \mathrm{s}}=2.55\ \mathrm{requests/s},\qqua
 Zero-to-sglang Part I Chapter 5 §3.2 defines Goodput as throughput subject to latency constraints; §§5.1–5.2 tell readers to set the latency target first and exclude requests beyond it. The course's example uses a TTFT limit. This slide instead uses one constructed E2E limit of 250 ms so it can reuse Steps 5–7's batch. That value is not a course default or an SGLang default. A service-level agreement (SLA) is a broader latency goal and can include separate TTFT and TPOT limits; those alternatives are not drawn. If no completed request met the chosen target, Goodput would be 0 even when Throughput was nonzero.
 
 **Next.** The next chapter answers the GPU chip's question by measuring the memory used by the model and saved token history before requests start.
+
+Further reading: [zero-to-sglang Part I Chapter 5: Introduction to Benchmark](https://zero-to-sglang.datawhale.cc/eng/part1/Chapter5_Introduction_to_Benchmark.html).

@@ -213,3 +213,5 @@ $$G=\frac{51\ \mathrm{requests}}{20\ \mathrm{s}}=2.55\ \mathrm{requests/s},\qqua
 zero-to-sglang 第 1 部分第 5 章 §3.2 把 Goodput 定义为满足延迟约束的吞吐；§§5.1–5.2 要求先定延迟目标，再排除超限请求。课程例子使用 TTFT 上限。本步改用构造的 E2E ≤ 250 ms，以便复用第 5–7 步的同一批请求；这个值不是课程默认值，也不是 SGLang 默认值。服务等级协议（SLA）是更完整的延迟目标，可以同时给 TTFT 和 TPOT 设上限，这些其他条件没有画在图上。如果没有完成请求达到目标，Goodput 就是 0，即使 Throughput 不是 0。
 
 **接下来。** 下一章回答 GPU 小卡的问题：请求开始前，模型和已存 token 历史各占多少显存？
+
+延伸阅读：[zero-to-sglang 第 1 部分第 5 章：Benchmark 入门](https://zero-to-sglang.datawhale.cc/ch/part1/%E7%AC%AC5%E7%AB%A0_Benchmark%E5%85%A5%E9%97%A8.html)。
