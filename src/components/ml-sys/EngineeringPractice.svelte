@@ -210,7 +210,7 @@
     formulas: [
       { en: `scope: weight-update code + tests · ${ENG_PR_CHANGED_FILES} files · +${ENG_PR_ADDITIONS} −${ENG_PR_DELETIONS} (not tiny)`, zh: `范围：权重代码 + 测试 · ${ENG_PR_CHANGED_FILES} 个文件 · +${ENG_PR_ADDITIONS} −${ENG_PR_DELETIONS}（不是小 diff）` },
       { en: 'root cause: 3 sleeps + missing warm-up · public local log', zh: '根因：3 个 sleep + 首次通信未预热 · 公开本地日志' },
-      { en: 'next: six answers for your own PR', zh: '下一步：答清自己 PR 的六个问题' },
+      { en: 'next: how CI starts on one commit', zh: '下一步：CI 怎样检查一个提交' },
     ],
     mobile: {
       title: `PR #${ENG_PR_NUMBER} · evidence first`, titleZh: `PR #${ENG_PR_NUMBER} · 先看证据`,
@@ -221,7 +221,38 @@
         { en: `${ENG_PR_CHANGED_FILES} files · +${ENG_PR_ADDITIONS} −${ENG_PR_DELETIONS} · not tiny`, zh: `${ENG_PR_CHANGED_FILES} 个文件 · +${ENG_PR_ADDITIONS} −${ENG_PR_DELETIONS} · 不是小 diff` },
         { en: `local: ${UPDATE_DEBUG_INITIAL_S} → ≈${UPDATE_DEBUG_WARMUP_1B_S} s`, zh: `本地：${UPDATE_DEBUG_INITIAL_S} → 约 ${UPDATE_DEBUG_WARMUP_1B_S} 秒` },
         { en: 'CI selects one small model · 0 checks retained', zh: 'CI 选一个小模型 · 保留 0 条检查' },
-        { en: 'next: six answers for your own PR', zh: '下一步：答清自己 PR 的六个问题' },
+        { en: 'next: how CI starts on one commit', zh: '下一步：CI 怎样检查一个提交' },
+      ],
+    },
+  }, {
+    caption: 'An authorized comment starts CI on the current commit. A new push needs fresh checks.',
+    captionZh: '有权限的评论让 CI 检查当前提交。新 push 要在新的提交上重查。',
+    title: 'Start CI on the current commit', titleZh: '让 CI 检查当前提交',
+    subtitle: 'run-ci = the label CI needs · head = the PR commit visible now', subtitleZh: 'run-ci = CI 需要的标签 · head = 现在看到的 PR 提交',
+    foot: 'Guide pinned at 50ed4c; starting CI does not prove it passed.', footZh: '指南固定在 50ed4c；启动 CI 不等于 CI 通过。',
+    legend: 'Orange = the trigger action · blue = commit evidence · red = current', legendZh: '橙 = 触发操作 · 蓝 = 提交证据 · 红 = 当前',
+    nodes: [
+      { title: 'NO LABEL', titleZh: '没有标签', result: 'CI waits', resultZh: 'CI 等待', body: 'run-ci required', bodyZh: '需要 run-ci', body2: 'no checks started yet', body2Zh: '还没有启动检查', tone: 'orange' },
+      { title: 'COMMENT', titleZh: '评论', result: '/tag-and-rerun-ci', resultZh: '/tag-and-rerun-ci', body: 'authorized user', bodyZh: '有权限的人', body2: 'add label + run this head', body2Zh: '加标签并检查这个 head', tone: 'orange' },
+      { title: 'PUSH A → B', titleZh: '从 A 推到 B', result: 'new checks', resultZh: '重新检查', body: "A's green ≠ B's green", bodyZh: 'A 通过不等于 B 通过', body2Zh: '在 B 上重跑', body2: 'rerun on B', body2Zh: '在 B 上重跑', tone: 'blue' },
+    ],
+    formulas: [
+      { en: 'without run-ci, CI does not start (pinned guide)', zh: '没有 run-ci，CI 不启动（固定指南）' },
+      { en: '/tag-run-ci-label = label only; only future commits trigger CI', zh: '/tag-run-ci-label = 只加标签；只有未来提交会触发 CI' },
+      { en: '/tag-and-rerun-ci = add run-ci + run CI on the commit visible now', zh: '/tag-and-rerun-ci = 加 run-ci，并检查现在看到的提交' },
+      { en: "head A's checks belong to A, not B · push B, then rerun on B", zh: 'A 的检查只属于 A，不属于 B；推到 B 后在 B 上重跑' },
+      { en: 'next: six answers for your own PR', zh: '下一步：答清自己 PR 的六个问题' },
+    ],
+    mobile: {
+      title: 'Start CI on this commit', titleZh: '检查当前提交',
+      subtitle: 'run-ci = label · head = current commit', subtitleZh: 'run-ci = 必需标签 · head = 当前 PR 提交',
+      foot: 'Pinned guide; started ≠ passed.', footZh: '固定指南；启动 ≠ 通过。',
+      legend: 'Orange = action · blue = new head', legendZh: '橙 = 操作 · 蓝 = 新提交',
+      formulas: [
+        { en: 'no run-ci → CI waits', zh: '没有 run-ci → CI 等待' },
+        { en: '/tag-and-rerun-ci = label + this head', zh: '/tag-and-rerun-ci = 标签 + 当前提交' },
+        { en: '/tag-run-ci-label = future commits only', zh: '/tag-run-ci-label = 只影响未来提交' },
+        { en: 'push B → rerun B · next: six answers', zh: '推到 B → 在 B 上重跑 · 下一步：六问' },
       ],
     },
   }, {
@@ -341,7 +372,7 @@
   const formulaStart = 315;
   const phoneFormulaStart = $derived(start + cur.nodes.length * phoneStride + 10);
   const legendY = $derived(phone ? phoneFormulaStart + (formulas.length - 1) * 27 + 30 : formulaStart + (cur.formulas.length - 1) * 29 + 45);
-  const H = $derived(phone ? legendY + 55 : Math.max(500, legendY + 55));
+  const H = $derived(phone && step === 7 ? 327 : phone ? legendY + 55 : Math.max(500, legendY + 55));
   const nodeW = (count: number) => count === 2 ? 260 : count === 3 ? 200 : 155;
   const nodeX = (i: number, count: number) => count === 2 ? 65 + i * 330 : count === 3 ? 35 + i * 225 : 25 + i * 175;
   const aria = $derived([
@@ -353,14 +384,27 @@
   ].join(' '));
 </script>
 
-<figure class="viz" class:step9-font-floor={step === 8} data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.nodes.length}>
+<figure class="viz" class:step9-font-floor={step === 7 || step === 9} data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.nodes.length}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={aria}>
       <defs><marker id="eng-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--line)" /></marker></defs>
       {#if !reduceMotion && step !== 4}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} label={t('loops · red = current', '循环 · 红 = 当前')} />{/if}
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobile?.title ?? cur.title, cur.mobile?.titleZh ?? cur.titleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 18 : 36} y="55" class="label">{phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh)}</text>
-      {#if phone}
+      {#if phone && step === 7}
+        {#each cur.nodes as node, i}
+          {@const y = 80 + i * 55}
+          <g data-card={i} opacity={i <= phase ? 1 : 0.3} class="reveal">
+            <rect x="18" y={y - 22} width="264" height="44" rx="8" fill={fill(node.tone)} stroke={phase === i || (phase === cur.nodes.length && i === cur.nodes.length - 1) ? 'var(--eos)' : stroke(node.tone)} stroke-width={phase === i || (phase === cur.nodes.length && i === cur.nodes.length - 1) ? 3 : 1} />
+            <text x="28" {y} class="small strong">{i <= phase ? `${t(node.title, node.titleZh)} · ${t(node.result, node.resultZh)}` : t('PENDING', '待展开')}</text>
+            <text x="28" y={y + 18} class="small">{i <= phase ? `${t(node.body, node.bodyZh)} · ${t(node.body2 ?? '', node.body2Zh ?? '')}` : t('not revealed', '还没展开')}</text>
+          </g>
+        {/each}
+        <text x="150" y="228" text-anchor="middle" class="small">{t('/tag-run-ci-label = label only', '/tag-run-ci-label = 只加标签')}</text>
+        <text x="150" y="248" text-anchor="middle" class="small">{t('label-only reaches future commits', '只加标签只影响未来提交')}</text>
+        <text x="150" y="272" text-anchor="middle" class="small">{t('push B → rerun B', '推到 B → 在 B 上重跑')}</text>
+        <text x="150" y="299" text-anchor="middle" class="small">{t('Next: six answers for your own PR', '下一步：答清自己 PR 的六个问题')}</text>
+      {:else if phone}
         {#each cur.nodes as node, i}
           {@const y = start + i * phoneStride}
           <g data-card={i} opacity={i <= phase ? 1 : 0.3} class="reveal">

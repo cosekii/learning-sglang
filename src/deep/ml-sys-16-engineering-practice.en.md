@@ -155,7 +155,7 @@ Sources: `sglang/latency-accelerate-for-weight-updates/readme.md`, closing notes
 - The code card shows PR version `21fad9b0a398c66fdd9325461394c80850893bdf`, weight-update code and tests across 12 files, with 1,119 additions and 60 deletions. The chapter names that scope but does not call the diff tiny.
 - The local-test card shows the public log's 7.047 s to roughly 0.5 s result for 1B. A formula names the two reported causes: three 10 ms sleeps per update call and a missing warm-up for the slow first broadcast.
 - The CI card shows zero retained check runs and no raw CI log. A merge cannot fill those gaps or prove that CI passed.
-- The review card shows four `CHANGES_REQUESTED` reviews before approval and addition to main on 2024-12-02. The last formula leads to six answers for your own PR.
+- The review card shows four `CHANGES_REQUESTED` reviews before approval and addition to main on 2024-12-02. The last formula leads to the pinned CI trigger sequence.
 
 ### Formula and symbols
 
@@ -180,17 +180,55 @@ The public log is pinned separately at <code>cosekii/<wbr>Awesome-ML-SYS-Tutoria
 
 The branch was force-pushed at 02:33:55Z, approved at 07:23:13Z and merged at 07:23:18Z. The merge commit is `983bfcf386861812aeaf1f0495371549a94b01c1`. These records establish a fresh review on the final head, not a fresh CI run. The public note about `dist.barrier()` hanging in CI is a boundary note, not a retained raw CI log.
 
-### Version bridge: current CI rules · not drawn
+### Pinned CI rules · not drawn
 
-The current contribution guide at `50ed4c011ffb37e1c16248b99deab7d4dbdde79b` says PR Test Base and Extra require `run-ci`, a non-draft PR and approval of the head commit. Every push needs a new approval. These current rules tell a reader what to record for a new PR; they do not prove which rules ran or which checks passed on the 2024 PR.
+The contribution guide pinned at `50ed4c011ffb37e1c16248b99deab7d4dbdde79b` requires `run-ci`. `/tag-run-ci-label` adds only the label and affects future commits; `/tag-and-rerun-ci` adds the label and starts checks on the current commit. A new commit needs fresh validation. These pinned rules tell a reader what to record for a new PR; they do not prove which rules ran or which checks passed on the 2024 PR.
 
 ### Next
 
-Step 8 turns the course's author-responsibility advice into six answers to prepare before asking for review.
+Step 8 puts this pinned CI trigger sequence on the stage before the author checklist.
 
-Sources: [zero-to-sglang Part IV Chapter 3: SGLang PR Workflow](https://zero-to-sglang.datawhale.cc/eng/part4/Chapter3_SGLang-PR-Workflow.html), [PR #2279](https://github.com/sgl-project/sglang/pull/2279), [final CI-only test selection](https://github.com/sgl-project/sglang/blob/21fad9b0a398c66fdd9325461394c80850893bdf/test/srt/test_update_weights_from_distributed.py#L539-L567), [workflow registration diff](https://github.com/sgl-project/sglang/pull/2279/files), [reviews](https://github.com/sgl-project/sglang/pull/2279/reviews), [check-runs API](https://api.github.com/repos/sgl-project/sglang/commits/21fad9b0a398c66fdd9325461394c80850893bdf/check-runs), [current contribution guide](https://github.com/sgl-project/sglang/blob/50ed4c011ffb37e1c16248b99deab7d4dbdde79b/docs/developer_guide/contribution_guide.md), and the public weight-update log at <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>.
+Sources: [zero-to-sglang Part IV Chapter 3: SGLang PR Workflow](https://zero-to-sglang.datawhale.cc/eng/part4/Chapter3_SGLang-PR-Workflow.html), [PR #2279](https://github.com/sgl-project/sglang/pull/2279), [final CI-only test selection](https://github.com/sgl-project/sglang/blob/21fad9b0a398c66fdd9325461394c80850893bdf/test/srt/test_update_weights_from_distributed.py#L539-L567), [workflow registration diff](https://github.com/sgl-project/sglang/pull/2279/files), [reviews](https://github.com/sgl-project/sglang/pull/2279/reviews), [check-runs API](https://api.github.com/repos/sgl-project/sglang/commits/21fad9b0a398c66fdd9325461394c80850893bdf/check-runs), [pinned contribution guide](https://github.com/sgl-project/sglang/blob/50ed4c011ffb37e1c16248b99deab7d4dbdde79b/docs_new/docs/developer_guide/contribution_guide.mdx), and the public weight-update log at <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>.
 
-## Step 8 · Before review: six author answers
+## Step 8 · Start CI on the current commit
+
+**One sentence.** An authorized `/tag-and-rerun-ci` comment adds `run-ci` and starts checks on the commit visible then; a later push needs fresh checks on the new commit.
+
+### On the stage
+
+- The first orange card has no `run-ci` label, so CI waits. The pinned guide requires that label before CI starts.
+- The second orange card shows an authorized user commenting `/tag-and-rerun-ci`. This command adds the label and runs CI on the PR head visible when the comment is posted.
+- The blue card changes the same PR from commit A to commit B. Checks on A do not validate B, so the next run targets B.
+- The formula area separates `/tag-run-ci-label` from `/tag-and-rerun-ci`: the first adds only the label and affects future commits, while the second also starts the current commit.
+- The footnote pins these commands to one guide revision. Starting CI is not evidence that it finished or passed.
+
+### Formula and symbols
+
+$$\mathrm{run\!-\!ci}+\texttt{/tag-and-rerun-ci}(H)\rightarrow \mathrm{CI\ starts\ on\ }H$$
+
+$$A\neq B\Rightarrow \mathrm{checks}(A)\not\equiv\mathrm{checks}(B)$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $H$ | PR head commit visible when the authorized comment is posted | The pinned guide's current-commit rule for `/tag-and-rerun-ci` |
+| $A$ | Commit that already has check evidence | Constructed PR continuation |
+| $B$ | Later commit pushed to the same PR | The course's fresh-validation rule |
+
+### The numbers on the stage
+
+Set $H=A$ when the authorized comment is posted, so the command starts checks on A. After the push, set $H=B$; the next check must target B. These are two commit identities, not two timing measurements.
+
+### Pinned scope
+
+The commands come from the contribution guide at `50ed4c011ffb37e1c16248b99deab7d4dbdde79b`, not from PR #2279's 2024 records. The fresh-validation rule follows zero-to-sglang Part IV Chapter 3 §3.2. Later command syntax and permission changes are not expanded. This chapter starts no real CI run and keeps no pass or fail badge.
+
+### Next
+
+Step 9 turns the course's author-responsibility advice into six answers to prepare before asking for review.
+
+Sources: [pinned contribution guide](https://github.com/sgl-project/sglang/blob/50ed4c011ffb37e1c16248b99deab7d4dbdde79b/docs_new/docs/developer_guide/contribution_guide.mdx), `How to Trigger CI Tests`; [zero-to-sglang Part IV Chapter 3: SGLang PR Workflow](https://zero-to-sglang.datawhale.cc/eng/part4/Chapter3_SGLang-PR-Workflow.html), §3.2.
+
+## Step 9 · Before review: six author answers
 
 **One sentence.** Before asking for review, answer six questions about your own change, then ask what else you can contribute besides code.
 
@@ -210,11 +248,11 @@ The terms count motivation, reproduction, the two code-understanding checks, the
 
 ### Next
 
-Step 9 answers the closing question with four non-code contributions, reviews four existing threads, then hands off to Chapter 17's fixed worker lists.
+Step 10 answers the closing question with four non-code contributions, reviews four existing threads, then hands off to Chapter 17's fixed worker lists.
 
 Sources: [zero-to-sglang Part 0.1: Coding Ethics and Open-Source Spirit](https://zero-to-sglang.datawhale.cc/eng/part0/Part0-Coding-Ethics-and-Open-Source-Spirit.html), `Coding ethics` §§1–4; `sglang/latency-accelerate-for-weight-updates/readme.md` for the public example.
 
-## Step 9 · More than code: useful things to leave
+## Step 10 · More than code: useful things to leave
 
 **One sentence.** Documentation, translation, reproduction and finding a bug's cause are useful contributions; four review threads then lead into Chapter 17's fixed DP worker lists.
 

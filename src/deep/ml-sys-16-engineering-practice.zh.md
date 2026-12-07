@@ -155,7 +155,7 @@ $$7.047\text{ 秒}\rightarrow\approx 0.5\text{ 秒（1B）},\quad\approx 0.6\tex
 - 代码卡显示 PR 版本 `21fad9b0a398c66fdd9325461394c80850893bdf`、权重更新代码和测试，涉及 12 个文件，新增 1,119 行、删除 60 行。本章说明范围，不把它叫作小 diff。
 - 本地测试卡显示公开日志中 1B 从 7.047 秒到约 0.5 秒的结果。公式写出两个已报告原因：每次更新调用中的三个 10 ms sleep，以及首次广播前缺少 warm-up。
 - CI 卡显示保留检查为 0，原始 CI 日志缺失。加入主线不能补上这些证据，也不能证明 CI 通过。
-- 评审卡显示四次 `CHANGES_REQUESTED`，随后于 2024-12-02 获批并加入主线。最后一行引出自己 PR 要答清的六个问题。
+- 评审卡显示四次 `CHANGES_REQUESTED`，随后于 2024-12-02 获批并加入主线。最后一行引出固定指南里的 CI 触发顺序。
 
 ### 公式与符号
 
@@ -180,17 +180,55 @@ $$4\times\mathrm{CHANGES\_REQUESTED}\rightarrow1\times\mathrm{APPROVED}\rightarr
 
 分支在 02:33:55Z force-push，07:23:13Z 获批，07:23:18Z 合并，合并提交是 `983bfcf386861812aeaf1f0495371549a94b01c1`。这些记录证明最终头提交有新评审，不证明新跑过 CI。公开记录提到 `dist.barrier()` 在 CI 挂住，只是边界说明，不是保留的原始 CI 日志。
 
-### 版本桥：当前 CI 规则 · 没有画出
+### 固定版 CI 规则 · 没有画出
 
-当前贡献指南固定在 `50ed4c011ffb37e1c16248b99deab7d4dbdde79b`：PR Test Base 和 Extra 需要 `run-ci`、非草稿 PR 和头提交批准，每次 push 都要重新批准。这些当前规则告诉读者新 PR 要记录什么，不能证明 2024 年采用了哪些规则，也不能证明当时哪些检查通过。
+贡献指南固定在 `50ed4c011ffb37e1c16248b99deab7d4dbdde79b`，其中要求 `run-ci`。`/tag-run-ci-label` 只加标签，影响未来提交；`/tag-and-rerun-ci` 加标签并检查当前提交。新提交需要重新验证。这些固定版规则告诉读者新 PR 要记录什么，不能证明 2024 年采用了哪些规则，也不能证明当时哪些检查通过。
 
 ### 接下来
 
-第 8 步把课程的作者责任建议变成六个答案，请人评审前先答清。
+第 8 步把这套固定版 CI 触发顺序画到台上，再接作者检查单。
 
-来源：[zero-to-sglang 第 4 部分第 3 章：SGLang PR 工作流](https://zero-to-sglang.datawhale.cc/ch/part4/%E7%AC%AC3%E7%AB%A0_SGLangPR%E5%B7%A5%E4%BD%9C%E6%B5%81.html)、[PR #2279](https://github.com/sgl-project/sglang/pull/2279)、[最终 CI 测试选择](https://github.com/sgl-project/sglang/blob/21fad9b0a398c66fdd9325461394c80850893bdf/test/srt/test_update_weights_from_distributed.py#L539-L567)、[workflow 注册 diff](https://github.com/sgl-project/sglang/pull/2279/files)、[reviews](https://github.com/sgl-project/sglang/pull/2279/reviews)、[check-runs API](https://api.github.com/repos/sgl-project/sglang/commits/21fad9b0a398c66fdd9325461394c80850893bdf/check-runs)、[当前贡献指南](https://github.com/sgl-project/sglang/blob/50ed4c011ffb37e1c16248b99deab7d4dbdde79b/docs/developer_guide/contribution_guide.md)，以及 <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code> 的公开权重更新记录。
+来源：[zero-to-sglang 第 4 部分第 3 章：SGLang PR 工作流](https://zero-to-sglang.datawhale.cc/ch/part4/%E7%AC%AC3%E7%AB%A0_SGLangPR%E5%B7%A5%E4%BD%9C%E6%B5%81.html)、[PR #2279](https://github.com/sgl-project/sglang/pull/2279)、[最终 CI 测试选择](https://github.com/sgl-project/sglang/blob/21fad9b0a398c66fdd9325461394c80850893bdf/test/srt/test_update_weights_from_distributed.py#L539-L567)、[workflow 注册 diff](https://github.com/sgl-project/sglang/pull/2279/files)、[reviews](https://github.com/sgl-project/sglang/pull/2279/reviews)、[check-runs API](https://api.github.com/repos/sgl-project/sglang/commits/21fad9b0a398c66fdd9325461394c80850893bdf/check-runs)、[固定版贡献指南](https://github.com/sgl-project/sglang/blob/50ed4c011ffb37e1c16248b99deab7d4dbdde79b/docs_new/docs/developer_guide/contribution_guide.mdx)，以及 <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code> 的公开权重更新记录。
 
-## 第 8 步 · 评审前：作者答清六件事
+## 第 8 步 · 让 CI 检查当前提交
+
+**一句话。** 有权限的人评论 `/tag-and-rerun-ci`，加上 `run-ci` 并检查当时看到的提交；之后又 push，就要检查新的提交。
+
+### 图上是什么
+
+- 第一张橙卡没有 `run-ci` 标签，所以 CI 等待。固定指南要求先有这个标签才能启动 CI。
+- 第二张橙卡显示有权限的人评论 `/tag-and-rerun-ci`。这个命令加标签，并检查评论时看到的 PR head。
+- 蓝卡让同一个 PR 从提交 A 变成提交 B。A 的检查不能证明 B 没问题，所以下一次检查要看 B。
+- 公式区分开 `/tag-run-ci-label` 和 `/tag-and-rerun-ci`：前者只加标签，影响未来提交；后者还会检查当前提交。
+- 脚注把这些命令固定在一个指南版本。启动 CI 不代表它已经结束或通过。
+
+### 公式与符号
+
+$$\mathrm{run\!-\!ci}+\texttt{/tag-and-rerun-ci}(H)\rightarrow \mathrm{CI\ starts\ on\ }H$$
+
+$$A\neq B\Rightarrow \mathrm{checks}(A)\not\equiv\mathrm{checks}(B)$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $H$ | 有权限的人发评论时看到的 PR head | 固定指南对 `/tag-and-rerun-ci` 当前提交的规则 |
+| $A$ | 已有检查证据的提交 | 构造的 PR 后续 |
+| $B$ | 同一个 PR 后来推入的提交 | 课程的新提交重验规则 |
+
+### 代入图上的数
+
+发评论时令 $H=A$，命令检查 A。push 之后令 $H=B$，下一次检查必须看 B。这里是两个提交身份，不是两个耗时测量。
+
+### 固定范围
+
+命令来自 `50ed4c011ffb37e1c16248b99deab7d4dbdde79b` 的贡献指南，不是 PR #2279 在 2024 年的记录。新提交重验依据 zero-to-sglang 第 4 部分第 3 章 §3.2。后续命令写法和权限变化不展开。本章没有启动真实 CI，也不放通过或失败徽标。
+
+### 接下来
+
+第 9 步把课程的作者责任建议变成六个答案，请人评审前先答清。
+
+出处：[固定版贡献指南](https://github.com/sgl-project/sglang/blob/50ed4c011ffb37e1c16248b99deab7d4dbdde79b/docs_new/docs/developer_guide/contribution_guide.mdx) `How to Trigger CI Tests`；[zero-to-sglang 第 4 部分第 3 章：SGLang PR 工作流](https://zero-to-sglang.datawhale.cc/ch/part4/%E7%AC%AC3%E7%AB%A0_SGLangPR%E5%B7%A5%E4%BD%9C%E6%B5%81.html) §3.2。
+
+## 第 9 步 · 评审前：作者答清六件事
 
 **一句话。** 请人评审前，先答清关于这次修改的六个问题，再想想除了代码还能贡献什么。
 
@@ -210,11 +248,11 @@ $$6=1+1+2+1+1$$
 
 ### 接下来
 
-第 9 步用四种非代码贡献回答这个问题，复习已有的四条线，再接第 17 章的固定 worker 列表。
+第 10 步用四种非代码贡献回答这个问题，复习已有的四条线，再接第 17 章的固定 worker 列表。
 
 来源：[zero-to-sglang 第 0 部分第 1 章：编码伦理与开源精神](https://zero-to-sglang.datawhale.cc/ch/part0/Part0-%E7%BC%96%E7%A0%81%E4%BC%A6%E7%90%86%E4%B8%8E%E5%BC%80%E6%BA%90%E7%B2%BE%E7%A5%9E.html)，`Coding ethics` 第 1–4 节；公开案例数字来自 `sglang/latency-accelerate-for-weight-updates/readme.md`。
 
-## 第 9 步 · 代码以外：留下有用的东西
+## 第 10 步 · 代码以外：留下有用的东西
 
 **一句话。** 文档、翻译、复现和找出 bug 的原因都是有用的贡献；复习四条线后，接着看第 17 章固定的 DP worker 列表。
 

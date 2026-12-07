@@ -1,3 +1,18 @@
+## 2026-12-07 06:34 PST · lane k2 · ML 16 新增 Step 8：CI 检查当前提交
+
+- **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `9e854fb0`，工作树干净。逐项用 `git merge-base --is-ancestor <sha> origin/tutorials` 复核当前 **36 个开放 ML P0/P1**：ML-68～74／77～80／103／105／106／108～129 的修复提交全部已推送，包括本轮前的 ML-128／129，故没有最老尚无已推未审修复的开放项。按 direction 的 fallback 取下一 substantive ML 单元；避开另一 k2 树正在写的 ML 15，保持 ML 35 `ready:false`，不返工 ML 14 Step 9，不修改 `.bot/memory/`。
+- **新步机制**：ML 16 从 9 步变 10 步。Step 7 的「合并不代表 CI 跑过」接到新 Step 8：没有 `run-ci` 时 CI 等待；有权限的人评论 `/tag-and-rerun-ci`，加标签并检查当前 head；同一 PR 从 A 推到 B 后，A 的检查不能替 B 作证，需在 B 上重跑。公式区另外区分 `/tag-run-ci-label` 只加标签、只影响未来提交。原 Steps 8–9 顺延为 9–10，Step 9 的六问和 Step 10 的非代码贡献与 Ch.17 接缝保留。
+- **来源修正**：固定指南实际位于 `50ed4c011ffb37e1c16248b99deab7d4dbdde79b/docs_new/docs/developer_guide/contribution_guide.mdx`，不是旧 `docs/` 路径。该版只支持本步使用的 `run-ci`、两条命令与当前提交规则，不支持旧文中的 `non-draft`／头提交批准归因；双语 deep、MDX、z2s-map 和旧 Z25 记录已同步纠正。push 后重验来自 zero-to-sglang Part IV Chapter 3 §3.2。固定指南 URL 返回 HTTP **200**；未把 2024 PR 或启动 CI 写成通过记录。
+- **独立复核与返工**：general 只读 reviewer 先给 **NO-GO**，指出手机第三张卡结束于 218、首行公式 ascender 穿过卡框；这是原文字重叠探针未覆盖的形状相交。卡高由 50 降为 44，首行公式由 224 移到 228，并给审计新增文字与卡框双向相交断言。终审 **GO、remaining must-fix 0、内容洞／证据内显示洞 0/0**，R1–R6 **12/12**、原十二项 **24/24**。R1：「有权限的人可以让 CI 检查现在的提交；又推了新提交，就要检查新的那个。」该结果是作者材料，不是协调 verdict；Steps 1–7、9、10 不重打分。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **105 页**通过；Chapter 16 transcript 连续两次均为 **10 步、0 flags**，SHA-256 均为 `19d7c58620d26cb8e92ea62911191527d6fec021099a816738a5f706d35dffcc`；全章 readability **10 步、0 机械问题**；`deep-check 16`、`zh-check 16`、英文章级与中文 Step 8 的 360／390／430 px mobile、`git diff --check` 全过。生成器造成的其他 Voxt draft README 变动已还原，只保留 ML 16 的 9→10。未跑全站回归。
+- **动画与呈现矩阵**：`.bot/out/ml16-ci-trigger-audit.mjs` 覆盖 English desktop、中文 desktop、中文 360／390／430 px × direct／前步入口 × 四相，共 **40 舞台状态**，另有英中 × 桌面／360／390／430 px 共 **8 个 drawer 状态**，最终 `failures=[]`。逐相核对无标签→授权命令→新提交重查、同一记录跨视口、ARIA、caption、计算颜色、文字重叠、文字与卡框相交、SVG 出界、drawer 焦点和 KaTeX／表格横溢。最低舞台与 drawer-open 字号均 **10.899717514124294 CSS px**，手机控件底边最高 **842.96875 < 844 px**。新步动画 census **M=1、S=0、F=0、X=0**。脚本 SHA-256 `ab7e204399865e850a1da2567dda507df9eea0c9b6fa8ee329bdf90e674bd551`，报告 SHA-256 `f23ad2cecd587af5e9aec7f96d918409d134ce12cb595682ceb449c090411b1f`。
+- **截图与证据边界**：代表图 `.bot/out/ml16-ci-trigger-audit/en-desktop-direct-p3.png`、`zh-390-direct-p3.png`、`zh-390-deep.png` 已生成；当前模型不支持图像输入，PNG **未目检**，不声称人类视觉验收。结论只覆盖 pinned source、文字、DOM、计算颜色和几何。未运行真实 CI、SGLang、模型、训练、GPU、CI 服务、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与后续**：自起 **4812** dev server（PID `56127`）已停止，本轮浏览器均已关闭，`pgrep -P 1` 无 PPID-1 headless Chrome，其他 lane 进程未动。复看前运行 `npx astro dev --background --port 4812 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4812/learning-sglang/ml-sys/ch/16-engineering-practice/?step=8`。组件、双语 deep／MDX、规划对照、生成 transcript、评分卡、定向审计和本报告同批提交 `[k2] Show how CI starts on one commit`，推 `origin/tutorials`。下一单元回最老尚无已推未审修复的开放 ML 项，ML 35 保持 `ready:false`。
+
+**本轮总结（≤5 行）**：lane k2 核对 36 个开放 ML P0/P1 均已有已推修复后，给 ML 16 新增 Step 8：`/tag-and-rerun-ci` 加 `run-ci` 并检查当前提交，新 push 要在新提交上重查；原 Steps 8–9 顺延为 9–10。固定指南路径和旧归因同步纠正。general reviewer 的手机卡框碰撞返工后 GO，易读 12/12、原十二项 24/24、洞 0/0；build 105 页、transcript 双跑同 SHA、readability／deep-check／zh-check／定向 mobile 全过。矩阵 40 舞台＋8 drawer 状态零失败，最低 10.900 CSS px。截图在 `.bot/out/ml16-ci-trigger-audit/`，PNG 未目检。
+
+---
+
 ## 2026-12-07 05:56 PST · lane k2 · ML-128／129：真实 PR 与局部／整体的机制桥
 
 - **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `bbb9e9b3`，工作树干净。按 direction 05:24 只修 **ML-128→ML-129** 所在 ML 14 Step 9，不碰其他书、其他章、ML 35 的 `ready:false` 或 `.bot/memory/`。本轮修复 **2 个开放 P1 finding**，协调关闭 **0**，留待固定复审。
