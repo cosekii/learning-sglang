@@ -144,7 +144,7 @@ $$7.047\text{ 秒}\rightarrow\approx 0.5\text{ 秒（1B）},\quad\approx 0.6\tex
 
 第 7 步分开核对公开 PR 的代码、本地测试、CI 证据和评审结果。修改服务时，附上第 5 章第 10 步的验证记录：配置、硬件、入口、日志、warmup、成功运行数、逐次指标、输出核对和未测项。声称提速时，再附第 14 章第 7 步的 benchmark 记录，补上确切请求集、长度分布、seed 和逐次波动。它们都是模板，不是这次权重更新案例的已有证据。
 
-来源：`sglang/latency-accelerate-for-weight-updates/readme.md` 结尾关于 warm-up barrier 和 CI `device_ids` 的说明。
+来源：`sglang/latency-accelerate-for-weight-updates/readme.md` 结尾关于 warm-up barrier 和 CI `device_ids` 的说明。复用第 5 章第 10 步的服务验证记录模板依据 [zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务](https://zero-to-sglang.datawhale.cc/ch/part0/Part0-%E9%83%A8%E7%BD%B2%E4%BD%A0%E7%9A%84%E7%AC%AC%E4%B8%80%E4%B8%AASGLang%E6%9C%8D%E5%8A%A1.html) 和 [第 4 部分第 1 章：用 Cookbook 部署 SGLang](https://zero-to-sglang.datawhale.cc/ch/part4/%E7%AC%AC1%E7%AB%A0_%E7%94%A8Cookbook%E9%83%A8%E7%BD%B2SGLang.html)。
 
 ## 第 7 步 · PR #2279：先看证据，再看结果
 
