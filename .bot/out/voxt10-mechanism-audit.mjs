@@ -44,7 +44,7 @@ const ALL_STEPS = [
   { n: 8, maxPhase: 4, re: /preview: (SRT|TXT)|预览 (SRT|TXT)/, check: (s) => new Set(s.counters).size >= 4 }, // preview status advances
   { n: 9, maxPhase: 2, re: /output: (none|written once|a partial file is possible)|输出：(没有|写一次|可能留下半个文件)/, check: (s) => new Set(s.counters).size >= 3 }, // output chip
   { n: 10, maxPhase: 2, re: /writes: no history|writes: 1 log line|写下：没有历史|写下：1 行日志/, check: (s) => new Set(s.counters).size >= 3 }, // writes chip
-  { n: 11, maxPhase: 3, re: null, check: (s) => new Set(s.hlX).size >= 2 || new Set(s.hlY).size >= 2 }, // destination outline moves
+  { n: 11, maxPhase: 3, re: null, check: (s) => new Set(s.hlX).size >= 2 }, // selector switches: one provider gets the single arrow, the other is not selected
 ];
 const steps = process.env.STEPS ? ALL_STEPS.filter((s) => process.env.STEPS.split(',').includes(String(s.n))) : ALL_STEPS;
 

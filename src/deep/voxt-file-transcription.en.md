@@ -466,9 +466,9 @@ Step 11 shows where the audio goes.
 
 ### On the stage
 
-- The decoded audio splits into two boxes: the on-device speech model on this Mac, and the remote speech service set for Transcribe.
-- An accent outline marks the destination chosen for Transcribe: the on-device model first, then the remote service. It is one or the other, never both at once.
-- The last line asks how these model files reach this Mac.
+- The decoded audio box sends one arrow to the provider selected for Transcribe. A selector above it lists the two choices: the on-device model on this Mac, and the remote speech service.
+- The selector first sits on the remote service: the arrow goes there and the on-device box is marked not selected. Then it moves to the on-device model: the arrow follows and the remote box is marked not selected. One setting at a time, so one run never sends the same cue to both.
+- The last line asks how the on-device model files reach this Mac.
 
 ### The model
 

@@ -103,8 +103,8 @@
     en: 'Dictation writes history only when history is enabled, which is the default. The file route writes no history row and keeps no recording. It writes one log line with the audio length and the cue count, not the text.',
     zh: '听写只在历史开启时写历史，默认开启。文件路线不写历史记录，也不留录音。它只写一行日志，记音频长度和句子数，不记文字。',
   }, {
-    en: 'The audio goes to the model chosen for Transcribe: on this Mac or a configured remote service. The next chapter asks how these model files reach this Mac.',
-    zh: '声音送给 Transcribe 选定的模型：本机或配置的远端服务。下一章问这些模型文件怎样到达这台 Mac。',
+    en: 'The audio goes to the one model set for Transcribe: on this Mac or a configured remote service. A selector shows both choices, but only the chosen model receives each cue\'s audio and the other is marked not selected. The next chapter asks how the on-device model files reach this Mac.',
+    zh: '声音送给 Transcribe 选定的那一个模型：本机或配置的远端服务。一个选择器列出两个选项，但每句声音只送给选中的那个，另一个标成未选中。下一章问本机模型的文件怎样到达这台 Mac。',
   }];
   let step = $state(0);
   let clock = $state(0), lap = $state(0), lapMs = $state(0), reduced = $state(false);
@@ -167,8 +167,8 @@
   // sends cue 2, returns its text, then notes empty answers; Step 7 builds the SRT panel cue by
   // cue, then the TXT panel; Step 8 shows the failure exit, then success, then the disk-write
   // warning; Step 9 shows what is not written, then the one log line, then what it contains;
-  // Step 10 shows the audio, then the fork to local or remote, then that both are Transcribe's
-  // model, then the closing question. Step 3 has its own clock sweep instead.
+  // Step 10 shows the audio, then the Transcribe selector, then the one chosen provider with the
+  // other marked unselected, then the closing question. Step 3 has its own clock sweep instead.
   const STEP_PHASES: Record<number, number> = { 0: 3, 1: 4, 2: 6, 4: 4, 5: 6, 6: 5, 7: 5, 8: 3, 9: 3, 10: 4 };
   const PHASE_MS = 900, REST_MS = 2200;
   let phase = $state(0);
@@ -204,7 +204,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [810, 760, 820, 760, 760, 500, 760, 650, 720, 620, 720] : [470, 430, 450, 460, 450, 424, 430, 470, 440, 470, 460])[step]);
+  const H = $derived((phone ? [810, 760, 820, 760, 760, 500, 760, 650, 720, 620, 540] : [470, 430, 450, 460, 450, 424, 430, 470, 440, 470, 460])[step]);
 
   const srt = (ms: number) => {
     const h = Math.floor(ms / 3_600_000);
@@ -1028,56 +1028,86 @@
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('WHERE THE AUDIO GOES', '声音去哪里')}</text>
         <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{phone ? t('set for Transcribe: this Mac or a remote', '按 Transcribe：本机或远端') : t('the model set for Transcribe: this Mac or a remote service', '按 Transcribe 的设置：本机或远端服务')}</text>
         {#if !phone}
-          <rect x="255" y="76" width="210" height="54" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="360" y="100" text-anchor="middle" class="label">{t('THE DECODED AUDIO', '解码后的声音')}</text>
-          <text x="360" y="120" text-anchor="middle" class="detail">{t('sent as each cue is cut', '每切出一句就送一次')}</text>
-          {#if phase >= 1}
-            <line x1="360" y1="130" x2="360" y2="150" stroke="var(--muted)" stroke-width="2" />
-            <line x1="190" y1="150" x2="530" y2="150" stroke="var(--muted)" stroke-width="2" />
-            <line x1="190" y1="150" x2="190" y2="168" stroke="var(--muted)" stroke-width="2" marker-end="url(#ft-arrow)" />
-            <line x1="530" y1="150" x2="530" y2="168" stroke="var(--muted)" stroke-width="2" marker-end="url(#ft-arrow)" />
+          <rect x="180" y="64" width="360" height="34" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <rect x={phase === 1 ? 362 : 182} y="66" width="176" height="30" rx="7" fill="var(--accent-soft)" stroke="none" />
+          <rect x={phase === 1 ? 362 : 182} y="66" width="176" height="30" rx="7" fill="none" stroke="var(--accent)" stroke-width="2" />
+          <text x="270" y="86" text-anchor="middle" class={phase === 1 ? 'detail notchosen' : 'detail'}>{t('This Mac', '这台 Mac')}</text>
+          <text x="450" y="86" text-anchor="middle" class={phase === 1 ? 'detail' : 'detail notchosen'}>{t('Remote service', '远端服务')}</text>
 
-            <rect x="55" y="170" width="270" height="74" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="190" y="198" text-anchor="middle" class="detail">{t('the on-device speech model', '本机语音模型')}</text>
-            <text x="190" y="222" text-anchor="middle" class="detail">{t('runs on this Mac', '就在这台 Mac 上跑')}</text>
-            <rect x="395" y="170" width="270" height="74" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="530" y="198" text-anchor="middle" class="detail">{t('the remote speech service', '远端语音服务')}</text>
-            <text x="530" y="222" text-anchor="middle" class="detail">{t('set for Transcribe', '按 Transcribe 的设置')}</text>
-            <rect x={phase >= 2 ? 392 : 52} y="167" width="276" height="80" rx="9" fill="none" stroke="var(--accent)" stroke-width="2" />
+          <rect x="240" y="112" width="240" height="48" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="360" y="132" text-anchor="middle" class="label">{t('THE DECODED AUDIO', '解码后的声音')}</text>
+          <text x="360" y="150" text-anchor="middle" class="detail">{t('sent as each cue is cut', '每切出一句就送一次')}</text>
+
+          {#if phase >= 1}
+            <path d={`M360,160 L360,182 L${phase === 1 ? 530 : 190},182 L${phase === 1 ? 530 : 190},203`} fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#ft-arrow-accent)" />
+
+            <rect x="55" y="208" width="270" height="76" rx="9" fill={phase === 1 ? 'var(--bg)' : 'var(--accent-soft)'} stroke={phase === 1 ? 'var(--line)' : 'var(--accent)'} stroke-dasharray={phase === 1 ? '5 4' : undefined} />
+            <text x="190" y="222" text-anchor="middle" class={phase === 1 ? 'tag' : 'tag strong'}>{phase === 1 ? t('not selected', '未选中') : t('current path', '当前路径')}</text>
+            <text x="190" y="244" text-anchor="middle" class={phase === 1 ? 'detail notchosen' : 'detail'}>{t('the on-device speech model', '本机语音模型')}</text>
+            <text x="190" y="266" text-anchor="middle" class={phase === 1 ? 'detail notchosen' : 'detail'}>{t('runs on this Mac', '就在这台 Mac 上跑')}</text>
+
+            <rect x="395" y="208" width="270" height="76" rx="9" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase === 1 ? undefined : '5 4'} />
+            <text x="530" y="222" text-anchor="middle" class={phase === 1 ? 'tag strong' : 'tag'}>{phase === 1 ? t('current path', '当前路径') : t('not selected', '未选中')}</text>
+            <text x="530" y="244" text-anchor="middle" class={phase === 1 ? 'detail' : 'detail notchosen'}>{t('the remote speech service', '远端语音服务')}</text>
+            <text x="530" y="266" text-anchor="middle" class={phase === 1 ? 'detail' : 'detail notchosen'}>{t('set for Transcribe', '按 Transcribe 的设置')}</text>
           {/if}
 
           {#if phase >= 2}
-            <text x={W / 2} y="282" text-anchor="middle" class="detail">{t('both are the model chosen for Transcribe', '两者都是 Transcribe 选定的模型')}</text>
+            <text x={W / 2} y="308" text-anchor="middle" class="detail">{t('one setting at a time; the other is not sent', '一次一个设置；另一个不送')}</text>
           {/if}
+
           {#if phase >= 3}
             <text x={W / 2} y={H - 46} text-anchor="middle" class="cut">{t('SO HOW DO THESE MODEL FILES REACH THIS MAC?', '那么这些模型文件怎样到达这台 Mac？')}</text>
           {/if}
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Source: transcribe_socket.go:64-80, docs/transcribe.md.', '出处：transcribe_socket.go:64-80、docs/transcribe.md。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
         {:else}
-          <rect x="15" y="68" width="270" height="56" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="150" y="92" text-anchor="middle" class="label">{t('THE DECODED AUDIO', '解码后的声音')}</text>
-          <text x="150" y="112" text-anchor="middle" class="detail">{t('sent as each cue is cut', '每切出一句就送一次')}</text>
+          <rect x="15" y="64" width="270" height="32" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <rect x={phase === 1 ? 152 : 17} y="66" width="131" height="28" rx="7" fill="var(--accent-soft)" stroke="none" />
+          <rect x={phase === 1 ? 152 : 17} y="66" width="131" height="28" rx="7" fill="none" stroke="var(--accent)" stroke-width="2" />
+          <text x="82" y="85" text-anchor="middle" class={phase === 1 ? 'detail notchosen' : 'detail'}>{t('This Mac', '这台 Mac')}</text>
+          <text x="218" y="85" text-anchor="middle" class={phase === 1 ? 'detail' : 'detail notchosen'}>{t('Remote service', '远端服务')}</text>
+
+          <rect x="15" y="104" width="270" height="52" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="150" y="126" text-anchor="middle" class="label">{t('THE DECODED AUDIO', '解码后的声音')}</text>
+          <text x="150" y="144" text-anchor="middle" class="detail">{t('sent as each cue is cut', '每切出一句就送一次')}</text>
+
           {#if phase >= 1}
-            <line x1="150" y1="124" x2="150" y2="146" stroke="var(--muted)" stroke-width="2" marker-end="url(#ft-arrow)" />
-            <rect x="15" y="154" width="270" height="84" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="182" text-anchor="middle" class="detail">{t('the on-device speech model', '本机语音模型')}</text>
-            <text x="150" y="206" text-anchor="middle" class="detail">{t('runs on this Mac', '就在这台 Mac 上跑')}</text>
-            <rect x="12" y={phase >= 2 ? 283 : 151} width="276" height="90" rx="9" fill="none" stroke="var(--accent)" stroke-width="2" />
+            <line x1="150" y1="156" x2="150" y2="184" stroke="var(--accent)" stroke-width="2" marker-end="url(#ft-arrow-accent)" />
+
+            <rect x="15" y="188" width="270" height="82" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="150" y="202" text-anchor="middle" class="tag strong">{t('current path', '当前路径')}</text>
+            {#if phase === 1}
+              <text x="150" y="224" text-anchor="middle" class="detail">{t('the remote speech service', '远端语音服务')}</text>
+              <text x="150" y="246" text-anchor="middle" class="detail">{t('set for Transcribe', '按 Transcribe 的设置')}</text>
+            {:else}
+              <text x="150" y="224" text-anchor="middle" class="detail">{t('the on-device speech model', '本机语音模型')}</text>
+              <text x="150" y="246" text-anchor="middle" class="detail">{t('runs on this Mac', '就在这台 Mac 上跑')}</text>
+            {/if}
+
+            <text x="150" y="288" text-anchor="middle" class="detail notchosen">{t('or', '或者')}</text>
+
+            <rect x="15" y="300" width="270" height="82" rx="9" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
+            <text x="150" y="314" text-anchor="middle" class="tag">{t('not selected', '未选中')}</text>
+            {#if phase === 1}
+              <text x="150" y="336" text-anchor="middle" class="detail notchosen">{t('the on-device speech model', '本机语音模型')}</text>
+              <text x="150" y="358" text-anchor="middle" class="detail notchosen">{t('runs on this Mac', '就在这台 Mac 上跑')}</text>
+            {:else}
+              <text x="150" y="336" text-anchor="middle" class="detail notchosen">{t('the remote speech service', '远端语音服务')}</text>
+              <text x="150" y="358" text-anchor="middle" class="detail notchosen">{t('set for Transcribe', '按 Transcribe 的设置')}</text>
+            {/if}
           {/if}
+
           {#if phase >= 2}
-            <text x="150" y="266" text-anchor="middle" class="detail">{t('or', '或者')}</text>
-            <rect x="15" y="286" width="270" height="84" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="314" text-anchor="middle" class="detail">{t('the remote speech service', '远端语音服务')}</text>
-            <text x="150" y="338" text-anchor="middle" class="detail">{t('set for Transcribe', '按 Transcribe 的设置')}</text>
+            <text x="150" y="400" text-anchor="middle" class="detail">{t('one setting at a time; the other is not sent', '一次一个设置；另一个不送')}</text>
           {/if}
+
           {#if phase >= 3}
-            <text x="150" y="400" text-anchor="middle" class="detail">{t('both chosen for Transcribe', '都是 Transcribe 选定的')}</text>
             <text x={W / 2} y={H - 66} text-anchor="middle" class="cut">{t('SO HOW DO THESE MODEL FILES', '那么这些模型文件')}</text>
             <text x={W / 2} y={H - 44} text-anchor="middle" class="cut">{t('REACH THIS MAC?', '怎样到达这台 Mac？')}</text>
           {/if}
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Source: transcribe_socket.go:64-80.', '出处：transcribe_socket.go:64-80。')}</text>
-          {#if !reduced}<LoopProgress ms={lapMs} {lap} x={236} y={420} />{/if}
+          {#if !reduced}<LoopProgress ms={lapMs} {lap} x={236} y={414} />{/if}
         {/if}
       {/if}
     </svg>
@@ -1098,6 +1128,7 @@
   .mono { font-family: var(--mono); font-size: 12px; fill: var(--fg); }
   .mono.small { font-size: 10.5px; }
   .amber { fill: var(--gen); }
+  .notchosen { fill: var(--muted); }
   .footnote { font-size: 10.5px; }
   .pt { font-size: 11px; fill: var(--muted); }
   @media (max-width: 600px) {

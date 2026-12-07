@@ -9820,3 +9820,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：组件、机制审计与报告同批提交 `[d] Move the Voxt Step 5 cue bracket with the preroll (Voxt-88 follow-up)`，推 `origin/tutorials`。4892 dev server 收尾停止。
 
 **本轮总结（≤5 行）**：lane d Voxt-88 第四轮跟进：Step 5 的 CUE 2 括号改为 `phase >= 1` 就出现，水平 `x1` 与左端由 `prerollFrac` 推出、随预滚从 3.70 s 移到 3.40 s（桌面 336→324→312、手机 140.25→135.375→130.5），右端描边与 7.85 标签仍只在 phase 3 出现。审计改选 `line[data-role="cue2-bracket"]` 的 `x1` 并要求 phase ≥1 至少两个不同值，矩形动而括号不动会失败；Step 4 的 cue2 时钟另测可见右沿与安静条在合上前逐步增长。build 101 页、transcript 0 flags、mobile／readability／deep／zh 全过，机制审计六组合 0 failures，中间相探针无重叠无出界。PNG 未目检，Voxt-88 留协调复审，下一项 Voxt-89。
+
+---
+
+## 2026-12-06 19:30 PST · lane d · Voxt-89：Step 11 把 local／remote 画成一个选择器和一条当前路径
+
+- **问题（协调复审，`memory/review.md:1759`）**：Step 11 把 decoded audio 用 T 形分叉同时送向 local 与 remote 两个框，末相还写 `both are the model chosen for Transcribe`；两份 deep 却写 provider 二选一。等于把两种部署画成一次转写的两个消费者。
+- **修法**：舞台顶部加一个 `This Mac`／`Remote service` 选择器，只有一条 accent 箭头从 decoded audio 指向当前选中的 provider。phase 1 选择器停在远端服务、箭头指向远端、本机框虚线标 `not selected`；phase 2 选择器移到本机模型、箭头跟着改指本机、远端框标 `not selected`，并写 `one setting at a time; the other is not sent`；phase 3 出现章末问题。手机同改：选择器高亮移动，当前/未选两个框同槽互换内容，箭头始终只到当前框。删掉原 T 形分叉、绿色第二消费者与 `both` 文案。英文/中文 ARIA、两份 deep 的 `On the stage`（原来写「splits into two boxes」「先套本机再套远端」）同步改为单路径与选择器。
+- **复跑（最终树）**：`npm run build` **101 页**；`BOOK=voxt ONLY=10 transcript` 11 步 0 flags；`BOOK=voxt ONLY=10 STEP=11` 与 `STEP=11 LANG=zh` mobile 三宽度 no layout breaks；`STEP=11 readability` 0 机械问题；deep-check ok、zh-check all clear；`voxt10-font-check` 英中 step 11 最低 11 CSS px（`loops` badge），0 failures；`STEPS=11` 机制审计六组合 **0 failures**（`hlX` 桌面 [182,362]、手机 [17,152]，phase 0–3 全采样）。额外 DOM 探针证明桌面只有 1 条 accent 箭头，phase 1 指向 x=530、phase 2/3 指向 x=190；中文 390 当前框内容由 `远端语音服务` 切到 `本机语音模型`，未选框反向。`git diff --check` 通过，`transcript/README.md` churn 已还原。
+- **证据边界与剩余**：PNG 未目检（本模型无图像输入）；结论来自源码、真实 DOM 采样与可执行探针。**Voxt-89 不自行关闭，留协调复审；下一单元按 direction 修 Voxt-93→94，再回 Voxt-80→83。**
+- **提交**：组件、双语 deep、生成 transcript、机制审计与本报告同批提交 `[d] Draw the Voxt provider choice as one selected path (Voxt-89)`，推 `origin/tutorials`。本线 dev server 收尾停止。
+
+**本轮总结（≤5 行）**：lane d Voxt-89：Step 11 改成 `This Mac`／`Remote service` 选择器，decoded audio 只有一条箭头到当前 provider；phase 1 远端、phase 2 本机，另一路虚线标 `not selected`，删掉 T 形双写与 `both` 文案，手机同槽互换。英中 ARIA／deep 同步。build 101 页、transcript 0 flags、mobile 三宽度／readability／deep／zh／桌面字号全过，机制审计六组合 0 failures，DOM 探针证明只有一条路径且桌面端点 530→190 改向。PNG 未目检，Voxt-89 留协调复审，下一项 Voxt-93。
