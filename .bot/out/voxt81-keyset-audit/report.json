@@ -1,0 +1,38 @@
+{
+  "expected": [
+    "keepHistory",
+    "keepAudio",
+    "scale",
+    "windowTransparency",
+    "openingMillis",
+    "mainLanguage"
+  ],
+  "defaultsKeys": [
+    "keepHistory",
+    "keepAudio",
+    "scale",
+    "windowTransparency",
+    "openingMillis",
+    "mainLanguage"
+  ],
+  "slotLists": [
+    [
+      "keepHistory",
+      "keepAudio",
+      "scale",
+      "windowTransparency",
+      "openingMillis",
+      "mainLanguage"
+    ],
+    [
+      "keepHistory",
+      "keepAudio",
+      "scale",
+      "windowTransparency",
+      "openingMillis",
+      "mainLanguage"
+    ]
+  ],
+  "failures": 0,
+  "results": []
+}

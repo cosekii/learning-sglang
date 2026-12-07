@@ -132,6 +132,7 @@
     ['keepHistory', 'true'],
     ['keepAudio', 'false'],
     ['scale', '1'],
+    ['windowTransparency', '8'],
     ['openingMillis', '2000'],
     ['mainLanguage', '""'],
   ];
@@ -300,6 +301,7 @@
         {#if !phone}
           <rect x="16" y="70" width="360" height="310" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="34" y="94" class="label">{t('THE PAGE · six typed slots', '这张纸 · 六个带类型的格子')}</text>
+          <g id="sp-page-slots">
           {#each [['keepHistory', 'false', 'bool'], ['keepAudio', 'true', 'bool'], ['scale', '1.1', 'number'], ['windowTransparency', '8', 'integer'], ['openingMillis', '3000', 'integer'], ['mainLanguage', '"zh"', 'string']] as [k, v, ty], i}
             {#if i === 0 && phase >= 2}
               <rect x="30" y="112" width="330" height="24" rx="5" fill="var(--eos-soft)" stroke="var(--eos)" />
@@ -310,6 +312,7 @@
               <text x="330" y={128 + i * 34} text-anchor="end" class="tag">{ty}</text>
             {/if}
           {/each}
+          </g>
           <rect x="400" y="70" width="304" height="96" rx="8" fill="var(--bg)" stroke="var(--fg)" />
           <text x="418" y="96" class="label">{t('DECODE THE WHOLE PAGE', '整张纸一起读')}</text>
           <text x="418" y="124" class="detail">{t('one value of the wrong type', '一个值的类型不对')}</text>
@@ -317,9 +320,11 @@
           {#if phase >= 3}
             <rect x="400" y="182" width="304" height="198" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
             <text x="418" y="206" class="label red">{t('DEFAULTS · A FRESH PAGE', '默认值 · 一张新纸')}</text>
+            <g id="sp-defaults">
             {#each defaults as [k, v], i}
               <text x="418" y={236 + i * 22} class="mono">{k}: {v}</text>
             {/each}
+            </g>
             <line x1="552" y1="166" x2="552" y2="180" stroke="var(--eos)" stroke-width="2" marker-end="url(#sp-arrow)" />
           {/if}
           {#if phase >= 4}
@@ -332,6 +337,7 @@
         {:else}
           <rect x="12" y="58" width="276" height="270" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="28" y="82" class="label">{t('THE PAGE · SIX TYPED SLOTS', '这张纸 · 六个带类型的格子')}</text>
+          <g id="sp-page-slots">
           {#each [['keepHistory', 'false', 'bool'], ['keepAudio', 'true', 'bool'], ['scale', '1.1', 'number'], ['windowTransparency', '8', 'integer'], ['openingMillis', '3000', 'integer'], ['mainLanguage', '"zh"', 'string']] as [k, v, ty], i}
             {#if i === 0 && phase >= 2}
               <rect x="24" y="96" width="252" height="24" rx="5" fill="var(--eos-soft)" stroke="var(--eos)" />
@@ -342,17 +348,22 @@
               <text x="270" y={112 + i * 30} text-anchor="end" class="tag">{ty}</text>
             {/if}
           {/each}
+          </g>
           {#if phase >= 3}
-            <rect x="12" y="342" width="276" height="70" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
-            <text x="28" y="366" class="label red">{t('READ FAILS · DEFAULTS', '读取失败 · 默认值')}</text>
-            <text x="28" y="392" class="mono">keepHistory: true · keepAudio: false</text>
+            <rect x="12" y="342" width="276" height="128" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
+            <text x="28" y="364" class="label red">{t('READ FAILS · DEFAULTS', '读取失败 · 默认值')}</text>
+            <g id="sp-defaults">
+            {#each defaults as [k, v], i}
+              <text x="28" y={386 + i * 15} class="mono">{k}: {v}</text>
+            {/each}
+            </g>
           {/if}
           {#if phase >= 4}
-            <text x="28" y="436" class="detail">{t('the next save keeps these defaults', '下次保存留着这些默认值')}</text>
+            <text x="28" y="500" class="detail">{t('the next save keeps these defaults', '下次保存留着这些默认值')}</text>
           {/if}
           {#if phase >= 5}
-            <text x="28" y="466" class="detail">{t('model setups and the finished guide are lost;', '模型设置和做完的向导会丢；')}</text>
-            <text x="28" y="486" class="detail">{t('their keys stay in the Keychain', '钥匙仍留在钥匙串')}</text>
+            <text x="28" y="526" class="detail">{t('model setups and the finished guide are lost;', '模型设置和做完的向导会丢；')}</text>
+            <text x="28" y="546" class="detail">{t('their keys stay in the Keychain', '钥匙仍留在钥匙串')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: settings.go (Migrate).', '出处：settings.go（Migrate）。')}</text>
         {/if}

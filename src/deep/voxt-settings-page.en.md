@@ -45,7 +45,7 @@ The page is read as a whole. What happens when one value does not fit the page's
 - **The page** has six typed slots: a boolean for each switch, a number for scale, integers for transparency and opening, a string for the language.
 - **One bad edit** puts the string `"false"` where a boolean belongs; the slot turns red.
 - **The decoder** reads the page as one unit; the bad slot fails the whole read.
-- **A fresh page of defaults** replaces the user's page. The defaults are: Keep history on, Keep audio off, scale 1, opening 2000 ms, language empty.
+- **A fresh page of defaults** replaces the user's page. The defaults are: Keep history on, Keep audio off, scale 1, transparency 8, opening 2000 ms, language empty.
 - **The next save** writes those defaults back. The model setups and the finished setup guide are lost; their keys stay in the Keychain.
 
 ### In code

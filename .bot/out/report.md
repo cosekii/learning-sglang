@@ -9986,3 +9986,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：英文 MDX、双语 deep 公式、生成 transcript 与本报告同批提交 `[d] Say no speech detected in every Voxt quiet-end claim (Voxt-93 follow-up)`，推 `origin/tutorials`。4321 dev server 收尾停止。
 
 **本轮总结（≤5 行）**：lane d Voxt-93 跟进：补齐 `meeting-detection` Step 4 英文 MDX `no speech`、英文 deep `no speech for 300 s`、中文 deep「连续 300 秒没有说话」三处为 `no speech detected`／`连续 300 秒未检测到说话` 并重生成 transcript。首轮「全部统一」的 report 表述已订正。两个改动步手机检查改用 WAIT=7000 重跑，英中 360／390／430 px no layout breaks；DOM 探针断言终相 phase 6 结束卡文本存在、无旧词、无横向 overflow，六组合 0 failures。PNG 未目检、不声称视觉审阅；Voxt-93 留协调复审，下一项 Voxt-94。
+
+---
+
+## 2026-12-06 21:20 PST · lane d · Voxt-81：设定页 Step 3 的默认值补回第六个键（windowTransparency）
+
+- **问题（协调复审，`memory/review.md` Voxt-81 行）**：第 26 章 `settings-page` Step 3 的用户纸有六个带类型的格子（`keepHistory`、`keepAudio`、`scale`、`windowTransparency`、`openingMillis`、`mainLanguage`），类型错后换成默认值，但手写的 `defaults` 只有五个键，少了 `windowTransparency`；手机默认值块更只写两条。读成「reset 会丢一个键」。
+- **修法**：`src/components/voxt/SettingsPage.svelte` 的 `defaults` 在 `scale: 1` 之后补 `['windowTransparency', '8']`（与 `VOXT_SETTINGS_DEFAULT.windowTransparency: 8` 一致）；桌面默认值块本就遍历 `defaults`，现显示六行；手机默认值块从一行两条改成遍历 `defaults` 的六行（间距 15 px、10.5 px mono，仍给 phase 4/5 文案与 loops 徽标留出空间）。给页面槽位与默认值两块加 `id="sp-page-slots"`／`id="sp-defaults"`，供键集检查读取。双语 deep Step 3 的默认值清单同步补「透明度 8／transparency 8」。
+- **键集检查（负控已验）**：`.bot/out/voxt81-keyset-audit.mjs` 从组件读 `defaults` 与两处六键槽位列表，断言三者键集与顺序都等于六个期望键；删掉 `windowTransparency` 一行时检查报 `defaults lost ["windowTransparency"]` 并 `exit 1`，当前树 `failures=0`。
+- **复跑与环境限制**：`npm run build` **101 页**；`git diff --check` 通过。**本会话的沙盒挡住了 Chrome 的出站连接**：headless Chrome 对 `127.0.0.1`／LAN／外网都挂在 `Page.loadEventFired`，python／curl 到同一端口正常，`--no-sandbox`、`NetworkServiceInProcess`、`NetworkServiceSandbox` 关闭、`--single-process` 均无效（网络服务子进程建不出 socket，single-process 直接 139）。因此 `transcript`／`mobile`／`readability`／`deep-check`／`zh-check` 与浏览器 DOM 探针**本轮无法运行**；`transcript/voxt/settings-page.md` 按组件新顺序手工补 `- windowTransparency: 8` 一行（默认值块为桌面视图，顺序可预测）。这些门留给复审重跑。`node_modules` 仍为本地上次安装的副本，未提交。
+- **证据边界与剩余**：**未目检 PNG，未声称视觉审阅通过**；手机六行布局由坐标推算（默认块 342–470，行基线 386–461，phase 4/5 文案 500／526／546，loops 636，脚注 670），无重叠或出界，但须复审的 `mobile`／`readability` 确认。**Voxt-81 不自行关闭，留协调复审；下一单元回 Voxt-82→83，避开已关闭项与已推未审修复。**
+- **提交**：组件、双语 deep、生成 transcript 的手工同步、键集审计与本报告同批提交 `[d] Restore the sixth settings key when the page resets to defaults (Voxt-81)`，推 `origin/tutorials`。dev server 与自起 Chrome 收尾停止并清理。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-81：第 26 章 Step 3 的 `defaults` 补回 `windowTransparency: 8`，桌面默认值块显示六行、手机从两条改成六行遍历同一数组，双语 deep 清单同步。新增源级键集差集审计，三处键集与顺序全等（删键负控会失败）。build 101 页、diff check 通过；本会话沙盒挡住 Chrome 出站连接，transcript／mobile／readability／deep／zh 无法跑，transcript 手工按组件顺序补一行，布局门留复审。
