@@ -1,0 +1,45 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: voxt
+slug: microphone-inputs
+---
+import MicrophoneInputs from '../../../components/voxt/MicrophoneInputs.svelte';
+import { voxtNeighbors } from '../../../voxt/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('voxt-microphone-inputs');
+
+<MicrophoneInputs client:load {...voxtNeighbors('microphone-inputs')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This appendix follows the input side of a recording: which microphone the helper picks, what happens to its engine between recordings, and how a Bluetooth input and a disappearing device are handled. The source is `Voxt/docs/helper-protocol.md` §capture.start and the preferred-device setting in `Voxt/docs/settings.md`.
+
+Step 1 is the choice. `capture.start` takes `devices`, Core Audio UIDs in the user's order, tries them in turn, then the default input; a fallback is reported in `capture.started` as `fellBack` and `fallbackReason`. No input starting is `device_unavailable`, and a refused microphone is `permission_denied`. `capture.started` is sent with the first audio, 200–400 ms after the request, so words before it are not heard. The app logs `firstFrameMs`, warns past 1 s, and shows "Starting the microphone…" past 0.4 s (`session.WaitMic`). The 5.9 s worst case is the documented first session after the app started while three models loaded. The preferred list is `audio.devices`, default `[]` (`Voxt/docs/settings.md:140`).
+
+Step 2 is engine reuse. A stop leaves the engine stopped and prepared and closes the input, so the microphone indicator is off. The next start on the same input, bound the same way, starts that engine in about 280 ms instead of 370–450 ms; a configuration change drops it.
+
+Step 3 is the hold. With a positive `holdSeconds`, a stop holds a Bluetooth input that runs at 44.1 kHz or more. `InputHold` keeps one IOProc on the input with every stream switched off (`kAudioDevicePropertyIOProcStreamUsage`), started before the engine stops. The microphone is not in use and no audio is read. The documented AirPods Pro result is the first 100 ms then about half a second of zeros without it (#4909). Go sends 20 for a dictation and omits it for a meeting. The 15 s drawn on the stage is a constructed demo, not a default.
+
+Step 4 is failure. A watchdog rebuilds an engine that gives no audio within 1.2 s; the second consecutive silent engine moves to the default input; a third silence ends the job, with `device_unavailable` when no audio came at all, else the recording with reason `noCallback`. A lost device moves to the next connected device in `devices`, else the default, and none starting ends the recording with reason `deviceLost`. A recording on the default follows a new default; one on an explicitly selected device stays while it is available.
+
+Source revision: `sglang-omni origin/main@4c9e486a1d`. The device names and the 15 s demo hold are constructed; the order, fallback, timings, 1.2 s watchdog, 44.1 kHz floor, 20 s dictation hold and ending reasons are real.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+这篇附录跟录音的输入那一头：helper 挑哪个麦克风、两次录音之间引擎怎样留着，以及蓝牙输入和设备消失时怎么处理。来源是 `Voxt/docs/helper-protocol.md` §capture.start 和 `Voxt/docs/settings.md` 里的偏好设备设置。
+
+第 1 步是选择。`capture.start` 收 `devices`，就是按你顺序排的 Core Audio UID；它一个一个试，最后才用默认输入。回退时 `capture.started` 用 `fellBack` 和 `fallbackReason` 说出来。一个输入都起不来是 `device_unavailable`，麦克风被拒绝是 `permission_denied`。`capture.started` 跟着第一段声音发出，在请求后 200–400 毫秒，所以在它之前说的话不会被听见。应用把 `firstFrameMs` 写进日志，超过 1 秒报警告，超过 0.4 秒显示「正在启动麦克风…」（`session.WaitMic`）。5.9 秒的最慢记录，是文档里应用刚起、三个模型在加载时的第一个会话。偏好列表是 `audio.devices`，默认 `[]`（`Voxt/docs/settings.md:140`）。
+
+第 2 步是复用引擎。停下会让引擎停住并保持准备，输入关闭，所以麦克风指示灯灭了。下一次在同一输入、同样绑定下启动，用的是这个引擎，约 280 毫秒，而不是新造一个的 370–450 毫秒；配置一变就丢掉。
+
+第 3 步是保持。给了正的 `holdSeconds`，停下时会保持一个 44.1 kHz 或更高的蓝牙输入。`InputHold` 让一个 IOProc 留在输入上，通过 `kAudioDevicePropertyIOProcStreamUsage` 把所有流关掉，并在引擎停下之前启动。麦克风不在使用中，也不读声音。没有它时，文档里 AirPods Pro 的结果是开头 100 毫秒，然后约半秒的零（#4909）。听写时 Go 发 20 秒，会议不发。图上 15 秒是构造的演示，不是默认值。
+
+第 4 步是失败。引擎 1.2 秒没声音，看门狗就重建；连续第二个没声音的引擎换到默认输入；第三次没声音就结束任务：从头没有声音是 `device_unavailable`，否则交回录音，原因 `noCallback`。设备消失时换 `devices` 里下一个连着的设备，再不行换默认；都起不来就以 `deviceLost` 结束。跟着默认输入录音的会跟着新的默认走；选定某个设备的，只要它还在就用它。
+
+本章源码版本：`sglang-omni origin/main@4c9e486a1d`。设备名和图上 15 秒的保持是构造的；顺序、回退、时间、1.2 秒看门狗、44.1 kHz 下限、听写 20 秒保持和结束原因都是真的。
+
+</details>

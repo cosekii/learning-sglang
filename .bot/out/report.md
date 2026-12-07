@@ -10631,3 +10631,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **评分卡**：Step 4 的 DOM R6 依据同一槽的 `entry → jsonl → md` 可见变化重记 2/2；#4／#5 与视觉 R6 仍 unrun。复审没有图，不补视觉分，本章仍不标完成。
 
 **第三轮修正总结（≤5 行）**：Step 4 改为同一槽位 `entry → JSONL → Markdown`，审计比可见文本；标题、hook、ARIA 和双语 deep 统一成“被接受的 export／status”；负控改成一基准一缺陷，十七项全过。审计 27 组／132 阶段＋40 抽屉、0 失败、`baseStatesClean=true`。build 105 页、transcript／deep／zh／readability／mobile 在临时树全过，最终 `ready:false`。仍缺 #4／#5 与视觉 R6 复审；未跑真实 Voxt／模型／全站回归。
+
+## 2026-12-07 · lane d · 新附录 Ch.34：用哪个麦克风，设备没了怎么办
+
+- **选单元**：按 `memory/direction.md` lane d 07:43，先核「最老尚无已推未审修复的开放 Voxt 项」：04／13／15／31／33～40／57～77／79～82／84／85／87／88 逐项都能对到 `origin/tutorials` 祖先上的已推修复（含最新 Voxt-59 的 10.126 px、Voxt-68 的 Ch.17 独立成功／复制分支、Voxt-72 的「写进手册、没跑」、Voxt-75 的 LFS／vocab 文件对象），无合格 finding。Ch.4 Step 3／5 与 Ch.33 三轮后续在等复审，按方向不碰；Ch.25／27／28 仍等授权。于是走 fallback 的「下一 substantive Voxt 单元」：新增附录第 34 章 `microphone-inputs`，讲 helper 怎样挑输入、停下的引擎怎样复用、蓝牙输入怎样保持、没声音或设备消失怎样收尾。开始 HEAD＝`04eaed06`，工作树干净。
+- **来源**：`sglang-omni origin/main@4c9e486a1d` 的 `Voxt/docs/helper-protocol.md` §capture.start 与 §4（`devices`→默认的尝试顺序、`device_unavailable`／`permission_denied`、`capture.started` 在请求后 200–400 ms、0.4 s 浮窗与 5.9 s 最慢、280 ms 对新造 370–450 ms、1.2 s 看门狗、第二个没声音换默认、第三个结束、44.1 kHz 以上的蓝牙保持与 AirPods Pro 的 100 ms＋0.5 s 零（#4909）、听写 20 s、`deviceLost` 换下一个）和 `Voxt/docs/settings.md:140`（`audio.devices`）。真实：顺序、回退、时间、阈值、结束原因；构造：设备名与图上 15 s 的保持演示。
+- **改动**：新增 `src/components/voxt/MicrophoneInputs.svelte`（4 步逐相状态）、双语 `src/deep/voxt-microphone-inputs.{en,zh}.md`、`src/pages/voxt/ch/microphone-inputs.mdx`、`src/voxt/numbers.ts` 常量、`memory/scores/inside-voxt/microphone-inputs.md`；`src/voxt/chapters.ts` 加章并更新附录 blurb；`docs/plan-voxt.md` 加行 34；`transcript/README.md` 加一行 draft 标记。Ch.33 的教程、deep、计划行与章末均未动（仍有「全书结束」），按 Ch.30→31 的惯例，草稿章完成视觉复审前不把前一章引出改指它。
+- **评估（临时 `ready: true` 树）**：`npx astro build --config .bot/out/astro-d25.mjs` **106 页**；`BOOK=voxt ONLY=34 transcript` 4 步无 caption／clipped／overlap／rule flag；`BOOK=voxt deep-check 34` ok；`zh-check ONLY=34` all clear；逐步 `readability` 四步 ok；`mobile ONLY=34` 与 `STEP=1..4 LANG=zh` 三宽度全过。审计 `.bot/out/microphone-inputs-audit.mjs`：英桌面＋中桌面＋中文 390 × 四步 × direct／previous = **21 组、96 个阶段状态**，逐相断言输入选择、第一段声音、引擎复用、零段与保持、三次没声音与设备消失；**11 项负控**全部按预期报错，`failures=[]`、`negativeAllCaught=true`。1440×900 四步 drawer 开／关最低 **11 CSS px**（共享 `loops`），其余 ≥14.199 px。
+- **评分边界**：原 12 项已判十项四步均 **20/20**；#4／#5 与视觉 R6 仍 **unrun**，本章保持 `ready:false`，等有图像能力的复审补视觉项。未跑真实 Voxt／模型／蓝牙设备／全站回归或主人验收。
+- **清理**：本轮 dev server（4321，`astro dev --config .bot/out/astro-d25.mjs`）已 `astro dev stop`；审计 Chrome 在 `finally` 关闭，无残留 PPID-1 Chrome。
+
+**本轮总结（≤5 行）**：lane d 新增 Voxt 附录 Ch.34「用哪个麦克风，设备没了怎么办」：按你的顺序试输入、最后用系统默认；停下的引擎留着复用；蓝牙输入停后保持醒着、声音关掉；1.2 秒没声音就重建，第二次换默认、第三次结束，设备消失换下一个。开放 Voxt finding 都已有已推修复，Ch.4／33 在等复审，按方向取 fallback 的新 substantive 单元。build 106 页、transcript 4 步 0 flag、deep／zh／readability／mobile 全过；审计 96 阶段、0 失败、11 项负控有效。`ready:false`，视觉与 #4／#5 留复审；未跑真实 Voxt／蓝牙设备／全站回归。

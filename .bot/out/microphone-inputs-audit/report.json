@@ -1,0 +1,63 @@
+{
+  "entries": 96,
+  "states": 96,
+  "failures": [],
+  "negativeControls": [
+    {
+      "step": 0,
+      "label": "chosen",
+      "caught": true
+    },
+    {
+      "step": 0,
+      "label": "firstAudio",
+      "caught": true
+    },
+    {
+      "step": 1,
+      "label": "engine",
+      "caught": true
+    },
+    {
+      "step": 1,
+      "label": "370–450",
+      "caught": true
+    },
+    {
+      "step": 2,
+      "label": "hold",
+      "caught": true
+    },
+    {
+      "step": 2,
+      "label": "zeros",
+      "caught": true
+    },
+    {
+      "step": 2,
+      "label": "0.5 s",
+      "caught": true
+    },
+    {
+      "step": 3,
+      "label": "silent",
+      "caught": true
+    },
+    {
+      "step": 3,
+      "label": "tries",
+      "caught": true
+    },
+    {
+      "step": 3,
+      "label": "lost",
+      "caught": true
+    },
+    {
+      "step": 3,
+      "label": "noCallback",
+      "caught": true
+    }
+  ],
+  "negativeAllCaught": true
+}
