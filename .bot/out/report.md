@@ -11,6 +11,21 @@
 
 ---
 
+## 2026-12-06 17:50 PST · lane k1 · Omni-110：Chapter 7 Step 1 讲清 KV 复用、增长与完整字节预算
+
+- **范围**：开始 `git pull --rebase origin tutorials`，fast-forward 到 `72bad7c9`，工作树干净。按 direction 只修 P1 **Omni-110**，不返工 Omni-101～109，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。最新回归只有已分诊的 CDP `(exit 13)`，没有可执行布局行。本轮交付 **1 个作者修复材料**，关闭 finding **0**；Omni-110 保持开放，等协调固定复审。
+- **机制与来源**：按 Learning SGLang Ch. 3 Steps 6–7 的读取／追加过程和 Ch. 3 Step 9 的每 token 字节推导，Step 1 新增两个 decode 状态：一层一个 head 下，生成第 101 个 token 时 attention 读取前 100 个 token 已保存的 k、v，不重算；随后加入 k101、v101，得到 `100+1=101`。完整预算写为 `K_live=Σ(n_c×b_c)`，其中 `b_c=2×L_c×H_kv,c×d_head,c×e_c`；构造的 A／B 使用同一模型，`101b+50b=151b`，空请求集合为 0，零 token 请求贡献 0。Ch. 19 Step 4 的 Qwen 96 KB 只属于那个模型，本步明确不套用。caption、numbers、双语 deep、双语 MDX 与生成 transcript 同步；60／20 GiB 构造卡和 75%／25% 收尾保留。
+- **独立复核与返工**：专用 `pstack-reviewer` 因既有模型配置 `Model not found` 未运行，改用 general 只读 reviewer。首轮指出 token 101 与权重共用蓝色；改成中性色后，次轮又发现误用未定义的 `var(--text)`，再改为已定义的 `var(--fg)`。最终 reviewer **GO、must-fix 0**，确认 token／arrow／marker 的计算色为 `rgb(28, 27, 25)`，权重只含蓝色、KV 只含橙色；`sequential: all previous ready chapters + current transcript` 冷读未答问题 **0**。
+- **硬门（最终树）**：`npm run build` **100 页**通过；Chapter 7 transcript 连续两次均为 **7 步、0 flags**，SHA-256 均为 `e9e3932ff35c4cd3e0f0663c252e263d3bf1f2c365e3bfac785542d36b2e5076`；Step 1 readability **0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 07` **ok（7 步）**；正确 BASE 的 zh-check **all clear**；英文章级和中文 Step 1 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。生成器造成的 `transcript/README.md` 无关 churn 已还原；`http:/` 下两张检查截图已删除，未纳入提交。未跑全站回归。
+- **动画与呈现矩阵**：`.bot/out/omni110-step1-audit/report.json` 覆盖 English desktop、中文 desktop、中文 390 px、English 390 px × direct／上一章入口 × phase 0–8，共 **72 舞台状态＋8 drawer 状态、4,192 assertions、56 次机制转变、`failures=[]`**。逐相验证旧 100 份读取、101 追加、live sum、权重／KV 长条、终态因果链、ARIA、颜色、焦点、deep 正文／公式／表格／页面横溢和实际字号；最低 **10.45766129032258 CSS px**。`.bot/out/omni110-step1-reduced/report.json` 覆盖四种视口的 reduced-motion 末相，共 **4 状态、264 assertions、`failures=[]`**。合计 **84 状态、4,456 assertions、0 failures**；动画 census 为 **M=1、S=0、F=0、X=0**。首轮矩阵发现的英文手机标题出界、首相文字相碰已修复，英文 390 px 也纳入复跑。
+- **独立文本冷读与作者评分（非协调 verdict）**：R1 复述「第 101 个 token 直接读前 100 个 token 保存的 k、v，再加自己的一份；全部未结束请求按各自每 token 字节求和」。R1–R5 **10/10**，R6 机制 **2/2**；原十二项中非视觉项 **20/20**，#4 图自己说话与 #5 颜色一义因无图像输入标 **unrun**。未解决文字内容洞 **0**，最终显示洞 **0**；实际儿童冷读与主人视觉验收 **unrun**。
+- **证据边界与剩余**：代表图 `.bot/out/omni110-step1-audit/en-desktop-direct-p2.png`、`en-desktop-direct-p3.png`、`en-desktop-direct-p4.png`、`en-desktop-direct-p8.png`、`zh-phone390-direct-p8.png`、`zh-390-deep.png` 和 reduced-motion 图已生成。当前模型读取 PNG 时明确返回无图像输入，主线程与 reviewer 均未目检，也不声称视觉通过；结论来自既有章节依据、最终 transcript、真实 DOM、逐相几何、机械门和独立文本复核。未运行真实 SGLang-Omni、模型、GPU、CI、辅助技术或实际儿童冷读。**Omni-110 留待协调复审；下一单元按 direction 回 Omni-73 尚无未审修复的最老来源缺口，再接 Omni-91～100。**
+- **环境、复看与提交**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 在本目录安装，package 文件未变，未写协调 checkout。自起 **4769** dev server 将在收尾停止。复看前运行 `npx astro dev --background --port 4769`，打开 `http://localhost:4769/learning-sglang/omni/ch/07-shared-gpu-budgets/?step=1`。组件、numbers、双语 deep、双语 MDX、生成 transcript 和本报告同批提交 `[k1] Explain KV reuse and live-context bytes (Omni-110)`；origin 后来新增的两个 Voxt 提交与本单元无文件重叠，将在提交后 rebase 并推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni Chapter 7 Step 1 的 Omni-110，用两相展示第 101 个 token 复用前 100 份 k、v 再追加自己的 pair，并用 `Σ(n×b)` 汇总所有 live contexts，明确 Qwen 96 KB 不通用。general reviewer 两轮返工后 GO、must-fix 0、顺序冷读洞 0；build 100 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵与 reduced-motion 共 84 状态、4,456 assertions、0 failures，最低 10.458 CSS px。PNG 无图像输入，视觉冷读未做；Omni-110 不自行关闭。
+
+---
+
 ## 2026-12-06 17:05 PST · lane k2 · ML 34 英中「分层缓存」课程链接
 
 - **范围与旧项**：开始 HEAD 与 `origin/tutorials` 均为 `6b8d275f`，工作树干净。按 direction 先核 ML-79／80：`dfb6a572` 已在 Step 5 双语 deep 和 Step 6 舞台说明 rollout log probs 作为 old policy、`--use-rollout-logprobs` 与省去训练端 old-policy re-forward；`a09c4e10` 已显示 `switching cost · possible · not timed`，并保留 `all 1,024 before loss 1`。两项无需 scoped follow-up，不返工其他已推未审修复。按 SOUL 的已完成章课程链接规则，本轮只给 Chapter 34 补链接，不加步、不另开新章。改动限于本章双语 MDX、生成 transcript 和本报告；其他章、其他书与 `.bot/memory/` 未动。

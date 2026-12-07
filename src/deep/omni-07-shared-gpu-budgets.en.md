@@ -1,51 +1,62 @@
-## Step 1 · Reject an oversized declaration before splitting a budget
+## Step 1 · Reject an oversized declaration, then see why KV grows
 
-> **In one sentence:** Placement rejects a 92-GiB declaration before spawn, then a separate constructed example splits an 80-GiB card into 60 GiB of weights and 20 GiB for KV.
+> **In one sentence:** Placement rejects a 92-GiB declaration before spawn; KV reuses old attention results, grows with each token and sums every live context before the separate card split.
 
 ### What the picture shows
 
-- The upper panel is the failing unit test in `test_placement.py`; the lower bar is a separate constructed example. They are not two moments in one configuration. The upper panel shows pre-aggregated totals from the test's `preprocess` and `thinker` stages. The individual stage declarations and their summation are not drawn.
-- The first held phase shows the unit test's inputs: an 80-GiB card, a 0.90 fraction and a 20-GiB reserve. `spawn` means starting worker processes. A reserve is the stage footprint set aside in bytes.
-- The second phase forms $0.90\times80+20=92$ GiB on the neutral ruler. The declaration exceeds the 80-GiB limit by 12 GiB, so `validate_gpu_capacity()` rejects it before spawn. This is not a production incident or a runtime OOM. From the third phase onward, phones collapse the ruler into a compact record with the same arithmetic, overflow and pre-spawn rejection.
-- The third phase introduces the separate 80-GiB card. The fourth fills 60 GiB with blue weights. The fifth fills the remaining 20 GiB with the orange KV budget. The last phase divides both parts by the same total.
-- KV stores previously computed token keys and values. `gpu_memory_fraction` means the bytes assigned to one purpose divided by total card bytes.
-- The upper ruler and rejection text are neutral. In the lower bar, blue means weights and orange means the KV budget. The lower bar grows in place rather than comparing two result cards.
+- The upper panel is the failing unit test in `test_placement.py`; the middle panel and lower bar are separate constructed examples. They are not three moments in one configuration. The upper panel shows pre-aggregated totals from the test's `preprocess` and `thinker` stages, not their individual declarations.
+- The first held phase shows the unit test's inputs: an 80-GiB card, a 0.90 fraction and a 20-GiB reserve. `spawn` means starting worker processes. A reserve is the stage footprint set aside in bytes. `gpu_memory_fraction` means the bytes assigned to one purpose divided by total card bytes.
+- The second phase forms $0.90\times80+20=92$ GiB. The declaration exceeds the card by 12 GiB, so `validate_gpu_capacity()` rejects it before spawn. This is not a production incident or a runtime OOM. Phones then collapse the ruler into the same compact rejection record.
+- The third phase opens the KV example at one layer and one head. Attention is the model operation that lets token 101 use earlier tokens. The arrow from token 101 points to the orange box of 100 saved key-and-value pairs for tokens 1–100; attention reuses them instead of recomputing those old keys and values.
+- The fourth phase appends token 101's own $k_{101}$ and $v_{101}$. The same one-layer, one-head cache now holds $100+1=101$ pairs. A later token repeats this read-and-append routine.
+- The fifth phase adds the byte budget. A live context is a request that is still generating. Contexts A and B belong to one constructed model with $b$ bytes of KV per token, so their 101 and 50 tokens give $101b+50b=151b$. The label `not fixed 96 KB` prevents another model's Qwen example from becoming a universal per-token value.
+- The sixth phase introduces the separate 80-GiB card. The seventh fills 60 GiB with blue weights. The eighth fills the remaining 20 GiB with the orange KV budget. The ninth divides both parts by the same total. Blue means weights and orange means saved KV or its budget. Token 101, its arrow and the upper rejection stay neutral.
 
 ### Work through the numbers
 
-For the unit test, let card capacity be $C=80\,\mathrm{GiB}$, the failing fraction be $f_f=0.90$, and reserve bytes be $R=20\,\mathrm{GiB}$. The combined declaration and overflow are:
+For the unit test, let card capacity be $C=80\,\mathrm{GiB}$, the failing fraction be $f_f=0.90$, and reserve bytes be $R=20\,\mathrm{GiB}$:
 
 $$D_f=f_fC+R=0.90\times80+20=92\,\mathrm{GiB}$$
 
 $$O=D_f-C=92-80=12\,\mathrm{GiB}$$
 
-For the separate budget split, let weights be $W=60\,\mathrm{GiB}$. The remaining KV budget is:
+For live context $c$, let $n_c$ be its saved token count and $b_c$ its model's KV bytes per token. The total live KV bytes are:
 
-$$K=C-W=80-60=20\,\mathrm{GiB}$$
+$$K_{live}=\sum_{c\in\mathcal L}n_cb_c$$
 
-The two fractions are:
+The per-token value comes from the model layout, not from a universal constant:
 
-$$f_W=\frac{W}{C}=\frac{60}{80}=0.75=75\%$$
+$$b_c=2L_cH_{kv,c}d_{head,c}e_c$$
 
-$$f_K=\frac{K}{C}=\frac{20}{80}=0.25=25\%$$
+The leading 2 counts K and V. $L_c$ is the layer count, $H_{kv,c}$ the KV-head count per layer, $d_{head,c}$ the stored values per head and $e_c$ the bytes per stored value. An empty live set gives $K_{live}=0$; a context with $n_c=0$ contributes zero.
 
-They account for the whole constructed card:
+The constructed A/B example uses one model, so $b_A=b_B=b$:
+
+$$K_{live}=101b+50b=(101+50)b=151b$$
+
+For the separate card split, let weights be $W=60\,\mathrm{GiB}$:
+
+$$K_{card}=C-W=80-60=20\,\mathrm{GiB}$$
+
+$$f_W=\frac{W}{C}=\frac{60}{80}=75\%,\qquad f_K=\frac{K_{card}}{C}=\frac{20}{80}=25\%$$
 
 $$f_W+f_K=75\%+25\%=100\%$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $C$ | Total memory on each teaching card | Unit test and separate constructed example: 80 GiB |
+| $C$ | Total memory on each teaching card | Unit test and separate constructed card: 80 GiB |
 | $f_f$ | Failing total fraction in the unit test | Test value: 0.90 |
 | $R$ | Same-GPU <code>total_reserve_<wbr>bytes</code> | Test value: 20 GiB |
-| $D_f$ | Combined declaration in the byte domain | $0.90\times80+20=92$ GiB |
-| $O$ | Declaration beyond the physical limit | 92 minus 80 |
+| $D_f,O$ | Combined declaration and its overflow | 92 GiB and 12 GiB |
+| $\mathcal L$ | Requests still generating | Live-context definition on this slide |
+| $n_c$ | Saved tokens in context $c$ | Constructed A = 101 and B = 50 |
+| $b_c$ | KV bytes per token for context $c$'s model | $2L_cH_{kv,c}d_{head,c}e_c$ |
+| $K_{live}$ | KV bytes summed over all live contexts | $101b+50b=151b$ |
 | $W$ | Memory occupied by model weights | Separate constructed value: 60 GiB |
-| $K$ | KV budget left after weights | 80 GiB minus 60 GiB |
-| $f_W$ | Weight bytes divided by card bytes | 60 divided by 80 |
-| $f_K$ | KV-budget bytes divided by card bytes | 20 divided by 80 |
+| $K_{card}$ | KV budget left after weights | 80 GiB minus 60 GiB |
+| $f_W,f_K$ | Weight and KV-budget fractions of the card | 75% and 25% |
 
-The unit test's 90% is not the separate example's 75% weight fraction. The subtraction is also a teaching simplification with only weights and KV. A real card can have reserves and other consumers, so its unallocated bytes are not automatically one engine's KV pool.
+The 90% unit-test fraction is not the separate card's 75% weight fraction. The card subtraction includes only weights and KV; real reserves and other consumers can remain. The 20-GiB card allowance and $K_{live}=151b$ answer different questions: one is configured room, the other is saved payload inside that room.
 
 ### How this relates to placement
 
@@ -53,7 +64,7 @@ The unit test's 90% is not the separate example's 75% weight fraction. The subtr
 
 ### Boundaries and sources
 
-The 90%, 20-GiB reserve and 80-GiB card in the upper panel come from a public unit test. The lower 60-GiB weight and 20-GiB KV values are constructed for readable arithmetic. Neither panel measures a B200, model checkpoint, token cap, `nvidia-smi` reading or runtime allocator. Step 2 compares the unit test's passing and failing fractions directly.
+The 90%, 20-GiB reserve and 80-GiB card in the upper panel come from a public unit test. The 100→101 decode states, A/B live contexts and 60/20-GiB card split are constructed for readable arithmetic. No panel measures a model checkpoint, token cap, `nvidia-smi` reading or runtime allocator. Learning SGLang Ch. 3 Steps 6–7 establishes the read-and-append KV routine, and Ch. 3 Step 9 derives per-token bytes from layers, KV heads, head size and element bytes. Qwen's 96 KB in Learning SGLang Ch. 19 Step 4 belongs to that model's layout; it is not reused here.
 
 - <code>tests/unit_test/<wbr>pipeline/<wbr>test_placement.py:125-177</code>: the 80-GiB card, 0.90 and 0.50 fractions, 20-GiB reserve and two-GiB KV pool.
 - `sglang_omni/config/placement.py:73-104`: per-stage GPU entries and plan construction.

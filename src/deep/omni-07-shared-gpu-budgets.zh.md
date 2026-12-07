@@ -1,51 +1,62 @@
-## 第 1 步 · 先拒绝超额申报，再拆分显存预算
+## 第 1 步 · 先拒绝超额申报，再看 KV 为什么增长
 
-> **一句话：** placement 在启动前拒绝 92 GiB 申报，随后另一个构造例把 80 GiB 卡拆成 60 GiB 权重和 20 GiB KV。
+> **一句话：** placement 在启动前拒绝 92 GiB 申报；KV 复用旧 attention 结果、随 token 增长并汇总所有未结束请求，然后才看另一个构造卡的预算拆分。
 
 ### 图上是什么
 
-- 上面板是 `test_placement.py` 的失败单元测试，下面长条是另一个独立构造例。它们不是同一份配置的前后两个时刻。上面板展示测试里 `preprocess` 和 `thinker` 两个 stage 汇总后的数值，没有逐个画出 stage 申报及求和过程。
-- 第一相给出单元测试输入：80 GiB 卡、0.90 比例和 20 GiB reserve。`spawn` 表示启动 worker 进程，reserve 表示为 stage 整体预留的字节。
-- 第二相在中性刻度尺上得到 $0.90\times80+20=92$ GiB。申报超过 80 GiB 上限 12 GiB，所以 `validate_gpu_capacity()` 在 spawn 前拒绝。这不是生产事故或运行时 OOM。手机上从第三相起把刻度尺收成一条小记录，保留同一算式、超出量和启动前拒绝，给下方构造例留出阅读空间。
-- 第三相引入另一个独立的 80 GiB 构造例。第四相填入 60 GiB 蓝色权重，第五相把剩余 20 GiB 填成橙色 KV 预算，最后一相用同一个总显存分别算出两项比例。
-- KV 保存已经算过的 token key 和 value。`gpu_memory_fraction` 表示一种用途的字节数除以整卡字节数。
-- 上方刻度尺和拒绝文字使用中性色。下方长条里，蓝色表示权重，橙色表示 KV 预算。长条在原位逐段形成，不是 before／after 结果卡。
+- 上面板是 `test_placement.py` 的失败单元测试，中间面板和下面长条分别是两个独立构造例。它们不是同一份配置的三个时刻。上面板展示测试里 `preprocess` 和 `thinker` 两个 stage 汇总后的数值，没有逐个画出申报。
+- 第一相给出单元测试输入：80 GiB 卡、0.90 比例和 20 GiB reserve。`spawn` 表示启动 worker 进程，reserve 表示为 stage 预留的字节。`gpu_memory_fraction` 表示一种用途的字节数除以整卡字节数。
+- 第二相得到 $0.90\times80+20=92$ GiB。申报超过整卡 12 GiB，所以 `validate_gpu_capacity()` 在 spawn 前拒绝。这不是生产事故或运行时 OOM。手机随后把刻度尺收成同一条拒绝记录。
+- 第三相打开只看一层、一个 head 的 KV 例子。attention 是让第 101 个 token 使用旧 token 的模型操作。从第 101 个 token 出发的箭头指向橙色旧 KV 框，直接读取第 1～100 个 token 已保存的 key、value，不重算这些旧结果。
+- 第四相把第 101 个 token 自己的 $k_{101}$、$v_{101}$ 加入同一份 cache。这个一层、一个 head 的例子里，cache 从 100 份变成 $100+1=101$ 份。后面的 token 重复这次读取和追加。
+- 第五相给出字节预算。live context 是仍在生成的请求。构造的 A、B 使用同一个模型，每 token 的 KV 都占 $b$ 字节，所以 101 个和 50 个 token 合计 $101b+50b=151b$。`不是固定 96 KB` 提醒读者：另一个模型的 Qwen 算例不能当成所有模型的通用值。
+- 第六相引入另一个独立的 80 GiB 构造卡。第七相填入 60 GiB 蓝色权重，第八相把剩余 20 GiB 填成橙色 KV 预算，第九相用同一个总显存分别算出两项比例。蓝色表示权重，橙色表示保存的 KV 或其预算；第 101 个 token、它的箭头和上面的拒绝保持中性色。
 
 ### 代入图上的数
 
-单元测试里，设整卡容量为 $C=80\,\mathrm{GiB}$，失败比例为 $f_f=0.90$，reserve 为 $R=20\,\mathrm{GiB}$。合并申报量和超出量为：
+单元测试里，设整卡容量为 $C=80\,\mathrm{GiB}$，失败比例为 $f_f=0.90$，reserve 为 $R=20\,\mathrm{GiB}$：
 
 $$D_f=f_fC+R=0.90\times80+20=92\,\mathrm{GiB}$$
 
 $$O=D_f-C=92-80=12\,\mathrm{GiB}$$
 
-另一个构造例里，设权重占用为 $W=60\,\mathrm{GiB}$。剩余 KV 预算为：
+对未结束请求 $c$，设它保存的 token 数为 $n_c$，其模型每 token 的 KV 字节数为 $b_c$。所有未结束请求的 KV 总量为：
 
-$$K=C-W=80-60=20\,\mathrm{GiB}$$
+$$K_{live}=\sum_{c\in\mathcal L}n_cb_c$$
 
-两项比例为：
+每 token 字节数由模型结构决定，不是通用常数：
 
-$$f_W=\frac{W}{C}=\frac{60}{80}=0.75=75\%$$
+$$b_c=2L_cH_{kv,c}d_{head,c}e_c$$
 
-$$f_K=\frac{K}{C}=\frac{20}{80}=0.25=25\%$$
+开头的 2 表示 K 和 V。$L_c$ 是层数，$H_{kv,c}$ 是每层 KV head 数，$d_{head,c}$ 是每个 head 保存的数值个数，$e_c$ 是每个数值的字节数。没有未结束请求时，$K_{live}=0$；某个请求有 $n_c=0$ 时，它贡献 0。
 
-它们合起来正好是这张构造卡：
+构造的 A／B 使用同一个模型，所以 $b_A=b_B=b$：
+
+$$K_{live}=101b+50b=(101+50)b=151b$$
+
+另一个构造卡例里，设权重占用为 $W=60\,\mathrm{GiB}$：
+
+$$K_{card}=C-W=80-60=20\,\mathrm{GiB}$$
+
+$$f_W=\frac{W}{C}=\frac{60}{80}=75\%,\qquad f_K=\frac{K_{card}}{C}=\frac{20}{80}=25\%$$
 
 $$f_W+f_K=75\%+25\%=100\%$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $C$ | 每张教学卡的总显存 | 单元测试与另一个构造例均为 80 GiB |
+| $C$ | 每张教学卡的总显存 | 单元测试与另一个构造卡均为 80 GiB |
 | $f_f$ | 单元测试的失败总比例 | 测试值：0.90 |
 | $R$ | 同卡 stage 的 <code>total_reserve_<wbr>bytes</code> | 测试值：20 GiB |
-| $D_f$ | 换算到字节域后的合并申报量 | $0.90\times80+20=92$ GiB |
-| $O$ | 申报超过物理上限的量 | 92 减 80 |
+| $D_f,O$ | 合并申报量及其超出量 | 92 GiB 和 12 GiB |
+| $\mathcal L$ | 仍在生成的请求集合 | 本步 live context 定义 |
+| $n_c$ | 请求 $c$ 保存的 token 数 | 构造值：A 为 101，B 为 50 |
+| $b_c$ | 请求 $c$ 所用模型每 token 的 KV 字节数 | $2L_cH_{kv,c}d_{head,c}e_c$ |
+| $K_{live}$ | 所有未结束请求的 KV 字节总量 | $101b+50b=151b$ |
 | $W$ | 模型权重占用的显存 | 另一个构造例的 60 GiB |
-| $K$ | 扣除权重后的 KV 预算 | 80 GiB 减 60 GiB |
-| $f_W$ | 权重字节除以整卡字节 | 60 除以 80 |
-| $f_K$ | KV 预算字节除以整卡字节 | 20 除以 80 |
+| $K_{card}$ | 扣除权重后的 KV 预算 | 80 GiB 减 60 GiB |
+| $f_W,f_K$ | 权重和 KV 预算各占整卡的比例 | 75% 和 25% |
 
-单元测试的 90% 不是另一个构造例的 75% 权重比例。这里的减法也只有权重和 KV 两项，是教学简化。真实显卡还可能有 reserve 和其他占用，所以未分配字节不会自动成为某个 engine 的 KV 池。
+单元测试的 90% 不是构造卡的 75% 权重比例。构造卡的减法只列权重和 KV，真实显卡还可能有 reserve 和其他占用。20 GiB 配置余量与 $K_{live}=151b$ 回答不同问题：前者是可用的空间，后者是这些空间里保存的 KV 数据量。
 
 ### 与 placement 的关系
 
@@ -53,7 +64,7 @@ $$f_W+f_K=75\%+25\%=100\%$$
 
 ### 边界与出处
 
-上面板的 90%、20 GiB reserve 和 80 GiB 卡来自公开单元测试。下方的 60 GiB 权重和 20 GiB KV 是为方便口算而构造的数值。两幅图都没有测量 B200、模型 checkpoint、token 上限、`nvidia-smi` 读数或运行时 allocator。第 2 步直接比较这个单元测试的通过与失败比例。
+上面板的 90%、20 GiB reserve 和 80 GiB 卡来自公开单元测试。100→101 的 decode 两相、A／B 未结束请求和 60／20 GiB 构造卡都为方便口算而构造。图中没有测量模型 checkpoint、token 上限、`nvidia-smi` 读数或运行时 allocator。Learning SGLang 第 3 章第 6～7 步给出 KV 的读取与追加过程，第 3 章第 9 步用层数、KV head 数、head 大小和元素字节推导每 token 字节数。Learning SGLang 第 19 章第 4 步的 Qwen 96 KB 属于那个模型的结构，本步没有套用。
 
 - <code>tests/unit_test/<wbr>pipeline/<wbr>test_placement.py:125-177</code>：80 GiB 卡、0.90 与 0.50 比例、20 GiB reserve 和 2 GiB KV。
 - `sglang_omni/config/placement.py:73-104`：逐 stage 建立 GPU entry 并构造 placement plan。

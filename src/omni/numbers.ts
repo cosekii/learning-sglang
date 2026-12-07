@@ -470,6 +470,11 @@ export const BUDGET_WEIGHT_GIB = 60;
 export const BUDGET_KV_GIB = BUDGET_CARD_GIB - BUDGET_WEIGHT_GIB;
 export const BUDGET_WEIGHT_PERCENT = BUDGET_WEIGHT_GIB / BUDGET_CARD_GIB * 100;
 export const BUDGET_KV_PERCENT = BUDGET_KV_GIB / BUDGET_CARD_GIB * 100;
+// A constructed decode example: token 101 reuses 100 saved pairs, then adds its own.
+export const BUDGET_KV_SAVED_TOKEN_COUNT = 100;
+export const BUDGET_KV_NEXT_TOKEN_NUMBER = BUDGET_KV_SAVED_TOKEN_COUNT + 1;
+export const BUDGET_KV_OTHER_CONTEXT_TOKEN_COUNT = 50;
+export const BUDGET_KV_LIVE_TOKEN_COUNT = BUDGET_KV_NEXT_TOKEN_NUMBER + BUDGET_KV_OTHER_CONTEXT_TOKEN_COUNT;
 
 // The paired physical-capacity cases in tests/unit_test/pipeline/test_placement.py.
 export const CAPACITY_CARD_GIB = 80;

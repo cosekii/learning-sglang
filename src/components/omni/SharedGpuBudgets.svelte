@@ -8,6 +8,8 @@
   import {
     BUDGET_CARD_GIB, BUDGET_WEIGHT_GIB, BUDGET_KV_GIB,
     BUDGET_WEIGHT_PERCENT, BUDGET_KV_PERCENT,
+    BUDGET_KV_SAVED_TOKEN_COUNT, BUDGET_KV_NEXT_TOKEN_NUMBER,
+    BUDGET_KV_OTHER_CONTEXT_TOKEN_COUNT, BUDGET_KV_LIVE_TOKEN_COUNT,
     CAPACITY_CARD_GIB, CAPACITY_RESERVE_GIB, CAPACITY_KV_GIB,
     CAPACITY_PASS_FRACTION, CAPACITY_FAIL_FRACTION,
     CAPACITY_PASS_FRACTION_GIB, CAPACITY_FAIL_FRACTION_GIB,
@@ -44,8 +46,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'Placement rejects 90% plus 20 GiB on an 80-GiB card before spawn. A separate 80-GiB card holds 60-GiB weights, leaving 20 GiB for KV.',
-    captionZh: '90% 加 20 GiB 申报 92 GiB，启动前被拒。另一个 80 GiB 卡放进 60 GiB 权重，留下 20 GiB 给 KV。',
+    caption: 'Placement rejects the 92-GiB declaration before spawn. KV reuses old keys and values, grows with every token, and sums live contexts.',
+    captionZh: '92 GiB 申报在启动前被拒。KV 复用旧 k、v，随 token 增长，再汇总所有未结束请求。',
   }, {
     caption: 'Placement sums stage fractions and reserves before checking the card. KV bytes get a separate sum and capacity check.',
     captionZh: '先汇总各 stage 的比例和 reserve，再检查整卡。KV 字节另求和、另检查。',
@@ -71,7 +73,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [6, 5, 5, 6, 8, 14, 5];
+  const PHASE_COUNTS = [9, 5, 5, 6, 8, 14, 5];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -100,7 +102,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [274, 396, 396, 360, 710, 820, 750][step] : [540, 560, 540, 540, 480, 540, 540][step]);
+  const H = $derived(phone ? [550, 396, 396, 360, 710, 820, 750][step] : [620, 560, 540, 540, 480, 540, 540][step]);
   const fractionPct = (value: number) => (value * 100).toFixed(2);
   const budgetX = $derived(phone ? 20 : 60);
   const budgetWidth = $derived(phone ? 260 : 600);
@@ -110,18 +112,17 @@
   const introBarWidth = $derived(phone ? 230 : 260);
   const introLimitX = $derived(introBarX + introBarWidth * CAPACITY_CARD_GIB / CAPACITY_FAIL_DECLARED_GIB);
   const introEndX = $derived(introBarX + introBarWidth);
-  const budgetY = $derived(phone ? 194 : 284);
-  const budgetBarHeight = $derived(phone ? 40 : 80);
+  const budgetY = $derived(phone ? 386 : 440);
+  const budgetBarHeight = $derived(phone ? 40 : 44);
   const introNow = $derived([
-    phone ? t('add before workers start', '先相加，再启动') : t('add the declarations before any worker starts', '先把申报相加；此时还没有启动 worker'),
+    phone ? t('add before spawn', '先相加，再启动') : t('add the declarations before any worker starts', '先把申报相加；此时还没有启动 worker'),
     phone ? `${CAPACITY_FAIL_DECLARED_GIB} > ${CAPACITY_CARD_GIB} → ${t('reject', '拒绝')}` : t(`${CAPACITY_FAIL_DECLARED_GIB} > ${CAPACITY_CARD_GIB}, so placement rejects before spawn`, `${CAPACITY_FAIL_DECLARED_GIB} > ${CAPACITY_CARD_GIB}，placement 在启动前拒绝`),
   ][Math.min(phase, 1)]);
   const budgetNow = $derived([
-    '',
-    '',
+    '', '', '', '', '',
     t(`return to one whole card: ${BUDGET_CARD_GIB} GiB`, `再看一张完整的卡：${BUDGET_CARD_GIB} GiB`),
     t(`weights take ${BUDGET_WEIGHT_GIB} GiB`, `权重占去 ${BUDGET_WEIGHT_GIB} GiB`),
-    t(`the remaining ${BUDGET_KV_GIB} GiB is the KV budget`, `剩余 ${BUDGET_KV_GIB} GiB 是 KV 预算`),
+    `${BUDGET_CARD_GIB} − ${BUDGET_WEIGHT_GIB} = ${BUDGET_KV_GIB} GiB ${t('KV budget', 'KV 预算')}`,
     t('divide each part by the whole card', '分别除以整卡，得到比例'),
   ][phase]);
   const capacityPanels = $derived([
@@ -354,13 +355,16 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg class:capacity-step={step === 1} viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(`Shared GPU budgets, Step ${step + 1}. ${cur.caption}`, `同卡显存预算，第 ${step + 1} 步。${cur.captionZh}`)}>
+    <svg class:budget-step={step === 0} class:capacity-step={step === 1} viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(`Shared GPU budgets, Step ${step + 1}. ${cur.caption}`, `同卡显存预算，第 ${step + 1} 步。${cur.captionZh}`)}>
       <defs>
         <marker id="budget-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
           <path d="M0,0 L8,4 L0,8 Z" fill="var(--accent)" />
         </marker>
         <marker id="budget-arrow-gen" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
           <path d="M0,0 L8,4 L0,8 Z" fill="var(--gen)" />
+        </marker>
+        <marker id="budget-arrow-neutral" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L8,4 L0,8 Z" fill="var(--fg)" />
         </marker>
       </defs>
       {#if step === 0}
@@ -393,33 +397,74 @@
         <text data-intro="verdict" x="29" y="142" class="tag strong">{CAPACITY_FAIL_DECLARED_GIB} &gt; {CAPACITY_CARD_GIB} · {CAPACITY_FAIL_OVERFLOW_GIB} GiB {t('over', '超出')} · {t('REJECT BEFORE SPAWN', '启动前拒绝')}</text>
         {/if}
 
-        <g data-budget="split" opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
-          <text x="20" y={budgetY - (phone ? 28 : 40)} class="tag strong">{phone ? t('SEPARATE EXAMPLE · KV = saved keys + values', '另一个构造例 · KV = 保存已算的 key 和 value') : t('SEPARATE CONSTRUCTED EXAMPLE · KV = saved token keys and values', '另一个构造例 · KV = 保存已算 token 的 key 和 value')}</text>
-          <text x={budgetX} y={budgetY - (phone ? 10 : 14)} class="rowlabel">{phone ? t('TOTAL', '总显存') : t('TOTAL MEMORY', '总显存')} · {BUDGET_CARD_GIB} GiB</text>
-          <rect data-budget="card" x={budgetX} y={budgetY} width={budgetWidth} height={budgetBarHeight} rx="8" fill="var(--bg)" />
-          <rect data-budget="weights" x={budgetX} y={budgetY} width={phase >= 3 ? budgetWeightWidth : 0} height={budgetBarHeight} fill="var(--accent)" style="transition: width 450ms" />
-          <rect data-budget="kv" x={budgetX + budgetWeightWidth} y={budgetY} width={phase >= 4 ? budgetKvWidth : 0} height={budgetBarHeight} fill="var(--gen)" style="transition: width 450ms" />
-          <rect x={budgetX} y={budgetY} width={budgetWidth} height={budgetBarHeight} rx="8" fill="none" stroke={phase === 2 ? 'var(--text)' : 'var(--line)'} stroke-width={phase === 2 ? 2 : 1} style="transition: stroke 250ms" />
-          <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
-            <text x={budgetX + budgetWeightWidth / 2} y={budgetY + (phone ? 17 : 34)} text-anchor="middle" class="tag strong" fill="white">{t('WEIGHTS', '权重')}</text>
-            <text x={budgetX + budgetWeightWidth / 2} y={budgetY + (phone ? 32 : 60)} text-anchor="middle" class="mono strong" fill="white">{BUDGET_WEIGHT_GIB} GiB</text>
-          </g>
-          <g opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">
-            <text x={budgetX + budgetWeightWidth + budgetKvWidth / 2} y={budgetY + (phone ? 17 : 34)} text-anchor="middle" class="tag strong" fill="white">{t('KV BUDGET', 'KV 预算')}</text>
-            <text x={budgetX + budgetWeightWidth + budgetKvWidth / 2} y={budgetY + (phone ? 32 : 60)} text-anchor="middle" class="mono strong" fill="white">{BUDGET_KV_GIB} GiB</text>
-          </g>
-          {#if !phone || phase < 5}
-            <text data-budget="now" x={W / 2} y={budgetY + (phone ? 54 : 110)} text-anchor="middle" class="tag strong">now: {budgetNow}</text>
+        <g data-budget="kv-mechanism" opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
+          {#if phone}
+            <rect x="15" y="166" width="270" height="180" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="28" y="182" class="rowlabel">{t('1 LAYER/HEAD · ATTENTION = USE OLD TOKENS', '一层一个 head · attention = 使用旧 token')}</text>
+            <rect data-budget-kv="token" x="28" y="196" width="70" height="26" rx="5" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="63" y="214" text-anchor="middle" class="tag strong">TOKEN {BUDGET_KV_NEXT_TOKEN_NUMBER}</text>
+            <line data-budget-kv="arrow" x1="102" y1="209" x2="116" y2="209" stroke="var(--fg)" stroke-width="2" marker-end="url(#budget-arrow-neutral)" />
+            <rect data-budget-kv="old-pairs" x="122" y="196" width="147" height="26" rx="5" fill="var(--gen)" />
+            <text x="195" y="214" text-anchor="middle" class="tag strong" fill="white">1–{BUDGET_KV_SAVED_TOKEN_COUNT} · k,v</text>
+            <text data-budget-kv="read" x="28" y="240" class="tag strong">{phase === 2 ? t(`read ${BUDGET_KV_SAVED_TOKEN_COUNT} · no old recompute`, `读 ${BUDGET_KV_SAVED_TOKEN_COUNT} 份 · 旧 k、v 不重算`) : t(`old ${BUDGET_KV_SAVED_TOKEN_COUNT} stay · add one pair`, `保留旧 ${BUDGET_KV_SAVED_TOKEN_COUNT} 份 · 新增一份`)}</text>
+            <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
+              <rect data-budget-kv="new-pair" x="178" y="250" width="91" height="24" rx="5" fill="var(--gen)" />
+              <text x="223" y="267" text-anchor="middle" class="tag strong" fill="white">+ k{BUDGET_KV_NEXT_TOKEN_NUMBER},v{BUDGET_KV_NEXT_TOKEN_NUMBER}</text>
+              <text data-budget-kv="count" x="28" y="269" class="mono strong">{BUDGET_KV_SAVED_TOKEN_COUNT}+1={BUDGET_KV_NEXT_TOKEN_NUMBER} {t('pairs', '份')}</text>
+            </g>
+            <g opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">
+              <text data-budget-kv="live-definition" x="28" y="292" class="tag">{t('live context = request still generating', 'live context = 仍在生成的请求')}</text>
+              <text data-budget-kv="live-sum" x="28" y="312" class="mono strong">K=Σn×b · A{BUDGET_KV_NEXT_TOKEN_NUMBER}+B{BUDGET_KV_OTHER_CONTEXT_TOKEN_COUNT}={BUDGET_KV_LIVE_TOKEN_COUNT}b</text>
+              <text data-budget-kv="byte-definition" x="28" y="332" class="tag">b={t('model bytes/token · not fixed 96 KB', '模型每 token 字节 · 不是固定 96 KB')}</text>
+            </g>
+          {:else}
+            <rect x="20" y="246" width="680" height="140" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="34" y="264" class="rowlabel">{t('WHY KV · ONE LAYER, ONE HEAD · ATTENTION USES EARLIER TOKENS', '为什么要有 KV · 一层一个 head · attention 使用旧 token')}</text>
+            <rect data-budget-kv="token" x="34" y="280" width="136" height="30" rx="5" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="102" y="300" text-anchor="middle" class="tag strong">TOKEN {BUDGET_KV_NEXT_TOKEN_NUMBER}</text>
+            <line data-budget-kv="arrow" x1="178" y1="295" x2="220" y2="295" stroke="var(--fg)" stroke-width="2" marker-end="url(#budget-arrow-neutral)" />
+            <rect data-budget-kv="old-pairs" x="230" y="280" width="210" height="30" rx="5" fill="var(--gen)" />
+            <text x="335" y="300" text-anchor="middle" class="tag strong" fill="white">tokens 1–{BUDGET_KV_SAVED_TOKEN_COUNT} · k,v</text>
+            <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
+              <rect data-budget-kv="new-pair" x="470" y="280" width="100" height="30" rx="5" fill="var(--gen)" />
+              <text x="520" y="300" text-anchor="middle" class="tag strong" fill="white">+ k{BUDGET_KV_NEXT_TOKEN_NUMBER},v{BUDGET_KV_NEXT_TOKEN_NUMBER}</text>
+              <text data-budget-kv="count" x="470" y="330" class="mono strong">{BUDGET_KV_SAVED_TOKEN_COUNT} + 1 = {BUDGET_KV_NEXT_TOKEN_NUMBER} {t('pairs', '份')}</text>
+            </g>
+            <text data-budget-kv="read" x="34" y="330" class="tag strong">{phase === 2 ? t(`read ${BUDGET_KV_SAVED_TOKEN_COUNT} saved pairs · old k,v are not recomputed`, `读取 ${BUDGET_KV_SAVED_TOKEN_COUNT} 份旧 k、v · 不重算`) : t(`old ${BUDGET_KV_SAVED_TOKEN_COUNT} pairs stay · token ${BUDGET_KV_NEXT_TOKEN_NUMBER} adds one`, `保留旧 ${BUDGET_KV_SAVED_TOKEN_COUNT} 份 · 第 ${BUDGET_KV_NEXT_TOKEN_NUMBER} 个 token 加一份`)}</text>
+            <g opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">
+              <text data-budget-kv="live-definition" x="34" y="352" class="tag">{t('live context = request still generating', 'live context = 仍在生成的请求')}</text>
+              <text data-budget-kv="byte-definition" x="34" y="374" class="tag">b = {t('model bytes/token · not fixed 96 KB', '模型每 token 字节 · 不是固定 96 KB')}</text>
+              <text data-budget-kv="live-formula" x="370" y="352" class="mono strong">K = Σ n × b</text>
+              <text data-budget-kv="live-sum" x="370" y="374" class="mono strong">A {BUDGET_KV_NEXT_TOKEN_NUMBER}×b + B {BUDGET_KV_OTHER_CONTEXT_TOKEN_COUNT}×b = {BUDGET_KV_LIVE_TOKEN_COUNT}b</text>
+            </g>
           {/if}
-          {#if phase === 4}
-            <text x={W / 2} y={budgetY + (phone ? 76 : 144)} text-anchor="middle" class="mono strong">{BUDGET_CARD_GIB} − {BUDGET_WEIGHT_GIB} = {BUDGET_KV_GIB} GiB {t('KV budget', 'KV 预算')}</text>
-          {:else if phase >= 5 && phone}
+        </g>
+
+        <g data-budget="split" opacity={phase >= 5 ? 1 : 0} style="transition: opacity 300ms">
+          <text x="20" y={budgetY - (phone ? 26 : 34)} class="tag strong">{phone ? t('SEPARATE CARD · 60 GiB weights + 20 KV', '另一个构造卡 · 60 GiB 权重 + 20 GiB KV') : t('SEPARATE CONSTRUCTED CARD · 60 GiB weights + 20 GiB KV', '另一个构造卡 · 60 GiB 权重 + 20 GiB KV')}</text>
+          <text x={budgetX} y={budgetY - (phone ? 6 : 8)} class="rowlabel">{phone ? t('TOTAL', '总显存') : t('TOTAL MEMORY', '总显存')} · {BUDGET_CARD_GIB} GiB</text>
+          <rect data-budget="card" x={budgetX} y={budgetY} width={budgetWidth} height={budgetBarHeight} rx="8" fill="var(--bg)" />
+          <rect data-budget="weights" x={budgetX} y={budgetY} width={phase >= 6 ? budgetWeightWidth : 0} height={budgetBarHeight} fill="var(--accent)" style="transition: width 450ms" />
+          <rect data-budget="kv" x={budgetX + budgetWeightWidth} y={budgetY} width={phase >= 7 ? budgetKvWidth : 0} height={budgetBarHeight} fill="var(--gen)" style="transition: width 450ms" />
+          <rect x={budgetX} y={budgetY} width={budgetWidth} height={budgetBarHeight} rx="8" fill="none" stroke={phase === 5 ? 'var(--text)' : 'var(--line)'} stroke-width={phase === 5 ? 2 : 1} style="transition: stroke 250ms" />
+          <g opacity={phase >= 6 ? 1 : 0} style="transition: opacity 300ms">
+            <text x={budgetX + budgetWeightWidth / 2} y={budgetY + (phone ? 15 : 16)} text-anchor="middle" class="tag strong" fill="white">{t('WEIGHTS', '权重')}</text>
+            <text x={budgetX + budgetWeightWidth / 2} y={budgetY + (phone ? 31 : 34)} text-anchor="middle" class="mono strong" fill="white">{BUDGET_WEIGHT_GIB} GiB</text>
+          </g>
+          <g opacity={phase >= 7 ? 1 : 0} style="transition: opacity 300ms">
+            <text x={budgetX + budgetWeightWidth + budgetKvWidth / 2} y={budgetY + (phone ? 15 : 16)} text-anchor="middle" class="tag strong" fill="white">{t('KV BUDGET', 'KV 预算')}</text>
+            <text x={budgetX + budgetWeightWidth + budgetKvWidth / 2} y={budgetY + (phone ? 31 : 34)} text-anchor="middle" class="mono strong" fill="white">{BUDGET_KV_GIB} GiB</text>
+          </g>
+          {#if phase < 8}
+            <text data-budget="now" x={W / 2} y={budgetY + (phone ? 54 : 60)} text-anchor="middle" class="tag strong">now: {budgetNow}</text>
+          {:else if phone}
             <text x={W / 2} y={budgetY + 54} text-anchor="middle" class="mono strong">{BUDGET_WEIGHT_GIB} ÷ {BUDGET_CARD_GIB} = {BUDGET_WEIGHT_PERCENT}% · {BUDGET_KV_GIB} ÷ {BUDGET_CARD_GIB} = {BUDGET_KV_PERCENT}%</text>
             <text x={W / 2} y={budgetY + 76} text-anchor="middle" class="mono strong">{t('weights', '权重')} + KV = 100% {t('of the card', '整卡')}</text>
-          {:else if phase >= 5}
-            <text x={W / 2} y={budgetY + 140} text-anchor="middle" class="mono strong">{t('weights', '权重')}: {BUDGET_WEIGHT_GIB} ÷ {BUDGET_CARD_GIB} = {BUDGET_WEIGHT_PERCENT}%</text>
-            <text x={W / 2} y={budgetY + 170} text-anchor="middle" class="mono strong">KV: {BUDGET_KV_GIB} ÷ {BUDGET_CARD_GIB} = {BUDGET_KV_PERCENT}%</text>
-            <text x={W / 2} y={budgetY + 200} text-anchor="middle" class="mono strong">{BUDGET_WEIGHT_PERCENT}% + {BUDGET_KV_PERCENT}% = 100% {t('of the card', '整卡')}</text>
+            <text x={W / 2} y={budgetY + 98} text-anchor="middle" class="mono strong">{BUDGET_WEIGHT_PERCENT}% + {BUDGET_KV_PERCENT}% = 100%</text>
+          {:else}
+            <text x={W / 2} y={budgetY + 70} text-anchor="middle" class="mono strong">{t('weights', '权重')}: {BUDGET_WEIGHT_GIB} ÷ {BUDGET_CARD_GIB} = {BUDGET_WEIGHT_PERCENT}%</text>
+            <text x={W / 2} y={budgetY + 94} text-anchor="middle" class="mono strong">KV: {BUDGET_KV_GIB} ÷ {BUDGET_CARD_GIB} = {BUDGET_KV_PERCENT}%</text>
+            <text x={W / 2} y={budgetY + 118} text-anchor="middle" class="mono strong">{BUDGET_WEIGHT_PERCENT}% + {BUDGET_KV_PERCENT}% = 100% {t('of the card', '整卡')}</text>
           {/if}
         </g>
         {#if !phone}<text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Unit-test rejection above; separate constructed split below · no runtime allocation measured', '上方是单元测试拒绝，下方是另一个构造例 · 未测运行时分配')}</text>{/if}
@@ -845,6 +890,7 @@
 
 <style>
   @media (min-width: 901px) {
+    :global(.budget-step text) { font-size: 12px; }
     :global(.capacity-step text) { font-size: 11px; }
   }
 </style>
