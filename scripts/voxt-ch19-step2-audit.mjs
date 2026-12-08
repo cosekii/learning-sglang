@@ -41,7 +41,9 @@ const stateNow = `(() => {
     texts: texts.map((o) => o.s), chain: texts.map((o) => o.s).join(' | '),
     over, overlaps,
     slot: box(svg?.querySelector('[data-slot="waiting"]')),
-    card2: box(svg?.querySelector('[data-card2="1"]')) };
+    card2: box(svg?.querySelector('[data-card2="1"]')),
+    aria: (svg?.getAttribute('aria-label') || '').trim(),
+    caption: (document.querySelector('.caption')?.textContent || '').trim() };
 })()`;
 
 const drawerState = `(() => {
@@ -63,13 +65,17 @@ const words = (lang) => lang === 'zh'
   ? { cardA: '卡片 A', covering: '翻译', forbCover: ['听写'], card1: '等待卡 1',
       olderInSlot: '占着唯一的等待位', card2: '卡 2', newerNotInSlot: '还没进等待位',
       newerInSlot: '占着等待位', olderDropped: '被丢掉',
-      rule: '只留一张', replRule: '顶掉', q: '一段在 Mail',
+      rule: '只留一张', oneHere: '这里只留一张', ariaOneHere: '这里只留一张', captionHere: '这里',
+      ariaCover: '翻译', ariaForb: ['试一试', '听写'],
+      replRule: '顶掉', q: '一段在 Mail',
       recap: ['卡片 A 进等待位', '没留下卡', '卡片 A 回来'],
       removed: ['试一试', '等待位空了', '什么都不留'] }
   : { cardA: 'CARD A', covering: 'TRANSLATE', forbCover: ['dictation'], card1: 'WAITING CARD 1',
       olderInSlot: 'sits in the only waiting slot', card2: 'CARD 2', newerNotInSlot: 'not in a slot yet',
       newerInSlot: 'NOW IN THE SLOT', olderDropped: 'DROPPED',
-      rule: 'ONLY ONE WAITS', replRule: 'takes the older', q: 'one in Mail',
+      rule: 'ONLY ONE WAITS', oneHere: 'ONLY ONE WAITS HERE', ariaOneHere: 'waits here', captionHere: 'here',
+      ariaCover: 'Translate', ariaForb: ['Try', 'dictation', 'settings Try'],
+      replRule: 'takes the older', q: 'one in Mail',
       recap: ['Card A waits', 'leaves no card', 'Card A returns'],
       removed: ['Try', 'slot empty', 'nothing parked'] };
 
@@ -121,6 +127,7 @@ try {
           await sleep(60);
         }
         results.push({ name, entry, lang: c.lang, mobile: c.mobile, viewport: `${c.width}x${c.height}`,
+          aria: seen.get(0)?.aria ?? '', caption: seen.get(0)?.caption ?? '',
           p0: seen.get(0), p2: seen.get(2), p4: seen.get(4), p5: seen.get(5), p6: seen.get(6), final: seen.get('final') });
       } finally {
         await page.close();
@@ -159,6 +166,11 @@ for (const r of results) {
   const w = words(r.lang);
   const stages = [['phase 0', r.p0], ['phase 2', r.p2], ['phase 4', r.p4], ['phase 5', r.p5], ['phase 6', r.p6], ['final', r.final]];
   for (const [k, ph] of stages) a(!!ph, `reached ${k}`);
+  a(!!r.aria, 'aria-label is present and non-empty');
+  a(r.aria.includes(w.ariaCover), `aria-label names the covering ${w.ariaCover}`);
+  a(r.aria.includes(w.ariaOneHere), 'aria-label scopes "one waits here"');
+  a(!hasAny([r.aria], w.ariaForb), `aria-label does not narrate an undrawn Try or dictation ${JSON.stringify(w.ariaForb)}`);
+  a(r.caption.includes(w.captionHere), `caption scopes the rule "${w.captionHere}"`);
   if (r.p0) a(r.p0.chain.includes(w.cardA), 'phase 0 shows the story card A (the demo is a separate example)');
   if (r.p2) {
     a(r.p2.chain.includes(w.covering), `phase 2 uses a covering ${w.covering}, not a dictation`);
@@ -166,6 +178,7 @@ for (const r of results) {
   }
   if (r.p4) {
     a(r.p4.chain.includes(w.rule), `phase 4 shows the "only one waits" rule "${w.rule}"`);
+    a(r.p4.chain.includes(w.oneHere), `phase 4 scopes the rule "${w.oneHere}"`);
     a(r.p4.chain.includes(w.replRule), 'phase 4 says the newer card takes the older one\'s place');
     a(!hasAny(r.p4.texts, ['Try', '试一试']), 'phase 4 makes no Try claim (a Try leaves a waiting card in place)');
   }
@@ -210,6 +223,17 @@ for (const d of drawer) {
   a(d.closed.expanded === 'false', `launcher aria-expanded is false after Escape (got ${d.closed.expanded})`);
   a(d.closed.focusOnLauncher === true, 'focus returns to the launcher after Escape');
 }
+// ARIA parity: same step, same language, direct vs previous entry must read the same label.
+const byBase = new Map();
+for (const r of results) {
+  const base = r.name.replace(/-(direct|prev)$/, '');
+  if (!byBase.has(base)) byBase.set(base, []);
+  byBase.get(base).push(r);
+}
+for (const [base, rs] of byBase) {
+  if (rs.length === 2) assertions.push({ combo: base, ok: rs[0].aria === rs[1].aria && !!rs[0].aria, msg: `direct and previous entry share the same aria-label (got "${rs[0].aria}" vs "${rs[1].aria}")` });
+}
+
 // Controls.
 const en = words('en');
 const slot = { x: 20, y: 66, w: 320, h: 150 };

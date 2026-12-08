@@ -12214,5 +12214,21 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **内容更正（最小措辞）**：pinned 代码有两处反例——`startTry` 用 `Try: true`（`session_control.go:136-139`）走到 `setAside(true)`，`session_answer.go:280-286` 跳过 `!try` 停放分支、直接清当前卡；一次先不产出卡、稍后才产出自己卡片 T 的普通听写会在那时调 `setAside(false)` 再 `openAnswer(T)`（`session_link.go:327,360-365`，得到 `answer=T, under=A`）。故规则改成：**会话开始时，一次不是追问、也不是试一试的改写或翻译会收起当前答案卡；普通听写在开始时让卡片留在原处**。ARIA（`AnswerCardsSessions.svelte:42-43`）、双语 deep（`en.md`／`zh.md` 第 2 步的“一句话／图上是什么／在代码里”）、MDX 第 2 步 `:18,39` 同步加此范围；`在代码里` 补上两个反例与出处。可见舞台的覆盖框标题仍保留短标签 `YOU START A TRANSLATE (NOT A FOLLOW-UP)`，范围写在 ARIA 与 deep／MDX（长标签会越过舞台右缘，已避免）。
 - **未改的已验证部分**：`data-slot`／`data-card2` 几何断言、before/after 阶段、末态回顾链（`Card A waits → the covering Translate leaves no card → Card A returns`）与 `replaced(final)` 保持不动。
 - **复跑**：`npm run build` **114 页**；`BOOK=voxt ONLY=19 npm run transcript -- http://localhost:4322/learning-sglang` 连跑两次同 SHA-256 `9038f227afadd1c90bf703d17345d98fceee364bd541ca15959945c2e33a3840` 且无 flag；`readability` 6 步 0 问题；`deep-check 19` ok；`zh-check 19` all clear；`mobile` 三宽无断裂；审计 **305/305 assertions、failures 0**。证据 `.bot/out/voxt-ch19-step2/matrix.json`。
-- **视觉边界**：R6／#4／#5 仍 **unrun**（本模型无图像输入），不声称视觉通过；代表截图 `.bot/out/voxt-ch19-step2/en-desktop-final.png`、`zh-desktop-p5.png`，本地地址 `http://localhost:4322/learning-sglang/voxt/ch/answer-cards-and-sessions/?step=2`（收尾关 server）。
+- **视觉边界**：R6／#4／#5 仍 **unrun**（本模型无图像输入），不声称视觉通过；代表截图 `.bot/out/voxt-ch19-step2/en-desktop-direct-final.png`、`zh-desktop-direct-p5.png`，本地地址 `http://localhost:4322/learning-sglang/voxt/ch/answer-cards-and-sessions/?step=2`（收尾关 server）。
 - **下一步**：commit、push `origin/tutorials`；Voxt-115 不自行关闭，等协调复审。
+
+### 复审整改四轮（`11749942` 之后）：图外内容移出舞台／ARIA、规则加“这里”、订正截图路径
+
+- **图外内容移出 On the stage 与 ARIA**：deep en/zh 第 2 步 `On the stage` 的卡片 A 条目只剩“开始一次不是追问的翻译，新会话要占屏幕”，不再提试一试／普通听写；ARIA（`AnswerCardsSessions.svelte:42-43`）与实画相位一致，只讲翻译、等待、取消、回来、规则、替换演示、回顾、提问，不再叙述未画的 Try／听写。两个反例保留在 `In code`，明确标 **Not drawn**，并把 Try 指向第 1 章现有定义（`one-dictation`）；MDX 补一句“这些替代路径本步舞台一个都没画，只画翻译”（在 prose 层，不是 on the stage）。
+- **规则加范围**：`only one card waits here`／`这里只留一张` 写进 caption、桌面与手机舞台标签、ARIA、双语 deep、MDX、transcript，避免与 Step 3“每个会话各留等待卡”冲突（`session_slots.go:33-43`，每个 parkedSlot 各存 under）。
+- **ARIA 审计**：`scripts/voxt-ch19-step2-audit.mjs` 现在读 `aria-label`，英/中 × 桌面／390 × direct／prev 断言：非空、含 covering（Translate／翻译）、含 “one waits here” 范围、不含未画的 Try／dictation（试一试／听写）、caption 含 here／这里，且 direct 与 prev 入口 aria 完全相同。**344/344 assertions、failures 0**。
+- **截图路径订正**：实际文件是 `.bot/out/voxt-ch19-step2/en-desktop-direct-final.png`、`zh-desktop-direct-p5.png`；上一轮写的 `en-desktop-final.png`／`zh-desktop-p5.png` 不存在，已在上一节与本轮改正。
+- **复跑**：build **114 页**；transcript 连跑两次同 SHA-256 `de14ba906ad3659329ad00a5caddc485cb4ddd49abbe51ec237d1a82bdaf6a37`；readability 6 步 0 问题；deep-check 19 ok；zh-check 19 all clear；mobile 三宽无断裂；审计 **344/344**。本地地址 `http://localhost:4321/learning-sglang/voxt/ch/answer-cards-and-sessions/?step=2`（本轮 server 在 4321，收尾关）。
+
+#### EVAL 冷读／评分卡（Step 2，文本＋DOM 版；图像未读）
+
+- **易读 R1–R5（文本）**：R1 复述句：“一次不是追问的翻译把答案卡压进唯一的等待位；你一取消它，卡片自己回来；更新的卡会顶掉旧的。” R2 新概念 ≤1（等待位）。R3 等待位／顶掉有大白话。R4 readability 0 机械问题。R5 本步无数字。→ **R1–R5 = 10/10**。
+- **R6（动画）**：**DOM／几何判 2**——Card A 经 `cardDY` 位移进槽再回；Card 2 由槽外矩形进到同一槽（phase 5→6）；focus 逐相移动；自动循环。**未看像素**，平滑／高亮观感待有图像者确认。
+- **12 项**：#1 动机 2、#2 不假设 2、#3 无数字 2、#4 图自说明（舞台 `CARD 2 · NOW IN THE SLOT`／`CARD 1 · DROPPED`＋规则自带要点，DOM 判）2、**#5 颜色一义 unrun（需看图）**、#6 前后对比（同一等待位 before/after，几何已证）2、#7 步步相连 2、#8 无修辞 2、#9 深度边界（`In code` 标 Not drawn）2、#10 事实（pinned 出处）2、#11 中文 2、#12 深入讲解 2。→ 非 #5 的 **11 项 = 22/22**。
+- **冷读洞（transcript）**：0（“翻译是什么”见 Ch.17；“普通听写为何不动”在 `In code` 标 Not drawn 并指第 1 章；“等待位多大”本步画出）。
+- **结论：不声称完成。** #5 颜色语义与 R6／#4 的图像观感、以及截图目检仍需有图像能力的复审实读 `.bot/out/voxt-ch19-step2/*-direct-*.png`；Voxt-115 保持开放，不自行关闭。
