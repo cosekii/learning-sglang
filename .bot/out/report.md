@@ -12252,3 +12252,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **抽屉先验终相（复审 3）**：手机与桌面开抽屉前先 `waitFinal()` 轮询到 counter `02 / 06`、`phase === finalPhase`，点开后再等一次终相并留 300 ms 过渡缓冲才提取；`drawerState` 增读 step／phase／final／counter 并断言。桌面 1440×900 开抽屉仍查 caption 不裁切、SVG 不出框、字号 ≥10。
 - **复跑**：build **115 页**；transcript 连跑两次同 SHA-256 `d4d79b8318fe59f745b78e74683176121bc48c659191015b9fc0ec0f35825a59`；readability 6 步 0 问题；deep-check 19 ok；zh-check 19 all clear；mobile 三宽无断裂；审计 **470/470 assertions、failures 0**。本地地址 `http://localhost:4321/learning-sglang/voxt/ch/answer-cards-and-sessions/?step=2`（server 收尾关）。
 - **复审 1（图像评估）仍缺**：本模型与 reviewer 都无图像输入，R6／#4／#5 与洞计数保持 **unrun**，需有图像能力者实读早／替换／终帧（`.bot/out/voxt-ch19-step2/en-desktop-direct-p0.png`、`-p6.png`、`-final.png`，中文同 `-direct-`）。**Voxt-115 保持开放，不声明完成。**
+
+---
+
+## lane d · 2026-12-08 09:20 · 新附录 Ch.43 `update-checks`：没有更新源的版本怎样告诉你有了新版本
+
+- **选单元**：重读 direction lane d，先核「最老且无已推或未提交修复的开放 Voxt P0／P1」。开放项里 Voxt-115（六轮已推 `6ee0dd60` 等）、Voxt-99、Voxt-13、Voxt-04、Voxt-79 等都能对到 `origin/tutorials` 上的已推修复；Voxt-114／112／113 及更早已关闭；Ch.3 Step 2、Ch.4、Ch.10 Step 1／9／10、Ch.11、Ch.12 Step 3、Ch.19 Step 1、Ch.29、Ch.33、Ch.35～42 按 direction 避开。没有可新修、且不在避让清单里的 P0／P1，于是按 owner 规则与 SOUL 的「再下一章」顺序，做本书下一 substantive 单元：在 Ch.42 之后追加新附录第 43 章，不改 Ch.35～42 内容或 dirty。
+- **章节内容**：`update-checks`（`after` 部分，`ready:false`）。讲没有更新源的发布版本只能读 GitHub 的 Release、不能自己装：两条检查（你点／每天一次后台）；从 Release 清单挑掉草稿与 Beta 关着时的 beta、取最高版本（回答最多 8 MB）；按三个数字比版本、beta 排在同号正式版前；启动一分钟后、每小时 tick、上次满 24 小时才真看，清单没变靠 ETag 回 304 不重下、10 秒超时；对话框四种状态与后台只亮侧边栏按钮和菜单栏一项；关掉记住那一个版本，更新的版本或打开 beta 才回来，不更新／beta 关着／已是它时清掉。事实来源 `Voxt/updates_github.go`、`updates.go`、`updates_view_state.go`、`internal/settings/settings.go`、`docs/release.md`，pinned 到 `sglang-omni origin/main@4aa4086b`；数字进 `src/voxt/numbers.ts`（`VOXT_UPDATE_*`）。
+- **新增／修改文件**：新增 `src/components/voxt/UpdateChecks.svelte`、`src/pages/voxt/ch/update-checks.mdx`、`src/deep/voxt-update-checks.{en,zh}.md`、`transcript/voxt/update-checks.md`；改 `src/voxt/chapters.ts`（roster 追加 Ch.43、附录 blurb 补一句）、`src/voxt/numbers.ts`、`docs/plan-voxt.md`（第 43 行）、`transcript/README.md`（只加 Ch.43 一行，生成器造成的其他行 churn 已还原）。第 1 本受保护英文、其他书、`.bot/memory/` 未动。
+- **硬门**：`npm run build` **116 页**（新增 1 页，voxt ch 43 页齐）；`BOOK=voxt ONLY=43 npm run transcript` 无 layout flag；`BOOK=voxt ONLY=43 npm run mobile` **360／390／430 无 layout breaks**（首轮 step 5 手机脚注越界 19／21／23 px，缩短后复测通过）；`BOOK=voxt ONLY=43 npm run readability` **6 步 0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 43` ok；`BOOK=voxt ONLY=43 node scripts/zh-check.mjs` all clear；`git diff --check` 通过。本机 `node_modules` 原为指向协调 checkout 的符号链接，按既有做法删除链接并 `npm ci` 本地安装，未在协调 checkout 运行或写文件。
+- **视觉边界**：本模型**无图像输入、未目检 PNG**：R6／#4／#5 与内容／显示洞计数记 **unrun**；截图在 `.bot/out/voxt-update-checks/s1.png … s6.png`，交有图像能力的复审或主人实读。`ready:false` 保持，未声称视觉通过，未跑真实 GitHub 请求、app 或儿童冷读。
+- **Finding**：修复 **0**、关闭 **0**、新增 **0**。Voxt-115 与既有 finding 不自行关闭、不重复返工。
+- **提交与推送**：`173faa9c [d] Add the appendix on how Voxt checks for a newer version`，已推 `origin/tutorials`。dev server 已停，无 PPID-1 headless Chrome。
+- **下一单元**：先重读 direction；若无新放开的、无已推修复的 Voxt P0／P1，继续按「下一章」续本书，绝不重复 Ch.35～42 的已推未审后续。

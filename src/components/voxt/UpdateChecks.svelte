@@ -24,8 +24,8 @@
     caption: 'This build has no update feed, so it cannot install a new version. It can only tell you one exists.',
     captionZh: '这个版本没有更新源，装不了新版本。它只能告诉你：有新版本了。',
   }, {
-    caption: "It reads GitHub's list of releases and keeps only real Voxt tags. Drafts and betas drop out; the highest version wins.",
-    captionZh: '它读 GitHub 的发布清单，只留真正的 Voxt 版本。草稿和 beta 先挑掉，版本号最高的留下。',
+    caption: "It reads GitHub's list of releases and keeps only real Voxt tags. Drafts drop, and so do betas while Beta updates is off; the highest version wins.",
+    captionZh: '它读 GitHub 的发布清单，只留真正的 Voxt 版本。草稿丢掉，Beta 更新关着时 beta 也丢掉；版本号最高的留下。',
   }, {
     caption: 'A version is three numbers, read left to right. A beta is older than the same three numbers without it.',
     captionZh: '版本号是三个数字，从左往右比。同一个号的 beta 比正式版旧。',
