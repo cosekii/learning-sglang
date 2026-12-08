@@ -60,6 +60,25 @@
         { en: 'run = concurrent slots left · stale = version slots left', zh: 'run = 剩余并发名额 · stale = 剩余版本额度' },
       ] }),
     ],
+  }, {
+    caption: 'Only successful runner submission moves a task into running. Four successes spend the remaining four slots.',
+    captionZh: '只有 submit 成功才进入 running。四次成功提交用完剩余 4 格。',
+    title: 'Successful submission spends the slots', titleZh: '提交成功才会占用名额',
+    mobileTitle: 'Four successful submissions', mobileTitleZh: '四次成功提交',
+    desktopH: 600, phoneH: 900,
+    before: frame(5, 3, 'A = 5, R = 3 leaves four slots for new submissions.', 'A = 5、R = 3，还剩 4 个提交名额。', [lane('accepted', 'accepted · 5', 'accepted · 5', ['t1', 't2', 't3', 't4', 't5'], 'orange'), lane('running', 'running · 3', 'running · 3', ['t6', 't7', 't8'], 'blue'), lane('incoming', 'incoming · not enqueued', '新请求 · 尚未入队', ['t9'], 'grey')], { showFormula: true }),
+    frames: [
+      frame(5, 3, 'A = 5, R = 3 leaves four slots for new submissions.', 'A = 5、R = 3，还剩 4 个提交名额。', [lane('accepted', 'accepted · 5', 'accepted · 5', ['t1', 't2', 't3', 't4', 't5'], 'orange'), lane('running', 'running · 3', 'running · 3', ['t6', 't7', 't8'], 'blue'), lane('incoming', 'incoming · not enqueued', '新请求 · 尚未入队', ['t9'], 'grey')], { showFormula: true }),
+      frame(5, 3, 'submit_task_input(t9) enqueues it; capacity does not change.', 't9 入队，capacity 不变。', [lane('pending', 'pending input · E = 1', 'pending 输入 · E = 1', ['t9'], 'grey')], { enqueued: 1, showFormula: true }),
+      frame(5, 3, 'The runner is full. t9 returns to the front with no submitted callback.', 'runner 已满。t9 回到队首，不执行 submitted 回调。', [lane('pending', 'appendleft(t9) · E = 1, R = 3', 'appendleft(t9) · E = 1、R = 3', ['t9'], 'red')], { enqueued: 1, showFormula: true, notes: [{ en: 'TaskQueueFullError · running stays 3', zh: 'TaskQueueFullError · running 仍为 3' }] }),
+      frame(5, 4, 'The retry succeeds, then on_rollout_submitted runs.', '重试成功，随后执行 on_rollout_submitted。', [lane('running', 'runner.submit succeeded → R = 4', 'runner.submit 成功 → R = 4', ['t9'], 'blue')], { showFormula: true }),
+      frame(5, 4, 't10 enters pending input. R and capacity stay unchanged.', 't10 进入 pending 输入。R 和 capacity 不变。', [lane('pending', 'pending input · E = 1', 'pending 输入 · E = 1', ['t10'], 'grey'), lane('running', 'running · t9', 'running · t9', ['t9'], 'blue')], { enqueued: 1, showFormula: true }),
+      frame(5, 5, 't10 submits successfully. R = 5 and capacity = 2.', 't10 提交成功。R = 5，capacity = 2。', [lane('running', 'running · t9, t10', 'running · t9、t10', ['t9', 't10'], 'blue')], { showFormula: true }),
+      frame(5, 5, 't11 enters pending input.', 't11 进入 pending 输入。', [lane('pending', 'pending input · E = 1', 'pending 输入 · E = 1', ['t11'], 'grey'), lane('running', 'running · t9, t10', 'running · t9、t10', ['t9', 't10'], 'blue')], { enqueued: 1, showFormula: true }),
+      frame(5, 6, 't11 submits successfully. R = 6 and capacity = 1.', 't11 提交成功。R = 6，capacity = 1。', [lane('running', 'running · t9–t11', 'running · t9–t11', ['t9', 't10', 't11'], 'blue')], { showFormula: true }),
+      frame(5, 6, 't12 enters pending input.', 't12 进入 pending 输入。', [lane('pending', 'pending input · E = 1', 'pending 输入 · E = 1', ['t12'], 'grey'), lane('running', 'running · t9–t11', 'running · t9–t11', ['t9', 't10', 't11'], 'blue')], { enqueued: 1, showFormula: true }),
+      frame(5, 7, 't12 submits successfully. All four slots are now spent.', 't12 提交成功。剩余 4 个名额已全部用完。', [lane('running', 'running · t9–t12 · R = 7', 'running · t9–t12 · R = 7', ['t9', 't10', 't11', 't12'], 'blue')], { showFormula: true }),
+    ],
   }];
   let step = $state(0);
   $effect(() => {

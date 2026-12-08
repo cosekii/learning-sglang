@@ -17,6 +17,8 @@ The chapter uses one constructed manager on one rank, with `B=4`, `C=10`, and `m
 
 Step 1 follows `areal/core/staleness_manager.py:97-111`. The version-0 allowance is `(2+0+1)×4=12`, while five accepted and three running tasks occupy eight. The initial empty-state capacity is `min(10,12)=10`; the pictured state has `min(10−3,12−8)=4`. Acceptance increments cumulative `accepted` and decrements `running`, so it does not change `accepted+running`. The source guide is `Awesome-ML-SYS-Tutorial/rlhf/areal/code-walk-through_EN.md:129-225,746-822`; the pinned code overrides its outdated signatures.
 
+Step 2 follows `areal/core/workflow_executor.py:306-338,384-399,473-487`. Enqueueing increments only `enqueued`. The constructed queue-full branch returns t9 with `appendleft` and no submitted callback. Successful `runner.submit` calls invoke `on_rollout_submitted`, moving t9–t12 from pending input to running and reducing capacity from 4 to 0.
+
 </details>
 
 <details class="i18n-zh">
@@ -25,5 +27,7 @@ Step 1 follows `areal/core/staleness_manager.py:97-111`. The version-0 allowance
 本章构造单个 rank 上的一个 manager，参数为 `B=4`、`C=10`、`max_staleness=2`。这些是 manager 实际收到的参数，不能再乘 data-parallel 规模。所有实现结论固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`；任务 ID、完成时刻和选中的打乱顺序都是教学构造，不是训练实测。
 
 第 1 步依据 `areal/core/staleness_manager.py:97-111`。v0 的额度为 `(2+0+1)×4=12`，5 个 accepted 和 3 个 running 已占 8 格。空历史的初始 capacity 为 `min(10,12)=10`，图中状态为 `min(10−3,12−8)=4`。接受一个结果会让累计 `accepted` 加 1、`running` 减 1，所以 `accepted+running` 不变。导读来源是 `Awesome-ML-SYS-Tutorial/rlhf/areal/code-walk-through_EN.md:129-225,746-822`；签名有版本差时以固定代码为准。
+
+第 2 步依据 `areal/core/workflow_executor.py:306-338,384-399,473-487`。入队只增加 `enqueued`。构造的队列已满分支用 `appendleft` 放回 t9，不执行 submitted 回调。`runner.submit` 成功后执行 `on_rollout_submitted`，把 t9–t12 从 pending 输入移入 running，capacity 从 4 降到 0。
 
 </details>
