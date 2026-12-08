@@ -60,6 +60,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'longContext', slug: '34-context-trimming', title: 'When trimming moves the KV prefix', hook: 'Grow an agent prompt by 3,000 tokens per round, then recompute 264,000 retained tokens after a middle trim.', titleZh: '裁剪上下文后，KV 为何失效', hookZh: '每轮新增 3,000 个 token；中间裁剪后，264,000 个保留 token 要重算 KV。', ready: true },
   { part: 'longContext', slug: '35-duoattention', title: 'The cost of a long prompt', hook: 'Grow 2k tokens to 128k and watch full-attention score pairs grow 4,096×.', titleZh: '长 prompt 的代价', hookZh: '长度从 2k 到 128k，全注意力的分数对增至 4,096 倍。', ready: false },
   { part: 'asynchronousRl', slug: '36-staleness-aware-rollout', title: 'Staleness-aware rollout', hook: 'Bound accepted-plus-running work, then follow result selection and version updates into the trainer.', titleZh: 'Staleness 感知的 rollout', hookZh: '限制 accepted + running，再沿着结果选择和版本更新走进 trainer。', ready: true },
+  { part: 'asynchronousRl', slug: '37-off-policy-loss', title: 'Off-policy loss, one token at a time', hook: 'Follow one stale token through two ratios, clipping, an optional cap and a version-aware approximation.', titleZh: '一个 token 的 off-policy loss', hookZh: '跟着一个旧版本 token 走过两组比率、裁剪、可选过滤和版本近似。', ready: false },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

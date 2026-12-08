@@ -1690,3 +1690,75 @@ if (stalenessCheckpoint(0, 0, 0) !== 10 || stalenessCheckpoint(5, 3, 0) !== 4 ||
 if (stalenessCheckpoint(5, 6, 0) !== 1 || stalenessCheckpoint(12, 0, 0) !== 0 || stalenessCheckpoint(12, 0, 1) !== 4 || stalenessCheckpoint(16, 0, 2) !== 4) {
   throw new Error('Staleness rejection or version arithmetic drifted');
 }
+
+// Chapter 37: constructed decoupled-PPO examples, pinned to the same AReaL revision.
+export const OFF_POLICY_EPS_CLIP = 0.2;
+export const OFF_POLICY_BEHAVIOR_CAP = 1.5;
+export const OFF_POLICY_DEFAULT_IMPORTANCE_LEVEL = 'token';
+export const OFF_POLICY_DEFAULT_PROX_METHOD = 'recompute';
+export const OFF_POLICY_DEFAULT_BEHAVIOR_CAP: number | null = null;
+
+function makeOffPolicyToken(behaviorProb: number, proximalProb: number, currentProb: number, advantage: number) {
+  const ratio = currentProb / proximalProb;
+  const clippedRatio = Math.min(Math.max(ratio, 1 - OFF_POLICY_EPS_CLIP), 1 + OFF_POLICY_EPS_CLIP);
+  const unclippedLoss = -advantage * ratio;
+  const clippedLoss = -advantage * clippedRatio;
+  return {
+    behaviorProb, proximalProb, currentProb, advantage, ratio, clippedRatio,
+    unclippedLoss, clippedLoss,
+    policyLoss: Math.max(unclippedLoss, clippedLoss),
+    behaviorWeight: proximalProb / behaviorProb,
+  };
+}
+
+export const OFF_POLICY_FIRST = makeOffPolicyToken(0.25, 0.50, 0.75, 2);
+export const OFF_POLICY_SECOND = makeOffPolicyToken(0.40, 0.40, 0.40, 1);
+export const OFF_POLICY_NEGATIVE = makeOffPolicyToken(0.25, 0.50, 0.75, -2);
+
+export function offPolicyLossMean(rows: { policyLoss: number; behaviorWeight: number; valid: boolean }[], behaviorCap: number | null = OFF_POLICY_DEFAULT_BEHAVIOR_CAP) {
+  const denominator = rows.filter((row) => row.valid).length || 1;
+  const total = rows.reduce((sum, row) => {
+    if (!row.valid) return sum;
+    const keep = behaviorCap === null || row.behaviorWeight <= behaviorCap;
+    return sum + row.policyLoss * (keep ? row.behaviorWeight : 0);
+  }, 0);
+  return total / denominator;
+}
+
+const offPolicyPair = [OFF_POLICY_FIRST, OFF_POLICY_SECOND].map((row) => ({ ...row, valid: true }));
+export const OFF_POLICY_DEFAULT_MEAN = offPolicyLossMean(offPolicyPair);
+export const OFF_POLICY_CAPPED_MEAN = offPolicyLossMean(offPolicyPair, OFF_POLICY_BEHAVIOR_CAP);
+
+// A separate pair isolates token-level versus sequence-level ratios; behavior weights are one.
+export const OFF_POLICY_SEQUENCE_RATIOS = [1.5, 1];
+export const OFF_POLICY_SEQUENCE_ADVANTAGES = [2, 1];
+export const OFF_POLICY_SEQUENCE_RATIO = Math.exp(OFF_POLICY_SEQUENCE_RATIOS.reduce((sum, ratio) => sum + Math.log(ratio), 0) / OFF_POLICY_SEQUENCE_RATIOS.length);
+export const OFF_POLICY_SEQUENCE_ADVANTAGE = OFF_POLICY_SEQUENCE_ADVANTAGES.reduce((sum, advantage) => sum + advantage, 0) / OFF_POLICY_SEQUENCE_ADVANTAGES.length;
+export const OFF_POLICY_SEQUENCE_CLIPPED_RATIO = Math.min(Math.max(OFF_POLICY_SEQUENCE_RATIO, 1 - OFF_POLICY_EPS_CLIP), 1 + OFF_POLICY_EPS_CLIP);
+export const OFF_POLICY_SEQUENCE_TOKEN_LOSS = -OFF_POLICY_SEQUENCE_ADVANTAGE * OFF_POLICY_SEQUENCE_CLIPPED_RATIO;
+
+// The pinned approximation test's v0 → v1 → v2 example.
+export const OFF_POLICY_LOG_BEHAVIOR = -1;
+export const OFF_POLICY_LOG_CURRENT = -1.5;
+export const OFF_POLICY_BEHAVIOR_VERSION = 0;
+export const OFF_POLICY_CURRENT_VERSION = 2;
+export const OFF_POLICY_PROXIMAL_VERSION = OFF_POLICY_CURRENT_VERSION - 1;
+export const OFF_POLICY_LOG_ALPHA = (OFF_POLICY_PROXIMAL_VERSION - OFF_POLICY_BEHAVIOR_VERSION) / (OFF_POLICY_CURRENT_VERSION - OFF_POLICY_BEHAVIOR_VERSION);
+export const OFF_POLICY_LOG_APPROX = OFF_POLICY_LOG_BEHAVIOR + OFF_POLICY_LOG_ALPHA * (OFF_POLICY_LOG_CURRENT - OFF_POLICY_LOG_BEHAVIOR);
+export const OFF_POLICY_LOG_GROUND_TRUTH = -1.25;
+export const OFF_POLICY_LOG_RATIO = Math.exp(OFF_POLICY_LOG_CURRENT - OFF_POLICY_LOG_APPROX);
+export const OFF_POLICY_LOG_BEHAVIOR_WEIGHT = Math.exp(OFF_POLICY_LOG_APPROX - OFF_POLICY_LOG_BEHAVIOR);
+
+if (OFF_POLICY_FIRST.ratio !== 1.5 || OFF_POLICY_FIRST.behaviorWeight !== 2 || OFF_POLICY_FIRST.policyLoss !== -2.4 || OFF_POLICY_NEGATIVE.policyLoss !== 3) {
+  throw new Error('Off-policy ratio or signed clipping arithmetic drifted');
+}
+const offPolicyIdentity = makeOffPolicyToken(0.5, 0.5, 0.5, 2);
+if (offPolicyIdentity.ratio !== 1 || offPolicyIdentity.policyLoss !== -2 || OFF_POLICY_DEFAULT_MEAN !== -2.9 || OFF_POLICY_CAPPED_MEAN !== -0.5) {
+  throw new Error('Off-policy identity or behavior-cap arithmetic drifted');
+}
+if (offPolicyLossMean([]) !== 0 || offPolicyLossMean([{ ...OFF_POLICY_FIRST, valid: false }]) !== 0) {
+  throw new Error('Off-policy empty-mask arithmetic drifted');
+}
+if (Math.abs(OFF_POLICY_SEQUENCE_RATIO * OFF_POLICY_SEQUENCE_RATIO - 1.5) > 1e-9 || Math.abs(OFF_POLICY_SEQUENCE_TOKEN_LOSS + 1.8) > 1e-9 || OFF_POLICY_LOG_APPROX !== OFF_POLICY_LOG_GROUND_TRUTH) {
+  throw new Error('Off-policy sequence or approximation arithmetic drifted');
+}

@@ -1,0 +1,29 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 37-off-policy-loss
+---
+import OffPolicyLoss from '../../../components/ml-sys/OffPolicyLoss.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-37-off-policy-loss');
+
+<OffPolicyLoss client:load {...mlSysNeighbors('37-off-policy-loss')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+The chapter uses constructed token probabilities and losses to explain `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`. It is not a training run or a performance measurement. The decoupled-loss path has three distinct scores: the behavior policy that generated the token, the proximal policy from the previous broadcast, and the current policy in the training forward pass.
+
+Step 1 follows `areal/engine/ppo/actor.py:75-100` and `areal/utils/functional/functional.py:159-165`. The pictured v0 token has behavior probability 0.25, proximal probability 0.50, and current probability 0.75. These values are teaching inputs. Ch. 36 Step 7 supplies the version-update context; the three scores do not change the token or its reward.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+本章用构造的 token 概率和 loss 讲解 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`，不是一次训练运行或性能测量。decoupled-loss 路径有三份不同分数：生成 token 的 behavior policy、最近广播的 proximal policy，以及训练前向中的 current policy。
+
+第 1 步依据 `areal/engine/ppo/actor.py:75-100` 和 `areal/utils/functional/functional.py:159-165`。图中的 v0 token 在 behavior、proximal、current 下的概率分别为 0.25、0.50、0.75，这些值是教学输入。第 36 章第 7 步提供版本更新的背景；三份分数不会改变 token 或它的 reward。
+
+</details>
