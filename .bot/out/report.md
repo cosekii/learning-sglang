@@ -13,6 +13,20 @@
 独立 reviewer 终审 GO：12/12、24/24、0 洞；build 114 页，transcript 双跑同 SHA，132 舞台＋8 deep 状态零失败。
 代表图 `.bot/out/omni112-final-zh-390-prev/s8-zh-390-prev-p10.png`。本模型未目检 PNG，Omni-112 不自行关闭。
 
+## 2026-12-08 06:03 PST · lane k2 · ML Systems Ch.30 双语 deep 补「横向扩展」链接
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`15bece38`，工作树干净。按 direction 复核开放 ML P0／P1 均已有已推或未提交修复，ML 35 Step 4 继续避开另一棵树的未提交工作。承接上一单元的既定顺序，取最老仍缺 deep 可点课程链接的 **Ch.30**。修复 review finding **0**、关闭 finding **0**，不改其他章、其他书或 `.bot/memory/`。
+- **最小修改**：ML 30 的 MDX 章末已有课程链接，双语 deep 的 Steps 1–8 仍只有纯文本来源名。现把英中共 16 行来源名分别改成「Scaling Out／横向扩展」在线链接，保留各步 § 小节、`course-material` 行号、SGLang／course pinned commit 和其他出处。两个 URL 均返回 HTTP **200**；舞台、caption、动画、数字、MDX、评分和章节导航未改，transcript 零 diff。
+- **硬门**：`npm run build` **114 页**通过；Ch.30 transcript 连续两次 SHA-256 均为 `e5bb8d8f501570f70a7c6e1ecd636ef06217c8ba886fc2b1924a9afab8610df3`，目标文件零 diff；全章 readability **8 步、0 机械问题**；deep-check **ok（8 steps）**；zh-check **all clear**；英中全章 mobile 均在 360／390／430 px **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原，未跑全站回归。
+- **链接与 drawer 证据**：真实浏览器覆盖 Steps 1–8 × 英中 × 1440／360／390／430 px，共 **64 个 drawer 状态、`failures=[]`**。每节目标链接各一条且可见，行号保留，counter、`aria-expanded`、焦点进入、正文／页面／KaTeX／表格横溢及 Escape 焦点返回均通过。证据为 `.bot/out/ml30-deep-link-audit/report.json`。
+- **独立复核**：`pstack-reviewer` 因配置的模型不存在未运行；general reviewer 核对实际 diff、课程映射、MDX 链接与 64 条记录后给 **scoped GO、must-fix 0**，并独立请求两个 URL 均为 HTTP 200。未重跑会写文件的门，不转成协调 verdict。本轮没有新增术语或机制，分数不变。
+- **图像与边界**：代表图 `.bot/out/ml30-deep-link-audit/en-1440-s1.png` 与 `zh-390-s8.png` 已生成；本模型与 reviewer 均不能读取 PNG，未目检，不声称视觉或实际儿童冷读通过。未运行真实 SGLang、模型、GPU、benchmark、CI、全站回归、辅助技术或主人最终视觉验收。
+- **环境与后续**：开始 `node_modules` 是指向协调 checkout 的符号链接，首次 build／dev 在链接目标触发 Vite 写入并报 EPERM；随后只删除本目录符号链接，用 `npm ci --cache .bot/out/npm-cache` 本地安装，后续检查均使用本地依赖。自起 dev server 实际监听 **4855**，将在收尾停止；复看前运行 `npx astro dev --background --port 4855`，打开 `http://localhost:4855/learning-sglang/ml-sys/ch/30-pipeline-microbatches/?step=1`，按 D 展开深入讲解。两个 deep 文件与本报告同批提交 `[k2] Link ML 30 deep dives to scaling out`，推 `origin/tutorials`。下一轮按同类补 ML 31、32，再回 direction 选最老合格 ML 项。
+
+**本轮总结（≤5 行）**：lane k2 给 ML Systems Ch.30 Steps 1–8 的双语 deep 补上「横向扩展」可点链接，保留各步小节、行号和 pinned 来源；不改八步内容或评分。
+general reviewer scoped GO、must-fix 0；build 114 页、transcript 双跑同 SHA、readability／deep-check／zh-check／英中 mobile 全过，64 个 drawer 状态零失败。
+代表图 `.bot/out/ml30-deep-link-audit/zh-390-s8.png`（本模型未目检），本地 `http://localhost:4855/learning-sglang/ml-sys/ch/30-pipeline-microbatches/?step=1`。
+
 ---
 
 ## 2026-12-08 05:08 PST · lane k2 · ML Systems Ch.29 双语 deep 补「横向扩展」链接

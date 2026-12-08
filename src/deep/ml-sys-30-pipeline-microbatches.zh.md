@@ -35,7 +35,7 @@ Pipeline parallelism（PP）把模型的连续几层划成 stage。PP stage 是�
 
 第 2 步让四组请求依次走完两段，不重叠计算，再数清整个基线的计算格和空闲格。
 
-出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，zero-to-sglang 第 3 部分第 4 章 §5.1–5.2，`course-material/ch/part3/第4章_横向扩展.md:132-148`。PP stage 与 Omni stage 的边界区别见 `src/components/viz/StagesSchedulers.svelte:24,165-227`。
+出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §5.1–5.2，`course-material/ch/part3/第4章_横向扩展.md:132-148`。PP stage 与 Omni stage 的边界区别见 `src/components/viz/StagesSchedulers.svelte:24,165-227`。
 
 ## 第 2 步 · 不重叠：八个时间片
 
@@ -74,7 +74,7 @@ $$T_{\mathrm{serial}}=4\times2=8,\qquad C_{\mathrm{serial}}=2\times8=16,\qquad I
 
 第 3 步把每一小组请求叫作 microbatch，让 A 进入 stage 1 时，B 进入 stage 0。
 
-出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，zero-to-sglang 第 3 部分第 4 章 §5.2，`course-material/ch/part3/第4章_横向扩展.md:142-150`。
+出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §5.2，`course-material/ch/part3/第4章_横向扩展.md:142-150`。
 
 ## 第 3 步 · A 去下一段时，B 开始
 
@@ -111,7 +111,7 @@ stage 0 把 A 的边界激活交出去后，不用等 A 走完整个模型，就
 
 第 4 步加入 D，跟着这张日程走到最后一个 stage 的最后一片。
 
-出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，zero-to-sglang 第 3 部分第 4 章 §5.2–5.3，`course-material/ch/part3/第4章_横向扩展.md:148-150,163`。
+出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §5.2–5.3，`course-material/ch/part3/第4章_横向扩展.md:148-150,163`。
 
 ## 第 4 步 · 填入、重叠、收尾：五片
 
@@ -150,7 +150,7 @@ $$T_{\mathrm{pipe}}=4+2-1=5,\qquad C_{\mathrm{pipe}}=2\times5=10,\qquad I_{\math
 
 第 5 步用同一尺度画出串行与流水线日程，推导理想耗时比和气泡百分比。
 
-出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，zero-to-sglang 第 3 部分第 4 章 §5.2，`course-material/ch/part3/第4章_横向扩展.md:150-157`；`sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`，`python/sglang/srt/managers/scheduler_pp_mixin.py:160-278,703-715`。
+出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §5.2，`course-material/ch/part3/第4章_横向扩展.md:150-157`；`sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`，`python/sglang/srt/managers/scheduler_pp_mixin.py:160-278,703-715`。
 
 ## 第 5 步 · 工作相同，理想耗时更少
 
@@ -196,7 +196,7 @@ $$R=\frac{8t}{5t}=1.6,\qquad B=\frac{10-8}{10}=\frac{2}{10}=20\%$$
 
 第 6 步让 stage 1 每组用两片，看较快的 stage 怎样再次等待。
 
-出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，zero-to-sglang 第 3 部分第 4 章 §5.2–5.3，`course-material/ch/part3/第4章_横向扩展.md:150-161`。
+出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §5.2–5.3，`course-material/ch/part3/第4章_横向扩展.md:150-161`。
 
 ## 第 6 步 · 两段不一样快，又多出等待
 
@@ -240,7 +240,7 @@ $$C=2\times5=10,\qquad I=10-6=4$$
 
 第 7 步把同样请求重新装成两倍的小组，数清边界交接次数。
 
-出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，zero-to-sglang 第 3 部分第 4 章 §5.3，`course-material/ch/part3/第4章_横向扩展.md:159-165`。
+出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §5.3，`course-material/ch/part3/第4章_横向扩展.md:159-165`。
 
 ## 第 7 步 · 组更多，边界交接也更多
 
@@ -281,7 +281,7 @@ microbatch 不是越小越好。组越多，调度和通信事件越多，每份
 
 第 8 步分开已有的 prefill 分块和未来的 decode token，收束本章的适用范围。
 
-出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，zero-to-sglang 第 3 部分第 4 章 §5.3，`course-material/ch/part3/第4章_横向扩展.md:159-165`。
+出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §5.3，`course-material/ch/part3/第4章_横向扩展.md:159-165`。
 
 ## 第 8 步 · 用已有工作，不用未来 token
 
@@ -320,4 +320,4 @@ prefill 例有四个分块和两个 stage，沿用第 4 步的 $4+2-1=5$ 片。s
 
 本章在这里收尾。构造调度收益已与填入和收尾气泡、stage 不均等待、额外交接和 decode/prefill 边界分开。
 
-出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，zero-to-sglang 第 3 部分第 4 章 §5.3，`course-material/ch/part3/第4章_横向扩展.md:161-165`；`sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`，`docs/docs/advanced_features/pipeline_parallelism.mdx:12-20`。
+出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §5.3，`course-material/ch/part3/第4章_横向扩展.md:161-165`；`sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`，`docs/docs/advanced_features/pipeline_parallelism.mdx:12-20`。

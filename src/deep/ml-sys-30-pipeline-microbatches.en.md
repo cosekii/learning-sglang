@@ -35,7 +35,7 @@ Pipeline parallelism (PP) partitions a model's consecutive layers into stages. A
 
 Step 2 runs four request groups without overlap and counts the full baseline's compute and idle cells.
 
-Sources: zero-to-sglang Part III Chapter 4 §5.1–5.2, `course-material/ch/part3/第4章_横向扩展.md:132-148`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`. The PP-stage boundary differs from the Omni-stage boundary defined in `src/components/viz/StagesSchedulers.svelte:24,165-227`.
+Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §5.1–5.2, `course-material/ch/part3/第4章_横向扩展.md:132-148`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`. The PP-stage boundary differs from the Omni-stage boundary defined in `src/components/viz/StagesSchedulers.svelte:24,165-227`.
 
 ## Step 2 · Without overlap: eight slots
 
@@ -74,7 +74,7 @@ The baseline holds the next group until the current group finishes every stage. 
 
 Step 3 names each small request group a microbatch and lets B enter stage 0 as A enters stage 1.
 
-Sources: zero-to-sglang Part III Chapter 4 §5.2, `course-material/ch/part3/第4章_横向扩展.md:142-150`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §5.2, `course-material/ch/part3/第4章_横向扩展.md:142-150`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
 
 ## Step 3 · Start B while A uses the next stage
 
@@ -111,7 +111,7 @@ The hand-off does not wait for A to finish the whole model. Stage 0 can start B 
 
 Step 4 adds D and follows the schedule through the last stage's final slot.
 
-Sources: zero-to-sglang Part III Chapter 4 §5.2–5.3, `course-material/ch/part3/第4章_横向扩展.md:148-150,163`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §5.2–5.3, `course-material/ch/part3/第4章_横向扩展.md:148-150,163`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
 
 ## Step 4 · Fill, overlap, drain: five slots
 
@@ -150,7 +150,7 @@ At `sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`, `event_loop_pp
 
 Step 5 draws the serial and pipelined schedules on the same scale and derives their ideal time ratio and bubble percentage.
 
-Sources: zero-to-sglang Part III Chapter 4 §5.2, `course-material/ch/part3/第4章_横向扩展.md:150-157`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`; `sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`, `python/sglang/srt/managers/scheduler_pp_mixin.py:160-278,703-715`.
+Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §5.2, `course-material/ch/part3/第4章_横向扩展.md:150-157`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`; `sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`, `python/sglang/srt/managers/scheduler_pp_mixin.py:160-278,703-715`.
 
 ## Step 5 · Same work, less ideal time
 
@@ -196,7 +196,7 @@ The comparison changes scheduling only. Weights, model layers, useful jobs and t
 
 Step 6 lets stage 1 take two slots per group and shows the faster stage waiting again.
 
-Sources: zero-to-sglang Part III Chapter 4 §5.2–5.3, `course-material/ch/part3/第4章_横向扩展.md:150-161`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §5.2–5.3, `course-material/ch/part3/第4章_横向扩展.md:150-161`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
 
 ## Step 6 · Unequal stages add waiting
 
@@ -240,7 +240,7 @@ The ideal formula in Step 5 assumes equal stage times. Unequal stages add waitin
 
 Step 7 repacks the same requests into twice as many groups and counts the boundary hand-offs.
 
-Sources: zero-to-sglang Part III Chapter 4 §5.3, `course-material/ch/part3/第4章_横向扩展.md:159-165`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §5.3, `course-material/ch/part3/第4章_横向扩展.md:159-165`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
 
 ## Step 7 · More groups, more hand-offs
 
@@ -281,7 +281,7 @@ Microbatches are not automatically better when they are smaller. More groups cre
 
 Step 8 separates existing prefill chunks from future decode tokens and closes the chapter's scope.
 
-Sources: zero-to-sglang Part III Chapter 4 §5.3, `course-material/ch/part3/第4章_横向扩展.md:159-165`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §5.3, `course-material/ch/part3/第4章_横向扩展.md:159-165`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
 
 ## Step 8 · Use existing work, not future tokens
 
@@ -320,4 +320,4 @@ At `sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`, the PP documen
 
 The chapter closes here. It has separated the constructed scheduling benefit from fill and drain bubbles, unequal-stage waiting, extra hand-offs and the decode/prefill boundary.
 
-Sources: zero-to-sglang Part III Chapter 4 §5.3, `course-material/ch/part3/第4章_横向扩展.md:161-165`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`; `sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`, `docs/docs/advanced_features/pipeline_parallelism.mdx:12-20`.
+Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §5.3, `course-material/ch/part3/第4章_横向扩展.md:161-165`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`; `sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`, `docs/docs/advanced_features/pipeline_parallelism.mdx:12-20`.
