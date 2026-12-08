@@ -49,7 +49,7 @@
     zh: '同一条做完的记录有两种样子。JSONL 一行一个对象：id、created_at、kind、text、heard 一直有；app、instruction、target_lang 有时才有；selection 和带指令改写的 typed，只在「同时包含选中的文字」打开时才有。带指令的改写，heard 是空的。Markdown 一天一个「## YYYY-MM-DD」小节，一行「- HH:MM · App: text」。两种都不带录音、网址主机、错误消息、规则名、模型名和耗时；失败或取消的记录也不列。',
   }, {
     en: 'Each accepted export or status request becomes a log record: time, op, row count, the program name from the process tree and the name given with --as. A name the log has not seen before raises a notice; names are best effort and can be forged. The log stores no history text. The server answers one connection at a time, gives each write 30 seconds, and pages the store 500 entries at a time so a cleanup cannot make it skip one. The command opens no database and leaves Voxt windows alone.',
-    zh: '每次被接受的 export 或 status 都变成一条记录：时间、操作、行数、从进程树读到的程序名，以及 --as 给的名字。记录里第一次见的名字会发通知；名字只是尽力识别，可以伪造。记录本身不存历史文字。服务器一次答一个连接，每次写最多 30 秒，每次从数据库读 500 条，所以清理旧记录也不会让它漏掉一条。命令不打开数据库，也不动 Voxt 的窗口。',
+    zh: '每次被接受的 export 或 status 都变成一条记录：时间、操作、行数、从进程树读到的程序名，以及 --as 给的名字。记录里第一次见的名字会发通知；名字只是尽力识别，可以伪造。记录本身不存历史文字。服务器一次答一个连接，每次写最多 30 秒，每页从数据库读 500 条，所以清理旧记录也不会让它漏掉一条。命令不打开数据库，也不动 Voxt 的窗口。',
   }];
 
   const demoRow = { id: '01JCC5Q7ZK3N8V2W4X6Y9A0B1D', created_at: '2026-11-08T14:37:00+08:00', kind: 'rewrite', app: 'Notes', text: 'Send the report.', heard: '', instruction: 'polite' };
@@ -442,7 +442,7 @@
           <rect x="15" y="148" width="270" height="84" rx="9" fill="var(--bg)" stroke="var(--gen)" />
           <text x="28" y="172" class="label">{t('2 THE APP READS', '2 应用来读')}</text>
           <text x="28" y="196" class="detail">{t('one connection at a time', '一次答一个连接')}</text>
-          <text x="28" y="218" class="detail">{t(`${VOXT_HISTORY_PAGE_SIZE} entries a page`, `每次读 ${VOXT_HISTORY_PAGE_SIZE} 条`)}</text>
+          <text x="28" y="218" class="detail">{t(`${VOXT_HISTORY_PAGE_SIZE} entries a page`, `每页从数据库读 ${VOXT_HISTORY_PAGE_SIZE} 条`)}</text>
           {#if phase >= 2}
             <text x="28" y="252" class="cut">{t('3 the row goes back', '3 记录送回去')}</text>
           {/if}
@@ -476,7 +476,7 @@
           <rect x="270" y="76" width="180" height="112" rx="10" fill="var(--bg)" stroke="var(--gen)" />
           <text x="286" y="102" class="label">{t('2 THE APP', '2 应用')}</text>
           <text x="286" y="130" class="detail">{t('one connection at a time', '一次答一个连接')}</text>
-          <text x="286" y="154" class="detail">{t(`${VOXT_HISTORY_PAGE_SIZE} entries a page`, `每次读 ${VOXT_HISTORY_PAGE_SIZE} 条`)}</text>
+          <text x="286" y="154" class="detail">{t(`${VOXT_HISTORY_PAGE_SIZE} entries a page`, `每页从数据库读 ${VOXT_HISTORY_PAGE_SIZE} 条`)}</text>
           <line x1="450" y1="132" x2="490" y2="132" stroke="var(--accent)" stroke-width="2" />
           <polygon points="488,126 498,132 488,138" fill="var(--accent)" />
           <rect x="500" y="76" width="200" height="112" rx="10" fill="var(--bg)" stroke="var(--line)" />

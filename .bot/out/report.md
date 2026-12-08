@@ -11203,3 +11203,11 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **边界**：仍无图像输入，未目检 PNG；视觉 R6、#4／#5、实际小学生冷读与真机交互留复审。
 
 **本轮总结（≤5 行）**：Ch.41 修复 2：Step 4 的 pill 与 app 共用同一份回答，审计逐相比较文本；Step 5 相 0–3 只演第一个请求，相 4 换成单独标注、有自己请求且没有胶囊的本机模型例子；40% 从轨道宽度推导，审计用实际 fill/track 断言比例和相 0–3 不变；caption 改为「不发新请求」。48 个相位状态 0 失败；临时 `ready:true` 下 transcript／readability／deep／zh／mobile 与 build 113 页全过，最终 `ready:false`。未目检 PNG，视觉与冷读留复审。
+
+## lane d · 2026-12-07 22:25 · Voxt Ch.33 history-for-scripts — Voxt-99
+
+- 选单元：direction lane d 第 3 条，收尾旧树 Ch.41 后取最老且无已推/未提交修复的开放 Voxt P0/P1。逐项核对：Voxt-04/13/15/31/34/35/38/39/40/57/58/60/63/64/68/69/70/71/72/73/80/81/82/84/85/96/97/98 都已有推送修复或属被排除的 Ch.4／Ch.11／Ch.35–41；唯一仍开放且未修的为 **Voxt-99**（Ch.33 history-for-scripts Step 5 中文分页文案）。
+- 改动：`每次读 500 条` → `每页从数据库读 500 条`（舞台 Step 5 两处布局 + aria zh），deep zh 图说与 500 值表同步；与英文 `entries a page` / `entries per store page` 同边界，明确 PageSize=500 是内部数据库分页，不是一次导出请求固定读/返回 500 条。
+- 文件：`src/components/voxt/HistoryForScripts.svelte`、`src/deep/voxt-history-for-scripts.zh.md`。本章 `ready:false` 不变（未获准翻 ready）。
+- 验证：`npm run build` 通过（113 页）。因 node_modules 原为指向主 checkout 的只读符号链接，已改为本树本地 `npm install`（外置盘），未改主 checkout。dev server 4350 起后跑自写几何探针：Step 5 中文桌面与 390px 手机，改后文本 bbox right=400.5（桌面，框右 450）/142.5（手机），`outOfSvg=[]`、`overlaps=[]`。deep 中英各 5 节，与 5 步一致。截图在 `.bot/out/voxt99-audit/`（模型无图像输入，仅作留存，最终视觉验收留给主人/复审）。
+- 未做：未跑通用 transcript/mobile/zh-check（脚本只遍历 `ready:true`，本章 ready:false），改用手写几何探针；未开浏览器以外的检查。dev server 已停；未发现属于本轮的遗留 Chrome（当前 cdp-* 进程 mtime 早于本轮）。
