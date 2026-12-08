@@ -17,7 +17,7 @@ This appendix follows the app's notification centre in `Voxt/internal/notify/not
 
 Step 1 is one card. `noticeCard` draws a severity icon and colour, a title in up to two lines, up to three `Summary` lines or a three-line `Body`, an action label and a × (`shell_notices.go:51-133`); `noticeStack` shows the newest card whole with up to `noticeLayers = 2` older feet under it and a Clear all when there is more than one (`shell_notices.go:14-16, 23-49`). The severities are `info`, `warning`, `error`, `success` (`shell_notices_view_state.go:13-32`).
 
-Step 2 is the short list. `Max = 200` bounds it (`internal/notify/notify.go:34-40`); `Post` replaces a notification with the same ID instead of adding one and sets `Read = false` (`notify.go:100-130`); the shell mirrors it in `noticePosted` (`shell_notices_controller.go:51-59`).
+Step 2 is the short list. `Max = 200` bounds it (`internal/notify/notify.go:27`); `Post` replaces a notification with the same ID instead of adding one, sets `Read = false` (`notify.go:110-132`), and when the slice is longer than `Max` it keeps only the newest `c.items[:Max]` (`notify.go:121-126`), so the entry cut is the list's oldest, not one that merely left the drawn stack; the shell mirrors it in `noticePosted` (`shell_notices_controller.go:51-59`).
 
 Step 3 is persistence. `Open` reloads the `notifications` document (`notify.go:52-88`); `save` keeps only notifications whose severity is not error (`kept`, `notify.go:66-70, 73-96`), so an error card does not return after a restart.
 
@@ -36,7 +36,7 @@ Source revision: `sglang-omni origin/main@7996b9d835`. Exact files and lines are
 
 第 1 步是一张卡。`noticeCard` 画一个严重程度图标和颜色、最多两行的标题、最多三行 `Summary` 或三行 `Body`、一个行动标签和一个 ×（`shell_notices.go:51-133`）；`noticeStack` 把最新的卡完整显示，下面最多 `noticeLayers = 2` 张旧卡的底边，多于一张时有「全部清除」（`shell_notices.go:14-16、23-49`）。严重程度是 `info`、`warning`、`error`、`success`（`shell_notices_view_state.go:13-32`）。
 
-第 2 步是短列表。`Max = 200` 限定它（`internal/notify/notify.go:34-40`）；`Post` 遇到同一个 ID 会替换而不是新增，并把 `Read` 设成 false（`notify.go:100-130`）；shell 在 `noticePosted` 里照做一次（`shell_notices_controller.go:51-59`）。
+第 2 步是短列表。`Max = 200` 限定它（`internal/notify/notify.go:27`）；`Post` 遇到同一个 ID 会替换而不是新增，并把 `Read` 设成 false（`notify.go:110-132`）；切片超过 `Max` 时只保留最新的 `c.items[:Max]`（`notify.go:121-126`），所以被切掉的是整个列表最旧的一条，不是刚离开所画这叠的那张；shell 在 `noticePosted` 里照做一次（`shell_notices_controller.go:51-59`）。
 
 第 3 步是保存。`Open` 启动时读回 `notifications` 文档（`notify.go:52-88`）；`save` 只留严重程度不是出错的通知（`kept`，`notify.go:66-70、73-96`），所以出错的卡重启后不回来。
 

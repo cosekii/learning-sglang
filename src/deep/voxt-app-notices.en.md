@@ -33,28 +33,35 @@ The centre does not keep every notice; Step 2 is the short list it keeps and wha
 
 ## Step 2 · Newest 200, the same problem once
 
-> **In one line:** The centre starts with 198 notices; two more make 200; a 201st drops the oldest so the count stays 200; posting the same ID again replaces that card's text instead of adding a second.
+> **In one line:** The list keeps the newest 200 notifications; the three rows are the sidebar stack, only the top of it. A 201st pushes #198 off the stack (it is fourth now, still stored) and cuts the true oldest, #1.
 
-- Start at 198. Two posts, #199 and #200, make 200.
-- A 201st post, #201, arrives and the oldest #197 drops off the bottom, so the count stays at 200.
-- Posting #200 again replaces that card's text; it does not add a second card, so the count stays 200.
+- Start at 198. #199 arrives, then #200, so the list holds 200.
+- A 201st, #201, arrives. The list is full: it takes 201 for that step, then the trim cuts its oldest, #1, and it is back to 200.
+- The stack still shows three: #201 enters, and #198 drops to fourth place; it is not deleted.
+- Posting #200 again moves that card back to newest and replaces its text; no second card.
 
-### One sequence of posts
+### The stack, and the list behind it
 
-`notify.Max = 200` bounds the centre (`Voxt/internal/notify/notify.go:34-40`). `Post` fills the ID and time, defaults the severity to info, sets `Read = false`, and replaces an existing notification with the same ID instead of appending a second (`notify.go:100-130`); the shell's `noticePosted` does the same on its snapshot so the sidebar updates at once (`Voxt/shell_notices_controller.go:51-59`). The stage plays one explicit sequence: base 198, then `#199`, `#200` (count 200), then `#201` (the oldest drops, count still 200), then the same `#200` again (its card text changes, count still 200). The counter and the visible top cards are both read from that same sequence.
+`notify.Max = 200` bounds the centre (`Voxt/internal/notify/notify.go:27`). `Post` removes any entry with the same ID, inserts the new one at the front, and when the slice is longer than `Max` keeps only `c.items[:Max]`, the newest-first prefix (`notify.go:121-126`). The entry it deletes is the oldest in the whole list, not the third row drawn on the stage. In the code the insert and the trim happen inside one locked `Post`, so no other reader ever sees 201; the stage splits them into two frames so you can see which operation removes what.
+
+The three rows are the same sidebar stack as Step 1: the newest card whole and the two feet under it (`noticeLayers = 2`). The popover lists the rest. A new card enters the stack and one leaves it, but leaving the stack does not delete anything.
+
+The stage plays one explicit sequence: base 198, then `#199` (count 199), then `#200` (count 200), then `#201` (`#198` leaves the stack for fourth place, count 201, one over), then the trim (the oldest `#1` is cut, count 200), then the same `#200` again (it moves back to newest and its card text changes, count still 200). The counter, the stack rows, the cut row and the oldest row at the bottom are all read from that same sequence.
 
 ### The numbers on the stage
 
 | number | value | where it comes from |
 | --- | --- | --- |
 | base count | 198 | constructed example |
-| after `#199`, `#200` | 200 | `Max` cap, `notify.go:34-40` |
-| after `#201` | 200 (the oldest drops) | `Max` cap in `Post`, `notify.go:120-130` |
-| after `#200` again | 200 (its card replaced) | `Post`/`noticePosted`, `notify.go:100-130` |
+| after `#199` | 199 | constructed example |
+| after `#200` | 200 | 198 + 2, constructed example |
+| after `#201` | 201, one over; `#198` now fourth | insert before the trim, `notify.go:122-123` |
+| after the trim | 200; oldest `#1` cut | trim `c.items[:Max]`, `notify.go:124-126` |
+| after `#200` again | 200; it moves to newest and its card is replaced | `Post`/`noticePosted`, `notify.go:110-132` |
 
 ### Not on the stage
 
-The stage does not draw all 198 entries; it shows the top four cards and the counter. The "unread" flag is not drawn, because the rail dot in Step 4 counts notices, not unread ones.
+The stage does not draw all 198 entries; it draws the three stack rows, the old bottom entry, and the counter. The popover that lists the rest is Step 4. The "unread" flag is not drawn, because the rail dot in Step 4 counts notices, not unread ones.
 
 ### Next
 

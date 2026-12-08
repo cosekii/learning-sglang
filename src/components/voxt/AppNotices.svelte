@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
+  import { flip } from 'svelte/animate';
+  import { fade, fly } from 'svelte/transition';
   import StepControls from '../StepControls.svelte';
   import LoopProgress from '../LoopProgress.svelte';
   import type { NavLink } from '../../chapters';
@@ -14,8 +16,8 @@
     caption: 'A notice is one card: an icon, a title, short lines, an action and ×. The newest is whole on top; two older cards peek under.',
     captionZh: '通知是一张卡：图标、标题、几行字、处理按钮和 ×。最新的完整在上，下面露出两张旧卡。',
   }, {
-    caption: `The centre keeps the newest ${VOXT_NOTIFY_MAX} cards, newest first. The same problem posted again replaces its card, so it shows once.`,
-    captionZh: `中心只留最新 ${VOXT_NOTIFY_MAX} 张，最新的在前。同一个问题再报会换掉那张卡，只显示一次。`,
+    caption: `The list keeps the newest ${VOXT_NOTIFY_MAX} cards; the stack shows the top ${VOXT_NOTIFY_PEEK + 1}. A card pushed off the stack stays; only a full list drops the oldest.`,
+    captionZh: `列表保留最新 ${VOXT_NOTIFY_MAX} 张，这叠只显示最上面 ${VOXT_NOTIFY_PEEK + 1} 张。被挤下这叠的还在列表里，只有列表满了才丢掉最旧一张。`,
   }, {
     caption: 'Info, success and warning cards are saved and come back after a restart. An error card stays only for its session.',
     captionZh: '信息、成功和警告的卡会保存，重启后还在。出错的卡只留这一次会话。',
@@ -28,8 +30,8 @@
     en: `A notice is one card in the stack at the foot of the sidebar. The card has a severity icon, a title, up to ${VOXT_NOTIFY_SUMMARY_LINES} short summary lines, an action button and a dismiss cross. The newest card is whole on top; up to ${VOXT_NOTIFY_PEEK} older cards show their foot under it.`,
     zh: `通知是侧边栏底部那叠卡里的一张。卡上有一个表示严重程度的图标、一个标题、最多 ${VOXT_NOTIFY_SUMMARY_LINES} 行短说明、一个行动按钮和一个关闭的叉。最新的那张完整地在最上面；下面最多露出 ${VOXT_NOTIFY_PEEK} 张旧卡的底边。`,
   }, {
-    en: `The centre starts with 198 notices. Two more make 200. A 201st arrives and the oldest drops off, so the count stays at 200. Posting a notice whose ID already exists, #200, replaces that card's text instead of adding a second.`,
-    zh: `中心一开始有 198 条。再来两条到 200。第 201 条来时最旧的掉出，计数仍是 200。用已有的 ID #200 再发一条，会换掉那张卡的文字，而不是再加一张。`,
+    en: `The list keeps the newest 200 notifications, newest first. Its three rows are the sidebar stack: the newest card and two feet, not the whole list. The list starts with 198. #199 and #200 arrive, so it holds 200. A 201st arrives: #201 enters the stack and #198 leaves it for fourth place, but #198 stays in the list, and the list is one over at 201. The trim then cuts its real oldest, #1, and the count drops back to 200. Posting #200 again moves that card back to newest and changes its text instead of adding a second.`,
+    zh: `列表按最新在前保留 200 条通知。图上这三行就是侧边栏那叠卡：最新一张加两张露边的旧卡，不是整个列表。列表一开始有 198 条，#199、#200 来了之后到 200。第 201 条来时，#201 进入这叠卡，#198 掉到第 4 张离开这叠，但仍在列表里，列表这时多了一条到 201。截断再切掉真正的第一张 #1，计数回到 200。再发 #200 会把那张卡移回最新，并换掉它的文字，而不是再加一张。`,
   }, {
     en: 'Before a restart there are four cards: info, success, warning and error. After the restart the first three are back and the error card is gone, because a notification is saved only when its severity is not error.',
     zh: '重启前有四张卡：信息、成功、警告、出错。重启后前三张回来，出错那张不在，因为只有严重程度不是出错的通知才会被保存。',
@@ -51,9 +53,9 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [760, 720, 720, 780] : [560, 560, 560, 560])[step]);
+  const H = $derived((phone ? [760, 540, 720, 780] : [560, 560, 560, 560])[step]);
 
-  const PHASE_COUNTS = [5, 5, 5, 4];
+  const PHASE_COUNTS = [5, 6, 5, 4];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -80,29 +82,43 @@
   const sevColor = (s: string) => s === 'error' ? 'var(--eos)' : s === 'warning' ? 'var(--gen)' : s === 'success' ? 'var(--accent)' : 'var(--muted)';
   const sevGlyph = (s: string) => s === 'error' ? '×' : s === 'warning' ? '!' : s === 'success' ? '✓' : 'i';
 
-  // Step 2: one explicit Post sequence; count and the top four cards derive from it.
+  // Step 2: one explicit Post sequence; count, the stack's cards and the list's tail derive from it.
+  // The stack shows the newest card whole plus two feet (Step 1), so the window is VOXT_NOTIFY_PEEK + 1.
   type S2Event = { phase: number; id: number; title: string };
   const S2_BASE = 198;
+  const S2_WINDOW = VOXT_NOTIFY_PEEK + 1;
   const S2_EVENTS: S2Event[] = [
-    { phase: 2, id: 199, title: 'a notice #199' },
+    { phase: 1, id: 199, title: 'a notice #199' },
     { phase: 2, id: 200, title: 'a notice #200' },
     { phase: 3, id: 201, title: 'a notice #201' },
-    { phase: 4, id: 200, title: 'Download finished (same #200)' },
+    { phase: 5, id: 200, title: 'Download finished (same #200)' },
   ];
   function s2Model(ph: number) {
-    let count = S2_BASE;
-    let order = [198, 197, 196, 195];
+    let order: number[] = [];
+    for (let i = S2_BASE; i >= 1; i--) order.push(i);
     const titles = new Map<number, string>(order.map((id) => [id, `a notice #${id}`]));
     for (const e of S2_EVENTS) {
       if (e.phase > ph) continue;
-      if (titles.has(e.id)) { titles.set(e.id, e.title); continue; }
-      count = Math.min(VOXT_NOTIFY_MAX, count + 1);
       order = [e.id, ...order.filter((x) => x !== e.id)];
       titles.set(e.id, e.title);
     }
-    return { count, top: order.slice(0, 4).map((id) => ({ id, title: titles.get(id)! })) };
+    // Post inserts then trims in one locked step; the stage splits the trim into its own frame.
+    let cut: number | null = null;
+    if (ph >= 4 && order.length > VOXT_NOTIFY_MAX) {
+      cut = order[order.length - 1];
+      order = order.slice(0, VOXT_NOTIFY_MAX);
+    }
+    const card = (id: number) => ({ id, title: titles.get(id)! });
+    return {
+      count: order.length,
+      window: order.slice(0, S2_WINDOW).map(card),
+      oldest: order[order.length - 1],
+      next: order.length > S2_WINDOW ? order[S2_WINDOW] : null,
+      cut,
+    };
   }
   const s2 = $derived(s2Model(phase));
+  const s2Focus = $derived([null, 199, 200, 201, null, 200][phase] ?? null);
 
   // Step 4: notices, dot, popover; derived from the count.
   const S4_COUNTS = [3, 3, 2, 0];
@@ -184,35 +200,71 @@
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t(`newest whole · ${VOXT_NOTIFY_PEEK} older peek under`, `最新完整 · 下面露 ${VOXT_NOTIFY_PEEK} 张旧卡`)}</text>
       {:else if step === 1}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t(`NEWEST ${VOXT_NOTIFY_MAX} · SAME PROBLEM ONCE`, `最新 ${VOXT_NOTIFY_MAX} 张 · 同一问题只一次`)}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('a short list, no pile-up', '一个短列表，不会越堆越多')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t(`the list keeps ${VOXT_NOTIFY_MAX}; the stack shows ${S2_WINDOW}`, `列表存 ${VOXT_NOTIFY_MAX} 张；这叠显示 ${S2_WINDOW} 张`)}</text>
 
         {#if phone}
-          <text x="28" y="88" class="label" font-size="16">{t('KEPT', '保留')} <tspan fill="var(--fg)">{s2.count}</tspan> <tspan fill="var(--muted)">/ {VOXT_NOTIFY_MAX}</tspan></text>
-          {#each s2.top as c, i}
-            <rect x="24" y={104 + i * 58} width="252" height="46" rx="8" fill="var(--bg)" stroke={c.id === 200 && phase >= 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={c.id === 200 && phase >= 4 ? 2 : 1} />
-            <text x="38" y={132 + i * 58} class="detail">#{c.id} · {c.title}</text>
+          <rect x="16" y="64" width="268" height="320" rx="10" fill="var(--panel)" stroke="var(--line)" />
+          <text x="30" y="90" class="label">{t('THE LIST · NEWEST FIRST', '列表 · 最新在前')}</text>
+          <text x="30" y="110" class="detail">{t('KEPT', '保留')} <tspan fill="var(--fg)">{s2.count}</tspan> <tspan fill="var(--muted)">/ {VOXT_NOTIFY_MAX}</tspan></text>
+          <text x="268" y="110" text-anchor="end" class="detail muted">{t(`STACK · ${S2_WINDOW}`, `这叠 · ${S2_WINDOW}`)}</text>
+          <line x1="272" y1="118" x2="272" y2="250" stroke="var(--line)" stroke-width="2" />
+          {#each s2.window as c, i (c.id)}
+            <g animate:flip={{ duration: 360 }} in:fly={{ y: -14, duration: 320 }} out:fade={{ duration: 220 }}>
+              <rect x="36" y={118 + i * 46} width="232" height="38" rx="7" fill="var(--bg)" stroke={c.id === s2Focus ? 'var(--accent)' : 'var(--line)'} stroke-width={c.id === s2Focus ? 2 : 1} />
+              <text x="48" y={142 + i * 46} class="detail">#{c.id} · {c.title}</text>
+            </g>
           {/each}
-          {#if phase >= 2 && phase < 3}<text x="24" y="366" class="detail">{t('two more → 200', '再来两条 → 200')}</text>{/if}
-          {#if phase >= 3 && phase < 4}<text x="24" y="366" class="detail">{t('a 201st → oldest #197 drops', '第 201 条 → 最旧的 #197 掉出')}</text>{/if}
-          {#if phase >= 4}<text x="24" y="366" class="detail">{t('same ID #200 → its card replaced', '同一个 ID #200 → 换掉那张卡')}</text>{/if}
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t(`at most ${VOXT_NOTIFY_MAX}; the oldest drops`, `最多 ${VOXT_NOTIFY_MAX} 条；最旧的掉出`)}</text>
+          <text x="150" y="266" text-anchor="middle" class="detail muted">⋮</text>
+          {#if s2.cut !== null}
+            <g in:fade={{ duration: 260 }}>
+              <rect x="36" y="276" width="232" height="38" rx="7" fill="var(--bg)" stroke="var(--eos)" stroke-dasharray="6 5" opacity="0.6" />
+              <text x="48" y="300" class="detail" text-decoration="line-through" opacity="0.7">#{s2.cut} · {t('cut (list was full)', '被切掉（列表满了）')}</text>
+            </g>
+            <text x="36" y="334" class="detail">{t(`#${s2.oldest} · now the oldest`, `#${s2.oldest} · 现在最旧`)}</text>
+          {:else}
+            <rect x="36" y="276" width="232" height="38" rx="7" fill="var(--bg)" stroke="var(--line)" />
+            <text x="48" y="300" class="detail">#{s2.oldest} · {t('the very oldest', '最旧的一张')}</text>
+          {/if}
+          {#if phase >= 2 && phase < 3}<text x="150" y="404" text-anchor="middle" class="detail">{t('#199, #200 arrive → 200', '#199、#200 → 200')}</text>{/if}
+          {#if phase >= 3 && phase < 4}<text x="150" y="404" text-anchor="middle" class="detail">{t('#201 → 201, one over', '#201 → 201，多了一条')}</text>{/if}
+          {#if phase >= 4 && phase < 5}<text x="150" y="404" text-anchor="middle" class="detail">{t('cut #1 → 200', '切掉 #1 → 200')}</text>{/if}
+          {#if phase >= 5}<text x="150" y="404" text-anchor="middle" class="detail">{t('same #200 → now newest', '同一个 #200 → 现在最新')}</text>{/if}
+          {#if phase >= 3 && s2.next !== null}<text x="150" y="426" text-anchor="middle" class="detail">{t(`#${s2.next} is ${S2_WINDOW + 1}th · still in the list`, `#${s2.next} 是第 ${S2_WINDOW + 1} 张 · 还在列表里`)}</text>{/if}
         {:else}
-          <rect x="40" y="80" width="320" height="420" rx="10" fill="var(--panel)" stroke="var(--line)" />
-          <text x="60" y="112" class="label" font-size="16">{t('KEPT', '保留')} <tspan fill="var(--fg)">{s2.count}</tspan> <tspan fill="var(--muted)">/ {VOXT_NOTIFY_MAX}</tspan></text>
-          {#each s2.top as c, i}
-            <rect x="60" y={140 + i * 72} width="280" height="58" rx="8" fill="var(--bg)" stroke={c.id === 200 && phase >= 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={c.id === 200 && phase >= 4 ? 2 : 1} />
-            <text x="76" y={176 + i * 72} class="detail">#{c.id} · {c.title}</text>
+          <rect x="40" y="80" width="340" height="420" rx="10" fill="var(--panel)" stroke="var(--line)" />
+          <text x="60" y="108" class="boxtitle">{t('THE LIST · NEWEST FIRST', '列表 · 最新在前')}</text>
+          <text x="60" y="132" class="detail">{t('KEPT', '保留')} <tspan fill="var(--fg)">{s2.count}</tspan> <tspan fill="var(--muted)">/ {VOXT_NOTIFY_MAX}</tspan></text>
+          <text x="360" y="132" text-anchor="end" class="detail muted">{t(`STACK · ${S2_WINDOW} SHOWN`, `这叠 · 显示 ${S2_WINDOW}`)}</text>
+          <line x1="366" y1="142" x2="366" y2="324" stroke="var(--line)" stroke-width="2" />
+          {#each s2.window as c, i (c.id)}
+            <g animate:flip={{ duration: 360 }} in:fly={{ y: -14, duration: 320 }} out:fade={{ duration: 220 }}>
+              <rect x="60" y={146 + i * 60} width="296" height="50" rx="8" fill="var(--bg)" stroke={c.id === s2Focus ? 'var(--accent)' : 'var(--line)'} stroke-width={c.id === s2Focus ? 2 : 1} />
+              <text x="76" y={177 + i * 60} class="detail">#{c.id} · {c.title}</text>
+            </g>
           {/each}
-          <text x="372" y="96" class="boxtitle">{t('WHAT IT DOES', '它怎么做')}</text>
-          {#if phase >= 1}<text x="372" y="136" class="detail">{t(`keep the newest ${VOXT_NOTIFY_MAX}`, `只留最新 ${VOXT_NOTIFY_MAX} 条`)}</text>{/if}
-          {#if phase >= 2}<text x="372" y="166" class="detail">{t('199 and 200 arrive → 200', '来了 199、200 → 200')}</text>{/if}
-          {#if phase >= 3}<text x="372" y="196" class="detail">{t('201st → #197 drops, still 200', '第 201 条 → #197 掉出，仍是 200')}</text>{/if}
-          {#if phase >= 4}
-            <text x="372" y="230" class="detail">{t('same ID #200 posted again', '同一个 ID #200 再发一次')}</text>
-            <text x="372" y="254" class="detail muted">{t('replaces that card, no second', '换掉那张卡，不加第二张')}</text>
+          <text x="210" y="344" text-anchor="middle" class="detail muted">⋮</text>
+          {#if s2.cut !== null}
+            <g in:fade={{ duration: 260 }}>
+              <rect x="60" y="364" width="296" height="40" rx="8" fill="var(--bg)" stroke="var(--eos)" stroke-dasharray="6 5" opacity="0.6" />
+              <text x="76" y="389" class="detail" text-decoration="line-through" opacity="0.7">#{s2.cut} · {t('cut (list was full)', '被切掉（列表满了）')}</text>
+            </g>
+            <text x="60" y="428" class="detail">{t(`#${s2.oldest} · now the oldest`, `#${s2.oldest} · 现在最旧`)}</text>
+          {:else}
+            <rect x="60" y="364" width="296" height="40" rx="8" fill="var(--bg)" stroke="var(--line)" />
+            <text x="76" y="389" class="detail">#{s2.oldest} · {t('the very oldest', '最旧的一张')}</text>
+          {/if}
+          <text x="400" y="96" class="boxtitle">{t('WHAT IT DOES', '它怎么做')}</text>
+          {#if phase >= 1}<text x="400" y="136" class="detail">{t(`keep the newest ${VOXT_NOTIFY_MAX}`, `只留最新 ${VOXT_NOTIFY_MAX} 条`)}</text>{/if}
+          {#if phase >= 2}<text x="400" y="170" class="detail">{t('#199, #200 arrive → 200', '来了 #199、#200 → 200')}</text>{/if}
+          {#if phase >= 3}<text x="400" y="204" class="detail">{t('#201 → 201, one over', '#201 → 201，多了一条')}</text>{/if}
+          {#if phase >= 3 && s2.next !== null}<text x="400" y="228" class="detail">{t(`#${s2.next} is ${S2_WINDOW + 1}th · still in the list`, `#${s2.next} 是第 ${S2_WINDOW + 1} 张 · 还在列表里`)}</text>{/if}
+          {#if phase >= 4}<text x="400" y="252" class="detail">{t('cut the oldest #1 → 200', '切掉最旧的 #1 → 200')}</text>{/if}
+          {#if phase >= 5}
+            <text x="400" y="286" class="detail">{t('same #200 → now newest', '同一个 #200 → 现在最新')}</text>
+            <text x="400" y="310" class="detail">{t('replaces that card, no second', '换掉那张卡，不加第二张')}</text>
           {/if}
         {/if}
-        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('198 → 199 → 200 → 201 (drops) → same #200 replaces', '198 → 199 → 200 → 201（掉出）→ 同 #200 替换')}</text>
+        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('199 → 200 → 201 cuts #1 → #200 newest', '199 → 200 → 201 切掉 #1 → #200 最新')}</text>
       {:else if step === 2}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('SAVED · EXCEPT ERRORS', '会保存 · 出错除外')}</text>
         <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('what survives a restart', '重启后还留下什么')}</text>
