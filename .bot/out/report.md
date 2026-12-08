@@ -11454,8 +11454,19 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
   1. 一张卡的部件：严重程度图标、标题（≤2 行）、说明（≤3 行）、行动按钮、×；最新的完整在上，下面最多露 2 张旧卡。源 `Voxt/shell_notices.go:14-16,23-133`、`shell_notices_view_state.go:13-32`。
   2. 短列表：最多 200 条、最新的在前；同 ID 再发替换那张卡、不叠加。源 `Voxt/internal/notify/notify.go:34-40,100-130`、`shell_notices_controller.go:51-59`。
   3. 保存：信息/成功/警告写入 `notifications` 文档并在重启读回；出错的只在会话内、保存前被滤掉。源 `notify.go:48,52-96`。
-  4. 圆点/×/全部清除 + 例子：`NoticesCount>0` 时设置图标有点，点开 `noticePopover`；× 移一张、多于一张有全部清除；例子为首次出现的脚本名（Ch.33）、下载/更新（Ch.11）、helper 停了（Ch.30）；请求自己的结果是答案卡（Ch.19），不是通知。源 `shell_nav.go:169-197`、`shell_notices.go:116-133`、`shell_notices_view_state.go:87-130`、`shell_notices_controller.go:66-90,194-224`。
+  4. 圆点/×/全部清除：只要还有通知（`NoticesCount>0`）设置图标就有点，打开 `noticePopover` 不清掉点；× 移走最新的 A，B/C 还在、点还在；全部清除移走其余、关掉弹层（`noticesOpen=false`）、点也没了。A/B/C 是构造的三张卡；图上不画「什么会弹卡」的例子。源 `shell_nav.go:169-197,182-190`、`shell_notices.go:30-49,116-133`、`shell_notices_controller.go:66-90`。
 - 文件：`src/components/voxt/AppNotices.svelte`、双语 `src/deep/voxt-app-notices.{en,zh}.md`（各 4 节，逐节 `On the stage` 与 `Not on the stage`，写明构造例/来源）、`src/pages/voxt/ch/app-notices.mdx`（双语出处）、`src/voxt/chapters.ts` 新 roster 行（`ready:false`）、`src/voxt/numbers.ts` 加 `VOXT_NOTIFY_MAX=200`／`PEEK=2`／`SUMMARY_LINES=3`、`transcript/voxt/app-notices.md`、README draft 行。
 - 硬门（临时 `ready:true` 跑，跑完恢复 `ready:false`）：`npm run build` **114 页**（新页 `dist/voxt/ch/app-notices/index.html` 产出）；`BOOK=voxt ONLY=42 npm run transcript` **4 步无 flag**；`BOOK=voxt ONLY=42 npm run mobile` 360/390/430 **无布局断裂、无 SVG 出界**；`BOOK=voxt ONLY=42 npm run readability` 4 步 **0 mechanical**；`BOOK=voxt ONLY=42 node scripts/zh-check.mjs` all clear；`BOOK=voxt node scripts/deep-check.mjs 42` ok；自写桌面字体探针 en/zh×4 步×1440：最低 **10.142 CSS px**（en 行动标签）／**11**（zh），全步 ≥10。`transcript/README.md` 的全量再生成旧脏已还原，只手工加本章 draft 行。
 - 文本冷读（transcript only，无图像输入）：每步 R1–R5 **10/10**、非视觉项按现有标准；**R6／#4／#5 unrun**，故不报 12/12；本章 `ready:false`，视觉验收留有图像能力的人工/协调复审。
 - Ch.29 处置：保持 **`ready:false`**，限制照旧记录（R6/#4/#5 unrun；全 4 步双语 360/390/430 抽屉溢出矩阵未做）。撤回上一轮「采集脚本每张图都断言 step/counter/phase」的过头表述：`shot()` 实际只截图、断言在 `waitFor`；不再把它当作矩阵通过的证据。dev server 已 `astro dev stop`。
+
+## lane d · 2026-12-08 02:24 · Ch.42 app-notices 复审整改（状态机、圆点、涂序、中文标签、深讲对齐）
+
+- Step 2 改为一条明确的 Post 序列并据此推导：基数 198 → #199、#200（计数 200）→ #201（#197 掉出，仍 200）→ 同一个 #200 再发（它的卡文字变 `Download finished (same #200)`，仍 200）。计数 `KEPT n / 200` 与可见前 4 张卡都从同一函数 `s2Model(phase)` 产出；`AppNotices.svelte` 的 `S2_EVENTS` 是唯一序列。审计 `.bot/out/app-notices-audit.mjs` 逐相断言：p2 `KEPT 200` 且见 #199/#200、p3 见 #201、列表无 `#197 ·`、p4 见 `Download finished (same #200)`，全过。
+- Step 4 改为由条数推导的点/×/清除：`S4_COUNTS=[3,3,2,0]`，`dot = count>0`，`open = phase 1..2`；卡按最新在前为 A/B/C，× 移走最新的 A（phase2 后剩 B/C），全部清除后条数 0、`noticesOpen=false`（弹层关）、点消失（phase3）。审计逐相断言：p0 有点/3 条/未开；p1 打开仍有点、3 条 A/B/C；p2 剩 `notice B`/`notice C`、无 A、仍有点；p3 无点、`Clear all closed the popover`、`0 notifications`，全过。
+- Step 1：例子改成自洽的「Download paused + Qwen3-ASR 1.7B + Download 继续」（对 `shell_fixture_test.go:71`、`updates_github.go:65-69`），不再用完成态配警告/下载。手机旧卡底边画在主卡之下（主卡 y=126 h=150，底边 y=284/298），审计断言两张 `data-feet` 的 y ≥ 主卡底 276。桌面「卡上的部件」图例中文改走 `t(p.en,p.zh)`；审计断言 zh 出现「严重程度图标」且无 `severity icon`，手机 zh 出现「下载已暂停」且无 `Download paused`。
+- 深讲/报告对齐（EVAL「深讲与动画同对象」）：Step 4 删掉「脚本名/下载/helper 三例 + 答案卡」的表述，改为只讲点/×/清除（A/B/C）；Step 3「两张列表」改为「重启前一张列表 + 文字『3 came back』」；Step 1 的构造例改为暂停下载；Step 2 依上序重写。英文与中文深讲同步。
+- 章节整合：`docs/plan-voxt.md` 增第 42 行（含来源与表尾「全书结束」）；`src/voxt/chapters.ts` 的 `after` part 双语 blurb 追加「应用里的通知」。
+- 硬门（临时 `ready:true`，跑完恢复 `ready:false`）：build **114 页**；`BOOK=voxt ONLY=42` transcript 4 步无 flag、mobile 360/390/430 无断裂无出界、`STEP=4 LANG=zh` 无断裂、readability 4 步 0、zh-check all clear；`deep-check 42` ok；桌面字 1440 en 10.142／zh 11 px。
+- 视觉矩阵（`.bot/out/app-notices-matrix.mjs`，`.log` 末行 `ALL MATRIX CAPTURES PASSED`）：4 步 × {en 桌面, zh 桌面, zh 390} × {direct, 上一步→本步} × {机制相 p2, 终相} 共 **48 张**，每张写前断言 step、phase、终相 `phase==final`。截图在 `.bot/out/app-notices-matrix/`。
+- 仍 **`ready:false`**：R6/#4/#5 未由有图像能力者判分，深讲/动画只保证同对象与可复现证据；冷读文本 R1–R5 每步 10/10、非视觉项如上。未跑全站回归（后台 `regress.sh` 负责），dev 已 `astro dev stop`。

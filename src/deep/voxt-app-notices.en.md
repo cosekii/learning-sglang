@@ -2,7 +2,7 @@
 
 > **In one line:** A notice is one card at the foot of the sidebar: a severity icon, a title, up to three short lines, an action, and a dismiss ×; the newest card sits whole on top and up to two older cards peek under it.
 
-- A card has a severity icon (info, success, warning or error), a title, up to three summary lines (or a three-line body), an optional action button, and a × at its top right.
+- A card has a severity icon, a title, up to three summary lines (or a three-line body), an optional action button, and a × at its top right.
 - The newest card shows whole; up to two older cards show only their foot under it.
 - The stack only appears when there is at least one notice; an empty centre draws nothing.
 
@@ -11,6 +11,8 @@
 `noticeCard` draws one notification as a column: a severity icon and colour (`icons.InfoCircle` / `DangerCircle` / `DangerTriangle` / `CheckCircle`), the title in at most two lines with an ellipsis, then either the `Summary` lines (an announcement) or the `Body` in at most three lines, then an action label when the notification has a link, and a × that calls `dismissNotice` (`Voxt/shell_notices.go:51-133`). The severity codes are `info`, `warning`, `error`, `success` (`Voxt/shell_notices_view_state.go:13-32`); the view maps each to an icon and colour.
 
 `noticeStack` draws the newest card and up to `noticeLayers = 2` older cards as thin feet under it, each narrower and fainter, with a "N notifications" line and a Clear all when there is more than one (`Voxt/shell_notices.go:23-49`). With no notices the stack draws nothing (`:25-27`).
+
+The example on the stage is a paused download: a warning icon, the title `Download paused`, the model `Qwen3-ASR 1.7B`, and a `Download` action that resumes it. That matches the fixture `Download paused` with a resume action for an available release (`Voxt/shell_fixture_test.go:71`; `Voxt/updates_github.go:65-69`).
 
 ### The numbers on the stage
 
@@ -23,7 +25,7 @@
 
 ### Not on the stage
 
-The stage does not draw the tooltip on the × ("Dismiss"), the hover states, or an announcement's full Markdown body; it shows one constructed download notice. The exact icon glyphs are simplified.
+The stage does not draw the tooltip on the × ("Dismiss"), the hover states, or an announcement's full Markdown body; the paused-download card is one constructed example.
 
 ### Next
 
@@ -31,27 +33,28 @@ The centre does not keep every notice; Step 2 is the short list it keeps and wha
 
 ## Step 2 · Newest 200, the same problem once
 
-> **In one line:** The centre keeps at most 200 notices, newest first; a full list drops its oldest when another arrives, and posting a notice with the same ID replaces that card instead of adding a second.
+> **In one line:** The centre starts with 198 notices; two more make 200; a 201st drops the oldest so the count stays 200; posting the same ID again replaces that card's text instead of adding a second.
 
-- The list holds at most 200; when a 201st is posted, the oldest drops off the bottom.
-- Posting a notice whose ID already exists replaces that card and marks it unread, so a repeated problem shows once.
-- The order is newest first, so the card on top is always the most recent.
+- Start at 198. Two posts, #199 and #200, make 200.
+- A 201st post, #201, arrives and the oldest #197 drops off the bottom, so the count stays at 200.
+- Posting #200 again replaces that card's text; it does not add a second card, so the count stays 200.
 
-### The list rule
+### One sequence of posts
 
-`notify.Max = 200` bounds the centre (`Voxt/internal/notify/notify.go:34-40`). `Post` fills the ID and time, defaults the severity to info, sets `Read = false`, and replaces an existing notification with the same ID instead of appending a second (`notify.go:100-130`); the shell's `noticePosted` does the same on its snapshot so the sidebar updates at once (`Voxt/shell_notices_controller.go:51-59`). The stack renders the newest first, which is the slice order the centre keeps.
+`notify.Max = 200` bounds the centre (`Voxt/internal/notify/notify.go:34-40`). `Post` fills the ID and time, defaults the severity to info, sets `Read = false`, and replaces an existing notification with the same ID instead of appending a second (`notify.go:100-130`); the shell's `noticePosted` does the same on its snapshot so the sidebar updates at once (`Voxt/shell_notices_controller.go:51-59`). The stage plays one explicit sequence: base 198, then `#199`, `#200` (count 200), then `#201` (the oldest drops, count still 200), then the same `#200` again (its card text changes, count still 200). The counter and the visible top cards are both read from that same sequence.
 
 ### The numbers on the stage
 
 | number | value | where it comes from |
 | --- | --- | --- |
-| most kept | 200 | `Max`, `internal/notify/notify.go:34-40` |
-| on a 201st | oldest drops | `Max` cap in `Post`, `notify.go:120-130` |
-| same ID | replaces the card | `Post`/`noticePosted`, `notify.go:100-130`, `shell_notices_controller.go:51-59` |
+| base count | 198 | constructed example |
+| after `#199`, `#200` | 200 | `Max` cap, `notify.go:34-40` |
+| after `#201` | 200 (the oldest drops) | `Max` cap in `Post`, `notify.go:120-130` |
+| after `#200` again | 200 (its card replaced) | `Post`/`noticePosted`, `notify.go:100-130` |
 
 ### Not on the stage
 
-The stage does not draw the actual 200 entries; it shows a four-card window and a counter. The "unread" flag is not drawn, because the rail dot in Step 4 counts notices, not unread ones.
+The stage does not draw all 198 entries; it shows the top four cards and the counter. The "unread" flag is not drawn, because the rail dot in Step 4 counts notices, not unread ones.
 
 ### Next
 
@@ -61,7 +64,7 @@ A card lives or dies with the centre; Step 3 is which cards survive a restart.
 
 > **In one line:** Info, success and warning notices are written to the notifications document and reloaded at the next start; an error notice stays only in memory for its session and is filtered out before saving.
 
-- Before the restart there are four cards: info, success, warning and error.
+- Before the restart there are four cards in one list: info, success, warning and error.
 - On restart the first three come back; the error card does not.
 - The reason is the save filter: a notification is kept unless its severity is error.
 
@@ -79,7 +82,7 @@ A card lives or dies with the centre; Step 3 is which cards survive a restart.
 
 ### Not on the stage
 
-The stage shows a restart arrow and the two lists but not the document's JSON or the background save goroutine; the four cards are one constructed example.
+The stage shows one before-restart list and, after the restart arrow, the text "3 came back"; it does not draw the document's JSON or the background save goroutine.
 
 ### Next
 
@@ -87,17 +90,15 @@ Step 4 is the dot that tells you notices are waiting, and the two ways to clear 
 
 ## Step 4 · The dot, the × and Clear all
 
-> **In one line:** The Settings icon shows a dot while any notice exists; clicking it opens the same stack in a popover with Settings under it, × removes one and Clear all empties the rest, and a request's own result is a separate answer card.
+> **In one line:** The Settings icon shows a dot while any notice exists; clicking it opens the same stack, × removes the newest card, and Clear all removes the rest, closes the popover and the dot goes.
 
-- A dot on the Settings icon means there is at least one notice; clicking the icon opens the stack (with Settings under it), not the Settings page.
-- × removes one card and the next rises; Clear all appears when there is more than one and empties them, and the dot goes when the list is empty.
-- Things that raise a card: a script reading the history under a new name (Ch. 33), a finished download or a ready update, a stopped helper. Each card carries its own action.
+- With three notices the Settings icon shows a dot; clicking it opens the stack in a popover, and opening does not clear the dot.
+- × removes the newest card, A; B and C remain and the dot stays while the count is above zero.
+- Clear all (shown when there is more than one card) removes them all, closes the popover, and the dot goes when the list is empty.
 
-### The dot and the two ways to clear
+### The dot, the × and Clear all
 
-`railItem` gives the Settings icon a dot labelled `notices` while `state.NoticesCount > 0`, and clicking it opens `noticePopover` instead of navigating (`Voxt/shell_nav.go:169-197`); the popover is the stack plus a Settings row (`Voxt/shell_notices.go:116-133`). `dismissNotice` removes one card (`Voxt/shell_notices_controller.go:66-77`); `clearNotices` removes them all and closes the popover (`:79-90`); Clear all shows only when there is more than one card (`shell_notices.go:30-45`).
-
-A card's action comes from its link: `Restart helper`, `Restart Voxt`, `Open Speech models`, `Open Language models`, `Import`, `What's new`, `Download`, `Complete setup`, or `Open` (`Voxt/shell_notices_view_state.go:87-130`), and `cardAction` routes each (`Voxt/shell_notices_controller.go:194-224`). The history-door card for a first-seen script name is the one from Ch. 33; a finished download or update is Ch. 11; a stopped helper is Ch. 30. An answer card is a different thing: it belongs to one request and holds that request's result (Ch. 19), while a notice is app-wide and stays until it is dismissed or cleared.
+`railItem` gives the Settings icon a dot labelled `notices` while `state.NoticesCount > 0`, and clicking it opens `noticePopover` instead of navigating (`Voxt/shell_nav.go:169-197`); the popover is the stack plus a Settings row (`Voxt/shell_notices.go:116-133`). Opening the popover only sets `noticesOpen`; it does not change the count, so the dot stays. `dismissNotice` removes one card, the newest first as drawn (`Voxt/shell_notices_controller.go:66-77`); `clearNotices` removes them all, closes the popover (`a.noticesOpen = false`) and empties the list, so the dot goes (`:79-90`). Clear all shows only when there is more than one card (`shell_notices.go:30-45`).
 
 ### The numbers on the stage
 
@@ -105,11 +106,11 @@ A card's action comes from its link: `Restart helper`, `Restart Voxt`, `Open Spe
 | --- | --- | --- |
 | dot condition | at least one notice | `NoticesCount > 0`, `shell_nav.go:182-190` |
 | Clear all appears | more than one card | `len(notices) > 1`, `shell_notices.go:30-45` |
-| action labels | 9 possible | `cardActionLabelFor`, `shell_notices_view_state.go:87-130` |
+| popover after Clear all | closed | `noticesOpen = false`, `shell_notices_controller.go:79-90` |
 
 ### Not on the stage
 
-The stage does not draw the Settings page the popover's last row opens, nor every action label; it shows a settings icon with a dot, a three-card stack, and one constructed download notice with its Download action.
+The stage does not draw the Settings page the popover's last row opens, nor the tooltip on the ×; the three cards A, B, C are one constructed example.
 
 ### Next
 
