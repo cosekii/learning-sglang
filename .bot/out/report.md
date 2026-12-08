@@ -1,3 +1,20 @@
+## 2026-12-08 03:52 PST · lane k2 · ML Systems Ch.35 Step 3：sink 保留，recent window 滑动
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`29b14c44`，工作树干净。按主人要求重读 direction／review 并逐项复核修复状态：ML-68～127 的 **37 个修复提交**及后续 ML-132／135／136／137／140／141／142／144／145 的 **8 个提交**均在 HEAD 祖先中；没有可取的新 P0／P1。ML-138 只存在旧树未提交修复，按规则不搬写。故只写 **Ch.35 Step 3** 及 Step 2→3 接缝，保持 `ready:false`，不碰其他书或 `.bot/memory/`。
+- **机制与比例**：固定 `light-duoattention.md:11,27,57-67`。Attention sink 是持续获得注意力的开头 token，所以 0、1 保留；token 8 到来后，recent window 从 5、6、7 滑到 6、7、8，token 5 离开，前后都保留 `2+3=5` 个位置。两张面板是同一个 streaming head 的 before／after，不表示两类 head 各占一半；脚注明写 retrieval head 只占全部 head 的一小部分，来源未给具体比例。所有位置与计数由 `numbers.ts` 推导并加 drift guard。
+- **动画与接缝**：五相依次给出 before、after 中的 sink／旧 recent 与新到虚线 8、5 变灰且 8 进入 recent、两侧计数、chunked prefill 的下一步问题。Step 3 回答 Step 2 的「为什么保留开头 2 个 token」，末相保留 before／after 集合与驱逐结果。手机末相用每侧计数替代重复总式，不丢因果链；deep 的 Next 明写 Step 4 尚未写入。
+- **独立 reviewer**：首轮给 **12/12、23/24、1 个 deep-stage 对齐洞**：deep 错说两侧都显示完整 `2 sink + 3 recent = 5 kept`，实际 after 显示 `5 leaves · still 5 kept`。只改双语 deep 的两句后，同一 reviewer 复核 **GO、剩余 must-fix 0**。R1：「0、1 持续获得注意力所以留下；8 到来时 5 离开，head 仍保留 5 个。」动画 census **M=1、S=0、F=0、X=0**。以上是作者侧材料，不是协调 verdict。
+- **最终硬门**：`npm run build` 在最终 `ready:false` 树上通过 **114 页**。章节门临时启用 roster 后立即还原：transcript 连续两次 SHA-256 均为 `5a1d8a0d6491fbf68f255bc4be389c8119811c23076fb1ab1f83f36b5f00b0bf`，**3 步、0 flags**；Step 3 readability **0 机械问题**；deep-check **ok（3 steps）**；zh-check **all clear**；英文整章与中文 Step 3 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。`chapters.ts` 与 `transcript/README.md` 最终零 diff。
+- **逐相与 deep 证据**：最终审计 **12 entries、60 舞台状态＋8 deep 状态、`failures=[]`**，覆盖英中桌面 direct／前步入口、英中 390 direct／前步入口，以及英中 360／430 direct。逐相检查 before／after 集合、incoming 8、5 离开、计数、末相链、ARIA、文字出界／重叠、count-vs-cell ≥4 间距、颜色变量、字号、retrieval 比例和手机首屏。最低可见舞台字号 **11.0 CSS px**，最小 count/cell 间距 **5.816 CSS px**；最紧的英文 430 px controls 底边 **842.797<844**。8 组双语 drawer 均检查焦点、Escape、公式／表格／正文横溢和打开后的舞台字号。
+- **图像与边界**：`npm run shot` 生成 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-wx2l08ej/opencode/ml35-step3-final-en/step3-en.png` 与同目录 `ml35-step3-final-zh390/step3-zh390.png`；逐相图和 `report.json` 在 `ml35-step3-audit/`。本模型与 reviewer 均不能读取 PNG，未目检，不声称人类视觉通过；结论来自 pinned 来源、最终 transcript、实时 DOM、几何、机械门和 reviewer 复核。未运行真实模型／训练／GPU、全站回归、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与后续**：沿用本目录本地 `node_modules`，自起 **4848** dev server 将在本轮收尾停止，本轮审计浏览器均已关闭，其他 lane 进程未动。复看前运行 `npx astro dev --background --port 4848`，打开 `http://localhost:4848/learning-sglang/ml-sys/ch/35-duoattention/?step=3`。本提交只含 Step 3 与本报告；随后按主人指定做一个 P2，把 Step 2 的手机 count/cell 间距提高到至少 4 CSS px，并把审计阈值改为 4。
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.35 Step 3：sink 0、1 保留，recent window 从 5、6、7 滑到 6、7、8，5 离开，保留数仍为 5；脚注明写 retrieval 只占一小部分。
+独立 reviewer 修一处 deep 对齐后 GO：12/12、24/24、0 must-fix；build 114 页、transcript 双跑同 SHA，60 舞台＋8 deep 状态零失败。
+代表图 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-wx2l08ej/opencode/ml35-step3-final-zh390/step3-zh390.png`，本地 `http://localhost:4848/learning-sglang/ml-sys/ch/35-duoattention/?step=3`。本模型未目检 PNG；本章保持 `ready:false`，随后处理 Step 2 的 4 px 间距 P2。
+
+---
+
 ## 2026-12-08 02:45 PST · lane k1 · Omni-93 Chapter 6 Step 8：慢客户端与响应背压
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`b5decef4`，工作树干净。此前报告已说明 Omni-73 其余目标都有已推或未提交材料，并指定下一候选 **Omni-93**；Omni-91 是整章地图单元，不适合本轮的一步或一条接缝。只改 Chapter 6 Step 8 和 Step 7→8 接缝，避开 Ch.6 Step 5、Ch.4 Step 4、Ch.1 Steps 20／24、Ch.19 回指及其他已推未审修复。Omni-111 的 watch item 未返工，`.bot/memory/` 未动。回归仍只有无具体失败行的 `exit 13`，不另立教程 finding。

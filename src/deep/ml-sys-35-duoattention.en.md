@@ -73,6 +73,50 @@ The source uses training to assign real heads. This step uses a constructed assi
 
 ### Next
 
-This is the current last step. A later Step 3 will explain why the first tokens are called attention sinks and how they combine with a recent window; that step is not yet in the chapter.
+Step 3 keeps sinks 0 and 1 while token 8 slides the recent window from 5, 6, 7 to 6, 7, 8.
 
 Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/light-duoattention/light-duoattention.md:27,35`. The source defines retrieval heads as full-context readers and streaming heads as readers of sink and recent tokens. The eight positions and the 2 + 3 split are a constructed teaching example.
+
+## Step 3 · Sinks stay while the recent window slides
+
+**One sentence.** The streaming head keeps early sinks 0 and 1, then replaces its oldest recent position 5 with incoming token 8.
+
+### On the stage
+
+- Both panels follow the same streaming head from Step 2. They are before and after states, not a one-to-one ratio of retrieval heads to streaming heads.
+- Blue cells are sinks, orange cells are recent positions, and grey cells are not kept. The dashed orange 8 is incoming before the window updates.
+- The before panel keeps sinks 0 and 1 plus recent positions 5, 6 and 7. In phase 1, the after panel holds the same kept set and shows incoming 8. In phase 2, the recent set changes to 6, 7 and 8, while 5 turns grey and the sinks stay blue.
+- Phase 3 shows `2 sink + 3 recent = 5 kept` on the before panel and `5 leaves · still 5 kept` on the after panel, with a summary of the same update below. Phase 4 asks how chunked prefill fills these five slots. The source says retrieval heads are only a small fraction of all heads, but gives no exact fraction in this passage.
+
+### Formula and symbols
+
+$$K_q=S\cup R_q$$
+$$R_q=\{q-r+1,\ldots,q\}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $q$ | Current query position | 7 before and 8 after, in this constructed continuation |
+| $S$ | Attention-sink positions that remain readable | $\{0,1\}$ from Step 2 |
+| $r$ | Recent-window size | 3 positions from Step 2 |
+| $R_q$ | The latest $r$ positions at query $q$ | Sliding window on the stage |
+| $K_q$ | Positions retained for the streaming head at query $q$ | $S\cup R_q$ |
+
+### The numbers on the stage
+
+$$R_7=\{5,6,7\}$$
+$$R_8=\{6,7,8\}$$
+$$K_7=\{0,1,5,6,7\}$$
+$$K_8=\{0,1,6,7,8\}$$
+$$|K_7|=|K_8|=2+3=5$$
+
+Token 5 leaves the recent window when token 8 arrives. The two sinks and the three-slot window keep the retained count at five. These are constructed context positions, not measured attention scores or a performance result.
+
+### Not expanded in this deep dive
+
+The source does not give an exact retrieval-head fraction here. This step does not explain sink-score measurements, trained head assignments, short prompts where sinks and recent positions can overlap, KV-cache layouts, or the chunked-prefill implementation.
+
+### Next
+
+This is the current last step. A later Step 4 will show how chunked prefill fills the retained set and prunes the streaming head's KV; that step is not yet in the chapter.
+
+Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/light-duoattention/light-duoattention.md:11,27,57-67`. The source describes attention sinks as early tokens that keep receiving attention, and a streaming cache that keeps sinks plus recent tokens. The 7→8 transition is a constructed continuation of Step 2.

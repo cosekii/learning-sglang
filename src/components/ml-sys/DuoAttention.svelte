@@ -7,6 +7,7 @@
   import type { Deep } from '../../deep';
   import { DUO_SHORT_PROMPT_K, DUO_LONG_PROMPT_K, DUO_SHORT_TOKENS, DUO_LONG_TOKENS, DUO_SHORT_SCORE_PAIRS, DUO_LONG_SCORE_PAIRS, DUO_LENGTH_RATIO, DUO_SCORE_PAIR_RATIO } from '../../ml-sys/numbers';
   import { DUO_CONTEXT_POSITIONS, DUO_STREAM_FIRST_COUNT, DUO_STREAM_RECENT_COUNT, DUO_RETRIEVAL_READ_POSITIONS, DUO_STREAM_READ_POSITIONS, DUO_RETRIEVAL_READ_COUNT, DUO_STREAM_READ_COUNT, DUO_STREAM_SKIPPED_COUNT } from '../../ml-sys/numbers';
+  import { DUO_SINK_POSITIONS, DUO_QUERY_BEFORE, DUO_QUERY_AFTER, DUO_STEP3_POSITIONS, DUO_RECENT_BEFORE, DUO_RECENT_AFTER, DUO_STEP3_KEPT_COUNT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -38,6 +39,20 @@
     mobileFootSourceZh: '来源：light-duoattention.md 第 27、35 行 · 构造例',
     mobileFootScope: 'Context counts only · no speed or accuracy claim',
     mobileFootScopeZh: '只数上下文 token · 不推断速度或准确率',
+    phaseCount: 5, desktopH: 540, phoneH: 310,
+  }, {
+    caption: `Attention sinks are early tokens that keep receiving attention, so ${DUO_SINK_POSITIONS.join(', ')} stay. Token ${DUO_QUERY_AFTER} slides the recent window to ${DUO_RECENT_AFTER.join(', ')}.`,
+    captionZh: `attention sink 是持续获得注意力的开头 token，所以 ${DUO_SINK_POSITIONS.join('、')} 保留。token ${DUO_QUERY_AFTER} 到来后，recent window 滑到 ${DUO_RECENT_AFTER.join('、')}。`,
+    title: 'Sinks stay while the recent window slides', titleZh: 'sink 保留，recent window 向前滑',
+    mobileTitle: 'Sinks stay · recent window slides', mobileTitleZh: 'sink 保留 · recent window 滑动',
+    footSource: 'Source: sglang/light-duoattention/light-duoattention.md:11,57-67 · constructed continuation.',
+    footSourceZh: '来源：sglang/light-duoattention/light-duoattention.md 第 11、57–67 行 · 构造续例。',
+    footScope: 'Retrieval heads are a small fraction of all heads · exact share not reported.',
+    footScopeZh: 'retrieval head 只占全部 head 的一小部分 · 来源未给具体比例。',
+    mobileFootSource: 'Source: light-duoattention.md:11,57-67 · toy continuation',
+    mobileFootSourceZh: '来源：light-duoattention.md 第 11、57–67 行 · 构造续例',
+    mobileFootScope: 'Retrieval = a small fraction · exact share not reported',
+    mobileFootScopeZh: 'retrieval 只占一小部分 · 未给具体比例',
     phaseCount: 5, desktopH: 540, phoneH: 310,
   }];
   const panels = [
@@ -90,6 +105,27 @@
     { kind: 'retrieval', title: 'RETRIEVAL HEAD', titleZh: 'retrieval head', rule: 'reads the whole prompt', ruleZh: '读完整 prompt', read: DUO_RETRIEVAL_READ_POSITIONS, reveal: 1 },
     { kind: 'streaming', title: 'STREAMING HEAD', titleZh: 'streaming head', rule: 'reads first + recent tokens', ruleZh: '只读开头和最近 token', read: DUO_STREAM_READ_POSITIONS, reveal: 2 },
   ];
+  const step3Panels = [
+    { kind: 'before', query: DUO_QUERY_BEFORE },
+    { kind: 'after', query: DUO_QUERY_AFTER },
+  ];
+  const step3State = (panel: string, position: number) => {
+    if (panel === 'before') {
+      if (DUO_SINK_POSITIONS.includes(position)) return 'sink';
+      if (DUO_RECENT_BEFORE.includes(position)) return 'recent';
+      return 'skipped';
+    }
+    if (phase === 0) return 'idle';
+    if (DUO_SINK_POSITIONS.includes(position)) return 'sink';
+    if (phase === 1) {
+      if (DUO_RECENT_BEFORE.includes(position)) return 'recent';
+      if (position === DUO_QUERY_AFTER) return 'incoming';
+      return 'skipped';
+    }
+    if (DUO_RECENT_AFTER.includes(position)) return 'recent';
+    return 'skipped';
+  };
+  const step3Fill = (state: string) => state === 'sink' ? 'var(--accent)' : state === 'recent' ? 'var(--gen)' : state === 'skipped' ? 'var(--muted)' : 'var(--bg)';
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -171,7 +207,41 @@
         {/if}
         <text x={W / 2} y={phone ? 262 : 480} text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">{t('Why keep the first 2 tokens?', '为什么保留开头 2 个 token？')}</text>
       {/if}
-      <text x={W / 2} y={H - (step === 1 && !phone ? 32 : 26)} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFootSource, cur.mobileFootSourceZh) : t(cur.footSource, cur.footSourceZh)}</text>
+
+      {#if step === 2}
+        <text x={phone ? 18 : 30} y={phone ? 46 : 58} class="label">{phone ? t('sink = early tokens still read later', 'sink = 后面 query 仍读的开头 token') : t('attention sink = an early token that keeps receiving attention', 'attention sink = 持续获得注意力的开头 token')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 66 : 86} class="small">{t('recent window = the latest 3 positions', 'recent window = 最近 3 个位置')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 84 : 114} class="tiny"><tspan fill="var(--accent)">■</tspan> {t('sink', 'sink')} <tspan fill="var(--gen)">■</tspan> {t('recent', 'recent')} <tspan fill="var(--muted)">■</tspan> {t('not kept', '不保留')}</text>
+        {#each step3Panels as panel, index}
+          {@const x = phone ? 18 : 30 + index * 345}
+          {@const y = phone ? 92 + index * 80 : 140}
+          {@const cellY = y + (phone ? 34 : 82)}
+          {@const cellW = phone ? 20 : 26}
+          {@const stride = phone ? 24 : 30}
+          <rect {x} {y} width={phone ? 264 : 315} height={phone ? 74 : 250} rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x={x + 20} y={y + (phone ? 16 : 28)} class="small strong">{panel.kind === 'before' ? t(`BEFORE · query at token ${panel.query}`, `之前 · token ${panel.query} 的 query`) : t(`AFTER · query at token ${panel.query}`, `之后 · token ${panel.query} 的 query`)}</text>
+          <text x={x + 20} y={y + (phone ? 30 : 50)} class="tiny">{panel.kind === 'before' ? t(`sink ${DUO_SINK_POSITIONS.join(', ')} + latest ${DUO_STREAM_RECENT_COUNT}`, `sink ${DUO_SINK_POSITIONS.join('、')} + 最近 ${DUO_STREAM_RECENT_COUNT} 个`) : t(`${DUO_SINK_POSITIONS.join(', ')} stay · ${DUO_RECENT_BEFORE[0]} can leave`, `${DUO_SINK_POSITIONS.join('、')} 保留 · ${DUO_RECENT_BEFORE[0]} 可离开`)}</text>
+          {#each (panel.kind === 'before' ? DUO_CONTEXT_POSITIONS : DUO_STEP3_POSITIONS) as position}
+            {@const state = step3State(panel.kind, position)}
+            <rect data-step3-panel={panel.kind} data-position={position} data-step3-state={state}
+              x={x + 20 + position * stride} y={cellY} width={cellW} height={phone ? 20 : 42} rx="4"
+              fill={step3Fill(state)} fill-opacity={state === 'sink' || state === 'recent' ? 0.28 : state === 'skipped' ? 0.18 : 1}
+              stroke={state === 'sink' ? 'var(--accent)' : state === 'recent' || state === 'incoming' ? 'var(--gen)' : 'var(--line)'}
+              stroke-dasharray={state === 'incoming' ? '4 3' : undefined} style="transition: fill 300ms, stroke 300ms" />
+            <text x={x + 20 + position * stride + cellW / 2} y={cellY + (phone ? 14 : 27)} text-anchor="middle" class="celltext">{position}</text>
+          {/each}
+          <text data-step3-count={panel.kind} x={x + 20} y={y + (phone ? 70 : 154)} class="tiny strong" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
+            {panel.kind === 'before'
+              ? t(`${DUO_SINK_POSITIONS.length} sink + ${DUO_RECENT_BEFORE.length} recent = ${DUO_STEP3_KEPT_COUNT} kept`, `${DUO_SINK_POSITIONS.length} sink + ${DUO_RECENT_BEFORE.length} recent = 保留 ${DUO_STEP3_KEPT_COUNT}`)
+              : t(`${DUO_RECENT_BEFORE[0]} leaves · still ${DUO_STEP3_KEPT_COUNT} kept`, `${DUO_RECENT_BEFORE[0]} 离开 · 仍保留 ${DUO_STEP3_KEPT_COUNT}`)}
+          </text>
+        {/each}
+        {#if !phone || phase < 4}
+          <text data-step3-summary x={W / 2} y={phone ? 262 : 438} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">{phone ? t(`${DUO_SINK_POSITIONS.join(', ')} stay · ${DUO_RECENT_BEFORE[0]} out · ${DUO_STEP3_KEPT_COUNT} kept`, `${DUO_SINK_POSITIONS.join('、')} 保留 · ${DUO_RECENT_BEFORE[0]} 离开 · 保留 ${DUO_STEP3_KEPT_COUNT}`) : t(`${DUO_SINK_POSITIONS.length} sink + ${DUO_RECENT_AFTER.length} recent = ${DUO_STEP3_KEPT_COUNT} kept · token ${DUO_RECENT_BEFORE[0]} leaves`, `${DUO_SINK_POSITIONS.length} sink + ${DUO_RECENT_AFTER.length} recent = 保留 ${DUO_STEP3_KEPT_COUNT} · token ${DUO_RECENT_BEFORE[0]} 离开`)}</text>
+        {/if}
+        <text x={W / 2} y={phone ? 262 : 480} text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">{phone ? t(`How does chunked prefill fill these ${DUO_STEP3_KEPT_COUNT} slots?`, `chunked prefill 怎样填入这 ${DUO_STEP3_KEPT_COUNT} 格？`) : t(`How does chunked prefill fill these ${DUO_STEP3_KEPT_COUNT} slots without a memory spike?`, `chunked prefill 怎样填入这 ${DUO_STEP3_KEPT_COUNT} 格而不抬高显存峰值？`)}</text>
+      {/if}
+      <text x={W / 2} y={H - (step >= 1 && !phone ? 32 : 26)} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFootSource, cur.mobileFootSourceZh) : t(cur.footSource, cur.footSourceZh)}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFootScope, cur.mobileFootScopeZh) : t(cur.footScope, cur.footScopeZh)}</text>
     </svg>
   </div>

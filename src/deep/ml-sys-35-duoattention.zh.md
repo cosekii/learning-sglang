@@ -73,6 +73,50 @@ Retrieval head 读位置 0 到 7。Streaming head 读 0、1、5、6、7，跳过
 
 ### 接下来
 
-这是当前最后一步。后续第 3 步将解释为什么开头 token 叫作 attention sink，以及它们怎样和 recent window 一起使用；该步尚未写入本章。
+第 3 步保留 sink 0、1；token 8 到来后，recent window 从 5、6、7 滑到 6、7、8。
 
 来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/light-duoattention/light-duoattention.md:27,35`。来源把 retrieval head 定义为读取完整上下文，把 streaming head 定义为读取 sink 和最近 token。图上的 8 个位置与 2 + 3 的拆分是教学构造例。
+
+## 第 3 步 · sink 保留，recent window 向前滑
+
+**一句话。** Streaming head 保留开头 sink 0、1；token 8 到来后，最近窗口丢掉最旧的 5，收进 8。
+
+### 图上是什么
+
+- 两张面板都接着第 2 步的同一个 streaming head，表示更新前后，不表示 retrieval head 和 streaming head 各占一半。
+- 蓝格是 sink，橙格是 recent，灰格不保留。橙色虚线 8 表示窗口更新前的新到 token。
+- 前图保留 sink 0、1 和 recent 5、6、7。第 1 相的后图先保留同一组位置，并标出新到 8；第 2 相把 recent 改成 6、7、8，5 变灰，sink 仍是蓝色。
+- 第 3 相的前图显示 `2 sink + 3 recent = 保留 5`，后图显示 `5 离开 · 仍保留 5`，下方汇总同一次更新。第 4 相问 chunked prefill 怎样填入这 5 格。来源只说 retrieval head 占全部 head 的一小部分，这段没有给具体比例。
+
+### 公式与符号
+
+$$K_q=S\cup R_q$$
+$$R_q=\{q-r+1,\ldots,q\}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $q$ | 当前 query 的位置 | 构造续例中，前图为 7，后图为 8 |
+| $S$ | 继续可读的 attention sink 位置 | 第 2 步的 $\{0,1\}$ |
+| $r$ | recent window 的大小 | 第 2 步的 3 个位置 |
+| $R_q$ | query 为 $q$ 时最近的 $r$ 个位置 | 图上的滑动窗口 |
+| $K_q$ | query 为 $q$ 时 streaming head 保留的位置 | $S\cup R_q$ |
+
+### 代入图上的数
+
+$$R_7=\{5,6,7\}$$
+$$R_8=\{6,7,8\}$$
+$$K_7=\{0,1,5,6,7\}$$
+$$K_8=\{0,1,6,7,8\}$$
+$$|K_7|=|K_8|=2+3=5$$
+
+Token 8 到来后，token 5 离开 recent window。两个 sink 加三格最近窗口，使保留数量仍是 5。这些是构造的上下文位置，不是实测注意力分数或性能结果。
+
+### 本步不展开
+
+这段来源没有给 retrieval head 的具体比例。本步不讲 sink 分数测量、head 类型训练、sink 和 recent 重叠的短 prompt、KV cache 布局或 chunked prefill 实现。
+
+### 接下来
+
+这是当前最后一步。后续第 4 步将展示 chunked prefill 怎样填入保留集合并裁剪 streaming head 的 KV；该步尚未写入本章。
+
+来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/light-duoattention/light-duoattention.md:11,27,57-67`。来源把 attention sink 描述为持续获得注意力的开头 token，streaming cache 同时保留 sink 和 recent token。图上的 7→8 变化是第 2 步的构造续例。

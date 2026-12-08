@@ -1648,3 +1648,16 @@ export const DUO_STREAM_SKIPPED_COUNT = DUO_STREAM_SKIPPED_POSITIONS.length;
 if (DUO_RETRIEVAL_READ_COUNT !== 8 || DUO_STREAM_READ_COUNT !== 5 || DUO_STREAM_SKIPPED_COUNT !== 3 || DUO_STREAM_SKIPPED_POSITIONS.join(',') !== '2,3,4') {
   throw new Error('DuoAttention head-context arithmetic drifted');
 }
+
+// Chapter 35 Step 3: token 8 arrives; the sinks stay and the three-position recent window slides.
+export const DUO_SINK_POSITIONS = DUO_CONTEXT_POSITIONS.slice(0, DUO_STREAM_FIRST_COUNT);
+export const DUO_QUERY_BEFORE = 7;
+export const DUO_QUERY_AFTER = 8;
+export const DUO_STEP3_POSITIONS = Array.from({ length: DUO_QUERY_AFTER + 1 }, (_, position) => position);
+export const DUO_RECENT_BEFORE = DUO_CONTEXT_POSITIONS.slice(-DUO_STREAM_RECENT_COUNT);
+export const DUO_RECENT_AFTER = DUO_STEP3_POSITIONS.slice(-DUO_STREAM_RECENT_COUNT);
+export const DUO_STEP3_AFTER_SKIPPED = DUO_STEP3_POSITIONS.filter((position) => !DUO_SINK_POSITIONS.includes(position) && !DUO_RECENT_AFTER.includes(position));
+export const DUO_STEP3_KEPT_COUNT = DUO_SINK_POSITIONS.length + DUO_RECENT_AFTER.length;
+if (DUO_SINK_POSITIONS.join(',') !== '0,1' || DUO_RECENT_BEFORE.join(',') !== '5,6,7' || DUO_RECENT_AFTER.join(',') !== '6,7,8' || DUO_STEP3_AFTER_SKIPPED.join(',') !== '2,3,4,5' || DUO_STEP3_KEPT_COUNT !== 5) {
+  throw new Error('DuoAttention sink-window arithmetic drifted');
+}
