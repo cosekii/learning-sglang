@@ -25,7 +25,7 @@ Step 5 is the stream pace (`Voxt/overlay_stream.go`): `revealFrame = 33 ms`, `re
 
 Step 6 is what a session waits for. `pillLineFor` puts the note in the pill line (`Voxt/session_overlay_state.go:231-248`); only `WaitMic` shows one. The texts are “Starting the microphone…” (`WaitMic`, a pill line) and “Loading the speech model…” (`WaitModel`, the starting icon's accessibility label, no pill line) (`Voxt/internal/uitext/session.go:102-115`). `WaitMic` means the microphone has given no audio (`capture.started` not come); `WaitModel` means the speech model is starting, so the recording goes on and is sent when ready (`Voxt/internal/session/wait.go:11-19`). The 400 ms delay runs from the session start (`wait.go:58-66`; `DefaultWaitNote = 400 ms`, `session.go:373`).
 
-Step 7 is the limit note (`Voxt/session_overlay_state.go:251-269`, #3840): `limitNoteFor` checks, in order, the length limit within 60 s (with the clock left), the upload size already passed, and the upload size within 30 s, and returns the first true check. That order is the priority, not exclusivity: `Voxt/overlay_limit_test.go:28-38` sets both limits to 13:00 at 12:30 and still gets the length note. The stage shows the three checks and three labelled cases: length-only, upload passed, and both near.
+Step 7 is the limit note (`Voxt/session_overlay_state.go:251-269`, #3840): `limitNoteFor` checks, in order, the length limit within 60 s (with the clock left), the upload size already passed, and the upload size within 30 s, and returns the first true check. That order is the priority, not exclusivity: `Voxt/overlay_limit_test.go:28-38` sets both limits to 13:00 at 12:30 and still gets the length note. The stage shows the three checks and four labelled cases: length-only, upload near (12:40), upload passed (13:05), and both near (12:30).
 
 Constructed parts: the 148×48 shape is shown for a labelled single-line minimal configuration, not the default; the “Good morning” live line, the 340/200 draft, the 8–13 line counts, the 10:00 and 13:00 limits and the 9:18/12:40/13:05 positions are invented examples (values in `src/voxt/numbers.ts`). No Voxt app or model was run.
 
@@ -48,7 +48,7 @@ Source revision: `sglang-omni origin/main@3ca67c18c90233017d7f6aae9a1d6cd70e2319
 
 第 6 步是会话在等什么。`pillLineFor` 把提示放进浮窗文字行（`Voxt/session_overlay_state.go:231-248`）；只有 `WaitMic` 才显示。文字是“正在启动麦克风…”（`WaitMic`，浮窗文字行）和“正在加载语音模型…”（`WaitModel`，启动图标的读屏标签，没有文字行）（`Voxt/internal/uitext/session.go:102-115`）。`WaitMic` 是麦克风还没给音频（`capture.started` 没来）；`WaitModel` 是语音模型在启动，录音照常，好了再送（`Voxt/internal/session/wait.go:11-19`）。400 毫秒从会话开始计时（`wait.go:58-66`；`DefaultWaitNote = 400 ms`，`session.go:373`）。
 
-第 7 步是上限提醒（`Voxt/session_overlay_state.go:251-269`，#3840）：`limitNoteFor` 按顺序检查时长上限剩不到 60 秒（带剩余时钟）、上传大小已超过、上传大小剩不到 30 秒，返回第一条成立的。这个顺序是优先级，不是互斥：`Voxt/overlay_limit_test.go:28-38` 把两个上限都设成 13:00、现在 12:30，得到的仍是时长提醒。舞台画出这三条检查和三个标明的例子：只有时长、上传已超过、两个都快到。
+第 7 步是上限提醒（`Voxt/session_overlay_state.go:251-269`，#3840）：`limitNoteFor` 按顺序检查时长上限剩不到 60 秒（带剩余时钟）、上传大小已超过、上传大小剩不到 30 秒，返回第一条成立的。这个顺序是优先级，不是互斥：`Voxt/overlay_limit_test.go:28-38` 把两个上限都设成 13:00、现在 12:30，得到的仍是时长提醒。舞台画出这三条检查和四个标明的例子：只有时长、上传快到（12:40）、上传已超过（13:05）、两个都快到（12:30）。
 
 构造的部分：148×48 只用于标明的单行最小配置，不是默认；“Good morning”实时文字、340／200 的草稿、8 到 13 行的行数、10:00 和 13:00 两个上限、9:18／12:40／13:05 的位置都是编的例子（数值在 `src/voxt/numbers.ts`）。没有真的运行 Voxt app 或模型。
 

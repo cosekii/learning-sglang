@@ -35,6 +35,7 @@
     VOXT_PILL_DEMO_LENGTH_MAX_S,
     VOXT_PILL_DEMO_LENGTH_AT_S,
     VOXT_PILL_DEMO_UPLOAD_MAX_S,
+    VOXT_PILL_DEMO_UPLOAD_AT_S,
     VOXT_PILL_DEMO_UPLOAD_PAST_S,
     VOXT_PILL_DEMO_BOTH_AT_S,
     VOXT_PILL_DEMO_LINES_GROW,
@@ -88,8 +89,8 @@
     en: 'After 0.4 s from the session start: an unstarted microphone puts “Starting the microphone…” in the pill line, and the explanation says what is said now is lost. A loading model shows the starting icon instead, with no pill line, and the accessibility label says “Loading the speech model…”.',
     zh: '会话开始 0.4 秒后：麦克风还没启动时，浮窗文字行写“正在启动麦克风…”，说明文字指出现在说的话会丢。模型在加载时只显示启动图标，浮窗没有文字行，图标的读屏标签是“正在加载语音模型…”。',
   }, {
-    en: 'A priority list of three limit checks, shown only while recording: (1) the length limit within 60 s, (2) the upload size already passed, (3) the upload size within 30 s. The first true check becomes the pill note. Case A has a 10:00 length limit and no upload limit; in its last minute check 1 stays true and the note counts down 0:42, 0:41, 0:40. Case C has only a 13:00 upload limit at 13:05, so check 2 is true and the note says it is over and sent in pieces. Case B sets both limits to 13:00 at 12:30, so check 1 (0:30 left) and check 3 are both true and check 1 wins.',
-    zh: '三条上限检查的优先级列表，只在录音时出现：(1) 时长上限剩不到 60 秒，(2) 上传大小已超过，(3) 上传大小剩不到 30 秒。第一条成立的成为浮窗提示。例子 A 是 10:00 时长上限、没有上传上限；最后 60 秒里第 1 条一直成立，提示倒数 0:42、0:41、0:40。例子 C 只有 13:00 上传上限、现在 13:05，所以第 2 条成立，提示说已超出、分段发送。例子 B 把两个上限都设成 13:00、现在 12:30，第 1 条（还剩 0:30）和第 3 条都成立，第 1 条胜出。',
+    en: 'A priority list of three limit checks, shown only while recording: (1) the length limit within 60 s, (2) the upload size already passed, (3) the upload size within 30 s. The first true check becomes the pill note. Case A has a 10:00 length limit and no upload limit; in its last minute check 1 stays true and the note counts down 0:42, 0:41, 0:40. Case B has only a 13:00 upload limit at 12:40, so only check 3 is true and the note says the sound goes in pieces soon. Case C has only a 13:00 upload limit at 13:05, so check 2 is true and check 3 is skipped, and the note says it is over and sent in pieces. Case D sets both limits to 13:00 at 12:30, so check 1 (0:30 left) and check 3 are both true and check 1 wins.',
+    zh: '三条上限检查的优先级列表，只在录音时出现：(1) 时长上限剩不到 60 秒，(2) 上传大小已超过，(3) 上传大小剩不到 30 秒。第一条成立的成为浮窗提示。例子 A 是 10:00 时长上限、没有上传上限；最后 60 秒里第 1 条一直成立，提示倒数 0:42、0:41、0:40。例子 B 只有 13:00 上传上限、现在 12:40，只有第 3 条成立，提示说声音快要分段。例子 C 只有 13:00 上传上限、现在 13:05，第 2 条成立、第 3 条被跳过，提示说已超出、分段发送。例子 D 把两个上限都设成 13:00、现在 12:30，第 1 条（还剩 0:30）和第 3 条都成立，第 1 条胜出。',
   }];
 
   let step = $state(0);
@@ -108,7 +109,7 @@
   const cur = $derived(stepCaptions[step]);
   const W = $derived(phone ? 300 : 720);
   const H = $derived((phone ? [560, 500, 610, 410, 560, 540, 620] : [430, 440, 480, 430, 480, 470, 390])[step]);
-  const PHASE_COUNTS = [5, 4, 4, 5, 4, 3, 5];
+  const PHASE_COUNTS = [5, 4, 4, 5, 4, 3, 6];
   const PHASE_MS = 1100;
   const REST_MS = 2400;
   let phase = $state(0);
@@ -157,8 +158,9 @@
   const phoneBarW = (v: number) => (v / VOXT_PILL_DEMO_WRITTEN) * 120;
 
   const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  // Step 7 phases: (A) length-only countdown 0:42/0:41/0:40, (C) upload passed,
-  // (B) both limits near at 13:00, where check 1 beats check 3.
+  // Step 7 phases: (A) length-only countdown 0:42/0:41/0:40; (B) upload-only near
+  // at 12:40, only check 3 true; (C) upload-only over at 13:05, check 2 wins;
+  // (D) both limits near at 13:00, where check 1 beats check 3.
 
   // limitNoteFor is a switch, not exclusivity: show the first true check.
   const limitRulesTrue = (maxLen: number, upload: number, elapsed: number) => {
@@ -172,8 +174,10 @@
     phase <= 2
       ? { key: 'A', maxLen: VOXT_PILL_DEMO_LENGTH_MAX_S, upload: 0, elapsed: VOXT_PILL_DEMO_LENGTH_AT_S + phase }
       : phase === 3
-        ? { key: 'C', maxLen: 0, upload: VOXT_PILL_DEMO_UPLOAD_MAX_S, elapsed: VOXT_PILL_DEMO_UPLOAD_PAST_S }
-        : { key: 'B', maxLen: VOXT_PILL_DEMO_UPLOAD_MAX_S, upload: VOXT_PILL_DEMO_UPLOAD_MAX_S, elapsed: VOXT_PILL_DEMO_BOTH_AT_S },
+        ? { key: 'B', maxLen: 0, upload: VOXT_PILL_DEMO_UPLOAD_MAX_S, elapsed: VOXT_PILL_DEMO_UPLOAD_AT_S }
+        : phase === 4
+          ? { key: 'C', maxLen: 0, upload: VOXT_PILL_DEMO_UPLOAD_MAX_S, elapsed: VOXT_PILL_DEMO_UPLOAD_PAST_S }
+          : { key: 'D', maxLen: VOXT_PILL_DEMO_UPLOAD_MAX_S, upload: VOXT_PILL_DEMO_UPLOAD_MAX_S, elapsed: VOXT_PILL_DEMO_BOTH_AT_S },
   );
   const limitTrue = $derived(limitRulesTrue(limitCase.maxLen, limitCase.upload, limitCase.elapsed));
   const limitMatched = $derived(limitTrue.length ? limitTrue[0] : -1);
@@ -193,11 +197,13 @@
           : t('no note', '无提示'),
   );
   const limitExplain = $derived(
-    limitCase.key === 'B'
+    limitCase.key === 'D'
       ? t('check 3 is also true; check 1 comes first', '第 3 条也成立；第 1 条排在前')
       : limitCase.key === 'C'
-        ? t('no length limit, so check 2 is the first match', '没有时长上限，所以第 2 条先命中')
-        : t('check 1 is true; no upload limit, so 2 and 3 are false', '第 1 条成立；没有上传上限，第 2、3 条不成立'),
+        ? t('no length limit; upload passed, so check 2 wins', '没有时长上限；上传已超过，第 2 条命中')
+        : limitCase.key === 'B'
+          ? t('no length limit; 20 s to the upload limit, so check 3 wins', '没有时长上限；离上传上限还有 20 秒，第 3 条命中')
+          : t('check 1 is true; no upload limit, so 2 and 3 are false', '第 1 条成立；没有上传上限，第 2、3 条不成立'),
   );
 </script>
 

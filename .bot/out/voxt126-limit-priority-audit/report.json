@@ -2,46 +2,406 @@
   "failures": [],
   "rows": [
     {
-      "view": "en-desktop",
-      "notes": [
-        "length · stops in 0:42",
-        "length · stops in 0:41",
-        "length · stops in 0:40",
-        "upload · over · sent in pieces",
-        "length · stops in 0:30"
-      ],
-      "phases": [
-        "0",
-        "1",
-        "2",
-        "3",
-        "4"
-      ],
-      "caseB": true,
-      "also": true,
-      "matched": true,
-      "minFont": 11
+      "name": "en-desktop-direct",
+      "minFont": 13.901,
+      "seen": {
+        "A": true,
+        "B": true,
+        "C": true,
+        "D": true
+      },
+      "sampleCount": 50,
+      "negativeControl": {
+        "realMissing": false,
+        "controlCatch": true
+      },
+      "mechanismPair": [
+        {
+          "at": 1,
+          "phase": "0",
+          "note": "length · stops in 0:42",
+          "params": "length 10:00 · upload none · now 9:18",
+          "matchedLabel": "1 · length ≤ 60 s left",
+          "texts": [
+            "LIMIT NOTES · FIRST MATCH WINS",
+            "three checks in order · only while recording",
+            "1 · length ≤ 60 s left",
+            "matched · shown",
+            "2 · upload passed",
+            "not true",
+            "3 · upload ≤ 30 s left",
+            "not true",
+            "NOW · CASE A",
+            "length 10:00 · upload none · now 9:18",
+            "length · stops in 0:42",
+            "check 1 is true; no upload limit, so 2 and 3 are false",
+            "a note shows only while recording; it clears when recording stops",
+            "NEXT · NOTICING A MEETING",
+            "Source: session_overlay_state.go (limitNoteFor, switch order); overlay_limit_test.go (both 13:00 → length note).",
+            "loops"
+          ]
+        },
+        {
+          "at": 754,
+          "phase": "1",
+          "note": "length · stops in 0:41",
+          "params": "length 10:00 · upload none · now 9:19",
+          "matchedLabel": "1 · length ≤ 60 s left",
+          "texts": [
+            "LIMIT NOTES · FIRST MATCH WINS",
+            "three checks in order · only while recording",
+            "1 · length ≤ 60 s left",
+            "matched · shown",
+            "2 · upload passed",
+            "not true",
+            "3 · upload ≤ 30 s left",
+            "not true",
+            "NOW · CASE A",
+            "length 10:00 · upload none · now 9:19",
+            "length · stops in 0:41",
+            "check 1 is true; no upload limit, so 2 and 3 are false",
+            "a note shows only while recording; it clears when recording stops",
+            "NEXT · NOTICING A MEETING",
+            "Source: session_overlay_state.go (limitNoteFor, switch order); overlay_limit_test.go (both 13:00 → length note).",
+            "loops"
+          ]
+        }
+      ]
     },
     {
-      "view": "zh-390",
-      "notes": [
-        "时长 · 剩 0:42 停",
-        "时长 · 剩 0:41 停",
-        "时长 · 剩 0:40 停",
-        "上传 · 超出 · 分段发送",
-        "时长 · 剩 0:30 停"
-      ],
-      "phases": [
-        "0",
-        "1",
-        "2",
-        "3",
-        "4"
-      ],
-      "caseB": true,
-      "also": true,
-      "matched": true,
-      "minFont": 11
+      "name": "en-desktop-previous",
+      "minFont": 13.901,
+      "seen": {
+        "A": true,
+        "B": true,
+        "C": true,
+        "D": true
+      },
+      "sampleCount": 50,
+      "negativeControl": {
+        "realMissing": false,
+        "controlCatch": true
+      },
+      "mechanismPair": [
+        {
+          "at": 1,
+          "phase": "0",
+          "note": "length · stops in 0:42",
+          "params": "length 10:00 · upload none · now 9:18",
+          "matchedLabel": "1 · length ≤ 60 s left",
+          "texts": [
+            "LIMIT NOTES · FIRST MATCH WINS",
+            "three checks in order · only while recording",
+            "1 · length ≤ 60 s left",
+            "matched · shown",
+            "2 · upload passed",
+            "not true",
+            "3 · upload ≤ 30 s left",
+            "not true",
+            "NOW · CASE A",
+            "length 10:00 · upload none · now 9:18",
+            "length · stops in 0:42",
+            "check 1 is true; no upload limit, so 2 and 3 are false",
+            "a note shows only while recording; it clears when recording stops",
+            "NEXT · NOTICING A MEETING",
+            "Source: session_overlay_state.go (limitNoteFor, switch order); overlay_limit_test.go (both 13:00 → length note).",
+            "loops"
+          ]
+        },
+        {
+          "at": 743,
+          "phase": "1",
+          "note": "length · stops in 0:41",
+          "params": "length 10:00 · upload none · now 9:19",
+          "matchedLabel": "1 · length ≤ 60 s left",
+          "texts": [
+            "LIMIT NOTES · FIRST MATCH WINS",
+            "three checks in order · only while recording",
+            "1 · length ≤ 60 s left",
+            "matched · shown",
+            "2 · upload passed",
+            "not true",
+            "3 · upload ≤ 30 s left",
+            "not true",
+            "NOW · CASE A",
+            "length 10:00 · upload none · now 9:19",
+            "length · stops in 0:41",
+            "check 1 is true; no upload limit, so 2 and 3 are false",
+            "a note shows only while recording; it clears when recording stops",
+            "NEXT · NOTICING A MEETING",
+            "Source: session_overlay_state.go (limitNoteFor, switch order); overlay_limit_test.go (both 13:00 → length note).",
+            "loops"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zh-desktop-direct",
+      "minFont": 14.547,
+      "seen": {
+        "A": true,
+        "B": true,
+        "C": true,
+        "D": true
+      },
+      "sampleCount": 50,
+      "negativeControl": {
+        "realMissing": false,
+        "controlCatch": true
+      },
+      "mechanismPair": [
+        {
+          "at": 1,
+          "phase": "0",
+          "note": "时长 · 剩 0:42 停",
+          "params": "时长 10:00 · 无上传 · 现在 9:18",
+          "matchedLabel": "1 · 时长剩 ≤ 60 秒",
+          "texts": [
+            "上限提醒 · 从上往下第一条命中",
+            "三条检查按顺序 · 只在录音时",
+            "1 · 时长剩 ≤ 60 秒",
+            "命中 · 显示",
+            "2 · 上传已超过",
+            "不成立",
+            "3 · 上传剩 ≤ 30 秒",
+            "不成立",
+            "现在 · 例子 A",
+            "时长 10:00 · 无上传 · 现在 9:18",
+            "时长 · 剩 0:42 停",
+            "第 1 条成立；没有上传上限，第 2、3 条不成立",
+            "只在录音时显示；停止录音就清空",
+            "下一页 · 发现会议",
+            "出处：session_overlay_state.go（limitNoteFor，switch 顺序）；overlay_limit_test.go（两个 13:00 → 时长提醒）。",
+            "循环"
+          ]
+        },
+        {
+          "at": 712,
+          "phase": "1",
+          "note": "时长 · 剩 0:41 停",
+          "params": "时长 10:00 · 无上传 · 现在 9:19",
+          "matchedLabel": "1 · 时长剩 ≤ 60 秒",
+          "texts": [
+            "上限提醒 · 从上往下第一条命中",
+            "三条检查按顺序 · 只在录音时",
+            "1 · 时长剩 ≤ 60 秒",
+            "命中 · 显示",
+            "2 · 上传已超过",
+            "不成立",
+            "3 · 上传剩 ≤ 30 秒",
+            "不成立",
+            "现在 · 例子 A",
+            "时长 10:00 · 无上传 · 现在 9:19",
+            "时长 · 剩 0:41 停",
+            "第 1 条成立；没有上传上限，第 2、3 条不成立",
+            "只在录音时显示；停止录音就清空",
+            "下一页 · 发现会议",
+            "出处：session_overlay_state.go（limitNoteFor，switch 顺序）；overlay_limit_test.go（两个 13:00 → 时长提醒）。",
+            "循环"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zh-desktop-previous",
+      "minFont": 14.547,
+      "seen": {
+        "A": true,
+        "B": true,
+        "C": true,
+        "D": true
+      },
+      "sampleCount": 50,
+      "negativeControl": {
+        "realMissing": false,
+        "controlCatch": true
+      },
+      "mechanismPair": [
+        {
+          "at": 1,
+          "phase": "0",
+          "note": "时长 · 剩 0:42 停",
+          "params": "时长 10:00 · 无上传 · 现在 9:18",
+          "matchedLabel": "1 · 时长剩 ≤ 60 秒",
+          "texts": [
+            "上限提醒 · 从上往下第一条命中",
+            "三条检查按顺序 · 只在录音时",
+            "1 · 时长剩 ≤ 60 秒",
+            "命中 · 显示",
+            "2 · 上传已超过",
+            "不成立",
+            "3 · 上传剩 ≤ 30 秒",
+            "不成立",
+            "现在 · 例子 A",
+            "时长 10:00 · 无上传 · 现在 9:18",
+            "时长 · 剩 0:42 停",
+            "第 1 条成立；没有上传上限，第 2、3 条不成立",
+            "只在录音时显示；停止录音就清空",
+            "下一页 · 发现会议",
+            "出处：session_overlay_state.go（limitNoteFor，switch 顺序）；overlay_limit_test.go（两个 13:00 → 时长提醒）。",
+            "循环"
+          ]
+        },
+        {
+          "at": 769,
+          "phase": "1",
+          "note": "时长 · 剩 0:41 停",
+          "params": "时长 10:00 · 无上传 · 现在 9:19",
+          "matchedLabel": "1 · 时长剩 ≤ 60 秒",
+          "texts": [
+            "上限提醒 · 从上往下第一条命中",
+            "三条检查按顺序 · 只在录音时",
+            "1 · 时长剩 ≤ 60 秒",
+            "命中 · 显示",
+            "2 · 上传已超过",
+            "不成立",
+            "3 · 上传剩 ≤ 30 秒",
+            "不成立",
+            "现在 · 例子 A",
+            "时长 10:00 · 无上传 · 现在 9:19",
+            "时长 · 剩 0:41 停",
+            "第 1 条成立；没有上传上限，第 2、3 条不成立",
+            "只在录音时显示；停止录音就清空",
+            "下一页 · 发现会议",
+            "出处：session_overlay_state.go（limitNoteFor，switch 顺序）；overlay_limit_test.go（两个 13:00 → 时长提醒）。",
+            "循环"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zh-390-direct",
+      "minFont": 11.76,
+      "seen": {
+        "A": true,
+        "B": true,
+        "C": true,
+        "D": true
+      },
+      "sampleCount": 50,
+      "negativeControl": {
+        "realMissing": false,
+        "controlCatch": true
+      },
+      "mechanismPair": [
+        {
+          "at": 3,
+          "phase": "0",
+          "note": "时长 · 剩 0:42 停",
+          "params": "时长 10:00 · 无上传 · 现在 9:18",
+          "matchedLabel": "1 · 时长剩 ≤ 60 秒",
+          "texts": [
+            "上限提醒 · 从上往下第一条命中",
+            "三条检查按顺序 · 只在录音时",
+            "1 · 时长剩 ≤ 60 秒",
+            "命中 · 显示",
+            "2 · 上传已超过",
+            "不成立",
+            "3 · 上传剩 ≤ 30 秒",
+            "不成立",
+            "现在 · 例子 A",
+            "时长 10:00 · 无上传 · 现在 9:18",
+            "时长 · 剩 0:42 停",
+            "第 1 条成立；没有上传上限，第 2、3 条不成立",
+            "只在录音时",
+            "下一页 · 发现会议",
+            "出处：limitNoteFor（switch 顺序）；overlay_limit_test.go。",
+            "循环"
+          ]
+        },
+        {
+          "at": 690,
+          "phase": "1",
+          "note": "时长 · 剩 0:41 停",
+          "params": "时长 10:00 · 无上传 · 现在 9:19",
+          "matchedLabel": "1 · 时长剩 ≤ 60 秒",
+          "texts": [
+            "上限提醒 · 从上往下第一条命中",
+            "三条检查按顺序 · 只在录音时",
+            "1 · 时长剩 ≤ 60 秒",
+            "命中 · 显示",
+            "2 · 上传已超过",
+            "不成立",
+            "3 · 上传剩 ≤ 30 秒",
+            "不成立",
+            "现在 · 例子 A",
+            "时长 10:00 · 无上传 · 现在 9:19",
+            "时长 · 剩 0:41 停",
+            "第 1 条成立；没有上传上限，第 2、3 条不成立",
+            "只在录音时",
+            "下一页 · 发现会议",
+            "出处：limitNoteFor（switch 顺序）；overlay_limit_test.go。",
+            "循环"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zh-390-previous",
+      "minFont": 11.76,
+      "seen": {
+        "A": true,
+        "B": true,
+        "C": true,
+        "D": true
+      },
+      "sampleCount": 50,
+      "negativeControl": {
+        "realMissing": false,
+        "controlCatch": true
+      },
+      "mechanismPair": [
+        {
+          "at": 1,
+          "phase": "0",
+          "note": "时长 · 剩 0:42 停",
+          "params": "时长 10:00 · 无上传 · 现在 9:18",
+          "matchedLabel": "1 · 时长剩 ≤ 60 秒",
+          "texts": [
+            "上限提醒 · 从上往下第一条命中",
+            "三条检查按顺序 · 只在录音时",
+            "1 · 时长剩 ≤ 60 秒",
+            "命中 · 显示",
+            "2 · 上传已超过",
+            "不成立",
+            "3 · 上传剩 ≤ 30 秒",
+            "不成立",
+            "现在 · 例子 A",
+            "时长 10:00 · 无上传 · 现在 9:18",
+            "时长 · 剩 0:42 停",
+            "第 1 条成立；没有上传上限，第 2、3 条不成立",
+            "只在录音时",
+            "下一页 · 发现会议",
+            "出处：limitNoteFor（switch 顺序）；overlay_limit_test.go。",
+            "循环"
+          ]
+        },
+        {
+          "at": 671,
+          "phase": "1",
+          "note": "时长 · 剩 0:41 停",
+          "params": "时长 10:00 · 无上传 · 现在 9:19",
+          "matchedLabel": "1 · 时长剩 ≤ 60 秒",
+          "texts": [
+            "上限提醒 · 从上往下第一条命中",
+            "三条检查按顺序 · 只在录音时",
+            "1 · 时长剩 ≤ 60 秒",
+            "命中 · 显示",
+            "2 · 上传已超过",
+            "不成立",
+            "3 · 上传剩 ≤ 30 秒",
+            "不成立",
+            "现在 · 例子 A",
+            "时长 10:00 · 无上传 · 现在 9:19",
+            "时长 · 剩 0:41 停",
+            "第 1 条成立；没有上传上限，第 2、3 条不成立",
+            "只在录音时",
+            "下一页 · 发现会议",
+            "出处：limitNoteFor（switch 顺序）；overlay_limit_test.go。",
+            "循环"
+          ]
+        }
+      ]
     }
   ]
 }
