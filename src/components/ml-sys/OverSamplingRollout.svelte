@@ -35,13 +35,13 @@
     mobileFoot: 'No failures · late success is separate.', mobileFootZh: '主例无失败 · 晚到例独立。',
     phaseCount: 6, desktopH: 700, phoneH: 800,
   }, {
-    caption: 'At the next poll, the monitor cancels E and F. `abort_all=True` also stops unrelated engine work.',
-    captionZh: '下一次轮询时，监控取消 E 和 F。abort_all=True 还会停止无关的 engine 工作。',
-    title: 'Cancel tasks, then abort the engine', titleZh: '取消 task，再中止 engine 工作',
-    mobileTitle: 'E, F cancelled · engine-wide abort', mobileTitleZh: 'E、F 取消 · engine 全量中止',
-    foot: 'Pinned scope · abort_all is engine-wide · tool cleanup not shown.', footZh: '固定源码范围 · abort_all 影响整个 engine · 未画 tool 清理。',
-    mobileFoot: 'Engine-wide abort · tool cleanup not shown.', mobileFootZh: 'engine 全量中止 · 未画 tool 清理。',
-    phaseCount: 5, desktopH: 590, phoneH: 820,
+    caption: 'At the next poll, the monitor requests cancellation for E and F. `abort_all=True` also stops unrelated engine work.',
+    captionZh: '下一次轮询时，监控请求取消 E 和 F。abort_all=True 还会停止无关的 engine 工作。',
+    title: 'Request cancellation, then gather results', titleZh: '请求取消，再收集结果',
+    mobileTitle: 'requested → padding → gathered', mobileTitleZh: '请求取消 → padding → gather',
+    foot: 'cancel() requests cancellation · abort_all is engine-wide · tool cleanup not shown.', footZh: 'cancel() 只请求取消 · abort_all 影响整个 engine · 未画 tool 清理。',
+    mobileFoot: 'cancel() = request only · engine-wide abort.', mobileFootZh: 'cancel() 只请求取消 · engine 全量中止。',
+    phaseCount: 7, desktopH: 590, phoneH: 210,
   }, {
     caption: 'Gather restores request order. Padding keeps six rows, with zero attention and loss masks.',
     captionZh: 'gather 按请求原顺序收集结果。padding 保留 6 行，两种 mask 都是 0。',
@@ -207,43 +207,71 @@
         </g>
       {/if}
       {#if step === 3}
+        {#if phone}
+          <text x="18" y="50" class="label">4.1 s · count 4 / 4</text>
+          <text x="18" y="66" class="tiny">{t('gather = collect every result', 'gather = 收齐每个结果')}</text>
+          <text x="18" y="84" class="tiny">{phase >= 1 ? t('monitor · awake at 4.1 s', '监控 · 4.1 秒醒来') : t('monitor · sleeping', '监控 · 等待轮询')}</text>
+          <text x="18" y="100" class="mono">1 · task.cancel() · 2 · abort_request()</text>
+          {#each [{ id: 'E', at: 1 }, { id: 'F', at: 2 }] as item, i}
+            {@const requested = phase >= item.at}
+            {@const padded = phase >= item.at + 3}
+            {@const y = 108 + i * 20}
+            <rect data-cancel-card={item.id} x="12" {y} width="276" height="18" rx="4" fill={padded ? 'var(--bg)' : requested ? 'var(--gen-soft)' : 'var(--panel)'} stroke={padded ? 'var(--muted)' : requested ? 'var(--gen)' : 'var(--line)'} />
+            <text x="18" y={y + 14} class="tiny strong">task {item.id}</text>
+            <text data-cancel-status={item.id} x="70" y={y + 14} class="tiny">{padded ? 'padding' : requested ? t('cancel requested', '已请求取消') : t('running', '运行中')}</text>
+            <text data-cancel-detail={item.id} x="170" y={y + 14} class="tiny">{padded ? 'catch CancelledError' : requested ? t('not done yet', '尚未完成') : t('unfinished', '尚未完成')}</text>
+          {/each}
+          <rect x="12" y="148" width="276" height="18" rx="4" fill={phase >= 3 ? 'var(--bg)' : 'var(--panel)'} stroke={phase >= 3 ? 'var(--eos)' : 'var(--line)'} />
+          <text x="18" y="162" class="tiny strong">engine X</text>
+          <text data-cancel-status="X" x="76" y="162" class="tiny">{phase >= 3 ? t('aborted', '已中止') : t('running', '运行中')}</text>
+          <text x="130" y="162" class="tiny">{phase >= 3 ? t('unrelated · abort_all=True', '无关请求 · abort_all=True') : t('unrelated request', '无关请求')}</text>
+          <g opacity={phase >= 6 ? 1 : 0} class="reveal">
+            <text data-gather-complete="true" x={W / 2} y="184" text-anchor="middle" class="result">gather completed · {T.realRows} real + {T.paddingRows} padding</text>
+            <text x={W / 2} y="202" text-anchor="middle" class="tiny strong">{t(`Next: inspect the ${T.requestIds.length} gathered rows.`, `下一步：检查 gather 收集的 ${T.requestIds.length} 行。`)}</text>
+          </g>
+        {:else}
         <text x={phone ? 18 : 30} y={phone ? 52 : 58} class="label">{phone ? t('4.1 s · count 4 / 4', '4.1 秒 · 计数 4 / 4') : t(`4.1 s · count 4 / 4 · abort = stop unfinished generation`, `4.1 秒 · 计数 4 / 4 · abort = 停止未完成的生成`)}</text>
         {#if phone}<text x="18" y="76" class="tiny">{t('abort = stop unfinished generation', 'abort = 停止未完成的生成')}</text>{/if}
+        <text x={phone ? 18 : 30} y={phone ? 92 : 82} class="tiny">{t('gather = collect every task result', 'gather = 收齐每个 task 的结果')}</text>
         <rect x={phone ? 20 : 30} y={phone ? 100 : 110} width={phone ? 260 : 190} height={phone ? 100 : 160} rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
         <rect x={phone ? 34 : 44} y={phone ? 114 : 124} width="13" height="13" rx="3" fill="var(--gen-soft)" stroke="var(--gen)" />
         <text x={phone ? 55 : 65} y={phone ? 130 : 140} class="small strong">monitor</text>
         <text x={phone ? 34 : 44} y={phone ? 158 : 170} class="tiny">{phase >= 1 ? t('awake at 4.1 s', '4.1 秒醒来') : t('sleeping', '等待轮询')}</text>
         <text x={phone ? 34 : 44} y={phone ? 184 : 204} class="tiny">1 · task.cancel()</text>
         {#if !phone}<text x="44" y="234" class="tiny">2 · abort_request()</text>{/if}
-        {#each [{ id: 'E', at: 2 }, { id: 'F', at: 3 }] as item, i}
-          {@const cancelled = phase >= item.at}
+        {#each [{ id: 'E', at: 1 }, { id: 'F', at: 2 }] as item, i}
+          {@const requested = phase >= item.at}
+          {@const padded = phase >= item.at + 3}
           {@const x = phone ? 20 : 270}
           {@const y = phone ? 230 + i * 90 : 110 + i * 110}
-          <rect {x} {y} width={phone ? 260 : 190} height={phone ? 70 : 86} rx="9" fill={cancelled ? 'var(--bg)' : 'var(--panel)'} stroke={cancelled ? 'var(--eos)' : 'var(--line)'} stroke-dasharray={cancelled ? '5 3' : '0'} />
-          {#if cancelled}<rect x={x + 14} y={y + 14} width="13" height="13" rx="3" fill="var(--bg)" stroke="var(--eos)" stroke-dasharray="3 2" />{/if}
-          <text x={x + (cancelled ? 35 : 14)} y={y + 28} class="small strong">task {item.id}</text>
-          <text data-cancel-status={item.id} x={x + (phone ? 246 : 176)} y={y + 28} text-anchor="end" class="tiny">{cancelled ? t('cancelled', '已取消') : t('running', '运行中')}</text>
-          <text x={x + 14} y={y + (phone ? 54 : 62)} class="tiny">{cancelled ? 'task.cancel()' : t('unfinished', '尚未完成')}</text>
+          <rect data-cancel-card={item.id} {x} {y} width={phone ? 260 : 190} height={phone ? 70 : 86} rx="9" fill={padded ? 'var(--bg)' : requested ? 'var(--gen-soft)' : 'var(--panel)'} stroke={padded ? 'var(--muted)' : requested ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={requested ? '5 3' : '0'} />
+          {#if requested}<rect x={x + 14} y={y + 14} width="13" height="13" rx="3" fill={padded ? 'var(--bg)' : 'var(--gen-soft)'} stroke={padded ? 'var(--muted)' : 'var(--gen)'} stroke-dasharray="3 2" />{/if}
+          <text x={x + (requested ? 35 : 14)} y={y + 28} class="small strong">task {item.id}</text>
+          <text data-cancel-status={item.id} x={x + (phone ? 246 : 176)} y={y + 28} text-anchor="end" class="tiny">{padded ? 'padding' : requested ? t('cancel requested', '已请求取消') : t('running', '运行中')}</text>
+          <text data-cancel-detail={item.id} x={x + 14} y={y + (phone ? 54 : 62)} class="tiny">{padded ? 'catch CancelledError' : requested ? t('task.cancel() · not done yet', 'task.cancel() · 尚未完成') : t('unfinished', '尚未完成')}</text>
         {/each}
-        <rect x={phone ? 20 : 510} y={phone ? 430 : 110} width={phone ? 260 : 180} height={phone ? 170 : 250} rx="11" fill={phase >= 4 ? 'var(--bg)' : 'var(--panel)'} stroke={phase >= 4 ? 'var(--eos)' : 'var(--line)'} />
+        <rect x={phone ? 20 : 510} y={phone ? 430 : 110} width={phone ? 260 : 180} height={phone ? 170 : 250} rx="11" fill={phase >= 3 ? 'var(--bg)' : 'var(--panel)'} stroke={phase >= 3 ? 'var(--eos)' : 'var(--line)'} />
         <text x={phone ? 34 : 524} y={phone ? 460 : 140} class="small strong">engine</text>
-        <text x={phone ? 34 : 524} y={phone ? 486 : 168} class="tiny">{phase >= 4 ? 'abort_all = True' : t('shared by other work', '还有其他工作')}</text>
-        <rect x={phone ? 34 : 524} y={phone ? 506 : 194} width={phone ? 232 : 152} height="62" rx="7" fill="var(--bg)" stroke={phase >= 4 ? 'var(--eos)' : 'var(--line)'} />
+        <text x={phone ? 34 : 524} y={phone ? 486 : 168} class="tiny">{phase >= 3 ? 'abort_all = True' : t('shared by other work', '还有其他工作')}</text>
+        <rect x={phone ? 34 : 524} y={phone ? 506 : 194} width={phone ? 232 : 152} height="62" rx="7" fill="var(--bg)" stroke={phase >= 3 ? 'var(--eos)' : 'var(--line)'} />
         <text x={phone ? 46 : 536} y={phone ? 532 : 220} class="small strong">X</text>
-        <text data-cancel-status="X" x={phone ? 254 : 664} y={phone ? 532 : 220} text-anchor="end" class="tiny">{phase >= 4 ? t('aborted', '已中止') : t('running', '运行中')}</text>
+        <text data-cancel-status="X" x={phone ? 254 : 664} y={phone ? 532 : 220} text-anchor="end" class="tiny">{phase >= 3 ? t('aborted', '已中止') : t('running', '运行中')}</text>
         <text x={phone ? 46 : 536} y={phone ? 554 : 244} class="tiny">{t('unrelated request', '无关请求')}</text>
-        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
-          <text x={W / 2} y={phone ? 650 : 430} text-anchor="middle" class="result">{phone ? '2 cancelled + abort_all' : '2 tasks cancelled + engine-wide abort'}</text>
-          <text x={W / 2} y={phone ? 690 : 470} text-anchor="middle" class="small">{t('X shows why abort_all is broader than this batch.', 'X 说明 abort_all 的范围超出本批请求。')}</text>
-          <text x={W / 2} y={phone ? 754 : 536} text-anchor="middle" class="small strong">{t('Next: how do six slots survive two cancellations?', '下一步：取消两个请求后，6 个位置怎样保留？')}</text>
+        <g opacity={phase >= 6 ? 1 : 0} class="reveal">
+          <text data-gather-complete="true" x={W / 2} y={phone ? 650 : 430} text-anchor="middle" class="result">gather completed · {T.realRows} real + {T.paddingRows} padding</text>
+          <text x={W / 2} y={phone ? 680 : 466} text-anchor="middle" class="small">{phone ? 'E/F · requested → catch CancelledError' : 'E/F · requested → catch CancelledError → return padding'}</text>
+          {#if phone}<text x={W / 2} y="704" text-anchor="middle" class="small">→ return padding</text>{/if}
+          <text x={W / 2} y={phone ? 730 : 498} text-anchor="middle" class="tiny">{t('X shows why abort_all is broader than this batch.', 'X 说明 abort_all 的范围超出本批请求。')}</text>
+          <text x={W / 2} y={phone ? 754 : 536} text-anchor="middle" class="small strong">{t(`Next: inspect the ${T.requestIds.length} gathered rows.`, `下一步：检查 gather 收集的 ${T.requestIds.length} 行。`)}</text>
         </g>
+        {/if}
       {/if}
       {#if step === 4}
         <text x={phone ? 18 : 30} y={phone ? 48 : 58} class="label">{phone ? t('gather keeps input order', 'gather 保持输入顺序') : t('gather = collect task results in input order, not completion order', 'gather = 按输入顺序收集 task 结果，不按完成顺序')}</text>
         {#if phone}<text x="18" y="70" class="tiny">{t('not completion order', '不按完成顺序')}</text>{/if}
         {#each T.requestIds as id, i}
           {@const real = i < T.realRows}
-          {@const padded = !real && phase >= 1}
+          {@const padded = !real}
           {@const x = phone ? 20 : 30}
           {@const y = phone ? 110 + i * 68 : 100 + i * 62}
           <rect data-gather-row={id} {x} {y} width={phone ? 260 : 400} height={phone ? 54 : 48} rx="8" fill={real ? 'var(--accent-soft)' : padded ? 'var(--bg)' : 'var(--panel)'} stroke={real ? 'var(--accent)' : padded ? 'var(--muted)' : 'var(--line)'} stroke-dasharray={padded ? '5 3' : '0'} />
@@ -372,7 +400,9 @@
           {/if}
         </g>
       {/if}
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
+      {#if !(phone && step === 3)}
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
+      {/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

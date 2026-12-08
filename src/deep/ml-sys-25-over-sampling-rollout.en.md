@@ -110,49 +110,56 @@ The lock orders the check-and-increment sections, not the engines' completion ti
 
 ### Next
 
-Step 4 reaches the monitor's next poll, cancels unfinished E and F, and shows the engine-wide effect of `abort_all=True`.
+Step 4 reaches the monitor's next poll, requests cancellation for unfinished E and F, and follows their workers into padding and the completed gather.
 
 Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1124-1140,1155-1158`.
 
-## Step 4 · Cancel tasks, then abort the engine
+## Step 4 · Request cancellation, then gather results
 
-**One sentence.** The monitor cancels the two unfinished Python tasks and separately asks the engine to abort every running request, including work outside this batch.
+**One sentence.** The monitor only requests cancellation for E and F; their workers later catch `CancelledError` and return padding before `gather` can complete, while a separate engine call aborts unrelated work.
 
 ### On the stage
 
 - At 4.1 seconds, the monitor wakes with `completed_count = 4 / 4`.
-- E and F change from running to cancelled one at a time through `task.cancel()`.
-- The engine then receives `abort_request(abort_all=True)`. X is an unrelated request on the same engine, and it changes to aborted too.
-- The red dashed cards mark stopped work. They do not claim that cancellation and abort are one operation.
+- E and F first change from running to `cancel requested`, one at a time. `task.cancel()` asks Python to throw `CancelledError` into the coroutine on a later event-loop turn; it does not prove that the task has finished.
+- The engine separately receives `abort_request(abort_all=True)`. X is an unrelated request on the same engine, and it changes to aborted. This engine path does not mark E or F complete.
+- E and F then catch `CancelledError`, one at a time, and each worker returns its own padding request. Their orange requested cards become grey padding cards. The red engine card belongs to the separate abort path.
+- Only after both workers have returned padding and the other task results are ready does the stage say `gather completed · 4 real + 2 padding`. `gather` means collecting every task result.
 
 ### Formula and symbols
 
-$$E,F\xrightarrow{task.cancel()}\text{cancelled}$$
+$$E,F\xrightarrow{task.cancel()}\mathrm{cancel\ requested}\xrightarrow{catch\ CancelledError}\mathrm{return\ padding}$$
 
-$$q\xrightarrow{abort\_all=True}\text{aborted}$$
+$$X\xrightarrow{abort\_all=True}\mathrm{aborted}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $q$ | A request task or engine request | E, F and X on the stage |
-| $\operatorname{running}(\text{engine})$ | All running requests on the engine | `abort_all=True`, not a batch filter |
 | $E,F$ | Unfinished tasks in this batch | Step 3 |
+| $\mathrm{cancel\ requested}$ | A request for later cooperative cancellation, not a completed task | CPython 3.12 `Task.cancel` |
+| $\mathrm{return\ padding}$ | The worker catches `CancelledError` and returns `_create_padding_request(req)` | `sglang_rollout.py:1141-1145` |
 | $X$ | Unrelated work on the same engine | Constructed to show the engine-wide boundary |
 
 ### The numbers on the stage
 
-| Time | Actor | Action | Result |
+| Order on the stage | Actor | Action | Visible result |
 |---|---|---|---|
-| 4.0 s | D | Fourth real result | `count = 4` |
-| 4.1 s | Monitor | `task.cancel()`: E → F | 2 tasks cancelled |
-| After cancellation | Monitor and engine | `abort_all=True` | E, F and X stop |
+| Before Step 4 | D | Fourth real result | `count = 4` |
+| 4.1 s | Monitor | `task.cancel()`: E → F | 2 cancellation requests; neither task is marked complete |
+| Next phase | Monitor and engine | `abort_all=True` | X is aborted on the separate engine path |
+| Following phases | E worker, then F worker | Catch `CancelledError` | 2 padding results returned |
+| Final phase | `asyncio.gather` | Collect all task results | 4 real + 2 padding = 6 gathered results |
 
-The normal request path calls `tool.calc_reward` and `tool.release`, but that sequence has no surrounding `finally`. A cancelled or failed request can bypass it. Tool cleanup and tool-level cancellation are **not expanded in this deep dive**, and the stage makes no cleanup claim.
+### Source boundary · not drawn on the stage
+
+CPython 3.12 documents that `Task.cancelled()` does not become true immediately after `Task.cancel()`. The wrapped coroutine can clean up, return a value, or raise a different exception. This pinned worker uses the `CancelledError` handler to append the request ID to `aborted_requests` and return padding. The outer gather then collects the six results; its later `isinstance(result, Exception)` fallback handles remaining ordinary exceptions, not this worker's already-returned padding.
+
+The normal request path calls `tool.calc_reward` and `tool.release`, but that sequence has no surrounding `finally`. A cancelled or failed request can bypass it. Tool cleanup and tool-level cancellation are **not expanded in this deep dive**. The stage shows the worker's cancellation-to-padding path, not tool cleanup.
 
 ### Next
 
-Step 5 gathers the task results in original request order, replaces cancelled rows with padding and stops the monitor in `finally`.
+Step 5 inspects the six gathered rows in original request order, reads the padding masks, and stops the monitor in `finally`.
 
-Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:175-188,1007-1020,1155-1177`.
+Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:175-188,1007-1020,1127-1145,1163-1174,1188-1200`; CPython 3.12 `Lib/asyncio/tasks.py:210-228`.
 
 ## Step 5 · Six rows: four real, two padding
 
@@ -160,7 +167,7 @@ Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/w
 
 ### On the stage
 
-- A through D remain real results. E and F change from cancelled to padding, so the output still has six rows in request order.
+- A through D remain real results. E and F arrive from Step 4's completed gather as padding, so this step starts with six rows in request order and inspects their fields.
 - Each padding row has four pad IDs in this constructed example, plus `response_attention_mask = [0,0,0,0]` and `response_loss_mask = [0,0,0,0]`.
 - Zero attention means there is no real response. Zero loss mask means there is no supervised response token; it does not prove every loss aggregator ignores the whole row.
 - The final `finally` cancels and awaits the monitor. The batch itself is not reduced to four rows.

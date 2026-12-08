@@ -110,49 +110,56 @@ $$c<T\implies c\leftarrow c+1$$
 
 ### 接下来
 
-第 4 步到达监控的下一次轮询，取消未完成的 E 和 F，并展示 `abort_all=True` 对整个 engine 的影响。
+第 4 步到达监控的下一次轮询，请求取消未完成的 E 和 F，再跟随 worker 返回 padding，直到 gather 收齐结果。
 
 来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1124-1140,1155-1158`。
 
-## 第 4 步 · 取消 task，再中止 engine 工作
+## 第 4 步 · 请求取消，再收集结果
 
-**一句话。** 监控取消两个未完成的 Python task，再单独要求 engine 中止所有运行中的请求，包括本批之外的工作。
+**一句话。** 监控只请求取消 E、F；worker 随后捕获 `CancelledError` 并返回 padding，gather 才能收齐结果。另一个 engine 调用单独中止无关工作。
 
 ### 图上是什么
 
 - 4.1 秒时，监控醒来并看到 `completed_count = 4 / 4`。
-- E 和 F 通过 `task.cancel()` 逐个从运行中变成已取消。
-- 随后 engine 收到 `abort_request(abort_all=True)`。X 是同一 engine 上的无关请求，也会变成已中止。
-- 红色虚线卡表示停止的工作，不把取消 task 和中止 engine 当成同一个操作。
+- E 和 F 先逐个从运行中变成「已请求取消」。`task.cancel()` 让 Python 在后续事件循环里向 coroutine 抛出 `CancelledError`，不能证明 task 已完成。
+- engine 单独收到 `abort_request(abort_all=True)`。X 是同一 engine 上的无关请求，也会变成已中止。这条 engine 路径不会把 E 或 F 标成完成。
+- E 和 F 随后逐个捕获 `CancelledError`，每个 worker 返回自己的 padding 请求。橙色的请求取消卡变成灰色的 padding 卡。红色 engine 卡属于另一条 abort 路径。
+- 两个 worker 都返回 padding，其他 task 结果也准备好后，舞台才显示 `gather completed · 4 real + 2 padding`。`gather` 就是收齐每个 task 的结果。
 
 ### 公式与符号
 
-$$E,F\xrightarrow{task.cancel()}\text{已取消}$$
+$$E,F\xrightarrow{task.cancel()}\mathrm{cancel\ requested}\xrightarrow{catch\ CancelledError}\mathrm{return\ padding}$$
 
-$$q\xrightarrow{abort\_all=True}\text{已中止}$$
+$$X\xrightarrow{abort\_all=True}\mathrm{aborted}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $q$ | 一个请求 task 或 engine 请求 | 图上的 E、F 和 X |
-| $\operatorname{running}(\text{engine})$ | engine 上所有运行中的请求 | `abort_all=True`，没有本批过滤 |
 | $E,F$ | 本批未完成的 task | 第 3 步 |
+| $\mathrm{cancel\ requested}$ | 请求后续协作取消，不表示 task 已完成 | CPython 3.12 的 `Task.cancel` |
+| $\mathrm{return\ padding}$ | worker 捕获 `CancelledError`，返回 `_create_padding_request(req)` | `sglang_rollout.py:1141-1145` |
 | $X$ | 同一 engine 上的无关工作 | 为展示 engine 全量边界而构造 |
 
 ### 代入图上的数
 
-| 时刻 | 执行者 | 动作 | 结果 |
+| 图上顺序 | 执行者 | 动作 | 可见结果 |
 |---|---|---|---|
-| 4.0 秒 | D | 第 4 份真实结果 | `count = 4` |
-| 4.1 秒 | 监控 | `task.cancel()`：E → F | 2 个 task 已取消 |
-| 取消之后 | 监控与 engine | `abort_all=True` | E、F 和 X 停止 |
+| 第 4 步之前 | D | 第 4 份真实结果 | `count = 4` |
+| 4.1 秒 | 监控 | `task.cancel()`：E → F | 2 次取消请求；两个 task 都没有标成完成 |
+| 下一相 | 监控与 engine | `abort_all=True` | X 在独立的 engine 路径上被中止 |
+| 随后两相 | E worker，再是 F worker | 捕获 `CancelledError` | 返回 2 份 padding 结果 |
+| 末相 | `asyncio.gather` | 收齐所有 task 结果 | 4 份真实结果 + 2 份 padding = 6 份结果 |
 
-正常请求路径会调用 `tool.calc_reward` 和 `tool.release`，但这段顺序没有外层 `finally`。取消或失败的请求可能绕过它。tool 清理和 tool 层取消**不在本步展开**，舞台也不声称清理已经完成。
+### 来源边界 · 不画在图上
+
+CPython 3.12 明确说明，调用 `Task.cancel()` 后，`Task.cancelled()` 不会立即变为 true。被包裹的 coroutine 可以清理、返回一个值，或抛出另一种异常。本固定 worker 在 `CancelledError` 处理分支里把请求 ID 加入 `aborted_requests`，再返回 padding。随后 gather 收齐 6 份结果；后面的 `isinstance(result, Exception)` 兜底处理剩余的普通异常，不再处理这个 worker 已返回的 padding。
+
+正常请求路径会调用 `tool.calc_reward` 和 `tool.release`，但这段顺序没有外层 `finally`。取消或失败的请求可能绕过它。tool 清理和 tool 层取消**不在本步展开**。舞台展示的是 worker 从取消到 padding 的路径，不声称 tool 已清理。
 
 ### 接下来
 
-第 5 步按原请求顺序收集 task 结果，把取消的行替换成 padding，并在 `finally` 中停止监控。
+第 5 步按原请求顺序检查 gather 收齐的 6 行，读取 padding 的 mask，并在 `finally` 中停止监控。
 
-来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout.py:175-188,1007-1020,1155-1177`。
+来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout.py:175-188,1007-1020,1127-1145,1163-1174,1188-1200`；CPython 3.12 的 `Lib/asyncio/tasks.py:210-228`。
 
 ## 第 5 步 · 6 行：4 行真实结果，2 行 padding
 
@@ -160,7 +167,7 @@ $$q\xrightarrow{abort\_all=True}\text{已中止}$$
 
 ### 图上是什么
 
-- A 到 D 仍是真实结果。E 和 F 从已取消变成 padding，所以输出按请求顺序仍有 6 行。
+- A 到 D 仍是真实结果。E 和 F 从第 4 步完成的 gather 中作为 padding 到来，所以本步一开始就有按请求顺序排列的 6 行，再检查各字段。
 - 本例每行 padding 有 4 个 pad ID，并有 `response_attention_mask = [0,0,0,0]` 和 `response_loss_mask = [0,0,0,0]`。
 - attention 为 0 表示没有真实 response。loss mask 为 0 表示没有参与监督的 response token，但不能据此证明每种 loss 聚合都会忽略整行。
 - 最后的 `finally` 取消并等待监控。批次不会缩成 4 行。

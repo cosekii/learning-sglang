@@ -1,3 +1,21 @@
+## 2026-12-08 00:30 PST · lane k2 · ML-141：Ch.25 Step 4 取消请求、worker 收尾与 gather 完成
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`e45bafea`，工作树干净。按主人指定只修 **ML-141**，不返工 ML-140，不处理其他 lane 的书或 `.bot/memory/`。Ch.24 deep 的「Step 1 随后进入 padding」措辞备注留到下次触碰该接缝时处理，本轮不夹带修改。形成 **1 项 ML-141 修复材料**；协调 finding 新增／关闭 **0／0**，ML-141 保持开放。
+- **机制纠正**：pinned `sglang_rollout.py:1127-1145,1163-1174,1188-1200` 与 CPython 3.12 `tasks.py:210-228` 证明 `task.cancel()` 只提出请求。Step 4 改为七相：E `cancel requested` → F `cancel requested` → 无关 engine X `aborted` → E `catch CancelledError` 并返回 padding → F 同样返回 padding → `gather completed · 4 real + 2 padding`。engine abort 始终是独立路径，不再用来证明 task 已完成。Step 5 直接从这 6 行 padding 开始，不再把状态倒回 cancelled。
+- **手机纵向修复**：旧手机布局 `controlsBottom=1401.234375`，超过 844px 视口。现改成 210 viewBox 高的紧凑状态表，同一批 E、F、X 仍逐相改变状态、颜色和说明，桌面机制与布局不变；手机 `controlsBottom=792.40625<844`。末相长取消链先拆行，随后由紧凑表保留 `requested → catch CancelledError → padding` 的因果证据。
+- **deep 与来源**：双语 deep、MDX 同步写出请求、worker 捕获异常并返回 padding、gather 收齐结果的顺序，以及 `Task.cancelled()` 不立即为 true 的边界。首轮 reviewer 另指出 `--gen` 实为橙色和图外实现细节未标记，现已改为「橙色」，并把 CPython、`aborted_requests`、`isinstance(result, Exception)` 段放入 `Source boundary · not drawn on the stage`／「来源边界 · 不画在图上」。
+- **独立 reviewer 两轮**：首轮 **NO-GO**，易读 12/12、原十二项 22/24，两个 deep 对齐洞；整改后同一 reviewer **GO：12/12、24/24、内容洞 0、证据内显示洞 0、must-fix 0**。R1：「监控请 E、F 停止；它们收到停止消息后各交回一个占位结果，最后收齐 4 份真实回答和 2 份占位结果。另一个 engine 开关单独停止 X。」Step 4 动画 census **M=1、S=0、F=0、X=0**。这些是作者侧材料，不是协调 verdict。
+- **硬门**：`npm run build` **113 页**；transcript **8 步、0 flags**，重复再生成 SHA-256 始终为 `3ac1633be116e49cb0dcf88de87201d10e64f8f2581bf1085a2fda32f9ffd8f4`；Step 4 readability **0 机械问题**；deep-check／zh-check 通过；英文整章与中文 Step 4 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已还原。
+- **逐相、接缝与 deep 证据**：`.bot/out/ml141-step4-audit.mjs` 覆盖 English／中文桌面及中文 390px 的 direct／previous 两种入口，最终 **42 个 Step 4 状态＋6 个 Step 5 接缝状态＋8 个 deep 状态，failures=[]**。全部状态 `oldCancelled=false`，无 SVG 出界或文字重叠；最低字号桌面 **10.50127px**、手机 **11px**。Step 5 六组接缝均以 E/F padding 开始。8 组双语 drawer 的正文、公式、表格横溢均为 0，焦点进入与 Escape 返回通过。独立负控把 E 改回 `cancelled` 时会被检查检出。
+- **实图与代理边界**：代表图 `.bot/out/ml141-step4-audit/zh-390-direct-p6.png`，另有 `npm run shot` 生成的 `.bot/out/ml141-shot-en/step4.png` 与 `.bot/out/ml141-shot-zh390/step4.png`。本模型和独立 reviewer 均为 **NO_VISION**，未声称人类视觉通过；显示洞 0 只依据实时 DOM、几何、文本和 reviewer 复核。未运行真实 asyncio／verl／训练／模型／GPU、全站回归、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与后续**：本轮自起 **4840** dev server 已停止，自有浏览器脚本均关闭，无 PPID-1 headless Chrome。复看运行 `npx astro dev --background --port 4840`，打开 `http://localhost:4840/learning-sglang/ml-sys/ch/25-over-sampling-rollout/?step=4`。提交 `[k2] Show cancellation cleanup before gather`，推 `origin/tutorials`。后续按 direction／review.md 重新选择最老且无已推或未提交修复的 ML 项。
+
+**本轮总结（≤5 行）**：lane k2 修 ML Systems Ch.25 Step 4 的 ML-141：E、F 从取消请求走到 worker 捕获 `CancelledError` 并返回 padding，最后才由 gather 收齐 4 真实＋2 padding；engine abort 保持独立。
+独立 reviewer 首轮两个 deep 洞整改后 GO：12/12、24/24、0 洞；42 舞台＋6 接缝＋8 deep 状态零失败，手机 controls 从 1401px 收至 792px。
+代表图 `.bot/out/ml141-step4-audit/zh-390-direct-p6.png`。本模型与 reviewer 均未目检 PNG，ML-141 不自行关闭。
+
+---
+
 ## 2026-12-07 23:45 PST · lane k2 · ML-140：Ch.24 Step 7 → Ch.25 Step 1 超额采样交棒
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`30bd2072`，工作树干净；上一轮 `d8792b9e` 已完成 ML-139 作者材料，因此本轮取最老且无已推修复的 **ML-140**。只改 Ch.24 Step 7 的收尾及其到 Ch.25 Step 1 的直接接缝，不处理 ML-141，不返工 ML-132～139／142～145，不碰其他 lane 的书或 `.bot/memory/`。回归仍只有无具体失败行的 `exit 13`，不另立教程 finding。本轮形成 **1 项 ML-140 修复材料**；协调 finding 新增／关闭 **0／0**，ML-140 保持开放。
