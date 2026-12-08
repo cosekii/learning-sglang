@@ -1,0 +1,53 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: voxt
+slug: announcements
+---
+import AnnouncementsViz from '../../../components/voxt/Announcements.svelte';
+import { voxtNeighbors } from '../../../voxt/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('voxt-announcements');
+
+<AnnouncementsViz client:load {...voxtNeighbors('announcements')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This appendix follows the announcements Voxt reads from a server and shows as a "What's new" card in `Voxt/internal/announce/announce.go`, `Voxt/shell_announcement_controller.go`, `Voxt/shell_announcement_view_state.go`, and the startup and activation hooks in `Voxt/main.go` and `Voxt/tray.go`.
+
+Step 1 is the source. The list lives at `announce.URL`, `https://voxt.actnow.dev/api/app/notifications` (`internal/announce/announce.go:26`), the same server Voxt 1.x used; the app ships no release notes of its own. An entry carries `id`, `title`, `content`, `version` and `publishedAt` (`announce.go:36-42`), and `Fetch` sorts the usable ones newest first by `publishedAt` (`announce.go:74-76`).
+
+Step 2 is the timing. `checkAnnouncements` returns at once while a check runs or while the last one began less than `announceEvery = 10 * time.Minute` ago (`shell_announcement_controller.go:87`). It runs at startup (`main.go:165`) and on `OnDidBecomeActive` (`tray.go:322`). Each check has a `12 * time.Second` timeout and goes through the network client the downloads use (`shell_announcement_controller.go:92`; `announce.go:29`). The requests carry only a revision string, never a version, a language or an identifier (`announce.go:1-9,57`).
+
+Step 3 is the manifest. `Fetch` GETs `<base>/manifest`, which must be `schemaVersion` 1, then returns early when its `revision` equals the one read last (`announce.go:50-63`). The controller blanks that remembered revision when the running app version differs from the one last seen, so a version change reads the list even with the same revision (`shell_announcement_controller.go:117-121`). The list is a second GET, `<base>?revision=<manifest.Revision>`, and a list whose own `revision` differs from the manifest's becomes `ErrChanged`, kept for the next check (`announce.go:65-73`).
+
+Step 4 is the filter and the pick. `For` drops an announcement whose version major is below 2, and, unless the locale is Chinese, one written mostly in Chinese (Han characters more than Latin words); a version that does not parse keeps the note (`announce.go:99-122`). The controller then keeps a note whose trimmed `version` equals the running version, turns it into an info notification with id `announcement/<id>` and link `action:announcement` (`shell_announcement_controller.go:132-137`), and shows it once: only when `seen.ShownVersion` is not this version and this id was not already in the old `ids` list (`:139`).
+
+Step 5 is the memory and the failures. The `announcements` document stores `{revision, appVersion, shownVersion, current}` (`shell_announcement_controller.go:30-31,79-84,129,145`); `current` is the running version's full notes, kept for Settings → About → Updates. A document that does not decode is read as nothing seen (`:101-104`). A failed fetch is logged and returns without a card (`:122-125`); the dialog shows the title, the date with `· Version X` when the note has one, and the body (`shell_announcement_view_state.go:22-28`).
+
+Constructed: the installed version 2.0.4, its neighbouring versions 2.0.3 and 2.0.5, the 1.x note 1.9.2, the mostly-Chinese 2.0.4 note, the note title, and revision `r7`. Real: the URL, the 10-minute spacing, the 12-second timeout and 1 MiB body bound, the manifest-first read and its schema check, the version-change re-read, the `For` version and language filter, the running version pick, the once-only card, the document fields, and the silent failure.
+
+Source revision: `sglang-omni origin/main@bfa16b7a76`. No real request to the announcements server or app run was made.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+这篇附录跟 Voxt 从服务器读的通知、以及它显示成一张「新功能」卡的过程，来源是 `Voxt/internal/announce/announce.go`、`Voxt/shell_announcement_controller.go`、`Voxt/shell_announcement_view_state.go`，以及 `Voxt/main.go` 和 `Voxt/tray.go` 里的启动与回到前台挂点。
+
+第 1 步是来源。清单在 `announce.URL`，也就是 `https://voxt.actnow.dev/api/app/notifications`（`internal/announce/announce.go:26`），就是 Voxt 1.x 用过的那台服务器；app 自己不带更新说明。一条有 `id`、`title`、`content`、`version` 和 `publishedAt`（`announce.go:36-42`），`Fetch` 把可用的按 `publishedAt` 从新到旧排（`announce.go:74-76`）。
+
+第 2 步是时机。正在查、或上次开始离现在不到 `announceEvery = 10 * time.Minute` 时，`checkAnnouncements` 直接返回（`shell_announcement_controller.go:87`）。它在启动时跑（`main.go:165`），也在 `OnDidBecomeActive` 时跑（`tray.go:322`）。每次检查有 `12 * time.Second` 超时，走下载用的网络客户端（`shell_announcement_controller.go:92`；`announce.go:29`）。请求只带一个修订号字符串，从不带版本、语言或身份（`announce.go:1-9,57`）。
+
+第 3 步是清单文件。`Fetch` 先 GET `<base>/manifest`，它的 `schemaVersion` 必须是 1；接着它的 `revision` 等于上次读过的那个时直接返回（`announce.go:50-63`）。控制器在运行版本和上次记录的版本不一样时把这个记住的修订号清空，所以版本一变即使修订号没变也读清单（`shell_announcement_controller.go:117-121`）。清单是第二个 GET，`<base>?revision=<manifest.Revision>`；清单自己的 `revision` 和清单文件的对不上就变成 `ErrChanged`，留到下次查（`announce.go:65-73`）。
+
+第 4 步是过滤和挑选。`For` 丢掉版本主号小于 2 的通知；除非界面是中文，还丢掉几乎全用中文写的（汉字比拉丁词多）；版本号读不出来就留着（`announce.go:99-122`）。控制器再留下 `version` 等于运行版本的那条，把它变成一条信息通知，id 是 `announcement/<id>`，link 是 `action:announcement`（`shell_announcement_controller.go:132-137`），而且只弹一次：仅当 `seen.ShownVersion` 不是这个版本、并且这个 id 不在旧的 `ids` 列表里（`:139`）。
+
+第 5 步是记忆和失败。`announcements` 文档存 `{revision, appVersion, shownVersion, current}`（`shell_announcement_controller.go:30-31,79-84,129,145`）；`current` 是运行版本的完整说明，留给设置 → 关于 → 更新。解析不了的文档当成什么都没见过（`:101-104`）。取失败只记日志、不弹卡就返回（`:122-125`）；对话框显示标题、日期（说明有版本时再加 `· Version X`）和正文（`shell_announcement_view_state.go:22-28`）。
+
+构造：装好的版本 2.0.4、相邻的 2.0.3 和 2.0.5、1.x 那条 1.9.2、几乎全中文的 2.0.4 那条、说明标题，以及修订号 `r7`。真实：地址、十分钟间隔、12 秒超时和 1 MiB 正文上限、先读清单文件及其 schema 检查、版本变化重读、`For` 的版本与语言过滤、挑运行版本、只弹一次、文档字段，以及失败不出声。
+
+本章源码版本：`sglang-omni origin/main@bfa16b7a76`。没有真的请求通知服务器，也没有启动 app。
+
+</details>

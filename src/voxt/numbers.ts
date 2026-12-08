@@ -209,6 +209,21 @@ export const VOXT_LEARN_SUGGESTED_HEARD = VOXT_DICT_ALIAS;
 export const VOXT_LEARN_SCAN_UNREAD = 30;
 export const VOXT_LEARN_SCAN_FOUND = 3;
 
+// Announcing what a new version changed (Voxt/internal/announce/announce.go; Voxt/shell_announcement_controller.go).
+export const VOXT_ANNOUNCE_EVERY_MIN = 10;      // announceEvery
+export const VOXT_ANNOUNCE_TIMEOUT_S = 12;      // announce.Timeout
+export const VOXT_ANNOUNCE_MAX_BODY_MB = 1;     // announce.maxBody
+export const VOXT_ANNOUNCE_SCHEMA = 1;          // manifest schemaVersion
+// Constructed example: the running version after an update, and neighbours in the server list.
+export const VOXT_ANNOUNCE_RUNNING = '2.0.4';
+export const VOXT_ANNOUNCE_OLDER = '2.0.3';
+export const VOXT_ANNOUNCE_NEWER = '2.0.5';
+export const VOXT_ANNOUNCE_PREV = '1.9.2';
+export const VOXT_ANNOUNCE_REVISION = 'r7';
+// Constructed announcement text; the server's real notes are not copied.
+export const VOXT_ANNOUNCE_NOTE_TITLE = 'Faster transcription';
+export const VOXT_ANNOUNCE_NOTE_BODY = 'Dictation is faster and the result cards got a new look.';
+
 // Public history retention defaults (Voxt/internal/settings/history.go; Voxt/internal/session/session.go).
 export const VOXT_HISTORY_KEEP_DAYS = 90;
 export const VOXT_HISTORY_KEEP_DAYS_CHOICES = [365, 180, 90, 30, 7];
