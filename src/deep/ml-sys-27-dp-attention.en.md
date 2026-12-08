@@ -37,7 +37,7 @@ The pinned source calls the shared compressed history MLA's latent entry. A mode
 
 Step 2 assigns a different request to each GPU and removes the other three copies of that request.
 
-Sources: `zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:36-80`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:26-58`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/models/deepseek_v2.py:325-465`.
+Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html), `course-material/ch/part3/第4章_横向扩展.md:36-80`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:26-58`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/models/deepseek_v2.py:325-465`.
 
 ## Step 2 · Different requests, different GPUs
 
@@ -81,7 +81,7 @@ This is the initial PR1970 arrangement with DP size equal to TP size. The four w
 
 Step 3 uses the same 1 GB requests and a 4 GB KV budget per GPU to compare request capacity, without inferring throughput.
 
-Sources: `zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:52-72`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:58-95,139-192`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/data_parallel_controller.py:81-110,149-168`.
+Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html), `course-material/ch/part3/第4章_横向扩展.md:52-72`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:58-95,139-192`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/data_parallel_controller.py:81-110,149-168`.
 
 ## Step 3 · Room for more requests, not a speed promise
 
@@ -119,7 +119,7 @@ This is a KV-only capacity account with equal-size requests and an even assignme
 
 Step 4 constructs a mixed local batch and counts the activation rows that prefill, decode and idle workers contribute.
 
-Sources: `zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:74-88`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:14-16,52`.
+Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html), `course-material/ch/part3/第4章_横向扩展.md:74-88`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:14-16,52`.
 
 ## Step 4 · Different local batches, different row counts
 
@@ -302,4 +302,4 @@ The pinned attention implementation uses `ReplicatedLinear` for its Q, KV and O 
 
 Chapter 28 starts with the padding cost of uneven DP work, then follows A, B and C through round-robin assignment and compares a separate even batch.
 
-Sources: `zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:74-88,167-188`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:73-95,275-355`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/models/deepseek_v2.py:325-350,535-563,668-674`.
+Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html), `course-material/ch/part3/第4章_横向扩展.md:74-88,167-188`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:73-95,275-355`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/models/deepseek_v2.py:325-350,535-563,668-674`.
