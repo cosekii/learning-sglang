@@ -458,7 +458,7 @@ The chunk ids continue the numbering from Step 2. They label events, not timings
 
 `put_done()` and `put_error()` enqueue different `StreamSignal` values. `get()` raises a signal's exception when present; otherwise a signal ends the read with `None`.
 
-`close()` pops the queue before recording the request id in `closed`. If a queue existed, it adds a done signal to that removed queue so an already blocked reader can wake. A later `get()` also recognizes the id in `closed` and returns `None`. By contrast, calling `get()` for an unknown id that was never opened or closed raises `RuntimeError`; that case is not drawn.
+`close()` pops the queue before recording the request id in `closed`. If a queue existed, it adds a done signal to that removed queue so an already blocked reader can wake. A later `get()` also recognizes the id in `closed` and returns `None`.
 
 `put()` returns without enqueueing when the queue is absent. Reopening the same request id discards its closed marker and creates a fresh queue; that reuse path is also not drawn.
 
@@ -476,9 +476,73 @@ Sources on <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6
 
 ### Next
 
+The next step compares that closed-id `None` with the error for an id that was never opened or closed.
+
+## Step 8 · A missing queue can return None or raise
+
+> **In one sentence:** `get(A)` returns `None` for a closed A, but `get(X)` raises `RuntimeError` when X was never opened or closed.
+
+### What the picture shows
+
+- Both panels start with the same records: `queues = {}` and `closed = {A}`. The empty map means neither A nor X has a queue. A **close marker** is the request id left in `closed` by `close(A)`.
+- The closed-A panel resolves first. Its queue lookup fails, but the second check finds A in `closed`, so `get(A)` returns `None`.
+- The unknown-X panel resolves second. X has no queue and no close marker. `get(X)` raises `RuntimeError("No queue for X")`; **raise** means the call throws an error instead of returning a chunk or `None`.
+- Blue marks the closed id, orange marks the unknown id, and gray dashes mark a result that has not resolved. The panels are independent constructed lookups, not two successive calls in one request.
+
+### Formula
+
+Let $Q$ be the set of request ids that currently have queues, $C$ the set recorded in `closed`, and $r$ the id passed to `get()`. For the missing-queue cases on this slide:
+
+$$E(r)=\mathrm{RuntimeError}(\text{"No queue for "}+r)$$
+
+$$
+G(r)=
+\begin{cases}
+\mathrm{None}, & r\notin Q \land r\in C\\
+\operatorname{raise}(E(r)), & r\notin Q \land r\notin C
+\end{cases}
+$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $Q$ | Ids with an entry in `queues` | `StreamQueue.queues` |
+| $C$ | Ids with a close marker | `StreamQueue.closed` |
+| $r$ | Request id being read | `get(r)` |
+| $G(r)$ | Result of that read | `StreamQueue.get()` |
+| $E(r)$ | Error whose message names id $r$ | `RuntimeError(f"No queue for {request_id}")` |
+| $A$ | Constructed id already passed to `close()` | Step 7 |
+| $X$ | Constructed id never passed to `open()` or `close()` | This slide's input |
+
+### The numbers on the stage
+
+| Phase | Queue lookup | Close-marker lookup | Result |
+|---:|---|---|---|
+| 0 | `queues = {}` | `closed = {A}` | Both results wait |
+| 1 | A is absent | A is present | `get(A) → None` |
+| 2 | X is absent | X is absent | `get(X)` raises `RuntimeError("No queue for X")` |
+
+The ids and sets are constructed inputs, not measurements or request counts.
+
+### How the source distinguishes closed from unknown
+
+`get()` first evaluates `self.queues.get(request_id)`. When that returns no queue, it checks `request_id in self.closed`. Membership returns `None`; otherwise execution reaches `raise RuntimeError(f"No queue for {request_id}")`. The message therefore names the same id that failed both lookups.
+
+The previous step's close path puts A in `closed`. This step does not reopen A, so its queue stays absent and its marker stays present.
+
+### Scope and sources
+
+This step covers only the missing-queue branch of `get()`. It does not expand reopening, `get_with_source()`, scheduler error delivery or the bounded `closed` set. The public test suite is cited for the previous close path, but no public test was run for this constructed unknown-id example.
+
+Sources on <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6<wbr>2239a3ad<wbr>d428636c</code>:
+
+- [`get()` distinguishes a closed id from an id with neither a queue nor a close marker: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>stream_<wbr>queue.py:89-114</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/pipeline/stage/stream_queue.py#L89-L114).
+- [`close()` removes the queue and records the id: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>stream_<wbr>queue.py:134-148</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/pipeline/stage/stream_queue.py#L134-L148).
+
+### Next
+
 The next step writes one request's state into `StagePayload.data`, then restores it with the Qwen state class.
 
-## Step 8 · Store and restore the same request state
+## Step 9 · Store and restore the same request state
 
 > **In one sentence:** `store_state` writes a request's state into `StagePayload.data`, and `load_state` restores the same fields with <code>Qwen3Omni<wbr>PipelineState.<wbr>from_<wbr>dict()</code>.
 

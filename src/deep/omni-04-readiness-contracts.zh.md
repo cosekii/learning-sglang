@@ -458,7 +458,7 @@ chunk 编号沿用第 2 步，只用来标识事件，不表示时间或队列�
 
 `put_done()` 和 `put_error()` 放入不同的 `StreamSignal`。`get()` 遇到带异常的信号就抛出它；其他信号让读取以 `None` 结束。
 
-`close()` 先移除队列，再把请求 id 记入 `closed`。如果队列原来存在，它还会向这个已移除的队列放入 done 信号，让已经阻塞的读者醒来。之后调用 `get()` 也会在 `closed` 里认出这个 id 并返回 `None`。若 id 从未 open 或 close，`get()` 则抛出 `RuntimeError`；这种情况没有画出。
+`close()` 先移除队列，再把请求 id 记入 `closed`。如果队列原来存在，它还会向这个已移除的队列放入 done 信号，让已经阻塞的读者醒来。之后调用 `get()` 也会在 `closed` 里认出这个 id 并返回 `None`。
 
 队列不存在时，`put()` 直接返回，不再入队。重新 open 同一个请求 id 会清除 closed 标记并创建新队列；这条复用路径也没有画出。
 
@@ -476,9 +476,73 @@ chunk 编号沿用第 2 步，只用来标识事件，不表示时间或队列�
 
 ### 接下来
 
+下一步比较已关闭 id 的 `None` 和从未 open 或 close 的 id 所抛出的错误。
+
+## 第 8 步 · 没有队列时，可能返回 None，也可能抛错
+
+> **一句话：** 已关闭的 A 调用 `get(A)` 返回 `None`；从未 open 或 close 的 X 调用 `get(X)` 抛出 `RuntimeError`。
+
+### 图上是什么
+
+- 两幅面板从同样的记录开始：`queues = {}` 和 `closed = {A}`。空 map 表示 A 和 X 都没有队列。**close 标记**是 `close(A)` 留在 `closed` 里的请求 id。
+- 已关闭的 A 先得到结果。第一次查找没有队列，第二次查找在 `closed` 里找到 A，所以 `get(A)` 返回 `None`。
+- 未知的 X 随后得到结果。X 没有队列，也没有 close 标记，所以 `get(X)` 抛出 `RuntimeError("No queue for X")`。**抛出**表示调用报错，不返回 chunk 或 `None`。
+- 蓝色表示已关闭 id，橙色表示未知 id，灰虚线表示结果尚未确定。两幅面板是独立的构造读取，不是同一个请求先后执行的两次调用。
+
+### 公式
+
+设 $Q$ 是当前有队列的请求 id 集合，$C$ 是 `closed` 记录的 id 集合，$r$ 是传给 `get()` 的 id。对本步没有队列的两种情况：
+
+$$E(r)=\mathrm{RuntimeError}(\text{"No queue for "}+r)$$
+
+$$
+G(r)=
+\begin{cases}
+\mathrm{None}, & r\notin Q \land r\in C\\
+\operatorname{raise}(E(r)), & r\notin Q \land r\notin C
+\end{cases}
+$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $Q$ | 在 `queues` 里有条目的 id | `StreamQueue.queues` |
+| $C$ | 有 close 标记的 id | `StreamQueue.closed` |
+| $r$ | 本次读取的请求 id | `get(r)` |
+| $G(r)$ | 这次读取的结果 | `StreamQueue.get()` |
+| $E(r)$ | 消息里写出 id $r$ 的错误 | `RuntimeError(f"No queue for {request_id}")` |
+| $A$ | 已执行 `close()` 的构造 id | 第 7 步 |
+| $X$ | 从未执行 `open()` 或 `close()` 的构造 id | 本步输入 |
+
+### 代入图上的数
+
+| 相位 | 查队列 | 查 close 标记 | 结果 |
+|---:|---|---|---|
+| 0 | `queues = {}` | `closed = {A}` | 两个结果都等待 |
+| 1 | 没有 A | 有 A | `get(A) → None` |
+| 2 | 没有 X | 没有 X | `get(X)` 抛出 `RuntimeError("No queue for X")` |
+
+这些 id 和集合是构造输入，不是测量值或请求数量。
+
+### 源码怎样区分关闭和未知
+
+`get()` 先执行 `self.queues.get(request_id)`。找不到队列时，再检查 `request_id in self.closed`。如果 id 在 `closed` 里就返回 `None`，否则执行 `raise RuntimeError(f"No queue for {request_id}")`。错误消息里的 id 就是两次查找都失败的 id。
+
+上一步的 close 路径把 A 放进 `closed`。本步没有重新 open A，所以 A 仍然没有队列，close 标记仍然保留。
+
+### 边界与出处
+
+本步只讲 `get()` 找不到队列的分支，不展开重新 open、`get_with_source()`、scheduler 怎样投递错误或 `closed` 集合的容量上限。上一步引用了公开 close 测试；本步这个未知 id 构造例没有运行公开测试。
+
+以下来源位于 <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6<wbr>2239a3ad<wbr>d428636c</code>：
+
+- [`get()` 区分已关闭 id 和没有队列、也没有 close 标记的 id：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>stream_<wbr>queue.py:89-114</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/pipeline/stage/stream_queue.py#L89-L114)。
+- [`close()` 移除队列并记录 id：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>stream_<wbr>queue.py:134-148</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/pipeline/stage/stream_queue.py#L134-L148)。
+
+### 接下来
+
 下一步把同一个请求的状态写入 `StagePayload.data`，再用 Qwen 状态类还原。
 
-## 第 8 步 · 存下再还原同一份请求状态
+## 第 9 步 · 存下再还原同一份请求状态
 
 > **一句话：** `store_state` 把请求状态写进 `StagePayload.data`，`load_state` 再用 <code>Qwen3Omni<wbr>PipelineState.<wbr>from_<wbr>dict()</code> 还原同样的字段。
 

@@ -50,6 +50,9 @@
     caption: 'Done ends a stream with no more chunks; error raises the failure. Close wakes the reader and drops late chunks.',
     captionZh: 'done 表示没有更多 chunk，error 抛出失败。close 唤醒读者，并丢弃迟到的 chunk。',
   }, {
+    caption: 'A closed id returns None. An unknown id raises RuntimeError because it has neither a queue nor a close marker.',
+    captionZh: 'A 已 close，返回 None。未知的 X 没有队列，也没有 close 标记，所以 get(X) 抛出 RuntimeError。',
+  }, {
     caption: "store_state writes the request's state into payload.data. load_state rebuilds the same fields at the next stage.",
     captionZh: 'store_state 把请求状态写进 payload.data。load_state 在下一个 stage 还原同样的字段。',
   }];
@@ -59,7 +62,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [3, 5, 3, 6, 4, 3, 5, 4];
+  const PHASE_COUNTS = [3, 5, 3, 6, 4, 3, 5, 3, 4];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -87,7 +90,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [400, 650, 500, 560, 700, 560, 690, 720][step] : [340, 500, 390, 500, 500, 450, 480, 450][step]);
+  const H = $derived(phone ? [400, 650, 500, 560, 700, 560, 690, 360, 720][step] : [340, 500, 390, 500, 500, 450, 480, 480, 450][step]);
   const terminalPanels = $derived([
     { key: 'done', title: t('NORMAL END', '正常结束'), method: 'put_done(A)', signal: 'StreamSignal(is_done=true)', result: 'get(A) → None', at: 1, color: 'var(--accent)', soft: 'var(--accent-soft)' },
     { key: 'error', title: t('FAILURE', '失败'), method: 'put_error(A, E)', signal: 'StreamSignal(error=E)', result: 'get(A) raises E', at: 2, color: 'var(--gen)', soft: 'var(--gen-soft)' },
@@ -103,6 +106,19 @@
     t('error adds a signal; get raises that error', 'error 放入信号；get 抛出同一个错误'),
     t('close removes the queue and wakes the reader', 'close 移除队列，并唤醒等待的读者'),
     t('a late chunk finds no queue and is dropped', '迟到的 chunk 找不到队列，被丢弃'),
+  ][phase]);
+  const lookupPanels = $derived([
+    { key: 'closed', title: t('CLOSED ID A', '已关闭的 A'), shortTitle: t('CLOSED A', '已关闭 A'), method: 'get(A)', queue: t('1 · queues[A] → missing', '1 · queues[A] → 不存在'), closed: t('2 · closed has A? yes', '2 · closed 里有 A？有'), shortClosed: t('closed A? yes', 'closed 有 A？有'), at: 1, color: 'var(--accent)', soft: 'var(--accent-soft)' },
+    { key: 'unknown', title: t('UNKNOWN ID X', '未知的 X'), shortTitle: t('UNKNOWN X', '未知 X'), method: 'get(X)', queue: t('1 · queues[X] → missing', '1 · queues[X] → 不存在'), closed: t('2 · closed has X? no', '2 · closed 里有 X？没有'), shortClosed: t('closed X? no', 'closed 有 X？没有'), at: 2, color: 'var(--gen)', soft: 'var(--gen-soft)' },
+  ].map((panel, index) => ({
+    ...panel,
+    x: phone ? 15 + index * 140 : 20 + index * 360,
+    y: phone ? 140 : 155,
+  })));
+  const lookupNow = $derived([
+    t('both lookups start with the same empty queue map', '两次读取从同一个空 queues 开始'),
+    t('A has a close marker, so get(A) returns None', 'A 有 close 标记，所以 get(A) 返回 None'),
+    t('X has no queue or close marker, so get(X) raises', 'X 没有队列或 close 标记，所以 get(X) 抛出错误'),
   ][phase]);
   const stateCards = $derived([
     { key: 'source', title: 'state · stream_state', x: phone ? 40 : 20, y: phone ? 100 : 110 },
@@ -132,7 +148,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('An image-only speech request needs complete image_encoder and preprocessing inputs. With zero or one of the two inputs, thinker waits. With both inputs, thinker dispatches the request to the scheduler. This waiting rule is a one-shot handoff.', '只有图的 speech 请求需要 image_encoder 和 preprocessing 的完整输入。两份输入到 0 份或 1 份时，thinker 等待；两份都到齐时，thinker 把请求交给 scheduler。这种等待规则叫 one-shot handoff。') : step === 1 ? t('Talker_ar opts in to store one, two, then three early chunks in arrival order. In a fresh example with opt-in off, chunk zero does not enter the scheduler\'s to-do list. The stage aborts request A and sends a failure notice with success false. Storage does not imply computation has started.', 'talker_ar 允许按到达顺序存下 1、2、3 段早到 chunk。新例子关闭这项允许，chunk 0 不进入 scheduler 待办列表；stage 中止请求 A，并发送 success=false 的失败通知。存下不表示开始计算。') : step === 2 ? t('The default early-build minimum is five usable chunks. Four usable chunks with an open stream wait; five can enter the request builder. A finished stream can also enter with two usable chunks. Entering the builder does not mean GPU work has started.', '默认至少 5 段可用 chunk 才能提前构建。流未结束时，4 段等待，5 段进入请求构建器；流已结束时，2 段也能进入。进入构建器不表示 GPU 已开始计算。') : step === 3 ? t('In the first run, next text [20, 20] arrives before feedback [1, 2]. Their sum is [21, 22]. In a separate run, feedback arrives but text is missing. The request waits while the text stream is open. After the stream ends, pad [7, 8] becomes eligible, and feedback plus pad makes [8, 10].', '第一例中，下段文字 [20, 20] 先于 feedback [1, 2] 到达，相加得到 [21, 22]。另起一例，feedback 已到但文字缺失；文字流未结束时请求等待。流结束后，pad [7, 8] 才能使用，feedback 加 pad 得到 [8, 10]。') : step === 4 ? t('Replay the moment before Step 4 feedback arrived. Request A waits in excluded_batch while B decodes. The waiting row keeps constructed slot 7, three tokens and next input id 9. After B produces a result, A rejoins unchanged but is not ready until feedback arrives.', '重演第 4 步 feedback 到达前的一刻。A 进入 excluded_batch 等待，B 继续 decode。等待行保留构造的 slot 7、3 个 token 和下一输入 id 9。B 出结果后，A 原样回来，但仍要等 feedback 才就绪。') : step === 5 ? t('B\'s decode fails while A waits in excluded_batch. The failure handler aborts B, then merge_excluded_rows returns A with the same KV state.', 'B 的 decode 失败，A 在 excluded_batch 等待。失败处理先中止 B，再由 merge_excluded_rows 让 A 带同样的 KV 状态合回。') : step === 6 ? t('Three separate StreamQueue cases show normal completion, failure and cleanup. Done returns None, error raises the stored exception, and close removes the queue, returns None and drops a late chunk.', '三个独立 StreamQueue 情况分别展示正常结束、失败和清理。done 返回 None，error 抛出保存的错误，close 移除队列、返回 None 并丢弃迟到的 chunk。') : t('A Qwen3OmniPipelineState has three stream_state fields: token ids 7 and 11, text Hi, and emitted text H. store_state writes them into payload.data. load_state restores all three unchanged.', 'Qwen3OmniPipelineState 的 stream_state 有三个字段：token ids 7 和 11、文字 Hi、已输出文字 H。store_state 把它们写进 payload.data，load_state 原样还原。')}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('An image-only speech request needs complete image_encoder and preprocessing inputs. With zero or one of the two inputs, thinker waits. With both inputs, thinker dispatches the request to the scheduler. This waiting rule is a one-shot handoff.', '只有图的 speech 请求需要 image_encoder 和 preprocessing 的完整输入。两份输入到 0 份或 1 份时，thinker 等待；两份都到齐时，thinker 把请求交给 scheduler。这种等待规则叫 one-shot handoff。') : step === 1 ? t('Talker_ar opts in to store one, two, then three early chunks in arrival order. In a fresh example with opt-in off, chunk zero does not enter the scheduler\'s to-do list. The stage aborts request A and sends a failure notice with success false. Storage does not imply computation has started.', 'talker_ar 允许按到达顺序存下 1、2、3 段早到 chunk。新例子关闭这项允许，chunk 0 不进入 scheduler 待办列表；stage 中止请求 A，并发送 success=false 的失败通知。存下不表示开始计算。') : step === 2 ? t('The default early-build minimum is five usable chunks. Four usable chunks with an open stream wait; five can enter the request builder. A finished stream can also enter with two usable chunks. Entering the builder does not mean GPU work has started.', '默认至少 5 段可用 chunk 才能提前构建。流未结束时，4 段等待，5 段进入请求构建器；流已结束时，2 段也能进入。进入构建器不表示 GPU 已开始计算。') : step === 3 ? t('In the first run, next text [20, 20] arrives before feedback [1, 2]. Their sum is [21, 22]. In a separate run, feedback arrives but text is missing. The request waits while the text stream is open. After the stream ends, pad [7, 8] becomes eligible, and feedback plus pad makes [8, 10].', '第一例中，下段文字 [20, 20] 先于 feedback [1, 2] 到达，相加得到 [21, 22]。另起一例，feedback 已到但文字缺失；文字流未结束时请求等待。流结束后，pad [7, 8] 才能使用，feedback 加 pad 得到 [8, 10]。') : step === 4 ? t('Replay the moment before Step 4 feedback arrived. Request A waits in excluded_batch while B decodes. The waiting row keeps constructed slot 7, three tokens and next input id 9. After B produces a result, A rejoins unchanged but is not ready until feedback arrives.', '重演第 4 步 feedback 到达前的一刻。A 进入 excluded_batch 等待，B 继续 decode。等待行保留构造的 slot 7、3 个 token 和下一输入 id 9。B 出结果后，A 原样回来，但仍要等 feedback 才就绪。') : step === 5 ? t('B\'s decode fails while A waits in excluded_batch. The failure handler aborts B, then merge_excluded_rows returns A with the same KV state.', 'B 的 decode 失败，A 在 excluded_batch 等待。失败处理先中止 B，再由 merge_excluded_rows 让 A 带同样的 KV 状态合回。') : step === 6 ? t('Three separate StreamQueue cases show normal completion, failure and cleanup. Done returns None, error raises the stored exception, and close removes the queue, returns None and drops a late chunk.', '三个独立 StreamQueue 情况分别展示正常结束、失败和清理。done 返回 None，error 抛出保存的错误，close 移除队列、返回 None 并丢弃迟到的 chunk。') : step === 7 ? t('Two independent get calls start with an empty queue map and closed set A. Closed request A has no queue but has a close marker, so get(A) returns None. Unknown request X was never opened or closed, so get(X) raises RuntimeError: No queue for X.', '两次独立 get 从空 queues 和只含 A 的 closed 开始。已关闭的 A 没有队列但有 close 标记，所以 get(A) 返回 None。X 从未 open 或 close，所以 get(X) 抛出 RuntimeError：No queue for X。') : t('A Qwen3OmniPipelineState has three stream_state fields: token ids 7 and 11, text Hi, and emitted text H. store_state writes them into payload.data. load_state restores all three unchanged.', 'Qwen3OmniPipelineState 的 stream_state 有三个字段：token ids 7 和 11、文字 Hi、已输出文字 H。store_state 把它们写进 payload.data，load_state 原样还原。')}>
       {#if step === 0}
       {@const arrived = READINESS_ONE_SHOT_ARRIVED_COUNTS[Math.min(phase, READINESS_ONE_SHOT_ARRIVED_COUNTS.length - 1)]}
       {@const canDispatch = arrived === READINESS_ONE_SHOT_REQUIRED_COUNT}
@@ -555,6 +571,50 @@
       <text x={W / 2} y={phone ? 620 : 390} text-anchor="middle" class="tag strong">now: {terminalNow}</text>
       <text x={W / 2} y={phone ? 646 : 420} text-anchor="middle" class="tag">{phone ? t('None = no more chunks', 'None = 没有更多 chunk') : t('None = no more chunks · E = the stored exception', 'None = 没有更多 chunk · E = 保存的错误')}</text>
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('After close, put() returns without adding the chunk.', 'close 后，put() 直接返回，不再加入 chunk。')}</text>
+      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next: what if get() finds no queue or close marker?', '下一步：get() 找不到队列或 close 标记时会怎样？')}</text>
+      {:else if step === 7}
+      <text x="20" y="20" class="tag strong">{phone ? t('get(): no queue, two outcomes', 'get()：没有队列，结果有两种') : t('get(): a missing queue has two different outcomes', 'get()：没有队列，可能有两种结果')}</text>
+      <text x="20" y="44" class="tag">{phone ? t('A closed · X never opened or closed · dashed = pending', 'A 已 close · X 从未 open 或 close · 虚线 = 未定') : t('A is closed · X was never opened or closed · dashed = not resolved', 'A 已 close · X 从未 open 或 close · 虚线 = 尚未确定')}</text>
+      <rect x="20" y="58" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="36" y="68" class="tag">{t('closed A', '已关闭 A')}</text>
+      <rect x={phone ? 100 : 140} y="58" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x={phone ? 116 : 156} y="68" class="tag">{t('unknown X', '未知 X')}</text>
+      {#if phase < 2}
+        <rect data-lookup-legend="pending" x={phone ? 205 : 340} y="58" width="10" height="10" rx="2" fill="white" stroke="var(--faint)" stroke-dasharray="3 2" />
+        <text x={phone ? 221 : 356} y="68" class="tag">{t('not resolved', '尚未确定')}</text>
+      {/if}
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+
+      <rect data-lookup-state x={phone ? 15 : 20} y="85" width={phone ? 270 : 680} height={phone ? 50 : 60} rx="9" fill="var(--panel)" stroke="var(--line)" />
+      <text x={phone ? 27 : 32} y={phone ? 104 : 107} class="mono">queues = {'{}'} · {t('no queue for A or X', 'A 和 X 都没有队列')}</text>
+      <text x={phone ? 27 : 32} y={phone ? 124 : 129} class="mono">closed = {'{A}'} · {t('X has no close marker', 'X 没有 close 标记')}</text>
+
+      {#each lookupPanels as panel}
+        {@const happened = phase >= panel.at}
+        <rect data-lookup-panel={panel.key} x={panel.x} y={panel.y} width={phone ? 130 : 320} height={phone ? 130 : 180} rx="10" fill={panel.soft} stroke={happened ? panel.color : 'var(--line)'} stroke-width={happened ? 2 : 1} style="transition: stroke 300ms" />
+        <text x={panel.x + 8} y={panel.y + (phone ? 18 : 23)} class="rowlabel">{phone ? panel.shortTitle : panel.title}</text>
+        <text x={panel.x + 8} y={panel.y + (phone ? 35 : 45)} class="mono strong">{panel.method}</text>
+        {#if phone}
+          <text x={panel.x + 8} y={panel.y + 52} class="tag">1 · queues[{panel.key === 'closed' ? 'A' : 'X'}]</text>
+          <text x={panel.x + 8} y={panel.y + 66} class="tag">→ {t('missing', '不存在')}</text>
+          <text x={panel.x + 8} y={panel.y + 81} class="tag">2 · {panel.shortClosed}</text>
+        {:else}
+          <text x={panel.x + 12} y={panel.y + 68} class="tag">{panel.queue}</text>
+          <text x={panel.x + 12} y={panel.y + 91} class="tag">{panel.closed}</text>
+        {/if}
+        <rect data-lookup-result-box={panel.key} x={panel.x + (phone ? 6 : 10)} y={panel.y + (phone ? 88 : 108)} width={phone ? 118 : 300} height={phone ? 34 : 42} rx="6" fill={happened ? panel.soft : 'white'} stroke={happened ? panel.color : 'var(--faint)'} stroke-dasharray={happened ? '0' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
+        {#if happened && panel.key === 'closed'}
+          <text data-lookup-result="closed" x={panel.x + (phone ? 12 : 18)} y={panel.y + (phone ? 110 : 135)} class="tag strong">{phone ? '→ None' : 'get(A) → None'}</text>
+        {:else if happened}
+          <text data-lookup-result="unknown" x={panel.x + (phone ? 12 : 18)} y={panel.y + (phone ? 103 : 127)} class="tag strong">{phone ? 'raises RuntimeError' : 'get(X) raises RuntimeError'}</text>
+          <text data-lookup-error x={panel.x + (phone ? 12 : 18)} y={panel.y + (phone ? 119 : 146)} class="mono strong">"No queue for X"</text>
+        {:else}
+          <text x={panel.x + (phone ? 65 : 160)} y={panel.y + (phone ? 110 : 135)} text-anchor="middle" class="tag">{phone ? t('waiting', '等待') : t('waiting for lookup', '等待读取结果')}</text>
+        {/if}
+      {/each}
+      <text data-lookup-now x={W / 2} y={phone ? 290 : 390} text-anchor="middle" class="tag strong">now: {lookupNow}</text>
+      <text x={W / 2} y={phone ? 310 : 420} text-anchor="middle" class="tag">{phone ? t('RuntimeError = throws, not a returned chunk', 'RuntimeError = 抛出错误，不返回 chunk') : t('RuntimeError = the call throws an error instead of returning a chunk', 'RuntimeError = 调用抛出错误，不返回 chunk')}</text>
+      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Constructed: A closed · X never opened or closed', '构造例：A 已 close · X 从未 open 或 close') : t('Constructed ids: close(A) already ran; open(X) and close(X) never ran.', '构造 id：close(A) 已执行；open(X) 和 close(X) 从未执行。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next: how does request state cross to the next stage?', '下一步：请求状态怎样交到下一个 stage？')}</text>
       {:else}
       <text x="20" y="20" class="tag strong">state = {t('one request’s saved work', '一个请求已保存的工作')}</text>

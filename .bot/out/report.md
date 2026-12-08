@@ -1,3 +1,20 @@
+## 2026-12-08 13:19 PST · lane k1 · Omni-73 Chapter 4 Step 8：未知 id 的 StreamQueue 读取
+
+- **范围与选单**：开始 HEAD＝`39dd9428`，工作树干净。按 direction 取 Omni-73 最老且没有已推或未提交修复的来源缺口。旧树已经覆盖 Ch.4 Step 5 的等待行查找与取消，`cb81b1af` 已覆盖 Step 6 的失败后合回，因此不重复。只新增 Step 8 讲未知 id 的 `get()` 分支，原状态往返 Step 8 顺延为 Step 9，并同步 Step 7→8→9 接缝、双语 deep／MDX、生成 transcript、定向审计和本报告。其他书、其他步和 `.bot/memory/` 未动。本轮形成 **1 项 Omni-73 修复材料**，finding 不自行关闭。
+- **机制与来源**：两幅独立面板从 `queues = {}`、`closed = {A}` 开始。A 没有队列但有 close 标记，`get(A)` 返回 `None`；X 从未 open 或 close，既没有队列也没有 close 标记，`get(X)` 抛出 `RuntimeError("No queue for X")`。pinned `sglang-omni@6d8ed2dcf70da1b021bb14b62239a3add428636c` 的 `stream_queue.py:89-114` 逐一支持两次查找、返回和错误字符串，`close():134-148` 支持 A 的标记来源。公开测试只读未跑；重新 open、`get_with_source()` 和 scheduler 错误投递仍留在本步范围外。
+- **图、动画与接缝**：相位 0 保留共同输入和两个待确定结果，相位 1 只解析 A，相位 2 只解析 X，末相同时保留输入、两次查找和两个结果。手机把两种情况下并排成紧凑卡，只压缩文字和布局，不改变 id、集合、操作或结果。Step 7 的 Next 改问没有队列或 close 标记时会怎样；Step 8 的 Next 接到状态往返 Step 9。R1：「A 有 close 标记，所以读取结束；X 没有队列，也没有 close 标记，所以读取报错。」
+- **独立 reviewer 与整改**：`pstack-reviewer` 因配置的模型不存在而未运行。general fallback reviewer 首轮 **NO-GO：12/12、23/24、1 内容洞、1 显示洞**。它指出英文 caption 把原因只写成没有队列，而 A 同样没有队列；双语 caption 现都明确 X 同时缺少队列和 close 标记。它还测得新公式在手机 drawer 横溢 140 px；双语公式现先单独定义 `E(r)`，再在 cases 里写 `raise(E(r))`，审计新增 `.katex-display` 横溢硬门。终审 **GO：12/12、24/24、0 内容洞、0 最终显示洞、must-fix 0**。这些是作者侧材料，不是协调 verdict。
+- **最终硬门**：`npm run build` **119 页**通过；Chapter 4 transcript 连续两次 SHA-256 均为 `2889d30debd7b052794c0dc84af249aac76a8753e1cd5a7ca14ff8374787e118`，**9 步、0 flags**；英文章级和中文 Step 8 的 360／390／430 px mobile 均 **no layout breaks**；Step 8 readability **0 机械问题**；deep-check **ok（9 steps）**；zh-check **all clear**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已还原，只保留本章 8→9 的索引变化。
+- **逐相、drawer 与负控证据**：最终矩阵 **42 entries、54 舞台状态＋24 deep states、`failures=[]`**，覆盖 Steps 7–9 的英中桌面、中文 390 px、direct／前步入口，以及三步英中 × 1440／360／390／430 px drawer。 scoped M/S/F/X＝**3/0/0/0**。逐相核对输入、结果时机、ARIA、文字重叠／出界、面板 containment、pending 图例、caption 和 direct／previous 终态一致。最低可见 SVG **10.999999885416667 CSS px**；Step 8 中文 390 px controls 底边 **838.1875 px**，低于 844 px viewport。所有 Step 8 drawer 的 `katexOverflow=[]`。删除未知 id 结果的负控可检出。复跑：`BASE=http://localhost:4872/learning-sglang OUT=.bot/out/omni73-unknown-get-matrix node .bot/out/omni25-readiness-audit.mjs`；只查新步加 `STEPS=8`。
+- **图像与剩余边界**：代表图 `.bot/out/omni73-unknown-get-matrix/s8-zh-390-direct-p2.png` 已生成；当前模型和 fallback reviewer 均不能读取 PNG，未目检，不声称人类视觉或实际儿童冷读通过。未运行真实 SGLang-Omni、公开单测、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。Omni-73 不自行关闭；下一单元先重读 direction，再取最老且无已推或未提交修复的一项。
+- **环境与提交**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，未在协调 checkout 运行或写文件。自起 **4872** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4872`，打开 `http://localhost:4872/learning-sglang/omni/ch/04-readiness-contracts/?step=8`。组件、双语 deep／MDX、生成 transcript、定向审计和本报告同批提交 `[k1] Show StreamQueue errors for unknown request ids`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k1 给 Omni Chapter 4 新增 Step 8，对照已关闭 A 的 `None` 与未知 X 的 `RuntimeError("No queue for X")`，原状态步顺延为 Step 9。
+fallback reviewer 修后 GO：12/12、24/24、0 内容洞、0 最终显示洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 42 entries、78 states 零失败，最低 10.999999885 CSS px，手机 controls 最大 838.1875 px。代表图未目检；Omni-73 不自行关闭。
+
+---
+
 ## 2026-12-08 11:03 PST · lane k1 · Omni-97 Chapter 6 Step 4：mel 帧换算与内部暂缓
 
 - **范围与选单**：开始 HEAD＝`83934027`，工作树干净。`3dc5ce68` 已把 Omni-112 的 poll／Q／HTTP body frame／EOF 前移到 Step 7，并把桌面当前面板改为 3 px 彩色边框、非当前面板改为 1 px 中性边框，因此保持原样，不重复返工。避开其他树的 Ch.1／3／4 dirty、Ch.4 Step 6、Ch.6 Step 5 和其他已推未审修复，取尚无修复的 scoped 项 **Omni-97**，只改 Chapter 6 Step 4、其双语 deep／MDX、共享数字、生成 transcript、定向审计和本报告。其他步、其他书和 `.bot/memory/` 未动。本轮形成 **1 项 Omni-97 修复材料**，finding 不自行关闭。

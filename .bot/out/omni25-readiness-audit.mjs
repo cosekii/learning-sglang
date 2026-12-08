@@ -1,11 +1,12 @@
-// Omni-25: verify StreamQueue terminal outcomes across phases, languages and entries.
+// Omni-73: verify StreamQueue endings, unknown-id reads and state round trips.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
 const base = (process.env.BASE || 'http://localhost:4355/learning-sglang').replace(/\/$/, '');
 const chapter = `${base}/omni/ch/04-readiness-contracts/`;
 const outDir = process.env.OUT || '.bot/out/omni25-full-matrix';
-const FINAL_PHASE = { 5: 4, 6: 3 };
+const FINAL_PHASE = { 7: 4, 8: 2, 9: 3 };
+const STEPS = (process.env.STEPS || '7,8,9').split(',').map(Number);
 mkdirSync(outDir, { recursive: true });
 
 const STATE = `(() => {
@@ -40,11 +41,16 @@ const STATE = `(() => {
   return {
     step: root.getAttribute('data-animation-step'), phase: root.getAttribute('data-animation-phase'),
     final: root.getAttribute('data-animation-final-phase'), counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(),
+    aria: svg.getAttribute('aria-label') || '',
     text: texts.map((el) => el.textContent.trim()).join('|'), signature: texts.map((el) => el.textContent.trim()).concat(rects).join('|'),
     closePaint: [...svg.querySelectorAll('[data-terminal-swatch="close"], [data-terminal-panel="close"], [data-terminal-signal="close"]')].map((el) => ({ kind: el.hasAttribute('data-terminal-swatch') ? 'swatch' : el.hasAttribute('data-terminal-panel') ? 'panel' : 'signal', attribute: el.getAttribute('stroke'), computed: getComputedStyle(el).stroke })),
     stateFields: ['source', 'payload', 'restored'].map((key) => ({ key, values: [...svg.querySelectorAll('[data-state-field="' + key + '"]')].map((el) => el.textContent.trim()) })),
     stateChecks: [...svg.querySelectorAll('[data-state-check]')].filter(visible).length,
     pendingLegend: svg.querySelector('[data-state-legend="pending"]') ? visible(svg.querySelector('[data-state-legend="pending"]')) : false,
+    lookupPending: svg.querySelector('[data-lookup-legend="pending"]') ? visible(svg.querySelector('[data-lookup-legend="pending"]')) : false,
+    lookupPanelCount: svg.querySelectorAll('[data-lookup-panel]').length,
+    controlsBottom: document.querySelector('.controls')?.getBoundingClientRect().bottom || 0,
+    viewportHeight: innerHeight, documentHeight: document.documentElement.scrollHeight,
     late: svg.querySelector('[data-terminal-late]')?.textContent || '',
     minFont: Math.min(...boxes.map((b) => b.font)),
     outOfSvg: boxes.filter((b) => b.x0 < sr.x - 1 || b.x1 > sr.right + 1 || b.y0 < sr.y - 1 || b.y1 > sr.bottom + 1),
@@ -77,13 +83,13 @@ async function openEntry(page, step, entry, lang) {
     await page.press('ArrowRight');
   }
   await setLang(page, lang);
-  return waitFor(page, `document.querySelector('[data-animation-step]')?.getAttribute('data-animation-step') === '${step - 1}' && document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim() === '0${step} / 06'`);
+  return waitFor(page, `document.querySelector('[data-animation-step]')?.getAttribute('data-animation-step') === '${step - 1}' && document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim() === '0${step} / 09'`);
 }
 
 function checkState(result, state, phase) {
   const failures = [];
-  if (!result.entered || state.counter !== `0${result.step} / 06` || state.step !== String(result.step - 1) || state.final !== String(FINAL_PHASE[result.step]) || state.phase !== String(phase)) failures.push('identity');
-  if (result.step === 5) {
+  if (!result.entered || state.counter !== `0${result.step} / 09` || state.step !== String(result.step - 1) || state.final !== String(FINAL_PHASE[result.step]) || state.phase !== String(phase)) failures.push('identity');
+  if (result.step === 7) {
     if (state.text.includes('StreamSignal(is_done=true)') !== (phase >= 1)) failures.push('done signal timing');
     if (state.text.includes('StreamSignal(error=E)') !== (phase >= 2)) failures.push('error signal timing');
     if (state.text.includes('queues[A] removed') !== (phase >= 3)) failures.push('close timing');
@@ -91,6 +97,16 @@ function checkState(result, state, phase) {
     if (state.closePaint.length !== 3 || state.closePaint.some((paint) => (paint.kind === 'swatch' || phase >= 3) && (paint.attribute !== 'var(--fg)' || paint.computed === 'none'))) failures.push(`close paint: ${JSON.stringify(state.closePaint)}`);
     if (phase >= 1 && !state.text.includes('get(A) → None')) failures.push('done did not return None');
     if (phase >= 2 && !state.text.includes('get(A) raises E')) failures.push('error was not raised');
+    if (!state.aria.includes('StreamQueue')) failures.push('step 7 aria');
+  } else if (result.step === 8) {
+    if (!state.text.includes('queues = {}') || !state.text.includes('closed = {A}')) failures.push('shared lookup inputs');
+    if (state.text.includes('None') !== (phase >= 1)) failures.push('closed result timing');
+    if (state.text.includes('raises RuntimeError') !== (phase >= 2)) failures.push('unknown result timing');
+    if (state.text.includes('No queue for X') !== (phase >= 2)) failures.push('unknown error timing');
+    if (!state.aria.includes('No queue for X')) failures.push('step 8 aria');
+    if (state.lookupPanelCount !== 2) failures.push(`lookup panel count: ${state.lookupPanelCount}`);
+    if (state.lookupPending !== (phase < 2)) failures.push('pending legend has no matching unresolved result');
+    if (result.combo === 'zh-390' && state.controlsBottom > state.viewportHeight) failures.push(`phone controls below viewport: ${state.controlsBottom} > ${state.viewportHeight}`);
   } else {
     const expected = { source: 3, payload: phase >= 1 ? 3 : 0, restored: phase >= 2 ? 3 : 0 };
     for (const card of state.stateFields) {
@@ -100,6 +116,7 @@ function checkState(result, state, phase) {
     if (state.stateChecks !== (phase >= 3 ? 3 : 0)) failures.push(`restored check count: ${state.stateChecks}`);
     if (state.pendingLegend !== state.stateFields.some((card) => card.values.length < 3)) failures.push('pending legend has no matching unfilled card');
     if (((state.text.includes('3 / 3 fields match')) || (state.text.includes('3 / 3 个字段一致'))) !== (phase >= 3)) failures.push('field comparison timing');
+    if (!state.aria.includes('Qwen3OmniPipelineState')) failures.push('step 9 aria');
   }
   if (state.outOfSvg.length) failures.push(`outOfSvg: ${JSON.stringify(state.outOfSvg)}`);
   if (state.overlaps.length) failures.push(`overlaps: ${JSON.stringify(state.overlaps)}`);
@@ -112,7 +129,7 @@ const browser = await launch({ port: 0 });
 const results = [];
 const directFinals = new Map();
 try {
-  for (const step of [5, 6]) for (const combo of [
+  for (const step of STEPS) for (const combo of [
     { name: 'en-desktop', lang: 'en', vp: {} },
     { name: 'zh-desktop', lang: 'zh', vp: {} },
     { name: 'zh-390', lang: 'zh', vp: { width: 390, height: 844, mobile: true } },
@@ -135,6 +152,12 @@ try {
           if (result.states[i].signature === result.states[i - 1].signature) result.failures.push(`static mechanism ${i - 1}→${i}`);
         }
         directFinals.set(`${step}-${combo.name}`, result.states.at(-1).signature);
+        if (step === 8 && combo.name === 'en-desktop') {
+          await page.evaluate(`document.querySelector('[data-lookup-result="unknown"]')?.remove()`);
+          const broken = await page.evaluate(STATE);
+          result.negativeControlDetected = checkState(result, broken, FINAL_PHASE[step]).some((failure) => failure.includes('unknown result timing'));
+          if (!result.negativeControlDetected) result.failures.push('negative control was not detected');
+        }
       } else if (directFinals.get(`${step}-${combo.name}`) !== result.states.at(-1).signature) {
         result.failures.push('direct/previous final mismatch');
       }
@@ -143,7 +166,7 @@ try {
     }
   }
 
-  for (const step of [5, 6]) for (const lang of ['en', 'zh']) {
+  for (const step of STEPS) for (const lang of ['en', 'zh']) {
     for (const width of [1440, 360, 390, 430]) {
       const page = await browser.tab(width === 1440 ? {} : { width, height: 844, mobile: true });
       const result = { kind: 'deep', step, combo: `${lang}-${width}`, states: [], failures: [] };
@@ -153,12 +176,13 @@ try {
       await page.evaluate(`if (!document.querySelector('#deep-panel').open) document.querySelector('.deep').click()`);
       if (!await waitFor(page, `document.querySelector('#deep-panel')?.open === true`)) result.failures.push('deep did not open');
       await sleep(250);
-      const expectedDeep = step === 5 ? ['put_done()', 'put_error()', 'close()'] : ['store_state()', 'load_state()', 'Qwen3OmniPipelineState'];
+      const expectedDeep = step === 7 ? ['put_done()', 'put_error()', 'close()'] : step === 8 ? ['RuntimeError', 'get()', 'StreamQueue'] : ['store_state()', 'load_state()', 'Qwen3OmniPipelineState'];
       const deep = await page.evaluate(`(() => {
         const panel = document.querySelector('#deep-panel'), body = document.querySelector('.deep-body');
         return { expanded: document.querySelector('.deep').getAttribute('aria-expanded'), open: panel.open,
           focusInside: panel.contains(document.activeElement), deepOverflow: body.scrollWidth - body.clientWidth,
           pageOverflow: document.documentElement.scrollWidth - innerWidth, katexErrors: body.querySelectorAll('.katex-error').length,
+          katexOverflow: [...body.querySelectorAll('.katex-display')].filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => ({ client: el.clientWidth, scroll: el.scrollWidth, text: el.textContent.replace(/\s+/g, ' ').trim().slice(0, 160) })),
           hasSemantics: ${JSON.stringify(expectedDeep)}.every((text) => body.textContent.includes(text)),
           wide: [...body.querySelectorAll('*')].filter((el) => {
             const r = el.getBoundingClientRect(), b = body.getBoundingClientRect();
@@ -167,7 +191,7 @@ try {
           scrollWide: [...body.querySelectorAll('*')].filter((el) => el.scrollWidth > el.clientWidth + 1).slice(0, 12).map((el) => ({ tag: el.tagName, className: String(el.className), client: el.clientWidth, scroll: el.scrollWidth, text: el.textContent.replace(/\\s+/g, ' ').trim().slice(0, 160) })),
           children: [...body.children].map((el) => { const r = el.getBoundingClientRect(); return { tag: el.tagName, client: el.clientWidth, scroll: el.scrollWidth, left: r.left, right: r.right, text: el.textContent.replace(/\\s+/g, ' ').trim().slice(0, 120) }; }) };
       })()`);
-      if (deep.expanded !== 'true' || !deep.open || !deep.focusInside || deep.deepOverflow || deep.pageOverflow || deep.katexErrors || !deep.hasSemantics) result.failures.push(`deep: ${JSON.stringify(deep)}`);
+      if (deep.expanded !== 'true' || !deep.open || !deep.focusInside || deep.deepOverflow || deep.pageOverflow || deep.katexErrors || deep.katexOverflow.length || !deep.hasSemantics) result.failures.push(`deep: ${JSON.stringify(deep)}`);
       const stage = await page.evaluate(STATE);
       if (stage.minFont < 10 || stage.outOfSvg.length || stage.overlaps.length) result.failures.push(`drawer stage: minFont=${stage.minFont}, out=${JSON.stringify(stage.outOfSvg)}, overlaps=${JSON.stringify(stage.overlaps)}`);
       for (let i = 0; i < 6; i++) {
@@ -193,6 +217,7 @@ const summary = {
   stageEntries: results.filter((r) => r.kind === 'stage').length,
   stageStates: results.filter((r) => r.kind === 'stage').reduce((n, r) => n + r.states.length, 0),
   deepStates: results.filter((r) => r.kind === 'deep').length,
+  negativeControlDetected: results.some((r) => r.negativeControlDetected),
   minFont: Math.min(...results.filter((r) => r.kind === 'stage').flatMap((r) => r.states.map((s) => s.minFont))),
   failures: results.flatMap((r) => r.failures.map((f) => ({ kind: r.kind, step: r.step, combo: r.combo, entry: r.entry, failure: f }))),
 };

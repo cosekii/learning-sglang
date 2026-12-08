@@ -13,7 +13,7 @@ export const deep = await deepFor('omni-04-readiness-contracts');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-Step 1 constructs an image-only request A in the speech topology. Its expected sources are `image_encoder` and `preprocessing`. The image result arrives first and is buffered; preprocessing arrives second, resolves the expected-source set and completes the fan-in. One request panel moves through 0/2, 1/2 and 2/2 arrived payloads for this teaching example, not seconds or throughput. The figure covers dispatch after a one-shot fan-in into `thinker`, not the start of prefill. The waiting-rule map covers Steps 1–4: one-shot handoff here, buffered stream in Steps 2–3, then decode feedback in Step 4. Step 5 follows an excluded row out of and back into the batch. Step 6 covers the failure branch, and Steps 7–8 separately cover stream endings and state transport.
+Step 1 constructs an image-only request A in the speech topology. Its expected sources are `image_encoder` and `preprocessing`. The image result arrives first and is buffered; preprocessing arrives second, resolves the expected-source set and completes the fan-in. One request panel moves through 0/2, 1/2 and 2/2 arrived payloads for this teaching example, not seconds or throughput. The figure covers dispatch after a one-shot fan-in into `thinker`, not the start of prefill. The waiting-rule map covers Steps 1–4: one-shot handoff here, buffered stream in Steps 2–3, then decode feedback in Step 4. Step 5 follows an excluded row out of and back into the batch. Step 6 covers the failure branch, and Steps 7–9 separately cover stream endings, unknown-id reads and state transport.
 
 Step 2 is the buffered stream's `store 1 of 2` stage. A buffered stream lets early chunks wait in arrival order before the whole result arrives. The shipped `talker_ar` configuration opts in with `can_accept_stream_before_payload=True`. Its three-chunk `thinker → talker_ar` example stores one, two, then three chunks and attaches them to the payload as `prefetched_chunks = [0,1,2]`. A separate constructed start keeps request A and chunk 0 but sets the flag to false, the default for a stage. This time the chunk does not enter the scheduler inbox: the stage calls `scheduler.abort(A)`, then `send_failure(A)` emits `CompleteMessage(success=False)` because the stage is not configured for pre-payload stream data. This is a failed completion, not deferred request construction. The figure covers receiving, storage and this rejection branch, not the start of computation. Three chunks are an example, not a required stream length.
 
@@ -27,16 +27,18 @@ Step 6 constructs a two-row continuation of Step 5. B is the only row in the cur
 
 Step 7 compares three independent `StreamQueue` cases after chunk 0 was read. `put_done()` enqueues a done signal and `get()` returns `None`. `put_error()` enqueues an exception and `get()` raises it. `close()` removes the queue, records the request id as closed and wakes a blocked reader with a done signal. A late chunk then finds no queue and is dropped. These are local queue outcomes, not three interchangeable scheduler messages. Backpressure and abort delivery stay outside this step.
 
-Step 8 constructs a `Qwen3OmniPipelineState.stream_state` with `token_ids=[7,11]`, `text="Hi"` and `emitted_text="H"`. `store_state()` replaces `payload.data` with the state's dictionary; `load_state()` calls `Qwen3OmniPipelineState.from_dict(payload.data)`. All three fields reappear unchanged, while `request_id` stays outside `payload.data`. The helpers do not perform transport or DataRef reconstruction. The token ids are teaching values, not a tokenization of `Hi`.
+Step 8 constructs two independent reads from `queues = {}` and `closed = {A}`. A has no queue but has a close marker, so `get(A)` returns `None`. X was never opened or closed, so its missing queue has no close-marker fallback and `get(X)` raises `RuntimeError("No queue for X")`. The two outcomes appear in separate phases and remain visible together at the end. Reopening an id and `get_with_source()` stay outside this step.
 
-Step 1 source revision: `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`. Step 2 source revision: `sglang-omni origin/main@f6827ed1907e392fd67d5f13fa315c016e2056e8`. Steps 3–8 source revision: `sglang-omni origin/main@6d8ed2dcf70da1b021bb14b62239a3add428636c`. The deep dive lists the exact files and lines.
+Step 9 constructs a `Qwen3OmniPipelineState.stream_state` with `token_ids=[7,11]`, `text="Hi"` and `emitted_text="H"`. `store_state()` replaces `payload.data` with the state's dictionary; `load_state()` calls `Qwen3OmniPipelineState.from_dict(payload.data)`. All three fields reappear unchanged, while `request_id` stays outside `payload.data`. The helpers do not perform transport or DataRef reconstruction. The token ids are teaching values, not a tokenization of `Hi`.
+
+Step 1 source revision: `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`. Step 2 source revision: `sglang-omni origin/main@f6827ed1907e392fd67d5f13fa315c016e2056e8`. Steps 3–9 source revision: `sglang-omni origin/main@6d8ed2dcf70da1b021bb14b62239a3add428636c`. The deep dive lists the exact files and lines.
 
 </details>
 
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-第 1 步构造 speech 路线里只有图的请求 A，应等 `image_encoder` 和 `preprocessing` 两份结果。image 的完整结果先到并存下，preprocessing 随后到达，确定应等来源并补齐两路输入。同一个请求面板依次经过 0/2、1/2、2/2，数的是这个教学例子里已经到达的结果，不是等待秒数或吞吐量。本图只讲 one-shot 汇聚后交给 scheduler，不表示 prefill 已开始。等待地图覆盖第 1–4 步：本步是 one-shot handoff，第 2–3 步是 buffered stream，第 4 步是 decode feedback。第 5 步跟踪被排除的行怎样离开并回到 batch。第 6 步讲失败分支，第 7–8 步另讲流的结束和状态传递。
+第 1 步构造 speech 路线里只有图的请求 A，应等 `image_encoder` 和 `preprocessing` 两份结果。image 的完整结果先到并存下，preprocessing 随后到达，确定应等来源并补齐两路输入。同一个请求面板依次经过 0/2、1/2、2/2，数的是这个教学例子里已经到达的结果，不是等待秒数或吞吐量。本图只讲 one-shot 汇聚后交给 scheduler，不表示 prefill 已开始。等待地图覆盖第 1–4 步：本步是 one-shot handoff，第 2–3 步是 buffered stream，第 4 步是 decode feedback。第 5 步跟踪被排除的行怎样离开并回到 batch。第 6 步讲失败分支，第 7–9 步另讲流的结束、未知 id 的读取和状态传递。
 
 第 2 步是 buffered stream 的 `store 1 of 2` 阶段。buffered stream 让早到的 chunk 在整份结果到达前按顺序等待。实际 `talker_ar` 配置用 `can_accept_stream_before_payload=True` 允许这样做。`thinker → talker_ar` 的例子依次存下 1、2、3 个 chunk，再以 `prefetched_chunks = [0,1,2]` 附到 payload。另起构造开始保留请求 A 和 chunk 0，但把这个 flag 改为 false，也就是 stage 的默认值。这次 chunk 不进入 scheduler inbox：stage 先调用 `scheduler.abort(A)`，再由 `send_failure(A)` 发出 `CompleteMessage(success=False)`，原因是没有配置为接收 pre-payload 流数据。这是失败完成，不是推迟请求构建。图中只讲接收、保存和这条拒绝分支，不表示开始计算。每个结果不固定为 3 个 chunk。
 
@@ -50,8 +52,10 @@ Step 1 source revision: `sglang-omni origin/main@91d06c70b00746c0b2b84db12a31824
 
 第 7 步比较三个独立的 `StreamQueue` 情况，它们都已读完 chunk 0。`put_done()` 放入 done 信号，`get()` 返回 `None`。`put_error()` 放入异常，`get()` 抛出它。`close()` 移除队列、记录请求已关闭，并用 done 信号唤醒等待的读者。随后迟到的 chunk 找不到队列，被丢弃。这些是队列本地的结果，不是三种可以互换的 scheduler 消息。背压和 abort 投递不在本步展开。
 
-第 8 步构造 `Qwen3OmniPipelineState.stream_state`，其中有 `token_ids=[7,11]`、`text="Hi"` 和 `emitted_text="H"`。`store_state()` 用状态字典替换 `payload.data`，`load_state()` 调用 `Qwen3OmniPipelineState.from_dict(payload.data)`。三个字段原样还原，`request_id` 始终在 `payload.data` 外。helper 本身不执行传输或 DataRef 还原。两个 token id 是教学值，不是 `Hi` 的真实分词结果。
+第 8 步从 `queues = {}` 和 `closed = {A}` 构造两次独立读取。A 没有队列但有 close 标记，所以 `get(A)` 返回 `None`。X 从未 open 或 close，找不到队列时也没有 close 标记可用，所以 `get(X)` 抛出 `RuntimeError("No queue for X")`。两个结果分两相出现，末相同时保留。重新 open id 和 `get_with_source()` 不在本步展开。
 
-第 1 步源码版本：`sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`。第 2 步源码版本：`sglang-omni origin/main@f6827ed1907e392fd67d5f13fa315c016e2056e8`。第 3–8 步源码版本：`sglang-omni origin/main@6d8ed2dcf70da1b021bb14b62239a3add428636c`。精确文件和行号见深入讲解。
+第 9 步构造 `Qwen3OmniPipelineState.stream_state`，其中有 `token_ids=[7,11]`、`text="Hi"` 和 `emitted_text="H"`。`store_state()` 用状态字典替换 `payload.data`，`load_state()` 调用 `Qwen3OmniPipelineState.from_dict(payload.data)`。三个字段原样还原，`request_id` 始终在 `payload.data` 外。helper 本身不执行传输或 DataRef 还原。两个 token id 是教学值，不是 `Hi` 的真实分词结果。
+
+第 1 步源码版本：`sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`。第 2 步源码版本：`sglang-omni origin/main@f6827ed1907e392fd67d5f13fa315c016e2056e8`。第 3–9 步源码版本：`sglang-omni origin/main@6d8ed2dcf70da1b021bb14b62239a3add428636c`。精确文件和行号见深入讲解。
 
 </details>
