@@ -33,8 +33,8 @@
     en: `The list keeps the newest 200 notifications, newest first. Its three rows are a drawing of the newest three entries, not the whole list. The real sidebar draws the newest entry as one full card and the next two as thin feet, and the popover draws that same stack and then Settings; entries 4 to 200 stay in the list but are not drawn. The list starts with 198. #199 and #200 arrive, so it holds 200. A 201st arrives: #201 enters the three rows and #198 leaves them for fourth place, but #198 stays in the list, and the list is one over at 201. The trim then cuts its real oldest, #1, and the count drops back to 200. Posting #200 again moves that card back to newest and changes its text instead of adding a second.`,
     zh: `列表按最新在前保留 200 条通知。图上这三行是最新三条的图示，不是整个列表。真正的侧边栏只把最新一条画成整张卡，后两条画成细边，弹层画同一叠卡再加一个「设置」；第 4 到 200 条留在列表里但没画出来。列表一开始有 198 条，#199、#200 来了之后到 200。第 201 条来时，#201 进入这三行，#198 掉到第 4 张离开这三行，但仍在列表里，列表这时多了一条到 201。截断再切掉真正的第一张 #1，计数回到 200。再发 #200 会把那张卡移回最新，并换掉它的文字，而不是再加一张。`,
   }, {
-    en: 'Before a restart there are four cards: info, success, warning and error. After the restart the first three are back and the error card is gone, because a notification is saved only when its severity is not error.',
-    zh: '重启前有四张卡：信息、成功、警告、出错。重启后前三张回来，出错那张不在，因为只有严重程度不是出错的通知才会被保存。',
+    en: 'Before a restart there are four cards: info, success, warning and error. Each card is filtered when it is posted: the three non-error cards are written to the notifications file, the error card is not. At the next start the file is read back, so the three cards return and the error card is gone.',
+    zh: '重启前有四张卡：信息、成功、警告、出错。每张卡发出时就先过滤：三张不是出错的写进通知文件，出错那张不写。下次启动读回这个文件，所以三张回来，出错那张不在。',
   }, {
     en: `The Settings icon shows a dot while at least one notice exists, and opening the popover does not clear it. × removes the newest card and the next rises; Clear all removes them all, closes the popover and the dot goes when the list is empty.`,
     zh: `只要还有至少一条通知，设置图标上就有个点，打开弹层也不会清掉它。× 移走最新一张，下一张顶上来；全部清除移走全部、关掉弹层，列表空了点也没了。`,
@@ -55,7 +55,7 @@
   const W = $derived(phone ? 300 : 720);
   const H = $derived((phone ? [760, 540, 720, 780] : [560, 560, 560, 560])[step]);
 
-  const PHASE_COUNTS = [5, 6, 5, 4];
+  const PHASE_COUNTS = [5, 6, 6, 4];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -267,7 +267,7 @@
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('199 → 200 → 201 cuts #1 → #200 newest', '199 → 200 → 201 切掉 #1 → #200 最新')}</text>
       {:else if step === 2}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('SAVED · EXCEPT ERRORS', '会保存 · 出错除外')}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('what survives a restart', '重启后还留下什么')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('what is written before a restart', '重启前先存下什么')}</text>
 
         {#if phone}
           {#each [['info', 'Info', '信息'], ['success', 'Success', '成功'], ['warning', 'Warning', '警告']] as [k, name, nameZh], i}
@@ -275,16 +275,20 @@
             <circle cx="42" cy={102 + i * 74} r="8" fill={sevColor(k)} />
             <text x="42" y={106 + i * 74} text-anchor="middle" class="glyph">{sevGlyph(k)}</text>
             <text x="58" y={106 + i * 74} class="detail">{t(name, nameZh)}</text>
-            {#if phase >= 2}<text x="262" y={106 + i * 74} text-anchor="end" class="tag strong" fill="var(--accent)">{t('saved', '已存')}</text>{/if}
+            {#if phase >= 1}<text x="262" y={106 + i * 74} text-anchor="end" class="tag strong" fill="var(--accent)">{t('saved', '已存')}</text>{/if}
           {/each}
-          <rect x="24" y="310" width="252" height="60" rx="8" fill="var(--bg)" stroke={phase >= 3 ? 'var(--eos)' : 'var(--line)'} stroke-dasharray={phase >= 3 ? '6 5' : undefined} opacity={phase >= 3 ? 0.5 : 1} />
-          <circle cx="42" cy="334" r="8" fill={sevColor('error')} opacity={phase >= 3 ? 0.5 : 1} />
-          <text x="42" y="338" text-anchor="middle" class="glyph" opacity={phase >= 3 ? 0.5 : 1}>{sevGlyph('error')}</text>
-          <text x="58" y="338" class="detail" opacity={phase >= 3 ? 0.5 : 1}>{t('Error', '出错')}</text>
-          {#if phase >= 3}<text x="262" y="338" text-anchor="end" class="tag strong" fill="var(--eos)">{t('gone', '没了')}</text>{/if}
-          {#if phase >= 1}<text x="24" y="404" class="detail">{t('restart ↻', '重启 ↻')}</text>{/if}
-          {#if phase >= 4}<text x="24" y="428" class="detail muted">{t('3 came back; the error did not', '回来 3 张；出错那张没有')}</text>{/if}
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('saved: info, success, warning · not saved: error', '存：信息、成功、警告 · 不存：出错')}</text>
+          <rect x="24" y="310" width="252" height="60" rx="8" fill="var(--bg)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} stroke-dasharray={phase >= 2 ? '6 5' : undefined} opacity={phase >= 2 ? 0.5 : 1} />
+          <circle cx="42" cy="334" r="8" fill={sevColor('error')} opacity={phase >= 2 ? 0.5 : 1} />
+          <text x="42" y="338" text-anchor="middle" class="glyph" opacity={phase >= 2 ? 0.5 : 1}>{sevGlyph('error')}</text>
+          <text x="58" y="338" class="detail" opacity={phase >= 2 ? 0.5 : 1}>{t('Error', '出错')}</text>
+          {#if phase >= 2}<text x="262" y="338" text-anchor="end" class="tag strong" fill="var(--eos)">{t('not saved', '不存')}</text>{/if}
+          {#if phase >= 3}
+            <rect x="24" y="396" width="252" height="64" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-dasharray="5 4" />
+            <text x="36" y="420" class="label">{t('THE SAVED FILE', '存下的文件')}</text>
+            <text x="36" y="444" class="detail">{t('info · success · warning = 3', '信息 · 成功 · 警告 = 3')}</text>
+          {/if}
+          {#if phase >= 4}<text x="24" y="492" class="detail">{t('restart ↻ reads the file', '重启 ↻ 读这个文件')}</text>{/if}
+          {#if phase >= 5}<text x="24" y="518" class="detail muted">{t('3 came back; the error did not', '回来 3 张；出错那张没有')}</text>{/if}
         {:else}
           <text x="60" y="96" class="boxtitle">{t('BEFORE THE RESTART', '重启前')}</text>
           {#each [['info', 'Info', '信息'], ['success', 'Success', '成功'], ['warning', 'Warning', '警告']] as [k, name, nameZh], i}
@@ -292,26 +296,33 @@
             <circle cx="80" cy={146 + i * 74} r="9" fill={sevColor(k)} />
             <text x="80" y={150 + i * 74} text-anchor="middle" class="glyph">{sevGlyph(k)}</text>
             <text x="98" y={150 + i * 74} class="detail">{t(name, nameZh)}</text>
-            {#if phase >= 2}<text x="304" y={150 + i * 74} text-anchor="end" class="tag strong" fill="var(--accent)">{t('saved', '已存')}</text>{/if}
+            {#if phase >= 1}<text x="304" y={150 + i * 74} text-anchor="end" class="tag strong" fill="var(--accent)">{t('saved', '已存')}</text>{/if}
           {/each}
-          <rect x="60" y="338" width="260" height="58" rx="8" fill="var(--bg)" stroke={phase >= 3 ? 'var(--eos)' : 'var(--line)'} stroke-dasharray={phase >= 3 ? '6 5' : undefined} opacity={phase >= 3 ? 0.5 : 1} />
-          <circle cx="80" cy="368" r="9" fill={sevColor('error')} opacity={phase >= 3 ? 0.5 : 1} />
-          <text x="80" y="372" text-anchor="middle" class="glyph" opacity={phase >= 3 ? 0.5 : 1}>{sevGlyph('error')}</text>
-          <text x="98" y="372" class="detail" opacity={phase >= 3 ? 0.5 : 1}>{t('Error', '出错')}</text>
-          {#if phase >= 3}<text x="304" y="372" text-anchor="end" class="tag strong" fill="var(--eos)">{t('gone', '没了')}</text>{/if}
+          <rect x="60" y="338" width="260" height="58" rx="8" fill="var(--bg)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} stroke-dasharray={phase >= 2 ? '6 5' : undefined} opacity={phase >= 2 ? 0.5 : 1} />
+          <circle cx="80" cy="368" r="9" fill={sevColor('error')} opacity={phase >= 2 ? 0.5 : 1} />
+          <text x="80" y="372" text-anchor="middle" class="glyph" opacity={phase >= 2 ? 0.5 : 1}>{sevGlyph('error')}</text>
+          <text x="98" y="372" class="detail" opacity={phase >= 2 ? 0.5 : 1}>{t('Error', '出错')}</text>
+          {#if phase >= 2}<text x="304" y="372" text-anchor="end" class="tag strong" fill="var(--eos)">{t('not saved', '不存')}</text>{/if}
 
-          {#if phase >= 1}
-            <text x="372" y={phase >= 4 ? 250 : 300} text-anchor="middle" class="label" font-size="24">↻</text>
-            <text x="372" y={phase >= 4 ? 276 : 326} text-anchor="middle" class="detail">{t('restart', '重启')}</text>
+          <text x="372" y="96" class="boxtitle">{t('THE RULE', '规则')}</text>
+          {#if phase >= 1}<text x="372" y="132" class="detail">{t('save each card unless it is an error', '除出错外，每张都存')}</text>{/if}
+          {#if phase >= 1}<text x="372" y="158" class="detail">{t('info · success · warning', '信息 · 成功 · 警告')}</text>{/if}
+
+          {#if phase >= 3}
+            <rect x="372" y="184" width="328" height="124" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-dasharray="5 4" />
+            <text x="388" y="208" class="label">{t('THE SAVED FILE', '存下的文件')}</text>
+            <text x="388" y="236" class="detail">{t('info', '信息')}</text>
+            <text x="388" y="260" class="detail">{t('success', '成功')}</text>
+            <text x="388" y="284" class="detail">{t('warning', '警告')}</text>
           {/if}
           {#if phase >= 4}
-            <text x="372" y="320" class="boxtitle">{t('AFTER', '之后')}</text>
-            <text x="372" y="348" class="detail">{t('3 came back', '回来 3 张')}</text>
-            <text x="372" y="372" class="detail muted">{t('the error did not', '出错那张没有')}</text>
+            <text x="372" y="340" class="detail">{t('restart ↻ reads the file', '重启 ↻ 读这个文件')}</text>
           {/if}
-          <text x="372" y="96" class="boxtitle">{t('THE RULE', '规则')}</text>
-          {#if phase >= 2}<text x="372" y="132" class="detail">{t('store severity ≠ error', '保存严重程度 ≠ 出错')}</text>{/if}
-          {#if phase >= 1}<text x="372" y="162" class="detail">{t('info · success · warning', '信息 · 成功 · 警告')}</text>{/if}
+          {#if phase >= 5}
+            <text x="372" y="380" class="boxtitle">{t('AFTER', '之后')}</text>
+            <text x="372" y="406" class="detail">{t('3 came back', '回来 3 张')}</text>
+            <text x="372" y="430" class="detail muted">{t('the error did not', '出错那张没有')}</text>
+          {/if}
         {/if}
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('saved: info/success/warning · not saved: error', '存：信息／成功／警告 · 不存：出错')}</text>
       {:else}

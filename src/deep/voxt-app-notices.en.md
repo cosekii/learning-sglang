@@ -72,7 +72,8 @@ A card lives or dies with the centre; Step 3 is which cards survive a restart.
 > **In one line:** Info, success and warning notices are written to the notifications document and reloaded at the next start; an error notice stays only in memory for its session and is filtered out before saving.
 
 - Before the restart there are four cards in one list: info, success, warning and error.
-- On restart the first three come back; the error card does not.
+- Saving happens before the restart: each post writes the kept cards to the notifications file, so the file holds info, success and warning and leaves the error out.
+- On restart the file is read back: the first three come back; the error card does not.
 - The reason is the save filter: a notification is kept unless its severity is error.
 
 ### The save filter and reload
@@ -89,7 +90,7 @@ A card lives or dies with the centre; Step 3 is which cards survive a restart.
 
 ### Not on the stage
 
-The stage shows one before-restart list and, after the restart arrow, the text "3 came back"; it does not draw the document's JSON or the background save goroutine.
+The stage shows the four before-restart cards, the saved file as three names, the restart reading that file, and then the text "3 came back"; it does not draw the document's JSON or the background save goroutine.
 
 ### Next
 
