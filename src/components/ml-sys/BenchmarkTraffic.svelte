@@ -1,0 +1,153 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import { BENCH_CLOSED_DURATION_MS, BENCH_CLOSED_START_MS, BENCH_REQUEST_IDS, BENCH_SERVICE_MS, BENCH_SHARED_TIME_AXIS_MS, BENCH_SGLANG_COMMIT, BENCH_TRACE_ON_TIME_END_MS, BENCH_TRACE_PLANNED_MS } from '../../ml-sys/numbers';
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  type Localized = { en: string; zh: string };
+  const L = (en: string, zh: string): Localized => ({ en, zh });
+  type StepSpec = {
+    caption: string; captionZh: string; title: string; titleZh: string; mobileTitle: string; mobileTitleZh: string;
+    subtitle: Localized; footnote: Localized; actions: readonly Localized[]; desktopH: number; phoneH: number;
+  };
+  const steps: StepSpec[] = [{
+    caption: 'One 300 ms service takes 900 or 1,800 ms when the client changes arrivals.',
+    captionZh: '每个请求都算 300 ms。客户端改到达规则，整批就变成 900 或 1,800 ms。',
+    title: 'Same server, two client rules', titleZh: '同一服务器，两种客户端规则',
+    mobileTitle: 'Same 300 ms, two totals', mobileTitleZh: '同样 300 ms，两种总时长',
+    subtitle: L('4 requests · 300 ms each · same time scale', '4 个请求 · 每个 300 ms · 共用时间刻度'),
+    footnote: L('constructed clients · no server benchmark run', '构造客户端 · 没有运行服务器 benchmark'),
+    desktopH: 570, phoneH: 700,
+    actions: [
+      L('Closed-loop starts A and B in its two slots.', 'closed-loop 的两个名额先启动 A、B。'),
+      L('Completions release slots for C and D: done at 900 ms.', 'A、B 完成后释放名额给 C、D：900 ms 完成。'),
+      L('Trace mode starts A at its planned time.', 'trace 模式按计划时刻启动 A。'),
+      L('The clock starts B at 500 ms, not after A finishes.', '时钟在 500 ms 启动 B，不等 A 完成。'),
+      L('C joins at 1,000 ms while earlier requests finish.', 'C 在 1,000 ms 加入，前面的请求陆续完成。'),
+      L('D joins at 1,500 ms: the trace ends at 1,800 ms.', 'D 在 1,500 ms 加入：trace 在 1,800 ms 完成。'),
+    ],
+  }];
+
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  let phone = $state(false);
+  let reduceMotion = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 600px)');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => (phone = query.matches);
+    const updateMotion = () => (reduceMotion = motion.matches);
+    update(); updateMotion();
+    query.addEventListener('change', update);
+    motion.addEventListener('change', updateMotion);
+    return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
+  });
+  const PHASE_MS = 1400, REST_MS = 3000;
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  $effect(() => {
+    const count = steps[step].actions.length;
+    phase = 0;
+    if (reduceMotion) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      timers.length = 0;
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
+      timers.push(setTimeout(run, ms));
+      nextLap(ms);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+  const cur = $derived(steps[step]);
+  const current = $derived(cur.actions[Math.min(phase, cur.actions.length - 1)]);
+  const animationStep = $derived(`${step}`);
+  const animationPhase = $derived(`${phase}`);
+  const animationFinalPhase = $derived(`${cur.actions.length - 1}`);
+  const W = $derived(phone ? 300 : 720);
+  const H = $derived(phone ? cur.phoneH : cur.desktopH);
+  const panel = (index: number) => phone
+    ? { x: 12, y: 104 + index * 286, w: 276, h: 264 }
+    : { x: 20 + index * 350, y: 112, w: 330, h: 360 };
+  const kinds = ['closed', 'trace'] as const;
+  const starts = (kind: 'closed' | 'trace') => kind === 'closed' ? BENCH_CLOSED_START_MS : BENCH_TRACE_PLANNED_MS;
+  const closedVisible = $derived(BENCH_REQUEST_IDS.map((_, i) => phase >= 1 || i < 2));
+  const traceVisible = $derived(BENCH_REQUEST_IDS.map((_, i) => phase >= 2 && i <= phase - 2));
+</script>
+
+<figure class="viz" data-animation-step={animationStep} data-animation-phase={animationPhase} data-animation-final-phase={animationFinalPhase}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
+      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={10} />{/if}
+      <text x={phone ? 14 : 20} y="32" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
+      <text x={phone ? 14 : 20} y="56" class="label">{t(cur.subtitle.en, cur.subtitle.zh)}</text>
+      <text x={phone ? 14 : 20} y="82" class="action">{t(current.en, current.zh)}</text>
+      {#each kinds as kind, panelIndex}
+        {@const box = panel(panelIndex)}
+        {@const timelineX = box.x + 44}
+        {@const timelineW = box.w - 62}
+        {@const color = kind === 'closed' ? 'var(--accent)' : 'var(--gen)'}
+        <g data-panel={kind}>
+          <rect x={box.x} y={box.y} width={box.w} height={box.h} rx="12" fill="var(--panel)" stroke="var(--line)" />
+          <rect x={box.x + 14} y={box.y + 18} width="12" height="12" rx="2" fill={color} />
+          <text x={box.x + 34} y={box.y + 29} class="boxtitle">{kind === 'closed' ? t('CLOSED-LOOP · cap 2', 'CLOSED-LOOP · 2 个名额') : t('TRACE · 2 requests/s', 'TRACE · 每秒 2 个请求')}</text>
+          <text x={box.x + 14} y={box.y + 51} class="small">{kind === 'closed' ? t('completion picks the next start', '完成事件决定下次启动') : t('the clock picks each start', '时钟决定每次启动')}</text>
+          {#each BENCH_REQUEST_IDS as id, i}
+            {@const y = box.y + 80 + i * 34}
+            {@const startX = timelineX + starts(kind)[i] / BENCH_SHARED_TIME_AXIS_MS * timelineW}
+            {@const width = BENCH_SERVICE_MS / BENCH_SHARED_TIME_AXIS_MS * timelineW}
+            <text x={box.x + 14} y={y + 15} class="mono">{id}</text>
+            <rect x={timelineX} y={y} width={timelineW} height="18" rx="4" fill="var(--bg)" stroke="var(--line)" />
+            {#if kind === 'closed' ? closedVisible[i] : traceVisible[i]}
+              <rect data-request={`${kind}-${id}`} x={startX} y={y} width={width} height="18" rx="4" fill={color} in:fly={{ y: 8, duration: 350 }} />
+            {/if}
+          {/each}
+          <line x1={timelineX} y1={box.y + 238} x2={timelineX + timelineW} y2={box.y + 238} stroke="var(--line)" />
+          {#each [0, 1000, 2000] as tick}
+            <text x={timelineX + tick / BENCH_SHARED_TIME_AXIS_MS * timelineW} y={box.y + 256} text-anchor="middle" class="tag">{tick.toLocaleString()} ms</text>
+          {/each}
+          <text x={box.x + 14} y={box.y + 219} class="mono">{t('starts', '启动')} = {starts(kind).join(', ')}</text>
+          {#if (kind === 'closed' && phase >= 1) || (kind === 'trace' && phase >= 5)}
+            <text x={box.x + box.w - 14} y={box.y + 51} text-anchor="end" class="total">{kind === 'closed' ? `${BENCH_CLOSED_DURATION_MS} ms` : `${BENCH_TRACE_ON_TIME_END_MS[BENCH_TRACE_ON_TIME_END_MS.length - 1]} ms · 2×`}</text>
+          {/if}
+        </g>
+      {/each}
+      <text x={W / 2} y={H - 34} text-anchor="middle" class="note">{t('Only the arrival rule changed; every request still takes 300 ms.', '只有到达规则改变；每个请求仍需 300 ms。')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">SGLang {BENCH_SGLANG_COMMIT.slice(0, 7)} · {t(cur.footnote.en, cur.footnote.zh)}</text>
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 19px; font-weight: 650; fill: var(--fg); }
+  .label, .small { font-size: 13px; fill: var(--fg); }
+  .action { font-size: 14px; font-weight: 650; fill: var(--fg); }
+  .boxtitle { font-size: 12px; font-weight: 650; fill: var(--fg); }
+  .mono { font-family: var(--mono); font-size: 11px; fill: var(--fg); }
+  .tag { font-size: 12px; }
+  .total { font-size: 13px; font-weight: 700; fill: var(--fg); }
+  .note { font-size: 13px; fill: var(--fg); }
+  @media (min-width: 601px) {
+    .footnote { font-size: 12px; }
+  }
+  @media (max-width: 600px) {
+    .title { font-size: 16px; }
+    .label, .small, .note { font-size: 11px; }
+    .action { font-size: 11px; }
+    .boxtitle, .total { font-size: 11px; }
+    .mono { font-size: 10px; }
+  }
+</style>

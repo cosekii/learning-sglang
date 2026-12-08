@@ -30,6 +30,7 @@
 - `diffusion-inference`（第 33 章）：用一个已有 prompt 前缀和四个 mask 位置跟随 LowConfidence 的块状扩散推理。对照块内双向 attention、逐位置置信度选择、原槽 KV 重写和块级提交；只讲固定实现与构造例，不展开 CAP、多请求合批或性能比较。
 - `long-context`（第 34–35 章）：第 34 章用每轮 3,000 个新 token 的智能体构造例对照追加与裁剪。保留前缀可复用 KV，位置移动的后缀必须重算；只讲 token 账，不展开分层存储或耗时预测。第 35 章从全注意力的 n² 分数对开始，随后区分 retrieval heads 与 streaming heads、sink + recent cache 和 chunked prefill。只讲公开机制与构造例，不把 Light-DuoAttention 的实验结果写成生产性能结论。
 - `asynchronous-rl`（第 36–37 章）：让生成与训练重叠，再用 accepted + running 和权重版本限制新提交；随后跟随一个旧版本 token 走过 off-policy loss 的两组比率、裁剪、可选过滤和近似。只讲单个 manager 与构造 token，不展开 partial-request 生命周期。
+- `benchmark-drivers`（第 38 章）：用同一组四个请求对照完成驱动的并发名额与时钟驱动的到达计划，再记录实际发送、dispatch lateness 和失败样本。只讲构造客户端与指标口径，不把客户端造成的差异归因于服务器。
 
 ## 章节表
 
@@ -72,6 +73,7 @@
 | 35 | `longContext` | `duoattention` | 长 prompt 的代价 | 长度从 2k 到 128k，全注意力的分数对增至 4,096 倍。 | 全注意力的分数对为何随 token 数平方增长，不同 head 能否读取不同长度的上下文？ | 第 1 本 Ch. 2 Steps 1–7、Ch. 4 Steps 1–4；本书第 34 章 | `Awesome/sglang/light-duoattention/light-duoattention.md`；DuoAttention arXiv:2410.10819 | 后续步区分 retrieval heads 与 streaming heads，再展开 sink + recent、chunked prefill 和实现边界；不提前声称生产性能收益。 |
 | 36 | `asynchronousRl` | `staleness-aware-rollout` | 异步 RL 的 staleness 闸门 | 训练每批取 4 条样本、staleness 为 2 时，v0 最多对应 12 条 accepted + running；v1 把上限提高到 16。 | 生成与训练重叠时，新提交何时必须停止，拒绝、消费和版本更新各自怎样改变名额？ | 本书第 6 章 Steps 7–8 | `Awesome/rlhf/areal/code-walk-through_EN.md`；`areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b` 的 `areal/core/staleness_manager.py`、`workflow_executor.py`、`async_task_runner.py` 与 `areal/experimental/trainer/rl.py` | 第 37 章回答：v0 生成的 token 到了 v2 的训练端，loss 怎样处理不同版本的分数？ |
 | 37 | `asynchronousRl` | `off-policy-loss` | Off-policy loss 的两组比率 | v0 以 0.25 生成一个 token，v1 给它 0.50，v2 给它 0.75；loss 先比分数，再决定保留、裁剪或过滤。 | 旧权重生成的 token 到了新训练步，importance ratio、behavior weight、clip 和可选近似各自做什么？ | 本书第 36 章；第 8 章 Step 4；第 11 章 Step 1 | `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b` 的 `areal/engine/ppo/actor.py`、`areal/utils/functional/functional.py`、`areal/api/cli_args.py`、`areal/tests/test_prox_approx.py` 与 `areal/tests/test_functional.py` | 本章闭环：默认 token ratio 与 recompute 对照 sequence ratio、behavior cap 和 log-linear 近似；不展开 dual clip、M2PO 或训练性能。 |
+| 38 | `benchmarkDrivers` | `benchmark-traffic` | 下一个请求由谁发出 | 同样四个请求、每个固定 300 ms；closed-loop 用 900 ms，时钟计划用 1,800 ms，差异先来自客户端。 | 完成事件与到达时钟各自怎样决定下一次发送，dispatch lateness 和失败样本又怎样进入指标？ | 本书第 1 章 Steps 7–8；第 14 章 Step 7 | zero-to-sglang Part I Chapter 5 §4.2；`Awesome/sglang/sglang-omni/batch-en.md:166-209`；`sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `python/sglang/benchmark/serving.py` | 本章闭环：按问题选择 closed-loop 或 trace，保留 planned、actual、dispatch lateness、successful/total 与失败分类，不把不同客户端规则的结果直接归因于服务器。 |
 
 ## 来源限制
 
@@ -82,4 +84,4 @@
 
 ## 制作顺序
 
-按 01 → 37 制作，每轮一整章并逐步提交；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。
+按 01 → 38 制作，每轮一整章并逐步提交；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。
