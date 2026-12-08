@@ -38,7 +38,7 @@ This chapter follows one normal DeepEP example. It does not compare EP backends 
 
 Step 2 gives the router's constructed top-2 choices and weights for all four tokens.
 
-Sources: zero-to-sglang Part III Chapter 4 §4.1–4.2, `course-material/ch/part3/第4章_横向扩展.md:90-115`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §4.1–4.2, `course-material/ch/part3/第4章_横向扩展.md:90-115`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
 
 ## Step 2 · The router chooses experts and weights
 
@@ -80,7 +80,7 @@ A routing weight says how much an expert's output contributes. It is not the exp
 
 Step 3 uses the expert IDs to place each activation row on the GPUs holding the selected experts.
 
-Sources: `sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b`, `python/sglang/srt/layers/moe/topk.py:38-56,259-324`; zero-to-sglang Part III Chapter 4 §4.1, `course-material/ch/part3/第4章_横向扩展.md:92-98`.
+Sources: `sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b`, `python/sglang/srt/layers/moe/topk.py:38-56,259-324`; [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §4.1, `course-material/ch/part3/第4章_横向扩展.md:92-98`.
 
 ## Step 3 · Dispatch delivers activations to expert GPUs
 
@@ -123,7 +123,7 @@ Normal DeepEP dispatches `hidden_states`, `topk_idx` and `topk_weights`, receive
 
 Step 4 runs each expert on its two assigned input rows and keeps the eight outputs separate.
 
-Sources: `sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b`, `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:170-216,219-309` and `ep_moe/kernels.py:21-49`; zero-to-sglang Part III Chapter 4 §4.2, `course-material/ch/part3/第4章_横向扩展.md:100-122`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+Sources: `sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b`, `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:170-216,219-309` and `ep_moe/kernels.py:21-49`; [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §4.2, `course-material/ch/part3/第4章_横向扩展.md:100-122`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
 
 ## Step 4 · A hot expert makes the other GPU wait
 
@@ -182,7 +182,7 @@ The course warns that equal numbers of resident experts do not imply equal work.
 
 Step 5 multiplies every output by its routing weight and forms one weighted per-GPU part for each token.
 
-Sources: zero-to-sglang Part III Chapter 4 §4.2–4.3, `course-material/ch/part3/第4章_横向扩展.md:100-130`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`; `sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b`, `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:184-216,272-309`.
+Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §4.2–4.3, `course-material/ch/part3/第4章_横向扩展.md:100-130`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`; `sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b`, `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:184-216,272-309`.
 
 ## Step 5 · Weight each GPU's part before returning it
 
@@ -226,7 +226,7 @@ Normal `combine_a` calls a post-reorder kernel that multiplies selected local ex
 
 Step 6 adds each token's local and remote parts to recover one output per original token.
 
-Sources: `sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b`, `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:311-359` and `ep_moe/kernels.py:52-83`; zero-to-sglang Part III Chapter 4 §4.2, `course-material/ch/part3/第4章_横向扩展.md:122`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+Sources: `sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b`, `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:311-359` and `ep_moe/kernels.py:52-83`; [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §4.2, `course-material/ch/part3/第4章_横向扩展.md:122`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
 
 ## Step 6 · Two weighted parts become one token output
 
@@ -275,4 +275,4 @@ The chapter does not compare EP backends, expand expert-internal math or claim a
 
 The chapter closes with the full round trip and a checklist for the next batch: router choices, dispatch, expert computation, weighted parts, restored outputs, communication timing and actual per-expert rows.
 
-Sources: `sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b`, `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:311-359` and `ep_moe/kernels.py:52-83`; zero-to-sglang Part III Chapter 4 §4.2–4.3, `course-material/ch/part3/第4章_横向扩展.md:100-130`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+Sources: `sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b`, `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:311-359` and `ep_moe/kernels.py:52-83`; [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §4.2–4.3, `course-material/ch/part3/第4章_横向扩展.md:100-130`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.

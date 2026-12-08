@@ -38,7 +38,7 @@ Mixture of Experts（MoE）层里有多套专家网络。router 为每个 token 
 
 第 2 步给出 router 为四个 token 构造的 top-2 选择和权重。
 
-来源：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 zero-to-sglang Part III Chapter 4 §4.1–4.2，`course-material/ch/part3/第4章_横向扩展.md:90-115`。
+来源：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 [zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §4.1–4.2，`course-material/ch/part3/第4章_横向扩展.md:90-115`。
 
 ## 第 2 步 · router 选出专家和权重
 
@@ -80,7 +80,7 @@ $$w_{i,1}+w_{i,2}=1,\qquad J=T\times k$$
 
 第 3 步根据专家编号，把每份激活送到所选专家所在的 GPU。
 
-来源：`sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b` 的 `python/sglang/srt/layers/moe/topk.py:38-56,259-324`；zero-to-sglang Part III Chapter 4 §4.1，`course-material/ch/part3/第4章_横向扩展.md:92-98`。
+来源：`sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b` 的 `python/sglang/srt/layers/moe/topk.py:38-56,259-324`；[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §4.1，`course-material/ch/part3/第4章_横向扩展.md:92-98`。
 
 ## 第 3 步 · dispatch 把激活送到专家所在卡
 
@@ -123,7 +123,7 @@ normal DeepEP 传递 `hidden_states`、`topk_idx` 和 `topk_weights`，接收路
 
 第 4 步让每个专家计算分到的两行输入，并分别保留八份输出。
 
-来源：`sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b` 的 `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:170-216,219-309` 和 `ep_moe/kernels.py:21-49`；zero-to-sglang Part III Chapter 4 §4.2，`course-material/ch/part3/第4章_横向扩展.md:100-122`，固定于 `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`。
+来源：`sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b` 的 `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:170-216,219-309` 和 `ep_moe/kernels.py:21-49`；[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §4.2，`course-material/ch/part3/第4章_横向扩展.md:100-122`，固定于 `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`。
 
 ## 第 4 步 · 热门专家让另一张卡等待
 
@@ -182,7 +182,7 @@ $f_e$ 表示整个选中的专家网络，所以 `f0(x0)` 读作「E0 对输入 
 
 第 5 步给每份输出乘路由权重，为每个 token 形成每张 GPU 的加权部分。
 
-来源：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 zero-to-sglang Part III Chapter 4 §4.2–4.3，`course-material/ch/part3/第4章_横向扩展.md:100-130`；`sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b` 的 `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:184-216,272-309`。
+来源：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 [zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §4.2–4.3，`course-material/ch/part3/第4章_横向扩展.md:100-130`；`sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b` 的 `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:184-216,272-309`。
 
 ## 第 5 步 · 先算每卡的加权部分，再返回
 
@@ -226,7 +226,7 @@ normal `combine_a` 调用 post-reorder kernel，给本卡选中的专家输出�
 
 第 6 步把每个 token 的本地部分与远端部分相加，恢复原 token 的一份输出。
 
-来源：`sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b` 的 `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:311-359` 和 `ep_moe/kernels.py:52-83`；`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 zero-to-sglang Part III Chapter 4 §4.2，`course-material/ch/part3/第4章_横向扩展.md:122`。
+来源：`sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b` 的 `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:311-359` 和 `ep_moe/kernels.py:52-83`；`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 [zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §4.2，`course-material/ch/part3/第4章_横向扩展.md:122`。
 
 ## 第 6 步 · 两份加权部分合成一份 token 输出
 
@@ -275,4 +275,4 @@ $$y_3=0.2f_1(x_3)+0.8f_3(x_3)$$
 
 本章在完整往返和下一批检查清单处收尾：router 选择、dispatch、专家计算、每卡加权部分、恢复输出、通信耗时与各专家实际行数。
 
-来源：`sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b` 的 `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:311-359` 和 `ep_moe/kernels.py:52-83`；`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 zero-to-sglang Part III Chapter 4 §4.2–4.3，`course-material/ch/part3/第4章_横向扩展.md:100-130`。
+来源：`sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b` 的 `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:311-359` 和 `ep_moe/kernels.py:52-83`；`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 [zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §4.2–4.3，`course-material/ch/part3/第4章_横向扩展.md:100-130`。

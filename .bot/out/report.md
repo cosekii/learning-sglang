@@ -1,3 +1,19 @@
+## 2026-12-08 05:08 PST · lane k2 · ML Systems Ch.29 双语 deep 补「横向扩展」链接
+
+- **前置清理**：先把 ML 27 中文 deep 的 4 个课程 URL 统一为 MDX 使用的百分号编码地址，提交并推送 `76a96175`，行号和链接文字未变。核查主人点名的 Chrome：`cdp-31sE2K` 的实时标签是 `localhost:4329` 的 Inside Voxt 页面，不是本线浏览器，未动；`cdp-FrR7sA` 没有存活进程，无需结束。
+- **本单元**：ML 29 的 MDX 章末已有课程链接，双语 deep 的 Steps 1–6 仍只有纯文本来源名。现把英中来源名分别改成「Scaling Out／横向扩展」在线链接，保留各步 § 小节、`course-material` 行号、SGLang／course pinned commit 和其他出处。两个 URL 均返回 HTTP **200**；舞台、caption、动画、数字、MDX、评分和章节导航未改，transcript 无 diff。修复 review finding **0**、关闭 finding **0**，不改 `.bot/memory/`。
+- **硬门**：`npm run build` **114 页**通过；Ch.29 transcript 连续两次均为 **6 步、0 flags**，SHA-256 均为 `6dd57bf1f1d3ec9140646ef939e4b729098e694406ed01f9cc5563ad42dabeec`；全章 readability **6 步、0 机械问题**；deep-check **ok（6 steps）**；zh-check **all clear**；英中全章 mobile 均在 360／390／430 px **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已还原，未跑全站回归。
+- **链接与 drawer 证据**：真实浏览器覆盖 Steps 1–6 × 英中 × 1440／360／390／430 px，共 **48 个 drawer 状态、`failures=[]`**。每节目标链接各一条且可见，行号保留，counter、`aria-expanded`、焦点进入、正文／页面横溢及 Escape 焦点返回均通过。证据为 `.bot/out/ml29-deep-link-audit/report-en.json`、`report-zh.json` 和合并的 `report.json`。
+- **独立复核**：general reviewer 核对实际 diff、课程映射、MDX 链接、全部来源元数据与 48 条记录后给 **scoped GO、must-fix 0**，并独立请求两个 URL 均为 HTTP 200；未重跑会写文件的门，不转成协调 verdict。本轮没有新增术语或机制，分数不变。
+- **图像与边界**：代表图 `.bot/out/ml29-deep-link-audit/en-s1-1440.png` 与 `zh-s6-390.png` 已生成；本模型与 reviewer 均未目检，不声称视觉或实际儿童冷读通过。未运行真实 SGLang、DeepEP、模型、GPU、benchmark、CI、全站回归、辅助技术或主人最终视觉验收。
+- **环境与后续**：沿用本目录本地 `node_modules`，自起 **4853** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4853`，打开 `http://localhost:4853/learning-sglang/ml-sys/ch/29-expert-parallel-dispatch/?step=1`，按 D 展开深入讲解。两个 deep 文件与本报告同批提交 `[k2] Link ML 29 deep dives to scaling out`，推 `origin/tutorials`。下一轮按同类补 ML 30，之后 ML 31、32，再回 direction 的 P0／P1→新步顺序；ML 35 Step 4 继续保留给另一棵树。
+
+**本轮总结（≤5 行）**：lane k2 给 ML Systems Ch.29 Steps 1–6 的双语 deep 补上「横向扩展」可点链接，保留各步小节、行号和 pinned 来源；不改六步内容或评分。
+general reviewer scoped GO、must-fix 0；build 114 页、transcript 双跑同 SHA、readability／deep-check／zh-check／英中 mobile 全过，48 个 drawer 状态零失败。
+代表图 `.bot/out/ml29-deep-link-audit/zh-s6-390.png`（未目检），本地 `http://localhost:4853/learning-sglang/ml-sys/ch/29-expert-parallel-dispatch/?step=1`。
+
+---
+
 ## 2026-12-08 04:56 PST · lane k2 · ML Systems Ch.27 双语 deep 补「横向扩展」链接
 
 - **范围**：按主人指定，只改最老仍缺可点课程链接的 **ML Sys Ch.27** 双语 deep。Steps 1、2、3、7 的 zero-to-sglang Part III Chapter 4 来源名分别改成「Scaling Out／横向扩展」在线链接，保留各自行号 `36-80`、`52-72`、`74-88`、`74-88,167-188`。两个 URL 均返回 HTTP **200**；舞台、caption、动画、数字、MDX、评分和章节导航未改，transcript 无 diff。修复 review finding **0**、关闭 finding **0**，不改 `.bot/memory/`。
