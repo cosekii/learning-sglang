@@ -22,20 +22,21 @@ The card exists. Step 2 answers the opening question: a new task covers it — w
 
 ## Step 2 · A covered card waits
 
-> **In one line:** A new session that is not the card's follow-up sets the card aside untouched; it comes back on its own once no card shows and no session runs — and only one card waits.
+> **In one line:** A new session that is not the card's follow-up — a Rewrite or a Translate, not an ordinary dictation — sets the card aside untouched; it comes back on its own once that session leaves no card and no session runs — and only one card waits.
 
 ### On the stage
 
-- **Card A** (a fresh example; Step 1's card was closed): a rewrite answer, not inserted yet. You start a dictation — a new session needs the screen.
+- **Card A** (a fresh example; Step 1's card was closed): a rewrite answer, not inserted yet. You start a **Translate** that is not a follow-up — an ordinary dictation would leave the card alone — and the new session needs the screen.
 - Card A steps aside into a dashed box: **waits underneath**, untouched — result, input, turns, no button lost.
-- The dictation leaves no card → the way is clear → **card A comes back on its own**.
+- You cancel the Translate before it answers → it leaves no card → the way is clear → **card A comes back on its own**.
 - The rule: **only one waits** — a newer waiting card takes the older card's place.
 - A separate demo, not this card, shows it before and after: **before**, an older waiting card sits in the one waiting slot and a newer card arrives; **after**, the newer card is in that same slot and the older card is dropped.
+- The final state keeps the chain: **card A waits → the covering Translate leaves no card → card A returns**.
 - The question: one waiter covers a detour — but two conversations at once, one in Mail, one in Slack?
 
 ### In code
 
-`setAside` runs when a new session that is not the card's follow-up starts: a card holding an answer — a Rewrite with turns, or a translation with text, no problem, not inserting — waits under the new session, and comes back when that session leaves no card (`Voxt/session_answer.go:275-288`, #4013). One waits: a newer card that holds an answer overwrites the previous waiting card (`a.under = c`), and the old one is dropped (`setAside`, `Voxt/session_answer.go:277-288`). `resurface` brings the waiting card back once no card shows and no session runs — foreground or background (`session_answer.go:289-292`). This behaviour arrived in two steps: #4013 stopped a transcription from throwing the card away, and the streaming case keeps writing in the background (`Voxt/CHANGELOG.md:518`, `335`). Numbers on the stage: none — this step is one rule and its limit.
+`startSessionID` calls `setAside` only when `len(req.Previous) == 0 && (req.Kind != store.KindTranscribe || req.Try)`: a new Rewrite or Translate, not a follow-up, parks the card, while an ordinary Transcribe leaves the answer card where it is (`Voxt/session_control.go:121-125`). `setAside` then keeps a card that holds an answer — a Rewrite with turns, or a translation with text, no problem, not inserting — waiting under the new session (`Voxt/session_answer.go:275-288`, #4013); that session leaving no card is what lets it come back. One waits: a newer card that holds an answer overwrites the previous waiting card (`a.under = c`), and the old one is dropped (`setAside`, `Voxt/session_answer.go:277-288`). `resurface` brings the waiting card back once no card shows and no session runs — foreground or background (`session_answer.go:289-292`). This behaviour arrived in two steps: #4013 stopped a transcription from throwing the card away, and the streaming case keeps writing in the background (`Voxt/CHANGELOG.md:518`, `335`). Numbers on the stage: none — this step is one rule and its limit.
 
 ### Next
 

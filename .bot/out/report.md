@@ -12188,3 +12188,11 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **替换改成真正的 before/after**：新增两相（phase 5 之前、phase 6 之后）画在同一个等待位上——之前旧的**等待卡 1** 占着唯一等待位、更新的**卡 2** 还没进等待位；之后卡 2 占住同一个等待位、等待卡 1 被划掉标 `dropped`。演示用独立的等待卡，并把故事里的主卡片 A 在 phase ≥5 隐藏，避免与这块替换示例混淆。问题条移到 phase 7（`PHASE_COUNTS[1]` 7→8）。
 - **审计加强到语义与相位变化**：`scripts/voxt-ch19-step2-audit.mjs` 不再只查标签。断言 phase 5 旧卡在槽、新卡不在槽且**不**是 after 态；phase 6 新卡在槽、旧卡 dropped 且不再是 before 态；两相都画了同一条虚线等待位（`slotRects≥1`）；负控把 before 态喂给 `replaced()` 必须失败、把 after 态必须通过；final 里任何 `Try`／`试一试`／`slot empty`／`等待位空了` 残留都必须被检出。英/中桌面＋中文 390、direct／prev 各采 phase 0／4／5／6／final，另六组抽屉。**231/231 assertions、failures 0**。另：phase 0 断言仍出现故事卡 A；phase 5 手机补了“还没进等待位”一行，与桌面一致。
 - **report 尾部空行**：已把 `.bot/out/report.md` 的多余末尾空行删掉，现在 `git diff --check` 通过。
+
+### 复审整改二轮（`af1edd8c` 之后）
+
+- **覆盖会话示例改对（调用条件）**：pinned `session_control.go:121-125` 是 `len(req.Previous) == 0 && (req.Kind != store.KindTranscribe || req.Try)` 才 `setAside`，普通听写不会收起答案卡。上一版画“开始一次听写”是错的。现在覆盖会话改成**一次不是追问的翻译**，在写出答案前取消、不留卡，卡片 A 才回来；舞台、ARIA、双语 deep、MDX 第 2 步同步换成该例，并在 deep/MDX 引用 `session_control.go:121-125` 与 `session_answer.go`。
+- **末态保住主因果链（EVAL 168）**：末态新增回顾——桌面一行 `recap: Card A waits → the covering Translate leaves no card → Card A returns`，手机三行同序——与替换 after 态、收尾问题同屏。`transcript/voxt/answer-cards-and-sessions.md` 末相已含该链；审计断言 chain 里 `Card A waits`、`leaves no card`、`Card A returns`（中文同）按序出现。
+- **审计证明几何与末态持续**：给等待位加 `data-slot="waiting"`、给会动的卡加 `data-card2="1"`，读 `getBBox`；断言 phase 5／6 用**同一等待位矩形**、卡 2 在 phase 5 在槽外、phase 6 进入槽内；`final` 也必须 `replaced(...) && demonstrates(...)`（标签＋几何）。负控：把 `NOW IN THE SLOT` 文案配槽外的卡 2 矩形必须判失败，正常 inside 才通过；另加覆盖会话类别断言（`TRANSLATE`／`翻译`，且不得出现 dictation／听写）。错误占位符／`Try` 残留继续拦。
+- **复跑**：`npm run build` **114 页**；`BOOK=voxt ONLY=19 npm run transcript -- http://localhost:4322/learning-sglang` 无 flag；`readability` 6 步 0 问题；`deep-check 19` ok；`zh-check 19` all clear；`mobile` 三宽无断裂；审计 **305/305 assertions、failures 0**。证据 `.bot/out/voxt-ch19-step2/matrix.json`、`en-desktop-p5.png`／`p6.png`／`final.png`。视觉冷读（R6／#4／#5）仍 **unrun**（本模型无图像输入）。
+- **下一步**：commit、push `origin/tutorials`，等协调复审；Voxt-115 不自行关闭。
