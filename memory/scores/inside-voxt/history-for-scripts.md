@@ -75,6 +75,6 @@
 ## 来源与边界
 
 - 公开基线 `sglang-omni origin/main@4c9e486a1d`：`Voxt/docs/history-access.md`；`Voxt/history_cli.go:1-8,22-28,43-48,88-111,116-156`；`Voxt/history_access_controller.go:78-118,130-140,175-200`；`Voxt/internal/historyapi/server.go:18-29,43-49,62-68,98-176,179-219,230-240`；`row.go:16-19,22-54,56-75`；`render.go:15-70`；`Voxt/internal/settings/history.go:27-45`；`Voxt/internal/settings/settings.go:105-116,407`。
-- 构造：`01JCC5Q7ZK3N8V2W4X6Y9A0B1D`、`2026-11-08T14:37:00+08:00`、2026 年 11 月 1／4／8 日三条记录、`daily-obsidian` 脚本和 07:00 的运行时刻。真实：默认关的开关、0600 的 `history.sock`、没有网络端口、退出码 0／2／3／4、半开范围、JSONL／Markdown 两种格式、字段的 includes／optional 规则、每次读 500 条、30 秒写截止、90 天默认保留、第一次见的名字发通知、日志里没有历史文字。
+- 构造：`01JCC5Q7ZK3N8V2W4X6Y9A0B1D`、`2026-11-08T14:37:00+08:00`、2026 年 11 月 1／4／8 日三条记录、`daily-obsidian` 脚本和 07:00 的运行时刻。真实：默认关的开关、0600 的 `history.sock`、没有网络端口、退出码 0／2／3／4、半开范围、JSONL／Markdown 两种格式、字段的 includes／optional 规则、每页从数据库读 500 条、30 秒写截止、90 天默认保留、第一次见的名字发通知、日志里没有历史文字。
 - **隐私边界**：开关只管这条命令和它的 socket；以你账号运行的非沙盒程序可以直接读 `voxtnew.db`，且不记录；别的 macOS 账号和网络都到不了 0600 的 socket。舞台与 deep 都这样写，不把开关说成安全边界。
 - **仍未验收**：#4／#5 与视觉 R6；真实 Voxt、模型、音频和全站回归。

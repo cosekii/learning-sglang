@@ -11211,3 +11211,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - 文件：`src/components/voxt/HistoryForScripts.svelte`、`src/deep/voxt-history-for-scripts.zh.md`。本章 `ready:false` 不变（未获准翻 ready）。
 - 验证：`npm run build` 通过（113 页）。因 node_modules 原为指向主 checkout 的只读符号链接，已改为本树本地 `npm install`（外置盘），未改主 checkout。dev server 4350 起后跑自写几何探针：Step 5 中文桌面与 390px 手机，改后文本 bbox right=400.5（桌面，框右 450）/142.5（手机），`outOfSvg=[]`、`overlaps=[]`。deep 中英各 5 节，与 5 步一致。截图在 `.bot/out/voxt99-audit/`（模型无图像输入，仅作留存，最终视觉验收留给主人/复审）。
 - 未做：未跑通用 transcript/mobile/zh-check（脚本只遍历 `ready:true`，本章 ready:false），改用手写几何探针；未开浏览器以外的检查。dev server 已停；未发现属于本轮的遗留 Chrome（当前 cdp-* 进程 mtime 早于本轮）。
+
+## lane d · 2026-12-07 22:33 · Voxt-99 复审整改（follow-up to 52949069）
+
+- 补齐遗漏：`src/pages/voxt/ch/history-for-scripts.mdx:45` 中文第 5 步正文 `每次读 500 条` → `每页从数据库读 500 条`；`memory/scores/inside-voxt/history-for-scripts.md:78` 同改成「每页从数据库读 500 条」。`src/voxt/chapters.ts` 保持 `ready:false`（已核对恢复，无 diff）。
+- 硬门（按 scores 第 65–73 行临时 `ready:true` 程序，起 dev server 4350 后跑，跑完恢复 `ready:false`）：
+  - `BOOK=voxt ONLY=33 npm run transcript -- http://localhost:4350/learning-sglang` → `history-for-scripts: 5 steps`，无 caption／clip／overlap／rule flag。
+  - `BOOK=voxt ONLY=33 npm run mobile -- <base>` → `no layout breaks at 360, 390, 430 px`。
+  - `BOOK=voxt ONLY=33 STEP=5 LANG=zh npm run mobile -- <base>` → `no layout breaks at 360, 390, 430 px`。
+  - `BASE=<base> BOOK=voxt ONLY=33 node scripts/zh-check.mjs` → `ok history-for-scripts (5 steps)` / `all clear`。
+  - `BOOK=voxt ONLY=33 npm run readability` → 5 步全 ok，`0 mechanical problem(s)`。
+  - `BOOK=voxt node scripts/deep-check.mjs 33` → `ok voxt history-for-scripts (5 steps)`。
+  - transcript/voxt/history-for-scripts.md 重生成后与已提交版本零 diff（transcript 只收英文 prose/舞台，中文 prose 不在其中）；`transcript/README.md` 的再生成含与本单元无关的旧脏（会在临时 ready:true 下删掉其它 draft 行），已 `git checkout` 还原，不纳入本提交。
+- 全相审计：`BASE=<base> node .bot/out/history-for-scripts-audit.mjs` → `runs=27`、`drawers=40`、`baseStatesClean=true`、`staticFails=[]`、`failures=[]`；Step 5 断言 log 相 3 起 written、notice 相 4 起 sent，覆盖英/中桌面与中文 390 的 direct／previous 全相（取代上一轮只截 zh 中途相的 `voxt99-audit` 探针，该目录已删）。
+- 收尾：dev server 4350 已停；本轮未留下自开浏览器。

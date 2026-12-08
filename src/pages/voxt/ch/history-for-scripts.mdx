@@ -42,7 +42,7 @@ Source revision: `sglang-omni origin/main@4c9e486a1d`. The example history (Nov 
 
 第 4 步是样子。`Row` 列出字段；带指令的改写 `heard` 为空，`selection`／`typed` 只在 `privacy.historySelection` 打开时才有（`Voxt/internal/historyapi/row.go:22-54`；`settings.go:115-116`）。JSONL 一行一个对象；Markdown 一天一个 `## YYYY-MM-DD` 小节，行是 `- HH:MM · App: text`（`Voxt/internal/historyapi/render.go:15-70`）。永不导出的清单在 `history-access.md`。
 
-第 5 步是记录。服务器一次答一个连接，写截止 30 秒，每次读 500 条，并审计 `{At, Op, Count, Program, As}`；`historyAudit` 存下读记录，第一次见的名字发通知（`server.go:21-29,98-240`；`history_access_controller.go:175-200`）。`Read` 没有文字字段；记录里没有历史文字。命令不打开数据库、不碰窗口（`history_cli.go:1-8`）。
+第 5 步是记录。服务器一次答一个连接，写截止 30 秒，每页从数据库读 500 条，并审计 `{At, Op, Count, Program, As}`；`historyAudit` 存下读记录，第一次见的名字发通知（`server.go:21-29,98-240`；`history_access_controller.go:175-200`）。`Read` 没有文字字段；记录里没有历史文字。命令不打开数据库、不碰窗口（`history_cli.go:1-8`）。
 
 本章源码版本：`sglang-omni origin/main@4c9e486a1d`。例子里 2026 年 11 月 1、4、8 日的三条记录是构造的；开关默认、socket、权限、退出码、范围、格式、字段和 500／30 秒／90 天这些数字是真的。
 
