@@ -441,7 +441,7 @@ Line numbers refer to <code>origin/main@<wbr>21a6d229c3d2075da5e97848f94e0d2ac8a
 
 ### Next
 
-Step 8 follows an accepted response. The router's `DirectResponseBody` lets downstream consumers pull frames without adding a body pump or application queue.
+Step 8 follows an accepted response. The client polls (asks for) each HTTP body frame, meaning one response data chunk. $Q$ names the adapter queue, and EOF means response end. The router's `DirectResponseBody` forwards those polls without adding a body pump or application queue.
 
 ## Step 8 · Downstream consumers pull response frames
 
@@ -449,12 +449,12 @@ Step 8 follows an accepted response. The router's `DirectResponseBody` lets down
 
 ### What the picture shows
 
-- `poll` means “ask for the next frame.” The adapter forwards client polls to the worker. An HTTP body frame is one data chunk in a response, not a mel audio frame from Step 4. `Pending` means no frame is ready yet. EOF means the response has ended. $Q$ counts frames in the adapter-owned queue.
-- Both independent runs start with frame one delivered and frames two and three upstream. Blue marks the shipped direct body. Orange marks the hypothetical pump, which is not router code.
-- In the direct run, the client pauses with zero polls. It resumes with a `Pending`, then receives frames two and three, then receives EOF. Poll counts change from zero to four, delivered counts from one to three, and $Q$ stays zero.
-- In the pump run, the client stays paused while the imagined background reader returns one `Pending`, reads frame two, then reads frame three. Its queue changes from empty to `[2]` to `[2, 3]`.
+- Step 7 defined `poll` as “ask for the next frame,” $Q$ as the adapter queue, an HTTP body frame as one response data chunk, and EOF as response end. The stage's “not ready yet” is Rust `Pending`: no frame is ready. This differs from Step 7's accepted-but-unfinished pending count.
+- Both independent runs start with frame one delivered and frames two and three upstream. Blue marks the shipped direct body. Orange marks the hypothetical body pump, a made-up reader that polls without the client. On desktop, a thick border marks the panel changing in the current phase.
+- In the direct run, the client pauses with zero polls. It resumes with a not-ready result, then receives frames two and three, then receives EOF. Poll counts change from zero to four, delivered counts from one to three, and $Q$ stays zero.
+- In the pump run, the client stays paused while the imagined background reader returns one not-ready result, reads frame two, then reads frame three. Its queue changes from empty to `[2]` to `[2, 3]`.
 - The pump's client resumes and takes frames two and three. Its queue drains from two to one to zero. A fourth background poll then returns EOF.
-- The animation changes only one panel per phase. Each panel keeps its history, so the final state retains `Pending`, both frames, the queue's rise and drain, and EOF.
+- The animation changes only one panel per phase. Each panel keeps its history, so the final state retains the not-ready event, both frames, the queue's rise and drain, and EOF.
 - On phones, the stage shows only the panel that changes. The final phase shows both records in compact cards with the same counts and history.
 
 ### Work through the numbers

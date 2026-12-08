@@ -216,7 +216,7 @@
   const relayStatus = (kind: 'direct' | 'pump', state: RelayState): string => {
     switch (state.action) {
       case 'pause': return kind === 'direct' ? t('CLIENT PAUSED · no poll', '客户端暂停 · 不 poll') : t('CLIENT PAUSED · no pump poll yet', '客户端暂停 · body pump 尚未 poll');
-      case 'pending': return kind === 'direct' ? t(`RESUME · poll ${state.polls} → Pending`, `恢复 · 第 ${state.polls} 次 poll → Pending`) : t(`pump poll ${state.polls} → Pending`, `body pump 第 ${state.polls} 次 poll → Pending`);
+      case 'pending': return kind === 'direct' ? t(`RESUME · poll ${state.polls} → not ready yet`, `恢复 · 第 ${state.polls} 次 poll → 还没数据`) : t(`pump poll ${state.polls} → not ready yet`, `body pump 第 ${state.polls} 次 poll → 还没数据`);
       case 'frame2':
       case 'frame3': {
         const frame = state.action === 'frame2' ? 2 : 3;
@@ -231,7 +231,7 @@
   const relayHistory = (kind: 'direct' | 'pump', state: RelayState) => state.history.filter((event) => event !== 'drain3').map((event) => {
     switch (event) {
       case 'pause': return t('pause', '暂停');
-      case 'pending': return 'Pending';
+      case 'pending': return t('not ready', '还没数据');
       case 'frame2': return kind === 'direct' ? t('frame 2', '第 2 帧') : 'Q[2]';
       case 'frame3': return kind === 'direct' ? t('frame 3', '第 3 帧') : 'Q[2, 3]';
       case 'drain2': return t('drain', '取走');
@@ -555,7 +555,7 @@
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: full capacity triggers backpressure.', '下一步：容量满时，背压拒绝新工作，而不是藏起无限队列。') : t('Next: when capacity is full, backpressure rejects work instead of hiding an unbounded queue.', '下一步：容量满时，背压拒绝新工作，而不是藏起无限队列。')}</text>
       {:else if step === 6}
       <text x={phone ? 15 : 20} y="20" class="tag strong">fail-fast = {t('reject now, do not queue', '立即拒绝，不排队')}</text>
-      <text x={phone ? 15 : 20} y="44" class="tag">{phone ? t(`${ADMISSION_ACTIVE_IDS.join(' + ')} active · ${ADMISSION_NEW_ID} then ${ADMISSION_LATE_ID}`, `${ADMISSION_ACTIVE_IDS.join(' + ')} 处理中 · 先 ${ADMISSION_NEW_ID} 后 ${ADMISSION_LATE_ID}`) : t(`Two independent examples · cap ${ADMISSION_TEACHING_LIMIT} · ${ADMISSION_ACTIVE_IDS.join(' + ')} active · arrivals ${ADMISSION_NEW_ID} then ${ADMISSION_LATE_ID}`, `两个独立例子 · 上限 ${ADMISSION_TEACHING_LIMIT} · ${ADMISSION_ACTIVE_IDS.join(' + ')} 处理中 · ${ADMISSION_NEW_ID}、${ADMISSION_LATE_ID} 先后到达`)}</text>
+      <text x={phone ? 15 : 20} y="44" class="tag">{phone ? t(`teaching, not defaults · ${ADMISSION_ACTIVE_IDS.join(' + ')} active · ${ADMISSION_NEW_ID} then ${ADMISSION_LATE_ID}`, `教学，非默认值 · ${ADMISSION_ACTIVE_IDS.join(' + ')} 处理中 · 先 ${ADMISSION_NEW_ID} 后 ${ADMISSION_LATE_ID}`) : t(`Two independent teaching examples, not defaults · cap ${ADMISSION_TEACHING_LIMIT} · ${ADMISSION_ACTIVE_IDS.join(' + ')} active · arrivals ${ADMISSION_NEW_ID} then ${ADMISSION_LATE_ID}`, `两个独立教学例子，非部署默认值 · 上限 ${ADMISSION_TEACHING_LIMIT} · ${ADMISSION_ACTIVE_IDS.join(' + ')} 处理中 · ${ADMISSION_NEW_ID}、${ADMISSION_LATE_ID} 先后到达`)}</text>
       {#if !phone}
       <rect x="20" y="58" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
       <text x="36" y="67" class="tag">{t('active A/B', '处理中 A/B')}</text>
@@ -621,7 +621,7 @@
           <rect x={panel.x + 164} y={panel.y + 221} width="145" height="45" rx="6" fill={responded ? 'var(--gen-soft)' : 'white'} stroke={responded ? 'var(--gen)' : 'var(--faint)'} />
           <text x={panel.x + 236.5} y={panel.y + 236} text-anchor="middle" class="tag">SHIPPED · FAIL-FAST</text>
           <text x={panel.x + 236.5} y={panel.y + 256} text-anchor="middle" class="tag strong">pending {ADMISSION_PENDING_INITIAL}</text>
-          <text x={panel.x + 162.5} y={panel.y + 282} text-anchor="middle" class="tag">{panel.kind === 'router' ? t('released on response end / error / cancel', '响应结束 / 错误 / 取消才还许可') : t('counts only admission-counting requests', '只数计入准入的请求')}</text>
+          <text x={panel.x + 162.5} y={panel.y + 282} text-anchor="middle" class="tag">{panel.kind === 'router' ? t('released on response end (EOF) / error / cancel', '响应结束（EOF）/ 错误 / 取消才还许可') : t('counts only admission-counting requests', '只数计入准入的请求')}</text>
         </g>
         {/if}
         {:else if finalPhone}
@@ -639,12 +639,12 @@
         <text x={W / 2} y="420" text-anchor="middle" class="mono strong">{t(`${ADMISSION_NEW_ID}, then ${ADMISSION_LATE_ID}: ${ADMISSION_ACTIVE_COUNT} active + ${ADMISSION_NEW_COUNT} arrival > ${ADMISSION_TEACHING_LIMIT} cap → ${ADMISSION_FREE_PERMITS} free`, `先到 ${ADMISSION_NEW_ID} 再到 ${ADMISSION_LATE_ID}：${ADMISSION_ACTIVE_COUNT} 条处理中 + ${ADMISSION_NEW_COUNT} 条新到 > 上限 ${ADMISSION_TEACHING_LIMIT} → 空位 ${ADMISSION_FREE_PERMITS}`)}</text>
         <text x={W / 2} y="446" text-anchor="middle" class="tag strong">{t('429 and 503 come from different boundaries; do not interchange them.', '429 与 503 来自不同边界，不能互换。')}</text>
       {/if}
-      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('All counts and requests are teaching values.', '所有数量和请求都是教学值。') : t('Caps, pending counts and all request IDs are teaching values, not deployment defaults.', '上限、等待数量和所有请求 ID 都是教学值，不是部署默认值。')}</text>
-      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: responses apply backpressure frame by frame.', '下一步：已接收的响应怎样逐帧施加背压。') : t('Next: an accepted response applies backpressure one frame at a time.', '下一步：已接收的响应怎样逐帧施加背压。')}</text>
+      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('Next: poll = ask for the next frame · Q = adapter queue', '下一步：poll = 来取下一帧 · Q = adapter 队列')}</text>
+      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('HTTP body frame = data chunk · EOF = response end', 'HTTP body frame = 响应数据 · EOF = 响应结束') : t('HTTP body frame = one response data chunk · EOF = response end', 'HTTP body frame = 一段响应数据 · EOF = 响应结束')}</text>
       {:else if step === 7}
-      <text x={phone ? 15 : 20} y={phone ? 16 : 20} class="tag strong">{phone ? t('poll = ask for next frame · frame = response data', 'poll = 来取下一帧 · frame = 一段响应数据') : t('poll = ask for the next frame · HTTP body frame = one data chunk in a response', 'poll = 来取下一帧 · HTTP body frame = 响应里的一段数据')}</text>
-      <text x={phone ? 15 : 20} y={phone ? 36 : 44} class="tag">Pending = {t(phone ? 'no data' : 'no frame ready yet', '还没数据')} · EOF = {t(phone ? 'end' : 'end of response', '响应结束')} · Q = {t('adapter queue', 'adapter 队列')}</text>
-      {#if !phone}<text x="20" y="66" class="tag">{t('start: 1 delivered + 2 upstream', '起点：交付 1 帧，上游还有 2 帧')}</text>{/if}
+      <text x={phone ? 15 : 20} y={phone ? 16 : 20} class="tag strong">{t('poll = ask for the next frame · Q = adapter queue', 'poll = 来取下一帧 · Q = adapter 队列')}</text>
+      <text x={phone ? 15 : 20} y={phone ? 36 : 44} class="tag">{t('start: 1 delivered + 2 upstream', '起点：交付 1 帧，上游还有 2 帧')}</text>
+      {#if !phone}<text x="20" y="66" class="tag">{t('thick border = changing panel', '粗边框 = 正在变化的面板')}</text>{/if}
       <rect x={phone ? 15 : 20} y={phone ? 53 : 76} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
       <text x={phone ? 31 : 36} y={phone ? 62 : 85} class="tag">{t('shipped', '实际代码')}</text>
       <rect x={phone ? 100 : 110} y={phone ? 53 : 76} width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
@@ -657,7 +657,7 @@
         {@const panelY = phone ? (finalPhone ? 68 + (panel.kind === 'direct' ? 0 : 70) : 72) : 100}
         {#if visible}
         <g data-relay-panel={panel.kind} data-relay-active={panel.active} data-relay-action={panel.state.action}>
-          <rect x={panel.x} y={panelY} width={phone ? 270 : 325} height={phone ? (finalPhone ? 60 : 100) : 190} rx="11" fill={panel.kind === 'direct' ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={panel.kind === 'direct' ? 'var(--accent)' : 'var(--gen)'} stroke-width="2" />
+          <rect x={panel.x} y={panelY} width={phone ? 270 : 325} height={phone ? (finalPhone ? 60 : 100) : 190} rx="11" fill={panel.kind === 'direct' ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={!phone && !panel.active ? 'var(--line)' : panel.kind === 'direct' ? 'var(--accent)' : 'var(--gen)'} stroke-width={!phone ? (panel.active ? 3 : 1) : 2} />
           <text x={panel.x + 13} y={panelY + (phone ? 16 : 24)} class="rowlabel">{finalPhone && panel.kind === 'direct' ? t('ADAPTER · forwards polls', 'ADAPTER · 转发 poll') : panel.title}</text>
           {#if finalPhone}
             <text x={panel.x + 13} y={panelY + 34} class="tag">polls = {panel.state.polls} · delivered = {panel.state.delivered} / {RELAY_TEACHING_FRAME_COUNT} · Q = {chunks(panel.state.queueFrames)}</text>
@@ -673,7 +673,7 @@
         {/if}
       {/each}
       {#if phase === 10}<text x={W / 2} y={phone ? 212 : 320} text-anchor="middle" class="mono strong">PAUSE · direct {RELAY_BACKPRESSURE_PHASES[0].direct.polls} polls / Q{RELAY_BACKPRESSURE_PHASES[0].direct.peakQueue} · pump {RELAY_PUMP_PAUSE_POLLS} polls / Q{RELAY_PUMP_PEAK_QUEUE}</text>{/if}
-      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('The pump is hypothetical; the shipped body adds no queue.', 'body pump 是假设；实际 DirectResponseBody 不加队列。') : t('The pump is hypothetical; shipped DirectResponseBody adds no application queue.', 'body pump 是假设；实际 DirectResponseBody 不加应用队列。')}</text>
+      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('The pump is hypothetical; the shipped body adds no queue.', 'body pump 是假设；实际 direct body 不加队列。') : t('The pump is hypothetical; the shipped direct body adds no application queue.', 'body pump 是假设；实际 direct body 不加应用队列。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: how much of one card do weights and KV take?', '下一章：权重和 KV 各占一张卡的多少？') : t('Next chapter: how much of one card do weights and KV take?', '下一章：权重和 KV 各占一张卡的多少？')}</text>
       {/if}
     </svg>

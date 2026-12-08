@@ -17,8 +17,8 @@ const out = process.env.OUT || `.bot/out/omni93-step8-${mode}-${lang}-${width}-$
 mkdirSync(out, { recursive: true });
 const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
-const finalDirect = lang === 'zh' ? '暂停 → Pending → 第 2 帧 → 第 3 帧 → EOF' : 'pause → Pending → frame 2 → frame 3 → EOF';
-const finalPump = lang === 'zh' ? '暂停 → Pending → Q[2] → Q[2, 3] → 取走 → EOF' : 'pause → Pending → Q[2] → Q[2, 3] → drain → EOF';
+const finalDirect = lang === 'zh' ? '暂停 → 还没数据 → 第 2 帧 → 第 3 帧 → EOF' : 'pause → not ready → frame 2 → frame 3 → EOF';
+const finalPump = lang === 'zh' ? '暂停 → 还没数据 → Q[2] → Q[2, 3] → 取走 → EOF' : 'pause → not ready → Q[2] → Q[2, 3] → drain → EOF';
 const finalChainNeedles = [finalDirect, finalPump, 'PAUSE · direct 0 polls / Q0 · pump 3 polls / Q2'];
 const missingFinalChain = (text) => finalChainNeedles.filter((needle) => !text.includes(needle));
 const expectedDirectPolls = [0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 4];
@@ -40,9 +40,11 @@ try {
   if (mode === 'stage' && entry === 'prev') {
     await page.goto(`${base}/omni/ch/06-batching-backpressure/?step=7`);
     await sleep(900);
-    const previous = await page.evaluate(`({ counter: document.querySelector('.counter')?.textContent, footnote: [...document.querySelectorAll('svg .footnote')].map((el) => el.textContent).join(' ') })`);
+    const previous = await page.evaluate(`({ counter: document.querySelector('.counter')?.textContent, footnote: [...document.querySelectorAll('svg .footnote')].map((el) => el.textContent).join(' '), text: [...document.querySelectorAll('.viz svg text')].map((el) => el.textContent).join(' ') })`);
     check(previous.counter?.trim() === '07 / 08', `previous identity: ${previous.counter}`);
-    check(previous.footnote.includes('accepted response') || previous.footnote.includes('responses apply backpressure') || previous.footnote.includes('已接收的响应'), `Step 7 does not hand off to response polling: ${previous.footnote}`);
+    check(previous.footnote.includes('HTTP body frame'), `Step 7 does not define the HTTP body frame handoff: ${previous.footnote}`);
+    check(previous.footnote.includes('poll =') && previous.footnote.includes('Q =') && (previous.footnote.includes('adapter queue') || previous.footnote.includes('adapter 队列')), `Step 7 does not define poll and Q before Step 8: ${previous.footnote}`);
+    check(previous.text.includes('response end (EOF)') || previous.text.includes('EOF = response end') || previous.text.includes('响应结束（EOF）') || previous.text.includes('EOF = 响应结束'), `Step 7 does not define EOF before Step 8: ${previous.text}`);
     await page.press('ArrowRight');
   } else {
     await page.goto(`${base}/omni/ch/06-batching-backpressure/?step=8`);
@@ -105,7 +107,7 @@ try {
     check(finalPhase === 10, `expected final phase 10, got ${finalPhase}`);
     let previousSignature = null;
     let previousGroups = null;
-    let previousPanelShapes = null;
+    let previousPanelFills = null;
     for (let target = 0; target <= 10; target++) {
       await page.evaluate(`new Promise((resolve, reject) => {
         const root = document.querySelector('.viz');
@@ -168,6 +170,8 @@ try {
           text: texts.map((el) => el.textContent.trim().replace(/\\s+/g, ' ')),
           groups: Object.fromEntries([...svg.querySelectorAll('[data-relay-panel]')].filter((group) => opacity(group) >= 0.95).map((group) => [group.getAttribute('data-relay-panel'), [...group.querySelectorAll('text')].filter((el) => opacity(el) >= 0.95).map((el) => el.textContent.trim().replace(/\\s+/g, ' '))])),
           panelShapes: Object.fromEntries([...svg.querySelectorAll('[data-relay-panel]')].filter((group) => opacity(group) >= 0.95).map((group) => [group.getAttribute('data-relay-panel'), group.querySelector('rect').outerHTML])),
+          panelBorders: Object.fromEntries([...svg.querySelectorAll('[data-relay-panel]')].filter((group) => opacity(group) >= 0.95).map((group) => { const style = getComputedStyle(group.querySelector('rect')); return [group.getAttribute('data-relay-panel'), { stroke: style.stroke, strokeWidth: style.strokeWidth }]; })),
+          panelFills: Object.fromEntries([...svg.querySelectorAll('[data-relay-panel]')].filter((group) => opacity(group) >= 0.95).map((group) => [group.getAttribute('data-relay-panel'), getComputedStyle(group.querySelector('rect')).fill])),
           minFont: Math.min(...sizes), overlaps, overflow, panelOverflow, unresolvedColors,
           pageOverflow: document.documentElement.scrollWidth > innerWidth + 1,
           svgHeight: svgRect.height, captionY: cap?.getBoundingClientRect().y,
@@ -192,6 +196,12 @@ try {
       const checkDirect = !phone || target === 10 || visiblePanel === 'direct';
       const checkPump = !phone || target === 10 || visiblePanel === 'pump';
       if (phone) check(Object.keys(state.groups).length === (target === 10 ? 2 : 1) && state.groups[visiblePanel], `phase ${target}: wrong phone panels ${Object.keys(state.groups)}`);
+      if (!phone) {
+        const otherPanel = visiblePanel === 'direct' ? 'pump' : 'direct';
+        check(state.panelBorders[visiblePanel]?.strokeWidth === '3px', `phase ${target}: changing panel lacks thick border: ${JSON.stringify(state.panelBorders)}`);
+        check(state.panelBorders[otherPanel]?.strokeWidth === '1px', `phase ${target}: inactive panel lacks thin border: ${JSON.stringify(state.panelBorders)}`);
+        check(state.panelBorders[visiblePanel]?.stroke !== state.panelBorders[otherPanel]?.stroke, `phase ${target}: changing panel border is not distinct`);
+      }
       if (checkDirect) {
         check(direct.some((line) => line.includes(`client polls = ${expectedDirectPolls[target]} · upstream polls = ${expectedDirectPolls[target]}`) || line.includes(`客户端 poll = ${expectedDirectPolls[target]} · 上游 poll = ${expectedDirectPolls[target]}`) || line.includes(`polls = ${expectedDirectPolls[target]} · delivered = ${expectedDirectDelivered[target]} / 3 · Q = []`)), `phase ${target}: direct poll count`);
         check(direct.some((line) => line.includes(`delivered = ${expectedDirectDelivered[target]} / 3 · upstream = ${expectedDirectUpstream[target]} · Q = []`) || line.includes(`polls = ${expectedDirectPolls[target]} · delivered = ${expectedDirectDelivered[target]} / 3 · Q = []`)), `phase ${target}: direct delivery, upstream or queue`);
@@ -200,13 +210,13 @@ try {
         check(pump.some((line) => line.includes(`background polls = ${expectedPumpPolls[target]}`) || line.includes(`后台 poll = ${expectedPumpPolls[target]}`) || line.includes(`polls = ${expectedPumpPolls[target]} · delivered = ${expectedPumpDelivered[target]} / 3 · Q = ${expectedPumpQueue[target]}`)), `phase ${target}: pump poll count`);
         check(pump.some((line) => line.includes(`delivered = ${expectedPumpDelivered[target]} / 3 · upstream = ${expectedPumpUpstream[target]} · Q = ${expectedPumpQueue[target]}`) || line.includes(`polls = ${expectedPumpPolls[target]} · delivered = ${expectedPumpDelivered[target]} / 3 · Q = ${expectedPumpQueue[target]}`)), `phase ${target}: pump delivery, upstream or queue`);
       }
-      check(state.text.some((line) => line.includes('poll =') && (line.includes('HTTP body frame =') || line.includes('frame = response data') || line.includes('frame = 一段响应数据'))), `phase ${target}: poll or HTTP body frame definition`);
+      check(state.text.some((line) => line.includes('poll =') && line.includes('Q =') && (line.includes('adapter queue') || line.includes('adapter 队列'))), `phase ${target}: poll or Q definition`);
       if (checkDirect) check(state.text.some((line) => line.includes('adapter forwards client polls') || line.includes('ADAPTER · forwards polls') || line.includes('adapter 把客户端 poll 转给 worker') || line.includes('ADAPTER · 转发 poll')), `phase ${target}: adapter role definition`);
-      check(state.text.some((line) => line.includes('Pending =') && line.includes('EOF =') && line.includes('Q =')), `phase ${target}: Pending, EOF or Q definition`);
+      if (!phone) check(state.text.some((line) => line.includes('thick border = changing panel') || line.includes('粗边框 = 正在变化的面板')), `phase ${target}: changing-panel legend missing`);
       if (target === 0) check(direct.some((line) => line.includes('CLIENT PAUSED') || line.includes('客户端暂停')), 'initial direct pause missing');
-      if (target === 1) check(direct.some((line) => line.includes('RESUME') || line.includes('恢复')) && direct.some((line) => line.includes('Pending')), 'direct resume Pending missing');
-      if (target === 2) check(pump.some((line) => line.includes('Pending')), 'pump Pending missing');
-      if (target === 3) check(direct.some((line) => line.includes('pause → Pending → frame 2') || line.includes('暂停 → Pending → 第 2 帧')), 'direct frame 2 history missing');
+      if (target === 1) check(direct.some((line) => line.includes('RESUME') || line.includes('恢复')) && direct.some((line) => line.includes('not ready yet') || line.includes('还没数据')), 'direct resume not-ready result missing');
+      if (target === 2) check(pump.some((line) => line.includes('not ready yet') || line.includes('还没数据')), 'pump not-ready result missing');
+      if (target === 3) check(direct.some((line) => line.includes('pause → not ready → frame 2') || line.includes('暂停 → 还没数据 → 第 2 帧')), 'direct frame 2 history missing');
       if (target === 4) check(pump.some((line) => line.includes('Q[2]')), 'pump first queued frame missing');
       if (target === 5) check(direct.some((line) => line.includes('frame 3') || line.includes('第 3 帧')), 'direct frame 3 missing');
       if (target === 6) check(pump.some((line) => line.includes('Q[2, 3]')), 'pump two-frame queue missing');
@@ -220,10 +230,10 @@ try {
         const other = expected === 'direct' ? 'pump' : 'direct';
         check(JSON.stringify(state.groups[expected]) !== JSON.stringify(previousGroups[expected]), `phase ${target}: expected ${expected} to change`);
         check(JSON.stringify(state.groups[other]) === JSON.stringify(previousGroups[other]), `phase ${target}: ${other} text changed out of turn`);
-        check(state.panelShapes[other] === previousPanelShapes[other], `phase ${target}: ${other} shape or colour changed out of turn`);
+        check(state.panelFills[other] === previousPanelFills[other], `phase ${target}: ${other} fill changed out of turn`);
       }
       previousGroups = state.groups;
-      previousPanelShapes = state.panelShapes;
+      previousPanelFills = state.panelFills;
       const signature = createHash('sha256').update(JSON.stringify(state.mechanism)).digest('hex');
       const changed = previousSignature === null ? null : signature !== previousSignature;
       check(changed !== false, `mechanism did not change at phase ${target}`);

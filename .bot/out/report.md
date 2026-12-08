@@ -1,3 +1,20 @@
+## 2026-12-08 06:02 PST · lane k1 · Omni-112 Chapter 6 Step 8：前移响应术语并高亮当前面板
+
+- **范围与选单**：开始 HEAD＝`8b96df45`，工作树干净；上一单元的 Omni-96 已推，按 direction 接 **Omni-112**。只改 Step 8 与 Step 7→8 接缝，保留 Step 3、5、7 和其他已推未审材料，不改其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-112 修复材料**，finding 不自行关闭。
+- **术语与高亮**：Step 7 先在英中桌面和手机上解释 `poll`、$Q$、HTTP body frame 和 EOF；Step 8 只首次引入 body pump，并保留 `poll = ask for the next frame` 与 $Q$ 的提醒。Rust `Pending` 在台上改说「not ready yet／还没数据」，deep 和 MDX 保留代码名并区分 Step 7 的 pending 计数。桌面当前变化面板为 **3 px** 蓝色或橙色边框，另一面板为 **1 px** 灰边框；fill 和路径身份不变。
+- **机制不变**：direct 暂停仍是 **0 polls／Q0**，假设 pump 为 **3 polls／Q2**，恢复后 Q2→1→0；两路最终均为 **4 polls、3/3 帧、EOF**，direct EOF 仍释放 lease。`DirectResponseBody`、其他网络缓冲和 pinned `response_body.rs:75-101` 等来源边界留在双语 deep 与 MDX，`numbers.ts` 零 diff。
+- **独立 reviewer**：首轮 **11/12、24/24、NO-GO**，只指出 `poll` 与 $Q$ 仍未前移；补齐后同一 reviewer 终审 **GO：12/12、24/24、内容洞／最终显示洞 0/0、must-fix 0**。R1：「我不取时，直接路径一次也不取、什么也不存；假想的读取者取三次，存下两段。」以上属于作者侧材料，不是协调 verdict；分数由定点基线 **9/12 → 12/12**。
+- **最终硬门**：`npm run build` **114 页**；Chapter 6 transcript 连续两次 SHA-256 均为 `bf012d505afb69be682ceb5ce80c89ad1b52d25742f04ff09665f0e23e43d8e2`，**8 步、0 flags**；Step 8 readability **0 机械问题**；deep-check／zh-check 通过；英文章级和中文 Step 8 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已还原。
+- **逐相与 drawer 证据**：最终矩阵 **12 entries、132 个 Step 8 舞台状态（含 4 组 Step 7→8 接缝）＋8 个双语 drawer 状态，`failures=[]`、`negativeControlDetected=true`**。覆盖英中桌面、360／390／430 px 和 direct／前步入口；逐相核对计数、队列、EOF／lease、术语前移、ARIA、文本几何和当前面板边框。最低可见 SVG 字号 **10.760216 CSS px**，手机 controls 底边最大 **836.59375 px**。8 组 drawer 均检查焦点、Escape、正文／公式／表格横溢。
+- **图像与边界**：代表图 `.bot/out/omni112-final-zh-390-prev/s8-zh-390-prev-p10.png` 已生成；本模型与 reviewer 均不能读取 PNG，未目检，不声称人类视觉通过。结论来自 pinned 来源、最终 transcript、实时 DOM、computed style、逐相几何和机械门。未运行真实 SGLang-Omni、Rust 测试、模型、GPU、CI、全站回归、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与后续**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，未在协调 checkout 运行或写文件。自起 **4854** dev server 将于收尾停止，本轮审计和 reviewer 浏览器均已关闭。复看前运行 `npx astro dev --background --port 4854`，打开 `http://localhost:4854/learning-sglang/omni/ch/06-batching-backpressure/?step=8`。组件、双语 deep／MDX、生成 transcript、定向审计脚本与本报告同批提交，推 `origin/tutorials`。下一单元按 direction 取 Omni-73 尚无已推或未提交修复的最老来源缺口，再接 Omni-91～100。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni Chapter 6 Step 8 的 Omni-112：Step 7 先教 poll、Q、HTTP body frame、EOF，Step 8 只新增 body pump；桌面当前面板有 3 px 高亮。
+独立 reviewer 终审 GO：12/12、24/24、0 洞；build 114 页，transcript 双跑同 SHA，132 舞台＋8 deep 状态零失败。
+代表图 `.bot/out/omni112-final-zh-390-prev/s8-zh-390-prev-p10.png`。本模型未目检 PNG，Omni-112 不自行关闭。
+
+---
+
 ## 2026-12-08 05:08 PST · lane k2 · ML Systems Ch.29 双语 deep 补「横向扩展」链接
 
 - **前置清理**：先把 ML 27 中文 deep 的 4 个课程 URL 统一为 MDX 使用的百分号编码地址，提交并推送 `76a96175`，行号和链接文字未变。核查主人点名的 Chrome：`cdp-31sE2K` 的实时标签是 `localhost:4329` 的 Inside Voxt 页面，不是本线浏览器，未动；`cdp-FrR7sA` 没有存活进程，无需结束。
