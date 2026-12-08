@@ -53,9 +53,9 @@
     captionZh: `trace 在 ${BENCH_TRACE_PLANNED_MS.join('、')} ms 发送，不看请求是否完成。`,
     title: 'The clock sends the next request', titleZh: '时钟决定下一个请求何时发送',
     mobileTitle: 'Four clock-driven starts', mobileTitleZh: '四次由时钟驱动的发送',
-    subtitle: L('absolute targets from one replay start · slowdown = 1', '从同一回放起点计算绝对目标 · slowdown = 1'),
+    subtitle: L('slowdown = 1 · original speed · trace gaps unchanged', 'slowdown = 1 · 原速播放 · trace 间隔不变'),
     footnote: L('absolute trace · not request-rate', '绝对 trace · 不是 request-rate'),
-    note: L('Later starts do not wait for earlier completions.', '后面的启动不等前面的完成。'),
+    note: L('2 = double the wait between requests', '2 = 请求之间的等待时间翻倍'),
     desktopH: 600, phoneH: 680,
     actions: [
       L('The trace fixes all four targets before the run.', '运行前，trace 已写好四个目标时刻。'),

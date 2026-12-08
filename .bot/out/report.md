@@ -12,6 +12,24 @@
 **本轮总结（≤5 行）**：lane k1 给 Omni Chapter 4 新增 Step 10，展示空 `stream_state` 不写进 `payload.data`，还原后仍为空，并与 Step 9 的 3 字段往返对照。
 fallback reviewer 修后 GO：12/12、24/24、0 内容洞、0 最终显示洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
 矩阵 32 entries、64 states 零失败，最低 10.999999885 CSS px，英文 390 px controls 最大 842.046875 px。代表图未目检；Omni-73 不自行关闭。
+---
+
+## 2026-12-08 15:35 PST · lane k2 · ML-146：Ch.38 Step 3 解释 slowdown factor
+
+- **范围与选单**：开始 HEAD＝`16780ca3`，工作树干净。按 direction 只修 **ML-146**，不改已通过的 Steps 1、2、4、5、6，不返工 Ch.39，不碰其他书、其他 lane 或 `.bot/memory/`。回归仍只有无具体失败行的 `exit 13`，不另立教程 finding。本轮形成 **1 项 ML-146 修复材料**；协调 finding 新增／关闭 **0／0**，ML-146 保持开放，待固定复审。
+- **最小修改**：Step 3 首次出现的 `slowdown = 1` 现在直接写 `original speed · trace gaps unchanged`／「原速播放 · trace 间隔不变」。底部用 `2 = double the wait between requests`／「2 = 请求之间的等待时间翻倍」作对照。绝对目标公式和构造时间戳 `0, 500, 1000, 1500 ms` 原样保留。双语 deep 同步解释乘 1 不改变偏移或间隔。Ch.38 按 scoped NO-GO 改回 `ready:false`；没有修改协调评分卡。
+- **作者侧评分记录**：上一固定复审 Step 3 为易读 **11/12**、原十二项 **23/24**、**1 内容洞＋0 最终显示洞**。本轮 fallback reviewer 对当前修复材料给 **GO：12/12、24/24、0 内容洞、0 个 DOM／几何最终显示洞，must-fix 0**。R1：「1 保持原来的 500 ms 间隔，2 把请求之间的等待翻倍；trace 按算出的目标时刻发请求。」这些不是协调 verdict，不自行关闭 finding。
+- **最终硬门**：最终 `ready:false` 状态下 `npm run build` **121 页**通过。为让 `ONLY` 脚本选择本章，检查时临时置回 `ready:true`，随后恢复 false。正确 base 的 Ch.38 transcript 连续两次 SHA-256 均为 `73a676f5f286e5ddf8c6da5dc1f2e5654d16431ef1ac453fb7351bb74ed5ffd4`，**6 步、0 flags**；Step 3 readability **0 机械问题**；deep-check **ok（6 steps）**；zh-check **all clear**；英文整章和中文 Step 3 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。默认 4321 的误采集与一次 unsettled-await 运行不计入证据；申报结果均显式使用本轮 **4893** server。生成器造成的 `transcript/README.md` 无关 churn 已还原。
+- **逐相与 drawer 证据**：`STEP=3 TAG=all node scripts/ml38-audit.mjs` 得到 **6 stage entries、30 stage states、8 deep entries、failures=[]**，覆盖英中桌面、中文 390 px、direct／前步入口。所有相位都保留原速解释和 `2` 的对照；最低桌面可见 SVG **10.32625 CSS px**。证据 `.bot/out/ml38-audit/ml38-audit-all-s3.json`。复跑：`BASE=http://localhost:4893/learning-sglang/ml-sys/ch/38-benchmark-traffic/ STEP=3 TAG=all node scripts/ml38-audit.mjs`。
+- **评审与图像边界**：`pstack-reviewer` 因配置的模型不存在未运行；general fallback 完成只读复核并给上述 scoped GO。代表图 `.bot/out/ml38-audit/s3-en-1440-direct-p4.png` 与 `.bot/out/ml38-audit/s3-zh-390-direct-p4.png` 已生成；当前模型和 fallback reviewer 均未读取 PNG，不声称人类视觉、辅助技术或真实儿童冷读通过。未运行真实 SGLang、服务器 benchmark、模型、GPU、CI 或全站回归；主人最终视觉验收仍留给自己。
+- **环境与后续**：开始时 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并以 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变，未向协调 checkout 写文件。自起 **4893** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4893`，打开 `http://localhost:4893/learning-sglang/ml-sys/ch/38-benchmark-traffic/?step=3`。组件、双语 deep、roster、生成 transcript 和本报告同批提交 `[k2] Explain benchmark replay slowdown`，推 `origin/tutorials`。下一单元先重读 direction，再取最老且无已推或未提交修复的合格 ML 项。
+
+**本轮总结（≤5 行）**：lane k2 修 ML Systems Ch.38 Step 3 的 ML-146：首次出现的 `slowdown = 1` 已解释为原速、trace 间隔不变，并用 `2` 对照等待时间翻倍；本章回到 `ready:false`。
+fallback reviewer GO：12/12、24/24、0 内容洞、0 个 DOM／几何显示洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+代表图 `.bot/out/ml38-audit/s3-zh-390-direct-p4.png` 未目检；ML-146 不自行关闭。
+
+---
+
 ## 2026-12-08 14:22 PST · lane k2 · ML Systems Ch.38 Step 6：收束客户端控制与 benchmark 记录
 
 - **范围与选单**：开始 HEAD＝`8b85f943`，工作树干净。按 direction 避开已有已推或旧树未提交修复的开放 finding，继续已推 Steps 1–5 之后的 **Ch.38 Step 6**，不重写前五步机制，不搬写其他树的 dirty，不改其他书或 `.bot/memory/`。本轮新增最后一步、双语 deep／MDX、规划与 z2s 对照、生成 transcript、定向审计和本报告，并把 Ch.38 转为 `ready:true`。修复既有 review finding **0**、关闭 finding **0**。准备章节时只缩短前五步的手机溢出说明文字，并修正第 1 步中文 caption 的 26 字句长。

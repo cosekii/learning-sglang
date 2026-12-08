@@ -78,7 +78,8 @@ Closed-loop timing depends on completions. The next step replaces that rule with
 
 ### On the stage
 
-- The orange planned card lists `trace = [0, 500, 1000, 1500] ms` and `slowdown = 1`. All targets refer to one replay start.
+- The subtitle’s `slowdown = 1` means original-speed replay: the trace gaps stay unchanged. All targets refer to one replay start.
+- The orange planned card lists `trace = [0, 500, 1000, 1500] ms` and the absolute target formula. The closing note contrasts `2`: it doubles the wait between requests.
 - A starts at 0 ms and finishes at 300 ms. B starts at 500 ms and finishes at 1,100 ms because B takes 600 ms.
 - C starts at 1,000 ms while B is still active, then finishes at 1,300 ms. D starts at 1,500 ms and finishes at 1,800 ms.
 - The active counts are $0\to1\to1\to2\to1$ as each start appears. Dashed vertical marks retain the planned targets; solid orange bars show actual work.
@@ -92,11 +93,11 @@ $$t_{\mathrm{target},i}=t_{\mathrm{replay\ start}}+(t_{\mathrm{trace},i}-t_{\mat
 | $t_{\mathrm{target},i}$ | The planned start time of request $i$ | The orange planned card |
 | $t_{\mathrm{replay\ start}}$ | The shared clock origin for this replay | The trace implementation |
 | $t_{\mathrm{trace},i}-t_{\mathrm{trace},0}$ | Request $i$’s offset from the first trace record | 0, 500, 1,000 and 1,500 ms here |
-| $s$ | The slowdown factor, 1 in this example | The planned card |
+| $s$ | The slowdown factor: `1` keeps the original trace gaps; `2` doubles them | The subtitle and closing note |
 
 ### The numbers on the stage
 
-- The four target offsets are $0,500,1000,1500\ \mathrm{ms}$ because $s=1$.
+- The four target offsets are $0,500,1000,1500\ \mathrm{ms}$ because $s=1$. Multiplying by 1 changes neither the offsets nor the gaps between them.
 - Completion adds the same durations as Step 1: A $0+300=300$, B $500+600=1100$, C $1000+300=1300$, D $1500+300=1800\ \mathrm{ms}$.
 - C’s start at 1,000 ms precedes B’s completion at 1,100 ms, so two requests are active in that phase.
 
