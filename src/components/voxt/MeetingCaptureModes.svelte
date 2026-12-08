@@ -25,7 +25,12 @@
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const trackBps = VOXT_MEETING_TRACK_BYTES_PER_SECOND.toLocaleString('en-US');
   const sampleRate = VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US');
+  const sampleKHz = (VOXT_CAPTURE_SAMPLE_RATE / 1000).toString();
   const bytesPerSample = VOXT_PCM_BYTES_PER_SAMPLE;
+  const hourSeconds = VOXT_MEETING_HOUR_SECONDS.toLocaleString('en-US');
+  const trackHourMb = VOXT_MEETING_TRACK_HOUR_MB.toFixed(1);
+  const fullHourMb = VOXT_MEETING_FULL_HOUR_MB.toFixed(1);
+  const fullHourPhotos = Math.round(VOXT_MEETING_FULL_HOUR_MB / VOXT_TRANSCRIBE_PHOTO_MB);
   const steps = [{
     caption: "The capture mode decides what a meeting records: you, the Mac's sound, or both.",
     captionZh: '采集模式决定会议录什么：你、Mac 放的声音，或两者。',
@@ -33,8 +38,8 @@
     caption: 'The system track is the sound the Mac plays, mixed into one mono stream.',
     captionZh: '系统音轨是 Mac 正在放的声音，混成一条单声道。',
   }, {
-    caption: 'One meeting writes one WAV per track, 32,000 bytes a second each.',
-    captionZh: '一场会议给每条音轨写一个 WAV，每秒 32,000 字节。',
+    caption: `One meeting writes one WAV per track, ${trackBps} bytes a second each.`,
+    captionZh: `一场会议给每条音轨写一个 WAV，每秒 ${trackBps} 字节。`,
   }, {
     caption: "Recording the Mac's sound needs a system-audio permission; without it, no meeting starts.",
     captionZh: '录 Mac 放的声音要系统音频权限；拿不到，会议不开始。',
@@ -49,14 +54,14 @@
     captionZh: '你的音轨整条标 me，不用模型；要分的只有系统音轨。会后那一遍重读两个 WAV。',
   }];
   const ariaLabels = [{
-    en: `Three capture modes side by side. Full meeting, the default, records two tracks: the microphone and the system audio. Subtitles records only the system audio. Recording records only the microphone. One track is ${sampleRate} samples a second times ${bytesPerSample} bytes, ${trackBps} bytes a second, so 3,600 seconds is 115.2 megabytes, and one hour of a full meeting writes 230.4 megabytes.`,
-    zh: `并排三种采集模式。完整会议是默认，录两条音轨：麦克风和系统音频。字幕只录系统音频。录音只录麦克风。一条音轨每秒 ${sampleRate} 个样本、每个 ${bytesPerSample} 字节，就是每秒 ${trackBps} 字节，3,600 秒是 115.2 MB，所以一小时完整会议写 230.4 MB。`,
+    en: `Three capture modes side by side. Full meeting, the default, records two tracks: the microphone and the system audio. Subtitles records only the system audio. Recording records only the microphone. One track is ${sampleRate} samples a second times ${bytesPerSample} bytes, ${trackBps} bytes a second, so ${hourSeconds} seconds is ${trackHourMb} megabytes, and one hour of a full meeting writes ${fullHourMb} megabytes.`,
+    zh: `并排三种采集模式。完整会议是默认，录两条音轨：麦克风和系统音频。字幕只录系统音频。录音只录麦克风。一条音轨每秒 ${sampleRate} 个样本、每个 ${bytesPerSample} 字节，就是每秒 ${trackBps} 字节，${hourSeconds} 秒是 ${trackHourMb} MB，所以一小时完整会议写 ${fullHourMb} MB。`,
   }, {
     en: 'The microphone track comes from capture.start, the same helper path as dictation. The system track comes from capture.system: a tap on the Mac\'s output that mixes every other app\'s sound into one mono stream. You still hear the sound; only the helper holds the copy. Both paths end in two separate tracks.',
     zh: '麦克风音轨来自 capture.start，和听写是同一条 helper 路径。系统音轨来自 capture.system：在 Mac 的输出上接一个龙头，把其他每个应用的声音混成一条单声道。你照样听得到；副本只在 helper 手里。两条路径各自进入一条音轨。',
   }, {
-    en: `One meeting at a time, with a disk check of 1.5 gibibytes before it starts. The meeting makes a folder meetings/<id> and writes one WAV file per track: mic.wav and system.wav, each 16 kilohertz mono PCM16, so ${sampleRate} samples a second times ${bytesPerSample} bytes is ${trackBps} bytes a second. Each file starts with a 44-byte header whose lengths are filled in when the file closes. Below 0.9 gibibytes free, recording stops itself.`,
-    zh: `同时只有一场会议，开始前检查磁盘要有 1.5 GiB 空位。会议建一个 meetings/<id> 文件夹，每条音轨写一个 WAV：mic.wav 和 system.wav，都是 16 kHz 单声道 PCM16，即每秒 ${sampleRate} 个样本、每个 ${bytesPerSample} 字节，合每秒 ${trackBps} 字节。每个文件开头是 44 字节的头，长度在文件关闭时补写。磁盘空位低于 0.9 GiB 时录音自己停下。`,
+    en: `One meeting at a time, with a disk check of ${VOXT_MEETING_DISK_START_GIB} gibibytes before it starts. The meeting makes a folder meetings/<id> and writes one WAV file per track: mic.wav and system.wav, each ${sampleKHz} kilohertz mono PCM16, so ${sampleRate} samples a second times ${bytesPerSample} bytes is ${trackBps} bytes a second. Each file starts with a ${VOXT_WAV_HEADER_BYTES}-byte header whose lengths are filled in when the file closes. Below ${VOXT_MEETING_DISK_RECORD_GIB} gibibytes free, recording stops itself.`,
+    zh: `同时只有一场会议，开始前检查磁盘要有 ${VOXT_MEETING_DISK_START_GIB} GiB 空位。会议建一个 meetings/<id> 文件夹，每条音轨写一个 WAV：mic.wav 和 system.wav，都是 ${sampleKHz} kHz 单声道 PCM16，即每秒 ${sampleRate} 个样本、每个 ${bytesPerSample} 字节，合每秒 ${trackBps} 字节。每个文件开头是 ${VOXT_WAV_HEADER_BYTES} 字节的头，长度在文件关闭时补写。磁盘空位低于 ${VOXT_MEETING_DISK_RECORD_GIB} GiB 时录音自己停下。`,
   }, {
     en: 'Recording the Mac\'s sound has one more gate: macOS asks for System Audio Recording the first time. Two outcomes side by side. Allow: the system tap runs, both tracks record. Cannot start: the tap fails, Start fails, and there is no meeting, no folder, no files.',
     zh: '录 Mac 的声音还有一道门：macOS 第一次会问系统音频权限。两种结果并排。允许：系统龙头跑起来，两条音轨都录。接不起来：龙头失败，Start 失败，没有会议，没有文件夹，没有文件。',
@@ -128,10 +133,6 @@
   const frames = $derived(motionFrames(phone, step));
   const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
 
-  const hourSeconds = VOXT_MEETING_HOUR_SECONDS.toLocaleString('en-US');
-  const trackHourMb = VOXT_MEETING_TRACK_HOUR_MB.toFixed(1);
-  const fullHourMb = VOXT_MEETING_FULL_HOUR_MB.toFixed(1);
-  const fullHourPhotos = Math.round(VOXT_MEETING_FULL_HOUR_MB / VOXT_TRANSCRIBE_PHOTO_MB);
   const modes = [
     { name: t('FULL MEETING', '完整会议'), dflt: true, note: t('both sides of the call', '通话的两边'), records: t('microphone + system audio', '麦克风 + 系统音频'), tracks: 2 },
     { name: t('SUBTITLES', '字幕'), dflt: false, note: t('for reading along', '用来看'), records: t('system audio only', '仅系统音频'), tracks: 1 },
@@ -319,7 +320,7 @@
           <text x="40" y="166" class="mono">meetings/&lt;id&gt;/</text>
           <rect x="40" y="180" width="640" height="80" rx="8" fill={phase >= 1 ? 'var(--accent-soft)' : 'none'} stroke="var(--accent)" stroke-dasharray={phase >= 1 ? 'none' : '6 4'} />
           <text x="56" y="206" class="mono">mic.wav</text>
-          <text x="56" y="228" class="detail">{t('16 kHz · mono · PCM16', '16 kHz · 单声道 · PCM16')}</text>
+          <text x="56" y="228" class="detail">{t(`${sampleKHz} kHz · mono · PCM16`, `${sampleKHz} kHz · 单声道 · PCM16`)}</text>
           {#if phase >= 1}
             {#each [0, 1, 2, 3, 4, 5] as i}
               <rect x={330 + i * 26} y="198" width="18" height="18" rx="3" fill="var(--accent)" />
@@ -328,7 +329,7 @@
           {/if}
           <rect x="40" y="280" width="640" height="80" rx="8" fill={phase >= 2 ? 'var(--gen-soft)' : 'none'} stroke="var(--gen)" stroke-dasharray={phase >= 2 ? 'none' : '6 4'} />
           <text x="56" y="306" class="mono">system.wav</text>
-          <text x="56" y="328" class="detail">{t('16 kHz · mono · PCM16', '16 kHz · 单声道 · PCM16')}</text>
+          <text x="56" y="328" class="detail">{t(`${sampleKHz} kHz · mono · PCM16`, `${sampleKHz} kHz · 单声道 · PCM16`)}</text>
           {#if phase >= 2}
             {#each [0, 1, 2, 3, 4, 5] as i}
               <rect x={330 + i * 26} y="298" width="18" height="18" rx="3" fill="var(--gen)" />
@@ -354,7 +355,7 @@
           <text x="30" y="230" class="mono">meetings/&lt;id&gt;/</text>
           <rect x="30" y="242" width="240" height="100" rx="8" fill={phase >= 1 ? 'var(--accent-soft)' : 'none'} stroke="var(--accent)" stroke-dasharray={phase >= 1 ? 'none' : '6 4'} />
           <text x="44" y="266" class="mono">mic.wav</text>
-          <text x="44" y="288" class="detail">{t('16 kHz · mono · PCM16', '16 kHz · 单声道 · PCM16')}</text>
+          <text x="44" y="288" class="detail">{t(`${sampleKHz} kHz · mono · PCM16`, `${sampleKHz} kHz · 单声道 · PCM16`)}</text>
           {#if phase >= 1}
             {#each [0, 1, 2, 3, 4] as i}
               <rect x={44 + i * 24} y="302" width="16" height="16" rx="3" fill="var(--accent)" />
@@ -363,7 +364,7 @@
           {/if}
           <rect x="30" y="354" width="240" height="100" rx="8" fill={phase >= 2 ? 'var(--gen-soft)' : 'none'} stroke="var(--gen)" stroke-dasharray={phase >= 2 ? 'none' : '6 4'} />
           <text x="44" y="378" class="mono">system.wav</text>
-          <text x="44" y="400" class="detail">{t('16 kHz · mono · PCM16', '16 kHz · 单声道 · PCM16')}</text>
+          <text x="44" y="400" class="detail">{t(`${sampleKHz} kHz · mono · PCM16`, `${sampleKHz} kHz · 单声道 · PCM16`)}</text>
           {#if phase >= 2}
             {#each [0, 1, 2, 3, 4] as i}
               <rect x={44 + i * 24} y="414" width="16" height="16" rx="3" fill="var(--gen)" />

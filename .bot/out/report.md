@@ -11657,7 +11657,7 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
    - `BOOK=voxt ONLY=12 STEP=1 WAIT=4000 … mobile` 与 `STEP=1 LANG=zh WAIT=4000 … mobile`
    - `BOOK=voxt ONLY=12 WAIT=4000 … mobile`（整章）
 3. **评分与冷读（不再整批 defer）**：
-   - **两相 DOM／几何冷读脚本** `.bot/out/voxt12-coldread.mjs`（EVAL.md:100 允许的 DOM／几何证据，非看图）：英中 × 桌面 1440×900／手机 390×844 × 直接 `?step=N`／上一步→ArrowRight，Steps 1 与 3，共 12 组合。每步取「早相（phase<final）」与「终相（phase==final）」两相；断言：Step 3 的推导 `16,000 samples/s × 2 B = 32,000 B/s` 只在 phase≥3 出现、早相不到终相时不存在，旧恒真式 `1 s × 32,000 B/s` 已消失；Step 1 来源脚注在终相含 `32,000 … 16,000 … × 2`；`role=img` 的 aria-label 非空；可见 `<text>` 无重叠、无出 SVG 边界；渲染字号（`computed fontSize × getScreenCTM()` 缩放，乘过 SVG scale）最低 **10.25–11.00 CSS px ≥10**。末行 `ALL PASS`。（初版探针直接读 `getComputedStyle().fontSize` 未乘 CTM 缩放，把 aria-hidden 的 `LoopProgress` 徽标误读成 9.35／9.88；按 EVAL 的「未乘 SVG 缩放」陷阱改正为渲染像素后全过，徽标实测约 11。）
+   - **两相 DOM／几何冷读（已在下方 04:35 整改节订正，04:05 这版作废）**：04:05 这版 `.bot/out/voxt12-coldread.mjs` 只保留早相相位号、未保存早／终两相 DOM、并跳过 Step 1 的上一入口，**不能作为 R6 证据**；以 04:35 节的 12 cells × 24 states（早／终两相 DOM、Step 1 卡与 focus 框断言、非零退出＋负控）为准，R6 与 12/12、24/24 改由该节支撑；图像视觉仍未做。
    - **R1 小学生复述**：
      - Step 1：「选完整会议就同时录你说话和电脑放的声音，选字幕只录电脑的声音，选录音只录你的声音。」
      - Step 3：「电脑每秒把 16,000 个声音数字记下来，每个数字占 2 个格子，所以每秒往文件里写 32,000 个格子；磁盘不够就不开始。」
@@ -11669,3 +11669,25 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
    - **剩余视觉限制**：无图像输入，未看图；R6／#4／#5 仅有 DOM／两相几何证据，不是「视觉通过」。共享 `LoopProgress` 的 `loops/循环` 徽标是 `aria-hidden` 装饰，按 CTM 实测约 11 CSS px（属全书共享件，另由 Voxt-104 类跟踪，不在本步修）。截图仍供有图能力者复核：`/tmp/ls-d-ch12/s1en.png`、`/tmp/ls-d-ch12/s3en.png`。
 - **硬门复跑（整改后）**：`npm run build` **114 页**；`BOOK=voxt ONLY=12 npm run transcript` **7 步、无 flag**（与本提交逐字一致，README 旧脏已还原）；上述 `WAIT=4000` 手机门全过；`readability` 7 步 **0**；`zh-check` **all clear**；`deep-check 12` **ok**；`git diff --check` 通过。
 - **提交**：`src/components/voxt/MeetingCaptureModes.svelte`（常量插值）＋本报告；deep 与 transcript 无新 diff（渲染未变）。
+
+## lane d · 2026-12-08 04:35 · Ch.12 复审整改 2：真两相矩阵（早／终 DOM＋负控）、常量全覆盖、deep drawer 硬门
+
+上一节（04:05）的「两相矩阵」名不副实，已作废并在原行订正。本轮按四个 blocker 重做，全部实跑。
+
+1. **真两相动画矩阵** `.bot/out/voxt12-coldread.mjs`（EVAL.md:89-90，DOM／几何证据，非看图）：**12 cells × 2 states = 24 状态**，每格保存早相（1≤phase<final）与稳定终相（phase==final）的完整 DOM 快照到 `.bot/out/voxt12-coldread.json`。覆盖 {en-desktop, zh-desktop, zh-390} × {direct, prev} × {Step 1, Step 3}；Step 1 没有前一步，prev 入口用 `?step=2` 后 ArrowLeft 回本步（Step 3 用 `?step=2`+ArrowRight）。逐格断言**改变的同一对象**：
+   - Step 1：卡 3 内容 `microphone only／仅麦克风` 早相不存在、终相存在；小时算式（`115.2`）早相不存在、终相出现；`.motion-focus` 焦点框早／终两相几何不同（**moved**）。
+   - Step 3：推导 `16,000 samples/s × 2 B = 32,000 B/s` 早相不存在、终相出现，旧恒真式 `1 s × 32,000 B/s` 全程不出现；`.motion-focus` 几何两相不同。
+   - 两相均：可见 `<text>` 无重叠、无出 SVG 边界；渲染字号（`fontSize × getScreenCTM()` 缩放）最低 **10.25–11.00 CSS px ≥10**；aria-label 非空。
+   - **Footnote 单一元素**：Step 1 的完整推导必须在**一个** `.footnote` 元素里匹配（桌面：`32,000 B/s = (每秒)?16,000 samples a second/个样本 × 2 B/字节 … Step 3`；手机：`32,000 B/s = 16,000 samples/s/个/秒 × 2 B (Step 3)`），不被其它含 `32,000` 的文本（如小时算式）冒充。
+   - 结果：全部 12 cells `ok … focus moved`，末行 **`ALL PASS · 12 cells, 24 states`，退出码 0**。
+2. **负控与非零退出**：脚本末尾 `process.exitCode = fails.length ? 1 : 0`。`NEG=1 node .bot/out/voxt12-coldread.mjs …` 注入一条不可满足断言，实跑 **`EXIT=1`**、打印 `FAILURES (1): NEGATIVE CONTROL…`，证明断言失败会挡住门；正常跑 `EXIT=0`。
+3. **常量全覆盖**（`src/components/voxt/MeetingCaptureModes.svelte`）：把 `trackBps`／`sampleRate`／`sampleKHz`／`bytesPerSample`／`hourSeconds`／`trackHourMb`／`fullHourMb`／`fullHourPhotos` 全部前置并插值到**本轮触碰的每个字符串**：
+   - Step 3 caption 的 `32,000` → `${trackBps}`；
+   - aria Step 1 的 `3,600`／`115.2`／`230.4` → `${hourSeconds}`／`${trackHourMb}`／`${fullHourMb}`；
+   - aria Step 3 的 `16 kilohertz`／`44`／`1.5`／`0.9` → `${sampleKHz}`／`${VOXT_WAV_HEADER_BYTES}`／`${VOXT_MEETING_DISK_START_GIB}`／`${VOXT_MEETING_DISK_RECORD_GIB}`；
+   - 舞台四处 `16 kHz · mono · PCM16` → `${sampleKHz} kHz · …`。
+   组件内已无 `115.2／230.4／3,600／16 kHz／1.5／0.9／44／32,000` 字面量（`grep` 为空）。改 `VOXT_CAPTURE_SAMPLE_RATE` 不会再出现「16 kilohertz 与 48,000 samples a second 并存」。渲染文本不变，`BOOK=voxt ONLY=12 npm run transcript` **7 步、无 flag、无 diff**（README 旧脏已还原）。
+4. **deep drawer 硬门** `.bot/out/voxt12-drawer.mjs`（EVAL.md:101,142-143）：**7 个 ready 步 × {en-desktop, zh-desktop, zh-360, zh-390, zh-430} = 35 cells，`ALL PASS`，退出码 0**。每格打开抽屉后断言：`aria-expanded=true`、`dialog#deep-panel[open]`、焦点进入面板（`.close`）、Tab 从最后一个页脚按钮被圈回面板、Escape 关闭且焦点回到 `Deep dive` 按钮、`.deep-body` 与 document 横溢 0、caption 未被截、打开时舞台可见 SVG 最低 **10.25–11.00 CSS px**、**KaTeX 实例**（`.katex/.katex-display`，Steps 1/3/5/6 为 3/4/5/2 个）与**表格**均落在 `.deep-body` 内（`withinBody` 全真）。抽屉尺寸实测：桌面 490×900，360 宽 360×468，390 宽 390×506，430 宽 430×506。
+- **评分更新**（证据口径：R6 现由 24 状态两相 DOM 支撑，仍**非图像**）：Step 1／Step 3 的 R1–R6 各 **12/12**（R6=2：同一 `.motion-focus` 与卡片／算式的对象状态随相位改变，早／终两相已存 JSON）；十二项各 **24/24**（#4／#5 也是 DOM／几何证据，不是看图）；内容洞 **0**、DOM 显示洞 **0**。**图像冷读与 #4/#5 的像素级判断仍未做**，R6／#4／#5 明确标为 DOM／几何证据而非「视觉通过」。
+- **硬门复跑（常量改动后）**：`npm run build` **114 页**；`transcript` 7 步 0 flag、无 diff；`WAIT=4000` 手机门（整章 + Step 1/3 en/zh 360/390/430）全过；`readability` 7 步 0；`zh-check` all clear；`deep-check 12` ok；`git diff --check` 通过。
+- **提交**：`src/components/voxt/MeetingCaptureModes.svelte`（常量全覆盖插值）＋本报告；deep／transcript 渲染未变，无新 diff。
