@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { BENCH_INPUT_PLAN_MS, BENCH_REQUEST_IDS, BENCH_SGLANG_COMMIT, BENCH_X_INPUT_LENS, BENCH_X_INPUT_TOTAL, BENCH_X_OUTPUT_LENS, BENCH_X_OUTPUT_TOTAL, BENCH_X_PRE_SEND_TOTAL, BENCH_Y_INPUT_LENS, BENCH_Y_INPUT_TOTAL, BENCH_Y_OUTPUT_LENS, BENCH_Y_OUTPUT_TOTAL, BENCH_Y_PRE_SEND_TOTAL, BENCH_RANDOM_INPUT_LEN, BENCH_RANDOM_OUTPUT_LEN, BENCH_RANDOM_RANGE_RATIO, BENCH_RANDOM_INPUT_LOW, BENCH_RANDOM_OUTPUT_LOW, BENCH_USER_TOKEN_IDS, BENCH_PROMPT_TARGET_LEN, BENCH_PROMPT_REPEAT_COUNT, BENCH_REPEATED_TOKEN_IDS, BENCH_ORIGINAL_ASSISTANT_LEN, BENCH_CONTEXT_LEN, BENCH_NUM_PROMPTS, BENCH_OVERRIDE_OUTPUT_LEN, BENCH_SAMPLE_CANDIDATES, BENCH_NATURAL_SAMPLES, BENCH_OVERRIDE_SAMPLES, BENCH_NATURAL_TOKEN_TOTALS, BENCH_OVERRIDE_TOKEN_TOTALS } from '../../ml-sys/numbers';
+  import { BENCH_INPUT_PLAN_MS, BENCH_REQUEST_IDS, BENCH_SGLANG_COMMIT, BENCH_X_INPUT_LENS, BENCH_X_INPUT_TOTAL, BENCH_X_OUTPUT_LENS, BENCH_X_OUTPUT_TOTAL, BENCH_X_PRE_SEND_TOTAL, BENCH_Y_INPUT_LENS, BENCH_Y_INPUT_TOTAL, BENCH_Y_OUTPUT_LENS, BENCH_Y_OUTPUT_TOTAL, BENCH_Y_PRE_SEND_TOTAL, BENCH_RANDOM_INPUT_LEN, BENCH_RANDOM_OUTPUT_LEN, BENCH_RANDOM_RANGE_RATIO, BENCH_RANDOM_INPUT_LOW, BENCH_RANDOM_OUTPUT_LOW, BENCH_USER_TOKEN_IDS, BENCH_PROMPT_TARGET_LEN, BENCH_PROMPT_REPEAT_COUNT, BENCH_REPEATED_TOKEN_IDS, BENCH_ORIGINAL_ASSISTANT_LEN, BENCH_CONTEXT_LEN, BENCH_NUM_PROMPTS, BENCH_OVERRIDE_OUTPUT_LEN, BENCH_SAMPLE_CANDIDATES, BENCH_NATURAL_SAMPLES, BENCH_OVERRIDE_SAMPLES, BENCH_NATURAL_TOKEN_TOTALS, BENCH_OVERRIDE_TOKEN_TOTALS, BENCH_REPORTED_OUTPUT_LENS, BENCH_REPORTED_OUTPUT_TOTAL, BENCH_RETURNED_TOKEN_TOTAL } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -22,7 +22,7 @@
     mobileTitle: 'Same trace, 74 or 96 tokens', mobileTitleZh: '同一 trace，74 或 96 个 token',
     subtitle: L('a dataset row holds prompt text and two lengths', '每行数据保存 prompt 文本和两个长度'),
     footnote: L('constructed rows · no tokenizer or server run', '构造数据行 · 未运行 tokenizer 或服务器'),
-    note: L('Pre-send tokens = input + requested output, not time or memory.', '发送前 token = 输入 + 申请输出，不是时间或显存。'),
+    note: L('Pre-send = input + requested output, not time or memory.', '发送前 token = 输入 + 申请输出，不是时间或显存。'),
     desktopH: 600, phoneH: 650,
     actions: [
       L('Ch.38 fixes when the four requests start.', '第 38 章已经固定四个请求何时发送。'),
@@ -37,7 +37,7 @@
     mobileTitle: 'Ratio 0.5 gives ranges', mobileTitleZh: 'ratio 0.5 给出范围',
     subtitle: L('lengths · 1 of 4 in the dataset map', '长度 · 数据地图的第 1 项'),
     footnote: L('constructed draws · default range_ratio = 0.0', '构造抽取 · 默认 range_ratio = 0.0'),
-    note: L('randint includes the low value and excludes high.', 'randint 包含下界，不包含 high。'),
+    note: L('randint includes low and excludes high.', 'randint 包含下界，不包含 high。'),
     desktopH: 600, phoneH: 730,
     actions: [
       L('Start with full input 16, full output 8 and ratio 0.5.', '先看输入上限 16、输出上限 8 和 ratio 0.5。'),
@@ -52,7 +52,7 @@
     mobileTitle: 'Three IDs become eight', mobileTitleZh: '3 个 ID 变成 8 个',
     subtitle: L('prompt text · 2 of 4 in the dataset map', 'prompt 文本 · 数据地图的第 2 项'),
     footnote: L('constructed IDs · tokenize-prompt sends IDs, not text', '构造 ID · tokenize-prompt 发送 ID，不发送文本'),
-    note: L('The original assistant length does not set the requested output.', '原 assistant 长度不会决定申请输出长度。'),
+    note: L('Original assistant length does not set output_len.', '原 assistant 长度不会决定 output_len。'),
     desktopH: 550, phoneH: 550,
     actions: [
       L(`One shuffled record starts with three constructed user IDs.`, `一条洗牌后的记录以 3 个构造 user ID 开始。`),
@@ -67,13 +67,28 @@
     mobileTitle: 'B,E becomes B,D', mobileTitleZh: 'B、E 变成 B、D',
     subtitle: L('selected rows · 3 of 4 in the dataset map', '入选数据行 · 数据地图的第 3 项'),
     footnote: L('constructed shuffle · no chat template or prompt suffix', '构造洗牌顺序 · 不用 chat template 或 prompt suffix'),
-    note: L('Stop after two kept rows; later candidates stay unchecked.', '保留两行后停止，后面的候选不再检查。'),
+    note: L('Stop at two kept rows; later rows stay unchecked.', '保留两行后停止，后面的候选不再检查。'),
     desktopH: 590, phoneH: 850,
     actions: [
       L('The shuffled order fixes which record is checked first.', '洗牌顺序决定先检查哪条记录。'),
       L('Natural output lengths keep B and E: 15 tokens.', '保留原输出长度时，B、E 入选：共 15 个 token。'),
       L('Overriding every examined output to 4 keeps B and D.', '把检查到的输出都覆盖为 4 后，B、D 入选。'),
       L('The selected rows and token bill both changed.', '入选数据行和 token 账都改变了。'),
+    ],
+  }, {
+    caption: `Requested output totals ${BENCH_Y_OUTPUT_TOTAL}; reported output totals ${BENCH_REPORTED_OUTPUT_TOTAL}. The metric numerator becomes ${BENCH_RETURNED_TOKEN_TOTAL}, not ${BENCH_Y_PRE_SEND_TOTAL}.`,
+    captionZh: `申请输出合计 ${BENCH_Y_OUTPUT_TOTAL}，实际返回合计 ${BENCH_REPORTED_OUTPUT_TOTAL}。指标 token 分子变为 ${BENCH_RETURNED_TOKEN_TOTAL}，不是 ${BENCH_Y_PRE_SEND_TOTAL}。`,
+    title: 'Requested is not reported', titleZh: '申请不等于实际返回',
+    mobileTitle: '96 becomes 88 tokens', mobileTitleZh: '96 变成 88 个 token',
+    subtitle: L('reported output · 4 of 4 in the dataset map', '返回输出 · 数据地图的第 4 项'),
+    footnote: L('constructed native sglang responses · --disable-ignore-eos', '构造原生 sglang 响应 · --disable-ignore-eos'),
+    note: L('Native completion_tokens replaces requested output here.', '本例用原生 completion_tokens 替换申请值。'),
+    desktopH: 630, phoneH: 740,
+    actions: [
+      L(`Every Y row asks for at most ${BENCH_RANDOM_OUTPUT_LEN} new tokens.`, `Y 的每行都申请最多 ${BENCH_RANDOM_OUTPUT_LEN} 个新 token。`),
+      L(`The server reports [${BENCH_REPORTED_OUTPUT_LENS.join(', ')}] completion tokens.`, `服务器报告的 completion tokens 是 [${BENCH_REPORTED_OUTPUT_LENS.join(', ')}]。`),
+      L(`Reported output totals ${BENCH_REPORTED_OUTPUT_TOTAL}, eight fewer than requested.`, `实际输出合计 ${BENCH_REPORTED_OUTPUT_TOTAL}，比申请少 8 个。`),
+      L(`The returned token account is ${BENCH_Y_INPUT_TOTAL} + ${BENCH_REPORTED_OUTPUT_TOTAL} = ${BENCH_RETURNED_TOKEN_TOTAL}.`, `返回后的 token 账是 ${BENCH_Y_INPUT_TOTAL} + ${BENCH_REPORTED_OUTPUT_TOTAL} = ${BENCH_RETURNED_TOKEN_TOTAL}。`),
     ],
   }];
 
@@ -199,7 +214,7 @@
         <rect x="20" y="98" width={W - 40} height="94" rx="12" fill="var(--panel)" stroke="var(--line)" />
         <text x="34" y="124" class="boxtitle">{t('SHUFFLED RECORD · FIRST USER PROMPT', '洗牌后的记录 · 第一段 user prompt')}</text>
         <text x="34" y="151" class="mono">user: "add 2 and 3" → [{BENCH_USER_TOKEN_IDS.join(',')}]</text>
-        <text x="34" y="176" class="small">{t(`constructed ID stand-ins · original assistant = ${BENCH_ORIGINAL_ASSISTANT_LEN} tokens`, `构造 ID 代替符号 · 原 assistant = ${BENCH_ORIGINAL_ASSISTANT_LEN} token`)}</text>
+        <text x="34" y="176" class="small">{t(`constructed IDs · original assistant = ${BENCH_ORIGINAL_ASSISTANT_LEN}`, `构造 ID 代替符号 · 原 assistant = ${BENCH_ORIGINAL_ASSISTANT_LEN} token`)}</text>
         {#if phase >= 1}
           <rect x="20" y="214" width={W - 40} height="142" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="34" y="241" class="boxtitle">{phase >= 2 ? t(`KEEP FIRST ${BENCH_PROMPT_TARGET_LEN}`, `保留前 ${BENCH_PROMPT_TARGET_LEN} 个`) : t(`REPEAT ${BENCH_PROMPT_REPEAT_COUNT}×`, `重复 ${BENCH_PROMPT_REPEAT_COUNT} 次`)}</text>
@@ -222,7 +237,7 @@
         {/if}
       {:else if step === 3}
         <rect x="20" y="98" width={W - 40} height="110" rx="12" fill="var(--panel)" stroke="var(--line)" />
-        <text x="34" y="124" class="boxtitle">{t('SHUFFLED ORDER · (prompt, original output)', '洗牌顺序 ·（prompt，原输出）')}</text>
+        <text x="34" y="124" class="boxtitle">{t('SHUFFLED · (prompt, original output)', '洗牌顺序 ·（prompt，原输出）')}</text>
         <text x="34" y="151" class="mono">A(1,5) · B(6,4) · C(7,4)</text>
         <text x="34" y="176" class="mono">D(4,1) · E(3,2) · F(8,2)</text>
         <text x="34" y="198" class="small">context_len = {BENCH_CONTEXT_LEN} · num_prompts = {BENCH_NUM_PROMPTS}</text>
@@ -249,6 +264,40 @@
             </g>
           {/if}
         {/each}
+      {:else if step === 4}
+        <rect x="20" y="98" width={W - 40} height="80" rx="12" fill="var(--panel)" stroke="var(--line)" />
+        <text x="34" y="124" class="boxtitle">Y · 4 / 4 {t('successful native responses', '个原生响应成功')}</text>
+        <text x="34" y="151" class="mono">max_new_tokens = {BENCH_RANDOM_OUTPUT_LEN} · ignore_eos = false</text>
+        <rect x="20" y="198" width={W - 40} height="210" rx="12" fill="var(--panel)" stroke="var(--line)" />
+        <text x="42" y="225" class="boxtitle">{t('REQUEST', '请求')}</text>
+        <text x={phone ? 160 : 360} y="225" text-anchor="middle" class="boxtitle">max_new</text>
+        <text x={phone ? 240 : 590} y="225" text-anchor="middle" class="boxtitle">completion_tokens</text>
+        {#each BENCH_REQUEST_IDS as id, i}
+          {@const y = 240 + i * 39}
+          <rect x="30" y={y} width={W - 60} height="33" rx="5" fill="var(--bg)" stroke="var(--line)" />
+          <text x="42" y={y + 22} class="mono">{id}</text>
+          <text x={phone ? 160 : 360} y={y + 22} text-anchor="middle" class="mono">{BENCH_Y_OUTPUT_LENS[i]}</text>
+          {#if phase >= 1}
+            <text x={phone ? 240 : 590} y={y + 22} text-anchor="middle" class="total" data-reported={BENCH_REPORTED_OUTPUT_LENS[i]} in:fly={{ y: 5, duration: 300 }}>{BENCH_REPORTED_OUTPUT_LENS[i]}</text>
+          {:else}
+            <text x={phone ? 240 : 590} y={y + 22} text-anchor="middle" class="mono">?</text>
+          {/if}
+        {/each}
+        {#if phase >= 2}
+          {#each [
+            { name: t('BEFORE RETURN', '返回前'), output: BENCH_Y_OUTPUT_TOTAL, total: BENCH_Y_PRE_SEND_TOTAL, label: t('requested', '申请'), color: 'var(--gen)' },
+            { name: t('AFTER RETURN', '返回后'), output: BENCH_REPORTED_OUTPUT_TOTAL, total: BENCH_RETURNED_TOKEN_TOTAL, label: t('reported', '实际'), color: 'var(--accent)' },
+          ] as account, i}
+            {@const y = phone ? 430 + i * 122 : 430}
+            <rect x={phone ? 12 : 20 + i * 350} y={y} width={phone ? 276 : 330} height="108" rx="12" fill={i === 0 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={account.color} data-token-account={account.total} />
+            <text x={phone ? 26 : 34 + i * 350} y={y + 27} class="boxtitle">{account.name}</text>
+            <text x={phone ? 26 : 34 + i * 350} y={y + 56} class="mono">{BENCH_Y_INPUT_TOTAL} input + {account.output} {account.label}</text>
+            <text x={phone ? 26 : 34 + i * 350} y={y + 85} class="total">= {account.total} tokens</text>
+          {/each}
+        {/if}
+        {#if phase >= 3}
+          <text x={W / 2} y={phone ? 686 : 578} text-anchor="middle" class="total" data-returned-total={BENCH_RETURNED_TOKEN_TOTAL}>{BENCH_Y_PRE_SEND_TOTAL} − {BENCH_Y_OUTPUT_TOTAL - BENCH_REPORTED_OUTPUT_TOTAL} = {BENCH_RETURNED_TOKEN_TOTAL} · {t('8 fewer generated tokens', '少生成 8 个 token')}</text>
+        {/if}
       {/if}
       <text x={W / 2} y={H - 34} text-anchor="middle" class="note">{t(cur.note.en, cur.note.zh)}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">SGLang {BENCH_SGLANG_COMMIT.slice(0, 7)} · {t(cur.footnote.en, cur.footnote.zh)}</text>

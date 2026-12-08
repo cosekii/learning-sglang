@@ -139,3 +139,38 @@ Pinned `datasets/sharegpt.py:55-86` shuffles and calls the filter. `datasets/com
 ### Next
 
 The dataset supplies requested output lengths. The final step compares those requests with the server's reported `completion_tokens` and rebuilds the metric's token numerator.
+
+## Step 5 · Requested is not reported
+
+> **In one line:** Native SGLang reports the tokens actually generated, so Y's metric numerator is 88 rather than the requested 96.
+
+### On the stage
+
+- Every Y row asks for `max_new_tokens = 8`. This example sets `ignore_eos = false` through `--disable-ignore-eos`, so generation may stop before that cap.
+- The four successful native responses report `completion_tokens = [8, 3, 8, 5]`.
+- The pre-send card keeps `64 input + 32 requested = 96`. The after-return card uses `64 input + 24 reported = 88`.
+- The final line subtracts the eight tokens that were requested but not generated. No token/s claim is made.
+
+### Formula
+
+$$T_{\mathrm{return}}=\sum_i p_i+\sum_i c_i$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $p_i$ | Measured input tokens for successful request $i$ | Y's fixed input length, 16 per row |
+| $c_i$ | Reported `completion_tokens` for that response | 8, 3, 8 and 5 in the table |
+| $T_{\mathrm{return}}$ | Token numerator after the responses | Input plus reported output, 88 here |
+
+### The numbers on the stage
+
+- Requested output: $4\times8=32$; pre-send account: $64+32=96$.
+- Reported output: $8+3+8+5=24$.
+- Returned account: $64+24=88$, which is $96-8$.
+
+### Implementation boundary
+
+Pinned `serving.py:687-705` sends `output_len` as `max_new_tokens` and controls `ignore_eos`. The default ignores EOS (`serving.py:2577-2582`); this example explicitly changes that setting. `serving.py:725-728,755-800` updates output length from native `meta_info.completion_tokens`, and `serving.py:1162-1175,1268-1281` uses the resulting input and output counts. A response without a usable count or another backend may follow a different recording path.
+
+### Next
+
+The chapter closes here. Chapter 38 fixes when requests arrive; this chapter fixes what each row contains and which returned tokens enter the metric. Agentic traces, other datasets, tokenizer comparisons and cache benefits are not expanded.

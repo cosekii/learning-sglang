@@ -139,3 +139,38 @@ $$\operatorname{keep}(r)\iff p_r\geq2\ \land\ o_r\geq2\ \land\ p_r+o_r\leq C$$
 ### 接下来
 
 数据集提供的是申请输出长度。最后一步对照服务器报告的 `completion_tokens`，重新计算指标里的 token 分子。
+
+## 第 5 步 · 申请不等于实际返回
+
+> **一句话：** 原生 SGLang 报告实际生成的 token，所以 Y 的指标分子是 88，不是申请时的 96。
+
+### 图上是什么
+
+- Y 的每行都申请 `max_new_tokens = 8`。本例通过 `--disable-ignore-eos` 设置 `ignore_eos = false`，所以生成可能提前停止。
+- 四个成功的原生响应报告 `completion_tokens = [8, 3, 8, 5]`。
+- 返回前卡片保留 `64 input + 32 requested = 96`。返回后卡片改用 `64 input + 24 reported = 88`。
+- 末行减去申请了但没有生成的 8 个 token。本步不声称 token/s。
+
+### 公式
+
+$$T_{\mathrm{return}}=\sum_i p_i+\sum_i c_i$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $p_i$ | 成功请求 $i$ 的实测输入 token 数 | Y 每行固定的 16 |
+| $c_i$ | 该响应报告的 `completion_tokens` | 表中的 8、3、8、5 |
+| $T_{\mathrm{return}}$ | 响应返回后的 token 分子 | 输入加实际输出，本例为 88 |
+
+### 代入图上的数
+
+- 申请输出：$4\times8=32$；发送前账：$64+32=96$。
+- 实际输出：$8+3+8+5=24$。
+- 返回后账：$64+24=88$，即 $96-8$。
+
+### 实现边界
+
+固定版 `serving.py:687-705` 把 `output_len` 作为 `max_new_tokens`，并控制 `ignore_eos`。默认忽略 EOS（`serving.py:2577-2582`）；本例显式改变这个设置。`serving.py:725-728,755-800` 用原生 `meta_info.completion_tokens` 更新输出长度，`serving.py:1162-1175,1268-1281` 使用更新后的输入、输出计数。没有可用计数的响应或其他后端可能走不同记录路径。
+
+### 接下来
+
+本章到此结束。第 38 章确定请求何时到达，本章确定每行包含什么、哪些返回 token 进入指标。agentic trace、其他数据集、tokenizer 对比和缓存收益不展开。
