@@ -349,59 +349,66 @@ Current-main line numbers refer to <code>origin/main@<wbr>21a6d229c3d2075da5e978
 
 Step 7 moves from computing more to rejecting when full. Router, worker and coordinator each have capacity boundaries, and backpressure makes waiting or failure explicit to the client.
 
-## Step 7 · Two admission boundaries return different errors
+## Step 7 · Fail-fast rejects new arrivals at two boundaries
 
-> **In one sentence:** Two active requests fill the teaching capacity, so C receives HTTP 429 from router admission or HTTP 503 at the coordinator's pipeline entrance.
+> **In one sentence:** A full Router returns HTTP 429 before worker dispatch, while a full coordinator returns HTTP 503 before pipeline submit, so neither C nor D joins the waiting queue.
 
 ### What the picture shows
 
-- Backpressure here means a capacity boundary tells its caller that it is full instead of accepting unlimited new requests. The panels are independent examples; one C does not receive 429 and then 503.
-- The left panel sets both router global and per-service permits to the teaching value two. A and B remain active, leaving no permit. C's non-blocking acquisition fails, producing `RouterOverloaded` and HTTP 429 without worker dispatch.
-- The right panel sets coordinator `max_in_flight` to two. A and B count toward admission. C's `submit_request()` raises `QueueFullError` before pipeline submit, and the OpenAI error mapping returns HTTP 503.
-- The animation plays the independent examples in order: router C fails acquisition and returns 429, then coordinator C raises `QueueFullError` and returns 503. Neither C crosses its boundary.
-- Blue marks active requests and orange marks rejected C in both panels. The errors come from different boundaries, so 429 and 503 are not interchangeable labels.
+- Fail-fast means a full boundary rejects a new arrival now instead of making it wait. The panels are independent examples. One request does not receive 429 and then 503.
+- The left chain is `client → Router → worker`. A and B occupy both the global and service-class permit buckets, each set to the teaching cap two. C moves from the client to the marked boundary before worker dispatch, then returns HTTP 429. D later follows the same route and receives the same error.
+- The right chain is `client → Router → coordinator → pipeline`. A and B occupy both `max_in_flight` pipeline slots. C moves to the marked boundary before pipeline submit, then returns HTTP 503. D later follows the same route and receives the same error.
+- Pending means accepted but unfinished. Each boundary's constructed pending set starts with active A and B, so its initial count is two. The dashed `NO FAIL-FAST` lane hypothetically accepts C and D above the cap and makes them wait, raising the count to three and then four. The `SHIPPED · FAIL-FAST` lane rejects C and D, leaving only A and B in the accepted set.
+- Each panel follows one order: C checks the boundary, C receives an error, hypothetical C becomes pending (`2 → 3`), D appears at the client, hypothetical D becomes pending (`3 → 4`), D checks the boundary, then D receives an error. The left example reaches D's response before the independent right example starts with C at its client. The final state retains both routes, both errors and the complete `2 → 3 → 4` hypothetical trail.
+- On desktop, blue marks active A and B, orange marks new C and D, their route and their error responses, and dashed grey marks the hypothetical queue. Phones use neutral compact text cards without that color legend. Only the changing panel appears during the sequence, and the final phase shows two compact records with the same chains, caps, errors and pending counts.
 - Router permits and the worker-load guard remain held until response EOF, upstream error or downstream cancellation. Sending response headers does not release them early. The coordinator sums only requests whose `counts_toward_admission` is true.
 
 ### Work through the numbers
 
-Let the teaching admission cap be $L=2$, active request count be $U=2$ and new request count be $N=1$. Remaining permits are:
+For each new arrival, let the teaching admission cap be $L=2$, active request count be $U=2$ and new request count be $N=1$. Remaining permits are:
 
 $$F=L-U=2-2=0$$
 
-Accepting C would produce:
+Accepting either C or D would produce:
 
 $$U+N=2+1=3>L=2$$
+
+In the hypothetical no-fail-fast lane, $P_k$ is the accepted-but-unfinished count after $k$ new arrivals. Active A and B give the initial count, C is arrival one and D is arrival two:
+
+$$P_0=2,\qquad P_1=P_0+1=3,\qquad P_2=P_1+1=4$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $L$ | Teaching admission cap in each panel | Constructed value two, not a deployment default |
 | $U$ | Requests currently occupying capacity | A and B |
-| $N$ | New arrivals in this example | C alone |
-| $F$ | Permits left before the new arrival | Cap two minus two active requests |
-| $U+N$ | Occupancy after hypothetically accepting C | Two plus one gives three, above the cap |
+| $N$ | One new arrival being checked | C or D, one at a time |
+| $F$ | Permits left before each new arrival | Cap two minus two active requests |
+| $U+N$ | Occupancy after hypothetically accepting one arrival | Two plus one gives three, above the cap |
+| $P_k$ | Hypothetical accepted-but-unfinished count after $k$ new arrivals | Active A and B, then hypothetical C and D in the dashed lane |
 
-$F=0$ explains this rejection; it does not recommend a production cap of two. Router service classes can use weighted credits, and coordinator `max_in_flight` can remain unset. Those branches are outside this figure.
+$F=0$ explains each rejection; it does not recommend a production cap of two. The pending sequence counts the constructed set of accepted but unfinished requests. Accepting C and D above the cap is a counterfactual, not a hidden queue in the shipped Router or coordinator. Router service classes can use weighted credits, and coordinator `max_in_flight` can remain unset. Those branches are outside this figure.
 
 ### Fail-fast router admission
 
-`AdmissionController.try_admit_envelope()` uses `try_acquire_owned()` for a global permit, and `try_admit_class()` acquires the service-class permit. With none available, the controller returns `AdmissionError::Overloaded`; the HTTP error table maps `RouterOverloaded` to 429. This is immediate failure, not a router queue waiting for a permit.
+`AdmissionController.try_admit_envelope()` uses `try_acquire_owned()` for a global permit, and `try_admit_class()` acquires the service-class permit. With none available, the controller returns `AdmissionError::Overloaded`; the HTTP error table maps `RouterOverloaded` to 429. The HTTP media path performs admission before dispatch, which places the orange boundary between Router and worker in the left chain.
 
 After admission, `RequestLease` owns admission, optional worker capacity and the worker-load guard. `DirectResponseBody` retains that lease and releases it on completion, upstream error or body drop. A streaming response therefore occupies its permit until the response actually terminates.
 
 ### The coordinator's pipeline-entry check
 
-Before constructing pipeline input, `submit_request()` sums existing requests with `counts_toward_admission`. If that sum already meets or exceeds `max_in_flight`, and this request does not explicitly bypass admission, the method raises `QueueFullError`. With $U=2$, C never enters the pipeline.
+Before constructing pipeline input, `submit_request()` sums existing requests with `counts_toward_admission`. If that sum already meets or exceeds `max_in_flight`, and this request does not explicitly bypass admission, the method raises `QueueFullError`. With $U=2$, neither C nor D enters the pipeline. This places the right orange boundary between coordinator and pipeline.
 
 `generation_error_status_code()` recognizes `QueueFullError` and returns 503. This status comes from a worker-internal capacity boundary; the left panel's 429 comes from the Rust router. Other stages can reject for their own capacity reasons, but this step shows only the two verified paths.
 
 ### Boundaries and sources
 
-The teaching caps are not configuration recommendations or measured capacities. Worker selection separately checks health, compatibility and session capacity. The coordinator also has request-id reservation, sessions and stage-level rejection. This step omits those branches.
+The teaching caps, request IDs and pending counts are not configuration recommendations or measured capacities. The no-fail-fast lane exists only to compare the same inputs with queue growth. Worker selection separately checks health, compatibility and session capacity. The coordinator also has request-id reservation, sessions and stage-level rejection. This step omits those branches.
 
 The coordinator has a separate, easily confused rule for its optional `stream_queue`: a supplied queue must be unbounded so one full request queue cannot stall the shared completion loop. Request-count admission still applies, and this rule does not give every response path an unbounded application queue. Step 8 concerns only the Rust router's direct response body.
 
 - <code>docs/basic_usage/<wbr>omni_router.md:240-251</code>: fail-fast admission, permits held through response termination and worker ownership of execution and queue capacity.
 - <code>sglang_omni_router/src/worker_pool/<wbr>admission.rs:143-188</code>: non-blocking global and class permit acquisition and `Overloaded` when none remain.
+- <code>sglang_omni_router/src/http_media/<wbr>mod.rs:299-317,373-378</code>: admission before worker dispatch.
 - <code>sglang_omni_router/src/worker_pool/<wbr>admission.rs:49-103</code>: the worker-load guard and `RequestLease` ownership.
 - <code>sglang_omni_router/src/<wbr>error.rs:181-199</code>: `RouterOverloaded` to HTTP 429.
 - <code>sglang_omni/pipeline/<wbr>coordinator.py:560-601</code>: the pre-submit `max_in_flight` check and `QueueFullError`.

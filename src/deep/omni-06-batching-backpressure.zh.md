@@ -349,59 +349,66 @@ $$G=\frac{T_8-T_1}{T_1}\times100\%=\frac{5.652-4.100}{4.100}\times100\%\approx37
 
 第 7 步从「怎样算得更多」转到「满了怎样拒绝」：router、worker 和 coordinator 各有容量边界，背压让等待和错误显式返回客户端。
 
-## 第 7 步 · 两层准入满了，错误路径不同
+## 第 7 步 · fail-fast 在两个边界拒绝新请求
 
-> **一句话：** 教学例子的两条请求已经占满容量，C 到达时 router 准入返回 429，coordinator 的 pipeline 入口返回 503。
+> **一句话：** Router 满了会在发往 worker 前返回 HTTP 429，coordinator 满了会在交给 pipeline 前返回 HTTP 503，C 和 D 都不会加入等待队列。
 
 ### 图上是什么
 
-- 背压在这里表示：容量边界把「已经满了」明确告诉调用方，而不是继续接受无限多的新请求。两幅图是独立例子，不表示同一个 C 会先收 429 再收 503。
-- 左图把 router 的全局与每服务许可都设成教学值 2。A、B 仍在处理，许可没有空余；C 的非阻塞获取失败，直接返回 `RouterOverloaded` 对应的 HTTP 429，不发给 worker。
-- 右图把 coordinator 的 `max_in_flight` 设为教学值 2。A、B 都计入准入，C 调用 `submit_request()` 时在 pipeline submit 之前触发 `QueueFullError`，OpenAI 错误映射为 HTTP 503。
-- 动画按顺序播放两个独立例子：router 的 C 获取许可失败并返回 429，再由 coordinator 的 C 触发 `QueueFullError` 并返回 503。两个 C 都没有越过各自边界。
-- 蓝色表示处理中的请求，橙色表示被边界拒绝的 C。两处颜色含义相同，但错误来源不同，不能把 429 和 503 当成可互换的同义词。
-- router 的许可与 worker load guard 会持有到响应 EOF、上游错误或下游取消。响应头发出并不代表可以提早释放；coordinator 只累加 `counts_toward_admission` 为真的请求。
+- fail-fast 表示容量满了就立即拒绝新请求，不让它继续排队。两幅图是独立例子，不表示同一条请求会先收 429 再收 503。
+- 左图的链是 `client → Router → worker`。A、B 占满全局许可和服务类别许可，两组教学上限都是 2。C 从 client 移到发往 worker 前的橙色边界，随后收到 HTTP 429。D 之后走同一条路线，也收到同样的错误。
+- 右图的链是 `client → Router → coordinator → pipeline`。A、B 占满 `max_in_flight` 的两个 pipeline 槽位，也就是可以同时进入 pipeline 的两个位置。C 移到 pipeline submit 前的橙色边界，随后收到 HTTP 503。D 之后走同一条路线，也收到同样的错误。
+- pending 表示已接受但未完成。每个边界构造的 pending 集合起初只有处理中的 A、B，所以初始数量是 2。虚线 `NO FAIL-FAST` 假设边界超过上限也接受 C、D，让它们等待，数量因此先变成 3，再变成 4。`SHIPPED · FAIL-FAST` 路线拒绝 C、D，已接受集合里仍只有 A、B。
+- 每幅图严格按这个顺序播放：C 检查边界，C 收到错误，假设接受 C（`2 → 3`），D 在 client 出现，假设接受 D（`3 → 4`），D 检查边界，D 收到错误。左图先播完 D 的响应，独立的右图再从 C 位于 client 开始。末相保留两条路线、两个错误和假设路线完整的 `2 → 3 → 4`。
+- 桌面图中，蓝色表示处理中的 A、B，橙色表示新到的 C、D、它们的路线和错误响应，灰色虚线表示假设队列。手机使用不带这套颜色图例的中性紧凑文字卡。播放时只显示正在变化的面板，末相用两张紧凑卡保留相同的链路、上限、错误和 pending 数。
+- Router 许可和 worker load guard 会持有到响应 EOF、上游错误或下游取消。发出响应头不会提早释放它们。coordinator 只累加 `counts_toward_admission` 为真的请求。
 
 ### 代入图上的数
 
-设教学准入上限为 $L=2$，仍在处理的请求数为 $U=2$，新到请求数为 $N=1$。剩余许可为：
+每次检查一条新请求。设教学准入上限为 $L=2$，仍在处理的请求数为 $U=2$，本次新到请求数为 $N=1$。剩余许可为：
 
 $$F=L-U=2-2=0$$
 
-若再接受 C，处理中请求数将变成：
+若接受 C 或 D 中的任意一条，占用数都会变成：
 
 $$U+N=2+1=3>L=2$$
+
+在假设的 no-fail-fast 路线里，$P_k$ 表示第 $k$ 条新请求到达后的「已接受但未完成」数量。处理中的 A、B 给出初始数量，C 是第 1 条新请求，D 是第 2 条：
+
+$$P_0=2,\qquad P_1=P_0+1=3,\qquad P_2=P_1+1=4$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $L$ | 每幅图各自的教学准入上限 | 构造的 2，不是部署默认值 |
 | $U$ | 当前仍占容量的请求数 | A、B 两条 |
-| $N$ | 本次新到请求数 | 只有 C 一条 |
-| $F$ | 新请求到达前的剩余许可 | 上限 2 减占用 2，得到 0 |
-| $U+N$ | 假设接受 C 后的占用数 | 2 加 1，得到 3，超过上限 |
+| $N$ | 本次检查的一条新请求 | C 或 D，每次一条 |
+| $F$ | 每条新请求到达前的剩余许可 | 上限 2 减占用 2，得到 0 |
+| $U+N$ | 假设接受一条新请求后的占用数 | 2 加 1，得到 3，超过上限 |
+| $P_k$ | 第 $k$ 条新请求到达后的假设「已接受但未完成」数量 | 处理中的 A、B，再到虚线路线假设接受的 C、D |
 
-$F=0$ 解释本例为什么拒绝，不表示真实部署应把上限设为 2。router 还有按服务类别加权的 credits；coordinator 也可配置为不设 `max_in_flight`，本图不展开这些配置分支。
+$F=0$ 解释每次为什么拒绝，不表示真实部署应把上限设为 2。pending 序列数的是构造的「已接受但未完成」集合。超过上限也接受 C、D 是反事实，不是实际 Router 或 coordinator 里藏着的队列。Router 服务类别可以使用加权 credits；coordinator 也可配置为不设 `max_in_flight`，本图不展开这些分支。
 
 ### Router 的 fail-fast 准入
 
-`AdmissionController.try_admit_envelope()` 使用 `try_acquire_owned()` 获取全局许可，`try_admit_class()` 再获取服务类别许可。没有许可时返回 `AdmissionError::Overloaded`，HTTP 错误表把 `RouterOverloaded` 映射为 429。这是立即失败，不是把 C 放进一个等待许可的 router 队列。
+`AdmissionController.try_admit_envelope()` 使用 `try_acquire_owned()` 获取全局许可，`try_admit_class()` 再获取服务类别许可。没有许可时返回 `AdmissionError::Overloaded`，HTTP 错误表把 `RouterOverloaded` 映射为 429。HTTP media 路径在 dispatch 前完成准入，所以左图把橙色边界画在 Router 和 worker 之间。
 
 准入成功后，`RequestLease` 同时持有 admission、可选 worker capacity 与 worker load guard。`DirectResponseBody` 持有这个 lease，并在完成、上游错误或 body 被丢弃时释放。正常流式响应因此会一直占许可，直到响应真正终止。
 
 ### Coordinator 的 pipeline 入口检查
 
-`submit_request()` 在构造 pipeline 输入之前，累加现有请求里 `counts_toward_admission` 的值。若结果已经大于或等于 `max_in_flight`，且本次没有显式绕过准入，就抛出 `QueueFullError`。图中 $U=2$ 已达到上限，所以 C 不会进入 pipeline。
+`submit_request()` 在构造 pipeline 输入之前，累加现有请求里 `counts_toward_admission` 的值。若结果已经大于或等于 `max_in_flight`，且本次没有显式绕过准入，就抛出 `QueueFullError`。图中 $U=2$ 已达到上限，所以 C、D 都不会进入 pipeline。右图因此把橙色边界画在 coordinator 和 pipeline 之间。
 
-`generation_error_status_code()` 识别 `QueueFullError` 后返回 503。这个状态来自 worker 内部的容量边界；左图的 429 来自 Rust router。真实请求也可能遇到其他 stage 的容量错误，本步只画这两条已经核对的路径。
+`generation_error_status_code()` 识别 `QueueFullError` 后返回 503。这个状态来自 worker 内部的容量边界；左图的 429 来自 Rust Router。真实请求也可能遇到其他 stage 的容量错误，本步只画这两条已经核对的路径。
 
 ### 边界与出处
 
-教学上限不是配置建议，也不是实测容量。router 的 worker 选择另有健康、兼容性与 session capacity 检查；coordinator 也另有保留 request id、session 和 stage 级拒绝。本步不展开这些分支。
+教学上限、请求 ID 和 pending 数不是配置建议，也不是实测容量。no-fail-fast 虚线路线只用于让同一组输入与队列增长做对照。Router 的 worker 选择另有健康、兼容性与 session capacity 检查；coordinator 也另有保留 request id、session 和 stage 级拒绝。本步不展开这些分支。
 
-coordinator 对可选 `stream_queue` 另有一条容易混淆的要求：若调用方传入该队列，它必须是无界队列，避免一条请求塞满队列后卡住共享 completion loop。这不取消前面的请求数准入，也不表示所有响应路径都有无界应用队列。第 8 步只讲 Rust router 的直接响应 body。
+coordinator 对可选 `stream_queue` 另有一条容易混淆的要求：若调用方传入该队列，它必须是无界队列，避免一条请求塞满队列后卡住共享 completion loop。这不取消前面的请求数准入，也不表示所有响应路径都有无界应用队列。第 8 步只讲 Rust Router 的直接响应 body。
 
 - <code>docs/basic_usage/<wbr>omni_router.md:240-251</code>：fail-fast、许可持有到响应终止，以及 worker 仍负责自己的执行与队列容量。
 - <code>sglang_omni_router/src/worker_pool/<wbr>admission.rs:143-188</code>：全局和分类许可的非阻塞获取，以及无许可时的 `Overloaded`。
+- <code>sglang_omni_router/src/http_media/<wbr>mod.rs:299-317,373-378</code>：worker dispatch 前的准入。
 - <code>sglang_omni_router/src/worker_pool/<wbr>admission.rs:49-103</code>：worker load guard 与 `RequestLease` 的持有关系。
 - <code>sglang_omni_router/src/<wbr>error.rs:181-199</code>：`RouterOverloaded` 映射为 HTTP 429。
 - <code>sglang_omni/pipeline/<wbr>coordinator.py:560-601</code>：pipeline submit 前的 `max_in_flight` 检查与 `QueueFullError`。
@@ -412,7 +419,7 @@ coordinator 对可选 `stream_queue` 另有一条容易混淆的要求：若调�
 
 ### 接下来
 
-第 8 步看已接收请求的响应：router 的 `DirectResponseBody` 由下游逐帧拉取，不另建 body pump 或应用队列。
+第 8 步看已接收请求的响应：Router 的 `DirectResponseBody` 由下游逐帧拉取，不另建 body pump 或应用队列。
 
 ## 第 8 步 · 响应帧由下游逐次拉取
 

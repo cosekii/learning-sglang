@@ -11563,3 +11563,19 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 **硬门（自起 dev server 4322，收尾已停；node_modules 本地安装）**：`npm run build` 114 页；`BOOK=voxt ONLY=3 npm run transcript` **10 步、无 flag**；`mobile` 360/390/430 no breaks；`STEP=2`／`STEP=3 LANG=zh mobile` no breaks；`readability` 10 步 0 机械问题；`deep-check 3` ok（10 步）；`zh-check` all clear；`git diff --check` 通过。重编号后的跨章引用：Ch.12 PCM16 → `Ch.3 Step 4`，Ch.11 能量检测器 → `Ch.3 Step 8`（各一行，Ch.11 未动其它内容）。
 
 **边界**：本模型无图像输入，**未目检 PNG**；24 张证据图仅供协调人／有图像能力者复审，不作「视觉通过」。已删除误留的未跟踪 `http:/localhost:4322/...png`。未跑全站回归（后台负责）、未运行真实 Voxt／CoreAudio／模型。
+
+## lane k1 · 2026-12-08 03:32 · Omni-94：Ch.6 Step 7 准入边界与 fail-fast 对照
+
+- **选单元与范围**：direction 指定取 Omni-73→91～100 中最老且无已推／未提交修复的来源缺口。Omni-73 剩余目标已有材料，Omni-91 是整章地图，92／93 已推，故只修 **Omni-94（P1 · Ch.6 Step 7）**。开始 HEAD＝`bc686d6c`，工作树干净；避开 Ch.5 Step 7、Ch.6 Steps 5／8 及其他未审步。
+- **机制修复**：左图画 `client → Router → worker`，A/B 占满全局与服务类别许可，C、D 在 worker dispatch 前各收 429；右图画 `client → Router → coordinator → pipeline`，A/B 占满两个 `max_in_flight` 槽位，C、D 在 pipeline submit 前各收 503。pending 明确定义为「已接受但未完成」，初值就是 A/B＝2。相同输入下，虚线假设 no-fail-fast 接受 C、D，pending `2→3→4`；实际 fail-fast 拒绝 C、D，pending 保持 2。
+- **相位与手机**：全步 16 相，每个独立例子都按 C 检查→C 错误→假设接受 C→D 到达→假设接受 D→D 检查→D 错误排列；左例完成后右例才开始。桌面保留完整链与移动请求；手机一次只演一张七行卡，末相用两张四行卡保留链路、上限、两个错误和 pending 对照。手机 SVG 高从 820 降为 250，未删机制。桌面颜色图例只留在桌面；双语 deep 明确手机是中性文字卡。
+- **来源**： pinned `origin/main@21a6d229c3d2075da5e97848f94e0d2ac8a2781a` 核对 `admission.rs:160-188` 的非阻塞全局／类别许可、`http_media/mod.rs:299-317,373-378` 的 dispatch 前准入、`coordinator.py:560-601` 的 pre-submit 检查和两个 HTTP 映射。双语 deep、MDX、数字常量、ARIA 与生成 transcript 同步；`transcript/README.md` 的生成器无关改动已还原。
+- **复审返工**：第一轮独立 reviewer 找出 D 结果先于检查、pending 初值无所有者、手机纵向断裂；第二轮找出 transcript 陈旧与手机图例无对象。全部修正后，同一 reviewer 对 16 相、pending 定义、双语 caption／ARIA、手机末相与图例复查，给 **scoped GO（源码＋DOM，非视觉 verdict）**。专用 pstack-reviewer 因配置模型不存在未启动，记基础设施问题，不记教程结果。
+- **机械门**：`npm run build` **114 页**；`BOOK=omni ONLY=6 npm run transcript` **8 步、0 flags**；`BOOK=omni ONLY=6 npm run mobile` 与 `BOOK=omni ONLY=6 STEP=7 LANG=zh npm run mobile` 均在 360／390／430 px **no layout breaks**；`BOOK=omni node scripts/deep-check.mjs 06` **ok（8 步）**；`BOOK=omni ONLY=6 node scripts/zh-check.mjs` **all clear**；`BOOK=omni ONLY=6 STEP=7 npm run readability` **0 机械问题**；`git diff --check` 通过。
+- **动画矩阵**：临时可重复脚本 `omni94-audit.mjs` 覆盖英中桌面 direct／previous、双语 360／390／430 direct、双语 390 previous，共 **12 组合 × 16 相＝192 状态，failures=[]**。逐相断言 D 到达、pending 增长、检查、响应的先后，右例不提前开始；同时检查 SVG 出界、文字重叠、ARIA、文档横溢和控件纵向预算。最低可见 SVG 字 **10.76 CSS px**；英文 360 控件底边 **778.640625 ≤ 780**，中文 390 为 **792.40625 ≤ 844**。
+- **抽屉矩阵**：`omni94-deep-audit.mjs` 在末相覆盖英中桌面与英中 360／390／430，共 **8 组合，failures=[]**。`aria-expanded=true`、panel open、焦点进入、`.deep-body`／document 横溢 0、KaTeX／table 无裁切，Esc 后焦点回 Deep dive；最低可见 SVG 字 **10.76 CSS px**。
+- **评分卡（作者文本／DOM 自评，非协调 verdict）**：R1 复述「容量满了，C、D 马上收到错误，不会排进更长的队伍；Router 给 429，coordinator 给 503。」R1–R5 **10/10**；R6 动画机制有 192 状态证据，但本模型无图像输入，视觉冷读 **unrun**。原十二项非视觉十项 **20/20**，#4／#5 **unrun**，不报 12/12 或视觉 GO。未解决内容洞 **0**、最终 DOM 显示洞 **0**；动画 census 本步 **M**，不是 S／F／X。
+- **截图与地址**：`/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-k279yvss/opencode/omni94/en-desktop-final.png`，同目录另有 `en-phone-phase6.png`、`zh-phone-final.png`、`en-deep-final.png`；章节地址 `http://localhost:4321/learning-sglang/omni/ch/06-batching-backpressure/?step=7`。本模型无法读取图片，未声称目检。审计 JSON 与脚本在同目录 `omni94-audit.json`、`omni94-deep-audit.json`。
+- **环境与未闭环**：初始 `node_modules` 是指向协调 checkout 的符号链接，Vite 写缓存报 EPERM；已只在本树移除该链接并 `npm ci` 安装本地依赖，未改协调 checkout。未跑真实 SGLang-Omni／GPU、全站回归、辅助技术或主人视觉验收。**Omni-94 保持开放**，下一候选 Omni-95 未动。自起 4321 dev server 已 `astro dev stop`，脚本浏览器均关闭。
+
+**本轮总结（≤5 行）**：lane k1 修 **Omni-94 · Omni Ch.6 Step 7**：画出两个准入触发边界，并用相同 C、D 对照假设 pending `2→3→4` 与实际立即 429／503。双语 deep、MDX、常量与 transcript 已同步；独立 reviewer scoped GO。build 114 页及全部定向硬门通过，192 动画状态＋8 抽屉状态零失败；文本／DOM 自评 R1–R5 10/10、非视觉 20/20，视觉项 unrun。代表图 `…/opencode/omni94/en-desktop-final.png`；finding 留协调复审，dev server 已停。

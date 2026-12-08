@@ -59,9 +59,13 @@
     ADMISSION_TEACHING_LIMIT,
     ADMISSION_ACTIVE_IDS,
     ADMISSION_NEW_ID,
+    ADMISSION_LATE_ID,
     ADMISSION_ACTIVE_COUNT,
     ADMISSION_NEW_COUNT,
     ADMISSION_FREE_PERMITS,
+    ADMISSION_PENDING_INITIAL,
+    ADMISSION_PENDING_AFTER_C,
+    ADMISSION_PENDING_AFTER_D,
     ADMISSION_ROUTER_STATUS,
     ADMISSION_COORDINATOR_STATUS,
     RELAY_TEACHING_FRAME_COUNT,
@@ -91,8 +95,8 @@
     caption: 'In this H200 test, B8 throughput is 38% higher. That result does not promise a win elsewhere.',
     captionZh: '这组 H200 实验里，B8 吞吐高约 38%。它只说明当时条件，不保证别处更快。',
   }, {
-    caption: 'Both limits are full, so C gets an immediate error. Router admission returns 429; a full coordinator returns 503.',
-    captionZh: '两处容量都满，C 会立刻收到错误。Router 拒绝是 429；coordinator 满了是 503。',
+    caption: 'C and D get errors instead of waiting. Router returns 429; the coordinator returns 503.',
+    captionZh: 'C、D 收到错误，不排队。Router 返回 429；coordinator 返回 503。',
   }, {
     caption: 'When this client pauses, direct polling stops and the adapter queue stays empty. A hypothetical pump keeps reading, so its queue grows.',
     captionZh: '客户端不取，直接 poll 就停，adapter 队列仍空。假设的 body pump 继续取，队列会增长。',
@@ -103,7 +107,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [5, 4, 5, 3, 11, 4, 5, RELAY_BACKPRESSURE_PHASES.length];
+  const PHASE_COUNTS = [5, 4, 5, 3, 11, 4, 16, RELAY_BACKPRESSURE_PHASES.length];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -131,7 +135,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 4 ? 320 : step === 2 ? 610 : step === 6 ? 820 : step === 7 ? 260 : step === 5 ? 700 : 680) : step === 7 ? 400 : step === 2 ? 460 : step >= 4 ? 500 : step > 0 ? 450 : 410);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 4 ? 320 : step === 2 ? 610 : step === 6 ? 250 : step === 7 ? 260 : step === 5 ? 700 : 680) : step === 7 ? 400 : step === 2 ? 460 : step >= 4 ? 500 : step > 0 ? 450 : 410);
   const panels = $derived([
     { x: phone ? 15 : 20, y: phone ? 82 : 86, wait: 0 },
     { x: phone ? 15 : 375, y: phone ? 330 : 86, wait: BATCH_WAIT_ACTIVE_MS },
@@ -157,9 +161,23 @@
     return { ...bar, height, y: (phone ? 320 : 330) - height };
   }));
   const admissionPanels = $derived([
-    { x: phone ? 15 : 20, y: phone ? 82 : 92, kind: 'router', title: t('ROUTER · before worker dispatch', 'ROUTER · 发往 worker 之前') },
-    { x: phone ? 15 : 375, y: phone ? 400 : 92, kind: 'coordinator', title: t('COORDINATOR · before pipeline submit', 'COORDINATOR · 交给 pipeline 之前') },
+    { x: phone ? 15 : 20, y: phone ? 72 : 92, kind: 'router', title: t('ROUTER · GLOBAL + SERVICE PERMITS', 'ROUTER · 全局 + 服务类别许可') },
+    { x: phone ? 15 : 375, y: phone ? 72 : 92, kind: 'coordinator', title: t('COORDINATOR · PIPELINE SLOTS', 'COORDINATOR · PIPELINE 槽位') },
   ]);
+  const admissionChain = (kind: string, panelX: number) => {
+    const parts = kind === 'router'
+      ? [{ label: t('client', '客户端'), width: 48 }, { label: 'Router', width: 56 }, { label: 'worker', width: 64 }]
+      : [{ label: t('client', '客户端'), width: 40 }, { label: 'Router', width: 46 }, { label: 'coordinator', width: 70 }, { label: 'pipeline', width: 52 }];
+    const gap = ((phone ? 238 : 293) - parts.reduce((sum, part) => sum + part.width, 0)) / (parts.length - 1);
+    let x = panelX + 16;
+    const nodes = parts.map((part) => {
+      const node = { ...part, x };
+      x += part.width + gap;
+      return node;
+    });
+    const boundary = nodes[kind === 'router' ? 1 : 2];
+    return { nodes, clientX: nodes[0].x + nodes[0].width / 2, boundaryX: boundary.x + boundary.width + gap / 2 };
+  };
   type RelayState = (typeof RELAY_BACKPRESSURE_PHASES)[number]['direct' | 'pump'];
   const relayStatus = (kind: 'direct' | 'pump', state: RelayState): string => {
     switch (state.action) {
@@ -203,7 +221,7 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 221 : 640} y={phone ? (step === 4 ? 20 : 76) : (step === 4 ? 50 : 20)} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? 221 : 640} y={phone ? (step === 4 || step === 6 ? 20 : 76) : (step === 4 ? 50 : 20)} />
       <defs>
         <marker id="batch-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
           <path d="M0,0 L8,4 L0,8 Z" fill="var(--accent)" />
@@ -446,29 +464,92 @@
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Source: batch.md / PR #2271 · old code 89e60d0', '出处：batch.md / PR #2271 · 旧版 89e60d0') : t('Historical reference: batch.md and PR #2271; old code 89e60d0, not current main.', '历史出处：batch.md 与 PR #2271；旧代码 89e60d0，不是当前主线。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: full capacity triggers backpressure.', '下一步：容量满时，背压拒绝新工作，而不是藏起无限队列。') : t('Next: when capacity is full, backpressure rejects work instead of hiding an unbounded queue.', '下一步：容量满时，背压拒绝新工作，而不是藏起无限队列。')}</text>
       {:else if step === 6}
-      <text x={phone ? 15 : 20} y="20" class="tag strong">backpressure = {t('a full boundary tells its caller', '容量满时，把压力明确传回调用方')}</text>
-      <text x={phone ? 15 : 20} y="44" class="tag">{phone ? t(`Two examples · cap ${ADMISSION_TEACHING_LIMIT} · ${ADMISSION_ACTIVE_IDS.join(' + ')} active`, `两个独立例子 · 教学上限 = ${ADMISSION_TEACHING_LIMIT} · ${ADMISSION_ACTIVE_IDS.join(' + ')} 仍在处理`) : t(`Two independent examples · teaching cap = ${ADMISSION_TEACHING_LIMIT} · ${ADMISSION_ACTIVE_IDS.join(' + ')} still active`, `两个独立例子 · 教学上限 = ${ADMISSION_TEACHING_LIMIT} · ${ADMISSION_ACTIVE_IDS.join(' + ')} 仍在处理`)}</text>
-      <text x={phone ? 15 : 20} y="66" class="tag">{t('Blue: active request · orange: rejected request C', '蓝色：处理中的请求 · 橙色：被拒绝的 C')}</text>
+      <text x={phone ? 15 : 20} y="20" class="tag strong">fail-fast = {t('reject now, do not queue', '立即拒绝，不排队')}</text>
+      <text x={phone ? 15 : 20} y="44" class="tag">{phone ? t(`${ADMISSION_ACTIVE_IDS.join(' + ')} active · ${ADMISSION_NEW_ID} then ${ADMISSION_LATE_ID}`, `${ADMISSION_ACTIVE_IDS.join(' + ')} 处理中 · 先 ${ADMISSION_NEW_ID} 后 ${ADMISSION_LATE_ID}`) : t(`Two independent examples · cap ${ADMISSION_TEACHING_LIMIT} · ${ADMISSION_ACTIVE_IDS.join(' + ')} active · arrivals ${ADMISSION_NEW_ID} then ${ADMISSION_LATE_ID}`, `两个独立例子 · 上限 ${ADMISSION_TEACHING_LIMIT} · ${ADMISSION_ACTIVE_IDS.join(' + ')} 处理中 · ${ADMISSION_NEW_ID}、${ADMISSION_LATE_ID} 先后到达`)}</text>
+      {#if !phone}
+      <rect x="20" y="58" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="36" y="67" class="tag">{t('active A/B', '处理中 A/B')}</text>
+      <rect x="130" y="58" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x="146" y="67" class="tag">{t('new C/D', '新到 C/D')}</text>
+      <path d="M230 63 H250" stroke="var(--faint)" stroke-width="2" stroke-dasharray="4 3" />
+      <text x="256" y="67" class="tag">{t('hypothetical', '假设队列')}</text>
+      {/if}
       {#each admissionPanels as panel}
-        {@const attempted = panel.kind === 'router' ? phase >= 1 : phase >= 3}
-        {@const responded = panel.kind === 'router' ? phase >= 2 : phase >= 4}
-        <rect x={panel.x} y={panel.y} width={phone ? 270 : 325} height="290" rx="12" fill="var(--bg)" stroke="var(--line)" />
-        <text x={panel.x + 14} y={panel.y + 25} class="rowlabel">{panel.title}</text>
-        <text x={panel.x + 14} y={panel.y + 49} class="tag">{panel.kind === 'router' ? 'global + per-service permits' : 'max_in_flight'} = {ADMISSION_TEACHING_LIMIT}</text>
-        {#each ADMISSION_ACTIVE_IDS as id, i}
-          <rect x={panel.x + 16 + i * (phone ? 121 : 148)} y={panel.y + 64} width={phone ? 110 : 134} height="40" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={panel.x + (phone ? 71 : 83) + i * (phone ? 121 : 148)} y={panel.y + 90} text-anchor="middle" class="mono strong">{id} · {t('active', '处理中')}</text>
-        {/each}
-        <text x={panel.x + 16} y={panel.y + 128} class="mono strong">{attempted ? `${ADMISSION_NEW_ID} → ${panel.kind === 'router' ? 'try_acquire_owned()' : 'submit_request()'}` : t('C · not submitted', 'C · 尚未提交')}</text>
-        <path d="M{panel.x + 20} {panel.y + 142} H{panel.x + (phone ? 248 : 303)}" stroke="var(--gen)" stroke-width="2" marker-end="url(#batch-arrow-gen)" opacity={attempted ? 1 : 0.15} />
-        <text x={panel.x + 16} y={panel.y + 166} class="tag">{attempted ? (panel.kind === 'router' ? t(`${ADMISSION_FREE_PERMITS} permits → AdmissionError::Overloaded`, `${ADMISSION_FREE_PERMITS} 个许可 → AdmissionError::Overloaded`) : `${ADMISSION_ACTIVE_COUNT} >= ${ADMISSION_TEACHING_LIMIT} → QueueFullError`) : t('waiting for C', '等待 C')}</text>
-        <rect x={panel.x + 16} y={panel.y + 184} width={phone ? 238 : 293} height="50" rx="7" fill={responded ? 'var(--gen-soft)' : 'white'} stroke={responded ? 'var(--gen)' : 'var(--faint)'} stroke-width={responded ? 2 : 1} stroke-dasharray={responded ? '0' : '4 3'} />
-        <text x={panel.x + (phone ? 135 : 162)} y={panel.y + 215} text-anchor="middle" class="mono strong">{responded ? `HTTP ${panel.kind === 'router' ? ADMISSION_ROUTER_STATUS : ADMISSION_COORDINATOR_STATUS} · ${panel.kind === 'router' ? t('not sent upstream', '不发给 worker') : t('no pipeline submit', '不交给 pipeline')}` : t('no error response yet', '尚未返回错误')}</text>
-        <text x={panel.x + (phone ? 135 : 162)} y={panel.y + 264} text-anchor="middle" class="tag">{panel.kind === 'router' ? t('released on response end / error / cancel', '响应结束 / 错误 / 取消才还许可') : t('counts only admission-counting requests', '只数计入准入的请求')}</text>
+        {@const base = panel.kind === 'router' ? 0 : 8}
+        {@const local = phase - base}
+        {@const attempted = local >= 1}
+        {@const responded = local >= 2}
+        {@const arrivedD = local >= 4}
+        {@const respondedD = local >= 7}
+        {@const chain = admissionChain(panel.kind, panel.x)}
+        {@const status = panel.kind === 'router' ? ADMISSION_ROUTER_STATUS : ADMISSION_COORDINATOR_STATUS}
+        {@const routeCall = panel.kind === 'router' ? 'try_acquire_owned()' : 'submit_request()'}
+        {@const pendingTrail = local >= 5 ? `${ADMISSION_PENDING_INITIAL} → ${ADMISSION_PENDING_AFTER_C} → ${ADMISSION_PENDING_AFTER_D}` : local >= 3 ? `${ADMISSION_PENDING_INITIAL} → ${ADMISSION_PENDING_AFTER_C}` : `${ADMISSION_PENDING_INITIAL}`}
+        {@const finalPhone = phone && phase === 15}
+        {@const activePhone = panel.kind === 'router' ? phase < 8 : phase >= 8}
+        {#if !phone || (!finalPhone && activePhone)}
+        {#if phone}
+        <g data-admission-panel={panel.kind} data-admission-local={local}>
+          <rect x="15" y="72" width="270" height="125" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="87" class="tag strong">{panel.kind === 'router' ? t('ROUTER · GLOBAL+SERVICE=2 · BEFORE WORKER', 'ROUTER · 全局+服务=2 · 发往 worker 前') : t('COORDINATOR · max_in_flight=2 · BEFORE PIPELINE', 'COORDINATOR · max_in_flight=2 · 交给 pipeline 前')}</text>
+          <text x="28" y="104" class="tag">{panel.kind === 'router' ? `${t('client', '客户端')} → Router → worker` : `${t('client', '客户端')} → Router → coordinator → pipeline`}</text>
+          <text x="28" y="121" class="mono strong">{local < 0 ? `${ADMISSION_NEW_ID} · ${t('waiting', '等待中')}` : local === 0 ? `${ADMISSION_NEW_ID} · ${t('at client', '在客户端')}` : local === 1 ? `${ADMISSION_NEW_ID} → ${routeCall}` : local < 4 ? `${ADMISSION_NEW_ID} ← HTTP ${status}` : local < 6 ? `${ADMISSION_LATE_ID} · ${t('at client', '在客户端')}` : local === 6 ? `${ADMISSION_LATE_ID} → ${routeCall}` : `${ADMISSION_LATE_ID} ← HTTP ${status}`}</text>
+          <text x="28" y="138" class="tag strong">{responded ? `${respondedD ? `${ADMISSION_NEW_ID} + ${ADMISSION_LATE_ID}` : ADMISSION_NEW_ID} ← HTTP ${status} · ${panel.kind === 'router' ? t('no worker', '不发 worker') : t('no pipeline', '不交 pipeline')}` : t('no error yet', '尚未返回错误')}</text>
+          <text x="28" y="155" class="tag">{t('PENDING = ACCEPTED + UNFINISHED', 'PENDING = 已接受但未完成')}</text>
+          <text x="28" y="172" class="tag strong">NO FAIL-FAST · pending {pendingTrail}</text>
+          <text x="28" y="189" class="tag strong">SHIPPED · FAIL-FAST · pending {ADMISSION_PENDING_INITIAL}</text>
+        </g>
+        {:else}
+        <g data-admission-panel={panel.kind} data-admission-local={local}>
+          <rect x={panel.x} y={panel.y} width="325" height="290" rx="12" fill="var(--bg)" stroke="var(--line)" />
+          <text x={panel.x + 14} y={panel.y + 20} class="rowlabel">{panel.title}</text>
+          <text x={panel.x + 14} y={panel.y + 40} class="tag">{panel.kind === 'router' ? t('global + service permits = 2 each', '全局 + 服务类别许可各 = 2') : t('max_in_flight = 2 pipeline slots', 'max_in_flight = 2 个 pipeline 槽位')}</text>
+          {#each ADMISSION_ACTIVE_IDS as id, i}
+            <rect x={panel.x + 16 + i * 148} y={panel.y + 50} width="134" height="28" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={panel.x + 83 + i * 148} y={panel.y + 69} text-anchor="middle" class="mono strong">{id} · {t('active', '处理中')}</text>
+          {/each}
+          {#each chain.nodes as node, i}
+            {#if i > 0}
+              {@const previous = chain.nodes[i - 1]}
+              <path d="M{previous.x + previous.width} {panel.y + 109} H{node.x}" stroke="var(--gen)" stroke-width="1.5" marker-end="url(#batch-arrow-gen)" opacity={attempted ? 0.75 : 0.25} />
+            {/if}
+            <rect x={node.x} y={panel.y + 96} width={node.width} height="26" rx="5" fill="var(--bg)" stroke="var(--line)" />
+            <text x={node.x + node.width / 2} y={panel.y + 113} text-anchor="middle" class="tag">{node.label}</text>
+          {/each}
+          <path d="M{chain.boundaryX} {panel.y + 94} V{panel.y + 124}" stroke="var(--gen)" stroke-width="2" stroke-dasharray="3 3" opacity={attempted ? 1 : 0.35} />
+          <circle cx={local === 1 || local === 6 ? chain.boundaryX : chain.clientX} cy={panel.y + 86} r="7" fill="var(--gen-soft)" stroke="var(--gen)" opacity={attempted ? 1 : 0.45} />
+          <text x={local === 1 || local === 6 ? chain.boundaryX : chain.clientX} y={panel.y + 89} text-anchor="middle" class="mono strong" opacity={attempted ? 1 : 0.45}>{arrivedD ? ADMISSION_LATE_ID : ADMISSION_NEW_ID}</text>
+          <text x={panel.x + 162.5} y={panel.y + 137} text-anchor="middle" class="tag">{panel.kind === 'router' ? t('full · before worker dispatch', '满了 · 发往 worker 之前') : t('full · before pipeline submit', '满了 · 交给 pipeline 之前')}</text>
+          <text x={panel.x + 16} y={panel.y + 154} class="mono strong">{local < 0 ? `${ADMISSION_NEW_ID} · ${t('waiting', '等待中')}` : local === 0 ? `${ADMISSION_NEW_ID} · ${t('at client', '在客户端')}` : local === 1 ? `${ADMISSION_NEW_ID} → ${routeCall}` : local < 4 ? `${ADMISSION_NEW_ID} ← HTTP ${status}` : local < 6 ? `${ADMISSION_LATE_ID} · ${t('at client', '在客户端')}` : local === 6 ? `${ADMISSION_LATE_ID} → ${routeCall}` : `${ADMISSION_LATE_ID} ← HTTP ${status}`}</text>
+          <rect x={panel.x + 16} y={panel.y + 163} width="293" height="34" rx="7" fill={responded ? 'var(--gen-soft)' : 'white'} stroke={responded ? 'var(--gen)' : 'var(--faint)'} stroke-width={responded ? 2 : 1} stroke-dasharray={responded ? '0' : '4 3'} />
+          <text x={panel.x + 162.5} y={panel.y + 178} text-anchor="middle" class="mono strong">{responded ? `${respondedD ? `${ADMISSION_NEW_ID} + ${ADMISSION_LATE_ID}` : ADMISSION_NEW_ID} ← HTTP ${status}` : t('no error yet', '尚未返回错误')}</text>
+          <text x={panel.x + 162.5} y={panel.y + 191} text-anchor="middle" class="tag">{responded ? (panel.kind === 'router' ? t('not sent to worker', '不发给 worker') : t('no pipeline submit', '不交给 pipeline')) : t('C has not crossed the boundary', 'C 尚未越过边界')}</text>
+          <text x={panel.x + 162.5} y={panel.y + 214} text-anchor="middle" class="tag strong">{t('PENDING = ACCEPTED + UNFINISHED', 'PENDING = 已接受但未完成')}</text>
+          <rect x={panel.x + 16} y={panel.y + 221} width="140" height="45" rx="6" fill="white" stroke="var(--faint)" stroke-dasharray="4 3" />
+          <text x={panel.x + 86} y={panel.y + 236} text-anchor="middle" class="tag">NO FAIL-FAST</text>
+          <text x={panel.x + 86} y={panel.y + 256} text-anchor="middle" class="tag strong">pending {pendingTrail}</text>
+          <rect x={panel.x + 164} y={panel.y + 221} width="145" height="45" rx="6" fill={responded ? 'var(--gen-soft)' : 'white'} stroke={responded ? 'var(--gen)' : 'var(--faint)'} />
+          <text x={panel.x + 236.5} y={panel.y + 236} text-anchor="middle" class="tag">SHIPPED · FAIL-FAST</text>
+          <text x={panel.x + 236.5} y={panel.y + 256} text-anchor="middle" class="tag strong">pending {ADMISSION_PENDING_INITIAL}</text>
+          <text x={panel.x + 162.5} y={panel.y + 282} text-anchor="middle" class="tag">{panel.kind === 'router' ? t('released on response end / error / cancel', '响应结束 / 错误 / 取消才还许可') : t('counts only admission-counting requests', '只数计入准入的请求')}</text>
+        </g>
+        {/if}
+        {:else if finalPhone}
+        {@const compactY = panel.kind === 'router' ? 72 : 145}
+        <g data-admission-compact={panel.kind}>
+          <rect x="15" y={compactY} width="270" height="65" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y={compactY + 14} class="tag strong">{panel.kind === 'router' ? t('ROUTER · GLOBAL+SERVICE=2 · BEFORE WORKER', 'ROUTER · 全局+服务=2 · 发往 worker 前') : t('COORDINATOR · max_in_flight=2 · BEFORE PIPELINE', 'COORDINATOR · max_in_flight=2 · 交给 pipeline 前')}</text>
+          <text x="28" y={compactY + 29} class="tag">{panel.kind === 'router' ? `${t('client', '客户端')} → Router → worker` : `${t('client', '客户端')} → Router → coordinator → pipeline`}</text>
+          <text x="28" y={compactY + 44} class="mono strong">{ADMISSION_NEW_ID} + {ADMISSION_LATE_ID} ← HTTP {status}</text>
+          <text x="28" y={compactY + 59} class="tag">{t(`pending: hypothetical ${pendingTrail} · shipped ${ADMISSION_PENDING_INITIAL}`, `pending：假设 ${pendingTrail} · 实际 ${ADMISSION_PENDING_INITIAL}`)}</text>
+        </g>
+        {/if}
       {/each}
-      <text x={W / 2} y={phone ? 724 : 420} text-anchor="middle" class="mono strong">{ADMISSION_ACTIVE_COUNT} {t('active', '条处理中')} + {ADMISSION_NEW_COUNT} {t('new', '条新到')} &gt; {ADMISSION_TEACHING_LIMIT} {t('cap', '条上限')} → {ADMISSION_FREE_PERMITS} {t('free', '个空位')}</text>
-      <text x={W / 2} y={phone ? 750 : 446} text-anchor="middle" class="tag strong">{phone ? t('Different boundaries: router 429 · coordinator 503', '429 与 503 来自不同边界，不能互换。') : t('429 and 503 come from different boundaries; do not interchange them.', '429 与 503 来自不同边界，不能互换。')}</text>
-      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Cap 2 and A/B/C are teaching values, not defaults.', '上限 2 和 A、B、C 都是教学值，不是部署默认值。') : t('Caps two and requests A, B, C are teaching values, not deployment defaults.', '上限 2 和 A、B、C 都是教学值，不是部署默认值。')}</text>
+      {#if !phone}
+        <text x={W / 2} y="420" text-anchor="middle" class="mono strong">{t(`${ADMISSION_NEW_ID}, then ${ADMISSION_LATE_ID}: ${ADMISSION_ACTIVE_COUNT} active + ${ADMISSION_NEW_COUNT} arrival > ${ADMISSION_TEACHING_LIMIT} cap → ${ADMISSION_FREE_PERMITS} free`, `先到 ${ADMISSION_NEW_ID} 再到 ${ADMISSION_LATE_ID}：${ADMISSION_ACTIVE_COUNT} 条处理中 + ${ADMISSION_NEW_COUNT} 条新到 > 上限 ${ADMISSION_TEACHING_LIMIT} → 空位 ${ADMISSION_FREE_PERMITS}`)}</text>
+        <text x={W / 2} y="446" text-anchor="middle" class="tag strong">{t('429 and 503 come from different boundaries; do not interchange them.', '429 与 503 来自不同边界，不能互换。')}</text>
+      {/if}
+      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('All counts and requests are teaching values.', '所有数量和请求都是教学值。') : t('Caps, pending counts and all request IDs are teaching values, not deployment defaults.', '上限、等待数量和所有请求 ID 都是教学值，不是部署默认值。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: responses apply backpressure frame by frame.', '下一步：已接收的响应怎样逐帧施加背压。') : t('Next: an accepted response applies backpressure one frame at a time.', '下一步：已接收的响应怎样逐帧施加背压。')}</text>
       {:else if step === 7}
       <text x={phone ? 15 : 20} y={phone ? 16 : 20} class="tag strong">{phone ? t('poll = ask for next frame · frame = response data', 'poll = 来取下一帧 · frame = 一段响应数据') : t('poll = ask for the next frame · HTTP body frame = one data chunk in a response', 'poll = 来取下一帧 · HTTP body frame = 响应里的一段数据')}</text>
