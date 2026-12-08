@@ -13,7 +13,7 @@ export const deep = await deepFor('voxt-dictionary-import');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-This appendix follows `Voxt dictionary import`, in `Voxt/docs/dictionary-import.md`, `Voxt/dictionary_cli.go`, `Voxt/dictionary_socket.go`, `Voxt/dictionary_import.go`, `Voxt/internal/dictapi/dictapi.go` and `Voxt/internal/dict/dict.go`. The merge is the same one the Dictionary page uses, drawn in Ch. 8 Steps 5 and 6; this chapter adds the command, the socket and the exit codes.
+This appendix follows `Voxt dictionary import`, in `Voxt/docs/dictionary-import.md`, `Voxt/dictionary_cli.go`, `Voxt/dictionary_socket.go`, `Voxt/dictionary_import.go`, `Voxt/internal/dictapi/dictapi.go` and `Voxt/internal/dict/dict.go`. The merge is the same one the Dictionary page uses, drawn in Ch. 8 Step 8; this chapter adds the command, the socket and the exit codes.
 
 Step 1 is the point. The executable is the app itself, and Voxt must be running (`docs/dictionary-import.md:7-12`). The command reads the file and asks the running app to merge it (`dictionary_cli.go:30-33,82`). The three terms and the file name are the constructed import example from Ch. 8; the page refresh and the toast are the same as Dictionary → Import… (`dictionary_socket.go:64-83`; `dictionary_import.go:36-79`).
 
@@ -32,7 +32,7 @@ Constructed: the terms, the sample file names, the terminal text and the counts.
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-本章附录跟 `Voxt dictionary import` 走一遍，出处是 `Voxt/docs/dictionary-import.md`、`Voxt/dictionary_cli.go`、`Voxt/dictionary_socket.go`、`Voxt/dictionary_import.go`、`Voxt/internal/dictapi/dictapi.go` 和 `Voxt/internal/dict/dict.go`。合并这一步和词典页的导入是同一段，已在第 8 章第 5、6 步画过；本章补上命令、socket 和退出码。
+本章附录跟 `Voxt dictionary import` 走一遍，出处是 `Voxt/docs/dictionary-import.md`、`Voxt/dictionary_cli.go`、`Voxt/dictionary_socket.go`、`Voxt/dictionary_import.go`、`Voxt/internal/dictapi/dictapi.go` 和 `Voxt/internal/dict/dict.go`。合并这一步和词典页的导入是同一段，已在第 8 章第 8 步画过；本章补上命令、socket 和退出码。
 
 第 1 步是为什么要它。可执行文件就是 app 本身，Voxt 必须先开着（`docs/dictionary-import.md:7-12`）。命令自己读文件，再请运行中的 app 合并（`dictionary_cli.go:30-33,82`）。三个词和文件名沿用第 8 章的构造例子；词典页刷新和弹出提示也和「导入…」一致（`dictionary_socket.go:64-83`；`dictionary_import.go:36-79`）。
 

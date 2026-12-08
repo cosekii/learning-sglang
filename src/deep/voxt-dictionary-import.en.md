@@ -93,4 +93,4 @@ The answer is a few counts and, on failure, an exit code. Step 5 reads them.
 
 ### Next
 
-The terms are in the dictionary. The next dictation reads them when its session starts, which is what Ch. 8 Step 1 calls the dictionary's three routes.
+The terms are in the dictionary. The next dictation reads them when its session starts, which is what Ch. 8 Step 3 calls the dictionary's three routes.
