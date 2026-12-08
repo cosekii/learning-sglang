@@ -82,14 +82,14 @@ When does the app actually look?
 
 ## Step 4 · When it looks
 
-> **In one line:** For the scheduled background check only, it looks a minute after launch, an hourly tick decides, and it looks only when the last scheduled look is a day old.
+> **In one line:** For the scheduled background check, a tick arrives a minute after launch and then hourly; a look runs only when the last successful check is a day old.
 
 ### On the stage
 
-- `LAUNCH` gives the scheduled background check its first look one minute after the app starts.
+- `LAUNCH` gives the scheduled background check its first tick one minute after the app starts. A tick is not a look.
 - `EVERY HOUR` is a tick that reads the clock and decides whether the scheduled check should look.
-- `SCHEDULED EVERY 24 HOURS` is the rule for that scheduled check: it looks only when the last scheduled look is a day old; otherwise it waits.
-- This clock is not the rule for every check: a manual `Check for Updates…` and the recheck when you change Beta updates run at once.
+- `SCHEDULED EVERY 24 HOURS` is the rule for that scheduled check: it looks only when the last successful check is a day old; otherwise it waits. A restart within 24 hours reaches a tick but sends no request.
+- This clock is not the rule for every check: a manual `Check for Updates…` and the recheck when you change Beta updates run at once, and their successes reset the timer.
 - `THE SAME LIST` explains the cheap look: GitHub answers 304 Not Modified through the saved ETag, so nothing is downloaded again.
 - `GIVE UP` is a 10-second timeout; a missed look stays quiet.
 
@@ -97,14 +97,14 @@ When does the app actually look?
 
 | Value | Meaning |
 |---|---|
-| 1 minute | the first scheduled look after launch |
+| 1 minute | the first scheduled tick after launch, not a look |
 | 1 hour | how often the tick checks the clock |
-| 24 hours | the least time between two scheduled background looks |
+| 24 hours | the least time since the last successful check, of any kind |
 | 10 seconds | the timeout for one look |
 
 ### In code
 
-`releaseFirstWait = time.Minute`, `releaseTick = time.Hour`, `releaseEvery = 24 * time.Hour` (`Voxt/updates_github.go:51-56`). `watchReleases` sleeps the first wait, then posts a tick every hour (`:427-437`). `autoCheckReleases` returns without looking when the check is off or the last check is younger than 24 hours (`:397-406`). `releaseEvery` gates only that scheduled background check: `CheckNow` runs a manual check at once (`:253`), and `setBeta` starts a background check immediately when Beta updates changes (`Voxt/updates.go:238-250`). `releaseTimeout = 10 * time.Second` bounds one look (`:48-49`). `fetchReleases` sends `If-None-Match` with the saved ETag and treats a 304 as "no new list" (`:134-165`). The cadence is the code's; the clock picture is this chapter's.
+`releaseFirstWait = time.Minute`, `releaseTick = time.Hour`, `releaseEvery = 24 * time.Hour` (`Voxt/updates_github.go:51-56`). `watchReleases` sleeps the first wait, then posts a tick every hour (`:427-437`). A tick only reaches `autoCheckReleases`, which returns without looking when the check is off or `time.Since(Updates.LastCheck) < releaseEvery` (`:395-406`). Every successful manual or background `check` writes `LastCheck` (`:297-326`), so a restart within 24 hours posts a tick but sends no request (`TestReleaseAutoCheck`, `Voxt/updates_github_test.go:367-383`). `CheckNow` runs a manual check at once (`:253`), and `setBeta` starts a background check immediately when Beta updates changes (`Voxt/updates.go:238-250`); their successes reset the same timer. `releaseTimeout = 10 * time.Second` bounds one look (`:48-49`). `fetchReleases` sends `If-None-Match` with the saved ETag and treats a 304 as "no new list" (`:134-165`). The cadence is the code's; the clock picture is this chapter's.
 
 ### Next
 
@@ -112,27 +112,27 @@ What does a check show you?
 
 ## Step 5 · What you see
 
-> **In one line:** One check you start goes from checking to a newer version with Download; two separately labelled checks show up to date and a failure, each with no update to show.
+> **In one line:** One check goes from checking to a newer version with Download; a separate up-to-date check shows no update, and a failed recheck keeps the saved Update button.
 
 ### On the stage
 
-- `CHECK 1 · YOU ASK` is one flow: `Checking for updates…` then `Voxt 2.0.4 is available` with its short note and a `Download` button.
-- Only on that newer-version path does `IN THE BACKGROUND` show a sidebar footer button (`Update 2.0.4`) and one menu-bar item; it `never opens a window`.
-- `CHECK 2 · NO NEW VERSION` is a separate constructed check with an up-to-date answer: `Voxt 2.0.3 is the newest version`, and no update to show.
-- `CHECK 3 · WOULD NOT READ` is another separate constructed check with a reason (rate limit, timeout, or another read error), and no update to show.
+- Each check starts with its own saved available version. `CHECK 1 · YOU ASK` starts with none: `Checking for updates…`, then `Voxt 2.0.4 is available` with its short note and a `Download` button.
+- `IN THE BACKGROUND` shows the sidebar footer button (`Update 2.0.4`) and one menu-bar item whenever a version is saved, so it appears for Check 1 and stays for the failed recheck. It `never opens a window`.
+- `CHECK 2 · NO NEW VERSION` starts with no saved version: an up-to-date answer, `Voxt 2.0.3 is the newest version`, and no update to show.
+- `CHECK 3 · RECHECK FAILED` starts with `2.0.4` already saved by an earlier check: the recheck fails (rate limit, timeout, or another read error), yet the saved `Update 2.0.4` stays in the sidebar. A manual check does not clear a saved version.
 - `Download` opens the dmg when the release has one, else the release page.
 
 ### The numbers on the stage
 
 | Value | Meaning |
 |---|---|
-| 3 separate checks | one success flow, then two outcomes that run alone |
-| 2 surfaces | the sidebar footer button and the menu-bar item, only on the newer path |
+| 3 checks | each with its own starting saved version |
+| 1 coexistence | a failed recheck beside an already-saved `2.0.4` |
 | 0 windows | what a background check opens |
 
 ### In code
 
-`buildReleaseViewState` picks one dialog title per check: "Checking for updates…", "Couldn't check for updates", "Voxt X is available", or "You're up to date" (`Voxt/updates_view_state.go:90-109`). `releaseErrTextFor` names the rate limit and the timeout (`:112-120`). The sidebar control is built by `buildSidebarUpdateViewState` (`:134-154`). `checkReleasesBackground` logs a failure and returns, and a newer version surfaces through `OnChange` (`Voxt/updates_github.go:408-425`). `downloadRelease` opens the address (`:393`); `newestRelease` prefers a matching `.dmg` asset, else the release page (`:185-191`). The three checks are separate constructions; the stage shows an available update only when the dialog is on the newer version, so up to date and an available update never appear together.
+`buildReleaseViewState` picks one dialog title per check: "Checking for updates…", "Couldn't check for updates", "Voxt X is available", or "You're up to date" (`Voxt/updates_view_state.go:90-109`). `releaseErrTextFor` names the rate limit and the timeout (`:112-120`). The sidebar control is built by `buildSidebarUpdateViewState` from the saved `AvailableVersion` (`:134-154`). A manual check does not clear `Updates.Available`, and `releaseUpdates.check` saves only after a successful read (`Voxt/updates_github.go:297-326`), so `checking` or `error` can legitimately sit beside an older saved `Update 2.0.4`; the stage models that saved value per check. `downloadRelease` opens the address (`:393`); `newestRelease` prefers a matching `.dmg` asset, else the release page (`:185-191`). The notes come from `trimNotes`, which keeps up to 8,000 runes and then appends an ellipsis (`:196-204`).
 
 ### Next
 
@@ -140,15 +140,15 @@ When does the app stop reminding you?
 
 ## Step 6 · The saved version and the old card
 
-> **In one line:** Only a legacy notice card can be dismissed; a saved version is hidden at once but erased only by a successful check.
+> **In one line:** Among the update reminders, only the legacy card closes; three paths erase a saved version.
 
 ### On the stage
 
-- `THE SIDEBAR BUTTON` shows `Update 2.0.4`. It has no close action: `buildSidebarUpdateViewState` returns a label and tooltip only, so the sidebar button is not the dismiss path.
-- `THE OLD CARD (LEGACY)` is the `update/available` notification card. Dismissing it remembers that version and clears the saved available version.
+- `THE SIDEBAR BUTTON` shows `Update 2.0.4`. It has no close action: `buildSidebarUpdateViewState` returns a label and tooltip only. The update dialog also has its own close, but this is about the reminders.
+- `THE OLD CARD (LEGACY)` is the `update/available` notification card. Dismissing it remembers that version and clears the saved version only if the saved one matches the dismissed card's version.
 - `A SAVED VERSION` is hidden from the UI when it is not newer, is a beta while Beta updates is off, or was dismissed. `Prefs` blanks only the value it returns; the saved field in `settings.Updates.Available` is not erased.
-- `WHAT ERASES IT`: a successful check writes or clears the saved field; `keepReleaseCard` clears a stale saved version on restart; dismissing the old card calls `clearAvailable`.
-- `OFFLINE, BETA OFF` is the counterexample: a saved beta is hidden at once, while the saved value stays until a successful check. Turning Beta on starts another background check at once, but a notice appears only if a newer eligible release exists.
+- `WHAT ERASES IT` lists all three paths: a successful check writes or clears the saved field; `keepReleaseCard` clears a stale saved version on restart; dismissing the matching legacy card calls `clearAvailable`.
+- `OFFLINE, BETA OFF` is the counterexample: here a saved beta is hidden at once, and only a successful check clears the saved value. Turning Beta on starts another background check at once, but a notice appears only if a newer eligible release exists.
 
 ### The numbers on the stage
 
@@ -156,13 +156,13 @@ When does the app stop reminding you?
 |---|---|
 | 2 places | the sidebar button (no close) and the legacy card (dismissable) |
 | 1 hidden, not erased | `Prefs` hides a saved version; the saved field stays |
-| 2 erasers | a successful check; `keepReleaseCard` on restart |
-| 1 counterexample | offline Beta-off hides the beta; the saved value stays |
+| 3 erasers | a successful check; `keepReleaseCard` on a stale restart; dismissing the matching legacy card |
+| 1 counterexample | offline Beta-off hides the beta; only a successful check clears the value |
 | 1 recheck | turning Beta on checks again; a notice needs a newer release |
 
 ### In code
 
-`releaseCardGone(core.Notification)` handles the legacy `update/available` card: it saves the version in `Updates.Dismissed` and calls `clearAvailable` (`Voxt/updates_github.go:460-468`). The sidebar control `buildSidebarUpdateViewState` has no close action, only a label and tooltip (`Voxt/updates_view_state.go:134-154`). The preferences live in `settings.Updates`: `Beta`, `NoAutoCheck`, `LastCheck`, `Available`, `Dismissed` (`Voxt/internal/settings/settings.go:354-370`). `Prefs` blanks its local `AvailableVersion` when the saved one is not newer, is a beta while `BetaOn` is false, or equals `Dismissed`, but it does not save that blank (`updates_github.go:226-238`). A successful `check` saves or clears `Updates.Available` (`:297-326`); `keepReleaseCard` clears a stale saved version after a restart (`:442-457`). `setBeta` saves the choice, applies it, and starts a background check in both directions (`Voxt/updates.go:238-250`), but only a newer eligible release produces a notice. `TestReleaseAutoCheck` records the offline Beta-off case: the UI hides the beta at once while the saved value remains until a successful check (`Voxt/updates_github_test.go:407-435`). The version numbers on the stage are constructed.
+`releaseCardGone(core.Notification)` handles the legacy `update/available` card: it saves the version in `Updates.Dismissed` and calls `clearAvailable(v)` (`Voxt/updates_github.go:460-468`). `clearAvailable` clears only when the saved version is empty or equals `v`, so dismissing a card of a different version leaves the saved one (`:261-267`). The sidebar control `buildSidebarUpdateViewState` has no close action, only a label and tooltip (`Voxt/updates_view_state.go:134-154`). The preferences live in `settings.Updates`: `Beta`, `NoAutoCheck`, `LastCheck`, `Available`, `Dismissed` (`Voxt/internal/settings/settings.go:354-370`). `Prefs` blanks its local `AvailableVersion` when the saved one is not newer, is a beta while `BetaOn` is false, or equals `Dismissed`, but it does not save that blank (`updates_github.go:226-238`). A successful `check` saves or clears `Updates.Available` (`:297-326`); `keepReleaseCard` clears a stale saved version after a restart (`:442-457`). So the saved field has three erasers, and the offline Beta-off example is the case where only a successful check can clear it. `setBeta` saves the choice, applies it, and starts a background check in both directions (`Voxt/updates.go:238-250`), but only a newer eligible release produces a notice. `TestReleaseAutoCheck` records the offline Beta-off case (`Voxt/updates_github_test.go:407-435`). The version numbers on the stage are constructed.
 
 ### Next
 

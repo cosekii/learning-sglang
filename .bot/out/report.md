@@ -12309,3 +12309,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **Final gates（同一临时 ready:true 程序后）**：build **116 页**；transcript 6 步、双跑同 SHA `5e850441…` zero-diff；mobile 三宽无断裂；readability 6/6 步 0 问题；deep-check ok；zh-check all clear；`git diff --check` 通过。
 - **视觉边界**：本模型无图像输入，R6／#4／#5 与 EVAL 动画矩阵（英中 × 桌面／360／390／430 × direct／previous 两组机制状态）仍 **unrun**；截图六张只作旁证，不是视觉通过。`ready:false` 保持。
 - **提交**：本次修复提交（component、双语 deep、MDX、transcript、step5 审计、本报告）；前两提交 `173faa9c`、`b8bb152b` 已在该分支。
+
+---
+
+## lane d · 2026-12-08 10:05 · 修 review 第二轮 1–5：Ch.43 步 6 一致、步 4 时钟、步 5 存档模型、三处小错、EVAL 机械矩阵
+
+- **Fix 1（步 6 自相矛盾）**：把「只有成功的检查才清」的范围收到离线 Beta-off 例子；stage／deep／MDX 都一致列出三条清掉路径：一次成功的检查、重启时 `keepReleaseCard` 清过时存档、关掉版本对得上的旧卡；`clearAvailable(v)` 只在与存档版本相等时清（`:261-267`）。把「只有旧卡能关」限定为「更新提醒里」，因为更新对话框自己有关闭。caption、ARIA、脚注、双语 deep、MDX、transcript 同步。
+- **Fix 2（步 4 时钟）**：改成「first tick」而不是「first look」；规则用 `Updates.LastCheck`（任意成功检查都写），24 小时内重启会到 tick 但不请求；手动与 Beta 触发的检查立刻跑，成功也重置这条定时。caption 明确只讲按计划的后台检查；stage、双语 deep、MDX 同步。
+- **Fix 3（步 5 存档独立）**：每次构造的检查各带一个起始存档版本：检查 1 无存档（checking→newer，后台出现），检查 2 无存档（已是最新，无更新），检查 3 已存 `2.0.4`（重查失败，存下的 Update 2.0.4 仍在侧边栏；手动检查不清 `Updates.Available`，`check` 只在成功读取后写）。新增独立 `data-step4-saved`，审计同时断言 DOM 属性与 SVG 可见文字，不再用同一 mapping 自证；负控（已是最新 + 已存更新）必须失败。结果 **33 checks、failures=[]**，证据 `.bot/out/voxt-ch43-step5/report.json`。
+- **Fix 4（三处小错）**：说明改为「8,000 字符再加 …」（`trimNotes` 留 8,000 rune 再补省略号，`:196-204`），component／双语 deep／MDX 同步；手机步 2 补上第二种写法 `-beta.YYYYMMDD.N`；步 2 ARIA 的「划掉／圈出」改成与画面一致的「压暗／选出」。
+- **Fix 5（EVAL 机械矩阵 + 逐步记录）**：新增 `scripts/voxt-ch43-matrix.mjs`，对 6 步 × 英中 × 桌面 1440／手机 390 × direct／walk 两入口，各采早期相与末相（同台机制发生改变，晚相标记出现且早期没有），并逐步开深入讲解抽屉断言 `aria-expanded`、`.deep-body` 有内容、焦点在面板内、无横溢、Escape 关闭。结果 **288 checks、48 sessions、failures=[]**，证据 `.bot/out/voxt-ch43-matrix/report.json`。
+- **逐步机械状态（不是视觉评分）**：step 1–6 readability 全 ok（R4 句长/句数、R2 新词机械门 0 问题）；step 1–6 两态+抽屉矩阵全过（英中×桌面/390×direct/walk）。**R1 小学生复述、R3 术语比喻、R5 数字感受、R6 动画观感、EVAL #4 图自己说话、#5 颜色语义 仍 unrun**（本模型无图像输入，也无人做儿童冷读）；六张截图 `.bot/out/voxt-update-checks/s1…s6.png` 只作旁证，不声称视觉通过。`ready:false` 保持。
+- **非空硬门（显式临时 ready:true 程序，跑完改回 false）**：build **116 页**；transcript 6 步、双跑同 SHA `70205862eef777091659b83cdda2803a42d0055527adacc7ae4633a25ebed4ec`、zero-diff；mobile 360／390／430 无断裂；readability 6/6 步 0 问题；deep-check `ok voxt update-checks (6 steps)`；zh-check `ok update-checks (6 steps)` + `all clear`；step5 审计 33/33；矩阵 288/288。
+- **Finding**：修复 **0**、关闭 **0**、新增 **0**。未改 `.bot/memory`；未重复返工 Ch.35～42。
+- **提交**：本次提交含 component、双语 deep、MDX、transcript、两个审计脚本与本报告；前序 `173faa9c`、`b8bb152b`、`95b784c8` 在 `origin/tutorials`。

@@ -30,34 +30,34 @@
     caption: 'A version is three numbers, read left to right. A beta is older than the same three numbers without it.',
     captionZh: '版本号是三个数字，从左往右比。同一个号的 beta 比正式版旧。',
   }, {
-    caption: `A minute after launch, then once a day, it looks for a newer version. If the list did not change, GitHub answers cheaply.`,
-    captionZh: `启动 ${VOXT_UPDATE_FIRST_MIN} 分钟后看一眼，之后每天一次。清单没变时，GitHub 便宜地回一句「没变」。`,
+    caption: `For scheduled background checks, the first tick is a minute after launch, then hourly. It looks only if the last successful check is a day old.`,
+    captionZh: `定时后台检查：启动 ${VOXT_UPDATE_FIRST_MIN} 分钟后 tick，之后每小时一次。上次成功检查满一天才真的看。`,
   }, {
-    caption: 'One check goes from checking to a newer version with Download. Two other labelled checks show up to date and a failure.',
-    captionZh: '一次检查从「正在检查」走到「有新版本」并带下载。另两次单独标注的检查分别显示「已是最新」和失败。',
+    caption: 'One check goes from checking to a newer version with Download. A separate up-to-date check shows no update, and a failed recheck keeps the Update button.',
+    captionZh: '一次检查从「正在检查」走到「有新版本」并带下载。有的检查显示「已是最新」，失败的重查仍留更新按钮。',
   }, {
-    caption: 'Only an old notice card can be dismissed; the sidebar button has no close. A saved version is hidden at once but erased only by a successful check.',
-    captionZh: '只有旧的通知卡能关掉；侧边栏按钮没有关闭。存下的版本会先藏起来，要等一次成功的检查才真正清掉。',
+    caption: 'Among the update reminders, only the old notice card closes. Three paths erase a saved version: a successful check, a stale restart, or that card.',
+    captionZh: '更新提醒里，只有旧的通知卡能关掉。存下的版本有三条清掉的路：成功检查、过时重启、关旧卡。',
   }];
 
   const ariaLabels = [{
     en: 'A card for this build reads no update feed and cannot install itself, joined by one arrow to a GitHub releases card. To the right two check cards appear: you ask, through Check for Updates, and once a day in the background. A footer says a newer version means you download its dmg.',
     zh: '一张卡写着这个版本没有更新源、装不了自己，一支箭头把它连到 GitHub 的发布清单卡。右边出现两张检查卡：「你点」走检查更新，「每天一次」在后台。页脚说明有新版本时你自己下载它的 dmg。',
   }, {
-    en: "A list of GitHub releases holds a draft, a beta and two stable versions. The draft is crossed out, then the beta, but the beta is skipped only while Beta updates is off; the stable with the highest number is circled, and the answer is capped at 8 MB.",
-    zh: '一张 GitHub 发布清单里有草稿、beta 和两个正式版。草稿先被划掉，然后是 beta；但 beta 只在 Beta 更新关着时跳过。最后圈出号码最高的正式版，并注明回答最多 8 MB。',
+    en: "A list of GitHub releases holds a draft, a beta and two stable versions. The draft is dimmed, then the beta, but the beta is skipped only while Beta updates is off; the stable with the highest number is selected, and the answer is capped at 8 MB.",
+    zh: '一张 GitHub 发布清单里有草稿、beta 和两个正式版。草稿先被压暗，然后是 beta；但 beta 只在 Beta 更新关着时跳过。最后选出号码最高的正式版，并注明回答最多 8 MB。',
   }, {
     en: `Two version pills, you run ${VOXT_UPDATE_RUNNING} and GitHub has ${VOXT_UPDATE_FOUND}, are compared number by number: major equal, minor equal, patch three below four, so the found one is newer. A side note puts ${VOXT_UPDATE_BETA} before ${VOXT_UPDATE_FOUND} because it is the same three numbers as an early build.`,
     zh: `两个版本胶囊，你跑 ${VOXT_UPDATE_RUNNING}，GitHub 上是 ${VOXT_UPDATE_FOUND}，逐个数比：大号相等，中号相等，小号三小于四，所以 GitHub 上那个更新。旁边注明 ${VOXT_UPDATE_BETA} 排在 ${VOXT_UPDATE_FOUND} 前面，因为它是同一组三个数字的提前版。`,
   }, {
-    en: `Three cards in a row describe the scheduled background check only: launch plus one minute, an hourly tick, then the rule that a scheduled look runs only when the last one is 24 hours old. Below, an ETag card says an unchanged list answers 304 and downloads nothing, and a timeout card says the check gives up after ${VOXT_UPDATE_TIMEOUT_S} seconds.`,
-    zh: `三张卡并排，只讲按计划跑的后台检查：启动后一分钟、每小时一次、以及「上次看已过 24 小时才看」的定时规则。下面一张 ETag 卡说清单没变就回 304、不重新下载，一张超时卡说 ${VOXT_UPDATE_TIMEOUT_S} 秒后放弃。`,
+    en: `Three cards in a row describe the scheduled background check only: a first tick a minute after launch, an hourly tick, then the rule that a scheduled look runs only when the last successful check is 24 hours old. Below, an ETag card says an unchanged list answers 304 and downloads nothing, and a timeout card says the check gives up after ${VOXT_UPDATE_TIMEOUT_S} seconds. A note says manual checks and a Beta change run at once, and their successes also reset the timer.`,
+    zh: `三张卡并排，只讲按计划跑的后台检查：启动一分钟后第一次 tick、每小时一次、以及「上次成功的检查已过 24 小时才看」的定时规则。下面一张 ETag 卡说清单没变就回 304、不重新下载，一张超时卡说 ${VOXT_UPDATE_TIMEOUT_S} 秒后放弃。页脚说手动检查和换 Beta 立刻跑，成功也会重置这条定时。`,
   }, {
-    en: 'One check you start goes from checking to a newer version with its notes and a Download button; only then does a background card show the sidebar Update button and one menu-bar item, and it never opens a window. Two further, separately labelled checks show up to date and a failure with a reason, with no update to show.',
-    zh: '你自己点的一次检查从「正在检查」走到「有新版本」并带说明和下载按钮；只有这时候旁边一张后台卡才显示侧边栏的更新按钮和菜单栏里的一项，它从不打开窗口。另外两次单独标注的检查分别显示「已是最新」和失败并写明原因，都没有更新可显示。',
+    en: 'One check goes from checking to a newer version with notes and a Download button, and only then does a background card show the sidebar Update button and one menu-bar item. A separate up-to-date check shows no update. A third check is a recheck that fails while the 2.0.4 update saved by an earlier check stays in the sidebar.',
+    zh: '一次检查从「正在检查」走到「有新版本」并带说明和下载按钮，只有这时候旁边一张后台卡才显示侧边栏的更新按钮和菜单栏里的一项。另一次检查显示「已是最新」，没有更新。第三次是一次重查，它失败，但上次检查存下的 2.0.4 更新仍留在侧边栏。',
   }, {
-    en: 'Only a legacy notice card can be dismissed: it saves that version and clears the saved available one. The sidebar Update button has no close. A saved version is hidden from the UI when it is not newer, is a beta while Beta updates is off, or was dismissed, but the saved field stays until a successful check or a restart clears it; offline with Beta off, the beta hides at once and the saved value remains. Turning Beta on runs another background check, but a notice needs a newer eligible release.',
-    zh: '只有旧的通知卡能关掉：它记住那个版本，并清掉存下的可用版本。侧边栏的更新按钮没有关闭。存下的版本在不更新、beta 而 Beta 更新关着、或已被关掉时从界面藏起来，但存下的字段要等一次成功的检查或重启才清；离线且 Beta 关着时，beta 立刻藏起来，存下的值还在。打开 Beta 会再跑一次后台检查，但要有真正更新的版本才会出现提醒。',
+    en: 'Among the update reminders, only the legacy notice card has a close: it saves that version and clears the saved one only if it matches. The sidebar Update button has no close. A saved version is hidden when it is not newer, is a beta while Beta updates is off, or was dismissed. Three paths erase it: a successful check, keepReleaseCard on a stale restart, or dismissing that matching old card. Offline with Beta off, the beta hides at once while the saved value remains until a successful check. Turning Beta on runs another check, but a notice needs a newer eligible release.',
+    zh: '更新提醒里，只有旧的通知卡有关闭：它记住那个版本，只有版本对得上才清掉存档。侧边栏的更新按钮没有关闭。存下的版本在不更新、beta 而 Beta 更新关着、或已被关掉时藏起来。三条路会清掉它：一次成功的检查、重启时 keepReleaseCard 清掉过时存档、或关掉版本对得上的旧卡。离线且 Beta 关着时，beta 立刻藏起来，存下的值要等一次成功的检查才清。打开 Beta 会再跑一次检查，但要有真正更新的合格版本才会出现提醒。',
   }];
 
   let step = $state(0);
@@ -100,6 +100,10 @@
     run();
     return () => timers.forEach(clearTimeout);
   });
+
+  // The saved available version each constructed check starts (or ends) with, independent of the
+  // dialog state: check 3 is a failed recheck that keeps the 2.0.4 saved by an earlier check.
+  const savedAvailable = $derived(['none', VOXT_UPDATE_FOUND, 'none', VOXT_UPDATE_FOUND][Math.min(phase, 3)]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}
@@ -107,7 +111,8 @@
   data-step1-winner={step === 1 ? (phase >= 3 ? VOXT_UPDATE_FOUND : 'none') : 'n/a'}
   data-step2-newer={step === 2 ? (phase >= 3 ? 'yes' : 'unknown') : 'n/a'}
   data-step4-dialog={step === 4 ? ['checking', 'newer', 'current', 'error'][Math.min(phase, 3)] : 'n/a'}
-  data-step4-background={step === 4 ? (phase === 1 ? 'update-available' : 'none') : 'n/a'}>
+  data-step4-saved={step === 4 ? savedAvailable : 'n/a'}
+  data-step4-background={step === 4 ? (savedAvailable !== 'none' ? 'update-available' : 'none') : 'n/a'}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)}>
       <defs>
@@ -206,10 +211,11 @@
           <rect x="12" y="276" width="276" height="180" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="298" class="boxtitle">{t('WHAT SURVIVES', '留下什么')}</text>
           <text x="24" y="326" class="detail" fill={phase >= 1 ? 'var(--accent)' : 'var(--muted)'}>{t('draft → dropped', '草稿 → 丢掉')}</text>
-          <text x="24" y="354" class="detail" fill={phase >= 2 ? 'var(--accent)' : 'var(--muted)'}>{t('beta → dropped (both forms)', 'beta → 丢掉（两种写法）')}</text>
-          <text x="24" y="378" class="detail" fill="var(--muted)">{t('only while Beta updates is off', '只在 Beta 更新关着时')}</text>
+          <text x="24" y="354" class="detail" fill={phase >= 2 ? 'var(--accent)' : 'var(--muted)'}>{t('beta → dropped', 'beta → 丢掉')}</text>
+          <text x="24" y="378" class="detail" fill="var(--muted)">{t('both: -beta.N · -beta.YYYYMMDD.N', '两种：-beta.N · -beta.YYYYMMDD.N')}</text>
+          <text x="24" y="402" class="detail" fill="var(--muted)">{t('only while Beta updates is off', '只在 Beta 更新关着时')}</text>
           {#if phase >= 3}
-            <text x="24" y="410" class="detail" fill="var(--accent)">{t(`highest wins: ${VOXT_UPDATE_FOUND}`, `最高者胜：${VOXT_UPDATE_FOUND}`)}</text>
+            <text x="24" y="430" class="detail" fill="var(--accent)">{t(`highest wins: ${VOXT_UPDATE_FOUND}`, `最高者胜：${VOXT_UPDATE_FOUND}`)}</text>
           {/if}
 
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('a draft is a release nobody published yet', '草稿是还没发布的版本')}</text>
@@ -291,7 +297,7 @@
         {#if phone}
           <rect x="12" y="64" width="276" height="80" rx="9" fill="var(--bg)" stroke={phase >= 0 ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="86" class="boxtitle">{t('LAUNCH', '启动')}</text>
-          <text x="24" y="112" class="detail">{t(`+${VOXT_UPDATE_FIRST_MIN} minute, first look`, `+${VOXT_UPDATE_FIRST_MIN} 分钟，先看一次`)}</text>
+          <text x="24" y="112" class="detail">{t(`+${VOXT_UPDATE_FIRST_MIN} minute, first tick`, `+${VOXT_UPDATE_FIRST_MIN} 分钟后第一次 tick`)}</text>
 
           <rect x="12" y="152" width="276" height="80" rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="174" class="boxtitle">{t('EVERY HOUR', '每小时')}</text>
@@ -299,7 +305,7 @@
 
           <rect x="12" y="240" width="276" height="92" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="262" class="boxtitle">{t(`SCHEDULED EVERY ${VOXT_UPDATE_EVERY_HOURS} HOURS`, `定时每 ${VOXT_UPDATE_EVERY_HOURS} 小时`)}</text>
-          <text x="24" y="288" class="detail">{t('a scheduled look only when the last is a day old', '定时这次满一天才再看')}</text>
+          <text x="24" y="288" class="detail">{t('only when the last successful check is a day old', '上次成功检查满一天才看')}</text>
           <text x="24" y="310" class="detail" fill="var(--muted)">{t('otherwise it waits', '不然就等')}</text>
 
           {#if phase >= 3}
@@ -313,13 +319,13 @@
             <text x="24" y="486" class="detail">{t(`after ${VOXT_UPDATE_TIMEOUT_S} s`, `${VOXT_UPDATE_TIMEOUT_S} 秒后`)}</text>
           {/if}
 
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('manual checks and Beta changes skip this clock', '手动检查和换 Beta 不按这条时钟')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('manual/Beta checks run at once; a success resets it', '手动/Beta 检查立刻跑，成功也重置时钟')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('304 means Not Modified: the list is unchanged', '304 就是「没改」：清单没变')}</text>
         {:else}
           <rect x="26" y="84" width="200" height="120" rx="9" fill="var(--bg)" stroke={phase >= 0 ? 'var(--accent)' : 'var(--line)'} />
           <text x="42" y="108" class="boxtitle">{t('LAUNCH', '启动')}</text>
           <text x="42" y="138" class="detail">{t(`+${VOXT_UPDATE_FIRST_MIN} minute`, `+${VOXT_UPDATE_FIRST_MIN} 分钟`)}</text>
-          <text x="42" y="162" class="detail">{t('first look', '先看一次')}</text>
+          <text x="42" y="162" class="detail">{t('first tick', '第一次 tick')}</text>
 
           <rect x="250" y="84" width="200" height="120" rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
           <text x="266" y="108" class="boxtitle">{t('EVERY HOUR', '每小时')}</text>
@@ -328,8 +334,8 @@
 
           <rect x="474" y="84" width="220" height="120" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
           <text x="490" y="108" class="boxtitle">{t(`SCHEDULED EVERY ${VOXT_UPDATE_EVERY_HOURS} HOURS`, `定时每 ${VOXT_UPDATE_EVERY_HOURS} 小时`)}</text>
-          <text x="490" y="138" class="detail">{t('a scheduled look only when', '定时这次要等')}</text>
-          <text x="490" y="160" class="detail">{t('the last is a day old', '上次满一天')}</text>
+          <text x="490" y="138" class="detail">{t('only when the last', '要等上次')}</text>
+          <text x="490" y="160" class="detail">{t('successful check is a day old', '成功检查满一天')}</text>
 
           {#if phase >= 3}
             <rect x="26" y="240" width="420" height="120" rx="9" fill="var(--bg)" stroke="var(--accent)" />
@@ -343,7 +349,7 @@
             <text x="490" y="318" class="detail" fill="var(--muted)">{t('a missed look stays quiet', '错过一次就安静地算了')}</text>
           {/if}
 
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('manual checks and a Beta switch run at once, off this clock', '手动检查与切换 Beta 立刻就跑，不在这条时钟上')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('manual/Beta checks run at once; a success resets it', '手动/Beta 检查立刻跑，成功也重置时钟')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('304 means Not Modified: the same list, so nothing is downloaded again', '304 就是「没改」：还是那张清单，所以不重新下载')}</text>
         {/if}
       {/if}
@@ -355,15 +361,15 @@
         {#if phone}
           <rect x="12" y="64" width="276" height="238" rx="9" fill="var(--bg)" stroke="var(--accent)" />
           <text x="24" y="86" class="boxtitle">{t(
-            phase <= 1 ? 'CHECK 1 · YOU ASK' : phase === 2 ? 'CHECK 2 · NO NEW VERSION' : 'CHECK 3 · WOULD NOT READ',
-            phase <= 1 ? '检查 1 · 你点' : phase === 2 ? '检查 2 · 没有新版本' : '检查 3 · 读不到')}</text>
+            phase <= 1 ? 'CHECK 1 · YOU ASK' : phase === 2 ? 'CHECK 2 · NO NEW VERSION' : 'CHECK 3 · RECHECK FAILED',
+            phase <= 1 ? '检查 1 · 你点' : phase === 2 ? '检查 2 · 没有新版本' : '检查 3 · 重查失败')}</text>
           {#if phase === 0}
             <text x="24" y="122" class="detail" fill="var(--accent)">{t('Checking for updates…', '正在检查更新…')}</text>
             <text x="24" y="150" class="detail" fill="var(--muted)">{t('the same check; next it finds one', '还是这一次；下面它找到一个')}</text>
           {:else if phase === 1}
             <text x="24" y="122" class="detail" fill="var(--accent)">{t(`Voxt ${VOXT_UPDATE_FOUND} is available`, `有 Voxt ${VOXT_UPDATE_FOUND}`)}</text>
             <text x="24" y="150" class="detail" fill="var(--muted)">{t(`you have Voxt ${VOXT_UPDATE_RUNNING}`, `你现在是 Voxt ${VOXT_UPDATE_RUNNING}`)}</text>
-            <text x="24" y="182" class="detail" fill="var(--muted)">{t(`its notes, at most ${VOXT_UPDATE_NOTES_MAX_CHARS} characters`, `它的说明，最多 ${VOXT_UPDATE_NOTES_MAX_CHARS} 字符`)}</text>
+            <text x="24" y="182" class="detail" fill="var(--muted)">{t(`its notes, ${VOXT_UPDATE_NOTES_MAX_CHARS} characters then …`, `说明裁到 ${VOXT_UPDATE_NOTES_MAX_CHARS} 字符再加 …`)}</text>
             <rect x="24" y="204" width="120" height="30" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="84" y="224" text-anchor="middle" class="detail">{t('Download', '下载')}</text>
           {:else if phase === 2}
@@ -374,17 +380,17 @@
             <text x="24" y="122" class="detail" fill="var(--accent)">{t("Couldn't check for updates", '没能检查更新')}</text>
             <text x="24" y="150" class="detail">{t('rate limit: wait an hour', '次数超限：等一小时')}</text>
             <text x="24" y="176" class="detail">{t(`or no answer in ${VOXT_UPDATE_TIMEOUT_S} s`, `或 ${VOXT_UPDATE_TIMEOUT_S} 秒没回应`)}</text>
-            <text x="24" y="208" class="detail" fill="var(--muted)">{t('a separate check; no update to show', '另一次检查；没有更新可显示')}</text>
+            <text x="24" y="208" class="detail" fill="var(--muted)">{t('the saved 2.0.4 update stays', '存下的 2.0.4 更新还在')}</text>
           {/if}
 
-          {#if phase === 1}
+          {#if savedAvailable !== 'none'}
             <rect x="12" y="318" width="276" height="150" rx="9" fill="var(--bg)" stroke="var(--accent)" />
             <text x="24" y="340" class="boxtitle">{t('IN THE BACKGROUND', '在后台')}</text>
             <text x="24" y="368" class="detail">{t('sidebar button', '侧边栏按钮')}</text>
             <text x="24" y="390" class="mono">Update {VOXT_UPDATE_FOUND}</text>
             <text x="24" y="418" class="detail">{t('menu-bar item', '菜单栏一项')}</text>
             <text x="24" y="440" class="mono">Voxt {VOXT_UPDATE_FOUND}</text>
-            <text x="24" y="462" class="detail" fill="var(--muted)">{t('never a window', '从不弹窗口')}</text>
+            <text x="24" y="462" class="detail" fill="var(--muted)">{phase === 3 ? t('saved from an earlier check', '上次检查留下的') : t('never a window', '从不弹窗口')}</text>
           {:else}
             <rect x="12" y="318" width="276" height="150" rx="9" fill="var(--bg)" stroke="var(--line)" />
             <text x="24" y="340" class="boxtitle">{t('IN THE BACKGROUND', '在后台')}</text>
@@ -396,15 +402,15 @@
         {:else}
           <rect x="26" y="84" width="340" height="300" rx="9" fill="var(--bg)" stroke="var(--accent)" />
           <text x="42" y="108" class="boxtitle">{t(
-            phase <= 1 ? 'CHECK 1 · YOU ASK' : phase === 2 ? 'CHECK 2 · NO NEW VERSION' : 'CHECK 3 · WOULD NOT READ',
-            phase <= 1 ? '检查 1 · 你点' : phase === 2 ? '检查 2 · 没有新版本' : '检查 3 · 读不到')}</text>
+            phase <= 1 ? 'CHECK 1 · YOU ASK' : phase === 2 ? 'CHECK 2 · NO NEW VERSION' : 'CHECK 3 · RECHECK FAILED',
+            phase <= 1 ? '检查 1 · 你点' : phase === 2 ? '检查 2 · 没有新版本' : '检查 3 · 重查失败')}</text>
           {#if phase === 0}
             <text x="42" y="146" class="detail" fill="var(--accent)">{t('Checking for updates…', '正在检查更新…')}</text>
             <text x="42" y="176" class="detail" fill="var(--muted)">{t('the same check; next it finds one', '还是这一次；下面它找到一个')}</text>
           {:else if phase === 1}
             <text x="42" y="146" class="detail" fill="var(--accent)">{t(`Voxt ${VOXT_UPDATE_FOUND} is available`, `有 Voxt ${VOXT_UPDATE_FOUND}`)}</text>
             <text x="42" y="174" class="detail" fill="var(--muted)">{t(`You have Voxt ${VOXT_UPDATE_RUNNING}.`, `你现在是 Voxt ${VOXT_UPDATE_RUNNING}。`)}</text>
-            <text x="42" y="206" class="detail" fill="var(--muted)">{t(`its notes, at most ${VOXT_UPDATE_NOTES_MAX_CHARS} characters`, `它的说明，最多 ${VOXT_UPDATE_NOTES_MAX_CHARS} 字符`)}</text>
+            <text x="42" y="206" class="detail" fill="var(--muted)">{t(`its notes, ${VOXT_UPDATE_NOTES_MAX_CHARS} characters then …`, `说明裁到 ${VOXT_UPDATE_NOTES_MAX_CHARS} 字符再加 …`)}</text>
             <rect x="42" y="228" width="130" height="34" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="107" y="250" text-anchor="middle" class="detail">{t('Download', '下载')}</text>
           {:else if phase === 2}
@@ -416,17 +422,17 @@
             <text x="42" y="176" class="detail">{t('GitHub limits how often Voxt can check', 'GitHub 限制了检查的次数')}</text>
             <text x="42" y="200" class="detail">{t('try again in an hour', '一小时后再试')}</text>
             <text x="42" y="230" class="detail" fill="var(--muted)">{t(`or no answer in ${VOXT_UPDATE_TIMEOUT_S} seconds`, `或 ${VOXT_UPDATE_TIMEOUT_S} 秒没有回应`)}</text>
-            <text x="42" y="260" class="detail" fill="var(--muted)">{t('a separate check; no update to show', '另一次检查；没有更新可显示')}</text>
+            <text x="42" y="260" class="detail" fill="var(--muted)">{t('the saved 2.0.4 update stays in the sidebar', '存下的 2.0.4 更新还在侧边栏')}</text>
           {/if}
 
-          {#if phase === 1}
+          {#if savedAvailable !== 'none'}
             <rect x="390" y="84" width="304" height="180" rx="9" fill="var(--bg)" stroke="var(--accent)" />
             <text x="406" y="108" class="boxtitle">{t('IN THE BACKGROUND', '在后台')}</text>
             <text x="406" y="138" class="detail">{t('a sidebar footer button', '侧边栏底部的按钮')}</text>
             <text x="406" y="160" class="mono">Update {VOXT_UPDATE_FOUND}</text>
             <text x="406" y="188" class="detail">{t('and one menu-bar item', '以及菜单栏的一项')}</text>
             <text x="406" y="210" class="mono">Voxt {VOXT_UPDATE_FOUND} {t('is available', '有新版')}</text>
-            <text x="406" y="236" class="detail" fill="var(--muted)">{t('never a window of its own', '它自己从不弹窗口')}</text>
+            <text x="406" y="236" class="detail" fill="var(--muted)">{phase === 3 ? t('saved from an earlier check', '上次检查留下的') : t('never a window of its own', '它自己从不弹窗口')}</text>
           {:else}
             <rect x="390" y="84" width="304" height="180" rx="9" fill="var(--bg)" stroke="var(--line)" />
             <text x="406" y="108" class="boxtitle">{t('IN THE BACKGROUND', '在后台')}</text>
@@ -435,9 +441,9 @@
           {/if}
 
           <rect x="390" y="284" width="304" height="100" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="406" y="308" class="detail">{t('three separate constructed checks', '三次单独构造的检查')}</text>
-          <text x="406" y="334" class="detail" fill="var(--muted)">{t('Check 1: checking → newer', '检查 1：正在检查 → 有新版本')}</text>
-          <text x="406" y="358" class="detail" fill="var(--muted)">{t('Checks 2 and 3: each runs alone', '检查 2、3：各自单独跑')}</text>
+          <text x="406" y="308" class="detail">{t('three checks, each with its own saved state', '三次检查，各自带存档状态')}</text>
+          <text x="406" y="334" class="detail" fill="var(--muted)">{t('Check 1: none → newer 2.0.4', '检查 1：无 → 找到 2.0.4')}</text>
+          <text x="406" y="358" class="detail" fill="var(--muted)">{t('Check 2: none · Check 3: 2.0.4 stays', '检查 2：无 · 检查 3：留 2.0.4')}</text>
 
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Download opens the dmg, else the release page', '下载打开 dmg；没有就打开发布页')}</text>
         {/if}
@@ -459,7 +465,7 @@
           {#if phase >= 1}
             <text x="24" y="248" class="detail">{t('you dismiss it', '你关掉它')}</text>
             <text x="24" y="272" class="detail" fill="var(--accent)">{t('that version is remembered', '那个版本被记住')}</text>
-            <text x="24" y="296" class="detail" fill="var(--muted)">{t('the saved available one is cleared', '存下的可用版本一起清掉')}</text>
+            <text x="24" y="296" class="detail" fill="var(--muted)">{t('it clears the saved one only if it matches', '只有版本对得上才清掉存档')}</text>
           {:else}
             <text x="24" y="248" class="detail" fill="var(--muted)">{t('the only thing you can dismiss', '唯一能关掉的东西')}</text>
           {/if}
@@ -471,11 +477,12 @@
             <text x="24" y="406" class="detail" fill="var(--accent)">{t('the saved field is not erased', '但存下的字段没被清掉')}</text>
           {/if}
 
-          <rect x="12" y="466" width="276" height="92" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="24" y="488" class="boxtitle">{t('WHAT ERASES IT', '什么才清掉它')}</text>
+          <rect x="12" y="456" width="276" height="100" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="24" y="478" class="boxtitle">{t('WHAT ERASES IT', '什么才清掉它')}</text>
           {#if phase >= 3}
-            <text x="24" y="514" class="detail">{t('a successful check writes or clears it', '一次成功的检查会写或清')}</text>
-            <text x="24" y="538" class="detail" fill="var(--muted)">{t('a restart clears a stale saved one', '重启清掉过时的存档')}</text>
+            <text x="24" y="504" class="detail">{t('a successful check writes or clears it', '一次成功的检查会写或清')}</text>
+            <text x="24" y="528" class="detail" fill="var(--muted)">{t('a restart clears a stale saved one', '重启清掉过时的存档')}</text>
+            <text x="24" y="552" class="detail" fill="var(--muted)">{t('the old card, if versions match', '关旧卡，版本对得上时')}</text>
           {/if}
 
           {#if phase >= 4}
@@ -485,7 +492,7 @@
             <text x="24" y="646" class="detail" fill="var(--muted)">{t('Beta on rechecks; needs a newer release', '开 Beta 会重查；要真有更新的版本')}</text>
           {/if}
 
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('the saved field waits for a successful check', '存下的字段要等一次成功的检查')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('offline Beta-off: a check clears the saved value', '离线 Beta 关时：只有检查才清存档')}</text>
         {:else}
           <rect x="26" y="84" width="330" height="110" rx="9" fill="var(--bg)" stroke="var(--accent)" />
           <text x="42" y="108" class="boxtitle">{t('THE SIDEBAR BUTTON', '侧边栏按钮')}</text>
@@ -498,7 +505,7 @@
           {#if phase >= 1}
             <text x="388" y="138" class="detail">{t('you dismiss it', '你关掉它')}</text>
             <text x="388" y="162" class="detail" fill="var(--accent)">{t('that version is remembered', '那个版本被记住')}</text>
-            <text x="388" y="186" class="detail" fill="var(--muted)">{t('it clears the saved available version', '它清掉存下的可用版本')}</text>
+            <text x="388" y="186" class="detail" fill="var(--muted)">{t('it clears the saved version only if it matches', '只有版本对得上才清掉存档')}</text>
           {:else}
             <text x="388" y="138" class="detail" fill="var(--muted)">{t('the only thing you can dismiss', '唯一能关掉的东西')}</text>
           {/if}
@@ -515,18 +522,18 @@
           {#if phase >= 3}
             <text x="42" y="394" class="detail">{t('a successful check writes or clears it', '一次成功的检查会写或清')}</text>
             <text x="42" y="418" class="detail" fill="var(--muted)">{t('keepReleaseCard clears a stale one on restart', '重启时清掉过时的存档')}</text>
-            <text x="42" y="442" class="detail" fill="var(--muted)">{t('dismissing the old card clears it', '关掉旧卡会清掉它')}</text>
+            <text x="42" y="442" class="detail" fill="var(--muted)">{t('dismissing the old card, if versions match', '关旧卡，版本对得上时')}</text>
           {/if}
 
           <rect x="372" y="340" width="322" height="120" rx="9" fill="var(--accent-soft)" stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} />
           <text x="388" y="364" class="boxtitle">{t('OFFLINE, BETA OFF', '离线、Beta 关着')}</text>
           {#if phase >= 4}
             <text x="388" y="394" class="detail">{t('the beta hides at once; the saved value stays', 'beta 立刻藏；存下的值还在')}</text>
-            <text x="388" y="418" class="detail" fill="var(--muted)">{t('a successful check clears it later', '之后再有一次成功的检查才清')}</text>
+            <text x="388" y="418" class="detail" fill="var(--muted)">{t('only a successful check clears it', '只有成功的检查才清')}</text>
             <text x="388" y="442" class="detail" fill="var(--muted)">{t('Beta on rechecks; needs a newer release', '开 Beta 会重查；要真有更新的版本')}</text>
           {/if}
 
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('the saved field waits for a successful check', '存下的字段要等一次成功的检查')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('offline Beta-off: a check clears the saved value', '离线 Beta 关时：只有检查才清存档')}</text>
         {/if}
       {/if}
 

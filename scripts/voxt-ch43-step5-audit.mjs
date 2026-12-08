@@ -1,6 +1,8 @@
-// Voxt Ch.43 step 5: the dialog must run one success flow (checking -> newer) and two
-// separately labelled checks, and an available update must never appear beside an
-// up-to-date answer. Checks the DOM across phases, both entries and both viewports.
+// Voxt Ch.43 step 5: three constructed checks, each with its own saved available version.
+// Check 1 (no saved) runs checking -> newer and shows the background Update button; check 2
+// (no saved) is up to date with no update; check 3 (2.0.4 already saved) fails its recheck and
+// keeps the saved Update button. Asserts the DOM attributes and the visible SVG text, in both
+// languages, both viewports and both entries.
 // usage: node scripts/voxt-ch43-step5-audit.mjs [baseUrl]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from './lib/browser.mjs';
@@ -18,16 +20,28 @@ const SNAP = `(() => {
     step: +figure.dataset.animationStep,
     phase: +figure.dataset.animationPhase,
     dialog: figure.dataset.step4Dialog,
+    saved: figure.dataset.step4Saved,
     background: figure.dataset.step4Background,
     text,
+    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
   };
 })()`;
 
-// The invariant: an available update is shown exactly when the dialog is on the newer version.
-const invariant = (s) => (s.background === 'update-available') === (s.dialog === 'newer');
+// A state is coherent when the saved version and the visible Update text match the dialog.
+// An up-to-date dialog never shows a saved update; a newer dialog always does; a failed
+// recheck may keep an already-saved update; a first check starts with none.
+const coherent = (s) => {
+  const hasUpdate = /Update 2\.0\.4/.test(s.text);
+  if (s.background !== (s.saved === 'none' ? 'none' : 'update-available')) return false;
+  if (s.dialog === 'current') return s.saved === 'none' && !hasUpdate;
+  if (s.dialog === 'newer') return hasUpdate;
+  if (s.dialog === 'checking') return hasUpdate === (s.saved !== 'none');
+  if (s.dialog === 'error') return s.saved !== 'none' ? hasUpdate : !hasUpdate;
+  return false;
+};
 
 const gotoPhase = async (page, want) => {
-  for (let i = 0; i < 120; i++) {
+  for (let i = 0; i < 140; i++) {
     const p = await page.evaluate(`+document.querySelector('figure.viz').dataset.animationPhase`);
     if (p === want) { await sleep(260); return true; }
     await sleep(80);
@@ -37,44 +51,47 @@ const gotoPhase = async (page, want) => {
 
 const browser = await launch({ port: 9362 });
 const report = { base, checks: 0, failures: [], states: [] };
-const EXPECT = ['checking', 'newer', 'current', 'error'];
+const EXPECT = { 0: 'checking', 1: 'newer', 2: 'current', 3: 'error' };
+const SAVED = { 0: 'none', 1: '2.0.4', 2: 'none', 3: '2.0.4' };
 
-for (const [view, width, height, mobile] of [['desktop', 1440, 900, false], ['phone', 390, 844, true]]) {
-  for (const entry of ['direct', 'previous']) {
-    const page = await browser.tab({ width, height, mobile });
-    if (entry === 'previous') {
-      await page.goto(url(4));
-      await sleep(800);
-      await page.press('ArrowRight');
-    } else {
+for (const lang of ['en', 'zh']) {
+  for (const [view, width, height, mobile] of [['desktop', 1440, 900, false], ['phone', 390, 844, true]]) {
+    for (const entry of ['direct', 'previous']) {
+      const page = await browser.tab({ width, height, mobile });
       await page.goto(url(5));
-    }
-    await sleep(400);
-    for (const phase of [0, 1, 2, 3]) {
-      if (!(await gotoPhase(page, phase))) report.failures.push({ view, entry, phase, issue: 'phase never reached' });
-      const snap = await page.evaluate(SNAP);
-      report.checks++;
-      if (snap.step !== 4) report.failures.push({ view, entry, phase, issue: `wrong step ${snap.step}` });
-      if (snap.phase !== phase) report.failures.push({ view, entry, phase, issue: `wrong phase ${snap.phase}` });
-      if (snap.dialog !== EXPECT[phase]) report.failures.push({ view, entry, phase, issue: `dialog ${JSON.stringify(snap.dialog)} want ${EXPECT[phase]}` });
-      const bg = phase === 1 ? 'update-available' : 'none';
-      if (snap.background !== bg) report.failures.push({ view, entry, phase, issue: `background ${JSON.stringify(snap.background)} want ${bg}` });
-      if (!invariant(snap)) report.failures.push({ view, entry, phase, issue: 'up-to-date/newer coexist invariant broke' });
-      if (phase === 1 && !/Update 2\.0\.4/.test(snap.text)) report.failures.push({ view, entry, phase, issue: 'the newer path does not show Update 2.0.4' });
-      if (phase === 2) {
-        if (/Update 2\.0\.4|is available/.test(snap.text)) report.failures.push({ view, entry, phase, issue: 'up to date shows an available update' });
-        if (!/up to date/i.test(snap.text)) report.failures.push({ view, entry, phase, issue: 'up-to-date text missing' });
+      await page.evaluate(`localStorage.setItem('lang', '${lang}')`);
+      if (entry === 'previous') {
+        await page.goto(url(4));
+        await sleep(700);
+        await page.press('ArrowRight');
+      } else {
+        await page.goto(url(5));
       }
-      if (phase === 3 && /Update 2\.0\.4/.test(snap.text)) report.failures.push({ view, entry, phase, issue: 'the failed check shows an available update' });
-      report.states.push({ view, entry, phase, dialog: snap.dialog, background: snap.background });
+      await sleep(400);
+      for (const phase of [0, 1, 2, 3]) {
+        if (!(await gotoPhase(page, phase))) report.failures.push({ lang, view, entry, phase, issue: 'phase never reached' });
+        const snap = await page.evaluate(SNAP);
+        report.checks++;
+        if (snap.step !== 4) report.failures.push({ lang, view, entry, phase, issue: `wrong step ${snap.step}` });
+        if (snap.phase !== phase) report.failures.push({ lang, view, entry, phase, issue: `wrong phase ${snap.phase}` });
+        if (snap.dialog !== EXPECT[phase]) report.failures.push({ lang, view, entry, phase, issue: `dialog ${snap.dialog}` });
+        if (snap.saved !== SAVED[phase]) report.failures.push({ lang, view, entry, phase, issue: `saved ${snap.saved} want ${SAVED[phase]}` });
+        if (!coherent(snap)) report.failures.push({ lang, view, entry, phase, issue: `incoherent: ${JSON.stringify({ dialog: snap.dialog, saved: snap.saved, background: snap.background, text: snap.text.slice(0, 120) })}` });
+        if (phase === 2 && !/up to date|已是最新/.test(snap.text)) report.failures.push({ lang, view, entry, phase, issue: 'up-to-date text missing' });
+        if (phase === 3 && !/Couldn't check|没能检查更新/.test(snap.text)) report.failures.push({ lang, view, entry, phase, issue: 'failed text missing' });
+        if (snap.overflow > 1) report.failures.push({ lang, view, entry, phase, issue: `page overflow ${snap.overflow}` });
+        report.states.push({ lang, view, entry, phase, dialog: snap.dialog, saved: snap.saved, background: snap.background });
+      }
+      await page.close();
     }
-    await page.close();
   }
 }
 
-// Negative control: the invariant must reject an up-to-date dialog beside an available update.
+// Negative control: an up-to-date dialog beside a saved 2.0.4 update must be rejected.
 report.checks++;
-if (invariant({ dialog: 'current', background: 'update-available' })) report.failures.push({ control: 'negative', issue: 'current + update-available passed the invariant' });
+if (coherent({ dialog: 'current', saved: '2.0.4', background: 'update-available', text: 'Update 2.0.4' })) {
+  report.failures.push({ control: 'negative', issue: 'current + saved update passed the coherence check' });
+}
 
 writeFileSync(new URL('report.json', OUT), JSON.stringify(report, null, 2));
 console.log(JSON.stringify({ checks: report.checks, failures: report.failures }, null, 2));
