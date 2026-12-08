@@ -17,6 +17,8 @@
     VOXT_MEETING_SWEEP_HOURS,
     VOXT_WAV_HEADER_BYTES,
     VOXT_TRANSCRIBE_PHOTO_MB,
+    VOXT_CAPTURE_SAMPLE_RATE,
+    VOXT_PCM_BYTES_PER_SAMPLE,
   } from '../../voxt/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -44,14 +46,14 @@
     captionZh: '你的音轨整条标 me，不用模型；要分的只有系统音轨。会后那一遍重读两个 WAV。',
   }];
   const ariaLabels = [{
-    en: 'Three capture modes side by side. Full meeting, the default, records two tracks: the microphone and the system audio. Subtitles records only the system audio. Recording records only the microphone. One track at 32,000 bytes a second for 3,600 seconds is 115.2 megabytes, so one hour of a full meeting writes 230.4 megabytes.',
-    zh: '并排三种采集模式。完整会议是默认，录两条音轨：麦克风和系统音频。字幕只录系统音频。录音只录麦克风。一条音轨每秒 32,000 字节，3,600 秒是 115.2 MB，所以一小时完整会议写 230.4 MB。',
+    en: 'Three capture modes side by side. Full meeting, the default, records two tracks: the microphone and the system audio. Subtitles records only the system audio. Recording records only the microphone. One track is 16,000 samples a second times 2 bytes, 32,000 bytes a second, so 3,600 seconds is 115.2 megabytes, and one hour of a full meeting writes 230.4 megabytes.',
+    zh: '并排三种采集模式。完整会议是默认，录两条音轨：麦克风和系统音频。字幕只录系统音频。录音只录麦克风。一条音轨每秒 16,000 个样本、每个 2 字节，就是每秒 32,000 字节，3,600 秒是 115.2 MB，所以一小时完整会议写 230.4 MB。',
   }, {
     en: 'The microphone track comes from capture.start, the same helper path as dictation. The system track comes from capture.system: a tap on the Mac\'s output that mixes every other app\'s sound into one mono stream. You still hear the sound; only the helper holds the copy. Both paths end in two separate tracks.',
     zh: '麦克风音轨来自 capture.start，和听写是同一条 helper 路径。系统音轨来自 capture.system：在 Mac 的输出上接一个龙头，把其他每个应用的声音混成一条单声道。你照样听得到；副本只在 helper 手里。两条路径各自进入一条音轨。',
   }, {
-    en: 'One meeting at a time, with a disk check of 1.5 gibibytes before it starts. The meeting makes a folder meetings/<id> and writes one WAV file per track: mic.wav and system.wav, each 16 kilohertz mono PCM16, growing 32,000 bytes each second. Each file starts with a 44-byte header whose lengths are filled in when the file closes. Below 0.9 gibibytes free, recording stops itself.',
-    zh: '同时只有一场会议，开始前检查磁盘要有 1.5 GiB 空位。会议建一个 meetings/<id> 文件夹，每条音轨写一个 WAV：mic.wav 和 system.wav，都是 16 kHz 单声道 PCM16，每秒各长 32,000 字节。每个文件开头是 44 字节的头，长度在文件关闭时补写。磁盘空位低于 0.9 GiB 时录音自己停下。',
+    en: 'One meeting at a time, with a disk check of 1.5 gibibytes before it starts. The meeting makes a folder meetings/<id> and writes one WAV file per track: mic.wav and system.wav, each 16 kilohertz mono PCM16, so 16,000 samples a second times 2 bytes is 32,000 bytes a second. Each file starts with a 44-byte header whose lengths are filled in when the file closes. Below 0.9 gibibytes free, recording stops itself.',
+    zh: '同时只有一场会议，开始前检查磁盘要有 1.5 GiB 空位。会议建一个 meetings/<id> 文件夹，每条音轨写一个 WAV：mic.wav 和 system.wav，都是 16 kHz 单声道 PCM16，即每秒 16,000 个样本、每个 2 字节，合每秒 32,000 字节。每个文件开头是 44 字节的头，长度在文件关闭时补写。磁盘空位低于 0.9 GiB 时录音自己停下。',
   }, {
     en: 'Recording the Mac\'s sound has one more gate: macOS asks for System Audio Recording the first time. Two outcomes side by side. Allow: the system tap runs, both tracks record. Cannot start: the tap fails, Start fails, and there is no meeting, no folder, no files.',
     zh: '录 Mac 的声音还有一道门：macOS 第一次会问系统音频权限。两种结果并排。允许：系统龙头跑起来，两条音轨都录。接不起来：龙头失败，Start 失败，没有会议，没有文件夹，没有文件。',
@@ -124,6 +126,8 @@
   const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
 
   const trackBps = VOXT_MEETING_TRACK_BYTES_PER_SECOND.toLocaleString('en-US');
+  const sampleRate = VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US');
+  const bytesPerSample = VOXT_PCM_BYTES_PER_SAMPLE;
   const hourSeconds = VOXT_MEETING_HOUR_SECONDS.toLocaleString('en-US');
   const trackHourMb = VOXT_MEETING_TRACK_HOUR_MB.toFixed(1);
   const fullHourMb = VOXT_MEETING_FULL_HOUR_MB.toFixed(1);
@@ -182,6 +186,7 @@
             <text x={W / 2} y="496" text-anchor="middle" class="formula">{trackBps} B/s × {hourSeconds} s = {trackHourMb} MB · {t('one track, one hour', '一条音轨，一小时')}</text>
             <text x={W / 2} y="524" text-anchor="middle" class="formula">{t('FULL MEETING', '完整会议')}: 2 × {trackHourMb} MB = {fullHourMb} MB {t('an hour', '每小时')}{t(` (≈${fullHourPhotos} photos)`, `（≈${fullHourPhotos} 张手机照片）`)}</text>
           {/if}
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('32,000 B/s = 16,000 samples a second × 2 B (Step 3; Ch. 3 Step 4).', '32,000 B/s = 每秒 16,000 个样本 × 2 字节（第 3 步；第 3 章第 4 步）。')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: internal/meeting/mode.go, settings_meeting_view_state.go.', '出处：internal/meeting/mode.go、settings_meeting_view_state.go。')}</text>
         {:else}
           {#if phase === 0}
@@ -215,6 +220,7 @@
             <text x={W / 2} y="596" text-anchor="middle" class="formula">2 × {trackHourMb} = {fullHourMb} MB {t('an hour', '每小时')}</text>
             <text x={W / 2} y="618" text-anchor="middle" class="detail">{t(`≈${fullHourPhotos} phone photos`, `≈${fullHourPhotos} 张手机照片`)}</text>
           {/if}
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('32,000 B/s = 16,000 samples/s × 2 B (Step 3).', '32,000 B/s = 16,000 个/秒 × 2 B（第 3 步）。')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: internal/meeting/mode.go.', '出处：internal/meeting/mode.go。')}</text>
         {/if}
       {:else if step === 1}
@@ -334,7 +340,7 @@
             <text x="38" y="440" class="detail">{t(`each file starts with a ${VOXT_WAV_HEADER_BYTES} B header; its lengths are written when the file closes`, `每个文件开头是 ${VOXT_WAV_HEADER_BYTES} 字节的头，长度在关闭时补写`)}</text>
             <text x="28" y="464" class="pt">·</text>
             <text x="38" y="464" class="detail">{t(`below ${VOXT_MEETING_DISK_RECORD_GIB} GiB free, recording stops itself`, `空位低于 ${VOXT_MEETING_DISK_RECORD_GIB} GiB 时，录音自己停下`)}</text>
-            <text x={W / 2} y="490" text-anchor="middle" class="formula">1 s × {trackBps} B/s = {trackBps} B {t('per track', '每条音轨')}</text>
+            <text x={W / 2} y="490" text-anchor="middle" class="formula">{sampleRate} {t('samples/s', '个样本/秒')} × {bytesPerSample} B = {trackBps} B/s</text>
           {/if}
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: internal/meeting/manager.go, archive.go, disk.go.', '出处：internal/meeting/manager.go、archive.go、disk.go。')}</text>
         {:else}
@@ -371,8 +377,8 @@
             <text x="20" y="562" class="pt">·</text>
             <text x="30" y="562" class="detail">{t(`below ${VOXT_MEETING_DISK_RECORD_GIB} GiB free,`, `空位低于 ${VOXT_MEETING_DISK_RECORD_GIB} GiB 时，`)}</text>
             <text x="30" y="582" class="detail">{t('recording stops itself', '录音自己停下')}</text>
-            <text x={W / 2} y="622" text-anchor="middle" class="formula">1 s × {trackBps} B/s</text>
-            <text x={W / 2} y="644" text-anchor="middle" class="formula">= {trackBps} B {t('per track', '每条音轨')}</text>
+            <text x={W / 2} y="622" text-anchor="middle" class="formula">{sampleRate} {t('samples/s', '个样本/秒')} × {bytesPerSample} B</text>
+            <text x={W / 2} y="644" text-anchor="middle" class="formula">= {trackBps} B/s</text>
           {/if}
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: manager.go, archive.go, disk.go.', '出处：manager.go、archive.go、disk.go。')}</text>
         {/if}

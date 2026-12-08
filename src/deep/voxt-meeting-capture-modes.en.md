@@ -63,7 +63,7 @@ Step 3 shows where on disk these sounds land.
 - Two check cards: **one meeting at a time** (a second Start is refused); **at least 1.5 GiB free** (less, and the meeting does not start).
 - Inside the folder `meetings/<id>/`, two files: `mic.wav` (blue) and `system.wav` (amber), both 16 kHz mono PCM16; the small squares are arriving audio frames, each file marked `+32,000 B/s`.
 - Two lines: each file starts with a 44-byte header whose lengths are written when the file closes; below 0.9 GiB free, recording stops itself.
-- The formula at the bottom: 1 s × 32,000 B/s = 32,000 B per track.
+- The formula at the bottom: 16,000 samples a second × 2 B = 32,000 B/s, the rate this PCM16 track grows by.
 
 ### Formula
 
@@ -73,7 +73,7 @@ $$ \text{WAV bytes}(t) = 44 + 32{,}000 \times t $$
 |---|---|---|---|
 | $t$ | recording time | seconds | this step |
 | 44 | the WAV header's size | 44 B | `archive.go:75-90` |
-| 32,000 | one track's bytes per second | 32,000 B/s | Step 1 |
+| 32,000 | one track's bytes per second | 32,000 B/s | this step: 16,000 samples/s × 2 B (Step 1) |
 
 ### The numbers on the stage
 

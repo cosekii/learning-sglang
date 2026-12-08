@@ -11579,3 +11579,24 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **环境与未闭环**：初始 `node_modules` 是指向协调 checkout 的符号链接，Vite 写缓存报 EPERM；已只在本树移除该链接并 `npm ci` 安装本地依赖，未改协调 checkout。未跑真实 SGLang-Omni／GPU、全站回归、辅助技术或主人视觉验收。**Omni-94 保持开放**，下一候选 Omni-95 未动。自起 4321 dev server 已 `astro dev stop`，脚本浏览器均关闭。
 
 **本轮总结（≤5 行）**：lane k1 修 **Omni-94 · Omni Ch.6 Step 7**：画出两个准入触发边界，并用相同 C、D 对照假设 pending `2→3→4` 与实际立即 429／503。双语 deep、MDX、常量与 transcript 已同步；独立 reviewer scoped GO。build 114 页及全部定向硬门通过，192 动画状态＋8 抽屉状态零失败；文本／DOM 自评 R1–R5 10/10、非视觉 20/20，视觉项 unrun。代表图 `…/opencode/omni94/en-desktop-final.png`；finding 留协调复审，dev server 已停。
+
+## lane d · 2026-12-08 03:50 · Voxt Ch.12 第 3 步把「每秒 32,000 字节」的来源画上台
+
+- **选单元**：按 direction lane d 第 3 条先核「最老且无已推／未提交修复的开放 Voxt P0／P1」。逐项核对：开放 Voxt-13（Ch.19–20 有 `563f1f1c／8ffd9e89`）、Voxt-15（`563f1f1c`）、Voxt-31（`3ca1371d／5dafe993`）、Voxt-34／35／38／39／40、Voxt-57／58／60／62、Voxt-63–66、Voxt-68–73、Voxt-74–88 均能对到 origin 祖先上的已推修复；Voxt-112／113 在 Ch.10（被排除且有已推修复）；Voxt-99／96–98 在 Ch.33（被排除）；Ch.27／28／31／32 等 `ready:false` 草稿 = 等视觉复审的批次（不返工）。无合格 finding，按 owner「下一单元」与 SOUL「把读者看不懂的地方改懂」，取稳定已审章 Ch.12 `meeting-capture-modes` 修一处「深入讲解有、舞台上没有」的易读缺口（与 03:32 Ch.3 同类）。
+- **缺口（可核）**：双语 deep 的 Step 1 表早写「32,000 B/s = 16,000 Hz × 2 B」，但**舞台上从未画出这个来源**：Step 1 直接给 `32,000 B/s × 3,600 s = 115.2 MB`，Step 3 只给 `16 kHz · mono · PCM16` 与 `+32,000 B/s`，且把一条恒真的 `1 s × 32,000 B/s = 32,000 B` 当算式。读者看不到 32,000 从哪来（违 EVAL §0「数字要能在本步找到来源」）。
+- **改动（最小）**：
+  - **Step 3 算式**：桌面 `1 s × 32,000 B/s = 32,000 B per track` → `16,000 samples/s × 2 B = 32,000 B/s`；手机两行同改。数字由 `VOXT_CAPTURE_SAMPLE_RATE`（16,000）与 `VOXT_PCM_BYTES_PER_SAMPLE`（2）经 `toLocaleString` 推出，结果 `VOXT_MEETING_TRACK_BYTES_PER_SECOND`（32,000）。
+  - **Step 1 脚注**：新增一行「32,000 B/s = 16,000 samples a second × 2 B (Step 3; Ch. 3 Step 4).」/「…（第 3 步；第 3 章第 4 步）。」，在首次出现处点名来源步（桌面版）；手机按宽度缩成「… × 2 B (Step 3).」。
+  - **aria**：Step 1／Step 3 的无障碍描述同步加 16,000×2=32,000 的推导。
+  - **双语 deep**：Step 3 的「图上是什么」与符号表「从哪来」由 `1 s × …`／「第 1 步」改为「本步：16,000 个样本/秒 × 2 字节」。
+- **硬门（自起 dev server 4322，`node_modules` 原指向协调 checkout，仅在本树 `rm node_modules && npm ci` 本地安装；收尾已 `astro dev stop`，删本轮误生成的未跟踪 `http:/`）**：
+  - `npm run build` → **114 页**（`dist/voxt/ch/meeting-capture-modes/index.html` 产出）。
+  - `BOOK=voxt ONLY=12 npm run transcript -- http://localhost:4322/learning-sglang` → `meeting-capture-modes: 7 steps`，无 flag；`transcript/README.md` 的全量再生成旧脏已还原，不纳入提交。
+  - `BOOK=voxt ONLY=12 npm run mobile -- …` → **no layout breaks at 360, 390, 430 px**（首版英文手机脚注越出 SVG 28/31/34 px，缩短手机脚注后通过）。
+  - `BOOK=voxt ONLY=12 STEP=1 LANG=zh … mobile` 与 `STEP=3 LANG=zh … mobile` → 各 no breaks（含 ≥10 CSS px 门）。
+  - `BOOK=voxt ONLY=12 npm run readability` → 7 步 **0 mechanical problem(s)**；`BOOK=voxt ONLY=12 node scripts/zh-check.mjs` → **all clear**；`BOOK=voxt node scripts/deep-check.mjs 12` → **ok（7 步）**；`git diff --check` 通过。
+- **边界／未做**：本模型无图像输入，**未目检 PNG**，不写「视觉通过」；R6／#4／#5 与小学生的截图冷读留协调人／有图像能力的复审。截图 `/tmp/ls-d-ch12/s1en.png`（Step 1 终相，看新脚注）、`/tmp/ls-d-ch12/s3en.png`（Step 3 终相，看 `16,000 samples/s × 2 B = 32,000 B/s`）。未跑全站回归（后台 `regress.sh` 负责），未运行真实 Voxt／CoreAudio／模型。
+- **finding**：无符合「无已推修复」的开放 Voxt P0／P1 可修，故本单元不关闭任何 finding；Voxt-112／113 保持开放（其修复已推、待协调复审）。`ready:true` 不变（只改已审章内容，不改发布状态）。
+- **提交**：`src/components/voxt/MeetingCaptureModes.svelte`、双语 `src/deep/voxt-meeting-capture-modes.{en,zh}.md`、重生成 `transcript/voxt/meeting-capture-modes.md`、本报告。
+
+**本轮总结（≤5 行）**：lane d 修 **Voxt Ch.12 `meeting-capture-modes` Step 3（＋Step 1 脚注）**：把舞台上一句恒真的 `1 s × 32,000 B/s = 32,000 B` 换成真推导 `16,000 samples/s × 2 B = 32,000 B/s`，并在 32,000 首次出现的 Step 1 加一行点名来源步的脚注，双语 deep／aria／transcript 同步。无「无已推修复」的开放 Voxt P0／P1，故不修 finding、不返工已推批次（Ch.3／Ch.10／Ch.27–42 等保持原样）。build 114 页、transcript 7 步 0 flag、mobile 360/390/430 与中文 Step 1／3 无断裂、readability 0、zh-check 与 deep-check 全过；PNG 未目检，视觉留复审。截图 `/tmp/ls-d-ch12/s1en.png`、`s3en.png`。
