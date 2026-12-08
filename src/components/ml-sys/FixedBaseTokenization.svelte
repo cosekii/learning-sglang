@@ -59,13 +59,13 @@
     mobileFoot: 'No correctness verdict · frequency unmeasured.', mobileFootZh: '不判断哪列正确 · 频率未测量。',
     phaseCount: 5, desktopH: 630, phoneH: 920,
   }, {
-    caption: 'Pinned `ppo_trainer.yaml` defaults to full reasoning. The inference-template option can drop old reasoning to save context.',
-    captionZh: '固定的 `ppo_trainer.yaml` 默认保留完整 reasoning。inference 模板选项可以删掉旧 reasoning，节省上下文。',
+    caption: 'After the tool, the next prompt has eight or six response IDs. B0 B1 arrives later; training keeps ten.',
+    captionZh: 'tool 后，下一轮 prompt 有 8 个或 6 个 response ID。B0 B1 随后生成；训练仍保留 10 个。',
     title: 'Choose which history rollout sees', titleZh: '选择 rollout 看到的历史',
     mobileTitle: 'Which history does rollout see?', mobileTitleZh: 'rollout 看到哪份历史？',
-    foot: 'False is this config\'s default · True is optional · constructed counts, no timing claim.', footZh: 'False 是这份配置的默认值 · True 是选项 · 构造数量，不计时。',
-    mobileFoot: 'Config-specific default · constructed counts.', mobileFootZh: '默认值限这份配置 · 构造数量。',
-    phaseCount: 4, desktopH: 700, phoneH: 930,
+    foot: 'False is this config\'s default · constructed response-only counts · no timing claim.', footZh: 'False 是这份配置的默认值 · 构造的 response 计数 · 不计时。',
+    mobileFoot: 'Config-specific default · response-only counts.', mobileFootZh: '默认值限这份配置 · 只数 response ID。',
+    phaseCount: 5, desktopH: 700, phoneH: 230,
   }];
   let step = $state(0);
   $effect(() => {
@@ -120,7 +120,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
   <div class="canvas">
-    <svg class:delta-step={step === 2} class:fixed-base-step={step === 4} viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
+    <svg class:delta-step={step === 2} class:fixed-base-step={step === 4} class:warning-step={step === 5} class:timeline-step={step === 6} viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
       <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       {#if step === 0}
@@ -344,39 +344,111 @@
         <text x={W / 2} y={phone ? 860 : 540} text-anchor="middle" class="small strong">{t('Next: choose whether rollout keeps old reasoning.', '下一步：选择 rollout 是否保留旧 reasoning。')}</text>
       {/if}
       {#if step === 6}
+        {#if phone}
+          <text x="18" y="50" class="label">use_inference_chat_template · ppo_trainer.yaml</text>
+          {#each [
+            { label: '1 generate', labelZh: '1 生成', key: 'first-generation' },
+            { label: '2 tool', labelZh: '2 tool', key: 'tool' },
+            { label: '3 prompt', labelZh: '3 prompt', key: 'next-prompt' },
+            { label: '4 train', labelZh: '4 训练', key: 'training' },
+          ] as node, i}
+            <text data-timeline-node={node.key} x={[18, 98, 162, 250][i]} y="68" class="tiny strong reveal" opacity={phase >= [0, 1, 2, 4][i] ? 1 : 0}>{t(node.label, node.labelZh)}</text>
+          {/each}
+          {#each [0, 1, 2] as i}
+            <text x={[82, 138, 234][i]} y="68" class="tiny reveal" opacity={phase >= [1, 2, 4][i] ? 1 : 0}>→</text>
+          {/each}
+
+          <rect data-rollout-record="true" x="20" y="74" width="260" height="66" rx="9" fill="var(--panel)" stroke="var(--line)" />
+          <text data-record-count={phase === 0 ? T.firstAssistant.length : phase < 4 ? T.nextPromptTokens : T.totalTokens} x="30" y="92" class="small strong">{phase === 0 ? t(`first generation · ${T.firstAssistant.length} response IDs`, `第一轮生成 · ${T.firstAssistant.length} 个 response ID`) : phase === 1 ? t(`tool · ${T.firstAssistant.length} + ${T.tool.length} = ${T.nextPromptTokens} response IDs`, `tool · ${T.firstAssistant.length} + ${T.tool.length} = ${T.nextPromptTokens} 个 response ID`) : phase < 4 ? t(`next prompt · ${T.nextPromptTokens} response IDs so far`, `下一轮 prompt · 已有 ${T.nextPromptTokens} 个 response ID`) : t(`training · ${T.nextPromptTokens} + ${T.followUp.length} = ${T.totalTokens} response IDs`, `训练 · ${T.nextPromptTokens} + ${T.followUp.length} = ${T.totalTokens} 个 response ID`)}</text>
+          <text data-record-first="true" x="30" y="111" class="mono">{T.firstAssistant.join(' ')}</text>
+          {#if phase === 0}
+            <text x="30" y="129" class="tiny">{t('assistant writes five IDs', 'assistant 写入 5 个 ID')}</text>
+          {:else if phase < 4}
+            <text data-record-tool="true" x="30" y="129" class="mono">{T.tool.join(' ')} · {t('tool appended', 'tool 加入')}</text>
+          {:else}
+            <text data-record-followup="true" x="30" y="129" class="mono">{[...T.tool, ...T.followUp].join(' ')}</text>
+          {/if}
+
+          <g data-option-panel="false" opacity={phase === 2 ? 1 : 0} class="reveal">
+            <rect data-prompt-panel="false" x="20" y="146" width="260" height="64" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="30" y="164" class="small strong">FALSE · {t('default · recorded IDs', '默认 · 已记录 ID')}</text>
+            <text data-next-prompt="false" x="30" y="186" class="result">{T.firstAssistant.length} + {T.tool.length} = {T.nextPromptTokens} · R0 R1 {t('kept', '保留')}</text>
+            <text x="30" y="206" class="tiny">{t('full reasoning · more context', '完整 reasoning · 上下文更多')}</text>
+          </g>
+          <g data-option-panel="true" opacity={phase >= 3 ? 1 : 0} class="reveal">
+            <rect data-prompt-panel="true" x="20" y="146" width="260" height="64" rx="9" fill="var(--panel)" stroke="var(--line)" />
+            <text x="30" y="164" class="small strong">TRUE · {t('inference render', 'inference 渲染')}</text>
+            <text data-next-prompt="true" x="30" y="186" class="result">{T.nextPromptTokens} − {T.reasoning.length} = {T.nextPromptWithoutOldReasoningTokens} · R0 R1 {t('dropped', '删除')}</text>
+            <text data-production-inference="true" x="30" y="206" class="tiny">{t('can match production inference history', '可匹配生产 inference 的历史')}</text>
+          </g>
+          <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+            <text x={W / 2} y="226" text-anchor="middle" class="result">{t(`default False ${T.nextPromptTokens} kept · True ${T.nextPromptWithoutOldReasoningTokens} dropped`, `默认 False ${T.nextPromptTokens} 保留 · True ${T.nextPromptWithoutOldReasoningTokens} 删除`)}</text>
+          </g>
+        {:else}
         <text x={phone ? 18 : 30} y="60" class="label">use_inference_chat_template · ppo_trainer.yaml</text>
-        <rect x={phone ? 20 : 110} y={phone ? 84 : 90} width={phone ? 260 : 500} height={phone ? 110 : 100} rx="11" fill="var(--panel)" stroke="var(--line)" />
-        <text x={W / 2} y={phone ? 116 : 122} text-anchor="middle" class="small strong">training input_ids · {T.totalTokens} IDs</text>
-        <text x={W / 2} y={phone ? 150 : 156} text-anchor="middle" class="mono">{T.firstAssistant.join(' ')}</text>
-        <text x={W / 2} y={phone ? 178 : 180} text-anchor="middle" class="mono">{[...T.tool, ...T.followUp].join(' ')}</text>
-        <g opacity={phase >= 1 ? 1 : 0} class="reveal">
-          <rect x={phone ? 20 : 30} y={phone ? 214 : 220} width={phone ? 260 : 315} height={phone ? 260 : 280} rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={phone ? 34 : 46} y={phone ? 244 : 250} class="small strong">FALSE · {t('pinned default', '固定配置默认值')}</text>
-          <text x={phone ? 34 : 46} y={phone ? 278 : 284} class="tiny">{t('rollout = recorded training IDs', 'rollout = 已记录的训练 ID')}</text>
-          <text x={phone ? 34 : 46} y={phone ? 314 : 322} class="result">{T.totalTokens} IDs</text>
-          <text x={phone ? 34 : 46} y={phone ? 350 : 360} class="mono">R0 R1 · {t('kept', '保留')}</text>
-          <text x={phone ? 34 : 46} y={phone ? 398 : 414} class="small">{t('training and rollout share history', '训练与 rollout 看到同一历史')}</text>
-          <text x={phone ? 34 : 46} y={phone ? 440 : 458} class="tiny">{t('longer context than the other option', '比另一选项占用更多上下文')}</text>
+        {#each [
+          { en: '1 · first generation', zh: '1 · 第一轮生成', shortEn: '1 · first generation', shortZh: '1 · 第一轮生成', key: 'first-generation' },
+          { en: '2 · tool', zh: '2 · tool', shortEn: '2 · tool', shortZh: '2 · tool', key: 'tool' },
+          { en: '3 · next rollout prompt', zh: '3 · 下一轮 rollout prompt', shortEn: '3 · next prompt', shortZh: '3 · 下一轮 prompt', key: 'next-prompt' },
+          { en: '4 · training', zh: '4 · 训练', shortEn: '4 · training', shortZh: '4 · 训练', key: 'training' },
+        ] as node, i}
+          <text data-timeline-node={node.key} x={phone ? (i % 2 === 0 ? 18 : 182) : [30, 205, 305, 535][i]} y={phone ? (i < 2 ? 84 : 106) : 90} class="tiny strong reveal" opacity={phase >= [0, 1, 2, 4][i] ? 1 : 0}>{phone ? t(node.shortEn, node.shortZh) : t(node.en, node.zh)}</text>
+        {/each}
+        {#each [0, 1, 2] as i}
+          {#if !phone || i !== 1}
+            <text x={phone ? 156 : [178, 278, 482][i]} y={phone ? (i === 0 ? 84 : 106) : 90} class="tiny reveal" opacity={phase >= [1, 2, 4][i] ? 1 : 0}>→</text>
+          {/if}
+        {/each}
+
+        <rect data-rollout-record="true" x={phone ? 20 : 110} y={phone ? 122 : 110} width={phone ? 260 : 500} height={phone ? 112 : 120} rx="11" fill="var(--panel)" stroke="var(--line)" />
+        <text x={W / 2} y={phone ? 148 : 136} text-anchor="middle" class="small strong">{phase === 0 ? t('first generation · R/A recorded', '第一轮生成 · 记录 R/A') : phase === 1 ? t('tool · T appended', 'tool · 加入 T') : phase < 4 ? t('next prompt · record so far', '下一轮 prompt · 目前记录') : t('training · final joined record', '训练 · 最终拼接记录')}</text>
+        <text data-record-count={phase === 0 ? T.firstAssistant.length : phase < 4 ? T.nextPromptTokens : T.totalTokens} x={W / 2} y={phone ? 174 : 162} text-anchor="middle" class="small">{phase === 0 ? `${T.firstAssistant.length} ${t('response IDs', '个 response ID')}` : phase < 4 ? `${T.firstAssistant.length} + ${T.tool.length} = ${T.nextPromptTokens} ${t('response IDs', '个 response ID')}` : `${T.nextPromptTokens} + ${T.followUp.length} = ${T.totalTokens} ${t('response IDs', '个 response ID')}`}</text>
+        <text data-record-first="true" x={W / 2} y={phone ? 198 : 188} text-anchor="middle" class="mono">{T.firstAssistant.join(' ')}</text>
+        {#if phase === 0}
+          <text x={W / 2} y={phone ? 222 : 214} text-anchor="middle" class="tiny">{t('assistant writes five IDs', 'assistant 写入 5 个 ID')}</text>
+        {:else if phase < 4}
+          <text data-record-tool="true" x={W / 2} y={phone ? 222 : 214} text-anchor="middle" class="mono">{T.tool.join(' ')} · {t('tool appended', 'tool 加入')}</text>
+        {:else}
+          <text data-record-followup="true" x={W / 2} y={phone ? 222 : 214} text-anchor="middle" class="mono">{[...T.tool, ...T.followUp].join(' ')}</text>
+        {/if}
+
+        <g data-option-panel="false" opacity={phone ? (phase === 2 ? 1 : 0) : (phase >= 2 ? 1 : 0)} class="reveal">
+          <rect data-prompt-panel="false" x={phone ? 20 : 30} y={phone ? 254 : 250} width={phone ? 260 : 315} height={phone ? 250 : 280} rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 34 : 46} y={phone ? 284 : 280} class="small strong">FALSE · {t('pinned default', '固定配置默认值')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 318 : 314} class="tiny">{t('read recorded IDs so far', '读取目前已记录的 ID')}</text>
+          <text data-next-prompt="false" x={phone ? 34 : 46} y={phone ? 352 : 352} class="result">{T.firstAssistant.length} + {T.tool.length} = {T.nextPromptTokens} {t('response IDs', '个 response ID')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 390 : 390} class="mono">R0 R1 · {t('kept', '保留')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 428 : 428} class="small">{t('next generation sees full reasoning', '下一轮生成看到完整 reasoning')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 468 : 468} class="tiny">{t('more context than True in this example', '本例比 True 占用更多上下文')}</text>
         </g>
-        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
-          <rect x={phone ? 20 : 375} y={phone ? 494 : 220} width={phone ? 260 : 315} height={phone ? 280 : 280} rx="11" fill="var(--panel)" stroke="var(--line)" />
-          <text x={phone ? 34 : 391} y={phone ? 524 : 250} class="small strong">TRUE · {t('inference template', 'inference 模板')}</text>
-          <text x={phone ? 34 : 391} y={phone ? 558 : 284} class="tiny">{t('rollout = render current messages', 'rollout = 渲染当前消息')}</text>
-          <text x={phone ? 34 : 391} y={phone ? 594 : 322} class="result">{T.withoutOldReasoningTokens} IDs</text>
-          <rect x={phone ? 34 : 391} y={phone ? 622 : 340} width={phone ? 190 : 190} height="40" rx="6" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="5 3" />
-          <text x={phone ? 44 : 401} y={phone ? 648 : 367} class="tiny">R0 R1 · {t('may be dropped', '可能被删掉')}</text>
-          <text x={phone ? 34 : 391} y={phone ? 704 : 414} class="small">{t('can match production history', '可以与生产历史一致')}</text>
-          <text x={phone ? 34 : 391} y={phone ? 740 : 458} class="tiny">{t('shorter context in this example', '本例的上下文更短')}</text>
+        <g data-option-panel="true" opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <rect data-prompt-panel="true" x={phone ? 20 : 375} y={phone ? 254 : 250} width={phone ? 260 : 315} height={phone ? 250 : 280} rx="11" fill="var(--panel)" stroke="var(--line)" />
+          <text x={phone ? 34 : 391} y={phone ? 284 : 280} class="small strong">TRUE · {t('inference template', 'inference 模板')}</text>
+          <text x={phone ? 34 : 391} y={phone ? 318 : 314} class="tiny">{t('render current messages', '渲染当前消息')}</text>
+          <text data-next-prompt="true" x={phone ? 34 : 391} y="352" class="result">{T.nextPromptTokens} − {T.reasoning.length} = {T.nextPromptWithoutOldReasoningTokens} {t('response IDs', '个 response ID')}</text>
+          <rect x={phone ? 34 : 391} y={phone ? 374 : 370} width="190" height="36" rx="6" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="5 3" />
+          <text x={phone ? 44 : 401} y={phone ? 397 : 393} class="tiny">R0 R1 · {t('dropped in this example', '本例删除')}</text>
+          <text data-production-inference="true" x={phone ? 34 : 391} y="428" class="small">{t('can match production inference history', '可匹配生产 inference 的历史')}</text>
+          <text x={phone ? 34 : 391} y="468" class="tiny">{t('less context in this example', '本例的上下文更少')}</text>
         </g>
-        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-          <text x={W / 2} y={phone ? 824 : 560} text-anchor="middle" class="result">training {T.totalTokens} · rollout {T.totalTokens} / {T.withoutOldReasoningTokens}</text>
-          <text x={W / 2} y={phone ? 866 : 608} text-anchor="middle" class="small strong">{t('Chapter complete · this config keeps full reasoning by default', '本章收尾 · 这份配置默认保留完整 reasoning')}</text>
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          {#if phone}
+            <text x={W / 2} y="542" text-anchor="middle" class="result">False {T.nextPromptTokens} {t('kept', '保留')} · True {T.nextPromptWithoutOldReasoningTokens} {t('dropped', '删除')}</text>
+            <text x={W / 2} y="580" text-anchor="middle" class="small">{t(`training ${T.totalTokens} under either option`, `两种选项训练都为 ${T.totalTokens}`)}</text>
+            <text x={W / 2} y="636" text-anchor="middle" class="small strong">{t('Chapter complete · full reasoning by default', '本章收尾 · 默认保留完整 reasoning')}</text>
+          {:else}
+            <text x={W / 2} y="590" text-anchor="middle" class="result">{t(`next prompt ${T.nextPromptTokens} / ${T.nextPromptWithoutOldReasoningTokens} · training ${T.totalTokens} under either option`, `下一轮 prompt ${T.nextPromptTokens} / ${T.nextPromptWithoutOldReasoningTokens} · 两种选项训练都为 ${T.totalTokens}`)}</text>
+            <text x={W / 2} y="632" text-anchor="middle" class="small strong">{t('Chapter complete · this config keeps full reasoning by default', '本章收尾 · 这份配置默认保留完整 reasoning')}</text>
+          {/if}
         </g>
+        {/if}
       {/if}
       {#if step === 3 || step === 4}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('→ = next message · schematic, not template text', '→ = 下一条消息 · 示意，不是模板原文')}</text>
       {/if}
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
+      {#if !(phone && step === 6)}
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
+      {/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
@@ -395,6 +467,8 @@
     .footnote { font-size: 14px; }
     .delta-step .tiny, .delta-step .mono { font-size: 13px; }
     .fixed-base-step .label, .fixed-base-step .small, .fixed-base-step .tiny, .fixed-base-step .mono { font-size: 14px; }
+    .timeline-step .label, .timeline-step .small, .timeline-step .tiny, .timeline-step .mono { font-size: 14px; }
+    .warning-step .tiny, .warning-step .mono { font-size: 13px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }

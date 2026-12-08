@@ -266,47 +266,56 @@ $$same=\mathrm{false}\Longrightarrow \operatorname{logger.warning}(\text{tokeniz
 
 ### 接下来
 
-第 7 步比较 rollout 的两种模板选择。保留完整 reasoning 可能让 rollout 与生产看到不同历史，所以要把检查结果和模板选择放在一起理解。
+第 7 步比较 rollout 的两种模板选择。保留完整 reasoning 可能让 rollout 与生产 inference 看到不同历史，所以要把检查结果和模板选择放在一起理解。
 
 来源：`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `verl/workers/rollout/schemas.py:180-221`；`verl/workers/rollout/sglang_rollout/sglang_rollout.py:944-945,968-971,996-1006,1059`；`verl/trainer/config/ppo_trainer.yaml:36,329,450`；`docs/sglang_multiturn/multiturn.rst:64-77`。
 
 ## 第 7 步 · 选择 rollout 看到的历史
 
-**一句话。** 固定的 `ppo_trainer.yaml` 让 rollout 与训练保留完整 reasoning；inference 模板选项可以删掉旧 reasoning，缩短 rollout 上下文并匹配生产历史。
+**一句话。** tool 后，下一轮 rollout prompt 可以读取已记录的 ID，也可以读取 inference 模板的渲染结果；后续 assistant 再加入训练记录，训练仍保留全部 10 个 response ID。
 
 ### 图上是什么
 
-- 两个选项都从同一份 10 个 ID 的训练记录开始：两个 reasoning、三个回答、三个 tool 和两个后续 assistant ID。
-- `use_inference_chat_template = False` 是 `ppo_trainer.yaml` 的默认值。rollout 复用这些记录 ID，因此看到全部 10 个，与训练历史一致。
-- `True` 使用模型的 inference 模板渲染当前消息。在构造的 reasoning 情形中，两个旧 reasoning ID 消失，剩 8 个 rollout 位置。
-- inference 选项可以匹配生产模板并缩短上下文，但不会改变上方两个选项共用的 10 个训练 ID。
+- 时间线跟随同一个构造请求：第一轮生成记录 `R0 R1 A0 A1 A2`，tool 加入 `T0 T1 T2`，下一轮 rollout prompt 选择输入，训练最后读取拼接记录。
+- tool 刚加入时，记录有 8 个 response ID。`use_inference_chat_template = False` 是 `ppo_trainer.yaml` 的默认值，它读取这些记录 ID，并保留 `R0 R1`。
+- `True` 使用模型的 inference 模板渲染当前消息。在这个构造的 reasoning 情形中，它删去 `R0 R1`，留下 6 个 response ID。这样可以匹配生产 inference 的模板和历史。
+- 下一轮生成随后才产生 `B0 B1`。这两个 ID 加入后，训练记录有 10 个 response ID。两种模板选择都不会改写这份拼接训练记录。
+- 这些数字只数 response ID，不含原来的 user prompt 和 generation-prompt ID，因此不是 `get_generation_prompt_ids` 返回列表的原始长度。
 
 ### 公式与符号
 
-$$R_{false}=I,\qquad R_{true}=\operatorname{template}_{inference}(messages)$$
+$$\begin{gathered}P_{false}=I_8\\P_{true}=\operatorname{template}_{inference}(M)\\I_{10}=\operatorname{append}(I_8,B)\end{gathered}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $R_{false}$ | `use_inference_chat_template = False` 时的 rollout ID | `get_generation_prompt_ids` 返回 `self.input_ids` |
-| $R_{true}$ | 选项为 `True` 时的 rollout ID | 渲染当前完整消息 |
-| $I$ | 已记录的训练 ID | 第 5 步的固定基础增量 |
-| $\operatorname{template}_{inference}$ | 模型用于生产场景的 chat template | 可能删除旧 reasoning |
+| $P_{false}$ | 选项为 `False` 时，下一轮 prompt 的 response ID | `self.input_ids` |
+| $P_{true}$ | 选项为 `True` 时，渲染的 response ID | 当前消息 |
+| $I_8$ | tool 刚加入时的拼接记录 | 5 个 assistant + 3 个 tool ID |
+| $M$ | tool 刚加入时的当前消息 | 同一个构造请求 |
+| $\operatorname{template}_{inference}$ | 生产 inference 模板 | 可删 R0 R1 |
+| $B$ | 后续 assistant 的 `B0 B1` | 下一轮 prompt 之后生成 |
+| $I_{10}$ | 最终拼接训练记录 | 加入 B0 B1 |
 
 ### 代入图上的数
 
-| 选项 | 训练 ID | 本例的 rollout ID | 旧 reasoning |
-|---|---:|---:|---|
-| `False`，固定配置默认值 | 10 | 10 | 保留 |
-| `True`，inference 模板 | 10 | 8 | 本例删除 |
+| 时刻 | 使用的 ID | 数量 | R0 R1 |
+|---|---|---:|---|
+| 第一轮生成 | `R0 R1 A0 A1 A2` | 5 | 保留 |
+| tool 加入后 | R/A + `T0 T1 T2` | 5+3=8 | 保留 |
+| 下一轮 prompt，`False` | 目前已记录的 ID | 8 | 保留 |
+| 下一轮 prompt，`True` | inference 渲染 | 8−2=6 | 本例删除 |
+| 最终训练记录 | $I_8$ + `B0 B1` | 8+2=10 | 保留 |
 
-两者相差 $10-8=2$ 个 rollout 位置。这是上下文长度例，不是延迟或质量测量。
+两种 prompt 选项相差 $8-6=2$ 个 response 位置。这是上下文长度例，不是延迟或质量测量。第 6 步之后的完整渲染对照仍是 10 个拼接 ID 对 8 个完整 inference ID，因为那时已经生成 `B0 B1`。
 
 ### 来源边界与版本范围
 
-默认值声明特意点名 `ppo_trainer.yaml`。同一提交中的 `ppo_megatron_trainer.yaml` 设置为 `use_inference_chat_template: True`，这两份文件没有统一默认值。来源给出的取舍涉及训练与 rollout 一致性、上下文用量和生产一致性，没有给出普遍获胜的选项，也没有给出训练、rollout、生产三阶段的统一方案。
+rollout 循环在 `sglang_rollout.py:738-766` 加入 tool 返回，然后调用 `get_generation_prompt_ids`。它在 `:767-811` 生成并加入后续 assistant。`schemas.py:143-163` 展示两个 prompt 分支以及之后的 assistant 追加。`True` 分支返回一份独立渲染，不会替换已记录的 `input_ids`。
+
+默认值声明特意点名 `ppo_trainer.yaml`。同一提交中的 `ppo_megatron_trainer.yaml` 设置为 `use_inference_chat_template: True`，这两份文件没有统一默认值。来源给出的取舍涉及训练与 rollout 一致性、上下文用量和生产 inference 一致性，没有给出普遍获胜的选项，也没有给出训练、rollout、生产 inference 三阶段的统一方案。
 
 ### 收尾
 
 固定基础增量还原带角色的训练 ID，收尾检查将它们与完整分词对照，具名配置默认让 rollout 与训练保留完整 reasoning。第 25 章开启新部分，讲一次超额采样实验：保留 4 份结果，并跟着取消的请求看 padding 和奖励分母。
 
-来源：`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `verl/workers/rollout/schemas.py:143-151`；`verl/trainer/config/ppo_trainer.yaml:449-452` 和 `ppo_megatron_trainer.yaml:181-190`；`docs/sglang_multiturn/multiturn.rst:188-209`。
+来源：`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `verl/workers/rollout/schemas.py:143-163`；`verl/workers/rollout/sglang_rollout/sglang_rollout.py:738-811`；`verl/trainer/config/ppo_trainer.yaml:449-452` 和 `ppo_megatron_trainer.yaml:181-190`；`docs/sglang_multiturn/multiturn.rst:188-209`。

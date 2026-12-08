@@ -266,47 +266,56 @@ The implementation logs a warning and decoded outputs at INFO level. It does not
 
 ### Next
 
-Step 7 compares the two rollout template choices. Keeping full reasoning can intentionally produce different rollout and production histories, so the check and the template choice must be read together.
+Step 7 compares the two rollout template choices. Keeping full reasoning can intentionally produce different rollout and production-inference histories, so the check and the template choice must be read together.
 
 Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `verl/workers/rollout/schemas.py:180-221`; `verl/workers/rollout/sglang_rollout/sglang_rollout.py:944-945,968-971,996-1006,1059`; `verl/trainer/config/ppo_trainer.yaml:36,329,450`; `docs/sglang_multiturn/multiturn.rst:64-77`.
 
 ## Step 7 · Choose which history rollout sees
 
-**One sentence.** The pinned `ppo_trainer.yaml` keeps full reasoning for rollout and training, while the inference-template option can remove old reasoning to shorten the rollout context and match production history.
+**One sentence.** After the tool, the next rollout prompt reads either the recorded IDs or an inference-template render; the follow-up assistant then joins the training record, which keeps all ten response IDs.
 
 ### On the stage
 
-- Both options start with the same ten-ID training record: two reasoning, three answer, three tool and two follow-up assistant IDs.
-- `use_inference_chat_template = False` is the default in `ppo_trainer.yaml`. Rollout reuses those recorded IDs, so it sees all ten and shares the training history.
-- `True` renders the current messages with the model's inference template. In the constructed reasoning-aware case, the two old reasoning IDs disappear, leaving eight rollout positions.
-- The inference option can match the production template and shorten context. It does not change the ten-ID training record shown above the two options.
+- The timeline follows one constructed request: first generation records `R0 R1 A0 A1 A2`, the tool appends `T0 T1 T2`, the next rollout prompt chooses an input, and training receives the final joined record.
+- Immediately after the tool, the record has eight response IDs. `use_inference_chat_template = False`, the default in `ppo_trainer.yaml`, reads those recorded IDs and keeps `R0 R1`.
+- `True` renders the current messages with the model's inference template. In this constructed reasoning-aware case, it drops `R0 R1`, leaving six response IDs. This can match the production-inference template and history.
+- The next generation produces `B0 B1` afterward. Appending those two IDs gives training ten response IDs. Neither template choice rewrites that joined training record.
+- These counts cover response IDs only. They exclude the original user prompt and generation-prompt IDs, so they are not raw lengths returned by `get_generation_prompt_ids`.
 
 ### Formula and symbols
 
-$$R_{false}=I,\qquad R_{true}=\operatorname{template}_{inference}(messages)$$
+$$\begin{gathered}P_{false}=I_8\\P_{true}=\operatorname{template}_{inference}(M)\\I_{10}=\operatorname{append}(I_8,B)\end{gathered}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $R_{false}$ | Rollout IDs with `use_inference_chat_template = False` | `get_generation_prompt_ids` returns `self.input_ids` |
-| $R_{true}$ | Rollout IDs with the option set to `True` | Full current-message rendering |
-| $I$ | Recorded training IDs | Fixed-base deltas from Step 5 |
-| $\operatorname{template}_{inference}$ | Model's production-style chat template | May remove old reasoning |
+| $P_{false}$ | Next-prompt response IDs with the option `False` | `self.input_ids` |
+| $P_{true}$ | Rendered response IDs with the option `True` | Current messages |
+| $I_8$ | Joined record immediately after the tool | 5 assistant + 3 tool IDs |
+| $M$ | Current messages immediately after the tool | The same constructed request |
+| $\operatorname{template}_{inference}$ | Production-inference template | May drop R0 R1 |
+| $B$ | Follow-up assistant IDs `B0 B1` | Generated after the next prompt |
+| $I_{10}$ | Final joined training record | B0 B1 appended |
 
 ### The numbers on the stage
 
-| Option | Training IDs | Rollout IDs in this example | Old reasoning |
-|---|---:|---:|---|
-| `False`, pinned default | 10 | 10 | Kept |
-| `True`, inference template | 10 | 8 | Dropped in this case |
+| When | IDs used | Count | R0 R1 |
+|---|---|---:|---|
+| First generation | `R0 R1 A0 A1 A2` | 5 | Kept |
+| After the tool | R/A + `T0 T1 T2` | 5+3=8 | Kept |
+| Next prompt, `False` | Recorded IDs so far | 8 | Kept |
+| Next prompt, `True` | Inference render | 8−2=6 | Dropped in this case |
+| Final training record | $I_8$ + `B0 B1` | 8+2=10 | Kept |
 
-The difference is $10-8=2$ rollout positions. This is a context-length example, not a latency or quality measurement.
+The two prompt options differ by $8-6=2$ response positions. This is a context-length example, not a latency or quality measurement. Step 6's later full-render comparison still has ten joined IDs and eight full-inference IDs because `B0 B1` exists by then.
 
 ### Source boundary and version scope
 
-The default statement names `ppo_trainer.yaml` deliberately. At the same commit, `ppo_megatron_trainer.yaml` sets `use_inference_chat_template: True`. There is no single default across those two files. The source documents a trade-off between training/rollout consistency, context use and production consistency; it does not report a universal winner or a unified training/rollout/production solution.
+The rollout loop appends the tool response at `sglang_rollout.py:738-766`, then calls `get_generation_prompt_ids`. It generates and appends the follow-up assistant at `:767-811`. `schemas.py:143-163` shows the two prompt branches and the later assistant append. The `True` branch returns a separate render; it does not replace the recorded `input_ids`.
+
+The default statement names `ppo_trainer.yaml` deliberately. At the same commit, `ppo_megatron_trainer.yaml` sets `use_inference_chat_template: True`. There is no single default across those two files. The source documents a trade-off between training/rollout consistency, context use and production-inference consistency; it does not report a universal winner or a unified training/rollout/production-inference solution.
 
 ### End
 
 Fixed-base deltas reconstruct role-labelled training IDs, finalization checks them against full tokenization, and the named config keeps full reasoning for rollout and training. Chapter 25 starts a new part with an over-sampling experiment: it keeps four results and follows the cancelled requests into padding and the reward denominator.
 
-Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `verl/workers/rollout/schemas.py:143-151`; `verl/trainer/config/ppo_trainer.yaml:449-452` and `ppo_megatron_trainer.yaml:181-190`; `docs/sglang_multiturn/multiturn.rst:188-209`.
+Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `verl/workers/rollout/schemas.py:143-163`; `verl/workers/rollout/sglang_rollout/sglang_rollout.py:738-811`; `verl/trainer/config/ppo_trainer.yaml:449-452` and `ppo_megatron_trainer.yaml:181-190`; `docs/sglang_multiturn/multiturn.rst:188-209`.

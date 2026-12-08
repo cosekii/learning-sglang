@@ -1170,6 +1170,8 @@ export const AGENT_TOKENIZATION = {
   assistantTokens: TOKENIZE_ASSISTANT.length,
   toolTokens: TOKENIZE_TOOL.length,
   withoutOldReasoningTokens: TOKENIZE_RESPONSE.length - TOKENIZE_REASONING.length,
+  nextPromptTokens: TOKENIZE_REASONING.length + TOKENIZE_ANSWER.length + TOKENIZE_TOOL.length,
+  nextPromptWithoutOldReasoningTokens: TOKENIZE_ANSWER.length + TOKENIZE_TOOL.length,
   newlineTogetherId: 271,
   newlineSeparateIds: [198, 198],
   deltaPrev: TOKENIZE_DELTA_PREV,
@@ -1204,6 +1206,10 @@ if (AGENT_TOKENIZATION.totalTokens !== 10 || AGENT_TOKENIZATION.assistantTokens 
 }
 if (AGENT_TOKENIZATION.lossMask.filter((value) => value === 1).length !== AGENT_TOKENIZATION.assistantTokens) {
   throw new Error('Tokenization loss mask must include only assistant tokens');
+}
+if (AGENT_TOKENIZATION.nextPromptTokens + AGENT_TOKENIZATION.followUp.length !== AGENT_TOKENIZATION.totalTokens
+  || AGENT_TOKENIZATION.nextPromptWithoutOldReasoningTokens + AGENT_TOKENIZATION.followUp.length !== AGENT_TOKENIZATION.withoutOldReasoningTokens) {
+  throw new Error('The follow-up assistant must complete both final-history counts');
 }
 
 // Chapter 25: constructed six-request schedule for the pinned over-sample

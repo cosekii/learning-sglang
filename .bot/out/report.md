@@ -1,3 +1,20 @@
+## 2026-12-07 23:20 PST · lane k2 · ML-139：Ch.24 Step 7 消费时间线与手机阅读上下文
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`e62074a7`，工作树干净。direction 所指旧树的 ML-138 dirty 不搬写，因此本轮取 ML-139～141 中最老且没有已推或未提交修复的 **ML-139**。只改 Ch.24 Step 7、Step 6→7 直接接缝及本步派生数字，不处理 ML-140／141，不碰其他 lane 的书或 `.bot/memory/`。回归仍只有无具体失败行的 `exit 13`，不另立教程 finding。本轮形成 **1 项 ML-139 修复材料**；协调 finding 新增／关闭 **0／0**，ML-139 保持开放。
+- **机制与时间修正**：舞台依次演出第一轮生成记录 5 个 ID、tool 加入后为 `5+3=8`、下一轮 prompt 选择 `False=8` 或 `True=8−2=6`、随后生成 `B0 B1`，最终训练记录为 `8+2=10`。pinned `sglang_rollout.py:738-811` 证明下一次 prompt 在后续 assistant 之前，因此本步旧稿的 10／8 已纠正为 8／6；Step 6 的完成态 10／8 不变。`True` 返回独立 inference 渲染，不改写 joined `input_ids`；两种选项下训练都保留 10 个 response ID。生产一致性全部限定为 **production inference** 的模板／历史。计数只含 response ID，不含原 user prompt 或 generation-prompt ID。新数字由 `AGENT_TOKENIZATION` 派生，并有最终计数不变量。
+- **呈现与接缝**：桌面保持两个选项并排。手机改为 230 viewBox 高的紧凑舞台：一行时间线、三行实时记录、一个选项槽和一行保留 default False／两种结果的收尾；训练记录仍在末相可见。Step 6 桌面仅将 `.tiny/.mono` 提为 13px，未改 warning 机制。双语 deep、MDX 和生成 transcript 同步；deep 公式收成单个 `gathered`，两张表缩短标签后，英中 360／390／430 px 抽屉均无正文、公式或表格横溢。
+- **独立 reviewer 两轮**：首轮 **NO-GO**，内容通过但有两个显示洞：Step 6 英文桌面 seam 字号 9.8345px、中文 390px caption／controls 超出首屏。整改后同一 reviewer **GO：剩余 must-fix 0、内容洞 0、证据内显示洞 0**；易读 **12/12**、原十二项 **24/24**。R1：「tool 回答后，下一轮可以用 8 个 ID，或删掉两个旧思考 ID 用 6 个；B0 B1 之后加入，训练仍有 10 个。」动画 census **M=1、S=0、F=0、X=0**。这些是作者侧材料，不是协调 verdict。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **113 页**；transcript **7 步、0 flags**，连续两次 SHA-256 均为 `aeebaea445db2dee0cc43d67474e03b1bc7039a085d7452b17a3e02332467bc8`；Step 7 readability **0 机械问题**；deep-check／zh-check 通过；英文整章与中文 Step 7 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 和检查产生的 `http:/` 已清除。
+- **逐相与 deep 证据**：`.bot/out/ml139-step7-audit.mjs` 最终覆盖 **24 entries、80 Step 7 舞台状态＋8 Step 6 previous 状态＋8 deep drawer 状态、64 次机制转变，failures=[]**，最低舞台字号 **10.32625px**，previous seam 最低 **10.65407px**，负控能检出强制溢出。English／中文 × 360／390／430px 均检查 caption 与 controls 首屏可见；最紧的英文 430px 末相 `captionY=596.25`、`controlsBottom=841.609375<844`，中文三宽 `controlsBottom=792.40625<844`。direct／previous 终态一致，8 组双语 drawer 均验证身份、焦点、Escape 返回及内容边界。
+- **实图与代理边界**：代表图 `.bot/out/ml139-step7-audit/zh-390-direct-p4.png`，另有 `npm run shot` 生成的 `.bot/out/ml139-shot/en-step7.png` 与 `.bot/out/ml139-shot-zh390/zh-step7.png`。本模型和独立 reviewer 均不能读取 PNG，未声称人类视觉通过；显示洞 0 只依据实时 DOM、几何、文本和 reviewer 复核。首轮浏览器出现 `unsettled top-level await` 和一次停滞，审计加入 keep-alive 与截图超时后最终通过。未运行真实 tokenizer、训练、模型、GPU、全站回归、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与后续**：开始时 `node_modules` 是指向协调 checkout 的符号链接；只删除本目录链接并以 `npm ci --cache .bot/out/npm-cache` 本地安装，没有向协调 checkout 写文件。自起 **4840** dev server 已停止，自有浏览器脚本均关闭，孤立 Chrome 已清理。复看运行 `npx astro dev --background --port 4840 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4840/learning-sglang/ml-sys/ch/24-fixed-base-tokenization/?step=7`。提交 `[k2] Show when rollout and training read token histories`，推 `origin/tutorials`。下一单元按 review.md 修 **ML-140**，一次一步。
+
+**本轮总结（≤5 行）**：lane k2 修 ML Systems Ch.24 Step 7 的 ML-139：演出 5→8→下一轮 prompt 8／6→训练 10 的消费时间线，纠正 B0 B1 尚未生成时的计数，并将生产一致性限定为 production inference。
+独立 reviewer 首轮两个显示洞整改后 GO：12/12、24/24、内容洞 0、证据内显示洞 0；80 舞台＋8 前步＋8 deep 状态零失败，手机三宽首屏与 Step 6 字号均过。
+代表图 `.bot/out/ml139-step7-audit/zh-390-direct-p4.png`，本地 `http://localhost:4840/learning-sglang/ml-sys/ch/24-fixed-base-tokenization/?step=7`。本模型未目检 PNG，ML-139 不自行关闭。
+
+---
+
 ## 2026-12-07 22:07 PST · lane k2 · ML-137 跟进：英文手机面板 containment
 
 - **范围与复现**：开始 HEAD＝`origin/tutorials`＝`82636105`，工作树干净。按复核只修 Ch.24 Step 6 的英文手机溢出和 `real` 措辞，不改 warning 机制或来源链，也不处理 ML-138／139／140。先把 `en-360`、`en-390`、`en-430` 加入 `.bot/out/ml137-step6-audit.mjs`，未改教程即复现两张训练卡的溢出：**12.482658／13.632626／15.190655 CSS px**，与复核测量一致。此轮仍是 ML-137 修复材料，不自行关闭 finding。
