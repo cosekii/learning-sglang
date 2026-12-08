@@ -15,7 +15,7 @@
 
 ### 下一步
 
-命令接受三种文件，第 2 步看它们怎样读成同一份词表。
+命令接受三种文件，第 2 步看一条记录怎样读成同样的字段。
 
 ## 第 2 步 · 文件的三种样子
 
@@ -23,17 +23,17 @@
 
 ### 台上是什么
 
-- 同一条记录 `Ascend NPU`（别名 `AscendVC`）写成三种：CSV 行 `Ascend NPU, AscendVC`、文本行 `Ascend NPU = AscendVC`、JSON 对象 `{"term":"Ascend NPU","aliases":["AscendVC"]}`。
-- 读取把任何一种都变成同样的字段：词条 `Ascend NPU`、别名 `AscendVC`，就是第 3 步要合并的词表。
-- CSV 还可以带可选的 `note`、`enabled` 列，这条记录里没有。
+- `Ascend NPU` 这条记录（别名 `AscendVC`、备注 `a friend`）有三种写法：CSV 行 `Ascend NPU, AscendVC, a friend`；文本行 `Ascend NPU = AscendVC`；以及真正的 Voxt 1.x 导出 `{"version":3,"entries":[{"term":"Ascend NPU","replacementTerms":["AscendVC"]}]}`。
+- 读取把每一种都变成同样的词条和别名 `Ascend NPU` / `AscendVC`。CSV 还带备注 `a friend`；文本和这个 JSON 导出不带备注。
+- 这是 `terms.csv` 里的一条记录，文件里还有别的行，第 3 步合并整个文件。
 
 ### 源码里
 
-`dictionary_import.go:92-101` 把 `.json` 交给 `parseLegacyExport`，其余交给 `dict.Import` 和 `dict.FormatOf(name)`。`dict.go:117-124` 把 `.txt` 认作文本，其余认作 CSV。`dict.go:165-188` 读文本：` = ` 分开别名，没有 ` = ` 时制表符也行，`#` 和 `//` 行是注释。`dict.go:232-252` 映射中英文表头名（`词条`、`别名`、`备注`、`启用`），第一行没有 `term` 列时退回固定列序。`dict.go:78-90` 按逗号或分号切分别名（全角的 `，`、`；` 也算）。词为空或不可用的整行跳过并计数（`dict.go:165-175`）。示例行是构造的。
+`dictionary_import.go:92-101` 把 `.json` 交给 `parseLegacyExport`，其余交给 `dict.Import` 和 `dict.FormatOf(name)`。`legacy_import.go:140-145` 把这个导出定义成 `version` 加一个 `entries` 数组，数组里的 `term` 和 `replacementTerms` 变成词条和别名；`:156-157` 对没有 `entries` 的对象报 `dict.ErrFormat: no entries`。`dict.go:117-124` 把 `.txt` 认作文本，其余认作 CSV。`dict.go:165-188` 读文本：` = ` 分开别名，没有 ` = ` 时制表符也行，`#` 和 `//` 行是注释。`dict.go:232-252` 映射中英文表头名（`词条`、`别名`、`备注`、`启用`），第一行没有 `term` 列时退回固定列序。`dict.go:78-90` 按逗号或分号切分别名（全角的 `，`、`；` 也算）。词为空或不可用的整行跳过并计数（`dict.go:165-175`）。示例行是构造的。
 
 ### 下一步
 
-三种文件读出来是同一份词条列表。第 3 步把它合并进去。
+读取把每条记录变成字段。第 3 步合并整个文件，里面还有 `PostgreSQL`、`Sam` 和一条空行。
 
 ## 第 3 步 · 合并改了什么
 

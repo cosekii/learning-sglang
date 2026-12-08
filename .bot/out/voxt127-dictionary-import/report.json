@@ -44,14 +44,13 @@
       ],
       "minFont": 11,
       "before": [
-        "term, aliases",
+        "term, aliases, note",
         "reading the file…"
       ],
       "after": [
-        "term, aliases",
-        "one term per line",
-        "{\"term\":\"Ascend NPU\",",
-        "\"aliases\":[\"AscendVC\"]}",
+        "term, aliases, note",
+        "term = aliases, no note",
+        "[{\"term\":\"Ascend NPU\",",
         "term: Ascend NPU",
         "aliases: AscendVC"
       ]
@@ -67,14 +66,13 @@
       ],
       "minFont": 11,
       "before": [
-        "term, aliases",
+        "term, aliases, note",
         "reading the file…"
       ],
       "after": [
-        "term, aliases",
-        "one term per line",
-        "{\"term\":\"Ascend NPU\",",
-        "\"aliases\":[\"AscendVC\"]}",
+        "term, aliases, note",
+        "term = aliases, no note",
+        "[{\"term\":\"Ascend NPU\",",
         "term: Ascend NPU",
         "aliases: AscendVC"
       ]
@@ -127,18 +125,17 @@
       ],
       "minFont": 11,
       "before": [
-        "词条, 别名",
+        "词条, 别名, 备注",
         "读出的词条",
         "正在读文件…"
       ],
       "after": [
-        "词条, 别名",
-        "{\"term\":\"Ascend NPU\",",
-        "\"aliases\":[\"AscendVC\"]}",
+        "词条, 别名, 备注",
+        "词 = 别名，没有备注",
+        "[{\"term\":\"Ascend NPU\",",
         "读出的词条",
         "词条：Ascend NPU",
-        "别名：AscendVC",
-        "词，和它的别名"
+        "别名：AscendVC"
       ]
     },
     {
@@ -152,18 +149,17 @@
       ],
       "minFont": 11,
       "before": [
-        "词条, 别名",
+        "词条, 别名, 备注",
         "读出的词条",
         "正在读文件…"
       ],
       "after": [
-        "词条, 别名",
-        "{\"term\":\"Ascend NPU\",",
-        "\"aliases\":[\"AscendVC\"]}",
+        "词条, 别名, 备注",
+        "词 = 别名，没有备注",
+        "[{\"term\":\"Ascend NPU\",",
         "读出的词条",
         "词条：Ascend NPU",
-        "别名：AscendVC",
-        "词，和它的别名"
+        "别名：AscendVC"
       ]
     },
     {
@@ -214,18 +210,17 @@
       ],
       "minFont": 11,
       "before": [
-        "词条, 别名",
+        "词条, 别名, 备注",
         "读出的词条",
         "正在读文件…"
       ],
       "after": [
-        "词条, 别名",
-        "{\"term\":\"Ascend NPU\",",
-        "\"aliases\":[\"AscendVC\"]}",
+        "词条, 别名, 备注",
+        "词 = 别名，没有备注",
+        "[{\"term\":\"Ascend NPU\",",
         "读出的词条",
         "词条：Ascend NPU",
-        "别名：AscendVC",
-        "词，和它的别名"
+        "别名：AscendVC"
       ]
     },
     {
@@ -239,18 +234,17 @@
       ],
       "minFont": 11,
       "before": [
-        "词条, 别名",
+        "词条, 别名, 备注",
         "读出的词条",
         "正在读文件…"
       ],
       "after": [
-        "词条, 别名",
-        "{\"term\":\"Ascend NPU\",",
-        "\"aliases\":[\"AscendVC\"]}",
+        "词条, 别名, 备注",
+        "词 = 别名，没有备注",
+        "[{\"term\":\"Ascend NPU\",",
         "读出的词条",
         "词条：Ascend NPU",
-        "别名：AscendVC",
-        "词，和它的别名"
+        "别名：AscendVC"
       ]
     },
     {

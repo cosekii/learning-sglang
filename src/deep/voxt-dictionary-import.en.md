@@ -15,7 +15,7 @@
 
 ### Next
 
-The command accepts three file shapes. Step 2 shows how each reads as the same term list.
+The command accepts three file shapes. Step 2 shows how one record reads as the same fields.
 
 ## Step 2 · Three shapes of file
 
@@ -23,17 +23,17 @@ The command accepts three file shapes. Step 2 shows how each reads as the same t
 
 ### On the stage
 
-- One record for `Ascend NPU` with alias `AscendVC` is written three ways: a CSV row `Ascend NPU, AscendVC`, a text line `Ascend NPU = AscendVC`, and a JSON object `{"term":"Ascend NPU","aliases":["AscendVC"]}`.
-- The reader turns any shape into the same fields: term `Ascend NPU`, alias `AscendVC`. That is the term list Step 3 merges.
-- CSV can also carry optional `note` and `enabled` columns; this record leaves them out.
+- The `Ascend NPU` record (alias `AscendVC`, note `a friend`) is written three ways: a CSV row `Ascend NPU, AscendVC, a friend`; a text line `Ascend NPU = AscendVC`; and a real Voxt 1.x export `{"version":3,"entries":[{"term":"Ascend NPU","replacementTerms":["AscendVC"]}]}`.
+- The reader turns each into the same term and aliases, `Ascend NPU` / `AscendVC`. The CSV also carries the note `a friend`; text and this JSON export carry no note.
+- This is one record from `terms.csv`; the file has more rows, and Step 3 merges the whole file.
 
 ### In the sources
 
-`dictionary_import.go:92-101` routes `.json` to `parseLegacyExport` and everything else to `dict.Import` with `dict.FormatOf(name)`. `dict.go:117-124` makes `.txt` text and everything else CSV. `dict.go:165-188` reads text: ` = ` separates aliases, a tab also works when there is no ` = `, and `#` and `//` lines are comments. `dict.go:232-252` maps English and Chinese header names (`词条`, `别名`, `备注`, `启用`) and falls back to the fixed column order when the first row has no `term` column. `dict.go:78-90` splits aliases on commas or semicolons, including the full-width `，` and `；`. A row whose term is empty or unusable is skipped and counted (`dict.go:165-175`). The sample rows are constructed.
+`dictionary_import.go:92-101` routes `.json` to `parseLegacyExport` and everything else to `dict.Import` with `dict.FormatOf(name)`. `legacy_import.go:140-145` defines that export as `version` plus an `entries` array whose `term` and `replacementTerms` become the term and aliases; `:156-157` rejects an object with no `entries` as `dict.ErrFormat: no entries`. `dict.go:117-124` makes `.txt` text and everything else CSV. `dict.go:165-188` reads text: ` = ` separates aliases, a tab also works when there is no ` = `, and `#` and `//` lines are comments. `dict.go:232-252` maps English and Chinese header names (`词条`, `别名`, `备注`, `启用`) and falls back to the fixed column order when the first row has no `term` column. `dict.go:78-90` splits aliases on commas or semicolons, including the full-width `，` and `；`. A row whose term is empty or unusable is skipped and counted (`dict.go:165-175`). The sample rows are constructed.
 
 ### Next
 
-The reader turns each shape into the same term list. Step 3 merges that list.
+The reader turns each record into fields. Step 3 merges the whole file, which also holds `PostgreSQL`, `Sam`, and a blank row.
 
 ## Step 3 · What the merge changes
 

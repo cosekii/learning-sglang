@@ -117,7 +117,15 @@ try {
         if (!has(after, aliasRe)) failures.push(`${name}: output never fills alias`);
         if (!has(after, /Ascend NPU, AscendVC/)) failures.push(`${name}: CSV record missing/partial`);
         if (!has(after, /Ascend NPU = AscendVC/)) failures.push(`${name}: text record missing`);
-        if (!has(after, /"aliases":\["AscendVC"\]/)) failures.push(`${name}: JSON record missing`);
+        if (!has(after, /a friend/)) failures.push(`${name}: CSV note a friend missing`);
+        // Source-derived fixture check for the legacy export schema (Voxt/legacy_import.go:140-157):
+        // top-level `entries` array, each with `term` and `replacementTerms`; a missing `entries` is rejected.
+        const frags = (after.texts || []).filter((x) => /^\{|^\[\{|^"replacementTerms"|^\["AscendVC"/.test(x));
+        let parsed = null;
+        try { parsed = JSON.parse(frags.join('')); } catch {}
+        if (!parsed) failures.push(`${name}: JSON export does not parse: ${frags.join('')}`);
+        else if (!Array.isArray(parsed.entries)) failures.push(`${name}: JSON export missing entries`);
+        else if (!parsed.entries.some((e) => e.term === 'Ascend NPU' && Array.isArray(e.replacementTerms) && e.replacementTerms.includes('AscendVC'))) failures.push(`${name}: JSON entries/term/replacementTerms wrong`);
       }
       const gained = before && after && !has(before, outRe) && has(after, outRe);
       if (!gained) failures.push(`${name}: output fields did not change across phases`);

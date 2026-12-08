@@ -12577,3 +12577,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **审计扩展（`.bot/out/voxt127-audit.mjs`）**：Step 2 现在与 Step 3 一样，在 En desktop／中文 desktop／中文 390 × direct／previous 六个组合各取两机制状态：before（phase 0，输出为空、显示 `reading…`）与 after（phase 3，输出 `term: Ascend NPU`、`aliases: AscendVC`，且 CSV/文本/JSON 三份完整记录同在），断言输出字段由空变满。实跑 **failures=[]**，15 行（Step3×6、Step2×6、Step1×3），最低可见 SVG **11 CSS px**；截图 `step2-*-before/final.png`、`step3-*-before/final.png`。本模型无图像输入，只报 DOM／几何，不写「已看图」。
 - **重跑硬门**：`npm run build` **120 页**；`BOOK=voxt ONLY=38 transcript` **5 steps** 无 flag；`mobile` 三宽无断裂；`readability` Step 1/2/3 各 0；`deep-check` ok 5 steps；`zh-check` all clear。
 - **下一步**：再跑 `pstack-reviewer`；得 GO 后把 Step 2 重做＋provenance＋deep＋重生成 transcript＋`.bot/out` 证据＋本报告合成**一个**教程改动提交并推 origin/tutorials。Voxt-128 仍不动。
+
+---
+
+## lane d · 2026-12-08 14:30 · 补记上一轮完成（第三审 GO、`0a7245aa`）＋第四审两项整改（合法 JSON 导出、Step 2 与 Step 3 词表对齐）
+
+- **补记上一轮完成记录**（此前报告漏写）：Step 2 真解析重做后，第三次 `pstack-reviewer` 给 **GO**（EVAL #6 与 R6=M 均认可）；按其对单根箭头的非阻断建议，改成三根箭头指向同一输出；重建后所有目标门重跑通过，提交 **`0a7245aa` 已推 `origin/tutorials`**（含 Step 2 重做、deep、transcript、`.bot/out` 证据与本报告）。
+- **第四审核 NO-GO 两项**：① Step 2 的 JSON 例子不是合法的 Voxt 1.x 导出——`{"term":…,"aliases":…}` 缺 `entries`，pinned `Voxt/legacy_import.go:140-145` 的 `legacyExport` 是 `version` + `entries[]`，别名字段叫 `replacementTerms`；`:156-157` 对无 `entries` 的对象直接 `dict.ErrFormat: no entries`，所以台上那个 JSON 真读会报错。② Step 2 的输出被写成「就是第 3 步要合并的词表」，但第 3 步合并的是含 `Ascend NPU`（带备注）、`PostgreSQL`、`Sam`、空行的整份文件。
+- **整改 ①（合法 JSON，两个视口＋两份 deep）**：组件手机与桌面分支都改成真正的导出，按安全断点折成四行、拼起来仍是同一份 JSON：`{"version":3,"entries":[{"term":"Ascend NPU","replacementTerms":["AscendVC"]}]}`；deep 英中 Step 2 同步该串，并在 `In the sources` 补 `legacy_import.go:140-145`／`:156-157` 的字段与拒收规则。
+- **整改 ②（Step 2 与 Step 3 对齐）**：Step 2 现在明确是 `terms.csv` 里的**一条记录**（副标题 `one record from the file, three shapes`），这条就是 Step 3 文件里的 `Ascend NPU` 行，CSV 带同样备注 `a friend`（与第 3 步文件备注一致），输出卡写 `term: Ascend NPU`／`aliases: AscendVC`／`note: a friend · CSV only`（text 与 JSON 导出按格式本身不带备注）。deep 英中 Step 2 的 `On the stage` 与 `Next` 改成「这是文件里的一条记录；第 3 步合并整个文件，里面还有 `PostgreSQL`、`Sam` 和一条空行」；第 1 步 Next 同步为「一条记录读成同样字段」。
+- **审计加严（`.bot/out/voxt127-audit.mjs`）**：Step 2 除前两态断言外，新增**源推导的 fixture 检查**——把台上的四段 JSON 文���按 DOM 顺序拼起、`JSON.parse`，断言是 `entries` 数组且含 `term: 'Ascend NPU'`、`replacementTerms` 含 `'AscendVC'`（对齐 `legacyExport` 字段）；并断言 CSV 备注 `a friend` 出现。实跑 **failures=[]**，Step2 六组合两态、Step3 六组合两态、Step1 三图，共 15 行，最低可见 **11 CSS px**。
+- **重跑硬门**：`npm run build` **120 页**；`BOOK=voxt ONLY=38 transcript` **5 steps** 无 flag；`mobile` 三宽无断裂；`readability` Step 1/2/3 各 0；`deep-check` ok 5 steps；`zh-check` all clear。
+- **第四次 `pstack-reviewer`：GO**，两项整改均认可（合法导出含 `entries`／`replacementTerms`，Step 2 一条记录＋备注 `a friend` 与第 3 步整份文件一致），无剩余缺陷。本整改＋重生成 transcript＋`.bot/out` 证据＋本报告合成一个教程改动提交推 `origin/tutorials`。Voxt-128 仍不动。
