@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { BENCH_BASE_SERVICE_MS, BENCH_CLOSED_CAP, BENCH_CLOSED_DURATION_MS, BENCH_CLOSED_END_MS, BENCH_CLOSED_START_MS, BENCH_REQUEST_IDS, BENCH_SERVICE_MS, BENCH_SHARED_TIME_AXIS_MS, BENCH_SGLANG_COMMIT, BENCH_TRACE_ON_TIME_END_MS, BENCH_TRACE_PLANNED_MS, BENCH_TRACE_RATE } from '../../ml-sys/numbers';
+  import { BENCH_BASE_SERVICE_MS, BENCH_CLOSED_CAP, BENCH_CLOSED_DURATION_MS, BENCH_CLOSED_END_MS, BENCH_CLOSED_START_MS, BENCH_REQUEST_IDS, BENCH_SERVICE_MS, BENCH_SHARED_TIME_AXIS_MS, BENCH_SGLANG_COMMIT, BENCH_TRACE_ACTUAL_MS, BENCH_DISPATCH_LATENESS_MS, BENCH_TRACE_DURATION_MS, BENCH_TRACE_END_MS, BENCH_TRACE_FAILURE_COUNT, BENCH_TRACE_LATENCY_SAMPLES, BENCH_TRACE_MEDIAN_MS, BENCH_TRACE_ON_TIME_END_MS, BENCH_TRACE_PLANNED_MS, BENCH_TRACE_RATE, BENCH_TRACE_SUCCESS, BENCH_TRACE_SUCCESS_COUNT, BENCH_TRACE_THROUGHPUT, BENCH_TRACE_TOTAL_COUNT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -63,6 +63,22 @@
       L(`At ${BENCH_TRACE_PLANNED_MS[1]} ms, B starts after A finished at ${BENCH_TRACE_ON_TIME_END_MS[0]}.`, `${BENCH_TRACE_PLANNED_MS[1]} ms 时 B 启动，A 已在 ${BENCH_TRACE_ON_TIME_END_MS[0]} ms 完成。`),
       L(`At ${BENCH_TRACE_PLANNED_MS[2]} ms, C starts while B is still running.`, `${BENCH_TRACE_PLANNED_MS[2]} ms 时 C 启动，B 仍在运行。`),
       L(`D starts at ${BENCH_TRACE_PLANNED_MS[3]} ms; the trace ends at ${TRACE_TOTAL_MS} ms.`, `D 在 ${BENCH_TRACE_PLANNED_MS[3]} ms 启动；trace 在 ${TRACE_TOTAL_MS} ms 完成。`),
+    ],
+  }, {
+    caption: `C starts ${BENCH_DISPATCH_LATENESS_MS[2]} ms late; D still starts on time.`,
+    captionZh: `C 晚 ${BENCH_DISPATCH_LATENESS_MS[2]} ms 启动，D 仍按计划启动。`,
+    title: 'Dispatch lateness = actual − planned', titleZh: '发送延迟 = 实际启动 − 计划启动',
+    mobileTitle: 'C +60 ms · D +0 ms', mobileTitleZh: 'C 晚 60 ms · D 准时',
+    subtitle: L('open-loop trace · same targets as Step 3', 'open-loop trace · 与第 3 步相同的目标'),
+    footnote: L('constructed timestamps · no lateness export', '构造时间戳 · 不导出延迟字段'),
+    note: L('C’s late start does not move D’s absolute target.', 'C 延迟启动，不会改变 D 的绝对目标时刻。'),
+    desktopH: 600, phoneH: 640,
+    actions: [
+      L('First keep the four planned targets on the table.', '先在表中保留四个计划目标。'),
+      L(`A actually starts at ${BENCH_TRACE_ACTUAL_MS[0]} ms: ${BENCH_DISPATCH_LATENESS_MS[0]} ms late.`, `A 实际在 ${BENCH_TRACE_ACTUAL_MS[0]} ms 启动：晚 ${BENCH_DISPATCH_LATENESS_MS[0]} ms。`),
+      L(`B starts at ${BENCH_TRACE_ACTUAL_MS[1]} ms, exactly on time.`, `B 在 ${BENCH_TRACE_ACTUAL_MS[1]} ms 启动，恰好准时。`),
+      L(`C starts at ${BENCH_TRACE_ACTUAL_MS[2]} ms: ${BENCH_DISPATCH_LATENESS_MS[2]} ms late.`, `C 实际在 ${BENCH_TRACE_ACTUAL_MS[2]} ms 启动：晚 ${BENCH_DISPATCH_LATENESS_MS[2]} ms。`),
+      L(`D still starts at ${BENCH_TRACE_ACTUAL_MS[3]} ms: no accumulated delay.`, `D 仍在 ${BENCH_TRACE_ACTUAL_MS[3]} ms 启动：没有累计延迟。`),
     ],
   }];
 
@@ -221,6 +237,29 @@
           <text x={closedX0 + tick / BENCH_SHARED_TIME_AXIS_MS * closedTimelineW} y="500" text-anchor="middle" class="tag">{tick.toLocaleString()}</text>
         {/each}
         {#if phase >= 4}<text x={W / 2} y="525" text-anchor="middle" class="total">{t(`done = ${BENCH_TRACE_ON_TIME_END_MS.join(', ')} ms`, `完成 = ${BENCH_TRACE_ON_TIME_END_MS.join('、')} ms`)}</text>{/if}
+      {:else if step === 3}
+        {@const plannedX = phone ? 105 : W * 0.40}
+        {@const actualX = phone ? 185 : W * 0.63}
+        {@const lateX = phone ? 260 : W * 0.85}
+        <rect x="20" y="112" width={W - 40} height="330" rx="12" fill="var(--panel)" stroke="var(--line)" />
+        <text x="34" y="141" class="boxtitle">{t('REQUEST', '请求')}</text>
+        <text x={plannedX} y="141" text-anchor="middle" class="boxtitle">{t('PLANNED', '计划启动')}</text>
+        <text x={actualX} y="141" text-anchor="middle" class="boxtitle">{t('ACTUAL', '实际启动')}</text>
+        <text x={lateX} y="141" text-anchor="middle" class="boxtitle">{t('LATENESS', '延迟')}</text>
+        {#each BENCH_REQUEST_IDS as id, i}
+          {@const y = 160 + i * 60}
+          <g data-lateness-row={id}>
+            <rect x="30" y={y} width={W - 60} height="52" rx="7" fill={phase === i + 1 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase === i + 1 ? 'var(--gen)' : 'var(--line)'} />
+            <text x="42" y={y + 33} class="mono">{id}</text>
+            <text x={plannedX} y={y + 33} text-anchor="middle" class="mono" data-planned={BENCH_TRACE_PLANNED_MS[i]}>{BENCH_TRACE_PLANNED_MS[i]}</text>
+            {#if phase >= i + 1}
+              <text x={actualX} y={y + 33} text-anchor="middle" class="mono" data-actual={BENCH_TRACE_ACTUAL_MS[i]}>{BENCH_TRACE_ACTUAL_MS[i]}</text>
+              <text x={lateX} y={y + 33} text-anchor="middle" class={BENCH_DISPATCH_LATENESS_MS[i] > 0 ? 'late' : 'ontime'} data-late={BENCH_DISPATCH_LATENESS_MS[i]}>{BENCH_DISPATCH_LATENESS_MS[i] > 0 ? `+${BENCH_DISPATCH_LATENESS_MS[i]} ms` : `0 · ${t('on time', '准时')}`}</text>
+            {/if}
+          </g>
+        {/each}
+        <text x={W / 2} y="485" text-anchor="middle" class="formula">{t('lateness = actual start − planned start', '发送延迟 = 实际启动 − 计划启动')}</text>
+        {#if phase >= 4}<text x={W / 2} y="525" text-anchor="middle" class="total">{phone ? t(`C +${BENCH_DISPATCH_LATENESS_MS[2]} ms · D target ${BENCH_TRACE_PLANNED_MS[3]}`, `C 晚 ${BENCH_DISPATCH_LATENESS_MS[2]} ms · D 目标 ${BENCH_TRACE_PLANNED_MS[3]}`) : t(`C: ${BENCH_TRACE_ACTUAL_MS[2]} − ${BENCH_TRACE_PLANNED_MS[2]} = +${BENCH_DISPATCH_LATENESS_MS[2]} ms · D target: ${BENCH_TRACE_PLANNED_MS[3]} ms`, `C：${BENCH_TRACE_ACTUAL_MS[2]} − ${BENCH_TRACE_PLANNED_MS[2]} = +${BENCH_DISPATCH_LATENESS_MS[2]} ms · D 目标：${BENCH_TRACE_PLANNED_MS[3]} ms`)}</text>{/if}
       {/if}
       <text x={W / 2} y={H - 34} text-anchor="middle" class="note">{t(cur.note.en, cur.note.zh)}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">SGLang {BENCH_SGLANG_COMMIT.slice(0, 7)} · {t(cur.footnote.en, cur.footnote.zh)}</text>
@@ -239,6 +278,9 @@
   .tag { font-size: 12px; }
   .total { font-size: 13px; font-weight: 700; fill: var(--fg); }
   .barlabel { font-size: 13px; font-weight: 700; fill: var(--bg); }
+  .late, .ontime { font-size: 12px; font-weight: 700; }
+  .late { fill: var(--gen); }
+  .ontime { fill: var(--accent); }
   .note { font-size: 13px; fill: var(--fg); }
   @media (min-width: 601px) {
     .footnote { font-size: 12px; }

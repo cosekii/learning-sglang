@@ -109,3 +109,41 @@ This step does not use `--request-rate`. That separate path samples exponential 
 ### Next
 
 The planned targets are fixed, but a busy client can still start a request late. The next step records planned time, actual start and their difference.
+
+## Step 4 · Measure dispatch lateness
+
+> **In one line:** Dispatch lateness is actual client-side start minus planned start, and C’s 60 ms delay does not move D’s target.
+
+### On the stage
+
+- The table keeps Step 3’s planned times in one column and fills actual start and lateness row by row.
+- A has planned 0 ms and actual 20 ms, so it is 20 ms late. B has planned and actual 500 ms, so its lateness is zero.
+- C has planned 1,000 ms and actual 1,060 ms, so it is 60 ms late. D still has planned and actual 1,500 ms.
+- The final formula keeps C’s subtraction beside D’s unchanged 1,500 ms target. Orange marks a positive delay; blue marks on time.
+
+### Formula
+
+$$\mathrm{lateness}_i=t_{\mathrm{actual},i}-t_{\mathrm{planned},i}$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $\mathrm{lateness}_i$ | How late request $i$ starts on the client | The rightmost column |
+| $t_{\mathrm{actual},i}$ | The constructed client-side start timestamp | The actual column |
+| $t_{\mathrm{planned},i}$ | The absolute target from Step 3 | The planned column |
+
+### The numbers on the stage
+
+- A: $20-0=20\ \mathrm{ms}$.
+- B: $500-500=0\ \mathrm{ms}$.
+- C: $1060-1000=60\ \mathrm{ms}$.
+- D: $1500-1500=0\ \mathrm{ms}$. C’s lateness does not change this subtraction.
+
+### Instrumentation boundary
+
+Pinned `serving.py:1097-1119` computes absolute trace targets. Semaphore waiting can delay actual execution without moving later targets (`serving.py:1448-1452`). The input record keeps a timestamp (`serving.py:95,1634`), and request output has a client-side `start_time` (`serving.py:111`).
+
+The pinned file does not export `planned_arrival`, `actual_send` or `dispatch_lateness`. The values on this slide are constructed instrumentation inputs, not output from an SGLang benchmark. A real investigation must record the planned and actual client timestamps itself before subtracting them.
+
+### Next
+
+The next step adds a failed request. It shows which records enter latency statistics and which still consume benchmark wall time.
