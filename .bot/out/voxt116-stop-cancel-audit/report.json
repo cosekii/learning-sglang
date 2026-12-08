@@ -1,0 +1,119 @@
+{
+  "failures": [],
+  "rows": [
+    {
+      "name": "en-desktop-direct",
+      "minFont": 11,
+      "phases": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "final": "3 08 / 08",
+      "drawer": {
+        "expanded": "true",
+        "open": true
+      },
+      "pair": [
+        "2ms p0",
+        "810ms p1"
+      ]
+    },
+    {
+      "name": "en-desktop-previous",
+      "minFont": 11,
+      "phases": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "final": "3 08 / 08",
+      "drawer": {
+        "expanded": "true",
+        "open": true
+      },
+      "pair": [
+        "1ms p0",
+        "606ms p1"
+      ]
+    },
+    {
+      "name": "zh-desktop-direct",
+      "minFont": 11,
+      "phases": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "final": "3 08 / 08",
+      "drawer": {
+        "expanded": "true",
+        "open": true
+      },
+      "pair": [
+        "1ms p0",
+        "808ms p1"
+      ]
+    },
+    {
+      "name": "zh-desktop-previous",
+      "minFont": 11,
+      "phases": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "final": "3 08 / 08",
+      "drawer": {
+        "expanded": "true",
+        "open": true
+      },
+      "pair": [
+        "1ms p0",
+        "609ms p1"
+      ]
+    },
+    {
+      "name": "zh-390-direct",
+      "minFont": 11,
+      "phases": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "final": "3 08 / 08",
+      "drawer": {
+        "expanded": "true",
+        "open": true
+      },
+      "pair": [
+        "1ms p0",
+        "810ms p1"
+      ]
+    },
+    {
+      "name": "zh-390-previous",
+      "minFont": 11,
+      "phases": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "final": "3 08 / 08",
+      "drawer": {
+        "expanded": "true",
+        "open": true
+      },
+      "pair": [
+        "1ms p0",
+        "608ms p1"
+      ]
+    }
+  ]
+}

@@ -132,3 +132,21 @@ Near a limit the pill also speaks. Step 7 shows the three limit checks in order 
 ### Next
 
 The next part looks at how Voxt notices a meeting.
+
+## Step 8 · Two keys end a recording: stop or cancel
+
+> **In one line:** Stop finishes the recording and sends the words; cancel ends it and drops the words, but the audio stays in History so Retry can try again.
+
+### On the stage
+
+- **Stop**: the pill is recording; pressing Stop finishes it and sends the words to the speech model. The recognised text comes back as the result.
+- **Cancel**: pressing Cancel (Escape by default) also closes the pill, but the words are dropped; the recording remains in History with a Retry action.
+- The pill's accessible name follows the current phase: recording, finishing, stop result, or the cancel result.
+
+### In code
+
+`hotkey.Stop` (`Voxt/session_hotkeys.go:240-244`) calls `stopSession()` (or the answer box's send); `hotkey.Cancel` (`:246-255`) ends the session: it stops a writing answer and keeps it, uses the transcript while composing and skippable, otherwise calls `cancelSession()` → `mgr.Cancel` (`Voxt/session_control.go:151-155`). The Settings copy says a cancelled recording stays in History so you can retry (`Voxt/feature_keys.go:59`). This step follows the pinned Go source.
+
+### Next
+
+The next part looks at how Voxt notices a meeting.

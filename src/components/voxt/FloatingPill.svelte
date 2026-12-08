@@ -68,6 +68,9 @@
   }, {
     caption: 'While you record, the pill checks three limits in order. The first true one becomes the note; time comes before upload.',
     captionZh: '录音时，浮窗按顺序看三个上限。先成立的那个成为提示；时长排在上传前面。',
+  }, {
+    caption: 'Two keys end a recording. Stop sends the words; cancel drops them but keeps the recording in History for Retry.',
+    captionZh: '两个键都能结束录音。停止发送文字；取消丢文字，但录音留在历史能重试。',
   }];
 
   const ariaLabels = [{
@@ -91,6 +94,9 @@
   }, {
     en: 'A priority list of three limit checks, shown only while recording: (1) the length limit within 60 s, (2) the upload size already passed, (3) the upload size within 30 s. The first true check becomes the pill note. Case A has a 10:00 length limit and no upload limit; in its last minute check 1 stays true and the note counts down 0:42, 0:41, 0:40. Case B has only a 13:00 upload limit at 12:40, so only check 3 is true and the note says the sound goes in pieces soon. Case C has only a 13:00 upload limit at 13:05, so check 2 is true and check 3 is skipped, and the note says it is over and sent in pieces. Case D sets both limits to 13:00 at 12:30, so check 1 (0:30 left) and check 3 are both true and check 1 wins.',
     zh: '三条上限检查的优先级列表，只在录音时出现：(1) 时长上限剩不到 60 秒，(2) 上传大小已超过，(3) 上传大小剩不到 30 秒。第一条成立的成为浮窗提示。例子 A 是 10:00 时长上限、没有上传上限；最后 60 秒里第 1 条一直成立，提示倒数 0:42、0:41、0:40。例子 B 只有 13:00 上传上限、现在 12:40，只有第 3 条成立，提示说声音快要分段。例子 C 只有 13:00 上传上限、现在 13:05，第 2 条成立、第 3 条被跳过，提示说已超出、分段发送。例子 D 把两个上限都设成 13:00、现在 12:30，第 1 条（还剩 0:30）和第 3 条都成立，第 1 条胜出。',
+  }, {
+    en: 'Two keys can end the recording shown as one pill. Activating Stop finishes the recording and sends the words to the speech model, so the recognised text comes back. Activating Cancel (Escape by default) ends the recording and drops the words, but the audio stays in History with a Retry action. The pill closes in both cases.',
+    zh: '有两个键都能结束同一块浮窗里的录音。按停止会把录音结束、把文字送去语音模型，识别结果会回来。按取消（默认是 Escape）会结束录音并丢掉文字，但音频留在历史里，带一个重试操作。两种情况浮窗都会关掉。',
   }];
 
   let step = $state(0);
@@ -108,8 +114,8 @@
   });
   const cur = $derived(stepCaptions[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [560, 500, 610, 410, 560, 540, 620] : [430, 440, 480, 430, 480, 470, 430])[step]);
-  const PHASE_COUNTS = [5, 4, 4, 5, 4, 3, 6];
+  const H = $derived((phone ? [560, 500, 610, 410, 560, 540, 620, 560] : [430, 440, 480, 430, 480, 470, 430, 430])[step]);
+  const PHASE_COUNTS = [5, 4, 4, 5, 4, 3, 6, 4];
   const PHASE_MS = 1100;
   const REST_MS = 2400;
   let phase = $state(0);
@@ -205,6 +211,20 @@
           ? t('no length limit; 20 s to the upload limit, so check 3 wins', '没有时长上限；离上传上限还有 20 秒，第 3 条命中')
           : t('check 1 is true; no upload limit, so 2 and 3 are false', '第 1 条成立；没有上传上限，第 2、3 条不成立'),
   );
+
+  // Step 8: stop finishes and sends; cancel drops the words but keeps the audio for Retry.
+  const endExplainEn = [
+    'While recording, two keys can end it.',
+    'Stop finishes the recording and sends the words.',
+    'The recognised text comes back as the result.',
+    'Cancel drops the words; the recording waits in History for Retry.',
+  ];
+  const endExplainZh = [
+    '录音时，两个键都能结束它。',
+    '停止会结束录音，把文字送去识别。',
+    '识别出的文字作为结果回来。',
+    '取消丢掉文字；录音留在历史里等重试。',
+  ];
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -528,7 +548,7 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: session_overlay_state.go.', '出处：session_overlay_state.go。')}</text>
         {/if}
 
-      {:else}
+      {:else if step === 6}
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('LIMIT NOTES · FIRST MATCH WINS', '上限提醒 · 从上往下第一条命中')}</text>
         <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('three checks in order · only while recording', '三条检查按顺序 · 只在录音时')}</text>
         {#if !phone}
@@ -553,7 +573,6 @@
           <text x={W / 2} y="284" text-anchor="middle" class="detail">{limitExplain}</text>
           <text x={W / 2} y="310" text-anchor="middle" class="detail">{t('in pieces = sent to the speech model as you talk, not all at the end', '分段 = 边说边把声音送给语音模型，不是最后整段送')}</text>
           <text x={W / 2} y="336" text-anchor="middle" class="tag">{t('a note shows only while recording; it clears when recording stops', '只在录音时显示；停止录音就清空')}</text>
-          <text x={W / 2} y="364" text-anchor="middle" class="cut">{t('NEXT · NOTICING A MEETING', '下一页 · 发现会议')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: session_overlay_state.go (limitNoteFor, switch order); overlay_limit_test.go (both 13:00 → length note).', '出处：session_overlay_state.go（limitNoteFor，switch 顺序）；overlay_limit_test.go（两个 13:00 → 时长提醒）。')}</text>
         {:else}
           {#each [['1 · length ≤ 60 s left', '1 · 时长剩 ≤ 60 秒'], ['2 · upload passed', '2 · 上传已超过'], ['3 · upload ≤ 30 s left', '3 · 上传剩 ≤ 30 秒']] as [en, zh], i}
@@ -571,8 +590,67 @@
           <text x={W / 2} y="330" text-anchor="middle" class="detail">{limitExplain}</text>
           <text x={W / 2} y="352" text-anchor="middle" class="detail">{t('in pieces = sent to the model as you talk', '分段 = 边说边送给模型')}</text>
           <text x={W / 2} y="374" text-anchor="middle" class="tag">{t('only while recording', '只在录音时')}</text>
-          <text x={W / 2} y="400" text-anchor="middle" class="cut">{t('NEXT · NOTICING A MEETING', '下一页 · 发现会议')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: limitNoteFor (switch order); overlay_limit_test.go.', '出处：limitNoteFor（switch 顺序）；overlay_limit_test.go。')}</text>
+        {/if}
+      {:else}
+        <text x={W / 2} y="27" text-anchor="middle" class="title">{t('STOP OR CANCEL · TWO ENDINGS', '停止或取消 · 两种结局')}</text>
+        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('two keys on the same pill', '同一浮窗上的两个键')}</text>
+        {#if !phone}
+          {@const stopOn = phase === 1 || phase === 2}
+          {@const cancelOn = phase === 3}
+          <rect x="90" y="74" width="250" height="52" rx="10" fill={stopOn ? 'var(--accent-soft)' : 'var(--bg)'} stroke={stopOn ? 'var(--accent)' : 'var(--line)'} stroke-width={stopOn ? 2 : 1.2} />
+          <text x="215" y="106" text-anchor="middle" class={stopOn ? 'label blue' : 'label'}>{t('STOP', '停止')}</text>
+          <rect x="380" y="74" width="250" height="52" rx="10" fill={cancelOn ? 'var(--gen-soft)' : 'var(--bg)'} stroke={cancelOn ? 'var(--gen)' : 'var(--line)'} stroke-width={cancelOn ? 2 : 1.2} />
+          <text x="505" y="106" text-anchor="middle" class={cancelOn ? 'label amber' : 'label'}>{t('CANCEL (Esc)', '取消（Esc）')}</text>
+          {#if phase <= 1}
+            <rect x="250" y="150" width="220" height="58" rx="14" fill="var(--bg)" stroke="var(--fg)" />
+            <rect x="280" y="166" width="16" height="28" rx="3" fill="var(--accent)" />
+            {#each Array.from({ length: 10 }, (_, i) => i) as i}
+              {@const h = 6 + (i * 7) % 18}
+              <line x1={312 + i * 12} y1={179 - h / 2} x2={312 + i * 12} y2={179 + h / 2} stroke="var(--accent)" stroke-width="3" stroke-linecap="round" />
+            {/each}
+            {#if phase === 1}<text x="360" y="200" text-anchor="middle" class="tag">{t('finishing…', '收尾中…')}</text>{/if}
+          {:else if phase === 2}
+            <rect x="150" y="150" width="420" height="58" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="360" y="176" text-anchor="middle" class="cut">{t('words sent · text delivered', '文字送出 · 结果回来')}</text>
+            <text x="360" y="196" text-anchor="middle" class="detail">{t('the recording is done', '录音结束')}</text>
+          {:else}
+            <rect x="150" y="150" width="420" height="58" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="360" y="176" text-anchor="middle" class="cut">{t('History · cancelled · Retry', '历史 · 已取消 · 重试')}</text>
+            <text x="360" y="196" text-anchor="middle" class="detail">{t('the words are dropped', '文字被丢掉')}</text>
+          {/if}
+          <text x={W / 2} y="252" text-anchor="middle" class="detail">{t(endExplainEn[phase], endExplainZh[phase])}</text>
+          <text x={W / 2} y="286" text-anchor="middle" class="tag">{t('Stop = hotkey.Stop · Cancel = hotkey.Cancel (Escape by default)', '停止 = hotkey.Stop · 取消 = hotkey.Cancel（默认 Escape）')}</text>
+          <text x={W / 2} y="330" text-anchor="middle" class="cut">{t('NEXT · NOTICING A MEETING', '下一页 · 发现会议')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: session_hotkeys.go (Stop, Cancel); feature_keys.go (cancel keeps the recording for Retry).', '出处：session_hotkeys.go（Stop、Cancel）；feature_keys.go（取消保留录音以便重试）。')}</text>
+        {:else}
+          {@const stopOn = phase === 1 || phase === 2}
+          {@const cancelOn = phase === 3}
+          <rect x="12" y="62" width="276" height="40" rx="10" fill={stopOn ? 'var(--accent-soft)' : 'var(--bg)'} stroke={stopOn ? 'var(--accent)' : 'var(--line)'} stroke-width={stopOn ? 2 : 1.2} />
+          <text x="150" y="88" text-anchor="middle" class={stopOn ? 'label blue' : 'label'}>{t('STOP', '停止')}</text>
+          <rect x="12" y="110" width="276" height="40" rx="10" fill={cancelOn ? 'var(--gen-soft)' : 'var(--bg)'} stroke={cancelOn ? 'var(--gen)' : 'var(--line)'} stroke-width={cancelOn ? 2 : 1.2} />
+          <text x="150" y="136" text-anchor="middle" class={cancelOn ? 'label amber' : 'label'}>{t('CANCEL (Esc)', '取消（Esc）')}</text>
+          {#if phase <= 1}
+            <rect x="40" y="164" width="220" height="54" rx="14" fill="var(--bg)" stroke="var(--fg)" />
+            <rect x="68" y="178" width="14" height="26" rx="3" fill="var(--accent)" />
+            {#each Array.from({ length: 8 }, (_, i) => i) as i}
+              {@const h = 6 + (i * 7) % 16}
+              <line x1={96 + i * 13} y1={191 - h / 2} x2={96 + i * 13} y2={191 + h / 2} stroke="var(--accent)" stroke-width="3" stroke-linecap="round" />
+            {/each}
+            {#if phase === 1}<text x="150" y="212" text-anchor="middle" class="tag">{t('finishing…', '收尾中…')}</text>{/if}
+          {:else if phase === 2}
+            <rect x="20" y="164" width="260" height="54" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="150" y="190" text-anchor="middle" class="cut">{t('words sent', '文字送出')}</text>
+            <text x="150" y="208" text-anchor="middle" class="detail">{t('text delivered', '结果回来')}</text>
+          {:else}
+            <rect x="20" y="164" width="260" height="54" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="190" text-anchor="middle" class="cut">{t('History · cancelled', '历史 · 已取消')}</text>
+            <text x="150" y="208" text-anchor="middle" class="detail">{t('Retry is offered', '可以重试')}</text>
+          {/if}
+          <text x={W / 2} y="248" text-anchor="middle" class="detail">{t(endExplainEn[phase], endExplainZh[phase])}</text>
+          <text x={W / 2} y="278" text-anchor="middle" class="tag">{t('Stop = hotkey.Stop · Cancel = Escape', '停止 = hotkey.Stop · 取消 = Escape')}</text>
+          <text x={W / 2} y="312" text-anchor="middle" class="cut">{t('NEXT · NOTICING A MEETING', '下一页 · 发现会议')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: session_hotkeys.go; feature_keys.go.', '出处：session_hotkeys.go；feature_keys.go。')}</text>
         {/if}
       {/if}
       {#if !reduced}

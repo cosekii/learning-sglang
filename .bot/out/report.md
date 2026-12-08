@@ -12488,3 +12488,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **cleanup**：Chrome `69666`（`cdp-udyfba`）已 kill 并删 profile；`83060`（`cdp-enGCe0`）、`96633`（`hmz-fence-96c40blo/cdp-SnFonF`，非本线 fence）不是本线进程，未动。dev server 已停。
 - **硬门**：rebase 后 `npm run build` **120 页**；`BOOK=voxt ONLY=23` transcript **7 steps** 无 flag；mobile 三宽无断裂；readability **7 步 0 问题**；deep-check ok；zh-check all clear；中文 `STEP=7` 三宽无断裂；`git diff --check` 通过。`transcript/README.md` churn 已还原。
 - **提交与推送**：`[d] Pin all-visible font, real near-phase control and final-phase shots (Voxt-126)`，推 `origin/tutorials`。截图 `.bot/out/voxt126-limit-priority-audit/en-desktop-direct-final.png`；本地 `http://localhost:4321/learning-sglang/voxt/ch/floating-pill/?step=7`。
+
+---
+
+## lane d · 2026-12-08 13:22 · 按指令转 Voxt-116：新增 floating-pill Step 8「停止或取消」；Voxt-126 缺陷保持开放
+
+- **顺序（review 4）**：按 `.bot/memory/direction.md:20,26` 与本轮指令，转 **Voxt-116**，不再以新增提交返工已推未审的 Voxt-126 Step 7。Voxt-126 的下列缺陷**保持开放、不在本轮修**：① `.bot/out/voxt126-limit-priority-audit.mjs` 删掉了 `if (!s1) failures.push(...)`，`s1` 缺失时 `failures` 仍为空；② 终相门只要求 `phase === finalPhase`，没要求两者都是 `'5'`，也没在采集时断言 Case D 的 `0:30`／规则 1；drawer 门只查 `aria-expanded`／`open`，缺 drawer 内字号／caption／焦点进入与返回／背景 inert／Tab 圈定／deep-body 与 document 横溢矩阵；③ R5=1、R6 与 EVAL #4／#5 unrun；Step 7 的 `limit` 仍无一句白话。以上都不算已解决。
+- **Voxt-116 的落地方式**：finding 描述的 Swift `cancelToRecord`（finishing／processing 首次 Escape 取消 finish／recognize／refine 后回 `.record`）在本教程 pin 的 Go 源码里**不存在**（`route.go` 的 `Cancel` 恒为 Cancel；`session_hotkeys.go:246-255` 的 `hotkey.Cancel` 走 `cancelSession()`，无 `.record` 回退）。为不写错事实，本步实现**固定 Go 源码里真实且未覆盖**的同类机制：**停止 vs 取消**。
+- **新增 Step 8 `stop or cancel`**：`FloatingPill.svelte` 增加第 8 步（4 相位）：空闲 → 按 **Stop**（`hotkey.Stop` → `stopSession()`）→ 文字送出、结果回来 → 按 **Cancel**（`hotkey.Cancel` → `cancelSession()`；答案卡在写且可停则 `stopLLM` 保留，Composing 且可跳过则 `skipLLM`）→ 浮窗关闭、录音留在 History 可 **Retry**。来源：`Voxt/session_hotkeys.go:240-255`、`Voxt/session_control.go:151-155`、`Voxt/feature_keys.go:59`。原 Step 7 的 `NEXT` 移到 Step 8；caption／ARIA／双语 deep／MDX／`chapters` 未变／transcript／README 行同步。
+- **机制证据（DOM）**：`.bot/out/voxt116-stop-cancel-audit.mjs`：En desktop／中文 desktop／中文 390 × direct／previous 共 6 组合；整圈采样断言相位 1（Stop 按下）、2（文字送出）、3（History·已取消·Retry）都出现，两个时间戳机制状态（如 p0→p1）变化，**终相 phase 3、counter `08 / 08`**，deep 抽屉 `aria-expanded=true` 且 `open`，**所有可见 SVG 文字最低 11 px**。`failures=[]`、6/6；证据 `.bot/out/voxt116-stop-cancel-audit/report.json` 与 final／deep PNG。
+- **116–125 台账**：不自行改判、不作已解决；原始命令输出仍在 `.bot/out/voxt116-125-source-evidence.txt`。
+- **硬门**：`npm run build` **120 页**；`BOOK=voxt ONLY=23` transcript **8 steps** 无 flag；mobile 三宽无断裂；readability **8 步 0 问题**；deep-check `ok voxt floating-pill (8 steps)`；zh-check all clear；中文 `STEP=8` 三宽无断裂；`git diff --check` 通过。`transcript/README.md` 只把第 23 章步数 7→8，其余 churn 已还原。
+- **视觉边界**：本模型无图像输入，Step 8 的 R6、EVAL #4／#5 与真正儿童冷读仍 unrun；不声明视觉通过。
+- **提交与推送**：`[d] Add the pill's stop-versus-cancel step (Voxt-116)`，推 `origin/tutorials`。截图 `.bot/out/voxt116-stop-cancel-audit/en-desktop-direct-final.png`；本地 `http://localhost:4321/learning-sglang/voxt/ch/floating-pill/?step=8`。
