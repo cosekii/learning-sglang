@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { BENCH_CLOSED_DURATION_MS, BENCH_CLOSED_START_MS, BENCH_REQUEST_IDS, BENCH_SERVICE_MS, BENCH_SHARED_TIME_AXIS_MS, BENCH_SGLANG_COMMIT, BENCH_TRACE_ON_TIME_END_MS, BENCH_TRACE_PLANNED_MS } from '../../ml-sys/numbers';
+  import { BENCH_BASE_SERVICE_MS, BENCH_CLOSED_CAP, BENCH_CLOSED_DURATION_MS, BENCH_CLOSED_END_MS, BENCH_CLOSED_START_MS, BENCH_REQUEST_IDS, BENCH_SERVICE_MS, BENCH_SHARED_TIME_AXIS_MS, BENCH_SGLANG_COMMIT, BENCH_TRACE_ON_TIME_END_MS, BENCH_TRACE_PLANNED_MS, BENCH_TRACE_RATE } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -13,23 +13,40 @@
   const L = (en: string, zh: string): Localized => ({ en, zh });
   type StepSpec = {
     caption: string; captionZh: string; title: string; titleZh: string; mobileTitle: string; mobileTitleZh: string;
-    subtitle: Localized; footnote: Localized; actions: readonly Localized[]; desktopH: number; phoneH: number;
+    subtitle: Localized; footnote: Localized; note: Localized; actions: readonly Localized[]; desktopH: number; phoneH: number;
   };
+  const TRACE_TOTAL_MS = BENCH_TRACE_ON_TIME_END_MS[BENCH_TRACE_ON_TIME_END_MS.length - 1];
   const steps: StepSpec[] = [{
-    caption: 'One 300 ms service takes 900 or 1,800 ms when the client changes arrivals.',
-    captionZh: '每个请求都算 300 ms。客户端改到达规则，整批就变成 900 或 1,800 ms。',
+    caption: `The same requests take ${BENCH_CLOSED_DURATION_MS} or ${TRACE_TOTAL_MS} ms when the client changes arrivals.`,
+    captionZh: `同一批请求分别用 ${BENCH_CLOSED_DURATION_MS} 和 ${TRACE_TOTAL_MS} ms 完成，因为客户端改变了到达时刻。`,
     title: 'Same server, two client rules', titleZh: '同一服务器，两种客户端规则',
     mobileTitle: 'Same 300 ms, two totals', mobileTitleZh: '同样 300 ms，两种总时长',
-    subtitle: L('4 requests · 300 ms each · same time scale', '4 个请求 · 每个 300 ms · 共用时间刻度'),
+    subtitle: L(`A, C, D = ${BENCH_BASE_SERVICE_MS} ms · B = ${BENCH_SERVICE_MS[1]} ms · shared scale`, `A、C、D = ${BENCH_BASE_SERVICE_MS} ms · B = ${BENCH_SERVICE_MS[1]} ms · 共用刻度`),
     footnote: L('constructed clients · no server benchmark run', '构造客户端 · 没有运行服务器 benchmark'),
+    note: L('Same requests and durations; only the arrival rule changes.', '请求和时长都相同，只有到达规则改变。'),
     desktopH: 570, phoneH: 700,
     actions: [
       L('Closed-loop starts A and B in its two slots.', 'closed-loop 的两个名额先启动 A、B。'),
-      L('Completions release slots for C and D: done at 900 ms.', 'A、B 完成后释放名额给 C、D：900 ms 完成。'),
+      L(`Completions release slots for C and D: done at ${BENCH_CLOSED_DURATION_MS} ms.`, `A、B 完成后释放名额给 C、D：${BENCH_CLOSED_DURATION_MS} ms 完成。`),
       L('Trace mode starts A at its planned time.', 'trace 模式按计划时刻启动 A。'),
-      L('The clock starts B at 500 ms, not after A finishes.', '时钟在 500 ms 启动 B，不等 A 完成。'),
-      L('C joins at 1,000 ms while earlier requests finish.', 'C 在 1,000 ms 加入，前面的请求陆续完成。'),
-      L('D joins at 1,500 ms: the trace ends at 1,800 ms.', 'D 在 1,500 ms 加入：trace 在 1,800 ms 完成。'),
+      L(`The clock starts B at ${BENCH_TRACE_PLANNED_MS[1]} ms, not after A finishes.`, `时钟在 ${BENCH_TRACE_PLANNED_MS[1]} ms 启动 B，不等 A 完成。`),
+      L(`C joins at ${BENCH_TRACE_PLANNED_MS[2]} ms while earlier requests finish.`, `C 在 ${BENCH_TRACE_PLANNED_MS[2]} ms 加入，前面的请求陆续完成。`),
+      L(`D joins at ${BENCH_TRACE_PLANNED_MS[3]} ms: the trace ends at ${TRACE_TOTAL_MS} ms.`, `D 在 ${BENCH_TRACE_PLANNED_MS[3]} ms 加入：trace 在 ${TRACE_TOTAL_MS} ms 完成。`),
+    ],
+  }, {
+    caption: `${BENCH_CLOSED_CAP} slots finish four requests in ${BENCH_CLOSED_DURATION_MS} ms because each completion admits one waiting request.`,
+    captionZh: `${BENCH_CLOSED_CAP} 个名额让四个请求在 ${BENCH_CLOSED_DURATION_MS} ms 完成。每次完成都让一个等待请求入场。`,
+    title: 'A completion opens a slot', titleZh: '完成后，空出一个名额',
+    mobileTitle: 'Two slots, four requests', mobileTitleZh: '两个名额，四个请求',
+    subtitle: L(`max_concurrency = ${BENCH_CLOSED_CAP} · same requests as Step 1`, `max_concurrency = ${BENCH_CLOSED_CAP} · 与第 1 步相同的请求`),
+    footnote: L('semaphore waits inside each request task · constructed schedule', 'semaphore 在请求任务内等待 · 构造调度'),
+    note: L('One completion releases one slot; one waiting request can take it.', '一次完成释放一个名额，一个等待请求就能补上。'),
+    desktopH: 570, phoneH: 630,
+    actions: [
+      L('A and B occupy both slots; C and D wait.', 'A、B 占住两个名额；C、D 等待。'),
+      L(`A finishes at ${BENCH_CLOSED_END_MS[0]} ms; C takes its slot.`, `A 在 ${BENCH_CLOSED_END_MS[0]} ms 完成；C 接过它的名额。`),
+      L(`B and C finish at ${BENCH_CLOSED_END_MS[1]} ms; D starts.`, `B、C 在 ${BENCH_CLOSED_END_MS[1]} ms 完成；D 启动。`),
+      L(`D finishes at ${BENCH_CLOSED_END_MS[3]} ms; no request is left.`, `D 在 ${BENCH_CLOSED_END_MS[3]} ms 完成；没有请求剩余。`),
     ],
   }];
 
@@ -84,6 +101,20 @@
   const starts = (kind: 'closed' | 'trace') => kind === 'closed' ? BENCH_CLOSED_START_MS : BENCH_TRACE_PLANNED_MS;
   const closedVisible = $derived(BENCH_REQUEST_IDS.map((_, i) => phase >= 1 || i < 2));
   const traceVisible = $derived(BENCH_REQUEST_IDS.map((_, i) => phase >= 2 && i <= phase - 2));
+  const CLOSED_AXIS_MS = 1000;
+  const closedX0 = $derived(phone ? 52 : 80);
+  const closedTimelineW = $derived(W - closedX0 - 30);
+  const closedPositions = $derived(BENCH_REQUEST_IDS.map((_, i) => {
+    const admitted = i < 2 || (i === 2 ? phase >= 1 : phase >= 2);
+    return {
+      admitted,
+      x: closedX0 + BENCH_CLOSED_START_MS[i] / CLOSED_AXIS_MS * closedTimelineW,
+      y: admitted ? 165 + (i % 2) * 130 : 442,
+      w: BENCH_SERVICE_MS[i] / CLOSED_AXIS_MS * closedTimelineW,
+    };
+  }));
+  const completedCounts = [0, 1, 3, 4];
+  const inFlightCounts = [2, 2, 1, 0];
 </script>
 
 <figure class="viz" data-animation-step={animationStep} data-animation-phase={animationPhase} data-animation-final-phase={animationFinalPhase}>
@@ -93,6 +124,7 @@
       <text x={phone ? 14 : 20} y="32" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 14 : 20} y="56" class="label">{t(cur.subtitle.en, cur.subtitle.zh)}</text>
       <text x={phone ? 14 : 20} y="82" class="action">{t(current.en, current.zh)}</text>
+      {#if step === 0}
       {#each kinds as kind, panelIndex}
         {@const box = panel(panelIndex)}
         {@const timelineX = box.x + 44}
@@ -101,12 +133,12 @@
         <g data-panel={kind}>
           <rect x={box.x} y={box.y} width={box.w} height={box.h} rx="12" fill="var(--panel)" stroke="var(--line)" />
           <rect x={box.x + 14} y={box.y + 18} width="12" height="12" rx="2" fill={color} />
-          <text x={box.x + 34} y={box.y + 29} class="boxtitle">{kind === 'closed' ? t('CLOSED-LOOP · cap 2', 'CLOSED-LOOP · 2 个名额') : t('TRACE · 2 requests/s', 'TRACE · 每秒 2 个请求')}</text>
+          <text x={box.x + 34} y={box.y + 29} class="boxtitle">{kind === 'closed' ? t(`CLOSED-LOOP · cap ${BENCH_CLOSED_CAP}`, `CLOSED-LOOP · ${BENCH_CLOSED_CAP} 个名额`) : t(`TRACE · ${BENCH_TRACE_RATE} requests/s`, `TRACE · 每秒 ${BENCH_TRACE_RATE} 个请求`)}</text>
           <text x={box.x + 14} y={box.y + 51} class="small">{kind === 'closed' ? t('completion picks the next start', '完成事件决定下次启动') : t('the clock picks each start', '时钟决定每次启动')}</text>
           {#each BENCH_REQUEST_IDS as id, i}
             {@const y = box.y + 80 + i * 34}
             {@const startX = timelineX + starts(kind)[i] / BENCH_SHARED_TIME_AXIS_MS * timelineW}
-            {@const width = BENCH_SERVICE_MS / BENCH_SHARED_TIME_AXIS_MS * timelineW}
+            {@const width = BENCH_SERVICE_MS[i] / BENCH_SHARED_TIME_AXIS_MS * timelineW}
             <text x={box.x + 14} y={y + 15} class="mono">{id}</text>
             <rect x={timelineX} y={y} width={timelineW} height="18" rx="4" fill="var(--bg)" stroke="var(--line)" />
             {#if kind === 'closed' ? closedVisible[i] : traceVisible[i]}
@@ -123,7 +155,30 @@
           {/if}
         </g>
       {/each}
-      <text x={W / 2} y={H - 34} text-anchor="middle" class="note">{t('Only the arrival rule changed; every request still takes 300 ms.', '只有到达规则改变；每个请求仍需 300 ms。')}</text>
+      {:else if step === 1}
+        <text x={W - 24} y="104" text-anchor="end" class="mono">{t(`done ${completedCounts[phase]} · active ${inFlightCounts[phase]}`, `完成 ${completedCounts[phase]} · 在途 ${inFlightCounts[phase]}`)}</text>
+        {#each [0, 1] as lane}
+          {@const laneY = 120 + lane * 130}
+          <rect x="20" y={laneY} width={W - 40} height="105" rx="12" fill="var(--panel)" stroke="var(--line)" />
+          <text x="34" y={laneY + 24} class="boxtitle">{t(`SLOT ${lane + 1}`, `名额 ${lane + 1}`)}</text>
+          <text x={W - 34} y={laneY + 24} text-anchor="end" class="small">{lane === 0 ? t('A, then C', '先 A，后 C') : t('B, then D', '先 B，后 D')}</text>
+        {/each}
+        <line x1={closedX0} y1="375" x2={closedX0 + closedTimelineW} y2="375" stroke="var(--line)" />
+        {#each [0, 300, 600, 900] as tick}
+          <text x={closedX0 + tick / CLOSED_AXIS_MS * closedTimelineW} y="393" text-anchor="middle" class="tag">{tick} ms</text>
+        {/each}
+        <rect x="20" y="405" width={W - 40} height="80" rx="12" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 3" />
+        <text x="34" y="429" class="small">{phase === 0 ? t('WAITING · both slots are busy', '等待中 · 两个名额都被占用') : phase === 1 ? t('WAITING · D still has no slot', '等待中 · D 仍没有名额') : t('QUEUE EMPTY', '等待队列为空')}</text>
+        {#each BENCH_REQUEST_IDS as id, i}
+          {@const pos = closedPositions[i]}
+          <g data-closed-request={id} data-admitted={pos.admitted} style:transform={`translate(${pos.x}px, ${pos.y}px)`} style:transition="transform 500ms">
+            <rect width={pos.w} height="24" rx="5" fill="var(--accent)" stroke="var(--accent)" stroke-dasharray={pos.admitted ? undefined : '5 3'} opacity={pos.admitted ? 1 : 0.55} />
+            <text x={pos.w / 2} y="17" text-anchor="middle" class="barlabel">{id}</text>
+          </g>
+        {/each}
+        {#if phase >= 2}<text x={W / 2} y="515" text-anchor="middle" class="total">{t(`D starts at ${BENCH_CLOSED_START_MS[3]} ms · all done at ${BENCH_CLOSED_DURATION_MS} ms`, `D 在 ${BENCH_CLOSED_START_MS[3]} ms 启动 · 全部在 ${BENCH_CLOSED_DURATION_MS} ms 完成`)}</text>{/if}
+      {/if}
+      <text x={W / 2} y={H - 34} text-anchor="middle" class="note">{t(cur.note.en, cur.note.zh)}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">SGLang {BENCH_SGLANG_COMMIT.slice(0, 7)} · {t(cur.footnote.en, cur.footnote.zh)}</text>
     </svg>
   </div>
@@ -139,6 +194,7 @@
   .mono { font-family: var(--mono); font-size: 11px; fill: var(--fg); }
   .tag { font-size: 12px; }
   .total { font-size: 13px; font-weight: 700; fill: var(--fg); }
+  .barlabel { font-size: 12px; font-weight: 700; fill: var(--bg); }
   .note { font-size: 13px; fill: var(--fg); }
   @media (min-width: 601px) {
     .footnote { font-size: 12px; }

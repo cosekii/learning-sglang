@@ -1763,19 +1763,21 @@ if (Math.abs(OFF_POLICY_SEQUENCE_RATIO * OFF_POLICY_SEQUENCE_RATIO - 1.5) > 1e-9
   throw new Error('Off-policy sequence or approximation arithmetic drifted');
 }
 
-// Chapter 38: constructed clients around one fixed 300 ms service time, not a server benchmark.
+// Chapter 38: constructed clients around fixed per-request durations, not a server benchmark.
 export const BENCH_SGLANG_COMMIT = '09cd93015a328781e52fe993bc7e0c67fe59f445';
 export const BENCH_REQUEST_IDS = ['A', 'B', 'C', 'D'] as const;
-export const BENCH_SERVICE_MS = 300;
+export const BENCH_BASE_SERVICE_MS = 300;
+export const BENCH_SERVICE_MS = [300, 600, 300, 300] as const;
 export const BENCH_CLOSED_CAP = 2;
 export const BENCH_CLOSED_START_MS = [0, 0, 300, 600];
-export const BENCH_CLOSED_END_MS = BENCH_CLOSED_START_MS.map((start) => start + BENCH_SERVICE_MS);
+export const BENCH_CLOSED_END_MS = BENCH_CLOSED_START_MS.map((start, i) => start + BENCH_SERVICE_MS[i]);
 export const BENCH_CLOSED_DURATION_MS = Math.max(...BENCH_CLOSED_END_MS);
 export const BENCH_TRACE_PLANNED_MS = [0, 500, 1000, 1500];
-export const BENCH_TRACE_ON_TIME_END_MS = BENCH_TRACE_PLANNED_MS.map((start) => start + BENCH_SERVICE_MS);
+export const BENCH_TRACE_RATE = 1000 / (BENCH_TRACE_PLANNED_MS[1] - BENCH_TRACE_PLANNED_MS[0]);
+export const BENCH_TRACE_ON_TIME_END_MS = BENCH_TRACE_PLANNED_MS.map((start, i) => start + BENCH_SERVICE_MS[i]);
 export const BENCH_TRACE_ACTUAL_MS = [20, 500, 1060, 1500];
 export const BENCH_DISPATCH_LATENESS_MS = BENCH_TRACE_ACTUAL_MS.map((actual, i) => actual - BENCH_TRACE_PLANNED_MS[i]);
-export const BENCH_TRACE_END_MS = BENCH_TRACE_ACTUAL_MS.map((start) => start + BENCH_SERVICE_MS);
+export const BENCH_TRACE_END_MS = BENCH_TRACE_ACTUAL_MS.map((start, i) => start + BENCH_SERVICE_MS[i]);
 export const BENCH_TRACE_SUCCESS = [true, false, true, true];
 export const BENCH_TRACE_SUCCESS_COUNT = BENCH_TRACE_SUCCESS.filter(Boolean).length;
 export const BENCH_TRACE_TOTAL_COUNT = BENCH_TRACE_SUCCESS.length;
@@ -1786,10 +1788,10 @@ export const BENCH_TRACE_MEDIAN_MS = [...BENCH_TRACE_LATENCY_SAMPLES].sort((a, b
 export const BENCH_TRACE_THROUGHPUT = BENCH_TRACE_SUCCESS_COUNT / (BENCH_TRACE_DURATION_MS / 1000);
 export const BENCH_SHARED_TIME_AXIS_MS = 2000;
 
-if (BENCH_CLOSED_END_MS.join(',') !== '300,300,600,900' || BENCH_CLOSED_DURATION_MS !== 900) {
+if (BENCH_CLOSED_END_MS.join(',') !== '300,600,600,900' || BENCH_CLOSED_DURATION_MS !== 900) {
   throw new Error('Closed-loop slot arithmetic drifted');
 }
-if (BENCH_TRACE_ON_TIME_END_MS.join(',') !== '300,800,1300,1800' || BENCH_DISPATCH_LATENESS_MS.join(',') !== '20,0,60,0') {
+if (BENCH_TRACE_ON_TIME_END_MS.join(',') !== '300,1100,1300,1800' || BENCH_DISPATCH_LATENESS_MS.join(',') !== '20,0,60,0') {
   throw new Error('Trace schedule or dispatch-lateness arithmetic drifted');
 }
 if (BENCH_TRACE_LATENCY_SAMPLES.join(',') !== '320,1360,1800' || BENCH_TRACE_MEDIAN_MS !== 1360 || BENCH_TRACE_SUCCESS_COUNT !== 3 || BENCH_TRACE_FAILURE_COUNT !== 1) {
