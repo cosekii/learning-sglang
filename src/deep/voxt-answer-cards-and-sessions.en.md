@@ -30,8 +30,8 @@ The card exists. Step 2 answers the opening question: a new task covers it — w
 - Card A steps aside into a dashed box: **waits underneath**, untouched — result, input, turns, no button lost.
 - You cancel the Translate before it answers → it leaves no card → the way is clear → **card A comes back on its own**.
 - The rule: **only one waits in this session** — a newer waiting card takes the older card's place.
-- A separate demo, not this card, shows it before and after: **before**, an older waiting card sits in the one waiting slot and a newer card arrives; **after**, the newer card is in that same slot and the older card is dropped.
-- The final state keeps the chain: **card A waits → the covering Translate leaves no card → card A returns**.
+- The same Card A shows the limit: while Card A waits, a newer card B arrives, takes that one waiting slot, and Card A is dropped.
+- The final state keeps the chain: **card A waits → the covering Translate leaves no card → card A returns → a newer card replaces Card A in the slot**.
 - The question: one waiter covers a detour — but two conversations at once, one in Mail, one in Slack?
 
 ### In code

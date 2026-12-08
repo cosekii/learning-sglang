@@ -39,8 +39,8 @@
     en: 'The picture builds in order: a question strip recalls chapter 18, you rewrote and got a good answer, then started the next thing, so where does the card go. An answer card appears, a Rewrite in Mail, and fills: first its result bar, then the words result · the answer, then what it worked on, then the one turn it ran. A panel lists the five things its buttons do: copy with a two-second mark, insert back into the app it started in, try again in another language, follow up on this conversation, close. Then two of them play on the same card: copy marks a ✓ for two seconds, and insert hides the card while it pastes into Mail and brings it back when the paste is not confirmed. Then try again answers the same text in another language, and follow-up starts a second turn that is still arriving. Close removes the whole card and cancels that follow-up, so the card is gone. A separate recap box keeps the chain copy ✓ 2 s → insert hides card → paste unconfirmed → back, and a chapter map lists the five steps to come; the first question asks where a covered card goes.',
     zh: '画面按顺序形成：一个问题条回顾第 18 章，你改写出一个好答案，然后去做下一件事，卡片去哪儿了。一张答案卡出现，是在 Mail 里的一次改写，然后一格一格填满：先是结果条，再是「结果 · 答案」这行字，然后是它加工的文字，最后是它跑过的那一轮。一个面板列出按钮能做的五件事：复制并亮勾两秒、插回开始的 app、换个语言再问、就这段对话追问、关闭。然后其中两件在同一张卡上演一遍：复制亮起一个勾两秒，插入时卡片先藏起来贴进 Mail，粘贴没确认就回来。接着再问一次用同样的文字换另一种语言作答，追问开始第 2 轮、还在写。关闭移除整张卡并取消这次追问，所以卡没了。一个单独的回顾框保留这条链：复制 ✓ 2 秒 → 插入时卡先藏 → 没确认 → 回来；一张本章地图列出后面五步，第一个问题问：被盖住的卡片去哪儿。',
   }, {
-    en: 'The picture builds in order, a fresh example (not the card Step 1 closed): a new Card A, a rewrite answer, sits open; you start a Translate that is not a follow-up, so card A slides down into a dashed grey box that waits underneath, untouched. You cancel the Translate before it answers, so it leaves no card, and the same card A slides back up into its old place. A rule box says only one card waits in this session: a newer waiting card takes the older card\'s place. A separate demo, not this card, shows it before and after: before, an older waiting card sits in the one waiting slot and a newer card arrives; after, the newer card is in that same slot and the older card is dropped. The final state keeps the chain: Card A waits, the covering Translate leaves no card, Card A returns. A question strip asks how to keep two conversations at once, in Mail and in Slack.',
-    zh: '画面按顺序形成，一个新的例子（不是第 1 步关掉的那张卡）：一张新的卡片 A 是一次改写答案，开着；你开始一次不是追问的翻译，同一张卡片 A 就往下滑进一个虚线灰框，在下面等着，原样不动。你在翻译写出答案前取消它，它没留下卡片，同一张卡片 A 又滑回原来的位置。一条规则说这个会话只留一张等待卡：更新的等待卡顶掉旧的。另有一块演示，画的是另一张卡、不是这张：之前，旧的等待卡占着唯一的等待位，一张更新的卡来了；之后，更新的卡占了同一个等待位，旧的卡被丢掉。末态保留这条链：卡片 A 进等待位、覆盖的翻译会话没留下卡、卡片 A 回来。一个问题条问：怎样同时留住 Mail 和 Slack 里的两段对话。',
+    en: 'The picture builds in order, a fresh example (not the card Step 1 closed): a new Card A, a rewrite answer, sits open; you start a Translate that is not a follow-up, so card A slides down into a dashed grey box that waits underneath, untouched. You cancel the Translate before it answers, so it leaves no card, and the same card A slides back up into its old place. A rule box says only one card waits in this session: a newer waiting card takes the older card\'s place. The same Card A then shows the limit: while it waits, a newer card B arrives, takes that one waiting slot, and Card A is dropped. The final state keeps the chain: Card A waits, the covering Translate leaves no card, Card A returns, and a newer card replaces Card A in the slot. A question strip asks how to keep two conversations at once, in Mail and in Slack.',
+    zh: '画面按顺序形成，一个新的例子（不是第 1 步关掉的那张卡）：一张新的卡片 A 是一次改写答案，开着；你开始一次不是追问的翻译，同一张卡片 A 就往下滑进一个虚线灰框，在下面等着，原样不动。你在翻译写出答案前取消它，它没留下卡片，同一张卡片 A 又滑回原来的位置。一条规则说这个会话只留一张等待卡：更新的等待卡顶掉旧的。还是同一张卡片 A 演这条限制：它等着时，一张更新的卡片 B 来了，占住那唯一的等待位，卡片 A 被丢掉。末态保留这条链：卡片 A 进等待位、覆盖的翻译会话没留下卡、卡片 A 回来、更新的卡在等待位顶掉卡片 A。一个问题条问：怎样同时留住 Mail 和 Slack 里的两段对话。',
   }, {
     en: 'The picture builds in order: a settings strip shows the Sessions switch, experimental and off by default, where one session behaves as before. A rule says that with sessions on, every Rewrite shortcut starts a new session once this one was used, and the last one keeps its card. An answer card appears with a session row under its title: one chip numbered one with a delete mark, and a plus. A Rewrite press adds a second chip and makes it current, as a strip says Rewrite, Translate and Transcribe run in the current session, each keeping its own card, waiting card and conversation. The recording pill reads Session 2, and the menu bar lists both sessions, the current one checked.',
     zh: '画面按顺序形成：一条设置带显示会话开关，实验功能、默认关闭，关闭时一个会话和原来一样。一条规则说打开会话后，这个会话用过之后，每次按改写快捷键都开一个新会话，上一个留着它的卡。一张答案卡出现，标题下面有一行会话：编号 1 一个标签，带删除叉，行尾一个加号。按一次改写就多出第二个标签并成为当前，一条带子说改写、翻译、转录都在当前会话里跑，各留自己的卡、等待的卡和对话。录音条写着 Session 2，菜单栏列出两个会话，当前的打勾。',
@@ -307,35 +307,35 @@
           {#if phase >= 5}
             <rect x="20" y="66" width="320" height="150" rx="10" fill="none" stroke="var(--muted)" stroke-dasharray="6 5" data-slot="waiting" />
             {#if phase === 5}
-              <text x="40" y="92" class="label">{t('WAITING CARD 1 · OLDER', '等待卡 1 · 旧的')}</text>
+              <text x="40" y="92" class="label">{t('CARD A · WAITING', '卡片 A · 等待中')}</text>
               <rect x="40" y="108" width="260" height="16" rx="5" fill="var(--accent-soft)" />
               <rect x="40" y="132" width="200" height="10" rx="5" fill="var(--accent-soft)" />
-              <text x="40" y="176" class="detail">{t('sits in the only waiting slot', '占着唯一的等待位')}</text>
+              <text x="40" y="176" class="detail">{t('the same card sits in the only waiting slot', '同一张卡占着唯一的等待位')}</text>
               <text x="40" y="200" class="detail muted">{t('BEFORE', '之前')}</text>
               <rect x="370" y="66" width="330" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
               <text x="390" y="92" class="label">{t('A NEWER CARD ARRIVES', '一张更新的卡来了')}</text>
               <rect x="390" y="108" width="130" height="78" rx="8" fill="var(--bg)" stroke="var(--fg)" data-card2="1" />
-              <text x="402" y="132" class="detail">{t('CARD 2 · NEWER', '卡 2 · 更新的')}</text>
+              <text x="402" y="132" class="detail">{t('CARD B · NEWER', '卡片 B · 更新的')}</text>
               <rect x="402" y="144" width="100" height="10" rx="4" fill="var(--accent-soft)" />
               <text x="402" y="176" class="detail muted">{t('not in a slot yet', '还没进等待位')}</text>
               <line x1="364" y1="150" x2="342" y2="150" stroke="var(--muted)" stroke-width="2" marker-end="url(#ac-arrow)" />
             {/if}
             {#if phase >= 6}
               <rect x="36" y="80" width="288" height="120" rx="8" fill="var(--bg)" stroke="var(--fg)" data-card2="1" />
-              <text x="52" y="106" class="label">{t('CARD 2 · NOW IN THE SLOT', '卡 2 · 现在占着等待位')}</text>
+              <text x="52" y="106" class="label">{t('CARD B · NOW IN THE SLOT', '卡片 B · 现在占着等待位')}</text>
               <rect x="52" y="120" width="240" height="16" rx="5" fill="var(--accent-soft)" />
               <rect x="52" y="144" width="180" height="10" rx="5" fill="var(--accent-soft)" />
               <text x="52" y="184" class="detail">{t('the newer card keeps the one slot', '更新的卡占住这一个等待位')}</text>
               <text x="40" y="200" class="detail muted">{t('AFTER', '之后')}</text>
               <rect x="370" y="66" width="330" height="150" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" opacity="0.5" />
-              <text x="390" y="92" class="label muted">{t('CARD 1 · DROPPED', '等待卡 1 · 被丢掉')}</text>
+              <text x="390" y="92" class="label muted">{t('CARD A · DROPPED', '卡片 A · 被丢掉')}</text>
               <rect x="390" y="108" width="200" height="14" rx="5" fill="var(--accent-soft)" />
               <line x1="390" y1="115" x2="590" y2="115" stroke="var(--eos)" stroke-width="2" />
-              <text x="390" y="150" class="detail muted">{t('the newer waiting card replaced it', '更新的等待卡顶掉了它')}</text>
+              <text x="390" y="150" class="detail muted">{t('a newer card replaced waiting Card A', '更新的卡顶掉了等待中的卡片 A')}</text>
             {/if}
           {/if}
           {#if phase >= 7}
-            <text x={W / 2} y="470" text-anchor="middle" class="detail">{t('recap: Card A waits → the covering Translate leaves no card → Card A returns', '回顾：卡片 A 进等待位 → 覆盖的翻译会话没留下卡 → 卡片 A 回来')}</text>
+            <text x={W / 2} y="470" text-anchor="middle" class="detail">{t('recap: Card A waits → the covering Translate leaves no card → Card A returns → a newer card replaces Card A', '回顾：卡片 A 进等待位 → 覆盖的翻译会话没留下卡 → 卡片 A 回来 → 更新的卡顶掉卡片 A')}</text>
             <text x={W / 2} y="494" text-anchor="middle" class="cut">{t('One waiter covers a detour. Two conversations at once —', '一张等着的卡够应付临时离开。要同时留住两段对话 ——')}</text>
             <text x={W / 2} y="518" text-anchor="middle" class="cut">{t('one in Mail, one in Slack?', '一段在 Mail，一段在 Slack 呢？')}</text>
           {/if}
@@ -371,36 +371,37 @@
           {#if phase >= 5}
             <rect x="15" y="58" width="270" height="150" rx="10" fill="none" stroke="var(--muted)" stroke-dasharray="6 5" data-slot="waiting" />
             {#if phase === 5}
-              <text x="30" y="84" class="label">{t('WAITING CARD 1 · OLDER', '等待卡 1 · 旧的')}</text>
+              <text x="30" y="84" class="label">{t('CARD A · WAITING', '卡片 A · 等待中')}</text>
               <rect x="30" y="98" width="230" height="14" rx="5" fill="var(--accent-soft)" />
               <rect x="30" y="120" width="170" height="10" rx="5" fill="var(--accent-soft)" />
-              <text x="30" y="160" class="detail">{t('sits in the only waiting slot', '占着唯一的等待位')}</text>
+              <text x="30" y="160" class="detail">{t('the same card sits in the only waiting slot', '同一张卡占着唯一的等待位')}</text>
               <text x="30" y="190" class="detail muted">{t('BEFORE', '之前')}</text>
               <text x="30" y="232" class="label">{t('A NEWER CARD ARRIVES', '更新的卡来了')}</text>
               <rect x="30" y="244" width="150" height="64" rx="8" fill="var(--bg)" stroke="var(--fg)" data-card2="1" />
-              <text x="42" y="266" class="detail">{t('CARD 2 · NEWER', '卡 2 · 更新的')}</text>
+              <text x="42" y="266" class="detail">{t('CARD B · NEWER', '卡片 B · 更新的')}</text>
               <rect x="42" y="278" width="110" height="10" rx="4" fill="var(--accent-soft)" />
               <text x="42" y="300" class="detail muted">{t('not in a slot yet', '还没进等待位')}</text>
               <line x1="105" y1="242" x2="105" y2="212" stroke="var(--muted)" stroke-width="2" marker-end="url(#ac-arrow)" />
             {/if}
             {#if phase >= 6}
               <rect x="28" y="70" width="230" height="110" rx="8" fill="var(--bg)" stroke="var(--fg)" data-card2="1" />
-              <text x="40" y="92" class="label">{t('CARD 2 · NOW IN THE SLOT', '卡 2 · 占着等待位')}</text>
+              <text x="40" y="92" class="label">{t('CARD B · NOW IN THE SLOT', '卡片 B · 现在占着等待位')}</text>
               <rect x="40" y="104" width="206" height="14" rx="5" fill="var(--accent-soft)" />
               <rect x="40" y="126" width="150" height="10" rx="5" fill="var(--accent-soft)" />
               <text x="40" y="162" class="detail">{t('the newer card keeps the slot', '更新的卡占住等待位')}</text>
               <text x="30" y="190" class="detail muted">{t('AFTER', '之后')}</text>
-              <text x="30" y="232" class="label muted">{t('CARD 1 · DROPPED', '等待卡 1 · 被丢掉')}</text>
+              <text x="30" y="232" class="label muted">{t('CARD A · DROPPED', '卡片 A · 被丢掉')}</text>
               <rect x="30" y="244" width="150" height="64" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" opacity="0.5" />
               <line x1="42" y1="276" x2="168" y2="276" stroke="var(--eos)" stroke-width="2" />
             {/if}
           {/if}
           {#if phase >= 7}
-            <text x={W / 2} y="476" text-anchor="middle" class="detail">{t('recap: Card A waits', '回顾：卡片 A 进等待位')}</text>
-            <text x={W / 2} y="494" text-anchor="middle" class="detail">{t('→ the covering Translate leaves no card', '→ 覆盖的翻译会话没留下卡')}</text>
-            <text x={W / 2} y="512" text-anchor="middle" class="detail">{t('→ Card A returns', '→ 卡片 A 回来')}</text>
-            <text x={W / 2} y="534" text-anchor="middle" class="cut">{t('Two conversations at once —', '要同时留住两段对话 ——')}</text>
-            <text x={W / 2} y="556" text-anchor="middle" class="cut">{t('one in Mail, one in Slack?', '一段在 Mail，一段在 Slack？')}</text>
+            <text x={W / 2} y="466" text-anchor="middle" class="detail">{t('recap: Card A waits', '回顾：卡片 A 进等待位')}</text>
+            <text x={W / 2} y="482" text-anchor="middle" class="detail">{t('→ the covering Translate leaves no card', '→ 覆盖的翻译会话没留下卡')}</text>
+            <text x={W / 2} y="498" text-anchor="middle" class="detail">{t('→ Card A returns', '→ 卡片 A 回来')}</text>
+            <text x={W / 2} y="514" text-anchor="middle" class="detail">{t('→ a newer card replaces Card A', '→ 更新的卡顶掉卡片 A')}</text>
+            <text x={W / 2} y="538" text-anchor="middle" class="cut">{t('Two conversations at once —', '要同时留住两段对话 ——')}</text>
+            <text x={W / 2} y="560" text-anchor="middle" class="cut">{t('one in Mail, one in Slack?', '一段在 Mail，一段在 Slack？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: session_control.go; session_answer.go.', '出处：session_control.go；session_answer.go。')}</text>
         {/if}

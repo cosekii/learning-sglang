@@ -84,8 +84,29 @@ const drawerState = `(() => {
     focusOnLauncher: document.activeElement === btn,
     pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     bodyOverflow: body ? body.scrollWidth - body.clientWidth : -1,
-    captionClipped, svgOver, minFont: minFont === Infinity ? null : Math.round(minFont * 100) / 100 };
+    captionClipped, svgOver, minFont: minFont === Infinity ? null : Math.round(minFont * 100) / 100,
+    step: Number(document.querySelector('figure.viz')?.dataset.animationStep),
+    phase: Number(document.querySelector('figure.viz')?.dataset.animationPhase),
+    final: Number(document.querySelector('figure.viz')?.dataset.animationFinalPhase),
+    counter: (document.querySelector('.counter')?.textContent || '').replace(/\s+/g, ' ').trim() };
 })()`;
+
+const phaseProbe = `(() => {
+  const r = document.querySelector('figure.viz');
+  return { step: Number(r?.dataset.animationStep), phase: Number(r?.dataset.animationPhase),
+    final: Number(r?.dataset.animationFinalPhase),
+    counter: (document.querySelector('.counter')?.textContent || '').replace(/\\s+/g, ' ').trim() };
+})()`;
+// Wait until step 02/06 is at its final phase before extracting drawer content (EVAL.md:100).
+async function waitFinal(page) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < 22000) {
+    const st = await page.evaluate(phaseProbe);
+    if (st.step === 1 && st.phase === st.final && /02\s*\/\s*06/.test(st.counter)) return st;
+    await sleep(120);
+  }
+  return null;
+}
 
 const combos = [
   { name: 'en-desktop', lang: 'en', width: 1440, height: 900, mobile: false },
@@ -93,24 +114,27 @@ const combos = [
   { name: 'zh-390', lang: 'zh', width: 390, height: 844, mobile: true },
 ];
 const words = (lang) => lang === 'zh'
-  ? { cardA: '卡片 A', covering: '翻译', forbCover: ['听写'], card1: '等待卡 1',
-      olderInSlot: '占着唯一的等待位', card2: '卡 2', newerNotInSlot: '还没进等待位',
-      newerInSlot: '占着等待位', olderDropped: '被丢掉',
+  ? { cardA: '卡片 A', covering: '翻译', forbCover: ['听写'],
+      cardAWaiting: '卡片 A · 等待中', cardADropped: '卡片 A · 被丢掉',
+      olderInSlot: '同一张卡占着唯一的等待位', newerNotInSlot: '还没进等待位',
+      newerInSlot: '卡片 B · 现在占着等待位',
       rule: '只留一张', oneHere: '这个会话只留一张等待卡', ariaOneHere: '这个会话只留一张等待卡', captionHere: '这个会话', notFollow: '不是追问',
       ariaCover: '翻译', ariaForb: ['试一试', '听写'],
       replRule: '顶掉', q: '一段在 Mail',
-      recap: ['卡片 A 进等待位', '没留下卡', '卡片 A 回来'],
-      removed: ['试一试', '等待位空了', '什么都不留'] }
-  : { cardA: 'CARD A', covering: 'TRANSLATE', forbCover: ['dictation'], card1: 'WAITING CARD 1',
-      olderInSlot: 'sits in the only waiting slot', card2: 'CARD 2', newerNotInSlot: 'not in a slot yet',
-      newerInSlot: 'NOW IN THE SLOT', olderDropped: 'DROPPED',
+      recap: ['卡片 A 进等待位', '没留下卡', '卡片 A 回来', '顶掉卡片 A'],
+      removed: ['试一试', '等待位空了', '什么都不留', '等待卡 1', '卡 2'] }
+  : { cardA: 'CARD A', covering: 'TRANSLATE', forbCover: ['dictation'],
+      cardAWaiting: 'CARD A · WAITING', cardADropped: 'CARD A · DROPPED',
+      olderInSlot: 'the same card sits in the only waiting slot', newerNotInSlot: 'not in a slot yet',
+      newerInSlot: 'CARD B · NOW IN THE SLOT',
       rule: 'ONLY ONE WAITS', oneHere: 'ONLY ONE WAITS IN THIS SESSION', ariaOneHere: 'waits in this session', captionHere: 'in this session', notFollow: 'NOT A FOLLOW-UP',
       ariaCover: 'Translate', ariaForb: ['Try', 'dictation', 'settings Try'],
       replRule: 'takes the older', q: 'one in Mail',
-      recap: ['Card A waits', 'leaves no card', 'Card A returns'],
-      removed: ['Try', 'slot empty', 'nothing parked'] };
+      recap: ['Card A waits', 'leaves no card', 'Card A returns', 'replaces Card A'],
+      removed: ['Try', 'slot empty', 'nothing parked', 'WAITING CARD 1', 'CARD 2 ·'] };
 
-const replaced = (texts, w) => texts.some((s) => s.includes(w.newerInSlot)) && texts.some((s) => s.includes(w.olderDropped));
+// The replaced (older) card must be Card A itself, not a generic Card 1.
+const replaced = (texts, w) => texts.some((s) => s.includes(w.cardADropped)) && texts.some((s) => s.includes(w.newerInSlot));
 const hasAny = (texts, list) => list.some((w) => texts.some((s) => s.includes(w)));
 const sameRect = (a, b, tol = 1) => !!a && !!b && Math.abs(a.x - b.x) <= tol && Math.abs(a.y - b.y) <= tol && Math.abs(a.w - b.w) <= tol && Math.abs(a.h - b.h) <= tol;
 const insideRect = (inner, outer, tol = 1) => !!inner && !!outer && inner.x >= outer.x - tol && inner.y >= outer.y - tol && inner.x + inner.w <= outer.x + outer.w + tol && inner.y + inner.h <= outer.y + outer.h + tol;
@@ -173,9 +197,10 @@ try {
         await page.goto(BASE + '?step=2');
         await page.evaluate(`localStorage.setItem('lang', '${lang}')`);
         await page.goto(BASE + '?step=2');
-        await sleep(700);
+        await waitFinal(page);
         await page.evaluate(`document.querySelector('button.deep')?.click()`);
-        await sleep(500);
+        await sleep(300);
+        await waitFinal(page);
         const opened = await page.evaluate(drawerState);
         writeFileSync(`${OUT}/${nm}-open.png`, await page.screenshot());
         await page.press('Escape');
@@ -195,9 +220,10 @@ try {
       await page.goto(BASE + '?step=2');
       await page.evaluate(`localStorage.setItem('lang', '${lang}')`);
       await page.goto(BASE + '?step=2');
-      await sleep(700);
+      await waitFinal(page);
       await page.evaluate(`document.querySelector('button.deep')?.click()`);
-      await sleep(500);
+      await sleep(300);
+      await waitFinal(page);
       const opened = await page.evaluate(drawerState);
       writeFileSync(`${OUT}/${nm}-open.png`, await page.screenshot());
       await page.press('Escape');
@@ -236,24 +262,24 @@ for (const r of results) {
     a(!hasAny(r.p4.texts, ['Try', '试一试']), 'phase 4 makes no Try claim (a Try leaves a waiting card in place)');
   }
   if (r.p5) {
-    a(r.p5.chain.includes(w.card1), `phase 5 (before) shows the older waiting card "${w.card1}"`);
-    a(r.p5.chain.includes(w.olderInSlot), `phase 5 puts the older card in the only slot "${w.olderInSlot}"`);
+    a(r.p5.chain.includes(w.cardAWaiting), `phase 5 (before) shows Card A itself waiting "${w.cardAWaiting}"`);
+    a(r.p5.chain.includes(w.olderInSlot), `phase 5 puts Card A in the only slot "${w.olderInSlot}"`);
     a(r.p5.chain.includes(w.newerNotInSlot), `phase 5 keeps the newer card out of a slot yet "${w.newerNotInSlot}"`);
-    a(!!r.p5.slot && !!r.p5.card2, 'phase 5 draws the slot and Card 2');
-    a(!insideRect(r.p5.card2, r.p5.slot), 'phase 5 keeps Card 2 outside the waiting slot');
+    a(!!r.p5.slot && !!r.p5.card2, 'phase 5 draws the slot and the newer card');
+    a(!insideRect(r.p5.card2, r.p5.slot), 'phase 5 keeps the newer card outside the waiting slot');
     a(!replaced(r.p5.texts, w), 'phase 5 (before) is not the after state by labels');
   }
   if (r.p6) {
-    a(!!r.p6.slot && !!r.p6.card2, 'phase 6 draws the slot and Card 2');
+    a(!!r.p6.slot && !!r.p6.card2, 'phase 6 draws the slot and the newer card');
     a(sameRect(r.p5?.slot, r.p6.slot), 'phases 5 and 6 use the same waiting-slot bounds');
-    a(insideRect(r.p6.card2, r.p6.slot), 'phase 6 moves Card 2 into the same waiting slot');
-    a(replaced(r.p6.texts, w) && demonstrates(r.p6.texts, r.p6.card2, r.p6.slot, w), 'phase 6 (after) is a real replacement (labels and geometry)');
-    a(r.p6.chain.includes(w.olderDropped), `phase 6 drops the older card "${w.olderDropped}"`);
-    a(!r.p6.chain.includes(w.olderInSlot), 'phase 6 no longer keeps the older card in the waiting slot');
+    a(insideRect(r.p6.card2, r.p6.slot), 'phase 6 moves the newer card into the same waiting slot');
+    a(replaced(r.p6.texts, w) && demonstrates(r.p6.texts, r.p6.card2, r.p6.slot, w), 'phase 6 replaces Card A itself with the newer card (labels and geometry)');
+    a(r.p6.chain.includes(w.cardADropped), `phase 6 drops Card A itself "${w.cardADropped}"`);
+    a(!r.p6.chain.includes(w.olderInSlot), 'phase 6 no longer keeps Card A in the waiting slot');
   }
   if (r.final) {
     a(r.final.phase === r.final.final, `captured at the final phase ${r.final.final} (got ${r.final.phase})`);
-    a(replaced(r.final.texts, w) && demonstrates(r.final.texts, r.final.card2, r.final.slot, w), 'final keeps the replacement after-state (labels and geometry)');
+    a(replaced(r.final.texts, w) && demonstrates(r.final.texts, r.final.card2, r.final.slot, w), 'final keeps Card A being replaced (labels and geometry)');
     a(recapOrdered(r.final.chain, w), `final keeps the ordered recap "${w.recap.join(' → ')}"`);
     a(r.final.chain.includes(w.q), `final keeps the question "${w.q}"`);
     a(!hasAny(r.final.texts, w.removed), `final has none of the wrong/removed claims ${JSON.stringify(w.removed)}`);
@@ -277,6 +303,9 @@ for (const d of drawer) {
   a(d.closed.open === false, 'Escape closes the drawer');
   a(d.closed.expanded === 'false', `launcher aria-expanded is false after Escape (got ${d.closed.expanded})`);
   a(d.closed.focusOnLauncher === true, 'focus returns to the launcher after Escape');
+  a(d.opened.step === 1, `drawer captured at step 2 (got step ${d.opened.step})`);
+  a(d.opened.phase === d.opened.final, `drawer captured at the final phase (phase ${d.opened.phase}, final ${d.opened.final})`);
+  a(/02\s*\/\s*06/.test(d.opened.counter), `drawer captured at counter 02 / 06 (got "${d.opened.counter}")`);
   if (d.desktop) {
     a(d.opened.captionClipped === false, 'desktop open drawer does not clip the caption');
     a(d.opened.svgOver.length === 0, `desktop open drawer keeps SVG text inside its frame (got ${JSON.stringify(d.opened.svgOver)})`);
@@ -297,11 +326,15 @@ for (const [base, rs] of byBase) {
 // Controls.
 const en = words('en');
 const slot = { x: 20, y: 66, w: 320, h: 150 };
-assertions.push({ combo: 'control', ok: !demonstrates(['CARD 2 · NOW IN THE SLOT', 'CARD 1 · DROPPED'], { x: 390, y: 108, w: 130, h: 78 }, slot, en), msg: 'negative control: "NOW IN THE SLOT" text with Card 2 outside the slot fails the geometry check' });
-assertions.push({ combo: 'control', ok: demonstrates(['CARD 2 · NOW IN THE SLOT', 'CARD 1 · DROPPED'], { x: 36, y: 80, w: 288, h: 120 }, slot, en), msg: 'sanity: "NOW IN THE SLOT" with Card 2 inside the slot passes' });
-assertions.push({ combo: 'control', ok: !replaced(['CARD 2 · not in a slot yet', 'WAITING CARD 1 · OLDER'], en), msg: 'negative control: the before labels fail the replacement check' });
+const after = ['CARD B · NOW IN THE SLOT', 'CARD A · DROPPED'];
+const before = ['CARD A · WAITING', 'the same card sits in the only waiting slot', 'CARD B · NEWER', 'not in a slot yet'];
+assertions.push({ combo: 'control', ok: !replaced(['CARD 1 · DROPPED', 'CARD 2 · NOW IN THE SLOT'], en), msg: 'negative control: the old separate Card 1/Card 2 substitution fails the Card-A replacement check' });
+assertions.push({ combo: 'control', ok: replaced(after, en), msg: 'sanity: replacing Card A passes the replacement check' });
+assertions.push({ combo: 'control', ok: !demonstrates(after, { x: 390, y: 108, w: 130, h: 78 }, slot, en), msg: 'negative control: "NOW IN THE SLOT" with the newer card outside the slot fails the geometry check' });
+assertions.push({ combo: 'control', ok: demonstrates(after, { x: 36, y: 80, w: 288, h: 120 }, slot, en), msg: 'sanity: the newer card inside the slot passes' });
+assertions.push({ combo: 'control', ok: !replaced(before, en), msg: 'negative control: the before labels fail the replacement check' });
 assertions.push({ combo: 'control', ok: hasAny(['a Try in a Settings page clears it'], ['Try']), msg: 'guard: any leftover Try claim is detected' });
-assertions.push({ combo: 'control', ok: !recapOrdered('Card A returns | Card A waits | leaves no card', en), msg: 'negative control: an out-of-order recap fails the ordered check' });
+assertions.push({ combo: 'control', ok: !recapOrdered('Card A returns | Card A waits | leaves no card | replaces Card A', en), msg: 'negative control: an out-of-order recap fails the ordered check' });
 
 const failures = assertions.filter((x) => !x.ok);
 writeFileSync(`${OUT}/matrix.json`, JSON.stringify({ results, drawer, assertions, failures }, null, 2));
