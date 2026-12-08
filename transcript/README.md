@@ -78,7 +78,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | ml-sys | 34 | [When trimming moves the KV prefix](ml-sys/34-context-trimming.md) | 6 |
 | voxt | 01 | [The journey of one sentence](voxt/one-dictation.md) | 6 |
 | voxt | 02 | [Hotkeys and permissions](voxt/helper-permissions-hotkeys.md) | 6 |
-| voxt | 03 | [From microphone to audio frames](voxt/microphone-to-voice-frames.md) | 8 |
+| voxt | 03 | [From microphone to audio frames](voxt/microphone-to-voice-frames.md) | 9 |
 | voxt | 04 | [Routes from sound to text](voxt/speech-recognition-routes.md) | 8 |
 | voxt | 05 | [The language-model connection](voxt/language-model-connection.md) | 8 |
 | voxt | 06 | [The text workshop](voxt/compose-and-cleanup.md) | 10 |

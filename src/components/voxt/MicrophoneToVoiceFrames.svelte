@@ -11,6 +11,10 @@
     VOXT_CAPTURE_FRAME_COUNT,
     VOXT_CAPTURE_FRAME_MS,
     VOXT_CAPTURE_FRAME_SAMPLES,
+    VOXT_CAPTURE_SAMPLE_RATE,
+    VOXT_DEVICE_SAMPLE_RATE,
+    VOXT_DEVICE_CHANNELS,
+    VOXT_RESAMPLE_DIVISOR,
     VOXT_BYTE_STATES,
     VOXT_DEMO_AUDIO_MS,
     VOXT_DEMO_FULL_FRAME_COUNT,
@@ -38,6 +42,9 @@
     caption: 'Sound arrives continuously. The helper packs each 100 ms into one audio frame.',
     captionZh: '声音连续进来。helper 每攒够 100 ms 就装成一帧。',
   }, {
+    caption: "Your Mac's mic can send 48,000 numbers a second in two channels. The helper mixes them into one 16,000-a-second stream.",
+    captionZh: '你的 Mac 麦克风每秒可能送来 48,000 个数、分成两路。helper 并成一路、每秒 16,000 个。',
+  }, {
     caption: 'Each sound measurement is stored in two bytes. The remainder byte goes first.',
     captionZh: '每次声音测量存成 2 个字节。装余数的字节先放。',
   }, {
@@ -62,6 +69,9 @@
   const ariaLabels = [{
     en: 'The picture builds in order: the microphone box appears, the sound wave draws 100 milliseconds at a time and one audio frame appears under each finished piece, until ten frames fill one second.',
     zh: '画面按顺序形成：麦克风框出现，声波每画过 100 毫秒，下面就出现一帧，直到十帧装满一秒。',
+  }, {
+    en: 'The microphone box shows 48,000 numbers a second in two channels. An arrow mixes the two channels to one and keeps one sample in three, so a second box shows 16,000 numbers a second in one channel. The formula then multiplies 16,000 by 0.1 seconds to show 1,600 numbers in each 100 millisecond frame.',
+    zh: '麦克风框显示每秒 48,000 个数、分成两路。一个箭头把两路并成一路，并每三个只留一个，于是第二个框显示每秒 16,000 个数、只有一路。最后的算式把 16,000 乘 0.1 秒，得到每 100 毫秒一帧里有 1,600 个数。',
   }, {
     en: 'The example 16383 appears first, then the split by 256 with its result 63 remainder 255, then byte 1 holding 255 and byte 2 holding 63 in storage order.',
     zh: '先出现例子 16383，再出现按 256 分组和结果 63 余 255，随后第 1 个字节存 255、第 2 个字节存 63，按存放顺序出现。',
@@ -99,7 +109,9 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(step === 0 ? (phone ? 590 : 380) : step === 1 ? (phone ? 510 : 320) : step === 2 ? (phone ? 450 : 340) : step === 3 ? (phone ? 475 : 370) : step === 4 ? (phone ? 480 : 420) : step === 5 ? (phone ? 478 : 360) : step === 6 ? (phone ? 320 : 300) : (phone ? 340 : 320));
+  const DESKTOP_H = [380, 300, 320, 340, 370, 420, 360, 300, 320];
+  const PHONE_H = [590, 400, 510, 450, 475, 480, 478, 320, 340];
+  const H = $derived((phone ? PHONE_H : DESKTOP_H)[step]);
   const frames = Array.from({ length: VOXT_CAPTURE_FRAME_COUNT }, (_, i) => ({
     seq: i,
     start: i * VOXT_CAPTURE_FRAME_MS,
@@ -170,9 +182,9 @@
   // it, for the frequency the filter keeps); Steps 7 and 8 play before then
   // after on each row; Step 6 scans the one-click panel, then the speech panel,
   // against a fixed threshold, skipping quiet slices and growing the kept run.
-  const PHASE_COUNTS = [12, 7, 6, 4, 6, 9, 4, 4];
+  const PHASE_COUNTS = [12, 4, 7, 6, 4, 6, 9, 4, 4];
   // Phone LoopProgress spot per step, kept clear of rows, legends and footnotes.
-  const LP_PHONE: [number, number][] = [[225, 548], [222, 499], [230, 56], [225, 430], [225, 430], [233, 82], [225, 265], [225, 284]];
+  const LP_PHONE: [number, number][] = [[225, 548], [228, 288], [222, 499], [230, 56], [225, 430], [225, 430], [233, 82], [225, 265], [225, 284]];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -274,6 +286,62 @@
       {/each}
       <text x={W / 2} y={H - (phone ? 14 : 16)} text-anchor="middle" class="footnote">{t(`Constructed waveform; the default frame lasts ${VOXT_CAPTURE_FRAME_MS} ms.`, `波形是示意图；默认每帧 ${VOXT_CAPTURE_FRAME_MS} ms。`)}</text>
       {:else if step === 1}
+      <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{phone ? t('16,000 NUMBERS EVERY SECOND', '每秒 16,000 个数') : t('THE STREAM IS 16,000 NUMBERS A SECOND', '这一路是每秒 16,000 个数')}</text>
+      {#if phone}
+      <text x={W / 2} y="44" text-anchor="middle" class="subtitle">{t('sample rate = numbers each second', '采样率 = 每秒多少个测量')}</text>
+      <text x={W / 2} y="60" text-anchor="middle" class="definition">{t('channel = one microphone\'s numbers', '声道 = 一个麦克风送来的一路')}</text>
+      <rect x="40" y="74" width="220" height="76" rx="10" fill="var(--bg)" stroke="var(--line)" />
+      <text x={W / 2} y="96" text-anchor="middle" class="label">{t('FROM THE MICROPHONE', '麦克风送来的')}</text>
+      <text x={W / 2} y="120" text-anchor="middle" class="detail">{t('48,000 numbers/s · 2 channels', '每秒 48,000 个 · 两路')}</text>
+      {#if phase >= 1}
+      <text in:fade={{ duration: 250 }} x={W / 2} y="178" text-anchor="middle" class="cut">{t('mix 2 → 1 · keep 1 of 3', '并成一路 · 每三个留一个')}</text>
+      {/if}
+      {#if phase >= 2}
+      <g in:fade={{ duration: 250 }}>
+      <rect x="40" y="192" width="220" height="76" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+      <text x={W / 2} y="214" text-anchor="middle" class="label">{t('THE ONE STREAM', '并成的一路')}</text>
+      <text x={W / 2} y="238" text-anchor="middle" class="detail">{t('16,000 numbers/s · 1 channel', '每秒 16,000 个 · 一路')}</text>
+      </g>
+      {/if}
+      {#if phase >= 3}
+      <g in:fade={{ duration: 250 }}>
+      <text x={W / 2} y="304" text-anchor="middle" class="formula">{VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ {VOXT_RESAMPLE_DIVISOR} = {VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')}</text>
+      <text x={W / 2} y="324" text-anchor="middle" class="formula">{VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} × {VOXT_CAPTURE_FRAME_MS / 1000} s = {VOXT_CAPTURE_FRAME_SAMPLES.toLocaleString('en-US')}</text>
+      <text x={W / 2} y="352" text-anchor="middle" class="cut">{t('each frame above = 1,600 numbers', '上面每一帧 = 1,600 个')}</text>
+      </g>
+      {/if}
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Mic rate is an example;', '麦克风速率只是例子；')}</text>
+      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('conversion smooths between kept samples.', '转换会在保留点之间做平滑。')}</text>
+      {:else}
+      <text x={W / 2} y="53" text-anchor="middle" class="subtitle">{t('sample rate = numbers each second · channel = one microphone\'s numbers', '采样率 = 每秒多少个测量 · 声道 = 一个麦克风送来的一路')}</text>
+      <rect x="40" y="88" width="250" height="104" rx="10" fill="var(--bg)" stroke="var(--line)" />
+      <text x="165" y="112" text-anchor="middle" class="label">{t('FROM THE MICROPHONE', '麦克风送来的')}</text>
+      <text x="165" y="140" text-anchor="middle" class="detail">{t('48,000 numbers/s', '每秒 48,000 个')}</text>
+      <text x="165" y="164" text-anchor="middle" class="detail">{t('2 channels', '两路')}</text>
+      {#if phase >= 1}
+      <g in:fade={{ duration: 250 }}>
+      <line x1="295" y1="140" x2="375" y2="140" stroke="var(--muted)" stroke-width="2" marker-end="url(#byte-arrow)" />
+      <text x="335" y="128" text-anchor="middle" class="detail">{t('mix 2 → 1', '并成一路')}</text>
+      <text x="335" y="160" text-anchor="middle" class="detail">{t('keep 1 of 3', '三个留一个')}</text>
+      </g>
+      {/if}
+      {#if phase >= 2}
+      <g in:fade={{ duration: 250 }}>
+      <rect x="380" y="88" width="250" height="104" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+      <text x="505" y="112" text-anchor="middle" class="label">{t('THE ONE STREAM', '并成的一路')}</text>
+      <text x="505" y="140" text-anchor="middle" class="detail">{t('16,000 numbers/s', '每秒 16,000 个')}</text>
+      <text x="505" y="164" text-anchor="middle" class="detail">{t('1 channel', '一路')}</text>
+      </g>
+      {/if}
+      {#if phase >= 3}
+      <g in:fade={{ duration: 250 }}>
+      <text x={W / 2} y="232" text-anchor="middle" class="formula">{VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ {VOXT_RESAMPLE_DIVISOR} = {VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} · {VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} × {VOXT_CAPTURE_FRAME_MS / 1000} s = {VOXT_CAPTURE_FRAME_SAMPLES.toLocaleString('en-US')}</text>
+      <text x={W / 2} y="262" text-anchor="middle" class="cut">{t('Each frame above holds 1,600 of these numbers.', '上面每一帧都装着 1,600 个这样的数。')}</text>
+      </g>
+      {/if}
+      <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Simplified: the mic rate is an example; conversion smooths between kept samples. Source: Capture.swift MonoResampler.', '简化示意：麦克风速率只是例子；转换会在保留点之间做平滑。出处：Capture.swift MonoResampler。')}</text>
+      {/if}
+      {:else if step === 2}
       <text x={W / 2} y={phone ? 25 : 30} text-anchor="middle" class="title">{t('ONE SOUND MEASUREMENT = TWO BYTES', '一次声音测量 = 两个字节')}</text>
       <text x={W / 2} y={phone ? 50 : 54} text-anchor="middle" class="definition">{t('byte = a box holding 0–255 · 0 through 255 = 256 values', '字节 = 能存 0–255 的格子 · 共 256 种数')}</text>
 
@@ -325,7 +393,7 @@
       <text x={W / 2 - 60} y={phone ? 493 : 310} class="detail">{t('blue = stored bytes', '蓝色 = 存好的字节')}</text>
       </g>
       {/if}
-      {:else if step === 2}
+      {:else if step === 3}
       <text x={W / 2} y={phone ? 25 : 30} text-anchor="middle" class="title">{t('STOP KEEPS THE LAST PARTIAL FRAME', '停止时，末尾不足一帧也保留')}</text>
       <text x={W / 2} y={phone ? 48 : 55} text-anchor="middle" class="subtitle">{t(`${VOXT_DEMO_TOTAL_SAMPLES.toLocaleString('en-US')} samples · ${VOXT_CAPTURE_FRAME_SAMPLES.toLocaleString('en-US')} fill one frame`, `共 ${VOXT_DEMO_TOTAL_SAMPLES.toLocaleString('en-US')} 个样本 · 每 ${VOXT_CAPTURE_FRAME_SAMPLES.toLocaleString('en-US')} 个装满一帧`)}</text>
       <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 76 : 88} text-anchor="middle" class="formula">{VOXT_DEMO_TOTAL_SAMPLES.toLocaleString('en-US')} = {VOXT_CAPTURE_FRAME_SAMPLES.toLocaleString('en-US')} + {VOXT_CAPTURE_FRAME_SAMPLES.toLocaleString('en-US')} + {VOXT_DEMO_TAIL_SAMPLES}</text>
@@ -359,7 +427,7 @@
       </g>
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Public test example; the last frame is shorter, not padded.', '公开测试示例；最后一帧更短，不补齐。')}</text>
-      {:else if step === 3}
+      {:else if step === 4}
       <text x={W / 2} y={phone ? 25 : 30} text-anchor="middle" class="title">{t('ONE RECORDING, TWO COPIES', '同一段录音，分成两份')}</text>
       <text x={W / 2} y={phone ? 49 : 55} text-anchor="middle" class="subtitle">{t('copy = the same sound in separate storage', '副本 = 同一段声音，另存一份')}</text>
       <rect x={phone ? 45 : 250} y={phone ? 70 : 80} width={phone ? 210 : 220} height={phone ? 60 : 70} rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -405,7 +473,7 @@
       {:else}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Processing is on here; keeping audio is a separate setting.', '图中开启处理；是否保存录音由另一项设置决定。')}</text>
       {/if}
-      {:else if step === 4}
+      {:else if step === 5}
       <text x={W / 2} y={phone ? 25 : 30} text-anchor="middle" class="title">{t('HIGH-PASS REDUCES LOW HUM', '高通滤波减弱低沉嗡声')}</text>
       <text x={W / 2} y={phone ? 47 : 53} text-anchor="middle" class="subtitle">{t('high-pass = reduces slow vibrations', '高通 = 减弱振动慢的声音')}</text>
       <text x={W / 2} y={phone ? 68 : 75} text-anchor="middle" class="definition">{t('Hz = vibrations each second', 'Hz = 每秒振动多少次')}</text>
@@ -442,7 +510,7 @@
       </g>
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Public response; both sides share one scale.', '按公开响应绘制；处理前后同一尺度。')}</text>
-      {:else if step === 5}
+      {:else if step === 6}
       <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('VOICE DETECTION COUNTS 60 MS IN A ROW', '语音检测要连续数到 60 ms')}</text>
       <text x={W / 2} y={phone ? 41 : 53} text-anchor="middle" class="subtitle">{t('VAD = voice activity detection · finds speech', 'VAD = 语音活动检测，找出说话声')}</text>
       {#if phone}
@@ -484,7 +552,7 @@
       <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 442 : 320} text-anchor="middle" class="formula">{VOXT_VAD_ONSET_MS} ms ÷ {VOXT_VAD_FRAME_MS} ms = {VOXT_VAD_ONSET_FRAMES} {t('slices in a row', '个连续小段')}</text>
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Constructed slices; public detector defaults.', '构造示例；采用公开检测器默认值。')}</text>
-      {:else if step === 6}
+      {:else if step === 7}
       <text x={W / 2} y={phone ? 25 : 30} text-anchor="middle" class="title">{t('GAIN RAISES QUIET SPEECH', '增益让较轻的说话声变响')}</text>
       <text x={W / 2} y={phone ? 47 : 53} text-anchor="middle" class="subtitle">{t('gain = makes sound stronger · dB = a sound-level unit', '增益 = 让声音变强 · dB = 分贝，音量单位')}</text>
       <text x={W / 2} y={phone ? 69 : 75} text-anchor="middle" class="definition">+{VOXT_QUIET_GAIN_DB} dB ≈ {VOXT_QUIET_GAIN_RATIO.toFixed(2)} × {t('wave height', '波形高度')}</text>

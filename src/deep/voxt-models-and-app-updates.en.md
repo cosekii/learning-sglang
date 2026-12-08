@@ -186,7 +186,7 @@ $$
 
 Before it starts, the job leaves free space. `Options.ReserveBytes` is that room; zero means hfhub's 2 GB, and a negative value turns the reserve check off (`manager.go:33-35`). With the check on, a full disk fails the download before it fills the last bytes.
 
-The job also carries the models the entry needs. The default speech model lists Silero VAD in `Needs`, so a fresh install downloads both (`catalog.go:201`, `manager.go:269-281`). After the first speech model, the VAD is already on disk and the next job skips it (`manager.go:270-272`). Silero is a small model that finds speech. It takes over the detection job from the energy detector in Ch. 3 Step 6, which found speech from loudness and remains the fallback (`internal/omni/doc.go:77-83`). Step 4 shows Silero's separate server.
+The job also carries the models the entry needs. The default speech model lists Silero VAD in `Needs`, so a fresh install downloads both (`catalog.go:201`, `manager.go:269-281`). After the first speech model, the VAD is already on disk and the next job skips it (`manager.go:270-272`). Silero is a small model that finds speech. It takes over the detection job from the energy detector in Ch. 3 Step 7, which found speech from loudness and remains the fallback (`internal/omni/doc.go:77-83`). Step 4 shows Silero's separate server.
 
 ### Next
 

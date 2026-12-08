@@ -36,9 +36,7 @@ $D$ and $F$ must use the same time unit. Here both use seconds, so the units can
 
 ### Measurements and frames
 
-The main stage introduces time slicing without adding a second group of large numbers. Before framing, the code also combines input channels into mono and resamples to 16,000 measurements per second. One measurement records sound strength at an instant. Mono combines all input channels into one track; resampling changes how often those measurements occur.
-
-A default frame therefore holds $16{,}000\times0.1=1{,}600$ measurements. The blue line sketches the shape rather than plotting every value. A public test pushes 3,300 measurements through the same framer settings. It emits two complete frames of 1,600 values each; `flush()` emits the remaining 100 values at stop, so input need not end on a frame boundary.
+The blue line sketches the shape rather than plotting every value; it does not draw each of the 1,600 measurements a default frame holds. How the device's own sound becomes the one stream these slices are cut from (its channels mixed to one, its rate resampled to 16,000) is Step 2's subject.
 
 ### What this step leaves out
 
@@ -46,7 +44,7 @@ A default frame therefore holds $16{,}000\times0.1=1{,}600$ measurements. The bl
 
 ### Next
 
-The ten slices are packed in order. Next, look at how the measurements inside each slice become bytes that can be transmitted.
+The ten slices are packed in order. But 1,600 measurements per slice only makes sense if the stream itself is fixed: next, see how the Mac's raw sound becomes one 16,000-a-second stream.
 
 ### Sources
 
@@ -59,7 +57,60 @@ Public baseline: <code>sglang-omni@<wbr>91d06c70b00746c0<wbr>b2b84db12a318240db3
 - Frames emitted as `capture.pcm`: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>Capture.swift:506-515</code>; protocol defaults: <code>Voxt/<wbr>docs/<wbr>helper-protocol.md:105-107</code>.
 - The separate 20 ms voice-detection analysis frame: <code>Voxt/<wbr>internal/<wbr>vad/<wbr>doc.go:7-10</code>.
 
-## Step 2 · One sample becomes two bytes
+## Step 2 · The mic's sound becomes one 16,000-a-second stream
+
+> **In one line:** Before framing, the helper mixes the device's channels into mono and resamples its rate to the default 16,000 measurements a second, so a 100 ms frame holds 1,600 measurements.
+
+### On the stage
+
+- The left box is what a microphone can hand the helper: an example built-in mic reports 48,000 measurements a second on two channels.
+- A channel is one microphone's stream of measurements. Two channels arrive together; mixing ("mix 2 → 1") averages them into one track.
+- The arrow keeps one measurement in three ($48{,}000\div3=16{,}000$), and the right box is the result: one stream at 16,000 measurements a second.
+- The formula multiplies that rate by the frame duration to show why a 100 ms frame holds 1,600 measurements.
+
+### Formula
+
+$$
+R_{\text{out}}=\frac{R_{\text{dev}}}{k},\qquad N=R_{\text{out}}\times F
+$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $R_{\text{dev}}$ | Device sample rate | Example built-in mic: 48,000 a second |
+| $k$ | Rate divisor to the target | $48{,}000/16{,}000=3$ in this example |
+| $R_{\text{out}}$ | Target sample rate | Helper default 16,000 a second |
+| $F$ | Frame duration in seconds | Helper default 0.1 s |
+| $N$ | Measurements per frame | Calculated here |
+
+### The numbers on the stage
+
+| Quantity | Calculation | Result |
+|---|---|---:|
+| Target rate from the example device rate | $48{,}000/3$ | 16,000 a second |
+| Measurements in a 100 ms frame | $16{,}000\times0.1$ | 1,600 |
+| Frames in one second | $16{,}000/1{,}600$ | 10 |
+
+### Derived · not drawn
+
+- The real converter is an `AVAudioConverter`, which interpolates between input samples. The stage's "keep 1 of 3" is a teaching simplification, exact only when the two rates are an integer ratio.
+- A device that reports 44,100 a second resamples to 16,000 by a non-integer ratio ($44{,}100/16{,}000\approx2.756$), not by dropping every third sample (not drawn).
+
+### Scope
+
+The 48,000 and two-channel values are an example, not a measurement of a specific Mac. At runtime the helper reads the device's own format and converts whatever it reports to the mono 16,000-a-second stream; these numbers only make the arithmetic concrete. Voice detection and the later processing steps all run on this converted stream.
+
+### Next
+
+The stream is fixed at 1,600 measurements per 100 ms slice. Next, see how one measurement is stored as two bytes.
+
+### Sources
+
+Public baseline: <code>sglang-omni@<wbr>91d06c70b00746c0<wbr>b2b84db12a318240db360f1d</code>; paths are relative to that repository.
+
+- Defaults of 16,000 Hz mono and 100 ms before the framer: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>Capture.swift:150-160</code>.
+- Downmixing to mono and resampling with an `AVAudioConverter`-backed `MonoResampler`: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>CaptureSource.swift:4-12,<wbr>58-74</code>; the converted samples reach the framer at <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>Capture.swift:480-487</code>.
+
+## Step 3 · One sample becomes two bytes
 
 > **In one line:** PCM16 converts each sound sample into an integer and stores it as two bytes, low byte first; a default full frame holds 1,600 samples, or 3,200 bytes.
 
@@ -125,13 +176,13 @@ Public baseline: <code>sglang-omni@<wbr>f6827ed1907e392f<wbr>d67d5f13fa315c016e2
 - Per-sample little-endian byte conversion: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>PCMFramer.swift:77-87</code>.
 - Public test for `0.5 → 16383`, bytes `FF 3F` and 3,200 bytes per full frame: <code>Voxt/<wbr>helper/<wbr>Tests/<wbr>VoxtNewHelperKitTests/<wbr>HotkeyRecognizerTests.swift:474-488</code>.
 
-## Step 3 · Stop emits the partial final frame
+## Step 4 · Stop emits the partial final frame
 
 > **In one line:** Three thousand three hundred samples fill two 1,600-sample frames; at stop, `flush()` emits the remaining 100 samples as a 200-byte final frame without dropping or padding them.
 
 ### On the stage
 
-- This example uses the public test's 3,300 samples. Each blue box holds 1,600 samples, or the 3,200 bytes derived in Step 2.
+- This example uses the public test's 3,300 samples. Each blue box holds 1,600 samples, or the 3,200 bytes derived in Step 3.
 - The narrow amber box is the partial final frame. It uses the same horizontal scale as the full frames: 100 is one sixteenth of 1,600, so its width is one sixteenth of a blue box.
 - Here, `flush` means emitting leftover samples when capture stops before they fill a frame. The final frame keeps its own sequence number, drawn as `FINAL FRAME 2`. Its sample offset is derived below, not drawn.
 - The final frame holds only the 100 remaining samples. It adds no blank samples, so it occupies the drawn 200 bytes. Its 6.25 ms duration is derived below, not drawn.
@@ -148,7 +199,7 @@ $$
 | $S$ | Samples in a full frame | Default 16,000 Hz × 100 ms = 1,600 |
 | $F$ | Number of full frames | Calculated in this step |
 | $R$ | Samples left at stop | Calculated in this step |
-| $B$ | Bytes in the final frame | Two bytes per sample from Step 2 |
+| $B$ | Bytes in the final frame | Two bytes per sample from Step 3 |
 
 ### The numbers on the stage
 
@@ -179,7 +230,7 @@ Public baseline: <code>sglang-omni@<wbr>6d8ed2dcf70da1b0<wbr>21bb14b62239a3add42
 - Stop sends converted buffers and the partial final frame first: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>Capture.swift:552-568</code>.
 - Public test for 3,300 samples, two full frames, a 200-byte tail and offset 3,200: <code>Voxt/<wbr>helper/<wbr>Tests/<wbr>VoxtNewHelperKitTests/<wbr>HotkeyRecognizerTests.swift:474-488</code>.
 
-## Step 4 · Separate the original recording from the model copy
+## Step 5 · Separate the original recording from the model copy
 
 > **In one line:** With sound processing enabled, history keeps the incoming PCM unchanged while the speech model uses a separate copy that filtering, voice detection and level processing can change.
 
@@ -188,7 +239,7 @@ Public baseline: <code>sglang-omni@<wbr>6d8ed2dcf70da1b0<wbr>21bb14b62239a3add42
 - The helper supplies ordered PCM frames at the top, drawn as `AUDIO FRAMES FROM HELPER` holding one recording.
 - The amber path preserves the original recording, drawn as the `KEPT HISTORY` box marked `unchanged`. History writes a WAV only when audio keeping is enabled; this stage does not claim that every dictation keeps audio forever.
 - The blue path supplies the speech model's copy, drawn as the `MODEL COPY` box marked `processing changes it`.
-- “Same bytes as received” reuses Step 2's byte concept to stress that the original data stays unchanged. The stage introduces no new encoding format.
+- “Same bytes as received” reuses Step 3's byte concept to stress that the original data stays unchanged. The stage introduces no new encoding format.
 
 ### Derived · not drawn
 
@@ -214,7 +265,7 @@ Public baseline: <code>sglang-omni@<wbr>6d8ed2dcf70da1b0<wbr>21bb14b62239a3add42
 - History WAV writes `r.pcm.bytes()`: <code>Voxt/<wbr>internal/<wbr>session/<wbr>run.go:545-554</code>.
 - The public documentation describes the recording as the microphone signal before high-pass, gain and silence trimming: <code>Voxt/<wbr>docs/<wbr>dictation-collection.md:37-40</code>.
 
-## Step 5 · High-pass reduces low hum
+## Step 6 · High-pass reduces low hum
 
 > **In one line:** The default high-pass reduces a 50 Hz hum in the model copy by about 16.4 dB while a 200 Hz sound stays almost unchanged; the original recording in history bypasses this change.
 
@@ -223,7 +274,7 @@ Public baseline: <code>sglang-omni@<wbr>6d8ed2dcf70da1b0<wbr>21bb14b62239a3add42
 - `Hz` counts vibrations each second. A 50 Hz wave vibrates slowly and can represent mains hum. A 200 Hz wave vibrates faster.
 - A high-pass does not delete every frequency below a hard boundary. It reduces slower vibrations by a frequency-dependent response. The default corner's numbers are derived below, not drawn.
 - Before and after waves share the same time and amplitude scales. The 50 Hz after-wave starts as a copy at the input's height, then its height drops to the public test's response ratio, derived below. The 200 Hz copy keeps the input's height because its response is close to 1.
-- Both blue waves belong to Step 4's model copy. The amber history recording does not enter this processing path.
+- Both blue waves belong to Step 5's model copy. The amber history recording does not enter this processing path.
 
 ### Formula
 
@@ -268,7 +319,7 @@ Public baseline: <code>sglang-omni@<wbr>6d8ed2dcf70da1b0<wbr>21bb14b62239a3add42
 - Fourth-order filter, response function and new-slice output: <code>Voxt/<wbr>internal/<wbr>dsp/<wbr>highpass.go:65-106</code>.
 - Public test for about −16.4 dB at 50 Hz, −3 dB at 80 Hz and nearly unchanged 200 Hz audio: <code>Voxt/<wbr>internal/<wbr>dsp/<wbr>dsp_test.go:12-44</code>.
 
-## Step 6 · Speech starts after 60 ms in a row
+## Step 7 · Speech starts after 60 ms in a row
 
 > **In one line:** The default energy VAD examines the copy in 20 ms slices and waits for three consecutive slices above its onset thresholds, so one 20 ms key click is not enough.
 
@@ -336,7 +387,7 @@ Public performance evidence (kept with its PR, measurement head, setup and bound
 
 - [PR #2833](https://github.com/sgl-project/sglang-omni/pull/2833) (merged; verification head `fd29e6607a6b`, Apple Silicon, macOS 27.0): fixes native VAD session leaks that stalled live ASR — before the fix the 65th activation failed, after it 70 of 70 pass. This is a native VAD lifecycle regression check, not a model-inference benchmark, and it does not by itself give a Stop-to-insert gain.
 
-## Step 7 · Gain raises quiet speech
+## Step 8 · Gain raises quiet speech
 
 > **In one line:** The public test's −30 dBFS quiet voice receives 7 dB of gain toward the −23 dBFS target, making the constructed wave about 2.24 times taller.
 
@@ -344,7 +395,7 @@ Public performance evidence (kept with its PR, measurement head, setup and bound
 
 - The gain value comes from the public `TestGainFor` quiet case. The wave shapes are constructed to show that gain on the model copy; they are not a recorded test waveform.
 - Before and after share one scale. Seven decibels means about 2.24 times the amplitude, so both peaks and troughs use that ratio; decibels are not linear wave height.
-- The history recording from Step 4 is not redrawn. This stage changes only the model copy.
+- The history recording from Step 5 is not redrawn. This stage changes only the model copy.
 
 ### Formula
 
@@ -411,16 +462,16 @@ Public baseline: <code>sglang-omni@<wbr>6d8ed2dcf70da1b0<wbr>21bb14b62239a3add42
 - Public quiet-case inputs and 7 dB result: <code>Voxt/<wbr>internal/<wbr>dsp/<wbr>dsp_test.go:98-120</code>.
 - File gain measurement and streaming behavior: <code>Voxt/<wbr>internal/<wbr>dsp/<wbr>level.go:125-169,<wbr>172-210</code>; silence receives no boost: <code>Voxt/<wbr>internal/<wbr>dsp/<wbr>dsp_test.go:172-212</code>.
 
-## Step 8 · The limiter holds the peak ceiling
+## Step 9 · The limiter holds the peak ceiling
 
 > **In one line:** After gain, the limiter reduces any sample that would cross the default −1 dBFS ceiling, so the constructed peak lands at about 0.891 of full scale rather than above it.
 
 ### On the stage
 
-- The orange line is the sample-peak safety ceiling, not the target average speech level from Step 7. Zero dBFS is full scale; −1 dBFS is slightly below it.
+- The orange line is the sample-peak safety ceiling, not the target average speech level from Step 8. Zero dBFS is full scale; −1 dBFS is slightly below it.
 - The isolated peak is constructed. Before and after share one scale: the left peak crosses the orange line, while the right peak touches it.
 - The right peak remains pointed. The limiter reduces its multiplier rather than drawing a flat clip across the waveform top.
-- This is still the model copy. The unchanged history recording from Step 4 is not redrawn.
+- This is still the model copy. The unchanged history recording from Step 5 is not redrawn.
 
 ### Formula
 
