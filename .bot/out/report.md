@@ -11504,3 +11504,23 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - 硬门（临时 `ready:true`，跑完恢复 `ready:false`）：build **114 页**；`BOOK=voxt ONLY=42` transcript 4 步无 flag、mobile 360/390/430 无断裂无出界、`STEP=4 LANG=zh` 无断裂、readability 4 步 0、zh-check all clear；`deep-check 42` ok；桌面字 1440 en 10.142／zh 11 px。
 - 视觉矩阵（`.bot/out/app-notices-matrix.mjs`，`.log` 末行 `ALL MATRIX CAPTURES PASSED`）：4 步 × {en 桌面, zh 桌面, zh 390} × {direct, 上一步→本步} × {机制相 p2, 终相} 共 **48 张**，每张写前断言 step、phase、终相 `phase==final`。截图在 `.bot/out/app-notices-matrix/`。
 - 仍 **`ready:false`**：R6/#4/#5 未由有图像能力者判分，深讲/动画只保证同对象与可复现证据；冷读文本 R1–R5 每步 10/10、非视觉项如上。未跑全站回归（后台 `regress.sh` 负责），dev 已 `astro dev stop`。
+
+## lane d · 2026-12-08 03:12 · Voxt Ch.3 补上「麦克风声音怎样变成每秒 16,000 个的一路」一步
+
+- **选单元**：按 direction lane d 第 3 条取最老且无已推／未提交修复的开放 Voxt P0/P1。逐项核对：开放 Voxt 04／13／15／31／33～40／57～88／96～113 都能对到 origin 祖先上的已推修复；唯一仍开放且未修的 Voxt-99 在 Ch.33（被排除），Ch.35～42、Ch.29 也已排除，无合格 finding。按 owner 顺序取本章下一步：修一处「深入讲解讲了、舞台没画」的易读缺口。
+- **缺口（可核）**：`src/deep/voxt-microphone-to-voice-frames.en.md` 的 Step 1「Measurements and frames」早已写明「切帧前把多声道合成单声道、重采样到每秒 16,000」，并推出 $16{,}000\times0.1=1{,}600$，但**没有任何舞台画这个机制**；Step 3 起直接用「1,600 samples」，读者看不到 1,600 的来源。违 EVAL「深入讲解提到的东西舞台上看得见」「数字要能在本步找到来源」。
+- **改动**：Ch.3 新增 **Step 2「麦克风的声音变成每秒 16,000 个的一路」**（原 Steps 2–8 机械顺延为 3–9，共 9 步）：
+  - 舞台：左框「麦克风：48,000 numbers/s · 2 channels」→ 箭头「mix 2 → 1 · keep 1 of 3」→ 右框「ONE STREAM · 16,000/s · 1 channel」；末相算式 `48,000 ÷ 3 = 16,000 · 16,000 × 0.1 s = 1,600`；脚注标明 48,000／两声道是例子、真实 `AVAudioConverter` 会插值平滑。机制随 4 个相位出现（框、箭头、右框、算式）。桌面／手机两套布局，手机加 `LoopProgress` 槽，避免碰撞。
+  - 数字全部来自 `src/voxt/numbers.ts` 新增常量 `VOXT_DEVICE_SAMPLE_RATE=48000`、`VOXT_DEVICE_CHANNELS=2`、`VOXT_RESAMPLE_DIVISOR=3`，复用已有 `VOXT_CAPTURE_SAMPLE_RATE=16000`、`VOXT_CAPTURE_FRAME_MS`、`VOXT_CAPTURE_FRAME_SAMPLES`。
+  - 双语 deep 新增「Step 2／第 2 步」整节（图上是什么／公式／代入／图外推导／范围／接下来／源码出处），把 Step 1 原来那段 downmix／resample 推导收成一句指到 Step 2，使 deep 与各自 slide 对齐（EVAL「深入讲解对准这一张 slide」）。
+  - MDX 出处段加 Step 2 来源句，源码版本改为「Steps 1–2 用 91d06c70；Step 3 用 f6827ed1；Steps 4–9 用 6d8ed2dc」；`transcript/README.md` 只把 voxt 03 的步数 8→9（其余全量再生成旧脏已还原）。
+- **跨章引用随重编号修正（各一行）**：`voxt-meeting-capture-modes`（Ch.12）「Ch.3 Step 2's PCM16／第 3 章第 2 步」→ Step 3；`voxt-models-and-app-updates`（Ch.11）「Ch.3 Step 6 energy detector／第 3 章第 6 步」→ Step 7。Ch.11 只改这**一个引用数字**，不碰其正文或已推后续，属重编号的必要纠正，特此标出。`logs-tests-and-evaluation` 的「Ch.3 Step 1」不受影响（Step 1 未动）。
+- **硬门（本轮起点 `origin/tutorials=bc686d6`；自起 dev server 4322，收尾已 `astro dev stop`；node_modules 原指向协调 checkout，只在 trees 内删除符号链接并 `npm ci` 本地安装）**：
+  - `npm run build` → **114 页**。
+  - `BOOK=voxt ONLY=3 npm run transcript -- http://localhost:4322/learning-sglang` → `microphone-to-voice-frames: 9 steps`，无 caption／clip／overlap／footnote flag。
+  - `BOOK=voxt ONLY=3 npm run mobile -- …` → `no layout breaks at 360, 390, 430 px`（先修过一次手机脚注出界，改两行、phone H 380→400 后通过）。
+  - `BOOK=voxt ONLY=3 STEP=2 LANG=zh npm run mobile -- …` → no breaks（≥10 CSS px 门通过）。
+  - `BOOK=voxt ONLY=3 npm run readability -- …` → 9 步 `0 mechanical problem(s)`（首版英文 caption 第 2 句 16 词，改短后过）。
+  - `BOOK=voxt ONLY=3 node scripts/zh-check.mjs …` → `all clear`；`BOOK=voxt node scripts/deep-check.mjs 3` → `ok voxt microphone-to-voice-frames (9 steps)`。
+- **边界／未做**：本模型无图像输入，**未目检 PNG**，不写「视觉通过」；R6、#4、#5 与小学生冷读仍留协调人／有图像能力的复审。未跑全站回归（后台 `regress.sh` 负责），未运行真实 Voxt／CoreAudio／模型。`zh-check` 日志把步数印成 8（它数 `.seg` 的时点），但 SSR 与 transcript 均为 9 段、`all clear`，被它遍历的 Steps 1–8 含新增第 2 步；第 9 步是未改动的旧限幅步。
+- **提交**：`af5d44f6 [d] Show how the mic's sound becomes one 16 kHz stream in Voxt Ch.3`，已推 `origin/tutorials`。
