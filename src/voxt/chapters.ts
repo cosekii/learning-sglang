@@ -56,7 +56,7 @@ export const voxtChapters: Chapter[] = [
   { part: 'after', slug: 'app-notices', title: 'The notices inside the app', hook: 'One card at the foot of the sidebar says what happened, how serious it is and a button that fixes it; the Settings dot opens the same stack.', titleZh: '应用里的通知', hookZh: '侧边栏底部一张卡说清出了什么事、有多要紧、一个能处理的按钮；设置上的点打开同一叠卡。', ready: false },
   { part: 'after', slug: 'update-checks', title: 'Telling you a newer Voxt is out', hook: 'A build with no update feed cannot install; once a day and when you ask, it reads GitHub releases and says whether a newer Voxt exists.', titleZh: '告诉你有了新版本', hookZh: '没有更新源的版本装不了自己；它每天一次、也在你点的时候读 GitHub 的 Release，告诉你有没有更新的 Voxt。', ready: false },
   { part: 'after', slug: 'notes', title: 'Saving words as a note', hook: 'One key records a note instead of typing it; the Notes page keeps its own copy.', titleZh: '把话存成笔记', hookZh: '单按一个键录一条笔记，不插到光标处；笔记页把它单独存着。', ready: false },
-  { part: 'after', slug: 'announcements', title: "What's new after an update", hook: 'A short list on a server holds one note per version; the note for the running version becomes a card shown once.', titleZh: '更新后有什么新东西', hookZh: '服务器上一份短清单，每个版本一条；运行版本那条变成一张只弹一次的卡。', ready: false },
+  { part: 'after', slug: 'announcements', title: "What's new after an update", hook: 'A short list on a server holds one note per version; the note for the running version becomes a card, and the app remembers only the last version shown.', titleZh: '更新后有什么新东西', hookZh: '服务器上一份短清单，每个版本一条；运行版本那条变成一张卡，app 只记住最后显示的版本。', ready: false },
 ];
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');

@@ -124,4 +124,4 @@ Read it to check wording and numbers across chapters without opening the compone
 | voxt | 42 | [The notices inside the app](voxt/app-notices.md) (draft, pending visual review) | 4 |
 | voxt | 43 | [Telling you a newer Voxt is out](voxt/update-checks.md) (draft, pending visual review) | 6 |
 | voxt | 44 | [Saving words as a note](voxt/notes.md) (draft, pending visual review) | 4 |
-| voxt | 45 | [What's new after an update](voxt/announcements.md) (draft, pending visual review) | 5 |
+| voxt | 45 | [What's new after an update](voxt/announcements.md) (draft, pending visual review) | 6 |

@@ -8,7 +8,7 @@
 
 ### What the stage shows
 
-The running version, 2.0.4, sits in a card on the left with no release note inside it. A server card on the right holds three notes: 2.0.3, 2.0.4 and 2.0.5. The 2.0.4 row turns accent once the note for the running version is the one pulled out, and a `WHAT'S NEW · 2.0.4` card appears below the version card.
+The running version, 2.0.4, sits in a card on the left with no release note inside it. A server card on the right holds three notes: 2.0.3, 2.0.4 and 2.0.5. The 2.0.4 row turns accent once the note for the running version is the one pulled out, and a `WHAT'S NEW · 2.0.4` card appears below the server list, joined to it by an arrow.
 
 ### Where the code does it
 
@@ -25,7 +25,7 @@ The running version, 2.0.4, sits in a card on the left with no release note insi
 
 ### Not expanded in this deep dive
 
-This does not cover how the server chooses what to publish, or the cover image an entry may carry (Voxt ignores it). It does not draw the dialog yet; Step 5 does.
+This does not cover how the server chooses what to publish, the cover image an entry may carry (Voxt ignores it), or the announcement dialog's body text (not drawn; see Step 6). It does not draw the dialog.
 
 ### Next
 
@@ -41,7 +41,7 @@ If the note is on a server, when does Voxt go and read it? Step 2 is the timing.
 
 ### What the stage shows
 
-A timeline runs from `start` to `back to front`. The first dot lights at startup; the second lights when the app comes to the front at least ten minutes later. The last phase opens a card listing what the request carries: a revision, and no version, language or identity.
+A timeline runs from `start` to `back to front`. The first dot lights at startup; the second lights when the app comes to the front at least ten minutes later. The last phase opens a card listing what the request carries. It names the revision as a short identifier for the list, and says there is no version, language or identity.
 
 ### Where the code does it
 
@@ -66,7 +66,7 @@ What does the first request actually fetch, and when does it stop before downloa
 
 ## Step 3 · Manifest first, list second
 
-> **In one line:** It reads a manifest with a revision; the same revision and the same app version mean the list is skipped, and a changed app version reads the list anyway.
+> **In one line:** It reads a small manifest that names the list's revision; the same revision and the same app version mean the list is skipped, and a changed app version reads the list anyway.
 
 - `Fetch` GETs `<base>/manifest`, which must carry `schemaVersion` 1.
 - When the manifest revision equals the one read last, it returns without reading the list.
@@ -74,7 +74,9 @@ What does the first request actually fetch, and when does it stop before downloa
 
 ### What the stage shows
 
-The stored document on the left holds `revision · r7`. A manifest card on the right arrives with `schemaVersion · 1` and the same `revision · r7`. When both revisions match and the version is unchanged, a dashed box reads `GET THE LIST · SKIPPED`. When the app version changed, a solid box reads `GET THE LIST · READ` with `GET /notifications?revision=r7`.
+The stored document on the left holds `revision · r7`. A manifest card on the right says it is a small card that names the list's revision, and shows `schemaVersion · 1 (the shape)` and `revision · r7`. When both revisions match and the version is unchanged, a dashed box reads `GET THE LIST · SKIPPED`. When the app version changed, a solid box reads `GET THE LIST · READ` with `GET /notifications?revision=r7`.
+
+Two footnotes keep the two different revisions apart: a changed manifest revision reads the list, while a list whose own revision differs from the manifest's is dropped and retried next check.
 
 ### Where the code does it
 
@@ -103,7 +105,7 @@ Once the list is read, which entries survive and which one becomes the card? Ste
 
 - `For` drops an announcement whose version major is below 2.
 - Unless the locale is Chinese, it also drops a note written mostly in Chinese.
-- The controller keeps the note whose trimmed `version` equals the running version and shows it once.
+- The controller keeps the note whose trimmed `version` equals the running version and builds one card from it.
 
 ### What the stage shows
 
@@ -111,7 +113,7 @@ The server list holds five notes: 1.9.2, 2.0.3, 2.0.4, 2.0.5 and a mostly-Chines
 
 ### Where the code does it
 
-`For` removes a note whose version major, parsed after cutting at the first `.`, is below 2; it counts Han characters against Latin words and, when `chinese` is false, drops a note where Han outnumbers the Latin words; a version that does not parse is kept (`Voxt/internal/announce/announce.go:99-122`). The controller loops the surviving notes and keeps the one whose `strings.TrimSpace(n.Version) == version`, building an info notification with id `announcement/<id>`, link `action:announcement`, and the running version (`Voxt/shell_announcement_controller.go:132-137`). It shows a card only when `seen.ShownVersion != version` and the id is not in the old `ids` list (`:139`).
+`For` removes a note whose version major, parsed after cutting at the first `.`, is below 2; it counts Han characters against Latin words and, when `chinese` is false, drops a note where Han outnumbers the Latin words; a version that does not parse is kept (`Voxt/internal/announce/announce.go:99-122`). The controller loops the surviving notes and keeps the one whose `strings.TrimSpace(n.Version) == version`, building an info notification with id `announcement/<id>`, link `action:announcement`, and the running version (`Voxt/shell_announcement_controller.go:132-137`). Whether it is actually shown is Step 5's condition, not a separate "once" rule here.
 
 ### The numbers on the stage
 
@@ -124,41 +126,76 @@ The server list holds five notes: 1.9.2, 2.0.3, 2.0.4, 2.0.5 and a mostly-Chines
 
 ### Not expanded in this deep dive
 
-This does not cover how the server's Han-versus-Latin count decides a note near the boundary, or the old `ids` list beyond its use in the once-only check. It leaves out the full announcement body; Step 5 shows where it is kept.
+This does not cover how the server's Han-versus-Latin count decides a note near the boundary, or the dialog body. It leaves out the full announcement text and where it is kept; Step 5 shows the document field.
 
 ### Next
 
-The card shows; does it come back every time, and what happens when the check fails? Step 5 is the memory and the failure.
+The card is built; when is it shown, and when does it stay away? Step 5 is the memory.
 
-## Step 5 · Shown once; failures stay quiet
+## Step 5 · Remembered, not once forever
 
-> **In one line:** The announcements document remembers the revision and the shown version, so the card appears once; a failed check shows no card and only writes a log line.
+> **In one line:** The document remembers only the version it last showed, so the same version reopening shows no second card, but going back to an earlier version can show that version's card again.
 
 - The document stores `{revision, appVersion, shownVersion, current}`.
-- The full notes for the running version stay in `current`, shown in Settings → About → Updates.
-- A fetch error logs and returns without a card.
+- A card is shown when `seen.ShownVersion != version` and the id was not already in the old `ids` list.
+- `next` writes `ShownVersion` and `Current` but does not carry `seen.IDs` forward.
 
 ### What the stage shows
 
-The announcements document lists `revision · r7`, `shownVersion`, and `current · 2.0.4`. The card appears first; then `shownVersion` becomes `2.0.4`; reopening the same version draws a dashed `SAME VERSION · NO CARD`; and a failed check draws `CHECK FAILED · NO CARD` with a log line and no card.
+The announcements document lists `revision · r7`, `shownVersion`, and `current · 2.0.4`. The card appears first; then `shownVersion` becomes `2.0.4`; then reopening the same version draws a dashed `SAME VERSION · NO CARD` with `2.0.4 is the last shown version`. The final phase keeps the document and the no-second-card box together. A footnote says only the last shown version is kept, so going back to an earlier version can show its card again.
 
 ### Where the code does it
 
-The document key is `announcements` (`Voxt/shell_announcement_controller.go:31`), and `announceSeen` holds `Revision`, `AppVersion`, `ShownVersion` and `Current` (`:79-84`). The controller writes `next` after the fetch and posts the card only when `show` is set (`:129,145,153`). A document that does not decode is read as nothing seen (`:101-104`). A failure logs `announcements: %v` and returns (`:122-125`). The dialog shows `Title`, a `Sub` of the date plus `· Version X` when the note has a version, and the body (`Voxt/shell_announcement_view_state.go:22-28`).
+The document key is `announcements` (`Voxt/shell_announcement_controller.go:31`), and `announceSeen` holds `Revision`, `AppVersion`, `ShownVersion` and `Current` (`:79-84`). The controller writes `next := announceSeen{Revision, AppVersion, ShownVersion, Current}` without `IDs` (`:129`), sets `next.ShownVersion = version` when it finds the running version's note (`:138-139`), and shows the card only when `seen.ShownVersion != version && !slices.Contains(seen.IDs, n.ID)` (`:139`). The written document therefore remembers one shown version, not every version.
+
+The counterexample: on one device the user goes 2.0.4 → 2.0.5 → 2.0.4. After 2.0.4 the document holds `shownVersion 2.0.4`; after 2.0.5 it holds `shownVersion 2.0.5` (the same single field is overwritten). Back on 2.0.4 the app version changed, so `requestRevision` is blank and the list is read again; the 2.0.4 note then passes `seen.ShownVersion != version` (2.0.5 ≠ 2.0.4) and the id check (the old `ids` list is empty because `next` never writes it), so the 2.0.4 card appears a second time. The stage does not draw this sequence; the footnote warns about it.
 
 ### The numbers on the stage
 
 | number | value | where it comes from |
 | --- | --- | --- |
 | document key | `announcements` | `announceDoc`, `shell_announcement_controller.go:31` |
-| times the card shows per version | 1 | `seen.ShownVersion != version`, `:139` |
-| cards on a failed check | 0 | `:122-125` |
-| places the full note is kept | 2 (document, Settings) | `current`, `:129,148` |
+| versions remembered | 1 (the last shown) | `ShownVersion` field, `:79-84,129,138` |
+| cards when reopening the last shown version | 0 | `seen.ShownVersion == version`, `:139` |
+| cards returning to an earlier version | 1 (after a newer one) | counterexample above, `:129,139` |
 
 ### Not expanded in this deep dive
 
-This does not cover the document store's own failures beyond "keeps what it had", or the Settings → About → Updates page layout. It does not replay the ten-minute timing again.
+This does not draw the 2.0.4 → 2.0.5 → 2.0.4 sequence on the stage; it is explained here only. It does not cover the dialog body, which this chapter does not draw (Step 6).
 
 ### Next
 
-The card and its notes are the end of this drawer. The appendix closes here; the next time an update lands, this same path runs again for the new version.
+What happens when the check itself fails? Step 6 is the silent failure.
+
+## Step 6 · Failures stay quiet
+
+> **In one line:** A failed check writes a log line and shows no card; the announcements document is left unchanged.
+
+- A fetch error is logged and returns before any card is posted.
+- The dialog is not drawn in this chapter; its title, date and body come from `announcementViewState`.
+- `current` keeps the running version's full notes for Settings → About → Updates.
+
+### What the stage shows
+
+The announcements document on the left keeps `revision · r7`, `shownVersion · 2.0.4` and `current · 2.0.4`. On the right the running card is drawn first; then the check fails; then a dashed `NO CARD` with `log · announcements: …` and `the log keeps the line`. No card is drawn in the final phase.
+
+### Where the code does it
+
+`checkAnnouncements` runs the fetch in the background; on error it calls `log.Printf("announcements: %v", err)` and returns, so no card is posted (`Voxt/shell_announcement_controller.go:122-125`). The dialog view state is built only when an announcement is opened: `buildAnnouncementViewState` sets `Sub` to the date plus `· Version X` when the note has a version (`Voxt/shell_announcement_view_state.go:22-28`). The full note stays in `current` for Settings → About → Updates (`shell_announcement_controller.go:129,148`).
+
+### The numbers on the stage
+
+| number | value | where it comes from |
+| --- | --- | --- |
+| cards on a failed check | 0 | `:122-125` |
+| log lines per failed check | 1 | `log.Printf("announcements: %v", err)`, `:123` |
+| places the full note is kept | 2 (document, Settings) | `current`, `:129,148` |
+| dialog drawn in this chapter | none | constructed; the view state is not rendered here |
+
+### Not expanded in this deep dive
+
+This does not draw the announcement dialog's title, date or body, or the Settings → About → Updates layout. It does not replay the ten-minute timing.
+
+### Next
+
+The failure path and the shown-version memory are the end of this drawer. The appendix closes here; the next update runs the same path for the new version.
