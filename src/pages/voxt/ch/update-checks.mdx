@@ -1,0 +1,53 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: voxt
+slug: update-checks
+---
+import UpdateChecks from '../../../components/voxt/UpdateChecks.svelte';
+import { voxtNeighbors } from '../../../voxt/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('voxt-update-checks');
+
+<UpdateChecks client:load {...voxtNeighbors('update-checks')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This appendix follows a release build that has no update feed. It cannot install a newer version; it can only read GitHub's releases and tell you. The sources are the public code `Voxt/updates_github.go`, `Voxt/updates_view_state.go`, `Voxt/updates.go` and `Voxt/internal/settings/settings.go`, plus the public note in `Voxt/docs/release.md`. The builds that do update in place are Ch. 11 Step 6 and Ch. 37; this chapter is only the tell-only path.
+
+Step 1 is the limit. `releaseUpdates` is the update service of a release build without a feed; it reports `CheckOnly: true`, so nothing installs (`updates_github.go:226-238`; `updates_view_state.go:56-58`). Two checks reach it: the user's `Check for Updates…` (`CheckNow`, `:253`) and a background check (`CheckBackground`, `:255-259`). The constructed build is `2.0.3`.
+
+Step 2 is the list. The app GETs GitHub's releases list (`:45`, `:134-165`), keeps a release only if its tag matches `voxt-vX.Y.Z` or `voxt-vX.Y.Z-beta.N` and it is not a draft (`:80-81`, `:169-195`). Betas (a prerelease or a beta version) are skipped while Beta updates is off (`:180-183`). The highest version wins (`:185-195`); the answer is read up to 8 MiB (`:59-62`, `:158`). The listed versions are constructed.
+
+Step 3 is the comparison. A version is six numbers: major, minor, patch, 1 for a release or 0 for a beta, then the beta's numbers (`:84-105`); a beta therefore sorts before its release. `newer` compares the tuples (`:328-331`). The running `2.0.3` and found `2.0.4` are constructed.
+
+Step 4 is the cadence. The first look is one minute after launch, then a tick every hour decides whether to look (`:51-56`, `:427-437`); a look runs only when the last successful one is 24 hours old (`:397-406`). The check times out after 10 seconds (`:48-49`). An unchanged list answers 304 through the saved ETag and is not downloaded again (`:10`, `:134-165`).
+
+Step 5 is what surfaces. The manual dialog shows checking, up to date, a newer version with its notes and a Download link, or a failure reason including the rate limit and a timeout (`updates_view_state.go:90-120`). A background check shows a sidebar footer button and a menu-bar item, never a window, and a failed background check only logs (`updates_github.go:408-425`). Download opens the dmg when the release has one, else the release page (`:185-195`, `:393`).
+
+Step 6 is when it stops. Dismissing remembers that version in `Updates.Dismissed` (`:460-468`; `settings.go:368-370`). The saved `Available` is cleared when it is not newer, is a beta while Betas is off, or was dismissed (`updates_github.go:226-238`); a restart also clears a saved version that is no longer newer (`:442-457`).
+
+Source revision: `sglang-omni origin/main@4aa4086b`. No release check, network request or app run was performed.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+本章附录跟一个没有更新源的发布版本。它装不了新版本，只能读 GitHub 的 Release 再告诉你。出处是公开代码 `Voxt/updates_github.go`、`Voxt/updates_view_state.go`、`Voxt/updates.go`、`Voxt/internal/settings/settings.go`，以及 `Voxt/docs/release.md` 里的公开说明。能原地更新的版本在第 11 章第 6 步和第 37 章；本章只讲只会告诉你的那条路。
+
+第 1 步是限制。`releaseUpdates` 是没有更新源的发布版本的更新服务；它报 `CheckOnly: true`，所以什么都不装（`updates_github.go:226-238`；`updates_view_state.go:56-58`）。两条检查都走到它：用户点的 `Check for Updates…`（`CheckNow`，`:253`）和后台检查（`CheckBackground`，`:255-259`）。构造的版本是 `2.0.3`。
+
+第 2 步是清单。app 用 GET 读 GitHub 的发布清单（`:45`，`:134-165`），只留 tag 匹配 `voxt-vX.Y.Z` 或 `voxt-vX.Y.Z-beta.N`、且不是草稿的版本（`:80-81`，`:169-195`）。beta（prerelease 或 beta 版本）在 Beta 更新关着时跳过（`:180-183`）。版本号最高的胜出（`:185-195`）；回答最多读 8 MiB（`:59-62`，`:158`）。列出的版本是构造的。
+
+第 3 步是比大小。一个版本是六个数：大号、中号、小号，正式版记 1、beta 记 0，再是 beta 的数字（`:84-105`）；所以 beta 排在同号的正式版前面。`newer` 逐项比较这个元组（`:328-331`）。你跑的 `2.0.3` 和找到的 `2.0.4` 是构造的。
+
+第 4 步是节奏。启动一分钟后先看一次，之后每小时一次检查要不要看（`:51-56`，`:427-437`）；只有上次成功已满 24 小时才真的看（`:397-406`）。检查 10 秒超时（`:48-49`）。清单没变时靠存下的 ETag 回 304，不再下载（`:10`，`:134-165`）。
+
+第 5 步是显示在哪。手动对话框显示：正在检查、已是最新、有新版本并带说明和下载链接、或失败原因（含次数超限和超时）（`updates_view_state.go:90-120`）。后台检查显示侧边栏底部按钮和菜单栏一项，从不弹窗口，后台失败只写日志（`updates_github.go:408-425`）。下载在有 dmg 时打开 dmg，否则打开发布页（`:185-195`，`:393`）。
+
+第 6 步是什么时候不再提醒。关掉把那个版本记进 `Updates.Dismissed`（`:460-468`；`settings.go:368-370`）。存下的 `Available` 在不更新、beta 而 Beta 关着、或已被关掉时清掉（`updates_github.go:226-238`）；重启时还会清掉已经不再更新的存档版本（`:442-457`）。
+
+源码版本：`sglang-omni origin/main@4aa4086b`。没有真的跑检查、网络请求或启动 app。
+
+</details>

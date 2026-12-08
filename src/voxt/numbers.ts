@@ -1110,6 +1110,20 @@ export const VOXT_RELEASE_DEMO_PREVIOUS = '2.1.2';
 export const VOXT_RELEASE_DEMO_BETA = '2.1.4-beta.20261207.1';
 export const VOXT_RELEASE_DEMO_STUCK = '2.1.1 / 2.1.2';
 
+// Ch. 43, the update check of a build with no update feed (updates_github.go).
+// Public cadence and limits:
+export const VOXT_UPDATE_EVERY_HOURS = 24;   // releaseEvery
+export const VOXT_UPDATE_TICK_MIN = 60;      // releaseTick
+export const VOXT_UPDATE_FIRST_MIN = 1;      // releaseFirstWait
+export const VOXT_UPDATE_TIMEOUT_S = 10;     // releaseTimeout
+export const VOXT_UPDATE_LIST_MAX_MB = 8;    // maxReleases
+export const VOXT_UPDATE_NOTES_MAX_CHARS = 8000; // maxNotes
+// Constructed teaching example: a running 2.0.3, a newer stable 2.0.4, and a
+// beta the feed could hold.
+export const VOXT_UPDATE_RUNNING = '2.0.3';
+export const VOXT_UPDATE_FOUND = '2.0.4';
+export const VOXT_UPDATE_BETA = '2.0.4-beta.1';
+
 // Ch. 38, importing dictionary terms from the command line. Public limits:
 // internal/dictapi's MaxBytes (8 << 20) and internal/dict's MaxImportRows
 // (10,000), MaxTermChars and MaxAliases. The term names and counts are the
