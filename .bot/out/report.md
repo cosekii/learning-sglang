@@ -11299,3 +11299,11 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - 通知面证据补上 `Voxt/internal/notify/notify.go:1-5`、`Voxt/shell_notices_controller.go:53-64`、`Voxt/shell_notices.go:3-7,100-110`；点击绑定在卡片操作按钮（`shell_notices.go:100-110`），所以文案改成「点通知卡上的操作按钮／the card's action button」，不再说整张卡可点。
 - 重生成 `transcript/voxt/history-for-scripts.md`；临时 `ready:true` 跑 transcript／三宽 mobile（含 Step 5 zh）／zh-check／readability／deep-check 全过，恢复 `ready:false`；build 113 页；审计 27 组／132 相／40 drawer、22 负控、`failures=[]`。评分卡来源汇总同步新行号。
 - `ready:false` 不变；视觉 #4／#5 与视觉 R6 仍未评（NO_VISION）。dev server 4350 已停。
+
+## lane d · 2026-12-07 23:52 · Voxt-99 Step 5 图外事实、来源链、桌面字号与手机纵向预算
+
+- 图外事实归位：Step 5 deep 的 `On the stage`／`图上是什么` 只留五个相里真出现的东西；「未知 op／kind 先拒绝」「侧边栏通知卡与操作按钮」「`history:reads` 文档 20／50」移进 `Not on the stage`／「图上没画的」，不再冒充图上已有（EVAL §#12）。
+- 通知 action 链补全：deep、MDX 来源、评分卡来源表加入 `Voxt/shell_notices_view_state.go:47-60,107-130`、`Voxt/shell_notices_controller.go:193-243`、`Voxt/shell_commands_controller.go:305-335`，与 `notify.go:1-5`、`shell_notices.go:100-110` 串起「卡上按钮 → cardAction → openURL → 设置 → 隐私」。
+- 桌面字号：把本章小字类 11／12px 提到 13px（Step 3 status JSON 保留 11px 的 `.mono.json`），1440×900 全步实测最低 **10.41 CSS px**；Step 5 英文 **11.43**、中文 **11.99**，不再有 9.67。审计新增 `minimum SVG font` 与 drawer `minDeepFont` 断言（drawer 最低 11.97）。
+- 手机纵向：Step 5 viewBox 高 700→**470**，五张卡重排；实测 SVG 高 **505.7／552.7／615.4**（360／390／430），占视口 **0.632／0.655／0.729**，caption 距 SVG 底 **13 px**，SVG 顶到 controls 底 **716.9／763.9／826.6**，文档高 **1040／1087／1126**，最低字号 **11.0 CSS px**；审计新增六组 `phoneGeometries` 断言。
+- 重生成 transcript；临时 `ready:true` 跑 transcript／三宽 mobile（含 Step 5 zh）／zh-check／readability／deep-check 全过，恢复 `ready:false`；build 113 页；审计 27 组／132 相／40 drawer／6 手机组，`failures=[]`。视觉 #4／#5 与视觉 R6 仍未评（NO_VISION）。dev server 4350 已停。

@@ -123,12 +123,12 @@ The script has its rows. What does the read leave behind?
 ### On the stage
 
 - A script exports with `--as daily-obsidian`, the name it gives itself.
-- The server answers one connection at a time and reads finished entries 500 a page from the database; the row goes back on stdout.
-- The log line: at 07:00, export, 1 row, program `daily-obsidian`. A request with an unknown op or kind is rejected before any log line.
-- A new name adds a notice card to the sidebar notification centre (a dot on Settings), "daily-obsidian read the history"; the card's action button opens Settings → Privacy, where the read list lives.
-- The read record is the `history:reads` document in the same `voxtnew.db` store: the latest 20 reads and 50 seen names.
+- The server answers one connection at a time, pages the database 500 rows a page, and sends the row back on stdout.
+- The log line: at 07:00, export, 1 row, program `daily-obsidian`; the log holds no history text.
+- A new name raises a notice: "daily-obsidian read the history"; the read list lives in Settings → Privacy.
 - Names are best effort and can be forged.
 - The server gives each reply line back to the command 30 seconds; the command opens no database and leaves Voxt windows alone.
+- Exports list no failed or cancelled entries.
 
 ### The numbers on the stage
 
@@ -145,7 +145,7 @@ The server answers one connection at a time (`Voxt/internal/historyapi/server.go
 
 ### Not on the stage
 
-The 64 KiB request cap (`server.go:25-26`), the 64-rune client-name limit (`server.go:28-29,230-240`; it bounds the name, not the request), the 2-second shutdown wait (`history_access_controller.go:130-140`), the launchd daily script and the 90-day retention cleanup are not drawn. The deep dive keeps the scope to the door, the range, the shapes and the record.
+A request with an unknown op or kind is rejected before any log line (`server.go:154-160`). The notice is a card in the sidebar notification centre, with a dot on Settings (`Voxt/internal/notify/notify.go:1-5`; `Voxt/shell_notices_controller.go:53-64`); its action button reads "Open" and opens Settings → Privacy (`Voxt/shell_notices_view_state.go:47-60,107-130`; `Voxt/shell_notices_controller.go:193-243`; `Voxt/shell_commands_controller.go:305-335`; `Voxt/shell_notices.go:100-110`). The read record is the `history:reads` document in the same `voxtnew.db` store: the latest 20 reads and 50 seen names (`Voxt/history_access_controller.go:25-29,157-183`). The 64 KiB request cap (`server.go:25-26`), the 64-rune client-name limit (`server.go:28-29,230-240`; it bounds the name, not the request), the 2-second shutdown wait (`history_access_controller.go:130-140`), the launchd daily script and the 90-day retention cleanup are not drawn. The deep dive keeps the scope to the door, the range, the shapes and the record.
 
 ### Next
 

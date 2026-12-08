@@ -123,12 +123,12 @@ socket 是有记录的那条路。开关不保护什么？
 ### 图上是什么
 
 - 一个脚本用 `--as daily-obsidian` 导出，这是它给自己的名字。
-- 服务器一次答一个连接，每页从数据库读 500 条做完的记录；那条记录从 stdout 送回去。
-- 记录行：07:00、export、1 条、程序 `daily-obsidian`。op 或 kind 不认识的请求在写记录之前就被拒绝。
-- 新名字在侧边栏的通知中心加一张通知卡（设置图标亮一个点）：「daily-obsidian 读了历史」；点通知卡上的操作按钮打开设置 → 隐私，读过的程序就列在那里。
-- 读记录是同一个 voxtnew.db 里的 history:reads 文档：最近 20 次读、50 个见过的名字。
+- 服务器一次答一个连接，每页从数据库读 500 条，把那条记录从 stdout 送回去。
+- 记录行：07:00、export、1 条、程序 `daily-obsidian`；记录里没有历史文字。
+- 新名字发通知：「daily-obsidian 读了历史」；读过的程序列在设置 → 隐私。
 - 名字只是尽力识别，可以伪造。
 - 服务器给回给命令的每一行最多 30 秒；命令不打开数据库，也不动 Voxt 窗口。
+- 导出不列失败或取消的记录。
 
 ### 图上的数
 
@@ -145,7 +145,7 @@ socket 是有记录的那条路。开关不保护什么？
 
 ### 图上没画的
 
-64 KiB 的请求上限（`server.go:25-26`）、64 个字符的客户端名字上限（`server.go:28-29,230-240`；它限制名字，不是请求）、关机时最多等 2 秒（`history_access_controller.go:130-140`）、launchd 每天脚本和 90 天保留清理都没有画。这里只讲门、范围、样子和记录。
+op 或 kind 不认识的请求在写记录之前就被拒绝（`server.go:154-160`）。通知是侧边栏通知中心的一张卡，设置图标亮一个点（`Voxt/internal/notify/notify.go:1-5`；`Voxt/shell_notices_controller.go:53-64`）；卡上的操作按钮写「打开」，点它进设置 → 隐私（`Voxt/shell_notices_view_state.go:47-60,107-130`；`Voxt/shell_notices_controller.go:193-243`；`Voxt/shell_commands_controller.go:305-335`；`Voxt/shell_notices.go:100-110`）。读记录是同一个 `voxtnew.db` 里的 `history:reads` 文档：最近 20 次读、50 个见过的名字（`Voxt/history_access_controller.go:25-29,157-183`）。64 KiB 的请求上限（`server.go:25-26`）、64 个字符的客户端名字上限（`server.go:28-29,230-240`；它限制名字，不是请求）、关机时最多等 2 秒（`history_access_controller.go:130-140`）、launchd 每天脚本和 90 天保留清理都没有画。这里只讲门、范围、样子和记录。
 
 ### 接下来
 

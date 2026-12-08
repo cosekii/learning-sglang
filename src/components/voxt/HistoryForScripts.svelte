@@ -91,7 +91,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [560, 680, 700, 820, 700] : [470, 510, 520, 610, 560])[step]);
+  const H = $derived((phone ? [560, 680, 700, 820, 470] : [470, 510, 520, 610, 560])[step]);
 
   const PHASE_COUNTS = [4, 5, 5, 5, 5];
   const PHASE_MS = 1000;
@@ -302,9 +302,9 @@
             <g data-status="shown">
               <rect x="15" y="488" width="270" height="96" rx="9" fill="var(--bg)" stroke="var(--line)" />
               <text x="28" y="512" class="label">{t('STATUS · ONE JSON LINE', 'STATUS · 一行 JSON')}</text>
-              <text x="28" y="536" class="mono">{`{"schema":${VOXT_HISTORY_SCHEMA},"keep_history":true,`}</text>
-              <text x="28" y="554" class="mono">{`"keep_days":${VOXT_HISTORY_KEEP_DAYS},"entries":${VOXT_HISTORY_DEMO_ENTRIES},`}</text>
-              <text x="28" y="572" class="mono">{`"oldest":"${VOXT_HISTORY_DEMO_OLDEST}"}`}</text>
+              <text x="28" y="536" class="mono json">{`{"schema":${VOXT_HISTORY_SCHEMA},"keep_history":true,`}</text>
+              <text x="28" y="554" class="mono json">{`"keep_days":${VOXT_HISTORY_KEEP_DAYS},"entries":${VOXT_HISTORY_DEMO_ENTRIES},`}</text>
+              <text x="28" y="572" class="mono json">{`"oldest":"${VOXT_HISTORY_DEMO_OLDEST}"}`}</text>
             </g>
           {/if}
           <text x={W / 2} y={H - 40} text-anchor="middle" class="footnote">{t('Source: docs/history-access.md', '出处：docs/history-access.md')}</text>
@@ -348,9 +348,9 @@
             <g data-status="shown">
               <rect x="440" y="346" width="260" height="104" rx="9" fill="var(--bg)" stroke="var(--line)" />
               <text x="456" y="370" class="label">{t('STATUS · ONE JSON LINE', 'STATUS · 一行 JSON')}</text>
-              <text x="456" y="394" class="mono">{`{"schema":${VOXT_HISTORY_SCHEMA},"keep_history":true,`}</text>
-              <text x="456" y="414" class="mono">{`"keep_days":${VOXT_HISTORY_KEEP_DAYS},"entries":${VOXT_HISTORY_DEMO_ENTRIES},`}</text>
-              <text x="456" y="434" class="mono">{`"oldest":"${VOXT_HISTORY_DEMO_OLDEST}"}`}</text>
+              <text x="456" y="394" class="mono json">{`{"schema":${VOXT_HISTORY_SCHEMA},"keep_history":true,`}</text>
+              <text x="456" y="414" class="mono json">{`"keep_days":${VOXT_HISTORY_KEEP_DAYS},"entries":${VOXT_HISTORY_DEMO_ENTRIES},`}</text>
+              <text x="456" y="434" class="mono json">{`"oldest":"${VOXT_HISTORY_DEMO_OLDEST}"}`}</text>
             </g>
           {/if}
           <text x="20" y="476" class="detail muted">{t('--kind transcribe keeps one feature · rows come oldest first', '--kind transcribe 只留一种功能 · 记录从最老的开始')}</text>
@@ -435,32 +435,32 @@
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('EACH ACCEPTED REQUEST IS RECORDED', '每次被接受的请求都记录')}</text>
         <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('time, rows, and the name it gave', '时间、行数、它给的名字')}</text>
         {#if phone}
-          <rect x="15" y="62" width="270" height="70" rx="9" fill="var(--bg)" stroke="var(--line)" />
-          <text x="28" y="86" class="label">{t('1 SCRIPT', '1 脚本')}</text>
-          <text x="28" y="110" class="mono">export --as daily-obsidian</text>
-          <text x="28" y="126" class="detail muted">{t('gives a name with --as', '用 --as 给一个名字')}</text>
-          <rect x="15" y="148" width="270" height="84" rx="9" fill="var(--bg)" stroke="var(--gen)" />
-          <text x="28" y="172" class="label">{t('2 THE SERVER READS', '2 服务器来读')}</text>
-          <text x="28" y="196" class="detail">{t('one connection at a time', '一次答一个连接')}</text>
-          <text x="28" y="218" class="detail">{t(`${VOXT_HISTORY_PAGE_SIZE} entries a page`, `每页从数据库读 ${VOXT_HISTORY_PAGE_SIZE} 条`)}</text>
+          <rect x="15" y="56" width="270" height="62" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="78" class="label">{t('1 SCRIPT', '1 脚本')}</text>
+          <text x="28" y="98" class="mono">export --as daily-obsidian</text>
+          <text x="28" y="114" class="detail muted">{t('gives a name with --as', '用 --as 给一个名字')}</text>
+          <rect x="15" y="120" width="270" height="74" rx="9" fill="var(--bg)" stroke="var(--gen)" />
+          <text x="28" y="142" class="label">{t('2 THE SERVER READS', '2 服务器来读')}</text>
+          <text x="28" y="162" class="detail">{t('one connection at a time', '一次答一个连接')}</text>
+          <text x="28" y="182" class="detail">{t(`${VOXT_HISTORY_PAGE_SIZE} entries a page`, `每页从数据库读 ${VOXT_HISTORY_PAGE_SIZE} 条`)}</text>
           {#if phase >= 2}
-            <text x="28" y="252" class="cut">{t('3 the row goes back', '3 记录送回去')}</text>
+            <text x="28" y="200" class="cut">{t('3 the row goes back', '3 记录送回去')}</text>
           {/if}
           {#if log === 'written'}
             <g data-log="written">
-              <rect x="15" y="270" width="270" height="112" rx="9" fill="var(--bg)" stroke="var(--accent)" />
-              <text x="28" y="294" class="label">{t('4 LOG LINE · ACCEPTED', '4 一行记录 · 被接受')}</text>
-              <text x="28" y="318" class="mono">{t('07:00 · export · 1 row', '07:00 · export · 1 条')}</text>
-              <text x="28" y="340" class="mono">daily-obsidian</text>
-              <text x="28" y="366" class="detail muted">{t('no history text in the log', '记录里没有历史文字')}</text>
+              <rect x="15" y="206" width="270" height="88" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+              <text x="28" y="230" class="label">{t('4 LOG LINE · ACCEPTED', '4 一行记录 · 被接受')}</text>
+              <text x="28" y="252" class="mono">{t('07:00 · export · 1 row', '07:00 · export · 1 条')}</text>
+              <text x="28" y="272" class="mono">daily-obsidian</text>
+              <text x="28" y="292" class="detail muted">{t('no history text in the log', '记录里没有历史文字')}</text>
             </g>
           {/if}
           {#if notice === 'sent'}
             <g data-notice="sent">
-              <rect x="15" y="398" width="270" height="94" rx="9" fill="var(--bg)" stroke="var(--eos)" />
-              <text x="28" y="422" class="label">{t('5 FIRST NAME → NOTICE', '5 新名字 → 通知')}</text>
-              <text x="28" y="446" class="detail">{t('"daily-obsidian read the history"', '「daily-obsidian 读了历史」')}</text>
-              <text x="28" y="470" class="detail muted">{t('names are best effort, can be forged', '名字只是尽力猜，能伪造')}</text>
+              <rect x="15" y="300" width="270" height="78" rx="9" fill="var(--bg)" stroke="var(--eos)" />
+              <text x="28" y="324" class="label">{t('5 FIRST NAME → NOTICE', '5 新名字 → 通知')}</text>
+              <text x="28" y="346" class="detail">{t('"daily-obsidian read the history"', '「daily-obsidian 读了历史」')}</text>
+              <text x="28" y="368" class="detail muted">{t('names are best effort, can be forged', '名字只是尽力猜，能伪造')}</text>
             </g>
           {/if}
           <text x={W / 2} y={H - 56} text-anchor="middle" class="footnote">{t(`server: ${VOXT_HISTORY_PAGE_SIZE} rows a page · ${VOXT_HISTORY_WRITE_TIMEOUT_S} s per reply line`, `服务器：每页读 ${VOXT_HISTORY_PAGE_SIZE} 条 · 每行回复最多 ${VOXT_HISTORY_WRITE_TIMEOUT_S} 秒`)}</text>
@@ -524,13 +524,14 @@
 <style>
   .title { font-size: 16px; font-weight: 650; fill: var(--fg); }
   .subtitle { font-size: 13px; font-weight: 600; fill: var(--accent); }
-  .label { font-size: 12px; font-weight: 700; fill: var(--fg); }
-  .detail { font-size: 11px; fill: var(--fg); }
-  .cut { font-size: 12px; font-weight: 650; fill: var(--accent); }
-  .mono { font-family: var(--mono); font-size: 11px; fill: var(--fg); }
+  .label { font-size: 13px; font-weight: 700; fill: var(--fg); }
+  .detail { font-size: 13px; fill: var(--fg); }
+  .cut { font-size: 13px; font-weight: 650; fill: var(--accent); }
+  .mono { font-family: var(--mono); font-size: 13px; fill: var(--fg); }
+  .mono.json { font-size: 11px; }
   .eos { fill: var(--eos); }
   .muted { fill: var(--muted); }
-  .footnote { font-size: 11px; }
+  .footnote { font-size: 13px; }
   @media (max-width: 600px) {
     .title { font-size: 13px; }
     .subtitle, .label, .detail, .cut, .mono, .footnote { font-size: 11px; }

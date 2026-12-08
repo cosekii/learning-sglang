@@ -37,7 +37,7 @@
 - **#9 = 2**：第 5 步的 `Not on the stage` 明说 64 KiB 请求上限、64 个字符名字上限、2 秒关机等待、launchd 脚本和 90 天清理不画；第 3 步另有 `Not on the stage` 说 23／25 小时不画；第 2 步明说开关不是安全边界。
 - **#10 = 2**：`history_cli.go`、`history_access_controller.go`、`historyapi/server.go`、`row.go`、`render.go`、`settings/history.go`、`settings.go` 都有 `文件:行号`；公开行为用 `docs/history-access.md`。JSON 的 `demoRow` 序列化带 `id`／`created_at`，与 pinned `row.go:22-35` 一致；`status` 不收范围、无效 op／kind 先拒绝，均按 `history_cli.go:52-75` 与 `server.go:154-160`。
 - **#11 = 2**：中文自写，`socket`／`JSONL`／`Markdown`／`selection`／`typed` 等术语保留英文。
-- **#12 = 2**：deep 每步有「图上是什么／图上的数／代码里／接下来」，`On the stage` 与舞台逐句对过；第 3、5 步另有“图上没画的”。
+- **#12 = 2**：deep 每步有「图上是什么／图上的数／代码里／接下来」。Step 5 的 `On the stage` 只列五个相里真出现的东西（脚本、服务器 500 条一页、记录行、通知、actor 分工、只列做完的记录）；「请求先被拒绝」「侧边栏通知卡与操作按钮」「history:reads 文档与 20／50」已移进 `Not on the stage`，不再冒充图上已有。第 3、5 步都有明确的图外节。
 - **#4／#5 unrun**：本模型不能读图；本轮另起独立 general 复审，它读 PNG 也返回 `this model does not support image input`（NO_VISION），因此五步 early／final 的视觉 #4／#5 与视觉 R6 仍无分。
 - **Step 4 的 R6**：修正后同一个 `data-record` 槽依次显示条目摘要、JSONL、Markdown，审计比较两相可见文本并确认记录真的换了，不是只改属性；因此 DOM R6 记 2/2。视觉 R6 仍未看。
 
@@ -52,7 +52,13 @@
 3. **读记录存哪、通知在哪出现** → MDX 双语正文现在写明：读记录是同一个 `voxtnew.db` 里的 `history:reads` 文档（最近 20 次读、50 个见过的名字），第一次见的名字在侧边栏通知中心加一张通知卡（设置图标亮点），点它的操作按钮打开设置 → 隐私（`history_access_controller.go:25-29,157-200`；`internal/notify/notify.go:1-5`；`shell_notices_controller.go:53-64`；`shell_notices.go:100-110`）；deep 同步。
 4. **标题只说 export** → 标题改为 `EACH ACCEPTED REQUEST IS RECORDED`／「每次被接受的请求都记录」，caption 保留 export／status 两个 op。
 
-复评结果：文本洞 **0**；#2 回到 2/2，已判十项 **20/20**。仍未验收的是视觉 #4／#5 与视觉 R6（无图像能力复审，NO_VISION）。
+复评结果：文本洞 **0**；#2 回到 2/2，已判十项 **20/20**。三个只存在于源码的事实（拒绝、通知卡表面、读记录存储）现在明确写在 `Not on the stage`，不再算图上洞；Step 5 的视觉 #4／#5 与视觉 R6 仍无分（NO_VISION）。
+
+## Step 5 桌面字号与手机纵向预算（2026-12-07）
+
+- 桌面 1440×900：审计对每个可见 SVG `<text>` 用 `fontSize × getScreenCTM 缩放` 实测，要求 ≥10 CSS px 并写入 `report.json`。本章最低 **10.41 CSS px**（Step 3 的 status JSON，11px 小号），Step 5 英文 **11.43**、中文 **11.99**；不再有 Step 5 的 9.67。deep drawer 内文字实测最低 **11.97 CSS px**。
+- 手机 Step 5（直接入口、末相）：把 viewBox 高从 700 收到 **470** 并重排五张卡，实测 SVG 高 **505.7／552.7／615.4**（360／390／430），占视口 **0.632／0.655／0.729**；caption 距 SVG 底 **13.0 px**；SVG 顶到 controls 底 **716.9／763.9／826.6**；文档高 **1040／1087／1126**。英中两语、三宽度 `fails=[]`，最低字号 **11.0 CSS px**。
+- 审计新增：全局 `minimum SVG font` 断言、drawer `minDeepFont` 断言、Step 5 手机 `phoneGeometries`（360／390／430 × 英中）以 75% 视口、60 px caption 间距和 1.35× 视口为上限。
 
 ## 复审修正（2026-12-07）
 
@@ -70,7 +76,7 @@
   - Step 2：`data-direct` 相 2 起 read；`data-other` 相 3 起 blocked；相 2 起有 `not logged`，相 3 起有 `no network port`；`visible door` 只在相 4 出现；全程禁止 `a log line`／`记一行`。
   - Step 3：相 0 没有任何 bracket；相 1 起有 `--since 2026-11-01`；相 2 起有 `2 rows`；相 3 起有 `--day 2026-11-08` 和 `1 row`；`data-status` 只在相 4 为 shown。
   - Step 4：同一个 `data-record` 槽相 0 为条目摘要、相 1 为 JSONL、相 2 起为 Markdown；相 1 的 `data-json` 与可见 JSON 行都能解析且深相等，五个 always 字段齐全；相 1 与相 2 的可见文本不同；相 2 起有投影说明，且禁止 `same fields`；相 3 起有字段规则，相 4 起有 `finished only`。
-  - Step 5：`data-log` 相 3 起 written；`data-notice` 相 4 起 sent；分页按语言断言「每页从数据库读」／`entries a page` 且禁止旧「每次读」／`500 at a time`；标题要求 request-scoped 且禁止 export-only；要求 `SERVER`／`服务器` 且禁止 `THE APP`／`2 应用`；30 秒必须挂在 reply line／回复上且禁止 `per write`／`每次写`。
+  - Step 5：`data-log` 相 3 起 written；`data-notice` 相 4 起 sent；分页按语言断言「每页从数据库读」／`entries a page` 且禁止旧「每次读」／`500 at a time`；标题要求 request-scoped 且禁止 export-only；要求 `SERVER`／`服务器` 且禁止 `THE APP`／`2 应用`；30 秒必须挂在 reply line／回复上且禁止 `per write`／`每次写`；另断言全局可见 SVG 文字 ≥10 CSS px、drawer 内文字 ≥10 CSS px，并记录 Step 5 手机 360／390／430 × 英中的 SVG 高、caption 与 controls 位置和文档高。
   - 每相还检查文字不出 SVG 边界、可见文字两两不重叠；`failures=[]`。
 - **抽屉矩阵**：五步 × 八种视口（英中 × 1440/430/390/360）= **40 个 drawer 状态**，`aria-expanded=true`、面板存在、焦点进入、`.deep-body` 与页面横溢均 0、桌面 caption ≤3 行、Escape 关闭并把焦点还给按钮；`failures=[]`。
 - **负控**：gate 提前 on、socket 提前 present、direct 提前 read、bracket 提前出现、status 提前 shown、log 提前 written、notice 提前 sent、手机 logging 矛盾、JSON 缺 `id`／`created_at`、JSON 两处不等、Markdown 没被选中、Markdown 冒充完整字段、范围过度泛化、沙盒限定缺失、换行措辞过宽、标题未限定、记录没换、中文旧分页说法、英文旧分页说法、export-only 标题、`THE APP` 与 `SERVER` 混用、30 秒挂在裸 `write` 上——**二十二项**都按预期报错；每个基准状态先证明 `baseStatesClean`，再只改一个缺陷。
@@ -87,7 +93,7 @@
 
 ## 来源与边界
 
-- 公开基线 `sglang-omni origin/main@4c9e486a1d`：`Voxt/docs/history-access.md`；`Voxt/history_cli.go:1-8,22-28,43-48,88-111,116-156`；`Voxt/history_access_controller.go:25-29,78-118,130-140,157-200`；`Voxt/internal/historyapi/server.go:18-29,43-49,62-68,98-140,179-219,230-240,251-263`；`Voxt/internal/notify/notify.go:1-5`；`Voxt/shell_notices_controller.go:53-64`；`Voxt/shell_notices.go:3-7,100-110`；`row.go:16-19,22-54,56-75`；`render.go:15-70`；`Voxt/internal/settings/history.go:27-45`；`Voxt/internal/settings/settings.go:105-116,407`。
+- 公开基线 `sglang-omni origin/main@4c9e486a1d`：`Voxt/docs/history-access.md`；`Voxt/history_cli.go:1-8,22-28,43-48,88-111,116-156`；`Voxt/history_access_controller.go:25-29,78-118,130-140,157-200`；`Voxt/internal/historyapi/server.go:18-29,43-49,62-68,98-140,179-219,230-240,251-263`；`Voxt/internal/notify/notify.go:1-5`；`Voxt/shell_notices_controller.go:53-64,193-243`；`Voxt/shell_notices_view_state.go:47-60,107-130`；`Voxt/shell_notices.go:3-7,100-110`；`Voxt/shell_commands_controller.go:305-335`；`row.go:16-19,22-54,56-75`；`render.go:15-70`；`Voxt/internal/settings/history.go:27-45`；`Voxt/internal/settings/settings.go:105-116,407`。
 - 构造：`01JCC5Q7ZK3N8V2W4X6Y9A0B1D`、`2026-11-08T14:37:00+08:00`、2026 年 11 月 1／4／8 日三条记录、`daily-obsidian` 脚本和 07:00 的运行时刻。真实：默认关的开关、0600 的 `history.sock`、没有网络端口、退出码 0／2／3／4、半开范围、JSONL／Markdown 两种格式、字段的 includes／optional 规则、每页从数据库读 500 条、30 秒写回截止、90 天默认保留、第一次见的名字在侧边栏通知中心加一张通知卡、日志里没有历史文字。
 - **隐私边界**：开关只管这条命令和它的 socket；以你账号运行的非沙盒程序可以直接读 `voxtnew.db`，且不记录；别的 macOS 账号和网络都到不了 0600 的 socket。舞台与 deep 都这样写，不把开关说成安全边界。
 - **仍未验收**：#4／#5 与视觉 R6（无图像能力复审，NO_VISION）；其余四步的文本洞与视觉分、真实 Voxt、模型、音频和全站回归。

@@ -209,9 +209,30 @@ try {
           }
           await sleep(60);
         }
+        const geo = view.mobile ? await page.evaluate(`(() => {
+          const svg = document.querySelector('.viz svg');
+          const cap = document.querySelector('.caption');
+          const ctr = document.querySelector('.controls');
+          if (!svg || !cap || !ctr) return null;
+          const sr = svg.getBoundingClientRect(), cr = cap.getBoundingClientRect(), tr = ctr.getBoundingClientRect();
+          return {
+            svgTop: sr.top + scrollY, svgBottom: sr.bottom + scrollY,
+            captionTop: cr.top + scrollY, captionBottom: cr.bottom + scrollY,
+            controlsBottom: tr.bottom + scrollY,
+            docH: document.documentElement.scrollHeight, vh: innerHeight,
+          };
+        })()`) : null;
         await page.close();
         const fails = [];
         if (states.length !== FINAL[n] + 1) fails.push(`saw ${states.length} phases, want ${FINAL[n] + 1}`);
+        const minFont = Math.min(...states.map((s) => s.minFont));
+        if (!(minFont >= 10)) fails.push(`minimum SVG font ${minFont.toFixed(2)} CSS px < 10`);
+        if (geo && n === 5) {
+          const svgH = geo.svgBottom - geo.svgTop;
+          if (svgH > geo.vh * 0.75) fails.push(`phone SVG height ${svgH.toFixed(1)} > 75% of ${geo.vh}`);
+          if (geo.captionTop - geo.svgBottom > 60) fails.push(`caption ${(geo.captionTop - geo.svgBottom).toFixed(1)} px below SVG`);
+          if (geo.controlsBottom - geo.svgTop > geo.vh * 1.35) fails.push(`controls ${(geo.controlsBottom - geo.svgTop).toFixed(1)} px below SVG top`);
+        }
         for (const st of states) {
           if (st.step !== n - 1) fails.push(`p${st.phase}: step ${st.step} != ${n - 1}`);
           if (st.final !== FINAL[n]) fails.push(`p${st.phase}: final ${st.final}`);
@@ -227,7 +248,7 @@ try {
           const p2 = states.find((s) => s.phase === 2);
           if (!recordChanged(p1, p2)) fails.push('visible record did not change from JSONL to Markdown');
         }
-        runs.push({ view: view.name, entry, step: n, phases: states.map((s) => s.phase), fails });
+        runs.push({ view: view.name, entry, step: n, phases: states.map((s) => s.phase), minFont: +minFont.toFixed(2), geo, fails });
       }
     }
   }
@@ -271,6 +292,12 @@ try {
           pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           captionLines: lines,
           focusInside: !!panel && panel.contains(document.activeElement),
+          minDeepFont: (() => {
+            const nodes = [...(body?.querySelectorAll('*') ?? [])].filter((el) => el.childElementCount === 0 && el.textContent.trim());
+            let m = Infinity;
+            for (const el of nodes) { const fs = parseFloat(getComputedStyle(el).fontSize); if (fs) m = Math.min(m, fs); }
+            return Number.isFinite(m) ? +m.toFixed(2) : null;
+          })(),
         };
       })()`);
       await page.press('Escape');
@@ -287,6 +314,7 @@ try {
       if (dr.pageOverflow > 1) fails.push(`page overflow ${dr.pageOverflow}`);
       if (!view.mobile && dr.captionLines > 3) fails.push(`caption ${dr.captionLines} lines`);
       if (!dr.focusInside) fails.push('focus not in the panel');
+      if (dr.minDeepFont != null && dr.minDeepFont < 10) fails.push(`minimum deep font ${dr.minDeepFont} CSS px < 10`);
       if (after.expanded === 'true') fails.push('Escape did not close');
       if (!after.focusReturned) fails.push('focus did not return to the button');
       drawers.push({ view: view.name, step: n, ...dr, ...after, fails });
@@ -294,6 +322,55 @@ try {
   }
 } finally {
   await browser2.close();
+}
+
+const phoneViews = [
+  { lang: 'zh', width: 360, height: 800 },
+  { lang: 'zh', width: 390, height: 844 },
+  { lang: 'zh', width: 430, height: 844 },
+  { lang: 'en', width: 360, height: 800 },
+  { lang: 'en', width: 390, height: 844 },
+  { lang: 'en', width: 430, height: 844 },
+];
+const phoneGeometries = [];
+const browser3 = await launch({ width: 390, height: 844 });
+try {
+  for (const v of phoneViews) {
+    const page = await browser3.tab({ width: v.width, height: v.height, mobile: true });
+    await page.goto(chapter);
+    await page.evaluate(`localStorage.setItem('lang', '${v.lang}')`);
+    await page.goto(`${chapter}?step=5`);
+    await sleep(4600);
+    const g = await page.evaluate(`(() => {
+      const svg = document.querySelector('.viz svg');
+      const cap = document.querySelector('.caption');
+      const ctr = document.querySelector('.controls');
+      if (!svg || !cap || !ctr) return null;
+      const sr = svg.getBoundingClientRect(), cr = cap.getBoundingClientRect(), tr = ctr.getBoundingClientRect();
+      let minFont = Infinity;
+      for (const el of svg.querySelectorAll('text')) {
+        const ctm = el.getScreenCTM();
+        if (!ctm) continue;
+        minFont = Math.min(minFont, parseFloat(getComputedStyle(el).fontSize) * Math.hypot(ctm.b, ctm.d));
+      }
+      return {
+        svgTop: sr.top + scrollY, svgBottom: sr.bottom + scrollY,
+        captionTop: cr.top + scrollY, captionBottom: cr.bottom + scrollY,
+        controlsBottom: tr.bottom + scrollY,
+        docH: document.documentElement.scrollHeight, vh: innerHeight, minFont: +minFont.toFixed(2),
+      };
+    })()`);
+    await page.close();
+    const fails = [];
+    const svgH = g.svgBottom - g.svgTop;
+    if (svgH > g.vh * 0.75) fails.push(`SVG height ${svgH.toFixed(1)} > 75% of ${g.vh}`);
+    if (g.captionTop - g.svgBottom > 60) fails.push(`caption gap ${(g.captionTop - g.svgBottom).toFixed(1)}`);
+    if (g.controlsBottom - g.svgTop > g.vh * 1.35) fails.push(`controls ${(g.controlsBottom - g.svgTop).toFixed(1)} below SVG top`);
+    if (g.minFont < 10) fails.push(`min font ${g.minFont}`);
+    phoneGeometries.push({ lang: v.lang, width: v.width, height: v.height, ...g, svgH: +svgH.toFixed(1), fails });
+  }
+} finally {
+  await browser3.close();
 }
 
 const fullKeys = ['id', 'created_at', 'kind', 'text', 'heard', 'app', 'instruction'];
@@ -378,10 +455,11 @@ try {
 const failures = [
   ...runs.flatMap((r) => r.fails.map((f) => `${r.view}/${r.entry}/s${r.step}: ${f}`)),
   ...drawers.flatMap((d) => d.fails.map((f) => `${d.view}/s${d.step} drawer: ${f}`)),
+  ...phoneGeometries.flatMap((g) => g.fails.map((f) => `phone ${g.lang}-${g.width}x${g.height}: ${f}`)),
   ...staticFails,
 ];
 if (!baseStatesClean) failures.push(`a valid base state already fails: ${JSON.stringify(baseControls)}`);
 if (!controlOk) failures.push('a negative control did not reject its broken state');
-writeFileSync(`${out}/report.json`, JSON.stringify({ runs, drawers, baseControls, baseStatesClean, negativeControls, staticFails, failures }, null, 2));
+writeFileSync(`${out}/report.json`, JSON.stringify({ runs, drawers, phoneGeometries, baseControls, baseStatesClean, negativeControls, staticFails, failures }, null, 2));
 console.log(JSON.stringify({ runs: runs.length, phases: runs.reduce((n, r) => n + r.phases.length, 0), drawers: drawers.length, baseStatesClean, negativeControls, staticFails, failures }, null, 2));
 if (failures.length || !baseStatesClean || !controlOk) process.exit(1);
