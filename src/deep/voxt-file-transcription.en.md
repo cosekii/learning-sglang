@@ -399,7 +399,7 @@ The cues now have a format. Step 9 covers when the output file is opened.
 - Run A fails recognition at cue one. The command never opens the file, so the card keeps that old cue.
 - Run B succeeds and replaces the whole file with the two new cues in one write: `Good morning.` and `See you at noon.`, 96 bytes.
 - Run C succeeds at recognition but the write fails partway. The card is dashed and shows the first 92 bytes of the same file, cut inside cue two.
-- Each run has its own record: 0 history rows, no recording kept. Only the log line differs: run A gets `+1 warning`; runs B and C get `+1 line`, because the disk-write failure in run C happens after that line was written.
+- Each run has its own record: 0 history rows, no recording kept, and the same one log line. Run A's line is at warning level because recognition fails; runs B and C keep it at the normal level, because the disk-write failure in run C happens after that line was written.
 
 ### Why recognition failure creates or overwrites no output
 
@@ -422,9 +422,9 @@ $$ \text{output} = \begin{cases} \text{none} & \text{any cue fails} \\ \text{to 
 
 | Run | Cues | Failures | `talk.srt` | Record |
 |---|---|---|---|---|
-| run A | 2 | 1 (cue 1 fails) | unchanged: the earlier one-cue file, 49 B | 0 history rows, no recording, +1 warning line |
-| run B | 2 | 0 | the two new cues, written once, 96 B | 0 history rows, no recording, +1 line |
-| run C | 2 | 0 | cut short inside cue 2, a 92 B prefix | 0 history rows, no recording, +1 line |
+| run A | 2 | 1 (cue 1 fails) | unchanged: the earlier one-cue file, 49 B | 0 history rows, no recording, one log line at warning level |
+| run B | 2 | 0 | the two new cues, written once, 96 B | 0 history rows, no recording, one log line at normal level |
+| run C | 2 | 0 | cut short inside cue 2, a 92 B prefix | 0 history rows, no recording, one log line at normal level |
 | run B with `-o -` or no `-o` | 2 | 0 | no file is created; the SRT text goes to standard output | same record as run B |
 
 The phases are alternate outcomes of the same starting file, not one command's sequence: each run begins from the same 49-byte file and has its own record. An SRT cue is the number and its newline (2 bytes), the `HH:MM:SS,mmm --> HH:MM:SS,mmm` line (29 bytes) plus its newline, then the text plus its newline. A later cue also adds the blank separator line. Old file: $2 + 30 + 17 = 49$. New file: $(2 + 30 + 14) + 1 + (2 + 30 + 17) = 46 + 50 = 96$. Run C writes 92 bytes: the same text cut after `See you at no` drops `on.` and the final newline, $96 - 4 = 92$.
@@ -435,19 +435,19 @@ The output is done. Step 10 looks at what this route leaves on the Mac.
 
 ## Step 10 · No history, no recording
 
-> **In one line:** The file route writes no history entry and keeps no recording; it writes one log line without text.
+> **In one line:** The file route writes no history entry and keeps no recording; it writes one log line without the transcript.
 
 ### On the stage
 
-- The left card is this run's record: `history rows 0`, `recording kept no`, `text in the log none`. Dictation may write history; this route does not.
+- The left card is this run's record: `history rows 0`, `recording kept no`, `transcript in the log none`. Dictation may write history; this route does not.
 - For a valid request that reaches the handler, the right card is the one thing it writes: a single log line, `transcribed a file for the command line: 8s of audio, 2 segments`.
-- Two statement lines say the log holds the length and cue count, never the text, and that any error the transcription handler returns adds a warning line; the history stays 0, and the later disk-write failure changes neither.
+- Two statement lines say the log holds the length and cue count, never the transcript, and that any error the transcription handler returns turns that same line into a warning; the history stays 0, and the later disk-write failure changes neither.
 
 ### How the code keeps it clean
 
 Dictation writes history only when `Privacy.KeepHistory` is enabled, which is the default; it writes none when the setting is off (`Voxt/internal/session/run.go:572-576`, `Voxt/internal/settings/settings.go:373-380`). The file route's `fileRecognizer` calls `asr.Recognize` directly (`transcribe_socket.go:84-87`); it never calls the session's `keep()`, so it writes no history record and keeps no history WAV. The command does write a temporary `audio.wav` while decoding, and removes the temporary folder when it returns (`transcribe_cli.go:111-139`). For a request that parses, the completion hook builds one `core.LogEntry` whose message is `fmt.Sprintf("transcribed a file for the command line: %s of audio, %d segments", ...)` (`transcribe_socket.go:90-98`). That message contains no recognized text. This is the app's own diagnostic log, not chapter 9's access log; each segment is one cue. `Server.handle` calls `Done` for every request that parses (`Voxt/internal/fileasr/socket.go:92-101`) and passes it the error the handler returned. That error is not only a recognition failure: `fileRecognizer` returns one when no speech model is installed for Transcribe (`transcribe_socket.go:74-76`) or when its provider cannot start (`:80-83`), and `transcribe` also returns one when the upload ends early (`fileasr/socket.go:120-122`). Any of them marks the entry a warning and appends the error (`transcribe_socket.go:95-97`); the history row is still not written and no recording is kept. Two requests never reach `Done`: a malformed request returns at `fileasr/socket.go:92-96`, and a dial failure is rejected before any handler runs (`fileasr/socket.go:140-143`). The disk-write error happens after `fileasr.Transcribe` returns (`transcribe_cli.go:98-101`), so it cannot change the line.
 
-Counterexamples: with Voxt closed, the command prints `Voxt is not running. Open Voxt, then run the command again.` and exits (`transcribe_cli.go:82-85`) before any request. With the Transcribe speech model missing, the request does reach the app and the warning line carries the missing-model error even though recognition never started (`transcribe_socket.go:74-76`).
+Counterexamples: with Voxt closed, the command prints `Voxt is not running. Open Voxt, then run the command again.` and exits (`transcribe_cli.go:82-85`) before any request. With the Transcribe speech model missing, the request does reach the app and the one log line becomes a warning carrying the missing-model error even though recognition never started (`transcribe_socket.go:74-76`).
 
 $$ \text{log} = \{\text{audio length},\ \text{segment count},\ \text{error?}\} $$
 

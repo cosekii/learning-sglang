@@ -400,7 +400,7 @@ TXT 只有两行：`Good morning.` 和 `See you at noon.`。
 - 运行 A 在第 1 句识别失败。命令根本没有打开文件，卡片还是那一句旧的。
 - 运行 B 成功，一次写盘把整份文件换成新的两句：`Good morning.` 和 `See you at noon.`，96 字节。
 - 运行 C 识别成功，但写盘中途失败。卡片是虚线，只显示同一个文件的前 92 字节，截在第 2 句里面。
-- 每次运行有各自的记录：0 条历史、不留录音。只有日志行不同：运行 A 是 `+1 条警告`；运行 B、C 是 `+1 行`，因为运行 C 的写盘失败发生在这行日志之后。
+- 每次运行有各自的记录：0 条历史、不留录音，而且是同一行日志。运行 A 因为识别失败记成警告级；运行 B、C 保持正常级，因为运行 C 的写盘失败发生在这行日志之后。
 
 ### 为什么识别失败不会创建或覆盖输出
 
@@ -423,9 +423,9 @@ $$ \text{output} = \begin{cases} \text{none} & \text{任一句失败} \\ \text{�
 
 | 运行 | 句数 | 失败 | `talk.srt` | 记录 |
 |---|---|---|---|---|
-| 运行 A | 2 | 1（第 1 句失败） | 不变：更早那份只有一句的文件，49 B | 0 条历史、不留录音、+1 行警告 |
-| 运行 B | 2 | 0 | 新的两句，一次写盘，96 B | 0 条历史、不留录音、+1 行 |
-| 运行 C | 2 | 0 | 第 2 句中间断掉，92 B 的前缀 | 0 条历史、不留录音、+1 行 |
+| 运行 A | 2 | 1（第 1 句失败） | 不变：更早那份只有一句的文件，49 B | 0 条历史、不留录音、一行日志，警告级 |
+| 运行 B | 2 | 0 | 新的两句，一次写盘，96 B | 0 条历史、不留录音、一行日志，正常级 |
+| 运行 C | 2 | 0 | 第 2 句中间断掉，92 B 的前缀 | 0 条历史、不留录音、一行日志，正常级 |
 | 运行 B 用 `-o -` 或没有 `-o` | 2 | 0 | 不创建文件；SRT 文字写到标准输出 | 与运行 B 相同 |
 
 三个相位是同一个起始文件的三种不同结果，不是一次命令的顺序；每次运行都从同一个 49 字节文件开始，各有自己的记录。一条 SRT 是编号加换行（2 字节），`HH:MM:SS,mmm --> HH:MM:SS,mmm` 这一行（29 字节）加换行，再加文字和换行。后面的句子还多一行空行分隔。旧文件：$2 + 30 + 17 = 49$。新文件：$(2 + 30 + 14) + 1 + (2 + 30 + 17) = 46 + 50 = 96$。运行 C 写 92 字节：同一段文字截在 `See you at no`，少了 `on.` 和最后的换行，$96 - 4 = 92$。
@@ -436,19 +436,19 @@ $$ \text{output} = \begin{cases} \text{none} & \text{任一句失败} \\ \text{�
 
 ## 第 10 步 · 不写历史，不留录音
 
-> **一句话：** 文件路线不写历史记录、不留录音，只写一行不含文字的日志。
+> **一句话：** 文件路线不写历史记录、不留录音，只写一行不含识别出的文字的日志。
 
 ### 图上是什么
 
-- 左边是这次运行的记录：`历史记录 0`、`留下的录音 没有`、`日志里的文字 没有`。听写可能写历史，这条路线不写。
+- 左边是这次运行的记录：`历史记录 0`、`留下的录音 没有`、`日志里的识别文字 没有`。听写可能写历史，这条路线不写。
 - 对应用收下的合法请求，右边是它唯一写下的东西：一行日志，`transcribed a file for the command line: 8s of audio, 2 segments`。
-- 两句说明：日志只有长度和句子数，没有文字；转写处理返回的任何错误才多一行警告，历史仍是 0；之后的写盘失败两样都不改。
+- 两句说明：日志只有长度和句子数，没有识别出的文字；转写处理返回的任何错误把那行变成警告，历史仍是 0；之后的写盘失败两样都不改。
 
 ### 代码怎么保证
 
 听写只在 `Privacy.KeepHistory` 开启时写历史，默认开启；关闭时不写（`Voxt/internal/session/run.go:572-576`、`Voxt/internal/settings/settings.go:373-380`）。文件路线的 `fileRecognizer` 直接调用 `asr.Recognize`（`transcribe_socket.go:84-87`），没有调用 `session` 的 `keep()`，所以不写历史记录，也不保留历史 WAV。命令解码时确实会写一个临时 `audio.wav`，返回时删掉临时目录（`transcribe_cli.go:111-139`）。对能解析的请求，完成回调拼一条 `core.LogEntry`，消息是 `fmt.Sprintf("transcribed a file for the command line: %s of audio, %d segments", ...)`（`transcribe_socket.go:90-98`）。这段消息里没有识别出的文字。这是应用自己的诊断日志，不是第 9 章的访问日志；一个 segment 就是一句。`Server.handle` 对每个能解析的请求都调用 `Done`（`Voxt/internal/fileasr/socket.go:92-101`），把处理返回的错误交给它。错误不只有识别失败：Transcribe 没装语音模型时 `fileRecognizer` 返回一个（`transcribe_socket.go:74-76`），它的 provider 起不来时也返回一个（`:80-83`）；上传提前结束时 `transcribe` 也返回一个（`fileasr/socket.go:120-122`）。这些都会把这行记成警告并附上错误（`transcribe_socket.go:95-97`）；历史记录仍然不写，也不留录音。有两种请求到不了 `Done`：格式不对的请求在 `fileasr/socket.go:92-96` 就返回；拨号失败在任何处理跑起来之前就被拒绝（`fileasr/socket.go:140-143`）。写盘错误发生在 `fileasr.Transcribe` 返回之后（`transcribe_cli.go:98-101`），改不了这行。
 
-反例：Voxt 没在运行时，命令在发出任何请求之前就打印 `Voxt is not running. Open Voxt, then run the command again.` 并退出（`transcribe_cli.go:82-85`）。Transcribe 没装语音模型时，请求确实到了应用，警告行带上缺模型的错误，尽管识别根本没开始（`transcribe_socket.go:74-76`）。
+反例：Voxt 没在运行时，命令在发出任何请求之前就打印 `Voxt is not running. Open Voxt, then run the command again.` 并退出（`transcribe_cli.go:82-85`）。Transcribe 没装语音模型时，请求确实到了应用，那一行日志变成警告，带上缺模型的错误，尽管识别根本没开始（`transcribe_socket.go:74-76`）。
 
 $$ \text{log} = \{\text{audio length},\ \text{segment count},\ \text{error?}\} $$
 

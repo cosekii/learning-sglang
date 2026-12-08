@@ -66,8 +66,8 @@
     caption: 'Three runs share one talk.srt. One fails recognition, one writes, one fails the write.',
     captionZh: '三次运行都从同一个 talk.srt 开始。一次识别失败，一次写成新文件，一次写盘失败。',
   }, {
-    caption: 'The file route keeps no history and no recording. Its log line has no text.',
-    captionZh: '文件路线不写历史，也不留录音。应用收下的合法请求只写一行不含文字的日志。',
+    caption: 'The file route keeps no history and no recording. Its log line has no transcript.',
+    captionZh: '文件路线不写历史，也不留录音。应用收下的合法请求只写一行不含识别出的文字的日志。',
   }, {
     caption: 'Audio goes to Transcribe, local or remote. How do its model files reach this Mac?',
     captionZh: '音频交给 Transcribe 模型，本机或远程。模型文件怎么来到这台 Mac？',
@@ -97,11 +97,11 @@
     en: 'The same two cues shown in two formats as previews. SRT keeps a number, the start and end times, and the text of each cue. TXT keeps only the text, one line per cue. The command writes one chosen format per run, not both.',
     zh: '同样的两句，用两种格式预览。SRT 保留编号、起止时间和每句文字；TXT 只保留文字，每句一行。命令每次运行只写其中一种格式，不会两个都写。',
   }, {
-    en: 'A constructed talk.srt from an earlier one-cue run sits on disk, and three separate runs start from it. Run A fails recognition at cue one; the command opens no file, so talk.srt keeps its old cue. Run B succeeds and replaces the whole file with the two new cues, 96 bytes. Run C writes once but the disk write fails partway, leaving a 92-byte prefix cut inside cue two. Each run has its own record: zero history rows and no recording kept; run A logs one warning line, runs B and C log the normal line. In this demo a cue line is `number`, the times, then the text.',
-    zh: '磁盘上放着一段构造的 talk.srt，来自更早一次只有一句的运行，三次独立的运行都从它开始。运行 A 在第 1 句识别失败，命令不打开文件，所以 talk.srt 还是旧的那一句。运行 B 成功，用新的两句整份替换，96 字节。运行 C 写了一次盘，中途失败，只留下 92 字节，截在第 2 句里面。每次运行有各自的记录：0 条历史、不留录音；运行 A 的日志是一行警告，运行 B、C 是正常行。这个例子里每句一行是编号、时间、文字。',
+    en: 'A constructed talk.srt from an earlier one-cue run sits on disk, and three separate runs start from it. Run A fails recognition at cue one; the command opens no file, so talk.srt keeps its old cue. Run B succeeds and replaces the whole file with the two new cues, 96 bytes. Run C writes once but the disk write fails partway, leaving a 92-byte prefix cut inside cue two. Each run has its own record: zero history rows and no recording kept, and the same one log line, which run A logs at warning level because recognition fails and runs B and C log at the normal level. In this demo a cue line is `number`, the times, then the text.',
+    zh: '磁盘上放着一段构造的 talk.srt，来自更早一次只有一句的运行，三次独立的运行都从它开始。运行 A 在第 1 句识别失败，命令不打开文件，所以 talk.srt 还是旧的那一句。运行 B 成功，用新的两句整份替换，96 字节。运行 C 写了一次盘，中途失败，只留下 92 字节，截在第 2 句里面。每次运行有各自的记录：0 条历史、不留录音，而且是同一行日志，运行 A 因为识别失败记成警告，运行 B、C 是正常级。这个例子里每句一行是编号、时间、文字。',
   }, {
-    en: 'Dictation writes history only when history is enabled, which is the default. The file route writes no history row and keeps no recording; the record shows 0 history rows and no recording kept. A valid request that reaches the app writes one log line with the audio length and the cue count, never the text. Any error the transcription handler returns, such as no speech model installed for Transcribe, a recognition failure, or an upload that ends early, marks that line a warning. A dial failure or a malformed request returns before the handler logs anything, and a disk-write failure happens after the line is written, so neither changes it.',
-    zh: '听写只在历史开启时写历史，默认开启。文件路线不写历史记录，也不留录音；记录上是 0 条历史、不留录音。应用收下的合法请求写一行日志，记音频长度和句子数，不记文字。转写处理返回的任何错误——例如 Transcribe 没装语音模型、识别失败、上传提前结束——把这行记成警告。拨号失败或请求格式不对时，处理还没写日志就返回；写盘失败发生在这行之后，两者都不改它。',
+    en: 'Dictation writes history only when history is enabled, which is the default. The file route writes no history row and keeps no recording; the record shows 0 history rows and no recording kept. A valid request that reaches the app writes one log line with the audio length and the cue count, never the transcript. Any error the transcription handler returns, such as no speech model installed for Transcribe, a recognition failure, or an upload that ends early, turns that same line into a warning. A dial failure or a malformed request returns before the handler logs anything, and a disk-write failure happens after the line is written, so neither changes it.',
+    zh: '听写只在历史开启时写历史，默认开启。文件路线不写历史记录，也不留录音；记录上是 0 条历史、不留录音。应用收下的合法请求写一行日志，记音频长度和句子数，不记识别出的文字。转写处理返回的任何错误——例如 Transcribe 没装语音模型、识别失败、上传提前结束——把那同一行记成警告。拨号失败或请求格式不对时，处理还没写日志就返回；写盘失败发生在这行之后，两者都不改它。',
   }, {
     en: 'The audio goes to the one model set for Transcribe: on this Mac or a configured remote service. A selector shows both choices, but only the chosen model receives each cue\'s audio and the other is marked not selected. The next chapter asks how the on-device model files reach this Mac.',
     zh: '声音送给 Transcribe 选定的那一个模型：本机或配置的远端服务。一个选择器列出两个选项，但每句声音只送给选中的那个，另一个标成未选中。下一章问本机模型的文件怎样到达这台 Mac。',
@@ -946,8 +946,8 @@
           <text x="675" y="142" text-anchor="end" class="mono">0</text>
           <text x="385" y="182" class="detail">{t('recording kept', '留下的录音')}</text>
           <text x="675" y="182" text-anchor="end" class="mono">{t('no', '没有')}</text>
-          <text x="385" y="222" class="detail">{t('log lines', '日志行')}</text>
-          <text x="675" y="222" text-anchor="end" class="mono">{phase === 0 ? t('+1 warning', '+1 条警告') : t('+1 line', '+1 行')}</text>
+          <text x="385" y="222" class="detail">{t('log line', '日志行')}</text>
+          <text x="675" y="222" text-anchor="end" class="mono">{phase === 0 ? t('1 · warning', '1 行 · 警告') : t('1 · normal', '1 行 · 正常')}</text>
           <text x="385" y="276" class="detail">{t('every run: no history row, no recording', '每次运行：都不写历史，不留录音')}</text>
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Constructed: runs A, B, C start from the same one-cue talk.srt; sources in the deep dive.', '构造的例子：A、B、C 三次运行都从同一个只有一句的 talk.srt 开始；出处见深入讲解。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
@@ -985,8 +985,8 @@
           <text x="270" y="472" text-anchor="end" class="mono">0</text>
           <text x="30" y="506" class="detail">{t('recording kept', '留下的录音')}</text>
           <text x="270" y="506" text-anchor="end" class="mono">{t('no', '没有')}</text>
-          <text x="30" y="540" class="detail">{t('log lines', '日志行')}</text>
-          <text x="270" y="540" text-anchor="end" class="mono">{phase === 0 ? t('+1 warning', '+1 条警告') : t('+1 line', '+1 行')}</text>
+          <text x="30" y="540" class="detail">{t('log line', '日志行')}</text>
+          <text x="270" y="540" text-anchor="end" class="mono">{phase === 0 ? t('1 · warning', '1 行 · 警告') : t('1 · normal', '1 行 · 正常')}</text>
           <text x="30" y="574" class="detail">{t('every run: no history row,', '每次运行：都不写历史，')}</text>
           <text x="30" y="594" class="detail">{t('no recording', '不留录音')}</text>
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Constructed example; sources in the deep dive.', '构造的例子；出处见深入讲解。')}</text>
@@ -1002,7 +1002,7 @@
           <text x="335" y="128" text-anchor="end" class="mono">0</text>
           <text x="45" y="156" class="detail">{t('recording kept', '留下的录音')}</text>
           <text x="335" y="156" text-anchor="end" class="mono">{t('no', '没有')}</text>
-          <text x="45" y="184" class="detail">{t('text in the log', '日志里的文字')}</text>
+          <text x="45" y="184" class="detail">{t('transcript in the log', '日志里的识别文字')}</text>
           <text x="335" y="184" text-anchor="end" class="mono">{t('none', '没有')}</text>
           <text x="45" y="212" class="detail">{t('(no cursor, no session)', '（没有光标，没有 session）')}</text>
 
@@ -1016,9 +1016,9 @@
           {/if}
           {#if phase >= 2}
             <text x="26" y="280" class="pt">·</text>
-            <text x="36" y="280" class="detail">{t('length and cue count, never the text', '只有长度和句子数，没有文字')}</text>
+            <text x="36" y="280" class="detail">{t('length and cue count, never the transcript', '只有长度和句子数，没有识别出的文字')}</text>
             <text x="26" y="308" class="pt">·</text>
-            <text x="36" y="308" class="detail">{t('after Voxt takes a valid request, any transcription error adds a warning line; history stays 0', 'Voxt 收下合法请求后，转写时的任何错误才多一行警告，历史仍是 0')}</text>
+            <text x="36" y="308" class="detail">{t('after Voxt takes a valid request, any transcription error makes that line a warning; history stays 0', 'Voxt 收下合法请求后，转写时的任何错误把那行变成警告，历史仍是 0')}</text>
           {/if}
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Source: Voxt/transcribe_socket.go.', '出处：Voxt/transcribe_socket.go。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
@@ -1029,7 +1029,7 @@
           <text x="270" y="128" text-anchor="end" class="mono">0</text>
           <text x="30" y="160" class="detail">{t('recording kept', '留下的录音')}</text>
           <text x="270" y="160" text-anchor="end" class="mono">{t('no', '没有')}</text>
-          <text x="30" y="192" class="detail">{t('text in the log', '日志里的文字')}</text>
+          <text x="30" y="192" class="detail">{t('transcript in the log', '日志里的识别文字')}</text>
           <text x="270" y="192" text-anchor="end" class="mono">{t('none', '没有')}</text>
           <text x="30" y="224" class="detail">{t('no cursor, no session', '没有光标，没有 session')}</text>
 
@@ -1043,11 +1043,11 @@
           {/if}
           {#if phase >= 2}
             <text x="16" y="500" class="pt">·</text>
-            <text x="26" y="500" class="detail">{t('length and cue count, never the text', '只有长度和句子数，没有文字')}</text>
+            <text x="26" y="500" class="detail">{t('length and cue count, never the transcript', '只有长度和句子数，没有识别出的文字')}</text>
             <text x="16" y="522" class="pt">·</text>
             <text x="26" y="522" class="detail">{t('after Voxt takes a valid request,', 'Voxt 收下合法请求后，')}</text>
             <text x="26" y="544" class="detail">{t('any transcription error', '转写过程中的任何错误')}</text>
-            <text x="26" y="566" class="detail">{t('adds a warning line', '才多一行警告')}</text>
+            <text x="26" y="566" class="detail">{t('turns that line into a warning', '把那行变成警告')}</text>
           {/if}
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Source: transcribe_socket.go, docs/transcribe.md.', '出处：transcribe_socket.go、docs/transcribe.md。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} x={236} y={582} />{/if}
