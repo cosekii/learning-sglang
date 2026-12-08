@@ -167,7 +167,7 @@ $$P_{\mathrm{SYS}}=\mathrm{GPU}\leftrightarrow\mathrm{PCIe}\leftrightarrow I_{\m
 
 知道链路的名称后，还要看一次 all-reduce 怎样把张量分块送过这些链路。
 
-来源：`Awesome-ML-SYS-Tutorial/torch/nccl/readme.md:99-145`；`zero-to-sglang/course-material/ch/part1/第3章_GPU入门.md:97-108,300-312`；`Inference Engineering §3.3.1`。
+来源：`Awesome-ML-SYS-Tutorial/torch/nccl/readme.md:99-145`；[zero-to-sglang 第 1 部分第 3 章：GPU 入门](https://zero-to-sglang.datawhale.cc/ch/part1/%E7%AC%AC3%E7%AB%A0_GPU%E5%85%A5%E9%97%A8.html)，`course-material/ch/part1/第3章_GPU入门.md:97-108,300-312`；`Inference Engineering §3.3.1`。
 
 ## 第 6 步 · Ring 用两段各三轮完成 all-reduce
 

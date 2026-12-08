@@ -167,7 +167,7 @@ The right panel has no bandwidth or time measurement. A route label names the in
 
 The next step splits the tensor into chunks and follows those chunks through one all-reduce algorithm.
 
-Sources: `Awesome-ML-SYS-Tutorial/torch/nccl/readme.md:99-145`; `zero-to-sglang/course-material/ch/part1/第3章_GPU入门.md:97-108,300-312`; `Inference Engineering §3.3.1`.
+Sources: `Awesome-ML-SYS-Tutorial/torch/nccl/readme.md:99-145`; [zero-to-sglang Part I Chapter 3: Introduction to GPU](https://zero-to-sglang.datawhale.cc/eng/part1/Chapter3_Introduction_to_GPU.html), `course-material/ch/part1/第3章_GPU入门.md:97-108,300-312`; `Inference Engineering §3.3.1`.
 
 ## Step 6 · Ring finishes all-reduce in two three-round phases
 

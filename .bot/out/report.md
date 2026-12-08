@@ -1,3 +1,19 @@
+## 2026-12-08 07:19 PST · lane k2 · ML Systems Ch.4 Step 5 双语 deep 补「GPU 入门」链接
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`d2d08cbb`，工作树干净。沿用上一轮已核的 44 个开放 P0／P1 清单，本轮未重跑完整 inventory，也没有新 finding 工作。按课程链接顺序取 **ML 4 Step 5**，不返工待审批次，继续避开 ML-138 和 ML 35 Step 4。修复 review finding **0**、关闭 finding **0**，不改其他步、其他书或 `.bot/memory/`。
+- **最小修改**：英中 Step 5 的 `Sources／来源` 各把 zero-to-sglang Part I Chapter 3 的纯文本路径改成「Introduction to GPU／GPU 入门」在线链接，保留 `readme.md:99-145`、`course-material/ch/part1/第3章_GPU入门.md:97-108,300-312` 和 `Inference Engineering §3.3.1`。课程页面的 NVLink 板卡连接和 PCIe 主机传输与本步路径标签相符，URL 与 MDX 章末现有链接一致。两个 URL 经 `curl` 均返回 HTTP **200**；舞台、caption、动画、数字、MDX、评分和章节导航未改，transcript 零 diff。
+- **硬门**：`npm run build` **114 页**通过；`BOOK=ml-sys ONLY=04 npm run transcript` 连续两次 SHA-256 均为 `b7240474bcf52c8c7fa189a5304133a0a63c6ce865b612a278b8f2e033b6f37b`，目标文件零 diff；全章 readability **7 步、0 机械问题**；deep-check **ok（7 steps）**；zh-check **all clear**；英文全章与中文 Step 5 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原，未跑全站回归。
+- **drawer 证据**：真实浏览器覆盖 Step 5 × 英中 × 1440／360／390／430 px，共 **8 个 drawer 状态、`failures=[]`**。每个状态均为 counter `05 / 07`、`linkCount=1`、链接可见，Awesome、课程和 IE 出处保留；`aria-expanded`、焦点进入、正文／页面／表格 containment 及 Escape 焦点返回均通过，`bodyOverflow=documentOverflow=0`。证据为 `.bot/out/ml04-step5-deep-link-audit/report.json`。
+- **独立复核**：general reviewer 核对最终 diff、两个课程页面、MDX 出处、transcript SHA 和 8 条 drawer 记录后给 **scoped GO、剩余 must-fix 0**。两个 URL 由 reviewer 复测均为 HTTP 200；未重跑 build、transcript、readability、deep-check、zh-check、mobile 或 browser audit，不转成协调 verdict，也不扩成本步或本章 EVAL GO。
+- **图像与边界**：代表图 `.bot/out/ml04-step5-deep-link-audit/en-1440-s5.png` 与 `zh-390-s5.png` 已生成；本模型不能读取 PNG，reviewer 未目检，不声称视觉或实际儿童冷读通过。未运行真实 NCCL、SGLang、模型、GPU、benchmark、CI、全站回归、辅助技术或主人最终视觉验收；本轮未新跑 44-ID inventory，也未新增 finding 关闭。
+- **环境与后续**：沿用本目录本地 `node_modules`，自起 **4857** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4857`，打开 `http://localhost:4857/learning-sglang/ml-sys/ch/04-gpu-communication/?step=5`，按 D 展开深入讲解。两个 deep 文件与本报告同批提交 `[k2] Link ML 4 Step 5 deep dive to GPU course`，推 `origin/tutorials`。下一项目标是 ML 4 Step 6 仍为纯文本的「横向扩展」出处，先重读 direction 再执行。
+
+**本轮总结（≤5 行）**：lane k2 给 ML Systems Ch.4 Step 5 的双语 deep 补上「GPU 入门」可点链接，保留 Awesome、课程行号和 IE 出处；不改七步内容或评分。
+general reviewer scoped GO、must-fix 0；build 114 页、transcript 双跑同 SHA、readability／deep-check／zh-check／定向 mobile 全过，8 个 drawer 状态零失败。
+代表图 `.bot/out/ml04-step5-deep-link-audit/zh-390-s5.png`（本模型未目检），本地 `http://localhost:4857/learning-sglang/ml-sys/ch/04-gpu-communication/?step=5`。
+
+---
+
 ## 2026-12-08 07:06 PST · lane k2 · ML Systems Ch.4 Step 2 双语 deep 补「多进程与张量并行」链接
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`35cc1592`，工作树干净。主 ML 表的 **44 个开放 P0／P1** 均已有已推或旧树材料，逐项清单见下；没有可取的开放 finding。按 direction 取最老仍缺课程链接且没有已推或未提交修复的 **ML 4 Step 2**。修复 review finding **0**、关闭 finding **0**，不改其他步、其他书或 `.bot/memory/`。
