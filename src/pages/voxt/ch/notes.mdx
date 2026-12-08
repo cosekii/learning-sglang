@@ -1,0 +1,49 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: voxt
+slug: notes
+---
+import NotesViz from '../../../components/voxt/Notes.svelte';
+import { voxtNeighbors } from '../../../voxt/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('voxt-notes');
+
+<NotesViz client:load {...voxtNeighbors('notes')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This appendix follows the note shortcut, the note session and the Notes page in `Voxt/notes_page.go`, `Voxt/notes_controller.go`, `Voxt/notes_view_state.go`, `Voxt/session_hotkeys.go`, `Voxt/internal/session/run.go`, `Voxt/internal/store/sqlitestore/notes.go`, `Voxt/internal/settings/settings.go`, and the behaviour notes in `Voxt/docs/behavior.md` §5.33.
+
+Step 1 is the shortcut. `Features.Note` is a `Hotkey` with `Keys` and a fixed single tap: `DefaultNote = "RightCommand"` and `Trigger: TriggerTap` (`settings.go:396-398,416`). A document from before the note key gets that default; `migrateNoteKeys` blanks it when an old shortcut already taps right ⌘ (`settings.go:545-560`). A current document's conflict is only reported by `hotkey.Check`. In `Route`, Idle or Composing plus a tap starts the feature's session; Recording turns a binding into the common stop, and with Strict shortcuts on only the recording session's own feature does (`internal/hotkey/route.go:58-84,125-145`). The hotkey handler turns a note start into `StartRequest{Kind: KindTranscribe, Note: true}`; a note is never a try (`session_hotkeys.go:202-214`). The Notes page's shortcut row offers presets, Off and Custom, and says "Set a shortcut to record notes." when the key is empty (`notes_page.go:105-148`; `notes_view_state.go:112-140`).
+
+Step 2 is where a finished session goes. `finish` branches: empty or a try ends, a note calls `saveNote`, everything else delivers (`internal/session/run.go:348-362`). `saveNote` writes `store.Note{ID: r.id, Text: result, CreatedAt: started, AppName: target.Name}` to the notes store (`run.go:503-510`); the store trims the text and rejects an empty note (`sqlitestore/notes.go:17-31`). `inHistory` excludes a note whose recognition succeeded, and `keepsRecording` needs an entry, so a saved note writes no History row and keeps no WAV (`run.go:577-596`). When the session ends, the shell reloads the Notes page and shows "Saved to Notes" (`session_link.go:399-401,426-427`). A failed save sets a degraded problem, so the result goes to the answer card and the "Saved to Notes" notice does not show (`run.go:356-362`; `session_link.go:402-427`).
+
+Step 3 is the failure and cancel path. `inHistory` keeps the entry when the status is not Done or recognition failed, and `keepsRecording` keeps the WAV when recognition failed or the user cancelled (`run.go:577-596`). `keep` then writes that history entry and its WAV (`run.go:513-575`), and the History row's Retry action calls `manager.Retry` on that entry (`session_link.go:416-418`; `history_retry.go:27-59`). Retry runs a `historyRetry` session that owns the history entry (`run.go:72-74`); the note writer only runs for `req.Note`, so Retry updates the history row and never the notes table. Clearing History runs `DELETE FROM history` and returns the audio names (`sqlitestore/history.go:216-230`); notes live in their own `notes` table (`sqlitestore/notes.go`), so clearing History keeps them.
+
+Step 4 is the page. `List` orders `created_at DESC, id DESC` (`sqlitestore/notes.go:34-43`), and the view state turns each note into text, `TimeAgoFor` and the source app name, with Copy, Edit and Delete labels (`notes_view_state.go:95-110`). `noteRow` draws the text, the time and app, and the three buttons; Edit opens a 2–8 line text area with Save and Cancel (`notes_page.go:57-103`). `saveNoteEdit` reuses the stored note, changes only its text, and writes it back, so the time and app stay (`notes_controller.go:115-142`); Delete removes the row through the same notes store (`notes_controller.go:144-163`). The empty state says "No notes yet" and how to record (`notes_page.go:45-47`; `notes_view_state.go:128-140`).
+
+Constructed: the three notes, the sentence `buy oat milk`, the edit `buy oat milk soon`, and the failing example. Real: the default right-⌘ single tap and conflict rule, the note session, the save branch, no History row or recording on success, the failure entry with its recording, the Retry path, the order, the four row fields, and Copy/Edit/Delete.
+
+Source revision: `sglang-omni origin/main@bfa16b7a76`. No real microphone, model or app was run.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+这篇附录跟笔记快捷键、笔记会话和笔记页走，来源是 `Voxt/notes_page.go`、`Voxt/notes_controller.go`、`Voxt/notes_view_state.go`、`Voxt/session_hotkeys.go`、`Voxt/internal/session/run.go`、`Voxt/internal/store/sqlitestore/notes.go`、`Voxt/internal/settings/settings.go`，以及 `Voxt/docs/behavior.md` §5.33 的行为说明。
+
+第 1 步是快捷键。`Features.Note` 是一个 `Hotkey`，有 `Keys`，触发方式固定为单按：`DefaultNote = "RightCommand"`、`Trigger: TriggerTap`（`settings.go:396-398、416`）。没有 note 键的旧设置读出来就是这个默认值；`migrateNoteKeys` 在旧设置里别的快捷键已经单按右 ⌘ 时把它留空（`settings.go:545-560`）。当前文档里的冲突只由 `hotkey.Check` 报出来。`Route` 里，Idle 或 Composing 时单按会开始这个功能的会话；Recording 时按键变成普通的停止，打开「严格快捷键」时只有正在录音那个功能自己的键才行（`internal/hotkey/route.go:58-84、125-145`）。快捷键处理器把笔记开始变成 `StartRequest{Kind: KindTranscribe, Note: true}`；笔记永远不算「试一试」（`session_hotkeys.go:202-214`）。笔记页的快捷键行有预设、关、自定义；键为空时写「去设置一个快捷键」（`notes_page.go:105-148`；`notes_view_state.go:112-140`）。
+
+第 2 步是结束的会话去哪里。`finish` 分三支：空的或「试一试」结束，笔记调用 `saveNote`，其余交付（`internal/session/run.go:348-362`）。`saveNote` 把 `store.Note{ID: r.id, Text: result, CreatedAt: 开始时间, AppName: target.Name}` 写进笔记表（`run.go:503-510`）；存储会去掉首尾空白，空笔记不存（`sqlitestore/notes.go:17-31`）。`inHistory` 排除识别成功、状态是 Done 的笔记，`keepsRecording` 又要求先有历史记录，所以存好的笔记不写历史、也不留 WAV（`run.go:577-596`）。会话结束时 shell 重新读笔记页并提示「已存到笔记」（`session_link.go:399-401、426-427`）。保存失败会变成一个降级的问题，结果放进答案卡，也不显示「已存到笔记」（`run.go:356-362`；`session_link.go:402-427`）。
+
+第 3 步是失败和取消那条路。状态不是 Done、或识别失败时，`inHistory` 保留历史记录；识别失败或用户取消时，`keepsRecording` 保留 WAV（`run.go:577-596`）。`keep` 随后写下那条历史记录和录音（`run.go:513-575`），历史行上的重试会对这条记录调用 `manager.Retry`（`session_link.go:416-418`；`history_retry.go:27-59`）。重试跑的是一个拥有历史记录的 `historyRetry` 会话（`run.go:72-74`）；写笔记只在 `req.Note` 时发生，所以重试改的是历史，永远不碰笔记表。清空历史执行 `DELETE FROM history` 并返回录音名（`sqlitestore/history.go:216-230`）；笔记在自己的 `notes` 表里（`sqlitestore/notes.go`），所以清空历史会留下笔记。
+
+第 4 步是页面。`List` 按 `created_at DESC, id DESC` 排序（`sqlitestore/notes.go:34-43`）；视图状态把每条笔记变成正文、`TimeAgoFor` 和来源 App 名，并带上复制、编辑、删除的标签（`notes_view_state.go:95-110`）。`noteRow` 画正文、时间和 App，以及三个按钮；编辑打开一个 2 到 8 行的文本框，带保存和取消（`notes_page.go:57-103`）。`saveNoteEdit` 复用存下的笔记，只改正文再写回，所以时间和 App 不变（`notes_controller.go:115-142`）；删除通过同一个笔记表移除这一行（`notes_controller.go:144-163`）。空列表写「还没有笔记」以及怎么录（`notes_page.go:45-47`；`notes_view_state.go:128-140`）。
+
+构造：三条笔记、`buy oat milk` 这句、改成 `buy oat milk soon`，以及失败那个例子。真实：默认单按右 ⌘ 和冲突规则、笔记会话、保存那一支、成功时不写历史也不留录音、失败记录带录音、重试那条路、排序、一行的四个字段，以及复制／编辑／删除。
+
+本章源码版本：`sglang-omni origin/main@bfa16b7a76`。没有真的开麦、跑模型或启动 app。
+
+</details>

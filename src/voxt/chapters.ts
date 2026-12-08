@@ -55,6 +55,7 @@ export const voxtChapters: Chapter[] = [
   { part: 'after', slug: 'thinking-level', title: 'The thinking level while it works', hook: 'The pill names the thinking level; a one-off pick stops the request and asks again.', titleZh: '整理时换一档思考强度', hookZh: '浮窗写出设置里的思考强度；临时选一档，会停掉这次请求、换个强度重问。', ready: false },
   { part: 'after', slug: 'app-notices', title: 'The notices inside the app', hook: 'One card at the foot of the sidebar says what happened, how serious it is and a button that fixes it; the Settings dot opens the same stack.', titleZh: '应用里的通知', hookZh: '侧边栏底部一张卡说清出了什么事、有多要紧、一个能处理的按钮；设置上的点打开同一叠卡。', ready: false },
   { part: 'after', slug: 'update-checks', title: 'Telling you a newer Voxt is out', hook: 'A build with no update feed cannot install; once a day and when you ask, it reads GitHub releases and says whether a newer Voxt exists.', titleZh: '告诉你有了新版本', hookZh: '没有更新源的版本装不了自己；它每天一次、也在你点的时候读 GitHub 的 Release，告诉你有没有更新的 Voxt。', ready: false },
+  { part: 'after', slug: 'notes', title: 'Saving words as a note', hook: 'One key records a note instead of typing it; the Notes page keeps it outside History.', titleZh: '把话存成笔记', hookZh: '单按一个键录一条笔记，不插到光标处；笔记页把它单独留着，不进历史。', ready: false },
 ];
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');

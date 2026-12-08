@@ -12355,3 +12355,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **非空硬门（临时 `ready:true` 后复原；SHA 来自最终内容双跑）**：build **116 页**；transcript 6 步、双跑同 SHA `71e6c7ff7118f98bf2b66cc9e20d393e289d7d64579ff14fc7dd6f56efcaf0f6`、zero-diff；mobile 360／390／430 无断裂；readability 6/6 步 0 问题；deep-check ok；zh-check all clear；step5 审计 33/33；机制矩阵 144/144（M6/S0/F0/X0）；drawer 384/384。
 - **Finding**：修复 0、关闭 0、新增 0。未改 `.bot/memory`；未返工 Ch.35～42。
 - **提交**：本次提交含 component、双语 deep、MDX、transcript、三个审计脚本与本报告。
+
+---
+
+## lane d · 2026-12-08 10:45 · 新附录 Ch.44 `notes`：按一个键把话存成笔记
+
+- **选单元**：重读 direction lane d。开放账簿里能对到 `origin/tutorials` 已推修复的项（Voxt-115、99、13、04、79、31、34、38、39、40、57、58、60、63、64、66、68–73、80–88 等）逐一抽查当前组件／deep，均已含对应修复（例如 9/7 的 `heard`、9/9 的失败分支、24/4 的时间跳、16/5 的 `LogText` 例外、17/2 的候选扫描、20/2 的快照 5/5）。Ch.3 Step 2、Ch.4、Ch.10 Step 1／9／10、Ch.11、Ch.12 Step 3、Ch.19 Step 1、Ch.29、Ch.33、Ch.35～43 按 direction 避开；Ch.25／27／28 另按 review 的旧授权限制不续写。没有可新修、且不在避让清单里的开放 P0／P1，于是按 SOUL 的「再下一章」续本书：新增附录 Ch.44 `notes`，不改 Ch.35～43。
+- **章节内容**：`notes`（`after` 部分，`ready:false`，4 步）。第 1 步：单按右 ⌘ 开始一个带 `note: true` 的普通听写会话，同麦克风同整理；旧设置里右 ⌘ 已被别的快捷键单按占用时，升级后笔记键为空，笔记页提示去设一个。第 2 步：同一句话，听写打进光标，笔记写成 `notes` 表一行（`id`／`text`／`created_at`／`app_name`），存好的笔记不写历史、不留录音，浮窗提示「已存到笔记」。第 3 步：失败或取消时笔记不存，变成一条带录音的历史，Retry 只改那条历史；清空历史不删笔记。第 4 步：笔记页从新到旧，带时间与来源 App，复制／原地编辑（写回同一条，时间和 App 不变）／删除。事实来源 `Voxt/notes_page.go`、`notes_controller.go`、`notes_view_state.go`、`session_hotkeys.go`、`internal/session/run.go`、`internal/store/sqlitestore/notes.go`、`internal/settings/settings.go`、`internal/hotkey/route.go`、`session_link.go`、`history_retry.go`、`docs/behavior.md` §5.33；pinned `sglang-omni origin/main@bfa16b7a76`。不展开 1.x 的标题／状态／优先级／Obsidian 导出。
+- **新增／修改文件**：新增 `src/components/voxt/Notes.svelte`、`src/pages/voxt/ch/notes.mdx`、`src/deep/voxt-notes.{en,zh}.md`、`transcript/voxt/notes.md`；改 `src/voxt/chapters.ts`（roster 追加 Ch.44）、`docs/plan-voxt.md`（第 44 行）、`transcript/README.md`（只加 Ch.44 一行，生成器 churn 已还原）。第 1 本受保护英文、其他书、`.bot/memory/` 未动。本机 `node_modules` 原为指向协调 checkout 的符号链接，按既有做法删除链接并 `npm ci` 本地安装，未在协调 checkout 运行或写文件。
+- **硬门**（临时把 Ch.44 `ready:true` 跑 `ONLY=44`，跑完改回 `false`）：`npm run build` **117 页**；`BOOK=voxt ONLY=44 npm run transcript` **4 steps** 无 layout flag；`BOOK=voxt ONLY=44 npm run mobile` **360／390／430 无 layout breaks**；`BOOK=voxt ONLY=44 npm run readability` **4 步 0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 44` ok（4 步，双语 deep 接线）；`BOOK=voxt ONLY=44 node scripts/zh-check.mjs` `4 steps` + `all clear`；`BOOK=voxt ONLY=44 STEP=1..4 LANG=zh npm run mobile` 四次均无断裂；`git diff --check` 通过。
+- **视觉边界**：本模型无图像输入、未目检 PNG。截图只作旁证：桌面 `.bot/out/voxt-notes/d1..d4.png`，手机 `.bot/out/voxt-notes/s1..s4.png`。R1 小学生复述、R3 术语比喻、R5 数字感受、R6 动画观感、EVAL #4／#5 与真正的儿童冷读仍 **unrun**；`ready:false` 保持，不声称视觉通过。
+- **Finding**：修复 **0**、关闭 **0**、新增 **0**。既有 finding 不自行关闭，不重复返工已推后续。
+- **提交与推送**：`[d] Add the appendix on what a note saves`，推 `origin/tutorials`。dev server 已停，无 PPID-1 headless Chrome。
+- **下一单元**：先重读 direction；若无新放开的、无已推修复的 Voxt P0／P1，继续按「下一章」续本书，不重复 Ch.35～43 的已推未审后续。
