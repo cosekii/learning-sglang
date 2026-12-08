@@ -21,6 +21,8 @@ Step 2 follows `areal/utils/functional/functional.py:175-220` and `areal/api/cli
 
 Step 3 follows `areal/utils/functional/functional.py:192-208` and `areal/api/cli_args.py:555-562`. With `eps_clip=0.2`, ratio 1.50 becomes 1.20. Advantage +2 selects the clipped loss −2.40 over −3.00; advantage −2 selects the raw loss +3.00 over +2.40. The signed rule is the one introduced in Ch. 8 Step 4. No behavior weight is applied yet.
 
+Step 4 follows `areal/utils/functional/functional.py:209-220` and `areal/api/cli_args.py:636-640`. The default cap is unset, so A and B contribute −4.80 and −1.00 for a mean of −2.90. Optional cap 1.50 masks A's behavior weight but not B's. The numerator becomes −1.00 while the original valid-token denominator stays 2, giving −0.50.
+
 </details>
 
 <details class="i18n-zh">
@@ -33,5 +35,7 @@ Step 3 follows `areal/utils/functional/functional.py:192-208` and `areal/api/cli
 第 2 步依据 `areal/utils/functional/functional.py:175-220` 和 `areal/api/cli_args.py:642-647`。behavior 权重为 `0.50/0.25=2.00`，current-policy 比率为 `0.75/0.50=1.50`。实现先计算 log-probability 差，再取 `exp`。默认 `importance_sampling_level="token"`，逐 token 保留这些比率。
 
 第 3 步依据 `areal/utils/functional/functional.py:192-208` 和 `areal/api/cli_args.py:555-562`。`eps_clip=0.2` 把比率 1.50 裁为 1.20。advantage 为 +2 时，裁剪后的 loss −2.40 大于 −3.00；advantage 为 −2 时，原始 loss +3.00 大于 +2.40。这里沿用第 8 章第 4 步的正负规则，还没有乘 behavior weight。
+
+第 4 步依据 `areal/utils/functional/functional.py:209-220` 和 `areal/api/cli_args.py:636-640`。默认不设置上限，A、B 分别贡献 −4.80 和 −1.00，mean 为 −2.90。可选上限 1.50 屏蔽 A 的 behavior weight，保留 B。分子变为 −1.00，原 valid-token 分母仍为 2，因此结果为 −0.50。
 
 </details>

@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_NEGATIVE, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
+  import { OFF_POLICY_BEHAVIOR_CAP, OFF_POLICY_CAPPED_MEAN, OFF_POLICY_DEFAULT_MEAN, OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_NEGATIVE, OFF_POLICY_SECOND, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -65,6 +65,24 @@
     L('the raw candidate wins', '选择未裁剪的候选值'),
   ]);
 
+  const defaultCap = card('default-cap', L('DEFAULT · cap = None', '默认 · cap = None'), 'blue', [
+    L(`A: loss ${first.policyLoss.toFixed(2)} × w ${first.behaviorWeight.toFixed(2)}`, `A：loss ${first.policyLoss.toFixed(2)} × w ${first.behaviorWeight.toFixed(2)}`),
+    L(`A final = ${(first.policyLoss * first.behaviorWeight).toFixed(2)}`, `A 最终 = ${(first.policyLoss * first.behaviorWeight).toFixed(2)}`),
+    L(`B: loss ${OFF_POLICY_SECOND.policyLoss.toFixed(2)} × w ${OFF_POLICY_SECOND.behaviorWeight.toFixed(2)}`, `B：loss ${OFF_POLICY_SECOND.policyLoss.toFixed(2)} × w ${OFF_POLICY_SECOND.behaviorWeight.toFixed(2)}`),
+    L(`B final = ${OFF_POLICY_SECOND.policyLoss.toFixed(2)}`, `B 最终 = ${OFF_POLICY_SECOND.policyLoss.toFixed(2)}`),
+    L(`mean = (−4.80 − 1.00) ÷ 2 = ${OFF_POLICY_DEFAULT_MEAN.toFixed(2)}`, `mean = (−4.80 − 1.00) ÷ 2 = ${OFF_POLICY_DEFAULT_MEAN.toFixed(2)}`),
+  ]);
+  const optionalCap = card('optional-cap', L(`OPTIONAL · cap = ${OFF_POLICY_BEHAVIOR_CAP.toFixed(2)}`, `可选 · cap = ${OFF_POLICY_BEHAVIOR_CAP.toFixed(2)}`), 'red', [
+    L(`A: w ${first.behaviorWeight.toFixed(2)} > ${OFF_POLICY_BEHAVIOR_CAP.toFixed(2)} → masked`, `A：w ${first.behaviorWeight.toFixed(2)} > ${OFF_POLICY_BEHAVIOR_CAP.toFixed(2)} → 被屏蔽`),
+    L('A final = −2.40 × 0 = 0.00', 'A 最终 = −2.40 × 0 = 0.00'),
+    L('B: w 1.00 ≤ 1.50 → kept', 'B：w 1.00 ≤ 1.50 → 保留'),
+    L('B final = −1.00 × 1 = −1.00', 'B 最终 = −1.00 × 1 = −1.00'),
+    L(`mean = (0.00 − 1.00) ÷ 2 = ${OFF_POLICY_CAPPED_MEAN.toFixed(2)}`, `mean = (0.00 − 1.00) ÷ 2 = ${OFF_POLICY_CAPPED_MEAN.toFixed(2)}`),
+    L('denominator = original valid tokens = 2', '分母 = 原来的 valid token 数 = 2'),
+  ]);
+  const defaultCapDone = { ...defaultCap, chips: ['valid = 2'] };
+  const optionalCapDone = { ...optionalCap, chips: ['valid = 2'] };
+
   const steps: StepSpec[] = [{
     caption: 'Ch. 36 trains a v0 token at v2. Three policy versions score it differently.',
     captionZh: '第 36 章用 v2 训练 v0 生成的 token。三个权重版本给出不同分数。',
@@ -104,6 +122,19 @@
       { action: L('Clamp 1.50 to the upper bound 1.20.', '把 1.50 裁到上界 1.20。'), cards: [] },
       { action: L('With A = +2, clipping gives the larger loss.', 'A = +2 时，裁剪后的 loss 更大。'), cards: [positiveLoss] },
       { action: L('With A = −2, the raw loss stays larger.', 'A = −2 时，未裁剪的 loss 更大。'), cards: [positiveLoss, negativeLoss], note: L('At r = 1, both candidates are equal and clipping changes nothing.', 'r = 1 时两个候选值相等，裁剪不改变结果。') },
+    ],
+  }, {
+    caption: "Default keeps both. A 1.5 cap zeroes A's weight, but the denominator stays two.",
+    captionZh: '默认保留两者。1.5 上限把 A 的权重清零，分母仍为 2。',
+    title: 'A behavior cap filters the numerator', titleZh: 'behavior 上限只过滤分子',
+    mobileTitle: 'Cap A · denominator stays 2', mobileTitleZh: '屏蔽 A · 分母仍为 2',
+    subtitle: L('same tokens A and B · original valid mask [1, 1]', '同一对 token A、B · 原 valid mask [1, 1]'),
+    footnote: L('default cap=None against optional cap=1.50 · no dual clip', '默认 cap=None 对照可选 cap=1.50 · 不用 dual clip'),
+    kind: 'compare', desktopH: 500, phoneH: 680, cardH: 310, phoneCardH: 250,
+    frames: [
+      { action: L('Default cap=None applies both behavior weights.', '默认 cap=None，两份 behavior weight 都生效。'), cards: [defaultCap] },
+      { action: L('Cap 1.5 masks A but keeps B.', '上限 1.5 屏蔽 A，但保留 B。'), cards: [defaultCap, optionalCap] },
+      { action: L('The cap changes the numerator, not valid = 2.', '上限只改变分子，不改变 valid = 2。'), cards: [defaultCapDone, optionalCapDone], note: L('This cap is optional; the shipped default leaves it unset.', '这个上限是可选项；出厂默认不设置。') },
     ],
   }];
 

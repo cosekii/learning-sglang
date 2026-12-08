@@ -98,3 +98,39 @@ $A=+2$ 时，$\ell_1=-2\times1.50=-3.00$，$\ell_2=-2\times1.20=-2.40$，所以 
 下一步把选出的 loss 乘上 behavior weight，并在同一对 token 上比较默认不过滤和可选 1.5 上限两条路径。
 
 来源：`areal/utils/functional/functional.py:192-208`；`areal/api/cli_args.py:555-562`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。本章不使用更高的非对称裁剪或 dual clip。
+
+## 第 4 步 · behavior 上限只过滤分子
+
+**一句话。** 默认保留两份 behavior-weighted token；可选 1.5 上限把 A 的贡献清零，却不把 A 从原 valid-token 分母中删掉。
+
+### 图上是什么
+
+- token A 沿用第 3 步选出的 policy loss $-2.40$ 和第 2 步的 behavior weight $w_A=2.00$。token B 的 policy loss 为 $-1.00$，behavior weight 为 $w_B=1.00$。
+- 默认面板为 `behav_imp_weight_cap=None`。A 贡献 $-2.40\times2.00=-4.80$，B 贡献 $-1.00$，mean 为 $-2.90$。
+- 可选面板把上限设为 1.50。A 超过上限，所以 behavior weight 变为 0；B 仍为 1。
+- 两张末相卡都写着 `valid = 2`。上限改变的是 `behav_mask`，不是分母使用的原始 `loss_mask`。
+
+### 公式与符号
+
+$$k_i=\mathbb{1}[w_i\le cap]\quad\text{cap 为 None 时 }k_i=1$$
+$$L=\frac{\sum_i m_i\,\ell_i\,w_i\,k_i}{\max(\sum_i m_i,1)}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $\ell_i$ | token $i$ 选出的 policy loss | 第 3 步；B 使用 $r=1,A=1$ |
+| $w_i$ | token $i$ 的 behavior importance weight | 第 2 步；B 为 $0.40/0.40=1$ |
+| $k_i$ | 可选 behavior 上限过滤器 | `behav_imp_weight <= behav_imp_weight_cap` |
+| $m_i$ | 原始 valid-token mask，这里是 $[1,1]$ | `loss_mask`，与 behavior 上限无关 |
+| $L$ | 按原始 valid token 数求平均的 actor loss | 最终求和除以 `loss_mask_count` |
+
+### 代入图上的数
+
+不设上限时，$L=(-4.80-1.00)/2=-2.90$。上限为 1.50 时，A 的贡献变为 $-2.40\times0=0$，所以 $L=(0-1.00)/2=-0.50$。分母仍是 2，不会因 A 被过滤而变成 1。
+
+若原始 mask 全为空，分子为 0，实现中的分母回退为 1，结果为 0。这个边界例没有画出。
+
+### 接下来
+
+下一步换一对 behavior weight 都为 1 的新 token，单独比较默认逐 token 比率和可选 sequence-level 几何平均。
+
+来源：`areal/utils/functional/functional.py:209-220`；`areal/api/cli_args.py:636-640`；`areal/tests/test_functional.py:503-533`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。

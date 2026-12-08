@@ -98,3 +98,39 @@ For $A=+2$, $\ell_1=-2\times1.50=-3.00$ and $\ell_2=-2\times1.20=-2.40$, so $\el
 The next step multiplies these selected losses by the behavior weight. It compares the default uncapped path with an optional 1.5 cap on the same two tokens.
 
 Sources: `areal/utils/functional/functional.py:192-208`; `areal/api/cli_args.py:555-562`. Both are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`. No higher asymmetric clip or dual clip is used in this chapter.
+
+## Step 4 · A behavior cap filters the numerator
+
+**One sentence.** The default keeps both behavior-weighted tokens, while an optional 1.5 cap zeroes A's contribution without removing A from the original valid-token denominator.
+
+### On the stage
+
+- Token A reuses Step 3's selected policy loss $-2.40$ and Step 2's behavior weight $w_A=2.00$. Token B has policy loss $-1.00$ and behavior weight $w_B=1.00$.
+- The default panel has `behav_imp_weight_cap=None`. A contributes $-2.40\times2.00=-4.80$ and B contributes $-1.00$, giving mean $-2.90$.
+- The optional panel sets the cap to 1.50. A exceeds it, so A's behavior weight becomes zero. B remains at one.
+- Both final cards show `valid = 2`. The cap changes `behav_mask`, not the original `loss_mask` used for the denominator.
+
+### Formula and symbols
+
+$$k_i=\mathbb{1}[w_i\le cap]\quad\text{or }1\text{ when cap is None}$$
+$$L=\frac{\sum_i m_i\,\ell_i\,w_i\,k_i}{\max(\sum_i m_i,1)}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $\ell_i$ | Selected policy loss for token $i$ | Step 3; B uses $r=1,A=1$ |
+| $w_i$ | Behavior importance weight for token $i$ | Step 2; B has $0.40/0.40=1$ |
+| $k_i$ | Optional behavior-cap filter | `behav_imp_weight <= behav_imp_weight_cap` |
+| $m_i$ | Original valid-token mask, $[1,1]$ here | `loss_mask`; independent of the behavior cap |
+| $L$ | Mean actor loss over original valid tokens | Final sum divided by `loss_mask_count` |
+
+### The numbers on the stage
+
+With no cap, $L=(-4.80-1.00)/2=-2.90$. With cap 1.50, A's contribution becomes $-2.40\times0=0$, so $L=(0-1.00)/2=-0.50$. The denominator remains 2; it does not become 1 after A is filtered.
+
+An empty original mask makes the numerator zero and the implementation's denominator fallback 1, so the result is 0. This edge case is not drawn.
+
+### Next
+
+The next step uses a new pair with behavior weights fixed to one. It isolates the default per-token ratios from the optional sequence-level geometric mean.
+
+Sources: `areal/utils/functional/functional.py:209-220`; `areal/api/cli_args.py:636-640`; `areal/tests/test_functional.py:503-533`. All are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`.
