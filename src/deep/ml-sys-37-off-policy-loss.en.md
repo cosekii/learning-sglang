@@ -30,3 +30,37 @@ The current policy assigns three times the behavior policy's probability: $0.75\
 The next step separates the behavior correction $p_{prox}/p_{behave}$ from the current-policy ratio $p_\theta/p_{prox}$. Neither ratio is a loss by itself.
 
 Sources: `areal/engine/ppo/actor.py:75-100`; `areal/utils/functional/functional.py:159-165`; `areal/experimental/trainer/rl.py:236-263`. All are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`. The probabilities are constructed, not logged values.
+
+## Step 2 · Two ratios answer two questions
+
+**One sentence.** The behavior correction compares v1 with the weights that produced the sample; the current-policy ratio compares v2 with v1.
+
+### On the stage
+
+- The orange panel computes the behavior weight $w$. It compares the previous trainer's probability with the rollout probability for the same `x`.
+- The blue panel computes the current-policy ratio $r$. It compares the training forward probability with the previous trainer's probability.
+- Both panels use division of probabilities. In the implementation, subtraction of log probabilities followed by `exp` gives the same ratios.
+- The final chips keep $w=2.00$ and $r=1.50$ separate. The note names the default `importance_sampling_level="token"`, so each token has its own $r$.
+
+### Formula and symbols
+
+$$w=\exp(\log p_{prox}-\log p_{behave})=\frac{p_{prox}}{p_{behave}}$$
+$$r=\exp(\log p_\theta-\log p_{prox})=\frac{p_\theta}{p_{prox}}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $w$ | Behavior importance weight applied later to policy loss | `behav_imp_weight` |
+| $r$ | Current-policy importance ratio, computed per token by default | `importance_weight` |
+| $p_{behave}$ | Rollout probability, 0.25 | Step 1's v0 card |
+| $p_{prox}$ | Previous-trainer probability, 0.50 | Step 1's v1 card |
+| $p_\theta$ | Current-training probability, 0.75 | Step 1's v2 card |
+
+### The numbers on the stage
+
+The behavior correction is $w=0.50\div0.25=2.00$. The current-policy ratio is $r=0.75\div0.50=1.50$. If current and proximal probabilities were equal, $r=1$ would mean no change. Neither result includes an advantage or a loss yet.
+
+### Next
+
+The next step clamps $r=1.50$ to the configured range $[0.80,1.20]$, then reuses Ch. 8 Step 4's signed-advantage rule to select the larger policy-loss candidate.
+
+Sources: `areal/utils/functional/functional.py:175-220`; `areal/api/cli_args.py:642-647`. Both are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`.

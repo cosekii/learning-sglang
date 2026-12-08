@@ -37,6 +37,21 @@
     L(`3 × behavior probability (${first.currentProb / first.behaviorProb} × ${first.behaviorProb})`, `behavior 概率的 3 倍（${first.currentProb / first.behaviorProb} × ${first.behaviorProb}）`),
   ], ['x']);
 
+  const behaviorRatio = card('behavior-ratio', L('behavior correction · v1 ÷ v0', 'behavior 修正 · v1 ÷ v0'), 'orange', [
+    L('where did this sample come from?', '样本来自哪版权重？'),
+    L('w = p_prox(x) ÷ p_behave(x)', 'w = p_prox(x) ÷ p_behave(x)'),
+    L(`w = ${first.proximalProb.toFixed(2)} ÷ ${first.behaviorProb.toFixed(2)} = ${first.behaviorWeight.toFixed(2)}`, `w = ${first.proximalProb.toFixed(2)} ÷ ${first.behaviorProb.toFixed(2)} = ${first.behaviorWeight.toFixed(2)}`),
+    L('larger w gives this token more weight', 'w 越大，这个 token 的权重越大'),
+  ], ['x']);
+  const policyRatio = card('policy-ratio', L('current-policy ratio · v2 ÷ v1', 'current-policy 比率 · v2 ÷ v1'), 'blue', [
+    L('how much did the score change?', '分数相对参照变了多少？'),
+    L('r = p_theta(x) ÷ p_prox(x)', 'r = p_theta(x) ÷ p_prox(x)'),
+    L(`r = ${first.currentProb.toFixed(2)} ÷ ${first.proximalProb.toFixed(2)} = ${first.ratio.toFixed(2)}`, `r = ${first.currentProb.toFixed(2)} ÷ ${first.proximalProb.toFixed(2)} = ${first.ratio.toFixed(2)}`),
+    L('r = 1 would mean no change', 'r = 1 表示分数没有变化'),
+  ], ['x']);
+  const behaviorRatioDone = { ...behaviorRatio, chips: [`w = ${first.behaviorWeight.toFixed(2)}`, 'x'] };
+  const policyRatioDone = { ...policyRatio, chips: [`r = ${first.ratio.toFixed(2)}`, 'x'] };
+
   const steps: StepSpec[] = [{
     caption: 'Ch. 36 trains a v0 token at v2. Three policy versions score it differently.',
     captionZh: '第 36 章用 v2 训练 v0 生成的 token。三个权重版本给出不同分数。',
@@ -49,6 +64,19 @@
       { action: L('v0 behavior generated token x with probability 0.25.', 'v0 behavior 以 0.25 的概率生成 token x。'), cards: [v0] },
       { action: L('v1 is the previous trainer weights: the loss’s reference.', 'v1 是上一版训练权重，也是 loss 的参照。'), cards: [v0, v1] },
       { action: L('v2 scores the same token during training.', 'v2 在训练时给同一个 token 打分。'), cards: [v0, v1, v2], note: L('The token and its reward stay fixed; only the scoring weights differ.', 'token 和 reward 不变，只有打分权重不同。') },
+    ],
+  }, {
+    caption: 'Two ratios compare the same token under different weights. Neither ratio is a loss yet.',
+    captionZh: '两组比率比较同一 token 在不同权重下的分数。它们还不是 loss。',
+    title: 'Two ratios answer two questions', titleZh: '两组比率回答两个问题',
+    mobileTitle: 'w = 2.00 · r = 1.50', mobileTitleZh: 'w = 2.00 · r = 1.50',
+    subtitle: L('importance ratio = one policy’s probability ÷ another’s', 'importance ratio = 一版权重的概率 ÷ 另一版的概率'),
+    footnote: L('default token mode · both probabilities come from Step 1', '默认 token 模式 · 两个概率都来自第 1 步'),
+    kind: 'compare', desktopH: 480, phoneH: 590, cardH: 290, phoneCardH: 200,
+    frames: [
+      { action: L('First compare v1 with the v0 weights that produced x.', '先把 v1 与生成 x 的 v0 权重相比。'), cards: [behaviorRatio] },
+      { action: L('Then compare v2 with the v1 reference.', '再把 v2 与 v1 参照权重相比。'), cards: [behaviorRatio, policyRatio] },
+      { action: L('Name the outputs w and r; keep them separate.', '把两个结果记为 w 和 r，不要混用。'), cards: [behaviorRatioDone, policyRatioDone], note: L('Default importance_sampling_level=token: every token gets its own r.', '默认 importance_sampling_level=token：每个 token 各自计算 r。') },
     ],
   }];
 

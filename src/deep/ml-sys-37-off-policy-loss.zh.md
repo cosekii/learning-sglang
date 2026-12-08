@@ -30,3 +30,37 @@ current 给的概率是 behavior 的 3 倍：$0.75\div0.25=3$。这只是开场�
 下一步分开 behavior 修正 $p_{prox}/p_{behave}$ 和 current-policy 比率 $p_\theta/p_{prox}$。单独一个比率还不是 loss。
 
 来源：`areal/engine/ppo/actor.py:75-100`；`areal/utils/functional/functional.py:159-165`；`areal/experimental/trainer/rl.py:236-263`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。概率是构造值，不是日志实测值。
+
+## 第 2 步 · 两组比率回答两个问题
+
+**一句话。** behavior 修正把 v1 与生成样本的权重相比，current-policy 比率把 v2 与 v1 相比。
+
+### 图上是什么
+
+- 橙色面板计算 behavior 权重 $w$，比较上一版训练权重与 rollout 权重对同一个 `x` 给出的概率。
+- 蓝色面板计算 current-policy 比率 $r$，比较训练前向与上一版训练权重给出的概率。
+- 两个面板都直接除概率。实现中先减 log probability，再取 `exp`，得到相同比率。
+- 末相胶囊把 $w=2.00$ 和 $r=1.50$ 分开。脚注标出默认 `importance_sampling_level="token"`，所以每个 token 各自计算 $r$。
+
+### 公式与符号
+
+$$w=\exp(\log p_{prox}-\log p_{behave})=\frac{p_{prox}}{p_{behave}}$$
+$$r=\exp(\log p_\theta-\log p_{prox})=\frac{p_\theta}{p_{prox}}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $w$ | 之后乘到 policy loss 上的 behavior importance weight | `behav_imp_weight` |
+| $r$ | current-policy importance ratio，默认逐 token 计算 | `importance_weight` |
+| $p_{behave}$ | rollout 概率 0.25 | 第 1 步 v0 卡 |
+| $p_{prox}$ | 上一版训练概率 0.50 | 第 1 步 v1 卡 |
+| $p_\theta$ | 当前训练概率 0.75 | 第 1 步 v2 卡 |
+
+### 代入图上的数
+
+behavior 修正为 $w=0.50\div0.25=2.00$，current-policy 比率为 $r=0.75\div0.50=1.50$。若 current 与 proximal 概率相同，$r=1$ 表示没有变化。这两个结果还没有包含 advantage 或 loss。
+
+### 接下来
+
+下一步把 $r=1.50$ 裁到配置范围 $[0.80,1.20]$，再沿用第 8 章第 4 步的正负 advantage 规则，选择较大的 policy-loss 候选值。
+
+来源：`areal/utils/functional/functional.py:175-220`；`areal/api/cli_args.py:642-647`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。
