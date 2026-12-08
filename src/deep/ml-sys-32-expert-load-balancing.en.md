@@ -35,7 +35,7 @@ Chapter 29 Steps 2–6 showed tokens travelling to experts and back. Chapter 31 
 
 Step 2 groups the twelve experts and packs whole groups onto two nodes before choosing any copies.
 
-Sources: `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`, `README.md:35-60`; zero-to-sglang Part III Chapter 4 §4.3 for the waiting caused by uneven expert loads.
+Sources: `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`, `README.md:35-60`; [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §4.3 for the waiting caused by uneven expert loads.
 
 ## Step 2 · Pack whole groups before making copies
 

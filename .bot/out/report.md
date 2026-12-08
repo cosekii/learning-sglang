@@ -1,3 +1,93 @@
+## 2026-12-08 06:27 PST · lane k2 · ML Systems Ch.32 Step 1 双语 deep 补「横向扩展」链接
+
+- **范围**：按本轮明确指定只做 **ML 32 Step 1**，不碰 ML 35 Step 4、其他章或其他书。开始 HEAD＝`origin/tutorials`＝`c8e7235d`，工作树干净；修复 review finding **0**、关闭 finding **0**，不改 `.bot/memory/`。
+- **最小修改**：英中 Step 1 的 zero-to-sglang 来源名各改成「Scaling Out／横向扩展」在线链接，保留 §4.3、EPLB pinned commit、`README.md:35-60` 和负载不均导致等待的说明。两个 URL 均返回 HTTP **200**；舞台、caption、动画、数字、MDX、评分和章节导航未改，transcript 零 diff。
+- **硬门**：`npm run build` **114 页**通过；`BOOK=ml-sys ONLY=32 npm run transcript` 连续两次 SHA-256 均为 `1eb9e6a826eaa96c6c567a771cd877485fee89cb7dc6ec56985f3d5da3342c82`，目标文件零 diff；全章 readability **5 步、0 机械问题**；deep-check **ok（5 steps）**；zh-check **all clear**；英中全章 mobile 均在 360／390／430 px **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原，未跑全站回归。
+- **drawer 证据**：真实浏览器覆盖 Step 1 × 英中 × 1440／360／390／430 px，共 **8 个 drawer 状态、`failures=[]`**。每个状态 `linkCount=1`、`linkVisible=true`，§4.3 与 EPLB pinned commit 保留，counter、`aria-expanded`、焦点进入、正文／页面／KaTeX／表格横溢及 Escape 焦点返回均通过。证据为 `.bot/out/ml32-deep-link-audit/report.json`。
+- **独立复核**：general reviewer 对最终 diff、8 个 drawer 状态和逐项映射给 **scoped GO、剩余 must-fix 0**；其对照主 ML 表确认 64 个开放 ID 与 64 行映射一致，无缺失、额外或报告／脚本不一致，未重跑 86 个 ancestor 检查，不转成协调 verdict。
+- **图像与边界**：代表图 `.bot/out/ml32-deep-link-audit/en-1440-s1.png` 与 `zh-390-s1.png` 已生成；本模型不能读取 PNG，未目检，不声称视觉或实际儿童冷读通过。未运行真实 EPLB、SGLang、模型、GPU、benchmark、CI、全站回归、辅助技术或主人最终视觉验收。
+- **环境与后续**：沿用本目录实际 `node_modules`，自起 **4855** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4855`，打开 `http://localhost:4855/learning-sglang/ml-sys/ch/32-expert-load-balancing/?step=1`，按 D 展开深入讲解。两个 deep 文件与本报告同批提交 `[k2] Link ML 32 deep dives to scaling out`，推 `origin/tutorials`。
+
+### 开放 ML finding 的已有修复提交（不重复返工）
+
+按 `review.md` 主 ML 表的唯一开放 ID 列出。旧 `- [ ]` 段保留历史，不拿来重复计数。`.bot/out/ml-open-finding-fix-map.mjs` 对下列 **64 个 ID、86 个提交引用**逐一运行 `git merge-base --is-ancestor <commit> origin/tutorials`，结果 `failures=[]`；ML-138 只有 direction 记录的旧树 dirty。此处只证明已有修复材料，不把作者提交当成协调关闭 verdict。
+
+| P0／P1 ID | 已推修复或验证提交 |
+|---|---|
+| ML-68 | `1f709401`, `79cab446` |
+| ML-69 | `c4e5e816` |
+| ML-70 | `6c8074a8`, `aad375cb` |
+| ML-71 | `1f709401`, `54b8b1c5`, `7553d83a` |
+| ML-72 | `d73cda97` |
+| ML-73 | `52f918f9` |
+| ML-74 | `b9c43baa` |
+| ML-77 | `6cbbea06`, `b1c8c935` |
+| ML-78 | `f64a4cb9`, `75e1466e` |
+| ML-79 | `dfb6a572` |
+| ML-80 | `a09c4e10` |
+| ML-103 | `7f054aab`, `f9e97917` |
+| ML-105 | `ce399cef`, `662061a9` |
+| ML-106 | `c51cc0ea` |
+| ML-108 | `2c1b6768` |
+| ML-109 | `9d6bc561` |
+| ML-110 | `148a8b63` |
+| ML-111 | `27421f63` |
+| ML-112 | `b921d8ae` |
+| ML-113 | `1723719a` |
+| ML-114 | `edc35f28` |
+| ML-115 | `a5a6bdff` |
+| ML-116 | `7d7c6a08` |
+| ML-117 | `ac6b798c` |
+| ML-118 | `b62b9395` |
+| ML-119 | `22258e80` |
+| ML-120 | `9e5e1a16`, `bb4d6647` |
+| ML-121 | `0023ea88` |
+| ML-122 | `465717c4` |
+| ML-123 | `327398b2` |
+| ML-124 | `c3444198` |
+| ML-125 | `260742c2` |
+| ML-126 | `31d61c26` |
+| ML-127 | `3569bac1` |
+| ML-132 | `daa2dc39`；另有 `ls-k2-1207-164827` 的 6 个已知 dirty 文件 |
+| ML-135 | `0fd29935` |
+| ML-136 | `f043ce70`；另有 `ls-k2-1207-195156` 的 6 个已知 Step 5 dirty 文件 |
+| ML-137 | `82636105`, `e62074a7` |
+| ML-138 | 无提交；`ls-k2-1207-212659` 有 6 个已知 Step 6 dirty 文件，避开 |
+| ML-140 | `e45bafea` |
+| ML-141 | `9279e5a7` |
+| ML-142 | `58123c8f` |
+| ML-144 | `0fd29935` |
+| ML-145 | `0fd29935` |
+
+| P2 ID | 已推修复或验证提交 |
+|---|---|
+| ML-32 | `3790b558`, `deedac72`, `d86db7de` |
+| ML-36 | `59748eee`, `54e175a2`, `615deb88`, `00e55a1a`, `17d1c416` |
+| ML-54 | `90294723`, `7c6b8b10` |
+| ML-57 | `9dd531c5` |
+| ML-58 | `c0c5f90a` |
+| ML-64 | `6e4b306e` |
+| ML-81 | `0ec53e9d` |
+| ML-82 | `4d8cb5c7` |
+| ML-83 | `f0b1e428`, `0e439ad1` |
+| ML-84 | `3b80c83e`, `0e439ad1` |
+| ML-85 | `555abd0c` |
+| ML-86 | `2588e9fd` |
+| ML-87 | `fa2c04f6` |
+| ML-88 | `be94e752` |
+| ML-89 | `28dfe9e5` |
+| ML-90 | `5d0b850a` |
+| ML-93 | `5579165e` |
+| ML-94 | `d2452cb7` |
+| ML-97 | `3a11c3d3`, `492aecd0`, `dbaf77eb` |
+| ML-107 | `c472ac69`, `d560050b`, `e2733fcc` |
+
+**本轮总结（≤5 行）**：lane k2 给 ML Systems Ch.32 Step 1 的双语 deep 补上「横向扩展」链接，保留 §4.3 和 EPLB pinned 来源；不改五步内容或评分。
+build 114 页、transcript 双跑同 SHA、readability／deep-check／zh-check／英中 mobile 全过，8 个 drawer 状态零失败；开放 finding 的逐项提交映射见上。
+代表图 `.bot/out/ml32-deep-link-audit/zh-390-s1.png`（本模型未目检），本地 `http://localhost:4855/learning-sglang/ml-sys/ch/32-expert-load-balancing/?step=1`。
+
+---
+
 ## 2026-12-08 06:13 PST · lane k2 · ML Systems Ch.31 双语 deep 补「横向扩展」链接
 
 - **范围**：按本轮指定只取 **ML 31**，不做 ML 32，不碰 ML 35 Step 4 或其他书。开始 HEAD＝`origin/tutorials`＝`d4b8e2db`，工作树干净；修复 review finding **0**、关闭 finding **0**，不改 `.bot/memory/`。

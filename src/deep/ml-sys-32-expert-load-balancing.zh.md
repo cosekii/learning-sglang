@@ -35,7 +35,7 @@ $$w_{\mathrm{ideal}}=\frac{1{,}033}{8}=129.125\approx129.1$$
 
 第 2 步先把 12 个 expert 分成四组，再把整组装到两个节点，此时尚未选择副本。
 
-出处：`deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`，`README.md:35-60`；expert 负载不均导致等待的背景见 zero-to-sglang 第 3 部分第 4 章 §4.3。
+出处：`deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`，`README.md:35-60`；expert 负载不均导致等待的背景见 [zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §4.3。
 
 ## 第 2 步 · 先装整组，再复制
 
