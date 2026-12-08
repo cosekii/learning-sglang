@@ -67,7 +67,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | ml-sys | 23 | [A batch through AgentLoopWorker](ml-sys/23-agent-loop-batch.md) | 5 |
 | ml-sys | 24 | [Fixed-base tokenization for multi-turn RL](ml-sys/24-fixed-base-tokenization.md) | 7 |
 | ml-sys | 25 | [An over-sampling rollout experiment](ml-sys/25-over-sampling-rollout.md) | 8 |
-| ml-sys | 26 | [Constraint decoding and structured outputs](ml-sys/26-constraint-decoding.md) | 7 |
+| ml-sys | 26 | [Constraint decoding and structured outputs](ml-sys/26-constraint-decoding.md) | 8 |
 | ml-sys | 27 | [DP attention and KV capacity](ml-sys/27-dp-attention.md) | 7 |
 | ml-sys | 28 | [DP attention request balancing](ml-sys/28-dp-attention-load-balancing.md) | 6 |
 | ml-sys | 29 | [The token round trip through MoE experts](ml-sys/29-expert-parallel-dispatch.md) | 6 |

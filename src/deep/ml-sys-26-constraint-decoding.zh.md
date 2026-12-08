@@ -101,24 +101,24 @@ $$\mathcal O=\{C,P,V\}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $C$ | adaptive token-mask cache | 第 4 步与 XGrammar `CompiledGrammar` |
-| $P$ | 父解析状态 | 第 5 步与当前 Earley parser state |
-| $V$ | CPU／GPU overlap | 第 6 步与 XGrammar engine integration |
+| $C$ | adaptive token-mask cache | 第 4–5 步与 XGrammar `CompiledGrammar` |
+| $P$ | 父解析状态 | 第 6 步与当前 Earley parser state |
+| $V$ | CPU／GPU overlap | 第 7 步与 XGrammar engine integration |
 | $\mathcal O$ | 本章讲的三种机制 | 图上的地图 |
 
 ### 代入图上的数
 
 | 地图位置 | 机制 | 解决的成本 | 本章步骤 |
 |---|---|---|---|
-| 1 of 3 | 缓存 | 重复的局部 token 判断 | 第 4 步 |
-| 2 of 3 | 父状态 | 依赖上下文的合法性 | 第 5 步 |
-| 3 of 3 | overlap | 独立工作的外露等待 | 第 6 步 |
+| 1 of 3 | 缓存 | 重复的局部 token 判断 | 第 4–5 步 |
+| 2 of 3 | 父状态 | 依赖上下文的合法性 | 第 6 步 |
+| 3 of 3 | overlap | 独立工作的外露等待 | 第 7 步 |
 
 这是一张机制地图，不是性能排名。有三个条目不代表任何数字提速。
 
 ### 范围
 
-文法内联、等价状态合并、动态编译、历史 persistent stack 和 speculative rollback **不在本步展开**。第 5 步会明确区分当前 Earley matcher 与旧 persistent-stack 描述。
+文法内联、等价状态合并、历史 persistent stack 和 speculative rollback **不在本步展开**。第 6 步会明确区分当前 Earley matcher 与旧 persistent-stack 描述。
 
 ### 接下来
 
@@ -160,15 +160,68 @@ $$V=A\cup R\cup U,\qquad |A|+|R|+|U|=2+4+1=7$$
 
 ### 范围
 
-舞台展示预先构建缓存的例子。动态编译可以按需构造 mask，**不在本步展开**。缓存大小、真实 tokenizer 覆盖率和提速都未测量。
+舞台展示预先构建缓存的例子，第 5 步再展示可选的按需构建路径。缓存大小、真实 tokenizer 覆盖率和提速都未测量。
 
 ### 接下来
 
-第 5 步打开 2 of 3，换用单独的括号规则，看 `)` 怎样依赖父解析历史。
+第 5 步继续讲 1 of 3：动态编译只构建一次缺失的 mask，另一个 matcher 等待这次构建。
 
 来源：`mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97` 的 `cpp/compiled_grammar_impl.h:37-47,146-162`、`cpp/grammar_compiler.cc:1263-1273,1285-1335`、`cpp/grammar_matcher.cc:371-402,1988-2005,2060-2075`。
 
-## 第 5 步 · 2 of 3：父状态决定 `)`
+## 第 5 步 · 1 of 3：缺失的 mask 只建一次
+
+**一句话。** 默认配置会对同一份缺失 mask 报错；可选的动态编译则只构建一次，让两个 matcher 复用。
+
+### 图上是什么
+
+- 第一个相位保留默认配置 `enable_dynamic_compilation = false`。两个 matcher 查询同一个空的 `bool_value` 缓存，都得到报错，没有构建 mask。
+- 下一相位只把选项改为 `true`。布局、parser state 和两个调用方不变，但缺失条目现在可以在首次使用时构建。
+- A 发布一条 pending 记录并构建 mask。B 找到同一条 pending 记录后等待，不再开始第二次构建。
+- 保存的 mask 沿用第 4 步分类：2 个 accepted、4 个 rejected、1 个 uncertain，共 7 项。
+- 红色表示默认查询报错，橙色表示启用后的构建，蓝色表示已经保存。A 先复用，B 再醒来复用同一条目。最后两个 matcher 只构建一次。
+
+### 公式与符号
+
+$$N_{build}^{false}=0,\qquad N_{build}^{true}=1,\qquad |V|=|A|+|R|+|U|=2+4+1=7$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $N_{build}^{false}$ | 默认查询报错前的构建次数 | 相位 0，没有 pending 记录 |
+| $N_{build}^{true}$ | 启用后两个调用方共享的构建次数 | pending 记录与最后的计数 |
+| $V$ | 已存 mask 中的 7 个教学词表项 | 第 4 步的 `bool_value` 构造例 |
+| $A$ | 2 个 accepted 项 | 第 4 步的 `true` 和 `false` |
+| $R$ | 4 个 rejected 项 | 第 4 步的 `tru`、`Paris`、`}` 和 `)` |
+| $U$ | 1 个 uncertain 项 | 第 4 步的 `true}` |
+
+### 代入图上的数
+
+| 相位 | matcher A | matcher B | 选项、缓存与构建次数 |
+|---|---|---|---|
+| 0 | `MISS → ERROR` | `MISS → ERROR` | 默认 `false` · 0 次构建 |
+| 1 | `MISS → BUILD` | 需要同一份 mask | 启用 `true` · pending 第 1 次构建 |
+| 2 | 构建中 | `PENDING → WAIT` | pending · 第 1 次构建 |
+| 3 | 构建中 | 等待 | 已保存 · $2+4+1=7$ |
+| 4 | 复用已存 mask | 等待 | 已保存 · 不再构建 |
+| 5 | 复用已存 mask | `WAKE → REUSE` | 已保存 · 不再构建 |
+| 6 | 复用已存 mask | 复用已存 mask | $N_{build}^{true}=1$ |
+
+默认与启用后的两次运行使用同两个调用方和同一个空缓存，只改变选项。启用后的两个调用方收到同一份已存 mask，`true}` 仍是 uncertain。
+
+### 来源边界 · 不画在图上
+
+禁用动态编译时，`GetAdaptiveTokenMask` 在 `grammar_compiler.cc:1033-1037` 要求已有条目，未命中会检查失败。启用时，同一函数在 `:1044` 转入未命中处理。第一个调用方在 `:1055-1077` 发布 `PendingMask`，后来的调用方在 `:1060-1073` 等待。构建方在 `:1097-1129` 插入 mask、把 pending 标为完成并通知等待者。编译器在 `:1263-1267` 提前返回，跳过预先构建 adaptive mask。`include/xgrammar/compiler.h:66-74` 定义该选项及默认值 `false`。
+
+### 范围
+
+舞台展示默认查询报错和一次成功的启用后构建。启用后开始构建时发生的失败及其传播、缓存键归一化、跨文法 rule-level cache 和队列耗时**不在本步展开**。舞台不声称这是 SGLang 默认值，也不声称提速。
+
+### 接下来
+
+第 6 步换用单独的括号配对规则，打开 2 of 3，说明不确定项为什么需要父状态。
+
+来源：`mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97` 的 `include/xgrammar/compiler.h:66-74`、`cpp/compiled_grammar_impl.h:157-177`、`cpp/grammar_compiler.cc:1032-1044,1055-1129,1243-1269`。
+
+## 第 6 步 · 2 of 3：父状态决定 `)`
 
 **一句话。** 只有保留的解析历史里还有未配对左括号时，右括号才合法。
 
@@ -208,11 +261,11 @@ $$\text{接受 `(`}\implies u\leftarrow u+1,\qquad \text{接受 `)`}\implies u\l
 
 ### 接下来
 
-第 6 步打开 3 of 3：在 GPU forward 旁边生成下一份 CPU mask，然后在 apply 和采样前重新会合。
+第 7 步打开 3 of 3：在 GPU forward 旁边生成下一份 CPU mask，然后在 apply 和采样前重新会合。
 
 来源：`mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97` 的 `cpp/compiled_grammar_impl.h:37-47`、`cpp/earley_parser.h:177-217,310-349`、`cpp/grammar_matcher.cc:371-402,466-478`、`tests/python/test_grammar_matcher_ebnf.py:473-484`。
 
-## 第 6 步 · 3 of 3：重叠独立工作
+## 第 7 步 · 3 of 3：重叠独立工作
 
 **一句话。** 上一个 token 被接受后，下一份文法 mask 不需要本次 GPU forward 的 logit，因此能与这次 forward 一起算。
 
@@ -252,11 +305,11 @@ $$T_{overlap}=\max(G,M)+A+S=\max(8,5)+1+1=10\ \mathrm{ms}$$
 
 ### 接下来
 
-第 7 步让 mask 时间超过 GPU forward，看看 overlap 仍留下哪段等待。
+第 8 步让 mask 时间超过 GPU forward，看看 overlap 仍留下哪段等待。
 
 来源：`mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97` 的 `docs/using_xgrammar/engine_integration.md:28-67`。
 
-## 第 7 步 · overlap 藏不住多出的时间
+## 第 8 步 · overlap 藏不住多出的时间
 
 **一句话。** CPU mask 生成比 GPU forward 更慢时，多出的 CPU 时间仍会留在 apply 开始前。
 
@@ -278,7 +331,7 @@ $$T_{exposed}=M-G=12-8=4\ \mathrm{ms},\qquad M>G$$
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $M$ | 更长的 CPU mask 生成 | 本边界例构造为 12 ms |
-| $G$ | GPU forward | 沿用第 6 步的 8 ms |
+| $G$ | GPU forward | 沿用第 7 步的 8 ms |
 | $T_{exposed}$ | GPU 结束后仍未完成的 mask 时间 | $M>G$ 时为 $M-G$ |
 | $A,S$ | apply，再采样并接受 | 仍要等待 mask 终点 |
 

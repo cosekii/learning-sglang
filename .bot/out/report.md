@@ -33,6 +33,24 @@ general reviewer 条件 GO：12/12、24/24、0 洞；build 113 页，transcript 
 
 ---
 
+## 2026-12-08 02:05 PST · lane k2 · ML Systems Ch.26 Step 5：默认 miss 报错与动态编译单次构建
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`68fc323c`，工作树干净。逐项核对 direction 与 review：ML-68～127 已有已推未审修复；ML-132／135／136／137／140／141／142／144／145 不返工，ML-133／134／139／143 已关闭，ML-138 在旧树有未提交修复；当前另一棵 k2 树正在写 DuoAttention 与 numbers。没有合格的新 P0／P1 返工项，因此只做一个新的实质步：Ch.26 在原 Step 4 后新增 **Step 5 of 8**，不改 DuoAttention、`src/ml-sys/numbers.ts`、其他书或 `.bot/memory/`。协调 finding 修复／新增／关闭 **0／0／0**。
+- **默认与启用对照**：同一 `bool_value` parser state、同一空缓存和同两个 matcher 先走公开默认 `enable_dynamic_compilation=false`，两者都 `MISS → ERROR`，构建数为 0；下一相位只改为 `true`，A 发布一条 pending 并构建，B 等待同一条记录，缓存保存后 A、B 复用。末相仍保留默认报错／0 次与启用 1 次构建／2 个复用的对照，reduced-motion 不丢这条因果链。
+- **实现与数字来源**：固定 `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`。`include/xgrammar/compiler.h:66-74` 给出选项及默认 false；`grammar_compiler.cc:1033-1037` 是默认 miss 检查失败，`:1044` 进入启用后的 miss 路径，`:1055-1129` 是 pending 发布、等待、插入与通知，`:1263-1267` 跳过 eager mask 构建。保存的 mask 沿用 Step 4 的 **2 accepted + 4 rejected + 1 uncertain = 7**，全部读自既有 `CONSTRAINT_DECODING` 常量；numbers 文件零 diff。失败仅展示默认查询报错，启用后构建失败、异常传播、key 归一化与队列耗时明确不展开，无提速或 SGLang 默认行为声明。
+- **接缝与双语**：原 Steps 5–7 顺延为 6–8。Step 4 问两个 matcher 遇到同一空缓存会怎样；新 Step 5 回答后明确换用单独的括号配对规则，再进入 Step 6 的父状态，未把 Step 4 已拒绝的 `)` 错称 uncertain。双语 deep 与 MDX 同步默认／启用对照、逐相表、符号来源、scope 与 Next；Step 4 的 eager cache 不被写成空缓存。
+- **独立 reviewer 与整改**：`pstack-reviewer` 因模型配置不存在未运行，改由 general 只读 reviewer 连续复审。首轮指出缺默认对照、错误 `)` handoff 与两个接缝桌面小字；随后指出 MDX 把 Step 4 错写为空缓存，以及英文手机 recap 越框。逐项修复并扩充审计后，终审 **GO：R1–R6 12/12、原十二项 24/24、内容洞 0、证据内显示洞 0、must-fix 0**。R1：「旧设置找不到列表就报错；新设置让一个工人制作，另一个等待，最后两人共用。」动画 census **M=1、S=0、F=0、X=0**。这些是作者侧材料，不是协调 verdict。
+- **最终硬门**：`npm run build` **113 页**；Ch.26 transcript 连续两次 SHA-256 均为 `675ff659cbec8d1156b08bf2fb0382610411509c3a18eaa99c88070db0e47dfb`，**8 步、0 flags**；Step 5 readability **0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 26` 通过；zh-check **all clear**；英文整章与中文 Step 5 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 Voxt churn 已还原，只保留 Ch.26 的 7→8。
+- **逐相、接缝与 deep 证据**：`.bot/out/ml26-dynamic-cache-audit.mjs` 覆盖 English／中文桌面及 English／中文 390 px 的 direct／previous 两种入口、七个相位，并检查 Step 4 前态和 Step 6 后态。最终 **56 舞台状态＋4 前步＋4 后步＋8 deep 状态，failures=[]**；最低舞台字号 **11.0 CSS px**、接缝 **10.4759 CSS px**、drawer-open **11.0 CSS px**。逐相检查默认 false 报错、只改选项、单次 pending、B 不重复构建、保存分类、两者复用、末相完整对照、ARIA、文字出界／重叠、面板与手机首屏。English 390 的 controls 底边实测 **841.36 px**。8 组双语 drawer 均检查 `aria-expanded`、焦点进入、Escape 返回、正文／公式／表格横溢。
+- **图像与代理边界**：代表图 `.bot/out/ml26-dynamic-cache-audit/en-390-direct-p6.png`，另有 `npm run shot` 生成的 `.bot/out/ml26-final-shot-en/step5-en.png` 与 `.bot/out/ml26-final-shot-zh390/step5-zh.png`。本模型与 reviewer 均不能读取 PNG，未目检，不声称人类视觉通过；显示洞 0 只依据最终 transcript、实时 DOM、逐相几何、机械门与 reviewer 复核。未运行上游 XGrammar 并发测试、真实模型／训练／GPU、全站回归、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与后续**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录的链接并以 `npm ci --cache .bot/out/npm-cache` 本地安装，未在协调 checkout 运行或写文件。自起 **4846** dev server 将于收尾停止，本轮审计浏览器均已关闭，其他 lane 进程未动。复看前运行 `npx astro dev --background --port 4846`，打开 `http://localhost:4846/learning-sglang/ml-sys/ch/26-constraint-decoding/?step=5`。组件、双语 deep／MDX、生成 transcript、定向审计与本报告同批提交 `[k2] Show one dynamic mask build beside the default miss`，推 `origin/tutorials`。下一单元仍按 direction 选最老且无已推或未提交修复的 ML 项。
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.26 Step 5：默认 false 下两个 matcher 都 miss 报错，改 true 后只构建一次，B 等待，A、B 复用同一 mask；末相保留对照。
+general reviewer 整改后 GO：12/12、24/24、0 洞；build 113 页，transcript 双跑同 SHA，56 舞台＋4 前步＋4 后步＋8 deep 状态零失败。
+代表图 `.bot/out/ml26-dynamic-cache-audit/en-390-direct-p6.png`，本地 `http://localhost:4846/learning-sglang/ml-sys/ch/26-constraint-decoding/?step=5`。本模型未目检 PNG；本轮没有协调 finding 状态变化。
+
+---
+
 ## 2026-12-08 00:40 PST · lane k1 · Omni-73 Chapter 5 Step 7：无 ACK 超时与章间交棒
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`ad7b0071`，工作树干净。不搬写 direction 所列旧树 dirty，也不返工 Ch.4 Step 4、Ch.1 Steps 20／24、Ch.2 Step 10、Ch.3 request-binding、Ch.6 Step 1 或其他已推未审修复。按 **Omni-73 最老且无已推或未提交修复的来源缺口**，只新增 Chapter 5 Step 7 并修 Step 6→7→Chapter 6 接缝。回归只有无具体失败行的 `exit 13`，不另立教程 finding。本轮形成 **1 项 Omni-73 修复材料**；协调 finding 新增／关闭 **0／0**，Omni-73 保持开放。

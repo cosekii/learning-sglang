@@ -39,9 +39,17 @@
     captionZh: '缓存保存合法与不合法的 token 判断。只有不确定的 token 需要运行时匹配。',
     title: '1 of 3 · Reuse local token decisions', titleZh: '1 of 3 · 复用局部 token 判断',
     mobileTitle: '1 of 3 · cached decisions', mobileTitleZh: '1 of 3 · 缓存判断',
-    foot: 'Eager cache example · dynamic compilation deferred · no speed claim.', footZh: '预先构建缓存的示例 · 动态编译后移 · 不声称提速。',
-    mobileFoot: 'Eager cache · dynamic compile deferred.', mobileFootZh: '预先缓存 · 动态编译后移。',
+    foot: 'Eager cache example · dynamic compilation next · no speed claim.', footZh: '预先构建缓存的示例 · 下一步讲动态编译 · 不声称提速。',
+    mobileFoot: 'Eager cache · dynamic compile next.', mobileFootZh: '预先缓存 · 下一步讲动态编译。',
     phaseCount: 5, desktopH: 620, phoneH: 930,
+  }, {
+    caption: 'Default lookup errors on a miss. Dynamic compilation builds once for both.',
+    captionZh: '默认配置遇到缺失 mask 会报错。动态编译只建一次，两个 matcher 复用它。',
+    title: '1 of 3 · Build a missing mask once', titleZh: '1 of 3 · 缺失的 mask 只建一次',
+    mobileTitle: '1 of 3 · build once', mobileTitleZh: '1 of 3 · 只建一次',
+    foot: 'Optional XGrammar path · enable_dynamic_compilation defaults to false · no speed claim.', footZh: 'XGrammar 可选路径 · enable_dynamic_compilation 默认 false · 不声称提速。',
+    mobileFoot: 'Optional path · default false · no speed claim.', mobileFootZh: '可选路径 · 默认 false · 不声称提速。',
+    phaseCount: 7, desktopH: 600, phoneH: 296,
   }, {
     caption: 'A closing parenthesis needs an unmatched opener. The parent parsing state carries that history.',
     captionZh: '右括号要有还没配对的左括号。父解析状态保存这段历史。',
@@ -227,10 +235,44 @@
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
           <text x={W / 2} y={phone ? 724 : 492} text-anchor="middle" class="result">{t(`${T.cachedDecisions} cached + ${T.cacheUncertain} uncertain = ${T.cacheVocabulary}`, `${T.cachedDecisions} 缓存 + ${T.cacheUncertain} 不确定 = ${T.cacheVocabulary}`)}</text>
           <text x={W / 2} y={phone ? 760 : 526} text-anchor="middle" class="tiny">{t(`${T.cacheAccepted} accepted + ${T.cacheRejected} rejected + ${T.cacheUncertain} uncertain`, `${T.cacheAccepted} 合法 + ${T.cacheRejected} 不合法 + ${T.cacheUncertain} 不确定`)}</text>
-          <text x={W / 2} y={phone ? 830 : 578} text-anchor="middle" class="small strong">{phone ? t('Next: a parentheses rule needs history.', '下一步：括号规则需要历史。') : t('Next: why does a separate parentheses rule make ) depend on history?', '下一步：为什么单独的括号规则让 ) 依赖历史？')}</text>
+          <text x={W / 2} y={phone ? 830 : 578} text-anchor="middle" class="small strong">{phone ? t('Next: two matchers, one empty cache.', '下一步：两个 matcher，一个空缓存。') : t('Next: what happens when two matchers miss the same empty cache?', '下一步：两个 matcher 遇到同一个空缓存会怎样？')}</text>
         </g>
       {/if}
       {#if step === 4}
+        {#if phone}
+          <text x="18" y="50" class="label">enable_dynamic_compilation = {phase === 0 ? 'false' : 'true'}</text>
+          <text x="18" y="68" class="tiny">{phase === 0 ? t('red = default lookup error', '红色 = 默认查询报错') : t('orange = building · blue = stored', '橙色 = 构建中 · 蓝色 = 已保存')}</text>
+        {:else}
+          <text x="30" y="58" class="label">{phase === 0 ? t('enable_dynamic_compilation = false · shipped default', 'enable_dynamic_compilation = false · 默认配置') : t('enable_dynamic_compilation = true · build on first use', 'enable_dynamic_compilation = true · 首次使用时构建')}</text>
+          <text x="30" y="84" class="tiny">{phase === 0 ? t('Same ParserState = bool_value · red = default lookup error', '同一 ParserState = bool_value · 红色 = 默认查询报错') : t('Same ParserState = bool_value · orange = building · blue = stored', '同一 ParserState = bool_value · 橙色 = 构建中 · 蓝色 = 已保存')}</text>
+        {/if}
+        {#if phone}
+          <rect data-dynamic-cache x="20" y="82" width="260" height="42" rx="11" fill={phase >= 3 ? 'var(--accent-soft)' : phase >= 1 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : phase >= 1 ? 'var(--gen)' : 'var(--eos)'} />
+          <text data-cache-state x="34" y="100" class="small strong">{phase === 0 ? t('DEFAULT · no entry', '默认 · 没有条目') : phase < 3 ? t('PENDING · build 1 in progress', 'PENDING · 第 1 次构建中') : `STORED · ${T.cacheAccepted} accepted + ${T.cacheRejected} rejected`}</text>
+          <text data-cache-detail x="34" y="118" class="tiny">{phase === 0 ? t('lookup error · 0 builds', '查询报错 · 0 次构建') : phase < 3 ? t('one pending record · shared', '一条 pending 记录 · 共享') : `${T.cacheUncertain} uncertain · ${T.cacheVocabulary} entries · 1 build`}</text>
+        {:else}
+          <rect data-dynamic-cache x="170" y="116" width="380" height="104" rx="11" fill={phase >= 3 ? 'var(--accent-soft)' : phase >= 1 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : phase >= 1 ? 'var(--gen)' : 'var(--eos)'} />
+          <text x="190" y="146" class="small strong">{phase === 0 ? t('DEFAULT · cache miss', '默认 · 缓存未命中') : phase < 3 ? t('PENDING · one build', 'PENDING · 一次构建') : t('STORED · adaptive mask', 'STORED · 自适应 mask')}</text>
+          <text data-cache-state x="190" y="176" class="tiny">{phase === 0 ? t('bool_value · no entry', 'bool_value · 没有条目') : phase < 3 ? t('bool_value · build 1 in progress', 'bool_value · 第 1 次构建中') : `${T.cacheAccepted} accepted + ${T.cacheRejected} rejected`}</text>
+          <text data-cache-detail x="190" y="200" class="tiny">{phase === 0 ? t('lookup error · 0 builds', '查询报错 · 0 次构建') : phase < 3 ? t('one pending record others can share', '其他调用方可共享一条 pending 记录') : `${T.cacheUncertain} uncertain · ${T.cacheVocabulary} entries · 1 build`}</text>
+        {/if}
+
+        <rect x={phone ? 20 : 60} y={phone ? 136 : 250} width={phone ? 260 : 600} height={phone ? 44 : 104} rx="11" fill={phase >= 4 ? 'var(--accent-soft)' : phase >= 1 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : phase >= 1 ? 'var(--gen)' : 'var(--eos)'} />
+        <text x={phone ? 34 : 82} y={phone ? 154 : 280} class="small strong">matcher A · bool_value</text>
+        <text data-matcher-a x={phone ? 34 : 82} y={phone ? 176 : 306} class="small strong">{phase === 0 ? t('MISS → ERROR · default false', 'MISS → ERROR · 默认 false') : phase < 4 ? phone ? t('MISS → BUILD · no entry', 'MISS → BUILD · 空') : t('MISS → BUILD · caller A constructs', 'MISS → BUILD · 调用方 A 构建') : phone ? t('REUSE stored mask · no rebuild', 'REUSE 已存 mask · 不再构建') : t('REUSE · stored mask received', 'REUSE · 收到已存 mask')}</text>
+        {#if !phone}<text x="82" y="330" class="tiny">{phase === 0 ? t('default false · lookup needs an existing entry', '默认 false · 查询要求已有条目') : phase < 4 ? t('MISS = no entry · BUILD = make it', 'MISS = 空 · BUILD = 构建') : t('same stored mask · no rebuild', '同一份已存 mask · 不再构建')}</text>{/if}
+
+        <rect x={phone ? 20 : 60} y={phone ? 190 : 380} width={phone ? 260 : 600} height={phone ? 44 : 104} rx="11" fill={phase >= 5 ? 'var(--accent-soft)' : phase === 0 ? 'var(--bg)' : 'var(--panel)'} stroke={phase >= 5 ? 'var(--accent)' : phase === 0 ? 'var(--eos)' : 'var(--line)'} />
+        <text x={phone ? 34 : 82} y={phone ? 208 : 410} class="small strong">matcher B · bool_value</text>
+        <text data-matcher-b x={phone ? 34 : 82} y={phone ? 230 : 436} class="small strong">{phase === 0 ? t('MISS → ERROR · default false', 'MISS → ERROR · 默认 false') : phase < 2 ? t('needs the same mask', '需要同一份 mask') : phase < 5 ? phone ? t('PENDING → WAIT · build 1 only', 'PENDING → WAIT · 只建第 1 次') : t('PENDING → WAIT · no duplicate', 'PENDING → WAIT · 不重复构建') : t('WAKE → REUSE · same mask', 'WAKE → REUSE · 同一份 mask')}</text>
+        {#if !phone}<text x="82" y="460" class="tiny">{phase === 0 ? t('default false · lookup needs an existing entry', '默认 false · 查询要求已有条目') : phase < 2 ? t('waiting to look up', '等待查询') : phase < 5 ? t('WAIT = share build 1 · no build 2', 'WAIT = 等第 1 次 · 不建第 2 次') : t('same stored mask · no rebuild', '同一份已存 mask · 不再构建')}</text>{/if}
+
+        <g opacity={phase >= 6 ? 1 : 0} class="reveal">
+          <text data-build-summary x={W / 2} y={phone ? 248 : 526} text-anchor="middle" class="result">{phone ? t('false: error, 0 · true: 1, 2 reuse', 'false：报错，0 次 · true：1 次，2 个复用') : t('default: error, 0 builds · enabled: 1 build, 2 reusers', '默认：报错，0 次构建 · 启用：1 次构建，2 个 matcher 复用')}</text>
+          <text x={W / 2} y={phone ? 270 : 566} text-anchor="middle" class="small strong">{t('Next: uncertain entries need parent state.', '下一步：不确定项需要父状态。')}</text>
+        </g>
+      {/if}
+      {#if step === 5}
         <text x={phone ? 18 : 30} y={phone ? 50 : 58} class="label">{t('Rule: every ( must pair with a later )', '规则：每个 ( 都要与后面的 ) 配对')}</text>
         <text x={phone ? 18 : 30} y={phone ? 74 : 84} class="tiny">{t('u = unmatched openers still waiting to close', 'u = 仍在等待配对的左括号数')}</text>
         <text x={phone ? 34 : 82} y="112" class="tiny strong">{t('accepted prefix', '已接受前缀')}</text>
@@ -256,7 +298,7 @@
           <text x={W / 2} y={phone ? 664 : 594} text-anchor="middle" class="small strong">{t('Next: can CPU mask work overlap GPU forward?', '下一步：CPU mask 能与 GPU forward 重叠吗？')}</text>
         </g>
       {/if}
-      {#if step === 5}
+      {#if step === 6}
         {#if phone}
           <text x="18" y="46" class="tiny">G = GPU forward · 8 ms</text>
           <text x="18" y="68" class="tiny">M = CPU mask · 5 ms</text>
@@ -302,7 +344,7 @@
           <text x={W / 2} y={phone ? 800 : 700} text-anchor="middle" class="small strong">{phone ? t('Next: what if M > G?', '下一步：M > G 会怎样？') : t('Next: what if mask generation takes longer than GPU forward?', '下一步：mask 生成比 GPU forward 更慢会怎样？')}</text>
         </g>
       {/if}
-      {#if step === 6}
+      {#if step === 7}
         {#if phone}
           <text x="18" y="46" class="tiny">G = GPU forward · 8 ms</text>
           <text x="18" y="68" class="tiny">M = CPU mask · 12 ms</text>
@@ -368,9 +410,10 @@
   @media (min-width: 601px) {
     .footnote { font-size: 13px; }
     figure[data-animation-step="0"] .tiny, figure[data-animation-step="4"] .tiny { font-size: 13px; }
+    figure[data-animation-step="3"] :is(.tiny, .label), figure[data-animation-step="5"] :is(.tiny, .label, .small, .footnote) { font-size: 14px; }
     figure[data-animation-step="1"] :is(.mono, .tiny, .label, .small, .footnote),
-    figure[data-animation-step="5"] :is(.tiny, .small, .footnote),
-    figure[data-animation-step="6"] :is(.tiny, .small, .footnote) { font-size: 14px; }
+    figure[data-animation-step="6"] :is(.tiny, .small, .footnote),
+    figure[data-animation-step="7"] :is(.tiny, .small, .footnote) { font-size: 14px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }

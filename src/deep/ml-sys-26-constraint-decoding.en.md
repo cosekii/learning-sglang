@@ -101,24 +101,24 @@ $$\mathcal O=\{C,P,V\}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $C$ | Adaptive token-mask cache | Steps 4 and XGrammar `CompiledGrammar` |
-| $P$ | Parent parsing state | Step 5 and current Earley parser state |
-| $V$ | CPU/GPU overlap | Step 6 and XGrammar engine integration |
+| $C$ | Adaptive token-mask cache | Steps 4–5 and XGrammar `CompiledGrammar` |
+| $P$ | Parent parsing state | Step 6 and current Earley parser state |
+| $V$ | CPU/GPU overlap | Step 7 and XGrammar engine integration |
 | $\mathcal O$ | The three mechanisms covered in this chapter | The map on the stage |
 
 ### The numbers on the stage
 
 | Place in map | Mechanism | Cost it addresses | Chapter step |
 |---|---|---|---|
-| 1 of 3 | Cache | Repeated local token decisions | Step 4 |
-| 2 of 3 | Parent state | Context-dependent validity | Step 5 |
-| 3 of 3 | Overlap | Exposed independent waiting | Step 6 |
+| 1 of 3 | Cache | Repeated local token decisions | Steps 4–5 |
+| 2 of 3 | Parent state | Context-dependent validity | Step 6 |
+| 3 of 3 | Overlap | Exposed independent waiting | Step 7 |
 
 This is a mechanism map, not a performance ranking. No numeric speedup follows from having three entries.
 
 ### Scope
 
-Grammar inlining, equivalent-state merging, dynamic compilation, persistent-stack history and speculative rollback are **not expanded in this deep dive**. Step 5 explicitly separates the current Earley-based matcher from the old persistent-stack description.
+Grammar inlining, equivalent-state merging, persistent-stack history and speculative rollback are **not expanded in this deep dive**. Step 6 explicitly separates the current Earley-based matcher from the old persistent-stack description.
 
 ### Next
 
@@ -160,15 +160,68 @@ Current XGrammar classifies whole tokenizer tokens, not only canonical strings. 
 
 ### Scope
 
-The stage shows an eager-cache example. Dynamic compilation can construct masks on demand and is **not expanded in this deep dive**. Cache size, real tokenizer coverage and any speedup are not measured.
+The stage shows an eager-cache example, and Step 5 shows the optional on-demand path. Cache size, real tokenizer coverage and any speedup are not measured.
 
 ### Next
 
-Step 5 opens 2 of 3 with a separate parentheses rule, where `)` depends on the parent parsing history.
+Step 5 stays with 1 of 3: dynamic compilation builds a missing mask once, and a second matcher waits for it.
 
 Sources: `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `cpp/compiled_grammar_impl.h:37-47,146-162`, `cpp/grammar_compiler.cc:1263-1273,1285-1335`, `cpp/grammar_matcher.cc:371-402,1988-2005,2060-2075`.
 
-## Step 5 · 2 of 3: Parent state decides `)`
+## Step 5 · 1 of 3: Build a missing mask once
+
+**One sentence.** The default reports an error for the same missing mask that optional dynamic compilation builds once and shares with two matchers.
+
+### On the stage
+
+- The first phase keeps the shipped default, `enable_dynamic_compilation = false`. Both matchers look up the same empty `bool_value` cache and get an error; no mask is built.
+- The next phase changes only the option to `true`. The layout, parser state and two callers stay the same, but now a missing entry can be constructed on first use.
+- A publishes one pending record and constructs the mask. B finds that pending record and waits instead of starting a second build.
+- The stored mask keeps Step 4's classification: two accepted, four rejected and one uncertain entry, seven entries in total.
+- Red marks the default lookup error. Orange marks the enabled build, and blue marks the stored mask. A reuses it first, then B wakes and reuses the same entry. The final count is one build for two matchers.
+
+### Formula and symbols
+
+$$N_{build}^{false}=0,\qquad N_{build}^{true}=1,\qquad |V|=|A|+|R|+|U|=2+4+1=7$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $N_{build}^{false}$ | Constructions before the default lookup error | Phase 0, with no pending record |
+| $N_{build}^{true}$ | Constructions shared by the two enabled callers | The pending record and final counter |
+| $V$ | The seven toy vocabulary entries in the stored mask | Step 4's constructed `bool_value` example |
+| $A$ | Two accepted entries | Step 4's `true` and `false` |
+| $R$ | Four rejected entries | Step 4's `tru`, `Paris`, `}` and `)` |
+| $U$ | One uncertain entry | Step 4's `true}` |
+
+### The numbers on the stage
+
+| Phase | Matcher A | Matcher B | Option, cache and build count |
+|---|---|---|---|
+| 0 | `MISS → ERROR` | `MISS → ERROR` | Default `false` · 0 builds |
+| 1 | `MISS → BUILD` | Needs the same mask | Enabled `true` · pending build 1 |
+| 2 | Building | `PENDING → WAIT` | Pending · build 1 |
+| 3 | Building | Waiting | Stored · $2+4+1=7$ |
+| 4 | Reusing the stored mask | Waiting | Stored · no rebuild |
+| 5 | Reusing the stored mask | `WAKE → REUSE` | Stored · no rebuild |
+| 6 | Reusing the stored mask | Reusing the stored mask | $N_{build}^{true}=1$ |
+
+The default and enabled runs use the same two callers and the same empty cache. Only the option changes. Both enabled callers receive the stored mask, and the uncertain `true}` entry remains uncertain.
+
+### Source boundary · not drawn on the stage
+
+With dynamic compilation disabled, `GetAdaptiveTokenMask` requires an existing entry and fails its check on a miss at `grammar_compiler.cc:1033-1037`. With it enabled, the same function delegates a miss at `:1044`. The first caller publishes `PendingMask` at `:1055-1077`, and a later caller waits on it at `:1060-1073`. The builder inserts the mask, marks the pending record done and notifies waiters at `:1097-1129`. The compiler's early return at `:1263-1267` skips eager adaptive-mask construction. `include/xgrammar/compiler.h:66-74` defines the option and its `false` default.
+
+### Scope
+
+The stage shows the default lookup error and a successful enabled build. Failures after an enabled build starts, their propagation, cache-key normalization, the cross-grammar rule-level cache and queue timings are **not expanded in this deep dive**. The stage makes no SGLang-default or speedup claim.
+
+### Next
+
+Step 6 opens 2 of 3 with a separate balanced-parentheses rule, showing why uncertain entries need parent state.
+
+Sources: `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `include/xgrammar/compiler.h:66-74`, `cpp/compiled_grammar_impl.h:157-177`, `cpp/grammar_compiler.cc:1032-1044,1055-1129,1243-1269`.
+
+## Step 6 · 2 of 3: Parent state decides `)`
 
 **One sentence.** A closing parenthesis is valid only when the retained parsing history contains an unmatched opener.
 
@@ -208,11 +261,11 @@ The current matcher is Earley-based. The source file labels the persistent-stack
 
 ### Next
 
-Step 6 opens 3 of 3: generating the next CPU mask beside GPU forward work, then meeting again before apply and sampling.
+Step 7 opens 3 of 3: generating the next CPU mask beside GPU forward work, then meeting again before apply and sampling.
 
 Sources: `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `cpp/compiled_grammar_impl.h:37-47`, `cpp/earley_parser.h:177-217,310-349`, `cpp/grammar_matcher.cc:371-402,466-478`, `tests/python/test_grammar_matcher_ebnf.py:473-484`.
 
-## Step 6 · 3 of 3: Overlap independent work
+## Step 7 · 3 of 3: Overlap independent work
 
 **One sentence.** Once the previous token is accepted, the next grammar mask can be computed beside the GPU forward pass because it does not need that pass's logits.
 
@@ -252,11 +305,11 @@ These are constructed durations using XGrammar's integration pattern, not measur
 
 ### Next
 
-Step 7 increases the mask duration beyond GPU forward to show which waiting overlap cannot remove.
+Step 8 increases the mask duration beyond GPU forward to show which waiting overlap cannot remove.
 
 Sources: `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `docs/using_xgrammar/engine_integration.md:28-67`.
 
-## Step 7 · Overlap cannot hide the excess
+## Step 8 · Overlap cannot hide the excess
 
 **One sentence.** When CPU mask generation takes longer than GPU forward, the excess CPU time remains exposed before apply can start.
 
@@ -278,7 +331,7 @@ $$T_{exposed}=M-G=12-8=4\ \mathrm{ms},\qquad M>G$$
 | Symbol | Meaning | Source |
 |---|---|---|
 | $M$ | Longer CPU mask generation | Constructed as 12 ms for this boundary case |
-| $G$ | GPU forward | Held at 8 ms from Step 6 |
+| $G$ | GPU forward | Held at 8 ms from Step 7 |
 | $T_{exposed}$ | Mask time left after GPU forward ends | $M-G$ when $M>G$ |
 | $A,S$ | Apply, then sample and accept | Still wait for the mask endpoint |
 
