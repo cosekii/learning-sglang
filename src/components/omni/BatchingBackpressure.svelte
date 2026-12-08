@@ -340,9 +340,9 @@
           {/each}
         {/if}
         {#if phone && later && phase >= 3}
-          <text x={panel.x + 14} y={panel.y + 140} class="tag strong">{t('ADMISSION · TEACHING', '准入 · 教学')}</text>
-          <text x={panel.x + (phone ? 135 : 162)} y={panel.y + 160} text-anchor="middle" class="mono strong">{AR_START_EXISTING_TOKENS}+{AR_TOKEN_EXAMPLE.start.C} = {AR_START_WITH_C_TOKENS} > {AR_TOKEN_EXAMPLE.budget} → {AR_TOKEN_EXAMPLE.roundOne.B}+{AR_TOKEN_EXAMPLE.start.C} = {AR_AFTER_A_WITH_C_TOKENS} ≤ {AR_TOKEN_EXAMPLE.budget}</text>
-          <text x={panel.x + (phone ? 135 : 162)} y={panel.y + 178} text-anchor="middle" class="mono strong">→ {AR_TOKEN_EXAMPLE.roundTwo.B} + {AR_TOKEN_EXAMPLE.roundTwo.C} = {AR_SECOND_DECODE_TOTAL_TOKENS} ≤ {AR_TOKEN_EXAMPLE.budget}</text>
+          <text x={panel.x + 14} y={panel.y + 130} class="tag strong">{t('ADMISSION · TEACHING', '准入 · 教学')}</text>
+          <text x={panel.x + (phone ? 135 : 162)} y={panel.y + 146} text-anchor="middle" class="mono strong">{AR_START_EXISTING_TOKENS}+{AR_TOKEN_EXAMPLE.start.C} = {AR_START_WITH_C_TOKENS} > {AR_TOKEN_EXAMPLE.budget} → {AR_TOKEN_EXAMPLE.roundOne.B}+{AR_TOKEN_EXAMPLE.start.C} = {AR_AFTER_A_WITH_C_TOKENS} ≤ {AR_TOKEN_EXAMPLE.budget}</text>
+          <text x={panel.x + (phone ? 135 : 162)} y={panel.y + 162} text-anchor="middle" class="mono strong">→ {AR_TOKEN_EXAMPLE.roundTwo.B} + {AR_TOKEN_EXAMPLE.roundTwo.C} = {AR_SECOND_DECODE_TOTAL_TOKENS} ≤ {AR_TOKEN_EXAMPLE.budget}</text>
         {:else}
         <text x={panel.x + 14} y={panel.y + (phone ? 128 : 140)} class="tag strong">waiting_queue</text>
         {#if !later && phase < 2}
@@ -355,7 +355,12 @@
           <text x={panel.x + (phone ? 135 : 162)} y={panel.y + (phone ? 167 : 179)} text-anchor="middle" class="tag">{later && !joined ? (phase >= 1 ? t('C ready to refill', 'C 等待补位') : t('waiting for round 1', '等待第 1 轮结束')) : later ? (phone && phase >= 3 ? t("empty · C took A's row 0", '空了 · C 补进 A 的 row 0') : t('empty · C has joined the running batch', '空了 · C 已补进 running batch')) : t('empty · C left for its first pass', '空了 · C 已开始首次计算')}</text>
         {/if}
         {/if}
-        <text x={panel.x + (phone ? 135 : 162)} y={panel.y + (phone ? 196 : 216)} text-anchor="middle" class="tag strong">{later ? (phase >= 3 ? (phone ? t(`R1: A ${AR_TOKEN_EXAMPLE.start.A} → ${AR_TOKEN_EXAMPLE.roundOne.A} done · B ${AR_TOKEN_EXAMPLE.start.B} → ${AR_TOKEN_EXAMPLE.roundOne.B} · C prompt ${AR_TOKEN_EXAMPLE.start.C} → ${AR_TOKEN_EXAMPLE.prefill.C}`, `第 1 轮：A ${AR_TOKEN_EXAMPLE.start.A} → ${AR_TOKEN_EXAMPLE.roundOne.A} 结束 · B ${AR_TOKEN_EXAMPLE.start.B} → ${AR_TOKEN_EXAMPLE.roundOne.B} · C prompt ${AR_TOKEN_EXAMPLE.start.C} → ${AR_TOKEN_EXAMPLE.prefill.C}`) : t(`first pass ${AR_TOKEN_EXAMPLE.start.C} → ${AR_TOKEN_EXAMPLE.prefill.C} · then B and C +1`, `首次 ${AR_TOKEN_EXAMPLE.start.C} → ${AR_TOKEN_EXAMPLE.prefill.C} · 随后 B、C 各 +1`)) : joined ? t('C adds one token · B waits', 'C 加一个 token · B 等待') : phase >= 1 ? t('both checks pass · first pass next', '两项检查通过 · 下一步首次计算') : t('no free row yet', '还没有空行')) : (phone ? t(`start: 0 rows · ${AR_START_WITH_C_TOKENS} > ${AR_TOKEN_EXAMPLE.budget} tokens`, `开场：0 空行 · ${AR_START_WITH_C_TOKENS} > ${AR_TOKEN_EXAMPLE.budget} token`) : t(`start: 0 free rows · ${AR_START_WITH_C_TOKENS} > ${AR_TOKEN_EXAMPLE.budget} tokens`, `开场：0 空行 · ${AR_START_WITH_C_TOKENS} > ${AR_TOKEN_EXAMPLE.budget} token`))}</text>
+        {#if phone && later && phase >= 3}
+          <text data-ar-summary="round-1" x={panel.x + 135} y={panel.y + 180} text-anchor="middle" class="tag strong">{t(`R1 decode: A ${AR_TOKEN_EXAMPLE.start.A} → ${AR_TOKEN_EXAMPLE.roundOne.A} done · B ${AR_TOKEN_EXAMPLE.start.B} → ${AR_TOKEN_EXAMPLE.roundOne.B}`, `第 1 轮 decode：A ${AR_TOKEN_EXAMPLE.start.A} → ${AR_TOKEN_EXAMPLE.roundOne.A} 结束 · B ${AR_TOKEN_EXAMPLE.start.B} → ${AR_TOKEN_EXAMPLE.roundOne.B}`)}</text>
+          <text data-ar-summary="next" x={panel.x + 135} y={panel.y + 196} text-anchor="middle" class="tag strong">{t(`then C's first pass ${AR_TOKEN_EXAMPLE.start.C} → ${AR_TOKEN_EXAMPLE.prefill.C} · R2 decode: B ${AR_TOKEN_EXAMPLE.roundOne.B} → ${AR_TOKEN_EXAMPLE.roundTwo.B} · C ${AR_TOKEN_EXAMPLE.prefill.C} → ${AR_TOKEN_EXAMPLE.roundTwo.C}`, `随后 C 首次 ${AR_TOKEN_EXAMPLE.start.C} → ${AR_TOKEN_EXAMPLE.prefill.C} · 第 2 轮 decode：B ${AR_TOKEN_EXAMPLE.roundOne.B} → ${AR_TOKEN_EXAMPLE.roundTwo.B} · C ${AR_TOKEN_EXAMPLE.prefill.C} → ${AR_TOKEN_EXAMPLE.roundTwo.C}`)}</text>
+        {:else}
+        <text x={panel.x + (phone ? 135 : 162)} y={panel.y + (phone ? 196 : 216)} text-anchor="middle" class="tag strong">{later ? (phase >= 3 ? t(`first pass ${AR_TOKEN_EXAMPLE.start.C} → ${AR_TOKEN_EXAMPLE.prefill.C} · then B and C +1`, `首次 ${AR_TOKEN_EXAMPLE.start.C} → ${AR_TOKEN_EXAMPLE.prefill.C} · 随后 B、C 各 +1`) : joined ? t('C adds one token · B waits', 'C 加一个 token · B 等待') : phase >= 1 ? t('both checks pass · first pass next', '两项检查通过 · 下一步首次计算') : t('no free row yet', '还没有空行')) : (phone ? t(`start: 0 rows · ${AR_START_WITH_C_TOKENS} > ${AR_TOKEN_EXAMPLE.budget} tokens`, `开场：0 空行 · ${AR_START_WITH_C_TOKENS} > ${AR_TOKEN_EXAMPLE.budget} token`) : t(`start: 0 free rows · ${AR_START_WITH_C_TOKENS} > ${AR_TOKEN_EXAMPLE.budget} tokens`, `开场：0 空行 · ${AR_START_WITH_C_TOKENS} > ${AR_TOKEN_EXAMPLE.budget} token`))}</text>
+        {/if}
         </g>
         {/if}
       {/each}

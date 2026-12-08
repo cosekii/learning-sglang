@@ -14,6 +14,23 @@ general reviewer scoped GO、must-fix 0；build 114 页、transcript 双跑同 S
 
 ---
 
+## 2026-12-08 07:02 PST · lane k1 · Omni-113 Chapter 6 Step 2：手机按顺序分开两轮 decode 与 C 首次计算
+
+- **范围与选单**：开始 HEAD＝`de3c9502`，工作树干净。按 direction 只修 **Omni-113** 及 Step 1→2→3 接缝，不返工 Step 3、5、7、8，不改其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-113 修复材料**，finding 不自行关闭。
+- **最小修复**：中文手机末相先把「第 1 轮 decode：A 5→6 结束、B 7→8」单独列一行；下一行再写「随后 C 首次 3→4」，并标明「第 2 轮 decode：B 8→9、C 4→5」。英文手机使用相同顺序。只压缩该面板行距，桌面布局、caption、动画、row 身份和 token 算式不变；双语 deep 同步说明这个阅读顺序。
+- **分数与冷读**：固定基线为 **12/12、22/24、1 内容洞、0 最终显示洞**。本轮作者与 fallback reviewer 复核为 **12/12、24/24、0 内容洞、0 个 DOM／几何最终显示洞**。R1：「A、B 各加一个 token，A 结束让位；C 先单独加一个 token，再和 B 进入下一轮。」以上是作者侧材料，不是协调 verdict。
+- **最终硬门**：`npm run build` **114 页**通过；Chapter 6 transcript 在正确的 **4856** 服务上两次成功生成，SHA-256 均为 `bf012d505afb69be682ceb5ce80c89ad1b52d25742f04ff09665f0e23e43d8e2`，**8 步、0 flags、目标文件零 diff**。桌面 transcript 不变是因为本次只改手机文字。Step 2 readability **0 机械问题**；deep-check／zh-check 通过；英文章级和中文 Step 2 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原。
+- **逐相与 drawer 证据**：最终矩阵 **12 entries、48 普通舞台状态＋2 reduced-motion＋8 deep states、`failures=[]`**，覆盖英中桌面、360／390／430 px 和 direct／前步入口。逐相核对轮次顺序、row／token 算式、ARIA、文字重叠／出界、面板 containment、颜色变量、动画变化、字号和手机首屏。普通及 reduced-motion 负控均检出；最低可见 SVG 字号 **10.760176809210527 CSS px**，手机 controls 底边最大 **836.75 px**。8 组 drawer 均检查焦点、Escape、正文／公式／表格横溢。审计脚本另修正一处 page-side 正则转义，避免把英文 `s` 删掉。
+- **独立复核**：`pstack-reviewer` 因配置的模型不存在而未运行；general fallback reviewer 实跑英中桌面与 390 px 的 direct／前步入口，共 **32 个新舞台状态、0 failures**，给 **scoped GO、must-fix 0**。它不替代协调复审，不关闭 Omni-113。
+- **图像与边界**：代表图 `.bot/out/omni113-step2-stage-zh-390-prev/s2-zh-390-prev-p3.png` 已生成；本模型与 fallback reviewer 均不能读取 PNG，未目检，不声称人类视觉或实际儿童冷读通过。结论来自 pinned 来源、实时 DOM、逐相几何、机械门和文本冷读。未运行真实 SGLang-Omni、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。
+- **环境与后续**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，未在协调 checkout 运行或写文件。自起 **4856** dev server 将于收尾停止，本轮审计和 reviewer 浏览器均已关闭。复看前运行 `npx astro dev --background --port 4856`，打开 `http://localhost:4856/learning-sglang/omni/ch/06-batching-backpressure/?step=2`。组件、双语 deep、定向审计脚本与本报告同批提交，推 `origin/tutorials`。下一单元重读 direction，再取 Omni-73 尚无已推或未提交修复的最老来源缺口，接 Omni-91～100，并避开刚推的 Step 2 后续。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni Chapter 6 Step 2 的 Omni-113：中文手机把第 1 轮 A／B decode、随后 C 首次 3→4、第 2 轮 B／C decode 按顺序分开，英文同步，row／token 算式不变。
+fallback reviewer scoped GO：12/12、24/24、0 内容洞、0 个 DOM／几何显示洞；build 114 页，transcript 双跑同 SHA，48 普通舞台＋2 reduced-motion＋8 deep 状态零失败。
+代表图 `.bot/out/omni113-step2-stage-zh-390-prev/s2-zh-390-prev-p3.png`（未目检）。Omni-113 不自行关闭。
+
+---
+
 ## 2026-12-08 06:38 PST · lane k2 · ML Systems Ch.5 Step 5 双语 deep 补「横向扩展」链接
 
 - **范围**：ML 33 没有 zero-to-sglang 或 diffusion 课程对应章节，整章跳过；按本轮指定取较老且仍有纯文本课程出处的 **ML 5 Step 5**，不做 ML 10 或其他章。开始 HEAD＝`origin/tutorials`＝`76373a6c`，工作树干净；修复 review finding **0**、关闭 finding **0**，不改 `.bot/memory/`。

@@ -63,7 +63,7 @@ Step 2 switches to autoregressive generation. A request stays in the running bat
 - Round 1 changes A from five to six tokens and B from seven to eight. A finishes and releases row 0; B stays in row 1. C now has a free row, and $8+3=11\leq14$ leaves token room.
 - C's first pass is prefill: it reads C's three prompt tokens and produces C's first new token, so C changes from three to four. B waits at eight during this separate pass. C takes row 0 while B keeps row 1.
 - Round 2 decodes B and C together. B changes from eight to nine and C from four to five, ending at $9+5=14\leq14$.
-- Blue marks a running row, orange a waiting request and grey a finished request. The bottom lines preserve the row identities and token arithmetic at each phase. Phones show one changing panel at a time; the final panel preserves the round-1 outputs, C's first pass, the reused row and all three token totals with shorter labels.
+- Blue marks a running row, orange a waiting request and grey a finished request. The bottom lines preserve the row identities and token arithmetic at each phase. Phones show one changing panel at a time. The final summary lists round-1 A/B decode first, then C's separate first pass and round-2 B/C decode on the next line, alongside the reused row and all three token totals.
 
 ### Work through the numbers
 

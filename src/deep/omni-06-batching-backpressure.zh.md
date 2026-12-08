@@ -63,7 +63,7 @@ $$E=B-N=4-2=2$$
 - 第 1 轮 A 从 5 变为 6，B 从 7 变为 8。A 结束并释放 row 0，B 仍留在 row 1。C 现在有空行，$8+3=11\leq14$ 也有 token 空间。
 - C 的首次计算是 prefill：读取 C 的 3 个 prompt token，产生第一个新 token，所以 C 从 3 变为 4。这个独立过程中 B 停在 8。C 补进 row 0，B 保持 row 1。
 - 第 2 轮 B、C 一起 decode。B 从 8 变为 9，C 从 4 变为 5，最后 $9+5=14\leq14$。
-- 蓝色表示 running row，橙色表示 waiting request，灰色表示 finished。底部逐相保留行号和 token 算式。手机一次只显示正在变化的面板；末相用较短标签保留第 1 轮输出、C 的首次计算、复用的行和三组 token 总数。
+- 蓝色表示 running row，橙色表示 waiting request，灰色表示 finished。底部逐相保留行号和 token 算式。手机一次只显示正在变化的面板。末相先列第 1 轮 A／B decode，下一行再列 C 的独立首次计算和第 2 轮 B／C decode，同时保留复用的行和三组 token 总数。
 
 ### 代入图上的数
 

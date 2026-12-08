@@ -1,12 +1,12 @@
-// Verify Omni 06 Step 2's row identities, token outputs, dual-budget admission and deep drawer.
-// Stage: LANG=en|zh WIDTH=1440|360|390|430 ENTRY=direct|prev BASE=http://localhost:4852/learning-sglang node .bot/out/omni96-step2-audit.mjs
-// Deep:  LANG=en|zh WIDTH=1440|360|390|430 MODE=deep BASE=http://localhost:4852/learning-sglang node .bot/out/omni96-step2-audit.mjs
+// Verify Omni 06 Step 2's row identities, ordered phone rounds, token outputs, dual-budget admission and deep drawer.
+// Stage: LANG=en|zh WIDTH=1440|360|390|430 ENTRY=direct|prev BASE=http://localhost:4856/learning-sglang node .bot/out/omni96-step2-audit.mjs
+// Deep:  LANG=en|zh WIDTH=1440|360|390|430 MODE=deep BASE=http://localhost:4856/learning-sglang node .bot/out/omni96-step2-audit.mjs
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
-const base = (process.env.BASE || 'http://localhost:4852/learning-sglang').replace(/\/$/, '');
+const base = (process.env.BASE || 'http://localhost:4856/learning-sglang').replace(/\/$/, '');
 const mode = process.env.MODE === 'deep' ? 'deep' : 'stage';
 const lang = process.env.LANG === 'zh' ? 'zh' : 'en';
 const entry = process.env.ENTRY === 'prev' ? 'prev' : 'direct';
@@ -14,7 +14,7 @@ const reduce = process.env.REDUCE === '1';
 const width = Number(process.env.WIDTH) || 1440;
 const height = width <= 900 ? 844 : 900;
 const phone = width <= 900;
-const out = process.env.OUT || `.bot/out/omni96-step2-${mode}-${lang}-${width}-${entry}${reduce ? '-reduce' : ''}`;
+const out = process.env.OUT || `.bot/out/omni113-step2-${mode}-${lang}-${width}-${entry}${reduce ? '-reduce' : ''}`;
 mkdirSync(out, { recursive: true });
 const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
@@ -160,6 +160,7 @@ try {
           aria: svg.getAttribute('aria-label') || '', caption: cap?.textContent.replace(/\\s+/g, ' ').trim() || '', capLines,
           text: texts.map((el) => el.textContent.trim().replace(/\\s+/g, ' ')),
           legends: [...svg.querySelectorAll('[data-legend]')].filter((el) => opacity(el) >= 0.05).map((el) => el.getAttribute('data-legend')),
+          summaries: [...svg.querySelectorAll('[data-ar-summary]')].filter((el) => opacity(el) >= 0.05).map((el) => ({ kind: el.getAttribute('data-ar-summary'), text: el.textContent.trim().replace(/\\s+/g, ' '), y: el.getBoundingClientRect().y })),
           minFont: Math.min(...sizes), overlaps, overflow, panelOverflow, unresolvedColors,
           pageOverflow: document.documentElement.scrollWidth > innerWidth + 1,
           svgHeight: svgRect.height, captionY: cap?.getBoundingClientRect().y,
@@ -193,6 +194,20 @@ try {
       if (target < 2) check(!state.text.some((line) => line.includes('3 → 4 tokens')), 'premature prefill output');
       if (target < 3) check(!state.text.some((line) => line.includes('4 → 5 tokens') || line.includes('8 → 9 tokens')), 'premature round-2 output');
       if (target === 2) check(state.text.some((line) => line.includes(lang === 'zh' ? 'B 等待' : 'B waits')), 'B did not wait during C prefill');
+      if (phone && target === 3) {
+        const [roundOne, next] = state.summaries;
+        check(state.summaries.length === 2 && roundOne?.kind === 'round-1' && next?.kind === 'next', `final phone summary count/order: ${JSON.stringify(state.summaries)}`);
+        check(roundOne && next && roundOne.y < next.y, `final phone summary is not in reading order: ${JSON.stringify(state.summaries)}`);
+        for (const needle of lang === 'zh' ? ['第 1 轮 decode', 'A 5 → 6 结束', 'B 7 → 8'] : ['R1 decode', 'A 5 → 6 done', 'B 7 → 8']) {
+          check(roundOne?.text.includes(needle), `final round-1 summary missing ${needle}`);
+        }
+        for (const needle of lang === 'zh' ? ['随后 C 首次 3 → 4', '第 2 轮 decode', 'B 8 → 9', 'C 4 → 5'] : ["then C's first pass 3 → 4", 'R2 decode', 'B 8 → 9', 'C 4 → 5']) {
+          check(next?.text.includes(needle), `final follow-up summary missing ${needle}`);
+        }
+        check(roundOne && !roundOne.text.includes('3 → 4') && !roundOne.text.includes('C '), `C's first pass is still merged into round 1: ${roundOne?.text}`);
+      } else {
+        check(state.summaries.length === 0, `unexpected phone summary at phase ${target}: ${JSON.stringify(state.summaries)}`);
+      }
 
       const signature = createHash('sha256').update(JSON.stringify(state.mechanism)).digest('hex');
       const changed = previousSignature === null ? null : signature !== previousSignature;
