@@ -71,7 +71,7 @@ Chinese has no spaces between words. How does a match count there?
 
 ### In code
 
-`findFolded` works on `[]rune`, not bytes, so its offsets are characters (`find_marks.go:82-99`). A one-character query matches one rune; a two-character query matches two. The byte length never enters the count. The examples are constructed; the rune offsets are the code's.
+`findFolded` works on `[]rune`, not bytes, so its offsets are characters (`find_marks.go:82-99`). A byte is one storage unit; `会` takes three of them, but a one-character query still matches one rune. A two-character query matches two. The byte length never enters the count. The examples are constructed; the rune offsets are the code's.
 
 ### Next
 
