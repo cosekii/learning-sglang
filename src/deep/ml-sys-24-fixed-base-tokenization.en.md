@@ -45,39 +45,43 @@ Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `docs/sgl
 
 ## Step 2 · One text join, two different ID lists
 
-**One sentence.** Tokenizing two newlines inside one string yields ID 271, while encoding them as separate pieces yields IDs 198 and 198, even though the decoded text is identical.
+**One sentence.** One `encode` call produces 271 at the two-newline join, while two separate calls produce 198 on each side of their boundary.
 
 ### On the stage
 
-- The input contains `<tool_response>` followed by two newline characters and `1 + 1 = 2`.
-- The together panel encodes the string as one piece and shows `271` at the newline join.
-- The separate-pieces panel encodes one newline at a time and shows `198 198`.
-- Both panels decode back to the same two newlines. The warning is about token identity, not changed text.
+- `prefix` is the text before the join, `1 + 1 = 2\n`. `suffix` is the text after it, `\n</tool_response>`. Together they form `1 + 1 = 2\n\n</tool_response>`, the documented newline pair after `2`.
+- The one-call panel evaluates `encode(prefix + suffix)`. The tokenizer sees both newlines in one call and returns `271` at that join.
+- The two-call panel evaluates `encode(prefix) ++ encode(suffix)`. Each call sees one newline and returns `198`, shown as `198 | 198` at the boundary.
+- `++` concatenates the two ID lists. The vertical bar marks the call boundary and is not another token ID.
+- Both routes decode to the same two newlines. The call boundary changes token identity, not the text.
 
 ### Formula and symbols
 
-$$\operatorname{encode}(\text{"\\n\\n"})=[271]$$
-$$\operatorname{encode}(\text{"\\n"})\mathbin{+\!\!\!+}\operatorname{encode}(\text{"\\n"})=[198,198]$$
+$$\operatorname{encode}(p+s)\rightarrow\ldots,271,\ldots$$
+$$\operatorname{encode}(p)\mathbin{+\!\!\!+}\operatorname{encode}(s)\rightarrow\ldots,198\mid198,\ldots$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
+| $p$ | Prefix, the text before the join | First line on stage |
+| $s$ | Suffix, the text after the join | Second line on stage |
 | $\operatorname{encode}$ | Turn text into token IDs | The tokenizer in the documented example |
-| $\mathbin{+\!\!\!+}$ | Concatenate two ID lists | Separate tokenization calls |
+| $\mathbin{+\!\!\!+}$ | Concatenate two ID lists after separate calls | Two-call panel |
+| $\mid$ | Mark the call boundary between the two 198 IDs | Two-call panel; not a token ID |
 | 271 | One ID for the two-newline sequence in this example | Source article |
 | 198 | ID for one newline in this example | Source article |
 
 ### The numbers on the stage
 
-| Route | IDs at the join | Decoded text |
-|---|---|---|
-| Together | `271` | Two newlines |
-| Separate pieces | `198 198` | The same two newlines |
+| Route | Where the calls split | IDs at the join | Decoded text |
+|---|---|---|---|
+| `encode(prefix + suffix)` | No call splits the two newlines | `271` | Two newlines |
+| `encode(prefix) ++ encode(suffix)` | One newline in each call | `198, 198` | The same two newlines |
 
-The two ID lists cannot be treated as interchangeable training input. A role mask must describe the IDs produced by the route actually used.
+The prefix ends with one newline and the suffix starts with another. Separate calls preserve those as two 198 entries. Joining the ID lists does not run the tokenizer again across their shared text.
 
 ### Source boundary
 
-This is the article's Qwen example, not a tokenizer run performed for this chapter. The stage isolates its newline case; it does not claim that every model assigns these IDs or that separate tokenization always changes the result.
+This is the article's Qwen example, not a tokenizer run performed for this chapter. The stage isolates its newline case. It does not claim that every model assigns these IDs or that separate tokenization always changes the result. The number 271 is another token ID, not a merge rank or the sum of 198 and 198.
 
 ### Next
 

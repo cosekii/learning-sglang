@@ -1,3 +1,19 @@
+## 2026-12-07 19:15 PST · lane k2 · ML-133：Ch.24 Step 2 接回逐段 encode 的调用边界
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`daa2dc39`，工作树干净；该提交已是 ML-132 的未审修复材料，因此本轮不返工 ML-132，只修下一个最老合格项 **ML-133**。只改 ML Systems Ch.24 Step 2 及直接接缝，不碰其他 lane 的书或 `.bot/memory/`。回归仍只有无具体失败行的 `exit 13`，不另立教程 finding。本轮形成 **1 项 ML-133 修复材料**；协调 finding 新增／关闭 **0／0**，ML-133 保持开放。
+- **机制修复**：同一 Qwen 来源例现在明确写出 `prefix = 1 + 1 = 2\n`、`suffix = \n</tool_response>`，对照 `encode(prefix + suffix)` 与 `encode(prefix) ++ encode(suffix)`。一次调用在 `2` 后的两个换行处得到 `271`；两次调用各得到一个 `198`，拼接 ID 列仍保留 `198 | 198`。台上解释 `encode`、`prefix/suffix`、`++` 和竖线，不把 271 写成 merge rank 或算术和。双语 deep、MDX 与生成 transcript 使用同一记录。
+- **独立 reviewer 首轮与修正**：pstack-reviewer 因配置的模型不存在而未运行，改用独立 general reviewer。首轮 **NO-GO（12/12、21/24、1 内容洞）**：初稿错把 `<tool_response>` 后的换行对配上 `271／198,198`；来源数组实际在该处为 `1339／397,198`。改为来源中 `2` 后面的换行对，即 `17,271,522` 与 `17,198,198,522`。第二轮 **NO-GO（12/12、23/24、1 内容洞）** 只指出 transcript 尚未重生成；重生成后最终 **GO：易读 12/12、原十二项 24/24、内容洞 0、显示洞 0**，无剩余 scoped must-fix。R1：「两个换行放在一次 encode 调用里可以变成一个 ID，分到两次调用就各自留下一个 ID。」动画 census **M=1、S=0、F=0、X=0**。这些是作者侧材料，不是协调 verdict。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **110 页**；`BOOK=ml-sys ONLY=24 npm run transcript -- http://localhost:4837/learning-sglang` **7 步、0 flags**，最终双跑 SHA-256 均为 `79c1478b5035b81dec8b8cd468b8506ab36b3c7ef9c99ea6528a66e3e7644ceb`；Step 2 readability **0 机械问题**；deep-check **7 步 ok**；zh-check **all clear**；英中整章及中文 Step 2 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已还原。
+- **逐相与 deep 证据**：`.bot/out/ml133-step2-audit.mjs` 覆盖 English desktop／中文 desktop／中文 390 px × direct／previous × phase 0–3，另加英中 1440／360／390／430 px deep drawer，最终 **6 stage entries＋8 deep states、failures=[]**。相位依次只揭示一次调用的 `271`、两次调用的 `198 | 198`、共同结论；direct 与 previous 终态一致，ARIA 与当前 caption 一致。最低可见 SVG 字号 **11 CSS px**，无重叠或 SVG 出界。中文 390 px 滚到 controls 后 `inputTop=134.32`、`resultBottom=518.24`、`captionY=594.44`、`controlsBottom=792.61`，核心输入、两条路径、caption 与 controls 同屏。
+- **实图与代理边界**：逐相 PNG 与 deep 图存在 `.bot/out/ml133-step2/`，代表图 `.bot/out/ml133-step2/zh-390-direct-controls.png`。本模型与独立 reviewer 均不能读取 PNG，未声称人类视觉通过；显示洞 0 只依据实时 DOM、几何与文本。未运行真实训练、模型、GPU、全站回归、辅助技术、实际儿童冷读或主人最终视觉验收。来源例仍标为文章记录，本章未重跑 Qwen tokenizer。
+- **环境与后续**：自起 **4837** dev server，收尾停止；浏览器脚本均关闭。复看运行 `npx astro dev --background --port 4837 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4837/learning-sglang/ml-sys/ch/24-fixed-base-tokenization/?step=2`。提交 `[k2] Connect newline token IDs to encode call boundaries`，推 `origin/tutorials`。下一单元按 direction 修 Ch.24 Step 3 的 **ML-134**，一次一步。
+
+**本轮总结（≤5 行）**：lane k2 修 ML Systems Ch.24 Step 2 的 ML-133：用 `2` 后的同一换行接缝对照一次 `encode(prefix + suffix)` 的 271 与两次 `encode` 后拼接 ID 的 `198 | 198`，说明调用边界为何会改变 ID。
+独立 reviewer 经两轮修正后 GO：12/12、24/24、0 内容洞、0 显示洞；build 110 页，transcript 双跑同 SHA，readability／deep／zh／双语 mobile 全过。
+6 个舞台入口＋8 个 deep 状态零失败；代表图 `.bot/out/ml133-step2/zh-390-direct-controls.png`，本地 `http://localhost:4837/learning-sglang/ml-sys/ch/24-fixed-base-tokenization/?step=2`。ML-133 不自行关闭。
+
+---
+
 ## 2026-12-07 18:27 PST · lane k2 · ML-132：Ch.24 Step 1 从具体对话到角色 mask
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`bdbdc101`，工作树干净。本 fresh clone 不搬写 direction 所指旧树 dirty；只修 ML Systems Ch.24 Step 1 的 **ML-132**，不开新章，不碰其他 lane 的书或 `.bot/memory/`。回归只有无具体失败行的 `exit 13`，不另立教程 finding。本轮形成 **1 项 ML-132 修复材料**；协调 finding 新增／关闭 **0／0**，ML-132 保持开放。

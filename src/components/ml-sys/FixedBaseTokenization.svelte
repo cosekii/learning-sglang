@@ -19,13 +19,13 @@
     mobileFoot: 'Constructed IDs · no tokenizer run.', mobileFootZh: '构造 ID · 未运行 tokenizer。',
     phaseCount: 4, desktopH: 630, phoneH: 460,
   }, {
-    caption: `Separate tokenization can change IDs at a join. Two newlines become ${T.newlineTogetherId} together, but ${T.newlineSeparateIds.join(' and ')} apart.`,
-    captionZh: `分开分词可能改变接缝处的 ID。两个换行一起算得到 ${T.newlineTogetherId}，分开算得到 ${T.newlineSeparateIds.join(' 和 ')}。`,
+    caption: `One encode call returns ${T.newlineTogetherId} for both newlines. Two calls return ${T.newlineSeparateIds[0]} each, and joining those ID lists does not merge them.`,
+    captionZh: `一次 encode 把两个换行变成 ${T.newlineTogetherId}。两次 encode 各得到 ${T.newlineSeparateIds[0]}，拼接 ID 也不会合并。`,
     title: 'One text join, two different ID lists', titleZh: '同一个文字接缝，两列不同的 ID',
     mobileTitle: 'Same text · different IDs', mobileTitleZh: '同样的文字 · 不同的 ID',
     foot: 'Documented Qwen tokenizer example · not rerun locally.', footZh: '来源文章中的 Qwen 分词例 · 本地未重跑。',
     mobileFoot: 'Documented example · not rerun.', mobileFootZh: '来源例 · 本地未重跑。',
-    phaseCount: 4, desktopH: 560, phoneH: 720,
+    phaseCount: 4, desktopH: 560, phoneH: 470,
   }, {
     caption: 'First, render before and after one message. The suffix gets that message\'s role mask.',
     captionZh: '先渲染加入一条消息前后的文本。新增后缀继承这条消息的角色 mask。',
@@ -158,27 +158,29 @@
         </g>
       {/if}
       {#if step === 1}
-        <text x={phone ? 18 : 30} y="60" class="label">{phone ? t('Same text, new token boundaries.', '文字不变，分词边界变了。') : t('The text is unchanged. Only the tokenization boundaries move.', '文字没有改变，只有分词边界发生变化。')}</text>
-        <rect x={phone ? 20 : 180} y={phone ? 82 : 88} width={phone ? 260 : 360} height="70" rx="11" fill="var(--panel)" stroke="var(--line)" />
-        <text x={W / 2} y={phone ? 112 : 118} text-anchor="middle" class="small strong">{t('Inside the text', '文字中的接缝')}</text>
-        <text x={W / 2} y={phone ? 140 : 144} text-anchor="middle" class="mono">{'<tool_response>\\n\\n1 + 1 = 2'}</text>
+        <text x={phone ? 18 : 30} y={phone ? 50 : 56} class="label">{phone ? t('encode = text → IDs', 'encode = 文字 → ID') : t('encode turns text into IDs.', 'encode 把文字变成 ID。')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 68 : 76} class="label">{phone ? t('One call or two at the newline join?', '两个换行：一次调用，还是两次？') : t('The two newlines can share one call or split across two.', '两个换行可以在同一次调用里，也可以分到两次调用。')}</text>
+        <rect x={phone ? 20 : 30} y={phone ? 80 : 88} width={phone ? 260 : 660} height={phone ? 70 : 92} rx="11" fill="var(--panel)" stroke="var(--line)" />
+        <text x={phone ? 34 : 46} y={phone ? 100 : 114} class="mono">{t('prefix (before) = "1 + 1 = 2\\n"', 'prefix（前段）= "1 + 1 = 2\\n"')}</text>
+        <text x={phone ? 34 : 46} y={phone ? 122 : 138} class="mono">{t('suffix (after) = "\\n</tool_response>"', 'suffix（后段）= "\\n</tool_response>"')}</text>
+        <text x={phone ? 34 : 46} y={phone ? 142 : 162} class="mono">{phone ? '→ "1 + 1 = 2\\n\\n</tool_response>"' : 'prefix + suffix → "1 + 1 = 2\\n\\n</tool_response>"'}</text>
         {#each [0, 1] as panel}
           {@const x = phone ? 20 : 30 + panel * 345}
-          {@const y = phone ? 184 + panel * 236 : 190}
-          <rect {x} {y} width={phone ? 260 : 315} height="200" rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x={x + 16} y={y + 30} class="small strong">{panel === 0 ? t('TOGETHER', '一起分词') : t('SEPARATE PIECES', '分开分词')}</text>
-          <text x={x + 16} y={y + 60} class="tiny">{panel === 0 ? t('one string with two newlines', '一个字符串，含两个换行') : t('encode one newline at a time', '每次只编码一个换行')}</text>
-          <g opacity={phase >= 1 ? 1 : 0} class="reveal">
-            <text x={x + 16} y={y + 104} class="small">{t('IDs at the join', '接缝处的 ID')}</text>
-            <text data-newline-ids={panel} x={x + 16} y={y + 140} class="result">{panel === 0 ? T.newlineTogetherId : T.newlineSeparateIds.join(' ')}</text>
+          {@const y = phone ? 160 + panel * 110 : 198}
+          <rect {x} {y} width={phone ? 260 : 315} height={phone ? 96 : 200} rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x={x + 16} y={y + (phone ? 18 : 26)} class="small strong">{panel === 0 ? t('ONE CALL', '一次调用') : t('TWO CALLS, THEN JOIN IDS', '两次调用，再拼接 ID')}</text>
+          <text x={x + 16} y={y + (phone ? 40 : 58)} class="mono">{panel === 0 ? 'encode(prefix + suffix)' : 'encode(prefix) ++ encode(suffix)'}</text>
+          <text x={x + 16} y={y + (phone ? 60 : 86)} class="tiny">{panel === 0 ? t('one call sees both newlines', '一次调用看到两个换行') : t('++ joins ID lists · | = call boundary', '++ 拼接 ID 列 · | 是调用边界')}</text>
+          <g opacity={phase >= panel + 1 ? 1 : 0} class="reveal">
+            {#if !phone}<text x={x + 16} y={y + 114} class="small">{t('at the newline join', '换行接缝处')}</text>{/if}
+            <text data-newline-ids={panel} x={x + 16} y={y + (phone ? 82 : 146)} class="result">{panel === 0 ? `… ${T.newlineTogetherId} …` : `… ${T.newlineSeparateIds.join(' | ')} …`}</text>
           </g>
-          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
-            <text x={x + 16} y={y + 176} class="tiny">{t('decodes to the same two newlines', '都解码为同样的两个换行')}</text>
-          </g>
+          {#if !phone}<text x={x + 16} y={y + 178} class="tiny">{t('decodes to the same two newlines', '都解码为同样的两个换行')}</text>{/if}
         {/each}
+        {#if phone}<text x={W / 2} y="386" text-anchor="middle" class="tiny">{t('Both routes decode to the same two newlines.', '两条路径都解码为同样的两个换行。')}</text>{/if}
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-          <text x={W / 2} y={phone ? 662 : 452} text-anchor="middle" class="result">{t('same text ≠ same IDs', '文字相同 ≠ ID 相同')}</text>
-          <text x={W / 2} y={phone ? 692 : 492} text-anchor="middle" class="small strong">{t('Next: take only the suffix added by one message.', '下一步：只取一条消息新增的后缀。')}</text>
+          <text x={W / 2} y={phone ? 412 : 452} text-anchor="middle" class="result">{t('same text ≠ same IDs', '文字相同 ≠ ID 相同')}</text>
+          <text x={W / 2} y={phone ? 438 : 492} text-anchor="middle" class="small strong">{t('Next: take only the suffix added by one message.', '下一步：只取一条消息新增的后缀。')}</text>
         </g>
       {/if}
       {#if step === 2}
