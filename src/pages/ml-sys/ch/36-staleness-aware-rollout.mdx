@@ -23,6 +23,8 @@ Step 3 follows `areal/core/staleness_manager.py:121-146` and the acceptance call
 
 Step 4 follows `areal/core/workflow_executor.py:489-611,1017-1038`. A constructed direct `rollout.wait(4)` sorts eleven results by runner task `create_time`, selects t1–t4, requeues seven, and applies the fixed selected-only permutation `[t3,t1,t4,t2]`. Consumption leaves `accepted=10`. `PPOTrainer.prepare_batch` instead uses `active_submit_and_wait`, normally requesting one accepted result at a time and skipping `None`; the stage does not conflate that path with the direct selection example.
 
+Step 5 follows `areal/experimental/trainer/rl.py:263-297,345-346`. In the constructed handoff, the trainer consumes the four accepted trajectories, pauses rollout, and updates weights. t11 and t13 finish during pause, updating the manager to `A=12,R=0` while their results wait undrained. `rollout.set_version(1)` changes capacity from 0 to 4 without waking the producer. `resume` wakes it and drains those two results, giving nine old pending results. Saving, evaluation, and statistics stay off the stage.
+
 </details>
 
 <details class="i18n-zh">
@@ -37,5 +39,7 @@ Step 4 follows `areal/core/workflow_executor.py:489-611,1017-1038`. A constructe
 第 3 步依据 `areal/core/staleness_manager.py:121-146` 和 `areal/core/workflow_executor.py:865-980` 的完成回调。拒绝 t12 会让 running 减 1、rejected 加 1，为 t13 释放一格。接受 t6–t10 把五个任务从 running 移到累计 accepted，`accepted+running=12` 不变，staleness capacity 仍为 0。
 
 第 4 步依据 `areal/core/workflow_executor.py:489-611,1017-1038`。构造的 direct `rollout.wait(4)` 按 runner 任务的 `create_time` 排序 11 份结果，选择 t1–t4，放回 7 份，只对选中项应用固定排列 `[t3,t1,t4,t2]`。消费后 `accepted=10` 不变。`PPOTrainer.prepare_batch` 走 `active_submit_and_wait`，通常每次取一份 accepted 结果并跳过 `None`；本章不把默认取批路径与 direct 选择例混为一谈。
+
+第 5 步依据 `areal/experimental/trainer/rl.py:263-297,345-346`。在构造的交接中，trainer 消费 4 条 accepted trajectory，暂停 rollout 并更新权重。t11 和 t13 在暂停期间完成，manager 更新到 `A=12,R=0`，但结果仍待取出。`rollout.set_version(1)` 让 capacity 从 0 变为 4，但不唤醒 producer。`resume` 唤醒 producer 并取出这两份结果，得到 9 份旧待取结果。保存、评估和统计不画进舞台。
 
 </details>

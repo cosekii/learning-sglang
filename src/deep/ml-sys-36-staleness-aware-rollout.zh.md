@@ -134,3 +134,36 @@ $$A_{after}=A_{before}=10,\qquad |requeued|=11-4=7$$
 在本书构造的交接中，trainer 收到 `[t3,t1,t4,t2]` 作为输入。下一步展示这批输入被消费，随后暂停 rollout、更新权重并设置 version 1。打开 4 个新名额的是版本增加，不是结果消费。
 
 来源：`areal/core/workflow_executor.py:489-611,1017-1038`；`areal/core/async_task_runner.py:34-50,440-466`；`areal/experimental/trainer/rl.py:193-204`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。
+
+## 第 5 步 · 新权重版本打开四个名额
+
+**一句话。** trainer 暂停 rollout 并更新权重后，`set_version(1)` 让额度增加 4；只有 `resume` 会唤醒 producer 并取出完成结果。
+
+### 图上是什么
+
+- 在构造的交接中，`actor.ppo_update` 消费 `[t3,t1,t4,t2]`。消费不减少 accepted，所以 `accepted` 仍为 10。
+- `rollout.pause()` 阻止新提交，但不取消 t11 或 t13。`actor.update_weights` 完成时，版本和计数不变。
+- 随后 t11 和 t13 在构造时刻被接受。manager 达到 `A=12,R=0`，但结果处于 `done-awaiting-drain`，尚未进入结果队列。
+- `rollout.set_version(1)` 只改 `v`，所以在 `paused=true` 时 capacity 为 4。`resume` 清除暂停、通知 producer，并让 runner 取出 t11 和 t13。现在有 9 份旧结果待取。
+- 固定 trainer 在设置版本和恢复之间还执行保存、checkpoint、评估和统计。这些操作不画进舞台。
+
+### 公式与符号
+
+$$L(v)=(\eta+v+1)B,\qquad L(1)-L(0)=B=4$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $L(v)$ | 版本 $v$ 的 accepted + running 上限 | `StalenessManager.get_capacity` |
+| $v$ | rollout policy 版本 | `RemoteInfEngine.set_version` |
+| `done-awaiting-drain` | 工作流已完成且 manager 已更新，结果尚未取出 | `AsyncTaskRunner._run_async_loop` |
+| `paused` | 新提交和结果取出都被按住 | dispatcher 与 runner 的暂停状态 |
+
+### 代入图上的数
+
+版本更新前 $c=\min(10,(2+0+1)\times4-12)=0$。`set_version(1)` 后 $c=\min(10,(2+1+1)\times4-12)=4$。`set_version` 不重置计数，也不唤醒 producer；`resume` 才负责唤醒并允许取出结果。
+
+### 接下来
+
+version 1 接纳 t14–t17。它们被接受后，`A` 达到 16，额度再次占满。
+
+来源：`areal/experimental/trainer/rl.py:263-297,345-346`；`areal/core/workflow_executor.py:435-452`；`areal/core/async_task_runner.py:343-368,641-657`；`areal/core/remote_inf_engine.py:441-449,535-558`；`areal/core/staleness_manager.py:97-111`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。

@@ -134,3 +134,36 @@ The stage uses a **constructed direct `rollout.wait(4)`** to expose selection. `
 In the chapter's constructed handoff, the trainer receives `[t3,t1,t4,t2]` as its input. The next step shows that input being consumed, then pauses rollout, updates weights, and sets version 1. The version increment, not result consumption, opens four new slots.
 
 Sources: `areal/core/workflow_executor.py:489-611,1017-1038`; `areal/core/async_task_runner.py:34-50,440-466`; `areal/experimental/trainer/rl.py:193-204`. All are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`.
+
+## Step 5 · A new version opens four slots
+
+**One sentence.** After the trainer pauses rollout and updates weights, `set_version(1)` raises the allowance by four; only `resume` wakes the producer and drains completed results.
+
+### On the stage
+
+- In the constructed handoff, `actor.ppo_update` consumes `[t3,t1,t4,t2]`. `accepted` stays 10 because consumption does not decrement it.
+- `rollout.pause()` blocks new submissions without cancelling t11 or t13. `actor.update_weights` completes while the version and counters remain fixed.
+- t11 and t13 then finish accepted at constructed points. The manager reaches `A=12,R=0`, but their results are `done-awaiting-drain`, not new entries in the result queue.
+- `rollout.set_version(1)` changes only `v`, giving capacity 4 while `paused=true`. `resume` clears pause, notifies the producer, and lets the runner drain t11 and t13. Nine old results now wait.
+- The pinned trainer also saves, checkpoints, evaluates, and logs statistics between version setting and resume. Those operations stay off the stage.
+
+### Formula and symbols
+
+$$L(v)=(\eta+v+1)B,\qquad L(1)-L(0)=B=4$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $L(v)$ | Accepted-plus-running ceiling at version $v$ | `StalenessManager.get_capacity` |
+| $v$ | Rollout policy version | `RemoteInfEngine.set_version` |
+| `done-awaiting-drain` | Workflow finished and manager updated, result not yet drained | `AsyncTaskRunner._run_async_loop` |
+| `paused` | New submission and result draining are held | Dispatcher and runner pause state |
+
+### The numbers on the stage
+
+Before the version update, $c=\min(10,(2+0+1)\times4-12)=0$. After `set_version(1)`, $c=\min(10,(2+1+1)\times4-12)=4$. `set_version` resets no counter and does not wake the producer; `resume` performs the wakeup and permits result draining.
+
+### Next
+
+Version 1 admits t14–t17. Their accepted completions bring `A` to 16 and fill the allowance again.
+
+Sources: `areal/experimental/trainer/rl.py:263-297,345-346`; `areal/core/workflow_executor.py:435-452`; `areal/core/async_task_runner.py:343-368,641-657`; `areal/core/remote_inf_engine.py:441-449,535-558`; `areal/core/staleness_manager.py:97-111`. All are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`.
