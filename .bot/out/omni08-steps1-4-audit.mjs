@@ -5,7 +5,7 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 const base = (process.env.BASE || 'http://localhost:4342/learning-sglang').replace(/\/$/, '');
 const chapter = `${base}/omni/ch/04-readiness-contracts/`;
 const outDir = process.env.OUT || '.bot/out/omni08-final-matrix';
-const FINAL_PHASE = { 1: 2, 2: 4, 3: 2, 4: 2, 5: 3 };
+const FINAL_PHASE = { 1: 2, 2: 4, 3: 2, 4: 5, 5: 3 };
 const STEPS = (process.env.STEPS || '1,2,3,4,5').split(',').map(Number);
 mkdirSync(outDir, { recursive: true });
 
@@ -14,14 +14,14 @@ const EXPECTED = {
     ['0 / 2 ARRIVED', '1 / 2 ARRIVED', 'thinker → scheduler'],
     ['1 chunk stored', '2 chunks stored', 'prefetched_chunks = [0,1,2]', 'scheduler.abort(A)', 'CompleteMessage(success=false)'],
     ['A · 4 / 5 usable', 'A · 5 / 5 usable', 'B · 3 stored · 2 / 5 usable'],
-    ['excluded this decode', '2 / 2 inputs · ready', 'feedback + text → next input'],
+    ['excluded this decode', '2 / 2 inputs · ready', '[1, 2] + [20, 20] = [21, 22]', 'WAIT · feedback kept', '2 / 2 inputs · ready', '[1, 2] + [7, 8] = [8, 10]'],
     ['ready check: A waits; only B is ready', "copy_rows keeps A's KV slot, length and next input id", "B's result is processed; A returns unchanged, still not ready", 'feedback arrives; A can decode next'],
   ],
   zh: [
     ['0 / 2 份已到', '1 / 2 份已到', 'thinker → scheduler'],
     ['1 段已存', '2 段已存', 'prefetched_chunks = [0,1,2]', 'scheduler.abort(A)', 'CompleteMessage(success=false)'],
     ['A · 4 / 5 段可用', 'A · 5 / 5 段可用', 'B · 3 段已存 · 2 / 5 段可用'],
-    ['本轮 decode 排除', '2 / 2 份输入 · 就绪', 'feedback + 文字 → 下一步输入'],
+    ['本轮 decode 排除', '2 / 2 份输入 · 就绪', '[1, 2] + [20, 20] = [21, 22]', '等待 · feedback 保留', '2 / 2 份输入 · 就绪', '[1, 2] + [7, 8] = [8, 10]'],
     ['就绪检查：A 等待；只有 B 就绪', 'copy_rows 保留 A 的 KV 位置、长度和下一个输入 id', 'B 的结果处理完；A 原样回来，但仍未就绪', 'feedback 到了；A 下轮可以 decode'],
   ],
 };
@@ -165,7 +165,13 @@ function checkState(result, state, phase, lang) {
     if (!state.text.includes('im_end')) failures.push('trailing im_end is not named');
   }
   if (result.step === 4) {
-    if (!state.peerVisible || !state.text.includes(lang === 'zh' ? '本轮运行' : 'decodes')) failures.push('ready peer does not continue while A waits');
+    if (phase === 0 && (!state.peerVisible || !state.text.includes(lang === 'zh' ? '本轮运行' : 'decodes'))) failures.push('ready peer does not continue while A waits');
+    if (phase >= 3) {
+      if (!state.text.includes(lang === 'zh' ? '新例子 · 同一 A' : 'NEW EXAMPLE · SAME A')) failures.push('separate feedback-first run missing');
+      if (state.text.includes(lang === 'zh' ? '文字流 · 未结束' : 'text stream · open') !== (phase === 3)) failures.push('open-stream timing');
+      if (state.text.includes(lang === 'zh' ? '文字流 · 已结束' : 'text stream · done') !== (phase >= 4)) failures.push('stream-done timing');
+      if (!state.text.includes(lang === 'zh' ? '下段文字：空' : 'next text: empty')) failures.push('missing-text queue is not visible');
+    } else if (state.text.includes(lang === 'zh' ? '新例子 · 同一 A' : 'NEW EXAMPLE · SAME A')) failures.push('separate run appeared too early');
   }
   if (result.step === 5) {
     const expectedLocation = phase === 1 ? 'excluded' : 'running';
@@ -188,6 +194,7 @@ const results = [];
 const directFinals = new Map();
 let negativeControlDetected = false;
 let negativeRejoinControlDetected = false;
+let negativeFeedbackControlDetected = false;
 try {
   for (const step of STEPS) {
     for (const combo of [
@@ -212,6 +219,10 @@ try {
           if (step === 5 && combo.name === 'en-desktop' && entry === 'direct' && phase === 2) {
             const negative = { ...state, rejoinLocation: 'excluded' };
             if (checkState(result, negative, phase, combo.lang).some((failure) => failure.includes('rejoin location'))) negativeRejoinControlDetected = true;
+          }
+          if (step === 4 && combo.name === 'en-desktop' && entry === 'direct' && phase === 3) {
+            const negative = { ...state, text: state.text.replace('text stream · open', 'text stream · done') };
+            if (checkState(result, negative, phase, combo.lang).some((failure) => failure.includes('stream-done timing') || failure.includes('open-stream timing'))) negativeFeedbackControlDetected = true;
           }
           const record = { phase, ...state, failures: checkState(result, state, phase, combo.lang) };
           result.failures.push(...record.failures);
@@ -290,7 +301,8 @@ const summary = {
   minFont: Math.min(...results.filter((r) => r.kind === 'stage').flatMap((r) => r.states.map((s) => s.minFont))),
   negativeControlDetected,
   negativeRejoinControlDetected,
-  failures: results.flatMap((r) => r.failures.map((f) => ({ kind: r.kind, step: r.step, combo: r.combo, entry: r.entry, failure: f }))).concat(!STEPS.includes(2) || negativeControlDetected ? [] : [{ kind: 'probe', failure: 'negative control was not detected' }]).concat(!STEPS.includes(5) || negativeRejoinControlDetected ? [] : [{ kind: 'probe', failure: 'rejoin negative control was not detected' }]),
+  negativeFeedbackControlDetected,
+  failures: results.flatMap((r) => r.failures.map((f) => ({ kind: r.kind, step: r.step, combo: r.combo, entry: r.entry, failure: f }))).concat(!STEPS.includes(2) || negativeControlDetected ? [] : [{ kind: 'probe', failure: 'negative control was not detected' }]).concat(!STEPS.includes(5) || negativeRejoinControlDetected ? [] : [{ kind: 'probe', failure: 'rejoin negative control was not detected' }]).concat(!STEPS.includes(4) || negativeFeedbackControlDetected ? [] : [{ kind: 'probe', failure: 'feedback negative control was not detected' }]),
 };
 writeFileSync(`${outDir}/report.json`, JSON.stringify({ summary, results }, null, 2));
 console.log(JSON.stringify(summary, null, 2));

@@ -197,16 +197,16 @@ $$B\iff d\lor\left(p\land u\ge m\right)$$
 
 ## 第 4 步 · 当前步的反馈是下一步的输入
 
-> **一句话：** 当前 talker 步留下的 feedback 是下一步输入的一部分；文字流未结束时，feedback 和下一段 thinker 文字都到齐，这个请求的下一步 decode 才能运行。
+> **一句话：** 文字流未结束时，下一步 decode 需要 feedback 和下一段 thinker 文字；文字流结束后，固定 pad 可以代替文字，但仍然需要 feedback。
 
 ### 图上是什么
 
 - 本步是地图的 `decode feedback · 3 of 3` 规则，接在 one-shot handoff 和两个 buffered-stream 阶段之后。
 - **feedback** 是当前步为同一个请求的下一步准备的输入。code predictor 在当前 `talker_ar` 步内算出声音 codes，同时给出反馈向量；反馈向量进入 `pending_feedback_queue`。它不是发给 `code2wav` 的 code 编号，也不是整条请求已经完成的信号。
-- 顶行只标两份输入从哪里来：feedback 来自当前 talker 步，下一段文字来自 thinker 流。请求面板跟踪 A，文字流始终未结束；另一个小行 B 与 A 同属这个构造 batch，两份输入都已就绪。
-- A 的下一段文字先到，但 feedback 未到，所以 A 被排除在本次 decode 外。当前 talker 步随后产出 feedback，两份输入就绪；最后一相，同一个 A 面板把它们合成下一步输入。
-- 蓝框表示这份输入已到，灰虚线表示还没到。A 被排除时 B 仍运行，说明就绪检查按行排除，不要求整个 batch 一起停住。
-- 另有一种本图不画的情况：有 feedback 但没有下一段文字时，只要文字流未结束也会等待。文字流结束后，实现可用固定的 `tts_pad_embed` 代替缺失文字，但仍必须有 feedback。
+- 前三相跟踪文字流尚未结束的 A。下一段文字 `[20, 20]` 先到，但 feedback 未到，所以 A 被排除在本次 decode 外。feedback `[1, 2]` 随后到达，同一个面板显示两者相加得到 `[21, 22]`。B 与 A 同属原例的构造 batch，在 A 等待时运行。
+- 后三相另起一个没有后续关系的 A 例子。feedback `[1, 2]` 已到，下一段文字队列为空。虽然 `tts_pad_embed = [7, 8]` 已存在，只要文字流未结束，A 就保留 feedback 并等待。
+- 随后文字流结束，pad 才能使用。最后一相把 feedback 和 pad 相加得到 `[8, 10]`。两个 A 面板是独立例子，不是同一个请求先后变成两种状态。
+- 蓝框表示输入可用，灰虚线表示输入缺失或还不能用。pad 的虚线很关键：值已经存在，但流未结束时实现不能选用它。这些向量和两项求和都来自固定测试。
 
 ### 公式
 
@@ -236,15 +236,20 @@ $$X_{k+1}=F_k+\begin{cases}T_{k+1},&\exists T_{k+1}\\P,&d\land \exists P\end{cas
 
 ### 代入图上的数
 
-本例 $d=\mathrm{false}$，所以公式化简为 $R_{k+1}\iff \exists F_k\land \exists T_{k+1}$。
+第一例 $d=\mathrm{false}$，所以公式化简为 $R_{k+1}\iff \exists F_k\land \exists T_{k+1}$。第二例的文字队列为空，是否就绪取决于 $d\land \exists P$。
 
-| 相位 | $F_k$ | $T_{k+1}$ | $R_{k+1}$ | 图上结果 |
-|---|---|---|---|---|
-| 1 | 未到 | 已到 | 否 | A 本轮 decode 排除；B 本轮运行 |
-| 2 | 已到 | 已到 | 是 | 两份输入就绪 |
-| 3 | 已到 | 已到 | 是 | 相加后形成下一步输入 |
+| 相位 | feedback | 文字与 pad | 结果 |
+|---|---|---|---|
+| 1 · 第一个 A | 缺失 | `[20, 20]`；未结束 | 等待；B 运行 |
+| 2 · 第一个 A | `[1, 2]` | `[20, 20]`；未结束 | 就绪 |
+| 3 · 第一个 A | `[1, 2]` | `[20, 20]`；未结束 | 和 `[21, 22]` |
+| 4 · 独立的 A | `[1, 2]` | 空；未结束；pad 不可用 | 等待；保留 feedback |
+| 5 · 独立的 A | `[1, 2]` | 空；已结束；pad 可用 | 就绪 |
+| 6 · 独立的 A | `[1, 2]` | 空；已结束；pad 可用 | 和 `[8, 10]` |
 
-另一种「feedback 已到、下一段文字未到」的等待情况不在图上。$d=\mathrm{false}$ 时，同一公式也给这种情况算出 $R_{k+1}=\mathrm{false}$。
+图上的两项求和是 $[1,2]+[20,20]=[21,22]$ 和 $[1,2]+[7,8]=[8,10]$。
+
+pad 存在本身不能通过检查。第 4 相有 $P$，但 $d=\mathrm{false}$，所以 $R_{k+1}=\mathrm{false}$。第 5 相同时有 $d=\mathrm{true}$ 和 $P$，不需要再补一段文字就能就绪。
 
 ### 源码怎样产生并消费 feedback
 
@@ -272,7 +277,7 @@ thinker 的文字 chunk 进入 `pending_text_queue`。每次准备 decode 时，
 
 ### 接下来
 
-下一步重演 A 先前的等待。它带着 KV 状态在本轮 decode 外等待，再于下一次就绪检查前回来。
+下一步重演第一个 A 例子在 feedback 到达前的等待。它带着 KV 状态在本轮 decode 外等待，再于下一次就绪检查前回来。
 
 ## 第 5 步 · 被排除的行保留状态再回来
 
@@ -280,7 +285,7 @@ thinker 的文字 chunk 进入 `pending_text_queue`。每次准备 decode 时，
 
 ### 图上是什么
 
-- 本步重演第 4 步 feedback 到达前的一刻。构造的 running batch 开场依次是 B、A。B 已有 feedback 和文字，但第一面板只把它标为就绪；A 被复制出去后，B 才开始 decode。
+- 本步重演第 4 步第一个 A 例子在 feedback 到达前的一刻。构造的 running batch 开场依次是 B、A。B 已有 feedback 和文字，但第一面板只把它标为就绪；A 被复制出去后，B 才开始 decode。
 - `update_running_batch()` 为 A 调用 `copy_rows()`。橙色的 A 卡移入 `excluded_batch`，也就是未就绪行的等待格。这不是失败或取消。
 - A 的 **KV 状态**是旧 token 保存的位置、数量和下一个输入。卡片在每一相都显示位置 7、3 个 token、下一输入 id 9。位置 7 是构造值；长度 3 和下一 id 9 与固定测试一致。
 - B 的结果处理完后，`merge_excluded_rows()` 把同一张 A 卡放回 running batch，并清空 `excluded_batch`。A 仍是橙色，因为回来不会产生 feedback。

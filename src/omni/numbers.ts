@@ -413,11 +413,37 @@ export const READINESS_BUILD_SNAPSHOTS = readinessBuildSnapshots.map((snapshot) 
   usable: snapshot.stored - (snapshot.trailingEnd ? 1 : 0),
 }));
 
+// The pinned tests use these vectors for ordinary text and final-pad decode inputs.
+const readinessFeedback = [1, 2] as const;
+const readinessNextText = [20, 20] as const;
+const readinessPad = [7, 8] as const;
+const readinessVectorSum = (a: readonly number[], b: readonly number[]) => a.map((value, index) => value + b[index]);
+const readinessVectorText = (values: readonly number[]) => `[${values.join(', ')}]`;
+const readinessTextSum = readinessVectorSum(readinessFeedback, readinessNextText);
+const readinessPadSum = readinessVectorSum(readinessFeedback, readinessPad);
+export const READINESS_FEEDBACK_VECTORS = {
+  feedback: readinessVectorText(readinessFeedback),
+  text: readinessVectorText(readinessNextText),
+  pad: readinessVectorText(readinessPad),
+  textSum: readinessVectorText(readinessTextSum),
+  padSum: readinessVectorText(readinessPadSum),
+} as const;
+if (READINESS_FEEDBACK_VECTORS.textSum !== '[21, 22]' || READINESS_FEEDBACK_VECTORS.padSum !== '[8, 10]') {
+  throw new Error('Readiness decode vectors must match the pinned text and pad tests');
+}
+
 // Next text arrives first; feedback then unlocks and forms the next decode input.
 export const READINESS_FEEDBACK_SNAPSHOTS = [
   { feedback: false, text: true, combined: false },
   { feedback: true, text: true, combined: false },
   { feedback: true, text: true, combined: true },
+] as const;
+
+// A separate run starts with feedback but no text. Only stream completion makes the pad eligible.
+export const READINESS_FEEDBACK_WAIT_SNAPSHOTS = [
+  { streamDone: false, padReady: false, combined: false },
+  { streamDone: true, padReady: true, combined: false },
+  { streamDone: true, padReady: true, combined: true },
 ] as const;
 
 // One unready row parks outside the decode, then rejoins with the same KV state.

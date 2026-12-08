@@ -15,6 +15,8 @@
     READINESS_BUILD_MIN_CHUNKS,
     READINESS_BUILD_SNAPSHOTS,
     READINESS_FEEDBACK_SNAPSHOTS,
+    READINESS_FEEDBACK_WAIT_SNAPSHOTS,
+    READINESS_FEEDBACK_VECTORS,
     READINESS_REJOIN_BATCH_ROWS,
     READINESS_REJOIN_WAITING_ROWS,
     READINESS_REJOIN_FEEDBACK_ARRIVED,
@@ -35,8 +37,8 @@
     caption: 'By default, five usable chunks can start building the request early. A finished stream can also start building with fewer chunks.',
     captionZh: '默认存够 5 段可用 chunk 就能提前构建。流结束后，不够 5 段也能构建。',
   }, {
-    caption: "Feedback is this step's input for the next step. In this example, the next step needs both feedback and its next text.",
-    captionZh: 'feedback 是本步留给下一步的输入。本例中，两份都到，下一步才算就绪。',
+    caption: 'While text flows, the next step needs feedback and next text. After text ends, a fixed pad can replace text, but feedback is still required.',
+    captionZh: '文字流未结束时，下一步要 feedback 和下一段文字。文字结束后，固定 pad 可代替文字，但仍要 feedback。',
   }, {
     caption: "Replay A's waiting moment with its KV state in excluded_batch. It rejoins after B's result, then becomes ready when feedback arrives.",
     captionZh: '重演 A 带 KV 状态在 excluded_batch 等的一刻。B 出结果后 A 回来；feedback 到了才就绪。',
@@ -53,7 +55,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [3, 5, 3, 3, 4, 5, 4];
+  const PHASE_COUNTS = [3, 5, 3, 6, 4, 5, 4];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -81,7 +83,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [400, 650, 500, 400, 700, 690, 720][step] : [340, 500, 390, 450, 500, 480, 450][step]);
+  const H = $derived(phone ? [400, 650, 500, 560, 700, 690, 720][step] : [340, 500, 390, 500, 500, 480, 450][step]);
   const terminalPanels = $derived([
     { key: 'done', title: t('NORMAL END', '正常结束'), method: 'put_done(A)', signal: 'StreamSignal(is_done=true)', result: 'get(A) → None', at: 1, color: 'var(--accent)', soft: 'var(--accent-soft)' },
     { key: 'error', title: t('FAILURE', '失败'), method: 'put_error(A, E)', signal: 'StreamSignal(error=E)', result: 'get(A) raises E', at: 2, color: 'var(--gen)', soft: 'var(--gen-soft)' },
@@ -121,7 +123,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('An image-only speech request needs complete image_encoder and preprocessing inputs. With zero or one of the two inputs, thinker waits. With both inputs, thinker dispatches the request to the scheduler. This waiting rule is a one-shot handoff.', '只有图的 speech 请求需要 image_encoder 和 preprocessing 的完整输入。两份输入到 0 份或 1 份时，thinker 等待；两份都到齐时，thinker 把请求交给 scheduler。这种等待规则叫 one-shot handoff。') : step === 1 ? t('Talker_ar opts in to store one, two, then three early chunks in arrival order. In a fresh example with opt-in off, chunk zero does not enter the scheduler\'s to-do list. The stage aborts request A and sends a failure notice with success false. Storage does not imply computation has started.', 'talker_ar 允许按到达顺序存下 1、2、3 段早到 chunk。新例子关闭这项允许，chunk 0 不进入 scheduler 待办列表；stage 中止请求 A，并发送 success=false 的失败通知。存下不表示开始计算。') : step === 2 ? t('The default early-build minimum is five usable chunks. Four usable chunks with an open stream wait; five can enter the request builder. A finished stream can also enter with two usable chunks. Entering the builder does not mean GPU work has started.', '默认至少 5 段可用 chunk 才能提前构建。流未结束时，4 段等待，5 段进入请求构建器；流已结束时，2 段也能进入。进入构建器不表示 GPU 已开始计算。') : step === 3 ? t('Feedback is input produced by the current talker step for the next step. In this example, the next thinker text arrives first and waits for feedback. When feedback arrives, both inputs are ready. They then combine into the next talker input. The thinker text stream stays open.', 'feedback 是当前 talker 步为下一步准备的输入。本例下一段 thinker 文字先到，等 feedback；feedback 到达后，两份输入就绪，再合成下一步 talker 输入。thinker 文字流始终未结束。') : step === 4 ? t('Replay the moment before Step 4 feedback arrived. Request A waits in excluded_batch while B decodes. The waiting row keeps constructed slot 7, three tokens and next input id 9. After B produces a result, A rejoins unchanged but is not ready until feedback arrives.', '重演第 4 步 feedback 到达前的一刻。A 进入 excluded_batch 等待，B 继续 decode。等待行保留构造的 slot 7、3 个 token 和下一输入 id 9。B 出结果后，A 原样回来，但仍要等 feedback 才就绪。') : step === 5 ? t('Three separate StreamQueue cases show normal completion, failure and cleanup. Done returns None, error raises the stored exception, and close removes the queue, returns None and drops a late chunk.', '三个独立 StreamQueue 情况分别展示正常结束、失败和清理。done 返回 None，error 抛出保存的错误，close 移除队列、返回 None 并丢弃迟到的 chunk。') : t('A Qwen3OmniPipelineState has three stream_state fields: token ids 7 and 11, text Hi, and emitted text H. store_state writes them into payload.data. load_state restores all three unchanged.', 'Qwen3OmniPipelineState 的 stream_state 有三个字段：token ids 7 和 11、文字 Hi、已输出文字 H。store_state 把它们写进 payload.data，load_state 原样还原。')}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('An image-only speech request needs complete image_encoder and preprocessing inputs. With zero or one of the two inputs, thinker waits. With both inputs, thinker dispatches the request to the scheduler. This waiting rule is a one-shot handoff.', '只有图的 speech 请求需要 image_encoder 和 preprocessing 的完整输入。两份输入到 0 份或 1 份时，thinker 等待；两份都到齐时，thinker 把请求交给 scheduler。这种等待规则叫 one-shot handoff。') : step === 1 ? t('Talker_ar opts in to store one, two, then three early chunks in arrival order. In a fresh example with opt-in off, chunk zero does not enter the scheduler\'s to-do list. The stage aborts request A and sends a failure notice with success false. Storage does not imply computation has started.', 'talker_ar 允许按到达顺序存下 1、2、3 段早到 chunk。新例子关闭这项允许，chunk 0 不进入 scheduler 待办列表；stage 中止请求 A，并发送 success=false 的失败通知。存下不表示开始计算。') : step === 2 ? t('The default early-build minimum is five usable chunks. Four usable chunks with an open stream wait; five can enter the request builder. A finished stream can also enter with two usable chunks. Entering the builder does not mean GPU work has started.', '默认至少 5 段可用 chunk 才能提前构建。流未结束时，4 段等待，5 段进入请求构建器；流已结束时，2 段也能进入。进入构建器不表示 GPU 已开始计算。') : step === 3 ? t('In the first run, next text [20, 20] arrives before feedback [1, 2]. Their sum is [21, 22]. In a separate run, feedback arrives but text is missing. The request waits while the text stream is open. After the stream ends, pad [7, 8] becomes eligible, and feedback plus pad makes [8, 10].', '第一例中，下段文字 [20, 20] 先于 feedback [1, 2] 到达，相加得到 [21, 22]。另起一例，feedback 已到但文字缺失；文字流未结束时请求等待。流结束后，pad [7, 8] 才能使用，feedback 加 pad 得到 [8, 10]。') : step === 4 ? t('Replay the moment before Step 4 feedback arrived. Request A waits in excluded_batch while B decodes. The waiting row keeps constructed slot 7, three tokens and next input id 9. After B produces a result, A rejoins unchanged but is not ready until feedback arrives.', '重演第 4 步 feedback 到达前的一刻。A 进入 excluded_batch 等待，B 继续 decode。等待行保留构造的 slot 7、3 个 token 和下一输入 id 9。B 出结果后，A 原样回来，但仍要等 feedback 才就绪。') : step === 5 ? t('Three separate StreamQueue cases show normal completion, failure and cleanup. Done returns None, error raises the stored exception, and close removes the queue, returns None and drops a late chunk.', '三个独立 StreamQueue 情况分别展示正常结束、失败和清理。done 返回 None，error 抛出保存的错误，close 移除队列、返回 None 并丢弃迟到的 chunk。') : t('A Qwen3OmniPipelineState has three stream_state fields: token ids 7 and 11, text Hi, and emitted text H. store_state writes them into payload.data. load_state restores all three unchanged.', 'Qwen3OmniPipelineState 的 stream_state 有三个字段：token ids 7 和 11、文字 Hi、已输出文字 H。store_state 把它们写进 payload.data，load_state 原样还原。')}>
       {#if step === 0}
       {@const arrived = READINESS_ONE_SHOT_ARRIVED_COUNTS[Math.min(phase, READINESS_ONE_SHOT_ARRIVED_COUNTS.length - 1)]}
       {@const canDispatch = arrived === READINESS_ONE_SHOT_REQUIRED_COUNT}
@@ -352,50 +354,89 @@
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next: why does one decode step wait for the previous step?', '下一步：为什么下一步 decode 要等上一步？')}</text>
       {:else if step === 3}
       {@const snapshot = READINESS_FEEDBACK_SNAPSHOTS[Math.min(phase, READINESS_FEEDBACK_SNAPSHOTS.length - 1)]}
+      {@const waitSnapshot = READINESS_FEEDBACK_WAIT_SNAPSHOTS[Math.max(0, Math.min(phase - 3, READINESS_FEEDBACK_WAIT_SNAPSHOTS.length - 1))]}
       {@const nextReady = snapshot.feedback && snapshot.text}
       {@const panel = phone ? { x: 10, y: 116, w: 280, h: 140 } : { x: 255, y: 100, w: 210, h: 235 }}
+      {@const waitPanel = phone ? { x: 10, y: 270, w: 280, h: 210 } : { x: 490, y: 100, w: 210, h: 310 }}
       <text x={phone ? 15 : 20} y="20" class="tag strong">feedback = {t('input made by this step for the next step', '本步为下一步准备的输入')}</text>
-      <text x={phone ? 15 : 20} y="44" class="tag">{t('feedback: this talker step · next text: thinker stream', 'feedback：当前 talker 步 · 下一段文字：thinker 流')}</text>
-      <text x={phone ? 15 : 20} y="68" class="tag">{t('Request A · next text arrives first · stream still open', '请求 A · 下一段文字先到 · 文字流未结束')}</text>
+      <text x={phone ? 15 : 20} y="44" class="tag">{phase < 3 ? t('feedback: this talker step · next text: thinker stream', 'feedback：当前 talker 步 · 下一段文字：thinker 流') : t('pad = fixed input used only after the text stream ends', 'pad = 文字流结束后才使用的固定输入')}</text>
+      <text x={phone ? 15 : 20} y="68" class="tag">{phase < 3 ? t('Request A · next text arrives first · stream still open', '请求 A · 下一段文字先到 · 文字流未结束') : phase === 3 ? t('Separate run · feedback arrives first · next text missing', '另起一例 · feedback 先到 · 下一段文字缺失') : t('Open stream: wait · ended stream: pad may replace text', '流未结束：等待 · 流已结束：pad 可代替文字')}</text>
       <rect x={phone ? 15 : 20} y="81" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
       <text x={phone ? 31 : 36} y="90" class="tag">{t('input ready', '输入已到')}</text>
       <rect x={phone ? 137 : 140} y="81" width="10" height="10" rx="2" fill="white" stroke="var(--faint)" stroke-dasharray="3 2" />
       <text x={phone ? 153 : 156} y="90" class="tag">{t('not yet', '还没到')}</text>
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 96 : 16} />
 
-      <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke={nextReady ? 'var(--accent)' : 'var(--line)'} stroke-width={nextReady ? 2 : 1} style="transition: stroke 300ms" />
+      <rect data-feedback="original-panel" x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke={nextReady ? 'var(--accent)' : 'var(--line)'} stroke-width={nextReady ? 2 : 1} style="transition: stroke 300ms" />
       <text x={panel.x + 10} y={panel.y + (phone ? 16 : 24)} class="rowlabel">A · {t('NEXT DECODE', '下一步 DECODE')}</text>
       <rect x={panel.x + 10} y={panel.y + (phone ? 26 : 45)} width={panel.w - 20} height={phone ? 30 : 56} rx="6" fill={snapshot.feedback ? 'var(--accent-soft)' : 'white'} stroke={snapshot.feedback ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={snapshot.feedback ? '0' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
       {#if phone}
-        <text x={panel.x + 20} y={panel.y + 46} class="tag strong">feedback</text>
+        <text x={panel.x + 20} y={panel.y + 46} class="tag strong">feedback {snapshot.feedback ? READINESS_FEEDBACK_VECTORS.feedback : '—'}</text>
         <text x={panel.x + panel.w - 20} y={panel.y + 46} text-anchor="end" class="tag strong">{snapshot.feedback ? t('✓ ready', '✓ 已到') : t('— not yet', '— 未到')}</text>
       {:else}
-        <text x={panel.x + panel.w / 2} y={panel.y + 67} text-anchor="middle" class="tag strong">feedback</text>
+        <text x={panel.x + panel.w / 2} y={panel.y + 67} text-anchor="middle" class="tag strong">feedback {snapshot.feedback ? READINESS_FEEDBACK_VECTORS.feedback : '—'}</text>
         <text x={panel.x + panel.w / 2} y={panel.y + 88} text-anchor="middle" class="tag strong">{snapshot.feedback ? t('✓ ready', '✓ 已到') : t('— not yet', '— 未到')}</text>
       {/if}
       <rect x={panel.x + 10} y={panel.y + (phone ? 62 : 115)} width={panel.w - 20} height={phone ? 30 : 56} rx="6" fill={snapshot.text ? 'var(--accent-soft)' : 'white'} stroke={snapshot.text ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={snapshot.text ? '0' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
       {#if phone}
-        <text x={panel.x + 20} y={panel.y + 82} class="tag strong">{t('next thinker text', '下一段 thinker 文字')}</text>
+        <text x={panel.x + 20} y={panel.y + 82} class="tag strong">{t('next text', '下段文字')} {READINESS_FEEDBACK_VECTORS.text}</text>
         <text x={panel.x + panel.w - 20} y={panel.y + 82} text-anchor="end" class="tag strong">{snapshot.text ? t('✓ ready', '✓ 已到') : t('— not yet', '— 未到')}</text>
       {:else}
-        <text x={panel.x + panel.w / 2} y={panel.y + 137} text-anchor="middle" class="tag strong">{t('next thinker text', '下一段 thinker 文字')}</text>
+        <text x={panel.x + panel.w / 2} y={panel.y + 137} text-anchor="middle" class="tag strong">{t('next thinker text', '下一段 thinker 文字')} {READINESS_FEEDBACK_VECTORS.text}</text>
         <text x={panel.x + panel.w / 2} y={panel.y + 158} text-anchor="middle" class="tag strong">{snapshot.text ? t('✓ ready', '✓ 已到') : t('— not yet', '— 未到')}</text>
       {/if}
       <rect x={panel.x + 10} y={panel.y + (phone ? 100 : 185)} width={panel.w - 20} height={phone ? 28 : 36} rx="6" fill={nextReady ? 'var(--accent-soft)' : 'white'} stroke={nextReady ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={nextReady ? '0' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
-      <text data-feedback="outcome" x={panel.x + panel.w / 2} y={panel.y + (phone ? 119 : 208)} text-anchor="middle" class="tag strong">{snapshot.combined ? t('feedback + text → next input', 'feedback + 文字 → 下一步输入') : nextReady ? t('2 / 2 inputs · ready', '2 / 2 份输入 · 就绪') : t('excluded this decode', '本轮 decode 排除')}</text>
+      <text data-feedback="outcome" x={panel.x + panel.w / 2} y={panel.y + (phone ? 119 : 208)} text-anchor="middle" class={snapshot.combined ? 'mono strong' : 'tag strong'}>{snapshot.combined ? `${READINESS_FEEDBACK_VECTORS.feedback} + ${READINESS_FEEDBACK_VECTORS.text} = ${READINESS_FEEDBACK_VECTORS.textSum}` : nextReady ? t('2 / 2 inputs · ready', '2 / 2 份输入 · 就绪') : t('excluded this decode', '本轮 decode 排除')}</text>
       {#if !phone}
         <rect data-feedback="peer" x="20" y="100" width="210" height="70" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="32" y="123" class="rowlabel">B · {t('SAME BATCH', '同一 batch')}</text>
+        <text x="32" y="123" class="rowlabel">B · {t('ORIGINAL BATCH', '原例 batch')}</text>
         <text x="32" y="146" class="tag">feedback ✓ · text ✓</text>
         <text x="32" y="164" class="tag strong">{t('decodes', '本轮运行')}</text>
-      {:else}
+      {:else if phase < 3}
         <rect data-feedback="peer" x="10" y="270" width="280" height="56" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="20" y="289" class="rowlabel">B · {t('SAME BATCH', '同一 batch')}</text>
+        <text x="20" y="289" class="rowlabel">B · {t('ORIGINAL BATCH', '原例 batch')}</text>
         <text x="20" y="312" class="tag strong">feedback ✓ · text ✓ → {t('decodes', '本轮运行')}</text>
       {/if}
-      <text data-map="decode-feedback" x={W / 2} y={phone ? 350 : 370} text-anchor="middle" class="tag strong">{t('decode feedback · 3 of 3', 'decode feedback · 3 of 3')}</text>
-      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('After text ends, a fixed pad input can replace it; not drawn.', '文字流结束后，固定的 pad 输入可代替文字；本图不展开。')}</text>
-      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t("Next: replay A's earlier wait; where does it go?", '下一步：重演 A 先前的等待；它去了哪里？')}</text>
+
+      {#if phase >= 3}
+        <rect data-feedback="wait-panel" x={waitPanel.x} y={waitPanel.y} width={waitPanel.w} height={waitPanel.h} rx="12" fill="var(--bg)" stroke={waitSnapshot.padReady ? 'var(--accent)' : 'var(--line)'} stroke-width={waitSnapshot.padReady ? 2 : 1} style="transition: stroke 300ms" />
+        <text x={waitPanel.x + 10} y={waitPanel.y + (phone ? 18 : 24)} class="rowlabel">{t('NEW EXAMPLE · SAME A', '新例子 · 同一 A')}</text>
+        <rect data-feedback="wait-feedback" x={waitPanel.x + 10} y={waitPanel.y + (phone ? 32 : 40)} width={waitPanel.w - 20} height={phone ? 30 : 44} rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+        {#if phone}
+          <text x={waitPanel.x + 20} y={waitPanel.y + 52} class="tag strong">feedback {READINESS_FEEDBACK_VECTORS.feedback}</text>
+          <text x={waitPanel.x + waitPanel.w - 20} y={waitPanel.y + 52} text-anchor="end" class="tag strong">✓ {t('ready', '已到')}</text>
+        {:else}
+          <text x={waitPanel.x + 20} y={waitPanel.y + 59} class="tag strong">feedback {READINESS_FEEDBACK_VECTORS.feedback}</text>
+          <text x={waitPanel.x + 20} y={waitPanel.y + 77} class="tag strong">✓ {t('ready', '已到')}</text>
+        {/if}
+        <rect data-feedback="wait-text" x={waitPanel.x + 10} y={waitPanel.y + (phone ? 68 : 94)} width={waitPanel.w - 20} height={phone ? 30 : 44} rx="6" fill="white" stroke="var(--faint)" stroke-dasharray="4 3" />
+        {#if phone}
+          <text x={waitPanel.x + 20} y={waitPanel.y + 88} class="tag strong">{t('next text: empty', '下段文字：空')}</text>
+          <text x={waitPanel.x + waitPanel.w - 20} y={waitPanel.y + 88} text-anchor="end" class="tag strong">— {t('missing', '缺失')}</text>
+        {:else}
+          <text x={waitPanel.x + 20} y={waitPanel.y + 113} class="tag strong">{t('next text: empty', '下段文字：空')}</text>
+          <text x={waitPanel.x + 20} y={waitPanel.y + 131} class="tag strong">— {t('missing', '缺失')}</text>
+        {/if}
+        <text data-feedback="wait-stream" x={waitPanel.x + 12} y={waitPanel.y + (phone ? 116 : 158)} class="tag">{waitSnapshot.streamDone ? t('text stream · done', '文字流 · 已结束') : t('text stream · open', '文字流 · 未结束')}</text>
+        <rect data-feedback="wait-pad" x={waitPanel.x + 10} y={waitPanel.y + (phone ? 126 : 172)} width={waitPanel.w - 20} height={phone ? 30 : 44} rx="6" fill={waitSnapshot.padReady ? 'var(--accent-soft)' : 'white'} stroke={waitSnapshot.padReady ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={waitSnapshot.padReady ? '0' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
+        {#if phone}
+          <text x={waitPanel.x + 20} y={waitPanel.y + 146} class="tag strong">pad {READINESS_FEEDBACK_VECTORS.pad}</text>
+          <text x={waitPanel.x + waitPanel.w - 20} y={waitPanel.y + 146} text-anchor="end" class="tag strong">{waitSnapshot.padReady ? t('✓ ready', '✓ 可用') : t('— waits', '— 等待')}</text>
+        {:else}
+          <text x={waitPanel.x + 20} y={waitPanel.y + 191} class="tag strong">tts_pad_embed {READINESS_FEEDBACK_VECTORS.pad}</text>
+          <text x={waitPanel.x + 20} y={waitPanel.y + 209} class="tag strong">{waitSnapshot.padReady ? t('✓ ready', '✓ 可用') : t('— not eligible while stream is open', '— 流未结束，不能用')}</text>
+        {/if}
+        <rect data-feedback="wait-outcome-box" x={waitPanel.x + 10} y={waitPanel.y + (phone ? 168 : 230)} width={waitPanel.w - 20} height={phone ? 30 : 64} rx="6" fill={waitSnapshot.padReady ? 'var(--accent-soft)' : 'white'} stroke={waitSnapshot.padReady ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={waitSnapshot.padReady ? '0' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
+        {#if phone}
+          <text data-feedback="wait-outcome" x={waitPanel.x + waitPanel.w / 2} y={waitPanel.y + 188} text-anchor="middle" class={waitSnapshot.combined ? 'mono strong' : 'tag strong'}>{waitSnapshot.combined ? `${READINESS_FEEDBACK_VECTORS.feedback} + ${READINESS_FEEDBACK_VECTORS.pad} = ${READINESS_FEEDBACK_VECTORS.padSum}` : waitSnapshot.padReady ? t('2 / 2 inputs · ready', '2 / 2 份输入 · 就绪') : t('WAIT · feedback kept', '等待 · feedback 保留')}</text>
+        {:else}
+          <text data-feedback="wait-outcome" x={waitPanel.x + waitPanel.w / 2} y={waitPanel.y + 254} text-anchor="middle" class={waitSnapshot.combined ? 'mono strong' : 'tag strong'}>{waitSnapshot.combined ? `${READINESS_FEEDBACK_VECTORS.feedback} + ${READINESS_FEEDBACK_VECTORS.pad} = ${READINESS_FEEDBACK_VECTORS.padSum}` : waitSnapshot.padReady ? t('2 / 2 inputs · ready', '2 / 2 份输入 · 就绪') : t('WAIT · feedback kept', '等待 · feedback 保留')}</text>
+          <text x={waitPanel.x + waitPanel.w / 2} y={waitPanel.y + 278} text-anchor="middle" class="tag">{waitSnapshot.combined ? t('open: wait · done: pad ready', '未结束：等待 · 已结束：pad 可用') : waitSnapshot.padReady ? t('feedback + pad', 'feedback + pad') : t('no text; stream still open', '没有文字；流未结束')}</text>
+        {/if}
+      {/if}
+      <text data-map="decode-feedback" x={W / 2} y={phone ? 500 : 435} text-anchor="middle" class="tag strong">{t('decode feedback · 3 of 3', 'decode feedback · 3 of 3')}</text>
+      <text x={W / 2} y={H - 32} text-anchor="middle" class="footnote">{t(phone ? 'Pinned vectors · separate A runs.' : 'Vectors match the pinned tests · the two A runs are separate.', '向量来自固定测试 · 两个 A 例子相互独立。')}</text>
+      <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t(phone ? "Next: replay the first A's earlier wait." : "Next: replay the first A's earlier wait; where does it go?", '下一步：重演第一个 A 先前的等待；它去了哪里？')}</text>
       {:else if step === 4}
       {@const waiting = phase === 1}
       {@const resultProcessed = phase >= 2}

@@ -8,7 +8,7 @@
 | 1 | 12 | thinker 等 image_encoder 和 preprocessing 各交来一份完整结果，才把请求交给 scheduler。 | 24 | 0 | — | 2026-11-25 |
 | 2 | 12 | 整份结果还没到，talker_ar 也会把先到的小段结果按先后顺序存好。 | 24 | 0 | — | 2026-11-25 |
 | 3 | 12 | 默认攒够五段能用的内容就能提前组装请求；内容送完后，不到五段也能组装。 | 24 | 0 | — | 2026-11-25 |
-| 4 | 12 | 上一步留下的输入和下一段文字都到了，才能算下一步。 | 24 | 0 | — | 2026-11-25 |
+| 4 | 12 | 文字还没送完时，feedback 和文字都到才能算下一步；文字送完后，pad 能顶替文字，但 feedback 还是要有。 | 24 | 0 | — | 2026-12-07 |
 
 **当前平均：24 / 24；最低：24；已制作步总洞数：0；4/4 步易读满分。** 第 1 步讲清 two-source one-shot fan-in，第 2 步讲清早到的 chunk 按到达顺序存下，第 3 步讲清默认五段可提前构建及流结束例外，第 4 步讲清 feedback 与下一段文字的逐步就绪条件；本章完成。
 
@@ -28,3 +28,11 @@
 - 第 4 步源码核查确认 feedback 是 code predictor 产生的 summed embeddings，codes 发往 `code2wav`，feedback 进入逐请求队列。文字流未结束时，下一步必须有 feedback 和下一段文字；流结束后才可由 `tts_pad_embed` 补上文字。未就绪行单独排除，不要求整个 batch 等待。
 - 第 4 步初读发现图顶的 code predictor 和声音 codes 未在 Omni 前序章节解释，会引入两个无关新词；终稿只画 feedback 与文字的来源，把预测实现留在深入讲解。最终成人模拟冷读覆盖中英桌面、360／390／430 px 中文手机及 390 px 英文手机，均 **12/12、0 内容洞、0 显示洞**；遮住 caption 能复述两类输入都到才算下一步，原 12 项自评 **24/24**。独立 subagent 因 API key 不可用未运行，冷读按 EVAL 的换视角自检完成。报告：`/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-omni-ch04-s04-20261125-0943/checks/cold-read-final.md`。
 - 第 4 步最终检查：`build`、本章 `transcript`、本步 `readability`、`deep-check 04`、本章 `zh-check`、本步中文及 Omni 全书 `mobile`、100／1400 ms 静态图逐字节一致、双语抽屉展开与标题断言、HTTP 200 及 `git diff --check` 均通过。
+
+## 2026-12-07 · Omni-73 来源缺口：缺文字与结束后的 pad
+
+- **范围**：只改第 4 步及第 4→5 步接缝，不改其他步。第一例保留文字先到、feedback 后到的顺序，并用固定测试向量算出 `[1,2]+[20,20]=[21,22]`。另起独立 A 例，演出有 feedback 但没有文字时在流未结束期间继续等待；流结束后 `tts_pad_embed=[7,8]` 才可使用，算出 `[1,2]+[7,8]=[8,10]`。两个 A 例子在舞台、caption、双语 deep 和 MDX 中都明确分开。
+- **作者侧复审**：general reviewer 首轮只发现生成 transcript 早于最新组件；重生成两次后复审 **GO**。本步 R1–R6 **12/12**、原十二项 **24/24**、内容洞／证据内显示洞 **0/0**。R1 为「文字还没送完时，feedback 和文字都到才能算下一步；文字送完后，pad 能顶替文字，但 feedback 还是要有。」动画 census **M=1、S=0、F=0、X=0**。这些是作者材料，Omni-73 保持开放。
+- **硬门**：默认 `npm run build` **113 页**；本章 transcript 连续两次 SHA-256 均为 `d9d056176981a730beb64ad5d4889b19f401233c3a98fe43d052c99fb34ce3bd`，**7 步、0 flags**；Step 4 readability **0 机械问题**；deep-check／zh-check 通过；英文章级与中文 Step 4 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。未跑全站回归。
+- **逐相证据**：`.bot/out/omni73-feedback-pad-audit/report.json` 为 **14 entries、24 舞台状态＋8 deep 状态、`failures=[]`、`negativeFeedbackControlDetected=true`**，覆盖英中桌面、中文 390 px、direct／前步入口及全部六相，最低可见 SVG 字号 **11.00008 CSS px**。代表图 `.bot/out/omni73-feedback-pad-audit/s4-zh-390-direct-p5.png`。本模型不能读取 PNG，未声称人类视觉通过。
+- **图像代理冷读**：`.bot/out/omni73-feedback-pad-audit/coldread.json` 保存 qwen2.5vl:7b 对三组前后相图的原始回答。代理未报文字碰撞或裁切，但漏述部分求和与 feedback 条件，因此不把它当作满分或人类冷读证据；最终判断来自固定源码、最终 transcript、实时 DOM、机械门和 general reviewer 复审。未运行上游 Python 测试、真实 SGLang-Omni、模型、GPU、辅助技术、实际儿童冷读或主人最终视觉验收。

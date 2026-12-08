@@ -197,16 +197,16 @@ Once a request can be constructed, each decode step still needs its own inputs. 
 
 ## Step 4 · The current step's feedback feeds the next step
 
-> **In one sentence:** The current talker step leaves feedback as part of the next step's input; while the text stream is open, that request's next decode needs both this feedback and the next thinker text.
+> **In one sentence:** While the text stream is open, the next decode needs both feedback and the next thinker text; after the stream ends, a fixed pad can replace the text, but feedback is still required.
 
 ### What the picture shows
 
 - This is the map's `decode feedback · 3 of 3` rule, after one-shot handoff and the two buffered-stream stages.
 - **Feedback** is input prepared by the current step for the same request's next step. The code predictor computes audio codes inside the current `talker_ar` step and also produces a feedback embedding, which enters `pending_feedback_queue`. It is neither the code ids sent to `code2wav` nor a request-completion signal.
-- The top row identifies the two input sources: feedback comes from the current talker step, and the next text comes from the thinker stream. One request panel follows A with its text stream still open. A compact B row shares the same constructed batch and has both inputs ready.
-- A's next text arrives first, but A is excluded from this decode while feedback is missing. The current talker step then produces feedback, so both inputs are ready. In the last phase, the same A panel combines them into the next input.
-- Blue borders mark arrived inputs; gray dashes mark missing inputs. B decodes while A is excluded, showing that the readiness check excludes individual rows rather than stopping the whole batch.
-- A separate case with feedback but no next text also waits while the stream is open; that case is not drawn. After the text stream ends, a fixed `tts_pad_embed` can replace missing text, but feedback is still required.
+- The first three phases follow A with its text stream still open. Next text `[20, 20]` arrives first, but A is excluded while feedback is missing. Feedback `[1, 2]` then arrives, and the same panel shows their sum `[21, 22]`. B shares this original constructed batch and decodes while A waits.
+- The last three phases start a separate run with A. Feedback `[1, 2]` is ready but the next-text queue is empty. While the stream is open, A waits and keeps the feedback even though `tts_pad_embed = [7, 8]` exists.
+- The text stream then ends. Only now does the pad become eligible. The last phase adds feedback and pad to produce `[8, 10]`. The two A panels are independent runs, not two successive states of one request.
+- Blue borders mark ready inputs; gray dashes mark missing or ineligible inputs. The pad's dashed state is important: its value exists, but the implementation cannot use it before stream completion. The vectors and both sums match the pinned tests.
 
 ### Formula
 
@@ -236,15 +236,20 @@ $$X_{k+1}=F_k+\begin{cases}T_{k+1},&T_{k+1}\ \mathrm{exists}\\P,&d\land P\ \math
 
 ### The numbers on the stage
 
-Here $d=\mathrm{false}$, so the formula reduces to $R_{k+1}\iff F_k\ \mathrm{exists}\land T_{k+1}\ \mathrm{exists}$.
+In the first run $d=\mathrm{false}$, so the formula reduces to $R_{k+1}\iff F_k\ \mathrm{exists}\land T_{k+1}\ \mathrm{exists}$. In the second run, the empty text queue makes readiness depend on $d\land P$.
 
-| Phase | $F_k$ | $T_{k+1}$ | $R_{k+1}$ | Result on stage |
-|---|---|---|---|---|
-| 1 | Missing | Ready | No | A excluded this decode; B decodes |
-| 2 | Ready | Ready | Yes | Both inputs are ready |
-| 3 | Ready | Ready | Yes | Add both for the next input |
+| Phase | Feedback | Text and pad | Result |
+|---|---|---|---|
+| 1 · first A | Missing | `[20, 20]`; open | Wait; B decodes |
+| 2 · first A | `[1, 2]` | `[20, 20]`; open | Ready |
+| 3 · first A | `[1, 2]` | `[20, 20]`; open | Sum `[21, 22]` |
+| 4 · separate A | `[1, 2]` | Empty; open; pad ineligible | Wait; feedback kept |
+| 5 · separate A | `[1, 2]` | Empty; done; pad ready | Ready |
+| 6 · separate A | `[1, 2]` | Empty; done; pad ready | Sum `[8, 10]` |
 
-The separate waiting case with feedback ready and next text missing is not drawn. While $d=\mathrm{false}$, the same formula gives $R_{k+1}=\mathrm{false}$ for that case.
+The two displayed sums are $[1,2]+[20,20]=[21,22]$ and $[1,2]+[7,8]=[8,10]$.
+
+The pad's presence alone does not pass the check. Phase 4 has $P$ but $d=\mathrm{false}$, so $R_{k+1}=\mathrm{false}$. Phase 5 has both $d=\mathrm{true}$ and $P$, so readiness passes without adding a text row.
 
 ### How the source produces and consumes feedback
 
@@ -272,7 +277,7 @@ Sources on <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6
 
 ### Next
 
-The next step replays A's earlier waiting moment. Its row keeps its KV state outside the decode, then returns before the next readiness check.
+The next step replays the first A run's earlier waiting moment, before its feedback arrived. Its row keeps its KV state outside the decode, then returns before the next readiness check.
 
 ## Step 5 · An excluded row keeps its state and rejoins
 
@@ -280,7 +285,7 @@ The next step replays A's earlier waiting moment. Its row keeps its KV state out
 
 ### What the picture shows
 
-- The stage replays the moment from Step 4 before feedback arrived. The constructed running batch starts as B, then A. B has feedback and text, but the first panel marks it only ready. B starts decoding after A has been copied out.
+- The stage replays the first A run's moment from Step 4 before feedback arrived. The constructed running batch starts as B, then A. B has feedback and text, but the first panel marks it only ready. B starts decoding after A has been copied out.
 - `update_running_batch()` calls `copy_rows()` for A. The orange A card moves into `excluded_batch`, the waiting tray for unready rows. This is not a failure or a cancellation.
 - A's **KV state** is the saved place for its old tokens, their count and its next input. The card shows slot 7, three tokens and next input id 9 in every phase. Slot 7 is constructed; length 3 and next id 9 match the pinned test.
 - After B's result is processed, `merge_excluded_rows()` moves the same A card back into the running batch and empties `excluded_batch`. A is still orange because returning does not create feedback.
