@@ -11646,3 +11646,26 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **未闭环**：未跑真实 SGLang-Omni／GPU、全站回归、辅助技术或主人视觉验收。**Omni-95 保持开放**，下一候选 Omni-96 未动。自起 4321 dev server 已 `astro dev stop`，脚本浏览器均关闭。
 
 **本轮总结（≤5 行）**：lane k1 修 **Omni-95 · Omni Ch.6 Step 3**：先演出厂 cap 1 的三次 `encode_one`，再演教学 cap 4＋hook 的一次 `encode_batch`；相同 A/B/C 都得 3/3 结果，D 在两条路上都晚到。双语 deep、MDX、常量与 transcript 同步，独立 reviewer scoped GO。build 114 页及全部定向硬门通过，168 动画状态＋8 抽屉状态零失败；文本／DOM 自评 R1–R5 10/10、非视觉 20/20，视觉项 unrun。代表图 `…/opencode/omni95/en-desktop-final.png`；finding 留协调复审，dev server 已停。
+## lane d · 2026-12-08 04:05 · Ch.12 复审整改：常量插值、WAIT=4000 手机证据、R1–R6 与十二项评分（两相 DOM 冷读）
+
+复审三点逐条处理（均在本树，dev server 4322，收尾 `astro dev stop`，删本轮 `http:/` 残留；`node_modules` 只在本树 `npm ci`）。
+
+1. **去硬编码（SOUL.md:75）**：把 `trackBps`／`sampleRate`／`bytesPerSample` 三个由 `VOXT_MEETING_TRACK_BYTES_PER_SECOND`／`VOXT_CAPTURE_SAMPLE_RATE`／`VOXT_PCM_BYTES_PER_SAMPLE` 推导的常量移到 string 表之前；新增的每个字符串——Step 1 脚注（桌面＋手机）、aria Step 1、aria Step 3、Step 3 算式（桌面＋手机）——全部改为模板字面量插值 `${trackBps}`／`${sampleRate}`／`${bytesPerSample}`，不再重复写 16,000／2／32,000。渲染结果不变（重生成 transcript 与本提交逐字一致），故这只是让 Step 1 与 Step 3 永远同源，改常量不会自相矛盾。
+2. **WAIT=4000 手机证据（更正上一节）**：`scripts/mobile.mjs:18,29` 默认 `WAIT=900`，而 Step 3 公式在 `phase>=3`（第 4 步相位 2700 ms 起），默认等待没测到该公式；上一节「`STEP=1 LANG=zh … mobile` 与 `STEP=3 LANG=zh … mobile`」的命令不足，**以本节为准**。实跑（全部 no layout breaks at 360/390/430 px）：
+   - `BOOK=voxt ONLY=12 STEP=3 WAIT=4000 npm run mobile -- http://localhost:4322/learning-sglang`（en）
+   - `BOOK=voxt ONLY=12 STEP=3 LANG=zh WAIT=4000 npm run mobile -- …`（zh）
+   - `BOOK=voxt ONLY=12 STEP=1 WAIT=4000 … mobile` 与 `STEP=1 LANG=zh WAIT=4000 … mobile`
+   - `BOOK=voxt ONLY=12 WAIT=4000 … mobile`（整章）
+3. **评分与冷读（不再整批 defer）**：
+   - **两相 DOM／几何冷读脚本** `.bot/out/voxt12-coldread.mjs`（EVAL.md:100 允许的 DOM／几何证据，非看图）：英中 × 桌面 1440×900／手机 390×844 × 直接 `?step=N`／上一步→ArrowRight，Steps 1 与 3，共 12 组合。每步取「早相（phase<final）」与「终相（phase==final）」两相；断言：Step 3 的推导 `16,000 samples/s × 2 B = 32,000 B/s` 只在 phase≥3 出现、早相不到终相时不存在，旧恒真式 `1 s × 32,000 B/s` 已消失；Step 1 来源脚注在终相含 `32,000 … 16,000 … × 2`；`role=img` 的 aria-label 非空；可见 `<text>` 无重叠、无出 SVG 边界；渲染字号（`computed fontSize × getScreenCTM()` 缩放，乘过 SVG scale）最低 **10.25–11.00 CSS px ≥10**。末行 `ALL PASS`。（初版探针直接读 `getComputedStyle().fontSize` 未乘 CTM 缩放，把 aria-hidden 的 `LoopProgress` 徽标误读成 9.35／9.88；按 EVAL 的「未乘 SVG 缩放」陷阱改正为渲染像素后全过，徽标实测约 11。）
+   - **R1 小学生复述**：
+     - Step 1：「选完整会议就同时录你说话和电脑放的声音，选字幕只录电脑的声音，选录音只录你的声音。」
+     - Step 3：「电脑每秒把 16,000 个声音数字记下来，每个数字占 2 个格子，所以每秒往文件里写 32,000 个格子；磁盘不够就不开始。」
+   - **R1–R6 易读分**（六条各 0/1/2）：
+     - Step 1：R1 2（复述成立、全用已解释词）· R2 2（本步只立「采集模式」，track 当场用「一条声音流，一个文件」解释）· R3 2（track／三种模式均台上给白话）· R4 2（caption 1 句、英文 15 词、中文 24 字）· R5 2（115.2／230.4 MB 有算式，`≈58 photos` 有体感）· R6 2（相位 0→4 逐张亮三卡再出算式，focus 框随相移动；两相 DOM 证实相位与对象变化，**非看图**）→ **12/12**。
+     - Step 3：R1 2 · R2 2（本步只立「一场会议每条音轨写一个 WAV」，WAV／PCM16／44 B header 在前章 Ch.3 Step 4、Ch.10 已讲或在 deep 展开）· R3 2 · R4 2（caption 1 句、英文 11 词）· R5 2（32,000 本步由 16,000×2 推出、有来源，44 B header，磁盘 1.5／0.9 GiB）· R6 2（相位逐相出现 mic.wav→system.wav→说明与算式，两相 DOM 证实公式只在终相出现）→ **12/12**（R6 为 DOM／几何证据，非看图）。
+   - **十二项评分**（§2，各 0/1/2，满分 24，需 ≥20）：Step 1 **1 2 · 2 2 · 3 2（本轮把 32,000 来源补上台）· 4 2（三卡＋mic/system 签，DOM）· 5 2（蓝=麦克风、橙=系统音，图例一致）· 6 2（三模式同布局并排）· 7 2（承接 Ch.11 Step 6 的问题、抛给 Step 2）· 8 2 · 9 2 · 10 2（`mode.go` 等出处）· 11 2 · 12 2 = 24/24**；Step 3 **同样 24/24**（#3 因本步补上台的 16,000×2=32,000 变满；#4／#5 为 DOM／几何证据，非看图）。
+   - **内容洞／显示洞**：本轮修复的那个冷读问题「32,000 哪来」已在舞台回答；其余冷读问（WAV／PCM16／44 B header／1.5 GiB）在 Ch.3 Step 4、Ch.10 或本步 deep 有答案。Step 1／Step 3 **内容洞 0、DOM 显示洞 0**（无重叠、无出界）。
+   - **剩余视觉限制**：无图像输入，未看图；R6／#4／#5 仅有 DOM／两相几何证据，不是「视觉通过」。共享 `LoopProgress` 的 `loops/循环` 徽标是 `aria-hidden` 装饰，按 CTM 实测约 11 CSS px（属全书共享件，另由 Voxt-104 类跟踪，不在本步修）。截图仍供有图能力者复核：`/tmp/ls-d-ch12/s1en.png`、`/tmp/ls-d-ch12/s3en.png`。
+- **硬门复跑（整改后）**：`npm run build` **114 页**；`BOOK=voxt ONLY=12 npm run transcript` **7 步、无 flag**（与本提交逐字一致，README 旧脏已还原）；上述 `WAIT=4000` 手机门全过；`readability` 7 步 **0**；`zh-check` **all clear**；`deep-check 12` **ok**；`git diff --check` 通过。
+- **提交**：`src/components/voxt/MeetingCaptureModes.svelte`（常量插值）＋本报告；deep 与 transcript 无新 diff（渲染未变）。
