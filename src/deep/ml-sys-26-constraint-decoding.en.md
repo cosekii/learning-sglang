@@ -174,7 +174,7 @@ Sources: `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `cpp/compil
 
 ### On the stage
 
-- The first phase keeps the shipped default, `enable_dynamic_compilation = false`. Both matchers look up the same empty `bool_value` cache and get an error; no mask is built.
+- The first phase keeps the XGrammar default, `enable_dynamic_compilation = false`. Both matchers look up the same empty `bool_value` cache and get an error; no mask is built.
 - The next phase changes only the option to `true`. The layout, parser state and two callers stay the same, but now a missing entry can be constructed on first use.
 - A publishes one pending record and constructs the mask. B finds that pending record and waits instead of starting a second build.
 - The stored mask keeps Step 4's classification: two accepted, four rejected and one uncertain entry, seven entries in total.
@@ -182,13 +182,13 @@ Sources: `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `cpp/compil
 
 ### Formula and symbols
 
-$$N_{build}^{false}=0,\qquad N_{build}^{true}=1,\qquad |V|=|A|+|R|+|U|=2+4+1=7$$
+$$N_{build}^{false}=0,\qquad N_{build}^{true}=1,\qquad |E|=|A|+|R|+|U|=2+4+1=7$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $N_{build}^{false}$ | Constructions before the default lookup error | Phase 0, with no pending record |
 | $N_{build}^{true}$ | Constructions shared by the two enabled callers | The pending record and final counter |
-| $V$ | The seven toy vocabulary entries in the stored mask | Step 4's constructed `bool_value` example |
+| $E$ | The seven toy vocabulary entries in the stored mask | Step 4's constructed `bool_value` example |
 | $A$ | Two accepted entries | Step 4's `true` and `false` |
 | $R$ | Four rejected entries | Step 4's `tru`, `Paris`, `}` and `)` |
 | $U$ | One uncertain entry | Step 4's `true}` |

@@ -243,7 +243,7 @@
           <text x="18" y="50" class="label">enable_dynamic_compilation = {phase === 0 ? 'false' : 'true'}</text>
           <text x="18" y="68" class="tiny">{phase === 0 ? t('red = default lookup error', '红色 = 默认查询报错') : t('orange = building · blue = stored', '橙色 = 构建中 · 蓝色 = 已保存')}</text>
         {:else}
-          <text x="30" y="58" class="label">{phase === 0 ? t('enable_dynamic_compilation = false · shipped default', 'enable_dynamic_compilation = false · 默认配置') : t('enable_dynamic_compilation = true · build on first use', 'enable_dynamic_compilation = true · 首次使用时构建')}</text>
+          <text x="30" y="58" class="label">{phase === 0 ? t('enable_dynamic_compilation = false · XGrammar default', 'enable_dynamic_compilation = false · 默认配置') : t('enable_dynamic_compilation = true · build on first use', 'enable_dynamic_compilation = true · 首次使用时构建')}</text>
           <text x="30" y="84" class="tiny">{phase === 0 ? t('Same ParserState = bool_value · red = default lookup error', '同一 ParserState = bool_value · 红色 = 默认查询报错') : t('Same ParserState = bool_value · orange = building · blue = stored', '同一 ParserState = bool_value · 橙色 = 构建中 · 蓝色 = 已保存')}</text>
         {/if}
         {#if phone}

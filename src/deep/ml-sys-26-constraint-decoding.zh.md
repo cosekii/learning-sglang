@@ -182,13 +182,13 @@ $$V=A\cup R\cup U,\qquad |A|+|R|+|U|=2+4+1=7$$
 
 ### 公式与符号
 
-$$N_{build}^{false}=0,\qquad N_{build}^{true}=1,\qquad |V|=|A|+|R|+|U|=2+4+1=7$$
+$$N_{build}^{false}=0,\qquad N_{build}^{true}=1,\qquad |E|=|A|+|R|+|U|=2+4+1=7$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $N_{build}^{false}$ | 默认查询报错前的构建次数 | 相位 0，没有 pending 记录 |
 | $N_{build}^{true}$ | 启用后两个调用方共享的构建次数 | pending 记录与最后的计数 |
-| $V$ | 已存 mask 中的 7 个教学词表项 | 第 4 步的 `bool_value` 构造例 |
+| $E$ | 已存 mask 中的 7 个教学词表项 | 第 4 步的 `bool_value` 构造例 |
 | $A$ | 2 个 accepted 项 | 第 4 步的 `true` 和 `false` |
 | $R$ | 4 个 rejected 项 | 第 4 步的 `tru`、`Paris`、`}` 和 `)` |
 | $U$ | 1 个 uncertain 项 | 第 4 步的 `true}` |
