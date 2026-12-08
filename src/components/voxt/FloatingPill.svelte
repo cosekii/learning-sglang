@@ -66,8 +66,8 @@
     caption: 'The wait note starts 0.4 s after the session starts. An unstarted microphone says “Starting the microphone…”; a loading model shows only its icon.',
     captionZh: '等待提示从会话开始 0.4 秒后才出现。麦克风没启动时写“正在启动麦克风…”；模型加载时只有图标。',
   }, {
-    caption: 'While recording, the pill reads three limit checks in order. The first one that is true becomes the note; length comes before upload.',
-    captionZh: '录音时，浮窗按顺序看三条上限检查。第一条成立的成为提示；时长排在上传前面。',
+    caption: 'While you record, the pill checks three limits in order. The first true one becomes the note; time comes before upload.',
+    captionZh: '录音时，浮窗按顺序看三个上限。先成立的那个成为提示；时长排在上传前面。',
   }];
 
   const ariaLabels = [{
@@ -108,7 +108,7 @@
   });
   const cur = $derived(stepCaptions[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [560, 500, 610, 410, 560, 540, 620] : [430, 440, 480, 430, 480, 470, 390])[step]);
+  const H = $derived((phone ? [560, 500, 610, 410, 560, 540, 620] : [430, 440, 480, 430, 480, 470, 430])[step]);
   const PHASE_COUNTS = [5, 4, 4, 5, 4, 3, 6];
   const PHASE_MS = 1100;
   const REST_MS = 2400;
@@ -551,8 +551,9 @@
           <rect x="60" y="208" width="600" height="46" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="360" y="236" text-anchor="middle" class="cut">{limitNoteText}</text>
           <text x={W / 2} y="284" text-anchor="middle" class="detail">{limitExplain}</text>
-          <text x={W / 2} y="312" text-anchor="middle" class="tag">{t('a note shows only while recording; it clears when recording stops', '只在录音时显示；停止录音就清空')}</text>
-          <text x={W / 2} y="344" text-anchor="middle" class="cut">{t('NEXT · NOTICING A MEETING', '下一页 · 发现会议')}</text>
+          <text x={W / 2} y="310" text-anchor="middle" class="detail">{t('in pieces = sent to the speech model as you talk, not all at the end', '分段 = 边说边把声音送给语音模型，不是最后整段送')}</text>
+          <text x={W / 2} y="336" text-anchor="middle" class="tag">{t('a note shows only while recording; it clears when recording stops', '只在录音时显示；停止录音就清空')}</text>
+          <text x={W / 2} y="364" text-anchor="middle" class="cut">{t('NEXT · NOTICING A MEETING', '下一页 · 发现会议')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: session_overlay_state.go (limitNoteFor, switch order); overlay_limit_test.go (both 13:00 → length note).', '出处：session_overlay_state.go（limitNoteFor，switch 顺序）；overlay_limit_test.go（两个 13:00 → 时长提醒）。')}</text>
         {:else}
           {#each [['1 · length ≤ 60 s left', '1 · 时长剩 ≤ 60 秒'], ['2 · upload passed', '2 · 上传已超过'], ['3 · upload ≤ 30 s left', '3 · 上传剩 ≤ 30 秒']] as [en, zh], i}
@@ -568,8 +569,9 @@
           <rect x="12" y="266" width="276" height="44" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="150" y="293" text-anchor="middle" class="cut">{limitNoteText}</text>
           <text x={W / 2} y="330" text-anchor="middle" class="detail">{limitExplain}</text>
-          <text x={W / 2} y="352" text-anchor="middle" class="tag">{t('only while recording', '只在录音时')}</text>
-          <text x={W / 2} y="384" text-anchor="middle" class="cut">{t('NEXT · NOTICING A MEETING', '下一页 · 发现会议')}</text>
+          <text x={W / 2} y="352" text-anchor="middle" class="detail">{t('in pieces = sent to the model as you talk', '分段 = 边说边送给模型')}</text>
+          <text x={W / 2} y="374" text-anchor="middle" class="tag">{t('only while recording', '只在录音时')}</text>
+          <text x={W / 2} y="400" text-anchor="middle" class="cut">{t('NEXT · NOTICING A MEETING', '下一页 · 发现会议')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: limitNoteFor (switch order); overlay_limit_test.go.', '出处：limitNoteFor（switch 顺序）；overlay_limit_test.go。')}</text>
         {/if}
       {/if}

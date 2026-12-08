@@ -1,0 +1,35 @@
+$ git -C ~/code/sglang-omni ls-tree -r --name-only <PIN> | grep -c "/<file>.swift$"
+PIN=3ca67c18c90233017d7f6aae9a1d6cd70e2319a8
+  PillPanelController.swift -> 0
+  DictionaryViewModel.swift -> 0
+  AppNoticeCenter.swift -> 0
+  AppNoticeStore.swift -> 0
+  AppNoticeModels.swift -> 0
+  UpdateController.swift -> 0
+  SettingsUpdateView.swift -> 0
+  VoxtApp.swift -> 0
+  MeetingTranscriptionController+SpeakerLabels.swift -> 0
+  MeetingCopilotController.swift -> 0
+  MeetingCopilotSessionStore.swift -> 0
+  MeetingExportSupport.swift -> 0
+  FileTranscriptionViewModel.swift -> 0
+  StreamingASRTypes.swift -> 0
+  CustomOpenAIStreamingBackend.swift -> 0
+PIN=bfa16b7a76
+  PillPanelController.swift -> 0
+  DictionaryViewModel.swift -> 0
+  AppNoticeCenter.swift -> 0
+  AppNoticeStore.swift -> 0
+  AppNoticeModels.swift -> 0
+  UpdateController.swift -> 0
+  SettingsUpdateView.swift -> 0
+  VoxtApp.swift -> 0
+  MeetingTranscriptionController+SpeakerLabels.swift -> 0
+  MeetingCopilotController.swift -> 0
+  MeetingCopilotSessionStore.swift -> 0
+  MeetingExportSupport.swift -> 0
+  FileTranscriptionViewModel.swift -> 0
+  StreamingASRTypes.swift -> 0
+  CustomOpenAIStreamingBackend.swift -> 0
+$ git show bfa16b7a76:Voxt/Voxt/PillPanelController.swift
+fatal: path 'Voxt/Voxt/PillPanelController.swift' does not exist in 'bfa16b7a76'
