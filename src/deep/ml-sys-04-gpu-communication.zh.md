@@ -252,4 +252,4 @@ $$C_0=6t,\qquad C_1=5t+(t+d)=6t+d,\qquad \Delta C=C_1-C_0=d$$
 
 本章的回答是：Ring 让每卡集齐同一份结果，链路上的延迟会推迟相关轮次。第 5 章第 1 步用一条构造的服务角色线回答舞台上的请求问题：`请求 → HTTP → 就绪 worker`。公开日志只证明 worker 先 ready、HTTP 后启动，并不表示 Dynamo 使用这个教学 Ring。
 
-来源：`Awesome-ML-SYS-Tutorial/torch/nccl/readme.md:114-145`；`Awesome-ML-SYS-Tutorial/torch/torch-distributed/readme.md:935-950`；`zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:21-34`；`Inference Engineering §3.3.1, §5.4`。
+来源：`Awesome-ML-SYS-Tutorial/torch/nccl/readme.md:114-145`；`Awesome-ML-SYS-Tutorial/torch/torch-distributed/readme.md:935-950`；[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)，`course-material/ch/part3/第4章_横向扩展.md:21-34`；`Inference Engineering §3.3.1, §5.4`。

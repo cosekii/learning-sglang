@@ -1,3 +1,19 @@
+## 2026-12-08 07:33 PST · lane k2 · ML Systems Ch.4 Step 7 双语 deep 补「横向扩展」链接
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`bb002773`，工作树干净。沿用上一轮已核的开放 P0／P1 清单，没有新 finding 工作。上一报告预告 Step 6，但当前文件复查显示 Step 6 没有 zero-to-sglang 出处；最老仍为纯文本的课程出处在 **Step 7**，故只改这一步。修复 review finding **0**、关闭 finding **0**，不改其他步、其他书或 `.bot/memory/`。
+- **最小修改**：英中 Step 7 的 `Sources／来源` 各把 zero-to-sglang Part III Chapter 4 的纯文本路径改成「Scaling Out／横向扩展」在线链接，保留两个 Awesome 来源、`course-material/ch/part3/第4章_横向扩展.md:21-34` 和 `Inference Engineering §3.3.1, §5.4`。课程 §2.1 说明通信、传输与同步成本，与本步的相关链等待模型一致；URL 与 MDX 章末现有链接一致。两个 URL 经 `curl` 均返回 HTTP **200**；舞台、caption、动画、数字、MDX、评分和章节导航未改，transcript 零 diff。
+- **硬门**：`npm run build` **114 页**通过；`BOOK=ml-sys ONLY=04 npm run transcript` 连续两次 SHA-256 均为 `b7240474bcf52c8c7fa189a5304133a0a63c6ce865b612a278b8f2e033b6f37b`，目标文件零 diff；全章 readability **7 步、0 机械问题**；deep-check **ok（7 steps）**；zh-check **all clear**；英文全章与中文 Step 7 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原，未跑全站回归。
+- **drawer 证据**：真实浏览器覆盖 Step 7 × 英中 × 1440／360／390／430 px，共 **8 个 drawer 状态、`failures=[]`**。每个状态均为 counter `07 / 07`、终相 `3／3`、`linkCount=1`、链接滚动后可见，两个 Awesome 来源、课程行号和 IE 出处均保留；`aria-expanded`、焦点进入、正文／页面／KaTeX／表格 containment 及 Escape 焦点返回均通过。证据为 `.bot/out/ml04-step7-deep-link-audit/report.json`。
+- **独立复核**：`pstack-reviewer` 因配置的模型不存在未运行；general reviewer 核对最终 diff、课程映射、链接接线、transcript SHA 和 8 条 drawer 记录后给 **scoped GO、剩余 must-fix 0**，并独立请求两个 URL 均为 HTTP 200。未重跑 build、transcript、readability、deep-check、zh-check、mobile 或 browser audit，不转成协调 verdict，也不扩成本步或本章 EVAL GO。
+- **图像与边界**：代表图 `.bot/out/ml04-step7-deep-link-audit/en-1440-s7.png` 与 `zh-390-s7.png` 已生成；本模型读取 PNG 返回不支持图像输入，reviewer 也未目检，不声称视觉或实际儿童冷读通过。未运行真实 NCCL、SGLang、模型、GPU、benchmark、CI、全站回归、辅助技术或主人最终视觉验收；本轮未新跑开放 finding inventory，也未新增 finding 关闭。
+- **环境与后续**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，未在协调 checkout 运行或写文件，package 文件未变。自起 **4860** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4860 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4860/learning-sglang/ml-sys/ch/04-gpu-communication/?step=7`，按 D 展开深入讲解。两个 deep 文件与本报告同批提交 `[k2] Link ML 4 Step 7 deep dive to scaling out`，推 `origin/tutorials`。下一单元先重读 direction，再取最老合格 ML 项；当前下一处纯文本课程出处在 ML 5，不重复已推的 Step 5 链接。
+
+**本轮总结（≤5 行）**：lane k2 给 ML Systems Ch.4 Step 7 的双语 deep 补上「横向扩展」可点链接，保留 Awesome、课程行号和 IE 出处；不改七步内容或评分。
+general reviewer scoped GO、must-fix 0；build 114 页、transcript 双跑同 SHA、readability／deep-check／zh-check／定向 mobile 全过，8 个 drawer 状态零失败。
+代表图 `.bot/out/ml04-step7-deep-link-audit/zh-390-s7.png`（本模型未目检），本地 `http://localhost:4860/learning-sglang/ml-sys/ch/04-gpu-communication/?step=7`。
+
+---
+
 ## 2026-12-08 07:19 PST · lane k2 · ML Systems Ch.4 Step 5 双语 deep 补「GPU 入门」链接
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`d2d08cbb`，工作树干净。沿用上一轮已核的 44 个开放 P0／P1 清单，本轮未重跑完整 inventory，也没有新 finding 工作。按课程链接顺序取 **ML 4 Step 5**，不返工待审批次，继续避开 ML-138 和 ML 35 Step 4。修复 review finding **0**、关闭 finding **0**，不改其他步、其他书或 `.bot/memory/`。

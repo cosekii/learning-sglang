@@ -252,4 +252,4 @@ No milliseconds are assigned: Step 5's `NV18` and `SYS` labels do not provide $t
 
 This chapter's answer is that Ring gives every GPU the same result, while a delayed link shifts dependent rounds. Chapter 5 Step 1 answers the stage's request question with a constructed line: `request → HTTP → ready worker`. Its public log proves only the order: worker ready before HTTP starts. It does not claim Dynamo uses this teaching Ring.
 
-Sources: `Awesome-ML-SYS-Tutorial/torch/nccl/readme.md:114-145`; `Awesome-ML-SYS-Tutorial/torch/torch-distributed/readme.md:935-950`; `zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:21-34`; `Inference Engineering §3.3.1, §5.4`.
+Sources: `Awesome-ML-SYS-Tutorial/torch/nccl/readme.md:114-145`; `Awesome-ML-SYS-Tutorial/torch/torch-distributed/readme.md:935-950`; [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html), `course-material/ch/part3/第4章_横向扩展.md:21-34`; `Inference Engineering §3.3.1, §5.4`.
