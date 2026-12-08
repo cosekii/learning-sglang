@@ -33,6 +33,7 @@
     mobileTitleZh: string;
     desktopH: number;
     phoneH: number;
+    toneKey?: boolean;
     before: Frame;
     frames: readonly [Frame, ...Frame[]];
   };
@@ -155,7 +156,7 @@
     captionZh: 'trainer 再消费 4 条 accepted 结果。打开 4 格的是 version 2，不是消费。',
     title: 'Consumption does not open slots', titleZh: '消费结果不会释放名额',
     mobileTitle: 'Version 2 opens four slots', mobileTitleZh: 'version 2 打开 4 格',
-    desktopH: 640, phoneH: 960,
+    desktopH: 640, phoneH: 960, toneKey: true,
     before: frame(16, 0, 'Thirteen results wait; v1 still gives zero capacity.', '13 份结果待取，v1 的 capacity 仍为 0。', [lane('results', 'pending results · 13', '待取结果 · 13', ['t5', 't6', 't7', 't8', 't9', 't10', 't12', 't11', 't13', 't14', 't15', 't16', 't17'], 'grey')], { rejected: 1, version: 1, showFormula: true, resultCount: 13 }),
     frames: [
       frame(16, 0, 'Thirteen results wait; v1 still gives zero capacity.', '13 份结果待取，v1 的 capacity 仍为 0。', [lane('results', 'pending results · 13', '待取结果 · 13', ['t5', 't6', 't7', 't8', 't9', 't10', 't12', 't11', 't13', 't14', 't15', 't16', 't17'], 'grey')], { rejected: 1, version: 1, showFormula: true, resultCount: 13 }),
@@ -164,9 +165,9 @@
       frame(16, 0, 'Shuffle only the selected four to t7, t5, t8, t6.', '只打乱选中的 4 个，得到 t7、t5、t8、t6。', [lane('selected', 'selected shuffle · [2,0,3,1]', '选中项打乱 · [2,0,3,1]', secondShuffledFour, 'orange'), lane('requeued', 'requeued · unchanged', '放回 · 顺序不变', ['t9', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17'], 'grey')], { rejected: 1, version: 1, showFormula: true, resultCount: 9, selectedOrder: secondShuffledFour, requeuedOrder: ['t9', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17'] }),
       frame(16, 0, 'rollout.wait(4) returns the batch. A and capacity stay fixed.', 'rollout.wait(4) 返回这批。A 和 capacity 不变。', [lane('consumer', 'direct wait · selected results', 'direct wait · 选中的结果', secondShuffledFour, 'orange'), lane('requeued', 'pending results · 9', '待取结果 · 9', ['t9', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17'], 'grey')], { rejected: 1, version: 1, showFormula: true, resultCount: 9, selectedOrder: secondShuffledFour, requeuedOrder: ['t9', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17'], consumerOrder: secondShuffledFour }),
       frame(16, 0, 'actor.ppo_update consumes the constructed input. A stays 16.', 'actor.ppo_update 消费构造输入。A 仍为 16。', [lane('consumer', 'actor.ppo_update · input consumed', 'actor.ppo_update · 输入已消费', secondShuffledFour, 'orange'), lane('requeued', 'pending results · 9', '待取结果 · 9', ['t9', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17'], 'grey')], { rejected: 1, version: 1, showFormula: true, resultCount: 9, consumerOrder: secondShuffledFour, notes: [{ en: 'Consumption leaves A + R = 16 and capacity = 0', zh: '消费后 A + R = 16，capacity 仍为 0' }] }),
-      frame(16, 0, 'Pause and update weights. Version 1 still gives zero capacity.', '暂停并更新权重。v1 的 capacity 仍为 0。', [lane('weights', 'weights updated · still v1', '权重已更新 · 仍为 v1', ['v1'], 'grey'), lane('requeued', 'pending results · 9', '待取结果 · 9', ['t9', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17'], 'grey')], { rejected: 1, version: 1, paused: true, showFormula: true, resultCount: 9 }),
-      frame(16, 0, 'set_version(2) adds four slots while submission stays paused.', 'set_version(2) 增加 4 格，提交仍暂停。', [lane('version', 'version provider · v2', 'version provider · v2', ['v2'], 'orange'), lane('requeued', 'pending results · 9', '待取结果 · 9', ['t9', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17'], 'grey')], { rejected: 1, version: 2, paused: true, showFormula: true, resultCount: 9, notes: [{ en: '(eta + v + 1) × B = (2 + 2 + 1) × 4 = 20', zh: '(eta + v + 1) × B = (2 + 2 + 1) × 4 = 20' }] }),
-      frame(16, 0, 'resume reopens submission with four slots and nine pending results.', 'resume 重新打开提交，剩余 4 格、9 份待取结果。', [lane('consumer', 'trainer input · t7, t5, t8, t6', 'trainer 输入 · t7、t5、t8、t6', secondShuffledFour, 'orange'), lane('version', 'version 2 · four new slots', 'version 2 · 新增 4 格', ['v2'], 'orange'), lane('requeued', 'pending results · 9', '待取结果 · 9', ['t9', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17'], 'grey')], { rejected: 1, version: 2, showFormula: true, resultCount: 9, consumerOrder: secondShuffledFour, notes: [
+      frame(16, 0, 'Pause and update weights. Version 1 still gives zero capacity.', '暂停并更新权重。v1 的 capacity 仍为 0。', [lane('weights', 'weights updated · still v1', '权重已更新 · 仍为 v1', ['v1'], 'red'), lane('requeued', 'pending results · 9', '待取结果 · 9', ['t9', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17'], 'grey')], { rejected: 1, version: 1, paused: true, showFormula: true, resultCount: 9 }),
+      frame(16, 0, 'set_version(2) adds four slots while submission stays paused.', 'set_version(2) 增加 4 格，提交仍暂停。', [lane('version', 'version provider · v2', 'version provider · v2', ['v2'], 'red'), lane('requeued', 'pending results · 9', '待取结果 · 9', ['t9', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17'], 'grey')], { rejected: 1, version: 2, paused: true, showFormula: true, resultCount: 9, notes: [{ en: '(eta + v + 1) × B = (2 + 2 + 1) × 4 = 20', zh: '(eta + v + 1) × B = (2 + 2 + 1) × 4 = 20' }] }),
+      frame(16, 0, 'resume reopens submission with four slots and nine pending results.', 'resume 重新打开提交，剩余 4 格、9 份待取结果。', [lane('consumer', 'trainer input · t7, t5, t8, t6', 'trainer 输入 · t7、t5、t8、t6', secondShuffledFour, 'orange'), lane('version', 'version 2 · four new slots', 'version 2 · 新增 4 格', ['v2'], 'red'), lane('requeued', 'pending results · 9', '待取结果 · 9', ['t9', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17'], 'grey')], { rejected: 1, version: 2, showFormula: true, resultCount: 9, consumerOrder: secondShuffledFour, notes: [
         { en: 'A = cumulative accepted · consumption reduces pending only', zh: 'A 是累计 accepted · 消费只减少待取结果' },
         { en: 'v0: 12 · v1: 16 · v2: 20 · each update adds B = 4', zh: 'v0：12 · v1：16 · v2：20 · 每次更新增加 B = 4' },
         { en: 't12 = rejected None · the trainer path skips None', zh: 't12 是被拒绝的 None · trainer 路径会跳过 None' },
@@ -222,6 +223,11 @@
   const mechanismY = $derived(phone ? 492 : 302);
   const toneFill = (tone: Tone) => tone === 'blue' ? 'var(--accent-soft)' : tone === 'orange' ? 'var(--gen-soft)' : tone === 'red' ? 'var(--eos-soft)' : 'var(--panel)';
   const toneStroke = (tone: Tone) => tone === 'blue' ? 'var(--accent)' : tone === 'orange' ? 'var(--gen)' : tone === 'red' ? 'var(--eos)' : 'var(--line)';
+  const activeTones = $derived([...new Set(current.lanes.map((item) => item.tone))]);
+  const toneKeyLabel = (tone: Tone) => t(
+    tone === 'blue' ? 'sorted results' : tone === 'orange' ? 'trainer results' : tone === 'red' ? 'weights / version' : 'queued results',
+    tone === 'blue' ? '排序结果' : tone === 'orange' ? '训练结果' : tone === 'red' ? '权重 / 版本' : '待取结果',
+  );
   const shortCommit = STALENESS_AREAL_COMMIT.slice(0, 7);
 </script>
 
@@ -274,6 +280,13 @@
           <text x={(phone ? 15 : 20) + visibleIds.length * ((phone ? 48 : 62) + 8)} y={y + 28} class="small">+{item.ids.length - visibleIds.length}</text>
         {/if}
       {/each}
+      {#if cur.toneKey}
+        {#each activeTones as tone, i}
+          {@const x = (phone ? 15 : 20) + i * (phone ? 92 : 140)}
+          <rect data-tone-key={tone} x={x} y={H - 42} width="8" height="8" rx="2" fill={toneFill(tone)} stroke={toneStroke(tone)} />
+          <text x={x + 12} y={H - 34} class="tonekey">{toneKeyLabel(tone)}</text>
+        {/each}
+      {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">AReaL {shortCommit} · {phone ? t('constructed counts · one rank', '构造计数 · 单 rank') : t('constructed counts on one manager/rank · no wall-clock timing', '单 manager/rank 的构造计数 · 不表示实际耗时')}</text>
     </svg>
   </div>
@@ -287,8 +300,9 @@
   .strong { font-weight: 650; }
   .mono { font-family: var(--mono); font-size: 12px; fill: var(--fg); }
   .result { font-family: var(--mono); font-size: 16px; font-weight: 650; fill: var(--fg); }
+  .tonekey { font-size: 11px; fill: var(--fg); }
   @media (min-width: 601px) {
-    .footnote, .boxtitle, .pt { font-size: 12px; }
+    .footnote, .boxtitle, .pt, .tonekey { font-size: 12px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }

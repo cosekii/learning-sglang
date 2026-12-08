@@ -15,15 +15,23 @@ fallback reviewer 终审 GO：12/12、24/24、0 内容洞、0 个 DOM／几何�
 
 ---
 
+## 2026-12-08 10:16 PST · lane k2 · ML Systems Ch.36 Step 7 P2 颜色图例与审计留档
+
+- **P2 范围**：只修 Step 7 的 EVAL 第 5 项，不改 Steps 1–6 或已核对的接纳、排序、消费和版本机制。灰色只表示待取结果，红色只表示权重／版本，橙色只表示交给 trainer 的结果，蓝色只表示排序结果。舞台按当前相位出现色块图例，每个有卡片的色调都有图例、每个图例也都有当前卡片；双语 deep 同步。Step 7 原作者侧分数由 **23/24 → 24/24**，第 5 项由 **1/2 → 2/2**，不关闭任何 ML finding。
+- **记录修正与可复现证据**：上一节的 build 页数已由 115 更正为 **116**，transcript SHA 更新为本轮两次一致的 `82af7591c23e5b1d25cc57e44cbdb6a607746416c2829810980a7c875f368405`。新增 `scripts/ml36-audit.mjs`，使用仓库相对 import 和 `.bot/out/ml36-audit/` 输出目录，支持 `BASE` 与 `TAG`。复跑命令为 `TAG=stage-en BASE=<本章 URL> node scripts/ml36-audit.mjs`，将 `TAG` 分别换成 `stage-zh`、`stage-phone`、`deep`。四份 JSON 随本提交留档，合计 **42 entries、330 stage states、7/7 mechanism steps、56 deep entries、failures=[]**；脚本逐相断言卡片色调与图例一一对应。
+- **验证与边界**：build **116 页**；readability、deep-check、zh-check、英文整章和中文 Step 7 mobile、`git diff --check` 全过。Reviewer 对颜色映射、双语 deep 和可复现脚本给 **scoped GO**，EVAL 第 5 项 **2/2**；其指出的报告旧 SHA／旧分数和 JSON 未跟踪问题已修正。代表图 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-vu79vknz/opencode/ml36-p2/zh390-step7.png` 未目检；未运行真实 AReaL、训练、模型、GPU、全站回归或主人最终视觉验收。
+
+---
+
 ## 2026-12-08 09:56 PST · lane k2 · ML Systems Ch.36 Step 7 收尾并转 ready
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`6ee0dd60`，工作树干净。按 direction 保留旧树未提交材料、不搬写，不重返已有已推修复的开放 P0／P1；承接已推 Step 6 的 `Next`，只制作 **Ch.36 Step 7** 及本章 ready 接线。修复 review finding **0**、关闭 finding **0**，不改其他书或 `.bot/memory/`。
 - **新步机制**：第二次构造的 direct `rollout.wait(4)` 从 v1 的 13 份结果中按 `create_time` 选 t5–t8，放回 9 份，只把选中项打乱为 `[t7,t5,t8,t6]`。构造的 trainer 交接消费这 4 条 accepted 结果，`A=16,R=0` 和 capacity 0 不变；`set_version(2)` 把上限从 16 提高到 20，`resume` 后以 4 格重新打开提交。末相保留选中→消费→版本更新的因果链，并明确 `A` 是累计值、t12 是被拒绝且会被 trainer 路径跳过的 `None`。实现依据固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`，双语 deep 和 MDX 已同步。Ch.36 现为 **7 步、ready:true**；Ch.35 仍未 ready，本章闭环，不留下无承接问题。
 - **冷读整改**：首轮 reviewer 给 scoped GO、22/24；独立冷读指出 `E/J`、累计 `A` 和 rejected t12 三个理解洞。现账本写全 `E(enqueued)`／`J(rejected)`，末相说明消费只减少待取结果、t12 以 `None` 留在队列并由 trainer 路径跳过；中文 caption 改为「trainer 再消费」，并统一逗号空格。复查为 **内容洞 0、终态显示洞 0**。消费相和版本相的 DOM 分别证明 v1 capacity 0 与 v2 capacity 4，不是只在 caption 宣称。
-- **作者侧评分**：Step 7 **易读 12/12、原十二项 23/24**。R1：「trainer 取走 4 份结果用于训练，不会因此释放名额；换成 version 2 才新增 4 格。」Reviewer 最终 **scoped GO、must-fix 0**；第 5 项颜色图例保留 1/2 的非阻塞扣分，其余各项 2/2。以上是作者侧材料，不是协调 verdict。
-- **最终硬门**：`npm run build` **115 页**通过；Ch.36 transcript 连续两次 SHA-256 均为 `1315ee5e97ce5992aa6911ddb6906dd8edf78a90042268d5ba1418b8fc321f1b`，**7 步、0 flags**；整章 readability **7 步、0 机械问题**；deep-check **ok（7 steps）**；zh-check **all clear**；英文整章及中文 Step 7 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原，只保留 Ch.36 行。
-- **逐相与 drawer 证据**：最终实时矩阵为 **42 entries、330 stage states、7/7 mechanism steps、failures=[]**，覆盖英中桌面、中文 390 px 和 direct／前步入口；M/S/F/X 为 **7/0/0/0**。英文末轮另在最后一次逗号空格修正后重跑，仍零失败。深入讲解为 **56 entries、failures=[]**，覆盖每步英中 × 1440／360／390／430 px，检查展开身份、焦点进入与返回、正文／页面／公式／表格容纳。证据在临时目录 `ml36-audit-stage-{en,zh,phone}.json` 与 `ml36-audit-deep.json`。
-- **图像与未跑项**：代表图 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-vu79vknz/opencode/ml36-final/en-step7.png` 与 `zh390-step7.png` 已生成；本模型及 reviewer 均不支持图像输入，未目检，不声称视觉或实际儿童冷读通过。未运行真实 AReaL、训练、模型、GPU、全站回归、辅助技术或主人最终视觉验收。颜色图例扣分保留，未新增 finding。
+- **作者侧评分**：Step 7 **易读 12/12、原十二项 24/24**。R1：「trainer 取走 4 份结果用于训练，不会因此释放名额；换成 version 2 才新增 4 格。」Reviewer 最终 **scoped GO、must-fix 0**。以上是作者侧材料，不是协调 verdict。
+- **最终硬门**：`npm run build` **116 页**通过；Ch.36 transcript 连续两次 SHA-256 均为 `82af7591c23e5b1d25cc57e44cbdb6a607746416c2829810980a7c875f368405`，**7 步、0 flags**；整章 readability **7 步、0 机械问题**；deep-check **ok（7 steps）**；zh-check **all clear**；英文整章及中文 Step 7 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原，只保留 Ch.36 行。
+- **逐相与 drawer 证据**：最终实时矩阵为 **42 entries、330 stage states、7/7 mechanism steps、failures=[]**，覆盖英中桌面、中文 390 px 和 direct／前步入口；M/S/F/X 为 **7/0/0/0**。英文末轮另在最后一次逗号空格修正后重跑，仍零失败。深入讲解为 **56 entries、failures=[]**，覆盖每步英中 × 1440／360／390／430 px，检查展开身份、焦点进入与返回、正文／页面／公式／表格容纳。证据由 `scripts/ml36-audit.mjs` 生成并保存在 `.bot/out/ml36-audit/`。
+- **图像与未跑项**：代表图 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-vu79vknz/opencode/ml36-final/en-step7.png` 与 `zh390-step7.png` 已生成；本模型及 reviewer 均不支持图像输入，未目检，不声称视觉或实际儿童冷读通过。未运行真实 AReaL、训练、模型、GPU、全站回归、辅助技术或主人最终视觉验收。
 - **环境与后续**：原 `node_modules` 指向协调 checkout；只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，未写入协调 checkout。自起 **4861** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4861`，打开 `http://localhost:4861/learning-sglang/ml-sys/ch/36-staleness-aware-rollout/?step=7`。组件、双语 deep／MDX、roster、生成 transcript 与本报告同批提交 `[k2] Close the staleness-aware rollout chapter`，推 `origin/tutorials`。下一单元先重读 direction，再取尚无已推或未提交修复的最老合格 ML 项。
 ---
 

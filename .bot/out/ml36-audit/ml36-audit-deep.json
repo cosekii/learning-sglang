@@ -1,0 +1,1130 @@
+{
+  "stageEntryCount": 0,
+  "stageStateCount": 0,
+  "mechanismAnimationSteps": 0,
+  "deepEntryCount": 56,
+  "failures": [],
+  "stageEntries": [],
+  "deepEntries": [
+    {
+      "scope": "deep-s1-en-1440",
+      "step": 1,
+      "lang": "en",
+      "width": 1440,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.999990625,
+      "heading": "Step 1 · Work already admitted uses an allowance",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s1-en-360",
+      "step": 1,
+      "lang": "en",
+      "width": 360,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.76027960526316,
+      "heading": "Step 1 · Work already admitted uses an allowance",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s1-en-390",
+      "step": 1,
+      "lang": "en",
+      "width": 390,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 11.000001049342105,
+      "heading": "Step 1 · Work already admitted uses an allowance",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s1-en-430",
+      "step": 1,
+      "lang": "en",
+      "width": 430,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.99999390625,
+      "heading": "Step 1 · Work already admitted uses an allowance",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s1-zh-1440",
+      "step": 1,
+      "lang": "zh",
+      "width": 1440,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 11.000009667968751,
+      "heading": "第 1 步 · 已准入的工作也会占用额度",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s1-zh-360",
+      "step": 1,
+      "lang": "zh",
+      "width": 360,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.76027960526316,
+      "heading": "第 1 步 · 已准入的工作也会占用额度",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s1-zh-390",
+      "step": 1,
+      "lang": "zh",
+      "width": 390,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 11.000001049342105,
+      "heading": "第 1 步 · 已准入的工作也会占用额度",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s1-zh-430",
+      "step": 1,
+      "lang": "zh",
+      "width": 430,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.99999390625,
+      "heading": "第 1 步 · 已准入的工作也会占用额度",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s2-en-1440",
+      "step": 2,
+      "lang": "en",
+      "width": 1440,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.80625,
+      "heading": "Step 2 · Successful submission spends the slots",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s2-en-360",
+      "step": 2,
+      "lang": "en",
+      "width": 360,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.760416666666666,
+      "heading": "Step 2 · Successful submission spends the slots",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s2-en-390",
+      "step": 2,
+      "lang": "en",
+      "width": 390,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.999999885416667,
+      "heading": "Step 2 · Successful submission spends the slots",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s2-en-430",
+      "step": 2,
+      "lang": "en",
+      "width": 430,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.99999390625,
+      "heading": "Step 2 · Successful submission spends the slots",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s2-zh-1440",
+      "step": 2,
+      "lang": "zh",
+      "width": 1440,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.999989,
+      "heading": "第 2 步 · 提交成功才会占用名额",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s2-zh-360",
+      "step": 2,
+      "lang": "zh",
+      "width": 360,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.760416666666666,
+      "heading": "第 2 步 · 提交成功才会占用名额",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s2-zh-390",
+      "step": 2,
+      "lang": "zh",
+      "width": 390,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.999999885416667,
+      "heading": "第 2 步 · 提交成功才会占用名额",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s2-zh-430",
+      "step": 2,
+      "lang": "zh",
+      "width": 430,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.99999390625,
+      "heading": "第 2 步 · 提交成功才会占用名额",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s3-en-1440",
+      "step": 3,
+      "lang": "en",
+      "width": 1440,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.80625,
+      "heading": "Step 3 · Rejection frees one slot",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s3-en-360",
+      "step": 3,
+      "lang": "en",
+      "width": 360,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.760416666666666,
+      "heading": "Step 3 · Rejection frees one slot",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s3-en-390",
+      "step": 3,
+      "lang": "en",
+      "width": 390,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.999999885416667,
+      "heading": "Step 3 · Rejection frees one slot",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s3-en-430",
+      "step": 3,
+      "lang": "en",
+      "width": 430,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.99999390625,
+      "heading": "Step 3 · Rejection frees one slot",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s3-zh-1440",
+      "step": 3,
+      "lang": "zh",
+      "width": 1440,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.999989,
+      "heading": "第 3 步 · 拒绝释放一个名额",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s3-zh-360",
+      "step": 3,
+      "lang": "zh",
+      "width": 360,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.760416666666666,
+      "heading": "第 3 步 · 拒绝释放一个名额",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s3-zh-390",
+      "step": 3,
+      "lang": "zh",
+      "width": 390,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.999999885416667,
+      "heading": "第 3 步 · 拒绝释放一个名额",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s3-zh-430",
+      "step": 3,
+      "lang": "zh",
+      "width": 430,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.99999390625,
+      "heading": "第 3 步 · 拒绝释放一个名额",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s4-en-1440",
+      "step": 4,
+      "lang": "en",
+      "width": 1440,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.45766129032258,
+      "heading": "Step 4 · Oldest first, shuffle only the batch",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s4-en-360",
+      "step": 4,
+      "lang": "en",
+      "width": 360,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.76030585106383,
+      "heading": "Step 4 · Oldest first, shuffle only the batch",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s4-en-390",
+      "step": 4,
+      "lang": "en",
+      "width": 390,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 11.000002077792555,
+      "heading": "Step 4 · Oldest first, shuffle only the batch",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s4-en-430",
+      "step": 4,
+      "lang": "en",
+      "width": 430,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.99999390625,
+      "heading": "Step 4 · Oldest first, shuffle only the batch",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s4-zh-1440",
+      "step": 4,
+      "lang": "zh",
+      "width": 1440,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 11.000026335685483,
+      "heading": "第 4 步 · 先取最老，只打乱本批",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s4-zh-360",
+      "step": 4,
+      "lang": "zh",
+      "width": 360,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.76030585106383,
+      "heading": "第 4 步 · 先取最老，只打乱本批",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s4-zh-390",
+      "step": 4,
+      "lang": "zh",
+      "width": 390,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 11.000002077792555,
+      "heading": "第 4 步 · 先取最老，只打乱本批",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s4-zh-430",
+      "step": 4,
+      "lang": "zh",
+      "width": 430,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.99999390625,
+      "heading": "第 4 步 · 先取最老，只打乱本批",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s5-en-1440",
+      "step": 5,
+      "lang": "en",
+      "width": 1440,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.45766129032258,
+      "heading": "Step 5 · A new version opens four slots",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s5-en-360",
+      "step": 5,
+      "lang": "en",
+      "width": 360,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.760416666666666,
+      "heading": "Step 5 · A new version opens four slots",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s5-en-390",
+      "step": 5,
+      "lang": "en",
+      "width": 390,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.999999885416667,
+      "heading": "Step 5 · A new version opens four slots",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s5-en-430",
+      "step": 5,
+      "lang": "en",
+      "width": 430,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.99999390625,
+      "heading": "Step 5 · A new version opens four slots",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s5-zh-1440",
+      "step": 5,
+      "lang": "zh",
+      "width": 1440,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 11.000026335685483,
+      "heading": "第 5 步 · 新权重版本打开四个名额",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s5-zh-360",
+      "step": 5,
+      "lang": "zh",
+      "width": 360,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.760416666666666,
+      "heading": "第 5 步 · 新权重版本打开四个名额",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s5-zh-390",
+      "step": 5,
+      "lang": "zh",
+      "width": 390,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.999999885416667,
+      "heading": "第 5 步 · 新权重版本打开四个名额",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s5-zh-430",
+      "step": 5,
+      "lang": "zh",
+      "width": 430,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.99999390625,
+      "heading": "第 5 步 · 新权重版本打开四个名额",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s6-en-1440",
+      "step": 6,
+      "lang": "en",
+      "width": 1440,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.80625,
+      "heading": "Step 6 · Four new tasks fill the version-1 allowance",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s6-en-360",
+      "step": 6,
+      "lang": "en",
+      "width": 360,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.760416666666666,
+      "heading": "Step 6 · Four new tasks fill the version-1 allowance",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s6-en-390",
+      "step": 6,
+      "lang": "en",
+      "width": 390,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.999999885416667,
+      "heading": "Step 6 · Four new tasks fill the version-1 allowance",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s6-en-430",
+      "step": 6,
+      "lang": "en",
+      "width": 430,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.99999390625,
+      "heading": "Step 6 · Four new tasks fill the version-1 allowance",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s6-zh-1440",
+      "step": 6,
+      "lang": "zh",
+      "width": 1440,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.999989,
+      "heading": "第 6 步 · 四个新任务占满 v1 额度",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s6-zh-360",
+      "step": 6,
+      "lang": "zh",
+      "width": 360,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.760416666666666,
+      "heading": "第 6 步 · 四个新任务占满 v1 额度",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s6-zh-390",
+      "step": 6,
+      "lang": "zh",
+      "width": 390,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.999999885416667,
+      "heading": "第 6 步 · 四个新任务占满 v1 额度",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s6-zh-430",
+      "step": 6,
+      "lang": "zh",
+      "width": 430,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.99999390625,
+      "heading": "第 6 步 · 四个新任务占满 v1 额度",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s7-en-1440",
+      "step": 7,
+      "lang": "en",
+      "width": 1440,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.130859375,
+      "heading": "Step 7 · Consumption does not open slots",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s7-en-360",
+      "step": 7,
+      "lang": "en",
+      "width": 360,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.760416666666666,
+      "heading": "Step 7 · Consumption does not open slots",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s7-en-390",
+      "step": 7,
+      "lang": "en",
+      "width": 390,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.999999885416667,
+      "heading": "Step 7 · Consumption does not open slots",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s7-en-430",
+      "step": 7,
+      "lang": "en",
+      "width": 430,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.99999390625,
+      "heading": "Step 7 · Consumption does not open slots",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s7-zh-1440",
+      "step": 7,
+      "lang": "zh",
+      "width": 1440,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.850683593749999,
+      "heading": "第 7 步 · 消费结果不会释放名额",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s7-zh-360",
+      "step": 7,
+      "lang": "zh",
+      "width": 360,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.760416666666666,
+      "heading": "第 7 步 · 消费结果不会释放名额",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s7-zh-390",
+      "step": 7,
+      "lang": "zh",
+      "width": 390,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.999999885416667,
+      "heading": "第 7 步 · 消费结果不会释放名额",
+      "focusReturned": true
+    },
+    {
+      "scope": "deep-s7-zh-430",
+      "step": 7,
+      "lang": "zh",
+      "width": 430,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "formulaOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "minStageFont": 10.99999390625,
+      "heading": "第 7 步 · 消费结果不会释放名额",
+      "focusReturned": true
+    }
+  ]
+}

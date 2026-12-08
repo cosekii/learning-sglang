@@ -209,6 +209,7 @@ Sources: `areal/core/staleness_manager.py:97-111,121-146`; `areal/core/workflow_
 - In the constructed handoff, `actor.ppo_update` consumes that input. Consumption leaves cumulative `accepted` at 16, so it does not reopen the staleness gate.
 - The trainer pauses rollout and updates weights while the version remains 1. `set_version(2)` then raises the allowance from 16 to 20 and opens four slots while submission is still paused. `resume` reopens submission with nine results still pending.
 - The closing frame keeps the causal chain visible: selected results become trainer input, consumption leaves `A=16`, and the version update opens capacity. The version ceilings are 12, 16, and 20 for v0, v1, and v2.
+- The swatch key gives each colour one meaning: blue sorts results, orange marks results selected for training, red marks weights or the version, and grey marks queued results.
 
 ### Formula and symbols
 

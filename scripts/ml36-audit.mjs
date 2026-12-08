@@ -1,0 +1,253 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { launch, sleep } from './lib/browser.mjs';
+
+const BASE = process.env.BASE || 'http://localhost:4321/learning-sglang/ml-sys/ch/36-staleness-aware-rollout/';
+const TAG = process.env.TAG || 'all';
+const OUT_DIR = fileURLToPath(new URL('../.bot/out/ml36-audit/', import.meta.url));
+mkdirSync(OUT_DIR, { recursive: true });
+const OUT = `${OUT_DIR}ml36-audit-${TAG}.json`;
+const browser = await launch({ port: 0 });
+const failures = [];
+const stageEntries = [];
+const deepEntries = [];
+const fail = (scope, message) => failures.push(`${scope}: ${message}`);
+const urlFor = (step) => `${BASE}?step=${step}`;
+
+async function waitFor(page, expression, timeout = 8000) {
+  const start = Date.now();
+  while (Date.now() - start < timeout) {
+    if (await page.evaluate(expression)) return;
+    await sleep(80);
+  }
+  throw new Error(`Timed out: ${expression}`);
+}
+
+const stateExpression = `(() => {
+  const fig = document.querySelector('figure.viz');
+  const svg = fig?.querySelector('svg');
+  if (!fig || !svg) return null;
+  const shown = (el) => {
+    const s = getComputedStyle(el);
+    return s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity >= 0.05 && el.getBoundingClientRect().width > 0;
+  };
+  const sr = svg.getBoundingClientRect();
+  const texts = [...svg.querySelectorAll('text')].filter(shown).map((el) => {
+    const r = el.getBoundingClientRect();
+    const ctm = el.getScreenCTM();
+    const size = parseFloat(getComputedStyle(el).fontSize) * (ctm ? Math.hypot(ctm.b, ctm.d) : 1);
+    return { text: el.textContent.trim(), x: r.x, y: r.y, left: r.left, right: r.right, top: r.top, bottom: r.bottom, size };
+  });
+  const overflow = texts.filter((r) => r.left < sr.left - 1 || r.right > sr.right + 1 || r.top < sr.top - 1 || r.bottom > sr.bottom + 1)
+    .map((r) => ({ text: r.text, left: r.left - sr.left, right: r.right - sr.right }));
+  const overlaps = [];
+  for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
+    const a = texts[i], b = texts[j];
+    const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+    const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    if (x > 1 && y > 1) overlaps.push([a.text, b.text, x, y]);
+  }
+  const tasks = [...fig.querySelectorAll('[data-task-id]')].map((el) => {
+    const r = el.getBoundingClientRect();
+    return { id: el.dataset.taskId, lane: el.dataset.lane, state: el.dataset.taskState, x: r.x, y: r.y };
+  });
+  const toneKeys = [...fig.querySelectorAll('[data-tone-key]')].map((el) => ({
+    tone: el.dataset.toneKey,
+    label: el.nextSibling?.textContent,
+  }));
+  const vars = new Set();
+  for (const el of svg.querySelectorAll('*')) for (const name of ['fill', 'stroke']) {
+    const match = (el.getAttribute(name) || '').match(/var\\((--[^,)]+)/);
+    if (match) vars.add(match[1]);
+  }
+  const undefinedVars = [...vars].filter((name) => !getComputedStyle(svg).getPropertyValue(name).trim());
+  const controls = document.querySelector('.controls')?.getBoundingClientRect();
+  const caption = document.querySelector('.caption')?.getBoundingClientRect();
+  return {
+    step: +fig.dataset.animationStep + 1,
+    phase: +fig.dataset.animationPhase,
+    finalPhase: +fig.dataset.animationFinalPhase,
+    accepted: fig.dataset.accepted,
+    running: fig.dataset.running,
+    rejected: fig.dataset.rejected,
+    enqueued: fig.dataset.enqueued,
+    version: fig.dataset.version,
+    capacity: fig.dataset.capacity,
+    paused: fig.dataset.paused,
+    resultCount: fig.dataset.resultCount,
+    selectedOrder: fig.dataset.selectedOrder,
+    requeuedOrder: fig.dataset.requeuedOrder,
+    consumerOrder: fig.dataset.consumerOrder,
+    counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(),
+    aria: svg.getAttribute('aria-label'),
+    visibleText: texts.map((r) => r.text).join(' | '),
+    minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
+    overflow, overlaps, undefinedVars, tasks, toneKeys,
+    documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    controlsBottom: controls?.bottom,
+    captionBottom: caption?.bottom,
+    documentHeight: document.documentElement.scrollHeight,
+    viewportHeight: innerHeight,
+  };
+})()`;
+
+async function stageEntry(step, lang, width, height, entry) {
+  const scope = `s${step}-${lang}-${width}-${entry}`;
+  console.log('stage', scope);
+  const page = await browser.tab({ width, height, mobile: width < 600 });
+  try {
+    const direct = entry === 'direct' || step === 1;
+    const startStep = direct ? step : step - 1;
+    const url = entry === 'initial' ? BASE : urlFor(startStep);
+    await page.goto(url);
+    await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
+    await page.goto(url);
+    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${startStep - 1}'`);
+    if (!direct) {
+      await sleep(300);
+      await page.press('ArrowRight');
+    }
+    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${step - 1}'`);
+    const states = [];
+    const seen = new Set();
+    const started = Date.now();
+    while (Date.now() - started < 18000) {
+      let state = await page.evaluate(stateExpression);
+      if (!state) throw new Error('missing figure');
+      if (state.step !== step) throw new Error(`wrong step ${state.step}`);
+      if (!seen.has(state.phase)) {
+        await sleep(180);
+        state = await page.evaluate(stateExpression);
+        seen.add(state.phase);
+        states.push(state);
+        if (state.counter !== `0${step} / 07`) fail(scope, `counter ${state.counter}`);
+        for (const item of state.overflow) fail(scope, `phase ${state.phase} SVG overflow ${JSON.stringify(item)}`);
+        for (const item of state.overlaps) fail(scope, `phase ${state.phase} text overlap ${JSON.stringify(item)}`);
+        for (const name of state.undefinedVars) fail(scope, `undefined colour ${name}`);
+        if (state.documentOverflow > 1) fail(scope, `document overflow ${state.documentOverflow}`);
+        if (width >= 600 && state.minFont < 10) fail(scope, `phase ${state.phase} desktop font ${state.minFont}`);
+        if (step === 7 && width === 390 && state.minFont < 10) fail(scope, `phase ${state.phase} phone font ${state.minFont}`);
+        if (step === 7) {
+          const taskTones = [...new Set(state.tasks.map((task) => task.state))].sort().join(',');
+          const keyTones = [...new Set(state.toneKeys.map((key) => key.tone))].sort().join(',');
+          if (taskTones !== keyTones) fail(scope, `phase ${state.phase} tone key mismatch ${taskTones} != ${keyTones}`);
+        }
+      }
+      if (state.phase === state.finalPhase) break;
+      await sleep(90);
+    }
+    const first = states[0], last = states.at(-1);
+    if (!first || !last || last.phase !== last.finalPhase) fail(scope, 'did not reach final phase');
+    if (seen.size !== (last?.finalPhase ?? 0) + 1) fail(scope, `phase coverage ${seen.size}/${(last?.finalPhase ?? 0) + 1}`);
+    const signature = (s) => JSON.stringify([s.accepted, s.running, s.rejected, s.enqueued, s.version, s.capacity, s.resultCount, s.selectedOrder, s.consumerOrder, s.tasks]);
+    if (first && last && signature(first) === signature(last)) fail(scope, 'static mechanism');
+    if (step === 7 && last) {
+      if (last.version !== '2' || last.accepted !== '16' || last.running !== '0' || last.capacity !== '4' || last.resultCount !== '9') fail(scope, 'wrong final ledger');
+      if (last.consumerOrder !== 't7,t5,t8,t6') fail(scope, `wrong consumer order ${last.consumerOrder}`);
+      for (const text of ['trainer input', 'version 2', 'pending results', 'A = cumulative accepted', 'v0: 12', 't12 = rejected None']) {
+        const expected = lang === 'zh' ? ({ 'trainer input': 'trainer 输入', 'version 2': 'version 2', 'pending results': '待取结果', 'A = cumulative accepted': 'A 是累计 accepted', 'v0: 12': 'v0：12', 't12 = rejected None': 't12 是被拒绝的 None' })[text] : text;
+        if (!last.visibleText.includes(expected)) fail(scope, `missing final chain text ${expected}`);
+      }
+    }
+    stageEntries.push({ scope, step, lang, width, entry, changed: !!(first && last && signature(first) !== signature(last)), states });
+  } catch (error) {
+    fail(scope, error.message);
+  } finally {
+    await page.close();
+  }
+}
+
+async function deepEntry(step, lang, width, height) {
+  const scope = `deep-s${step}-${lang}-${width}`;
+  console.log('deep', scope);
+  const page = await browser.tab({ width, height, mobile: width < 600 });
+  try {
+    await page.goto(urlFor(step));
+    await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
+    await page.goto(urlFor(step));
+    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${step - 1}'`);
+    await sleep(800);
+    await page.press('D');
+    await waitFor(page, `document.querySelector('#deep-panel')?.open === true`);
+    const record = await page.evaluate(`(() => {
+      const panel = document.querySelector('#deep-panel');
+      const body = document.querySelector('.deep-body');
+      const br = body.getBoundingClientRect();
+      const figures = [...document.querySelectorAll('figure.viz svg text')].filter((el) => getComputedStyle(el).display !== 'none').map((el) => {
+        const ctm = el.getScreenCTM();
+        return parseFloat(getComputedStyle(el).fontSize) * (ctm ? Math.hypot(ctm.b, ctm.d) : 1);
+      });
+      const formulaOverflow = [...body.querySelectorAll('.katex-display')].map((el) => el.scrollWidth - el.clientWidth);
+      const tableOverflow = [...body.querySelectorAll('table')].map((el) => {
+        const r = el.getBoundingClientRect();
+        return Math.max(br.left - r.left, r.right - br.right, 0);
+      });
+      return {
+        expanded: document.querySelector('button.deep')?.getAttribute('aria-expanded'),
+        open: panel.open,
+        focusInside: panel.contains(document.activeElement),
+        bodyOverflow: body.scrollWidth - body.clientWidth,
+        documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        formulaOverflow, tableOverflow,
+        rawMath: /\\$\\$|\\\\\\[|\\\\\\]/.test(body.textContent),
+        katexErrors: body.querySelectorAll('.katex-error').length,
+        minStageFont: Math.min(...figures),
+        heading: body.querySelector('h2')?.textContent,
+        text: body.textContent.replace(/\\s+/g, ' ').trim(),
+      };
+    })()`);
+    if (record.expanded !== 'true' || !record.open || !record.focusInside) fail(scope, 'drawer did not open with focus');
+    if (record.bodyOverflow > 1 || record.documentOverflow > 1) fail(scope, `overflow body=${record.bodyOverflow} document=${record.documentOverflow}`);
+    if (record.formulaOverflow.some((n) => n > 1)) fail(scope, `KaTeX overflow ${record.formulaOverflow}`);
+    if (record.tableOverflow.some((n) => n > 1)) fail(scope, `table overflow ${record.tableOverflow}`);
+    if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
+    if (width >= 600 && record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
+    if (!record.heading?.includes(`${step}`)) fail(scope, `wrong heading ${record.heading}`);
+    if (step === 7) {
+      const required = ['active_submit_and_wait', 'version 2'];
+      for (const text of required) if (!record.text.includes(text)) fail(scope, `missing deep content ${text}`);
+    }
+    await page.press('Escape');
+    await waitFor(page, `document.querySelector('#deep-panel')?.open === false`);
+    await waitFor(page, `document.activeElement?.classList.contains('deep')`);
+    const focusReturned = await page.evaluate(`document.activeElement?.classList.contains('deep')`);
+    if (!focusReturned) fail(scope, 'focus did not return');
+    deepEntries.push({ scope, step, lang, width, ...record, focusReturned });
+  } catch (error) {
+    fail(scope, error.message);
+  } finally {
+    await page.close();
+  }
+}
+
+const stageConfigs = TAG === 'stage-en' ? [['en', 1440, 900]]
+  : TAG === 'stage-zh' ? [['zh', 1440, 900]]
+  : TAG === 'stage-phone' ? [['zh', 390, 844]]
+  : TAG === 'deep' ? []
+  : [['en', 1440, 900], ['zh', 1440, 900], ['zh', 390, 844]];
+for (const [lang, width, height] of stageConfigs) {
+  for (let step = 1; step <= 7; step++) {
+    await Promise.all([
+      stageEntry(step, lang, width, height, 'direct'),
+      stageEntry(step, lang, width, height, step === 1 ? 'initial' : 'previous'),
+    ]);
+  }
+}
+if (TAG === 'all' || TAG === 'deep') for (let step = 1; step <= 7; step++) {
+  for (const lang of ['en', 'zh']) for (const [width, height] of [[1440, 900], [360, 780], [390, 844], [430, 932]]) {
+    await deepEntry(step, lang, width, height);
+  }
+}
+browser.close();
+const report = {
+  stageEntryCount: stageEntries.length,
+  stageStateCount: stageEntries.reduce((n, entry) => n + entry.states.length, 0),
+  mechanismAnimationSteps: new Set(stageEntries.filter((entry) => entry.changed).map((entry) => entry.step)).size,
+  deepEntryCount: deepEntries.length,
+  failures,
+  stageEntries,
+  deepEntries: deepEntries.map(({ text, ...entry }) => entry),
+};
+writeFileSync(OUT, JSON.stringify(report, null, 2));
+console.log(JSON.stringify({ out: OUT, stageEntryCount: report.stageEntryCount, stageStateCount: report.stageStateCount, mechanismAnimationSteps: report.mechanismAnimationSteps, deepEntryCount: report.deepEntryCount, failures }, null, 2));
+if (failures.length) process.exitCode = 1;
