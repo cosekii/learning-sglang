@@ -67,3 +67,35 @@ $$E_{after}=E_{before}-1,\qquad R_{after}=R_{before}+1\qquad\text{仅在提交�
 拒绝 t12 会释放一个 staleness 名额。下一步用 t13 补上，再展示 accepted 完成为什么不会重新打开闸门。
 
 来源：`areal/core/workflow_executor.py:306-338,384-399,473-487`；`areal/core/staleness_manager.py:113-128`；`areal/core/async_task_runner.py:490-539`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。
+
+## 第 3 步 · 拒绝释放一个名额
+
+**一句话。** 拒绝 t12 为 t13 释放一格；接受 t6–t10 只把任务从 `running` 移到累计 `accepted`。
+
+### 图上是什么
+
+- 拒绝 t12 产生 `None` 结果。`on_rollout_rejected` 让 `R` 减 1、`J` 加 1，得到 `A=5,R=6,J=1`、`capacity=1`。
+- t13 先进入 pending 输入，再成功提交，回到 `R=7`、`capacity=0`。
+- 接受 t6、t7、t8、t9、t10 时，每次 `A` 加 1、`R` 减 1。`A+R` 始终为 12，staleness 项始终为 0，尽管并发项变大。
+- 末相为 `A=10`、`R=2`、`J=1`。t11 和 t13 仍在运行。
+
+### 公式与符号
+
+$$R_{reject}=R-1,\qquad J_{reject}=J+1,\qquad A_{reject}=A$$
+$$R_{accept}=R-1,\qquad A_{accept}=A+1,\qquad A_{accept}+R_{accept}=A+R$$
+
+| 事件 | 对 capacity 的影响 | 从哪来 |
+|---|---|---|
+| 拒绝一个 running 结果 | 两项 capacity 都释放 1 | `on_rollout_rejected` |
+| 接受一个 running 结果 | 只释放并发名额，`A+R` 不变 | `on_rollout_accepted` |
+| 提交替代任务 | 两项都重新占用 1 | 第 2 步的成功提交规则 |
+
+### 代入图上的数
+
+拒绝前 $c=\min(10-7,12-(5+7))=0$。拒绝后 $c=\min(10-6,12-(5+6))=1$。补入 t13 后 $c$ 回到 0。随后 $(A,R)$ 从 $(5,7)$ 走到 $(10,2)$，每相都有 $A+R=12$、$c_{stale}=0$。
+
+### 接下来
+
+下一步按任务的 `create_time` 排序，取最老的 4 个，重新放入其余结果，只打乱选中的 4 个。消费这些结果不会减少 `accepted`。
+
+来源：`areal/core/staleness_manager.py:121-146`；`areal/core/workflow_executor.py:865-980`；`areal/tests/test_staleness_manager.py:560-581`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。

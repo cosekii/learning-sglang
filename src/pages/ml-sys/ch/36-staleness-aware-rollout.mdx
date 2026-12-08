@@ -19,6 +19,8 @@ Step 1 follows `areal/core/staleness_manager.py:97-111`. The version-0 allowance
 
 Step 2 follows `areal/core/workflow_executor.py:306-338,384-399,473-487`. Enqueueing increments only `enqueued`. The constructed queue-full branch returns t9 with `appendleft` and no submitted callback. Successful `runner.submit` calls invoke `on_rollout_submitted`, moving t9–t12 from pending input to running and reducing capacity from 4 to 0.
 
+Step 3 follows `areal/core/staleness_manager.py:121-146` and the acceptance callbacks in `areal/core/workflow_executor.py:865-980`. Rejecting t12 decrements running and increments rejected, opening one slot for t13. Accepting t6–t10 moves five tasks from running to cumulative accepted, leaving `accepted+running=12` and staleness capacity at 0.
+
 </details>
 
 <details class="i18n-zh">
@@ -29,5 +31,7 @@ Step 2 follows `areal/core/workflow_executor.py:306-338,384-399,473-487`. Enqueu
 第 1 步依据 `areal/core/staleness_manager.py:97-111`。v0 的额度为 `(2+0+1)×4=12`，5 个 accepted 和 3 个 running 已占 8 格。空历史的初始 capacity 为 `min(10,12)=10`，图中状态为 `min(10−3,12−8)=4`。接受一个结果会让累计 `accepted` 加 1、`running` 减 1，所以 `accepted+running` 不变。导读来源是 `Awesome-ML-SYS-Tutorial/rlhf/areal/code-walk-through_EN.md:129-225,746-822`；签名有版本差时以固定代码为准。
 
 第 2 步依据 `areal/core/workflow_executor.py:306-338,384-399,473-487`。入队只增加 `enqueued`。构造的队列已满分支用 `appendleft` 放回 t9，不执行 submitted 回调。`runner.submit` 成功后执行 `on_rollout_submitted`，把 t9–t12 从 pending 输入移入 running，capacity 从 4 降到 0。
+
+第 3 步依据 `areal/core/staleness_manager.py:121-146` 和 `areal/core/workflow_executor.py:865-980` 的完成回调。拒绝 t12 会让 running 减 1、rejected 加 1，为 t13 释放一格。接受 t6–t10 把五个任务从 running 移到累计 accepted，`accepted+running=12` 不变，staleness capacity 仍为 0。
 
 </details>

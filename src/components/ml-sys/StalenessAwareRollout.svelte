@@ -79,6 +79,24 @@
       frame(5, 6, 't12 enters pending input.', 't12 进入 pending 输入。', [lane('pending', 'pending input · E = 1', 'pending 输入 · E = 1', ['t12'], 'grey'), lane('running', 'running · t9–t11', 'running · t9–t11', ['t9', 't10', 't11'], 'blue')], { enqueued: 1, showFormula: true }),
       frame(5, 7, 't12 submits successfully. All four slots are now spent.', 't12 提交成功。剩余 4 个名额已全部用完。', [lane('running', 'running · t9–t12 · R = 7', 'running · t9–t12 · R = 7', ['t9', 't10', 't11', 't12'], 'blue')], { showFormula: true }),
     ],
+  }, {
+    caption: 'Rejection frees one slot for t13. Later acceptances only move tasks from running to accepted.',
+    captionZh: '拒绝 t12 为 t13 释放 1 格。后续接受只把任务从 running 移到 accepted。',
+    title: 'Rejection frees one slot', titleZh: '拒绝释放一个名额',
+    mobileTitle: 'Reject t12 · refill t13', mobileTitleZh: '拒绝 t12 · 补上 t13',
+    desktopH: 600, phoneH: 900,
+    before: frame(5, 7, 'All seven running tasks occupy the v0 allowance.', '7 个 running 任务已占满 v0 额度。', [lane('running', 'running · t6–t12', 'running · t6–t12', ['t6', 't7', 't8', 't9', 't10', 't11', 't12'], 'blue')], { showFormula: true }),
+    frames: [
+      frame(5, 7, 'All seven running tasks occupy the v0 allowance.', '7 个 running 任务已占满 v0 额度。', [lane('running', 'running · t6–t12', 'running · t6–t12', ['t6', 't7', 't8', 't9', 't10', 't11', 't12'], 'blue')], { showFormula: true }),
+      frame(5, 6, 'Reject t12: R decreases and J increases, opening one slot.', '拒绝 t12：R 减 1、J 加 1，释放 1 格。', [lane('rejected', 'None · rejected result', 'None · rejected 结果', ['t12'], 'red')], { rejected: 1, showFormula: true, notes: [{ en: 'A = 5 · R = 6 · J = 1 · capacity = 1', zh: 'A = 5 · R = 6 · J = 1 · capacity = 1' }] }),
+      frame(5, 6, 't13 enters pending input; the open slot remains available.', 't13 进入 pending 输入，释放的名额仍在。', [lane('pending', 'pending input · E = 1', 'pending 输入 · E = 1', ['t13'], 'grey')], { rejected: 1, enqueued: 1, showFormula: true }),
+      frame(5, 7, 't13 submits successfully and takes the open slot.', 't13 提交成功，占上释放的名额。', [lane('running', 'running · t13', 'running · t13', ['t13'], 'blue')], { rejected: 1, showFormula: true }),
+      frame(6, 6, 'Accept t6. A + R stays 12 and capacity stays 0.', '接受 t6。A + R 仍为 12，capacity 仍为 0。', [lane('accepted', 'accepted · t6', 'accepted · t6', ['t6'], 'orange'), lane('running', 'running · t11, t13', 'running · t11、t13', ['t11', 't13'], 'blue')], { rejected: 1, showFormula: true }),
+      frame(7, 5, 'Accept t7. Only the task location changes.', '接受 t7。只有任务所在位置改变。', [lane('accepted', 'accepted · t7', 'accepted · t7', ['t7'], 'orange'), lane('running', 'running · t11, t13', 'running · t11、t13', ['t11', 't13'], 'blue')], { rejected: 1, showFormula: true }),
+      frame(8, 4, 'Accept t8. A + R = 12.', '接受 t8。A + R = 12。', [lane('accepted', 'accepted · t8', 'accepted · t8', ['t8'], 'orange'), lane('running', 'running · t11, t13', 'running · t11、t13', ['t11', 't13'], 'blue')], { rejected: 1, showFormula: true }),
+      frame(9, 3, 'Accept t9. A + R = 12.', '接受 t9。A + R = 12。', [lane('accepted', 'accepted · t9', 'accepted · t9', ['t9'], 'orange'), lane('running', 'running · t11, t13', 'running · t11、t13', ['t11', 't13'], 'blue')], { rejected: 1, showFormula: true }),
+      frame(10, 2, 'Accept t10. A = 10 and R = 2, with no new slot.', '接受 t10。A = 10、R = 2，没有新增名额。', [lane('accepted', 'accepted · t6–t10', 'accepted · t6–t10', ['t6', 't7', 't8', 't9', 't10'], 'orange'), lane('running', 'running · t11, t13', 'running · t11、t13', ['t11', 't13'], 'blue')], { rejected: 1, showFormula: true }),
+    ],
   }];
   let step = $state(0);
   $effect(() => {

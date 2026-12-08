@@ -67,3 +67,35 @@ The failure holds $(E,R)=(1,3)$. The first success changes it to $(0,4)$. The ne
 Rejecting t12 frees one staleness slot. The next step refills it with t13, then shows why accepted completions do not reopen admission.
 
 Sources: `areal/core/workflow_executor.py:306-338,384-399,473-487`; `areal/core/staleness_manager.py:113-128`; `areal/core/async_task_runner.py:490-539`. All are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`.
+
+## Step 3 · Rejection frees one slot
+
+**One sentence.** Rejecting t12 opens one slot for t13; accepting t6–t10 only moves tasks from `running` to cumulative `accepted`.
+
+### On the stage
+
+- Rejecting t12 produces a `None` result. `on_rollout_rejected` decrements `R` and increments `J`, giving `A=5,R=6,J=1` and `capacity=1`.
+- t13 enters pending input and then submits successfully, returning to `R=7` and `capacity=0`.
+- Accepting t6, t7, t8, t9, and t10 increments `A` and decrements `R` each time. `A+R` stays 12 and the staleness term stays 0, although the concurrency term rises.
+- The final frame has `A=10`, `R=2`, and `J=1`. t11 and t13 are still running.
+
+### Formula and symbols
+
+$$R_{reject}=R-1,\qquad J_{reject}=J+1,\qquad A_{reject}=A$$
+$$R_{accept}=R-1,\qquad A_{accept}=A+1,\qquad A_{accept}+R_{accept}=A+R$$
+
+| Event | Effect on capacity | Source |
+|---|---|---|
+| Reject one running result | Frees one unit in both capacity terms | `on_rollout_rejected` |
+| Accept one running result | Frees concurrency only; `A+R` is unchanged | `on_rollout_accepted` |
+| Submit a replacement | Consumes the reopened unit in both terms | Step 2's successful-submit rule |
+
+### The numbers on the stage
+
+Before rejection, $c=\min(10-7,12-(5+7))=0$. After rejection, $c=\min(10-6,12-(5+6))=1$. Refilling t13 returns $c$ to 0. Acceptance then walks $(A,R)$ from $(5,7)$ to $(10,2)$, so every state has $A+R=12$ and $c_{stale}=0$.
+
+### Next
+
+The next step sorts results by task `create_time`, selects the oldest four, requeues the excess, and shuffles only the selected four. Consuming them does not decrement `accepted`.
+
+Sources: `areal/core/staleness_manager.py:121-146`; `areal/core/workflow_executor.py:865-980`; `areal/tests/test_staleness_manager.py:560-581`. All are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`.
