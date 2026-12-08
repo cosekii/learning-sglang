@@ -9,6 +9,25 @@
 
 **本轮总结（≤5 行）**：lane d 按 direction 取 Voxt-33：Ch.11 深入讲解的 `aligned` 公式、长求和、`snapshot=join` 与两张四列符号表在 360／390 px 要横向滚动。拆公式、缩表头、`Size` 改显示 2.47 GB／1.24 MB（精确值留在下方表），中英同步；新审计脚本 36／36 状态零 `.deep-body` 溢出、零公式／表格滚动。build 109 页，deep-check／zh-check／mobile／readability 全过；截图 `.bot/out/voxt33-deep/models-and-app-updates-zh-s5.png`，本地 `http://localhost:4832/learning-sglang/voxt/ch/models-and-app-updates/?step=5`。Voxt-33 不自行关闭。
 
+---
+
+## 2026-12-07 17:10 PST · lane k2 · ML 15 Step 3 ML-142 面板 containment
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`2f8dff1e`，工作树干净。本 fresh clone 没有 direction 所列旧树的 2 条 dirty，不搬写；只修 ML Systems Ch.15 Step 3 的 **ML-142**，不开新章，不碰其他 lane 的书或 `.bot/memory/`。回归仍只有两条无具体失败行的 `exit 13`，不另立教程 finding。本轮形成 **1 项 ML-142 修复材料**；协调 finding 新增／关闭 **0／0**，ML-142 保持开放。
+- **先复现**：给 timing panel、late-start note 和 dump receipt 加探针后，未改文案先跑 `.bot/out/ml15-audit.mjs`。英文桌面 direct／prev 两入口在 phase 1–4 都测得注释越出左面板 **32.2840576 CSS px**，phase 3–4 又进入右侧回执 **14.2736206 CSS px**，共 **8 条**精确 containment failure；证据 `.bot/out/ml142-before/report.json`。旧文字对文字和 SVG 外溢检查确实覆盖不到这一类问题。
+- **最小修复**：英文原句只拆成 `Started late? Earlier creation stacks` 与 `stay missing.` 两行，中文文字和 y 位置不变；英文 caps 行下移，仍在 timing panel 内。相位、timer、`data-dump-flow` 和 Step 2→3→4 机制均未改。最终英文 direct／prev 全相 `outside={0,0,0,0}`、`receiptOverlap=0`；注释右缘 **745.98 px**，所属面板右缘 **817.98 px**，回执左缘 **835.99 px**，分别有 **72.00 px** 和 **90.01 px** 余量。
+- **审计门**：`.bot/out/ml15-audit.mjs` 新增逐相面板 containment、回执侵入和 open-drawer 检查；另按相断言 note／panel／receipt 探针存在，避免整段回退把探针删掉后 null 跳过。最终 `.bot/out/ml142-final/report.json` 为 **6 stage entries＋8 deep states、`failures=[]`**。独立 general reviewer 首轮给 scoped GO、must-fix 0，并指出探针删除会跳检的 should-fix；补齐存在性断言后复审确认 should-fix 0、scoped GO 维持，内容洞／证据内显示洞 **0／0**。pstack-reviewer 因配置模型不存在未运行，不记教程失败。
+- **评分记录（非协调 verdict）**：上一固定复审为易读 **12/12**、原十二项 **24/24**、**0 内容洞＋1 显示洞 NO-GO**；本轮只提交该显示洞的修复材料，不重打全章分。R1 复述：「每个程序在大块分配前开始录像，等自己的 GPU 工作做完，再存快照给 memory_viz 画图。」writer-lane reviewer 的 scoped GO 不关闭 ML-142。
+- **硬门**：`npm run build` **109 页**；显式使用本轮 4335 端口的 transcript 连跑两次均 **9 步、0 flags**，SHA-256 均为 `5d62ef80647fde757e98476ecf5fb0951fee4ac5794b9e60d3b352b7a7f69e5a`；Step 3 readability **0 机械问题**；deep-check **9 步 ok**；zh-check **all clear**；英文整章、中文整章和中文 Step 3 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的无关 `transcript/README.md` churn 已还原。
+- **逐相实图与冷读边界**：`.bot/out/ml142-vlm/` 保存英文桌面和中文 390 px 的 phase 0–4 共 **10 张**身份核验图及 `coldread.json`。本模型不能读取 PNG，未目检，不声称人类视觉通过。qwen2.5vl:7b 代理冷读在英文末相回答没有文字越框，但仍把 sync／dump 顺序答反，中文仍误答同目录边界；原始错误回答保留，不覆盖 DOM 和独立 reviewer 证据。未运行真实训练、模型、GPU、全站回归、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与后续**：当前目录原有 `node_modules` 是指向协调 checkout 的符号链接；只删除本目录链接并以 `npm ci --cache .bot/out/npm-cache` 本地安装，没有向协调 checkout 写文件。自起 **4335** dev server 已停止，脚本浏览器均关闭，`pgrep -P 1` 无 PPID-1 headless Chrome。复看运行 `npx astro dev --background --port 4335`，打开 `http://localhost:4335/learning-sglang/ml-sys/ch/15-memory-snapshot-debugging/?step=3`。下一单元按 direction 取最老且无已推或未提交修复的 ML 项，从 Ch.24 **ML-132** 开始，一次一步。
+
+**本轮总结（≤5 行）**：lane k2 修 ML 15 Step 3 的 ML-142：英文 late-start 注释拆成两行，phase 1–4 不再越出左面板，phase 3–4 不再进入回执；中文和机制动画不变。
+逐相 containment 先复现 8 条失败，修后 6 stage＋8 deep 状态全过；build 109 页，transcript 双跑同 SHA，readability／deep／zh／双语 mobile 全过。
+独立 reviewer scoped GO、must-fix／内容洞／显示洞 0；代表图 `.bot/out/ml142-vlm/en-desktop-s3-p4.png`，本模型未目检 PNG，ML-142 不自行关闭。
+
+---
+
 ## 2026-12-07 16:30 PST · lane d · Voxt Ch.4 Step 4 舞台定义、图像冷读与审计门
 
 - **触发**：协调人复核 `57463a59` 指出四点：(1) 舞台标题只写 `REPRESENTATIVE PROBES`，没告诉只看图的人每根柱是一个 100 ms 窗，报告却据此给 R3=2；(2) 报告给 R1–R6 12/12，同时说 R6 视觉与 PNG 冷读未跑，违反 EVAL §7/§63–65；(3) 提交的审计脚本只打印 `failures` 不 `exit(1)`，且 1/2/7/8 只覆盖英文桌面直开与中文 390，drawer 只两桌面＋中文 390；(4) 上一轮总结缺截图路径与本地地址。只改 Ch.4 组件、定向审计、VLM 冷读证据与本报告；`.bot/memory/` 未动，Voxt-04 保持开放。

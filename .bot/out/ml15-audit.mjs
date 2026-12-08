@@ -109,6 +109,32 @@ const probe = `(() => {
       const el = svg.querySelector('[data-dump-flow]');
       return el ? { sync: el.dataset.sync, path: el.dataset.path, allRankSync: el.dataset.allRankSync } : null;
     })(),
+    lateStartNodes: {
+      note: svg.querySelectorAll('[data-late-start-note]').length,
+      panel: svg.querySelectorAll('[data-timing-panel]').length,
+      receipt: svg.querySelectorAll('[data-dump-receipt-panel]').length,
+    },
+    lateStart: (() => {
+      const note = svg.querySelector('[data-late-start-note]');
+      const panel = svg.querySelector('[data-timing-panel]');
+      if (!note || !panel) return null;
+      const n = note.getBoundingClientRect();
+      const p = panel.getBoundingClientRect();
+      const receipt = svg.querySelector('[data-dump-receipt-panel]');
+      const r = receipt?.getBoundingClientRect();
+      return {
+        outside: {
+          left: Math.max(0, p.left - n.left),
+          right: Math.max(0, n.right - p.right),
+          top: Math.max(0, p.top - n.top),
+          bottom: Math.max(0, n.bottom - p.bottom),
+        },
+        receiptOverlap: r ? Math.max(0, Math.min(n.right, r.right) - Math.max(n.left, r.left)) : 0,
+        note: n.toJSON(),
+        panel: p.toJSON(),
+        receipt: r?.toJSON() ?? null,
+      };
+    })(),
     timeline: (() => {
       const el = svg.querySelector('[data-timeline-inspection]');
       return el ? { peak: Number(el.dataset.peak), selected: el.dataset.selected, work: el.dataset.work } : null;
@@ -190,8 +216,18 @@ for (const step of steps) {
             path: phase >= 3 ? dumpPath : '',
             allRankSync: phase >= 4 ? 'todo' : 'not-shown',
           };
+          if (vp.name !== 'zh-390') {
+            const nodes = { note: phase >= 1 ? 1 : 0, panel: phase >= 1 ? 1 : 0, receipt: phase >= 3 ? 1 : 0 };
+            if (JSON.stringify(state.lateStartNodes) !== JSON.stringify(nodes)) failures.push(`${key}: phase ${phase} late-start probe hooks ${JSON.stringify(state.lateStartNodes)}, want ${JSON.stringify(nodes)}`);
+          }
           if (JSON.stringify(state.dump) !== JSON.stringify(want)) failures.push(`${key}: phase ${phase} dump ${JSON.stringify(state.dump)}, want ${JSON.stringify(want)}`);
           if (state.overlap || state.out || state.minFont < 10) failures.push(`${key}: phase ${phase} geometry ${JSON.stringify({ overlap: state.overlap, overlapPairs: state.overlapPairs, out: state.out, minFont: state.minFont })}`);
+          if (state.lateStart) {
+            const { outside, receiptOverlap } = state.lateStart;
+            if (Math.max(...Object.values(outside)) > 1 || receiptOverlap > 1) {
+              failures.push(`${key}: phase ${phase} late-start panel containment ${JSON.stringify({ outside, receiptOverlap })}`);
+            }
+          }
         });
         for (const text of vp.name === 'zh-390'
           ? ['device.synchronize()', '_dump_snapshot', '一份 pickle', 'GPU worker 编号', '进程编号', '同目录不代表同一时刻', '全 rank 同步：未做', '同步等排队完成', '留最新 · 覆盖最旧', '新创建、销毁都记']
@@ -207,8 +243,9 @@ for (const step of steps) {
         }
         const timing = vp.name === 'zh-390' ? '开晚会漏'
           : vp.name.startsWith('zh') ? '开晚会漏掉早建 tensor 的创建栈。'
-            : vp.name === 'en-desktop' ? 'Started late? Earlier creation stacks stay missing.' : 'late misses tensors';
+            : vp.name === 'en-desktop' ? 'Started late? Earlier creation stacks' : 'late misses tensors';
         if (!final.texts.includes(timing)) failures.push(`${key}: missing late-start condition ${timing}`);
+        if (vp.name === 'en-desktop' && !final.texts.includes('stay missing.')) failures.push(`${key}: missing late-start consequence`);
         if (!final.aria.includes('memory_viz') || !final.aria.includes('GPU')) failures.push(`${key}: current-step ARIA missing dump mechanism`);
         if (vp.name === 'zh-390' && (final.captionY === null || final.captionY > 844 || final.controlsBottom === null || final.controlsBottom > 844)) {
           failures.push(`${key}: phone vertical budget ${JSON.stringify({ captionY: final.captionY, controlsBottom: final.controlsBottom })}`);
@@ -373,6 +410,16 @@ for (const step of steps) {
       if (!deep.text || deep.overflow > 1 || deep.pageOverflow || deep.captionClipped || deep.katexErrors || deep.rawMath) failures.push(`${key}: deep rendering failed ${JSON.stringify({ ...deep, text: undefined })}`);
       if (!deep.focusInside) failures.push(`${key}: focus did not enter the drawer`);
       if (stage.minFont < 10 || stage.overlap || stage.out) failures.push(`${key}: open-drawer stage geometry failed ${JSON.stringify({ minFont: stage.minFont, overlap: stage.overlap, overlapPairs: stage.overlapPairs, out: stage.out })}`);
+      if (step === 3 && width === 1440) {
+        const nodes = { note: 1, panel: 1, receipt: 1 };
+        if (JSON.stringify(stage.lateStartNodes) !== JSON.stringify(nodes)) failures.push(`${key}: open-drawer late-start probe hooks ${JSON.stringify(stage.lateStartNodes)}, want ${JSON.stringify(nodes)}`);
+      }
+      if (step === 3 && stage.lateStart) {
+        const { outside, receiptOverlap } = stage.lateStart;
+        if (Math.max(...Object.values(outside)) > 1 || receiptOverlap > 1) {
+          failures.push(`${key}: open-drawer late-start panel containment ${JSON.stringify({ outside, receiptOverlap })}`);
+        }
+      }
       if (step === 7) {
         if (stage.expandTails !== 1) failures.push(`${key}: open-drawer tail count ${stage.expandTails}, want exactly 1`);
         const panel = stage.expandPanelBoxes.find((item) => item.kind === 'expandable');
@@ -409,7 +456,7 @@ for (const step of steps) {
         focusReturned: document.activeElement === document.querySelector('button.deep'),
       }))()`);
       if (closed.expanded !== 'false' || !closed.focusReturned) failures.push(`${key}: Escape or focus return failed ${JSON.stringify(closed)}`);
-      deepReport.push({ key, ...deep, text: undefined, stage: { minFont: stage.minFont, overlap: stage.overlap, out: stage.out, dump: stage.dump, expandPanelBoxes: stage.expandPanelBoxes, expandTailBoxes: stage.expandTailBoxes, expandStyle: stage.expandStyle, captionY: stage.captionY, controlsBottom: stage.controlsBottom }, closed });
+      deepReport.push({ key, ...deep, text: undefined, stage: { minFont: stage.minFont, overlap: stage.overlap, out: stage.out, dump: stage.dump, lateStartNodes: stage.lateStartNodes, lateStart: stage.lateStart, expandPanelBoxes: stage.expandPanelBoxes, expandTailBoxes: stage.expandTailBoxes, expandStyle: stage.expandStyle, captionY: stage.captionY, controlsBottom: stage.controlsBottom }, closed });
       await page.close();
     }
   }

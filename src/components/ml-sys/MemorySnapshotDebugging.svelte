@@ -313,13 +313,16 @@
             {/if}
           {/each}
           {#if phase >= 1}
-            <rect x="30" y="270" width="300" height="118" rx="12" fill="var(--panel)" stroke="var(--line)" />
+            <rect x="30" y="270" width="300" height="118" rx="12" fill="var(--panel)" stroke="var(--line)" data-timing-panel />
             <text x="46" y="292" class="tiny strong">{t('TIMING TRAP', '时机提醒')}</text>
-            <text x="46" y="324" class="small strong">{t('Started late? Earlier creation stacks stay missing.', '开晚会漏掉早建 tensor 的创建栈。')}</text>
-            <text x="46" y="354" class="tiny">{t('The caps limit file growth.', '上限管住文件增长。')}</text>
+            <g data-late-start-note>
+              <text x="46" y={$lang === 'zh' ? 324 : 316} class="small strong">{t('Started late? Earlier creation stacks', '开晚会漏掉早建 tensor 的创建栈。')}</text>
+              {#if $lang !== 'zh'}<text x="46" y="338" class="small strong">stay missing.</text>{/if}
+            </g>
+            <text x="46" y={$lang === 'zh' ? 354 : 366} class="tiny">{t('The caps limit file growth.', '上限管住文件增长。')}</text>
           {/if}
           {#if phase >= 3}
-            <rect x="345" y="270" width="330" height="144" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="345" y="270" width="330" height="144" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" data-dump-receipt-panel />
             <text x="360" y="292" class="tiny strong">{t('one pickle = Python data file · constructed', '一份 pickle = Python 数据文件 · 构造名')}</text>
             <text x="360" y="314" class="tiny">{t('sync: finish this device’s queued work before this dump', '同步：先做完本设备排队工作，再存这个时刻')}</text>
             <text x="360" y="338" class="tiny code" data-dump-path={SNAP_DUMP_PATH}>{SNAP_DUMP_PATH}</text>
