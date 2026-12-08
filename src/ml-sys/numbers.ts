@@ -1797,3 +1797,81 @@ if (BENCH_TRACE_ON_TIME_END_MS.join(',') !== '300,1100,1300,1800' || BENCH_DISPA
 if (BENCH_TRACE_LATENCY_SAMPLES.join(',') !== '320,1360,1800' || BENCH_TRACE_MEDIAN_MS !== 1360 || BENCH_TRACE_SUCCESS_COUNT !== 3 || BENCH_TRACE_FAILURE_COUNT !== 1) {
   throw new Error('Benchmark failure accounting drifted');
 }
+
+// Chapter 39: constructed dataset rows and server reports, not tokenizer or server runs.
+export const BENCH_INPUT_PLAN_MS = BENCH_TRACE_PLANNED_MS;
+export const BENCH_RANDOM_INPUT_LEN = 16;
+export const BENCH_RANDOM_OUTPUT_LEN = 8;
+export const BENCH_RANDOM_RANGE_RATIO = 0.5;
+export const BENCH_RANDOM_INPUT_LOW = Math.max(Math.trunc(BENCH_RANDOM_INPUT_LEN * BENCH_RANDOM_RANGE_RATIO), 1);
+export const BENCH_RANDOM_OUTPUT_LOW = Math.max(Math.trunc(BENCH_RANDOM_OUTPUT_LEN * BENCH_RANDOM_RANGE_RATIO), 1);
+export const BENCH_X_INPUT_LENS = [8, 11, 14, 16];
+export const BENCH_X_OUTPUT_LENS = [4, 6, 7, 8];
+export const BENCH_Y_INPUT_LENS = BENCH_X_INPUT_LENS.map(() => BENCH_RANDOM_INPUT_LEN);
+export const BENCH_Y_OUTPUT_LENS = BENCH_X_OUTPUT_LENS.map(() => BENCH_RANDOM_OUTPUT_LEN);
+const sumBenchTokens = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0);
+export const BENCH_X_INPUT_TOTAL = sumBenchTokens(BENCH_X_INPUT_LENS);
+export const BENCH_X_OUTPUT_TOTAL = sumBenchTokens(BENCH_X_OUTPUT_LENS);
+export const BENCH_Y_INPUT_TOTAL = sumBenchTokens(BENCH_Y_INPUT_LENS);
+export const BENCH_Y_OUTPUT_TOTAL = sumBenchTokens(BENCH_Y_OUTPUT_LENS);
+export const BENCH_X_PRE_SEND_TOTAL = BENCH_X_INPUT_TOTAL + BENCH_X_OUTPUT_TOTAL;
+export const BENCH_Y_PRE_SEND_TOTAL = BENCH_Y_INPUT_TOTAL + BENCH_Y_OUTPUT_TOTAL;
+
+export const BENCH_USER_TOKEN_IDS = [10, 20, 30];
+export const BENCH_PROMPT_TARGET_LEN = BENCH_X_INPUT_LENS[0];
+export const BENCH_PROMPT_REPEAT_COUNT = Math.ceil(BENCH_PROMPT_TARGET_LEN / BENCH_USER_TOKEN_IDS.length);
+export const BENCH_REPEATED_TOKEN_IDS = Array.from({ length: BENCH_PROMPT_REPEAT_COUNT }, () => BENCH_USER_TOKEN_IDS).flat();
+export const BENCH_TRUNCATED_TOKEN_IDS = BENCH_REPEATED_TOKEN_IDS.slice(0, BENCH_PROMPT_TARGET_LEN);
+export const BENCH_ORIGINAL_ASSISTANT_LEN = 50;
+
+export const BENCH_CONTEXT_LEN = 10;
+export const BENCH_NUM_PROMPTS = 2;
+export const BENCH_OVERRIDE_OUTPUT_LEN = 4;
+export const BENCH_SAMPLE_CANDIDATES = [
+  { id: 'A', promptLen: 1, outputLen: 5 },
+  { id: 'B', promptLen: 6, outputLen: 4 },
+  { id: 'C', promptLen: 7, outputLen: 4 },
+  { id: 'D', promptLen: 4, outputLen: 1 },
+  { id: 'E', promptLen: 3, outputLen: 2 },
+  { id: 'F', promptLen: 8, outputLen: 2 },
+];
+const selectBenchSamples = (outputOverride?: number) => {
+  const selected: { id: string; promptLen: number; outputLen: number }[] = [];
+  const examined: { id: string; promptLen: number; outputLen: number; result: string }[] = [];
+  for (const candidate of BENCH_SAMPLE_CANDIDATES) {
+    const outputLen = outputOverride ?? candidate.outputLen;
+    const result = candidate.promptLen < 2 || outputLen < 2 ? 'short' : candidate.promptLen + outputLen > BENCH_CONTEXT_LEN ? 'over' : 'keep';
+    examined.push({ ...candidate, outputLen, result });
+    if (result === 'keep') selected.push({ ...candidate, outputLen });
+    if (selected.length === BENCH_NUM_PROMPTS) break;
+  }
+  return { selected, examined };
+};
+export const BENCH_NATURAL_SAMPLES = selectBenchSamples();
+export const BENCH_OVERRIDE_SAMPLES = selectBenchSamples(BENCH_OVERRIDE_OUTPUT_LEN);
+const benchSampleTokens = (samples: typeof BENCH_NATURAL_SAMPLES) => ({
+  input: sumBenchTokens(samples.selected.map((sample) => sample.promptLen)),
+  output: sumBenchTokens(samples.selected.map((sample) => sample.outputLen)),
+});
+export const BENCH_NATURAL_TOKEN_TOTALS = benchSampleTokens(BENCH_NATURAL_SAMPLES);
+export const BENCH_OVERRIDE_TOKEN_TOTALS = benchSampleTokens(BENCH_OVERRIDE_SAMPLES);
+
+export const BENCH_REPORTED_OUTPUT_LENS = [8, 3, 8, 5];
+export const BENCH_REPORTED_OUTPUT_TOTAL = sumBenchTokens(BENCH_REPORTED_OUTPUT_LENS);
+export const BENCH_RETURNED_TOKEN_TOTAL = BENCH_Y_INPUT_TOTAL + BENCH_REPORTED_OUTPUT_TOTAL;
+
+if (BENCH_X_PRE_SEND_TOTAL !== 74 || BENCH_Y_PRE_SEND_TOTAL !== 96 || BENCH_RANDOM_INPUT_LOW !== 8 || BENCH_RANDOM_OUTPUT_LOW !== 4) {
+  throw new Error('Benchmark dataset length arithmetic drifted');
+}
+if (BENCH_REPEATED_TOKEN_IDS.join(',') !== '10,20,30,10,20,30,10,20,30' || BENCH_TRUNCATED_TOKEN_IDS.join(',') !== '10,20,30,10,20,30,10,20') {
+  throw new Error('Benchmark prompt repeat or truncation drifted');
+}
+if (BENCH_NATURAL_SAMPLES.selected.map((sample) => sample.id).join(',') !== 'B,E' || BENCH_OVERRIDE_SAMPLES.selected.map((sample) => sample.id).join(',') !== 'B,D') {
+  throw new Error('Benchmark ShareGPT sample selection drifted');
+}
+if (BENCH_NATURAL_TOKEN_TOTALS.input + BENCH_NATURAL_TOKEN_TOTALS.output !== 15 || BENCH_OVERRIDE_TOKEN_TOTALS.input + BENCH_OVERRIDE_TOKEN_TOTALS.output !== 18) {
+  throw new Error('Benchmark selected-sample token totals drifted');
+}
+if (BENCH_REPORTED_OUTPUT_TOTAL !== 24 || BENCH_RETURNED_TOKEN_TOTAL !== 88) {
+  throw new Error('Benchmark returned token arithmetic drifted');
+}

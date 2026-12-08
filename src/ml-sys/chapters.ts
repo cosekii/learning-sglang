@@ -21,7 +21,7 @@ export const mlSysParts: Part[] = [
   { id: 'diffusionInference', title: 'Diffusion inference', blurb: 'Unmask a block, recompute its KV, then commit it.', titleZh: '扩散推理', blurbZh: '逐位置揭开一个块，重写 KV，再提交。' },
   { id: 'longContext', title: 'Long-context agents', blurb: 'Grow an agent prompt, trim old context, then recompute the shifted suffix.', titleZh: '长上下文智能体', blurbZh: '扩充智能体上下文，裁剪旧内容，再重算位置移动的后缀。' },
   { id: 'asynchronousRl', title: 'Asynchronous RL', blurb: 'Bound rollout work by version, then train on the oldest results.', titleZh: '异步 RL', blurbZh: '按版本限制 rollout 工作量，再把最早创建的结果交给 trainer。' },
-  { id: 'benchmarkDrivers', title: 'Benchmark traffic', blurb: 'Drive the same server by completions or by a clock, and keep the request records behind each metric.', titleZh: 'Benchmark 流量', blurbZh: '用完成事件或时钟驱动同一服务器，并保留每个指标背后的请求记录。' },
+  { id: 'benchmarkDrivers', title: 'Benchmark workloads', blurb: 'Choose when requests arrive, what each row contains and which returned tokens count.', titleZh: 'Benchmark 负载', blurbZh: '决定请求何时到达、每行包含什么，以及哪些返回 token 进入指标。' },
 ];
 
 export const mlSysChapters: Chapter[] = [
@@ -63,6 +63,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'asynchronousRl', slug: '36-staleness-aware-rollout', title: 'Staleness-aware rollout', hook: 'Bound accepted-plus-running work, then follow result selection and version updates into the trainer.', titleZh: 'Staleness 感知的 rollout', hookZh: '限制 accepted + running，再沿着结果选择和版本更新走进 trainer。', ready: true },
   { part: 'asynchronousRl', slug: '37-off-policy-loss', title: 'Off-policy loss, one token at a time', hook: 'Follow one stale token through two ratios, clipping, an optional cap and a version-aware approximation.', titleZh: '一个 token 的 off-policy loss', hookZh: '跟着一个旧版本 token 走过两组比率、裁剪、可选过滤和版本近似。', ready: false },
   { part: 'benchmarkDrivers', slug: '38-benchmark-traffic', title: 'Who sends the next request?', hook: 'Compare completion-driven slots with a planned arrival trace, then record lateness and failed requests.', titleZh: '下一个请求由谁发出？', hookZh: '对照完成驱动的并发名额与时钟驱动的到达计划，再记录发送延迟和失败请求。', ready: true },
+  { part: 'benchmarkDrivers', slug: '39-benchmark-inputs', title: 'From raw data to measured tokens', hook: 'Follow prompt text, length fields and sample filtering into the token counts behind a benchmark.', titleZh: '从原始数据到实测 token', hookZh: '跟着 prompt 文本、长度字段和样本过滤，算清 benchmark 指标背后的 token。', ready: false },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

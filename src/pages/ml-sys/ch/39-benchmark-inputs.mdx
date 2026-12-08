@@ -1,0 +1,29 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 39-benchmark-inputs
+---
+import BenchmarkInputs from '../../../components/ml-sys/BenchmarkInputs.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-39-benchmark-inputs');
+
+<BenchmarkInputs client:load {...mlSysNeighbors('39-benchmark-inputs')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 keeps Chapter 38 Step 3's constructed trace, `[0, 500, 1000, 1500] ms`, and makes all four requests successful. It then compares two constructed datasets. X has input lengths 8, 11, 14 and 16 and requested output lengths 4, 6, 7 and 8, so its pre-send account is `49 + 25 = 74` tokens. Y fixes every row to 16 input and 8 requested output tokens, so its account is `64 + 32 = 96`. `DatasetRow` stores `prompt`, `prompt_len` and `output_len` in `python/sglang/benchmark/datasets/common.py:23-41`; `serving.py:1625-1636` copies those fields into each request. The output length is only a request field at this point. These examples do not run a tokenizer or a server.
+
+The implementation references are pinned to `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步沿用第 38 章第 3 步的构造 trace `[0, 500, 1000, 1500] ms`，并设四个请求全部成功。随后比较两个构造数据集。X 的输入长度是 8、11、14、16，申请输出长度是 4、6、7、8，因此发送前 token 账是 `49 + 25 = 74`。Y 把每行固定为 16 个输入 token 和 8 个申请输出 token，因此发送前 token 账是 `64 + 32 = 96`。`python/sglang/benchmark/datasets/common.py:23-41` 的 `DatasetRow` 保存 `prompt`、`prompt_len` 和 `output_len`；`serving.py:1625-1636` 把这些字段复制进请求。此时输出长度只是请求字段。这些例子没有运行 tokenizer 或服务器。
+
+实现出处固定为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`。
+
+</details>
