@@ -76,7 +76,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 6 ? 310 : step === 5 ? 760 : 700) : (step === 2 ? 430 : step >= 5 ? 470 : 390));
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 6 ? 290 : step === 5 ? 760 : 700) : (step === 2 ? 430 : step >= 5 ? 470 : 390));
   const panels = $derived([
     { title: t('REUSE NOW · WRONG READ', '现在覆盖 · 读错'), x: phone ? 15 : 20, y: phone ? 105 : 105, w: phone ? 270 : 325 },
     { title: t('WAIT FOR THE READER', '等读者读完'), x: phone ? 15 : 375, y: phone ? 365 : 105, w: phone ? 270 : 325 },
@@ -666,12 +666,12 @@
             <text x="28" y="144" class="tag">{t('pending removed · permit returned', 'pending 已删除 · 名额已归还')}</text>
           </g>
           <g data-timeout="kv-retained">
-            <rect x="15" y="165" width="270" height="100" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="28" y="185" class="rowlabel">KV · {t('RETAINED', '已保留')}</text>
-            <text x="28" y="203" class="tag">TimeoutError · receiver_terminal = false</text>
-            <text x="28" y="221" class="tag">retain_pending_on_failure = true</text>
-            <text x="28" y="239" class="tag">pending map: no A → retained list: [A] · {LIFETIME_KV_RETAINED_COUNT}</text>
-            <text x="28" y="257" class="tag">{t('timeout is not a terminal ACK · lease held', '超时不算终态 ACK · 租约仍持有')}</text>
+            <rect x="15" y="160" width="270" height="90" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="28" y="180" class="rowlabel">KV · {t('RETAINED', '已保留')}</text>
+            <text x="28" y="198" class="tag">TimeoutError · receiver_terminal = false</text>
+            <text x="28" y="214" class="tag">retain_pending_on_failure = true</text>
+            <text x="28" y="230" class="tag">pending map: no A → retained list: [A] · {LIFETIME_KV_RETAINED_COUNT}</text>
+            <text x="28" y="246" class="tag">{t('timeout is not a terminal ACK · lease held', '超时不算终态 ACK · 租约仍持有')}</text>
           </g>
         {/if}
       {/if}

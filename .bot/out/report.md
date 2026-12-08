@@ -1,3 +1,20 @@
+## 2026-12-08 01:55 PST · lane k1 · Omni-111 Chapter 5 Step 7：英文手机首屏控件
+
+- **范围与复现**：开始 HEAD＝`origin/tutorials`＝`4ade7dad`，工作树干净。只修 **Omni-111**，不改 Chapter 6 Step 5、其他章节、`.bot/memory/` 或 timeout 机制。未改代码前，英文 390×844 的 direct 与 Step 6→7 两种入口均复现 `controlsBottom=850.546875`、`captionY=605.1875`、`documentHeight=902`，超出首屏 **6.546875 CSS px**。回归仍只有无具体失败行的 `exit 13`，不另立教程 finding。
+- **最小修复**：手机 Step 7 的 viewBox 高由 310 收为 290。末相 KV 卡上移 5、高度由 100 收为 90，卡内文字随布局收紧，所有机制文字保留。caption、桌面布局、8 个相位、计时器、SHM 清理链、KV 保留条件和双语 deep 均未改。教程 diff 只有 `DataLifetime.svelte` 的 7 行替换。
+- **定点结果**：两种英文 390 入口的 8 相均为 `failures=[]`，末相 `controlsBottom=827.03125`、`captionY=581.671875`，控件底边留在首屏内 **16.96875 px**。英文 360／430 px 分别为 **814.40625／841.71875 px**，也都低于 844 px。中文三宽和英中桌面通过同一审计。Omni-111 不自行关闭，等待协调复审。
+- **独立 reviewer**：配置的 pstack-reviewer 模型不存在，未运行；general reviewer 独立重跑两种英文 390 入口，各 8 相全过，并给教程改动 **12/12、24/24、内容洞 0、DOM／几何证据内显示洞 0、证据洞 0**。首轮 NO-GO 只指出 transcript 生成器改写了无关 Voxt README；已精确还原，教程 diff 恢复为单组件。reviewer 明确该阻断移除后 scoped verdict 为 **GO**。R1：「30 秒没收到回执时，SHM 会清理；标记 KV 没收到终态回执，所以留下等待记录和预留资源。」动画 census **M=1、S=0、F=0、X=0**。这些是作者侧材料，不是协调 verdict。
+- **最终硬门**：`npm run build` **113 页**；Chapter 5 transcript 连续两次 SHA-256 均为 `53d1d26cb2d237e3d4851968cd1f9d456760adc40a3ac0ce91103dee509d5bc6`，**7 步、0 flags**；Step 7 readability **0 机械问题**；deep-check／zh-check 通过；英文章级和中文 Step 7 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。未跑全站回归。
+- **逐相与 deep 证据**：最终矩阵共 **12 entries、96 舞台状态＋8 deep 状态、`failures=[]`**。覆盖英中桌面 direct／前步入口、英中 390 direct／前步入口，以及英中 360／430 direct；reviewer 另独立复跑英文 390 两入口。逐相检查身份、完整 timeout 清理与保留链、ARIA、文字重叠／出界、面板 containment、字号、caption 和 controls 首屏预算。8 组双语 drawer 检查焦点、Escape、KaTeX、正文／公式／表格横溢和打开后的舞台字号。
+- **图像与代理边界**：代表图 `.bot/out/omni111-after-en390-direct/s7-en-390-direct-p7.png`，前后图和 JSON 均在 `.bot/out/omni111-*`。本模型和 reviewer 均不能读取 PNG，未目检，不声称人类视觉通过；显示洞 0 只依据最终 transcript、实时 DOM、逐相几何、机械门和独立文本复核。未运行真实 SGLang-Omni、真实计时器、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与后续**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录的链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，未在协调 checkout 运行或写文件。自起 **4851** dev server 将于收尾停止，本轮审计和 reviewer 浏览器均已关闭，其他 lane 进程未动。复看前运行 `npx astro dev --background --port 4851`，打开 `http://localhost:4851/learning-sglang/omni/ch/05-data-lifetime/?step=7`。组件与本报告同批提交，推 `origin/tutorials`。后续按 direction 接 Omni-73 尚无已推或未提交修复的最老来源缺口。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni Chapter 5 Step 7 的 Omni-111：手机图高 310→290，保留完整 timeout 机制；英文 390 两入口的 controls 从 850.55 收至 827.03 px。
+general reviewer 条件 GO：12/12、24/24、0 洞；build 113 页，transcript 双跑同 SHA，96 舞台＋8 deep 状态零失败。
+代表图 `.bot/out/omni111-after-en390-direct/s7-en-390-direct-p7.png`。本模型未目检 PNG，Omni-111 不自行关闭。
+
+---
+
 ## 2026-12-08 01:20 PST · lane k1 · Omni-92／100 Chapter 6 Step 5：三轮流式合步与手机同屏
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`68fc323c`，工作树干净。Omni-73 其余目标均已有已推或未提交材料，避开 direction 指定的 Ch.6 Step 1 旧稿后，从 Omni-91～100 中取最老合格项 **Omni-92**，只改 Chapter 6 Step 5 及 Step 4→5→6 接缝；同一步顺带处理 **Omni-100** 的手机纵向断裂。Omni-91／99 未动，Omni-73、Omni-92、Omni-100 都不自行关闭。回归仍只有无具体失败行的 `exit 13`，不另立教程 finding。
