@@ -6,7 +6,7 @@
 
 - This example uses the speech topology and isolates `image_encoder → thinker` and `preprocessing → thinker`. Request A contains an image but no audio, so it needs these two sources. The complete image result arrives first, followed by preprocessing.
 - A **one-shot handoff** means that each source delivers its complete result to `thinker` in one piece, not as a sequence of chunks. The sources can arrive separately; “one-shot” does not mean simultaneous arrival.
-- The waiting map labels this rule 1 of 3. Steps 2–3 share rule 2, **buffered stream**, split into `store 1 of 2` and `build 2 of 2`. Step 4 is rule 3, **decode feedback**. Step 5 follows an excluded row out of and back into the batch. Steps 6–7 separately cover stream endings and state transport.
+- The waiting map labels this rule 1 of 3. Steps 2–3 share rule 2, **buffered stream**, split into `store 1 of 2` and `build 2 of 2`. Step 4 is rule 3, **decode feedback**. Step 5 follows an excluded row out of and back into the batch. Step 6 covers the failure branch, and Steps 7–8 separately cover stream endings and state transport.
 - One request panel changes as complete results reach `thinker`. At 0/2 and 1/2, the same input slots and dispatch slot wait. At 2/2, the second input arrives, then the dispatch slot changes to `thinker → scheduler`. The early image result stays in thinker's input tray.
 - A blue border and “at thinker” mark a source's complete result as arrived. Gray dashes and “not yet” mark a missing result. `thinker → scheduler` means dispatch to the scheduler, not the start of prefill or GPU work.
 - The counts 0, 1 and 2 come from the constructed arrival order, not a latency or throughput measurement. The denominator 2 is the example's source count shown to the reader, not a numeric progress counter that the implementation always maintains.
@@ -327,7 +327,7 @@ The row counts come from the two constructed requests. $K_A=(7,3,9)$ before excl
 
 `update_running_batch()` selects ready rows, copies unready rows into `excluded_batch`, and filters the decode batch to the ready rows. `copy_rows()` reuses the original request objects and copies `req_pool_indices`, `seq_lens`, `input_ids` and multimodal inputs for those rows. It creates fresh sampling state, which the stage does not expand.
 
-`pending_batches()` also yields `excluded_batch`, so request lookup and cancellation can still see the waiting row. After normal result processing, `process_batch_result()` calls `merge_excluded_rows()`, which merges the excluded rows into the running batch and clears `excluded_batch`. The batch-failure handler also merges these rows; that failure branch is not drawn.
+`pending_batches()` also yields `excluded_batch`, so request lookup and cancellation can still see the waiting row. After normal result processing, `process_batch_result()` calls `merge_excluded_rows()`, which merges the excluded rows into the running batch and clears `excluded_batch`. The next step follows the batch-failure branch; request lookup and cancellation stay off the stage.
 
 Merging restores batch membership only. Step 4's readiness predicate runs again on a later decode, so A still needs feedback and text.
 
@@ -345,9 +345,70 @@ Sources on <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6
 
 ### Next
 
-A's `text ✓` belongs to the same still-open thinker stream from Step 4. The next step follows that stream past its last data chunk, where normal completion, failure and cleanup produce different reader outcomes.
+The next step starts again with B decoding and A excluded. This time B's decode fails, so the failure handler runs before A rejoins.
 
-## Step 6 · Done, error and close end a stream differently
+## Step 6 · A failed decode still merges the excluded row
+
+> **In one sentence:** B's decode fails and is aborted, then the same waiting A returns from `excluded_batch` with its KV state unchanged.
+
+### What the picture shows
+
+- This new constructed example starts at Step 5's middle state: B is the only row in the decode batch, while A waits in `excluded_batch`. A still has slot 7, three tokens and next input id 9.
+- In the middle phase, `handle_batch_failure(batch, E)` handles B's failure. B turns red and shows `E: forward failed` plus `abort(B)`. A remains orange in the excluded tray.
+- The generic `super().handle_batch_failure()` call sees only B in `batch.reqs` at this point. It emits the error and aborts B. A has not been merged yet, so this loop does not emit the same error or abort for A.
+- `merge_excluded_rows()` then moves the same A card into the batch. The final batch contains the failed B record and waiting A; `excluded_batch` is empty. A keeps the same KV values and does not become ready.
+- Orange marks waiting A and red marks failed B. Only B changes in the failure phase; only A moves in the merge phase. The figure stops after the merge and does not show another decode.
+
+### Formula
+
+Let $R$ be the current batch's rows, $X$ the excluded rows, $B_E$ the failed B record, and $K_A=(s_A,l_A,i_A)$ A's KV slot, sequence length and next input id. The three states are:
+
+$$R_0=[B],\qquad X_0=[A],\qquad K_{A,0}=(7,3,9)$$
+
+$$R_1=[B_E],\qquad X_1=[A],\qquad K_{A,1}=K_{A,0}$$
+
+$$R_2=[B_E,A],\qquad X_2=[],\qquad K_{A,2}=K_{A,0}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $R$ | Rows in the batch being failed and then merged | The upper batch panel |
+| $X$ | Unready rows outside this decode | `excluded_batch` |
+| $B_E$ | B after the generic failure handler | `handle_batch_failure()` |
+| $K_A$ | A's preserved KV slot, length and next input id | Step 5's `copy_rows()` |
+| $E$ | The constructed decode error | `RuntimeError("forward failed")` in the pinned test |
+
+### The numbers on the stage
+
+| Phase | $R$ | $X$ | Result |
+|---:|---|---|---|
+| 1 | B | A | B decodes; A waits |
+| 2 | Failed B | A | B receives E and aborts; A still waits |
+| 3 | Failed B, A | Empty | A returns with slot 7, three tokens and next id 9 |
+
+This teaching example has one failed row and one waiting row. The pinned test has three rows, excludes only third, and checks that all three request ids remain after failure handling and that `excluded_batch` is `None`. Its fixture replaces the generic failure handler with a no-op, so the test does not exercise B's error emission or abort. Those outcomes come from the production source. The test does not independently assert A's KV values or another decode; those KV values come from the same merge mechanism shown in Step 5.
+
+### Why the failure loop does not abort A here
+
+`QwenTalkerScheduler.handle_batch_failure()` first calls `super().handle_batch_failure(batch, error)`, then calls `merge_excluded_rows(batch)`. The generic handler snapshots `list(batch.reqs)` before that merge. In this constructed state the snapshot contains B, not A, so its error, terminal and abort loop applies to B.
+
+The subclass then reuses `merge_excluded_rows()`. That method clears `excluded_batch` and merges its rows into the batch without changing their request objects. Restoring A's batch membership does not emit feedback, produce text or prove that A may decode later. Any later cleanup or readiness check is outside this step.
+
+### Scope and sources
+
+This is a constructed two-row continuation of Step 5. The pinned public test uses first, second and third, excludes only third, passes `RuntimeError("forward failed")` to `handle_batch_failure`, and asserts `['first', 'second', 'third']` plus an empty exclusion. Its fixture stubs the generic handler, so only the subclass's merge is exercised there; B's error and abort outcomes come from the production handler instead. The figure changes the names to preserve the chapter's A/B continuity and does not claim that the public test measures latency, memory, error delivery to A or subsequent scheduling.
+
+Sources on <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6<wbr>2239a3ad<wbr>d428636c</code>:
+
+- [The subclass handles failure before merging excluded rows: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:238-259</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L238-L259).
+- [The generic failure loop snapshots and aborts the current batch's requests: <code>sglang_omni/<wbr>scheduling/<wbr>omni_<wbr>scheduler.py:3297-3317</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/scheduling/omni_scheduler.py#L3297-L3317).
+- [The failed-step test checks every request id and the empty exclusion: <code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>talker.py:1405-1416</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/qwen3_omni/test_talker.py#L1405-L1416).
+- [Its fixture stubs the generic failure handler: <code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>talker.py:1243-1245</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/qwen3_omni/test_talker.py#L1243-L1245).
+
+### Next
+
+The next step returns to A's thinker text stream and compares done, error and close as three independent ways to end a reader's wait.
+
+## Step 7 · Done, error and close end a stream differently
 
 > **In one sentence:** `StreamQueue` returns no more chunks after done, raises the stored failure after error, and closes by waking the reader and dropping late chunks.
 
@@ -417,7 +478,7 @@ Sources on <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6
 
 The next step writes one request's state into `StagePayload.data`, then restores it with the Qwen state class.
 
-## Step 7 · Store and restore the same request state
+## Step 8 · Store and restore the same request state
 
 > **In one sentence:** `store_state` writes a request's state into `StagePayload.data`, and `load_state` restores the same fields with <code>Qwen3Omni<wbr>PipelineState.<wbr>from_<wbr>dict()</code>.
 

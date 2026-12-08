@@ -452,6 +452,8 @@ export const READINESS_REJOIN_WAITING_ROWS = ['A'] as const;
 export const READINESS_REJOIN_FEEDBACK_ARRIVED = [false, false, false, true] as const;
 // Slot 7 is constructed; length 3 and next input id 9 match the pinned rejoin test.
 export const READINESS_REJOIN_KV_STATE = { slot: 7, length: 3, nextInputId: 9 } as const;
+// The pinned failed-step test uses this error and checks that every excluded row returns.
+export const READINESS_FAILURE_MESSAGE = 'forward failed';
 
 // A constructed Qwen3OmniPipelineState.stream_state round trip.
 export const READINESS_STATE_FIELDS = [

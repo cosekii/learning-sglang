@@ -6,7 +6,7 @@
 
 - 本例使用 speech 路线，抽出 `image_encoder → thinker` 和 `preprocessing → thinker` 两条交接。请求 A 只有图，所以需要这两个来源；image 的完整结果先到，preprocessing 随后到达。
 - **one-shot handoff**：每个来源各自把完整结果一次交给 `thinker`，不是把结果分成一串 chunk。两个来源可以先后到达，「一次」不表示同时到达。
-- 等待地图把本步标为第 1 类规则。第 2–3 步共用第 2 类 **buffered stream**，拆成 `store 1 of 2` 和 `build 2 of 2`；第 4 步是第 3 类 **decode feedback**。第 5 步跟踪被排除的行怎样离开并回到 batch。第 6–7 步另讲流的结束和状态传递。
+- 等待地图把本步标为第 1 类规则。第 2–3 步共用第 2 类 **buffered stream**，拆成 `store 1 of 2` 和 `build 2 of 2`；第 4 步是第 3 类 **decode feedback**。第 5 步跟踪被排除的行怎样离开并回到 batch。第 6 步讲失败分支，第 7–8 步另讲流的结束和状态传递。
 - 同一个请求面板随完整结果到达而变化：0/2 和 1/2 时，相同的输入格和交接格都在等待；2/2 时第二份输入到达，交接格随后变成 `thinker → scheduler`。先到的 image 结果留在 `thinker` 的收件格。
 - 蓝框和「到 thinker」表示这个来源的整份结果已经到达，灰虚线和「未到」表示还没到达。`thinker → scheduler` 只表示请求交给 scheduler，不表示 GPU 或 prefill 已开始。
 - 0、1、2 是本例构造的到达顺序，不是延迟或吞吐量。分母 2 是读者已知的本例来源数，不是实现里始终存在的数字进度条。
@@ -327,7 +327,7 @@ $$Q_A\iff F_A\ \mathrm{exists}\land T_A\ \mathrm{exists}$$
 
 `update_running_batch()` 先选出就绪行，把未就绪行复制到 `excluded_batch`，再把本轮 decode batch 过滤到只剩就绪行。`copy_rows()` 复用原来的请求对象，并复制这些行的 `req_pool_indices`、`seq_lens`、`input_ids` 和多模态输入。它还会新建采样状态，本图不展开。
 
-`pending_batches()` 也会交出 `excluded_batch`，所以请求查找和取消仍能看到等待行。正常处理结果后，`process_batch_result()` 调用 `merge_excluded_rows()`，把排除行合回 running batch 并清空 `excluded_batch`。batch 失败处理也会合回这些行，这条失败分支没有画出。
+`pending_batches()` 也会交出 `excluded_batch`，所以请求查找和取消仍能看到等待行。正常处理结果后，`process_batch_result()` 调用 `merge_excluded_rows()`，把排除行合回 running batch 并清空 `excluded_batch`。下一步讲 batch 失败后的合回；请求查找和取消仍不画在图上。
 
 合并只恢复 batch 成员身份。下一次 decode 仍会执行第 4 步的就绪检查，所以 A 仍需要 feedback 和文字。
 
@@ -345,9 +345,70 @@ $$Q_A\iff F_A\ \mathrm{exists}\land T_A\ \mathrm{exists}$$
 
 ### 接下来
 
-A 的 `text ✓` 属于第 4 步那条仍未结束的 thinker 文字流。下一步沿着这条流看过最后一个数据 chunk，分清正常结束、失败和清理怎样给读者不同结果。
+下一步重新从 B decode、A 被排除的状态开始。这次 B 的 decode 失败，失败处理结束后 A 才合回。
 
-## 第 6 步 · done、error 和 close 用不同方式结束流
+## 第 6 步 · decode 失败后仍会合回等待行
+
+> **一句话：** B 的 decode 失败并被中止，随后同一个等待的 A 从 `excluded_batch` 合回，KV 状态不变。
+
+### 图上是什么
+
+- 这个新构造例子从第 5 步的中间状态开始：本轮 decode batch 只有 B，A 在 `excluded_batch` 等待。A 仍有位置 7、3 个 token 和下一输入 id 9。
+- 中间一相执行 `handle_batch_failure(batch, E)` 处理 B 的失败。B 变红，显示 `E: forward failed` 和 `abort(B)`。A 仍是橙色，留在等待格。
+- 此时的 `super().handle_batch_failure()` 只看到 `batch.reqs` 里的 B。它发出错误并中止 B。A 尚未合回，所以这轮循环不会对 A 发出同一个错误或中止 A。
+- 随后 `merge_excluded_rows()` 把同一张 A 卡移回 batch。最后的 batch 里有失败的 B 记录和等待的 A，`excluded_batch` 为空。A 的 KV 数值不变，也没有变成就绪。
+- 橙色表示等待的 A，红色表示失败的 B。失败相只改变 B，合回相只移动 A。图停在合回，不画下一次 decode。
+
+### 公式
+
+设 $R$ 是当前 batch 的行，$X$ 是被排除的行，$B_E$ 是失败后的 B 记录，$K_A=(s_A,l_A,i_A)$ 是 A 的 KV 位置、序列长度和下一输入 id。三个状态依次为：
+
+$$R_0=[B],\qquad X_0=[A],\qquad K_{A,0}=(7,3,9)$$
+
+$$R_1=[B_E],\qquad X_1=[A],\qquad K_{A,1}=K_{A,0}$$
+
+$$R_2=[B_E,A],\qquad X_2=[],\qquad K_{A,2}=K_{A,0}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $R$ | 先处理失败、再执行合回的 batch 行 | 上方 batch 面板 |
+| $X$ | 在本轮 decode 外等待的未就绪行 | `excluded_batch` |
+| $B_E$ | 通用失败处理后的 B | `handle_batch_failure()` |
+| $K_A$ | A 保留的 KV 位置、长度和下一输入 id | 第 5 步的 `copy_rows()` |
+| $E$ | 构造的 decode 错误 | 固定测试的 `RuntimeError("forward failed")` |
+
+### 代入图上的数
+
+| 相位 | $R$ | $X$ | 结果 |
+|---:|---|---|---|
+| 1 | B | A | B decode；A 等待 |
+| 2 | 失败的 B | A | B 收到 E 并中止；A 仍等待 |
+| 3 | 失败的 B、A | 空 | A 带位置 7、3 个 token、下一 id 9 合回 |
+
+教学例子有一行失败、一行等待。固定测试有三行，只排除 third，检查失败后三个请求 id 都保留，并检查 `excluded_batch` 为 `None`。测试 fixture 把通用失败处理替换成空操作，所以没有执行 B 的错误发送或 abort；这些结果来自生产源码。测试也没有另外断言 A 的 KV 数值或下一次 decode；KV 数值来自第 5 步展示的同一个合回机制。
+
+### 为什么这轮失败循环不中止 A
+
+`QwenTalkerScheduler.handle_batch_failure()` 先调用 `super().handle_batch_failure(batch, error)`，再调用 `merge_excluded_rows(batch)`。通用处理在合回前执行 `list(batch.reqs)` 保存当前行。本例这份名单只有 B，没有 A，所以错误、终止和 abort 循环只处理 B。
+
+子类随后复用 `merge_excluded_rows()`。这个方法清空 `excluded_batch`，把其中的行合回 batch，不换请求对象。恢复 A 的 batch 成员身份不会产生 feedback 或文字，也不证明 A 以后可以 decode。后续清理和就绪检查不在本步展开。
+
+### 边界与出处
+
+这是沿用第 5 步的两行构造例子。固定公开测试使用 first、second、third，只排除 third，把 `RuntimeError("forward failed")` 传给 `handle_batch_failure`，再断言 `['first', 'second', 'third']` 和空的排除列表。测试 fixture 把通用失败处理替换成空操作，所以只执行子类的合回；B 的错误和 abort 结果来自生产源码。图里保留本章的 A、B 名称，不声称公开测试测量了延迟、显存、发给 A 的错误或后续调度。
+
+以下来源位于 <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6<wbr>2239a3ad<wbr>d428636c</code>：
+
+- [子类先处理失败，再合回排除行：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:238-259</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L238-L259)。
+- [通用失败循环先保存当前 batch 的请求，再逐个中止：<code>sglang_omni/<wbr>scheduling/<wbr>omni_<wbr>scheduler.py:3297-3317</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/scheduling/omni_scheduler.py#L3297-L3317)。
+- [失败步测试检查全部请求 id 和空的排除列表：<code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>talker.py:1405-1416</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/qwen3_omni/test_talker.py#L1405-L1416)。
+- [测试 fixture 把通用失败处理替换成空操作：<code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>talker.py:1243-1245</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/qwen3_omni/test_talker.py#L1243-L1245)。
+
+### 接下来
+
+下一步回到 A 的 thinker 文字流，比较 done、error 和 close 三种独立情况怎样结束读者的等待。
+
+## 第 7 步 · done、error 和 close 用不同方式结束流
 
 > **一句话：** `StreamQueue` 在 done 后不再返回 chunk，在 error 后抛出保存的失败，close 则唤醒读者并丢弃迟到的 chunk。
 
@@ -417,7 +478,7 @@ chunk 编号沿用第 2 步，只用来标识事件，不表示时间或队列�
 
 下一步把同一个请求的状态写入 `StagePayload.data`，再用 Qwen 状态类还原。
 
-## 第 7 步 · 存下再还原同一份请求状态
+## 第 8 步 · 存下再还原同一份请求状态
 
 > **一句话：** `store_state` 把请求状态写进 `StagePayload.data`，`load_state` 再用 <code>Qwen3Omni<wbr>PipelineState.<wbr>from_<wbr>dict()</code> 还原同样的字段。
 

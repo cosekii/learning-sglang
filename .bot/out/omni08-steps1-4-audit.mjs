@@ -5,8 +5,8 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 const base = (process.env.BASE || 'http://localhost:4342/learning-sglang').replace(/\/$/, '');
 const chapter = `${base}/omni/ch/04-readiness-contracts/`;
 const outDir = process.env.OUT || '.bot/out/omni08-final-matrix';
-const FINAL_PHASE = { 1: 2, 2: 4, 3: 2, 4: 5, 5: 3 };
-const STEPS = (process.env.STEPS || '1,2,3,4,5').split(',').map(Number);
+const FINAL_PHASE = { 1: 2, 2: 4, 3: 2, 4: 5, 5: 3, 6: 2 };
+const STEPS = (process.env.STEPS || '1,2,3,4,5,6').split(',').map(Number);
 mkdirSync(outDir, { recursive: true });
 
 const EXPECTED = {
@@ -16,6 +16,7 @@ const EXPECTED = {
     ['A · 4 / 5 usable', 'A · 5 / 5 usable', 'B · 3 stored · 2 / 5 usable'],
     ['excluded this decode', '2 / 2 inputs · ready', '[1, 2] + [20, 20] = [21, 22]', 'WAIT · feedback kept', '2 / 2 inputs · ready', '[1, 2] + [7, 8] = [8, 10]'],
     ['ready check: A waits; only B is ready', "copy_rows keeps A's KV slot, length and next input id", "B's result is processed; A returns unchanged, still not ready", 'feedback arrives; A can decode next'],
+    ['start: B decodes while A waits in excluded_batch', 'handle_batch_failure: B gets E and aborts; A is not in this batch yet', 'merge_excluded_rows: A returns with the same KV state; no next decode shown'],
   ],
   zh: [
     ['0 / 2 份已到', '1 / 2 份已到', 'thinker → scheduler'],
@@ -23,6 +24,7 @@ const EXPECTED = {
     ['A · 4 / 5 段可用', 'A · 5 / 5 段可用', 'B · 3 段已存 · 2 / 5 段可用'],
     ['本轮 decode 排除', '2 / 2 份输入 · 就绪', '[1, 2] + [20, 20] = [21, 22]', '等待 · feedback 保留', '2 / 2 份输入 · 就绪', '[1, 2] + [7, 8] = [8, 10]'],
     ['就绪检查：A 等待；只有 B 就绪', 'copy_rows 保留 A 的 KV 位置、长度和下一个输入 id', 'B 的结果处理完；A 原样回来，但仍未就绪', 'feedback 到了；A 下轮可以 decode'],
+    ['开场：B decode，A 在 excluded_batch 等待', 'handle_batch_failure：B 收到 E 并中止；A 还不在本轮 batch', 'merge_excluded_rows：A 带同样的 KV 状态合回；不画下一次 decode'],
   ],
 };
 
@@ -69,9 +71,13 @@ const STATE = `(() => {
   }));
   const peer = svg.querySelector('[data-feedback="peer"]');
   const rejoinA = svg.querySelector('[data-rejoin="a"]');
+  const failureA = svg.querySelector('[data-failure="a"]');
+  const failureB = svg.querySelector('[data-failure="b"]');
+  const failureBSwatch = svg.querySelector('[data-failure="b-swatch"]');
   return {
     step: root.getAttribute('data-animation-step'), phase: root.getAttribute('data-animation-phase'),
-    final: root.getAttribute('data-animation-final-phase'), counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(),
+    final: root.getAttribute('data-animation-final-phase'), counter: document.querySelector('.counter')?.textContent.replace(/\s+/g, ' ').trim(),
+    aria: svg.getAttribute('aria-label') || '',
     text: texts.map((el) => el.textContent.trim()).join('|'), signature: texts.map((el) => el.textContent.trim()).concat(rects).join('|'),
     minFont: Math.min(...boxes.map((b) => b.font)),
     streamChunks,
@@ -82,6 +88,12 @@ const STATE = `(() => {
     rejoinLocation: rejoinA?.getAttribute('data-location') || '',
     rejoinReady: rejoinA?.getAttribute('data-ready') === 'true',
     rejoinStyle: rejoinA?.getAttribute('style') || '',
+    failureLocation: failureA?.getAttribute('data-location') || '',
+    failureStyle: failureA?.getAttribute('style') || '',
+    failureBStatus: failureB?.getAttribute('data-status') || '',
+    failureBSwatchFill: failureBSwatch?.getAttribute('fill') || '',
+    failureBSwatchStroke: failureBSwatch?.getAttribute('stroke') || '',
+    failureBFill: failureB?.querySelector('rect')?.getAttribute('fill') || '',
     failureSwatches: [...svg.querySelectorAll('[data-stream="failure-swatch"]')].filter(visible).length,
     outOfSvg: boxes.filter((b) => b.x0 < sr.x - 1 || b.x1 > sr.right + 1 || b.y0 < sr.y - 1 || b.y1 > sr.bottom + 1),
     overlaps, pageOverflow: document.documentElement.scrollWidth - innerWidth,
@@ -119,7 +131,7 @@ async function openEntry(page, step, entry, lang) {
   }
   await waitFor(page, `!!document.documentElement`);
   await setLang(page, lang);
-  return waitFor(page, `document.querySelector('[data-animation-step]')?.getAttribute('data-animation-step') === '${step - 1}' && document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim() === '0${step} / 07'`);
+  return waitFor(page, `document.querySelector('[data-animation-step]')?.getAttribute('data-animation-step') === '${step - 1}' && document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim() === '0${step} / 08'`);
 }
 
 function checkState(result, state, phase, lang) {
@@ -132,8 +144,13 @@ function checkState(result, state, phase, lang) {
     'merge_excluded_rows：A 回来，仍等待',
     'feedback ✓ · A 下轮可以 decode',
   ][phase];
+  if (result.combo === 'zh-390' && result.step === 6) expected = [
+    '开场：B decode；A 在外等待',
+    '失败处理：B 收到 E；A 仍等待',
+    '合回：A 带同样的 KV 状态回来',
+  ][phase];
   const failures = [];
-  if (!result.entered || state.counter !== `0${result.step} / 07` || state.step !== String(result.step - 1) || state.final !== String(FINAL_PHASE[result.step]) || state.phase !== String(phase)) failures.push('identity');
+  if (!result.entered || state.counter !== `0${result.step} / 08` || state.step !== String(result.step - 1) || state.final !== String(FINAL_PHASE[result.step]) || state.phase !== String(phase)) failures.push('identity');
   if (!state.text.includes(expected)) failures.push(`missing: ${expected}`);
   const mapTerms = result.step === 1
     ? ['one-shot', 'buffered stream', 'decode feedback', lang === 'zh' ? '第 2–3 步' : 'Steps 2–3']
@@ -143,7 +160,9 @@ function checkState(result, state, phase, lang) {
         ? ['buffered stream', '2 of 3', 'build 2 of 2']
         : result.step === 4
           ? ['decode feedback', '3 of 3']
-          : ['excluded_batch', 'KV', 'running batch'];
+          : result.step === 5
+            ? ['excluded_batch', 'KV', 'running batch']
+            : ['handle_batch_failure', 'merge_excluded_rows'];
   for (const term of mapTerms) if (!state.text.includes(term)) failures.push(`missing map term: ${term}`);
   if (result.step === 2) {
     if (state.streamChunks.length !== Math.min(phase + 1, 3)) failures.push(`stream chunk count: ${state.streamChunks.length}`);
@@ -182,6 +201,25 @@ function checkState(result, state, phase, lang) {
     if ((state.text.includes(lang === 'zh' ? '结果已处理' : 'result processed')) !== (phase >= 2)) failures.push('B result boundary timing');
     if ((state.text.includes(lang === 'zh' ? 'B · 正在 decode' : 'B · decodes')) !== (phase === 1)) failures.push('B decode starts before or after the filtered phase');
   }
+  if (result.step === 6) {
+    const expectedAria = lang === 'zh'
+      ? 'B 的 decode 失败，A 在 excluded_batch 等待。失败处理先中止 B，再由 merge_excluded_rows 让 A 带同样的 KV 状态合回。'
+      : "B's decode fails while A waits in excluded_batch. The failure handler aborts B, then merge_excluded_rows returns A with the same KV state.";
+    if (state.aria !== expectedAria) failures.push(`aria identity: ${state.aria}`);
+    if (state.text.includes('super()')) failures.push('unexplained super() on stage');
+    if (!state.text.includes(lang === 'zh' ? '通用失败处理' : 'generic')) failures.push('generic handler has no plain-language role');
+    const expectedLocation = phase === 2 ? 'running' : 'excluded';
+    if (state.failureLocation !== expectedLocation) failures.push(`failure location: ${state.failureLocation} != ${expectedLocation}`);
+    if (state.failureBStatus !== (phase >= 1 ? 'failed' : 'decoding')) failures.push(`failure B status: ${state.failureBStatus}`);
+    const expectedBColor = phase >= 1 ? 'var(--eos)' : 'var(--accent)';
+    const expectedBSoft = phase >= 1 ? 'var(--eos-soft)' : 'var(--accent-soft)';
+    if (state.failureBSwatchFill !== expectedBSoft || state.failureBSwatchStroke !== expectedBColor || state.failureBFill !== expectedBSoft) failures.push(`B/swatch colors: ${state.failureBFill}/${state.failureBSwatchFill}/${state.failureBSwatchStroke}`);
+    if (!state.failureStyle.includes('transform') || !state.failureStyle.includes('transition')) failures.push('failure merge movement is not animated');
+    if (!state.text.includes(lang === 'zh' ? '位置 7 · 3 个 token · 下一 id 9' : 'slot 7 · 3 tokens · next id 9')) failures.push('failed-step row lost its concrete preserved KV state');
+    if ((state.text.includes('abort(B)')) !== (phase >= 1)) failures.push('B failure/abort timing');
+    if ((state.text.includes('forward failed')) !== (phase >= 1)) failures.push('E timing');
+    if (phase === 2 && !state.text.includes(lang === 'zh' ? 'A · 等待' : 'A · waiting')) failures.push('A became ready or disappeared after failure merge');
+  }
   if (state.outOfSvg.length) failures.push(`outOfSvg: ${JSON.stringify(state.outOfSvg)}`);
   if (state.overlaps.length) failures.push(`overlaps: ${JSON.stringify(state.overlaps)}`);
   if (state.pageOverflow) failures.push(`pageOverflow: ${state.pageOverflow}`);
@@ -195,6 +233,7 @@ const directFinals = new Map();
 let negativeControlDetected = false;
 let negativeRejoinControlDetected = false;
 let negativeFeedbackControlDetected = false;
+let negativeFailureControlDetected = false;
 try {
   for (const step of STEPS) {
     for (const combo of [
@@ -223,6 +262,10 @@ try {
           if (step === 4 && combo.name === 'en-desktop' && entry === 'direct' && phase === 3) {
             const negative = { ...state, text: state.text.replace('text stream · open', 'text stream · done') };
             if (checkState(result, negative, phase, combo.lang).some((failure) => failure.includes('stream-done timing') || failure.includes('open-stream timing'))) negativeFeedbackControlDetected = true;
+          }
+          if (step === 6 && combo.name === 'en-desktop' && entry === 'direct' && phase === 2) {
+            const negative = { ...state, failureLocation: 'excluded' };
+            if (checkState(result, negative, phase, combo.lang).some((failure) => failure.includes('failure location'))) negativeFailureControlDetected = true;
           }
           const record = { phase, ...state, failures: checkState(result, state, phase, combo.lang) };
           result.failures.push(...record.failures);
@@ -258,7 +301,9 @@ try {
           ? ['can_accept_stream_before_payload', 'scheduler.abort(A)', 'CompleteMessage(success=False)', 'test_stage_streaming.py:789-825']
           : step === 5
             ? ['copy_rows()', 'merge_excluded_rows()', 'talker_scheduler.py:185-216', 'test_talker.py:1290-1321']
-            : [];
+            : step === 6
+              ? ['handle_batch_failure()', 'merge_excluded_rows()', 'omni_scheduler.py:3297-3317', 'test_talker.py:1405-1416']
+              : [];
         const deep = await page.evaluate(`(() => {
           const panel = document.querySelector('#deep-panel'), body = document.querySelector('.deep-body');
           return { expanded: document.querySelector('.deep').getAttribute('aria-expanded'), open: panel.open,
@@ -302,7 +347,8 @@ const summary = {
   negativeControlDetected,
   negativeRejoinControlDetected,
   negativeFeedbackControlDetected,
-  failures: results.flatMap((r) => r.failures.map((f) => ({ kind: r.kind, step: r.step, combo: r.combo, entry: r.entry, failure: f }))).concat(!STEPS.includes(2) || negativeControlDetected ? [] : [{ kind: 'probe', failure: 'negative control was not detected' }]).concat(!STEPS.includes(5) || negativeRejoinControlDetected ? [] : [{ kind: 'probe', failure: 'rejoin negative control was not detected' }]).concat(!STEPS.includes(4) || negativeFeedbackControlDetected ? [] : [{ kind: 'probe', failure: 'feedback negative control was not detected' }]),
+  negativeFailureControlDetected,
+  failures: results.flatMap((r) => r.failures.map((f) => ({ kind: r.kind, step: r.step, combo: r.combo, entry: r.entry, failure: f }))).concat(!STEPS.includes(2) || negativeControlDetected ? [] : [{ kind: 'probe', failure: 'negative control was not detected' }]).concat(!STEPS.includes(5) || negativeRejoinControlDetected ? [] : [{ kind: 'probe', failure: 'rejoin negative control was not detected' }]).concat(!STEPS.includes(4) || negativeFeedbackControlDetected ? [] : [{ kind: 'probe', failure: 'feedback negative control was not detected' }]).concat(!STEPS.includes(6) || negativeFailureControlDetected ? [] : [{ kind: 'probe', failure: 'failure negative control was not detected' }]),
 };
 writeFileSync(`${outDir}/report.json`, JSON.stringify({ summary, results }, null, 2));
 console.log(JSON.stringify(summary, null, 2));

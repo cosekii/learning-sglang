@@ -1,3 +1,20 @@
+## 2026-12-08 09:52 PST · lane k1 · Omni-73 Chapter 4 Step 6：decode 失败后合回等待行
+
+- **范围与选单**：开始 HEAD＝`173faa9c`，工作树干净。`3dc5ce68` 的 Omni-112 和 `b9a823e0` 的 Omni-113 已有已推未审修复，保持原样；Ch.1 的 derived-name／`config explain` 候选是此前为保住单步易读性而明确移到图外的内容，不回头重做。避开另一棵树的 Ch.3 RequestBinding dirty、Ch.4 Step 4、Ch.1 Steps 20／24 和其他已推后续。取最老且可新增的 Omni-73 来源缺口：Ch.4 Step 5 的双语 deep 明说 batch-failure merging 未画。新增 **Step 6**，原 Steps 6–7 机械顺延为 7–8；只改本章组件、Omni numbers、双语 MDX／deep、生成 transcript、定向审计和本报告。其他书、Ch.3 和 `.bot/memory/` 未动。Omni-73 保持开放，不自行关闭 finding。
+- **机制与来源**：新例从 Step 5 的中间状态开始，B 在当前 decode batch，A 在 `excluded_batch`。`handle_batch_failure` 先由通用失败处理只处理当前行 B，再由 `merge_excluded_rows` 把 A 合回；A 仍是等待状态，保留位置 7、3 个 token、下一输入 id 9，不画后续 decode。pinned `sglang-omni@6d8ed2dcf70da1b021bb14b62239a3add428636c` 的 `talker_scheduler.py:226-236,257-259` 和 `omni_scheduler.py:3297-3317` 支持顺序与 B 的错误／abort。公开 `test_talker.py:1405-1416` 只排除 third，证明一个排除行合回、三个 id 都保留且 exclusion 清空；`:1243-1245` 把通用处理设为空操作，所以 B 的错误和 abort 明确归为生产源码证据，不冒充测试执行结果。公开测试只读未跑。
+- **接缝与动画**：三相依次保持 `B decoding → B failed`、A 等待，然后 `A excluded → A running`；末相保留失败 B、等待 A、同一 KV 和空 exclusion。Step 5 的可见 Next 改问 B 失败，Step 6 再接原有 StreamQueue Step 7。Step 1 双语 deep 的路线图同步为 Step 6 失败分支、Steps 7–8 流结束和状态传递。橙色始终表示等待 A，B 的色块与图例在 decode 时为蓝、失败后为红。
+- **独立复审**：两个 specialist 任务都因 `Model not found: qweneval/qwen-latest-series-invite-1102#high` 未运行。general fallback reviewer 首轮 NO-GO，指出 Step 5 交棒、测试证据越界、`super()` 无白话、开场图例、Step 1 路线图和 ARIA 断言六项问题；全部修正并加严矩阵后，同一 reviewer 终审 **GO，剩余 must-fix 0**，作者侧评分 **12/12、24/24、0 内容洞、0 个 DOM／几何最终显示洞**。R1：「B 的计算失败并停止，A 带着原来的保存工作回到组里，但还要等待。」这些是作者材料，不是协调 verdict。
+- **最终硬门**：`npm run build` **116 页**通过；Chapter 4 transcript 连续两次 SHA-256 均为 `0d8500af7e7f8fadc23862ac668574d9b75f74f04ee8eebedd263b46d7c8d0a6`，**8 步、0 flags**；英文章级和中文 Step 6 的 360／390／430 px mobile 均 **no layout breaks**；Step 6 readability **0 机械问题**；deep-check **ok（8 steps）**；zh-check **all clear**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原，只保留本章 7→8 的索引变化。
+- **逐相、drawer 与接缝证据**：最终矩阵 **14 entries、15 舞台状态＋8 deep states、`failures=[]`**，覆盖英中桌面、中文 390 px、direct／前步入口及全部三相。逐相核对 B 先失败、A 后合回、KV、颜色、函数名白话、ARIA、文字重叠／出界、caption 和页面横溢；最低可见 SVG **11.000082 CSS px**，失败合回负控可检出。8 组 drawer 检查焦点、Tab、Escape、正文／公式／表格横溢和舞台字号。另跑 Step 6→7 的英文桌面与中文 390 px 浏览器接缝，counter、caption 和 ARIA 均正确，`failures=[]`。复跑：`BASE=http://localhost:4866/learning-sglang OUT=.bot/out/omni73-failed-rejoin STEPS=6 node .bot/out/omni08-steps1-4-audit.mjs`。
+- **图像与剩余边界**：代表图 `.bot/out/omni73-failed-rejoin/s6-zh-390-previous-p2.png` 已生成；当前模型不能读取 PNG，未目检，不声称视觉或实际儿童冷读通过。未运行真实 SGLang-Omni、公开单测、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。Omni-73 的其他来源缺口仍在；下一单元先重读 direction，再取最老且无已推或未提交修复的一项。
+- **环境与提交**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，未在协调 checkout 运行或写文件。自起 **4866** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4866`，打开 `http://localhost:4866/learning-sglang/omni/ch/04-readiness-contracts/?step=6`。组件、numbers、双语 deep／MDX、transcript、定向审计与本报告同批提交 `[k1] Show excluded rows rejoining after decode failure`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k1 给 Omni Chapter 4 新增 Step 6，展示 B 的 decode 失败后，A 仍带同一 KV 状态从 `excluded_batch` 合回；原 Steps 6–7 顺延为 7–8。
+fallback reviewer 终审 GO：12/12、24/24、0 内容洞、0 个 DOM／几何显示洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 14 entries、15 舞台＋8 deep 状态零失败，最低 11.000082 CSS px。代表图 `.bot/out/omni73-failed-rejoin/s6-zh-390-previous-p2.png` 未目检；Omni-73 不自行关闭。
+
+---
+
 ## 2026-12-08 08:29 PST · lane k2 · ML Systems Ch.36 异步 RL staleness 闸门（逐步制作）
 
 - **选单纠偏**：上一轮误把「不要重复补 ML 5／10／30／31／32 已推链接」理解成只排除同一 URL。本轮按整章排除 **ML 5／10／30／31／32**，不再用链接扫尾凑一轮。开放 P0／P1 inventory 已重跑：44 项中 43 项执行 **53 次** ancestor 检查、覆盖 50 个唯一提交，`failures=[]`；ML-138 按 carve-out 跳过，没有可新修的 P0／P1。继续避开 ML-141、`e45bafea` 接缝、ConstraintDecoding Step 5、ML-138 和 ML 35 Step 4。按 TASK 的下一章顺序新增独立 part **Asynchronous RL** 与 **Ch.36 `staleness-aware-rollout`**，不依赖未完成的 Ch.35，不碰其他书或 `.bot/memory/`。
