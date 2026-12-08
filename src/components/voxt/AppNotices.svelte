@@ -275,20 +275,21 @@
             <circle cx="42" cy={102 + i * 74} r="8" fill={sevColor(k)} />
             <text x="42" y={106 + i * 74} text-anchor="middle" class="glyph">{sevGlyph(k)}</text>
             <text x="58" y={106 + i * 74} class="detail">{t(name, nameZh)}</text>
-            {#if phase >= 1}<text x="262" y={106 + i * 74} text-anchor="end" class="tag strong" fill="var(--accent)">{t('saved', '已存')}</text>{/if}
+            {#if phase >= 3}<text x="262" y={106 + i * 74} text-anchor="end" class="tag strong" fill="var(--accent)">{t('saved', '已存')}</text>{/if}
           {/each}
           <rect x="24" y="310" width="252" height="60" rx="8" fill="var(--bg)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} stroke-dasharray={phase >= 2 ? '6 5' : undefined} opacity={phase >= 2 ? 0.5 : 1} />
           <circle cx="42" cy="334" r="8" fill={sevColor('error')} opacity={phase >= 2 ? 0.5 : 1} />
           <text x="42" y="338" text-anchor="middle" class="glyph" opacity={phase >= 2 ? 0.5 : 1}>{sevGlyph('error')}</text>
           <text x="58" y="338" class="detail" opacity={phase >= 2 ? 0.5 : 1}>{t('Error', '出错')}</text>
           {#if phase >= 2}<text x="262" y="338" text-anchor="end" class="tag strong" fill="var(--eos)">{t('not saved', '不存')}</text>{/if}
+          {#if phase >= 1}<text x="24" y="392" class="detail">{t('a non-error post schedules a save', '不是出错的卡会安排保存')}</text>{/if}
           {#if phase >= 3}
-            <rect x="24" y="396" width="252" height="64" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-dasharray="5 4" />
-            <text x="36" y="420" class="label">{t('THE SAVED FILE', '存下的文件')}</text>
-            <text x="36" y="444" class="detail">{t('info · success · warning = 3', '信息 · 成功 · 警告 = 3')}</text>
+            <rect x="24" y="404" width="252" height="64" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-dasharray="5 4" />
+            <text x="36" y="428" class="label">{t('THE SAVED FILE', '存下的文件')}</text>
+            <text x="36" y="452" class="detail">{t('info · success · warning = 3', '信息 · 成功 · 警告 = 3')}</text>
           {/if}
-          {#if phase >= 4}<text x="24" y="492" class="detail">{t('restart ↻ reads the file', '重启 ↻ 读这个文件')}</text>{/if}
-          {#if phase >= 5}<text x="24" y="518" class="detail muted">{t('3 came back; the error did not', '回来 3 张；出错那张没有')}</text>{/if}
+          {#if phase >= 4}<text x="24" y="496" class="detail">{t('restart ↻ reads the file', '重启 ↻ 读这个文件')}</text>{/if}
+          {#if phase >= 5}<text x="24" y="522" class="detail muted">{t('3 came back; the error did not', '回来 3 张；出错那张没有')}</text>{/if}
         {:else}
           <text x="60" y="96" class="boxtitle">{t('BEFORE THE RESTART', '重启前')}</text>
           {#each [['info', 'Info', '信息'], ['success', 'Success', '成功'], ['warning', 'Warning', '警告']] as [k, name, nameZh], i}
@@ -296,7 +297,7 @@
             <circle cx="80" cy={146 + i * 74} r="9" fill={sevColor(k)} />
             <text x="80" y={150 + i * 74} text-anchor="middle" class="glyph">{sevGlyph(k)}</text>
             <text x="98" y={150 + i * 74} class="detail">{t(name, nameZh)}</text>
-            {#if phase >= 1}<text x="304" y={150 + i * 74} text-anchor="end" class="tag strong" fill="var(--accent)">{t('saved', '已存')}</text>{/if}
+            {#if phase >= 3}<text x="304" y={150 + i * 74} text-anchor="end" class="tag strong" fill="var(--accent)">{t('saved', '已存')}</text>{/if}
           {/each}
           <rect x="60" y="338" width="260" height="58" rx="8" fill="var(--bg)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} stroke-dasharray={phase >= 2 ? '6 5' : undefined} opacity={phase >= 2 ? 0.5 : 1} />
           <circle cx="80" cy="368" r="9" fill={sevColor('error')} opacity={phase >= 2 ? 0.5 : 1} />

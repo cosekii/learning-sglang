@@ -78,7 +78,7 @@ A card lives or dies with the centre; Step 3 is which cards survive a restart.
 
 ### The save filter and reload
 
-`Open` reads the `notifications` document into the centre at start (`Voxt/internal/notify/notify.go:56-69`). `Post` calls `save` only for a kept notice, so an error post never schedules a write by itself (`notify.go:110-132`). `save` keeps only notifications whose severity is not error (`kept` at `notify.go:72`, used in `save` at `notify.go:75-97`) and writes them to `DocKey = "notifications"` (`notify.go:50`) in a background goroutine. An error notification therefore belongs to the session that posted it and is gone after a restart.
+`Open` reads the `notifications` document into the centre at start (`Voxt/internal/notify/notify.go:56-69`). `Post` calls `save` only for a kept notice, so an error post never schedules a write by itself (`notify.go:110-132`). `save` clones the current list and filters the clone (`slices.DeleteFunc(slices.Clone(c.items), … !kept)`, `notify.go:85-93`), then writes that filtered copy to `DocKey = "notifications"` (`notify.go:50`) in a background goroutine; the in-memory list itself is not changed. An error notification therefore belongs to the session that posted it and is gone after a restart.
 
 ### The numbers on the stage
 

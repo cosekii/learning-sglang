@@ -78,7 +78,7 @@
 
 ### 保存过滤与读回
 
-`Open` 启动时把 `notifications` 文档读进中心（`Voxt/internal/notify/notify.go:56-69`）。`Post` 只在留下通知时才调 `save`，所以发一张出错的通知本身不会安排写入（`notify.go:110-132`）。`save` 只留严重程度不是出错的通知（`kept` 在 `notify.go:72`，用于 `save` 的 `notify.go:75-97`），在后台 goroutine 里写进 `DocKey = "notifications"`（`notify.go:50`）。所以出错的通知属于发它的那次会话，重启后就没有了。
+`Open` 启动时把 `notifications` 文档读进中心（`Voxt/internal/notify/notify.go:56-69`）。`Post` 只在留下通知时才调 `save`，所以发一张出错的通知本身不会安排写入（`notify.go:110-132`）。`save` 先复制当前列表，再在副本上用 `slices.DeleteFunc` 滤掉出错项（`notify.go:85-93`），把过滤后的副本在后台 goroutine 里写进 `DocKey = "notifications"`（`notify.go:50`）；内存里的列表本身不改。所以出错的通知属于发它的那次会话，重启后就没有了。
 
 ### 图上的数
 
