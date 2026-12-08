@@ -23,7 +23,9 @@
     REFERENCE_ENCODER_TEACHING_MAX_BATCH,
     REFERENCE_ENCODER_READY_IDS,
     REFERENCE_ENCODER_LATE_ID,
-    REFERENCE_ENCODER_FIRST_BATCH_COUNT,
+    REFERENCE_ENCODER_RESULT_COUNT,
+    REFERENCE_ENCODER_DEFAULT_CALL_COUNT,
+    REFERENCE_ENCODER_TEACHING_CALL_COUNT,
     REFERENCE_ENCODER_EMPTY_SLOTS,
     AUDIO_BATCH_MAX_SIZE,
     AUDIO_BATCH_WAIT_MS,
@@ -83,8 +85,8 @@
     caption: 'A stays in the running batch until it finishes. C takes that row only after A finishes.',
     captionZh: 'A 没结束，下一轮仍留在 running batch。A 结束后，C 才补进空出的这一行。',
   }, {
-    caption: 'A, B and C are already queued, so one encoder call takes all three. D arrives too late for this call.',
-    captionZh: 'A、B、C 都已在队列，一次 encoder 调用就带走三条。D 到得晚，只能等下一次。',
+    caption: `Shipped cap ${REFERENCE_ENCODER_DEFAULT_MAX_BATCH} makes ${REFERENCE_ENCODER_DEFAULT_CALL_COUNT} calls; teaching cap ${REFERENCE_ENCODER_TEACHING_MAX_BATCH} makes one. Both return three results, and D arrives too late for either path.`,
+    captionZh: `出厂上限 ${REFERENCE_ENCODER_DEFAULT_MAX_BATCH} 调 ${REFERENCE_ENCODER_DEFAULT_CALL_COUNT} 次，教学上限 ${REFERENCE_ENCODER_TEACHING_MAX_BATCH} 调一次。三条结果都返回；D 两条路都没赶上。`,
   }, {
     caption: 'A and B use 21,000 frames. C crosses the 24,000-frame budget, so it waits despite free slots.',
     captionZh: 'A、B 已占 21000 帧，C 会超过 24000 帧预算。条数没满，C 也等下一批。',
@@ -107,7 +109,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [5, 4, 5, 3, 11, 4, 16, RELAY_BACKPRESSURE_PHASES.length];
+  const PHASE_COUNTS = [5, 4, 14, 3, 11, 4, 16, RELAY_BACKPRESSURE_PHASES.length];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -135,7 +137,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 4 ? 320 : step === 2 ? 610 : step === 6 ? 250 : step === 7 ? 260 : step === 5 ? 700 : 680) : step === 7 ? 400 : step === 2 ? 460 : step >= 4 ? 500 : step > 0 ? 450 : 410);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 4 ? 320 : step === 2 ? 250 : step === 6 ? 250 : step === 7 ? 260 : step === 5 ? 700 : 680) : step === 7 ? 400 : step === 2 ? 460 : step >= 4 ? 500 : step > 0 ? 450 : 410);
   const panels = $derived([
     { x: phone ? 15 : 20, y: phone ? 82 : 86, wait: 0 },
     { x: phone ? 15 : 375, y: phone ? 330 : 86, wait: BATCH_WAIT_ACTIVE_MS },
@@ -144,6 +146,13 @@
     { x: phone ? 15 : 20, y: phone ? 82 : 86, title: t('ROUND 1 · A and B unfinished', '第 1 轮 · A、B 未完成'), running: AR_ROUND_ONE_RUNNING_IDS, waiting: AR_ROUND_ONE_WAITING_IDS },
     { x: phone ? 15 : 375, y: phone ? 340 : 86, title: t('ROUND 2 · A finished', '第 2 轮 · A 已结束'), running: AR_ROUND_TWO_RUNNING_IDS, waiting: [] },
   ]);
+  const encoderPanels = $derived([
+    { x: phone ? 15 : 20, y: 92, kind: 'default', title: t(`SHIPPED · cap ${REFERENCE_ENCODER_DEFAULT_MAX_BATCH} · encode_one`, `出厂 · 上限 ${REFERENCE_ENCODER_DEFAULT_MAX_BATCH} · encode_one`) },
+    { x: phone ? 15 : 375, y: 92, kind: 'teaching', title: t(`TEACHING · cap ${REFERENCE_ENCODER_TEACHING_MAX_BATCH} + hook`, `教学 · 上限 ${REFERENCE_ENCODER_TEACHING_MAX_BATCH} + hook`) },
+  ]);
+  const encoderCallLabel = (kind: string, id: string, index: number) => kind === 'default'
+    ? `${index + 1} · encode_one(${id})`
+    : index === 0 ? `1 · encode_batch([${REFERENCE_ENCODER_READY_IDS.join(', ')}])` : t('↳ same call', '↳ 同一次调用');
   const costPanels = $derived([
     { x: phone ? 15 : 20, y: phone ? 82 : 86, accepted: true, title: t('THIS BATCH · A + B fit', '这一批 · A + B 装得下') },
     { x: phone ? 15 : 375, y: phone ? 330 : 86, accepted: false, title: t('TRY ADDING C · over budget', '试着加入 C · 超出预算') },
@@ -221,7 +230,7 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 221 : 640} y={phone ? (step === 4 || step === 6 ? 20 : 76) : (step === 4 ? 50 : 20)} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? 221 : 640} y={phone ? (step === 2 || step === 4 || step === 6 ? 20 : 76) : (step === 4 ? 50 : 20)} />
       <defs>
         <marker id="batch-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
           <path d="M0,0 L8,4 L0,8 Z" fill="var(--accent)" />
@@ -306,47 +315,74 @@
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Two rows are illustrative; request/token budgets apply.', '两行只是教学视角；请求行数和 token 预算都能阻止补入。') : t('Two rows are a teaching view; request and token budgets can both block admission.', '两行只是教学视角；请求行数和 token 预算都能阻止补入。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: an encoder collects only ready work.', '下一步：encoder 只收现成的编码请求。') : t('Next: a one-shot encoder drains ready work without keeping a running batch.', '下一步：一次性 encoder 怎样收集现成工作，而不保留 running batch。')}</text>
       {:else if step === 2}
-      <text x={phone ? 15 : 20} y="20" class="tag strong">ReferenceEncodeService · {phone ? t('collect ready work', '从就绪队列做一次收集') : t('one collection from the ready queue', '从就绪队列做一次收集')}</text>
-      <text x={phone ? 15 : 20} y="44" class="tag">{phone ? t('defaults: cap 1 · wait 0 ms', '默认值：上限 1 · 等待 0 ms') : `max_batch_size = ${REFERENCE_ENCODER_DEFAULT_MAX_BATCH} · max_batch_wait_ms = ${REFERENCE_ENCODER_DEFAULT_WAIT_MS}`}</text>
-      <text x={phone ? 15 : 20} y="66" class="tag">{t('Teaching view: cap 4 + batch-capable hook + wait 0 ms', '教学视角：上限 4 + 支持批处理的 hook + 等待 0 ms')}</text>
-
-      <rect x={phone ? 15 : 20} y={phone ? 88 : 94} width={phone ? 270 : 680} height="76" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
-      <text x={phone ? 29 : 34} y={phone ? 112 : 118} class="rowlabel">batch_queue · {phase >= 1 ? t('after collection', '收集后') : t('before collection', '收集前')}</text>
-      {#if phase < 1}
-        {#each REFERENCE_ENCODER_READY_IDS as id, i}
-          <rect x={(phone ? 29 : 260) + i * 58} y={phone ? 124 : 108} width="46" height="32" rx="5" fill="white" stroke="var(--accent)" />
-          <text x={(phone ? 52 : 283) + i * 58} y={phone ? 145 : 129} text-anchor="middle" class="mono strong">{id}</text>
-        {/each}
-        <text x={phone ? 222 : 480} y={phone ? 145 : 129} class="tag">{t('3 ready now', '现有 3 条')}</text>
-      {:else}
-        <text x={phone ? 150 : 360} y={phone ? 145 : 139} text-anchor="middle" class="tag strong">{t('empty · A, B and C taken', '空了 · A、B、C 已取走')}</text>
+      <text x={phone ? 15 : 20} y="20" class="tag strong">ReferenceEncodeService · {phone ? 'A/B/C' : t('same A/B/C on both paths', '两条路使用相同的 A/B/C')}</text>
+      <text x={phone ? 15 : 20} y="44" class="tag">{phone ? t(`ready A/B/C · D late · wait ${REFERENCE_ENCODER_DEFAULT_WAIT_MS} ms`, `A/B/C 已就绪 · D 晚到 · 等待 ${REFERENCE_ENCODER_DEFAULT_WAIT_MS} ms`) : t(`same ready A/B/C · D arrives late · wait ${REFERENCE_ENCODER_DEFAULT_WAIT_MS} ms · shipped path first`, `A/B/C 已就绪 · D 晚到 · 等待 ${REFERENCE_ENCODER_DEFAULT_WAIT_MS} ms · 先看出厂路径`)}</text>
+      {#if !phone}
+      <rect x="20" y="58" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="36" y="67" class="tag">{t('encode work', '编码工作')}</text>
+      <rect x="140" y="58" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x="156" y="67" class="tag">{t('late D', '晚到的 D')}</text>
       {/if}
-      <text x={phone ? 29 : 590} y={phone ? 145 : 129} class="tag">{phone || phase >= 4 ? '' : t('D is not here yet', 'D 尚未到达')}</text>
-
-      <path d={phone ? 'M150 172 V196' : 'M360 178 V204'} stroke="var(--accent)" stroke-width="2" marker-end="url(#batch-arrow)" opacity={phase >= 1 ? 1 : 0.15} />
-      <text x={phone ? 162 : 374} y={phone ? 188 : 196} class="tag strong">get_nowait() · {phone ? t('no slot wait', '不为空位等待') : t('no empty-slot wait', '不为空位等待')}</text>
-
-      <rect x={phone ? 15 : 20} y={phone ? 204 : 214} width={phone ? 270 : 680} height="90" rx="10" fill={phase >= 1 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--faint)'} stroke-width={phase >= 2 ? 2 : 1} stroke-dasharray={phase >= 1 ? '0' : '4 3'} />
-      <text x={phone ? 29 : 34} y={phone ? 228 : 238} class="rowlabel">{phase >= 2 ? `encode_batch([A, B, C]) · ${t('one call', '一次调用')}` : phase >= 1 ? t('collected [A, B, C] · call not run', '已收集 [A、B、C] · 尚未调用') : t('encode_batch · waiting for collection', 'encode_batch · 等待收集')}</text>
-      {#each Array(REFERENCE_ENCODER_TEACHING_MAX_BATCH) as _, i}
-        {@const filled = phase >= 1 && i < REFERENCE_ENCODER_FIRST_BATCH_COUNT}
-        <rect x={(phone ? 29 : 300) + i * (phone ? 58 : 68)} y={phone ? 241 : 231} width={phone ? 46 : 56} height="38" rx="6" fill={filled ? 'white' : 'var(--bg)'} stroke={filled ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={filled ? '0' : '4 3'} />
-        <text x={(phone ? 52 : 328) + i * (phone ? 58 : 68)} y={phone ? 265 : 255} text-anchor="middle" class="mono strong">{filled ? REFERENCE_ENCODER_READY_IDS[i] : '·'}</text>
+      <text x={phone ? 15 : 20} y={phone ? 64 : 84} class="tag">{t('hook = model encoder implementation · true = accepts a list', 'hook = 模型的编码实现 · true = 能收一组请求')}</text>
+      {#each encoderPanels as panel}
+        {@const base = panel.kind === 'default' ? 0 : 8}
+        {@const local = phase - base}
+        {@const collectedCount = panel.kind === 'default' ? Math.min(REFERENCE_ENCODER_RESULT_COUNT, Math.max(0, Math.floor((local + 1) / 2))) : local >= 1 ? REFERENCE_ENCODER_RESULT_COUNT : 0}
+        {@const resultCount = panel.kind === 'default' ? Math.min(REFERENCE_ENCODER_RESULT_COUNT, Math.max(0, Math.floor(local / 2))) : local >= 3 ? REFERENCE_ENCODER_RESULT_COUNT : 0}
+        {@const emptySlots = REFERENCE_ENCODER_TEACHING_MAX_BATCH - collectedCount}
+        {@const dArrived = panel.kind === 'default' ? local >= 7 : local >= 4}
+        {@const finalPhone = phone && phase === 13}
+        {@const activePhone = panel.kind === 'default' ? phase < 8 : phase >= 8}
+        {#if !phone || (!finalPhone && activePhone)}
+        {#if phone}
+        <g data-encoder-panel={panel.kind} data-encoder-local={local} data-collected-count={collectedCount} data-result-count={resultCount} data-empty-slots={emptySlots} data-d-arrived={dArrived}>
+          <rect x="15" y="72" width="270" height="125" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="87" class="tag strong">{panel.kind === 'default' ? t(`SHIPPED · CAP ${REFERENCE_ENCODER_DEFAULT_MAX_BATCH} · encode_one`, `出厂 · 上限 ${REFERENCE_ENCODER_DEFAULT_MAX_BATCH} · encode_one`) : t(`TEACHING · CAP ${REFERENCE_ENCODER_TEACHING_MAX_BATCH} + hook.can_encode_batch()=true`, `教学 · 上限 ${REFERENCE_ENCODER_TEACHING_MAX_BATCH} + hook.can_encode_batch()=true`)}</text>
+          <text x="28" y="104" class="tag">{panel.kind === 'default' ? `batch_queue = None · ${collectedCount}/${REFERENCE_ENCODER_RESULT_COUNT}` : `batch_queue.get_nowait() · ${collectedCount}/${REFERENCE_ENCODER_RESULT_COUNT}`}</text>
+          {#each REFERENCE_ENCODER_READY_IDS as id, i}
+            {@const result = i < resultCount}
+            <text x="28" y={121 + i * 17} class="tag strong" opacity={result || (panel.kind === 'default' ? local === 2 * i + 1 : local === 2) ? 1 : 0.45}>{encoderCallLabel(panel.kind, id, i)}{result ? ` → ${id}.result` : ''}</text>
+          {/each}
+          <text x="28" y="172" class="tag strong">{resultCount}/{REFERENCE_ENCODER_RESULT_COUNT} {t('results', '份结果')}{panel.kind === 'teaching' ? ` · ${emptySlots} ${t('empty', '格空')}` : ''} · {dArrived ? `${REFERENCE_ENCODER_LATE_ID} → ${panel.kind === 'default' ? t('next encode_one', '下一次 encode_one') : t('next collection', '下一次收集')}` : t('D not here', 'D 未到')}</text>
+        </g>
+        {:else}
+        <g data-encoder-panel={panel.kind} data-encoder-local={local} data-collected-count={collectedCount} data-result-count={resultCount} data-empty-slots={emptySlots} data-d-arrived={dArrived}>
+          <rect x={panel.x} y={panel.y} width="325" height="280" rx="12" fill="var(--bg)" stroke="var(--line)" />
+          <text x={panel.x + 14} y={panel.y + 20} class="rowlabel">{panel.title}</text>
+          <text x={panel.x + 14} y={panel.y + 40} class="tag">{panel.kind === 'default' ? 'batch_queue = None' : 'hook.can_encode_batch() = true'}</text>
+          <text x={panel.x + 16} y={panel.y + 60} class="tag">{panel.kind === 'default' ? t('ready input · direct calls', '就绪输入 · 直接逐条调用') : t('batch_queue · get_nowait()', 'batch_queue · 非阻塞收集')}</text>
+          {#each REFERENCE_ENCODER_READY_IDS as id, i}
+            {@const taken = i < collectedCount}
+            <rect x={panel.x + 16 + i * 70} y={panel.y + 68} width="60" height="28" rx="5" fill={taken ? 'white' : 'var(--accent-soft)'} stroke={taken ? 'var(--faint)' : 'var(--accent)'} stroke-dasharray={taken ? '4 3' : '0'} opacity={taken ? 0.45 : 1} />
+            <text x={panel.x + 46 + i * 70} y={panel.y + 87} text-anchor="middle" class="mono strong" opacity={taken ? 0.45 : 1}>{id}</text>
+          {/each}
+          {#each REFERENCE_ENCODER_READY_IDS as id, i}
+            {@const active = panel.kind === 'default' ? local === 2 * i + 1 : local === 2}
+            {@const result = i < resultCount}
+            <rect x={panel.x + 16} y={panel.y + 106 + i * 38} width="293" height="34" rx="6" fill={active || result ? 'var(--accent-soft)' : 'white'} stroke={active || result ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={result || active ? '0' : '4 3'} opacity={result || active ? 1 : 0.5} />
+            <text x={panel.x + 24} y={panel.y + 128 + i * 38} class="tag strong">{encoderCallLabel(panel.kind, id, i)}</text>
+            <text x={panel.x + 300} y={panel.y + 128 + i * 38} text-anchor="end" class="tag strong">{result ? `${id}.result` : '·'}</text>
+          {/each}
+          <text x={panel.x + 16} y={panel.y + 234} class="tag strong">{resultCount}/{REFERENCE_ENCODER_RESULT_COUNT} {t('results returned', '份结果已返回')}{panel.kind === 'teaching' ? ` · ${emptySlots} ${t('slot empty', '格留空')}` : ''}</text>
+          <rect x={panel.x + 16} y={panel.y + 246} width="293" height="26" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" stroke-dasharray={dArrived ? '0' : '4 3'} opacity={dArrived ? 1 : 0.45} />
+          <text x={panel.x + 162.5} y={panel.y + 264} text-anchor="middle" class="tag">{dArrived ? `${REFERENCE_ENCODER_LATE_ID} ${t('arrives late', '晚到')} · ${panel.kind === 'default' ? t('next encode_one', '下一次 encode_one') : t('next collection', '下一次收集')}` : t('D has not arrived', 'D 尚未到达')}</text>
+        </g>
+        {/if}
+        {:else if finalPhone}
+        {@const compactY = panel.kind === 'default' ? 72 : 145}
+        <g data-encoder-compact={panel.kind}>
+          <rect x="15" y={compactY} width="270" height="65" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y={compactY + 14} class="tag strong">{panel.kind === 'default' ? t(`SHIPPED · CAP ${REFERENCE_ENCODER_DEFAULT_MAX_BATCH}`, `出厂 · 上限 ${REFERENCE_ENCODER_DEFAULT_MAX_BATCH}`) : t(`TEACHING · CAP ${REFERENCE_ENCODER_TEACHING_MAX_BATCH} + HOOK`, `教学 · 上限 ${REFERENCE_ENCODER_TEACHING_MAX_BATCH} + HOOK`)}</text>
+          <text x="28" y={compactY + 29} class="tag">{panel.kind === 'default' ? t(`${REFERENCE_ENCODER_DEFAULT_CALL_COUNT} calls · encode_one`, `${REFERENCE_ENCODER_DEFAULT_CALL_COUNT} 次调用 · encode_one`) : t(`${REFERENCE_ENCODER_TEACHING_CALL_COUNT} call · encode_batch`, `${REFERENCE_ENCODER_TEACHING_CALL_COUNT} 次调用 · encode_batch`)}</text>
+          <text x="28" y={compactY + 44} class="tag strong">{resultCount}/{REFERENCE_ENCODER_RESULT_COUNT} · A.result · B.result · C.result{panel.kind === 'teaching' ? ` · ${REFERENCE_ENCODER_EMPTY_SLOTS} ${t('empty', '格空')}` : ''}</text>
+          <text x="28" y={compactY + 59} class="tag">{REFERENCE_ENCODER_LATE_ID} {t('arrives late', '晚到')} · {panel.kind === 'default' ? t('next encode_one', '下一次 encode_one') : t('next collection', '下一次收集')}</text>
+        </g>
+        {/if}
       {/each}
-      <text x={phone ? 150 : 510} y={phone ? 288 : 278} text-anchor="middle" class="tag">{phase >= 1 ? `${REFERENCE_ENCODER_FIRST_BATCH_COUNT} ${t('taken', '条入批')} · ${REFERENCE_ENCODER_EMPTY_SLOTS} ${t('left empty', '格留空')}` : `0 ${t('taken', '条入批')} · ${REFERENCE_ENCODER_TEACHING_MAX_BATCH} ${t('left empty', '格留空')}`}</text>
-
-      <rect x={phone ? 15 : 20} y={phone ? 316 : 326} width={phone ? 270 : 325} height={phone ? 90 : 52} rx="8" fill={phase >= 3 ? 'var(--bg)' : 'white'} stroke={phase >= 3 ? 'var(--line)' : 'var(--faint)'} stroke-dasharray={phase >= 3 ? '0' : '4 3'} />
-      <text x={phone ? 29 : 34} y={phone ? 340 : 347} class="tag strong">{phase >= 3 ? t('same three results return', '同三条结果逐项返回') : t('results not returned', '结果尚未返回')}</text>
-      <text x={phone ? 29 : 34} y={phone ? 364 : 368} class="tag">{phase >= 3 ? 'A.result · B.result · C.result' : t('waiting for the encode call', '等待 encode 调用')}</text>
-      <text x={phone ? 29 : 34} y={phone ? 390 : 368} class="tag">{phone ? t('cap > 1 alone is not enough', '只调大上限还不够') : ''}</text>
-
-      <rect x={phone ? 15 : 375} y={phone ? 424 : 326} width={phone ? 270 : 325} height={phone ? 90 : 52} rx="8" fill={phase >= 4 ? 'var(--gen-soft)' : 'white'} stroke={phase >= 4 ? 'var(--gen)' : 'var(--faint)'} stroke-dasharray={phase >= 4 ? '0' : '4 3'} />
-      <text x={phone ? 29 : 389} y={phone ? 448 : 347} class="tag strong">{phase >= 4 ? t('D arrives after collection', 'D 在收集结束后才到') : t('D has not arrived', 'D 尚未到达')}</text>
-      <text x={phone ? 29 : 389} y={phone ? 472 : 368} class="tag">{phase >= 4 ? `${REFERENCE_ENCODER_LATE_ID} → ${t('next collection, not this batch', '下一次收集，不进这一批')}` : t('not in this collection', '不在本次收集里')}</text>
-      <text x={phone ? 29 : 389} y={phone ? 498 : 368} class="tag">{phone ? t('hook.can_encode_batch() must also pass', 'hook.can_encode_batch() 也必须通过') : ''}</text>
-
-      <text x={W / 2} y={phone ? 544 : 404} text-anchor="middle" class="tag strong">{phone ? t('Default: one per call · batching needs hook support', '默认一次一条；batch 还需要 hook 支持') : t('Three results need three encode calls with the shipped cap of one; batching also requires hook support.', '出厂上限为 1 时，三条结果要三次 encode；启用 batch 还需要 hook 支持。')}</text>
-      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Ready work only · no retained AR running batch', '这个服务只取现成请求，不保留 AR 的 running batch。') : t('This service drains ready requests; it does not retain an AR running batch.', '这个服务只取现成请求，不保留 AR 的 running batch。')}</text>
+      {#if !phone}
+        <text x={W / 2} y="404" text-anchor="middle" class="tag strong">{REFERENCE_ENCODER_DEFAULT_CALL_COUNT} {t('direct calls', '次直接调用')} vs {REFERENCE_ENCODER_TEACHING_CALL_COUNT} {t('batch call', '次批量调用')} · {REFERENCE_ENCODER_RESULT_COUNT}/{REFERENCE_ENCODER_RESULT_COUNT} {t('results on both paths', '两条路都返回全部结果')}</text>
+      {/if}
+      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Constructed A→B→C order · direct calls may overlap', 'A→B→C 是构造播放顺序 · 直接调用可并行') : t(`A→B→C is constructed play order, not a service serialization guarantee; cap ${REFERENCE_ENCODER_TEACHING_MAX_BATCH} is teaching.`, `A→B→C 是构造播放顺序，不是服务的串行保证；上限 ${REFERENCE_ENCODER_TEACHING_MAX_BATCH} 是教学值。`)}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: cost budgets can defer large requests.', '下一步：成本预算怎样把大请求留给下一批。') : t('Next: a cost budget can leave a large request for the next batch.', '下一步：成本预算怎样把大请求留给下一批。')}</text>
       {:else if step === 3}
       <text x={phone ? 15 : 20} y="20" class="tag strong">SimpleScheduler · max_batch_cost = {phone ? t('second limit', '条数之外的第二个上限') : t('a second limit beside request count', '条数之外的第二个上限')}</text>

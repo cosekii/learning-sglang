@@ -112,51 +112,55 @@ Line numbers refer to <code>origin/main@<wbr>21a6d229c3d2075da5e97848f94e0d2ac8a
 
 Step 3 returns to one-shot work. `ReferenceEncodeService` drains only requests already in its queue, and a larger cap enables batching only when the hook supports it.
 
-## Step 3 · An encoder collects only ready requests
+## Step 3 · Shipped single calls before one optional batch call
 
-> **In one sentence:** With a sufficient cap and a batch-capable hook, A, B and C share one call; D is not queued yet, so this call neither waits for nor includes it.
+> **In one sentence:** Shipped cap one makes three direct `encode_one()` calls, teaching cap four with a capable hook makes one `encode_batch()` call, and both paths return A, B and C before D arrives.
 
 ### What the picture shows
 
-- The shipped defaults are `max_batch_size=1` and `max_batch_wait_ms=0`, so the default service encodes one request at a time. The teaching view raises the cap to four and assumes `hook.can_encode_batch()` is true.
-- Before collection, `batch_queue` contains A, B and C. The orange queue box is the arrival side; the blue box is the actual encoding call.
-- `get_nowait()` takes the three available requests. The queue is then empty, and the zero-delay budget ends collection with the fourth slot unused.
-- The animation drains the queue into the three slots, invokes the single call, returns the three results, then lets D arrive for the next collection.
-- One `encode_batch([A, B, C])` call produces three outcomes, which the service returns to their respective requests. D arrives after collection and belongs to the next one.
-- There is no running batch. Each reference encoding receives its complete result from this call rather than remaining in a scheduling set across AR decode rounds.
+- Both panels start with the same ready A, B and C, zero collection delay and late D. The shipped path plays first. Its cap is one, `batch_queue = None`, and the three rows are direct `encode_one(A)`, `encode_one(B)` and `encode_one(C)` calls. A→B→C is a constructed play order, not a service serialization guarantee; direct calls from separate callers can overlap.
+- The hook is the model's encoder implementation. `hook.can_encode_batch() = true` means that implementation accepts a list of requests. The teaching panel uses the same three rows with cap four, so `batch_queue` collects all three requests with `get_nowait()`. One `encode_batch([A, B, C])` call feeds all three result rows, and one of the four slots remains empty.
+- The default animation shows A's call and result, B's call and result, then C's call and result. D arrives after those three calls. The teaching animation then collects all three, runs one call, returns all three results and lets D arrive after that collection. D therefore misses the completed work on both paths.
+- Both panels end with `3/3 results returned`. The left D goes to the next `encode_one`; the right D goes to the next collection. Neither path retains an AR running batch.
+- On desktop, blue marks encoding work and orange marks late D. Phones use neutral cards without that color legend. A phone shows the changing panel during the sequence, then two compact records with the call counts, all three results and late D on each path.
 
 ### Work through the numbers
 
-Let the teaching cap be $B=4$ and the ready-request count be $N=3$. This batch takes:
+Let the ready-request count be $N=3$ and the shipped cap be $B_0=1$. The shipped path needs:
 
-$$K=\min(B,N)=\min(4,3)=3$$
+$$C_0=N/B_0=3/1=3\text{ direct calls}$$
 
-The unused-slot count is:
+For the teaching cap $B=4$, the collected count and unused-slot count are:
 
-$$E=B-K=4-3=1$$
+$$K=\min(B,N)=\min(4,3)=3,\qquad E=B-K=4-3=1$$
+
+One batch call covers those $K=3$ requests, so $C_1=1$. Both paths return $R=3$ results. D is not part of $N$ because it arrives after the calls on each path.
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $B$ | Request cap for one encoding collection | Teaching construction of four |
-| $N$ | Requests in the queue at collection time | A, B and C |
-| $K$ | Requests encoded by this call | Minimum of cap and ready count |
-| $E$ | Unused positions in this batch | Four slots minus three requests |
-
-With the shipped cap $B_0=1$, three ready requests need three collections and three encode calls. A larger cap is only one requirement; when the hook has no batch support, the service retains its single-request path.
+| $N$ | Ready requests at the start of each path | A, B and C; D has not arrived |
+| $B_0$ | Shipped request cap | Constructor default one |
+| $C_0$ | Direct calls on the shipped path | Three requests divided by one request per call |
+| $B$ | Teaching request cap | Constructed value four |
+| $K$ | Requests collected by the teaching batch | Minimum of four and three |
+| $E$ | Unused teaching batch slots | Four slots minus three requests |
+| $C_1$ | Calls on the teaching path | One `encode_batch()` call |
+| $R$ | Complete results returned on each path | A.result, B.result and C.result |
 
 ### Default path and optional batching
 
-The `ReferenceEncodeService` constructor defaults to a cap of one and zero collection delay. It creates the batch function and `queue.Queue` only when `max_batch_size > 1` and `hook.can_encode_batch()` returns true. Otherwise it retains the original per-request `encode()` path.
+The `ReferenceEncodeService` constructor defaults to a cap of one and zero collection delay. It creates `queue.Queue` and its batch worker only when `max_batch_size > 1` and `hook.can_encode_batch()` returns true. With the shipped cap, `encode_leader()` sees `batch_queue = None` and calls `hook.encode_one(item)` directly. It takes no ordering lock, so separate callers can overlap these direct calls; the slide's A→B→C order only makes the call count readable.
 
 The batch worker blocks on `get()` for its first message. With no work present, this wait does not postpone an existing request to find it companions. After that first message, the code uses `get_nowait()` up to the remaining capacity. Only a positive delay budget can add a deadline wait when the queue is temporarily empty. This step keeps the budget at zero, so only the three ready requests enter.
 
-The compute call returns `list[ArtifactT | BaseException]`. The worker writes each artifact or exception into that request's own `Future`. If the batch hook raises an ordinary exception, `encode_batch()` also falls back to per-item encoding, so one failure need not fail its peers.
+The batch compute call returns `list[ArtifactT | BaseException]`. The worker writes each artifact or exception into that request's own `Future`. If the batch hook raises an ordinary exception, `encode_batch()` falls back to per-item `encode_one()` calls, so one failure need not fail its peers.
 
 ### Boundaries and sources
 
-This step does not claim that a MiniCPM-o model enables reference-encoding batches by default, and four is not a recommendation. It explains the optional mechanism in the current service. Cancellation, hook-level concurrency and operator padding are outside the figure.
+This step does not claim that a MiniCPM-o model enables reference-encoding batches by default, and four is not a recommendation. It compares the shipped direct path with the optional mechanism in the current service. Cancellation, hook-level concurrency and operator padding are outside the figure.
 
 - <code>sglang_omni/scheduling/<wbr>reference_encoder.py:139-196</code>: default cap, zero delay, hook capability check and batch queue/worker creation.
+- <code>sglang_omni/scheduling/<wbr>reference_encoder.py:222-229</code>: direct `hook.encode_one(item)` when no batch queue exists.
 - <code>sglang_omni/scheduling/<wbr>reference_encoder.py:231-290</code>: first-item wait, non-blocking collection, optional remaining-time wait, one batch call and per-request `Future` results.
 - <code>sglang_omni/scheduling/<wbr>reference_encoder.py:317-342</code>: call the batch hook and fall back to per-item encoding after an ordinary exception.
 

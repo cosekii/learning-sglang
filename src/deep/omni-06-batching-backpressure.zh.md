@@ -112,51 +112,55 @@ $F_2=1$ 只说明请求行数不再挡住 C。实际准入还要检查 token/KV 
 
 第 3 步回到一次性工作，看 `ReferenceEncodeService` 怎样只取队列里已经存在的编码请求，以及为什么只调大上限还不足以启用 batch。
 
-## 第 3 步 · encoder 只收集已经就绪的请求
+## 第 3 步 · 先看出厂逐条调用，再看可选的一次批调用
 
-> **一句话：** 上限允许且 hook 支持批处理时，A、B、C 可以一次算完；D 尚未入队，就不会被这次调用等到或带走。
+> **一句话：** 出厂上限 1 需要三次直接 `encode_one()`，教学上限 4 且 hook 支持批处理时只需一次 `encode_batch()`；两条路都在 D 到达前返回 A、B、C 的结果。
 
 ### 图上是什么
 
-- 出厂默认是 `max_batch_size=1`、`max_batch_wait_ms=0`，所以默认服务一次只编码一条。图中为了看见 batch，把上限改成教学值 4，并假定 `hook.can_encode_batch()` 为真。
-- 收集前，`batch_queue` 已有 A、B、C。橙色队列框表示请求的到达侧，蓝色大框表示这一次实际的编码计算。
-- `get_nowait()` 连续取走三条现成请求。队列随后为空，零等待预算让收集立即结束，第四个位置保持空白。
-- 动画先把三条请求从队列取进三个位置，再执行一次调用、返回三份结果，最后让 D 到达并等下一次收集。
-- 一次 `encode_batch([A, B, C])` 产生三份结果，服务再按各自请求返回。D 在收集结束后才到，只能进入下一次收集。
-- 这张图没有 running batch。每条参考编码在这次调用中得到完整结果，不像 AR 请求那样跨很多 decode 轮留在运行集合里。
+- 两幅图从相同的 A、B、C 就绪输入、零收集等待和晚到的 D 开始。先播出厂路径：上限为 1，`batch_queue = None`，三行是直接调用 `encode_one(A)`、`encode_one(B)`、`encode_one(C)`。A→B→C 只是构造的播放顺序，不是服务的串行保证；不同调用方的直接调用可以并行。
+- hook 是模型自己的编码实现。`hook.can_encode_batch() = true` 表示这个实现能接收一组请求。教学面板保留相同的三行，上限为 4，所以 `batch_queue` 用 `get_nowait()` 收走三条请求。一次 `encode_batch([A, B, C])` 给三行分别送回结果，四个位置中有一个留空。
+- 出厂动画依次播放 A 的调用和结果、B 的调用和结果、C 的调用和结果，随后 D 才到。教学动画随后收走三条、执行一次调用、返回三份结果，再让 D 到达。D 因此错过两条路上已经完成的工作。
+- 两幅图末相都是 `3/3 results returned`。左边的 D 进入下一次 `encode_one`，右边的 D 进入下一次收集。两条路都不保留 AR running batch。
+- 桌面图中，蓝色表示编码工作，橙色表示晚到的 D。手机使用不带这套颜色图例的中性卡。播放时只显示正在变化的面板，末相用两张紧凑卡保留调用次数、三份结果和两条路上的晚到 D。
 
 ### 代入图上的数
 
-设教学上限为 $B=4$，已就绪请求数为 $N=3$。本批实际取走：
+设已就绪请求数为 $N=3$，出厂上限为 $B_0=1$。出厂路径需要：
 
-$$K=\min(B,N)=\min(4,3)=3$$
+$$C_0=N/B_0=3/1=3\text{ 次直接调用}$$
 
-剩余空位为：
+教学上限为 $B=4$ 时，实际收集数和剩余空位为：
 
-$$E=B-K=4-3=1$$
+$$K=\min(B,N)=\min(4,3)=3,\qquad E=B-K=4-3=1$$
+
+这 $K=3$ 条请求共用一次批调用，所以 $C_1=1$。两条路都返回 $R=3$ 份结果。D 不属于 $N$，因为它在两条路的调用完成后才到达。
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $B$ | 一次编码收集的请求数上限 | 教学构造的 4 |
-| $N$ | 收集时队列里的请求数 | A、B、C 三条 |
-| $K$ | 本次实际编码的请求数 | 上限与就绪数取较小值 |
-| $E$ | 本批没有使用的位置 | 四格减三条，得到一格 |
-
-若保持出厂上限 $B_0=1$，三条就绪请求需要三次收集和三次 encode 调用，而不是一次三条。调大上限只是必要条件之一；hook 不支持批处理时，服务仍走单条路径。
+| $N$ | 每条路开始时的就绪请求数 | A、B、C；D 尚未到达 |
+| $B_0$ | 出厂请求上限 | 构造函数默认值 1 |
+| $C_0$ | 出厂路径的直接调用数 | 三条请求除以每次一条 |
+| $B$ | 教学请求上限 | 构造的 4 |
+| $K$ | 教学批次实际收集的请求数 | 4 和 3 取较小值 |
+| $E$ | 教学批次没有使用的位置 | 四格减三条，得到一格 |
+| $C_1$ | 教学路径的调用数 | 一次 `encode_batch()` |
+| $R$ | 每条路返回的完整结果数 | A.result、B.result、C.result |
 
 ### 默认路径与可选批处理
 
-`ReferenceEncodeService` 的构造函数把默认上限设为 1、默认等待设为 0。只有 `max_batch_size > 1` 且 `hook.can_encode_batch()` 返回真，才创建批量编码函数和 `queue.Queue`；否则保持原来的逐条 `encode()` 路径。
+`ReferenceEncodeService` 的构造函数把默认上限设为 1、默认等待设为 0。只有 `max_batch_size > 1` 且 `hook.can_encode_batch()` 返回真，才创建 `queue.Queue` 和批量 worker。出厂上限下，`encode_leader()` 看到 `batch_queue = None`，直接调用 `hook.encode_one(item)`。这里不获取顺序锁，不同调用方的直接调用可以并行；图上的 A→B→C 只是为了让调用次数容易读。
 
 批量 worker 先用阻塞 `get()` 取得第一条。首条到来前没有工作，因此这条等待不是「为了凑大批而推迟已有工作」。拿到首条后，代码先按剩余容量做 `get_nowait()`；只有配置了正等待预算，才可能在队列暂时为空时继续等到截止时间。本步保持等待为 0，所以只取现成三条。
 
-计算返回 `list[ArtifactT | BaseException]`。worker 逐项把产物或异常写进该请求自己的 `Future`。批量 hook 抛出普通异常时，`encode_batch()` 还会退回逐条编码，因此一条失败不必拖垮同批其他请求。
+批计算返回 `list[ArtifactT | BaseException]`。worker 逐项把产物或异常写进该请求自己的 `Future`。批量 hook 抛出普通异常时，`encode_batch()` 会退回逐条 `encode_one()`，因此一条失败不必拖垮同批其他请求。
 
 ### 边界与出处
 
-本步不声称某个 MiniCPM-o 模型已默认启用这个参考编码 batch，也不把 4 当成推荐值。它只解释当前服务提供的可选机制。请求取消、底层 hook 的具体并发实现和算子内部怎样 padding 都不在图中。
+本步不声称某个 MiniCPM-o 模型已默认启用这个参考编码 batch，也不把 4 当成推荐值。它只对照出厂直接路径与当前服务提供的可选机制。请求取消、底层 hook 的具体并发实现和算子内部怎样 padding 都不在图中。
 
 - <code>sglang_omni/scheduling/<wbr>reference_encoder.py:139-196</code>：默认上限、零等待、hook 能力检查，以及批量队列和 worker 的创建条件。
+- <code>sglang_omni/scheduling/<wbr>reference_encoder.py:222-229</code>：没有 batch queue 时直接调用 `hook.encode_one(item)`。
 - <code>sglang_omni/scheduling/<wbr>reference_encoder.py:231-290</code>：首条获取、非阻塞收集、可选剩余时间等待、单批计算和逐项写回 `Future`。
 - <code>sglang_omni/scheduling/<wbr>reference_encoder.py:317-342</code>：调用批量 hook，并在普通异常时退回逐条编码。
 

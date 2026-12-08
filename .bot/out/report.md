@@ -11630,3 +11630,19 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：`src/components/voxt/MeetingCaptureModes.svelte`、双语 `src/deep/voxt-meeting-capture-modes.{en,zh}.md`、重生成 `transcript/voxt/meeting-capture-modes.md`、本报告。
 
 **本轮总结（≤5 行）**：lane d 修 **Voxt Ch.12 `meeting-capture-modes` Step 3（＋Step 1 脚注）**：把舞台上一句恒真的 `1 s × 32,000 B/s = 32,000 B` 换成真推导 `16,000 samples/s × 2 B = 32,000 B/s`，并在 32,000 首次出现的 Step 1 加一行点名来源步的脚注，双语 deep／aria／transcript 同步。无「无已推修复」的开放 Voxt P0／P1，故不修 finding、不返工已推批次（Ch.3／Ch.10／Ch.27–42 等保持原样）。build 114 页、transcript 7 步 0 flag、mobile 360/390/430 与中文 Step 1／3 无断裂、readability 0、zh-check 与 deep-check 全过；PNG 未目检，视觉留复审。截图 `/tmp/ls-d-ch12/s1en.png`、`s3en.png`。
+
+## lane k1 · 2026-12-08 04:00 · Omni-95：Ch.6 Step 3 先演出厂 cap 1，再演教学 cap 4
+
+- **选单元与范围**：按复审指定取 **Omni-95（P1 · Ch.6 Step 3）**，开始 HEAD＝`03857fde`，工作树干净。只改本步组件、数字常量、双语 deep、MDX 与生成的本章 transcript；Omni-94、Omni-92／93、Ch.5 Step 7 和其他未审步保持原样。
+- **机制修复**：相同 A/B/C 和相同三行布局先演出厂 `cap 1 + batch_queue = None`：`encode_one(A/B/C)` 三次直接调用分别返回 A/B/C.result。再演教学 `cap 4 + hook.can_encode_batch() = true`：`batch_queue.get_nowait()` 收走三条，一次 `encode_batch([A,B,C])` 给相同三行返回结果，并留一个空位。两条路末相均为 3/3 结果；D 在出厂第三次调用后到、在教学收集后到，分别进入下一次 `encode_one`／下一次收集。
+- **事实边界**：A→B→C 只标为构造播放顺序。pinned `reference_encoder.py:222-229` 的直接路径不获取顺序锁，不同调用方可并行；舞台脚注、双语 deep 和 MDX 都不再声称串行保证。hook 在台上定义为「模型的编码实现」，true 表示「能收一组请求」。空位按相位计算：收集前 4，收集后 1。来源另核 `reference_encoder.py:139-196,231-290,317-342`。
+- **手机与相位**：全步 14 相。出厂依次演 A/B/C 的调用与结果、D 到达；教学随后演收集、一次批调用、三份结果、D 到达和终相。手机一次只演一张卡，保留 `batch_queue = None`、`batch_queue.get_nowait()`、完整 hook 谓词和结果变化，末相用两张紧凑卡保留调用次数、三份结果、空位和晚到 D。桌面完成记录保持蓝色，D 未到时也保留橙色占位，图例始终有对应对象。
+- **复审返工**：独立 reviewer 首轮给 scoped NO-GO，指出串行承诺、手机标题与 loops 重叠、手机缺 queue 字段、hook 无白话、末相图例无对象和中文末相英文 call count。逐项修正后，同一 reviewer 覆盖 **7 组合、98 相位、0 failures**，给 **scoped GO（源码＋DOM，非视觉 verdict）**。
+- **机械门**：`npm run build` **114 页**；`BOOK=omni ONLY=6 npm run transcript` **8 步、0 flags**；`BOOK=omni ONLY=6 npm run mobile` 与 `BOOK=omni ONLY=6 STEP=3 LANG=zh npm run mobile` 均在 360／390／430 px **no layout breaks**；`BOOK=omni node scripts/deep-check.mjs 06` **ok（8 步）**；`BOOK=omni ONLY=6 node scripts/zh-check.mjs` **all clear**；`BOOK=omni ONLY=6 STEP=3 npm run readability` **0 机械问题**；`git diff --check` 通过。`transcript/README.md` 的生成器无关改动已还原。
+- **动画矩阵**：`omni95-audit.mjs` 覆盖英中桌面 direct／previous、双语 360／390／430 direct、双语 390 previous，共 **12 组合 × 14 相＝168 状态，failures=[]**。逐相直接读取 collected／result／empty／D 元数据，并检查 queue、hook、颜色对象、ARIA、SVG 出界、文字重叠、文档横溢和控件纵向预算。最低可见 SVG 字 **10.76 CSS px**；英文 360 控件底边 **778.640625 ≤ 780**，中文 390 为 **792.40625 ≤ 844**。
+- **抽屉矩阵**：`omni95-deep-audit.mjs` 在末相覆盖英中桌面与英中 360／390／430，共 **8 组合，failures=[]**。`aria-expanded=true`、panel open、焦点进入、`.deep-body`／document 横溢 0、KaTeX／table 无裁切，Esc 后焦点回 Deep dive；最低可见 SVG 字 **10.76 CSS px**。
+- **评分卡（作者文本／DOM 自评，非协调 verdict）**：R1 复述「出厂一次算一条，要三次；教学能一组算一次，三条结果都回来，D 晚来没赶上。」R1–R5 **10/10**；R6 有逐相机制证据，但本模型无图像输入，视觉冷读 **unrun**。原十二项非视觉十项 **20/20**，#4／#5 **unrun**，不报 12/12 或视觉 GO。未解决内容洞 **0**、最终 DOM 显示洞 **0**；动画 census 本步 **M**。
+- **截图与地址**：`/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-k279yvss/opencode/omni95/en-desktop-final.png`，同目录另有 `en-desktop-batch-call.png`、`en-phone-third-call.png`、`zh-phone-final.png`、`en-deep-final.png`；章节地址 `http://localhost:4321/learning-sglang/omni/ch/06-batching-backpressure/?step=3`。本模型无法读取图片，未声称目检。审计 JSON 与脚本在同目录 `omni95-audit.json`、`omni95-deep-audit.json`。
+- **未闭环**：未跑真实 SGLang-Omni／GPU、全站回归、辅助技术或主人视觉验收。**Omni-95 保持开放**，下一候选 Omni-96 未动。自起 4321 dev server 已 `astro dev stop`，脚本浏览器均关闭。
+
+**本轮总结（≤5 行）**：lane k1 修 **Omni-95 · Omni Ch.6 Step 3**：先演出厂 cap 1 的三次 `encode_one`，再演教学 cap 4＋hook 的一次 `encode_batch`；相同 A/B/C 都得 3/3 结果，D 在两条路上都晚到。双语 deep、MDX、常量与 transcript 同步，独立 reviewer scoped GO。build 114 页及全部定向硬门通过，168 动画状态＋8 抽屉状态零失败；文本／DOM 自评 R1–R5 10/10、非视觉 20/20，视觉项 unrun。代表图 `…/opencode/omni95/en-desktop-final.png`；finding 留协调复审，dev server 已停。
