@@ -16,8 +16,8 @@
     caption: 'A notice is one card: an icon, a title, short lines, an action and ×. The newest is whole on top; two older cards peek under.',
     captionZh: '通知是一张卡：图标、标题、几行字、处理按钮和 ×。最新的完整在上，下面露出两张旧卡。',
   }, {
-    caption: `The list keeps the newest ${VOXT_NOTIFY_MAX} cards; the stack shows the top ${VOXT_NOTIFY_PEEK + 1}. A card pushed off the stack stays; only a full list drops the oldest.`,
-    captionZh: `列表保留最新 ${VOXT_NOTIFY_MAX} 张，这叠只显示最上面 ${VOXT_NOTIFY_PEEK + 1} 张。被挤下这叠的还在列表里，只有列表满了才丢掉最旧一张。`,
+    caption: `The list keeps the newest ${VOXT_NOTIFY_MAX} cards; these three rows draw its top ${VOXT_NOTIFY_PEEK + 1}. A card pushed off these rows stays; only a full list drops the oldest.`,
+    captionZh: `列表保留最新 ${VOXT_NOTIFY_MAX} 张，这三行画出它最上面的 ${VOXT_NOTIFY_PEEK + 1} 条。被挤出这三行的还在列表里，只有列表满了才丢掉最旧一张。`,
   }, {
     caption: 'Info, success and warning cards are saved and come back after a restart. An error card stays only for its session.',
     captionZh: '信息、成功和警告的卡会保存，重启后还在。出错的卡只留这一次会话。',
@@ -30,8 +30,8 @@
     en: `A notice is one card in the stack at the foot of the sidebar. The card has a severity icon, a title, up to ${VOXT_NOTIFY_SUMMARY_LINES} short summary lines, an action button and a dismiss cross. The newest card is whole on top; up to ${VOXT_NOTIFY_PEEK} older cards show their foot under it.`,
     zh: `通知是侧边栏底部那叠卡里的一张。卡上有一个表示严重程度的图标、一个标题、最多 ${VOXT_NOTIFY_SUMMARY_LINES} 行短说明、一个行动按钮和一个关闭的叉。最新的那张完整地在最上面；下面最多露出 ${VOXT_NOTIFY_PEEK} 张旧卡的底边。`,
   }, {
-    en: `The list keeps the newest 200 notifications, newest first. Its three rows are the sidebar stack: the newest card and two feet, not the whole list. The list starts with 198. #199 and #200 arrive, so it holds 200. A 201st arrives: #201 enters the stack and #198 leaves it for fourth place, but #198 stays in the list, and the list is one over at 201. The trim then cuts its real oldest, #1, and the count drops back to 200. Posting #200 again moves that card back to newest and changes its text instead of adding a second.`,
-    zh: `列表按最新在前保留 200 条通知。图上这三行就是侧边栏那叠卡：最新一张加两张露边的旧卡，不是整个列表。列表一开始有 198 条，#199、#200 来了之后到 200。第 201 条来时，#201 进入这叠卡，#198 掉到第 4 张离开这叠，但仍在列表里，列表这时多了一条到 201。截断再切掉真正的第一张 #1，计数回到 200。再发 #200 会把那张卡移回最新，并换掉它的文字，而不是再加一张。`,
+    en: `The list keeps the newest 200 notifications, newest first. Its three rows are a drawing of the newest three entries, not the whole list. The real sidebar draws the newest entry as one full card and the next two as thin feet, and the popover draws that same stack and then Settings; entries 4 to 200 stay in the list but are not drawn. The list starts with 198. #199 and #200 arrive, so it holds 200. A 201st arrives: #201 enters the three rows and #198 leaves them for fourth place, but #198 stays in the list, and the list is one over at 201. The trim then cuts its real oldest, #1, and the count drops back to 200. Posting #200 again moves that card back to newest and changes its text instead of adding a second.`,
+    zh: `列表按最新在前保留 200 条通知。图上这三行是最新三条的图示，不是整个列表。真正的侧边栏只把最新一条画成整张卡，后两条画成细边，弹层画同一叠卡再加一个「设置」；第 4 到 200 条留在列表里但没画出来。列表一开始有 198 条，#199、#200 来了之后到 200。第 201 条来时，#201 进入这三行，#198 掉到第 4 张离开这三行，但仍在列表里，列表这时多了一条到 201。截断再切掉真正的第一张 #1，计数回到 200。再发 #200 会把那张卡移回最新，并换掉它的文字，而不是再加一张。`,
   }, {
     en: 'Before a restart there are four cards: info, success, warning and error. After the restart the first three are back and the error card is gone, because a notification is saved only when its severity is not error.',
     zh: '重启前有四张卡：信息、成功、警告、出错。重启后前三张回来，出错那张不在，因为只有严重程度不是出错的通知才会被保存。',
@@ -82,8 +82,8 @@
   const sevColor = (s: string) => s === 'error' ? 'var(--eos)' : s === 'warning' ? 'var(--gen)' : s === 'success' ? 'var(--accent)' : 'var(--muted)';
   const sevGlyph = (s: string) => s === 'error' ? '×' : s === 'warning' ? '!' : s === 'success' ? '✓' : 'i';
 
-  // Step 2: one explicit Post sequence; count, the stack's cards and the list's tail derive from it.
-  // The stack shows the newest card whole plus two feet (Step 1), so the window is VOXT_NOTIFY_PEEK + 1.
+  // Step 2: one explicit Post sequence; count, the drawn rows and the list's tail derive from it.
+  // The rows draw the newest three entries (the stack's newest card + two feet, VOXT_NOTIFY_PEEK + 1).
   type S2Event = { phase: number; id: number; title: string };
   const S2_BASE = 198;
   const S2_WINDOW = VOXT_NOTIFY_PEEK + 1;
@@ -200,13 +200,13 @@
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t(`newest whole · ${VOXT_NOTIFY_PEEK} older peek under`, `最新完整 · 下面露 ${VOXT_NOTIFY_PEEK} 张旧卡`)}</text>
       {:else if step === 1}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t(`NEWEST ${VOXT_NOTIFY_MAX} · SAME PROBLEM ONCE`, `最新 ${VOXT_NOTIFY_MAX} 张 · 同一问题只一次`)}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t(`the list keeps ${VOXT_NOTIFY_MAX}; the stack shows ${S2_WINDOW}`, `列表存 ${VOXT_NOTIFY_MAX} 张；这叠显示 ${S2_WINDOW} 张`)}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t(`the list keeps ${VOXT_NOTIFY_MAX}; these rows show its top ${S2_WINDOW}`, `列表存 ${VOXT_NOTIFY_MAX} 张；这三行显示最上面 ${S2_WINDOW} 条`)}</text>
 
         {#if phone}
           <rect x="16" y="64" width="268" height="320" rx="10" fill="var(--panel)" stroke="var(--line)" />
           <text x="30" y="90" class="label">{t('THE LIST · NEWEST FIRST', '列表 · 最新在前')}</text>
           <text x="30" y="110" class="detail">{t('KEPT', '保留')} <tspan fill="var(--fg)">{s2.count}</tspan> <tspan fill="var(--muted)">/ {VOXT_NOTIFY_MAX}</tspan></text>
-          <text x="268" y="110" text-anchor="end" class="detail muted">{t(`STACK · ${S2_WINDOW}`, `这叠 · ${S2_WINDOW}`)}</text>
+          <text x="268" y="110" text-anchor="end" class="detail muted">{t(`TOP ${S2_WINDOW} · DRAWN`, `最上面 ${S2_WINDOW} 条 · 画出`)}</text>
           <line x1="272" y1="118" x2="272" y2="250" stroke="var(--line)" stroke-width="2" />
           {#each s2.window as c, i (c.id)}
             <g animate:flip={{ duration: 360 }} in:fly={{ y: -14, duration: 320 }} out:fade={{ duration: 220 }}>
@@ -234,7 +234,7 @@
           <rect x="40" y="80" width="340" height="420" rx="10" fill="var(--panel)" stroke="var(--line)" />
           <text x="60" y="108" class="boxtitle">{t('THE LIST · NEWEST FIRST', '列表 · 最新在前')}</text>
           <text x="60" y="132" class="detail">{t('KEPT', '保留')} <tspan fill="var(--fg)">{s2.count}</tspan> <tspan fill="var(--muted)">/ {VOXT_NOTIFY_MAX}</tspan></text>
-          <text x="360" y="132" text-anchor="end" class="detail muted">{t(`STACK · ${S2_WINDOW} SHOWN`, `这叠 · 显示 ${S2_WINDOW}`)}</text>
+          <text x="360" y="132" text-anchor="end" class="detail muted">{t(`TOP ${S2_WINDOW} · DRAWN AS ROWS`, `最上面 ${S2_WINDOW} 条 · 画成三行`)}</text>
           <line x1="366" y1="142" x2="366" y2="324" stroke="var(--line)" stroke-width="2" />
           {#each s2.window as c, i (c.id)}
             <g animate:flip={{ duration: 360 }} in:fly={{ y: -14, duration: 320 }} out:fade={{ duration: 220 }}>

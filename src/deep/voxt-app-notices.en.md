@@ -33,20 +33,20 @@ The centre does not keep every notice; Step 2 is the short list it keeps and wha
 
 ## Step 2 · Newest 200, the same problem once
 
-> **In one line:** The list keeps the newest 200 notifications; the three rows are the sidebar stack, only the top of it. A 201st pushes #198 off the stack (it is fourth now, still stored) and cuts the true oldest, #1.
+> **In one line:** The list keeps the newest 200 notifications; the three rows are a drawing of its top three. A 201st pushes #198 off those rows (it is fourth now, still stored) and cuts the true oldest, #1.
 
 - Start at 198. #199 arrives, then #200, so the list holds 200.
 - A 201st, #201, arrives. The list is full: it takes 201 for that step, then the trim cuts its oldest, #1, and it is back to 200.
-- The stack still shows three: #201 enters, and #198 drops to fourth place; it is not deleted.
+- The drawing still shows three: #201 enters, and #198 drops to fourth place; it is not deleted.
 - Posting #200 again moves that card back to newest and replaces its text; no second card.
 
-### The stack, and the list behind it
+### The drawn rows, and the list behind them
 
 `notify.Max = 200` bounds the centre (`Voxt/internal/notify/notify.go:27`). `Post` removes any entry with the same ID, inserts the new one at the front, and when the slice is longer than `Max` keeps only `c.items[:Max]`, the newest-first prefix (`notify.go:121-126`). The entry it deletes is the oldest in the whole list, not the third row drawn on the stage. In the code the insert and the trim happen inside one locked `Post`, so no other reader ever sees 201; the stage splits them into two frames so you can see which operation removes what.
 
-The three rows are the same sidebar stack as Step 1: the newest card whole and the two feet under it (`noticeLayers = 2`). The popover lists the rest. A new card enters the stack and one leaves it, but leaving the stack does not delete anything.
+The three rows are a drawing, not the app's stack: they expand the newest three list entries to full rows so their IDs and order are readable. The app's stack draws only `notices[0]` as a full card and up to `noticeLayers = 2` entries as thin feet under it (`Voxt/shell_notices.go:28-29,49-58`). The popover calls the same `noticeStack` and then adds a Settings row (`Voxt/shell_notices.go:118-133`), so entries 4 to 200 stay in the centre's slice but are never drawn. A new card enters these rows and one leaves them, but leaving them does not delete anything.
 
-The stage plays one explicit sequence: base 198, then `#199` (count 199), then `#200` (count 200), then `#201` (`#198` leaves the stack for fourth place, count 201, one over), then the trim (the oldest `#1` is cut, count 200), then the same `#200` again (it moves back to newest and its card text changes, count still 200). The counter, the stack rows, the cut row and the oldest row at the bottom are all read from that same sequence.
+The stage plays one explicit sequence: base 198, then `#199` (count 199), then `#200` (count 200), then `#201` (`#198` leaves the three rows for fourth place, count 201, one over), then the trim (the oldest `#1` is cut, count 200), then the same `#200` again (it moves back to newest and its card text changes, count still 200). The counter, the three rows, the cut row and the oldest row at the bottom are all read from that same sequence.
 
 ### The numbers on the stage
 
@@ -61,7 +61,7 @@ The stage plays one explicit sequence: base 198, then `#199` (count 199), then `
 
 ### Not on the stage
 
-The stage does not draw all 198 entries; it draws the three stack rows, the old bottom entry, and the counter. The popover that lists the rest is Step 4. The "unread" flag is not drawn, because the rail dot in Step 4 counts notices, not unread ones.
+The stage does not draw all 198 entries; it draws the newest three as full rows, the old bottom entry, and the counter. The popover belongs to Step 4 and is not drawn here; it opens that same stack, not entries 4 to 200. The "unread" flag is not drawn, because the rail dot in Step 4 counts notices, not unread ones.
 
 ### Next
 
