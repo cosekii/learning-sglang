@@ -31,7 +31,7 @@ Zero-to-sglang Part III Chapter 4 §2.1 explains that TP repeatedly combines loc
 
 To locate the communication wait, first see which result every GPU must obtain.
 
-Source: `zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:19-34`.
+Source: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html), `course-material/ch/part3/第4章_横向扩展.md:19-34`.
 
 ## Step 2 · All-reduce gives every GPU the same total
 

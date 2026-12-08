@@ -31,7 +31,7 @@ zero-to-sglang 第 3 部分第 4 章 §2.1 指出，TP 会在层内反复合并�
 
 要找到通信时间花在哪里，先看多张 GPU 要共同得到什么结果。
 
-来源：`zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:19-34`。
+来源：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)，`course-material/ch/part3/第4章_横向扩展.md:19-34`。
 
 ## 第 2 步 · all-reduce 让每卡拿到同一个总和
 

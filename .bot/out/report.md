@@ -1,3 +1,18 @@
+## 2026-12-08 04:40 PST · lane k2 · ML Systems Ch.4 Step 1 双语 deep 补「横向扩展」链接
+
+- **范围与选单**：开始同步到 `origin/tutorials=1953b330`，工作树干净。逐项核对 direction／review 与修复提交后，开放 P0／P1 均已有已推或未提交材料；ML-138 的旧树 dirty 不搬写，ML 35 Step 4 继续避开另一棵树的未提交工作，不跳过它写 Step 5，也不虚构 Ch.36。按 SOUL 的已完成章课程链接规则，取最早仍缺 deep 使用点链接的 **Ch.4 Step 1**。修复 review finding **0**、关闭 finding **0**，分数不变；不改其他步、其他书或 `.bot/memory/`。
+- **最小修改**：`docs/z2s-map.md:35` 把 ML Sys 4 对照到 zero-to-sglang Part III Chapter 4，Step 1 正文也直接用该章 §2.1 解释计算节省与通信成本。章末已有课程链接，但 deep 只有不能点击的来源名。现把英中来源名分别改成「Scaling Out／横向扩展」在线链接，保留 `course-material/ch/part3/第4章_横向扩展.md:19-34`。两个 URL 均返回 HTTP **200**；captions、舞台、动画、数字、MDX、评分和章节导航均未改，transcript 无 diff。
+- **硬门**：`npm run build` **114 页**通过；Ch.4 transcript 连续两次均为 **7 步、0 flags**，SHA-256 均为 `b7240474bcf52c8c7fa189a5304133a0a63c6ce865b612a278b8f2e033b6f37b`；Step 1 readability **0 机械问题**；deep-check **ok（7 steps）**；zh-check **all clear**；英文整章与中文 Step 1 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已还原，未跑全站回归。
+- **drawer 与独立复核**：真实浏览器覆盖英中 × 1440／360／390／430 px，共 **8 个 drawer 状态、`failures=[]`**。每个状态均为 counter `01 / 07`、`aria-expanded=true`、焦点进入、目标链接各一条且可见、正文与页面横溢均为 0，Escape 后焦点回到 Deep dive。证据在 `.bot/out/ml04-deep-link-audit/report.json`。`pstack-reviewer` 因模型配置不存在未运行；general reviewer 核对实际 diff、课程映射与证据后给 **scoped GO、must-fix 0**，未重跑门，不转成协调 verdict。
+- **图像与边界**：代表图 `.bot/out/ml04-deep-link-audit/en-1440.png` 与 `zh-390.png` 已生成；工具返回本模型不支持图像输入，主线程与 reviewer 均未目检，不声称视觉通过。未运行真实 SGLang、NCCL、模型、GPU、benchmark、CI、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与后续**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，未在协调 checkout 运行或写文件。自起 dev server 实际监听 **4853**，将在收尾停止；复看前运行 `npx astro dev --background --port 4853`，打开 `http://localhost:4853/learning-sglang/ml-sys/ch/04-gpu-communication/?step=1`，按 D 展开深入讲解。两个 deep 文件与本报告同批提交 `[k2] Link ML 4 Step 1 deep dive to scaling out`，推 `origin/tutorials`。ML 35 Step 4 仍由另一棵树保留；后续先重读 direction，再取最老合格 ML 项。
+
+**本轮总结（≤5 行）**：lane k2 给 ML Systems Ch.4 Step 1 的双语 deep 补上 zero-to-sglang「横向扩展」链接，保留精确行号；不改七步内容或评分。
+general reviewer scoped GO、must-fix 0；build 114 页、transcript 双跑同 SHA、readability／deep-check／zh-check／定向 mobile 全过，8 个 drawer 状态零失败。
+代表图 `.bot/out/ml04-deep-link-audit/zh-390.png`（本模型未目检），本地 `http://localhost:4853/learning-sglang/ml-sys/ch/04-gpu-communication/?step=1`。
+
+---
+
 ## 2026-12-08 03:56 PST · lane k2 · ML Systems Ch.35 Step 2 P2：手机 count/cell 至少 4 px 间距
 
 - **范围**：Step 3 已推 `a4166df1`，本项是本轮唯一一个单独 P2；retrieval 只占一小部分的比例说明已在 Step 3 的台上脚注、双语 deep 和 MDX 落地，不另做第三个 P2。只改 Step 2 手机布局与本报告，保持 `ready:false`，不改其他步、其他书或 `.bot/memory/`。
