@@ -38,7 +38,7 @@ node 是一台装有 GPU 的电脑，deployment 是服务这个模型的一批 G
 
 第 2 步组成八个 attention 组，每组放四张物理 GPU。
 
-出处：DeepSeek-V3 Technical Report v2 §3.4.1；`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 zero-to-sglang 第 3 部分第 4 章 §6，`course-material/ch/part3/第4章_横向扩展.md`。
+出处：DeepSeek-V3 Technical Report v2 §3.4.1；`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 [zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §6，`course-material/ch/part3/第4章_横向扩展.md`。
 
 ## 第 2 步 · 八个 attention 组，每组四张卡
 
@@ -75,7 +75,7 @@ DP Attention 把不同请求分给不同 attention 组。本书第 27 章第 1�
 
 第 3 步保持每张 GPU 卡的位置不变，把卡里的内容从 attention 分工换成原有 expert 实例。
 
-出处：DeepSeek-V3 Technical Report v2 §3.4.1；`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 zero-to-sglang 第 3 部分第 4 章 §3.1。
+出处：DeepSeek-V3 Technical Report v2 §3.4.1；`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 [zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §3.1。
 
 ## 第 3 步 · 同一批 GPU 改放 expert
 
@@ -272,4 +272,4 @@ prefill 只有一个共享集合：$G=4\times8=32=E$。decode 也只有一个共
 
 本章在这里收尾。让每个布局名字只对应它负责的模型部分，每张物理 GPU 只数一次。
 
-出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 zero-to-sglang 第 3 部分第 4 章 §6；DeepSeek-V3 Technical Report v2 §3.4。
+出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 [zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §6；DeepSeek-V3 Technical Report v2 §3.4。

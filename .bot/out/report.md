@@ -1,3 +1,19 @@
+## 2026-12-08 06:13 PST · lane k2 · ML Systems Ch.31 双语 deep 补「横向扩展」链接
+
+- **范围**：按本轮指定只取 **ML 31**，不做 ML 32，不碰 ML 35 Step 4 或其他书。开始 HEAD＝`origin/tutorials`＝`d4b8e2db`，工作树干净；修复 review finding **0**、关闭 finding **0**，不改 `.bot/memory/`。
+- **最小修改**：MDX 章末已有课程链接。双语 deep 的 Steps 1、2、7 来源名仍是纯文本，现把英中共 6 行来源名分别改成「Scaling Out／横向扩展」在线链接，保留 §6／§3.1、`course-material` 路径、pinned commits 和其他出处。Step 7 背景句保留纯文本，使每个改动步仍只有一条课程链接；Steps 3–6 只引用 DeepSeek，不改。两个 URL 均返回 HTTP **200**；舞台、caption、动画、数字、MDX、评分和章节导航未改，transcript 零 diff。
+- **硬门**：`npm run build` **114 页**通过；Ch.31 transcript 连续两次 SHA-256 均为 `a7d7cde3277cf9b013112becebcf9ff60ab18232d0e37ea3f44f8c1ce4609b67`，目标文件零 diff；全章 readability **7 步、0 机械问题**；deep-check **ok（7 steps）**；zh-check **all clear**；英中全章 mobile 均在 360／390／430 px **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原，未跑全站回归。
+- **链接与 drawer 证据**：真实浏览器覆盖改动的 Steps 1／2／7 × 英中 × 1440／360／390／430 px，共 **24 个 drawer 状态、`failures=[]`**。每节 `linkCount=1`、`linkVisible=true`，§ 小节和 pinned 来源保留，counter、`aria-expanded`、焦点进入、正文／页面／KaTeX／表格横溢及 Escape 焦点返回均通过。证据为 `.bot/out/ml31-deep-link-audit/report.json`。
+- **独立复核**：general reviewer 首轮只发现生成器改写了无关 `transcript/README.md`，判 NO-GO；精确还原后，同一 reviewer 复审最终 diff 为 **scoped GO、剩余 must-fix 0**。两个 URL 均由 reviewer 独立请求并返回 HTTP 200。未重跑会写文件的门，不转成协调 verdict。本轮没有新增术语或机制，分数不变。
+- **图像与边界**：代表图 `.bot/out/ml31-deep-link-audit/en-1440-s1.png` 与 `zh-390-s7.png` 已生成；本模型与 reviewer 均不能读取 PNG，未目检，不声称视觉或实际儿童冷读通过。未运行真实 SGLang、模型、GPU、benchmark、CI、全站回归、辅助技术或主人最终视觉验收。
+- **环境与后续**：沿用本目录实际 `node_modules`，自起 **4855** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4855`，打开 `http://localhost:4855/learning-sglang/ml-sys/ch/31-combined-parallelism/?step=1`，按 D 展开深入讲解。用户点名的 `cdp-cfBO9G` 实时标签是 Inside Voxt，`cdp-nvXgBy` 只有 about:blank，`cdp-79G1Hi` 没有 DevToolsActivePort；三者都不是本轮启动的浏览器，未动其他 lane 进程，`pgrep -P 1` 无结果。两个 deep 文件与本报告同批提交 `[k2] Link ML 31 deep dives to scaling out`，推 `origin/tutorials`。下一轮只补 ML 32。
+
+**本轮总结（≤5 行）**：lane k2 给 ML Systems Ch.31 Steps 1／2／7 的双语 deep 补上「横向扩展」可点链接，保留 § 小节、路径和 pinned 来源；不改七步内容或评分。
+general reviewer 复审 scoped GO、must-fix 0；build 114 页、transcript 双跑同 SHA、readability／deep-check／zh-check／英中 mobile 全过，24 个 drawer 状态零失败。
+代表图 `.bot/out/ml31-deep-link-audit/zh-390-s7.png`（本模型未目检），本地 `http://localhost:4855/learning-sglang/ml-sys/ch/31-combined-parallelism/?step=1`。
+
+---
+
 ## 2026-12-08 06:02 PST · lane k1 · Omni-112 Chapter 6 Step 8：前移响应术语并高亮当前面板
 
 - **范围与选单**：开始 HEAD＝`8b96df45`，工作树干净；上一单元的 Omni-96 已推，按 direction 接 **Omni-112**。只改 Step 8 与 Step 7→8 接缝，保留 Step 3、5、7 和其他已推未审材料，不改其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-112 修复材料**，finding 不自行关闭。

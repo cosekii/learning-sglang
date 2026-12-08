@@ -38,7 +38,7 @@ A node is one computer with GPUs. A deployment is the set of GPUs serving the mo
 
 Step 2 forms the eight attention groups and puts four physical GPUs in each.
 
-Sources: DeepSeek-V3 Technical Report v2 §3.4.1; zero-to-sglang Part III Chapter 4 §6, `course-material/ch/part3/第4章_横向扩展.md`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+Sources: DeepSeek-V3 Technical Report v2 §3.4.1; [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §6, `course-material/ch/part3/第4章_横向扩展.md`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
 
 ## Step 2 · Eight attention groups of four GPUs
 
@@ -75,7 +75,7 @@ DP Attention gives different requests to different attention groups. Ch. 27 Step
 
 Step 3 keeps every GPU card in place and changes their contents from attention roles to original expert instances.
 
-Sources: DeepSeek-V3 Technical Report v2 §3.4.1; zero-to-sglang Part III Chapter 4 §3.1, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+Sources: DeepSeek-V3 Technical Report v2 §3.4.1; [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §3.1, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
 
 ## Step 3 · The same GPUs now hold experts
 
@@ -272,4 +272,4 @@ The selection map comes from zero-to-sglang Part III Chapter 4 §6. It tells the
 
 The chapter closes here. Keep layout names attached to their model parts, and count each physical GPU once.
 
-Sources: zero-to-sglang Part III Chapter 4 §6, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`; DeepSeek-V3 Technical Report v2 §3.4.
+Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §6, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`; DeepSeek-V3 Technical Report v2 §3.4.
