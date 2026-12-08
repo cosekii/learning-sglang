@@ -1,0 +1,49 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: voxt
+slug: app-notices
+---
+import AppNotices from '../../../components/voxt/AppNotices.svelte';
+import { voxtNeighbors } from '../../../voxt/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('voxt-app-notices');
+
+<AppNotices client:load {...voxtNeighbors('app-notices')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This appendix follows the app's notification centre in `Voxt/internal/notify/notify.go`, the cards in `Voxt/shell_notices.go`, their view state in `Voxt/shell_notices_view_state.go`, the controller in `Voxt/shell_notices_controller.go`, and the Settings rail dot in `Voxt/shell_nav.go`.
+
+Step 1 is one card. `noticeCard` draws a severity icon and colour, a title in up to two lines, up to three `Summary` lines or a three-line `Body`, an action label and a × (`shell_notices.go:51-133`); `noticeStack` shows the newest card whole with up to `noticeLayers = 2` older feet under it and a Clear all when there is more than one (`shell_notices.go:14-16, 23-49`). The severities are `info`, `warning`, `error`, `success` (`shell_notices_view_state.go:13-32`).
+
+Step 2 is the short list. `Max = 200` bounds it (`internal/notify/notify.go:34-40`); `Post` replaces a notification with the same ID instead of adding one and sets `Read = false` (`notify.go:100-130`); the shell mirrors it in `noticePosted` (`shell_notices_controller.go:51-59`).
+
+Step 3 is persistence. `Open` reloads the `notifications` document (`notify.go:52-88`); `save` keeps only notifications whose severity is not error (`kept`, `notify.go:66-70, 73-96`), so an error card does not return after a restart.
+
+Step 4 is the dot and clearing. `railItem` shows a dot while `NoticesCount > 0` and opens `noticePopover` (`shell_nav.go:169-197`; `shell_notices.go:116-133`); `dismissNotice` and `clearNotices` remove one or all (`shell_notices_controller.go:66-90`), and Clear all shows when there is more than one card (`shell_notices.go:30-45`). The action labels come from the link (`shell_notices_view_state.go:87-130`) and `cardAction` routes them (`shell_notices_controller.go:194-224`). The history-door card is Ch. 33, downloads and updates Ch. 11, a stopped helper Ch. 30; an answer card belongs to one request (Ch. 19), unlike an app-wide notice.
+
+Constructed: the download card, the four-card restart example, the three-card stack and the settings icon. Real: the card parts and their limits, the 200-entry cap, same-ID replacement, the save filter (errors excluded), the dot condition, and the two ways to clear.
+
+Source revision: `sglang-omni origin/main@7996b9d835`. Exact files and lines are in the deep dive.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+这个附录跟着应用的通知中心走，来源是 `Voxt/internal/notify/notify.go`、`Voxt/shell_notices.go` 里的卡、`Voxt/shell_notices_view_state.go` 的视图状态、`Voxt/shell_notices_controller.go`，以及 `Voxt/shell_nav.go` 里的设置栏圆点。
+
+第 1 步是一张卡。`noticeCard` 画一个严重程度图标和颜色、最多两行的标题、最多三行 `Summary` 或三行 `Body`、一个行动标签和一个 ×（`shell_notices.go:51-133`）；`noticeStack` 把最新的卡完整显示，下面最多 `noticeLayers = 2` 张旧卡的底边，多于一张时有「全部清除」（`shell_notices.go:14-16、23-49`）。严重程度是 `info`、`warning`、`error`、`success`（`shell_notices_view_state.go:13-32`）。
+
+第 2 步是短列表。`Max = 200` 限定它（`internal/notify/notify.go:34-40`）；`Post` 遇到同一个 ID 会替换而不是新增，并把 `Read` 设成 false（`notify.go:100-130`）；shell 在 `noticePosted` 里照做一次（`shell_notices_controller.go:51-59`）。
+
+第 3 步是保存。`Open` 启动时读回 `notifications` 文档（`notify.go:52-88`）；`save` 只留严重程度不是出错的通知（`kept`，`notify.go:66-70、73-96`），所以出错的卡重启后不回来。
+
+第 4 步是圆点和清除。`railItem` 在 `NoticesCount > 0` 时显示一个点并打开 `noticePopover`（`shell_nav.go:169-197`；`shell_notices.go:116-133`）；`dismissNotice` 和 `clearNotices` 移走一张或全部（`shell_notices_controller.go:66-90`），多于一张才有「全部清除」（`shell_notices.go:30-45`）。行动标签来自链接（`shell_notices_view_state.go:87-130`），`cardAction` 各自分流（`shell_notices_controller.go:194-224`）。历史那扇门的卡是第 33 章，下载和更新是第 11 章，helper 停了是第 30 章；答案卡属于某一次请求（第 19 章），和整个应用级别的通知不同。
+
+构造：下载那张卡、四张卡重启的例子、三张卡那一叠和设置图标。真实：卡的部件和行数上限、200 条上限、同 ID 替换、保存过滤（出错不留）、有点的条件，以及两种清法。
+
+来源版本：`sglang-omni origin/main@7996b9d835`。具体文件和行号在深入讲解里。
+
+</details>

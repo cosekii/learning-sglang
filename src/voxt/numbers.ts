@@ -1156,3 +1156,7 @@ export const VOXT_THINK_REQUESTS = 2;
 export const VOXT_THINK_PASTES = 1;
 export const VOXT_THINK_HISTORY = 1;
 export const VOXT_THINK_BUDGETS = [1_024, 4_096, 16_384];
+
+export const VOXT_NOTIFY_MAX = 200;
+export const VOXT_NOTIFY_PEEK = 2;
+export const VOXT_NOTIFY_SUMMARY_LINES = 3;

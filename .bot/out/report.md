@@ -11446,3 +11446,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - 重采证据：`.bot/out/voxt29-shots/` 共 **28 张** = 6 组合（en/zh 桌面、zh-390）×direct/previous ×p0/p1/p3（18 张）＋ 4 张 en/zh 桌面抽屉 ＋ 新增 **6 张双语手机抽屉**（en/zh × 360/390/430，EVAL §6:101,142）。运行输出留存 `.bot/out/voxt29-capture.log`，末行 `ALL CAPTURES PASSED`，每条打印 counter、p0/p1/p3 与抽屉 expanded/panelOpen/focusInPanel。
 - 发布状态纠正（EVAL §0:7、§2:61）：`src/voxt/chapters.ts:43` 的 `menu-bar-icon` 由 `ready: true` 改为 **`ready: false`**，与未尽视觉验收（R6/#4/#5 unrun）和 `transcript/README.md:107` 的 draft 一致；待有图像能力的人工/协调复审完成后再翻回。`npm run build` 仍 **113 页**，该章页面照常产出（`dist/voxt/ch/menu-bar-icon/index.html`）。改标志后 `BOOK=voxt ONLY=29 …` 不再选中它属预期；在 ready 状态时代码未变的各定向门已在 `07b4ee30` 通过（复审亦复跑）。
 - 视觉分仍 **R6/#4/#5 unrun**；本机 `qwen2.5vl:7b` 初检五张只作「无明显碰撞」旁证，不作授权通过。dev server 已 `astro dev stop`。
+
+## lane d · 2026-12-08 02:10 · 新增附录 Ch.42《应用里的通知》app-notices（4 步，draft）
+
+- 选单元：非排除章的开放 Voxt P0/P1 都已有修复（复审独立审计 26 项均如此），故按 SOUL/direction 的「下一章」做实质新内容。新增附录第 42 章 `app-notices`，讲应用内通知中心，`ready:false`（draft）。
+- 内容（4 步，各一步一件新事，均出自动源码）：
+  1. 一张卡的部件：严重程度图标、标题（≤2 行）、说明（≤3 行）、行动按钮、×；最新的完整在上，下面最多露 2 张旧卡。源 `Voxt/shell_notices.go:14-16,23-133`、`shell_notices_view_state.go:13-32`。
+  2. 短列表：最多 200 条、最新的在前；同 ID 再发替换那张卡、不叠加。源 `Voxt/internal/notify/notify.go:34-40,100-130`、`shell_notices_controller.go:51-59`。
+  3. 保存：信息/成功/警告写入 `notifications` 文档并在重启读回；出错的只在会话内、保存前被滤掉。源 `notify.go:48,52-96`。
+  4. 圆点/×/全部清除 + 例子：`NoticesCount>0` 时设置图标有点，点开 `noticePopover`；× 移一张、多于一张有全部清除；例子为首次出现的脚本名（Ch.33）、下载/更新（Ch.11）、helper 停了（Ch.30）；请求自己的结果是答案卡（Ch.19），不是通知。源 `shell_nav.go:169-197`、`shell_notices.go:116-133`、`shell_notices_view_state.go:87-130`、`shell_notices_controller.go:66-90,194-224`。
+- 文件：`src/components/voxt/AppNotices.svelte`、双语 `src/deep/voxt-app-notices.{en,zh}.md`（各 4 节，逐节 `On the stage` 与 `Not on the stage`，写明构造例/来源）、`src/pages/voxt/ch/app-notices.mdx`（双语出处）、`src/voxt/chapters.ts` 新 roster 行（`ready:false`）、`src/voxt/numbers.ts` 加 `VOXT_NOTIFY_MAX=200`／`PEEK=2`／`SUMMARY_LINES=3`、`transcript/voxt/app-notices.md`、README draft 行。
+- 硬门（临时 `ready:true` 跑，跑完恢复 `ready:false`）：`npm run build` **114 页**（新页 `dist/voxt/ch/app-notices/index.html` 产出）；`BOOK=voxt ONLY=42 npm run transcript` **4 步无 flag**；`BOOK=voxt ONLY=42 npm run mobile` 360/390/430 **无布局断裂、无 SVG 出界**；`BOOK=voxt ONLY=42 npm run readability` 4 步 **0 mechanical**；`BOOK=voxt ONLY=42 node scripts/zh-check.mjs` all clear；`BOOK=voxt node scripts/deep-check.mjs 42` ok；自写桌面字体探针 en/zh×4 步×1440：最低 **10.142 CSS px**（en 行动标签）／**11**（zh），全步 ≥10。`transcript/README.md` 的全量再生成旧脏已还原，只手工加本章 draft 行。
+- 文本冷读（transcript only，无图像输入）：每步 R1–R5 **10/10**、非视觉项按现有标准；**R6／#4／#5 unrun**，故不报 12/12；本章 `ready:false`，视觉验收留有图像能力的人工/协调复审。
+- Ch.29 处置：保持 **`ready:false`**，限制照旧记录（R6/#4/#5 unrun；全 4 步双语 360/390/430 抽屉溢出矩阵未做）。撤回上一轮「采集脚本每张图都断言 step/counter/phase」的过头表述：`shot()` 实际只截图、断言在 `waitFor`；不再把它当作矩阵通过的证据。dev server 已 `astro dev stop`。

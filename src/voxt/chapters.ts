@@ -53,6 +53,7 @@ export const voxtChapters: Chapter[] = [
   { part: 'after', slug: 'setup-guide', title: 'The setup guide on the first start', hook: 'Seven steps, each skippable: what a fresh Mac is missing, which step downloads, what makes a try pass, and what closing writes.', titleZh: '第一次启动时的设置引导', hookZh: '七个步骤，每步都能跳过：新 Mac 缺什么、哪一步会下载、试用怎样才算过，关掉又写下什么。', ready: true },
   { part: 'after', slug: 'find-search', title: 'One search box, every match', hook: 'Type a word and every match is marked red; Return jumps to the next one, wrapping around at the ends.', titleZh: '一个搜索框，标出每一处', hookZh: '打一个词，每一处都标成红色；按回车跳到下一处，到头绕回第一处。', ready: true },
   { part: 'after', slug: 'thinking-level', title: 'The thinking level while it works', hook: 'The pill names the thinking level; a one-off pick stops the request and asks again.', titleZh: '整理时换一档思考强度', hookZh: '浮窗写出设置里的思考强度；临时选一档，会停掉这次请求、换个强度重问。', ready: false },
+  { part: 'after', slug: 'app-notices', title: 'The notices inside the app', hook: 'One card at the foot of the sidebar says what happened, how serious it is and a button that fixes it; the Settings dot opens the same stack.', titleZh: '应用里的通知', hookZh: '侧边栏底部一张卡说清出了什么事、有多要紧、一个能处理的按钮；设置上的点打开同一叠卡。', ready: false },
 ];
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');

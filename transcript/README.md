@@ -120,3 +120,4 @@ Read it to check wording and numbers across chapters without opening the compone
 | voxt | 41 | [The thinking level while it works](voxt/thinking-level.md) (draft, pending visual review) | 5 |
 | voxt | 41 | [The thinking level while it works](voxt/thinking-level.md) (draft, pending visual review) | 5 |
 | voxt | 41 | [The thinking level while it works](voxt/thinking-level.md) (draft, pending visual review) | 5 |
+| voxt | 42 | [The notices inside the app](voxt/app-notices.md) (draft, pending visual review) | 4 |
