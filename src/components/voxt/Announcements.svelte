@@ -24,14 +24,14 @@
     caption: "Before the list it reads a small manifest that names the list's revision. The same revision and same app version means no download.",
     captionZh: '读清单前先读一张小清单文件，它写着清单的修订号。修订号和 app 版本都没变，就不下载。',
   }, {
-    caption: 'It drops notes for 1.x and, in English, notes written mostly in Chinese. The note for 2.0.4 becomes one card.',
-    captionZh: '它丢掉 1.x 的说明；英文界面还丢掉几乎全中文的说明。2.0.4 的那条变成一张卡。',
+    caption: 'It drops notes for old Voxt 1 and, in English, mostly-Chinese notes. The note for 2.0.4 becomes one card.',
+    captionZh: '它丢掉旧版 Voxt 1 的说明；英文界面还丢掉几乎全中文的说明。2.0.4 的那条变成一张卡。',
   }, {
     caption: 'It remembers only the version it last showed. The same version reopening shows no second card.',
     captionZh: '它只记住最后显示过的那个版本。同一个版本再打开，不会再弹第二张卡。',
   }, {
-    caption: 'A failed check shows no card and only writes a log line.',
-    captionZh: '检查失败时不弹卡，只写一行日志。',
+    caption: 'A failed check adds no new card and only writes a log line.',
+    captionZh: '检查失败时不添新卡，只写一行日志。',
   }];
 
   const ariaLabels = [{
@@ -50,8 +50,8 @@
     en: 'The card is shown. The announcements document saves revision r7 and the shown version 2.0.4. Reopening the same version shows no second card. A footnote says only the last shown version is kept, so going back to an earlier version can show its card again.',
     zh: '卡片弹出来了。通知文档存下修订号 r7 和已显示的版本 2.0.4。同一个版本再打开，不会再弹第二张卡。页脚说只记最后显示的版本，所以退回更早的版本，那张卡可能再弹一次。',
   }, {
-    en: 'The check fails. No card appears; the log writes one line. The announcements document is unchanged.',
-    zh: '检查失败。不弹卡；日志写一行。通知文档不变。',
+    en: 'The existing card stays. The check fails; no new card is posted; the log writes one line. The announcements document is unchanged.',
+    zh: '原来那张卡还在。检查失败；不添新卡；日志写一行。通知文档不变。',
   }];
 
   let step = $state(0);
@@ -69,7 +69,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [470, 500, 540, 560, 470, 420] : [430, 400, 440, 470, 420, 380])[step]);
+  const H = $derived((phone ? [470, 500, 540, 560, 470, 500] : [430, 400, 440, 470, 420, 460])[step]);
 
   const PHASE_COUNTS = [3, 4, 4, 5, 3, 3];
   const PHASE_MS = 1150;
@@ -103,7 +103,7 @@
     { version: VOXT_ANNOUNCE_RUNNING, kind: 'chinese' },
   ];
   const dropped = (r: { kind: string }) =>
-    (step === 3 && ((r.kind === 'old' && phase >= 1) || (r.kind === 'chinese' && phase >= 2)));
+    (step === 3 && ((r.kind === 'old' && phase >= 1) || (r.kind === 'chinese' && $lang !== 'zh' && phase >= 2)));
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}
@@ -112,7 +112,7 @@
   data-step2-list={step === 2 ? (phase >= 3 ? 'read-again' : phase >= 2 ? 'skipped' : 'none') : 'n/a'}
   data-step3-picked={step === 3 ? (phase >= 3 ? '2.0.4' : 'none') : 'n/a'}
   data-step4-shown={step === 4 ? ['card', 'saved', 'same-no-card'][phase] : 'n/a'}
-  data-step5-failed={step === 5 ? ['card', 'failed', 'log-only'][phase] : 'n/a'}>
+  data-step5-failed={step === 5 ? ['checking', 'failed', 'no-new-card'][phase] : 'n/a'}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)}>
       <defs>
@@ -127,7 +127,7 @@
 
         <rect x={phone ? 14 : 40} y={phone ? 62 : 82} width={phone ? 272 : 300} height="112" rx="9" fill="var(--bg)" stroke="var(--line)" />
         <text x={phone ? 28 : 54} y={phone ? 86 : 106} class="boxtitle">{t('VOXT 2.0.4 · JUST INSTALLED', 'VOXT 2.0.4 · 刚装好')}</text>
-        <text x={phone ? 28 : 54} y={phone ? 112 : 132} class="detail">{t('no release notes inside', 'app 里没有更新说明')}</text>
+        <text x={phone ? 28 : 54} y={phone ? 112 : 132} class="detail">{t('no update notes inside', 'app 里没有更新说明')}</text>
         <text x={phone ? 28 : 54} y={phone ? 140 : 160} class="detail">{t('the cards you already had', '你原本就有的那些卡')}</text>
 
         {#if phase >= 1}
@@ -135,7 +135,7 @@
           <text x={phone ? 28 : 394} y={phone ? 214 : 106} class="boxtitle">{t('SERVER · A SHORT LIST', '服务器 · 一份短清单')}</text>
           {#each noteRows.slice(1, 4) as r, i}
             {@const isRunning = r.kind === 'running'}
-            <text x={phone ? 28 : 394} y={(phone ? 242 : 136) + i * 26} class="mono" fill={(isRunning && phase >= 2) ? 'var(--accent)' : 'var(--ink)'}>
+            <text x={phone ? 28 : 394} y={(phone ? 242 : 136) + i * 26} class="mono" style={(isRunning && phase >= 2) ? 'fill: var(--accent)' : ''}>
               {r.version}{isRunning ? t('  · your version', '  · 你的版本') : ''}
             </text>
           {/each}
@@ -196,7 +196,7 @@
 
         {#if phase >= 2 && phase < 3}
           <rect x={phone ? 14 : 214} y={phone ? 278 : 214} width={phone ? 272 : 292} height="76" rx="9" fill="var(--bg)" stroke="var(--accent)" stroke-dasharray="4 3" />
-          <text x={phone ? 28 : 228} y={phone ? 302 : 240} class="boxtitle" fill="var(--accent)">{t('GET THE LIST · SKIPPED', '读清单 · 跳过')}</text>
+          <text x={phone ? 28 : 228} y={phone ? 302 : 240} class="boxtitle" style="fill: var(--accent)">{t('GET THE LIST · SKIPPED', '读清单 · 跳过')}</text>
           <text x={phone ? 28 : 228} y={phone ? 330 : 268} class="detail">{t('same revision and same version', '修订号和版本都没变')}</text>
         {/if}
 
@@ -220,9 +220,9 @@
           {@const isDropped = dropped(r)}
           {@const isPicked = r.kind === 'running' && phase >= 3}
           <text x={phone ? 28 : 54} y={(phone ? 118 : 138) + i * 30} class="mono"
-            fill={isDropped ? 'var(--eos)' : isPicked ? 'var(--accent)' : 'var(--ink)'}
+            style={isDropped ? 'fill: var(--eos)' : isPicked ? 'fill: var(--accent)' : ''}
             text-decoration={isDropped ? 'line-through' : 'none'}>
-            {r.version}{r.kind === 'old' ? t('  · for 1.x', '  · 1.x 的') : r.kind === 'chinese' ? t('  · mostly Chinese', '  · 几乎全中文') : r.kind === 'running' ? t('  · yours', '  · 你的') : ''}
+            {r.version}{r.kind === 'old' ? t('  · old Voxt 1', '  · 旧 Voxt 1 的') : r.kind === 'chinese' ? t('  · mostly Chinese', '  · 几乎全中文') : r.kind === 'running' ? t('  · yours', '  · 你的') : ''}
           </text>
         {/each}
 
@@ -242,7 +242,7 @@
         <rect x={phone ? 14 : 40} y={phone ? 66 : 82} width={phone ? 272 : 300} height="140" rx="9" fill="var(--bg)" stroke="var(--line)" />
         <text x={phone ? 28 : 54} y={phone ? 90 : 106} class="boxtitle">{t('THE ANNOUNCEMENTS DOCUMENT', '通知文档')}</text>
         <text x={phone ? 28 : 54} y={phone ? 118 : 136} class="mono">revision · {VOXT_ANNOUNCE_REVISION}</text>
-        <text x={phone ? 28 : 54} y={phone ? 144 : 162} class="mono" fill={phase >= 1 ? 'var(--accent)' : 'var(--ink)'}>shownVersion · {phase >= 1 ? VOXT_ANNOUNCE_RUNNING : '—'}</text>
+        <text x={phone ? 28 : 54} y={phone ? 144 : 162} class="mono" style={phase >= 1 ? 'fill: var(--accent)' : ''}>shownVersion · {phase >= 1 ? VOXT_ANNOUNCE_RUNNING : '—'}</text>
         <text x={phone ? 28 : 54} y={phone ? 170 : 188} class="mono">current · 2.0.4</text>
 
         {#if phase <= 1}
@@ -264,7 +264,7 @@
 
       {#if step === 5}
         <text x={W / 2} y={phone ? 24 : 28} text-anchor="middle" class="title">{t('FAILURES STAY QUIET', '失败不出声')}</text>
-        <text x={W / 2} y={phone ? 44 : 50} text-anchor="middle" class="subtitle">{t('a failed check shows no card', '检查失败不弹卡')}</text>
+        <text x={W / 2} y={phone ? 44 : 50} text-anchor="middle" class="subtitle">{t('a failed check adds no new card', '检查失败不添新卡')}</text>
 
         <rect x={phone ? 14 : 40} y={phone ? 66 : 82} width={phone ? 272 : 300} height="120" rx="9" fill="var(--bg)" stroke="var(--line)" />
         <text x={phone ? 28 : 54} y={phone ? 90 : 106} class="boxtitle">{t('THE ANNOUNCEMENTS DOCUMENT', '通知文档')}</text>
@@ -272,21 +272,25 @@
         <text x={phone ? 28 : 54} y={phone ? 144 : 162} class="mono">shownVersion · {VOXT_ANNOUNCE_RUNNING}</text>
         <text x={phone ? 28 : 54} y={phone ? 170 : 188} class="mono">current · 2.0.4</text>
 
+        <rect x={phone ? 14 : 380} y={phone ? 200 : 82} width={phone ? 272 : 300} height="56" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={phone ? 28 : 394} y={phone ? 224 : 106} class="boxtitle">{t('CARD ALREADY SHOWN · 2.0.4', '原来那张卡 · 2.0.4')}</text>
+        <text x={phone ? 28 : 394} y={phone ? 246 : 128} class="detail">{t('it stays after a failed check', '失败之后它还在')}</text>
+
         {#if phase === 0}
-          <rect x={phone ? 14 : 380} y={phone ? 210 : 82} width={phone ? 272 : 300} height="56" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={phone ? 28 : 394} y={phone ? 234 : 106} class="boxtitle">{t('THE CARD · RUNNING', '那张卡 · 正在看')}</text>
-          <text x={phone ? 28 : 394} y={phone ? 256 : 128} class="detail">{t('the check starts', '开始检查')}</text>
+          <rect x={phone ? 14 : 380} y={phone ? 270 : 154} width={phone ? 272 : 300} height={phone ? 116 : 96} rx="9" fill="var(--bg)" stroke="var(--accent)" />
+          <text x={phone ? 28 : 394} y={phone ? 298 : 178} class="boxtitle">{t('NEW CARD · THE CHECK STARTS', '新卡 · 开始检查')}</text>
+          <text x={phone ? 28 : 394} y={phone ? 326 : 202} class="detail">{t('nothing arrives yet', '还没有新卡')}</text>
         {/if}
         {#if phase === 1}
-          <rect x={phone ? 14 : 380} y={phone ? 210 : 82} width={phone ? 272 : 300} height="56" rx="9" fill="var(--bg)" stroke="var(--eos)" />
-          <text x={phone ? 28 : 394} y={phone ? 234 : 106} class="boxtitle">{t('CHECK FAILED', '检查失败')}</text>
-          <text x={phone ? 28 : 394} y={phone ? 256 : 128} class="detail">{t('the server did not answer', '服务器没有回应')}</text>
+          <rect x={phone ? 14 : 380} y={phone ? 270 : 154} width={phone ? 272 : 300} height={phone ? 116 : 96} rx="9" fill="var(--bg)" stroke="var(--eos)" />
+          <text x={phone ? 28 : 394} y={phone ? 298 : 178} class="boxtitle">{t('CHECK FAILED', '检查失败')}</text>
+          <text x={phone ? 28 : 394} y={phone ? 326 : 202} class="detail">{t('the server did not answer', '服务器没有回应')}</text>
         {/if}
         {#if phase >= 2}
-          <rect x={phone ? 14 : 380} y={phone ? 210 : 82} width={phone ? 272 : 300} height="72" rx="9" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="4 3" />
-          <text x={phone ? 28 : 394} y={phone ? 234 : 106} class="boxtitle">{t('NO CARD', '不弹卡')}</text>
-          <text x={phone ? 28 : 394} y={phone ? 256 : 128} class="mono">log · announcements: …</text>
-          <text x={phone ? 28 : 394} y={phone ? 276 : 148} class="detail">{t('the log keeps the line', '日志留一行')}</text>
+          <rect x={phone ? 14 : 380} y={phone ? 270 : 154} width={phone ? 272 : 300} height={phone ? 116 : 96} rx="9" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="4 3" />
+          <text x={phone ? 28 : 394} y={phone ? 298 : 178} class="boxtitle">{t('NO NEW CARD', '不添新卡')}</text>
+          <text x={phone ? 28 : 394} y={phone ? 326 : 202} class="mono">log · announcements: …</text>
+          <text x={phone ? 28 : 394} y={phone ? 352 : 226} class="detail">{t('the log keeps the line; the old card stays', '日志留一行；旧卡还在')}</text>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('full notes also stay in Settings → About → Updates', '完整说明也留在设置 → 关于 → 更新里')}</text>
       {/if}

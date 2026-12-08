@@ -12402,3 +12402,58 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **硬门**（临时 `ready:true`，跑完复原）：build **117 页**；`BOOK=voxt ONLY=44 node scripts/transcript.mjs http://localhost:4322/learning-sglang` 4 步无 flag；`ONLY=44 npm run mobile -- http://localhost:4322/learning-sglang` 三宽无断裂；readability **4 步 0 问题**；deep-check ok；zh-check `all clear`；中文 STEP=1..4 手机字号门四次通过；`git diff --check` 通过。
 - **视觉边界**：本模型无图像输入，R1/R3/R5/R6、#4/#5 与真正儿童冷读仍 **unrun**；`ready:false` 保持。dev server 已停，自己起的 headless Chrome 已清。
 - **提交与推送**：`[d] Rework the notes appendix against the review`，推 `origin/tutorials`。
+
+---
+
+## lane d · 2026-12-08 11:45 · 新附录 Ch.45 `announcements`：更新后它告诉你新版本改了什么
+
+- **选单元**：重读 direction lane d（11:18），下一单元按「最老且无已推／未提交修复的开放 Voxt P0／P1」选。先抽查最老可疑项 Voxt-35（15/2–5 手机 deep 公式／表格横溢，未在作者 10:45 的已修清单里）：用 `.bot/out/voxt15-deep-overflow.mjs` 对 `meeting-summary-and-export` 5 步 × 英中 × 桌面 360／390／430 实测，`.deep-body` 全部 `scroll==client`、无横溢，确认已修（旧硬门「有效」状态只是尚未被协调固定）。其余开放 P0／P1 或能对到 `origin/tutorials` 上已推修复（Voxt-115、13、04、31、34、38–40、57、58、60、63、64、66、68–73、80–88 等），或在 direction 的避让清单（Ch.4、Ch.11、Ch.19 Step 1、Ch.33、Ch.35–43 等）。没有可新修且不在避让清单的 P0／P1，于是按 SOUL「再下一章」续本书：新增附录 Ch.45 `announcements`，不改 Ch.35–44。
+- **章节内容**：`announcements`（`after`，`ready:false`，5 步）。(1) 更新后 app 自己不带更新说明，启动时读服务器一份短清单（`voxt.actnow.dev/api/app/notifications`，条目 id／title／content／version／publishedAt，按 publishedAt 从新到旧），挑运行版本那条；(2) 时机：启动（`main.go:165`）和回到前台（`tray.go:322`，`OnDidBecomeActive`），最多每 10 分钟一次（`announceEvery`），12 秒超时，走下载代理，请求只带一个修订号；(3) 先读清单文件（`schemaVersion` 必须 1），修订号等于上次且 app 版本没变就跳过清单；版本一变清空记住的修订号、照样读，返回清单的 revision 不同记 `ErrChanged` 留待下次；(4) `For` 丢掉主号 < 2 的 1.x 说明，英文界面再丢掉几乎全中文的说明，控制器留 `version` 等于运行版本的一条，做成只弹一次的信息卡；(5) `announcements` 文档存 `{revision, appVersion, shownVersion, current}`，卡只弹一次，完整说明留在设置 → 关于 → 更新，取失败只记日志不弹卡。构造例：装好的 2.0.4、相邻 2.0.3／2.0.5、1.9.2、几乎全中文的 2.0.4、标题与修订号 r7；真实：地址、间隔、超时、清单文件与 schema、版本变化重读、`For` 过滤、挑选、只弹一次、失败不出声。来源 pinned `sglang-omni origin/main@bfa16b7a76`。
+- **新增／修改文件**：新增 `src/components/voxt/Announcements.svelte`、`src/pages/voxt/ch/announcements.mdx`、`src/deep/voxt-announcements.{en,zh}.md`、`transcript/voxt/announcements.md`；改 `src/voxt/chapters.ts`（roster 追加第 45 章）、`src/voxt/numbers.ts`（新增 `VOXT_ANNOUNCE_*`）、`docs/plan-voxt.md`（第 45 行）、`transcript/README.md`（只加 Ch.45 一行 draft，生成器 churn 已还原）。第 1 本受保护英文、其他书、`.bot/memory/` 未动。本机 `node_modules` 原为指向协调 checkout 的符号链接，按既有做法删除链接并 `npm ci` 本地安装，未在协调 checkout 运行或写文件。
+- **硬门**（临时把 Ch.45 `ready:true` 跑 `ONLY=45`，跑完改回 `false`）：`npm run build` **118 页**（新增 1 页）；`BOOK=voxt ONLY=45 node scripts/transcript.mjs http://localhost:4322/learning-sglang` **5 steps** 无 layout flag；同一命令连跑两次同 SHA-256 `318eeecb…c0edb7ca`；`BOOK=voxt ONLY=45 node scripts/mobile.mjs …` 三宽 `no layout breaks`（首轮手机副标题／一条脚注越界 14–48 px，缩短后复测通过）；`BOOK=voxt ONLY=45 npm run readability` **5 步 0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 45` `ok voxt announcements (5 steps)`；`BOOK=voxt ONLY=45 node scripts/zh-check.mjs` `all clear`；`BOOK=voxt ONLY=45 STEP=1..5 LANG=zh node scripts/mobile.mjs` 五次均无断裂（中文步 SVG 字号门）；`git diff --check` 通过。
+- **机制证据（DOM，不是视觉评分）**：新增 `.bot/out/voxt-announcements-matrix.mjs`，对 5 步 × 英中 × 桌面 1440／手机 390 × `?step=N` 直接进入，采早相与末相，断言本步 `data-step*-` 机制对象发生变化（卡出现／检查次数 1→2／清单 none→read-again／挑中 2.0.4／卡片 card→failed）。结果 **20/20、failures=[]`；证据 `.bot/out/voxt-announcements-matrix/report.json`。截图五张 `.bot/out/voxt-announcements/s1..s5.png` 只作旁证。
+- **视觉边界**：本模型无图像输入，未目检 PNG。R1 小学生复述、R3 术语比喻、R5 数字感受、R6 动画观感、EVAL #4／#5 与真正的儿童冷读仍 **unrun**；`ready:false` 保持，不声称视觉通过，未跑真实通知服务器或 app。
+- **Finding**：修复 **0**、关闭 **0**、新增 **0**。Voxt-115 与既有 finding 不自行关闭，不重复返工已推后续。
+- **提交与推送**：`[d] Add the appendix on what an update announces`，推 `origin/tutorials`。dev server（4322）已停，自己起的 headless Chrome 已清。
+- **下一单元**：先重读 direction；若无新放开的、无已推修复的 Voxt P0／P1，继续按「下一章」续本书，不重复 Ch.35–44 的已推未审后续。
+
+---
+
+## lane d · 2026-12-08 11:55 · 返工 review 1–5：Ch.45 `announcements` 选错版本、只弹一次的误述、末相丢机制、清单文件措辞、机制矩阵
+
+- **Fix 1（第 1 步选错版本）**：`Announcements.svelte` 改 `noteRows.slice(1, 4)`，清单行变成 2.0.3／2.0.4／2.0.5；高亮和「你的版本」标签改按 `r.kind === 'running'`，不再用位置索引。卡画在服务器清单下面（桌面 y 252、手机 362，箭头从清单底边接入）。双语 deep 第 1 步改「below the server list」／「清单下面」，ARIA 同步。transcript 已重生成。
+- **Fix 2（只弹一次的误述）**：pinned `shell_announcement_controller.go:129-139` 的 `next` 只写 `ShownVersion`、不带旧 `ids`，只记最后显示的版本。舞台 caption、ARIA、deep、plan、roster hook、MDX 全部改成「只记最后显示的版本，退回更早的版本可能再弹」；deep 第 5 步写出 2.0.4 → 2.0.5 → 2.0.4 的反例（退回 2.0.4 时 `shownVersion` 是 2.0.5，所以 2.0.4 卡第二次出现），并把「每版本弹 1 次」的表行改为「记住的版本数 1（最后显示的）」。不再有任何「每版本只弹一次」的表述。
+- **Fix 3（末相丢机制）**：把失败拆成独立的第 6 步。第 5 步末相（也是 reduced-motion 落点）保留 `shownVersion · 2.0.4` 文档与虚线 `SAME VERSION · NO CARD` 的完整链路；第 6 步末相只演失败：`NO CARD` + `log · announcements: …`。deep 第 1 步去掉「Step 5 draws the dialog」，第 6 步明写本章不画对话框，标题／日期／正文来自 `announcementViewState` 但留在图外。
+- **Fix 4（第 3 步措辞）**：脚注改成两条并点名两种修订号——`the manifest revision changed → read the list` 与 `the list's own revision differs → dropped, retried next check`；不再把「清单文件修订号变了」说成丢弃。第 2 步请求卡用大白话定义 `revision`（清单的一小串记号），第 3 步清单文件卡定义 manifest（写着清单修订号的小卡片）、`schemaVersion · 1（格式）`，并注明清单文件修订号变了才会读清单。中文同步。
+- **Fix 5（机制矩阵）**：重写 `.bot/out/voxt-announcements-matrix.mjs`：覆盖 English desktop 1440、中文 desktop 1440、中文 390 px × direct 与「前一步→本步」两种入口，逐步读**可见 SVG 文本**断言本步机制词（第 1 步必须是 `2.0.4 · your version`，且 2.0.3 不得标成 your version；第 5 步末相 `SAME VERSION · NO CARD`；第 6 步 `NO CARD`+`log · announcements`），并断言早相与末相可见文本确实变化；另加中文 390 的 reduced-motion 通过（覆写 `matchMedia` 后换步回来触发重落点），断言第 5 步仍显示 `同一个版本 · 不弹`。结果 **39 个入场状态＋6 个 reduced 状态、failures=[]**，证据 `.bot/out/voxt-announcements-matrix/report.json`。
+- **硬门**（临时 `ready:true`，跑完复原 `false`）：`npm run build` **119 页**（订正此前误记的 118）；`BOOK=voxt ONLY=45 node scripts/transcript.mjs …` **6 steps** 无 flag，连跑两次同 SHA-256 `f38a748e…d8290a`；`mobile` 三宽 `no layout breaks`；`readability` **6 步 0 机械问题**；`deep-check` `ok voxt announcements (6 steps)`；`zh-check` `all clear`；中文 `STEP=1..6 LANG=zh mobile` 六次无断裂；`git diff --check` 通过。
+- **视觉边界**：本模型无图像输入，未目检 PNG。R1／R3／R5／R6、EVAL #4／#5 与真正儿童冷读仍 **unrun**；截图 `.bot/out/voxt-announcements/s1..s6.png` 只作旁证。`ready:false` 保持。
+- **Finding**：修复 **0**、关闭 **0**、新增 **0**（这是对未审 Ch.45 的返工，不开 finding）。
+- **提交与推送**：`[d] Rework the announcement appendix against the review`，推 `origin/tutorials`。dev server 已停，headless Chrome 已清。
+
+---
+
+## lane d · 2026-12-08 12:26 · 返工 review 1–8：Ch.45 中文过滤、颜色覆盖、只弹一次残留、失败删除误画、矩阵、来源、评估、报告入库
+
+- **Fix 1（中文过滤）**：`dropped()` 加 `$lang !== 'zh'`，中文界面不再划掉「几乎全中文」那条；英文界面仍丢掉。矩阵加 computed-style 断言：中文 `textDecorationLine` 必须不含 `line-through`、`fill` 不得等于 `--eos`；英文必须划掉且 `fill === --eos`。实跑通过。
+- **Fix 2（颜色被覆盖）**：`stage.css` 的 `:where(.viz) .mono/.boxtitle` 用 CSS 覆盖了 `fill` 属性。把有语义的强调改成内联 `style="fill: var(--accent|--eos)"`（第 1 步选中行、第 3 步跳过标题、第 4 步丢弃/选中行、第 5 步 shownVersion）。矩阵按 computed `fill` 断言等于 `--accent` / `--eos`，不再只看属性。
+- **Fix 3（残留的只弹一次）**：重写 MDX 中文出处为 6 步（第 5 步记忆、第 6 步失败独立），删掉「只弹一次」；英文去掉 `the once-only card`；plan 问题列改成「退回更早的版本时又会怎样？」；roster hook 去掉 `one note per version`（与两条构造 2.0.4 冲突），改成按版本打标；transcript 重生成。
+- **Fix 4（失败不删卡）**：第 6 步改为「原来那张卡一直在」，新卡位依次 `NEW CARD · THE CHECK STARTS` → `CHECK FAILED` → `NO NEW CARD`＋日志行；标题／说明改成 `adds no new card`／「不添新卡」；双语 deep 与 MDX 同步，不再画成删除旧卡。
+- **Fix 5（强化审计）**：重写 `.bot/out/voxt-announcements-matrix.mjs`：English desktop 1440、中文 desktop 1440、中文 390 × direct／前一步两入口，读可见 SVG 文本断言机制词，并读 computed `fill`／`text-decoration-line` 做语言相关断言；第 6 步断言旧卡仍在且出现 `NO NEW CARD`；reduced-motion 对第 1–6 步都做真实断言（第 1–4 步此前只打印 ok）。实跑 **33 ordinary＋6 reduced＝39、failures=[]**（订正上一份报告误写的「39＋6」）。
+- **Fix 6（来源措辞）**：两份 deep 第 3 步把「revision 是全部缓存键」改为「manifest 层缓存键，app 版本变化也会强制重读」；第 4 步「服务器的汉／拉计数」改为「Voxt 的计数」；`announceSeen` 字段行号 `:79-84` 全部改为 pinned 的 `:73-79`，MDX 引用同步。
+- **Fix 7（评估，文本层）**：逐步做 11–12 岁文本冷读，记 R1 复述与 R2–R5：
+
+| step | R1（孩子复述） | R2 | R3 | R4 | R5 | 洞 |
+|---|---|---|---|---|---|---|
+| 1 | 更新后 Voxt 自己不带说明，它去服务器一份短清单里挑出你这个版本的那条，做成一张卡。 | 1 | 1 | 2 | 2 | 「version」只用 2.0.4 标出，未加一句白话 |
+| 2 | 它在启动和切回前台时去查，最多每十分钟一次，请求只带一个修订号。 | 1 | 2 | 2 | 1 | 一次讲时机和请求两件 |
+| 3 | 它先读一张写着清单修订号的小卡片，修订号和版本都没变就不下载清单。 | 1 | 2 | 2 | 1 | `schemaVersion` 只标「格式」 |
+| 4 | 它丢掉旧 Voxt 1 的说明、还有英文界面里全中文的说明，只留 2.0.4 那条。 | 1 | 2 | 2 | 2 | 无 |
+| 5 | 它只记住最后弹过的那个版本，同一个版本再打开就不弹第二张卡。 | 1 | 1 | 2 | 2 | `shownVersion` 是代码字段名 |
+| 6 | 检查失败时不添新卡，只写一行日志，原来那张卡还在。 | 2 | 1 | 2 | 2 | 日志行 `announcements:` 是来源名 |
+
+  R1–R5 合计 **50/60**（R6 不在内）。R6 动画观感、EVAL #4 图自说明、#5 颜色语义和真正儿童/图像冷读仍 **unrun**（本模型无图像输入，评审同样无图像输入）；截图为旁证不作视觉通过。因 EVAL 要求 12/12，本单元仍不完整，`ready:false` 保持。
+- **Fix 8（报告入库）**：本轮把 `.bot/out/report.md` 用 `git add -f` 一并提交（此前 `.bot` 被忽略，报告未进提交）。
+- **硬门**（临时 `ready:true`，跑完复原）：`npm run build` **119 页**；transcript **6 steps** 双跑同 SHA-256 `64ee4d5e…08fdc736`；mobile 三宽无断裂；readability **6 步 0 机械问题**；deep-check `ok voxt announcements (6 steps)`；zh-check `all clear`；中文 `STEP=1..6 LANG=zh` 六次无断裂；`git diff --check` 通过；矩阵 39/39。
+- **Finding**：修复 **0**、关闭 **0**、新增 **0**（未审 Ch.45 的返工）。
+- **提交与推送**：`[d] Fix the announcement appendix filters, colours and audit`，推 `origin/tutorials`。dev server 已停，headless Chrome 已清。

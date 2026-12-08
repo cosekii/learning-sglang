@@ -126,7 +126,7 @@
 
 ### 这里不展开
 
-不讲服务器那边汉字对拉丁词的计数在边界附近怎么判，也不讲对话框正文。完整说明和它存在哪留到第 5 步的文档字段讲。
+不讲Voxt 那边汉字对拉丁词的计数在边界附近怎么判，也不讲对话框正文。完整说明和它存在哪留到第 5 步的文档字段讲。
 
 ### 接下来
 
@@ -146,7 +146,7 @@
 
 ### 代码在哪里
 
-文档键是 `announcements`（`Voxt/shell_announcement_controller.go:31`），`announceSeen` 有 `Revision`、`AppVersion`、`ShownVersion` 和 `Current`（`:79-84`）。控制器写 `next := announceSeen{Revision, AppVersion, ShownVersion, Current}`，不带 `IDs`（`:129`）；找到运行版本那条时设 `next.ShownVersion = version`（`:138-139`），并且只在 `seen.ShownVersion != version && !slices.Contains(seen.IDs, n.ID)` 时弹卡（`:139`）。所以写下的文档只记一个已显示版本，不是每个版本。
+文档键是 `announcements`（`Voxt/shell_announcement_controller.go:31`），`announceSeen` 有 `Revision`、`AppVersion`、`ShownVersion` 和 `Current`（`:73-79`）。控制器写 `next := announceSeen{Revision, AppVersion, ShownVersion, Current}`，不带 `IDs`（`:129`）；找到运行版本那条时设 `next.ShownVersion = version`（`:138-139`），并且只在 `seen.ShownVersion != version && !slices.Contains(seen.IDs, n.ID)` 时弹卡（`:139`）。所以写下的文档只记一个已显示版本，不是每个版本。
 
 反例：同一台机器上依次走 2.0.4 → 2.0.5 → 2.0.4。在 2.0.4 之后文档是 `shownVersion 2.0.4`；在 2.0.5 之后同一个字段被写成 `shownVersion 2.0.5`。退回 2.0.4 时 app 版本变了，`requestRevision` 被清空、清单重读；2.0.4 那条这时满足 `seen.ShownVersion != version`（2.0.5 ≠ 2.0.4），id 检查也通过（旧 `ids` 列表是空的，因为 `next` 从不写它），于是 2.0.4 的卡第二次出现。这一步不画这段序列；脚注提醒它存在。
 
@@ -155,7 +155,7 @@
 | 数字 | 值 | 从哪来 |
 | --- | --- | --- |
 | 文档键 | `announcements` | `announceDoc`，`shell_announcement_controller.go:31` |
-| 记住的版本数 | 1（最后显示的） | `ShownVersion` 字段，`:79-84,129,138` |
+| 记住的版本数 | 1（最后显示的） | `ShownVersion` 字段，`:73-79,129,138` |
 | 重开最后显示的版本时的卡数 | 0 | `seen.ShownVersion == version`，`:139` |
 | 退回更早版本后的卡数 | 1（在新版本之后） | 上面的反例，`:129,139` |
 
@@ -169,7 +169,7 @@
 
 ## 第 6 步 · 失败不出声
 
-> **一句话：** 检查失败只写一行日志、不弹卡；通知文档不变。
+> **一句话：** 检查失败只写一行日志、不添新卡；已经弹出的卡还在，通知文档不变。
 
 - 取失败时只记日志，在任何卡投出之前就返回。
 - 本章不画对话框；它的标题、日期和正文来自 `announcementViewState`。
@@ -177,7 +177,7 @@
 
 ### 图上是什么
 
-左边通知文档留着 `修订号 · r7`、`shownVersion · 2.0.4` 和 `current · 2.0.4`。右边先画正在看的卡；接着检查失败；然后画一个虚线 `不弹卡`，带 `log · announcements: …` 和「日志留一行」。末相不画卡。
+左边通知文档留着 `修订号 · r7`、`shownVersion · 2.0.4` 和 `current · 2.0.4`。右边原来那张卡一直画着；新卡位先写 `新卡 · 开始检查`，接着 `检查失败`，然后画一个虚线 `不添新卡`，带 `log · announcements: …` 和「日志留一行；旧卡还在」。末相保留旧卡，不添新卡。
 
 ### 代码在哪里
 
@@ -187,7 +187,7 @@
 
 | 数字 | 值 | 从哪来 |
 | --- | --- | --- |
-| 检查失败时的卡数 | 0 | `:122-125` |
+| 检查失败时新增的卡数 | 0 | `:122-125` |
 | 每次失败的日志行数 | 1 | `log.Printf("announcements: %v", err)`，`:123` |
 | 完整说明留存处 | 2（文档、设置） | `current`，`:129,148` |
 | 本章画的对话框数 | 0（不画） | 构造；视图状态没有在这里渲染 |

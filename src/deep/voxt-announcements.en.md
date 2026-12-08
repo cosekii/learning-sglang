@@ -93,7 +93,7 @@ Two footnotes keep the two different revisions apart: a changed manifest revisio
 
 ### Not expanded in this deep dive
 
-This does not cover HTTP caching headers; the revision string is the whole cache key. It does not draw the `ErrChanged` retry as a separate lap.
+This does not cover HTTP caching headers; the revision string is the manifest-level cache key; a changed app version also forces a read. It does not draw the `ErrChanged` retry as a separate lap.
 
 ### Next
 
@@ -126,7 +126,7 @@ The server list holds five notes: 1.9.2, 2.0.3, 2.0.4, 2.0.5 and a mostly-Chines
 
 ### Not expanded in this deep dive
 
-This does not cover how the server's Han-versus-Latin count decides a note near the boundary, or the dialog body. It leaves out the full announcement text and where it is kept; Step 5 shows the document field.
+This does not cover how Voxt's Han-versus-Latin count decides a note near the boundary, or the dialog body. It leaves out the full announcement text and where it is kept; Step 5 shows the document field.
 
 ### Next
 
@@ -146,7 +146,7 @@ The announcements document lists `revision · r7`, `shownVersion`, and `current 
 
 ### Where the code does it
 
-The document key is `announcements` (`Voxt/shell_announcement_controller.go:31`), and `announceSeen` holds `Revision`, `AppVersion`, `ShownVersion` and `Current` (`:79-84`). The controller writes `next := announceSeen{Revision, AppVersion, ShownVersion, Current}` without `IDs` (`:129`), sets `next.ShownVersion = version` when it finds the running version's note (`:138-139`), and shows the card only when `seen.ShownVersion != version && !slices.Contains(seen.IDs, n.ID)` (`:139`). The written document therefore remembers one shown version, not every version.
+The document key is `announcements` (`Voxt/shell_announcement_controller.go:31`), and `announceSeen` holds `Revision`, `AppVersion`, `ShownVersion` and `Current` (`:73-79`). The controller writes `next := announceSeen{Revision, AppVersion, ShownVersion, Current}` without `IDs` (`:129`), sets `next.ShownVersion = version` when it finds the running version's note (`:138-139`), and shows the card only when `seen.ShownVersion != version && !slices.Contains(seen.IDs, n.ID)` (`:139`). The written document therefore remembers one shown version, not every version.
 
 The counterexample: on one device the user goes 2.0.4 → 2.0.5 → 2.0.4. After 2.0.4 the document holds `shownVersion 2.0.4`; after 2.0.5 it holds `shownVersion 2.0.5` (the same single field is overwritten). Back on 2.0.4 the app version changed, so `requestRevision` is blank and the list is read again; the 2.0.4 note then passes `seen.ShownVersion != version` (2.0.5 ≠ 2.0.4) and the id check (the old `ids` list is empty because `next` never writes it), so the 2.0.4 card appears a second time. The stage does not draw this sequence; the footnote warns about it.
 
@@ -155,7 +155,7 @@ The counterexample: on one device the user goes 2.0.4 → 2.0.5 → 2.0.4. After
 | number | value | where it comes from |
 | --- | --- | --- |
 | document key | `announcements` | `announceDoc`, `shell_announcement_controller.go:31` |
-| versions remembered | 1 (the last shown) | `ShownVersion` field, `:79-84,129,138` |
+| versions remembered | 1 (the last shown) | `ShownVersion` field, `:73-79,129,138` |
 | cards when reopening the last shown version | 0 | `seen.ShownVersion == version`, `:139` |
 | cards returning to an earlier version | 1 (after a newer one) | counterexample above, `:129,139` |
 
@@ -169,7 +169,7 @@ What happens when the check itself fails? Step 6 is the silent failure.
 
 ## Step 6 · Failures stay quiet
 
-> **In one line:** A failed check writes a log line and shows no card; the announcements document is left unchanged.
+> **In one line:** A failed check writes a log line and posts no new card; the already-shown card stays and the announcements document is left unchanged.
 
 - A fetch error is logged and returns before any card is posted.
 - The dialog is not drawn in this chapter; its title, date and body come from `announcementViewState`.
@@ -177,7 +177,7 @@ What happens when the check itself fails? Step 6 is the silent failure.
 
 ### What the stage shows
 
-The announcements document on the left keeps `revision · r7`, `shownVersion · 2.0.4` and `current · 2.0.4`. On the right the running card is drawn first; then the check fails; then a dashed `NO CARD` with `log · announcements: …` and `the log keeps the line`. No card is drawn in the final phase.
+The announcements document on the left keeps `revision · r7`, `shownVersion · 2.0.4` and `current · 2.0.4`. On the right the already-shown card stays through every phase; the new-card slot reads `NEW CARD · THE CHECK STARTS`, then `CHECK FAILED`, then a dashed `NO NEW CARD` with `log · announcements: …` and `the log keeps the line; the old card stays`. The final phase keeps the old card and adds no new one.
 
 ### Where the code does it
 
@@ -187,7 +187,7 @@ The announcements document on the left keeps `revision · r7`, `shownVersion · 
 
 | number | value | where it comes from |
 | --- | --- | --- |
-| cards on a failed check | 0 | `:122-125` |
+| new cards on a failed check | 0 | `:122-125` |
 | log lines per failed check | 1 | `log.Printf("announcements: %v", err)`, `:123` |
 | places the full note is kept | 2 (document, Settings) | `current`, `:129,148` |
 | dialog drawn in this chapter | none | constructed; the view state is not rendered here |
