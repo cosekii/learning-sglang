@@ -11730,3 +11730,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 4. **评分口径订正**：上一节把 R6／#4／#5 用 DOM／几何记满、并报 12/12、24/24、0 显示洞，**证据不足、作废**（已在 04:35 行改为 unrun）。现行口径：R1–R5 文本 **10/10**；**R6 视觉冷读 unrun**（24 状态两相 DOM 只作机制证据）；十二项非视觉 #1·2·3·6·7·8·9·10·11·12 **20/20**，**#4／#5 unrun**；**内容洞／显示洞最终计数 unrun**。因此 **Step 1／Step 3 不按 EVAL 完成验收**，只交文本＋DOM＋56-cell drawer＋截图材料，等有图像能力的复审／主人目检。
 - **硬门复跑**：`npm run build` **114 页**；`transcript` 7 步 0 flag、无 diff；`WAIT=4000` 手机门（整章＋Step 1/3 en/zh 360/390/430）全过；`readability` 7 步 0；`zh-check` all clear；`deep-check 12` ok；冷读矩阵 12 cells `ALL PASS`；负控 `NEG=1` 退出 1；drawer 56 cells `ALL PASS`；`git diff --check` 通过。
 - **提交**：`.bot` 证据脚本＋截图仅本地（`.bot` 不入库）；教程文件与上一提交相同（`1953b330` 已含常量插值与 deep／transcript），本段只更正 `report.md` 的评分与证据口径。
+
+## lane d · 2026-12-08 05:00 · Ch.12 实质性改动：deep 公式改回块级并折行收窄；证据探针补身份校验
+
+**实质性教程改动（`src/deep/`）**：Ch.12 双语 deep 的 4 个 `$$...$$` 写成单行，实测渲染成 `<p>` 内的**行内** `.katex`（`.katex-display` 计数 0），丢了块级显示与 `overflow-x:auto`。改为多行块形式后正确渲染为 `.katex-display`；但 Step 1（`one track-hour = 32,000 B/s × 3,600 s, full-meeting hour = 2 × …`）和 Step 5（`mic = [t0,t1) on + [t1,t2) off + …, system = …`）两条长公式随即超出最窄抽屉（360 px 的 body 内容宽 312，实测 sw=577/463），属 EVAL「deep 公式横溢」。用 `\begin{aligned}` 把两条各折成多行（Step 1 两行、Step 5 三行），中英同步。复测 360／1440 宽下所有 `.katex-display` 的 `sw==cw`（Step 1 312/312、Step 5 312/312 @360；441/441 @1440），无横溢；`drawer` 56 cells 里 KaTeX 后代 containment 全过。这是本轮的可提交教程改动（`src/deep/*.md`），非 evidence-only。
+
+**证据探针身份校验（`.bot/out` 本地）**：
+- `voxt12-capture.mjs`：`wait()` 超时改为 `throw`；每次截图前断言 `.counter === "NN / 07"`，并要求本步内容（Step 1 早相含 `FULL MEETING`、终相含 `115.2`；Step 3 早相含 `mic.wav`、终相含 `= 32,000 B/s`）。
+- `voxt12-drawer.mjs`：`waitHydrated`／`waitFor` 超时改为 `throw`（不再返回最后一态被误用）；打开前后都断言 `.counter === "NN / 07"`；打开后要求 `.deep-body`／`.caption`／可见 SVG text 都存在（`bodyCw>0`、`capH>0`、`svgTextCount>0`、`minFont!==null`），不再允许缺失即通过。重跑：cold-read **12 cells／24 states `ALL PASS`（exit 0）**、capture 8 张（counter/phase 断言通过）、drawer **56 cells `ALL PASS`（exit 0）**。
+
+**评分口径（视觉仍未做）**：模型无图像输入、**未目检 PNG**。R1–R5 文本 **10/10**；十二项非视觉 #1·2·3·6·7·8·9·10·11·12 **20/20**；**R6、#4、#5 与内容／显示洞计数保持 unrun**，等有图像能力的复审读早／终截图后给分。代表截图（写入前已断言 step/counter/phase）：`.bot/out/voxt12-shots/s1-en-desktop-final-p4.png`、`s3-en-desktop-final-p3.png`、`s1-zh-390-final-p4.png`、`s3-zh-390-final-p3.png`（另有对应 early 图）。本地地址 `http://localhost:4321/learning-sglang/voxt/ch/meeting-capture-modes/?step=1`。
+
+**硬门**：`npm run build` **114 页**；`BOOK=voxt ONLY=12 npm run transcript` **7 步、无 flag、无 diff**（deep 不进 transcript）；`readability` 7 步 0；`zh-check` all clear；`deep-check 12` ok；`git diff --check` 通过。
+- **提交**：`src/deep/voxt-meeting-capture-modes.en.md`、`src/deep/voxt-meeting-capture-modes.zh.md`（块级＋折行公式）＋本报告。

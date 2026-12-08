@@ -11,7 +11,12 @@
 
 ### Formula
 
-$$ \text{one track-hour} = 32{,}000\ \text{B/s} \times 3{,}600\ \text{s}, \qquad \text{full-meeting hour} = 2 \times \text{one track-hour} $$
+$$
+\begin{aligned}
+\text{one track-hour} &= 32{,}000\ \text{B/s}\times 3{,}600\ \text{s}\\
+\text{full-meeting hour} &= 2\times\text{one track-hour}
+\end{aligned}
+$$
 
 | Symbol | What it is | Size | From |
 |---|---|---|---|
@@ -67,7 +72,9 @@ Step 3 shows where on disk these sounds land.
 
 ### Formula
 
-$$ \text{WAV bytes}(t) = 44 + 32{,}000 \times t $$
+$$
+\text{WAV bytes}(t) = 44 + 32{,}000 \times t
+$$
 
 | Symbol | What it is | Size | From |
 |---|---|---|---|
@@ -123,7 +130,13 @@ A chosen mode can still change mid-meeting; Step 5 shows what each track does th
 
 ### Formula
 
-$$ \text{mic} = [t_0, t_1)\ \text{on} + [t_1, t_2)\ \text{off} + [t_2, t_3)\ \text{on}, \qquad \text{system} = [t_0, t_3)\ \text{continuous} $$
+$$
+\begin{aligned}
+\text{mic} &= [t_0,t_1)\ \text{on}+[t_1,t_2)\ \text{off}\\
+&\quad +[t_2,t_3)\ \text{on}\\
+\text{system} &= [t_0,t_3)\ \text{continuous}
+\end{aligned}
+$$
 
 | Symbol | What it is | From |
 |---|---|---|
@@ -153,7 +166,9 @@ Whether the written WAVs stay, and for how long, is Step 6.
 
 ### Formula
 
-$$ \text{AudioUntil} = t_{\text{end}} + 7 \times 24\ \text{h} $$
+$$
+\text{AudioUntil} = t_{\text{end}} + 7 \times 24\ \text{h}
+$$
 
 | Symbol | What it is | Size | From |
 |---|---|---|---|

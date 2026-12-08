@@ -11,7 +11,12 @@
 
 ### 公式
 
-$$ \text{一条音轨一小时} = 32{,}000\ \text{B/s} \times 3{,}600\ \text{s}, \qquad \text{完整会议一小时} = 2 \times \text{一条音轨一小时} $$
+$$
+\begin{aligned}
+\text{一条音轨一小时} &= 32{,}000\ \text{B/s}\times 3{,}600\ \text{s}\\
+\text{完整会议一小时} &= 2\times\text{一条音轨一小时}
+\end{aligned}
+$$
 
 | 符号 | 是什么 | 大小 | 从哪来 |
 |---|---|---|---|
@@ -67,7 +72,9 @@ $$ \text{一条音轨一小时} = 32{,}000\ \text{B/s} \times 3{,}600\ \text{s},
 
 ### 公式
 
-$$ \text{WAV 字节}(t) = 44 + 32{,}000 \times t $$
+$$
+\text{WAV 字节}(t) = 44 + 32{,}000 \times t
+$$
 
 | 符号 | 是什么 | 大小 | 从哪来 |
 |---|---|---|---|
@@ -123,7 +130,13 @@ $$ \text{WAV 字节}(t) = 44 + 32{,}000 \times t $$
 
 ### 公式
 
-$$ \text{mic} = [t_0, t_1)\ \text{录} + [t_1, t_2)\ \text{停} + [t_2, t_3)\ \text{录}, \qquad \text{system} = [t_0, t_3)\ \text{连续} $$
+$$
+\begin{aligned}
+\text{mic} &= [t_0,t_1)\ \text{录}+[t_1,t_2)\ \text{停}\\
+&\quad +[t_2,t_3)\ \text{录}\\
+\text{system} &= [t_0,t_3)\ \text{连续}
+\end{aligned}
+$$
 
 | 符号 | 是什么 | 大小 | 从哪来 |
 |---|---|---|---|
@@ -153,7 +166,9 @@ $$ \text{mic} = [t_0, t_1)\ \text{录} + [t_1, t_2)\ \text{停} + [t_2, t_3)\ \t
 
 ### 公式
 
-$$ \text{AudioUntil} = t_{\text{end}} + 7 \times 24\ \text{h} $$
+$$
+\text{AudioUntil} = t_{\text{end}} + 7 \times 24\ \text{h}
+$$
 
 | 符号 | 是什么 | 大小 | 从哪来 |
 |---|---|---|---|
