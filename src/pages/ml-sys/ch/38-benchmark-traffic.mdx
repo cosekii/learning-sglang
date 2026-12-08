@@ -21,6 +21,8 @@ Step 3 follows `python/sglang/benchmark/serving.py:1097-1119,1603-1643,2495-2499
 
 Step 4 follows `python/sglang/benchmark/serving.py:95,111,1097-1119,1448-1452,1634`. Trace targets remain absolute even when semaphore waiting delays actual execution. The source retains the input timestamp and a client-side `start_time`, but it does not export `planned_arrival`, `actual_send` or `dispatch_lateness`. This chapter therefore uses constructed client timestamps: A is 20 ms late, B is on time, C is 60 ms late, and D is on time. They demonstrate instrumentation to add, not output from an SGLang run.
 
+Step 5 follows `python/sglang/benchmark/serving.py:1162-1201,1275-1308,1570-1689,1718`. Only successful outputs enter TTFT, TPOT, ITL and E2E samples. A failed request contributes zero output tokens but no latency value; it is not converted to zero, null or infinity. Throughput divides successful work by total wall time. In the constructed run, B fails at 1,100 ms, A, C and D supply latencies 320, 1,360 and 1,800 ms, and request throughput is `3 / 1.8 = 1.67 requests/s`.
+
 The implementation references are pinned to `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`, `python/sglang/benchmark/serving.py`. This chapter does not compare server speed across unlike client rules.
 
 </details>
@@ -35,6 +37,8 @@ The implementation references are pinned to `sgl-project/sglang@09cd93015a328781
 第 3 步依据 `python/sglang/benchmark/serving.py:1097-1119,1603-1643,2495-2499`。`--use-trace-timestamps` 先排序记录，再从同一个回放起点计算每个目标时刻。构造时间戳为 0、500、1,000、1,500 ms，slowdown factor 为 1。目标时刻已过就立即产出请求，不把延迟累计到后续目标。请求任务仍并发执行。这条路径使用绝对 trace 时刻，不是 `--request-rate` 的指数到达间隔。
 
 第 4 步依据 `python/sglang/benchmark/serving.py:95,111,1097-1119,1448-1452,1634`。即使 semaphore 等待推迟实际执行，trace 目标仍保持绝对时刻。源码保留输入时间戳和客户端 `start_time`，但不导出 `planned_arrival`、`actual_send` 或 `dispatch_lateness`。因此本步使用构造的客户端时间戳：A 晚 20 ms，B 准时，C 晚 60 ms，D 准时。这些数字演示需要补记的仪表字段，不是 SGLang 运行输出。
+
+第 5 步依据 `python/sglang/benchmark/serving.py:1162-1201,1275-1308,1570-1689,1718`。只有成功输出进入 TTFT、TPOT、ITL 和 E2E 样本。失败请求贡献 0 个输出 token，但没有延迟值，不会被改写为 0、null 或 infinity。吞吐量用成功完成量除以整段墙钟时间。构造运行中，B 在 1,100 ms 失败，A、C、D 提供 320、1,360、1,800 ms 的延迟，请求吞吐量为 `3 / 1.8 = 1.67 requests/s`。
 
 实现出处固定为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `python/sglang/benchmark/serving.py`。本章不把不同客户端规则得到的结果直接归因于服务器速度。
 

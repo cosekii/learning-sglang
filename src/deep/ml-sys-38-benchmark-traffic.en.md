@@ -147,3 +147,41 @@ The pinned file does not export `planned_arrival`, `actual_send` or `dispatch_la
 ### Next
 
 The next step adds a failed request. It shows which records enter latency statistics and which still consume benchmark wall time.
+
+## Step 5 · Failures and metric denominators
+
+> **In one line:** B’s failure supplies no latency sample, but the benchmark’s full 1,800 ms still belongs in the throughput denominator.
+
+### On the stage
+
+- A starts at 20 ms and succeeds with E2E 320 ms. B starts at 500 ms and fails at 1,100 ms, so its E2E cell says `no sample`.
+- C succeeds with E2E 1,360 ms, and D succeeds with E2E 1,800 ms. The outcome line reports 3/4 succeeded and one failed.
+- The successful E2E list is `[320, 1360, 1800] ms`; B is not converted to 0, null or infinity. The median is 1,360 ms.
+- Throughput uses all 1,800 ms of wall time: 3 successful requests ÷ 1.8 s = 1.67 requests/s.
+
+### Formula
+
+$$\mathrm{throughput}=\frac{N_{\mathrm{success}}}{t_{\mathrm{wall}}}$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $N_{\mathrm{success}}$ | The number of successful requests, 3 here | The outcome line |
+| $t_{\mathrm{wall}}$ | Total benchmark wall time, 1.8 s here | The full constructed run, including the failed request’s elapsed time |
+| $\mathrm{throughput}$ | Successful requests per second | The blue result card |
+
+### The numbers on the stage
+
+- The successful list contains three values, so its middle value is $1360\ \mathrm{ms}$.
+- $t_{\mathrm{wall}}=1800\ \mathrm{ms}=1.8\ \mathrm{s}$.
+- $\mathrm{throughput}=3÷1.8=1.666\ldots\approx1.67\ \mathrm{requests/s}$.
+- B’s failure adds no numerator and no latency sample. It does not reset or shorten the wall clock.
+
+### Implementation boundary
+
+Pinned `serving.py:1162-1201` adds latency values only for `output.success`. Failed outputs append zero output lengths but no E2E value. `serving.py:1275-1281` divides successful work by `dur_s`; `serving.py:1570-1689` measures that duration across request generation and completion. `serving.py:1718` prints the successful count.
+
+The constructed median uses the three successful values shown on the slide. It does not demonstrate the all-failed case, empty-sample behavior or a production SLO.
+
+### Next
+
+The final step hands a reviewer the client rule, request records and metric denominators together, so the result cannot be read as server speed alone.

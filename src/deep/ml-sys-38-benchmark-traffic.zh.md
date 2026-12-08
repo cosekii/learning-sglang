@@ -147,3 +147,41 @@ $$\mathrm{lateness}_i=t_{\mathrm{actual},i}-t_{\mathrm{planned},i}$$
 ### 接下来
 
 下一步加入一个失败请求，分清哪些记录进入延迟统计，哪些仍占据 benchmark 的墙钟时间。
+
+## 第 5 步 · 失败与指标分母
+
+> **一句话：** B 失败不提供延迟样本，但 benchmark 的完整 1,800 ms 仍要放进吞吐量分母。
+
+### 图上是什么
+
+- A 在 20 ms 启动并成功，E2E 为 320 ms。B 在 500 ms 启动、1,100 ms 失败，所以 E2E 格写「无样本」。
+- C 成功，E2E 为 1,360 ms；D 成功，E2E 为 1,800 ms。结果行显示 3/4 成功、1 个失败。
+- 成功请求的 E2E 列表是 `[320, 1360, 1800] ms`；B 不会被改写成 0、null 或 infinity。中位数是 1,360 ms。
+- 吞吐量使用完整的 1,800 ms 墙钟时间：3 个成功请求 ÷ 1.8 s = 1.67 requests/s。
+
+### 公式
+
+$$\mathrm{throughput}=\frac{N_{\mathrm{success}}}{t_{\mathrm{wall}}}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $N_{\mathrm{success}}$ | 成功请求数，这里为 3 | 结果行 |
+| $t_{\mathrm{wall}}$ | benchmark 的总墙钟时间，这里为 1.8 s | 整段构造运行，包含失败请求经过的时间 |
+| $\mathrm{throughput}$ | 每秒成功完成的请求数 | 蓝色结果卡 |
+
+### 代入图上的数
+
+- 成功列表有 3 个值，中间值是 $1360\ \mathrm{ms}$。
+- $t_{\mathrm{wall}}=1800\ \mathrm{ms}=1.8\ \mathrm{s}$。
+- $\mathrm{throughput}=3÷1.8=1.666\ldots\approx1.67\ \mathrm{requests/s}$。
+- B 的失败不增加分子，也不提供延迟样本；墙钟不会因此重置或缩短。
+
+### 实现边界
+
+固定版 `serving.py:1162-1201` 只在 `output.success` 时加入延迟值。失败输出追加 0 的输出长度，但不追加 E2E。`serving.py:1275-1281` 用成功完成量除以 `dur_s`；`serving.py:1570-1689` 测量请求生成与完成的整段时长。`serving.py:1718` 打印成功数。
+
+构造中位数只使用本页的三个成功值。本步不演示全部失败、空样本行为或生产 SLO。
+
+### 接下来
+
+最后一步把客户端规则、请求记录和指标分母一起交给 reviewer，避免把结果只读成服务器速度。
