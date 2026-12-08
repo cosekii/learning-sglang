@@ -222,7 +222,7 @@ dynamo-run in=none out=sglang --model-path <model> \
 
 Where does the HTTP input appear while all eight workers start? The next step combines local readiness checks with log-based debugging.
 
-Sources: `Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:97-106`; <code>lib/llm/<wbr>src/<wbr>engines/<wbr>sglang/<wbr>worker.rs:283-343</code> and <code>lib/llm/<wbr>src/<wbr>engines/<wbr>sglang/<wbr>sglang_inc.py:79-89</code> at `ai-dynamo/dynamo@670661f6`; `zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:19-34`.
+Sources: `Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:97-106`; <code>lib/llm/<wbr>src/<wbr>engines/<wbr>sglang/<wbr>worker.rs:283-343</code> and <code>lib/llm/<wbr>src/<wbr>engines/<wbr>sglang/<wbr>sglang_inc.py:79-89</code> at `ai-dynamo/dynamo@670661f6`; [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html), `course-material/ch/part3/第4章_横向扩展.md:19-34`.
 
 ## Step 6 · Preflight checks and local readiness
 
