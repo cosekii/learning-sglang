@@ -14,19 +14,20 @@
 ### Formula
 
 $$
-\begin{aligned}
-\text{model bytes} &= \sum_{f \in \text{files}} \text{size}(f),\\
-\text{ratio} &= \frac{\text{model bytes}}{\text{app bytes}}
-\end{aligned}
+\text{model bytes} = \sum_{f \in \text{files}} \text{size}(f)
+$$
+
+$$
+\text{ratio} = \frac{\text{model bytes}}{\text{app bytes}}
 $$
 
 <div style="overflow-x:auto">
 
-| Symbol | What it is | Size | Where it comes from |
+| Symbol | What it is | Size | Source |
 |---|---|---|---|
 | $f$ | one file of the default speech model | 9 files | `catalog.go:204-214` |
 | $\text{size}(f)$ | that file's size | bytes | the catalogue's `File.Size` |
-| model bytes | all nine files together | 2,467,856,503 B | this step's sum |
+| model bytes | all nine files together | 2.47 GB | this step's sum |
 | app bytes | the documented 0.1.0-beta.1 app | 280 MB | `docs/release.md` |
 | ratio | the model against the app | 8.8 | this step |
 
@@ -69,10 +70,11 @@ Step 2 looks at what exactly is stored: one pinned commit and a file list with h
 
 $$
 \begin{aligned}
-\text{snapshot} = \operatorname{join}(&\$HUB,\\
-&\texttt{models--}\langle owner\rangle\\
+&\text{snapshot} =\\
+&\operatorname{join}(\$HUB,\\
+&\quad\texttt{models--}\langle owner\rangle\\
 &\quad\texttt{--}\langle name\rangle,\\
-&\texttt{snapshots},\ \langle commit\rangle)
+&\quad\texttt{snapshots},\ \langle commit\rangle)
 \end{aligned}
 $$
 
@@ -137,22 +139,23 @@ Step 3 follows one download: what it carries, when it can stop, and what it chec
 ### Formula
 
 $$
-\begin{aligned}
-\text{job bytes} &= \sum_{m \in \text{job}} \sum_{f \in m} \text{size}(f),\\
-\text{VAD share} &= \frac{\text{VAD bytes}}{\text{job bytes}} \times 100\%
-\end{aligned}
+\text{job bytes} = \sum_{m \in \text{job}} \sum_{f \in m} \text{size}(f)
+$$
+
+$$
+\text{VAD share} = \frac{\text{VAD bytes}}{\text{job bytes}} \times 100\%
 $$
 
 <div style="overflow-x:auto">
 
-| Symbol | What it is | Size | Where it comes from |
+| Symbol | What it is | Size | Source |
 |---|---|---|---|
 | job (fresh install) | the model plus the models it needs | 2 models | `manager.go:269-281` |
 | $m$ | one model in the job | — | the catalogue |
 | $f$ | one file of $m$ | — | the catalogue |
 | $\text{size}(f)$ | that file's byte count | bytes | the catalogue's `File.Size` |
-| VAD bytes | Silero VAD's two files | 1,238,323 B | `catalog.go:352-354` |
-| job bytes | everything this fresh-install job fetches | 2,469,094,826 B | this step |
+| VAD bytes | Silero VAD's two files | 1.24 MB | `catalog.go:352-354` |
+| job bytes | everything this fresh-install job fetches | 2.47 GB | this step |
 | VAD share | VAD bytes divided by job bytes, times 100 | 0.050% | this step's arithmetic |
 
 </div>
@@ -202,7 +205,17 @@ Step 4 turns from the files to the process that reads them.
 
 ### Formula
 
-$$ t_{\text{stop request}} = t_{\text{last use}} + T_{\text{idle}} \quad (T_{\text{idle}} \ge 0), \qquad T_{\text{idle}} < 0 \Rightarrow \text{no idle stop} $$
+$$
+t_{\text{stop request}} = t_{\text{last use}} + T_{\text{idle}}
+$$
+
+$$
+\text{if } T_{\text{idle}} \ge 0
+$$
+
+$$
+T_{\text{idle}} < 0 \Rightarrow \text{no idle stop}
+$$
 
 | Symbol | What it is | Size |
 |---|---|---|
@@ -224,8 +237,8 @@ Sources: <code>server.go:<wbr>60-64</code>, <code>215-229</code>; <code>settings
 
 The stage's warning line shows the per-attempt readiness timeout and the error after the last attempt.
 
-$$ \text{one start attempt not ready in } 180\ \text{s} \Rightarrow \text{that process is killed} $$
-$$ \text{no attempt becomes ready} \Rightarrow \text{the request errors} $$
+$$ \text{not ready in } 180\ \text{s} \Rightarrow \text{process killed} $$
+$$ \text{no attempt ready} \Rightarrow \text{request errors} $$
 
 | Rule | What it is | Where it comes from |
 |---|---|---|
@@ -267,10 +280,11 @@ The public startup, readiness and UI records sit in this page's “What this cha
 ### Formula
 
 $$
-\begin{aligned}
-&\text{in-app update done}\\
-&\iff \text{bundle replaced} \land \text{app restarted}
-\end{aligned}
+\text{in-app update done}
+$$
+
+$$
+\iff \text{bundle replaced} \land \text{app restarted}
 $$
 
 | Symbol | What it is | Where it comes from |
@@ -341,11 +355,36 @@ Each row names its three fields: `thing`, `action`, `done when`. A **claim** is 
 
 ### Formula
 
-$$ \text{download done} \iff \text{checks pass} \land \text{files in library} $$
-$$ \text{delete done} \iff \text{claim dropped} \land \text{scope outcome applied} $$
-$$ \text{delete failed} \iff \text{repo lock held by another app} \Rightarrow \text{BusyError, nothing changed} $$
-$$ \text{unload done} \iff \text{server process exited} $$
-$$ \text{in-app update done} \iff \text{bundle replaced} \land \text{app restarted} $$
+$$
+\text{download done} \iff \text{checks pass}
+$$
+$$
+\land \text{files in library}
+$$
+$$
+\text{delete done} \iff \text{claim dropped}
+$$
+$$
+\land \text{scope outcome applied}
+$$
+$$
+\text{delete failed} \iff
+$$
+$$
+\text{repo lock held by another app}
+$$
+$$
+\Rightarrow \text{BusyError, nothing changed}
+$$
+$$
+\text{unload done} \iff \text{server process exited}
+$$
+$$
+\text{in-app update done} \iff \text{bundle replaced}
+$$
+$$
+\land \text{app restarted}
+$$
 
 | Symbol | What it is | Where it comes from |
 |---|---|---|

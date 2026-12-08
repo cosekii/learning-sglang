@@ -14,10 +14,11 @@
 ### 公式
 
 $$
-\begin{aligned}
-\text{模型字节} &= \sum_{f \in \text{文件}} \text{大小}(f),\\
-\text{倍数} &= \frac{\text{模型字节}}{\text{应用字节}}
-\end{aligned}
+\text{模型字节} = \sum_{f \in \text{文件}} \text{大小}(f)
+$$
+
+$$
+\text{倍数} = \frac{\text{模型字节}}{\text{应用字节}}
 $$
 
 <div style="overflow-x:auto">
@@ -69,10 +70,11 @@ $$
 
 $$
 \begin{aligned}
-\text{快照} = \operatorname{join}(&\$HUB,\\
-&\texttt{models--}\langle owner\rangle\\
+&\text{快照} =\\
+&\operatorname{join}(\$HUB,\\
+&\quad\texttt{models--}\langle owner\rangle\\
 &\quad\texttt{--}\langle name\rangle,\\
-&\texttt{snapshots},\ \langle commit\rangle)
+&\quad\texttt{snapshots},\ \langle commit\rangle)
 \end{aligned}
 $$
 
@@ -138,10 +140,11 @@ Hugging Face 仓库在 tag 移动后可能加文件或改文件。目录里存�
 ### 公式
 
 $$
-\begin{aligned}
-\text{任务字节} &= \sum_{m \in \text{任务}} \sum_{f \in m} \text{大小}(f),\\
-\text{VAD 占比} &= \frac{\text{VAD 字节}}{\text{任务字节}} \times 100\%
-\end{aligned}
+\text{任务字节} = \sum_{m \in \text{任务}} \sum_{f \in m} \text{大小}(f)
+$$
+
+$$
+\text{VAD 占比} = \frac{\text{VAD 字节}}{\text{任务字节}} \times 100\%
 $$
 
 <div style="overflow-x:auto">
@@ -203,7 +206,17 @@ $$
 
 ### 公式
 
-$$ t_{\text{停止请求}} = t_{\text{最后使用}} + T_{\text{空闲}} \quad (T_{\text{空闲}} \ge 0), \qquad T_{\text{空闲}} < 0 \Rightarrow \text{不因空闲停止} $$
+$$
+t_{\text{停止请求}} = t_{\text{最后使用}} + T_{\text{空闲}}
+$$
+
+$$
+\text{当 } T_{\text{空闲}} \ge 0
+$$
+
+$$
+T_{\text{空闲}} < 0 \Rightarrow \text{不因空闲停止}
+$$
 
 | 符号 | 是什么 | 大小 |
 |---|---|---|
@@ -225,7 +238,7 @@ $$ t_{\text{停止请求}} = t_{\text{最后使用}} + T_{\text{空闲}} \quad (
 
 图上那行提示就是每次启动尝试的就绪超时，以及最后一次尝试后的报错。
 
-$$ \text{一次启动 180 秒内还没就绪} \Rightarrow \text{那个进程被终止} $$
+$$ \text{180 秒内没就绪} \Rightarrow \text{进程被终止} $$
 $$ \text{所有尝试都不就绪} \Rightarrow \text{请求报错} $$
 
 | 规则 | 是什么 | 从哪来 |
@@ -268,10 +281,11 @@ $$ \text{所有尝试都不就绪} \Rightarrow \text{请求报错} $$
 ### 公式
 
 $$
-\begin{aligned}
-&\text{应用内更新完成}\\
-&\iff \text{应用包已替换} \land \text{应用已重启}
-\end{aligned}
+\text{应用内更新完成}
+$$
+
+$$
+\iff \text{应用包已替换} \land \text{应用已重启}
 $$
 
 | 符号 | 是什么 | 从哪来 |
@@ -342,11 +356,33 @@ $$
 
 ### 公式
 
-$$ \text{下载完成} \iff \text{校验通过} \land \text{文件在模型库} $$
-$$ \text{删除完成} \iff \text{认领去掉} \land \text{所选范围已处理} $$
-$$ \text{删除失败} \iff \text{别的应用占着仓库锁} \Rightarrow \text{BusyError，什么都没变} $$
-$$ \text{卸载完成} \iff \text{服务器进程已退出} $$
-$$ \text{应用内更新完成} \iff \text{应用包已替换} \land \text{应用已重启} $$
+$$
+\text{下载完成} \iff \text{校验通过}
+$$
+$$
+\land \text{文件在模型库}
+$$
+$$
+\text{删除完成} \iff \text{认领去掉}
+$$
+$$
+\land \text{所选范围已处理}
+$$
+$$
+\text{删除失败} \iff \text{别的应用占着仓库锁}
+$$
+$$
+\Rightarrow \text{BusyError，什么都没变}
+$$
+$$
+\text{卸载完成} \iff \text{服务器进程已退出}
+$$
+$$
+\text{应用内更新完成} \iff \text{应用包已替换}
+$$
+$$
+\land \text{应用已重启}
+$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|

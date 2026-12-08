@@ -1,3 +1,14 @@
+## 2026-12-07 17:01 PST · lane d · Voxt-33 修复：Ch.11 深入讲解的公式与表格在手机上横向滚动
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`2f8dff1e`，工作树干净。按 direction 第 1 条，先查 Voxt-04 存活项；Ch.4 的 Step 1／2／3／4／5／6／7／8 都已有已推修复材料（`9a403b37`、`fdd90319`、`04eaed06`、`8a7feb5b`、`57463a59`、`d24fb384`、`0bef4320`、`2f8dff1e`），无可再修项，故取本书最老尚无已推修复的开放 P1 **Voxt-33**（Ch.11 `models-and-app-updates` 的深入讲解在手机上路径、公式与表格横向溢出）。避开 direction 指定的 Ch.35／36／37／Ch.11 Step 5 已推或未提交后续；只改 Ch.11 双语深入讲解与本报告，`.bot/memory/` 未动。
+- **定位与复现**：写 `.bot/out/voxt33-deep-audit.mjs`，在 360／390／430 px 打开双语深层抽屉，逐相量 `.deep-body`、公式显示框（`.katex-display` 滚动量）、表格本地滚动和可见元素越界；另量隐藏的 `.katex-mathml` 不算。修复前 **36 个状态全部失败**：六步的 `aligned` 公式与 `1,161+…+2,776,833`、`snapshot=join(...)` 等长行在手机上要横向滚动，Step 1／3 的四列符号表在 360 px 也需要滚动（53／43 px）。
+- **改法**：只拆公式、收窄表格，不改数值含义。把 Step 1／3 的两行 `aligned` 拆成两个各一行 `$$`；Step 2 的 `snapshot = join(...)` 改为每行短行的 `aligned`；Step 4 的长条件式拆成「等式 / 当 `T_idle≥0` / `T_idle<0 ⇒ no idle stop`」三块，启动超时两句各缩短；Step 5 的 `in-app update done ⟺ …` 拆成两行；Step 6 五条完成式每条按「结论 / 条件 / 结果」拆开，删掉 EN 的重复长句但保留「by another app」语义。Step 1／3 符号表表头 `Where it comes from`→`Source`，`Size` 列改显示 2.47 GB／1.24 MB（精确字节仍在下方 numbers 表）。中英文同步；`snapshots/<wbr>…` 断行点此前已在。
+- **量测**：修复后同一脚本 **36／36 状态通过**：`bodyOver=0`、`pageOver=0`、公式滚动量 0、表格本地滚动 0、可见元素越界 0；360／390／430 px × 英中 × 六步。证据 `.bot/out/voxt33-deep/models-and-app-updates-zh-s5.png`（中文 390 px Step 5 深层抽屉）。
+- **硬门**：`npm run build` **109 页**；`BOOK=voxt ONLY=11` transcript 六步、生成 README churn 已还原；`BOOK=voxt deep-check 11` ok；`zh-check 11` all clear；`mobile 11` 360／390／430 px no layout breaks；`readability` Steps 1–6 各 0 机械问题；`git diff --check` 干净。
+- **边界与提交**：只改深入讲解（不改舞台、组件、caption），未跑真实 Voxt、模型、儿童冷读；深层抽屉只做几何与语义检查，未目检 PNG。提交 `[d] Fit the Voxt Ch.11 deep formulas and tables on phones`，推 `origin/tutorials`。下一单元按 direction 取最老尚无已推修复的开放 Voxt 项（Voxt-34／35 等已有已推修复材料，跳过）。
+
+**本轮总结（≤5 行）**：lane d 按 direction 取 Voxt-33：Ch.11 深入讲解的 `aligned` 公式、长求和、`snapshot=join` 与两张四列符号表在 360／390 px 要横向滚动。拆公式、缩表头、`Size` 改显示 2.47 GB／1.24 MB（精确值留在下方表），中英同步；新审计脚本 36／36 状态零 `.deep-body` 溢出、零公式／表格滚动。build 109 页，deep-check／zh-check／mobile／readability 全过；截图 `.bot/out/voxt33-deep/models-and-app-updates-zh-s5.png`，本地 `http://localhost:4832/learning-sglang/voxt/ch/models-and-app-updates/?step=5`。Voxt-33 不自行关闭。
+
 ## 2026-12-07 16:30 PST · lane d · Voxt Ch.4 Step 4 舞台定义、图像冷读与审计门
 
 - **触发**：协调人复核 `57463a59` 指出四点：(1) 舞台标题只写 `REPRESENTATIVE PROBES`，没告诉只看图的人每根柱是一个 100 ms 窗，报告却据此给 R3=2；(2) 报告给 R1–R6 12/12，同时说 R6 视觉与 PNG 冷读未跑，违反 EVAL §7/§63–65；(3) 提交的审计脚本只打印 `failures` 不 `exit(1)`，且 1/2/7/8 只覆盖英文桌面直开与中文 390，drawer 只两桌面＋中文 390；(4) 上一轮总结缺截图路径与本地地址。只改 Ch.4 组件、定向审计、VLM 冷读证据与本报告；`.bot/memory/` 未动，Voxt-04 保持开放。
