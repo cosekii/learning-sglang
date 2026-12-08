@@ -1,3 +1,18 @@
+## 2026-12-08 02:40 PST · lane d · Voxt-113／Voxt-112：Ch.10 Step 9／10 的警告级日志与 360 px drawer 表格
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`dbc05e3c`，工作树干净。按 direction lane d 只修 **Voxt-113**（P1），再修 **Voxt-112**（P2）；避开 Ch.42 已推未审后续、Ch.4、Ch.10 Step 1 与 Ch.33／35～42 的已推或未提交材料，不改 `.bot/memory/` 或其他 lane 的书。教程 diff 只落在 Inside Voxt Ch.10 `file-transcription` 的组件、双语 deep、MDX、生成 transcript，以及 `StepControls.svelte` 一处共享表格样式。未改第一本受保护英文正文。
+- **Voxt-113（P1）**：固定 `sglang-omni@3a31bd72` 的 `Voxt/transcribe_socket.go:90-98` 证明 `logFileTranscription` 每次都只 `Append` 一条 `core.LogEntry`；出错时 `:95-96` 改的是同一条的 `Level=SeverityWarning` 并追加错误，不是多一行。Step 9 记录卡由 `+1 warning`／`+1 line` 改为「一行日志，警告级／正常级」；Step 9／10 caption、ARIA、台上说明、双语 deep 与 MDX 把「多一行警告／adds a warning line」改为「同一行变成警告／makes that line a warning」。同时把 `no text`／「不含文字」收窄为 `no transcript`／「不含识别出的文字」（Step 10 caption、记录卡改为 `transcript in the log: none`、台上说明与 deep），避免和可见英文状态日志冲突。
+- **Voxt-112（P2）**：英文 360 px 打开 Step 9 的 deep drawer，复现 `.deep-body` `client/scroll=360/383`，即右移 **23 CSS px**；两个表格被内容撑到 335 px，超出 312 px 内容盒。根因是 `StepControls.svelte` 的 drawer 表格单元格没有可断行规则。给 `th, td` 加 `overflow-wrap: anywhere` 后，312 px 两个表格都收在内容盒内。修复后复测 English／中文 × 360／390／430 × Steps 9／10，`.deep-body` 与表格 `client=scroll`，无横向溢出。
+- **硬门（本模型）**：`npm run build` **114 页**；`BOOK=voxt ONLY=10 npm run transcript` **11 步、0 flags**；Step 9／10 readability 各 **0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 10` ok；`BOOK=voxt ONLY=10 node scripts/zh-check.mjs` all clear；`BOOK=voxt ONLY=10 npm run mobile` 与中文 Steps 9／10 的 360／390／430 px 均 **no layout breaks**。生成器改写的 `transcript/README.md`（会删其他章的 draft 行）已 `git checkout` 还原，只保留本章 transcript。
+- **几何与视觉边界**：drawer 复测用共享 `scripts/lib/browser.mjs` 在 360／390／430 px 打开 Step 9／10：修复前 `.deep-body` 360/383，修复后 360/360、390/390、430/430，表格 `cw=sw`。`npm run shot` 生成了 Step 9／10 英文桌面图，但本模型 **不能读取 PNG**，未目检，不声称视觉通过；结论只依据 pinned 源码、最终 transcript、实时 DOM 几何、机械门。未运行真实 Voxt／模型／GPU、全站回归、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与后续**：原 `node_modules` 是指向协调 checkout 的符号链接，本轮无法经它写 `.vite`；只删除当前目录的链接并把协调 checkout 的 `node_modules` **只读复制**到本地（未在协调 checkout 运行或写文件）。自起 dev server 已 `astro dev stop`，本轮 Chrome 已关闭（仅清理属于本轮的 `cdp-a9ecj8`），其他 lane 进程未动。复看前 `npx astro dev --background`，打开 `http://localhost:4321/learning-sglang/voxt/ch/file-transcription/?step=9`。提交 `92b0fecf`，已推 `origin/tutorials`。Voxt-113／112 不自行关闭，等协调复审；下一单元按 direction 取最老且无已推或未提交修复的开放 Voxt P0／P1。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt Ch.10：Voxt-113 把 Step 9／10 的日志改成同一条在失败时变成警告级（不再「多一行」），并把日志里的 `no text` 收窄为 `no transcript`；Voxt-112 给 drawer 表格单元格加 `overflow-wrap:anywhere`，360 px Step 9 表格不再裁右列。
+硬门通过：build 114 页、transcript 11 步 0 flags、readability／deep／zh／mobile 全过。drawer 复测 360／390／430 均 `client=scroll`，360 从 360/383 收为 360/360。
+提交 `92b0fecf` 已推。本模型未目检 PNG，Voxt-113／112 不自行关闭。
+
+---
+
 ## 2026-12-08 01:55 PST · lane k1 · Omni-111 Chapter 5 Step 7：英文手机首屏控件
 
 - **范围与复现**：开始 HEAD＝`origin/tutorials`＝`4ade7dad`，工作树干净。只修 **Omni-111**，不改 Chapter 6 Step 5、其他章节、`.bot/memory/` 或 timeout 机制。未改代码前，英文 390×844 的 direct 与 Step 6→7 两种入口均复现 `controlsBottom=850.546875`、`captionY=605.1875`、`documentHeight=902`，超出首屏 **6.546875 CSS px**。回归仍只有无具体失败行的 `exit 13`，不另立教程 finding。
