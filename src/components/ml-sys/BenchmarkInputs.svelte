@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { BENCH_INPUT_PLAN_MS, BENCH_REQUEST_IDS, BENCH_SGLANG_COMMIT, BENCH_X_INPUT_LENS, BENCH_X_INPUT_TOTAL, BENCH_X_OUTPUT_LENS, BENCH_X_OUTPUT_TOTAL, BENCH_X_PRE_SEND_TOTAL, BENCH_Y_INPUT_LENS, BENCH_Y_INPUT_TOTAL, BENCH_Y_OUTPUT_LENS, BENCH_Y_OUTPUT_TOTAL, BENCH_Y_PRE_SEND_TOTAL, BENCH_RANDOM_INPUT_LEN, BENCH_RANDOM_OUTPUT_LEN, BENCH_RANDOM_RANGE_RATIO, BENCH_RANDOM_INPUT_LOW, BENCH_RANDOM_OUTPUT_LOW, BENCH_USER_TOKEN_IDS, BENCH_PROMPT_TARGET_LEN, BENCH_PROMPT_REPEAT_COUNT, BENCH_REPEATED_TOKEN_IDS, BENCH_ORIGINAL_ASSISTANT_LEN } from '../../ml-sys/numbers';
+  import { BENCH_INPUT_PLAN_MS, BENCH_REQUEST_IDS, BENCH_SGLANG_COMMIT, BENCH_X_INPUT_LENS, BENCH_X_INPUT_TOTAL, BENCH_X_OUTPUT_LENS, BENCH_X_OUTPUT_TOTAL, BENCH_X_PRE_SEND_TOTAL, BENCH_Y_INPUT_LENS, BENCH_Y_INPUT_TOTAL, BENCH_Y_OUTPUT_LENS, BENCH_Y_OUTPUT_TOTAL, BENCH_Y_PRE_SEND_TOTAL, BENCH_RANDOM_INPUT_LEN, BENCH_RANDOM_OUTPUT_LEN, BENCH_RANDOM_RANGE_RATIO, BENCH_RANDOM_INPUT_LOW, BENCH_RANDOM_OUTPUT_LOW, BENCH_USER_TOKEN_IDS, BENCH_PROMPT_TARGET_LEN, BENCH_PROMPT_REPEAT_COUNT, BENCH_REPEATED_TOKEN_IDS, BENCH_ORIGINAL_ASSISTANT_LEN, BENCH_CONTEXT_LEN, BENCH_NUM_PROMPTS, BENCH_OVERRIDE_OUTPUT_LEN, BENCH_SAMPLE_CANDIDATES, BENCH_NATURAL_SAMPLES, BENCH_OVERRIDE_SAMPLES, BENCH_NATURAL_TOKEN_TOTALS, BENCH_OVERRIDE_TOKEN_TOTALS } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -60,6 +60,21 @@
       L(`Keep only the first ${BENCH_PROMPT_TARGET_LEN}; the ninth ID is removed.`, `只保留前 ${BENCH_PROMPT_TARGET_LEN} 个，第 9 个 ID 被截掉。`),
       L(`The requested output remains ${BENCH_X_OUTPUT_LENS[0]}, independently sampled.`, `申请输出仍是独立抽取的 ${BENCH_X_OUTPUT_LENS[0]}。`),
     ],
+  }, {
+    caption: 'Overriding output length selects B,D instead of B,E. Their pre-send totals are 18 and 15.',
+    captionZh: '统一输出长度后，入选样本从 B、E 变成 B、D。发送前 token 账从 15 变成 18。',
+    title: 'One override changes the sample', titleZh: '一个覆盖值改变入选样本',
+    mobileTitle: 'B,E becomes B,D', mobileTitleZh: 'B、E 变成 B、D',
+    subtitle: L('selected rows · 3 of 4 in the dataset map', '入选数据行 · 数据地图的第 3 项'),
+    footnote: L('constructed shuffle · no chat template or prompt suffix', '构造洗牌顺序 · 不用 chat template 或 prompt suffix'),
+    note: L('Stop after two kept rows; later candidates stay unchecked.', '保留两行后停止，后面的候选不再检查。'),
+    desktopH: 590, phoneH: 850,
+    actions: [
+      L('The shuffled order fixes which record is checked first.', '洗牌顺序决定先检查哪条记录。'),
+      L('Natural output lengths keep B and E: 15 tokens.', '保留原输出长度时，B、E 入选：共 15 个 token。'),
+      L('Overriding every examined output to 4 keeps B and D.', '把检查到的输出都覆盖为 4 后，B、D 入选。'),
+      L('The selected rows and token bill both changed.', '入选数据行和 token 账都改变了。'),
+    ],
   }];
 
   let step = $state(0);
@@ -110,6 +125,10 @@
   const panel = (index: number) => phone
     ? { x: 12, y: 164 + index * 164, w: 276, h: 152 }
     : { x: 20 + index * 350, y: 170, w: 330, h: 280 };
+  const sampleBranches = $derived([
+    { id: 'natural', name: t('NATURAL OUTPUT LENGTHS', '保留原输出长度'), selection: BENCH_NATURAL_SAMPLES, totals: BENCH_NATURAL_TOKEN_TOTALS, color: 'var(--accent)' },
+    { id: 'override', name: t(`OVERRIDE OUTPUT = ${BENCH_OVERRIDE_OUTPUT_LEN}`, `输出统一覆盖为 ${BENCH_OVERRIDE_OUTPUT_LEN}`), selection: BENCH_OVERRIDE_SAMPLES, totals: BENCH_OVERRIDE_TOKEN_TOTALS, color: 'var(--gen)' },
+  ]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.actions.length - 1}>
@@ -201,6 +220,35 @@
           <text x="34" y="432" class="mono">output_len = {BENCH_X_OUTPUT_LENS[0]} · prompt_len = {BENCH_PROMPT_TARGET_LEN}</text>
           <text x="34" y="457" class="small">{t(`original assistant ${BENCH_ORIGINAL_ASSISTANT_LEN} ≠ requested ${BENCH_X_OUTPUT_LENS[0]}`, `原 assistant ${BENCH_ORIGINAL_ASSISTANT_LEN} ≠ 申请 ${BENCH_X_OUTPUT_LENS[0]}`)}</text>
         {/if}
+      {:else if step === 3}
+        <rect x="20" y="98" width={W - 40} height="110" rx="12" fill="var(--panel)" stroke="var(--line)" />
+        <text x="34" y="124" class="boxtitle">{t('SHUFFLED ORDER · (prompt, original output)', '洗牌顺序 ·（prompt，原输出）')}</text>
+        <text x="34" y="151" class="mono">A(1,5) · B(6,4) · C(7,4)</text>
+        <text x="34" y="176" class="mono">D(4,1) · E(3,2) · F(8,2)</text>
+        <text x="34" y="198" class="small">context_len = {BENCH_CONTEXT_LEN} · num_prompts = {BENCH_NUM_PROMPTS}</text>
+        {#each sampleBranches as branch, i}
+          {@const box = phone ? { x: 12, y: 228 + i * 294, w: 276, h: 282 } : { x: 20 + i * 350, y: 228, w: 330, h: 300 }}
+          {#if phase >= i + 1}
+            <g data-sample-branch={branch.id}>
+              <rect x={box.x} y={box.y} width={box.w} height={box.h} rx="12" fill="var(--panel)" stroke={branch.color} />
+              <text x={box.x + 14} y={box.y + 26} class="boxtitle">{branch.name}</text>
+              {#each BENCH_SAMPLE_CANDIDATES as candidate, j}
+                {@const examined = branch.selection.examined.find((row) => row.id === candidate.id)}
+                {@const result = examined?.result ?? 'unchecked'}
+                {@const y = box.y + 40 + j * 29}
+                <rect x={box.x + 12} y={y} width={box.w - 24} height="25" rx="4" fill={result === 'keep' ? 'var(--accent-soft)' : result === 'unchecked' ? 'var(--bg)' : 'var(--eos-soft)'} stroke={result === 'keep' ? 'var(--accent)' : result === 'unchecked' ? 'var(--line)' : 'var(--eos)'} stroke-dasharray={result === 'unchecked' ? '3 2' : undefined} />
+                <text x={box.x + 20} y={y + 17} class="mono" data-sample-id={candidate.id} data-result={result}>
+                  {candidate.id}({candidate.promptLen},{examined?.outputLen ?? candidate.outputLen}) · {result === 'keep' ? t('KEEP', '保留') : result === 'short' ? t('short', '太短') : result === 'over' ? t('over', '超限') : t('not checked', '未检查')}
+                </text>
+              {/each}
+              {#if phase >= 3}
+                <text x={box.x + 14} y={box.y + (phone ? 224 : 230)} class="total" data-selected={branch.selection.selected.map((row) => row.id).join(',')}>selected = {branch.selection.selected.map((row) => row.id).join(',')}</text>
+                <text x={box.x + 14} y={box.y + (phone ? 248 : 254)} class="mono">Σ input = {branch.totals.input} · Σ output = {branch.totals.output}</text>
+                <text x={box.x + 14} y={box.y + (phone ? 272 : 278)} class="total">Σ pre-send = {branch.totals.input + branch.totals.output}</text>
+              {/if}
+            </g>
+          {/if}
+        {/each}
       {/if}
       <text x={W / 2} y={H - 34} text-anchor="middle" class="note">{t(cur.note.en, cur.note.zh)}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">SGLang {BENCH_SGLANG_COMMIT.slice(0, 7)} · {t(cur.footnote.en, cur.footnote.zh)}</text>

@@ -19,6 +19,8 @@ Step 2 uses `datasets/common.py:58-66` and `datasets/random.py:68-83`. With full
 
 Step 3 uses `datasets/common.py:112-126` to retain the first two turns and `datasets/random.py:95-131` to take the first user prompt after shuffling. The concrete user string and its IDs are constructed teaching stand-ins, not tokenizer output. Repeating `[10,20,30]` gives nine IDs because `ceil(8 / 3) = 3`; slicing to the sampled input length 8 removes the ninth. The separately sampled output length stays 4 even when the original assistant record has 50 tokens. `serving.py:2089-2092,2743-2747` limits `--tokenize-prompt` to the native `sglang` backend. This mechanism belongs to `dataset_name=random`, not `random-ids`.
 
+Step 4 follows `datasets/sharegpt.py:55-86` and `datasets/common.py:129-189`. The constructed shuffled order is A through F, `context_len = 10`, and two rows are required. With natural output lengths, A is too short, B is kept, C exceeds the context, D is too short and E completes the pair; F is never examined. Overriding examined outputs to 4 leaves A and C filtered, keeps B and admits D as the second row. The two pre-send totals are 15 and 18. The override happens before filtering and the scan stops after two kept rows, so this is not a relabelling of the same B,E rows. `sharegpt.py:29-39` does not accept this chapter's earlier `--tokenize-prompt` path. Chat templates and prompt suffixes are disabled because they would change the prompt lengths.
+
 The implementation references are pinned to `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`.
 
 </details>
@@ -31,6 +33,8 @@ The implementation references are pinned to `sgl-project/sglang@09cd93015a328781
 第 2 步依据 `datasets/common.py:58-66` 和 `datasets/random.py:68-83`。上限分别为 16 和 8、`random_range_ratio = 0.5` 时，下界是 `max(int(16 × 0.5), 1) = 8` 和 `max(int(8 × 0.5), 1) = 4`。`randint(low, full + 1)` 包含下界、不包含 `full + 1`，所以范围是 8–16 和 4–8。X 的四组长度是从这些范围构造的抽取结果。ratio 设为 1 后只留下 16 和 8，得到 Y。`serving.py:2447-2452` 把实现默认值设为 0.0，因此本例不把 0.5 或 1 写成默认值。
 
 第 3 步用 `datasets/common.py:112-126` 保留前两轮，再用 `datasets/random.py:95-131` 在洗牌后取第一段 user prompt。具体 user 字符串和 ID 都是构造的教学代替符号，不是 tokenizer 输出。因为 `ceil(8 / 3) = 3`，`[10,20,30]` 重复后得到 9 个 ID；按抽到的输入长度 8 切片会去掉第 9 个。独立抽到的输出长度仍是 4，即使原 assistant 记录有 50 个 token。`serving.py:2089-2092,2743-2747` 把 `--tokenize-prompt` 限定到原生 `sglang` 后端。这一机制属于 `dataset_name=random`，不属于 `random-ids`。
+
+第 4 步依据 `datasets/sharegpt.py:55-86` 和 `datasets/common.py:129-189`。构造洗牌顺序是 A 到 F，`context_len = 10`，需要两行。保留原输出长度时，A 太短，B 保留，C 超过上下文，D 太短，E 补足第二行；F 没有被检查。把检查到的输出覆盖为 4 后，A、C 仍被过滤，B 保留，D 成为第二行。两种发送前 token 账分别是 15 和 18。覆盖发生在过滤前，保留两行后停止，所以这不是给同样的 B、E 换标签。`sharegpt.py:29-39` 不接受本章前面的 `--tokenize-prompt` 路径。本例关闭 chat template 和 prompt suffix，因为它们会改变 prompt 长度。
 
 实现出处固定为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`。
 

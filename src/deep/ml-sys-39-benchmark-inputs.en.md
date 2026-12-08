@@ -104,3 +104,38 @@ Pinned `datasets/common.py:112-126` retains the first two turns. `datasets/rando
 ### Next
 
 Random constructs prompt IDs from a record. The next step switches to `sharegpt`, where output-length overriding can change which records survive filtering.
+
+## Step 4 · One override changes the sample
+
+> **In one line:** Overriding output length before filtering can admit a different second row and change the token account.
+
+### On the stage
+
+- The constructed shuffled sequence is A(1,5), B(6,4), C(7,4), D(4,1), E(3,2), F(8,2). The context limit is 10 and the scan needs two rows.
+- With natural outputs, A and D fail the minimum length of 2, C has `7 + 4 > 10`, and B,E are kept. F is not checked.
+- With output 4, A and C still fail, B is kept and D now passes `4 + 4 ≤ 10`. The scan stops before E and F.
+- The final panels keep every examined result and both totals: B,E gives 15; B,D gives 18.
+
+### Formula
+
+$$\operatorname{keep}(r)\iff p_r\geq2\ \land\ o_r\geq2\ \land\ p_r+o_r\leq C$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $p_r$ | Prompt length of candidate $r$ | The pair printed on that candidate's row |
+| $o_r$ | Natural or overridden output length | The second value in the pair on the current panel |
+| $C$ | Context limit | `context_len = 10` on the shared card |
+
+### The numbers on the stage
+
+- Natural: B contributes `(6,4)` and E contributes `(3,2)`, so input is 9, output is 6 and the total is 15.
+- Override: B contributes `(6,4)` and D contributes `(4,4)`, so input is 10, output is 8 and the total is 18.
+- F is `not checked`, not `filtered`; the natural branch stops after E. The override branch stops after D, leaving E and F unchecked.
+
+### Implementation boundary
+
+Pinned `datasets/sharegpt.py:55-86` shuffles and calls the filter. `datasets/common.py:129-189` applies an optional output override before the length checks and stops at `num_prompts`. A supplied ShareGPT output override is at least 4. `sharegpt.py:29-39` rejects `--tokenize-prompt`; chat templates and suffixes are excluded here because they change prompt lengths.
+
+### Next
+
+The dataset supplies requested output lengths. The final step compares those requests with the server's reported `completion_tokens` and rebuilds the metric's token numerator.
