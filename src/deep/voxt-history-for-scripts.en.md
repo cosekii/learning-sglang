@@ -123,11 +123,11 @@ The script has its rows. What does the read leave behind?
 ### On the stage
 
 - A script exports with `--as daily-obsidian`, the name it gives itself.
-- The app answers one connection at a time and reads finished entries 500 at a time; the row goes back on stdout.
+- The server answers one connection at a time and reads finished entries 500 a page from the database; the row goes back on stdout.
 - The log line: at 07:00, export, 1 row, program `daily-obsidian`. A request with an unknown op or kind is rejected before any log line.
 - A new name raises a notice: "daily-obsidian read the history"; the read list lives in Settings → Privacy.
 - Names are best effort and can be forged.
-- The read opens no database, leaves Voxt windows alone, and any one write may take 30 seconds.
+- The server gives any one write 30 seconds; the command opens no database and leaves Voxt windows alone.
 
 ### The numbers on the stage
 

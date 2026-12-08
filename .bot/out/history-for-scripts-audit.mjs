@@ -157,6 +157,14 @@ function mechanismFail(step, phase, st) {
     if (phase >= 4 ? st.notice !== 'sent' : st.notice !== null) out.push(`notice at ${phase}: ${st.notice}`);
     if (!has('500')) out.push('500 page size missing');
     if (!has('30')) out.push('30 s missing');
+    const isZh = st.lines.some((l) => /[\u3400-\u9fff]/.test(l));
+    if (isZh) {
+      if (!has('每页从数据库读')) out.push('page-scoped zh wording missing');
+      if (has('每次读')) out.push('old zh per-request wording still present');
+    } else {
+      if (!has('entries a page') && !has('rows a page')) out.push('page-scoped en wording missing');
+      if (has('500 at a time')) out.push('old en per-request wording still present');
+    }
   }
   return out;
 }
@@ -294,8 +302,8 @@ const valid = {
   '4/0': { recordMode: 'entry', recordText: 'ONE FINISHED ENTRY | Nov 8 14:37 · Notes · rewrite', lines: ['ONE FINISHED ENTRY'] },
   '4/1': { recordMode: 'json', recordText: 'JSONL (DEFAULT) | {"id":"x","created_at":"y"', jsonKeys: fullKeys, jsonOk: true, shownKeys: fullKeys, shownOk: true, jsonEqual: true, lines: ['one object per line'] },
   '4/2': { recordMode: 'md', recordText: 'MARKDOWN | ## 2026-11-08 | - 14:37', lines: ['same entry; Markdown keeps time, app, text', 'an embedded newline gets two spaces'] },
-  '5/2': { log: null, notice: null, lines: ['EACH ACCEPTED EXPORT IS RECORDED', '500', '30'] },
-  '5/3': { log: 'written', notice: null, lines: ['EACH ACCEPTED EXPORT IS RECORDED', '500', '30', '4 LOG LINE · ACCEPTED'] },
+  '5/2': { log: null, notice: null, lines: ['EACH ACCEPTED EXPORT IS RECORDED', '500 entries a page', '500 rows a page', '30 s per write'] },
+  '5/3': { log: 'written', notice: null, lines: ['EACH ACCEPTED EXPORT IS RECORDED', '500 entries a page', '500 rows a page', '30 s per write', '4 LOG LINE · ACCEPTED'] },
 };
 const V = (key) => baseState(valid[key]);
 const baseControls = {};
@@ -322,6 +330,9 @@ negativeControls.wrapClaim = mechanismFail(4, 2, { ...V('4/2'), lines: ['same en
 negativeControls.logEarly = mechanismFail(5, 2, { ...V('5/2'), log: 'written' });
 negativeControls.noticeEarly = mechanismFail(5, 3, { ...V('5/3'), notice: 'sent' });
 negativeControls.unqualifiedTitle = mechanismFail(5, 2, { ...V('5/2'), lines: ['EACH EXPORT IS RECORDED', '500', '30'] });
+const zh5 = { ...V('5/3'), lines: ['每次被接受的导出都记录', '每页从数据库读 500 条', '服务器：每页读 500 条 · 每次写最多 30 秒'] };
+negativeControls.zhPerRequest = mechanismFail(5, 3, { ...zh5, lines: zh5.lines.filter((l) => !l.includes('每页从数据库读')).concat('每次读 500 条') });
+negativeControls.enPerRequest = mechanismFail(5, 3, { ...V('5/3'), lines: [...V('5/3').lines, 'reads finished entries 500 at a time'] });
 negativeControls.sameRecord = recordChanged({ recordText: 'a' }, { recordText: 'a' }) ? [] : ['record did not change'];
 const controlOk = Object.values(negativeControls).every((v) => v.length > 0);
 
@@ -336,6 +347,10 @@ try {
   const dzh = readFileSync('src/deep/voxt-history-for-scripts.zh.md', 'utf8');
   if (dzh.includes('每次导出或 status 都记录')) staticFails.push('zh deep still unqualified in Step 2');
   if (dzh.includes('## Step 5 · 每次导出都记录')) staticFails.push('zh deep heading still unqualified');
+  if (!/每页从数据库读/.test(dzh)) staticFails.push('zh deep missing page-scoped wording');
+  if (/每次读 500|每次从数据库读/.test(dzh)) staticFails.push('zh deep still per-request wording');
+  if (!/500 a page|500 rows a page|500 entries a page/.test(den)) staticFails.push('en deep missing page-scoped wording');
+  if (/500 at a time/.test(den)) staticFails.push('en deep still per-request wording');
 } catch (e) {
   staticFails.push(`static read failed: ${e.message}`);
 }

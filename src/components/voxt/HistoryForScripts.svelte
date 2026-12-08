@@ -463,7 +463,8 @@
               <text x="28" y="470" class="detail muted">{t('names are best effort, can be forged', '名字只是尽力猜，能伪造')}</text>
             </g>
           {/if}
-          <text x={W / 2} y={H - 40} text-anchor="middle" class="footnote">{t(`${VOXT_HISTORY_WRITE_TIMEOUT_S} s per write · opens no database · windows stay`, `每次写 ${VOXT_HISTORY_WRITE_TIMEOUT_S} 秒 · 不开数据库 · 不动窗口`)}</text>
+          <text x={W / 2} y={H - 56} text-anchor="middle" class="footnote">{t(`server: ${VOXT_HISTORY_PAGE_SIZE} rows a page · ${VOXT_HISTORY_WRITE_TIMEOUT_S} s per write`, `服务器：每页读 ${VOXT_HISTORY_PAGE_SIZE} 条 · 每次写最多 ${VOXT_HISTORY_WRITE_TIMEOUT_S} 秒`)}</text>
+          <text x={W / 2} y={H - 40} text-anchor="middle" class="footnote">{t('command: opens no database · leaves windows alone', '命令：不打开数据库 · 不动 Voxt 的窗口')}</text>
           <text x={W / 2} y={H - 24} text-anchor="middle" class="footnote">{t('Source: history_access_controller.go:175-195', '出处：history_access_controller.go:175-195')}</text>
         {:else}
           <rect x="20" y="76" width="200" height="112" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -506,10 +507,11 @@
               <text x="386" y="322" class="detail muted">{t('names are best effort and can be forged', '名字只是尽力猜，能伪造')}</text>
             </g>
           {/if}
-          <rect x="20" y="384" width="680" height="86" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="36" y="410" class="label">{t('WHAT THE READ DOES NOT DO', '这次读不做什么')}</text>
-          <text x="36" y="436" class="detail">{t(`opens no database · leaves Voxt windows alone · ${VOXT_HISTORY_WRITE_TIMEOUT_S} s for any one write`, `不打开数据库 · 不动 Voxt 窗口 · 任何一次写最多 ${VOXT_HISTORY_WRITE_TIMEOUT_S} 秒`)}</text>
-          <text x="36" y="458" class="detail muted">{t('exports list no failed or cancelled entries', '导出不列失败或取消的记录')}</text>
+          <rect x="20" y="384" width="680" height="110" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="36" y="410" class="label">{t('WHO DOES WHAT', '谁做什么')}</text>
+          <text x="36" y="436" class="detail">{t(`SERVER: ${VOXT_HISTORY_PAGE_SIZE} rows a page · ${VOXT_HISTORY_WRITE_TIMEOUT_S} s per write`, `服务器：每页读 ${VOXT_HISTORY_PAGE_SIZE} 条 · 每次写最多 ${VOXT_HISTORY_WRITE_TIMEOUT_S} 秒`)}</text>
+          <text x="36" y="458" class="detail">{t('COMMAND: opens no database · leaves Voxt windows alone', '命令：不打开数据库 · 不动 Voxt 的窗口')}</text>
+          <text x="36" y="480" class="detail muted">{t('exports list no failed or cancelled entries', '导出不列失败或取消的记录')}</text>
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Source: history_access_controller.go:175-195 · historyapi/server.go:21-32 · docs/history-access.md', '出处：history_access_controller.go:175-195 · historyapi/server.go:21-32 · docs/history-access.md')}</text>
         {/if}
       {/if}

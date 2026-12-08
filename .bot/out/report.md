@@ -11225,3 +11225,11 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
   - transcript/voxt/history-for-scripts.md 重生成后与已提交版本零 diff（transcript 只收英文 prose/舞台，中文 prose 不在其中）；`transcript/README.md` 的再生成含与本单元无关的旧脏（会在临时 ready:true 下删掉其它 draft 行），已 `git checkout` 还原，不纳入本提交。
 - 全相审计：`BASE=<base> node .bot/out/history-for-scripts-audit.mjs` → `runs=27`、`drawers=40`、`baseStatesClean=true`、`staticFails=[]`、`failures=[]`；Step 5 断言 log 相 3 起 written、notice 相 4 起 sent，覆盖英/中桌面与中文 390 的 direct／previous 全相（取代上一轮只截 zh 中途相的 `voxt99-audit` 探针，该目录已删）。
 - 收尾：dev server 4350 已停；本轮未留下自开浏览器。
+
+## lane d · 2026-12-07 22:53 · Voxt-99 复审第三轮（actor 区分 + 审计断言 + 冷读）
+
+- 内容整改：Step 5 把「谁做什么」讲清。桌面底部框由 `WHAT THE READ DOES NOT DO / opens no database · … 30 s` 改成 `WHO DOES WHAT` 两行：`SERVER: 500 rows a page · 30 s per write`／`服务器：每页读 500 条 · 每次写最多 30 秒` 与 `COMMAND: opens no database · leaves Voxt windows alone`／`命令：不打开数据库 · 不动 Voxt 的窗口`；手机加同义两行脚注。双语 deep「图上是什么」第 1 个 bullet 改「服务器…每页从数据库读」，末 bullet 改「服务器给任何一次写最多 30 秒；命令不打开数据库，也不动 Voxt 窗口」。组件、双语 deep、MDX、ARIA、transcript 的 actor 现在一致。
+- 审计增强：`.bot/out/history-for-scripts-audit.mjs` 的 Step 5 现在按语言断言分页说法：中文要求含「每页从数据库读」并禁止「每次读」；英文要求 `entries a page`／`rows a page` 并禁止 `500 at a time`。新增负控 `zhPerRequest`、`enPerRequest`（均按预期报错）；静态检查追加中文 deep 必须有「每页从数据库读」且不得有「每次读 500／每次从数据库读」，英文 deep 必须有 page-scoped 说法且不得有 `500 at a time`。最终 `runs=27／phases=132／drawers=40／baseStatesClean=true／failures=[]`，19 个负控全过。
+- 复跑硬门（临时 `ready:true`，跑完恢复 `ready:false`）：transcript 5 步无 flag（并提交重生成的 transcript，英文舞台现为 `WHO DOES WHAT` 两条 actor 行）；mobile 与 Step 5 zh mobile 三宽均 no layout breaks；zh-check `all clear`；readability 5 步 `0 mechanical problem(s)`；deep-check ok；`npm run build` 113 页。
+- 冷读：声明范围 Step 5 单步、英中、direct、p0/p4、桌面 1440 与中文 390；本模型无图像输入，另起独立 general 复审读 PNG 也返回 NO_VISION。文本冷读记 4 个洞（30 秒 write 指什么、`the app log` 未定义、读记录存哪／通知在哪出现、标题只写 export 而正文覆盖 status），已写入评分卡 `Step 5 冷读` 节；#4／#5 与视觉 R6 仍不认领，Step 5 原 #2 由 2 降为 1（19/20）。本章仍 `ready:false`。
+- 收尾：dev server 4350 已停；未留下自开浏览器。

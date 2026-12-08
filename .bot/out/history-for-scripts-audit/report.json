@@ -898,7 +898,15 @@
       "notice at 3: sent"
     ],
     "unqualifiedTitle": [
-      "accepted-request scope missing"
+      "accepted-request scope missing",
+      "page-scoped en wording missing"
+    ],
+    "zhPerRequest": [
+      "page-scoped zh wording missing",
+      "old zh per-request wording still present"
+    ],
+    "enPerRequest": [
+      "old en per-request wording still present"
     ],
     "sameRecord": [
       "record did not change"
