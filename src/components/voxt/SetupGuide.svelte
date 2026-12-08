@@ -12,9 +12,13 @@
     VOXT_SETUP_WINDOW_W,
     VOXT_SETUP_WINDOW_H,
     VOXT_SETUP_ASR_NAME,
+    VOXT_SETUP_DRAFT_NAME,
     VOXT_SETUP_VAD_NAME,
+    VOXT_SETUP_DRAFT_BYTES,
+    VOXT_SETUP_PACK_BYTES,
     VOXT_SETUP_PACK_GB,
     VOXT_SETUP_PACK_APP_RATIO,
+    VOXT_SETUP_PACK_FILE_COUNT,
     VOXT_SETUP_LEGACY,
     VOXT_MODEL_TOTAL_BYTES,
     VOXT_MODEL_VAD_BYTES,
@@ -28,14 +32,14 @@
     caption: 'A fresh Mac has no permission, no speech model and no language model. Voxt opens the setup guide once on that first start.',
     captionZh: '新 Mac 上还没有权限、语音模型和语言模型。第一次启动时，Voxt 打开一次设置引导。',
   }, {
-    caption: 'Seven steps: welcome, permissions, models, three tries and more. Each can be skipped, and a passed step gets a check.',
-    captionZh: '七个步骤：欢迎、权限、模型、三次试用和更多。每一步都能跳过，走过的步打勾。',
+    caption: 'Seven steps: welcome, permissions, models, three tries and more. Each can be skipped, from Welcome to More.',
+    captionZh: '七个步骤：欢迎、权限、模型、三次试用和更多。从欢迎到更多，每步都能跳过。',
   }, {
     caption: 'A try is a real session that saves nothing. Only its own session ending with a result checks the step.',
     captionZh: '试用会真跑一次会话，但不保存。只有这一次会话带着结果结束，才给这一步打勾。',
   }, {
-    caption: 'The guide downloads a 2.47 GB speech pack in the background. Models another ActNow app put on this Mac are offered first.',
-    captionZh: '引导在后台下载 2.47 GB 的语音包。别的 ActNow 应用已经下好的模型会先拿来用。',
+    caption: 'A 3.19 GB pack holds the speech model, its draft and the VAD. Models another ActNow app put on this Mac are offered first.',
+    captionZh: '引导在后台下载 3.19 GB 的语音包：语音模型、它的草稿和 VAD。别的 ActNow 应用已经下好的模型会先拿来用。',
   }, {
     caption: 'Closing or finishing writes done, so the guide stays away next time. Closed early, it reopens where you left it this run.',
     captionZh: '关掉或走完都会写下「已完成」，下次不再自己打开。中途关掉，这次运行里会回到你离开的那一步。',
@@ -45,14 +49,14 @@
     en: 'A fresh Mac shows three missing pieces, permissions, a speech model and a language model, and the setup guide opens on the first start because setup done is false.',
     zh: '刚装好的 Mac 上缺三样东西：权限、语音模型和语言模型；因为「已完成」还是空的，设置引导在第一次启动时打开。',
   }, {
-    en: 'The guide lists seven steps in order, welcome, permissions, models, transcribe, translate, rewrite and more; Continue moves the blue marker, a passed step gets a dark check, and every step can be skipped.',
-    zh: '引导按顺序列出七个步骤：欢迎、权限、模型、转写、翻译、改写和更多；点继续，蓝色标记往后移，走过的步得到一个深色勾，每一步都能跳过。',
+    en: 'The guide\'s seven steps appear in order, welcome, permissions, models, transcribe, translate, rewrite and more; every step can be skipped, and no step has a check yet because no try has passed.',
+    zh: '引导的七个步骤依次出现：欢迎、权限、模型、转写、翻译、改写和更多；每步都能跳过，因为还没有试用通过，所以还没有勾。',
   }, {
     en: 'One try runs as a real transcribe session, from Start through recording and working to done with the result hello world; when that same session ends with a result the guide step gets a check, while a key press, another feature and an older session do not count.',
     zh: '一次试用就是一个真的转写会话，从开始、录音、处理到带着结果 hello world 结束；同一个会话带着结果结束时，引导那一步才打勾，按键、别的功能或更早的会话都不算。',
   }, {
-    en: 'The models step offers models another ActNow app already downloaded, then the recommended speech pack of Qwen3-ASR 1.7B 8bit and Silero VAD, 2.47 GB, downloading in the background, and the remote language model set up in Settings.',
-    zh: '模型这一步先提供别的 ActNow 应用已下好的模型，再是推荐的语音包：Qwen3-ASR 1.7B 8bit 加 Silero VAD，共 2.47 GB，在后台下载；语言模型是远程的，在设置里配。',
+    en: 'The models step offers models another ActNow app already downloaded, then the recommended pack of Qwen3-ASR 1.7B 8bit, its DFlash draft and Silero VAD, 3.19 GB in 13 files, downloading in the background, and the remote language model set up in Settings.',
+    zh: '模型这一步先提供别的 ActNow 应用已下好的模型，再是推荐的包：Qwen3-ASR 1.7B 8bit、它的 DFlash 草稿和 Silero VAD，13 个文件共 3.19 GB，在后台下载；语言模型是远程的，在设置里配。',
   }, {
     en: 'Closing the guide or finishing it writes setup done true; the next start shows no guide, it opens only from Settings, Home or the command palette, and a guide closed early returns to the step it was on this run.',
     zh: '关掉引导或走完都会把「已完成」写成真；下次启动不再出现引导，只能从设置、首页或命令面板打开；中途关掉的引导在这次运行里回到原来那一步。',
@@ -83,9 +87,9 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [560, 600, 600, 640, 600] : [420, 470, 470, 470, 460])[step]);
+  const H = $derived((phone ? [560, 560, 600, 660, 600] : [420, 470, 470, 470, 460])[step]);
 
-  const PHASE_COUNTS = [2, 3, 4, 3, 4];
+  const PHASE_COUNTS = [2, 3, 4, 4, 4];
   const PHASE_MS = 1100;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -112,10 +116,13 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}
   data-step0-guide={step === 0 ? (phase >= 1 ? 'open' : 'closed') : 'n/a'}
-  data-step1-current={step === 1 ? String(Math.min(phase, 6)) : 'n/a'}
+  data-step1-current={step === 1 ? '0' : 'n/a'}
+  data-step1-passed={step === 1 ? 'none' : 'n/a'}
+  data-step1-visible={step === 1 ? String([1, 3, 7][Math.min(phase, 2)]) : 'n/a'}
   data-step2-state={step === 2 ? ['idle', 'recording', 'working', 'done'][Math.min(phase, 3)] : 'n/a'}
   data-step2-checked={step === 2 ? (phase >= 3 ? 'yes' : 'no') : 'n/a'}
-  data-step3-download={step === 3 ? (phase >= 2 ? 'running' : 'idle') : 'n/a'}
+  data-step3-download={step === 3 ? ['idle', 'claimed', 'running', 'ready'][Math.min(phase, 3)] : 'n/a'}
+  data-step3-bar={step === 3 ? (phase === 2 ? 'partial' : phase >= 3 ? 'full' : 'empty') : 'n/a'}
   data-step4-done={step === 4 ? (phase >= 1 ? 'true' : 'false') : 'n/a'}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)}>
@@ -138,7 +145,7 @@
           <text x="26" y="116" class="detail strong">{t('permissions', '权限')}</text>
           <text x="26" y="136" class="detail" fill="var(--eos)">{t('not asked yet', '还没问')}</text>
           <text x="26" y="166" class="detail strong">{t('speech model', '语音模型')}</text>
-          <text x="26" y="186" class="detail" fill="var(--eos)">{t('not downloaded · 2.47 GB', '没下载 · 2.47 GB')}</text>
+          <text x="26" y="186" class="detail" fill="var(--eos)">{t('not downloaded', '没下载')}</text>
           <text x="26" y="216" class="detail strong">{t('language model', '语言模型')}</text>
           <text x="26" y="236" class="detail" fill="var(--eos)">{t('none chosen', '还没选')}</text>
 
@@ -153,6 +160,9 @@
             <text x="26" y="322" class="detail" fill="var(--muted)">{t('not open yet', '还没打开')}</text>
           {/if}
 
+          <text x="12" y="480" class="detail">{t('Welcome promises: audio and history stay here', '欢迎页承诺：声音和历史留在这里')}</text>
+          <text x="12" y="500" class="detail">{t('addresses only pick rules', '地址只用来选规则')}</text>
+          <text x="12" y="520" class="detail" fill="var(--muted)">{t('the model never sees the address', '模型看不到这个地址')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('800 × 520 window, guide at most 600 × 440', '窗口 800 × 520，引导最多 600 × 440')}</text>
         {:else}
           <rect x="24" y="76" width="300" height="270" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -160,7 +170,7 @@
           <text x="42" y="140" class="detail strong">{t('permissions', '权限')}</text>
           <text x="42" y="160" class="detail" fill="var(--eos)">{t('not asked yet', '还没问')}</text>
           <text x="42" y="196" class="detail strong">{t('speech model', '语音模型')}</text>
-          <text x="42" y="216" class="detail" fill="var(--eos)">{t('not downloaded · 2.47 GB', '没下载 · 2.47 GB')}</text>
+          <text x="42" y="216" class="detail" fill="var(--eos)">{t('not downloaded', '没下载')}</text>
           <text x="42" y="252" class="detail strong">{t('language model', '语言模型')}</text>
           <text x="42" y="272" class="detail" fill="var(--eos)">{t('none chosen', '还没选')}</text>
           <text x="42" y="318" class="detail" fill="var(--muted)">{t('so neither a sentence nor a clean-up works yet', '所以听写和整理都还做不了')}</text>
@@ -181,59 +191,52 @@
             <text x="378" y="136" class="detail" fill="var(--muted)">{t('not open yet', '还没打开')}</text>
           {/if}
 
+          <text x="24" y="368" class="detail">{t('Welcome also promises: audio and history stay on this Mac', '欢迎页也承诺：声音和历史留在这台 Mac')}</text>
+          <text x="24" y="388" class="detail" fill="var(--muted)">{t('a browser address only picks the rules; the model never sees it', '浏览器地址只用来选规则；模型看不到它')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('800 × 520 window; the guide is at most 600 × 440', '窗口 800 × 520；引导最多 600 × 440')}</text>
         {/if}
       {/if}
 
       {#if step === 1}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('SEVEN STEPS', '七个步骤')}</text>
-        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('each one can be skipped', '每一步都能跳过')}</text>
+        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('7 steps · any can be skipped', '7 步 · 每一步都能跳过')}</text>
 
         {#if phone}
           {#each labels as lab, i}
-            <rect x="12" y={62 + i * 46} width="276" height="38" rx="8" fill="var(--bg)"
-              stroke={i === Math.min(phase, 6) ? 'var(--accent)' : 'var(--line)'} stroke-width={i === Math.min(phase, 6) ? 2 : 1} />
-            <text x="26" y={86 + i * 46} class="detail">{i + 1}. {t(lab.en, lab.zh)}</text>
-            {#if i < phase}
-              <text x="262" y={86 + i * 46} text-anchor="end" class="detail strong">✓</text>
+            {#if i < [1, 3, 7][Math.min(phase, 2)]}
+              <rect x="12" y={60 + i * 44} width="276" height="38" rx="8" fill="var(--bg)"
+                stroke={i === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={i === 0 ? 2 : 1} />
+              <text x="26" y={84 + i * 44} class="detail">{i + 1}. {t(lab.en, lab.zh)}</text>
             {/if}
           {/each}
-          <line x1="12" y1="392" x2="288" y2="392" stroke="var(--line)" stroke-width="2" />
-          <line x1="12" y1="392" x2={12 + (276 * (Math.min(phase, 6) + 1)) / VOXT_SETUP_STEPS} y2="392" stroke="var(--accent)" stroke-width="2" />
-          <text x="12" y="416" class="detail">{t('Back · Continue · Skip step', '上一步 · 继续 · 跳过这步')}</text>
-          <text x="12" y="442" class="detail" fill="var(--muted)">{t('✓ already passed · blue ring here', '✓ 已走过 · 蓝框是现在')}</text>
-          <text x="12" y="468" class="detail" fill="var(--muted)">{t('step 1 is the privacy promise', '第 1 步是隐私承诺')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('all seven can be skipped', '七步都可以跳过')}</text>
+          <line x1="12" y1="374" x2="288" y2="374" stroke="var(--line)" stroke-width="2" />
+          <line x1="12" y1="374" x2={12 + (276 * [1, 3, 7][Math.min(phase, 2)]) / VOXT_SETUP_STEPS} y2="374" stroke="var(--accent)" stroke-width="2" />
+          <text x="12" y="396" class="detail">{t('Back · Continue · Skip step', '上一步 · 继续 · 跳过这步')}</text>
+          <text x="12" y="418" class="detail" fill="var(--muted)">{t('every step can be skipped', '每一步都能跳过')}</text>
+          <text x="12" y="440" class="detail" fill="var(--muted)">{t('no check yet: no try has passed', '还没有勾：没有试用通过')}</text>
+          <text x="12" y="468" class="detail">{t('4–6 are real tries', '4–6 是真跑一次')}</text>
+          <text x="12" y="490" class="detail" fill="var(--muted)">{t('7 adds per-app rules, the dictionary and shortcuts', '7 加按应用的规则、词典和快捷键')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Welcome, Permissions, Models · then three tries and More', '欢迎、权限、模型 · 再是三次试用和更多')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('the guide starts at Welcome and ends at More', '引导从「欢迎」走到「更多」')}</text>
         {:else}
           {#each labels as lab, i}
-            <g>
-              <rect x={28 + i * 96} y="86" width="88" height="46" rx="8" fill="var(--bg)"
-                stroke={i === Math.min(phase, 6) ? 'var(--accent)' : 'var(--line)'} stroke-width={i === Math.min(phase, 6) ? 2 : 1} />
-              <text x={72 + i * 96} y="118" text-anchor="middle" class="tag">{i + 1}. {t(lab.en, lab.zh)}</text>
-              {#if i < phase}
-                <text x={28 + i * 96 + 76} y="100" text-anchor="middle" class="detail strong">✓</text>
-              {/if}
-            </g>
+            {#if i < [1, 3, 7][Math.min(phase, 2)]}
+              <g>
+                <rect x={28 + i * 96} y="82" width="88" height="46" rx="8" fill="var(--bg)"
+                  stroke={i === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={i === 0 ? 2 : 1} />
+                <text x={72 + i * 96} y="114" text-anchor="middle" class="tag">{i + 1}. {t(lab.en, lab.zh)}</text>
+              </g>
+            {/if}
           {/each}
-          <line x1="28" y1="150" x2="692" y2="150" stroke="var(--line)" stroke-width="2" />
-          <line x1="28" y1="150" x2={28 + (664 * (Math.min(phase, 6) + 1)) / VOXT_SETUP_STEPS} y2="150" stroke="var(--accent)" stroke-width="2" />
+          <line x1="28" y1="146" x2="692" y2="146" stroke="var(--line)" stroke-width="2" />
+          <line x1="28" y1="146" x2={28 + (664 * [1, 3, 7][Math.min(phase, 2)]) / VOXT_SETUP_STEPS} y2="146" stroke="var(--accent)" stroke-width="2" />
 
-          <text x="28" y="188" class="detail">{t('Back · Continue · Skip step', '上一步 · 继续 · 跳过这步')}</text>
-          <text x="28" y="214" class="detail" fill="var(--muted)">{t('✓ already passed · blue ring is here · grey is to come', '✓ 已走过 · 蓝框是现在 · 灰色是还没到')}</text>
+          <text x="28" y="182" class="detail">{t('Back · Continue · Skip step', '上一步 · 继续 · 跳过这步')}</text>
+          <text x="28" y="206" class="detail" fill="var(--muted)">{t('every step can be skipped, from Welcome to More', '从欢迎到更多，每一步都能跳过')}</text>
+          <text x="28" y="230" class="detail" fill="var(--muted)">{t('no check yet: no try has passed', '还没有勾：没有试用通过')}</text>
 
-          <rect x="28" y="242" width="400" height="160" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="46" y="268" class="boxtitle">{t('STEP 1 · THE PRIVACY PROMISE', '第 1 步 · 隐私承诺')}</text>
-          <text x="46" y="298" class="detail">{t('your audio stays on this Mac, unless you pick a remote service', '声音留在这台 Mac，除非你选远程服务')}</text>
-          <text x="46" y="324" class="detail">{t('history stays on this Mac, and you can turn it off', '历史留在这台 Mac，也可以关掉')}</text>
-          <text x="46" y="350" class="detail">{t('browser addresses only choose which rules apply', '浏览器地址只用来选哪条规则')}</text>
-          <text x="46" y="380" class="detail" fill="var(--muted)">{t('the model never sees the address', '模型看不到这个地址')}</text>
-
-          <rect x="448" y="242" width="244" height="160" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="466" y="268" class="boxtitle">{t('THE TRY STEPS', '三个试用步骤')}</text>
-          <text x="466" y="298" class="detail">{t('4 · Transcribe', '4 · 转写')}</text>
-          <text x="466" y="324" class="detail">{t('5 · Translate', '5 · 翻译')}</text>
-          <text x="466" y="350" class="detail">{t('6 · Rewrite', '6 · 改写')}</text>
-          <text x="466" y="380" class="detail" fill="var(--muted)">{t('each is a real run', '每一步都真跑一次')}</text>
+          <text x="28" y="272" class="detail">{t('4–6 are real tries: Transcribe, Translate, Rewrite. 7 adds per-app rules, the dictionary and shortcuts.', '4–6 是真跑一次：转写、翻译、改写。7 加按应用的规则、词典和快捷键。')}</text>
+          <text x="28" y="298" class="detail" fill="var(--muted)">{t('step 1 carries the privacy promise; it is on the first step.', '第 1 步带着隐私承诺；它在第一步。')}</text>
 
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('the guide starts at Welcome and ends at More', '引导从「欢迎」走到「更多」')}</text>
         {/if}
@@ -316,61 +319,67 @@
 
       {#if step === 3}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('THE MODELS STEP', '模型这一步')}</text>
-        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('what it downloads, and what is already here', '要下什么，又有什么已经在')}</text>
+        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('the speech pack it downloads, and models already here', '要下的语音包，和已经在这的模型')}</text>
 
         {#if phone}
-          <rect x="12" y="62" width="276" height="220" rx="9" fill="var(--bg)" stroke="var(--line)" />
-          <text x="26" y="84" class="boxtitle">{t('RECOMMENDED PACK', '推荐的语音包')}</text>
-          <text x="26" y="110" class="mono">{VOXT_SETUP_ASR_NAME}</text>
-          <text x="26" y="132" class="mono">{VOXT_SETUP_VAD_NAME}</text>
-          <text x="26" y="160" class="detail strong">{VOXT_SETUP_PACK_GB.toFixed(2)} GB</text>
-          <text x="26" y="182" class="detail" fill="var(--muted)">{fmt(VOXT_MODEL_TOTAL_BYTES)} + {fmt(VOXT_MODEL_VAD_BYTES)} B</text>
-          <text x="26" y="204" class="detail">{t('about', '约')} {VOXT_SETUP_PACK_APP_RATIO.toFixed(1)}× {t('the 280 MB app', '280 MB 的 app')}</text>
-          <rect x="26" y="220" width="248" height="10" rx="5" fill="var(--line)" />
-          <rect x="26" y="220" width={phase >= 2 ? 248 : 0} height="10" rx="5" fill="var(--gen)" />
-          <text x="26" y="252" class="detail" fill={phase >= 2 ? 'var(--gen)' : 'var(--muted)'}>{phase >= 2 ? t('downloading in the background', '在后台下载') : t('not on this Mac yet', '这台 Mac 上还没有')}</text>
-          <text x="26" y="272" class="detail" fill="var(--muted)">{t('you can continue meanwhile', '你可以先往下走')}</text>
+          <rect x="12" y="62" width="276" height="250" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="26" y="84" class="boxtitle">{t('SPEECH PACK · SOUND → WORDS', '语音包 · 声音 → 文字')}</text>
+          <text x="26" y="108" class="mono">{VOXT_SETUP_ASR_NAME}</text>
+          <text x="26" y="128" class="mono">{VOXT_SETUP_DRAFT_NAME}</text>
+          <text x="26" y="148" class="mono">{VOXT_SETUP_VAD_NAME}</text>
+          <text x="26" y="176" class="detail strong">{VOXT_SETUP_PACK_GB.toFixed(2)} GB · {VOXT_SETUP_PACK_FILE_COUNT} files</text>
+          <text x="26" y="198" class="detail" fill="var(--muted)">{fmt(VOXT_MODEL_TOTAL_BYTES)} + {fmt(VOXT_SETUP_DRAFT_BYTES)}</text>
+          <text x="26" y="218" class="detail" fill="var(--muted)">+ {fmt(VOXT_MODEL_VAD_BYTES)} B = {fmt(VOXT_SETUP_PACK_BYTES)} B</text>
+          <text x="26" y="240" class="detail">{t('about', '约')} {VOXT_SETUP_PACK_APP_RATIO.toFixed(1)}× {t('the 280 MB app', '280 MB 的 app')}</text>
+          <rect x="26" y="256" width="248" height="10" rx="5" fill="var(--line)" />
+          <rect x="26" y="256" width={phase === 2 ? 132 : phase >= 3 ? 248 : 0} height="10" rx="5" fill="var(--gen)" />
+          <text x="26" y="278" class="detail" fill={phase === 2 ? 'var(--gen)' : phase >= 3 ? 'var(--accent)' : 'var(--muted)'}>{phase === 2 ? t('downloading in the background', '在后台下载') : phase >= 3 ? t('ready on this Mac', '这台 Mac 上已就绪') : t('not on this Mac yet', '这台 Mac 上还没有')}</text>
+          <text x="26" y="298" class="detail" fill="var(--muted)">{t('a draft speeds decoding; VAD finds speech', '草稿让解码更快；VAD 找出说话声')}</text>
 
-          <rect x="12" y="294" width="276" height="104" rx="9" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="26" y="316" class="boxtitle">{t('ALREADY ON THIS MAC', '已经在这台 Mac 上')}</text>
-          <text x="26" y="342" class="detail">{t('another ActNow app downloaded them', '别的 ActNow 应用下好的')}</text>
-          <text x="26" y="368" class="detail strong" fill={phase === 1 ? 'var(--accent)' : 'var(--fg)'}>{t('Use them: nothing downloads', '用它们：不用下载')}</text>
-          <text x="26" y="388" class="detail" fill="var(--muted)">{t('claimed, not copied', '只认领，不复制')}</text>
+          <rect x="12" y="322" width="276" height="128" rx="9" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="26" y="344" class="boxtitle">{t('ALREADY ON THIS MAC', '已经在这台 Mac 上')}</text>
+          <text x="26" y="370" class="detail">{t('another ActNow app (same family) downloaded them', '同属 ActNow 家族的另一个应用下好的')}</text>
+          <text x="26" y="396" class="detail strong" fill={phase === 1 ? 'var(--accent)' : 'var(--fg)'}>{t('Use them: claims the files', '用它们：认领这些文件')}</text>
+          <text x="26" y="418" class="detail" fill="var(--muted)">{t('a missing VAD still downloads', '缺的 VAD 仍要下载')}</text>
+          <text x="26" y="440" class="detail" fill="var(--muted)">{t('an alternative for now, only if the pack is missing', '推荐包不在时，才先用替代的')}</text>
 
-          <rect x="12" y="410" width="276" height="100" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="26" y="432" class="boxtitle">{t('LANGUAGE MODEL', '语言模型')}</text>
-          <text x="26" y="458" class="detail">{t('remote: an API or a server on this Mac', '远程：API 或本机的服务器')}</text>
-          <text x="26" y="484" class="detail">{t('set up in Settings → Language models', '去设置 → 语言模型里配')}</text>
+          <rect x="12" y="458" width="276" height="132" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="26" y="480" class="boxtitle">{t('LANGUAGE MODEL', '语言模型')}</text>
+          <text x="26" y="506" class="detail">{t('remote: an API, or a server on this Mac', '远程：API，或本机的服务器')}</text>
+          <text x="26" y="532" class="detail">{t('set up in Settings → Language models', '去设置 → 语言模型里配')}</text>
+          <text x="26" y="558" class="detail" fill="var(--muted)">{t('the guide waits, with a way back', '引导在这里等，配好能回来')}</text>
 
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('the speech model has 1.7B parameters at 8 bits', '语音模型是 1.7B 参数、8 位')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('13 files: 9 speech, 2 draft, 2 VAD', '13 个文件：9 个语音、2 个草稿、2 个 VAD')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('speech 1.7B at 8 bits; draft bf16', '语音 1.7B、8 位；草稿 bf16')}</text>
         {:else}
           <rect x="24" y="76" width="340" height="270" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="42" y="102" class="boxtitle">{t('RECOMMENDED PACK', '推荐的语音包')}</text>
-          <text x="42" y="134" class="mono">{VOXT_SETUP_ASR_NAME}</text>
-          <text x="42" y="158" class="mono">{VOXT_SETUP_VAD_NAME}</text>
-          <text x="42" y="192" class="detail strong">{VOXT_SETUP_PACK_GB.toFixed(2)} GB</text>
-          <text x="150" y="192" class="detail" fill="var(--muted)">{fmt(VOXT_MODEL_TOTAL_BYTES)} + {fmt(VOXT_MODEL_VAD_BYTES)} B</text>
-          <text x="42" y="216" class="detail">{t('about', '约')} {VOXT_SETUP_PACK_APP_RATIO.toFixed(1)}× {t('the 280 MB app', '280 MB 的 app')}</text>
-          <rect x="42" y="234" width="300" height="10" rx="5" fill="var(--line)" />
-          <rect x="42" y="234" width={phase >= 2 ? 300 : 0} height="10" rx="5" fill="var(--gen)" />
-          <text x="42" y="266" class="detail" fill={phase >= 2 ? 'var(--gen)' : 'var(--muted)'}>{phase >= 2 ? t('downloading in the background', '在后台下载') : t('not on this Mac yet', '这台 Mac 上还没有')}</text>
-          <text x="42" y="292" class="detail" fill="var(--muted)">{t('the guide can move on while it downloads', '下载时引导可以先往下走')}</text>
-          <text x="42" y="318" class="detail" fill="var(--muted)">{t('a speech model turns sound into words; the VAD finds the speech', '语音模型把声音变成字，VAD 找出哪里在说话')}</text>
+          <text x="42" y="102" class="boxtitle">{t('SPEECH PACK · SOUND → WORDS', '语音包 · 声音 → 文字')}</text>
+          <text x="42" y="130" class="mono">{VOXT_SETUP_ASR_NAME}</text>
+          <text x="42" y="152" class="mono">{VOXT_SETUP_DRAFT_NAME}</text>
+          <text x="42" y="174" class="mono">{VOXT_SETUP_VAD_NAME}</text>
+          <text x="42" y="202" class="detail strong">{VOXT_SETUP_PACK_GB.toFixed(2)} GB · {VOXT_SETUP_PACK_FILE_COUNT} files</text>
+          <text x="42" y="224" class="detail" fill="var(--muted)">{fmt(VOXT_MODEL_TOTAL_BYTES)} + {fmt(VOXT_SETUP_DRAFT_BYTES)}</text>
+          <text x="42" y="244" class="detail" fill="var(--muted)">+ {fmt(VOXT_MODEL_VAD_BYTES)} B = {fmt(VOXT_SETUP_PACK_BYTES)} B</text>
+          <text x="42" y="266" class="detail">{t('about', '约')} {VOXT_SETUP_PACK_APP_RATIO.toFixed(1)}× {t('the 280 MB app', '280 MB 的 app')}</text>
+          <rect x="42" y="282" width="300" height="10" rx="5" fill="var(--line)" />
+          <rect x="42" y="282" width={phase === 2 ? 160 : phase >= 3 ? 300 : 0} height="10" rx="5" fill="var(--gen)" />
+          <text x="42" y="308" class="detail" fill={phase === 2 ? 'var(--gen)' : phase >= 3 ? 'var(--accent)' : 'var(--muted)'}>{phase === 2 ? t('downloading in the background', '在后台下载') : phase >= 3 ? t('ready on this Mac', '这台 Mac 上已就绪') : t('not on this Mac yet', '这台 Mac 上还没有')}</text>
+          <text x="42" y="332" class="detail" fill="var(--muted)">{t('a draft speeds decoding; the VAD finds the speech', '草稿让解码更快；VAD 找出说话声')}</text>
 
-          <rect x="384" y="76" width="312" height="140" rx="10" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+          <rect x="384" y="76" width="312" height="156" rx="10" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
           <text x="402" y="102" class="boxtitle">{t('ALREADY ON THIS MAC', '已经在这台 Mac 上')}</text>
-          <text x="402" y="132" class="detail">{t('another ActNow app put its models here', '别的 ActNow 应用把模型下在这儿')}</text>
-          <text x="402" y="158" class="detail strong" fill={phase === 1 ? 'var(--accent)' : 'var(--fg)'}>{t('Use them: nothing downloads', '用它们：不用下载')}</text>
-          <text x="402" y="184" class="detail" fill="var(--muted)">{t('Voxt only claims them', 'Voxt 只是认领')}</text>
+          <text x="402" y="130" class="detail">{t('another ActNow app (same family) put its models here', '同属 ActNow 家族的另一个应用把模型下在这儿')}</text>
+          <text x="402" y="156" class="detail strong" fill={phase === 1 ? 'var(--accent)' : 'var(--fg)'}>{t('Use them: claims the files, no second copy', '用它们：认领这些文件，不再存一份')}</text>
+          <text x="402" y="180" class="detail" fill="var(--muted)">{t('a missing VAD still downloads', '缺的 VAD 仍要下载')}</text>
           <text x="402" y="206" class="detail" fill="var(--muted)">{t('an alternative for now, only if the pack is missing', '推荐包不在时，才先用替代的')}</text>
 
-          <rect x="384" y="232" width="312" height="114" rx="10" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="402" y="258" class="boxtitle">{t('LANGUAGE MODEL', '语言模型')}</text>
-          <text x="402" y="288" class="detail">{t('remote: an API or a server on this Mac', '远程：API 或本机的服务器')}</text>
-          <text x="402" y="314" class="detail">{t('set up in Settings → Language models', '去设置 → 语言模型里配')}</text>
-          <text x="402" y="338" class="detail" fill="var(--muted)">{t('the guide waits here, with a way back', '引导在这里等，配好能回来')}</text>
+          <rect x="384" y="244" width="312" height="104" rx="10" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="402" y="270" class="boxtitle">{t('LANGUAGE MODEL', '语言模型')}</text>
+          <text x="402" y="298" class="detail">{t('remote: an API or a server on this Mac', '远程：API 或本机的服务器')}</text>
+          <text x="402" y="322" class="detail">{t('set up in Settings → Language models', '去设置 → 语言模型里配')}</text>
+          <text x="402" y="342" class="detail" fill="var(--muted)">{t('the guide waits here, with a way back', '引导在这里等，配好能回来')}</text>
 
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('one pack: a speech model for this Mac and the VAD it needs', '一个包：适合这台 Mac 的语音模型，以及它需要的 VAD')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('13 files: 9 speech model, 2 draft, 2 VAD', '13 个文件：9 个语音模型、2 个草稿、2 个 VAD')}</text>
         {/if}
       {/if}
 

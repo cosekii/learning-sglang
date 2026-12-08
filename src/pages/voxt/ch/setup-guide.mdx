@@ -13,37 +13,37 @@ export const deep = await deepFor('voxt-setup-guide');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-This appendix follows the setup guide, in `Voxt/onboarding.go`, `Voxt/onboarding_view.go`, `Voxt/onboarding_steps.go`, `Voxt/onboarding_models.go` and `Voxt/internal/settings/settings.go`. The guide's dialog sits in the same window as the app; the models it downloads are the ones Ch. 11 drew, so this chapter names the pack rather than redrawing the catalogue.
+This appendix follows the setup guide, in `Voxt/onboarding.go`, `Voxt/onboarding_view.go`, `Voxt/onboarding_steps.go`, `Voxt/onboarding_models.go` and `Voxt/internal/settings/settings.go`. The guide's dialog sits in the same window as the app. Ch. 11 drew a model-plus-VAD job; the guide's pack adds the speech model's DFlash draft, so this chapter gives the guide's own 13-file total.
 
-Step 1 is why it opens. `maybeOnboard` calls `openOnboarding` while `prefs.Setup.Done` is false (`onboarding.go:144-147`), and `Setup.Done` is the flag the guide writes when it closes (`internal/settings/settings.go:309-311`). The dialog is at most `600 × 440` in an `800 × 520` window, with the step bar and footer always visible (`onboarding_view.go:88-102`; `docs/behavior.md` §8.2). The three missing items are the guide's permission, speech-model and language-model inputs.
+Step 1 is why it opens. `maybeOnboard` calls `openOnboarding` while `prefs.Setup.Done` is false (`onboarding.go:144-147`), and `Setup.Done` is the flag the guide writes when it closes (`internal/settings/settings.go:309-311`). The dialog is at most `600 × 440` in an `800 × 520` window; its content scrolls while the step bar and footer stay visible (`onboarding_view.go:99-102`; `docs/behavior.md` §8.2). The three missing items are the guide's permission, speech-model and language-model inputs. The welcome step also carries the privacy promise: audio and history stay on this Mac, a browser address only picks the rules, and the model never sees it (`onboarding_steps.go:33-45`).
 
-Step 2 is the map: seven steps, each skippable (`onboarding.go:3-9`, `:48-55`; `onboarding_view_state.go:262-265`). `obGo` moves and clamps the step (`onboarding.go:232-240`), and the welcome rows are the privacy promise (`onboarding_steps.go:38-58`).
+Step 2 is the map: seven steps, each skippable (`onboarding.go:3-7`, `:48-54`; `onboarding_view_state.go:262-265`). `obGo` only moves and clamps the step (`onboarding.go:233-240`); no check appears because no try has run. `obSessionChanged` is the only writer of `passed`, and it sets an entry only after a try ends with a non-empty result (`:207-217`); `onboarding_view.go` `obHeader` draws that check (`:114-137`).
 
 Step 3 is the try. It is a real session started with `Try: true`, so nothing is inserted or kept (`onboarding.go:168-177`; `session.StartRequest.Try`). `obSessionChanged` passes only the step whose stored session id reaches `Done` with a non-empty result (`:207-217`); `obGo` refuses to move while `obBusy()` is true, and `closeOnboarding` cancels the running session (`:220-240`).
 
-Step 4 is the models step. The pack is `ASRAccurate` plus `VADSilero` (`onboarding.go:250-253`; `internal/models/catalog.go:200-203`, `:349-354`), `2,467,856,503 + 1,238,323 = 2,469,094,826 B`, about `8.8×` the `280 MB` app. `obSurvey` finds models other ActNow apps already put on the Mac (`:273-292`), `obUse` claims them without downloading (`:294-315`), and the language model is remote, set up in Settings (`onboarding_models.go:48-77`).
+Step 4 is the models step. `obPack` is the speech model, its catalogue draft and the VAD (`onboarding.go:253-279`); `obDownload` downloads both the model and the draft. The pack is `Qwen3-ASR 1.7B (8bit)` + `Qwen3-ASR 1.7B DFlash draft` + `Silero VAD v6` (`internal/models/catalog.go:200-203`, `:357-363`, `:349-354`): `2,467,856,503 + 725,686,194 + 1,238,323 = 3,194,781,020 B`, 13 files, about `11.4×` the `280 MB` app. The bar is partial while downloading and full when ready. `obSurvey` finds models other ActNow apps already put on the Mac (`:281-302`); `obUse` claims those existing files but still downloads a missing dependency such as the VAD (`:327-346`); the language model is remote, set up in Settings (`onboarding_models.go:48-77`).
 
-Step 5 is the two exits. `closeOnboarding` writes `Setup.Done = true` (`onboarding.go:220-230`); `openOnboarding` reopens at the step left this run (`:110-121`); `finishOnboarding` navigates to the page chosen on the last step (`:136-142`). The welcome step's `Voxt 1.x` card and the shortcut-conflict prompt that waits for the guide are `onboarding_steps.go:76-100`, `docs/voxt-migration.md:85` and `settings_shortcuts_family.go`.
+Step 5 is the two exits. `closeOnboarding` writes `Setup.Done = true` (`onboarding.go:220-231`); `openOnboarding` reopens at the step left this run (`:110-121`); `finishOnboarding` clears the tries and navigates to the page chosen on the last step (`:127-132`). The welcome step's `Voxt 1.x` card and the shortcut-conflict prompt that waits for the guide are `onboarding_steps.go:52-70`, `docs/voxt-migration.md:85` and `settings_shortcuts_family.go`.
 
-Constructed: the try result `hello world` (Ch. 1's sample) and the stage's dialog text. Real: the step list, the first-start rule, the dialog size, the pack and its sizes, the try rules, the `Use them` claim, the language-model boundary, and the `done` flag. Source revision: `sglang-omni origin/main@b287191d2310753e8774aa9a9f9a177bc7bb7aef`. No real app, helper, model download or session was run.
+Constructed: the try result `hello world` (Ch. 1's sample) and the stage's dialog text. Real: the step list, the first-start rule, the dialog size, the pack's three models and 13-file total, the try rules, the `Use them` claim plus missing-dependency download, the language-model boundary, and the `done` flag. Source revision: `sglang-omni origin/main@b287191d2310753e8774aa9a9f9a177bc7bb7aef`. No real app, helper, model download or session was run.
 
 </details>
 
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-本章附录跟设置引导走一遍，出处是 `Voxt/onboarding.go`、`Voxt/onboarding_view.go`、`Voxt/onboarding_steps.go`、`Voxt/onboarding_models.go` 和 `Voxt/internal/settings/settings.go`。引导的对话框盖在 app 同一个窗口上；它下载的模型就是第 11 章画过的那些，所以本章只点名这个包，不再重画整个目录。
+本章附录跟设置引导走一遍，出处是 `Voxt/onboarding.go`、`Voxt/onboarding_view.go`、`Voxt/onboarding_steps.go`、`Voxt/onboarding_models.go` 和 `Voxt/internal/settings/settings.go`。引导的对话框盖在 app 同一个窗口上。第 11 章画的是语音模型加 VAD 的下载任务；引导的包多带一个语音模型的 DFlash 草稿，所以本章给的是引导自己的 13 文件总数。
 
-第 1 步是为什么打开。`prefs.Setup.Done` 为假时，`maybeOnboard` 调 `openOnboarding`（`onboarding.go:144-147`），而 `Setup.Done` 就是引导关闭时写下的标记（`internal/settings/settings.go:309-311`）。对话框在 `800 × 520` 的窗口里最多 `600 × 440`，步骤条和底部按钮一直看得见（`onboarding_view.go:88-102`；`docs/behavior.md` §8.2）。缺的三样是引导的权限、语音模型和语言模型输入。
+第 1 步是为什么打开。`prefs.Setup.Done` 为假时，`maybeOnboard` 调 `openOnboarding`（`onboarding.go:144-147`），而 `Setup.Done` 就是引导关闭时写下的标记（`internal/settings/settings.go:309-311`）。对话框在 `800 × 520` 的窗口里最多 `600 × 440`；内容可以滚动，步骤条和底部按钮一直看得见（`onboarding_view.go:99-102`；`docs/behavior.md` §8.2）。缺的三样是引导的权限、语音模型和语言模型输入。欢迎那一步还带着隐私承诺：声音和历史留在这台 Mac，浏览器地址只用来选规则，模型看不到它（`onboarding_steps.go:33-45`）。
 
-第 2 步是地图：七个步骤，每步都能跳过（`onboarding.go:3-9`、`:48-55`；`onboarding_view_state.go:262-265`）。`obGo` 移动并夹住步号（`onboarding.go:232-240`），欢迎页的三行就是隐私承诺（`onboarding_steps.go:38-58`）。
+第 2 步是地图：七个步骤，每步都能跳过（`onboarding.go:3-7`、`:48-54`；`onboarding_view_state.go:262-265`）。`obGo` 只移动并夹住步号（`onboarding.go:233-240`）；还没有试用跑过，所以没有勾。`obSessionChanged` 是唯一写 `passed` 的地方，只在试用带着非空结果结束时写一项（`:207-217`）；`onboarding_view.go` 的 `obHeader` 再把它画成勾（`:114-137`）。
 
 第 3 步是试用。它是以 `Try: true` 启动的真会话，所以不插入、也不留历史（`onboarding.go:168-177`；`session.StartRequest.Try`）。`obSessionChanged` 只把存着这次会话 id、且到达 `Done`、结果非空的那一步标成通过（`:207-217`）；`obGo` 在 `obBusy()` 为真时不许移动，`closeOnboarding` 会取消正在跑的会话（`:220-240`）。
 
-第 4 步是模型步。包是 `ASRAccurate` 加 `VADSilero`（`onboarding.go:250-253`；`internal/models/catalog.go:200-203`、`:349-354`），`2,467,856,503 + 1,238,323 = 2,469,094,826 B`，约是 `280 MB` 那个 app 的 `8.8×`。`obSurvey` 找别的 ActNow 应用已经放进这台 Mac 的模型（`:273-292`），`obUse` 认领但不下载（`:294-315`），语言模型是远程的，在设置里配（`onboarding_models.go:48-77`）。
+第 4 步是模型步。`obPack` 是语音模型、它的目录草稿和 VAD（`onboarding.go:253-279`），`obDownload` 模型和草稿都下载。包是 `Qwen3-ASR 1.7B (8bit)` + `Qwen3-ASR 1.7B DFlash draft` + `Silero VAD v6`（`internal/models/catalog.go:200-203`、`:357-363`、`:349-354`）：`2,467,856,503 + 725,686,194 + 1,238,323 = 3,194,781,020 B`，13 个文件，约是 `280 MB` 那个 app 的 `11.4×`。进度条在下载时只有一部分，就绪时才满。`obSurvey` 找别的 ActNow 应用已经放进这台 Mac 的模型（`:281-302`）；`obUse` 认领这些已有文件，但仍会下载缺的依赖，比如 VAD（`:327-346`）；语言模型是远程的，在设置里配（`onboarding_models.go:48-77`）。
 
-第 5 步是两种离开。`closeOnboarding` 写下 `Setup.Done = true`（`onboarding.go:220-230`）；`openOnboarding` 在这次运行里回到离开的那一步（`:110-121`）；`finishOnboarding` 跳到最后一步选的页面（`:136-142`）。欢迎页的 `Voxt 1.x` 卡、以及等引导关掉的快捷键冲突提示，是 `onboarding_steps.go:76-100`、`docs/voxt-migration.md:85` 和 `settings_shortcuts_family.go`。
+第 5 步是两种离开。`closeOnboarding` 写下 `Setup.Done = true`（`onboarding.go:220-231`）；`openOnboarding` 在这次运行里回到离开的那一步（`:110-121`）；`finishOnboarding` 清掉试用并跳到最后一步选的页面（`:127-132`）。欢迎页的 `Voxt 1.x` 卡、以及等引导关掉的快捷键冲突提示，是 `onboarding_steps.go:52-70`、`docs/voxt-migration.md:85` 和 `settings_shortcuts_family.go`。
 
-构造的部分：试用的结果 `hello world`（第 1 章的样本）和台上的对话框文字。真实的部分：步骤列表、第一次启动的规则、对话框尺寸、包和它的大小、试用的判定、`Use them` 的认领、语言模型的边界，以及 `done` 标记。源码版本：`sglang-omni origin/main@b287191d2310753e8774aa9a9f9a177bc7bb7aef`。没有运行真实的 app、helper、模型下载或会话。
+构造的部分：试用的结果 `hello world`（第 1 章的样本）和台上的对话框文字。真实的部分：步骤列表、第一次启动的规则、对话框尺寸、包的三个模型和 13 文件总数、试用的判定、`Use them` 的认领与补下载、语言模型的边界，以及 `done` 标记。源码版本：`sglang-omni origin/main@b287191d2310753e8774aa9a9f9a177bc7bb7aef`。没有运行真实的 app、helper、模型下载或会话。
 
 </details>
