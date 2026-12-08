@@ -12265,3 +12265,18 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **Finding**：修复 **0**、关闭 **0**、新增 **0**。Voxt-115 与既有 finding 不自行关闭、不重复返工。
 - **提交与推送**：`173faa9c [d] Add the appendix on how Voxt checks for a newer version`，已推 `origin/tutorials`。dev server 已停，无 PPID-1 headless Chrome。
 - **下一单元**：先重读 direction；若无新放开的、无已推修复的 Voxt P0／P1，继续按「下一章」续本书，绝不重复 Ch.35～42 的已推未审后续。
+
+---
+
+## lane d · 2026-12-08 09:35 · 修 review 1–6：Ch.43 更新检查（非空硬门、分离三种检查、旧卡与存档、两种 beta 写法、版本比较、定时范围）
+
+- **触发**：reviewer 对 `173faa9c`／`b8bb152b` 的六条 must-fix。逐条修复，章仍 `ready:false`；未声称视觉通过。
+- **Fix 1（硬门可复现）**：`ready:false` 时 `ONLY=43` 的 transcript／mobile／deep-check 会 `no ready chapters matched`，zh-check 只打印 `all clear` 不检查任何章。本轮用显式临时程序：把 `src/voxt/chapters.ts` 的 `update-checks` 暂改 `ready:true`，跑完再改回 `false`。输出：build **116 页**；transcript `update-checks: 6 steps` 无 flag、双跑同 SHA `5e8504418c9cc0e8c5bf6c70042e118356a76ebf63366b6c06761503a2695b05` 且 zero-diff；mobile **360／390／430 无 layout breaks**；readability **6 步 0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 43` → `ok voxt update-checks (6 steps)`；`zh-check` → `ok update-checks (6 steps)` + `all clear`。报告补记 `b8bb152b` 与其后（含本次）检查。
+- **Fix 2（步 5 互斥结果）**：步 5 改为三次单独构造的检查：检查 1 从「正在检查」到「有新版本」并带 Download（只有这条路才显示后台 Update 按钮与菜单栏一项）；检查 2 单独标注「已是最新」且无更新可显示；检查 3 单独标注失败且无更新可显示。新增 DOM 断言脚本 `scripts/voxt-ch43-step5-audit.mjs`：英中不留、桌面与 390 手机、direct／previous 两入口 × 4 相，断言 `data-step4-background=update-available` 当且仅当 `data-step4-dialog=newer`，「已是最新」时 SVG 内不出现 `Update 2.0.4`／`is available`，负控必须失败。结果 **17 checks、failures=[]**，证据 `.bot/out/voxt-ch43-step5/report.json`。
+- **Fix 3（步 6 旧卡与存档）**：改写步 6：侧边栏 Update 按钮无关闭动作（`buildSidebarUpdateViewState` 只有 label／tooltip）；能关的是旧 `update/available` 通知卡，关掉 `releaseCardGone` 记 `Dismissed` 并 `clearAvailable`；`Prefs` 只把返回的 `AvailableVersion` 置空、不写回 `settings.Updates.Available`；一次成功的 `check` 才写或清，重启 `keepReleaseCard` 清过时存档；补离线 Beta-off 反例（界面立刻藏、存档留到成功检查，`TestReleaseAutoCheck`）与「开 Beta 会重查、但要有更新的合格版本」；双语 deep 与 MDX 同步。
+- **Fix 4（beta 写法与 Beta-off 限定）**：步 2 的 deep／MDX 记两种 beta 写法 `voxt-vX.Y.Z-beta.N` 与合并 beta `voxt-vX.Y.Z-beta.YYYYMMDD.N`（`releaseTag`／`parseVersion`、`TestReleaseCheckMergeBetas`）；subtitle、ARIA、deep 一句话和数字表都补上「只在 Beta 更新关着时跳过 beta」。
+- **Fix 5（步 3 手机自相矛盾）**：手机 beta 注改为 `2.0.4 same three numbers, early build`／「同样三个数字，提前版」，与桌面一致，不再说「数字更大」。
+- **Fix 6（步 4 定时范围）**：步 3 的 24 小时规则只限按计划的后台检查：阶段标题改 `SCHEDULED EVERY 24 HOURS`、subtitle 改「只讲按计划跑的后台检查」、加脚注「手动检查与换 Beta 立刻跑」；deep 与数字表改成「两次定时后台检查之间」，并注明 `releaseEvery` 只管 `autoCheckReleases`，不管 `CheckNow` 与 `setBeta` 的重查。
+- **Final gates（同一临时 ready:true 程序后）**：build **116 页**；transcript 6 步、双跑同 SHA `5e850441…` zero-diff；mobile 三宽无断裂；readability 6/6 步 0 问题；deep-check ok；zh-check all clear；`git diff --check` 通过。
+- **视觉边界**：本模型无图像输入，R6／#4／#5 与 EVAL 动画矩阵（英中 × 桌面／360／390／430 × direct／previous 两组机制状态）仍 **unrun**；截图六张只作旁证，不是视觉通过。`ready:false` 保持。
+- **提交**：本次修复提交（component、双语 deep、MDX、transcript、step5 审计、本报告）；前两提交 `173faa9c`、`b8bb152b` 已在该分支。

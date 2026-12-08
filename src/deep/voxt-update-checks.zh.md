@@ -27,13 +27,13 @@ app 在 GitHub 上读什么，又留下什么？
 
 ## Step 2 · 读这张清单
 
-> **一句话：** 从 GitHub 的 Release 里只留真正的 Voxt tag，挑掉草稿和 beta，取版本号最高的。
+> **一句话：** 从 GitHub 的 Release 里只留真正的 Voxt tag，挑掉草稿，Beta 更新关着时挑掉 beta，取版本号最高的。
 
 ### 图上是什么
 
 - `GITHUB'S ANSWER` 里有四条：草稿 `2.0.5`、beta `2.0.4-beta.1`、正式 `2.0.4`、更旧的 `1.16.3`。
 - 草稿先被丢掉：草稿是还没发布的版本。
-- beta 接着被丢掉，但只在 Beta 更新关着时。打开它，beta 也算。
+- beta 接着被丢掉，但只在 Beta 更新关着时。打开它，beta 也算。两种 beta 写法都算：`-beta.N` 和合并 beta `-beta.YYYYMMDD.N`。
 - `WHAT SURVIVES` 留下正式条目，圈出号码最高的 `2.0.4`；更旧的还留在清单里，只是不用。
 - 旁边注明回答大小：最多 8 MB。
 
@@ -42,12 +42,13 @@ app 在 GitHub 上读什么，又留下什么？
 | 值 | 意思 |
 |---|---|
 | 4 条 Release | 构造的回答 |
+| 2 种 beta 写法 | `voxt-vX.Y.Z-beta.N` 和 `voxt-vX.Y.Z-beta.YYYYMMDD.N` |
 | 8 MB | app 最多读 GitHub 回答的这么多 |
 | 1 个胜出 | 过滤后留下的最高版本 |
 
 ### 代码里
 
-`fetchReleases` 用 GET 读发布清单（地址是 `https://api.github.com/repos/sgl-project/sglang-omni/releases?per_page=30`），最多读 `maxReleases = 8 << 20` 字节（`Voxt/updates_github.go:44-46,61,134-165`）。`newestRelease` 丢掉 tag 不匹配 `^voxt-vX.Y.Z(-beta.N)?$` 的，也丢掉草稿（`:80-81,174-177`）。当 `beta` 为假时，它丢掉 prerelease 或 beta 版本（`:178-181`）。它按元组比较留下最大的版本（`:182-193`）。`parseVersion` 把正式版读成一个「没有数字的 beta」再加正式标记 1（`:84-105`）。四条 Release 都是按代码接受的形式构造的。
+`fetchReleases` 用 GET 读发布清单（地址是 `https://api.github.com/repos/sgl-project/sglang-omni/releases?per_page=30`），最多读 `maxReleases = 8 << 20` 字节（`Voxt/updates_github.go:44-46,61,134-165`）。`newestRelease` 丢掉 tag 不匹配 `^voxt-vX.Y.Z(-beta.N)?$` 的，也丢掉草稿（`:80-81,174-177`）。`releaseTag` 和 `parseVersion` 两种 beta 写法都接受：`voxt-vX.Y.Z-beta.N`，以及 Voxt Beta 每次合并发的 `voxt-vX.Y.Z-beta.YYYYMMDD.N`（`:79-105`；`Voxt/updates_github_test.go:195-235` 的 `TestReleaseCheckMergeBetas`）。当 `beta` 为假时，它丢掉 prerelease 或 beta 版本（`:178-181`）。它按元组比较留下最大的版本（`:182-193`）。`parseVersion` 把正式版读成一个「没有数字的 beta」再加正式标记 1（`:84-105`）。四条 Release 都是按代码接受的形式构造的。
 
 ### 下一步
 
@@ -81,13 +82,14 @@ app 到底什么时候去看？
 
 ## Step 4 · 什么时候去看
 
-> **一句话：** 启动一分钟后先看一次，之后每小时一次决定要不要看，只有上次检查满一天才真的看。
+> **一句话：** 只讲按计划跑的后台检查：启动一分钟后先看一次，之后每小时一次决定要不要看，只有上次定时看满一天才真的看。
 
 ### 图上是什么
 
-- `LAUNCH`：启动一分钟后先看一次。
-- `EVERY HOUR`：每小时一次，读时钟、决定看不看。
-- `EVERY 24 HOURS`：规则是上次成功检查满一天才看，否则就等。
+- `LAUNCH`：按计划的后台检查在启动一分钟后先看一次。
+- `EVERY HOUR`：每小时一次，读时钟、决定这次定时检查要不要看。
+- `SCHEDULED EVERY 24 HOURS`：这是那次定时检查的规则，上次定时看满一天才看，否则就等。
+- 这条时钟不是所有检查的规则：手动点 `Check for Updates…`、以及切换 Beta 更新时的那次重查，都立刻就跑。
 - `THE SAME LIST`：清单没变时，靠存下的 ETag，GitHub 回 304 没改，所以不重新下载，这一次几乎不花什么。
 - `GIVE UP`：10 秒超时；错过一次就安静地算了。
 
@@ -95,14 +97,14 @@ app 到底什么时候去看？
 
 | 值 | 意思 |
 |---|---|
-| 1 分钟 | 启动后第一次看的时间 |
+| 1 分钟 | 启动后第一次定时看的时间 |
 | 1 小时 | 每小时检查一次时钟 |
-| 24 小时 | 两次真看之间至少隔这么久 |
+| 24 小时 | 两次按计划的后台检查之间至少隔这么久 |
 | 10 秒 | 一次看的超时 |
 
 ### 代码里
 
-`releaseFirstWait = time.Minute`、`releaseTick = time.Hour`、`releaseEvery = 24 * time.Hour`（`Voxt/updates_github.go:51-56`）。`watchReleases` 先等第一次，再每小时发一次 tick（`:427-437`）。`autoCheckReleases` 在检查关着、或上次检查还不到 24 小时时直接返回、不看（`:397-406`）。`releaseTimeout = 10 * time.Second` 限住一次看（`:48-49`）。`fetchReleases` 带上存下的 ETag 作 `If-None-Match`，把 304 当成「没有新清单」（`:134-165`）。节奏来自代码；时钟这张图是本章画的。
+`releaseFirstWait = time.Minute`、`releaseTick = time.Hour`、`releaseEvery = 24 * time.Hour`（`Voxt/updates_github.go:51-56`）。`watchReleases` 先等第一次，再每小时发一次 tick（`:427-437`）。`autoCheckReleases` 在检查关着、或上次检查还不到 24 小时时直接返回、不看（`:397-406`）。`releaseEvery` 只限这条按计划的后台检查：`CheckNow` 是手动检查，立刻就跑（`:253`）；切换 Beta 更新时，`setBeta` 也立刻起一次后台检查（`Voxt/updates.go:238-250`）。`releaseTimeout = 10 * time.Second` 限住一次看（`:48-49`）。`fetchReleases` 带上存下的 ETag 作 `If-None-Match`，把 304 当成「没有新清单」（`:134-165`）。节奏来自代码；时钟这张图是本章画的。
 
 ### 下一步
 
@@ -110,53 +112,57 @@ app 到底什么时候去看？
 
 ## Step 5 · 你会看到什么
 
-> **一句话：** 你自己点的检查打开对话框，给三种答案之一；后台检查只点亮一个按钮和菜单栏里的一项。
+> **一句话：** 你自己点的一次检查从「正在检查」走到「有新版本」并带下载；另两次单独标注的检查分别显示「已是最新」和失败，都没有更新可显示。
 
 ### 图上是什么
 
-- `CHECK FOR UPDATES…` 这个对话框经过四种状态：`正在检查更新…`、`已是最新`、`有 Voxt 2.0.4` 并带一段说明和一个 `下载` 按钮、以及 `没能检查更新` 并写明原因。
-- 失败原因是具体的：GitHub 的次数限制（等一小时）、超时，或其他读取出错。
-- `IN THE BACKGROUND`：有新版本时显示成侧边栏底部按钮（`Update 2.0.4`）和菜单栏里的一项；它 `从不弹窗口`。
-- 后台检查失败只写一行日志。
+- `检查 1 · 你点` 是一次流程：先 `正在检查更新…`，再 `有 Voxt 2.0.4`，带一段说明和一个 `下载` 按钮。
+- 只有走到「有新版本」这条路时，`IN THE BACKGROUND` 才显示侧边栏底部按钮（`Update 2.0.4`）和菜单栏里的一项；它 `从不弹窗口`。
+- `检查 2 · 没有新版本` 是另一次单独构造的检查，答案是「已是最新」：`Voxt 2.0.3 就是最新版本`，没有更新可显示。
+- `检查 3 · 读不到` 又是一次单独构造的检查，写明原因（次数超限、超时，或别的读取出错），没有更新可显示。
 - `下载` 在有 dmg 时打开 dmg，否则打开发布页。
 
 ### 图上的数字
 
 | 值 | 意思 |
 |---|---|
-| 4 个对话框状态 | 检查中、最新、有新版本、失败 |
-| 2 个显示处 | 侧边栏底部按钮和菜单栏一项 |
+| 3 次单独的检查 | 一次成功流程，再两次各自单独跑的结果 |
+| 2 个显示处 | 侧边栏底部按钮和菜单栏一项，只在有新版本时 |
 | 0 个窗口 | 后台检查打开的窗口数 |
 
 ### 代码里
 
-`buildReleaseViewState` 决定对话框标题：「正在检查更新…」「没能检查更新」「有 Voxt X」「已是最新」（`Voxt/updates_view_state.go:90-109`）。`releaseErrTextFor` 写出次数限制和超时（`:112-120`）。侧边栏控件由 `buildSidebarUpdateViewState` 生成（`:134-154`）。`checkReleasesBackground` 失败时记日志再返回，有新版本时通过 `OnChange` 显示（`Voxt/updates_github.go:408-425`）。`downloadRelease` 打开地址（`:393`）；`newestRelease` 优先匹配的 `.dmg`，没有就用发布页（`:185-191`）。版本是构造的；状态来自代码。
+`buildReleaseViewState` 每次检查只决定一个对话框标题：「正在检查更新…」「没能检查更新」「有 Voxt X」「已是最新」（`Voxt/updates_view_state.go:90-109`）。`releaseErrTextFor` 写出次数限制和超时（`:112-120`）。侧边栏控件由 `buildSidebarUpdateViewState` 生成（`:134-154`）。`checkReleasesBackground` 失败时记日志再返回，有新版本时通过 `OnChange` 显示（`Voxt/updates_github.go:408-425`）。`downloadRelease` 打开地址（`:393`）；`newestRelease` 优先匹配的 `.dmg`，没有就用发布页（`:185-191`）。三次检查是各自构造的；只在对话框显示新版本时台上才出现更新，所以「已是最新」和「有更新可下载」不会同时出现。
 
 ### 下一步
 
 app 什么时候不再提醒你？
 
-## Step 6 · 什么时候不再提醒
+## Step 6 · 记下的版本和旧卡片
 
-> **一句话：** 关掉会记住那一个版本，所以它一直安静，直到有更新的版本，或你打开 beta。
+> **一句话：** 只有旧的通知卡能关掉；存下的版本会先藏起来，但要等一次成功的检查才真正清掉。
 
 ### 图上是什么
 
-- `DISMISSED`：更新按钮被关掉，版本被记住；重启后同一个版本仍不出现。
-- `COMES BACK WHEN` 列出提醒回来的两条路：有更新的版本，或你打开 Beta 更新。
-- `A SAVED VERSION IS CLEARED WHEN` 列出几道门：你已经是那个版本或更新；存下的版本其实不更新；它是 beta 而 Beta 更新关着。重启也会清掉过时的存档。
+- `THE SIDEBAR BUTTON` 上是 `Update 2.0.4`。它没有关闭动作：`buildSidebarUpdateViewState` 只给标签和提示，所以侧边栏按钮不是关掉的那条路。
+- `THE OLD CARD (LEGACY)` 是 `update/available` 通知卡。关掉它会记住那个版本，并清掉存下的可用版本。
+- `A SAVED VERSION`：存下的版本在不更新、beta 而 Beta 更新关着、或已关掉时从界面藏起来。`Prefs` 只把它返回的那个值置空，`settings.Updates.Available` 里的字段没被清掉。
+- `WHAT ERASES IT`：一次成功的检查写下或清掉这个字段；重启时 `keepReleaseCard` 清掉过时的存档；关掉旧卡会调用 `clearAvailable`。
+- `OFFLINE, BETA OFF` 是反例：存下的 beta 立刻从界面藏起来，但存下的值要等一次成功的检查才清。打开 Beta 会立刻再起一次后台检查，但要有真正更新的合格版本才会出现提醒。
 
 ### 图上的数字
 
 | 值 | 意思 |
 |---|---|
-| 1 个记住的版本 | Dismissed 只记一个版本，不是所有版本 |
-| 2 条回来的路 | 更新的版本，或打开 beta |
-| 3 种清掉 | 不更新、beta 而 beta 关着、已经跑着它 |
+| 2 个地方 | 侧边栏按钮（没有关闭）和旧通知卡（能关掉） |
+| 1 件只藏不清 | `Prefs` 把存下的版本藏起来，字段还在 |
+| 2 种真正清掉 | 一次成功的检查；重启时的 `keepReleaseCard` |
+| 1 个反例 | 离线且 Beta 关：beta 立刻藏，存下的值还在 |
+| 1 次重查 | 打开 Beta 会再查；要有更新的版本才出现提醒 |
 
 ### 代码里
 
-`releaseCardGone` 把关掉的版本存进 `Updates.Dismissed`，并清掉存下的可用版本（`Voxt/updates_github.go:460-468`）。这些偏好放在 `settings.Updates`：`Beta`、`NoAutoCheck`、`LastCheck`、`Available`、`Dismissed`（`Voxt/internal/settings/settings.go:354-370`）。`Prefs` 在不更新、beta 而 `BetaOn` 为假、或等于 `Dismissed` 时清掉 `Available`（`updates_github.go:226-238`）。`BetaOn` 是用户的选择，没选就看运行版本是不是 prerelease（`settings.go:373-381`）。`keepReleaseCard` 在重启后清掉已经不再更新的存档（`updates_github.go:442-457`）。图上的版本号是构造的。
+`releaseCardGone(core.Notification)` 处理旧的 `update/available` 卡：把关掉的版本存进 `Updates.Dismissed`，并调用 `clearAvailable`（`Voxt/updates_github.go:460-468`）。侧边栏控件 `buildSidebarUpdateViewState` 没有关闭动作，只有标签和提示（`Voxt/updates_view_state.go:134-154`）。这些偏好放在 `settings.Updates`：`Beta`、`NoAutoCheck`、`LastCheck`、`Available`、`Dismissed`（`Voxt/internal/settings/settings.go:354-370`）。`Prefs` 在存下的版本不更新、beta 而 `BetaOn` 为假、或等于 `Dismissed` 时，只把返回的 `AvailableVersion` 置空，并不写回这个空值（`updates_github.go:226-238`）。一次成功的 `check` 才写下或清掉 `Updates.Available`（`:297-326`）；重启时 `keepReleaseCard` 清掉已经不再更新的存档（`:442-457`）。`setBeta` 存下选择、应用它，并在两个方向都立刻起一次后台检查（`Voxt/updates.go:238-250`），但只有更新的合格版本才会出现提醒。`TestReleaseAutoCheck` 记下了离线 Beta 关的情形：界面立刻藏起 beta，存下的值要等一次成功的检查才清（`Voxt/updates_github_test.go:407-435`）。图上的版本号是构造的。
 
 ### 下一步
 

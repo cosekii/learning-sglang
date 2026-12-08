@@ -27,13 +27,13 @@ What does the app read on GitHub, and what does it keep?
 
 ## Step 2 · Reading the list
 
-> **In one line:** From GitHub's releases it keeps only real Voxt tags, drops drafts and betas, and takes the highest version.
+> **In one line:** From GitHub's releases it keeps only real Voxt tags, drops drafts, drops betas while Beta updates is off, and takes the highest version.
 
 ### On the stage
 
 - `GITHUB'S ANSWER` holds four releases: a draft `2.0.5`, a beta `2.0.4-beta.1`, a stable `2.0.4`, and an older `1.16.3`.
 - The draft is dropped first: a draft is a release nobody published yet.
-- The beta is dropped next, but only while Beta updates is off. Turn it on and betas count.
+- The beta is dropped next, but only while Beta updates is off. Turn it on and betas count. Both beta forms count: `-beta.N` and the merge beta `-beta.YYYYMMDD.N`.
 - `WHAT SURVIVES` keeps the stable entries and circles the highest number, `2.0.4`; an older release stays in the list, unused.
 - A note sets the answer's size: at most 8 MB.
 
@@ -42,12 +42,13 @@ What does the app read on GitHub, and what does it keep?
 | Value | Meaning |
 |---|---|
 | 4 releases | the constructed answer |
+| 2 beta forms | `voxt-vX.Y.Z-beta.N` and `voxt-vX.Y.Z-beta.YYYYMMDD.N` |
 | 8 MB | the most of GitHub's answer the app reads |
 | 1 winner | the highest version that survives the filter |
 
 ### In code
 
-`fetchReleases` GETs the releases list (the address is `https://api.github.com/repos/sgl-project/sglang-omni/releases?per_page=30`), reading at most `maxReleases = 8 << 20` bytes (`Voxt/updates_github.go:44-46,61,134-165`). `newestRelease` skips a release whose tag does not match `^voxt-vX.Y.Z(-beta.N)?$` and skips drafts (`:80-81,174-177`). It skips a prerelease or beta version while `beta` is false (`:178-181`). It keeps the greatest version by tuple compare (`:182-193`). `parseVersion` reads a stable version as a beta with no numbers plus release flag 1 (`:84-105`). The four releases are constructed in the forms the code accepts.
+`fetchReleases` GETs the releases list (the address is `https://api.github.com/repos/sgl-project/sglang-omni/releases?per_page=30`), reading at most `maxReleases = 8 << 20` bytes (`Voxt/updates_github.go:44-46,61,134-165`). `newestRelease` skips a release whose tag does not match `^voxt-vX.Y.Z(-beta.N)?$` and skips drafts (`:80-81,174-177`). `releaseTag` and `parseVersion` accept both `voxt-vX.Y.Z-beta.N` and the merge beta `voxt-vX.Y.Z-beta.YYYYMMDD.N` that Voxt Beta publishes (`:79-105`; `TestReleaseCheckMergeBetas` in `Voxt/updates_github_test.go:195-235`). It skips a prerelease or beta version while `beta` is false (`:178-181`). It keeps the greatest version by tuple compare (`:182-193`). `parseVersion` reads a stable version as a beta with no numbers plus release flag 1 (`:84-105`). The four releases are constructed in the forms the code accepts.
 
 ### Next
 
@@ -81,13 +82,14 @@ When does the app actually look?
 
 ## Step 4 · When it looks
 
-> **In one line:** It looks a minute after launch, then a tick every hour decides, and it only looks when the last check is a day old.
+> **In one line:** For the scheduled background check only, it looks a minute after launch, an hourly tick decides, and it looks only when the last scheduled look is a day old.
 
 ### On the stage
 
-- `LAUNCH` gives the first look one minute after the app starts.
-- `EVERY HOUR` is a tick that reads the clock and decides whether to look.
-- `EVERY 24 HOURS` is the rule: it looks only when the last successful check is a day old; otherwise it waits.
+- `LAUNCH` gives the scheduled background check its first look one minute after the app starts.
+- `EVERY HOUR` is a tick that reads the clock and decides whether the scheduled check should look.
+- `SCHEDULED EVERY 24 HOURS` is the rule for that scheduled check: it looks only when the last scheduled look is a day old; otherwise it waits.
+- This clock is not the rule for every check: a manual `Check for Updates…` and the recheck when you change Beta updates run at once.
 - `THE SAME LIST` explains the cheap look: GitHub answers 304 Not Modified through the saved ETag, so nothing is downloaded again.
 - `GIVE UP` is a 10-second timeout; a missed look stays quiet.
 
@@ -95,14 +97,14 @@ When does the app actually look?
 
 | Value | Meaning |
 |---|---|
-| 1 minute | the first look after launch |
+| 1 minute | the first scheduled look after launch |
 | 1 hour | how often the tick checks the clock |
-| 24 hours | the least time between two real looks |
+| 24 hours | the least time between two scheduled background looks |
 | 10 seconds | the timeout for one look |
 
 ### In code
 
-`releaseFirstWait = time.Minute`, `releaseTick = time.Hour`, `releaseEvery = 24 * time.Hour` (`Voxt/updates_github.go:51-56`). `watchReleases` sleeps the first wait, then posts a tick every hour (`:427-437`). `autoCheckReleases` returns without looking when the check is off or the last check is younger than 24 hours (`:397-406`). `releaseTimeout = 10 * time.Second` bounds one look (`:48-49`). `fetchReleases` sends `If-None-Match` with the saved ETag and treats a 304 as "no new list" (`:134-165`). The cadence is the code's; the clock picture is this chapter's.
+`releaseFirstWait = time.Minute`, `releaseTick = time.Hour`, `releaseEvery = 24 * time.Hour` (`Voxt/updates_github.go:51-56`). `watchReleases` sleeps the first wait, then posts a tick every hour (`:427-437`). `autoCheckReleases` returns without looking when the check is off or the last check is younger than 24 hours (`:397-406`). `releaseEvery` gates only that scheduled background check: `CheckNow` runs a manual check at once (`:253`), and `setBeta` starts a background check immediately when Beta updates changes (`Voxt/updates.go:238-250`). `releaseTimeout = 10 * time.Second` bounds one look (`:48-49`). `fetchReleases` sends `If-None-Match` with the saved ETag and treats a 304 as "no new list" (`:134-165`). The cadence is the code's; the clock picture is this chapter's.
 
 ### Next
 
@@ -110,53 +112,57 @@ What does a check show you?
 
 ## Step 5 · What you see
 
-> **In one line:** A check you start opens a dialog with one of three answers; a background check only lights a button and a menu-bar item.
+> **In one line:** One check you start goes from checking to a newer version with Download; two separately labelled checks show up to date and a failure, each with no update to show.
 
 ### On the stage
 
-- `CHECK FOR UPDATES…`, the dialog, moves through four states: `Checking for updates…`; `You're up to date`; `Voxt 2.0.4 is available` with a short note and a `Download` button; and `Couldn't check for updates` with a reason.
-- The failure reasons are concrete: GitHub's rate limit (wait an hour), a timeout, or another read error.
-- `IN THE BACKGROUND`, a newer version shows as a sidebar footer button (`Update 2.0.4`) and one menu-bar item; it `never opens a window`.
-- A failed background check only writes a log line.
+- `CHECK 1 · YOU ASK` is one flow: `Checking for updates…` then `Voxt 2.0.4 is available` with its short note and a `Download` button.
+- Only on that newer-version path does `IN THE BACKGROUND` show a sidebar footer button (`Update 2.0.4`) and one menu-bar item; it `never opens a window`.
+- `CHECK 2 · NO NEW VERSION` is a separate constructed check with an up-to-date answer: `Voxt 2.0.3 is the newest version`, and no update to show.
+- `CHECK 3 · WOULD NOT READ` is another separate constructed check with a reason (rate limit, timeout, or another read error), and no update to show.
 - `Download` opens the dmg when the release has one, else the release page.
 
 ### The numbers on the stage
 
 | Value | Meaning |
 |---|---|
-| 4 dialog states | checking, up to date, newer, failed |
-| 2 surfaces | the sidebar footer button and the menu-bar item |
+| 3 separate checks | one success flow, then two outcomes that run alone |
+| 2 surfaces | the sidebar footer button and the menu-bar item, only on the newer path |
 | 0 windows | what a background check opens |
 
 ### In code
 
-`buildReleaseViewState` picks the dialog title: "Checking for updates…", "Couldn't check for updates", "Voxt X is available", or "You're up to date" (`Voxt/updates_view_state.go:90-109`). `releaseErrTextFor` names the rate limit and the timeout (`:112-120`). The sidebar control is built by `buildSidebarUpdateViewState` (`:134-154`). `checkReleasesBackground` logs a failure and returns, and a newer version surfaces through `OnChange` (`Voxt/updates_github.go:408-425`). `downloadRelease` opens the address (`:393`); `newestRelease` prefers a matching `.dmg` asset, else the release page (`:185-191`). The versions are constructed; the states are the code's.
+`buildReleaseViewState` picks one dialog title per check: "Checking for updates…", "Couldn't check for updates", "Voxt X is available", or "You're up to date" (`Voxt/updates_view_state.go:90-109`). `releaseErrTextFor` names the rate limit and the timeout (`:112-120`). The sidebar control is built by `buildSidebarUpdateViewState` (`:134-154`). `checkReleasesBackground` logs a failure and returns, and a newer version surfaces through `OnChange` (`Voxt/updates_github.go:408-425`). `downloadRelease` opens the address (`:393`); `newestRelease` prefers a matching `.dmg` asset, else the release page (`:185-191`). The three checks are separate constructions; the stage shows an available update only when the dialog is on the newer version, so up to date and an available update never appear together.
 
 ### Next
 
 When does the app stop reminding you?
 
-## Step 6 · When it stops nagging
+## Step 6 · The saved version and the old card
 
-> **In one line:** Dismissing remembers that one version, so it stays quiet until a newer version exists or you turn betas on.
+> **In one line:** Only a legacy notice card can be dismissed; a saved version is hidden at once but erased only by a successful check.
 
 ### On the stage
 
-- `DISMISSED` shows the Update button closed and the version remembered; the same version stays quiet after a restart.
-- `COMES BACK WHEN` lists the two ways a notice returns: a newer version exists, or you turn Beta updates on.
-- `A SAVED VERSION IS CLEARED WHEN` lists the guards: you already run that version or newer; the saved version is not actually newer; it is a beta while Beta updates is off. A restart also clears a stale saved version.
+- `THE SIDEBAR BUTTON` shows `Update 2.0.4`. It has no close action: `buildSidebarUpdateViewState` returns a label and tooltip only, so the sidebar button is not the dismiss path.
+- `THE OLD CARD (LEGACY)` is the `update/available` notification card. Dismissing it remembers that version and clears the saved available version.
+- `A SAVED VERSION` is hidden from the UI when it is not newer, is a beta while Beta updates is off, or was dismissed. `Prefs` blanks only the value it returns; the saved field in `settings.Updates.Available` is not erased.
+- `WHAT ERASES IT`: a successful check writes or clears the saved field; `keepReleaseCard` clears a stale saved version on restart; dismissing the old card calls `clearAvailable`.
+- `OFFLINE, BETA OFF` is the counterexample: a saved beta is hidden at once, while the saved value stays until a successful check. Turning Beta on starts another background check at once, but a notice appears only if a newer eligible release exists.
 
 ### The numbers on the stage
 
 | Value | Meaning |
 |---|---|
-| 1 remembered version | Dismissed holds one version, not every version |
-| 2 ways back | a newer version, or betas turned on |
-| 3 clears | not newer, beta while betas off, already running it |
+| 2 places | the sidebar button (no close) and the legacy card (dismissable) |
+| 1 hidden, not erased | `Prefs` hides a saved version; the saved field stays |
+| 2 erasers | a successful check; `keepReleaseCard` on restart |
+| 1 counterexample | offline Beta-off hides the beta; the saved value stays |
+| 1 recheck | turning Beta on checks again; a notice needs a newer release |
 
 ### In code
 
-`releaseCardGone` saves the dismissed version in `Updates.Dismissed` and clears the saved available version (`Voxt/updates_github.go:460-468`). The preferences live in `settings.Updates`: `Beta`, `NoAutoCheck`, `LastCheck`, `Available`, `Dismissed` (`Voxt/internal/settings/settings.go:354-370`). `Prefs` clears `Available` when it is not newer, is a beta while `BetaOn` is false, or equals `Dismissed` (`updates_github.go:226-238`). `BetaOn` is the user's choice, else whether the running version is a prerelease (`settings.go:373-381`). `keepReleaseCard` clears a saved version after a restart when it is not newer (`updates_github.go:442-457`). The version numbers on the stage are constructed.
+`releaseCardGone(core.Notification)` handles the legacy `update/available` card: it saves the version in `Updates.Dismissed` and calls `clearAvailable` (`Voxt/updates_github.go:460-468`). The sidebar control `buildSidebarUpdateViewState` has no close action, only a label and tooltip (`Voxt/updates_view_state.go:134-154`). The preferences live in `settings.Updates`: `Beta`, `NoAutoCheck`, `LastCheck`, `Available`, `Dismissed` (`Voxt/internal/settings/settings.go:354-370`). `Prefs` blanks its local `AvailableVersion` when the saved one is not newer, is a beta while `BetaOn` is false, or equals `Dismissed`, but it does not save that blank (`updates_github.go:226-238`). A successful `check` saves or clears `Updates.Available` (`:297-326`); `keepReleaseCard` clears a stale saved version after a restart (`:442-457`). `setBeta` saves the choice, applies it, and starts a background check in both directions (`Voxt/updates.go:238-250`), but only a newer eligible release produces a notice. `TestReleaseAutoCheck` records the offline Beta-off case: the UI hides the beta at once while the saved value remains until a successful check (`Voxt/updates_github_test.go:407-435`). The version numbers on the stage are constructed.
 
 ### Next
 
