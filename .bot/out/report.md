@@ -11875,3 +11875,11 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **硬门**：`npm run build` **114 页**；`BOOK=voxt ONLY=19 npm run transcript` 无 flag 且终相含链；`BOOK=voxt ONLY=19 npm run mobile` 与 `ONLY=19 STEP=1 LANG=zh` 均 **360／390／430 无 layout breaks**；`readability` **6 步 0 问题**；`deep-check 19` ok；`zh-check 19` all clear；`git diff --check` 通过。
 - **提交**：`src/components/voxt/AnswerCardsSessions.svelte`、`transcript/voxt/answer-cards-and-sessions.md`、`scripts/voxt-ch19-step1-audit.mjs` 与本报告一并提交。
 - **接下来**：把本单元交给有图像能力的复审做 R6／#4／#5 实际冷读；通过后再推进 Voxt-13 Ch.19 余下出口（try again／follow-up／close）或 Ch.20 export，避开已列出的未审后续。
+
+## lane d · 2026-12-08 06:36 · Voxt-13（Ch.19 Step 1）审计加严：精确状态行＋phase 8 回卡，仍待图像冷读
+
+- **复审第 2 条（审计高估）已改**：`scripts/voxt-ch19-step1-audit.mjs` 不再接受任意 `✓`／`复制`（永久按钮文本也含它们）。现在断言精确状态行：phase 5 必须**没有** `✓ copied`／`✓ 已复制`，phase 6 必须**有**该精确行，phase 7 必须**已消失**；并新增 phase 8 采样与截图——phase 7 断言插入卡 `CARD A · INSERTING`／`卡片 A · 插入中` 出现且原答案卡隐藏，phase 8 断言插入卡消失、原答案卡标题回来、并出现 `paste not confirmed`／`粘贴没确认`（证明卡真的回来，不再只看终相文字）。截图从 3 态扩到 copy／insert／return／final 共 **24 张**。
+- **复跑六组**：**144/144 assertions、failures 0**；复制勾停留 1953–2010 ms，四态无文字越界／重叠。
+- **复审第 1 条（图像冷读）仍未完成**：本模型**无图像输入**，R6／#4／#5 与内容／显示洞计数仍记 **unrun**。截图在 `.bot/out/voxt-ch19-step1/`，需有图像能力的复审按 `EVAL.md` 实读；在此之前**本单元保持未完成**，不推进 Ch.19 其他出口或 Ch.20。
+- **硬门未变**：本轮只改审计脚本与本报告，`src/`／`transcript/` 未动；上一提交 `5cded432` 的 build 114 页、transcript、两条 mobile、readability、deep-check、zh-check 仍有效。
+- **提交**：`scripts/voxt-ch19-step1-audit.mjs` 与本报告。
