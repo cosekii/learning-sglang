@@ -12034,10 +12034,21 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 
 ## lane d · 2026-12-08 06:56 · Voxt-13（Ch.19 Step 1）close 改为真删卡，修正时间线并按新行为重写断言
 
-- **修正 close 机制（复审第 1 条）**：上一版 phase 11 只把卡变灰、phase 12 又把同一张卡打开，和 pinned `Voxt/session_answer.go:254-257`（`closeAnswer` 清掉 `a.answer`/`a.followUp`/`a.emptyCard`，只有单独的等待卡能被 `resurface`）相反。现在——phase 10 追问显示 `turn 2 · … 还在写…`（**还在进行**，不再写已完成）；phase 11 关闭**整张卡被移除**，原位换成虚线「CARD CLOSED／卡片已关闭」框，写明「关闭清掉这张卡：结果、输入、轮次」「还在写的追问被取消」「不留下卡」；phase 12 **不再重开同一张卡**，改为独立的「回顾」框保留 `copy ✓ 2 s → insert hides card → paste unconfirmed → back` 链，再列本章地图与收尾问题。桌面／手机两套舞台、双语 ARIA、双语 deep（`:12`）与 transcript 全部同步。
+- **修正 close 机制（复审第 1 条）**：上一版 phase 11 只把卡变灰、phase 12 又把同一张卡打开，和 pinned `Voxt/session_answer.go` 相反（`closeAnswer` 的取消在 `:254-257`，清掉 `a.answer`/`a.followUp`/`a.emptyCard` 在 `:262`，单独的等待卡可由 `resurface` 在 `:269`／`:289-296` 回来）。现在——phase 10 追问显示 `turn 2 · … 还在写…`（**还在进行**，不再写已完成）；phase 11 关闭**整张卡被移除**，原位换成虚线「CARD CLOSED／卡片已关闭」框，写明「关闭清掉这张卡：结果、输入、轮次」「还在写的追问被取消」「这张答案卡没了」；phase 12 **不再重开同一张卡**，改为独立的「回顾」框保留 `copy ✓ 2 s → insert hides card → paste unconfirmed → back` 链，再列本章地图与收尾问题。桌面／手机两套舞台、双语 ARIA、双语 deep（`:12`）与 transcript 全部同步。
 - **按新行为重写断言（复审第 2 条）**：审计改读每个文本节点，phase 8 精确断言原结果行 `result · the answer` 且**没有**译文行；phase 9 精确断言译文行 `result · the answer, in another language` 且**没有**原结果行（证明 try again 真的改了结果，不再靠按钮里永久存在的 `another language`）；phase 10 断言 `still writing`；phase 11 断言**卡标题消失**、出现 `CARD CLOSED`、出现 `cancel`，且译文行消失；final 断言出现独立 `RECAP` 框与链、**卡标题与译文行都不得出现**（不重开）。加负控：把 `[ANSWER CARD, resultAfter]` 喂给「卡还在」判据必须判真，故旧的保留卡序列会被判失败。
 - **结果**：六组 **274/274 assertions、failures 0**；复制停留 1955–2072 ms（窗口 1800–2400）；七个机制相无越界／重叠；每组合 7 张截图（p6/p7/p8/p9/p10/p11/final）在 `.bot/out/voxt-ch19-step1/`。
 - **视觉边界**：本模型**无图像输入**，R6／#4／#5 与洞数仍 **unrun**；需图像复审实读新截图，本轮**不声称视觉通过**。
 - **硬门**：`npm run build` **114 页**；`transcript` 无 flag（终相已是回顾框，非重开的卡）；`mobile` 英章与中文 Step 1 **360／390／430 无断裂**；`readability` **6 步 0 问题**；`deep-check 19` ok；`zh-check 19` all clear；`diff --check` 通过。本轮 dev server 在 **4321**。
 - **本地地址**：`http://localhost:4321/learning-sglang/voxt/ch/answer-cards-and-sessions/?step=1`（收尾关 server，复看 `npx astro dev --background`）。
 - **提交**：component、双语 deep、transcript、`scripts/voxt-ch19-step1-audit.mjs` 与本报告一并提交。
+
+## lane d · 2026-12-08 07:12 · Voxt-13（Ch.19 Step 1）close 口径收窄、Step 2 标新例、终相高亮与抽屉断言
+
+- **close 说法收窄（复审 1）**：舞台「不留下卡」改为「这张答案卡没了」+「别的等待卡仍可能回来（第 2 步）」；引用改为取消在 `session_answer.go:254-257`、清掉本卡在 `:262`、等待卡可经 `resurface` 在 `:269`／`:289-296` 回来。同步双语 deep `:12`／`:17`、MDX 第 1 步中英来源段、以及本报告上一段的旧引用。
+- **Step 1→2 接缝（复审 2）**：Step 1 收尾问题改成指向下一个例子「下一个例子：一张新的卡片 A 被盖住 —— 它去哪儿了？」；Step 2 的可见副标题改为「新例子：一张卡在下面等，路空了就回来」，ARIA 与双语 deep 明写「新的例子（不是第 1 步关掉的那张卡）」。
+- **终相高亮（复审 3）**：把回顾与本章地图拆成两相——phase 12 只出回顾框并高亮它，phase 13 地图与追问出现并高亮地图（桌面/手机焦点框都改到实际变化对象）。审计新增从 `.motion-focus` 读矩形，断言 phase 12 焦点包住回顾标题、final 焦点包住地图首条与「下一个例子」追问。
+- **负控真正执行判据（复审 4）**：抽出 `cardGone(texts, w)` 辅助，phase 11 与 final 都用它断言「卡已清掉」；负控改成把旧的保留卡序列 `[ANSWER CARD, resultAfter]` 喂给同一个 `cardGone`，必须返回 false（即旧序列判失败）。
+- **抽屉检查（复审 5 的一半，可机械完成）**：审计新增英/中 × 360／390／430 六组抽屉组：点开 Step 1 deep，断言 `aria-expanded=true`、焦点进入抽屉、`.deep-body` 与页面横溢为 0；Esc 后断言关闭、`aria-expanded=false`、焦点回到启动按钮。六组全过。**图像冷读（R6／#4／#5 与洞数）仍 unrun**，需有图像能力者实读 early／close／final 截图。
+- **结果与硬门**：六组机制 + 六组抽屉共 **364/364 assertions、failures 0**；复制停留 1978–2039 ms；build **114 页**；transcript 无 flag（终相＝回顾框＋地图，无重叠）；英章与中文 Step 1 mobile 三宽度无断裂；readability **6 步 0 问题**；deep-check ok；zh-check all clear；`diff --check` 通过。
+- **本地地址**：`http://localhost:4321/learning-sglang/voxt/ch/answer-cards-and-sessions/?step=1`（收尾关 server，复看 `npx astro dev --background`）。
+- **提交**：component、双语 deep、MDX、transcript、`scripts/voxt-ch19-step1-audit.mjs` 与本报告一并提交（非 report-only／audit-only）。

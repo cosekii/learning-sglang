@@ -9,12 +9,12 @@
 - What it holds: result (or why) · input · turns.
 - **Its buttons**: copy (the ✓ shows 2 s) · insert (back into the app it started in) · try again (another language) · follow-up (on this conversation) · close.
 - Then the same card plays two of them: copy marks a ✓ for two seconds; insert hides the card while it pastes into Mail and brings it back when the paste is not confirmed.
-- Then try again answers the same text in another language; follow-up starts turn 2, which is still writing; close removes the whole card and cancels that follow-up. The card is gone at the end, and a separate recap box keeps the chain.
+- Then try again answers the same text in another language; follow-up starts turn 2, which is still writing; close clears this answer card and cancels that follow-up. This card is gone at the end; a different waiting card would still come back on its own (Step 2). A separate recap box keeps the chain.
 - The chapter map: a covered card waits (2) · sessions (3) · switching (4) · titles (5) · restart and the history switch (6).
 
 ### In code
 
-`openAnswer` fills the card from an ended session's snapshot: its result (or why it failed), what it worked on, and a Rewrite conversation's turns (`Voxt/session_answer.go:23-27`; a failure carries its problem, `session_answer.go:38-40`). The copy button's mark lasts `copyMark = 2 * time.Second` (`session_answer.go:307-308`). `insertAnswer` pastes into the app the session started in — or a text field in the app now in front — the card hiding while it pastes and coming back if that did not work (`session_answer.go:310-313`). `retryAnswer` starts the card's session again with the text it worked on, into another language when one is chosen (`session_answer.go:124-127`), and `redoAnswer` keeps the answer in the card until the new one comes (`session_answer.go:166-169`). A follow-up continues the card's conversation; a translation's card turns into a Rewrite conversation's first turn (`session_answer.go:50-53`, `243-246`). `closeAnswer` cancels a follow-up, another language, or the backgrounded answer on its way (`session_answer.go:254-257`). A card can also be rebuilt from the history alone — the history is the only copy (`Voxt/session_restore.go:3-6`). Numbers on the stage: the 2 s copy mark, from `numbers.ts` (`VOXT_CARD_COPY_MARK_S`).
+`openAnswer` fills the card from an ended session's snapshot: its result (or why it failed), what it worked on, and a Rewrite conversation's turns (`Voxt/session_answer.go:23-27`; a failure carries its problem, `session_answer.go:38-40`). The copy button's mark lasts `copyMark = 2 * time.Second` (`session_answer.go:307-308`). `insertAnswer` pastes into the app the session started in — or a text field in the app now in front — the card hiding while it pastes and coming back if that did not work (`session_answer.go:310-313`). `retryAnswer` starts the card's session again with the text it worked on, into another language when one is chosen (`session_answer.go:124-127`), and `redoAnswer` keeps the answer in the card until the new one comes (`session_answer.go:166-169`). A follow-up continues the card's conversation; a translation's card turns into a Rewrite conversation's first turn (`session_answer.go:50-53`, `243-246`). `closeAnswer` cancels a follow-up, another language, or the backgrounded answer on its way (`session_answer.go:254-257`), then clears this card's answer, follow-up and empty-card flags (`session_answer.go:262`); if a different card was waiting under it, the same call can bring that one back through `resurface` (`session_answer.go:269`, defined at `:289-296`, Step 2). A card can also be rebuilt from the history alone — the history is the only copy (`Voxt/session_restore.go:3-6`). Numbers on the stage: the 2 s copy mark, from `numbers.ts` (`VOXT_CARD_COPY_MARK_S`).
 
 ### Next
 
@@ -26,7 +26,7 @@ The card exists. Step 2 answers the opening question: a new task covers it — w
 
 ### On the stage
 
-- **Card A**: a rewrite answer, not inserted yet. You start a dictation — a new session needs the screen.
+- **Card A** (a fresh example; Step 1's card was closed): a rewrite answer, not inserted yet. You start a dictation — a new session needs the screen.
 - Card A steps aside into a dashed box: **waits underneath**, untouched — result, input, turns, no button lost.
 - The dictation leaves no card → the way is clear → **card A comes back on its own**.
 - The rule: **only one waits** — a newer one takes its place; a Try in Settings clears it.
