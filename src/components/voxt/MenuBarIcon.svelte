@@ -91,7 +91,7 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)}>
       {#if step === 0}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('THE ICON IN THE MENU BAR', '菜单栏里的图标')}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('Idle and Recording · two PNGs', 'Idle 和 Recording · 两张 PNG')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('Idle and Recording · two pictures', 'Idle 和 Recording · 两张图片')}</text>
 
         {#if phone}
           <rect x="15" y="64" width="270" height="40" rx="9" fill="var(--bg)" stroke="var(--line)" />
@@ -132,7 +132,8 @@
           <text x="28" y="584" class="detail">{t('Open Voxt', '打开 Voxt')}</text>
           <text x="28" y="610" class="detail">{t('Settings…', '设置…')}</text>
           <text x="28" y="636" class="detail">{t('Quit Voxt', '退出 Voxt')}</text>
-          {#if phase >= 3}<text x="28" y="672" class="detail">{t('dot: session or meeting', '圆点：会话或会议')}</text>{/if}
+          {#if phase >= 3}<text x="28" y="664" class="detail">{t('dot: session or meeting', '圆点：会话或会议')}</text>{/if}
+          {#if phase >= 3}<text x="28" y="688" class="detail">{t('session: Stop · meeting: Start stays', '会话：停止 · 会议：开始不变')}</text>{/if}
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t(`two ${VOXT_TRAY_ICON_PX} px PNGs · shown ${VOXT_TRAY_ICON_PT} pt`, `两张 ${VOXT_TRAY_ICON_PX} 像素 PNG · 显示成 ${VOXT_TRAY_ICON_PT} pt`)}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} x={236} y={H - 44} />{/if}
         {:else}
@@ -175,7 +176,7 @@
           <text x="78" y="418" class="detail">{t('Open Voxt', '打开 Voxt')}</text>
           <text x="320" y="418" class="detail">{t('Settings…', '设置…')}</text>
           <text x="520" y="418" class="detail">{t('Quit Voxt', '退出 Voxt')}</text>
-          {#if phase >= 3}<text x="78" y="456" class="detail">{t('the dot asks session OR meeting; this label asks only the session', '圆点问的是「会话或会议」；这一项只问会话')}</text>{/if}
+          {#if phase >= 3}<text x="78" y="456" class="detail">{t('dot: session or meeting · session: Start→Stop · meeting: Start stays', '圆点：会话或会议 · 会话：开始→停止 · 会议：开始不变')}</text>{/if}
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t(`Source: tray.go:69-77, 176-179, 200-203; trayicon.go:32-38 · two ${VOXT_TRAY_ICON_PX} px PNGs shown ${VOXT_TRAY_ICON_PT} pt tall`, `出处：tray.go:69-77、176-179、200-203；trayicon.go:32-38 · 两张 ${VOXT_TRAY_ICON_PX} 像素 PNG 显示成 ${VOXT_TRAY_ICON_PT} pt 高`)}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
         {/if}
