@@ -36,8 +36,8 @@
     captionZh: '历史开着，重启后会话还在。历史关着，退出 Voxt 时会话结束。',
   }];
   const ariaLabels = [{
-    en: 'The picture builds in order: a question strip recalls chapter 18, you rewrote and got a good answer, then started the next thing, so where does the card go. An answer card appears, a Rewrite in Mail, and fills: first its result bar, then the words result · the answer, then what it worked on, then the one turn it ran. A panel lists the five things its buttons do: copy with a two-second mark, insert back into the app it started in, try again in another language, follow up on this conversation, close. Then two of them play on the same card: copy marks a ✓ for two seconds, and insert hides the card while it pastes into Mail and brings it back when the paste is not confirmed. The card keeps that chain as one line: copy ✓ 2 s → insert hides card → paste unconfirmed → back. Then try again answers the same text in another language, follow-up adds a second turn, and close cancels a follow-up on its way. A chapter map lists the five steps to come, and the first question asks where a covered card goes.',
-    zh: '画面按顺序形成：一个问题条回顾第 18 章，你改写出一个好答案，然后去做下一件事，卡片去哪儿了。一张答案卡出现，是在 Mail 里的一次改写，然后一格一格填满：先是结果条，再是「结果 · 答案」这行字，然后是它加工的文字，最后是它跑过的那一轮。一个面板列出按钮能做的五件事：复制并亮勾两秒、插回开始的 app、换个语言再问、就这段对话追问、关闭。然后其中两件在同一张卡上演一遍：复制亮起一个勾两秒，插入时卡片先藏起来贴进 Mail，粘贴没确认就回来。这张卡把这条链留成一行：复制 ✓ 2 秒 → 插入时卡先藏 → 没确认 → 回来。接着再问一次用同样的文字换另一种语言作答，追问加入第 2 轮，关闭顺带取消追问。一张本章地图列出后面五步，第一个问题问：被盖住的卡片去哪儿。',
+    en: 'The picture builds in order: a question strip recalls chapter 18, you rewrote and got a good answer, then started the next thing, so where does the card go. An answer card appears, a Rewrite in Mail, and fills: first its result bar, then the words result · the answer, then what it worked on, then the one turn it ran. A panel lists the five things its buttons do: copy with a two-second mark, insert back into the app it started in, try again in another language, follow up on this conversation, close. Then two of them play on the same card: copy marks a ✓ for two seconds, and insert hides the card while it pastes into Mail and brings it back when the paste is not confirmed. Then try again answers the same text in another language, and follow-up starts a second turn that is still arriving. Close removes the whole card and cancels that follow-up, so the card is gone. A separate recap box keeps the chain copy ✓ 2 s → insert hides card → paste unconfirmed → back, and a chapter map lists the five steps to come; the first question asks where a covered card goes.',
+    zh: '画面按顺序形成：一个问题条回顾第 18 章，你改写出一个好答案，然后去做下一件事，卡片去哪儿了。一张答案卡出现，是在 Mail 里的一次改写，然后一格一格填满：先是结果条，再是「结果 · 答案」这行字，然后是它加工的文字，最后是它跑过的那一轮。一个面板列出按钮能做的五件事：复制并亮勾两秒、插回开始的 app、换个语言再问、就这段对话追问、关闭。然后其中两件在同一张卡上演一遍：复制亮起一个勾两秒，插入时卡片先藏起来贴进 Mail，粘贴没确认就回来。接着再问一次用同样的文字换另一种语言作答，追问开始第 2 轮、还在写。关闭移除整张卡并取消这次追问，所以卡没了。一个单独的回顾框保留这条链：复制 ✓ 2 秒 → 插入时卡先藏 → 没确认 → 回来；一张本章地图列出后面五步，第一个问题问：被盖住的卡片去哪儿。',
   }, {
     en: 'The picture builds in order: card A, a rewrite answer, sits open; you start a dictation, so the same card A slides down into a dashed grey box that waits underneath, untouched. The dictation ends leaving no card, and the same card A slides back up into its old place. A rule box says only one card waits: a newer one takes its place, and a Try clears it. A question strip asks how to keep two conversations at once, in Mail and in Slack.',
     zh: '画面按顺序形成：卡片 A 是一个改写答案，开着；你开始一次听写，同一张卡片 A 就往下滑进一个虚线灰框，在下面等着，原样不动。听写结束没有留下卡片，同一张卡片 A 又滑回原来的位置。一条规则说只留一张等待的卡：新的顶掉旧的，试一试会清掉它。一个问题条问：怎样同时留住 Mail 和 Slack 里的两段对话。',
@@ -139,23 +139,25 @@
           <rect x="20" y="66" width="680" height="54" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="40" y="88" class="label">{t('FROM CH. 18', '从第 18 章来')}</text>
           <text x="40" y="108" class="detail">{t('a good Rewrite answer, then the next thing — where does the card go?', '改写出一个好答案，然后做下一件事 —— 卡片去哪儿了？')}</text>
-          {#if phase >= 1 && phase !== 7}
-            <rect x="20" y="136" width="400" height="220" rx="10" fill="var(--bg)" stroke={phase === 11 ? 'var(--muted)' : 'var(--fg)'} stroke-dasharray={phase === 11 ? '6 5' : undefined} />
-            <text x="40" y="162" class={phase === 11 ? 'label muted' : 'label'}>{t('ANSWER CARD · REWRITE IN MAIL', '答案卡 · 在 Mail 里改写')}</text>
+          {#if phase >= 1 && phase !== 7 && phase !== 11 && phase !== 12}
+            <rect x="20" y="136" width="400" height="220" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="162" class="label">{t('ANSWER CARD · REWRITE IN MAIL', '答案卡 · 在 Mail 里改写')}</text>
             <rect x="40" y="172" width={phase >= 2 ? 360 : 120} height="22" rx="5" fill="var(--accent-soft)" />
           {/if}
-          {#if phase >= 2 && phase !== 7}
+          {#if phase >= 2 && phase !== 7 && phase !== 11 && phase !== 12}
             <text x="40" y="216" class="detail">{phase >= 9 ? t('result · the answer, in another language', '结果 · 答案，换成另一种语言') : t('result · the answer', '结果 · 答案')}</text>
           {/if}
-          {#if phase >= 3 && phase !== 7}
+          {#if phase >= 3 && phase !== 7 && phase !== 11 && phase !== 12}
             <text x="40" y="244" class="detail">{t('worked on: the paragraph you selected', '加工过：你选中的那一段')}</text>
           {/if}
-          {#if phase >= 4 && phase !== 7}
+          {#if phase >= 4 && phase !== 7 && phase !== 11 && phase !== 12}
             <text x="40" y="272" class="detail">{t('turn 1 · make this shorter → the answer', '第 1 轮 · 缩短一点 → 答案')}</text>
-            <text x="40" y="306" class="detail">{phase >= 10 ? t('turn 2 · shorten it more → the answer', '第 2 轮 · 再短一点 → 答案') : t('a failed one shows why instead', '失败的卡则写明原因')}</text>
+            <text x="40" y="306" class="detail">{phase >= 10 ? t('turn 2 · … still writing…', '第 2 轮 · … 还在写…') : t('a failed one shows why instead', '失败的卡则写明原因')}</text>
           {/if}
-          {#if phase >= 5}
-            <text x="40" y="330" class="label blue">{phase >= 12 ? t('copy ✓ 2 s → insert hides card → paste unconfirmed → back', '复制 ✓ 2 秒 → 插入时卡先藏 → 没确认 → 回来') : phase === 11 ? t('close · cancels the follow-up on its way', '关闭 · 顺带取消追问') : phase === 10 ? t('follow-up · turn 2 joins the conversation', '追问 · 第 2 轮加入对话') : phase === 9 ? t('try again · the same text, another language', '再问一次 · 同样的文字，另一种语言') : phase === 8 ? t('paste not confirmed → card comes back', '粘贴没确认 → 卡回来了') : phase === 6 ? t(`✓ copied · the ✓ shows ${VOXT_CARD_COPY_MARK_S} s`, `✓ 已复制 · 勾亮 ${VOXT_CARD_COPY_MARK_S} 秒`) : t('result (or why) · input · turns', '结果（或原因）· 输入 · 轮次')}</text>
+          {#if phase >= 5 && phase !== 7 && phase !== 11 && phase !== 12}
+            <text x="40" y="330" class="label blue">{phase === 10 ? t('follow-up · a second turn is still arriving', '追问 · 第 2 轮还在写') : phase === 9 ? t('try again · the same text, another language', '再问一次 · 同样的文字，另一种语言') : phase === 8 ? t('paste not confirmed → card comes back', '粘贴没确认 → 卡回来了') : phase === 6 ? t(`✓ copied · the ✓ shows ${VOXT_CARD_COPY_MARK_S} s`, `✓ 已复制 · 勾亮 ${VOXT_CARD_COPY_MARK_S} 秒`) : t('result (or why) · input · turns', '结果（或原因）· 输入 · 轮次')}</text>
+          {/if}
+          {#if phase >= 5 && phase !== 12}
             <rect x="440" y="136" width="260" height="220" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="460" y="162" class="label">{t('ITS BUTTONS', '它的按钮')}</text>
             <text x="460" y="192" class={phase === 6 ? 'detail blue' : 'detail'}>{t(`copy · the ✓ shows ${VOXT_CARD_COPY_MARK_S} s`, `复制 · 勾亮 ${VOXT_CARD_COPY_MARK_S} 秒`)}</text>
@@ -171,7 +173,18 @@
             <text x="40" y="234" class="detail">{t('into Mail, the app it started in', '贴进 Mail，它开始的那个 app')}</text>
             <text x="40" y="286" class="detail">{t('if the paste is not confirmed, back it comes', '粘贴没确认的话，它就回来')}</text>
           {/if}
+          {#if phase === 11}
+            <rect x="20" y="136" width="400" height="220" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" />
+            <text x="40" y="162" class="label muted">{t('CARD CLOSED', '卡片已关闭')}</text>
+            <text x="40" y="210" class="detail">{t('close clears this card: result, input, turns', '关闭清掉这张卡：结果、输入、轮次')}</text>
+            <text x="40" y="234" class="detail">{t('the follow-up it was writing is cancelled', '它还在写的追问被取消')}</text>
+            <text x="40" y="286" class="detail">{t('no card stays', '不留下卡')}</text>
+          {/if}
           {#if phase >= 12}
+            <rect x="20" y="136" width="680" height="220" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="40" y="162" class="label blue">{t('RECAP · ONE CARD, FIVE BUTTONS', '回顾 · 一张卡，五个按钮')}</text>
+            <text x="40" y="196" class="detail">{t('copy ✓ 2 s → insert hides card → paste unconfirmed → back', '复制 ✓ 2 秒 → 插入时卡先藏 → 没确认 → 回来')}</text>
+            <text x="40" y="228" class="detail">{t('try again → another language · follow-up → still writing · close → card gone', '再问一次 → 另一种语言 · 追问 → 还在写 · 关闭 → 卡没了')}</text>
             <text x="28" y="398" class="pt">·</text>
             <text x="38" y="398" class="detail">{t('this chapter: a covered card waits (2) · sessions (3) · switching (4)', '本章：被盖住的卡会等（2）· 会话（3）· 切换（4）')}</text>
             <text x="28" y="420" class="pt">·</text>
@@ -185,22 +198,22 @@
           <text x="30" y="80" class="label">{t('FROM CH. 18', '从第 18 章来')}</text>
           <text x="30" y="104" class="detail">{t('a good answer, then the next', '一个好答案，然后做下一件事')}</text>
           <text x="30" y="122" class="detail">{t('thing — where does the card go?', '—— 卡片去哪儿了？')}</text>
-          {#if phase >= 1 && phase !== 7}
-            <rect x="15" y="144" width="270" height="180" rx="10" fill="var(--bg)" stroke={phase === 11 ? 'var(--muted)' : 'var(--fg)'} stroke-dasharray={phase === 11 ? '6 5' : undefined} />
-            <text x="30" y="168" class={phase === 11 ? 'label muted' : 'label'}>{t('ANSWER CARD · REWRITE', '答案卡 · 在 Mail 里改写')}</text>
+          {#if phase >= 1 && phase !== 7 && phase !== 11 && phase !== 12}
+            <rect x="15" y="144" width="270" height="180" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="168" class="label">{t('ANSWER CARD · REWRITE', '答案卡 · 在 Mail 里改写')}</text>
             <rect x="30" y="184" width={phase >= 2 ? 240 : 80} height="18" rx="5" fill="var(--accent-soft)" />
           {/if}
-          {#if phase >= 2 && phase !== 7}
-            <text x="30" y="218" class="detail">{phase >= 9 ? t('result · the answer, other language', '结果 · 答案，另一种语言') : t('result · the answer', '结果 · 答案')}</text>
+          {#if phase >= 2 && phase !== 7 && phase !== 11 && phase !== 12}
+            <text x="30" y="218" class="detail">{phase >= 9 ? t('result · the answer, in another language', '结果 · 答案，换成另一种语言') : t('result · the answer', '结果 · 答案')}</text>
           {/if}
-          {#if phase >= 3 && phase !== 7}
+          {#if phase >= 3 && phase !== 7 && phase !== 11 && phase !== 12}
             <text x="30" y="248" class="detail">{t('worked on: the paragraph', '加工过：你选中的那一段')}</text>
           {/if}
-          {#if phase >= 4 && phase !== 7}
+          {#if phase >= 4 && phase !== 7 && phase !== 11 && phase !== 12}
             <text x="30" y="276" class="detail">{t('turn 1 · shorter → the answer', '第 1 轮 · 缩短 → 答案')}</text>
-            <text x="30" y="306" class="detail">{phase >= 10 ? t('turn 2 · shorter still → the answer', '第 2 轮 · 再短一点 → 答案') : t('a failed one shows why', '失败的卡写明原因')}</text>
+            <text x="30" y="306" class="detail">{phase >= 10 ? t('turn 2 · … still writing…', '第 2 轮 · … 还在写…') : t('a failed one shows why', '失败的卡写明原因')}</text>
           {/if}
-          {#if phase >= 5}
+          {#if phase >= 5 && phase !== 12}
             <rect x="15" y="340" width="270" height="190" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="30" y="364" class="label">{t('ITS BUTTONS', '它的按钮')}</text>
             <text x="30" y="390" class={phase === 6 ? 'detail blue' : 'detail'}>{t(`copy · the ✓ shows ${VOXT_CARD_COPY_MARK_S} s`, `复制 · 勾亮 ${VOXT_CARD_COPY_MARK_S} 秒`)}</text>
@@ -208,7 +221,9 @@
             <text x="30" y="438" class={phase === 9 ? 'detail blue' : 'detail'}>{t('try again · another language', '再问一次 · 换个语言')}</text>
             <text x="30" y="462" class={phase === 10 ? 'detail blue' : 'detail'}>{t('follow-up · this conversation', '追问 · 接着这段对话')}</text>
             <text x="30" y="486" class={phase === 11 ? 'detail blue' : 'detail'}>{t('close', '关闭')}</text>
-            <text x="30" y="512" class="label blue">{phase >= 12 ? t('copy ✓ 2 s → hides → unconfirmed → back', '复制 ✓ 2 秒 → 藏起 → 没确认 → 回来') : phase === 11 ? t('close · cancels the follow-up', '关闭 · 取消追问') : phase === 10 ? t('follow-up · turn 2 added', '追问 · 加入第 2 轮') : phase === 9 ? t('try again · another language', '再问一次 · 另一种语言') : phase === 8 ? t('paste not confirmed → card back', '粘贴没确认 → 卡回来了') : phase === 6 ? t(`✓ copied · shows ${VOXT_CARD_COPY_MARK_S} s`, `✓ 已复制 · 勾亮 ${VOXT_CARD_COPY_MARK_S} 秒`) : t('result (or why) · input · turns', '结果（或原因）· 输入 · 轮次')}</text>
+            {#if phase !== 7 && phase !== 11}
+              <text x="30" y="512" class="label blue">{phase === 10 ? t('follow-up · still writing', '追问 · 还在写') : phase === 9 ? t('try again · another language', '再问一次 · 另一种语言') : phase === 8 ? t('paste not confirmed → card back', '粘贴没确认 → 卡回来了') : phase === 6 ? t(`✓ copied · shows ${VOXT_CARD_COPY_MARK_S} s`, `✓ 已复制 · 勾亮 ${VOXT_CARD_COPY_MARK_S} 秒`) : t('result (or why) · input · turns', '结果（或原因）· 输入 · 轮次')}</text>
+            {/if}
           {/if}
           {#if phase === 7}
             <rect x="15" y="144" width="270" height="180" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" />
@@ -216,7 +231,20 @@
             <text x="30" y="212" class="detail">{t('the card hides while it pastes', '粘贴时卡片先藏起来')}</text>
             <text x="30" y="236" class="detail">{t('into Mail — if not confirmed, back it comes', '贴进 Mail —— 没确认就回来')}</text>
           {/if}
+          {#if phase === 11}
+            <rect x="15" y="144" width="270" height="180" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" />
+            <text x="30" y="170" class="label muted">{t('CARD CLOSED', '卡片已关闭')}</text>
+            <text x="30" y="206" class="detail">{t('close clears this card:', '关闭清掉这张卡：')}</text>
+            <text x="30" y="228" class="detail">{t('result, input, turns', '结果、输入、轮次')}</text>
+            <text x="30" y="262" class="detail">{t('its follow-up is cancelled', '它的追问被取消')}</text>
+          {/if}
           {#if phase >= 12}
+            <rect x="15" y="144" width="270" height="180" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="30" y="170" class="label blue">{t('RECAP · ONE CARD, FIVE BUTTONS', '回顾 · 一张卡，五个按钮')}</text>
+            <text x="30" y="200" class="detail">{t('copy ✓ 2 s → hides → unconfirmed → back', '复制 ✓ 2 秒 → 藏起 → 没确认 → 回来')}</text>
+            <text x="30" y="224" class="detail">{t('try again → another language', '再问一次 → 另一种语言')}</text>
+            <text x="30" y="246" class="detail">{t('follow-up → still writing', '追问 → 还在写')}</text>
+            <text x="30" y="268" class="detail">{t('close → card gone', '关闭 → 卡没了')}</text>
             <text x="22" y="560" class="pt">·</text>
             <text x="32" y="560" class="detail">{t('waits (2) · sessions (3)', '等待（2）· 会话（3）')}</text>
             <text x="22" y="580" class="pt">·</text>

@@ -1,6 +1,7 @@
 // Assert Voxt Ch.19 Step 1 plays the card's exits on the same card: copy (2 s), insert
-// (hides, then returns unconfirmed), try again, follow-up, close; and the settled final
-// state keeps the causal chain copy -> insert hides -> unconfirmed -> back.
+// (hides, then returns unconfirmed), try again (result changes language), follow-up
+// (turn 2 still writing), close (the card is cleared and its follow-up cancelled); and
+// the settled final state shows a separate recap, never the reopened closed card.
 // Six entry groups: English desktop, Chinese desktop, Chinese 390 px, each by
 // ?step=1 (direct) and by ?step=2 -> ArrowLeft (previous entry).
 // usage: node scripts/voxt-ch19-step1-audit.mjs [outDir]
@@ -31,7 +32,7 @@ const stateNow = `(() => {
   }
   return { phase: Number(r?.dataset.animationPhase), step: Number(r?.dataset.animationStep),
     final: Number(r?.dataset.animationFinalPhase), lang: document.documentElement.dataset.lang,
-    chain: texts.map((o) => o.s).join(' | '), over, overlaps };
+    texts: texts.map((o) => o.s), chain: texts.map((o) => o.s).join(' | '), over, overlaps };
 })()`;
 
 const combos = [
@@ -43,11 +44,14 @@ const combos = [
     expect: '复制 ✓ 2 秒 → 藏起 → 没确认 → 回来' },
 ];
 const words = (lang) => lang === 'zh'
-  ? { status: '✓ 已复制', inserting: '卡片 A · 插入中', answerCard: '答案卡 · 在 Mail 里改写', paste: '粘贴没确认',
-      again: '另一种语言', follow: '第 2 轮', close: '取消追问' }
-  : { status: '✓ copied', inserting: 'CARD A · INSERTING', answerCard: 'ANSWER CARD · REWRITE', paste: 'paste not confirmed',
-      again: 'another language', follow: 'turn 2', close: 'cancels the follow-up' };
-const durationOk = (ms) => ms >= 1800 && ms <= 2400;
+  ? { status: '✓ 已复制', inserting: '卡片 A · 插入中', cardTitle: '答案卡', paste: '粘贴没确认',
+      again: '另一种语言', follow: '还在写', close: '取消', closed: '卡片已关闭', recap: '回顾',
+      resultBefore: '结果 · 答案', resultAfter: '结果 · 答案，换成另一种语言' }
+  : { status: '✓ copied', inserting: 'CARD A · INSERTING', cardTitle: 'ANSWER CARD', paste: 'paste not confirmed',
+      again: 'another language', follow: 'still writing', close: 'cancel', closed: 'CARD CLOSED', recap: 'RECAP',
+      resultBefore: 'result · the answer', resultAfter: 'result · the answer, in another language' };
+const hasCard = (texts, w) => texts.some((s) => s.includes(w.cardTitle));
+const near = (ms) => ms >= 1800 && ms <= 2400;
 
 let browser;
 const results = [];
@@ -88,8 +92,7 @@ try {
         }
         results.push({ name, entry, lang: c.lang, viewport: `${c.width}x${c.height}`, expect: c.expect, copyMs,
           p5: seen.get(5), copy: seen.get(6), insert: seen.get(7), ret: seen.get(8),
-          again: seen.get(9), follow: seen.get(10), close: seen.get(11),
-          final: seen.get('final') });
+          again: seen.get(9), follow: seen.get(10), close: seen.get(11), final: seen.get('final') });
       } finally {
         await page.close();
       }
@@ -103,44 +106,54 @@ const assertions = [];
 for (const r of results) {
   const a = (ok, msg) => assertions.push({ combo: r.name, ok, msg });
   const w = words(r.lang);
-  a(!!r.p5, 'reached phase 5 before the copy mark');
-  a(!!r.copy, 'reached the copy phase 6');
-  a(!!r.insert, 'reached the insert phase 7');
-  a(!!r.ret, 'reached the return phase 8');
-  a(!!r.again, 'reached the try-again phase 9');
-  a(!!r.follow, 'reached the follow-up phase 10');
-  a(!!r.close, 'reached the close phase 11');
-  a(!!r.final, 'reached the final phase');
+  for (const [k, ph] of [['phase 5', r.p5], ['phase 6', r.copy], ['phase 7', r.insert], ['phase 8', r.ret],
+    ['phase 9', r.again], ['phase 10', r.follow], ['phase 11', r.close], ['final', r.final]]) a(!!ph, `reached ${k}`);
   if (r.p5) a(!r.p5.chain.includes(w.status), `phase 5 has no copy status yet (found "${w.status}")`);
-  if (r.copy) a(r.copy.chain.includes(w.status), `phase 6 shows the exact copy status "${w.status}"`);
+  if (r.copy) a(r.copy.texts.some((s) => s.includes(w.status)), `phase 6 shows the exact copy status "${w.status}"`);
   if (r.insert) {
-    a(!r.insert.chain.includes(w.status), `phase 7 has dropped the copy status "${w.status}"`);
+    a(!r.insert.chain.includes(w.status), `phase 7 dropped the copy status "${w.status}"`);
     a(r.insert.chain.includes(w.inserting), `phase 7 shows the inserting card "${w.inserting}"`);
-    a(!r.insert.chain.includes(w.answerCard), `phase 7 hides the answer card "${w.answerCard}"`);
+    a(!hasCard(r.insert.texts, w), `phase 7 hides the answer card "${w.cardTitle}"`);
   }
   if (r.ret) {
-    a(!r.ret.chain.includes(w.inserting), `phase 8 has dropped the inserting card "${w.inserting}"`);
-    a(r.ret.chain.includes(w.answerCard), `phase 8 shows the answer card back "${w.answerCard}"`);
+    a(!r.ret.chain.includes(w.inserting), `phase 8 dropped the inserting card "${w.inserting}"`);
+    a(hasCard(r.ret.texts, w), `phase 8 shows the answer card back "${w.cardTitle}"`);
     a(r.ret.chain.includes(w.paste), `phase 8 says the paste is unconfirmed "${w.paste}"`);
+    a(r.ret.texts.includes(w.resultBefore) && !r.ret.texts.includes(w.resultAfter), 'phase 8 still shows the original result line');
   }
-  if (r.again) a(r.again.chain.includes(w.again), `phase 9 answers in another language "${w.again}"`);
-  if (r.follow) a(r.follow.chain.includes(w.follow), `phase 10 adds a second turn "${w.follow}"`);
-  if (r.close) a(r.close.chain.includes(w.close), `phase 11 cancels the follow-up "${w.close}"`);
+  if (r.again) {
+    a(hasCard(r.again.texts, w), 'phase 9 still has the card (it is not closed yet)');
+    a(r.again.texts.includes(w.resultAfter), `phase 9 changed the result line to "${w.resultAfter}"`);
+    a(!r.again.texts.includes(w.resultBefore), 'phase 9 no longer shows the original result line');
+  }
+  if (r.follow) a(r.follow.chain.includes(w.follow), `phase 10 shows the follow-up still writing "${w.follow}"`);
+  if (r.close) {
+    a(!hasCard(r.close.texts, w), `phase 11 removed the card "${w.cardTitle}"`);
+    a(!r.close.texts.includes(w.resultAfter), 'phase 11 no longer shows the translated result');
+    a(r.close.texts.includes(w.closed), `phase 11 says the card is closed "${w.closed}"`);
+    a(r.close.chain.includes(w.close), `phase 11 says the follow-up is cancelled "${w.close}"`);
+  }
   if (r.final) {
-    a(!!r.expect && r.final.chain.includes(r.expect), `final state keeps the chain "${r.expect}"`);
+    a(!!r.expect && r.final.texts.includes(r.expect), `final recap keeps the chain "${r.expect}"`);
+    a(!hasCard(r.final.texts, w), `final does not reopen the closed card "${w.cardTitle}"`);
+    a(!r.final.texts.includes(w.resultAfter), 'final does not show the closed card\'s result');
+    a(r.final.texts.some((t) => t.includes(w.recap)), `final shows a separate recap "${w.recap}"`);
     a(r.final.phase === r.final.final, `captured at the final phase ${r.final.final} (got ${r.final.phase})`);
   }
-  a(r.copyMs !== null && durationOk(r.copyMs), `copy mark held ~2 s (got ${r.copyMs} ms, want 1800–2400)`);
-  for (const [label, st] of [['copy', r.copy], ['insert', r.insert], ['return', r.ret], ['again', r.again], ['follow', r.follow], ['close', r.close], ['final', r.final]]) {
+  a(r.copyMs !== null && near(r.copyMs), `copy mark held ~2 s (got ${r.copyMs} ms, want 1800–2400)`);
+  for (const [label, st] of [['copy', r.copy], ['insert', r.insert], ['return', r.ret], ['again', r.again],
+    ['follow', r.follow], ['close', r.close], ['final', r.final]]) {
     if (!st) continue;
     a(st.over.length === 0, `${label} phase has no text past the stage edge (got ${JSON.stringify(st.over)})`);
     a(st.overlaps === 0, `${label} phase has no text overlap (got ${st.overlaps})`);
   }
 }
-// Negative control for the two-second window: a wrongly short or wrongly long hold must fail it.
-assertions.push({ combo: 'control', ok: !durationOk(900), msg: 'negative control: a 900 ms copy hold fails the two-second window' });
-assertions.push({ combo: 'control', ok: !durationOk(3000), msg: 'negative control: a 3000 ms copy hold fails the two-second window' });
-assertions.push({ combo: 'control', ok: durationOk(2000), msg: 'sanity: a 2000 ms copy hold passes the window' });
+// Controls: the two-second window and the close check must both reject the wrong case.
+const en = words('en');
+assertions.push({ combo: 'control', ok: !near(900), msg: 'negative control: a 900 ms copy hold fails the two-second window' });
+assertions.push({ combo: 'control', ok: !near(3000), msg: 'negative control: a 3000 ms copy hold fails the two-second window' });
+assertions.push({ combo: 'control', ok: near(2000), msg: 'sanity: a 2000 ms copy hold passes the window' });
+assertions.push({ combo: 'control', ok: hasCard([en.cardTitle, en.resultAfter], en), msg: 'negative control: a kept card trips the close check' });
 
 const failures = assertions.filter((x) => !x.ok);
 writeFileSync(`${OUT}/matrix.json`, JSON.stringify({ results, assertions, failures }, null, 2));
