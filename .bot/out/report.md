@@ -7,6 +7,7 @@
 - **Step 3 已交付（draft）**：拒绝 t12 后 `A=5,R=6,J=1,capacity=1`，t13 补回后归 0；接受 t6–t10 只移动任务归属，最终 `A=10,R=2,J=1` 且 `A+R=12`，没有释放 staleness 名额。双语 deep 与 MDX 已同步。英文桌面 direct、中文 390 px direct 与前步进入均 **GO**，无文字越界、重叠或低于 10 CSS px；`npm run build` **115 页**通过。
 - **Step 4 已交付（draft）**：11 份结果按 `create_time` 排序，选 t1–t4、放回 7 份，只对选中项应用 `[2,0,3,1]` 得 `[t3,t1,t4,t2]`；消费后 `A=10` 不变。双语 deep 明确 direct `rollout.wait(4)` 与 `PPOTrainer.prepare_batch` 的不同。reviewer 初次指出 Next 把 direct 选择例直接写成默认 PPO 取批，现已在双语标成「本书构造的交接」并复查 **GO**；`npm run build` **115 页**通过。
 - **Step 5 已交付（draft）**：trainer 消费构造输入后 pause，t11／t13 完成时只更新 manager 到 `A=12,R=0`，结果保持 `done-awaiting-drain`；`set_version(1)` 在 `paused=true` 时给出 4 格但不唤醒 producer，`resume` 才唤醒并取出结果，得到 9 份旧结果。双语 deep 写明保存／评估／统计不画入舞台。三种实时入口均 **GO**；`npm run build` **115 页**通过。
+- **Step 6 已交付（draft）**：t14–t17 提交时 `R` 从 0 到 4、capacity 从 4 到 0；接受后 `A=16,R=0`，共有 13 份待取结果，`A+R=16` 始终不变。reviewer 检出无 notes 相位的 action 前有 lone dot，已把 action 圆点改为仅多语句时显示并复查 **GO**；`npm run build` **115 页**通过。
 - **证据边界**：代表图 `.bot/out/ml36-step1/en-desktop.png` 与 `zh-phone.png` 已生成；本模型不支持图像输入，未目检。Step 1 结论来自实时 DOM、几何、computed style 和 reviewer 复查，不扩成整章 GO。尚未运行整章 transcript、readability、deep-check、zh-check、mobile、全站回归、真实 AReaL、模型或 GPU；本章仍 `ready:false`，最终全部门通过后只翻转 Ch.36。
 - **环境与后续**：自起 **4860** dev server，复看地址 `http://localhost:4860/learning-sglang/ml-sys/ch/36-staleness-aware-rollout/?step=1`。按顺序继续 Step 2：只有成功 `runner.submit` 才把 pending input 移入 running，四次成功提交耗尽剩余 4 格。每一步单独提交并推 `origin/tutorials`。
 

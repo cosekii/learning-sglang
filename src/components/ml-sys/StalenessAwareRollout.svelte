@@ -130,6 +130,24 @@
       frame(12, 0, 'set_version(1) changes only v. The producer remains paused.', 'set_version(1) 只改 v。producer 仍暂停。', [lane('version', 'version provider · v1', 'version provider · v1', ['v1'], 'orange'), lane('done', 'done-awaiting-drain · t11, t13', '完成待取出 · t11、t13', ['t11', 't13'], 'grey')], { rejected: 1, version: 1, paused: true, showFormula: true, resultCount: 7, notes: [{ en: 'capacity = 4 · submission is still paused', zh: 'capacity = 4 · 提交仍暂停' }] }),
       frame(12, 0, 'resume wakes the producer and drains t11 and t13 into results.', 'resume 唤醒 producer，并取出 t11、t13 的结果。', [lane('results', 'new pending results · t11, t13', '新待取结果 · t11、t13', ['t11', 't13'], 'orange')], { rejected: 1, version: 1, showFormula: true, resultCount: 9, notes: [{ en: 'Nine old results wait · no counter was reset', zh: '9 份旧结果待取 · 计数没有重置' }] }),
     ],
+  }, {
+    caption: 'Version 1 admits four more rollouts. Their accepted results fill the allowance again.',
+    captionZh: 'version 1 再接纳 4 个 rollout。它们被接受后，额度再次占满。',
+    title: 'Four new tasks fill the version-1 allowance', titleZh: '四个新任务占满 v1 额度',
+    mobileTitle: 'A = 16 · capacity = 0', mobileTitleZh: 'A = 16 · capacity = 0',
+    desktopH: 600, phoneH: 900,
+    before: frame(12, 0, 'Version 1 has four new slots; nine old results wait.', 'v1 新增 4 个名额，9 份旧结果待取。', [lane('results', 'old pending results · 9', '旧待取结果 · 9', ['t5', 't6', 't7', 't8', 't9', 't10', 't12', 't11', 't13'], 'grey')], { rejected: 1, version: 1, showFormula: true, resultCount: 9 }),
+    frames: [
+      frame(12, 0, 'Version 1 has four new slots; nine old results wait.', 'v1 新增 4 个名额，9 份旧结果待取。', [lane('results', 'old pending results · 9', '旧待取结果 · 9', ['t5', 't6', 't7', 't8', 't9', 't10', 't12', 't11', 't13'], 'grey')], { rejected: 1, version: 1, showFormula: true, resultCount: 9 }),
+      frame(12, 1, 'Submit t14. A stays 12 and capacity falls to 3.', '提交 t14。A 仍为 12，capacity 降为 3。', [lane('running', 'running · t14', 'running · t14', ['t14'], 'blue')], { rejected: 1, version: 1, showFormula: true, resultCount: 9 }),
+      frame(12, 2, 'Submit t15. Capacity falls to 2.', '提交 t15。capacity 降为 2。', [lane('running', 'running · t14, t15', 'running · t14、t15', ['t14', 't15'], 'blue')], { rejected: 1, version: 1, showFormula: true, resultCount: 9 }),
+      frame(12, 3, 'Submit t16. Capacity falls to 1.', '提交 t16。capacity 降为 1。', [lane('running', 'running · t14–t16', 'running · t14–t16', ['t14', 't15', 't16'], 'blue')], { rejected: 1, version: 1, showFormula: true, resultCount: 9 }),
+      frame(12, 4, 'Submit t17. All four version-1 slots are spent.', '提交 t17。v1 的 4 个名额已用完。', [lane('running', 'running · t14–t17', 'running · t14–t17', ['t14', 't15', 't16', 't17'], 'blue')], { rejected: 1, version: 1, showFormula: true, resultCount: 9 }),
+      frame(13, 3, 'Accept t14. A + R stays 16 and capacity stays 0.', '接受 t14。A + R 仍为 16，capacity 仍为 0。', [lane('accepted', 'accepted · t14', 'accepted · t14', ['t14'], 'orange'), lane('running', 'running · t15–t17', 'running · t15–t17', ['t15', 't16', 't17'], 'blue')], { rejected: 1, version: 1, showFormula: true, resultCount: 10 }),
+      frame(14, 2, 'Accept t15. A + R = 16.', '接受 t15。A + R = 16。', [lane('accepted', 'accepted · t15', 'accepted · t15', ['t15'], 'orange'), lane('running', 'running · t16, t17', 'running · t16、t17', ['t16', 't17'], 'blue')], { rejected: 1, version: 1, showFormula: true, resultCount: 11 }),
+      frame(15, 1, 'Accept t16. A + R = 16.', '接受 t16。A + R = 16。', [lane('accepted', 'accepted · t16', 'accepted · t16', ['t16'], 'orange'), lane('running', 'running · t17', 'running · t17', ['t17'], 'blue')], { rejected: 1, version: 1, showFormula: true, resultCount: 12 }),
+      frame(16, 0, 'Accept t17. A = 16 and thirteen results wait.', '接受 t17。A = 16，13 份结果待取。', [lane('accepted', 'accepted · t14–t17', 'accepted · t14–t17', ['t14', 't15', 't16', 't17'], 'orange')], { rejected: 1, version: 1, showFormula: true, resultCount: 13, notes: [{ en: 'A + R = 16 · capacity = 0', zh: 'A + R = 16 · capacity = 0' }] }),
+    ],
   }];
   let step = $state(0);
   $effect(() => {
@@ -212,7 +230,7 @@
         {/if}
         <text x={p.x + 14} y={p.y + p.h - 14} class="result">{model.showFormula ? `capacity = min(run, stale) = ${terms.capacity}` : `capacity = ${terms.capacity}`}</text>
       {/each}
-      <text x={phone ? 7 : 12} y={mechanismY} class="pt">·</text>
+      {#if (current.notes?.length ?? 0) > 0}<text x={phone ? 7 : 12} y={mechanismY} class="pt">·</text>{/if}
       <text x={phone ? 15 : 20} y={mechanismY} class="small strong">{t(current.action, current.actionZh)}</text>
       {#each current.notes ?? [] as note, i}
         <text x={phone ? 7 : 12} y={mechanismY + 22 * (i + 1)} class="pt">·</text>

@@ -167,3 +167,33 @@ Before the version update, $c=\min(10,(2+0+1)\times4-12)=0$. After `set_version(
 Version 1 admits t14–t17. Their accepted completions bring `A` to 16 and fill the allowance again.
 
 Sources: `areal/experimental/trainer/rl.py:263-297,345-346`; `areal/core/workflow_executor.py:435-452`; `areal/core/async_task_runner.py:343-368,641-657`; `areal/core/remote_inf_engine.py:441-449,535-558`; `areal/core/staleness_manager.py:97-111`. All are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`.
+
+## Step 6 · Four new tasks fill the version-1 allowance
+
+**One sentence.** Version 1 admits t14–t17, and their accepted completions raise cumulative `A` to 16 and return capacity to 0.
+
+### On the stage
+
+- The producer submits t14, t15, t16, and t17 one at a time. `A` stays 12 while `R` rises to 4 and capacity falls from 4 to 0.
+- Accepting those four tasks moves each one from `R` to cumulative `A`. `A+R` stays 16, so the staleness term remains 0.
+- The final frame has `A=16`, `R=0`, and 13 pending results: nine old results plus t14–t17.
+
+### Formula and symbols
+
+$$A_{final}=12+4=16,\qquad R_{final}=4-4=0,\qquad c_{stale}=(2+1+1)\times4-16=0$$
+
+| State | Meaning | Source |
+|---|---|---|
+| $A=12,R=4$ | Four new submissions have spent the allowance | Successful-submit callback |
+| $A=16,R=0$ | All four have finished accepted | Acceptance callback |
+| 13 results | Nine old results and four new accepted results | Result queue after resume and the four completions |
+
+### The numbers on the stage
+
+Submission walks $R$ from 0 to 4 and capacity from 4 to 0. Acceptance then walks $(A,R)$ through $(13,3)$, $(14,2)$, $(15,1)$, and $(16,0)$. Every acceptance preserves $A+R=16$ and $c_{stale}=0$.
+
+### Next
+
+A second direct wait selects t5–t8 and shuffles them to `[t7,t5,t8,t6]`. The trainer consumes that accepted batch before version 2 opens another four slots.
+
+Sources: `areal/core/staleness_manager.py:97-111,121-146`; `areal/core/workflow_executor.py:306-338,865-980`. All are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`.

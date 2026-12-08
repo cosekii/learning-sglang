@@ -167,3 +167,33 @@ $$L(v)=(\eta+v+1)B,\qquad L(1)-L(0)=B=4$$
 version 1 接纳 t14–t17。它们被接受后，`A` 达到 16，额度再次占满。
 
 来源：`areal/experimental/trainer/rl.py:263-297,345-346`；`areal/core/workflow_executor.py:435-452`；`areal/core/async_task_runner.py:343-368,641-657`；`areal/core/remote_inf_engine.py:441-449,535-558`；`areal/core/staleness_manager.py:97-111`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。
+
+## 第 6 步 · 四个新任务占满 v1 额度
+
+**一句话。** version 1 接纳 t14–t17，它们被接受后让累计 `A` 达到 16，capacity 回到 0。
+
+### 图上是什么
+
+- producer 依次提交 t14、t15、t16、t17。`A` 保持 12，`R` 增至 4，capacity 从 4 降到 0。
+- 这 4 个任务被接受后，各自从 `R` 移到累计 `A`。`A+R` 保持 16，所以 staleness 项始终为 0。
+- 末相为 `A=16`、`R=0`，有 13 份待取结果：9 份旧结果加 t14–t17。
+
+### 公式与符号
+
+$$A_{final}=12+4=16,\qquad R_{final}=4-4=0,\qquad c_{stale}=(2+1+1)\times4-16=0$$
+
+| 状态 | 是什么 | 从哪来 |
+|---|---|---|
+| $A=12,R=4$ | 四次新提交已用完额度 | 成功提交回调 |
+| $A=16,R=0$ | 四个任务都已被接受 | 接受回调 |
+| 13 份结果 | 9 份旧结果和 4 份新 accepted 结果 | resume 后及四次完成后的结果队列 |
+
+### 代入图上的数
+
+提交让 $R$ 从 0 增至 4，capacity 从 4 降到 0。接受时 $(A,R)$ 依次变为 $(13,3)$、$(14,2)$、$(15,1)$、$(16,0)$。每次接受都保持 $A+R=16$、$c_{stale}=0$。
+
+### 接下来
+
+第二次 direct wait 选择 t5–t8 并打乱为 `[t7,t5,t8,t6]`。trainer 消费这批 accepted 结果，然后 version 2 再打开 4 个名额。
+
+来源：`areal/core/staleness_manager.py:97-111,121-146`；`areal/core/workflow_executor.py:306-338,865-980`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。
