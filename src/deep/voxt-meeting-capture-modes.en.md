@@ -15,7 +15,7 @@ $$ \text{one track-hour} = 32{,}000\ \text{B/s} \times 3{,}600\ \text{s}, \qquad
 
 | Symbol | What it is | Size | From |
 |---|---|---|---|
-| 32,000 B/s | one track's byte rate, 16,000 Hz × 2 B | 32,000 B | Ch. 3 Step 3's PCM16 format; `asr/asr.go:31-32` |
+| 32,000 B/s | one track's byte rate, 16,000 Hz × 2 B | 32,000 B | Ch. 3 Step 4's PCM16 format; `asr/asr.go:31-32` |
 | 3,600 s | one hour | 3,600 | this step |
 | 2 | a full meeting's track count | 2 tracks | `mode.go:6-16` |
 
