@@ -19,7 +19,7 @@ Step 1 is one card. `noticeCard` draws a severity icon and colour, a title in up
 
 Step 2 is the short list. `Max = 200` bounds it (`internal/notify/notify.go:27`); `Post` replaces a notification with the same ID instead of adding one, sets `Read = false` (`notify.go:110-132`), and when the slice is longer than `Max` it keeps only the newest `c.items[:Max]` (`notify.go:121-126`), so the entry cut is the list's oldest, not one that merely left the drawn rows; the shell mirrors it in `noticePosted` (`shell_notices_controller.go:51-59`).
 
-Step 3 is persistence. `Open` reloads the `notifications` document (`notify.go:52-88`); `save` keeps only notifications whose severity is not error (`kept`, `notify.go:66-70, 73-96`), so an error card does not return after a restart.
+Step 3 is persistence. `Open` reloads the `notifications` document (`notify.go:56-69`); `save` keeps only notifications whose severity is not error (`kept`, `notify.go:72, 75-97`), so an error card does not return after a restart.
 
 Step 4 is the dot and clearing. `railItem` shows a dot while `NoticesCount > 0` and opens `noticePopover` (`shell_nav.go:169-197`; `shell_notices.go:116-133`); `dismissNotice` and `clearNotices` remove one or all (`shell_notices_controller.go:66-90`), and Clear all shows when there is more than one card (`shell_notices.go:30-45`). The action labels come from the link (`shell_notices_view_state.go:87-130`) and `cardAction` routes them (`shell_notices_controller.go:194-224`). The history-door card is Ch. 33, downloads and updates Ch. 11, a stopped helper Ch. 30; an answer card belongs to one request (Ch. 19), unlike an app-wide notice.
 
@@ -38,7 +38,7 @@ Source revision: `sglang-omni origin/main@7996b9d835`. Exact files and lines are
 
 第 2 步是短列表。`Max = 200` 限定它（`internal/notify/notify.go:27`）；`Post` 遇到同一个 ID 会替换而不是新增，并把 `Read` 设成 false（`notify.go:110-132`）；切片超过 `Max` 时只保留最新的 `c.items[:Max]`（`notify.go:121-126`），所以被切掉的是整个列表最旧的一条，不是刚离开所画这三行的那张；shell 在 `noticePosted` 里照做一次（`shell_notices_controller.go:51-59`）。
 
-第 3 步是保存。`Open` 启动时读回 `notifications` 文档（`notify.go:52-88`）；`save` 只留严重程度不是出错的通知（`kept`，`notify.go:66-70、73-96`），所以出错的卡重启后不回来。
+第 3 步是保存。`Open` 启动时读回 `notifications` 文档（`notify.go:56-69`）；`save` 只留严重程度不是出错的通知（`kept`，`notify.go:72、75-97`），所以出错的卡重启后不回来。
 
 第 4 步是圆点和清除。`railItem` 在 `NoticesCount > 0` 时显示一个点并打开 `noticePopover`（`shell_nav.go:169-197`；`shell_notices.go:116-133`）；`dismissNotice` 和 `clearNotices` 移走一张或全部（`shell_notices_controller.go:66-90`），多于一张才有「全部清除」（`shell_notices.go:30-45`）。行动标签来自链接（`shell_notices_view_state.go:87-130`），`cardAction` 各自分流（`shell_notices_controller.go:194-224`）。历史那扇门的卡是第 33 章，下载和更新是第 11 章，helper 停了是第 30 章；答案卡属于某一次请求（第 19 章），和整个应用级别的通知不同。
 

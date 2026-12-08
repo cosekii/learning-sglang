@@ -72,21 +72,21 @@ A card lives or dies with the centre; Step 3 is which cards survive a restart.
 > **In one line:** Info, success and warning notices are written to the notifications document and reloaded at the next start; an error notice stays only in memory for its session and is filtered out before saving.
 
 - Before the restart there are four cards in one list: info, success, warning and error.
-- Saving happens before the restart: each post writes the kept cards to the notifications file, so the file holds info, success and warning and leaves the error out.
+- Saving happens before the restart: posting a notice whose severity is not error schedules a save. That save filters errors out of the current list and writes the kept notices to the notifications file, so the file holds info, success and warning and leaves the error out.
 - On restart the file is read back: the first three come back; the error card does not.
 - The reason is the save filter: a notification is kept unless its severity is error.
 
 ### The save filter and reload
 
-`Open` reads the `notifications` document into the centre at start (`Voxt/internal/notify/notify.go:52-88`). `save` keeps only notifications whose severity is not error (`kept` at `notify.go:66-70`, used in `save` at `notify.go:73-96`) and writes them to `DocKey = "notifications"` (`notify.go:48`). An error notification therefore belongs to the session that posted it and is gone after a restart.
+`Open` reads the `notifications` document into the centre at start (`Voxt/internal/notify/notify.go:56-69`). `Post` calls `save` only for a kept notice, so an error post never schedules a write by itself (`notify.go:110-132`). `save` keeps only notifications whose severity is not error (`kept` at `notify.go:72`, used in `save` at `notify.go:75-97`) and writes them to `DocKey = "notifications"` (`notify.go:50`) in a background goroutine. An error notification therefore belongs to the session that posted it and is gone after a restart.
 
 ### The numbers on the stage
 
 | number | value | where it comes from |
 | --- | --- | --- |
 | cards before restart | 4 (info, success, warning, error) | constructed example |
-| cards after restart | 3 | the error is not `kept`, `notify.go:66-70` |
-| document key | `notifications` | `DocKey`, `notify.go:48` |
+| cards after restart | 3 | the error is not `kept`, `notify.go:72` |
+| document key | `notifications` | `DocKey`, `notify.go:50` |
 
 ### Not on the stage
 
