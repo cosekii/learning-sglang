@@ -1,0 +1,20 @@
+{
+  "captures": {
+    "2": ".bot/out/voxt04-s4-exact/exact-en-p2.png",
+    "3": ".bot/out/voxt04-s4-exact/exact-en-p3.png",
+    "4": ".bot/out/voxt04-s4-exact/exact-en-p4.png",
+    "5": ".bot/out/voxt04-s4-exact/exact-en-p5.png",
+    "7": ".bot/out/voxt04-s4-exact/exact-en-p7.png",
+    "8": ".bot/out/voxt04-s4-exact/exact-en-p8.png",
+    "9": ".bot/out/voxt04-s4-exact/exact-en-p9.png"
+  },
+  "answers": {
+    "retell": "This picture is about a Mac dictation app and how it processes audio to convert it into text. The small bars near the bottom represent different segments of the audio, and the numbers above them indicate the loudness score of each segment, with lower numbers meaning quieter audio.",
+    "scanChange": "Between the two moments of the animated diagram, the following bars appeared:\n\n- A white bar labeled \"18\" at the 8.2-second mark.\n- A white bar labeled \"9\" at the 8.6-second mark.\n\nThe highlighted (orange) best bar, which was labeled \"26\" at the 8.9-second mark in the first moment, changed to \"9\" in the second moment.",
+    "cutChange": "The vertical dashed cut line in the second diagram is positioned slightly further along the timeline compared to the first diagram. In the first diagram, the cut line is at approximately 8.7 seconds, while in the second diagram, it is at approximately 8.8 seconds. This indicates a small advancement in the timeline where the oversized audio is cut. The cut line is placed within a 300 ms pause, as indicated by the text near the cut line.",
+    "finalChange": "The changes between the two moments in the images are as follows:\n\n1. **Text Below the Waveform:**\n   - In the first image, the text below the waveform reads: \"Oversized audio is cut in a quiet part of the last quarter. Both pieces fit the upload limit.\"\n   - In the second image, the text below the waveform reads: \"2 PIECES - EACH FITS THE 9-SECOND LIMIT.\"\n\n2. **Waveform Split:**\n   - In the first image, the waveform is not split into two pieces.\n   - In the second image, the waveform is split into two pieces, labeled as \"PIECE 1\" and \"PIECE 2.\"\n\nThese changes indicate that the audio has been split into two pieces, each fitting the 9-second limit, and the text reflects this new information.",
+    "finalRetell": "The image shows a split of oversized audio into two pieces, each fitting the 9-second limit, with a quiet part of the last quarter used for the cut.",
+    "colours": "The picture contains the following colors and their respective uses:\n\n1. **Blue**: This color is used to highlight the audio waveform. It represents the sound waves and is used to visually represent the audio data.\n2. **White**: This color is used for the background of the image. It provides a neutral backdrop that makes the blue waveform stand out.\n3. **Black**: This color is used for the text and some annotations. It is used to provide contrast against the white background and to highlight specific information.\n4. **Orange/Dotted Line**: This color is used to draw attention to the cut point in the audio waveform. It indicates where the audio is split into two pieces.\n5. **Gray**: This color is used for the progress bar at the bottom of the image. It shows the current position in the chapter and the total number of chapters.\n\nNo color is used for two different things at once. Each color has a distinct purpose and is used to convey specific information in the image.",
+    "probeDef": "Each small bar represents a 100 ms window of audio. The energy score indicates the loudness of the audio, with lower scores indicating quieter segments. For choosing the cut, the quieter segment is preferred to ensure the audio fits the upload limit."
+  }
+}

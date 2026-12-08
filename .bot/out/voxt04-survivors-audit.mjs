@@ -16,10 +16,18 @@ const VIEWS = [
   { name: 'zh-1440', lang: 'zh', width: 1440, height: 900 },
   { name: 'zh-390', lang: 'zh', width: 390, height: 844, mobile: true },
 ];
-// Steps 1/2/7/8: cheap direct coverage on two widths. Step 4: both entries on all widths.
+// EVAL §90: every changed step (1/2/4/7/8) × English desktop, Chinese desktop,
+// Chinese 390 × direct and previous-step entry. Step 1 has no earlier step, so
+// its "previous" entry opens the chapter at Step 1 (same as direct) and is kept
+// for completeness.
 const CASES = [];
-for (const view of [VIEWS[0], VIEWS[2]]) for (const step of [1, 2, 7, 8]) CASES.push({ view, step, entry: 'direct' });
-for (const view of VIEWS) for (const entry of ['direct', 'previous']) CASES.push({ view, step: 4, entry });
+for (const view of VIEWS) for (const step of [1, 2, 4, 7, 8]) for (const entry of ['direct', 'previous']) CASES.push({ view, step, entry });
+// Step 4 drawer checks: English and Chinese at 360/390/430, plus both desktops.
+const DRAWER_VIEWS = [
+  { name: 'en-1440', lang: 'en', width: 1440, height: 900 },
+  { name: 'zh-1440', lang: 'zh', width: 1440, height: 900 },
+  ...['en', 'zh'].flatMap((lang) => [360, 390, 430].map((w) => ({ name: `${lang}-${w}`, lang, width: w, height: 844, mobile: true }))),
+];
 
 const read = `(() => {
   const root = document.querySelector('.viz');
@@ -82,7 +90,7 @@ const read = `(() => {
     hasWavHeader: texts.some((t) => /44 B header|44 字节头|WAV 文件|WAV FILE/.test(t.text)),
     routeLinks,
     probes,
-    bestLabel: texts.find((t) => /best|最优|并列|tie/.test(t.text))?.text ?? null,
+    bestLabel: (svg.querySelector('[data-best-label]')?.textContent ?? '').trim() || null,
     newRun: !!svg.querySelector('[data-step8="new-run"]'),
     texts, overlaps, outOfBounds,
     minFont: texts.filter((t) => t.size !== null).length ? Math.min(...texts.filter((t) => t.size !== null).map((t) => t.size)) : null,
@@ -95,7 +103,7 @@ async function waitPhase(page, stepIndex, k, ms = 14000) {
   while (Date.now() < end) {
     const s = await page.evaluate(read);
     if (s && !s.missing && s.step === stepIndex && s.phase === k) {
-      await sleep(650);
+      await sleep(400);
       const t = await page.evaluate(read);
       if (t && !t.missing && t.step === stepIndex && t.phase === k) return t;
     }
@@ -203,7 +211,7 @@ try {
     const url = `${base}/voxt/ch/speech-recognition-routes/?step=`;
     await page.goto(`${url}${step}`);
     await page.evaluate(`localStorage.setItem('lang', '${view.lang}')`);
-    if (entry === 'previous') {
+    if (entry === 'previous' && step > 1) {
       await page.goto(`${url}${step - 1}`);
       await sleep(1200);
       await page.press('ArrowRight');
@@ -231,8 +239,8 @@ try {
     cases.push({ view: view.name, step, entry, count, minFont: worst.length ? Math.min(...worst) : null, phases, problems: all });
     await page.close();
   }
-  // Step 4 drawer checks: Chinese/English desktop and Chinese phone.
-  for (const view of VIEWS) {
+  // Step 4 drawer checks: English and Chinese at 360/390/430, plus both desktops.
+  for (const view of DRAWER_VIEWS) {
     const page = await browser.tab({ width: view.width, height: view.height, mobile: !!view.mobile });
     const url = `${base}/voxt/ch/speech-recognition-routes/?step=4`;
     await page.goto(url);
@@ -267,3 +275,4 @@ for (const c of cases) {
 }
 for (const d of drawers) console.log(`drawer [${d.view}] open=${d.open} expanded=${d.expanded} focus=${d.focusInside} bodyOverflow=${d.bodyOverflow} pageOverflow=${d.pageOverflow} scan=${d.hasScan} problems=${JSON.stringify(d.problems)}`);
 console.log(`\nfailures=${failures}`);
+if (failures) process.exit(1);

@@ -348,21 +348,23 @@
       {@const scanned = st.scanned}
       {@const currentBest = st.best}
       {@const cap = scanCaption(phase)}
-      <text x={W / 2} y="205" text-anchor="middle" class="label">{t('REPRESENTATIVE PROBES · SCAN FROM THE LIMIT', '代表性探针 · 从上限往回扫')}</text>
-      <text x={W / 2} y="221" text-anchor="middle" class="detail">{t('energy = loudness score · lower = quieter', '能量 = 响度分数 · 越低越安静')}</text>
+      <text x={W / 2} y="202" text-anchor="middle" class="label">{t('REPRESENTATIVE 100 ms WINDOWS · SCAN FROM THE LIMIT', '代表性 100 ms 窗 · 从上限往回扫')}</text>
+      <text x={W / 2} y="217" text-anchor="middle" class="detail">{t('each bar = one 100 ms window', '每根柱 = 一个 100 ms 窗')}</text>
+      <text x={W / 2} y="232" text-anchor="middle" class="detail">{t('energy = loudness score · lower = quieter', '能量 = 响度分数 · 越低越安静')}</text>
       {#each scanProbes as probe, i}
         {@const px = cx0 + (cx1 - cx0) * i / (scanProbes.length - 1)}
         {@const barH = 42 * probe.e / 61}
-        {@const top = 286 - barH}
+        {@const top = 292 - barH}
         {@const isBest = currentBest !== null && probe === currentBest}
         {@const isTie = currentBest !== null && probe !== currentBest && probe.e === currentBest.e}
         {#if scanned.includes(probe)}
         <rect data-probe={probe.t} data-e={probe.e} data-best={isBest ? '1' : '0'} data-tie={isTie ? '1' : '0'} x={px - 5} y={top} width="10" height={barH} fill={isBest ? 'var(--gen)' : 'var(--accent-soft)'} stroke={isBest ? 'var(--gen)' : isTie ? 'var(--muted)' : 'var(--accent)'} stroke-dasharray={isTie ? '3 2' : ''} />
         <text x={px} y={top - 5} text-anchor="middle" class="detail">{probe.e}</text>
-        <text x={px} y="302" text-anchor="middle" class="detail">{probe.t.toFixed(1)}</text>
+        {#if isBest}<text data-best-tag="1" x={px} y={top - 19} text-anchor="middle" class="detail amber">{t('BEST', '最优')}</text>{/if}
+        <text x={px} y="308" text-anchor="middle" class="detail">{probe.t.toFixed(1)}</text>
         {/if}
       {/each}
-      <text data-best-label={currentBest ? currentBest.t : ''} x={W / 2} y="320" text-anchor="middle" class="detail amber">{t(cap.en, cap.zh)}</text>
+      <text data-best-label={currentBest ? currentBest.t : ''} x={W / 2} y="326" text-anchor="middle" class="detail amber">{t(cap.en, cap.zh)}</text>
       {/if}
       {:else}
       <line in:fade={{ duration: 250 }} x1={cutX} y1={rowA - 30} x2={cutX} y2={rowB + 30} stroke="var(--gen)" stroke-width="2" stroke-dasharray="4 3" />

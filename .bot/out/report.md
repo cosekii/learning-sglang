@@ -1,3 +1,14 @@
+## 2026-12-07 16:30 PST · lane d · Voxt Ch.4 Step 4 舞台定义、图像冷读与审计门
+
+- **触发**：协调人复核 `57463a59` 指出四点：(1) 舞台标题只写 `REPRESENTATIVE PROBES`，没告诉只看图的人每根柱是一个 100 ms 窗，报告却据此给 R3=2；(2) 报告给 R1–R6 12/12，同时说 R6 视觉与 PNG 冷读未跑，违反 EVAL §7/§63–65；(3) 提交的审计脚本只打印 `failures` 不 `exit(1)`，且 1/2/7/8 只覆盖英文桌面直开与中文 390，drawer 只两桌面＋中文 390；(4) 上一轮总结缺截图路径与本地地址。只改 Ch.4 组件、定向审计、VLM 冷读证据与本报告；`.bot/memory/` 未动，Voxt-04 保持开放。
+- **舞台定义（点 1）**：图标题改为 `REPRESENTATIVE 100 ms WINDOWS · SCAN FROM THE LIMIT`，下面两行 `each bar = one 100 ms window` 与 `energy = loudness score · lower = quieter`；最优柱加 `BEST`／`最优` 标签随相位移动（p2 在 8.9，p3 起在 8.7）。这样「探针＝一个 100 ms 窗」现在真的在舞台上，R3 的支撑成立；真实 50 ms 步长与构造边界仍由脚注和双语 deep 说明。审计逐相仍 `failures=0`。
+- **图像冷读（点 2，作者记录，非协调 verdict）**：`.bot/out/voxt04-s4-exact-vlm.mjs` 用本机 **qwen2.5vl:7b**（temperature 0）对**相位验证**的 English 截图 p2／p3／p4／p5／p7／p8／p9（按 `data-animation-phase` 等待，不是定时）作答，原答存 `.bot/out/voxt04-s4-exact/coldread.json`。结果：p5 retell 说「底部小柱是音频的各个段，上面的数字是响度分数，越低越安静」；probeDef「每根小柱是一个 100 ms 窗，能量是响度，越低越安静，切最安静的段」；finalRetell「按 9 秒上限把超长音频切成两块，用最后四分之一里的安静处下刀」；scanChange 看到 p2→p5 新增 8.2／8.6 柱且最优高亮移到能量 9 的柱。**先前的误读**（把柱当成 audio pieces、把数字当时长）来自拿 p9 问——p9 已无搜索图；改在 p5 问后消失，记作提问相位错误，不记舞台缺陷。据此才记 **R6=2、#4=2**，并注明这是 7B 本地代理读者、不是儿童或人类冷读，建议人工复核。
+- **审计门（点 3）**：`.bot/out/voxt04-survivors-audit.mjs` 末尾加 `if (failures) process.exit(1);`；矩阵扩为 Steps **1／2／4／7／8 × English 1440／中文 1440／中文 390 × 直开／前一步**（Step 1 无前一步，其 previous 等同直开），共 **30 cases**；Step 4 drawer 覆盖 English／中文 × **360／390／430** 加两桌面，共 **8 combos**，查 `aria-expanded`、面板打开、焦点进入、`.deep-body` 与页面横溢 0、正文含 Step 4 扫描。实跑 **`failures=0`、exit 0**；旧 Steps 3／5 审计 `failures=0`。
+- **门与证据**：`npm run build` **109 页**；transcript 未变（搜索图只在中间相位、终相仍为选择链）；`readability` 八步 0 问题；`deep-check 4` ok；`zh-check` all clear；`mobile` 英文整章与中文 Step 4 的 360／390／430 px 全过；`git diff --check` 干净。此前 15:58 节「R1–R6 12/12、R6/#4 未跑」的说法由本节取代：R6/#4 现基于上述 VLM 证据，R3 现由舞台文字支撑。
+- **清理与提交**：提交前已 `git restore -- .bot/out/voxt04-us35-audit transcript/README.md`，不把复审重跑产生的跟踪证据改动带进本次提交。提交 `[d] Define the Voxt Ch.4 probes on stage and gate the audit exit`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane d 修 `57463a59` 四点：Step 4 图标题改为 `REPRESENTATIVE 100 ms WINDOWS` 并加 `each bar = one 100 ms window` 与 `energy = loudness score · lower = quieter`，最优柱带 `BEST`；qwen2.5vl:7b 对相位验证的 p2–p9 英文截图冷读，p5 正确读出「小柱=100 ms 段、数字=响度、越低越安静」，终相正确读出「切成两块、最后四分之一安静处下刀」，R6/#4 据此记 2（7B 代理、非人类）；审计加 `process.exit(1)`、扩到 30 cases（5 步×3 视口×2 入口）与 8 个 Step 4 drawer，全 `failures=0` exit 0。build 109、transcript／readability／deep-check／zh-check／mobile 全过；截图 `.bot/out/voxt04-s4-exact/exact-en-p5.png`，本地 `http://localhost:4831/learning-sglang/voxt/ch/speech-recognition-routes/?step=4`。未跑真实 Voxt／人类儿童冷读，Voxt-04 不自行关闭。
+
 ## 2026-12-07 15:58 PST · lane d · Voxt Ch.4 Step 4 逐探针扫描、来源边界与评估记录
 
 - **触发**：协调人复核 `8a7feb5b` 指出三点：(1) Step 4 仍一次跳出六个候选，没有逐探针扫描；(2) 没有交代真实 50 ms 步长、代表性探针与能量含义；(3) 评估记录缺 R1–R6／十二项与冷读，审计只覆盖英文桌面直开与中文 390。只改 Ch.4 组件、双语 deep、生成 transcript、定向审计与本报告；`.bot/memory/` 未动，Voxt-04 保持开放。
