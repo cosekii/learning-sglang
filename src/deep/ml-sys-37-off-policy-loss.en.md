@@ -169,3 +169,40 @@ For an all-masked sequence, the masked sums are zero and the denominator fallbac
 The next step returns to one token and compares the default recomputed proximal score with the optional log-linear approximation that skips the v1 forward pass.
 
 Sources: `areal/utils/functional/functional.py:51-142,177-190`; `areal/api/cli_args.py:642-647`; `areal/tests/test_functional.py:42-80,503-533`. All are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`.
+
+## Step 6 · Recompute v1 or interpolate its log score
+
+**One sentence.** Default recompute runs a v1 forward pass, while optional log-linear interpolation estimates the same proximal score from v0 and v2 without that pass.
+
+### On the stage
+
+- This is a new token with behavior log score $-1.00$ at v0, current log score $-1.50$ at v2, and proximal version v1.
+- The default panel runs one v1 forward pass and obtains the constructed ground-truth `prox_logp=-1.25`.
+- The optional panel sets $\alpha=(1-0)/(2-0)=0.50$ and interpolates $-1.00+0.50(-1.50+1.00)=-1.25$. `compute_logp` returns `None`, so no v1 forward pass occurs.
+- Both panels derive $r=w=0.7788$ and hand those values to the same off-policy loss. The closing chips mark that consumer.
+- The constructed ground truth equals the approximation, so this example's error is zero. The stage does not claim zero error for other inputs.
+
+### Formula and symbols
+
+$$\alpha=\operatorname{clamp}\left(\frac{v_{prox}-v_{behave}}{v_\theta-v_{behave}},0,1\right)$$
+$$\log p_{prox}\approx\log p_{behave}+\alpha(\log p_\theta-\log p_{behave})$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $v_{behave},v_{prox},v_\theta$ | Versions 0, 1, and 2 | Step 1's policy sequence |
+| $\alpha$ | Log-linear interpolation fraction | Version gaps in `compute_prox_logp_approximations` |
+| $\log p_{behave}$ | Behavior log score, −1.00 | Constructed from the pinned approximation test |
+| $\log p_\theta$ | Current log score, −1.50 | The same constructed input |
+| $\log p_{prox}$ | Proximal log score, −1.25 | Recomputed ground truth or log-linear estimate |
+
+### The numbers on the stage
+
+With $\alpha=0.50$, the estimate is $-1.00+0.50(-0.50)=-1.25$. Then $r=\exp(-1.50-(-1.25))=0.7788$ and $w=\exp(-1.25-(-1.00))=0.7788$. The only changed field is how the proximal score is produced: one v1 forward by default, zero with log-linear mode.
+
+For equal behavior and current versions, the implementation's zero-denominator guard sets $\alpha=0$ and reuses the behavior score. Negative versions mark prompt tokens and also force $\alpha=0$; generated-token interpolation does not apply to them. These boundary cases are not drawn.
+
+### Next
+
+This closes the chapter. The loss can now be read in order: choose the proximal-score path, compute $r$ and $w$, apply token or sequence ratios, clip and select the signed policy loss, then apply the optional behavior cap without changing the original valid-token denominator. Dual clip, M2PO, and training speed are not expanded.
+
+Sources: `areal/engine/ppo/actor.py:123-138,524-586,607-686`; `areal/api/cli_args.py:649-659`; `areal/tests/test_prox_approx.py:22-40,63-80,148-183`. All are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`.

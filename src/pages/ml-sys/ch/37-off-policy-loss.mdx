@@ -25,6 +25,8 @@ Step 4 follows `areal/utils/functional/functional.py:209-220` and `areal/api/cli
 
 Step 5 follows `areal/utils/functional/functional.py:51-142,177-190` and `areal/api/cli_args.py:642-647`. A new pair isolates ratio granularity with unit behavior weights. Default token mode clips ratios 1.50 and 1.00 separately, giving losses −2.40 and −1.00. Optional sequence mode shares geometric-mean ratio 1.2247 and mean advantage 1.50, then clips the ratio to 1.20 and gives both tokens loss −1.80.
 
+Step 6 follows `areal/engine/ppo/actor.py:123-138,524-586,607-686`, `areal/api/cli_args.py:649-659`, and `areal/tests/test_prox_approx.py:22-40`. Default `prox_logp_method="recompute"` runs one v1 forward for the constructed ground truth −1.25. Optional log-linear mode uses `alpha=(1−0)/(2−0)=0.5` to estimate −1.25 without that forward. Both produce `r=w=0.7788`. The constructed zero error is not a general guarantee. Dual clip, M2PO, and training performance stay outside this chapter.
+
 </details>
 
 <details class="i18n-zh">
@@ -41,5 +43,7 @@ Step 5 follows `areal/utils/functional/functional.py:51-142,177-190` and `areal/
 第 4 步依据 `areal/utils/functional/functional.py:209-220` 和 `areal/api/cli_args.py:636-640`。默认不设置上限，A、B 分别贡献 −4.80 和 −1.00，mean 为 −2.90。可选上限 1.50 屏蔽 A 的 behavior weight，保留 B。分子变为 −1.00，原 valid-token 分母仍为 2，因此结果为 −0.50。
 
 第 5 步依据 `areal/utils/functional/functional.py:51-142,177-190` 和 `areal/api/cli_args.py:642-647`。新例把 behavior weight 固定为 1，单独比较比率粒度。默认 token 模式分别裁剪比率 1.50 和 1.00，loss 为 −2.40 和 −1.00。可选 sequence 模式共用几何平均比率 1.2247 和平均 advantage 1.50，再把比率裁为 1.20，使两个 token 的 loss 都是 −1.80。
+
+第 6 步依据 `areal/engine/ppo/actor.py:123-138,524-586,607-686`、`areal/api/cli_args.py:649-659` 和 `areal/tests/test_prox_approx.py:22-40`。默认 `prox_logp_method="recompute"` 执行一次 v1 前向，得到构造真值 −1.25。可选 log-linear 模式用 `alpha=(1−0)/(2−0)=0.5` 估计出 −1.25，不执行该前向。两者都得到 `r=w=0.7788`。构造例的零误差不是普遍保证。本章不展开 dual clip、M2PO 或训练性能。
 
 </details>

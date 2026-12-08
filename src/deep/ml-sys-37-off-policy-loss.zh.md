@@ -169,3 +169,40 @@ token 模式只裁 C：$(r_C,r_D)\rightarrow(1.20,1.00)$，loss 为 $(-2.40,-1.0
 下一步回到一个 token，比较默认重算的 proximal 分数和可选 log-linear 近似；后者不再执行 v1 前向。
 
 来源：`areal/utils/functional/functional.py:51-142,177-190`；`areal/api/cli_args.py:642-647`；`areal/tests/test_functional.py:42-80,503-533`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。
+
+## 第 6 步 · 重算 v1，或插值它的 log 分数
+
+**一句话。** 默认 recompute 执行一次 v1 前向，可选 log-linear 则用 v0 和 v2 插值 proximal 分数，不执行该前向。
+
+### 图上是什么
+
+- 这是一个新 token，v0 的 behavior log 分数为 $-1.00$，v2 的 current log 分数为 $-1.50$，proximal 版本为 v1。
+- 默认面板执行一次 v1 前向，得到构造真值 `prox_logp=-1.25`。
+- 可选面板计算 $\alpha=(1-0)/(2-0)=0.50$，再插值 $-1.00+0.50(-1.50+1.00)=-1.25$。`compute_logp` 返回 `None`，不执行 v1 前向。
+- 两个面板都得到 $r=w=0.7788$，再交给同一个 off-policy loss。末相胶囊标出这个消费者。
+- 构造真值与近似值相等，所以本例误差为 0。图上不声称其他输入也没有误差。
+
+### 公式与符号
+
+$$\alpha=\operatorname{clamp}\left(\frac{v_{prox}-v_{behave}}{v_\theta-v_{behave}},0,1\right)$$
+$$\log p_{prox}\approx\log p_{behave}+\alpha(\log p_\theta-\log p_{behave})$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $v_{behave},v_{prox},v_\theta$ | 版本 0、1、2 | 第 1 步的 policy 顺序 |
+| $\alpha$ | log-linear 插值比例 | `compute_prox_logp_approximations` 中的版本差 |
+| $\log p_{behave}$ | behavior log 分数 −1.00 | 固定近似测试的构造输入 |
+| $\log p_\theta$ | current log 分数 −1.50 | 同一个构造输入 |
+| $\log p_{prox}$ | proximal log 分数 −1.25 | 重算真值或 log-linear 估计 |
+
+### 代入图上的数
+
+$\alpha=0.50$ 时，估计值为 $-1.00+0.50(-0.50)=-1.25$。随后 $r=\exp(-1.50-(-1.25))=0.7788$，$w=\exp(-1.25-(-1.00))=0.7788$。只有 proximal 分数的取得方式改变：默认一次 v1 前向，log-linear 模式零次。
+
+若 behavior 与 current 版本相同，实现的零分母保护令 $\alpha=0$，复用 behavior 分数。负版本表示 prompt token，也令 $\alpha=0$，不对这些位置做生成 token 插值。这些边界例没有画出。
+
+### 接下来
+
+本章到此闭环。现在可以按顺序读 loss：选择 proximal 分数路径，计算 $r$ 和 $w$，选择 token 或 sequence 比率，裁剪并按正负选择 policy loss，最后应用可选 behavior 上限且不改变原始 valid-token 分母。本章不展开 dual clip、M2PO 或训练速度。
+
+来源：`areal/engine/ppo/actor.py:123-138,524-586,607-686`；`areal/api/cli_args.py:649-659`；`areal/tests/test_prox_approx.py:22-40,63-80,148-183`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。

@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { OFF_POLICY_BEHAVIOR_CAP, OFF_POLICY_CAPPED_MEAN, OFF_POLICY_DEFAULT_MEAN, OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_NEGATIVE, OFF_POLICY_SECOND, OFF_POLICY_SEQUENCE_ADVANTAGE, OFF_POLICY_SEQUENCE_CLIPPED_RATIO, OFF_POLICY_SEQUENCE_RATIO, OFF_POLICY_SEQUENCE_RATIOS, OFF_POLICY_SEQUENCE_TOKEN_LOSS, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
+  import { OFF_POLICY_BEHAVIOR_CAP, OFF_POLICY_CAPPED_MEAN, OFF_POLICY_DEFAULT_MEAN, OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_LOG_ALPHA, OFF_POLICY_LOG_APPROX, OFF_POLICY_LOG_BEHAVIOR, OFF_POLICY_LOG_BEHAVIOR_WEIGHT, OFF_POLICY_LOG_CURRENT, OFF_POLICY_LOG_RATIO, OFF_POLICY_NEGATIVE, OFF_POLICY_SECOND, OFF_POLICY_SEQUENCE_ADVANTAGE, OFF_POLICY_SEQUENCE_CLIPPED_RATIO, OFF_POLICY_SEQUENCE_RATIO, OFF_POLICY_SEQUENCE_RATIOS, OFF_POLICY_SEQUENCE_TOKEN_LOSS, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -100,6 +100,25 @@
   const tokenLevelDone = { ...tokenLevel, chips: ['rC = 1.20', 'rD = 1.00'] };
   const sequenceLevelDone = { ...sequenceLevel, chips: ['rC = rD = 1.20'] };
 
+  const recomputeProx = card('recompute-prox', L('DEFAULT · recompute v1', '默认 · 重算 v1'), 'blue', [
+    L(`v0 behavior logp = ${OFF_POLICY_LOG_BEHAVIOR.toFixed(2)}`, `v0 behavior logp = ${OFF_POLICY_LOG_BEHAVIOR.toFixed(2)}`),
+    L(`v1 forward → prox_logp = ${OFF_POLICY_LOG_APPROX.toFixed(2)}`, `v1 前向 → prox_logp = ${OFF_POLICY_LOG_APPROX.toFixed(2)}`),
+    L(`v2 current logp = ${OFF_POLICY_LOG_CURRENT.toFixed(2)}`, `v2 current logp = ${OFF_POLICY_LOG_CURRENT.toFixed(2)}`),
+    L(`r = exp(−1.50 + 1.25) = ${OFF_POLICY_LOG_RATIO.toFixed(4)}`, `r = exp(−1.50 + 1.25) = ${OFF_POLICY_LOG_RATIO.toFixed(4)}`),
+    L(`w = exp(−1.25 + 1.00) = ${OFF_POLICY_LOG_BEHAVIOR_WEIGHT.toFixed(4)}`, `w = exp(−1.25 + 1.00) = ${OFF_POLICY_LOG_BEHAVIOR_WEIGHT.toFixed(4)}`),
+    L('v1 forward passes = 1', 'v1 前向次数 = 1'),
+  ]);
+  const logLinearProx = card('loglinear-prox', L('OPTIONAL · log-linear approximation', '可选 · log-linear 近似'), 'orange', [
+    L(`alpha = (1 − 0) ÷ (2 − 0) = ${OFF_POLICY_LOG_ALPHA.toFixed(2)}`, `alpha = (1 − 0) ÷ (2 − 0) = ${OFF_POLICY_LOG_ALPHA.toFixed(2)}`),
+    L(`prox = −1.00 + 0.50 × (−0.50) = ${OFF_POLICY_LOG_APPROX.toFixed(2)}`, `prox = −1.00 + 0.50 × (−0.50) = ${OFF_POLICY_LOG_APPROX.toFixed(2)}`),
+    L('compute_logp → None · skip v1 forward', 'compute_logp → None · 跳过 v1 前向'),
+    L(`r = exp(−1.50 + 1.25) = ${OFF_POLICY_LOG_RATIO.toFixed(4)}`, `r = exp(−1.50 + 1.25) = ${OFF_POLICY_LOG_RATIO.toFixed(4)}`),
+    L(`w = exp(−1.25 + 1.00) = ${OFF_POLICY_LOG_BEHAVIOR_WEIGHT.toFixed(4)}`, `w = exp(−1.25 + 1.00) = ${OFF_POLICY_LOG_BEHAVIOR_WEIGHT.toFixed(4)}`),
+    L('v1 forward passes = 0', 'v1 前向次数 = 0'),
+  ]);
+  const recomputeProxDone = { ...recomputeProx, chips: ['r, w → loss'] };
+  const logLinearProxDone = { ...logLinearProx, chips: ['r, w → loss'] };
+
   const steps: StepSpec[] = [{
     caption: 'Ch. 36 trains a v0 token at v2. Three policy versions score it differently.',
     captionZh: '第 36 章用 v2 训练 v0 生成的 token。三个权重版本给出不同分数。',
@@ -165,6 +184,19 @@
       { action: L('Default token mode keeps C and D different.', '默认 token 模式保留 C、D 各自的结果。'), cards: [tokenLevel] },
       { action: L('Sequence mode computes one shared geometric mean.', 'sequence 模式计算一个共享几何平均。'), cards: [tokenLevel, sequenceLevel] },
       { action: L('Both tokens inherit the sequence ratio and advantage.', '两个 token 都使用 sequence 比率与 advantage。'), cards: [tokenLevelDone, sequenceLevelDone], note: L('Geometric mean for two ratios: multiply them, then take the square root.', '两个比率的几何平均：先相乘，再开平方。') },
+    ],
+  }, {
+    caption: 'Log-linear mode skips the v1 forward and averages log scores. Here it also returns −1.25.',
+    captionZh: 'log-linear 模式跳过 v1 前向，平均 log 分数。这里也算出 −1.25。',
+    title: 'Recompute v1 or interpolate its log score', titleZh: '重算 v1，或插值它的 log 分数',
+    mobileTitle: 'One v1 forward or none', mobileTitleZh: '一次 v1 前向，或零次',
+    subtitle: L('logp = log of token probability · Ch. 11 Step 1', 'logp = token 概率的对数 · 第 11 章第 1 步'),
+    footnote: L('new v0→v2 token · default recompute against optional log-linear', '新 v0→v2 token · 默认 recompute 对照可选 log-linear'),
+    kind: 'compare', desktopH: 510, phoneH: 720, cardH: 320, phoneCardH: 270,
+    frames: [
+      { action: L('Default recompute gets the v1 score with a forward pass.', '默认 recompute 通过一次前向得到 v1 分数。'), cards: [recomputeProx] },
+      { action: L('Log-linear mode estimates v1 between v0 and v2.', 'log-linear 在 v0 与 v2 之间估计 v1。'), cards: [recomputeProx, logLinearProx] },
+      { action: L('Both paths hand r and w to the same loss.', '两条路径都把 r 和 w 交给同一个 loss。'), cards: [recomputeProxDone, logLinearProxDone], note: L('Constructed ground truth = −1.25; zero error here is not a guarantee.', '构造真值为 −1.25；本例零误差不代表普遍保证。') },
     ],
   }];
 
