@@ -1148,6 +1148,9 @@ const TOKENIZE_LOSS_MASK = [
   ...TOKENIZE_TOOL.map(() => 0),
   ...TOKENIZE_FOLLOW_UP.map(() => 1),
 ];
+const TOKENIZE_DELTA_PREV = 'user:2+2?|assistant:Call calc';
+const TOKENIZE_DELTA_TOOL_SUFFIX = '|tool:4';
+const TOKENIZE_DELTA_ASSISTANT_SUFFIX = '|assistant:The answer is 4.';
 export const AGENT_TOKENIZATION = {
   reasoning: TOKENIZE_REASONING,
   answer: TOKENIZE_ANSWER,
@@ -1163,7 +1166,15 @@ export const AGENT_TOKENIZATION = {
   withoutOldReasoningTokens: TOKENIZE_RESPONSE.length - TOKENIZE_REASONING.length,
   newlineTogetherId: 271,
   newlineSeparateIds: [198, 198],
+  deltaPrev: TOKENIZE_DELTA_PREV,
+  deltaToolSuffix: TOKENIZE_DELTA_TOOL_SUFFIX,
+  deltaAssistantSuffix: TOKENIZE_DELTA_ASSISTANT_SUFFIX,
+  deltaCurr: TOKENIZE_DELTA_PREV + TOKENIZE_DELTA_TOOL_SUFFIX,
+  deltaOffset: TOKENIZE_DELTA_PREV.length,
 };
+if (AGENT_TOKENIZATION.deltaCurr.slice(AGENT_TOKENIZATION.deltaOffset) !== AGENT_TOKENIZATION.deltaToolSuffix) {
+  throw new Error('Tokenization delta offset must select exactly the tool suffix');
+}
 if (AGENT_TOKENIZATION.totalTokens !== 10 || AGENT_TOKENIZATION.assistantTokens !== 7 || AGENT_TOKENIZATION.toolTokens !== 3) {
   throw new Error('Tokenization example must contain seven assistant and three tool tokens');
 }

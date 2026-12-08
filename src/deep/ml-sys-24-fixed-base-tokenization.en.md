@@ -89,16 +89,18 @@ Step 3 renders the conversation before and after one new message, then takes onl
 
 Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `rlhf/verl/multi-turn/fast_tokenization/multiturn_tokenization_and_masking_ZH.md:189-205`.
 
-## Step 3 · Delta means only the new suffix
+## Step 3 · Slice text first, then encode the delta
 
-**One sentence.** Delta tokenization renders the messages before and after one addition, then encodes only the suffix and assigns that message's loss mask.
+**One sentence.** Delta tokenization renders the messages before and after one addition, slices out the new characters, then encodes that suffix and assigns its role mask.
 
 ### On the stage
 
-- `prev = template(messages[:i])` produces the schematic formatted string `U | A`.
-- `curr = template(messages[:i+1])` produces `U | A | T` after one tool message arrives.
-- Slicing `curr` at `len(prev)` leaves the tool delta `T0 T1 T2`, whose mask is `0 0 0`.
-- Repeating the same construction for the next assistant message leaves `B0 B1`, whose mask is `1 1`.
+- `template` turns a message list into text. The constructed text labels each role directly as `user:`, `assistant:`, or `tool:`.
+- `prev = template(messages[:i])` produces the concrete schematic text `user:2+2?|assistant:Call calc` before the tool message arrives.
+- `curr = template(messages[:i+1])` produces `user:2+2?|assistant:Call calc|tool:4`. The old text stays unchanged and the tool suffix is appended.
+- `len(prev) = 29` counts characters, not tokens. Therefore `curr[29:]` is the text suffix `|tool:4`, not a token-ID slice.
+- Only after that text slice does `encode(delta)` map the suffix to the chapter's symbolic IDs `T0 T1 T2`, with tool loss mask `0 0 0`.
+- Repeating the same steps for the next assistant suffix `|assistant:The answer is 4.` gives symbolic IDs `B0 B1` and loss mask `1 1`.
 
 ### Formula and symbols
 
@@ -107,24 +109,26 @@ $$\Delta_i=C_i[\lvert C_{i-1}\rvert:],\qquad ids_i=\operatorname{encode}(\Delta_
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $C_{i-1}$ | Formatted text before message $i$ | `prev` on stage |
-| $C_i$ | Formatted text after message $i$ | `curr` on stage |
-| $\Delta_i$ | New formatted suffix | `curr[len(prev):]` |
-| $ids_i$ | Token IDs for that suffix | `encode(delta)` |
-| $\lvert C_{i-1}\rvert$ | Character offset into the formatted string | Length of `prev`; not a token count |
+| $C_{i-1}$ | Formatted text before message $i$ | Concrete `prev` string on stage |
+| $C_i$ | Formatted text after message $i$ | Concrete `curr` string on stage |
+| $\Delta_i$ | New formatted text suffix | `curr[len(prev):]` |
+| $ids_i$ | Token IDs produced after slicing | `encode(delta)` |
+| $\lvert C_{i-1}\rvert$ | Character offset into the formatted string | `len(prev) = 29`; not a token count |
 
 ### The numbers on the stage
 
-| New message | Delta IDs | Loss mask |
+| Operation | Concrete result | Consumer |
 |---|---|---|
-| Tool | `T0 T1 T2` | `0 0 0` |
-| Assistant | `B0 B1` | `1 1` |
+| Measure `prev` | `len(prev) = 29` characters | Start of the text slice |
+| Slice `curr` | `curr[29:] = "\|tool:4"` | Input to `encode` |
+| Encode the tool delta | `T0 T1 T2` | Training record; all three have loss 0 |
+| Encode the next assistant delta | `B0 B1` | Training record; both have loss 1 |
 
-The slice uses a character offset in the rendered string. Tokenization happens after slicing, so the offset is not an ID count.
+The number 29 comes from the visible `prev` string's character length. It cannot be used as an index into `T0 T1 T2` or any other ID list. The two ID rows are symbolic labels for the role-alignment mechanism, not numeric output from a tokenizer run.
 
 ### Source boundary
 
-The formatted strings are schematic. This is the first delta idea, not a claim that it handles every template. The newline case still requires the final full-tokenization comparison. Assistant rendering also controls whether the generation prompt belongs to the delta; the fixed-base implementation separates that anchor in Step 5.
+The formatted strings and symbolic IDs are constructed. The source performs `encode(curr[len(prev):])`; this slide separates that expression into its text slice and subsequent encode call so the two index types cannot be confused. This is the first delta idea, not a claim that it handles every template. The newline case still requires the final full-tokenization comparison. Assistant rendering also controls whether the generation prompt belongs to the delta; the fixed-base implementation separates that anchor in Step 5.
 
 ### Next
 

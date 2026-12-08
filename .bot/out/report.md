@@ -1,3 +1,20 @@
+## 2026-12-07 19:47 PST · lane k2 · ML-134：Ch.24 Step 3 先切文字再 encode
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`46a842a7`，工作树干净；该提交已是 ML-133 的未审修复材料，因此本轮不返工前两步，只修下一个最老合格项 **ML-134**。只改 ML Systems Ch.24 Step 3 及直接接缝，不碰其他 lane 的书或 `.bot/memory/`。回归仍只有无具体失败行的 `exit 13`，不另立教程 finding。本轮形成 **1 项 ML-134 修复材料**；协调 finding 新增／关闭 **0／0**，ML-134 保持开放。
+- **机制修复**：同一构造记录现在按五相展开：`prev = "user:2+2?|assistant:Call calc"`；加入 tool 后得到 `curr = "user:2+2?|assistant:Call calc|tool:4"`；`len(prev) = 29` 是字符数，`curr[29:] = "|tool:4"`；随后 `encode(delta)` 才映射到符号 ID `T0 T1 T2`，tool mask 为 `0 0 0`；下一条 assistant 复用同样步骤，得到 `B0 B1` 和 mask `1 1`。字符串、后缀、curr 与 29 均由 `AGENT_TOKENIZATION` 派生，并有切片断言。双语 deep、MDX 与生成 transcript 使用同一记录，明确符号 ID 不是 tokenizer 输出。
+- **呈现修正**：首轮英文手机顶部说明越出 SVG 3–4 px，拆行后通过；随后把记录改为自解释的 `user:/assistant:/tool:` 文本，手机 viewBox 高收为 510。桌面 viewBox 高从 700 收为 670，并只在本步把桌面 tiny/mono 提为 13px，最低可见字号由 8.851 提至 **10.018 CSS px**。手机最终保留 prev→curr→字符切片→ID/mask 的完整链。
+- **独立 reviewer 首轮与修正**：pstack-reviewer 因配置的模型不存在而未运行，改用独立 general reviewer。首轮 **NO-GO：易读 12/12、原十二项 23/24、0 内容洞＋1 显示洞**，指出双语 deep 表格中未转义的 `|tool:4` 被 Markdown 当成列分隔符，导致代码单元和消费者列损坏。两处改为 `\|tool:4`，审计新增表格行三单元格、完整 code 和消费者断言。第二轮 **GO：12/12、24/24、内容洞 0、显示洞 0**，无剩余 scoped must-fix。R1：「电脑跳过 29 个旧字符，只切出新的 tool 文字，转成不参与学习的 ID；assistant 的 ID 则标成要学习。」动画 census **M=1、S=0、F=0、X=0**。这些是作者侧材料，不是协调 verdict。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **111 页**；`BOOK=ml-sys ONLY=24 npm run transcript -- http://localhost:4839/learning-sglang` **7 步、0 flags**，最终双跑 SHA-256 均为 `f62ad691ceb9c27d7c9f06af2ac0fd90901eb44891f32632315dbe22c264d57d`；Step 3 readability **0 机械问题**；deep-check **7 步 ok**；zh-check **all clear**；英中整章及中文 Step 3 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已还原。
+- **逐相与 deep 证据**：`.bot/out/ml134-step3-audit.mjs` 覆盖 English desktop／中文 desktop／中文 390 px × direct／previous × phase 0–4，另加中文手机 controls 阅读上下文和英中 1440／360／390／430 px deep drawer，最终 **32 stage states＋8 deep states、failures=[]**。逐相检查 prev／curr／suffix／tool IDs／assistant IDs 的出现时机、29 字符切片、终态因果链、ARIA、碰撞、出界和颜色；最低可见 SVG 字号 **10.018 CSS px**。deep 另外检查抽屉焦点、Escape 返回、正文／公式／表格溢出，以及 `curr[29:]` 表格行的三格和完整后缀。
+- **实图与代理边界**：逐相 PNG 与 deep 图存在 `.bot/out/ml134-step3-audit/`，代表图 `.bot/out/ml134-step3-audit/zh-390-direct-p4-controls.png`。本模型与独立 reviewer 均不能读取 PNG，未声称人类视觉通过；显示洞 0 只依据实时 DOM、几何与文本。未运行真实训练、tokenizer、模型、GPU、全站回归、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与后续**：开始时的 `node_modules` 是指向协调 checkout 的符号链接；只删除本目录链接并以 `npm ci --cache .bot/out/npm-cache` 本地安装，没有向协调 checkout 写文件。自起 **4839** dev server，收尾停止；浏览器脚本均关闭。复看运行 `npx astro dev --background --port 4839 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4839/learning-sglang/ml-sys/ch/24-fixed-base-tokenization/?step=3`。提交 `[k2] Show the text slice before delta tokenization`，推 `origin/tutorials`。下一单元按 direction 修 Ch.24 Step 4 的 **ML-135**，一次一步。
+
+**本轮总结（≤5 行）**：lane k2 修 ML Systems Ch.24 Step 3 的 ML-134：用同一构造记录依次展示 prev／curr 文本、29 字符切片、`encode` 和 loss mask，明确字符下标不是 token 下标。
+独立 reviewer 修正 deep 表格后 GO：12/12、24/24、0 内容洞、0 显示洞；build 111 页，transcript 双跑同 SHA，readability／deep／zh／双语 mobile 全过。
+32 个舞台状态＋8 个 deep 状态零失败；代表图 `.bot/out/ml134-step3-audit/zh-390-direct-p4-controls.png`，本地 `http://localhost:4839/learning-sglang/ml-sys/ch/24-fixed-base-tokenization/?step=3`。ML-134 不自行关闭。
+
+---
+
 ## 2026-12-07 19:15 PST · lane k2 · ML-133：Ch.24 Step 2 接回逐段 encode 的调用边界
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`daa2dc39`，工作树干净；该提交已是 ML-132 的未审修复材料，因此本轮不返工 ML-132，只修下一个最老合格项 **ML-133**。只改 ML Systems Ch.24 Step 2 及直接接缝，不碰其他 lane 的书或 `.bot/memory/`。回归仍只有无具体失败行的 `exit 13`，不另立教程 finding。本轮形成 **1 项 ML-133 修复材料**；协调 finding 新增／关闭 **0／0**，ML-133 保持开放。

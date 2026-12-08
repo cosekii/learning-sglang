@@ -27,13 +27,13 @@
     mobileFoot: 'Documented example · not rerun.', mobileFootZh: '来源例 · 本地未重跑。',
     phaseCount: 4, desktopH: 560, phoneH: 470,
   }, {
-    caption: 'First, render before and after one message. The suffix gets that message\'s role mask.',
-    captionZh: '先渲染加入一条消息前后的文本。新增后缀继承这条消息的角色 mask。',
-    title: 'Delta means only the new suffix', titleZh: 'delta 就是新增的后缀',
-    mobileTitle: 'Delta = the new suffix', mobileTitleZh: 'delta = 新增后缀',
+    caption: 'Render before and after one tool message. Slice the new characters, then encode them with loss mask 0.',
+    captionZh: '先渲染 tool 加入前后的文本。切出新增文字，再编码成 ID，并标 loss mask 0。',
+    title: 'Slice text first, then encode the delta', titleZh: '先切文字，再编码 delta',
+    mobileTitle: 'Text slice → encode → mask', mobileTitleZh: '切文字 → 编码 → mask',
     foot: 'First delta idea · schematic formatted strings, not a tokenizer run.', footZh: '最初的 delta 思路 · 格式化字符串为示意，未运行 tokenizer。',
     mobileFoot: 'First delta idea · schematic strings.', mobileFootZh: '最初思路 · 示意字符串。',
-    phaseCount: 4, desktopH: 650, phoneH: 800,
+    phaseCount: 5, desktopH: 670, phoneH: 510,
   }, {
     caption: 'Some templates drop old reasoning after a new message. The prefix changes, so suffix extraction breaks.',
     captionZh: '有些模板会在新消息到来后删掉旧 reasoning。前缀变了，后缀切分就失效。',
@@ -120,7 +120,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
+    <svg class:delta-step={step === 2} viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
       <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       {#if step === 0}
@@ -184,30 +184,41 @@
         </g>
       {/if}
       {#if step === 2}
-        <text x={phone ? 18 : 30} y="60" class="label">{phone ? t('Render before and after one new message.', '渲染新消息加入前后的文本。') : t('prev = template(messages[:i]) · curr = template(messages[:i+1])', 'prev = template(messages[:i]) · curr = template(messages[:i+1])')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 50 : 56} class="label">{t('template = messages → text', 'template = 消息 → 文字')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 70 : 76} class="tiny">{t('encode = text → IDs', 'encode = 文字 → ID')}</text>
         <g opacity={phase >= 0 ? 1 : 0} class="reveal">
-          <rect x={phone ? 20 : 30} y={phone ? 86 : 92} width={phone ? 260 : 660} height="88" rx="11" fill="var(--panel)" stroke="var(--line)" />
-          <text x={phone ? 34 : 46} y={phone ? 116 : 122} class="small strong">prev · messages[:i]</text>
-          <text x={phone ? 34 : 46} y={phone ? 150 : 154} class="mono">U | A</text>
+          <rect x={phone ? 12 : 30} y={phone ? 78 : 86} width={phone ? 276 : 660} height={phone ? 58 : 100} rx="11" fill="var(--panel)" stroke="var(--line)" />
+          <text x={phone ? 22 : 46} y={phone ? 98 : 116} class="small strong">prev = template(messages[:i])</text>
+          <text data-delta-prev="true" x={phone ? 22 : 46} y={phone ? 124 : 150} class="mono">"{T.deltaPrev}"</text>
+          {#if !phone}<text x="46" y="174" class="tiny">{t('before the tool message', 'tool 消息加入前')}</text>{/if}
         </g>
         <g opacity={phase >= 1 ? 1 : 0} class="reveal">
-          <rect x={phone ? 20 : 30} y={phone ? 196 : 202} width={phone ? 260 : 660} height="88" rx="11" fill="var(--panel)" stroke="var(--line)" />
-          <text x={phone ? 34 : 46} y={phone ? 226 : 232} class="small strong">curr · messages[:i+1]</text>
-          <text x={phone ? 34 : 46} y={phone ? 260 : 264} class="mono">U | A | T</text>
-          <text x={phone ? 264 : 652} y={phone ? 226 : 232} text-anchor="end" class="tiny">{t('one tool message added', '新增一条 tool 消息')}</text>
+          <rect x={phone ? 12 : 30} y={phone ? 144 : 206} width={phone ? 276 : 660} height={phone ? 64 : 100} rx="11" fill="var(--panel)" stroke="var(--line)" />
+          <text x={phone ? 22 : 46} y={phone ? 164 : 236} class="small strong">curr = template(messages[:i+1])</text>
+          <text data-delta-curr="true" x={phone ? 22 : 46} y={phone ? 188 : 270} class="mono">"{T.deltaCurr}"</text>
+          {#if !phone}<text x="46" y="294" class="tiny">{t('same old text + one tool suffix', '旧文字不变 + 一个 tool 后缀')}</text>{/if}
         </g>
         <g opacity={phase >= 2 ? 1 : 0} class="reveal">
-          <rect x={phone ? 20 : 90} y={phone ? 326 : 332} width={phone ? 260 : 540} height="124" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x={phone ? 34 : 106} y={phone ? 356 : 362} class="small strong">delta = curr[len(prev):]</text>
-          <text x={phone ? 34 : 106} y={phone ? 392 : 400} class="result">{T.tool.join(' ')}</text>
-          <text x={phone ? 34 : 106} y={phone ? 426 : 434} class="small">tool → loss_mask 0 0 0</text>
+          <rect x={phone ? 12 : 30} y={phone ? 216 : 326} width={phone ? 276 : 660} height={phone ? 82 : 124} rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={phone ? 22 : 46} y={phone ? 236 : 356} class="small strong">delta = curr[len(prev):]</text>
+          <text x={phone ? 22 : 46} y={phone ? 260 : 386} class="mono">len(prev) = {T.deltaOffset} {t('characters', '个字符')}{phone ? t(' · not tokens', ' · 不是 token') : ''}</text>
+          <text data-delta-suffix="true" x={phone ? 22 : 46} y={phone ? 284 : 416} class="mono">curr[{T.deltaOffset}:] = "{T.deltaToolSuffix}"</text>
+          {#if !phone}<text x="46" y="438" class="tiny">{t(`${T.deltaOffset} counts characters, not tokens.`, `${T.deltaOffset} 数的是字符，不是 token。`)}</text>{/if}
         </g>
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-          <rect x={phone ? 20 : 90} y={phone ? 500 : 486} width={phone ? 260 : 540} height="112" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={phone ? 34 : 106} y={phone ? 530 : 516} class="small strong">{t('the next assistant delta', '下一条 assistant 增量')}</text>
-          <text x={phone ? 34 : 106} y={phone ? 566 : 552} class="result">{T.followUp.join(' ')}</text>
-          <text x={phone ? 34 : 106} y={phone ? 590 : 578} class="small">assistant → loss_mask 1 1</text>
-          <text x={W / 2} y={phone ? 678 : 606} text-anchor="middle" class="small strong">{t('Next: what if adding a message also changes the old prefix?', '下一步：如果新消息同时改变旧前缀呢？')}</text>
+          <rect x={phone ? 12 : 30} y={phone ? 310 : 470} width={phone ? 276 : 315} height={phone ? 64 : 150} rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text data-delta-tool-ids="true" x={phone ? 22 : 46} y={phone ? 334 : 500} class="small strong">{phone ? `encode(delta) → ${T.tool.join(' ')}` : 'encode(delta)'}</text>
+          {#if !phone}<text x="46" y="536" class="result">→ {T.tool.join(' ')}</text>{/if}
+          <text x={phone ? 22 : 46} y={phone ? 358 : 570} class="small">tool → loss_mask 0 0 0</text>
+          {#if !phone}<text x="46" y="600" class="tiny">{t('context only', '只作上下文')}</text>{/if}
+        </g>
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          <rect x={phone ? 12 : 375} y={phone ? 382 : 470} width={phone ? 276 : 315} height={phone ? 76 : 150} rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 22 : 391} y={phone ? 402 : 500} class="small strong">{t('next assistant · same steps', '下一条 assistant · 同样步骤')}</text>
+          <text x={phone ? 22 : 391} y={phone ? 426 : 532} class="mono">encode("{T.deltaAssistantSuffix}")</text>
+          <text data-delta-assistant-ids="true" x={phone ? 22 : 391} y={phone ? 450 : 564} class={phone ? 'small' : 'result'}>{phone ? `→ ${T.followUp.join(' ')} · loss_mask 1 1` : `→ ${T.followUp.join(' ')}`}</text>
+          {#if !phone}<text x="391" y="598" class="small">assistant → loss_mask 1 1</text>{/if}
+          <text x={W / 2} y={phone ? 486 : 640} text-anchor="middle" class="small strong">{phone ? t('Next: what if the old text changes?', '下一步：旧文字也变了怎么办？') : t('Next: what if adding a message also changes the old prefix?', '下一步：如果新消息同时改变旧前缀呢？')}</text>
         </g>
       {/if}
       {#if step === 3}
@@ -345,7 +356,10 @@
   .mono, .result { font-family: var(--mono); font-size: 12px; font-weight: 650; fill: var(--fg); }
   .result { font-size: 15px; }
   .reveal { transition: opacity 400ms; }
-  @media (min-width: 601px) { .footnote { font-size: 14px; } }
+  @media (min-width: 601px) {
+    .footnote { font-size: 14px; }
+    .delta-step .tiny, .delta-step .mono { font-size: 13px; }
+  }
   @media (max-width: 600px) {
     .title { font-size: 16px; }
     .label, .small { font-size: 12px; }

@@ -89,16 +89,18 @@ prefix 末尾有一个换行，suffix 开头也有一个换行。分开调用会
 
 来源：固定于 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/fast_tokenization/multiturn_tokenization_and_masking_ZH.md:189-205`。
 
-## 第 3 步 · delta 就是新增的后缀
+## 第 3 步 · 先切文字，再编码 delta
 
-**一句话。** delta 分词分别渲染加入一条消息前后的文本，只对新增后缀编码，并设置这条消息对应的 loss mask。
+**一句话。** delta 分词分别渲染加入一条消息前后的文本，切出新增字符，再编码这段后缀并设置对应角色的 loss mask。
 
 ### 图上是什么
 
-- `prev = template(messages[:i])` 得到示意格式化字符串 `U | A`。
-- 一条 tool 消息到达后，`curr = template(messages[:i+1])` 得到 `U | A | T`。
-- 从 `len(prev)` 开始切 `curr`，剩下 tool 增量 `T0 T1 T2`，对应 mask 为 `0 0 0`。
-- 对下一条 assistant 消息重复同样的构造，剩下 `B0 B1`，对应 mask 为 `1 1`。
+- `template` 把消息列表变成文字。构造的文本直接用 `user:`、`assistant:` 或 `tool:` 标出角色。
+- tool 消息到达前，`prev = template(messages[:i])` 得到具体的示意文字 `user:2+2?|assistant:Call calc`。
+- tool 消息到达后，`curr = template(messages[:i+1])` 得到 `user:2+2?|assistant:Call calc|tool:4`。旧文字不变，只在末尾追加 tool 后缀。
+- `len(prev) = 29` 数的是字符，不是 token。因此 `curr[29:]` 切出文字后缀 `|tool:4`，不是在切 token ID。
+- 完成文字切片后，`encode(delta)` 才把后缀映射为本章的符号 ID `T0 T1 T2`，并给 tool 设置 loss mask `0 0 0`。
+- 对下一条 assistant 后缀 `|assistant:The answer is 4.` 重复同样步骤，得到符号 ID `B0 B1` 和 loss mask `1 1`。
 
 ### 公式与符号
 
@@ -107,24 +109,26 @@ $$\Delta_i=C_i[\lvert C_{i-1}\rvert:],\qquad ids_i=\operatorname{encode}(\Delta_
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $C_{i-1}$ | 第 $i$ 条消息加入前的格式化文本 | 图上的 `prev` |
-| $C_i$ | 第 $i$ 条消息加入后的格式化文本 | 图上的 `curr` |
-| $\Delta_i$ | 新增的格式化后缀 | `curr[len(prev):]` |
-| $ids_i$ | 这段后缀的 token ID | `encode(delta)` |
-| $\lvert C_{i-1}\rvert$ | 格式化字符串中的字符偏移 | `prev` 的长度，不是 token 数 |
+| $C_{i-1}$ | 第 $i$ 条消息加入前的格式化文本 | 图上具体的 `prev` 字符串 |
+| $C_i$ | 第 $i$ 条消息加入后的格式化文本 | 图上具体的 `curr` 字符串 |
+| $\Delta_i$ | 新增的文字后缀 | `curr[len(prev):]` |
+| $ids_i$ | 切片后才产生的 token ID | `encode(delta)` |
+| $\lvert C_{i-1}\rvert$ | 格式化字符串中的字符偏移 | `len(prev) = 29`，不是 token 数 |
 
 ### 代入图上的数
 
-| 新消息 | 增量 ID | Loss mask |
+| 操作 | 具体结果 | 给谁用 |
 |---|---|---|
-| Tool | `T0 T1 T2` | `0 0 0` |
-| Assistant | `B0 B1` | `1 1` |
+| 测量 `prev` | `len(prev) = 29` 个字符 | 文字切片的起点 |
+| 切 `curr` | `curr[29:] = "\|tool:4"` | `encode` 的输入 |
+| 编码 tool 增量 | `T0 T1 T2` | 训练记录，三个位置的 loss 都是 0 |
+| 编码下一条 assistant 增量 | `B0 B1` | 训练记录，两个位置的 loss 都是 1 |
 
-切片使用渲染字符串的字符偏移，切完后才分词，所以这个偏移不是 ID 数量。
+29 来自图上 `prev` 字符串的字符长度，不能用来索引 `T0 T1 T2` 或其他 ID 列。两列 ID 是说明角色对应机制的符号，不是 tokenizer 跑出的数字。
 
 ### 来源边界
 
-格式化字符串是示意。这只是最初的 delta 思路，不能处理所有模板。换行接缝仍需最后的完整分词对照。assistant 渲染还要决定 generation prompt 是否进入增量，第 5 步的固定基础实现会分开这个锚点。
+格式化字符串和符号 ID 都是构造的。来源直接执行 `encode(curr[len(prev):])`；本步把它拆成文字切片和随后的 encode 调用，免得混淆两种下标。这只是最初的 delta 思路，不能处理所有模板。换行接缝仍需最后的完整分词对照。assistant 渲染还要决定 generation prompt 是否进入增量，第 5 步的固定基础实现会分开这个锚点。
 
 ### 接下来
 
