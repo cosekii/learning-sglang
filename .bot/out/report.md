@@ -1,3 +1,13 @@
+## 2026-12-07 17:15 PST · lane d · Voxt-33 复核跟进：审计加严与六步手机深层冷读
+
+- **触发**：协调人复核 `0cab6260` 后指出两点：(1) `.bot/out/voxt33-deep-audit.mjs` 的两个失败判定漏了 `r.tableMax`，点击抽屉后没有断言 `aria-expanded`／dialog 打开／焦点进入，且 35–36 行跳过了全部 KaTeX 与表格子节点，未按 EVAL 的左、右两侧边界检查；(2) 上一节报告写明没有目检 PNG、没有冷读，而 SOUL 第 4 步与 EVAL §0／§2–3 要求截图评分和冷读。内容本身经协调人独立 36 状态矩阵确认不需要再改布局。
+- **审计加严**：脚本现在在两个失败判定都加入 `r.tableMax > 0`；点开后逐项断言 `button.deep` 的 `aria-expanded="true"`、`#deep-panel` 有 `open` 属性、`document.activeElement` 落在面板内，否则记 `drawerBad`；可见后代只跳过被设计裁掉的隐藏层 `.katex-mathml`，其余（含可见 KaTeX 子节点和 `table`）同时量相对 `.deep-body` 的**左、右**越界，并单列 `.katex-display` 与表格的自身滚动量。重跑 **36／36 状态通过**（英中 × 360／390／430 px × 六步）：全部 `drawer=ok bodyOver=0 pageOver=0 mathScroll=0 tableScroll=0 bad=0`。
+- **六步手机冷读**：新增 `.bot/out/voxt33-deep-vlm.mjs`，在 390 px 手机宽度逐相打开深层抽屉、滚到 `Formula`／`公式` 小节，英中各六步共 **12 张图**（`.bot/out/voxt33-deep-vlm/ch11-{en,zh}-s{1..6}.png`），截图前确认 `aria-expanded`、`open` 和焦点仍在抽屉内。用本机 **qwen2.5vl:7b**（temperature 0）读图，问「用十二岁孩子的一句话说出这段在讲什么」和「左右有没有被裁、有没有横向滚动条」，原始回答存 `.bot/out/voxt33-deep-vlm/coldread.json`。12 张全部正确复述公式含义，且都没有报告裁切或横向滚动条。
+- **易读分（只评本次改动的深入讲解；舞台与组件未改，步级 R1–R6 沿用既有）**：六步的公式都能被读者一句话复述，记 R1=2；每个公式下方都有符号表解释符号，记 R3=2；有数字的 s1／s2／s3／s4 用 2.47 GB、1.24 MB、280 MB、8.8×、10 分钟等带精确值，记 R5=2；s5／s6 是版本与动作完成式，无大数字。**剩余小洞（非本次拆分新增）**：s3 的 `VAD` 缩写要到符号表一行「Silero VAD 的两个文件」才展开；s4 把守卫条件 `T_idle ≥ 0` 单列成一块，可能被读成第二条事实而非等式的条件。两处都记录在此，未再改布局。
+- **边界**：这是 **7B 代理读者**，不是儿童或人类冷读；只读了公式小节，没有通读整步，也没有运行真实 Voxt／模型。舞台的 R1／R3／R5／R6 不在本轮重跑范围，沿用原评分。提交 `[d] Harden the Voxt Ch.11 deep audit and record the phone cold read`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane d 按复核两点收尾 Voxt-33：审计脚本加入 `tableMax` 失败判定、抽屉身份与焦点断言，并按 EVAL 左右两侧检查全部可见 KaTeX／表格子节点；加严后 36／36 状态仍全过。补做六步 390 px 手机深层冷读，英中 12 图用 qwen2.5vl:7b 读图，全部复述出公式且无裁切／滚动条，原始答案存 `coldread.json`；记 R1／R3／R5=2，记录 s3 `VAD` 缩写与 s4 条件分块两个小洞。7B 代理、非人类冷读，舞台分沿用既有。
+
 ## 2026-12-07 17:01 PST · lane d · Voxt-33 修复：Ch.11 深入讲解的公式与表格在手机上横向滚动
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`2f8dff1e`，工作树干净。按 direction 第 1 条，先查 Voxt-04 存活项；Ch.4 的 Step 1／2／3／4／5／6／7／8 都已有已推修复材料（`9a403b37`、`fdd90319`、`04eaed06`、`8a7feb5b`、`57463a59`、`d24fb384`、`0bef4320`、`2f8dff1e`），无可再修项，故取本书最老尚无已推修复的开放 P1 **Voxt-33**（Ch.11 `models-and-app-updates` 的深入讲解在手机上路径、公式与表格横向溢出）。避开 direction 指定的 Ch.35／36／37／Ch.11 Step 5 已推或未提交后续；只改 Ch.11 双语深入讲解与本报告，`.bot/memory/` 未动。

@@ -1,0 +1,32 @@
+{
+  "captures": {
+    "en-s1": ".bot/out/voxt33-deep-vlm/ch11-en-s1.png",
+    "en-s2": ".bot/out/voxt33-deep-vlm/ch11-en-s2.png",
+    "en-s3": ".bot/out/voxt33-deep-vlm/ch11-en-s3.png",
+    "en-s4": ".bot/out/voxt33-deep-vlm/ch11-en-s4.png",
+    "en-s5": ".bot/out/voxt33-deep-vlm/ch11-en-s5.png",
+    "en-s6": ".bot/out/voxt33-deep-vlm/ch11-en-s6.png",
+    "zh-s1": ".bot/out/voxt33-deep-vlm/ch11-zh-s1.png",
+    "zh-s2": ".bot/out/voxt33-deep-vlm/ch11-zh-s2.png",
+    "zh-s3": ".bot/out/voxt33-deep-vlm/ch11-zh-s3.png",
+    "zh-s4": ".bot/out/voxt33-deep-vlm/ch11-zh-s4.png",
+    "zh-s5": ".bot/out/voxt33-deep-vlm/ch11-zh-s5.png",
+    "zh-s6": ".bot/out/voxt33-deep-vlm/ch11-zh-s6.png"
+  },
+  "model": "qwen2.5vl:7b",
+  "note": "390 px phone, deep panel open, scrolled to the Formula section; 7B proxy reader, not a human/child cold read.",
+  "answers": {
+    "en-s1": "(1) It tells you how big the model files are compared to the app files.\n\n(2) No lines, symbols, or numbers are cut off at the left or right edge, and no horizontal scrollbar appears in the visible section.",
+    "en-s2": "(1) It tells you how to find a snapshot of a model file in a folder called $HUB.\n\n(2) No lines, symbols, or numbers are cut off at the left or right edge, and no horizontal scrollbar appears in the screenshot.",
+    "en-s3": "(1) It tells you how to calculate the size of a job and the percentage of VAD bytes in the job.\n\n(2) No lines, symbols, or numbers are cut off at the left or right edge, and no horizontal scrollbar appears.",
+    "en-s4": "(1) It tells you when to stop using a server based on when you last used it and how long you can wait before it stops.\n\n(2) No lines, symbols, or numbers are cut off at the left or right edge, and no horizontal scrollbar appears.",
+    "en-s5": "(1) It tells you how to update an app and what happens when the update is done.\n\n(2) No lines, symbols, or numbers are cut off at the left or right edge, and no horizontal scrollbar appears in the visible section of the screenshot.",
+    "en-s6": "(1) It tells you about different actions and their results in a model storage and app update system.\n\n(2) No lines, symbols, or numbers are cut off at the left or right edge. There is no horizontal scrollbar visible in the image.",
+    "zh-s1": "(1) It tells you how to calculate the size of a model file compared to an application file.\n\n(2) No lines, symbols, or numbers are cut off at the left or right edge. There is no horizontal scrollbar visible in the image.",
+    "zh-s2": "(1) It tells you how to find a specific version of a model file in a model repository.\n\n(2) No lines, symbols, or numbers are cut off at the left or right edge, and no horizontal scrollbar appears in the visible section of the screenshot.",
+    "zh-s3": "(1) It tells you how to calculate the size of a task and the percentage of VAD in the task.\n\n(2) No lines, symbols, or numbers are cut off at the left or right edge. There is no horizontal scrollbar visible in the image.",
+    "zh-s4": "(1) It tells you how to calculate when a server stops being used, based on when it was last used and how long it has been idle.\n\n(2) No lines, symbols, or numbers are cut off at the left or right edge. There is no horizontal scrollbar visible in the image.",
+    "zh-s5": "(1) It tells you how to update an app and what happens when it's done.\n\n(2) No lines, symbols, or numbers are cut off at the left or right edge. There is no horizontal scrollbar visible in the image.",
+    "zh-s6": "(1) It tells you about different actions and their results in a model library, like downloading, deleting, and updating files.\n\n(2) No lines, symbols, or numbers are cut off at the left or right edge. There is no horizontal scrollbar visible in the image."
+  }
+}
