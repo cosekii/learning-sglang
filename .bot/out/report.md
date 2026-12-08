@@ -12225,12 +12225,21 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **规则加范围**：`only one card waits here`／`这里只留一张` 写进 caption、桌面与手机舞台标签、ARIA、双语 deep、MDX、transcript，避免与 Step 3“每个会话各留等待卡”冲突（`session_slots.go:33-43`，每个 parkedSlot 各存 under）。
 - **ARIA 审计**：`scripts/voxt-ch19-step2-audit.mjs` 现在读 `aria-label`，英/中 × 桌面／390 × direct／prev 断言：非空、含 covering（Translate／翻译）、含 “one waits here” 范围、不含未画的 Try／dictation（试一试／听写）、caption 含 here／这里，且 direct 与 prev 入口 aria 完全相同。**344/344 assertions、failures 0**。
 - **截图路径订正**：实际文件是 `.bot/out/voxt-ch19-step2/en-desktop-direct-final.png`、`zh-desktop-direct-p5.png`；上一轮写的 `en-desktop-final.png`／`zh-desktop-p5.png` 不存在，已在上一节与本轮改正。
-- **复跑**：build **114 页**；transcript 连跑两次同 SHA-256 `de14ba906ad3659329ad00a5caddc485cb4ddd49abbe51ec237d1a82bdaf6a37`；readability 6 步 0 问题；deep-check 19 ok；zh-check 19 all clear；mobile 三宽无断裂；审计 **344/344**。本地地址 `http://localhost:4321/learning-sglang/voxt/ch/answer-cards-and-sessions/?step=2`（本轮 server 在 4321，收尾关）。
+- **复跑**：build **115 页**（更正：a3791979 的 build 实为 115；cae1c75a 的额外页面此前漏记，先前写作 114 有误）；transcript 连跑两次同 SHA-256 `de14ba906ad3659329ad00a5caddc485cb4ddd49abbe51ec237d1a82bdaf6a37`；readability 6 步 0 问题；deep-check 19 ok；zh-check 19 all clear；mobile 三宽无断裂；审计 **344/344**。本地地址 `http://localhost:4321/learning-sglang/voxt/ch/answer-cards-and-sessions/?step=2`（本轮 server 在 4321，收尾关）。
 
 #### EVAL 冷读／评分卡（Step 2，文本＋DOM 版；图像未读）
 
 - **易读 R1–R5（文本）**：R1 复述句：“一次不是追问的翻译把答案卡压进唯一的等待位；你一取消它，卡片自己回来；更新的卡会顶掉旧的。” R2 新概念 ≤1（等待位）。R3 等待位／顶掉有大白话。R4 readability 0 机械问题。R5 本步无数字。→ **R1–R5 = 10/10**。
-- **R6（动画）**：**DOM／几何判 2**——Card A 经 `cardDY` 位移进槽再回；Card 2 由槽外矩形进到同一槽（phase 5→6）；focus 逐相移动；自动循环。**未看像素**，平滑／高亮观感待有图像者确认。
-- **12 项**：#1 动机 2、#2 不假设 2、#3 无数字 2、#4 图自说明（舞台 `CARD 2 · NOW IN THE SLOT`／`CARD 1 · DROPPED`＋规则自带要点，DOM 判）2、**#5 颜色一义 unrun（需看图）**、#6 前后对比（同一等待位 before/after，几何已证）2、#7 步步相连 2、#8 无修辞 2、#9 深度边界（`In code` 标 Not drawn）2、#10 事实（pinned 出处）2、#11 中文 2、#12 深入讲解 2。→ 非 #5 的 **11 项 = 22/22**。
+- **R6（动画）**：**unrun（需看图）**——DOM／几何证据支持（Card A 经 `cardDY` 位移进槽再回；Card 2 由槽外矩形进到同一槽 phase 5→6；focus 逐相移动；自动循环），但平滑／高亮观感必须有图像者确认，本轮不评分。
+- **12 项**：#1 动机 2、#2 不假设 2、#3 无数字 2、#6 前后对比（同一等待位 before/after，几何已证）2、#7 步步相连 2、#8 无修辞 2、#9 深度边界（`In code` 标 Not drawn）2、#10 事实（pinned 出处）2、#11 中文 2、#12 深入讲解 2；**#4 图自说明、#5 颜色一义 unrun（需看图）**。→ 非 #4/#5 的 **10 项 = 20/20**。
 - **冷读洞（transcript）**：0（“翻译是什么”见 Ch.17；“普通听写为何不动”在 `In code` 标 Not drawn 并指第 1 章；“等待位多大”本步画出）。
 - **结论：不声称完成。** #5 颜色语义与 R6／#4 的图像观感、以及截图目检仍需有图像能力的复审实读 `.bot/out/voxt-ch19-step2/*-direct-*.png`；Voxt-115 保持开放，不自行关闭。
+
+### 复审整改五轮（`a3791979` 之后）：手机补“不是追问”、规则写“本会话”、审计补字体/桌面抽屉、build 订正 115
+
+- **手机与 deep 的跨视口一致（复审 2）**：手机覆盖框标题由 `YOU START A TRANSLATE` 改为 **`TRANSLATE · NOT A FOLLOW-UP`／`翻译 · 不是追问`**，与桌面 `YOU START A TRANSLATE (NOT A FOLLOW-UP)` 和 deep `On the stage` 的“不是追问”一致；取消文案保留为 `you cancel it; no card left`。审计对每组（英/中 × 桌面/390 × direct/prev）断言 phase 2 含 `NOT A FOLLOW-UP`／`不是追问`。
+- **规则作用域写“本会话”（复审 3）**：`Only one card waits in this session`／`这个会话只留一张等待卡` 一致写进 caption、桌面/手机舞台标签、ARIA、双语 deep、MDX、transcript，避免与 Step 3“每个会话各留等待卡”冲突（`session_slots.js` 的 parkedSlot 各自存 under）。审计 `oneHere`／`ariaOneHere`／`captionHere` 改为本会话措辞。
+- **审计补机械门（复审 4）**：桌面改 **1440×900**；每相计算可见 `<text>` 的渲染字号（`fontSize × hypot(ctm.b, ctm.d)`）并断言 **≥10 CSS px**，同时断言文字不出 SVG 边框；新增 **英/中桌面 1440×900 开抽屉**组，断言 caption 不裁切、SVG 文字不出框、字号 ≥10。合共 **444/444 assertions、failures 0**。
+- **build 证据订正（复审 5）**：最终 SHA 上 `npm run build` 为 **115 页**（此前 114 是 stale；`cae1c75a` 起多一页）。已改正本文件上一处；本轮所有硬门均在最终 SHA 重跑。
+- **复跑**：build **115 页**；transcript 连跑两次同 SHA-256 `4b08aa730f110cc19b6bffa1e91b20a304e8d3d7666631f89a77dbffeff92e1b`；readability 6 步 0 问题；deep-check 19 ok；zh-check 19 all clear；mobile 三宽无断裂；审计 **444/444**。本地地址 `http://localhost:4321/learning-sglang/voxt/ch/answer-cards-and-sessions/?step=2`（本轮 server 在 4321，收尾关）。
+- **复审 1（图像评估）仍缺**：本模型与 reviewer 都收到 `model does not support image input`，无法读 PNG。R6／#4／#5 与内容／显示洞计数保持 **unrun**；需有图像能力的复审实读三帧：早相 `.bot/out/voxt-ch19-step2/en-desktop-direct-p0.png`／`zh-desktop-direct-p0.png`，替换相 `en-desktop-direct-p6.png`／`en-desktop-direct-p5.png`，终相 `en-desktop-direct-final.png`／`zh-desktop-direct-final.png`。**Voxt-115 保持开放，不声明完成。**

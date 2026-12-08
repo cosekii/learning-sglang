@@ -36,6 +36,19 @@ const stateNow = `(() => {
     const oy = Math.min(A.y + A.h, B.y + B.h) - Math.max(A.y, B.y);
     if (ox > 1 && oy > 1) overlaps++;
   }
+  const vis = (el) => { let n = el; while (n) { const st = getComputedStyle(n); if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) return false; n = n.parentElement; } return true; };
+  let minFont = Infinity; const svgOver = [];
+  if (svg) {
+    const srect = svg.getBoundingClientRect();
+    for (const el of svg.querySelectorAll('text')) {
+      if (!vis(el) || !el.textContent.trim()) continue;
+      const ctm = el.getScreenCTM(); if (!ctm) continue;
+      const size = parseFloat(getComputedStyle(el).fontSize) * Math.hypot(ctm.b, ctm.d);
+      if (size < minFont) minFont = size;
+      const rr = el.getBoundingClientRect();
+      if (rr.left < srect.left - 1 || rr.right > srect.right + 1) svgOver.push(el.textContent.trim().slice(0, 40));
+    }
+  }
   return { phase: Number(r?.dataset.animationPhase), step: Number(r?.dataset.animationStep),
     final: Number(r?.dataset.animationFinalPhase),
     texts: texts.map((o) => o.s), chain: texts.map((o) => o.s).join(' | '),
@@ -43,29 +56,47 @@ const stateNow = `(() => {
     slot: box(svg?.querySelector('[data-slot="waiting"]')),
     card2: box(svg?.querySelector('[data-card2="1"]')),
     aria: (svg?.getAttribute('aria-label') || '').trim(),
-    caption: (document.querySelector('.caption')?.textContent || '').trim() };
+    caption: (document.querySelector('.caption')?.textContent || '').trim(),
+    minFont: minFont === Infinity ? null : Math.round(minFont * 100) / 100, svgOver };
 })()`;
 
 const drawerState = `(() => {
   const d = document.querySelector('#deep-panel'); const btn = document.querySelector('button.deep');
   const body = document.querySelector('.deep-body');
+  const cap = document.querySelector('.caption'); const span = cap?.querySelector('span');
+  const captionClipped = !!(cap && span && span.getBoundingClientRect().height > cap.getBoundingClientRect().height + 1);
+  const svg = document.querySelector('.viz svg');
+  const vis = (el) => { let n = el; while (n) { const st = getComputedStyle(n); if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) return false; n = n.parentElement; } return true; };
+  let minFont = Infinity; const svgOver = [];
+  if (svg) {
+    const srect = svg.getBoundingClientRect();
+    for (const el of svg.querySelectorAll('text')) {
+      if (!vis(el) || !el.textContent.trim()) continue;
+      const ctm = el.getScreenCTM(); if (!ctm) continue;
+      const size = parseFloat(getComputedStyle(el).fontSize) * Math.hypot(ctm.b, ctm.d);
+      if (size < minFont) minFont = size;
+      const rr = el.getBoundingClientRect();
+      if (rr.left < srect.left - 1 || rr.right > srect.right + 1) svgOver.push(el.textContent.trim().slice(0, 40));
+    }
+  }
   return { open: !!d?.open, expanded: btn?.getAttribute('aria-expanded'),
     activeInDialog: !!(d && d.open && d.contains(document.activeElement)),
     focusOnLauncher: document.activeElement === btn,
     pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    bodyOverflow: body ? body.scrollWidth - body.clientWidth : -1 };
+    bodyOverflow: body ? body.scrollWidth - body.clientWidth : -1,
+    captionClipped, svgOver, minFont: minFont === Infinity ? null : Math.round(minFont * 100) / 100 };
 })()`;
 
 const combos = [
-  { name: 'en-desktop', lang: 'en', width: 1200, height: 900, mobile: false },
-  { name: 'zh-desktop', lang: 'zh', width: 1200, height: 900, mobile: false },
+  { name: 'en-desktop', lang: 'en', width: 1440, height: 900, mobile: false },
+  { name: 'zh-desktop', lang: 'zh', width: 1440, height: 900, mobile: false },
   { name: 'zh-390', lang: 'zh', width: 390, height: 844, mobile: true },
 ];
 const words = (lang) => lang === 'zh'
   ? { cardA: '卡片 A', covering: '翻译', forbCover: ['听写'], card1: '等待卡 1',
       olderInSlot: '占着唯一的等待位', card2: '卡 2', newerNotInSlot: '还没进等待位',
       newerInSlot: '占着等待位', olderDropped: '被丢掉',
-      rule: '只留一张', oneHere: '这里只留一张', ariaOneHere: '这里只留一张', captionHere: '这里',
+      rule: '只留一张', oneHere: '这个会话只留一张等待卡', ariaOneHere: '这个会话只留一张等待卡', captionHere: '这个会话', notFollow: '不是追问',
       ariaCover: '翻译', ariaForb: ['试一试', '听写'],
       replRule: '顶掉', q: '一段在 Mail',
       recap: ['卡片 A 进等待位', '没留下卡', '卡片 A 回来'],
@@ -73,7 +104,7 @@ const words = (lang) => lang === 'zh'
   : { cardA: 'CARD A', covering: 'TRANSLATE', forbCover: ['dictation'], card1: 'WAITING CARD 1',
       olderInSlot: 'sits in the only waiting slot', card2: 'CARD 2', newerNotInSlot: 'not in a slot yet',
       newerInSlot: 'NOW IN THE SLOT', olderDropped: 'DROPPED',
-      rule: 'ONLY ONE WAITS', oneHere: 'ONLY ONE WAITS HERE', ariaOneHere: 'waits here', captionHere: 'here',
+      rule: 'ONLY ONE WAITS', oneHere: 'ONLY ONE WAITS IN THIS SESSION', ariaOneHere: 'waits in this session', captionHere: 'in this session', notFollow: 'NOT A FOLLOW-UP',
       ariaCover: 'Translate', ariaForb: ['Try', 'dictation', 'settings Try'],
       replRule: 'takes the older', q: 'one in Mail',
       recap: ['Card A waits', 'leaves no card', 'Card A returns'],
@@ -150,10 +181,31 @@ try {
         await page.press('Escape');
         await sleep(400);
         const closed = await page.evaluate(drawerState);
-        drawer.push({ name: nm, lang, width, opened, closed });
+        drawer.push({ name: nm, lang, width, desktop: false, opened, closed });
       } finally {
         await page.close();
       }
+    }
+  }
+  // Desktop open-drawer: caption and SVG checks (EVAL.md:101), at 1440x900.
+  for (const lang of ['en', 'zh']) {
+    const nm = `drawer-${lang}-desktop`;
+    const page = await browser.tab({ width: 1440, height: 900, mobile: false });
+    try {
+      await page.goto(BASE + '?step=2');
+      await page.evaluate(`localStorage.setItem('lang', '${lang}')`);
+      await page.goto(BASE + '?step=2');
+      await sleep(700);
+      await page.evaluate(`document.querySelector('button.deep')?.click()`);
+      await sleep(500);
+      const opened = await page.evaluate(drawerState);
+      writeFileSync(`${OUT}/${nm}-open.png`, await page.screenshot());
+      await page.press('Escape');
+      await sleep(400);
+      const closed = await page.evaluate(drawerState);
+      drawer.push({ name: nm, lang, width: 1440, desktop: true, opened, closed });
+    } finally {
+      await page.close();
     }
   }
 } finally {
@@ -174,6 +226,7 @@ for (const r of results) {
   if (r.p0) a(r.p0.chain.includes(w.cardA), 'phase 0 shows the story card A (the demo is a separate example)');
   if (r.p2) {
     a(r.p2.chain.includes(w.covering), `phase 2 uses a covering ${w.covering}, not a dictation`);
+    a(r.p2.chain.includes(w.notFollow), `phase 2 keeps the "${w.notFollow}" scope on both desktop and phone`);
     a(!hasAny(r.p2.texts, w.forbCover), `phase 2 has no ordinary dictation covering the card (got one)`);
   }
   if (r.p4) {
@@ -210,6 +263,8 @@ for (const r of results) {
     if (!st) continue;
     a(st.over.length === 0, `${label} has no text past the stage edge (got ${JSON.stringify(st.over)})`);
     a(st.overlaps === 0, `${label} has no text overlap (got ${st.overlaps})`);
+    a(st.minFont !== null && st.minFont >= 10, `${label} keeps visible SVG text ≥10 CSS px (got ${st.minFont})`);
+    a(st.svgOver.length === 0, `${label} keeps SVG text inside its frame (got ${JSON.stringify(st.svgOver)})`);
   }
 }
 for (const d of drawer) {
@@ -222,6 +277,11 @@ for (const d of drawer) {
   a(d.closed.open === false, 'Escape closes the drawer');
   a(d.closed.expanded === 'false', `launcher aria-expanded is false after Escape (got ${d.closed.expanded})`);
   a(d.closed.focusOnLauncher === true, 'focus returns to the launcher after Escape');
+  if (d.desktop) {
+    a(d.opened.captionClipped === false, 'desktop open drawer does not clip the caption');
+    a(d.opened.svgOver.length === 0, `desktop open drawer keeps SVG text inside its frame (got ${JSON.stringify(d.opened.svgOver)})`);
+    a(d.opened.minFont !== null && d.opened.minFont >= 10, `desktop open drawer keeps SVG text ≥10 CSS px (got ${d.opened.minFont})`);
+  }
 }
 // ARIA parity: same step, same language, direct vs previous entry must read the same label.
 const byBase = new Map();

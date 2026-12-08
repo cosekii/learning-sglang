@@ -22,21 +22,21 @@ The card exists. Step 2 answers the opening question: a new task covers it — w
 
 ## Step 2 · A covered card waits
 
-> **In one line:** At session start, a non-follow-up, non-Try Rewrite or Translate parks the current answer card untouched; an ordinary Transcribe leaves it visible at start. The card comes back on its own once that session leaves no card and no session runs — and only one card waits here.
+> **In one line:** At session start, a non-follow-up, non-Try Rewrite or Translate parks the current answer card untouched; an ordinary Transcribe leaves it visible at start. The card comes back on its own once that session leaves no card and no session runs — and only one card waits in this session.
 
 ### On the stage
 
 - **Card A** (a fresh example; Step 1's card was closed): a rewrite answer, not inserted yet. You start a **Translate** that is not a follow-up, and the new session needs the screen.
 - Card A steps aside into a dashed box: **waits underneath**, untouched — result, input, turns, no button lost.
 - You cancel the Translate before it answers → it leaves no card → the way is clear → **card A comes back on its own**.
-- The rule: **only one waits here** — a newer waiting card takes the older card's place.
+- The rule: **only one waits in this session** — a newer waiting card takes the older card's place.
 - A separate demo, not this card, shows it before and after: **before**, an older waiting card sits in the one waiting slot and a newer card arrives; **after**, the newer card is in that same slot and the older card is dropped.
 - The final state keeps the chain: **card A waits → the covering Translate leaves no card → card A returns**.
 - The question: one waiter covers a detour — but two conversations at once, one in Mail, one in Slack?
 
 ### In code
 
-`startSessionID` calls `setAside(req.Try)` only when `len(req.Previous) == 0 && (req.Kind != store.KindTranscribe || req.Try)` (`Voxt/session_control.go:121-125`). `setAside` parks the current answer card only in its `!try` branch (`Voxt/session_answer.go:277-288`, #4013): at session start, a non-follow-up, non-Try Rewrite or Translate parks the card. **Not drawn:** an ordinary Transcribe leaves the card visible at start; a settings Try (`Try: true`) skips the parking block and clears the current card instead — a Try is a page's Try area whose result stays there and nothing is kept (Chapter 1, `one-dictation`); and a Transcribe that later produces its own card T sets the old card aside and opens T (`Voxt/session_link.go:327,360-365`, giving `answer=T, under=A`). Here one waits: a newer card that holds an answer overwrites the previous waiting card (`a.under = c`), and the old one is dropped (`setAside`, `Voxt/session_answer.go:277-288`). `resurface` brings the waiting card back once no card shows and no session runs — foreground or background (`session_answer.go:289-292`). This behaviour arrived in two steps: #4013 stopped a transcription from throwing the card away, and the streaming case keeps writing in the background (`Voxt/CHANGELOG.md:518`, `335`). Numbers on the stage: none — this step is one rule and its limit.
+`startSessionID` calls `setAside(req.Try)` only when `len(req.Previous) == 0 && (req.Kind != store.KindTranscribe || req.Try)` (`Voxt/session_control.go:121-125`). `setAside` parks the current answer card only in its `!try` branch (`Voxt/session_answer.go:277-288`, #4013): at session start, a non-follow-up, non-Try Rewrite or Translate parks the card. **Not drawn:** an ordinary Transcribe leaves the card visible at start; a settings Try (`Try: true`) skips the parking block and clears the current card instead — a Try is a page's Try area whose result stays there and nothing is kept (Chapter 1, `one-dictation`); and a Transcribe that later produces its own card T sets the old card aside and opens T (`Voxt/session_link.go:327,360-365`, giving `answer=T, under=A`). In this session one waits: a newer card that holds an answer overwrites the previous waiting card (`a.under = c`), and the old one is dropped (`setAside`, `Voxt/session_answer.go:277-288`). `resurface` brings the waiting card back once no card shows and no session runs — foreground or background (`session_answer.go:289-292`). This behaviour arrived in two steps: #4013 stopped a transcription from throwing the card away, and the streaming case keeps writing in the background (`Voxt/CHANGELOG.md:518`, `335`). Numbers on the stage: none — this step is one rule and its limit.
 
 ### Next
 
