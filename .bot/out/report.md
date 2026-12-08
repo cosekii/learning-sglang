@@ -1,3 +1,13 @@
+## 2026-12-08 08:29 PST · lane k2 · ML Systems Ch.36 异步 RL staleness 闸门（逐步制作）
+
+- **选单纠偏**：上一轮误把「不要重复补 ML 5／10／30／31／32 已推链接」理解成只排除同一 URL。本轮按整章排除 **ML 5／10／30／31／32**，不再用链接扫尾凑一轮。开放 P0／P1 inventory 已重跑：44 项中 43 项执行 **53 次** ancestor 检查、覆盖 50 个唯一提交，`failures=[]`；ML-138 按 carve-out 跳过，没有可新修的 P0／P1。继续避开 ML-141、`e45bafea` 接缝、ConstraintDecoding Step 5、ML-138 和 ML 35 Step 4。按 TASK 的下一章顺序新增独立 part **Asynchronous RL** 与 **Ch.36 `staleness-aware-rollout`**，不依赖未完成的 Ch.35，不碰其他书或 `.bot/memory/`。
+- **来源与设计**：主线来自 `Awesome/rlhf/areal/code-walk-through_EN.md`，实现固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。一个 manager/rank 使用构造参数 `B=4`、`C=10`、`eta=2`；只讲接纳、结果顺序和版本容量，不讲 off-policy loss 或 partial-request 生命周期。两份结构不同的设计稿经同模型第二评审后选 ledger 场景为基底， graft 队列先行解释和逐相 DOM 矩阵；修正 direct wait≠trainer 默认取批、pause 期间结果不提前 drain、手机对象数量和跨步连续性。综合稿在 `.bot/out/arena-ml36/synthesis.md`。
+- **Step 1 已交付（draft，`ready:false`）**：台上先定义 accepted、running、pending input、rejected，再让 t1–t5 接受、t6–t8 运行，最后用 `A=5,R=3` 得出 `capacity=min(7,4)=4`。新章 roster、规划、numbers 纯公式与检查点、组件、MDX、双语 deep 已接线。初次 Step 1 reviewer 指出中文手机脚注越界、E／J 未先定义、台上缺 `min` 与变量白话；已修正并复查为 **GO，可进入 Step 2**。`npm run build` **115 页**通过。
+- **证据边界**：代表图 `.bot/out/ml36-step1/en-desktop.png` 与 `zh-phone.png` 已生成；本模型不支持图像输入，未目检。Step 1 结论来自实时 DOM、几何、computed style 和 reviewer 复查，不扩成整章 GO。尚未运行整章 transcript、readability、deep-check、zh-check、mobile、全站回归、真实 AReaL、模型或 GPU；本章仍 `ready:false`，最终全部门通过后只翻转 Ch.36。
+- **环境与后续**：自起 **4860** dev server，复看地址 `http://localhost:4860/learning-sglang/ml-sys/ch/36-staleness-aware-rollout/?step=1`。按顺序继续 Step 2：只有成功 `runner.submit` 才把 pending input 移入 running，四次成功提交耗尽剩余 4 格。每一步单独提交并推 `origin/tutorials`。
+
+---
+
 ## 2026-12-08 07:44 PST · lane k2 · ML Systems Ch.5 Step 2 双语 deep 补部署课程链接
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`926b1a5d`，工作树干净。本轮先重跑完整开放 P0／P1 inventory：**44 IDs** 中，43 个已有已推修复的 finding 共执行 **53 次** `git merge-base --is-ancestor <fix> origin/tutorials`，覆盖 **50 个唯一提交**，`failures=[]`；**ML-138** 按 direction 保留旧树未提交工作并跳过。没有可取的无修复 finding，继续避开 ML-141、`e45bafea` 接缝、ConstraintDecoding Step 5、ML-138 和 ML 35 Step 4。direction 只禁止重复已推链接，故取最老未链接的 **ML 5 Step 2**；Step 5 第 225 行的已推 Part III Ch.4 链接未动。修复 review finding **0**、关闭 finding **0**，不改其他步、其他书或 `.bot/memory/`。证据为 `.bot/out/ml-open-finding-fix-map.json`。

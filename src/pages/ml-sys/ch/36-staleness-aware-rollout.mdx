@@ -1,0 +1,29 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 36-staleness-aware-rollout
+---
+import StalenessAwareRollout from '../../../components/ml-sys/StalenessAwareRollout.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-36-staleness-aware-rollout');
+
+<StalenessAwareRollout client:load {...mlSysNeighbors('36-staleness-aware-rollout')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+The chapter uses one constructed manager on one rank, with `B=4`, `C=10`, and `max_staleness=2`. These are the manager's exact arguments, not global totals to multiply by data-parallel size. Every implementation claim is pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`; task IDs, completion points, and the selected shuffle are teaching constructions, not a training run.
+
+Step 1 follows `areal/core/staleness_manager.py:97-111`. The version-0 allowance is `(2+0+1)×4=12`, while five accepted and three running tasks occupy eight. The initial empty-state capacity is `min(10,12)=10`; the pictured state has `min(10−3,12−8)=4`. Acceptance increments cumulative `accepted` and decrements `running`, so it does not change `accepted+running`. The source guide is `Awesome-ML-SYS-Tutorial/rlhf/areal/code-walk-through_EN.md:129-225,746-822`; the pinned code overrides its outdated signatures.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+本章构造单个 rank 上的一个 manager，参数为 `B=4`、`C=10`、`max_staleness=2`。这些是 manager 实际收到的参数，不能再乘 data-parallel 规模。所有实现结论固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`；任务 ID、完成时刻和选中的打乱顺序都是教学构造，不是训练实测。
+
+第 1 步依据 `areal/core/staleness_manager.py:97-111`。v0 的额度为 `(2+0+1)×4=12`，5 个 accepted 和 3 个 running 已占 8 格。空历史的初始 capacity 为 `min(10,12)=10`，图中状态为 `min(10−3,12−8)=4`。接受一个结果会让累计 `accepted` 加 1、`running` 减 1，所以 `accepted+running` 不变。导读来源是 `Awesome-ML-SYS-Tutorial/rlhf/areal/code-walk-through_EN.md:129-225,746-822`；签名有版本差时以固定代码为准。
+
+</details>

@@ -1,0 +1,187 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import { STALENESS_AREAL_COMMIT, STALENESS_BATCH_SIZE, STALENESS_MAX_CONCURRENT, STALENESS_MAX_VERSION_LAG, stalenessTerms, type StalenessState } from '../../ml-sys/numbers';
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  type Localized = { en: string; zh: string };
+  type Tone = 'blue' | 'orange' | 'red' | 'grey';
+  type Lane = { key: string; label: string; labelZh: string; ids: readonly string[]; tone: Tone };
+  type Frame = StalenessState & {
+    action: string;
+    actionZh: string;
+    lanes: readonly Lane[];
+    notes?: readonly Localized[];
+    paused: boolean;
+    showFormula?: boolean;
+    resultCount?: number;
+    selectedOrder?: readonly string[];
+    requeuedOrder?: readonly string[];
+    consumerOrder?: readonly string[];
+  };
+  type StepSpec = {
+    caption: string;
+    captionZh: string;
+    title: string;
+    titleZh: string;
+    mobileTitle: string;
+    mobileTitleZh: string;
+    desktopH: number;
+    phoneH: number;
+    before: Frame;
+    frames: readonly [Frame, ...Frame[]];
+  };
+  const lane = (key: string, label: string, labelZh: string, ids: readonly string[], tone: Tone): Lane => ({ key, label, labelZh, ids, tone });
+  const frame = (accepted: number, running: number, action: string, actionZh: string, lanes: readonly Lane[], extra: Partial<Frame> = {}): Frame => ({
+    accepted, running, rejected: 0, enqueued: 0, version: 0, paused: false, action, actionZh, lanes, ...extra,
+  });
+  const start = frame(0, 0, 'Ch. 6 Step 8 waits for the weight update before the next rollout.', '第 6 章第 8 步等权重更新后才进入下一轮。', [], { showFormula: false, notes: [
+    { en: 'A = accepted results · R = running tasks', zh: 'A = accepted 结果 · R = running 任务' },
+    { en: 'E = pending inputs · J = rejected results', zh: 'E = pending 输入 · J = rejected 结果' },
+  ] });
+  const steps: StepSpec[] = [{
+    caption: 'Five accepted and three running rollouts use eight of twelve slots. New submissions need a gate.',
+    captionZh: '5 个 accepted、3 个 running 已占 12 格中的 8 格。继续提交需要闸门。',
+    title: 'Work already admitted uses an allowance', titleZh: '已准入的工作也会占用额度',
+    mobileTitle: 'Eight of twelve slots', mobileTitleZh: '已占 12 格中的 8 格',
+    desktopH: 560, phoneH: 760, before: start,
+    frames: [
+      start,
+      frame(0, 5, 'The producer submits t1–t5 while the trainer is still working.', 'trainer 还在工作时，producer 提交了 t1–t5。', [lane('running', 'running · submitted, unfinished', 'running · 已提交，未完成', ['t1', 't2', 't3', 't4', 't5'], 'blue')], { showFormula: false }),
+      frame(5, 0, 'All five finish accepted. accepted is a cumulative count.', '5 个任务都被接受。accepted 是累计计数。', [lane('accepted', 'accepted · completed and kept', 'accepted · 已完成并保留', ['t1', 't2', 't3', 't4', 't5'], 'orange')], { showFormula: false }),
+      frame(5, 3, 't6–t8 start under v0. A + R = 5 + 3 = 8.', 't6–t8 在 v0 下启动。A + R = 5 + 3 = 8。', [lane('accepted', 'accepted · cumulative', 'accepted · 累计', ['t1', 't2', 't3', 't4', 't5'], 'orange'), lane('running', 'running · still generating', 'running · 仍在生成', ['t6', 't7', 't8'], 'blue')], { showFormula: false }),
+      frame(5, 3, 'The v0 allowance has 12 slots; eight are already occupied.', 'v0 的额度有 12 格，其中 8 格已被占用。', [lane('accepted', 'accepted · 5', 'accepted · 5', ['t1', 't2', 't3', 't4', 't5'], 'orange'), lane('running', 'running · 3', 'running · 3', ['t6', 't7', 't8'], 'blue'), lane('incoming', 'incoming · not enqueued', '新请求 · 尚未入队', ['t9'], 'grey')], { showFormula: true, notes: [
+        { en: 'B = batch size · C = concurrency cap · eta = version lag', zh: 'B = 训练批大小 · C = 并发上限 · eta = 版本差上限' },
+        { en: 'run = concurrent slots left · stale = version slots left', zh: 'run = 剩余并发名额 · stale = 剩余版本额度' },
+      ] }),
+    ],
+  }];
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  let phone = $state(false);
+  let reduceMotion = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 600px)');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => (phone = query.matches);
+    const updateMotion = () => (reduceMotion = motion.matches);
+    update(); updateMotion();
+    query.addEventListener('change', update);
+    motion.addEventListener('change', updateMotion);
+    return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
+  });
+  const PHASE_MS = 1100, REST_MS = 2800;
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  $effect(() => {
+    const count = steps[step].frames.length;
+    phase = 0;
+    if (reduceMotion) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      timers.length = 0;
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
+      timers.push(setTimeout(run, ms));
+      nextLap(ms);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+  const cur = $derived(steps[step]);
+  const current = $derived(cur.frames[phase]);
+  const currentTerms = $derived(stalenessTerms(current));
+  const beforeTerms = $derived(stalenessTerms(cur.before));
+  const W = $derived(phone ? 300 : 720);
+  const H = $derived(phone ? cur.phoneH : cur.desktopH);
+  const ledgerPosition = (after: boolean) => phone
+    ? { x: 15, y: after ? 278 : 76, w: 270, h: 188 }
+    : { x: after ? 365 : 20, y: 78, w: 335, h: 196 };
+  const mechanismY = $derived(phone ? 492 : 302);
+  const toneFill = (tone: Tone) => tone === 'blue' ? 'var(--accent-soft)' : tone === 'orange' ? 'var(--gen-soft)' : tone === 'red' ? 'var(--eos-soft)' : 'var(--panel)';
+  const toneStroke = (tone: Tone) => tone === 'blue' ? 'var(--accent)' : tone === 'orange' ? 'var(--gen)' : tone === 'red' ? 'var(--eos)' : 'var(--line)';
+  const shortCommit = STALENESS_AREAL_COMMIT.slice(0, 7);
+</script>
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.frames.length - 1}
+  data-accepted={current.accepted} data-running={current.running} data-rejected={current.rejected} data-enqueued={current.enqueued}
+  data-version={current.version} data-capacity={currentTerms.capacity} data-concurrency-capacity={currentTerms.concurrency}
+  data-staleness-capacity={currentTerms.staleness} data-paused={current.paused} data-before-capacity={beforeTerms.capacity}
+  data-result-count={current.resultCount} data-selected-order={current.selectedOrder?.join(',')}
+  data-requeued-order={current.requeuedOrder?.join(',')} data-consumer-order={current.consumerOrder?.join(',')}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
+      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
+      <text x={phone ? 15 : 20} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
+      <text x={phone ? 15 : 20} y="54" class="label">one manager/rank · B={STALENESS_BATCH_SIZE} · C={STALENESS_MAX_CONCURRENT} · eta={STALENESS_MAX_VERSION_LAG}</text>
+      {#each [false, true] as after}
+        {@const model = after ? current : cur.before}
+        {@const terms = after ? currentTerms : beforeTerms}
+        {@const p = ledgerPosition(after)}
+        <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="12" fill="var(--bg)" stroke={after ? 'var(--accent)' : 'var(--line)'} stroke-width={after ? 2 : 1} />
+        <text x={p.x + 14} y={p.y + 25} class="boxtitle">{after ? t('AFTER THIS PHASE', '当前相位') : t('BEFORE THIS STEP', '本步开始时')}</text>
+        <text x={p.x + 14} y={p.y + 51} class="mono">v={model.version} · A={model.accepted} · R={model.running}</text>
+        <text x={p.x + 14} y={p.y + 73} class="mono">E={model.enqueued} · J={model.rejected} · A+R={model.accepted + model.running}</text>
+        {#if model.showFormula}
+          <text x={p.x + 14} y={p.y + 99} class="mono">run = max(1,C) − R = {terms.concurrency}</text>
+          <text x={p.x + 14} y={p.y + 121} class="mono">stale = (eta+v+1) × max(1,B) − (A+R)</text>
+          <text x={p.x + 14} y={p.y + 143} class="mono">= {terms.staleness}</text>
+        {:else}
+          <text x={p.x + 14} y={p.y + 105} class="mono">limit = (eta+v+1) × B = {(STALENESS_MAX_VERSION_LAG + model.version + 1) * STALENESS_BATCH_SIZE}</text>
+          <text x={p.x + 14} y={p.y + 127} class="small">{t('count first · formula comes next', '先数对象 · 下一步写出公式')}</text>
+        {/if}
+        <text x={p.x + 14} y={p.y + p.h - 14} class="result">{model.showFormula ? `capacity = min(run, stale) = ${terms.capacity}` : `capacity = ${terms.capacity}`}</text>
+      {/each}
+      <text x={phone ? 7 : 12} y={mechanismY} class="pt">·</text>
+      <text x={phone ? 15 : 20} y={mechanismY} class="small strong">{t(current.action, current.actionZh)}</text>
+      {#each current.notes ?? [] as note, i}
+        <text x={phone ? 7 : 12} y={mechanismY + 22 * (i + 1)} class="pt">·</text>
+        <text x={phone ? 15 : 20} y={mechanismY + 22 * (i + 1)} class="small">{t(note.en, note.zh)}</text>
+      {/each}
+      {#each current.lanes as item, i}
+        {@const y = mechanismY + 36 + (current.notes?.length ?? 0) * 22 + i * 50}
+        <text x={phone ? 15 : 20} y={y} class="small strong">{t(item.label, item.labelZh)}</text>
+        {@const visibleIds = item.ids.slice(0, phone ? 3 : 4)}
+        {#each visibleIds as id, j}
+          {@const cardW = phone ? 48 : 62}
+          {@const x = (phone ? 15 : 20) + j * (cardW + 8)}
+          <rect data-lane={item.key} data-task-id={id} data-task-state={item.tone} x={x} y={y + 9} width={cardW} height="28" rx="5" fill={toneFill(item.tone)} stroke={toneStroke(item.tone)} />
+          <text x={x + cardW / 2} y={y + 28} text-anchor="middle" class="mono">{id}</text>
+        {/each}
+        {#if visibleIds.length < item.ids.length}
+          <text x={(phone ? 15 : 20) + visibleIds.length * ((phone ? 48 : 62) + 8)} y={y + 28} class="small">+{item.ids.length - visibleIds.length}</text>
+        {/if}
+      {/each}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">AReaL {shortCommit} · {phone ? t('constructed counts · one rank', '构造计数 · 单 rank') : t('constructed counts on one manager/rank · no wall-clock timing', '单 manager/rank 的构造计数 · 不表示实际耗时')}</text>
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 19px; font-weight: 650; fill: var(--fg); }
+  .label, .small { font-size: 13px; fill: var(--fg); }
+  .strong { font-weight: 650; }
+  .mono { font-family: var(--mono); font-size: 12px; fill: var(--fg); }
+  .result { font-family: var(--mono); font-size: 16px; font-weight: 650; fill: var(--fg); }
+  @media (min-width: 601px) {
+    .footnote, .boxtitle { font-size: 12px; }
+  }
+  @media (max-width: 600px) {
+    .title { font-size: 16px; }
+    .label, .small { font-size: 11px; }
+    .mono { font-size: 10px; }
+    .result { font-size: 13px; }
+  }
+</style>

@@ -29,6 +29,7 @@
 - `expert-load-balancing`（第 32 章）：用 DeepSeek EPLB 的公开 12-expert 例子跟随负载估计、hierarchical 分组、复制和摆放，再读三个输出映射。global 只说明组数不能整除节点数时的分支条件与跨组选择副本的范围，不展开其摆放、负载预测或性能测量。
 - `diffusion-inference`（第 33 章）：用一个已有 prompt 前缀和四个 mask 位置跟随 LowConfidence 的块状扩散推理。对照块内双向 attention、逐位置置信度选择、原槽 KV 重写和块级提交；只讲固定实现与构造例，不展开 CAP、多请求合批或性能比较。
 - `long-context`（第 34–35 章）：第 34 章用每轮 3,000 个新 token 的智能体构造例对照追加与裁剪。保留前缀可复用 KV，位置移动的后缀必须重算；只讲 token 账，不展开分层存储或耗时预测。第 35 章从全注意力的 n² 分数对开始，随后区分 retrieval heads 与 streaming heads、sink + recent cache 和 chunked prefill。只讲公开机制与构造例，不把 Light-DuoAttention 的实验结果写成生产性能结论。
+- `asynchronous-rl`（第 36 章）：让生成与训练重叠，再用 accepted + running 和权重版本限制新提交。只讲单个 manager 的接纳账、结果选择和版本边界，不展开 off-policy loss 或 partial-request 生命周期。
 
 ## 章节表
 
@@ -69,6 +70,7 @@
 | 33 | `diffusionInference` | `block-diffusion` | 一个扩散块走过 chunked prefill | 用五次前向揭开四个位置，原地更新同一组 KV，再提交整个块。 | SGLang 怎样让逐块修改 mask 的扩散模型复用自回归 prefill、KV cache 与输出路径？ | 第 1 本 Ch. 1–4、Ch. 6 Steps 6–8、Ch. 15 Steps 3／6 仅作对照 | `Awesome/sglang/diffusion-llm/readme-en.md`；`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `dllm/algorithm/low_confidence.py`、`schedule_batch.py`、`flashinfer_backend.py`、`llada2.py`、`scheduler_output_processor_mixin.py` | 本章闭环：分清选择前向、最终前向、块内双向 attention、块局部 positions、原槽 KV 重写和 EOS 截断；不留下一章问题。 |
 | 34 | `longContext` | `context-trimming` | 裁剪上下文后，KV 为何失效 | 每轮新增 3,000 个 token；中间裁剪后，264,000 个保留 token 要重算 KV。 | 追加时为什么只 prefill 新尾部，裁剪后又为什么必须重算位置移动的后缀？ | 第 1 本 Ch. 4 Steps 1–4、Ch. 8 Steps 1–5；本书第 13、17–18 章 | `Awesome/sglang/dots3-note/readme-en.md:129-141` | 本章闭环：分清未移动前缀、位置移动的后缀和重新 prefill 的 token 账；不展开分层 KV 或耗时预测。 |
 | 35 | `longContext` | `duoattention` | 长 prompt 的代价 | 长度从 2k 到 128k，全注意力的分数对增至 4,096 倍。 | 全注意力的分数对为何随 token 数平方增长，不同 head 能否读取不同长度的上下文？ | 第 1 本 Ch. 2 Steps 1–7、Ch. 4 Steps 1–4；本书第 34 章 | `Awesome/sglang/light-duoattention/light-duoattention.md`；DuoAttention arXiv:2410.10819 | 后续步区分 retrieval heads 与 streaming heads，再展开 sink + recent、chunked prefill 和实现边界；不提前声称生产性能收益。 |
+| 36 | `asynchronousRl` | `staleness-aware-rollout` | 异步 RL 的 staleness 闸门 | 训练每批取 4 条样本、staleness 为 2 时，v0 最多对应 12 条 accepted + running；v1 把上限提高到 16。 | 生成与训练重叠时，新提交何时必须停止，拒绝、消费和版本更新各自怎样改变名额？ | 本书第 6 章 Steps 7–8 | `Awesome/rlhf/areal/code-walk-through_EN.md`；`areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b` 的 `areal/core/staleness_manager.py`、`workflow_executor.py`、`async_task_runner.py` 与 `areal/experimental/trainer/rl.py` | 本章闭环：trainer 消费选中的结果，版本更新打开新名额；不展开 off-policy loss 或 partial-request 生命周期。 |
 
 ## 来源限制
 
@@ -79,4 +81,4 @@
 
 ## 制作顺序
 
-按 01 → 35 制作，每轮一整章并逐步提交；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。
+按 01 → 36 制作，每轮一整章并逐步提交；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。

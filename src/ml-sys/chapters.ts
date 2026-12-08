@@ -20,6 +20,7 @@ export const mlSysParts: Part[] = [
   { id: 'expertLoadBalancing', title: 'Balance expert loads', blurb: 'Copy busy experts, pack their replicas and read the placement maps.', titleZh: '平衡 expert 负载', blurbZh: '复制热点 expert，摆放副本，再读出位置映射。' },
   { id: 'diffusionInference', title: 'Diffusion inference', blurb: 'Unmask a block, recompute its KV, then commit it.', titleZh: '扩散推理', blurbZh: '逐位置揭开一个块，重写 KV，再提交。' },
   { id: 'longContext', title: 'Long-context agents', blurb: 'Grow an agent prompt, trim old context, then recompute the shifted suffix.', titleZh: '长上下文智能体', blurbZh: '扩充智能体上下文，裁剪旧内容，再重算位置移动的后缀。' },
+  { id: 'asynchronousRl', title: 'Asynchronous RL', blurb: 'Bound rollout work by version, then train on the oldest results.', titleZh: '异步 RL', blurbZh: '按版本限制 rollout 工作量，再把最早创建的结果交给 trainer。' },
 ];
 
 export const mlSysChapters: Chapter[] = [
@@ -58,6 +59,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'diffusionInference', slug: '33-block-diffusion', title: 'A diffusion block through chunked prefill', hook: 'Unmask four positions in five forward passes, replace the same KV slots, then commit the block.', titleZh: '一个扩散块走过 chunked prefill', hookZh: '用五次前向揭开四个位置，原地更新同一组 KV，再提交整个块。', ready: true },
   { part: 'longContext', slug: '34-context-trimming', title: 'When trimming moves the KV prefix', hook: 'Grow an agent prompt by 3,000 tokens per round, then recompute 264,000 retained tokens after a middle trim.', titleZh: '裁剪上下文后，KV 为何失效', hookZh: '每轮新增 3,000 个 token；中间裁剪后，264,000 个保留 token 要重算 KV。', ready: true },
   { part: 'longContext', slug: '35-duoattention', title: 'The cost of a long prompt', hook: 'Grow 2k tokens to 128k and watch full-attention score pairs grow 4,096×.', titleZh: '长 prompt 的代价', hookZh: '长度从 2k 到 128k，全注意力的分数对增至 4,096 倍。', ready: false },
+  { part: 'asynchronousRl', slug: '36-staleness-aware-rollout', title: 'Staleness-aware rollout', hook: 'Bound accepted-plus-running work, then follow result selection and version updates into the trainer.', titleZh: 'Staleness 感知的 rollout', hookZh: '限制 accepted + running，再沿着结果选择和版本更新走进 trainer。', ready: false },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

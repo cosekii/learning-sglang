@@ -1661,3 +1661,32 @@ export const DUO_STEP3_KEPT_COUNT = DUO_SINK_POSITIONS.length + DUO_RECENT_AFTER
 if (DUO_SINK_POSITIONS.join(',') !== '0,1' || DUO_RECENT_BEFORE.join(',') !== '5,6,7' || DUO_RECENT_AFTER.join(',') !== '6,7,8' || DUO_STEP3_AFTER_SKIPPED.join(',') !== '2,3,4,5' || DUO_STEP3_KEPT_COUNT !== 5) {
   throw new Error('DuoAttention sink-window arithmetic drifted');
 }
+
+// Chapter 36: one manager's constructed admission example, pinned to AReaL 62d41759.
+export const STALENESS_BATCH_SIZE = 4;
+export const STALENESS_MAX_CONCURRENT = 10;
+export const STALENESS_MAX_VERSION_LAG = 2;
+export const STALENESS_SELECTED_PERMUTATION = [2, 0, 3, 1] as const;
+export const STALENESS_AREAL_COMMIT = '62d41759cb6ec1b7fff425f94c1bf6eb917fd49b';
+
+export interface StalenessState {
+  accepted: number;
+  running: number;
+  rejected: number;
+  enqueued: number;
+  version: number;
+}
+
+export function stalenessTerms(state: StalenessState) {
+  const concurrency = Math.max(1, STALENESS_MAX_CONCURRENT) - state.running;
+  const staleness = (STALENESS_MAX_VERSION_LAG + state.version + 1) * Math.max(1, STALENESS_BATCH_SIZE) - (state.accepted + state.running);
+  return { concurrency, staleness, capacity: Math.min(concurrency, staleness) };
+}
+
+const stalenessCheckpoint = (accepted: number, running: number, version: number) => stalenessTerms({ accepted, running, rejected: 0, enqueued: 0, version }).capacity;
+if (stalenessCheckpoint(0, 0, 0) !== 10 || stalenessCheckpoint(5, 3, 0) !== 4 || stalenessCheckpoint(5, 7, 0) !== 0) {
+  throw new Error('Staleness admission arithmetic drifted');
+}
+if (stalenessCheckpoint(5, 6, 0) !== 1 || stalenessCheckpoint(12, 0, 0) !== 0 || stalenessCheckpoint(12, 0, 1) !== 4 || stalenessCheckpoint(16, 0, 2) !== 4) {
+  throw new Error('Staleness rejection or version arithmetic drifted');
+}
