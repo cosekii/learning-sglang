@@ -1,0 +1,131 @@
+{
+  "model": "qwen2.5vl:7b",
+  "scope": "newcomer: current transcript only",
+  "note": "First image is the whole step page at 390 px with the drawer closed; second is the same step deep panel scrolled to the In-words summary. 7B proxy reader, not a human/child; it saw only this step, no previous chapters.",
+  "checks": {
+    "en-s1": {
+      "counter": "01 / 06",
+      "deepTitle": "Deep dive · step 1 of 6",
+      "deepOk": true
+    },
+    "en-s2": {
+      "counter": "02 / 06",
+      "deepTitle": "Deep dive · step 2 of 6",
+      "deepOk": true
+    },
+    "en-s3": {
+      "counter": "03 / 06",
+      "deepTitle": "Deep dive · step 3 of 6",
+      "deepOk": true
+    },
+    "en-s4": {
+      "counter": "04 / 06",
+      "deepTitle": "Deep dive · step 4 of 6",
+      "deepOk": true
+    },
+    "en-s5": {
+      "counter": "05 / 06",
+      "deepTitle": "Deep dive · step 5 of 6",
+      "deepOk": true
+    },
+    "en-s6": {
+      "counter": "06 / 06",
+      "deepTitle": "Deep dive · step 6 of 6",
+      "deepOk": true
+    },
+    "zh-s1": {
+      "counter": "01 / 06",
+      "deepTitle": "深入讲解 · 第 1 / 6 步",
+      "deepOk": true
+    },
+    "zh-s2": {
+      "counter": "02 / 06",
+      "deepTitle": "深入讲解 · 第 2 / 6 步",
+      "deepOk": true
+    },
+    "zh-s3": {
+      "counter": "03 / 06",
+      "deepTitle": "深入讲解 · 第 3 / 6 步",
+      "deepOk": true
+    },
+    "zh-s4": {
+      "counter": "04 / 06",
+      "deepTitle": "深入讲解 · 第 4 / 6 步",
+      "deepOk": true
+    },
+    "zh-s5": {
+      "counter": "05 / 06",
+      "deepTitle": "深入讲解 · 第 5 / 6 步",
+      "deepOk": true
+    },
+    "zh-s6": {
+      "counter": "06 / 06",
+      "deepTitle": "深入讲解 · 第 6 / 6 步",
+      "deepOk": true
+    }
+  },
+  "captures": {
+    "en-s1": {
+      "whole": ".bot/out/voxt33-whole/en-s1-whole.png",
+      "deep": ".bot/out/voxt33-whole/en-s1-deep.png"
+    },
+    "en-s2": {
+      "whole": ".bot/out/voxt33-whole/en-s2-whole.png",
+      "deep": ".bot/out/voxt33-whole/en-s2-deep.png"
+    },
+    "en-s3": {
+      "whole": ".bot/out/voxt33-whole/en-s3-whole.png",
+      "deep": ".bot/out/voxt33-whole/en-s3-deep.png"
+    },
+    "en-s4": {
+      "whole": ".bot/out/voxt33-whole/en-s4-whole.png",
+      "deep": ".bot/out/voxt33-whole/en-s4-deep.png"
+    },
+    "en-s5": {
+      "whole": ".bot/out/voxt33-whole/en-s5-whole.png",
+      "deep": ".bot/out/voxt33-whole/en-s5-deep.png"
+    },
+    "en-s6": {
+      "whole": ".bot/out/voxt33-whole/en-s6-whole.png",
+      "deep": ".bot/out/voxt33-whole/en-s6-deep.png"
+    },
+    "zh-s1": {
+      "whole": ".bot/out/voxt33-whole/zh-s1-whole.png",
+      "deep": ".bot/out/voxt33-whole/zh-s1-deep.png"
+    },
+    "zh-s2": {
+      "whole": ".bot/out/voxt33-whole/zh-s2-whole.png",
+      "deep": ".bot/out/voxt33-whole/zh-s2-deep.png"
+    },
+    "zh-s3": {
+      "whole": ".bot/out/voxt33-whole/zh-s3-whole.png",
+      "deep": ".bot/out/voxt33-whole/zh-s3-deep.png"
+    },
+    "zh-s4": {
+      "whole": ".bot/out/voxt33-whole/zh-s4-whole.png",
+      "deep": ".bot/out/voxt33-whole/zh-s4-deep.png"
+    },
+    "zh-s5": {
+      "whole": ".bot/out/voxt33-whole/zh-s5-whole.png",
+      "deep": ".bot/out/voxt33-whole/zh-s5-deep.png"
+    },
+    "zh-s6": {
+      "whole": ".bot/out/voxt33-whole/zh-s6-whole.png",
+      "deep": ".bot/out/voxt33-whole/zh-s6-deep.png"
+    }
+  },
+  "answers": {
+    "en-s1": "(1) This step is about explaining how the model files are larger than the app and how they are downloaded separately.\n\n(2) The model is made up of 9 files, and it is about 9 times the size of the app.\n\n(3) No text is cut off at the left or right edge of the images.",
+    "en-s2": "(1) This step is about understanding how a pinned snapshot works in a model's storage system.\n\n(2) The long commit in the folder name fixes the model's exact files. Each file hash checks that the bytes in that folder are the bytes the catalogue tested, ensuring the model's files are exactly as intended.\n\n(3) No text is cut off at the left or right edge of the images.",
+    "en-s3": "(1) This step is about understanding how a download job works, including the size of the download and the role of the VAD (Voice Activity Detection) model.\n\n(2) The total size of a download job is calculated by summing the sizes of all the files it contains. The VAD share is approximately 0.05% of the total job size.\n\n(3) No text is cut off at the left or right edge of the images.",
+    "en-s4": "(1) This step is about how a server handles requests and when it stops working.\n\n(2) An unused server gets a stop request 10 minutes after its last use. There is no idle stop if the idle setting is negative.\n\n(3) No text is cut off at the left or right edge of the images.",
+    "en-s5": "(1) This step is about how an app updates itself automatically and what happens when it's done.\n\n(2) For an in-app update to be considered done, the app must restart and the new version must run. If only the bundle is replaced, the update is not considered complete.\n\n(3) No text is cut off at the left or right edge of the images.",
+    "en-s6": "(1) This step is about understanding the different actions and their outcomes in a model storage and app update system.\n\n(2) A download finishes when its checks pass and its files are in the library. A delete finishes when Voxt drops its claim and applies the chosen scope. An unload finishes when the server process exits. An in-app update finishes after the bundle is replaced and the app restarts. The text does not explicitly state what a delete finishes in the context of meeting another app's repo lock.\n\n(3) No text is cut off at the left or right edge in the images provided.",
+    "zh-s1": "(1) This step is about understanding the size difference between a model and an app, and how they are downloaded separately.\n\n(2) The model is made up of 9 files, and the model is about 9 times bigger than the app.\n\n(3) No text is cut off at the left or right edge of the images.",
+    "zh-s2": "(1) This step is about understanding how to save a specific version of a model file in a repository.\n\n(2) The long commit in the folder name, `a8379a2`, fixes a specific version of the model file. Each file hash checks the integrity of the files within the snapshot, ensuring that the files match the expected byte count at the time of the snapshot.\n\n(3) No text is cut off at the left or right edge of the images.",
+    "zh-s3": "(1) This step is about understanding how a download task is divided into parts and how it progresses.\n\n(2) The total size of a download job is calculated by summing the sizes of all the files within the task. The VAD (Voice Activity Detection) portion of the download job is 1,238,323 bytes, which is approximately 0.050% of the total download size of 2,469,094,826 bytes.\n\n(3) No text is cut off at the left or right edge of the images.",
+    "zh-s4": "(1) This step is about understanding how a server operates, specifically focusing on its lifecycle, including when it's used, when it's idle, and when it's unloaded.\n\n(2) An unused server gets a stop request after 10 minutes of inactivity. If the idle time setting is negative, the server will not be stopped due to inactivity.\n\n(3) No text is cut off at the left or right edge of the images.",
+    "zh-s5": "(1) This step is about understanding how an app updates itself within the app itself, rather than needing to be downloaded from the internet.\n\n(2) For an in-app update to be considered complete, the application must be restarted and the new version must be running. If only the bundle is replaced, the update is not considered complete until the application restarts and the new version is active.\n\n(3) No text is cut off at the left or right edge of the images provided.",
+    "zh-s6": "(1) This step is about understanding the four actions and their completion conditions in Voxt's model management system.\n\n(2) The page explains that:\n- A download is complete when the files pass the verification and enter the model library.\n- A delete is complete when the model is removed from Voxt's management and the selected scope is processed.\n- An unload is complete when the server process exits.\n- An in-app update is complete when the app package is replaced and the app restarts.\n\nNo text is cut off at the left or right edge of the images."
+  }
+}

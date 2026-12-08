@@ -21,6 +21,8 @@ $$
 \text{ratio} = \frac{\text{model bytes}}{\text{app bytes}}
 $$
 
+**In words:** the nine model files add up to 2,467,856,503 B, about 2.47 GB. The app is 280 MB, so the model is 2,467,856,503 ÷ 280,000,000 ≈ 8.8 times the app, shown as about 9×.
+
 <div style="overflow-x:auto">
 
 | Symbol | What it is | Size | Source |
@@ -85,6 +87,8 @@ $$
 \end{aligned}
 $$
 
+**In words:** the full commit names the one snapshot folder; each fingerprint then checks that the bytes in that folder are the bytes the catalogue tested, so a repo that changed later cannot slip new files in.
+
 <div style="overflow-x:auto">
 
 | Symbol | What it is | Size | Where it comes from |
@@ -145,6 +149,8 @@ $$
 $$
 \text{VAD share} = \frac{\text{VAD bytes}}{\text{job bytes}} \times 100\%
 $$
+
+**In words:** a fresh-install job fetches two models, the main model and Silero VAD. Add every file: 2,467,856,503 + 1,238,323 = 2,469,094,826 B, about 2.47 GB; the VAD is 1,238,323 ÷ 2,469,094,826 ≈ 0.050% of it.
 
 <div style="overflow-x:auto">
 
@@ -212,6 +218,8 @@ t_{\text{stop request}} = t_{\text{last use}} + T_{\text{idle}}\\
 T_{\text{idle}} < 0 \Rightarrow \text{no idle stop}
 \end{gathered}
 $$
+
+**In words:** an unused server is asked to stop 10 minutes after its last use; if the idle setting is negative, it is never stopped for being idle.
 
 | Symbol | What it is | Size |
 |---|---|---|
@@ -282,6 +290,8 @@ $$
 \land \text{app restarted}
 \end{gathered}
 $$
+
+**In words:** replacing the bundle only puts the new files on disk. The old app is still running, so the update is not done until the app restarts and the new version runs. Replacement alone does not finish it.
 
 | Symbol | What it is | Where it comes from |
 |---|---|---|
@@ -379,6 +389,8 @@ $$
 \land \text{app restarted}
 \end{gathered}
 $$
+
+**In words:** a download finishes when its checks pass and its files are in the library; a delete finishes when Voxt drops its claim and applies the chosen scope; an unload finishes when the server process exits; an in-app update finishes after the bundle is replaced and the app restarts. A delete that meets another app's repo lock has failed: the claim and the files stay.
 
 | Symbol | What it is | Where it comes from |
 |---|---|---|
