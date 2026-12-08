@@ -51,13 +51,13 @@
     mobileFoot: 'Constructed strings and IDs · no tokenizer run.', mobileFootZh: '构造字符串和 ID · 未运行 tokenizer。',
     phaseCount: 5, desktopH: 700, phoneH: 920,
   }, {
-    caption: 'The final check compares joined deltas with full tokenization. Different IDs raise a warning; they are not rewritten.',
-    captionZh: '最后检查拼接增量与完整分词是否一致。ID 不同会报警，但不会改写 ID。',
+    caption: 'The final check compares joined deltas with full tokenization. Different IDs only warn; training still uses the joined IDs.',
+    captionZh: '最后检查拼接增量与完整分词是否一致。ID 不同只报警；训练仍用拼接 ID。',
     title: 'Compare two ID lists at the end', titleZh: '最后对照两列 ID',
     mobileTitle: 'Joined IDs versus full IDs', mobileTitleZh: '拼接 ID 对照完整 ID',
-    foot: 'finalize compares the lists and continues · no automatic repair.', footZh: 'finalize 对照列表后继续 · 不自动修复。',
-    mobileFoot: 'Comparison only · no automatic repair.', mobileFootZh: '只对照 · 不自动修复。',
-    phaseCount: 4, desktopH: 630, phoneH: 880,
+    foot: 'Check finds unequal lists, not the correct one · warning frequency not measured.', footZh: '检查只发现 ID 不同，不能判断哪列正确 · 报警频率未测量。',
+    mobileFoot: 'No correctness verdict · frequency unmeasured.', mobileFootZh: '不判断哪列正确 · 频率未测量。',
+    phaseCount: 5, desktopH: 630, phoneH: 920,
   }, {
     caption: 'Pinned `ppo_trainer.yaml` defaults to full reasoning. The inference-template option can drop old reasoning to save context.',
     captionZh: '固定的 `ppo_trainer.yaml` 默认保留完整 reasoning。inference 模板选项可以删掉旧 reasoning，节省上下文。',
@@ -300,13 +300,11 @@
       {/if}
       {#if step === 5}
         <text x={phone ? 18 : 30} y="60" class="label">enable_tokenization_sanity_check = True</text>
-        <g opacity={phase >= 0 ? 1 : 0} class="reveal">
-          <rect x={phone ? 20 : 30} y={phone ? 88 : 94} width={phone ? 260 : 315} height="360" rx="11" fill="var(--panel)" stroke="var(--line)" />
-          <text x={phone ? 34 : 46} y={phone ? 118 : 124} class="small strong">{t('MATCHING CASE', '一致例')}</text>
-          <text x={phone ? 34 : 46} y={phone ? 156 : 164} class="tiny">joined deltas · {T.totalTokens} IDs</text>
-          <text x={phone ? 34 : 46} y={phone ? 188 : 196} class="mono">{T.firstAssistant.join(' ')}</text>
-          <text x={phone ? 34 : 46} y={phone ? 216 : 224} class="mono">{[...T.tool, ...T.followUp].join(' ')}</text>
-        </g>
+        <rect data-case-panel="match" x={phone ? 20 : 30} y={phone ? 88 : 94} width={phone ? 260 : 315} height={phone ? 350 : 360} rx="11" fill="var(--panel)" stroke="var(--line)" />
+        <text x={phone ? 34 : 46} y={phone ? 118 : 124} class="small strong">{t('MATCHING CASE', '一致例')}</text>
+        <text x={phone ? 34 : 46} y={phone ? 156 : 164} class="tiny">joined deltas · {T.totalTokens} IDs</text>
+        <text x={phone ? 34 : 46} y={phone ? 188 : 196} class="mono">{T.firstAssistant.join(' ')}</text>
+        <text x={phone ? 34 : 46} y={phone ? 216 : 224} class="mono">{[...T.tool, ...T.followUp].join(' ')}</text>
         <g opacity={phase >= 1 ? 1 : 0} class="reveal">
           <text x={phone ? 34 : 46} y={phone ? 260 : 268} class="tiny">full tokenization · {T.totalTokens} IDs</text>
           <text x={phone ? 34 : 46} y={phone ? 292 : 300} class="mono">{T.firstAssistant.join(' ')}</text>
@@ -314,21 +312,26 @@
         </g>
         <g opacity={phase >= 2 ? 1 : 0} class="reveal">
           <text data-check-match="true" x={phone ? 34 : 46} y={phone ? 374 : 382} class="result">{t('same IDs ✓', 'ID 相同 ✓')}</text>
-          <text x={phone ? 34 : 46} y={phone ? 416 : 424} class="tiny">{t('no warning', '不报警')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 400 : 408} class="tiny">{t('no warning · no throw', '不报警 · 不抛错')}</text>
         </g>
+        <text data-training-record="match" data-training-state={phase >= 2 ? 'continues' : 'waiting'} x={phone ? 34 : 46} y={phone ? 426 : 434} class="tiny">{phase >= 2 ? t(`training uses joined response_ids · ${T.totalTokens} real IDs`, `训练使用拼接 response_ids · ${T.totalTokens} 个真实 ID`) : t('training · waiting for check', '训练 · 等待检查')}</text>
+
+        <rect data-case-panel="mismatch" x={phone ? 20 : 375} y={phone ? 478 : 94} width={phone ? 260 : 315} height={phone ? 350 : 360} rx="11" fill="var(--bg)" stroke="var(--eos)" />
+        <text x={phone ? 34 : 391} y={phone ? 508 : 124} class="small strong">{t('MISMATCH CASE', '不一致例')}</text>
+        <text x={phone ? 34 : 391} y={phone ? 546 : 164} class="tiny">joined deltas · {T.totalTokens} IDs</text>
+        <text x={phone ? 34 : 391} y={phone ? 578 : 196} class="mono">{T.firstAssistant.join(' ')}</text>
+        <text x={phone ? 34 : 391} y={phone ? 606 : 224} class="mono">{[...T.tool, ...T.followUp].join(' ')}</text>
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-          <rect x={phone ? 20 : 375} y={phone ? 478 : 94} width={phone ? 260 : 315} height="330" rx="11" fill="var(--bg)" stroke="var(--eos)" />
-          <text x={phone ? 34 : 391} y={phone ? 508 : 124} class="small strong">{t('MISMATCH CASE', '不一致例')}</text>
-          <text x={phone ? 34 : 391} y={phone ? 546 : 164} class="tiny">joined deltas · {T.totalTokens} IDs</text>
-          <text x={phone ? 34 : 391} y={phone ? 578 : 196} class="mono">{T.firstAssistant.join(' ')}</text>
-          <text x={phone ? 34 : 391} y={phone ? 606 : 224} class="mono">{[...T.tool, ...T.followUp].join(' ')}</text>
           <text x={phone ? 34 : 391} y={phone ? 650 : 268} class="tiny">full inference render · {T.withoutOldReasoningTokens} IDs</text>
           <text x={phone ? 34 : 391} y={phone ? 682 : 300} class="mono">{T.answer.join(' ')}</text>
           <text x={phone ? 34 : 391} y={phone ? 710 : 328} class="mono">{[...T.tool, ...T.followUp].join(' ')}</text>
-          <text data-check-warning="true" x={phone ? 34 : 391} y={phone ? 754 : 382} class="result">{t('different IDs → warning', 'ID 不同 → 报警')}</text>
-          <text x={phone ? 34 : 391} y={phone ? 786 : 408} class="tiny">input_ids · {t('unchanged', '不改写')}</text>
         </g>
-        <text x={W / 2} y={phone ? 844 : 540} text-anchor="middle" class="small strong">{t('Next: choose whether rollout keeps old reasoning.', '下一步：选择 rollout 是否保留旧 reasoning。')}</text>
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          <text data-check-warning="true" x={phone ? 34 : 391} y={phone ? 764 : 382} class="result">{t('different IDs → warning only', 'ID 不同 → 只报警')}</text>
+          <text x={phone ? 34 : 391} y={phone ? 790 : 408} class="tiny">input_ids · {t('unchanged · no throw', '不改写 · 不抛错')}</text>
+        </g>
+        <text data-training-record="mismatch" data-training-state={phase >= 4 ? 'continues' : 'waiting'} x={phone ? 34 : 391} y={phone ? 816 : 434} class="tiny">{phase >= 4 ? t(`training uses joined response_ids · ${T.totalTokens} real IDs`, `训练使用拼接 response_ids · ${T.totalTokens} 个真实 ID`) : t('training · waiting for check', '训练 · 等待检查')}</text>
+        <text x={W / 2} y={phone ? 860 : 540} text-anchor="middle" class="small strong">{t('Next: choose whether rollout keeps old reasoning.', '下一步：选择 rollout 是否保留旧 reasoning。')}</text>
       {/if}
       {#if step === 6}
         <text x={phone ? 18 : 30} y="60" class="label">use_inference_chat_template · ppo_trainer.yaml</text>

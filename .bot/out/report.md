@@ -1,3 +1,21 @@
+## 2026-12-07 21:50 PST · lane k2 · ML-137：Ch.24 Step 6 warning 后训练继续用哪份 ID
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`f043ce70`，工作树干净。按 direction 取最老合格项 **ML-137**，只改 ML Systems Ch.24 Step 6 及 Step 5→6→7 直接接缝；不返工已推待审步，也不提前处理 ML-138／139／140。回归仍只有无具体失败行的 `exit 13`，不另立教程 finding。本轮形成 **1 项 ML-137 修复材料**；协调 finding 新增／关闭 **0／0**，ML-137 保持开放。
+- **舞台机制**：一致例和不一致例都从「训练 · 等待检查」开始。一致例在 phase 2 变成「训练使用拼接 response_ids · 10 个真实 ID」，不一致例在 phase 4 才发生同样状态变化；不一致时只报警、不抛错、`input_ids` 不改写，训练继续使用这 10 个真实 ID。caption 同步说明训练不因报警改用另一列 ID。单行脚注说明检查不能判断哪列正确，报警频率未测量。phaseCount 从 4 改为 5，同一训练记录文本槽实际经历 waiting→continues，动画 census **M=1、S=0、F=0、X=0**。
+- **消费者与来源边界**：pinned `schemas.py:180-221` 在 `:202` 生成 `response_ids`，并在 `:218` 截断后重算；下游 `sglang_rollout.py:944-945` 读取 `req.response_ids`，`:968-971` 补格，`:996-1006` 构造训练 batch。台上和 deep 把 10 限定为单请求补格前的真实 response ID，低于 `ppo_trainer.yaml:36,329` 的 512 上限，不是最终张量宽度；`:450` 默认启用检查。双语 deep、MDX 和生成 transcript 使用同一条来源链。
+- **独立 reviewer**：首轮 **NO-GO：易读 12/12、原十二项 23/24、1 内容洞、0 证据内显示洞**，只指出把 `finalize` 直接写成训练交接且来源漏掉截断与下游 caller。修正后同一 reviewer 复审 **GO：12/12、24/24、0 内容洞、0 证据内显示洞**，无剩余 must-fix。R1：「两列 ID 不同就报警，但电脑不会改 ID，也不会阻止训练使用拼好的 10 个真实 ID。」reviewer 认可 waiting→continues 属于本步机制动画。以上是作者侧材料，不是协调 verdict。
+- **硬门**：最终 `npm run build -- --config .bot/out/astro-k2.mjs` **112 页**；`BOOK=ml-sys ONLY=24 npm run transcript -- http://localhost:4840/learning-sglang` **7 步、0 flags**，双跑 SHA-256 均为 `bc04604028b5daeb360d2f48aaffbace7855b16bbc5e78904c7b631171ce1e8d`；Step 6 readability **0 机械问题**；deep-check **7 步 ok**；zh-check **all clear**；英文整章及中文 Step 6 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已还原，未进入补丁。
+- **逐相与 deep 证据**：`.bot/out/ml137-step6-audit.mjs` 覆盖 English desktop／中文 desktop／中文 390 px × direct／previous × Step 6 phase 0–4，并在 previous 入口保存 Step 5 末相，最终 **6 entries、30 stage states＋3 previous states、failures=[]**，最低可见 SVG 字号 **11 CSS px**。逐相检查训练状态、完整分词与 inference 渲染的出现时机、10 个真实 ID、no-throw／unchanged、检查边界、ARIA、面板 containment、SVG 出界和字号；direct 与 previous 终态一致，面板溢出负控能触发。`.bot/out/ml137-step6-deep/report.json` 的 **8 drawer states** 全过；另验 drawer 打开后的 3 组末相舞台，桌面 caption 3 行、最低 **17.767 CSS px**，中文 390 px caption 5 行、最低 **11 CSS px**，焦点与横向溢出检查通过。
+- **过程修复**：首轮中文桌面两条脚注重叠，合并为一条检查边界脚注后归零；英文 360 px deep 的符号表来源列造成 **28 px** 正文溢出，缩短为等义的「`finalize` 使用 `!=`」后，8 组 drawer 全过。reviewer 指出的消费者来源洞也已补全并复审关闭。
+- **实图与代理边界**：逐相 PNG 与 deep 图存在 `.bot/out/ml137-step6-audit/` 和 `.bot/out/ml137-step6-deep/`，代表图 `.bot/out/ml137-step6-audit/zh-390-direct-p4.png`。本模型不能读取 PNG，未声称人类视觉通过；显示洞 0 只依据实时 DOM、几何、文本和独立 reviewer 对这些证据的复核。未运行真实 tokenizer、训练、模型、GPU、全站回归、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与后续**：本轮自起 **4840** dev server 已停止，自有浏览器脚本均关闭，`pgrep -P 1` 无孤立 headless Chrome。复看运行 `npx astro dev --background --port 4840 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4840/learning-sglang/ml-sys/ch/24-fixed-base-tokenization/?step=6`。提交 `[k2] Show training continuing after tokenization warnings`，推 `origin/tutorials`。下一单元按 review.md 修 Ch.24 Step 6 的 **ML-138**，一次一步。
+
+**本轮总结（≤5 行）**：lane k2 修 ML Systems Ch.24 Step 6 的 ML-137：两个案例都演出训练从等待检查到继续使用 10 个真实拼接 response ID；不一致只报警、不抛错、不改写，检查不判断哪列正确，频率未测量。
+独立 reviewer 从 NO-GO 复审为 GO：12/12、24/24、0 内容洞、0 证据内显示洞；build 112 页，30 舞台＋3 前步＋8 deep 状态零失败。
+代表图 `.bot/out/ml137-step6-audit/zh-390-direct-p4.png`，本地 `http://localhost:4840/learning-sglang/ml-sys/ch/24-fixed-base-tokenization/?step=6`。本模型未目检 PNG，ML-137 不自行关闭。
+
+---
+
 ## 2026-12-07 21:16 PST · lane k2 · ML-136：Ch.24 Step 5 可手算的 fixed-base 切片
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`0fd29935`，工作树干净。按用户指定和 review.md 取 **ML-136**，只改 ML Systems Ch.24 Step 5 及 Step 4→5 直接接缝；不返工已推待审的 ML-132／134／135／142／115／116。回归仍只有无具体失败行的 `exit 13`，不另立教程 finding。本轮形成 **1 项 ML-136 修复材料**；协调 finding 新增／关闭 **0／0**，ML-136 保持开放。

@@ -229,14 +229,15 @@ $$\ell_i=\begin{cases}1&r_i=\mathrm{assistant}\\0&r_i=\mathrm{tool}\end{cases}$$
 
 ## 第 6 步 · 最后对照两列 ID
 
-**一句话。** 收尾时对照固定基础增量拼出的 ID 与完整对话分词，不一致就报警，但不改写已记录的 ID。
+**一句话。** 收尾时对照固定基础增量拼出的 ID 与完整对话分词，不一致只报警，下游 rollout caller 仍把不变的拼接 response ID 送进训练 batch。
 
 ### 图上是什么
 
-- 一致例中，拼接增量有 10 个 ID，完整分词也有同样的 10 个 ID。相等检查通过，不报警。
+- 两个构造例起初都显示「训练 · 等待检查」。各自完成对照后，训练状态才改变。
+- 一致例中，拼接增量有 10 个 ID，完整分词也有同样的 10 个 ID。相等检查通过，不报警也不抛错，状态变成「训练使用拼接 response_ids · 10 个真实 ID」。
 - 构造的不一致例仍有 10 个拼接 ID，但完整 inference 渲染只有 8 个 ID：`R0 R1` 不在其中。
-- 不相等触发 `logger.warning`。已记录的 `input_ids` 仍是那 10 个拼接 ID，检查不会替换或修复它们。
-- `enable_tokenization_sanity_check = True` 启用比较。不一致是需要检查的证据，不自动判定哪个模板才是预期模板。
+- 不相等只触发 `logger.warning`。已记录的 `input_ids` 不变，也不抛错；训练状态同样变成「训练使用拼接 response_ids · 10 个真实 ID」。检查不会替换或修复 ID。
+- `enable_tokenization_sanity_check = True` 启用比较。检查只发现两列 ID 不同，不能判断哪列正确。脚注还说明本教程没有测量报警频率。
 
 ### 公式与符号
 
@@ -252,22 +253,22 @@ $$same=\mathrm{false}\Longrightarrow \operatorname{logger.warning}(\text{tokeniz
 
 ### 代入图上的数
 
-| 情形 | 拼接增量 | 完整渲染 | 结果 |
+| 情形 | 拼接增量 | 完整渲染 | 结果与训练消费者 |
 |---|---:|---:|---|
-| 一致 | 10 个 ID | 10 个 ID | 相等，不报警 |
-| 构造的不一致 | 10 个 ID | 8 个 ID | 报警；`input_ids` 不变 |
+| 一致 | 10 个 ID | 10 个 ID | 不报警、不抛错；训练使用这个请求同样的 10 个真实 response ID |
+| 构造的不一致 | 10 个 ID | 8 个 ID | 只报警；`input_ids` 不变，训练仍使用这 10 个真实 response ID |
 
-不一致例正好删去第 4 步的两个旧 reasoning ID。对照能发现列表差异，但不能证明哪一列适合训练或生产。
+不一致例正好删去第 4 步的两个旧 reasoning ID。对照能发现列表差异，但不能证明哪一列适合训练或生产。这里的 10 是单请求在 batch 补格前的真实 response ID 数，低于固定配置的 512 上限，不是最终张量宽度。本教程没有测量报警出现的频率。
 
 ### 来源边界
 
-实现会记录警告，并在 INFO 级别记录解码输出；比较本身不会抛错或改写 ID。把 `enable_tokenization_sanity_check = False` 设为关闭，只适合已经检查过差异的情况，不等于修复。response 提取和后续截断**不在本步展开**。
+实现会记录警告，并在 INFO 级别记录解码输出；比较本身不会抛错或改写 ID。`finalize` 在 `schemas.py:202` 通过 `input_ids[len(prompt_ids):]` 生成 `response_ids`，并在 `:218` 截断后重新生成。下游 rollout caller 在 `sglang_rollout.py:944-945` 读取 `req.response_ids`，在 `:968-971` 补格，并在 `:996-1006` 把它放进训练 batch。图上的 10 个真实 ID 是单请求补格前的计数。把 `enable_tokenization_sanity_check = False` 设为关闭，只适合已经检查过差异的情况，不等于修复。
 
 ### 接下来
 
 第 7 步比较 rollout 的两种模板选择。保留完整 reasoning 可能让 rollout 与生产看到不同历史，所以要把检查结果和模板选择放在一起理解。
 
-来源：`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `verl/workers/rollout/schemas.py:180-201`；`verl/trainer/config/ppo_trainer.yaml:454-459`；`docs/sglang_multiturn/multiturn.rst:64-77`。
+来源：`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `verl/workers/rollout/schemas.py:180-221`；`verl/workers/rollout/sglang_rollout/sglang_rollout.py:944-945,968-971,996-1006,1059`；`verl/trainer/config/ppo_trainer.yaml:36,329,450`；`docs/sglang_multiturn/multiturn.rst:64-77`。
 
 ## 第 7 步 · 选择 rollout 看到的历史
 
