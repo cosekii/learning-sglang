@@ -1,104 +1,109 @@
 ## Step 1 · One key, one session
 
-> **In one line:** A single tap of right ⌘ starts a note: a normal Transcribe session with a note flag, so it uses the same microphone and cleanup as a dictation.
+> **In one line:** From idle, a single tap of right ⌘ opens a note: a normal Transcribe session with a note flag, using the same microphone and cleanup as a dictation; the same key then stops it.
 
 - The note shortcut defaults to a single tap of right ⌘, not a chord.
-- In an older settings document that already used right ⌘ for another shortcut, the note key starts off; the Notes page offers Off, presets and Custom.
-- While a session is recording, the note key does not start a second note; it is an ordinary stop (with Strict shortcuts on, only the recording session's own key stops).
+- In an older settings document that already used right ⌘ for another shortcut, the upgraded note key starts off; the stored setting is not rewritten, but the runtime plan keeps the first binding and drops the later note one. `hotkey.Check` also reports the clash.
+- A note starts from Idle. In Composing, `Route` would return `Start`, but the handler rejects Note before starting it, so no note session begins beside a streaming answer.
 
 ### What the stage shows
 
-The stage draws one large right ⌘ key. The first tap highlights it and opens a card labelled `NOTE SESSION`, with the same microphone and the same cleanup as a dictation and the flag `note: true`. A second tap of the same key stops it, because the recording session's own key is always a stop. A side card shows the upgrade case: an older settings document that already used right ⌘ for another shortcut leaves the note key empty, and the Notes page says how to set one.
+Phase 0 draws only the right ⌘ key. The first tap highlights the key and opens a card labelled `NOTE SESSION`, with the same microphone and cleanup as a dictation and the flag `note: true`; the recording dot appears in the next phase. The second tap shows the same card as stopped and the recording dot is gone. A footnote carries the upgrade case: an older settings document that already used right ⌘ for another shortcut leaves the note key off.
 
 ### Where the code does it
 
-`Features.Note` is a `Hotkey`; its default is `DefaultNote = "RightCommand"` with `TriggerTap` (`Voxt/internal/settings/settings.go:396-398,416`). The trigger is fixed to a single tap: the behaviour note calls it `单按` and says an empty key means off (`Voxt/docs/behavior.md` §5.33). A document from before the note key gets that default; `migrateNoteKeys` blanks it when an old shortcut already taps right ⌘ (`settings.go:545-560`). A current document's conflict is only reported by `hotkey.Check`, not blanked here.
+`Features.Note` is a `Hotkey`; its default is `DefaultNote = "RightCommand"` with `TriggerTap` (`Voxt/internal/settings/settings.go:396-398,416`). The trigger is fixed to a single tap; an empty key means off (`Voxt/docs/behavior.md` §5.33). A document from before the note key gets that default; `migrateNoteKeys` blanks it when an old shortcut already taps right ⌘ (`settings.go:545-560`).
 
-`Route` decides what a press does by the session phase (`Voxt/internal/hotkey/route.go:58-84,125-145`): in Idle or Composing a tap starts the feature's session; in Recording a binding becomes `Stop`, and with Strict shortcuts on only the recording session's own feature does. The hotkey handler turns a note start into `session.StartRequest{Kind: store.KindTranscribe, Note: true}` and starts it directly; a note is never a Try (`Voxt/session_hotkeys.go:202-214`). The Notes page's shortcut row lists presets, Off and Custom, and writes "Set a shortcut to record notes." when the key is empty (`Voxt/notes_page.go:105-148`; `Voxt/notes_view_state.go:112-140`).
+The stored setting and the runtime plan differ on a current clash. `hotkey.Build` adds bindings in settings order and skips a later binding whose keys and behaviour already match an earlier one (`Voxt/internal/hotkey/hotkey.go:431-461`); the note binding can therefore be absent even though `Features.Note.Keys` still holds right ⌘. `hotkey.Check` reports that clash to the page.
+
+`Route` starts a feature in Idle and also returns `Start` for Note in Composing (`Voxt/internal/hotkey/route.go:58-84,125-145`). The handler is what narrows it to Idle: in Composing it returns early for a Note request (`Voxt/session_hotkeys.go:179-181`). From Idle it turns a note start into `session.StartRequest{Kind: store.KindTranscribe, Note: true}` and starts it; a note is never a Try (`session_hotkeys.go:202-214`).
 
 ### The numbers on the stage
 
 | number | value | where it comes from |
 | --- | --- | --- |
 | default key | `RightCommand` | `DefaultNote`, `settings.go:396-398` |
-| conflict blanking | older documents only | `migrateNoteKeys`, `settings.go:545-560` |
 | trigger | one tap | `TriggerTap`, `settings.go:416`; `behavior.md` §5.33 |
-| taps to start | 1 | constructed example following `Route` |
+| taps to start | 1 | Idle start, `session_hotkeys.go:202-214` |
 | taps to stop | 1 | the session's own key in Recording, `route.go:133-145` |
+| Composing note start | rejected | handler, `session_hotkeys.go:179-181` |
 
 ### Not expanded in this deep dive
 
-The stage does not list every preset, the custom key recorder, or the "other ActNow app uses this key" warning; those live on the Notes page and in `hotkey.Check`. It does not draw the recording overlay.
+The stage does not list every preset, the custom key recorder, or the "other ActNow app uses this key" warning. It does not draw the recording overlay or the Composing case.
 
 ### Next
 
-The session is the same as a dictation. Step 2 is the one place where it differs: where the finished words go.
+The session is the same as a dictation. Step 2 is where the finished words go.
 
 ## Step 2 · Saves instead of typing
 
-> **In one line:** A finished dictation types its words where the cursor is; a finished note is written as one row in the notes table instead, and that row leaves no History entry and no recording.
+> **In one line:** One sentence is used in two separate runs; a dictation types it at the cursor, while a note run writes one row in the notes table and, on a clean recognition, leaves no History row and no recording.
 
-- One spoken sentence, `buy oat milk`, has two destinations.
-- Transcribe puts the text at the cursor in the app you are using.
-- A note writes one row with `id`, `text`, `created_at` and `app_name`; the notes page reloads and the overlay says "Saved to Notes".
+- The two runs are separate: one request is a Transcribe request that delivers, the other is a note request that saves. The same sentence is repeated only to compare the two destinations.
+- The note row carries `id`, `text`, `created_at` and `app_name`; the stage writes `when` and `from` for the last two.
+- A note saved from a clean recognition writes no History row and keeps no WAV.
 
 ### What the stage shows
 
-The same sentence sits at the top. The left branch, Transcribe, shows the text in a field with the caret at its end, labelled "typed where the cursor is". The right branch, Save a note, shows one notes row: `id`, `text`, `when` and `from` (the code calls the last two `created_at` and `app_name`). A line under it says `no History row · no recording`; the History panel is not drawn on this branch, because nothing goes into it.
+The same sentence sits at the top. Phase 1 fills `RUN 1 · DICTATION`: the text appears at the cursor, with an empty History and no recording. Phase 2 fills `RUN 2 · NOTE`: one row appears with its four fields, and a line says no History row and no recording. A footnote says the two runs are separate and each takes one path.
 
 ### Where the code does it
 
-`finish` branches on the request (`Voxt/internal/session/run.go:348-362`): an empty result or a Try ends; a note calls `saveNote`; everything else goes to delivery. `saveNote` writes `store.Note{ID: r.id, Text: result, CreatedAt: the session's start, AppName: the target app's name}` to the notes store with a ten-second timeout (`run.go:503-510`). The store trims the text and rejects an empty note (`Voxt/internal/store/sqlitestore/notes.go:17-31`).
+`finish` branches on the request (`Voxt/internal/session/run.go:348-362`): an empty result or a Try ends; a note calls `saveNote`; everything else goes to delivery. `saveNote` writes `store.Note{ID: r.id, Text: result, CreatedAt: the session's start, AppName: the target app's name}` (`run.go:503-510`). The store trims the text and rejects an empty note (`Voxt/internal/store/sqlitestore/notes.go:17-31`).
 
-`inHistory` returns false for a note whose status is Done and whose recognition did not fail; `keepsRecording` then also says false, because it first needs an entry (`run.go:577-596`). So a saved note writes no History row and keeps no WAV. When the session ends the shell reloads the Notes page and shows the green "Saved to Notes" notice (`Voxt/session_link.go:399-401,426-427`). If `saveNote` fails, `finish` sets a degraded problem, the result goes to an answer card instead, and the success notice is not shown (`run.go:356-362`; `session_link.go:402-427`).
+`inHistory` returns false for a note whose status is Done and whose recognition did not fail; `keepsRecording` then also says false, because it first needs an entry (`run.go:577-596`). That is the clean path on the stage. A note whose Final failed is Step 3.
 
 ### The numbers on the stage
 
 | number | value | where it comes from |
 | --- | --- | --- |
+| runs drawn | 2, separate | constructed example; `finish` chooses one branch, `run.go:348-362` |
 | fields in a note row | 4: `id`, `text`, `created_at`, `app_name` | `store.Note`, `sqlitestore/notes.go:17-31` |
-| History rows written | 0 | `inHistory` for a saved note, `run.go:577-586` |
-| recordings kept | 0 | `keepsRecording`, `run.go:588-596` |
-| save timeout | 10 s | `saveNote`, `run.go:508` |
+| History rows, clean note | 0 | `inHistory`, `run.go:577-586` |
+| recordings, clean note | 0 | `keepsRecording`, `run.go:588-596` |
 
 ### Not expanded in this deep dive
 
-The stage does not draw the SQL statement or the answer card a failed save falls back to. It does not show the note's raw audio, because a saved note keeps none.
+`saveNote` runs with a ten-second timeout (`run.go:508`); no phase of this stage shows it. A failed save sets a degraded problem and the result goes to an answer card; the stage does not draw that fallback.
 
 ### Next
 
-A saved note is the clean path. Step 3 is the other one: recognition fails or you cancel.
+A clean note is the easy path. Step 3 is a Final that fails while live text is kept, and the History switch.
 
-## Step 3 · Failure leaves a History row
+## Step 3 · Saved, and maybe in History
 
-> **In one line:** A note that is cancelled or whose recognition fails is not saved as a note; it becomes one History row with its recording, so Retry can run it again and update that row only.
+> **In one line:** A clean recognition saves a note with no History row; a Final that fails while live text is kept can still save that text as a note, and with History on it also leaves one History row and its recording, which Retry updates.
 
-- The SAVED panel is the success path: one note row appears, History is empty, no recording is kept.
-- The FAILED OR CANCELLED panel is a separate example: the note stays absent, one History row appears with its recording, and that row carries Retry.
-- Retry updates the History row; it never writes to the notes table. Clearing History deletes History rows only, so notes stay.
+- `RUN 1` is a clean recognition: one note, History empty, no recording, and the "Saved to Notes" notice.
+- `RUN 2` is a Final that failed but kept live text: the note is saved from that text, and one History row keeps the recording. Retry updates that row; the note stays as saved.
+- The History switch gates the row and the recording. With History off, neither is written. A cancelled note or one with no text saves no note; it leaves a History row only while History is on.
+- Retry can fail again; the note does not change either way.
 
 ### What the stage shows
 
-Two labelled panels, each with its own ending. `SAVED` shows the note row and, under it, an empty History with a dashed "no recording kept". `FAILED OR CANCELLED` shows the note as a dashed outline (not saved) and one History row with a small "recording kept for retry"; the Retry line appears on that same row. A footnote says clearing History keeps notes.
+Two labelled runs with their own endings. `RUN 1 · CLEAN RECOGNITION` shows the note row, an empty History, a dashed "no recording kept", and the "Saved to Notes" notice with the page reload. `RUN 2 · FINAL FAILED, LIVE TEXT KEPT` shows the note saved from live text and one History row containing the recording; the Retry line sits inside that row and changes to "recognised again", while a line says the note stays as saved.
 
 ### Where the code does it
 
-`inHistory` keeps the entry when the status is not Done or when recognition failed; `keepsRecording` keeps the WAV when recognition failed or the user cancelled (`Voxt/internal/session/run.go:577-596`). `keep` writes that entry, including `RawText`, `Result`, the app and the timings, and copies the PCM to a history WAV (`run.go:513-575`). The History row's Retry action calls `manager.Retry` on that entry (`Voxt/session_link.go:416-418`; `Voxt/history_retry.go:27-59`), and the retry runs a `historyRetry` session that owns the entry (`run.go:72-74`). The notes writer runs only for `req.Note` (`run.go:356-362`), so Retry never reaches the notes table.
+`finish` calls `saveNote` whenever the note's result is not empty (`Voxt/internal/session/run.go:348-362`), so a note can be saved even when `recognitionFailed` is true. `inHistory` then decides the History entry: it returns false for a Try, when History is off (`Privacy.KeepHistory`), or for a note whose status is Done and whose recognition did not fail; a failed Final or a cancel keeps the entry (`run.go:577-586`). `keepsRecording` keeps the WAV when the entry exists and recognition failed, the user cancelled, or KeepAudio is on (`run.go:588-596`). `keep` writes that entry and its WAV (`run.go:513-575`).
 
-Clearing History runs `DELETE FROM history` (optionally by kind) and returns the audio names it removed (`Voxt/internal/store/sqlitestore/history.go:216-230`). Notes are in their own `notes` table (`Voxt/internal/store/sqlitestore/notes.go`), so clearing History keeps them, as the changelog says (`Voxt/CHANGELOG.md`, the Notes entry).
+The History row's Retry calls `manager.Retry` on that entry (`Voxt/session_link.go:416-418`; `Voxt/history_retry.go:27-59`); the retry runs a `historyRetry` session that owns the entry (`run.go:72-74`). The note writer runs only for `req.Note`, so Retry updates the History row and never the notes table. Clearing History runs `DELETE FROM history` (`Voxt/internal/store/sqlitestore/history.go:216-230`); notes are in their own `notes` table (`sqlitestore/notes.go`), so clearing History keeps them.
 
 ### The numbers on the stage
 
 | number | value | where it comes from |
 | --- | --- | --- |
-| note rows added on failure | 0 | no `saveNote` on this path, `run.go:348-362` |
-| History rows on failure | 1 | `inHistory` + `keep`, `run.go:577-586,513-575` |
-| recordings kept on failure | 1 | `keepsRecording`, `run.go:588-596` |
-| Retry target | the History row | `history_retry.go:27-59` |
+| note rows, clean recognition | 1 | `saveNote`, `run.go:356-362` |
+| History rows, clean recognition | 0 | `inHistory`, `run.go:577-586` |
+| note rows, failed Final with live text | 1 | same `saveNote`, `run.go:356-362` |
+| History rows, failed Final with History on | 1 | `inHistory`, `run.go:577-586` |
+| recordings, failed Final with History on | 1 | `keepsRecording`, `run.go:588-596` |
+| History rows, History off | 0 | `Privacy.KeepHistory` gate, `run.go:581-584` |
 
 ### Not expanded in this deep dive
 
-The stage does not draw the seven-day retry retention, the cancel button, or the History page's other actions; those are Ch. 9. It does not draw the case where the Final fails but live text exists; that note can still be saved, and the failed Final also leaves a History row with the recording (`behavior.md` §5.33).
+The stage does not draw the seven-day retry retention, the cancel button, or a failed Final with no live text (no note, one History row while History is on). It does not promise that Retry succeeds; the footnote says it can fail again.
 
 ### Next
 
@@ -106,15 +111,15 @@ Step 4 is the page those saved rows appear on.
 
 ## Step 4 · The Notes page
 
-> **In one line:** The Notes page lists notes newest first with their time and source app; Copy, Edit and Delete act on one row, and Edit writes back into the same note without changing its time or app.
+> **In one line:** The Notes page lists three notes newest first; Save changes only the edited row's text and marks it edited; Delete removes one row, the header counts the remaining two, the rows move up, and a struck line keeps the deleted text.
 
-- Three notes appear, newest first; each shows its text, `2 min ago · Notes`, and Copy, Edit and Delete.
-- Edit opens the row in place; Save changes only the text and writes back the same note; Cancel changes nothing.
-- Delete removes one note: the count drops from 3 to 2. Clearing History elsewhere leaves these notes.
+- Three notes appear, newest first. The first row shows `2 min ago · Notes`; the other two carry their own time and source app.
+- Edit opens the first row in place; Save writes `buy oat milk soon` back into the same note and marks it edited; Cancel changes nothing.
+- Delete removes `call the plumber`; the header goes from `NOTES · 3` to `NOTES · 2`, the remaining rows move up, and a struck `deleted · call the plumber` line keeps the removed identity.
 
 ### What the stage shows
 
-A page header `NOTES · 3`, the shortcut line `Shortcut: right ⌘`, and three rows. The first row opens a text box with Save and Cancel; after Save it shows `buy oat milk soon` with the same time and source app. The second row is deleted, and a line says `one note deleted: 2 notes left`.
+A page header `NOTES · 3`, the shortcut line, and three rows. The first row opens a text box with Save and Cancel; after Save it shows `buy oat milk soon`, `2 min ago · Notes · edited`. Delete then removes the second row: the header becomes `NOTES · 2`, the third row moves up into its place, and the struck deleted line keeps the old text below the list. With reduced motion the final phase is this same state.
 
 ### Where the code does it
 
@@ -128,6 +133,7 @@ A page header `NOTES · 3`, the shortcut line `Shortcut: right ⌘`, and three r
 | notes after one delete | 2 | `Delete`, `notes_controller.go:144-163` |
 | rows edited in place | 1 | `noteRow`, `notes_page.go:57-103` |
 | fields kept on edit | time and source app | `saveNoteEdit` reuses the note, `notes_controller.go:115-142` |
+| deleted identity kept | `call the plumber` | struck line; no row in the list |
 
 ### Not expanded in this deep dive
 

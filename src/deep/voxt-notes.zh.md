@@ -1,104 +1,109 @@
 ## 第 1 步 · 一个键，一个会话
 
-> **一句话：** 单按一次右 ⌘ 就开始一条笔记：它其实是一个带 note 标记的普通听写会话，用的麦克风和整理都和听写一样。
+> **一句话：** 空闲时单按一次右 ⌘ 就开始一条笔记：它其实是一个带 note 标记的普通听写会话，用的麦克风和整理都和听写一样；再按同一个键就停下。
 
 - 笔记快捷键默认是单按右 ⌘，不是组合键。
-- 在一份已经用别的快捷键单按右 ⌘ 的旧设置里，升级后笔记键一开始是关的；笔记页给出「关」、预设和「自定义」。
-- 正在录音时，按笔记键不会开始第二条笔记；它只是普通的停止（打开「严格快捷键」时，只有正在录音那个功能自己的键才停）。
+- 在一份已经用别的快捷键单按右 ⌘ 的旧设置里，升级后笔记键是关的；存下的设置不改写，但运行时计划保留先出现的绑定、丢掉后出现的笔记绑定，`hotkey.Check` 也会报出这个冲突。
+- 笔记从 Idle 开始。Composing 时 `Route` 也会返回 `Start`，但处理器在真正开始前就拒绝 Note，所以流式回答旁边不会冒出笔记会话。
 
 ### 图上是什么
 
-图上画一枚很大的右 ⌘ 键。第一次单按把它点亮，并打开一张写着 `NOTE SESSION` 的卡：同一支麦克风、同样的整理，还有 `note: true` 这个标记。再按一次这个键就停，因为正在录音的会话自己的键总是停止。旁边一张卡画升级时的情况：一份旧设置已经用别的快捷键单按右 ⌘，升级后笔记键就空着，笔记页会告诉你怎么设一个。
+第 0 相只画右 ⌘ 键。第一次单按把键点亮，并打开一张写着 `NOTE SESSION` 的卡：同一支麦克风、同样的整理，还有 `note: true`；下一相出现录音圆点。第二次单按让同一张卡显示停下，圆点消失。页脚说升级时的情况：一份旧设置已经用别的快捷键单按右 ⌘，升级后笔记键就空着。
 
 ### 代码在哪里做
 
-`Features.Note` 是一个 `Hotkey`；默认值是 `DefaultNote = "RightCommand"`，触发方式是 `TriggerTap`（`Voxt/internal/settings/settings.go:396-398、416`）。触发方式固定成单按：行为说明写的是「单按」，空键等于关（`Voxt/docs/behavior.md` §5.33）。没有 note 键的旧设置读出来就是这个默认值；`migrateNoteKeys` 在旧设置里别的快捷键已经单按右 ⌘ 时把它留空（`settings.go:545-560`）。当前文档里的冲突只由 `hotkey.Check` 报出来，不在这里清空。
+`Features.Note` 是一个 `Hotkey`；默认值是 `DefaultNote = "RightCommand"`，触发方式是 `TriggerTap`（`Voxt/internal/settings/settings.go:396-398、416`）。触发方式固定成单按：空键等于关（`Voxt/docs/behavior.md` §5.33）。没有 note 键的旧设置读出来就是这个默认值；`migrateNoteKeys` 在旧设置里别的快捷键已经单按右 ⌘ 时把它留空（`settings.go:545-560`）。
 
-`Route` 按会话所处的阶段决定一次按键做什么（`Voxt/internal/hotkey/route.go:58-84、125-145`）：Idle 或 Composing 时单按开始这个功能的会话；Recording 时按键变成 `Stop`，打开「严格快捷键」时只有正在录音那个功能自己的键才行。快捷键处理器把笔记开始变成 `session.StartRequest{Kind: store.KindTranscribe, Note: true}` 并直接开始；笔记永远不算「试一试」（`Voxt/session_hotkeys.go:202-214`）。笔记页的快捷键行有预设、关和自定义；键为空时写「去设置一个快捷键」（`Voxt/notes_page.go:105-148`；`Voxt/notes_view_state.go:112-140`）。
+存下的设置和运行时计划在「当前文档有冲突」时不一样。`hotkey.Build` 按设置顺序添加绑定，遇到键和行为都相同的后一个绑定时跳过（`Voxt/internal/hotkey/hotkey.go:431-461`）；所以 `Features.Note.Keys` 里还写着右 ⌘ 时，运行时可能已经没有这条笔记绑定。`hotkey.Check` 会把这个冲突报到页面上。
+
+`Route` 在 Idle 时开始一个功能，在 Composing 时对 Note 也会返回 `Start`（`Voxt/internal/hotkey/route.go:58-84、125-145`）。真正把它收窄到 Idle 的是处理器：Composing 里的 Note 请求会提前返回（`Voxt/session_hotkeys.go:179-181`）。从 Idle 开始时，处理器把笔记开始变成 `session.StartRequest{Kind: store.KindTranscribe, Note: true}` 并开始；笔记永远不算「试一试」（`session_hotkeys.go:202-214`）。
 
 ### 图上的数字
 
 | 数字 | 值 | 从哪来 |
 | --- | --- | --- |
 | 默认键 | `RightCommand` | `DefaultNote`，`settings.go:396-398` |
-| 冲突时留空 | 只限旧文档 | `migrateNoteKeys`，`settings.go:545-560` |
 | 触发方式 | 单按 | `TriggerTap`，`settings.go:416`；`behavior.md` §5.33 |
-| 开始要按几下 | 1 | 按 `Route` 构造的例子 |
+| 开始要按几下 | 1 | Idle 开始，`session_hotkeys.go:202-214` |
 | 停下要按几下 | 1 | Recording 中会话自己的键，`route.go:133-145` |
+| Composing 时开笔记 | 拒绝 | 处理器，`session_hotkeys.go:179-181` |
 
 ### 这一步故意不展开
 
-图上不列每个预设、按键录制器和「别的 ActNow app 占了这个键」的警告；它们在笔记页和 `hotkey.Check` 里。图上也不画录音时的浮窗。
+图上不列每个预设、按键录制器，也不画「别的 ActNow app 占了这个键」的警告。图上不画录音时的浮窗，也不画 Composing 那种情况。
 
 ### 接下来
 
-这个会话和听写是同一个。第 2 步讲它唯一的不同：结束后的文字去哪里。
+这个会话和听写是同一个。第 2 步讲结束后的文字去哪里。
 
 ## 第 2 步 · 存下来，而不是打出去
 
-> **一句话：** 一次听写把文字打在光标所在的地方；一条笔记不同，它把结果写成笔记表里的一行，而且这一行不写历史，也不留录音。
+> **一句话：** 同一句话分两次单独的运行；听写把它打进光标，笔记写成笔记表里的一行，而且干净识别时这一行不写历史，也不留录音。
 
-- 同一句话 `buy oat milk` 有两个去向。
-- 听写把文字放进你正在用的那个 app 的光标处。
-- 笔记写下一行，带 `id`、`text`、`created_at` 和 `app_name`；笔记页重新读一遍，浮窗提示「已存到笔记」。
+- 两次运行是分开的：一次是负责交付的听写请求，另一次是负责保存的笔记请求。重复同一句话只是为了对照两个去向。
+- 这一行带 `id`、`text`、`created_at` 和 `app_name`；图上后两个写成 `when` 和 `from`。
+- 干净识别存下的笔记不写历史，也不留 WAV。
 
 ### 图上是什么
 
-同一句话在最上面。左边「听写」把它放进一个输入框，光标在末尾，旁边写「打在光标所在的地方」。右边「存成笔记」画出笔记表的一行：`id`、`text`、`when`、`from`（代码里后两个叫 `created_at` 和 `app_name`）。下面一行写 `不写历史 · 不留录音`；这一支不画历史面板，因为什么都进不去。
+同一句话在最上面。第 1 相填 `RUN 1 · 听写`：文字出现在光标处，历史空着，不留录音。第 2 相填 `RUN 2 · 笔记`：出现一行，带四个字段，下面写不写历史、不留录音。页脚说这是两次单独的运行，每次只走一条路。
 
 ### 代码在哪里做
 
-`finish` 按请求分三支（`Voxt/internal/session/run.go:348-362`）：结果是空的、或者是「试一试」就结束；笔记调用 `saveNote`；其余走交付。`saveNote` 把 `store.Note{ID: r.id, Text: result, CreatedAt: 会话开始时间, AppName: 目标 app 的名字}` 写进笔记表，超时十秒（`run.go:503-510`）。存储会去掉首尾空白，空笔记不存（`Voxt/internal/store/sqlitestore/notes.go:17-31`）。
+`finish` 按请求分三支（`Voxt/internal/session/run.go:348-362`）：结果是空的、或者「试一试」就结束；笔记调用 `saveNote`；其余走交付。`saveNote` 写 `store.Note{ID: r.id, Text: result, CreatedAt: 会话开始时间, AppName: 目标 app 的名字}`（`run.go:503-510`）。存储会去掉首尾空白，空笔记不存（`Voxt/internal/store/sqlitestore/notes.go:17-31`）。
 
-`inHistory` 对状态是 Done、且识别没有失败的笔记返回 false；`keepsRecording` 又先要求有历史记录，所以也返回 false（`run.go:577-596`）。于是存好的笔记不写历史，也不留 WAV。会话结束时 shell 重新读笔记页，并显示绿色的「已存到笔记」（`Voxt/session_link.go:399-401、426-427`）。如果 `saveNote` 失败，`finish` 会记一个降级的问题，结果改为放进答案卡，成功提示也不显示（`run.go:356-362`；`session_link.go:402-427`）。
+状态是 Done、且识别没有失败时，`inHistory` 对笔记返回 false；`keepsRecording` 又先要求有历史记录，所以也返回 false（`run.go:577-596`）。这就是图上干净的这一条。Final 失败那条在第 3 步。
 
 ### 图上的数字
 
 | 数字 | 值 | 从哪来 |
 | --- | --- | --- |
+| 画出的运行 | 2 次，分开 | 构造的例子；`finish` 只选一支，`run.go:348-362` |
 | 一行笔记的字段 | 4：`id`、`text`、`created_at`、`app_name` | `store.Note`，`sqlitestore/notes.go:17-31` |
-| 写下的历史记录 | 0 | 存好笔记的 `inHistory`，`run.go:577-586` |
-| 留下的录音 | 0 | `keepsRecording`，`run.go:588-596` |
-| 保存超时 | 10 秒 | `saveNote`，`run.go:508` |
+| 干净笔记的历史记录 | 0 | `inHistory`，`run.go:577-586` |
+| 干净笔记的录音 | 0 | `keepsRecording`，`run.go:588-596` |
 
 ### 这一步故意不展开
 
-图上不画 SQL 语句，也不画保存失败时退到的答案卡。它不画笔记的原始录音，因为存好的笔记没有录音。
+`saveNote` 保存时有十秒超时（`run.go:508`）；本步任何相位都不画它。保存失败会记一个降级的问题，结果改放到答案卡；图上不画这个退路。
 
 ### 接下来
 
-存好是最顺的一条。第 3 步是另一条：识别失败或者你取消。
+干净这一条最容易。第 3 步是 Final 失败但保住了实时文字，以及历史开关。
 
-## 第 3 步 · 失败会留下一条历史
+## 第 3 步 · 存下来，还可能进历史
 
-> **一句话：** 被取消或识别失败的笔记不会存成笔记；它变成一条带录音的历史，重试可以再跑一次，但改的只是那条历史。
+> **一句话：** 干净识别存下笔记，不写历史；Final 失败但保住了实时文字时，这段文字仍可能存成笔记，而历史开着时还会留下一条历史记录和它的录音，重试更新的是那条记录。
 
-- SAVED 是成功那条：一条笔记出现，历史是空的，也不留录音。
-- FAILED OR CANCELLED 是另一个例子：笔记不在，出现一条带录音的历史，那条历史上有重试。
-- 重试更新的是历史；它永远不写笔记表。清空历史只删历史，所以笔记留着。
+- `RUN 1` 是干净识别：一条笔记，历史空着，不留录音，并提示「已存到笔记」。
+- `RUN 2` 是 Final 失败但保住实时文字：笔记由这段文字存下，同时一条历史留着录音。重试更新这条历史；笔记仍是存下的那条。
+- 历史开关决定记录和录音。历史关着时，两样都不留。取消或没有文字的笔记不存笔记；只有历史开着时才留一条历史。
+- 重试也可能再失败；无论成败，笔记都不变。
 
 ### 图上是什么
 
-两个标好名字的面板，各自有各自的结局。`SAVED` 画出笔记那一行，下面历史是空的，并用虚线框写「不留录音」。`FAILED OR CANCELLED` 里笔记只是虚线框（没有存下），同时出现一条历史，写着「为了重试留着录音」；重试那行就在同一条历史上。页脚说清空历史不删笔记。
+两次标好的运行，各有各的结局。`RUN 1 · 干净识别` 画出笔记行、空历史、虚线的「不留录音」，以及「已存到笔记」和笔记页重新读一遍。`RUN 2 · FINAL 失败，保住实时文字` 画出由实时文字存下的笔记，以及一条装着录音的历史；重试那行在历史框里，变成「又识别了一次」，同时一行说笔记仍是存下的那条。
 
 ### 代码在哪里做
 
-状态不是 Done、或者识别失败时，`inHistory` 保留记录；识别失败或用户取消时，`keepsRecording` 保留 WAV（`Voxt/internal/session/run.go:577-596`）。`keep` 写下这条记录，包括 `RawText`、`Result`、app 和各段耗时，并把 PCM 复制成历史里的 WAV（`run.go:513-575`）。历史行上的重试会对这条记录调用 `manager.Retry`（`Voxt/session_link.go:416-418`；`Voxt/history_retry.go:27-59`），重试跑的是一个拥有这条记录的 `historyRetry` 会话（`run.go:72-74`）。写笔记只在 `req.Note` 时发生（`run.go:356-362`），所以重试永远碰不到笔记表。
+只要笔记的结果不是空的，`finish` 就调用 `saveNote`（`Voxt/internal/session/run.go:348-362`），所以 `recognitionFailed` 为真时笔记仍可能存下。随后 `inHistory` 决定历史记录：遇到「试一试」、历史关着（`Privacy.KeepHistory`）、或者状态是 Done 且识别没有失败的笔记，它返回 false；Final 失败或取消则保留记录（`run.go:577-586`）。有记录、并且识别失败、用户取消或 KeepAudio 开着时，`keepsRecording` 保留 WAV（`run.go:588-596`）。`keep` 写下这条记录和录音（`run.go:513-575`）。
 
-清空历史执行 `DELETE FROM history`（可以按功能筛）并返回删掉的录音名（`Voxt/internal/store/sqlitestore/history.go:216-230`）。笔记在自己的 `notes` 表里（`Voxt/internal/store/sqlitestore/notes.go`），所以清空历史会留下它们，更新日志里也是这么写的（`Voxt/CHANGELOG.md` 的笔记一条）。
+历史行上的重试对这条记录调用 `manager.Retry`（`Voxt/session_link.go:416-418`；`Voxt/history_retry.go:27-59`）；重试跑的是一个拥有这条记录的 `historyRetry` 会话（`run.go:72-74`）。写笔记只在 `req.Note` 时发生，所以重试改的是历史，永远不碰笔记表。清空历史执行 `DELETE FROM history`（`Voxt/internal/store/sqlitestore/history.go:216-230`）；笔记在自己的 `notes` 表里（`sqlitestore/notes.go`），所以清空历史会留下它们。
 
 ### 图上的数字
 
 | 数字 | 值 | 从哪来 |
 | --- | --- | --- |
-| 失败时新增的笔记行 | 0 | 这条路不调 `saveNote`，`run.go:348-362` |
-| 失败时的历史记录 | 1 | `inHistory` 与 `keep`，`run.go:577-586、513-575` |
-| 失败时留下的录音 | 1 | `keepsRecording`，`run.go:588-596` |
-| 重试改的对象 | 那条历史 | `history_retry.go:27-59` |
+| 干净识别的笔记行 | 1 | `saveNote`，`run.go:356-362` |
+| 干净识别的历史记录 | 0 | `inHistory`，`run.go:577-586` |
+| Final 失败、有实时文字的笔记行 | 1 | 同一个 `saveNote`，`run.go:356-362` |
+| Final 失败、历史开着的记录 | 1 | `inHistory`，`run.go:577-586` |
+| Final 失败、历史开着的录音 | 1 | `keepsRecording`，`run.go:588-596` |
+| 历史关着时的记录 | 0 | `Privacy.KeepHistory`，`run.go:581-584` |
 
 ### 这一步故意不展开
 
-图上不画七天的重试保留、取消键，或历史页的其它动作；那些在第 9 章。它也不画 Final 失败但还有实时文字的情形：那条笔记仍可能被存下，而失败的 Final 同时留下一条带录音的历史（`behavior.md` §5.33）。
+图上不画七天的重试保留、取消键，也不画 Final 失败且没有实时文字的情况（那时没有笔记，历史开着时留一条历史）。它不承诺重试一定成功；页脚说重试可能再失败。
 
 ### 接下来
 
@@ -106,15 +111,15 @@
 
 ## 第 4 步 · 笔记页
 
-> **一句话：** 笔记页按从新到旧列出笔记，每条带时间和来源 app；复制、编辑、删除只作用在一条上，编辑写回同一条笔记，时间和 app 都不变。
+> **一句话：** 笔记页从新到旧列出三条笔记；保存只改被编辑那一行的正文并标成已编辑；删除移走一行，页头按剩下的两条计数，其余行上移，一条划掉的线留着被删的文字。
 
-- 三条笔记从新到旧出现；每条显示正文、`2 分钟前 · Notes`，以及复制、编辑、删除。
-- 编辑就在原位打开这一行；保存只改正文并写回同一条；取消什么都不改。
-- 删除移走一条：计数从 3 掉到 2。别处清空历史不会动这些笔记。
+- 三条笔记从新到旧出现。第一行写 `2 分钟前 · Notes`；另外两条带自己的时间和来源 app。
+- 编辑就在第一行原位打开；保存把 `buy oat milk soon` 写回同一条并标成已编辑；取消什么都不改。
+- 删除移走 `call the plumber`；页头从 `NOTES · 3` 变成 `NOTES · 2`，其余行上移，一条划掉的 `已删除 · call the plumber` 留着被删的身份。
 
 ### 图上是什么
 
-页头是 `笔记 · 3`，下面是快捷键一行 `快捷键：右 ⌘`，再下面三行。第一行打开一个文本框，带保存和取消；保存后显示 `buy oat milk soon`，时间和来源 app 不变。第二行被删掉，下面写「删掉一条：剩 2 条」。
+页头 `NOTES · 3`，快捷键一行，三条笔记。第一行打开一个文本框，带保存和取消；保存后显示 `buy oat milk soon`、`2 分钟前 · Notes · 已编辑`。删除随后移走第二行：页头变成 `NOTES · 2`，第三行上移补位，划掉的已删除线在列表下面留着原来的文字。开启「减弱动态效果」时，末相就是这个状态。
 
 ### 代码在哪里做
 
@@ -128,6 +133,7 @@
 | 删掉一条后 | 2 | `Delete`，`notes_controller.go:144-163` |
 | 原位编辑的行 | 1 | `noteRow`，`notes_page.go:57-103` |
 | 编辑时保留的字段 | 时间和来源 app | `saveNoteEdit` 复用这条笔记，`notes_controller.go:115-142` |
+| 留下的被删身份 | `call the plumber` | 划掉的线；列表里不再有这一行 |
 
 ### 这一步故意不展开
 

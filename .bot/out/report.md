@@ -12385,3 +12385,19 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **Finding**：修复 **0**、关闭 **0**、新增 **0**。既有 finding 不自行关闭，不重复返工已推后续。
 - **提交与推送**：`[d] Add the appendix on what a note saves`，推 `origin/tutorials`。dev server 已停，无 PPID-1 headless Chrome。
 - **下一单元**：先重读 direction；若无新放开的、无已推修复的 Voxt P0／P1，继续按「下一章」续本书，不重复 Ch.35～43 的已推未审后续。
+
+---
+
+## lane d · 2026-12-08 11:20 · 返工 rework 1–7：Ch.44 `notes` 事实、两条互斥分支、计数、手机字段与动画
+
+- **Fix 1（存下与失败的规则）**：按 pinned `bfa16b7a76` 重写第 3 步：干净识别存笔记、不写历史/不留录音；Final 失败但保住实时文字时，笔记仍存下，且历史开着并录音够长时留一条历史记录和 WAV（`note_test.go:86-128` 固定该例）。补充 `Privacy.KeepHistory` 关着时两样都不留；取消或无文字不存笔记。组件、ARIA、双语 deep、MDX、plan 行与 roster hook 全部收窄，删掉「saved note 永远没有 History/WAV」的绝对说法。
+- **Fix 2（一条会话两条互斥分支）**：第 2 步标成 `RUN 1 · DICTATION` 与 `RUN 2 · NOTE` 两次单独的构造运行，同一句只用于对照；caption、aria、双语 deep 和脚注都写明「one request takes one branch」。
+- **Fix 3（删除后的计数）**：第 4 步页头改为 `NOTES · ${rows.length}`，删除后显示 `NOTES · 2`；`rows` 由当前列表派生，第三行上移补位，不再留索引空位。
+- **Fix 4（手机字段）**：手机第 2 步补 `text · buy oat milk`，与桌面一样显示四个字段；双语 deep 与 aria 同步。
+- **Fix 5（动画机制）**：第 1 步 `NOTE SESSION` 卡和 `note: true` 只在第一下之后出现，第二下显示同一张卡 `stopped` 且圆点消失；第 3 步 `Retry` 放回历史框内，末相把该行更新为「recognised again」，并写明笔记不变；`Retry fixes` 改为 `Retry updates`，脚注说重试可能再失败。
+- **Fix 6（快捷键 deep）**：写明当前冲突同时影响运行时计划：`hotkey.Build` 保留同键同行为的第一个绑定、丢掉后出现的笔记绑定（`hotkey.go:431-461`），`hotkey.Check` 只报告、存下的设置不改写。把笔记开始限定为 Idle；Composing 时 `Route` 虽返回 `Start`，处理器在 `session_hotkeys.go:179-181` 拒绝 Note。
+- **Fix 7（deep/stage 对齐）**：十秒保存超时移到「故意不展开」；`Saved to Notes` 与页面重读移到第 3 步；第 4 步改为「第一行是 `2 min ago · Notes`，另外两条各有自己的时间和 App」。第 4 步减弱动态效果末相保留编辑后的 `buy oat milk soon`、`· edited`、上移后的行，以及划掉的 `deleted · call the plumber`。
+- **复审证据**：新增 `scripts/voxt-notes-matrix.mjs`，对 4 步 × 英中 × 桌面 1440／手机 390 × `?step=N` 直接进入／前一步走入，各采早相与末相，断言同一对象变化。结果 **160 checks、32 sessions、failures=[]**，census **M=4、S=0、F=0、X=0**；证据 `.bot/out/voxt-notes-matrix/report.json`。第 4 步末相即减弱动态效果落的同一状态（`count=2`、`edited=yes`、`deleted=call the plumber`）。
+- **硬门**（临时 `ready:true`，跑完复原）：build **117 页**；`BOOK=voxt ONLY=44 node scripts/transcript.mjs http://localhost:4322/learning-sglang` 4 步无 flag；`ONLY=44 npm run mobile -- http://localhost:4322/learning-sglang` 三宽无断裂；readability **4 步 0 问题**；deep-check ok；zh-check `all clear`；中文 STEP=1..4 手机字号门四次通过；`git diff --check` 通过。
+- **视觉边界**：本模型无图像输入，R1/R3/R5/R6、#4/#5 与真正儿童冷读仍 **unrun**；`ready:false` 保持。dev server 已停，自己起的 headless Chrome 已清。
+- **提交与推送**：`[d] Rework the notes appendix against the review`，推 `origin/tutorials`。
