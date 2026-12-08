@@ -1,0 +1,49 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: voxt
+slug: dictionary-import
+---
+import DictionaryImport from '../../../components/voxt/DictionaryImport.svelte';
+import { voxtNeighbors } from '../../../voxt/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('voxt-dictionary-import');
+
+<DictionaryImport client:load {...voxtNeighbors('dictionary-import')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This appendix follows `Voxt dictionary import`, in `Voxt/docs/dictionary-import.md`, `Voxt/dictionary_cli.go`, `Voxt/dictionary_socket.go`, `Voxt/dictionary_import.go`, `Voxt/internal/dictapi/dictapi.go` and `Voxt/internal/dict/dict.go`. The merge is the same one the Dictionary page uses, drawn in Ch. 8 Steps 5 and 6; this chapter adds the command, the socket and the exit codes.
+
+Step 1 is the point. The executable is the app itself, and Voxt must be running (`docs/dictionary-import.md:7-12`). The command reads the file and asks the running app to merge it (`dictionary_cli.go:30-33,82`). The three terms and the file name are the constructed import example from Ch. 8; the page refresh and the toast are the same as Dictionary → Import… (`dictionary_socket.go:64-83`; `dictionary_import.go:36-79`).
+
+Step 2 is the file reader. The extension picks the format: `.json` is a Voxt 1.x export, `.txt` is text, everything else is CSV (`dictionary_import.go:92-101`; `dict.go:117-124`). CSV has the columns `term`, `aliases`, `note`, `enabled`, named by a header or in that order; the header also accepts `词条`, `别名`, `备注`, `启用` (`docs/dictionary-import.md:16-22`; `dict.go:232-252`). Text is one term per line, `Term = alias, alias`, with `#` or `//` comments (`dict.go:165-188`). Aliases split on commas or semicolons, including the full-width forms (`dict.go:78-90`).
+
+Step 3 is the merge. A spelling not in the dictionary, ignoring case, is added with the file's aliases, note and enabled flag. A spelling already there gains the aliases it lacked, and the file's note only when the entry had none; nothing is removed, renamed or switched off (`docs/dictionary-import.md:24-28`; `dict.go:267-316`). A row without a usable term is skipped and counted (`dict.go:165-175`). Importing the same file again changes nothing, because the second merge finds every term and every alias already present. The counts are the constructed example: added 1, updated 1, skipped 1.
+
+Step 4 is the path. The command opens the file itself, so the app needs no access to the user's folders, and sends the file's base name and bytes to the running app (`dictionary_cli.go:33-37,82`; `docs/dictionary-import.md:53-58`). The socket is `dictionary.sock` in `~/Library/Application Support/VoxtNew`, mode 0600, with no network port (`dictapi.go:20-21`; `historyapi/server.go:98-111`). The app merges on that socket's goroutine with the page's own `importData` and answers only the counts (`dictionary_socket.go:48-61`; `dictionary_import.go:106-126`). A file over 8 MB is refused on both sides (`dictapi.go:26-28,131-134`), more than 10,000 terms is a format error (`dict.go:26-28,189-191`), and one connection is answered at a time (`dictapi.go:62-89`). The log keeps the counts, and on failure only a generic "failed", never the file name, the terms or the error (`dictionary_socket.go:64-83`).
+
+Step 5 is the answer. `--dry-run` counts added and updated and saves nothing (`dictionary_cli.go:48-51`; `dictionary_import.go:106-125`). `--json` prints one object with `added`, `updated`, `skipped` and, only for a dry run, `dry_run` (`dictionary_cli.go:92-98`). The exit codes are 0 done, 2 wrong arguments, 3 Voxt not running, 4 the import stopped or its result could not be written, 5 the file does not exist or cannot be read (`docs/dictionary-import.md:30-38`; `history_cli.go:25-28`; `transcribe_cli.go:28`). Flags may come before or after `FILE` because the command re-parses the remaining arguments (`dictionary_cli.go:53-63`).
+
+Constructed: the terms, the sample file names, the terminal text and the counts. Real: the reader and its columns, the merge rules and limits, the socket, the answer shape and the exit codes. Not drawn: the HTTP page that starts an import, and the dictionary page's own import dialog. Source revision: `sglang-omni origin/main@b287191d2310753e8774aa9a9f9a177bc7bb7aef`. No real app, socket or import was run.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+本章附录跟 `Voxt dictionary import` 走一遍，出处是 `Voxt/docs/dictionary-import.md`、`Voxt/dictionary_cli.go`、`Voxt/dictionary_socket.go`、`Voxt/dictionary_import.go`、`Voxt/internal/dictapi/dictapi.go` 和 `Voxt/internal/dict/dict.go`。合并这一步和词典页的导入是同一段，已在第 8 章第 5、6 步画过；本章补上命令、socket 和退出码。
+
+第 1 步是为什么要它。可执行文件就是 app 本身，Voxt 必须先开着（`docs/dictionary-import.md:7-12`）。命令自己读文件，再请运行中的 app 合并（`dictionary_cli.go:30-33,82`）。三个词和文件名沿用第 8 章的构造例子；词典页刷新和弹出提示也和「导入…」一致（`dictionary_socket.go:64-83`；`dictionary_import.go:36-79`）。
+
+第 2 步是怎么读文件。扩展名选格式：`.json` 是 Voxt 1.x 导出，`.txt` 是文本，其他都按 CSV（`dictionary_import.go:92-101`；`dict.go:117-124`）。CSV 的四列是 `term`、`aliases`、`note`、`enabled`，由表头点名或按这个顺序；表头也认 `词条`、`别名`、`备注`、`启用`（`docs/dictionary-import.md:16-22`；`dict.go:232-252`）。文本一行一个词，`词 = 别名, 别名`，`#` 或 `//` 开头是注释（`dict.go:165-188`）。别名按逗号或分号分开，全角的也算（`dict.go:78-90`）。
+
+第 3 步是合并规则。词典里没有的词（不区分大小写）带着文件里的别名、备注和开关新增。已经有的词补上缺的别名；只有原来没有备注时才填文件里的备注；不删、不改名、不关掉任何词条（`docs/dictionary-import.md:24-28`；`dict.go:267-316`）。没有可用词的整行跳过并计数（`dict.go:165-175`）。同一个文件再导一次什么也不变，因为第二次合并发现每个词和别名都已经在了。台上三个数沿用第 8 章的构造例子：新增 1、更新 1、跳过 1。
+
+第 4 步是怎么送到 app。命令自己打开文件，所以 app 不需要访问你的文件夹，只把文件名和字节送给运行中的 app（`dictionary_cli.go:33-37,82`；`docs/dictionary-import.md:53-58`）。socket 是 `~/Library/Application Support/VoxtNew` 里的 `dictionary.sock`，权限 0600，没有网络端口（`dictapi.go:20-21`；`historyapi/server.go:98-111`）。app 在这条 socket 的 goroutine 上用词典页自己的 `importData` 合并，只回答三个数（`dictionary_socket.go:48-61`；`dictionary_import.go:106-126`）。超过 8 MB 的文件两边都拒绝（`dictapi.go:26-28,131-134`），超过一万个词按格式错误处理（`dict.go:26-28,189-191`），同一时间只回答一个连接（`dictapi.go:62-89`）。日志只留计数，失败时只有一句笼统的「失败」，从不写文件名、词条或错误（`dictionary_socket.go:64-83`）。
+
+第 5 步是回答。`--dry-run` 只数新增和更新，不保存（`dictionary_cli.go:48-51`；`dictionary_import.go:106-125`）。`--json` 打出一个对象，含 `added`、`updated`、`skipped`，只有 dry run 才多 `dry_run`（`dictionary_cli.go:92-98`）。退出码：0 完成、2 参数不对、3 Voxt 没开、4 导入停下或结果写不出去、5 文件不存在或读不到（`docs/dictionary-import.md:30-38`；`history_cli.go:25-28`；`transcribe_cli.go:28`）。参数放在 `FILE` 前后都行，因为命令会继续解析剩下的参数（`dictionary_cli.go:53-63`）。
+
+构造的部分：词条、示例文件名、终端文字和三个计数。真实的部分：读取格式和四列、合并规则与上限、socket、回答的形状和退出码。没有画：发起导入的网页，以及词典页自己的导入对话框。源码版本：`sglang-omni origin/main@b287191d2310753e8774aa9a9f9a177bc7bb7aef`。没有运行真实的 app、socket 或导入。
+
+</details>

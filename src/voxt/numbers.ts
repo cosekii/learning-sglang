@@ -1105,3 +1105,13 @@ export const VOXT_RELEASE_DEMO_VERSION = '2.1.3';
 export const VOXT_RELEASE_DEMO_PREVIOUS = '2.1.2';
 export const VOXT_RELEASE_DEMO_BETA = '2.1.4-beta.20261207.1';
 export const VOXT_RELEASE_DEMO_STUCK = '2.1.1 / 2.1.2';
+
+// Ch. 38, importing dictionary terms from the command line. Public limits:
+// internal/dictapi's MaxBytes (8 << 20) and internal/dict's MaxImportRows
+// (10,000), MaxTermChars and MaxAliases. The term names and counts are the
+// existing constructed import example above (VOXT_DICT_IMPORT_*).
+export const VOXT_DICT_IMPORT_FILE_MAX_MB = 8;
+export const VOXT_DICT_IMPORT_MAX_ROWS = 10_000;
+export const VOXT_DICT_IMPORT_SOCKET = 'dictionary.sock';
+export const VOXT_DICT_IMPORT_MAX_TERM_CHARS = VOXT_DICT_MAX_TERM_CHARS;
+export const VOXT_DICT_IMPORT_MAX_ALIASES = VOXT_DICT_MAX_ALIASES;

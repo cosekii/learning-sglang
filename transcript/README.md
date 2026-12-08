@@ -114,3 +114,4 @@ Read it to check wording and numbers across chapters without opening the compone
 | voxt | 36 | [Muting the speakers while you record](voxt/speaker-mute.md) (draft, pending visual review) | 6 |
 | voxt | 37 | [From a tag to another Mac](voxt/release-pipeline.md) (draft, pending visual review) | 5 |
 | voxt | 37 | [From a tag to another Mac](voxt/release-pipeline.md) (draft, pending visual review) | 7 |
+| voxt | 38 | [A word list from the command line](voxt/dictionary-import.md) | 5 |
