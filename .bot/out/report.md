@@ -63,8 +63,21 @@
 
 ---
 
-## 2026-12-07 14:45 PST · lane k1 · Omni Chapter 1 P2：Ch.19 回指改为 Step 3
+## 2026-12-07 16:20 PST · lane k1 · Omni-73 Chapter 1 Step 24：第二次 stop 在入口直接返回
 
+- **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `0d88f327`，工作树干净。本 fresh clone 没有 direction 所列旧树 dirty；不搬写，也不返工已推 Step 20、已审步或其他待审批次。按 plan 来源矩阵选择 Step 23 双语 deep 已注明「再次调用 stop 不画」的分支，新增独立 **Step 24**，原 Steps 24–36 顺延为 **25–37**。避开 Omni-91～110、其他章和 `.bot/memory/`。覆盖 **1 个来源缺口**，协调 finding 修复／关闭 **0／0**，Omni-73 保持开放。
+- **机制与来源**：第一次 stop 已成功清理并留下 `started = false`。第二次 `stop()` 依次经过调用到达、`if not self.started: return` 判断为 true、立即返回；本次调用的 teardown 和资源关闭都是 0 次，清理后的状态不变。末相保留完整因果链，图上明确 0 只数第二次调用，不抹去第一次清理。来源固定 `sglang-omni@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566` 的 `mp_runner.py:1045-1065`，首次 teardown 的结束状态见同文件 `1067-1116`；没有对应的特定公开测试，未运行模型、GPU 或真实 MPS daemon。
+- **接缝与复核**：Step 23 改为问「现在再调用 stop() 会怎样」，Step 24 回答后再接 Step 25 的请求路线；双语 deep 的 `Next`、MDX、ARIA、出处和所有后续步号同步。general reviewer 首轮 **NO-GO**，指出 Step 25／28 三处旧回指及把取消 stop 的清理误写成 successful stop。逐项修正后，同一 reviewer 复审 **GO、剩余 must-fix 0、内容洞／证据内显示洞 0/0**，R1–R6 **12/12**、原十二项 **24/24**。R1：「第一次停止已经把资源收好了，再停止一次时，程序发现已经收过，就直接返回，不再收第二遍。」该结论只是作者材料，不是协调 verdict；动画 census **M=1、S=0、F=0、X=0**。
+- **最终硬门**：默认 `npm run build` **109 页**；Chapter 1 transcript 连续两次 SHA-256 均为 `373ea9b46db4041f8ecba28e00e5d06ff6456577b30a53b4faa357dede33aaba`，**37 步、0 flags**；Step 24 readability **0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 01` 通过；zh-check **all clear**；英文章级和中文 Step 24 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的无关 Voxt README 变动已还原，只保留 Omni **36→37 步**。未跑全站回归。
+- **动画与呈现矩阵**：`.bot/out/omni73-repeat-stop-audit.mjs` 覆盖英中桌面与中文 390 px × direct／前步入口 × phase 0–2，中文 360／430 px 另覆盖 direct，另有英中 × 1440／360／390／430 px drawer。最终 **16 entries、24 舞台状态＋8 deep 状态、16 次机制转变、`failures=[]`、`negativeControlDetected=true`**，最低可见 SVG 字号 **10.760 CSS px**。逐相检查第二次调用、guard、返回和零清理的顺序、状态不变、色块、ARIA、文字出界／重叠、drawer 焦点与横溢。中文三宽度 controls 最大底边 **827.609 px**，低于 844 px。脚本与 `report.json` 同批留档。
+- **截图与证据边界**：代表图 `.bot/out/omni73-repeat-stop-audit/s24-en-1440-direct-p2.png`、`s24-zh-390-direct-p2.png`、`s24-deep-zh-390.png` 已生成。主线程读取 PNG 返回不支持图像输入，未目检，不声称人类视觉通过；结论来自 pinned 来源、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行上游 Python 测试、真实 SGLang-Omni、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。**下一单元继续 Omni-73 尚无已推未审修复的最老来源缺口，随后 Omni-91～100。**
+- **环境、复看与提交**：原 `node_modules` 是指向协调 checkout 的符号链接，导致 Vite allow-list 拒绝 hydration；只删除当前目录的链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，未改协调 checkout。自起 **4798** dev server 已停止，本轮脚本浏览器均已关闭，`pgrep -P 1` 无 PPID-1 headless Chrome，其他 lane 进程未动。复看前运行 `npx astro dev --background --port 4798`，打开 `http://localhost:4798/learning-sglang/omni/ch/01-config-to-runtime/?step=24`。组件、numbers、双语 deep／MDX、生成 transcript、评分卡、定向审计脚本与报告同批提交 `[k1] Return immediately on a repeated stop`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Chapter 1 Step 24，用同一个 runner 展示成功清理后第二次 `stop()` 在入口判断处直接返回，本次 teardown 和资源关闭均为 0；原 Steps 24–36 顺延。general reviewer 修后 GO，R1–R6 12/12、原十二项 24/24、洞 0/0；build 109 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 24 舞台＋8 deep 状态、16 次机制转变、0 failures，最低 10.760 CSS px。代表图 `.bot/out/omni73-repeat-stop-audit/s24-en-1440-direct-p2.png` 已生成但未目检；Omni-73 不自行关闭。
+
+---
+
+## 2026-12-07 14:45 PST · lane k1 · Omni Chapter 1 P2：Ch.19 回指改为 Step 3
 - **范围与证据**：只改 `src/deep/omni-01-config-to-runtime.en.md:7` 一处。英文原写五份显存份额来自 Ch.19 Step 4；中文同行为 Step 3，第一本书 `transcript/19-sharing-gpus.md` 的 **Step 3 of 6** 也给出 `2 + 2 + 78 + 10 + 2 = 94%`，故英文改为 **Ch.19 Step 3**。未改其他章、组件、数字或 `.bot/memory/`。
 - **检查与提交**：`git diff --check` 通过。提交 `[k1] Correct the memory-share chapter reference` 并推 `origin/tutorials`。下一单元继续 Omni-73 的下一处最老来源缺口。
 

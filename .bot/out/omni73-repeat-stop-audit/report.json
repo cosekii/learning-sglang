@@ -1,0 +1,359 @@
+{
+  "entries": [
+    {
+      "kind": "stage",
+      "label": "en-1440-direct",
+      "states": [
+        {
+          "phase": 0,
+          "failures": [],
+          "minFont": 11.000003467578125,
+          "controlsBottom": 848.40625,
+          "captionY": 708.34375,
+          "svgHeight": 578.703125,
+          "screenshot": "s24-en-1440-direct-p0.png"
+        },
+        {
+          "phase": 1,
+          "failures": [],
+          "minFont": 11.000003467578125,
+          "controlsBottom": 848.40625,
+          "captionY": 708.34375,
+          "svgHeight": 578.703125,
+          "screenshot": "s24-en-1440-direct-p1.png"
+        },
+        {
+          "phase": 2,
+          "failures": [],
+          "minFont": 11.000003467578125,
+          "controlsBottom": 848.40625,
+          "captionY": 708.34375,
+          "svgHeight": 578.703125,
+          "screenshot": "s24-en-1440-direct-p2.png"
+        }
+      ]
+    },
+    {
+      "kind": "stage",
+      "label": "en-1440-previous",
+      "states": [
+        {
+          "phase": 0,
+          "failures": [],
+          "minFont": 11.000003467578125,
+          "controlsBottom": 848.40625,
+          "captionY": 708.34375,
+          "svgHeight": 578.703125,
+          "screenshot": "s24-en-1440-previous-p0.png"
+        },
+        {
+          "phase": 1,
+          "failures": [],
+          "minFont": 11.000003467578125,
+          "controlsBottom": 848.40625,
+          "captionY": 708.34375,
+          "svgHeight": 578.703125,
+          "screenshot": "s24-en-1440-previous-p1.png"
+        },
+        {
+          "phase": 2,
+          "failures": [],
+          "minFont": 11.000003467578125,
+          "controlsBottom": 848.40625,
+          "captionY": 708.34375,
+          "svgHeight": 578.703125,
+          "screenshot": "s24-en-1440-previous-p2.png"
+        }
+      ]
+    },
+    {
+      "kind": "stage",
+      "label": "zh-1440-direct",
+      "states": [
+        {
+          "phase": 0,
+          "failures": [],
+          "minFont": 11.000003467578125,
+          "controlsBottom": 848.40625,
+          "captionY": 708.34375,
+          "svgHeight": 578.703125,
+          "screenshot": "s24-zh-1440-direct-p0.png"
+        },
+        {
+          "phase": 1,
+          "failures": [],
+          "minFont": 11.000003467578125,
+          "controlsBottom": 848.40625,
+          "captionY": 708.34375,
+          "svgHeight": 578.703125,
+          "screenshot": "s24-zh-1440-direct-p1.png"
+        },
+        {
+          "phase": 2,
+          "failures": [],
+          "minFont": 11.000003467578125,
+          "controlsBottom": 848.40625,
+          "captionY": 708.34375,
+          "svgHeight": 578.703125,
+          "screenshot": "s24-zh-1440-direct-p2.png"
+        }
+      ]
+    },
+    {
+      "kind": "stage",
+      "label": "zh-1440-previous",
+      "states": [
+        {
+          "phase": 0,
+          "failures": [],
+          "minFont": 11.000003467578125,
+          "controlsBottom": 848.40625,
+          "captionY": 708.34375,
+          "svgHeight": 578.703125,
+          "screenshot": "s24-zh-1440-previous-p0.png"
+        },
+        {
+          "phase": 1,
+          "failures": [],
+          "minFont": 11.000003467578125,
+          "controlsBottom": 848.40625,
+          "captionY": 708.34375,
+          "svgHeight": 578.703125,
+          "screenshot": "s24-zh-1440-previous-p1.png"
+        },
+        {
+          "phase": 2,
+          "failures": [],
+          "minFont": 11.000003467578125,
+          "controlsBottom": 848.40625,
+          "captionY": 708.34375,
+          "svgHeight": 578.703125,
+          "screenshot": "s24-zh-1440-previous-p2.png"
+        }
+      ]
+    },
+    {
+      "kind": "stage",
+      "label": "zh-390-direct",
+      "states": [
+        {
+          "phase": 0,
+          "failures": [],
+          "minFont": 10.999999885416667,
+          "controlsBottom": 786.203125,
+          "captionY": 594.234375,
+          "svgHeight": 376.96875,
+          "screenshot": "s24-zh-390-direct-p0.png"
+        },
+        {
+          "phase": 1,
+          "failures": [],
+          "minFont": 10.999999885416667,
+          "controlsBottom": 786.203125,
+          "captionY": 594.234375,
+          "svgHeight": 376.96875,
+          "screenshot": "s24-zh-390-direct-p1.png"
+        },
+        {
+          "phase": 2,
+          "failures": [],
+          "minFont": 10.999999885416667,
+          "controlsBottom": 786.203125,
+          "captionY": 594.234375,
+          "svgHeight": 376.96875,
+          "screenshot": "s24-zh-390-direct-p2.png"
+        }
+      ]
+    },
+    {
+      "kind": "stage",
+      "label": "zh-390-previous",
+      "states": [
+        {
+          "phase": 0,
+          "failures": [],
+          "minFont": 10.999999885416667,
+          "controlsBottom": 786.203125,
+          "captionY": 594.234375,
+          "svgHeight": 376.96875,
+          "screenshot": "s24-zh-390-previous-p0.png"
+        },
+        {
+          "phase": 1,
+          "failures": [],
+          "minFont": 10.999999885416667,
+          "controlsBottom": 786.203125,
+          "captionY": 594.234375,
+          "svgHeight": 376.96875,
+          "screenshot": "s24-zh-390-previous-p1.png"
+        },
+        {
+          "phase": 2,
+          "failures": [],
+          "minFont": 10.999999885416667,
+          "controlsBottom": 786.203125,
+          "captionY": 594.234375,
+          "svgHeight": 376.96875,
+          "screenshot": "s24-zh-390-previous-p2.png"
+        }
+      ]
+    },
+    {
+      "kind": "stage",
+      "label": "zh-360-direct",
+      "states": [
+        {
+          "phase": 0,
+          "failures": [],
+          "minFont": 10.760416666666666,
+          "controlsBottom": 786.203125,
+          "captionY": 594.234375,
+          "svgHeight": 352.78125,
+          "screenshot": "s24-zh-360-direct-p0.png"
+        },
+        {
+          "phase": 1,
+          "failures": [],
+          "minFont": 10.760416666666666,
+          "controlsBottom": 786.203125,
+          "captionY": 594.234375,
+          "svgHeight": 352.78125,
+          "screenshot": "s24-zh-360-direct-p1.png"
+        },
+        {
+          "phase": 2,
+          "failures": [],
+          "minFont": 10.760416666666666,
+          "controlsBottom": 786.203125,
+          "captionY": 594.234375,
+          "svgHeight": 352.78125,
+          "screenshot": "s24-zh-360-direct-p2.png"
+        }
+      ]
+    },
+    {
+      "kind": "stage",
+      "label": "zh-430-direct",
+      "states": [
+        {
+          "phase": 0,
+          "failures": [],
+          "minFont": 10.99999390625,
+          "controlsBottom": 827.609375,
+          "captionY": 635.640625,
+          "svgHeight": 419,
+          "screenshot": "s24-zh-430-direct-p0.png"
+        },
+        {
+          "phase": 1,
+          "failures": [],
+          "minFont": 10.99999390625,
+          "controlsBottom": 827.609375,
+          "captionY": 635.640625,
+          "svgHeight": 419,
+          "screenshot": "s24-zh-430-direct-p1.png"
+        },
+        {
+          "phase": 2,
+          "failures": [],
+          "minFont": 10.99999390625,
+          "controlsBottom": 827.609375,
+          "captionY": 635.640625,
+          "svgHeight": 419,
+          "screenshot": "s24-zh-430-direct-p2.png"
+        }
+      ]
+    },
+    {
+      "kind": "deep",
+      "label": "deep-en-1440",
+      "failures": [],
+      "ariaExpanded": "true",
+      "focus": "BUTTON",
+      "bodyOverflow": 0,
+      "focusReturned": true,
+      "screenshot": "s24-deep-en-1440.png"
+    },
+    {
+      "kind": "deep",
+      "label": "deep-en-360",
+      "failures": [],
+      "ariaExpanded": "true",
+      "focus": "BUTTON",
+      "bodyOverflow": 0,
+      "focusReturned": true,
+      "screenshot": "s24-deep-en-360.png"
+    },
+    {
+      "kind": "deep",
+      "label": "deep-en-390",
+      "failures": [],
+      "ariaExpanded": "true",
+      "focus": "BUTTON",
+      "bodyOverflow": 0,
+      "focusReturned": true,
+      "screenshot": "s24-deep-en-390.png"
+    },
+    {
+      "kind": "deep",
+      "label": "deep-en-430",
+      "failures": [],
+      "ariaExpanded": "true",
+      "focus": "BUTTON",
+      "bodyOverflow": 0,
+      "focusReturned": true,
+      "screenshot": "s24-deep-en-430.png"
+    },
+    {
+      "kind": "deep",
+      "label": "deep-zh-1440",
+      "failures": [],
+      "ariaExpanded": "true",
+      "focus": "BUTTON",
+      "bodyOverflow": 0,
+      "focusReturned": true,
+      "screenshot": "s24-deep-zh-1440.png"
+    },
+    {
+      "kind": "deep",
+      "label": "deep-zh-360",
+      "failures": [],
+      "ariaExpanded": "true",
+      "focus": "BUTTON",
+      "bodyOverflow": 0,
+      "focusReturned": true,
+      "screenshot": "s24-deep-zh-360.png"
+    },
+    {
+      "kind": "deep",
+      "label": "deep-zh-390",
+      "failures": [],
+      "ariaExpanded": "true",
+      "focus": "BUTTON",
+      "bodyOverflow": 0,
+      "focusReturned": true,
+      "screenshot": "s24-deep-zh-390.png"
+    },
+    {
+      "kind": "deep",
+      "label": "deep-zh-430",
+      "failures": [],
+      "ariaExpanded": "true",
+      "focus": "BUTTON",
+      "bodyOverflow": 0,
+      "focusReturned": true,
+      "screenshot": "s24-deep-zh-430.png"
+    }
+  ],
+  "stageStates": 24,
+  "deepStates": 8,
+  "transitions": 16,
+  "mechanismCensus": {
+    "M": 1,
+    "S": 0,
+    "F": 0,
+    "X": 0
+  },
+  "negativeControlDetected": true,
+  "failures": []
+}

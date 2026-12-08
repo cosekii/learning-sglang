@@ -616,6 +616,9 @@ export const MPS_NORMAL_STOP_FINAL_LEASE_COUNT = 0;
 export const MPS_NORMAL_STOP_CANCEL_ERROR = 'CancelledError';
 export const MPS_NORMAL_STOP_EVENT_KEYS = ['started', 'shutdown', 'interrupt', 'mps', 'completion', 'coordinator', 'resources'] as const;
 export const MPS_NORMAL_STOP_EVENT_COUNT = MPS_NORMAL_STOP_EVENT_KEYS.length;
+
+export const MPS_REPEAT_STOP_TEARDOWN_CALL_COUNT = 0;
+export const MPS_REPEAT_STOP_RESOURCE_CLOSE_COUNT = 0;
 // Public startup-supervision test: gen@r0 becomes ready, then dies or reports failure while gen@r1 starts.
 export const READY_GROUP_STARTUP_GROUPS = ['gen@r0', 'gen@r1'] as const;
 export const READY_GROUP_STARTUP_GROUP_COUNT = READY_GROUP_STARTUP_GROUPS.length;

@@ -84,3 +84,11 @@
 - **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **109 页**；transcript 连续两次 SHA-256 均为 `2e15bb755347e4649e70f7225aab589a5fc9da2b7b321791e3f6260377a2cb85`，**36 步、0 flags**；Step 20 readability **0 机械问题**；`deep-check 01`、zh-check、英文章级与中文 Step 20 的 360／390／430 px mobile、`git diff --check` 全过。
 - **矩阵**：`.bot/out/omni73-retire-failure-audit/report.json` 覆盖 **18 entries、50 舞台状态＋8 deep 状态、40 次机制转变**，全部 `failures=[]`，最低可见 SVG 字号 **10.760 CSS px**，负控可检出。英中桌面与中文 360／390／430 px 均覆盖 direct／前步入口，drawer 覆盖英中 × 1440／360／390／430 px；三宽度手机 controls 均在 844 px 首屏内。
 - **证据边界**：分支来自 `sglang-omni@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566` 的 `mp_runner.py:1120-1155,1157-1178`，没有对应的特定公开测试。代表图位于 `.bot/out/omni73-retire-failure-audit/`，主线程和 general reviewer 均无 PNG 图像输入，不声称人类视觉通过；未运行真实模型、GPU、真实 MPS daemon、上游 Python 测试、辅助技术、实际儿童冷读或主人最终视觉验收。
+
+## 新 Step 24：第二次 stop 在入口直接返回（2026-12-07，lane k1）
+
+- **范围**：本步补上 Step 23 双语 deep 已注明但未上演的再次调用分支。第一次 stop 已完成清理并留下 `started = false`；第二次 `stop()` 在 `if not self.started: return` 处直接返回，本次调用的 teardown 和资源关闭均为 0 次，清理后的状态不变。原 Steps 24–36 顺延为 25–37。只覆盖 1 个来源缺口，Omni-73 不自行关闭。
+- **独立冷读**：general reviewer 首轮 **NO-GO**，指出三处旧步号和把取消 stop 的清理误写成 successful stop。修正 Step 25／28 回指及 successful cleanup 措辞后，复审 **GO、剩余 must-fix 0、内容洞／证据内显示洞 0/0**。作者参考值为 R1–R6 **12/12**、原十二项 **24/24**；这不是协调 verdict，也没有图像输入支持。R1：「第一次停止已经把资源收好了，再停止一次时，程序发现已经收过，就直接返回，不再收第二遍。」动画 census **M=1、S=0、F=0、X=0**。
+- **硬门**：`npm run build -- --config .bot/out/astro-k1.mjs` **109 页**；transcript 连续两次 SHA-256 均为 `373ea9b46db4041f8ecba28e00e5d06ff6456577b30a53b4faa357dede33aaba`，**37 步、0 flags**；Step 24 readability **0 机械问题**；`deep-check 01`、zh-check、英文章级与中文 Step 24 的 360／390／430 px mobile、`git diff --check` 全过。
+- **矩阵**：`.bot/out/omni73-repeat-stop-audit/report.json` 覆盖 **16 entries、24 舞台状态＋8 deep 状态、16 次机制转变**，全部 `failures=[]`，`negativeControlDetected=true`，最低可见 SVG 字号 **10.760 CSS px**。英中桌面与中文 390 px 均覆盖 direct／前步入口，中文 360／430 px 另覆盖 direct；drawer 覆盖英中 × 1440／360／390／430 px。中文三宽度 controls 最大底边 **827.609 px**，低于 844 px。
+- **证据边界**：实现来自 `sglang-omni@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566` 的 `mp_runner.py:1045-1065`，首次 teardown 的结束状态见同文件 `1067-1116`；没有对应的特定公开测试。代表图位于 `.bot/out/omni73-repeat-stop-audit/`，主线程和 general reviewer 均无 PNG 图像输入，不声称人类视觉通过；未运行真实模型、GPU、真实 MPS daemon、上游 Python 测试、辅助技术、实际儿童冷读或主人最终视觉验收。
