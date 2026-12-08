@@ -71,3 +71,41 @@ The constructed bars use fixed per-request durations. They do not claim that rea
 ### Next
 
 Closed-loop timing depends on completions. The next step replaces that rule with absolute trace times, so later requests do not wait for earlier ones to finish.
+
+## Step 3 · The clock sends the next request
+
+> **In one line:** Trace mode starts requests at 0, 500, 1,000 and 1,500 ms, whether or not earlier requests have finished.
+
+### On the stage
+
+- The orange planned card lists `trace = [0, 500, 1000, 1500] ms` and `slowdown = 1`. All targets refer to one replay start.
+- A starts at 0 ms and finishes at 300 ms. B starts at 500 ms and finishes at 1,100 ms because B takes 600 ms.
+- C starts at 1,000 ms while B is still active, then finishes at 1,300 ms. D starts at 1,500 ms and finishes at 1,800 ms.
+- The active counts are $0\to1\to1\to2\to1$ as each start appears. Dashed vertical marks retain the planned targets; solid orange bars show actual work.
+
+### Formula
+
+$$t_{\mathrm{target},i}=t_{\mathrm{replay\ start}}+(t_{\mathrm{trace},i}-t_{\mathrm{trace},0})\times s$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $t_{\mathrm{target},i}$ | The planned start time of request $i$ | The orange planned card |
+| $t_{\mathrm{replay\ start}}$ | The shared clock origin for this replay | The trace implementation |
+| $t_{\mathrm{trace},i}-t_{\mathrm{trace},0}$ | Request $i$’s offset from the first trace record | 0, 500, 1,000 and 1,500 ms here |
+| $s$ | The slowdown factor, 1 in this example | The planned card |
+
+### The numbers on the stage
+
+- The four target offsets are $0,500,1000,1500\ \mathrm{ms}$ because $s=1$.
+- Completion adds the same durations as Step 1: A $0+300=300$, B $500+600=1100$, C $1000+300=1300$, D $1500+300=1800\ \mathrm{ms}$.
+- C’s start at 1,000 ms precedes B’s completion at 1,100 ms, so two requests are active in that phase.
+
+### Implementation boundary
+
+Pinned `serving.py:1097-1119` sorts trace records and computes absolute target times from one replay start. If a target is already late, the generator yields without sleeping; it does not add that lateness to later targets. `serving.py:1603-1643` creates the request tasks and gathers them later.
+
+This step does not use `--request-rate`. That separate path samples exponential intervals after each yield rather than replaying these exact timestamps.
+
+### Next
+
+The planned targets are fixed, but a busy client can still start a request late. The next step records planned time, actual start and their difference.

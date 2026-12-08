@@ -48,6 +48,22 @@
       L(`B and C finish at ${BENCH_CLOSED_END_MS[1]} ms; D starts.`, `B、C 在 ${BENCH_CLOSED_END_MS[1]} ms 完成；D 启动。`),
       L(`D finishes at ${BENCH_CLOSED_END_MS[3]} ms; no request is left.`, `D 在 ${BENCH_CLOSED_END_MS[3]} ms 完成；没有请求剩余。`),
     ],
+  }, {
+    caption: `Trace mode sends at ${BENCH_TRACE_PLANNED_MS.join(', ')} ms, regardless of completions.`,
+    captionZh: `trace 在 ${BENCH_TRACE_PLANNED_MS.join('、')} ms 发送，不看请求是否完成。`,
+    title: 'The clock sends the next request', titleZh: '时钟决定下一个请求何时发送',
+    mobileTitle: 'Four clock-driven starts', mobileTitleZh: '四次由时钟驱动的发送',
+    subtitle: L('absolute targets from one replay start · slowdown = 1', '从同一回放起点计算绝对目标 · slowdown = 1'),
+    footnote: L('absolute trace timestamps · not request-rate intervals', '绝对 trace 时刻 · 不是 request-rate 间隔'),
+    note: L('Later starts do not wait for earlier completions.', '后面的启动不等前面的完成。'),
+    desktopH: 600, phoneH: 680,
+    actions: [
+      L('The trace fixes all four targets before the run.', '运行前，trace 已写好四个目标时刻。'),
+      L('At 0 ms, A starts without waiting for a completion.', '0 ms 时 A 启动，不需要等待完成事件。'),
+      L(`At ${BENCH_TRACE_PLANNED_MS[1]} ms, B starts after A finished at ${BENCH_TRACE_ON_TIME_END_MS[0]}.`, `${BENCH_TRACE_PLANNED_MS[1]} ms 时 B 启动，A 已在 ${BENCH_TRACE_ON_TIME_END_MS[0]} ms 完成。`),
+      L(`At ${BENCH_TRACE_PLANNED_MS[2]} ms, C starts while B is still running.`, `${BENCH_TRACE_PLANNED_MS[2]} ms 时 C 启动，B 仍在运行。`),
+      L(`D starts at ${BENCH_TRACE_PLANNED_MS[3]} ms; the trace ends at ${TRACE_TOTAL_MS} ms.`, `D 在 ${BENCH_TRACE_PLANNED_MS[3]} ms 启动；trace 在 ${TRACE_TOTAL_MS} ms 完成。`),
+    ],
   }];
 
   let step = $state(0);
@@ -115,6 +131,8 @@
   }));
   const completedCounts = [0, 1, 3, 4];
   const inFlightCounts = [2, 2, 1, 0];
+  const openVisible = $derived(BENCH_REQUEST_IDS.map((_, i) => phase >= i + 1));
+  const openActiveCounts = [0, 1, 1, 2, 1];
 </script>
 
 <figure class="viz" data-animation-step={animationStep} data-animation-phase={animationPhase} data-animation-final-phase={animationFinalPhase}>
@@ -177,6 +195,32 @@
           </g>
         {/each}
         {#if phase >= 2}<text x={W / 2} y="515" text-anchor="middle" class="total">{t(`D starts at ${BENCH_CLOSED_START_MS[3]} ms · all done at ${BENCH_CLOSED_DURATION_MS} ms`, `D 在 ${BENCH_CLOSED_START_MS[3]} ms 启动 · 全部在 ${BENCH_CLOSED_DURATION_MS} ms 完成`)}</text>{/if}
+      {:else if step === 2}
+        <text x={W - 24} y="104" text-anchor="end" class="mono">{t(`active ${openActiveCounts[phase]}`, `在途 ${openActiveCounts[phase]}`)}</text>
+        <rect x="20" y="112" width={W - 40} height="100" rx="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x="34" y="137" class="boxtitle">{t('PLANNED ARRIVALS', '计划到达时刻')}</text>
+        <text x="34" y="163" class="mono">trace = [{BENCH_TRACE_PLANNED_MS.join(', ')}] ms</text>
+        <text x="34" y="190" class="small">{t('target = replay start + trace time × 1', '目标时刻 = 回放起点 + trace 时刻 × 1')}</text>
+        <rect x="20" y="230" width={W - 40} height="300" rx="12" fill="var(--panel)" stroke="var(--line)" />
+        <text x="34" y="255" class="boxtitle">{t('ACTUAL STARTS ON THE TRACE', '按 trace 实际启动')}</text>
+        {#if phase >= 4}<text x={W - 34} y="255" text-anchor="end" class="total">{TRACE_TOTAL_MS} ms</text>{/if}
+        {#each BENCH_REQUEST_IDS as id, i}
+          {@const y = 280 + i * 48}
+          {@const startX = closedX0 + BENCH_TRACE_PLANNED_MS[i] / BENCH_SHARED_TIME_AXIS_MS * closedTimelineW}
+          {@const width = BENCH_SERVICE_MS[i] / BENCH_SHARED_TIME_AXIS_MS * closedTimelineW}
+          <text x="28" y={y + 17} class="mono">{id}</text>
+          <rect x={closedX0} y={y} width={closedTimelineW} height="24" rx="5" fill="var(--bg)" stroke="var(--line)" />
+          <line x1={startX} y1={y - 5} x2={startX} y2={y + 29} stroke="var(--gen)" stroke-dasharray="3 3" />
+          {#if openVisible[i]}
+            <rect data-trace-request={id} x={startX} y={y} width={width} height="24" rx="5" fill="var(--gen)" in:fly={{ y: 8, duration: 350 }} />
+            <text x={startX + width / 2} y={y + 17} text-anchor="middle" class="barlabel">{id}</text>
+          {/if}
+        {/each}
+        <line x1={closedX0} y1="480" x2={closedX0 + closedTimelineW} y2="480" stroke="var(--line)" />
+        {#each [0, 500, 1000, 1500, 2000] as tick}
+          <text x={closedX0 + tick / BENCH_SHARED_TIME_AXIS_MS * closedTimelineW} y="500" text-anchor="middle" class="tag">{tick.toLocaleString()}</text>
+        {/each}
+        {#if phase >= 4}<text x={W / 2} y="525" text-anchor="middle" class="total">{t(`done = ${BENCH_TRACE_ON_TIME_END_MS.join(', ')} ms`, `完成 = ${BENCH_TRACE_ON_TIME_END_MS.join('、')} ms`)}</text>{/if}
       {/if}
       <text x={W / 2} y={H - 34} text-anchor="middle" class="note">{t(cur.note.en, cur.note.zh)}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">SGLang {BENCH_SGLANG_COMMIT.slice(0, 7)} · {t(cur.footnote.en, cur.footnote.zh)}</text>
@@ -191,10 +235,10 @@
   .label, .small { font-size: 13px; fill: var(--fg); }
   .action { font-size: 14px; font-weight: 650; fill: var(--fg); }
   .boxtitle { font-size: 12px; font-weight: 650; fill: var(--fg); }
-  .mono { font-family: var(--mono); font-size: 11px; fill: var(--fg); }
+  .mono { font-family: var(--mono); font-size: 12px; fill: var(--fg); }
   .tag { font-size: 12px; }
   .total { font-size: 13px; font-weight: 700; fill: var(--fg); }
-  .barlabel { font-size: 12px; font-weight: 700; fill: var(--bg); }
+  .barlabel { font-size: 13px; font-weight: 700; fill: var(--bg); }
   .note { font-size: 13px; fill: var(--fg); }
   @media (min-width: 601px) {
     .footnote { font-size: 12px; }

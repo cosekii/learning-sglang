@@ -17,6 +17,8 @@ Step 1 uses a constructed four-request workload. A, C and D take 300 ms; B takes
 
 Step 2 follows `python/sglang/benchmark/serving.py:1441-1452,1603-1643` at the same commit. `asyncio.Semaphore(2)` admits A and B. The wrapped request holds its slot until the awaited request returns or raises. C starts after A's constructed 300 ms completion; D starts after B and C finish at 600 ms. The task list and `asyncio.gather` retain input order; completion time, not list order, releases each slot.
 
+Step 3 follows `python/sglang/benchmark/serving.py:1097-1119,1603-1643,2495-2499`. `--use-trace-timestamps` sorts the records and computes each target from one replay start. The constructed timestamps are 0, 500, 1,000 and 1,500 ms with slowdown factor 1. A target in the past yields immediately instead of shifting later targets. The request tasks still run concurrently. This is the absolute trace path, not `--request-rate`'s exponential inter-arrival sampling.
+
 The implementation references are pinned to `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`, `python/sglang/benchmark/serving.py`. This chapter does not compare server speed across unlike client rules.
 
 </details>
@@ -27,6 +29,8 @@ The implementation references are pinned to `sgl-project/sglang@09cd93015a328781
 第 1 步使用四个请求的构造负载。A、C、D 各用 300 ms，B 在两种客户端运行中都用 600 ms。closed-loop 的并发名额为 2，启动时刻是 0、0、300、600 ms，因此四个请求在 900 ms 完成。trace 的启动时刻是 0、500、1,000、1,500 ms，因此完成时刻是 300、1,100、1,300、1,800 ms。这些数字用来解释客户端规则，不是本机实测。zero-to-sglang 第 1 部分第 5 章 §4.2 区分用 `--max-concurrency` 固定并发与固定请求速率。`Awesome-ML-SYS-Tutorial/sglang/sglang-omni/batch-en.md:166-209` 记录了一个公开实验中完成驱动补发怎样改变后续请求的到达。
 
 第 2 步依据同一提交的 `python/sglang/benchmark/serving.py:1441-1452,1603-1643`。`asyncio.Semaphore(2)` 先接纳 A、B。被包装的请求一直持有名额，直到 awaited 请求返回或抛错。A 在构造的 300 ms 完成后 C 启动；B、C 在 600 ms 完成后 D 启动。任务列表与 `asyncio.gather` 保持输入顺序，但释放名额的是完成事件，不是列表顺序。
+
+第 3 步依据 `python/sglang/benchmark/serving.py:1097-1119,1603-1643,2495-2499`。`--use-trace-timestamps` 先排序记录，再从同一个回放起点计算每个目标时刻。构造时间戳为 0、500、1,000、1,500 ms，slowdown factor 为 1。目标时刻已过就立即产出请求，不把延迟累计到后续目标。请求任务仍并发执行。这条路径使用绝对 trace 时刻，不是 `--request-rate` 的指数到达间隔。
 
 实现出处固定为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `python/sglang/benchmark/serving.py`。本章不把不同客户端规则得到的结果直接归因于服务器速度。
 
