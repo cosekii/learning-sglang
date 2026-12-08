@@ -11864,3 +11864,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **证据与视觉边界**：自写临时相位探针（用 `scripts/lib/browser.mjs`）在桌面与 390 px 手机逐相读 `data-animation-phase`，phase 6／7／8／9 的 SVG 文本重叠 **0**、越右边界 **0**；截图 `.bot/out/voxt19-exits/s1-copy.png`、`s1-insert.png`、`s1-final.png`、`s1-zh-final.png`。本模型**无图像输入、未目检 PNG**：R6／#4／#5 与内容／显示洞计数记 **unrun**，交有图像能力的复审或主人查看。本地地址 `http://localhost:4322/learning-sglang/voxt/ch/answer-cards-and-sessions/?step=1`（收尾已关 server，复看 `npx astro dev --background`）。
 - **提交**：`src/components/voxt/AnswerCardsSessions.svelte`、双语 deep 与本报告。transcript 无 diff（改动只在中间相位），`transcript/README.md` 的 roster 噪声已还原。origin 上 rebase 到 `3dc5ce68` 后为 `97f63858`；本报告段随后单独补一条记录提交。
 - **接下来**：继续按 direction 取最老且无已推／未提交修复的开放 Voxt P0／P1；若仍全部带已推未审修复，则推进 Voxt-13 Ch.19 余下出口（try again／follow-up／close）或 Ch.20 export，避开 Ch.3 Step 2、Ch.4、Ch.10 Step 1／9／10、Ch.11、Ch.12 Step 3、Ch.19 Step 2、Ch.29、Ch.33、Ch.35～42 的未审后续。Voxt-99 等旧项保持开放。
+
+## lane d · 2026-12-08 06:22 · Voxt-13（Ch.19 Step 1）复审整改：终相因果链、复制勾真实 2 秒、六组机制矩阵
+
+- **整改复审三条 must-fix**（对 `97f63858`／`1d2ed9e8`）：
+  1. **终相保住因果链**：phase 9 的卡汇总行不再回落到 `result (or why) · input · turns`，而是保留一行链 `copy ✓ 2 s → insert hides card → paste unconfirmed → back`（桌面）／`复制 ✓ 2 秒 → 插入时卡先藏 → 没确认 → 回来`（手机走短版 `复制 ✓ 2 秒 → 藏起 → 没确认 → 回来`）。`transcript/voxt/answer-cards-and-sessions.md` 已重新生成并含该链（本次 transcript 有 diff，是终相变化，不是只改中间相）。
+  2. **复制勾按真实 2 秒**：把相位的统一 900 ms 改成按相计时，phase 6 停留 `VOXT_CARD_COPY_MARK_S × 1000 = 2000 ms` 才进 phase 7，循环总时长 `nextLap` 也把这段 hold 计入。实测 6 组 1914–2032 ms。
+  3. **补六组机制矩阵**：新增 `scripts/voxt-ch19-step1-audit.mjs`，跑英文桌面、中文桌面、中文 390 px，各走 direct（`?step=1`）与 prev（`?step=2`→ArrowLeft）两条入口，每种存 copy／insert／final 三张，断言终相含上链、复制停留 ≥1800 ms、三态无文字越界／重叠——**84/84 assertions、failures 0**。截图 `.bot/out/voxt-ch19-step1/`（18 张）。
+- **视觉边界（未完成项）**：本模型**无图像输入**，R6／#4／#5 与内容／显示洞计数仍是 **unrun**；按复主要求，矩阵截图已备好但需有图像能力的复审实读，**本单元在目检完成前保持未完成**，不声称 12/12。
+- **硬门**：`npm run build` **114 页**；`BOOK=voxt ONLY=19 npm run transcript` 无 flag 且终相含链；`BOOK=voxt ONLY=19 npm run mobile` 与 `ONLY=19 STEP=1 LANG=zh` 均 **360／390／430 无 layout breaks**；`readability` **6 步 0 问题**；`deep-check 19` ok；`zh-check 19` all clear；`git diff --check` 通过。
+- **提交**：`src/components/voxt/AnswerCardsSessions.svelte`、`transcript/voxt/answer-cards-and-sessions.md`、`scripts/voxt-ch19-step1-audit.mjs` 与本报告一并提交。
+- **接下来**：把本单元交给有图像能力的复审做 R6／#4／#5 实际冷读；通过后再推进 Voxt-13 Ch.19 余下出口（try again／follow-up／close）或 Ch.20 export，避开已列出的未审后续。
