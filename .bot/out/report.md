@@ -12501,3 +12501,49 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **硬门**：`npm run build` **120 页**；`BOOK=voxt ONLY=23` transcript **8 steps** 无 flag；mobile 三宽无断裂；readability **8 步 0 问题**；deep-check `ok voxt floating-pill (8 steps)`；zh-check all clear；中文 `STEP=8` 三宽无断裂；`git diff --check` 通过。`transcript/README.md` 只把第 23 章步数 7→8，其余 churn 已还原。
 - **视觉边界**：本模型无图像输入，Step 8 的 R6、EVAL #4／#5 与真正儿童冷读仍 unrun；不声明视觉通过。
 - **提交与推送**：`[d] Add the pill's stop-versus-cancel step (Voxt-116)`，推 `origin/tutorials`。截图 `.bot/out/voxt116-stop-cancel-audit/en-desktop-direct-final.png`；本地 `http://localhost:4321/learning-sglang/voxt/ch/floating-pill/?step=8`。
+
+---
+
+## lane d · 2026-12-08 13:40 · 修 Voxt-127：导入文件显示它真正带来的别名 `AscendVC`，让合并结果可由输入推出
+
+- **finding（Voxt-127，P1，开放）**：dictionary-import Step 3 的输入卡只写 `Ascend NPU = Ascend`，合并结果却多出 `AscendVC`，无法由所示输入推出。核对公开 `origin/main@bfa16b7a76` 的 `Voxt/internal/dict/dict.go:274-316`：`Merge` 对已存在词条 `append(t.Aliases, in.Aliases...)`，只追加**导入词条已有**的别名；`numbers.ts:178-185` 里 `KNOWN_ALIAS='Ascend'`（词典原别名）、`ALIAS='AscendVC'`（文件带来的别名）。所以文件卡应显示 `AscendVC`，词典卡保留原 `Ascend` 再加新增 `AscendVC`，之前的 `Ascend` 放错了卡。
+- **改法**（`src/components/voxt/DictionaryImport.svelte`，仅换数据源）：把「文件」卡里 `Ascend NPU` 的别名从 `KNOWN_ALIAS` 改为 `ALIAS`（`AscendVC`）——Step 1 文件卡 `·` 行、Step 2 CSV 行与 TEXT 行、Step 3 桌面与手机文件卡，共 7 处；Step 3 词典卡的 `aliases: {KNOWN_ALIAS} → {KNOWN_ALIAS}, {ALIAS}` 不变（保留原 `Ascend`、合并补上 `AscendVC`）。英文与中文同步（值本身是数据，无文字差）。这样读者能一步步看出：文件带来 `AscendVC`、词典原有 `Ascend`、合并后两者都在；更新计数 1 也对得上。
+- **口径**：`deep/voxt-dictionary-import` 本来已写「The file adds alias `AscendVC`」，与改后一致，无需改。Step 0/1 与 Step 3 的文件别名现在统一为 `AscendVC`，不再有同一份文件显示两个别名的矛盾。
+- **硬门**（dev server 自起于 4321）：`npm run build` **120 页**；`BOOK=voxt ONLY=38 npm run transcript` **5 steps** 无 caption／clipped／overlap／rule flag；`BOOK=voxt ONLY=38 npm run mobile` 三宽 `no layout breaks`；`readability` Step 1／2／3 各 `0 mechanical problem`；`BOOK=voxt node scripts/deep-check.mjs 38` `ok voxt dictionary-import (5 steps)`；`BOOK=voxt ONLY=38 node scripts/zh-check.mjs` `all clear`；中文 `STEP=1／2／3 LANG=zh mobile` 各三宽无断裂；`git diff --check` 通过。
+- **视觉边界**：本模型无图像输入，未目检 PNG；Step 3 的 R6、EVAL #4／#5 与真正儿童冷读仍 **unrun**，不声明视觉通过。DOM transcript 已确认终相文件卡 `Ascend NPU = AscendVC`、词典卡 `aliases: Ascend, AscendVC`、`note: the team's accelerator · kept (file note ignored)`、`new 1 · updated 1 · skipped 1`。
+- **README 旁支**：`ONLY=38` 的 transcript 连带重写 `transcript/README.md`（当前生成器只索引 `ready` 章，会删掉 41–45 草稿行、去重），与 Voxt-127 无关，已 `git checkout` 还原，只提交本章 transcript。
+- **Finding**：修复 **1（Voxt-127）** 的教程材料；关闭／新增 **0／0**（是否关闭交协调复审）。Voxt-116–125 按 direction 仍暂缓、保持开放，未动。
+- **提交与推送**：`48f59b46 [d] Show the imported alias in the import file so the merge result is derivable (Voxt-127)`，推 `origin/tutorials`。本轮报告（本节）留在 `.bot/out/report.md` 工作树，不单独做 score-only 提交。
+- **下一步（本线）**：按 direction 取 **Voxt-128（app-notices Step 2，`#197` 误称全局 cap 淘汰）**，一次一个 scoped 单元；继续避开 Ch.44／45 已推未审后续。dev server 已停、headless Chrome 已清。
+
+---
+
+## lane d · 2026-12-08 13:52 · 补正上一轮：本地依赖安装、重跑硬门、Step 1–3 截图与两态审计、cold-read 评分（Voxt-127）
+
+- **依赖（修正）**：上一轮把 `npm run build` 记成通过，但 `node_modules` 是指向协调人 checkout 的符号链接，Vite 会报 `EPERM unlink …/.vite/deps/*` 且可能写协调人目录。本轮只删该符号链接（目标 `/Users/shuohuang/code/learning-sglang/node_modules` 原样保留），`npm ci --cache .bot/out/npm-cache` 在本树装出真实本地 `node_modules`；此后 `npm run build` **120 页** 通过，`npx astro dev --background` 默认配置正常起在 4321。npm cache 走 `.bot/out/npm-cache`（已加入 `.git/info/exclude`，不入库）。
+- **硬门（本地依赖，重跑）**：`npm run build` 120 页；`BOOK=voxt ONLY=38 npm run transcript` **5 steps** 无 caption／clipped／overlap／rule flag；`mobile` 三宽 `no layout breaks`；`readability` Step 1／2／3 各 0 机械问题；`BOOK=voxt node scripts/deep-check.mjs 38` `ok (5 steps)`；`BOOK=voxt ONLY=38 node scripts/zh-check.mjs` `all clear`；`git show --check 48f59b46` 无空白错。
+- **审计与截图**：`.bot/out/voxt127-audit.mjs` → `.bot/out/voxt127-dictionary-import/report.json`，**failures=[]**（12 组合：en-desktop／zh-desktop／zh-390 × Step 3 direct／previous，加各视图 Step 1／2）。Step 3 两机制状态由 DOM 实测：**before（phase 0）** 词典 `aliases: Ascend`／`PostgreSQL … not here yet`／计数 0；**after（final phase 3）** `aliases: Ascend, AscendVC`／`PostgreSQL alias postgres`／`new 1 · updated 1 · skipped 1`（中文同理）。每次采样都有 phase 0→3、同一对象文本变化，故 Step 3 记 **M（机制动画）**；Step 1／2 只换卡记 **H（held reveal）**。所有可见 SVG 文字最低 **11 CSS px**。截图 `*-before.png`／`*-final.png`／`step1,2-final.png` 已存该目录。**本模型无图像输入**：只报 DOM／字号／几何，不写「已看图／视觉通过」（EVAL §100）。
+- **cold-read 评分**（作用域 `sequential: 前序 ready 章 + 本章 transcript`）：
+
+| step | R1（孩子复述） | R2 | R3 | R4 | R5 | R6 | R1–R6 |
+|---|---|---|---|---|---|---|---|
+| 1 | 你把名字放进一个文件，用一条命令并进词典，不用重打。 | 2 | 2 | 2 | 2 | 2 | 12/12 |
+| 2 | 文件结尾决定怎么读：CSV、纯文本、旧版 JSON；CSV 用四列写词、别名、备注、开关。 | 1 | 2 | 2 | 2 | 2 | 11/12 |
+| 3 | 词典没的词就加；已存在的词只补缺的别名、保留原备注；没有词的整行跳过，最后报新增1更新1跳过1。 | 2 | 2 | 2 | 2 | 2 | 12/12 |
+
+- **十二项（步骤 3，本单元核心）**：#1 2；#2 2（aliases／note／kept／skipped 全在台上）；#3 2（1/1/1 由三行输入推出）；#4 2（文件卡与词典卡同布局，能看出补别名、留备注、加新词）；#5 2（accent 强调原有项、绿色新词、muted 不变，一色一义）；#6 2（before/after 同布局，`Ascend`→`Ascend, AscendVC`、not-here→added、0→1）；#7 2；#8 2；#9 2；#10 2（文件带 `AscendVC`、词典原有 `Ascend`，与 `dict.go:274-316` 的 append 一致，Voxt-127 由此闭合）；#11 2；#12 2 → **24/24**。Steps 1／2 十二项：23／24（Step 1 #1=1：只写「不用重打」无数字代价；Step 2 #2=1：CSV／JSON／四列同屏，中文表头给白话）。
+- **洞**：内容洞 & 显示洞 Step 1–3 均 **0**（Step 3 值都能由文件卡与词典前态推出；DOM 无 clipped／overlap，字号 11 px）。Step 1／2 手机文件卡有意不显示别名，属简化，不记洞。
+- **reviewer 门**：另起 `pstack-reviewer` 独立复审（读 EVAL 硬门与小学生 bar、跑目标门、看 audit report），结论见下条；未得 GO 前不再推送任何新提交。
+- **提交状态**：教程改动仍在已推 `48f59b46`（reviewer 已认可保持）。本轮产出全在 `.bot/out`（audit 脚本、PNG、report.json、本报告），因无教程缺陷，不做 score-only 提交，也不新增推送。
+
+---
+
+## lane d · 2026-12-08 13:58 · reviewer NO-GO 两项整改：provenance 超界、Step 2 密度（Voxt-127）
+
+- **reviewer 结论（上一版）**：VO-GO narrow，Voxt-127 已闭合、硬门全过；两项缺陷：① `dict.go:267-316` 超出 pinned 文件（`b287191d` 只有 306 行，`Merge` 267–306）；② 改动过的 Step 2 只有 11/12（R2=1，三个格式＋四列＋中文表头＋分隔规则挤在一步）。
+- **整改 1（provenance）**：逐处核对 pinned `b287191d`：`Voxt/internal/dict/dict.go` 共 **306 行**，`func Merge` 在 267、收在 306。把 `dict.go:267-316` 改为 **`dict.go:267-306`**：`src/pages/voxt/ch/dictionary-import.mdx`（英、中两处）、`src/deep/voxt-dictionary-import.{en,zh}.md` 第 3 步各一处。
+- **整改 2（Step 2 密度）**：把 Step 2 从「三格式＋四列＋中文表头＋`别名按逗号/分号`＋跳过规则」的密集堆叠改成一张干净的**地图**（AGENTS「Enumerations need a map」）：三张小卡各一个例子加一行白话——CSV `term, aliases, note, enabled`＋`a table: one row per term` / `word · other spellings` / `a reminder · on/off`；TEXT `Ascend NPU = AscendVC`、`PostgreSQL = postgres`、`Sam`＋`one term per line`；JSON `the old app's list`＋`same terms, older file`；第四相一句 `all three read the same term list`（说清三者关系）。把中文表头、别名分隔、跳过规则移进 deep 的 `In the sources`（不再冒充「On the stage」）。caption 改成 `The extension picks the reader: .txt text, a Voxt 1.x .json export, or CSV. Each shape reads the same list of terms.`（与画面一致，去掉画面已不显示的「CSV 表头可中英文」）；aria 同步；`data-step1-format` 末相由 `rule` 改 `same`。手机端 CSV 例子也统一显示 `Ascend NPU, AscendVC, …`。
+- **重评（Step 2）**：R1 2（「文件按结尾读成三种样子，最后都读成同一份词表」）；R2 2（地图步：一个概念=三种可选文件形状读成同一份词表，三张卡各一行）；R3 2（列名用白话 `word · other spellings` / `a reminder · on/off` 就地解释）；R4 2（两句短句）；R5 2（无大数）；R6 2（CSV→TXT→JSON→关系句逐相出现，高亮当前卡）→ **12/12**。十二项 Step 2 **23/24**（#2=1：地图仍并列三项）。
+- **重跑硬门**：`npm run build` **120 页**；`BOOK=voxt ONLY=38 transcript` **5 steps** 无 flag；`mobile` 三宽无断裂；`readability` Step 1/2/3 各 0；`deep-check` ok 5 steps；`zh-check` all clear。审计 `.bot/out/voxt127-audit.mjs` 重跑 **failures=[]**（12 组合；Step 3 仍 before `Ascend`→after `Ascend, AscendVC`，minFont 11）。
+- **改动文件**：`src/components/voxt/DictionaryImport.svelte`（Step 2 块、caption、aria、`data-step1-format`）、`src/pages/voxt/ch/dictionary-import.mdx`（provenance）、`src/deep/voxt-dictionary-import.en.md`、`zh.md`（provenance＋Step 2 On the stage / In the sources＋Step 1 Next）、`transcript/voxt/dictionary-import.md`（重生成）。
+- **下一步**：再跑 `pstack-reviewer` 独立复审；得 GO 后把上述教程改动＋重生成 transcript＋`.bot/out` 证据＋本报告合成**一个**教程改动提交并推 origin/tutorials（非 score-only）。Voxt-128 仍不动。

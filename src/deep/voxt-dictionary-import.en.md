@@ -15,7 +15,7 @@
 
 ### Next
 
-The command accepts three file shapes. Step 2 shows each one.
+The command accepts three file shapes. Step 2 shows how each reads as the same term list.
 
 ## Step 2 · Three shapes of file
 
@@ -23,14 +23,14 @@ The command accepts three file shapes. Step 2 shows each one.
 
 ### On the stage
 
-- CSV (any other extension): the columns `term`, `aliases`, `note`, `enabled`, named by a header or in that order (`docs/dictionary-import.md:16-20`; `dict.go:232-252`). The header also accepts `词条`, `别名`, `备注`, `启用`.
-- Text (`.txt`): one term per line, `Term = alias, alias`, with `#` or `//` comments (`dict.go:165-188`).
-- JSON (`.json`): a Voxt 1.x dictionary export, read by the migration reader (`dictionary_import.go:92-101`).
-- Aliases split on commas or semicolons, including the full-width `，` and `；` (`dict.go:78-90`). A row whose term is empty or unusable is skipped and counted.
+- CSV (any other extension): a table with the columns `term`, `aliases`, `note`, `enabled`; one row per term (word · other spellings · a reminder · on/off).
+- Text (`.txt`): one term per line, `Term = alias`.
+- JSON (`.json`): a Voxt 1.x dictionary export, the old app’s list.
+- All three read the same term list.
 
 ### In the sources
 
-`dictionary_import.go:92-101` routes `.json` to `parseLegacyExport` and everything else to `dict.Import` with `dict.FormatOf(name)`. `dict.go:117-124` makes `.txt` text and everything else CSV. `dict.go:165-188` reads text: ` = ` separates aliases, a tab also works when there is no ` = `, and `#` and `//` lines are comments. `dict.go:232-252` maps English and Chinese header names and falls back to the fixed column order when the first row has no `term` column. `dict.go:78-90` splits aliases. The sample rows are constructed.
+`dictionary_import.go:92-101` routes `.json` to `parseLegacyExport` and everything else to `dict.Import` with `dict.FormatOf(name)`. `dict.go:117-124` makes `.txt` text and everything else CSV. `dict.go:165-188` reads text: ` = ` separates aliases, a tab also works when there is no ` = `, and `#` and `//` lines are comments. `dict.go:232-252` maps English and Chinese header names (`词条`, `别名`, `备注`, `启用`) and falls back to the fixed column order when the first row has no `term` column. `dict.go:78-90` splits aliases on commas or semicolons, including the full-width `，` and `；`. A row whose term is empty or unusable is skipped and counted (`dict.go:165-175`). The sample rows are constructed.
 
 ### Next
 
@@ -50,7 +50,7 @@ The reader turns each shape into the same term list. Step 3 merges that list.
 
 ### In the sources
 
-`dict.go:267-316` is `Merge`. It matches spellings by `strings.ToLower(strings.TrimSpace(...))`; a miss appends the imported term; a hit appends the imported aliases and cleans them, and fills the note only when the existing note was empty. It never deletes or disables. `dict.go:165-175` increments `skipped` for a row that fails `Check`. `dictionary_import.go:106-125` counts without saving under `dryRun`, and `mergeImported` saves the changed terms with fresh ids and times otherwise. The example terms and counts are the constructed import example from Ch. 8.
+`dict.go:267-306` is `Merge`. It matches spellings by `strings.ToLower(strings.TrimSpace(...))`; a miss appends the imported term; a hit appends the imported aliases and cleans them, and fills the note only when the existing note was empty. It never deletes or disables. `dict.go:165-175` increments `skipped` for a row that fails `Check`. `dictionary_import.go:106-125` counts without saving under `dryRun`, and `mergeImported` saves the changed terms with fresh ids and times otherwise. The example terms and counts are the constructed import example from Ch. 8.
 
 ### Next
 

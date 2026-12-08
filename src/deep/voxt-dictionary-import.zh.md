@@ -15,7 +15,7 @@
 
 ### 下一步
 
-命令接受三种文件。第 2 步一种一种看。
+命令接受三种文件，第 2 步看它们怎样读成同一份词表。
 
 ## 第 2 步 · 文件的三种样子
 
@@ -23,14 +23,14 @@
 
 ### 台上是什么
 
-- CSV（其他后缀）：四列 `term`、`aliases`、`note`、`enabled`，由表头点名或按这个顺序（`docs/dictionary-import.md:16-20`；`dict.go:232-252`）。表头也认 `词条`、`别名`、`备注`、`启用`。
-- 文本（`.txt`）：一行一个词，`词 = 别名, 别名`，`#` 或 `//` 开头是注释（`dict.go:165-188`）。
-- JSON（`.json`）：Voxt 1.x 的词典导出，由搬旧数据那段读（`dictionary_import.go:92-101`）。
-- 别名按逗号或分号分开，全角的 `，` 和 `；` 也算（`dict.go:78-90`）。词是空或不可用的整行跳过并计数。
+- CSV（其他后缀）：一张表，四列 `term`、`aliases`、`note`、`enabled`，一行一个词（词 · 别名 · 备注 · 开关）。
+- 文本（`.txt`）：一行一个词，`词 = 别名`。
+- JSON（`.json`）：Voxt 1.x 的词典导出，也就是上一版 app 的列表。
+- 三种读出来是同一份词表。
 
 ### 源码里
 
-`dictionary_import.go:92-101` 把 `.json` 交给 `parseLegacyExport`，其余交给 `dict.Import` 和 `dict.FormatOf(name)`。`dict.go:117-124` 把 `.txt` 认作文本，其余认作 CSV。`dict.go:165-188` 读文本：` = ` 分开别名，没有 ` = ` 时制表符也行，`#` 和 `//` 行是注释。`dict.go:232-252` 映射中英文表头名，第一行没有 `term` 列时退回固定列序。`dict.go:78-90` 切分别名。示例行是构造的。
+`dictionary_import.go:92-101` 把 `.json` 交给 `parseLegacyExport`，其余交给 `dict.Import` 和 `dict.FormatOf(name)`。`dict.go:117-124` 把 `.txt` 认作文本，其余认作 CSV。`dict.go:165-188` 读文本：` = ` 分开别名，没有 ` = ` 时制表符也行，`#` 和 `//` 行是注释。`dict.go:232-252` 映射中英文表头名（`词条`、`别名`、`备注`、`启用`），第一行没有 `term` 列时退回固定列序。`dict.go:78-90` 按逗号或分号切分别名（全角的 `，`、`；` 也算）。词为空或不可用的整行跳过并计数（`dict.go:165-175`）。示例行是构造的。
 
 ### 下一步
 
@@ -50,7 +50,7 @@
 
 ### 源码里
 
-`dict.go:267-316` 是 `Merge`。它用 `strings.ToLower(strings.TrimSpace(...))` 比对拼写；找不到就把导入的词加进去；找到就追加导入的别名并清洗，只有原备注为空时才填文件里的备注。它从不删、也不关。`dict.go:165-175` 对过不了 `Check` 的行加 `skipped`。`dictionary_import.go:106-125` 在 `dryRun` 下只数不存，否则 `mergeImported` 给改过的词换新 id 和时间再保存。示例词条和三个数沿用第 8 章的构造导入例子。
+`dict.go:267-306` 是 `Merge`。它用 `strings.ToLower(strings.TrimSpace(...))` 比对拼写；找不到就把导入的词加进去；找到就追加导入的别名并清洗，只有原备注为空时才填文件里的备注。它从不删、也不关。`dict.go:165-175` 对过不了 `Check` 的行加 `skipped`。`dictionary_import.go:106-125` 在 `dryRun` 下只数不存，否则 `mergeImported` 给改过的词换新 id 和时间再保存。示例词条和三个数沿用第 8 章的构造导入例子。
 
 ### 下一步
 

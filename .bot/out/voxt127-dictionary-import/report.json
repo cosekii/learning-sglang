@@ -1,0 +1,161 @@
+{
+  "failures": [],
+  "rows": [
+    {
+      "name": "en-desktop-direct",
+      "counter": "03 / 05",
+      "phases": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "minFont": 11,
+      "before": {
+        "ascendAlias": "aliases: Ascend",
+        "countLine": "new 0 · updated 0 · skipped 0",
+        "pgNotYet": true
+      },
+      "after": {
+        "ascendAlias": "aliases: Ascend, AscendVC",
+        "countLine": "new 1 · updated 1 · skipped 1",
+        "pgAdded": true
+      }
+    },
+    {
+      "name": "en-desktop-previous",
+      "counter": "03 / 05",
+      "phases": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "minFont": 11,
+      "before": {
+        "ascendAlias": "aliases: Ascend",
+        "countLine": "new 0 · updated 0 · skipped 0",
+        "pgNotYet": true
+      },
+      "after": {
+        "ascendAlias": "aliases: Ascend, AscendVC",
+        "countLine": "new 1 · updated 1 · skipped 1",
+        "pgAdded": true
+      }
+    },
+    {
+      "name": "en-desktop-step1",
+      "counter": "01 / 05",
+      "minFont": 11
+    },
+    {
+      "name": "en-desktop-step2",
+      "counter": "02 / 05",
+      "minFont": 11
+    },
+    {
+      "name": "zh-desktop-direct",
+      "counter": "03 / 05",
+      "phases": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "minFont": 11,
+      "before": {
+        "ascendAlias": "别名：Ascend",
+        "countLine": "新增 0 · 更新 0 · 跳过 0",
+        "pgNotYet": true
+      },
+      "after": {
+        "ascendAlias": "别名：Ascend, AscendVC",
+        "countLine": "新增 1 · 更新 1 · 跳过 1",
+        "pgAdded": true
+      }
+    },
+    {
+      "name": "zh-desktop-previous",
+      "counter": "03 / 05",
+      "phases": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "minFont": 11,
+      "before": {
+        "ascendAlias": "别名：Ascend",
+        "countLine": "新增 0 · 更新 0 · 跳过 0",
+        "pgNotYet": true
+      },
+      "after": {
+        "ascendAlias": "别名：Ascend, AscendVC",
+        "countLine": "新增 1 · 更新 1 · 跳过 1",
+        "pgAdded": true
+      }
+    },
+    {
+      "name": "zh-desktop-step1",
+      "counter": "01 / 05",
+      "minFont": 11
+    },
+    {
+      "name": "zh-desktop-step2",
+      "counter": "02 / 05",
+      "minFont": 11
+    },
+    {
+      "name": "zh-390-direct",
+      "counter": "03 / 05",
+      "phases": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "minFont": 11,
+      "before": {
+        "ascendAlias": "别名：Ascend",
+        "countLine": "新增 0 · 更新 0 · 跳过 0",
+        "pgNotYet": true
+      },
+      "after": {
+        "ascendAlias": "别名：Ascend, AscendVC",
+        "countLine": "新增 1 · 更新 1 · 跳过 1",
+        "pgAdded": true
+      }
+    },
+    {
+      "name": "zh-390-previous",
+      "counter": "03 / 05",
+      "phases": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "minFont": 11,
+      "before": {
+        "ascendAlias": "别名：Ascend",
+        "countLine": "新增 0 · 更新 0 · 跳过 0",
+        "pgNotYet": true
+      },
+      "after": {
+        "ascendAlias": "别名：Ascend, AscendVC",
+        "countLine": "新增 1 · 更新 1 · 跳过 1",
+        "pgAdded": true
+      }
+    },
+    {
+      "name": "zh-390-step1",
+      "counter": "01 / 05",
+      "minFont": 11
+    },
+    {
+      "name": "zh-390-step2",
+      "counter": "02 / 05",
+      "minFont": 11
+    }
+  ]
+}

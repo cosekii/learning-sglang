@@ -31,8 +31,8 @@
     caption: 'You keep names and terms in a file. This command merges them into the dictionary, like Dictionary → Import…, with no retyping.',
     captionZh: '你把名字和术语存成一个文件。这条命令把它们并进词典，和「导入…」一样，不用重打。',
   }, {
-    caption: 'The extension picks the reader: .txt text, a Voxt 1.x .json export, or CSV. A CSV header may be English or Chinese.',
-    captionZh: '扩展名决定怎么读：.txt 文本、Voxt 1.x 的 .json 导出，或者 CSV。CSV 表头可以用英文或中文。',
+    caption: 'The extension picks the reader: .txt text, a Voxt 1.x .json export, or CSV. Each shape reads the same list of terms.',
+    captionZh: '扩展名决定怎么读：.txt 文本、Voxt 1.x 的 .json 导出，或者 CSV。三种读出来是同一份词表。',
   }, {
     caption: 'A spelling you lack is added. A known spelling gains missing aliases and keeps its note; nothing is removed.',
     captionZh: '词典里没有的词就新增。已有的词补上缺的别名、保留原备注，不删也不关。',
@@ -48,8 +48,8 @@
     en: 'A terms.csv file with three rows appears, then the command Voxt dictionary import terms.csv runs, then the running Voxt shows the three terms in its dictionary and says the next dictation will use them.',
     zh: '先出现一个三行的 terms.csv 文件，再运行命令 Voxt dictionary import terms.csv，然后运行中的 Voxt 在词典里显示这三个词，并说明下一次听写就会用上。',
   }, {
-    en: 'Three file shapes appear in turn: a CSV with the header term, aliases, note, enabled; a text file with one term per line, Term = alias and a hash comment; and a Voxt 1.x JSON export. A rule line follows: aliases split on commas or semicolons, and a row without a term is skipped.',
-    zh: '依次出现三种文件：带 term、aliases、note、enabled 表头的 CSV；一行一个词、Term = 别名、带井号注释的文本；以及 Voxt 1.x 的 JSON 导出。最后一行规则：别名按逗号或分号分开，没有词的整行跳过。',
+    en: 'Three file shapes appear in turn: a CSV table with the header term, aliases, note, enabled (word, other spellings, a reminder, on/off); a text file with one term per line, Term = alias; and a Voxt 1.x JSON export, the old app’s list. A line follows: all three read the same term list.',
+    zh: '依次出现三种文件：带 term、aliases、note、enabled 表头的 CSV 表（词、别名、备注、开关）；一行一个词、词 = 别名的文本；以及 Voxt 1.x 的 JSON 导出，也就是上一版 app 的列表。最后一行：三种读出来是同一份词表。',
   }, {
     en: 'The file lists Ascend NPU with a new alias and a note, PostgreSQL with an alias, Sam, and one blank row. The dictionary shows Ascend NPU keeping its old note and gaining the alias, PostgreSQL added, Sam unchanged, the blank row counted as skipped, and the totals one added, one updated, one skipped.',
     zh: '文件里列出带新别名和新备注的 Ascend NPU、带别名的 PostgreSQL、Sam，以及一条空行。词典里 Ascend NPU 保留旧备注并补上新别名，PostgreSQL 新增，Sam 不变，空行记为跳过，合计新增一、更新一、跳过一。',
@@ -105,7 +105,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}
   data-step0-app={step === 0 && phase >= 2 ? 'has-terms' : 'n/a'}
-  data-step1-format={step === 1 ? ['csv', 'txt', 'json', 'rule'][Math.min(phase, 3)] : 'n/a'}
+  data-step1-format={step === 1 ? ['csv', 'txt', 'json', 'same'][Math.min(phase, 3)] : 'n/a'}
   data-step2-known-alias={step === 2 ? (phase >= 1 ? 'added' : 'missing') : 'n/a'}
   data-step2-new-term={step === 2 ? (phase >= 2 ? 'added' : 'absent') : 'n/a'}
   data-step3-socket={step === 3 ? (phase >= 1 ? 'open' : 'closed') : 'n/a'}
@@ -191,77 +191,69 @@
 
       {#if step === 1}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('THREE SHAPES OF FILE', '文件的三种样子')}</text>
-        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('the extension picks the reader', '按扩展名选读法')}</text>
+        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('the ending picks the reader', '结尾决定怎么读')}</text>
 
         {#if phone}
-          <rect x="12" y="64" width="276" height="112" rx="9" fill="var(--bg)" stroke={phase >= 0 ? 'var(--accent)' : 'var(--line)'} />
+          <rect x="12" y="64" width="276" height="120" rx="9" fill="var(--bg)" stroke={phase >= 0 ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="86" class="boxtitle">{t('CSV · ANY OTHER ENDING', 'CSV · 其他后缀')}</text>
           {#if phase >= 0}
             <text x="24" y="110" class="mono">term, aliases, note, enabled</text>
-            <text x="24" y="132" class="detail">{VOXT_DICT_IMPORT_KNOWN_TERM}, {VOXT_DICT_IMPORT_ALIAS}, {VOXT_DICT_IMPORT_NOTE}, true</text>
-            <text x="24" y="154" class="detail" fill="var(--muted)">{t('header names them, or their order', '表头点名，或按这个顺序')}</text>
+            <text x="24" y="132" class="detail">{VOXT_DICT_IMPORT_KNOWN_TERM}, {VOXT_DICT_IMPORT_ALIAS}, …</text>
+            <text x="24" y="156" class="detail" fill="var(--muted)">{t('a table: word · aliases · note · on/off', '一张表：词 · 别名 · 备注 · 开关')}</text>
           {/if}
 
-          <rect x="12" y="186" width="276" height="112" rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="24" y="208" class="boxtitle">{t('TEXT · .txt', '文本 · .txt')}</text>
+          <rect x="12" y="196" width="276" height="104" rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="24" y="218" class="boxtitle">{t('TEXT · .txt', '文本 · .txt')}</text>
           {#if phase >= 1}
-            <text x="24" y="232" class="mono">{VOXT_DICT_IMPORT_KNOWN_TERM} = {VOXT_DICT_IMPORT_ALIAS}</text>
-            <text x="24" y="254" class="mono">{VOXT_DICT_IMPORT_NEW_TERM}</text>
-            <text x="24" y="276" class="detail" fill="var(--muted)">{t('# starts a comment', '# 开头是注释')}</text>
+            <text x="24" y="242" class="mono">{VOXT_DICT_IMPORT_KNOWN_TERM} = {VOXT_DICT_IMPORT_ALIAS}</text>
+            <text x="24" y="264" class="mono">{VOXT_DICT_IMPORT_NEW_TERM} = {VOXT_DICT_IMPORT_NEW_ALIAS}</text>
+            <text x="24" y="286" class="detail" fill="var(--muted)">{t('one term per line', '一行一个词')}</text>
           {/if}
 
-          <rect x="12" y="308" width="276" height="96" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="24" y="330" class="boxtitle">{t('VOXT 1.X · .json', 'VOXT 1.X · .json')}</text>
+          <rect x="12" y="316" width="276" height="88" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="24" y="338" class="boxtitle">{t('VOXT 1.X · .json', 'VOXT 1.X · .json')}</text>
           {#if phase >= 2}
-            <text x="24" y="354" class="detail">{t('the previous app’s export', '上一版 app 的导出')}</text>
-            <text x="24" y="376" class="detail" fill="var(--muted)">{t('same terms, older file shape', '同样的词，旧的文件格式')}</text>
+            <text x="24" y="362" class="detail">{t('the old app’s list', '上一版 app 的列表')}</text>
+            <text x="24" y="384" class="detail" fill="var(--muted)">{t('same terms, older file', '同样的词，旧的文件')}</text>
           {/if}
 
           {#if phase >= 3}
-            <rect x="12" y="416" width="276" height="66" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="24" y="440" class="detail">{t('aliases: commas or semicolons', '别名：逗号或分号')}</text>
-            <text x="24" y="462" class="detail">{t('a row with no term is skipped', '没有词的整行跳过')}</text>
+            <rect x="12" y="416" width="276" height="50" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="24" y="446" class="detail">{t('all three read the same term list', '三种读出来是同一份词表')}</text>
           {/if}
 
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('.json = Voxt 1.x · .txt = text · else CSV', '.json = Voxt 1.x · .txt = 文本 · 其他是 CSV')}</text>
         {:else}
-          <rect x="24" y="80" width="212" height="300" rx="9" fill="var(--bg)" stroke={phase >= 0 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="40" y="104" class="boxtitle">{t('CSV · ANY OTHER ENDING', 'CSV · 其他后缀')}</text>
+          <rect x="24" y="90" width="212" height="212" rx="9" fill="var(--bg)" stroke={phase >= 0 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="40" y="114" class="boxtitle">{t('CSV · ANY OTHER ENDING', 'CSV · 其他后缀')}</text>
           {#if phase >= 0}
-            <text x="40" y="134" class="mono">term, aliases, note, enabled</text>
-            <text x="40" y="160" class="detail">{VOXT_DICT_IMPORT_KNOWN_TERM}, {VOXT_DICT_IMPORT_ALIAS},</text>
-            <text x="40" y="180" class="detail">{VOXT_DICT_IMPORT_NOTE}, true</text>
-            <text x="40" y="212" class="detail" fill="var(--muted)">{t('a header names them,', '表头点名，')}</text>
-            <text x="40" y="232" class="detail" fill="var(--muted)">{t('or columns in that order', '或按这个顺序')}</text>
-            <text x="40" y="266" class="detail">{t('header may be Chinese:', '表头可以是中文：')}</text>
-            <text x="40" y="286" class="mono">词条, 别名, 备注, 启用</text>
-            <text x="40" y="318" class="detail" fill="var(--muted)">{t('aliases split on , or ;', '别名按逗号或分号分')}</text>
+            <text x="40" y="144" class="mono">term, aliases, note, enabled</text>
+            <text x="40" y="170" class="detail">{VOXT_DICT_IMPORT_KNOWN_TERM}, {VOXT_DICT_IMPORT_ALIAS}, …</text>
+            <text x="40" y="204" class="detail" fill="var(--muted)">{t('a table: one row per term', '一张表：一行一个词')}</text>
+            <text x="40" y="226" class="detail" fill="var(--muted)">{t('word · other spellings', '词 · 别名')}</text>
+            <text x="40" y="248" class="detail" fill="var(--muted)">{t('a reminder · on/off', '备注 · 开关')}</text>
           {/if}
 
-          <rect x="254" y="80" width="212" height="300" rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="270" y="104" class="boxtitle">{t('TEXT · .txt', '文本 · .txt')}</text>
+          <rect x="254" y="90" width="212" height="212" rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="270" y="114" class="boxtitle">{t('TEXT · .txt', '文本 · .txt')}</text>
           {#if phase >= 1}
-            <text x="270" y="134" class="mono">{VOXT_DICT_IMPORT_KNOWN_TERM} = {VOXT_DICT_IMPORT_ALIAS}</text>
-            <text x="270" y="160" class="mono">{VOXT_DICT_IMPORT_NEW_TERM} = {VOXT_DICT_IMPORT_NEW_ALIAS}</text>
-            <text x="270" y="186" class="mono">{VOXT_DICT_IMPORT_UNCHANGED_TERM}</text>
-            <text x="270" y="218" class="detail" fill="var(--muted)">{t('one term per line', '一行一个词')}</text>
-            <text x="270" y="238" class="detail" fill="var(--muted)">{t('Term = alias, alias', '词 = 别名, 别名')}</text>
-            <text x="270" y="268" class="mono" fill="var(--muted)"># {t('a comment', '注释')}</text>
+            <text x="270" y="144" class="mono">{VOXT_DICT_IMPORT_KNOWN_TERM} = {VOXT_DICT_IMPORT_ALIAS}</text>
+            <text x="270" y="170" class="mono">{VOXT_DICT_IMPORT_NEW_TERM} = {VOXT_DICT_IMPORT_NEW_ALIAS}</text>
+            <text x="270" y="196" class="mono">{VOXT_DICT_IMPORT_UNCHANGED_TERM}</text>
+            <text x="270" y="230" class="detail" fill="var(--muted)">{t('one term per line', '一行一个词')}</text>
           {/if}
 
-          <rect x="484" y="80" width="212" height="300" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="500" y="104" class="boxtitle">{t('VOXT 1.X · .json', 'VOXT 1.X · .json')}</text>
+          <rect x="484" y="90" width="212" height="212" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="500" y="114" class="boxtitle">{t('VOXT 1.X · .json', 'VOXT 1.X · .json')}</text>
           {#if phase >= 2}
-            <text x="500" y="134" class="detail">{t('the previous app’s export', '上一版 app 的导出')}</text>
-            <text x="500" y="160" class="detail">{t('same terms,', '同样的词，')}</text>
-            <text x="500" y="180" class="detail">{t('older file shape', '旧的文件格式')}</text>
-            <text x="500" y="214" class="detail" fill="var(--muted)">{t('read by the migration reader', '由搬旧数据的那段读')}</text>
-            <text x="500" y="250" class="detail" fill="var(--muted)">{t('Ch. 21 Step 1', '第 21 章第 1 步')}</text>
+            <text x="500" y="144" class="detail">{t('the old app’s list', '上一版 app 的列表')}</text>
+            <text x="500" y="170" class="detail">{t('same terms,', '同样的词，')}</text>
+            <text x="500" y="190" class="detail">{t('older file', '旧的文件')}</text>
           {/if}
 
           {#if phase >= 3}
-            <rect x="120" y="392" width="480" height="44" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="136" y="418" class="detail">{t('aliases split on commas or semicolons; a row with no term is skipped and counted', '别名按逗号或分号分开；没有词的整行跳过并计数')}</text>
+            <rect x="120" y="330" width="480" height="44" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="136" y="356" class="detail">{t('all three read the same term list', '三种读出来是同一份词表')}</text>
           {/if}
 
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('.json = Voxt 1.x · .txt = a text list · else CSV', '.json = Voxt 1.x · .txt = 文本列表 · 其他是 CSV')}</text>
