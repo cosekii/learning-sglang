@@ -15,11 +15,15 @@ export const deep = await deepFor('ml-sys-35-duoattention');
 
 Step 1 follows `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/light-duoattention/light-duoattention.md:7`, which motivates full attention's quadratic cost with a 2k-to-128k example. The stage chooses k = 1,024 tokens, giving 2,048 and 131,072 tokens. Their full-grid score-pair counts are 4,194,304 and 17,179,869,184. The length ratio is 64, so the pair ratio is 64² = 4,096. These are full n × n model counts, not exact whole-model FLOPs, a causal-mask triangle, elapsed time, memory use, or measured savings. Retrieval heads, streaming heads, sink tokens, recent windows, KV pruning and chunked prefill belong to later steps, not this opening slide.
 
+Step 2 follows the same source at `light-duoattention.md:27,35`: retrieval heads read the full context, while streaming heads read sink and recent tokens. The stage constructs one eight-token prompt and one query at token 7. The retrieval head reads all eight key positions. The streaming head reads positions 0, 1, 5, 6 and 7, giving `2 first + 3 recent = 5 read` and `8 − 5 = 3 skipped`. The head assignment and counts are a teaching example, not trained assignments or performance measurements. Training the assignment, attention sinks, recent-window updates, KV pruning and chunked prefill are not expanded in this step.
+
 </details>
 
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
 第 1 步依据 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/light-duoattention/light-duoattention.md:7`。原文用 2k 到 128k 的例子说明全注意力的二次方成本。图上约定 k = 1,024 个 token，所以两段长度分别是 2,048 和 131,072；完整网格的分数对分别是 4,194,304 和 17,179,869,184。长度比为 64，分数对数量比为 64² = 4,096。这里按完整 n × n 模型计数，不代表整模型精确 FLOP、因果 mask 三角形、耗时、显存或实测收益。Retrieval heads、streaming heads、sink token、recent window、KV 裁剪和 chunked prefill 属于后续步骤，不在开场步展开。
+
+第 2 步依据同一来源 `light-duoattention.md:27,35`：retrieval head 读完整上下文，streaming head 读 sink 和最近 token。图上构造一份 8 token prompt 和同一个 token 7 query。Retrieval head 读全部 8 个 key 位置；streaming head 读位置 0、1、5、6、7，因此「开头 2 + 最近 3 = 读取 5 个」，并「8 − 5 = 跳过 3 个」。这些 head 分配和数量是教学构造例，不是训练得到的分配或性能测量。本步不展开训练分配、attention sink、recent window 更新、KV 裁剪和 chunked prefill。
 
 </details>

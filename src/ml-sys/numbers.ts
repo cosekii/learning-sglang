@@ -1631,3 +1631,20 @@ export const DUO_SCORE_PAIR_RATIO = DUO_LONG_SCORE_PAIRS / DUO_SHORT_SCORE_PAIRS
 if (DUO_LENGTH_RATIO !== 64 || DUO_SCORE_PAIR_RATIO !== 4_096 || DUO_SHORT_SCORE_PAIRS !== 4_194_304 || DUO_LONG_SCORE_PAIRS !== 17_179_869_184) {
   throw new Error('DuoAttention full-grid arithmetic drifted');
 }
+
+// Chapter 35 Step 2: one constructed eight-token prompt read by two kinds of heads.
+export const DUO_CONTEXT_POSITIONS = Array.from({ length: 8 }, (_, position) => position);
+export const DUO_STREAM_FIRST_COUNT = 2;
+export const DUO_STREAM_RECENT_COUNT = 3;
+export const DUO_RETRIEVAL_READ_POSITIONS = [...DUO_CONTEXT_POSITIONS];
+export const DUO_STREAM_READ_POSITIONS = [
+  ...DUO_CONTEXT_POSITIONS.slice(0, DUO_STREAM_FIRST_COUNT),
+  ...DUO_CONTEXT_POSITIONS.slice(-DUO_STREAM_RECENT_COUNT),
+];
+export const DUO_STREAM_SKIPPED_POSITIONS = DUO_CONTEXT_POSITIONS.filter((position) => !DUO_STREAM_READ_POSITIONS.includes(position));
+export const DUO_RETRIEVAL_READ_COUNT = DUO_RETRIEVAL_READ_POSITIONS.length;
+export const DUO_STREAM_READ_COUNT = DUO_STREAM_READ_POSITIONS.length;
+export const DUO_STREAM_SKIPPED_COUNT = DUO_STREAM_SKIPPED_POSITIONS.length;
+if (DUO_RETRIEVAL_READ_COUNT !== 8 || DUO_STREAM_READ_COUNT !== 5 || DUO_STREAM_SKIPPED_COUNT !== 3 || DUO_STREAM_SKIPPED_POSITIONS.join(',') !== '2,3,4') {
+  throw new Error('DuoAttention head-context arithmetic drifted');
+}

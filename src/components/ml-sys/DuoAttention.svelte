@@ -6,6 +6,7 @@
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
   import { DUO_SHORT_PROMPT_K, DUO_LONG_PROMPT_K, DUO_SHORT_TOKENS, DUO_LONG_TOKENS, DUO_SHORT_SCORE_PAIRS, DUO_LONG_SCORE_PAIRS, DUO_LENGTH_RATIO, DUO_SCORE_PAIR_RATIO } from '../../ml-sys/numbers';
+  import { DUO_CONTEXT_POSITIONS, DUO_STREAM_FIRST_COUNT, DUO_STREAM_RECENT_COUNT, DUO_RETRIEVAL_READ_POSITIONS, DUO_STREAM_READ_POSITIONS, DUO_RETRIEVAL_READ_COUNT, DUO_STREAM_READ_COUNT, DUO_STREAM_SKIPPED_COUNT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -24,6 +25,20 @@
     mobileFootScope: 'Pair counts only · no time or memory claim',
     mobileFootScopeZh: '只数分数对 · 不推断耗时或显存',
     phaseCount: 4, desktopH: 660, phoneH: 830,
+  }, {
+    caption: 'Retrieval reads all 8. Streaming reads 2 first + 3 recent, skipping 3.',
+    captionZh: 'retrieval head 读全部 8 个 token。streaming head 读开头 2 个和最近 3 个，跳过 3 个。',
+    title: 'Two heads read different context', titleZh: '两类 head 读不同的上下文',
+    mobileTitle: 'Two heads · two context lengths', mobileTitleZh: '两类 head · 两种上下文长度',
+    footSource: 'Source: sglang/light-duoattention/light-duoattention.md:27,35 · constructed 8-token example.',
+    footSourceZh: '来源：sglang/light-duoattention/light-duoattention.md 第 27、35 行 · 8 token 构造例。',
+    footScope: 'Constructed head assignment and context counts · no speed or accuracy claim.',
+    footScopeZh: 'head 分配与上下文数量均为构造例 · 不推断速度或准确率。',
+    mobileFootSource: 'Source: light-duoattention.md:27,35 · toy example',
+    mobileFootSourceZh: '来源：light-duoattention.md 第 27、35 行 · 构造例',
+    mobileFootScope: 'Context counts only · no speed or accuracy claim',
+    mobileFootScopeZh: '只数上下文 token · 不推断速度或准确率',
+    phaseCount: 5, desktopH: 540, phoneH: 310,
   }];
   const panels = [
     { k: DUO_SHORT_PROMPT_K, tokens: DUO_SHORT_TOKENS, pairs: DUO_SHORT_SCORE_PAIRS },
@@ -71,6 +86,10 @@
   const H = $derived(phone ? cur.phoneH : cur.desktopH);
   const scale = $derived(phone ? 1.2 : 2);
   const side = (k: number) => k * scale;
+  const headExamples = [
+    { kind: 'retrieval', title: 'RETRIEVAL HEAD', titleZh: 'retrieval head', rule: 'reads the whole prompt', ruleZh: '读完整 prompt', read: DUO_RETRIEVAL_READ_POSITIONS, reveal: 1 },
+    { kind: 'streaming', title: 'STREAMING HEAD', titleZh: 'streaming head', rule: 'reads first + recent tokens', ruleZh: '只读开头和最近 token', read: DUO_STREAM_READ_POSITIONS, reveal: 2 },
+  ];
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -78,6 +97,7 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
       <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
+      {#if step === 0}
       <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('Every query pairs with every key.', '每个 query 与每个 key 配对。') : t('Full attention pairs every query token with every key token.', '全注意力让每个 query token 与每个 key token 配对。')}</text>
       <text x={phone ? 18 : 30} y="86" class="small">{t('One query-key comparison is one score pair.', '一次 query-key 比较就是一个分数对。')}</text>
       <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('token axis', 'token 轴')} <tspan fill="var(--gen)">■</tspan> {phone ? t('score-pair area · same scale', '分数对面积 · 同比例') : t('score-pair area · same scale in both panels', '分数对面积 · 两图同比例')}</text>
@@ -110,7 +130,48 @@
       {:else}
         <text x={W / 2} y="612" text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">{t('Could different attention heads need different amounts of context?', '不同的 attention head 需要不同长度的上下文吗？')}</text>
       {/if}
-      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFootSource, cur.mobileFootSourceZh) : t(cur.footSource, cur.footSourceZh)}</text>
+      {/if}
+
+      {#if step === 1}
+        <text x={phone ? 18 : 30} y={phone ? 46 : 58} class="label">{t('Same query at token 7 · same 8-token prompt', '同一个 token 7 的 query · 同一份 8 token prompt')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 66 : 86} class="small">{t('Each cell is one key position the head can read.', '每格是一个可供 head 读取的 key 位置。')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 84 : 114} class="tiny"><tspan fill="var(--accent)">■</tspan> {t('read', '读取')} <tspan fill="var(--muted)">■</tspan> {t('skipped', '跳过')}</text>
+        {#each headExamples as head, panel}
+          {@const x = phone ? 18 : 30 + panel * 345}
+          {@const y = phone ? 92 + panel * 80 : 140}
+          {@const cellY = y + (phone ? 36 : 82)}
+          {@const cellW = phone ? 24 : 30}
+          {@const stride = phone ? 28 : 34}
+          <rect {x} {y} width={phone ? 264 : 315} height={phone ? 72 : 250} rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x={x + 20} y={y + (phone ? 16 : 28)} class="small strong">{t(head.title, head.titleZh)}</text>
+          <text x={x + 20} y={y + (phone ? 30 : 50)} class="tiny">{t(head.rule, head.ruleZh)}</text>
+          {#each DUO_CONTEXT_POSITIONS as position}
+            {@const read = phase >= head.reveal && head.read.includes(position)}
+            {@const skipped = phase >= head.reveal && !head.read.includes(position)}
+            <rect data-head={head.kind} data-position={position} data-read={read} data-skipped={skipped}
+              x={x + 20 + position * stride} y={cellY} width={cellW} height={phone ? 20 : 42} rx="4"
+              fill={read ? 'var(--accent)' : skipped ? 'var(--muted)' : 'var(--bg)'}
+              fill-opacity={read ? 0.28 : skipped ? 0.18 : 1}
+              stroke={read ? 'var(--accent)' : 'var(--line)'} style="transition: fill 300ms, stroke 300ms" />
+            <text x={x + 20 + position * stride + cellW / 2} y={cellY + (phone ? 14 : 27)} text-anchor="middle" class="celltext">{position}</text>
+          {/each}
+          <text data-head-count={head.kind} x={x + 20} y={y + (phone ? 68 : 154)} class="tiny strong" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
+            {head.kind === 'retrieval'
+              ? t(`${DUO_RETRIEVAL_READ_COUNT} of ${DUO_CONTEXT_POSITIONS.length} read`, `读取 ${DUO_RETRIEVAL_READ_COUNT} / ${DUO_CONTEXT_POSITIONS.length} 个`)
+              : phone
+                ? t(`${DUO_STREAM_FIRST_COUNT} + ${DUO_STREAM_RECENT_COUNT} = ${DUO_STREAM_READ_COUNT} read · ${DUO_STREAM_SKIPPED_COUNT} skipped`, `${DUO_STREAM_FIRST_COUNT} + ${DUO_STREAM_RECENT_COUNT} = 读 ${DUO_STREAM_READ_COUNT} · 跳过 ${DUO_STREAM_SKIPPED_COUNT}`)
+                : t(`${DUO_STREAM_FIRST_COUNT} first + ${DUO_STREAM_RECENT_COUNT} recent = ${DUO_STREAM_READ_COUNT} read`, `开头 ${DUO_STREAM_FIRST_COUNT} + 最近 ${DUO_STREAM_RECENT_COUNT} = 读取 ${DUO_STREAM_READ_COUNT} 个`)}
+          </text>
+          {#if head.kind === 'streaming' && !phone}
+            <text x={x + 20} y={y + 180} class="tiny" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">{t(`${DUO_STREAM_SKIPPED_COUNT} middle positions skipped`, `跳过中间 ${DUO_STREAM_SKIPPED_COUNT} 个位置`)}</text>
+          {/if}
+        {/each}
+        {#if !phone || phase < 4}
+          <text data-context-comparison x={W / 2} y={phone ? 262 : 438} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">{DUO_CONTEXT_POSITIONS.length} {t('read', '读取')} vs {DUO_STREAM_READ_COUNT} {t('read', '读取')} · {DUO_CONTEXT_POSITIONS.length} − {DUO_STREAM_READ_COUNT} = {DUO_STREAM_SKIPPED_COUNT} {t('skipped', '跳过')}</text>
+        {/if}
+        <text x={W / 2} y={phone ? 262 : 480} text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">{t('Why keep the first 2 tokens?', '为什么保留开头 2 个 token？')}</text>
+      {/if}
+      <text x={W / 2} y={H - (step === 1 && !phone ? 32 : 26)} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFootSource, cur.mobileFootSourceZh) : t(cur.footSource, cur.footSourceZh)}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFootScope, cur.mobileFootScopeZh) : t(cur.footScope, cur.footScopeZh)}</text>
     </svg>
   </div>
@@ -124,6 +185,7 @@
   .tiny { font-size: 12px; fill: var(--fg); }
   .strong { font-weight: 650; }
   .result { font-family: var(--mono); font-size: 17px; font-weight: 650; fill: var(--fg); }
+  .celltext { font-family: var(--mono); font-size: 13px; fill: var(--fg); }
   @media (min-width: 601px) {
     .footnote { font-size: 12px; }
     figure[data-animation-step] :is(.label, .tiny, .small, .footnote) { font-size: 14px; }
@@ -133,5 +195,6 @@
     .label, .small { font-size: 11px; }
     .tiny { font-size: 11px; }
     .result { font-size: 13px; }
+    .celltext { font-size: 11px; }
   }
 </style>

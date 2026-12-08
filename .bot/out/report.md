@@ -16,6 +16,23 @@
 
 ---
 
+## 2026-12-08 03:30 PST · lane k2 · ML Systems Ch.35 Step 2：两类 head 各读哪些上下文
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`07f5de91`，工作树干净。开放 ML finding 已有已推或未提交修复的批次保持原样，避开 Ch.26 刚推 Step 5、其他 lane 的书和 `.bot/memory/`。按下一章的下一实质步只续写 **Ch.35 Step 2** 及 Step 1→2 接缝，本章继续 `ready:false`。最终 diff 只有本步组件、数字、双语 deep、双语 MDX、生成 transcript 和本报告；`chapters.ts` 与 `transcript/README.md` 零 diff。
+- **机制与来源**：固定 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/light-duoattention/light-duoattention.md:27,35`。同一份 8 token 构造 prompt、同一个 token 7 query 下，retrieval head 读位置 0–7；streaming head 读开头 2 个和最近 3 个，即 0、1、5、6、7，跳过 2、3、4。台上有 `2+3=5` 和 `8−5=3`，所有位置与计数由 `numbers.ts` 派生并加 drift guard。构造分配不冒充训练结果，不声称速度、显存或准确率收益；训练、attention sink、recent-window 更新、KV 裁剪和 chunked prefill 留给后续步。
+- **动画与接缝**：五相依次为 retrieval 8 格变蓝、streaming 的 5 格变蓝且中间 3 格变灰、出现两类计数和 `8 vs 5`、出现「为什么保留开头 2 个 token」。Step 2 直接回答 Step 1 的「不同 head 是否需要不同上下文长度」。手机末相用每类自己的计数替代重复总式，保留完整因果链；deep 的 Next 明写 Step 3 尚未写入，不虚构导航。
+- **独立 reviewer**：首轮给内容 **12/12、24/24、内容洞 0**，但判 NO-GO：手机计数与 cell 矩形相交，以及临时 `ready:true`。手机 cell 行上移 2 SVG units、最终矩阵加入 count-vs-cell gap 断言并恢复 `ready:false` 后，同一 reviewer 复核 **GO、剩余 must-fix 0**；最小手机间距 **1.112 CSS px**。R1：「一种 head 读完全部 8 格，另一种只读开头 2 格和最近 3 格，所以中间 3 格被跳过。」动画 census **M=1、S=0、F=0、X=0**。以上是作者侧材料，不是协调 verdict。
+- **最终硬门**：`npm run build` 在最终 `ready:false` 树上通过 **114 页**。章节门临时启用 roster 后立即还原：transcript 连续两次 SHA-256 均为 `548a3405dcd03cf0048e0780bfb34323bca5c680b26b97b184bd3abeec21155e`，**2 步、0 flags**；Step 2 readability **0 机械问题**；deep-check **ok（2 steps）**；zh-check **all clear**；英文整章与中文 Step 2 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已还原。
+- **逐相与 deep 证据**：最终审计 **12 entries、60 舞台状态＋8 deep 状态、`failures=[]`**，覆盖英中桌面 direct／前步入口、英中 390 direct／前步入口，以及英中 360／430 direct。逐相检查对象身份、读取／跳过位置、计数、末相链、ARIA、文字出界／重叠、count-vs-cell 间距、颜色变量、字号和手机首屏。最低可见舞台字号 **11.0 CSS px**；最紧的英文 430 px controls 底边 **842.797<844**。8 组双语 drawer 均检查 `aria-expanded`、焦点进入、Escape 返回、正文／公式／表格横溢及打开后的舞台字号。
+- **图像与边界**：`npm run shot` 生成 `.bot/out` 外的 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-wx2l08ej/opencode/ml35-step2-final-en/step2-en.png` 与同目录 `ml35-step2-final-zh390/step2-zh390.png`；逐相图和 `report.json` 在 `ml35-step2-audit/`。本模型与 reviewer 均不能读取 PNG，未目检，不声称人类视觉通过；结论来自 pinned 来源、最终 transcript、实时 DOM、几何、机械门和 reviewer 复核。未运行真实模型／训练／GPU、全站回归、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与后续**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除本目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，未在协调 checkout 运行或写文件。自起 **4848** dev server 将于收尾停止，本轮审计浏览器均已关闭，其他 lane 进程未动。复看前运行 `npx astro dev --background --port 4848`，打开 `http://localhost:4848/learning-sglang/ml-sys/ch/35-duoattention/?step=2`。提交后推 `origin/tutorials`；Ch.35 仍是 draft，下一单元再写 Step 3 的 attention sink 与 recent window。
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.35 Step 2：同一 8 token prompt 中，retrieval 读 8 格，streaming 读开头 2＋最近 3＝5 格，跳过中间 3 格。
+独立 reviewer 修复两项阻断后 GO：12/12、24/24、0 must-fix；build 114 页、transcript 双跑同 SHA，60 舞台＋8 deep 状态零失败。
+代表图 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-wx2l08ej/opencode/ml35-step2-final-zh390/step2-zh390.png`，本地 `http://localhost:4848/learning-sglang/ml-sys/ch/35-duoattention/?step=2`。本模型未目检 PNG；本章保持 `ready:false`。
+
+---
+
 ## 2026-12-08 02:40 PST · lane d · Voxt-113／Voxt-112：Ch.10 Step 9／10 的警告级日志与 360 px drawer 表格
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`dbc05e3c`，工作树干净。按 direction lane d 只修 **Voxt-113**（P1），再修 **Voxt-112**（P2）；避开 Ch.42 已推未审后续、Ch.4、Ch.10 Step 1 与 Ch.33／35～42 的已推或未提交材料，不改 `.bot/memory/` 或其他 lane 的书。教程 diff 只落在 Inside Voxt Ch.10 `file-transcription` 的组件、双语 deep、MDX、生成 transcript，以及 `StepControls.svelte` 一处共享表格样式。未改第一本受保护英文正文。

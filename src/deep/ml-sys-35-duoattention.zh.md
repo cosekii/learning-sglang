@@ -29,6 +29,50 @@ $$\frac{131{,}072}{2{,}048}=64,\qquad \frac{P(131{,}072)}{P(2{,}048)}=\frac{17{,
 
 ### 接下来
 
-这是当前最后一步。后续第 2 步将比较不同 attention head 读取的内容；该步尚未写入本章。
+第 2 步用同一份 8 token 构造 prompt，比较 retrieval head 和 streaming head 各读哪些位置。
 
 来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/light-duoattention/light-duoattention.md:7`。Retrieval heads、streaming heads、sink token、recent window、KV 裁剪和 chunked prefill 不在开场步展开。
+
+## 第 2 步 · 一类 head 读 8 格，另一类读 5 格
+
+**一句话。** 面对同一个 query 和 8 token prompt，retrieval head 读所有位置，streaming head 只读开头 2 个和最近 3 个。
+
+### 图上是什么
+
+- 两张面板都给出同一个 token 7 query 的 key 位置 0 到 7。每格是一个 key 位置，不是 tokenizer 生成的 token ID。
+- Retrieval head 面板把它定义为读完整 prompt 的 head；streaming head 面板把它定义为只读开头和最近 token 的 head。
+- 蓝格是 head 读取的位置，灰格是跳过的位置。两张面板使用同样的 8 个位置和格宽。
+- 动画先填满 retrieval head 的 8 格，再把 streaming head 的 0、1、5、6、7 填蓝，留下 2、3、4 为灰格。随后出现计数和「为什么保留开头 2 个 token」的问题。
+
+### 公式与符号
+
+$$C_{\mathrm{retrieval}}=n$$
+$$C_{\mathrm{stream}}=f+r$$
+$$C_{\mathrm{skip}}=n-C_{\mathrm{stream}}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $n$ | 这个构造 prompt 的 key 位置数 | 构造的 8 个位置，编号 0 到 7 |
+| $f$ | streaming head 读取的开头位置数 | 本构造例取 2 |
+| $r$ | streaming head 读取的最近位置数 | 本构造例取 3 |
+| $C_{\mathrm{retrieval}}$ | retrieval head 读取的位置数 | 全部 $n$ 个位置 |
+| $C_{\mathrm{stream}}$ | streaming head 读取的位置数 | 开头 $f$ 个加最近 $r$ 个 |
+| $C_{\mathrm{skip}}$ | streaming head 跳过的位置数 | 剩下的中间位置 |
+
+### 代入图上的数
+
+$$C_{\mathrm{retrieval}}=8$$
+$$C_{\mathrm{stream}}=2+3=5$$
+$$C_{\mathrm{skip}}=8-5=3$$
+
+Retrieval head 读位置 0 到 7。Streaming head 读 0、1、5、6、7，跳过 2、3、4。这里只数上下文位置，不推断耗时、显存、速度或准确率。
+
+### 本步不展开
+
+来源通过训练确定真实 head 的类型。本步使用构造分配，不讲这项训练。Attention sink、recent window 的更新、KV 裁剪和 chunked prefill 留给后续步骤。
+
+### 接下来
+
+这是当前最后一步。后续第 3 步将解释为什么开头 token 叫作 attention sink，以及它们怎样和 recent window 一起使用；该步尚未写入本章。
+
+来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/light-duoattention/light-duoattention.md:27,35`。来源把 retrieval head 定义为读取完整上下文，把 streaming head 定义为读取 sink 和最近 token。图上的 8 个位置与 2 + 3 的拆分是教学构造例。
