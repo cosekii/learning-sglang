@@ -847,16 +847,17 @@ export const VOXT_PILL_LENGTH_WARN_S = 60;
 export const VOXT_PILL_UPLOAD_WARN_S = 30;
 
 // Ch. 23 constructed example values for the floating pill. The pace recurrence
-// is overlay_stream.go's revealRunes; the limit values are invented and labelled
-// as separate length-only and upload-only examples (they cannot both fire in one
-// recording: a 10:00 length limit stops before a 13:00 upload warning).
+// is overlay_stream.go's revealRunes; the limit values are invented. limitNoteFor
+// is a priority switch: it shows the first true check, so both limits can be near
+// at once and the length note still wins (overlay_limit_test.go's "both near").
 export const VOXT_PILL_DEMO_WRITTEN = 340;
 export const VOXT_PILL_DEMO_SHOWN = 200;
-export const VOXT_PILL_DEMO_LENGTH_MAX_S = 600;   // 10:00 length limit (length-only example)
-export const VOXT_PILL_DEMO_LENGTH_AT_S = 558;    // 9:18, 42 s left
-export const VOXT_PILL_DEMO_UPLOAD_MAX_S = 780;   // 13:00 upload limit (upload-only example)
+export const VOXT_PILL_DEMO_LENGTH_MAX_S = 600;   // 10:00 length limit (case A)
+export const VOXT_PILL_DEMO_LENGTH_AT_S = 558;    // 9:18, 42 s left (case A)
+export const VOXT_PILL_DEMO_UPLOAD_MAX_S = 780;   // 13:00 upload limit (case C); also case B's length
 export const VOXT_PILL_DEMO_UPLOAD_AT_S = 760;    // 12:40, 30 s before
-export const VOXT_PILL_DEMO_UPLOAD_PAST_S = 785;  // 13:05, over
+export const VOXT_PILL_DEMO_UPLOAD_PAST_S = 785;  // 13:05, over (case C)
+export const VOXT_PILL_DEMO_BOTH_AT_S = 750;      // 12:30, 30 s left on both limits (case B)
 export const VOXT_PILL_DEMO_LINES_GROW = 8;    // constructed: below the cap, 188 tall
 export const VOXT_PILL_DEMO_LINES_TEN = 10;    // ten lines, the tallest, 220
 export const VOXT_PILL_DEMO_LINES_OVER = 12;   // constructed: two past the cap, still 220

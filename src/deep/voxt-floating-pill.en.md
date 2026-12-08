@@ -111,21 +111,22 @@ Sometimes the pill waits before any words. Step 6 shows the two waits and the ac
 
 ### Next
 
-Near a limit the pill also speaks. Step 7 shows the two limit warnings as separate examples.
+Near a limit the pill also speaks. Step 7 shows the three limit checks in order and the first one that wins.
 
-## Step 7 · Limit warnings, two separate examples
+## Step 7 · Limit notes: three checks, first match wins
 
-> **In one line:** A length limit counts down in the last 60 s; an upload limit alone warns from 30 s before; they cannot both fire in one recording.
+> **In one line:** Only while recording, the pill runs three checks in order — length within 60 s, upload passed, upload within 30 s — and shows the first that is true.
 
 ### On the stage
 
-- **Length-only example**: a 10:00 length limit with no upload limit. In the last 60 s the pill counts down: 0:42, then 0:41, then 0:40. A 10:00 limit stops the recording before any 13:00 upload warning could come.
-- **Upload-only example**: no length limit. From 30 s before the upload size the pill says the sound goes in pieces; once over, it says it is over and still sent in pieces.
-- **Both near**: the length note wins. The pinned test sets both limits to 13:00 and gets the length note.
+- **The priority list**: three checks in this order. The first true one becomes the pill note; a later true check is skipped.
+- **Case A (length only)**: a 10:00 length limit, no upload limit. In the last 60 s check 1 is true and the note counts down 0:42, 0:41, 0:40. Checks 2 and 3 are false because there is no upload limit.
+- **Case C (upload passed)**: no length limit, a 13:00 upload limit, now 13:05. Check 1 is false (no length limit), check 2 is true, so the note says it is over and sent in pieces.
+- **Case B (both near)**: both limits set to 13:00, now 12:30. Check 1 (0:30 left) and check 3 (30 s left) are both true, and check 1 wins. This is the pinned test's "both near" case.
 
 ### In code
 
-`limitNoteFor` (`Voxt/session_overlay_state.go:251-264`, #3840) returns "" unless recording. In order it checks: the length limit within 60 s (with the clock left), the upload size already passed, the upload size within 30 s. `overlay_limit_test.go:28-38` shows the upload-only cases use `MaxLen=0` (no length limit), and the "both near" case (`13:00` / `13:00`) returns the length note. The values (10:00, 9:18, 13:00, 12:40, 13:05, 340/200) are constructed and live in `src/voxt/numbers.ts`.
+`limitNoteFor` (`Voxt/session_overlay_state.go:251-269`, #3840) returns "" unless recording. Its `switch` checks in order: the length limit within 60 s (with the clock left), the upload size already passed, the upload size within 30 s; the first matching case returns, so the order is the priority. `overlay_limit_test.go:28-38` has the length-only case at 9:18 (`0:42`), an upload-only "near" at 12:40 and "past" at 40:00, and a "both near" case with both limits at 13:00 at 12:30 that returns the length note. The values (10:00, 9:18, 13:00, 12:30, 13:05) are constructed and live in `src/voxt/numbers.ts`.
 
 ### Next
 

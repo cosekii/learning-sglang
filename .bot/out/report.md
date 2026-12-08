@@ -12457,3 +12457,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **硬门**（临时 `ready:true`，跑完复原）：`npm run build` **119 页**；transcript **6 steps** 双跑同 SHA-256 `64ee4d5e…08fdc736`；mobile 三宽无断裂；readability **6 步 0 机械问题**；deep-check `ok voxt announcements (6 steps)`；zh-check `all clear`；中文 `STEP=1..6 LANG=zh` 六次无断裂；`git diff --check` 通过；矩阵 39/39。
 - **Finding**：修复 **0**、关闭 **0**、新增 **0**（未审 Ch.45 的返工）。
 - **提交与推送**：`[d] Fix the announcement appendix filters, colours and audit`，推 `origin/tutorials`。dev server 已停，headless Chrome 已清。
+
+---
+
+## lane d · 2026-12-08 12:40 · 修 Voxt-126（floating-pill Step 7 改成优先级规则）；Voxt-116–125 来源核对为不可复现
+
+- **选单元**：重读 direction lane d（12:12）。Ch.45 已收尾并推 `39dd9428`，下一单元按 **Voxt-116→…** 排。先核对 Voxt-116 的引用：它引 `Voxt/Voxt/PillPanelController.swift:1593-1595,1620-1630`（报告自称公开 Voxt `bfa16b7a76`），但 `~/code/sglang-omni` 的 `bfa16b7a76` 和本教程 pin 的 `3ca67c18` 里都没有这个文件；`floating-pill` 的 Step 7 是上限提醒，全文与历史都无 Escape／`cancelToRecord`。把 **Voxt-116–125** 引用的 15 个 Swift 源文件逐个在 `3ca67c18` 与 `bfa16b7a76` 查，**全部 0 个**：这批 finding 描述的是另一套 Swift 代码，不是本教程 pin 的 Go 版 Voxt，按 SOUL 的来源规则无法在不写错事实的前提下修。故本轮取这批里**第一个能用 pin 源码核验**的 **Voxt-126**（floating-pill Step 7，引 `session_overlay_state.go` 与 `overlay_limit_test.go`，pin 内确实存在）。
+- **Voxt-126 修复**：`FloatingPill.svelte` Step 7 从「两个互斥例子」改为**优先级列表**：三条检查按 `limitNoteFor` 的 `switch` 顺序（① 时长剩 ≤ 60 秒，② 上传已超过，③ 上传剩 ≤ 30 秒），第一条成立的成为提示，后面也成立的标「也成立 · 跳过」。三个标明例子：A 只有时长 10:00（9:18／9:19／9:20，倒数 0:42／0:41／0:40，第 1 条命中）；C 只有上传 13:00、13:05（第 2 条命中，第 3 条也成立被跳过）；B 两个都 13:00、12:30（第 1 条还剩 0:30 与第 3 条都成立，第 1 条胜出）。删掉「they cannot both fire／两个例子不会同时触发」与「both near」自相矛盾的措辞；caption、ARIA、双语 deep、MDX 与 `numbers.ts` 注释同步，新增 `VOXT_PILL_DEMO_BOTH_AT_S = 750`；相位 4→5，末相停在 B（也作 reduced-motion 落点）。源码行号由 251-264 更正为 `251-269`（覆盖 switch 第三支）。
+- **机制证据（DOM）**：`.bot/out/voxt126-limit-priority-audit.mjs`：en-desktop 1440 与 zh-390 打开 `?step=7`，采样一整圈（5 相），断言提示文本变化 ≥2（0:42／0:41／0:40、over、0:30）、出现 case B、「also true · skipped」与「matched · shown」，可见 SVG 字号最低 11 px。`failures=[]`；证据 `.bot/out/voxt126-limit-priority-audit/report.json`。
+- **硬门**：`npm run build` **119 页**；`BOOK=voxt ONLY=23 node scripts/transcript.mjs` **7 steps** 无 flag；`BOOK=voxt ONLY=23 node scripts/mobile.mjs` 三宽无断裂；`readability` **7 步 0 问题**；`BOOK=voxt node scripts/deep-check.mjs 23` ok；`BOOK=voxt ONLY=23 node scripts/zh-check.mjs` all clear；`BOOK=voxt ONLY=23 STEP=7 LANG=zh node scripts/mobile.mjs` 三宽无断裂；`git diff --check` 通过。`transcript/README.md` 生成器 churn 已还原。
+- **视觉边界**：本模型无图像输入，未目检 PNG。R1／R3／R5／R6、EVAL #4／#5 与真正儿童冷读仍 **unrun**，截图只作旁证。
+- **Finding**：修复 **Voxt-126**（在本书，pin 可核）。**Voxt-116–125 未修**，理由为来源不可复现（见上），不自行关闭、不写错误事实。
+- **提交与推送**：`[d] Turn the pill's limit step into a priority list (Voxt-126)`，推 `origin/tutorials`。dev server 已停，headless Chrome 已清。
+- **下一单元**：先重读 direction。若协调方确认 Voxt-116–125 指向另一套源码，这批应按来源重定向或判不适用；否则同批里下一个 pin 可核的候选是 **Voxt-127**（`internal/dict/dict.go` 在 pin 内）。

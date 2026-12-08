@@ -35,8 +35,8 @@
     VOXT_PILL_DEMO_LENGTH_MAX_S,
     VOXT_PILL_DEMO_LENGTH_AT_S,
     VOXT_PILL_DEMO_UPLOAD_MAX_S,
-    VOXT_PILL_DEMO_UPLOAD_AT_S,
     VOXT_PILL_DEMO_UPLOAD_PAST_S,
+    VOXT_PILL_DEMO_BOTH_AT_S,
     VOXT_PILL_DEMO_LINES_GROW,
     VOXT_PILL_DEMO_LINES_TEN,
     VOXT_PILL_DEMO_LINES_OVER,
@@ -65,8 +65,8 @@
     caption: 'The wait note starts 0.4 s after the session starts. An unstarted microphone says “Starting the microphone…”; a loading model shows only its icon.',
     captionZh: '等待提示从会话开始 0.4 秒后才出现。麦克风没启动时写“正在启动麦克风…”；模型加载时只有图标。',
   }, {
-    caption: 'With only a length limit, the last minute counts down like 0:42. An upload limit alone says the sound goes in pieces from 30 s before.',
-    captionZh: '只设 10:00 时长上限时，最后 60 秒显示像 0:42 的倒计时。只设上传上限时，从提前 30 秒起提示声音会分段发送。',
+    caption: 'While recording, the pill reads three limit checks in order. The first one that is true becomes the note; length comes before upload.',
+    captionZh: '录音时，浮窗按顺序看三条上限检查。第一条成立的成为提示；时长排在上传前面。',
   }];
 
   const ariaLabels = [{
@@ -88,8 +88,8 @@
     en: 'After 0.4 s from the session start: an unstarted microphone puts “Starting the microphone…” in the pill line, and the explanation says what is said now is lost. A loading model shows the starting icon instead, with no pill line, and the accessibility label says “Loading the speech model…”.',
     zh: '会话开始 0.4 秒后：麦克风还没启动时，浮窗文字行写“正在启动麦克风…”，说明文字指出现在说的话会丢。模型在加载时只显示启动图标，浮窗没有文字行，图标的读屏标签是“正在加载语音模型…”。',
   }, {
-    en: 'Two separate constructed examples. A 10:00 length limit with no upload limit counts down in the last 60 s: 0:42, 0:41, 0:40. An upload limit with no length limit says the sound goes in pieces from 30 s before, and over once it passes. If both are near, the length note wins, as the test sets both to 13:00.',
-    zh: '两个分开的构造例子。只有 10:00 时长上限时，最后 60 秒倒数 0:42、0:41、0:40。只有上传上限时，从提前 30 秒提示声音分段，超过后说已超出。两个都快到时先显示时长提醒，测试把两个都设成 13:00。',
+    en: 'A priority list of three limit checks, shown only while recording: (1) the length limit within 60 s, (2) the upload size already passed, (3) the upload size within 30 s. The first true check becomes the pill note. Case A has a 10:00 length limit and no upload limit; in its last minute check 1 stays true and the note counts down 0:42, 0:41, 0:40. Case C has only a 13:00 upload limit at 13:05, so check 2 is true and the note says it is over and sent in pieces. Case B sets both limits to 13:00 at 12:30, so check 1 (0:30 left) and check 3 are both true and check 1 wins.',
+    zh: '三条上限检查的优先级列表，只在录音时出现：(1) 时长上限剩不到 60 秒，(2) 上传大小已超过，(3) 上传大小剩不到 30 秒。第一条成立的成为浮窗提示。例子 A 是 10:00 时长上限、没有上传上限；最后 60 秒里第 1 条一直成立，提示倒数 0:42、0:41、0:40。例子 C 只有 13:00 上传上限、现在 13:05，所以第 2 条成立，提示说已超出、分段发送。例子 B 把两个上限都设成 13:00、现在 12:30，第 1 条（还剩 0:30）和第 3 条都成立，第 1 条胜出。',
   }];
 
   let step = $state(0);
@@ -108,7 +108,7 @@
   const cur = $derived(stepCaptions[step]);
   const W = $derived(phone ? 300 : 720);
   const H = $derived((phone ? [560, 500, 610, 410, 560, 540, 620] : [430, 440, 480, 430, 480, 470, 390])[step]);
-  const PHASE_COUNTS = [5, 4, 4, 5, 4, 3, 4];
+  const PHASE_COUNTS = [5, 4, 4, 5, 4, 3, 5];
   const PHASE_MS = 1100;
   const REST_MS = 2400;
   let phase = $state(0);
@@ -157,10 +157,48 @@
   const phoneBarW = (v: number) => (v / VOXT_PILL_DEMO_WRITTEN) * 120;
 
   const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  const lengthLeft = (at: number) => Math.max(0, VOXT_PILL_DEMO_LENGTH_MAX_S - at);
-  // Step 7 phases: 0-2 countdown 0:42/0:41/0:40 (length-only), 3 upload-only over.
-  const lengthAt = $derived(VOXT_PILL_DEMO_LENGTH_AT_S + Math.min(phase, 2));
-  const uploadAt = $derived(phase >= 3 ? VOXT_PILL_DEMO_UPLOAD_PAST_S : VOXT_PILL_DEMO_UPLOAD_AT_S);
+  // Step 7 phases: (A) length-only countdown 0:42/0:41/0:40, (C) upload passed,
+  // (B) both limits near at 13:00, where check 1 beats check 3.
+
+  // limitNoteFor is a switch, not exclusivity: show the first true check.
+  const limitRulesTrue = (maxLen: number, upload: number, elapsed: number) => {
+    const out: number[] = [];
+    if (maxLen > 0 && maxLen - elapsed <= VOXT_PILL_LENGTH_WARN_S) out.push(0);
+    if (upload > 0 && elapsed >= upload) out.push(1);
+    if (upload > 0 && upload - elapsed <= VOXT_PILL_UPLOAD_WARN_S) out.push(2);
+    return out;
+  };
+  const limitCase = $derived(
+    phase <= 2
+      ? { key: 'A', maxLen: VOXT_PILL_DEMO_LENGTH_MAX_S, upload: 0, elapsed: VOXT_PILL_DEMO_LENGTH_AT_S + phase }
+      : phase === 3
+        ? { key: 'C', maxLen: 0, upload: VOXT_PILL_DEMO_UPLOAD_MAX_S, elapsed: VOXT_PILL_DEMO_UPLOAD_PAST_S }
+        : { key: 'B', maxLen: VOXT_PILL_DEMO_UPLOAD_MAX_S, upload: VOXT_PILL_DEMO_UPLOAD_MAX_S, elapsed: VOXT_PILL_DEMO_BOTH_AT_S },
+  );
+  const limitTrue = $derived(limitRulesTrue(limitCase.maxLen, limitCase.upload, limitCase.elapsed));
+  const limitMatched = $derived(limitTrue.length ? limitTrue[0] : -1);
+  const limitParams = $derived(
+    t(
+      `${limitCase.maxLen > 0 ? 'length ' + clock(limitCase.maxLen) : 'length none'} · ${limitCase.upload > 0 ? 'upload ' + clock(limitCase.upload) : 'upload none'} · now ${clock(limitCase.elapsed)}`,
+      `${limitCase.maxLen > 0 ? '时长 ' + clock(limitCase.maxLen) : '无时长'} · ${limitCase.upload > 0 ? '上传 ' + clock(limitCase.upload) : '无上传'} · 现在 ${clock(limitCase.elapsed)}`,
+    ),
+  );
+  const limitNoteText = $derived(
+    limitMatched === 0
+      ? t(`length · stops in ${clock(Math.max(0, limitCase.maxLen - limitCase.elapsed))}`, `时长 · 剩 ${clock(Math.max(0, limitCase.maxLen - limitCase.elapsed))} 停`)
+      : limitMatched === 1
+        ? t('upload · over · sent in pieces', '上传 · 超出 · 分段发送')
+        : limitMatched === 2
+          ? t('upload · near · sent in pieces', '上传 · 快到 · 分段发送')
+          : t('no note', '无提示'),
+  );
+  const limitExplain = $derived(
+    limitCase.key === 'B'
+      ? t('check 3 is also true; check 1 comes first', '第 3 条也成立；第 1 条排在前')
+      : limitCase.key === 'C'
+        ? t('no length limit, so check 2 is the first match', '没有时长上限，所以第 2 条先命中')
+        : t('check 1 is true; no upload limit, so 2 and 3 are false', '第 1 条成立；没有上传上限，第 2、3 条不成立'),
+  );
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -485,43 +523,48 @@
         {/if}
 
       {:else}
-        <text x={W / 2} y="27" text-anchor="middle" class="title">{t('LIMIT WARNINGS · TWO EXAMPLES', '上限提醒 · 两个例子')}</text>
-        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('two examples: they cannot both fire', '两个例子：不会同时触发')}</text>
+        <text x={W / 2} y="27" text-anchor="middle" class="title">{t('LIMIT NOTES · FIRST MATCH WINS', '上限提醒 · 从上往下第一条命中')}</text>
+        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('three checks in order · only while recording', '三条检查按顺序 · 只在录音时')}</text>
         {#if !phone}
-          <rect x="20" y="72" width="330" height="176" rx="10" fill="var(--bg)" stroke="var(--gen)" />
-          <text x="185" y="96" text-anchor="middle" class="label amber">{t('LENGTH ONLY · 10:00, no upload limit', '只有时长 · 10:00，无上传上限')}</text>
-          <line x1="44" y1="140" x2="326" y2="140" stroke="var(--line)" stroke-width="3" />
-          <rect x={44 + 282 * (VOXT_PILL_DEMO_LENGTH_MAX_S - VOXT_PILL_LENGTH_WARN_S) / VOXT_PILL_DEMO_LENGTH_MAX_S} y="132" width={282 * VOXT_PILL_LENGTH_WARN_S / VOXT_PILL_DEMO_LENGTH_MAX_S} height="16" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <line x1={44 + 282 * lengthAt / VOXT_PILL_DEMO_LENGTH_MAX_S} y1="126" x2={44 + 282 * lengthAt / VOXT_PILL_DEMO_LENGTH_MAX_S} y2="154" stroke="var(--fg)" stroke-width="2" />
-          <text x="185" y="178" text-anchor="middle" class="detail">{t(`now ${clock(lengthAt)} · last 60 s: pill counts down`, `现在 ${clock(lengthAt)} · 最后 60 秒浮窗倒数`)}</text>
-          <text x="185" y="210" text-anchor="middle" class="cut">{t(`stops in ${clock(lengthLeft(lengthAt))}`, `还剩 ${clock(lengthLeft(lengthAt))} 停`)}</text>
-          <rect x="370" y="72" width="330" height="176" rx="10" fill="var(--bg)" stroke="var(--accent)" />
-          <text x="535" y="96" text-anchor="middle" class="label blue">{t('UPLOAD ONLY · no length limit', '只有上传 · 无时长上限')}</text>
-          <line x1="394" y1="140" x2="676" y2="140" stroke="var(--line)" stroke-width="3" />
-          <line x1={394 + 282 * uploadAt / VOXT_PILL_DEMO_UPLOAD_MAX_S} y1="126" x2={394 + 282 * uploadAt / VOXT_PILL_DEMO_UPLOAD_MAX_S} y2="154" stroke="var(--fg)" stroke-width="2" />
-          <text x="535" y="178" text-anchor="middle" class="detail">{t(`now ${clock(uploadAt)} · from 30 s before`, `现在 ${clock(uploadAt)} · 提前 30 秒起`)}</text>
-          <text x="535" y="210" text-anchor="middle" class="cut">{phase >= 3 ? t('over · sent in pieces', '超出 · 分段发送') : t('near · sent in pieces', '快到 · 分段发送')}</text>
-          <text x={W / 2} y="278" text-anchor="middle" class="detail">{t('both near → the length note wins (test sets both to 13:00)', '两个都快到 → 先显示时长提醒（测试把两个都设成 13:00）')}</text>
-          <line x1="250" y1="312" x2="470" y2="312" stroke="var(--muted)" stroke-width="2" marker-end="url(#fp-arrow)" />
-          <text x={W / 2} y="340" text-anchor="middle" class="cut">{t('NEXT · NOTICING A MEETING', '下一页 · 发现会议')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: session_overlay_state.go (limitNoteFor); overlay_limit_test.go (separate examples).', '出处：session_overlay_state.go（limitNoteFor）；overlay_limit_test.go（分开的例子）。')}</text>
+          {#each [['1 · length ≤ 60 s left', '1 · 时长剩 ≤ 60 秒'], ['2 · upload passed', '2 · 上传已超过'], ['3 · upload ≤ 30 s left', '3 · 上传剩 ≤ 30 秒']] as [en, zh], i}
+            {@const x = 20 + i * 233}
+            {@const isMatch = limitMatched === i}
+            {@const isAlso = !isMatch && limitTrue.includes(i)}
+            <rect x={x} y="76" width="214" height="60" rx="8" fill={isMatch ? 'var(--accent-soft)' : 'var(--bg)'} stroke={isMatch ? 'var(--accent)' : 'var(--line)'} stroke-width={isMatch ? 2 : 1.2} stroke-dasharray={isAlso ? '5 4' : '0'} />
+            <text x={x + 12} y="100" class="label" style={isMatch ? 'fill: var(--accent)' : ''}>{t(en, zh)}</text>
+            {#if isMatch}
+              <text x={x + 12} y="122" class="cut">{t('matched · shown', '命中 · 显示')}</text>
+            {:else if isAlso}
+              <text x={x + 12} y="122" class="detail muted">{t('also true · skipped', '也成立 · 跳过')}</text>
+            {:else}
+              <text x={x + 12} y="122" class="detail muted">{t('not true', '不成立')}</text>
+            {/if}
+          {/each}
+          <text x="24" y="170" class="label">{t(`NOW · CASE ${limitCase.key}`, `现在 · 例子 ${limitCase.key}`)}</text>
+          <text x="24" y="194" class="detail">{limitParams}</text>
+          <rect x="60" y="208" width="600" height="46" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="360" y="236" text-anchor="middle" class="cut">{limitNoteText}</text>
+          <text x={W / 2} y="284" text-anchor="middle" class="detail">{limitExplain}</text>
+          <text x={W / 2} y="312" text-anchor="middle" class="tag">{t('a note shows only while recording; it clears when recording stops', '只在录音时显示；停止录音就清空')}</text>
+          <text x={W / 2} y="344" text-anchor="middle" class="cut">{t('NEXT · NOTICING A MEETING', '下一页 · 发现会议')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: session_overlay_state.go (limitNoteFor, switch order); overlay_limit_test.go (both 13:00 → length note).', '出处：session_overlay_state.go（limitNoteFor，switch 顺序）；overlay_limit_test.go（两个 13:00 → 时长提醒）。')}</text>
         {:else}
-          <rect x="12" y="66" width="276" height="132" rx="10" fill="var(--bg)" stroke="var(--gen)" />
-          <text x="150" y="90" text-anchor="middle" class="label amber">{t('LENGTH ONLY · 10:00', '只有时长 · 10:00')}</text>
-          <line x1="30" y1="120" x2="270" y2="120" stroke="var(--line)" stroke-width="3" />
-          <line x1={30 + 240 * lengthAt / VOXT_PILL_DEMO_LENGTH_MAX_S} y1="110" x2={30 + 240 * lengthAt / VOXT_PILL_DEMO_LENGTH_MAX_S} y2="130" stroke="var(--fg)" stroke-width="2" />
-          <text x="150" y="150" text-anchor="middle" class="detail">{t(`now ${clock(lengthAt)}`, `现在 ${clock(lengthAt)}`)}</text>
-          <text x="150" y="180" text-anchor="middle" class="cut">{t(`stops in ${clock(lengthLeft(lengthAt))}`, `还剩 ${clock(lengthLeft(lengthAt))} 停`)}</text>
-          <rect x="12" y="214" width="276" height="132" rx="10" fill="var(--bg)" stroke="var(--accent)" />
-          <text x="150" y="238" text-anchor="middle" class="label blue">{t('UPLOAD ONLY · no length limit', '只有上传 · 无时长')}</text>
-          <line x1="30" y1="268" x2="270" y2="268" stroke="var(--line)" stroke-width="3" />
-          <line x1={30 + 240 * uploadAt / VOXT_PILL_DEMO_UPLOAD_MAX_S} y1="258" x2={30 + 240 * uploadAt / VOXT_PILL_DEMO_UPLOAD_MAX_S} y2="278" stroke="var(--fg)" stroke-width="2" />
-          <text x="150" y="298" text-anchor="middle" class="detail">{t(`now ${clock(uploadAt)}`, `现在 ${clock(uploadAt)}`)}</text>
-          <text x="150" y="328" text-anchor="middle" class="cut">{phase >= 3 ? t('over · in pieces', '超出 · 分段') : t('near · in pieces', '快到 · 分段')}</text>
-          <text x={W / 2} y="372" text-anchor="middle" class="detail">{t('both near → length wins', '两个都快到 → 先显示时长')}</text>
-          <line x1="70" y1="410" x2="230" y2="410" stroke="var(--muted)" stroke-width="2" marker-end="url(#fp-arrow)" />
-          <text x={W / 2} y="438" text-anchor="middle" class="cut">{t('NEXT · NOTICING A MEETING', '下一页 · 发现会议')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: limitNoteFor; overlay_limit_test.go.', '出处：limitNoteFor；overlay_limit_test.go。')}</text>
+          {#each [['1 · length ≤ 60 s left', '1 · 时长剩 ≤ 60 秒'], ['2 · upload passed', '2 · 上传已超过'], ['3 · upload ≤ 30 s left', '3 · 上传剩 ≤ 30 秒']] as [en, zh], i}
+            {@const y = 66 + i * 50}
+            {@const isMatch = limitMatched === i}
+            {@const isAlso = !isMatch && limitTrue.includes(i)}
+            <rect x="12" y={y} width="276" height="42" rx="8" fill={isMatch ? 'var(--accent-soft)' : 'var(--bg)'} stroke={isMatch ? 'var(--accent)' : 'var(--line)'} stroke-width={isMatch ? 2 : 1.2} stroke-dasharray={isAlso ? '5 4' : '0'} />
+            <text x="24" y={y + 18} class="label" style={isMatch ? 'fill: var(--accent)' : ''}>{t(en, zh)}</text>
+            <text x="24" y={y + 34} class={isMatch ? 'cut' : 'detail muted'}>{isMatch ? t('matched · shown', '命中 · 显示') : isAlso ? t('also true · skipped', '也成立 · 跳过') : t('not true', '不成立')}</text>
+          {/each}
+          <text x="24" y="232" class="label">{t(`NOW · CASE ${limitCase.key}`, `现在 · 例子 ${limitCase.key}`)}</text>
+          <text x="24" y="254" class="detail">{limitParams}</text>
+          <rect x="12" y="266" width="276" height="44" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="150" y="293" text-anchor="middle" class="cut">{limitNoteText}</text>
+          <text x={W / 2} y="330" text-anchor="middle" class="detail">{limitExplain}</text>
+          <text x={W / 2} y="352" text-anchor="middle" class="tag">{t('only while recording', '只在录音时')}</text>
+          <text x={W / 2} y="384" text-anchor="middle" class="cut">{t('NEXT · NOTICING A MEETING', '下一页 · 发现会议')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: limitNoteFor (switch order); overlay_limit_test.go.', '出处：limitNoteFor（switch 顺序）；overlay_limit_test.go。')}</text>
         {/if}
       {/if}
       {#if !reduced}

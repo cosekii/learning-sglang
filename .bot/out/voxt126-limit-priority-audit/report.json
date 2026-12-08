@@ -1,0 +1,47 @@
+{
+  "failures": [],
+  "rows": [
+    {
+      "view": "en-desktop",
+      "notes": [
+        "length · stops in 0:42",
+        "length · stops in 0:41",
+        "length · stops in 0:40",
+        "upload · over · sent in pieces",
+        "length · stops in 0:30"
+      ],
+      "phases": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "caseB": true,
+      "also": true,
+      "matched": true,
+      "minFont": 11
+    },
+    {
+      "view": "zh-390",
+      "notes": [
+        "时长 · 剩 0:42 停",
+        "时长 · 剩 0:41 停",
+        "时长 · 剩 0:40 停",
+        "上传 · 超出 · 分段发送",
+        "时长 · 剩 0:30 停"
+      ],
+      "phases": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "caseB": true,
+      "also": true,
+      "matched": true,
+      "minFont": 11
+    }
+  ]
+}
