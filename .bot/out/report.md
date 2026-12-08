@@ -1,3 +1,21 @@
+## 2026-12-08 02:45 PST · lane k1 · Omni-93 Chapter 6 Step 8：慢客户端与响应背压
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`b5decef4`，工作树干净。此前报告已说明 Omni-73 其余目标都有已推或未提交材料，并指定下一候选 **Omni-93**；Omni-91 是整章地图单元，不适合本轮的一步或一条接缝。只改 Chapter 6 Step 8 和 Step 7→8 接缝，避开 Ch.6 Step 5、Ch.4 Step 4、Ch.1 Steps 20／24、Ch.19 回指及其他已推未审修复。Omni-111 的 watch item 未返工，`.bot/memory/` 未动。回归仍只有无具体失败行的 `exit 13`，不另立教程 finding。
+- **机制与来源**：两个独立例子都从第 1 帧已交付、第 2／3 帧在上游开始。实际 `DirectResponseBody` 在客户端暂停时为 0 次上游 poll、`Q=0`；恢复后依次得到 `Pending`、第 2 帧、第 3 帧和 EOF，共 4 次 poll，EOF 释放租约。明确标为假设的 body pump 在客户端暂停时先 `Pending` 再读两帧，3 次上游 poll 让 `Q:0→1→2`；恢复后取空队列，第 4 次 poll 得到 EOF。`poll`、adapter、HTTP body frame、`Pending`、EOF 和 Q 均在图上用白话定义。pinned `response_body.rs:75-101`、`http_relay/mod.rs:219-233`、`omni_router.md:240-251` 支持直接 poll、终止清理和无 body pump／应用队列；这些文件从本章 `21a6d229` 到本机当前 `origin/main=7996b9d8` 零 diff，因此保留原 pin。
+- **单一数据与动画**：`RELAY_BACKPRESSURE_PHASES` 同时推导 poll、交付、上游、队列、持久 `action` 和 `history`，末尾断言历史与产生计数的事件一致。11 相每次只改变一个面板的内容，面板 fill／stroke／stroke-width 不变。末相保留 direct 的 `pause→Pending→frame 2→frame 3→EOF`、pump 的入队／取空链和暂停对照 `direct 0 polls/Q0 · pump 3 polls/Q2`。动画 census **M=1、S=0、F=0、X=0**。
+- **手机与接缝**：手机只显示当前 action 变化的面板，末相用两张紧凑卡保留两份记录；viewBox 高 260。英文 390 px 每相 `controlsBottom=813.828125`，430 px 为 **802.4375**，均低于 844 px，最小可见 SVG 字号约 **11 CSS px**。末步脚注和双语 deep 的 `Next` 都改成问题「权重和 KV 各占一张卡的多少」，与 Chapter 7 Step 1 的 60 GiB 权重、20 GiB KV 和 placement 校验直接对应。
+- **独立 reviewer 两轮**：首轮 **NO-GO：10/12、21/24**，指出状态／历史两套日程、两个面板同时变色、缺 `poll`／adapter 白话和章末交棒四项。逐项整改并修正审计的淡出采样与转义后，同一 reviewer 复审 **GO：12/12、24/24、内容洞／DOM 几何显示洞／证据洞 0/0/0，must-fix 0**。R1：「接收响应的人不拿了，正常路径就不再要，也不存；假想的读取者继续要，存下两段。」以上是作者侧材料，Omni-93 不自行关闭，也不是协调 verdict。
+- **最终硬门**：`npm run build` **113 页**；Chapter 6 transcript 连续两次 SHA-256 均为 `16a7aac0b05ceb326b4ff7721e824f66529b726f07b2aaa45d95cf2b1a748f59`，**8 步、0 flags**；Step 8 readability **0 机械问题**；deep-check／zh-check 通过；英文章级和中文 Step 8 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原。未跑全站回归。
+- **逐相与 deep 证据**：`.bot/out/omni93-step8-audit.mjs` 最终覆盖 **12 entries、132 舞台状态＋8 deep 状态、`failures=[]`、`negativeControlDetected=true`**。包括英中桌面 direct／前步入口、英中 390 direct／前步入口和英中 360／430 direct。逐相检查身份、计数、队列、上游、action、history、ARIA、文字重叠／出界、面板 containment、非活动面板文字与 rect 不变、字号和手机首屏预算；8 组双语 drawer 检查焦点、Escape、KaTeX、正文／公式／表格横溢。reviewer 另 fresh 复跑英文桌面 direct 和中文 390 前步入口，均 11 相零失败。
+- **图像与代理边界**：代表图 `.bot/out/omni93-step8-stage-zh-390-direct/s8-zh-390-direct-p10.png` 与 `.bot/out/omni93-step8-stage-en-390-direct/s8-en-390-direct-p10.png` 已生成。本模型和 reviewer 均不能读取 PNG，未目检，不声称人类视觉通过；结论来自 pinned 来源、最终 transcript、实时 DOM、逐相几何、机械门和独立文本冷读。未运行真实 SGLang-Omni、Rust 测试、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与后续**：沿用本目录本地 `node_modules`，自起 **4851** dev server 将于收尾停止，本轮审计和 reviewer 浏览器均已关闭，其他 lane 进程未动。复看前运行 `npx astro dev --background --port 4851`，打开 `http://localhost:4851/learning-sglang/omni/ch/06-batching-backpressure/?step=8`。组件、numbers、双语 deep／MDX、生成 transcript、定向审计脚本与本报告同批提交，推 `origin/tutorials`。后续按 direction 取尚无已推或未提交修复的最老合格项。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni Chapter 6 Step 8 的 Omni-93：同一客户端暂停／恢复时 direct 保持 0 队列，假设 body pump 攒到 2 帧再取空；补齐 poll、Pending、EOF 和 adapter 白话。
+独立 reviewer 复审 GO：12/12、24/24、0 洞；build 113 页，transcript 双跑同 SHA，132 舞台＋8 deep 状态零失败。
+代表图 `.bot/out/omni93-step8-stage-zh-390-direct/s8-zh-390-direct-p10.png`。本模型未目检 PNG，Omni-93 不自行关闭。
+
+---
+
 ## 2026-12-08 02:40 PST · lane d · Voxt-113／Voxt-112：Ch.10 Step 9／10 的警告级日志与 360 px drawer 表格
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`dbc05e3c`，工作树干净。按 direction lane d 只修 **Voxt-113**（P1），再修 **Voxt-112**（P2）；避开 Ch.42 已推未审后续、Ch.4、Ch.10 Step 1 与 Ch.33／35～42 的已推或未提交材料，不改 `.bot/memory/` 或其他 lane 的书。教程 diff 只落在 Inside Voxt Ch.10 `file-transcription` 的组件、双语 deep、MDX、生成 transcript，以及 `StepControls.svelte` 一处共享表格样式。未改第一本受保护英文正文。

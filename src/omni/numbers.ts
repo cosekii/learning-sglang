@@ -578,13 +578,68 @@ export const ADMISSION_FREE_PERMITS = ADMISSION_TEACHING_LIMIT - ADMISSION_ACTIV
 export const ADMISSION_ROUTER_STATUS = 429;
 export const ADMISSION_COORDINATOR_STATUS = 503;
 
-// DirectResponseBody forwards one downstream poll to one upstream poll.
+// DirectResponseBody versus a hypothetical pump, starting with one delivered frame.
 export const RELAY_TEACHING_FRAME_COUNT = 3;
 export const RELAY_DELIVERED_FRAME_COUNT = 1;
 export const RELAY_UPSTREAM_FRAME_COUNT = RELAY_TEACHING_FRAME_COUNT - RELAY_DELIVERED_FRAME_COUNT;
 export const RELAY_POLL_COUNT = 1;
 export const RELAY_MAX_FRAMES_PER_POLL = 1;
 export const RELAY_ADAPTER_QUEUE_COUNT = 0;
+export const RELAY_DIRECT_EVENTS = ['pause', 'pending', 'hold', 'frame2', 'hold', 'frame3', 'hold', 'eof', 'hold', 'hold', 'hold'] as const;
+export const RELAY_PUMP_EVENTS = ['pause', 'hold', 'pending', 'hold', 'frame2', 'hold', 'frame3', 'hold', 'drain2', 'drain3', 'eof'] as const;
+type RelayEvent = (typeof RELAY_DIRECT_EVENTS)[number] | (typeof RELAY_PUMP_EVENTS)[number];
+type RelayAction = Exclude<RelayEvent, 'hold'>;
+const relayDirect: { polls: number; delivered: number; eof: boolean; action: RelayAction; history: RelayAction[] } = { polls: 0, delivered: RELAY_DELIVERED_FRAME_COUNT, eof: false, action: 'pause', history: ['pause'] };
+const relayPump: { polls: number; delivered: number; queueFrames: number[]; peakQueue: number; eof: boolean; action: RelayAction; history: RelayAction[] } = { polls: 0, delivered: RELAY_DELIVERED_FRAME_COUNT, queueFrames: [], peakQueue: 0, eof: false, action: 'pause', history: ['pause'] };
+export const RELAY_BACKPRESSURE_PHASES = RELAY_DIRECT_EVENTS.map((directEvent, index) => {
+  const pumpEvent = RELAY_PUMP_EVENTS[index];
+  if (directEvent === 'pending' || directEvent === 'frame2' || directEvent === 'frame3' || directEvent === 'eof') relayDirect.polls++;
+  if (directEvent === 'frame2' || directEvent === 'frame3') relayDirect.delivered++;
+  if (directEvent === 'eof') relayDirect.eof = true;
+  if (pumpEvent === 'pending' || pumpEvent === 'frame2' || pumpEvent === 'frame3' || pumpEvent === 'eof') relayPump.polls++;
+  if (pumpEvent === 'frame2' || pumpEvent === 'frame3') {
+    relayPump.queueFrames.push(pumpEvent === 'frame2' ? 2 : 3);
+    relayPump.peakQueue = Math.max(relayPump.peakQueue, relayPump.queueFrames.length);
+  }
+  if (pumpEvent === 'drain2' || pumpEvent === 'drain3') {
+    relayPump.queueFrames.shift();
+    relayPump.delivered++;
+  }
+  if (pumpEvent === 'eof') relayPump.eof = true;
+  if (directEvent !== 'hold') {
+    relayDirect.action = directEvent;
+    if (directEvent !== 'pause') relayDirect.history.push(directEvent);
+  }
+  if (pumpEvent !== 'hold') {
+    relayPump.action = pumpEvent;
+    if (pumpEvent !== 'pause') relayPump.history.push(pumpEvent);
+  }
+  return {
+    direct: { event: directEvent, ...relayDirect, history: [...relayDirect.history], queueFrames: [], queue: RELAY_ADAPTER_QUEUE_COUNT, peakQueue: RELAY_ADAPTER_QUEUE_COUNT },
+    pump: { event: pumpEvent, ...relayPump, history: [...relayPump.history], queueFrames: [...relayPump.queueFrames], queue: relayPump.queueFrames.length },
+  };
+});
+export const RELAY_PUMP_PAUSE_POLLS = RELAY_BACKPRESSURE_PHASES[7].pump.polls;
+export const RELAY_PUMP_PEAK_QUEUE = Math.max(...RELAY_BACKPRESSURE_PHASES.map((phase) => phase.pump.peakQueue));
+const relayFinal = RELAY_BACKPRESSURE_PHASES[RELAY_BACKPRESSURE_PHASES.length - 1];
+if (RELAY_BACKPRESSURE_PHASES.length !== 11 || RELAY_BACKPRESSURE_PHASES[0].direct.polls !== 0 || RELAY_BACKPRESSURE_PHASES[0].pump.polls !== 0) {
+  throw new Error('The client pause must start with zero direct and pump polls');
+}
+if (RELAY_BACKPRESSURE_PHASES[1].direct.delivered !== 1 || RELAY_BACKPRESSURE_PHASES[2].pump.delivered !== 1) {
+  throw new Error('Pending must not deliver a frame');
+}
+if (RELAY_BACKPRESSURE_PHASES[6].pump.queue !== 2 || RELAY_PUMP_PAUSE_POLLS !== 3 || RELAY_PUMP_PEAK_QUEUE !== 2) {
+  throw new Error('The hypothetical pump must read three times and queue two frames during the client pause');
+}
+if (!RELAY_BACKPRESSURE_PHASES.every((phase) => phase.direct.queue === 0)) {
+  throw new Error('DirectResponseBody must never add an adapter queue');
+}
+if (relayFinal.direct.polls !== 4 || relayFinal.direct.delivered !== 3 || !relayFinal.direct.eof || relayFinal.pump.polls !== 4 || relayFinal.pump.delivered !== 3 || relayFinal.pump.queue !== 0 || !relayFinal.pump.eof) {
+  throw new Error('Both examples must deliver three frames, drain their queues and reach EOF after four upstream polls');
+}
+if (relayFinal.direct.history.join(',') !== 'pause,pending,frame2,frame3,eof' || relayFinal.pump.history.join(',') !== 'pause,pending,frame2,frame3,drain2,drain3,eof') {
+  throw new Error('Phase histories must preserve the same events that produced the counts');
+}
 
 // Constructed memory-fraction example: one card, weights first, the remainder for KV.
 export const BUDGET_CARD_GIB = 80;

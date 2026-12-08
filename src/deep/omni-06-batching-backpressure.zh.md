@@ -416,51 +416,62 @@ coordinator 对可选 `stream_queue` 另有一条容易混淆的要求：若调�
 
 ## 第 8 步 · 响应帧由下游逐次拉取
 
-> **一句话：** 传输尚未终止时，下游每调用一次 `poll_frame()`，router 的响应 adapter（转接框）就向上游调用一次；一次最多交出一帧，自己不另建应用队列。
+> **一句话：** 同一个客户端暂停时，实际 `DirectResponseBody` 不再向上游 poll，adapter 队列仍为空；假设的 body pump 会继续 poll，并攒下两帧。
 
 ### 图上是什么
 
-- `poll_frame()` 可以读成「来取下一帧」。橙色箭头从 client 指向 router、再指向 worker，表示读取请求向上游传；蓝色箭头反向表示响应数据向下游返回。
-- 教学例子共有三帧，第 1 帧已交给 client，另外两帧仍在上游。这里的帧是 HTTP body data frame，不是第 4 步的 mel 音频帧。
-- 中间的 `DirectResponseBody` 包装 worker 的 `reqwest::Body`，再装进下游 `axum::Body`。它持有第 7 步的 request lease，但不启动额外 body pump、应用队列或 relay task。
-- 下游调用 router 的 `poll_frame()` 时，adapter 直接调用内部 body 的 `poll_frame()`。返回值可以是 `Pending`、一个数据帧、EOF 或错误；一次调用不会由这个循环主动聚集多帧。
-- 动画先发出一次 client poll，再发出一次内部 poll，把第 2 帧交回 router，最后交给 client。计数从「交付 1 帧、上游 2 帧」变成「交付 2 帧、上游 1 帧」，adapter 队列始终为 0。
-- 如果下游此刻不 poll，这个 adapter 也不会自行向内部 body 再 poll 一次。读取需求因此沿相反方向传回上游，形成响应路径的背压。
+- `poll` 可以读成「来取下一帧」，adapter 把客户端的 poll 转给 worker。HTTP body frame 是响应里的一段数据，不是第 4 步的 mel 音频帧。`Pending` 表示现在还没数据帧，EOF 表示响应结束。$Q$ 表示 adapter 自己队列里的帧数。
+- 两个独立例子的起点相同：第 1 帧已交付，第 2、3 帧还在上游。蓝色是实际 direct body，橙色是假设的 body pump，后者不是 router 代码。
+- direct 例子中，客户端先暂停，poll 数为 0。恢复后先收到一次 `Pending`，再收到第 2、3 帧，最后收到 EOF。poll 数从 0 到 4，交付数从 1 到 3，$Q$ 始终为 0。
+- body pump 例子中，客户端仍在暂停，假想的后台读取任务先返回一次 `Pending`，再读第 2 帧和第 3 帧。队列从空变成 `[2]`，再变成 `[2, 3]`。
+- 客户端恢复后取走第 2、3 帧，队列从 2 降到 1 再到 0。后台第 4 次 poll 随后收到 EOF。
+- 动画每相只改变一个面板。两个面板都保留过程记录，末相仍能看到 `Pending`、两帧、队列增长和取空，以及 EOF。
+- 手机只显示当前变化的面板。末相用两张紧凑卡同时保留两份记录，计数和过程不变。
 
 ### 代入图上的数
 
-设下游调用次数为 $P=1$，本 adapter 对应的上游调用次数也是 $P=1$。一次返回的数据帧数 $F$ 满足：
+两个例子都有总帧数 $T=3$、初始交付数 $D_0=1$，初始上游帧数 $U_0$ 为：
 
-$$P=1\quad\Longrightarrow\quad 0\leq F\leq1$$
+$$U_0=T-D_0=3-1=2$$
 
-图中 adapter 自己维护的应用队列数记为 $Q$：
+direct 例子的客户端暂停时：
 
-$$Q=0$$
+$$P_{down}=P_{up}=0,\qquad Q_{max}=0$$
 
-教学例子的总帧数为 $T=3$，已交付帧数为 $D=1$，仍在上游的帧数为 $U$：
+恢复后的第 1 次 poll 返回 `Pending`，所以 $P_{down}=P_{up}=1$、$F=0$、$D=1$。第 2、3 次 poll 各交付一帧：
 
-$$U=T-D=3-1=2$$
+$$(P_{up},D)=(2,2)\rightarrow(3,3)$$
 
-动画中的 poll 交出第 2 帧后，$D'=2$，仍在上游的帧数为：
+第 4 次 poll 返回 EOF，不新增数据帧。
 
-$$U'=T-D'=3-2=1$$
+假设 body pump 的客户端暂停时，一次 `Pending` 加两次数据读取得到：
+
+$$P_{up}=3,\qquad Q:0\rightarrow0\rightarrow1\rightarrow2,\qquad Q_{max}=2$$
+
+客户端恢复后直接取走队列里的两帧，不需要再读上游：
+
+$$Q:2\rightarrow1\rightarrow0,\qquad D:1\rightarrow2\rightarrow3$$
+
+body pump 第 4 次后台 poll 返回 EOF。
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $P$ | 本例的一次下游 poll | 教学构造的一次调用 |
-| $F$ | 这次 poll 返回的数据帧数 | `Pending` 为 0，一个就绪数据帧为 1 |
-| $Q$ | 这个响应 adapter 自己增加的应用队列数 | 直接 body 结构没有该队列，记为 0 |
-| $T$ | 教学例子的总数据帧数 | 构造的三帧 |
-| $D$ | 本次 poll 前已交给下游的帧数 | 初态交付第 1 帧，随后 $D'=2$ |
-| $U$ | 本次 poll 前仍在上游的帧数 | 3 减 1 得到 2，随后 $U'=1$ |
+| $P_{down}$ | direct 例子的客户端 poll 数 | 暂停为 0，恢复后逐次增加 |
+| $P_{up}$ | 上游 poll 数 | 暂停的 direct 为 0，暂停的假设 pump 为 3 |
+| $F$ | 一次 poll 返回的数据帧数 | `Pending` 为 0，一个就绪数据帧为 1 |
+| $Q$ | adapter 自己队列里的帧数 | direct 始终为空；假设 pump 最高为 `[2, 3]` |
+| $D$ | 已交给客户端的帧数 | 初始为 1，两帧交付后为 3 |
+| $T$ | 构造的 HTTP body frame 总数 | 三帧 |
 
-$Q=0$ 是对这个 adapter 结构的描述，不是测量出来的延迟，也不表示整个网络栈没有任何缓冲。$0\leq F\leq1$ 只约束一次 `poll_frame()` 调用，不限制一条完整响应有多少帧。
+direct 例子的 $Q=0$ 只描述这个 adapter 的结构，不表示整个网络栈没有缓冲。body pump 是反事实对照，不是另一种实际实现，也不是性能测量。
 
 ### 代码怎样直接转发 poll
 
 router 收到上游响应后，保留状态码和清理后的 headers，用 `DirectResponseBody::new(body, lease, metrics)` 包装上游 body，再构造下游 `Response<axum::Body>`。这条路径没有另开任务先把全部响应读进内存。
 
 `DirectResponseBody.poll_frame()` 在尚未终止时，对 `inner` 调用一次 `Pin::new(inner).poll_frame(cx)`。若内部返回 `Pending`，它也返回 `Pending`；若返回一个数据 frame，它把这个 frame 交给下游；若返回 EOF 或上游错误，就进入终止处理。
+
+下游没有调用时，这个 adapter 就没有 poll 可以转发。它自己也没有应用队列或后台 body pump。因此 direct 面板暂停时，上游 poll 为 0，$Q=0$。
 
 终止处理会 drop 内部 body 和 request lease。正常 EOF、上游错误与下游取消因此都能释放第 7 步的准入资源，同时记录相应的 body termination。
 
@@ -472,7 +483,7 @@ HTTP 框架、TCP socket、操作系统和 worker 内部仍可能缓冲数据。
 
 ### 边界与出处
 
-本步用三帧解释调用关系，不是实测吞吐，也不承诺每次 poll 都有数据。上游尚未就绪时，`Pending` 是正常结果；出现 trailers 时，这个 adapter 按上游协议错误处理。backpressure 的传播粒度和实际等待还取决于 HTTP 运行时与网络。
+三帧和 body pump 都是构造的教学例子，不是吞吐测量或实际配置。一次 poll 不一定有数据，上游没准备好时返回 `Pending` 很正常。出现 trailers 时，这个 adapter 按上游协议错误处理。backpressure 的传播粒度和实际等待还取决于 HTTP 运行时与网络。
 
 - <code>docs/basic_usage/<wbr>omni_router.md:240-251</code>：许可生命周期，以及 request/response body 不使用 body pump、应用队列或额外 relay task 的直接背压。
 - <code>sglang_omni_router/src/http_relay/<wbr>mod.rs:219-233</code>：把上游 body 包装成 `DirectResponseBody`，再构造下游响应。
@@ -484,4 +495,4 @@ HTTP 框架、TCP socket、操作系统和 worker 内部仍可能缓冲数据。
 
 ### 接下来
 
-本章限制了同时运行的工作量：收集预算、帧预算、准入上限和不加队列的响应转发。已准入的请求和已加载的模型占多少显存，本章还没有数过。下一章回答：权重、KV 和副本各占一张卡的多少，placement 又怎样校验这份共享预算。
+本章限制了同时运行的工作量：收集预算、帧预算、准入上限和不加队列的响应转发。已准入的请求和已加载的模型占多少显存，本章还没有数过。下一章回答：权重和 KV 各占一张卡的多少，placement 又怎样校验这份共享预算？

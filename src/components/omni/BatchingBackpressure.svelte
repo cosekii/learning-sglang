@@ -65,11 +65,9 @@
     ADMISSION_ROUTER_STATUS,
     ADMISSION_COORDINATOR_STATUS,
     RELAY_TEACHING_FRAME_COUNT,
-    RELAY_DELIVERED_FRAME_COUNT,
-    RELAY_UPSTREAM_FRAME_COUNT,
-    RELAY_POLL_COUNT,
-    RELAY_MAX_FRAMES_PER_POLL,
-    RELAY_ADAPTER_QUEUE_COUNT,
+    RELAY_BACKPRESSURE_PHASES,
+    RELAY_PUMP_PAUSE_POLLS,
+    RELAY_PUMP_PEAK_QUEUE,
   } from '../../omni/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -96,8 +94,8 @@
     caption: 'Both limits are full, so C gets an immediate error. Router admission returns 429; a full coordinator returns 503.',
     captionZh: '两处容量都满，C 会立刻收到错误。Router 拒绝是 429；coordinator 满了是 503。',
   }, {
-    caption: 'Each downstream poll triggers one upstream poll and returns at most one frame. More requests need more memory: how much of one card do weights and KV take?',
-    captionZh: '下游 poll 转成一次上游 poll，每次最多交出一帧。请求越多，显存越紧：权重和 KV 各占一张卡的多少？',
+    caption: 'When this client pauses, direct polling stops and the adapter queue stays empty. A hypothetical pump keeps reading, so its queue grows.',
+    captionZh: '客户端不取，直接 poll 就停，adapter 队列仍空。假设的 body pump 继续取，队列会增长。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -105,7 +103,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [5, 4, 5, 3, 11, 4, 5, 5];
+  const PHASE_COUNTS = [5, 4, 5, 3, 11, 4, 5, RELAY_BACKPRESSURE_PHASES.length];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -133,7 +131,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 4 ? 320 : step === 2 ? 610 : step === 6 ? 820 : step === 5 || step === 7 ? 700 : 680) : step === 2 ? 460 : step >= 4 ? 500 : step > 0 ? 450 : 410);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 4 ? 320 : step === 2 ? 610 : step === 6 ? 820 : step === 7 ? 260 : step === 5 ? 700 : 680) : step === 7 ? 400 : step === 2 ? 460 : step >= 4 ? 500 : step > 0 ? 450 : 410);
   const panels = $derived([
     { x: phone ? 15 : 20, y: phone ? 82 : 86, wait: 0 },
     { x: phone ? 15 : 375, y: phone ? 330 : 86, wait: BATCH_WAIT_ACTIVE_MS },
@@ -162,14 +160,43 @@
     { x: phone ? 15 : 20, y: phone ? 82 : 92, kind: 'router', title: t('ROUTER · before worker dispatch', 'ROUTER · 发往 worker 之前') },
     { x: phone ? 15 : 375, y: phone ? 400 : 92, kind: 'coordinator', title: t('COORDINATOR · before pipeline submit', 'COORDINATOR · 交给 pipeline 之前') },
   ]);
-  const relayNodes = $derived([
-    { title: 'WORKER', subtitle: 'reqwest::Body', detail: t(`${phase >= 4 ? RELAY_UPSTREAM_FRAME_COUNT - 1 : RELAY_UPSTREAM_FRAME_COUNT} frames still upstream`, `${phase >= 4 ? RELAY_UPSTREAM_FRAME_COUNT - 1 : RELAY_UPSTREAM_FRAME_COUNT} 帧仍在上游`) },
-    { title: 'ROUTER', subtitle: 'DirectResponseBody', detail: t(`own app queue = ${RELAY_ADAPTER_QUEUE_COUNT}`, `自己的应用队列 = ${RELAY_ADAPTER_QUEUE_COUNT}`) },
-    { title: 'CLIENT', subtitle: t('downstream consumer', '下游消费者'), detail: t(`frame ${phase >= 4 ? RELAY_DELIVERED_FRAME_COUNT + 1 : RELAY_DELIVERED_FRAME_COUNT} delivered`, `已收到第 ${phase >= 4 ? RELAY_DELIVERED_FRAME_COUNT + 1 : RELAY_DELIVERED_FRAME_COUNT} 帧`) },
-  ].map((node, index) => ({
-    ...node,
-    x: phone ? 30 : 20 + index * 245,
-    y: phone ? 100 + index * 160 : 130,
+  type RelayState = (typeof RELAY_BACKPRESSURE_PHASES)[number]['direct' | 'pump'];
+  const relayStatus = (kind: 'direct' | 'pump', state: RelayState): string => {
+    switch (state.action) {
+      case 'pause': return kind === 'direct' ? t('CLIENT PAUSED · no poll', '客户端暂停 · 不 poll') : t('CLIENT PAUSED · no pump poll yet', '客户端暂停 · body pump 尚未 poll');
+      case 'pending': return kind === 'direct' ? t(`RESUME · poll ${state.polls} → Pending`, `恢复 · 第 ${state.polls} 次 poll → Pending`) : t(`pump poll ${state.polls} → Pending`, `body pump 第 ${state.polls} 次 poll → Pending`);
+      case 'frame2':
+      case 'frame3': {
+        const frame = state.action === 'frame2' ? 2 : 3;
+        return kind === 'direct' ? t(`poll ${state.polls} → frame ${frame}`, `第 ${state.polls} 次 poll → 第 ${frame} 帧`) : t(`pump poll ${state.polls} → frame ${frame} queued`, `body pump 第 ${state.polls} 次 poll → 第 ${frame} 帧入队`);
+      }
+      case 'drain2': return t('RESUME · client takes frame 2', '恢复 · 客户端取走第 2 帧');
+      case 'drain3': return t('client takes frame 3', '客户端取走第 3 帧');
+      case 'eof': return kind === 'direct' ? t(`poll ${state.polls} → EOF · lease released`, `第 ${state.polls} 次 poll → EOF · 租约释放`) : t(`pump poll ${state.polls} → EOF · hypothetical complete`, `body pump 第 ${state.polls} 次 poll → EOF · 假设例完成`);
+      default: { const exhaustive: never = state.action; return exhaustive; }
+    }
+  };
+  const relayHistory = (kind: 'direct' | 'pump', state: RelayState) => state.history.filter((event) => event !== 'drain3').map((event) => {
+    switch (event) {
+      case 'pause': return t('pause', '暂停');
+      case 'pending': return 'Pending';
+      case 'frame2': return kind === 'direct' ? t('frame 2', '第 2 帧') : 'Q[2]';
+      case 'frame3': return kind === 'direct' ? t('frame 3', '第 3 帧') : 'Q[2, 3]';
+      case 'drain2': return t('drain', '取走');
+      case 'drain3': return '';
+      case 'eof': return 'EOF';
+      default: { const exhaustive: never = event; return exhaustive; }
+    }
+  }).join(' → ');
+  const relayPhase = $derived(RELAY_BACKPRESSURE_PHASES[Math.min(phase, RELAY_BACKPRESSURE_PHASES.length - 1)]);
+  const relayPreviousPhase = $derived(phase > 0 ? RELAY_BACKPRESSURE_PHASES[Math.min(phase - 1, RELAY_BACKPRESSURE_PHASES.length - 1)] : null);
+  const relayPanels = $derived([
+    { kind: 'direct', title: t('SHIPPED · DIRECT BODY', '实际代码 · DIRECT BODY'), subtitle: t('adapter forwards client polls to worker', 'adapter 把客户端 poll 转给 worker'), state: relayPhase.direct },
+    { kind: 'pump', title: t('HYPOTHETICAL · BODY PUMP', '假设 · BODY PUMP'), subtitle: t('made-up reader that polls without the client', '假想的读取任务，不等客户端也能 poll'), state: relayPhase.pump },
+  ].map((panel, index) => ({
+    ...panel,
+    x: phone ? 15 : 20 + index * 355,
+    active: panel.kind === 'direct' ? phase === 0 || panel.state.action !== relayPreviousPhase?.direct.action : phase > 0 && panel.state.action !== relayPreviousPhase?.pump.action,
   })));
 </script>
 
@@ -444,39 +471,39 @@
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Cap 2 and A/B/C are teaching values, not defaults.', '上限 2 和 A、B、C 都是教学值，不是部署默认值。') : t('Caps two and requests A, B, C are teaching values, not deployment defaults.', '上限 2 和 A、B、C 都是教学值，不是部署默认值。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: responses apply backpressure frame by frame.', '下一步：已接收的响应怎样逐帧施加背压。') : t('Next: an accepted response applies backpressure one frame at a time.', '下一步：已接收的响应怎样逐帧施加背压。')}</text>
       {:else if step === 7}
-      <text x={phone ? 15 : 20} y="20" class="tag strong">poll_frame() = {t('ask for the next frame', '来取下一帧')}</text>
-      <text x={phone ? 15 : 20} y="44" class="tag">{phone ? t('Blue: response data · orange: read demand', '蓝色：响应数据 · 橙色：读取请求') : t('Blue: response data → · orange: ← read demand', '蓝色：响应数据 → · 橙色：← 读取请求')}</text>
-      <text x={phone ? 15 : 20} y="66" class="tag">{phone ? t('Teaching example: 3 frames · frame 1 delivered', '教学例子：三帧数据，第 1 帧已交给下游') : t('Teaching example: three frames, with frame one already delivered', '教学例子：三帧数据，第 1 帧已交给下游')}</text>
-      {#each relayNodes as node}
-        <rect x={node.x} y={node.y} width={phone ? 240 : 190} height="120" rx="10" fill={node.title === 'ROUTER' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={node.title === 'ROUTER' ? 'var(--accent)' : 'var(--line)'} stroke-width={node.title === 'ROUTER' ? 2 : 1} />
-        <text x={node.x + 14} y={node.y + 27} class="rowlabel">{node.title}</text>
-        <text x={node.x + 14} y={node.y + 54} class="mono strong">{node.subtitle}</text>
-        <text x={node.x + 14} y={node.y + 82} class="tag">{node.detail}</text>
-        {#if node.title === 'ROUTER'}
-          <text x={node.x + 14} y={node.y + 103} class="tag">{phase >= 2 ? 'poll_frame() → inner.poll_frame()' : phase >= 1 ? 'poll_frame() · received' : 'poll_frame() · waiting'}</text>
-        {:else if node.title === 'WORKER'}
-          <text x={node.x + 14} y={node.y + 103} class="tag">{phase >= 3 ? 'frame 2 → router' : phase >= 2 ? 'inner.poll_frame() called' : 'waiting for inner poll'}</text>
-        {:else}
-          <text x={node.x + 14} y={node.y + 103} class="tag">{phase >= 4 ? 'frame 2 delivered' : phase >= 1 ? 'poll_frame() sent' : 'waiting to poll'}</text>
+      <text x={phone ? 15 : 20} y={phone ? 16 : 20} class="tag strong">{phone ? t('poll = ask for next frame · frame = response data', 'poll = 来取下一帧 · frame = 一段响应数据') : t('poll = ask for the next frame · HTTP body frame = one data chunk in a response', 'poll = 来取下一帧 · HTTP body frame = 响应里的一段数据')}</text>
+      <text x={phone ? 15 : 20} y={phone ? 36 : 44} class="tag">Pending = {t(phone ? 'no data' : 'no frame ready yet', '还没数据')} · EOF = {t(phone ? 'end' : 'end of response', '响应结束')} · Q = {t('adapter queue', 'adapter 队列')}</text>
+      {#if !phone}<text x="20" y="66" class="tag">{t('start: 1 delivered + 2 upstream', '起点：交付 1 帧，上游还有 2 帧')}</text>{/if}
+      <rect x={phone ? 15 : 20} y={phone ? 53 : 76} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x={phone ? 31 : 36} y={phone ? 62 : 85} class="tag">{t('shipped', '实际代码')}</text>
+      <rect x={phone ? 100 : 110} y={phone ? 53 : 76} width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x={phone ? 116 : 126} y={phone ? 62 : 85} class="tag">{t(phone ? 'hypothetical' : 'hypothetical comparison', '假设对照')}</text>
+      {#each relayPanels as panel}
+        {@const status = relayStatus(panel.kind, panel.state)}
+        {@const history = relayHistory(panel.kind, panel.state)}
+        {@const finalPhone = phone && phase === 10}
+        {@const visible = !phone || finalPhone || (phase === 0 ? panel.kind === 'direct' : panel.active)}
+        {@const panelY = phone ? (finalPhone ? 68 + (panel.kind === 'direct' ? 0 : 70) : 72) : 100}
+        {#if visible}
+        <g data-relay-panel={panel.kind} data-relay-active={panel.active} data-relay-action={panel.state.action}>
+          <rect x={panel.x} y={panelY} width={phone ? 270 : 325} height={phone ? (finalPhone ? 60 : 100) : 190} rx="11" fill={panel.kind === 'direct' ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={panel.kind === 'direct' ? 'var(--accent)' : 'var(--gen)'} stroke-width="2" />
+          <text x={panel.x + 13} y={panelY + (phone ? 16 : 24)} class="rowlabel">{finalPhone && panel.kind === 'direct' ? t('ADAPTER · forwards polls', 'ADAPTER · 转发 poll') : panel.title}</text>
+          {#if finalPhone}
+            <text x={panel.x + 13} y={panelY + 34} class="tag">polls = {panel.state.polls} · delivered = {panel.state.delivered} / {RELAY_TEACHING_FRAME_COUNT} · Q = {chunks(panel.state.queueFrames)}</text>
+            <text x={panel.x + 13} y={panelY + 52} class="tag">{history}</text>
+          {:else}
+            <text x={panel.x + 13} y={panelY + (phone ? 31 : 47)} class="tag">{panel.subtitle}</text>
+            <text x={panel.x + 13} y={panelY + (phone ? 47 : 79)} class="tag strong">{status}</text>
+            <text x={panel.x + 13} y={panelY + (phone ? 62 : 108)} class="tag">{panel.kind === 'direct' ? t(`client polls = ${panel.state.polls} · upstream polls = ${panel.state.polls}`, `客户端 poll = ${panel.state.polls} · 上游 poll = ${panel.state.polls}`) : t(`background polls = ${panel.state.polls}`, `后台 poll = ${panel.state.polls}`)}</text>
+            <text x={panel.x + 13} y={panelY + (phone ? 77 : 134)} class="tag">delivered = {panel.state.delivered} / {RELAY_TEACHING_FRAME_COUNT} · upstream = {RELAY_TEACHING_FRAME_COUNT - panel.state.delivered - panel.state.queueFrames.length} · Q = {chunks(panel.state.queueFrames)}</text>
+            <text x={panel.x + 13} y={panelY + (phone ? 92 : 164)} class="tag">{history}</text>
+          {/if}
+        </g>
         {/if}
       {/each}
-      {#if phone}
-        <path d="M85 224 V252" stroke="var(--accent)" stroke-width="2" marker-end="url(#batch-arrow)" opacity={phase >= 3 ? 1 : 0.15} />
-        <path d="M85 384 V412" stroke="var(--accent)" stroke-width="2" marker-end="url(#batch-arrow)" opacity={phase >= 4 ? 1 : 0.15} />
-        <path d="M215 256 V228" stroke="var(--gen)" stroke-width="2" marker-end="url(#batch-arrow-gen)" opacity={phase >= 2 ? 1 : 0.15} />
-        <path d="M215 416 V388" stroke="var(--gen)" stroke-width="2" marker-end="url(#batch-arrow-gen)" opacity={phase >= 1 ? 1 : 0.15} />
-      {:else}
-        <path d="M214 170 H257" stroke="var(--accent)" stroke-width="2" marker-end="url(#batch-arrow)" opacity={phase >= 3 ? 1 : 0.15} />
-        <path d="M459 170 H502" stroke="var(--accent)" stroke-width="2" marker-end="url(#batch-arrow)" opacity={phase >= 4 ? 1 : 0.15} />
-        <path d="M261 220 H218" stroke="var(--gen)" stroke-width="2" marker-end="url(#batch-arrow-gen)" opacity={phase >= 2 ? 1 : 0.15} />
-        <path d="M506 220 H463" stroke="var(--gen)" stroke-width="2" marker-end="url(#batch-arrow-gen)" opacity={phase >= 1 ? 1 : 0.15} />
-      {/if}
-      <text x={W / 2} y={phone ? 570 : 316} text-anchor="middle" class="mono strong">{RELAY_POLL_COUNT} {t('downstream poll', '次下游 poll')} → {RELAY_POLL_COUNT} {t('upstream poll', '次上游 poll')} → ≤ {RELAY_MAX_FRAMES_PER_POLL} {phone ? t('frame', '帧数据') : t('data frame', '帧数据')}</text>
-      <text x={W / 2} y={phone ? 596 : 344} text-anchor="middle" class="tag">{RELAY_TEACHING_FRAME_COUNT} {t('frames', '帧')} = {phase >= 4 ? RELAY_DELIVERED_FRAME_COUNT + 1 : RELAY_DELIVERED_FRAME_COUNT} {t('delivered', '帧已交付')} + {phase >= 4 ? RELAY_UPSTREAM_FRAME_COUNT - 1 : RELAY_UPSTREAM_FRAME_COUNT} {t('upstream', '帧在上游')}</text>
-      <text x={W / 2} y={phone ? 624 : 374} text-anchor="middle" class="tag strong">{t('No body pump · no application queue · no extra relay task', '不加 body pump · 不加应用队列 · 不加转发任务')}</text>
-      <text x={W / 2} y={phone ? 650 : 402} text-anchor="middle" class="tag">{phone ? t('Adapter queue = 0 · socket and worker buffers remain', '队列是 0 只指这个转接框；socket 和 worker 仍可缓冲。') : t('Queue zero covers this adapter; socket and worker buffers can remain.', '队列是 0 只指这个转接框；socket 和 worker 仍可缓冲。')}</text>
-      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Response relay only · upload/worker queues are separate', '这里只讲响应转发，不讲分类上传缓冲或 worker 内部队列。') : t('This is response relay, not classified-upload buffering or a worker-stage queue.', '这里只讲响应转发，不讲分类上传缓冲或 worker 内部队列。')}</text>
-      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: weights, KV and replicas in one card', '下一章：把权重、KV 和副本装进一张卡。') : t('Next chapter: fit weights, KV and replicas into one card.', '下一章：把权重、KV 和副本装进一张卡。')}</text>
+      {#if phase === 10}<text x={W / 2} y={phone ? 212 : 320} text-anchor="middle" class="mono strong">PAUSE · direct {RELAY_BACKPRESSURE_PHASES[0].direct.polls} polls / Q{RELAY_BACKPRESSURE_PHASES[0].direct.peakQueue} · pump {RELAY_PUMP_PAUSE_POLLS} polls / Q{RELAY_PUMP_PEAK_QUEUE}</text>{/if}
+      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('The pump is hypothetical; the shipped body adds no queue.', 'body pump 是假设；实际 DirectResponseBody 不加队列。') : t('The pump is hypothetical; shipped DirectResponseBody adds no application queue.', 'body pump 是假设；实际 DirectResponseBody 不加应用队列。')}</text>
+      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: how much of one card do weights and KV take?', '下一章：权重和 KV 各占一张卡的多少？') : t('Next chapter: how much of one card do weights and KV take?', '下一章：权重和 KV 各占一张卡的多少？')}</text>
       {/if}
     </svg>
   </div>

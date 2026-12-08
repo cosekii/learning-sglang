@@ -416,51 +416,62 @@ Step 8 follows an accepted response. The router's `DirectResponseBody` lets down
 
 ## Step 8 · Downstream consumers pull response frames
 
-> **In one sentence:** While the body is active, each downstream `poll_frame()` makes the router's response adapter poll upstream once, returning at most one frame without adding an application queue.
+> **In one sentence:** When the same client pauses, shipped `DirectResponseBody` makes no upstream poll and keeps its adapter queue empty; a hypothetical body pump keeps polling and queues two frames.
 
 ### What the picture shows
 
-- Read `poll_frame()` as “ask for the next frame.” Orange arrows point from client to router and then worker as read demand travels upstream. Blue arrows carry response data in the opposite direction.
-- The teaching example has three frames. Frame one has reached the client, while two remain upstream. These are HTTP body data frames, not the mel audio frames from Step 4.
-- `DirectResponseBody` wraps the worker's `reqwest::Body` inside the downstream `axum::Body`. It retains the request lease from Step 7 but starts no extra body pump, application queue or relay task.
-- When downstream polls the router, the adapter directly polls its inner body. The result can be `Pending`, one data frame, EOF or an error; this loop does not gather several frames per invocation.
-- The animation sends one client poll, then one inner poll, returns frame two to the router, then delivers it to the client. The counts change from one delivered plus two upstream to two delivered plus one upstream; the adapter queue stays zero throughout.
-- If downstream is not polling, this adapter does not poll its inner body by itself. Read demand travels back toward the upstream producer, providing response backpressure.
+- `poll` means “ask for the next frame.” The adapter forwards client polls to the worker. An HTTP body frame is one data chunk in a response, not a mel audio frame from Step 4. `Pending` means no frame is ready yet. EOF means the response has ended. $Q$ counts frames in the adapter-owned queue.
+- Both independent runs start with frame one delivered and frames two and three upstream. Blue marks the shipped direct body. Orange marks the hypothetical pump, which is not router code.
+- In the direct run, the client pauses with zero polls. It resumes with a `Pending`, then receives frames two and three, then receives EOF. Poll counts change from zero to four, delivered counts from one to three, and $Q$ stays zero.
+- In the pump run, the client stays paused while the imagined background reader returns one `Pending`, reads frame two, then reads frame three. Its queue changes from empty to `[2]` to `[2, 3]`.
+- The pump's client resumes and takes frames two and three. Its queue drains from two to one to zero. A fourth background poll then returns EOF.
+- The animation changes only one panel per phase. Each panel keeps its history, so the final state retains `Pending`, both frames, the queue's rise and drain, and EOF.
+- On phones, the stage shows only the panel that changes. The final phase shows both records in compact cards with the same counts and history.
 
 ### Work through the numbers
 
-Let downstream poll count be $P=1$. This adapter makes the same number of upstream polls, $P=1$. Returned data-frame count $F$ satisfies:
+Both runs have total frame count $T=3$, initial delivered count $D_0=1$, and initial upstream count $U_0$:
 
-$$P=1\quad\Longrightarrow\quad 0\leq F\leq1$$
+$$U_0=T-D_0=3-1=2$$
 
-Let $Q$ denote application queues owned by this adapter:
+During the direct run's client pause:
 
-$$Q=0$$
+$$P_{down}=P_{up}=0,\qquad Q_{max}=0$$
 
-The teaching example has total frame count $T=3$ and delivered count $D=1$, leaving upstream count $U$:
+The first poll after resume returns `Pending`, so $P_{down}=P_{up}=1$, $F=0$, and $D=1$. Polls two and three each return one frame:
 
-$$U=T-D=3-1=2$$
+$$(P_{up},D)=(2,2)\rightarrow(3,3)$$
 
-After the animation's poll delivers frame two, $D'=2$ and the remaining upstream count is:
+Poll four returns EOF. It does not add a data frame.
 
-$$U'=T-D'=3-2=1$$
+During the hypothetical pump's client pause, one `Pending` plus two data reads gives:
+
+$$P_{up}=3,\qquad Q:0\rightarrow0\rightarrow1\rightarrow2,\qquad Q_{max}=2$$
+
+On resume, the client drains the queue without another upstream read:
+
+$$Q:2\rightarrow1\rightarrow0,\qquad D:1\rightarrow2\rightarrow3$$
+
+The pump's fourth background poll returns EOF.
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $P$ | One downstream poll in this example | One constructed invocation |
-| $F$ | Data frames returned by that poll | Zero for `Pending`, one for a ready data frame |
-| $Q$ | Application queues added by this response adapter | Zero in the direct-body structure |
-| $T$ | Total data frames in the teaching example | Three constructed frames |
-| $D$ | Frames delivered downstream before the poll | Frame one in the initial figure; $D'=2$ afterward |
-| $U$ | Frames still upstream before the poll | Three minus one gives two; $U'=1$ afterward |
+| $P_{down}$ | Client poll count in the direct run | Zero during the pause, then one per resume poll |
+| $P_{up}$ | Upstream poll count | Zero for the paused direct body; three for the paused hypothetical pump |
+| $F$ | Data frames returned by one poll | Zero for `Pending`, one for a ready data frame |
+| $Q$ | Frames held in the adapter-owned queue | Empty in the direct run; `[2, 3]` at the hypothetical peak |
+| $D$ | Frames delivered to the client | One initially, three after both data frames arrive |
+| $T$ | Total constructed HTTP body frames | Three |
 
-$Q=0$ describes this adapter's structure. It is not a latency measurement or a claim that the whole network stack has no buffering. $0\leq F\leq1$ constrains one `poll_frame()` invocation, not the full response length.
+$Q=0$ in the direct run describes the adapter's structure, not every buffer in the network stack. The pump is a counterfactual teaching comparison, not a second implementation or a performance measurement.
 
 ### How the code forwards a poll
 
 After receiving the upstream response, the router preserves its status and sanitized headers. It calls `DirectResponseBody::new(body, lease, metrics)` and constructs a downstream `Response<axum::Body>`. No separate task first reads the entire response into memory.
 
 While active, `DirectResponseBody.poll_frame()` invokes `Pin::new(inner).poll_frame(cx)` once. Inner `Pending` becomes outer `Pending`; one inner data frame becomes one downstream frame. EOF and upstream errors enter terminal handling.
+
+With no downstream invocation, this adapter has no poll to forward. It also owns no application queue or background pump. That is why the direct panel's pause has zero upstream polls and $Q=0$.
 
 Terminal handling drops both the inner body and request lease. Normal EOF, upstream error and downstream cancellation therefore release Step 7's admission resources and record the corresponding body termination.
 
@@ -472,7 +483,7 @@ This path also does not describe classified uploads. Requests requiring body-own
 
 ### Boundaries and sources
 
-Three frames illustrate call flow; they are not throughput measurements. A poll need not return data: `Pending` is normal when upstream is not ready. This adapter treats trailers as an upstream protocol error. HTTP runtime and network behavior determine the actual waiting and propagation granularity.
+Three frames and the pump are constructed teaching examples, not throughput measurements or shipped configuration. A poll need not return data: `Pending` is normal when upstream is not ready. This adapter treats trailers as an upstream protocol error. HTTP runtime and network behavior determine the actual waiting and propagation granularity.
 
 - <code>docs/basic_usage/<wbr>omni_router.md:240-251</code>: permit lifetime and direct request/response backpressure without a body pump, application queue or extra relay task.
 - <code>sglang_omni_router/src/http_relay/<wbr>mod.rs:219-233</code>: wrap the upstream body in `DirectResponseBody` and construct the downstream response.
@@ -484,4 +495,4 @@ Line numbers refer to <code>origin/main@<wbr>21a6d229c3d2075da5e97848f94e0d2ac8a
 
 ### Next
 
-The chapter bounded how much work runs at once: collection budgets, frame budgets, admission caps and a queue-free response relay. It did not count the GPU memory that admitted requests and loaded models occupy. The next chapter asks how much of one card the weights, KV and replicas take, and how the placement checks that shared budget.
+The chapter bounded how much work runs at once: collection budgets, frame budgets, admission caps and a queue-free response relay. It did not count the GPU memory that admitted requests and loaded models occupy. How much of one card do the weights and KV take, and how does placement check that shared budget?
