@@ -597,7 +597,7 @@ $$R.\mathrm{stream\_state}=S$$
 
 `store_state()` 执行 `payload.data = state.to_dict()`，再返回同一个 payload。它不合并未知旧数据，也不替换 payload 的 request id 和 request 对象。
 
-`load_state()` 调用所给类的 `from_dict(payload.data)`。本例的类是 `Qwen3OmniPipelineState`。它的 `to_dict()` 会写出非空 `stream_state`；`from_dict()` 在这个值是 dict 时还原它。状态缺失或为空时使用 dataclass 默认值，这种情况没有画出。
+`load_state()` 调用所给类的 `from_dict(payload.data)`。本例的类是 `Qwen3OmniPipelineState`。它的 `to_dict()` 会写出非空 `stream_state`；`from_dict()` 在这个值是 dict 时还原它。状态缺失或为空时使用 dataclass 默认值，第 10 步画出空 `stream_state` 的情况。
 
 `StagePayload.to_dict()` 另外包含 `_type`、`request_id`、`request` 和 `data`。第 2 步的 scheduler 本地字段 `prefetched_chunks` 与 `prefetched_stream_done` 不进入这个传输字典。
 
@@ -612,6 +612,64 @@ $$R.\mathrm{stream\_state}=S$$
 - [`store_state()` 与 `load_state()`：<code>sglang_omni/<wbr>scheduling/<wbr>pipeline_<wbr>state.py:394-400</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/scheduling/pipeline_state.py#L394-L400)。
 - [`StagePayload` 把请求上下文放在 `data` 外，并把本地 prefetch 状态留在传输字典外：<code>sglang_omni/<wbr>proto/<wbr>request.py:60-96</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/proto/request.py#L60-L96)。
 - [往返测试比较 payload 字段和还原属性：<code>tests/<wbr>unit_test/<wbr>scheduling/<wbr>test_<wbr>pipeline_<wbr>state.py:105-140</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/scheduling/test_pipeline_state.py#L105-L140)。
+
+### 接下来
+
+下一步用空 `stream_state` 再做一次往返，并与本步的 3 个字段比较数量。
+
+## 第 10 步 · 空状态还原后仍为空
+
+> **一句话：** `to_dict()` 不为空字典写入 `stream_state` 字段，`from_dict()` 还原出空字典。
+
+### 图上是什么
+
+- 左侧 source 卡从 `stream_state = {}` 和 0 个字段开始，中间与右侧卡片先用灰虚线等待。
+- 操作行写 `store_state → to_dict · load_state → from_dict`。下一相说明 `store_state` 把 `to_dict()` 返回的字典赋给 `payload.data`。中间卡显示 `{}`，并明确没有写入 `stream_state` 字段。
+- 还原行写 `load_state → Qwen3OmniPipelineState.from_dict`，桌面行补上 `(payload.data)`。右侧卡还原出 `stream_state = {}`，仍为 0 个字段。
+- 蓝色表示当前结果。末相并列第 9 步的「3 个字段 → 3 个字段」和本步的「0 个字段 → 未写入 → 0 个字段」。
+
+### 公式
+
+设 $Q$ 是源 `Qwen3OmniPipelineState`，$S=Q.\mathrm{stream\_state}$，$D$ 是 `to_dict()` 返回的字典，$C$ 是 Qwen 状态类，$R$ 是还原后的状态：
+
+$$S=\{\},\qquad D=Q.\mathrm{to\_dict}(),\qquad R=C.\mathrm{from\_dict}(D)$$
+
+空输入和还原结果满足：
+
+$$|S|=0,\qquad \mathrm{stream\_state}\notin\mathrm{keys}(D),\qquad R.\mathrm{stream\_state}=\{\}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $Q$ | 源 pipeline state | 构造的 `Qwen3OmniPipelineState` |
+| $S$ | 源 stream 字段 | $Q.\mathrm{stream\_state}$ |
+| $D$ | 序列化后的 `payload.data` | `store_state()` |
+| $C$ | 还原类 | <code>Qwen3Omni<wbr>PipelineState</code> |
+| $R$ | 还原 state | `load_state()` |
+| $\mathrm{keys}(D)$ | payload 里已有的字段名 | `to_dict()` 的输出 |
+
+### 代入图上的数
+
+| 例子 | 源字段数 | `payload.data` 里的 `stream_state` | 还原字段数 |
+|---|---:|---|---:|
+| 第 9 步 | 3 | 已写入 | 3 |
+| 第 10 步 | 0 | 未写入 | 0 |
+
+0 来自 `{}`。本例不编造 `token_ids`、`text` 或 `emitted_text` 的空值。
+
+### 源码怎样处理空状态
+
+dataclass 用 `field(default_factory=dict)` 声明 `stream_state`，所以新建的 pipeline state 从 `{}` 开始。`to_dict()` 只在字典为真时写入 `stream_state`。空字典因此不会在 `payload.data` 里留下这个字段。
+
+`from_dict()` 读取 `data.get("stream_state")`。字段不存在时得到 `None`，而 `None` 不是 dict。方法给新状态的 `stream_state` 传入 `{}`。这是 dataclass 默认值，不是从 payload 找回的旧值。
+
+### 边界与出处
+
+这个构造例只讲空 `stream_state`，不展开非字典 payload、其他 pipeline-state 默认值、传输或 DataRef 还原。没有为这个具体例子运行公开测试。
+
+以下来源位于 <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6<wbr>2239a3ad<wbr>d428636c</code>：
+
+- [`Qwen3OmniPipelineState` 提供空默认值，并按条件写入 `stream_state`：<code>sglang_omni/<wbr>models/<wbr>qwen3_<wbr>omni/<wbr>payload_<wbr>types.py:101-184</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/payload_types.py#L101-L184)。
+- [`store_state()` 与 `load_state()` 连接两个 helper：<code>sglang_omni/<wbr>scheduling/<wbr>pipeline_<wbr>state.py:394-400</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/scheduling/pipeline_state.py#L394-L400)。
 
 ### 接下来
 

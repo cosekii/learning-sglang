@@ -462,6 +462,8 @@ export const READINESS_STATE_FIELDS = [
   { key: 'emitted_text', value: '"H"' },
 ] as const;
 export const READINESS_STATE_FIELD_COUNT = READINESS_STATE_FIELDS.length;
+export const READINESS_EMPTY_STATE_FIELDS = [] as const;
+export const READINESS_EMPTY_STATE_FIELD_COUNT = READINESS_EMPTY_STATE_FIELDS.length;
 
 // Two results and one illustrative storage space; this is not a configured pool size.
 export const LIFETIME_RESULT_IDS = ['A', 'B'] as const;

@@ -13,7 +13,7 @@ export const deep = await deepFor('omni-04-readiness-contracts');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-Step 1 constructs an image-only request A in the speech topology. Its expected sources are `image_encoder` and `preprocessing`. The image result arrives first and is buffered; preprocessing arrives second, resolves the expected-source set and completes the fan-in. One request panel moves through 0/2, 1/2 and 2/2 arrived payloads for this teaching example, not seconds or throughput. The figure covers dispatch after a one-shot fan-in into `thinker`, not the start of prefill. The waiting-rule map covers Steps 1–4: one-shot handoff here, buffered stream in Steps 2–3, then decode feedback in Step 4. Step 5 follows an excluded row out of and back into the batch. Step 6 covers the failure branch, and Steps 7–9 separately cover stream endings, unknown-id reads and state transport.
+Step 1 constructs an image-only request A in the speech topology. Its expected sources are `image_encoder` and `preprocessing`. The image result arrives first and is buffered; preprocessing arrives second, resolves the expected-source set and completes the fan-in. One request panel moves through 0/2, 1/2 and 2/2 arrived payloads for this teaching example, not seconds or throughput. The figure covers dispatch after a one-shot fan-in into `thinker`, not the start of prefill. The waiting-rule map covers Steps 1–4: one-shot handoff here, buffered stream in Steps 2–3, then decode feedback in Step 4. Step 5 follows an excluded row out of and back into the batch. Step 6 covers the failure branch, and Steps 7–10 separately cover stream endings, unknown-id reads, state transport and empty-state transport.
 
 Step 2 is the buffered stream's `store 1 of 2` stage. A buffered stream lets early chunks wait in arrival order before the whole result arrives. The shipped `talker_ar` configuration opts in with `can_accept_stream_before_payload=True`. Its three-chunk `thinker → talker_ar` example stores one, two, then three chunks and attaches them to the payload as `prefetched_chunks = [0,1,2]`. A separate constructed start keeps request A and chunk 0 but sets the flag to false, the default for a stage. This time the chunk does not enter the scheduler inbox: the stage calls `scheduler.abort(A)`, then `send_failure(A)` emits `CompleteMessage(success=False)` because the stage is not configured for pre-payload stream data. This is a failed completion, not deferred request construction. The figure covers receiving, storage and this rejection branch, not the start of computation. Three chunks are an example, not a required stream length.
 
@@ -31,14 +31,16 @@ Step 8 constructs two independent reads from `queues = {}` and `closed = {A}`. A
 
 Step 9 constructs a `Qwen3OmniPipelineState.stream_state` with `token_ids=[7,11]`, `text="Hi"` and `emitted_text="H"`. `store_state()` replaces `payload.data` with the state's dictionary; `load_state()` calls `Qwen3OmniPipelineState.from_dict(payload.data)`. All three fields reappear unchanged, while `request_id` stays outside `payload.data`. The helpers do not perform transport or DataRef reconstruction. The token ids are teaching values, not a tokenization of `Hi`.
 
-Step 1 source revision: `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`. Step 2 source revision: `sglang-omni origin/main@f6827ed1907e392fd67d5f13fa315c016e2056e8`. Steps 3–9 source revision: `sglang-omni origin/main@6d8ed2dcf70da1b021bb14b62239a3add428636c`. The deep dive lists the exact files and lines.
+Step 10 starts with `stream_state={}`. `to_dict()` writes no `stream_state` field, so `payload.data` is `{}`. `from_dict()` finds no such field and restores the dataclass default, another empty `stream_state`. The stage compares this zero-field round trip with Step 9's three-field round trip. Other pipeline fields and transport stay outside the example.
+
+Step 1 source revision: `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`. Step 2 source revision: `sglang-omni origin/main@f6827ed1907e392fd67d5f13fa315c016e2056e8`. Steps 3–10 source revision: `sglang-omni origin/main@6d8ed2dcf70da1b021bb14b62239a3add428636c`. The deep dive lists the exact files and lines.
 
 </details>
 
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-第 1 步构造 speech 路线里只有图的请求 A，应等 `image_encoder` 和 `preprocessing` 两份结果。image 的完整结果先到并存下，preprocessing 随后到达，确定应等来源并补齐两路输入。同一个请求面板依次经过 0/2、1/2、2/2，数的是这个教学例子里已经到达的结果，不是等待秒数或吞吐量。本图只讲 one-shot 汇聚后交给 scheduler，不表示 prefill 已开始。等待地图覆盖第 1–4 步：本步是 one-shot handoff，第 2–3 步是 buffered stream，第 4 步是 decode feedback。第 5 步跟踪被排除的行怎样离开并回到 batch。第 6 步讲失败分支，第 7–9 步另讲流的结束、未知 id 的读取和状态传递。
+第 1 步构造 speech 路线里只有图的请求 A，应等 `image_encoder` 和 `preprocessing` 两份结果。image 的完整结果先到并存下，preprocessing 随后到达，确定应等来源并补齐两路输入。同一个请求面板依次经过 0/2、1/2、2/2，数的是这个教学例子里已经到达的结果，不是等待秒数或吞吐量。本图只讲 one-shot 汇聚后交给 scheduler，不表示 prefill 已开始。等待地图覆盖第 1–4 步：本步是 one-shot handoff，第 2–3 步是 buffered stream，第 4 步是 decode feedback。第 5 步跟踪被排除的行怎样离开并回到 batch。第 6 步讲失败分支，第 7–10 步另讲流的结束、未知 id 的读取、非空与空状态的传递。
 
 第 2 步是 buffered stream 的 `store 1 of 2` 阶段。buffered stream 让早到的 chunk 在整份结果到达前按顺序等待。实际 `talker_ar` 配置用 `can_accept_stream_before_payload=True` 允许这样做。`thinker → talker_ar` 的例子依次存下 1、2、3 个 chunk，再以 `prefetched_chunks = [0,1,2]` 附到 payload。另起构造开始保留请求 A 和 chunk 0，但把这个 flag 改为 false，也就是 stage 的默认值。这次 chunk 不进入 scheduler inbox：stage 先调用 `scheduler.abort(A)`，再由 `send_failure(A)` 发出 `CompleteMessage(success=False)`，原因是没有配置为接收 pre-payload 流数据。这是失败完成，不是推迟请求构建。图中只讲接收、保存和这条拒绝分支，不表示开始计算。每个结果不固定为 3 个 chunk。
 
@@ -56,6 +58,8 @@ Step 1 source revision: `sglang-omni origin/main@91d06c70b00746c0b2b84db12a31824
 
 第 9 步构造 `Qwen3OmniPipelineState.stream_state`，其中有 `token_ids=[7,11]`、`text="Hi"` 和 `emitted_text="H"`。`store_state()` 用状态字典替换 `payload.data`，`load_state()` 调用 `Qwen3OmniPipelineState.from_dict(payload.data)`。三个字段原样还原，`request_id` 始终在 `payload.data` 外。helper 本身不执行传输或 DataRef 还原。两个 token id 是教学值，不是 `Hi` 的真实分词结果。
 
-第 1 步源码版本：`sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`。第 2 步源码版本：`sglang-omni origin/main@f6827ed1907e392fd67d5f13fa315c016e2056e8`。第 3–9 步源码版本：`sglang-omni origin/main@6d8ed2dcf70da1b021bb14b62239a3add428636c`。精确文件和行号见深入讲解。
+第 10 步从 `stream_state={}` 开始。`to_dict()` 不写入 `stream_state` 字段，所以 `payload.data` 是 `{}`。`from_dict()` 找不到这个字段，还原出 dataclass 默认的空 `stream_state`。舞台把这个 0 字段往返与第 9 步的 3 字段往返并列。其他 pipeline 字段和传输过程不在本例展开。
+
+第 1 步源码版本：`sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`。第 2 步源码版本：`sglang-omni origin/main@f6827ed1907e392fd67d5f13fa315c016e2056e8`。第 3–10 步源码版本：`sglang-omni origin/main@6d8ed2dcf70da1b021bb14b62239a3add428636c`。精确文件和行号见深入讲解。
 
 </details>

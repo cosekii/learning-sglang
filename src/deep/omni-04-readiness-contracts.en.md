@@ -597,7 +597,7 @@ The two token ids are teaching values, not a tokenization of `Hi`. The example c
 
 `store_state()` assigns `payload.data = state.to_dict()` and returns the same payload. It does not merge old data or replace the payload's request id and request object.
 
-`load_state()` calls the supplied class's `from_dict(payload.data)`. Here that class is `Qwen3OmniPipelineState`. Its `to_dict()` emits a non-empty `stream_state`; `from_dict()` restores that dictionary when its value is a dict. Missing or empty state uses the dataclass defaults, a case not drawn here.
+`load_state()` calls the supplied class's `from_dict(payload.data)`. Here that class is `Qwen3OmniPipelineState`. Its `to_dict()` emits a non-empty `stream_state`; `from_dict()` restores that dictionary when its value is a dict. Missing or empty state uses the dataclass defaults; Step 10 draws the empty `stream_state` case.
 
 `StagePayload.to_dict()` separately includes `_type`, `request_id`, `request` and `data`. The scheduler-local `prefetched_chunks` and `prefetched_stream_done` fields from Step 2 stay outside that wire dictionary.
 
@@ -615,4 +615,62 @@ Sources on <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6
 
 ### Next
 
-The next chapter follows the stored data into its lifetime. Chapter 5 Step 1 asks when a stored result may be replaced safely; Step 2 introduces DataRef.
+The next step repeats the round trip with an empty `stream_state` and compares its field count with this step's three fields.
+
+## Step 10 · Keep an empty stream state empty
+
+> **In one sentence:** `to_dict()` writes no `stream_state` field for an empty dictionary, and `from_dict()` restores an empty dictionary.
+
+### What the picture shows
+
+- The source card starts with `stream_state = {}` and zero fields. The middle and right cards wait with gray dashes.
+- The operation line reads `store_state → to_dict · load_state → from_dict`. The next phase explains that `store_state` assigns the dictionary returned by `to_dict()` to `payload.data`. The middle card shows `{}` and states that no `stream_state` field was written.
+- The restore line reads `load_state → Qwen3OmniPipelineState.from_dict`; the desktop line adds `(payload.data)`. The right card restores `stream_state = {}` with zero fields.
+- Blue marks the current result. The last phase compares Step 9's `3 fields → 3 fields` with this step's `0 fields → not written → 0 fields`.
+
+### Formula
+
+Let $Q$ be the source `Qwen3OmniPipelineState`, $S=Q.\mathrm{stream\_state}$, $D$ the dictionary returned by `to_dict()`, $C$ the Qwen state class, and $R$ the restored state:
+
+$$S=\{\},\qquad D=Q.\mathrm{to\_dict}(),\qquad R=C.\mathrm{from\_dict}(D)$$
+
+The empty source and restored relation are:
+
+$$|S|=0,\qquad \mathrm{stream\_state}\notin\mathrm{keys}(D),\qquad R.\mathrm{stream\_state}=\{\}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $Q$ | Source pipeline state | Constructed `Qwen3OmniPipelineState` |
+| $S$ | Source stream fields | $Q.\mathrm{stream\_state}$ |
+| $D$ | Serialized `payload.data` | `store_state()` |
+| $C$ | Restore class | <code>Qwen3Omni<wbr>PipelineState</code> |
+| $R$ | Restored state | `load_state()` |
+| $\mathrm{keys}(D)$ | Field names present in the payload | `to_dict()` output |
+
+### The numbers on the stage
+
+| Example | Source fields | `stream_state` in `payload.data` | Restored fields |
+|---|---:|---|---:|
+| Step 9 | 3 | Written | 3 |
+| Step 10 | 0 | Not written | 0 |
+
+The zero count comes from `{}`. The example does not invent empty values for `token_ids`, `text` or `emitted_text`.
+
+### How the source handles the empty case
+
+The dataclass declares `stream_state` with `field(default_factory=dict)`, so a new pipeline state starts with `{}`. Its `to_dict()` writes `stream_state` only when the dictionary is truthy. An empty dictionary therefore produces no `stream_state` entry in `payload.data`.
+
+`from_dict()` reads `data.get("stream_state")`. With no entry, the result is `None`, which is not a dict. The method passes `{}` to the new state's `stream_state` field. This is the dataclass default, not a recovered value from the payload.
+
+### Scope and sources
+
+This constructed example covers only an empty `stream_state`. It does not expand non-dictionary payloads, other pipeline-state defaults, transport or DataRef reconstruction. No public test was run for this specific example.
+
+Sources on <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6<wbr>2239a3ad<wbr>d428636c</code>:
+
+- [`Qwen3OmniPipelineState` supplies the empty default and conditionally writes `stream_state`: <code>sglang_omni/<wbr>models/<wbr>qwen3_<wbr>omni/<wbr>payload_<wbr>types.py:101-184</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/payload_types.py#L101-L184).
+- [`store_state()` and `load_state()` connect the two helpers: <code>sglang_omni/<wbr>scheduling/<wbr>pipeline_<wbr>state.py:394-400</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/scheduling/pipeline_state.py#L394-L400).
+
+### Next
+
+The next chapter follows stored data into its lifetime. Chapter 5 Step 1 asks when a stored result may be replaced safely; Step 2 introduces DataRef.

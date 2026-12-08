@@ -5,8 +5,8 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 const base = (process.env.BASE || 'http://localhost:4355/learning-sglang').replace(/\/$/, '');
 const chapter = `${base}/omni/ch/04-readiness-contracts/`;
 const outDir = process.env.OUT || '.bot/out/omni25-full-matrix';
-const FINAL_PHASE = { 7: 4, 8: 2, 9: 3 };
-const STEPS = (process.env.STEPS || '7,8,9').split(',').map(Number);
+const FINAL_PHASE = { 7: 4, 8: 2, 9: 3, 10: 3 };
+const STEPS = (process.env.STEPS || '9,10').split(',').map(Number);
 mkdirSync(outDir, { recursive: true });
 
 const STATE = `(() => {
@@ -47,6 +47,13 @@ const STATE = `(() => {
     stateFields: ['source', 'payload', 'restored'].map((key) => ({ key, values: [...svg.querySelectorAll('[data-state-field="' + key + '"]')].map((el) => el.textContent.trim()) })),
     stateChecks: [...svg.querySelectorAll('[data-state-check]')].filter(visible).length,
     pendingLegend: svg.querySelector('[data-state-legend="pending"]') ? visible(svg.querySelector('[data-state-legend="pending"]')) : false,
+    emptyCards: ['source', 'payload', 'restored'].map((key) => {
+      const card = svg.querySelector('[data-empty-state-card="' + key + '"]');
+      const value = svg.querySelector('[data-empty-state-value="' + key + '"]');
+      return { key, present: Boolean(card), fill: card ? getComputedStyle(card).fill : '', stroke: card ? getComputedStyle(card).stroke : '', value: value?.textContent.trim() || '', omission: svg.querySelector('[data-empty-state-omission="' + key + '"]')?.textContent.trim() || '' };
+    }),
+    emptyPending: svg.querySelector('[data-empty-state-legend="pending"]') ? visible(svg.querySelector('[data-empty-state-legend="pending"]')) : false,
+    emptyComparison: [...svg.querySelectorAll('[data-empty-state-compare]')].filter(visible).map((el) => el.textContent.trim()),
     lookupPending: svg.querySelector('[data-lookup-legend="pending"]') ? visible(svg.querySelector('[data-lookup-legend="pending"]')) : false,
     lookupPanelCount: svg.querySelectorAll('[data-lookup-panel]').length,
     controlsBottom: document.querySelector('.controls')?.getBoundingClientRect().bottom || 0,
@@ -83,12 +90,12 @@ async function openEntry(page, step, entry, lang) {
     await page.press('ArrowRight');
   }
   await setLang(page, lang);
-  return waitFor(page, `document.querySelector('[data-animation-step]')?.getAttribute('data-animation-step') === '${step - 1}' && document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim() === '0${step} / 09'`);
+  return waitFor(page, `document.querySelector('[data-animation-step]')?.getAttribute('data-animation-step') === '${step - 1}' && document.querySelector('.counter')?.textContent.replace(/\s+/g, ' ').trim() === '${String(step).padStart(2, '0')} / 10'`);
 }
 
 function checkState(result, state, phase) {
   const failures = [];
-  if (!result.entered || state.counter !== `0${result.step} / 09` || state.step !== String(result.step - 1) || state.final !== String(FINAL_PHASE[result.step]) || state.phase !== String(phase)) failures.push('identity');
+  if (!result.entered || state.counter !== `${String(result.step).padStart(2, '0')} / 10` || state.step !== String(result.step - 1) || state.final !== String(FINAL_PHASE[result.step]) || state.phase !== String(phase)) failures.push('identity');
   if (result.step === 7) {
     if (state.text.includes('StreamSignal(is_done=true)') !== (phase >= 1)) failures.push('done signal timing');
     if (state.text.includes('StreamSignal(error=E)') !== (phase >= 2)) failures.push('error signal timing');
@@ -106,8 +113,8 @@ function checkState(result, state, phase) {
     if (!state.aria.includes('No queue for X')) failures.push('step 8 aria');
     if (state.lookupPanelCount !== 2) failures.push(`lookup panel count: ${state.lookupPanelCount}`);
     if (state.lookupPending !== (phase < 2)) failures.push('pending legend has no matching unresolved result');
-    if (result.combo === 'zh-390' && state.controlsBottom > state.viewportHeight) failures.push(`phone controls below viewport: ${state.controlsBottom} > ${state.viewportHeight}`);
-  } else {
+    if ((result.combo === 'zh-390' || result.combo === 'en-390') && state.controlsBottom > state.viewportHeight) failures.push(`phone controls below viewport: ${state.controlsBottom} > ${state.viewportHeight}`);
+  } else if (result.step === 9) {
     const expected = { source: 3, payload: phase >= 1 ? 3 : 0, restored: phase >= 2 ? 3 : 0 };
     for (const card of state.stateFields) {
       if (card.values.length !== expected[card.key]) failures.push(`${card.key} field count: ${card.values.length}`);
@@ -117,6 +124,26 @@ function checkState(result, state, phase) {
     if (state.pendingLegend !== state.stateFields.some((card) => card.values.length < 3)) failures.push('pending legend has no matching unfilled card');
     if (((state.text.includes('3 / 3 fields match')) || (state.text.includes('3 / 3 个字段一致'))) !== (phase >= 3)) failures.push('field comparison timing');
     if (!state.aria.includes('Qwen3OmniPipelineState')) failures.push('step 9 aria');
+  } else {
+    for (const card of state.emptyCards) {
+      if (!card.present) failures.push(`${card.key} empty-state card missing`);
+      const shouldFill = card.key === 'source' || (card.key === 'payload' ? phase >= 1 : phase >= 2);
+      if ((card.fill === 'rgb(255, 255, 255)') === shouldFill) failures.push(`${card.key} empty-state fill timing: ${card.fill}`);
+      if (card.key === 'source' && card.value !== 'stream_state = {}') failures.push(`source empty value: ${card.value}`);
+      if (card.key === 'payload') {
+        if (card.value !== (phase >= 1 ? '{}' : '')) failures.push(`payload empty value: ${card.value}`);
+        if ((card.omission.length > 0) !== (phase >= 1)) failures.push('payload omission timing');
+      }
+      if (card.key === 'restored' && card.value !== (phase >= 2 ? 'stream_state = {}' : '')) failures.push(`restored empty value: ${card.value}`);
+    }
+    if (!state.text.includes('store_state → to_dict · load_state → from_dict')) failures.push('store/load operation map missing');
+    if (phase === 1 && !(state.text.includes('assigns state.to_dict()') || state.text.includes('no stream_state field') || state.text.includes('不写 stream_state 字段'))) failures.push('store_state assignment explanation missing');
+    if (phase === 2 && !state.text.includes('load_state → Qwen3OmniPipelineState.from_dict')) failures.push('load_state/from_dict operation missing');
+    if (state.emptyPending !== (phase < 2)) failures.push('empty-state pending legend timing');
+    if (state.emptyComparison.length !== (phase >= 3 ? 2 : 0)) failures.push(`empty comparison count: ${state.emptyComparison.length}`);
+    if (phase >= 3 && !state.emptyComparison.some((text) => text.includes('Step 9') || text.includes('第 9 步'))) failures.push('missing non-empty comparison');
+    if (!state.aria.includes('stream_state') || !(state.aria.includes('empty') || state.aria.includes('空'))) failures.push('step 10 aria');
+    if ((result.combo === 'zh-390' || result.combo === 'en-390') && state.controlsBottom > state.viewportHeight) failures.push(`phone controls below viewport: ${state.controlsBottom} > ${state.viewportHeight}`);
   }
   if (state.outOfSvg.length) failures.push(`outOfSvg: ${JSON.stringify(state.outOfSvg)}`);
   if (state.overlaps.length) failures.push(`overlaps: ${JSON.stringify(state.overlaps)}`);
@@ -133,6 +160,7 @@ try {
     { name: 'en-desktop', lang: 'en', vp: {} },
     { name: 'zh-desktop', lang: 'zh', vp: {} },
     { name: 'zh-390', lang: 'zh', vp: { width: 390, height: 844, mobile: true } },
+    { name: 'en-390', lang: 'en', vp: { width: 390, height: 844, mobile: true } },
   ]) {
     for (const entry of ['direct', 'previous']) {
       const page = await browser.tab(combo.vp);
@@ -158,6 +186,12 @@ try {
           result.negativeControlDetected = checkState(result, broken, FINAL_PHASE[step]).some((failure) => failure.includes('unknown result timing'));
           if (!result.negativeControlDetected) result.failures.push('negative control was not detected');
         }
+        if (step === 10 && combo.name === 'en-desktop') {
+          await page.evaluate(`document.querySelector('[data-empty-state-value="restored"]')?.remove()`);
+          const broken = await page.evaluate(STATE);
+          result.negativeControlDetected = checkState(result, broken, FINAL_PHASE[step]).some((failure) => failure.includes('restored empty value'));
+          if (!result.negativeControlDetected) result.failures.push('negative control was not detected');
+        }
       } else if (directFinals.get(`${step}-${combo.name}`) !== result.states.at(-1).signature) {
         result.failures.push('direct/previous final mismatch');
       }
@@ -176,7 +210,7 @@ try {
       await page.evaluate(`if (!document.querySelector('#deep-panel').open) document.querySelector('.deep').click()`);
       if (!await waitFor(page, `document.querySelector('#deep-panel')?.open === true`)) result.failures.push('deep did not open');
       await sleep(250);
-      const expectedDeep = step === 7 ? ['put_done()', 'put_error()', 'close()'] : step === 8 ? ['RuntimeError', 'get()', 'StreamQueue'] : ['store_state()', 'load_state()', 'Qwen3OmniPipelineState'];
+      const expectedDeep = step === 7 ? ['put_done()', 'put_error()', 'close()'] : step === 8 ? ['RuntimeError', 'get()', 'StreamQueue'] : step === 9 ? ['store_state()', 'load_state()', 'Qwen3OmniPipelineState'] : ['store_state()', 'load_state()', 'to_dict()', 'from_dict()', 'default_factory=dict'];
       const deep = await page.evaluate(`(() => {
         const panel = document.querySelector('#deep-panel'), body = document.querySelector('.deep-body');
         return { expanded: document.querySelector('.deep').getAttribute('aria-expanded'), open: panel.open,
