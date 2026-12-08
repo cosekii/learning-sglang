@@ -195,14 +195,19 @@ Step 4 adds a mel-frame cost to each request. A request can wait for the next ba
 ### What the picture shows
 
 - The top line shows MiniCPM-o `audio_encoder`'s real configuration: at most eight requests, zero deliberate collection delay and at most 24,000 charged mel frames per batch.
-- A mel frame is one small column of sound features. This budget limits the batch's accounted work rather than merely counting requests.
+- A mel frame is one small column of sound features. The conversion band turns 30 seconds of audio into 3,000 columns and zooms into one column: it holds 10 ms of mel features, so one second has 100 columns.
 - The teaching example charges A for five full windows and B and C for two each. At 3,000 frames per full window, their costs are 15,000, 6,000 and 6,000.
-- Both panels start at the same origin and use one 27,000-frame scale. Their dashed 24,000-frame limits sit at the same position, so identical A and B segments have identical widths.
-- The left panel collects A and B for 21,000 frames, leaving 3,000. The right panel tries C, reaching 27,000 and crossing the dashed 24,000-frame limit.
-- The animation holds C in `pending_messages`, reveals the fixed-width trial segment and the 27,000-frame total, then outlines that rejected segment and returns C with `appendleft()`. The trial stays visible so the arithmetic has a visible producer.
-- The scheduler returns C to the head of `pending_messages` and ends this collection. Both the request-count and frame-cost limits must pass.
+- Both desktop panels start at the same origin and use one 27,000-frame scale. Their dashed 24,000-frame limits sit at the same position, so identical A and B segments have identical widths.
+- The left panel collects A and B for 21,000, leaving 3,000. The right panel tries C, reaching 27,000 and crossing the dashed 24,000-frame limit.
+- The animation holds C in `pending_messages`, reveals the fixed-width trial segment and the 27,000-frame total, then outlines that deferred segment and returns C with `appendleft()`. The trial stays visible so the arithmetic has a visible producer.
+- The scheduler returns C to the head of `pending_messages` and ends this collection. C is deferred inside the scheduler, not rejected to the client. Both the request-count and frame-cost limits must pass.
+- On phones, `1 mel frame = 1 column` keeps the caption's unit and the drawing's unit identical. One changing panel appears at a time. The final phase uses two compact records to preserve the A+B fit, C's deferral and the same arithmetic.
 
 ### Work through the numbers
+
+The conversion band uses $r=100\,\mathrm{columns/s}$, derived from $1000\,\mathrm{ms}\div10\,\mathrm{ms}=100$:
+
+$$30\,\mathrm{s}\times r=30\times100=3000\,\mathrm{columns}$$
 
 Let a full window's charged frames be $F=3000$. A, B and C contain five, two and two charged windows:
 
@@ -222,7 +227,8 @@ $$O=C_{ABC}-24000=27000-24000=3000$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $F$ | Charged frames in one full audio window | 3,000 frames in the current configuration comment |
+| $r$ | Mel columns per second | 1,000 ms divided by 10 ms per column |
+| $F$ | Charged frames in one full audio window | 30 seconds times 100 columns per second |
 | $C_A,C_B,C_C$ | Scheduling costs of the three teaching requests | Five, two and two full windows times 3,000 |
 | $C_{AB}$ | Combined cost of A and B | 15,000 plus 6,000 |
 | $C_{ABC}$ | Hypothetical cost of all three | 21,000 plus 6,000 |

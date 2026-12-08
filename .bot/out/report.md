@@ -1,3 +1,20 @@
+## 2026-12-08 11:03 PST · lane k1 · Omni-97 Chapter 6 Step 4：mel 帧换算与内部暂缓
+
+- **范围与选单**：开始 HEAD＝`83934027`，工作树干净。`3dc5ce68` 已把 Omni-112 的 poll／Q／HTTP body frame／EOF 前移到 Step 7，并把桌面当前面板改为 3 px 彩色边框、非当前面板改为 1 px 中性边框，因此保持原样，不重复返工。避开其他树的 Ch.1／3／4 dirty、Ch.4 Step 6、Ch.6 Step 5 和其他已推未审修复，取尚无修复的 scoped 项 **Omni-97**，只改 Chapter 6 Step 4、其双语 deep／MDX、共享数字、生成 transcript、定向审计和本报告。其他步、其他书和 `.bot/memory/` 未动。本轮形成 **1 项 Omni-97 修复材料**，finding 不自行关闭。
+- **机制与数字**：新增换算带，先画 `30 s × 100 columns/s = 3000 columns`，再放大一列标出 `10 ms of mel features`。`AUDIO_MEL_FRAME_MS=10` 推导每秒 100 列，`30 × 100` 推导完整窗口 3000 列。A／B／C 的 15000／6000／6000、共享 27000 比例尺、24000 上限和 `27000−24000=3000` 全部保留。内部等待从 `C REJECTED` 改为 `C DEFERRED · back to pending`，并明确 `no client error`，与 Step 7 的客户端 429／503 分开。手机另有 `1 mel frame = 1 column`，不再让 caption 的 frame 与图上的 column 变成两个未解释单位。
+- **动画与响应式**：三相依次是 A+B 装得下、试算 C 超预算、C 留回 `pending_messages`。桌面两面板沿用同一原点和比例尺；手机一次只显示一个变化面板，末相用两张紧凑卡保留 A+B 和 C 的输入、算式与结果。reduced-motion 的终相也保留换算、单位等价、两次结果和 Next。中文 360 px 首屏 controls 底边最大为 **841.046875 px**，全书最低可见 SVG 字号为 **10.759943 CSS px**。
+- **独立 reviewer**：general reviewer 首轮 **NO-GO（11/12、23/24、1 内容洞）**，只指出手机没有解释 frame 与 column 是同一单位。补上双语等价、deep 和逐相断言后，同一 reviewer 终审 **GO：12/12、24/24、0 内容洞、0 最终显示洞、must-fix 0**。R1：「30 秒声音变成 3000 列；A、B 没超过 24000，加入 C 会到 27000，所以 C 等下一批，但客户端不报错。」这些是作者侧材料，不是协调 verdict。
+- **最终硬门**：`npm run build` **116 页**通过；Chapter 6 transcript 连续两次 SHA-256 均为 `ab31760736d900cda28b181fa057ac46da5071f2748127df08b62d171f30ee1d`，**8 步、0 flags**；英文章级和中文 Step 4 的 360／390／430 px mobile 均 **no layout breaks**；Step 4 readability **0 机械问题**；deep-check **ok（8 steps）**；zh-check **all clear**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原。
+- **逐相、drawer 与接缝证据**：最终矩阵 **21 entries、37 舞台状态＋8 deep states＝45 states、`failures=[]`**，覆盖英中桌面、英中 360／390／430 px、direct／前步入口及一个 reduced-motion 终相；其中手机 **9 entries、25 states**。逐相核对换算、单位等价、A+B 试算、C 暂缓、共享尺度、ARIA、文字重叠／出界、面板 containment、颜色变量、caption 和首屏控件。8 组 drawer 检查焦点、Tab、Escape、正文／公式／表格横溢和舞台字号。`REJECTED` 负控可检出。复跑：`BASE=http://localhost:4870/learning-sglang LANG=zh WIDTH=390 ENTRY=prev node .bot/out/omni97-step4-audit.mjs`；`MODE=deep` 检查抽屉。
+- **图像与剩余边界**：代表图 `.bot/out/omni97-step4-stage-zh-390-prev/s4-zh-390-prev-p2.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检，不声称人类视觉或实际儿童冷读通过。未运行真实 SGLang-Omni、公开单测、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。Omni-97 不自行关闭；下一单元先重读 direction，再取最老且无已推或未提交修复的一项。
+- **环境与提交**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，未在协调 checkout 运行或写文件。自起 **4870** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4870 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4870/learning-sglang/omni/ch/06-batching-backpressure/?step=4`。组件、numbers、双语 deep／MDX、生成 transcript、定向审计和本报告同批提交 `[k1] Explain mel frames and defer over-budget requests`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni Chapter 6 Step 4 的 Omni-97：画出 30 秒→3000 列、每列 10 ms，并把 C 从 REJECTED 改为 DEFERRED；手机补齐 `1 mel frame = 1 column`。
+general reviewer 修后 GO：12/12、24/24、0 内容洞、0 最终显示洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 21 entries、45 states 零失败，最低 10.759943 CSS px，手机 controls 最大 841.046875 px。代表图未目检；Omni-97 不自行关闭。
+
+---
+
 ## 2026-12-08 09:52 PST · lane k1 · Omni-73 Chapter 4 Step 6：decode 失败后合回等待行
 
 - **范围与选单**：开始 HEAD＝`173faa9c`，工作树干净。`3dc5ce68` 的 Omni-112 和 `b9a823e0` 的 Omni-113 已有已推未审修复，保持原样；Ch.1 的 derived-name／`config explain` 候选是此前为保住单步易读性而明确移到图外的内容，不回头重做。避开另一棵树的 Ch.3 RequestBinding dirty、Ch.4 Step 4、Ch.1 Steps 20／24 和其他已推后续。取最老且可新增的 Omni-73 来源缺口：Ch.4 Step 5 的双语 deep 明说 batch-failure merging 未画。新增 **Step 6**，原 Steps 6–7 机械顺延为 7–8；只改本章组件、Omni numbers、双语 MDX／deep、生成 transcript、定向审计和本报告。其他书、Ch.3 和 `.bot/memory/` 未动。Omni-73 保持开放，不自行关闭 finding。

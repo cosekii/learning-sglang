@@ -36,6 +36,9 @@
     AUDIO_BATCH_MAX_SIZE,
     AUDIO_BATCH_WAIT_MS,
     AUDIO_MAX_MEL_FRAMES,
+    AUDIO_FULL_CHUNK_SECONDS,
+    AUDIO_MEL_FRAME_MS,
+    AUDIO_MEL_FRAMES_PER_SECOND,
     AUDIO_FULL_CHUNK_MEL_FRAMES,
     AUDIO_FULL_CHUNK_COUNT,
     AUDIO_A_MEL_FRAMES,
@@ -143,7 +146,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 4 ? 320 : step === 1 ? 304 : step === 2 ? 250 : step === 6 ? 250 : step === 7 ? 260 : step === 5 ? 700 : 680) : step === 7 ? 400 : step === 2 ? 460 : step >= 4 ? 500 : step > 0 ? 450 : 410);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 3 ? 308 : step === 4 ? 320 : step === 1 ? 304 : step === 2 ? 250 : step === 6 ? 250 : step === 7 ? 260 : step === 5 ? 700 : 680) : step === 7 ? 400 : step === 2 ? 460 : step >= 3 ? 500 : step > 0 ? 450 : 410);
   const panels = $derived([
     { x: phone ? 15 : 20, y: phone ? 82 : 86, wait: 0 },
     { x: phone ? 15 : 375, y: phone ? 330 : 86, wait: BATCH_WAIT_ACTIVE_MS },
@@ -179,8 +182,8 @@
     ? `${index + 1} · encode_one(${id})`
     : index === 0 ? `1 · encode_batch([${REFERENCE_ENCODER_READY_IDS.join(', ')}])` : t('↳ same call', '↳ 同一次调用');
   const costPanels = $derived([
-    { x: phone ? 15 : 20, y: phone ? 82 : 86, accepted: true, title: t('THIS BATCH · A + B fit', '这一批 · A + B 装得下') },
-    { x: phone ? 15 : 375, y: phone ? 330 : 86, accepted: false, title: t('TRY ADDING C · over budget', '试着加入 C · 超出预算') },
+    { x: phone ? 15 : 20, y: phone ? 112 : 154, accepted: true, title: t('THIS BATCH · A + B fit', '这一批 · A + B 装得下') },
+    { x: phone ? 15 : 375, y: phone ? 112 : 154, accepted: false, title: t('TRY ADDING C · over budget', '试着加入 C · 超出预算') },
   ]);
   const STREAM_INGEST_PHASES = [3, 5, 8];
   const STREAM_SELECT_PHASES = [4, 6, 9];
@@ -255,7 +258,7 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 221 : 640} y={phone ? (step === 2 || step === 4 || step === 6 ? 20 : 76) : (step === 4 ? 50 : 20)} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? 221 : 640} y={phone ? (step === 2 || step === 3 || step === 4 || step === 6 ? 20 : 76) : (step === 4 ? 50 : 20)} />
       <defs>
         <marker id="batch-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
           <path d="M0,0 L8,4 L0,8 Z" fill="var(--accent)" />
@@ -444,39 +447,86 @@
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Constructed A→B→C order · direct calls may overlap', 'A→B→C 是构造播放顺序 · 直接调用可并行') : t(`A→B→C is constructed play order, not a service serialization guarantee; cap ${REFERENCE_ENCODER_TEACHING_MAX_BATCH} is teaching.`, `A→B→C 是构造播放顺序，不是服务的串行保证；上限 ${REFERENCE_ENCODER_TEACHING_MAX_BATCH} 是教学值。`)}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: cost budgets can defer large requests.', '下一步：成本预算怎样把大请求留给下一批。') : t('Next: a cost budget can leave a large request for the next batch.', '下一步：成本预算怎样把大请求留给下一批。')}</text>
       {:else if step === 3}
-      <text x={phone ? 15 : 20} y="20" class="tag strong">SimpleScheduler · max_batch_cost = {phone ? t('second limit', '条数之外的第二个上限') : t('a second limit beside request count', '条数之外的第二个上限')}</text>
-      <text x={phone ? 15 : 20} y="44" class="tag">{phone ? t('MiniCPM-o audio: cap 8 · wait 0 ms', 'MiniCPM-o 音频：上限 8 条 · 等待 0 ms') : `MiniCPM-o audio_encoder · max_batch_size = ${AUDIO_BATCH_MAX_SIZE} · max_batch_wait_ms = ${AUDIO_BATCH_WAIT_MS}`}</text>
-      <text x={phone ? 15 : 20} y="66" class="tag">max_batch_mel_frames = {AUDIO_MAX_MEL_FRAMES} · {phone ? t('mel = sound column', 'mel 帧 = 一小格声音特征') : t('mel frame = one small sound column', 'mel 帧 = 一小格声音特征')}</text>
+      <text x={phone ? 15 : 20} y={phone ? 16 : 20} class="tag strong">{phone ? `SimpleScheduler · cap ${AUDIO_BATCH_MAX_SIZE} · wait ${AUDIO_BATCH_WAIT_MS} ms` : `SimpleScheduler · max_batch_cost = ${t('a second limit beside request count', '条数之外的第二个上限')}`}</text>
+      <text x={phone ? 15 : 20} y={phone ? 36 : 44} class="tag">{phone ? t(`1 mel frame = 1 column · max ${AUDIO_MAX_MEL_FRAMES}`, `1 mel 帧 = 1 列 · 上限 ${AUDIO_MAX_MEL_FRAMES}`) : `MiniCPM-o audio_encoder · max_batch_size = ${AUDIO_BATCH_MAX_SIZE} · max_batch_wait_ms = ${AUDIO_BATCH_WAIT_MS}`}</text>
+      {#if !phone}<text x="20" y="66" class="tag">max_batch_mel_frames = {AUDIO_MAX_MEL_FRAMES} · {t('mel frame = one small sound column', 'mel 帧 = 一小格声音特征')}</text>{/if}
+      <g data-mel-conversion>
+        {#if phone}
+        <rect x="15" y="48" width="270" height="54" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <rect x="24" y="57" width="50" height="34" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="49" y="77" text-anchor="middle" class="tag strong">{AUDIO_FULL_CHUNK_SECONDS} s</text>
+        <path d="M78 74 H88" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#batch-arrow)" />
+        {#each [0, 1, 2, 3] as i}<path d="M{96 + i * 6} 62 V80" stroke="var(--accent)" stroke-width="2" />{/each}
+        <text x="124" y="68" class="tag">…</text>
+        <rect x="140" y="61" width="10" height="22" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+        <text x="160" y="70" class="tag strong">{AUDIO_FULL_CHUNK_MEL_FRAMES} {t('columns', '列')}</text>
+        <text x="96" y="85" class="tag">{AUDIO_FULL_CHUNK_SECONDS} s × {AUDIO_MEL_FRAMES_PER_SECOND} columns/s = {AUDIO_FULL_CHUNK_MEL_FRAMES}</text>
+        <text x="96" y="98" class="tag">1 {t('column', '列')} = {AUDIO_MEL_FRAME_MS} ms</text>
+        {:else}
+        <rect x="20" y="80" width="680" height="58" rx="9" fill="var(--bg)" stroke="var(--line)" />
+        <rect x="34" y="90" width="86" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="77" y="113" text-anchor="middle" class="tag strong">{AUDIO_FULL_CHUNK_SECONDS} s {t('audio', '音频')}</text>
+        <path d="M124 108 H150" stroke="var(--accent)" stroke-width="2" marker-end="url(#batch-arrow)" />
+        {#each [0, 1, 2, 3] as i}<path d="M{164 + i * 10} 96 V120" stroke="var(--accent)" stroke-width="3" />{/each}
+        <text x="210" y="113" class="tag">…</text>
+        <rect x="230" y="94" width="14" height="28" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+        <text x="258" y="104" class="tag strong">{AUDIO_FULL_CHUNK_SECONDS} s × {AUDIO_MEL_FRAMES_PER_SECOND} columns/s = {AUDIO_FULL_CHUNK_MEL_FRAMES} {t('columns', '列')}</text>
+        <text x="258" y="126" class="tag">1 {t('column', '列')} = {AUDIO_MEL_FRAME_MS} ms {t('of mel features', '的 mel 特征')} · 1 s = {AUDIO_MEL_FRAMES_PER_SECOND} {t('columns', '列')}</text>
+        {/if}
+      </g>
       {#each costPanels as panel}
         {@const barW = phone ? 238 : 280}
         {@const scale = AUDIO_ABC_MEL_FRAMES}
-        <rect x={panel.x} y={panel.y} width={phone ? 270 : 325} height="222" rx="12" fill="var(--bg)" stroke={panel.accepted ? 'var(--accent)' : 'var(--gen)'} stroke-width={panel.accepted ? 2 : 1} />
         {@const tried = !panel.accepted && phase >= 1}
         {@const returned = !panel.accepted && phase >= 2}
-        <text x={panel.x + 14} y={panel.y + 25} class="rowlabel">{panel.accepted ? panel.title : returned ? t('C REJECTED · back to pending', 'C 被拒绝 · 放回 pending') : tried ? panel.title : t('C WAITS · pending_messages', 'C 等待 · pending_messages')}</text>
-        <text x={panel.x + 14} y={panel.y + 49} class="tag">{panel.accepted ? t('2 / 8 request slots used', '用了 2 / 8 个请求位置') : tried ? t('3 ≤ 8 · request count still fits', '3 ≤ 8 · 条数仍然装得下') : t('2 / 8 used · C not added', '用了 2 / 8 · 尚未加入 C')}</text>
-        <rect x={panel.x + 16} y={panel.y + 65} width={barW * AUDIO_A_MEL_FRAMES / scale} height="46" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <rect x={panel.x + 16 + barW * AUDIO_A_MEL_FRAMES / scale} y={panel.y + 65} width={barW * AUDIO_B_MEL_FRAMES / scale} height="46" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-        {#if tried}
-          <rect x={panel.x + 16 + barW * AUDIO_AB_MEL_FRAMES / scale} y={panel.y + 65} width={barW * AUDIO_C_MEL_FRAMES / scale} height="46" rx="5" fill={returned ? 'white' : 'var(--gen-soft)'} stroke="var(--gen)" stroke-dasharray={returned ? '4 3' : '0'} />
+        {@const finalPhone = phone && phase === 2}
+        {@const visible = !phone || finalPhone || (phase === 0 ? panel.accepted : !panel.accepted)}
+        {@const panelY = finalPhone && !panel.accepted ? 172 : panel.y}
+        {#if visible}
+        <g data-cost-panel={panel.accepted ? 'fit' : 'defer'} data-cost-action={returned ? 'deferred' : tried ? 'trial' : 'waiting'}>
+        {#if phone}
+          <rect x="15" y={panelY} width="270" height={finalPhone ? 54 : 88} rx="9" fill="var(--bg)" stroke={panel.accepted ? 'var(--accent)' : 'var(--gen)'} stroke-width={panel.accepted ? 2 : 1} />
+          <text x="28" y={panelY + 14} class="tag strong">{panel.accepted ? panel.title : returned ? t('C DEFERRED · back to pending', 'C 留到下一批 · 放回 pending') : tried ? panel.title : t('C WAITS · pending_messages', 'C 等待 · pending_messages')}</text>
+          {#if finalPhone}
+            <text x="28" y={panelY + 29} class="mono strong">{panel.accepted ? `2/8 slots · ${AUDIO_A_MEL_FRAMES} + ${AUDIO_B_MEL_FRAMES} = ${AUDIO_AB_MEL_FRAMES}` : `3 ≤ 8 · ${AUDIO_AB_MEL_FRAMES} + ${AUDIO_C_MEL_FRAMES} = ${AUDIO_ABC_MEL_FRAMES}`}</text>
+            <text x="28" y={panelY + 44} class="tag strong">{panel.accepted ? t(`collect A + B · ${AUDIO_REMAINING_MEL_FRAMES} left`, `收集 A + B · 剩 ${AUDIO_REMAINING_MEL_FRAMES}`) : t('no client error · collection stops', '不给客户端报错 · 停止收集')}</text>
+          {:else}
+            <text x="28" y={panelY + 29} class="tag">{panel.accepted ? t('2 / 8 request slots used', '用了 2 / 8 个请求位置') : tried ? t('3 ≤ 8 · request count still fits', '3 ≤ 8 · 条数仍然装得下') : t('2 / 8 used · C not added', '用了 2 / 8 · 尚未加入 C')}</text>
+            <rect x={panel.x + 16} y={panelY + 37} width={barW * AUDIO_A_MEL_FRAMES / scale} height="16" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x={panel.x + 16 + barW * AUDIO_A_MEL_FRAMES / scale} y={panelY + 37} width={barW * AUDIO_B_MEL_FRAMES / scale} height="16" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+            {#if tried}<rect x={panel.x + 16 + barW * AUDIO_AB_MEL_FRAMES / scale} y={panelY + 37} width={barW * AUDIO_C_MEL_FRAMES / scale} height="16" rx="3" fill="var(--gen-soft)" stroke="var(--gen)" />{/if}
+            <path d="M{panel.x + 16 + barW * AUDIO_MAX_MEL_FRAMES / scale} {panelY + 33} V{panelY + 58}" stroke="var(--gen)" stroke-width="1.5" stroke-dasharray="3 3" />
+            <text x={panel.x + 16 + barW * AUDIO_A_MEL_FRAMES / scale / 2} y={panelY + 49} text-anchor="middle" class="tag">A</text>
+            <text x={panel.x + 16 + barW * (AUDIO_A_MEL_FRAMES + AUDIO_B_MEL_FRAMES / 2) / scale} y={panelY + 49} text-anchor="middle" class="tag">B</text>
+            {#if tried}<text x={panel.x + 16 + barW * (AUDIO_AB_MEL_FRAMES + AUDIO_C_MEL_FRAMES / 2) / scale} y={panelY + 49} text-anchor="middle" class="tag">C</text>{/if}
+            <text x="28" y={panelY + 67} class="mono strong">{panel.accepted || !tried ? `${AUDIO_A_MEL_FRAMES} + ${AUDIO_B_MEL_FRAMES} = ${AUDIO_AB_MEL_FRAMES}` : `${AUDIO_AB_MEL_FRAMES} + ${AUDIO_C_MEL_FRAMES} = ${AUDIO_ABC_MEL_FRAMES} > ${AUDIO_MAX_MEL_FRAMES}`}</text>
+            <text x="28" y={panelY + 82} class="tag strong">{panel.accepted ? t(`collect A + B · ${AUDIO_REMAINING_MEL_FRAMES} left`, `收集 A + B · 剩 ${AUDIO_REMAINING_MEL_FRAMES}`) : returned ? t('no client error · collection stops', '不给客户端报错 · 停止收集') : tried ? t('over budget · defer C', '超出预算 · C 留到下一批') : t('C waits in pending_messages', 'C 在 pending_messages 等待')}</text>
+          {/if}
         {:else}
-          <rect x={panel.x + 16 + barW * AUDIO_AB_MEL_FRAMES / scale} y={panel.y + 65} width={barW * AUDIO_REMAINING_MEL_FRAMES / scale} height="46" rx="3" fill="white" stroke="var(--faint)" stroke-dasharray="3 3" />
+          <rect x={panel.x} y={panel.y} width="325" height="222" rx="12" fill="var(--bg)" stroke={panel.accepted ? 'var(--accent)' : 'var(--gen)'} stroke-width={panel.accepted ? 2 : 1} />
+          <text x={panel.x + 14} y={panel.y + 25} class="rowlabel">{panel.accepted ? panel.title : returned ? t('C DEFERRED · back to pending', 'C 留到下一批 · 放回 pending') : tried ? panel.title : t('C WAITS · pending_messages', 'C 等待 · pending_messages')}</text>
+          <text x={panel.x + 14} y={panel.y + 49} class="tag">{panel.accepted ? t('2 / 8 request slots used', '用了 2 / 8 个请求位置') : tried ? t('3 ≤ 8 · request count still fits', '3 ≤ 8 · 条数仍然装得下') : t('2 / 8 used · C not added', '用了 2 / 8 · 尚未加入 C')}</text>
+          <rect x={panel.x + 16} y={panel.y + 65} width={barW * AUDIO_A_MEL_FRAMES / scale} height="46" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <rect x={panel.x + 16 + barW * AUDIO_A_MEL_FRAMES / scale} y={panel.y + 65} width={barW * AUDIO_B_MEL_FRAMES / scale} height="46" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+          {#if tried}
+            <rect x={panel.x + 16 + barW * AUDIO_AB_MEL_FRAMES / scale} y={panel.y + 65} width={barW * AUDIO_C_MEL_FRAMES / scale} height="46" rx="5" fill={returned ? 'white' : 'var(--gen-soft)'} stroke="var(--gen)" stroke-dasharray={returned ? '4 3' : '0'} />
+          {:else}
+            <rect x={panel.x + 16 + barW * AUDIO_AB_MEL_FRAMES / scale} y={panel.y + 65} width={barW * AUDIO_REMAINING_MEL_FRAMES / scale} height="46" rx="3" fill="white" stroke="var(--faint)" stroke-dasharray="3 3" />
+          {/if}
+          {#if !tried}<text x={panel.x + 16} y={panel.y + 137} class="tag">{AUDIO_REMAINING_MEL_FRAMES} {t('frames left', '帧剩余')}</text>{/if}
+          <path d="M{panel.x + 16 + barW * AUDIO_MAX_MEL_FRAMES / scale} {panel.y + 58} V{panel.y + 120}" stroke="var(--gen)" stroke-width="2" stroke-dasharray="4 3" />
+          <text x={panel.x + 16 + barW * AUDIO_MAX_MEL_FRAMES / scale} y={panel.y + 137} text-anchor="middle" class="tag strong">{AUDIO_MAX_MEL_FRAMES} {t('limit', '上限')}</text>
+          <text x={panel.x + 16 + barW * AUDIO_A_MEL_FRAMES / scale / 2} y={panel.y + 94} text-anchor="middle" class="mono strong">A · {AUDIO_A_MEL_FRAMES}</text>
+          <text x={panel.x + 16 + barW * (AUDIO_A_MEL_FRAMES + AUDIO_B_MEL_FRAMES / 2) / scale} y={panel.y + 94} text-anchor="middle" class="mono strong">B · {AUDIO_B_MEL_FRAMES}</text>
+          {#if tried}<text x={panel.x + 16 + barW * (AUDIO_AB_MEL_FRAMES + AUDIO_C_MEL_FRAMES / 2) / scale} y={panel.y + 94} text-anchor="middle" class="mono strong">C · {AUDIO_C_MEL_FRAMES}</text>{/if}
+          <text x={panel.x + 162} y={panel.y + 169} text-anchor="middle" class="mono strong">{panel.accepted || !tried ? `${AUDIO_A_MEL_FRAMES} + ${AUDIO_B_MEL_FRAMES} = ${AUDIO_AB_MEL_FRAMES}` : `${AUDIO_AB_MEL_FRAMES} + ${AUDIO_C_MEL_FRAMES} = ${AUDIO_ABC_MEL_FRAMES}`}</text>
+          <text x={panel.x + 162} y={panel.y + 198} text-anchor="middle" class="tag strong">{panel.accepted ? t(`collect A + B · ${AUDIO_REMAINING_MEL_FRAMES} frames left`, `收集 A + B · 还剩 ${AUDIO_REMAINING_MEL_FRAMES} 帧`) : returned ? t('keep C in pending_messages · stop · no client error', 'C 留回 pending_messages · 停止收集 · 不给客户端报错') : tried ? t(`${AUDIO_ABC_MEL_FRAMES} > ${AUDIO_MAX_MEL_FRAMES} · defer C`, `${AUDIO_ABC_MEL_FRAMES} > ${AUDIO_MAX_MEL_FRAMES} · C 留到下一批`) : t('C waits in pending_messages', 'C 在 pending_messages 等待')}</text>
         {/if}
-        {#if !tried}
-          <text x={panel.x + 16} y={panel.y + 137} class="tag">{AUDIO_REMAINING_MEL_FRAMES} {t('frames left', '帧剩余')}</text>
+        </g>
         {/if}
-        <path d="M{panel.x + 16 + barW * AUDIO_MAX_MEL_FRAMES / scale} {panel.y + 58} V{panel.y + 120}" stroke="var(--gen)" stroke-width="2" stroke-dasharray="4 3" />
-        <text x={panel.x + 16 + barW * AUDIO_MAX_MEL_FRAMES / scale} y={panel.y + 137} text-anchor="middle" class="tag strong">{AUDIO_MAX_MEL_FRAMES} {t('limit', '上限')}</text>
-        <text x={panel.x + 16 + barW * AUDIO_A_MEL_FRAMES / scale / 2} y={panel.y + 94} text-anchor="middle" class="mono strong">A · {AUDIO_A_MEL_FRAMES}</text>
-        <text x={panel.x + 16 + barW * (AUDIO_A_MEL_FRAMES + AUDIO_B_MEL_FRAMES / 2) / scale} y={panel.y + 94} text-anchor="middle" class="mono strong">B · {AUDIO_B_MEL_FRAMES}</text>
-        {#if tried}
-          <text x={panel.x + 16 + barW * (AUDIO_AB_MEL_FRAMES + AUDIO_C_MEL_FRAMES / 2) / scale} y={panel.y + 94} text-anchor="middle" class="mono strong">C · {AUDIO_C_MEL_FRAMES}</text>
-        {/if}
-        <text x={panel.x + (phone ? 135 : 162)} y={panel.y + 169} text-anchor="middle" class="mono strong">{panel.accepted || !tried ? `${AUDIO_A_MEL_FRAMES} + ${AUDIO_B_MEL_FRAMES} = ${AUDIO_AB_MEL_FRAMES}` : `${AUDIO_AB_MEL_FRAMES} + ${AUDIO_C_MEL_FRAMES} = ${AUDIO_ABC_MEL_FRAMES}`}</text>
-        <text x={panel.x + (phone ? 135 : 162)} y={panel.y + 198} text-anchor="middle" class="tag strong">{panel.accepted ? t(`collect A + B · ${AUDIO_REMAINING_MEL_FRAMES} frames left`, `收集 A + B · 还剩 ${AUDIO_REMAINING_MEL_FRAMES} 帧`) : returned ? t('keep C in pending_messages · stop', 'C 留回 pending_messages · 停止收集') : tried ? t(`${AUDIO_ABC_MEL_FRAMES} > ${AUDIO_MAX_MEL_FRAMES} · reject C`, `${AUDIO_ABC_MEL_FRAMES} > ${AUDIO_MAX_MEL_FRAMES} · 拒绝 C`) : t('C waits in pending_messages', 'C 在 pending_messages 等待')}</text>
       {/each}
-      <text x={W / 2} y={phone ? 586 : 340} text-anchor="middle" class="mono strong">{phase >= 1 ? `${AUDIO_ABC_MEL_FRAMES} − ${AUDIO_MAX_MEL_FRAMES} = ${AUDIO_OVERFLOW_MEL_FRAMES} ${t('frames too many', '帧超出')}` : t('C is still pending · no overflow yet', 'C 仍在等待 · 尚未超出')}</text>
-      <text x={W / 2} y={phone ? 612 : 366} text-anchor="middle" class="tag">{AUDIO_FULL_CHUNK_COUNT} × {AUDIO_FULL_CHUNK_MEL_FRAMES} = {AUDIO_MAX_MEL_FRAMES} · {phone ? t('eight full 30-s chunks fit', '真实预算可容纳八段完整的 30 秒音频') : t('the real budget admits eight full 30-second chunks', '真实预算可容纳八段完整的 30 秒音频')}</text>
+      <text x={W / 2} y={phone ? 248 : 410} text-anchor="middle" class="mono strong">{phase >= 1 ? `${AUDIO_ABC_MEL_FRAMES} − ${AUDIO_MAX_MEL_FRAMES} = ${AUDIO_OVERFLOW_MEL_FRAMES} ${t('frames too many', '帧超出')}` : t('C is still pending · no overflow yet', 'C 仍在等待 · 尚未超出')}</text>
+      <text x={W / 2} y={phone ? 264 : 436} text-anchor="middle" class="tag">{AUDIO_FULL_CHUNK_COUNT} × {AUDIO_FULL_CHUNK_MEL_FRAMES} = {AUDIO_MAX_MEL_FRAMES} · {phone ? t('eight full 30-s chunks fit', '真实预算可容纳八段完整的 30 秒音频') : t('the real budget admits eight full 30-second chunks', '真实预算可容纳八段完整的 30 秒音频')}</text>
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Teaching costs, not a benchmark: 15000 + 6000 + 6000', 'A、B、C 是教学成本；15000 + 6000 + 6000 不是实测数据。') : t('A, B and C use teaching costs; 15,000 + 6,000 + 6,000 is not a benchmark.', 'A、B、C 是教学成本；15000 + 6000 + 6000 不是实测数据。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: streaming chunks use a different batch path.', '下一步：流式 chunk 需要不同于一次性请求的成批路径。') : t('Next: streaming chunks need a different batch path from one-shot requests.', '下一步：流式 chunk 需要不同于一次性请求的成批路径。')}</text>
       {:else if step === 4}
