@@ -1,3 +1,19 @@
+## 2026-12-07 20:18 PST · lane k2 · ML-143：Ch.24 Step 2→3 不再复用竖线
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`b9ea8530`，工作树干净；该提交已含 ML-134 的未审修复材料，因此本轮不返工，只修 direction 指定的 **ML-143**。只改 ML Systems Ch.24 Step 3 及 Step 2→3 直接接缝，不碰其他 lane 的书或 `.bot/memory/`。回归仍只有无具体失败行的 `exit 13`，不另立教程 finding。本轮形成 **1 项 ML-143 修复材料**；协调 finding 新增／关闭 **0／0**，ML-143 保持开放。
+- **机制修复**：Step 2 的 `|` 继续只表示 `encode(prefix) ++ encode(suffix)` 的调用边界，结果仍为 `198 | 198`。Step 3 的构造文本改用 `⏎` 表示一个换行，台上用中英双语定义这个符号；`prev`、`curr`、tool 后缀和 assistant 后缀不再出现旧的消息分隔竖线。三个字符串仍由 `AGENT_TOKENIZATION` 派生，`len(prev) = 29`、`curr[29:] = "⏎tool:4"`、后续 ID 与 loss mask 均不变。双语 deep、MDX 和生成 transcript 同步说明两种符号各自的含义。
+- **独立 reviewer**：pstack-reviewer 因配置的模型不存在而未运行，改用独立 general reviewer，复审给出 scoped **GO**，无 must-fix；易读 **12/12**、原十二项 **24/24**、内容洞 **0**、证据内显示洞 **0**。R1：「tool 加了一行时，我只切出这行新文字，把它转成标作上下文的 ID，不把它当作要学习的内容。」动画 census **M=1、S=0、F=0、X=0**。reviewer 的只读探针确认 `⏎` 是 U+23CE、一个 code point，`prev` 为 29 个 UTF-16 单元，`curr.slice(29) = "⏎tool:4"`，Step 3 不含 `|`。这些是作者侧材料，不是协调 verdict。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **111 页**；`BOOK=ml-sys ONLY=24 npm run transcript -- http://localhost:4840/learning-sglang` **7 步、0 flags**，双跑 SHA-256 均为 `767746976290408a54171b433f91a7d727fb917df69c766ce1223858aa0704ab`；Steps 2／3 readability 各 **0 机械问题**；deep-check **7 步 ok**；zh-check **all clear**；英文整章及中文 Step 3 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已还原。
+- **逐相与 deep 证据**：`.bot/out/ml143-step3-audit.mjs` 覆盖 English desktop／中文 desktop／中文 390 px × direct／previous × Step 3 phase 0–4，并在 previous 入口保存 Step 2 末相，最终 **33 stage states、failures=[]**。逐相检查 Step 2 调用边界、Step 3 换行图例、旧竖线消失、切片与 ID 的出现时机、终态因果链、ARIA、出界和字号；最低可见 SVG 字号 **10.018 CSS px**。`.bot/out/ml143-step3-deep/report.json` 的 **8 drawer states** 全过；另跑同八组末相呈现检查，桌面 caption 均 3 行，台上最低字号仍为 **10.018 CSS px**，抽屉尺寸、焦点和打开状态均有记录。
+- **实图与代理边界**：逐相 PNG 与 deep 图存在 `.bot/out/ml143-step3-audit/` 和 `.bot/out/ml143-step3-deep/`，代表图 `.bot/out/ml143-step3-audit/zh-390-step3-direct-p4.png`。本模型不能读取 PNG，未声称人类视觉通过。qwen2.5vl:7b 对整页图和 2 倍舞台裁剪图的原始回答分别存于 `coldread.json`、`coldread-crops.json`；它未报裁切，但会虚构 Step 3 仍有竖线并误读 mask，因此其内容判断不采信，也不据此记视觉零洞。未运行真实训练、tokenizer、模型、GPU、全站回归、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与后续**：开始时的 `node_modules` 是指向协调 checkout 的符号链接；只删除本目录链接并以 `npm ci --cache .bot/out/npm-cache` 本地安装，没有向协调 checkout 写文件。自起 **4840** dev server 已停止，自有浏览器脚本均关闭；收尾只看到 lane d 的 Chrome，未触碰。复看运行 `npx astro dev --background --port 4840 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4840/learning-sglang/ml-sys/ch/24-fixed-base-tokenization/?step=3`。提交 `[k2] Keep newline notation distinct from call boundaries`，推 `origin/tutorials`。下一单元按 direction 修 Ch.24 Step 4 的 **ML-135**，一次一步。
+
+**本轮总结（≤5 行）**：lane k2 修 ML Systems Ch.24 Step 3 的 ML-143：示意换行改用 `⏎`，Step 2 的 `|` 保留 encode 调用边界含义；29 字符切片与 loss mask 不变。
+独立 reviewer GO：12/12、24/24、0 内容洞、0 证据内显示洞；build 111 页，transcript 双跑同 SHA，33 舞台＋8 deep 状态零失败。
+代表图 `.bot/out/ml143-step3-audit/zh-390-step3-direct-p4.png`，本地 `http://localhost:4840/learning-sglang/ml-sys/ch/24-fixed-base-tokenization/?step=3`。本模型未目检 PNG，ML-143 不自行关闭。
+
+---
+
 ## 2026-12-07 19:47 PST · lane k2 · ML-134：Ch.24 Step 3 先切文字再 encode
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`46a842a7`，工作树干净；该提交已是 ML-133 的未审修复材料，因此本轮不返工前两步，只修下一个最老合格项 **ML-134**。只改 ML Systems Ch.24 Step 3 及直接接缝，不碰其他 lane 的书或 `.bot/memory/`。回归仍只有无具体失败行的 `exit 13`，不另立教程 finding。本轮形成 **1 项 ML-134 修复材料**；协调 finding 新增／关闭 **0／0**，ML-134 保持开放。

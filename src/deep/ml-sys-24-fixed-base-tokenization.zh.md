@@ -95,12 +95,12 @@ prefix 末尾有一个换行，suffix 开头也有一个换行。分开调用会
 
 ### 图上是什么
 
-- `template` 把消息列表变成文字。构造的文本直接用 `user:`、`assistant:` 或 `tool:` 标出角色。
-- tool 消息到达前，`prev = template(messages[:i])` 得到具体的示意文字 `user:2+2?|assistant:Call calc`。
-- tool 消息到达后，`curr = template(messages[:i+1])` 得到 `user:2+2?|assistant:Call calc|tool:4`。旧文字不变，只在末尾追加 tool 后缀。
-- `len(prev) = 29` 数的是字符，不是 token。因此 `curr[29:]` 切出文字后缀 `|tool:4`，不是在切 token ID。
+- `template` 把消息列表变成文字。构造的文本直接用 `user:`、`assistant:` 或 `tool:` 标出角色。示意图用 `⏎` 表示一个换行。第 2 步的 `|` 仍表示 encode 调用边界。
+- tool 消息到达前，`prev = template(messages[:i])` 得到具体的示意文字 `user:2+2?⏎assistant:Call calc`。
+- tool 消息到达后，`curr = template(messages[:i+1])` 得到 `user:2+2?⏎assistant:Call calc⏎tool:4`。旧文字不变，只在末尾追加 tool 后缀。
+- `len(prev) = 29` 数的是字符，不是 token。因此 `curr[29:]` 切出文字后缀 `⏎tool:4`，不是在切 token ID。
 - 完成文字切片后，`encode(delta)` 才把后缀映射为本章的符号 ID `T0 T1 T2`，并给 tool 设置 loss mask `0 0 0`。
-- 对下一条 assistant 后缀 `|assistant:The answer is 4.` 重复同样步骤，得到符号 ID `B0 B1` 和 loss mask `1 1`。
+- 对下一条 assistant 后缀 `⏎assistant:The answer is 4.` 重复同样步骤，得到符号 ID `B0 B1` 和 loss mask `1 1`。
 
 ### 公式与符号
 
@@ -120,7 +120,7 @@ $$\Delta_i=C_i[\lvert C_{i-1}\rvert:],\qquad ids_i=\operatorname{encode}(\Delta_
 | 操作 | 具体结果 | 给谁用 |
 |---|---|---|
 | 测量 `prev` | `len(prev) = 29` 个字符 | 文字切片的起点 |
-| 切 `curr` | `curr[29:] = "\|tool:4"` | `encode` 的输入 |
+| 切 `curr` | `curr[29:] = "⏎tool:4"` | `encode` 的输入 |
 | 编码 tool 增量 | `T0 T1 T2` | 训练记录，三个位置的 loss 都是 0 |
 | 编码下一条 assistant 增量 | `B0 B1` | 训练记录，两个位置的 loss 都是 1 |
 

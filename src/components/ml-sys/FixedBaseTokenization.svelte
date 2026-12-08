@@ -185,7 +185,7 @@
       {/if}
       {#if step === 2}
         <text x={phone ? 18 : 30} y={phone ? 50 : 56} class="label">{t('template = messages → text', 'template = 消息 → 文字')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 70 : 76} class="tiny">{t('encode = text → IDs', 'encode = 文字 → ID')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 70 : 76} class="tiny">{t('encode = text → IDs · ⏎ = newline', 'encode = 文字 → ID · ⏎ = 换行')}</text>
         <g opacity={phase >= 0 ? 1 : 0} class="reveal">
           <rect x={phone ? 12 : 30} y={phone ? 78 : 86} width={phone ? 276 : 660} height={phone ? 58 : 100} rx="11" fill="var(--panel)" stroke="var(--line)" />
           <text x={phone ? 22 : 46} y={phone ? 98 : 116} class="small strong">prev = template(messages[:i])</text>

@@ -95,12 +95,12 @@ Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `rl
 
 ### On the stage
 
-- `template` turns a message list into text. The constructed text labels each role directly as `user:`, `assistant:`, or `tool:`.
-- `prev = template(messages[:i])` produces the concrete schematic text `user:2+2?|assistant:Call calc` before the tool message arrives.
-- `curr = template(messages[:i+1])` produces `user:2+2?|assistant:Call calc|tool:4`. The old text stays unchanged and the tool suffix is appended.
-- `len(prev) = 29` counts characters, not tokens. Therefore `curr[29:]` is the text suffix `|tool:4`, not a token-ID slice.
+- `template` turns a message list into text. The constructed text labels each role directly as `user:`, `assistant:`, or `tool:`. The schematic uses `⏎` to show one newline. Step 2's `|` still marks an encode-call boundary.
+- `prev = template(messages[:i])` produces the concrete schematic text `user:2+2?⏎assistant:Call calc` before the tool message arrives.
+- `curr = template(messages[:i+1])` produces `user:2+2?⏎assistant:Call calc⏎tool:4`. The old text stays unchanged and the tool suffix is appended.
+- `len(prev) = 29` counts characters, not tokens. Therefore `curr[29:]` is the text suffix `⏎tool:4`, not a token-ID slice.
 - Only after that text slice does `encode(delta)` map the suffix to the chapter's symbolic IDs `T0 T1 T2`, with tool loss mask `0 0 0`.
-- Repeating the same steps for the next assistant suffix `|assistant:The answer is 4.` gives symbolic IDs `B0 B1` and loss mask `1 1`.
+- Repeating the same steps for the next assistant suffix `⏎assistant:The answer is 4.` gives symbolic IDs `B0 B1` and loss mask `1 1`.
 
 ### Formula and symbols
 
@@ -120,7 +120,7 @@ $$\Delta_i=C_i[\lvert C_{i-1}\rvert:],\qquad ids_i=\operatorname{encode}(\Delta_
 | Operation | Concrete result | Consumer |
 |---|---|---|
 | Measure `prev` | `len(prev) = 29` characters | Start of the text slice |
-| Slice `curr` | `curr[29:] = "\|tool:4"` | Input to `encode` |
+| Slice `curr` | `curr[29:] = "⏎tool:4"` | Input to `encode` |
 | Encode the tool delta | `T0 T1 T2` | Training record; all three have loss 0 |
 | Encode the next assistant delta | `B0 B1` | Training record; both have loss 1 |
 

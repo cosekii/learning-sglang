@@ -1148,9 +1148,9 @@ const TOKENIZE_LOSS_MASK = [
   ...TOKENIZE_TOOL.map(() => 0),
   ...TOKENIZE_FOLLOW_UP.map(() => 1),
 ];
-const TOKENIZE_DELTA_PREV = 'user:2+2?|assistant:Call calc';
-const TOKENIZE_DELTA_TOOL_SUFFIX = '|tool:4';
-const TOKENIZE_DELTA_ASSISTANT_SUFFIX = '|assistant:The answer is 4.';
+const TOKENIZE_DELTA_PREV = 'user:2+2?⏎assistant:Call calc';
+const TOKENIZE_DELTA_TOOL_SUFFIX = '⏎tool:4';
+const TOKENIZE_DELTA_ASSISTANT_SUFFIX = '⏎assistant:The answer is 4.';
 export const AGENT_TOKENIZATION = {
   reasoning: TOKENIZE_REASONING,
   answer: TOKENIZE_ANSWER,
