@@ -23,10 +23,9 @@
 
 ### 台上是什么
 
-- CSV（其他后缀）：一张表，四列 `term`、`aliases`、`note`、`enabled`，一行一个词（词 · 别名 · 备注 · 开关）。
-- 文本（`.txt`）：一行一个词，`词 = 别名`。
-- JSON（`.json`）：Voxt 1.x 的词典导出，也就是上一版 app 的列表。
-- 三种读出来是同一份词表。
+- 同一条记录 `Ascend NPU`（别名 `AscendVC`）写成三种：CSV 行 `Ascend NPU, AscendVC`、文本行 `Ascend NPU = AscendVC`、JSON 对象 `{"term":"Ascend NPU","aliases":["AscendVC"]}`。
+- 读取把任何一种都变成同样的字段：词条 `Ascend NPU`、别名 `AscendVC`，就是第 3 步要合并的词表。
+- CSV 还可以带可选的 `note`、`enabled` 列，这条记录里没有。
 
 ### 源码里
 

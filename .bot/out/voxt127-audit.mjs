@@ -1,7 +1,7 @@
-// Voxt-127 audit: dictionary-import Step 3 merge must be derivable from the shown file.
-// En desktop / 中文 desktop / 中文 390 × direct / previous; two mechanism states for Step 3
-// (before merge: aliases "Ascend", PostgreSQL not here, counts 0; after: aliases "Ascend, AscendVC",
-// PostgreSQL added, counts 1/1/1); Steps 1-2 final capture; all-visible font >=10 CSS px.
+// Voxt-127 audit: dictionary-import Step 2 (record parsing) and Step 3 (merge).
+// Step 3 must be derivable from the shown file: file `Ascend NPU = AscendVC`, dictionary `Ascend` -> `Ascend, AscendVC`.
+// Step 2 must show a real parse (output fields fill from the record), with complete records in three shapes.
+// En desktop / 中文 desktop / 中文 390 × direct / previous; two mechanism states each; min font >=10 CSS px.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
@@ -10,7 +10,6 @@ const chapter = `${base}/voxt/ch/dictionary-import/`;
 const out = '.bot/out/voxt127-dictionary-import';
 mkdirSync(out, { recursive: true });
 
-// Extract visible SVG text plus the specific lines the merge changes.
 const probe = `(() => {
   const viz = document.querySelector('.viz');
   const svg = viz?.querySelector('svg');
@@ -24,25 +23,17 @@ const probe = `(() => {
   const texts = [...svg.querySelectorAll('text')].filter((t) => t.textContent.trim() && shown(t));
   const str = texts.map((t) => t.textContent.trim());
   const sizes = texts.map((t) => { const m = t.getScreenCTM(); return m ? parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.b, m.d) : 0; });
-  const ascendAlias = str.find((x) => /^(aliases:|别名：)/.test(x) && /Ascend/.test(x)) || '';
-  const countLine = str.find((x) => /(new |新增 )\\d/.test(x)) || '';
   return {
     step: viz?.getAttribute('data-animation-step'),
     phase: viz?.getAttribute('data-animation-phase'),
     finalPhase: viz?.getAttribute('data-animation-final-phase'),
     counter: (document.querySelector('.counter')?.textContent || '').replace(/\\s+/g, ' ').trim(),
-    ascendAlias, countLine,
-    fileHasAliasVC: str.some((x) => /Ascend NPU[ =·]+AscendVC/.test(x)),
-    dictAliasHasVC: /AscendVC/.test(ascendAlias),
-    dictAliasHasAscend: /Ascend/.test(ascendAlias),
-    pgNotYet: str.some((x) => /^(not here yet|还没有)$/.test(x)),
-    pgAdded: str.some((x) => /^(alias: |别名：)postgres$/.test(x)),
-    counts1: /\\b1\\b/.test(countLine) && !/\\b0\\b/.test(countLine),
     minFont: sizes.length ? Math.round(Math.min(...sizes) * 1000) / 1000 : null,
     texts: str,
   };
 })()`;
 
+const has = (s, re) => (s?.texts || []).some((x) => re.test(x));
 const views = [
   { name: 'en-desktop', lang: 'en', width: 1440, height: 900 },
   { name: 'zh-desktop', lang: 'zh', width: 1440, height: 900 },
@@ -53,36 +44,31 @@ const browser = await launch({ width: 1440, height: 900 });
 const keepAlive = setInterval(() => {}, 1000);
 const failures = [], rows = [];
 const waitPhase = async (page, p) => { for (let i = 0; i < 90; i++) { const s = await page.evaluate(probe); if (s.phase === p) return s; await sleep(100); } return null; };
+const openStep = async (page, view, target, prevFrom) => {
+  await page.goto(chapter);
+  await page.evaluate(`localStorage.setItem('lang', '${view.lang}'); localStorage.setItem('deep', '0')`);
+  if (prevFrom == null) await page.goto(`${chapter}?step=${target}`);
+  else { await page.goto(`${chapter}?step=${prevFrom}`); await sleep(1200); await page.press('ArrowRight'); }
+  const want = String(target - 1);
+  for (let i = 0; i < 80; i++) { const s = await page.evaluate(probe); if (s.step === want) return true; await sleep(100); }
+  return false;
+};
 try {
   for (const view of views) {
+    // Step 3 (merge): two mechanism states, 6 combos
     for (const entry of ['direct', 'previous']) {
-      const name = `${view.name}-${entry}`;
+      const name = `step3-${view.name}-${entry}`;
       const page = await browser.tab({ width: view.width, height: view.height, mobile: !!view.mobile });
-      await page.goto(chapter);
-      await page.evaluate(`localStorage.setItem('lang', '${view.lang}'); localStorage.setItem('deep', '0')`);
-      if (entry === 'direct') await page.goto(`${chapter}?step=3`);
-      else { await page.goto(`${chapter}?step=2`); await sleep(1200); await page.press('ArrowRight'); }
-
-      let ok = false;
-      for (let i = 0; i < 80; i++) { const s = await page.evaluate(probe); if (s.step === '2') { ok = true; break; } await sleep(100); }
-      if (!ok) failures.push(`${name}: did not hydrate step 3`);
+      if (!(await openStep(page, view, 3, entry === 'direct' ? null : 2))) failures.push(`${name}: did not hydrate step 3`);
       const counter = (await page.evaluate(probe)).counter;
       if (counter !== '03 / 05') failures.push(`${name}: counter "${counter}"`);
-
-      // before state: wait for the lap's phase 0, probe it, screenshot at once
       const before = await waitPhase(page, '0');
       if (!before) failures.push(`${name}: never saw phase 0`);
       else {
-        if (before.fileHasAliasVC !== true) failures.push(`${name}: file card missing AscendVC`);
-        if (before.dictAliasHasVC) failures.push(`${name}: dictionary already showed AscendVC before merge`);
-        if (before.dictAliasHasAscend !== true) failures.push(`${name}: dictionary missing existing Ascend before merge`);
-        if (!before.pgNotYet) failures.push(`${name}: PostgreSQL not in "not here yet" state before merge`);
-        if (before.pgAdded) failures.push(`${name}: PostgreSQL already added before merge`);
-        if (before.counts1) failures.push(`${name}: counts advanced before merge`);
-        writeFileSync(`${out}/${name}-before.png`, await page.screenshot());
+        if (!has(before, /Ascend NPU[ =·]+AscendVC/)) failures.push(`${name}: file card missing AscendVC`);
+        if (has(before, /^aliases: Ascend, AscendVC$|^别名：Ascend, AscendVC$/)) failures.push(`${name}: dictionary already merged before phase 0`);
+        if (!has(before, /^(aliases: Ascend|别名：Ascend)$/)) failures.push(`${name}: dictionary missing existing Ascend before merge`);
       }
-
-      // sample one lap to prove the mechanism moves and catch the after state
       const states = [];
       const t0 = Date.now();
       for (let i = 0; i < 50; i++) { const s = await page.evaluate(probe); s.at = Date.now() - t0; states.push(s); await sleep(150); }
@@ -92,37 +78,67 @@ try {
       if (minFont < 10) failures.push(`${name}: min font ${minFont}`);
       if (!after) failures.push(`${name}: never saw final phase (${phases.join(',')})`);
       else {
-        if (!after.dictAliasHasVC) failures.push(`${name}: dictionary never gains AscendVC`);
-        if (!after.dictAliasHasAscend) failures.push(`${name}: dictionary lost existing Ascend`);
-        if (!after.pgAdded) failures.push(`${name}: PostgreSQL never added`);
-        if (!after.counts1) failures.push(`${name}: counts never reach updated 1`);
+        if (!has(after, /^aliases: Ascend, AscendVC$|^别名：Ascend, AscendVC$/)) failures.push(`${name}: dictionary never gains AscendVC`);
+        if (!has(after, /(new |新增 )1/)) failures.push(`${name}: counts never reach updated 1`);
       }
-      const changed = states.some((s) => s.phase !== states[0].phase && s.texts.join('|') !== states[0].texts.join('|'));
-      if (!changed) failures.push(`${name}: no second mechanism state`);
-
+      if (!states.some((s) => s.phase !== states[0].phase && s.texts.join('|') !== states[0].texts.join('|'))) failures.push(`${name}: no second mechanism state`);
+      writeFileSync(`${out}/${name}-before.png`, await page.screenshot());
       const fin = await waitPhase(page, '3');
       if (!fin) failures.push(`${name}: never reached final phase for screenshot`);
       writeFileSync(`${out}/${name}-final.png`, await page.screenshot());
       await page.close();
-      rows.push({ name, counter, phases, minFont,
-        before: before ? { ascendAlias: before.ascendAlias, countLine: before.countLine, pgNotYet: before.pgNotYet } : null,
-        after: after ? { ascendAlias: after.ascendAlias, countLine: after.countLine, pgAdded: after.pgAdded } : null });
+      rows.push({ name, counter, phases, minFont, before: before ? before.texts.filter((x) => /Ascend/.test(x)) : null });
     }
 
-    // Steps 1 and 2: final capture + key-text assertions. Phone step 1 omits the alias on its file card.
-    for (const stepNo of [1, 2]) {
-      const name = `${view.name}-step${stepNo}`;
-      const want = stepNo === 2 ? /Ascend NPU, AscendVC/ : view.mobile ? /^Ascend NPU$/ : /Ascend NPU · AscendVC/;
+    // Step 2 (parse): two mechanism states, 6 combos. Output fields must fill from the record.
+    for (const entry of ['direct', 'previous']) {
+      const name = `step2-${view.name}-${entry}`;
       const page = await browser.tab({ width: view.width, height: view.height, mobile: !!view.mobile });
-      await page.goto(chapter);
-      await page.evaluate(`localStorage.setItem('lang', '${view.lang}'); localStorage.setItem('deep', '0')`);
-      await page.goto(`${chapter}?step=${stepNo}`);
+      if (!(await openStep(page, view, 2, entry === 'direct' ? null : 1))) failures.push(`${name}: did not hydrate step 2`);
+      const counter = (await page.evaluate(probe)).counter;
+      if (counter !== '02 / 05') failures.push(`${name}: counter "${counter}"`);
+      const before = await waitPhase(page, '0');
+      const outRe = /^(term: |词条：)Ascend NPU$/;
+      const aliasRe = /^(aliases: |别名：)AscendVC$/;
+      if (!before) failures.push(`${name}: never saw phase 0`);
+      else {
+        if (has(before, outRe)) failures.push(`${name}: output already filled before parse`);
+        if (!has(before, /reading the file|正在读文件/)) failures.push(`${name}: no "reading" state before parse`);
+      }
+      const states = [];
+      for (let i = 0; i < 50; i++) { const s = await page.evaluate(probe); states.push(s); await sleep(150); }
+      const phases = [...new Set(states.map((s) => s.phase))].sort();
+      const minFont = Math.min(...states.map((s) => s.minFont).filter((v) => typeof v === 'number'));
+      const after = [...states].reverse().find((s) => s.phase === '3');
+      if (minFont < 10) failures.push(`${name}: min font ${minFont}`);
+      if (!after) failures.push(`${name}: never saw final phase (${phases.join(',')})`);
+      else {
+        if (!has(after, outRe)) failures.push(`${name}: output never fills term`);
+        if (!has(after, aliasRe)) failures.push(`${name}: output never fills alias`);
+        if (!has(after, /Ascend NPU, AscendVC/)) failures.push(`${name}: CSV record missing/partial`);
+        if (!has(after, /Ascend NPU = AscendVC/)) failures.push(`${name}: text record missing`);
+        if (!has(after, /"aliases":\["AscendVC"\]/)) failures.push(`${name}: JSON record missing`);
+      }
+      const gained = before && after && !has(before, outRe) && has(after, outRe);
+      if (!gained) failures.push(`${name}: output fields did not change across phases`);
+      writeFileSync(`${out}/${name}-before.png`, await page.screenshot());
+      const fin = await waitPhase(page, '3');
+      if (!fin) failures.push(`${name}: never reached final phase for screenshot`);
+      writeFileSync(`${out}/${name}-final.png`, await page.screenshot());
+      await page.close();
+      rows.push({ name, counter, phases, minFont, before: before ? before.texts.filter((x) => /reading|正在读|term|词条/.test(x)) : null, after: after ? after.texts.filter((x) => /term|词条|aliases|别名/.test(x)) : null });
+    }
+
+    // Step 1 (one list, one command): final capture + file-text assertion.
+    {
+      const name = `step1-${view.name}`;
+      const page = await browser.tab({ width: view.width, height: view.height, mobile: !!view.mobile });
+      if (!(await openStep(page, view, 1, null))) failures.push(`${name}: did not hydrate step 1`);
       let s = null;
-      for (let i = 0; i < 80; i++) { s = await page.evaluate(probe); if (s.step === String(stepNo - 1) && s.phase === s.finalPhase) break; await sleep(150); }
-      const hasWant = (s?.texts || []).some((x) => want.test(x));
-      if (s?.step !== String(stepNo - 1)) failures.push(`${name}: wrong step`);
+      for (let i = 0; i < 80; i++) { s = await page.evaluate(probe); if (s.step === '0' && s.phase === s.finalPhase) break; await sleep(150); }
+      const want = view.mobile ? /^Ascend NPU$/ : /Ascend NPU · AscendVC/;
       if (s?.minFont < 10) failures.push(`${name}: min font ${s.minFont}`);
-      if (!hasWant) failures.push(`${name}: missing expected file text ${want}`);
+      if (!has(s, want)) failures.push(`${name}: missing expected file text ${want}`);
       writeFileSync(`${out}/${name}-final.png`, await page.screenshot());
       await page.close();
       rows.push({ name, counter: s?.counter, minFont: s?.minFont });

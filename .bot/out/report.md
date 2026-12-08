@@ -12547,3 +12547,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **重跑硬门**：`npm run build` **120 页**；`BOOK=voxt ONLY=38 transcript` **5 steps** 无 flag；`mobile` 三宽无断裂；`readability` Step 1/2/3 各 0；`deep-check` ok 5 steps；`zh-check` all clear。审计 `.bot/out/voxt127-audit.mjs` 重跑 **failures=[]**（12 组合；Step 3 仍 before `Ascend`→after `Ascend, AscendVC`，minFont 11）。
 - **改动文件**：`src/components/voxt/DictionaryImport.svelte`（Step 2 块、caption、aria、`data-step1-format`）、`src/pages/voxt/ch/dictionary-import.mdx`（provenance）、`src/deep/voxt-dictionary-import.en.md`、`zh.md`（provenance＋Step 2 On the stage / In the sources＋Step 1 Next）、`transcript/voxt/dictionary-import.md`（重生成）。
 - **下一步**：再跑 `pstack-reviewer` 独立复审；得 GO 后把上述教程改动＋重生成 transcript＋`.bot/out` 证据＋本报告合成**一个**教程改动提交并推 origin/tutorials（非 score-only）。Voxt-128 仍不动。
+
+---
+
+## lane d · 2026-12-08 14:11 · 二审整改：Step 2 变成真正的解析动画（EVAL #6 与 R6=M）（Voxt-127）
+
+- **二审结论**：Voxt-127 与 `dict.go:267-306` 已认可；新增两项内容缺陷：① Step 2 失败 EVAL #6——CSV 记录以 `…` 截断、JSON 无记录/输出，却声称「三种读成同一份词表」，读者无法从完整输入/操作/输出推出相等；② Step 2 只能是 S 不是 M——相只揭示三张预写卡和一句预写结论，没有同一记录获得字段或改值。
+- **重做 Step 2（`src/components/voxt/DictionaryImport.svelte` `step === 1`）**：改成「一条记录读成字段」的真解析。同一条 `Ascend NPU`（别名 `AscendVC`）以三种**完整**记录并列：CSV `Ascend NPU, AscendVC`、文本 `Ascend NPU = AscendVC`、JSON `{"term":"Ascend NPU","aliases":["AscendVC"]}`（无省略号）。四相：phase 0 只有 CSV 记录、输出卡写 `reading the file…`；phase 1 输出卡填入 `term: Ascend NPU`／`aliases: AscendVC`（同一记录获得字段＝**M**）；phase 2 出现文本记录；phase 3 出现 JSON 记录，三种记录与同一输出同在。三张记录各一根箭头指向同一输出卡（桌面），表明哪份都会被读成同一字段（按 reviewer 非阻断建议把原先单根居中箭头改掉）。CSV 的 `note`／`enabled` 可选列在 deep 标明本条记录省略，不再用 `…`。EVAL #6 现由完整输入＋操作＋输出推出相等。
+- **同步**：caption 改为 `The extension picks the reader: .txt, a Voxt 1.x .json export, or CSV. Each reads the same record into the same fields.`（中文同步）；aria 改为描述一条记录三种写法→同一字段；`data-step1-format` 改 `['csv','parsed','txt','json']`；deep 英中 Step 2 的 `On the stage` 改为「同一记录三种写法→同一词条/别名」，把 CSV 可选列移出画面说明。
+- **重评**：Step 2 R1 2（同一条记录，哪种文件都读成同样的词条和别名）；R2 2（一个概念：记录→字段）；R3 2（`aliases` 用 `the word, and other spellings` 就地解释）；R4 2；R5 2；R6 2（输出卡从 `reading…` 变为填入 term/alias，同一记录获得字段）；#6 2（三份完整记录＋箭头＋同一输出，可推出相等）→ 十二项 **24/24**。Steps 1、3 维持 12/12、24/24。
+- **M/S/F/X 普查（本次改动的 3 步）**：Step 1 状态卡逐相揭示命令与 app＝**H（held reveal）**；Step 2 记录解析进输出字段＝**M**；Step 3 合并令别名词条与计数改值＝**M**。F 0、X 0。机制动画 **2/3**（含 Step 2、3）。
+- **审计扩展（`.bot/out/voxt127-audit.mjs`）**：Step 2 现在与 Step 3 一样，在 En desktop／中文 desktop／中文 390 × direct／previous 六个组合各取两机制状态：before（phase 0，输出为空、显示 `reading…`）与 after（phase 3，输出 `term: Ascend NPU`、`aliases: AscendVC`，且 CSV/文本/JSON 三份完整记录同在），断言输出字段由空变满。实跑 **failures=[]**，15 行（Step3×6、Step2×6、Step1×3），最低可见 SVG **11 CSS px**；截图 `step2-*-before/final.png`、`step3-*-before/final.png`。本模型无图像输入，只报 DOM／几何，不写「已看图」。
+- **重跑硬门**：`npm run build` **120 页**；`BOOK=voxt ONLY=38 transcript` **5 steps** 无 flag；`mobile` 三宽无断裂；`readability` Step 1/2/3 各 0；`deep-check` ok 5 steps；`zh-check` all clear。
+- **下一步**：再跑 `pstack-reviewer`；得 GO 后把 Step 2 重做＋provenance＋deep＋重生成 transcript＋`.bot/out` 证据＋本报告合成**一个**教程改动提交并推 origin/tutorials。Voxt-128 仍不动。

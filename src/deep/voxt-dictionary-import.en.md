@@ -23,10 +23,9 @@ The command accepts three file shapes. Step 2 shows how each reads as the same t
 
 ### On the stage
 
-- CSV (any other extension): a table with the columns `term`, `aliases`, `note`, `enabled`; one row per term (word · other spellings · a reminder · on/off).
-- Text (`.txt`): one term per line, `Term = alias`.
-- JSON (`.json`): a Voxt 1.x dictionary export, the old app’s list.
-- All three read the same term list.
+- One record for `Ascend NPU` with alias `AscendVC` is written three ways: a CSV row `Ascend NPU, AscendVC`, a text line `Ascend NPU = AscendVC`, and a JSON object `{"term":"Ascend NPU","aliases":["AscendVC"]}`.
+- The reader turns any shape into the same fields: term `Ascend NPU`, alias `AscendVC`. That is the term list Step 3 merges.
+- CSV can also carry optional `note` and `enabled` columns; this record leaves them out.
 
 ### In the sources
 

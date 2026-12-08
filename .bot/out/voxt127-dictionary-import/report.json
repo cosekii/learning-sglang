@@ -2,7 +2,7 @@
   "failures": [],
   "rows": [
     {
-      "name": "en-desktop-direct",
+      "name": "step3-en-desktop-direct",
       "counter": "03 / 05",
       "phases": [
         "0",
@@ -11,19 +11,14 @@
         "3"
       ],
       "minFont": 11,
-      "before": {
-        "ascendAlias": "aliases: Ascend",
-        "countLine": "new 0 · updated 0 · skipped 0",
-        "pgNotYet": true
-      },
-      "after": {
-        "ascendAlias": "aliases: Ascend, AscendVC",
-        "countLine": "new 1 · updated 1 · skipped 1",
-        "pgAdded": true
-      }
+      "before": [
+        "Ascend NPU = AscendVC",
+        "Ascend NPU",
+        "aliases: Ascend"
+      ]
     },
     {
-      "name": "en-desktop-previous",
+      "name": "step3-en-desktop-previous",
       "counter": "03 / 05",
       "phases": [
         "0",
@@ -32,30 +27,98 @@
         "3"
       ],
       "minFont": 11,
-      "before": {
-        "ascendAlias": "aliases: Ascend",
-        "countLine": "new 0 · updated 0 · skipped 0",
-        "pgNotYet": true
-      },
-      "after": {
-        "ascendAlias": "aliases: Ascend, AscendVC",
-        "countLine": "new 1 · updated 1 · skipped 1",
-        "pgAdded": true
-      }
+      "before": [
+        "Ascend NPU = AscendVC",
+        "Ascend NPU",
+        "aliases: Ascend"
+      ]
     },
     {
-      "name": "en-desktop-step1",
+      "name": "step2-en-desktop-direct",
+      "counter": "02 / 05",
+      "phases": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "minFont": 11,
+      "before": [
+        "term, aliases",
+        "reading the file…"
+      ],
+      "after": [
+        "term, aliases",
+        "one term per line",
+        "{\"term\":\"Ascend NPU\",",
+        "\"aliases\":[\"AscendVC\"]}",
+        "term: Ascend NPU",
+        "aliases: AscendVC"
+      ]
+    },
+    {
+      "name": "step2-en-desktop-previous",
+      "counter": "02 / 05",
+      "phases": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "minFont": 11,
+      "before": [
+        "term, aliases",
+        "reading the file…"
+      ],
+      "after": [
+        "term, aliases",
+        "one term per line",
+        "{\"term\":\"Ascend NPU\",",
+        "\"aliases\":[\"AscendVC\"]}",
+        "term: Ascend NPU",
+        "aliases: AscendVC"
+      ]
+    },
+    {
+      "name": "step1-en-desktop",
       "counter": "01 / 05",
       "minFont": 11
     },
     {
-      "name": "en-desktop-step2",
+      "name": "step3-zh-desktop-direct",
+      "counter": "03 / 05",
+      "phases": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "minFont": 11,
+      "before": [
+        "Ascend NPU = AscendVC",
+        "Ascend NPU",
+        "别名：Ascend"
+      ]
+    },
+    {
+      "name": "step3-zh-desktop-previous",
+      "counter": "03 / 05",
+      "phases": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "minFont": 11,
+      "before": [
+        "Ascend NPU = AscendVC",
+        "Ascend NPU",
+        "别名：Ascend"
+      ]
+    },
+    {
+      "name": "step2-zh-desktop-direct",
       "counter": "02 / 05",
-      "minFont": 11
-    },
-    {
-      "name": "zh-desktop-direct",
-      "counter": "03 / 05",
       "phases": [
         "0",
         "1",
@@ -63,20 +126,24 @@
         "3"
       ],
       "minFont": 11,
-      "before": {
-        "ascendAlias": "别名：Ascend",
-        "countLine": "新增 0 · 更新 0 · 跳过 0",
-        "pgNotYet": true
-      },
-      "after": {
-        "ascendAlias": "别名：Ascend, AscendVC",
-        "countLine": "新增 1 · 更新 1 · 跳过 1",
-        "pgAdded": true
-      }
+      "before": [
+        "词条, 别名",
+        "读出的词条",
+        "正在读文件…"
+      ],
+      "after": [
+        "词条, 别名",
+        "{\"term\":\"Ascend NPU\",",
+        "\"aliases\":[\"AscendVC\"]}",
+        "读出的词条",
+        "词条：Ascend NPU",
+        "别名：AscendVC",
+        "词，和它的别名"
+      ]
     },
     {
-      "name": "zh-desktop-previous",
-      "counter": "03 / 05",
+      "name": "step2-zh-desktop-previous",
+      "counter": "02 / 05",
       "phases": [
         "0",
         "1",
@@ -84,30 +151,61 @@
         "3"
       ],
       "minFont": 11,
-      "before": {
-        "ascendAlias": "别名：Ascend",
-        "countLine": "新增 0 · 更新 0 · 跳过 0",
-        "pgNotYet": true
-      },
-      "after": {
-        "ascendAlias": "别名：Ascend, AscendVC",
-        "countLine": "新增 1 · 更新 1 · 跳过 1",
-        "pgAdded": true
-      }
+      "before": [
+        "词条, 别名",
+        "读出的词条",
+        "正在读文件…"
+      ],
+      "after": [
+        "词条, 别名",
+        "{\"term\":\"Ascend NPU\",",
+        "\"aliases\":[\"AscendVC\"]}",
+        "读出的词条",
+        "词条：Ascend NPU",
+        "别名：AscendVC",
+        "词，和它的别名"
+      ]
     },
     {
-      "name": "zh-desktop-step1",
+      "name": "step1-zh-desktop",
       "counter": "01 / 05",
       "minFont": 11
     },
     {
-      "name": "zh-desktop-step2",
+      "name": "step3-zh-390-direct",
+      "counter": "03 / 05",
+      "phases": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "minFont": 11,
+      "before": [
+        "Ascend NPU = AscendVC",
+        "Ascend NPU",
+        "别名：Ascend"
+      ]
+    },
+    {
+      "name": "step3-zh-390-previous",
+      "counter": "03 / 05",
+      "phases": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "minFont": 11,
+      "before": [
+        "Ascend NPU = AscendVC",
+        "Ascend NPU",
+        "别名：Ascend"
+      ]
+    },
+    {
+      "name": "step2-zh-390-direct",
       "counter": "02 / 05",
-      "minFont": 11
-    },
-    {
-      "name": "zh-390-direct",
-      "counter": "03 / 05",
       "phases": [
         "0",
         "1",
@@ -115,20 +213,24 @@
         "3"
       ],
       "minFont": 11,
-      "before": {
-        "ascendAlias": "别名：Ascend",
-        "countLine": "新增 0 · 更新 0 · 跳过 0",
-        "pgNotYet": true
-      },
-      "after": {
-        "ascendAlias": "别名：Ascend, AscendVC",
-        "countLine": "新增 1 · 更新 1 · 跳过 1",
-        "pgAdded": true
-      }
+      "before": [
+        "词条, 别名",
+        "读出的词条",
+        "正在读文件…"
+      ],
+      "after": [
+        "词条, 别名",
+        "{\"term\":\"Ascend NPU\",",
+        "\"aliases\":[\"AscendVC\"]}",
+        "读出的词条",
+        "词条：Ascend NPU",
+        "别名：AscendVC",
+        "词，和它的别名"
+      ]
     },
     {
-      "name": "zh-390-previous",
-      "counter": "03 / 05",
+      "name": "step2-zh-390-previous",
+      "counter": "02 / 05",
       "phases": [
         "0",
         "1",
@@ -136,25 +238,24 @@
         "3"
       ],
       "minFont": 11,
-      "before": {
-        "ascendAlias": "别名：Ascend",
-        "countLine": "新增 0 · 更新 0 · 跳过 0",
-        "pgNotYet": true
-      },
-      "after": {
-        "ascendAlias": "别名：Ascend, AscendVC",
-        "countLine": "新增 1 · 更新 1 · 跳过 1",
-        "pgAdded": true
-      }
+      "before": [
+        "词条, 别名",
+        "读出的词条",
+        "正在读文件…"
+      ],
+      "after": [
+        "词条, 别名",
+        "{\"term\":\"Ascend NPU\",",
+        "\"aliases\":[\"AscendVC\"]}",
+        "读出的词条",
+        "词条：Ascend NPU",
+        "别名：AscendVC",
+        "词，和它的别名"
+      ]
     },
     {
-      "name": "zh-390-step1",
+      "name": "step1-zh-390",
       "counter": "01 / 05",
-      "minFont": 11
-    },
-    {
-      "name": "zh-390-step2",
-      "counter": "02 / 05",
       "minFont": 11
     }
   ]
