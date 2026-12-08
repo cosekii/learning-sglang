@@ -286,4 +286,56 @@ Line numbers refer to `origin/main@0e641996a0c2`.
 
 ### Next
 
-The chapter's answer is now complete. DataRef locates data, pending tracks the read, and terminal ACKs tell the sender which cleanup is safe. A slow or unreachable reader can hold resources longer; the next chapter uses queues and backpressure to connect stages running at different speeds.
+Step 7 keeps the same two resource rules, but removes the ACK entirely. The ACK wait reaches its timeout instead of receiving a terminal answer.
+
+## Step 7 · A missing ACK has two different cleanup outcomes
+
+> **In one sentence:** After the default 30-second ACK wait times out, ordinary SHM cleans up, while marked KV retains pending and its lease because no terminal ACK arrived.
+
+### On the stage
+
+- These are two independent constructed examples with no real timer. The pinned default is `ack_timeout_s = 30 s`. Each ACK wait and each operation wait receives its own timeout; 30 seconds is not a shared budget for the whole transfer.
+- On phones, SHM and KV use the same panel slot one after another instead of two tall panels. The last phase keeps both outcome summaries and the SHM cleanup chain.
+- In the upper SHM example, no ACK arrives. The ACK wait raises `TimeoutError`, labelled `E`, while `receiver_terminal` remains false. The watcher calls `mark_receiver_failed(E)`. The SHM wait then unlinks the block and returns one write permit in `finally`, changing the free count from one to two. Only afterward does the watcher remove `pending[A]`.
+- In the lower KV example, `retain_pending_on_failure = true`. Its ACK wait also times out without a terminal ACK. The retention guard therefore keeps the record: the active pending map loses A, the retained list gains A, and the lease stays held until the process exits.
+- Red marks the timeout. Orange marks the retained KV resources. A timeout is a local sender outcome, not the receiver's terminal answer.
+
+### The numbers on the stage
+
+The pinned fallback timeout is:
+
+$$T=30\,\mathrm{s}$$
+
+The SHM permit counts reuse Step 5's two permits and one in-flight put:
+
+$$F_0=2-1=1,\qquad F_1=1+1=2$$
+
+The KV retention guard evaluates to:
+
+$$R=\mathrm{retain\_pending\_on\_failure}\land\neg\mathrm{receiver\_terminal}=\mathrm{true}\land\neg\mathrm{false}=\mathrm{true}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $T$ | Timeout for one ACK or operation wait | `CommEngine`'s fallback `ack_timeout_s`, 30 seconds |
+| $F_0$ | Free SHM permits before completion | Two permits minus one held by this put |
+| $F_1$ | Free SHM permits after `sem.release` | $1+1=2$ in the release phase |
+| $R$ | Whether this KV timeout retains pending | The guard in `watch_pending()` |
+
+The operation wait also accepts `timeout=self.ack_timeout_s`. In the SHM example, `mark_receiver_failed(E)` has already completed that wait exceptionally, so the figure does not claim a second 30-second delay or a 60-second total.
+
+### Why a timeout is not a terminal ACK
+
+`asyncio.wait_for()` raises `TimeoutError` locally when its wait ends. It does not create a `DataAckMessage`, so it cannot set `receiver_terminal = true`. The ordinary failure branch marks the SHM operation failed and releases its resources. The KV retention branch instead preserves the record because a missing answer does not prove that the receiver stopped.
+
+These outcomes follow the pinned implementation. The examples do not measure a real timeout, network failure or receiver state.
+
+### Source references
+
+- `sglang_omni/comm/engine.py:145-147`: the 30-second fallback `ack_timeout_s`; `1210-1268`: per-wait timeouts, ordinary failure cleanup and the retention guard; `1290-1313`: moving the record to the retained list.
+- `sglang_omni/relay/shm.py:100-117`: SHM failure completion and `release_cb` in `finally`; `125-129`: `mark_receiver_failed`; `131-139`: `unlink_if_present`.
+
+Line numbers refer to `origin/main@0e641996a0c2`.
+
+### Next
+
+The chapter's answer is now complete. DataRef locates data, pending tracks the read, and terminal ACKs tell the sender which cleanup is safe. A slow or unreachable reader can hold resources longer; the next chapter asks when waiting for a batch adds delay without adding work.

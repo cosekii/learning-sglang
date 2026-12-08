@@ -6,6 +6,7 @@
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
   import {
+    LIFETIME_ACK_TIMEOUT_SECONDS,
     LIFETIME_DATA_REF_WIRE_VERSION,
     LIFETIME_KV_RETAINED_COUNT,
     LIFETIME_RESULT_IDS,
@@ -36,6 +37,9 @@
   }, {
     caption: 'Failed ACKs let SHM remove pending and return its permit. Marked KV transfers retain pending and their lease when local failure has no terminal ACK.',
     captionZh: '失败 ACK 让 SHM 删除 pending、归还名额。标记保留的 KV 本地出错且无终态 ACK，pending 和租约留下。',
+  }, {
+    caption: 'No ACK arrives before the 30-second wait ends. SHM cleans up; marked KV retains pending because a timeout is not a terminal ACK.',
+    captionZh: '回执没在 30 秒等待内到达。SHM 清理；标记 KV 超时不算终态，保留 pending 和租约。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -43,7 +47,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [4, 3, 6, 7, 6, 9];
+  const PHASE_COUNTS = [4, 3, 6, 7, 6, 9, 8];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -72,7 +76,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 5 ? 760 : 700) : (step === 2 ? 430 : step === 5 ? 470 : 390));
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 6 ? 310 : step === 5 ? 760 : 700) : (step === 2 ? 430 : step >= 5 ? 470 : 390));
   const panels = $derived([
     { title: t('REUSE NOW · WRONG READ', '现在覆盖 · 读错'), x: phone ? 15 : 20, y: phone ? 105 : 105, w: phone ? 270 : 325 },
     { title: t('WAIT FOR THE READER', '等读者读完'), x: phone ? 15 : 375, y: phone ? 365 : 105, w: phone ? 270 : 325 },
@@ -82,7 +86,7 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(cur.caption, cur.captionZh)}>
-      {#if PHASE_COUNTS[step] > 1}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? (step === 5 ? 710 : 644) : 20} />{/if}
+      {#if PHASE_COUNTS[step] > 1}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? (step === 6 ? 20 : step === 5 ? 710 : 644) : 20} />{/if}
       <defs>
         <marker id="lifetime-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
           <path d="M0,0 L8,4 L0,8 Z" fill="var(--accent)" />
@@ -449,7 +453,7 @@
       {/if}
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('SHM normal path; other relays use their own operations.', 'SHM 正常路径；其他 relay 用自己的 operation。') : t('This is SHM completion; other relays keep their own resource semantics.', '本图是 SHM 完成路径；其他 relay 保留各自的资源语义。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next: what changes when the ACK reports failure?', '下一步：ACK 报告失败时，清理会怎样变化？')}</text>
-      {:else}
+      {:else if step === 5}
       <text x={phone ? 15 : 20} y="20" class="tag strong">terminal ACK = {t("receiver's final answer · success or failure", '接收方最后回复 · 成功或失败都算')}</text>
       <rect x={phone ? 15 : 20} y="33" width="10" height="10" rx="2" fill="var(--eos-soft)" stroke="var(--eos)" />
       <text x={phone ? 31 : 36} y="42" class="tag">{t('failure', '失败')}</text>
@@ -566,7 +570,113 @@
         </g>
       {/if}
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Different cases · not a controlled comparison.', '不同构造例，不是受控对照。') : t('Different transfer types and failure sources; not a controlled comparison.', '传输类型和失败来源不同，不是受控对照。')}</text>
-      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: queues and backpressure between stages.', '下一章：队列和背压怎样连接快慢不同的 stage。') : t('Next chapter: how queues and backpressure connect stages at different speeds.', '下一章：队列和背压怎样连接快慢不同的 stage。')}</text>
+      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next: what happens when no ACK arrives?', '下一步：一直没有 ACK 会怎样？')}</text>
+      {:else}
+      <text x={phone ? 15 : 20} y="20" class="tag strong">{phone ? t('no ACK → 30 s timeout', '没有 ACK → 30 秒超时') : t('no ACK → wait_for(..., timeout = 30 s)', '没有 ACK → wait_for(..., timeout = 30 s)')}</text>
+      <rect x={phone ? 15 : 20} y="33" width="10" height="10" rx="2" fill="var(--eos-soft)" stroke="var(--eos)" />
+      <text x={phone ? 31 : 36} y="42" class="tag">{t('timeout', '超时')}</text>
+      <rect x={phone ? 78 : 90} y="33" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x={phone ? 94 : 106} y="42" class="tag">{t('retained resources', '保留的资源')}</text>
+      <text x={phone ? 185 : 215} y="42" class="tag">{phone ? t('E = TimeoutError', 'E = 超时错误') : t('E = TimeoutError · two examples', 'E = 超时错误 · 两个独立例')}</text>
+
+      {#if !phone}
+        <rect x="20" y="65" width="680" height="170" rx="12" fill="var(--bg)" stroke={phase >= 1 && phase <= 5 ? 'var(--eos)' : 'var(--line)'} />
+        <text x="35" y="90" class="rowlabel">SHM · {t('NO ACK · ORDINARY CLEANUP', '没有 ACK · 普通清理')}</text>
+        <text x="35" y="113" class="tag">retain = false · sem = {LIFETIME_SHM_WRITE_PERMITS}, {t('held 1', '占 1')} · receiver_terminal = false</text>
+
+        <g data-timeout="shm-ack">
+          <rect x="35" y="130" width="180" height="85" rx="8" fill={phase >= 1 ? 'var(--eos-soft)' : 'white'} stroke={phase >= 1 ? 'var(--eos)' : 'var(--line)'} />
+          <text x="48" y="151" class="rowlabel">1 · {t('ACK WAIT', '等待 ACK')}</text>
+          <text x="48" y="174" class="mono">{phase >= 1 ? 'TimeoutError' : 'wait_for(pending.ack)'}</text>
+          <text x="48" y="195" class="mono">{phase >= 1 ? `T = ${LIFETIME_ACK_TIMEOUT_SECONDS} s` : 'ACK · no reply'}</text>
+          <text x="48" y="211" class="tag">receiver_terminal = false</text>
+        </g>
+
+        <g data-timeout="shm-operation">
+          <rect x="235" y="130" width="220" height="85" rx="8" fill={phase >= 2 ? 'var(--eos-soft)' : 'white'} stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
+          <text x="248" y="151" class="rowlabel">2 · SHM PUT</text>
+          <text x="248" y="174" class="mono">{phase >= 2 ? 'mark_receiver_failed(E)' : 'SHM put · waiting'}</text>
+          <text x="248" y="195" class="mono">{phase >= 3 ? 'unlink_if_present' : phase >= 2 ? t('receiver marked failed', '接收方标记失败') : 'SHM block A · linked'}</text>
+          <text x="248" y="211" class="tag">{phase >= 4 ? 'finally: sem.release' : phase >= 3 ? 'SHM block A · unlinked' : 'free permits = 1'}</text>
+        </g>
+
+        <g data-timeout="shm-record">
+          <rect x="475" y="130" width="210" height="85" rx="8" fill="white" stroke="var(--line)" />
+          <text x="488" y="151" class="rowlabel">3 · SENDER RECORD</text>
+          <text x="488" y="174" class="mono">{phase >= 4 ? `${LIFETIME_SHM_FREE_PERMITS_BEFORE} + 1 = ${LIFETIME_SHM_FREE_PERMITS_AFTER} free` : `free permits = ${LIFETIME_SHM_FREE_PERMITS_BEFORE}`}</text>
+          <text x="488" y="195" class="mono">{phase >= 5 ? 'pending.pop(A) ✓' : 'pending[A] · waiting'}</text>
+          <text x="488" y="211" class="tag">{phase >= 5 ? t('pending removed · permit returned', 'pending 已删除 · 名额已归还') : t('record still held', '记录仍保留')}</text>
+        </g>
+
+        <g opacity={phase >= 6 ? 1 : 0.22}>
+          <rect x="20" y="255" width="680" height="170" rx="12" fill="var(--bg)" stroke={phase >= 7 ? 'var(--gen)' : 'var(--line)'} />
+          <text x="35" y="280" class="rowlabel">KV · {t('SEPARATE NO-ACK EXAMPLE', '另一个没有 ACK 的例子')}</text>
+          <text x="35" y="303" class="tag">{t('retain = keep on local failure · lease = KV resource reservation', 'retain = 本地失败时保留 · lease = KV 资源预留')}</text>
+
+          <g data-timeout="kv-pending">
+            <rect x="35" y="318" width="190" height="87" rx="8" fill="white" stroke="var(--line)" />
+            <text x="48" y="339" class="rowlabel">1 · PENDING</text>
+            <text x="48" y="362" class="mono">{phase >= 7 ? 'pending map: no A' : 'pending[A]'}</text>
+            <text x="48" y="383" class="tag">retain_pending_on_failure = true</text>
+            <text x="48" y="400" class="tag">{phase >= 7 ? t('active map is empty', '活动表已清空') : t('lease held', '租约仍持有')}</text>
+          </g>
+
+          <g data-timeout="kv-ack">
+            <rect x="245" y="318" width="190" height="87" rx="8" fill={phase >= 6 ? 'var(--eos-soft)' : 'white'} stroke={phase >= 6 ? 'var(--eos)' : 'var(--line)'} />
+            <text x="258" y="339" class="rowlabel">2 · {t('ACK WAIT', '等待 ACK')}</text>
+            <text x="258" y="362" class="mono">{phase >= 6 ? 'TimeoutError' : 'wait_for(pending.ack)'}</text>
+            <text x="258" y="383" class="mono">receiver_terminal = false</text>
+            <text x="258" y="400" class="tag">{phase >= 6 ? t('no terminal ACK', '没有终态 ACK') : t('waiting', '等待中')}</text>
+          </g>
+
+          <g data-timeout="kv-retained">
+            <rect x="455" y="318" width="230" height="87" rx="8" fill={phase >= 7 ? 'var(--gen-soft)' : 'white'} stroke={phase >= 7 ? 'var(--gen)' : 'var(--line)'} />
+            <text x="468" y="339" class="rowlabel">3 · {t('RETAINED = KEPT PENDING', '保留 = 留下的 pending')}</text>
+            <text x="468" y="362" class="mono">{phase >= 7 ? `retained list: [A] · ${LIFETIME_KV_RETAINED_COUNT}` : 'retained list: empty'}</text>
+            <text x="468" y="383" class="tag">{phase >= 7 ? t('timeout is not a terminal ACK', '超时不算终态 ACK') : t('nothing retained yet', '还没有保留项')}</text>
+            <text x="468" y="400" class="tag">{phase >= 7 ? t('lease held until process exits', '租约保留到进程退出') : t('no early release', '不能提前释放')}</text>
+          </g>
+        </g>
+      {:else}
+        {#if phase <= 5}
+          <g data-timeout="shm-ack">
+            <rect x="15" y="50" width="270" height="105" rx="11" fill={phase >= 1 ? 'var(--eos-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--eos)' : 'var(--line)'} />
+            <text x="28" y="70" class="rowlabel">SHM · {t('NO ACK', '没有 ACK')}</text>
+            <text x="28" y="90" class="tag">{phase >= 1 ? `TimeoutError · T = ${LIFETIME_ACK_TIMEOUT_SECONDS} s` : 'wait_for(pending.ack)'}</text>
+            <text x="28" y="108" class="tag">{phase >= 4 ? 'finally: sem.release' : phase >= 3 ? 'unlink_if_present' : phase >= 2 ? 'mark_receiver_failed(E)' : 'SHM put · waiting'}</text>
+            <text x="28" y="126" class="tag">{phase >= 5 ? 'pending.pop(A) ✓' : phase >= 4 ? `${LIFETIME_SHM_FREE_PERMITS_BEFORE} + 1 = ${LIFETIME_SHM_FREE_PERMITS_AFTER} free` : phase >= 3 ? 'SHM block A · unlinked · free = 1' : 'SHM block A · linked · free = 1'}</text>
+            <text x="28" y="144" class="tag">receiver_terminal = false · retain = false</text>
+          </g>
+        {:else if phase === 6}
+          <g data-timeout="kv-ack">
+            <rect x="15" y="50" width="270" height="105" rx="11" fill="var(--eos-soft)" stroke="var(--eos)" />
+            <text x="28" y="70" class="rowlabel">KV · {t('NO ACK', '没有 ACK')}</text>
+            <text x="28" y="90" class="tag">TimeoutError</text>
+            <text x="28" y="108" class="tag">retain_pending_on_failure = true</text>
+            <text x="28" y="126" class="tag">receiver_terminal = false</text>
+            <text x="28" y="144" class="tag">pending[A] · retained list: empty</text>
+          </g>
+        {:else}
+          <g data-timeout="shm-record">
+            <rect x="15" y="50" width="270" height="105" rx="11" fill="var(--bg)" stroke="var(--line)" />
+            <text x="28" y="70" class="rowlabel">SHM · {t('CLEANED UP', '已清理')}</text>
+            <text x="28" y="90" class="tag">TimeoutError → mark_receiver_failed(E)</text>
+            <text x="28" y="108" class="tag">unlink_if_present → finally: sem.release</text>
+            <text x="28" y="126" class="tag">{LIFETIME_SHM_FREE_PERMITS_BEFORE} + 1 = {LIFETIME_SHM_FREE_PERMITS_AFTER} free → pending.pop(A) ✓</text>
+            <text x="28" y="144" class="tag">{t('pending removed · permit returned', 'pending 已删除 · 名额已归还')}</text>
+          </g>
+          <g data-timeout="kv-retained">
+            <rect x="15" y="165" width="270" height="100" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="28" y="185" class="rowlabel">KV · {t('RETAINED', '已保留')}</text>
+            <text x="28" y="203" class="tag">TimeoutError · receiver_terminal = false</text>
+            <text x="28" y="221" class="tag">retain_pending_on_failure = true</text>
+            <text x="28" y="239" class="tag">pending map: no A → retained list: [A] · {LIFETIME_KV_RETAINED_COUNT}</text>
+            <text x="28" y="257" class="tag">{t('timeout is not a terminal ACK · lease held', '超时不算终态 ACK · 租约仍持有')}</text>
+          </g>
+        {/if}
+      {/if}
+      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Default 30 s per wait · constructed; no timer ran.', '默认每次等待 30 秒 · 构造例，未跑计时器。') : t('Pinned default: 30 s per wait, not one shared budget. Constructed examples; no timer ran.', '固定源码默认每次等待 30 秒，不是共用总预算。构造例，未跑计时器。')}</text>
+      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: when does a batch wait add only delay?', '下一章：凑批等待何时只增加延迟？') : t('Next chapter: when does waiting for a batch add delay without adding work?', '下一章：凑批等待何时只增加延迟，没有增加工作？')}</text>
       {/if}
     </svg>
   </div>

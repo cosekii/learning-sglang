@@ -476,6 +476,9 @@ export const LIFETIME_SHM_FREE_PERMITS_BEFORE = LIFETIME_SHM_WRITE_PERMITS - LIF
 export const LIFETIME_SHM_FREE_PERMITS_AFTER = LIFETIME_SHM_FREE_PERMITS_BEFORE + LIFETIME_SHM_PUT_PERMITS_HELD;
 export const LIFETIME_KV_RETAINED_COUNT = 1;
 
+// CommEngine's fallback ack_timeout_s; each ACK or operation wait gets its own timeout.
+export const LIFETIME_ACK_TIMEOUT_SECONDS = 30;
+
 // A SimpleScheduler teaching example: two requests are ready, one arrives at 6 ms.
 // The five-ms collection budget is a counterfactual, not a shipped model default.
 export const BATCH_WAIT_MAX_SIZE = 4;

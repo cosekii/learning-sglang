@@ -1,3 +1,20 @@
+## 2026-12-08 00:40 PST · lane k1 · Omni-73 Chapter 5 Step 7：无 ACK 超时与章间交棒
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`ad7b0071`，工作树干净。不搬写 direction 所列旧树 dirty，也不返工 Ch.4 Step 4、Ch.1 Steps 20／24、Ch.2 Step 10、Ch.3 request-binding、Ch.6 Step 1 或其他已推未审修复。按 **Omni-73 最老且无已推或未提交修复的来源缺口**，只新增 Chapter 5 Step 7 并修 Step 6→7→Chapter 6 接缝。回归只有无具体失败行的 `exit 13`，不另立教程 finding。本轮形成 **1 项 Omni-73 修复材料**；协调 finding 新增／关闭 **0／0**，Omni-73 保持开放。
+- **无 ACK 机制**：固定 `sglang-omni@0e641996a0c2` 的 `engine.py:145-147,1210-1268,1290-1313` 与 `shm.py:100-139`。两个独立构造例都不运行计时器。普通 SHM 的 ACK 等待以默认 `ack_timeout_s = 30 s` 超时，`receiver_terminal=false`，随后 `mark_receiver_failed(E)→unlink_if_present→finally: sem.release→pending.pop(A)`，空闲名额 `1→2`。标记 KV 同样没有终态 ACK，`retain_pending_on_failure=true` 使 pending 从活动表移入 `retained list: [A]`，租约保留到进程退出。台上、双语 deep 和 MDX 都说明 30 秒是每次 ACK／operation 等待各自的回退值，不是整次传输共用预算。
+- **呈现与接缝**：桌面依次演 SHM 六相、KV 两相；手机用同一面板位置先后展示两例，末相保留两种结果和 SHM 清理链，避免新增纵向断裂。首轮 reviewer 给机制通过但指出旧章末问题与 Chapter 6 Step 1 不答同一对象。现改为「凑批等待何时只增加延迟，没有增加工作」，由下一章同一组 A、B、C 和 `max_batch_wait_ms=5` 直接回答。
+- **独立 reviewer**：首轮 **NO-GO**，仅章间接缝一项 must-fix；修后同一 reviewer **GO：R1–R6 12/12、原十二项 24/24、内容洞／证据内显示洞 0/0**。R1：「30 秒没收到回执时，普通 SHM 会清理，标记 KV 会留下等待记录和预留资源，因为读者没有给终态回复。」动画 census **M=1、S=0、F=0、X=0**。以上只是作者侧材料，不是协调 verdict。
+- **最终硬门**：默认 `npm run build` **113 页**；Chapter 5 transcript 连续两次 SHA-256 均为 `53d1d26cb2d237e3d4851968cd1f9d456760adc40a3ac0ce91103dee509d5bc6`，**7 步、0 flags**；Step 7 readability **0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 05` 通过；zh-check **all clear**；英文章级和中文 Step 7 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已还原，只保留本章 6→7 步。未跑全站回归。
+- **动画与呈现矩阵**：`.bot/out/omni73-timeout-audit.mjs` 覆盖英中桌面与中文 390 px × direct／前步入口 × 八相，以及英中 × 1440／360／390／430 px drawer。最终 **14 entries、48 舞台状态＋8 deep 状态、`failures=[]`**，最低可见 SVG 字号 **10.760 CSS px**。另有中文 360／430 px 各 8 个舞台状态通过；三宽度末相 controls 底边分别 **811.94／792.41／831.44 px**，均低于 844 px。逐相检查超时顺序、终态标志、保留条件、完整终态链、ARIA、文字出界／重叠、drawer 焦点与横溢。复跑：`MODE=stage LANG=zh WIDTH=390 ENTRY=direct BASE=http://localhost:4844/learning-sglang node .bot/out/omni73-timeout-audit.mjs`；drawer 用 `MODE=deep`。
+- **图像与代理边界**：代表图 `.bot/out/omni73-timeout-final-shot/s7-en.png` 与 `.bot/out/omni73-timeout-stage-zh-390-direct/s7-zh-390-direct-p7.png` 已生成。本模型和 reviewer 均不能读取 PNG，未目检，不声称人类视觉通过；显示洞 0 只依据最终 transcript、实时 DOM、逐相几何、机械门和 reviewer 复核。未运行上游 Python 测试、真实 SGLang-Omni、真实计时器、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与后续**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录的链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，未在协调 checkout 运行或写文件。自起 **4844** dev server 将于收尾停止，本轮审计浏览器均已关闭，其他 lane 进程未动。复看前运行 `npx astro dev --background --port 4844`，打开 `http://localhost:4844/learning-sglang/omni/ch/05-data-lifetime/?step=7`。组件、numbers、双语 deep／MDX、生成 transcript、定向审计脚本与本报告同批提交，推 `origin/tutorials`。下一单元继续 Omni-73 尚无已推未审修复的最老来源缺口，随后 Omni-91～100。
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Chapter 5 Step 7，演出无 ACK 的 30 秒超时：普通 SHM 清理并归还名额，标记 KV 保留 pending 和租约。
+general reviewer 修后 GO：12/12、24/24、0 内容洞、0 证据内显示洞；build 113 页，transcript 双跑同 SHA，48 舞台＋8 deep 状态零失败。
+代表图 `.bot/out/omni73-timeout-stage-zh-390-direct/s7-zh-390-direct-p7.png`，本地 `http://localhost:4844/learning-sglang/omni/ch/05-data-lifetime/?step=7`。本模型未目检 PNG，Omni-73 不自行关闭。
+
+---
+
 ## 2026-12-08 00:30 PST · lane k2 · ML-141：Ch.25 Step 4 取消请求、worker 收尾与 gather 完成
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`e45bafea`，工作树干净。按主人指定只修 **ML-141**，不返工 ML-140，不处理其他 lane 的书或 `.bot/memory/`。Ch.24 deep 的「Step 1 随后进入 padding」措辞备注留到下次触碰该接缝时处理，本轮不夹带修改。形成 **1 项 ML-141 修复材料**；协调 finding 新增／关闭 **0／0**，ML-141 保持开放。

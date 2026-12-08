@@ -25,6 +25,8 @@ Step 5 follows the normal SHM sender completion path. `ack_transfer` matches `ac
 
 Step 6 compares two independent constructed failures. In the ordinary SHM case, the receiver's failed ACK sets `receiver_terminal=true`. The watcher marks the put failed; its wait unlinks the block and returns the semaphore permit in `finally`, then removes pending. In the paged-KV case, a local sender error happens before any terminal ACK. Because `retain_pending_on_failure=true` and `receiver_terminal=false`, the watcher moves pending into `retained_pending_kv_transfers` and leaves its lease held until the process exits. A failed terminal ACK is not this retention branch.
 
+Step 7 constructs two independent no-ACK examples using the pinned fallback `ack_timeout_s = 30 s`. The timeout applies separately to each ACK or operation wait. In ordinary SHM, the local `TimeoutError` marks the put failed; its wait unlinks the block and returns the permit before pending is removed. In the marked KV case, no terminal ACK arrives, so the same retention guard moves pending to the retained list and keeps its lease until the process exits. The examples run no real timer and do not measure a receiver failure.
+
 Source revision for the chapter: `sglang-omni origin/main@0e641996a0c269601d03f1cb29d3f46d7cb345a6`. The deep dive lists the exact files and lines.
 
 </details>
@@ -43,6 +45,8 @@ Source revision for the chapter: `sglang-omni origin/main@0e641996a0c269601d03f1
 第 5 步跟踪发送方正常 SHM 完成路径。`ack_transfer` 按 `ack.object_id` 找到 pending，完成或失败其 ACK future；stale ACK 直接忽略。成功时，`watch_pending` 对每个 operation 调 `mark_receiver_done` 并等待完成。`ShmPutOperation.wait_for_completion()` 的 `finally` 调用 `release_cb=self.sem.release` 归还一个写入名额，然后等待才返回。本例使用构造参数默认的两个名额，这一次 put 占一个，所以归还前空闲一个，归还后空闲两个。随后 `watch_pending` 才删除 pending、释放可选 KV lease。其他 relay 保留各自的资源语义，一些失败路径会特意保留 pending。
 
 第 6 步比较两个独立的构造失败例。普通 SHM 例子中，接收方的失败 ACK 把 `receiver_terminal` 设为 true。watcher 将 put 标为失败；等待操作移除共享块名字，并在 `finally` 归还 semaphore 名额，随后删除 pending。分页 KV 例子中，本地发送方在任何终态 ACK 之前出错。由于 `retain_pending_on_failure=true` 且 `receiver_terminal=false`，watcher 把 pending 移入 `retained_pending_kv_transfers`，租约一直保留到进程退出。失败终态 ACK 不走这条保留分支。
+
+第 7 步用固定源码的回退值 `ack_timeout_s = 30 s` 构造两个独立的无 ACK 例子。每次 ACK 或 operation 等待分别使用这个超时。普通 SHM 中，本地 `TimeoutError` 把 put 标为失败；等待操作移除共享块名字并归还名额，随后删除 pending。标记 KV 没有收到终态 ACK，因此同一保留条件把 pending 移入保留列表，租约保留到进程退出。例子不运行真实计时器，也不测量接收方故障。
 
 本章源码版本：`sglang-omni origin/main@0e641996a0c269601d03f1cb29d3f46d7cb345a6`。精确文件和行号见深入讲解。
 

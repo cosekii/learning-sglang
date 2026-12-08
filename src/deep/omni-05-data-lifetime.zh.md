@@ -286,4 +286,56 @@ $$R=\mathrm{true}\land\neg\mathrm{false}=\mathrm{true}$$
 
 ### 接下来
 
-现在可以回答章首问题：DataRef 帮读者找数据，pending 记录读取状态，终态 ACK 告诉发送方怎样清理才安全。读者较慢或无法回复时，资源会占用更久；下一章用队列和背压解释怎样连接快慢不同的 stage。
+第 7 步沿用同样的两条资源规则，但这次一直没有 ACK。等待回执超时而没有收到终态回复时，两种记录会怎样处理？
+
+## 第 7 步 · 没有 ACK 时，两种记录怎样收尾
+
+> **一句话：** 默认 30 秒回执等待超时后，普通 SHM 清理资源；标记 KV 没收到终态 ACK，保留 pending 和租约。
+
+### 图上是什么
+
+- 两个例子彼此独立，都是构造例，没有运行真实计时器。固定源码的默认值是 `ack_timeout_s = 30 s`。每次 ACK 等待和每次 operation 等待各自有这个超时，不是整次传输共用 30 秒。
+- 手机上，SHM 和 KV 先后使用同一个面板位置，不再上下叠两张高面板。最后一相保留两种结果的摘要和 SHM 清理链。
+- 上方 SHM 例子一直没有 ACK。ACK 等待抛出 `TimeoutError`，记作 `E`，`receiver_terminal` 仍为 false。watcher 调用 `mark_receiver_failed(E)`。SHM 等待随后移除共享块名字，并在 `finally` 归还一个写入名额，空闲数从一变二。之后 watcher 才删除 `pending[A]`。
+- 下方 KV 例子的 `retain_pending_on_failure = true`。ACK 等待同样超时，且没有终态 ACK。保留条件因此成立：活动 pending 表移除 A，保留列表加入 A，租约一直保留到进程退出。
+- 红色表示超时，橙色表示保留的 KV 资源。超时是发送方本地得到的结果，不是接收方的终态回复。
+
+### 代入图上的数
+
+固定源码的回退超时为：
+
+$$T=30\,\mathrm{s}$$
+
+SHM 名额沿用第 5 步的两个名额和一个在途 put：
+
+$$F_0=2-1=1,\qquad F_1=1+1=2$$
+
+KV 的保留条件为：
+
+$$R=\mathrm{retain\_pending\_on\_failure}\land\neg\mathrm{receiver\_terminal}=\mathrm{true}\land\neg\mathrm{false}=\mathrm{true}$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $T$ | 一次 ACK 或 operation 等待的超时 | `CommEngine` 的回退 `ack_timeout_s`，30 秒 |
+| $F_0$ | 收尾前的空闲 SHM 名额 | 两个名额减去本次 put 占用的一个 |
+| $F_1$ | `sem.release` 后的空闲名额 | 归还阶段的 $1+1=2$ |
+| $R$ | 这次 KV 超时是否保留 pending | `watch_pending()` 的保留条件 |
+
+operation 等待也接收 `timeout=self.ack_timeout_s`。SHM 例子已经通过 `mark_receiver_failed(E)` 让这次等待异常结束，所以图中没有第二段 30 秒等待，也没有 60 秒总时长。
+
+### 为什么超时不算终态 ACK
+
+等待结束时，`asyncio.wait_for()` 在本地抛出 `TimeoutError`。这个过程没有生成 `DataAckMessage`，因此不会把 `receiver_terminal` 设为 true。普通失败分支把 SHM operation 标为失败并释放资源。KV 保留分支则留下记录，因为没有回复不能证明接收方已经停止。
+
+这些结果来自固定源码的实现。例子没有测量真实超时、网络故障或接收方状态。
+
+### 源码出处
+
+- `sglang_omni/comm/engine.py:145-147`：30 秒回退 `ack_timeout_s`；`1210-1268`：每次等待的超时、普通失败清理和保留条件；`1290-1313`：把记录移到保留列表。
+- `sglang_omni/relay/shm.py:100-117`：SHM 失败收尾和 `finally` 中的 `release_cb`；`125-129`：`mark_receiver_failed`；`131-139`：`unlink_if_present`。
+
+行号对应 `origin/main@0e641996a0c2`。
+
+### 接下来
+
+现在可以回答章首问题：DataRef 帮读者找数据，pending 记录读取状态，终态 ACK 告诉发送方怎样清理才安全。读者较慢或无法回复时，资源会占用更久；下一章问：凑批等待何时只增加延迟，没有增加工作。
