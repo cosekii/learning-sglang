@@ -1,3 +1,15 @@
+## 2026-12-07 15:58 PST · lane d · Voxt Ch.4 Step 4 逐探针扫描、来源边界与评估记录
+
+- **触发**：协调人复核 `8a7feb5b` 指出三点：(1) Step 4 仍一次跳出六个候选，没有逐探针扫描；(2) 没有交代真实 50 ms 步长、代表性探针与能量含义；(3) 评估记录缺 R1–R6／十二项与冷读，审计只覆盖英文桌面直开与中文 390。只改 Ch.4 组件、双语 deep、生成 transcript、定向审计与本报告；`.bot/memory/` 未动，Voxt-04 保持开放。
+- **逐探针扫描**：`PHASE_COUNTS[3]` 7→**10**。相位 2–7 每次只加一个探针：8.9（26，当前最优）、8.7（9，更低→新最优）、8.6（9，并列→保留先扫到的 8.7）、8.2（18，更高）、7.6（33，更高）、6.9（61，更高，扫描结束）；相位 8 切开并分成两块、顶部出现选择链；相位 9 出两块结果。标签按相位生成（`scanState`/`scanCaption`），每相更新 best/tie。`report.json` 实测 zh-1440 直开：p2 `[(8.9,26,B)]`、p3 `[(8.7,9,B),(8.9,26)]`、p4 `[(8.6,9,T),(8.7,9,B),(8.9,26)]`、p5 加 8.2、p6 加 7.6、p7 加 6.9，best 恒 8.7。
+- **来源边界与原始指标**：舞台标题改为 `REPRESENTATIVE PROBES · SCAN FROM THE LIMIT`，加一行 `energy = loudness score · lower = quieter`，脚注 `Real step 50 ms; probes/energies constructed.`；双语 deep 写明真实扫描按 `win/2 = 50 ms`（`end -= win/2`，8.9 之后是 8.85，舞台的六个探针与能量是构造示意）、能量是 PCM 平方和响度分数。数值表新增 `Representative probes | six 100 ms windows; real step is 50 ms | 6 probes`，表下注明探针与能量构造、50 ms 步长与严格 `<` 来自 `SplitPCM`。
+- **审计加强**：`.bot/out/voxt04-survivors-audit.mjs` 对 Step 4 逐相序列断言 —— 可见集必须等于扫描前缀、best 序列 8.9→8.7→8.7、tie 只在 8.6、相位 5–7 标签含「更高/最优仍是 8.7」、相位 8–9 保留 `BEST 8.7…CUT 8.75…2 PIECES` 链、相位 8 有切点标签、相位 9 有两块标签；负控拒绝未来候选（p2 不得出现 8.7、p3 不得出现 8.6）和提前 tie。覆盖 **English 1440／中文 1440／中文 390 × 直开／前一步** 六种 Step 4 组合，另跑 Step 4 drawer（英中桌面＋中文手机：`aria-expanded=true`、面板打开、焦点进入、`.deep-body` 与页面横溢 0、正文含 Step 4 扫描）。全部 `failures=0`；旧 Steps 3／5 审计（Step 4 终相改为第 9 相）`failures=0`。
+- **评估记录（作者自评，非协调 verdict）**：R1「从 9 秒上限往回扫，最安静的是 8.7–8.8 秒；8.6 一样安静但来得晚，所以选 8.7；在 8.75 秒切开」R2=2（一个概念：扫描取最安静窗；探针/能量/tie 是它的标注）R3=2（能量=响度分数、越低越安静；探针=代表性窗；并列有解释）R4=2（caption 两句、每句短）R5=2（26 与 9 相对大小、8.75=8.7+0.1/2、50 ms 步长）R6=2（DOM 证据：每相只加一个探针、best 高亮移动）。十二项 #1–#3、#6–#12 各 2、#5 依 DOM＝2；**#4（遮住 caption 只看图）与 R6 视觉清晰度未跑，#4 计为未跑**，故文本／机制面按 22/24 记（#4 不计分）。**冷读未跑**：无人类／儿童读者、本会话不能读 PNG，只做基于 transcript 与逐相 DOM 的文本冷读，未发现扫描链未解释的词。
+- **门与证据**：`npm run build` **109 页**；`transcript` 终相仅脚注改为 `Real step 50 ms; probes/energies constructed.`、选择链仍在；`readability` 八步 0 问题；`deep-check 4` ok；`zh-check` all clear；`mobile` 英文整章与中文 Step 4 的 360／390／430 px 全过；`git diff --check` 干净。
+- **边界与提交**：不能读 PNG，不声称视觉通过；未运行真实 Voxt、helper、模型或儿童冷读。提交 `[d] Scan the Voxt Ch.4 probes one by one and state the 50 ms step`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane d 修 `8a7feb5b` 三项：Step 4 改为 10 相，8.9/8.7/8.6/8.2/7.6/6.9 逐探针出现，8.6 并列保留先扫到的 8.7，相位 8 切开、9 出两块，终相保留 `BEST 8.7–8.8→CUT 8.75→2 PIECES` 链；舞台与双语 deep 标明探针为构造、真实步长 50 ms（`end -= win/2`），并加「能量=响度分数，越低越安静」；审计改为逐相序列断言＋负控，覆盖英中桌面／中文手机 × 直开／前步＋Step 4 drawer 全过。作者自评 R1–R6 12/12、文本机制面（#4 未跑）22/24，冷读与 PNG 视觉未跑。build 109、transcript／readability／deep-check／zh-check／mobile 全过，旧 3/5 审计 `failures=0`；Voxt-04 不自行关闭。
+
 ## 2026-12-07 15:45 PST · lane d · Voxt Ch.4 Step 4 真正实现逐相扫描，终相保留选择链
 
 - **触发**：协调人复核 `fdd90319` 指出 Step 4 的 `scanBest` 是六个候选的全局最优，相位 2 已把 8.7 标成 best，没有从 9 秒上限逐个回扫和“当前最优从 8.9 更新到 8.7”；探针只查“有 best／有 tie／最终 8.7”所以全绿；终相移除整张搜索图、丢了 8.7 窗→8.75 切点的选择链；中文 deep 还有“从上往限回退”的笔误。只改 Ch.4 组件、双语 deep、生成 transcript 与本报告，`.bot/memory/` 未动，Voxt-04 保持开放。

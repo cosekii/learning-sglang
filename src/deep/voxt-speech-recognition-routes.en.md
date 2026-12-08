@@ -169,8 +169,8 @@ Public baseline: same as Step 1.
 
 - This example comes from a public test: ten seconds of sound, a nine-second per-piece limit and a 300 ms pause at 8.5 seconds.
 - The blue region is the last quarter of the nine-second budget, from 6.75 through 9 seconds. Restricting the search to this region prevents a very short first piece.
-- The lower chart shows candidate 100 ms windows at six start times, left to right. Their energy values are a constructed illustration; the 100 ms window and the selection rule are pinned.
-- The scan starts at the limit and steps back, so the windows appear right to left. The first is `8.9` s (energy 26), the best so far; `8.7` s (energy 9) is lower and becomes the new best; `8.6` s ties at 9, but it was scanned later, so the tie keeps `8.7`.
+- The lower chart shows six representative 100 ms probes, not every real window. The real scan advances by `win/2` = 50 ms, so after 8.9 s the next window starts at 8.85 s; the stage picks six probes to make the scan visible. Energy is a loudness score (the code sums squared PCM samples), so a lower number is quieter. The probe positions and their energies are constructed.
+- The stage reveals one probe per phase, right to left. The first is `8.9` s (energy 26), the best so far; `8.7` s (energy 9) is lower and becomes the new best; `8.6` s ties at 9, but it was scanned later, so the tie keeps `8.7`; `8.2` s (18), `7.6` s (33) and `6.9` s (61) are all higher, so the best stays `8.7`.
 - The cut is the winning window's middle, `8.7 + 0.1/2 = 8.75` s, inside the 8.5–8.8 s pause. Orange marks the chosen window and the cut.
 - The final phase drops the chart but keeps the chain `best 8.7–8.8 s → cut 8.75 s → 2 pieces` above the two rows.
 - Two pieces result. The remainder starts at the cut, so no sound is copied or lost; both pieces fit the nine-second limit.
@@ -197,14 +197,14 @@ The implementation works in bytes, not seconds. This test's PCM has a fixed byte
 | Search-range length | $9/4$ | 2.25 seconds |
 | Search-range start | $9-2.25$ | 6.75 seconds |
 | Pause range | $8.5$ through $8.5+0.3$ | 8.5–8.8 seconds |
-| Candidate window | 100 ms start times, scan from 9 s back | 6 probes |
+| Representative probes | six 100 ms windows; real step is 50 ms | 6 probes |
 | Best start time | lowest energy in the chart | 8.7 s |
 | Best window | $8.7$ through $8.7+0.1$ | 8.7–8.8 s |
 | Cut | $8.7+0.1/2$ | 8.75 s |
 | Tie at energy 9 | 8.6 s and 8.7 s both 9 | keep 8.7 s (scanned first) |
 | Resulting pieces | Public test assertion | 2 pieces |
 
-The six candidate energies are constructed to make the scan and the tie visible; the 100 ms window, the last-quarter restriction, the strict `<` comparison and the scan direction are pinned in `SplitPCM`.
+The six probe positions and energies are constructed to make the scan and the tie visible; the 100 ms window, the 50 ms step (`end -= win/2`), the last-quarter restriction, the strict `<` comparison and the scan direction are pinned in `SplitPCM`.
 
 Without a pause, the code still cuts at an allowed boundary rather than extending a piece indefinitely. Once the remainder fits, the loop stops and that remainder becomes the final piece.
 

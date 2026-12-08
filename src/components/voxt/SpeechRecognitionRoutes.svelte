@@ -70,8 +70,8 @@
     en: 'The picture builds in order: one live-draft box appears empty; the first Send writes the whole draft Good into the same slot, the second Send replaces that slot with Good mor, the third Send replaces it with Good morning, and Finish replaces the draft with the final text Good morning. in that same box.',
     zh: '画面按顺序形成：先出现一个空的实时草稿框；第 1 次 Send 在同一个位置写入整份草稿 Good；第 2 次 Send 把同一格换成 Good mor；第 3 次 Send 再换成 Good morning；最后 Finish 又把同一格的草稿换成最终文字 Good morning.。',
   }, {
-    en: 'The picture builds in order: the ten-second waveform appears, then the nine-second limit and the last-quarter search range; six candidate 100 ms windows appear one scan step at a time from the limit backward. The first window, 8.9 s with energy 26, is the best so far; the next, 8.7 s with energy 9, is lower and becomes the new best; 8.6 s ties at 9 but keeps 8.7 because 8.7 was scanned first. The cut lands at 8.75 s inside the pause, and the same waveform bars split into two rows, piece one before the cut and piece two after it.',
-    zh: '画面按顺序形成：先出现十秒波形，再出现九秒上限和最后四分之一的搜索范围；六个候选 100 ms 窗从上限往回逐扫出现。第一个 8.9 秒、能量 26，是当前最优；下一个 8.7 秒、能量 9 更低，成为新最优；8.6 秒也是能量 9，但 8.7 先扫到，所以保留 8.7。切点落在 8.75 秒的停顿里，同一组波形柱分成两行，第 1 块在切点前，第 2 块在切点后。',
+    en: 'The picture builds in order: the ten-second waveform appears, then the nine-second limit and the last-quarter search range; six representative 100 ms probes appear one scan step at a time from the limit backward (the real scan steps 50 ms). Energy is a loudness score, so a lower number is quieter. The first probe, 8.9 s with energy 26, is the best so far; 8.7 s with energy 9 is lower and becomes the new best; 8.6 s ties at 9 but keeps 8.7 because 8.7 was scanned first; 8.2 s, 7.6 s and 6.9 s are all higher, so the best stays 8.7. The cut lands at 8.75 s inside the pause, and the same waveform bars split into two rows, piece one before the cut and piece two after it.',
+    zh: '画面按顺序形成：先出现十秒波形，再出现九秒上限和最后四分之一的搜索范围；六个代表性 100 ms 探针从上限往回逐扫出现（真实扫描步长 50 ms）。能量是响度分数，数字越低越安静。第一个探针 8.9 秒、能量 26，是当前最优；8.7 秒、能量 9 更低，成为新最优；8.6 秒也是能量 9，但 8.7 先扫到，所以保留 8.7；8.2 秒、7.6 秒、6.9 秒都更高，最优仍是 8.7。切点落在 8.75 秒的停顿里，同一组波形柱分成两行，第 1 块在切点前，第 2 块在切点后。',
   }, {
     en: 'The same two waveform rows from the previous step, split at the same cut, are the two pieces; the first row turns into its text Good in place, then the second row turns into morning. in place; the same two texts then move down into one join bar, where one inserted space joins them into Good morning.',
     zh: '上一步在同一个切点分出的两行波形原样接过来，就是这两块；第一行在原位变成文字 Good，接着第二行在原位变成 morning.；这两份文字一起落进下面的合并条，在它们之间补一个空格，接成 Good morning.。',
@@ -110,7 +110,7 @@
   // and moves both into one join bar; Step 6 plays preview drafts then the
   // final pass; Step 7 keeps the preview when that Final fails; Step 8 hands
   // the raw text over.
-  const PHASE_COUNTS = [5, 7, 5, 7, 5, 8, 4, 4];
+  const PHASE_COUNTS = [5, 7, 5, 10, 5, 8, 4, 4];
   // Phone LoopProgress spot per step, kept clear of rows, cards and footnotes.
   const LP_PHONE: [number, number][] = [[225, 608], [225, 528], [225, 514], [225, 566], [225, 478], [225, 532], [225, 518], [225, 426]];
   const PHASE_MS = 900;
@@ -154,6 +154,21 @@
   const scanOrder = [...scanProbes].sort((a, b) => b.t - a.t);
   const scanBest = scanOrder.reduce((best, p) => (p.e < best.e ? p : best));
   const cutSeconds = scanBest.t + VOXT_ASR_SPLIT_QUIET_MS / 2000;
+  // Step 4 reveals one probe per phase; the scanned set is a prefix of scanOrder.
+  const scanState = (p: number) => {
+    const n = Math.max(0, Math.min(scanOrder.length, p - 1));
+    const scanned = scanOrder.slice(0, n);
+    const best = scanned.reduce<{ t: number; e: number } | null>((b, q) => (b === null || q.e < b.e ? q : b), null);
+    return { scanned, best };
+  };
+  const scanCaption = (p: number) => {
+    const { scanned, best } = scanState(p);
+    const last = scanned[scanned.length - 1];
+    if (!last || !best) return { en: '', zh: '' };
+    if (last !== best && last.e === best.e) return { en: `scan ${last.t} s → ${last.e} · tie, keep ${best.t} s (scanned first)`, zh: `扫到 ${last.t} 秒 → ${last.e} · 并列，保留先扫到的 ${best.t} 秒` };
+    if (last === best) return { en: `scan ${last.t} s → ${last.e} · ${scanned.length === 1 ? 'best so far' : 'lower, new best'} ${best.t} s`, zh: `扫到 ${last.t} 秒 → ${last.e} · ${scanned.length === 1 ? '当前最优' : '更低，新最优'} ${best.t} 秒` };
+    return { en: `scan ${last.t} s → ${last.e} · higher, best stays ${best.t} s`, zh: `扫到 ${last.t} 秒 → ${last.e} · 更高，最优仍是 ${best.t} 秒` };
+  };
   // Steps 4 and 5 share one bar series so the split rows carry over unchanged.
   const ASR_BAR_COUNT = 81;
   const asrBars = (left: number, track: number) =>
@@ -308,15 +323,15 @@
       {@const rowB = phone ? 450 : 360}
       <text x={W / 2} y="27" text-anchor="middle" class="title">{t('SPLIT OVERSIZED AUDIO AT A QUIET PLACE', '超长上传 · 在安静处切开')}</text>
       <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('last quarter = the final 1/4 of the 9-second budget', '最后四分之一 = 9 秒上限的最后 1/4')}</text>
-      <text x={W / 2} y="74" text-anchor="middle" class={phase >= 5 ? 'cut' : 'label'}>{phase >= 5 ? t(`BEST 8.7–8.8 s → CUT ${cutSeconds.toFixed(2)} s → 2 PIECES`, `最优窗 8.7–8.8 秒 → 切点 ${cutSeconds.toFixed(2)} 秒 → 2 块`) : `${VOXT_ASR_SPLIT_SECONDS} s ${t('RECORDING', '录音')} · ${t('LIMIT', '上限')} ${VOXT_ASR_SPLIT_MAX_SECONDS} s`}</text>
-      {#if phase < 5}
+      <text x={W / 2} y="74" text-anchor="middle" class={phase >= 8 ? 'cut' : 'label'}>{phase >= 8 ? t(`BEST 8.7–8.8 s → CUT ${cutSeconds.toFixed(2)} s → 2 PIECES`, `最优窗 8.7–8.8 秒 → 切点 ${cutSeconds.toFixed(2)} 秒 → 2 块`) : `${VOXT_ASR_SPLIT_SECONDS} s ${t('RECORDING', '录音')} · ${t('LIMIT', '上限')} ${VOXT_ASR_SPLIT_MAX_SECONDS} s`}</text>
+      {#if phase < 8}
       <line x1={left} y1="133" x2={left + track} y2="133" stroke="var(--line)" />
       {/if}
       {#each asrBars(left, track) as bar}
-        {@const baseY = phase < 5 ? 133 : bar.piece === 1 ? rowA : rowB}
+        {@const baseY = phase < 8 ? 133 : bar.piece === 1 ? rowA : rowB}
         <line x1={bar.x} y1={baseY - bar.height / 2} x2={bar.x} y2={baseY + bar.height / 2} stroke={bar.quiet ? 'var(--muted)' : 'var(--accent)'} stroke-width={phone ? 2 : 4} stroke-linecap="round" />
       {/each}
-      {#if phase < 5}
+      {#if phase < 8}
       <text x={left} y="172" class="detail">0 s</text>
       <text x={left + track * 0.675} y="172" text-anchor="middle" class="detail">{VOXT_ASR_SPLIT_SEARCH_SECONDS} s</text>
       <text x={left + track} y="172" text-anchor="end" class="detail">10 s</text>
@@ -329,36 +344,36 @@
       {#if phase >= 2}
       {@const cx0 = phone ? 45 : 95}
       {@const cx1 = phone ? 255 : 625}
-      {@const scanStep = phase >= 4 ? scanOrder.length : phase >= 3 ? 2 : 1}
-      {@const scanned = scanOrder.slice(0, scanStep)}
-      {@const currentBest = scanned.reduce((best, p) => (best === null || p.e < best.e ? p : best), null)}
-      <text x={W / 2} y="212" text-anchor="middle" class="label">{t('QUIETEST 100 ms WINDOW · SCAN FROM THE LIMIT', '最安静的 100 ms 窗 · 从上限往回扫')}</text>
+      {@const st = scanState(phase)}
+      {@const scanned = st.scanned}
+      {@const currentBest = st.best}
+      {@const cap = scanCaption(phase)}
+      <text x={W / 2} y="205" text-anchor="middle" class="label">{t('REPRESENTATIVE PROBES · SCAN FROM THE LIMIT', '代表性探针 · 从上限往回扫')}</text>
+      <text x={W / 2} y="221" text-anchor="middle" class="detail">{t('energy = loudness score · lower = quieter', '能量 = 响度分数 · 越低越安静')}</text>
       {#each scanProbes as probe, i}
         {@const px = cx0 + (cx1 - cx0) * i / (scanProbes.length - 1)}
-        {@const barH = 46 * probe.e / 61}
-        {@const top = 282 - barH}
+        {@const barH = 42 * probe.e / 61}
+        {@const top = 286 - barH}
         {@const isBest = currentBest !== null && probe === currentBest}
-        {@const isTie = phase >= 4 && currentBest !== null && probe !== currentBest && probe.e === currentBest.e}
+        {@const isTie = currentBest !== null && probe !== currentBest && probe.e === currentBest.e}
         {#if scanned.includes(probe)}
         <rect data-probe={probe.t} data-e={probe.e} data-best={isBest ? '1' : '0'} data-tie={isTie ? '1' : '0'} x={px - 5} y={top} width="10" height={barH} fill={isBest ? 'var(--gen)' : 'var(--accent-soft)'} stroke={isBest ? 'var(--gen)' : isTie ? 'var(--muted)' : 'var(--accent)'} stroke-dasharray={isTie ? '3 2' : ''} />
         <text x={px} y={top - 5} text-anchor="middle" class="detail">{probe.e}</text>
-        <text x={px} y="298" text-anchor="middle" class="detail">{probe.t.toFixed(1)}</text>
+        <text x={px} y="302" text-anchor="middle" class="detail">{probe.t.toFixed(1)}</text>
         {/if}
       {/each}
-      <text data-best-label={currentBest ? currentBest.t : ''} x={W / 2} y="318" text-anchor="middle" class="detail amber">{phase >= 4 ? t(`tie 9=9 · keep the first scanned (8.7–8.8 s) · cut ${cutSeconds.toFixed(2)} s`, `并列 9=9 · 保留先扫到的 8.7–8.8 秒 · 切在 ${cutSeconds.toFixed(2)} 秒`) : phase >= 3 ? t('scan 8.7 s → 9 · lower, new best 8.7 s', '扫到 8.7 秒 → 9 · 更低，新最优 8.7 秒') : t('scan 8.9 s → 26 · best so far 8.9 s', '扫到 8.9 秒 → 26 · 当前最优 8.9 秒')}</text>
-      {/if}
-
-      {#if phase >= 4}
-      <line in:fade={{ duration: 250 }} x1={cutX} y1="96" x2={cutX} y2="166" stroke="var(--gen)" stroke-width="2" stroke-dasharray="4 3" />
+      <text data-best-label={currentBest ? currentBest.t : ''} x={W / 2} y="320" text-anchor="middle" class="detail amber">{t(cap.en, cap.zh)}</text>
       {/if}
       {:else}
       <line in:fade={{ duration: 250 }} x1={cutX} y1={rowA - 30} x2={cutX} y2={rowB + 30} stroke="var(--gen)" stroke-width="2" stroke-dasharray="4 3" />
       <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 272 : 202} text-anchor="middle" class="detail">{t(`cut inside the ${VOXT_ASR_SPLIT_PAUSE_MS} ms pause · ${pauseStart}–${pauseEnd} s`, `在 ${VOXT_ASR_SPLIT_PAUSE_MS} ms 停顿里切开 · ${pauseStart}–${pauseEnd} 秒`)}</text>
       <text in:fade={{ duration: 250 }} x={left} y={rowA - 26} class="label">{t('PIECE 1', '第 1 块')} · 0 s → {t('pause', '停顿')}</text>
       <text in:fade={{ duration: 250 }} x={left + track} y={rowB - 26} text-anchor="end" class="label">{t('PIECE 2', '第 2 块')} · {t('pause', '停顿')} → 10 s</text>
+      {#if phase >= 9}
       <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 520 : 420} text-anchor="middle" class="cut">{VOXT_ASR_SPLIT_PIECE_COUNT} {t('PIECES · EACH FITS THE 9-SECOND LIMIT', '块 · 每块都不超过 9 秒上限')}</text>
       {/if}
-      <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Public fixture; window energies are illustrative.', '公开测试例；窗能量为示意值。')}</text>
+      {/if}
+      <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Real step 50 ms; probes/energies constructed.', '真实步长 50 ms；探针与能量为构造。')}</text>
       {:else if step === 4}
       {@const left = phone ? 20 : 40}
       {@const track = phone ? 260 : 640}

@@ -183,7 +183,7 @@ try {
       let step4Final = null;
 
       await openStep(page, view, 'speech-recognition-routes', 4, 'direct');
-      step4Final = await waitPhase(page, 3, 6);
+      step4Final = await waitPhase(page, 3, 9);
       if (!step4Final) failures++;
 
       for (const step of [3, 5]) {
