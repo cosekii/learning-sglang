@@ -63,10 +63,10 @@
     caption: 'SRT keeps the cue times; TXT keeps one line per cue.',
     captionZh: 'SRT 保留每句的时间；TXT 每句一行。',
   }, {
-    caption: 'Three runs start from the same talk.srt. One fails recognition, one writes the new file, one fails the write.',
+    caption: 'Three runs share one talk.srt. One fails recognition, one writes, one fails the write.',
     captionZh: '三次运行都从同一个 talk.srt 开始。一次识别失败，一次写成新文件，一次写盘失败。',
   }, {
-    caption: 'The file route writes no history and keeps no recording. A valid request that reaches the app writes one log line without the text.',
+    caption: 'The file route keeps no history and no recording. Its log line has no text.',
     captionZh: '文件路线不写历史，也不留录音。应用收下的合法请求只写一行不含文字的日志。',
   }, {
     caption: 'Audio goes to Transcribe, local or remote. How do its model files reach this Mac?',

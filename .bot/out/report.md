@@ -11307,3 +11307,12 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - 桌面字号：把本章小字类 11／12px 提到 13px（Step 3 status JSON 保留 11px 的 `.mono.json`），1440×900 全步实测最低 **10.41 CSS px**；Step 5 英文 **11.43**、中文 **11.99**，不再有 9.67。审计新增 `minimum SVG font` 与 drawer `minDeepFont` 断言（drawer 最低 11.97）。
 - 手机纵向：Step 5 viewBox 高 700→**470**，五张卡重排；实测 SVG 高 **505.7／552.7／615.4**（360／390／430），占视口 **0.632／0.655／0.729**，caption 距 SVG 底 **13 px**，SVG 顶到 controls 底 **716.9／763.9／826.6**，文档高 **1040／1087／1126**，最低字号 **11.0 CSS px**；审计新增六组 `phoneGeometries` 断言。
 - 重生成 transcript；临时 `ready:true` 跑 transcript／三宽 mobile（含 Step 5 zh）／zh-check／readability／deep-check 全过，恢复 `ready:false`；build 113 页；审计 27 组／132 相／40 drawer／6 手机组，`failures=[]`。视觉 #4／#5 与视觉 R6 仍未评（NO_VISION）。dev server 4350 已停。
+
+## lane d · 2026-12-08 00:10 · Voxt Ch.10 Step 9／10 caption 回到 15 词上限
+
+- 开放项：复审 `80515da` 记「第 9 步英文 caption 超整段 15 词上限，R4 记 1」；`04ded697` 曾把第 9／11 步改到 15 词，但 `91d85bbd` 的三运行改写把第 9 步升到 **19** 词，第 10 步也升到 **24** 词（复审未点名第 10 步，但同一上限适用）。
+- 修复：只改英文 caption。第 9 步 `Three runs share one talk.srt. One fails recognition, one writes, one fails the write.`（14 词）；第 10 步 `The file route keeps no history and no recording. Its log line has no text.`（15 词）。中文 caption 未动。
+- 结果：11 步英文 caption 依次 12／15／12／8／9／13／8／11／14／15／15 词，全部 ≤15，每步 2 句。
+- 硬门：`npm run build` 113 页；`BOOK=voxt ONLY=10 node scripts/transcript.mjs` 11 步并同步 `transcript/voxt/file-transcription.md`；`STEP=9`／`STEP=10` readability `0 mechanical problem(s)`；`deep-check 10`、`zh-check`、`mobile` 360／390／430 px 全过。`transcript/README.md` 的再生成是本单元无关的旧索引脏，已还原不提交。
+- 评分卡：`memory/scores/inside-voxt/file-transcription.md` 追加「跟进三」，记录本次 caption 回归与修复；R6 机制评价仍待协调复审，本线不自行记 GO。
+- 收尾：本轮自起 dev server（4321）已用 `astro dev stop` 关闭；未留下自开浏览器。

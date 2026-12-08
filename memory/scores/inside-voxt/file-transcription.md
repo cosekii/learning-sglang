@@ -79,3 +79,10 @@
 - 按复审要求修完全章剩余 10 处抽屉溢出：第 2 步 afconvert 续行与符号表瘦身、第 3 步 `uploaded` 符号与 `Request.Bytes` 格式、第 7 步 segments 公式拆两个 display（复审更正：肇事者是公式，不是 `asr.Recognize`）、第 8 步 SRT 表并成三列、第 10 步 `fmt.Sprintf` 改 inline code 与 `socket.go` 短写。溢出脚本的 widest 探测同步修正：排除被 overflow 祖先裁剪的元素，按内容盒判断。
 - 全量 88 视图（11 步 × 英中 × 1440/360/390/430 px）连续两轮 `failures` 为 0：`.bot/out/voxt10-deep-overflow-all/report.json`、`-r2/report.json`。
 - 协调基线不变，整章仍 **NO-GO**：其余十步机制动画 R6 未做，抽屉修复与机械门槛不构成整章完成。build、transcript（无 diff）、readability、deep-check、zh-check、英中 mobile 重跑通过。
+
+## 跟进三（2026-12-08，caption 回到 15 词上限，待复审）
+
+- 复审 `80515da` 的第 9 步 caption 词数问题在 `91d85bbd` 的三运行改写后重新超标：第 9 步 19 词，第 10 步也升到 24 词。按本轮协调的整段 15 词上限，改为第 9 步 `Three runs share one talk.srt. One fails recognition, one writes, one fails the write.`（14 词），第 10 步 `The file route keeps no history and no recording. Its log line has no text.`（15 词）；中文 caption 未变。
+- 11 步英文 caption 现为 12／15／12／8／9／13／8／11／14／15／15 词，均 ≤15；每步 2 句，每句 ≤15 词。
+- 重跑：`npm run build` 113 页通过；`BOOK=voxt ONLY=10 node scripts/transcript.mjs` 11 步，`transcript/voxt/file-transcription.md` 同步；`STEP=9`／`STEP=10` readability 0 机械问题；`deep-check 10`、`zh-check`、`mobile` 360／390／430 px 全过。
+- 其余待复审项不变：R6 机制待按 `EVAL.md` §6 重评；本记录不自行记 GO。
