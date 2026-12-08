@@ -399,7 +399,7 @@ The cues now have a format. Step 9 covers when the output file is opened.
 - Run A fails recognition at cue one. The command never opens the file, so the card keeps that old cue.
 - Run B succeeds and replaces the whole file with the two new cues in one write: `Good morning.` and `See you at noon.`, 96 bytes.
 - Run C succeeds at recognition but the write fails partway. The card is dashed and shows the first 92 bytes of the same file, cut inside cue two.
-- Each run has its own record: 0 history rows, no recording kept, and the same one log line. Run A's line is at warning level because recognition fails; runs B and C keep it at the normal level, because the disk-write failure in run C happens after that line was written.
+- Each run has its own record: 0 history rows, no recording kept, and its own one log line. Run A's line is at warning level because recognition fails; runs B and C write their lines at the normal level, because the disk-write failure in run C happens after that line was written.
 
 ### Why recognition failure creates or overwrites no output
 
