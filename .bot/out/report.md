@@ -11362,3 +11362,11 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - 无障碍与手机：`ariaLabels[0]` 中英都补 `约 29 张 4 MB 的手机照片`／`about 29 phone photos at 4 MB each`；中文手机改为 `115.2 MB，约 29 张手机照片（第 2 步）`。
 - 截图：`/tmp/ls-d-voxt10-step1-en/s1en.png`（英文桌面）、`/tmp/ls-d-voxt10-step1-zh/s1zh.png`（中文桌面）、`/tmp/ls-d-voxt10-step1-zh390/s1zh390.png`（中文 390 px）。本地地址 `http://localhost:4321/learning-sglang/voxt/ch/file-transcription/?step=1`（起服务用 `npx astro dev --background`）。
 - 收尾：本轮自起 dev server 已用 `astro dev stop` 关闭；未留下自开浏览器。
+
+## lane d · 2026-12-08 01:12 · Voxt Ch.29 menu-bar-icon 桌面字号硬门（EVAL §6）
+
+- 选单元：按 direction lane d 第 3 条取最老无已推／未提交修复的开放 Voxt P0/P1。逐项核对后，所有非排除章的开放项的修复都已在 HEAD 且经浏览器几何／字体探针确认：Ch.19/20 机制动画在（`563f1f1c／8ffd9e89／b82358f6`）、Ch.9 JSONL `heard` 与七条 skip 规则在（`3ca1371d／5dafe993`）、Ch.17/15 手机 deep 抽屉 body/doc 溢出均 0（自写探针 en/zh×360/390/430）、Ch.11 Step 6 桌面最低字已 10.126 CSS px、Ch.9 Step 9 transcript 无碰撞。故无合格 finding 可修，转下一单元。
+- 发现真实硬门缺口：对 16 个 ready 章节做 1440×900 桌面可见 SVG 字号扫描，只有 **Ch.29 `menu-bar-icon` 最低 9.67 CSS px**（「Thu 9:41」等 `.detail` 全为 11 px），低于 EVAL §6 的桌面 ≥10 CSS px；其余 15 章均 ≥10。Ch.29 不在排除列表，也不是任何已推／未提交后续。
+- 改动：`src/components/voxt/MenuBarIcon.svelte` 组件内 `.detail` 桌面字号 **11 px → 12 px**（手机媒体查询仍 11 px）。一处一行，不改文字、结构与其它类。
+- 验证：自写字体探针 en//zh × 4 步 × 1440×900，最低 **10.11 CSS px**（en，出处脚注）／**11 px**（zh），全步 ≥10；`BOOK=voxt ONLY=29 npm run transcript` 4 步无 flag；`ONLY=29 npm run mobile` 360/390/430 无布局断裂；`ONLY=29 npm run readability` 4 步 0 mechanical；`node scripts/zh-check.mjs 29` all clear；`npm run build` 113 页。`transcript/README.md` 的全量再生成旧脏已还原，不纳入提交。
+- 未做：本模型无图像输入，未目检 PNG；视觉 #4／#5 与小学生冷读留给复审。未跑全站回归（后台 `regress.sh` 负责）。Ch.29 仍 `ready:true`，改动只修桌面字号硬门，不重评各步内容分。

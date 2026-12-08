@@ -389,10 +389,8 @@
   .detail { font-size: 12px; fill: var(--fg); }
   .footnote { font-size: 11.5px; }
   .muted { fill: var(--muted); }
-  .pt { font-size: 11px; fill: var(--muted); }
   @media (max-width: 600px) {
     .title { font-size: 13px; }
     .subtitle, .label, .detail, .footnote { font-size: 11px; }
-    .pt { font-size: 11px; }
   }
 </style>
