@@ -39,8 +39,8 @@
     en: 'The picture builds in order: a question strip recalls chapter 18, you rewrote and got a good answer, then started the next thing, so where does the card go. An answer card appears, a Rewrite in Mail, and fills: first its result bar, then the words result · the answer, then what it worked on, then the one turn it ran. A panel lists the five things its buttons do: copy with a two-second mark, insert back into the app it started in, try again in another language, follow up on this conversation, close. Then two of them play on the same card: copy marks a ✓ for two seconds, and insert hides the card while it pastes into Mail and brings it back when the paste is not confirmed. Then try again answers the same text in another language, and follow-up starts a second turn that is still arriving. Close removes the whole card and cancels that follow-up, so the card is gone. A separate recap box keeps the chain copy ✓ 2 s → insert hides card → paste unconfirmed → back, and a chapter map lists the five steps to come; the first question asks where a covered card goes.',
     zh: '画面按顺序形成：一个问题条回顾第 18 章，你改写出一个好答案，然后去做下一件事，卡片去哪儿了。一张答案卡出现，是在 Mail 里的一次改写，然后一格一格填满：先是结果条，再是「结果 · 答案」这行字，然后是它加工的文字，最后是它跑过的那一轮。一个面板列出按钮能做的五件事：复制并亮勾两秒、插回开始的 app、换个语言再问、就这段对话追问、关闭。然后其中两件在同一张卡上演一遍：复制亮起一个勾两秒，插入时卡片先藏起来贴进 Mail，粘贴没确认就回来。接着再问一次用同样的文字换另一种语言作答，追问开始第 2 轮、还在写。关闭移除整张卡并取消这次追问，所以卡没了。一个单独的回顾框保留这条链：复制 ✓ 2 秒 → 插入时卡先藏 → 没确认 → 回来；一张本章地图列出后面五步，第一个问题问：被盖住的卡片去哪儿。',
   }, {
-    en: 'The picture builds in order, a fresh example (not the card Step 1 closed): a new Card A, a rewrite answer, sits open; you start a dictation, so the same card A slides down into a dashed grey box that waits underneath, untouched. The dictation ends leaving no card, and the same card A slides back up into its old place. A rule box says only one card waits: a newer one takes its place, and a Try clears it. A question strip asks how to keep two conversations at once, in Mail and in Slack.',
-    zh: '画面按顺序形成，一个新的例子（不是第 1 步关掉的那张卡）：一张新的卡片 A 是一次改写答案，开着；你开始一次听写，同一张卡片 A 就往下滑进一个虚线灰框，在下面等着，原样不动。听写结束没有留下卡片，同一张卡片 A 又滑回原来的位置。一条规则说只留一张等待的卡：新的顶掉旧的，试一试会清掉它。一个问题条问：怎样同时留住 Mail 和 Slack 里的两段对话。',
+    en: 'The picture builds in order, a fresh example (not the card Step 1 closed): a new Card A, a rewrite answer, sits open; you start a dictation, so the same card A slides down into a dashed grey box that waits underneath, untouched. The dictation ends leaving no card, and the same card A slides back up into its old place. A rule box says only one card waits: a newer waiting card takes the older card\'s place, and a Try — a sample run from a Settings page — clears it. Below, two panels show it: a newer Card B takes the one waiting slot and the older Card A is dropped, and a Try on a Settings page empties the slot, parking nothing. A question strip asks how to keep two conversations at once, in Mail and in Slack.',
+    zh: '画面按顺序形成，一个新的例子（不是第 1 步关掉的那张卡）：一张新的卡片 A 是一次改写答案，开着；你开始一次听写，同一张卡片 A 就往下滑进一个虚线灰框，在下面等着，原样不动。听写结束没有留下卡片，同一张卡片 A 又滑回原来的位置。一条规则说只留一张等待的卡：更新的等待卡顶掉旧的，而试一试 —— 设置页里跑的一次示例 —— 会清掉它。下面两块面板演这两件事：更新的卡片 B 占住唯一的等待位、旧的卡片 A 被丢掉；设置页上点一次试一试会把等待位清空、什么都不留。一个问题条问：怎样同时留住 Mail 和 Slack 里的两段对话。',
   }, {
     en: 'The picture builds in order: a settings strip shows the Sessions switch, experimental and off by default, where one session behaves as before. A rule says that with sessions on, every Rewrite shortcut starts a new session once this one was used, and the last one keeps its card. An answer card appears with a session row under its title: one chip numbered one with a delete mark, and a plus. A Rewrite press adds a second chip and makes it current, as a strip says Rewrite, Translate and Transcribe run in the current session, each keeping its own card, waiting card and conversation. The recording pill reads Session 2, and the menu bar lists both sessions, the current one checked.',
     zh: '画面按顺序形成：一条设置带显示会话开关，实验功能、默认关闭，关闭时一个会话和原来一样。一条规则说打开会话后，这个会话用过之后，每次按改写快捷键都开一个新会话，上一个留着它的卡。一张答案卡出现，标题下面有一行会话：编号 1 一个标签，带删除叉，行尾一个加号。按一次改写就多出第二个标签并成为当前，一条带子说改写、翻译、转录都在当前会话里跑，各留自己的卡、等待的卡和对话。录音条写着 Session 2，菜单栏列出两个会话，当前的打勾。',
@@ -72,7 +72,7 @@
   const H = $derived((phone ? [726, 600, 806, 946, 846, 846] : [560, 560, 560, 560, 560, 560])[step]);
   const LP_PHONE = [682, 566, 762, 902, 792, 792];
 
-  const PHASE_COUNTS = [14, 6, 6, 9, 5, 6];
+  const PHASE_COUNTS = [14, 7, 6, 9, 5, 6];
   const PHASE_MS = 900;
   const COPY_HOLD_MS = VOXT_CARD_COPY_MARK_S * 1000;
   const REST_MS = 2200;
@@ -102,14 +102,14 @@
   });
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
     [{ x: 15, y: 58, w: 270, h: 70 }, { x: 15, y: 144, w: 270, h: 180 }, { x: 15, y: 144, w: 270, h: 180 }, { x: 15, y: 144, w: 270, h: 180 }, { x: 15, y: 144, w: 270, h: 180 }, { x: 15, y: 340, w: 270, h: 190 }, { x: 15, y: 144, w: 270, h: 180 }, { x: 15, y: 144, w: 270, h: 180 }, { x: 15, y: 144, w: 270, h: 180 }, { x: 15, y: 144, w: 270, h: 180 }, { x: 15, y: 144, w: 270, h: 180 }, { x: 15, y: 144, w: 270, h: 180 }, { x: 15, y: 144, w: 270, h: 180 }, { x: 15, y: 552, w: 270, h: 90 }],
-    [{ x: 15, y: 58, w: 270, h: 130 }, { x: 15, y: 204, w: 270, h: 130 }, { x: 15, y: 58, w: 270, h: 130 }, { x: 15, y: 58, w: 270, h: 130 }, { x: 15, y: 350, w: 270, h: 110 }, { x: 15, y: 470, w: 270, h: 84 }],
+    [{ x: 15, y: 58, w: 270, h: 130 }, { x: 15, y: 200, w: 270, h: 138 }, { x: 15, y: 58, w: 270, h: 130 }, { x: 15, y: 58, w: 270, h: 130 }, { x: 15, y: 350, w: 270, h: 110 }, { x: 15, y: 200, w: 270, h: 138 }, { x: 15, y: 488, w: 270, h: 60 }],
     [{ x: 15, y: 58, w: 270, h: 100 }, { x: 15, y: 174, w: 270, h: 100 }, { x: 15, y: 290, w: 270, h: 190 }, { x: 15, y: 290, w: 270, h: 190 }, { x: 15, y: 496, w: 270, h: 130 }, { x: 15, y: 642, w: 270, h: 114 }],
     [{ x: 15, y: 58, w: 270, h: 100 }, { x: 15, y: 174, w: 270, h: 150 }, { x: 15, y: 174, w: 270, h: 150 }, { x: 15, y: 340, w: 270, h: 100 }, { x: 15, y: 456, w: 270, h: 100 }, { x: 155, y: 174, w: 130, h: 150 }, { x: 15, y: 174, w: 270, h: 150 }, { x: 155, y: 174, w: 130, h: 150 }, { x: 15, y: 718, w: 270, h: 130 }],
     [{ x: 15, y: 58, w: 270, h: 160 }, { x: 15, y: 58, w: 270, h: 160 }, { x: 15, y: 360, w: 270, h: 130 }, { x: 15, y: 58, w: 270, h: 160 }, { x: 15, y: 652, w: 270, h: 100 }],
     [{ x: 15, y: 58, w: 270, h: 160 }, { x: 15, y: 234, w: 270, h: 110 }, { x: 15, y: 360, w: 270, h: 150 }, { x: 15, y: 360, w: 270, h: 150 }, { x: 15, y: 58, w: 270, h: 160 }, { x: 15, y: 690, w: 270, h: 70 }],
   ] : [
     [{ x: 20, y: 66, w: 680, h: 54 }, { x: 20, y: 136, w: 400, h: 220 }, { x: 20, y: 136, w: 400, h: 220 }, { x: 20, y: 136, w: 400, h: 220 }, { x: 20, y: 136, w: 400, h: 220 }, { x: 440, y: 136, w: 260, h: 220 }, { x: 20, y: 136, w: 400, h: 220 }, { x: 20, y: 136, w: 400, h: 220 }, { x: 20, y: 136, w: 400, h: 220 }, { x: 20, y: 136, w: 400, h: 220 }, { x: 20, y: 136, w: 400, h: 220 }, { x: 20, y: 136, w: 400, h: 220 }, { x: 20, y: 136, w: 680, h: 220 }, { x: 20, y: 390, w: 680, h: 110 }],
-    [{ x: 20, y: 66, w: 320, h: 150 }, { x: 20, y: 240, w: 320, h: 150 }, { x: 370, y: 66, w: 330, h: 150 }, { x: 20, y: 66, w: 320, h: 150 }, { x: 20, y: 394, w: 680, h: 64 }, { x: 20, y: 454, w: 680, h: 68 }],
+    [{ x: 20, y: 66, w: 320, h: 150 }, { x: 20, y: 236, w: 320, h: 150 }, { x: 370, y: 66, w: 330, h: 150 }, { x: 20, y: 66, w: 320, h: 150 }, { x: 20, y: 388, w: 680, h: 84 }, { x: 20, y: 236, w: 680, h: 150 }, { x: 20, y: 480, w: 680, h: 50 }],
     [{ x: 20, y: 66, w: 680, h: 64 }, { x: 20, y: 146, w: 680, h: 64 }, { x: 20, y: 226, w: 680, h: 140 }, { x: 20, y: 226, w: 680, h: 140 }, { x: 20, y: 382, w: 680, h: 64 }, { x: 20, y: 462, w: 680, h: 60 }],
     [{ x: 20, y: 66, w: 680, h: 56 }, { x: 20, y: 138, w: 680, h: 120 }, { x: 20, y: 138, w: 680, h: 120 }, { x: 20, y: 270, w: 680, h: 52 }, { x: 20, y: 334, w: 680, h: 52 }, { x: 380, y: 138, w: 320, h: 120 }, { x: 20, y: 138, w: 680, h: 120 }, { x: 380, y: 138, w: 320, h: 120 }, { x: 20, y: 474, w: 680, h: 52 }],
     [{ x: 20, y: 66, w: 680, h: 110 }, { x: 20, y: 66, w: 680, h: 110 }, { x: 20, y: 288, w: 680, h: 80 }, { x: 20, y: 66, w: 680, h: 110 }, { x: 20, y: 470, w: 680, h: 60 }],
@@ -298,13 +298,39 @@
             <line x1="180" y1="238" x2="180" y2="218" stroke="var(--accent)" stroke-width="2" marker-end="url(#ac-arrow)" />
           {/if}
           {#if phase >= 4}
-            <rect x="20" y="398" width="680" height="56" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="418" class="label">{t('ONLY ONE WAITS', '只留一张')}</text>
-            <text x="40" y="440" class="detail">{t('a newer one takes its place · a Try in Settings clears it', '更新的会顶掉它 · 设置里的试一试会清掉它')}</text>
+            <rect x="20" y="392" width="680" height="74" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="414" class="label">{t('ONLY ONE WAITS', '只留一张')}</text>
+            <text x="40" y="438" class="detail">{t('a newer waiting card takes the older card\u2019s place', '更新的等待卡会顶掉旧的')}</text>
+            <text x="40" y="458" class="detail">{t('a Try — a sample run from a Settings page — clears it', '试一试 —— 设置页里跑的一次示例 —— 会清掉它')}</text>
           {/if}
           {#if phase >= 5}
-            <text x={W / 2} y="476" text-anchor="middle" class="cut">{t('One waiter covers a detour. Two conversations at once —', '一张等着的卡够应付临时离开。要同时留住两段对话 ——')}</text>
-            <text x={W / 2} y="500" text-anchor="middle" class="cut">{t('one in Mail, one in Slack?', '一段在 Mail，一段在 Slack 呢？')}</text>
+            <rect x="20" y="236" width="330" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="262" class="label">{t('A NEWER CARD REPLACES IT', '更新的卡顶掉它')}</text>
+            <rect x="40" y="276" width="150" height="92" rx="10" fill="none" stroke="var(--muted)" stroke-dasharray="6 5" />
+            <text x="52" y="300" class="label">{t('CARD B · NEWER', '卡片 B · 更新的')}</text>
+            <rect x="52" y="312" width="120" height="12" rx="4" fill="var(--accent-soft)" />
+            <rect x="52" y="332" width="90" height="10" rx="4" fill="var(--accent-soft)" />
+            <text x="52" y="360" class="detail">{t('takes the one waiting slot', '占住唯一的等待位')}</text>
+            <rect x="210" y="276" width="128" height="92" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" opacity="0.5" />
+            <text x="222" y="300" class="label muted">{t('CARD A', '卡片 A')}</text>
+            <line x1="222" y1="308" x2="326" y2="308" stroke="var(--eos)" stroke-width="2" />
+            <text x="222" y="330" class="detail muted">{t('the older one', '旧的那张')}</text>
+            <text x="222" y="352" class="detail muted">{t('dropped', '被丢掉')}</text>
+            <rect x="370" y="236" width="330" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="390" y="262" class="label">{t('A TRY CLEARS IT', '试一试会清掉它')}</text>
+            <rect x="390" y="276" width="130" height="92" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="402" y="298" class="label">{t('SETTINGS PAGE', '设置页')}</text>
+            <rect x="402" y="312" width="72" height="26" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="420" y="330" class="detail">{t('Try', '试一试')}</text>
+            <text x="402" y="358" class="detail">{t('runs a sample', '跑一次示例')}</text>
+            <line x1="528" y1="322" x2="556" y2="322" stroke="var(--muted)" stroke-width="2" marker-end="url(#ac-arrow)" />
+            <rect x="562" y="276" width="118" height="92" rx="10" fill="none" stroke="var(--muted)" stroke-dasharray="6 5" />
+            <text x="582" y="318" class="detail muted">{t('slot empty', '等待位空了')}</text>
+            <text x="572" y="340" class="detail muted">{t('nothing parked', '什么都不留')}</text>
+          {/if}
+          {#if phase >= 6}
+            <text x={W / 2} y="492" text-anchor="middle" class="cut">{t('One waiter covers a detour. Two conversations at once —', '一张等着的卡够应付临时离开。要同时留住两段对话 ——')}</text>
+            <text x={W / 2} y="516" text-anchor="middle" class="cut">{t('one in Mail, one in Slack?', '一段在 Mail，一段在 Slack 呢？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: session_answer.go (setAside, resurface).', '出处：session_answer.go（setAside、resurface）。')}</text>
         {:else}
@@ -330,10 +356,24 @@
           {#if phase >= 4}
             <rect x="15" y="350" width="270" height="110" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="30" y="374" class="label">{t('ONLY ONE WAITS', '只留一张')}</text>
-            <text x="30" y="400" class="detail">{t('a newer one takes its place', '更新的会顶掉它')}</text>
-            <text x="30" y="424" class="detail">{t('· a Try in Settings clears it', '· 设置里的试一试清掉它')}</text>
+            <text x="30" y="398" class="detail">{t('a newer card takes the', '更新的卡会顶掉旧的')}</text>
+            <text x="30" y="420" class="detail">{t("older's place; a Try clears it", '；试一试会清掉它')}</text>
+            <text x="30" y="442" class="detail">{t('(a Settings page sample run)', '（设置页里跑一次示例）')}</text>
           {/if}
           {#if phase >= 5}
+            <rect x="15" y="200" width="270" height="138" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="226" class="label">{t('A NEWER CARD REPLACES IT', '更新的卡顶掉旧的')}</text>
+            <rect x="30" y="238" width="118" height="84" rx="10" fill="none" stroke="var(--muted)" stroke-dasharray="6 5" />
+            <text x="40" y="260" class="label">{t('CARD B', '卡片 B')}</text>
+            <rect x="40" y="270" width="94" height="10" rx="4" fill="var(--accent-soft)" />
+            <text x="40" y="302" class="detail">{t('takes the slot', '占住等待位')}</text>
+            <rect x="158" y="238" width="112" height="84" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" opacity="0.5" />
+            <text x="168" y="260" class="label muted">{t('CARD A', '卡片 A')}</text>
+            <line x1="168" y1="268" x2="258" y2="268" stroke="var(--eos)" stroke-width="2" />
+            <text x="168" y="290" class="detail muted">{t('dropped', '被丢掉')}</text>
+            <text x="30" y="332" class="detail">{t('a Try (a Settings sample run) clears it', '试一试（设置页跑示例）会清掉它')}</text>
+          {/if}
+          {#if phase >= 6}
             <text x={W / 2} y="494" text-anchor="middle" class="cut">{t('Two conversations at once —', '要同时留住两段对话 ——')}</text>
             <text x={W / 2} y="518" text-anchor="middle" class="cut">{t('one in Mail, one in Slack?', '一段在 Mail，一段在 Slack？')}</text>
           {/if}

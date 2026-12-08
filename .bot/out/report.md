@@ -12153,3 +12153,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **结果与硬门**：六组机制 + 六组抽屉共 **364/364 assertions、failures 0**；复制停留 1978–2039 ms；build **114 页**；transcript 无 flag（终相＝回顾框＋地图，无重叠）；英章与中文 Step 1 mobile 三宽度无断裂；readability **6 步 0 问题**；deep-check ok；zh-check all clear；`diff --check` 通过。
 - **本地地址**：`http://localhost:4321/learning-sglang/voxt/ch/answer-cards-and-sessions/?step=1`（收尾关 server，复看 `npx astro dev --background`）。
 - **提交**：component、双语 deep、MDX、transcript、`scripts/voxt-ch19-step1-audit.mjs` 与本报告一并提交（非 report-only／audit-only）。
+
+## lane d · 2026-12-08 07:42 · Voxt-115（Ch.19 Step 2）：让新卡真的替换旧卡，并把“试一试”讲清楚
+
+- **修哪个 finding**：**Voxt-115（P1，Ch.19 Step 2）**的两个内容洞——(1) 末相只写 `a newer one takes its place`，没有让新卡替换 A；(2) `a Try in Settings clears it` 首次出现却没解释试什么、在哪试。按 direction 复核：`f41bfcab` 已推的 close 口径、Step 2 标新例和终相高亮是另一批复审整改，**没有**补这两点；其他开放 P0／P1 当前 HEAD 都已含已推修复材料，故取这一仍未闭合的子项，不与已推后续重复。
+- **改动（新增第 6 相，`PHASE_COUNTS[1]` 6→7）**：phase 4 把规则拆成三条——`只留一张` / `更新的等待卡会顶掉旧的` / `试一试 —— 设置页里跑的一次示例 —— 会清掉它`，在“试一试”首次出现处就说明它是一次设置页示例、清空而不停放。新增 phase 5 两块面板真正演这两件事：左 `A NEWER CARD REPLACES IT` 里新的**卡片 B** 占住唯一等待位、旧的**卡片 A** 被划掉并标 `dropped`；右 `A TRY CLEARS IT` 的 `SETTINGS PAGE` 上点 `Try`（`runs a sample`）把等待位清成 `slot empty · nothing parked`。手机改为单块替换面板＋规则里写明“试一试（设置页跑示例）”。问题条移到 phase 6。原始 pinned `Voxt/session_answer.go:277-288`（`setAside(try bool)`）与 `Voxt/session_control.go:139`（`Try: true`）已核对，双语 deep 与 MDX 第 2 步同步补上出处与“试一试＝设置页示例”的解释。
+- **为什么不是重复返工**：旧的三条规则行和 `a newer one takes its place` 已删；本轮只补 Voxt-115 的两点，不改 `f41bfcab` 的 close 口径、Step 2 新例标签和回顾/地图高亮。
+- **证据**：新增 `scripts/voxt-ch19-step2-audit.mjs`，英/中桌面＋中文 390 px、direct／prev 各采 phase 0／4／5／final：断言 phase 4 解释“试一试”（`试一试` 与 `设置页` 同现）、旧行消失；phase 5 出现 `CARD B`／`卡片 B`、`dropped`／`被丢掉`、`slot empty`／桌面 `等待位空了`；各相无越界、无文字重叠；六组抽屉组 `aria-expanded`、焦点进出与横溢 0；负控把旧行 `a Try in Settings clears it` 喂给“解释判据”必须失败。**174/174 assertions、failures 0**，证据 `.bot/out/voxt-ch19-step2/matrix.json` 与两组 PNG。
+- **硬门**：`npm run build` **114 页**；`BOOK=voxt ONLY=19 npm run transcript` 无 flag、章节 transcript 无 layout 规则违规；`BOOK=voxt ONLY=19 npm run mobile` **360／390／430 无 layout breaks**；`readability` **6 步 0 机械问题**；`deep-check 19` ok；`zh-check 19` all clear；`git diff --check` 通过。
+- **视觉边界**：本模型**无图像输入、未目检 PNG**：R6／#4／#5 与内容／显示洞计数记 **unrun**，交有图像能力的复审或主人实读 `.bot/out/voxt-ch19-step2/*-p5.png`／`*-final.png`。
+- **本地地址**：`http://localhost:4322/learning-sglang/voxt/ch/answer-cards-and-sessions/?step=2`（收尾关 server，复看 `npx astro dev --background`）。
+- **提交**：component、双语 deep、MDX、transcript、`scripts/voxt-ch19-step2-audit.mjs` 与本报告一并提交（非 report-only／audit-only）。
+- **接下来**：按 direction 继续取最老且无已推／未提交修复的开放 Voxt P0／P1；Voxt-115 待复审，Step 2 已推后续不重复返工，避开 Ch.3 Step 2、Ch.4、Ch.10 Step 1／9／10、Ch.11、Ch.12 Step 3、Ch.19 Step 1、Ch.29、Ch.33、Ch.35～42。
+

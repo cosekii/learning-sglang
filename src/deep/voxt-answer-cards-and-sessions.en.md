@@ -29,12 +29,13 @@ The card exists. Step 2 answers the opening question: a new task covers it — w
 - **Card A** (a fresh example; Step 1's card was closed): a rewrite answer, not inserted yet. You start a dictation — a new session needs the screen.
 - Card A steps aside into a dashed box: **waits underneath**, untouched — result, input, turns, no button lost.
 - The dictation leaves no card → the way is clear → **card A comes back on its own**.
-- The rule: **only one waits** — a newer one takes its place; a Try in Settings clears it.
+- The rule: **only one waits** — a newer waiting card takes the older card's place; a Try clears it. A Try is a sample run started from a Settings page: it empties the waiting slot instead of parking a card there.
+- Two panels show both cases: a newer **Card B** takes the one waiting slot and the older Card A is dropped; a **Try** on a Settings page empties the slot, parking nothing.
 - The question: one waiter covers a detour — but two conversations at once, one in Mail, one in Slack?
 
 ### In code
 
-`setAside` runs when a new session that is not the card's follow-up starts: a card holding an answer — a Rewrite with turns, or a translation with text, no problem, not inserting — waits under the new session, and comes back when that session leaves no card (`Voxt/session_answer.go:275-288`, #4013). One waits: a newer one takes its place, and a Try clears it, as before. `resurface` brings the waiting card back once no card shows and no session runs — foreground or background (`session_answer.go:289-292`). This behaviour arrived in two steps: #4013 stopped a transcription from throwing the card away, and the streaming case keeps writing in the background (`Voxt/CHANGELOG.md:518`, `335`). Numbers on the stage: none — this step is one rule and its limit.
+`setAside` runs when a new session that is not the card's follow-up starts: a card holding an answer — a Rewrite with turns, or a translation with text, no problem, not inserting — waits under the new session, and comes back when that session leaves no card (`Voxt/session_answer.go:275-288`, #4013). One waits: the newest card overwrites the previous waiting card, and a `Try` clears it instead — a Try is a session started with `Try: true` from a Settings page's sample run, which keeps nothing (`setAside(try bool)`, `Voxt/session_answer.go:277-288`; `Voxt/session_control.go:139`). `resurface` brings the waiting card back once no card shows and no session runs — foreground or background (`session_answer.go:289-292`). This behaviour arrived in two steps: #4013 stopped a transcription from throwing the card away, and the streaming case keeps writing in the background (`Voxt/CHANGELOG.md:518`, `335`). Numbers on the stage: none — this step is one rule and its limit.
 
 ### Next
 
