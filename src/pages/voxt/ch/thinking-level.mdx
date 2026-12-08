@@ -1,0 +1,49 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: voxt
+slug: thinking-level
+---
+import ThinkingLevel from '../../../components/voxt/ThinkingLevel.svelte';
+import { voxtNeighbors } from '../../../voxt/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('voxt-thinking-level');
+
+<ThinkingLevel client:load {...voxtNeighbors('thinking-level')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Some language-model services let a request choose how long the model thinks before it answers. The setting for a service lives on the Language models page. While the model cleans up a dictation, or writes a translation or a rewrite, the pill adds a capsule at the end of its row that names the level in force; tapping it opens the same level menu the answer card uses, and picking a level stops the running request and asks again with the same text at that level. The source is `Voxt/session_overlay_menu_state.go`, `Voxt/internal/session/manager.go`, and the behaviour notes in `Voxt/docs/behavior.md` §5.27a–d.
+
+Step 1 is the capsule. `pillThinks` shows it only while the session is `Composing`, its kind is Transcribe, Translate or Rewrite, and the service offers more than one level (`session_overlay_menu_state.go:141-145`). `thinkButtonText` writes `Thinking level: X (default)` when no level has been chosen for this request, and `Thinking level: X` after one is (`:212-223`); the default's name is read from the provider's own `Generation`, so the Language models page and the capsule share one setting. A service with no levels has none (`thinkLevels` returns nil, `:97-118`).
+
+Step 2 is the menu. `thinkLevels` builds the rows from the service's `ThinkModes`: the service's setting first, then off/on, each effort, or the budget steps 1,024 / 4,096 / 16,384 tokens (`session_overlay_menu_state.go:97-118`). The first row names that setting, for example `High (default)`, never `As in settings` (`:164-189`). The pill's menu is opened by `togglePillThinkMenu` and is right-aligned with the pill; at the bottom of the screen it opens above the pill, at the top below it (`session_e2e_pill_think_test.go:16-93`). The Low / Medium / High example is constructed; the row list and naming rules are the code's.
+
+Step 3 is the re-ask. `chooseThinking` calls `Manager.Rethink` when the menu belongs to the pill and the chosen level differs from the current one (`session_overlay_menu_state.go:271-291`). `Rethink` allows only a Transcribe, Translate or Rewrite session in `Composing` that is not skipped or stopped: it records the chosen level on the snapshot, clears the draft and title, cancels the running request, and wakes the cleanup loop (`internal/session/manager.go:343-371`). The loop takes the pending rethink and asks again from the start of the whole text (`internal/session/cleanup.go:249-285,543-565`). The old answer is discarded; a segmented long text also starts again at the first piece (`Voxt/docs/behavior.md` §5.27b).
+
+Step 4 is the delivery. Only the second request's answer is used: one insert, one history record, and the snapshot keeps the chosen level (`session_e2e_pill_think_test.go:94-149`). The service's setting is not written back; the first request carried no level override and the second carried the chosen one (same test). The `Medium (default)` card is the service setting, unchanged.
+
+Step 5 is the boundary map. Escape while the menu is open closes it first; the composing step goes on (`session_e2e_pill_think_test.go:94-149`). Picking the level already in force closes the menu and does not re-ask (`sameThinking`, `session_overlay_menu_state.go:225-231,271-291`). A local model, or any service without levels, has no capsule. Rewrite and translate answer cards have their own thinking button, drawn in Chapter 19.
+
+Source revision: `sglang-omni origin/main@0ca5e88460`. The Low / Medium / High service, the dictation text and the counts on the stage are constructed; the capsule, the setting-first menu, the cancelled request, the re-ask from the start, the single insert and the unchanged setting are the code's.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+有些语言模型服务允许一次请求选择模型回答前想多久。服务的这一档在语言模型页设置。模型整理听写、或者写翻译和改写时，浮窗在那一行末尾多一颗胶囊，写出正在用的档；点它弹出和答案卡同一个强度菜单，选一档就停掉正在跑的请求，用同样的文字按这一档再问一次。来源是 `Voxt/session_overlay_menu_state.go`、`Voxt/internal/session/manager.go`，以及 `Voxt/docs/behavior.md` §5.27a–d 的行为说明。
+
+第 1 步是胶囊。`pillThinks` 只在会话处于 `Composing`、类型是 Transcribe、Translate 或 Rewrite、而且服务支持不止一档时显示它（`session_overlay_menu_state.go:141-145`）。`thinkButtonText` 在这次请求还没选档时写 `Thinking level: X (default)`，选了以后写 `Thinking level: X`（`:212-223`）；默认那一档的名字直接读服务自己的 `Generation`，所以语言模型页和胶囊是同一个设置。服务没有强度可选时 `thinkLevels` 返回空，没有胶囊（`:97-118`）。
+
+第 2 步是菜单。`thinkLevels` 按服务的 `ThinkModes` 生成行：先是服务自己的设置，再是关闭／开启、每一档 effort，或者 1,024／4,096／16,384 token 的预算档（`session_overlay_menu_state.go:97-118`）。第一行写出那个设置，例如 `高（默认）`，从不写「按设置」（`:164-189`）。浮窗的菜单由 `togglePillThinkMenu` 打开，右边和浮窗对齐；浮窗在屏幕下方时开在它上面，在上方时开在下面（`session_e2e_pill_think_test.go:16-93`）。低／中／高这个例子是构造的；行的来源和命名规则是代码的。
+
+第 3 步是重问。菜单属于浮窗、选的档又和当前不同时，`chooseThinking` 调 `Manager.Rethink`（`session_overlay_menu_state.go:271-291`）。`Rethink` 只接受 `Composing` 中的 Transcribe、Translate 或 Rewrite，而且没有按过「用识别原文」或「停止」：它把选的档记进快照，清空草稿和标题，取消正在跑的请求，再唤醒整理循环（`internal/session/manager.go:343-371`）。循环取出这次待处理的重问，从整段文字的头再问一次（`internal/session/cleanup.go:249-285,543-565`）。旧回答丢掉；分段的长文字也从第一段重来（`Voxt/docs/behavior.md` §5.27b）。
+
+第 4 步是落地。只用第二次请求的回答：插入一次、历史一条，快照留下选的档（`session_e2e_pill_think_test.go:94-149`）。服务的设置不写回；第一次请求没带档，第二次带的是选的那一档（同一个测试）。图上的 `中（默认）` 卡是服务设置，没有变。
+
+第 5 步是边界图。菜单开着时按取消键先关菜单，整理照常继续（`session_e2e_pill_think_test.go:94-149`）。选当前正在用的那一档只关菜单、不重问（`sameThinking`，`session_overlay_menu_state.go:225-231,271-291`）。本机模型，或者任何没有强度的服务，都没有胶囊。改写和翻译的答案卡有自己的一颗思考强度按钮，画在第 19 章。
+
+本章源码版本：`sglang-omni origin/main@0ca5e88460`。低／中／高这个服务、听写文字和台上的计数是构造的；胶囊、设置第一行的菜单、取消的请求、从头重问、只插一次和不改设置，都是代码的。
+
+</details>

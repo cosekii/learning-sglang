@@ -1,0 +1,129 @@
+## Step 1 · The capsule on the pill
+
+> **In one line:** While the model tidies your words, the pill shows how hard it is thinking, and that level comes from the service setting.
+
+### On the stage
+
+- `LANGUAGE MODELS · THINKING` is the service's own setting. This example's service is set to `Medium (default)`.
+- The pill below it is `Composing`: the status reads `tidying your words…` and the model is rephrasing what you said.
+- At the end of the pill's row a capsule appears: `Thinking level: Medium (default)`. It repeats the setting; it is not a separate place to store a level.
+- A dashed line joins the capsule to the settings card, because the capsule reads that same value. A service with no levels shows no capsule.
+
+### The numbers on the stage
+
+| Value | Meaning |
+|---|---|
+| Medium (default) | the service's setting, used by every request until one picks another |
+| one capsule | the composing pill has one labelled level at the end of its row |
+
+### In code
+
+`pillThinks` returns true only while the session is `Composing`, its kind is Transcribe, Translate or Rewrite, and `llmThinkLevels` returns more than one level (`Voxt/session_overlay_menu_state.go:141-145`). `thinkButtonText` writes `Thinking level: %s (default)` when the request has no level of its own, reading the name from the provider's `Generation` (`:212-223`); that is why the Language models page and the capsule cannot disagree. `thinkLevels` builds the rows from `providers.Capabilities(provider).ThinkModes` and returns nil when the service offers none (`:97-118`). The Medium example is constructed; the source of the name and the visibility rule are the code's.
+
+### Next
+
+What is in the menu that the capsule opens?
+
+## Step 2 · The menu, setting first
+
+> **In one line:** The menu lists the service's setting as its first row, then the levels the service takes for one request.
+
+### On the stage
+
+- The pill sits at the bottom of the screen, so the menu opens above it, right edges lined up.
+- The first row is `Medium (default)`, ticked: it is the setting the service would use anyway.
+- Below it are the one-off levels: `Low`, `Medium`, `High`. The cursor moves to `Low`, and that row is highlighted.
+- A service that takes tokens instead would show budget rows; a service that takes efforts would show its effort names.
+
+### The numbers on the stage
+
+| Value | Meaning |
+|---|---|
+| 1 setting row | the service's own level, named, ticked |
+| 3 offered levels | Low, Medium, High in this constructed service |
+| 4 rows | the setting plus the three one-off levels |
+
+### In code
+
+`thinkLevels` prepends a nil level, rendered as the service's setting with `(default)` (`session_overlay_menu_state.go:97-118,164-189`). It then adds `Off` and `On`, each effort in `capabilities.Efforts`, or the budget steps 1,024 / 4,096 / 16,384 tokens. `thinkLevelTitle` names a nil level from `settingLevel(generation)`, so the first row is `High (default)` rather than `As in settings` (`:164-189`). `togglePillThinkMenu` opens the menu, and the overlay lays it out above the pill when the pill is at the bottom and below it when the pill is at the top (`session_e2e_pill_think_test.go:16-93`). The three offered levels and the tick on the first row match the code; the choice of Low, Medium and High is this example's.
+
+### Next
+
+What happens to the request that is already running?
+
+## Step 3 · Stop, clear, ask again
+
+> **In one line:** Picking a level cancels the running request, throws the draft away, and sends the same whole text again at the chosen level.
+
+### On the stage
+
+- The left card holds the same whole dictation text: `send the report to Priya on Thursday, and the…`. It is sent in full, not just the tail.
+- Request 1 runs at the service default. Its bar stops part way, turns grey, and a line crosses it: `stopped · answer thrown away`.
+- The pill's draft is cleared, and its capsule now reads `Thinking level: Low`.
+- Request 2 starts from the beginning with the same whole text, at `Low`.
+
+### The numbers on the stage
+
+| Value | Meaning |
+|---|---|
+| 2 requests | the cancelled one and the one at the chosen level |
+| same whole text | both requests carry the whole dictation, not a remainder |
+| 1 stopped request | its answer is never shown or pasted |
+
+### In code
+
+`chooseThinking` closes the menu, then calls `Manager.Rethink(sessionID, level)` when the menu came from the pill and the level differs from the current one (`Voxt/session_overlay_menu_state.go:271-291`). `Rethink` checks the kind and state (Transcribe, Translate or Rewrite, `Composing`), that the session was not skipped or stopped, and that the clean-up choice is still open; it then stores the level on the snapshot and the run, clears `Draft` and `Title`, cancels the current request, and wakes the clean-up loop (`internal/session/manager.go:343-371`). `takeRethink` hands the loop the new request with the same generation context, and `cleanTranscribe` asks again from the start of the whole text (`internal/session/cleanup.go:249-285,543-565`). A segmented long text also starts again at the first piece (`Voxt/docs/behavior.md` §5.27b). The two bars are constructed; the stop and the restart-from-the-start are the code's.
+
+### Next
+
+Which of the two answers reaches your app?
+
+## Step 4 · Only the new answer lands
+
+> **In one line:** The second answer is pasted once and kept as one history record; the service's setting still holds the old level.
+
+### On the stage
+
+- The pill shows the tidied text: `“Send the report to Priya on Thursday.”`, with the `Thinking level: Low` capsule still on it.
+- One arrow points to the app at the cursor and says `paste 1 ×`: one insert, from the second request.
+- The history card shows `1 record · done` holding this answer. The stopped request's answer never arrives.
+- The Language models card still reads `Medium (default)`, marked `unchanged`. The level chosen for this request is not saved back.
+
+### The numbers on the stage
+
+| Value | Meaning |
+|---|---|
+| 1 paste | only the second answer is inserted |
+| 1 history record | one done record, holding that answer |
+| Medium (default) | the service setting, still the default for the next request |
+
+### In code
+
+The end-to-end test shows the first request with no `thinking` field and the second with the chosen `off`, one paste, one done history entry, and `Snapshot.Thinking` holding the chosen level (`Voxt/session_e2e_pill_think_test.go:94-149`). `Rethink` never writes to the provider's `Generation`; it sets the session snapshot and the run's request, which `run.thinking` returns for the request (`internal/session/manager.go:343-371`; `internal/session/cleanup.go:574-580`). The one paste and one record in the picture are that test's shape; the words are a constructed dictation.
+
+### Next
+
+When does the capsule appear at all, and what closes the menu?
+
+## Step 5 · Four cases
+
+> **In one line:** The capsule exists only for a composing session on a service with levels; Escape closes the menu first, and a same-level pick does nothing.
+
+### On the stage
+
+- Case 1: tidying a dictation, or writing a translation or rewrite, on a service with levels. The pill shows the capsule; this is the only case that draws one.
+- Case 2: Escape while the menu is open. It closes the menu first; the next press does the key's usual job (skip for a dictation, stop or cancel for an answer).
+- Case 3: pick the level already in force. The menu closes and nothing is asked again.
+- Case 4: a service with no levels, or a local model. There is no capsule at all.
+
+### The numbers on the stage
+
+| Value | Meaning |
+|---|---|
+| 3 kinds | Transcribe, Translate, Rewrite can show the capsule |
+| 1 rule | the service must offer more than one level |
+| 0 re-asks | picking the level already in force changes nothing |
+
+### In code
+
+`pillThinks` lists the three kinds and requires `len(llmThinkLevels) > 1`, so a local model with no levels draws nothing (`session_overlay_menu_state.go:141-145`). In the end-to-end test, Escape on the open menu leaves the session composing and sends no new request (`session_e2e_pill_think_test.go:94-149`). `chooseThinking` returns without calling `Rethink` when `sameThinking` is true, after closing the menu (`session_overlay_menu_state.go:225-231,271-291`). Rewrite and translation answer cards use their own button and menu (`Voxt/docs/behavior.md` §5.27a), drawn in Chapter 19. The cases are the code's; the example service is constructed.

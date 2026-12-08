@@ -1138,3 +1138,21 @@ export const VOXT_SETUP_PACK_GB = VOXT_SETUP_PACK_BYTES / 1_000_000_000;
 export const VOXT_SETUP_PACK_APP_RATIO = VOXT_SETUP_PACK_BYTES / 1_000_000 / VOXT_APP_MB;
 export const VOXT_SETUP_PACK_FILE_COUNT = VOXT_MODEL_FILE_COUNT + 2 + VOXT_MODEL_VAD_FILE_COUNT;
 export const VOXT_SETUP_LEGACY = 'Voxt 1.x';
+
+// Ch. 41, changing the thinking level from the pill while the model works.
+// The levels are providers.Capabilities(provider).ThinkModes: off/on, the
+// effort list, or the budget steps in session_overlay_menu_state.go:94-118
+// (thinkBudgets = 1,024 / 4,096 / 16,384 tokens). pillThinks shows the
+// capsule only for Transcribe, Translate or Rewrite while Composing, and
+// only when the service offers more than one level (:141-145). A menu pick
+// calls Manager.Rethink (internal/session/manager.go:343-371): the running
+// request stops, the draft clears, and the same whole text is asked again
+// at the chosen level; only the new answer goes in, and the service's
+// setting stays. The example's service offers Low / Medium / High and is
+// set to Medium; its requests, paste and history record are constructed.
+export const VOXT_THINK_DEMO_OFFERED = 3;
+export const VOXT_THINK_DEMO_MENU_ROWS = VOXT_THINK_DEMO_OFFERED + 1;
+export const VOXT_THINK_REQUESTS = 2;
+export const VOXT_THINK_PASTES = 1;
+export const VOXT_THINK_HISTORY = 1;
+export const VOXT_THINK_BUDGETS = [1_024, 4_096, 16_384];
