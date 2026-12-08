@@ -11404,3 +11404,10 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - 截图（本机，供主人/协调人有图像能力的复审；`.bot/out` 不入库）：`.bot/out/voxt29-shots/` 共 **22 张**，覆盖 en-desktop／zh-desktop／zh-390 × direct／previous 两入口 × early `p0`／机制 `p1`／final `p3`，外加 4 张 en/zh 桌面 drawer-open。采集脚本 `.bot/out/voxt29-capture.mjs` 先断言 `data-animation-step=0` 与对应 `data-animation-phase` 再截，drawer 断言 `aria-expanded=true`。看什么：终相菜单项显示 `Start transcribing` 且脚下一行 `session: Start→Stop · meeting: Start stays` 同时可见（手机两行），三张卡 idle/recording/meeting 的圆点与标签一致，抽屉里 slide 文字不越界、caption 不超 3 行。
 - 图像初检（辅助，不作授权通过）：用本机 `qwen2.5vl:7b` 看 `en-desktop-direct-p3`、`zh-desktop-direct-p1`、`en-desktop-direct-drawer`、`zh-390-direct-p3`、`zh-390-prev-p1` 五张，均读出三态与菜单项、并报「no obvious overlap or clipping」。按 EVAL §6，7B VLM 不是权威视觉验收，故 **R6/#4/#5 仍记 unrun**，不给分；只作为没有明显碰撞的旁证。
 - 结论：文本层 R1–R5 **10/10**、非视觉十项 **20/20**、机制入口（6 组合，fails=0）与桌面开抽屉几何通过；**R6/#4/#5 unrun**，Ch.29 的视觉验收仍待主人或具图像能力的人工/协调复审。dev server 已 `astro dev stop`。
+
+## lane d · 2026-12-08 02:20 · Voxt Ch.29 采集脚本加严、补齐手机抽屉，并改为 draft（ready:false）
+
+- 采集脚本加严（`.bot/out/voxt29-capture.mjs`，EVAL §6:100）：每次写 PNG 前都断言 `data-animation-step === 0`（Step 1）、可见 `.counter` 文本 `01 / 04`、水合（观测到 phase 曾前进）、本次期望的 `data-animation-phase`，p3 另断言 `phase === data-animation-final-phase === 3`；抽屉断言 `button.deep[aria-expanded="true"]`、`dialog#deep-panel[open]`、`dialog.contains(document.activeElement)`。任一不符先 throw、不写图；旧脚本只查 phase、超时返回 null、抽屉 open=false 也照拍的问题已消除。
+- 重采证据：`.bot/out/voxt29-shots/` 共 **28 张** = 6 组合（en/zh 桌面、zh-390）×direct/previous ×p0/p1/p3（18 张）＋ 4 张 en/zh 桌面抽屉 ＋ 新增 **6 张双语手机抽屉**（en/zh × 360/390/430，EVAL §6:101,142）。运行输出留存 `.bot/out/voxt29-capture.log`，末行 `ALL CAPTURES PASSED`，每条打印 counter、p0/p1/p3 与抽屉 expanded/panelOpen/focusInPanel。
+- 发布状态纠正（EVAL §0:7、§2:61）：`src/voxt/chapters.ts:43` 的 `menu-bar-icon` 由 `ready: true` 改为 **`ready: false`**，与未尽视觉验收（R6/#4/#5 unrun）和 `transcript/README.md:107` 的 draft 一致；待有图像能力的人工/协调复审完成后再翻回。`npm run build` 仍 **113 页**，该章页面照常产出（`dist/voxt/ch/menu-bar-icon/index.html`）。改标志后 `BOOK=voxt ONLY=29 …` 不再选中它属预期；在 ready 状态时代码未变的各定向门已在 `07b4ee30` 通过（复审亦复跑）。
+- 视觉分仍 **R6/#4/#5 unrun**；本机 `qwen2.5vl:7b` 初检五张只作「无明显碰撞」旁证，不作授权通过。dev server 已 `astro dev stop`。
