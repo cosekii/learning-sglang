@@ -165,6 +165,12 @@ function mechanismFail(step, phase, st) {
       if (!has('entries a page') && !has('rows a page')) out.push('page-scoped en wording missing');
       if (has('500 at a time')) out.push('old en per-request wording still present');
     }
+    if (!has('ACCEPTED REQUEST') && !has('被接受的请求')) out.push('request-scoped title missing');
+    if (has('ACCEPTED EXPORT') || has('被接受的导出')) out.push('export-only title still present');
+    if (!has('SERVER') && !has('server') && !has('服务器')) out.push('server actor missing');
+    if (has('THE APP') || has('2 应用')) out.push('actor mismatch: THE APP still on stage');
+    if (!has('reply line') && !has('回复')) out.push('reply-write target missing');
+    if (has('per write') || has('每次写')) out.push('deadline still says per write');
   }
   return out;
 }
@@ -302,8 +308,8 @@ const valid = {
   '4/0': { recordMode: 'entry', recordText: 'ONE FINISHED ENTRY | Nov 8 14:37 · Notes · rewrite', lines: ['ONE FINISHED ENTRY'] },
   '4/1': { recordMode: 'json', recordText: 'JSONL (DEFAULT) | {"id":"x","created_at":"y"', jsonKeys: fullKeys, jsonOk: true, shownKeys: fullKeys, shownOk: true, jsonEqual: true, lines: ['one object per line'] },
   '4/2': { recordMode: 'md', recordText: 'MARKDOWN | ## 2026-11-08 | - 14:37', lines: ['same entry; Markdown keeps time, app, text', 'an embedded newline gets two spaces'] },
-  '5/2': { log: null, notice: null, lines: ['EACH ACCEPTED EXPORT IS RECORDED', '500 entries a page', '500 rows a page', '30 s per write'] },
-  '5/3': { log: 'written', notice: null, lines: ['EACH ACCEPTED EXPORT IS RECORDED', '500 entries a page', '500 rows a page', '30 s per write', '4 LOG LINE · ACCEPTED'] },
+  '5/2': { log: null, notice: null, lines: ['EACH ACCEPTED REQUEST IS RECORDED', '2 THE SERVER', '500 entries a page', 'SERVER: 500 rows a page · 30 s per reply line'] },
+  '5/3': { log: 'written', notice: null, lines: ['EACH ACCEPTED REQUEST IS RECORDED', '2 THE SERVER', '500 entries a page', 'SERVER: 500 rows a page · 30 s per reply line', '4 LOG LINE · ACCEPTED'] },
 };
 const V = (key) => baseState(valid[key]);
 const baseControls = {};
@@ -330,9 +336,12 @@ negativeControls.wrapClaim = mechanismFail(4, 2, { ...V('4/2'), lines: ['same en
 negativeControls.logEarly = mechanismFail(5, 2, { ...V('5/2'), log: 'written' });
 negativeControls.noticeEarly = mechanismFail(5, 3, { ...V('5/3'), notice: 'sent' });
 negativeControls.unqualifiedTitle = mechanismFail(5, 2, { ...V('5/2'), lines: ['EACH EXPORT IS RECORDED', '500', '30'] });
-const zh5 = { ...V('5/3'), lines: ['每次被接受的导出都记录', '每页从数据库读 500 条', '服务器：每页读 500 条 · 每次写最多 30 秒'] };
+const zh5 = { ...V('5/3'), lines: ['每次被接受的请求都记录', '2 服务器', '每页从数据库读 500 条', '服务器：每页读 500 条 · 每行回复最多 30 秒'] };
 negativeControls.zhPerRequest = mechanismFail(5, 3, { ...zh5, lines: zh5.lines.filter((l) => !l.includes('每页从数据库读')).concat('每次读 500 条') });
 negativeControls.enPerRequest = mechanismFail(5, 3, { ...V('5/3'), lines: [...V('5/3').lines, 'reads finished entries 500 at a time'] });
+negativeControls.exportTitle = mechanismFail(5, 3, { ...V('5/3'), lines: V('5/3').lines.map((l) => l === 'EACH ACCEPTED REQUEST IS RECORDED' ? 'EACH ACCEPTED EXPORT IS RECORDED' : l) });
+negativeControls.actorMismatch = mechanismFail(5, 3, { ...V('5/3'), lines: V('5/3').lines.map((l) => l === '2 THE SERVER' ? '2 THE APP' : l) });
+negativeControls.deadlineWrite = mechanismFail(5, 3, { ...V('5/3'), lines: V('5/3').lines.map((l) => l.replace('30 s per reply line', '30 s per write')) });
 negativeControls.sameRecord = recordChanged({ recordText: 'a' }, { recordText: 'a' }) ? [] : ['record did not change'];
 const controlOk = Object.values(negativeControls).every((v) => v.length > 0);
 
@@ -351,6 +360,17 @@ try {
   if (/每次读 500|每次从数据库读/.test(dzh)) staticFails.push('zh deep still per-request wording');
   if (!/500 a page|500 rows a page|500 entries a page/.test(den)) staticFails.push('en deep missing page-scoped wording');
   if (/500 at a time/.test(den)) staticFails.push('en deep still per-request wording');
+  if (!/Each accepted request/.test(den)) staticFails.push('en deep heading not request-scoped');
+  if (/Each accepted export leaves/.test(den)) staticFails.push('en deep heading export-only');
+  if (!/每次被接受的请求/.test(dzh)) staticFails.push('zh deep heading not request-scoped');
+  if (/每次被接受的导出都记录/.test(dzh)) staticFails.push('zh deep heading export-only');
+  const mdx = readFileSync('src/pages/voxt/ch/history-for-scripts.mdx', 'utf8');
+  for (const [name, text] of [['en deep', den], ['zh deep', dzh], ['mdx', mdx]]) {
+    if (!/history:reads/.test(text) || !/latest 20|最近 20/.test(text)) staticFails.push(`${name} missing read-log storage`);
+    if (!/notification centre|通知中心|通知卡/.test(text)) staticFails.push(`${name} missing notification surface`);
+    if (/macOS notification|macOS 通知/.test(text)) staticFails.push(`${name} misnames the notice as a macOS notification`);
+    if (!/reply line|回复/.test(text)) staticFails.push(`${name} missing reply-line deadline`);
+  }
 } catch (e) {
   staticFails.push(`static read failed: ${e.message}`);
 }

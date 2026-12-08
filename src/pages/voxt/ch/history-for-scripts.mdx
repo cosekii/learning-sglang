@@ -23,7 +23,7 @@ Step 3 is the range. `historyRange` builds a half-open `[from, to)`; `--day` is 
 
 Step 4 is the shape. `Row` lists the fields; `FromEntry` empties `heard` on a rewrite with an instruction and adds `selection`/`typed` only with `privacy.historySelection` (`Voxt/internal/historyapi/row.go:22-54`; `settings.go:115-116`). JSONL is one object a line; Markdown is a `## YYYY-MM-DD` section a day with `- HH:MM · App: text` (`Voxt/internal/historyapi/render.go:15-70`). The never-exported list is in `history-access.md`.
 
-Step 5 is the record. The server answers one connection at a time, uses a 30-second write deadline, pages 500 at a time, and audits `{At, Op, Count, Program, As}`; `historyAudit` stores the read log and notifies on a first-seen name (`server.go:21-29,98-240`; `history_access_controller.go:175-200`). `Read` has no text field; the log holds no history text. The command opens no database and leaves windows alone (`history_cli.go:1-8`).
+Step 5 is the record. The server answers one connection at a time, pages the database 500 rows a page, gives each reply line back to the command 30 seconds, and audits `{At, Op, Count, Program, As}`; `historyAudit` stores the read log as the `history:reads` document in the same `voxtnew.db` store (the latest 20 reads and 50 seen names) and on a first-seen name adds a notice card to the sidebar's notification centre, whose link opens Settings → Privacy (`server.go:21-29,98-240`; `history_access_controller.go:20-22,104-124,175-200`). `Read` has no text field; the log holds no history text. The command opens no database and leaves windows alone (`history_cli.go:1-8`).
 
 Source revision: `sglang-omni origin/main@4c9e486a1d`. The example history (Nov 1, 4 and 8 entries, 2026) is constructed; the switch defaults, socket, modes, exit codes, ranges, formats, fields and 500/30 s/90-day numbers are real.
 
@@ -42,7 +42,7 @@ Source revision: `sglang-omni origin/main@4c9e486a1d`. The example history (Nov 
 
 第 4 步是样子。`Row` 列出字段；带指令的改写 `heard` 为空，`selection`／`typed` 只在 `privacy.historySelection` 打开时才有（`Voxt/internal/historyapi/row.go:22-54`；`settings.go:115-116`）。JSONL 一行一个对象；Markdown 一天一个 `## YYYY-MM-DD` 小节，行是 `- HH:MM · App: text`（`Voxt/internal/historyapi/render.go:15-70`）。永不导出的清单在 `history-access.md`。
 
-第 5 步是记录。服务器一次答一个连接，写截止 30 秒，每页从数据库读 500 条，并审计 `{At, Op, Count, Program, As}`；`historyAudit` 存下读记录，第一次见的名字发通知（`server.go:21-29,98-240`；`history_access_controller.go:175-200`）。`Read` 没有文字字段；记录里没有历史文字。命令不打开数据库、不碰窗口（`history_cli.go:1-8`）。
+第 5 步是记录。服务器一次答一个连接，每页从数据库读 500 条，回给命令的每一行最多 30 秒，并审计 `{At, Op, Count, Program, As}`；`historyAudit` 把读记录存成同一个 `voxtnew.db` 里的 `history:reads` 文档（最近 20 次读、50 个见过的名字），第一次见的名字在侧边栏的通知中心加一张通知卡，点它打开设置 → 隐私（`server.go:21-29,98-240`；`history_access_controller.go:20-22,104-124,175-200`）。`Read` 没有文字字段；记录里没有历史文字。命令不打开数据库、不碰窗口（`history_cli.go:1-8`）。
 
 本章源码版本：`sglang-omni origin/main@4c9e486a1d`。例子里 2026 年 11 月 1、4、8 日的三条记录是构造的；开关默认、socket、权限、退出码、范围、格式、字段和 500／30 秒／90 天这些数字是真的。
 

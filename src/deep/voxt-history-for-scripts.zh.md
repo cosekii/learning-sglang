@@ -116,7 +116,7 @@ socket 是有记录的那条路。开关不保护什么？
 
 脚本拿到记录了。这次读留下什么？
 
-## Step 5 · 每次被接受的导出都记录
+## Step 5 · 每次被接受的请求都记录
 
 > **一句话：** 每次被接受的 export 或 status 经这根 socket 都写一行记录：时间、操作、行数、程序名；第一次见的名字发通知，记录里没有历史文字。
 
@@ -125,9 +125,10 @@ socket 是有记录的那条路。开关不保护什么？
 - 一个脚本用 `--as daily-obsidian` 导出，这是它给自己的名字。
 - 服务器一次答一个连接，每页从数据库读 500 条做完的记录；那条记录从 stdout 送回去。
 - 记录行：07:00、export、1 条、程序 `daily-obsidian`。op 或 kind 不认识的请求在写记录之前就被拒绝。
-- 新名字发通知：「daily-obsidian 读了历史」；读过的程序列在设置 → 隐私。
+- 新名字在侧边栏的通知中心加一张通知卡（设置图标亮一个点）：「daily-obsidian 读了历史」；点它打开设置 → 隐私，读过的程序就列在那里。
+- 读记录是同一个 voxtnew.db 里的 history:reads 文档：最近 20 次读、50 个见过的名字。
 - 名字只是尽力识别，可以伪造。
-- 服务器给任何一次写最多 30 秒；命令不打开数据库，也不动 Voxt 窗口。
+- 服务器给回给命令的每一行最多 30 秒；命令不打开数据库，也不动 Voxt 窗口。
 
 ### 图上的数
 
@@ -135,12 +136,12 @@ socket 是有记录的那条路。开关不保护什么？
 |---|---|
 | 1 条 | 每天脚本导出的 11 月 8 日那条 |
 | 500 | 每页从数据库读多少条；按最后一行翻页 |
-| 30 秒 | 一次回复的写截止时间 |
+| 30 秒 | 服务器写回给命令的一行回复的截止时间 |
 | 07:00 | 构造的每天脚本运行时间 |
 
 ### 代码里
 
-服务器一次答一个连接（`Voxt/internal/historyapi/server.go:98-140`），写每一行都设 30 秒截止（`server.go:21-23,160-176`），翻页用 `PageSize = 500`（`Voxt/internal/historyapi/row.go:16-19`）。处理完一个 op 和 kind 都合法的请求，它调用 `Audit`，传入 `{At, Op, Count, Program, As}`；`Program` 来自进程树，`As` 被清成一行、最多 64 个字（`server.go:28-29,142-170`；`cleanName` 在 `:230-240`）。`historyAudit` 把读记录存成 JSON 文档，保留最新的记录和见过的名字，名字第一次见时发通知（`Voxt/history_access_controller.go:175-200`）。读记录的 `Read` 类型没有文字字段（`server.go:62-68`），文档也说应用日志里没有历史文字。命令不打开数据库、不碰窗口，只和 socket 说话（`Voxt/history_cli.go:1-8`）。
+服务器一次答一个连接（`Voxt/internal/historyapi/server.go:98-140`），写每一行都设 30 秒截止（`server.go:21-23,160-176`），翻页用 `PageSize = 500`（`Voxt/internal/historyapi/row.go:16-19`）。处理完一个 op 和 kind 都合法的请求，它调用 `Audit`，传入 `{At, Op, Count, Program, As}`；`Program` 来自进程树，`As` 被清成一行、最多 64 个字（`server.go:28-29,142-170`；`cleanName` 在 `:230-240`）。`historyAudit` 把读记录存成同一个 `voxtnew.db` 里的 `history:reads` 文档，保留最近 20 次读、50 个见过的名字（`Voxt/history_access_controller.go:20-22,104-124`）；名字第一次见时往 app 的通知中心发一张信息通知卡（显示在侧边栏，设置图标亮一个点），标题是「…读了历史」，点它打开设置 → 隐私（`:175-200`）。读记录的 `Read` 类型没有文字字段（`server.go:62-68`），文档也说应用日志里没有历史文字。命令不打开数据库、不碰窗口，只和 socket 说话（`Voxt/history_cli.go:1-8`）。
 
 ### 图上没画的
 

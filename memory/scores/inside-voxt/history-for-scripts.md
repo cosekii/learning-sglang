@@ -16,7 +16,7 @@
 | 2 | 开关只管这条命令；以你身份运行的非沙盒程序能直接读数据库，开关拦不住，也不留记录；别的账号连管子都进不来。 | 10/10 | 2/2 | unrun | 0（修正后；上一版误记 0） | 2026-12-07 |
 | 3 | 范围算开始、不算结束；export 不给范围就不跑，status 不用范围；2 条和 1 条就是半开区间的结果。 | 10/10 | 2/2 | unrun | 0 | 2026-12-07 |
 | 4 | 同一条记录先显示成一行完整 JSON（含 id 和时间），再换成当天的 Markdown；Markdown 只留时间、app 和文字。 | 10/10 | 2/2 | unrun | 0（修正后；上一版误记 0） | 2026-12-07 |
-| 5 | 每次被接受的请求写一行：时间、行数、程序名；服务器每页从数据库读 500 条、每次写最多 30 秒，命令不打开数据库、不动 Voxt 窗口；新名字发通知。 | 10/10 | 2/2 | unrun | 4（见 Step 5 冷读） | 2026-12-07 |
+| 5 | 每次被接受的请求写一行：时间、行数、程序名；服务器每页从数据库读 500 条、回给命令的每一行最多 30 秒，命令不打开数据库、不动 Voxt 窗口；新名字在侧边栏通知中心加一张通知卡。 | 10/10 | 2/2 | unrun | 0（4 洞已补，见 Step 5 冷读） | 2026-12-07 |
 
 ## 原 12 项（0 / 1 / 2）
 
@@ -26,7 +26,7 @@
 | 2 | 2 | 2 | 2 | unrun | unrun | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 20/20 |
 | 3 | 2 | 2 | 2 | unrun | unrun | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 20/20 |
 | 4 | 2 | 2 | 2 | unrun | unrun | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 20/20 |
-| 5 | 2 | 1 | 2 | unrun | unrun | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 19/20 |
+| 5 | 2 | 2 | 2 | unrun | unrun | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 20/20 |
 
 - **#1 = 2**：第 1 步先给代价/问题：开关关着就没有任何读历史的路，脚本以 3 失败；打开才多一根管子。
 - **#2 = 2**：`switch`（开关）、`socket`（本机管子）、`JSONL`、`Markdown`、`range`（范围）、`selection`／`typed` 都在第一次出现的步里用大白话讲清；`Unix socket` 在第 1 步的 deep 里说明是本机程序之间的一根管子。
@@ -43,16 +43,16 @@
 
 ## Step 5 冷读（2026-12-07，声明范围）
 
-范围：只看 Ch.33 Step 5「EACH ACCEPTED EXPORT IS RECORDED」，英中双语、direct 入口、早相 p0 与末相 p4、桌面 1440 与中文 390 手机；读者假定读过本书前 4 步和前面的章。方法：transcript + 组件源码；图像由独立 general 复审尝试读取但同样 NO_VISION，故下列为文本冷读，视觉 #4／#5 不认领。
+范围：只看 Ch.33 Step 5「EACH ACCEPTED REQUEST IS RECORDED」，英中双语、direct 入口、早相 p0 与末相 p4、桌面 1440 与中文 390 手机；读者假定读过本书前 4 步和前面的章。方法：transcript + 组件源码 + pinned `Voxt/history_access_controller.go`／`historyapi/server.go`；图像由独立 general 复审尝试读取但同样 NO_VISION，故下列为文本冷读，视觉 #4／#5 不认领。
 
-读者问题里，本步或之前找不到答案的有 4 个，计 4 洞：
+上一版记的 4 个洞已在本步补上：
 
-1. **30 秒的「write」是什么**：台上写 `SERVER: … 30 s per write`，但没说写的是「服务器回给命令的每一行」，读者可能以为是写日志或写数据库。
-2. **`the app log` 没定义**：本步说「应用日志和读记录是分开的」，前 4 步没有出现过「应用日志」（app log）。
-3. **读记录存在哪里、通知出现在哪里**：台上只给「读过的程序列在设置 → 隐私」，没说读记录本身写到哪个文件，也没说通知以什么形式弹出。
-4. **标题只说 export，正文说 export 或 status**：标题 `EACH ACCEPTED EXPORT IS RECORDED`，caption 与日志却覆盖 export 和 status；读者会把 status 漏掉。
+1. **30 秒的 write 指什么** → 改为「服务器回给命令的每一行最多 30 秒」；舞台 `SERVER: … 30 s per reply line`，deep 的「代码里」指 `newLines` 每写一行设截止（`server.go:251-263`）。不再是写数据库或写审计日志。
+2. **`the app log` 没定义** → 删掉「应用日志和读记录是分开的」这一行；只保留有出处的「记录里没有历史文字」（`Read` 无文字字段，`server.go:62-68`）。
+3. **读记录存哪、通知在哪出现** → MDX 双语正文现在写明：读记录是同一个 `voxtnew.db` 里的 `history:reads` 文档（最近 20 次读、50 个见过的名字），第一次见的名字在侧边栏通知中心加一张通知卡（设置图标亮点），点它打开设置 → 隐私（`history_access_controller.go:20-22,104-124,175-200`）；deep 同步。
+4. **标题只说 export** → 标题改为 `EACH ACCEPTED REQUEST IS RECORDED`／「每次被接受的请求都记录」，caption 保留 export／status 两个 op。
 
-已在本步或之前能回答、不算洞的：名字来自 `--as`（第 1 步已演）、`500`／`30` 的来源（deep 第 5 步「代码里」已给 `PageSize` 与每行写截止）、新名字为什么发通知（第 5 步自己的「第一次见」）。
+复评结果：文本洞 **0**；#2 回到 2/2，已判十项 **20/20**。仍未验收的是视觉 #4／#5 与视觉 R6（无图像能力复审，NO_VISION）。
 
 ## 复审修正（2026-12-07）
 
@@ -70,10 +70,10 @@
   - Step 2：`data-direct` 相 2 起 read；`data-other` 相 3 起 blocked；相 2 起有 `not logged`，相 3 起有 `no network port`；`visible door` 只在相 4 出现；全程禁止 `a log line`／`记一行`。
   - Step 3：相 0 没有任何 bracket；相 1 起有 `--since 2026-11-01`；相 2 起有 `2 rows`；相 3 起有 `--day 2026-11-08` 和 `1 row`；`data-status` 只在相 4 为 shown。
   - Step 4：同一个 `data-record` 槽相 0 为条目摘要、相 1 为 JSONL、相 2 起为 Markdown；相 1 的 `data-json` 与可见 JSON 行都能解析且深相等，五个 always 字段齐全；相 1 与相 2 的可见文本不同；相 2 起有投影说明，且禁止 `same fields`；相 3 起有字段规则，相 4 起有 `finished only`。
-  - Step 5：`data-log` 相 3 起 written；`data-notice` 相 4 起 sent；全程有 `500` 和 `30`。
+  - Step 5：`data-log` 相 3 起 written；`data-notice` 相 4 起 sent；分页按语言断言「每页从数据库读」／`entries a page` 且禁止旧「每次读」／`500 at a time`；标题要求 request-scoped 且禁止 export-only；要求 `SERVER`／`服务器` 且禁止 `THE APP`／`2 应用`；30 秒必须挂在 reply line／回复上且禁止 `per write`／`每次写`。
   - 每相还检查文字不出 SVG 边界、可见文字两两不重叠；`failures=[]`。
 - **抽屉矩阵**：五步 × 八种视口（英中 × 1440/430/390/360）= **40 个 drawer 状态**，`aria-expanded=true`、面板存在、焦点进入、`.deep-body` 与页面横溢均 0、桌面 caption ≤3 行、Escape 关闭并把焦点还给按钮；`failures=[]`。
-- **负控**：gate 提前 on、socket 提前 present、direct 提前 read、bracket 提前出现、status 提前 shown、log 提前 written、notice 提前 sent、手机 logging 矛盾、JSON 缺 `id`／`created_at`、JSON 两处不等、Markdown 没被选中、Markdown 冒充完整字段、范围过度泛化、沙盒限定缺失、换行措辞过宽、标题未限定、记录没换——**十七项**都按预期报错；每个基准状态先证明 `baseStatesClean`，再只改一个缺陷。
+- **负控**：gate 提前 on、socket 提前 present、direct 提前 read、bracket 提前出现、status 提前 shown、log 提前 written、notice 提前 sent、手机 logging 矛盾、JSON 缺 `id`／`created_at`、JSON 两处不等、Markdown 没被选中、Markdown 冒充完整字段、范围过度泛化、沙盒限定缺失、换行措辞过宽、标题未限定、记录没换、中文旧分页说法、英文旧分页说法、export-only 标题、`THE APP` 与 `SERVER` 混用、30 秒挂在裸 `write` 上——**二十二项**都按预期报错；每个基准状态先证明 `baseStatesClean`，再只改一个缺陷。
 
 ## 硬门（临时 `ready: true` 树）
 
@@ -88,6 +88,6 @@
 ## 来源与边界
 
 - 公开基线 `sglang-omni origin/main@4c9e486a1d`：`Voxt/docs/history-access.md`；`Voxt/history_cli.go:1-8,22-28,43-48,88-111,116-156`；`Voxt/history_access_controller.go:78-118,130-140,175-200`；`Voxt/internal/historyapi/server.go:18-29,43-49,62-68,98-176,179-219,230-240`；`row.go:16-19,22-54,56-75`；`render.go:15-70`；`Voxt/internal/settings/history.go:27-45`；`Voxt/internal/settings/settings.go:105-116,407`。
-- 构造：`01JCC5Q7ZK3N8V2W4X6Y9A0B1D`、`2026-11-08T14:37:00+08:00`、2026 年 11 月 1／4／8 日三条记录、`daily-obsidian` 脚本和 07:00 的运行时刻。真实：默认关的开关、0600 的 `history.sock`、没有网络端口、退出码 0／2／3／4、半开范围、JSONL／Markdown 两种格式、字段的 includes／optional 规则、每页从数据库读 500 条、30 秒写截止、90 天默认保留、第一次见的名字发通知、日志里没有历史文字。
+- 构造：`01JCC5Q7ZK3N8V2W4X6Y9A0B1D`、`2026-11-08T14:37:00+08:00`、2026 年 11 月 1／4／8 日三条记录、`daily-obsidian` 脚本和 07:00 的运行时刻。真实：默认关的开关、0600 的 `history.sock`、没有网络端口、退出码 0／2／3／4、半开范围、JSONL／Markdown 两种格式、字段的 includes／optional 规则、每页从数据库读 500 条、30 秒写回截止、90 天默认保留、第一次见的名字在侧边栏通知中心加一张通知卡、日志里没有历史文字。
 - **隐私边界**：开关只管这条命令和它的 socket；以你账号运行的非沙盒程序可以直接读 `voxtnew.db`，且不记录；别的 macOS 账号和网络都到不了 0600 的 socket。舞台与 deep 都这样写，不把开关说成安全边界。
-- **仍未验收**：#4／#5 与视觉 R6（无图像能力复审，NO_VISION）、Step 5 冷读列出的 4 个洞；真实 Voxt、模型、音频和全站回归。
+- **仍未验收**：#4／#5 与视觉 R6（无图像能力复审，NO_VISION）；其余四步的文本洞与视觉分、真实 Voxt、模型、音频和全站回归。

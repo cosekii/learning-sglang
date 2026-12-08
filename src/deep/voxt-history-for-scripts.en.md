@@ -116,7 +116,7 @@ The range picks the rows. What shape do they come out in?
 
 The script has its rows. What does the read leave behind?
 
-## Step 5 · Each accepted export leaves a record
+## Step 5 · Each accepted request leaves a record
 
 > **In one line:** Each accepted export or status request through the socket writes a log line with the time, op, row count and program name; a first-seen name raises a notice, and the log holds no history text.
 
@@ -125,9 +125,10 @@ The script has its rows. What does the read leave behind?
 - A script exports with `--as daily-obsidian`, the name it gives itself.
 - The server answers one connection at a time and reads finished entries 500 a page from the database; the row goes back on stdout.
 - The log line: at 07:00, export, 1 row, program `daily-obsidian`. A request with an unknown op or kind is rejected before any log line.
-- A new name raises a notice: "daily-obsidian read the history"; the read list lives in Settings → Privacy.
+- A new name adds a notice card to the sidebar's notification centre (a dot on Settings), "daily-obsidian read the history"; clicking it opens Settings → Privacy, where the read list lives.
+- The read record is the `history:reads` document in the same `voxtnew.db` store: the latest 20 reads and 50 seen names.
 - Names are best effort and can be forged.
-- The server gives any one write 30 seconds; the command opens no database and leaves Voxt windows alone.
+- The server gives each reply line back to the command 30 seconds; the command opens no database and leaves Voxt windows alone.
 
 ### The numbers on the stage
 
@@ -135,12 +136,12 @@ The script has its rows. What does the read leave behind?
 |---|---|
 | 1 row | the Nov 8 entry the daily script exports |
 | 500 | entries per store page; paging by the last row |
-| 30 s | the write deadline for one reply |
+| 30 s | the deadline for one reply line the server writes back |
 | 07:00 | the constructed time the daily script runs |
 
 ### In code
 
-The server answers one connection at a time (`Voxt/internal/historyapi/server.go:98-140`), sets a 30-second deadline for each line it writes (`server.go:21-23,160-176`), and pages with `PageSize = 500` (`Voxt/internal/historyapi/row.go:16-19`). After a request whose op and kind are valid it calls `Audit` with `{At, Op, Count, Program, As}`, where `Program` comes from the process tree and `As` is cleaned to one line of at most 64 runes (`server.go:28-29,142-170`; `cleanName` at `:230-240`). `historyAudit` stores the read log as a JSON document, keeps the newest entries and seen names, and posts a notice when the name is new (`Voxt/history_access_controller.go:175-200`). The log's `Read` type has no text field (`server.go:62-68`), and the docs say the app log holds no history text. The command opens no database and does not touch windows: it only talks to the socket (`Voxt/history_cli.go:1-8`).
+The server answers one connection at a time (`Voxt/internal/historyapi/server.go:98-140`), sets a 30-second deadline for each line it writes (`server.go:21-23,160-176`), and pages with `PageSize = 500` (`Voxt/internal/historyapi/row.go:16-19`). After a request whose op and kind are valid it calls `Audit` with `{At, Op, Count, Program, As}`, where `Program` comes from the process tree and `As` is cleaned to one line of at most 64 runes (`server.go:28-29,142-170`; `cleanName` at `:230-240`). `historyAudit` stores the read log as the `history:reads` document in the same `voxtnew.db` store, keeping the latest 20 reads and 50 seen names (`Voxt/history_access_controller.go:20-22,104-124`), and on a new name posts an info notice card to the app's notification centre (shown in the sidebar, a dot on Settings) titled "<name> read the history", whose link opens Settings → Privacy (`:175-200`). The log's `Read` type has no text field (`server.go:62-68`), and the docs say the app log holds no history text. The command opens no database and does not touch windows: it only talks to the socket (`Voxt/history_cli.go:1-8`).
 
 ### Not on the stage
 

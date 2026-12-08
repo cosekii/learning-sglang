@@ -11233,3 +11233,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - 复跑硬门（临时 `ready:true`，跑完恢复 `ready:false`）：transcript 5 步无 flag（并提交重生成的 transcript，英文舞台现为 `WHO DOES WHAT` 两条 actor 行）；mobile 与 Step 5 zh mobile 三宽均 no layout breaks；zh-check `all clear`；readability 5 步 `0 mechanical problem(s)`；deep-check ok；`npm run build` 113 页。
 - 冷读：声明范围 Step 5 单步、英中、direct、p0/p4、桌面 1440 与中文 390；本模型无图像输入，另起独立 general 复审读 PNG 也返回 NO_VISION。文本冷读记 4 个洞（30 秒 write 指什么、`the app log` 未定义、读记录存哪／通知在哪出现、标题只写 export 而正文覆盖 status），已写入评分卡 `Step 5 冷读` 节；#4／#5 与视觉 R6 仍不认领，Step 5 原 #2 由 2 降为 1（19/20）。本章仍 `ready:false`。
 - 收尾：dev server 4350 已停；未留下自开浏览器。
+
+## lane d · 2026-12-07 23:05 · Voxt-99 Step 5 收尾（4 洞清零，Step 5 20/20）
+
+- 30 秒语义：pinned `Voxt/internal/historyapi/server.go:21-23,251-263` 的 `WriteTimeout` 是「每写一行回给客户端最多 30 秒，卡住的客户端最多占这么久」；`line()` 每行 `SetWriteDeadline`。舞台改 `SERVER: 500 rows a page · 30 s per reply line`／「服务器：每页读 500 条 · 每行回复最多 30 秒」，ARIA、双语 deep、MDX 同步；不再是裸 `write`。
+- 删掉无定义的 `the app log and the read log are separate`；保留有出处的「记录里没有历史文字」（`Read` 无文字字段，`server.go:62-68`）。
+- 存储与通知（pinned `Voxt/history_access_controller.go:20-22,104-124,175-200`）：读记录是 `voxtnew.db` 里的 `history:reads` 文档，最近 20 次读、50 个见过的名字；第一次见的名字在侧边栏通知中心加一张通知卡（设置图标亮点），点它打开设置 → 隐私。已写进 MDX 双语正文与双语 deep 的「图上是什么／代码里」；通知是 app 自己的通知中心卡（`internal/notify`），不是 macOS 系统通知。
+- 标题：`EACH ACCEPTED EXPORT IS RECORDED` → `EACH ACCEPTED REQUEST IS RECORDED`／「每次被接受的请求都记录」，deep Step 5 标题同步；caption 仍列 export／status。
+- actor 统一：同一屏的 `2 THE APP`／`2 应用`、`2 THE APP READS`／`2 应用来读` 改为 `2 THE SERVER`／`2 服务器`、`2 THE SERVER READS`／`2 服务器来读`；与 `SERVER`／`服务器` 行一致。
+- 审计变严：`mechanismFail(5)` 新增 request-scoped 标题（禁 export-only）、`SERVER`/`服务器`（禁 `THE APP`/`2 应用`）、reply-line 截止（禁 `per write`/`每次写`）；静态检查要求 MDX 与双语 deep 含 `history:reads` + 最近 20、侧边栏通知中心（通知卡）、reply-line，并禁止把它说成 macOS 通知。新增负控 `exportTitle`、`actorMismatch`、`deadlineWrite`，加旧有两条分页负控共 **22 项**，全按预期报错；`runs=27／phases=132／drawers=40／baseStatesClean=true／failures=[]`。
+- 硬门复跑（临时 `ready:true`，跑完恢复 `ready:false`）：build 113 页；transcript 5 步无 flag 并提交重生成稿；mobile 与 Step 5 zh mobile 三宽 no layout breaks；zh-check `all clear`；readability 5 步 0 mechanical；deep-check ok。
+- 冷读复评（同范围：Step 5、英中、direct、p0/p4、桌面 1440 与中文 390）：上一版 4 洞全部补上，文本洞 **0**，Step 5 原 #2 回到 2/2、已判十项 **20/20**。视觉 #4／#5 与视觉 R6 仍无分（本模型与独立 general 复审均 NO_VISION），本章仍 `ready:false`。
+- 收尾：dev server 4350 已停；未留下自开浏览器。

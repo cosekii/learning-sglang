@@ -899,7 +899,10 @@
     ],
     "unqualifiedTitle": [
       "accepted-request scope missing",
-      "page-scoped en wording missing"
+      "page-scoped en wording missing",
+      "request-scoped title missing",
+      "server actor missing",
+      "reply-write target missing"
     ],
     "zhPerRequest": [
       "page-scoped zh wording missing",
@@ -907,6 +910,17 @@
     ],
     "enPerRequest": [
       "old en per-request wording still present"
+    ],
+    "exportTitle": [
+      "request-scoped title missing",
+      "export-only title still present"
+    ],
+    "actorMismatch": [
+      "actor mismatch: THE APP still on stage"
+    ],
+    "deadlineWrite": [
+      "reply-write target missing",
+      "deadline still says per write"
     ],
     "sameRecord": [
       "record did not change"

@@ -48,8 +48,8 @@
     en: 'The same finished entry in two shapes. JSONL writes one object a line: id, created_at, kind, text and heard always; app, instruction and target_lang when they exist; selection, and typed for a rewrite with an instruction, only when the selected-text setting is on. heard is empty on a rewrite that carried an instruction. Markdown writes a "## YYYY-MM-DD" section a day and "- HH:MM · App: text" a row. Neither format carries recordings, the URL host, error messages, rule names, model names or timings, and failed or cancelled entries are not listed.',
     zh: '同一条做完的记录有两种样子。JSONL 一行一个对象：id、created_at、kind、text、heard 一直有；app、instruction、target_lang 有时才有；selection 和带指令改写的 typed，只在「同时包含选中的文字」打开时才有。带指令的改写，heard 是空的。Markdown 一天一个「## YYYY-MM-DD」小节，一行「- HH:MM · App: text」。两种都不带录音、网址主机、错误消息、规则名、模型名和耗时；失败或取消的记录也不列。',
   }, {
-    en: 'Each accepted export or status request becomes a log record: time, op, row count, the program name from the process tree and the name given with --as. A name the log has not seen before raises a notice; names are best effort and can be forged. The log stores no history text. The server answers one connection at a time, gives each write 30 seconds, and pages the store 500 entries at a time so a cleanup cannot make it skip one. The command opens no database and leaves Voxt windows alone.',
-    zh: '每次被接受的 export 或 status 都变成一条记录：时间、操作、行数、从进程树读到的程序名，以及 --as 给的名字。记录里第一次见的名字会发通知；名字只是尽力识别，可以伪造。记录本身不存历史文字。服务器一次答一个连接，每次写最多 30 秒，每页从数据库读 500 条，所以清理旧记录也不会让它漏掉一条。命令不打开数据库，也不动 Voxt 的窗口。',
+    en: 'Each accepted export or status request becomes a log record: time, op, row count, the program name from the process tree and the name given with --as. A name the log has not seen before adds a notice card to the sidebar notification centre; names are best effort and can be forged. The log stores no history text. The server answers one connection at a time, pages the store 500 entries at a time so a cleanup cannot make it skip one, and gives each reply line back to the command 30 seconds. The command opens no database and leaves Voxt windows alone.',
+    zh: '每次被接受的 export 或 status 都变成一条记录：时间、操作、行数、从进程树读到的程序名，以及 --as 给的名字。记录里第一次见的名字会在侧边栏的通知中心加一张通知卡；名字只是尽力识别，可以伪造。记录本身不存历史文字。服务器一次答一个连接，每页从数据库读 500 条，所以清理旧记录也不会让它漏掉一条；回给命令的每一行最多 30 秒。命令不打开数据库，也不动 Voxt 的窗口。',
   }];
 
   const demoRow = { id: '01JCC5Q7ZK3N8V2W4X6Y9A0B1D', created_at: '2026-11-08T14:37:00+08:00', kind: 'rewrite', app: 'Notes', text: 'Send the report.', heard: '', instruction: 'polite' };
@@ -432,7 +432,7 @@
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Source: docs/history-access.md · historyapi/row.go:22-75', '出处：docs/history-access.md · historyapi/row.go:22-75')}</text>
         {/if}
       {:else if step === 4}
-        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('EACH ACCEPTED EXPORT IS RECORDED', '每次被接受的导出都记录')}</text>
+        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('EACH ACCEPTED REQUEST IS RECORDED', '每次被接受的请求都记录')}</text>
         <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('time, rows, and the name it gave', '时间、行数、它给的名字')}</text>
         {#if phone}
           <rect x="15" y="62" width="270" height="70" rx="9" fill="var(--bg)" stroke="var(--line)" />
@@ -440,7 +440,7 @@
           <text x="28" y="110" class="mono">export --as daily-obsidian</text>
           <text x="28" y="126" class="detail muted">{t('gives a name with --as', '用 --as 给一个名字')}</text>
           <rect x="15" y="148" width="270" height="84" rx="9" fill="var(--bg)" stroke="var(--gen)" />
-          <text x="28" y="172" class="label">{t('2 THE APP READS', '2 应用来读')}</text>
+          <text x="28" y="172" class="label">{t('2 THE SERVER READS', '2 服务器来读')}</text>
           <text x="28" y="196" class="detail">{t('one connection at a time', '一次答一个连接')}</text>
           <text x="28" y="218" class="detail">{t(`${VOXT_HISTORY_PAGE_SIZE} entries a page`, `每页从数据库读 ${VOXT_HISTORY_PAGE_SIZE} 条`)}</text>
           {#if phase >= 2}
@@ -463,7 +463,7 @@
               <text x="28" y="470" class="detail muted">{t('names are best effort, can be forged', '名字只是尽力猜，能伪造')}</text>
             </g>
           {/if}
-          <text x={W / 2} y={H - 56} text-anchor="middle" class="footnote">{t(`server: ${VOXT_HISTORY_PAGE_SIZE} rows a page · ${VOXT_HISTORY_WRITE_TIMEOUT_S} s per write`, `服务器：每页读 ${VOXT_HISTORY_PAGE_SIZE} 条 · 每次写最多 ${VOXT_HISTORY_WRITE_TIMEOUT_S} 秒`)}</text>
+          <text x={W / 2} y={H - 56} text-anchor="middle" class="footnote">{t(`server: ${VOXT_HISTORY_PAGE_SIZE} rows a page · ${VOXT_HISTORY_WRITE_TIMEOUT_S} s per reply line`, `服务器：每页读 ${VOXT_HISTORY_PAGE_SIZE} 条 · 每行回复最多 ${VOXT_HISTORY_WRITE_TIMEOUT_S} 秒`)}</text>
           <text x={W / 2} y={H - 40} text-anchor="middle" class="footnote">{t('command: opens no database · leaves windows alone', '命令：不打开数据库 · 不动 Voxt 的窗口')}</text>
           <text x={W / 2} y={H - 24} text-anchor="middle" class="footnote">{t('Source: history_access_controller.go:175-195', '出处：history_access_controller.go:175-195')}</text>
         {:else}
@@ -475,7 +475,7 @@
           <line x1="220" y1="132" x2="260" y2="132" stroke="var(--accent)" stroke-width="2" />
           <polygon points="258,126 268,132 258,138" fill="var(--accent)" />
           <rect x="270" y="76" width="180" height="112" rx="10" fill="var(--bg)" stroke="var(--gen)" />
-          <text x="286" y="102" class="label">{t('2 THE APP', '2 应用')}</text>
+          <text x="286" y="102" class="label">{t('2 THE SERVER', '2 服务器')}</text>
           <text x="286" y="130" class="detail">{t('one connection at a time', '一次答一个连接')}</text>
           <text x="286" y="154" class="detail">{t(`${VOXT_HISTORY_PAGE_SIZE} entries a page`, `每页从数据库读 ${VOXT_HISTORY_PAGE_SIZE} 条`)}</text>
           <line x1="450" y1="132" x2="490" y2="132" stroke="var(--accent)" stroke-width="2" />
@@ -495,7 +495,6 @@
               <text x="36" y="266" class="mono">{t('at 07:00 · export · 1 row', '07:00 · export · 1 条')}</text>
               <text x="36" y="290" class="mono">{t('program: daily-obsidian (--as)', '程序：daily-obsidian（--as）')}</text>
               <text x="36" y="320" class="cut">{t('no history text in the log', '记录里没有历史文字')}</text>
-              <text x="36" y="344" class="detail muted">{t('the app log and the read log are separate', '应用日志和读记录是分开的')}</text>
             </g>
           {/if}
           {#if notice === 'sent'}
@@ -509,7 +508,7 @@
           {/if}
           <rect x="20" y="384" width="680" height="110" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="36" y="410" class="label">{t('WHO DOES WHAT', '谁做什么')}</text>
-          <text x="36" y="436" class="detail">{t(`SERVER: ${VOXT_HISTORY_PAGE_SIZE} rows a page · ${VOXT_HISTORY_WRITE_TIMEOUT_S} s per write`, `服务器：每页读 ${VOXT_HISTORY_PAGE_SIZE} 条 · 每次写最多 ${VOXT_HISTORY_WRITE_TIMEOUT_S} 秒`)}</text>
+          <text x="36" y="436" class="detail">{t(`SERVER: ${VOXT_HISTORY_PAGE_SIZE} rows a page · ${VOXT_HISTORY_WRITE_TIMEOUT_S} s per reply line`, `服务器：每页读 ${VOXT_HISTORY_PAGE_SIZE} 条 · 每行回复最多 ${VOXT_HISTORY_WRITE_TIMEOUT_S} 秒`)}</text>
           <text x="36" y="458" class="detail">{t('COMMAND: opens no database · leaves Voxt windows alone', '命令：不打开数据库 · 不动 Voxt 的窗口')}</text>
           <text x="36" y="480" class="detail muted">{t('exports list no failed or cancelled entries', '导出不列失败或取消的记录')}</text>
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Source: history_access_controller.go:175-195 · historyapi/server.go:21-32 · docs/history-access.md', '出处：history_access_controller.go:175-195 · historyapi/server.go:21-32 · docs/history-access.md')}</text>
