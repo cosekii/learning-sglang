@@ -64,3 +64,37 @@ behavior 修正为 $w=0.50\div0.25=2.00$，current-policy 比率为 $r=0.75\div0
 下一步把 $r=1.50$ 裁到配置范围 $[0.80,1.20]$，再沿用第 8 章第 4 步的正负 advantage 规则，选择较大的 policy-loss 候选值。
 
 来源：`areal/utils/functional/functional.py:175-220`；`areal/api/cli_args.py:642-647`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。
+
+## 第 3 步 · 先裁比率，再比较 loss
+
+**一句话。** 先把 current-policy 比率裁到 $[0.80,1.20]$，advantage 的正负再决定哪个 loss 候选值更大。
+
+### 图上是什么
+
+- 比率尺标出配置区间 $[1-0.20,1+0.20]=[0.80,1.20]$。圆点从 $r=1.50$ 移到 $r_{clip}=1.20$。
+- 蓝卡使用 $A=+2$。原始候选值为 $-3.00$，裁剪候选值为 $-2.40$，所以 `max` 选择 $-2.40$。
+- 橙卡使用 $A=-2$。原始候选值为 $+3.00$，裁剪候选值为 $+2.40$，所以 `max` 选择 $+3.00$。
+- 这些 policy-loss 候选值还没有乘 behavior weight。第 8 章第 4 步已经讲过 advantage 是实际结果减模型预期，也演示过相同的正负比较。
+
+### 公式与符号
+
+$$r_{clip}=\operatorname{clamp}(r,1-\epsilon,1+\epsilon)$$
+$$\ell_1=-Ar,\qquad \ell_2=-Ar_{clip},\qquad \ell=\max(\ell_1,\ell_2)$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $r$ | current-policy 比率 1.50 | 第 2 步 |
+| $\epsilon$ | 裁剪宽度 0.20 | `eps_clip` |
+| $A$ | advantage：实际结果减模型预期 | 第 8 章第 4 步；这里构造为 +2 或 −2 |
+| $\ell_1,\ell_2$ | 原始和裁剪后的 policy-loss 候选值 | `pg_loss1` 和 `pg_loss2` |
+| $\ell$ | 乘 behavior weight 前选出的较大值 | `pg_loss` |
+
+### 代入图上的数
+
+$A=+2$ 时，$\ell_1=-2\times1.50=-3.00$，$\ell_2=-2\times1.20=-2.40$，所以 $\ell=-2.40$。$A=-2$ 时，$\ell_1=+3.00$，$\ell_2=+2.40$，所以 $\ell=+3.00$。$r=1$ 时 $r_{clip}=1$，无论正负，两个候选值都相同。
+
+### 接下来
+
+下一步把选出的 loss 乘上 behavior weight，并在同一对 token 上比较默认不过滤和可选 1.5 上限两条路径。
+
+来源：`areal/utils/functional/functional.py:192-208`；`areal/api/cli_args.py:555-562`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。本章不使用更高的非对称裁剪或 dual clip。

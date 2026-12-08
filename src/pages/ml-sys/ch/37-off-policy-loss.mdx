@@ -19,6 +19,8 @@ Step 1 follows `areal/engine/ppo/actor.py:75-100` and `areal/utils/functional/fu
 
 Step 2 follows `areal/utils/functional/functional.py:175-220` and `areal/api/cli_args.py:642-647`. The behavior weight is `0.50/0.25=2.00`; the current-policy ratio is `0.75/0.50=1.50`. The implementation computes each from log-probability differences and `exp`. Default `importance_sampling_level="token"` keeps these ratios per token.
 
+Step 3 follows `areal/utils/functional/functional.py:192-208` and `areal/api/cli_args.py:555-562`. With `eps_clip=0.2`, ratio 1.50 becomes 1.20. Advantage +2 selects the clipped loss −2.40 over −3.00; advantage −2 selects the raw loss +3.00 over +2.40. The signed rule is the one introduced in Ch. 8 Step 4. No behavior weight is applied yet.
+
 </details>
 
 <details class="i18n-zh">
@@ -29,5 +31,7 @@ Step 2 follows `areal/utils/functional/functional.py:175-220` and `areal/api/cli
 第 1 步依据 `areal/engine/ppo/actor.py:75-100` 和 `areal/utils/functional/functional.py:159-165`。图中的 v0 token 在 behavior、proximal、current 下的概率分别为 0.25、0.50、0.75，这些值是教学输入。第 36 章第 7 步提供版本更新的背景；三份分数不会改变 token 或它的 reward。
 
 第 2 步依据 `areal/utils/functional/functional.py:175-220` 和 `areal/api/cli_args.py:642-647`。behavior 权重为 `0.50/0.25=2.00`，current-policy 比率为 `0.75/0.50=1.50`。实现先计算 log-probability 差，再取 `exp`。默认 `importance_sampling_level="token"`，逐 token 保留这些比率。
+
+第 3 步依据 `areal/utils/functional/functional.py:192-208` 和 `areal/api/cli_args.py:555-562`。`eps_clip=0.2` 把比率 1.50 裁为 1.20。advantage 为 +2 时，裁剪后的 loss −2.40 大于 −3.00；advantage 为 −2 时，原始 loss +3.00 大于 +2.40。这里沿用第 8 章第 4 步的正负规则，还没有乘 behavior weight。
 
 </details>

@@ -64,3 +64,37 @@ The behavior correction is $w=0.50\div0.25=2.00$. The current-policy ratio is $r
 The next step clamps $r=1.50$ to the configured range $[0.80,1.20]$, then reuses Ch. 8 Step 4's signed-advantage rule to select the larger policy-loss candidate.
 
 Sources: `areal/utils/functional/functional.py:175-220`; `areal/api/cli_args.py:642-647`. Both are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`.
+
+## Step 3 · Clip the ratio, then compare losses
+
+**One sentence.** Clipping limits the current-policy ratio to $[0.80,1.20]$, and the advantage sign determines which loss candidate is larger.
+
+### On the stage
+
+- The ratio ruler marks the configured interval $[1-0.20,1+0.20]=[0.80,1.20]$. The marker moves from $r=1.50$ to $r_{clip}=1.20$.
+- The blue card uses $A=+2$. The raw candidate is $-3.00$, the clipped candidate is $-2.40$, and `max` selects $-2.40$.
+- The orange card uses $A=-2$. The raw candidate is $+3.00$, the clipped candidate is $+2.40$, and `max` selects $+3.00$.
+- These are policy-loss candidates before multiplication by the behavior weight. Ch. 8 Step 4 already introduced advantage as result minus expectation and the same signed comparison.
+
+### Formula and symbols
+
+$$r_{clip}=\operatorname{clamp}(r,1-\epsilon,1+\epsilon)$$
+$$\ell_1=-Ar,\qquad \ell_2=-Ar_{clip},\qquad \ell=\max(\ell_1,\ell_2)$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $r$ | Current-policy ratio, 1.50 | Step 2 |
+| $\epsilon$ | Clip width, 0.20 | `eps_clip` |
+| $A$ | Advantage: result minus expectation | Ch. 8 Step 4; constructed as +2 or −2 here |
+| $\ell_1,\ell_2$ | Raw and clipped policy-loss candidates | `pg_loss1` and `pg_loss2` |
+| $\ell$ | Larger candidate before behavior weighting | `pg_loss` |
+
+### The numbers on the stage
+
+For $A=+2$, $\ell_1=-2\times1.50=-3.00$ and $\ell_2=-2\times1.20=-2.40$, so $\ell=-2.40$. For $A=-2$, $\ell_1=+3.00$ and $\ell_2=+2.40$, so $\ell=+3.00$. At $r=1$, $r_{clip}=1$ too, so both candidates are identical for either sign.
+
+### Next
+
+The next step multiplies these selected losses by the behavior weight. It compares the default uncapped path with an optional 1.5 cap on the same two tokens.
+
+Sources: `areal/utils/functional/functional.py:192-208`; `areal/api/cli_args.py:555-562`. Both are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`. No higher asymmetric clip or dual clip is used in this chapter.

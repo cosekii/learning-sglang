@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { OFF_POLICY_FIRST, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
+  import { OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_NEGATIVE, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -52,6 +52,19 @@
   const behaviorRatioDone = { ...behaviorRatio, chips: [`w = ${first.behaviorWeight.toFixed(2)}`, 'x'] };
   const policyRatioDone = { ...policyRatio, chips: [`r = ${first.ratio.toFixed(2)}`, 'x'] };
 
+  const positiveLoss = card('positive-loss', L('positive advantage · A = +2', '正 advantage · A = +2'), 'blue', [
+    L('raw: −A × r = −2 × 1.50 = −3.00', '原始：−A × r = −2 × 1.50 = −3.00'),
+    L('clipped: −A × 1.20 = −2.40', '裁剪：−A × 1.20 = −2.40'),
+    L('max(−3.00, −2.40) = −2.40', 'max(−3.00, −2.40) = −2.40'),
+    L('the clipped candidate wins', '选择裁剪后的候选值'),
+  ]);
+  const negativeLoss = card('negative-loss', L('negative advantage · A = −2', '负 advantage · A = −2'), 'orange', [
+    L(`raw: −A × r = +2 × 1.50 = +${OFF_POLICY_NEGATIVE.unclippedLoss.toFixed(2)}`, `原始：−A × r = +2 × 1.50 = +${OFF_POLICY_NEGATIVE.unclippedLoss.toFixed(2)}`),
+    L(`clipped: −A × 1.20 = +${Math.abs(OFF_POLICY_NEGATIVE.clippedLoss).toFixed(2)}`, `裁剪：−A × 1.20 = +${Math.abs(OFF_POLICY_NEGATIVE.clippedLoss).toFixed(2)}`),
+    L('max(+3.00, +2.40) = +3.00', 'max(+3.00, +2.40) = +3.00'),
+    L('the raw candidate wins', '选择未裁剪的候选值'),
+  ]);
+
   const steps: StepSpec[] = [{
     caption: 'Ch. 36 trains a v0 token at v2. Three policy versions score it differently.',
     captionZh: '第 36 章用 v2 训练 v0 生成的 token。三个权重版本给出不同分数。',
@@ -77,6 +90,20 @@
       { action: L('First compare v1 with the v0 weights that produced x.', '先把 v1 与生成 x 的 v0 权重相比。'), cards: [behaviorRatio] },
       { action: L('Then compare v2 with the v1 reference.', '再把 v2 与 v1 参照权重相比。'), cards: [behaviorRatio, policyRatio] },
       { action: L('Name the outputs w and r; keep them separate.', '把两个结果记为 w 和 r，不要混用。'), cards: [behaviorRatioDone, policyRatioDone], note: L('Default importance_sampling_level=token: every token gets its own r.', '默认 importance_sampling_level=token：每个 token 各自计算 r。') },
+    ],
+  }, {
+    caption: 'Clipping bounds the ratio, then the loss takes the larger value. The advantage sign decides which value wins.',
+    captionZh: '先裁剪比率，再取较大的 loss。advantage 的正负决定选哪个。',
+    title: 'Clip the ratio, then compare losses', titleZh: '先裁比率，再比较 loss',
+    mobileTitle: '1.50 → 1.20 · compare signs', mobileTitleZh: '1.50 → 1.20 · 比较正负',
+    subtitle: L('advantage = result − expectation · Ch. 8 Step 4', 'advantage = 实际结果 − 模型预期 · 第 8 章第 4 步'),
+    footnote: L(`policy loss before behavior weight · eps_clip=${OFF_POLICY_EPS_CLIP.toFixed(2)}`, `乘 behavior weight 前的 policy loss · eps_clip=${OFF_POLICY_EPS_CLIP.toFixed(2)}`),
+    kind: 'clip', desktopH: 560, phoneH: 740, cardH: 280, phoneCardH: 240,
+    frames: [
+      { action: L('The raw ratio sits outside the allowed interval.', '原始比率落在允许区间之外。'), cards: [] },
+      { action: L('Clamp 1.50 to the upper bound 1.20.', '把 1.50 裁到上界 1.20。'), cards: [] },
+      { action: L('With A = +2, clipping gives the larger loss.', 'A = +2 时，裁剪后的 loss 更大。'), cards: [positiveLoss] },
+      { action: L('With A = −2, the raw loss stays larger.', 'A = −2 时，未裁剪的 loss 更大。'), cards: [positiveLoss, negativeLoss], note: L('At r = 1, both candidates are equal and clipping changes nothing.', 'r = 1 时两个候选值相等，裁剪不改变结果。') },
     ],
   }];
 
@@ -138,8 +165,22 @@
       <text x={phone ? 15 : 20} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 15 : 20} y="54" class="label">{t(cur.subtitle.en, cur.subtitle.zh)}</text>
       {#key phase}<text x={phone ? 15 : 20} y="80" class="action" transition:fade={{ duration: 250 }}>{t(current.action.en, current.action.zh)}</text>{/key}
+      {#if cur.kind === 'clip'}
+        {@const railX = phone ? 30 : 80}
+        {@const railW = W - 2 * railX}
+        {@const markerRatio = phase === 0 ? first.ratio : first.clippedRatio}
+        <text x={phone ? 15 : 20} y="108" class="small">{t('ratio ruler · allowed [0.80, 1.20]', '比率尺 · 允许范围 [0.80, 1.20]')}</text>
+        <text x={W - (phone ? 15 : 20)} y="108" text-anchor="end" class="mono">{phase === 0 ? 'r = 1.50' : 'clipped r = 1.20'}</text>
+        <rect x={railX} y="126" width={railW} height="8" rx="4" fill="var(--panel)" stroke="var(--line)" />
+        <rect x={railX + railW * 0.4} y="126" width={railW * 0.2} height="8" fill="var(--accent-soft)" />
+        {#each [0, 0.8, 1.2, 2] as tick}
+          <line x1={railX + railW * tick / 2} x2={railX + railW * tick / 2} y1="134" y2="140" stroke="var(--muted)" />
+          <text x={railX + railW * tick / 2} y="153" text-anchor="middle" class="mono">{tick.toFixed(1)}</text>
+        {/each}
+        <circle data-ratio-marker={markerRatio} cx={railX + railW * markerRatio / 2} cy="130" r="7" fill="var(--eos)" />
+      {/if}
       {#each current.cards as item, i (item.id)}
-        {@const box = cardBox(i, current.cards.length)}
+        {@const box = cardBox(i, cur.frames[cur.frames.length - 1].cards.length)}
         <g data-card={item.id} in:fly={{ y: 12, duration: 350 }}>
           <rect x={box.x} y={box.y} width={box.w} height={box.h} rx="12" fill={toneFill(item.tone)} stroke={toneStroke(item.tone)} stroke-width="2" />
           <text x={box.x + 14} y={box.y + 28} class="boxtitle">{t(item.title.en, item.title.zh)}</text>
@@ -151,11 +192,11 @@
             <text x={box.x + 33 + j * 48} y={box.y + box.h - 24} text-anchor="middle" class="mono">{chip}</text>
           {/each}
         </g>
-        {#if i < current.cards.length - 1}
+        {#if cur.kind === 'flow' && i < current.cards.length - 1}
           {#if phone}
             <text x="150" y={box.y + box.h + 14} text-anchor="middle" class="arrow">↓</text>
           {:else}
-            {@const nextBox = cardBox(i + 1, current.cards.length)}
+            {@const nextBox = cardBox(i + 1, cur.frames[cur.frames.length - 1].cards.length)}
             <text x={(box.x + box.w + nextBox.x) / 2} y={box.y + box.h / 2} text-anchor="middle" class="arrow">→</text>
           {/if}
         {/if}
