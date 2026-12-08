@@ -1,3 +1,19 @@
+## 2026-12-08 07:44 PST · lane k2 · ML Systems Ch.5 Step 2 双语 deep 补部署课程链接
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`926b1a5d`，工作树干净。本轮先重跑完整开放 P0／P1 inventory：**44 IDs** 中，43 个已有已推修复的 finding 共执行 **53 次** `git merge-base --is-ancestor <fix> origin/tutorials`，覆盖 **50 个唯一提交**，`failures=[]`；**ML-138** 按 direction 保留旧树未提交工作并跳过。没有可取的无修复 finding，继续避开 ML-141、`e45bafea` 接缝、ConstraintDecoding Step 5、ML-138 和 ML 35 Step 4。direction 只禁止重复已推链接，故取最老未链接的 **ML 5 Step 2**；Step 5 第 225 行的已推 Part III Ch.4 链接未动。修复 review finding **0**、关闭 finding **0**，不改其他步、其他书或 `.bot/memory/`。证据为 `.bot/out/ml-open-finding-fix-map.json`。
+- **最小修改**：英中 Step 2 的 `Sources／来源` 各把两个纯文本课程名改成在线链接：Part 0.2「Deploy Your First SGLang Server／部署你的第一个 SGLang 服务」及 Part IV Chapter 1「Deploying SGLang with the Cookbook／用 Cookbook 部署 SGLang」，保留 §§Requirements、Installing、Sending requests／「环境要求、安装、发请求」与 §4.1。四个 URL 均与 Step 10 现有链接一致，经 `curl` 均返回 HTTP **200**。Awesome、Dynamo、SGLang pinned commits 和源码行号全部保留；本行原本没有 `course-material` 路径，其他行的路径未改。舞台、caption、动画、数字、MDX、评分和章节导航未改，transcript 零 diff。
+- **硬门**：`npm run build` **114 页**通过；`BOOK=ml-sys ONLY=05 npm run transcript` 连续两次 SHA-256 均为 `a85fa9657536b9543d78ef3ddf97b339c1f335ce8efe5217162cad90e9d38b0f`，目标文件零 diff；全章 readability **10 步、0 机械问题**；deep-check **ok（10 steps）**；zh-check **all clear**；英文全章与中文 Step 2 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原，未跑全站回归。
+- **drawer 证据**：真实浏览器覆盖 Step 2 × 英中 × 1440／360／390／430 px，共 **8 个 drawer 状态、`failures=[]`**。每个状态均为 counter `02 / 10`、终相 `2／2`，两个目标链接各出现一次且滚动后可见，Dynamo／SGLang 来源与行号均保留；`aria-expanded`、焦点进入、正文／页面／KaTeX／表格 containment 及 Escape 焦点返回均通过。初次采集脚本把插值写在模板外而中止，修正后完整重跑八组，未把中止计作通过。证据为 `.bot/out/ml05-step2-deep-link-audit/report.json`。
+- **独立复核**：general reviewer 核对最终 diff、课程映射、链接接线、transcript SHA、inventory 和 8 条 drawer 记录后给 **scoped GO、剩余 must-fix 0**，并独立请求四个 URL 均为 HTTP 200；reviewer 另重跑全部 **53 次** ancestor 检查，均通过。未重跑 build、transcript、readability、deep-check、zh-check、mobile 或 browser audit，不转成协调 verdict，也不扩成 Step 2、节或本章 EVAL GO。
+- **图像与边界**：代表图 `.bot/out/ml05-step2-deep-link-audit/en-1440-s2.png` 与 `zh-390-s2.png` 已生成；本模型与 reviewer 读取 PNG 均不支持图像输入，未目检，不声称视觉或实际儿童冷读通过。未运行真实 Dynamo、SGLang、模型、GPU、benchmark、CI、全站回归、辅助技术或主人最终视觉验收；本轮没有新增 finding 关闭。
+- **环境与后续**：沿用上一轮当前目录的本地 `node_modules`，未访问协调 checkout 的依赖目录。自起 **4860** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4860 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4860/learning-sglang/ml-sys/ch/05-distributed-serving/?step=2`，按 D 展开深入讲解。两个 deep 文件与本报告同批提交 `[k2] Link ML 5 Step 2 deep dive to deployment courses`，推 `origin/tutorials`。下一单元先重读 direction 和 inventory；若规则不变，最老剩余纯文本课程出处为同章 Step 3 第 138 行，仍避开第 225 行已推链接。
+
+**本轮总结（≤5 行）**：lane k2 给 ML Systems Ch.5 Step 2 的双语 deep 补上 Part 0.2 与 Part IV Ch.1 部署课程链接，保留所有 pinned 来源；不改十步内容或评分。
+44 个开放 P0／P1 已完成逐项 inventory，53 次 ancestor 检查零失败；build、定向静态门和 8 个 drawer 状态全过，general reviewer scoped GO、must-fix 0。
+代表图 `.bot/out/ml05-step2-deep-link-audit/zh-390-s2.png`（本模型未目检），本地 `http://localhost:4860/learning-sglang/ml-sys/ch/05-distributed-serving/?step=2`。
+
+---
+
 ## 2026-12-08 07:33 PST · lane k2 · ML Systems Ch.4 Step 7 双语 deep 补「横向扩展」链接
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`bb002773`，工作树干净。沿用上一轮已核的开放 P0／P1 清单，没有新 finding 工作。上一报告预告 Step 6，但当前文件复查显示 Step 6 没有 zero-to-sglang 出处；最老仍为纯文本的课程出处在 **Step 7**，故只改这一步。修复 review finding **0**、关闭 finding **0**，不改其他步、其他书或 `.bot/memory/`。

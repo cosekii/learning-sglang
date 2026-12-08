@@ -97,7 +97,7 @@ curl --fail-with-body http://127.0.0.1:8080/v1/chat/completions \
 
 入口或回答失败可能有很多原因。下一步把四类常见报错对应到要检查的层，先修那层，再改服务配置。
 
-来源：<code>Awesome-ML-SYS-Tutorial/<wbr>sglang/<wbr>nvidia-dynamo/<wbr>dynamo.md:24-29,69-95</code>；`ai-dynamo/dynamo@670661f6` 的 <code>lib/llm/src/http/service/<wbr>service_v2.rs:96-114</code>、<code>lib/llm/src/http/service/<wbr>openai.rs:514-533</code>；`sgl-project/sglang@50ed4c0` 的 <code>python/sglang/<wbr>launch_server.py:55-60</code>、<code>python/sglang/srt/<wbr>entrypoints/<wbr>http_server.py:600-621</code>；zero-to-sglang 第 0 部分第 0.2 章「环境要求、安装、发请求」和第 4 部分第 1 章 §4.1。
+来源：<code>Awesome-ML-SYS-Tutorial/<wbr>sglang/<wbr>nvidia-dynamo/<wbr>dynamo.md:24-29,69-95</code>；`ai-dynamo/dynamo@670661f6` 的 <code>lib/llm/src/http/service/<wbr>service_v2.rs:96-114</code>、<code>lib/llm/src/http/service/<wbr>openai.rs:514-533</code>；`sgl-project/sglang@50ed4c0` 的 <code>python/sglang/<wbr>launch_server.py:55-60</code>、<code>python/sglang/srt/<wbr>entrypoints/<wbr>http_server.py:600-621</code>；[zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务](https://zero-to-sglang.datawhale.cc/ch/part0/Part0-%E9%83%A8%E7%BD%B2%E4%BD%A0%E7%9A%84%E7%AC%AC%E4%B8%80%E4%B8%AASGLang%E6%9C%8D%E5%8A%A1.html) 的「环境要求、安装、发请求」和[第 4 部分第 1 章：用 Cookbook 部署 SGLang](https://zero-to-sglang.datawhale.cc/ch/part4/%E7%AC%AC1%E7%AB%A0_%E7%94%A8Cookbook%E9%83%A8%E7%BD%B2SGLang.html) §4.1。
 
 ## 第 3 步 · 按报错找到要检查的层
 
