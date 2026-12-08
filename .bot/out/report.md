@@ -12196,3 +12196,11 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **审计证明几何与末态持续**：给等待位加 `data-slot="waiting"`、给会动的卡加 `data-card2="1"`，读 `getBBox`；断言 phase 5／6 用**同一等待位矩形**、卡 2 在 phase 5 在槽外、phase 6 进入槽内；`final` 也必须 `replaced(...) && demonstrates(...)`（标签＋几何）。负控：把 `NOW IN THE SLOT` 文案配槽外的卡 2 矩形必须判失败，正常 inside 才通过；另加覆盖会话类别断言（`TRANSLATE`／`翻译`，且不得出现 dictation／听写）。错误占位符／`Try` 残留继续拦。
 - **复跑**：`npm run build` **114 页**；`BOOK=voxt ONLY=19 npm run transcript -- http://localhost:4322/learning-sglang` 无 flag；`readability` 6 步 0 问题；`deep-check 19` ok；`zh-check 19` all clear；`mobile` 三宽无断裂；审计 **305/305 assertions、failures 0**。证据 `.bot/out/voxt-ch19-step2/matrix.json`、`en-desktop-p5.png`／`p6.png`／`final.png`。视觉冷读（R6／#4／#5）仍 **unrun**（本模型无图像输入）。
 - **下一步**：commit、push `origin/tutorials`，等协调复审；Voxt-115 不自行关闭。
+
+### 复审整改三轮（`dd833171` 之后）：给停放规则加“会话开始时 + 非追问 + 非试一试”范围
+
+- **内容更正（最小措辞）**：pinned 代码有两处反例——`startTry` 用 `Try: true`（`session_control.go:136-139`）走到 `setAside(true)`，`session_answer.go:280-286` 跳过 `!try` 停放分支、直接清当前卡；一次先不产出卡、稍后才产出自己卡片 T 的普通听写会在那时调 `setAside(false)` 再 `openAnswer(T)`（`session_link.go:327,360-365`，得到 `answer=T, under=A`）。故规则改成：**会话开始时，一次不是追问、也不是试一试的改写或翻译会收起当前答案卡；普通听写在开始时让卡片留在原处**。ARIA（`AnswerCardsSessions.svelte:42-43`）、双语 deep（`en.md`／`zh.md` 第 2 步的“一句话／图上是什么／在代码里”）、MDX 第 2 步 `:18,39` 同步加此范围；`在代码里` 补上两个反例与出处。可见舞台的覆盖框标题仍保留短标签 `YOU START A TRANSLATE (NOT A FOLLOW-UP)`，范围写在 ARIA 与 deep／MDX（长标签会越过舞台右缘，已避免）。
+- **未改的已验证部分**：`data-slot`／`data-card2` 几何断言、before/after 阶段、末态回顾链（`Card A waits → the covering Translate leaves no card → Card A returns`）与 `replaced(final)` 保持不动。
+- **复跑**：`npm run build` **114 页**；`BOOK=voxt ONLY=19 npm run transcript -- http://localhost:4322/learning-sglang` 连跑两次同 SHA-256 `9038f227afadd1c90bf703d17345d98fceee364bd541ca15959945c2e33a3840` 且无 flag；`readability` 6 步 0 问题；`deep-check 19` ok；`zh-check 19` all clear；`mobile` 三宽无断裂；审计 **305/305 assertions、failures 0**。证据 `.bot/out/voxt-ch19-step2/matrix.json`。
+- **视觉边界**：R6／#4／#5 仍 **unrun**（本模型无图像输入），不声称视觉通过；代表截图 `.bot/out/voxt-ch19-step2/en-desktop-final.png`、`zh-desktop-p5.png`，本地地址 `http://localhost:4322/learning-sglang/voxt/ch/answer-cards-and-sessions/?step=2`（收尾关 server）。
+- **下一步**：commit、push `origin/tutorials`；Voxt-115 不自行关闭，等协调复审。
