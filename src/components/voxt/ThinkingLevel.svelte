@@ -29,8 +29,8 @@
     caption: `Only the new answer lands: ${VOXT_THINK_PASTES} paste, ${VOXT_THINK_HISTORY} history record. The service's setting still says the old level.`,
     captionZh: `只有新的回答落地：插入 ${VOXT_THINK_PASTES} 次，历史记 ${VOXT_THINK_HISTORY} 条。服务的设置仍是原来那一档。`,
   }, {
-    caption: 'Escape closes the menu first; picking the current level changes nothing. A service without levels has no button.',
-    captionZh: '取消键先关菜单；选当前这一档什么都不改。服务不支持强度时没有这个按钮。',
+    caption: 'Escape closes the menu first; picking the current level sends no new request. A service without levels has no button.',
+    captionZh: '取消键先关菜单；选当前这一档不发新请求。服务不支持强度时没有这个按钮。',
   }];
 
   const ariaLabels = [{
@@ -46,8 +46,8 @@
     en: 'The pill starts by writing the answer and still holds the Low capsule. When the answer finishes, one arrow leads to the cursor box and the same answer appears there, labelled one paste. Then the history card gets one successful record holding that answer, and the settings card is marked unchanged at Medium (default).',
     zh: '浮窗先在写回答，上面仍是「低」胶囊。回答写完后，一支箭头指向光标处，同样的回答出现在那里，标着插入一次。然后历史卡多出一条成功记录，内容就是这份回答，设置卡标着仍是「中（默认）」没变。',
   }, {
-    en: 'One open menu above a composing pill whose request is running at Medium. Escape closes the menu and the same request bar keeps running. The menu opens again; picking the level already in force, Medium, closes it and sends no new request. Last, the same pill runs on a local model: the capsule disappears because that service offers no levels.',
-    zh: '浮窗上的菜单开着，同一张请求卡正用「中」在跑。按取消键把菜单关上，同一张请求卡继续跑。再次打开菜单，选当前已经在用的「中」，菜单关上，没有新请求。最后同一块浮窗换到本机模型：服务没有强度，胶囊消失。',
+    en: 'One open menu above a composing pill whose request is running at Medium, with a bar filled to 40 percent of its track. Escape closes the menu and the same request keeps running. The menu opens again; picking the level already in force, Medium, closes it and sends no new request. Then a separately labelled new constructed example appears: its own request runs on a local model, which offers no levels, so its pill has no capsule.',
+    zh: '浮窗上的菜单开着，同一张请求卡正用「中」在跑，请求条填到它轨道的 40%。按取消键把菜单关上，同一张请求继续跑。再次打开菜单，选当前已经在用的「中」，菜单关上，没有新请求。然后出现一个单独标注的新构造例子：它自己的请求跑在本机模型上，本机模型没有强度，所以它的浮窗没有胶囊。',
   }];
 
   let step = $state(0);
@@ -65,7 +65,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [380, 420, 470, 520, 520] : [420, 460, 470, 470, 500])[step]);
+  const H = $derived((phone ? [380, 420, 470, 520, 680] : [420, 460, 470, 470, 640])[step]);
 
   const PHASE_COUNTS = [3, 3, 4, 3, 5];
   const PHASE_MS = 1100;
@@ -99,6 +99,12 @@
     { en: 'High', zh: '高' },
   ];
   const settingName = () => t('Medium', '中');
+  const ANSWER_LINES = () => $lang === 'zh'
+    ? ['“把报告周四发给 Priya。”']
+    : ['“Send the report to Priya', 'on Thursday.”'];
+  const ANSWER = () => ANSWER_LINES().join(' ');
+  const barTrack = $derived(phone ? 252 : 228);
+  const barFill = $derived(barTrack * 0.4);
   const capsule = (level: 'setting' | 'low') => level === 'setting'
     ? t(`Thinking level: ${settingName()} (default)`, `思考强度：${settingName()}（默认）`)
     : t('Thinking level: Low', '思考强度：低');
@@ -303,11 +309,10 @@
           <text x="24" y="84" class="detail">{s4 >= 1 ? t('tidied:', '整理好了：') : t('tidying…', '正在整理…')}</text>
           {#if s4 === 0}
             <text data-s4-answer-text="writing" x="24" y="118" class="detail" fill="var(--muted)">{t('writing the answer…', '正在写回答…')}</text>
-          {:else if $lang === 'zh'}
-            <text data-s4-answer-text="complete" x="24" y="118" class="result">“把报告周四发给 Priya。”</text>
           {:else}
-            <text data-s4-answer-text="complete" x="24" y="110" class="result">“Send the report to Priya</text>
-            <text x="24" y="130" class="result">on Thursday.”</text>
+            {#each ANSWER_LINES() as line, i}
+              <text data-s4-answer-text="complete" x="24" y={110 + i * 20} class="result">{line}</text>
+            {/each}
           {/if}
           <rect x="64" y="140" width="212" height="24" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="170" y="157" text-anchor="middle" class="detail">{capsule('low')}</text>
@@ -319,11 +324,10 @@
           <text x="24" y="236" class="label">{t('THE APP AT THE CURSOR', '光标处的 app')}</text>
           {#if s4 === 0}
             <text data-s4-app="waiting" x="24" y="260" class="detail" fill="var(--muted)">{t('waiting for the answer', '正在等回答')}</text>
-          {:else if $lang === 'zh'}
-            <text data-s4-app="pasted" x="24" y="258" class="detail">{t('the same answer, inserted once', '同一份回答，插入一次')}</text>
           {:else}
-            <text data-s4-app="pasted" x="24" y="254" class="detail">{t('the same answer,', '同一份回答，')}</text>
-            <text x="24" y="270" class="detail">{t('inserted once', '插入一次')}</text>
+            {#each ANSWER_LINES() as line, i}
+              <text data-s4-app="pasted" data-s4-app-answer x="24" y={252 + i * 18} class="detail">{line}</text>
+            {/each}
           {/if}
 
           <rect x="12" y="300" width="276" height="80" rx="9" fill="var(--bg)" stroke={s4 >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={s4 >= 2 ? '' : '4 3'} />
@@ -349,11 +353,13 @@
         {:else}
           <rect x="90" y="88" width="540" height="82" rx="14" fill="var(--bg)" stroke="var(--gen)" />
           <rect x="106" y="112" width="18" height="30" rx="3" fill="var(--accent)" />
-          <text x="138" y="120" class="detail">{s4 >= 1 ? t('tidied:', '整理好了：') : t('tidying…', '正在整理…')}</text>
+          <text x="138" y="116" class="detail">{s4 >= 1 ? t('tidied:', '整理好了：') : t('tidying…', '正在整理…')}</text>
           {#if s4 === 0}
             <text data-s4-answer-text="writing" x="138" y="148" class="detail" fill="var(--muted)">{t('writing the answer…', '正在写回答…')}</text>
           {:else}
-            <text data-s4-answer-text="complete" x="138" y="148" class="result">{t('“Send the report to Priya on Thursday.”', '“把报告周四发给 Priya。”')}</text>
+            {#each ANSWER_LINES() as line, i}
+              <text data-s4-answer-text="complete" x="138" y={$lang === 'zh' ? 148 : 140 + i * 22} class="result">{line}</text>
+            {/each}
           {/if}
           <rect x="392" y="96" width="222" height="28" rx="14" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="503" y="115" text-anchor="middle" class="detail">{capsule('low')}</text>
@@ -366,8 +372,9 @@
           {#if s4 === 0}
             <text data-s4-app="waiting" x="416" y="272" class="detail" fill="var(--muted)">{t('waiting for the answer', '正在等回答')}</text>
           {:else}
-            <text data-s4-app="pasted" x="416" y="270" class="detail">{t('“Send the report to Priya”,', '“把报告周四发给 Priya”，')}</text>
-            <text x="416" y="290" class="detail">{t('inserted once', '插入一次')}</text>
+            {#each ANSWER_LINES() as line, i}
+              <text data-s4-app="pasted" data-s4-app-answer x="416" y={266 + i * 18} class="detail">{line}</text>
+            {/each}
           {/if}
 
           <rect x="60" y="222" width="300" height="86" rx="9" fill="var(--bg)" stroke={s4 >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={s4 >= 2 ? '' : '4 3'} />
@@ -392,20 +399,18 @@
         {/if}
       {:else}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('WHERE THE BUTTON APPEARS', '按钮在哪些时候出现')}</text>
-        <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('one menu, one request, one pill', '一个菜单、一张请求、一块浮窗')}</text>
+        <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('one menu, one request · then a second example', '一个菜单、一张请求 · 再看第二个例子')}</text>
 
         {#if phone}
           <rect x="12" y="64" width="276" height="92" rx="9" fill="var(--bg)" stroke="var(--line)" />
-          <text x="24" y="88" class="label">{s5 === 4 ? t('THE REQUEST · LOCAL MODEL', '请求 · 本机模型') : t('THE REQUEST · MEDIUM', '请求 · 中')}</text>
-          <rect x="24" y="102" width="252" height="10" rx="5" fill="var(--accent-soft)" />
-          <rect data-request-bar="40" x="24" y="102" width="110" height="10" rx="5" fill="var(--accent)" />
+          <text x="24" y="88" class="label">{t('FIRST EXAMPLE · MEDIUM', '第一个例子 · 中')}</text>
+          <rect data-request-track x="24" y="102" width={barTrack} height="10" rx="5" fill="var(--accent-soft)" />
+          <rect data-request-bar="0.4" data-request-fill x="24" y="102" width={barFill} height="10" rx="5" fill="var(--accent)" />
           <text x="24" y="138" class="detail" fill={s5 === 1 || s5 === 3 ? 'var(--gen)' : 'var(--muted)'}>{s5 === 3
             ? t('0 new requests · same level', '0 次新请求 · 还是这一档')
-            : s5 === 4
-              ? t('running · no level to change', '在跑 · 没有档可换')
-              : s5 === 1
-                ? t('still running · unchanged', '还在跑 · 没有变')
-                : t('running · same request', '在跑 · 同一张请求')}</text>
+            : s5 === 1
+              ? t('still running · unchanged', '还在跑 · 没有变')
+              : t('running · same request', '在跑 · 同一张请求')}</text>
 
           {#if s5 === 0 || s5 === 2}
             <rect data-tl-menu="open" x="36" y="166" width="228" height="184" rx="9" fill="var(--bg)" stroke="var(--accent)" />
@@ -426,34 +431,38 @@
               : s5 === 2
                 ? t('open again · current level selected', '再次打开 · 选中当前档')
                 : s5 === 3
-                  ? t('picked Medium · nothing restarted', '选了中 · 没有重问')
-                  : t('local model · no levels', '本机模型 · 没有档')}</text>
+                  ? t('picked Medium · no new request', '选了中 · 没有新请求')
+                  : t('a new example below', '下面是一个新例子')}</text>
 
           <rect x="12" y="400" width="276" height="64" rx="12" fill="var(--bg)" stroke="var(--fg)" />
           <rect x="24" y="416" width="18" height="30" rx="3" fill="var(--accent)" />
-          <text x="52" y="430" class="detail">{s5 === 4 ? t('local model · no levels', '本机模型 · 没有档') : t('tidying your words…', '正在整理你的文字…')}</text>
-          {#if s5 < 4}
-            <rect data-capsule="medium" x="64" y="434" width="212" height="24" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="170" y="451" text-anchor="middle" class="detail">{capsule('setting')}</text>
-          {:else}
-            <text x="170" y="452" text-anchor="middle" class="detail" fill="var(--muted)">{t('no capsule', '没有胶囊')}</text>
+          <text x="52" y="430" class="detail">{t('tidying your words…', '正在整理你的文字…')}</text>
+          <rect data-capsule="medium" x="64" y="434" width="212" height="24" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="170" y="451" text-anchor="middle" class="detail">{capsule('setting')}</text>
+
+          {#if s5 === 4}
+            <g data-tl-example="new">
+              <rect x="12" y="480" width="276" height="120" rx="9" fill="var(--bg)" stroke="var(--gen)" stroke-dasharray="4 3" />
+              <text x="24" y="504" class="label amber">{t('NEW CONSTRUCTED EXAMPLE', '新的构造例子')}</text>
+              <text x="24" y="528" class="detail">{t('its own request · a local model', '它自己的请求 · 本机模型')}</text>
+              <text x="24" y="552" class="detail" fill="var(--muted)">{t('that model has no levels', '这个模型没有强度')}</text>
+              <text x="24" y="576" class="detail" fill="var(--muted)">{t('so its pill has no capsule', '所以它的浮窗没有胶囊')}</text>
+            </g>
           {/if}
 
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Esc = the cancel shortcut', 'Esc = 取消快捷键')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('answer cards have their own thinking button', '答案卡上另有一颗思考强度按钮')}</text>
         {:else}
           <rect x="60" y="80" width="260" height="110" rx="9" fill="var(--bg)" stroke="var(--line)" />
-          <text x="76" y="104" class="label">{s5 === 4 ? t('THE REQUEST · LOCAL MODEL', '请求 · 本机模型') : t('THE REQUEST · MEDIUM', '请求 · 中')}</text>
-          <rect x="76" y="118" width="228" height="12" rx="6" fill="var(--accent-soft)" />
-          <rect data-request-bar="40" x="76" y="118" width="100" height="12" rx="6" fill="var(--accent)" />
+          <text x="76" y="104" class="label">{t('FIRST EXAMPLE · MEDIUM', '第一个例子 · 中')}</text>
+          <rect data-request-track x="76" y="118" width={barTrack} height="12" rx="6" fill="var(--accent-soft)" />
+          <rect data-request-bar="0.4" data-request-fill x="76" y="118" width={barFill} height="12" rx="6" fill="var(--accent)" />
           <text x="76" y="152" class="detail" fill={s5 === 1 || s5 === 3 ? 'var(--gen)' : 'var(--muted)'}>{s5 === 3
             ? t('0 new requests · same level', '0 次新请求 · 还是这一档')
-            : s5 === 4
-              ? t('running · no level to change', '在跑 · 没有档可换')
-              : s5 === 1
-                ? t('still running · unchanged', '还在跑 · 没有变')
-                : t('running · same request', '在跑 · 同一张请求')}</text>
-          <text x="76" y="174" class="detail" fill="var(--muted)">{t('the bar does not move', '进度条不动')}</text>
+            : s5 === 1
+              ? t('still running · unchanged', '还在跑 · 没有变')
+              : t('running · same request', '在跑 · 同一张请求')}</text>
+          <text x="76" y="174" class="detail" fill="var(--muted)">{t('the bar stays at 40% of its track', '进度条停在轨道的 40%')}</text>
 
           {#if s5 === 0 || s5 === 2}
             <rect data-tl-menu="open" x="340" y="100" width="250" height="176" rx="9" fill="var(--bg)" stroke="var(--accent)" />
@@ -478,17 +487,22 @@
               : s5 === 2
                 ? t('opened again · the current level is selected', '再次打开 · 选中当前档')
                 : s5 === 3
-                  ? t('picked Medium · 0 new requests', '选了中 · 0 次新请求')
-                  : t('a local model · no levels', '本机模型 · 没有档')}</text>
+                  ? t('picked Medium · no new request', '选了中 · 没有新请求')
+                  : t('a new example below', '下面是一个新例子')}</text>
 
           <rect x="150" y="400" width="420" height="64" rx="14" fill="var(--bg)" stroke="var(--fg)" />
           <rect x="166" y="416" width="18" height="32" rx="3" fill="var(--accent)" />
-          <text x="198" y="432" class="detail">{s5 === 4 ? t('local model · no levels', '本机模型 · 没有档') : t('tidying your words…', '正在整理你的文字…')}</text>
-          {#if s5 < 4}
-            <rect data-capsule="medium" x="392" y="416" width="162" height="30" rx="15" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="473" y="436" text-anchor="middle" class="detail">{capsule('setting')}</text>
-          {:else}
-            <text x="473" y="436" text-anchor="middle" class="detail" fill="var(--muted)">{t('no capsule', '没有胶囊')}</text>
+          <text x="198" y="432" class="detail">{t('tidying your words…', '正在整理你的文字…')}</text>
+          <rect data-capsule="medium" x="392" y="416" width="162" height="30" rx="15" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="473" y="436" text-anchor="middle" class="detail">{capsule('setting')}</text>
+
+          {#if s5 === 4}
+            <g data-tl-example="new">
+              <rect x="60" y="470" width="600" height="112" rx="9" fill="var(--bg)" stroke="var(--gen)" stroke-dasharray="4 3" />
+              <text x="76" y="494" class="label amber">{t('NEW CONSTRUCTED EXAMPLE · LOCAL MODEL', '新的构造例子 · 本机模型')}</text>
+              <text x="76" y="520" class="detail">{t('it has its own request, separate from the first example', '它有自己的请求，和第一个例子分开')}</text>
+              <text x="76" y="544" class="detail" fill="var(--muted)">{t('that model offers no levels, so its pill has no capsule', '这个模型没有强度，所以它的浮窗没有胶囊')}</text>
+            </g>
           {/if}
 
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Esc = the cancel shortcut', 'Esc = 取消快捷键')}</text>

@@ -23,7 +23,7 @@ Step 3 is the re-ask. `chooseThinking` calls `Manager.Rethink` when the menu bel
 
 Step 4 is the delivery. Only the second request's answer is used: one insert, one history record, and the snapshot keeps the chosen level (`session_e2e_pill_think_test.go:94-149`). The service's setting is not written back; the first request carried no level override and the second carried the chosen one (same test). The `Medium (default)` card is the service setting, unchanged.
 
-Step 5 is the boundary sequence, played on one menu, one request and one pill. Escape closes the open menu and the same request keeps running (`session_e2e_pill_think_test.go:94-149`). Opening the menu again and picking the level already in force closes it and sends no new request (`sameThinking`, `session_overlay_menu_state.go:225-231,271-291`). Last, the same pill runs on a local model: the capsule disappears because `pillThinks` needs a service with more than one level (`:141-145`). Rewrite and translate answer cards have their own thinking button and menu (`Voxt/docs/behavior.md` §5.27a).
+Step 5 is the boundary sequence, played on one menu, one request and one pill. Escape closes the open menu and the same request keeps running (`session_e2e_pill_think_test.go:94-149`). Opening the menu again and picking the level already in force closes it and sends no new request (`sameThinking`, `session_overlay_menu_state.go:225-231,271-291`). Then a separately labelled new constructed example shows its own request on a local model: that service has no levels, so its pill has no capsule (`:141-145`). The first request is not changed into it. Rewrite and translate answer cards have their own thinking button and menu (`Voxt/docs/behavior.md` §5.27a).
 
 Source revision: `sglang-omni origin/main@0ca5e88460`. The Low / Medium / High service, the dictation text and the counts on the stage are constructed; the capsule, the setting-first menu, the cancelled request, the re-ask from the start, the single insert and the unchanged setting are the code's.
 
@@ -42,7 +42,7 @@ Source revision: `sglang-omni origin/main@0ca5e88460`. The Low / Medium / High s
 
 第 4 步是落地。只用第二次请求的回答：插入一次、历史一条，快照留下选的档（`session_e2e_pill_think_test.go:94-149`）。服务的设置不写回；第一次请求没带档，第二次带的是选的那一档（同一个测试）。图上的 `中（默认）` 卡是服务设置，没有变。
 
-第 5 步是边界序列，在同一个菜单、同一张请求和同一块浮窗上演。菜单开着时按取消键把菜单关上，同一张请求继续跑（`session_e2e_pill_think_test.go:94-149`）。再次打开菜单，选当前已经在用的那一档，菜单关上，没有新请求（`sameThinking`，`session_overlay_menu_state.go:225-231,271-291`）。最后同一块浮窗换到本机模型：`pillThinks` 要服务支持不止一档，胶囊消失（`:141-145`）。改写和翻译的答案卡有自己的一颗思考强度按钮和菜单（`Voxt/docs/behavior.md` §5.27a）。
+第 5 步是边界序列，在同一个菜单、同一张请求和同一块浮窗上演。菜单开着时按取消键把菜单关上，同一张请求继续跑（`session_e2e_pill_think_test.go:94-149`）。再次打开菜单，选当前已经在用的那一档，菜单关上，没有新请求（`sameThinking`，`session_overlay_menu_state.go:225-231,271-291`）。然后一个单独标注的新构造例子展示它自己的请求跑在本机模型上：这个服务没有强度，所以它的浮窗没有胶囊（`:141-145`）。第一个请求没有被换成它。改写和翻译的答案卡有自己的一颗思考强度按钮和菜单（`Voxt/docs/behavior.md` §5.27a）。
 
 本章源码版本：`sglang-omni origin/main@0ca5e88460`。低／中／高这个服务、听写文字和台上的计数是构造的；胶囊、设置第一行的菜单、取消的请求、从头重问、只插一次和不改设置，都是代码的。
 

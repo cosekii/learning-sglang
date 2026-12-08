@@ -11177,3 +11177,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **边界**：本模型仍无图像输入，**未目检 PNG**；视觉 R6、#4／#5、实际小学生冷读与真机浮窗交互留给复审；未跑真实 Voxt／语言模型／Esc／全站回归。章节保持 `ready:false`。
 
 **本轮总结（≤5 行）**：Ch.41 复审修复：Step 4 三相同源，相 0 等回答、相 1 插入、相 2 历史出现；Step 5 改为同一菜单／请求条／胶囊的五相机序（Esc 关菜单、同档不重问、无强度胶囊消失）；手机 Step 1 去掉假占位、Step 2 关菜单时不画框，caption 不再说其余行都会重问；删除第 19 章回指。审计矩阵 48 个相位状态（英中桌面、中文 390、直接与前步入口）0 失败；临时 `ready:true` 下 transcript／readability／deep／zh／mobile 与 build 113 页全过，最终 `ready:false`。未目检 PNG，视觉与冷读留复审。
+
+## 2026-12-07 22:03 · lane d · Ch.41 修复 2：同一份回答、40% 轨道、独立的本机模型例子
+
+- **同一份回答**：Step 4 的 pill 和 app 现在都渲染同一个 `ANSWER_LINES()`（英文两行、中文一行），手机和桌面共用；删除了 app 里会丢字的「Send the report to Priya」变体和「inserted once」标签，插入量仍由箭头上的 `paste 1 ×` 表达。审计读取 pill 与 app 的可见文本，在相 1、2 断言 `pill === app`，不再只看标记。
+- **本机模型是独立例子**：Step 5 的相 0–3 只演第一个例子（Esc 关菜单、同档不发新请求），相 4 在下方出现一个明确标注的 `NEW CONSTRUCTED EXAMPLE · LOCAL MODEL`，它有自己的请求，写着「it has its own request, separate from the first example」，且没有胶囊；第一个例子的请求条和胶囊保持不变，不再把同一张请求静默换成本机模型。ARIA、MDX、双语 deep 与 transcript 同步。
+- **40% 由轨道推导**：`barTrack = phone ? 252 : 228`，`barFill = barTrack * 0.4`（手机 100.8、桌面 91.2），不再手写 110／100；审计每相读取 `data-request-track`／`data-request-fill` 的实际宽度，断言 `fill / track = 0.4`（容差 1e-9），并断言相 0–3 的 track 和 fill 完全相同、相 4 第一个例子仍不变。
+- **caption 收窄**：第 5 步改成「选当前这一档不发新请求」／`sends no new request`，与菜单确实关上分开；transcript 已重生成。
+- **审计与门（临时 `ready:true` 树，端口 4321）**：矩阵仍是英文桌面、中文桌面、中文 390 各走直接 `?step=N` 与前一步 ArrowRight；48 个相位状态、0 失败。现在记录每相的 pill/app 文本、fill/track 宽度、new example 是否存在及其中是否含胶囊，并做文字相交与页面横溢检查。`transcript` 5 步 0 flag、`readability` 5 步 0 问题、`deep-check 41` ok、`zh-check 41` all clear、`mobile ONLY=41` 与 `STEP=1..5 LANG=zh` 三宽全过、build 113 页。最终 `ready:false`。
+- **边界**：仍无图像输入，未目检 PNG；视觉 R6、#4／#5、实际小学生冷读与真机交互留复审。
+
+**本轮总结（≤5 行）**：Ch.41 修复 2：Step 4 的 pill 与 app 共用同一份回答，审计逐相比较文本；Step 5 相 0–3 只演第一个请求，相 4 换成单独标注、有自己请求且没有胶囊的本机模型例子；40% 从轨道宽度推导，审计用实际 fill/track 断言比例和相 0–3 不变；caption 改为「不发新请求」。48 个相位状态 0 失败；临时 `ready:true` 下 transcript／readability／deep／zh／mobile 与 build 113 页全过，最终 `ready:false`。未目检 PNG，视觉与冷读留复审。

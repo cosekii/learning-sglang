@@ -111,20 +111,20 @@ When does the capsule appear at all, and what closes the menu?
 
 ### On the stage
 
-- Phase 0: the menu is open above the pill. The request card is filled to 40 percent, running at Medium, and the pill carries the Medium capsule.
-- Phase 1: Escape. The menu frame and its rows leave; the same request card stays at 40 percent and says `still running · unchanged`.
+- Phase 0: the first example's menu is open above its pill. Its request runs at Medium, with the bar filled to 40 percent of its track, and its pill carries the Medium capsule.
+- Phase 1: Escape. The menu frame and its rows leave; the same request stays at 40 percent and says `still running · unchanged`.
 - Phase 2: the capsule is clicked again and the menu returns, with the current `Medium (default)` row ringed and marked `current`.
 - Phase 3: that row is picked. The menu closes, the request bar has not moved, and the note says `0 new requests`.
-- Phase 4: the same pill now runs on a local model. The capsule is gone and the pill says `no capsule`.
+- Phase 4: a separately labelled new constructed example appears below. It has its own request on a local model; that model offers no levels, so its pill has no capsule. The first example is not changed into it.
 
 ### The numbers on the stage
 
 | Value | Meaning |
 |---|---|
-| 1 request bar | the same bar across all phases; it never moves |
+| 40% | the first example's fill, as a share of its own track, in phases 0–3 |
 | 0 new requests | a same-level pick asks nothing again |
-| 1 capsule removed | a local model offers no levels, so the capsule disappears |
+| 1 new example | the local-model case is its own request, not the first one |
 
 ### In code
 
-`pillThinks` lists Transcribe, Translate and Rewrite and requires `len(llmThinkLevels) > 1`, so a local model with no levels draws no capsule (`session_overlay_menu_state.go:141-145`). In the end-to-end test, Escape on the open menu leaves the session composing and sends no new request (`session_e2e_pill_think_test.go:94-149`). `chooseThinking` closes the menu and returns without calling `Rethink` when `sameThinking` is true, so the request is not restarted (`session_overlay_menu_state.go:225-231,271-291`). Rewrite and translation answer cards use their own thinking button and menu (`Voxt/docs/behavior.md` §5.27a). The phases are constructed from these behaviours; the example service is constructed too.
+`pillThinks` lists Transcribe, Translate and Rewrite and requires `len(llmThinkLevels) > 1`, so a local model with no levels draws no capsule (`session_overlay_menu_state.go:141-145`). In the end-to-end test, Escape on the open menu leaves the session composing and sends no new request (`session_e2e_pill_think_test.go:94-149`). `chooseThinking` closes the menu and returns without calling `Rethink` when `sameThinking` is true, so the request is not restarted (`session_overlay_menu_state.go:225-231,271-291`). Rewrite and translation answer cards use their own thinking button and menu (`Voxt/docs/behavior.md` §5.27a). The phases are constructed from these behaviours; the example service and the separate local-model example are constructed too.
