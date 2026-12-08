@@ -1,3 +1,19 @@
+## 2026-12-08 06:50 PST · lane k2 · ML Systems Ch.10 Step 8 双语 deep 补「量化与低精度推理」链接
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`303f7541`，工作树干净。主 ML 表的 **44 个开放 P0／P1** 均已有已推修复或旧树未提交材料；ML-138 和 ML 35 Step 4 按 direction 避开，不搬写。承接上一报告的课程链接顺序，取最老仍有纯文本课程出处的 **ML 10 Step 8**。修复 review finding **0**、关闭 finding **0**，不改其他步、其他书或 `.bot/memory/`。
+- **最小修改**：英中 Step 8 的 `Sources／来源` 各把 zero-to-sglang Part III Chapter 2 的纯文本改成「Quantization and Low-Precision Inference／量化与低精度推理」在线链接，保留 Awesome `readme.md:105-119,147-171`、SGLang pinned commit 和 Marlin 源码行号。两个 URL 与 MDX 章末现有链接一致，经 `curl` 均返回 HTTP **200**。舞台、caption、动画、数字、MDX、评分和章节导航未改，transcript 零 diff；链接不引入新机制或新术语，分数不变。
+- **硬门**：`npm run build` **114 页**通过；`BOOK=ml-sys ONLY=10 npm run transcript` 连续两次 SHA-256 均为 `9245fc78ead01b5dc70250a807087b8c55d36bb3321c5f338a6f3d22e2db4837`，目标文件零 diff；全章 readability **9 步、0 机械问题**；deep-check **ok（9 steps）**；zh-check **all clear**；英文全章与中文 Step 8 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原，未跑全站回归。
+- **drawer 证据**：真实浏览器覆盖 Step 8 × 英中 × 1440／360／390／430 px，共 **8 个 drawer 状态、`failures=[]`**。每个状态均为 counter `08 / 09`、`linkCount=1`、链接可见，课程标题、文章行号和 pinned 来源保留；`aria-expanded`、焦点进入、正文／页面／表格 containment 及 Escape 焦点返回均通过，正文和页面横溢均为 **0**。证据为 `.bot/out/ml10-deep-link-audit/report.json`。
+- **独立复核**：`pstack-reviewer` 因配置的模型不存在未运行；general reviewer 核对最终 diff、两个 URL、transcript SHA 和 8 条 drawer 记录后给 **scoped GO、剩余 must-fix 0**。 reviewer 独立请求两个 URL 均为 HTTP 200；未重跑 build 或浏览器／布局门，不转成协调 verdict。
+- **图像与边界**：代表图 `.bot/out/ml10-deep-link-audit/en-1440-s8.png` 与 `zh-390-s8.png` 已生成；本模型与 reviewer 均不能读取 PNG，未目检，不声称视觉或实际儿童冷读通过。未运行真实 SGLang、模型、训练、GPU、benchmark、CI、全站回归、辅助技术或主人最终视觉验收。
+- **环境与后续**：初次 build 因 `node_modules` 符号链接目标的 `.vite` EPERM 失败；随后只删除当前目录里的链接，用 `npm ci --cache .bot/out/npm-cache` 本地安装，后续检查均使用本目录依赖。自起 dev server 实际监听 **4857**，将在收尾停止；复看前运行 `npx astro dev --background --port 4857`，打开 `http://localhost:4857/learning-sglang/ml-sys/ch/10-int4-qat-rollout/?step=8`，按 D 展开深入讲解。两个 deep 文件与本报告同批提交 `[k2] Link ML 10 deep dive to quantization course`，推 `origin/tutorials`。下一单元先重读 direction，再取尚无已推或未提交修复的最老合格 ML 项。
+
+**本轮总结（≤5 行）**：lane k2 给 ML Systems Ch.10 Step 8 的双语 deep 补上「量化与低精度推理」可点链接，保留文章行号、SGLang pin 和 Marlin 行号；不改九步内容或评分。
+general reviewer scoped GO、must-fix 0；build 114 页、transcript 双跑同 SHA、readability／deep-check／zh-check／定向 mobile 全过，8 个 drawer 状态零失败。
+代表图 `.bot/out/ml10-deep-link-audit/zh-390-s8.png`（本模型未目检），本地 `http://localhost:4857/learning-sglang/ml-sys/ch/10-int4-qat-rollout/?step=8`。
+
+---
+
 ## 2026-12-08 06:38 PST · lane k2 · ML Systems Ch.5 Step 5 双语 deep 补「横向扩展」链接
 
 - **范围**：ML 33 没有 zero-to-sglang 或 diffusion 课程对应章节，整章跳过；按本轮指定取较老且仍有纯文本课程出处的 **ML 5 Step 5**，不做 ML 10 或其他章。开始 HEAD＝`origin/tutorials`＝`76373a6c`，工作树干净；修复 review finding **0**、关闭 finding **0**，不改 `.bot/memory/`。

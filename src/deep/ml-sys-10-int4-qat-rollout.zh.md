@@ -336,7 +336,7 @@ Post-training quantization（PTQ，训练后量化）只转换训练好的 check
 
 最后看公开 checkpoint 的张量字节数与八张 H200 的总容量，区分“张量字节能放下”和“完整 rollout 已测得更快”。
 
-来源：<code>Awesome-ML-SYS-Tutorial/<wbr>rlhf/<wbr>slime/<wbr>int4/<wbr>readme.md:105-119,147-171</code>；<code>sgl-project/<wbr>sglang@<wbr>dce8b060<wbr>6c06d3a1<wbr>91a24c7b<wbr>8cbe8e23<wbr>8ab316c9</code> 的 <code>python/<wbr>sglang/<wbr>srt/<wbr>layers/<wbr>moe/<wbr>fused_moe_triton/</code> <code>fused_marlin_moe.py:77-92,140-143</code>、<code>sgl-kernel/<wbr>csrc/<wbr>gemm/<wbr>marlin/</code> <code>dequant.h:161-183</code> 和 <code>sgl-kernel/<wbr>csrc/<wbr>moe/<wbr>marlin_moe_wna16/</code> <code>marlin_template.h:87-108,178-187,</code> <code>1290-1311,1635-1648</code>；zero-to-sglang 第 3 部分第 2 章。
+来源：<code>Awesome-ML-SYS-Tutorial/<wbr>rlhf/<wbr>slime/<wbr>int4/<wbr>readme.md:105-119,147-171</code>；<code>sgl-project/<wbr>sglang@<wbr>dce8b060<wbr>6c06d3a1<wbr>91a24c7b<wbr>8cbe8e23<wbr>8ab316c9</code> 的 <code>python/<wbr>sglang/<wbr>srt/<wbr>layers/<wbr>moe/<wbr>fused_moe_triton/</code> <code>fused_marlin_moe.py:77-92,140-143</code>、<code>sgl-kernel/<wbr>csrc/<wbr>gemm/<wbr>marlin/</code> <code>dequant.h:161-183</code> 和 <code>sgl-kernel/<wbr>csrc/<wbr>moe/<wbr>marlin_moe_wna16/</code> <code>marlin_template.h:87-108,178-187,</code> <code>1290-1311,1635-1648</code>；[zero-to-sglang 第 3 部分第 2 章：量化与低精度推理](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC2%E7%AB%A0_%E9%87%8F%E5%8C%96%E4%B8%8E%E4%BD%8E%E7%B2%BE%E5%BA%A6%E6%8E%A8%E7%90%86.html)。
 
 ## 第 9 步 · 八张卡的总容量装得下 checkpoint 张量字节
 
