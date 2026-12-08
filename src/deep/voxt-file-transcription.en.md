@@ -33,9 +33,14 @@ $$ B = T \times f_s \times b $$
 | Quantity | Arithmetic | Result |
 |---|---|---|
 | one hour of decoded sound | $3{,}600 \times 16{,}000 \times 2$ | 115,200,000 B = 115.2 MB |
-| phone photos it would fill (4 MB each) | $115.2 \div 4$ | 28.8 ≈ 29 photos |
 
 Step 2 repeats this arithmetic on a constructed eight-second file and adds the 44-byte WAV header.
+
+### Worked numbers behind the stage · not drawn
+
+| Quantity | Value | Arithmetic |
+|---|---|---|
+| phone photos at 4 MB each | 28.8 ≈ 29 | $115.2 \div 4$; the 4 MB per photo is Step 2's comparison, not drawn on this slide |
 
 ### The two routes in code
 
