@@ -36,8 +36,8 @@
     caption: 'One check goes from checking to a newer version with Download. A separate up-to-date check shows no update, and a failed recheck keeps the Update button.',
     captionZh: '一次检查从「正在检查」走到「有新版本」并带下载。有的检查显示「已是最新」，失败的重查仍留更新按钮。',
   }, {
-    caption: 'Among the update reminders, only the old notice card closes. Three paths erase a saved version: a successful check, a stale restart, or that card.',
-    captionZh: '更新提醒里，只有旧的通知卡能关掉。存下的版本有三条清掉的路：成功检查、过时重启、关旧卡。',
+    caption: 'Among the update reminders, only the old notice card closes. A successful check, a stale restart, or a matching card erases a saved version.',
+    captionZh: '更新提醒里，只有旧的通知卡能关掉。成功检查、过时重启、关掉对得上的旧卡，都会清掉存档。',
   }];
 
   const ariaLabels = [{
@@ -395,7 +395,6 @@
             <rect x="12" y="318" width="276" height="150" rx="9" fill="var(--bg)" stroke="var(--line)" />
             <text x="24" y="340" class="boxtitle">{t('IN THE BACKGROUND', '在后台')}</text>
             <text x="24" y="368" class="detail" fill="var(--muted)">{t('no update to show', '没有更新可显示')}</text>
-            <text x="24" y="394" class="detail" fill="var(--muted)">{t('a failed check only logs', '检查失败只写日志')}</text>
           {/if}
 
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Download opens the dmg, or the release page', '下载打开 dmg，没有就打开发布页')}</text>
@@ -437,7 +436,6 @@
             <rect x="390" y="84" width="304" height="180" rx="9" fill="var(--bg)" stroke="var(--line)" />
             <text x="406" y="108" class="boxtitle">{t('IN THE BACKGROUND', '在后台')}</text>
             <text x="406" y="140" class="detail" fill="var(--muted)">{t('no update to show', '没有更新可显示')}</text>
-            <text x="406" y="166" class="detail" fill="var(--muted)">{t('a failed check only writes a log', '检查失败只写一行日志')}</text>
           {/if}
 
           <rect x="390" y="284" width="304" height="100" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />

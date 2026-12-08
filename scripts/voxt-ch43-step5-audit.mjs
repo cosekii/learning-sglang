@@ -32,6 +32,8 @@ const SNAP = `(() => {
 // recheck may keep an already-saved update; a first check starts with none.
 const coherent = (s) => {
   const hasUpdate = /Update 2\.0\.4/.test(s.text);
+  const hasFailLog = /failed check only|检查失败只写/.test(s.text);
+  if (s.dialog !== 'error' && hasFailLog) return false;
   if (s.background !== (s.saved === 'none' ? 'none' : 'update-available')) return false;
   if (s.dialog === 'current') return s.saved === 'none' && !hasUpdate;
   if (s.dialog === 'newer') return hasUpdate;
@@ -78,6 +80,7 @@ for (const lang of ['en', 'zh']) {
         if (snap.saved !== SAVED[phase]) report.failures.push({ lang, view, entry, phase, issue: `saved ${snap.saved} want ${SAVED[phase]}` });
         if (!coherent(snap)) report.failures.push({ lang, view, entry, phase, issue: `incoherent: ${JSON.stringify({ dialog: snap.dialog, saved: snap.saved, background: snap.background, text: snap.text.slice(0, 120) })}` });
         if (phase === 2 && !/up to date|已是最新/.test(snap.text)) report.failures.push({ lang, view, entry, phase, issue: 'up-to-date text missing' });
+        if ((phase === 0 || phase === 2) && /failed check only|检查失败只写/.test(snap.text)) report.failures.push({ lang, view, entry, phase, issue: 'non-failure phase shows a failed-check line' });
         if (phase === 3 && !/Couldn't check|没能检查更新/.test(snap.text)) report.failures.push({ lang, view, entry, phase, issue: 'failed text missing' });
         if (snap.overflow > 1) report.failures.push({ lang, view, entry, phase, issue: `page overflow ${snap.overflow}` });
         report.states.push({ lang, view, entry, phase, dialog: snap.dialog, saved: snap.saved, background: snap.background });

@@ -12331,3 +12331,27 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **非空硬门（显式临时 ready:true 程序，跑完改回 false）**：build **116 页**；transcript 6 步、双跑同 SHA `70205862eef777091659b83cdda2803a42d0055527adacc7ae4633a25ebed4ec`、zero-diff；mobile 360／390／430 无断裂；readability 6/6 步 0 问题；deep-check `ok voxt update-checks (6 steps)`；zh-check `ok update-checks (6 steps)` + `all clear`；step5 审计 33/33；矩阵 288/288。
 - **Finding**：修复 **0**、关闭 **0**、新增 **0**。未改 `.bot/memory`；未重复返工 Ch.35～42。
 - **提交**：本次提交含 component、双语 deep、MDX、transcript、两个审计脚本与本报告；前序 `173faa9c`、`b8bb152b`、`95b784c8` 在 `origin/tutorials`。
+
+---
+
+## lane d · 2026-12-08 10:20 · 修第三轮 1–5：非失败相不再写失败、步 6 caption 匹配条件、机制 census、drawer 全宽矩阵、逐步冷读评分
+
+- **Fix 1（步 5 非失败相写失败）**：删掉无存档背景卡里的 `a failed check only writes a log`／`检查失败只写日志` 两行（phase 0 checking、phase 2 up to date 不再出现失败句子）；`coherent()` 增加「非 error 相不得含失败日志」，step5 审计显式断言 phase 0／2 无该文字、phase 3 有失败标题。**33 checks、failures=[]**。
+- **Fix 2（步 6 caption 匹配条件）**：英文改 `A successful check, a stale restart, or a matching card erases a saved version.`，中文改「成功检查、过时重启、关掉对得上的旧卡，都会清掉存档。」与 stage／deep／MDX 的「只在版本对得上时清」一致。
+- **Fix 3（机制动画门 + census）**：重写 `scripts/voxt-ch43-matrix.mjs`，每步锁定同一个对象，采早期相与末相的 presence／text／fill／box 并存档，断言该对象本步应有的转变（步 1 收尾条出现、步 2 winner 行出现、步 3 patch 行 `·`→`✓`、步 4 ETag 卡出现、步 5 已存 `Update 2.0.4` 出现、步 6 offline 卡出现），不再用整段文字差当机制证据。**144 checks、48 sessions、failures=[]**；census **M=6（步 1–6 各 8/8 配置通过）、S=0、F=0、X=0**。早期/末相对象状态保存在 `.bot/out/voxt-ch43-matrix/report.json`。此前报告的 288/288 作废。
+- **Fix 4（drawer 全宽矩阵）**：新增 `scripts/voxt-ch43-drawer-audit.mjs`：英中 × 1440／430／390／360 × 6 步，逐步断言 `aria-expanded`、`dialog.matches(':modal')`（背景 inert）、焦点进入、Tab 8 次仍留在面板、Escape 关闭且焦点回到 Deep dive 按钮、打开时可见 SVG 最小字号（桌面 ≥10 CSS px）、桌面 caption ≤3 行、document 与 `.deep-body` 横溢 ≤1 px、`.katex-display/.katex/table` 左右都在 `.deep-body` 内。**384 checks、48 states、failures=[]**，证据 `.bot/out/voxt-ch43-drawer/report.json`。
+- **Fix 5（逐步冷读评分，文本层）**：按 transcript 逐步做文本冷读（不是视觉评分）。R1 只写一句十一二岁孩子的话；R2–R5 按 EVAL 第 0 节打分；R6、EVAL #4/#5 与真正的儿童冷读仍 **unrun**。逐 step 记分与洞：
+
+| step | R1（孩子复述） | R2 | R3 | R4 | R5 | 洞 |
+|---|---|---|---|---|---|---|
+| 1 | 这个 app 不会自己升级，只会去网上看一眼，告诉你有新版本，要你自己下载。 | 2 | 1 | 2 | 2 | `dmg` 本步没解释，靠第 37 章 |
+| 2 | 它去 GitHub 看一张版本清单，跳过草稿和（Beta 关时的）beta，留下号码最大的。 | 1 | 1 | 2 | 2 | `tag`／`release` 没解释；本步同时引入草稿、beta、tag 三类新词 |
+| 3 | 版本号是三个数字，从左往右比；带 beta 的比同号正式版旧。 | 2 | 1 | 2 | 2 | 英文 `major/minor/patch` 没解释（中文有「大号中号小号」） |
+| 4 | 它启动一分钟后先来一下，之后每小时问一次「到一天了吗」，不到就不真看。 | 2 | 1 | 2 | 2 | `tick` 没解释成「计时器的一下」；304/ETag 只半解释 |
+| 5 | 点检查会从「正在检查」到「有新版本」给下载；已是最新就没有更新；重查失败时之前存下的更新按钮还在。 | 1 | 1 | 2 | 1 | 「saved available version／saved state」是行话；8,000 字符上限没有可感的比较；一次讲三种检查 |
+| 6 | 只有那张旧通知卡能关；存下的版本要在成功检查、重启、或关掉对得上的旧卡时才清。 | 1 | 1 | 2 | 1 | stage 出现代码名 `keepReleaseCard`／`Prefs`／`Dismissed`；`legacy` 没解释；三条清掉路径加匹配条件偏密 |
+
+  文本层结论：R2/R3/R5 有真实洞，不能算「小学生都能看懂」通过；R1 的复述句能写出，但 R3 的术语解释不足。视觉 R6、EVAL #4/#5 与真正儿童冷读仍缺，**本单元不算完成，`ready:false` 保持**，需有图像能力或人来做视觉与儿童冷读。
+- **非空硬门（临时 `ready:true` 后复原；SHA 来自最终内容双跑）**：build **116 页**；transcript 6 步、双跑同 SHA `71e6c7ff7118f98bf2b66cc9e20d393e289d7d64579ff14fc7dd6f56efcaf0f6`、zero-diff；mobile 360／390／430 无断裂；readability 6/6 步 0 问题；deep-check ok；zh-check all clear；step5 审计 33/33；机制矩阵 144/144（M6/S0/F0/X0）；drawer 384/384。
+- **Finding**：修复 0、关闭 0、新增 0。未改 `.bot/memory`；未返工 Ch.35～42。
+- **提交**：本次提交含 component、双语 deep、MDX、transcript、三个审计脚本与本报告。
