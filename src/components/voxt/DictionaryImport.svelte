@@ -156,7 +156,7 @@
           <rect x="24" y="80" width="220" height="250" rx="9" fill="var(--bg)" stroke="var(--accent)" />
           <text x="40" y="104" class="boxtitle">{t('YOUR FILE', '你的文件')}</text>
           <text x="40" y="132" class="mono strong">terms.csv</text>
-          <text x="40" y="164" class="detail">{VOXT_DICT_IMPORT_KNOWN_TERM} · {VOXT_DICT_IMPORT_KNOWN_ALIAS}</text>
+          <text x="40" y="164" class="detail">{VOXT_DICT_IMPORT_KNOWN_TERM} · {VOXT_DICT_IMPORT_ALIAS}</text>
           <text x="40" y="188" class="detail">{VOXT_DICT_IMPORT_NEW_TERM} · {VOXT_DICT_IMPORT_NEW_ALIAS}</text>
           <text x="40" y="212" class="detail">{VOXT_DICT_IMPORT_UNCHANGED_TERM}</text>
           <text x="40" y="246" class="detail" fill="var(--muted)">{t('names and terms you keep', '你攒下的名字和术语')}</text>
@@ -198,14 +198,14 @@
           <text x="24" y="86" class="boxtitle">{t('CSV · ANY OTHER ENDING', 'CSV · 其他后缀')}</text>
           {#if phase >= 0}
             <text x="24" y="110" class="mono">term, aliases, note, enabled</text>
-            <text x="24" y="132" class="detail">{VOXT_DICT_IMPORT_KNOWN_TERM}, {VOXT_DICT_IMPORT_KNOWN_ALIAS}, {VOXT_DICT_IMPORT_NOTE}, true</text>
+            <text x="24" y="132" class="detail">{VOXT_DICT_IMPORT_KNOWN_TERM}, {VOXT_DICT_IMPORT_ALIAS}, {VOXT_DICT_IMPORT_NOTE}, true</text>
             <text x="24" y="154" class="detail" fill="var(--muted)">{t('header names them, or their order', '表头点名，或按这个顺序')}</text>
           {/if}
 
           <rect x="12" y="186" width="276" height="112" rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="208" class="boxtitle">{t('TEXT · .txt', '文本 · .txt')}</text>
           {#if phase >= 1}
-            <text x="24" y="232" class="mono">{VOXT_DICT_IMPORT_KNOWN_TERM} = {VOXT_DICT_IMPORT_KNOWN_ALIAS}</text>
+            <text x="24" y="232" class="mono">{VOXT_DICT_IMPORT_KNOWN_TERM} = {VOXT_DICT_IMPORT_ALIAS}</text>
             <text x="24" y="254" class="mono">{VOXT_DICT_IMPORT_NEW_TERM}</text>
             <text x="24" y="276" class="detail" fill="var(--muted)">{t('# starts a comment', '# 开头是注释')}</text>
           {/if}
@@ -229,7 +229,7 @@
           <text x="40" y="104" class="boxtitle">{t('CSV · ANY OTHER ENDING', 'CSV · 其他后缀')}</text>
           {#if phase >= 0}
             <text x="40" y="134" class="mono">term, aliases, note, enabled</text>
-            <text x="40" y="160" class="detail">{VOXT_DICT_IMPORT_KNOWN_TERM}, {VOXT_DICT_IMPORT_KNOWN_ALIAS},</text>
+            <text x="40" y="160" class="detail">{VOXT_DICT_IMPORT_KNOWN_TERM}, {VOXT_DICT_IMPORT_ALIAS},</text>
             <text x="40" y="180" class="detail">{VOXT_DICT_IMPORT_NOTE}, true</text>
             <text x="40" y="212" class="detail" fill="var(--muted)">{t('a header names them,', '表头点名，')}</text>
             <text x="40" y="232" class="detail" fill="var(--muted)">{t('or columns in that order', '或按这个顺序')}</text>
@@ -241,7 +241,7 @@
           <rect x="254" y="80" width="212" height="300" rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
           <text x="270" y="104" class="boxtitle">{t('TEXT · .txt', '文本 · .txt')}</text>
           {#if phase >= 1}
-            <text x="270" y="134" class="mono">{VOXT_DICT_IMPORT_KNOWN_TERM} = {VOXT_DICT_IMPORT_KNOWN_ALIAS}</text>
+            <text x="270" y="134" class="mono">{VOXT_DICT_IMPORT_KNOWN_TERM} = {VOXT_DICT_IMPORT_ALIAS}</text>
             <text x="270" y="160" class="mono">{VOXT_DICT_IMPORT_NEW_TERM} = {VOXT_DICT_IMPORT_NEW_ALIAS}</text>
             <text x="270" y="186" class="mono">{VOXT_DICT_IMPORT_UNCHANGED_TERM}</text>
             <text x="270" y="218" class="detail" fill="var(--muted)">{t('one term per line', '一行一个词')}</text>
@@ -275,7 +275,7 @@
         {#if phone}
           <rect x="12" y="64" width="276" height="196" rx="9" fill="var(--bg)" stroke="var(--accent)" />
           <text x="24" y="86" class="boxtitle">{t('YOUR FILE', '你的文件')}</text>
-          <text x="24" y="112" class="detail">{VOXT_DICT_IMPORT_KNOWN_TERM} = {VOXT_DICT_IMPORT_KNOWN_ALIAS}</text>
+          <text x="24" y="112" class="detail">{VOXT_DICT_IMPORT_KNOWN_TERM} = {VOXT_DICT_IMPORT_ALIAS}</text>
           <text x="24" y="132" class="detail" fill="var(--muted)">{t('note: ', '备注：')}{VOXT_DICT_IMPORT_NOTE}</text>
           <text x="24" y="158" class="detail">{VOXT_DICT_IMPORT_NEW_TERM} = {VOXT_DICT_IMPORT_NEW_ALIAS}</text>
           <text x="24" y="184" class="detail" fill="var(--muted)">{VOXT_DICT_IMPORT_UNCHANGED_TERM}</text>
@@ -297,7 +297,7 @@
         {:else}
           <rect x="24" y="80" width="300" height="310" rx="9" fill="var(--bg)" stroke="var(--accent)" />
           <text x="40" y="104" class="boxtitle">{t('YOUR FILE', '你的文件')}</text>
-          <text x="40" y="134" class="detail">{VOXT_DICT_IMPORT_KNOWN_TERM} = {VOXT_DICT_IMPORT_KNOWN_ALIAS}</text>
+          <text x="40" y="134" class="detail">{VOXT_DICT_IMPORT_KNOWN_TERM} = {VOXT_DICT_IMPORT_ALIAS}</text>
           <text x="40" y="154" class="detail" fill="var(--muted)">{t('note: ', '备注：')}{VOXT_DICT_IMPORT_NOTE}</text>
           <text x="40" y="184" class="detail">{VOXT_DICT_IMPORT_NEW_TERM} = {VOXT_DICT_IMPORT_NEW_ALIAS}</text>
           <text x="40" y="214" class="detail">{VOXT_DICT_IMPORT_UNCHANGED_TERM}</text>
