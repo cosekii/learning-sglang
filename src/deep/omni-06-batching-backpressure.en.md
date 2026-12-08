@@ -54,36 +54,45 @@ Step 2 switches to autoregressive generation. A request stays in the running bat
 
 ## Step 2 · A running batch keeps requests across rounds
 
-> **In one sentence:** A and B stay together while unfinished; after A finishes, C can take its row when both request capacity and token memory permit.
+> **In one sentence:** Round 1 adds one token to A and B and finishes A; C then passes the row and token checks, runs its own first pass, and joins B for the next decode.
 
 ### What the picture shows
 
-- This example sets `max_running_requests` to two so that a refill is visible. In round 1, `running_batch` contains A and B while `waiting_queue` contains C.
-- A and B each produce another token. Unfinished requests continue into later rounds. The example finishes A after round 1 and keeps B unfinished.
-- Round 2 retains B and moves C from the waiting queue into A's row. The two blue requests advance together again.
-- The animation finishes A first, then moves C into the freed row, then advances B and C together. The grey A card is the finished object, outside the next running batch.
-- Blue marks a running row, orange a waiting request and grey a finished request. C changes from orange to blue because its scheduling set changes.
-- The bottom label separates responsibilities. `generation_batch_policy.py` builds and validates configuration; `OmniScheduler` owns the queues and scheduling loop.
+- A running row is one unfinished request's place across rounds. This teaching example has two rows and a 14-token budget. One ordinary decode round adds one token to each row that it processes.
+- Initially A holds row 0 with five tokens and B holds row 1 with seven. C has three prompt tokens and waits. There is no free row, and the teaching token sum is $12+3=15>14$.
+- Round 1 changes A from five to six tokens and B from seven to eight. A finishes and releases row 0; B stays in row 1. C now has a free row, and $8+3=11\leq14$ leaves token room.
+- C's first pass is prefill: it reads C's three prompt tokens and produces C's first new token, so C changes from three to four. B waits at eight during this separate pass. C takes row 0 while B keeps row 1.
+- Round 2 decodes B and C together. B changes from eight to nine and C from four to five, ending at $9+5=14\leq14$.
+- Blue marks a running row, orange a waiting request and grey a finished request. The bottom lines preserve the row identities and token arithmetic at each phase. Phones show one changing panel at a time; the final panel preserves the round-1 outputs, C's first pass, the reused row and all three token totals with shorter labels.
 
 ### Work through the numbers
 
-Let the request-row cap be $R=2$. Round 1 has $U_1=2$ running requests, leaving:
+Let the request-row cap be $R=2$. Round 1 starts with $U_1=2$ running requests:
 
 $$F_1=R-U_1=2-2=0$$
 
-After A finishes and before C joins, the running count is $U_2=1$:
+After A finishes and before C joins, $U_2=1$:
 
 $$F_2=R-U_2=2-1=1$$
 
+For the teaching token check, let $T=14$ be the budget, $E$ the stored tokens still in the running batch, and $I=3$ C's incoming prompt tokens. The example requires $E+I\leq T$:
+
+$$\text{initially: }E+I=(5+7)+3=15>14\Rightarrow C\text{ waits}$$
+
+$$\text{after A finishes: }E+I=8+3=11\leq14\Rightarrow C\text{ may start}$$
+
+C's prefill produces one token, giving $8+4=12$. The next decode adds one token to each row, giving $9+5=14$.
+
 | Symbol | Meaning | Source |
 |---|---|---|
-| $R$ | Request-row cap of the running batch | Two constructed teaching rows |
-| $U_1$ | Running requests in round 1 | Requests A and B |
-| $F_1$ | Free rows available to C in round 1 | Two minus two, giving zero |
-| $U_2$ | Running requests after A finishes | Only B remains |
-| $F_2$ | Free rows after A finishes | Two minus one, giving one |
+| $R$ | Request-row cap | Two constructed teaching rows |
+| $U_1,U_2$ | Running requests before and after A finishes | Two, then one |
+| $F_1,F_2$ | Free rows before and after A finishes | $R-U$, giving zero, then one |
+| $T$ | Teaching token budget | Constructed value 14 |
+| $E$ | Stored prompt-plus-output tokens still in the running batch | Initially 12; after A finishes, B's 8 |
+| $I$ | Incoming request's prompt tokens in this simplified check | C's constructed three tokens |
 
-$F_2=1$ removes only the request-row obstacle. Admission also checks token/KV capacity and other scheduling conditions. The figure therefore says that C joins if memory allows; a free row alone is insufficient.
+These token counts are a teaching abstraction, not the implementation's complete admission formula. The pinned ordinary paged path accounts for allocated KV through remaining capacity, reserves estimated future decode tokens and overhead, and uses a strict `<` comparison. The slide's `existing + incoming ≤ token budget` is deliberately limited to this constructed example.
 
 ### How this differs from one-shot collection
 
@@ -91,7 +100,13 @@ Step 1's `SimpleScheduler` invokes `batch_fn` once for a collection and returns 
 
 This pattern is continuous batching: unfinished requests remain in the running set, completed requests release rows, and waiting requests refill them. Continuous describes the scheduling set across rounds. It does not promise a busy GPU at every instant or one GPU kernel per request.
 
-### The policy helper does not run the queue
+### Why C gets a separate first pass
+
+The scheduler selects C's prefill while B's existing decode batch waits. After C's prefill returns, its row joins the running batch; the next selection can then decode B and C together. The animation shows those three states instead of making C appear from nowhere inside a joint decode.
+
+The one-token statements cover ordinary, non-speculative decode rows in this example. A chunked prefill can produce no token in an intermediate pass, speculative decoding can commit several tokens, and a row not selected for a pass produces none.
+
+### Configuration helpers · not drawn on the stage
 
 `build_generation_batch_overrides()` normalizes `max_running_requests`. Unless explicitly overridden, `cuda_graph_max_bs` and `torch_compile_max_bs` inherit it, and the helper constructs the CUDA Graph batch ladder. `validate_generation_batch_policy()` checks positive limits and whether graph and model-buffer capacities cover the running cap.
 
@@ -99,14 +114,17 @@ These helpers create and validate `ServerArgs`. They contain no `waiting_queue.a
 
 ### Boundaries and sources
 
-This step covers normal completion and refill. It omits priority, preemption, session row reuse, chunked prefill and optional prefill coalescing. The current `OmniScheduler` has configurable prefill waiting windows, so this figure does not claim that AR never waits deliberately.
+This step covers normal completion, C's prefill and refill. It omits priority, preemption, session row reuse, chunked prefill and optional prefill coalescing. The current `OmniScheduler` has configurable prefill waiting windows, so this figure does not claim that AR never waits deliberately.
 
 - <code>sglang_omni/scheduling/<wbr>omni_scheduler.py:566-617</code>: read the running cap from the model runner and initialize `waiting_queue` and `running_batch`.
 - <code>sglang_omni/scheduling/<wbr>omni_scheduler.py:2764-2805</code>: test whether the running batch admits prefill and whether requests remain allocatable.
 - <code>sglang_omni/scheduling/<wbr>generation_batch_policy.py:229-290</code>: construct running, CUDA Graph and torch.compile batch settings; `363-461`: validate those limits.
 - <code>sglang_omni/models/minicpm_o/<wbr>stages.py:251-307</code>: MiniCPM-o talker's default running cap of 32 and policy validation.
+- `python/sglang/srt/managers/scheduler.py:3934-4003`: merge the previous extend batch and choose prefill before the existing decode batch.
+- `python/sglang/srt/managers/scheduler_components/batch_result_processor.py:1029-1049,1111-1131`: one output token per processed ordinary, non-speculative decode row.
+- `python/sglang/srt/managers/schedule_policy.py:673-680,733-737,1404-1439` and `python/sglang/srt/mem_cache/prefill_budget.py:91-130`: remaining capacity, future reservations, overhead and the strict token comparison.
 
-Line numbers refer to <code>origin/main@<wbr>21a6d229c3d2075da5e97848f94e0d2ac8a2781a</code>.
+Omni line numbers refer to <code>origin/main@<wbr>21a6d229c3d2075da5e97848f94e0d2ac8a2781a</code>. SGLang line numbers refer to its pinned `sglang==0.5.23` source at `297e54fd105e974cdf401e5b4d20253a22c16f90`.
 
 ### Next
 

@@ -18,6 +18,12 @@
     AR_ROUND_ONE_WAITING_IDS,
     AR_ROUND_TWO_RUNNING_IDS,
     AR_ROUND_ONE_WAITING_COUNT,
+    AR_TOKEN_EXAMPLE,
+    AR_START_EXISTING_TOKENS,
+    AR_START_WITH_C_TOKENS,
+    AR_AFTER_A_WITH_C_TOKENS,
+    AR_AFTER_PREFILL_TOTAL_TOKENS,
+    AR_SECOND_DECODE_TOTAL_TOKENS,
     REFERENCE_ENCODER_DEFAULT_MAX_BATCH,
     REFERENCE_ENCODER_DEFAULT_WAIT_MS,
     REFERENCE_ENCODER_TEACHING_MAX_BATCH,
@@ -82,8 +88,8 @@
     caption: 'A and B are already queued, but C arrives later. A five-ms collection budget delays A and B by five ms.',
     captionZh: 'A、B 已在队列，C 还没到。若为凑批等 5 ms，A、B 就晚 5 ms 开始计算。',
   }, {
-    caption: 'A stays in the running batch until it finishes. C takes that row only after A finishes.',
-    captionZh: 'A 没结束，下一轮仍留在 running batch。A 结束后，C 才补进空出的这一行。',
+    caption: 'A and B each add one token; A finishes. C passes both budget checks, then B and C add one token.',
+    captionZh: 'A、B 各加一个 token，A 结束。C 通过两项检查，随后 B、C 各加一个 token。',
   }, {
     caption: `Shipped cap ${REFERENCE_ENCODER_DEFAULT_MAX_BATCH} makes ${REFERENCE_ENCODER_DEFAULT_CALL_COUNT} calls; teaching cap ${REFERENCE_ENCODER_TEACHING_MAX_BATCH} makes one. Both return three results, and D arrives too late for either path.`,
     captionZh: `出厂上限 ${REFERENCE_ENCODER_DEFAULT_MAX_BATCH} 调 ${REFERENCE_ENCODER_DEFAULT_CALL_COUNT} 次，教学上限 ${REFERENCE_ENCODER_TEACHING_MAX_BATCH} 调一次。三条结果都返回；D 两条路都没赶上。`,
@@ -137,15 +143,34 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 4 ? 320 : step === 2 ? 250 : step === 6 ? 250 : step === 7 ? 260 : step === 5 ? 700 : 680) : step === 7 ? 400 : step === 2 ? 460 : step >= 4 ? 500 : step > 0 ? 450 : 410);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 4 ? 320 : step === 1 ? 304 : step === 2 ? 250 : step === 6 ? 250 : step === 7 ? 260 : step === 5 ? 700 : 680) : step === 7 ? 400 : step === 2 ? 460 : step >= 4 ? 500 : step > 0 ? 450 : 410);
   const panels = $derived([
     { x: phone ? 15 : 20, y: phone ? 82 : 86, wait: 0 },
     { x: phone ? 15 : 375, y: phone ? 330 : 86, wait: BATCH_WAIT_ACTIVE_MS },
   ]);
   const arPanels = $derived([
-    { x: phone ? 15 : 20, y: phone ? 82 : 86, title: t('ROUND 1 · A and B unfinished', '第 1 轮 · A、B 未完成'), running: AR_ROUND_ONE_RUNNING_IDS, waiting: AR_ROUND_ONE_WAITING_IDS },
-    { x: phone ? 15 : 375, y: phone ? 340 : 86, title: t('ROUND 2 · A finished', '第 2 轮 · A 已结束'), running: AR_ROUND_TWO_RUNNING_IDS, waiting: [] },
+    { x: phone ? 15 : 20, y: phone ? 76 : 86, title: t('ROUND 1 DECODE · A and B unfinished', '第 1 轮 decode · A、B 未完成'), running: AR_ROUND_ONE_RUNNING_IDS, waiting: AR_ROUND_ONE_WAITING_IDS },
+    { x: phone ? 15 : 375, y: phone ? 76 : 86, title: t('ROUND 2 DECODE · B and C advance', '第 2 轮 decode · B、C 前进'), running: AR_ROUND_TWO_RUNNING_IDS, waiting: [] },
   ]);
+  const arTokenText = (id: string, round: number) => {
+    const value = AR_TOKEN_EXAMPLE;
+    if (round === 0 && id === 'A') return phase >= 1 ? `${value.start.A} → ${value.roundOne.A} tokens` : `${value.start.A} tokens`;
+    if (round === 0) return phase >= 1 ? `${value.start.B} → ${value.roundOne.B} tokens` : `${value.start.B} tokens`;
+    if (id === 'C') return phase >= 3 ? `${value.prefill.C} → ${value.roundTwo.C} tokens` : `${value.start.C} → ${value.prefill.C} tokens`;
+    return phase >= 3 ? `${value.roundOne.B} → ${value.roundTwo.B} tokens` : `${value.roundOne.B} tokens`;
+  };
+  const arAdmissionLine = $derived(phase === 0
+    ? (phone ? t(`0 rows · ${AR_START_EXISTING_TOKENS} + ${AR_TOKEN_EXAMPLE.start.C} = ${AR_START_WITH_C_TOKENS} > ${AR_TOKEN_EXAMPLE.budget} tokens`, `0 空行 · ${AR_START_EXISTING_TOKENS} + ${AR_TOKEN_EXAMPLE.start.C} = ${AR_START_WITH_C_TOKENS} > ${AR_TOKEN_EXAMPLE.budget} token`) : t(`C waits: 0 free rows; ${AR_START_EXISTING_TOKENS} existing + ${AR_TOKEN_EXAMPLE.start.C} incoming = ${AR_START_WITH_C_TOKENS} > ${AR_TOKEN_EXAMPLE.budget} token budget`, `C 等待：0 空行；已有 ${AR_START_EXISTING_TOKENS} + 新来 ${AR_TOKEN_EXAMPLE.start.C} = ${AR_START_WITH_C_TOKENS} > ${AR_TOKEN_EXAMPLE.budget} token 预算`))
+    : phase === 1
+      ? (phone ? t(`1 row free · ${AR_TOKEN_EXAMPLE.roundOne.B} + ${AR_TOKEN_EXAMPLE.start.C} = ${AR_AFTER_A_WITH_C_TOKENS} ≤ ${AR_TOKEN_EXAMPLE.budget}`, `1 空行 · ${AR_TOKEN_EXAMPLE.roundOne.B} + ${AR_TOKEN_EXAMPLE.start.C} = ${AR_AFTER_A_WITH_C_TOKENS} ≤ ${AR_TOKEN_EXAMPLE.budget}`) : t(`C can start: 1 free row; ${AR_TOKEN_EXAMPLE.roundOne.B} existing + ${AR_TOKEN_EXAMPLE.start.C} incoming = ${AR_AFTER_A_WITH_C_TOKENS} ≤ ${AR_TOKEN_EXAMPLE.budget} token budget`, `C 可开始：1 空行；已有 ${AR_TOKEN_EXAMPLE.roundOne.B} + 新来 ${AR_TOKEN_EXAMPLE.start.C} = ${AR_AFTER_A_WITH_C_TOKENS} ≤ ${AR_TOKEN_EXAMPLE.budget} token 预算`))
+      : phase === 2
+        ? (phone ? t(`first pass · ${AR_TOKEN_EXAMPLE.prefill.B} + ${AR_TOKEN_EXAMPLE.prefill.C} = ${AR_AFTER_PREFILL_TOTAL_TOKENS} ≤ ${AR_TOKEN_EXAMPLE.budget}`, `首次计算 · ${AR_TOKEN_EXAMPLE.prefill.B} + ${AR_TOKEN_EXAMPLE.prefill.C} = ${AR_AFTER_PREFILL_TOTAL_TOKENS} ≤ ${AR_TOKEN_EXAMPLE.budget}`) : t(`C's first pass: B ${AR_TOKEN_EXAMPLE.prefill.B} + C ${AR_TOKEN_EXAMPLE.prefill.C} = ${AR_AFTER_PREFILL_TOTAL_TOKENS} ≤ ${AR_TOKEN_EXAMPLE.budget} token budget`, `C 首次计算：B ${AR_TOKEN_EXAMPLE.prefill.B} + C ${AR_TOKEN_EXAMPLE.prefill.C} = ${AR_AFTER_PREFILL_TOTAL_TOKENS} ≤ ${AR_TOKEN_EXAMPLE.budget} token 预算`))
+        : (phone ? t('Teaching ≤ · real admission < · KV/future/overhead', '教学 ≤ · 实际准入 < · KV／未来／开销') : t(`${AR_START_EXISTING_TOKENS} + ${AR_TOKEN_EXAMPLE.start.C} = ${AR_START_WITH_C_TOKENS} > ${AR_TOKEN_EXAMPLE.budget} → ${AR_TOKEN_EXAMPLE.roundOne.B} + ${AR_TOKEN_EXAMPLE.start.C} = ${AR_AFTER_A_WITH_C_TOKENS} ≤ ${AR_TOKEN_EXAMPLE.budget} → ${AR_TOKEN_EXAMPLE.roundTwo.B} + ${AR_TOKEN_EXAMPLE.roundTwo.C} = ${AR_SECOND_DECODE_TOTAL_TOKENS} ≤ ${AR_TOKEN_EXAMPLE.budget} token budget`, `${AR_START_EXISTING_TOKENS} + ${AR_TOKEN_EXAMPLE.start.C} = ${AR_START_WITH_C_TOKENS} > ${AR_TOKEN_EXAMPLE.budget} → ${AR_TOKEN_EXAMPLE.roundOne.B} + ${AR_TOKEN_EXAMPLE.start.C} = ${AR_AFTER_A_WITH_C_TOKENS} ≤ ${AR_TOKEN_EXAMPLE.budget} → ${AR_TOKEN_EXAMPLE.roundTwo.B} + ${AR_TOKEN_EXAMPLE.roundTwo.C} = ${AR_SECOND_DECODE_TOTAL_TOKENS} ≤ ${AR_TOKEN_EXAMPLE.budget} token 预算`)));
+  const arRowLine = $derived(phase === 0
+    ? t('A row 0 · B row 1 · C waits', 'A 在 row 0 · B 在 row 1 · C 等待')
+    : phase === 1
+      ? t('A finishes → row 0 frees · B keeps row 1', 'A 结束 → row 0 空出 · B 留在 row 1')
+      : t('C takes row 0 · B keeps row 1', 'C 补进 row 0 · B 留在 row 1'));
   const encoderPanels = $derived([
     { x: phone ? 15 : 20, y: 92, kind: 'default', title: t(`SHIPPED · cap ${REFERENCE_ENCODER_DEFAULT_MAX_BATCH} · encode_one`, `出厂 · 上限 ${REFERENCE_ENCODER_DEFAULT_MAX_BATCH} · encode_one`) },
     { x: phone ? 15 : 375, y: 92, kind: 'teaching', title: t(`TEACHING · cap ${REFERENCE_ENCODER_TEACHING_MAX_BATCH} + hook`, `教学 · 上限 ${REFERENCE_ENCODER_TEACHING_MAX_BATCH} + hook`) },
@@ -274,21 +299,39 @@
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('5 ms is a teaching comparison, not a recommendation.', '5 ms 只是教学对照，不是推荐配置。') : t('The five-ms budget is a teaching counterfactual, not a recommended setting.', '5 ms 只是教学对照，不是推荐配置。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: AR batches keep running as requests join and leave.', '下一步：AR batch 怎样在请求加入和退出时继续运行。') : t('Next: an AR batch can keep running while requests join and leave.', '下一步：AR batch 怎样在请求加入和退出时继续运行。')}</text>
       {:else if step === 1}
-      <text x={phone ? 15 : 20} y="20" class="tag strong">running batch = {t('unfinished requests advancing together', '未完成请求一起逐步前进')}</text>
-      <text x={phone ? 15 : 20} y="44" class="tag">{phone ? t(`max_running_requests = ${AR_TEACHING_MAX_RUNNING} · memory must fit`, `教学上限 · max_running_requests = ${AR_TEACHING_MAX_RUNNING} · 显存也必须放得下`) : t(`Teaching cap · max_running_requests = ${AR_TEACHING_MAX_RUNNING} · memory must also fit`, `教学上限 · max_running_requests = ${AR_TEACHING_MAX_RUNNING} · 显存也必须放得下`)}</text>
-      <text x={phone ? 15 : 20} y="66" class="tag">{t('Blue: running row · orange: waiting request · grey: finished', '蓝色：运行中的行 · 橙色：等待请求 · 灰色：已结束')}</text>
+      <text x={phone ? 15 : 20} y="20" class="tag strong">{phone ? t('1 running row = 1 unfinished request’s place', '1 个 running row = 1 个未完成请求的位置') : t('one running row = one unfinished request’s place across rounds', '一个 running row = 一个未完成请求跨轮保留的位置')}</text>
+      <text x={phone ? 15 : 20} y="44" class="tag">{phone ? t(`teaching: decode +1/row · ${AR_TEACHING_MAX_RUNNING} rows · ${AR_TOKEN_EXAMPLE.budget} tokens`, `教学：decode 每行 +1 · ${AR_TEACHING_MAX_RUNNING} 行 · ${AR_TOKEN_EXAMPLE.budget} token`) : t(`decode round = +1 token per row · max_running_requests = ${AR_TEACHING_MAX_RUNNING} · token budget = ${AR_TOKEN_EXAMPLE.budget}`, `一轮 decode = 每行 +1 token · max_running_requests = ${AR_TEACHING_MAX_RUNNING} · token 预算 = ${AR_TOKEN_EXAMPLE.budget}`)}</text>
+      <g data-legend="running">
+        <rect x={phone ? 15 : 20} y="58" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={phone ? 31 : 36} y="67" class="tag">{t(phone ? 'running' : 'running row', '运行')}</text>
+      </g>
+      {#if phase < 2}
+        <g data-legend="waiting">
+          <rect x={phone ? 105 : 140} y="58" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={phone ? 121 : 156} y="67" class="tag">{t(phone ? 'waiting' : 'waiting request', '等待')}</text>
+        </g>
+      {/if}
+      {#if phase >= 1 && (!phone || phase === 1)}
+        <g data-legend="finished">
+          <rect x={phone ? 195 : 260} y="58" width="10" height="10" rx="2" fill="var(--line)" stroke="var(--faint)" />
+          <text x={phone ? 211 : 276} y="67" class="tag">{t('finished', '结束')}</text>
+        </g>
+      {/if}
       {#each arPanels as panel, round}
         {@const later = round === 1}
         {@const joined = later && phase >= 2}
         {@const finished = !later && phase >= 1}
-        <rect x={panel.x} y={panel.y} width={phone ? 270 : 325} height="230" rx="12" fill="var(--bg)" stroke="var(--line)" />
-        <text x={panel.x + 14} y={panel.y + 25} class="rowlabel">{later ? (joined ? panel.title : t('ROUND 2 · not started', '第 2 轮 · 尚未开始')) : (finished ? t('ROUND 1 · A finished', '第 1 轮 · A 已结束') : panel.title)}</text>
+        {#if !phone || (later ? phase >= 2 : phase < 2)}
+        <g data-ar-panel={round}>
+        <rect x={panel.x} y={panel.y} width={phone ? 270 : 325} height={phone ? 206 : 230} rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <text x={panel.x + 14} y={panel.y + 25} class="rowlabel">{later ? (joined ? (phase >= 3 ? panel.title : t("C'S FIRST PASS · B waits", 'C 首次计算 · B 等待')) : t('NEXT DECODE · not started', '下一轮 decode · 尚未开始')) : (finished ? t('ROUND 1 DECODE · A finished', '第 1 轮 decode · A 已结束') : panel.title)}</text>
         <text x={panel.x + 14} y={panel.y + 52} class="tag strong">running_batch</text>
         {#if !later || joined}
           {#each panel.running as id, i}
             {@const isFinishedA = finished && id === 'A'}
             <rect x={panel.x + 16 + i * (phone ? 119 : 143)} y={panel.y + 65} width={phone ? 107 : 128} height="48" rx="7" fill={isFinishedA ? 'var(--line)' : 'var(--accent-soft)'} stroke={isFinishedA ? 'var(--faint)' : 'var(--accent)'} />
-            <text x={panel.x + (phone ? 69 : 80) + i * (phone ? 119 : 143)} y={panel.y + 95} text-anchor="middle" class="mono strong">{id} · {isFinishedA ? t('finished', '已结束') : t('next token', '下一 token')}</text>
+            <text x={panel.x + (phone ? 69 : 80) + i * (phone ? 119 : 143)} y={panel.y + 86} text-anchor="middle" class="mono strong">{id} · row {i}</text>
+            <text x={panel.x + (phone ? 69 : 80) + i * (phone ? 119 : 143)} y={panel.y + 105} text-anchor="middle" class="tag">{arTokenText(id, round)}</text>
           {/each}
         {:else}
           {#each Array(AR_TEACHING_MAX_RUNNING) as _, i}
@@ -296,24 +339,35 @@
             <text x={panel.x + (phone ? 69 : 80) + i * (phone ? 119 : 143)} y={panel.y + 95} text-anchor="middle" class="tag">·</text>
           {/each}
         {/if}
-        <text x={panel.x + 14} y={panel.y + 140} class="tag strong">waiting_queue</text>
-        {#if !later && phase < 2}
-          <rect x={panel.x + 16} y={panel.y + 152} width={phone ? 107 : 128} height="42" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x={panel.x + (phone ? 69 : 80)} y={panel.y + 179} text-anchor="middle" class="mono strong">C · {t('waits', '等待')}</text>
-          <text x={panel.x + (phone ? 139 : 163)} y={panel.y + 179} class="tag">{AR_ROUND_ONE_WAITING_COUNT} {finished ? t('request · free row ready', '条请求 · 已有空行') : t('request · no free row', '条请求 · 没有空行')}</text>
+        {#if phone && later && phase >= 3}
+          <text x={panel.x + 14} y={panel.y + 140} class="tag strong">{t('ADMISSION · TEACHING', '准入 · 教学')}</text>
+          <text x={panel.x + (phone ? 135 : 162)} y={panel.y + 160} text-anchor="middle" class="mono strong">{AR_START_EXISTING_TOKENS}+{AR_TOKEN_EXAMPLE.start.C} = {AR_START_WITH_C_TOKENS} > {AR_TOKEN_EXAMPLE.budget} → {AR_TOKEN_EXAMPLE.roundOne.B}+{AR_TOKEN_EXAMPLE.start.C} = {AR_AFTER_A_WITH_C_TOKENS} ≤ {AR_TOKEN_EXAMPLE.budget}</text>
+          <text x={panel.x + (phone ? 135 : 162)} y={panel.y + 178} text-anchor="middle" class="mono strong">→ {AR_TOKEN_EXAMPLE.roundTwo.B} + {AR_TOKEN_EXAMPLE.roundTwo.C} = {AR_SECOND_DECODE_TOTAL_TOKENS} ≤ {AR_TOKEN_EXAMPLE.budget}</text>
         {:else}
-          <rect x={panel.x + 16} y={panel.y + 152} width={phone ? 238 : 293} height="42" rx="7" fill="white" stroke="var(--faint)" stroke-dasharray="4 3" />
-          <text x={panel.x + (phone ? 135 : 162)} y={panel.y + 179} text-anchor="middle" class="tag">{later && !joined ? (phase >= 1 ? t('C ready to refill', 'C 等待补位') : t('waiting for round 1', '等待第 1 轮结束')) : t('empty · C has joined the running batch', '空了 · C 已补进 running batch')}</text>
+        <text x={panel.x + 14} y={panel.y + (phone ? 128 : 140)} class="tag strong">waiting_queue</text>
+        {#if !later && phase < 2}
+          <rect x={panel.x + 16} y={panel.y + (phone ? 140 : 152)} width={phone ? 107 : 128} height="42" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={panel.x + (phone ? 69 : 80)} y={panel.y + (phone ? 158 : 170)} text-anchor="middle" class="mono strong">C · {t('waits', '等待')}</text>
+          <text x={panel.x + (phone ? 69 : 80)} y={panel.y + (phone ? 177 : 189)} text-anchor="middle" class="tag">3 {t('prompt tokens', '个 prompt token')}</text>
+          <text x={panel.x + (phone ? 139 : 163)} y={panel.y + (phone ? 167 : 179)} class="tag">{AR_ROUND_ONE_WAITING_COUNT} {finished ? t('request · free row ready', '条请求 · 已有空行') : t('request · no free row', '条请求 · 没有空行')}</text>
+        {:else}
+          <rect x={panel.x + 16} y={panel.y + (phone ? 140 : 152)} width={phone ? 238 : 293} height="42" rx="7" fill="white" stroke="var(--faint)" stroke-dasharray="4 3" />
+          <text x={panel.x + (phone ? 135 : 162)} y={panel.y + (phone ? 167 : 179)} text-anchor="middle" class="tag">{later && !joined ? (phase >= 1 ? t('C ready to refill', 'C 等待补位') : t('waiting for round 1', '等待第 1 轮结束')) : later ? (phone && phase >= 3 ? t("empty · C took A's row 0", '空了 · C 补进 A 的 row 0') : t('empty · C has joined the running batch', '空了 · C 已补进 running batch')) : t('empty · C left for its first pass', '空了 · C 已开始首次计算')}</text>
         {/if}
-        <text x={panel.x + (phone ? 135 : 162)} y={panel.y + 216} text-anchor="middle" class="tag strong">{later ? (phase >= 3 ? t('B and C each advance one token', 'B、C 各自前进一个 token') : joined ? t("C takes A's old row", 'C 补进 A 空出的行') : phase >= 1 ? t('row free · refill next', '已有空行 · 等待补位') : t('no free row yet', '还没有空行')) : (finished ? t('A finished · one row free', 'A 结束 · 空出一行') : t('A and B each advance one token', 'A、B 各自前进一个 token'))}</text>
+        {/if}
+        <text x={panel.x + (phone ? 135 : 162)} y={panel.y + (phone ? 196 : 216)} text-anchor="middle" class="tag strong">{later ? (phase >= 3 ? (phone ? t(`R1: A ${AR_TOKEN_EXAMPLE.start.A} → ${AR_TOKEN_EXAMPLE.roundOne.A} done · B ${AR_TOKEN_EXAMPLE.start.B} → ${AR_TOKEN_EXAMPLE.roundOne.B} · C prompt ${AR_TOKEN_EXAMPLE.start.C} → ${AR_TOKEN_EXAMPLE.prefill.C}`, `第 1 轮：A ${AR_TOKEN_EXAMPLE.start.A} → ${AR_TOKEN_EXAMPLE.roundOne.A} 结束 · B ${AR_TOKEN_EXAMPLE.start.B} → ${AR_TOKEN_EXAMPLE.roundOne.B} · C prompt ${AR_TOKEN_EXAMPLE.start.C} → ${AR_TOKEN_EXAMPLE.prefill.C}`) : t(`first pass ${AR_TOKEN_EXAMPLE.start.C} → ${AR_TOKEN_EXAMPLE.prefill.C} · then B and C +1`, `首次 ${AR_TOKEN_EXAMPLE.start.C} → ${AR_TOKEN_EXAMPLE.prefill.C} · 随后 B、C 各 +1`)) : joined ? t('C adds one token · B waits', 'C 加一个 token · B 等待') : phase >= 1 ? t('both checks pass · first pass next', '两项检查通过 · 下一步首次计算') : t('no free row yet', '还没有空行')) : (phone ? t(`start: 0 rows · ${AR_START_WITH_C_TOKENS} > ${AR_TOKEN_EXAMPLE.budget} tokens`, `开场：0 空行 · ${AR_START_WITH_C_TOKENS} > ${AR_TOKEN_EXAMPLE.budget} token`) : t(`start: 0 free rows · ${AR_START_WITH_C_TOKENS} > ${AR_TOKEN_EXAMPLE.budget} tokens`, `开场：0 空行 · ${AR_START_WITH_C_TOKENS} > ${AR_TOKEN_EXAMPLE.budget} token`))}</text>
+        </g>
+        {/if}
       {/each}
       {#if !phone}
         <path d="M348 200 H371" stroke="var(--accent)" stroke-width="2" marker-end="url(#batch-arrow)" opacity={phase >= 2 ? 1 : 0.15} />
       {/if}
-      <text x={W / 2} y={phone ? 600 : 350} text-anchor="middle" class="mono strong">A {t('finished', '结束')} → 1 {t('free row', '空行')} → C {t('joins if memory allows', '在显存允许时补入')}</text>
-      <text x={W / 2} y={phone ? 626 : 372} text-anchor="middle" class="tag">{phone ? t('policy builds limits · OmniScheduler schedules', 'policy 构造并校验上限 · OmniScheduler 调度') : t('generation_batch_policy.py builds and validates limits; OmniScheduler schedules', 'generation_batch_policy.py 构造并校验上限；OmniScheduler 执行调度')}</text>
-      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Two rows are illustrative; request/token budgets apply.', '两行只是教学视角；请求行数和 token 预算都能阻止补入。') : t('Two rows are a teaching view; request and token budgets can both block admission.', '两行只是教学视角；请求行数和 token 预算都能阻止补入。')}</text>
-      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: an encoder collects only ready work.', '下一步：encoder 只收现成的编码请求。') : t('Next: a one-shot encoder drains ready work without keeping a running batch.', '下一步：一次性 encoder 怎样收集现成工作，而不保留 running batch。')}</text>
+      <text x={W / 2} y={phone ? 298 : 350} text-anchor="middle" class="mono strong">{arAdmissionLine}</text>
+      {#if !phone}
+        <text x={W / 2} y="372" text-anchor="middle" class="tag">{arRowLine}</text>
+        <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('Teaching ≤; real paged admission uses < and accounts for allocated KV, future output and overhead.', '教学用 ≤；实际分页准入用 <，并核算已分配 KV、未来输出和其他开销。')}</text>
+        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next: a one-shot encoder drains ready work without keeping a running batch.', '下一步：一次性 encoder 怎样收集现成工作，而不保留 running batch。')}</text>
+      {/if}
       {:else if step === 2}
       <text x={phone ? 15 : 20} y="20" class="tag strong">ReferenceEncodeService · {phone ? 'A/B/C' : t('same A/B/C on both paths', '两条路使用相同的 A/B/C')}</text>
       <text x={phone ? 15 : 20} y="44" class="tag">{phone ? t(`ready A/B/C · D late · wait ${REFERENCE_ENCODER_DEFAULT_WAIT_MS} ms`, `A/B/C 已就绪 · D 晚到 · 等待 ${REFERENCE_ENCODER_DEFAULT_WAIT_MS} ms`) : t(`same ready A/B/C · D arrives late · wait ${REFERENCE_ENCODER_DEFAULT_WAIT_MS} ms · shipped path first`, `A/B/C 已就绪 · D 晚到 · 等待 ${REFERENCE_ENCODER_DEFAULT_WAIT_MS} ms · 先看出厂路径`)}</text>

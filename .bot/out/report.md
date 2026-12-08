@@ -44,6 +44,23 @@ general reviewer scoped GO、must-fix 0；build 114 页、transcript 双跑同 S
 
 ---
 
+## 2026-12-08 05:07 PST · lane k1 · Omni-96 Chapter 6 Step 2：逐轮 token 与行数／token 双重准入
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`97b3113a`，工作树干净。按 04:19 的最新 direction 只修 **Omni-96** 及 Step 1→2→3 接缝，不搬写旧树 dirty，不返工 Step 3、5、7、8，不改其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-96 修复材料**，finding 不自行关闭。
+- **逐轮机制**：两行和 14 个 token 都是教学构造。开场 A 在 row 0 有 5 个 token，B 在 row 1 有 7 个，C 有 3 个 prompt token；`12 + 3 = 15 > 14`，且没有空行。第 1 轮 A `5→6` 后结束，B `7→8`；C 的独立 prefill 让 C `3→4`，B 等待；第 2 轮 B `8→9`、C `4→5`。C 补进 A 的 row 0，B 始终留在 row 1。所有值由 `AR_TOKEN_EXAMPLE` 和派生常量驱动。
+- **准入与来源边界**：末相完整保留 `12 + 3 = 15 > 14 → 8 + 3 = 11 ≤ 14 → 9 + 5 = 14 ≤ 14`，并定义 running row 是未完成请求跨轮保留的位置。双语 deep 和 MDX 明确 `existing + incoming ≤ token budget` 只是构造例；pinned 普通分页准入还核算已分配 KV、未来 decode 预留和开销，并使用严格 `<`。C 的首次计算画成单独 prefill，避免把它误画成与 B 同轮 decode。来源包括 Omni `21a6d229` 和其 `sglang==0.5.23` 的 `297e54fd`。
+- **手机与动画**：手机一次只显示正在变化的面板，viewBox 高 304；末相保留第 1 轮、C 的 prompt／prefill、row 复用和完整三段 token 算式，并显示教学 `≤` 与真实 `<` 的边界。四个相位改变同组请求记录，动画 census **M=1、S=0、F=0、X=0**。图例带色块，且只在对应对象存在时出现。最终审计 **12 个普通舞台入口＝48 状态、2 个 reduced-motion 状态、8 个 deep 状态，`failures=[]`、`negativeControlDetected=true`**；最低可见字号 **10.760176809210527 CSS px**，手机 controls 底边最大 **836.75 px**。
+- **独立 reviewer**：首轮 **11/12、20/24**，指出 C 的 prompt 身份、末相完整算式、手机真实边界和逐相图例四项问题；修复并分离 430 px 算式行后，实时 DOM 复审为 **12/12、24/24、内容洞／显示洞 0/0**。随后只发现 transcript 未重生成；连续两次生成同 SHA 后终审 **GO、剩余 must-fix 0**。R1：「A、B 各写一个 token；A 结束让出位置后，C 在 token 数装得下时补入，再和 B 各写一个 token。」以上是作者侧材料，不是协调 verdict。
+- **最终硬门**：`npm run build` **114 页**；Chapter 6 transcript 连续两次 SHA-256 均为 `6fd0ecbf6fd2a914bb705bbb5405ef6f9e24320daf019bd3448afe5a0416fd08`，**8 步、0 flags**；Step 2 readability **0 机械问题**；deep-check／zh-check 通过；英文章级和中文 Step 2 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原。
+- **图像与代理边界**：代表图 `.bot/out/omni96-final-en/s2-en.png` 和 `.bot/out/omni96-final-zh390/s2-zh.png` 已生成。本模型和 reviewer 均不能读取 PNG，未目检，不声称人类视觉通过；结论来自 pinned 来源、最终 transcript、实时 DOM、逐相几何和机械门。未运行真实 SGLang-Omni、上游测试、模型、GPU、CI、全站回归、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与后续**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，未在协调 checkout 运行或写文件。自起 **4852** dev server 将于收尾停止，本轮审计和 reviewer 浏览器均已关闭。复看前运行 `npx astro dev --background --port 4852`，打开 `http://localhost:4852/learning-sglang/omni/ch/06-batching-backpressure/?step=2`。组件、numbers、双语 deep／MDX、生成 transcript、定向审计脚本与本报告同批提交，推 `origin/tutorials`。下一单元按 direction 取 Omni-73 尚无已推或未提交修复的最老来源缺口，再接 Omni-91～100。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni Chapter 6 Step 2 的 Omni-96：A、B 各产一个 token，A 结束；C 先独立 prefill，再和 B 各产一个 token，B 留 row 1、C 补 row 0。
+独立 reviewer 终审 GO：12/12、24/24、0 洞；build 114 页，transcript 双跑同 SHA，48 普通舞台＋2 reduced-motion＋8 deep 状态零失败。
+代表图 `.bot/out/omni96-final-zh390/s2-zh.png`。本模型未目检 PNG，Omni-96 不自行关闭。
+
+---
+
 ## 2026-12-08 03:56 PST · lane k2 · ML Systems Ch.35 Step 2 P2：手机 count/cell 至少 4 px 间距
 
 - **范围**：Step 3 已推 `a4166df1`，本项是本轮唯一一个单独 P2；retrieval 只占一小部分的比例说明已在 Step 3 的台上脚注、双语 deep 和 MDX 落地，不另做第三个 P2。只改 Step 2 手机布局与本报告，保持 `ready:false`，不改其他步、其他书或 `.bot/memory/`。

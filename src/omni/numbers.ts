@@ -489,12 +489,24 @@ export const BATCH_WAIT_ACTIVE_MS = 5;
 export const BATCH_WAIT_ADDED_MS = BATCH_WAIT_ACTIVE_MS;
 export const BATCH_WAIT_EMPTY_SLOTS = BATCH_WAIT_MAX_SIZE - BATCH_WAIT_READY_IDS.length;
 
-// Two visible AR rows make one completion and refill visible; this is not a model default.
+// Two visible AR rows make one completion and refill visible; these are teaching values.
 export const AR_TEACHING_MAX_RUNNING = 2;
 export const AR_ROUND_ONE_RUNNING_IDS = ['A', 'B'] as const;
 export const AR_ROUND_ONE_WAITING_IDS = ['C'] as const;
-export const AR_ROUND_TWO_RUNNING_IDS = ['B', 'C'] as const;
+export const AR_ROUND_TWO_RUNNING_IDS = ['C', 'B'] as const;
 export const AR_ROUND_ONE_WAITING_COUNT = AR_ROUND_ONE_WAITING_IDS.length;
+export const AR_TOKEN_EXAMPLE = {
+  budget: 14,
+  start: { A: 5, B: 7, C: 3 },
+  roundOne: { A: 6, B: 8 },
+  prefill: { B: 8, C: 4 },
+  roundTwo: { B: 9, C: 5 },
+} as const;
+export const AR_START_EXISTING_TOKENS = AR_TOKEN_EXAMPLE.start.A + AR_TOKEN_EXAMPLE.start.B;
+export const AR_START_WITH_C_TOKENS = AR_START_EXISTING_TOKENS + AR_TOKEN_EXAMPLE.start.C;
+export const AR_AFTER_A_WITH_C_TOKENS = AR_TOKEN_EXAMPLE.roundOne.B + AR_TOKEN_EXAMPLE.start.C;
+export const AR_AFTER_PREFILL_TOTAL_TOKENS = AR_TOKEN_EXAMPLE.prefill.B + AR_TOKEN_EXAMPLE.prefill.C;
+export const AR_SECOND_DECODE_TOTAL_TOKENS = AR_TOKEN_EXAMPLE.roundTwo.B + AR_TOKEN_EXAMPLE.roundTwo.C;
 
 // ReferenceEncodeService defaults and a three-request ready-queue example.
 export const REFERENCE_ENCODER_DEFAULT_MAX_BATCH = 1;

@@ -54,36 +54,45 @@ $$E=B-N=4-2=2$$
 
 ## 第 2 步 · running batch 会跨轮保留请求
 
-> **一句话：** A、B 未完成时会一起进入下一轮；A 结束后，等待中的 C 才能在请求行数和 token 预算都允许时补入。
+> **一句话：** 第 1 轮 A、B 各加一个 token，A 结束；C 通过行数和 token 检查后先单独计算一次，再和 B 一起进入下一轮 decode。
 
 ### 图上是什么
 
-- 本例把 `max_running_requests` 设为 2，方便看清补位。第 1 轮的 `running_batch` 有 A、B，`waiting_queue` 有 C。
-- A、B 各产生下一个 token 后仍未结束，就会继续参与后续轮次。图中让 A 在第 1 轮后结束，B 仍未结束。
-- 第 2 轮保留 B，并把 C 从等待队列补进 A 空出的行。两条蓝色请求再次一起前进一步。
-- 动画先让 A 结束，再让 C 补进空行，最后让 B、C 一起前进。灰色 A 卡片就是已结束对象，不在下一轮的 running batch 里。
-- 蓝色始终表示 running row，橙色表示 waiting request，灰色表示 finished。C 从橙色变为蓝色，表示所属集合改变，不是请求内容改变。
-- 最下面的 `generation_batch_policy.py` 只负责构造和校验配置。真正的队列状态与补位循环属于 `OmniScheduler`。
+- 一个 running row 是一个未完成请求跨轮保留的位置。本教学例子有两行和 14 个 token 的预算。一轮普通 decode 给本次处理的每行各加一个 token。
+- 开场 A 在 row 0，有 5 个 token；B 在 row 1，有 7 个。C 有 3 个 prompt token，正在等待。此时没有空行，教学 token 账也是 $12+3=15>14$。
+- 第 1 轮 A 从 5 变为 6，B 从 7 变为 8。A 结束并释放 row 0，B 仍留在 row 1。C 现在有空行，$8+3=11\leq14$ 也有 token 空间。
+- C 的首次计算是 prefill：读取 C 的 3 个 prompt token，产生第一个新 token，所以 C 从 3 变为 4。这个独立过程中 B 停在 8。C 补进 row 0，B 保持 row 1。
+- 第 2 轮 B、C 一起 decode。B 从 8 变为 9，C 从 4 变为 5，最后 $9+5=14\leq14$。
+- 蓝色表示 running row，橙色表示 waiting request，灰色表示 finished。底部逐相保留行号和 token 算式。手机一次只显示正在变化的面板；末相用较短标签保留第 1 轮输出、C 的首次计算、复用的行和三组 token 总数。
 
 ### 代入图上的数
 
-设请求行数上限为 $R=2$。第 1 轮运行数为 $U_1=2$，因此可补入的空行数为：
+设请求行数上限为 $R=2$。第 1 轮开始时有 $U_1=2$ 条运行请求：
 
 $$F_1=R-U_1=2-2=0$$
 
-A 结束后、C 补入前，运行数变为 $U_2=1$：
+A 结束后、C 补入前，$U_2=1$：
 
 $$F_2=R-U_2=2-1=1$$
 
+教学 token 检查中，设预算为 $T=14$，$E$ 是 running batch 仍保存的 token 数，$I=3$ 是 C 新带来的 prompt token 数。本例要求 $E+I\leq T$：
+
+$$\text{开场：}E+I=(5+7)+3=15>14\Rightarrow C\text{ 等待}$$
+
+$$\text{A 结束后：}E+I=8+3=11\leq14\Rightarrow C\text{ 可开始}$$
+
+C 的 prefill 产生一个 token，得到 $8+4=12$。下一轮 decode 给每行各加一个 token，得到 $9+5=14$。
+
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $R$ | running batch 的请求行数上限 | 教学构造的 2 行 |
-| $U_1$ | 第 1 轮的运行请求数 | A、B 两条 |
-| $F_1$ | 第 1 轮可供 C 使用的空行 | 2 减 2，得到 0 |
-| $U_2$ | A 结束后剩余的运行请求数 | 只剩 B |
-| $F_2$ | A 结束后的空行数 | 2 减 1，得到 1 |
+| $R$ | 请求行数上限 | 教学构造的 2 行 |
+| $U_1,U_2$ | A 结束前、后的运行请求数 | 2，随后 1 |
+| $F_1,F_2$ | A 结束前、后的空行数 | $R-U$，得到 0，随后 1 |
+| $T$ | 教学 token 预算 | 构造值 14 |
+| $E$ | running batch 仍保存的 prompt 和输出 token 总数 | 开场 12；A 结束后只剩 B 的 8 |
+| $I$ | 简化检查中新请求的 prompt token 数 | C 的构造值 3 |
 
-$F_2=1$ 只说明请求行数不再挡住 C。实际准入还要检查 token/KV 预算和其他调度条件，所以图写「显存允许时补入」，不把空行当作充分条件。
+这些 token 数是教学抽象，不是实现完整的准入公式。pinned 普通分页路径会通过剩余容量体现已分配 KV，预留估计的未来 decode token 和其他开销，并使用严格 `<` 比较。图上的 `existing + incoming ≤ token budget` 只用于这个构造例子。
 
 ### 与一次性收集的差别
 
@@ -91,7 +100,13 @@ $F_2=1$ 只说明请求行数不再挡住 C。实际准入还要检查 token/KV 
 
 这种让未完成请求留在运行集合、结束请求释放位置、等待请求补位的做法叫 continuous batching。这里的「continuous」描述调度集合跨轮延续，不表示 GPU 永不空闲，也不表示每条请求同时只执行一个 kernel。
 
-### 配置助手不执行排队
+### 为什么 C 先单独计算一次
+
+scheduler 选择 C 做 prefill 时，B 已有的 decode batch 等待。C 的 prefill 返回后，它的行才加入 running batch；下一次选择才能让 B、C 一起 decode。动画依次画出这三个状态，不让 C 凭空出现在共同 decode 中。
+
+「每轮加一个 token」只指本例普通、非推测的 decode 处理行。中间一段 chunked prefill 可以不产出 token，speculative decoding 可以一次提交多个 token，没有被本次选中的行也不产出 token。
+
+### 配置助手 · 不画在图上
 
 `build_generation_batch_overrides()` 归一化 `max_running_requests`，在未显式给出时让 `cuda_graph_max_bs` 和 `torch_compile_max_bs` 跟随它，并构造 CUDA Graph batch ladder。`validate_generation_batch_policy()` 再检查正值、graph 上限和 model buffer 是否覆盖运行上限。
 
@@ -99,14 +114,17 @@ $F_2=1$ 只说明请求行数不再挡住 C。实际准入还要检查 token/KV 
 
 ### 边界与出处
 
-本步只画正常的完成与补位，不展开 priority、preemption、session 行复用、chunked prefill 或可选 prefill coalescing。当前 `OmniScheduler` 确实还有按配置启用的 prefill 等待窗口，不能从本图推出「AR 永远不会主动等待」。
+本步画正常完成、C 的 prefill 和补位，不展开 priority、preemption、session 行复用、chunked prefill 或可选 prefill coalescing。当前 `OmniScheduler` 确实还有按配置启用的 prefill 等待窗口，不能从本图推出「AR 永远不会主动等待」。
 
 - <code>sglang_omni/scheduling/<wbr>omni_scheduler.py:566-617</code>：从 model runner 读取运行上限，初始化 `waiting_queue` 和 `running_batch`。
 - <code>sglang_omni/scheduling/<wbr>omni_scheduler.py:2764-2805</code>：判断 running batch 是否接受 prefill，并同时检查可分配请求数。
 - <code>sglang_omni/scheduling/<wbr>generation_batch_policy.py:229-290</code>：构造运行、CUDA Graph 和 torch.compile 的 batch 配置；`363-461`：校验这些限制。
 - <code>sglang_omni/models/minicpm_o/<wbr>stages.py:251-307</code>：MiniCPM-o talker 使用 32 的默认运行上限并调用配置校验。
+- `python/sglang/srt/managers/scheduler.py:3934-4003`：合回上一个 extend batch，并先选择 prefill，再选择已有 decode batch。
+- `python/sglang/srt/managers/scheduler_components/batch_result_processor.py:1029-1049,1111-1131`：普通、非推测 decode 的每个处理行产出一个 token。
+- `python/sglang/srt/managers/schedule_policy.py:673-680,733-737,1404-1439` 和 `python/sglang/srt/mem_cache/prefill_budget.py:91-130`：剩余容量、未来预留、其他开销和严格 token 比较。
 
-行号对应 <code>origin/main@<wbr>21a6d229c3d2075da5e97848f94e0d2ac8a2781a</code>。
+Omni 行号对应 <code>origin/main@<wbr>21a6d229c3d2075da5e97848f94e0d2ac8a2781a</code>。SGLang 行号对应其 pinned `sglang==0.5.23` 源码 `297e54fd105e974cdf401e5b4d20253a22c16f90`。
 
 ### 接下来
 
