@@ -231,61 +231,60 @@ Line numbers refer to <code>origin/main@<wbr>21a6d229c3d2075da5e97848f94e0d2ac8a
 
 Step 5 contrasts Code2Wav's one-shot batch with streaming-vocoder coalescing across requests. Both can compute work for multiple requests together, but their message paths differ.
 
-## Step 5 · One-shot batching and streaming coalescing take different paths
+## Step 5 · The same two stream states across three rounds
 
-> **In one sentence:** MiniCPM-o Code2Wav collects whole requests for one batch call; the optional streaming-vocoder path stores chunks in request-local states before advancing ready requests together.
+> **In one sentence:** Ingest stores each new audio-code chunk before selection; the same A and B states produce no step, then one shared step, then one step for A alone.
 
 ### What the picture shows
 
-- The left panel is the current MiniCPM-o `code2wav` factory: cap 16, zero collection delay and `batch_wait_when_idle=false`. Its inputs are two complete `new_request` messages.
-- `SimpleScheduler.collect_batch()` gathers the available requests and invokes `vocode_and_release([A, B])`. A and B still receive separate results.
-- The right panel is optional cross-request coalescing in `StreamingVocoderBase`. Its inputs are arriving `stream_chunk` messages; this example assumes both A and B satisfy their subclass's readiness rule.
-- The right path ingests each chunk into its own stream state, selects participants and invokes `run_step([A, B])` once. Plan construction happens between selection and the call but has no separate card. Returned waveforms remain keyed by request id.
-- The animation plays the left collection and batch call first, then the right ingest, participant selection and shared step. Only one panel changes in each phase.
-- Orange marks shared compute in both panels, but their inputs, states and functions differ. The right panel's `run_step()` does not belong in MiniCPM-o's left-hand factory.
+- The left panel retains MiniCPM-o Code2Wav's separate whole-request path: cap 16, zero collection delay and `batch_wait_when_idle=false`. `SimpleScheduler.collect_batch()` collects A and B, then `vocode_and_release([A, B])` returns separate results.
+- The right side keeps one A state and one B state across three rounds. A fresh chunk is stored but not decoded. The constructed selector makes a request ready when it has two fresh chunks.
+- Round 1 ingests A `[1]` and B `[10]`. Each state has one fresh chunk, so `select_step_participants()` returns `[]` and no `run_step` occurs.
+- Round 2 ingests A `[2]` and B `[20]`. Both states reach two fresh chunks, so one `run_step([A, B])` decodes A `[1, 2]` and B `[10, 20]`.
+- Round 3 ingests A `[3, 4]` and B `[30]`. A has two fresh chunks while B has one, so `run_step([A])` decodes only A `[3, 4]`; B keeps its one fresh chunk.
+- The animation plays the left path, then changes one round card at a time: ingest, selection, then the call when selection is nonempty. The final cards retain every input, state count, selection and output. The phone uses the same records in three compact cards and abbreviates the left path to one line.
+- Blue marks stream state and selection. Orange marks an actual `run_step` call. A round with no selected participant does not turn orange.
 
 ### Work through the numbers
 
-Let the input request count be $N=2$ and shared compute calls in this example be $S=1$. Both paths produce $N=2$ distinct outputs:
+Let $T=2$ be the teaching readiness threshold. Before selection in round $r$, let $F_{r,x}$ be the number of stored, undecoded chunks for request $x$. The selector and call count are:
 
-$$N=2,\qquad S=1,\qquad \text{outputs}=N=2$$
-
-Without a shared scheduling call, two requests would need two calls. This example reduces the call count from $N=2$ to $S=1$:
-
-$$N-S=2-1=1$$
+$$P_r=\{x\mid F_{r,x}\geq T\},\qquad C_r=\begin{cases}0&P_r=\varnothing\\1&\text{otherwise}\end{cases}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $N$ | Requests in this example | A and B |
-| $S$ | One shared computation | One batch call on the left or one `run_step` on the right |
-| outputs | Outputs that retain request identity | One each for A and B |
-| $N-S$ | One fewer scheduling call than two independent calls | Two minus one |
+| $T$ | Fresh chunks required by the constructed selector | Public test fake's threshold of two |
+| $F_{r,x}$ | Stored chunks not decoded before selection in round $r$ | `frames.length - decoded_upto` in the public fake |
+| $P_r$ | Participants selected for this round | Empty, A and B, then only A |
+| $C_r$ | Calls to `run_step` in this round | Zero for an empty selection, otherwise one |
 
-$N-S=1$ counts calls only. It does not halve latency or prove doubled throughput. Shared-kernel work, padding, stream readiness and hardware all affect the result.
+Start with $F_{0,A}=F_{0,B}=0$. Ingest appends before every selection:
 
-### The whole-request path on the left
+- **Round 1:** $F_{1,A}=0+1=1$ and $F_{1,B}=0+1=1$. $P_1=\varnothing$, so $C_1=0$. Both chunks remain stored.
+- **Round 2:** $F_{2,A}=1+1=2$ and $F_{2,B}=1+1=2$. $P_2=\{A,B\}$, so $C_2=1$. The call decodes both stored pairs and resets both fresh counts to zero.
+- **Round 3:** $F_{3,A}=0+2=2$ and $F_{3,B}=0+1=1$. $P_3=\{A\}$, so $C_3=1$. A decodes two chunks; B's fresh count remains one.
 
-`create_code2wav_executor()` returns a `SimpleScheduler`. It supplies `vocode_and_release` for both single and batched execution, together with request caps, delay settings and optional codec-token cost. The current model configuration uses zero delay, so this path collects available complete requests without deliberately waiting to fill empty slots.
+The desktop summary is therefore $0+1+1=2$ calls. The outputs contain $2+2+2=6$ constructed audio-code values. These counts describe this example, not a latency or throughput measurement.
 
-`vocode_and_release()` calls `vocode_code2wav_payloads()` and releases each request's reference in `finally`. Batch execution and resource release here are not the right panel's streaming state machine.
+### Where the readiness rule comes from
 
-### The streaming-coalescing path on the right
+The public coalescing fake stores independent `frames` and `decoded_upto` values for each request. Its selector chooses requests with at least two undecoded entries, and its `run_step` consumes each selected request's fresh entries. Its public test first gives A and B one entry each and emits nothing, then gives each a second entry and observes one plan and one shared step. Round 3 applies the same rule to a new constructed input.
 
-`StreamingVocoderBase` does not guarantee cross-request coalescing by default. A subclass opts into `can_batch_stream_chunks` and implements participant, plan and `run_step` hooks. DotsTTS is one subclass that explicitly enables the switch.
+`StreamingVocoderBase` ingests all shown audio-code chunks before `pump_one_step()` selects participants. An empty selection returns before plan construction or decoding. A nonempty selection builds a plan and calls `run_step()` once, then emits returned waveforms by request id.
 
-After opt-in, `on_stream_chunk_batch()` ingests every chunk under `state_lock` before pumping. `pump_one_step()` selects this round's participants, builds a plan and invokes `run_step()` once, then emits each returned waveform to its request. With no ready participant, no step runs.
-
-This example assumes A and B are ready together. A real system may have only A ready, or a stream may emit no waveform in a step. Receiving two chunks is not proof that both requests enter the same computation.
+`pump_streams()` can select again while ready backlog remains. Each round here means one `pump_one_step()`. After the shown call or empty selection, no request meets the threshold for another immediate step.
 
 ### Boundaries and sources
 
-If a shared step raises, the default `on_step_failure()` emits an error and clears state for every participant; external abort cleanup runs after the lock is released. The left path's batch result and error handling cannot be copied onto this streaming path.
+The two-fresh-chunk rule belongs to the public teaching fake, not MiniCPM-o or every subclass. DotsTTS also checks slot eligibility, groups compatible frame counts and applies a cap. A generic `run_step` may omit a participant's waveform; the outputs shown here belong to this constructed example. One `run_step` call is not one GPU kernel.
 
 - <code>sglang_omni/models/minicpm_o/<wbr>config.py:144-176</code>: MiniCPM-o Code2Wav's cap of 16, zero delay and idle=false.
-- <code>sglang_omni/models/minicpm_o/<wbr>stages.py:397-465</code>: Code2Wav's `SimpleScheduler`, batch call and per-request reference release.
-- <code>sglang_omni/scheduling/<wbr>streaming_vocoder.py:347-369</code>: ingest all chunks, pump under the lock and run abort cleanup outside it.
-- <code>sglang_omni/scheduling/<wbr>streaming_vocoder.py:776-796</code>: select participants, run one step and emit waveforms by request id.
-- <code>sglang_omni/models/dots_tts/<wbr>vocoder.py:166-222</code>: an actual subclass that enables cross-request streaming coalescing.
+- <code>sglang_omni/models/minicpm_o/<wbr>stages.py:397-465</code>: Code2Wav's whole-request `SimpleScheduler` path.
+- <code>sglang_omni/scheduling/<wbr>streaming_vocoder.py:347-365,617-682</code>: ingest delivered audio-code chunks into request-local states before pumping.
+- <code>sglang_omni/scheduling/<wbr>streaming_vocoder.py:776-817</code>: empty selection, one plan and `run_step`, per-request outputs and repeated pumping.
+- <code>tests/unit_test/scheduling/<wbr>test_streaming_vocoder.py:34-39,92-100,136-173</code>: the fake's request state, threshold, ingestion and request-keyed outputs.
+- <code>tests/unit_test/scheduling/<wbr>test_streaming_vocoder.py:545-561,598-625</code>: no-ready and shared-step tests, plus singleton selection through the same backbone.
+- <code>sglang_omni/models/dots_tts/<wbr>vocoder.py:364-381,413-432</code>: a production subclass's additional grouping conditions and shared pool step.
 
 Line numbers refer to <code>origin/main@<wbr>21a6d229c3d2075da5e97848f94e0d2ac8a2781a</code>.
 

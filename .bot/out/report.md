@@ -1,3 +1,21 @@
+## 2026-12-08 01:20 PST · lane k1 · Omni-92／100 Chapter 6 Step 5：三轮流式合步与手机同屏
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`68fc323c`，工作树干净。Omni-73 其余目标均已有已推或未提交材料，避开 direction 指定的 Ch.6 Step 1 旧稿后，从 Omni-91～100 中取最老合格项 **Omni-92**，只改 Chapter 6 Step 5 及 Step 4→5→6 接缝；同一步顺带处理 **Omni-100** 的手机纵向断裂。Omni-91／99 未动，Omni-73、Omni-92、Omni-100 都不自行关闭。回归仍只有无具体失败行的 `exit 13`，不另立教程 finding。
+- **机制与来源**：同一组 A、B 状态连续走三轮。第 1 轮各存 1 个 fresh chunk，`select → []`，不调用 `run_step`；第 2 轮各存到 2 个，选择 `[A,B]`，共享一次 `run_step`；第 3 轮 A 有 2 个、B 有 1 个，只运行 A，B 留下 1 个。每个 audio-code chunk 都先 ingest 到请求自己的状态。pinned `streaming_vocoder.py:347-365,617-682,776-817` 与 `test_streaming_vocoder.py:34-39,92-100,136-173,545-561,598-625` 支持 ingest、空选择、共享 step 和单请求 step；公开测试提供前两轮，第 3 轮明确标为同一规则的构造输入。中文改为「共享一次计算」。
+- **动画与派生数字**：11 相依次演左路径收集／调用，以及每轮 ingest→select→run。末相保留三轮输入、fresh 计数、选择、输出和 B 的剩余状态。`numbers.ts` 从三轮输入推导参与者、输出和剩余计数，并断言 `[]→[A,B]→[A]`、`0+1+1=2` 次调用、共解码 6 个构造数值；初次误写 5 的断言在 build 中失败，已改为 6 并复过。动画 census **M=1、S=0、F=0、X=0**。
+- **手机与中文**：手机 viewBox 高从 820 收为 320，用三张紧凑卡保留同一份记录，左路径缩成一行。中文 390 px 末相实测 `captionY=594.234`、`controlsBottom=792.406`、`documentHeight=844`，机制、caption 和 controls 同屏；360／390／430 px 的逐相审计也通过。蓝色 swatch 表示状态／选择，橙色 swatch 表示实际 `run_step`；中文普通说明已翻译，技术标识保留英文。
+- **独立 reviewer 三轮**：首轮 **12/12、22/24**，指出缺颜色 swatch 和中文普通说明；次轮两项修后为 **12/12、24/24**，又指出负控只检查 R3，永远会因缺 R1／R2 而通过；负控改为对整幅舞台复用同一 final-chain 断言并指定 R3 缺失项后，终审 **GO：R1–R6 12/12、原十二项 24/24、内容洞／显示洞／证据洞 0/0/0**。R1：「A、B 各自存小片段，够两个才运行：先都不运行，再一起运行，最后只有 A 运行，B 等待。」以上只是作者侧材料，不是协调 verdict。
+- **最终硬门**：默认 `npm run build` **113 页**；Chapter 6 transcript 连续两次 SHA-256 均为 `ae710de6934262d7cc3a0b7135cc3dcad6ebe46809902187f5ef332afe332147`，**8 步、0 flags**；Step 5 readability **0 机械问题**；deep-check／zh-check 通过；英文章级和中文 Step 5 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 与 `http:/` 已清理，未跑全站回归。
+- **逐相与 deep 证据**：`.bot/out/omni92-step5-audit.mjs` 覆盖英中桌面及中文 390 px 的 direct／前步入口，加中文 360／430 px direct，共 **8 entries、88 舞台状态＋8 deep 状态、`failures=[]`、`negativeControlDetected=true`**。逐相检查身份、输入、fresh、选择、输出、完整末相链、ARIA、文字重叠／出界、面板 containment、颜色变量、字号、手机纵向预算和机制签名变化。桌面与手机报告中的最低可见字号均 ≥10 CSS px；8 组双语 drawer 检查焦点、Escape、KaTeX、正文／公式／表格横溢和打开后的舞台字号。
+- **图像与代理边界**：代表图 `.bot/out/omni92-step5-stage-zh-390-direct/s5-zh-390-direct-p10.png` 与 `.bot/out/omni92-step5-stage-en-1440-direct/s5-en-1440-direct-p10.png` 已生成。本模型和 reviewer 均不能读取 PNG，未目检，不声称人类视觉通过；结论来自 pinned 来源、最终 transcript、实时 DOM、逐相几何、机械门和独立文本冷读。未运行上游 Python 测试、真实 SGLang-Omni、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与后续**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录的链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，未在协调 checkout 运行或写文件。自起 **4845** dev server 将于收尾停止，本轮审计浏览器均已关闭，其他 lane 进程未动。复看前运行 `npx astro dev --background --port 4845`，打开 `http://localhost:4845/learning-sglang/omni/ch/06-batching-backpressure/?step=5`。组件、numbers、双语 deep／MDX、生成 transcript、定向审计脚本与本报告同批提交，推 `origin/tutorials`。剩余：Omni-91／93～99 及其他开放 finding 待后续按 direction 选择，下一候选为 Omni-93；本批不提前关闭任何 finding。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni Chapter 6 Step 5：同一组 A、B 三轮依次不运行、共享一次 `run_step`、单跑 A，所有 chunk 先 ingest；手机三宽同屏保留完整三轮记录。
+独立 reviewer 终审 GO：12/12、24/24、0 洞；build 113 页，transcript 双跑同 SHA，88 舞台＋8 deep 状态零失败。
+代表图 `.bot/out/omni92-step5-stage-zh-390-direct/s5-zh-390-direct-p10.png`，复看 `http://localhost:4845/learning-sglang/omni/ch/06-batching-backpressure/?step=5`。本模型未目检 PNG，Omni-92／100 不自行关闭。
+
+---
+
 ## 2026-12-08 00:40 PST · lane k1 · Omni-73 Chapter 5 Step 7：无 ACK 超时与章间交棒
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`ad7b0071`，工作树干净。不搬写 direction 所列旧树 dirty，也不返工 Ch.4 Step 4、Ch.1 Steps 20／24、Ch.2 Step 10、Ch.3 request-binding、Ch.6 Step 1 或其他已推未审修复。按 **Omni-73 最老且无已推或未提交修复的来源缺口**，只新增 Chapter 5 Step 7 并修 Step 6→7→Chapter 6 接缝。回归只有无具体失败行的 `exit 13`，不另立教程 finding。本轮形成 **1 项 Omni-73 修复材料**；协调 finding 新增／关闭 **0／0**，Omni-73 保持开放。

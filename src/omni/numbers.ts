@@ -519,14 +519,40 @@ export const AUDIO_ABC_MEL_FRAMES = AUDIO_AB_MEL_FRAMES + AUDIO_C_MEL_FRAMES;
 export const AUDIO_REMAINING_MEL_FRAMES = AUDIO_MAX_MEL_FRAMES - AUDIO_AB_MEL_FRAMES;
 export const AUDIO_OVERFLOW_MEL_FRAMES = AUDIO_ABC_MEL_FRAMES - AUDIO_MAX_MEL_FRAMES;
 
-// MiniCPM-o Code2Wav batch configuration and a two-stream coalescing example.
+// MiniCPM-o Code2Wav batch configuration and a three-round streaming-coalescing example.
 export const CODE2WAV_MAX_BATCH_SIZE = 16;
 export const CODE2WAV_BATCH_WAIT_MS = 0;
 export const CODE2WAV_BATCH_WAIT_WHEN_IDLE = false;
 export const STREAM_TEACHING_IDS = ['A', 'B'] as const;
-export const STREAM_TEACHING_INPUT_COUNT = STREAM_TEACHING_IDS.length;
-export const STREAM_TEACHING_SHARED_STEPS = 1;
-export const STREAM_TEACHING_OUTPUT_COUNT = STREAM_TEACHING_IDS.length;
+export const STREAM_TEACHING_READY_CHUNKS = 2;
+export const STREAM_TEACHING_ROUND_CHUNKS = [
+  { A: [1], B: [10] },
+  { A: [2], B: [20] },
+  { A: [3, 4], B: [30] },
+] as const;
+type StreamTeachingId = (typeof STREAM_TEACHING_IDS)[number];
+const streamPending: Record<StreamTeachingId, number[]> = { A: [], B: [] };
+export const STREAM_TEACHING_ROUNDS = STREAM_TEACHING_ROUND_CHUNKS.map((incoming, index) => {
+  for (const id of STREAM_TEACHING_IDS) streamPending[id] = [...streamPending[id], ...incoming[id]];
+  const fresh = { A: streamPending.A.length, B: streamPending.B.length };
+  const participants = STREAM_TEACHING_IDS.filter((id) => fresh[id] >= STREAM_TEACHING_READY_CHUNKS);
+  const outputs = {
+    A: participants.includes('A') ? [...streamPending.A] : [],
+    B: participants.includes('B') ? [...streamPending.B] : [],
+  };
+  const remaining = { A: fresh.A - outputs.A.length, B: fresh.B - outputs.B.length };
+  for (const id of participants) streamPending[id] = [];
+  return { round: index + 1, incoming, fresh, participants, runCount: participants.length === 0 ? 0 : 1, outputs, remaining };
+});
+export const STREAM_TEACHING_SHARED_STEPS = STREAM_TEACHING_ROUNDS.reduce((sum, round) => sum + round.runCount, 0);
+export const STREAM_TEACHING_OUTPUT_COUNT = STREAM_TEACHING_ROUNDS.reduce((sum, round) => sum + round.outputs.A.length + round.outputs.B.length, 0);
+const expectedParticipants = [[], ['A', 'B'], ['A']];
+if (!STREAM_TEACHING_ROUNDS.every((round, index) => JSON.stringify(round.participants) === JSON.stringify(expectedParticipants[index]))) {
+  throw new Error('Streaming rounds must select nobody, then A and B, then only A');
+}
+if (STREAM_TEACHING_ROUNDS[2].remaining.B !== 1 || STREAM_TEACHING_SHARED_STEPS !== 2 || STREAM_TEACHING_OUTPUT_COUNT !== 6) {
+  throw new Error('Streaming rounds must preserve B and decode six constructed chunks in two steps');
+}
 
 // Historical H200 FIFO Code2Wav comparison from Awesome batch.md / PR #2271.
 export const H200_FIFO_BATCH_SMALL = 1;

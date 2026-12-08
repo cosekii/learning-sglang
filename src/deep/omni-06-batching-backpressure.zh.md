@@ -231,61 +231,60 @@ $$O=C_{ABC}-24000=27000-24000=3000$$
 
 第 5 步看 Code2Wav 的一次性 batch 与流式 vocoder 的跨请求合步。两者都能让多条请求一起计算，但消息路径并不相同。
 
-## 第 5 步 · 一次性 batch 与流式合步不是同一条路
+## 第 5 步 · 同一组流状态连续走三轮
 
-> **一句话：** MiniCPM-o Code2Wav 收集完整请求做一次批量调用；可选的流式 vocoder 路径先把 chunk 放进各自状态，再让就绪请求合做一步。
+> **一句话：** 每段新到的 audio-code chunk 都先 ingest 进各自状态；同一组 A、B 先不运行，再共享一次计算，最后只让 A 单跑。
 
 ### 图上是什么
 
-- 左边是当前 MiniCPM-o `code2wav` 工厂：上限 16 条、零收集等待、`batch_wait_when_idle=false`。输入是两条完整的 `new_request`。
-- `SimpleScheduler.collect_batch()` 收好现成请求后，调用 `vocode_and_release([A, B])`。结果仍按 A、B 分开返回。
-- 右边是 `StreamingVocoderBase` 的可选跨请求 coalescing。输入是陆续到达的 `stream_chunk`，本例假设 A、B 都已满足本步子类的就绪条件。
-- 右侧先把 A、B 的 chunk 分别 ingest 到各自 stream state，再选出参与者并调用一次 `run_step([A, B])`。构造计划发生在选择与调用之间，图中没有单独的计划卡片。返回的 waveform 仍按 request id 对应到各自输出。
-- 动画先播放左侧收集与批量调用，再播放右侧 ingest、选择参与者和共享一步。每相只有一幅图变化。
-- 橙色都表示共享计算，但两边入口、状态和函数不同。不能把右图的 `run_step()` 标到 MiniCPM-o 左边的工厂里。
+- 左边保留 MiniCPM-o Code2Wav 的完整请求路径：上限 16、零等待、`batch_wait_when_idle=false`。`SimpleScheduler.collect_batch()` 收走 A、B，再由 `vocode_and_release([A, B])` 分别返回结果。
+- 右边始终使用同一个 A 状态和同一个 B 状态。fresh chunk 指已经存进状态、还没有解码的 chunk。教学选择器规定，存够两个 fresh chunk 的请求才就绪。
+- 第 1 轮 ingest A 的 `[1]` 和 B 的 `[10]`。两边都只有 1 个 fresh chunk，所以 `select_step_participants()` 返回 `[]`，不调用 `run_step`。
+- 第 2 轮 ingest A 的 `[2]` 和 B 的 `[20]`。两边都达到 2 个 fresh chunk，一次 `run_step([A, B])` 解出 A 的 `[1, 2]` 和 B 的 `[10, 20]`。
+- 第 3 轮 ingest A 的 `[3, 4]` 和 B 的 `[30]`。A 有 2 个 fresh chunk，B 只有 1 个，所以 `run_step([A])` 只解出 A 的 `[3, 4]`；B 的 1 个 fresh chunk 继续留着。
+- 动画先演左边，再逐相改变一张轮次卡：先 ingest，再选择，有参与者才调用。末相保留每轮输入、状态计数、选择结果和输出。手机用三张紧凑卡展示同一份记录，左路径缩成一行。
+- 蓝色表示流状态和选择，橙色表示真正发生的 `run_step`。没有选中参与者的轮次不会变橙。
 
 ### 代入图上的数
 
-设输入请求数为 $N=2$，本例共享计算次数为 $S=1$。两条路径都得到 $N=2$ 份独立输出：
+设教学就绪阈值为 $T=2$。第 $r$ 轮选择前，请求 $x$ 已存未解码的 chunk 数记为 $F_{r,x}$。选择结果和调用次数为：
 
-$$N=2,\qquad S=1,\qquad \text{outputs}=N=2$$
-
-若完全不共享调度计算，两条请求会对应两次调用；本例把调用次数从 $N=2$ 合为 $S=1$：
-
-$$N-S=2-1=1$$
+$$P_r=\{x\mid F_{r,x}\geq T\},\qquad C_r=\begin{cases}0&P_r=\varnothing\\1&\text{其他情况}\end{cases}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $N$ | 参与本例的请求数 | A、B 两条 |
-| $S$ | 本例的一次共享计算 | 左侧一次 batch 调用，或右侧一次 `run_step` |
-| outputs | 保留请求身份的输出数 | A、B 各一份，共两份 |
-| $N-S$ | 相对两次独立调用少的一次调度调用 | 2 减 1，得到 1 |
+| $T$ | 教学选择器要求的 fresh chunk 数 | 公开测试 fake 的阈值 2 |
+| $F_{r,x}$ | 第 $r$ 轮选择前已存未解码的 chunk 数 | 公开 fake 的 `frames.length - decoded_upto` |
+| $P_r$ | 本轮选中的参与者 | 先为空，再是 A、B，最后只有 A |
+| $C_r$ | 本轮 `run_step` 调用次数 | 空集为 0，否则为 1 |
 
-$N-S=1$ 只数调用次数，不等于延迟降低一半，也不证明吞吐翻倍。共享 kernel 的工作量、padding、流就绪条件和硬件都会改变结果。
+初始 $F_{0,A}=F_{0,B}=0$。每次选择前都先 append 新 chunk：
 
-### 左边的完整请求路径
+- **第 1 轮：** $F_{1,A}=0+1=1$，$F_{1,B}=0+1=1$。$P_1=\varnothing$，所以 $C_1=0$，两个 chunk 都留在状态里。
+- **第 2 轮：** $F_{2,A}=1+1=2$，$F_{2,B}=1+1=2$。$P_2=\{A,B\}$，所以 $C_2=1$。这次调用解出两边存着的各两个 chunk，fresh 计数归零。
+- **第 3 轮：** $F_{3,A}=0+2=2$，$F_{3,B}=0+1=1$。$P_3=\{A\}$，所以 $C_3=1$。A 解出两个 chunk，B 的 fresh 计数仍为 1。
 
-`create_code2wav_executor()` 返回的是 `SimpleScheduler`。它把 `vocode_and_release` 同时用于单条和批量路径，并传入请求上限、等待配置和可选 codec token 成本。当前模型配置为零等待，所以这里只收集已经到达的完整请求，不主动等空位填满。
+桌面汇总因此是 $0+1+1=2$ 次调用。输出共有 $2+2+2=6$ 个构造 audio-code 数值。这些计数只描述本例，不是延迟或吞吐测量。
 
-`vocode_and_release()` 调用 `vocode_code2wav_payloads()`，并在 `finally` 中逐条释放 reference。批量执行与资源释放属于这条工厂路径，和右侧的流式状态机不是同一套函数。
+### 就绪规则从哪里来
 
-### 右边的流式合步路径
+公开 coalescing fake 给每条请求分别保存 `frames` 和 `decoded_upto`。它选择至少有两个未解码项的请求，`run_step` 再消费这些选中请求的 fresh 项。公开测试先给 A、B 各一项，没有输出；再各给第二项，观察到一次 plan 和一次共享 step。第 3 轮是对同一规则另加的构造输入。
 
-`StreamingVocoderBase` 默认并不保证跨请求合步；子类要启用 `can_batch_stream_chunks`，并实现参与者、计划和 `run_step` 等钩子。比如 DotsTTS 的子类显式打开这个开关。
+`StreamingVocoderBase` 先 ingest 图中这些 audio-code chunk，再由 `pump_one_step()` 选择参与者。空选择会在构造计划和解码前返回。非空选择会构造计划、调用一次 `run_step()`，再按 request id 发出返回的 waveform。
 
-启用后，`on_stream_chunk_batch()` 在 `state_lock` 下先 ingest 本批所有 chunk，再执行 pump。`pump_one_step()` 选择本轮参与者、构造计划并调用一次 `run_step()`，然后把返回字典里的 waveform 发到对应请求。没有就绪参与者时，本步不运行。
-
-本例假设 A、B 同时就绪，所以它们共享一步。真实系统可以只有 A 就绪，也可以让某条流暂时不产生 waveform；不能把「收到两条 chunk」直接等同于「两条一定进入同一次计算」。
+`pump_streams()` 在仍有就绪积压时可以再次选择。这里一轮指一次 `pump_one_step()`。每轮展示完空调用、共享调用或单请求调用后，都没有请求达到立即再跑一轮的阈值。
 
 ### 边界与出处
 
-右侧某次共享计算抛出异常时，默认 `on_step_failure()` 会向所有参与者发错并清理它们的状态，外部 abort 清理由锁外代码执行。左侧批量结果与错误的处理不能直接套到这条流式路径上。
+两个 fresh chunk 的规则属于公开教学 fake，不是 MiniCPM-o 或所有子类的统一规则。DotsTTS 还检查 slot 资格、按兼容帧数分组并应用上限。通用 `run_step` 可以让某个参与者暂时没有 waveform；图中输出只属于这个构造例。一次 `run_step` 不等于一个 GPU kernel。
 
 - <code>sglang_omni/models/minicpm_o/<wbr>config.py:144-176</code>：MiniCPM-o Code2Wav 的 16 条、零等待和 idle=false 配置。
-- <code>sglang_omni/models/minicpm_o/<wbr>stages.py:397-465</code>：Code2Wav 工厂返回 `SimpleScheduler`，批量调用并逐条释放 reference。
-- <code>sglang_omni/scheduling/<wbr>streaming_vocoder.py:347-369</code>：先 ingest 所有 chunk，再在锁内 pump，锁外执行 abort 清理。
-- <code>sglang_omni/scheduling/<wbr>streaming_vocoder.py:776-796</code>：选择参与者、执行一次 `run_step`，再按 request id 发 waveform。
-- <code>sglang_omni/models/dots_tts/<wbr>vocoder.py:166-222</code>：一个实际启用跨请求流式合步的子类。
+- <code>sglang_omni/models/minicpm_o/<wbr>stages.py:397-465</code>：Code2Wav 的完整请求 `SimpleScheduler` 路径。
+- <code>sglang_omni/scheduling/<wbr>streaming_vocoder.py:347-365,617-682</code>：先把交付的 audio-code chunk ingest 到请求各自状态，再 pump。
+- <code>sglang_omni/scheduling/<wbr>streaming_vocoder.py:776-817</code>：空选择、一次 plan 和 `run_step`、按请求输出，以及重复 pump。
+- <code>tests/unit_test/scheduling/<wbr>test_streaming_vocoder.py:34-39,92-100,136-173</code>：fake 的请求状态、阈值、ingest 和按请求输出。
+- <code>tests/unit_test/scheduling/<wbr>test_streaming_vocoder.py:545-561,598-625</code>：无就绪与共享 step 测试，以及同一骨干上的单请求选择。
+- <code>sglang_omni/models/dots_tts/<wbr>vocoder.py:364-381,413-432</code>：生产子类额外的分组条件和共享 pool step。
 
 行号对应 <code>origin/main@<wbr>21a6d229c3d2075da5e97848f94e0d2ac8a2781a</code>。
 

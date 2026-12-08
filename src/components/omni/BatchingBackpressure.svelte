@@ -40,8 +40,8 @@
     CODE2WAV_MAX_BATCH_SIZE,
     CODE2WAV_BATCH_WAIT_MS,
     CODE2WAV_BATCH_WAIT_WHEN_IDLE,
-    STREAM_TEACHING_IDS,
-    STREAM_TEACHING_INPUT_COUNT,
+    STREAM_TEACHING_READY_CHUNKS,
+    STREAM_TEACHING_ROUNDS,
     STREAM_TEACHING_SHARED_STEPS,
     STREAM_TEACHING_OUTPUT_COUNT,
     H200_FIFO_BATCH_SMALL,
@@ -87,8 +87,8 @@
     caption: 'A and B use 21,000 frames. C crosses the 24,000-frame budget, so it waits despite free slots.',
     captionZh: 'A、B 已占 21000 帧，C 会超过 24000 帧预算。条数没满，C 也等下一批。',
   }, {
-    caption: 'The left collects whole requests. The right stores each stream\'s chunk before one shared step.',
-    captionZh: '左边收完整请求，右边先存各人的 chunk。两边都能合算，消息路径却不同。',
+    caption: 'Each round stores chunks before selection. Neither runs, then both share one step, then A runs alone.',
+    captionZh: '每轮先把 chunk 存进各自状态。第一轮不运行，第二轮共享一次计算，第三轮单跑 A。',
   }, {
     caption: 'In this H200 test, B8 throughput is 38% higher. That result does not promise a win elsewhere.',
     captionZh: '这组 H200 实验里，B8 吞吐高约 38%。它只说明当时条件，不保证别处更快。',
@@ -105,7 +105,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [5, 4, 5, 3, 6, 4, 5, 5];
+  const PHASE_COUNTS = [5, 4, 5, 3, 11, 4, 5, 5];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -133,7 +133,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 2 ? 610 : step === 4 || step === 6 ? 820 : step === 5 || step === 7 ? 700 : 680) : step === 2 ? 460 : step >= 4 ? 500 : step > 0 ? 450 : 410);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 4 ? 320 : step === 2 ? 610 : step === 6 ? 820 : step === 5 || step === 7 ? 700 : 680) : step === 2 ? 460 : step >= 4 ? 500 : step > 0 ? 450 : 410);
   const panels = $derived([
     { x: phone ? 15 : 20, y: phone ? 82 : 86, wait: 0 },
     { x: phone ? 15 : 375, y: phone ? 330 : 86, wait: BATCH_WAIT_ACTIVE_MS },
@@ -146,10 +146,11 @@
     { x: phone ? 15 : 20, y: phone ? 82 : 86, accepted: true, title: t('THIS BATCH · A + B fit', '这一批 · A + B 装得下') },
     { x: phone ? 15 : 375, y: phone ? 330 : 86, accepted: false, title: t('TRY ADDING C · over budget', '试着加入 C · 超出预算') },
   ]);
-  const streamPaths = $derived([
-    { x: phone ? 15 : 20, y: phone ? 82 : 92, kind: 'batch', title: t('MiniCPM-o Code2Wav · whole requests', 'MiniCPM-o Code2Wav · 完整请求') },
-    { x: phone ? 15 : 375, y: phone ? 400 : 92, kind: 'stream', title: t('StreamingVocoderBase · opt-in coalescing', 'StreamingVocoderBase · 可选跨请求合步') },
-  ]);
+  const STREAM_INGEST_PHASES = [3, 5, 8];
+  const STREAM_SELECT_PHASES = [4, 6, 9];
+  const STREAM_RUN_PHASES = [4, 7, 10];
+  const chunks = (values: readonly number[]) => `[${values.join(', ')}]`;
+  const participants = (ids: readonly string[]) => `[${ids.join(', ')}]`;
   const h200Bars = $derived([
     { batch: H200_FIFO_BATCH_SMALL, value: H200_FIFO_SMALL_REQUESTS_PER_S, x: phone ? 55 : 100 },
     { batch: H200_FIFO_BATCH_LARGE, value: H200_FIFO_LARGE_REQUESTS_PER_S, x: phone ? 185 : 290 },
@@ -175,7 +176,7 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 221 : 640} y={phone ? 76 : 20} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? 221 : 640} y={phone ? (step === 4 ? 20 : 76) : (step === 4 ? 50 : 20)} />
       <defs>
         <marker id="batch-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
           <path d="M0,0 L8,4 L0,8 Z" fill="var(--accent)" />
@@ -339,31 +340,56 @@
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Teaching costs, not a benchmark: 15000 + 6000 + 6000', 'A、B、C 是教学成本；15000 + 6000 + 6000 不是实测数据。') : t('A, B and C use teaching costs; 15,000 + 6,000 + 6,000 is not a benchmark.', 'A、B、C 是教学成本；15000 + 6000 + 6000 不是实测数据。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: streaming chunks use a different batch path.', '下一步：流式 chunk 需要不同于一次性请求的成批路径。') : t('Next: streaming chunks need a different batch path from one-shot requests.', '下一步：流式 chunk 需要不同于一次性请求的成批路径。')}</text>
       {:else if step === 4}
-      <text x={phone ? 15 : 20} y="20" class="tag strong">{phone ? t('Two compute-sharing paths · keep them separate', '两种共享计算的路径 · 不要混成同一段代码') : t('Two ways to share compute · do not merge these code paths', '两种共享计算的路径 · 不要混成同一段代码')}</text>
-      <text x={phone ? 15 : 20} y="44" class="tag">stream_chunk = {t('one small arriving piece of a request', '一条请求陆续到达的一小段')}</text>
-      <text x={phone ? 15 : 20} y="66" class="tag">{t('Blue: scheduler / stream state · orange: one shared compute', '蓝色：调度器或流状态 · 橙色：一次共享计算')}</text>
-      {#each streamPaths as panel}
-        {@const collected = panel.kind === 'batch' ? phase >= 1 : phase >= 3}
-        {@const selected = panel.kind === 'stream' && phase >= 4}
-        {@const computed = panel.kind === 'batch' ? phase >= 2 : phase >= 5}
-        <rect x={panel.x} y={panel.y} width={phone ? 270 : 325} height="290" rx="12" fill="var(--bg)" stroke="var(--line)" />
-        <text x={panel.x + 14} y={panel.y + 25} class="rowlabel">{panel.title}</text>
-        <text x={panel.x + 14} y={panel.y + 49} class="tag">{panel.kind === 'batch' ? (phone ? t(`cap ${CODE2WAV_MAX_BATCH_SIZE} · wait ${CODE2WAV_BATCH_WAIT_MS} ms · idle ${CODE2WAV_BATCH_WAIT_WHEN_IDLE}`, `上限 ${CODE2WAV_MAX_BATCH_SIZE} · 等待 ${CODE2WAV_BATCH_WAIT_MS} ms · idle ${CODE2WAV_BATCH_WAIT_WHEN_IDLE}`) : `max_batch_size = ${CODE2WAV_MAX_BATCH_SIZE} · wait = ${CODE2WAV_BATCH_WAIT_MS} ms · idle = ${CODE2WAV_BATCH_WAIT_WHEN_IDLE}`) : t('2 streams ready · subclass implements the step hooks', '2 条流就绪 · 子类实现合步钩子')}</text>
-        <rect x={panel.x + 16} y={panel.y + 65} width={phone ? 238 : 293} height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x={panel.x + (phone ? 135 : 162)} y={panel.y + 88} text-anchor="middle" class="mono strong">{panel.kind === 'batch' ? 'new_request: A + B' : 'stream_chunk: A + B'}</text>
-        <path d="M{panel.x + (phone ? 135 : 162)} {panel.y + 105} V{panel.y + 123}" stroke="var(--accent)" stroke-width="2" marker-end="url(#batch-arrow)" opacity={collected ? 1 : 0.15} />
-        <rect x={panel.x + 16} y={panel.y + 130} width={phone ? 238 : 293} height="42" rx="6" fill={collected ? 'var(--accent-soft)' : 'white'} stroke={collected ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={collected ? '0' : '4 3'} />
-        <text x={panel.x + (phone ? 135 : 162)} y={panel.y + 156} text-anchor="middle" class="tag strong">{panel.kind === 'batch' ? (collected ? 'SimpleScheduler.collect_batch' : 'collect_batch · waiting') : (collected ? 'ingest A → state A · ingest B → state B' : 'stream states · waiting')}</text>
-        <path d="M{panel.x + (panel.kind === 'batch' ? (phone ? 135 : 162) : 25)} {panel.y + 176} V{panel.y + 191}" stroke="var(--accent)" stroke-width="2" marker-end="url(#batch-arrow)" opacity={computed || selected ? 1 : 0.15} />
-        <text x={panel.x + (phone ? 135 : 162)} y={panel.y + 189} text-anchor="middle" class="tag">{panel.kind === 'batch' ? '' : selected ? 'select_step_participants → A + B' : collected ? t('participants not selected', '尚未选择参与者') : t('ingest first', '先 ingest')}</text>
-        <rect x={panel.x + 16} y={panel.y + 198} width={phone ? 238 : 293} height="48" rx="7" fill={computed ? 'var(--gen-soft)' : 'white'} stroke={computed ? 'var(--gen)' : 'var(--faint)'} stroke-width={computed ? 2 : 1} stroke-dasharray={computed ? '0' : '4 3'} />
-        <text x={panel.x + (phone ? 135 : 162)} y={panel.y + 227} text-anchor="middle" class="mono strong">{panel.kind === 'batch' ? `vocode_and_release([A, B])${computed ? '' : ' · waiting'}` : `run_step([A, B])${computed ? '' : ' · waiting'}`}</text>
-        <text x={panel.x + (phone ? 135 : 162)} y={panel.y + 272} text-anchor="middle" class="tag strong">{computed ? (panel.kind === 'batch' ? t('one batch call → A.result + B.result', '一次批量调用 → A.result + B.result') : t('one shared step → A.audio + B.audio', '一次合步 → A.audio + B.audio')) : t('outputs not returned', '输出尚未返回')}</text>
+      <text x={phone ? 15 : 20} y="20" class="tag strong">{phone ? 'StreamingVocoderBase · A + B' : t('Two batch paths · the right adds a readiness rule', '两条 batch 路径 · 右边新增就绪规则')}</text>
+      <text x={phone ? 15 : 20} y="44" class="tag">{t(`Teaching selector: ${STREAM_TEACHING_READY_CHUNKS} fresh chunks = ready`, `教学选择器：${STREAM_TEACHING_READY_CHUNKS} 个 fresh chunk 就绪`)}</text>
+      <text x={phone ? 15 : 20} y="66" class="tag">{t('fresh = stored, not decoded · ingest before selection', 'fresh = 已存未解码 · 先 ingest，再选择')}</text>
+      {#if phone}
+        <text x="15" y="80" class="tag">{phase >= 2 ? t('MiniCPM-o: 2 whole requests → 1 batch call', 'MiniCPM-o：2 条完整请求 → 1 次批量调用') : phase >= 1 ? t('MiniCPM-o: collect A + B', 'MiniCPM-o：收集 A + B') : t('MiniCPM-o: whole requests · collect first', 'MiniCPM-o：完整请求 · 先收集')}</text>
+      {:else}
+        <rect x="20" y="100" width="210" height="312" rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <text x="34" y="126" class="rowlabel">MiniCPM-o Code2Wav</text>
+        <text x="34" y="150" class="tag">{t('whole requests', '完整请求')}</text>
+        <text x="34" y="174" class="tag">cap {CODE2WAV_MAX_BATCH_SIZE} · wait {CODE2WAV_BATCH_WAIT_MS} ms · idle {CODE2WAV_BATCH_WAIT_WHEN_IDLE}</text>
+        <text x="34" y="204" class="mono strong">new_request: A + B</text>
+        <rect x="34" y="218" width="182" height="42" rx="6" fill={phase >= 1 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--faint)'} />
+        <text x="125" y="244" text-anchor="middle" class="tag strong">{phase >= 1 ? 'collect_batch([A, B])' : t('collect_batch · waiting', 'collect_batch · 等待')}</text>
+        <rect x="34" y="276" width="182" height="58" rx="7" fill={phase >= 2 ? 'var(--gen-soft)' : 'white'} stroke={phase >= 2 ? 'var(--gen)' : 'var(--faint)'} />
+        <text x="125" y="300" text-anchor="middle" class="mono strong">vocode_and_release</text>
+        <text x="125" y="322" text-anchor="middle" class="mono strong">([A, B]){phase >= 2 ? '' : t(' · waiting', ' · 等待')}</text>
+        <text x="125" y="362" text-anchor="middle" class="tag strong">{phase >= 2 ? t('one call → A.result + B.result', '一次调用 → A.result + B.result') : t('outputs not returned', '输出尚未返回')}</text>
+        <text x="125" y="390" text-anchor="middle" class="tag">{t('separate path from stream states', '与流状态分开的另一条路径')}</text>
+        <text x="250" y="86" class="rowlabel">{t('StreamingVocoderBase · same A + B states', 'StreamingVocoderBase · 同一组 A、B 状态')}</text>
+      {/if}
+      {#each STREAM_TEACHING_ROUNDS as round, i}
+        {@const x = phone ? 15 : 250}
+        {@const y = phone ? 90 + i * 62 : 100 + i * 110}
+        {@const w = phone ? 270 : 450}
+        {@const h = phone ? 48 : 90}
+        {@const ingested = phase >= STREAM_INGEST_PHASES[i]}
+        {@const selected = phase >= STREAM_SELECT_PHASES[i]}
+        {@const completed = phase >= STREAM_RUN_PHASES[i]}
+        {@const running = round.runCount > 0 && phase === STREAM_RUN_PHASES[i]}
+        <g data-stream-round={round.round}>
+          <rect x={x} y={y} width={w} height={h} rx="8" fill={running ? 'var(--gen-soft)' : 'var(--bg)'} stroke={running ? 'var(--gen)' : ingested && !completed ? 'var(--accent)' : 'var(--line)'} stroke-width={running || (ingested && !completed) ? 2 : 1} />
+          <text x={x + 10} y={y + (phone ? 15 : 22)} class="tag strong">R{round.round} · {ingested ? `+A${chunks(round.incoming.A)} +B${chunks(round.incoming.B)}` : t('waiting for new chunks', '等待新 chunk')}</text>
+          <text x={x + 10} y={y + (phone ? 30 : 48)} class="tag">{ingested ? `fresh A ${round.fresh.A}/${STREAM_TEACHING_READY_CHUNKS} · B ${round.fresh.B}/${STREAM_TEACHING_READY_CHUNKS}${selected ? ` → select ${participants(round.participants)}` : ''}` : t('state not read yet', '尚未读取状态')}</text>
+          <text x={x + 10} y={y + (phone ? 45 : 74)} class={running ? 'mono strong' : 'tag strong'}>{round.runCount === 0 ? (selected ? t('no run_step · no output', '不运行 run_step · 无输出') : t('ingest, then select', '先 ingest，再选择')) : !selected ? t('ingest, then select', '先 ingest，再选择') : !completed ? `run_step(${participants(round.participants)}) · ${t('next', '待执行')}` : round.round === 2 ? `run_step([A, B]) → A${chunks(round.outputs.A)} · B${chunks(round.outputs.B)}` : `run_step([A]) → A${chunks(round.outputs.A)} · ${t(`B keeps ${round.remaining.B}/${STREAM_TEACHING_READY_CHUNKS}`, `B 留 ${round.remaining.B}/${STREAM_TEACHING_READY_CHUNKS}`)}`}</text>
+        </g>
       {/each}
-      <text x={W / 2} y={phone ? 724 : 420} text-anchor="middle" class="mono strong">{phase >= 5 ? `${STREAM_TEACHING_INPUT_COUNT} ${t('inputs', '份输入')} → ${STREAM_TEACHING_SHARED_STEPS} ${t('shared compute', '次共享计算')} → ${STREAM_TEACHING_OUTPUT_COUNT} ${t('outputs', '份输出')}` : t(phone ? 'calls and outputs form in sequence' : 'two inputs per panel · calls and outputs form in sequence', '每幅图两份输入 · 调用和输出依次形成')}</text>
-      <text x={W / 2} y={phone ? 750 : 446} text-anchor="middle" class="tag">{phone ? t('MiniCPM-o: left · optional streaming coalescing: right', 'MiniCPM-o 走左侧 · 可选流式合步走右侧') : t('MiniCPM-o uses the left SimpleScheduler path; the right path is optional for streaming-vocoder subclasses.', 'MiniCPM-o 走左边的 SimpleScheduler；右边是流式 vocoder 子类的可选路径。')}</text>
-      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('A + B are examples; sharing a step keeps both identities.', 'A、B 是教学例子；合做一步不会抹掉各请求的身份。') : t('A and B are a teaching example; one shared step does not mean one request loses its identity.', 'A、B 是教学例子；合做一步不会抹掉各请求的身份。')}</text>
-      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: historical H200 results do not generalize.', '下一步：历史实验说明，更大 batch 不是普遍保证。') : t('Next: historical measurements show why a bigger batch is not a universal promise.', '下一步：历史实验说明，更大 batch 不是普遍保证。')}</text>
+      {#if !phone}
+        <rect x="500" y="12" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="516" y="21" class="tag">{t('state / select', '状态 / 选择')}</text>
+        <rect x="606" y="12" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x="622" y="21" class="tag">run_step</text>
+        <text x={W / 2} y="440" text-anchor="middle" class="mono strong">{t(`0 + 1 + 1 = ${STREAM_TEACHING_SHARED_STEPS} run_step calls · ${STREAM_TEACHING_OUTPUT_COUNT} chunks decoded`, `0 + 1 + 1 = ${STREAM_TEACHING_SHARED_STEPS} 次 run_step · 解码 ${STREAM_TEACHING_OUTPUT_COUNT} 个 chunk`)}</text>
+      {:else}
+        <rect x="15" y="266" width="8" height="8" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="28" y="274" class="tag">{t('state / select', '状态 / 选择')}</text>
+        <rect x="112" y="266" width="8" height="8" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x="125" y="274" class="tag">run_step</text>
+      {/if}
+      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Constructed rule · 1 run_step ≠ 1 GPU kernel', '教学构造 · 1 次 run_step ≠ 1 个 GPU kernel') : t('Constructed subclass rule; one run_step is not one GPU kernel.', '子类规则是教学构造；一次 run_step 不等于一个 GPU kernel。')}</text>
+      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: historical H200 results do not generalize.', '下一步：历史 H200 结果不能随意外推。') : t('Next: historical measurements show why a bigger batch is not a universal promise.', '下一步：历史实验说明，更大 batch 不是普遍保证。')}</text>
       {:else if step === 5}
       <text x={phone ? 15 : 20} y="20" class="tag strong">{t('HISTORICAL H200 EXPERIMENT · quoted, not rerun here', '历史 H200 实验 · 引用记录，本章没有重跑')}</text>
       <text x={phone ? 15 : 20} y="44" class="tag">FIFO · {H200_FIFO_REQUEST_COUNT} {t('requests', '条请求')} · {t('concurrency', '客户端并发')} {H200_FIFO_CLIENT_CONCURRENCY} · {t('wait', '主动等待')} {H200_FIFO_WAIT_MS} ms</text>
