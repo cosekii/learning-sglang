@@ -216,10 +216,11 @@
             <rect x="20" y="66" width="320" height="150" rx="10" fill="none" stroke="var(--muted)" stroke-dasharray="6 5" />
             <text x="40" y="110" class="label muted">{t("THE DICTATION'S PLACE", '听写占的位置')}</text>
             <text x="40" y="138" class="detail">{t('no card here yet', '这里还没有卡')}</text>
+            <rect x="16" y="236" width="328" height="158" rx="12" fill="none" stroke="var(--muted)" stroke-dasharray="6 5" />
           {/if}
           <g style="transform: translate(0px, {cardDY}px); transition: transform 320ms ease;">
-            <rect x="20" y="66" width="320" height="150" rx="10" fill="var(--bg)" stroke={cardWaiting ? 'var(--muted)' : 'var(--fg)'} stroke-dasharray={cardWaiting ? '6 5' : undefined} />
-            <text x="40" y="92" class={cardWaiting ? 'label muted' : 'label'}>{t('CARD A · REWRITE ANSWER', '卡片 A · 改写答案')}</text>
+            <rect x="20" y="66" width="320" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="92" class="label">{t('CARD A · REWRITE ANSWER', '卡片 A · 改写答案')}</text>
             <rect x="40" y="108" width="280" height="18" rx="5" fill="var(--accent-soft)" />
             <rect x="40" y="134" width="220" height="12" rx="5" fill="var(--accent-soft)" />
             <text x="40" y="176" class="detail">{t('a good answer, not inserted yet', '一个好答案，还没插入')}</text>
@@ -256,10 +257,11 @@
             <rect x="15" y="58" width="270" height="130" rx="10" fill="none" stroke="var(--muted)" stroke-dasharray="6 5" />
             <text x="30" y="96" class="label muted">{phase >= 2 ? t('THE DICTATION ENDS', '听写结束') : t('YOU START A DICTATION', '你开始一次听写')}</text>
             <text x="30" y="126" class="detail">{phase >= 2 ? t('it leaves no card', '它没留下卡片') : t('the new session needs the screen', '新任务要占屏幕')}</text>
+            <rect x="11" y="200" width="278" height="138" rx="12" fill="none" stroke="var(--muted)" stroke-dasharray="6 5" />
           {/if}
           <g style="transform: translate(0px, {cardDY}px); transition: transform 320ms ease;">
-            <rect x="15" y="58" width="270" height="130" rx="10" fill="var(--bg)" stroke={cardWaiting ? 'var(--muted)' : 'var(--fg)'} stroke-dasharray={cardWaiting ? '6 5' : undefined} />
-            <text x="30" y="82" class={cardWaiting ? 'label muted' : 'label'}>{t('CARD A · REWRITE ANSWER', '卡片 A · 改写答案')}</text>
+            <rect x="15" y="58" width="270" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="82" class="label">{t('CARD A · REWRITE ANSWER', '卡片 A · 改写答案')}</text>
             <rect x="30" y="98" width="240" height="18" rx="5" fill="var(--accent-soft)" />
             <rect x="30" y="124" width="190" height="12" rx="5" fill="var(--accent-soft)" />
             <text x="30" y="168" class="detail">{cardWaiting ? t('untouched: result, input, turns', '原样不动：结果、输入、轮次') : t('a good answer, not inserted yet', '好答案，还没插入')}</text>

@@ -11797,3 +11797,13 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **复跑**：`npm run build` **114 页**；十组审计 **140/140 assertions，failures 0，退出码 0**，十组终相 `3 / 3`。证据 `.bot/out/voxt-ch3-aria/matrix.json` 与十份 `<combo>.json`；截图 10 张 `.bot/out/voxt-ch3-aria/<combo>-final.png`，例如 `.bot/out/voxt-ch3-aria/en-desktop-direct-final.png`（本人无图像输入，**未目检**，只报 PNG 存在且为 1200×900）。
 - **未变**：教程源文件 `MicrophoneToVoiceFrames.svelte` 与上一提交相同（`ea38c370` 已含 ARIA 修复），本轮只加严断言脚本；其 transcript／mobile／deep／zh／readability 门结果不变（源未改）。
 - **提交**：`scripts/voxt-ch3-aria-audit.mjs` ＋本报告。
+
+## lane d · 2026-12-08 05:47 · Voxt-13（Ch.19 Step 2）：给等待的卡补上虚线停靠位
+
+- **修哪个 finding**：Voxt-13（P0，Ch.17／18／19／20 机制；台账记 Ch.17／18 已 GO、Ch.19–20 开放）的 Ch.19 子项，即 **Voxt-15（P1，19/2「被盖住的卡」）**——要求同一张卡下移到底层再浮回顶层，保持布局与身份一致。deep（`voxt-answer-cards-and-sessions.en.md:28`「Card A steps aside into a dashed box: waits underneath」）与 ARIA 都写卡片「sliding down into a dashed grey box」，但可见舞台此前只把卡下移 174 px 并给它自身加虚线边，**「下面的虚线框」并不存在**，属 deep／ARIA 与舞台不一致。
+- **改动**（`src/components/voxt/AnswerCardsSessions.svelte`）：在 `cardWaiting` 两相（phase 1–2）新增虚线停靠框——桌面 `x16 y236 w328 h158`、手机 `x11 y200 w278 h138`，正好罩住下移后的卡（桌面 y240、手机 y204），上方的下移箭头已指向该框；卡 A 自身改回实线边与实线标题，身份与内容不变，避免双重虚线。其它对象、数字、Step 1→2→3 接缝与 Ch.20 均未动。这样画面与 deep／ARIA「下移进虚线框、原样等待、再浮回」一致。
+- **为什么不是重复返工**：先按 direction 核对开放项。**Voxt-114 上一轮已推**（`ea38c370`／`4cc4ee77`），不返工。其他开放 P0／P1 抽查到的当前 HEAD 都已含已推修复材料：Ch.9 JSONL 已补 `heard`、Ch.15 已标 new constructed Thursday-plan、Ch.1 Step 3 已改 new example、Ch.16 隐私已按 `LogText` 条件化、Ch.24 已显式 `1.6 s → time jump → 5 min`、Ch.28 已写「both drop the end word」等。故取最老开放 P0（Voxt-13）里**仍与叙述不符**的 Ch.19 子项作为本单元。
+- **硬门**（本人自起 4322、自起自查）：`npm run build` **114 页**；`BOOK=voxt ONLY=19 npm run transcript` **6 步、无 flag、章节 transcript 无 diff**；`BOOK=voxt ONLY=19 npm run mobile` **360／390／430 无 layout breaks**；`BOOK=voxt node scripts/deep-check.mjs 19` ok；`BOOK=voxt ONLY=19 node scripts/zh-check.mjs` **all clear**；`BOOK=voxt ONLY=19 npm run readability` **6 步 0 机械问题**；`git diff --check` 通过。
+- **证据与视觉边界**：截图 `.bot/out/voxt19-slot/en-p1.png`（phase 1 停靠）、`zh-p1.png`、`en-final.png`。本模型**无图像输入、未目检 PNG**：R6／#4／#5 与内容／显示洞计数记 **unrun**，交有图像能力的复审或主人查看；只报 PNG 已生成、DOM/transcript 门通过。本地地址 `http://localhost:4322/learning-sglang/voxt/ch/answer-cards-and-sessions/?step=2`（收尾关 server，复看 `npx astro dev --background`）。
+- **提交**：`src/components/voxt/AnswerCardsSessions.svelte` ＋本报告。文案未改，故 `transcript/voxt/answer-cards-and-sessions.md` 无 diff；`transcript/README.md` 的 roster 噪声已还原；误生成的 `http:/` 目录已删。
+- **接下来**：继续按 direction 取最老且无已推／未提交修复的开放 Voxt P0／P1；若均已有已推未审修复，则推进 Voxt-13 的 Ch.19 其余出口或 Ch.20 机制，避开 Ch.3 Step 2、Ch.4、Ch.10 Step 1／9／10、Ch.11、Ch.12 Step 3、Ch.29、Ch.33、Ch.35～42 的未审后续。Voxt-99 等旧项保持开放，不回退已推结论。
