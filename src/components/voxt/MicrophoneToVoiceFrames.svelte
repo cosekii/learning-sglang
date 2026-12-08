@@ -72,8 +72,8 @@
     en: 'The picture builds in order: the microphone box appears, the sound wave draws 100 milliseconds at a time and one audio frame appears under each finished piece, until ten frames fill one second.',
     zh: '画面按顺序形成：麦克风框出现，声波每画过 100 毫秒，下面就出现一帧，直到十帧装满一秒。',
   }, {
-    en: 'Two rows of numbered boxes appear, channel A and channel B, with four instants each. An arrow averages each column, so a third row appears holding the averages 18, 30, 42 and 54 below the two channels.',
-    zh: '先出现两行带数字的格子，声道 A 和声道 B，各四个瞬间。一个箭头把每一列平均，于是下面出现第三行，装着 18、30、42、54 这些平均值。',
+    en: 'Two rows of numbered boxes appear, channel A and channel B, with three instants each. An arrow averages each column, so a third row appears holding the averages 18, 30 and 42 below the two channels.',
+    zh: '先出现两行带数字的格子，声道 A 和声道 B，各三个瞬间。一个箭头把每一列平均，于是下面出现第三行，装着 18、30、42 这些平均值。',
   }, {
     en: 'A strip of six input boxes appears for the microphone at 48,000 numbers a second. An arrow resamples three numbers into one, so a shorter strip of two boxes appears for the model at 16,000 a second. The formula then multiplies 16,000 by 0.1 seconds to show 1,600 numbers in the 100 millisecond frame from Step 1.',
     zh: '先出现麦克风每秒 48,000 个的六个输入格子。一个箭头把三个数并成一个，于是出现更短的、模型每秒 16,000 个的两个格子。最后的算式把 16,000 乘 0.1 秒，得到第 1 步那个 100 毫秒帧里的 1,600 个数。',

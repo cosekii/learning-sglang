@@ -11776,3 +11776,13 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 
 **硬门**：`npm run build` **114 页**；`BOOK=voxt ONLY=12 npm run transcript` **7 步、无 flag、无 diff**（deep 不进 transcript）；`readability` 7 步 0；`zh-check` all clear；`deep-check 12` ok；`git diff --check` 通过。
 - **提交**：`src/deep/voxt-meeting-capture-modes.en.md`、`src/deep/voxt-meeting-capture-modes.zh.md`（块级＋折行公式）＋本报告。
+
+## lane d · 2026-12-08 05:30 · Voxt-114 修复：Ch.3 Step 2 双语 ARIA 与可见三时刻对齐
+
+- **修的 finding**：Voxt-114（P1）。`MicrophoneToVoiceFrames.svelte` 的 Step 2 双语 accessible name 原写「channel A and channel B, with four instants each … averages 18, 30, 42 and 54」，与可见舞台不符：舞台只画三列 `[12,20,28]`、`[24,40,56]`，平均为 `18/30/42`，止于 42。英中桌面与 360／390／430 px、direct／previous 十组均复现。
+- **改动**：`src/components/voxt/MicrophoneToVoiceFrames.svelte` 的 `ariaLabels[1]` 英中两版改为「three instants each」「三个瞬间」，平均值改为 `18, 30 and 42`／`18、30、42`；删去 54。可见舞台、声道平均、`(12+24)÷2=18` 算术、Step 1→2→3 接缝均未动（固定复审已通过）。
+- **直接断言**：新增 `scripts/voxt-ch3-aria-audit.mjs`，覆盖十组入口 {en-desktop, zh-desktop, en-360, en-390, en-430} × {direct, prev}。每组断言：`data-animation-step=1`、`.counter=02 / 10`、ARIA 含三时刻且不含四时刻、ARIA 列出 18／30／42 且不含 54、可见平均框显示 18／30／42 且无 54、中英 ARIA 各自为 `18、30、42`／`18, 30 and 42` 序列。实跑 **150/150 assertions，failures 0，退出码 0**。证据 `.bot/out/voxt-ch3-aria/matrix.json` 与十份 `<combo>.json`（本地）。
+- **硬门复跑**（dev server 4322，本人自起自查）：`npm run build` **114 页**；`BOOK=voxt ONLY=3 node scripts/transcript.mjs` **10 步**、章节 transcript 无 diff；`BOOK=voxt ONLY=3 node scripts/mobile.mjs` **360/390/430 无 layout breaks**；`BOOK=voxt node scripts/deep-check.mjs 3` ok；`BASE=… BOOK=voxt ONLY=3 node scripts/zh-check.mjs` **all clear**；`BOOK=voxt ONLY=3 STEP=2 node scripts/readability.mjs` **0 机械问题**；`git diff --check` 通过。
+- **评分**：本次只改 accessible name，属可访问性缺陷修复。可见机制的易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞沿用固定 `3f843f66` 复审；未重跑视觉冷读，R6／#4／#5 记 **unrun**，不宣称视觉通过。
+- **提交**：`src/components/voxt/MicrophoneToVoiceFrames.svelte`、`scripts/voxt-ch3-aria-audit.mjs`、本报告。`transcript/README.md` 由 transcript 工具改动但为 roster 无关噪声，已还原，保持本轮聚焦。
+- **接下来**：按 direction lane d 第 3 条，避开 Ch.3 Step 2 未审后续、Ch.4、Ch.10 Step 1／9／10、Ch.11、Ch.12 Step 3、Ch.29、Ch.33、Ch.35～42 的已推或未提交后续，取 review.md 中最老且无已推或未提交修复的开放 Voxt P0／P1。Voxt-99 保持开放。
