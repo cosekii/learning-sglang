@@ -33,3 +33,38 @@ Pinned `datasets/common.py:23-41` defines `DatasetRow` with `prompt`, `prompt_le
 ### Next
 
 The next step derives X's length pairs from `random_input_len`, `random_output_len` and `random_range_ratio`, then derives Y by setting the ratio to 1.
+
+## Step 2 · A ratio sets the sampling range
+
+> **In one line:** `random_range_ratio` sets the lower bound for random input and output lengths; 0.5 does not fix every row to half the full length.
+
+### On the stage
+
+- The configuration starts with full input 16, full output 8 and ratio 0.5. The token-ID path avoids special-token text adjustments.
+- The input lower bound is 8 and the output lower bound is 4. The upper bounds remain 16 and 8 because `randint` excludes its `high` argument.
+- X uses one constructed set of draws from those ranges: inputs `[8, 11, 14, 16]` and outputs `[4, 6, 7, 8]`.
+- Setting ratio 1 collapses the choices to input 16 and output 8. Four such rows form Y.
+
+### Formula
+
+$$\mathrm{low}=\max(\operatorname{int}(\mathrm{full}\times r),1),\qquad \ell\sim\operatorname{randint}(\mathrm{low},\mathrm{full}+1)$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $\mathrm{full}$ | Configured full input or output length | 16 and 8 on the configuration card |
+| $r$ | `random_range_ratio` | 0.5 for X; 1 for Y |
+| $\ell$ | One sampled length | A value from low through full, including both endpoints |
+
+### The numbers on the stage
+
+- Input: $\max(\operatorname{int}(16\times0.5),1)=8$, so the choices are 8 through 16.
+- Output: $\max(\operatorname{int}(8\times0.5),1)=4$, so the choices are 4 through 8.
+- X: $49+25=74$ tokens. Y with ratio 1: $64+32=96$ tokens.
+
+### Implementation boundary
+
+Pinned `datasets/common.py:58-66` computes the bounds, and `datasets/random.py:68-83` samples input and output lengths independently. `serving.py:2447-2452` makes 0.0 the default ratio, not 0.5. These arrays are constructed draws, not output from a seeded run. The text-mode special-token adjustment is not expanded here; the next step uses token IDs.
+
+### Next
+
+The length fields do not say which token IDs fill the prompt. The next step repeats and truncates one user prompt to meet A's sampled input length of 8.

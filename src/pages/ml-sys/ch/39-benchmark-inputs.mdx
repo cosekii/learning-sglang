@@ -15,6 +15,8 @@ export const deep = await deepFor('ml-sys-39-benchmark-inputs');
 
 Step 1 keeps Chapter 38 Step 3's constructed trace, `[0, 500, 1000, 1500] ms`, and makes all four requests successful. It then compares two constructed datasets. X has input lengths 8, 11, 14 and 16 and requested output lengths 4, 6, 7 and 8, so its pre-send account is `49 + 25 = 74` tokens. Y fixes every row to 16 input and 8 requested output tokens, so its account is `64 + 32 = 96`. `DatasetRow` stores `prompt`, `prompt_len` and `output_len` in `python/sglang/benchmark/datasets/common.py:23-41`; `serving.py:1625-1636` copies those fields into each request. The output length is only a request field at this point. These examples do not run a tokenizer or a server.
 
+Step 2 uses `datasets/common.py:58-66` and `datasets/random.py:68-83`. With full lengths 16 and 8 and `random_range_ratio = 0.5`, the lower bounds are `max(int(16 × 0.5), 1) = 8` and `max(int(8 × 0.5), 1) = 4`. `randint(low, full + 1)` includes the lower bound and excludes `full + 1`, giving 8–16 and 4–8. X's four pairs are constructed draws from those ranges. Setting the ratio to 1 leaves only 16 and 8, producing Y. `serving.py:2447-2452` sets the implementation default ratio to 0.0, so neither 0.5 nor 1 is presented as the default.
+
 The implementation references are pinned to `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`.
 
 </details>
@@ -23,6 +25,8 @@ The implementation references are pinned to `sgl-project/sglang@09cd93015a328781
 <summary>本章说法的出处</summary>
 
 第 1 步沿用第 38 章第 3 步的构造 trace `[0, 500, 1000, 1500] ms`，并设四个请求全部成功。随后比较两个构造数据集。X 的输入长度是 8、11、14、16，申请输出长度是 4、6、7、8，因此发送前 token 账是 `49 + 25 = 74`。Y 把每行固定为 16 个输入 token 和 8 个申请输出 token，因此发送前 token 账是 `64 + 32 = 96`。`python/sglang/benchmark/datasets/common.py:23-41` 的 `DatasetRow` 保存 `prompt`、`prompt_len` 和 `output_len`；`serving.py:1625-1636` 把这些字段复制进请求。此时输出长度只是请求字段。这些例子没有运行 tokenizer 或服务器。
+
+第 2 步依据 `datasets/common.py:58-66` 和 `datasets/random.py:68-83`。上限分别为 16 和 8、`random_range_ratio = 0.5` 时，下界是 `max(int(16 × 0.5), 1) = 8` 和 `max(int(8 × 0.5), 1) = 4`。`randint(low, full + 1)` 包含下界、不包含 `full + 1`，所以范围是 8–16 和 4–8。X 的四组长度是从这些范围构造的抽取结果。ratio 设为 1 后只留下 16 和 8，得到 Y。`serving.py:2447-2452` 把实现默认值设为 0.0，因此本例不把 0.5 或 1 写成默认值。
 
 实现出处固定为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`。
 

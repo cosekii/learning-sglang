@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { BENCH_INPUT_PLAN_MS, BENCH_REQUEST_IDS, BENCH_SGLANG_COMMIT, BENCH_X_INPUT_LENS, BENCH_X_INPUT_TOTAL, BENCH_X_OUTPUT_LENS, BENCH_X_OUTPUT_TOTAL, BENCH_X_PRE_SEND_TOTAL, BENCH_Y_INPUT_LENS, BENCH_Y_INPUT_TOTAL, BENCH_Y_OUTPUT_LENS, BENCH_Y_OUTPUT_TOTAL, BENCH_Y_PRE_SEND_TOTAL } from '../../ml-sys/numbers';
+  import { BENCH_INPUT_PLAN_MS, BENCH_REQUEST_IDS, BENCH_SGLANG_COMMIT, BENCH_X_INPUT_LENS, BENCH_X_INPUT_TOTAL, BENCH_X_OUTPUT_LENS, BENCH_X_OUTPUT_TOTAL, BENCH_X_PRE_SEND_TOTAL, BENCH_Y_INPUT_LENS, BENCH_Y_INPUT_TOTAL, BENCH_Y_OUTPUT_LENS, BENCH_Y_OUTPUT_TOTAL, BENCH_Y_PRE_SEND_TOTAL, BENCH_RANDOM_INPUT_LEN, BENCH_RANDOM_OUTPUT_LEN, BENCH_RANDOM_RANGE_RATIO, BENCH_RANDOM_INPUT_LOW, BENCH_RANDOM_OUTPUT_LOW } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -29,6 +29,21 @@
       L('Dataset X gives each request a different length pair.', '数据集 X 给每个请求一组不同长度。'),
       L('Dataset Y fixes every pair to input 16 and requested output 8.', '数据集 Y 把每组长度固定为输入 16、申请输出 8。'),
       L(`The pre-send totals are ${BENCH_X_PRE_SEND_TOTAL} and ${BENCH_Y_PRE_SEND_TOTAL}.`, `发送前 token 合计分别是 ${BENCH_X_PRE_SEND_TOTAL} 和 ${BENCH_Y_PRE_SEND_TOTAL}。`),
+    ],
+  }, {
+    caption: `Range ratio ${BENCH_RANDOM_RANGE_RATIO} samples lengths ${BENCH_RANDOM_INPUT_LOW}–${BENCH_RANDOM_INPUT_LEN} and ${BENCH_RANDOM_OUTPUT_LOW}–${BENCH_RANDOM_OUTPUT_LEN}. Ratio 1 fixes ${BENCH_RANDOM_INPUT_LEN} and ${BENCH_RANDOM_OUTPUT_LEN}.`,
+    captionZh: `ratio ${BENCH_RANDOM_RANGE_RATIO} 的输入范围是 ${BENCH_RANDOM_INPUT_LOW}–${BENCH_RANDOM_INPUT_LEN}，输出范围是 ${BENCH_RANDOM_OUTPUT_LOW}–${BENCH_RANDOM_OUTPUT_LEN}。ratio 1 则固定为 ${BENCH_RANDOM_INPUT_LEN} 和 ${BENCH_RANDOM_OUTPUT_LEN}。`,
+    title: 'A ratio sets the sampling range', titleZh: 'ratio 决定长度抽样范围',
+    mobileTitle: 'Ratio 0.5 gives ranges', mobileTitleZh: 'ratio 0.5 给出范围',
+    subtitle: L('lengths · 1 of 4 in the dataset map', '长度 · 数据地图的第 1 项'),
+    footnote: L('constructed draws · default range_ratio = 0.0', '构造抽取 · 默认 range_ratio = 0.0'),
+    note: L('randint includes the low value and excludes high.', 'randint 包含下界，不包含 high。'),
+    desktopH: 600, phoneH: 730,
+    actions: [
+      L('Start with full input 16, full output 8 and ratio 0.5.', '先看输入上限 16、输出上限 8 和 ratio 0.5。'),
+      L(`The sampled ranges are ${BENCH_RANDOM_INPUT_LOW}–${BENCH_RANDOM_INPUT_LEN} and ${BENCH_RANDOM_OUTPUT_LOW}–${BENCH_RANDOM_OUTPUT_LEN}.`, `抽样范围分别是 ${BENCH_RANDOM_INPUT_LOW}–${BENCH_RANDOM_INPUT_LEN} 和 ${BENCH_RANDOM_OUTPUT_LOW}–${BENCH_RANDOM_OUTPUT_LEN}。`),
+      L(`X draws four pairs from those ranges: ${BENCH_X_PRE_SEND_TOTAL} tokens.`, `X 从这些范围抽出四组长度：共 ${BENCH_X_PRE_SEND_TOTAL} 个 token。`),
+      L(`Ratio 1 leaves only 16 and 8: Y has ${BENCH_Y_PRE_SEND_TOTAL} tokens.`, `ratio 1 只留下 16 和 8：Y 共 ${BENCH_Y_PRE_SEND_TOTAL} 个 token。`),
     ],
   }];
 
@@ -117,6 +132,34 @@
           <rect x="20" y={phone ? 500 : 478} width={W - 40} height={phone ? 82 : 62} rx="12" fill="var(--bg)" stroke="var(--line)" />
           <text x={W / 2} y={phone ? 528 : 505} text-anchor="middle" class="total">{t('MAP · 1 lengths → 2 prompt text', '地图 · 1 长度 → 2 prompt 文本')}</text>
           <text x={W / 2} y={phone ? 555 : 530} text-anchor="middle" class="small">{t('3 selected rows → 4 reported output tokens', '3 入选数据行 → 4 返回的输出 token')}</text>
+        {/if}
+      {:else if step === 1}
+        <rect x="20" y="98" width={W - 40} height="94" rx="12" fill="var(--panel)" stroke="var(--line)" />
+        <text x="34" y="124" class="boxtitle">RANDOM · {t('constructed token-ID draws', '构造 token ID 抽取')}</text>
+        <text x="34" y="151" class="mono">input_full = {BENCH_RANDOM_INPUT_LEN} · output_full = {BENCH_RANDOM_OUTPUT_LEN}</text>
+        <text x="34" y="176" class="mono">random_range_ratio = {BENCH_RANDOM_RANGE_RATIO}</text>
+        {#if phase >= 1}
+          {#each [
+            { name: t('INPUT LENGTH', '输入长度'), full: BENCH_RANDOM_INPUT_LEN, low: BENCH_RANDOM_INPUT_LOW, color: 'var(--accent)' },
+            { name: t('OUTPUT LENGTH', '输出长度'), full: BENCH_RANDOM_OUTPUT_LEN, low: BENCH_RANDOM_OUTPUT_LOW, color: 'var(--gen)' },
+          ] as range, i}
+            {@const y = phone ? 214 + i * 148 : 214}
+            <rect x={phone ? 12 : 20 + i * 350} y={y} width={phone ? 276 : 330} height="132" rx="12" fill="var(--bg)" stroke={range.color} />
+            <text x={phone ? 26 : 34 + i * 350} y={y + 27} class="boxtitle">{range.name}</text>
+            <text x={phone ? 26 : 34 + i * 350} y={y + 57} class="mono">low = max(int({range.full} × {BENCH_RANDOM_RANGE_RATIO}), 1) = {range.low}</text>
+            <text x={phone ? 26 : 34 + i * 350} y={y + 84} class="mono">randint({range.low}, {range.full + 1})</text>
+            <text x={phone ? 26 : 34 + i * 350} y={y + 110} class="total">{t('possible', '可抽')} = {range.low}…{range.full}</text>
+          {/each}
+        {/if}
+        {#if phase >= 2}
+          <rect x="20" y={phone ? 516 : 374} width={W - 40} height="78" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" data-drawn-lengths="X" />
+          <text x="34" y={phone ? 542 : 400} class="mono">X input = [{BENCH_X_INPUT_LENS.join(', ')}] → Σ {BENCH_X_INPUT_TOTAL}</text>
+          <text x="34" y={phone ? 568 : 426} class="mono">X output = [{BENCH_X_OUTPUT_LENS.join(', ')}] → Σ {BENCH_X_OUTPUT_TOTAL}</text>
+        {/if}
+        {#if phase >= 3}
+          <rect x="20" y={phone ? 610 : 474} width={W - 40} height="78" rx="12" fill="var(--gen-soft)" stroke="var(--gen)" data-drawn-lengths="Y" />
+          <text x="34" y={phone ? 636 : 500} class="mono">ratio = 1 → input {'{16}'} · output {'{8}'}</text>
+          <text x="34" y={phone ? 662 : 526} class="total">Y = {BENCH_Y_INPUT_TOTAL} + {BENCH_Y_OUTPUT_TOTAL} = {BENCH_Y_PRE_SEND_TOTAL} tokens</text>
         {/if}
       {/if}
       <text x={W / 2} y={H - 34} text-anchor="middle" class="note">{t(cur.note.en, cur.note.zh)}</text>
