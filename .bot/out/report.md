@@ -11786,3 +11786,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **评分**：本次只改 accessible name，属可访问性缺陷修复。可见机制的易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞沿用固定 `3f843f66` 复审；未重跑视觉冷读，R6／#4／#5 记 **unrun**，不宣称视觉通过。
 - **提交**：`src/components/voxt/MicrophoneToVoiceFrames.svelte`、`scripts/voxt-ch3-aria-audit.mjs`、本报告。`transcript/README.md` 由 transcript 工具改动但为 roster 无关噪声，已还原，保持本轮聚焦。
 - **接下来**：按 direction lane d 第 3 条，避开 Ch.3 Step 2 未审后续、Ch.4、Ch.10 Step 1／9／10、Ch.11、Ch.12 Step 3、Ch.29、Ch.33、Ch.35～42 的已推或未提交后续，取 review.md 中最老且无已推或未提交修复的开放 Voxt P0／P1。Voxt-99 保持开放。
+
+## lane d · 2026-12-08 05:40 · Voxt-114 断言加严：终相采集＋精确序列＋finally 关浏览器
+
+复审指出上一轮 `scripts/voxt-ch3-aria-audit.mjs` 的三处不足，均已修：
+1. **终相采集**：等待条件从 `phase >= 2` 改为 `phase === phaseMax`（Step 2 的 `data-animation-final-phase=3`），到终相后再 `sleep(400)` 让 250 ms fade 结束，并断言 `state.phase === state.finalPhase`。十组现在都打印 `phase 3 / 3`，采集态含终相才出现的 `(12 + 24) ÷ 2 = 18 · each column likewise`。符合 `.bot/EVAL.md:100` 的「先验证 counter 与 final phase 再提取」。
+2. **精确行内序列**：不再只查「SVG 里随便有三个平均」，改为断言可见 `<text>` 纯数字序列严格等于 `[12,20,28,24,40,56,18,30,42]`（两行输入＋输出行，DOM 顺序），第四个数或多余输入会失败；保留 ARIA 三时刻/18·30·42/无 54 检查。实测十组 `detailNumbers` 均为该序列。
+3. **异常也关浏览器**：浏览循环整体包进 `try/finally`，`finally` 里 `browser?.close()`；每个 tab 用内层 `try/finally` `page.close()`。上一轮首次超时遗留的 ppid Chrome 已清理。
+
+- **复跑**：`npm run build` **114 页**；十组审计 **140/140 assertions，failures 0，退出码 0**，十组终相 `3 / 3`。证据 `.bot/out/voxt-ch3-aria/matrix.json` 与十份 `<combo>.json`；截图 10 张 `.bot/out/voxt-ch3-aria/<combo>-final.png`，例如 `.bot/out/voxt-ch3-aria/en-desktop-direct-final.png`（本人无图像输入，**未目检**，只报 PNG 存在且为 1200×900）。
+- **未变**：教程源文件 `MicrophoneToVoiceFrames.svelte` 与上一提交相同（`ea38c370` 已含 ARIA 修复），本轮只加严断言脚本；其 transcript／mobile／deep／zh／readability 门结果不变（源未改）。
+- **提交**：`scripts/voxt-ch3-aria-audit.mjs` ＋本报告。

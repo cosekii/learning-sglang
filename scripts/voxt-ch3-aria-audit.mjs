@@ -30,7 +30,7 @@ const probe = () => {
   };
 };
 
-const browser = await launch({ port: 9379 });
+let browser;
 const results = [];
 const combos = [
   { name: 'en-desktop', lang: 'en', width: 1200, height: 900 },
@@ -40,36 +40,49 @@ const combos = [
   { name: 'en-430', lang: 'en', width: 430, height: 900, mobile: true },
 ];
 
-for (const c of combos) {
-  for (const entry of ['direct', 'prev']) {
-    const name = `${c.name}-${entry}`;
-    const page = await browser.tab({ width: c.width, height: c.height, mobile: !!c.mobile });
-    await page.goto(BASE + '?step=1');
-    await page.evaluate(`localStorage.setItem('lang', '${c.lang}')`);
-    if (entry === 'direct') {
-      await page.goto(BASE + '?step=2');
-    } else {
-      await page.goto(BASE + '?step=3');
-      await sleep(600);
-      await page.press('ArrowLeft');
+try {
+  browser = await launch({ port: 9379 });
+  for (const c of combos) {
+    for (const entry of ['direct', 'prev']) {
+      const name = `${c.name}-${entry}`;
+      const page = await browser.tab({ width: c.width, height: c.height, mobile: !!c.mobile });
+      try {
+        await page.goto(BASE + '?step=1');
+        await page.evaluate(`localStorage.setItem('lang', '${c.lang}')`);
+        if (entry === 'direct') {
+          await page.goto(BASE + '?step=2');
+        } else {
+          await page.goto(BASE + '?step=3');
+          await sleep(600);
+          await page.press('ArrowLeft');
+        }
+        const stateNow = () => page.evaluate(`(() => { const r = document.querySelector('figure.viz'); const counter = document.querySelector('.counter')?.textContent?.replace(/\\s+/g, ' ').trim(); return { phase: Number(r?.dataset.animationPhase), step: Number(r?.dataset.animationStep), counter, lang: document.documentElement.dataset.lang, phaseMax: Number(r?.dataset.animationFinalPhase) }; })()`);
+        const started = Date.now();
+        let finalMax = null;
+        let ok = false;
+        while (Date.now() - started < 12000) {
+          const st = await stateNow();
+          if (Number.isFinite(st.phaseMax) && st.phaseMax >= 0) finalMax = st.phaseMax;
+          if (st.step === 1 && st.counter === '02 / 10' && st.lang === c.lang && finalMax !== null && st.phase === finalMax) { ok = true; break; }
+          await sleep(80);
+        }
+        if (!ok) throw new Error(`${name}: Step 2 final phase ${finalMax} not reached`);
+        await sleep(400); // let the 250 ms fade of the final phase finish
+        const state = await page.evaluate(`(${probe.toString()})()`);
+        state.finalPhase = finalMax;
+        const screenshot = `${OUT}/${name}-final.png`;
+        writeFileSync(screenshot, await page.screenshot());
+        writeFileSync(`${OUT}/${name}.json`, JSON.stringify(state, null, 2));
+        results.push({ name, entry, lang: c.lang, viewport: `${c.width}x${c.height}`, screenshot, state });
+        console.log(name, '| step', state.step, '| phase', state.phase, '/', state.finalPhase, '| shot', screenshot);
+      } finally {
+        await page.close();
+      }
     }
-    const stateNow = () => page.evaluate(`(() => { const r = document.querySelector('figure.viz'); const counter = document.querySelector('.counter')?.textContent?.replace(/\\s+/g, ' ').trim(); return { phase: Number(r?.dataset.animationPhase), step: Number(r?.dataset.animationStep), counter, lang: document.documentElement.dataset.lang, phaseMax: Number(r?.dataset.animationFinalPhase) }; })()`);
-    const started = Date.now();
-    let ok = false;
-    while (Date.now() - started < 9000) {
-      const st = await stateNow();
-      if (st.step === 1 && st.counter === '02 / 10' && st.lang === c.lang && st.phase >= 2) { ok = true; break; }
-      await sleep(80);
-    }
-    if (!ok) throw new Error(`${name}: Step 2 hydrated with averages not reached`);
-    const state = await page.evaluate(`(${probe.toString()})()`);
-    writeFileSync(`${OUT}/${name}.json`, JSON.stringify(state, null, 2));
-    results.push({ name, entry, lang: c.lang, viewport: `${c.width}x${c.height}`, state });
-    console.log(name, '| step', state.step, '| phase', state.phase, '| aria', JSON.stringify(state.ariaLabel?.slice(0, 40)));
-    await page.close();
   }
+} finally {
+  browser?.close();
 }
-browser.close();
 
 const assertions = [];
 for (const r of results) {
@@ -78,16 +91,18 @@ for (const r of results) {
   const zh = r.lang === 'zh';
   const threeWord = zh ? '三个瞬间' : 'three instants';
   const fourWord = zh ? '四个瞬间' : 'four instants';
+  const EXPECTED = [12, 20, 28, 24, 40, 56, 18, 30, 42];
   a(s.step === '1', `data-animation-step is 1 (got ${s.step})`);
   a(s.counter === '02 / 10', `counter is 02 / 10 (got ${s.counter})`);
   a(s.lang === r.lang, `language is ${r.lang} (got ${s.lang})`);
+  a(Number.isFinite(s.finalPhase) && s.phase === s.finalPhase, `captured at the final phase ${s.finalPhase} (got ${s.phase})`);
   a(!!s.ariaLabel, 'has an accessible name');
   const aria = s.ariaLabel ?? '';
   a(aria.includes(threeWord), `ARIA says ${threeWord} (got ${aria})`);
   a(!aria.includes(fourWord), `ARIA does not say ${fourWord}`);
   for (const v of ['18', '30', '42']) a(aria.includes(v), `ARIA names average ${v}`);
   a(!/\b54\b/.test(aria), 'ARIA never names 54');
-  for (const v of [18, 30, 42]) a(s.detailNumbers.includes(v), `stage shows average ${v} (got ${JSON.stringify(s.detailNumbers)})`);
+  a(JSON.stringify(s.detailNumbers) === JSON.stringify(EXPECTED), `stage shows the exact ordered values ${JSON.stringify(EXPECTED)} (got ${JSON.stringify(s.detailNumbers)})`);
   a(!s.has54, 'stage never shows 54');
   if (zh) a(aria.includes('18、30、42'), 'Chinese ARIA lists the same 18、30、42 sequence');
   else a(/18, 30 and 42/.test(aria), 'English ARIA lists the same 18, 30 and 42 sequence');
