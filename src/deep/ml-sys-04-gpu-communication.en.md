@@ -65,7 +65,7 @@ Every GPU therefore receives $y=[10,10,10,10]$. `Reduce` returns the total to on
 
 Which processes represent these GPUs, and how does the program know the participant count? The next step draws the process group.
 
-Sources: `Awesome-ML-SYS-Tutorial/torch/torch-distributed/readme.md:510-526`; `zero-to-sglang/course-material/ch/part2/第9章_多进程与张量并行.md:82-105`.
+Sources: `Awesome-ML-SYS-Tutorial/torch/torch-distributed/readme.md:510-526`; [zero-to-sglang Part II Chapter 9: Multi-process and Tensor Parallelism](https://zero-to-sglang.datawhale.cc/eng/part2/Chapter9_Multi-process-and-Tensor-Parallelism.html) §3.1, `course-material/ch/part2/第9章_多进程与张量并行.md:82-105`.
 
 ## Step 3 · The process group numbers four participants
 

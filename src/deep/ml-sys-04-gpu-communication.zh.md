@@ -65,7 +65,7 @@ $$y_j=1+2+3+4=10,\qquad j\in\{0,1,2,3\}$$
 
 这些 GPU 由谁代表、程序怎样知道一共有多少参与者？下一步看进程组。
 
-来源：`Awesome-ML-SYS-Tutorial/torch/torch-distributed/readme.md:510-526`；`zero-to-sglang/course-material/ch/part2/第9章_多进程与张量并行.md:82-105`。
+来源：`Awesome-ML-SYS-Tutorial/torch/torch-distributed/readme.md:510-526`；[zero-to-sglang 第 2 部分第 9 章：多进程与张量并行](https://zero-to-sglang.datawhale.cc/ch/part2/%E7%AC%AC9%E7%AB%A0_%E5%A4%9A%E8%BF%9B%E7%A8%8B%E4%B8%8E%E5%BC%A0%E9%87%8F%E5%B9%B6%E8%A1%8C.html) §3.1，`course-material/ch/part2/第9章_多进程与张量并行.md:82-105`。
 
 ## 第 3 步 · 进程组给四个参与者编号
 

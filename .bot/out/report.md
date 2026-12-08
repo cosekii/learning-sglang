@@ -1,3 +1,72 @@
+## 2026-12-08 07:06 PST · lane k2 · ML Systems Ch.4 Step 2 双语 deep 补「多进程与张量并行」链接
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`35cc1592`，工作树干净。主 ML 表的 **44 个开放 P0／P1** 均已有已推或旧树材料，逐项清单见下；没有可取的开放 finding。按 direction 取最老仍缺课程链接且没有已推或未提交修复的 **ML 4 Step 2**。修复 review finding **0**、关闭 finding **0**，不改其他步、其他书或 `.bot/memory/`。
+- **最小修改**：英中 Step 2 的 `Sources／来源` 各把 zero-to-sglang Part II Chapter 9 的纯文本路径改成「Multi-process and Tensor Parallelism／多进程与张量并行」在线链接，补 §3.1，保留 `readme.md:510-526` 和 `course-material/ch/part2/第9章_多进程与张量并行.md:82-105`。课程 §3.1 定义 all-reduce 并把结果交给每个 rank，与 MDX 第 18／39 行一致。两个 URL 经 `curl` 均返回 HTTP **200**。这是本步新链接，不重复 Step 1 的「横向扩展」链接；舞台、caption、动画、数字、MDX、评分和章节导航未改，transcript 零 diff。
+- **硬门**：`npm run build` **114 页**通过；`BOOK=ml-sys ONLY=04 npm run transcript` 连续两次 SHA-256 均为 `b7240474bcf52c8c7fa189a5304133a0a63c6ce865b612a278b8f2e033b6f37b`，目标文件零 diff；全章 readability **7 步、0 机械问题**；deep-check **ok（7 steps）**；zh-check **all clear**；英文全章与中文 Step 2 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原，未跑全站回归。
+- **drawer 证据**：真实浏览器覆盖 Step 2 × 英中 × 1440／360／390／430 px，共 **8 个 drawer 状态、`failures=[]`**。每个状态均为 counter `02 / 07`、`linkCount=1`、链接可见，§3.1、Awesome 行号和课程行号保留；`aria-expanded`、焦点进入、正文／页面／表格 containment 及 Escape 焦点返回均通过，`bodyOverflow=documentOverflow=0`。证据为 `.bot/out/ml04-step2-deep-link-audit/report.json`。
+- **独立复核**：general reviewer 核对最终 diff、两个课程页面、MDX 出处、transcript SHA 和 8 条 drawer 记录后给 **scoped GO、剩余 must-fix 0**。两个 URL 由 reviewer 复测均为 HTTP 200；未重跑 build 或布局门，不转成协调 verdict，也不扩成本步或本章 EVAL GO。
+- **图像与边界**：代表图 `.bot/out/ml04-step2-deep-link-audit/en-1440-s2.png` 与 `zh-390-s2.png` 已生成；本模型不能读取 PNG，reviewer 未目检，不声称视觉或实际儿童冷读通过。未运行真实 NCCL、SGLang、模型、GPU、benchmark、CI、全站回归、辅助技术或主人最终视觉验收。
+- **环境与后续**：沿用本目录本地 `node_modules`，自起 **4857** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4857`，打开 `http://localhost:4857/learning-sglang/ml-sys/ch/04-gpu-communication/?step=2`，按 D 展开深入讲解。两个 deep 文件与本报告同批提交 `[k2] Link ML 4 Step 2 deep dive to tensor parallelism`，推 `origin/tutorials`。下一单元先重读 direction，再取最老合格 ML 项。
+
+### 开放 P0／P1 的逐项选单依据（44 IDs）
+
+主表为 `review.md:1823-1900`：**2 个 P0、42 个 P1**。主线程与 reviewer 分别对下列 **50 个唯一修复提交**运行 `git merge-base --is-ancestor <commit> origin/tutorials`，均为 `failures=[]`。只读 explorer 另核对旧树 dirty；这些记录只说明已有材料，不表示 finding 关闭或修复已获协调 verdict。
+
+| ID | 已推修复或保留材料 | 本轮选单 |
+|---|---|---|
+| ML-68 | `1f709401`, `79cab446` | 跳过：已推 |
+| ML-69 | `c4e5e816` | 跳过：已推 |
+| ML-70 | `6c8074a8`, `aad375cb` | 跳过：已推 |
+| ML-71 | `1f709401`, `54b8b1c5`, `7553d83a` | 跳过：已推 |
+| ML-72 | `d73cda97` | 跳过：已推 |
+| ML-73 | `52f918f9` | 跳过：已推 |
+| ML-74 | `b9c43baa` | 跳过：已推 |
+| ML-77 | `6cbbea06`, `b1c8c935` | 跳过：已推 |
+| ML-78 | `f64a4cb9`, `75e1466e` | 跳过：已推 |
+| ML-79 | `dfb6a572` | 跳过：已推 |
+| ML-80 | `a09c4e10` | 跳过：已推 |
+| ML-103 | `7f054aab`, `f9e97917` | 跳过：已推，按指示不返工 |
+| ML-105 | `ce399cef`, `662061a9` | 跳过：已推 |
+| ML-106 | `c51cc0ea` | 跳过：已推 |
+| ML-108 | `2c1b6768` | 跳过：已推 |
+| ML-109 | `9d6bc561` | 跳过：已推 |
+| ML-110 | `148a8b63` | 跳过：已推 |
+| ML-111 | `27421f63` | 跳过：已推 |
+| ML-112 | `b921d8ae` | 跳过：已推 |
+| ML-113 | `1723719a` | 跳过：已推 |
+| ML-114 | `edc35f28` | 跳过：已推 |
+| ML-115（P0） | `a5a6bdff` | 跳过：已推，按指示不返工 |
+| ML-116（P0） | `7d7c6a08` | 跳过：已推，按指示不返工 |
+| ML-117 | `ac6b798c` | 跳过：已推 |
+| ML-118 | `b62b9395` | 跳过：已推 |
+| ML-119 | `22258e80` | 跳过：已推 |
+| ML-120 | `9e5e1a16`, `bb4d6647` | 跳过：已推 |
+| ML-121 | `0023ea88` | 跳过：已推 |
+| ML-122 | `465717c4` | 跳过：已推 |
+| ML-123 | `327398b2` | 跳过：已推 |
+| ML-124 | `c3444198` | 跳过：已推 |
+| ML-125 | `260742c2` | 跳过：已推 |
+| ML-126 | `31d61c26` | 跳过：已推 |
+| ML-127 | `3569bac1` | 跳过：已推，按指示不返工 |
+| ML-132 | `daa2dc39`；`ls-k2-1207-164827` 保留 6 个 dirty 文件 | 跳过并保留旧树 |
+| ML-135 | `0fd29935` | 跳过：已推，按指示不返工 |
+| ML-136 | `f043ce70`；`ls-k2-1207-195156` 保留 6 个 Step 5 dirty 文件 | 跳过并保留旧树 |
+| ML-137 | `82636105`, `e62074a7` | 跳过：已推，按指示不返工 |
+| ML-138 | 无已推修复；`ls-k2-1207-212659` 保留 6 个 Step 6 dirty 文件 | 明确避开并保留旧树 |
+| ML-140 | `e45bafea` | 跳过：已推，避开 Step 7→Ch.25 接缝 |
+| ML-141 | `9279e5a7` | 跳过：已推，避开 Ch.25 Step 4 |
+| ML-142 | `58123c8f` | 跳过：已推，按指示不返工 |
+| ML-144 | `0fd29935` | 跳过：已推，按指示不返工 |
+| ML-145 | `0fd29935` | 跳过：已推，按指示不返工 |
+
+其余避让保持不变：`ls-k2-1208-024008` 的 ML 35 Step 4 有 8 个 dirty 文件；`ConstraintDecoding` Step 5 已有 `d987a66c／421e26ea` 和旧树材料；ML-107 的 `d560050b／c472ac69／e2733fcc` 已推，均不选择。
+
+**本轮总结（≤5 行）**：lane k2 给 ML Systems Ch.4 Step 2 的双语 deep 补上「多进程与张量并行」§3.1 可点链接，保留 Awesome 与课程行号；不改七步内容或评分。
+general reviewer scoped GO、must-fix 0；build 114 页、transcript 双跑同 SHA、readability／deep-check／zh-check／定向 mobile 全过，8 个 drawer 状态零失败。
+代表图 `.bot/out/ml04-step2-deep-link-audit/zh-390-s2.png`（本模型未目检），本地 `http://localhost:4857/learning-sglang/ml-sys/ch/04-gpu-communication/?step=2`。
+
+---
+
 ## 2026-12-08 06:50 PST · lane k2 · ML Systems Ch.10 Step 8 双语 deep 补「量化与低精度推理」链接
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`303f7541`，工作树干净。主 ML 表的 **44 个开放 P0／P1** 均已有已推修复或旧树未提交材料；ML-138 和 ML 35 Step 4 按 direction 避开，不搬写。承接上一报告的课程链接顺序，取最老仍有纯文本课程出处的 **ML 10 Step 8**。修复 review finding **0**、关闭 finding **0**，不改其他步、其他书或 `.bot/memory/`。
