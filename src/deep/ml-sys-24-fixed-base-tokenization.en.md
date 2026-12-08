@@ -179,45 +179,47 @@ Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `docs/sgl
 
 ## Step 5 · Use a base that never changes
 
-**One sentence.** The implementation renders each new message after one fixed system+user conversation, slices at a fixed role-specific character offset, and joins the resulting IDs with the correct mask.
+**One sentence.** Step 1's rollout returns with a constructed 22-character fixed base, so each new message can be sliced at a precomputed character offset, encoded, and appended with its role mask.
 
 ### On the stage
 
-- `BASE_CHAT_HISTORY` has one system and one user message. It contains no old assistant reasoning, and the slice removes this scaffolding.
-- Assistant rendering uses the base with a generation prompt and a fixed assistant offset. The first delta is `R0 R1 A0 A1 A2` with mask `1 1 1 1 1`.
-- Tool rendering uses the base without a generation prompt and a fixed tool offset. Its delta is `T0 T1 T2` with mask `0 0 0`.
-- The next assistant reuses the same base and adds `B0 B1` with mask `1 1`.
-- Joining the deltas reconstructs all ten response IDs and the seven-1, three-0 mask from Step 1.
+- This step returns to Step 1's rollout and its original meanings: `R/A` is the first assistant's reasoning and calculator call, `T` is the tool result, and `B` is the follow-up assistant. Step 4's local QwQ meanings do not carry over.
+- `BASE_CHAT_HISTORY` contains one system and one user message, with no old assistant content. The constructed serialization is `BASE = "system:Rules→user:2+2?"`, and `len(BASE) = 22` characters.
+- `→` counts as one character in this constructed serialization and means "next message". It is not presented as literal verl or QwQ template output.
+- The assistant offset uses the base rendered with `add_generation_prompt=True` and the constructed generation prompt `<assistant>`, which adds 11 characters. A generation prompt is the template's marker that asks for an assistant reply. The offset is `22 + 11 = 33`. The new assistant message uses `add_generation_prompt=False`, but its constructed assistant role prefix is still `<assistant>`. The flag does not remove that role prefix, so the full render is `BASE + "<assistant>" + "Think;Call calc"`. Slicing at 33 yields `Think;Call calc`; only then does `encode` produce symbolic IDs `R0 R1 A0 A1 A2` with mask `1 1 1 1 1`.
+- The tool offset uses the base with `add_generation_prompt=False`, so it is 22. The new tool message uses `False` too. Its sliced text is `tool:4`, which `encode` maps to `T0 T1 T2` with mask `0 0 0`.
+- The next assistant reuses offset 33 and the same assistant role prefix. Its sliced text is `The answer is 4.`, which becomes `B0 B1` with mask `1 1`.
+- The slice removes the fixed prefix from each current render. Earlier assistant deltas are not rendered again and remain in the joined training IDs, reconstructing all ten response IDs and the seven-1, three-0 mask.
 
 ### Formula and symbols
 
-$$\Delta_i=\operatorname{render}(B+m_i)[b_{r_i}:],\qquad I\leftarrow I\mathbin{+\!\!\!+}\operatorname{encode}(\Delta_i)$$
+$$b_{\mathrm{assistant}}=22+11=33,\qquad b_{\mathrm{tool}}=22$$
+$$\Delta_i=\operatorname{render}(B+m_i,\mathrm{False})[b_{r_i}:],\qquad I\leftarrow I\mathbin{+\!\!\!+}\operatorname{encode}(\Delta_i)$$
 $$\ell_i=\begin{cases}1&r_i=\mathrm{assistant}\\0&r_i=\mathrm{tool}\end{cases}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $B$ | Fixed system+user base conversation | `BASE_CHAT_HISTORY` |
+| $B$ | Fixed system+user base conversation | Constructed `BASE` on stage; implementation's `BASE_CHAT_HISTORY` |
 | $m_i$ | New assistant or tool message | This step's constructed messages |
 | $r_i$ | Role of message $i$ | Assistant or tool |
-| $b_{r_i}$ | Fixed character offset for that role | Base with or without generation prompt |
-| $\Delta_i$ | Rendered suffix for this message | Slice after $b_{r_i}$ |
-| $I$ | Joined training `input_ids` | Previous IDs plus `encode(delta)` |
+| $b_{r_i}$ | Character offset measured from the base with or without a generation prompt | 33 for assistant, 22 for tool |
+| $\Delta_i$ | Sliced text for this message, before `encode` | `render(..., False)[b_{r_i}:]` |
+| $I$ | Joined training `input_ids` | Earlier IDs plus `encode(delta)` |
 | $\ell_i$ | Loss mask for this delta | Assistant 1, tool 0 |
 
 ### The numbers on the stage
 
-| Delta | IDs | Mask |
-|---|---|---|
-| First assistant | `R0 R1 A0 A1 A2` | Five 1s |
-| Tool | `T0 T1 T2` | Three 0s |
-| Next assistant | `B0 B1` | Two 1s |
-| Joined | Ten IDs | Seven 1s, three 0s |
-
-The two offsets are character positions computed once from the fixed base. They are not token counts, and the base's IDs are not appended to the training sequence.
+- The base length is `7 + 5 + 1 + 5 + 4 = 22`: `system:`, `Rules`, `→`, `user:`, and `2+2?`.
+- The first assistant's offset prefix is `BASE + "<assistant>"`, so `22 + 11 = 33`. The render is `BASE + "<assistant>" + "Think;Call calc"`, and `render[33:] = "Think;Call calc"`. `encode` then returns the symbolic `R0 R1 A0 A1 A2` with five 1s.
+- The tool's offset prefix is `BASE`, so the offset is 22. The render is `BASE + "tool:4"`, and `render[22:] = "tool:4"`. `encode` then returns `T0 T1 T2` with three 0s.
+- The next assistant uses the same 33-character prefix. Its slice is `The answer is 4.`, which becomes `B0 B1` with two 1s.
+- Joining the new deltas gives ten IDs with seven 1s and three 0s. The fixed base contributes no IDs to that training sequence, and earlier assistant deltas remain present.
 
 ### Source boundary
 
-The fixed base assumes that the template does not conditionally rewrite its system or user content. Step 6 checks the joined IDs against full tokenization instead of treating that assumption as proof. The proposed QwQ-32B template revision and model-specific replacement templates are **not expanded in this deep dive**.
+The source measures the assistant offset from the fixed base rendered with `add_generation_prompt=True`. It renders the new assistant and tool messages with `False`, then slices, encodes, and appends them. `False` does not remove the assistant role header emitted for an assistant message. The constructed strings are not verl's literal `BASE_CHAT_HISTORY` (`You are a helpful assistant.` and `I am a user.`), and `<assistant>` is not a universal generation prompt. Actual strings and offsets depend on the template and supplied tool schemas.
+
+Every character in this constructed example is in the Basic Multilingual Plane, so Python's code-point `len` and JavaScript's UTF-16 `.length` both produce 22 and 33. The fixed base assumes that the template does not conditionally rewrite its system or user content. Step 6 checks the joined IDs against full tokenization instead of treating that assumption as proof. The proposed QwQ-32B template revision and model-specific replacement templates are **not expanded in this deep dive**.
 
 ### Next
 

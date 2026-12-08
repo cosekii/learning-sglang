@@ -43,12 +43,12 @@
     mobileFoot: 'QwQ-32B example · reasoning = scratch work.', mobileFootZh: 'QwQ-32B 例 · reasoning 是草稿。',
     phaseCount: 4, desktopH: 610, phoneH: 790,
   }, {
-    caption: 'A fixed system+user conversation supplies the starting point. Assistant and tool messages use their own fixed offsets.',
-    captionZh: '固定的 system+user 对话提供起点。assistant 和 tool 消息各自使用固定的偏移。',
+    caption: "Step 1's rollout returns with a fixed 22-character base. Assistant measures offset 33 with an 11-character prompt; tool uses 22.",
+    captionZh: '回到第 1 步的 rollout，固定基础对话长 22 字符。assistant 用 11 字符 generation prompt 量出 33 偏移，tool 用 22。',
     title: 'Use a base that never changes', titleZh: '使用不变的基础对话',
     mobileTitle: 'One fixed base for every message', mobileTitleZh: '每条消息都用同一基础对话',
-    foot: 'Two precomputed character offsets · symbolic IDs, not a tokenizer run.', footZh: '两个预先算出的字符偏移 · 符号 ID，未运行 tokenizer。',
-    mobileFoot: 'Two fixed offsets · constructed IDs.', mobileFootZh: '两个固定偏移 · 构造 ID。',
+    foot: 'Constructed serialization and symbolic IDs · not template output or a tokenizer run.', footZh: '构造的序列化字符串和符号 ID · 不是模板输出，未运行 tokenizer。',
+    mobileFoot: 'Constructed strings and IDs · no tokenizer run.', mobileFootZh: '构造字符串和 ID · 未运行 tokenizer。',
     phaseCount: 5, desktopH: 700, phoneH: 920,
   }, {
     caption: 'The final check compares joined deltas with full tokenization. Different IDs raise a warning; they are not rewritten.',
@@ -120,7 +120,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
   <div class="canvas">
-    <svg class:delta-step={step === 2} viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
+    <svg class:delta-step={step === 2} class:fixed-base-step={step === 4} viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
       <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       {#if step === 0}
@@ -250,34 +250,52 @@
         </g>
       {/if}
       {#if step === 4}
-        <text x={phone ? 18 : 30} y="60" class="label">{phone ? t('BASE = one system + one user', 'BASE = 一条 system + 一条 user') : t('BASE_CHAT_HISTORY = one system message + one user message', 'BASE_CHAT_HISTORY = 一条 system 消息 + 一条 user 消息')}</text>
+        {@const joinedIds = phase >= 3 ? T.response : phase >= 2 ? [...T.firstAssistant, ...T.tool] : T.firstAssistant}
+        {@const joinedCount = phase === 0 ? 0 : joinedIds.length}
+        <text x={phone ? 18 : 30} y="60" class="label">{phone ? t('BASE = system + user · no old assistant', 'BASE = system + user · 不含旧 assistant') : t('BASE_CHAT_HISTORY = system + user · no old assistant content', 'BASE_CHAT_HISTORY = system + user · 不含旧 assistant 内容')}</text>
         <rect x={phone ? 20 : 180} y={phone ? 84 : 90} width={phone ? 260 : 360} height="90" rx="11" fill="var(--panel)" stroke="var(--line)" />
-        <text x={W / 2} y={phone ? 114 : 120} text-anchor="middle" class="small strong">system | user</text>
-        <text x={W / 2} y={phone ? 148 : 152} text-anchor="middle" class="tiny">{t('no old assistant content · removed by the slice', '没有旧 assistant 内容 · 切片时移除')}</text>
+        <text x={W / 2} y={phone ? 116 : 120} text-anchor="middle" class="mono">BASE = "{T.fixedBase}"</text>
+        <text x={W / 2} y={phone ? 140 : 144} text-anchor="middle" class="tiny">len(BASE) = {T.fixedBaseOffset} {t('characters', '个字符')}</text>
+        <text x={W / 2} y={phone ? 164 : 168} text-anchor="middle" class="tiny">{phone ? t('R/A = reasoning / call · T = tool · B = next', 'R/A = 思考草稿 / 调用 · T = tool · B = 后续') : t('R/A = reasoning / call · T = tool · B = follow-up', 'R/A = 思考草稿 / 调用 · T = tool · B = 后续 assistant')}</text>
         <g opacity={phase >= 1 ? 1 : 0} class="reveal">
           <rect x={phone ? 20 : 30} y={phone ? 196 : 200} width={phone ? 260 : 315} height="170" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={phone ? 34 : 46} y={phone ? 226 : 230} class="small strong">assistant · {t('with generation prompt', '带 generation prompt')}</text>
-          <text x={phone ? 34 : 46} y={phone ? 256 : 260} class="tiny">{t('fixed assistant character offset', '固定的 assistant 字符偏移')}</text>
-          <text x={phone ? 34 : 46} y={phone ? 292 : 298} class="mono">{T.firstAssistant.join(' ')}</text>
-          <text x={phone ? 34 : 46} y={phone ? 330 : 338} class="small">loss_mask 1 1 1 1 1</text>
+          <text x={phone ? 34 : 46} y={phone ? 218 : 222} class="small strong">assistant · {t('fixed offset', '固定偏移')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 238 : 242} class="tiny">offset: add_generation_prompt=True</text>
+          <text x={phone ? 34 : 46} y={phone ? 256 : 260} class="tiny">{t('reply prompt', '回复提示')} "{T.fixedGenerationPrompt}" = {T.fixedGenerationPrompt.length} {t('chars', '字符')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 274 : 278} class="mono">offset = {T.fixedBaseOffset} + {T.fixedGenerationPrompt.length} = {T.fixedAssistantOffset}</text>
+          <text x={phone ? 34 : 46} y={phone ? 292 : 296} class="tiny">{t('new: prompt=False · role prefix stays', '新消息：prompt=False · 角色前缀保留')}</text>
+          <text data-fixed-assistant-slice="true" x={phone ? 34 : 46} y={phone ? 310 : 314} class="mono">slice = "{T.fixedAssistantRender.slice(T.fixedAssistantOffset)}"</text>
+          <text data-fixed-assistant-ids="true" x={phone ? 34 : 46} y={phone ? 328 : 332} class="mono">encode → {T.firstAssistant.join(' ')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 346 : 350} class="small">loss_mask 1 1 1 1 1</text>
         </g>
         <g opacity={phase >= 2 ? 1 : 0} class="reveal">
           <rect x={phone ? 20 : 375} y={phone ? 386 : 200} width={phone ? 260 : 315} height="170" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x={phone ? 34 : 391} y={phone ? 416 : 230} class="small strong">tool · {t('without generation prompt', '不带 generation prompt')}</text>
-          <text x={phone ? 34 : 391} y={phone ? 446 : 260} class="tiny">{t('fixed tool character offset', '固定的 tool 字符偏移')}</text>
-          <text x={phone ? 34 : 391} y={phone ? 482 : 298} class="mono">{T.tool.join(' ')}</text>
-          <text x={phone ? 34 : 391} y={phone ? 520 : 338} class="small">loss_mask 0 0 0</text>
+          <text x={phone ? 34 : 391} y={phone ? 416 : 230} class="small strong">tool · {t('fixed offset', '固定偏移')}</text>
+          <text x={phone ? 34 : 391} y={phone ? 438 : 252} class="tiny">offset: add_generation_prompt=False</text>
+          <text x={phone ? 34 : 391} y={phone ? 458 : 272} class="mono">offset = {T.fixedBaseOffset}</text>
+          <text x={phone ? 34 : 391} y={phone ? 478 : 292} class="tiny">{t('new: prompt=False too', '新消息：也是 prompt=False')}</text>
+          <text data-fixed-tool-slice="true" x={phone ? 34 : 391} y={phone ? 498 : 312} class="mono">slice = "{T.fixedToolRender.slice(T.fixedBaseOffset)}"</text>
+          <text data-fixed-tool-ids="true" x={phone ? 34 : 391} y={phone ? 518 : 332} class="mono">encode → {T.tool.join(' ')}</text>
+          <text x={phone ? 34 : 391} y={phone ? 538 : 352} class="small">loss_mask 0 0 0</text>
         </g>
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
           <rect x={phone ? 20 : 190} y={phone ? 576 : 400} width={phone ? 260 : 340} height="90" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={phone ? 34 : 206} y={phone ? 606 : 430} class="small strong">{t('next assistant · same fixed base', '下一条 assistant · 同一基础对话')}</text>
-          <text x={phone ? 34 : 206} y={phone ? 642 : 466} class="mono">{T.followUp.join(' ')} · loss_mask 1 1</text>
+          <text x={phone ? 34 : 206} y={phone ? 606 : 430} class="small strong">{t('next assistant · same 33 offset', '下一条 assistant · 同一 33 偏移')}</text>
+          <text data-fixed-follow-slice="true" x={phone ? 34 : 206} y={phone ? 628 : 452} class="mono">slice = "{T.fixedFollowUpRender.slice(T.fixedAssistantOffset)}"</text>
+          <text data-fixed-follow-ids="true" x={phone ? 34 : 206} y={phone ? 650 : 474} class="mono">encode → {T.followUp.join(' ')} · loss_mask 1 1</text>
         </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
-          <text x={phone ? 20 : 30} y={phone ? 710 : 540} class="small strong">{t('Joined deltas', '拼接后的增量')}</text>
-          {@render tokenRow(T.response, T.lossMask, phone ? 25 : 60, phone ? 726 : 556, phone ? 25 : 60, 'joined-fixed-base')}
+          <text x={W / 2} y={phone ? 692 : 516} text-anchor="middle" class="small">{t('Earlier assistant deltas stay in the joined training IDs.', '旧 assistant 增量仍留在拼接后的训练 ID 里。')}</text>
+        </g>
+        <text data-joined-count={joinedCount} x={phone ? 20 : 30} y={phone ? 710 : 540} class="small strong">{t(`Joined training IDs · ${joinedCount} IDs`, `拼接训练 ID · ${joinedCount} 个`)}{phase === 4 ? t(' · fixed prefix removed', ' · 固定前缀已切掉') : ''}</text>
+        {#if phase === 0}
+          <text x={W / 2} y={phone ? 752 : 582} text-anchor="middle" class="small">{t('fixed base contributes 0 IDs', '固定基础对话贡献 0 个 ID')}</text>
+        {:else}
+          {@render tokenRow(joinedIds, T.lossMask.slice(0, joinedCount), phone ? 25 : 60, phone ? 726 : 556, phone ? 25 : 60, 'joined-fixed-base')}
+        {/if}
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
           <text x={W / 2} y={phone ? 804 : 630} text-anchor="middle" class="result">{T.assistantTokens} × 1 + {T.toolTokens} × 0 · {T.totalTokens} IDs</text>
-          <text x={W / 2} y={phone ? 850 : 664} text-anchor="middle" class="small strong">{phone ? t('Next: compare joined and full IDs.', '下一步：对照拼接与完整 ID。') : t('Next: compare the joined IDs with full tokenization.', '下一步：把拼接 ID 与完整分词对照。')}</text>
+          <text x={W / 2} y={phone ? 850 : 650} text-anchor="middle" class="small strong">{phone ? t('Next: compare joined and full IDs.', '下一步：对照拼接与完整 ID。') : t('Next: compare the joined IDs with full tokenization.', '下一步：把拼接 ID 与完整分词对照。')}</text>
         </g>
       {/if}
       {#if step === 5}
@@ -342,7 +360,7 @@
           <text x={W / 2} y={phone ? 866 : 608} text-anchor="middle" class="small strong">{t('Chapter complete · this config keeps full reasoning by default', '本章收尾 · 这份配置默认保留完整 reasoning')}</text>
         </g>
       {/if}
-      {#if step === 3}
+      {#if step === 3 || step === 4}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('→ = next message · schematic, not template text', '→ = 下一条消息 · 示意，不是模板原文')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
@@ -363,6 +381,7 @@
   @media (min-width: 601px) {
     .footnote { font-size: 14px; }
     .delta-step .tiny, .delta-step .mono { font-size: 13px; }
+    .fixed-base-step .label, .fixed-base-step .small, .fixed-base-step .tiny, .fixed-base-step .mono { font-size: 14px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }

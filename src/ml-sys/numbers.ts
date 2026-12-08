@@ -1151,6 +1151,12 @@ const TOKENIZE_LOSS_MASK = [
 const TOKENIZE_DELTA_PREV = 'user:2+2?⏎assistant:Call calc';
 const TOKENIZE_DELTA_TOOL_SUFFIX = '⏎tool:4';
 const TOKENIZE_DELTA_ASSISTANT_SUFFIX = '⏎assistant:The answer is 4.';
+const TOKENIZE_FIXED_BASE = 'system:Rules→user:2+2?';
+const TOKENIZE_FIXED_GENERATION_PROMPT = '<assistant>';
+const TOKENIZE_FIXED_ASSISTANT_TEXT = 'Think;Call calc';
+const TOKENIZE_FIXED_TOOL_TEXT = 'tool:4';
+const TOKENIZE_FIXED_FOLLOW_UP_TEXT = 'The answer is 4.';
+const TOKENIZE_FIXED_ASSISTANT_PREFIX = TOKENIZE_FIXED_BASE + TOKENIZE_FIXED_GENERATION_PROMPT;
 export const AGENT_TOKENIZATION = {
   reasoning: TOKENIZE_REASONING,
   answer: TOKENIZE_ANSWER,
@@ -1171,9 +1177,27 @@ export const AGENT_TOKENIZATION = {
   deltaAssistantSuffix: TOKENIZE_DELTA_ASSISTANT_SUFFIX,
   deltaCurr: TOKENIZE_DELTA_PREV + TOKENIZE_DELTA_TOOL_SUFFIX,
   deltaOffset: TOKENIZE_DELTA_PREV.length,
+  fixedBase: TOKENIZE_FIXED_BASE,
+  fixedGenerationPrompt: TOKENIZE_FIXED_GENERATION_PROMPT,
+  fixedBaseOffset: TOKENIZE_FIXED_BASE.length,
+  fixedAssistantOffset: TOKENIZE_FIXED_ASSISTANT_PREFIX.length,
+  fixedAssistantText: TOKENIZE_FIXED_ASSISTANT_TEXT,
+  fixedToolText: TOKENIZE_FIXED_TOOL_TEXT,
+  fixedFollowUpText: TOKENIZE_FIXED_FOLLOW_UP_TEXT,
+  fixedAssistantRender: TOKENIZE_FIXED_ASSISTANT_PREFIX + TOKENIZE_FIXED_ASSISTANT_TEXT,
+  fixedToolRender: TOKENIZE_FIXED_BASE + TOKENIZE_FIXED_TOOL_TEXT,
+  fixedFollowUpRender: TOKENIZE_FIXED_ASSISTANT_PREFIX + TOKENIZE_FIXED_FOLLOW_UP_TEXT,
 };
 if (AGENT_TOKENIZATION.deltaCurr.slice(AGENT_TOKENIZATION.deltaOffset) !== AGENT_TOKENIZATION.deltaToolSuffix) {
   throw new Error('Tokenization delta offset must select exactly the tool suffix');
+}
+if (AGENT_TOKENIZATION.fixedBaseOffset !== 22 || AGENT_TOKENIZATION.fixedGenerationPrompt.length !== 11 || AGENT_TOKENIZATION.fixedAssistantOffset !== 33) {
+  throw new Error('Fixed-base offsets must be 22 characters without and 33 with the generation prompt');
+}
+if (AGENT_TOKENIZATION.fixedAssistantRender.slice(AGENT_TOKENIZATION.fixedAssistantOffset) !== AGENT_TOKENIZATION.fixedAssistantText
+  || AGENT_TOKENIZATION.fixedToolRender.slice(AGENT_TOKENIZATION.fixedBaseOffset) !== AGENT_TOKENIZATION.fixedToolText
+  || AGENT_TOKENIZATION.fixedFollowUpRender.slice(AGENT_TOKENIZATION.fixedAssistantOffset) !== AGENT_TOKENIZATION.fixedFollowUpText) {
+  throw new Error('Fixed-base offsets must select exactly each new message text');
 }
 if (AGENT_TOKENIZATION.totalTokens !== 10 || AGENT_TOKENIZATION.assistantTokens !== 7 || AGENT_TOKENIZATION.toolTokens !== 3) {
   throw new Error('Tokenization example must contain seven assistant and three tool tokens');

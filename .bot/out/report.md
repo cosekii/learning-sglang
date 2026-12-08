@@ -1,3 +1,19 @@
+## 2026-12-07 21:16 PST · lane k2 · ML-136：Ch.24 Step 5 可手算的 fixed-base 切片
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`0fd29935`，工作树干净。按用户指定和 review.md 取 **ML-136**，只改 ML Systems Ch.24 Step 5 及 Step 4→5 直接接缝；不返工已推待审的 ML-132／134／135／142／115／116。回归仍只有无具体失败行的 `exit 13`，不另立教程 finding。本轮形成 **1 项 ML-136 修复材料**；协调 finding 新增／关闭 **0／0**，ML-136 保持开放。
+- **可手算例**：本步回到第 1 步的 rollout 和 R/A/T/B 原义，不带入 Step 4 的 QwQ 局部定义。构造 `BASE = "system:Rules→user:2+2?"`，由 `7 + 5 + 1 + 5 + 4` 得到 22 字符；`→` 占一个字符，表示下一条消息，不是模板原文。assistant 用 `add_generation_prompt=True` 和 11 字符的 `<assistant>` 量出 `22 + 11 = 33` 偏移，tool 用 `False` 量出 22。完整渲染保留 assistant 角色前缀，三条文字切片分别为 `Think;Call calc`、`tool:4`、`The answer is 4.`，随后才由 `encode` 得到既有符号 ID 和 mask。切片移除固定前缀，旧 assistant 增量仍留在训练 ID 里。字符串、渲染、22／33 和三条切片都在 `AGENT_TOKENIZATION` 派生并有断言。
+- **机制动画与审稿修正**：首版只逐相揭示完整卡，且「new render: no generation prompt」与含 `<assistant>` 的构造渲染冲突。独立 reviewer 首轮 **NO-GO：易读 9/12、原十二项 20/24、2 内容洞**，另指出 `transcript/README.md` 无关 churn。修正后，台上明确 `add_generation_prompt=True／False` 和「角色前缀保留」，双语 deep／MDX 说明 flag 不删除角色前缀；底部同一条 joined training record 逐相累积 **0→5→8→10 IDs**，不再只是揭示结果卡。第二轮 reviewer **GO：易读 12/12、原十二项 24/24、内容洞 0、DOM／几何证据内显示洞 0**，无剩余 must-fix。R1：「从同一段 system+user 文字开始，数过固定开头，把每条新消息变成 ID，看训练列表从 0 到 5 到 8 到 10。」动画 census **M=1、S=0、F=0、X=0**。这些是作者侧材料，不是协调 verdict。
+- **硬门**：最终 `npm run build -- --config .bot/out/astro-k2.mjs` **112 页**；`BOOK=ml-sys ONLY=24 npm run transcript -- http://localhost:4840/learning-sglang` **7 步、0 flags**，双跑 SHA-256 均为 `b0df75e20842d531a734a9ade2065a0e39068fec7bbf9fe47ec1d0ebbbf1bf2b`；Step 5 readability **0 机械问题**；deep-check **7 步 ok**；zh-check **all clear**；英文整章及中文 Step 5 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已还原，未进入补丁。
+- **逐相与 deep 证据**：`.bot/out/ml136-step5-audit.mjs` 覆盖 English desktop／中文 desktop／中文 390 px × direct／previous × Step 5 phase 0–4，并在 previous 入口保存 Step 4 末相，最终 **33 stage states、failures=[]**。逐相检查 base 和 Step 1 图例、箭头脚注、prompt flag 与角色前缀、三条文字切片及 ID、旧增量保留、面板 containment、SVG 出界和字号；另逐相断言 joined count 和 ID 前缀精确为 **0→5→8→10→10**。桌面字号初测 **8.851 CSS px** 不合格，提高本步桌面 SVG 字号后，全矩阵最低 **10.157 CSS px**。`.bot/out/ml136-step5-deep/report.json` 的 **8 drawer states** 全过；另跑同八组末相呈现检查，桌面 caption 均 3 行，台上最低字号 **10.326 CSS px**。
+- **实图与代理边界**：逐相 PNG 与 deep 图存在 `.bot/out/ml136-step5-audit/` 和 `.bot/out/ml136-step5-deep/`，代表图 `.bot/out/ml136-step5-audit/zh-390-step5-direct-p4.png`，另有 2 倍舞台图 `zh-390-step5-stage2x.png`。本模型不能读取 PNG，未声称人类视觉通过。qwen2.5vl:7b 能读出 base、22／33、切片和 ID 保留，但会误解 generation prompt 的作用，并在部分回答里混淆文字切片与 ID，原始回答保留在 `coldread.json`，不采信其内容 verdict，也不据此记视觉零洞。未运行真实训练、tokenizer、模型、GPU、全站回归、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与后续**：本轮自起 **4840** dev server 已停止，自有浏览器脚本均关闭；收尾只看到 lane d 的 Chrome，未触碰。复看运行 `npx astro dev --background --port 4840 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4840/learning-sglang/ml-sys/ch/24-fixed-base-tokenization/?step=5`。提交 `[k2] Demonstrate fixed-base slices and ID accumulation`，推 `origin/tutorials`。下一单元按 review.md 修 Ch.24 Step 6 的 **ML-137**，一次一步。
+
+**本轮总结（≤5 行）**：lane k2 修 ML Systems Ch.24 Step 5 的 ML-136：用 22 字符 base、11 字符 prompt、33／22 偏移和三段文字切片演示 fixed-base，再由 `encode` 得到 ID；旧 assistant 增量保留，消息箭头不再有竖线歧义。
+独立 reviewer 从 NO-GO 复审为 GO：12/12、24/24、0 内容洞、0 证据内显示洞；joined record 实演 0→5→8→10 IDs，build 112 页，33 舞台＋8 deep 状态零失败。
+代表图 `.bot/out/ml136-step5-audit/zh-390-step5-direct-p4.png`，本地 `http://localhost:4840/learning-sglang/ml-sys/ch/24-fixed-base-tokenization/?step=5`。本模型未目检 PNG，ML-136 不自行关闭。
+
+---
+
 ## 2026-12-07 20:39 PST · lane k2 · ML-135：Ch.24 Step 4 标明 QwQ 新例边界
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`e48ea112`，工作树干净。按用户指定和 direction 取 **ML-135**，只改 ML Systems Ch.24 Step 4 及 Step 3→4 直接接缝；不返工已推待审的 ML-134／115／116，Step 5 的 `system | user` 留给 ML-136。回归仍只有无具体失败行的 `exit 13`，不另立教程 finding。本轮形成 **1 项 ML-135 修复材料**；协调 finding 新增／关闭 **0／0**，ML-135 保持开放。

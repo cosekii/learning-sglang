@@ -179,45 +179,47 @@ $$C_i\neq C_{i-1}\mathbin{+\!\!\!+}\Delta_i\quad\text{当模板改写旧内容�
 
 ## 第 5 步 · 使用不变的基础对话
 
-**一句话。** 实现在固定的 system+user 对话后渲染每条新消息，按角色使用固定的字符偏移切片，再用正确的 mask 拼接所得 ID。
+**一句话。** 回到第 1 步的 rollout，用构造的 22 字符固定基础对话预先量出偏移，再切出每条新消息的文字、编码并按角色拼上 mask。
 
 ### 图上是什么
 
-- `BASE_CHAT_HISTORY` 只有一条 system 和一条 user 消息，不含旧 assistant reasoning；切片会移除这部分脚手架。
-- assistant 渲染使用带 generation prompt 的基础对话和固定 assistant 偏移。第一段增量是 `R0 R1 A0 A1 A2`，mask 为 `1 1 1 1 1`。
-- tool 渲染使用不带 generation prompt 的基础对话和固定 tool 偏移。增量是 `T0 T1 T2`，mask 为 `0 0 0`。
-- 下一条 assistant 复用同一基础对话，加入 `B0 B1`，mask 为 `1 1`。
-- 拼接这些增量，还原第 1 步的 10 个 response ID 和 7 个 1、3 个 0 的 mask。
+- 本步回到第 1 步的 rollout 和原来的含义：`R/A` 是第一条 assistant 的思考草稿和计算器调用，`T` 是 tool 返回，`B` 是后续 assistant。第 4 步 QwQ 例里的局部含义不带过来。
+- `BASE_CHAT_HISTORY` 只有一条 system 和一条 user 消息，不含旧 assistant 内容。构造的序列化字符串是 `BASE = "system:Rules→user:2+2?"`，`len(BASE) = 22` 个字符。
+- `→` 在这个构造字符串里占一个字符，表示「下一条消息」。它不冒充 verl 或 QwQ 的模板原文。
+- assistant 偏移用 `add_generation_prompt=True` 渲染基础对话，并加上构造的 generation prompt `<assistant>`，所以增加 11 个字符。generation prompt 是模板用来要求 assistant 回答的标记，偏移因此是 `22 + 11 = 33`。新 assistant 消息使用 `add_generation_prompt=False`，但构造的 assistant 角色前缀仍是 `<assistant>`。这个 flag 不会删掉角色前缀，所以完整渲染是 `BASE + "<assistant>" + "Think;Call calc"`。从 33 切得到 `Think;Call calc`，随后 `encode` 才得到符号 ID `R0 R1 A0 A1 A2`，mask 为 `1 1 1 1 1`。
+- tool 偏移用 `add_generation_prompt=False` 渲染基础对话，所以是 22。新 tool 消息也使用 `False`。切出的文字是 `tool:4`，`encode` 映射为 `T0 T1 T2`，mask 为 `0 0 0`。
+- 下一条 assistant 复用偏移 33 和同一个 assistant 角色前缀。切出的文字是 `The answer is 4.`，编码为 `B0 B1`，mask 为 `1 1`。
+- 切片移除的是每次当前渲染里的固定前缀。旧 assistant 增量不再渲染，也不会被删掉，而是留在拼接后的训练 ID 里，最终还原 10 个 response ID 和 7 个 1、3 个 0 的 mask。
 
 ### 公式与符号
 
-$$\Delta_i=\operatorname{render}(B+m_i)[b_{r_i}:],\qquad I\leftarrow I\mathbin{+\!\!\!+}\operatorname{encode}(\Delta_i)$$
+$$b_{\mathrm{assistant}}=22+11=33,\qquad b_{\mathrm{tool}}=22$$
+$$\Delta_i=\operatorname{render}(B+m_i,\mathrm{False})[b_{r_i}:],\qquad I\leftarrow I\mathbin{+\!\!\!+}\operatorname{encode}(\Delta_i)$$
 $$\ell_i=\begin{cases}1&r_i=\mathrm{assistant}\\0&r_i=\mathrm{tool}\end{cases}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $B$ | 固定的 system+user 基础对话 | `BASE_CHAT_HISTORY` |
+| $B$ | 固定的 system+user 基础对话 | 图上构造的 `BASE`；实现里的 `BASE_CHAT_HISTORY` |
 | $m_i$ | 新的 assistant 或 tool 消息 | 本步构造的消息 |
 | $r_i$ | 第 $i$ 条消息的角色 | assistant 或 tool |
-| $b_{r_i}$ | 这个角色固定的字符偏移 | 带或不带 generation prompt 的基础对话 |
-| $\Delta_i$ | 这条消息渲染出的后缀 | 从 $b_{r_i}$ 开始切片 |
+| $b_{r_i}$ | 用带或不带 generation prompt 的基础对话量出的字符偏移 | assistant 为 33，tool 为 22 |
+| $\Delta_i$ | 这条消息切出的文字，尚未经过 `encode` | `render(..., False)[b_{r_i}:]` |
 | $I$ | 拼接后的训练 `input_ids` | 旧 ID 加 `encode(delta)` |
 | $\ell_i$ | 这段增量的 loss mask | assistant 为 1，tool 为 0 |
 
 ### 代入图上的数
 
-| 增量 | ID | Mask |
-|---|---|---|
-| 第一条 assistant | `R0 R1 A0 A1 A2` | 5 个 1 |
-| Tool | `T0 T1 T2` | 3 个 0 |
-| 下一条 assistant | `B0 B1` | 2 个 1 |
-| 拼接后 | 10 个 ID | 7 个 1、3 个 0 |
-
-两个偏移都是从固定基础对话算出的字符位置，不是 token 数。基础对话对应的 ID 不会追加进训练序列。
+- 基础对话长度是 `7 + 5 + 1 + 5 + 4 = 22`，五段依次是 `system:`、`Rules`、`→`、`user:`、`2+2?`。
+- 第一条 assistant 的偏移前缀是 `BASE + "<assistant>"`，所以 `22 + 11 = 33`。渲染为 `BASE + "<assistant>" + "Think;Call calc"`，`render[33:] = "Think;Call calc"`。随后 `encode` 才得到符号 `R0 R1 A0 A1 A2`，对应 5 个 1。
+- tool 的偏移前缀是 `BASE`，所以偏移为 22。渲染为 `BASE + "tool:4"`，`render[22:] = "tool:4"`。随后 `encode` 得到 `T0 T1 T2`，对应 3 个 0。
+- 下一条 assistant 使用同一个 33 字符前缀，切出 `The answer is 4.`，编码为 `B0 B1`，对应 2 个 1。
+- 拼接新增量后共有 10 个 ID、7 个 1 和 3 个 0。固定基础对话不给训练序列贡献 ID，旧 assistant 增量仍保留。
 
 ### 来源边界
 
-固定基础对话依赖一个假设：模板不会按条件改写其中的 system 或 user 内容。第 6 步用完整分词核对拼接 ID，不把这个假设当成证明。QwQ-32B 模板修订提案和模型专用替换模板**不在本步展开**。
+源码用带 `add_generation_prompt=True` 的固定基础对话量出 assistant 偏移。新 assistant 和 tool 消息都用 `False` 渲染，然后切片、编码并追加。`False` 不会删掉 assistant 消息的角色前缀。这里的构造字符串不是 verl 的 `BASE_CHAT_HISTORY` 原文（`You are a helpful assistant.` 和 `I am a user.`），`<assistant>` 也不是通用的 generation prompt。实际字符串和偏移取决于模板及提供的 tool schema。
+
+本例所有字符都在基本多文种平面，因此 Python 按 code point 计算的 `len` 和 JavaScript 按 UTF-16 计算的 `.length` 都得到 22 和 33。固定基础对话依赖一个假设：模板不会按条件改写其中的 system 或 user 内容。第 6 步用完整分词核对拼接 ID，不把这个假设当成证明。QwQ-32B 模板修订提案和模型专用替换模板**不在本步展开**。
 
 ### 接下来
 
