@@ -386,7 +386,7 @@
   .title { font-size: 16px; font-weight: 650; fill: var(--fg); }
   .subtitle { font-size: 13px; font-weight: 600; fill: var(--accent); }
   .label { font-size: 12px; font-weight: 700; fill: var(--fg); }
-  .detail { font-size: 11px; fill: var(--fg); }
+  .detail { font-size: 12px; fill: var(--fg); }
   .footnote { font-size: 11.5px; }
   .muted { fill: var(--muted); }
   .pt { font-size: 11px; fill: var(--muted); }
