@@ -1,3 +1,18 @@
+## 2026-12-07 22:07 PST · lane k2 · ML-137 跟进：英文手机面板 containment
+
+- **范围与复现**：开始 HEAD＝`origin/tutorials`＝`82636105`，工作树干净。按复核只修 Ch.24 Step 6 的英文手机溢出和 `real` 措辞，不改 warning 机制或来源链，也不处理 ML-138／139／140。先把 `en-360`、`en-390`、`en-430` 加入 `.bot/out/ml137-step6-audit.mjs`，未改教程即复现两张训练卡的溢出：**12.482658／13.632626／15.190655 CSS px**，与复核测量一致。此轮仍是 ML-137 修复材料，不自行关闭 finding。
+- **修复**：英文手机的训练文字拆成 `training uses joined response_ids` 与 `· 10 IDs` 两行，中文手机同样分行；两张手机卡高度由 350 调为 360，desktop 不变。去掉 `real`：本章这些是构造符号 ID，不是 tokenizer 输出。舞台恢复 `10 IDs`，deep／MDX 只在解释 batch 形状时使用 `unpadded`／「未补格」，仍保留单请求补格前计数、512 上限和下游 caller 来源链。
+- **扩展审计**：矩阵现有 English desktop、中文 desktop、中文 390 px、English 360／390／430 px，均覆盖 direct／previous 和 phase 0–4。最终 **12 entries、60 Step 6 states＋6 Step 5 previous states、failures=[]**，所有组合 `panelOverflow === 0`，最低可见 SVG 字号 **10.76 CSS px**；面板溢出负控仍会触发，direct／previous 终态一致。手机 caption 按手机行数门检查，不再误用桌面三行门；短英文脚注的两种既有措辞也能被检查正确识别。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **113 页**；transcript **7 步、0 flags**，双跑 SHA-256 均为 `9069fc05cd7df16d45b43caa5b6828d38a635fd7a4c2d9e656a5f27fb56c4127`；Step 6 readability **0 机械问题**；deep-check／zh-check 通过；英文整章与中文 Step 6 的 360／390／430 px mobile 均 **no layout breaks**；8 组双语 deep drawer 全过；`git diff --check` 通过。`transcript/README.md` 的生成器无关 churn 已还原。
+- **证据与边界**：代表图 `.bot/out/ml137-step6-audit/en-390-direct-p4.png`，纠正后的完整结果在 `.bot/out/ml137-step6-audit/report.json`，deep 结果在 `.bot/out/ml137-step6-deep/report.json`。本模型不能读取 PNG，未声称人类视觉通过；未运行真实 tokenizer、训练、模型、GPU、全站回归、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与提交**：自起 **4840** dev server 已停止，自有浏览器脚本均关闭，`pgrep -P 1` 无孤立 headless Chrome。复看运行 `npx astro dev --background --port 4840 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4840/learning-sglang/ml-sys/ch/24-fixed-base-tokenization/?step=6`。提交 `[k2] Keep training labels inside phone panels`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 修复 ML-137 英文手机跟进：训练标签拆成两行并去掉 `real`，三种英文手机宽度的两卡溢出均归零。
+扩展审计 12 entries、60 舞台＋6 前步状态全过，最低 10.76 CSS px；build 113 页，transcript 双跑同 SHA，8 deep 状态全过。
+代表图 `.bot/out/ml137-step6-audit/en-390-direct-p4.png`，本地 `http://localhost:4840/learning-sglang/ml-sys/ch/24-fixed-base-tokenization/?step=6`。本模型未目检 PNG，ML-137 不自行关闭。
+
+---
+
 ## 2026-12-07 21:50 PST · lane k2 · ML-137：Ch.24 Step 6 warning 后训练继续用哪份 ID
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`f043ce70`，工作树干净。按 direction 取最老合格项 **ML-137**，只改 ML Systems Ch.24 Step 6 及 Step 5→6→7 直接接缝；不返工已推待审步，也不提前处理 ML-138／139／140。回归仍只有无具体失败行的 `exit 13`，不另立教程 finding。本轮形成 **1 项 ML-137 修复材料**；协调 finding 新增／关闭 **0／0**，ML-137 保持开放。

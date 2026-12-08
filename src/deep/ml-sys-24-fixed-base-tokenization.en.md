@@ -234,9 +234,9 @@ Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `verl/wor
 ### On the stage
 
 - Both constructed cases start with `training · waiting for check`. Their training status changes only after that case's comparison finishes.
-- The matching case has ten IDs from joined deltas and the same ten IDs from full tokenization. The equality check passes without a warning or an exception, and its status changes to `training uses joined response_ids · 10 real IDs`.
+- The matching case has ten IDs from joined deltas and the same ten IDs from full tokenization. The equality check passes without a warning or an exception, and its status changes to `training uses joined response_ids · 10 IDs`.
 - The constructed mismatch has the same ten joined IDs but only eight IDs from a full inference render: `R0 R1` are absent.
-- That inequality produces only `logger.warning`. The recorded `input_ids` remain unchanged and no exception is thrown. Its training status also changes to `training uses joined response_ids · 10 real IDs`; the check does not replace or repair the IDs.
+- That inequality produces only `logger.warning`. The recorded `input_ids` remain unchanged and no exception is thrown. Its training status also changes to `training uses joined response_ids · 10 IDs`; the check does not replace or repair the IDs.
 - `enable_tokenization_sanity_check = True` enables the comparison. The check finds unequal lists, but it cannot decide which list is correct. The footnote also states that warning frequency was not measured.
 
 ### Formula and symbols
@@ -255,14 +255,14 @@ $$same=\mathrm{false}\Longrightarrow \operatorname{logger.warning}(\text{tokeniz
 
 | Case | Joined deltas | Full render | Result and training consumer |
 |---|---:|---:|---|
-| Match | 10 IDs | 10 IDs | No warning or throw; training uses the same 10 real response IDs from this request |
-| Constructed mismatch | 10 IDs | 8 IDs | Warning only; `input_ids` stays unchanged and training still uses those 10 real response IDs |
+| Match | 10 IDs | 10 IDs | No warning or throw; training uses the same 10 unpadded response IDs from this request |
+| Constructed mismatch | 10 IDs | 8 IDs | Warning only; `input_ids` stays unchanged and training still uses those 10 unpadded response IDs |
 
-The mismatch removes exactly the two old reasoning IDs shown in Step 4. The comparison catches that difference in lists rather than proving which list is correct for training or production. The ten IDs are this request's real response IDs before batch padding, below the pinned 512-response cap; they are not the final tensor width. This chapter did not measure how often the warning occurs.
+The mismatch removes exactly the two old reasoning IDs shown in Step 4. The comparison catches that difference in lists rather than proving which list is correct for training or production. The ten IDs are this request's unpadded response IDs before batch padding, below the pinned 512-response cap; they are not the final tensor width. This chapter did not measure how often the warning occurs.
 
 ### Source boundary
 
-The implementation logs a warning and decoded outputs at INFO level. It does not throw or rewrite IDs inside this check. Finalize derives `response_ids` from `input_ids[len(prompt_ids):]` at `schemas.py:202`, then derives it again after truncation at `:218`. The downstream rollout caller reads `req.response_ids` at `sglang_rollout.py:944-945`, pads responses at `:968-971`, and places them in the training batch at `:996-1006`. The stage's ten real IDs describe one request before that padding. Setting `enable_tokenization_sanity_check = False` disables the check for a discrepancy the user has already reviewed; that is not a fix.
+The implementation logs a warning and decoded outputs at INFO level. It does not throw or rewrite IDs inside this check. Finalize derives `response_ids` from `input_ids[len(prompt_ids):]` at `schemas.py:202`, then derives it again after truncation at `:218`. The downstream rollout caller reads `req.response_ids` at `sglang_rollout.py:944-945`, pads responses at `:968-971`, and places them in the training batch at `:996-1006`. The stage's ten IDs describe one request before that padding. Setting `enable_tokenization_sanity_check = False` disables the check for a discrepancy the user has already reviewed; that is not a fix.
 
 ### Next
 

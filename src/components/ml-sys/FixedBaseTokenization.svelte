@@ -300,7 +300,7 @@
       {/if}
       {#if step === 5}
         <text x={phone ? 18 : 30} y="60" class="label">enable_tokenization_sanity_check = True</text>
-        <rect data-case-panel="match" x={phone ? 20 : 30} y={phone ? 88 : 94} width={phone ? 260 : 315} height={phone ? 350 : 360} rx="11" fill="var(--panel)" stroke="var(--line)" />
+        <rect data-case-panel="match" x={phone ? 20 : 30} y={phone ? 88 : 94} width={phone ? 260 : 315} height="360" rx="11" fill="var(--panel)" stroke="var(--line)" />
         <text x={phone ? 34 : 46} y={phone ? 118 : 124} class="small strong">{t('MATCHING CASE', '一致例')}</text>
         <text x={phone ? 34 : 46} y={phone ? 156 : 164} class="tiny">joined deltas · {T.totalTokens} IDs</text>
         <text x={phone ? 34 : 46} y={phone ? 188 : 196} class="mono">{T.firstAssistant.join(' ')}</text>
@@ -314,9 +314,14 @@
           <text data-check-match="true" x={phone ? 34 : 46} y={phone ? 374 : 382} class="result">{t('same IDs ✓', 'ID 相同 ✓')}</text>
           <text x={phone ? 34 : 46} y={phone ? 400 : 408} class="tiny">{t('no warning · no throw', '不报警 · 不抛错')}</text>
         </g>
-        <text data-training-record="match" data-training-state={phase >= 2 ? 'continues' : 'waiting'} x={phone ? 34 : 46} y={phone ? 426 : 434} class="tiny">{phase >= 2 ? t(`training uses joined response_ids · ${T.totalTokens} real IDs`, `训练使用拼接 response_ids · ${T.totalTokens} 个真实 ID`) : t('training · waiting for check', '训练 · 等待检查')}</text>
+        {#if phone}
+          <text data-training-record="match" data-training-state={phase >= 2 ? 'continues' : 'waiting'} x="34" y="420" class="tiny">{phase >= 2 ? t('training uses joined response_ids', '训练使用拼接 response_ids') : t('training · waiting for check', '训练 · 等待检查')}</text>
+          {#if phase >= 2}<text x="34" y="442" class="tiny">· {T.totalTokens} {t('IDs', '个 ID')}</text>{/if}
+        {:else}
+          <text data-training-record="match" data-training-state={phase >= 2 ? 'continues' : 'waiting'} x="46" y="434" class="tiny">{phase >= 2 ? t(`training uses joined response_ids · ${T.totalTokens} IDs`, `训练使用拼接 response_ids · ${T.totalTokens} 个 ID`) : t('training · waiting for check', '训练 · 等待检查')}</text>
+        {/if}
 
-        <rect data-case-panel="mismatch" x={phone ? 20 : 375} y={phone ? 478 : 94} width={phone ? 260 : 315} height={phone ? 350 : 360} rx="11" fill="var(--bg)" stroke="var(--eos)" />
+        <rect data-case-panel="mismatch" x={phone ? 20 : 375} y={phone ? 478 : 94} width={phone ? 260 : 315} height="360" rx="11" fill="var(--bg)" stroke="var(--eos)" />
         <text x={phone ? 34 : 391} y={phone ? 508 : 124} class="small strong">{t('MISMATCH CASE', '不一致例')}</text>
         <text x={phone ? 34 : 391} y={phone ? 546 : 164} class="tiny">joined deltas · {T.totalTokens} IDs</text>
         <text x={phone ? 34 : 391} y={phone ? 578 : 196} class="mono">{T.firstAssistant.join(' ')}</text>
@@ -330,7 +335,12 @@
           <text data-check-warning="true" x={phone ? 34 : 391} y={phone ? 764 : 382} class="result">{t('different IDs → warning only', 'ID 不同 → 只报警')}</text>
           <text x={phone ? 34 : 391} y={phone ? 790 : 408} class="tiny">input_ids · {t('unchanged · no throw', '不改写 · 不抛错')}</text>
         </g>
-        <text data-training-record="mismatch" data-training-state={phase >= 4 ? 'continues' : 'waiting'} x={phone ? 34 : 391} y={phone ? 816 : 434} class="tiny">{phase >= 4 ? t(`training uses joined response_ids · ${T.totalTokens} real IDs`, `训练使用拼接 response_ids · ${T.totalTokens} 个真实 ID`) : t('training · waiting for check', '训练 · 等待检查')}</text>
+        {#if phone}
+          <text data-training-record="mismatch" data-training-state={phase >= 4 ? 'continues' : 'waiting'} x="34" y="810" class="tiny">{phase >= 4 ? t('training uses joined response_ids', '训练使用拼接 response_ids') : t('training · waiting for check', '训练 · 等待检查')}</text>
+          {#if phase >= 4}<text x="34" y="832" class="tiny">· {T.totalTokens} {t('IDs', '个 ID')}</text>{/if}
+        {:else}
+          <text data-training-record="mismatch" data-training-state={phase >= 4 ? 'continues' : 'waiting'} x="391" y="434" class="tiny">{phase >= 4 ? t(`training uses joined response_ids · ${T.totalTokens} IDs`, `训练使用拼接 response_ids · ${T.totalTokens} 个 ID`) : t('training · waiting for check', '训练 · 等待检查')}</text>
+        {/if}
         <text x={W / 2} y={phone ? 860 : 540} text-anchor="middle" class="small strong">{t('Next: choose whether rollout keeps old reasoning.', '下一步：选择 rollout 是否保留旧 reasoning。')}</text>
       {/if}
       {#if step === 6}
