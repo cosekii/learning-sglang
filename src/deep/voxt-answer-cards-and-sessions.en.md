@@ -8,6 +8,7 @@
 - **The card**: a Rewrite in Mail, holding the result, the paragraph it worked on, and turn 1 (the instruction and its answer). A failed session's card shows why instead.
 - What it holds: result (or why) · input · turns.
 - **Its buttons**: copy (the ✓ shows 2 s) · insert (back into the app it started in) · try again (another language) · follow-up (on this conversation) · close.
+- Then the same card plays two of them: copy marks a ✓ for two seconds; insert hides the card while it pastes into Mail and brings it back when the paste is not confirmed.
 - The chapter map: a covered card waits (2) · sessions (3) · switching (4) · titles (5) · restart and the history switch (6).
 
 ### In code
