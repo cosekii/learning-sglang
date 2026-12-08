@@ -1,13 +1,14 @@
 ## Step 1 · Ten new tokens, but only seven train
 
-**One sentence.** Two assistant messages contribute seven tokens and one tool message contributes three, but only the seven assistant tokens receive loss mask 1.
+**One sentence.** A user asks for `2 + 2`, the assistant calls a calculator, the tool returns `4`, and the follow-up assistant answers; only the two assistant messages enter loss.
 
 ### On the stage
 
-- The first assistant message has five symbolic IDs: two reasoning IDs `R0 R1` and three answer IDs `A0 A1 A2`.
-- The tool message has `T0 T1 T2`. The second assistant message has `B0 B1`.
-- Flattening preserves that order: `R0 R1 A0 A1 A2 T0 T1 T2 B0 B1`, ten IDs in total.
-- The loss row contains seven 1s under assistant IDs and three 0s under tool IDs. Blue marks tokens that train the model; orange marks tool tokens excluded from its loss.
+- One constructed rollout shows `user → assistant → tool → assistant`: `What is 2 + 2?`, `Think, then call calculator`, `calculator: 4`, and `The answer is 4.`
+- `U0 U1` are the user's prompt IDs. Inside the first assistant, `R0 R1` mark reasoning, meaning the model's scratch work, and `A0 A1 A2` mark the calculator call.
+- `T0 T1 T2` belong to the tool result. `B0 B1` belong to the follow-up assistant.
+- The flattened response excludes the user's prompt IDs: `R0 R1 A0 A1 A2 T0 T1 T2 B0 B1`, ten IDs in total. Blue marks assistant IDs and orange marks tool IDs.
+- The loss row contains seven 1s under assistant IDs and three 0s under tool IDs. Loss 1 means learn from that token; loss 0 means keep it as context without learning from it.
 
 ### Formula and symbols
 
@@ -16,7 +17,7 @@ $$m_j=\begin{cases}1&\text{token }j\text{ belongs to an assistant message}\\0&\t
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $N$ | New response tokens in this constructed rollout | Ten symbolic IDs on stage |
+| $N$ | New response tokens after the user prompt | Ten symbolic response IDs on stage |
 | $N_A$ | Assistant tokens | $2+3+2=7$ |
 | $N_T$ | Tool tokens | 3 |
 | $m_j$ | Loss mask at response position $j$ | Assistant 1, tool 0 |
@@ -27,20 +28,20 @@ $$m_j=\begin{cases}1&\text{token }j\text{ belongs to an assistant message}\\0&\t
 |---|---|---:|---:|
 | First assistant | `R0 R1 A0 A1 A2` | 5 | `1 1 1 1 1` |
 | Tool | `T0 T1 T2` | 3 | `0 0 0` |
-| Second assistant | `B0 B1` | 2 | `1 1` |
-| Total | Ten IDs | 10 | Seven 1s, three 0s |
+| Follow-up assistant | `B0 B1` | 2 | `1 1` |
+| Total response | Ten IDs | 10 | Seven 1s, three 0s |
 
-The model learns from its own seven outputs here. The tool's three tokens remain in the input context, but their loss mask is 0.
+The user's `U0 U1` stay in the prompt, so $N$ does not count them. The model learns from its seven assistant tokens. The three tool tokens remain in the input context with loss mask 0.
 
 ### Source boundary
 
-The IDs are constructed symbols, not a claim about how a real tokenizer spells these messages. Reasoning IDs remain visible because later steps examine templates that remove old reasoning. Padding and `position_ids` belong to Ch. 23 and are not repeated here.
+The dialogue and IDs form one constructed example. The IDs are symbols, not output from a tokenizer run. Reasoning IDs remain visible because later steps examine templates that remove old reasoning. Padding and `position_ids` belong to Ch. 23 and are not repeated here.
 
 ### Next
 
 Step 2 shows why tokenizing separate pieces can change the IDs at a text join, even when the decoded text is unchanged.
 
-Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `docs/sglang_multiturn/multiturn.rst:43-53` for the missing role alignment; `verl/workers/rollout/schemas.py:134-141,153-170` for assistant and tool mask assignment.
+Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `docs/sglang_multiturn/multiturn.rst:43-53` for the missing role alignment; `verl/workers/rollout/schemas.py:134-141,153-171` for assistant and tool mask assignment; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/fast_tokenization/multiturn_tokenization_and_masking_ZH.md:97-114` for learning only from assistant responses in a multi-turn rollout.
 
 ## Step 2 · One text join, two different ID lists
 

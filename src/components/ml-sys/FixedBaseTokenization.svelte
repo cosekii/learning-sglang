@@ -11,13 +11,13 @@
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const T = N.AGENT_TOKENIZATION;
   const steps = [{
-    caption: `This rollout adds ${T.totalTokens} tokens: ${T.assistantTokens} assistant and ${T.toolTokens} tool. Only the ${T.assistantTokens} assistant tokens enter loss.`,
-    captionZh: `这次 rollout 新增 ${T.totalTokens} 个 token：${T.assistantTokens} 个来自 assistant，${T.toolTokens} 个来自 tool。只有 ${T.assistantTokens} 个 assistant token 参与 loss。`,
+    caption: `Assistant and tool messages add ${T.totalTokens} response tokens. Only the ${T.assistantTokens} assistant tokens enter loss; tool tokens stay as context.`,
+    captionZh: `assistant 和 tool 新增 ${T.totalTokens} 个 response token。只有 ${T.assistantTokens} 个 assistant token 参与 loss，tool token 只作上下文。`,
     title: 'Ten new tokens, but only seven train', titleZh: '新增 10 个 token，只有 7 个参与训练',
     mobileTitle: '10 new tokens · 7 enter loss', mobileTitleZh: '10 个新 token · 7 个参与 loss',
     foot: 'Constructed symbolic IDs · not output from a tokenizer run.', footZh: '构造的符号 ID · 未运行真实 tokenizer。',
     mobileFoot: 'Constructed IDs · no tokenizer run.', mobileFootZh: '构造 ID · 未运行 tokenizer。',
-    phaseCount: 4, desktopH: 600, phoneH: 830,
+    phaseCount: 4, desktopH: 630, phoneH: 460,
   }, {
     caption: `Separate tokenization can change IDs at a join. Two newlines become ${T.newlineTogetherId} together, but ${T.newlineSeparateIds.join(' and ')} apart.`,
     captionZh: `分开分词可能改变接缝处的 ID。两个换行一起算得到 ${T.newlineTogetherId}，分开算得到 ${T.newlineSeparateIds.join(' 和 ')}。`,
@@ -124,31 +124,37 @@
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
       <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       {#if step === 0}
-        <text x={phone ? 18 : 30} y="60" class="label">{phone ? t('Messages keep their roles in the ID list.', 'ID 列表也要保留消息角色。') : t('Messages carry roles; the flattened ID list must keep them.', '消息带有角色；摊平成 ID 列表后仍要保留角色。')}</text>
+        <text x={phone ? 18 : 30} y="60" class="label">{phone ? t('Who wrote each token?', '每个 token 是谁写的？') : t('The flat IDs must remember who wrote each token.', '摊平后的 ID 仍要记住每个 token 是谁写的。')}</text>
+        <rect x={phone ? 20 : 30} y={phone ? 66 : 82} width={phone ? 260 : 660} height={phone ? 116 : 174} rx="11" fill="var(--bg)" stroke="var(--line)" />
+        {#if !phone}<text x="46" y="104" class="tiny strong">{t('ONE CONSTRUCTED ROLLOUT', '一个构造的 rollout')}</text>{/if}
+        <text x={phone ? 32 : 674} y={phone ? 82 : 104} text-anchor={phone ? 'start' : 'end'} class="tiny">user → assistant → tool → assistant</text>
         {#each [
-          { role: 'assistant', ids: T.firstAssistant, mask: [1, 1, 1, 1, 1] },
-          { role: 'tool', ids: T.tool, mask: [0, 0, 0] },
-          { role: 'assistant', ids: T.followUp, mask: [1, 1] },
+          { role: 'user', en: 'What is 2 + 2?', zh: '2 + 2 等于多少？', ids: ['U0', 'U1'] },
+          { role: 'assistant', en: 'Think, then call calculator', zh: '先思考，再调用计算器', ids: T.firstAssistant },
+          { role: 'tool', en: 'calculator: 4', zh: '计算器：4', ids: T.tool },
+          { role: 'assistant', en: 'The answer is 4.', zh: '答案是 4。', ids: T.followUp },
         ] as message, i}
-          {@const x = phone ? 20 : 30 + i * 230}
-          {@const y = phone ? 84 + i * 142 : 92}
-          <rect {x} {y} width={phone ? 260 : 200} height={phone ? 122 : 150} rx="11" fill={i === 1 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={i === 1 ? 'var(--gen)' : 'var(--accent)'} />
-          <text x={x + 14} y={y + 28} class="small strong">{message.role}</text>
-          <text x={x + 14} y={y + 55} class="tiny">{t(`${message.ids.length} new tokens`, `${message.ids.length} 个新 token`)}</text>
-          <text x={x + 14} y={y + 84} class="mono">{message.ids.join(' ')}</text>
-          {#if !phone}<text x={x + 14} y={y + 116} class="tiny">{t(message.role === 'assistant' ? 'model wrote these' : 'tool returned these', message.role === 'assistant' ? '模型写出' : '工具返回')}</text>{/if}
+          {@const x = phone ? 28 : 40}
+          {@const y = phone ? 88 + i * 24 : 114 + i * 32}
+          <rect data-dialogue={i} data-role={message.role} {x} {y} width={phone ? 244 : 640} height={phone ? 20 : 30} rx="6" fill={message.role === 'tool' ? 'var(--gen-soft)' : message.role === 'user' ? 'var(--panel)' : 'var(--accent-soft)'} stroke={message.role === 'tool' ? 'var(--gen)' : message.role === 'user' ? 'var(--line)' : 'var(--accent)'} />
+          <text x={x + 8} y={y + (phone ? 15 : 20)} class="tiny strong">{message.role}</text>
+          <text x={x + (phone ? 68 : 80)} y={y + (phone ? 15 : 20)} class="tiny">{t(message.en, message.zh)}</text>
+          {#if !phone || i === 0}<text x={x + (phone ? 236 : 620)} y={y + (phone ? 15 : 20)} text-anchor="end" class="mono">{message.ids.join(' ')}</text>{/if}
         {/each}
+        <text x={phone ? 32 : 46} y={phone ? 196 : 278} class={phone ? 'mono' : 'tiny'}>{phone ? t('U = user prompt · R/A = first assistant', 'U = user 提问 · R/A = 第一条 assistant') : t('U = user prompt · R/A = first assistant: reasoning / call', 'U = user 提问 · R/A = 第一条 assistant：思考草稿 / 调用')}</text>
+        <text x={phone ? 32 : 46} y={phone ? 212 : 298} class={phone ? 'mono' : 'tiny'}>{phone ? t('reasoning/call · T = tool · B = assistant 2', '思考草稿 / 调用 · T = tool · B = 后续 assistant') : t('T = tool result · B = follow-up assistant', 'T = tool 返回 · B = 后续 assistant')}</text>
         <g opacity={phase >= 1 ? 1 : 0} class="reveal">
-          <text x={phone ? 20 : 30} y={phone ? 526 : 306} class="small strong">{t('Flattened response IDs', '摊平后的 response ID')}</text>
-          {@render tokenRow(T.response, Array(T.totalTokens).fill(null), phone ? 25 : 60, phone ? 544 : 326, phone ? 25 : 60, 'flat')}
+          <text x={phone ? 20 : 30} y={phone ? 232 : 326} class="small strong">{phone ? t('Response IDs · U stays in prompt', 'response ID · U 留在 prompt') : t('Flattened response IDs · user U0 U1 stays in the prompt', '摊平后的 response ID · user 的 U0 U1 留在 prompt')}</text>
+          {@render tokenRow(T.response, T.lossMask, phone ? 25 : 60, phone ? 248 : 342, phone ? 25 : 60, 'flat')}
         </g>
         <g opacity={phase >= 2 ? 1 : 0} class="reveal">
-          <text x={phone ? 20 : 30} y={phone ? 634 : 420} class="small strong">loss_mask</text>
-          {@render tokenRow(T.response.map((_, i) => String(T.lossMask[i])), T.lossMask, phone ? 25 : 60, phone ? 652 : 440, phone ? 25 : 60, 'loss')}
+          <text x={phone ? 20 : 30} y={phone ? 306 : 418} class="small strong">loss_mask</text>
+          {@render tokenRow(T.response.map((_, i) => String(T.lossMask[i])), T.lossMask, phone ? 25 : 60, phone ? 322 : 434, phone ? 25 : 60, 'loss')}
+          <text x={W / 2} y={phone ? 380 : 488} text-anchor="middle" class="small">{phone ? t('1 = learn · 0 = context only', '1 = 学习 · 0 = 只作上下文') : t('loss 1 = learn from this token · loss 0 = read as context only', 'loss 1 = 学习这个 token · loss 0 = 只读作上下文')}</text>
         </g>
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-          <text x={W / 2} y={phone ? 746 : 532} text-anchor="middle" class="result">{T.assistantTokens} assistant → 1 · {T.toolTokens} tool → 0</text>
-          <text x={W / 2} y={phone ? 786 : 564} text-anchor="middle" class="small strong">{t('Next: what can change IDs at a text join?', '下一步：文字接缝会怎样改变 ID？')}</text>
+          <text data-context-result="true" x={W / 2} y={phone ? 402 : 540} text-anchor="middle" class="result">{phone ? t(`${T.assistantTokens} assistant → 1 · ${T.toolTokens} tool → context`, `${T.assistantTokens} assistant → 1 · ${T.toolTokens} tool → 上下文`) : t(`${T.assistantTokens} assistant → loss 1 · ${T.toolTokens} tool → context, loss 0`, `${T.assistantTokens} 个 assistant → loss 1 · ${T.toolTokens} 个 tool → 上下文，loss 0`)}</text>
+          <text x={W / 2} y={phone ? 426 : 582} text-anchor="middle" class="small strong">{phone ? t('Next: IDs at a text join?', '下一步：文字接缝处的 ID？') : t('Next: what can change IDs at a text join?', '下一步：文字接缝会怎样改变 ID？')}</text>
         </g>
       {/if}
       {#if step === 1}

@@ -1,3 +1,20 @@
+## 2026-12-07 18:27 PST · lane k2 · ML-132：Ch.24 Step 1 从具体对话到角色 mask
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`bdbdc101`，工作树干净。本 fresh clone 不搬写 direction 所指旧树 dirty；只修 ML Systems Ch.24 Step 1 的 **ML-132**，不开新章，不碰其他 lane 的书或 `.bot/memory/`。回归只有无具体失败行的 `exit 13`，不另立教程 finding。本轮形成 **1 项 ML-132 修复材料**；协调 finding 新增／关闭 **0／0**，ML-132 保持开放。
+- **机制修复**：舞台先给同一构造对话 `user → assistant → tool → assistant`：user 问 `2 + 2`，第一条 assistant 思考并调用计算器，tool 返回 4，后续 assistant 回答。`U` 是 user prompt；`R/A` 统一表示第一条 assistant 的 reasoning／计算器调用，`T` 是 tool 返回，`B` 是后续 assistant。随后同一记录依次摊平成 10 个 response ID、显示 `1111100011` 的 loss mask；`U0 U1` 留在 prompt，7 个 assistant token 参与 loss，3 个 tool token 只作上下文。双语 deep 与 MDX 同步，构造 ID 仍明确不是 tokenizer 运行输出。
+- **写线 reviewer 首轮与修正**：独立 reviewer 首轮 **NO-GO（10/12、22/24、3 内容洞＋1 显示洞）**，指出旧 transcript、两种 `A` 含义、tool mask 来源缺第 171 行、中文 390 px 机制全在首屏下。修正后用正确的 positional URL 重生成 transcript 和跑 mobile；双语统一 `R/A = first assistant: reasoning / call`；Step 1 引用扩为 `schemas.py:134-141,153-171`；手机保留全部对话文字和 ID，但压缩为 460 viewBox 高。
+- **最终独立冷读（作者材料，非协调 verdict）**：同一 reviewer 复审 **GO，易读 12/12、原十二项 24/24、内容洞 0、显示洞 0**，无剩余 scoped must-fix。R1：「模型学习 7 个 assistant token；计算器的 3 个 token 留在上下文，但不参与学习。」动画 census **M=1、S=0、F=0、X=0**。reviewer 另实测英中 360／390／430 px，六组终态 mask 均为 `1111100011`，最小可见 SVG 字号 **10.760–11.000 CSS px**。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **109 页**；`BOOK=ml-sys ONLY=24 npm run transcript -- http://localhost:4836/learning-sglang` **7 步、0 flags**，重生成 SHA-256 均为 `887dc58b46745d3a628326340bca2ff50694ee51646850186bc04118159b1f1b`；Step 1 readability **0 机械问题**；deep-check **7 步 ok**；zh-check **all clear**；英中整章及中文 Step 1 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。早前误用 `BASE` 跑 transcript／mobile 的结果未采用；生成器造成的 `transcript/README.md` 无关 churn 已还原。
+- **逐相与手机证据**：`.bot/out/ml132-step1-audit.mjs` 覆盖 English desktop／中文 desktop／中文 390 px × phase 0–3，另加中文手机 controls 阅读上下文物件，最终 **13 states、failures=[]**。中文 390 px 末相 `flatY=558.772`、`maskY=645.797`、`resultY=706.478`、`captionY=803.672`，均在 844 px 首屏；滚到 controls 后，对话、结果、caption 和 controls 仍在同一视口。8 个双语 deep drawer 状态也全过，焦点、Escape、正文／公式／表格／页面横溢均正常。
+- **实图与代理边界**：逐相 PNG 存在 `.bot/out/ml132-step1/`，代表图 `.bot/out/ml132-step1/zh-390-p3-controls.png`。本模型不能直接读取 PNG，未声称人类视觉通过。qwen2.5vl:7b 代理多次误读 mask，最后一次多图读取超时；原始回答留在 `coldread.json`，未作为通过证据。最终冷读依据当前 transcript、pinned 来源和独立 reviewer 的实时 DOM 探针，不是实际儿童或人类冷读。未运行真实训练、模型、GPU、全站回归、辅助技术或主人最终视觉验收。
+- **环境与后续**：自起 **4836** dev server，收尾停止；浏览器脚本均关闭。复看运行 `npx astro dev --background --port 4836 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4836/learning-sglang/ml-sys/ch/24-fixed-base-tokenization/?step=1`。提交 `[k2] Ground the tokenization mask in one dialogue`，推 `origin/tutorials`。下一单元按 direction 修 Ch.24 Step 2 的 **ML-133**，一次一步。
+
+**本轮总结（≤5 行）**：lane k2 修 ML Systems Ch.24 Step 1 的 ML-132：先用 user→assistant→tool→assistant 的具体计算对话解释角色，再演 10 个 response ID 和 7×1＋3×0 的 loss mask；tool token 只作上下文。
+独立 reviewer 从 NO-GO 复审为 GO：12/12、24/24、0 内容洞、0 显示洞；build 109 页，transcript 双跑同 SHA，readability／deep／zh／双语 mobile 全过。
+13 个舞台状态＋8 个 deep 状态零失败；代表图 `.bot/out/ml132-step1/zh-390-p3-controls.png`，本地 `http://localhost:4836/learning-sglang/ml-sys/ch/24-fixed-base-tokenization/?step=1`。ML-132 不自行关闭。
+
+---
+
 ## 2026-12-07 17:50 PST · lane d · Voxt-33 补齐白话并做整步冷读，六步 R1 通过
 
 - **触发**：协调人指出 Voxt-33 仍不过易读完成线（EVAL §0 要 12/12）：上一节据实记的 s1／s2／s5／s6 R1=1 不能作为完成提交；且仅在公式裁剪图上打分不是整步 R1，采集脚本也没验 hydration 计数和每次截图前的 `aria-expanded`，`coldread.json` 缺前置材料范围。要求补白话、修采集、做不引导的整步冷读，六步全部通过后才提交。

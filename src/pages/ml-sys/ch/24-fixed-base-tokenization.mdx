@@ -13,7 +13,7 @@ export const deep = await deepFor('ml-sys-24-fixed-base-tokenization');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-Step 1 constructs ten symbolic response tokens: seven from two assistant messages and three from one tool message. The loss mask includes only the seven assistant tokens. These IDs are notation for the role-boundary problem, not tokenizer output. `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `docs/sglang_multiturn/multiturn.rst:43-53`, states why full tokenization loses direct role alignment. `verl/workers/rollout/schemas.py:134-141,153-170` assigns loss 1 to assistant deltas and loss 0 to tool deltas. This chapter has no direct zero-to-sglang counterpart.
+Step 1 constructs one dialogue: a user asks `What is 2 + 2?`, the first assistant thinks and calls a calculator, the tool returns `4`, and the follow-up assistant answers. `U0 U1` mark the user prompt; `R0 R1` mark the first assistant's reasoning, `A0 A1 A2` mark its calculator call, `T0 T1 T2` mark the tool result, and `B0 B1` mark the follow-up assistant. The ten response IDs exclude the user prompt. Their loss mask includes only the seven assistant tokens; the three tool tokens remain as context with loss 0. These IDs are notation for the role-boundary problem, not tokenizer output. `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `docs/sglang_multiturn/multiturn.rst:43-53`, states why full tokenization loses direct role alignment. `verl/workers/rollout/schemas.py:134-141,153-171` assigns loss 1 to assistant deltas and loss 0 to tool deltas. This chapter has no direct zero-to-sglang counterpart.
 
 Step 2 isolates the documented newline boundary from `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/fast_tokenization/multiturn_tokenization_and_masking_ZH.md:189-205`. Two consecutive newlines produce ID 271 when tokenized in one string and IDs 198, 198 when encoded separately. The decoded text stays the same, so the example proves an ID-boundary hazard rather than a text change or a speed cost.
 
@@ -32,7 +32,7 @@ Step 7 follows `get_generation_prompt_ids` at `verl/workers/rollout/schemas.py:1
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-第 1 步构造 10 个符号 response token：两个 assistant 消息贡献 7 个，一个 tool 消息贡献 3 个。loss mask 只包含 7 个 assistant token。这些 ID 用来说明角色边界，不是 tokenizer 输出。`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `docs/sglang_multiturn/multiturn.rst:43-53` 说明完整分词为什么会丢失直接的角色对应；`verl/workers/rollout/schemas.py:134-141,153-170` 给 assistant 增量设置 loss 1，给 tool 增量设置 loss 0。本章没有直接对应的 zero-to-sglang 章节。
+第 1 步构造一段对话：user 问「2 + 2 等于多少？」，第一条 assistant 思考并调用计算器，tool 返回 4，后续 assistant 回答。`U0 U1` 表示 user prompt；`R0 R1` 表示第一条 assistant 的 reasoning，`A0 A1 A2` 表示它的计算器调用，`T0 T1 T2` 表示 tool 返回，`B0 B1` 表示后续 assistant。10 个 response ID 不含 user prompt。loss mask 只包含 7 个 assistant token；3 个 tool token 留在上下文里，loss 为 0。这些 ID 用来说明角色边界，不是 tokenizer 输出。`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `docs/sglang_multiturn/multiturn.rst:43-53` 说明完整分词为什么会丢失直接的角色对应；`verl/workers/rollout/schemas.py:134-141,153-171` 给 assistant 增量设置 loss 1，给 tool 增量设置 loss 0。本章没有直接对应的 zero-to-sglang 章节。
 
 第 2 步单独取出 `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/fast_tokenization/multiturn_tokenization_and_masking_ZH.md:189-205` 的换行接缝例。两个连续换行在一个字符串里分词得到 ID 271，分开编码得到 ID 198、198。解码文字不变，所以这个例子证明的是 ID 边界风险，不是文字变化或耗时差异。
 
