@@ -37,7 +37,7 @@ $$M_{unique}=4\times1\ \mathrm{GB}=4\ \mathrm{GB}$$
 
 第 2 步给每张 GPU 分配一个不同请求，并删除这个请求在另外三卡上的副本。
 
-来源：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/第4章_横向扩展.html)，`course-material/ch/part3/第4章_横向扩展.md:36-80`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:26-58`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/models/deepseek_v2.py:325-465`。
+来源：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)，`course-material/ch/part3/第4章_横向扩展.md:36-80`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:26-58`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/models/deepseek_v2.py:325-465`。
 
 ## 第 2 步 · 不同请求，分给不同 GPU
 
@@ -81,7 +81,7 @@ $$M_p=16-3p,\qquad M_{dp}=\sum_{r=0}^{3}K_r$$
 
 第 3 步沿用 1 GB 请求和每卡 4 GB 的 KV 预算比较请求容量，不据此推断吞吐。
 
-来源：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/第4章_横向扩展.html)，`course-material/ch/part3/第4章_横向扩展.md:52-72`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:58-95,139-192`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/data_parallel_controller.py:81-110,149-168`。
+来源：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)，`course-material/ch/part3/第4章_横向扩展.md:52-72`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:58-95,139-192`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/data_parallel_controller.py:81-110,149-168`。
 
 ## 第 3 步 · 能装更多请求，不代表更快
 
@@ -119,7 +119,7 @@ TP 基线中每卡都重复 A–D，所以只有四个不同请求。DP 则能�
 
 第 4 步构造一个混合批次，数出 prefill、decode 与空闲 worker 各自贡献的激活行数。
 
-来源：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/第4章_横向扩展.html)，`course-material/ch/part3/第4章_横向扩展.md:74-88`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:14-16,52`。
+来源：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)，`course-material/ch/part3/第4章_横向扩展.md:74-88`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:14-16,52`。
 
 ## 第 4 步 · 各卡批次不同，激活行数也不同
 
@@ -302,4 +302,4 @@ $$B_{buffer}=24\ \mathrm B+24\ \mathrm B=48\ \mathrm B\quad\text{每张 GPU}$$
 
 第 28 章先计算 DP 工作不均造成的补格成本，再跟随 A、B、C 经过 round-robin 分配，并比较另一批均匀请求。
 
-来源：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/第4章_横向扩展.html)，`course-material/ch/part3/第4章_横向扩展.md:74-88,167-188`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:73-95,275-355`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/models/deepseek_v2.py:325-350,535-563,668-674`。
+来源：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)，`course-material/ch/part3/第4章_横向扩展.md:74-88,167-188`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:73-95,275-355`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/models/deepseek_v2.py:325-350,535-563,668-674`。
