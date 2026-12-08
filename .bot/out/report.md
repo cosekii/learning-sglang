@@ -11541,3 +11541,25 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
   - `BOOK=voxt ONLY=3 node scripts/zh-check.mjs …` → `all clear`；`BOOK=voxt node scripts/deep-check.mjs 3` → `ok voxt microphone-to-voice-frames (9 steps)`。
 - **边界／未做**：本模型无图像输入，**未目检 PNG**，不写「视觉通过」；R6、#4、#5 与小学生冷读仍留协调人／有图像能力的复审。未跑全站回归（后台 `regress.sh` 负责），未运行真实 Voxt／CoreAudio／模型。`zh-check` 日志把步数印成 8（它数 `.seg` 的时点），但 SSR 与 transcript 均为 9 段、`all clear`，被它遍历的 Steps 1–8 含新增第 2 步；第 9 步是未改动的旧限幅步。
 - **提交**：`af5d44f6 [d] Show how the mic's sound becomes one 16 kHz stream in Voxt Ch.3`，已推 `origin/tutorials`。
+
+## lane d · 2026-12-08 03:32 · Voxt Ch.3 复审整改：拆成两步、真机制、订正来源与陈旧引用
+
+对协调人 5 条退回逐条整改（提交 `69b0f33f`，已推 `origin/tutorials`；`29b14c44` 为另一线的 k2 提交，rebase 后保留）。
+
+1. **机制动画（原 R6=0）→ 拆成两步，各有可核的具体记录**：
+   - **Step 2「两个声道并成一路」**（概念：channel）：舞台画声道 A `[12,20,28]`、声道 B `[24,40,56]` 两行数字格子 → 相位 1 出现「每列取平均」箭头 → 相位 2 出现结果行 `[18,30,42]` → 相位 3 出现算式 `(12+24)÷2=18`。终相保留 A、B、箭头、结果行与算式（因果链在位）。
+   - **Step 3「这一路被重采样成每秒 16,000 个」**（概念：resample）：舞台画「MIC · 每秒 48,000 个」的 6 个格子 → 相位 1「3 个 → 1 个」→ 相位 2「MODEL · 每秒 16,000 个」更短的 2 个格子 → 相位 3 算式 `48,000 ÷ 3 = 16,000 · 16,000 × 0.1 s = 1,600` 与「第 1 步那个 100 ms 的帧装 1,600 个」。终相保留输入行、箭头、输出行、算式。
+   - **动画矩阵**（`.bot/out/voxt03-samplerate-audit.mjs`，`.bot/out/voxt03-samplerate-audit/result.json`）：英文桌面、中文桌面、中文 390 px × {`?step=` 直接进、上一步→ArrowRight} × {Step 2, Step 3} 共 **12 runs、failures=0**。每次采「早相（phase≤1）」与「稳定终相（phase==3，停 500 ms 后复读）」两张图，共 **24 张**。早相 `rects=9`、终相 `rects=12`（Step 2）/`11`（Step 3），并断言早相没有结果行／模型行、终相有全部因果对象；终相最低可见 SVG 字 **≈11.0 CSS px**、**0 重叠、0 出界**。
+2. **「above」指向不在图上的帧**：两处尾部改为点名来源步——中文手机「第 1 步那个 100 ms 的帧是 1,600 个」、英文桌面「the 100 ms frame from Step 1 holds 1,600」。
+3. **重采样措辞与来源订正**：删除「整数倍时 keep 1 of 3 才精确」的等价说法。双语 deep 现写明 `AVAudioConverter` 设成 `AVAudioQuality.medium`，只数比例、不丢样本；来源改为 `CaptureSource.swift:13-30,58-74`（`MonoResampler` 定义与 `convert`）、合成单声道 `v / Float(channels)` 为 `CaptureSource.swift:33-53`；组件脚注不再写 `Capture.swift MonoResampler`。
+4. **重编号残留**：deep 里 1,600 的推导改记到「第 3 步每秒 16,000 个的流」；组件顶部机制注释按新编号重写（2 合声道、3 重采样、4 字节、5 末帧、6 副本、7 高通、8 VAD、9 增益、10 限幅）。移除未用的 `VOXT_DEVICE_CHANNELS` 常量与 import；报告不再声称「所有数字都来自常量」——声道示例值 `12/24/…` 是构造字面量，速率数字 `48,000/16,000/1,600` 才由 `VOXT_DEVICE_SAMPLE_RATE`、`VOXT_RESAMPLE_DIVISOR`、`VOXT_CAPTURE_SAMPLE_RATE`、`VOXT_CAPTURE_FRAME_MS` 推导。
+5. **R2 一步一概念 → 真的拆开**：Step 2 只讲 channel（舞台定义「channel = 一个麦克风送来的一行数字」）；Step 3 只讲 resample（「同一段声音用更少的数」）。两个新词各在各自步首次出现并当场用大白话解释。
+
+**实际评分（文本冷读，无图像；R6 为机制/几何证据，人类视觉仍待有图像能力者）**
+- Step 2：R1 **2**（复述「麦克风两行数按同一列平均成一行」）、R2 **2**（只引入 channel）、R3 **2**（当场给白话）、R4 **2**（两句话 11／7 词）、R5 **2**（12 与 24 得 18，逐列可算）、R6 **2**（相位 0→1→2→3 依次只多箭头／结果行／算式；DOM 12 runs 0 失败）→ **12/12**（视觉待人工确认）。
+- Step 3：R1 **2**（「每秒 48,000 个变每秒 16,000 个，所以 100 ms 是 1,600 个」）、R2 **2**（只引入 resample）、R3 **2**、R4 **2**（11／10 词）、R5 **2**（3:1 比例与每帧 1,600 可代入）、R6 **2**（输入格子→箭头→更短输出格子→算式）→ **12/12**（视觉待人工确认）。
+- 冷读洞（只读 transcript）：Step 2 问「channel 是什么」「18 哪来」「这些数真吗」→ 舞台定义、`(12+24)/2`、脚注「构造值」逐一回答，**洞 0**。Step 3 问「48,000 哪来」「为什么 16,000」「少掉的数去哪」「为什么 1,600」→ 例子里内置麦克风／helper 默认／转换器算新值（脚注＋deep）／`16,000×0.1` 回答，**洞 0**。
+
+**硬门（自起 dev server 4322，收尾已停；node_modules 本地安装）**：`npm run build` 114 页；`BOOK=voxt ONLY=3 npm run transcript` **10 步、无 flag**；`mobile` 360/390/430 no breaks；`STEP=2`／`STEP=3 LANG=zh mobile` no breaks；`readability` 10 步 0 机械问题；`deep-check 3` ok（10 步）；`zh-check` all clear；`git diff --check` 通过。重编号后的跨章引用：Ch.12 PCM16 → `Ch.3 Step 4`，Ch.11 能量检测器 → `Ch.3 Step 8`（各一行，Ch.11 未动其它内容）。
+
+**边界**：本模型无图像输入，**未目检 PNG**；24 张证据图仅供协调人／有图像能力者复审，不作「视觉通过」。已删除误留的未跟踪 `http:/localhost:4322/...png`。未跑全站回归（后台负责）、未运行真实 Voxt／CoreAudio／模型。
