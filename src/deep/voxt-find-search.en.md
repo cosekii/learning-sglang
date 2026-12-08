@@ -87,7 +87,7 @@ Once the matches are known, how does Return move between them?
 - The first `Shift+Return` on a fresh search jumps to the last match, `3 of 3`; the list scrolls up so the third row is visible.
 - `Shift+Return` again walks back: `3 of 3` → `2 of 3` → `1 of 3`.
 - `Return` walks forward: `1 of 3` → `2 of 3` → `3 of 3` (scrolling again), and one more `Return` wraps to `1 of 3`.
-- A line reads `key:` with the key pressed on this phase.
+- A line reads `key:` with the key pressed on this phase; the final state adds `rows: 1 budget · 2 meeting · 3 review` and `0 → 3 → 2 → 1 (Shift+Return)`.
 
 ### The numbers on the stage
 
@@ -108,26 +108,27 @@ The same box sits on more than one page. What does each page search?
 
 ## Step 5 · One box, several pages
 
-> **In one line:** The same search box sits on the Dictionary, History, Meetings, Settings and Logs, and on Find in the prompt; each searches its own text in its own way.
+> **In one line:** The same search box sits on the Dictionary, History, Meetings, Settings and Logs, and on Find in the prompt; each has its own text, and its filter scope is not always the same as what it marks and counts.
 
 ### On the stage
 
 - One shared search field holds the query `meeting`; it is the field of whichever page is current, not one field filling the others.
-- `Dictionary` searches a term's text, aliases and note and marks every match.
-- `History` searches each record and shows the line that holds it; `Meetings` searches the transcript and finds two matches.
-- `Settings` filters rows by title, description and English name, but marks only the setting `Meetings` itself.
-- `Find in the prompt` searches the whole rules text (three matches here) and marks every match red, the current one heavier and selected, not white on red.
-- Snippets are named as a plain filter with no marks or Return, so they are not part of this box.
+- `Dictionary` marks a term's text, aliases and note; `meeting · weekly sync` holds one match, `1 of 1`.
+- `History` marks the matching record line; `meeting transcript · 12:03` holds one match, `1 of 1`.
+- `Meetings` marks and counts the row's title and snippet; `meeting weekly · ends at meeting time` holds two, `1 of 2`. It also shows the first transcript or translation line that has the query; that line is not counted.
+- `Settings` marks and counts only the setting names it shows; `Meetings` holds one match, `1 of 1`. A row found only through its description or English name still shows, but adds no count.
+- `Find in the prompt` searches the whole rules text; the drawn line holds three matches, `1 of 3`, and every match is red, the current one heavier and selected.
+- Snippets use a plain filter with no marks, count or Return, so they are not this box.
 
 ### The numbers on the stage
 
 | Value | Meaning |
 |---|---|
-| 1 of 1 (Dictionary) | one match in the term text, alias or note |
-| 1 of 2 (Meetings) | two matches in the transcript, the first is current |
-| 1 of 3 (prompt) | three matches in the whole rules text |
-| names only (Settings) | the filter reads title, description and English, but only the name is marked |
+| 1 of 1 / 1 of 2 / 1 of 3 | the count is the number of matches in the text drawn for that page |
+| 2 (Meetings) | the row's title and snippet hold two `meeting` |
+| 3 (prompt) | the drawn rules line holds three `meeting` |
+| uncounted | a transcript line, or a row found by description or English, shows but adds no count |
 
 ### In code
 
-Each page uses a different subset of `find_marks.go`. The Dictionary, History and Meetings use `findHits`, `rowOf`, `advance` and `markSpans` (`dictionary_page.go:157-159,248-304`, `history_page.go:33-40`, `meetings_page.go:35-46`). Settings uses `findFolded` and `markSpans` through `settingsName`, plus the same `finder.advance`; its filter, `settingsTextMatches`, joins the title, description and English source and keeps a row only when every word of the query is in them (`settings_filter.go:28-80`, `shell_settings.go:174-203`). Find in the prompt uses `findFolded` through `state.Matches` and `finder.advance`/`finder.count`, but paints each match with a `TextRange` in danger red at weight 700, the current one weight 900 and selected with `SetTextSelection`; it does not use `markSpans`, `findHits` or `rowOf` (`feature_prompts.go:99-120`). The Logs use `findHits` over each line's source and message (`shell_logs.go:36`). Snippets call a plain `searchField` with no finder, marks, count or Return (`snippets_page.go:133`). Which text each page searches is the code's; the five lines drawn here are a constructed example.
+The filter scope and the mark/count scope are not the same for every page. The Dictionary counts and marks a term's text, aliases and note (`dictionary_page.go:248-304`). History counts each record's lines and shows the matching line (`history_page.go:33-40`, chosen in `history_view_state.go:197-202`). The Logs count each line's source and message (`shell_logs.go:36`). Meetings count only `row.Title` and `row.Snippet` with `findHits` (`meetings_page.go:35-40`); separately the controller shows the first transcript or translation line that contains the query (`meetings_controller.go:121-122`), and that line is not part of the count. Settings filters rows with `settingsTextMatches`, which reads the title, description and English source (`settings_filter.go:55-80`), but `settingsName` counts and marks only the names it builds, so a row reached through a hidden tip or its English name has no count (`shell_settings.go:178`; `behavior.md` 6.15). Find in the prompt uses `findFolded` over the whole rules text and `finder.advance`/`finder.count`, then paints each match as a danger-red `TextRange` at weight 700, the current one weight 900 and selected with `SetTextSelection`; it does not use `markSpans` (`feature_prompts.go:99-120`). Snippets call a plain `searchField` with no finder, marks, count or Return (`snippets_page.go:133`). The five lines drawn here are a constructed example; the filter scopes, mark scopes and counts are the code's.
