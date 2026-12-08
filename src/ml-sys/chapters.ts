@@ -62,7 +62,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'longContext', slug: '35-duoattention', title: 'The cost of a long prompt', hook: 'Grow 2k tokens to 128k and watch full-attention score pairs grow 4,096×.', titleZh: '长 prompt 的代价', hookZh: '长度从 2k 到 128k，全注意力的分数对增至 4,096 倍。', ready: false },
   { part: 'asynchronousRl', slug: '36-staleness-aware-rollout', title: 'Staleness-aware rollout', hook: 'Bound accepted-plus-running work, then follow result selection and version updates into the trainer.', titleZh: 'Staleness 感知的 rollout', hookZh: '限制 accepted + running，再沿着结果选择和版本更新走进 trainer。', ready: true },
   { part: 'asynchronousRl', slug: '37-off-policy-loss', title: 'Off-policy loss, one token at a time', hook: 'Follow one stale token through two ratios, clipping, an optional cap and a version-aware approximation.', titleZh: '一个 token 的 off-policy loss', hookZh: '跟着一个旧版本 token 走过两组比率、裁剪、可选过滤和版本近似。', ready: false },
-  { part: 'benchmarkDrivers', slug: '38-benchmark-traffic', title: 'Who sends the next request?', hook: 'Compare completion-driven slots with a planned arrival trace, then record lateness and failed requests.', titleZh: '下一个请求由谁发出？', hookZh: '对照完成驱动的并发名额与时钟驱动的到达计划，再记录发送延迟和失败请求。', ready: false },
+  { part: 'benchmarkDrivers', slug: '38-benchmark-traffic', title: 'Who sends the next request?', hook: 'Compare completion-driven slots with a planned arrival trace, then record lateness and failed requests.', titleZh: '下一个请求由谁发出？', hookZh: '对照完成驱动的并发名额与时钟驱动的到达计划，再记录发送延迟和失败请求。', ready: true },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

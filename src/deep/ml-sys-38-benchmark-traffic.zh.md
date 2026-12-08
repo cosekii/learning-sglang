@@ -185,3 +185,50 @@ $$\mathrm{throughput}=\frac{N_{\mathrm{success}}}{t_{\mathrm{wall}}}$$
 ### 接下来
 
 最后一步把客户端规则、请求记录和指标分母一起交给 reviewer，避免把结果只读成服务器速度。
+
+## 第 6 步 · 按测量问题设置客户端
+
+> **一句话：** 用并发上限限制在途请求数，用 trace 时间戳重放计划到达时刻，并把客户端记录留在结果旁。
+
+### 图上是什么
+
+- 第一相介绍两个独立的控制：并发上限和 trace 重放。客户端可以在同一次运行中同时使用两者。
+- closed-loop 卡最多允许两个请求在途。一个请求完成后释放名额，等待请求接过名额。报告保留实际启动时刻 `0、0、300、600 ms`、4/4 成功和 900 ms 墙钟时间。
+- trace 卡重放四个预定到达时刻。时钟在目标时刻放行请求，semaphore 等待可以让实际启动更晚。报告保留计划与实际启动时刻、发送延迟、3/4 成功和 1,800 ms 墙钟时间。
+- 最后的行动行给出阅读顺序：先看客户端规则，再看请求记录，最后看成功数除以总数和墙钟时间。图下注明并发上限可以与 trace 同用，这些运行没有测量服务器速度。
+- 手机把两个面板压成较短的行，保留两个控制目标、放行规则、以毫秒计的时间戳、成功数、总数和墙钟时间。
+
+### 公式
+
+$$\mathrm{lateness}_i=t_{\mathrm{actual},i}-t_{\mathrm{planned},i}$$
+
+$$\mathrm{throughput}=\frac{N_{\mathrm{success}}}{t_{\mathrm{wall}}}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $t_{\mathrm{actual},i}$ | 请求 $i$ 在客户端的实际启动时刻 | trace 卡的 actual 行 |
+| $t_{\mathrm{planned},i}$ | 请求 $i$ 在客户端的计划启动时刻 | trace 卡的 planned 行 |
+| $N_{\mathrm{success}}$ | 这份报告里的成功请求数 | trace 报告中为 3 |
+| $t_{\mathrm{wall}}$ | 这次客户端运行的完整墙钟时间 | trace 报告中为 1,800 ms |
+
+### 代入图上的数
+
+- closed-loop 的启动时刻是 $0,0,300,600\ \mathrm{ms}$。报告显示 $4/4$ 成功，墙钟时间为 $900\ \mathrm{ms}$。
+- trace 的发送延迟依次是 $20-0=20$、$500-500=0$、$1060-1000=60$、$1500-1500=0\ \mathrm{ms}$。
+- trace 报告显示 $3/4$ 成功，墙钟时间为 $1800\ \mathrm{ms}=1.8\ \mathrm{s}$。
+
+### 图外推导
+
+第 5 步用最后两个 trace 数值算出 $3÷1.8=1.67\ \mathrm{requests/s}$。第 6 步把这些输入和客户端规则放在一起，不再增加一张结果卡。
+
+### 测量边界
+
+zero-to-sglang §4.2 要求固定并发或请求速率，§5.1 要求比较结果前核对条件。本章用 `--use-trace-timestamps` 重放精确时间戳（`serving.py:1097-1119`），不用 `--request-rate` 的指数间隔。固定客户端还会独立应用 semaphore，所以 trace 运行也能设置并发上限（`serving.py:1441-1452,1585-1643`）。
+
+本页为了讲解分别展示两种控制，trace 报告还包含 B 的构造失败。这些报告不能单独证明服务器速度有差异。本章没有运行服务器 benchmark。
+
+来源：[zero-to-sglang 第 1 部分第 5 章：Benchmark 入门](https://zero-to-sglang.datawhale.cc/ch/part1/%E7%AC%AC5%E7%AB%A0_Benchmark%E5%85%A5%E9%97%A8.html)，§§4.2、5.1；`sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `python/sglang/benchmark/serving.py`。
+
+### 接下来
+
+本章到此结束。解读 benchmark 前，先说出谁放行每个请求，再核对指标背后的记录。要判断服务器速度，需要另做对照实验，固定客户端控制和负载。

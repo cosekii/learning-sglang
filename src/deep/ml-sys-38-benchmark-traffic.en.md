@@ -185,3 +185,50 @@ The constructed median uses the three successful values shown on the slide. It d
 ### Next
 
 The final step hands a reviewer the client rule, request records and metric denominators together, so the result cannot be read as server speed alone.
+
+## Step 6 · Set the client controls from the question
+
+> **In one line:** Set a concurrency cap to limit active requests, add trace timestamps to replay planned arrivals, and keep the client records beside the result.
+
+### On the stage
+
+- The first phase introduces two independent controls: a concurrency cap and trace replay. A client can use both in one run.
+- The closed-loop card allows at most two active requests. A completion frees a slot, and a waiting request takes it. Its report keeps actual starts `0, 0, 300, 600 ms`, four successes out of four and 900 ms of wall time.
+- The trace card replays four exact arrival times. The clock releases each request at its target, and semaphore waiting can make the actual start later. Its report keeps planned and actual starts, dispatch lateness, three successes out of four and 1,800 ms of wall time.
+- The final action gives the reading order: client rules, request records, successful count divided by total count, and wall time. The note says that a cap and trace can combine, and that these runs did not measure server speed.
+- Phones condense the two panels into shorter rows. They keep the two control goals, the release rules, timestamps in milliseconds, successful counts, total counts and wall times.
+
+### Formula
+
+$$\mathrm{lateness}_i=t_{\mathrm{actual},i}-t_{\mathrm{planned},i}$$
+
+$$\mathrm{throughput}=\frac{N_{\mathrm{success}}}{t_{\mathrm{wall}}}$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $t_{\mathrm{actual},i}$ | The actual client-side start of request $i$ | The trace card's actual row |
+| $t_{\mathrm{planned},i}$ | The planned client-side start of request $i$ | The trace card's planned row |
+| $N_{\mathrm{success}}$ | Successful requests in this report | Three for the trace report |
+| $t_{\mathrm{wall}}$ | Full wall time of the client run | 1,800 ms for the trace report |
+
+### The numbers on the stage
+
+- Closed-loop starts are $0,0,300,600\ \mathrm{ms}$. Its report shows $4/4$ successes and a $900\ \mathrm{ms}$ wall clock.
+- Trace lateness is $20-0=20$, $500-500=0$, $1060-1000=60$ and $1500-1500=0\ \mathrm{ms}$.
+- The trace report shows $3/4$ successes and $1800\ \mathrm{ms}=1.8\ \mathrm{s}$ of wall time.
+
+### Derived · not drawn
+
+Step 5 used those last two trace values to calculate $3÷1.8=1.67\ \mathrm{requests/s}$. Step 6 keeps the inputs beside the client rule rather than adding another result card.
+
+### Measurement boundary
+
+Zero-to-sglang §4.2 says to fix concurrency or request rate, and §5.1 says to check the conditions before comparing results. This chapter replays exact timestamps with `--use-trace-timestamps` (`serving.py:1097-1119`), not the exponential intervals from `--request-rate`. The pinned client applies the semaphore independently, so a trace run can also have a concurrency cap (`serving.py:1441-1452,1585-1643`).
+
+The two reports on this slide isolate the two controls for teaching. The trace report also includes B's constructed failure. These reports do not isolate a server-speed difference. No server benchmark ran for this chapter.
+
+Sources: [zero-to-sglang Part I Chapter 5: Introduction to Benchmark](https://zero-to-sglang.datawhale.cc/eng/part1/Chapter5_Introduction_to_Benchmark.html), §§4.2 and 5.1; `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`, `python/sglang/benchmark/serving.py`.
+
+### Next
+
+This closes the chapter. Before interpreting a benchmark, name who releases each request and inspect the records behind the metrics. A server-speed claim needs a separate controlled run that holds the client controls and workload fixed.

@@ -18,12 +18,12 @@
   const TRACE_TOTAL_MS = BENCH_TRACE_ON_TIME_END_MS[BENCH_TRACE_ON_TIME_END_MS.length - 1];
   const steps: StepSpec[] = [{
     caption: `The same requests take ${BENCH_CLOSED_DURATION_MS} or ${TRACE_TOTAL_MS} ms when the client changes arrivals.`,
-    captionZh: `同一批请求分别用 ${BENCH_CLOSED_DURATION_MS} 和 ${TRACE_TOTAL_MS} ms 完成，因为客户端改变了到达时刻。`,
+    captionZh: `同一批请求分别用 ${BENCH_CLOSED_DURATION_MS} 和 ${TRACE_TOTAL_MS} ms 完成。客户端改变了到达时刻。`,
     title: 'Same server, two client rules', titleZh: '同一服务器，两种客户端规则',
     mobileTitle: 'Same 300 ms, two totals', mobileTitleZh: '同样 300 ms，两种总时长',
     subtitle: L(`A, C, D = ${BENCH_BASE_SERVICE_MS} ms · B = ${BENCH_SERVICE_MS[1]} ms · shared scale`, `A、C、D = ${BENCH_BASE_SERVICE_MS} ms · B = ${BENCH_SERVICE_MS[1]} ms · 共用刻度`),
-    footnote: L('constructed clients · no server benchmark run', '构造客户端 · 没有运行服务器 benchmark'),
-    note: L('Same requests and durations; only the arrival rule changes.', '请求和时长都相同，只有到达规则改变。'),
+    footnote: L('constructed clients · no server run', '构造客户端 · 没有运行服务器'),
+    note: L('Same requests; only arrival times change.', '请求相同，只有到达时刻改变。'),
     desktopH: 570, phoneH: 700,
     actions: [
       L('Closed-loop starts A and B in its two slots.', 'closed-loop 的两个名额先启动 A、B。'),
@@ -39,8 +39,8 @@
     title: 'A completion opens a slot', titleZh: '完成后，空出一个名额',
     mobileTitle: 'Two slots, four requests', mobileTitleZh: '两个名额，四个请求',
     subtitle: L(`max_concurrency = ${BENCH_CLOSED_CAP} · same requests as Step 1`, `max_concurrency = ${BENCH_CLOSED_CAP} · 与第 1 步相同的请求`),
-    footnote: L('semaphore waits inside each request task · constructed schedule', 'semaphore 在请求任务内等待 · 构造调度'),
-    note: L('One completion releases one slot; one waiting request can take it.', '一次完成释放一个名额，一个等待请求就能补上。'),
+    footnote: L('task semaphore · constructed', '任务内 semaphore · 构造调度'),
+    note: L('One completion admits one waiting request.', '一次完成接纳一个等待请求。'),
     desktopH: 570, phoneH: 630,
     actions: [
       L('A and B occupy both slots; C and D wait.', 'A、B 占住两个名额；C、D 等待。'),
@@ -54,7 +54,7 @@
     title: 'The clock sends the next request', titleZh: '时钟决定下一个请求何时发送',
     mobileTitle: 'Four clock-driven starts', mobileTitleZh: '四次由时钟驱动的发送',
     subtitle: L('absolute targets from one replay start · slowdown = 1', '从同一回放起点计算绝对目标 · slowdown = 1'),
-    footnote: L('absolute trace timestamps · not request-rate intervals', '绝对 trace 时刻 · 不是 request-rate 间隔'),
+    footnote: L('absolute trace · not request-rate', '绝对 trace · 不是 request-rate'),
     note: L('Later starts do not wait for earlier completions.', '后面的启动不等前面的完成。'),
     desktopH: 600, phoneH: 680,
     actions: [
@@ -70,7 +70,7 @@
     title: 'Dispatch lateness = actual − planned', titleZh: '发送延迟 = 实际启动 − 计划启动',
     mobileTitle: 'C +60 ms · D +0 ms', mobileTitleZh: 'C 晚 60 ms · D 准时',
     subtitle: L('open-loop trace · same targets as Step 3', 'open-loop trace · 与第 3 步相同的目标'),
-    footnote: L('constructed timestamps · no lateness export', '构造时间戳 · 不导出延迟字段'),
+    footnote: L('constructed times · no lateness export', '构造时刻 · 不导出延迟字段'),
     note: L('C’s late start does not move D’s absolute target.', 'C 延迟启动，不会改变 D 的绝对目标时刻。'),
     desktopH: 600, phoneH: 640,
     actions: [
@@ -86,7 +86,7 @@
     title: 'Failures leave the latency list, not the clock', titleZh: '失败不进入延迟列表，但仍占墙钟时间',
     mobileTitle: '3 / 4 succeeded', mobileTitleZh: '4 个请求，3 个成功',
     subtitle: L('same trace as Step 4 · B fails at 1,100 ms', '与第 4 步相同的 trace · B 在 1,100 ms 失败'),
-    footnote: L('a failure is not a 0, null or ∞ latency sample', '失败不是 0、null 或 ∞ 的延迟样本'),
+    footnote: L('failure ≠ 0, null or ∞ latency', '失败 ≠ 0、null 或 ∞ 延迟'),
     note: L('Throughput divides successful work by the full wall time.', '吞吐量用成功完成量除以整段墙钟时间。'),
     desktopH: 600, phoneH: 640,
     actions: [
@@ -94,6 +94,21 @@
       L(`Only ${BENCH_TRACE_SUCCESS_COUNT} of ${BENCH_TRACE_TOTAL_COUNT} requests succeeded; one failed.`, `${BENCH_TRACE_TOTAL_COUNT} 个请求只有 ${BENCH_TRACE_SUCCESS_COUNT} 个成功，1 个失败。`),
       L(`The successful latencies have median ${BENCH_TRACE_MEDIAN_MS} ms.`, `成功请求的延迟中位数是 ${BENCH_TRACE_MEDIAN_MS} ms。`),
       L(`Throughput is ${BENCH_TRACE_SUCCESS_COUNT} ÷ 1.8 s = ${BENCH_TRACE_THROUGHPUT.toFixed(2)} requests/s.`, `吞吐量是 ${BENCH_TRACE_SUCCESS_COUNT} ÷ 1.8 s = ${BENCH_TRACE_THROUGHPUT.toFixed(2)} requests/s。`),
+    ],
+  }, {
+    caption: 'Use a concurrency cap to limit active requests; add trace timestamps to replay planned arrivals.',
+    captionZh: '限制在途请求数时，设置并发上限。重放到达时刻时，加上 trace 时间戳。',
+    title: 'Set the client controls from the question', titleZh: '按测量问题设置客户端',
+    mobileTitle: 'Two controls, one client', mobileTitleZh: '两个控制，同一客户端',
+    subtitle: L('who should send the next request?', '下一个请求该由谁发出？'),
+    footnote: L('constructed recap · course §4.2, §5.1', '构造回顾 · 课程 §4.2、§5.1'),
+    note: L('Cap and trace can combine; server speed unmeasured.', '并发上限可与 trace 同用；服务器速度未测。'),
+    desktopH: 630, phoneH: 318,
+    actions: [
+      L('Start with the question each client run must answer.', '先写下每次客户端运行要回答的问题。'),
+      L('For a concurrency limit, completions release the next slot.', '限制并发时，完成事件释放下一个名额。'),
+      L('For planned arrivals, the clock releases the next request.', '按计划到达时，时钟触发下一个请求。'),
+      L('Review rules, records, success/total and wall time.', '评审看规则、记录、成功数/总数和墙钟。'),
     ],
   }];
 
@@ -306,8 +321,86 @@
           <text x={W / 2} y="508" text-anchor="middle" class="formula" data-metric="throughput">{BENCH_TRACE_SUCCESS_COUNT} ÷ ({BENCH_TRACE_DURATION_MS} ms ÷ 1000) = {BENCH_TRACE_THROUGHPUT.toFixed(2)} requests/s</text>
           <text x={W / 2} y="532" text-anchor="middle" class="small">{t('the full 1,800 ms stays in the denominator', '分母保留完整的 1,800 ms')}</text>
         {/if}
+      {:else if step === 5}
+        {@const reviewPanels = [{
+          kind: 'closed',
+          name: t(`CLOSED-LOOP · cap ${BENCH_CLOSED_CAP}`, `CLOSED-LOOP · ${BENCH_CLOSED_CAP} 个名额`),
+          question: t('Allow at most two active requests', '最多允许两个请求在途'),
+          rule: [t('a completion frees a slot', '完成事件释放一个名额'), t('a waiting request takes it', '等待请求接过名额')],
+          phoneRule: t('At most 2 active · completion releases', '最多两个在途 · 完成放行'),
+          records: [
+            `starts = ${BENCH_CLOSED_START_MS.join(', ')} ms`,
+            `${BENCH_REQUEST_IDS.length} / ${BENCH_REQUEST_IDS.length} ${t('succeeded', '成功')}`,
+            `wall = ${BENCH_CLOSED_DURATION_MS} ms`,
+          ],
+          phoneRecords: [
+            `starts = ${BENCH_CLOSED_START_MS.join(', ')} ms`,
+            `${BENCH_REQUEST_IDS.length}/${BENCH_REQUEST_IDS.length} ${t('succeeded', '成功')} · wall = ${BENCH_CLOSED_DURATION_MS} ms`,
+          ],
+          color: 'var(--accent)',
+        }, {
+          kind: 'trace',
+          name: t('TRACE · planned arrivals', 'TRACE · 计划到达'),
+          question: t('Replay four exact arrival times', '重放四个预定到达时刻'),
+          rule: [t('the clock releases at its target', '时钟在目标时刻放行'), t('the actual start may be later', '实际启动可以更晚')],
+          phoneRule: t('Replay times · clock releases · actual later', '重放时刻 · 时钟放行 · 实际可晚'),
+          records: [
+            `planned = ${BENCH_TRACE_PLANNED_MS.join(', ')} ms`,
+            `actual = ${BENCH_TRACE_ACTUAL_MS.join(', ')} ms`,
+            `lateness = ${BENCH_DISPATCH_LATENESS_MS.map((n) => n > 0 ? `+${n}` : n).join(', ')} ms`,
+            `${BENCH_TRACE_SUCCESS_COUNT} / ${BENCH_TRACE_TOTAL_COUNT} ${t('succeeded', '成功')}`,
+            `wall = ${BENCH_TRACE_DURATION_MS} ms`,
+          ],
+          phoneRecords: [
+            `planned = ${BENCH_TRACE_PLANNED_MS.join(', ')} ms`,
+            `actual = ${BENCH_TRACE_ACTUAL_MS.join(', ')} ms`,
+            `lateness = ${BENCH_DISPATCH_LATENESS_MS.map((n) => n > 0 ? `+${n}` : n).join(', ')} ms`,
+            `${BENCH_TRACE_SUCCESS_COUNT}/${BENCH_TRACE_TOTAL_COUNT} ${t('succeeded', '成功')} · wall = ${BENCH_TRACE_DURATION_MS} ms`,
+          ],
+          color: 'var(--gen)',
+        }]}
+        {#each reviewPanels as review, i}
+          {@const box = phone ? { x: 12, y: 94 + i * 78, w: 276, h: i === 0 ? 72 : 100 } : panel(i)}
+          {@const populated = phase >= i + 1}
+          <g data-review-panel={review.kind} data-populated={populated}>
+            <rect x={box.x} y={box.y} width={box.w} height={box.h} rx="12" fill="var(--panel)" stroke={populated ? review.color : 'var(--line)'} />
+            <rect x={box.x + 14} y={box.y + (phone ? 10 : 16)} width="12" height="12" rx="2" fill={review.color} />
+            <text x={box.x + 34} y={box.y + (phone ? 21 : 27)} class="boxtitle">{review.name}</text>
+            {#if phone}
+              {#if populated}
+                <text x={box.x + 14} y={box.y + 35} class="small">{review.phoneRule}</text>
+                {#each review.phoneRecords as record, j}
+                  <text x={box.x + 14} y={box.y + 49 + j * 16} class="mono">{record}</text>
+                {/each}
+              {/if}
+            {:else}
+              <text x={box.x + 14} y={box.y + 55} class="small">{t('IF YOU ASK', '如果要问')}</text>
+              <text x={box.x + 14} y={box.y + 78} class="total">{review.question}</text>
+              {#if populated}
+                <text x={box.x + 14} y={box.y + 111} class="small">{t('WHO SENDS THE NEXT REQUEST', '谁发出下一个请求')}</text>
+                <text x={box.x + 14} y={box.y + 135} class="small">{review.rule[0]}</text>
+                <text x={box.x + 14} y={box.y + 157} class="small">{review.rule[1]}</text>
+                <text x={box.x + 14} y={box.y + 190} class="small">{t('RECORDS BESIDE THE RESULT', '结果旁要保留的记录')}</text>
+                {#each review.records as record, j}
+                  <text x={box.x + 14} y={box.y + 214 + j * 24} class="mono">{record}</text>
+                {/each}
+              {/if}
+            {/if}
+          </g>
+        {/each}
+        {#if phase >= 3 && !phone}
+          <g data-review-check data-visible="true">
+            <rect x="20" y="490" width={W - 40} height="72" rx="12" fill="var(--bg)" stroke="var(--line)" />
+            <text x={W / 2} y="517" text-anchor="middle" class="total">{t('REVIEW · client rule → request records', '评审 · 客户端规则 → 请求记录')}</text>
+            <text x={W / 2} y="542" text-anchor="middle" class="small">{t('→ successful / total + wall time', '→ 成功数 / 总数 + 墙钟时间')}</text>
+          </g>
+        {/if}
       {/if}
-      <text x={W / 2} y={H - 34} text-anchor="middle" class="note">{t(cur.note.en, cur.note.zh)}</text>
+      <text x={W / 2} y={H - 34} text-anchor="middle" class="note"
+        data-review-check={step === 5 && phone && phase >= 3 ? 'true' : undefined}
+        data-visible={step === 5 && phone && phase >= 3 ? 'true' : undefined}>
+        {step === 5 && phone && phase >= 3 ? t('Cap + trace can combine · no server-speed test', 'cap 可与 trace 同用；未测服务器。') : t(cur.note.en, cur.note.zh)}
+      </text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">SGLang {BENCH_SGLANG_COMMIT.slice(0, 7)} · {t(cur.footnote.en, cur.footnote.zh)}</text>
     </svg>
   </div>

@@ -23,6 +23,8 @@ Step 4 follows `python/sglang/benchmark/serving.py:95,111,1097-1119,1448-1452,16
 
 Step 5 follows `python/sglang/benchmark/serving.py:1162-1201,1275-1308,1570-1689,1718`. Only successful outputs enter TTFT, TPOT, ITL and E2E samples. A failed request contributes zero output tokens but no latency value; it is not converted to zero, null or infinity. Throughput divides successful work by total wall time. In the constructed run, B fails at 1,100 ms, A, C and D supply latencies 320, 1,360 and 1,800 ms, and request throughput is `3 / 1.8 = 1.67 requests/s`.
 
+Step 6 closes the chapter with [zero-to-sglang Part I Chapter 5: Introduction to Benchmark](https://zero-to-sglang.datawhale.cc/eng/part1/Chapter5_Introduction_to_Benchmark.html), §§4.2 and 5.1: fix concurrency or request rate, then check the conditions before comparing results. This chapter uses exact `--use-trace-timestamps` replay (`serving.py:1097-1119`), not the exponential intervals from `--request-rate`. The pinned client applies its semaphore independently (`serving.py:1441-1452,1585-1643`), so a trace run can also have a concurrency cap. The two report cards separate the controls for teaching and keep request records, successful counts and wall time beside them. Only the trace report includes B's failure, so they do not form a controlled server-speed comparison.
+
 The implementation references are pinned to `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`, `python/sglang/benchmark/serving.py`. This chapter does not compare server speed across unlike client rules.
 
 </details>
@@ -39,6 +41,8 @@ The implementation references are pinned to `sgl-project/sglang@09cd93015a328781
 第 4 步依据 `python/sglang/benchmark/serving.py:95,111,1097-1119,1448-1452,1634`。即使 semaphore 等待推迟实际执行，trace 目标仍保持绝对时刻。源码保留输入时间戳和客户端 `start_time`，但不导出 `planned_arrival`、`actual_send` 或 `dispatch_lateness`。因此本步使用构造的客户端时间戳：A 晚 20 ms，B 准时，C 晚 60 ms，D 准时。这些数字演示需要补记的仪表字段，不是 SGLang 运行输出。
 
 第 5 步依据 `python/sglang/benchmark/serving.py:1162-1201,1275-1308,1570-1689,1718`。只有成功输出进入 TTFT、TPOT、ITL 和 E2E 样本。失败请求贡献 0 个输出 token，但没有延迟值，不会被改写为 0、null 或 infinity。吞吐量用成功完成量除以整段墙钟时间。构造运行中，B 在 1,100 ms 失败，A、C、D 提供 320、1,360、1,800 ms 的延迟，请求吞吐量为 `3 / 1.8 = 1.67 requests/s`。
+
+第 6 步用 [zero-to-sglang 第 1 部分第 5 章：Benchmark 入门](https://zero-to-sglang.datawhale.cc/ch/part1/%E7%AC%AC5%E7%AB%A0_Benchmark%E5%85%A5%E9%97%A8.html) §§4.2、5.1 收束本章：固定并发或请求速率，比较结果前再核对条件。本章用 `--use-trace-timestamps` 重放精确时间戳（`serving.py:1097-1119`），不用 `--request-rate` 的指数间隔。固定客户端还会独立应用 semaphore（`serving.py:1441-1452,1585-1643`），所以 trace 运行也能设置并发上限。两张报告卡为讲解分别展示两种控制，并把请求记录、成功数和墙钟时间留在旁边。只有 trace 报告包含 B 的失败，因此不构成服务器速度的对照实验。
 
 实现出处固定为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `python/sglang/benchmark/serving.py`。本章不把不同客户端规则得到的结果直接归因于服务器速度。
 

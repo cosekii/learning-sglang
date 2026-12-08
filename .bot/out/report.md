@@ -1,3 +1,20 @@
+## 2026-12-08 14:22 PST · lane k2 · ML Systems Ch.38 Step 6：收束客户端控制与 benchmark 记录
+
+- **范围与选单**：开始 HEAD＝`8b85f943`，工作树干净。按 direction 避开已有已推或旧树未提交修复的开放 finding，继续已推 Steps 1–5 之后的 **Ch.38 Step 6**，不重写前五步机制，不搬写其他树的 dirty，不改其他书或 `.bot/memory/`。本轮新增最后一步、双语 deep／MDX、规划与 z2s 对照、生成 transcript、定向审计和本报告，并把 Ch.38 转为 `ready:true`。修复既有 review finding **0**、关闭 finding **0**。准备章节时只缩短前五步的手机溢出说明文字，并修正第 1 步中文 caption 的 26 字句长。
+- **机制与来源**：收尾步把并发上限与 trace 时间戳讲成可以组合的两个独立控制。cap 2 是最多两个在途，不保证始终两个；完成事件释放名额。trace 在目标时刻放行，semaphore 等待可让实际启动更晚。两张报告卡保留 starts、planned、actual、lateness、成功数／总数和墙钟时间，最后明确这些构造运行不测量服务器速度。来源为 zero-to-sglang Part I Chapter 5 §§4.2、5.1，及 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `serving.py:1097-1119,1441-1452,1585-1643`。`--use-trace-timestamps` 与 `--request-rate` 指数间隔保持区分。两个课程链接均复测 HTTP **200**。
+- **动画与手机**：相位依次填写 closed-loop 记录、trace 记录和最终评审状态，终相保留完整因果链。手机用较短行呈现同样的控制目标、毫秒时间戳、成功数／总数和墙钟时间；最终行动行写明 `Review rules, records, success/total and wall time.`，末行保留 cap＋trace 可组合及未测服务器速度。R1：「可以限制最多两个请求一起跑，也可以让时钟决定何时放行；实际启动仍可能更晚。」
+- **独立 reviewer 与整改**：`pstack-reviewer` 因配置的模型不存在未运行。general fallback 首轮 **NO-GO：12/12、19/24、4 内容洞、3 个手机显示洞**，指出互斥选择、恰好两个在途、目标时刻即启动、trace 与 request-rate 混写、手机丢标签与单位五组问题。逐项修正后，同一 reviewer 终审 **GO：12/12、24/24、0 内容洞、0 最终显示洞、must-fix 0**。这些是作者侧材料，不是协调 verdict。
+- **最终硬门**：`npm run build` **120 页**通过；Ch.38 transcript 连续两次 SHA-256 均为 `50bb7687cf61100b85b4d155e71c51f2846fad9ac309067150972e9b825e0816`，**6 步、0 flags**；全章 readability **6 步、0 机械问题**；deep-check **ok（6 steps）**；zh-check **all clear**；英文整章和中文 Step 6 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原，只保留 Ch.38 行。
+- **逐相、drawer 与负控证据**：舞台矩阵 **36 entries、168 states、M/S/F/X＝6/0/0/0、`failures=[]`**，覆盖六步的英中桌面、中文 390 px、direct／前步入口。最低桌面可见 SVG **10.291666666666666 CSS px**。Step 6 手机补测为 **6 entries、24 states、`failures=[]`**，360／390／430 px 的 controls 底边分别为 **779.0625／780、810.859375／844、880.40625／932 px**。深入讲解矩阵 **48 entries、`failures=[]`**，覆盖六步英中 × 1440／360／390／430 px，检查展开身份、焦点进入、Tab、Escape 返回、正文／页面／公式／表格容纳。Step 6 phase 0 负控拒绝提前填写记录或出现评审卡。复跑：`BASE=<本章 URL> TAG=stage node scripts/ml38-audit.mjs`；`TAG=deep` 检查抽屉；`STEP=6 TAG=stage-phone` 检查三种手机宽度。
+- **图像与剩余边界**：代表图 `.bot/out/ml38-audit/s6-zh-390-direct-p3.png` 与 `.bot/out/ml38-audit/s6-en-1440-direct-p3.png` 已生成；当前模型读取 PNG 返回“不支持图像输入”，未目检，不声称人类视觉或实际儿童冷读通过。未运行真实 SGLang、服务器 benchmark、模型、GPU、CI、全站回归、辅助技术、动态 reduced-motion 或主人最终视觉验收。下一单元先重读 direction，再取最老且无已推或未提交修复的合格 ML 项。
+- **环境与提交**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，未在协调 checkout 运行或写文件。自起 **4876** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4876`，打开 `http://localhost:4876/learning-sglang/ml-sys/ch/38-benchmark-traffic/?step=6`。组件、双语 deep／MDX、roster、规划对照、生成 transcript、定向审计和本报告同批提交 `[k2] Close the benchmark traffic chapter`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.38 Step 6，分清可组合的并发上限与 trace 放行，保留请求记录和指标分母，本章转为 ready。
+fallback reviewer 修后 GO：12/12、24/24、0 内容洞、0 最终显示洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 36 entries／168 stage states＋48 deep states 零失败，最低桌面 10.2917 CSS px。代表图未目检。
+
+---
+
 ## 2026-12-08 13:19 PST · lane k1 · Omni-73 Chapter 4 Step 8：未知 id 的 StreamQueue 读取
 
 - **范围与选单**：开始 HEAD＝`39dd9428`，工作树干净。按 direction 取 Omni-73 最老且没有已推或未提交修复的来源缺口。旧树已经覆盖 Ch.4 Step 5 的等待行查找与取消，`cb81b1af` 已覆盖 Step 6 的失败后合回，因此不重复。只新增 Step 8 讲未知 id 的 `get()` 分支，原状态往返 Step 8 顺延为 Step 9，并同步 Step 7→8→9 接缝、双语 deep／MDX、生成 transcript、定向审计和本报告。其他书、其他步和 `.bot/memory/` 未动。本轮形成 **1 项 Omni-73 修复材料**，finding 不自行关闭。
