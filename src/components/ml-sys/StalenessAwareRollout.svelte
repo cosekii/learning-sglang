@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { STALENESS_AREAL_COMMIT, STALENESS_BATCH_SIZE, STALENESS_MAX_CONCURRENT, STALENESS_MAX_VERSION_LAG, stalenessTerms, type StalenessState } from '../../ml-sys/numbers';
+  import { STALENESS_AREAL_COMMIT, STALENESS_BATCH_SIZE, STALENESS_MAX_CONCURRENT, STALENESS_MAX_VERSION_LAG, STALENESS_SELECTED_PERMUTATION, stalenessTerms, type StalenessState } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -40,6 +40,8 @@
   const frame = (accepted: number, running: number, action: string, actionZh: string, lanes: readonly Lane[], extra: Partial<Frame> = {}): Frame => ({
     accepted, running, rejected: 0, enqueued: 0, version: 0, paused: false, action, actionZh, lanes, ...extra,
   });
+  const selectedFour = ['t1', 't2', 't3', 't4'];
+  const shuffledFour = STALENESS_SELECTED_PERMUTATION.map((index) => selectedFour[index]);
   const start = frame(0, 0, 'Ch. 6 Step 8 waits for the weight update before the next rollout.', '第 6 章第 8 步等权重更新后才进入下一轮。', [], { showFormula: false, notes: [
     { en: 'A = accepted results · R = running tasks', zh: 'A = accepted 结果 · R = running 任务' },
     { en: 'E = pending inputs · J = rejected results', zh: 'E = pending 输入 · J = rejected 结果' },
@@ -96,6 +98,20 @@
       frame(8, 4, 'Accept t8. A + R = 12.', '接受 t8。A + R = 12。', [lane('accepted', 'accepted · t8', 'accepted · t8', ['t8'], 'orange'), lane('running', 'running · t11, t13', 'running · t11、t13', ['t11', 't13'], 'blue')], { rejected: 1, showFormula: true }),
       frame(9, 3, 'Accept t9. A + R = 12.', '接受 t9。A + R = 12。', [lane('accepted', 'accepted · t9', 'accepted · t9', ['t9'], 'orange'), lane('running', 'running · t11, t13', 'running · t11、t13', ['t11', 't13'], 'blue')], { rejected: 1, showFormula: true }),
       frame(10, 2, 'Accept t10. A = 10 and R = 2, with no new slot.', '接受 t10。A = 10、R = 2，没有新增名额。', [lane('accepted', 'accepted · t6–t10', 'accepted · t6–t10', ['t6', 't7', 't8', 't9', 't10'], 'orange'), lane('running', 'running · t11, t13', 'running · t11、t13', ['t11', 't13'], 'blue')], { rejected: 1, showFormula: true }),
+    ],
+  }, {
+    caption: 'The dispatcher selects the oldest four and shuffles only those four. Consuming them leaves accepted unchanged.',
+    captionZh: 'dispatcher 取最早创建的 4 个结果，只打乱这 4 个。消费后 accepted 不变。',
+    title: 'Oldest first, shuffle only the batch', titleZh: '先取最老，只打乱本批',
+    mobileTitle: 'Select 4 · shuffle only 4', mobileTitleZh: '选 4 个 · 只打乱 4 个',
+    desktopH: 620, phoneH: 940,
+    before: frame(10, 2, 'Eleven results arrive in completion order.', '11 份结果按完成顺序到达。', [lane('results', 'arrival · t3,t1,t5,t2,t4,t12,t6–t10', '到达 · t3,t1,t5,t2,t4,t12,t6–t10', ['t3', 't1', 't5', 't2', 't4', 't12', 't6', 't7', 't8', 't9', 't10'], 'blue')], { rejected: 1, showFormula: true, resultCount: 11 }),
+    frames: [
+      frame(10, 2, 'Eleven results arrive in completion order.', '11 份结果按完成顺序到达。', [lane('results', 'arrival · t3,t1,t5,t2,t4,t12,t6–t10', '到达 · t3,t1,t5,t2,t4,t12,t6–t10', ['t3', 't1', 't5', 't2', 't4', 't12', 't6', 't7', 't8', 't9', 't10'], 'blue')], { rejected: 1, showFormula: true, resultCount: 11 }),
+      frame(10, 2, 'Sort by create_time, the task creation tick.', '按 create_time 排序，也就是任务创建刻度。', [lane('sorted', 'sorted · t1–t10,t12', '排序 · t1–t10,t12', ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't9', 't10', 't12'], 'blue')], { rejected: 1, showFormula: true, resultCount: 11, notes: [{ en: 'create_time ≠ completion order', zh: 'create_time ≠ 完成顺序' }] }),
+      frame(10, 2, 'Select t1–t4 and requeue the other seven in sorted order.', '选择 t1–t4，其余 7 份按排序放回。', [lane('selected', 'selected · oldest 4', '选中 · 最早 4 个', selectedFour, 'orange'), lane('requeued', 'requeued · 7 results', '放回 · 7 份结果', ['t5', 't6', 't7', 't8', 't9', 't10', 't12'], 'grey')], { rejected: 1, showFormula: true, resultCount: 7, selectedOrder: selectedFour, requeuedOrder: ['t5', 't6', 't7', 't8', 't9', 't10', 't12'] }),
+      frame(10, 2, 'Shuffle only the selected four to t3,t1,t4,t2.', '只打乱选中的 4 个，得到 t3、t1、t4、t2。', [lane('selected', 'selected shuffle · [2,0,3,1]', '选中项打乱 · [2,0,3,1]', shuffledFour, 'orange'), lane('requeued', 'requeued · unchanged', '放回 · 顺序不变', ['t5', 't6', 't7', 't8', 't9', 't10', 't12'], 'grey')], { rejected: 1, showFormula: true, resultCount: 7, selectedOrder: shuffledFour, requeuedOrder: ['t5', 't6', 't7', 't8', 't9', 't10', 't12'] }),
+      frame(10, 2, 'rollout.wait(4) returns the selected four. A stays 10.', 'rollout.wait(4) 返回选中的 4 个。A 仍为 10。', [lane('consumer', 'direct wait · selected results', 'direct wait · 选中的结果', shuffledFour, 'orange'), lane('requeued', 'pending results · 7', '待取结果 · 7', ['t5', 't6', 't7', 't8', 't9', 't10', 't12'], 'grey')], { rejected: 1, showFormula: true, resultCount: 7, selectedOrder: shuffledFour, requeuedOrder: ['t5', 't6', 't7', 't8', 't9', 't10', 't12'], consumerOrder: shuffledFour, notes: [{ en: 'Direct wait isolates selection · consumption does not decrement A', zh: 'direct wait 单独展示选择 · 消费不减少 A' }] }),
     ],
   }];
   let step = $state(0);

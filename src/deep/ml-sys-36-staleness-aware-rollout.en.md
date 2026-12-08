@@ -99,3 +99,38 @@ Before rejection, $c=\min(10-7,12-(5+7))=0$. After rejection, $c=\min(10-6,12-(5
 The next step sorts results by task `create_time`, selects the oldest four, requeues the excess, and shuffles only the selected four. Consuming them does not decrement `accepted`.
 
 Sources: `areal/core/staleness_manager.py:121-146`; `areal/core/workflow_executor.py:865-980`; `areal/tests/test_staleness_manager.py:560-581`. All are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`.
+
+## Step 4 · Oldest first, shuffle only the batch
+
+**One sentence.** A direct `rollout.wait(4)` selects the four oldest results by task `create_time`, requeues seven, and shuffles only the selected four without decrementing `accepted`.
+
+### On the stage
+
+- Eleven results arrive in constructed completion order `t3,t1,t5,t2,t4,t12,t6,t7,t8,t9,t10`. The t12 result is `None`; t11 and t13 are still running and are absent.
+- `wait_results(count=4)` drains the results and sorts them by the runner task's `create_time`, giving `t1,t2,t3,t4,t5,t6,t7,t8,t9,t10,t12`. This is not completion order.
+- The oldest four are t1–t4. The other seven requeue in sorted order: t5–t10 and t12.
+- A constructed permutation `[2,0,3,1]` changes only the selected order to `[t3,t1,t4,t2]`. The direct wait returns those four accepted trajectories. `A=10` and `R=2` remain unchanged.
+
+### Formula and symbols
+
+$$D=\operatorname{sort}_{create\_time}(R_{completed}),\qquad selected=D[:4],\qquad requeued=D[4:]$$
+$$A_{after}=A_{before}=10,\qquad |requeued|=11-4=7$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $D$ | Results sorted by runner task creation time | `BatchTaskDispatcher.wait_results` |
+| $selected$ | Oldest four results | $D[:B]$ with $B=4$ |
+| $requeued$ | Excess results restored in sorted order | $D[B:]$ |
+| $[2,0,3,1]$ | Constructed stand-in for selected-only `random.shuffle` | Teaching permutation, not a seeded run |
+
+### The numbers on the stage
+
+The selected input is `[t1,t2,t3,t4]`. Applying index 2, then 0, 3, and 1 gives `[t3,t1,t4,t2]`. The requeued list stays `[t5,t6,t7,t8,t9,t10,t12]`. Result storage drops from 11 to 7, but cumulative `accepted` stays 10.
+
+The stage uses a **constructed direct `rollout.wait(4)`** to expose selection. `PPOTrainer.prepare_batch` instead reaches `active_submit_and_wait`, which normally calls `wait_results(count=1)` and skips `None` until it has enough accepted results. The stage does not claim that the trainer fetches four results, including `None`, as one PPO batch.
+
+### Next
+
+In the chapter's constructed handoff, the trainer receives `[t3,t1,t4,t2]` as its input. The next step shows that input being consumed, then pauses rollout, updates weights, and sets version 1. The version increment, not result consumption, opens four new slots.
+
+Sources: `areal/core/workflow_executor.py:489-611,1017-1038`; `areal/core/async_task_runner.py:34-50,440-466`; `areal/experimental/trainer/rl.py:193-204`. All are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`.
