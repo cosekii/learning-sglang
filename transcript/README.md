@@ -116,3 +116,4 @@ Read it to check wording and numbers across chapters without opening the compone
 | voxt | 37 | [From a tag to another Mac](voxt/release-pipeline.md) (draft, pending visual review) | 7 |
 | voxt | 38 | [A word list from the command line](voxt/dictionary-import.md) | 5 |
 | voxt | 39 | [The setup guide on the first start](voxt/setup-guide.md) | 5 |
+| voxt | 40 | [One search box, every match](voxt/find-search.md) | 4 |

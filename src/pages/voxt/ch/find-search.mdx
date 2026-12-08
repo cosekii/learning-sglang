@@ -1,0 +1,45 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: voxt
+slug: find-search
+---
+import FindSearch from '../../../components/voxt/FindSearch.svelte';
+import { voxtNeighbors } from '../../../voxt/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('voxt-find-search');
+
+<FindSearch client:load {...voxtNeighbors('find-search')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This appendix follows one search box that several pages share. Type a query and every match is marked; Return and Shift+Return move between them, wrapping around; the count beside the box says "2 matches" or "2 of 5". The source is `Voxt/find_marks.go` (#3869), its callers on each page, and the behaviour notes for the dictionary (7.10), the logs (8.12) and the settings search (6.15).
+
+Step 1 is the box. `findFolded` returns every place the query appears in a text; `markSpans` marks each one in the theme's danger red and bold on a red tint, and the current one white on red. `count` writes "Not found", "N matches", or "2 of N" once Return has moved to one. The dictionary searches a term's text, aliases and note (`dictionary_page.go:248-304`); history shows the line of the entry that holds your search (`history_page.go:33-40`, chosen in `history_view_state.go:197-202`). The words `march`, `budget` and the three terms are a constructed example; the marking and the count are the code's.
+
+Step 2 is the match. `findFolded` folds case with `unicode.ToLower` and matches the whole query anywhere in the text, even inside a word, and works on runes so a Chinese character is one unit, not three bytes. An empty query matches nothing. The examples `march`→`March`, `arch` inside `March`, `zzz`→"Not found" and `会` in `会议记录` are constructed; the rule is the code's.
+
+Step 3 is stepping. `advance` takes the Return step over `n` matches, wraps with `((from-1+step)%n+n)%n`, and the first Shift+Return from the start goes to the last match. `rowOf` maps the current match back to the row that holds it, which the page scrolls into view. The three-row list and its three matches are constructed; the wrapping and the row lookup are the code's.
+
+Step 4 is the shared box. The same functions back the dictionary (`dictionary_page.go`), history (`history_page.go`), meetings (`meetings_page.go`), settings (`settings_filter.go`, which counts only the setting names) and the logs (`shell_logs.go`); Find in the prompt marks matches in the accent colour, not the danger red (`feature_prompt_view_state.go`, `feature_prompts.go`). Settings search filters by title, description and English keywords and marks only the names it shows (`behavior.md` 6.15). Which text each page searches is the code's; the cards on the stage are a constructed layout.
+
+Source revision: `sglang-omni origin/main@b287191d2310`. The example words, rows and counts are constructed; the case folding, rune offsets, wrapping, row lookup and per-page search scope are real.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+这篇附录跟一个跨页共用的搜索框：打一个词，每一处都标出来；回车和 Shift+回车在几处之间走，到头绕回；框旁边写「几处」或「第几处，共几处」。来源是 `Voxt/find_marks.go`（#3869）、各页的调用处，以及词典（7.10）、日志（8.12）和设置搜索（6.15）的行为说明。
+
+第 1 步是搜索框。`findFolded` 返回搜索词在文字里出现的每一处；`markSpans` 把每一处标成主题的警示红、加粗并垫一层红底，当前一处在红底上是白字。`count` 写「没有找到」「几处」，或者回车移动后再写「第 2 处，共 N 处」。词典搜一个词条的正文、别名和备注（`dictionary_page.go:248-304`）；历史显示那条记录里含有你搜索词的那一行（`history_page.go:33-40`，选行在 `history_view_state.go:197-202`）。`march`、`budget` 和三条词条是构造的例子；标法和计数是代码的。
+
+第 2 步是怎样算匹配。`findFolded` 用 `unicode.ToLower` 忽略大小写，整个搜索词在文字里哪里出现都算，词的中间也算；它按字（rune）切，所以一个汉字是一格，不是三个字节。空搜索词什么都不匹配。`march`→`March`、`arch` 在 `March` 里、`zzz`→「没有找到」、`会` 在 `会议记录` 里，这些例子是构造的；规则是代码的。
+
+第 3 步是一处一处跳。`advance` 拿着回车的步数在 `n` 处匹配上移动，用 `((from-1+step)%n+n)%n` 绕回；从开头第一次 Shift+回车会去最后一处。`rowOf` 把当前这一处映回它所在的那一行，页面把那行滚进视野。三行列表和它的三处匹配是构造的；绕回和找行是代码的。
+
+第 4 步是共用的框。同一套函数支撑词典（`dictionary_page.go`）、历史（`history_page.go`）、会议（`meetings_page.go`）、设置（`settings_filter.go`，只数设置名）和日志（`shell_logs.go`）；规则里的查找用强调色，不用警示红（`feature_prompt_view_state.go`、`feature_prompts.go`）。设置搜索按标题、说明和英文关键词过滤，只标它显示出来的名字（`behavior.md` 6.15）。每一页搜哪段文字是代码的；图上的卡片是构造的排版。
+
+本章源码版本：`sglang-omni origin/main@b287191d2310`。例子的词、行和计数是构造的；忽略大小写、按字切、绕回、找行和每页的搜索范围都是真的。
+
+</details>
