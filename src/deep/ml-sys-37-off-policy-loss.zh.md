@@ -134,3 +134,38 @@ $$L=\frac{\sum_i m_i\,\ell_i\,w_i\,k_i}{\max(\sum_i m_i,1)}$$
 下一步换一对 behavior weight 都为 1 的新 token，单独比较默认逐 token 比率和可选 sequence-level 几何平均。
 
 来源：`areal/utils/functional/functional.py:209-220`；`areal/api/cli_args.py:636-640`；`areal/tests/test_functional.py:503-533`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。
+
+## 第 5 步 · 逐 token 或逐 sequence 的比率
+
+**一句话。** token 模式保留 C、D 各自的比率与 advantage，sequence 模式则把同一个几何平均比率和平均 advantage 分给两者。
+
+### 图上是什么
+
+- 这里是**新构造的一对 token** C、D，behavior weight 都固定为 1，以排除第 4 步修正项对本次比较的影响。
+- 默认 token 面板有 $r_C=1.50$、$r_D=1.00$、$A_C=2$、$A_D=1$。裁剪后，policy loss 分别为 $-2.40$ 和 $-1.00$。
+- 可选 sequence 面板计算 $r_{seq}=\sqrt{1.50\times1.00}=1.2247$ 和 $A_{seq}=(2+1)/2=1.50$。
+- sequence 模式把这些共享值分给 C、D。裁剪后的共享比率为 1.20，所以两者的 policy loss 都是 $-1.80$，之后乘单位 behavior weight 不变。
+
+### 公式与符号
+
+$$r_{seq}=\exp\left(\frac{\sum_i m_i\log r_i}{\max(\sum_i m_i,1)}\right),\qquad A_{seq}=\frac{\sum_i m_iA_i}{\max(\sum_i m_i,1)}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $r_i$ | 逐 token 的 current-policy 比率 | C 构造为 1.50，D 构造为 1.00 |
+| $A_i$ | 逐 token 的 advantage | C 构造为 +2，D 构造为 +1 |
+| $m_i$ | 原始 valid-token mask，两者都为 1 | 新例的 `loss_mask` |
+| $r_{seq}$ | 一个 response 内共享的几何平均比率 | `importance_sampling_level="sequence"` |
+| $A_{seq}$ | 同一 response 内共享的平均 advantage | 同一个 sequence-level helper |
+
+### 代入图上的数
+
+token 模式只裁 C：$(r_C,r_D)\rightarrow(1.20,1.00)$，loss 为 $(-2.40,-1.00)$。sequence 模式得到 $\sqrt{1.50}=1.2247$，再把共享比率裁为 1.20。共享 advantage 为 1.50，因此 C、D 都是 $-1.50\times1.20=-1.80$。
+
+若 sequence 的 mask 全为空，masked sum 为 0，分母回退为 1。比率先得到 $\exp(0)=1$，随后实现再应用 mask，所以输出比率和 advantage 都是 0。一维 packed 输入还需要 `cu_seqlens`；本步使用两个 padded token 位置，不展开那条路径。
+
+### 接下来
+
+下一步回到一个 token，比较默认重算的 proximal 分数和可选 log-linear 近似；后者不再执行 v1 前向。
+
+来源：`areal/utils/functional/functional.py:51-142,177-190`；`areal/api/cli_args.py:642-647`；`areal/tests/test_functional.py:42-80,503-533`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。

@@ -134,3 +134,38 @@ An empty original mask makes the numerator zero and the implementation's denomin
 The next step uses a new pair with behavior weights fixed to one. It isolates the default per-token ratios from the optional sequence-level geometric mean.
 
 Sources: `areal/utils/functional/functional.py:209-220`; `areal/api/cli_args.py:636-640`; `areal/tests/test_functional.py:503-533`. All are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`.
+
+## Step 5 · Per-token or per-sequence ratios
+
+**One sentence.** Token mode keeps C and D's ratios and advantages separate, while sequence mode broadcasts one geometric-mean ratio and one mean advantage to both.
+
+### On the stage
+
+- This is a **new constructed pair**, C and D, with both behavior weights fixed to one. That removes Step 4's correction from this comparison.
+- The default token panel has $r_C=1.50$, $r_D=1.00$, $A_C=2$, and $A_D=1$. After clipping, the policy losses are $-2.40$ and $-1.00$.
+- The optional sequence panel computes $r_{seq}=\sqrt{1.50\times1.00}=1.2247$ and $A_{seq}=(2+1)/2=1.50$.
+- Sequence mode broadcasts those shared values to C and D. Clipping gives 1.20, so both policy losses are $-1.80$ before the unit behavior weight.
+
+### Formula and symbols
+
+$$r_{seq}=\exp\left(\frac{\sum_i m_i\log r_i}{\max(\sum_i m_i,1)}\right),\qquad A_{seq}=\frac{\sum_i m_iA_i}{\max(\sum_i m_i,1)}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $r_i$ | Token-level current-policy ratio | Constructed as 1.50 for C and 1.00 for D |
+| $A_i$ | Token advantage | Constructed as +2 for C and +1 for D |
+| $m_i$ | Original valid-token mask, 1 for both | The new pair's `loss_mask` |
+| $r_{seq}$ | Geometric-mean ratio shared across one response | `importance_sampling_level="sequence"` |
+| $A_{seq}$ | Mean advantage shared across that response | The same sequence-level helper |
+
+### The numbers on the stage
+
+Token mode clips only C: $(r_C,r_D)\rightarrow(1.20,1.00)$, giving losses $(-2.40,-1.00)$. Sequence mode gives $\sqrt{1.50}=1.2247$, then clips the shared ratio to 1.20. The shared advantage is 1.50, so C and D each get $-1.50\times1.20=-1.80$.
+
+For an all-masked sequence, the masked sums are zero and the denominator fallback is 1. The ratio is $\exp(0)=1$ before masking, then the implementation applies the mask so the output ratio and advantage are zero. Packed one-dimensional inputs also need `cu_seqlens`; this step uses two padded token positions and does not expand that path.
+
+### Next
+
+The next step returns to one token and compares the default recomputed proximal score with the optional log-linear approximation that skips the v1 forward pass.
+
+Sources: `areal/utils/functional/functional.py:51-142,177-190`; `areal/api/cli_args.py:642-647`; `areal/tests/test_functional.py:42-80,503-533`. All are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`.

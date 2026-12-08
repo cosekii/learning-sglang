@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { OFF_POLICY_BEHAVIOR_CAP, OFF_POLICY_CAPPED_MEAN, OFF_POLICY_DEFAULT_MEAN, OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_NEGATIVE, OFF_POLICY_SECOND, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
+  import { OFF_POLICY_BEHAVIOR_CAP, OFF_POLICY_CAPPED_MEAN, OFF_POLICY_DEFAULT_MEAN, OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_NEGATIVE, OFF_POLICY_SECOND, OFF_POLICY_SEQUENCE_ADVANTAGE, OFF_POLICY_SEQUENCE_CLIPPED_RATIO, OFF_POLICY_SEQUENCE_RATIO, OFF_POLICY_SEQUENCE_RATIOS, OFF_POLICY_SEQUENCE_TOKEN_LOSS, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -83,6 +83,23 @@
   const defaultCapDone = { ...defaultCap, chips: ['valid = 2'] };
   const optionalCapDone = { ...optionalCap, chips: ['valid = 2'] };
 
+  const tokenLevel = card('token-level', L('DEFAULT · one ratio per token', '默认 · 每个 token 一个比率'), 'blue', [
+    L(`C: r=${OFF_POLICY_SEQUENCE_RATIOS[0].toFixed(2)} → 1.20 · A=+2`, `C：r=${OFF_POLICY_SEQUENCE_RATIOS[0].toFixed(2)} → 1.20 · A=+2`),
+    L('loss C = −2 × 1.20 = −2.40', 'loss C = −2 × 1.20 = −2.40'),
+    L(`D: r=${OFF_POLICY_SEQUENCE_RATIOS[1].toFixed(2)} → 1.00 · A=+1`, `D：r=${OFF_POLICY_SEQUENCE_RATIOS[1].toFixed(2)} → 1.00 · A=+1`),
+    L('loss D = −1 × 1.00 = −1.00', 'loss D = −1 × 1.00 = −1.00'),
+    L('ratios and advantages stay separate', '比率与 advantage 各自保留'),
+  ]);
+  const sequenceLevel = card('sequence-level', L('OPTIONAL · one ratio per sequence', '可选 · 每个 sequence 一个比率'), 'orange', [
+    L(`r_seq = √(1.50 × 1.00) = ${OFF_POLICY_SEQUENCE_RATIO.toFixed(4)}`, `r_seq = √(1.50 × 1.00) = ${OFF_POLICY_SEQUENCE_RATIO.toFixed(4)}`),
+    L(`A_seq = (2 + 1) ÷ 2 = ${OFF_POLICY_SEQUENCE_ADVANTAGE.toFixed(2)}`, `A_seq = (2 + 1) ÷ 2 = ${OFF_POLICY_SEQUENCE_ADVANTAGE.toFixed(2)}`),
+    L(`clip(r_seq) = ${OFF_POLICY_SEQUENCE_CLIPPED_RATIO.toFixed(2)}`, `clip(r_seq) = ${OFF_POLICY_SEQUENCE_CLIPPED_RATIO.toFixed(2)}`),
+    L(`C and D: −1.50 × 1.20 = ${OFF_POLICY_SEQUENCE_TOKEN_LOSS.toFixed(2)}`, `C 和 D：−1.50 × 1.20 = ${OFF_POLICY_SEQUENCE_TOKEN_LOSS.toFixed(2)}`),
+    L('both tokens share ratio and advantage', '两个 token 共用比率与 advantage'),
+  ]);
+  const tokenLevelDone = { ...tokenLevel, chips: ['rC = 1.20', 'rD = 1.00'] };
+  const sequenceLevelDone = { ...sequenceLevel, chips: ['rC = rD = 1.20'] };
+
   const steps: StepSpec[] = [{
     caption: 'Ch. 36 trains a v0 token at v2. Three policy versions score it differently.',
     captionZh: '第 36 章用 v2 训练 v0 生成的 token。三个权重版本给出不同分数。',
@@ -135,6 +152,19 @@
       { action: L('Default cap=None applies both behavior weights.', '默认 cap=None，两份 behavior weight 都生效。'), cards: [defaultCap] },
       { action: L('Cap 1.5 masks A but keeps B.', '上限 1.5 屏蔽 A，但保留 B。'), cards: [defaultCap, optionalCap] },
       { action: L('The cap changes the numerator, not valid = 2.', '上限只改变分子，不改变 valid = 2。'), cards: [defaultCapDone, optionalCapDone], note: L('This cap is optional; the shipped default leaves it unset.', '这个上限是可选项；出厂默认不设置。') },
+    ],
+  }, {
+    caption: 'Token mode keeps two ratios. Sequence mode shares their geometric mean and the mean advantage.',
+    captionZh: 'token 模式保留两个比率。sequence 模式共用几何平均比率和平均 advantage。',
+    title: 'Per-token or per-sequence ratios', titleZh: '逐 token 或逐 sequence 的比率',
+    mobileTitle: 'Two ratios or one shared ratio', mobileTitleZh: '两个比率或一个共享比率',
+    subtitle: L('new constructed pair C, D · behavior weights = 1', '新构造的 token C、D · behavior weight = 1'),
+    footnote: L('default token level against optional sequence level · same inputs', '默认 token level 对照可选 sequence level · 输入相同'),
+    kind: 'compare', desktopH: 500, phoneH: 680, cardH: 310, phoneCardH: 250,
+    frames: [
+      { action: L('Default token mode keeps C and D different.', '默认 token 模式保留 C、D 各自的结果。'), cards: [tokenLevel] },
+      { action: L('Sequence mode computes one shared geometric mean.', 'sequence 模式计算一个共享几何平均。'), cards: [tokenLevel, sequenceLevel] },
+      { action: L('Both tokens inherit the sequence ratio and advantage.', '两个 token 都使用 sequence 比率与 advantage。'), cards: [tokenLevelDone, sequenceLevelDone], note: L('Geometric mean for two ratios: multiply them, then take the square root.', '两个比率的几何平均：先相乘，再开平方。') },
     ],
   }];
 
@@ -219,8 +249,10 @@
             <text x={box.x + 14} y={box.y + 58 + j * 25} class={j === 1 ? 'mono' : 'small'}>{t(line.en, line.zh)}</text>
           {/each}
           {#each item.chips ?? [] as chip, j}
-            <rect x={box.x + 14 + j * 48} y={box.y + box.h - 43} width="38" height="27" rx="5" fill="var(--bg)" stroke={toneStroke(item.tone)} />
-            <text x={box.x + 33 + j * 48} y={box.y + box.h - 24} text-anchor="middle" class="mono">{chip}</text>
+            {@const chipW = Math.max(38, chip.length * (phone ? 6 : 7) + 12)}
+            {@const chipX = box.x + 14 + (item.chips ?? []).slice(0, j).reduce((x, previous) => x + Math.max(38, previous.length * (phone ? 6 : 7) + 12) + 8, 0)}
+            <rect x={chipX} y={box.y + box.h - 43} width={chipW} height="27" rx="5" fill="var(--bg)" stroke={toneStroke(item.tone)} />
+            <text x={chipX + chipW / 2} y={box.y + box.h - 24} text-anchor="middle" class="mono">{chip}</text>
           {/each}
         </g>
         {#if cur.kind === 'flow' && i < current.cards.length - 1}
