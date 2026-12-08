@@ -1,0 +1,95 @@
+## 第 1 步 · 为什么第一次启动会弹出引导
+
+> **一句话：** 刚装好的 Voxt 还不能把声音变成字、也还不能整理文字，所以第一次启动时打开一次设置引导。
+
+### 舞台上
+
+- 左边卡：新 Mac 缺三样东西。权限**还没问**，语音模型**没下载**，语言模型**还没选**。缺了它们，听写和整理都跑不起来。
+- 右边卡：设置引导打开在 `Welcome`，第 1 / 7 步。台上写的打开原因是 `setup.done` 还是空的，不是缺了某个文件（`onboarding.go:144-147`；`internal/settings/settings.go:309-311`）。
+- 对话框盖在同一个窗口上。它在 `800 × 520` 的窗口里最多 `600 × 440`；内容可以滚动，步骤条和底部按钮一直看得见（`onboarding_view.go:88-102`；`docs/behavior.md` §8.2）。
+
+### 出处
+
+主窗口打开时 `maybeOnboard` 会在 `prefs.Setup.Done` 为假时调用 `openOnboarding`（`onboarding.go:144-147`）。`Setup.Done` 是引导关闭时写下的那一个布尔值（`internal/settings/settings.go:309-311`）。`onboardingDialogSize` 把宽高限制在 `obMaxW = 600`、`obMaxH = 440`，四边至少留窗口宽的 5%（不少于 32 px）和高的 7.5%（不少于 24 px）；在 800×520 的窗口里就是 600×440（`onboarding_view.go:99-102`；`docs/behavior.md` §8.2）。缺的三样是引导自己的权限、语音模型和语言模型输入；这一步只点名，还不画怎么修。
+
+### 接下来
+
+第 2 步按顺序摆出七个步骤，并说明怎样离开一步。
+
+## 第 2 步 · 七个步骤
+
+> **一句话：** 引导是一张七步清单——欢迎、权限、模型、三次试用和更多——每一步都能跳过。
+
+### 舞台上
+
+- 步骤按顺序是：`1 欢迎`、`2 权限`、`3 模型`、`4 转写`、`5 翻译`、`6 改写`、`7 更多`（`onboarding.go:3-9`、`:48-55`）。
+- 点「继续」把蓝色标记往前挪一步，刚走过的那步留下一个深色勾。点「上一步」回到任何更早的步；「跳过这步」不通过也算走。
+- 第 1 步是隐私承诺：声音留在这台 Mac，除非选了远程服务；历史留在这里，也可以关掉；浏览器地址只用来选哪条规则，模型看不到它（`onboarding_steps.go:38-58`）。
+- 三次试用是第 4 步转写、第 5 步翻译、第 6 步改写；第 7 步「更多」介绍 App enhancement、词典和快捷键列表（`onboarding.go:3-9`；`onboarding_steps.go:228-281`）。
+
+### 出处
+
+`onboarding.go:3-9` 列出七步，`0 Welcome … 6 App enhancement and the dictionary`，并写明每步都能跳过；常量是 `:48-55` 的 `obWelcome … obMore`。`obGo` 把请求的步夹在范围内（`:232-240`）。`buildOnboardingMore` 填第 7 步的快捷键行和预设（`onboarding_steps_state.go:78-115`）。欢迎页的三行是 `onboarding_steps.go:38-58` 里的 `obRow`，隐私文字也在这个文件。台上的七个标签就是七个步骤标题（`onboarding_view_state.go:262-265`）。
+
+### 接下来
+
+第 3 步说明一次试用要满足什么才算通过。
+
+## 第 3 步 · 试用怎样才算过
+
+> **一句话：** 试用是一次真会话，但什么都不保存；只有这一次会话带着非空结果结束，这一步才通过。
+
+### 舞台上
+
+- 一次试用真的跑一个 `Transcribe` 会话：`开始`、录音、模型处理、带着结果 `hello world` 完成（`onboarding.go:168-182`；结果是沿用第 1 章的构造样本）。
+- 试用什么都不留下：它以 `Try: true` 启动，所以不插入文字，也不写历史（`onboarding.go:168-177`；`session.StartRequest.Try`）。
+- 只有这一次会话按自己的 id 到达 `Done` 且结果非空，引导才给这一步打勾。台上点名三件不算数的事：按一下键、别的功能的快捷键、更早会话迟到的结果（`onboarding.go:207-217`）。
+- 一次试用跑着的时候，底部不能移到别的步；关掉引导会取消正在跑的试用（`onboarding.go:220-230`、`:232-240`）。
+
+### 出处
+
+`obTry` 组装 `session.StartRequest{Kind: kind, Try: true}` 并启动，把会话 id 记在当前步名下（`onboarding.go:168-190`）。`obSessionChanged` 看每个结束的快照：状态不是 `session.Done` 或 `strings.TrimSpace(s.Result)` 为空就直接返回，否则把存着这个 id 的那一步标成通过（`:207-217`）。`obGo` 在 `obBusy()` 为真时提前返回，所以试用期间底部动不了（`:232-240`）；`obBusy` 拿当前活动会话的 id 和存下的试用 id 比较（`:159-165`）。`closeOnboarding` 先取消这次会话（`:220-230`）。`hello world` 是构造文本。
+
+### 接下来
+
+第 4 步打开模型这一步，也是唯一会下载的一步。
+
+## 第 4 步 · 模型这一步
+
+> **一句话：** 引导在后台下载推荐的语音包，先提供别的 ActNow 应用已经下好的模型，再把远程语言模型指向设置。
+
+### 舞台上
+
+- 推荐的包是 `Qwen3-ASR 1.7B (8bit)` 加 `Silero VAD v6`。两个大小相加：`2,467,856,503 + 1,238,323 = 2,469,094,826 B`，显示成 `2.47 GB`，约是 `280 MB` 那个 app 的 `8.8×`（`internal/models/catalog.go:200-203`、`:349-354`；`release.md` 里 app 是 280 MB）。
+- 下载在后台跑，所以点「继续」可以先往下走，进度条自己填（`onboarding_models.go:37-46`；`docs/behavior.md` §8.2）。
+- 先出现的卡提供别的 ActNow 应用已经下在这台 Mac 上的模型。点 `Use them` 就是给 Voxt 认领，不再下载（`onboarding_models.go:3-9`、`:79-104`；`onboarding.go:294-315`）。
+- 只有推荐的模型不在、而某个替代模型在磁盘上时，才提供「先用它」；下载仍是默认，因为替代是降级（`onboarding_models.go:3-9`、`:139-165`）。
+- 语言模型是远程的：一个 API，或这台 Mac 上的服务器，比如 Ollama。引导把人送去 `设置 → 语言模型`，并留一条回来的路（`onboarding_models.go:48-77`；`onboarding_view.go` 的 `obBackBar`）。
+
+### 出处
+
+`obPack` 返回 `[]string{a.obSpeech(), models.VADSilero}`，`obSpeech` 是 `models.ASRAccurate`（`onboarding.go:250-253`）。`catalog.go:200` 把 `ASRAccurate` 叫 `Qwen3-ASR 1.7B (8bit)`，带 `Needs: []string{VADSilero}`；`:349` 把 `VADSilero` 叫 `Silero VAD v6`。字节数是同一份目录里各文件之和。`obSurvey` 在主线程外找推荐包和替代（`:273-292`）；`obUse` 认领选中的模型，再只补它缺的依赖（`:294-315`）。复用卡、替代行和语言模型行在 `onboarding_models.go:79-165` 与 `:48-77`。`docs/behavior.md` §8.2 写明模型步下载中可以继续。
+
+### 接下来
+
+第 5 步讲两种离开方式，以及各自写下什么。
+
+## 第 5 步 · 关掉还是走完
+
+> **一句话：** 关掉和走完都会写下 `setup.done = true`，所以下次引导不再自己出现；早关也会在这次运行里记住你走到哪一步。
+
+### 舞台上
+
+- `× 关掉` 和 `走完` 都会把 `setup { done: true }` 写进设置文档（`onboarding.go:220-230`；`internal/settings/settings.go:309-311`）。
+- `done` 为真后，下次启动不会自己出现引导。仍然可以从 `设置 → 通用`、首页或 `⌘K` 打开（`onboarding.go:108-121`；`docs/behavior.md` §8.2）。
+- 没走完就关掉的引导，在这次运行里会回到离开时的那一步：内存里的试用表和当前步一直留到 app 退出（`onboarding.go:110-118`）。
+- 欢迎那一步可能提供 `Voxt 1.x` 的数据来导入（第 21 章）；一次性的快捷键冲突提示会等引导关掉再问（`onboarding_steps.go:76-100`；`settings_shortcuts_family.go`；`docs/voxt-migration.md:85`）。
+- 走完还会跳到读者在最后一步选的那页；关掉只是退出窗口（`onboarding.go:136-142`）。
+
+### 出处
+
+`closeOnboarding` 先取消正在跑的试用，把 `ob.open = false`，在 `Setup.Done` 还没写时写成真，然后弹出等着的快捷键提示（`onboarding.go:220-230`）。`openOnboarding` 在本次运行已经打开过时保留 `a.ob.step` 和 `a.ob.tries`，否则重置回欢迎步（`:110-121`）。`finishOnboarding` 先关再跳到选的路径；`obMoreStep` 为 App enhancement 和 Dictionary 调它（`:136-142`；`onboarding_steps.go:247-259`）。欢迎页的旧版导入卡和迁移边界在 `onboarding_steps.go:76-100` 与 `docs/voxt-migration.md:85`。引导关闭后的快捷键冲突提示在 `settings_shortcuts_family.go`。这里只补一句：挡住自动打开的是那个 `done` 标记，它不阻止读者手动再打开引导。
+
+### 接下来
+
+全书到这里结束。读者现在可以说清：第一次启动会打开什么、哪一步会下载、试用怎样才算过、关掉又会写下什么。

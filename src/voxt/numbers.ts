@@ -1115,3 +1115,20 @@ export const VOXT_DICT_IMPORT_MAX_ROWS = 10_000;
 export const VOXT_DICT_IMPORT_SOCKET = 'dictionary.sock';
 export const VOXT_DICT_IMPORT_MAX_TERM_CHARS = VOXT_DICT_MAX_TERM_CHARS;
 export const VOXT_DICT_IMPORT_MAX_ALIASES = VOXT_DICT_MAX_ALIASES;
+
+// Ch. 39, the setup guide on the first start. The seven steps and the
+// first-start rule are Voxt/onboarding.go:3-9 and :151-155; the dialog's
+// 600×440 cap in an 800×520 window is Voxt/onboarding_view.go:93-101 and
+// docs/behavior.md §8.2. The pack is ASRAccurate + VADSilero
+// (Voxt/internal/models/catalog.go), with the sizes already above.
+export const VOXT_SETUP_STEPS = 7;
+export const VOXT_SETUP_DIALOG_MAX_W = 600;
+export const VOXT_SETUP_DIALOG_MAX_H = 440;
+export const VOXT_SETUP_WINDOW_W = 800;
+export const VOXT_SETUP_WINDOW_H = 520;
+export const VOXT_SETUP_ASR_NAME = 'Qwen3-ASR 1.7B (8bit)';
+export const VOXT_SETUP_VAD_NAME = 'Silero VAD v6';
+export const VOXT_SETUP_PACK_BYTES = VOXT_MODEL_JOB_BYTES;
+export const VOXT_SETUP_PACK_GB = VOXT_SETUP_PACK_BYTES / 1_000_000_000;
+export const VOXT_SETUP_PACK_APP_RATIO = VOXT_SETUP_PACK_BYTES / 1_000_000 / VOXT_APP_MB;
+export const VOXT_SETUP_LEGACY = 'Voxt 1.x';
