@@ -1,6 +1,6 @@
-// Assert Voxt Ch.19 Step 1 plays the card's copy and insert exits on the same card,
-// the copy check mark stays up for the real two seconds, and the card actually comes
-// back (phase 8) before the settled final state keeps the causal chain.
+// Assert Voxt Ch.19 Step 1 plays the card's exits on the same card: copy (2 s), insert
+// (hides, then returns unconfirmed), try again, follow-up, close; and the settled final
+// state keeps the causal chain copy -> insert hides -> unconfirmed -> back.
 // Six entry groups: English desktop, Chinese desktop, Chinese 390 px, each by
 // ?step=1 (direct) and by ?step=2 -> ArrowLeft (previous entry).
 // usage: node scripts/voxt-ch19-step1-audit.mjs [outDir]
@@ -43,8 +43,11 @@ const combos = [
     expect: '复制 ✓ 2 秒 → 藏起 → 没确认 → 回来' },
 ];
 const words = (lang) => lang === 'zh'
-  ? { status: '✓ 已复制', inserting: '卡片 A · 插入中', answerCard: '答案卡 · 在 Mail 里改写', paste: '粘贴没确认' }
-  : { status: '✓ copied', inserting: 'CARD A · INSERTING', answerCard: 'ANSWER CARD · REWRITE', paste: 'paste not confirmed' };
+  ? { status: '✓ 已复制', inserting: '卡片 A · 插入中', answerCard: '答案卡 · 在 Mail 里改写', paste: '粘贴没确认',
+      again: '另一种语言', follow: '第 2 轮', close: '取消追问' }
+  : { status: '✓ copied', inserting: 'CARD A · INSERTING', answerCard: 'ANSWER CARD · REWRITE', paste: 'paste not confirmed',
+      again: 'another language', follow: 'turn 2', close: 'cancels the follow-up' };
+const durationOk = (ms) => ms >= 1800 && ms <= 2400;
 
 let browser;
 const results = [];
@@ -67,33 +70,26 @@ try {
         const seen = new Map();
         const started = Date.now();
         let t6 = null, copyMs = null, done = false;
-        while (Date.now() - started < 15000 && !done) {
+        while (Date.now() - started < 18000 && !done) {
           const st = await page.evaluate(stateNow);
-          if (st.step !== 0) { await sleep(70); continue; }
-          if (st.phase === 5 && !seen.has(5)) seen.set(5, st);
-          if (st.phase === 6 && !seen.has(6)) {
-            t6 = Date.now();
-            seen.set(6, st);
-            writeFileSync(`${OUT}/${name}-copy.png`, await page.screenshot());
-          }
-          if (st.phase === 7 && !seen.has(7)) {
-            if (t6 != null) copyMs = Date.now() - t6;
-            seen.set(7, st);
-            writeFileSync(`${OUT}/${name}-insert.png`, await page.screenshot());
-          }
-          if (st.phase === 8 && !seen.has(8)) {
-            seen.set(8, st);
-            writeFileSync(`${OUT}/${name}-return.png`, await page.screenshot());
-          }
-          if (st.phase === 9 && !seen.has(9)) {
-            seen.set(9, st);
-            writeFileSync(`${OUT}/${name}-final.png`, await page.screenshot());
-            done = true;
+          if (st.step !== 0) { await sleep(60); continue; }
+          const key = st.phase === st.final ? 'final' : st.phase;
+          if (!seen.has(key)) {
+            if (st.phase === 6) t6 = Date.now();
+            if (st.phase === 7 && t6 != null) copyMs = Date.now() - t6;
+            seen.set(key, st);
+            if ([6, 7, 8, 9, 10, 11].includes(st.phase) || key === 'final') {
+              const tag = key === 'final' ? 'final' : `p${st.phase}`;
+              writeFileSync(`${OUT}/${name}-${tag}.png`, await page.screenshot());
+            }
+            if (key === 'final') done = true;
           }
           await sleep(60);
         }
-        results.push({ name, entry, lang: c.lang, viewport: `${c.width}x${c.height}`, copyMs,
-          p5: seen.get(5), copy: seen.get(6), insert: seen.get(7), ret: seen.get(8), final: seen.get(9) });
+        results.push({ name, entry, lang: c.lang, viewport: `${c.width}x${c.height}`, expect: c.expect, copyMs,
+          p5: seen.get(5), copy: seen.get(6), insert: seen.get(7), ret: seen.get(8),
+          again: seen.get(9), follow: seen.get(10), close: seen.get(11),
+          final: seen.get('final') });
       } finally {
         await page.close();
       }
@@ -111,7 +107,10 @@ for (const r of results) {
   a(!!r.copy, 'reached the copy phase 6');
   a(!!r.insert, 'reached the insert phase 7');
   a(!!r.ret, 'reached the return phase 8');
-  a(!!r.final, 'reached the final phase 9');
+  a(!!r.again, 'reached the try-again phase 9');
+  a(!!r.follow, 'reached the follow-up phase 10');
+  a(!!r.close, 'reached the close phase 11');
+  a(!!r.final, 'reached the final phase');
   if (r.p5) a(!r.p5.chain.includes(w.status), `phase 5 has no copy status yet (found "${w.status}")`);
   if (r.copy) a(r.copy.chain.includes(w.status), `phase 6 shows the exact copy status "${w.status}"`);
   if (r.insert) {
@@ -124,17 +123,24 @@ for (const r of results) {
     a(r.ret.chain.includes(w.answerCard), `phase 8 shows the answer card back "${w.answerCard}"`);
     a(r.ret.chain.includes(w.paste), `phase 8 says the paste is unconfirmed "${w.paste}"`);
   }
+  if (r.again) a(r.again.chain.includes(w.again), `phase 9 answers in another language "${w.again}"`);
+  if (r.follow) a(r.follow.chain.includes(w.follow), `phase 10 adds a second turn "${w.follow}"`);
+  if (r.close) a(r.close.chain.includes(w.close), `phase 11 cancels the follow-up "${w.close}"`);
   if (r.final) {
-    a(r.final.chain.includes(combos.find((c) => c.lang === r.lang && c.viewport === r.viewport)?.expect ?? ''), `final state keeps the chain`);
-    a(r.final.final === 9, `final phase is 9 (got ${r.final.final})`);
+    a(!!r.expect && r.final.chain.includes(r.expect), `final state keeps the chain "${r.expect}"`);
+    a(r.final.phase === r.final.final, `captured at the final phase ${r.final.final} (got ${r.final.phase})`);
   }
-  a(r.copyMs !== null && r.copyMs >= 1800, `copy mark held ~2 s before insert (got ${r.copyMs} ms)`);
-  for (const [label, st] of [['copy', r.copy], ['insert', r.insert], ['return', r.ret], ['final', r.final]]) {
+  a(r.copyMs !== null && durationOk(r.copyMs), `copy mark held ~2 s (got ${r.copyMs} ms, want 1800–2400)`);
+  for (const [label, st] of [['copy', r.copy], ['insert', r.insert], ['return', r.ret], ['again', r.again], ['follow', r.follow], ['close', r.close], ['final', r.final]]) {
     if (!st) continue;
     a(st.over.length === 0, `${label} phase has no text past the stage edge (got ${JSON.stringify(st.over)})`);
     a(st.overlaps === 0, `${label} phase has no text overlap (got ${st.overlaps})`);
   }
 }
+// Negative control for the two-second window: a wrongly short or wrongly long hold must fail it.
+assertions.push({ combo: 'control', ok: !durationOk(900), msg: 'negative control: a 900 ms copy hold fails the two-second window' });
+assertions.push({ combo: 'control', ok: !durationOk(3000), msg: 'negative control: a 3000 ms copy hold fails the two-second window' });
+assertions.push({ combo: 'control', ok: durationOk(2000), msg: 'sanity: a 2000 ms copy hold passes the window' });
 
 const failures = assertions.filter((x) => !x.ok);
 writeFileSync(`${OUT}/matrix.json`, JSON.stringify({ results, assertions, failures }, null, 2));

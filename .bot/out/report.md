@@ -11989,3 +11989,12 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **复审第 1 条（图像冷读）仍未完成**：本模型**无图像输入**，R6／#4／#5 与内容／显示洞计数仍记 **unrun**。截图在 `.bot/out/voxt-ch19-step1/`，需有图像能力的复审按 `EVAL.md` 实读；在此之前**本单元保持未完成**，不推进 Ch.19 其他出口或 Ch.20。
 - **硬门未变**：本轮只改审计脚本与本报告，`src/`／`transcript/` 未动；上一提交 `5cded432` 的 build 114 页、transcript、两条 mobile、readability、deep-check、zh-check 仍有效。
 - **提交**：`scripts/voxt-ch19-step1-audit.mjs` 与本报告。
+
+## lane d · 2026-12-08 06:50 · Voxt-13（Ch.19 Step 1）补齐余下三个出口，并把审计绑定到实质改动
+
+- **实质教程改动**：Ch.19 Step 1 现在把五个按钮全部在同一张卡上演一遍，不再只演 copy／insert。新增三段——phase 9 **try again**：结果行变成「另一种语言」并高亮「再问一次」；phase 10 **follow-up**：卡上第 2 行变成 `turn 2 · 再短一点 → 答案` 并高亮「追问」；phase 11 **close**：卡边与标题转灰虚线、汇总写「关闭 · 顺带取消追问」。章节地图与收尾追问移到 phase 12。桌面／手机两套布局与焦点框同步扩到 13 相；双语 deep「图上是什么」和 ARIA 补上这三件。`transcript` 重生成后终相含 `result · the answer, in another language`、`turn 2 …` 和 `copy ✓ 2 s → insert hides card → paste unconfirmed → back`。
+- **审计按复审两条收紧**：(a) 复制停留窗口加**上界**，改判 `1800–2400 ms`，并加负控——900 ms 与 3000 ms 必判失败、2000 ms 必过；(b) 终相期望链改为**逐结果携带**（`r.expect`），去掉会静默通过的 `?.expect ?? ''`；(c) 采样扩到 phase 5／6／7／8／9／10／11 与动态 final，phase 5 断言无精确状态行、phase 6 有 `✓ copied`／`✓ 已复制`、phase 7 已消失且插入卡出现／原卡隐藏、phase 8 插入卡消失＋原卡回来＋`paste not confirmed`，phase 9／10／11 各断言新出口文案。
+- **结果**：六组（英/中桌面＋中文 390，direct＋prev）**219/219 assertions、failures 0**；复制停留 1994–2056 ms；七个机制相无文字越界／重叠；截图每组合 7 张（copy/insert/return/try/follow/close/final）在 `.bot/out/voxt-ch19-step1/`。
+- **视觉边界**：本模型**无图像输入**，R6／#4／#5 与内容／显示洞计数仍 **unrun**；需有图像能力的复审按 `EVAL.md` 实读新截图。按 no-wait 规则本轮先完成实质写作与机械/机制门，**不声称视觉通过**；如无图像复审路线，下轮按 direction 直接取下一单元。
+- **硬门**：`npm run build` **114 页**；`transcript` 无 flag；`mobile` 英章与中文 Step 1 **360／390／430 无断裂**；`readability` **6 步 0 问题**；`deep-check 19` ok；`zh-check 19` all clear；`diff --check` 通过。本轮 dev server 起在 4321（4322 空闲）。
+- **提交**：`src/components/voxt/AnswerCardsSessions.svelte`、双语 deep、`transcript/voxt/answer-cards-and-sessions.md`、`scripts/voxt-ch19-step1-audit.mjs` 与本报告一并提交。
