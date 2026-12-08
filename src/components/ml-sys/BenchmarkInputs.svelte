@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { BENCH_INPUT_PLAN_MS, BENCH_REQUEST_IDS, BENCH_SGLANG_COMMIT, BENCH_X_INPUT_LENS, BENCH_X_INPUT_TOTAL, BENCH_X_OUTPUT_LENS, BENCH_X_OUTPUT_TOTAL, BENCH_X_PRE_SEND_TOTAL, BENCH_Y_INPUT_LENS, BENCH_Y_INPUT_TOTAL, BENCH_Y_OUTPUT_LENS, BENCH_Y_OUTPUT_TOTAL, BENCH_Y_PRE_SEND_TOTAL, BENCH_RANDOM_INPUT_LEN, BENCH_RANDOM_OUTPUT_LEN, BENCH_RANDOM_RANGE_RATIO, BENCH_RANDOM_INPUT_LOW, BENCH_RANDOM_OUTPUT_LOW } from '../../ml-sys/numbers';
+  import { BENCH_INPUT_PLAN_MS, BENCH_REQUEST_IDS, BENCH_SGLANG_COMMIT, BENCH_X_INPUT_LENS, BENCH_X_INPUT_TOTAL, BENCH_X_OUTPUT_LENS, BENCH_X_OUTPUT_TOTAL, BENCH_X_PRE_SEND_TOTAL, BENCH_Y_INPUT_LENS, BENCH_Y_INPUT_TOTAL, BENCH_Y_OUTPUT_LENS, BENCH_Y_OUTPUT_TOTAL, BENCH_Y_PRE_SEND_TOTAL, BENCH_RANDOM_INPUT_LEN, BENCH_RANDOM_OUTPUT_LEN, BENCH_RANDOM_RANGE_RATIO, BENCH_RANDOM_INPUT_LOW, BENCH_RANDOM_OUTPUT_LOW, BENCH_USER_TOKEN_IDS, BENCH_PROMPT_TARGET_LEN, BENCH_PROMPT_REPEAT_COUNT, BENCH_REPEATED_TOKEN_IDS, BENCH_ORIGINAL_ASSISTANT_LEN } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -44,6 +44,21 @@
       L(`The sampled ranges are ${BENCH_RANDOM_INPUT_LOW}–${BENCH_RANDOM_INPUT_LEN} and ${BENCH_RANDOM_OUTPUT_LOW}–${BENCH_RANDOM_OUTPUT_LEN}.`, `抽样范围分别是 ${BENCH_RANDOM_INPUT_LOW}–${BENCH_RANDOM_INPUT_LEN} 和 ${BENCH_RANDOM_OUTPUT_LOW}–${BENCH_RANDOM_OUTPUT_LEN}。`),
       L(`X draws four pairs from those ranges: ${BENCH_X_PRE_SEND_TOTAL} tokens.`, `X 从这些范围抽出四组长度：共 ${BENCH_X_PRE_SEND_TOTAL} 个 token。`),
       L(`Ratio 1 leaves only 16 and 8: Y has ${BENCH_Y_PRE_SEND_TOTAL} tokens.`, `ratio 1 只留下 16 和 8：Y 共 ${BENCH_Y_PRE_SEND_TOTAL} 个 token。`),
+    ],
+  }, {
+    caption: `Random repeats [${BENCH_USER_TOKEN_IDS.join(',')}], then keeps ${BENCH_PROMPT_TARGET_LEN} prompt IDs. Output length still comes from Step 2.`,
+    captionZh: `random 重复 [${BENCH_USER_TOKEN_IDS.join(',')}]，再保留 ${BENCH_PROMPT_TARGET_LEN} 个 prompt ID。输出长度仍由第 2 步独立抽取。`,
+    title: 'Repeat, then truncate the prompt', titleZh: '先重复，再截断 prompt',
+    mobileTitle: 'Three IDs become eight', mobileTitleZh: '3 个 ID 变成 8 个',
+    subtitle: L('prompt text · 2 of 4 in the dataset map', 'prompt 文本 · 数据地图的第 2 项'),
+    footnote: L('constructed IDs · tokenize-prompt sends IDs, not text', '构造 ID · tokenize-prompt 发送 ID，不发送文本'),
+    note: L('The original assistant length does not set the requested output.', '原 assistant 长度不会决定申请输出长度。'),
+    desktopH: 550, phoneH: 550,
+    actions: [
+      L(`One shuffled record starts with three constructed user IDs.`, `一条洗牌后的记录以 3 个构造 user ID 开始。`),
+      L(`Repeat ⌈${BENCH_PROMPT_TARGET_LEN} ÷ ${BENCH_USER_TOKEN_IDS.length}⌉ = ${BENCH_PROMPT_REPEAT_COUNT} times to reach nine IDs.`, `重复 ⌈${BENCH_PROMPT_TARGET_LEN} ÷ ${BENCH_USER_TOKEN_IDS.length}⌉ = ${BENCH_PROMPT_REPEAT_COUNT} 次，得到 9 个 ID。`),
+      L(`Keep only the first ${BENCH_PROMPT_TARGET_LEN}; the ninth ID is removed.`, `只保留前 ${BENCH_PROMPT_TARGET_LEN} 个，第 9 个 ID 被截掉。`),
+      L(`The requested output remains ${BENCH_X_OUTPUT_LENS[0]}, independently sampled.`, `申请输出仍是独立抽取的 ${BENCH_X_OUTPUT_LENS[0]}。`),
     ],
   }];
 
@@ -161,6 +176,31 @@
           <text x="34" y={phone ? 636 : 500} class="mono">ratio = 1 → input {'{16}'} · output {'{8}'}</text>
           <text x="34" y={phone ? 662 : 526} class="total">Y = {BENCH_Y_INPUT_TOTAL} + {BENCH_Y_OUTPUT_TOTAL} = {BENCH_Y_PRE_SEND_TOTAL} tokens</text>
         {/if}
+      {:else if step === 2}
+        <rect x="20" y="98" width={W - 40} height="94" rx="12" fill="var(--panel)" stroke="var(--line)" />
+        <text x="34" y="124" class="boxtitle">{t('SHUFFLED RECORD · FIRST USER PROMPT', '洗牌后的记录 · 第一段 user prompt')}</text>
+        <text x="34" y="151" class="mono">user: "add 2 and 3" → [{BENCH_USER_TOKEN_IDS.join(',')}]</text>
+        <text x="34" y="176" class="small">{t(`constructed ID stand-ins · original assistant = ${BENCH_ORIGINAL_ASSISTANT_LEN} tokens`, `构造 ID 代替符号 · 原 assistant = ${BENCH_ORIGINAL_ASSISTANT_LEN} token`)}</text>
+        {#if phase >= 1}
+          <rect x="20" y="214" width={W - 40} height="142" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="34" y="241" class="boxtitle">{phase >= 2 ? t(`KEEP FIRST ${BENCH_PROMPT_TARGET_LEN}`, `保留前 ${BENCH_PROMPT_TARGET_LEN} 个`) : t(`REPEAT ${BENCH_PROMPT_REPEAT_COUNT}×`, `重复 ${BENCH_PROMPT_REPEAT_COUNT} 次`)}</text>
+          <text x="34" y="267" class="mono">⌈{BENCH_PROMPT_TARGET_LEN} ÷ {BENCH_USER_TOKEN_IDS.length}⌉ = {BENCH_PROMPT_REPEAT_COUNT} → {BENCH_REPEATED_TOKEN_IDS.length} IDs</text>
+          {#each BENCH_REPEATED_TOKEN_IDS as id, i}
+            {@const kept = i < BENCH_PROMPT_TARGET_LEN}
+            {@const x = (phone ? 27 : 96) + i * (phone ? 27 : 52)}
+            <g data-repeat-index={i} data-kept={phase >= 2 ? kept : true}>
+              <rect x={x} y="288" width={phone ? 24 : 44} height="32" rx="4" fill={phase >= 2 && !kept ? 'var(--bg)' : 'var(--accent)'} stroke={phase >= 2 && !kept ? 'var(--muted)' : 'var(--accent)'} stroke-dasharray={phase >= 2 && !kept ? '3 2' : undefined} />
+              <text x={x + (phone ? 12 : 22)} y="309" text-anchor="middle" class={phase >= 2 && !kept ? 'removed-id' : 'token-id'}>{id}</text>
+            </g>
+          {/each}
+          {#if phase >= 2}<text x={W / 2} y="343" text-anchor="middle" class="small" data-truncated-length={BENCH_PROMPT_TARGET_LEN}>{BENCH_PROMPT_TARGET_LEN} kept · 1 removed</text>{/if}
+        {/if}
+        {#if phase >= 3}
+          <rect x="20" y="378" width={W - 40} height="94" rx="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="34" y="405" class="boxtitle">{t('THE OTHER LENGTH STAYS INDEPENDENT', '另一个长度仍独立抽取')}</text>
+          <text x="34" y="432" class="mono">output_len = {BENCH_X_OUTPUT_LENS[0]} · prompt_len = {BENCH_PROMPT_TARGET_LEN}</text>
+          <text x="34" y="457" class="small">{t(`original assistant ${BENCH_ORIGINAL_ASSISTANT_LEN} ≠ requested ${BENCH_X_OUTPUT_LENS[0]}`, `原 assistant ${BENCH_ORIGINAL_ASSISTANT_LEN} ≠ 申请 ${BENCH_X_OUTPUT_LENS[0]}`)}</text>
+        {/if}
       {/if}
       <text x={W / 2} y={H - 34} text-anchor="middle" class="note">{t(cur.note.en, cur.note.zh)}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">SGLang {BENCH_SGLANG_COMMIT.slice(0, 7)} · {t(cur.footnote.en, cur.footnote.zh)}</text>
@@ -178,6 +218,8 @@
   .mono { font-family: var(--mono); font-size: 12px; fill: var(--fg); }
   .total { font-size: 13px; font-weight: 700; fill: var(--fg); }
   .note { font-size: 13px; fill: var(--fg); }
+  .token-id { font-family: var(--mono); font-size: 12px; font-weight: 700; fill: var(--bg); }
+  .removed-id { font-family: var(--mono); font-size: 12px; fill: var(--muted); }
   @media (min-width: 601px) { .footnote { font-size: 12px; } }
   @media (max-width: 600px) {
     .title { font-size: 16px; }

@@ -68,3 +68,39 @@ Pinned `datasets/common.py:58-66` computes the bounds, and `datasets/random.py:6
 ### Next
 
 The length fields do not say which token IDs fill the prompt. The next step repeats and truncates one user prompt to meet A's sampled input length of 8.
+
+## Step 3 · Repeat, then truncate the prompt
+
+> **In one line:** The `random` dataset repeats a user prompt's IDs and slices the result to the sampled input length.
+
+### On the stage
+
+- The constructed shuffled record has user text `add 2 and 3`, represented by symbolic IDs `[10,20,30]`. These are not real tokenizer IDs.
+- A needs 8 input tokens. The repeat count is `ceil(8 / 3) = 3`, producing nine IDs.
+- The first eight IDs remain blue. The ninth becomes a dashed grey cell to show that truncation removes it.
+- A's requested output stays 4, the independent draw from Step 2. The original assistant record's 50 tokens do not replace it.
+
+### Formula
+
+$$r=\left\lceil\frac{p}{|u|}\right\rceil,\qquad q=(u\times r)[0:p]$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $u$ | The first user prompt's token IDs | Constructed `[10,20,30]` on the record card |
+| $p$ | The sampled input length | 8 for A in Step 2 |
+| $r$ | Repeat count | $\lceil8/3\rceil=3$ |
+| $q$ | Final prompt IDs | Nine repeated IDs sliced to the first eight |
+
+### The numbers on the stage
+
+- $[10,20,30]\times3=[10,20,30,10,20,30,10,20,30]$.
+- $q=[10,20,30,10,20,30,10,20]$, so $p=8$.
+- The output field remains $o=4$, not the original assistant's 50.
+
+### Implementation boundary
+
+Pinned `datasets/common.py:112-126` retains the first two turns. `datasets/random.py:95-131` shuffles records, takes `data[0]`, repeats or truncates the prompt IDs and creates `DatasetRow`. `serving.py:2089-2092,2743-2747` restricts `--tokenize-prompt` to the native `sglang` backend. `random-ids` follows a different branch and is not covered.
+
+### Next
+
+Random constructs prompt IDs from a record. The next step switches to `sharegpt`, where output-length overriding can change which records survive filtering.

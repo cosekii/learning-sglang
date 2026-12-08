@@ -68,3 +68,39 @@ $$\mathrm{low}=\max(\operatorname{int}(\mathrm{full}\times r),1),\qquad \ell\sim
 ### 接下来
 
 长度字段没有说明 prompt 里放哪些 token ID。下一步把一段 user prompt 重复再截断，凑出 A 抽到的输入长度 8。
+
+## 第 3 步 · 先重复，再截断 prompt
+
+> **一句话：** `random` 数据集重复 user prompt 的 ID，再按抽到的输入长度切片。
+
+### 图上是什么
+
+- 构造的洗牌记录包含 user 文本 `add 2 and 3`，用符号 ID `[10,20,30]` 表示。这些不是实际 tokenizer ID。
+- A 需要 8 个输入 token。重复次数是 `ceil(8 / 3) = 3`，因此得到 9 个 ID。
+- 前 8 个 ID 保持蓝色。第 9 个变成灰色虚线格，表示截断把它去掉。
+- A 的申请输出仍是第 2 步独立抽取的 4。原 assistant 记录的 50 个 token 不会替换这个值。
+
+### 公式
+
+$$r=\left\lceil\frac{p}{|u|}\right\rceil,\qquad q=(u\times r)[0:p]$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $u$ | 第一段 user prompt 的 token ID | 记录卡上构造的 `[10,20,30]` |
+| $p$ | 抽到的输入长度 | 第 2 步中 A 的 8 |
+| $r$ | 重复次数 | $\lceil8/3\rceil=3$ |
+| $q$ | 最终 prompt ID | 重复出的 9 个 ID 截取前 8 个 |
+
+### 代入图上的数
+
+- $[10,20,30]\times3=[10,20,30,10,20,30,10,20,30]$。
+- $q=[10,20,30,10,20,30,10,20]$，所以 $p=8$。
+- 输出字段仍是 $o=4$，不是原 assistant 的 50。
+
+### 实现边界
+
+固定版 `datasets/common.py:112-126` 保留前两轮。`datasets/random.py:95-131` 洗牌记录、读取 `data[0]`、重复或截断 prompt ID，再创建 `DatasetRow`。`serving.py:2089-2092,2743-2747` 把 `--tokenize-prompt` 限定到原生 `sglang` 后端。`random-ids` 走另一条分支，不在本步范围内。
+
+### 接下来
+
+`random` 用记录构造 prompt ID。下一步改用 `sharegpt`，看统一输出长度为什么会改变通过过滤的记录。
