@@ -206,15 +206,11 @@ Step 4 turns from the files to the process that reads them.
 ### Formula
 
 $$
-t_{\text{stop request}} = t_{\text{last use}} + T_{\text{idle}}
-$$
-
-$$
-\text{if } T_{\text{idle}} \ge 0
-$$
-
-$$
+\begin{gathered}
+t_{\text{stop request}} = t_{\text{last use}} + T_{\text{idle}}\\
+(T_{\text{idle}} \ge 0)\\
 T_{\text{idle}} < 0 \Rightarrow \text{no idle stop}
+\end{gathered}
 $$
 
 | Symbol | What it is | Size |
@@ -280,11 +276,11 @@ The public startup, readiness and UI records sit in this page's “What this cha
 ### Formula
 
 $$
-\text{in-app update done}
-$$
-
-$$
-\iff \text{bundle replaced} \land \text{app restarted}
+\begin{gathered}
+\text{in-app update done}\\
+\iff \text{bundle replaced}\\
+\land \text{app restarted}
+\end{gathered}
 $$
 
 | Symbol | What it is | Where it comes from |
@@ -356,34 +352,32 @@ Each row names its three fields: `thing`, `action`, `done when`. A **claim** is 
 ### Formula
 
 $$
-\text{download done} \iff \text{checks pass}
-$$
-$$
+\begin{gathered}
+\text{download done} \iff \text{checks pass}\\
 \land \text{files in library}
+\end{gathered}
 $$
 $$
-\text{delete done} \iff \text{claim dropped}
-$$
-$$
+\begin{gathered}
+\text{delete done} \iff \text{claim dropped}\\
 \land \text{scope outcome applied}
+\end{gathered}
 $$
 $$
-\text{delete failed} \iff
-$$
-$$
-\text{repo lock held by another app}
-$$
-$$
+\begin{gathered}
+\text{delete failed} \iff \text{repo lock}\\
+\text{held by another app}\\
 \Rightarrow \text{BusyError, nothing changed}
+\end{gathered}
 $$
 $$
 \text{unload done} \iff \text{server process exited}
 $$
 $$
-\text{in-app update done} \iff \text{bundle replaced}
-$$
-$$
+\begin{gathered}
+\text{in-app update done} \iff \text{bundle replaced}\\
 \land \text{app restarted}
+\end{gathered}
 $$
 
 | Symbol | What it is | Where it comes from |

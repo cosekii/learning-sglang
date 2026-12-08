@@ -207,15 +207,11 @@ $$
 ### 公式
 
 $$
-t_{\text{停止请求}} = t_{\text{最后使用}} + T_{\text{空闲}}
-$$
-
-$$
-\text{当 } T_{\text{空闲}} \ge 0
-$$
-
-$$
+\begin{gathered}
+t_{\text{停止请求}} = t_{\text{最后使用}} + T_{\text{空闲}}\\
+(T_{\text{空闲}} \ge 0)\\
 T_{\text{空闲}} < 0 \Rightarrow \text{不因空闲停止}
+\end{gathered}
 $$
 
 | 符号 | 是什么 | 大小 |
@@ -281,11 +277,11 @@ $$ \text{所有尝试都不就绪} \Rightarrow \text{请求报错} $$
 ### 公式
 
 $$
-\text{应用内更新完成}
-$$
-
-$$
-\iff \text{应用包已替换} \land \text{应用已重启}
+\begin{gathered}
+\text{应用内更新完成}\\
+\iff \text{应用包已替换}\\
+\land \text{应用已重启}
+\end{gathered}
 $$
 
 | 符号 | 是什么 | 从哪来 |
@@ -357,31 +353,31 @@ $$
 ### 公式
 
 $$
-\text{下载完成} \iff \text{校验通过}
-$$
-$$
+\begin{gathered}
+\text{下载完成} \iff \text{校验通过}\\
 \land \text{文件在模型库}
+\end{gathered}
 $$
 $$
-\text{删除完成} \iff \text{认领去掉}
-$$
-$$
+\begin{gathered}
+\text{删除完成} \iff \text{认领去掉}\\
 \land \text{所选范围已处理}
+\end{gathered}
 $$
 $$
-\text{删除失败} \iff \text{别的应用占着仓库锁}
-$$
-$$
+\begin{gathered}
+\text{删除失败} \iff \text{别的应用占着仓库锁}\\
 \Rightarrow \text{BusyError，什么都没变}
+\end{gathered}
 $$
 $$
 \text{卸载完成} \iff \text{服务器进程已退出}
 $$
 $$
-\text{应用内更新完成} \iff \text{应用包已替换}
-$$
-$$
+\begin{gathered}
+\text{应用内更新完成} \iff \text{应用包已替换}\\
 \land \text{应用已重启}
+\end{gathered}
 $$
 
 | 符号 | 是什么 | 从哪来 |
