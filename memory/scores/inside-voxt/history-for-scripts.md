@@ -49,7 +49,7 @@
 
 1. **30 秒的 write 指什么** → 改为「服务器回给命令的每一行最多 30 秒」；舞台 `SERVER: … 30 s per reply line`，deep 的「代码里」指 `newLines` 每写一行设截止（`server.go:251-263`）。不再是写数据库或写审计日志。
 2. **`the app log` 没定义** → 删掉「应用日志和读记录是分开的」这一行；只保留有出处的「记录里没有历史文字」（`Read` 无文字字段，`server.go:62-68`）。
-3. **读记录存哪、通知在哪出现** → MDX 双语正文现在写明：读记录是同一个 `voxtnew.db` 里的 `history:reads` 文档（最近 20 次读、50 个见过的名字），第一次见的名字在侧边栏通知中心加一张通知卡（设置图标亮点），点它打开设置 → 隐私（`history_access_controller.go:20-22,104-124,175-200`）；deep 同步。
+3. **读记录存哪、通知在哪出现** → MDX 双语正文现在写明：读记录是同一个 `voxtnew.db` 里的 `history:reads` 文档（最近 20 次读、50 个见过的名字），第一次见的名字在侧边栏通知中心加一张通知卡（设置图标亮点），点它的操作按钮打开设置 → 隐私（`history_access_controller.go:25-29,157-200`；`internal/notify/notify.go:1-5`；`shell_notices_controller.go:53-64`；`shell_notices.go:100-110`）；deep 同步。
 4. **标题只说 export** → 标题改为 `EACH ACCEPTED REQUEST IS RECORDED`／「每次被接受的请求都记录」，caption 保留 export／status 两个 op。
 
 复评结果：文本洞 **0**；#2 回到 2/2，已判十项 **20/20**。仍未验收的是视觉 #4／#5 与视觉 R6（无图像能力复审，NO_VISION）。
@@ -87,7 +87,7 @@
 
 ## 来源与边界
 
-- 公开基线 `sglang-omni origin/main@4c9e486a1d`：`Voxt/docs/history-access.md`；`Voxt/history_cli.go:1-8,22-28,43-48,88-111,116-156`；`Voxt/history_access_controller.go:78-118,130-140,175-200`；`Voxt/internal/historyapi/server.go:18-29,43-49,62-68,98-176,179-219,230-240`；`row.go:16-19,22-54,56-75`；`render.go:15-70`；`Voxt/internal/settings/history.go:27-45`；`Voxt/internal/settings/settings.go:105-116,407`。
+- 公开基线 `sglang-omni origin/main@4c9e486a1d`：`Voxt/docs/history-access.md`；`Voxt/history_cli.go:1-8,22-28,43-48,88-111,116-156`；`Voxt/history_access_controller.go:25-29,78-118,130-140,157-200`；`Voxt/internal/historyapi/server.go:18-29,43-49,62-68,98-140,179-219,230-240,251-263`；`Voxt/internal/notify/notify.go:1-5`；`Voxt/shell_notices_controller.go:53-64`；`Voxt/shell_notices.go:3-7,100-110`；`row.go:16-19,22-54,56-75`；`render.go:15-70`；`Voxt/internal/settings/history.go:27-45`；`Voxt/internal/settings/settings.go:105-116,407`。
 - 构造：`01JCC5Q7ZK3N8V2W4X6Y9A0B1D`、`2026-11-08T14:37:00+08:00`、2026 年 11 月 1／4／8 日三条记录、`daily-obsidian` 脚本和 07:00 的运行时刻。真实：默认关的开关、0600 的 `history.sock`、没有网络端口、退出码 0／2／3／4、半开范围、JSONL／Markdown 两种格式、字段的 includes／optional 规则、每页从数据库读 500 条、30 秒写回截止、90 天默认保留、第一次见的名字在侧边栏通知中心加一张通知卡、日志里没有历史文字。
 - **隐私边界**：开关只管这条命令和它的 socket；以你账号运行的非沙盒程序可以直接读 `voxtnew.db`，且不记录；别的 macOS 账号和网络都到不了 0600 的 socket。舞台与 deep 都这样写，不把开关说成安全边界。
 - **仍未验收**：#4／#5 与视觉 R6（无图像能力复审，NO_VISION）；其余四步的文本洞与视觉分、真实 Voxt、模型、音频和全站回归。

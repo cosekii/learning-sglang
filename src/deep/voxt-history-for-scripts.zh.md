@@ -125,7 +125,7 @@ socket 是有记录的那条路。开关不保护什么？
 - 一个脚本用 `--as daily-obsidian` 导出，这是它给自己的名字。
 - 服务器一次答一个连接，每页从数据库读 500 条做完的记录；那条记录从 stdout 送回去。
 - 记录行：07:00、export、1 条、程序 `daily-obsidian`。op 或 kind 不认识的请求在写记录之前就被拒绝。
-- 新名字在侧边栏的通知中心加一张通知卡（设置图标亮一个点）：「daily-obsidian 读了历史」；点它打开设置 → 隐私，读过的程序就列在那里。
+- 新名字在侧边栏的通知中心加一张通知卡（设置图标亮一个点）：「daily-obsidian 读了历史」；点通知卡上的操作按钮打开设置 → 隐私，读过的程序就列在那里。
 - 读记录是同一个 voxtnew.db 里的 history:reads 文档：最近 20 次读、50 个见过的名字。
 - 名字只是尽力识别，可以伪造。
 - 服务器给回给命令的每一行最多 30 秒；命令不打开数据库，也不动 Voxt 窗口。
@@ -141,7 +141,7 @@ socket 是有记录的那条路。开关不保护什么？
 
 ### 代码里
 
-服务器一次答一个连接（`Voxt/internal/historyapi/server.go:98-140`），写每一行都设 30 秒截止（`server.go:21-23,160-176`），翻页用 `PageSize = 500`（`Voxt/internal/historyapi/row.go:16-19`）。处理完一个 op 和 kind 都合法的请求，它调用 `Audit`，传入 `{At, Op, Count, Program, As}`；`Program` 来自进程树，`As` 被清成一行、最多 64 个字（`server.go:28-29,142-170`；`cleanName` 在 `:230-240`）。`historyAudit` 把读记录存成同一个 `voxtnew.db` 里的 `history:reads` 文档，保留最近 20 次读、50 个见过的名字（`Voxt/history_access_controller.go:20-22,104-124`）；名字第一次见时往 app 的通知中心发一张信息通知卡（显示在侧边栏，设置图标亮一个点），标题是「…读了历史」，点它打开设置 → 隐私（`:175-200`）。读记录的 `Read` 类型没有文字字段（`server.go:62-68`），文档也说应用日志里没有历史文字。命令不打开数据库、不碰窗口，只和 socket 说话（`Voxt/history_cli.go:1-8`）。
+服务器一次答一个连接（`Voxt/internal/historyapi/server.go:98-140`），写每一行都设 30 秒截止（`server.go:21-23,251-263`），翻页用 `PageSize = 500`（`Voxt/internal/historyapi/row.go:16-19`）。处理完一个 op 和 kind 都合法的请求，它调用 `Audit`，传入 `{At, Op, Count, Program, As}`；`Program` 来自进程树，`As` 被清成一行、最多 64 个字（`server.go:28-29,142-170`；`cleanName` 在 `:230-240`）。`historyAudit` 把读记录存成同一个 `voxtnew.db` 里的 `history:reads` 文档，保留最近 20 次读、50 个见过的名字（`Voxt/history_access_controller.go:25-29,157-183`）；名字第一次见时往 app 的通知中心发一张信息通知卡，显示在侧边栏、设置图标亮一个点（`Voxt/internal/notify/notify.go:1-5`；`Voxt/shell_notices_controller.go:53-64`），标题是「…读了历史」，点它的操作按钮打开设置 → 隐私（`Voxt/history_access_controller.go:188-194`；`Voxt/shell_notices.go:100-110`）。读记录的 `Read` 类型没有文字字段（`server.go:62-68`），文档也说应用日志里没有历史文字。命令不打开数据库、不碰窗口，只和 socket 说话（`Voxt/history_cli.go:1-8`）。
 
 ### 图上没画的
 

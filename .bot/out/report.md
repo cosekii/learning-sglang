@@ -11262,3 +11262,10 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - 硬门复跑（临时 `ready:true`，跑完恢复 `ready:false`）：build 113 页；transcript 5 步无 flag 并提交重生成稿；mobile 与 Step 5 zh mobile 三宽 no layout breaks；zh-check `all clear`；readability 5 步 0 mechanical；deep-check ok。
 - 冷读复评（同范围：Step 5、英中、direct、p0/p4、桌面 1440 与中文 390）：上一版 4 洞全部补上，文本洞 **0**，Step 5 原 #2 回到 2/2、已判十项 **20/20**。视觉 #4／#5 与视觉 R6 仍无分（本模型与独立 general 复审均 NO_VISION），本章仍 `ready:false`。
 - 收尾：dev server 4350 已停；未留下自开浏览器。
+
+## lane d · 2026-12-07 23:20 · Voxt-99 Step 5 来源行号订正
+
+- 复审指出证据行号错位，已按 pinned `4c9e486a1d` 逐条核对并改：`history:reads` 常量与 20／50 上限在 `history_access_controller.go:25-29`，截断在 `:157-172`，文档写入在 `:175-183`，改引用为 `:25-29,157-183`；每行写截止在 `server.go:21-23,251-263`（`SetWriteDeadline` 在 `:258-263`），不再写 `:160-176`；MDX 用 `server.go:21-23,98-140,251-263`、`history_access_controller.go:25-29,157-200`。
+- 通知面证据补上 `Voxt/internal/notify/notify.go:1-5`、`Voxt/shell_notices_controller.go:53-64`、`Voxt/shell_notices.go:3-7,100-110`；点击绑定在卡片操作按钮（`shell_notices.go:100-110`），所以文案改成「点通知卡上的操作按钮／the card's action button」，不再说整张卡可点。
+- 重生成 `transcript/voxt/history-for-scripts.md`；临时 `ready:true` 跑 transcript／三宽 mobile（含 Step 5 zh）／zh-check／readability／deep-check 全过，恢复 `ready:false`；build 113 页；审计 27 组／132 相／40 drawer、22 负控、`failures=[]`。评分卡来源汇总同步新行号。
+- `ready:false` 不变；视觉 #4／#5 与视觉 R6 仍未评（NO_VISION）。dev server 4350 已停。
