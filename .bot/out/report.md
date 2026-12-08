@@ -12182,3 +12182,9 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：component、双语 deep、MDX、transcript、`scripts/voxt-ch19-step2-audit.mjs` 与本报告一并提交（非 report-only／audit-only）。
 - **接下来**：按 direction 继续取最老且无已推／未提交修复的开放 Voxt P0／P1；Voxt-115 待复审，Step 2 已推后续不重复返工，避开 Ch.3 Step 2、Ch.4、Ch.10 Step 1／9／10、Ch.11、Ch.12 Step 3、Ch.19 Step 1、Ch.29、Ch.33、Ch.35～42。
 
+### 更正（复审 `a6790a28`）
+
+- **删掉整条 Try 规则，而不是改措辞**：复审指出 pinned `sglang-omni@ff251f7:Voxt/session_answer.go:280-287` 在 `try=true` 时只在 `!try` 分支之外清 `a.answer`，已有的 `a.under` 原样保留，`resurface`（`:291-296`）还能把等待卡带回来——上一版“试一试会清空等待位／什么都不留”是错的（`session_control.go:121-125` 说的是清当前卡，`internal/session/session.go:159,385-386` 说 Try 结果留在自己页面、不插入、不进历史）。Voxt-115 明确允许删掉这条额外规则，故 stage、双语 deep、MDX 里的 Try 说法全部移除，只留“只留一张：更新的等待卡顶掉旧的”，不再声称 Try 清空等待位。
+- **替换改成真正的 before/after**：新增两相（phase 5 之前、phase 6 之后）画在同一个等待位上——之前旧的**等待卡 1** 占着唯一等待位、更新的**卡 2** 还没进等待位；之后卡 2 占住同一个等待位、等待卡 1 被划掉标 `dropped`。演示用独立的等待卡，并把故事里的主卡片 A 在 phase ≥5 隐藏，避免与这块替换示例混淆。问题条移到 phase 7（`PHASE_COUNTS[1]` 7→8）。
+- **审计加强到语义与相位变化**：`scripts/voxt-ch19-step2-audit.mjs` 不再只查标签。断言 phase 5 旧卡在槽、新卡不在槽且**不**是 after 态；phase 6 新卡在槽、旧卡 dropped 且不再是 before 态；两相都画了同一条虚线等待位（`slotRects≥1`）；负控把 before 态喂给 `replaced()` 必须失败、把 after 态必须通过；final 里任何 `Try`／`试一试`／`slot empty`／`等待位空了` 残留都必须被检出。英/中桌面＋中文 390、direct／prev 各采 phase 0／4／5／6／final，另六组抽屉。**231/231 assertions、failures 0**。另：phase 0 断言仍出现故事卡 A；phase 5 手机补了“还没进等待位”一行，与桌面一致。
+- **report 尾部空行**：已把 `.bot/out/report.md` 的多余末尾空行删掉，现在 `git diff --check` 通过。

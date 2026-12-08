@@ -1,9 +1,9 @@
-// Assert Voxt Ch.19 Step 2 closes Voxt-115's two content holes: the final rule no
-// longer only says "a newer one takes its place" but a demo phase shows a newer
-// Card B actually replacing the older Card A, and "a Try" is explained as a sample
-// run from a Settings page that clears the waiting slot. Also checks the Step 2 deep
-// drawer: aria-expanded, focus entry/return and body/page overflow at 360/390/430 px.
-// Six entry groups for the shape, plus six drawer groups.
+// Assert Voxt Ch.19 Step 2 closes Voxt-115 correctly: (1) the rule says only a
+// newer waiting card takes the older card's place — no "a Try clears it" claim,
+// because a Try leaves an existing waiting card in place; (2) a separate demo shows
+// a real before/after on ONE waiting slot: before, an older waiting card sits in the
+// only slot and a newer card is not yet in a slot; after, the newer card is in that
+// same slot and the older card is dropped. It also checks the Step 2 deep drawer.
 // usage: node scripts/voxt-ch19-step2-audit.mjs [baseUrl] [outDir]
 // Needs a dev server on the base URL and Node 22+; finds Chrome itself.
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -30,9 +30,12 @@ const stateNow = `(() => {
     const oy = Math.min(A.y + A.h, B.y + B.h) - Math.max(A.y, B.y);
     if (ox > 1 && oy > 1) overlaps++;
   }
+  const slots = [...(svg?.querySelectorAll('rect') ?? [])]
+    .filter((e) => (e.getAttribute('stroke-dasharray') || '').includes('6 5'));
   return { phase: Number(r?.dataset.animationPhase), step: Number(r?.dataset.animationStep),
-    final: Number(r?.dataset.animationFinalPhase), lang: document.documentElement.dataset.lang,
-    texts: texts.map((o) => o.s), chain: texts.map((o) => o.s).join(' | '), over, overlaps };
+    final: Number(r?.dataset.animationFinalPhase),
+    texts: texts.map((o) => o.s), chain: texts.map((o) => o.s).join(' | '),
+    over, overlaps, slotRects: slots.length };
 })()`;
 
 const drawerState = `(() => {
@@ -51,12 +54,17 @@ const combos = [
   { name: 'zh-390', lang: 'zh', width: 390, height: 844, mobile: true },
 ];
 const words = (lang) => lang === 'zh'
-  ? { rule: '只留一张', tryWord: '试一试', tryExplain: '设置页', replTitle: '顶掉旧',
-      cardB: '卡片 B', cardA: '卡片 A', dropped: '被丢掉', slotEmpty: '等待位空了', q: '一段在 Mail',
-      old: '更新的顶掉它' }
-  : { rule: 'ONLY ONE WAITS', tryWord: 'Try', tryExplain: 'Settings page', replTitle: 'A NEWER CARD REPLACES IT',
-      cardB: 'CARD B', cardA: 'CARD A', dropped: 'dropped', slotEmpty: 'slot empty', q: 'one in Mail',
-      old: 'a newer one takes its place' };
+  ? { card1: '等待卡 1', olderInSlot: '占着唯一的等待位', card2: '卡 2',
+      newerNotInSlot: '还没进等待位', newerInSlot: '占着等待位', olderDropped: '被丢掉',
+      rule: '只留一张', replRule: '顶掉', q: '一段在 Mail', cardA: '卡片 A',
+      removed: ['试一试', '等待位空了', '什么都不留'] }
+  : { card1: 'WAITING CARD 1', olderInSlot: 'sits in the only waiting slot', card2: 'CARD 2',
+      newerNotInSlot: 'not in a slot yet', newerInSlot: 'NOW IN THE SLOT', olderDropped: 'DROPPED',
+      rule: 'ONLY ONE WAITS', replRule: 'takes the older', q: 'one in Mail', cardA: 'CARD A',
+      removed: ['Try', 'slot empty', 'nothing parked'] };
+// A replacement is only shown when the newer card is IN the slot AND the older is dropped.
+const replaced = (texts, w) => texts.some((s) => s.includes(w.newerInSlot)) && texts.some((s) => s.includes(w.olderDropped));
+const hasAny = (texts, list) => list.some((w) => texts.some((s) => s.includes(w)));
 
 let browser;
 const results = [];
@@ -80,13 +88,13 @@ try {
         const seen = new Map();
         const started = Date.now();
         let done = false;
-        while (Date.now() - started < 16000 && !done) {
+        while (Date.now() - started < 17000 && !done) {
           const st = await page.evaluate(stateNow);
           if (st.step !== 1) { await sleep(60); continue; }
           const key = st.phase === st.final ? 'final' : st.phase;
           if (!seen.has(key)) {
             seen.set(key, st);
-            if ([0, 4, 5].includes(st.phase) || key === 'final') {
+            if ([0, 4, 5, 6].includes(st.phase) || key === 'final') {
               const tag = key === 'final' ? 'final' : `p${st.phase}`;
               writeFileSync(`${OUT}/${name}-${tag}.png`, await page.screenshot());
             }
@@ -95,7 +103,7 @@ try {
           await sleep(60);
         }
         results.push({ name, entry, lang: c.lang, mobile: c.mobile, viewport: `${c.width}x${c.height}`,
-          p0: seen.get(0), p4: seen.get(4), p5: seen.get(5), final: seen.get('final') });
+          p0: seen.get(0), p4: seen.get(4), p5: seen.get(5), p6: seen.get(6), final: seen.get('final') });
       } finally {
         await page.close();
       }
@@ -127,30 +135,37 @@ try {
   browser?.close();
 }
 
-const explainsTry = (texts, w) => texts.some((s) => s.includes(w.tryWord)) && texts.some((s) => s.includes(w.tryExplain));
 const assertions = [];
 for (const r of results) {
   const a = (ok, msg) => assertions.push({ combo: r.name, ok, msg });
   const w = words(r.lang);
-  for (const [k, ph] of [['phase 0', r.p0], ['phase 4', r.p4], ['phase 5', r.p5], ['final', r.final]]) a(!!ph, `reached ${k}`);
+  for (const [k, ph] of [['phase 0', r.p0], ['phase 4', r.p4], ['phase 5', r.p5], ['phase 6', r.p6], ['final', r.final]]) a(!!ph, `reached ${k}`);
+  if (r.p0) a(r.p0.chain.includes(w.cardA), 'phase 0 shows the story card A (the demo is a separate example)');
   if (r.p4) {
     a(r.p4.chain.includes(w.rule), `phase 4 shows the "only one waits" rule "${w.rule}"`);
-    a(explainsTry(r.p4.texts, w), `phase 4 explains what a Try is ("${w.tryWord}" with "${w.tryExplain}")`);
-    a(!r.p4.chain.includes(w.old), `phase 4 dropped the unexplained line "${w.old}"`);
+    a(r.p4.chain.includes(w.replRule), `phase 4 says the newer card takes the older's place`);
+    a(!hasAny(r.p4.texts, ['Try', '试一试']), 'phase 4 makes no Try claim (a Try leaves a waiting card in place)');
   }
   if (r.p5) {
-    a(r.p5.chain.includes(w.replTitle), `phase 5 shows the replacement panel "${w.replTitle}"`);
-    a(r.p5.texts.some((s) => s.includes(w.cardB)), `phase 5 shows the newer card "${w.cardB}"`);
-    a(r.p5.texts.some((s) => s.includes(w.cardA)), `phase 5 shows the older card "${w.cardA}"`);
-    a(r.p5.chain.includes(w.dropped), `phase 5 says the older card is dropped "${w.dropped}"`);
-    if (!r.mobile) a(r.p5.chain.includes(w.slotEmpty), `phase 5 shows the Try left the slot empty "${w.slotEmpty}"`);
-    a(explainsTry(r.p5.texts, w), `phase 5 keeps a Try explanation ("${w.tryWord}" with "${w.tryExplain}")`);
+    a(r.p5.chain.includes(w.card1), `phase 5 (before) shows the older waiting card "${w.card1}"`);
+    a(r.p5.chain.includes(w.olderInSlot), `phase 5 puts the older card in the only slot "${w.olderInSlot}"`);
+    a(r.p5.chain.includes(w.card2), `phase 5 shows the newer card "${w.card2}"`);
+    a(r.p5.chain.includes(w.newerNotInSlot), `phase 5 keeps the newer card out of a slot yet "${w.newerNotInSlot}"`);
+    a(!replaced(r.p5.texts, w), 'phase 5 (before) is not yet the after state');
+  }
+  if (r.p6) {
+    a(r.p6.chain.includes(w.newerInSlot), `phase 6 (after) puts the newer card in the same slot "${w.newerInSlot}"`);
+    a(r.p6.chain.includes(w.olderDropped), `phase 6 (after) drops the older card "${w.olderDropped}"`);
+    a(!r.p6.chain.includes(w.olderInSlot), 'phase 6 no longer keeps the older card in the waiting slot');
+    a(replaced(r.p6.texts, w), 'phase 6 (after) is the real replacement state');
+    a(r.p5.slotRects >= 1 && r.p6.slotRects >= 1, `both demo phases draw the waiting slot (p5 ${r.p5.slotRects}, p6 ${r.p6.slotRects})`);
   }
   if (r.final) {
     a(r.final.chain.includes(w.q), `final keeps the question "${w.q}"`);
     a(r.final.phase === r.final.final, `captured at the final phase ${r.final.final} (got ${r.final.phase})`);
+    a(!hasAny(r.final.texts, w.removed), `final has none of the wrong/removed claims ${JSON.stringify(w.removed)}`);
   }
-  for (const [label, st] of [['phase 4', r.p4], ['phase 5', r.p5], ['final', r.final]]) {
+  for (const [label, st] of [['phase 4', r.p4], ['phase 5', r.p5], ['phase 6', r.p6], ['final', r.final]]) {
     if (!st) continue;
     a(st.over.length === 0, `${label} has no text past the stage edge (got ${JSON.stringify(st.over)})`);
     a(st.overlaps === 0, `${label} has no text overlap (got ${st.overlaps})`);
@@ -167,10 +182,11 @@ for (const d of drawer) {
   a(d.closed.expanded === 'false', `launcher aria-expanded is false after Escape (got ${d.closed.expanded})`);
   a(d.closed.focusOnLauncher === true, 'focus returns to the launcher after Escape');
 }
-// Controls: the Try explanation predicate must reject the old unexplained line.
+// Controls: the replacement predicate must reject a before state and accept an after state.
 const en = words('en');
-assertions.push({ combo: 'control', ok: !explainsTry(['a Try in Settings clears it'], en), msg: 'negative control: "a Try in Settings clears it" alone fails the Try-explanation check' });
-assertions.push({ combo: 'control', ok: explainsTry(['a Try — a sample run from a Settings page — clears it'], en), msg: 'sanity: "a sample run from a Settings page" passes the Try-explanation check' });
+assertions.push({ combo: 'control', ok: !replaced(['CARD 2 · NEWER', 'not in a slot yet', 'WAITING CARD 1 · OLDER', 'sits in the only waiting slot'], en), msg: 'negative control: the before state fails the replacement check' });
+assertions.push({ combo: 'control', ok: replaced(['CARD 2 · NOW IN THE SLOT', 'CARD 1 · DROPPED'], en), msg: 'sanity: the after state passes the replacement check' });
+assertions.push({ combo: 'control', ok: hasAny(['a Try in a Settings page clears it'], ['Try']), msg: 'guard: any leftover Try claim is detected (removed-content check finds it)' });
 
 const failures = assertions.filter((x) => !x.ok);
 writeFileSync(`${OUT}/matrix.json`, JSON.stringify({ results, drawer, assertions, failures }, null, 2));
