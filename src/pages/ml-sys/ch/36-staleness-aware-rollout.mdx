@@ -27,6 +27,8 @@ Step 5 follows `areal/experimental/trainer/rl.py:263-297,345-346`. In the constr
 
 Step 6 follows `areal/core/staleness_manager.py:97-111,121-146`. Version 1 admits t14–t17, moving running from 0 to 4 and capacity from 4 to 0. Their accepted completions end at `A=16,R=0` and 13 pending results. Acceptance preserves `accepted+running=16` throughout.
 
+Step 7 follows `areal/core/workflow_executor.py:489-611,1017-1038`, `areal/experimental/trainer/rl.py:193-297,345-346`, and `areal/core/staleness_manager.py:97-111`. A second constructed direct wait selects t5–t8 from thirteen results, shuffles them to `[t7,t5,t8,t6]`, and requeues nine. The constructed trainer handoff consumes those accepted trajectories without decrementing `accepted`. Version 2 raises the allowance from 16 to 20, so `resume` reopens submission with four slots.
+
 </details>
 
 <details class="i18n-zh">
@@ -45,5 +47,7 @@ Step 6 follows `areal/core/staleness_manager.py:97-111,121-146`. Version 1 admit
 第 5 步依据 `areal/experimental/trainer/rl.py:263-297,345-346`。在构造的交接中，trainer 消费 4 条 accepted trajectory，暂停 rollout 并更新权重。t11 和 t13 在暂停期间完成，manager 更新到 `A=12,R=0`，但结果仍待取出。`rollout.set_version(1)` 让 capacity 从 0 变为 4，但不唤醒 producer。`resume` 唤醒 producer 并取出这两份结果，得到 9 份旧待取结果。保存、评估和统计不画进舞台。
 
 第 6 步依据 `areal/core/staleness_manager.py:97-111,121-146`。version 1 接纳 t14–t17，running 从 0 增至 4，capacity 从 4 降到 0。它们被接受后，末相为 `A=16,R=0`，共有 13 份待取结果。接受过程中 `accepted+running=16` 始终不变。
+
+第 7 步依据 `areal/core/workflow_executor.py:489-611,1017-1038`、`areal/experimental/trainer/rl.py:193-297,345-346` 和 `areal/core/staleness_manager.py:97-111`。第二次构造的 direct wait 从 13 份结果中选择 t5–t8，打乱为 `[t7,t5,t8,t6]`，放回其余 9 份。构造的 trainer 交接消费这些 accepted trajectory，但不减少 `accepted`。version 2 把额度从 16 提高到 20，因此 `resume` 重新打开提交时有 4 个名额。
 
 </details>

@@ -197,3 +197,39 @@ $$A_{final}=12+4=16,\qquad R_{final}=4-4=0,\qquad c_{stale}=(2+1+1)\times4-16=0$
 第二次 direct wait 选择 t5–t8 并打乱为 `[t7,t5,t8,t6]`。trainer 消费这批 accepted 结果，然后 version 2 再打开 4 个名额。
 
 来源：`areal/core/staleness_manager.py:97-111,121-146`；`areal/core/workflow_executor.py:306-338,865-980`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。
+
+## 第 7 步 · 消费结果不会释放名额
+
+**一句话。** trainer 再消费 4 条 accepted 结果，version 2 打开 4 个新名额，累计 `accepted` 仍为 16。
+
+### 图上是什么
+
+- v1 下有 13 份结果待取。第二次构造的 direct `rollout.wait(4)` 按任务 `create_time` 排序，选择 t5–t8，其余 9 份按排序放回。
+- 同一个构造排列 `[2,0,3,1]` 只把选中的 4 个打乱为 `[t7,t5,t8,t6]`。direct wait 返回这些 accepted trajectory；`A=16`、`R=0` 和 capacity 0 都不变。被拒绝的 t12 以 `None` 留在其余 9 份结果中，trainer 路径会跳过它。
+- 在构造的交接中，`actor.ppo_update` 消费这批输入。消费不会让累计 `accepted` 减少，所以不会重新打开 staleness 闸门。
+- trainer 暂停 rollout 并更新权重时，版本仍为 1。随后 `set_version(2)` 把额度从 16 提高到 20，在提交仍暂停时打开 4 格。`resume` 重新打开提交，仍有 9 份结果待取。
+- 末相保留这条因果链：选中结果成为 trainer 输入，消费后 `A=16`，版本更新打开 capacity。v0、v1、v2 的版本额度分别是 12、16、20。
+
+### 公式与符号
+
+$$A_{after}=A_{before}=16,\qquad |results_{after}|=13-4=9$$
+$$L(2)-L(1)=(2+2+1)B-(2+1+1)B=B=4$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $A$ | 累计 accepted 完成数，包含已消费结果 | `RolloutStat.accepted` |
+| $L(v)$ | 版本 $v$ 的 accepted + running 上限 | 第 1 步的 capacity 公式 |
+| $B$ | trainer 批大小，本例为 4 | `consumer_batch_size` |
+| $results$ | 第二次 direct wait 前的待取结果 | 第 6 步的 9 份旧结果加 t14–t17 |
+
+### 代入图上的数
+
+第二次 wait 从 13 份结果中选 4 份，放回 $13-4=9$ 份。版本更新前 $c=\min(10,(2+1+1)\times4-16)=0$。`set_version(2)` 后 $c=\min(10,(2+2+1)\times4-16)=4$。只有消费时，第一道算式不变。
+
+direct wait 是**构造的选择示例**，不表示 `PPOTrainer.prepare_batch` 一次取 4 份结果。固定 trainer 路径使用 `active_submit_and_wait`，通常每次等待一条 accepted 结果并跳过 `None`。本章不展开保存、评估、统计、off-policy loss 或 partial-request 生命周期。
+
+### 接下来
+
+本章到此闭环。现在可以分清两件事：trainer 消费会把结果移出待取存储，但不减少 `accepted`；权重版本更新把 accepted + running 的上限增加 $B$，并能在 `resume` 后重新打开提交。
+
+来源：`areal/core/workflow_executor.py:489-611,1017-1038`；`areal/experimental/trainer/rl.py:193-297,345-346`；`areal/core/staleness_manager.py:97-111`；`Awesome-ML-SYS-Tutorial/rlhf/areal/code-walk-through_EN.md:129-225,504-611,746-822`。代码路径均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`；导读只作阅读辅助。

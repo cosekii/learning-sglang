@@ -42,7 +42,9 @@
   });
   const selectedFour = ['t1', 't2', 't3', 't4'];
   const shuffledFour = STALENESS_SELECTED_PERMUTATION.map((index) => selectedFour[index]);
-  const start = frame(0, 0, 'Ch. 6 Step 8 waits for the weight update before the next rollout.', '第 6 章第 8 步等权重更新后才进入下一轮。', [], { showFormula: false, notes: [
+  const secondSelectedFour = ['t5', 't6', 't7', 't8'];
+  const secondShuffledFour = STALENESS_SELECTED_PERMUTATION.map((index) => secondSelectedFour[index]);
+  const start = frame(0, 0, 'Ch. 6 Step 8 waits for weights before rollout.', '第 6 章第 8 步等权重更新后才进入下一轮。', [], { showFormula: false, notes: [
     { en: 'A = accepted results · R = running tasks', zh: 'A = accepted 结果 · R = running 任务' },
     { en: 'E = pending inputs · J = rejected results', zh: 'E = pending 输入 · J = rejected 结果' },
   ] });
@@ -148,6 +150,28 @@
       frame(15, 1, 'Accept t16. A + R = 16.', '接受 t16。A + R = 16。', [lane('accepted', 'accepted · t16', 'accepted · t16', ['t16'], 'orange'), lane('running', 'running · t17', 'running · t17', ['t17'], 'blue')], { rejected: 1, version: 1, showFormula: true, resultCount: 12 }),
       frame(16, 0, 'Accept t17. A = 16 and thirteen results wait.', '接受 t17。A = 16，13 份结果待取。', [lane('accepted', 'accepted · t14–t17', 'accepted · t14–t17', ['t14', 't15', 't16', 't17'], 'orange')], { rejected: 1, version: 1, showFormula: true, resultCount: 13, notes: [{ en: 'A + R = 16 · capacity = 0', zh: 'A + R = 16 · capacity = 0' }] }),
     ],
+  }, {
+    caption: 'The trainer consumes the next four accepted results. Version 2, not consumption, opens four slots.',
+    captionZh: 'trainer 再消费 4 条 accepted 结果。打开 4 格的是 version 2，不是消费。',
+    title: 'Consumption does not open slots', titleZh: '消费结果不会释放名额',
+    mobileTitle: 'Version 2 opens four slots', mobileTitleZh: 'version 2 打开 4 格',
+    desktopH: 640, phoneH: 960,
+    before: frame(16, 0, 'Thirteen results wait; v1 still gives zero capacity.', '13 份结果待取，v1 的 capacity 仍为 0。', [lane('results', 'pending results · 13', '待取结果 · 13', ['t5', 't6', 't7', 't8', 't9', 't10', 't12', 't11', 't13', 't14', 't15', 't16', 't17'], 'grey')], { rejected: 1, version: 1, showFormula: true, resultCount: 13 }),
+    frames: [
+      frame(16, 0, 'Thirteen results wait; v1 still gives zero capacity.', '13 份结果待取，v1 的 capacity 仍为 0。', [lane('results', 'pending results · 13', '待取结果 · 13', ['t5', 't6', 't7', 't8', 't9', 't10', 't12', 't11', 't13', 't14', 't15', 't16', 't17'], 'grey')], { rejected: 1, version: 1, showFormula: true, resultCount: 13 }),
+      frame(16, 0, 'The second direct wait sorts all thirteen by create_time.', '第二次 direct wait 按 create_time 排序全部 13 份。', [lane('sorted', 'sorted · t5–t17', '排序 · t5–t17', ['t5', 't6', 't7', 't8', 't9', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17'], 'blue')], { rejected: 1, version: 1, showFormula: true, resultCount: 13 }),
+      frame(16, 0, 'Select t5–t8 and requeue the other nine in sorted order.', '选择 t5–t8，其余 9 份按排序放回。', [lane('selected', 'selected · oldest 4', '选中 · 最早 4 个', secondSelectedFour, 'orange'), lane('requeued', 'requeued · 9 results', '放回 · 9 份结果', ['t9', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17'], 'grey')], { rejected: 1, version: 1, showFormula: true, resultCount: 9, selectedOrder: secondSelectedFour, requeuedOrder: ['t9', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17'] }),
+      frame(16, 0, 'Shuffle only the selected four to t7, t5, t8, t6.', '只打乱选中的 4 个，得到 t7、t5、t8、t6。', [lane('selected', 'selected shuffle · [2,0,3,1]', '选中项打乱 · [2,0,3,1]', secondShuffledFour, 'orange'), lane('requeued', 'requeued · unchanged', '放回 · 顺序不变', ['t9', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17'], 'grey')], { rejected: 1, version: 1, showFormula: true, resultCount: 9, selectedOrder: secondShuffledFour, requeuedOrder: ['t9', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17'] }),
+      frame(16, 0, 'rollout.wait(4) returns the batch. A and capacity stay fixed.', 'rollout.wait(4) 返回这批。A 和 capacity 不变。', [lane('consumer', 'direct wait · selected results', 'direct wait · 选中的结果', secondShuffledFour, 'orange'), lane('requeued', 'pending results · 9', '待取结果 · 9', ['t9', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17'], 'grey')], { rejected: 1, version: 1, showFormula: true, resultCount: 9, selectedOrder: secondShuffledFour, requeuedOrder: ['t9', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17'], consumerOrder: secondShuffledFour }),
+      frame(16, 0, 'actor.ppo_update consumes the constructed input. A stays 16.', 'actor.ppo_update 消费构造输入。A 仍为 16。', [lane('consumer', 'actor.ppo_update · input consumed', 'actor.ppo_update · 输入已消费', secondShuffledFour, 'orange'), lane('requeued', 'pending results · 9', '待取结果 · 9', ['t9', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17'], 'grey')], { rejected: 1, version: 1, showFormula: true, resultCount: 9, consumerOrder: secondShuffledFour, notes: [{ en: 'Consumption leaves A + R = 16 and capacity = 0', zh: '消费后 A + R = 16，capacity 仍为 0' }] }),
+      frame(16, 0, 'Pause and update weights. Version 1 still gives zero capacity.', '暂停并更新权重。v1 的 capacity 仍为 0。', [lane('weights', 'weights updated · still v1', '权重已更新 · 仍为 v1', ['v1'], 'grey'), lane('requeued', 'pending results · 9', '待取结果 · 9', ['t9', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17'], 'grey')], { rejected: 1, version: 1, paused: true, showFormula: true, resultCount: 9 }),
+      frame(16, 0, 'set_version(2) adds four slots while submission stays paused.', 'set_version(2) 增加 4 格，提交仍暂停。', [lane('version', 'version provider · v2', 'version provider · v2', ['v2'], 'orange'), lane('requeued', 'pending results · 9', '待取结果 · 9', ['t9', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17'], 'grey')], { rejected: 1, version: 2, paused: true, showFormula: true, resultCount: 9, notes: [{ en: '(eta + v + 1) × B = (2 + 2 + 1) × 4 = 20', zh: '(eta + v + 1) × B = (2 + 2 + 1) × 4 = 20' }] }),
+      frame(16, 0, 'resume reopens submission with four slots and nine pending results.', 'resume 重新打开提交，剩余 4 格、9 份待取结果。', [lane('consumer', 'trainer input · t7, t5, t8, t6', 'trainer 输入 · t7、t5、t8、t6', secondShuffledFour, 'orange'), lane('version', 'version 2 · four new slots', 'version 2 · 新增 4 格', ['v2'], 'orange'), lane('requeued', 'pending results · 9', '待取结果 · 9', ['t9', 't10', 't11', 't12', 't13', 't14', 't15', 't16', 't17'], 'grey')], { rejected: 1, version: 2, showFormula: true, resultCount: 9, consumerOrder: secondShuffledFour, notes: [
+        { en: 'A = cumulative accepted · consumption reduces pending only', zh: 'A 是累计 accepted · 消费只减少待取结果' },
+        { en: 'v0: 12 · v1: 16 · v2: 20 · each update adds B = 4', zh: 'v0：12 · v1：16 · v2：20 · 每次更新增加 B = 4' },
+        { en: 't12 = rejected None · the trainer path skips None', zh: 't12 是被拒绝的 None · trainer 路径会跳过 None' },
+      ] }),
+    ],
   }];
   let step = $state(0);
   $effect(() => {
@@ -209,7 +233,7 @@
   data-requeued-order={current.requeuedOrder?.join(',')} data-consumer-order={current.consumerOrder?.join(',')}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
-      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
+      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={12} />{/if}
       <text x={phone ? 15 : 20} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 15 : 20} y="54" class="label">one manager/rank · B={STALENESS_BATCH_SIZE} · C={STALENESS_MAX_CONCURRENT} · eta={STALENESS_MAX_VERSION_LAG}</text>
       {#each [false, true] as after}
@@ -219,7 +243,7 @@
         <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="12" fill="var(--bg)" stroke={after ? 'var(--accent)' : 'var(--line)'} stroke-width={after ? 2 : 1} />
         <text x={p.x + 14} y={p.y + 25} class="boxtitle">{after ? t('AFTER THIS PHASE', '当前相位') : t('BEFORE THIS STEP', '本步开始时')}</text>
         <text x={p.x + 14} y={p.y + 51} class="mono">v={model.version} · A={model.accepted} · R={model.running}</text>
-        <text x={p.x + 14} y={p.y + 73} class="mono">E={model.enqueued} · J={model.rejected} · A+R={model.accepted + model.running}</text>
+        <text x={p.x + 14} y={p.y + 73} class="mono">E(enqueued)={model.enqueued} · J(rejected)={model.rejected} · A+R={model.accepted + model.running}</text>
         {#if model.showFormula}
           <text x={p.x + 14} y={p.y + 99} class="mono">run = max(1,C) − R = {terms.concurrency}</text>
           <text x={p.x + 14} y={p.y + 121} class="mono">stale = (eta+v+1) × max(1,B) − (A+R)</text>
@@ -264,7 +288,7 @@
   .mono { font-family: var(--mono); font-size: 12px; fill: var(--fg); }
   .result { font-family: var(--mono); font-size: 16px; font-weight: 650; fill: var(--fg); }
   @media (min-width: 601px) {
-    .footnote, .boxtitle { font-size: 12px; }
+    .footnote, .boxtitle, .pt { font-size: 12px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }

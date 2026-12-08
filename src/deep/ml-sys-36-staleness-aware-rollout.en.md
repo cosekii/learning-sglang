@@ -197,3 +197,39 @@ Submission walks $R$ from 0 to 4 and capacity from 4 to 0. Acceptance then walks
 A second direct wait selects t5–t8 and shuffles them to `[t7,t5,t8,t6]`. The trainer consumes that accepted batch before version 2 opens another four slots.
 
 Sources: `areal/core/staleness_manager.py:97-111,121-146`; `areal/core/workflow_executor.py:306-338,865-980`. All are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`.
+
+## Step 7 · Consumption does not open slots
+
+**One sentence.** The trainer consumes the next four accepted results, and version 2 opens four new slots while cumulative `accepted` stays 16.
+
+### On the stage
+
+- Thirteen results wait under version 1. A second constructed direct `rollout.wait(4)` sorts them by task `create_time`, selects t5–t8, and requeues nine results in sorted order.
+- The same constructed permutation `[2,0,3,1]` shuffles only the selected four to `[t7,t5,t8,t6]`. The direct wait returns those accepted trajectories; `A=16`, `R=0`, and capacity 0 do not change. Rejected t12 remains among the other nine results as `None`, which the trainer path skips.
+- In the constructed handoff, `actor.ppo_update` consumes that input. Consumption leaves cumulative `accepted` at 16, so it does not reopen the staleness gate.
+- The trainer pauses rollout and updates weights while the version remains 1. `set_version(2)` then raises the allowance from 16 to 20 and opens four slots while submission is still paused. `resume` reopens submission with nine results still pending.
+- The closing frame keeps the causal chain visible: selected results become trainer input, consumption leaves `A=16`, and the version update opens capacity. The version ceilings are 12, 16, and 20 for v0, v1, and v2.
+
+### Formula and symbols
+
+$$A_{after}=A_{before}=16,\qquad |results_{after}|=13-4=9$$
+$$L(2)-L(1)=(2+2+1)B-(2+1+1)B=B=4$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $A$ | Cumulative accepted completions, including consumed results | `RolloutStat.accepted` |
+| $L(v)$ | Accepted-plus-running ceiling at version $v$ | Step 1's capacity formula |
+| $B$ | Trainer batch size, 4 in this manager | `consumer_batch_size` |
+| $results$ | Pending results before the second direct wait | Step 6's nine old results plus t14–t17 |
+
+### The numbers on the stage
+
+The second wait selects four of thirteen results and requeues $13-4=9$. Before the version update, $c=\min(10,(2+1+1)\times4-16)=0$. After `set_version(2)`, $c=\min(10,(2+2+1)\times4-16)=4$. Consumption alone leaves the first calculation unchanged.
+
+The direct wait is a **constructed selection example**, not a claim that `PPOTrainer.prepare_batch` fetches four results in one call. The pinned trainer path uses `active_submit_and_wait`, normally waiting for one accepted result at a time and skipping `None`. Saving, evaluation, statistics, off-policy loss, and partial-request lifecycle handling are not expanded in this chapter.
+
+### Next
+
+This closes the chapter. The reader can now separate two events: trainer consumption removes results from pending storage but does not reduce `accepted`; a weight-version update increases the accepted-plus-running ceiling by $B$ and can reopen submission after `resume`.
+
+Sources: `areal/core/workflow_executor.py:489-611,1017-1038`; `areal/experimental/trainer/rl.py:193-297,345-346`; `areal/core/staleness_manager.py:97-111`; `Awesome-ML-SYS-Tutorial/rlhf/areal/code-walk-through_EN.md:129-225,504-611,746-822`. All code paths are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`; the guide is a reading aid.
