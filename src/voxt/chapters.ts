@@ -51,7 +51,7 @@ export const voxtChapters: Chapter[] = [
   { part: 'after', slug: 'release-pipeline', title: 'From a tag to another Mac', hook: 'One tag builds Voxt on a GitHub Mac, signs and notarizes the app, and fills a draft release; publishing moves stable and beta in place, while nightly is a manual download.', titleZh: '从一个 tag 到别人的 Mac', hookZh: '一个 tag 让 GitHub 的 Mac 构建 Voxt、签名并公证，再把文件放进草稿发布；点发布后正式版和 beta 原地更新，nightly 要自己下载。', ready: true },
   { part: 'after', slug: 'dictionary-import', title: 'A word list from the command line', hook: 'One command reads a CSV, text or Voxt 1.x file and merges its terms into the running app over a 0600 local socket, answering only the counts.', titleZh: '从命令行并进一份词表', hookZh: '一条命令读 CSV、文本或 Voxt 1.x 文件，通过权限 0600 的本机 socket 把词条并进正在运行的 app，只回答三个数。', ready: true },
   { part: 'after', slug: 'setup-guide', title: 'The setup guide on the first start', hook: 'Seven steps, each skippable: what a fresh Mac is missing, which step downloads, what makes a try pass, and what closing writes.', titleZh: '第一次启动时的设置引导', hookZh: '七个步骤，每步都能跳过：新 Mac 缺什么、哪一步会下载、试用怎样才算过，关掉又写下什么。', ready: true },
-  { part: 'after', slug: 'find-search', title: 'One search box, every match', hook: 'Type a word and every match is marked red; Return jumps to the next one, wrapping around at the ends.', titleZh: '一个搜索框，标出每一处', hookZh: '打一个词，每一处都标成红色；按回车跳到下一处，到头绕回第一处。', ready: true },
+  { part: 'after', slug: 'find-search', title: 'One search box, every match', hook: 'Type a word and every match is marked red; Return jumps to the next one, wrapping around at the ends.', titleZh: '一个搜索框，标出每一处', hookZh: '打一个词，每一处都标成红色；按回车跳到下一处，到头绕回第一处。', ready: false },
 ];
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');

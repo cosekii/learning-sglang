@@ -15,7 +15,7 @@
 |---|---|
 | 2 matches | every place the query appears, across the rows |
 | 1 of 2 → 2 of 2 | the current match and the total, once Return has moved to one |
-| 0 | a fresh search marks matches but has no current one until Return |
+| 2 matches (no white block) | once typed, every match is marked; none is current until Return |
 
 ### In code
 

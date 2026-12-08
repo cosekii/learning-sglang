@@ -104,6 +104,7 @@
         <text x={phone ? 14 : 34} y={phone ? 120 : 138} class="label">{t('TERMS', '词条')}</text>
 
         <rect x={phone ? 14 : 34} y={phone ? 132 : 150} width={phone ? 272 : 650} height="24" rx="5" fill="var(--bg)" stroke="var(--line)" />
+        {#if phase >= 1 && cur1 !== 1}<rect data-tint="1" x={phone ? 18 : 40} y={phone ? 134 : 152} width={query.length * CHARW + 6} height="20" rx="4" fill="var(--eos)" opacity="0.16" />{/if}
         {#if cur1 === 1}<rect data-cur-block="1" x={phone ? 18 : 40} y={phone ? 134 : 152} width={query.length * CHARW + 6} height="20" rx="4" fill="var(--eos)" />{/if}
         <text x={phone ? 20 : 40} y={phone ? 149 : 167} class="mono">
           <tspan fill={cur1 === 1 ? '#ffffff' : (phase >= 1 ? 'var(--eos)' : 'var(--fg)')} font-weight={phase >= 1 ? 700 : 400}>{query}</tspan>
@@ -111,6 +112,7 @@
         </text>
 
         <rect x={phone ? 14 : 34} y={phone ? 164 : 182} width={phone ? 272 : 650} height="24" rx="5" fill="var(--bg)" stroke="var(--line)" />
+        {#if phase >= 1 && cur1 !== 2}<rect data-tint="2" x={phone ? 18 : 40} y={phone ? 166 : 184} width={query.length * CHARW + 6} height="20" rx="4" fill="var(--eos)" opacity="0.16" />{/if}
         {#if cur1 === 2}<rect data-cur-block="2" x={phone ? 18 : 40} y={phone ? 166 : 184} width={query.length * CHARW + 6} height="20" rx="4" fill="var(--eos)" />{/if}
         <text x={phone ? 20 : 40} y={phone ? 181 : 199} class="mono">
           <tspan fill={cur1 === 2 ? '#ffffff' : (phase >= 1 ? 'var(--eos)' : 'var(--fg)')} font-weight={phase >= 1 ? 700 : 400}>{query}</tspan>
