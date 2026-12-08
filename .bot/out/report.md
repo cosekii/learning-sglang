@@ -12391,6 +12391,7 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 ## lane d · 2026-12-08 11:20 · 返工 rework 1–7：Ch.44 `notes` 事实、两条互斥分支、计数、手机字段与动画
 
 - **Fix 1（存下与失败的规则）**：按 pinned `bfa16b7a76` 重写第 3 步：干净识别存笔记、不写历史/不留录音；Final 失败但保住实时文字时，笔记仍存下，且历史开着并录音够长时留一条历史记录和 WAV（`note_test.go:86-128` 固定该例）。补充 `Privacy.KeepHistory` 关着时两样都不留；取消或无文字不存笔记。组件、ARIA、双语 deep、MDX、plan 行与 roster hook 全部收窄，删掉「saved note 永远没有 History/WAV」的绝对说法。
+- **Fix 1b（最短录音）**：补写失败/取消时只有音频达到 `MinRecording` 才复制 WAV（`run.go:453-460、476-481`）；历史记录只要历史开着就有，不要求录音够长。deep、MDX 与 plan 同步。
 - **Fix 2（一条会话两条互斥分支）**：第 2 步标成 `RUN 1 · DICTATION` 与 `RUN 2 · NOTE` 两次单独的构造运行，同一句只用于对照；caption、aria、双语 deep 和脚注都写明「one request takes one branch」。
 - **Fix 3（删除后的计数）**：第 4 步页头改为 `NOTES · ${rows.length}`，删除后显示 `NOTES · 2`；`rows` 由当前列表派生，第三行上移补位，不再留索引空位。
 - **Fix 4（手机字段）**：手机第 2 步补 `text · buy oat milk`，与桌面一样显示四个字段；双语 deep 与 aria 同步。

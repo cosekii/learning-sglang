@@ -77,7 +77,7 @@
 
 - `RUN 1` 是干净识别：一条笔记，历史空着，不留录音，并提示「已存到笔记」。
 - `RUN 2` 是 Final 失败但保住实时文字：笔记由这段文字存下，同时一条历史留着录音。重试更新这条历史；笔记仍是存下的那条。
-- 历史开关决定记录和录音。历史关着时，两样都不留。取消或没有文字的笔记不存笔记；只有历史开着时才留一条历史。
+- 历史开关决定记录和录音。历史关着时，两样都不留。只有音频至少达到最短长度时才复制 WAV。取消或没有文字的笔记不存笔记；只有历史开着时才留一条历史。
 - 重试也可能再失败；无论成败，笔记都不变。
 
 ### 图上是什么
@@ -86,7 +86,7 @@
 
 ### 代码在哪里做
 
-只要笔记的结果不是空的，`finish` 就调用 `saveNote`（`Voxt/internal/session/run.go:348-362`），所以 `recognitionFailed` 为真时笔记仍可能存下。随后 `inHistory` 决定历史记录：遇到「试一试」、历史关着（`Privacy.KeepHistory`）、或者状态是 Done 且识别没有失败的笔记，它返回 false；Final 失败或取消则保留记录（`run.go:577-586`）。有记录、并且识别失败、用户取消或 KeepAudio 开着时，`keepsRecording` 保留 WAV（`run.go:588-596`）。`keep` 写下这条记录和录音（`run.go:513-575`）。
+只要笔记的结果不是空的，`finish` 就调用 `saveNote`（`Voxt/internal/session/run.go:348-362`），所以 `recognitionFailed` 为真时笔记仍可能存下。随后 `inHistory` 决定历史记录：遇到「试一试」、历史关着（`Privacy.KeepHistory`）、或者状态是 Done 且识别没有失败的笔记，它返回 false；Final 失败或取消则保留记录（`run.go:577-586`）。有记录、并且识别失败、用户取消或 KeepAudio 开着时，`keepsRecording` 保留 WAV（`run.go:588-596`）。`keep` 写下这条记录和录音（`run.go:513-575`）；只有结束路径看到的音频达到 `MinRecording` 时才会复制 WAV（`run.go:453-460、476-481`）。
 
 历史行上的重试对这条记录调用 `manager.Retry`（`Voxt/session_link.go:416-418`；`Voxt/history_retry.go:27-59`）；重试跑的是一个拥有这条记录的 `historyRetry` 会话（`run.go:72-74`）。写笔记只在 `req.Note` 时发生，所以重试改的是历史，永远不碰笔记表。清空历史执行 `DELETE FROM history`（`Voxt/internal/store/sqlitestore/history.go:216-230`）；笔记在自己的 `notes` 表里（`sqlitestore/notes.go`），所以清空历史会留下它们。
 

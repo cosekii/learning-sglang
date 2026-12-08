@@ -77,7 +77,7 @@ A clean note is the easy path. Step 3 is a Final that fails while live text is k
 
 - `RUN 1` is a clean recognition: one note, History empty, no recording, and the "Saved to Notes" notice.
 - `RUN 2` is a Final that failed but kept live text: the note is saved from that text, and one History row keeps the recording. Retry updates that row; the note stays as saved.
-- The History switch gates the row and the recording. With History off, neither is written. A cancelled note or one with no text saves no note; it leaves a History row only while History is on.
+- The History switch gates the row and the recording. With History off, neither is written. The WAV is copied only when the recording is at least the minimum length. A cancelled note or one with no text saves no note; it leaves a History row only while History is on.
 - Retry can fail again; the note does not change either way.
 
 ### What the stage shows
@@ -86,7 +86,7 @@ Two labelled runs with their own endings. `RUN 1 · CLEAN RECOGNITION` shows the
 
 ### Where the code does it
 
-`finish` calls `saveNote` whenever the note's result is not empty (`Voxt/internal/session/run.go:348-362`), so a note can be saved even when `recognitionFailed` is true. `inHistory` then decides the History entry: it returns false for a Try, when History is off (`Privacy.KeepHistory`), or for a note whose status is Done and whose recognition did not fail; a failed Final or a cancel keeps the entry (`run.go:577-586`). `keepsRecording` keeps the WAV when the entry exists and recognition failed, the user cancelled, or KeepAudio is on (`run.go:588-596`). `keep` writes that entry and its WAV (`run.go:513-575`).
+`finish` calls `saveNote` whenever the note's result is not empty (`Voxt/internal/session/run.go:348-362`), so a note can be saved even when `recognitionFailed` is true. `inHistory` then decides the History entry: it returns false for a Try, when History is off (`Privacy.KeepHistory`), or for a note whose status is Done and whose recognition did not fail; a failed Final or a cancel keeps the entry (`run.go:577-586`). `keepsRecording` keeps the WAV when the entry exists and recognition failed, the user cancelled, or KeepAudio is on (`run.go:588-596`). `keep` writes that entry and its WAV (`run.go:513-575`); the WAV is copied only when the end path saw audio at least `MinRecording` (`run.go:453-460,476-481`).
 
 The History row's Retry calls `manager.Retry` on that entry (`Voxt/session_link.go:416-418`; `Voxt/history_retry.go:27-59`); the retry runs a `historyRetry` session that owns the entry (`run.go:72-74`). The note writer runs only for `req.Note`, so Retry updates the History row and never the notes table. Clearing History runs `DELETE FROM history` (`Voxt/internal/store/sqlitestore/history.go:216-230`); notes are in their own `notes` table (`sqlitestore/notes.go`), so clearing History keeps them.
 
