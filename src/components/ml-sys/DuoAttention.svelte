@@ -175,10 +175,10 @@
         {#each headExamples as head, panel}
           {@const x = phone ? 18 : 30 + panel * 345}
           {@const y = phone ? 92 + panel * 80 : 140}
-          {@const cellY = y + (phone ? 36 : 82)}
+          {@const cellY = y + (phone ? 34 : 82)}
           {@const cellW = phone ? 24 : 30}
           {@const stride = phone ? 28 : 34}
-          <rect {x} {y} width={phone ? 264 : 315} height={phone ? 72 : 250} rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <rect {x} {y} width={phone ? 264 : 315} height={phone ? 74 : 250} rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x={x + 20} y={y + (phone ? 16 : 28)} class="small strong">{t(head.title, head.titleZh)}</text>
           <text x={x + 20} y={y + (phone ? 30 : 50)} class="tiny">{t(head.rule, head.ruleZh)}</text>
           {#each DUO_CONTEXT_POSITIONS as position}
@@ -191,7 +191,7 @@
               stroke={read ? 'var(--accent)' : 'var(--line)'} style="transition: fill 300ms, stroke 300ms" />
             <text x={x + 20 + position * stride + cellW / 2} y={cellY + (phone ? 14 : 27)} text-anchor="middle" class="celltext">{position}</text>
           {/each}
-          <text data-head-count={head.kind} x={x + 20} y={y + (phone ? 68 : 154)} class="tiny strong" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
+          <text data-head-count={head.kind} x={x + 20} y={y + (phone ? 70 : 154)} class="tiny strong" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
             {head.kind === 'retrieval'
               ? t(`${DUO_RETRIEVAL_READ_COUNT} of ${DUO_CONTEXT_POSITIONS.length} read`, `读取 ${DUO_RETRIEVAL_READ_COUNT} / ${DUO_CONTEXT_POSITIONS.length} 个`)
               : phone

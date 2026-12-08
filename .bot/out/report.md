@@ -1,3 +1,16 @@
+## 2026-12-08 03:56 PST · lane k2 · ML Systems Ch.35 Step 2 P2：手机 count/cell 至少 4 px 间距
+
+- **范围**：Step 3 已推 `a4166df1`，本项是本轮唯一一个单独 P2；retrieval 只占一小部分的比例说明已在 Step 3 的台上脚注、双语 deep 和 MDX 落地，不另做第三个 P2。只改 Step 2 手机布局与本报告，保持 `ready:false`，不改其他步、其他书或 `.bot/memory/`。
+- **最小修复**：Step 2 手机 cell 行 `36→34`、面板高 `72→74`、count 行 `68→70` SVG units，桌面布局、caption、机制和记录不变。审计由 `gap>=0` 加严为 **`gap>=4`**，counter 只随新章总步数更新为 `02 / 03`，没有放宽其他断言。
+- **复测**：最终审计 **12 entries、60 舞台状态＋8 deep 状态、`failures=[]`**，最小 count/cell 间距从 **1.112** 提高到 **5.816 CSS px**，覆盖英中桌面与 360／390／430 px、direct／前步入口。英文与中文 Step 2 的三宽 mobile 均 **no layout breaks**；最终 `ready:false` 树上 `npm run build` **114 页**、`git diff --check` 通过。内容未改，无需重生成 transcript。
+- **独立 reviewer 与边界**：复核三行 diff 和最终报告后给 **scoped GO、剩余 must-fix 0**。代表图 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-wx2l08ej/opencode/ml35-step2-audit/zh-390-direct-p4.png`；本模型与 reviewer 均未目检 PNG，不声称人类视觉通过。未跑全站回归、真实模型／GPU、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **后续**：提交后推 `origin/tutorials`。自起 **4848** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4848`，打开 `http://localhost:4848/learning-sglang/ml-sys/ch/35-duoattention/?step=2`。下一新步是 Step 4 的 chunked prefill。
+
+**本轮总结（≤5 行）**：lane k2 完成 Step 2 的 P2：手机 count/cell 最小间距从 1.112 提高到 5.816 CSS px，审计门槛加严为 ≥4。
+68 状态零失败，双语三宽 mobile 与 114 页 build 通过；reviewer scoped GO。本章保持 `ready:false`，比例说明已随 Step 3 交付。
+
+---
+
 ## 2026-12-08 03:52 PST · lane k2 · ML Systems Ch.35 Step 3：sink 保留，recent window 滑动
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`29b14c44`，工作树干净。按主人要求重读 direction／review 并逐项复核修复状态：ML-68～127 的 **37 个修复提交**及后续 ML-132／135／136／137／140／141／142／144／145 的 **8 个提交**均在 HEAD 祖先中；没有可取的新 P0／P1。ML-138 只存在旧树未提交修复，按规则不搬写。故只写 **Ch.35 Step 3** 及 Step 2→3 接缝，保持 `ready:false`，不碰其他书或 `.bot/memory/`。
