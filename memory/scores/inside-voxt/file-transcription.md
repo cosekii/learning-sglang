@@ -82,7 +82,15 @@
 
 ## 跟进三（2026-12-08，caption 回到 15 词上限，待复审）
 
-- 复审 `80515da` 的第 9 步 caption 词数问题在 `91d85bbd` 的三运行改写后重新超标：第 9 步 19 词，第 10 步也升到 24 词。按本轮协调的整段 15 词上限，改为第 9 步 `Three runs share one talk.srt. One fails recognition, one writes, one fails the write.`（14 词），第 10 步 `The file route keeps no history and no recording. Its log line has no text.`（15 词）；中文 caption 未变。
+- 复审 `80515da` 的第 9 步 caption 词数问题在后续改写中重新超标：`d43db4e5` 的三运行改写把第 9 步升到 19 词，`56d49d32` 把第 10 步从 18 词升到 24 词（`91d85bbd` 此时仍为第 9 步 14 词、第 10 步 18 词，不是回归来源）。按本轮协调的整段 15 词上限，改为第 9 步 `Three runs share one talk.srt. One fails recognition, one writes, one fails the write.`（14 词），第 10 步 `The file route keeps no history and no recording. Its log line has no text.`（15 词）；中文 caption 未变。
 - 11 步英文 caption 现为 12／15／12／8／9／13／8／11／14／15／15 词，均 ≤15；每步 2 句，每句 ≤15 词。
 - 重跑：`npm run build` 113 页通过；`BOOK=voxt ONLY=10 node scripts/transcript.mjs` 11 步，`transcript/voxt/file-transcription.md` 同步；`STEP=9`／`STEP=10` readability 0 机械问题；`deep-check 10`、`zh-check`、`mobile` 360／390／430 px 全过。
 - 其余待复审项不变：R6 机制待按 `EVAL.md` §6 重评；本记录不自行记 GO。
+
+## 跟进四（2026-12-08，Step 1 的 115.2 MB 补本步可感比较，待复审）
+
+- 复审 `bd884d2` 的 P2：Step 1 末相只有 `3,600 s` 与 `115.2 MB`。`3c548aa4` 已补 `decoded = unpacked into raw sound` 的白话和「Step 2 counts the bytes」指向；本轮再补本步可感比较：`115.2 MB ≈ 29 phone photos`（按每张 4 MB），中文「115.2 MB，约 29 张手机照片」。
+- 数字不再手写：组件里 `115.2` 和 `29` 都从 `VOXT_TRANSCRIBE_MEETING_MB.toFixed(1)`、`photoCount` 与 `VOXT_TRANSCRIBE_PHOTO_MB` 推导；双语 deep 的「图上是什么」和「代入图上的数」补同一条 `115.2 ÷ 4 = 28.8 ≈ 29`，舞台与 deep 对齐。
+- 重跑：`npm run build` 113 页；`BOOK=voxt ONLY=10 node scripts/transcript.mjs` 11 步，Step 1 舞台现为 `115.2 MB ≈ 29 phone photos`；`STEP=1` readability 0 机械问题；`zh-check`、`mobile` 360／390／430 px 全过。
+- 本步 R5／原 #3 应由 1 升为 2，待复审；其余未决项和整章 NO-GO 不变。
+- 记录纠偏：上一节把 caption 回归误记为 `91d85bbd`，实际第 9 步由 `d43db4e5` 升到 19 词、第 10 步由 `56d49d32` 升到 24 词；`91d85bbd` 当时仍为 14／18 词。

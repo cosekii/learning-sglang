@@ -7,7 +7,7 @@
 - The left column is **dictation**: the microphone and helper send sound, one dictation session handles it, and the result appears at the cursor and may also be written to history.
 - The right column is **file**: a meeting you recorded, marked "1 hour of sound · on disk", goes through `Voxt transcribe` and becomes text in a file kept on disk; Step 8 shows that file's two formats, SRT and TXT.
 - An accent outline moves down the file column as the phase advances: first around the recorded file, then around the text-in-a-file box, so you can follow where the text goes. It marks the station the phase is talking about, not a second route.
-- The lines below say: a one-hour meeting is 3,600 s of sound already in a file; decoded — unpacked into raw sound — that is 115.2 MB before recognition, and Step 2 counts the bytes; both routes use Voxt and a speech model; the file route has no dictation session or history row.
+- The lines below say: a one-hour meeting is 3,600 s of sound already in a file; decoded — unpacked into raw sound — that is 115.2 MB before recognition, about 29 phone photos at 4 MB each, and Step 2 counts the bytes; both routes use Voxt and a speech model; the file route has no dictation session or history row.
 
 ### Why this needs its own route
 
@@ -33,6 +33,7 @@ $$ B = T \times f_s \times b $$
 | Quantity | Arithmetic | Result |
 |---|---|---|
 | one hour of decoded sound | $3{,}600 \times 16{,}000 \times 2$ | 115,200,000 B = 115.2 MB |
+| phone photos it would fill | $115.2 \div 4$ | 28.8 ≈ 29 photos |
 
 Step 2 repeats this arithmetic on a constructed eight-second file and adds the 44-byte WAV header.
 

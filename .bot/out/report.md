@@ -11310,9 +11310,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 
 ## lane d · 2026-12-08 00:10 · Voxt Ch.10 Step 9／10 caption 回到 15 词上限
 
-- 开放项：复审 `80515da` 记「第 9 步英文 caption 超整段 15 词上限，R4 记 1」；`04ded697` 曾把第 9／11 步改到 15 词，但 `91d85bbd` 的三运行改写把第 9 步升到 **19** 词，第 10 步也升到 **24** 词（复审未点名第 10 步，但同一上限适用）。
+- 开放项：复审 `80515da` 记「第 9 步英文 caption 超整段 15 词上限，R4 记 1」；`04ded697` 曾把第 9／11 步改到 15 词。`d43db4e5` 的三运行改写把第 9 步升到 **19** 词，`56d49d32` 把第 10 步从 18 词升到 **24** 词（复审未点名第 10 步，但同一上限适用）。`91d85bbd` 当时仍为第 9 步 14 词、第 10 步 18 词，不是回归来源。
 - 修复：只改英文 caption。第 9 步 `Three runs share one talk.srt. One fails recognition, one writes, one fails the write.`（14 词）；第 10 步 `The file route keeps no history and no recording. Its log line has no text.`（15 词）。中文 caption 未动。
 - 结果：11 步英文 caption 依次 12／15／12／8／9／13／8／11／14／15／15 词，全部 ≤15，每步 2 句。
 - 硬门：`npm run build` 113 页；`BOOK=voxt ONLY=10 node scripts/transcript.mjs` 11 步并同步 `transcript/voxt/file-transcription.md`；`STEP=9`／`STEP=10` readability `0 mechanical problem(s)`；`deep-check 10`、`zh-check`、`mobile` 360／390／430 px 全过。`transcript/README.md` 的再生成是本单元无关的旧索引脏，已还原不提交。
 - 评分卡：`memory/scores/inside-voxt/file-transcription.md` 追加「跟进三」，记录本次 caption 回归与修复；R6 机制评价仍待协调复审，本线不自行记 GO。
 - 收尾：本轮自起 dev server（4321）已用 `astro dev stop` 关闭；未留下自开浏览器。
+
+## lane d · 2026-12-08 00:20 · Voxt Ch.10 Step 1 可感比较 + caption 回归来源纠偏
+
+- 教程改动：Step 1 的 `115.2 MB` 补本步可感比较 `≈ 29 phone photos`（每张 4 MB），桌面一行、手机一行与双语 deep 的「图上是什么／代入图上的数」同步；`115.2` 和 `29` 改由 `VOXT_TRANSCRIBE_MEETING_MB`、`VOXT_TRANSCRIBE_PHOTO_MB`、`photoCount` 推导，不再手写。对应 review.md 第 1419 行那项 P2（`bd884d2` 复审，Step 1 缺可感比较／可见算式／下一步指向；`3c548aa4` 已补指向与 decoded 白话）。
+- 记录纠偏：上一轮的 caption 回归来源写错。`d43db4e5` 把第 9 步 caption 升到 19 词，`56d49d32` 把第 10 步升到 24 词；`91d85bbd` 当时仍是 14／18 词。`.bot/out/report.md` 与 `memory/scores/inside-voxt/file-transcription.md` 已改正。
+- 硬门：`npm run build` 113 页；`BOOK=voxt ONLY=10 node scripts/transcript.mjs` 11 步并同步 transcript；`STEP=1` readability `0 mechanical problem(s)`；`zh-check`、`mobile` 360／390／430 px 全过。`transcript/README.md` 的旧索引脏已还原，不纳入本提交。
+- 评分卡：Step 1 的 R5／原 #3 期待由 1 升 2，仍待协调复审；整章机制 R6 与其余未决项不变，不自行记 GO。
+- 收尾：本轮自起 dev server 已用 `astro dev stop` 关闭；未留下自开浏览器。

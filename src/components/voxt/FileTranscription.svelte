@@ -329,7 +329,7 @@
 
             <text x="28" y="370" class="pt">·</text>
             <text x="38" y="370" class="detail">{t(`a one-hour meeting is ${VOXT_TRANSCRIBE_MEETING_SECONDS.toLocaleString('en-US')} s of sound`, `一小时的会议是 ${VOXT_TRANSCRIBE_MEETING_SECONDS.toLocaleString('en-US')} 秒的声音`)}</text>
-            <text x="38" y="392" class="detail">{t('decoded = unpacked into raw sound: 115.2 MB before recognition; Step 2 counts the bytes', '解码 = 展开成原始声音：识别前有 115.2 MB；第 2 步算这笔账')}</text>
+            <text x="38" y="392" class="detail">{t(`decoded = unpacked into raw sound: ${VOXT_TRANSCRIBE_MEETING_MB.toFixed(1)} MB ≈ ${photoCount} phone photos; Step 2 counts the bytes`, `解码 = 展开成原始声音：${VOXT_TRANSCRIBE_MEETING_MB.toFixed(1)} MB，约 ${photoCount} 张手机照片；第 2 步算这笔账`)}</text>
             <text x="28" y="414" class="pt">·</text>
             <text x="38" y="414" class="detail">{t('both use Voxt and a speech model', '两条都用 Voxt 和语音模型')}</text>
             <text x="28" y="436" class="pt">·</text>
@@ -373,7 +373,7 @@
             <text x="20" y="606" class="pt">·</text>
             <text x="30" y="606" class="detail">{t(`a one-hour meeting is ${VOXT_TRANSCRIBE_MEETING_SECONDS.toLocaleString('en-US')} s of sound`, `一小时的会议是 ${VOXT_TRANSCRIBE_MEETING_SECONDS.toLocaleString('en-US')} 秒的声音`)}</text>
             <text x="30" y="628" class="detail">{t('decoded = unpacked into raw sound:', '解码 = 展开成原始声音：')}</text>
-            <text x="30" y="650" class="detail">{t('115.2 MB before recognition (Step 2)', '识别前有 115.2 MB（第 2 步会算）')}</text>
+            <text x="30" y="650" class="detail">{t(`${VOXT_TRANSCRIBE_MEETING_MB.toFixed(1)} MB ≈ ${photoCount} photos (Step 2)`, `${VOXT_TRANSCRIBE_MEETING_MB.toFixed(1)} MB，约 ${photoCount} 张（第 2 步）`)}</text>
             <text x="20" y="672" class="pt">·</text>
             <text x="30" y="672" class="detail">{t('both use Voxt and a speech model', '两条都用 Voxt 和语音模型')}</text>
             <text x="20" y="694" class="pt">·</text>
