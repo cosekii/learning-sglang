@@ -11147,3 +11147,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **下一单元**：按 21:29 的 lane d 继续核最老且无已推修复的开放 Voxt P0／P1；若仍无，按共同规则取下一 substantive 单元，避开 Ch.4 已推修复、Ch.11、Ch.35～40 与待复审草稿。
 
 **本轮总结（≤5 行）**：lane d 新增 Voxt 附录 Ch.41「整理时换一档思考强度」：支持强度的服务在整理听写、写翻译或改写时，浮窗多一颗胶囊写出设置里的档；点开菜单第一行是服务设置，选一档就停掉正在跑的请求、清空草稿，用同样整段文字按这一档从头再问，只插入第二次的回答一次、历史一条，设置不变；Esc 先关菜单，同档不重问，没有强度就没有胶囊。开放 Voxt P0／P1 均已有已推修复，故按共同规则开新章。build 113 页、transcript 5 步 0 flag、deep／zh／readability／三宽 mobile 全过。`ready:false`，视觉 R6、#4／#5 与真机交互留复审；未跑真实 Voxt／模型／全站回归。
+
+## 2026-12-07 21:51 · lane d · Ch.41 复审修复：Step 4 状态、Step 5 机制、假相与回指
+
+- **修复 1（Step 4 的 probe 与画面矛盾）**：Step 4 改为三相同一状态源 `s4`（0 写回答、1 插入、2 历史）：`data-step4-answer/pastes/history` 与手机、桌面 markup 都从 `s4` 推导。相 0 只显示 `writing the answer…`、app 写 `waiting for the answer`、历史写 `no record yet`；相 1 回答完成、同一份回答插进 app、历史仍无记录；相 2 历史出现 `1 record · done` 并标设置 `unchanged`。删掉了原来 0 与 2/3 的空相，视觉变化与数据一致。
+- **修复 2（Step 5 不满足机制 R6）**：去掉四张预写卡片，改成同一菜单、同一请求条、同一胶囊的五相序列：相 0 菜单开着且请求在跑；相 1 取消键让菜单框和行消失、请求条不动、写 `still running · unchanged`；相 2 菜单重开、当前 `Medium (default)` 被圈住并标 `current`；相 3 选中当前档、菜单关上、写 `0 new requests`、请求条仍不动；相 4 同一浮窗换成本机模型，胶囊消失、写 `no capsule`。菜单、胶囊、请求条都是实际的 DOM 对象在变，`data-tl-menu`、`data-capsule`、`data-request-bar`、`data-tl-note` 与画面同源。
+- **可见状态矩阵**：`.bot/out/thinking-level-audit.mjs` 在英文桌面 1440×900、中文桌面 1440×900、中文 390×844 上，分别走直接 `?step=N` 和前一步 ArrowRight 进入，逐步等到每个相位，保存 **48 个相位状态**（Step 4 三相＋Step 5 五相 × 3 视口 × 2 入口），矩阵断言 `s4` 数据、可见等待／插入／历史文本、菜单开关、请求条宽度不变、胶囊存在与消失；同时对每个状态做文字两两相交和页面横溢检查。结果 **48 states、0 failures**；PNG 与 `matrix.json` 在 `.bot/out/thinking-level-audit/`（未提交）。
+- **修复 3（假相与 caption）**：手机 Step 1 相 0/1 不再写 `no capsule without levels`，改为虚线占位 `the capsule appears here`（该服务本来有中档）；Step 1 由四相缩成三相，胶囊在相 1 出现、虚线回指在相 2 出现，没有空相。Step 2 相 0 现在整块菜单框、标题、行和 `right edge` 说明都不渲染，`data-step2-menu="closed"` 与画面一致；caption 改成「第一行是服务的设置；其余几行是这一次请求的一次性档」，不再声称其余三行都会重问。
+- **修复 4（第 19 章回指）**：组件、MDX、双语 deep 里所有「答案卡按钮画在第 19 章」删除；只保留 `behavior.md` §5.27a 支持的「改写、翻译的答案卡有自己的思考按钮和菜单」这一事实，不改第 19 章。
+- **修复 5（门不可复现）**：所有检查在同一个**临时 `ready:true`** 树上跑，命令与端口是 `http://localhost:4322/learning-sglang`：`BOOK=voxt ONLY=41 transcript` 5 步 0 flag；`readability` 5 步 0 机械问题；`BOOK=voxt node scripts/deep-check.mjs 41` ok；`zh-check ONLY=41` all clear；`mobile ONLY=41` 与 `STEP=1..5 LANG=zh` 三宽全过；`npx astro build --config .bot/out/astro-d25.mjs` 113 页。检查完成后把 `ready` 翻回 `false`，只作协调人的草稿标记，不当作完成证据。
+- **边界**：本模型仍无图像输入，**未目检 PNG**；视觉 R6、#4／#5、实际小学生冷读与真机浮窗交互留给复审；未跑真实 Voxt／语言模型／Esc／全站回归。章节保持 `ready:false`。
+
+**本轮总结（≤5 行）**：Ch.41 复审修复：Step 4 三相同源，相 0 等回答、相 1 插入、相 2 历史出现；Step 5 改为同一菜单／请求条／胶囊的五相机序（Esc 关菜单、同档不重问、无强度胶囊消失）；手机 Step 1 去掉假占位、Step 2 关菜单时不画框，caption 不再说其余行都会重问；删除第 19 章回指。审计矩阵 48 个相位状态（英中桌面、中文 390、直接与前步入口）0 失败；临时 `ready:true` 下 transcript／readability／deep／zh／mobile 与 build 113 页全过，最终 `ready:false`。未目检 PNG，视觉与冷读留复审。

@@ -105,25 +105,26 @@ The end-to-end test shows the first request with no `thinking` field and the sec
 
 When does the capsule appear at all, and what closes the menu?
 
-## Step 5 · Four cases
+## Step 5 · One menu, one request, one pill
 
-> **In one line:** The capsule exists only for a composing session on a service with levels; Escape closes the menu first, and a same-level pick does nothing.
+> **In one line:** Escape closes the open menu without touching the request, a same-level pick sends no new request, and a local model has no capsule.
 
 ### On the stage
 
-- Case 1: tidying a dictation, or writing a translation or rewrite, on a service with levels. The pill shows the capsule; this is the only case that draws one.
-- Case 2: Escape while the menu is open. It closes the menu first; the next press does the key's usual job (skip for a dictation, stop or cancel for an answer).
-- Case 3: pick the level already in force. The menu closes and nothing is asked again.
-- Case 4: a service with no levels, or a local model. There is no capsule at all.
+- Phase 0: the menu is open above the pill. The request card is filled to 40 percent, running at Medium, and the pill carries the Medium capsule.
+- Phase 1: Escape. The menu frame and its rows leave; the same request card stays at 40 percent and says `still running · unchanged`.
+- Phase 2: the capsule is clicked again and the menu returns, with the current `Medium (default)` row ringed and marked `current`.
+- Phase 3: that row is picked. The menu closes, the request bar has not moved, and the note says `0 new requests`.
+- Phase 4: the same pill now runs on a local model. The capsule is gone and the pill says `no capsule`.
 
 ### The numbers on the stage
 
 | Value | Meaning |
 |---|---|
-| 3 kinds | Transcribe, Translate, Rewrite can show the capsule |
-| 1 rule | the service must offer more than one level |
-| 0 re-asks | picking the level already in force changes nothing |
+| 1 request bar | the same bar across all phases; it never moves |
+| 0 new requests | a same-level pick asks nothing again |
+| 1 capsule removed | a local model offers no levels, so the capsule disappears |
 
 ### In code
 
-`pillThinks` lists the three kinds and requires `len(llmThinkLevels) > 1`, so a local model with no levels draws nothing (`session_overlay_menu_state.go:141-145`). In the end-to-end test, Escape on the open menu leaves the session composing and sends no new request (`session_e2e_pill_think_test.go:94-149`). `chooseThinking` returns without calling `Rethink` when `sameThinking` is true, after closing the menu (`session_overlay_menu_state.go:225-231,271-291`). Rewrite and translation answer cards use their own button and menu (`Voxt/docs/behavior.md` §5.27a), drawn in Chapter 19. The cases are the code's; the example service is constructed.
+`pillThinks` lists Transcribe, Translate and Rewrite and requires `len(llmThinkLevels) > 1`, so a local model with no levels draws no capsule (`session_overlay_menu_state.go:141-145`). In the end-to-end test, Escape on the open menu leaves the session composing and sends no new request (`session_e2e_pill_think_test.go:94-149`). `chooseThinking` closes the menu and returns without calling `Rethink` when `sameThinking` is true, so the request is not restarted (`session_overlay_menu_state.go:225-231,271-291`). Rewrite and translation answer cards use their own thinking button and menu (`Voxt/docs/behavior.md` §5.27a). The phases are constructed from these behaviours; the example service is constructed too.

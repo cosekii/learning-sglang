@@ -20,8 +20,8 @@
     caption: 'Some models think longer before answering. On a service that offers levels, the pill names the level your setting picked.',
     captionZh: '有些模型回答前会多想一会儿。服务支持强度时，浮窗写出设置里选的那一档。',
   }, {
-    caption: `Tap the level and a menu opens beside the pill. Its first row is your service's setting; the other ${VOXT_THINK_DEMO_OFFERED} rows change one request only.`,
-    captionZh: `点一下这档，浮窗旁边弹出菜单。第一行是服务自己的设置；另外 ${VOXT_THINK_DEMO_OFFERED} 行只改这一次请求。`,
+    caption: 'Tap the level and a menu opens beside the pill. The first row is your service setting; the rest are one-off levels for this request.',
+    captionZh: '点一下这档，浮窗旁边弹出菜单。第一行是服务的设置；其余几行是这一次请求的一次性档。',
   }, {
     caption: 'Pick a level and the running request stops. The draft clears, and the same whole text is asked again at that level.',
     captionZh: '选一档，正在跑的请求就停下。草稿清空，同样整段文字按这一档重问一次。',
@@ -43,11 +43,11 @@
     en: 'One whole dictation text waits on the left. Two request cards follow. Request one runs at the service default and its bar stops part way, greyed and crossed out. The pill clears its draft and its capsule now reads Thinking level: Low. Request two starts from the beginning with the same whole text, at Low.',
     zh: '左边是同一整段听写文字。右边跟着两张请求卡。请求 1 用服务默认在跑，进度条走到一半就变灰并被划掉。浮窗清空草稿，胶囊改写成「思考强度：低」。请求 2 带着同一整段文字和「低」，从头开始跑。',
   }, {
-    en: 'The pill now shows the finished answer and the Low capsule. One arrow leads to the cursor box and is labelled one paste. A history card shows one successful record holding this answer. A settings card still reads Medium (default), marked unchanged.',
-    zh: '浮窗显示整理好的回答和「低」胶囊。一支箭头指向光标处，标着插入一次。历史卡显示一条成功记录，内容就是这版回答。设置卡仍写着「中（默认）」，标着没变。',
+    en: 'The pill starts by writing the answer and still holds the Low capsule. When the answer finishes, one arrow leads to the cursor box and the same answer appears there, labelled one paste. Then the history card gets one successful record holding that answer, and the settings card is marked unchanged at Medium (default).',
+    zh: '浮窗先在写回答，上面仍是「低」胶囊。回答写完后，一支箭头指向光标处，同样的回答出现在那里，标着插入一次。然后历史卡多出一条成功记录，内容就是这份回答，设置卡标着仍是「中（默认）」没变。',
   }, {
-    en: 'A map of four cases. While tidying or writing, a service with levels shows the capsule; a service without levels shows none. Escape closes the menu first and only then does the key do its usual job. Picking the level already in force closes the menu and changes nothing.',
-    zh: '一张四种情况的图。整理或写回答时，支持强度的服务才显示胶囊；不支持的服务没有。取消键先关菜单，关掉后再按才是它平常的动作。选当前正在用的那一档，菜单关上，什么都不改。',
+    en: 'One open menu above a composing pill whose request is running at Medium. Escape closes the menu and the same request bar keeps running. The menu opens again; picking the level already in force, Medium, closes it and sends no new request. Last, the same pill runs on a local model: the capsule disappears because that service offers no levels.',
+    zh: '浮窗上的菜单开着，同一张请求卡正用「中」在跑。按取消键把菜单关上，同一张请求卡继续跑。再次打开菜单，选当前已经在用的「中」，菜单关上，没有新请求。最后同一块浮窗换到本机模型：服务没有强度，胶囊消失。',
   }];
 
   let step = $state(0);
@@ -67,7 +67,7 @@
   const W = $derived(phone ? 300 : 720);
   const H = $derived((phone ? [380, 420, 470, 520, 520] : [420, 460, 470, 470, 500])[step]);
 
-  const PHASE_COUNTS = [4, 3, 4, 4, 4];
+  const PHASE_COUNTS = [3, 3, 4, 3, 5];
   const PHASE_MS = 1100;
   const REST_MS = 2400;
   let phase = $state(0);
@@ -102,16 +102,23 @@
   const capsule = (level: 'setting' | 'low') => level === 'setting'
     ? t(`Thinking level: ${settingName()} (default)`, `思考强度：${settingName()}（默认）`)
     : t('Thinking level: Low', '思考强度：低');
+
+  // One state per step-4 phase: 0 writing, 1 the paste, 2 the history record.
+  const s4 = $derived(step === 3 ? Math.min(phase, 2) : 0);
+  // One state per step-5 phase, in the order the caption narrates.
+  const s5 = $derived(step === 4 ? Math.min(phase, 4) : 0);
+  const S5_STATES = ['menu-open', 'esc-closed', 'same-level-open', 'same-level-closed', 'no-levels'];
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}
-  data-step1-capsule={step === 0 ? (phase >= 2 ? 'shown' : 'absent') : 'n/a'}
+  data-step1-capsule={step === 0 ? (phase >= 1 ? 'shown' : 'absent') : 'n/a'}
   data-step2-menu={step === 1 ? (phase >= 1 ? 'open' : 'closed') : 'n/a'}
   data-step3-request1={step === 2 ? (phase >= 2 ? 'stopped' : 'running') : 'n/a'}
   data-step3-request2={step === 2 ? (phase >= 3 ? 'running' : 'waiting') : 'n/a'}
-  data-step4-pastes={step === 3 ? (phase >= 1 ? '1' : '0') : 'n/a'}
-  data-step4-history={step === 3 ? (phase >= 2 ? '1' : '0') : 'n/a'}
-  data-step5-cases={step === 4 ? String(Math.min(phase, 3)) : 'n/a'}>
+  data-step4-answer={step === 3 ? (s4 >= 1 ? 'complete' : 'writing') : 'n/a'}
+  data-step4-pastes={step === 3 ? (s4 >= 1 ? '1' : '0') : 'n/a'}
+  data-step4-history={step === 3 ? (s4 >= 2 ? '1' : '0') : 'n/a'}
+  data-step5-state={step === 4 ? S5_STATES[s5] : 'n/a'}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)}>
       <defs>
@@ -133,18 +140,19 @@
           <text x="24" y="112" class="detail">{t('this service: ', '这个服务：')}{settingName()}{t(' (default)', '（默认）')}</text>
           <text x="24" y="136" class="detail" fill="var(--muted)">{t('used by every request', '每个请求默认都用它')}</text>
 
-          <line x1="150" y1="160" x2="150" y2="196" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" stroke-dasharray="4 3" marker-end={phase >= 3 ? 'url(#tlArrow)' : 'url(#tlArrowMuted)'} />
-          {#if phase >= 3}<text x="162" y="184" class="detail" fill="var(--accent)">{t('the menu reads this', '菜单读这里')}</text>{/if}
+          <line x1="150" y1="160" x2="150" y2="196" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" stroke-dasharray="4 3" marker-end={phase >= 2 ? 'url(#tlArrow)' : 'url(#tlArrowMuted)'} />
+          {#if phase >= 2}<text x="162" y="184" class="detail" fill="var(--accent)">{t('the menu reads this', '菜单读这里')}</text>{/if}
 
           <rect x="12" y="204" width="276" height="96" rx="12" fill="var(--bg)" stroke="var(--fg)" />
           <rect x="24" y="226" width="18" height="30" rx="3" fill="var(--accent)" />
           <text x="52" y="240" class="detail">{t('tidying your words…', '正在整理你的文字…')}</text>
           <text x="52" y="260" class="detail" fill="var(--muted)">{t('the model is rephrasing', '模型正在改写')}</text>
-          {#if phase >= 2}
+          {#if phase >= 1}
             <rect x="64" y="276" width="212" height="26" rx="13" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="170" y="294" text-anchor="middle" class="detail">{capsule('setting')}</text>
           {:else}
-            <text x="150" y="292" text-anchor="middle" class="detail" fill="var(--muted)">{t('no capsule without levels', '不支持强度就没有胶囊')}</text>
+            <rect x="64" y="276" width="212" height="26" rx="13" fill="none" stroke="var(--line)" stroke-dasharray="4 3" />
+            <text x="170" y="294" text-anchor="middle" class="detail" fill="var(--muted)">{t('the capsule appears here', '胶囊在这里出现')}</text>
           {/if}
 
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('thinking level = how long the model thinks first', '思考强度 = 模型先想多久')}</text>
@@ -154,14 +162,14 @@
           <text x="76" y="132" class="formula">{t('this service: ', '这个服务：')}{settingName()}{t(' (default)', '（默认）')}</text>
           <text x="76" y="160" class="detail" fill="var(--muted)">{t('used by every request', '每个请求默认都用它')}</text>
 
-          <line x1="330" y1="150" x2="392" y2="312" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" stroke-dasharray="4 3" marker-end={phase >= 3 ? 'url(#tlArrow)' : 'url(#tlArrowMuted)'} />
-          {#if phase >= 3}<text x="346" y="250" class="detail" fill="var(--accent)">{t('the menu reads this', '菜单读这里')}</text>{/if}
+          <line x1="330" y1="150" x2="392" y2="312" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" stroke-dasharray="4 3" marker-end={phase >= 2 ? 'url(#tlArrow)' : 'url(#tlArrowMuted)'} />
+          {#if phase >= 2}<text x="346" y="250" class="detail" fill="var(--accent)">{t('the menu reads this', '菜单读这里')}</text>{/if}
 
           <rect x="90" y="288" width="540" height="76" rx="14" fill="var(--bg)" stroke="var(--fg)" />
           <rect x="106" y="310" width="20" height="32" rx="3" fill="var(--accent)" />
           <text x="140" y="322" class="detail">{t('tidying your words…', '正在整理你的文字…')}</text>
           <text x="140" y="342" class="detail" fill="var(--muted)">{t('the model is rephrasing what you said', '模型正在改写你说的话')}</text>
-          {#if phase >= 2}
+          {#if phase >= 1}
             <rect x="392" y="306" width="222" height="34" rx="17" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="503" y="328" text-anchor="middle" class="detail">{capsule('setting')}</text>
           {/if}
@@ -172,9 +180,9 @@
         <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('first row = the service setting', '第一行 = 服务自己的设置')}</text>
 
         {#if phone}
-          <rect x="12" y="62" width="276" height="196" rx="10" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="26" y="84" class="label">{t('THINKING LEVEL', '思考强度')}</text>
           {#if phase >= 1}
+            <rect x="12" y="62" width="276" height="196" rx="10" fill="var(--bg)" stroke="var(--accent)" />
+            <text x="26" y="84" class="label">{t('THINKING LEVEL', '思考强度')}</text>
             {#each Array.from({ length: VOXT_THINK_DEMO_MENU_ROWS }, (_, n) => n) as i}
               {@const y = 96 + i * 38}
               {@const label = i === 0 ? t(`${settingName()} (default)`, `${settingName()}（默认）`) : t(LEVELS[i - 1].en, LEVELS[i - 1].zh)}
@@ -192,9 +200,9 @@
 
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('rows follow what the service offers', '有哪些行，看服务支持什么')}</text>
         {:else}
-          <rect x="320" y="126" width="250" height="176" rx="10" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="336" y="150" class="label">{t('THINKING LEVEL', '思考强度')}</text>
           {#if phase >= 1}
+            <rect x="320" y="126" width="250" height="176" rx="10" fill="var(--bg)" stroke="var(--accent)" />
+            <text x="336" y="150" class="label">{t('THINKING LEVEL', '思考强度')}</text>
             {#each Array.from({ length: VOXT_THINK_DEMO_MENU_ROWS }, (_, n) => n) as i}
               {@const y = 160 + i * 32}
               {@const label = i === 0 ? t(`${settingName()} (default)`, `${settingName()}（默认）`) : t(LEVELS[i - 1].en, LEVELS[i - 1].zh)}
@@ -202,8 +210,8 @@
               <text x="344" y={y + 19} class={i === 0 ? 'detail strong' : 'detail'}>{label}</text>
               {#if i === 0}<text x="546" y={y + 19} text-anchor="end" class="detail accent">✓</text>{/if}
             {/each}
+            <text x="320" y="320" class="detail" fill="var(--muted)">{t('right edge lined up with the pill', '右边和浮窗对齐')}</text>
           {/if}
-          <text x="320" y="320" class="detail" fill="var(--muted)">{t('right edge lined up with the pill', '右边和浮窗对齐')}</text>
 
           <rect x="150" y="352" width="420" height="64" rx="14" fill="var(--bg)" stroke="var(--fg)" />
           <rect x="166" y="368" width="18" height="32" rx="3" fill="var(--accent)" />
@@ -292,99 +300,199 @@
 
         {#if phone}
           <rect x="12" y="64" width="276" height="110" rx="12" fill="var(--bg)" stroke="var(--gen)" />
-          <text x="24" y="84" class="detail">{t('tidied:', '整理好了：')}</text>
-          {#if $lang === 'zh'}
-            <text x="24" y="118" class="result">“把报告周四发给 Priya。”</text>
+          <text x="24" y="84" class="detail">{s4 >= 1 ? t('tidied:', '整理好了：') : t('tidying…', '正在整理…')}</text>
+          {#if s4 === 0}
+            <text data-s4-answer-text="writing" x="24" y="118" class="detail" fill="var(--muted)">{t('writing the answer…', '正在写回答…')}</text>
+          {:else if $lang === 'zh'}
+            <text data-s4-answer-text="complete" x="24" y="118" class="result">“把报告周四发给 Priya。”</text>
           {:else}
-            <text x="24" y="110" class="result">“Send the report to Priya</text>
+            <text data-s4-answer-text="complete" x="24" y="110" class="result">“Send the report to Priya</text>
             <text x="24" y="130" class="result">on Thursday.”</text>
           {/if}
           <rect x="64" y="140" width="212" height="24" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="170" y="157" text-anchor="middle" class="detail">{capsule('low')}</text>
 
-          <line x1="150" y1="174" x2="150" y2="204" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" marker-end={phase >= 1 ? 'url(#tlArrow)' : 'url(#tlArrowMuted)'} />
-          {#if phase >= 1}<text x="162" y="194" class="detail" fill="var(--accent)">{t(`paste ${VOXT_THINK_PASTES} ×`, `插入 ${VOXT_THINK_PASTES} 次`)}</text>{/if}
+          <line x1="150" y1="174" x2="150" y2="204" stroke={s4 >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" marker-end={s4 >= 1 ? 'url(#tlArrow)' : 'url(#tlArrowMuted)'} />
+          {#if s4 >= 1}<text x="162" y="194" class="detail" fill="var(--accent)">{t(`paste ${VOXT_THINK_PASTES} ×`, `插入 ${VOXT_THINK_PASTES} 次`)}</text>{/if}
 
-          <rect x="12" y="212" width="276" height="70" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+          <rect x="12" y="212" width="276" height="70" rx="9" fill="var(--bg)" stroke={s4 >= 1 ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="236" class="label">{t('THE APP AT THE CURSOR', '光标处的 app')}</text>
-          <text x="24" y="260" class="detail">{t('one result, inserted once', '一份结果，插入一次')}</text>
+          {#if s4 === 0}
+            <text data-s4-app="waiting" x="24" y="260" class="detail" fill="var(--muted)">{t('waiting for the answer', '正在等回答')}</text>
+          {:else if $lang === 'zh'}
+            <text data-s4-app="pasted" x="24" y="258" class="detail">{t('the same answer, inserted once', '同一份回答，插入一次')}</text>
+          {:else}
+            <text data-s4-app="pasted" x="24" y="254" class="detail">{t('the same answer,', '同一份回答，')}</text>
+            <text x="24" y="270" class="detail">{t('inserted once', '插入一次')}</text>
+          {/if}
 
-          <rect x="12" y="300" width="276" height="80" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <rect x="12" y="300" width="276" height="80" rx="9" fill="var(--bg)" stroke={s4 >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={s4 >= 2 ? '' : '4 3'} />
           <text x="24" y="324" class="label">{t('HISTORY', '历史')}</text>
-          <text x="24" y="348" class="detail">{`${VOXT_THINK_HISTORY} ${t('record · done', '条 · 成功')}`}</text>
-          <text x="24" y="368" class="detail" fill="var(--muted)">{t('holds this answer', '记的是这版回答')}</text>
+          {#if s4 >= 2}
+            <text data-s4-history="done" x="24" y="348" class="detail">{`${VOXT_THINK_HISTORY} ${t('record · done', '条 · 成功')}`}</text>
+            <text x="24" y="368" class="detail" fill="var(--muted)">{t('holds this answer', '记的是这版回答')}</text>
+          {:else}
+            <text data-s4-history="none" x="24" y="348" class="detail" fill="var(--muted)">{t('no record yet', '还没有记录')}</text>
+          {/if}
 
           <rect x="12" y="398" width="276" height="80" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x="24" y="422" class="label">{t('LANGUAGE MODELS · THINKING', '语言模型 · 思考')}</text>
           <text x="24" y="446" class="detail">{settingName()}{t(' (default)', '（默认）')}</text>
-          <text x="24" y="466" class="detail" fill="var(--muted)">{t('unchanged', '没变')}</text>
+          {#if s4 >= 2}
+            <text x="24" y="466" class="detail" fill="var(--muted)">{t('unchanged', '没变')}</text>
+          {:else}
+            <text x="24" y="466" class="detail" fill="var(--muted)">{t('used by the next request too', '下一次请求也用它')}</text>
+          {/if}
 
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('the chosen level is not saved back', '为这一次选的档不写回设置')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('the app keeps only the second answer', 'app 只收到第二次的回答')}</text>
         {:else}
           <rect x="90" y="88" width="540" height="82" rx="14" fill="var(--bg)" stroke="var(--gen)" />
           <rect x="106" y="112" width="18" height="30" rx="3" fill="var(--accent)" />
-          <text x="138" y="120" class="detail">{t('tidied:', '整理好了：')}</text>
-          <text x="138" y="148" class="result">{t('“Send the report to Priya on Thursday.”', '“把报告周四发给 Priya。”')}</text>
+          <text x="138" y="120" class="detail">{s4 >= 1 ? t('tidied:', '整理好了：') : t('tidying…', '正在整理…')}</text>
+          {#if s4 === 0}
+            <text data-s4-answer-text="writing" x="138" y="148" class="detail" fill="var(--muted)">{t('writing the answer…', '正在写回答…')}</text>
+          {:else}
+            <text data-s4-answer-text="complete" x="138" y="148" class="result">{t('“Send the report to Priya on Thursday.”', '“把报告周四发给 Priya。”')}</text>
+          {/if}
           <rect x="392" y="96" width="222" height="28" rx="14" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="503" y="115" text-anchor="middle" class="detail">{capsule('low')}</text>
 
-          <line x1="500" y1="170" x2="500" y2="214" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" marker-end={phase >= 1 ? 'url(#tlArrow)' : 'url(#tlArrowMuted)'} />
-          {#if phase >= 1}<text x="512" y="198" class="detail" fill="var(--accent)">{t(`paste ${VOXT_THINK_PASTES} ×`, `插入 ${VOXT_THINK_PASTES} 次`)}</text>{/if}
+          <line x1="500" y1="170" x2="500" y2="214" stroke={s4 >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" marker-end={s4 >= 1 ? 'url(#tlArrow)' : 'url(#tlArrowMuted)'} />
+          {#if s4 >= 1}<text x="512" y="198" class="detail" fill="var(--accent)">{t(`paste ${VOXT_THINK_PASTES} ×`, `插入 ${VOXT_THINK_PASTES} 次`)}</text>{/if}
 
-          <rect x="400" y="222" width="230" height="86" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+          <rect x="400" y="222" width="230" height="86" rx="9" fill="var(--bg)" stroke={s4 >= 1 ? 'var(--accent)' : 'var(--line)'} />
           <text x="416" y="246" class="label">{t('THE APP AT THE CURSOR', '光标处的 app')}</text>
-          <text x="416" y="272" class="detail">{t('one result, inserted once', '一份结果，插入一次')}</text>
-          <text x="416" y="294" class="detail" fill="var(--muted)">{t('the stopped answer never arrives', '停下的回答不会到这里')}</text>
+          {#if s4 === 0}
+            <text data-s4-app="waiting" x="416" y="272" class="detail" fill="var(--muted)">{t('waiting for the answer', '正在等回答')}</text>
+          {:else}
+            <text data-s4-app="pasted" x="416" y="270" class="detail">{t('“Send the report to Priya”,', '“把报告周四发给 Priya”，')}</text>
+            <text x="416" y="290" class="detail">{t('inserted once', '插入一次')}</text>
+          {/if}
 
-          <rect x="60" y="222" width="300" height="86" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <rect x="60" y="222" width="300" height="86" rx="9" fill="var(--bg)" stroke={s4 >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={s4 >= 2 ? '' : '4 3'} />
           <text x="76" y="246" class="label">{t('HISTORY', '历史')}</text>
-          <text x="76" y="272" class="detail">{`${VOXT_THINK_HISTORY} ${t('record · done', '条 · 成功')}`}</text>
-          <text x="76" y="294" class="detail" fill="var(--muted)">{t('holds this answer', '记的是这版回答')}</text>
+          {#if s4 >= 2}
+            <text data-s4-history="done" x="76" y="272" class="detail">{`${VOXT_THINK_HISTORY} ${t('record · done', '条 · 成功')}`}</text>
+            <text x="76" y="294" class="detail" fill="var(--muted)">{t('holds this answer', '记的是这版回答')}</text>
+          {:else}
+            <text data-s4-history="none" x="76" y="272" class="detail" fill="var(--muted)">{t('no record yet', '还没有记录')}</text>
+          {/if}
 
           <rect x="60" y="330" width="300" height="80" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x="76" y="354" class="label">{t('LANGUAGE MODELS · THINKING', '语言模型 · 思考')}</text>
           <text x="76" y="380" class="formula">{settingName()}{t(' (default)', '（默认）')}</text>
-          <text x="344" y="380" text-anchor="end" class="detail" fill="var(--muted)">{t('unchanged', '没变')}</text>
+          {#if s4 >= 2}
+            <text x="344" y="380" text-anchor="end" class="detail" fill="var(--muted)">{t('unchanged', '没变')}</text>
+          {:else}
+            <text x="344" y="380" text-anchor="end" class="detail" fill="var(--muted)">{t('next request too', '下次仍用它')}</text>
+          {/if}
 
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('a level chosen for one request is not saved back to the service', '为一次请求选的档，不写回服务设置')}</text>
         {/if}
       {:else}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('WHERE THE BUTTON APPEARS', '按钮在哪些时候出现')}</text>
-        <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('four cases, one control', '四种情况，同一个控件')}</text>
+        <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('one menu, one request, one pill', '一个菜单、一张请求、一块浮窗')}</text>
 
         {#if phone}
-          {#each [
-            [t('Tidying or writing, on a service with levels', '整理或写回答，服务有强度'), t('capsule shown', '显示胶囊')],
-            [t('Escape while the menu is open', '菜单开着时按取消键'), t('closes the menu first', '先关菜单')],
-            [t('Pick the level already in force', '选当前正在用的那一档'), t('nothing changes', '什么都不改')],
-            [t('Service offers no levels', '服务没有强度'), t('no capsule', '没有胶囊')],
-          ] as row, i}
-            {@const y = 68 + i * 104}
-            {#if phase >= i}
-              <rect in:fade={{ duration: 250 }} x="12" y={y} width="276" height="88" rx="9" fill={i === 0 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={i === 0 ? 'var(--gen)' : 'var(--line)'} />
-              <text x="24" y={y + 24} class="label">{`${i + 1} · ${row[0]}`}</text>
-              <text x="24" y={y + 56} class={i === 0 ? 'detail amber' : 'detail'}>{row[1]}</text>
-            {/if}
-          {/each}
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('answer cards have their own thinking button', '答案卡上另有一颗思考强度按钮')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Ch. 19 Step 1', '第 19 章第 1 步')}</text>
+          <rect x="12" y="64" width="276" height="92" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="24" y="88" class="label">{s5 === 4 ? t('THE REQUEST · LOCAL MODEL', '请求 · 本机模型') : t('THE REQUEST · MEDIUM', '请求 · 中')}</text>
+          <rect x="24" y="102" width="252" height="10" rx="5" fill="var(--accent-soft)" />
+          <rect data-request-bar="40" x="24" y="102" width="110" height="10" rx="5" fill="var(--accent)" />
+          <text x="24" y="138" class="detail" fill={s5 === 1 || s5 === 3 ? 'var(--gen)' : 'var(--muted)'}>{s5 === 3
+            ? t('0 new requests · same level', '0 次新请求 · 还是这一档')
+            : s5 === 4
+              ? t('running · no level to change', '在跑 · 没有档可换')
+              : s5 === 1
+                ? t('still running · unchanged', '还在跑 · 没有变')
+                : t('running · same request', '在跑 · 同一张请求')}</text>
+
+          {#if s5 === 0 || s5 === 2}
+            <rect data-tl-menu="open" x="36" y="166" width="228" height="184" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+            <text x="50" y="190" class="label">{t('THINKING LEVEL', '思考强度')}</text>
+            {#each Array.from({ length: VOXT_THINK_DEMO_MENU_ROWS }, (_, n) => n) as i}
+              {@const y = 200 + i * 34}
+              {@const label = i === 0 ? t(`${settingName()} (default)`, `${settingName()}（默认）`) : t(LEVELS[i - 1].en, LEVELS[i - 1].zh)}
+              <rect x="48" y={y} width="204" height="28" rx="6" fill="var(--bg)" stroke={s5 === 2 && i === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={s5 === 2 && i === 0 ? 2 : 1} />
+              <text x="60" y={y + 19} class={i === 0 ? 'detail strong' : 'detail'}>{label}</text>
+              {#if i === 0}<text x="240" y={y + 19} text-anchor="end" class="detail accent">{s5 === 2 ? t('current', '当前') : '✓'}</text>{/if}
+            {/each}
+          {/if}
+
+          <text data-tl-note={s5} x={W / 2} y="374" text-anchor="middle" class="detail" fill={s5 === 1 || s5 === 3 ? 'var(--gen)' : 'var(--muted)'}>{s5 === 0
+            ? t('the menu is open', '菜单开着')
+            : s5 === 1
+              ? t('Esc closes the menu · request goes on', 'Esc 关菜单 · 请求继续')
+              : s5 === 2
+                ? t('open again · current level selected', '再次打开 · 选中当前档')
+                : s5 === 3
+                  ? t('picked Medium · nothing restarted', '选了中 · 没有重问')
+                  : t('local model · no levels', '本机模型 · 没有档')}</text>
+
+          <rect x="12" y="400" width="276" height="64" rx="12" fill="var(--bg)" stroke="var(--fg)" />
+          <rect x="24" y="416" width="18" height="30" rx="3" fill="var(--accent)" />
+          <text x="52" y="430" class="detail">{s5 === 4 ? t('local model · no levels', '本机模型 · 没有档') : t('tidying your words…', '正在整理你的文字…')}</text>
+          {#if s5 < 4}
+            <rect data-capsule="medium" x="64" y="434" width="212" height="24" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="170" y="451" text-anchor="middle" class="detail">{capsule('setting')}</text>
+          {:else}
+            <text x="170" y="452" text-anchor="middle" class="detail" fill="var(--muted)">{t('no capsule', '没有胶囊')}</text>
+          {/if}
+
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Esc = the cancel shortcut', 'Esc = 取消快捷键')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('answer cards have their own thinking button', '答案卡上另有一颗思考强度按钮')}</text>
         {:else}
-          {#each [
-            [t('Tidying a dictation, or writing a translation or rewrite, on a service with levels', '在支持强度的服务上整理听写，或在写翻译、改写'), t('the pill shows the level capsule', '浮窗显示强度胶囊')],
-            [t('Escape while the menu is open', '菜单开着时按取消键'), t('the menu closes first; the next press does the usual job', '先关菜单；再按才是原来的动作')],
-            [t('Pick the level already in force', '选当前正在用的那一档'), t('the menu closes, nothing is re-asked', '菜单关上，不重问')],
-            [t('A service with no levels, or a local model', '服务没有强度，或本机模型'), t('no capsule at all', '根本没有胶囊')],
-          ] as row, i}
-            {@const y = 82 + i * 78}
-            {#if phase >= i}
-              <rect in:fade={{ duration: 250 }} x="60" y={y} width="600" height="66" rx="9" fill={i === 0 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={i === 0 ? 'var(--gen)' : 'var(--line)'} />
-              <text x="78" y={y + 26} class="label">{`${i + 1} · ${row[0]}`}</text>
-              <text x="78" y={y + 50} class={i === 0 ? 'detail amber' : 'detail'}>{row[1]}</text>
-            {/if}
-          {/each}
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('rewrite and translate answer cards have their own thinking button', '改写、翻译的答案卡上另有一颗思考强度按钮')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Ch. 19 Step 1 · this capsule lives on the pill', '第 19 章第 1 步 · 这颗胶囊在浮窗上')}</text>
+          <rect x="60" y="80" width="260" height="110" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="76" y="104" class="label">{s5 === 4 ? t('THE REQUEST · LOCAL MODEL', '请求 · 本机模型') : t('THE REQUEST · MEDIUM', '请求 · 中')}</text>
+          <rect x="76" y="118" width="228" height="12" rx="6" fill="var(--accent-soft)" />
+          <rect data-request-bar="40" x="76" y="118" width="100" height="12" rx="6" fill="var(--accent)" />
+          <text x="76" y="152" class="detail" fill={s5 === 1 || s5 === 3 ? 'var(--gen)' : 'var(--muted)'}>{s5 === 3
+            ? t('0 new requests · same level', '0 次新请求 · 还是这一档')
+            : s5 === 4
+              ? t('running · no level to change', '在跑 · 没有档可换')
+              : s5 === 1
+                ? t('still running · unchanged', '还在跑 · 没有变')
+                : t('running · same request', '在跑 · 同一张请求')}</text>
+          <text x="76" y="174" class="detail" fill="var(--muted)">{t('the bar does not move', '进度条不动')}</text>
+
+          {#if s5 === 0 || s5 === 2}
+            <rect data-tl-menu="open" x="340" y="100" width="250" height="176" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+            <text x="356" y="124" class="label">{t('THINKING LEVEL', '思考强度')}</text>
+            {#each Array.from({ length: VOXT_THINK_DEMO_MENU_ROWS }, (_, n) => n) as i}
+              {@const y = 134 + i * 32}
+              {@const label = i === 0 ? t(`${settingName()} (default)`, `${settingName()}（默认）`) : t(LEVELS[i - 1].en, LEVELS[i - 1].zh)}
+              <rect x="352" y={y} width="226" height="28" rx="6" fill="var(--bg)" stroke={s5 === 2 && i === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={s5 === 2 && i === 0 ? 2 : 1} />
+              <text x="364" y={y + 19} class={i === 0 ? 'detail strong' : 'detail'}>{label}</text>
+              {#if i === 0}<text x="566" y={y + 19} text-anchor="end" class="detail accent">{s5 === 2 ? t('current', '当前') : '✓'}</text>{/if}
+            {/each}
+          {/if}
+
+          {#if s5 === 1}
+            <rect x="340" y="292" width="48" height="26" rx="6" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="364" y="310" text-anchor="middle" class="detail">{t('Esc', 'Esc')}</text>
+          {/if}
+          <text data-tl-note={s5} x="400" y="310" class="detail" fill={s5 === 1 || s5 === 3 ? 'var(--gen)' : 'var(--muted)'}>{s5 === 0
+            ? t('the menu is open', '菜单开着')
+            : s5 === 1
+              ? t('closes the menu · the request goes on', '关掉菜单 · 请求继续')
+              : s5 === 2
+                ? t('opened again · the current level is selected', '再次打开 · 选中当前档')
+                : s5 === 3
+                  ? t('picked Medium · 0 new requests', '选了中 · 0 次新请求')
+                  : t('a local model · no levels', '本机模型 · 没有档')}</text>
+
+          <rect x="150" y="400" width="420" height="64" rx="14" fill="var(--bg)" stroke="var(--fg)" />
+          <rect x="166" y="416" width="18" height="32" rx="3" fill="var(--accent)" />
+          <text x="198" y="432" class="detail">{s5 === 4 ? t('local model · no levels', '本机模型 · 没有档') : t('tidying your words…', '正在整理你的文字…')}</text>
+          {#if s5 < 4}
+            <rect data-capsule="medium" x="392" y="416" width="162" height="30" rx="15" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="473" y="436" text-anchor="middle" class="detail">{capsule('setting')}</text>
+          {:else}
+            <text x="473" y="436" text-anchor="middle" class="detail" fill="var(--muted)">{t('no capsule', '没有胶囊')}</text>
+          {/if}
+
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Esc = the cancel shortcut', 'Esc = 取消快捷键')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('answer cards have their own thinking button', '答案卡上另有一颗思考强度按钮')}</text>
         {/if}
       {/if}
 
