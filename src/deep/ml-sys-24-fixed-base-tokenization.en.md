@@ -281,6 +281,7 @@ Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `verl/wor
 - `True` renders the current messages with the model's inference template. In this constructed reasoning-aware case, it drops `R0 R1`, leaving six response IDs. This can match the production-inference template and history.
 - The next generation produces `B0 B1` afterward. Appending those two IDs gives training ten response IDs. Neither template choice rewrites that joined training record.
 - These counts cover response IDs only. They exclude the original user prompt and generation-prompt IDs, so they are not raw lengths returned by `get_generation_prompt_ids`.
+- The final phase recaps the fixed base, loss mask and warning-only check. A separate next-chapter batch names `A B C D` as the four-result target and `E F` as still running, then asks what stops them and where their cancelled work goes. On phones, this handoff replaces the option detail in the final phase; the bottom line still shows `False 8` and `True 6`, and the training record keeps ten IDs.
 
 ### Formula and symbols
 
@@ -316,6 +317,6 @@ The default statement names `ppo_trainer.yaml` deliberately. At the same commit,
 
 ### End
 
-Fixed-base deltas reconstruct role-labelled training IDs, finalization checks them against full tokenization, and the named config keeps full reasoning for rollout and training. Chapter 25 starts a new part with an over-sampling experiment: it keeps four results and follows the cancelled requests into padding and the reward denominator.
+Fixed-base deltas reconstruct role-labelled training IDs, finalization checks them against full tokenization, and the named config keeps full reasoning for rollout and training. The closing question belongs to a separate six-request batch: when only four results are needed, what stops the other two requests, and where does their cancelled work go? Chapter 25 Step 1 answers with the same `A` through `F` requests on one time scale, then follows cancellation into padding and the reward denominator.
 
-Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `verl/workers/rollout/schemas.py:143-163`; `verl/workers/rollout/sglang_rollout/sglang_rollout.py:738-811`; `verl/trainer/config/ppo_trainer.yaml:449-452` and `ppo_megatron_trainer.yaml:181-190`; `docs/sglang_multiturn/multiturn.rst:188-209`.
+Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `verl/workers/rollout/schemas.py:143-163`; `verl/workers/rollout/sglang_rollout/sglang_rollout.py:738-811`; `verl/trainer/config/ppo_trainer.yaml:449-452` and `ppo_megatron_trainer.yaml:181-190`; `docs/sglang_multiturn/multiturn.rst:188-209`; `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1127-1213`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/release_log/over_sample.md:89-91,114-140,201-238`.

@@ -281,6 +281,7 @@ $$same=\mathrm{false}\Longrightarrow \operatorname{logger.warning}(\text{tokeniz
 - `True` 使用模型的 inference 模板渲染当前消息。在这个构造的 reasoning 情形中，它删去 `R0 R1`，留下 6 个 response ID。这样可以匹配生产 inference 的模板和历史。
 - 下一轮生成随后才产生 `B0 B1`。这两个 ID 加入后，训练记录有 10 个 response ID。两种模板选择都不会改写这份拼接训练记录。
 - 这些数字只数 response ID，不含原来的 user prompt 和 generation-prompt ID，因此不是 `get_generation_prompt_ids` 返回列表的原始长度。
+- 末相回收固定基础、loss mask 和只报警的检查。另一个下一章批次把 `A B C D` 标成 4 份结果的目标，`E F` 仍在运行，再问怎样停下它们、取消的工作去哪了。手机上，末相用这个交棒替换选项细节；底行仍显示 `False 8`、`True 6`，训练记录仍保留 10 个 ID。
 
 ### 公式与符号
 
@@ -316,6 +317,6 @@ rollout 循环在 `sglang_rollout.py:738-766` 加入 tool 返回，然后调用 
 
 ### 收尾
 
-固定基础增量还原带角色的训练 ID，收尾检查将它们与完整分词对照，具名配置默认让 rollout 与训练保留完整 reasoning。第 25 章开启新部分，讲一次超额采样实验：保留 4 份结果，并跟着取消的请求看 padding 和奖励分母。
+固定基础增量还原带角色的训练 ID，收尾检查将它们与完整分词对照，具名配置默认让 rollout 与训练保留完整 reasoning。收尾问题属于另一个 6 请求批次：只要 4 份结果时，怎样停下另外两个请求，取消的工作去哪了？第 25 章第 1 步用同一组 `A` 到 `F` 请求和同一时间尺回答，再跟随取消进入 padding 和奖励分母。
 
-来源：`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `verl/workers/rollout/schemas.py:143-163`；`verl/workers/rollout/sglang_rollout/sglang_rollout.py:738-811`；`verl/trainer/config/ppo_trainer.yaml:449-452` 和 `ppo_megatron_trainer.yaml:181-190`；`docs/sglang_multiturn/multiturn.rst:188-209`。
+来源：`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `verl/workers/rollout/schemas.py:143-163`；`verl/workers/rollout/sglang_rollout/sglang_rollout.py:738-811`；`verl/trainer/config/ppo_trainer.yaml:449-452` 和 `ppo_megatron_trainer.yaml:181-190`；`docs/sglang_multiturn/multiturn.rst:188-209`；`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1127-1213`；`Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/release_log/over_sample.md:89-91,114-140,201-238`。

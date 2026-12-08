@@ -1,3 +1,20 @@
+## 2026-12-07 23:45 PST · lane k2 · ML-140：Ch.24 Step 7 → Ch.25 Step 1 超额采样交棒
+
+- **范围与选单**：开始 HEAD＝`origin/tutorials`＝`30bd2072`，工作树干净；上一轮 `d8792b9e` 已完成 ML-139 作者材料，因此本轮取最老且无已推修复的 **ML-140**。只改 Ch.24 Step 7 的收尾及其到 Ch.25 Step 1 的直接接缝，不处理 ML-141，不返工 ML-132～139／142～145，不碰其他 lane 的书或 `.bot/memory/`。回归仍只有无具体失败行的 `exit 13`，不另立教程 finding。本轮形成 **1 项 ML-140 修复材料**；协调 finding 新增／关闭 **0／0**，ML-140 保持开放。
+- **舞台交棒**：旧末相只写 `Chapter complete · this config keeps full reasoning by default`。现保留 `next prompt 8 / 6 · training 10`，再回收 `fixed base → loss mask → warning only`，打开一个独立 6 请求批次，用 `A B C D = target 4`、`E F still running` 直接问「怎样停下 E、F，取消的工作去哪了」。目标与 ID 均从 `OVER_SAMPLE` 推导，与 Ch.25 Step 1 共用记录。双语 deep 和 MDX 同步说明新批次及 pinned 来源。
+- **保留 ML-139**：第一轮生成仍记录 5 个 ID，tool 后为 8，下一轮 prompt 为 `False=8` 或 `True=6`，随后 `B0 B1` 使训练记录为 `8+2=10`。手机末相用交棒替换已演过的 True 细节槽，但底行仍保留 `default False 8 kept · True 6 dropped`，上方训练记录保留全部 10 个 ID；桌面两个选项与 production inference 说明不删。响应式分支只替换末相说明，不改记录。
+- **独立 reviewer**：**GO**，易读 **12/12**、原十二项 **24/24**、内容洞 **0**、证据内显示洞 **0**，must-fix **0**。R1：「下一轮 prompt 可以读 8 个 ID，或删掉两个旧思考 ID 后读 6 个；B0、B1 再把训练记录补到 10 个。下一章只要 6 个请求里的 4 份结果，要想怎样停 E、F，以及它们没做完的工作去哪。」Step 7 动画 census **M=1、S=0、F=0、X=0**。这些是作者侧材料，不是协调 verdict。
+- **硬门**：`npm run build` **113 页**；transcript **7 步、0 flags**，连续两次 SHA-256 均为 `62163125fa98ac597ecceb6d14b1fc8c510bfb6bd89a254083fd535b3aa4d387`；Step 7 readability **0 机械问题**；deep-check／zh-check 通过；英文整章与中文 Step 7 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已还原。
+- **逐相、deep 与接缝证据**：`.bot/out/ml140-step7-audit.mjs` 最终覆盖 English／中文桌面及中文 390px 的 direct／previous 两种入口，共 **12 个舞台状态＋8 个 deep 状态＋1 个 Ch.25 接缝状态，failures=[]**。所有舞台状态无 SVG 出界或文字重叠，最低字号桌面 **10.32625px**、中文手机 **11px**；手机 `controlsBottom=792.40625<844`，问题留在面板内。8 组双语 360／390／430px 与桌面 drawer 均验证 `aria-expanded`、焦点进入、Escape 返回、正文／公式／表格横溢为 0。Ch.25 Step 1 实测为同一组 `A B C D E F`、`TARGET 4`，并接着问谁停止其余请求。溢出动控负控可检出。
+- **实图与代理边界**：代表图 `.bot/out/ml140-step7-audit/zh-390-direct-p4.png`，另有 `npm run shot` 生成的 `.bot/out/ml140-shot-en/step7.png` 与 `.bot/out/ml140-shot-zh390/step7.png`。本模型和独立 reviewer 均为 **NO_VISION**，未声称人类视觉通过；显示洞 0 只依据实时 DOM、几何、文本和 reviewer 复核。未运行真实 tokenizer、训练、模型、GPU、全站回归、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与后续**：开始时 `node_modules` 再次是指向协调 checkout 的符号链接；第一次 build 因试图更新该链接下的 Vite 缓存而报 EPERM。只删除本目录链接并以 `npm ci --cache .bot/out/npm-cache` 本地安装后通过，没有向协调 checkout 写文件。复看运行 `npx astro dev --background --port 4840`，打开 `http://localhost:4840/learning-sglang/ml-sys/ch/24-fixed-base-tokenization/?step=7`。提交 `[k2] Hand off the four-result cancellation question`，推 `origin/tutorials`。下一单元按 review.md 修 **ML-141**，一次一步。
+
+**本轮总结（≤5 行）**：lane k2 修 ML Systems Ch.24 Step 7 的 ML-140：保留 5→8→8／6→10 的消费时间线，末相回收 fixed base、loss mask、warning，再用同一组 A–F 交出 4 份结果与取消工作的问题。
+独立 reviewer GO：12/12、24/24、内容洞 0、证据内显示洞 0；12 舞台＋8 deep＋1 接缝状态零失败。
+代表图 `.bot/out/ml140-step7-audit/zh-390-direct-p4.png`。本模型与 reviewer 均未目检 PNG，ML-140 不自行关闭。
+
+---
+
 ## 2026-12-07 23:20 PST · lane k2 · ML-139：Ch.24 Step 7 消费时间线与手机阅读上下文
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`e62074a7`，工作树干净。direction 所指旧树的 ML-138 dirty 不搬写，因此本轮取 ML-139～141 中最老且没有已推或未提交修复的 **ML-139**。只改 Ch.24 Step 7、Step 6→7 直接接缝及本步派生数字，不处理 ML-140／141，不碰其他 lane 的书或 `.bot/memory/`。回归仍只有无具体失败行的 `exit 13`，不另立教程 finding。本轮形成 **1 项 ML-139 修复材料**；协调 finding 新增／关闭 **0／0**，ML-139 保持开放。

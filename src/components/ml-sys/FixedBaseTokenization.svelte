@@ -10,6 +10,10 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const T = N.AGENT_TOKENIZATION;
+  const O = N.OVER_SAMPLE;
+  const nextTargetIds = O.requestIds.slice(0, O.target).join(' ');
+  const nextRunningIds = O.requestIds.slice(O.target).join(' ');
+  const nextRunningQuestion = O.requestIds.slice(O.target).join(' and ');
   const steps = [{
     caption: `Assistant and tool messages add ${T.totalTokens} response tokens. Only the ${T.assistantTokens} assistant tokens enter loss; tool tokens stay as context.`,
     captionZh: `assistant 和 tool 新增 ${T.totalTokens} 个 response token。只有 ${T.assistantTokens} 个 assistant token 参与 loss，tool token 只作上下文。`,
@@ -377,9 +381,15 @@
           </g>
           <g data-option-panel="true" opacity={phase >= 3 ? 1 : 0} class="reveal">
             <rect data-prompt-panel="true" x="20" y="146" width="260" height="64" rx="9" fill="var(--panel)" stroke="var(--line)" />
-            <text x="30" y="164" class="small strong">TRUE · {t('inference render', 'inference 渲染')}</text>
-            <text data-next-prompt="true" x="30" y="186" class="result">{T.nextPromptTokens} − {T.reasoning.length} = {T.nextPromptWithoutOldReasoningTokens} · R0 R1 {t('dropped', '删除')}</text>
-            <text data-production-inference="true" x="30" y="206" class="tiny">{t('can match production inference history', '可匹配生产 inference 的历史')}</text>
+            {#if phase >= 4}
+              <text data-chapter-recap="true" x="30" y="164" class="tiny">{t('fixed base → loss mask → warning only', '固定基础 → loss mask → 只报警')}</text>
+              <text data-next-batch="true" x="30" y="186" class="tiny strong">{t(`Next: ${nextTargetIds} = target ${O.target} · ${nextRunningIds} running`, `下一章：${nextTargetIds} = 目标 ${O.target} 份 · ${nextRunningIds} 运行中`)}</text>
+              <text data-next-question="true" x="30" y="206" class="tiny">{t(`What stops ${nextRunningIds}? Where does their work go?`, `怎样停下 ${nextRunningIds}？取消的工作去哪了？`)}</text>
+            {:else}
+              <text x="30" y="164" class="small strong">TRUE · {t('inference render', 'inference 渲染')}</text>
+              <text data-next-prompt="true" x="30" y="186" class="result">{T.nextPromptTokens} − {T.reasoning.length} = {T.nextPromptWithoutOldReasoningTokens} · R0 R1 {t('dropped', '删除')}</text>
+              <text data-production-inference="true" x="30" y="206" class="tiny">{t('can match production inference history', '可匹配生产 inference 的历史')}</text>
+            {/if}
           </g>
           <g opacity={phase >= 4 ? 1 : 0} class="reveal">
             <text x={W / 2} y="226" text-anchor="middle" class="result">{t(`default False ${T.nextPromptTokens} kept · True ${T.nextPromptWithoutOldReasoningTokens} dropped`, `默认 False ${T.nextPromptTokens} 保留 · True ${T.nextPromptWithoutOldReasoningTokens} 删除`)}</text>
@@ -438,7 +448,9 @@
             <text x={W / 2} y="636" text-anchor="middle" class="small strong">{t('Chapter complete · full reasoning by default', '本章收尾 · 默认保留完整 reasoning')}</text>
           {:else}
             <text x={W / 2} y="590" text-anchor="middle" class="result">{t(`next prompt ${T.nextPromptTokens} / ${T.nextPromptWithoutOldReasoningTokens} · training ${T.totalTokens} under either option`, `下一轮 prompt ${T.nextPromptTokens} / ${T.nextPromptWithoutOldReasoningTokens} · 两种选项训练都为 ${T.totalTokens}`)}</text>
-            <text x={W / 2} y="632" text-anchor="middle" class="small strong">{t('Chapter complete · this config keeps full reasoning by default', '本章收尾 · 这份配置默认保留完整 reasoning')}</text>
+            <text data-chapter-recap="true" x={W / 2} y="616" text-anchor="middle" class="small">{t('fixed base → loss mask → warning only', '固定基础 → loss mask → 只报警')}</text>
+            <text data-next-batch="true" x={W / 2} y="642" text-anchor="middle" class="small strong">{t(`Next chapter · new batch: ${nextTargetIds} = target ${O.target} · ${nextRunningIds} still running`, `下一章 · 新批次：${nextTargetIds} = 目标 ${O.target} 份 · ${nextRunningIds} 仍在运行`)}</text>
+            <text data-next-question="true" x={W / 2} y="668" text-anchor="middle" class="small strong">{t(`What stops ${nextRunningQuestion}, and where does their cancelled work go?`, `怎样停下 ${nextRunningIds}？取消的工作去哪了？`)}</text>
           {/if}
         </g>
         {/if}
