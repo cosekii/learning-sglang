@@ -138,12 +138,15 @@ Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `docs/sgl
 
 ## Step 4 · When the old prefix moves
 
-**One sentence.** A reasoning-aware template can delete an older assistant message's reasoning when a new user message arrives, so the current text no longer starts with the old text plus a suffix.
+**One sentence.** In a new constructed QwQ-32B example, a later user message makes the template delete old reasoning while keeping the old answer, so suffix extraction breaks.
 
 ### On the stage
 
-- In `prev`, the assistant is last. The formatted sequence contains `R0 R1` inside `<think>` and the answer IDs `A0 A1 A2`.
-- In `curr`, a new user message `U2` follows that assistant. `A0 A1 A2` remains, but `R0 R1` has disappeared.
+- This is a new constructed example, separate from Step 3's tool-delta strings. `U` is the old user and `U2` is the new user.
+- This example locally defines `R0 R1` as the old assistant's reasoning IDs and `A0 A1 A2` as its answer IDs. `A` does not keep Step 1's calculator-call meaning.
+- `→` means "next message". The arrow is schematic order notation, not template text or Step 2's `|` call boundary.
+- In `prev`, the old assistant is last. The formatted sequence contains `R0 R1` inside `<think>` and the answer IDs `A0 A1 A2`.
+- In `curr`, `U2` follows that assistant. `A0 A1 A2` remains, but `R0 R1` has disappeared.
 - The dashed `R0 R1` box marks deleted content; it is not another token appended to the sequence.
 - Therefore `curr ≠ prev + new suffix`. A slice measured from the old prefix cannot isolate only the new message.
 
@@ -162,7 +165,7 @@ $$C_i\neq C_{i-1}\mathbin{+\!\!\!+}\Delta_i\quad\text{when the template rewrites
 
 The old assistant has two reasoning IDs and three answer IDs in this schematic. The first render shows all five. The second keeps only `A0 A1 A2`, so two old IDs vanish before the new user content is even considered.
 
-This is a content-change example, not a claim that all models or all chat templates delete reasoning. The named case is QwQ-32B; the source also describes a related Qwen3 variant.
+This is a content-change example, not a claim that all models or all chat templates delete reasoning. The named case is QwQ-32B; the source also describes a related Qwen3 variant. The source supports the delete-and-keep behavior. `U`, `U2`, the symbolic IDs and arrows are chapter notation, not tokenizer output or exact template text.
 
 ### Not expanded in this deep dive
 

@@ -35,8 +35,8 @@
     mobileFoot: 'First delta idea · schematic strings.', mobileFootZh: '最初思路 · 示意字符串。',
     phaseCount: 5, desktopH: 670, phoneH: 510,
   }, {
-    caption: 'Some templates drop old reasoning after a new message. The prefix changes, so suffix extraction breaks.',
-    captionZh: '有些模板会在新消息到来后删掉旧 reasoning。前缀变了，后缀切分就失效。',
+    caption: 'A new QwQ-32B example adds user U2. Old reasoning disappears, the old answer stays, and suffix extraction breaks.',
+    captionZh: '新的 QwQ-32B 构造例加入 user U2。旧 reasoning 被删掉，旧回答保留，后缀切分失效。',
     title: 'When the old prefix moves', titleZh: '旧前缀发生变化',
     mobileTitle: 'The old prefix changes', mobileTitleZh: '旧前缀变了',
     foot: 'QwQ-32B documented rendering · reasoning means the model\'s scratch work.', footZh: 'QwQ-32B 的来源渲染例 · reasoning 是模型的草稿。',
@@ -222,23 +222,24 @@
         </g>
       {/if}
       {#if step === 3}
-        <text x={phone ? 18 : 30} y="60" class="label">{phone ? t('One old assistant, two positions.', '同一条旧 assistant，两个位置。') : t('The same old assistant message is rendered in two positions.', '同一条旧 assistant 消息处在两个不同位置。')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 50 : 56} class="label">{t('New constructed QwQ-32B example', '新的 QwQ-32B 构造例')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 70 : 76} class="tiny">{t('U = old user · U2 = new user', 'U = 旧 user · U2 = 新 user')}</text>
         <g opacity={phase >= 0 ? 1 : 0} class="reveal">
           <rect x={phone ? 20 : 30} y={phone ? 88 : 96} width={phone ? 260 : 315} height="226" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={phone ? 34 : 46} y={phone ? 118 : 126} class="small strong">{t('ASSISTANT IS LAST', 'assistant 在最后')}</text>
-          <text x={phone ? 34 : 46} y={phone ? 154 : 164} class="tiny">prev</text>
-          <text x={phone ? 34 : 46} y={phone ? 190 : 202} class="mono">U | {'<think> R0 R1'}</text>
+          <text x={phone ? 34 : 46} y={phone ? 118 : 126} class="small strong">{t('OLD ASSISTANT IS LAST', '旧 assistant 在最后')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 154 : 164} class="tiny">{t('prev · R = old reasoning · A = old answer', 'prev · R = 旧 reasoning · A = 旧回答')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 190 : 202} class="mono">U → {'<think> R0 R1'}</text>
           <text x={phone ? 34 : 46} y={phone ? 220 : 232} class="mono">{'</think> A0 A1 A2'}</text>
           <text x={phone ? 34 : 46} y={phone ? 274 : 284} class="tiny">{t('old reasoning is present', '旧 reasoning 还在')}</text>
         </g>
         <g opacity={phase >= 1 ? 1 : 0} class="reveal">
           <rect x={phone ? 20 : 375} y={phone ? 342 : 96} width={phone ? 260 : 315} height="226" rx="11" fill="var(--panel)" stroke="var(--line)" />
-          <text x={phone ? 34 : 391} y={phone ? 372 : 126} class="small strong">{t('AFTER A NEW USER', '新 user 到来后')}</text>
+          <text x={phone ? 34 : 391} y={phone ? 372 : 126} class="small strong">{t('AFTER NEW USER U2', '新 user U2 加入后')}</text>
           <text x={phone ? 34 : 391} y={phone ? 408 : 164} class="tiny">curr</text>
-          <text x={phone ? 34 : 391} y={phone ? 444 : 202} class="mono">U | A0 A1 A2 | U2</text>
+          <text x={phone ? 34 : 391} y={phone ? 444 : 202} class="mono">U → A0 A1 A2 → U2</text>
           <rect x={phone ? 34 : 391} y={phone ? 474 : 228} width={phone ? 190 : 190} height="42" rx="6" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="5 3" />
           <text x={phone ? 44 : 401} y={phone ? 501 : 255} class="tiny">R0 R1 · {t('removed', '被删掉')}</text>
-          <text x={phone ? 34 : 391} y={phone ? 544 : 284} class="tiny">{t('the old answer IDs stay', '旧回答 ID 保留')}</text>
+          <text x={phone ? 34 : 391} y={phone ? 544 : 284} class="tiny">A0 A1 A2 · {t('kept', '保留')}</text>
         </g>
         <g opacity={phase >= 2 ? 1 : 0} class="reveal">
           <text x={W / 2} y={phone ? 624 : 382} text-anchor="middle" class="result">curr ≠ prev + {t('new suffix', '新增后缀')}</text>
@@ -340,6 +341,9 @@
           <text x={W / 2} y={phone ? 824 : 560} text-anchor="middle" class="result">training {T.totalTokens} · rollout {T.totalTokens} / {T.withoutOldReasoningTokens}</text>
           <text x={W / 2} y={phone ? 866 : 608} text-anchor="middle" class="small strong">{t('Chapter complete · this config keeps full reasoning by default', '本章收尾 · 这份配置默认保留完整 reasoning')}</text>
         </g>
+      {/if}
+      {#if step === 3}
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('→ = next message · schematic, not template text', '→ = 下一条消息 · 示意，不是模板原文')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

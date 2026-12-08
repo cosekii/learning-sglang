@@ -138,12 +138,15 @@ $$\Delta_i=C_i[\lvert C_{i-1}\rvert:],\qquad ids_i=\operatorname{encode}(\Delta_
 
 ## 第 4 步 · 旧前缀发生变化
 
-**一句话。** reasoning 模板可能在新 user 消息到来时删掉旧 assistant 的 reasoning，使当前文本不再是旧文本加新增后缀。
+**一句话。** 新的 QwQ-32B 构造例里，后到的 user 消息让模板删掉旧 reasoning、保留旧回答，因此后缀切分失效。
 
 ### 图上是什么
 
-- 在 `prev` 中，assistant 位于最后。格式化序列包含 `<think>` 里的 `R0 R1` 和回答 ID `A0 A1 A2`。
-- 在 `curr` 中，新 user 消息 `U2` 跟在这条 assistant 后。`A0 A1 A2` 保留，但 `R0 R1` 消失。
+- 这是一个新的构造例，与第 3 步的 tool 增量字符串分开。`U` 是旧 user，`U2` 是新 user。
+- 本例局部定义 `R0 R1` 为旧 assistant 的 reasoning ID，`A0 A1 A2` 为它的回答 ID。这里的 `A` 不沿用第 1 步的计算器调用含义。
+- `→` 表示「下一条消息」。箭头只是示意顺序，不是模板原文，也不是第 2 步的 `|` 调用边界。
+- 在 `prev` 中，旧 assistant 位于最后。格式化序列包含 `<think>` 里的 `R0 R1` 和回答 ID `A0 A1 A2`。
+- 在 `curr` 中，`U2` 跟在这条 assistant 后。`A0 A1 A2` 保留，但 `R0 R1` 消失。
 - 虚线 `R0 R1` 框表示被删掉的内容，不是追加到序列里的新 token。
 - 因此 `curr ≠ prev + 新增后缀`。沿旧前缀位置切片，无法只取出新消息。
 
@@ -162,7 +165,7 @@ $$C_i\neq C_{i-1}\mathbin{+\!\!\!+}\Delta_i\quad\text{当模板改写旧内容�
 
 这条旧 assistant 在示意图中有两个 reasoning ID 和三个回答 ID。第一次渲染保留全部五个，第二次只留下 `A0 A1 A2`；还没考虑新 user 内容，两个旧 ID 就已消失。
 
-这是内容变化例，不表示所有模型或所有 chat template 都会删除 reasoning。这里的具名情形是 QwQ-32B；来源还描述了 Qwen3 的相关变体。
+这是内容变化例，不表示所有模型或所有 chat template 都会删除 reasoning。这里的具名情形是 QwQ-32B；来源还描述了 Qwen3 的相关变体。来源支持删除 reasoning、保留回答这一行为。`U`、`U2`、符号 ID 和箭头都是本章记号，不是 tokenizer 输出，也不是模板原文。
 
 ### 本步不展开
 
