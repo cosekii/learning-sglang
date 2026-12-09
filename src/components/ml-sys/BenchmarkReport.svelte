@@ -24,6 +24,7 @@
   }));
   const decimal = (value: number) => Number.isInteger(value) ? ms(value) : value.toFixed(2);
   const sampleList = (samples: readonly number[]) => samples.map(decimal).join(', ');
+  const sampleTerms = (record: (typeof BENCH_RESPONSE_RECORDS)[number]) => record.itlGroups.map((group) => `${group.newTokens > 1 ? `${group.newTokens}×` : ''}${decimal(group.samples[0])}`).join(' + ');
   const steps: StepSpec[] = [{
     caption: `Warmup reuses A with min(8, ${BENCH_WARMUP_OUTPUT_CAP}) = ${BENCH_WARMUP_OUTPUT_LEN}. Its ${BENCH_WARMUP_TOTAL_TOKENS} tokens stay outside the ${BENCH_RETURNED_TOKEN_TOTAL}-token report.`,
     captionZh: `warmup 复用 A，输出上限是 min(8, ${BENCH_WARMUP_OUTPUT_CAP}) = ${BENCH_WARMUP_OUTPUT_LEN}。它的 ${BENCH_WARMUP_TOTAL_TOKENS} 个 token 不进入 ${BENCH_RETURNED_TOKEN_TOTAL} token 的报告。`,
@@ -55,7 +56,7 @@
       L(`The clock stops at ${ms(BENCH_REPORT_DURATION_MS)} ms; calculation starts afterward.`, `时钟停在 ${ms(BENCH_REPORT_DURATION_MS)} ms，随后才计算报告。`),
     ],
   }, {
-    caption: `After the first text, SGLang divides event gaps among new tokens. A has ${nativeA.itlMs.length} ITL samples; all four have ${BENCH_ITL_SAMPLES.length}.`,
+    caption: `After the first text, SGLang divides event gaps among new tokens. A has ${nativeA.itlMs.length} ITL samples, with ${BENCH_ITL_SAMPLES.length} across all four.`,
     captionZh: `首段后，原生 SGLang 把间隔平分给新增 token。A 有 ${nativeA.itlMs.length} 段 ITL，四个响应共 ${BENCH_ITL_SAMPLES.length} 段。`,
     title: 'Split gaps that add tokens', titleZh: '平分新增 token 的事件间隔',
     mobileTitle: 'Split gaps that add tokens', mobileTitleZh: '平分新增 token 的间隔',
@@ -290,11 +291,12 @@
             {#if phase >= 4}<text x="24" y="255" class="small">E2E {nativeA.doneMs}−{nativeA.startMs}={nativeA.latencyMs} ms · tail {nativeA.doneMs}−{nativeA.lastTextMs}={nativeA.doneMs - nativeA.lastTextMs} ms</text>{/if}
           </g>
           <g data-rate="mean-itl" data-state="after-clock">
-            <rect x="12" y="262" width="276" height="64" rx="7" fill="var(--panel)" stroke="var(--accent)" />
-            <text x="24" y="275" class="small">{t(`REPORT · after ${ms(BENCH_REPORT_DURATION_MS)} ms · count / sum`, `报告 · ${ms(BENCH_REPORT_DURATION_MS)} ms 后计算 · 样本数 / 总和`)}</text>
-            <text x="24" y="290" class="mono">A {nativeTotals[0].count} / {nativeTotals[0].sum} ms · B {nativeTotals[1].count} / {nativeTotals[1].sum} ms</text>
-            <text x="24" y="305" class="mono">C {nativeTotals[2].count} / {nativeTotals[2].sum} ms · D {nativeTotals[3].count} / {nativeTotals[3].sum} ms</text>
-            <text x="24" y="320" class="total">{BENCH_ITL_SAMPLES.length} {t('samples', '段')} · {BENCH_ITL_TOTAL_MS} ÷ {BENCH_ITL_SAMPLES.length} = {BENCH_MEAN_ITL_MS} ms</text>
+            <rect x="12" y="258" width="276" height="68" rx="7" fill="var(--panel)" stroke="var(--accent)" />
+            <text x="24" y="268" class="small">{t(`REPORT · after ${ms(BENCH_REPORT_DURATION_MS)} ms · count / sum`, `报告 · ${ms(BENCH_REPORT_DURATION_MS)} ms 后计算 · 样本数 / 总和`)}</text>
+            <text x="24" y="281" class="mono">A {nativeTotals[0].count}/{nativeTotals[0].sum} · B {sampleTerms(BENCH_RESPONSE_RECORDS[1])}={nativeTotals[1].sum}</text>
+            <text x="24" y="294" class="mono">C {sampleTerms(BENCH_RESPONSE_RECORDS[2])}={nativeTotals[2].sum}</text>
+            <text x="24" y="307" class="mono">D {sampleTerms(BENCH_RESPONSE_RECORDS[3])}={nativeTotals[3].sum}</text>
+            <text x="24" y="322" class="total">{BENCH_ITL_SAMPLES.length} {t('samples', '段')} · {BENCH_ITL_TOTAL_MS} ÷ {BENCH_ITL_SAMPLES.length} = {BENCH_MEAN_ITL_MS} ms</text>
           </g>
         {:else}
           <rect x="20" y="105" width="430" height="365" rx="12" fill="var(--panel)" stroke="var(--line)" />
@@ -340,8 +342,8 @@
           <g data-rate="mean-itl" data-state="after-clock">
             <rect x="20" y="480" width="680" height="66" rx="10" fill="var(--panel)" stroke="var(--accent)" />
             <text x="40" y="499" class="small">{t(`REPORT RESULT · calculate_metrics after ${ms(BENCH_REPORT_DURATION_MS)} ms`, `报告结果 · ${ms(BENCH_REPORT_DURATION_MS)} ms 后运行 calculate_metrics`)}</text>
-            <text x="40" y="520" class="mono">A {nativeTotals[0].count} / {nativeTotals[0].sum} · B {nativeTotals[1].count} / {nativeTotals[1].sum} · C {nativeTotals[2].count} / {nativeTotals[2].sum} · D {nativeTotals[3].count} / {nativeTotals[3].sum} ms</text>
-            <text x="40" y="539" class="total">{BENCH_ITL_SAMPLES.length} samples · mean ITL = {BENCH_ITL_TOTAL_MS} ÷ {BENCH_ITL_SAMPLES.length} = {BENCH_MEAN_ITL_MS} ms</text>
+            <text x="40" y="520" class="mono">A {nativeTotals[0].count}/{nativeTotals[0].sum} · B {sampleTerms(BENCH_RESPONSE_RECORDS[1])}={nativeTotals[1].sum} · C {sampleTerms(BENCH_RESPONSE_RECORDS[2])}={nativeTotals[2].sum} · D {sampleTerms(BENCH_RESPONSE_RECORDS[3])}={nativeTotals[3].sum} ms</text>
+            <text x="40" y="539" class="total">{nativeTotals.map((row) => row.count).join(' + ')} = {BENCH_ITL_SAMPLES.length} samples · mean ITL = {BENCH_ITL_TOTAL_MS} ÷ {BENCH_ITL_SAMPLES.length} = {BENCH_MEAN_ITL_MS} ms</text>
           </g>
         {/if}
       {/if}

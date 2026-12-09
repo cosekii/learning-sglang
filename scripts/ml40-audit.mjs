@@ -155,6 +155,8 @@ async function stageEntry(step, lang, width, height, entry) {
           if (state.phase === 3 && (clock?.state !== 'stopped' || serverInfo?.state !== 'complete' || !mechanism('data-report-duration', 'stopped'))) fail(scope, 'report clock did not stop after server info');
         }
         if (step === 3) {
+          if (lang === 'en' && !state.captionText.includes('across all four')) fail(scope, 'caption does not mark 20 as the pooled count');
+          if (lang === 'zh' && !state.captionText.includes('共 20')) fail(scope, '中文 caption 没有标明四个响应共 20 段');
           const samples = state.mechanism.filter((m) => m.kind === 'data-itl-sample');
           const done = state.mechanism.find((m) => m.kind === 'data-response-record' && m.state !== 'waiting');
           const mean = state.mechanism.find((m) => m.kind === 'data-rate');
@@ -192,7 +194,7 @@ async function stageEntry(step, lang, width, height, entry) {
       if (!last.mechanism.some((m) => m.kind === 'data-calculation' && (m.state === 'after-clock' || m.text.includes('outside this clock') || m.text.includes('不进入这段计时')))) fail(scope, 'calculator is not outside the stopped clock');
     }
     if (step === 3 && last) {
-      for (const value of ['180', '260', '320', '60', '80', '20', '40', '30', '900', '45', '[DONE]', '320 ms']) {
+      for (const value of ['180', '260', '320', '60', '80', '20', '40', '30', '150', '24', '900', '45', '[DONE]', '320 ms']) {
         if (!last.visibleText.includes(value)) fail(scope, `missing final ITL value ${value}`);
       }
       if (!last.visibleText.includes('stream: true')) fail(scope, 'streaming protocol missing');

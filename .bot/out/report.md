@@ -1,3 +1,14 @@
+## 2026-12-08 20:55 PST · lane k2 · ML Systems Ch.40 Step 3 复审措辞与数字来源修正
+
+- **范围**：按用户对 `90d666ba` 的复审，只修 Step 3 的两处措辞和 B／C／D 数字来源，不改机制或其他章。Ch.40 保持 `ready:false`，下一步制作 TPOT。
+- **修正**：英文 caption 改为 `A has 7 ITL samples, with 20 across all four`，消除每个响应都有 20 段的歧义。双语 MDX 列全 60／80／60 ms 到 `[20,20,20]`、`[40,40]`、`[30,30]` 的三组换算。汇总卡由同一 `itlGroups` 派生并显示 `B 2×150=300`、`C 2×40+5×24=200`、`D 80+3×40=200`，不再只给无来源的总和。
+- **复核与硬门**：fallback reviewer scoped **GO：12/12、24/24、0 内容洞、0 最终显示洞**。build **122 页**通过；定向审计 **6 entries、30 stage states、8 deep entries、failures=[]**；transcript 双跑 SHA-256 均为 `150191148da611f3f324b30d50fbe0820e0b69caf5039db7cf556350e4a9e0f3`，3 步、0 flags；readability、deep-check、zh-check、英中 mobile 与 `git diff --check` 全过。`transcript/README.md` 无 diff。
+- **边界**：代表图 `.bot/out/ml40-audit/s3-zh-390-direct-p4.png` 已重新生成但未目检，模型和 reviewer 均不能读取 PNG。未运行真实 SGLang、tokenizer、全站回归或真实儿童冷读。4902 server 在本轮收尾停止。
+
+**本轮总结（≤5 行）**：按复审修正 Step 3 的总量措辞，补齐第三组 60→30/30 换算，并让 B／C／D 的样本算术可见。fallback reviewer GO，所有定向硬门通过；Ch.40 仍为 `ready:false`。
+
+---
+
 ## 2026-12-08 20:41 PST · lane k2 · ML Systems Ch.40 Step 3：原生事件拆成 ITL 样本
 
 - **范围与选单**：开始 HEAD＝`44617d35`，工作树干净。按 direction 继续 Ch.40，只新增 Step 3 和 Step 2→3 接缝，不返工 Steps 1–2，不碰其他书或 `.bot/memory/`。本轮修复既有 review finding **0**，新增／关闭 finding **0／0**；Ch.40 保持 `ready:false`。下一步用完成时刻和输出数计算 TPOT。

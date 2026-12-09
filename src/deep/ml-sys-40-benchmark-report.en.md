@@ -91,7 +91,7 @@ The 2.000-second window is fixed. The next step follows the native response even
 - Three blue event cards show later cumulative text at 180, 260 and 320 ms. Each card derives the new-token count and divides the gap since the previous text event.
 - The right card collects one ITL entry per new token: three 20 ms entries, two 40 ms entries and two 30 ms entries. A has 7 samples totaling 200 ms.
 - `[DONE]` means the stream has finished. It arrives at 340 ms, 20 ms after the last text. It adds no ITL sample, but A's E2E latency is `340 − 20 = 320 ms`.
-- The bottom card is a static report result from `calculate_metrics` after 2,000 ms, not a consequence of A's `[DONE]`. It keeps each response's sample count and sum visible. The four lists contain 20 samples totaling 900 ms, so their mean is 45 ms.
+- The bottom card is a static report result from `calculate_metrics` after 2,000 ms, not a consequence of A's `[DONE]`. Beside A's 7 samples and 200 ms sum, it shows `B 2×150=300`, `C 2×40+5×24=200` and `D 80+3×40=200`. The four lists contain 20 samples totaling 900 ms, so their mean is 45 ms.
 
 ### Formula
 
@@ -121,6 +121,7 @@ $$\overline{I}=\frac{\sum_{r\in\{A,B,C,D\}}\sum_{x\in I_r}x}{\sum_{r\in\{A,B,C,D
 | 320 ms, `a1…a8` | $6\to8$ | $2$ | $320-260=60$ ms | $[60/2,60/2]=[30,30]$ ms |
 
 - A: $20\times3+40\times2+30\times2=200$ ms across $3+2+2=7$ samples.
+- Other responses' visible terms: B is $2\times150=300$ ms, C is $2\times40+5\times24=200$ ms, and D is $80+3\times40=200$ ms.
 - All four responses: $200+300+200+200=900$ ms across $7+2+7+4=20$ samples.
 - Mean ITL: $\overline{I}=900/20=45$ ms.
 - **Derived · not drawn.** A's ITL samples span $320-120=200$ ms. First text to done spans $340-120=220$ ms; the last $220-200=20$ ms belongs to E2E, not to another ITL entry.
