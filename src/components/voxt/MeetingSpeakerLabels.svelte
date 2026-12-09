@@ -133,6 +133,27 @@
   ];
   const ERR_SCALE = 20; // both bars share one 0-20% scale
   const errWidth = (v: number) => (v / ERR_SCALE) * 400;
+
+  // The step's track spans the demo length, so the one-second overlap and both
+  // request brackets come from that scale: their drawn length is real time.
+  const trackMin = VOXT_MTD_DEMO_TRACK_MINUTES;
+  const chunkMin = VOXT_MTD_CHUNK_MAX_MINUTES;
+  const overlapMin = VOXT_MTD_HARD_OVERLAP_S / 60;
+  const request2 = (x0: number, pxPerMin: number) => {
+    const round = (v: number) => Math.round(v * 100) / 100;
+    const endX = x0 + trackMin * pxPerMin;
+    const flushX = x0 + chunkMin * pxPerMin;
+    const backX = x0 + (chunkMin - overlapMin) * pxPerMin;
+    return {
+      flushX: round(flushX),
+      flushW: round(endX - flushX),
+      backX: round(backX),
+      backW: round(endX - backX),
+      overlapW: round(overlapMin * pxPerMin),
+    };
+  };
+  const dReq2 = request2(60, 600 / trackMin);
+  const pReq2 = request2(15, 270 / trackMin);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -334,11 +355,11 @@
             <text x="260" y="160" text-anchor="middle" class="detail">{t('request 1 · 0:00–2:00', '请求 1 · 0:00–2:00')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x={phase >= 3 ? 456 : 460} y="178" width={phase >= 3 ? 204 : 200} height="30" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5" style="transition: x 0.45s, width 0.45s" />
+            <rect x={phase >= 3 ? dReq2.backX : dReq2.flushX} y="178" width={phase >= 3 ? dReq2.backW : dReq2.flushW} height="30" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5" style="transition: x 0.45s, width 0.45s" />
             <text x="558" y="198" text-anchor="middle" class="detail">{phase >= 3 ? t('request 2 · 1:59–3:00', '请求 2 · 1:59–3:00') : t('request 2 · 2:00–3:00', '请求 2 · 2:00–3:00')}</text>
           {/if}
           {#if phase >= 3}
-            <rect x="456" y="94" width="8" height="18" fill="var(--muted)" opacity="0.45" />
+            <rect x={dReq2.backX} y="94" width={dReq2.overlapW} height="18" fill="var(--accent)" opacity="0.85" />
             <text x="460" y="228" class="detail" in:fade={{ duration: 250 }}>{t(`a cut at the cap restarts ${VOXT_MTD_HARD_OVERLAP_S} s early`, `顶到上限的切分会提前 ${VOXT_MTD_HARD_OVERLAP_S} 秒`)}
             </text>
           {/if}
@@ -371,11 +392,11 @@
             <text x="105" y="145" text-anchor="middle" class="detail">{t('request 1 · 0:00–2:00', '请求 1 · 0:00–2:00')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x={phase >= 3 ? 192 : 195} y="162" width={phase >= 3 ? 93 : 90} height="28" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5" style="transition: x 0.45s, width 0.45s" />
+            <rect x={phase >= 3 ? pReq2.backX : pReq2.flushX} y="162" width={phase >= 3 ? pReq2.backW : pReq2.flushW} height="28" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5" style="transition: x 0.45s, width 0.45s" />
             <text x="239" y="181" text-anchor="middle" class="detail">{phase >= 3 ? t('request 2 · 1:59–3:00', '请求 2 · 1:59–3:00') : t('request 2 · 2:00–3:00', '请求 2 · 2:00–3:00')}</text>
           {/if}
           {#if phase >= 3}
-            <rect x="192" y="80" width="5" height="18" fill="var(--muted)" opacity="0.45" />
+            <rect x={pReq2.backX} y="80" width={pReq2.overlapW} height="18" fill="var(--accent)" opacity="0.85" />
             <text x="15" y="212" class="detail" in:fade={{ duration: 250 }}>{t(`a cut at the cap restarts ${VOXT_MTD_HARD_OVERLAP_S} s early`, `顶到上限的切分提前 ${VOXT_MTD_HARD_OVERLAP_S} 秒`)}</text>
           {/if}
           {#if phase >= 4}

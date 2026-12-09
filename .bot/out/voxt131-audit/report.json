@@ -1,0 +1,366 @@
+{
+  "chapter": "voxt/meeting-speaker-labels",
+  "step": 3,
+  "numbers": {
+    "trackMin": 3,
+    "chunkMin": 2,
+    "overlapS": 1
+  },
+  "failures": [],
+  "rows": [
+    {
+      "name": "en-desktop-direct",
+      "step": "2",
+      "phase": "6",
+      "counter": "03 / 06",
+      "before": {
+        "x": 460,
+        "y": 178,
+        "w": 200,
+        "h": 30,
+        "rx": 8,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "track": {
+        "x": 60,
+        "y": 96,
+        "w": 600,
+        "h": 14,
+        "rx": 7,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "req1": {
+        "x": 60,
+        "y": 140,
+        "w": 400,
+        "h": 30,
+        "rx": 8,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "req2": {
+        "x": 456.67,
+        "y": 178,
+        "w": 203.33,
+        "h": 30,
+        "rx": 8,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "overlap": {
+        "x": 456.67,
+        "y": 94,
+        "w": 3.33,
+        "h": 18,
+        "rx": 0,
+        "fill": "var(--accent)",
+        "opacity": "0.85"
+      },
+      "expected": {
+        "flushX": 460,
+        "flushW": 200,
+        "backX": 456.6666666666667,
+        "backW": 203.33333333333331,
+        "overlapW": 3.3333333333333335,
+        "tick2X": 460
+      }
+    },
+    {
+      "name": "en-desktop-previous",
+      "step": "2",
+      "phase": "6",
+      "counter": "03 / 06",
+      "before": {
+        "x": 460,
+        "y": 178,
+        "w": 200,
+        "h": 30,
+        "rx": 8,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "track": {
+        "x": 60,
+        "y": 96,
+        "w": 600,
+        "h": 14,
+        "rx": 7,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "req1": {
+        "x": 60,
+        "y": 140,
+        "w": 400,
+        "h": 30,
+        "rx": 8,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "req2": {
+        "x": 456.67,
+        "y": 178,
+        "w": 203.33,
+        "h": 30,
+        "rx": 8,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "overlap": {
+        "x": 456.67,
+        "y": 94,
+        "w": 3.33,
+        "h": 18,
+        "rx": 0,
+        "fill": "var(--accent)",
+        "opacity": "0.85"
+      },
+      "expected": {
+        "flushX": 460,
+        "flushW": 200,
+        "backX": 456.6666666666667,
+        "backW": 203.33333333333331,
+        "overlapW": 3.3333333333333335,
+        "tick2X": 460
+      }
+    },
+    {
+      "name": "zh-desktop-direct",
+      "step": "2",
+      "phase": "6",
+      "counter": "03 / 06",
+      "before": {
+        "x": 460,
+        "y": 178,
+        "w": 200,
+        "h": 30,
+        "rx": 8,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "track": {
+        "x": 60,
+        "y": 96,
+        "w": 600,
+        "h": 14,
+        "rx": 7,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "req1": {
+        "x": 60,
+        "y": 140,
+        "w": 400,
+        "h": 30,
+        "rx": 8,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "req2": {
+        "x": 456.67,
+        "y": 178,
+        "w": 203.33,
+        "h": 30,
+        "rx": 8,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "overlap": {
+        "x": 456.67,
+        "y": 94,
+        "w": 3.33,
+        "h": 18,
+        "rx": 0,
+        "fill": "var(--accent)",
+        "opacity": "0.85"
+      },
+      "expected": {
+        "flushX": 460,
+        "flushW": 200,
+        "backX": 456.6666666666667,
+        "backW": 203.33333333333331,
+        "overlapW": 3.3333333333333335,
+        "tick2X": 460
+      }
+    },
+    {
+      "name": "zh-desktop-previous",
+      "step": "2",
+      "phase": "6",
+      "counter": "03 / 06",
+      "before": {
+        "x": 460,
+        "y": 178,
+        "w": 200,
+        "h": 30,
+        "rx": 8,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "track": {
+        "x": 60,
+        "y": 96,
+        "w": 600,
+        "h": 14,
+        "rx": 7,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "req1": {
+        "x": 60,
+        "y": 140,
+        "w": 400,
+        "h": 30,
+        "rx": 8,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "req2": {
+        "x": 456.67,
+        "y": 178,
+        "w": 203.33,
+        "h": 30,
+        "rx": 8,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "overlap": {
+        "x": 456.67,
+        "y": 94,
+        "w": 3.33,
+        "h": 18,
+        "rx": 0,
+        "fill": "var(--accent)",
+        "opacity": "0.85"
+      },
+      "expected": {
+        "flushX": 460,
+        "flushW": 200,
+        "backX": 456.6666666666667,
+        "backW": 203.33333333333331,
+        "overlapW": 3.3333333333333335,
+        "tick2X": 460
+      }
+    },
+    {
+      "name": "zh-390-direct",
+      "step": "2",
+      "phase": "6",
+      "counter": "03 / 06",
+      "before": {
+        "x": 195,
+        "y": 162,
+        "w": 90,
+        "h": 28,
+        "rx": 8,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "track": {
+        "x": 15,
+        "y": 82,
+        "w": 270,
+        "h": 14,
+        "rx": 7,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "req1": {
+        "x": 15,
+        "y": 126,
+        "w": 180,
+        "h": 28,
+        "rx": 8,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "req2": {
+        "x": 193.5,
+        "y": 162,
+        "w": 91.5,
+        "h": 28,
+        "rx": 8,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "overlap": {
+        "x": 193.5,
+        "y": 80,
+        "w": 1.5,
+        "h": 18,
+        "rx": 0,
+        "fill": "var(--accent)",
+        "opacity": "0.85"
+      },
+      "expected": {
+        "flushX": 195,
+        "flushW": 90,
+        "backX": 193.5,
+        "backW": 91.5,
+        "overlapW": 1.5,
+        "tick2X": 195
+      }
+    },
+    {
+      "name": "zh-390-previous",
+      "step": "2",
+      "phase": "6",
+      "counter": "03 / 06",
+      "before": {
+        "x": 195,
+        "y": 162,
+        "w": 90,
+        "h": 28,
+        "rx": 8,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "track": {
+        "x": 15,
+        "y": 82,
+        "w": 270,
+        "h": 14,
+        "rx": 7,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "req1": {
+        "x": 15,
+        "y": 126,
+        "w": 180,
+        "h": 28,
+        "rx": 8,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "req2": {
+        "x": 193.5,
+        "y": 162,
+        "w": 91.5,
+        "h": 28,
+        "rx": 8,
+        "fill": "var(--bg)",
+        "opacity": ""
+      },
+      "overlap": {
+        "x": 193.5,
+        "y": 80,
+        "w": 1.5,
+        "h": 18,
+        "rx": 0,
+        "fill": "var(--accent)",
+        "opacity": "0.85"
+      },
+      "expected": {
+        "flushX": 195,
+        "flushW": 90,
+        "backX": 193.5,
+        "backW": 91.5,
+        "overlapW": 1.5,
+        "tick2X": 195
+      }
+    }
+  ]
+}
