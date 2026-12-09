@@ -193,7 +193,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [810, 760, 820, 760, 760, 500, 760, 650, 800, 620, 540] : [470, 430, 450, 460, 450, 424, 430, 470, 580, 470, 460])[step]);
+  const H = $derived((phone ? [810, 760, 820, 760, 760, 500, 760, 650, 560, 620, 540] : [470, 430, 450, 460, 450, 424, 430, 470, 580, 470, 460])[step]);
 
   const srt = (ms: number) => {
     const h = Math.floor(ms / 3_600_000);
@@ -945,39 +945,39 @@
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Constructed: A, B, C start from the same one-cue talk.srt; sources in the deep dive.', '构造的例子：A、B、C 都从同一个只有一句的 talk.srt 开始；出处见深入讲解。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
         {:else}
-          <rect x="12" y="60" width="276" height="184" rx="10" fill="var(--bg)" stroke="var(--eos)" />
-          <text x="26" y="84" class="label" fill="var(--eos)">{t('RUN A · RECOGNITION FAILED', '运行 A · 识别失败')}</text>
-          <text x="26" y="110" class="mono">1</text>
-          <text x="26" y="130" class="mono">00:00:00,000 --> 00:00:02,000</text>
-          <text x="26" y="150" class="mono">Meeting at noon.</text>
-          <text x="26" y="180" class="detail">{t('cue 1 fails · file not opened', '第 1 句失败 · 文件没打开')}</text>
-          <text x="26" y="202" class="detail">{t('old cue kept · 49 B = 2 + 30 + 17', '保留旧的一句 · 49 B = 2 + 30 + 17')}</text>
+          <rect x="12" y="54" width="276" height="80" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
+          <text x="26" y="74" class="detail">{t('cue: number 2 · time 30 · text+1', '一句：编号 2 · 时间 30 · 文字+1')}</text>
+          <text x="26" y="92" class="detail">{t('two cues + one 1 B blank line', '两句 + 1 B 空行')}</text>
+          <text x="26" y="110" class="detail">{t('every run: 0 history, no recording', '每次运行：0 条历史，不留录音')}</text>
+          <text x="26" y="128" class="detail">{t('one log line; A warning, B/C normal', '各写 1 行日志；A 警告，B、C 正常')}</text>
+
+          <rect x="12" y="142" width="276" height="120" rx="10" fill="var(--bg)" stroke="var(--eos)" data-run="A" />
+          <text x="26" y="164" class="label" fill="var(--eos)">{t('RUN A · RECOGNITION FAILED', '运行 A · 识别失败')}</text>
+          <text x="26" y="188" class="mono">1  00:00:00,000 --> 00:00:02,000</text>
+          <text x="26" y="208" class="mono">Meeting at noon.</text>
+          <text x="26" y="232" class="detail">{t('file not opened · old cue kept', '文件没打开 · 保留旧的一句')}</text>
+          <text x="26" y="254" class="detail">{t('49 B = 2 + 30 + 17', '49 B = 2 + 30 + 17')}</text>
 
           {#if phase >= 1}
-            <rect x="12" y="250" width="276" height="170" rx="10" fill="var(--bg)" stroke="var(--accent)" />
-            <text x="26" y="274" class="label" fill="var(--accent)">{t('RUN B · SUCCESS', '运行 B · 成功')}</text>
-            <text x="26" y="300" class="mono">1  Good morning.</text>
-            <text x="26" y="320" class="mono">2  See you at noon.</text>
-            <text x="26" y="350" class="detail">{t('whole file replaced', '整份替换')}</text>
-            <text x="26" y="374" class="detail">{t('96 B = (2+30+14)+1+(2+30+17)', '96 B = (2+30+14)+1+(2+30+17)')}</text>
+            <rect x="12" y="268" width="276" height="120" rx="10" fill="var(--bg)" stroke="var(--accent)" data-run="B" />
+            <text x="26" y="290" class="label" fill="var(--accent)">{t('RUN B · SUCCESS', '运行 B · 成功')}</text>
+            <text x="26" y="314" class="mono">1  Good morning.</text>
+            <text x="26" y="334" class="mono">2  See you at noon.</text>
+            <text x="26" y="358" class="detail">{t('whole file replaced', '整份替换')}</text>
+            <text x="26" y="380" class="detail">{t('96 B = (2+30+14)+1+(2+30+17)', '96 B = (2+30+14)+1+(2+30+17)')}</text>
           {/if}
 
           {#if phase >= 2}
-            <rect x="12" y="426" width="276" height="170" rx="10" fill="var(--bg)" stroke="var(--gen)" stroke-dasharray="5 4" />
-            <text x="26" y="450" class="label amber">{t('RUN C · WRITE FAILED PARTWAY', '运行 C · 写盘失败')}</text>
-            <text x="26" y="476" class="mono">1  Good morning.</text>
-            <text x="26" y="496" class="mono">2  See you at no</text>
-            <text x="26" y="526" class="detail amber">{t('cut inside cue 2 · 4 bytes unwritten', '截在第 2 句 · 4 字节没写')}</text>
-            <text x="26" y="550" class="detail amber">{t('92 B = 96 − 4', '92 B = 96 − 4')}</text>
+            <rect x="12" y="394" width="276" height="120" rx="10" fill="var(--bg)" stroke="var(--gen)" stroke-dasharray="5 4" data-run="C" />
+            <text x="26" y="416" class="label amber">{t('RUN C · WRITE FAILED PARTWAY', '运行 C · 写盘失败')}</text>
+            <text x="26" y="440" class="mono">1  Good morning.</text>
+            <text x="26" y="460" class="mono">2  See you at no</text>
+            <text x="26" y="484" class="detail amber">{t('cut inside cue 2 · 4 bytes unwritten', '截在第 2 句 · 4 字节没写')}</text>
+            <text x="26" y="506" class="detail amber">{t('92 B = 96 − 4', '92 B = 96 − 4')}</text>
           {/if}
 
-          <rect x="12" y="604" width="276" height="108" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
-          <text x="26" y="628" class="detail">{t('cue: number 2 · time 30 · text+1', '一句：编号 2 · 时间 30 · 文字+1')}</text>
-          <text x="26" y="650" class="detail">{t('two cues + one 1 B blank line', '两句 + 1 B 空行')}</text>
-          <text x="26" y="674" class="detail">{t('every run: 0 history, no recording', '每次运行：0 条历史，不留录音')}</text>
-          <text x="26" y="696" class="detail">{t('one log line; A warning, B/C normal', '各写 1 行日志；A 警告，B、C 正常')}</text>
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Constructed; sources in the deep dive.', '构造的例子；出处见深入讲解。')}</text>
-          {#if !reduced}<LoopProgress ms={lapMs} {lap} x={236} y={740} />{/if}
+          {#if !reduced}<LoopProgress ms={lapMs} {lap} x={236} y={H - 40} />{/if}
         {/if}
       {:else if step === 9}
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('NO HISTORY OR RECORDING', '不写历史，不留录音')}</text>
