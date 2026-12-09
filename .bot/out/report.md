@@ -12900,3 +12900,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **finding 计数**：仍修 **1（Voxt-135）**；关闭／新增 **0／0**。
 - **提交**：`[d] Make Voxt Step 2's example use 0.3 s and fit all controls on phones (Voxt-135)`，含组件、双语 deep、生成 transcript、审计脚本与 `report.json` 及本节；推 `origin/tutorials`。
 - **下一步（本线）**：待协调复审这一段；无新 finding 再按 direction 接 **Voxt-136→141→142→143**。
+
+## lane d · 2026-12-08 22:05 · Voxt-135 第三轮措辞与审计订正（更正 21:50 段）
+
+- **来源**：协调复审对 `0917a13a` 提三项小修：① 中文仍写「超过 4 秒」，排除正好 4 s，与实现 `phrase >= 4s`、例子 `25 − 21 = 4 s` 和新增代入行冲突；② 英文 deep 把 quiet 标签叫 amber，实际是 `.cut`（`var(--accent)`，蓝）；③ 审计 `controls.top` 读的是只返回 `y` 的矩形对象，比较 `undefined`，`report.json` 也丢了该值；`2→3` 只查了 partial 与 quiet，`.bot/out/report.md:12880` 因此说过头。
+- **修复①（边界词统一）**：中英规则一律表示「达到 4 秒」。中文 deep 第 28／34／43／58 行的「过了／超过 4 秒」改为「满 4 秒」（含公式 `\text{句子满}\ 4\ \text{秒后}`），MDX 中文第 2 步同步；英文 deep 的 `passes 4 s`／`past the 4 s mark` 改为 `reaches 4 s`／`at 4 s or more`，MDX 英文同步。`phrase >= 4s` 与「满 4 秒」现在一致。
+- **修复②（颜色）**：英文 deep 第 2 步删掉 quiet 标签的 `amber`，改为不带颜色的「the **quiet 0.3 s** 标签」，与组件 `.cut`＝accent 一致。
+- **修复③（审计几何与 2→3）**：`.bot/out/voxt135-audit.mjs` 里 `controls.top` 改为 `controls.y` 并加 `Number.isFinite`（不再比较 `undefined`）；`report.json` 每行新增持久字段 **`svgH`** 与 **`controlsY`**（连同已有 `docH`）。**`2→3` 断言扩展**：除 partial 生长、quiet 不在之外，现在同时断言 stored 行、时间条（`tickCut`／`ruleUnder`）和 focus frame 在两相之间都不变；更正 21:50 段「2→3 只长 partial」的说法，实际是逐项证明其余三项都没动。[EVAL.md:167](.bot/EVAL.md) 要求的 SVG 高与 controls y 已落库。
+- **审计证据（`.bot/out/voxt135-audit/report.json`）**：10 runs（en/zh desktop + zh 360/390/430 × direct/previous），读 phase 1/2/3/4/5/6，`failures=[]`。持久几何：`svgH` 579/（手机 377/412/458）、`controlsY` 699/588/622/632、`controlsBottom` 848/792/826/837（手机 ≤844）、`docH` 900/844/878/888；桌面最小可见 SVG 字号 13.21 CSS px，手机 11.298／12.348／13.748。
+- **负控**：`NEGATIVE=1` 仍改「4 s+ / 0.3 s」条预期为 `bogus-bar-right-rule`，实跑 **10 failures、EXIT=1**。
+- **硬门（dev 4323）**：`npm run build` **122 页**；`ONLY=13` transcript **6 steps** 无 flag（MDX 中文第 2 步「满 4 秒」已进 prose，生成文件随之更新）；`ONLY=13` mobile 三宽 `no layout breaks`；`ONLY=13 STEP=2 LANG=zh` mobile 三宽过；`STEP=2` readability **0 mechanical**；`deep-check 13` **ok**；`ONLY=13` zh-check `ok`／`all clear`；`git diff --check` 通过。`transcript/README.md` 无关 churn 已还原。
+- **边界**：本模型无图像输入，只报 DOM／几何／transcript；**R6 观感、§2 #4／#5、真实儿童冷读与 PNG 视觉均未审**。
+- **finding 计数**：仍修 **1（Voxt-135）**；关闭／新增 **0／0**。
+- **提交**：`[d] Align Voxt Step 2 wording and prove the 2->3 phase check (Voxt-135)`，含双语 deep、MDX、生成 transcript、审计脚本与 `report.json` 及本节；推 `origin/tutorials`。
+- **下一步（本线）**：待协调复审这一段；无新 finding 再按 direction 接 **Voxt-136→141→142→143**。

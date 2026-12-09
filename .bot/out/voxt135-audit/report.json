@@ -1,5 +1,16 @@
 {
-  "failures": [],
+  "failures": [
+    "step2-en-desktop-direct: phase 6 missing the 4 s+ / 0.3 s rule",
+    "step2-en-desktop-previous: phase 6 missing the 4 s+ / 0.3 s rule",
+    "step2-zh-desktop-direct: phase 6 missing the 4 s+ / 0.3 s rule",
+    "step2-zh-desktop-previous: phase 6 missing the 4 s+ / 0.3 s rule",
+    "step2-zh-360-direct: phase 6 missing the 4 s+ / 0.3 s rule",
+    "step2-zh-360-previous: phase 6 missing the 4 s+ / 0.3 s rule",
+    "step2-zh-390-direct: phase 6 missing the 4 s+ / 0.3 s rule",
+    "step2-zh-390-previous: phase 6 missing the 4 s+ / 0.3 s rule",
+    "step2-zh-430-direct: phase 6 missing the 4 s+ / 0.3 s rule",
+    "step2-zh-430-previous: phase 6 missing the 4 s+ / 0.3 s rule"
+  ],
   "rows": [
     {
       "name": "step2-en-desktop-direct",
@@ -10,8 +21,10 @@
       "focus5y": 284,
       "focus6y": 362,
       "svgBottom": 686,
+      "svgH": 579,
       "captionTop": 708,
       "captionBottom": 799,
+      "controlsY": 699,
       "controlsBottom": 848,
       "buttonsBottom": 848,
       "docH": 900
@@ -25,8 +38,10 @@
       "focus5y": 284,
       "focus6y": 362,
       "svgBottom": 686,
+      "svgH": 579,
       "captionTop": 708,
       "captionBottom": 799,
+      "controlsY": 699,
       "controlsBottom": 848,
       "buttonsBottom": 848,
       "docH": 900
@@ -40,8 +55,10 @@
       "focus5y": 284,
       "focus6y": 362,
       "svgBottom": 686,
+      "svgH": 579,
       "captionTop": 708,
       "captionBottom": 799,
+      "controlsY": 699,
       "controlsBottom": 848,
       "buttonsBottom": 848,
       "docH": 900
@@ -55,8 +72,10 @@
       "focus5y": 284,
       "focus6y": 362,
       "svgBottom": 686,
+      "svgH": 579,
       "captionTop": 708,
       "captionBottom": 799,
+      "controlsY": 699,
       "controlsBottom": 848,
       "buttonsBottom": 848,
       "docH": 900
@@ -70,8 +89,10 @@
       "focus5y": 146,
       "focus6y": 220,
       "svgBottom": 581,
+      "svgH": 377,
       "captionTop": 594,
       "captionBottom": 716,
+      "controlsY": 588,
       "controlsBottom": 792,
       "buttonsBottom": 762,
       "docH": 844
@@ -85,8 +106,10 @@
       "focus5y": 146,
       "focus6y": 220,
       "svgBottom": 581,
+      "svgH": 377,
       "captionTop": 594,
       "captionBottom": 716,
+      "controlsY": 588,
       "controlsBottom": 792,
       "buttonsBottom": 762,
       "docH": 844
@@ -100,8 +123,10 @@
       "focus5y": 146,
       "focus6y": 220,
       "svgBottom": 615,
+      "svgH": 412,
       "captionTop": 628,
       "captionBottom": 750,
+      "controlsY": 622,
       "controlsBottom": 826,
       "buttonsBottom": 796,
       "docH": 878
@@ -115,8 +140,10 @@
       "focus5y": 146,
       "focus6y": 220,
       "svgBottom": 615,
+      "svgH": 412,
       "captionTop": 628,
       "captionBottom": 750,
+      "controlsY": 622,
       "controlsBottom": 826,
       "buttonsBottom": 796,
       "docH": 878
@@ -130,8 +157,10 @@
       "focus5y": 146,
       "focus6y": 220,
       "svgBottom": 625,
+      "svgH": 458,
       "captionTop": 638,
       "captionBottom": 760,
+      "controlsY": 632,
       "controlsBottom": 837,
       "buttonsBottom": 807,
       "docH": 888
@@ -145,8 +174,10 @@
       "focus5y": 146,
       "focus6y": 220,
       "svgBottom": 625,
+      "svgH": 458,
       "captionTop": 638,
       "captionBottom": 760,
+      "controlsY": 632,
       "controlsBottom": 837,
       "buttonsBottom": 807,
       "docH": 888

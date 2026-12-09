@@ -168,9 +168,12 @@ try {
 
       if (!exact(st[2], partial2)) failures.push(`${name}: phase 2 missing partial 2`);
       if (!exact(st[3], partial3)) failures.push(`${name}: phase 3 missing partial 3`);
-      // 2 -> 3: only the partial grows; the quiet tag must not appear yet.
+      // 2 -> 3: only the partial grows. Stored row, time bar and focus must not change.
       if (has(st[2], quiet) || has(st[3], quiet)) failures.push(`${name}: quiet tag appears during 2->3 (partial change alone expected)`);
       if (exact(st[3], partial2)) failures.push(`${name}: phase 3 kept partial 2`);
+      if (has(st[2], storedSpan) || has(st[3], storedSpan)) failures.push(`${name}: stored row changes during 2->3`);
+      if (has(st[2], tickCut) || has(st[3], tickCut) || has(st[2], ruleUnder) || has(st[3], ruleUnder)) failures.push(`${name}: time bar appears during 2->3`);
+      if (JSON.stringify(st[2].focus) !== JSON.stringify(st[3].focus)) failures.push(`${name}: focus frame changes during 2->3`);
 
       // 3 -> 4: the partial stays; only the quiet tag appears.
       if (!exact(st[4], partial3)) failures.push(`${name}: phase 4 changed the partial (should stay "${partial3}")`);
@@ -205,7 +208,7 @@ try {
         if (last.svg.bottom > VIEWPORT_H) failures.push(`${name}: SVG bottom ${last.svg.bottom} > ${VIEWPORT_H}`);
         if (last.caption.y > VIEWPORT_H) failures.push(`${name}: caption top ${last.caption.y} > ${VIEWPORT_H}`);
         if (last.caption.bottom > VIEWPORT_H) failures.push(`${name}: caption bottom ${last.caption.bottom} > ${VIEWPORT_H}`);
-        if (last.controls.top > VIEWPORT_H) failures.push(`${name}: controls top ${last.controls.top} > ${VIEWPORT_H}`);
+        if (!Number.isFinite(last.controls.y) || last.controls.y > VIEWPORT_H) failures.push(`${name}: controls top ${last.controls.y} > ${VIEWPORT_H}`);
         if (last.controls.bottom > VIEWPORT_H) failures.push(`${name}: controls bottom ${last.controls.bottom} > ${VIEWPORT_H}`);
         if (last.buttons.bottom > VIEWPORT_H) failures.push(`${name}: prev/next buttons bottom ${last.buttons.bottom} > ${VIEWPORT_H}`);
         if (last.docW > last.winW + 1) failures.push(`${name}: horizontal scroll doc ${last.docW} > ${last.winW}`);
@@ -216,8 +219,8 @@ try {
         minFont: last.minFont,
         p5hasBar: has(st[5], tickCut), p6hasBar: has(st[6], tickCut),
         focus5y: st[5].focus?.y, focus6y: st[6].focus?.y,
-        svgBottom: last.svg.bottom, captionTop: last.caption.y, captionBottom: last.caption.bottom,
-        controlsTop: last.controls.top, controlsBottom: last.controls.bottom, buttonsBottom: last.buttons.bottom, docH: last.docH,
+        svgBottom: last.svg.bottom, svgH: last.svg.h, captionTop: last.caption.y, captionBottom: last.caption.bottom,
+        controlsY: last.controls.y, controlsBottom: last.controls.bottom, buttonsBottom: last.buttons.bottom, docH: last.docH,
       });
     }
   }
