@@ -36,8 +36,8 @@
     caption: 'A track that re-reads well swaps its live lines for final ones, never appends.',
     captionZh: '重读成功的音轨把直播行整组换成终稿行，不是往后加。',
   }, {
-    caption: "If a track's re-read fails, its live lines stay and the recording waits seven days.",
-    captionZh: '一条音轨重读失败：它的直播行留下，录音留 7 天。',
+    caption: "In this second constructed case, system's re-read fails mid-track. Its live lines stay and the recording waits seven days.",
+    captionZh: '这是第二个构造例：系统音轨重读到一半失败。它的直播行留下，录音留 7 天。',
   }, {
     caption: 'A mic line that mostly repeats the system track is an echo; drop it whole.',
     captionZh: '麦克风行如果大半重复系统音轨，就是回声：整行删掉。',
@@ -49,14 +49,14 @@
     en: 'The picture builds in order: PCM frames arrive, an empty working line box appears, the partial text grows from the next, to the next release, to the next release is Friday and stops there. That line runs from 00:21 to 00:25, 4 seconds, so a quiet 0.3 seconds tag appears, and the line moves into the stored list with its timestamps while the working line starts empty again. Last, a time bar shows how much quiet ends a line: 0.75 seconds while the line is under 4 seconds, 0.3 seconds at 4 seconds or more, and a cut at 8 seconds.',
     zh: '画面按顺序形成：PCM 帧到达，出现一个空的工作行框，临时文字从 the next 长到 the next release 再到 the next release is Friday 后停住。这一行从 00:21 说到 00:25，共 4 秒，所以出现安静 0.3 秒的标签，这行带着起止时间进入已存列表，工作行重新空出来。最后一条时间条显示一行要多少安静才结束：不到 4 秒要 0.75 秒，满 4 秒后 0.3 秒，到 8 秒直接切。',
   }, {
-    en: 'The picture is a constructed case where the mic track\'s re-read fails first. In order: the meeting has ended; mic.wav and system.wav stand side by side, each showing its store: live lines. mic.wav reads its three chunks, chunk 2 fails in red, chunk 3 never runs, and its error is kept. The pass continues to system.wav: its chunks appear and it is collected as done, while both stores still show live lines. Then write-back swaps only system\'s store to final; mic keeps its live lines. Last, two lines say mic failed first and the pass still ran system, only system\'s lines were written and mic keeps its live lines (Step 5), plus the progress formula.',
-    zh: '这是一张构造例：麦克风先重读失败。画面按顺序形成：会议已经结束，mic.wav 和 system.wav 并排，各自写着「存档：直播行」。mic.wav 读出三块，第 2 块变红失败，第 3 块不再跑，错误被记下。这一遍继续跑 system.wav：它的块出现、被收进 done，此时两边存档都还是直播行。随后写回只把系统存档换成终稿；麦克风保留直播行。最后两行说明：麦克风先失败、这一遍照样跑了系统；只写了系统音轨的行、麦克风保留直播行（第 5 步），以及进度公式。',
+    en: 'The picture is a constructed case where the mic track\'s re-read fails first. In order: the meeting has ended; mic.wav and system.wav stand side by side, each showing its store: live lines. mic.wav reads its three chunks, chunk 2 fails in red, chunk 3 never runs, and its error is kept. The pass continues to system.wav: its chunks appear and it is collected as done, while both stores still show live lines. Then write-back swaps only system\'s store to final; mic keeps its live lines. Last, two lines say mic failed first and the pass still ran system, only system\'s lines were written and mic keeps its live lines (Step 5), then plainly defines done, write-back, i and p, and substitutes: system starts at (1 + 0) ÷ 2 = 0.5 even though mic failed.',
+    zh: '这是一张构造例：麦克风先重读失败。画面按顺序形成：会议已经结束，mic.wav 和 system.wav 并排，各自写着「存档：直播行」。mic.wav 读出三块，第 2 块变红失败，第 3 块不再跑，错误被记下。这一遍继续跑 system.wav：它的块出现、被收进 done，此时两边存档都还是直播行。随后写回只把系统存档换成终稿；麦克风保留直播行。最后两行说明：麦克风先失败、这一遍照样跑了系统；只写了系统音轨的行、麦克风保留直播行（第 5 步），再用大白话定义 done、写回、i、p，并代入：系统从 (1 + 0) ÷ 2 = 0.5 开始，即使麦克风失败。',
   }, {
     en: 'The picture builds in order: the store holds four live lines from the live pass. A replace arrow deletes this track\'s old lines, then inserts the three final lines from the re-read. The count four lines out, three lines in appears, with the note that a track with no words re-read replaces with an empty set too.',
     zh: '画面按顺序形成：存档里是直播那一遍留下的四行。替换箭头先删掉这条音轨的旧行，再插入重读得到的三行终稿。出现 4 行出、3 行进的计数，以及一行说明：重读听不到字的音轨也照样换成空集合。',
   }, {
-    en: 'The picture builds in order: the store already holds the mic track\'s final lines. The system track\'s re-read starts, chunk 1 succeeds, chunk 2 fails in red, chunk 3 never runs. The system track\'s live lines stay in the store, the meeting pill turns to interrupted, and two lines appear: the recording is kept seven days for a retry, and a meeting that kept no recording cannot be reprocessed.',
-    zh: '画面按顺序形成：存档里已经有麦克风音轨的终稿行。系统音轨开始重读，第 1 块成功，第 2 块变红失败，第 3 块不再运行。系统音轨的直播行留在存档里，会议标记变成中断，并出现两行：录音留 7 天等重跑；没有留下录音的会议不能再跑，终稿保持原样。',
+    en: 'This is a second constructed case, separate from Step 3\'s mic failure: the mic track has already succeeded and its store holds final lines. The system track\'s re-read starts, chunk 1 succeeds, chunk 2 fails in red, chunk 3 never runs. The system track\'s live lines stay in the store, the meeting pill turns to interrupted, and two lines appear: the recording is kept seven days for a retry, and a meeting that kept no recording cannot be reprocessed.',
+    zh: '这是第二个构造例，和 Step 3 的麦克风失败是两回事：麦克风音轨已经认完，存档里是它的终稿行。系统音轨开始重读，第 1 块成功，第 2 块变红失败，第 3 块不再运行。系统音轨的直播行留在存档里，会议标记变成中断，并出现两行：录音留 7 天等重跑；没有留下录音的会议不能再跑，终稿保持原样。',
   }, {
     en: 'The picture builds in order: the system track line we should ship Friday appears with its plus or minus 2 seconds window, then the mic track with two lines, sounds good and the same we should ship Friday. The shared three-word runs are marked, the verdict echo drops the mic copy whole while sounds good stays, and the closing question asks which system lines are Speaker 1 and which are Speaker 2.',
     zh: '画面按顺序形成：先出现系统音轨的一行 we should ship Friday 和它的前后 2 秒窗口，再出现麦克风音轨的两行：sounds good 和同样的 we should ship Friday。标出共享的三词串，判定回声把麦克风的复制整行删掉，sounds good 留下，最后提出问题：系统音轨里哪句是 Speaker 1、哪句是 Speaker 2。',
@@ -76,7 +76,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [690, 350, 500, 640, 760, 800] : [510, 460, 440, 470, 500, 560])[step]);
+  const H = $derived((phone ? [690, 350, 500, 640, 760, 800] : [510, 460, 450, 470, 500, 560])[step]);
   const LP_PHONE = [646, 292, 464, 596, 676, 660];
 
   const PHASE_COUNTS = [4, 7, 7, 4, 5, 5];
@@ -321,11 +321,15 @@
           {/if}
           <text x="385" y="300" class="mono" fill={phase >= 5 ? 'var(--fg)' : 'var(--muted)'}>{phase >= 5 ? t('system store: final ✓ swapped', '系统存档：终稿 ✓ 已换') : t('system store: live lines', '系统存档：直播行')}</text>
           {#if phase >= 6}
-            <text x="28" y="340" class="pt">·</text>
-            <text x="38" y="340" class="detail">{t('mic failed first; the error is kept and the pass still ran system', '麦克风先失败；错误记下，这一遍照样跑系统音轨')}</text>
-            <text x="28" y="362" class="pt">·</text>
-            <text x="38" y="362" class="detail">{t("only system's lines were written; mic keeps its live lines (Step 5)", '只写了系统音轨的行；麦克风保留直播行（第 5 步）')}</text>
-            <text x={W / 2} y="396" text-anchor="middle" class="formula">{t(`progress = (i + p) ÷ ${VOXT_FINAL_PASS_TRACK_COUNT}`, `进度 = (i + p) ÷ ${VOXT_FINAL_PASS_TRACK_COUNT}`)}</text>
+            <text x="28" y="330" class="pt">·</text>
+            <text x="38" y="330" class="detail">{t('mic failed first; its error is kept', '麦克风先失败；错误记下')}</text>
+            <text x="28" y="350" class="pt">·</text>
+            <text x="38" y="350" class="detail">{t('done = the finished tracks; only system is written back', 'done = 认完的音轨；这里只有系统被写回')}</text>
+            <text x="28" y="370" class="pt">·</text>
+            <text x="38" y="370" class="detail">{t('write-back = after all reads, swap the stored lines', '写回 = 全部读完后再换存档行')}</text>
+            <text x="28" y="390" class="pt">·</text>
+            <text x="38" y="390" class="detail">{t('i = track order (mic 0, system 1), not a count; p = its read progress', 'i = 音轨顺序（麦克风 0、系统 1），不是计数；p = 它的读取进度')}</text>
+            <text x={W / 2} y="414" text-anchor="middle" class="formula">{t('system starts at (1 + 0) ÷ 2 = 0.5 even though mic failed', '系统从 (1 + 0) ÷ 2 = 0.5 开始，即使麦克风失败')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/meeting/finalize.go.', '出处：internal/meeting/finalize.go。')}</text>
         {:else}
@@ -358,13 +362,16 @@
           {/if}
           <text x="30" y="330" class="mono" fill={phase >= 5 ? 'var(--fg)' : 'var(--muted)'}>{phase >= 5 ? t('system store: final ✓ swapped', '系统存档：终稿 ✓ 已换') : t('system store: live lines', '系统存档：直播行')}</text>
           {#if phase >= 6}
-            <text x="20" y="360" class="pt">·</text>
-            <text x="30" y="360" class="detail">{t('mic failed first; the error is kept', '麦克风先失败；错误记下')}</text>
-            <text x="30" y="376" class="detail">{t('and the pass still ran system', '这一遍照样跑系统音轨')}</text>
-            <text x="20" y="400" class="pt">·</text>
-            <text x="30" y="400" class="detail">{t("only system's lines were written;", '只写了系统音轨的行；')}</text>
-            <text x="30" y="416" class="detail">{t('mic keeps its live lines (Step 5)', '麦克风保留直播行（第 5 步）')}</text>
-            <text x={W / 2} y="440" text-anchor="middle" class="formula">{t(`progress = (i + p) ÷ ${VOXT_FINAL_PASS_TRACK_COUNT}`, `进度 = (i + p) ÷ ${VOXT_FINAL_PASS_TRACK_COUNT}`)}</text>
+            <text x="20" y="356" class="pt">·</text>
+            <text x="30" y="356" class="detail">{t('mic failed first; its error is kept', '麦克风先失败；错误记下')}</text>
+            <text x="20" y="372" class="pt">·</text>
+            <text x="30" y="372" class="detail">{t('done = finished tracks; only system', 'done = 认完的音轨；只有系统')}</text>
+            <text x="20" y="388" class="pt">·</text>
+            <text x="30" y="388" class="detail">{t('write-back = swap lines after all reads', '写回 = 全读完后再换存档行')}</text>
+            <text x="20" y="404" class="pt">·</text>
+            <text x="30" y="404" class="detail">{t('i = track order (mic 0, system 1)', 'i = 顺序（麦克风 0、系统 1）')}</text>
+            <text x="30" y="420" class="detail">{t("p = this track's own read progress", 'p = 这条的读取进度')}</text>
+            <text x={W / 2} y="440" text-anchor="middle" class="formula">{t('system: (1 + 0) ÷ 2 = 0.5 though mic failed', '系统：(1 + 0) ÷ 2 = 0.5，即使麦克风失败')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: finalize.go.', '出处：finalize.go。')}</text>
         {/if}
@@ -427,7 +434,7 @@
         {/if}
       {:else if step === 4}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('A FAILED RE-READ KEEPS THE LIVE LINES', '重读失败 · 直播行留下')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('interrupted = the meeting keeps what it had', '中断 = 会议保住已有的内容')}</text>
+        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('constructed case: system fails mid-track', '构造例：系统音轨中途失败')}</text>
         {#if !phone}
           <rect x="20" y="90" width="335" height="130" rx="10" fill="var(--bg)" stroke="var(--gen)" />
           <text x="40" y="116" class="label amber">{t('SYSTEM TRACK · re-reading', '系统音轨 · 正在重读')}</text>

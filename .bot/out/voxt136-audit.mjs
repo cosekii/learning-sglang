@@ -122,10 +122,7 @@ try {
         done: zh ? '认完 ✓ 收进 done' : 'done ✓ collected',
         constructed: zh ? '构造例' : 'constructed case',
         micFailed: zh ? '麦克风先失败' : 'mic failed first',
-        ranSys: zh ? '照样跑系统音轨' : 'still ran system',
-        onlySys: zh ? '只写了系统音轨的行' : "only system's lines were written",
-        micKeeps: zh ? '麦克风保留直播行' : 'mic keeps its live lines',
-        formula: zh ? '进度 = (i + p) ÷ 2' : 'progress = (i + p) ÷ 2',
+        subst: '(1 + 0) ÷ 2 = 0.5',
       };
       // phase 0: meeting ended, both stores live, no chunks/error yet
       if (!has(st[0], T.constructed)) failures.push(`${name}: phase 0 missing constructed-case label`);
@@ -148,9 +145,12 @@ try {
       if (!has(st[5], T.micLive)) failures.push(`${name}: phase 5 mic store did not stay live`);
       if (has(st[5], T.sysLive)) failures.push(`${name}: phase 5 system store still live`);
       // phase 6: summary + formula
-      if (!has(st[6], T.micFailed) || !has(st[6], T.ranSys)) failures.push(`${name}: phase 6 missing fail/continue line`);
-      if (!has(st[6], T.onlySys) || !has(st[6], T.micKeeps)) failures.push(`${name}: phase 6 missing only-system / mic-keeps line`);
-      if (!has(st[6], T.formula)) failures.push(`${name}: phase 6 missing formula`);
+      if (!has(st[6], T.micFailed)) failures.push(`${name}: phase 6 missing mic-failed line`);
+      if (!has(st[6], 'done =')) failures.push(`${name}: phase 6 missing done definition`);
+      if (!has(st[6], zh ? '写回' : 'write-back')) failures.push(`${name}: phase 6 missing write-back definition`);
+      if (!has(st[6], 'i =')) failures.push(`${name}: phase 6 missing i definition`);
+      if (!(has(st[6], 'read progress') || has(st[6], '读取进度'))) failures.push(`${name}: phase 6 missing p definition`);
+      if (!has(st[6], T.subst)) failures.push(`${name}: phase 6 missing failure-case substitution`);
 
       for (const ph of SAMPLES) {
         if (view.gateFont && st[ph].minFont !== null && st[ph].minFont < 10) failures.push(`${name}@p${ph}: minFont ${st[ph].minFont}`);
@@ -162,6 +162,34 @@ try {
         focus2y: st[2].focus?.y, focus3y: st[3].focus?.y, focus5y: st[5].focus?.y,
         errorState: st[2].texts, continueState: st[3].texts, storeState: st[5].texts });
     }
+  }
+  // Step 3 -> Step 5 seam: Step 5 must declare a separate constructed case, so its
+  // mic-final outcome cannot be read as Step 3's mic-failure record.
+  const seam = {};
+  for (const view of [
+    { name: 'en-desktop', lang: 'en', width: 1440, height: 900, mobile: false },
+    { name: 'zh-390', lang: 'zh', width: 390, height: 844, mobile: true },
+  ]) {
+    for (const [stepNum, stepIdx, key] of [[3, 2, 's3'], [5, 4, 's5']]) {
+      const page = await browser.tab({ width: view.width, height: view.height, mobile: view.mobile });
+      await page.goto(chapter);
+      await page.evaluate(`localStorage.setItem('lang', '${view.lang}')`);
+      await page.goto(`${chapter}?step=${stepNum}`);
+      if (!(await waitFor(page, attrStep, String(stepIdx)))) failures.push(`seam ${view.name} ${key}: not step ${stepIdx}`);
+      const fp = String(await page.evaluate(`(() => document.querySelector('.viz')?.getAttribute('data-animation-final-phase'))()`));
+      if (!(await waitFor(page, attrPhase, fp))) failures.push(`seam ${view.name} ${key}: no final phase`);
+      seam[`${view.name}-${key}`] = await page.evaluate(readState);
+      await page.close();
+    }
+    const s3 = seam[`${view.name}-s3`], s5 = seam[`${view.name}-s5`];
+    if (!s3 || !s5) continue;
+    const zh = view.lang === 'zh';
+    if (!has(s3, zh ? '构造例：麦克风' : 'constructed case: mic')) failures.push(`seam ${view.name}: Step 3 missing mic-failure constructed-case label`);
+    if (!has(s5, zh ? '构造例：系统' : 'constructed case: system')) failures.push(`seam ${view.name}: Step 5 missing a separate system-failure constructed-case label (old all-success outcome returned?)`);
+    if (!has(s3, zh ? '麦克风存档：直播行' : 'mic store: live lines')) failures.push(`seam ${view.name}: Step 3 mic store not live`);
+    if (!has(s3, zh ? '系统存档：终稿 ✓ 已换' : 'system store: final ✓ swapped')) failures.push(`seam ${view.name}: Step 3 system store not final`);
+    if (!has(s5, zh ? 'mic · 终稿行 ✓' : 'mic · final lines ✓')) failures.push(`seam ${view.name}: Step 5 mic store not final`);
+    if (!has(s5, zh ? 'system · 直播行 · 留下' : 'system · live lines · kept')) failures.push(`seam ${view.name}: Step 5 system store not kept`);
   }
 } finally {
   clearInterval(keepAlive);

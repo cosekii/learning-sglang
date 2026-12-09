@@ -4,7 +4,7 @@
     {
       "name": "step3-en-desktop-direct",
       "phases": "0/1/2/3/4/5/6",
-      "minFont": 13.81,
+      "minFont": 13.503,
       "p2err": true,
       "p3continue": 2,
       "p5sysFinal": true,
@@ -73,7 +73,7 @@
     {
       "name": "step3-en-desktop-previous",
       "phases": "0/1/2/3/4/5/6",
-      "minFont": 13.81,
+      "minFont": 13.503,
       "p2err": true,
       "p3continue": 2,
       "p5sysFinal": true,
@@ -142,7 +142,7 @@
     {
       "name": "step3-zh-desktop-direct",
       "phases": "0/1/2/3/4/5/6",
-      "minFont": 13.81,
+      "minFont": 13.503,
       "p2err": true,
       "p3continue": 2,
       "p5sysFinal": true,
@@ -211,7 +211,7 @@
     {
       "name": "step3-zh-desktop-previous",
       "phases": "0/1/2/3/4/5/6",
-      "minFont": 13.81,
+      "minFont": 13.503,
       "p2err": true,
       "p3continue": 2,
       "p5sysFinal": true,

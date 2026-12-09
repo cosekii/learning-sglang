@@ -83,7 +83,7 @@ $$ \text{progress} = \frac{i + p}{\text{trackN}}, \quad i = \text{tracks already
 
 | Symbol | What it is | From |
 |---|---|---|
-| $i$ | tracks already finished (0, then 1) | `finalize.go:56` |
+| $i$ | the track's zero-based source index: mic is 0, system is 1 (the loop index, not a success count) | `finalize.go:50`, `finalize.go:56` |
 | $p$ | the current track's chunk progress, 0 → 1 | `finalize.go:57-61` |
 | trackN | the mode's track count (2) | `finalize.go:48` |
 
@@ -91,9 +91,9 @@ $$ \text{progress} = \frac{i + p}{\text{trackN}}, \quad i = \text{tracks already
 
 | Quantity | Arithmetic | Result |
 |---|---|---|
-| start of track 1 | $(0 + 0) \div 2$ | 0 |
-| start of track 2 | $(1 + 0) \div 2$ | 0.5 |
-| both tracks finish | $(1 + 1) \div 2$ | 1 |
+| start of mic (i=0, p=0) | $(0 + 0) \div 2$ | 0 |
+| start of system (i=1, p=0) | $(1 + 0) \div 2$ | 0.5 — even though mic failed, because i is the index |
+| all-success example, both finish (derived, not this slide) | $(1 + 1) \div 2$ | 1 |
 
 ### Per track, and only finished tracks are written back
 
@@ -133,18 +133,18 @@ Step 5 shows the failure path: a track whose re-read stops mid-way.
 
 ## Step 5 · A failed re-read keeps the live lines
 
-> **In one line:** If a track's re-read fails mid-track, the pass stops for that track, its live lines stay in the store, the meeting is marked interrupted, and the recording waits seven days for a reprocess; a meeting that kept no recording cannot be reprocessed.
+> **In one line:** In a second constructed case, system's re-read fails mid-track: its live lines stay in the store, the meeting is marked interrupted, and the recording waits seven days for a reprocess; a meeting that kept no recording cannot be reprocessed.
 
 ### On the stage
 
-- **THE STORE** already holds the mic track's final lines ✓ — the mic was track 1 of 2 (Step 3) and was replaced first.
+- This is a **second constructed case**, separate from Step 3's mic failure: here mic (track 1) already succeeded and was written first, so **THE STORE** holds the mic track's final lines ✓.
 - **SYSTEM TRACK · re-reading**: chunk 1 ✓, chunk 2 ✗ in red, chunk 3 greyed as "never ran"; the pass stops mid-track.
 - The meeting pill turns red: **INTERRUPTED**.
-- Lines: the mic track was replaced first, so it keeps its final lines; the failed track keeps its live lines — nothing is lost; the recording waits 7 days for a reprocess (Ch. 12 Step 6's clock); no recording kept → no reprocess, the transcript stays.
+- Lines: the mic track was replaced first, so it keeps its final lines; the failed system track keeps its live lines — nothing is lost; the recording waits 7 days for a reprocess (Ch. 12 Step 6's clock); no recording kept → no reprocess, the transcript stays.
 
 ### Failure skips the track, keeps the live text
 
-Inside the pass, a failing track is skipped — its error is remembered and the loop continues, so other tracks still replace (`finalize.go:60-67`). Because the failed track never reaches `ReplaceSegments`, its live lines stay exactly as they were; the first error then marks the meeting interrupted and, with keep-audio off, sets the recording's deadline to now + 7 days (`finalize.go:92-104`, `467-478`), the same clock and hourly sweep as Ch. 12 Step 6. `ErrFinalizeRetry` names this state: the final pass stopped mid-track, live segments stay (`finalize.go:24-25`). `Reprocess` reruns the whole pass on the kept recording (`manager_finalize.go:15-53`); a done meeting that kept no recording returns `ErrNoRecording` and its transcript stays as it is (`manager_finalize.go:11-12`, `26`).
+Inside the pass, a failing track is skipped — its error is remembered and the loop continues (`finalize.go:62-66`). Here system is the last track, so the loop then ends; the failed track never reaches the write-back loop, so its live lines stay exactly as they were (`finalize.go:83-95`). The first error then marks the meeting interrupted and, with keep-audio off, sets the recording's deadline to now + 7 days (`finalize.go:96-99`, `467-478`), the same clock and hourly sweep as Ch. 12 Step 6. `ErrFinalizeRetry` names this state: the final pass stopped mid-track, live segments stay (`finalize.go:24-25`). `Reprocess` reruns the whole pass on the kept recording (`manager_finalize.go:15-53`); a done meeting that kept no recording returns `ErrNoRecording` and its transcript stays as it is (`manager_finalize.go:11-12`, `26`).
 
 ### Next
 

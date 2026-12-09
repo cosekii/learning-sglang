@@ -13006,3 +13006,21 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **finding 计数**：修 **1（Voxt-136）**；关闭／新增 **0／0**（交协调复审）。
 - **提交**：`[d] Fix Voxt Step 3 order, pinned refs, failure branch and scoring (Voxt-136)`，含组件、双语 deep、MDX、生成 transcript、审计脚本、正负 `report.json`、VLM 原始答案与本节；推 `origin/tutorials`。
 - **下一步（本线）**：不等待复审，按 direction 接 **Voxt-137→141→142→143**；不重复返工已推 Voxt-127～136。
+
+## lane d · 2026-12-08 23:15 · Voxt-136 修订③：Step 5 独立构造例、`i` 定义、舞台大白话＋实测视觉/冷读（更正 23:05 段）
+
+- **来源**：协调复审对 `0f4ff0cb` 三项：① Step 3 让 mic 保留直播行，Step 5 却显示 `mic · final lines ✓` 并把原因算到 Step 3，记录断裂；② deep 把 `i` 说成「已认完的音轨」，但 pinned `finalize.go:50,56` 的 `i` 是零基来源下标（mic 失败时系统仍是 i=1）；③ 舞台用了 `write-back`、`done`、`i`、`p` 却没有大白话定义，且报告没有实测视觉/儿童冷读就保留 R1–R5=10/10。
+- **修复①（Step 3→5 记录连续）**：Step 5 明确标成**第二个构造例**——subtitle「constructed case: system fails mid-track」/「构造例：系统音轨中途失败」，caption 加「In this second constructed case…／这是第二个构造例…」，ARIA 与双语 deep 都写明「和 Step 3 的麦克风失败是两回事：这里麦克风已认完、先被写回，系统是最后一条失败」。deep 把「other tracks still replace」改成「system 是最后一条，循环随后结束」。新增 **Step 3→5 seam 断言**：Step 3 必须是「constructed case: mic」且 mic 直播／system 终稿；Step 5 必须是「constructed case: system」且 mic 终稿／system 直播；两者标签不同。旧的「未标注、沿用全成功 Step 3」会在 seam 处失败。
+- **修复②（`i` 定义）**：双语 deep 的符号表把 `i` 改成「音轨在模式顺序里的零基下标：麦克风 0、系统 1（是循环下标，不是成功计数）」／「the track's zero-based source index … not a success count」，引用 pinned `finalize.go:50`、`:56`。代入表改为「麦克风开始 (0+0)÷2=0」「系统开始 (1+0)÷2=0.5——即使麦克风失败，因为 i 是下标」「全部成功的旁例：两条都认完（推导，不在本图）(1+1)÷2=1」。审计新增断言：终相必须出现 `(1 + 0) ÷ 2 = 0.5`。
+- **修复③（舞台大白话＋R2/R3 重评）**：Step 3 终相在舞台上用大白话定义 `done`（认完的音轨）、`write-back`（全部读完后再换存档行）、`i`（音轨顺序：麦克风 0、系统 1，不是计数）、`p`（这条的读取进度），并代入「系统从 (1+0)÷2=0.5 开始，即使麦克风失败」。**重评**：R3 新词都在本步有定义 → 2；R2 一步仍只讲一个机制（逐轨终认＋失败继续），i／p／done／write-back 是该机制的标签 → 2。caption readability 0 机械问题；R4／R5 文本通过；R1 文本冷读：「先读的麦克风失败也不停，这一遍照样读系统音轨；最后只换系统音轨的行，麦克风还是直播行。」
+- **实测视觉 / scoped 冷读（记录实际输出，`.bot/out/voxt136-vlm/coldread.json`）**：`qwen2.5vl:7b` 读 en-desktop、zh-390 的 Step 3 终相与 Step 5 终相：
+  - **en-desktop Step 3：正确**——「先读的 mic 失败后这一遍照样读 system；最后 system 存档变 final、mic 保留 live；done/write-back/i/p 的定义读对；i=1、从 0.5 开始；无文字重叠／出框／过小」。
+  - **zh-390 Step 3：错误**——复述说成「这一遍不会读系统音轨」，代入说成「进度从 0 开始」（应为 0.5）；定义部分读对，布局报无问题。**故 R6／视觉复核 inconclusive，不能报通过**。
+  - **en-desktop Step 5：正确**——「stage 说这是单独的 constructed case（system 中途失败），store 显示 mic final、system live lines kept」。
+  这是 7B VLM scoped 旁证，**不是人眼或真实儿童冷读**；真实儿童冷读仍未 run。
+- **分数（按实测，非协调 verdict）**：易读 **R1–R5 = 10/10（文本；R2=2、R3=2 因本步已定义）**；**R6 视觉复核 inconclusive、真实儿童冷读 unrun → 不报 12/12，不宣布完成**。原十二项**非视觉十项 = 20/20**；**§2 #4／#5 unrun**，不报 24/24。
+- **硬门（dev 4323）**：`npm run build` **122 页**；`ONLY=13` transcript **6 steps** 无 flag（Step 3 终相含四条定义＋代入，Step 5 含「constructed case: system fails mid-track」）；`ONLY=13` mobile 三宽 `no layout breaks`（修掉 430 px Step 5 subtitle 出界）；`ONLY=13 STEP=3 LANG=zh` mobile 三宽过；`STEP=3`／`STEP=5` readability **0 mechanical**；`deep-check 13` **ok**；`ONLY=13` zh-check `ok`／`all clear`；`git diff --check` 通过。`transcript/README.md` 无关 churn 已还原。
+- **审计矩阵（`.bot/out/voxt136-audit.mjs`）**：6 组合 × 7 相 `failures=[]`（含新增的 done／write-back／i／p／代入断言与 Step 3→5 seam），负控 `NEGATIVE=1` 独立输出 **6 failures、EXIT=1**；`report.json` 记录 error／continue／store 三个 DOM 文本态。
+- **finding 计数**：修 **1（Voxt-136）**；关闭／新增 **0／0**。
+- **提交**：`[d] Separate Voxt Step 5 case, fix i, define symbols and record the visual read (Voxt-136)`，含组件、双语 deep、生成 transcript、审计脚本、正负 `report.json`、VLM 原始答案与本节；推 `origin/tutorials`。
+- **下一步（本线）**：不等待复审，按 direction 接 **Voxt-137→141→142→143**；不重复返工已推 Voxt-127～136。

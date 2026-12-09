@@ -1,27 +1,33 @@
 {
   "model": "qwen2.5vl:7b",
+  "shots": {
+    "en-desktop-s3": ".bot/out/voxt136-vlm/en-desktop-s3.png",
+    "en-desktop-s5": ".bot/out/voxt136-vlm/en-desktop-s5.png",
+    "zh-390-s3": ".bot/out/voxt136-vlm/zh-390-s3.png",
+    "zh-390-s5": ".bot/out/voxt136-vlm/zh-390-s5.png"
+  },
   "reviews": [
     {
       "view": "en-desktop",
+      "step": 3,
       "answers": {
-        "retell": "If the first track fails, the pass still reads the other. At the end, the system's store changed, and the mic kept its live lines.",
-        "errorContinue": "In the first image, the mic track had an error with \"chunk 2\" marked as \"x\" and \"never ran,\" indicating that the second chunk failed and the track stopped.\n\nIn the second image, the system track started reading with \"chunk 1,\" \"chunk 2,\" and \"chunk 3\" visible, showing that the pass continued and the system track began processing the chunks.",
-        "finalStores": "In the frame, the stores are labeled as follows:\n\n- On the left side, under the \"mic.wav\" section:\n  - \"chunk 1\" is labeled as \"read → find speech → chunks → transcribe\"\n  - \"chunk 2\" is labeled as \"error kept · this track stops\"\n  - \"never ran\" is labeled as \"mic store: live lines\"\n\n- On the right side, under the \"system.wav\" section:\n  - \"chunk 1\" is labeled as \"read → find speech → chunks → transcribe\"\n  - \"chunk 2\" is labeled as \"done ✓ collected\"\n  - \"chunk 3\" is labeled as \"done ✓ collected\"\n\nThe text at the bottom of the frame states: \"When the meeting ends, the final pass re-reads the tracks one at a time. A failed track keeps its error and the pass runs the next.\"\n\nFrom this, we can infer that the \"system.wav\" store swapped to \"final ✓ swapped,\" while the \"mic.wav\" store is still in the \"live lines\" state. The \"system.wav\" store has completed its chunks and is in the \"final ✓ swapped\" state, indicating that it has been processed and finalized. The \"mic.wav\" store, however, has a failed track (\"chunk 2\") and is still in the \"live lines\" state, indicating that it is still being processed and has not yet been finalized.",
-        "layout": "No, there is no text that overlaps, leaves its box, or gets too small to read in the final frame."
+        "retell": "After the mic track fails first, the pass still reads the system track. At the end, the system store changed to \"final ✓ swapped,\" while the mic store kept \"live lines.\" The picture explains that \"done\" refers to the finished tracks, only the system is written back, and \"write-back\" occurs after all reads, swapping the stored lines. The track order is indicated by \"i\" (mic 0, system 1), not a count, and \"p\" represents the read progress.",
+        "subst": "The stage shows a substitution where the system track's i is 1, and it starts at a progress of 0.5.",
+        "layout": "No."
       }
     },
     {
       "view": "zh-390",
+      "step": 3,
       "answers": {
-        "retell": "如果先读的那条音轨失败，这一遍还会读另一条音轨。系统音轨的存档被换，直播行音轨保留。",
-        "errorContinue": "根据图片内容：\n\n1. 第一张图中，麦克风音轨（mic.wav）的“第2块”被标记为“×”，表示该部分被标记为错误或未通过，因此这一部分可能需要重新读取或确认。\n2. 第二张图中，系统音轨（system.wav）的“第1块”、“第2块”和“第3块”都被标记为“块”，表示这些部分已经被读取并确认，因此这一遍继续进行。",
-        "finalStores": "在这张图片中，左边（麦克风）和右边（系统）的存档分别写有不同的内容。\n\n- 左边（麦克风）的存档写的是“直播行”，表示这是麦克风存档的内容。\n- 右边（系统）的存档写的是“终稿”，表示这是系统存档的内容，并且已经换成了终稿。\n\n因此，右边（系统）的存档已经换成了终稿，而左边（麦克风）的存档还是直播行。",
-        "layout": "根据图片内容，以下是逐项回答：\n\n1. **文字互相盖住**：\n   - 没有文字互相盖住的情况。\n\n2. **文字超出方框**：\n   - 没有文字超出方框的情况。\n\n3. **文字小到读不清**：\n   - 没有文字小到读不清的情况。\n\n总结：这张图片中的文字没有互相盖住、超出方框或小到读不清的情况。"
+        "retell": "如果先读的麦克风失败，这一遍不会读系统音轨。最后系统音轨的存档被换，麦克风音轨保留直播行。图中用大白话解释如下：done表示认完的音轨，只有系统；写回表示全读完后再换存档行；i表示顺序（麦克风0、系统1）；p表示这条的读取进度。",
+        "subst": "系统音轨的 i 是 1，进度从 0 开始。",
+        "layout": "根据图片内容，以下逐项回答：\n\n1. **文字互相盖住**：没有。\n2. **文字超出方框**：没有。\n3. **文字小到读不清**：没有。\n\n图片中的文字清晰可见，没有出现文字互相盖住、超出方框或小到读不清的情况。"
       }
     },
     {
-      "view": "zh-390",
-      "phoneFit": "是的，这张截图里可以看到整段小舞台、下面的说明文字、以及可点的前后箭头按钮。底部没有被截掉。"
+      "step": 5,
+      "answer": "Yes, the stage says it is a separate constructed case (system fails mid-track). The store shows mic as final and system as live lines kept."
     }
   ]
 }

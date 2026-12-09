@@ -1,19 +1,34 @@
-// Voxt-136 Step 3 scoped visual read with the local vision model (raw answers recorded, not a pass claim).
+// Voxt-136 Step 3 + Step 5 scoped visual read with the local vision model (raw answers recorded).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-const dir='.bot/out/voxt136-audit'; const out='.bot/out/voxt136-vlm'; mkdirSync(out,{recursive:true});
+import { launch, sleep } from '../../scripts/lib/browser.mjs';
+const base='http://localhost:4323/learning-sglang';
+const ch=base+'/voxt/ch/meeting-live-and-final/';
+const out='.bot/out/voxt136-vlm'; mkdirSync(out,{recursive:true});
 const b64=(p)=>readFileSync(p).toString('base64');
-const img=(v,p)=>b64(`${dir}/step3-${v}-direct-p${p}.png`);
-const ask=async(images,prompt)=>{const r=await fetch('http://127.0.0.1:11434/api/generate',{method:'POST',body:JSON.stringify({model:process.env.VLM||'qwen2.5vl:7b',prompt,images,stream:false,options:{temperature:0}})});if(!r.ok)throw new Error('ollama '+r.status);return (await r.json()).response.trim();};
-const reviews=[];
-for(const view of ['en-desktop','zh-390']){
-  const zh=view==='zh-390'; const a={};
-  a.retell=await ask([img(view,6)], zh?'这是一课的一步。用一两句话说出：如果先读的那条音轨失败，这一遍还会不会读另一条？最后哪条音轨的存档被换、哪条保留直播行？只描述看得见的。':'This is one step of a tutorial. In one or two sentences: if the first track fails, does the pass still read the other? At the end, which track\'s store changed and which kept live lines? Only describe what you can see.');
-  a.errorContinue=await ask([img(view,2),img(view,3)], zh?'这两张是先后两个时刻。第一张里麦克风音轨怎么了？第二张里系统音轨有没有开始读（说明这一遍继续了）？只根据图回答。':'These are two moments. In the first, what happened to the mic track? In the second, did the system track start reading (showing the pass continued)? Answer only from the images.');
-  a.finalStores=await ask([img(view,5)], zh?'看这张：左边（麦克风）和右边（系统）的存档各写什么？哪个换成了终稿，哪个还是直播行？':'Look at this frame: what does each store say, the mic on the left and system on the right? Which swapped to final, which is still live lines?');
-  a.layout=await ask([img(view,6)], zh?'看这张最终画面：有没有文字互相盖住、超出方框、或小到读不清？逐项回答有或没有并指出位置。':'Look at this final frame: does any text overlap, leave its box, or get too small to read? Answer yes/no and name the location.');
-  reviews.push({view,answers:a}); console.log(JSON.stringify({view,...a},null,2));
+const ask=async(images,prompt)=>{const r=await fetch('http://127.0.0.1:11434/api/generate',{method:'POST',body:JSON.stringify({model:process.env.VLM||'qwen2.5vl:7b',prompt,images,stream:false,options:{temperature:0}})});if(!r.ok){const t=await r.text();throw new Error('ollama '+r.status+' '+t.slice(0,200));}return (await r.json()).response.trim();};
+const browser=await launch({width:1440,height:900});
+const shot={};
+for(const v of [{n:'en-desktop',lang:'en',tab:{}},{n:'zh-390',lang:'zh',tab:{width:390,height:844,mobile:true}}]){
+  for(const [stepN,idx] of [[3,2],[5,4]]){
+    const page=await browser.tab(v.tab);
+    await page.goto(ch); await page.evaluate(`localStorage.setItem('lang','${v.lang}')`);
+    await page.goto(ch+`?step=${stepN}`);
+    let fp='?';
+    for(let i=0;i<250;i++){const s=await page.evaluate(`(()=>{const r=document.querySelector('.viz');return [r?.getAttribute('data-animation-step'),r?.getAttribute('data-animation-phase'),r?.getAttribute('data-animation-final-phase')]})()`); if(s[0]===String(idx)&&s[1]===s[2]){fp=s[2];break;} await sleep(50);}
+    const file=`${out}/${v.n}-s${stepN}.png`; writeFileSync(file, await page.screenshot()); shot[`${v.n}-s${stepN}`]=file;
+    await page.close();
+  }
 }
-const fit=await ask([img('zh-390',6)],'这是手机截图。整段小舞台、下面的说明文字、以及可点的前后箭头按钮，能在这张截图里同时看到吗？底部有没有被截掉？只根据这张截图回答。');
-reviews.push({view:'zh-390',phoneFit:fit}); console.log(JSON.stringify({view:'zh-390',phoneFit:fit},null,2));
-writeFileSync(`${out}/coldread.json`,JSON.stringify({model:process.env.VLM||'qwen2.5vl:7b',reviews},null,2));
-console.log('wrote',`${out}/coldread.json`);
+await browser.close();
+const reviews=[];
+for(const v of ['en-desktop','zh-390']){
+  const zh=v==='zh-390'; const a={};
+  a.retell=await ask([b64(shot[`${v}-s3`])], zh?'这是一课的一步。用一两句话说出：先读的麦克风失败后，这一遍还会不会读系统音轨？最后哪条音轨的存档被换、哪条保留直播行？图里怎样用大白话解释 done、写回、i、p？只描述看得见的。':'This is one step. In one or two sentences: after the mic track fails first, does the pass still read the system track? At the end, which store changed and which kept live lines? How does the picture plainly explain done, write-back, i and p? Only describe what is visible.');
+  a.subst=await ask([b64(shot[`${v}-s3`])], zh?'图上写的代入式是什么？系统音轨的 i 是几，进度从多少开始？只读图上文字回答。':'What substitution does the stage show? What is system track\'s i and what progress does it start at? Answer only from the visible text.');
+  a.layout=await ask([b64(shot[`${v}-s3`])], zh?'看这张：有没有文字互相盖住、超出方框、或小到读不清？逐项回答有或没有。':'Look at this frame: does any text overlap, leave its box, or get too small to read? Answer yes/no.');
+  reviews.push({view:v,step:3,answers:a}); console.log(JSON.stringify({view:v,step:3,...a},null,2));
+}
+const s5=await ask([b64(shot['en-desktop-s5'])], 'This is the next failure step. Does the stage say it is a separate constructed case (system fails mid-track)? Does the store show mic as final and system as live lines kept? Answer only from the visible text.');
+reviews.push({step:5,answer:s5}); console.log(JSON.stringify({step:5,answer:s5},null,2));
+writeFileSync(`${out}/coldread.json`,JSON.stringify({model:process.env.VLM||'qwen2.5vl:7b',shots:shot,reviews},null,2));
+console.log('wrote coldread.json');
