@@ -27,13 +27,13 @@
     mobileFoot: 'Constructed rate 0.8 · pinned default 1.', mobileFootZh: '构造比率 0.8 · 固定默认 1。',
     phaseCount: 4, desktopH: 690, phoneH: 920,
   }, {
-    caption: 'A lock lets one task update the count at a time. A late success becomes padding after the target.',
-    captionZh: '锁让 task 逐个更新计数。达到目标后，晚到的成功结果也变成 padding。',
-    title: 'Four real results, then only padding', titleZh: '4 份真实结果，之后只留 padding',
-    mobileTitle: '4 real · late success = padding', mobileTitleZh: '4 份真实 · 晚到成功变 padding',
-    foot: 'Failure-free main example · late success is a separate race.', footZh: '主例没有失败 · 晚到成功是独立的竞态例。',
-    mobileFoot: 'No failures · late success is separate.', mobileFootZh: '主例无失败 · 晚到例独立。',
-    phaseCount: 6, desktopH: 700, phoneH: 800,
+    caption: 'A lock lets one task update the count at a time. In a separate race, late L becomes padding after the target.',
+    captionZh: '锁让 task 逐个更新计数。独立竞态中，晚到的 L 在目标后变成 padding。',
+    title: 'Four real results, late L as padding', titleZh: '4 份真实结果，晚到 L 变 padding',
+    mobileTitle: '4 real · late L = padding', mobileTitleZh: '4 份真实 · 晚到 L 变 padding',
+    foot: 'Failure-free main example · late L is a separate race.', footZh: '主例没有失败 · 晚到 L 是独立的竞态例。',
+    mobileFoot: 'No failures · late L is separate.', mobileFootZh: '主例无失败 · 晚到 L 例独立。',
+    phaseCount: 7, desktopH: 700, phoneH: 800,
   }, {
     caption: 'At the next poll, the monitor requests cancellation for E and F. `abort_all=True` also stops unrelated engine work.',
     captionZh: '下一次轮询时，监控请求取消 E 和 F。abort_all=True 还会停止无关的 engine 工作。',
@@ -117,7 +117,7 @@
   const H = $derived(phone ? cur.phoneH : cur.desktopH);
   const barX = $derived(phone ? 55 : 110);
   const timeScale = $derived(phone ? 24 : 55);
-  const resultKind = (i: number) => i < 4 ? (phase > i ? 'real' : 'running') : i === 4 && phase >= 5 ? 'padding' : 'running';
+  const resultKind = (i: number) => i < T.target ? (phase > i ? 'real' : 'running') : 'running';
   const failureKind = (i: number) => {
     if (i === 0) return phase >= 1 ? 'real' : 'running';
     if (i === 1) return phase >= 2 ? 'exception' : 'running';
@@ -166,8 +166,8 @@
             {/if}
           </g>
           <rect x={phone ? 20 : 30} y={phone ? 420 : 390} width={phone ? 260 : 315} height="108" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={phone ? 34 : 46} y={phone ? 450 : 420} class="small strong">{t(`TARGET ${T.target} REAL → REWARD → TRAINER`, `目标 ${T.target} 份真实 → reward → trainer`)}</text>
-          <text x={phone ? 34 : 46} y={phone ? 480 : 450} class="result">{T.targetTimeS} s</text>
+          <text x={phone ? 34 : 46} y={phone ? 450 : 420} class="small strong">{t(`TARGET ${T.target} ENDINGS → REWARD → TRAINER`, `目标 ${T.target} 次结束 → reward → trainer`)}</text>
+          <text x={phone ? 34 : 46} y={phone ? 480 : 450} class="result">{T.targetTimeS} s · {t('all real here', '全部为真实结果')}</text>
           <text x={phone ? 34 : 46} y={phone ? 508 : 480} class="tiny">{t(`count check at ${T.monitorPollS} s · repeats every 0.1 s`, `检查数量：${T.monitorPollS} 秒 · 每 0.1 秒一次`)}</text>
           <rect x={phone ? 20 : 375} y={phone ? 550 : 390} width={phone ? 260 : 315} height="108" rx="11" fill="var(--panel)" stroke="var(--line)" />
           <text x={phone ? 34 : 391} y={phone ? 580 : 420} class="small strong">{t('WAIT FOR ALL 6', '等待全部 6 份')}</text>
@@ -222,7 +222,7 @@
         <text x={phone ? 18 : 30} y={phone ? 48 : 58} class="label">{phone ? t('completion_lock = one task at a time', '锁 = 每次一个 task') : t('completion_lock = one task checks and increments at a time', 'completion_lock = 每次只有一个 task 检查并增加计数')}</text>
         {#if phone}<text x="18" y="70" class="tiny">{t('checks and increments the count', '检查并增加计数')}</text>{/if}
         <rect x={phone ? 20 : 110} y={phone ? 82 : 84} width={phone ? 260 : 500} height="70" rx="11" fill="var(--panel)" stroke="var(--line)" />
-        <text x={W / 2} y={phone ? 112 : 114} text-anchor="middle" class="result">completed_count = {Math.min(phase, T.target)} / {T.target}</text>
+        <text data-result-count x={W / 2} y={phone ? 112 : 114} text-anchor="middle" class="result">completed_count = {Math.min(phase, T.target)} / {T.target}</text>
         <text x={W / 2} y={phone ? 138 : 140} text-anchor="middle" class="tiny">{t('constructed lock-entry order: A → B → C → D', '构造的进锁顺序：A → B → C → D')}</text>
         {#each T.requestIds as id, i}
           {@const kind = resultKind(i)}
@@ -235,9 +235,20 @@
           <text data-result-status={id} x={x + (phone ? 246 : 646)} y={y + 25} text-anchor="end" class="tiny">{kind === 'real' ? t('real result', '真实结果') : kind === 'padding' ? 'padding' : t('running', '运行中')}</text>
           <text x={x + 14} y={y + (phone ? 50 : 44)} class="tiny">{i === 4 && kind === 'padding' ? (phone ? t('SEPARATE RACE · padding = placeholder', '独立竞态 · padding = 占位') : t('SEPARATE RACE · padding = placeholder for the late result', '独立竞态 · padding = 晚到结果的占位')) : kind === 'real' ? t('kept', '保留') : t('not counted yet', '尚未计数')}</text>
         {/each}
-        <g opacity={phase >= 5 ? 1 : 0} class="reveal">
-          <text x={W / 2} y={phone ? 692 : 606} text-anchor="middle" class="result">{phone ? t(`4 real · E padding · count ${T.target}`, `4 真实 · E padding · 计数 ${T.target}`) : t(`4 real + late E padding · count stays ${T.target}`, `4 真实 + 晚到 E padding · 计数保持 ${T.target}`)}</text>
-          <text x={W / 2} y={phone ? 736 : 650} text-anchor="middle" class="small strong">{t('Next: what if E and F are still running?', '下一步：如果 E 和 F 还在运行呢？')}</text>
+        <g data-late-race="L" data-state={phase >= 6 ? 'padding' : phase >= 5 ? 'late-success' : 'waiting'} opacity={phase >= 5 ? 1 : 0} class="reveal">
+          {#if phone}
+            <rect x="20" y="692" width="260" height="44" rx="8" fill={phase >= 6 ? 'var(--bg)' : 'var(--accent-soft)'} stroke={phase >= 6 ? 'var(--muted)' : 'var(--accent)'} stroke-dasharray={phase >= 6 ? '5 3' : '0'} />
+            <text x="34" y="712" class="tiny strong">{t('SEPARATE RACE · L', '独立竞态 · L')}</text>
+            <text x="34" y="730" class="tiny">{phase >= 6 ? t('padding = placeholder', 'padding = 占位') : t('late success', '晚到成功')}</text>
+          {:else}
+            <rect x="375" y="580" width="315" height="52" rx="8" fill={phase >= 6 ? 'var(--bg)' : 'var(--accent-soft)'} stroke={phase >= 6 ? 'var(--muted)' : 'var(--accent)'} stroke-dasharray={phase >= 6 ? '5 3' : '0'} />
+            <text x="391" y="602" class="tiny strong">{t('SEPARATE RACE · L', '独立竞态 · L')}</text>
+            <text x="391" y="626" class="tiny">{phase >= 6 ? t('padding = placeholder', 'padding = 占位') : t('late success', '晚到成功')}</text>
+          {/if}
+        </g>
+        <g data-main-result-summary opacity={phase >= 6 ? 1 : 0} class="reveal">
+          <text x={phone ? W / 2 : 46} y={phone ? 674 : 606} text-anchor={phone ? 'middle' : 'start'} class="result">{t(`4 real · E/F running · count stays ${T.target}`, `4 真实 · E/F 运行中 · 计数保持 ${T.target}`)}</text>
+          <text x={W / 2} y={phone ? 760 : 650} text-anchor="middle" class="small strong">{t('Next: what if E and F are still running?', '下一步：如果 E 和 F 还在运行呢？')}</text>
         </g>
       {/if}
       {#if step === 3}
@@ -458,8 +469,8 @@
   @media (min-width: 601px) {
     .footnote { font-size: 13px; }
     .viz[data-animation-step="1"] :is(.label, .small, .tiny, .footnote),
+    .viz[data-animation-step="2"] :is(.label, .small, .tiny, .footnote),
     .viz[data-animation-step="5"] :is(.label, .small, .tiny, .footnote) { font-size: 14px; }
-    .viz[data-animation-step="2"] .tiny { font-size: 14px; }
     .viz[data-animation-step="4"] .tiny, .viz[data-animation-step="4"] .mono { font-size: 14px; }
     .viz[data-animation-step="5"] .tiny { font-size: 14px; }
   }

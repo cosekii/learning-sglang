@@ -1,3 +1,18 @@
+## 2026-12-09 00:01 PST · lane k2 · ML-149：Ch.25 Step 3→4 的独立 L 竞态
+
+- **范围与选单**：开始 HEAD＝`0f4ff0cb`，工作树干净并已 fast-forward 到最新 origin。按任务顺序只修 **ML-149** 的 Ch.25 Step 3→4 身份接缝，并同步上轮指出的 Step 1 target 文案；不展开 ML-150／151，不改其他章或 `.bot/memory/`。本轮形成 **1 项 ML-149 修复材料**，finding 新增／关闭 **0／0**，ML-149 保持开放。
+- **修复**：Step 3 主例 A–D 逐个成为真实结果，E／F 在所有相位都继续运行。独立 L 在 D 完成后的下一相才出现为 `late success`，随后同一卡片变成 `padding = 占位`，计数保持 4。Step 4 从主例 E／F 运行开始，依次请求取消、返回 padding，最后 gather 为 4 real＋2 padding，L 不进入这一步。Step 1 改为 `TARGET 4 ENDINGS`，并只在无失败例中写 `all real here`；双语 deep 的 target 也统一为结束事件。
+- **独立复审与整改**：`pstack-reviewer` 因模型配置不存在而未运行。general fallback 首轮指出 Step 1 deep 仍写四份结果、L 只有结果口号、中文负控漏词和 E/F 只验末相；第二轮指出 transcript 未重生成、D 与 L 同相以及旧中文短语漏检。现 L 按 D 完成→late success→padding 分相演示，审计补全逐相身份、取消顺序、双语负控和 transcript 新旧文案门。终审 **GO：Steps 3、4 易读各 12/12、十项非视觉原项各 20/20，0 内容洞、0 个 DOM／几何显示洞、0 审计证据洞**。视觉 #4／#5 与真实儿童冷读未运行，不写成 24/24 或视觉 GO。scoped M/S/F/X＝**2/0/0/0**。
+- **最终硬门**：`npm run build` **122 页**通过；Ch.25 transcript 连续两次 SHA-256 均为 `0a38fa332746816b68515dfbf00547a10b538c813820dc2f7fd94f06647bf2cd`，**8 步、0 flags**；Steps 1、3、4 readability 均 **0 机械问题**；deep-check **ok（8 steps）**；zh-check **all clear**；英文整章和中文 Steps 1、3、4 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，`transcript/README.md` 无 diff。
+- **逐相与 drawer 证据**：`TAG=stage` 得 **30 stage entries、180 stage states、failures=[]**，`TAG=deep` 得 **40 deep entries、failures=[]**，分别在 `.bot/out/ml25-audit/ml25-s1-2-3-4-6-stage-audit.json` 与 `ml25-s1-2-3-4-6-deep-audit.json`。覆盖五步的英中桌面、中文 390 px、direct／previous、全部相位和英中四宽 drawer。审计核对 D→L→padding 的独立相位、E/F 全程身份、取消顺序、Step 1 target 语义、双语负控、transcript 新鲜度、ARIA、布局、颜色变量和 drawer 焦点／KaTeX 容纳。两次 unsettled-await 采集均重跑，未计作教程失败。
+- **图像与边界**：代表图 `.bot/out/ml25-audit/s3-en-1440-direct-p6.png` 与 `.bot/out/ml25-audit/s3-zh-390-direct-p6.png` 已生成；当前模型和 fallback reviewer 均不能读取 PNG，未目检，未做真实儿童冷读。未运行真实 verl、SGLang、训练、模型、GPU、CI、全站回归或辅助技术。自起 **4904** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4904`，打开 `http://localhost:4904/learning-sglang/ml-sys/ch/25-over-sampling-rollout/?step=3`。下一单元先重读 direction，再取 ML-150。
+
+**本轮总结（≤5 行）**：lane k2 修 ML Systems Ch.25 的 ML-149，主例 E/F 始终运行到 Step 4 被取消，独立 L 分相演示 late success→padding，不再撞身份。
+fallback reviewer 修后 GO：两步各 12/12、非视觉 20/20，0 内容洞、0 个 DOM／几何显示洞、0 审计证据洞；所有定向硬门通过。
+矩阵 30 entries、180 stage states＋40 deep states 零失败。代表图未目检；ML-149 不自行关闭。
+
+---
+
 ## 2026-12-08 22:28 PST · lane k1 · Omni-115 Chapter 10 Step 1：先看连续帧，再命名窗口
 
 - **范围与选单**：开始 HEAD＝`077bc3cb`，工作树干净。`f7b5a249` 已完成并推送 Omni-114，本轮不重复返工；Omni 表中没有开放 P0。按同章后续 scoped 单元只修 **Omni-115** 的 Chapter 10 Step 1、双语 deep／MDX、生成 transcript 和本报告，不碰其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-115 修复材料**，finding 不自行关闭；Omni-116～122 留给后续单元。

@@ -7,7 +7,7 @@
 - Over-sampling starts extra requests toward a target count of task endings. This failure-free example starts six and keeps four real results. A request takes one prompt in and returns one response. Rollout means that the current model writes responses, as defined in Ch. 6 Step 3.
 - The locator reads `PROMPT BATCH → ROLLOUT → REWARD → TRAINER`. Ch. 6 Steps 1–4 established the prompt, rollout and reward parts. Ch. 6 Step 7 shows the trainer consuming scored records.
 - Six request bars share one time scale. A, B, C and D finish at 1, 2, 3 and 4 seconds; E and F finish at 8 and 9 seconds in this constructed schedule.
-- The target card marks the fourth result at 4 seconds and points to reward and the trainer. The monitor notices the target at the next constructed poll, 4.1 seconds.
+- The target card marks the fourth task ending at 4 seconds and points to reward and the trainer. All four endings are real results in this failure-free run. The monitor notices the target at the next constructed poll, 4.1 seconds.
 - The wait-for-all card marks the sixth result at 9 seconds. Only this rule waits for E and F to finish naturally. The two cards compare completion times, not total rollout runtime.
 - The phase changes first reveal the four early completions, then the two late completions, then the consumer locator and the two stopping rules.
 
@@ -18,7 +18,7 @@ $$t_i=\text{completion time of request }i,\qquad t_4=4\ \mathrm{s},\qquad p=4.1\
 | Symbol | Meaning | Source |
 |---|---|---|
 | $t_i$ | Constructed completion time for request $i$ | This step's six input times |
-| $t_4$ | Time when the target of four results arrives | D, the fourth request |
+| $t_4$ | Time when the fourth task ending reaches the target | D, the fourth request |
 | $p$ | Next monitor poll after the target | Constructed from the implementation's 0.1-second polling interval |
 | $t_6$ | Last completion time when waiting for all six | F, the sixth request |
 
@@ -26,7 +26,7 @@ $$t_i=\text{completion time of request }i,\qquad t_4=4\ \mathrm{s},\qquad p=4.1\
 
 | Rule | Requests that must finish | Time shown on the stage |
 |---|---|---:|
-| Target four | A, B, C, D | $t_4=4$ s; monitor poll $p=4.1$ s |
+| Target four endings | A, B, C, D | $t_4=4$ s; monitor poll $p=4.1$ s |
 | Wait for all six | A through F | $t_6=9$ s |
 
 The last result comes $9-4=5$ seconds after the fourth result. This does not claim five seconds of total runtime savings. `run_with_cancellation` still waits for task cancellation, engine abort handling, padding construction and `asyncio.gather` before returning.
@@ -39,7 +39,7 @@ The source uses a real 0.1-second polling interval, while the six completion tim
 
 ### Next
 
-Step 2 starts six request tasks and one monitor, and derives the target of four from a non-default sampling rate.
+Step 2 starts six request tasks and one monitor, and derives the target of four task endings from a non-default sampling rate.
 
 Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1155-1177,1179-1213`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `rlhf/verl/multi-turn/release_log/over_sample.md`, design section.
 
@@ -82,16 +82,16 @@ Step 3 uses `completion_lock` to serialize the count check and increment, then s
 
 Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:86,1102-1106,1127-1153,1179-1186`.
 
-## Step 3 · Four real results, then only padding
+## Step 3 · Four real results, late L as padding
 
-**One sentence.** A lock serializes the successful workers' count checks, so the first four through that section keep their results and later successes become padding.
+**One sentence.** A lock serializes the successful workers' count checks, so the first four through that section keep their results; in a separate race, late L becomes padding.
 
 ### On the stage
 
 - `completion_lock` allows one task to check and increment `completed_count` at a time. The constructed entry order is A, B, C, D.
 - Each of those four rows changes from running to a real result while the count rises from 0 to 4.
-- E is a separate race example. Its successful result arrives after the target, so the worker replaces it with padding and leaves the count at 4.
-- F is still running at the end. The next step handles unfinished tasks rather than silently dropping them from the picture.
+- E and F stay running in the main example. Neither becomes padding here.
+- L belongs to a separate late-success race. Its card first reads `late success`, then changes to `padding = placeholder` while the main count stays at 4. Step 4 continues with main-example E and F, not L.
 
 ### Formula and symbols
 
@@ -113,7 +113,7 @@ $$c<T\implies c\leftarrow c+1$$
 | B | 1 | 2 | Real B |
 | C | 2 | 3 | Real C |
 | D | 3 | 4 | Real D |
-| E, separate late race | 4 | 4 | Padding |
+| L, separate late race | 4 | 4 | Padding |
 
 The lock orders the check-and-increment sections, not the engines' completion timestamps. The monitor reads the counter without acquiring this lock; cooperative execution on one event loop is **not expanded in this deep dive**. Exception handling is deliberately deferred to Step 6.
 

@@ -1,9 +1,9 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4321/learning-sglang/ml-sys/ch/25-over-sampling-rollout/';
-const STEPS = (process.env.STEPS || '1,2,6').split(',').map(Number);
+const STEPS = (process.env.STEPS || '1,2,3,4,6').split(',').map(Number);
 const TAG = process.env.TAG || 'all';
 const OUT_DIR = fileURLToPath(new URL('../.bot/out/ml25-audit/', import.meta.url));
 mkdirSync(OUT_DIR, { recursive: true });
@@ -82,6 +82,13 @@ const stateExpression = `(() => {
     bars: [...svg.querySelectorAll('[data-request-bar]')].map((el) => ({ id: el.getAttribute('data-request-bar'), width: +el.getAttribute('width') })),
     tasks: [...svg.querySelectorAll('[data-task-status]')].map((el) => ({ id: el.getAttribute('data-task-status'), text: el.textContent.trim() })),
     failures: [...svg.querySelectorAll('[data-failure-status]')].map((el) => ({ id: el.getAttribute('data-failure-status'), text: el.textContent.trim() })),
+    results: [...svg.querySelectorAll('[data-result-status]')].map((el) => ({ id: el.getAttribute('data-result-status'), text: el.textContent.trim() })),
+    cancellations: [...svg.querySelectorAll('[data-cancel-status]')].map((el) => ({ id: el.getAttribute('data-cancel-status'), text: el.textContent.trim() })),
+    resultCount: svg.querySelector('[data-result-count]')?.textContent.trim(),
+    lateRaceState: svg.querySelector('[data-late-race]')?.getAttribute('data-state'),
+    lateRaceVisible: shown(svg.querySelector('[data-late-race]')),
+    mainSummaryVisible: shown(svg.querySelector('[data-main-result-summary]')),
+    gatherCompleteVisible: shown(svg.querySelector('[data-gather-complete]')),
     monitorVisible: shown(svg.querySelector('[data-monitor-task]')),
     countRuleVisible: shown(svg.querySelector('[data-count-rule]')),
     completedCount: svg.querySelector('[data-completed-count]')?.textContent.trim(),
@@ -151,6 +158,34 @@ async function stageEntry(step, lang, width, height, entry) {
           requireText(scope, state, 'default 1 = all 6', '默认 1 = 全部 6 个', 'default-rate meaning');
           if (state.phase === 0 && (state.tasks.some((task) => task.text !== 'waiting' && task.text !== '等待启动') || state.monitorVisible || state.countRuleVisible)) fail(scope, 'task, monitor or counting rule advanced too early');
         }
+        if (step === 3) {
+          if (state.visibleText.includes('late E') || state.visibleText.includes('晚到 E')) fail(scope, 'late-E identity collision remains');
+          for (const id of ['E', 'F']) {
+            const row = state.results.find((result) => result.id === id);
+            if (row?.text !== 'running' && row?.text !== '运行中') fail(scope, `${id} does not stay running at phase ${state.phase}`);
+          }
+          if (state.phase < 5 && state.lateRaceVisible) fail(scope, 'L appeared before its late-success phase');
+          if (state.phase === 4 && (state.resultCount !== 'completed_count = 4 / 4' || state.lateRaceVisible)) fail(scope, 'D completion and L appearance share a phase');
+          if (state.phase === 5 && (!state.lateRaceVisible || state.lateRaceState !== 'late-success' || state.mainSummaryVisible || (!state.visibleText.includes('late success') && !state.visibleText.includes('晚到成功')))) fail(scope, 'L late-success phase missing or mixed with the summary');
+          if (state.phase === 5 && state.visibleText.includes('padding =')) fail(scope, 'L became padding before the final phase');
+          if (state.phase === 6 && (!state.lateRaceVisible || !state.mainSummaryVisible || state.lateRaceState !== 'padding' || (!state.visibleText.includes('padding = placeholder') && !state.visibleText.includes('padding = 占位')))) fail(scope, 'L padding transition or placeholder explanation missing');
+          if (state.phase === 0 && state.resultCount !== 'completed_count = 0 / 4') fail(scope, 'count advanced too early');
+        }
+        if (step === 4) {
+          if (state.visibleText.includes('late L') || state.visibleText.includes('晚到 L')) fail(scope, 'late L leaked into the main cancellation step');
+          const expected = (id) => state.cancellations.find((result) => result.id === id)?.text;
+          const requested = (id) => expected(id) === 'cancel requested' || expected(id) === '已请求取消';
+          if (state.phase === 0) {
+            for (const id of ['E', 'F', 'X']) if (expected(id) !== 'running' && expected(id) !== '运行中') fail(scope, `${id} is not running at phase 0`);
+            if (state.gatherCompleteVisible) fail(scope, 'gather completed too early');
+          }
+          if (state.phase === 1 && (!requested('E') || expected('F') !== 'running' && expected('F') !== '运行中')) fail(scope, 'E cancellation request order wrong');
+          if (state.phase === 2 && (!requested('E') || !requested('F'))) fail(scope, 'F cancellation request order wrong');
+          if (state.phase === 3 && expected('X') !== 'aborted' && expected('X') !== '已中止') fail(scope, 'X abort order wrong');
+          if (state.phase === 4 && (expected('E') !== 'padding' || !requested('F'))) fail(scope, 'E padding order wrong');
+          if (state.phase === 5 && (expected('E') !== 'padding' || expected('F') !== 'padding')) fail(scope, 'F padding order wrong');
+          if (state.phase === 6 && !state.gatherCompleteVisible) fail(scope, 'gather did not complete in final phase');
+        }
         if (step === 6) {
           requireText(scope, state, 'task endings, not real results', 'task 结束数，不是真实结果数', 'counter versus real-result definition');
           requireText(scope, state, 'ordinary exception', '普通异常', 'ordinary exception rule');
@@ -163,7 +198,7 @@ async function stageEntry(step, lang, width, height, entry) {
     }
     const first = states[0], last = states.at(-1);
     if (!first || !last || seen.size !== (last?.finalPhase ?? 0) + 1) fail(scope, `phase coverage ${seen.size}/${(last?.finalPhase ?? 0) + 1}`);
-    const signature = (s) => JSON.stringify({ bars: s?.bars, tasks: s?.tasks, failures: s?.failures, monitor: s?.monitorVisible, rule: s?.countRuleVisible, count: s?.completedCount, summary: s?.failureSummaryVisible, purpose: s?.purposeVisible });
+    const signature = (s) => JSON.stringify({ bars: s?.bars, tasks: s?.tasks, failures: s?.failures, results: s?.results, cancellations: s?.cancellations, resultCount: s?.resultCount, lateRace: s?.lateRaceState, mainSummary: s?.mainSummaryVisible, gather: s?.gatherCompleteVisible, monitor: s?.monitorVisible, rule: s?.countRuleVisible, count: s?.completedCount, summary: s?.failureSummaryVisible, purpose: s?.purposeVisible });
     if (first && last && signature(first) === signature(last)) fail(scope, 'static mechanism');
     if (last && step === 1) {
       if (!last.purposeVisible || !last.purposeInViewport || last.bars.some((bar) => bar.width <= 0)) fail(scope, 'purpose or bars did not complete');
@@ -171,6 +206,8 @@ async function stageEntry(step, lang, width, height, entry) {
       const chain = ['PROMPT BATCH', 'ROLLOUT', 'REWARD', 'TRAINER'].map((value) => last.visibleText.indexOf(value));
       if (chain.some((index, i) => index < 0 || (i > 0 && index <= chain[i - 1]))) fail(scope, 'consumer chain order missing');
       requireText(scope, last, 'Ch. 6 Steps 1–4, 7', '第 6 章第 1–4、7 步', 'Ch. 6 references');
+      requireText(scope, last, 'TARGET 4 ENDINGS', '目标 4 次结束', 'target ending wording');
+      requireText(scope, last, 'all real here', '全部为真实结果', 'failure-free real-result scope');
       requireText(scope, last, 'only this rule waits for E and F', '只有这种规则要等 E、F', 'wait-for-all scope');
     }
     if (last && step === 2) {
@@ -178,6 +215,28 @@ async function stageEntry(step, lang, width, height, entry) {
       requireText(scope, last, 'success + ordinary exception count', '成功 + 普通异常', 'counted event set');
       requireText(scope, last, 'late success + cancellation = not counted', '晚到成功 + 取消 = 不计数', 'uncounted event set');
       requireText(scope, last, 'count 0 / 4', 'count 0 / 4', 'initial counter');
+    }
+    if (last && step === 3) {
+      if (last.resultCount !== 'completed_count = 4 / 4' || !last.lateRaceVisible || !last.mainSummaryVisible || last.lateRaceState !== 'padding') fail(scope, 'count or independent L race did not complete');
+      for (const id of ['A', 'B', 'C', 'D']) {
+        const row = last.results.find((result) => result.id === id);
+        if (row?.text !== 'real result' && row?.text !== '真实结果') fail(scope, `${id} did not stay real`);
+      }
+      for (const id of ['E', 'F']) {
+        const row = last.results.find((result) => result.id === id);
+        if (row?.text !== 'running' && row?.text !== '运行中') fail(scope, `${id} does not stay running in the main example`);
+      }
+      requireText(scope, last, 'SEPARATE RACE · L', '独立竞态 · L', 'independent L identity');
+      requireText(scope, last, 'padding = placeholder', 'padding = 占位', 'padding explanation');
+      requireText(scope, last, 'E/F running', 'E/F 运行中', 'main E/F continuity');
+    }
+    if (last && step === 4) {
+      for (const id of ['E', 'F']) {
+        const row = last.cancellations.find((result) => result.id === id);
+        if (row?.text !== 'padding') fail(scope, `${id} did not reach padding in the main cancellation example`);
+      }
+      if (!last.gatherCompleteVisible) fail(scope, 'main gather did not complete');
+      requireText(scope, last, '4 real + 2 padding', '4 real + 2 padding', 'main gathered rows');
     }
     if (last && step === 6) {
       if (last.completedCount !== 'completed_count = 4 / 4' || !last.failureSummaryVisible) fail(scope, 'failure count or summary did not complete');
@@ -243,12 +302,24 @@ async function deepEntry(step, lang, width, height) {
     if (step === 1) {
       for (const value of ['PROMPT BATCH → ROLLOUT → REWARD → TRAINER', '4.1']) if (!record.text.includes(value)) fail(scope, `deep missing ${value}`);
       requireText(scope, textState, 'Ch. 6 Step 7', '第 7 步', 'trainer source step');
+      requireText(scope, textState, 'four task endings', '4 次 task 结束', 'deep target-ending semantics');
+      if (record.text.includes('target of four results') || record.text.includes('目标 4 份') || record.text.includes('第 4 份结果到达目标的时刻')) fail(scope, 'deep still calls the target real results');
       requireText(scope, textState, 'does not say that reward or training starts', '不表示 reward 或 trainer', 'consumer timing boundary');
     }
     if (step === 2) {
       for (const value of ['0.8', 'completed_count', 'CancelledError']) if (!record.text.includes(value)) fail(scope, `deep missing ${value}`);
       requireText(scope, textState, 'default', '默认', 'default-rate explanation');
       requireText(scope, textState, 'not a claim', '不证明', 'article-intent boundary');
+    }
+    if (step === 3) {
+      for (const value of ['L', 'E', 'F', 'padding']) if (!record.text.includes(value)) fail(scope, `deep missing ${value}`);
+      if (record.text.includes('late E') || record.text.includes('晚到 E')) fail(scope, 'deep late-E identity collision remains');
+      requireText(scope, textState, 'E and F stay running', 'E 和 F 在主例中继续运行', 'main E/F deep continuity');
+      requireText(scope, textState, 'Step 4 continues with main-example E and F, not L', '第 4 步接着处理主例的 E 和 F，不是 L', 'next-step identity bridge');
+    }
+    if (step === 4) {
+      for (const value of ['E', 'F', 'padding', 'gather']) if (!record.text.includes(value)) fail(scope, `deep missing ${value}`);
+      if (record.text.includes('late L') || record.text.includes('晚到 L')) fail(scope, 'late L leaked into the main cancellation deep dive');
     }
     if (step === 6) {
       for (const value of ['completed_count', 'success', 'exception']) if (!record.text.includes(value)) fail(scope, `deep missing ${value}`);
@@ -283,7 +354,15 @@ try {
   await browser.close();
 }
 
+const transcript = readFileSync(fileURLToPath(new URL('../transcript/ml-sys/25-over-sampling-rollout.md', import.meta.url)), 'utf8');
+for (const value of ['TARGET 4 ENDINGS → REWARD → TRAINER', 'SEPARATE RACE · L', 'padding = placeholder', 'The fourth task ending arrives']) {
+  if (!transcript.includes(value)) fail('transcript', `stale or missing ${value}`);
+}
+for (const value of ['TARGET 4 REAL', 'SEPARATE RACE · late L = padding', 'The fourth result arrives']) {
+  if (transcript.includes(value)) fail('transcript', `stale wording remains: ${value}`);
+}
+
 const report = { stageEntries, deepEntries, failures };
-writeFileSync(`${OUT_DIR}ml25-s${STEPS.join('-')}-audit.json`, JSON.stringify(report, null, 2));
+writeFileSync(`${OUT_DIR}ml25-s${STEPS.join('-')}-${TAG}-audit.json`, JSON.stringify(report, null, 2));
 console.log(JSON.stringify({ stageEntries: stageEntries.length, stageStates: stageEntries.reduce((n, e) => n + e.states.length, 0), deepEntries: deepEntries.length, failures }, null, 2));
 if (failures.length) process.exitCode = 1;

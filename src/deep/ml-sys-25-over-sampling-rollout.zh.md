@@ -7,7 +7,7 @@
 - 超额采样会多启动请求，以 task 结束事件数为目标。这个无失败例启动 6 个，保留 4 份真实结果。request 输入一个 prompt，输出一份回答。rollout 是当前模型写回答，与第 6 章第 3 步的定义相同。
 - 导读链写着 `PROMPT BATCH → ROLLOUT → REWARD → TRAINER`。第 6 章第 1–4 步建立 prompt、rollout 和 reward 的部分，第 7 步展示 trainer 使用打分后的记录。
 - 6 个请求共用一把时间尺。A、B、C、D 分别在 1、2、3、4 秒完成；E、F 在这个构造例里分别在 8、9 秒完成。
-- 目标卡标出第 4 份结果在 4 秒到达，并指向 reward 和 trainer。监控在构造的下一次轮询，即 4.1 秒，发现目标已经达成。
+- 目标卡标出第 4 次 task 结束在 4 秒到达，并指向 reward 和 trainer。这个无失败例的 4 次结束都是真实结果。监控在构造的下一次轮询，即 4.1 秒，发现目标已经达成。
 - 等待全部结果的卡片标出第 6 份结果在 9 秒到达。只有这种规则要等 E、F 自然完成。两张卡比较的是完成时刻，不是 rollout 总运行时间。
 - 动画先出现较早完成的 4 个请求，再出现较晚完成的 2 个请求，最后出现消费者导读链和两种停止规则。
 
@@ -18,7 +18,7 @@ $$t_i=\text{第 }i\text{ 个请求的完成时刻},\qquad t_4=4\ \mathrm{s},\qqu
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $t_i$ | 第 $i$ 个请求的构造完成时刻 | 本步输入的 6 个时间 |
-| $t_4$ | 第 4 份结果到达目标的时刻 | 第 4 个请求 D |
+| $t_4$ | 第 4 次 task 结束到达目标的时刻 | 第 4 个请求 D |
 | $p$ | 达到目标后的下一次监控轮询 | 按实现的 0.1 秒轮询间隔构造 |
 | $t_6$ | 等待全部请求时最后一份结果的时刻 | 第 6 个请求 F |
 
@@ -26,7 +26,7 @@ $$t_i=\text{第 }i\text{ 个请求的完成时刻},\qquad t_4=4\ \mathrm{s},\qqu
 
 | 规则 | 必须完成的请求 | 图上时刻 |
 |---|---|---:|
-| 目标 4 份 | A、B、C、D | $t_4=4$ 秒；轮询 $p=4.1$ 秒 |
+| 目标 4 次结束 | A、B、C、D | $t_4=4$ 秒；轮询 $p=4.1$ 秒 |
 | 等待全部 6 份 | A 到 F | $t_6=9$ 秒 |
 
 最后一份结果比第 4 份结果晚 $9-4=5$ 秒。这不等于总运行时间节省 5 秒。`run_with_cancellation` 返回前仍要等待任务取消、engine abort 处理、padding 构造和 `asyncio.gather`。
@@ -39,7 +39,7 @@ $$t_i=\text{第 }i\text{ 个请求的完成时刻},\qquad t_4=4\ \mathrm{s},\qqu
 
 ### 接下来
 
-第 2 步启动 6 个请求任务和 1 个监控任务，并用一个非默认采样率算出目标 4 份。
+第 2 步启动 6 个请求任务和 1 个监控任务，并用一个非默认采样率算出目标 4 次结束。
 
 来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1155-1177,1179-1213`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `rlhf/verl/multi-turn/release_log/over_sample.md` 设计思路节。
 
@@ -82,16 +82,16 @@ $$T=\operatorname{int}(6\times0.8)=\operatorname{int}(4.8)=4$$
 
 来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py:86,1102-1106,1127-1153,1179-1186`。
 
-## 第 3 步 · 4 份真实结果，之后只留 padding
+## 第 3 步 · 4 份真实结果，晚到 L 变 padding
 
-**一句话。** 锁让成功 worker 逐个检查计数，前 4 个通过检查的 worker 保留结果，更晚的成功结果变成 padding。
+**一句话。** 锁让成功 worker 逐个检查计数，前 4 个通过检查的 worker 保留结果；独立竞态中，晚到的 L 变成 padding。
 
 ### 图上是什么
 
 - `completion_lock` 每次只允许一个 task 检查并增加 `completed_count`。构造的进锁顺序是 A、B、C、D。
 - 这 4 行依次从运行中变成真实结果，计数也从 0 增加到 4。
-- E 是独立的竞态例。它的成功结果在达到目标后才返回，所以 worker 用 padding 替换它，计数保持 4。
-- F 在结尾仍在运行。下一步会处理未完成的任务，不会把它悄悄从图里删掉。
+- E 和 F 在主例中继续运行，这一步都不会变成 padding。
+- L 属于独立的晚到成功竞态。它的卡片先写 `late success`，随后变成 `padding = 占位`，主例计数保持 4。第 4 步接着处理主例的 E 和 F，不是 L。
 
 ### 公式与符号
 
@@ -113,7 +113,7 @@ $$c<T\implies c\leftarrow c+1$$
 | B | 1 | 2 | 真实 B |
 | C | 2 | 3 | 真实 C |
 | D | 3 | 4 | 真实 D |
-| E，独立晚到竞态 | 4 | 4 | padding |
+| L，独立晚到竞态 | 4 | 4 | padding |
 
 锁决定的是检查并增加计数的执行顺序，不是 engine 的完成时间顺序。监控读取计数时并不获取这把锁；单事件循环里的协作式执行**不在本步展开**。异常处理留到第 6 步。
 
