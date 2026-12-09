@@ -1,3 +1,19 @@
+## 2026-12-08 21:32 PST · lane k2 · ML-147：Ch.25 Step 1 的 rollout 目的与消费者
+
+- **范围与选单**：开始 HEAD＝`38ca5c70`，工作树干净。Ch.40 Step 3 已由 `90d666ba／38ca5c70` 完成；开放 P0 ML-115／116 分别已有已推修复 `a5a6bdff／7d7c6a08`，不重复返工。按 direction 只修 **ML-147** 的 Ch.25 Step 1 与 Step 1→2 接缝，不改其他步、其他章或 `.bot/memory/`。本轮形成 **1 项 ML-147 修复材料**，finding 新增／关闭 **0／0**，ML-147 保持开放，待协调固定复审。
+- **修复**：舞台用白话定义 over-sampling、request 和 rollout，新增 `PROMPT BATCH → ROLLOUT → REWARD → TRAINER` 导读链并回指 Ch.6 Steps 1–4。目标卡把 4 份真实结果接到 reward 和 trainer；4 秒与等待全部的 9 秒仍在同一时间尺上。caption 明确 E、F 不必自然完成，脚注和 deep 仍说明 4.1 秒不是总运行时间，取消、padding 和 gather 必须先完成，6 行收集结果没有消失。手机把导读链拆成两行，保留相同对象与顺序。
+- **作者侧评分**：fallback reviewer scoped **GO：易读 12/12、原十二项 24/24、0 内容洞、0 个 DOM／几何最终显示洞、must-fix 0**。R1：「模型启动 6 个请求，拿 4 份真实回答去打分和训练，最后两个不必自己跑完。」scoped M/S/F/X＝**1/0/0/0**。`pstack-reviewer` 因配置的模型不存在而未运行；general fallback 完成来源、双语、实时 DOM 和几何复核。以上是作者材料，不是协调 verdict，也不是实际儿童冷读。
+- **最终硬门**：`npm run build` **122 页**通过；Ch.25 transcript 连续两次 SHA-256 均为 `1988a1d8c3f8b5974d66dda7280fb963f3f233813e1cd0c37edff9e69baecdd4`，**8 步、0 flags**；Step 1 readability **0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 25` **ok（8 steps）**；zh-check **all clear**；英文整章和中文 Step 1 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，`transcript/README.md` 无 diff。
+- **逐相与 drawer 证据**：`BASE=http://localhost:4904/learning-sglang/ml-sys/ch/25-over-sampling-rollout/ node scripts/ml25-audit.mjs` 得到 **6 stage entries、24 stage states、8 deep entries、failures=[]**。覆盖英中桌面、中文 390 px、direct／initial、全部 4 相和英中四宽 drawer。审计断言三个白话定义、消费者链、Ch.6 回指、时间边界、逐相 bar 生长、终相保留全部 6 个请求、ARIA、文字出界／重叠、颜色变量和 drawer 焦点／容纳。最低可见 SVG 字号为英文桌面 **10.32625 CSS px**；中文 390 px 为 **11 CSS px**。
+- **手机纵向记录**：中文 390 px 终相 `svgHeight=882.03125`、`captionTop=1120.75`、`controlsTop=1114.359375`、`controlsBottom=1366.109375`、`documentHeight=1418`；消费者链仍在首屏，`purposeInViewport=true`。这些数值原样留在 `.bot/out/ml25-audit/ml25-s1-audit.json`，本 scoped 单元不重做整步手机纵向布局，也不声称首屏包含全部控件。
+- **图像与边界**：代表图 `.bot/out/ml25-audit/s1-zh-390-direct-p3.png` 和 `s1-en-1440-direct-p3.png` 已生成；当前模型和 fallback reviewer 均不能读取 PNG，未目检，不声称人类视觉或真实儿童冷读通过。未运行真实 verl、SGLang、训练、模型、GPU、CI、全站回归或辅助技术。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4904** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4904`，打开 `http://localhost:4904/learning-sglang/ml-sys/ch/25-over-sampling-rollout/?step=1`。下一单元先重读 direction，再取最老且无已推或未提交修复的合格 ML 项。
+
+**本轮总结（≤5 行）**：lane k2 修 ML Systems Ch.25 Step 1 的 ML-147，补齐 over-sampling、request、rollout 的白话定义和 `prompt → rollout → reward → trainer` 消费者链。
+fallback reviewer GO：12/12、24/24、0 内容洞、0 个 DOM／几何显示洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 6 entries、24 stage states＋8 deep states 零失败。代表图未目检；ML-147 不自行关闭。
+
+---
+
 ## 2026-12-08 20:55 PST · lane k2 · ML Systems Ch.40 Step 3 复审措辞与数字来源修正
 
 - **范围**：按用户对 `90d666ba` 的复审，只修 Step 3 的两处措辞和 B／C／D 数字来源，不改机制或其他章。Ch.40 保持 `ready:false`，下一步制作 TPOT。

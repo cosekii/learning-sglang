@@ -11,8 +11,8 @@
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const T = N.OVER_SAMPLE;
   const steps = [{
-    caption: 'Six requests finish at different times. A four-result target arrives before the slowest two finish.',
-    captionZh: '6 个请求先后完成。4 份结果的目标先于最慢两个请求达成。',
+    caption: `Over-sampling starts ${T.requestIds.length} requests and keeps ${T.target} real results. Reward and training need not wait for E and F to finish naturally.`,
+    captionZh: `超额采样启动 ${T.requestIds.length} 个请求，保留 ${T.target} 份真实结果。reward 和 trainer 不必等 E、F 自然完成。`,
     title: 'Four results versus waiting for all six', titleZh: '只要 4 份结果与等待全部 6 份',
     mobileTitle: '4 results · or wait for all 6', mobileTitleZh: '4 份结果 · 或等待全部 6 份',
     foot: 'Constructed seconds · target time is not total runtime.', footZh: '构造秒数 · 达到目标的时刻不是总运行时间。',
@@ -134,9 +134,17 @@
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
       <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       {#if step === 0}
-        <text x={phone ? 18 : 30} y="60" class="label">{t('Each bar ends when that request finishes.', '每条横线的右端就是该请求的完成时刻。')}</text>
+        {#if phone}
+          <text x="18" y="46" class="label">{t(`over-sampling = start ${T.requestIds.length}, target ${T.target} real`, `超额采样 = 启动 ${T.requestIds.length} 个，保留 ${T.target} 份真实`)}</text>
+          <text x="18" y="68" class="tiny">{t('request = one prompt in, one response out', 'request = 输入一个 prompt，输出一份回答')}</text>
+          <text x="18" y="90" class="tiny">{t('rollout = model writes responses', 'rollout = 当前模型写回答')}</text>
+          <text x="18" y="112" class="tiny">{t('Each bar ends when that request finishes.', '每条横线的右端就是该请求的完成时刻。')}</text>
+        {:else}
+          <text x="30" y="56" class="label">{t(`over-sampling = start ${T.requestIds.length}, target ${T.target} real · rollout = model writes responses`, `超额采样 = 启动 ${T.requestIds.length} 个，保留 ${T.target} 份真实 · rollout = 当前模型写回答`)}</text>
+          <text x="30" y="80" class="tiny">{t('request = one prompt in, one response out · each bar ends at completion', 'request = 输入一个 prompt，输出一份回答 · 横线右端是完成时刻')}</text>
+        {/if}
         {#each T.requestIds as id, i}
-          {@const y = (phone ? 96 : 96) + i * (phone ? 48 : 43)}
+          {@const y = (phone ? 142 : 112) + i * (phone ? 40 : 40)}
           {@const shownAt = i < T.target ? 1 : 2}
           <text x={phone ? 18 : 30} y={y + 4} class="small strong">{id}</text>
           <rect data-request-bar={id} x={barX} y={y - 16} width={phase >= shownAt ? T.completionS[i] * timeScale : 0} height="26" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -147,14 +155,24 @@
           {/if}
         {/each}
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <g data-purpose-flow>
+            {#if phone}
+              <text x={W / 2} y="366" text-anchor="middle" class="small strong">PROMPT BATCH → ROLLOUT</text>
+              <text x={W / 2} y="388" text-anchor="middle" class="small strong">→ REWARD → TRAINER</text>
+              <text x={W / 2} y="408" text-anchor="middle" class="tiny">{t('from Ch. 6 Steps 1–4', '回指第 6 章第 1–4 步')}</text>
+            {:else}
+              <text x={W / 2} y="342" text-anchor="middle" class="small strong">PROMPT BATCH → ROLLOUT → REWARD → TRAINER</text>
+              <text x={W / 2} y="366" text-anchor="middle" class="tiny">{t('from Ch. 6 Steps 1–4', '回指第 6 章第 1–4 步')}</text>
+            {/if}
+          </g>
           <rect x={phone ? 20 : 30} y={phone ? 420 : 390} width={phone ? 260 : 315} height="108" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={phone ? 34 : 46} y={phone ? 450 : 420} class="small strong">{t('TARGET 4', '目标 4 份')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 450 : 420} class="small strong">{t(`TARGET ${T.target} REAL → REWARD → TRAINER`, `目标 ${T.target} 份真实 → reward → trainer`)}</text>
           <text x={phone ? 34 : 46} y={phone ? 480 : 450} class="result">{T.targetTimeS} s</text>
           <text x={phone ? 34 : 46} y={phone ? 508 : 480} class="tiny">{t(`count check at ${T.monitorPollS} s · repeats every 0.1 s`, `检查数量：${T.monitorPollS} 秒 · 每 0.1 秒一次`)}</text>
           <rect x={phone ? 20 : 375} y={phone ? 550 : 390} width={phone ? 260 : 315} height="108" rx="11" fill="var(--panel)" stroke="var(--line)" />
           <text x={phone ? 34 : 391} y={phone ? 580 : 420} class="small strong">{t('WAIT FOR ALL 6', '等待全部 6 份')}</text>
           <text x={phone ? 34 : 391} y={phone ? 610 : 450} class="result">{T.lastTimeS} s</text>
-          <text x={phone ? 34 : 391} y={phone ? 638 : 480} class="tiny">{t('the slowest two must finish', '最慢两个请求也必须完成')}</text>
+          <text x={phone ? 34 : 391} y={phone ? 638 : 480} class="tiny">{t('only this rule waits for E and F', '只有这种规则要等 E、F')}</text>
           <text x={W / 2} y={phone ? 704 : 548} text-anchor="middle" class="small strong">{t('Next: who watches the count and stops the rest?', '下一步：谁盯着数量并停掉其余请求？')}</text>
         </g>
       {/if}

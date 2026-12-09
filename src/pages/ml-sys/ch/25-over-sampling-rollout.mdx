@@ -13,7 +13,9 @@ export const deep = await deepFor('ml-sys-25-over-sampling-rollout');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-Step 1 uses a constructed schedule, not a benchmark. Six requests finish at 1, 2, 3, 4, 8 and 9 seconds. The fourth result arrives at 4 seconds and the next 0.1-second monitor poll occurs at 4.1 seconds. The implementation still has to cancel work, build padding and gather results, so 4.1 seconds is not the total runtime. `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1155-1177,1179-1213`, implements the monitor and gather. `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/release_log/over_sample.md` motivates the experiment with long-tail waits and reports no reproducible timing table. This chapter has no direct zero-to-sglang counterpart.
+Step 1 defines over-sampling as starting six requests and keeping four real results. A request takes one prompt in and returns one response; rollout writes that response. Its `PROMPT BATCH → ROLLOUT → REWARD → TRAINER` locator reuses Ch. 6 Steps 1–4: rollout writes responses, reward scores them, and the trainer consumes the scored records. Reward and training need not wait for E and F to finish naturally, but the implementation still has to cancel work, build padding and gather results first.
+
+Step 1 uses a constructed schedule, not a benchmark. Six requests finish at 1, 2, 3, 4, 8 and 9 seconds. The fourth result arrives at 4 seconds and the next 0.1-second monitor poll occurs at 4.1 seconds. The target and poll times are not the total runtime. `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1155-1177,1179-1213`, implements the monitor and gather. `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/release_log/over_sample.md` motivates the experiment with long-tail waits and reports no reproducible timing table. This chapter has no direct zero-to-sglang counterpart.
 
 Step 2 follows `run_with_cancellation` at `sglang_rollout.py:1179-1186`: it creates one `process_request_with_monitoring` task per request, then one monitor task. The target comes from `int(total_requests * OVER_SAMPLE_RATE)` at `:1102-1106`. The stage chooses 0.8, so six requests produce `int(4.8) = 4`. The pinned environment default at `:86` is 1, not 0.8.
 
@@ -34,7 +36,9 @@ Step 8 follows the source article's metric discussion item 3, with the filter at
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-第 1 步使用构造时间表，不是性能实测。6 个请求分别在 1、2、3、4、8、9 秒完成。第 4 份结果在 4 秒到达，下一次 0.1 秒轮询在 4.1 秒发生。实现还要取消工作、构造 padding 并收集结果，所以 4.1 秒不是总运行时间。`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1155-1177,1179-1213` 实现监控和收集。`Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/release_log/over_sample.md` 用长尾等待说明实验动机，但没有给出可复现的计时表。本章没有直接对应的 zero-to-sglang 章节。
+第 1 步把超额采样定义为启动 6 个请求、保留 4 份真实结果。request 输入一个 prompt，输出一份回答；rollout 写出这份回答。`PROMPT BATCH → ROLLOUT → REWARD → TRAINER` 导读链回指第 6 章第 1–4 步：rollout 写回答，reward 给回答打分，trainer 使用打分后的记录。reward 和 trainer 不必等 E、F 自然完成，但实现仍要先取消工作、构造 padding 并收集结果。
+
+第 1 步使用构造时间表，不是性能实测。6 个请求分别在 1、2、3、4、8、9 秒完成。第 4 份结果在 4 秒到达，下一次 0.1 秒轮询在 4.1 秒发生。达到目标和轮询的时刻都不是总运行时间。`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1155-1177,1179-1213` 实现监控和收集。`Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/release_log/over_sample.md` 用长尾等待说明实验动机，但没有给出可复现的计时表。本章没有直接对应的 zero-to-sglang 章节。
 
 第 2 步依据 `sglang_rollout.py:1179-1186` 的 `run_with_cancellation`：每个请求创建一个 `process_request_with_monitoring` 任务，然后再创建一个监控任务。目标数量由 `:1102-1106` 的 `int(total_requests * OVER_SAMPLE_RATE)` 得出。舞台选择 0.8，所以 6 个请求得到 `int(4.8) = 4`。`:86` 的固定环境默认值是 1，不是 0.8。
 

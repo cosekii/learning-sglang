@@ -1,13 +1,15 @@
 ## Step 1 · Four results versus waiting for all six
 
-**One sentence.** A target count can end the wait for unfinished requests, but reaching the target is only the start of cancellation and result collection.
+**One sentence.** Over-sampling starts six requests to keep four real results for reward and training without waiting for E and F to finish naturally, but cancellation and result collection still come first.
 
 ### On the stage
 
+- Over-sampling means starting six requests and keeping four real results. A request takes one prompt in and returns one response. Rollout means that the current model writes responses, as defined in Ch. 6 Step 3.
+- The locator reads `PROMPT BATCH → ROLLOUT → REWARD → TRAINER`. Ch. 6 Steps 1–4 established this path: prompts produce responses, reward scores the responses, and the trainer uses the scored records.
 - Six request bars share one time scale. A, B, C and D finish at 1, 2, 3 and 4 seconds; E and F finish at 8 and 9 seconds in this constructed schedule.
-- The target card marks the fourth result at 4 seconds. The monitor notices it at the next constructed poll, 4.1 seconds.
-- The wait-for-all card marks the sixth result at 9 seconds. The two cards compare completion times, not total rollout runtime.
-- The phase changes first reveal the four early completions, then the two late completions, then the two stopping rules.
+- The target card marks the fourth result at 4 seconds and points to reward and the trainer. The monitor notices the target at the next constructed poll, 4.1 seconds.
+- The wait-for-all card marks the sixth result at 9 seconds. Only this rule waits for E and F to finish naturally. The two cards compare completion times, not total rollout runtime.
+- The phase changes first reveal the four early completions, then the two late completions, then the consumer locator and the two stopping rules.
 
 ### Formula and symbols
 
@@ -28,6 +30,8 @@ $$t_i=\text{completion time of request }i,\qquad t_4=4\ \mathrm{s},\qquad p=4.1\
 | Wait for all six | A through F | $t_6=9$ s |
 
 The last result comes $9-4=5$ seconds after the fourth result. This does not claim five seconds of total runtime savings. `run_with_cancellation` still waits for task cancellation, engine abort handling, padding construction and `asyncio.gather` before returning.
+
+The locator names the consumers; it does not say that reward or training starts at 4.1 seconds. Steps 4–7 show the gather, padding, masks and reward filtering that must happen first. The trainer consumes the resulting scored records through the RL path established in Ch. 6.
 
 ### Source boundary
 
