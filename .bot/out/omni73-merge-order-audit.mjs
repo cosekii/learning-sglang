@@ -6,7 +6,7 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
 const base = (process.env.BASE ?? 'http://localhost:4793/learning-sglang').replace(/\/$/, '');
 const chapter = `${base}/omni/ch/01-config-to-runtime/`;
-const outDir = process.env.OUT ?? new URL('./omni73-merge-order-audit/', import.meta.url).pathname;
+const outDir = process.env.OUT ?? new URL('./omni73-precedence-audit/', import.meta.url).pathname;
 mkdirSync(outDir, { recursive: true });
 const rules = {
   'file-first': { sortAt: 1, resultAt: 3, input: '10 YAML → 20 CLI', yamlPosition: 1, cliPosition: 2 },
@@ -61,7 +61,16 @@ function stateInBrowser() {
       patches,
     }];
   }));
-  const mechanism = { panels };
+  const sameLayer = Object.fromEntries([...svg.querySelectorAll('[data-same-layer-case]')].map((panel) => [panel.getAttribute('data-same-layer-case'), {
+    inputs: [...panel.querySelectorAll('[data-same-layer-input]')].map((input) => ({
+      source: input.getAttribute('data-same-layer-input'), value: input.getAttribute('data-value'),
+      layer: Number(input.getAttribute('data-layer')), specificity: Number(input.getAttribute('data-specificity')),
+    })),
+    comparison: panel.querySelector('[data-same-layer-comparison]')?.textContent.trim() ?? null,
+    outcome: panel.querySelector('[data-same-layer-outcome]')?.getAttribute('data-same-layer-outcome') ?? null,
+    visible: opacity(panel) > 0.95,
+  }]));
+  const mechanism = { panels, sameLayer };
   const caption = document.querySelector('.caption');
   const controls = document.querySelector('.controls');
   return {
@@ -97,7 +106,7 @@ const waitFor = async (page, expression, timeout = 30000) => {
   }
   return false;
 };
-const waitIdentity = (page) => waitFor(page, `document.querySelector('[data-animation-step]')?.getAttribute('data-animation-step') === '4' && document.querySelector('.counter')?.textContent.replace(/\s+/g, ' ').trim() === '05 / 34'`);
+const waitIdentity = (page) => waitFor(page, `document.querySelector('[data-animation-step]')?.getAttribute('data-animation-step') === '4' && document.querySelector('.counter')?.textContent.replace(/\s+/g, ' ').trim() === '05 / 37'`);
 const waitPhase = (page, phase) => waitFor(page, `document.querySelector('[data-animation-step]')?.getAttribute('data-animation-step') === '4' && document.querySelector('[data-animation-phase]')?.getAttribute('data-animation-phase') === '${phase}'`);
 const setLang = (page, lang) => page.evaluate(`document.documentElement.dataset.lang = '${lang}'; localStorage.setItem('lang', '${lang}'); window.dispatchEvent(new CustomEvent('langchange', { detail: '${lang}' }))`);
 
@@ -124,10 +133,30 @@ function mechanismErrors(s, phase) {
     if (sorted) check(panel.patches.YAML.x < panel.patches.CLI.x, `${id} YAML is not before CLI at phase ${phase}`);
     if (id === 'flag-first' && !sorted) check(panel.patches.CLI.x < panel.patches.YAML.x, `${id} input order was not reversed at phase ${phase}`);
   }
-  const orangeLegend = /orange = current sort|橙色 = 本相排序/.test(s.text.join('\n'));
+  const orangeLegend = /orange = current|橙色 = 本相/.test(s.text.join('\n'));
   const blueLegend = /blue = resolved value|蓝色 = 解析结果/.test(s.text.join('\n'));
-  check(orangeLegend === (phase >= 1 && phase <= 2), `orange legend ${orangeLegend} at phase ${phase}`);
-  check(blueLegend === (phase >= 3), `blue legend ${blueLegend} at phase ${phase}`);
+  check(orangeLegend === ((phase >= 1 && phase <= 2) || (phase >= 5 && phase <= 6)), `orange legend ${orangeLegend} at phase ${phase}`);
+  check(blueLegend === ((phase >= 3 && phase <= 4) || phase >= 7), `blue legend ${blueLegend} at phase ${phase}`);
+  if (phase >= 5) {
+    const valid = s.mechanism.sameLayer.specificity;
+    check(valid?.visible, 'specificity panel missing');
+    check(valid?.inputs.length === 2 && valid.inputs[0].value === '0.3' && valid.inputs[1].value === '0.6', 'valid same-layer inputs changed');
+    check(valid?.inputs.every((input) => input.layer === 20), 'valid inputs are not both at layer 20');
+    check(valid?.inputs[0].specificity === 0 && valid.inputs[1].specificity === 20, 'broadcast/explicit ranks wrong');
+    if (phase >= 6) {
+      check(/20 > 0/.test(valid?.comparison ?? ''), 'specificity comparison missing');
+      if (/[\u3400-\u9fff]/.test(s.aria)) check(!/first|last/.test(valid?.comparison ?? ''), 'Chinese comparison contains English first/last');
+    } else {
+      check(valid?.comparison === null, 'specificity comparison appeared early');
+    }
+    if (phase >= 7) {
+      check(valid?.outcome === '0.6', `valid outcome ${valid?.outcome}`);
+      check(/both orders|两种顺序/.test(s.text.join('\n')), 'different-layer summary missing');
+      check(/10 YAML|10 层 YAML/.test(s.text.join('\n')), 'different-layer application chain missing');
+    } else {
+      check(valid?.outcome === null, 'specificity outcome appeared early');
+    }
+  }
   return errors;
 }
 
@@ -157,13 +186,13 @@ try {
         await page.press('ArrowRight');
       }
       if (!(await waitIdentity(page))) throw new Error('entry identity timeout');
-      for (let phase = 0; phase <= 4; phase++) {
+      for (let phase = 0; phase <= 7; phase++) {
         if (!(await waitPhase(page, phase))) { fail(result, `phase ${phase} timeout`); continue; }
         await sleep(850);
         const s = await state(page);
         result.states.push(s);
-        if (s.step !== 5 || s.final !== 4 || s.phase !== phase || s.counter !== '05 / 34') fail(result, `wrong identity ${s.step}/${s.final}/${s.phase}/${s.counter}`);
-        if (!s.aria?.includes(combo.lang === 'zh' ? '另一个公开解析器测试' : 'A separate public resolver test')) fail(result, `stale aria ${s.aria}`);
+        if (s.step !== 5 || s.final !== 7 || s.phase !== phase || s.counter !== '05 / 37') fail(result, `wrong identity ${s.step}/${s.final}/${s.phase}/${s.counter}`);
+        if (!s.aria?.includes(combo.lang === 'zh' ? '公开解析器测试先按层级排序' : 'Public resolver tests sort different layers')) fail(result, `stale aria ${s.aria}`);
         if (s.minFont < 10) fail(result, `font ${s.minFont}`);
         if (s.outOfSvg.length) fail(result, `SVG overflow ${s.outOfSvg.join('|')}`);
         if (s.overlaps.length) fail(result, `text overlap ${s.overlaps.slice(0, 4).join('|')}`);
@@ -191,7 +220,7 @@ try {
         }
       }
       result.mechanismTransitions = result.states.slice(1).filter((s, index) => s.signature !== result.states[index].signature).length;
-      if (result.mechanismTransitions !== 4) fail(result, `mechanism transitions ${result.mechanismTransitions}, expected 4`);
+      if (result.mechanismTransitions !== 7) fail(result, `mechanism transitions ${result.mechanismTransitions}, expected 7`);
       if (combo.name === 'en-desktop' && entryKind === 'direct') {
         negativeControlDetected = Object.values(negativeControls).every(Boolean);
         for (const [name, detected] of Object.entries(negativeControls)) if (!detected) fail(result, `negative control not detected: ${name}`);
@@ -209,7 +238,7 @@ try {
       await page.goto(`${chapter}?step=5`);
       if (!(await waitIdentity(page))) throw new Error('deep identity timeout');
       await setLang(page, lang);
-      if (!(await waitPhase(page, 4))) throw new Error('deep final phase timeout');
+      if (!(await waitPhase(page, 7))) throw new Error('deep final phase timeout');
       await sleep(850);
       await page.evaluate(`document.querySelector('button.deep')?.click()`);
       await sleep(400);
@@ -239,7 +268,7 @@ try {
       result.states.push({ expanded: deep.expanded, bodyOverflow: deep.bodyOverflow, pageOverflow: deep.pageOverflow, nativeModal: deep.nativeModal, backgroundInert: deep.backgroundInert, drawer: deep.drawer, focusInside: deep.focusInside, minFont: stage.minFont, formulaOverflow: deep.formulaOverflow, tableOverflow: deep.tableOverflow, captionClipped: stage.captionOverflow > 1, rawMath: deep.rawMath, katexErrors: deep.katexErrors });
       if (deep.expanded !== 'true' || deep.bodyOverflow > 1 || deep.pageOverflow > 0 || !deep.nativeModal || !deep.backgroundInert || deep.drawer.width <= 0 || deep.drawer.height <= 0 || deep.drawer.left < 0 || deep.drawer.top < 0 || deep.drawer.left + deep.drawer.width > deep.drawer.viewportWidth + 1 || deep.drawer.top + deep.drawer.height > deep.drawer.viewportHeight + 1 || !deep.focusInside || deep.offenders.length || deep.rawMath || deep.katexErrors || deep.formulaOverflow.some((value) => value > 1) || deep.tableOverflow.some((value) => value > 1)) fail(result, `deep ${JSON.stringify(deep)}`);
       if (stage.minFont < 10 || stage.captionOverflow > 1) fail(result, `drawer-open stage font/caption ${stage.minFont}/${stage.captionOverflow}`);
-      for (const needle of lang === 'en' ? ['Step 5', 'ConfigPatchSet.ordered()', '/models/flag', 'test_config_set.py'] : ['第 5 步', 'ConfigPatchSet.ordered()', '/models/flag', 'test_config_set.py']) {
+      for (const needle of lang === 'en' ? ['Step 5', 'ConfigPatchSet.ordered()', '/models/flag', 'test_config_set.py', 'test_config_patch.py', '0.6'] : ['第 5 步', 'ConfigPatchSet.ordered()', '/models/flag', 'test_config_set.py', 'test_config_patch.py', '0.6']) {
         if (!deep.text.includes(needle)) fail(result, `deep missing ${needle}`);
       }
       writeFileSync(`${outDir}/${result.id}.png`, await page.screenshot());

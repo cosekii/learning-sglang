@@ -217,61 +217,68 @@ $$L_{cli}=20>L_{yaml}=10\quad\Rightarrow\quad P_{yaml}\rightarrow P_{cli}$$
 
 第 5 步用相反的输入顺序合并两个不同层级的补丁，检查结果是否改变。
 
-## 第 5 步 · 层级高于合并插入顺序
+## 第 5 步 · 先比层级，再比 specificity
 
-> **一句话：** 这两个补丁层级不同，两种合并输入顺序都排成 `10 YAML → 20 CLI`，所以 `model_path` 都解析为 `/models/flag`。
+> **一句话：** 不同层级按 rank 排序；同一 CLI 层里，显式点式路径胜过广播参数。
 
 ### 图上是什么
 
-- 这是**另一个公开解析器 fixture**，不是第 4 步 `MossTTSPipelineConfig` 使用 `dummy` 和 `local/checkout` 的例子。本例使用公开测试里的通用 `pipeline_config`，不运行模型。
-- 第 0 相展示两种实际合并输入。左图先放 YAML 文件补丁，再放 CLI 参数补丁：`10 YAML /models/file → 20 CLI /models/flag`。右图交换顺序：`20 CLI /models/flag → 10 YAML /models/file`。
-- 第 1 相把左图按先弱后强排成应用顺序。输入本来就是第 10 层在第 20 层前，所以卡片位置不变。应用顺序是 `10 YAML → 20 CLI`。
-- 第 2 相给右图排序，两张卡片交换位置。卡片上的 `输入 1`、`输入 2` 标签仍保留原合并顺序。此时两图都排成 `10 YAML → 20 CLI`。
-- 第 3 相先把左图的 `model_path` 解析为 `/models/flag`，第 4 相再把右图解析为同一个值。两种情况下，第 20 层 CLI 补丁都最后应用。橙色标出本相排序，蓝色标出解析结果。
+- 这些是**另一组公开解析器 fixture**，不是第 4 步的 `MossTTSPipelineConfig` 例子。它们使用公开测试里的通用 `pipeline_config`，不运行模型。
+- 第 0–4 相保留不同层级的对照。左图按 `10 YAML /models/file → 20 CLI /models/flag` 合并，右图交换输入。排序只移动右图卡片，不改输入序号。两图都按 `10 YAML → 20 CLI` 应用，解析为 `/models/flag`。
+- 第 5 相追问层级相同时怎么办。**specificity** 说明参数是指定一条路径，还是广播到多处。`BROADCAST = 0` 表示用于每个 engine stage，`EXPLICIT = 20` 表示明确指定一条路径。
+- 有效的同层例子里，`--mem-fraction-static` 广播 `0.3`，点式 `stages.thinker.engine.mem_fraction_static` 只给 thinker 设置 `0.6`。两个补丁都在 CLI 第 20 层。
+- 第 6 相给有效例子排序：广播的 `0.3` 先应用，显式的 `0.6` 后应用，因为 specificity 是 `20 > 0`。
+- 第 7 相给出结果。点式的 `0.6` 胜出，`require_no_conflicts()` 接受这对补丁。末相保留前面的输入和应用链：两种输入顺序都按 `10 YAML /models/file → 20 CLI /models/flag` 应用，解析为 `/models/flag`。
 
 ### 公式与符号
 
-这个 fixture 里的两个补丁写入同一路径，但层级不同。先按层级排序，就不必动用后面的决胜条件。
+不同层级的例子：
 
 $$L_y=10<L_c=20\quad\Rightarrow\quad O([P_y,P_c])=O([P_c,P_y])=[P_y,P_c]$$
 
 $$R=\operatorname{last}_{model\_path}(O(P))=\texttt{/models/flag}$$
 
-| 符号 | 含义 | 来源 |
+有效的同层对照使用 specificity $s$：
+
+$$L=20,\qquad s_{broadcast}=0<s_{dotted}=20\quad\Rightarrow\quad 0.3\rightarrow0.6$$
+
+| 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $P_y$ | YAML 的 `model_path = /models/file`，第 10 层 | `ConfigPatch.create()` |
 | $P_c$ | CLI 的 `model_path = /models/flag`，第 20 层 | `patches_from_model_path_flag()` |
-| $L_y,L_c$ | YAML 和 CLI 的层级 | `Layer.USER_FILE`、`Layer.CLI` |
-| $P$ | 任一种输入名单，$[P_y,P_c]$ 或 $[P_c,P_y]$ | 两次 `resolve()` 调用 |
-| $O(P)$ | 本 fixture 先弱后强的应用顺序 | `ConfigPatchSet.ordered()` |
+| $P$ | 任一种合并输入名单，$[P_y,P_c]$ 或 $[P_c,P_y]$ | 两次 `resolve()` 调用 |
+| $O(P)$ | 先弱后强的应用顺序 | `ConfigPatchSet.ordered()` |
 | $R$ | 按顺序应用补丁后的最终 `model_path` | `ConfigResolver.resolve()` |
+| $L_y,L_c$ | YAML 和 CLI 的层级 | `Layer.USER_FILE`、`Layer.CLI` |
+| $L$ | 同层例子的来源层级 | `Layer.CLI = 20` |
+| $s$ | specificity | `BROADCAST = 0`、`EXPLICIT = 20` |
 
 ### 代入图上的数
 
-| 合并 | 实际输入顺序 | 应用顺序 | 解析后的 `model_path` |
+| 情况 | 输入 | 规则 | 结果 |
 |---|---|---|---|
-| 文件补丁，再参数补丁 | `10 YAML /models/file → 20 CLI /models/flag` | `10 YAML → 20 CLI` | `/models/flag` |
-| 参数补丁，再文件补丁 | `20 CLI /models/flag → 10 YAML /models/file` | `10 YAML → 20 CLI` | `/models/flag` |
+| 不同层级 | `10 YAML /models/file` 和 `20 CLI /models/flag`，两种输入顺序 | 层级 `20 > 10` | 都解析为 `/models/flag` |
+| 同层、specificity 不同 | 广播 `0.3` 和显式点式 `0.6`，都在第 20 层 | specificity `20 > 0` | 点式 `0.6` 胜出，无冲突 |
 
-`ConfigPatchSet.merge()` 按给定顺序拼接两份名单。`ordered()` 再按 rank 排序；因为 `20 > 10`，两份应用名单都把 CLI 补丁放在最后。公开测试的两次断言中，这个路径最后都由 CLI 补丁赋值。
+`ConfigPatchSet.merge()` 按输入拼接，`ordered()` 按 `(layer, specificity, path depth, insertion order)` 排序。有效的点式例子在 specificity 已经分出先后，不需要插入顺序决胜。`ConfigResolver.resolve()` 先调用 `require_no_conflicts()`，再调用 `ordered()`，这对补丁通过检查。
 
 ### 实现边界
 
-实现的完整优先键还包括 specificity、路径深度和插入顺序。插入顺序仍是最后一个决胜条件，本步不说它永远不影响结果。图上的两个补丁在第一项层级就不同，所以排序不依赖这个决胜条件。
-
-同 rank 冲突、点式参数、广播参数、派生名字的处理和模型加载都不展开。公开测试只经过阅读，没有在本机运行。
+插入顺序仍是被接受补丁的最后一个决胜条件。同 rank 冲突、容器先于嵌套路径等其他路径深度例子不展开，派生名字和模型加载也不画。公开测试只经过阅读，没有在本机运行。
 
 ### 出处
 
 以下来源位于 <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>：
 
 - 公开 YAML 补丁、CLI 参数、两种合并顺序和两次 `/models/flag` 断言：<code>tests/<wbr>unit_test/<wbr>config/<wbr>test_<wbr>config_<wbr>set.py:312-327</code>。
-- 层级数值、优先 rank、按输入顺序拼接的 merge 和先弱后强排序：<code>sglang_omni/<wbr>config/<wbr>patch.py:51-60</code>、<code>sglang_omni/<wbr>config/<wbr>patch.py:170-172</code>、<code>sglang_omni/<wbr>config/<wbr>patch.py:197-199</code>、<code>sglang_omni/<wbr>config/<wbr>patch.py:213-221</code>。
-- 解析时的冲突检查和按序应用补丁：<code>sglang_omni/<wbr>config/<wbr>resolver.py:54-65</code>。
+- 显式点式 `0.6` 胜过广播 `0.3`，且不冲突：<code>tests/<wbr>unit_test/<wbr>config/<wbr>test_<wbr>config_<wbr>patch.py:47-56</code>。
+- 层级和 specificity 数值、rank 构造、merge、排序、赢家和成功的冲突检查：<code>sglang_omni/<wbr>config/<wbr>patch.py:51-60</code>、<code>sglang_omni/<wbr>config/<wbr>patch.py:82-99</code>、<code>sglang_omni/<wbr>config/<wbr>patch.py:170-172</code>、<code>sglang_omni/<wbr>config/<wbr>patch.py:197-199</code>、<code>sglang_omni/<wbr>config/<wbr>patch.py:213-253</code>。
+- 先 `require_no_conflicts()` 再按序应用：<code>sglang_omni/<wbr>config/<wbr>resolver.py:54-65</code>。
 
 ### 接下来
 
 第 6 步回到第 2 步的 Qwen 配置，解释七个 stage 为什么只用六个进程。
+
 
 ## 第 6 步 · 七个 stage，六个进程
 

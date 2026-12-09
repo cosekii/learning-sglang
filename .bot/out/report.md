@@ -11,6 +11,20 @@
 fallback reviewer 修后 GO：两步各 12/12、非视觉 20/20，0 内容洞、0 个 DOM／几何显示洞、0 审计证据洞；所有定向硬门通过。
 矩阵 30 entries、180 stage states＋40 deep states 零失败。代表图未目检；ML-149 不自行关闭。
 
+## 2026-12-09 00:02 PST · lane k1 · Omni-73 Chapter 1 Step 5：同层点式路径胜过广播参数
+
+- **范围与选单**：开始 HEAD＝`7af680e5`，工作树干净。direction 仍指向 Ch.10，但 Omni-73 的 Ch.1 Step 4–5 有更早且未修的核心缺口：deep 明确不展开 dotted／broadcast specificity 和同 rank 冲突。按用户给定的优先级，本轮先修其中一个 scoped 单元 **dotted 与 broadcast 的 specificity**，不顺延其他步，不改 Omni-115／116、其他书或 `.bot/memory/`。同 rank 冲突仍是下一项候选，未在本轮混入；Omni-73 不自行关闭。
+- **保留并新增**：原两种合并输入顺序仍实际移动卡片，均按 `10 YAML → 20 CLI` 解析为 `/models/flag`。新增公开 `test_config_patch.py:47-56` 例子：广播 `--mem-fraction-static = 0.3` 与显式 `stages.thinker.engine.mem_fraction_static = 0.6` 同处 CLI 第 20 层，`EXPLICIT 20 > BROADCAST 0`，所以 `0.3` 先应用、`0.6` 后应用并胜出，`require_no_conflicts()` 接受。末相保留完整旧链 `10 YAML /models/file → 20 CLI /models/flag → /models/flag`。来源另核 `patch.py:170-172,213-228` 和 `resolver.py:54-55`，均只读未跑。
+- **返工**：general reviewer 首轮 NO-GO，指出同步混入 specificity、冲突和 path-depth 三类问题、公式符号丢失、旧链末相消失、颜色语义、中文手机英文和纵向断裂。 narrowed 后只保留 specificity 一例，恢复 `P/R/L_y/L_c`，完整保留旧链；phase 5–6 用橙色当前优先级，结果才用蓝色，中文手机改为「先／后」。手机最终改为单个紧凑面板和 H=310，摘要在 panel 内，360／390／430 px controls 底边分别 **792.406／792.406／820.719 px**，均低于 844 px。Step 6 中文 ARIA 也改为中文 caption。
+- **独立复审**：同一 general reviewer 终审 **GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞、must-fix 0**。它逐项核销先前六项问题及最后的 stale transcript 和手机底边问题。以上是作者侧材料，不是协调 verdict，也不是实际儿童冷读。
+- **最终硬门**：`npm run build` **122 页**通过；Chapter 1 transcript 连续两次 SHA-256 均为 `c84bba5383f9de2020c6fc5b0d3f1a995e53c0a0b5c84284f10f49b51167c049`，**37 步、0 flags**；Step 5 readability **0 机械问题**；deep-check **ok（37 steps）**；zh-check **all clear**；英文整章和中文 Step 5 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。英文 mobile 与 zh-check 各有一次 unsettled-await，独立重跑均通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原。
+- **逐相与 drawer 证据**：`.bot/out/omni73-precedence-audit/report.json` 记录 **16 entries：8 stage entries／64 stage states＋8 deep states、56 次机制转变，`failures=[]`、六个负控全部检出**。覆盖英中桌面、英中 390 px、direct／前步入口和英中四宽 drawer。审计核对合并顺序、specificity 输入和结果、末相旧链、ARIA、文字出界／重叠、颜色、caption、drawer 焦点与容纳。最低可见 SVG **10.760416666666666 CSS px**。复跑：`BASE=http://localhost:4912/learning-sglang node .bot/out/omni73-merge-order-audit.mjs`。
+- **图像与环境边界**：代表图 `.bot/out/omni73-precedence-audit/s05-zh-390-direct-p7.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检，不声称人类视觉或真实儿童冷读通过。未运行真实 SGLang-Omni、公开 Python 测试、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。自起 **4912** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4912`，打开 `http://localhost:4912/learning-sglang/omni/ch/01-config-to-runtime/?step=5`。下一单元先重读 direction；若同 rank 冲突仍是最老未修缺口则先修它，否则接 Omni-116。
+
+**本轮总结（≤5 行）**：lane k1 先修 Omni-73 的 Ch.1 Step 5 同层 specificity 缺口：广播 `0.3` 先应用，显式点式 `0.6` 后应用并胜出；旧合并顺序链完整保留。
+general reviewer 两轮返工后 GO：12/12、24/24、0 内容洞、0 最终显示洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 16 entries、64 stage states＋8 deep states、56 transitions 零失败，手机 controls 最大 820.719 px。代表图未目检；Omni-73 不自行关闭。
+
 ---
 
 ## 2026-12-08 22:28 PST · lane k1 · Omni-115 Chapter 10 Step 1：先看连续帧，再命名窗口

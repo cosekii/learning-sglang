@@ -217,57 +217,63 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 Step 5 merges two different-layer patches in opposite input orders and checks whether the winner changes.
 
-## Step 5 · Layer rank beats merge insertion order
+## Step 5 · Layer rank, then specificity
 
-> **In one line:** For these different-layer patches, both merge input orders sort to `10 YAML → 20 CLI`, so both resolve `model_path` to `/models/flag`.
+> **In one line:** Different layers sort by rank; within one CLI layer, an explicit dotted path beats a broadcast flag.
 
 ### On the stage
 
-- This is a **separate public resolver fixture**, not Step 4's `MossTTSPipelineConfig` example with `dummy` and `local/checkout`. It uses the public test's generic `pipeline_config`; no model runs.
-- Phase 0 shows both actual merge inputs. The left panel merges the YAML file patch first and the CLI flag second: `10 YAML /models/file → 20 CLI /models/flag`. The right panel reverses them: `20 CLI /models/flag → 10 YAML /models/file`.
-- Phase 1 sorts the left panel into weakest-first application order. Its input already has layer 10 before layer 20, so the cards keep their positions. The application line reads `10 YAML → 20 CLI`.
-- Phase 2 sorts the right panel. Its two cards exchange positions, while their `input 1` and `input 2` labels preserve the original merge order. Both panels now show `10 YAML → 20 CLI`.
-- Phase 3 resolves the left panel to `model_path: /models/flag`; phase 4 resolves the right panel to the same value. The layer-20 CLI patch applies last in both cases. Orange marks the current sort; blue marks resolved values.
+- These are **separate public resolver fixtures**, not Step 4's `MossTTSPipelineConfig` example. They use the public tests' generic `pipeline_config`; no model runs.
+- Phases 0–4 keep the different-layer comparison. The left panel merges `10 YAML /models/file → 20 CLI /models/flag`; the right reverses the inputs. Sorting moves the right cards without changing their input labels. Both panels apply `10 YAML → 20 CLI` and resolve `/models/flag`.
+- Phase 5 asks what happens when the layer is equal. **Specificity** tells whether a flag names one path or fans out. `BROADCAST = 0` means the flag applies to every engine stage. `EXPLICIT = 20` means the user named one path.
+- In the valid same-layer case, `--mem-fraction-static` broadcasts `0.3`, while the dotted `stages.thinker.engine.mem_fraction_static` explicitly sets `0.6` for thinker. Both patches sit at CLI layer 20.
+- Phase 6 orders the valid case: broadcast `0.3` applies before explicit `0.6`, because `20 > 0` at specificity.
+- Phase 7 gives the outcome. The explicit dotted value wins as `0.6`, and `require_no_conflicts()` accepts the pair. The final summary retains the earlier inputs and application chain: both input orders apply `10 YAML /models/file → 20 CLI /models/flag` and resolve `/models/flag`.
 
 ### Formula and symbols
 
-For this fixture, the two patches share a path but have different layers. Sorting by layer therefore gives the same application order before any later tie-break matters.
+For the different-layer fixture:
 
 $$L_y=10<L_c=20\quad\Rightarrow\quad O([P_y,P_c])=O([P_c,P_y])=[P_y,P_c]$$
 
 $$R=\operatorname{last}_{model\_path}(O(P))=\texttt{/models/flag}$$
 
+The valid same-layer comparison uses specificity $s$:
+
+$$L=20,\qquad s_{broadcast}=0<s_{dotted}=20\quad\Rightarrow\quad 0.3\rightarrow0.6$$
+
 | Symbol | Meaning | Source |
 |---|---|---|
 | $P_y$ | YAML `model_path = /models/file`, layer 10 | `ConfigPatch.create()` |
 | $P_c$ | CLI `model_path = /models/flag`, layer 20 | `patches_from_model_path_flag()` |
-| $L_y,L_c$ | YAML and CLI layer ranks | `Layer.USER_FILE`, `Layer.CLI` |
-| $P$ | Either input list, $[P_y,P_c]$ or $[P_c,P_y]$ | The two `resolve()` calls |
-| $O(P)$ | Weakest-first application order for this fixture | `ConfigPatchSet.ordered()` |
+| $P$ | Either merge input list, $[P_y,P_c]$ or $[P_c,P_y]$ | The two `resolve()` calls |
+| $O(P)$ | Weakest-first application order | `ConfigPatchSet.ordered()` |
 | $R$ | Final `model_path` after the ordered patches apply | `ConfigResolver.resolve()` |
+| $L_y,L_c$ | YAML and CLI layer ranks | `Layer.USER_FILE`, `Layer.CLI` |
+| $L$ | Source layer in the same-layer example | `Layer.CLI = 20` |
+| $s$ | Specificity | `BROADCAST = 0`, `EXPLICIT = 20` |
 
 ### The numbers on the stage
 
-| Merge | Actual input order | Application order | Resolved `model_path` |
+| Case | Inputs | Rule | Outcome |
 |---|---|---|---|
-| File patch, then flag | `10 YAML /models/file → 20 CLI /models/flag` | `10 YAML → 20 CLI` | `/models/flag` |
-| Flag, then file patch | `20 CLI /models/flag → 10 YAML /models/file` | `10 YAML → 20 CLI` | `/models/flag` |
+| Different layers | `10 YAML /models/file`, `20 CLI /models/flag`, in both input orders | `20 > 10` at layer | Both resolve `/models/flag` |
+| Same layer, different specificity | Broadcast `0.3`, explicit dotted `0.6`, both at layer 20 | `20 > 0` at specificity | Dotted `0.6` wins; no conflict |
 
-`ConfigPatchSet.merge()` concatenates the two lists in the supplied order. `ordered()` then sorts by rank; because `20 > 10`, the CLI patch is last in both application lists. The final assignment to this path comes from that CLI patch in both public assertions.
+`ConfigPatchSet.merge()` concatenates inputs, while `ordered()` sorts by `(layer, specificity, path depth, insertion order)`. The valid dotted example differs at specificity, so insertion order does not decide it. `ConfigResolver.resolve()` calls `require_no_conflicts()` before `ordered()`, and this pair passes that check.
 
 ### Implementation boundaries
 
-The implementation's complete precedence key also includes specificity, path depth and insertion order. Insertion order remains the final tie-break; this step does not claim that it never matters. The two displayed patches differ at layer, the first key, so their order does not depend on that tie-break.
-
-Equal-rank conflicts, dotted flags, broadcast flags, derived-name handling and model loading are not expanded. The public test was read, not run locally.
+Insertion order remains the final tie-break for accepted patches. Equal-rank conflicts, container-before-nested ordering and other path-depth cases are not expanded. Derived-name handling and model loading stay off the stage. The public tests were read, not run locally.
 
 ### Sources
 
 Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>:
 
 - The public YAML patch, CLI flag, both merge orders and both `/models/flag` assertions: <code>tests/<wbr>unit_test/<wbr>config/<wbr>test_<wbr>config_<wbr>set.py:312-327</code>.
-- Layer values, the precedence rank, list-concatenating merge and weakest-first ordering: <code>sglang_omni/<wbr>config/<wbr>patch.py:51-60</code>, <code>sglang_omni/<wbr>config/<wbr>patch.py:170-172</code>, <code>sglang_omni/<wbr>config/<wbr>patch.py:197-199</code>, <code>sglang_omni/<wbr>config/<wbr>patch.py:213-221</code>.
-- Conflict checking and ordered patch application during resolution: <code>sglang_omni/<wbr>config/<wbr>resolver.py:54-65</code>.
+- The explicit dotted `0.6` beating broadcast `0.3` without a conflict: <code>tests/<wbr>unit_test/<wbr>config/<wbr>test_<wbr>config_<wbr>patch.py:47-56</code>.
+- Layer and specificity values, rank construction, merging, ordering, winners and the successful conflict check: <code>sglang_omni/<wbr>config/<wbr>patch.py:51-60</code>, <code>sglang_omni/<wbr>config/<wbr>patch.py:82-99</code>, <code>sglang_omni/<wbr>config/<wbr>patch.py:170-172</code>, <code>sglang_omni/<wbr>config/<wbr>patch.py:197-199</code>, <code>sglang_omni/<wbr>config/<wbr>patch.py:213-253</code>.
+- `require_no_conflicts()` before ordered application: <code>sglang_omni/<wbr>config/<wbr>resolver.py:54-65</code>.
 
 ### Next
 

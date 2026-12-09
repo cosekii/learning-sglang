@@ -119,6 +119,35 @@ if (!resolverApplicationOrdersMatch || MODEL_PATH_RESOLVER_FILE_FIRST_WINNER !==
   throw new Error('Both public merge orders must apply the same patches and resolve to the same model path');
 }
 
+// Public same-layer fixtures in tests/unit_test/config/test_config_patch.py:47-56,79-96.
+export const RESOLVER_BROADCAST_SPECIFICITY = 0;
+export const RESOLVER_EXPLICIT_SPECIFICITY = 20;
+export const RESOLVER_BROADCAST_PATCH = {
+  path: 'stages.thinker.engine.mem_fraction_static',
+  pathLines: ['--mem-fraction-static'],
+  value: 0.3,
+  source: 'CLI_FLAG',
+  layer: MODEL_PATH_CLI_LAYER,
+  specificity: 'BROADCAST',
+  specificityRank: RESOLVER_BROADCAST_SPECIFICITY,
+  depth: 4,
+} as const;
+export const RESOLVER_DOTTED_PATCH = {
+  ...RESOLVER_BROADCAST_PATCH,
+  pathLines: ['stages.thinker.engine.', 'mem_fraction_static'],
+  value: 0.6,
+  source: 'CLI_DOTTED',
+  specificity: 'EXPLICIT',
+  specificityRank: RESOLVER_EXPLICIT_SPECIFICITY,
+} as const;
+export const RESOLVER_DOTTED_APPLICATION = [RESOLVER_BROADCAST_PATCH, RESOLVER_DOTTED_PATCH].sort((a, b) =>
+  a.layer - b.layer || a.specificityRank - b.specificityRank || a.depth - b.depth,
+);
+export const RESOLVER_DOTTED_WINNER = RESOLVER_DOTTED_APPLICATION[RESOLVER_DOTTED_APPLICATION.length - 1].value;
+if (RESOLVER_DOTTED_WINNER !== 0.6 || RESOLVER_DOTTED_APPLICATION[0].value !== 0.3) {
+  throw new Error('The explicit dotted patch must apply after the broadcast patch');
+}
+
 // Stage connections in models/qwen3_omni/config.py, pruned per request in request_builders.py.
 export const COLOCATED_REQUEST_EDGES = [
   { from: 'preprocessing', to: 'image_encoder' },
