@@ -12947,13 +12947,33 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **来源**：协调复审对 `55128712` 提两项：① 审计脚本头部仍写 `NEGATIVE=1 node .bot/out/voxt135-audit.mjs` 而默认输出是提交目录，照做会覆盖干净的正向 `report.json`；② 22:20 段只留 R6／PNG 与儿童冷读 unrun，未按 `.bot/EVAL.md:20,44,63-65` 交图像复核与 scoped 冷读，也没在总结里给分数变化、PNG 路径和本地地址。
 - **修复①（负控不再覆盖）**：`.bot/out/voxt135-audit.mjs` 先读 `NEGATIVE`，默认 `out = NEGATIVE ? '.bot/out/voxt135-audit-negative' : '.bot/out/voxt135-audit'`；头部注释写明两条命令各写哪个目录。重跑顺序：负控（`NEGATIVE=1`，写 `-negative`，**10 failures、EXIT=1**）→ 正向（默认，写提交目录，**failures=[]、10 rows**）。提交的 `report.json` 是正向最后一次。
 - **修复②（图像复核＋scoped 冷读）**：新增 `.bot/out/voxt135-vlm.mjs`，用本机 Ollama 的 `qwen2.5vl:7b` 读者读取 `.bot/out/voxt135-audit/` 已存的阶段序列与手机截图（en-desktop、zh-390 的 p1–p6；zh-360／zh-430 的 p6），结果写 `.bot/out/voxt135-vlm/coldread.json`。**结论（scoped，非真实儿童）**：
-  - R1 复述：英中均答出「停止说话后这一行被存下；已说满 4 秒时安静 0.3 秒就够」；
+  - **R1 复述：失败／不一致**——英文答出「停一下这行被存下；满 4 秒时 0.3 秒安静就够」，但中文 `coldread.json:16` 答成「会继续显示」（不是被存下）。不能报成双语 R1 通过。
   - 时间条：英中均读出「不到 4 秒要 0.75 秒、满 4 秒要 0.3 秒」；
   - 布局：最终画面无文字重叠、无出框、无过小；`quiet 0.3 s` 标签是蓝色；无两色一义；
   - 手机 360／430：小舞台、说明文字、前后箭头按钮同屏可见，底部未被截。
-  - **限制**：VLM 对「第 4→5 张 / 5→6 张」的先后叙述有噪声（把存档入位与出时间条的顺序说反了一次），因此**逐相一变的权威证据仍是 DOM 审计**（`report.json` 的 `focus5y/focus6y`、`p5hasBar:false`、`p6hasBar:true` 与 2→3 的 stored/bar/focus 不变断言），VLM 只作布局与可读性的 scoped 旁证。**真实儿童冷读仍未 run**，故不宣布满分完成。
-- **分数（scoped）**：易读 R1–R5 文本／DOM 通过，R6 经 `qwen2.5vl:7b` 视觉复核；原十二项非视觉项 24/24；**真实儿童冷读 unrun，不记满分**。代表截图：`.bot/out/voxt135-audit/step2-zh-390-direct-p6.png`（终相）、`.bot/out/voxt135-audit/step2-zh-430-direct-p6.png`（手机终相）。本地地址：`http://localhost:4321/learning-sglang/voxt/ch/meeting-live-and-final/?step=2`（4321 被占，本轮用 4323，已停）。
+  - **R6／相位顺序：VLM 失败／不可用**——`coldread.json:9,18` 把 STORED 行的出现说成 p5→p6，而组件 `MeetingLiveAndFinal.svelte:238-249` 与 DOM 审计都在 **phase 5** 入准入 STORED、**phase 6** 才出时间条。因此这份 VLM 不能作为成功的 R1/R6 视觉确认，只保留它在终相布局上的观察（无重叠／出框／过小、quiet 标签蓝色）作 scoped 旁证。逐相一变的权威证据仍是 DOM 审计（`report.json` 的 `focus5y/focus6y`、`p5hasBar:false`、`p6hasBar:true` 与 2→3 的 stored/bar/focus 不变断言）。**真实儿童冷读仍未 run，R6 视觉与 #4／#5 记 unrun**，不宣布满分完成。
+- **分数（scoped，已按复审更正）**：易读 R1–R5 文本／DOM 通过；**R6 视觉复核 inconclusive（VLM 相位叙述错误），真实儿童冷读 unrun，故 R6 与 §2 #4／#5 记 unrun，不记满分**；原十二项非视觉项 24/24。代表截图：`.bot/out/voxt135-audit/step2-zh-390-direct-p6.png`（终相）、`.bot/out/voxt135-audit/step2-zh-430-direct-p6.png`（手机终相）。本地地址：`http://localhost:4321/learning-sglang/voxt/ch/meeting-live-and-final/?step=2`（4321 被占，本轮用 4323，已停）。
 - **硬门**：本轮只改 `.bot` 证据与审计脚本，未动 `src/`／`transcript/`；`55128712` 的 build 122、transcript 6 steps、英中 mobile、readability、deep-check、zh-check 仍成立。
 - **finding 计数**：仍修 **1（Voxt-135）**；关闭／新增 **0／0**。
 - **提交**：`[d] Keep Voxt-135's negative audit separate and record a scoped VLM read (Voxt-135)`，含审计脚本、正／负 `report.json`、`voxt135-vlm.mjs`、`coldread.json` 与本节；推 `origin/tutorials`。
 - **下一步（本线）**：待协调复审这一段；无新 finding 再按 direction 接 **Voxt-136→141→142→143**。
+
+## lane d · 2026-12-08 22:45 · Voxt-136：Step 3 改成逐轨执行、失败继续、只有认完的换行
+
+- **选单元**：按 direction 20:25，Voxt-135 之后接 **Voxt-136**（Inside Voxt 第 13 章 `meeting-live-and-final` Step 3）。不等待协调复审（owner rule：复审不 gate 写线）；本轮同时把 22:20 段 VLM 的过头结论按复审更正。
+- **finding（Voxt-136，P1，`review.md:2504`）**：最终转写逐轨执行，失败轨记录错误后继续，只有成功轨替换旧结果；当前图把整批重读与最终态混在一起。源码 `Voxt/internal/meeting/finalize.go:58-70`（先给每条找语音，出错 `continue`）、`:74-119`（逐轨 `finalizeTrack`，出错 `continue`，成功收进 `done`）、`:126-137`（只把 `done` 里的音轨写回，各自 `ReplaceSegments`）。
+- **修复（只动 Step 3／index 2 与本步 deep／MDX prose）**：把 Step 3 重排成 **6 相、一次一件**：
+  - 0 会议结束，两条音轨各自写「存档：直播行」；
+  - 1 mic.wav 出现三块（读 → 找语音 → 切块 → 逐块认）；
+  - 2 mic 那行变「终稿 ✓ 换掉自己的行」（只换自己的存档行）；
+  - 3 system.wav 出现三块；
+  - 4 system 那行变「终稿 ✓ 换掉自己的行」；
+  - 5 两行规则＋进度：每条认完的只换自己的行；**一条出错就记下错误、这一遍照样跑另一条、只有认完的才换行（第 5 步）**；`progress = tracks done ÷ 2`。
+  图不再出现「both tracks re-read」的整批说法；每条音轨在图上只按自己的读→认→换行推进。`PHASE_COUNTS[2]` 4→6，桌面／手机 `H` 与 focus frames、caption、ARIA 同步；caption 改为「…一条条重读。每条认完的音轨只换掉自己的行。」
+- **deep／MDX 同步**：双语 deep 的 Step 3 重写「图上是什么」和机制段，引用精确行号 `finalize.go:58-76`、`99`、`104-108`、`110-111`、`122-124`、`126-137`、`165-175`、`218-219`；MDX 第 3 步中英 prose 同步写明「先找语音、逐轨执行、出错继续、只有认完的写回」。
+- **按复审更正 22:20 段的 VLM 结论**：R1 标为**失败／不一致**（英文答对，中文 `coldread.json:16` 答「会继续显示」而非被存下）；R6／相位顺序标为**失败／不可用**（`coldread.json:9,18` 把 STORED 放在 p5→p6，而组件与 DOM 是 phase 5 存入、phase 6 出时间条）。只保留其终相布局观察作 scoped 旁证；**R6 视觉、§2 #4／#5 与真实儿童冷读均未 run**。
+- **硬门（dev 4323）**：`npm run build` **122 页**；`BOOK=voxt ONLY=13` transcript **6 steps** 无 caption／出界／重叠／脚注 flag；`ONLY=13` mobile 三宽 `no layout breaks`；`ONLY=13 STEP=3 LANG=zh` mobile 三宽过；`STEP=3` readability **0 mechanical**；`deep-check 13` **ok**；`ONLY=13` zh-check `ok`／`all clear`；`git diff --check` 通过。`transcript/README.md` 无关 churn 已还原。
+- **分数（scoped，非协调 verdict）**：易读 R1–R5 文本／DOM 通过；**R6 视觉、§2 #4／#5、真实儿童冷读 unrun**；原十二项非视觉项 24/24。本轮新代表截图：`.bot/out/voxt136-shots/zh-390-p5.png`（手机终相）、`.bot/out/voxt136-shots/en-desktop-p5.png`（桌面终相），另有 p2／p4。本地地址：`http://localhost:4321/learning-sglang/voxt/ch/meeting-live-and-final/?step=3`（4321 被占，本轮用 4323，已停）。
+- **finding 计数**：修 **1（Voxt-136）**；关闭／新增 **0／0**（交协调复审）。
+- **提交**：`[d] Redraw Voxt Step 3 as per-track transcribe, continue and swap (Voxt-136)`，含组件、双语 deep、MDX、生成 transcript 与本节；推 `origin/tutorials`。
+- **下一步（本线）**：不等待复审，按 direction 接 **Voxt-137→141**（同章 Step 3–6）→ **Voxt-142→143**；不重复返工已推 Voxt-127～136。

@@ -30,8 +30,8 @@
     caption: 'The live line rewrites itself as you speak. A pause stores it: 0.75 s, or 0.3 s from 4 s on.',
     captionZh: '直播行随说话改写。停顿就存下来：平常 0.75 秒，满 4 秒后 0.3 秒。',
   }, {
-    caption: 'When the meeting ends, the final pass re-reads both WAVs, one track at a time.',
-    captionZh: '会议结束后，会后那一遍把两个 WAV 一条条重读。',
+    caption: 'When the meeting ends, the final pass re-reads both WAVs, one track at a time. Each finished track swaps its own lines.',
+    captionZh: '会议结束后，会后那一遍把两个 WAV 一条条重读。每条认完的音轨只换掉自己的行。',
   }, {
     caption: 'A track that re-reads well swaps its live lines for final ones, never appends.',
     captionZh: '重读成功的音轨把直播行整组换成终稿行，不是往后加。',
@@ -49,8 +49,8 @@
     en: 'The picture builds in order: PCM frames arrive, an empty working line box appears, the partial text grows from the next, to the next release, to the next release is Friday and stops there. That line runs from 00:21 to 00:25, 4 seconds, so a quiet 0.3 seconds tag appears, and the line moves into the stored list with its timestamps while the working line starts empty again. Last, a time bar shows how much quiet ends a line: 0.75 seconds while the line is under 4 seconds, 0.3 seconds at 4 seconds or more, and a cut at 8 seconds.',
     zh: '画面按顺序形成：PCM 帧到达，出现一个空的工作行框，临时文字从 the next 长到 the next release 再到 the next release is Friday 后停住。这一行从 00:21 说到 00:25，共 4 秒，所以出现安静 0.3 秒的标签，这行带着起止时间进入已存列表，工作行重新空出来。最后一条时间条显示一行要多少安静才结束：不到 4 秒要 0.75 秒，满 4 秒后 0.3 秒，到 8 秒直接切。',
   }, {
-    en: 'The picture builds in order: the meeting has ended; mic.wav and system.wav stand side by side. The final pass reads mic.wav first, its three chunks appear, the pill reads track 1 of 2. Then it reads system.wav, its chunks appear, the pill reads track 2 of 2. Last, two lines say both tracks are re-read, the same sound by a second reader.',
-    zh: '画面按顺序形成：会议已经结束，mic.wav 和 system.wav 并排。会后那一遍先读 mic.wav，出现它的三块，标签是第 1 条，共 2 条。再读 system.wav，出现它的块，标签是第 2 条，共 2 条。最后出现两行：两条音轨都重读完，同一段声音，第二个读者。',
+    en: 'The picture builds in order: the meeting has ended; mic.wav and system.wav stand side by side, each showing its store: live lines. The final pass reads mic.wav first, its three chunks appear, the pill reads track 1 of 2, then mic swaps its own stored lines for final ones. It does the same for system.wav, track 2 of 2, which swaps its own lines. Last, two lines say each finished track swaps only its own lines, a track that errors keeps its error while the pass still runs the other and only finished tracks swap (Step 5), plus the progress formula.',
+    zh: '画面按顺序形成：会议已经结束，mic.wav 和 system.wav 并排，各自写着「存档：直播行」。会后那一遍先读 mic.wav，出现它的三块，标签是第 1 条，共 2 条，然后 mic 把自己的存档行换成终稿。再对 system.wav 做同样的事，标签是第 2 条，共 2 条，它也只换自己的行。最后出现两行：每条认完的音轨只换自己的行；一条出错就记下错误、这一遍照样跑另一条、只有认完的才换行（第 5 步），以及进度公式。',
   }, {
     en: 'The picture builds in order: the store holds four live lines from the live pass. A replace arrow deletes this track\'s old lines, then inserts the three final lines from the re-read. The count four lines out, three lines in appears, with the note that a track with no words re-read replaces with an empty set too.',
     zh: '画面按顺序形成：存档里是直播那一遍留下的四行。替换箭头先删掉这条音轨的旧行，再插入重读得到的三行终稿。出现 4 行出、3 行进的计数，以及一行说明：重读听不到字的音轨也照样换成空集合。',
@@ -76,10 +76,10 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [690, 350, 640, 640, 760, 800] : [510, 460, 470, 470, 500, 560])[step]);
+  const H = $derived((phone ? [690, 350, 460, 640, 760, 800] : [510, 460, 500, 470, 500, 560])[step]);
   const LP_PHONE = [646, 292, 596, 596, 676, 660];
 
-  const PHASE_COUNTS = [4, 7, 4, 4, 5, 5];
+  const PHASE_COUNTS = [4, 7, 6, 4, 5, 5];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -103,14 +103,14 @@
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
     [{ x: 15, y: 64, w: 270, h: 96 }, { x: 15, y: 180, w: 270, h: 120 }, { x: 15, y: 316, w: 270, h: 120 }, { x: 15, y: 460, w: 270, h: 110 }],
     [{ x: 75, y: 40, w: 150, h: 38 }, { x: 15, y: 72, w: 270, h: 58 }, { x: 15, y: 72, w: 270, h: 58 }, { x: 15, y: 72, w: 270, h: 58 }, { x: 80, y: 130, w: 140, h: 28 }, { x: 15, y: 150, w: 270, h: 68 }, { x: 30, y: 224, w: 240, h: 56 }],
-    [{ x: 15, y: 64, w: 270, h: 110 }, { x: 15, y: 190, w: 270, h: 120 }, { x: 15, y: 326, w: 270, h: 120 }, { x: 15, y: 470, w: 270, h: 100 }],
+    [{ x: 45, y: 50, w: 210, h: 32 }, { x: 15, y: 92, w: 270, h: 114 }, { x: 15, y: 176, w: 270, h: 30 }, { x: 15, y: 214, w: 270, h: 114 }, { x: 15, y: 298, w: 270, h: 30 }, { x: 15, y: 330, w: 270, h: 96 }],
     [{ x: 15, y: 64, w: 270, h: 170 }, { x: 15, y: 250, w: 270, h: 50 }, { x: 15, y: 316, w: 270, h: 160 }, { x: 15, y: 500, w: 270, h: 80 }],
     [{ x: 15, y: 64, w: 270, h: 120 }, { x: 15, y: 200, w: 270, h: 130 }, { x: 15, y: 200, w: 270, h: 130 }, { x: 15, y: 346, w: 270, h: 150 }, { x: 15, y: 520, w: 270, h: 130 }],
     [{ x: 15, y: 64, w: 270, h: 190 }, { x: 15, y: 270, w: 270, h: 60 }, { x: 15, y: 120, w: 270, h: 130 }, { x: 15, y: 356, w: 270, h: 120 }, { x: 15, y: 560, w: 270, h: 110 }],
   ] : [
     [{ x: 160, y: 70, w: 400, h: 42 }, { x: 20, y: 200, w: 680, h: 100 }, { x: 20, y: 320, w: 680, h: 100 }, { x: 20, y: 446, w: 680, h: 40 }],
     [{ x: 90, y: 76, w: 540, h: 40 }, { x: 60, y: 136, w: 600, h: 74 }, { x: 60, y: 136, w: 600, h: 74 }, { x: 60, y: 136, w: 600, h: 74 }, { x: 60, y: 232, w: 600, h: 36 }, { x: 60, y: 288, w: 600, h: 70 }, { x: 60, y: 366, w: 600, h: 52 }],
-    [{ x: 20, y: 80, w: 680, h: 90 }, { x: 20, y: 190, w: 335, h: 130 }, { x: 365, y: 190, w: 335, h: 130 }, { x: 20, y: 360, w: 680, h: 60 }],
+    [{ x: 230, y: 72, w: 260, h: 36 }, { x: 20, y: 130, w: 335, h: 170 }, { x: 20, y: 256, w: 335, h: 34 }, { x: 365, y: 130, w: 335, h: 170 }, { x: 365, y: 256, w: 335, h: 34 }, { x: 20, y: 332, w: 680, h: 84 }],
     [{ x: 20, y: 90, w: 335, h: 210 }, { x: 360, y: 170, w: 40, h: 50 }, { x: 365, y: 90, w: 335, h: 210 }, { x: 20, y: 350, w: 680, h: 70 }],
     [{ x: 365, y: 90, w: 335, h: 130 }, { x: 20, y: 90, w: 335, h: 130 }, { x: 20, y: 90, w: 335, h: 130 }, { x: 20, y: 250, w: 680, h: 120 }, { x: 20, y: 400, w: 680, h: 70 }],
     [{ x: 20, y: 80, w: 680, h: 200 }, { x: 60, y: 300, w: 600, h: 40 }, { x: 20, y: 170, w: 680, h: 120 }, { x: 20, y: 360, w: 680, h: 100 }, { x: 20, y: 486, w: 680, h: 50 }],
@@ -289,66 +289,69 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: live.go, committer.go.', '出处：live.go、committer.go。')}</text>
         {/if}
       {:else if step === 2}
-        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('THE FINAL PASS · ONE TRACK AT A TIME', '会后那一遍 · 一次一条音轨')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('file route = read a whole recording (Ch. 4)', '文件路线 = 读一整段录音（第 4 章）')}</text>
+        <text x={W / 2} y={phone ? 22 : 27} text-anchor="middle" class="title">{t('THE FINAL PASS · ONE TRACK AT A TIME', '会后那一遍 · 一次一条音轨')}</text>
+        <text x={W / 2} y={phone ? 42 : 50} text-anchor="middle" class="subtitle">{t('each finished track swaps its own lines', '每条认完的音轨只换掉自己的行')}</text>
         {#if !phone}
-          <rect x="230" y="80" width="260" height="40" rx="9" fill="var(--bg)" stroke="var(--line)" />
-          <text x={W / 2} y="105" text-anchor="middle" class="label">{phase < 1 ? t('the meeting has ended', '会议已经结束') : phase < 2 ? t(`FINAL PASS · track 1 of ${VOXT_FINAL_PASS_TRACK_COUNT}`, `会后那一遍 · 第 1 条，共 ${VOXT_FINAL_PASS_TRACK_COUNT} 条`) : t(`FINAL PASS · track 2 of ${VOXT_FINAL_PASS_TRACK_COUNT}`, `会后那一遍 · 第 2 条，共 ${VOXT_FINAL_PASS_TRACK_COUNT} 条`)}</text>
-          <rect x="20" y="190" width="335" height="130" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width={phase === 1 ? 2.5 : 1.5} />
-          <text x="40" y="216" class="label blue">mic.wav</text>
+          <rect x="230" y="72" width="260" height="36" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x={W / 2} y="95" text-anchor="middle" class="label">{phase < 1 ? t('the meeting has ended', '会议已经结束') : phase < 3 ? t(`FINAL PASS · track 1 of ${VOXT_FINAL_PASS_TRACK_COUNT}`, `会后那一遍 · 第 1 条，共 ${VOXT_FINAL_PASS_TRACK_COUNT} 条`) : phase < 5 ? t(`FINAL PASS · track 2 of ${VOXT_FINAL_PASS_TRACK_COUNT}`, `会后那一遍 · 第 2 条，共 ${VOXT_FINAL_PASS_TRACK_COUNT} 条`) : t('both tracks done', '两条音轨都认完')}</text>
+          <rect x="20" y="130" width="335" height="170" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width={phase === 1 ? 2.5 : 1.5} />
+          <text x="40" y="156" class="label blue">mic.wav</text>
           {#if phase >= 1}
             {#each [0, 1, 2] as i}
-              <rect x={40 + i * 100} y="236" width="84" height="34" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text x={82 + i * 100} y="258" text-anchor="middle" class="detail">{t(`chunk ${i + 1}`, `第 ${i + 1} 块`)}</text>
+              <rect x={40 + i * 100} y="172" width="84" height="34" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x={82 + i * 100} y="194" text-anchor="middle" class="detail">{t(`chunk ${i + 1}`, `第 ${i + 1} 块`)}</text>
             {/each}
-            <text x="40" y="300" class="detail">{t('read → find speech → chunks → transcribe', '读文件 → 找语音 → 切块 → 逐块认')}</text>
+            <text x="40" y="228" class="detail">{t('read → find speech → chunks → transcribe', '读文件 → 找语音 → 切块 → 逐块认')}</text>
           {/if}
-          <rect x="365" y="190" width="335" height="130" rx="10" fill="var(--bg)" stroke="var(--gen)" stroke-width={phase === 2 ? 2.5 : 1.5} />
-          <text x="385" y="216" class="label amber">system.wav</text>
-          {#if phase >= 2}
-            {#each [0, 1, 2] as i}
-              <rect x={385 + i * 100} y="236" width="84" height="34" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
-              <text x={427 + i * 100} y="258" text-anchor="middle" class="detail">{t(`chunk ${i + 1}`, `第 ${i + 1} 块`)}</text>
-            {/each}
-            <text x="385" y="300" class="detail">{t('read → find speech → chunks → transcribe', '读文件 → 找语音 → 切块 → 逐块认')}</text>
-          {/if}
+          <text x="40" y="272" class="mono" fill={phase >= 2 ? 'var(--fg)' : 'var(--muted)'}>{phase >= 2 ? t('final ✓  swapped its own lines', '终稿 ✓  换掉自己的行') : t('store: live lines', '存档：直播行')}</text>
+          <rect x="365" y="130" width="335" height="170" rx="10" fill="var(--bg)" stroke="var(--gen)" stroke-width={phase === 3 ? 2.5 : 1.5} />
+          <text x="385" y="156" class="label amber">system.wav</text>
           {#if phase >= 3}
-            <text x="28" y="380" class="pt">·</text>
-            <text x="38" y="380" class="detail">{t('both tracks re-read · the same sound, a second reader', '两条音轨都重读完 · 同一段声音，第二个读者')}</text>
-            <text x="28" y="404" class="pt">·</text>
-            <text x="38" y="404" class="detail">{t('the live lines stay on screen the whole time', '整个过程中直播行一直在屏上')}</text>
-            <text x={W / 2} y="440" text-anchor="middle" class="formula">{t(`progress = tracks done ÷ ${VOXT_FINAL_PASS_TRACK_COUNT}`, `进度 = 已认音轨 ÷ ${VOXT_FINAL_PASS_TRACK_COUNT}`)}</text>
+            {#each [0, 1, 2] as i}
+              <rect x={385 + i * 100} y="172" width="84" height="34" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
+              <text x={427 + i * 100} y="194" text-anchor="middle" class="detail">{t(`chunk ${i + 1}`, `第 ${i + 1} 块`)}</text>
+            {/each}
+            <text x="385" y="228" class="detail">{t('read → find speech → chunks → transcribe', '读文件 → 找语音 → 切块 → 逐块认')}</text>
+          {/if}
+          <text x="385" y="272" class="mono" fill={phase >= 4 ? 'var(--fg)' : 'var(--muted)'}>{phase >= 4 ? t('final ✓  swapped its own lines', '终稿 ✓  换掉自己的行') : t('store: live lines', '存档：直播行')}</text>
+          {#if phase >= 5}
+            <text x="28" y="346" class="pt">·</text>
+            <text x="38" y="346" class="detail">{t('each finished track swaps only its own stored lines', '每条认完的音轨只换掉自己的那几行')}</text>
+            <text x="28" y="368" class="pt">·</text>
+            <text x="38" y="368" class="detail">{t('a track that errors keeps its error; the pass still runs the other; only finished tracks swap (Step 5)', '一条音轨出错就记下错误，这一遍照样跑另一条；只有认完的音轨才换行（第 5 步）')}</text>
+            <text x={W / 2} y="402" text-anchor="middle" class="formula">{t(`progress = tracks done ÷ ${VOXT_FINAL_PASS_TRACK_COUNT}`, `进度 = 已认音轨 ÷ ${VOXT_FINAL_PASS_TRACK_COUNT}`)}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/meeting/finalize.go.', '出处：internal/meeting/finalize.go。')}</text>
         {:else}
-          <rect x="45" y="64" width="210" height="40" rx="9" fill="var(--bg)" stroke="var(--line)" />
-          <text x={W / 2} y="82" text-anchor="middle" class="label">{phase < 1 ? t('meeting ended', '会议结束') : t(`track ${Math.min(phase, 2)} of ${VOXT_FINAL_PASS_TRACK_COUNT}`, `第 ${Math.min(phase, 2)} 条，共 ${VOXT_FINAL_PASS_TRACK_COUNT} 条`)}</text>
-          <text x={W / 2} y="98" text-anchor="middle" class="detail">{phase < 1 ? '' : t('FINAL PASS', '会后那一遍')}</text>
-          <rect x="15" y="190" width="270" height="120" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width={phase === 1 ? 2.5 : 1.5} />
-          <text x="30" y="214" class="label blue">mic.wav</text>
+          <rect x="45" y="50" width="210" height="32" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x={W / 2} y="70" text-anchor="middle" class="label">{phase < 1 ? t('meeting ended', '会议结束') : phase < 3 ? t(`track 1 of ${VOXT_FINAL_PASS_TRACK_COUNT}`, `第 1 条，共 ${VOXT_FINAL_PASS_TRACK_COUNT} 条`) : phase < 5 ? t(`track 2 of ${VOXT_FINAL_PASS_TRACK_COUNT}`, `第 2 条，共 ${VOXT_FINAL_PASS_TRACK_COUNT} 条`) : t('both done', '都认完')}</text>
+          <rect x="15" y="92" width="270" height="114" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width={phase === 1 ? 2.5 : 1.5} />
+          <text x="30" y="114" class="label blue">mic.wav</text>
           {#if phase >= 1}
             {#each [0, 1, 2] as i}
-              <rect x={30 + i * 84} y="232" width="72" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text x={66 + i * 84} y="251" text-anchor="middle" class="detail">{t(`chunk ${i + 1}`, `第 ${i + 1} 块`)}</text>
+              <rect x={30 + i * 84} y="122" width="72" height="28" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x={66 + i * 84} y="141" text-anchor="middle" class="detail">{t(`chunk ${i + 1}`, `第 ${i + 1} 块`)}</text>
             {/each}
-            <text x="30" y="286" class="detail">{t('read → speech → chunks → transcribe', '读 → 找语音 → 切块 → 逐块认')}</text>
+            <text x="30" y="166" class="detail">{t('read → speech → chunks → transcribe', '读 → 找语音 → 切块 → 逐块认')}</text>
           {/if}
-          <rect x="15" y="326" width="270" height="120" rx="10" fill="var(--bg)" stroke="var(--gen)" stroke-width={phase === 2 ? 2.5 : 1.5} />
-          <text x="30" y="350" class="label amber">system.wav</text>
-          {#if phase >= 2}
-            {#each [0, 1, 2] as i}
-              <rect x={30 + i * 84} y="368" width="72" height="30" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
-              <text x={66 + i * 84} y="387" text-anchor="middle" class="detail">{t(`chunk ${i + 1}`, `第 ${i + 1} 块`)}</text>
-            {/each}
-            <text x="30" y="422" class="detail">{t('read → speech → chunks → transcribe', '读 → 找语音 → 切块 → 逐块认')}</text>
-          {/if}
+          <text x="30" y="192" class="mono" fill={phase >= 2 ? 'var(--fg)' : 'var(--muted)'}>{phase >= 2 ? t('final ✓  swapped its own lines', '终稿 ✓  换掉自己的行') : t('store: live lines', '存档：直播行')}</text>
+          <rect x="15" y="214" width="270" height="114" rx="10" fill="var(--bg)" stroke="var(--gen)" stroke-width={phase === 3 ? 2.5 : 1.5} />
+          <text x="30" y="236" class="label amber">system.wav</text>
           {#if phase >= 3}
-            <text x="20" y="480" class="pt">·</text>
-            <text x="30" y="480" class="detail">{t('both tracks re-read · same sound,', '两条音轨都重读完 · 同一段声音，')}</text>
-            <text x="30" y="500" class="detail">{t('a second reader', '第二个读者')}</text>
-            <text x="20" y="526" class="pt">·</text>
-            <text x="30" y="526" class="detail">{t('the live lines stay on screen meanwhile', '这期间直播行一直在屏上')}</text>
-            <text x={W / 2} y="562" text-anchor="middle" class="formula">{t(`progress = tracks ÷ ${VOXT_FINAL_PASS_TRACK_COUNT}`, `进度 = 已认音轨 ÷ ${VOXT_FINAL_PASS_TRACK_COUNT}`)}</text>
+            {#each [0, 1, 2] as i}
+              <rect x={30 + i * 84} y="244" width="72" height="28" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
+              <text x={66 + i * 84} y="263" text-anchor="middle" class="detail">{t(`chunk ${i + 1}`, `第 ${i + 1} 块`)}</text>
+            {/each}
+            <text x="30" y="288" class="detail">{t('read → speech → chunks → transcribe', '读 → 找语音 → 切块 → 逐块认')}</text>
+          {/if}
+          <text x="30" y="314" class="mono" fill={phase >= 4 ? 'var(--fg)' : 'var(--muted)'}>{phase >= 4 ? t('final ✓  swapped its own lines', '终稿 ✓  换掉自己的行') : t('store: live lines', '存档：直播行')}</text>
+          {#if phase >= 5}
+            <text x="20" y="342" class="pt">·</text>
+            <text x="30" y="342" class="detail">{t('each finished track swaps only its own lines', '每条认完的音轨只换自己的行')}</text>
+            <text x="20" y="364" class="pt">·</text>
+            <text x="30" y="364" class="detail">{t('an erroring track keeps its error; the pass still', '出错的音轨记下错误，这一遍照样')}</text>
+            <text x="30" y="380" class="detail">{t('runs the other; only finished tracks swap (Step 5)', '跑另一条；只有认完的才换行（第 5 步）')}</text>
+            <text x={W / 2} y="408" text-anchor="middle" class="formula">{t(`progress = tracks ÷ ${VOXT_FINAL_PASS_TRACK_COUNT}`, `进度 = 已认音轨 ÷ ${VOXT_FINAL_PASS_TRACK_COUNT}`)}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: finalize.go.', '出处：finalize.go。')}</text>
         {/if}

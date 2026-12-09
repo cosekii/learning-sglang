@@ -65,13 +65,13 @@ The meeting ends; Step 3 runs the final pass over both WAVs.
 
 ## Step 3 · The final pass, one track at a time
 
-> **In one line:** After the meeting ends, the final pass reads `mic.wav`, then `system.wav`: read the file, find speech, cut chunks, transcribe each chunk in file mode; progress is done tracks ÷ 2.
+> **In one line:** After the meeting ends, the final pass transcribes each track one at a time; each finished track swaps only its own stored lines, a track that errors keeps its error while the pass still runs the other track, and only finished tracks swap.
 
 ### On the stage
 
-- The pill at the top starts at "the meeting has ended", then walks "FINAL PASS · track 1 of 2" and "track 2 of 2".
-- **mic.wav** (blue) gets its three chunk boxes first, with its recipe: read → find speech → chunks → transcribe. **system.wav** (amber) follows, same recipe.
-- Two lines: both tracks re-read, the same sound by a second reader; the live lines stay on screen the whole time.
+- The pill walks "the meeting has ended" → "FINAL PASS · track 1 of 2" → "FINAL PASS · track 2 of 2" → "both tracks done".
+- **mic.wav** (blue) gets its three chunk boxes with its recipe: read → find speech → chunks → transcribe. When it finishes, its line reads "final ✓ swapped its own lines". **system.wav** (amber) follows the same recipe and swaps only its own lines.
+- Two lines: each finished track swaps only its own stored lines; a track that errors keeps its error, the pass still runs the other track, and only finished tracks swap (Step 5).
 - The formula: progress = tracks done ÷ 2.
 
 ### Formula
@@ -80,8 +80,8 @@ $$ \text{progress} = \frac{i + p}{2}, \quad i = \text{tracks already done},\ p =
 
 | Symbol | What it is | From |
 |---|---|---|
-| $i$ | tracks already finished (0, then 1) | `finalize.go:50-62` |
-| $p$ | the current track's chunk progress, 0 → 1 | `finalize.go:58-61` |
+| $i$ | tracks already finished (0, then 1) | `finalize.go:74-76` |
+| $p$ | the current track's chunk progress, 0 → 1 | `finalize.go:100-102` |
 | 2 | a full meeting's track count | `mode.go:6-16` |
 
 ### The numbers on the stage
@@ -92,9 +92,9 @@ $$ \text{progress} = \frac{i + p}{2}, \quad i = \text{tracks already done},\ p =
 | start of track 2 | $(1 + 0) \div 2$ | 0.5 |
 | all done | $(1 + 1) \div 2$ | 1 |
 
-### One track at a time, in the mode's order
+### One track at a time; only finished tracks swap
 
-`FinalizePass` walks the mode's sources — mic, then system for a full meeting — and reports progress as `base + p/trackN` (`finalize.go:47-76`). Each track reads its WAV, finds speech regions, plans chunks and transcribes them in file mode (`finalize.go:113-168`). A track with no file or no audio returns "nothing to replace" (`finalize.go:115-131`); a track with audio but no words still replaces — with an empty set (`finalize.go:158`, `168`). The re-read happens because the meeting kept its WAVs, or is still holding them until the pass decides (Ch. 12 Step 6).
+`FinalizePass` first finds speech for every track so each track's share of progress is known, then walks the sources one at a time in the mode's order — mic, then system (`finalize.go:58-76`). Each track reads its WAV, finds speech regions, plans chunks and transcribes them in file mode (`finalize.go:99`, `164-221`). A track that errors while finding speech or transcribing records the first error and `continue`s to the next track (`finalize.go:62-65`, `104-108`); one track's error does not stop the other. Finished tracks' segments collect in `done` (`finalize.go:110-111`). After the loop only `done` tracks are written back, each through `ReplaceSegments` for its own source, and a track missing from `done` is skipped (`finalize.go:126-137`). Echo dropping compares the mic and system finals before the write (`finalize.go:122-124`). A track with no file or no audio returns nothing to replace (`finalize.go:165-166`, `174-175`); a track with audio but no words still replaces with an empty set (`finalize.go:218-219`). The WAVs stay because the meeting kept them, or is still holding them until the pass decides (Ch. 12 Step 6).
 
 ### Next
 
