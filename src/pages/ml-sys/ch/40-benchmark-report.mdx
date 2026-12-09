@@ -15,6 +15,8 @@ export const deep = await deepFor('ml-sys-40-benchmark-report');
 
 Step 1 uses the single-turn warmup path in `python/sglang/benchmark/serving.py:1415,1454-1528,2019-2021,2738-2742`. The default is one warmup request. The client reuses the first dataset row and caps its requested output at `min(requested, 32)`. Here that is A with input 16 and `min(8, 32) = 8`, so the constructed warmup response carries 24 input-plus-output tokens. `warmup_outputs` is separate from the measured `outputs` list at `serving.py:1569-1570,1638-1643,1689-1698`. Including W would give the explicitly wrong counterfactual of 5 requests, 80 input tokens, 32 output tokens and 112 returned tokens. The measured report remains Chapter 39's four successful Y responses and 88 returned tokens. No warmup or server ran.
 
+Step 2 starts the measured clock after warmup at `serving.py:1569-1570`. The four tasks return through `asyncio.gather` at `1638-1643`, but the stopwatch is not read there. On this single-turn path, the client later closes its progress bar at `1663-1664` and fetches `/server_info` at `1666-1686`. Only then does `1689` compute `benchmark_duration`; `1690-1698` passes it to `calculate_metrics` as `dur_s`, and `1718-1720` prints it. The constructed gather, progress-close and server-info timestamps are 1,840, 1,900 and 2,000 ms, so post-gather client work contributes `60 + 100 = 160 ms` to the 2.000 s duration. The calculator runs after that duration stops. These times are constructed, not measurements from a server run.
+
 The implementation references are pinned to `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`.
 
 </details>
@@ -23,6 +25,8 @@ The implementation references are pinned to `sgl-project/sglang@09cd93015a328781
 <summary>本章说法的出处</summary>
 
 第 1 步依据 `python/sglang/benchmark/serving.py:1415,1454-1528,2019-2021,2738-2742` 的单轮 warmup 路径。默认发送 1 个 warmup 请求。客户端复用第一条数据行，并把申请输出限制为 `min(申请值, 32)`。本例使用 A：输入 16，`min(8, 32) = 8`，因此构造的 warmup 响应带有 24 个输入加输出 token。`serving.py:1569-1570,1638-1643,1689-1698` 把 `warmup_outputs` 与正式 `outputs` 分开。若错误计入 W，就会得到反事实的 5 个请求、80 个输入 token、32 个输出 token 和 112 个返回 token。正式报告仍只有第 39 章的 4 个成功 Y 响应和 88 个返回 token。本章没有运行 warmup 或服务器。
+
+第 2 步在 `serving.py:1569-1570` 的 warmup 后启动正式时钟。四个任务在 `1638-1643` 通过 `asyncio.gather` 收齐，但这里还没有读取秒表。在这条单轮路径上，客户端随后在 `1663-1664` 关闭进度条，并在 `1666-1686` 请求 `/server_info`。到 `1689` 才计算 `benchmark_duration`；`1690-1698` 把它作为 `dur_s` 交给 `calculate_metrics`，`1718-1720` 打印它。构造的 gather、进度条关闭和服务器信息返回时刻分别是 1,840、1,900 和 2,000 ms，因此 gather 后的客户端工作为 2.000 s 的报告时长贡献 `60 + 100 = 160 ms`。计算器在时长停止后才运行。这些时刻是构造值，不是服务器实测结果。
 
 实现出处固定为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`。
 

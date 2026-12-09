@@ -1,3 +1,19 @@
+## 2026-12-08 19:41 PST · lane k2 · ML Systems Ch.40 Step 2：客户端收尾计入报告时长
+
+- **范围与选单**：开始 HEAD＝`3af2a208`，工作树干净。按 direction 继续 Ch.40，只新增 Step 2 和 Step 1→2 接缝，不返工已推 Step 1 的机制，不碰 Ch.38／39、其他书或 `.bot/memory/`。本轮修复既有 review finding **0**，新增／关闭 finding **0／0**；Ch.40 保持 `ready:false`。下一步跟随原生响应事件生成 ITL 样本。
+- **机制与来源**：正式时钟在 warmup 后的 0 ms 开始。D 在 1,840 ms 完成，gather 收齐；客户端在 1,900 ms 关闭进度条，在 2,000 ms 收到服务器信息，随后才停止时钟并调用 `calculate_metrics`。因此收尾是 `(1,900−1,840)+(2,000−1,900)=60+100=160 ms`，报告时长是 `1,840+160=2,000 ms=2.000 s`，计算器本身不进入这段时间。来源固定 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `serving.py:1569-1570,1638-1643,1663-1689,1690-1698,1718-1720`。所有时刻来自 `numbers.ts` 的构造 fixture，未运行服务器。
+- **图、动画与手机**：桌面用一条按 `1,840:160` 比例绘制的时钟和三张事件卡，依次演 gather、关闭进度条、服务器信息返回和停止计时；手机用同一组事件卡保留相同字段与算式。蓝色只表示正式响应，绿色只表示客户端收尾。Step 1 仅压缩手机布局，以容纳新增一步后的控件；文案和机制未改。R1：「四个回答都回来后，客户端又花 160 毫秒收尾，所以报告算 2,000 毫秒，不是 1,840 毫秒。」scoped M/S/F/X＝**2/0/0/0**。
+- **独立复审**：`pstack-reviewer` 因配置的模型不存在而未运行。general fallback 核对 pinned 源码、双语 deep、transcript、实时 DOM 和几何后给 **GO：12/12、24/24、0 内容洞、0 最终显示洞、must-fix 0**。这是作者侧材料，不是协调 verdict。
+- **最终硬门**：`ready:false` 下 `npm run build` **122 页**通过。为让 `ONLY` 脚本选择本章，检查时临时置为 true，随后恢复 false。Ch.40 transcript 连续两次 SHA-256 均为 `71bef3b1e12b35002716169fb3a797adb0e81a89ce2a18f4d471eec1bfe57a5b`，**2 步、0 flags**；Step 2 readability **0 机械问题**；deep-check **ok（2 steps）**；zh-check **all clear**；英文整章和中文 Steps 1／2 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。默认 4321 的两次误采集不计入证据，申报结果均显式使用本轮 **4902** server。生成器造成的 `transcript/README.md` 无关 churn 已精确还原。
+- **逐相与 drawer 证据**：`BASE=http://localhost:4902/learning-sglang/ml-sys/ch/40-benchmark-report/ TAG=all node scripts/ml40-audit.mjs` 得到 **12 stage entries、48 stage states、16 deep entries、failures=[]**。覆盖两步的英中桌面、中文 390 px、direct／前步入口，以及英中四宽 drawer。审计逐步核对事件顺序、时钟比例、终相因果链、ARIA、文字出界／重叠、颜色变量、caption、drawer 焦点与容纳。最低可见 SVG **10.80625 CSS px**；中文 390 px 控件底边最大 **836.890625 px**，低于 844 px viewport。
+- **图像与环境边界**：代表图 `.bot/out/ml40-audit/s2-en-1440-direct-p3.png` 与 `.bot/out/ml40-audit/s2-zh-390-direct-p3.png` 已生成；当前模型和 fallback reviewer 均不能读取 PNG，未目检，不声称人类视觉或真实儿童冷读通过。未运行真实 SGLang、服务器 benchmark、模型、GPU、CI、全站回归或辅助技术。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4902** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4902`，打开 `http://localhost:4902/learning-sglang/ml-sys/ch/40-benchmark-report/?step=2`。
+
+**本轮总结（≤5 行）**：lane k2 给 ML Systems Ch.40 新增 Step 2，演示 gather 后的 160 ms 客户端收尾仍进入 2.000 s 报告时长，且 `calculate_metrics` 在时钟停止后运行。
+fallback reviewer GO：12/12、24/24、0 内容洞、0 最终显示洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 12 entries、48 stage states＋16 deep states 零失败。代表图未目检；Ch.40 保持 `ready:false`。
+
+---
+
 ## 2026-12-08 17:03 PST · lane k2 · ML Systems Ch.40 Step 1：warmup 不进入正式报告
 
 - **范围与设计**：按 direction 续写下一章 `40-benchmark-report`，不返工 Ch.38／39，也不改它们的 ready 状态或 ML-146。两份结构不同的候选经 fallback cross-judge 后选 B 的响应账本链， graft A 的独立 warmup 与报告时钟两步，综合设计在 `.bot/out/ml40-design.md`。全章规划为 6 步；本次只交付 Step 1，Ch.40 保持 `ready:false`。

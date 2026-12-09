@@ -61,12 +61,13 @@ const stateExpression = `(() => { try {
       if (x > 1 && y > 1) noteCollisions.push({ text: el.textContent.trim(), x, y });
     }
   }
-  const mechanism = [...fig.querySelectorAll('[data-warmup], [data-report-account], [data-counterfactual], [data-clock], [data-response-record], [data-event-row], [data-itl-sample], [data-tpot-sample], [data-rate]')].map((el) => ({
+  const mechanism = [...fig.querySelectorAll('[data-warmup], [data-report-account], [data-counterfactual], [data-clock], [data-response-record], [data-event-row], [data-report-duration], [data-calculation], [data-itl-sample], [data-tpot-sample], [data-rate]')].map((el) => ({
     kind: [...el.attributes].find((a) => a.name.startsWith('data-') && a.name !== 'data-state')?.name,
     state: el.getAttribute('data-state'),
     populated: el.getAttribute('data-populated'),
     value: el.getAttribute('data-value'),
     visible: el.getAttribute('data-visible'),
+    event: el.getAttribute('data-event-row'),
     text: el.textContent.replace(/\\s+/g, ' ').trim(),
   }));
   const vars = new Set();
@@ -143,6 +144,16 @@ async function stageEntry(step, lang, width, height, entry) {
           if (state.mechanism.some((m) => m.kind === 'data-report-account' && m.populated === 'true')) fail(scope, 'negative control: report populated too early');
           if (state.mechanism.some((m) => m.kind === 'data-counterfactual')) fail(scope, 'negative control: counterfactual visible too early');
         }
+        if (step === 2) {
+          const mechanism = (kind, value) => state.mechanism.find((m) => m.kind === kind && (!value || Object.values(m).includes(value)));
+          const clock = state.mechanism.find((m) => m.kind === 'data-clock');
+          const gather = state.mechanism.find((m) => m.kind === 'data-response-record');
+          const serverInfo = state.mechanism.find((m) => m.event === 'server-info');
+          if (state.phase === 0 && (clock?.state !== 'running' || gather?.state !== 'waiting')) fail(scope, 'negative control: clock or gather advanced too early');
+          if (state.phase === 1 && gather?.state !== 'complete') fail(scope, 'gather did not complete at 1,840 ms');
+          if (state.phase === 2 && serverInfo?.state !== 'waiting') fail(scope, 'server info completed before the final phase');
+          if (state.phase === 3 && (clock?.state !== 'stopped' || serverInfo?.state !== 'complete' || !mechanism('data-report-duration', 'stopped'))) fail(scope, 'report clock did not stop after server info');
+        }
         if (seen.size === 1 || state.phase === state.finalPhase) {
           writeFileSync(`${OUT_DIR}${scope}-p${state.phase}.png`, await page.screenshot());
         }
@@ -160,6 +171,13 @@ async function stageEntry(step, lang, width, height, entry) {
       if (!last.mechanism.some((m) => m.kind === 'data-warmup' && m.state === 'excluded')) fail(scope, 'warmup not excluded in final phase');
       if (!last.mechanism.some((m) => m.kind === 'data-report-account' && m.populated === 'true' && m.text.includes('88'))) fail(scope, 'measured 88-token account missing');
       if (!last.mechanism.some((m) => m.kind === 'data-counterfactual') || !last.visibleText.includes('112')) fail(scope, '112-token counterfactual missing');
+    }
+    if (step === 2 && last) {
+      for (const value of ['1,840', '1,900', '2,000', '60', '100', '160', 'calculate_metrics']) {
+        if (!last.visibleText.includes(value)) fail(scope, `missing final clock value ${value}`);
+      }
+      if (!last.mechanism.some((m) => m.kind === 'data-report-duration' && m.state === 'stopped')) fail(scope, 'final 2.000 s duration missing');
+      if (!last.mechanism.some((m) => m.kind === 'data-calculation' && (m.state === 'after-clock' || m.text.includes('outside this clock') || m.text.includes('不进入这段计时')))) fail(scope, 'calculator is not outside the stopped clock');
     }
     stageEntries.push({ scope, step, lang, width, height, entry, changed, states });
   } catch (error) {
