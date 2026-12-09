@@ -12679,3 +12679,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **环境**：本树 `node_modules` 原为指向协调 checkout 的符号链接，已删除链接并以 `npm ci --cache .bot/out/npm-cache` 本地安装，未向协调 checkout 写文件。dev server 与 headless Chrome 收尾已停／已清。
 - **提交**：`[d] Say Rewrite reuses a fresh session (Voxt-132)`，含组件、双语 deep、生成 transcript 与本报告；推 `origin/tutorials`。
 - **下一步（本线）**：按 direction 继续 **Voxt-133（meeting-summary-and-export Step 4：17 个编号窗直接宣布 window 12 命中，缺各窗内容、评分、并列规则与预算过程）**，一次一个 scoped 单元；避开已推未审的 Voxt-127～132 后续。
+
+## lane d · 2026-12-08 17:15 · Voxt-132 返工：把规则限定到卡片外的改写，接上 b8494 与版本桥
+
+- **返工原因（协调复审，本段取代 16:55 的 Voxt-132 section）**：① 规则仍太宽——b8494adbe5 的 `Voxt/session_hotkeys.go:192-200` 先把卡片自己 app 里的改写当追问处理并返回，走不到 `freshSession`；`session_slots_test.go:577-595` 明确这个情形是 1 个 slot、2 轮。② 修复混了两个源码版本：报告写 b8494，章节却仍声明 ff251f7397；`39ec3071a0`（#4862）在两者之间改了这个行为。③ 报告把 R6／EVAL #4／#5／小学生冷读记为 unrun。
+- **改法（只动 Step 3 及其同步层）**：caption、桌面/手机标题与说明、ARIA、双语 deep 的「一句话/On the stage/In code」、MDX 第 3 步段落全部改为：卡片自己 app 里、且卡上还有答案可接时，改写在同一会话里接着问；在别处、或没有可接内容时，本会话用过之后会开新会话；还空着的会话复用。复核 `session_answer.go:249-257` 的 `canFollowUp` 后，卡片内按键在答案失败/不可追问时确实会落到 `freshSession`，所以删掉了原来的「never/根本不会」绝对说法。
+- **源码与版本桥**：Step 3 全部引用改到 b8494adbe5：`session_slots.go:3-13`（默认关）、`36-50`（parkedSlot 含 `conv`）、`171-201`（freshSession）、`182-184`（新槽提前返回）、`238-262`（sessionChips）、`264-271`（sessionNumber）、`283-298`（sessionsMenu）；`session_hotkeys.go:192-200`；`session_answer.go:249-257`；`session_slots_test.go:577-595`；`overlay_session_row.go:3-8,91-94,111-112`；`CHANGELOG.md:30,135,148`。章节源码行改为「Step 3 按 b8494adbe5；Steps 1–2、4–6 仍用 ff251f7397」，deep Step 3 首段加 `Changed in #4862 (39ec3071a0, current b8494adbe5)`：之前 ff251 快照连卡片内按键也开新会话，现在只在没有可接内容时才开。
+- **独立复审（general，只读）**：GO（两份必改缺陷均已修，引用逐条在 b8494 核对通过，无残留旧引用）；预期易读 12/12、十二项 20/24，指出五个非阻断问题：绝对说法（已修）、新槽复用只有文字没有图、Steps 2→3 的 app 对象未沿用 Mail/Slack、手机中文细节措辞（已修）、Step 3 的 `loops` 徽标可能只是 held reveal。未阻断项留待后续；`pstack-reviewer` 因配置模型不存在未运行。
+- **图像审查（本地 7B VLM，非人眼）**：`qwen2.5vl:7b` 检查最终相英中桌面与中文 390 px：英文 caption 报 3 行；手机图报「无裁切、无重叠、caption 不超过 3 行、可读」；英文阶段文字确认 `ON → THE CARD'S APP MAY CONTINUE ITS ANSWER, ELSE NEW` 与 `otherwise it starts one unless this session is new`；早/终双图只看出新增 chip 框，未看出同一对象的状态改变。该 VLM 不是人眼视觉验收，R6 观感与 EVAL #4／#5 仍以 DOM 证据和截图路径交主人最终确认。
+- **小学生冷读（current transcript only）**：R1「同一段对话有自己的卡；在卡片的 app 里按改写接着这张卡说；换个 app 或没东西可接，就开新会话，除非这段还空着。」保留的问题：新槽复用没有画出来；Step 3 没有把「卡片的 app」明确成 Step 2 的 Mail（只是文字说卡片自己的 app）。
+- **定向审计（`.bot/out/voxt132-audit.mjs` → `report.json`）**：英桌面／中桌面／中文 390 × direct／previous 共 **6 entries**，终相 `data-animation-phase=5`、counter `03 / 06`、`failures=[]`；caption、标题、说明、ARIA 均含新规则；所有可见 SVG 文字不出舞台左右边。截图 `/tmp/ls-d-voxt132-v3/{en-early,en-final,zh-final,zh-phone-early,zh-phone-final}.png`。
+- **硬门**：`npm run build` **121 页**；`BOOK=voxt ONLY=19 npm run transcript` **6 steps** 无 flag；`mobile` 三宽无断裂；Step 3 readability **0 mechanical**；deep-check **ok（6 steps）**；zh-check **all clear**；`git diff --check` 通过。`transcript/README.md` 生成器 churn 已还原。
+- **环境**：`node_modules` 已本地 `npm ci`；起过 `ollama serve` 与 dev server，收尾停止/清理；未向协调 checkout 写文件。
+- **提交**：`[d] Scope Rewrite's new-session rule to b8494 source (Voxt-132)`，含组件、双语 deep、MDX、生成 transcript 与本报告；推 `origin/tutorials`。
+- **下一步（本线）**：按 direction 继续 **Voxt-133（meeting-summary-and-export Step 4：17 个编号窗直接宣布 window 12 命中，缺各窗内容、评分、并列规则与预算过程）**，一次一个 scoped 单元；避开已推未审的 Voxt-127～132 后续。

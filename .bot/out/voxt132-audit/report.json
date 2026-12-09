@@ -1,0 +1,55 @@
+{
+  "chapter": "voxt/answer-cards-and-sessions",
+  "step": 3,
+  "failures": [],
+  "rows": [
+    {
+      "name": "en-desktop-direct",
+      "step": "2",
+      "phase": "5",
+      "counter": "03 / 06",
+      "aria": "The picture builds in order: a settings strip shows the Sessions switch, experimental and off by default, where one session behaves as before. A rule says that with sessions on, a Rewrite in the card's own app may continue the card's answer; elsewhere, or with nothing to continue, it starts a new session once this one was used, and the last one keeps its card. An answer card appears with a session row under its title: one chip numbered one with a delete mark, and a plus. A Rewrite press adds a second chip and makes it current, as a strip says Rewrite, Translate and Transcribe run in the current session, each keeping its own card, waiting card and conversation. The recording pill reads Session 2, and the menu bar lists both sessions, the current one checked.",
+      "overflow": []
+    },
+    {
+      "name": "en-desktop-previous",
+      "step": "2",
+      "phase": "5",
+      "counter": "03 / 06",
+      "aria": "The picture builds in order: a settings strip shows the Sessions switch, experimental and off by default, where one session behaves as before. A rule says that with sessions on, a Rewrite in the card's own app may continue the card's answer; elsewhere, or with nothing to continue, it starts a new session once this one was used, and the last one keeps its card. An answer card appears with a session row under its title: one chip numbered one with a delete mark, and a plus. A Rewrite press adds a second chip and makes it current, as a strip says Rewrite, Translate and Transcribe run in the current session, each keeping its own card, waiting card and conversation. The recording pill reads Session 2, and the menu bar lists both sessions, the current one checked.",
+      "overflow": []
+    },
+    {
+      "name": "zh-desktop-direct",
+      "step": "2",
+      "phase": "5",
+      "counter": "03 / 06",
+      "aria": "画面按顺序形成：一条设置带显示会话开关，实验功能、默认关闭，关闭时一个会话和原来一样。一条规则说打开会话后，在卡片自己的 app 里按改写可能接着卡片的答案问；在别处、或没有答案可接时，才会在本会话用过之后开一个新会话，上一个留着它的卡。一张答案卡出现，标题下面有一行会话：编号 1 一个标签，带删除叉，行尾一个加号。按一次改写就多出第二个标签并成为当前，一条带子说改写、翻译、转录都在当前会话里跑，各留自己的卡、等待的卡和对话。录音条写着 Session 2，菜单栏列出两个会话，当前的打勾。",
+      "overflow": []
+    },
+    {
+      "name": "zh-desktop-previous",
+      "step": "2",
+      "phase": "5",
+      "counter": "03 / 06",
+      "aria": "画面按顺序形成：一条设置带显示会话开关，实验功能、默认关闭，关闭时一个会话和原来一样。一条规则说打开会话后，在卡片自己的 app 里按改写可能接着卡片的答案问；在别处、或没有答案可接时，才会在本会话用过之后开一个新会话，上一个留着它的卡。一张答案卡出现，标题下面有一行会话：编号 1 一个标签，带删除叉，行尾一个加号。按一次改写就多出第二个标签并成为当前，一条带子说改写、翻译、转录都在当前会话里跑，各留自己的卡、等待的卡和对话。录音条写着 Session 2，菜单栏列出两个会话，当前的打勾。",
+      "overflow": []
+    },
+    {
+      "name": "zh-390-direct",
+      "step": "2",
+      "phase": "5",
+      "counter": "03 / 06",
+      "aria": "画面按顺序形成：一条设置带显示会话开关，实验功能、默认关闭，关闭时一个会话和原来一样。一条规则说打开会话后，在卡片自己的 app 里按改写可能接着卡片的答案问；在别处、或没有答案可接时，才会在本会话用过之后开一个新会话，上一个留着它的卡。一张答案卡出现，标题下面有一行会话：编号 1 一个标签，带删除叉，行尾一个加号。按一次改写就多出第二个标签并成为当前，一条带子说改写、翻译、转录都在当前会话里跑，各留自己的卡、等待的卡和对话。录音条写着 Session 2，菜单栏列出两个会话，当前的打勾。",
+      "overflow": []
+    },
+    {
+      "name": "zh-390-previous",
+      "step": "2",
+      "phase": "5",
+      "counter": "03 / 06",
+      "aria": "画面按顺序形成：一条设置带显示会话开关，实验功能、默认关闭，关闭时一个会话和原来一样。一条规则说打开会话后，在卡片自己的 app 里按改写可能接着卡片的答案问；在别处、或没有答案可接时，才会在本会话用过之后开一个新会话，上一个留着它的卡。一张答案卡出现，标题下面有一行会话：编号 1 一个标签，带删除叉，行尾一个加号。按一次改写就多出第二个标签并成为当前，一条带子说改写、翻译、转录都在当前会话里跑，各留自己的卡、等待的卡和对话。录音条写着 Session 2，菜单栏列出两个会话，当前的打勾。",
+      "overflow": []
+    }
+  ]
+}

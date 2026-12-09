@@ -23,8 +23,8 @@
     caption: 'A covered card waits underneath and comes back on its own. Only one card waits in this session.',
     captionZh: '被盖住的卡在下面等，路空了自己回来。这个会话只留一张等待卡。',
   }, {
-    caption: 'Each session keeps its own card. Once used, Rewrite starts a new session; a fresh session keeps the answer.',
-    captionZh: '每个会话各留一张卡。会话用过之后，改写才开新会话；还是空的，就直接用它。',
+    caption: "Each session keeps its card; in the card's app Rewrite may continue its answer. Elsewhere, or with nothing to continue, it starts a new session unless this is empty.",
+    captionZh: '每个会话各留一张卡；卡片那个 app 里改写接着答案问。在别处，或没有答案可接，就开新会话；这段还空着就直接用它。',
   }, {
     caption: 'Option+Tab switches sessions. A streaming answer finishes in the background, in its own session.',
     captionZh: 'Option+Tab 切换会话。还在写的回答转去后台，在自己的会话里写完。',
@@ -42,8 +42,8 @@
     en: 'The picture builds in order, a fresh example (not the card Step 1 closed): a new Card A, a rewrite answer, sits open; you start a Translate that is not a follow-up, so card A slides down into a dashed grey box that waits underneath, untouched. You cancel the Translate before it answers, so it leaves no card, and the same card A slides back up into its old place. A rule box says only one card waits in this session: a newer waiting card takes the older card\'s place. The same Card A then shows the limit: while it waits, a newer card B arrives, takes that one waiting slot, and Card A is dropped. The final state keeps the chain: Card A waits, the covering Translate leaves no card, Card A returns, and a newer card replaces Card A in the slot. A question strip asks how to keep two conversations at once, in Mail and in Slack.',
     zh: '画面按顺序形成，一个新的例子（不是第 1 步关掉的那张卡）：一张新的卡片 A 是一次改写答案，开着；你开始一次不是追问的翻译，同一张卡片 A 就往下滑进一个虚线灰框，在下面等着，原样不动。你在翻译写出答案前取消它，它没留下卡片，同一张卡片 A 又滑回原来的位置。一条规则说这个会话只留一张等待卡：更新的等待卡顶掉旧的。还是同一张卡片 A 演这条限制：它等着时，一张更新的卡片 B 来了，占住那唯一的等待位，卡片 A 被丢掉。末态保留这条链：卡片 A 进等待位、覆盖的翻译会话没留下卡、卡片 A 回来、更新的卡在等待位顶掉卡片 A。一个问题条问：怎样同时留住 Mail 和 Slack 里的两段对话。',
   }, {
-    en: 'The picture builds in order: a settings strip shows the Sessions switch, experimental and off by default, where one session behaves as before. A rule says that with sessions on, every Rewrite shortcut starts a new session once this one was used, and the last one keeps its card. An answer card appears with a session row under its title: one chip numbered one with a delete mark, and a plus. A Rewrite press adds a second chip and makes it current, as a strip says Rewrite, Translate and Transcribe run in the current session, each keeping its own card, waiting card and conversation. The recording pill reads Session 2, and the menu bar lists both sessions, the current one checked.',
-    zh: '画面按顺序形成：一条设置带显示会话开关，实验功能、默认关闭，关闭时一个会话和原来一样。一条规则说打开会话后，这个会话用过之后，每次按改写快捷键都开一个新会话，上一个留着它的卡。一张答案卡出现，标题下面有一行会话：编号 1 一个标签，带删除叉，行尾一个加号。按一次改写就多出第二个标签并成为当前，一条带子说改写、翻译、转录都在当前会话里跑，各留自己的卡、等待的卡和对话。录音条写着 Session 2，菜单栏列出两个会话，当前的打勾。',
+    en: 'The picture builds in order: a settings strip shows the Sessions switch, experimental and off by default, where one session behaves as before. A rule says that with sessions on, a Rewrite in the card\'s own app may continue the card\'s answer; elsewhere, or with nothing to continue, it starts a new session once this one was used, and the last one keeps its card. An answer card appears with a session row under its title: one chip numbered one with a delete mark, and a plus. A Rewrite press adds a second chip and makes it current, as a strip says Rewrite, Translate and Transcribe run in the current session, each keeping its own card, waiting card and conversation. The recording pill reads Session 2, and the menu bar lists both sessions, the current one checked.',
+    zh: '画面按顺序形成：一条设置带显示会话开关，实验功能、默认关闭，关闭时一个会话和原来一样。一条规则说打开会话后，在卡片自己的 app 里按改写可能接着卡片的答案问；在别处、或没有答案可接时，才会在本会话用过之后开一个新会话，上一个留着它的卡。一张答案卡出现，标题下面有一行会话：编号 1 一个标签，带删除叉，行尾一个加号。按一次改写就多出第二个标签并成为当前，一条带子说改写、翻译、转录都在当前会话里跑，各留自己的卡、等待的卡和对话。录音条写着 Session 2，菜单栏列出两个会话，当前的打勾。',
   }, {
     en: 'The picture builds in order: the ways to switch, Option+Tab by default, a click on a chip, or the menu bar. Two session panels appear, session 1 current, each with its own card. The highlight moves to session 2: session 1 parks its card untouched, and session 2 gets its own back. A note says a session without a card shows the empty card, where the next Rewrite, Translate or Transcribe will run, and a strip lists when switching does nothing: recording, recognizing, a paste inserting. Session 2 starts an answer and its card says the answer is still arriving. You switch back to session 1 anyway: session 2 is parked but keeps writing in the background, and a strip says so. The answer finishes while session 2 is parked, and its card waits there. A last strip says the delete mark removes the current session with its cards, the only one becomes a new empty one, and its streaming answer is cancelled.',
     zh: '画面按顺序形成：切换的办法，默认 Option+Tab、点一个标签、或菜单栏。两块会话面板出现，会话 1 是当前，各自带着自己的卡。高亮移到会话 2：会话 1 的卡原样收起，会话 2 拿回自己的卡。一条说明说没有卡的会话显示一张空卡，下一次改写、翻译或转录就在这里跑，一条带子列出不切换的时刻：录音、识别、粘贴插入中。会话 2 开始写一个回答，它的卡写着回答还在写。你照样切回会话 1：会话 2 收起，但在后台继续写，一条带子说明这一点。会话 2 还没回来时回答就写完了，卡在那里等你。最后一条说删除叉删掉当前会话和它的卡，删唯一的一个会换成新的空会话，它正在写的回答被取消。',
@@ -416,8 +416,8 @@
           <text x="40" y="114" class="detail">{t('off by default → one session, everything as before (Ch. 17)', '默认关闭 → 一个会话，一切和原来一样（第 17 章）')}</text>
           {#if phase >= 1}
             <rect x="20" y="146" width="680" height="64" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="170" class="label">{t('ON → ONCE USED, EACH REWRITE STARTS A NEW SESSION', '打开 → 用过之后，每次改写才开新会话')}</text>
-            <text x="40" y="194" class="detail">{t('a fresh session keeps the answer; the last one keeps its card', '还空着的会话直接用它；上一个留着卡')}</text>
+            <text x="40" y="170" class="label">{t("ON → THE CARD'S APP MAY CONTINUE ITS ANSWER, ELSE NEW", '打开 → 卡片 app 里接着答案，其余开新会话')}</text>
+            <text x="40" y="194" class="detail">{t('otherwise it starts one unless this session is new', '其余开新会话；本会话还空着就直接用它')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="20" y="226" width="680" height="140" rx="10" fill="var(--bg)" stroke="var(--fg)" />
@@ -428,7 +428,7 @@
               <text x="218" y="262" class="detail">{t('2 New session ✕', '2 新会话 ✕')}</text>
               <rect x="350" y="242" width="30" height="30" rx="15" fill="var(--bg)" stroke="var(--fg)" />
               <text x="359" y="262" class="detail">+</text>
-              <text x="400" y="262" class="detail">{t('a press added session 2 · it is current', '按了一下多出会话 2 · 它是当前')}</text>
+              <text x="400" y="262" class="detail">{t('a press elsewhere added session 2 · it is current', '在别处按了一下多出会话 2 · 它是当前')}</text>
             {:else}
               <rect x="40" y="242" width="150" height="30" rx="15" fill="var(--accent-soft)" stroke="var(--accent)" />
               <text x="58" y="262" class="detail">{t('1 Reply to Ann ✕', '1 回复 Ann ✕')}</text>
@@ -461,9 +461,9 @@
           <text x="30" y="130" class="detail">{t('→ one session, as before (Ch. 17)', '→ 一个会话，和原来一样（第 17 章）')}</text>
           {#if phase >= 1}
             <rect x="15" y="174" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="198" class="label">{t('ON → ONCE USED, NEW PER PRESS', '打开 → 用过之后每次开新会话')}</text>
-            <text x="30" y="222" class="detail">{t('a fresh session keeps the answer', '还空着的会话直接用它')}</text>
-            <text x="30" y="244" class="detail">{t('the last one keeps its card', '上一个留着卡')}</text>
+            <text x="30" y="198" class="label">{t("ON → CARD'S APP MAY CONTINUE, ELSE NEW", '打开 → 卡片 app 里接着答案')}</text>
+            <text x="30" y="222" class="detail">{t("elsewhere or no answer: new session", '别处或没答案：开新会话')}</text>
+            <text x="30" y="244" class="detail">{t('a fresh session keeps the answer', '本会话还空着就直接用它')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="15" y="290" width="270" height="190" rx="10" fill="var(--bg)" stroke="var(--fg)" />
@@ -472,7 +472,7 @@
               <text x="40" y="324" class="detail">{t('1 Reply…', '1 回复…')}</text>
               <rect x="146" y="306" width="104" height="28" rx="14" fill="var(--accent-soft)" stroke="var(--accent)" />
               <text x="156" y="324" class="detail">{t('2 New… ✕', '2 新… ✕')}</text>
-              <text x="30" y="362" class="detail">{t('a press added session 2', '按一下多出会话 2')}</text>
+              <text x="30" y="362" class="detail">{t('elsewhere, a press added session 2', '在别处按一下多出会话 2')}</text>
             {:else}
               <rect x="30" y="306" width="120" height="28" rx="14" fill="var(--accent-soft)" stroke="var(--accent)" />
               <text x="40" y="324" class="detail">{t('1 Reply… ✕', '1 回复… ✕')}</text>
