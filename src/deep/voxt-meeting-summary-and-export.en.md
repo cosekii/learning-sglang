@@ -138,22 +138,25 @@ The summary is one compressed reading of the transcript. Step 4 shows what a que
 
 ## Step 4 · Ask: picking windows
 
-> **In one line:** A question picks the transcript windows that mention its words — at most three, within 6,000 runes — and the answer is saved to the meeting's chat; the transcript outranks the summary.
+> **In one line:** A question splits into its words, scores each transcript window by how often they appear, keeps the top three — a tie goes to the earlier window — and packs them into 6,000 runes; the transcript outranks the summary.
 
 ### On the stage
 
-- **The full-length call · 17 windows** (constructed): one window is up to 6,000 runes of transcript.
-- **The question** `who will send the file?`: its words — who · will · send · the · file — and window 12 lights up: it mentions "send" and "file".
-- `6,000 ≤ 6,000 runes · one window fills the budget`; at most 3 windows are picked.
-- **The request carries** the question, the earlier Q&A, the summary and window 12; **the transcript outranks the summary**.
-- Two lines: the answer "Speaker 1, on Friday" is saved to the meeting's chat; a whole-meeting question takes the first + last window, and if the transcript does not mention it, the model says so.
+- A short stand-in meeting (constructed): six windows, one line each. Each row is one line standing in for a full window of up to 6,000 runes; the counting rule runs the same way on a full window.
+- **The question** `who will send the file?` splits into its words of two or more letters: who · will · send · the · file.
+- Each window's score counts how often those words appear in it: w1 `0`, w2 `2`, w3 `4`, w4 `1`, w5 `4`, w6 `3`.
+- w3 and w5 both score `4`; the earlier window wins, so w3 ranks first. The top three are w3, w5, w6.
+- **The top three** are joined under 6,000 runes; these three lines join to 90 runes, so they all fit.
+- **The request carries** the question, the earlier Q&A, the summary and w3 · w5 · w6; the transcript outranks the summary, and the answer "Speaker 1, on Friday" is read from w3.
+- A whole-meeting question ("overall", "总结", …) skips scoring and takes the first and last window; if the transcript does not mention the answer, the model says so.
 
 ### Formula
 
 $$
 \begin{aligned}
-\text{context} = {}&\text{top-}3 \text{ windows by term count,}\\
-&\text{within } 6{,}000 \text{ runes}
+\mathrm{score}(w) &= \sum_{t \in \text{terms}} \mathrm{count}(t \text{ in } \mathrm{lower}(w))\\
+\text{rank} &= \text{score high→low, tie } \to \text{ earlier window}\\
+\text{context} &= \text{top } \min(3,n) \text{ windows, joined} \le 6{,}000
 \end{aligned}
 $$
 
@@ -163,7 +166,7 @@ $$
 |---|---|---|---|
 | 6,000 runes | one follow-up window, and the whole context budget | 6,000 | `followup.go:11-14` (`FollowUpWindowMax`) |
 | 3 | the most windows one question carries | 3 | `followup.go:12-13` (`followUpMaxWindows`) |
-| 17 windows | the constructed 100,000-rune call | ⌈100,000 / 6,000⌉ | `SummaryWindows` at 6,000 |
+| terms | every word of two letters or more, plus CJK bigrams | who · will · send · the · file | `followup.go:178-208` (`followUpSearchTerms`) |
 
 </div>
 
@@ -171,17 +174,22 @@ $$
 
 <div style="overflow-x:auto">
 
-| Quantity | Arithmetic | Result |
-|---|---|---|
-| windows in the full-length call | ⌈100,000 / 6,000⌉ | 17 |
-| window 12 in the budget | 6,000 ≤ 6,000 | fits alone |
-| a second window after it | 6,000 + 2 + 6,000 > 6,000 | no room |
+| Window | The line (stand-in) | Words it contains | Score |
+|---|---|---|---|
+| w1 | calm opening, no questions | — | 0 |
+| w2 | Priya will review the budget | will, the | 2 |
+| w3 | Speaker 1 will send the file Friday | will, send, the, file | 4 |
+| w4 | the budget goes out today | the | 1 |
+| w5 | the file: will you send it | will, send, the, file | 4 |
+| w6 | send the plan to the team | send, the ×2 | 3 |
+| top three | w3, w5, w6 | w3 before w5: 4 = 4, earlier wins | 4, 4, 3 |
+| joined budget | w3 + w5 + w6 = 35 + 26 + 25 + 2 + 2 | ≤ 6,000 | 90 |
 
 </div>
 
 ### The picking, in code
 
-`RelevantFollowUpContext` first checks the cheap case: three or fewer windows that together fit 6,000 runes go in whole (`followup.go:67-77`). Otherwise the question is split into terms — every word of two letters or more, plus CJK bigrams (`followup.go:184-212`); the stage shows only the deciding words. A whole-meeting question ("overall", "entire", "总结", …) skips scoring and takes the first and last window (`followup.go:214-226`). Scored windows are ranked by term count, best first, and joined in that order until the 6,000-rune budget runs out (`followup.go:79-105`, `joinFollowUpSelectedWindows`). The system prompt names the transcript the primary source and the summary and chat only compressed context, and asks the model to say when the transcript does not answer (`followup.go:22-38`). The question and answer are appended to the meeting's stored chat, so the next question sees them (`manager_followup.go:38-63`).
+`RelevantFollowUpContext` splits the transcript into 6,000-rune windows (`followup.go:85`). If three or fewer windows fit 6,000 runes together, they go in whole (`followup.go:90-92`). Otherwise the question becomes terms — every word of two letters or more, plus CJK bigrams (`followup.go:178-208`) — and a whole-meeting question ("overall", "entire", "总结", …) takes the first and last window instead (`followup.go:94-97`, `210-226`). Each window is scored by summing `strings.Count` of each term over the lower-cased text (`followup.go:98-106`); because it is a substring count, "the" also matches inside "then", which the stand-in lines avoid. Windows are sorted score-high-to-low, and an equal score keeps the earlier window first (`followup.go:107-120`); the top three are selected (`followup.go:121-128`). An empty transcript returns nothing, and a question with no usable words falls back to the first and last window, the same as a whole-meeting question (`followup.go:86-97`). `joinFollowUpSelectedWindows` re-sorts the same way and adds windows while the joined text stays within 6,000 runes, cutting the last one only if it overflows (`followup.go:132-176`); on a full call each window is a full 6,000 runes, so the single best window fills the budget and the second gets no room. A full three-hour call is ⌈100,000 / 6,000⌉ = 17 windows. The system prompt names the transcript the primary source and the summary and chat only compressed context, and asks the model to say when the transcript does not answer (`followup.go:22-38`); the question and answer are appended to the meeting's stored chat (`manager_followup.go:38-63`).
 
 ### Next
 
