@@ -1,11 +1,11 @@
 ## 第 1 步 · 只要 4 份结果与等待全部 6 份
 
-**一句话。** 超额采样启动 6 个请求，保留 4 份真实结果供 reward 和 trainer 使用，不必等 E、F 自然完成，但仍要先取消工作并收集结果。
+**一句话。** 无失败例中，超额采样启动 6 个请求，保留 4 份真实结果供 reward 和 trainer 使用，不必等 E、F 自然完成，但仍要先取消工作并收集结果。
 
 ### 图上是什么
 
-- 超额采样是启动 6 个请求、保留 4 份真实结果。request 输入一个 prompt，输出一份回答。rollout 是当前模型写回答，与第 6 章第 3 步的定义相同。
-- 导读链写着 `PROMPT BATCH → ROLLOUT → REWARD → TRAINER`。第 6 章第 1–4 步已经建立这条路径：prompt 产生回答，reward 给回答打分，trainer 使用打分后的记录。
+- 超额采样会多启动请求，以 task 结束事件数为目标。这个无失败例启动 6 个，保留 4 份真实结果。request 输入一个 prompt，输出一份回答。rollout 是当前模型写回答，与第 6 章第 3 步的定义相同。
+- 导读链写着 `PROMPT BATCH → ROLLOUT → REWARD → TRAINER`。第 6 章第 1–4 步建立 prompt、rollout 和 reward 的部分，第 7 步展示 trainer 使用打分后的记录。
 - 6 个请求共用一把时间尺。A、B、C、D 分别在 1、2、3、4 秒完成；E、F 在这个构造例里分别在 8、9 秒完成。
 - 目标卡标出第 4 份结果在 4 秒到达，并指向 reward 和 trainer。监控在构造的下一次轮询，即 4.1 秒，发现目标已经达成。
 - 等待全部结果的卡片标出第 6 份结果在 9 秒到达。只有这种规则要等 E、F 自然完成。两张卡比较的是完成时刻，不是 rollout 总运行时间。
@@ -45,13 +45,14 @@ $$t_i=\text{第 }i\text{ 个请求的完成时刻},\qquad t_4=4\ \mathrm{s},\qqu
 
 ## 第 2 步 · 启动 6 个任务和 1 个监控
 
-**一句话。** 实验把每个请求包装成一个受监控的任务，再加一个数量监控，并算出要收集多少份完成结果。
+**一句话。** 实验启动 6 个请求任务和 1 个监控，算出目标是 4 次计数结束，不是 4 份真实结果。
 
 ### 图上是什么
 
-- task 是一个请求从启动到结束的工作。6 张请求卡从等待启动变成运行中。
-- monitor 是另一个负责查看 `completed_count` 的任务，不是第 7 个用户请求。
-- 目标卡计算 `int(6 × 0.8) = 4`。这个构造比率不是固定源码的默认值。
+- task 是一个请求的工作。6 张请求卡从等待启动变成运行中。构造比率 0.8 是目标结束事件的比例。
+- 目标卡计算 `int(6 × 0.8) = 4`。固定源码的默认比率是 1，目标是全部 6 次 task 结束。
+- `completed_count` 记录 task 结束事件，不是真实结果数。普通异常是 task 出错。monitor 是另一个盯着这个计数的 task，不是第 7 个用户请求。
+- 达到目标前，成功或普通异常会增加计数。达到目标后的成功和取消都不增加计数。真实结果数是另一份账。
 - 末相有 6 个请求任务和 1 个监控任务，计数仍为 0。
 
 ### 公式与符号
@@ -60,9 +61,9 @@ $$T=\operatorname{int}(N_{req}\times r)$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $T$ | 要收集的请求任务完成数 | `target_completion` |
-| $N_{req}$ | 请求任务数 | 输入的 6 个请求 |
-| $r$ | 从环境读取的超额采样率 | 本章构造为 0.8 |
+| $T$ | 触发停止的目标 task 结束事件数 | `target_completion` |
+| $N_{req}$ | 固定的请求任务数 | 输入的 6 个请求 |
+| $r$ | 目标结束事件的比例 | 本章构造为 0.8；固定环境默认是 1 |
 | $\operatorname{int}$ | 向零截断 | 固定实现中的 Python `int()` |
 
 ### 代入图上的数
@@ -71,11 +72,15 @@ $$T=\operatorname{int}(6\times0.8)=\operatorname{int}(4.8)=4$$
 
 固定默认值是 $r=1$，会得到 $T=6$。本章特意使用 0.8，让达到目标时还剩两个请求未完成。实现没有限制比率范围：足够小的正数可以得到 $T=0$。这个无效配置**不在本步展开**。
 
+### 计数边界
+
+`sglang_rollout.py:1127-1153` 的成功和普通异常分支只在计数低于目标时增加 `completed_count`。达到目标后的成功会返回 padding，不再增加计数。`asyncio.CancelledError` 也返回 padding，但不增加计数。这些是固定实现的分支，不证明来源文章希望失败也满足目标。
+
 ### 接下来
 
 第 3 步用 `completion_lock` 让检查并更新计数的过程逐个执行，再展示晚到的成功结果变成 padding。
 
-来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py:86,1102-1106,1179-1186`。
+来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py:86,1102-1106,1127-1153,1179-1186`。
 
 ## 第 3 步 · 4 份真实结果，之后只留 padding
 
@@ -220,7 +225,7 @@ $$\mathbf{a}_{pad}=\mathbf{l}_{pad}=[0,0,0,0]$$
 - 这是独立的构造失败例。A 成功，B 抛出异常，C 和 D 成功，计数达到 4。
 - B 变成 padding，仍把计数从 1 增加到 2。这个计数量记录结束事件，不是成功结果数。
 - E 和 F 在达到目标后被取消，也变成 padding。最后 6 行有 3 行真实结果和 3 行 padding。
-- 达到目标后的异常不会增加计数；本例把 B 放在目标之前。
+- 达到目标后的成功或普通异常都不会增加计数，取消也不会增加计数。本例把 B 放在目标之前。
 
 ### 公式与符号
 
@@ -233,7 +238,7 @@ $$c<T,\quad \text{exception}\implies(c\leftarrow c+1,\ \text{padding})$$
 | $c$ | 结束事件前的计数 | `completed_count` |
 | $T$ | 目标数量 | 第 2 步算出的 4 |
 | success | `_async_rollout_a_request` 返回结果 | 真实结果分支 |
-| exception | task 返回的普通失败 | 异常处理分支 |
+| exception | 请求工作抛出、由 `except Exception` 捕获的普通异常 | 异常处理分支 |
 
 ### 代入图上的数
 
@@ -251,7 +256,7 @@ $$c<T,\quad \text{exception}\implies(c\leftarrow c+1,\ \text{padding})$$
 
 第 7 步回到无失败主例，用 4 个非空 response 计算实现中的奖励均值。
 
-来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1146-1153`。
+来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1127-1153`。
 
 ## 第 7 步 · 4 行进入奖励均值
 

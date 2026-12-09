@@ -11,21 +11,21 @@
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const T = N.OVER_SAMPLE;
   const steps = [{
-    caption: `Over-sampling starts ${T.requestIds.length} requests and keeps ${T.target} real results. Reward and training need not wait for E and F to finish naturally.`,
-    captionZh: `超额采样启动 ${T.requestIds.length} 个请求，保留 ${T.target} 份真实结果。reward 和 trainer 不必等 E、F 自然完成。`,
+    caption: `In this failure-free run, over-sampling starts ${T.requestIds.length} requests and keeps ${T.target} real results. Reward and training need not wait for E and F to finish naturally.`,
+    captionZh: `无失败例中，超额采样启动 ${T.requestIds.length} 个，保留 ${T.target} 份真实结果。reward 和 trainer 不必等 E、F 自然完成。`,
     title: 'Four results versus waiting for all six', titleZh: '只要 4 份结果与等待全部 6 份',
     mobileTitle: '4 results · or wait for all 6', mobileTitleZh: '4 份结果 · 或等待全部 6 份',
-    foot: 'Constructed seconds · target time is not total runtime.', footZh: '构造秒数 · 达到目标的时刻不是总运行时间。',
-    mobileFoot: 'Constructed seconds · runtime not measured.', mobileFootZh: '构造秒数 · 未测总运行时间。',
+    foot: 'Failure-free constructed seconds · target time is not total runtime.', footZh: '无失败构造例 · 达到目标的时刻不是总运行时间。',
+    mobileFoot: 'Failure-free example · runtime not measured.', mobileFootZh: '无失败例 · 未测总运行时间。',
     phaseCount: 4, desktopH: 600, phoneH: 750,
   }, {
-    caption: 'The experiment starts six request tasks and one monitor. The target is int(6 × 0.8) = 4.',
-    captionZh: '实验启动 6 个请求任务和 1 个监控任务。目标是 int(6 × 0.8) = 4。',
+    caption: `The experiment starts ${T.requestIds.length} request tasks and one monitor. The target is int(${T.requestIds.length} × ${T.rate}) = ${T.target} counted task endings, not ${T.target} real results.`,
+    captionZh: `实验启动 ${T.requestIds.length} 个请求任务和 1 个监控。目标是 int(${T.requestIds.length} × ${T.rate}) = ${T.target} 次计数结束，不是 ${T.target} 份真实结果。`,
     title: 'Start six tasks and one monitor', titleZh: '启动 6 个任务和 1 个监控',
     mobileTitle: '6 request tasks + 1 monitor', mobileTitleZh: '6 个请求任务 + 1 个监控',
     foot: 'OVER_SAMPLE_RATE = 0.8 is constructed · pinned default is 1.', footZh: 'OVER_SAMPLE_RATE = 0.8 是构造值 · 固定源码默认是 1。',
     mobileFoot: 'Constructed rate 0.8 · pinned default 1.', mobileFootZh: '构造比率 0.8 · 固定默认 1。',
-    phaseCount: 4, desktopH: 650, phoneH: 870,
+    phaseCount: 4, desktopH: 690, phoneH: 920,
   }, {
     caption: 'A lock lets one task update the count at a time. A late success becomes padding after the target.',
     captionZh: '锁让 task 逐个更新计数。达到目标后，晚到的成功结果也变成 padding。',
@@ -51,13 +51,13 @@
     mobileFoot: 'log probs off · 4 pads · loss aggregation not claimed.', mobileFootZh: '关闭 log prob · 4 个 pad · 不声称聚合结果。',
     phaseCount: 5, desktopH: 700, phoneH: 970,
   }, {
-    caption: 'An exception also increments the counter. The monitor can stop with fewer real results than requested.',
-    captionZh: '异常也会增加计数。监控可能在真实结果不足目标时停止。',
+    caption: `An ordinary exception also increments the counter before the target. ${T.target} task endings can contain only ${T.failureRealRows} real results.`,
+    captionZh: `普通异常在目标前也增加计数。${T.target} 次 task 结束可以只有 ${T.failureRealRows} 份真实结果。`,
     title: 'Count 4, but only 3 real results', titleZh: '计数到 4，却只有 3 份真实结果',
     mobileTitle: '4 task ends · 3 real', mobileTitleZh: '4 次 task 结束 · 3 份真实',
     foot: 'Separate failure example · exception increments only below target.', footZh: '独立失败例 · 只有计数低于目标时，异常才计数。',
     mobileFoot: 'Separate failure · exception counts below target.', mobileFootZh: '独立失败例 · 异常在目标前计数。',
-    phaseCount: 8, desktopH: 700, phoneH: 820,
+    phaseCount: 8, desktopH: 700, phoneH: 840,
   }, {
     caption: 'The metric drops rows with no response tokens. Four real rewards sum to 2, so the mean is 2 ÷ 4 = 0.5.',
     captionZh: '奖励均值不计没有 response token 的行。4 份真实奖励之和为 2，所以均值是 2 ÷ 4 = 0.5。',
@@ -135,12 +135,12 @@
       <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       {#if step === 0}
         {#if phone}
-          <text x="18" y="46" class="label">{t(`over-sampling = start ${T.requestIds.length}, target ${T.target} real`, `超额采样 = 启动 ${T.requestIds.length} 个，保留 ${T.target} 份真实`)}</text>
+          <text x="18" y="46" class="label">{t(`over-sampling = start ${T.requestIds.length}, target ${T.target} endings`, `超额采样 = 启动 ${T.requestIds.length} 个，目标 ${T.target} 次结束`)}</text>
           <text x="18" y="68" class="tiny">{t('request = one prompt in, one response out', 'request = 输入一个 prompt，输出一份回答')}</text>
           <text x="18" y="90" class="tiny">{t('rollout = model writes responses', 'rollout = 当前模型写回答')}</text>
           <text x="18" y="112" class="tiny">{t('Each bar ends when that request finishes.', '每条横线的右端就是该请求的完成时刻。')}</text>
         {:else}
-          <text x="30" y="56" class="label">{t(`over-sampling = start ${T.requestIds.length}, target ${T.target} real · rollout = model writes responses`, `超额采样 = 启动 ${T.requestIds.length} 个，保留 ${T.target} 份真实 · rollout = 当前模型写回答`)}</text>
+          <text x="30" y="56" class="label">{t(`over-sampling = start ${T.requestIds.length}, target ${T.target} endings · rollout = model writes responses`, `超额采样 = 启动 ${T.requestIds.length} 个，目标 ${T.target} 次结束 · rollout = 当前模型写回答`)}</text>
           <text x="30" y="80" class="tiny">{t('request = one prompt in, one response out · each bar ends at completion', 'request = 输入一个 prompt，输出一份回答 · 横线右端是完成时刻')}</text>
         {/if}
         {#each T.requestIds as id, i}
@@ -159,10 +159,10 @@
             {#if phone}
               <text x={W / 2} y="366" text-anchor="middle" class="small strong">PROMPT BATCH → ROLLOUT</text>
               <text x={W / 2} y="388" text-anchor="middle" class="small strong">→ REWARD → TRAINER</text>
-              <text x={W / 2} y="408" text-anchor="middle" class="tiny">{t('from Ch. 6 Steps 1–4', '回指第 6 章第 1–4 步')}</text>
+              <text x={W / 2} y="408" text-anchor="middle" class="tiny">{t('from Ch. 6 Steps 1–4, 7', '回指第 6 章第 1–4、7 步')}</text>
             {:else}
               <text x={W / 2} y="342" text-anchor="middle" class="small strong">PROMPT BATCH → ROLLOUT → REWARD → TRAINER</text>
-              <text x={W / 2} y="366" text-anchor="middle" class="tiny">{t('from Ch. 6 Steps 1–4', '回指第 6 章第 1–4 步')}</text>
+              <text x={W / 2} y="366" text-anchor="middle" class="tiny">{t('from Ch. 6 Steps 1–4, 7', '回指第 6 章第 1–4、7 步')}</text>
             {/if}
           </g>
           <rect x={phone ? 20 : 30} y={phone ? 420 : 390} width={phone ? 260 : 315} height="108" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -177,11 +177,17 @@
         </g>
       {/if}
       {#if step === 1}
-        <text x={phone ? 18 : 30} y="58" class="label">{t('task = one request\'s work from start to finish', 'task = 一个请求从启动到结束的工作')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 80 : 82} class="tiny">{t('monitor = watches how many tasks have finished', 'monitor = 盯着已经结束的 task 数量')}</text>
-        <rect x={phone ? 20 : 190} y={phone ? 102 : 100} width={phone ? 260 : 340} height="68" rx="11" fill="var(--panel)" stroke="var(--line)" />
-        <text x={W / 2} y={phone ? 132 : 130} text-anchor="middle" class="small strong">target_completion</text>
-        <text x={W / 2} y={phone ? 156 : 154} text-anchor="middle" class="result">int(6 × {T.rate}) = {T.target}</text>
+        {#if phone}
+          <text x="18" y="58" class="label">{t(`task = one request · ${T.rate} = ending share`, `task = 一个请求 · ${T.rate} = 目标结束比例`)}</text>
+          <text x="18" y="80" class="tiny">completed_count = task endings</text>
+          <text x="18" y="98" class="tiny">{t('ordinary exception = task error', '普通异常 = task 出错')}</text>
+        {:else}
+          <text x="30" y="58" class="label">{t(`task = one request's work · ${T.rate} = target ending share`, `task = 一个请求的工作 · ${T.rate} = 目标结束事件比例`)}</text>
+          <text x="30" y="82" class="tiny">{t('completed_count = task endings · ordinary exception = task error', 'completed_count = task 结束事件 · ordinary exception = task 出错')}</text>
+        {/if}
+        <rect x={phone ? 20 : 190} y={phone ? 112 : 100} width={phone ? 260 : 340} height="68" rx="11" fill="var(--panel)" stroke="var(--line)" />
+        <text x={W / 2} y={phone ? 136 : 130} text-anchor="middle" class="small strong">{t('target_completion · default 1 = all 6', 'target_completion · 默认 1 = 全部 6 个')}</text>
+        <text x={W / 2} y={phone ? 160 : 154} text-anchor="middle" class="result">int({T.requestIds.length} × {T.rate}) = {T.target}</text>
         {#each T.requestIds as id, i}
           {@const x = phone ? 20 : 30 + (i % 2) * 345}
           {@const y = phone ? 194 + i * 82 : 198 + Math.floor(i / 2) * 92}
@@ -191,15 +197,25 @@
           <text data-task-status={id} x={x + (phone ? 246 : 301)} y={y + 26} text-anchor="end" class="tiny">{phase >= 1 ? t('running', '运行中') : t('waiting', '等待启动')}</text>
           <text x={x + 14} y={y + (phone ? 50 : 52)} class="tiny">{t('one request', '一个请求')}</text>
         {/each}
-        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+        <g data-monitor-task opacity={phase >= 2 ? 1 : 0} class="reveal">
           <rect x={phone ? 20 : 190} y={phone ? 700 : 488} width={phone ? 260 : 340} height="72" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
           <rect x={W / 2 - 91} y={phone ? 714 : 502} width="13" height="13" rx="3" fill="var(--gen-soft)" stroke="var(--gen)" />
           <text x={W / 2 + 10} y={phone ? 730 : 518} text-anchor="middle" class="small strong">monitor_task</text>
-          <text x={W / 2} y={phone ? 754 : 542} text-anchor="middle" class="tiny">{t('watch completed_count', '盯着 completed_count')}</text>
+          <text x={W / 2} y={phone ? 754 : 542} text-anchor="middle" class="tiny">{t('monitor = watches completed_count', 'monitor = 盯着 completed_count')}</text>
         </g>
-        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-          <text x={W / 2} y={phone ? 804 : 590} text-anchor="middle" class="result">6 tasks + 1 monitor · count 0 / {T.target}</text>
-          <text x={W / 2} y={phone ? 830 : 616} text-anchor="middle" class="small strong">{t('Next: how does the count change without conflicts?', '下一步：数量怎样更新而不互相冲突？')}</text>
+        <g data-count-rule opacity={phase >= 3 ? 1 : 0} class="reveal">
+          {#if phone}
+            <text x={W / 2} y="790" text-anchor="middle" class="result">6 tasks + 1 monitor · count 0 / {T.target}</text>
+            <text x={W / 2} y="812" text-anchor="middle" class="tiny">{t('success + ordinary exception count', '成功 + 普通异常会计数')}</text>
+            <text x={W / 2} y="834" text-anchor="middle" class="tiny">{t('before target only', '仅在达到目标前')}</text>
+            <text x={W / 2} y="856" text-anchor="middle" class="tiny">{t('late success + cancellation = not counted', '晚到成功 + 取消 = 不计数')}</text>
+            <text x={W / 2} y="882" text-anchor="middle" class="small strong">{t('Next: how does the count change without conflicts?', '下一步：数量怎样更新而不互相冲突？')}</text>
+          {:else}
+            <text x={W / 2} y="580" text-anchor="middle" class="result">6 tasks + 1 monitor · count 0 / {T.target}</text>
+            <text x={W / 2} y="604" text-anchor="middle" class="tiny">{t('success + ordinary exception count before target', '成功 + 普通异常在目标前会计数')}</text>
+            <text x={W / 2} y="626" text-anchor="middle" class="tiny">{t('late success + cancellation = not counted', '晚到成功 + 取消 = 不计数')}</text>
+            <text x={W / 2} y="652" text-anchor="middle" class="small strong">{t('Next: how does the count change without conflicts?', '下一步：数量怎样更新而不互相冲突？')}</text>
+          {/if}
         </g>
       {/if}
       {#if step === 2}
@@ -321,15 +337,20 @@
         </g>
       {/if}
       {#if step === 5}
-        <text x={phone ? 18 : 30} y={phone ? 48 : 58} class="label">{phone ? t('NEW EXAMPLE · B fails first', '新构造例 · B 先失败') : t('B fails before target · exception = error, not a real result', 'B 在目标前失败 · exception = 错误，不是真实结果')}</text>
-        {#if phone}<text x="18" y="70" class="tiny">{t('exception = error, not a real result', 'exception = 错误，不是真实结果')}</text>{/if}
-        <rect x={phone ? 20 : 110} y={phone ? 84 : 84} width={phone ? 260 : 500} height="70" rx="11" fill="var(--panel)" stroke="var(--line)" />
-        <text x={W / 2} y={phone ? 114 : 114} text-anchor="middle" class="result">completed_count = {Math.min(phase, T.target)} / {T.target}</text>
-        <text x={W / 2} y={phone ? 140 : 140} text-anchor="middle" class="tiny">{t('success and exception both increment below target', '目标前，成功和异常都会增加计数')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 48 : 58} class="label">{phone ? t('completed_count = task endings, not real results', 'completed_count = task 结束数，不是真实结果数') : t('B fails before target · completed_count = task endings, not real results', 'B 在目标前失败 · completed_count = task 结束数，不是真实结果数')}</text>
+        {#if phone}<text x="18" y="70" class="tiny">{t('B fails first · ordinary exception = task error', 'B 先失败 · 普通异常 = task 出错')}</text>{/if}
+        <rect x={phone ? 20 : 110} y="84" width={phone ? 260 : 500} height={phone ? 90 : 70} rx="11" fill="var(--panel)" stroke="var(--line)" />
+        <text data-completed-count x={W / 2} y="114" text-anchor="middle" class="result">completed_count = {Math.min(phase, T.target)} / {T.target}</text>
+        {#if phone}
+          <text x={W / 2} y="140" text-anchor="middle" class="tiny">{t('success + ordinary exception', '成功 + 普通异常')}</text>
+          <text x={W / 2} y="160" text-anchor="middle" class="tiny">{t('increment before target only', '仅在目标前增加计数')}</text>
+        {:else}
+          <text x={W / 2} y="140" text-anchor="middle" class="tiny">{t('success + ordinary exception increment before target only', '成功 + 普通异常仅在目标前增加计数')}</text>
+        {/if}
         {#each T.requestIds as id, i}
           {@const kind = failureKind(i)}
           {@const x = phone ? 20 : 30}
-          {@const y = phone ? 174 + i * 82 : 180 + i * 66}
+          {@const y = phone ? 194 + i * 82 : 180 + i * 66}
           <rect data-failure-row={id} {x} {y} width={phone ? 260 : 660} height={phone ? 64 : 52} rx="8" fill={kind === 'real' ? 'var(--accent-soft)' : kind === 'running' ? 'var(--panel)' : 'var(--bg)'} stroke={kind === 'real' ? 'var(--accent)' : kind === 'exception' || kind === 'cancelled' ? 'var(--eos)' : kind === 'padding' ? 'var(--muted)' : 'var(--line)'} stroke-dasharray={kind === 'running' || kind === 'real' ? '0' : '5 3'} />
           {#if i === 0}<rect x={x + 14} y={y + 12} width="13" height="13" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />{/if}
           {#if i === 1 && kind === 'exception'}<rect x={x + 14} y={y + 12} width="13" height="13" rx="3" fill="var(--bg)" stroke="var(--eos)" stroke-dasharray="3 2" />{/if}
@@ -337,10 +358,10 @@
           <text data-failure-status={id} x={x + (phone ? 246 : 646)} y={y + 25} text-anchor="end" class="tiny">{kind === 'real' ? t('real result', '真实结果') : kind === 'exception' ? 'exception → padding' : kind === 'cancelled' ? t('cancelled', '已取消') : kind === 'padding' ? 'padding' : t('running', '运行中')}</text>
           <text x={x + 14} y={y + (phone ? 50 : 44)} class="tiny">{kind === 'exception' ? t('error counted as second task end', '异常计为第 2 次 task 结束') : kind === 'real' ? t('kept', '保留') : kind === 'cancelled' ? 'task.cancel()' : kind === 'padding' ? t('cancelled → placeholder', '取消 → 占位') : t('not counted yet', '尚未计数')}</text>
         {/each}
-        <g opacity={phase >= 7 ? 1 : 0} class="reveal">
-          <text x={W / 2} y={phone ? 696 : 596} text-anchor="middle" class="result">4 task ends = {T.failureRealRows} real + 1 exception</text>
-          <text x={W / 2} y={phone ? 728 : 626} text-anchor="middle" class="small">6 rows = {T.failureRealRows} real + {T.failurePaddingRows} padding</text>
-          <text x={W / 2} y={phone ? 770 : 662} text-anchor="middle" class="small strong">{t('Next: which rows enter the reward mean?', '下一步：哪些行进入奖励均值？')}</text>
+        <g data-failure-summary opacity={phase >= 7 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 716 : 596} text-anchor="middle" class="result">4 task ends = {T.failureRealRows} real + 1 exception</text>
+          <text x={W / 2} y={phone ? 748 : 626} text-anchor="middle" class="small">6 rows = {T.failureRealRows} real + {T.failurePaddingRows} padding</text>
+          <text x={W / 2} y={phone ? 790 : 662} text-anchor="middle" class="small strong">{t('Next: which rows enter the reward mean?', '下一步：哪些行进入奖励均值？')}</text>
         </g>
       {/if}
       {#if step === 6}
@@ -436,7 +457,8 @@
   .reveal { transition: opacity 400ms; }
   @media (min-width: 601px) {
     .footnote { font-size: 13px; }
-    .viz[data-animation-step="1"] .tiny { font-size: 13px; }
+    .viz[data-animation-step="1"] :is(.label, .small, .tiny, .footnote),
+    .viz[data-animation-step="5"] :is(.label, .small, .tiny, .footnote) { font-size: 14px; }
     .viz[data-animation-step="2"] .tiny { font-size: 14px; }
     .viz[data-animation-step="4"] .tiny, .viz[data-animation-step="4"] .mono { font-size: 14px; }
     .viz[data-animation-step="5"] .tiny { font-size: 14px; }

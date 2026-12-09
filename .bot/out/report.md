@@ -14,6 +14,21 @@ fallback reviewer GO：12/12、24/24、0 内容洞、0 最终显示洞；build�
 
 ---
 
+## 2026-12-08 22:42 PST · lane k2 · ML-148：Ch.25 的目标结束事件与真实结果分账
+
+- **范围与选单**：开始 HEAD＝`9e260a27`，工作树干净。按任务顺序只修 **ML-148** 的 Ch.25 Steps 2、6 及相邻接缝，并顺手修正上轮指出的 trainer 来源步；不展开 ML-149／150／151，不改其他章或 `.bot/memory/`。本轮形成 **1 项 ML-148 修复材料**，finding 新增／关闭 **0／0**，ML-148 保持开放。
+- **修复**：Step 2 在首次公式旁写明固定输入 6、0.8 是目标结束事件比例、默认 1 是全部 6 次结束；`completed_count` 与真实结果分账。末相明确目标前成功和普通异常计数，晚到成功和取消不计数。Step 6 用 `0→1→2→3→4` 证明 4 次结束只有 3 份真实结果，B 是普通异常并变成 padding。Step 1 的 4 份真实结果明确限定无失败例；trainer 的来源改为 Ch.6 Step 7，prompt／rollout／reward 仍回指 Steps 1–4。双语 deep、MDX、transcript 同步。
+- **独立复审与整改**：`pstack-reviewer` 因模型配置不存在而未运行。general fallback 首轮 **NO-GO**，指出 Step 6 把抛出的普通异常误写成 task 返回的失败，以及审计只查 `.katex-display`、实际没有测到节点。现双语改为「请求工作抛出、由 `except Exception` 捕获」，审计逐个测量 `.katex` 相对 `.deep-body` 的左右边界并在 0 节点时失败。终审 **GO：Steps 2、6 易读各 12/12、十项非视觉原项各 20/20，0 内容洞、0 个 DOM／几何显示洞、0 审计证据洞**。视觉 #4／#5 和真实儿童冷读未运行，不写成 24/24 或视觉 GO。scoped M/S/F/X＝**2/0/0/0**。
+- **最终硬门**：`npm run build` **122 页**通过；Ch.25 transcript 连续两次 SHA-256 均为 `514ebdd9e8b09e6057b5423a2be3cdeae4e15cfec2c87c34ac7fb4088f4bab97`，**8 步、0 flags**；Steps 1、2、6 readability 均 **0 机械问题**；deep-check **ok（8 steps）**；zh-check **all clear**；英文整章和中文 Steps 2、6 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，`transcript/README.md` 无 diff。
+- **逐相与 drawer 证据**：`BASE=http://localhost:4904/learning-sglang/ml-sys/ch/25-over-sampling-rollout/ node scripts/ml25-audit.mjs` 得到 **18 stage entries、96 stage states、24 deep entries、failures=[]**。覆盖三步的英中桌面、中文 390 px、direct／previous、全部相位和英中四宽 drawer。审计核对计数集合、默认值、计数序列、真实结果／padding 分账、接缝、ARIA、文字出界／重叠、颜色变量和 drawer 焦点／容纳；共测 **208 个 KaTeX 节点**，每个 drawer 至少 7 个，最大公式溢出 **0 px**。
+- **图像与边界**：代表图 `.bot/out/ml25-audit/s2-en-1440-direct-p3.png` 与 `.bot/out/ml25-audit/s6-zh-390-direct-p7.png` 已生成；当前模型和 fallback reviewer 均不能读取 PNG，未目检。未运行真实 verl、SGLang、训练、模型、GPU、CI、全站回归、辅助技术或真实儿童冷读。自起 **4904** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4904`，打开 `http://localhost:4904/learning-sglang/ml-sys/ch/25-over-sampling-rollout/?step=2`。下一单元先重读 direction，再取最老合格 ML 项，自然候选 ML-149。
+
+**本轮总结（≤5 行）**：lane k2 修 ML Systems Ch.25 的 ML-148，从 Step 2 起分清目标结束事件和真实结果，并在 Step 6 证明 4 次结束只有 3 份真实结果。
+fallback reviewer 修后 GO：两步各 12/12、非视觉 20/20，0 内容洞、0 个 DOM／几何显示洞、0 审计证据洞；所有定向硬门通过。
+矩阵 18 entries、96 stage states＋24 deep states、208 个 KaTeX 节点零失败。代表图未目检；ML-148 不自行关闭。
+
+---
+
 ## 2026-12-08 21:32 PST · lane k2 · ML-147：Ch.25 Step 1 的 rollout 目的与消费者
 
 - **范围与选单**：开始 HEAD＝`38ca5c70`，工作树干净。Ch.40 Step 3 已由 `90d666ba／38ca5c70` 完成；开放 P0 ML-115／116 分别已有已推修复 `a5a6bdff／7d7c6a08`，不重复返工。按 direction 只修 **ML-147** 的 Ch.25 Step 1 与 Step 1→2 接缝，不改其他步、其他章或 `.bot/memory/`。本轮形成 **1 项 ML-147 修复材料**，finding 新增／关闭 **0／0**，ML-147 保持开放，待协调固定复审。

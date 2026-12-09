@@ -1,11 +1,11 @@
 ## Step 1 · Four results versus waiting for all six
 
-**One sentence.** Over-sampling starts six requests to keep four real results for reward and training without waiting for E and F to finish naturally, but cancellation and result collection still come first.
+**One sentence.** In this failure-free run, over-sampling starts six requests to keep four real results for reward and training without waiting for E and F to finish naturally, but cancellation and result collection still come first.
 
 ### On the stage
 
-- Over-sampling means starting six requests and keeping four real results. A request takes one prompt in and returns one response. Rollout means that the current model writes responses, as defined in Ch. 6 Step 3.
-- The locator reads `PROMPT BATCH → ROLLOUT → REWARD → TRAINER`. Ch. 6 Steps 1–4 established this path: prompts produce responses, reward scores the responses, and the trainer uses the scored records.
+- Over-sampling starts extra requests toward a target count of task endings. This failure-free example starts six and keeps four real results. A request takes one prompt in and returns one response. Rollout means that the current model writes responses, as defined in Ch. 6 Step 3.
+- The locator reads `PROMPT BATCH → ROLLOUT → REWARD → TRAINER`. Ch. 6 Steps 1–4 established the prompt, rollout and reward parts. Ch. 6 Step 7 shows the trainer consuming scored records.
 - Six request bars share one time scale. A, B, C and D finish at 1, 2, 3 and 4 seconds; E and F finish at 8 and 9 seconds in this constructed schedule.
 - The target card marks the fourth result at 4 seconds and points to reward and the trainer. The monitor notices the target at the next constructed poll, 4.1 seconds.
 - The wait-for-all card marks the sixth result at 9 seconds. Only this rule waits for E and F to finish naturally. The two cards compare completion times, not total rollout runtime.
@@ -45,13 +45,14 @@ Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/w
 
 ## Step 2 · Start six tasks and one monitor
 
-**One sentence.** The experiment wraps each request in a monitored task, adds one count watcher, and derives how many completed tasks it wants.
+**One sentence.** The experiment starts six request tasks and one monitor, then derives a target of four counted task endings rather than four real results.
 
 ### On the stage
 
-- A task is one request's work from start to finish. Six request cards change from waiting to running.
-- The monitor is a separate task that watches `completed_count`; it is not a seventh user request.
-- The target card evaluates `int(6 × 0.8) = 4`. This constructed rate is not the pinned default.
+- A task is one request's work. Six request cards change from waiting to running. The constructed rate 0.8 is the target share of task endings.
+- The target card evaluates `int(6 × 0.8) = 4`. The pinned default rate is 1, which targets all six task endings.
+- `completed_count` counts task endings, not real results. An ordinary exception is a task error. The monitor is a separate task that watches this counter, not a seventh user request.
+- Before the target, a success or ordinary exception increments the counter. A success after the target and a cancellation do not increment it. The real-result count is a separate quantity.
 - The final phase has six request tasks and one monitor, with the counter still at zero.
 
 ### Formula and symbols
@@ -60,9 +61,9 @@ $$T=\operatorname{int}(N_{req}\times r)$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $T$ | Target number of completed request tasks | `target_completion` |
-| $N_{req}$ | Number of request tasks | Six input requests |
-| $r$ | Over-sample rate read from the environment | Constructed as 0.8 for this chapter |
+| $T$ | Target number of task endings counted toward stopping | `target_completion` |
+| $N_{req}$ | Fixed number of request tasks | Six input requests |
+| $r$ | Target share of task endings | Constructed as 0.8; the pinned environment default is 1 |
 | $\operatorname{int}$ | Truncate toward zero | Python `int()` in the pinned implementation |
 
 ### The numbers on the stage
@@ -71,11 +72,15 @@ $$T=\operatorname{int}(6\times0.8)=\operatorname{int}(4.8)=4$$
 
 The pinned default is $r=1$, which would give $T=6$. This chapter deliberately uses 0.8 to leave two requests unfinished at the target. The implementation does not clamp the rate: a sufficiently small positive rate can produce $T=0$. That invalid configuration is **not expanded in this deep dive**.
 
+### Counter boundary
+
+At `sglang_rollout.py:1127-1153`, success and ordinary exception paths increment `completed_count` only while it is below target. A success at or above target returns padding without another increment. `asyncio.CancelledError` returns padding without incrementing the counter. These are pinned implementation branches, not a claim that the source article intended failures to satisfy the target.
+
 ### Next
 
 Step 3 uses `completion_lock` to serialize the count check and increment, then shows a late success becoming padding.
 
-Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:86,1102-1106,1179-1186`.
+Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:86,1102-1106,1127-1153,1179-1186`.
 
 ## Step 3 · Four real results, then only padding
 
@@ -220,7 +225,7 @@ Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/w
 - This is a separate constructed failure example. A succeeds, B raises an exception, C and D succeed, and the counter reaches 4.
 - B becomes padding and still increments the count from 1 to 2. The counter measures terminal events, not successful results.
 - E and F are cancelled after the target and become padding too. The final six rows contain three real results and three padding rows.
-- An exception after the target would not increment the counter; this example places B before it.
+- A success or ordinary exception after the target would not increment the counter. Cancellation never increments it. This example places B before the target.
 
 ### Formula and symbols
 
@@ -233,7 +238,7 @@ $$c<T,\quad \text{exception}\implies(c\leftarrow c+1,\ \text{padding})$$
 | $c$ | Count before the terminal event | `completed_count` |
 | $T$ | Target count | Four from Step 2 |
 | success | `_async_rollout_a_request` returned a result | Real-result branch |
-| exception | Ordinary failure returned by the task | Exception handler |
+| exception | Ordinary exception raised by request work and caught by `except Exception` | Exception handler |
 
 ### The numbers on the stage
 
@@ -251,7 +256,7 @@ The final output is $3$ real $+3$ padding $=6$ rows. The target was 4 terminal e
 
 Step 7 returns to the failure-free run and calculates the implemented reward mean from the four non-empty responses.
 
-Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1146-1153`.
+Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1127-1153`.
 
 ## Step 7 · Four rows enter the reward mean
 

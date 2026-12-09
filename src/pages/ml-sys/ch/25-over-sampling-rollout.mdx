@@ -13,11 +13,13 @@ export const deep = await deepFor('ml-sys-25-over-sampling-rollout');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-Step 1 defines over-sampling as starting six requests and keeping four real results. A request takes one prompt in and returns one response; rollout writes that response. Its `PROMPT BATCH → ROLLOUT → REWARD → TRAINER` locator reuses Ch. 6 Steps 1–4: rollout writes responses, reward scores them, and the trainer consumes the scored records. Reward and training need not wait for E and F to finish naturally, but the implementation still has to cancel work, build padding and gather results first.
+Step 1 defines over-sampling as starting extra requests toward a target count of task endings. This failure-free example starts six and keeps four real results. A request takes one prompt in and returns one response; rollout writes that response. Its `PROMPT BATCH → ROLLOUT → REWARD → TRAINER` locator reuses Ch. 6 Steps 1–4 for rollout and reward, and Ch. 6 Step 7 for the trainer consuming scored records. Reward and training need not wait for E and F to finish naturally, but the implementation still has to cancel work, build padding and gather results first.
 
 Step 1 uses a constructed schedule, not a benchmark. Six requests finish at 1, 2, 3, 4, 8 and 9 seconds. The fourth result arrives at 4 seconds and the next 0.1-second monitor poll occurs at 4.1 seconds. The target and poll times are not the total runtime. `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1155-1177,1179-1213`, implements the monitor and gather. `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/release_log/over_sample.md` motivates the experiment with long-tail waits and reports no reproducible timing table. This chapter has no direct zero-to-sglang counterpart.
 
-Step 2 follows `run_with_cancellation` at `sglang_rollout.py:1179-1186`: it creates one `process_request_with_monitoring` task per request, then one monitor task. The target comes from `int(total_requests * OVER_SAMPLE_RATE)` at `:1102-1106`. The stage chooses 0.8, so six requests produce `int(4.8) = 4`. The pinned environment default at `:86` is 1, not 0.8.
+Step 2 follows `run_with_cancellation` at `sglang_rollout.py:1179-1186`: it creates one `process_request_with_monitoring` task per request, then one monitor task. The target comes from `int(total_requests * OVER_SAMPLE_RATE)` at `:1102-1106`. The fixed input is six requests, and the stage's constructed 0.8 is the target share of task endings, so `int(4.8) = 4`. The pinned environment default at `:86` is 1, which targets all six endings.
+
+The stage defines `completed_count` as counted task endings, separate from real results. At `:1127-1153`, success and ordinary exception paths increment only before the target. A success at or above target and a cancelled task do not increment. This is pinned control flow, not a claim about the article's intent.
 
 Step 3 follows the successful branch at `sglang_rollout.py:1124-1140`. After `_async_rollout_a_request` returns, a worker enters `completion_lock`, checks the count and increments it if the target has not been reached. The first four successful workers through that section keep real results. A later success finds count 4 and returns padding instead. The stage constructs lock-entry order A, B, C, D; it does not infer that order from engine timestamps. The late-E race is separate from the main cancellation example. Exception counting belongs to Step 6.
 
@@ -25,7 +27,7 @@ Step 4 follows `monitor_and_cancel` at `sglang_rollout.py:1155-1177` and the wor
 
 Step 5 follows the cancellation and exception handlers at `sglang_rollout.py:1127-1153`, `run_with_cancellation` at `:1182-1215`, and `_create_padding_request` at `:1402-1478`. Each cancelled or failed worker returns its own padding replacement. `asyncio.gather` preserves input task order, and the final list is sorted by `(batch_data_id, rollout_offset)`. Padding contains four constructed pad IDs, zero response attention and zero response loss mask; the batch keeps six rows. `finally` cancels and awaits the monitor at `:1203-1209`. This constructed run sets `calculate_log_probs=False`: padding sets log-prob fields to `None`, while the enabled path slices them at `:1279-1282`. Zero masks do not prove that every loss aggregator drops the row.
 
-Step 6 is a separate constructed failure case from the ordinary exception handler at `sglang_rollout.py:1146-1153`. While the count is below target, an exception increments `completed_count` and returns padding. A, B, C and D therefore produce four counted terminal events but only three real results: B is the exception. The monitor then cancels unfinished E and F, leaving three real and three padding rows. An exception after the target does not increment the counter.
+Step 6 is a separate constructed failure case from the ordinary exception handler at `sglang_rollout.py:1146-1153`. `completed_count` records terminal task events, not real results. While the count is below target, a success or ordinary exception increments it. A, B, C and D therefore produce four counted terminal events but only three real results: B is the exception. The monitor then cancels unfinished E and F, leaving three real and three padding rows. A success or ordinary exception after the target does not increment the counter, and cancellation never increments it. The article's intent is not inferred from this implementation edge case.
 
 Step 7 returns to the failure-free run and follows `metric_utils.py:59-76,104-139`. `_compute_response_info` sums response attention for each row; `compute_data_metrics` selects rows whose sum is positive before calculating score and reward statistics. The constructed real rewards are 1, 0, 1 and 0, so `critic/rewards/mean` is `(1 + 0 + 1 + 0) / 4 = 0.5`. Padding rows E and F have no response tokens and do not enter that denominator. The alternative `2 / 6 ≈ 0.33` is explicitly a counterfactual with two zero-reward padding rows, not the implementation. The pinned code has no non-empty-set guard for these statistics. Step 8 separately examines the article's warning about interpreting the completed-only mean.
 
@@ -36,11 +38,13 @@ Step 8 follows the source article's metric discussion item 3, with the filter at
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-第 1 步把超额采样定义为启动 6 个请求、保留 4 份真实结果。request 输入一个 prompt，输出一份回答；rollout 写出这份回答。`PROMPT BATCH → ROLLOUT → REWARD → TRAINER` 导读链回指第 6 章第 1–4 步：rollout 写回答，reward 给回答打分，trainer 使用打分后的记录。reward 和 trainer 不必等 E、F 自然完成，但实现仍要先取消工作、构造 padding 并收集结果。
+第 1 步把超额采样定义为多启动请求，以 task 结束事件数为目标。这个无失败例启动 6 个，保留 4 份真实结果。request 输入一个 prompt，输出一份回答；rollout 写出这份回答。`PROMPT BATCH → ROLLOUT → REWARD → TRAINER` 导读链用第 6 章第 1–4 步回指 rollout 和 reward，用第 7 步回指 trainer 使用打分后的记录。reward 和 trainer 不必等 E、F 自然完成，但实现仍要先取消工作、构造 padding 并收集结果。
 
 第 1 步使用构造时间表，不是性能实测。6 个请求分别在 1、2、3、4、8、9 秒完成。第 4 份结果在 4 秒到达，下一次 0.1 秒轮询在 4.1 秒发生。达到目标和轮询的时刻都不是总运行时间。`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1155-1177,1179-1213` 实现监控和收集。`Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/release_log/over_sample.md` 用长尾等待说明实验动机，但没有给出可复现的计时表。本章没有直接对应的 zero-to-sglang 章节。
 
-第 2 步依据 `sglang_rollout.py:1179-1186` 的 `run_with_cancellation`：每个请求创建一个 `process_request_with_monitoring` 任务，然后再创建一个监控任务。目标数量由 `:1102-1106` 的 `int(total_requests * OVER_SAMPLE_RATE)` 得出。舞台选择 0.8，所以 6 个请求得到 `int(4.8) = 4`。`:86` 的固定环境默认值是 1，不是 0.8。
+第 2 步依据 `sglang_rollout.py:1179-1186` 的 `run_with_cancellation`：每个请求创建一个 `process_request_with_monitoring` 任务，然后再创建一个监控任务。目标数量由 `:1102-1106` 的 `int(total_requests * OVER_SAMPLE_RATE)` 得出。固定输入是 6 个请求，舞台构造的 0.8 是目标结束事件的比例，所以 `int(4.8) = 4`。`:86` 的固定环境默认值是 1，目标是全部 6 次结束。
+
+舞台把 `completed_count` 定义为计数结束事件，与真实结果数分开。`:1127-1153` 的成功和普通异常分支只在目标前增加计数。达到目标后的成功和取消都不增加计数。这是固定实现的控制流，不代表文章来源的意图。
 
 第 3 步依据 `sglang_rollout.py:1124-1140` 的成功分支。`_async_rollout_a_request` 返回后，worker 进入 `completion_lock`，检查计数；如果还没达到目标，就把计数加 1。前 4 个经过这段代码的成功 worker 保留真实结果。更晚的成功结果发现计数已经是 4，就返回 padding。舞台构造的进锁顺序是 A、B、C、D，不从 engine 时间戳推断这个顺序。晚到 E 的竞态与主取消例分开。异常计数放到第 6 步。
 
@@ -48,7 +52,7 @@ Step 8 follows the source article's metric discussion item 3, with the filter at
 
 第 5 步依据 `sglang_rollout.py:1127-1153` 的取消与异常处理、`:1182-1215` 的 `run_with_cancellation` 和 `:1402-1478` 的 `_create_padding_request`。每个取消或失败的 worker 返回自己的 padding 替代。`asyncio.gather` 保持输入 task 顺序，最终列表再按 `(batch_data_id, rollout_offset)` 排序。padding 含 4 个构造 pad ID，response attention 和 response loss mask 都为 0；批次保留 6 行。`:1203-1209` 的 `finally` 取消并等待监控。构造例设置 `calculate_log_probs=False`：padding 把 log-prob 字段设为 `None`，启用路径会在 `:1279-1282` 切取这些字段。mask 为 0 不能证明每种 loss 聚合都会丢弃整行。
 
-第 6 步是独立构造失败例，依据 `sglang_rollout.py:1146-1153` 的普通异常处理。计数低于目标时，异常会增加 `completed_count` 并返回 padding。A、B、C、D 因而产生 4 次计数结束，但只有 3 份真实结果：B 是异常。监控随后取消未完成的 E 和 F，留下 3 行真实结果和 3 行 padding。达到目标后的异常不会增加计数。
+第 6 步是独立构造失败例，依据 `sglang_rollout.py:1146-1153` 的普通异常处理。`completed_count` 记录 task 结束事件，不是真实结果数。计数低于目标时，成功或普通异常都会增加计数。A、B、C、D 因而产生 4 次计数结束，但只有 3 份真实结果：B 是异常。监控随后取消未完成的 E 和 F，留下 3 行真实结果和 3 行 padding。达到目标后的成功或普通异常不会增加计数，取消也不会增加计数。不根据这个实现边界推断文章来源的意图。
 
 第 7 步回到无失败主例，依据 `metric_utils.py:59-76,104-139`。`_compute_response_info` 对每行的 response attention 求和；`compute_data_metrics` 只选择之和大于 0 的行来计算 score 和 reward 统计。构造的真实奖励为 1、0、1、0，所以 `critic/rewards/mean` 是 `(1 + 0 + 1 + 0) / 4 = 0.5`。padding 行 E、F 没有 response token，不进入这个分母。另一种 `2 / 6 ≈ 0.33` 明确是让两行零奖励 padding 也进入分母的反事实，不是实现行为。固定代码没有为这些统计处理空集。第 8 步再单独讨论文章来源对完成行均值解释边界的提醒。
 
