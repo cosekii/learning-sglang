@@ -1,0 +1,31 @@
+{
+  "model": "qwen2.5vl:7b",
+  "reviews": [
+    {
+      "view": "en-desktop",
+      "answers": {
+        "retell": "When you stop talking, the line is stored. For a line that has already run 4 seconds, 0.3 seconds of quiet is enough to store it.",
+        "earlySequence": "In the transition from image 1 to image 2, the text in the \"WORKING LINE\" changes from \"the next\" to \"the next release.\" \n\nIn the transition from image 2 to image 3, the text in the \"WORKING LINE\" changes from \"the next release\" to \"the next release is Friday.\"",
+        "lateSequence": "In image 4 to 5, the change is the transition from the \"WORKING LINE\" being filled with the text \"the next release is Friday\" to the \"WORKING LINE\" being empty again.\n\nIn image 5 to 6, the change is the addition of the \"STORED\" text box below the \"WORKING LINE,\" which contains the text \"00:21-00:25 · the next release is Friday.\"\n\nOn image 6, the bar requires 0.75 seconds of quiet for a line under 4 seconds and 0.3 seconds of quiet for a line at 4 seconds or more.",
+        "layout": "No text overlaps, leaves its box, or gets too small to read in the final frame.\n\nNo, two colors do not stand for the same thing in the final frame.\n\nThe \"quiet 0.3 s\" label is in blue."
+      }
+    },
+    {
+      "view": "zh-390",
+      "answers": {
+        "retell": "当一行说话停一下之后，这行会继续显示。当一行已经说了4秒时，安静0.3秒就够。",
+        "earlySequence": "从第 1 张到第 2 张，工作行中的内容从 \"the next\" 变为 \"the next release\"。\n\n从第 2 张到第 3 张，工作行中的内容从 \"the next release\" 变为 \"the next release is Friday\"。",
+        "lateSequence": "从第 4 张到第 5 张：\n\n- 工作行内容从“the next release is Friday”变为“（又空了）”。\n\n第 5 张到第 6 张：\n\n- 工作行内容从“（又空了）”变为“已存 00:21-00:25 the next release is Friday”。\n\n第 6 张的时间条对“不到 4 秒”和“满 4 秒”分别写：\n\n- 不到 4 秒：安静 0.75 秒\n- 满 4 秒：安静 0.3 秒",
+        "layout": "根据图片内容，逐项回答如下：\n\n1. **有没有文字互相盖住、超出方框、或小到读不清？**\n   - 没有。图片中的文字没有互相盖住、超出方框或小到读不清的情况。\n\n2. **有没有两种颜色表示同一件事？**\n   - 没有。图片中没有发现两种颜色表示同一件事的情况。\n\n3. **「quiet 0.3 s」这个标签是什么颜色？**\n   - 「quiet 0.3 s」这个标签是蓝色的。它位于图片中间的红色方框内，靠近下方的标签中。\n\n总结：\n- 没有文字互相盖住、超出方框、或小到读不清的情况。\n- 没有发现两种颜色表示同一件事的情况。\n- 「quiet 0.3 s」这个标签是蓝色的。"
+      }
+    },
+    {
+      "view": "zh-360",
+      "phoneFit": "是的，这张截图里可以看到整段小舞台、下面的说明文字、以及可点的前后箭头按钮。底部没有被截掉，可以看到底部的导航栏和页码信息。"
+    },
+    {
+      "view": "zh-430",
+      "phoneFit": "是的，这张截图里可以看到整段小舞台、下面的说明文字、以及可点的前后箭头按钮。底部没有被截掉，可以看到完整的底部内容。"
+    }
+  ]
+}

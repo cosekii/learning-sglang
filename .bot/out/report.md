@@ -12941,3 +12941,19 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **finding 计数**：仍修 **1（Voxt-135）**；关闭／新增 **0／0**。
 - **提交**：`[d] Unify Voxt Step 2 inclusive 4 s wording and commit a clean audit (Voxt-135)`，含组件、双语 deep、生成 transcript、干净 `report.json` 与本节；推 `origin/tutorials`。
 - **下一步（本线）**：待协调复审这一段；无新 finding 再按 direction 接 **Voxt-136→141→142→143**。
+
+## lane d · 2026-12-08 22:30 · Voxt-135 第五轮：负控默认独立输出＋本地视觉模型 scoped 复核（更正 22:20 段）
+
+- **来源**：协调复审对 `55128712` 提两项：① 审计脚本头部仍写 `NEGATIVE=1 node .bot/out/voxt135-audit.mjs` 而默认输出是提交目录，照做会覆盖干净的正向 `report.json`；② 22:20 段只留 R6／PNG 与儿童冷读 unrun，未按 `.bot/EVAL.md:20,44,63-65` 交图像复核与 scoped 冷读，也没在总结里给分数变化、PNG 路径和本地地址。
+- **修复①（负控不再覆盖）**：`.bot/out/voxt135-audit.mjs` 先读 `NEGATIVE`，默认 `out = NEGATIVE ? '.bot/out/voxt135-audit-negative' : '.bot/out/voxt135-audit'`；头部注释写明两条命令各写哪个目录。重跑顺序：负控（`NEGATIVE=1`，写 `-negative`，**10 failures、EXIT=1**）→ 正向（默认，写提交目录，**failures=[]、10 rows**）。提交的 `report.json` 是正向最后一次。
+- **修复②（图像复核＋scoped 冷读）**：新增 `.bot/out/voxt135-vlm.mjs`，用本机 Ollama 的 `qwen2.5vl:7b` 读者读取 `.bot/out/voxt135-audit/` 已存的阶段序列与手机截图（en-desktop、zh-390 的 p1–p6；zh-360／zh-430 的 p6），结果写 `.bot/out/voxt135-vlm/coldread.json`。**结论（scoped，非真实儿童）**：
+  - R1 复述：英中均答出「停止说话后这一行被存下；已说满 4 秒时安静 0.3 秒就够」；
+  - 时间条：英中均读出「不到 4 秒要 0.75 秒、满 4 秒要 0.3 秒」；
+  - 布局：最终画面无文字重叠、无出框、无过小；`quiet 0.3 s` 标签是蓝色；无两色一义；
+  - 手机 360／430：小舞台、说明文字、前后箭头按钮同屏可见，底部未被截。
+  - **限制**：VLM 对「第 4→5 张 / 5→6 张」的先后叙述有噪声（把存档入位与出时间条的顺序说反了一次），因此**逐相一变的权威证据仍是 DOM 审计**（`report.json` 的 `focus5y/focus6y`、`p5hasBar:false`、`p6hasBar:true` 与 2→3 的 stored/bar/focus 不变断言），VLM 只作布局与可读性的 scoped 旁证。**真实儿童冷读仍未 run**，故不宣布满分完成。
+- **分数（scoped）**：易读 R1–R5 文本／DOM 通过，R6 经 `qwen2.5vl:7b` 视觉复核；原十二项非视觉项 24/24；**真实儿童冷读 unrun，不记满分**。代表截图：`.bot/out/voxt135-audit/step2-zh-390-direct-p6.png`（终相）、`.bot/out/voxt135-audit/step2-zh-430-direct-p6.png`（手机终相）。本地地址：`http://localhost:4321/learning-sglang/voxt/ch/meeting-live-and-final/?step=2`（4321 被占，本轮用 4323，已停）。
+- **硬门**：本轮只改 `.bot` 证据与审计脚本，未动 `src/`／`transcript/`；`55128712` 的 build 122、transcript 6 steps、英中 mobile、readability、deep-check、zh-check 仍成立。
+- **finding 计数**：仍修 **1（Voxt-135）**；关闭／新增 **0／0**。
+- **提交**：`[d] Keep Voxt-135's negative audit separate and record a scoped VLM read (Voxt-135)`，含审计脚本、正／负 `report.json`、`voxt135-vlm.mjs`、`coldread.json` 与本节；推 `origin/tutorials`。
+- **下一步（本线）**：待协调复审这一段；无新 finding 再按 direction 接 **Voxt-136→141→142→143**。

@@ -1,7 +1,8 @@
 // Voxt-135 (meeting-live-and-final Step 2) phase-by-phase animation + phone geometry audit.
 // Needs the dev server up (BASE defaults to the lane server on 4323).
-//   node .bot/out/voxt135-audit.mjs
-//   NEGATIVE=1 node .bot/out/voxt135-audit.mjs   # proves the gate exits nonzero on a failure
+//   node .bot/out/voxt135-audit.mjs              # writes .bot/out/voxt135-audit/report.json
+//   NEGATIVE=1 node .bot/out/voxt135-audit.mjs   # proves the gate exits nonzero; writes .bot/out/voxt135-audit-negative/report.json
+//                                                 # (the negative run must never overwrite the committed positive report)
 //
 // Step 2 (0-indexed step 1) has seven phases, one change each:
 //   0 empty line · 1-3 the partial grows (three texts) · 4 the quiet 0.3 s tag (partial unchanged)
@@ -15,10 +16,10 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
-const base = (process.env.BASE || 'http://localhost:4323/learning-sglang').replace(/\/$/, '');
-const out = process.env.OUT || '.bot/out/voxt135-audit';
-const chapter = `${base}/voxt/ch/meeting-live-and-final/`;
 const NEGATIVE = process.env.NEGATIVE === '1';
+const base = (process.env.BASE || 'http://localhost:4323/learning-sglang').replace(/\/$/, '');
+const out = process.env.OUT || (NEGATIVE ? '.bot/out/voxt135-audit-negative' : '.bot/out/voxt135-audit');
+const chapter = `${base}/voxt/ch/meeting-live-and-final/`;
 const STEP_INDEX = 1;
 const FINAL_PHASE = 6;
 const VIEWPORT_H = 844;
