@@ -1,0 +1,29 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 40-benchmark-report
+---
+import BenchmarkReport from '../../../components/ml-sys/BenchmarkReport.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-40-benchmark-report');
+
+<BenchmarkReport client:load {...mlSysNeighbors('40-benchmark-report')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 uses the single-turn warmup path in `python/sglang/benchmark/serving.py:1415,1454-1528,2019-2021,2738-2742`. The default is one warmup request. The client reuses the first dataset row and caps its requested output at `min(requested, 32)`. Here that is A with input 16 and `min(8, 32) = 8`, so the constructed warmup response carries 24 input-plus-output tokens. `warmup_outputs` is separate from the measured `outputs` list at `serving.py:1569-1570,1638-1643,1689-1698`. Including W would give the explicitly wrong counterfactual of 5 requests, 80 input tokens, 32 output tokens and 112 returned tokens. The measured report remains Chapter 39's four successful Y responses and 88 returned tokens. No warmup or server ran.
+
+The implementation references are pinned to `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步依据 `python/sglang/benchmark/serving.py:1415,1454-1528,2019-2021,2738-2742` 的单轮 warmup 路径。默认发送 1 个 warmup 请求。客户端复用第一条数据行，并把申请输出限制为 `min(申请值, 32)`。本例使用 A：输入 16，`min(8, 32) = 8`，因此构造的 warmup 响应带有 24 个输入加输出 token。`serving.py:1569-1570,1638-1643,1689-1698` 把 `warmup_outputs` 与正式 `outputs` 分开。若错误计入 W，就会得到反事实的 5 个请求、80 个输入 token、32 个输出 token 和 112 个返回 token。正式报告仍只有第 39 章的 4 个成功 Y 响应和 88 个返回 token。本章没有运行 warmup 或服务器。
+
+实现出处固定为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`。
+
+</details>

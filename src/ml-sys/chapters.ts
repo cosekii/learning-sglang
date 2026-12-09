@@ -64,6 +64,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'asynchronousRl', slug: '37-off-policy-loss', title: 'Off-policy loss, one token at a time', hook: 'Follow one stale token through two ratios, clipping, an optional cap and a version-aware approximation.', titleZh: '一个 token 的 off-policy loss', hookZh: '跟着一个旧版本 token 走过两组比率、裁剪、可选过滤和版本近似。', ready: false },
   { part: 'benchmarkDrivers', slug: '38-benchmark-traffic', title: 'Who sends the next request?', hook: 'Compare completion-driven slots with a planned arrival trace, then record lateness and failed requests.', titleZh: '下一个请求由谁发出？', hookZh: '对照完成驱动的并发名额与时钟驱动的到达计划，再记录发送延迟和失败请求。', ready: false },
   { part: 'benchmarkDrivers', slug: '39-benchmark-inputs', title: 'From raw data to measured tokens', hook: 'Follow prompt text, length fields and sample filtering into the token counts behind a benchmark.', titleZh: '从原始数据到实测 token', hookZh: '跟着 prompt 文本、长度字段和样本过滤，算清 benchmark 指标背后的 token。', ready: false },
+  { part: 'benchmarkDrivers', slug: '40-benchmark-report', title: 'From responses to a benchmark report', hook: 'Exclude warmup, follow native response events and recompute the report from one measured window.', titleZh: '从响应到 benchmark 报告', hookZh: '排除 warmup，跟着原生响应事件，用同一个测量窗口重算报告。', ready: false },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

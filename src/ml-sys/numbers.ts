@@ -1856,9 +1856,158 @@ const benchSampleTokens = (samples: typeof BENCH_NATURAL_SAMPLES) => ({
 export const BENCH_NATURAL_TOKEN_TOTALS = benchSampleTokens(BENCH_NATURAL_SAMPLES);
 export const BENCH_OVERRIDE_TOKEN_TOTALS = benchSampleTokens(BENCH_OVERRIDE_SAMPLES);
 
-export const BENCH_REPORTED_OUTPUT_LENS = [8, 3, 8, 5];
+// Chapter 40: constructed native SSE fixtures. No server or tokenizer runs.
+type BenchNativeEvent = {
+  atMs: number;
+  text?: string;
+  completionTokens?: number;
+  done?: boolean;
+};
+type BenchNativeFixture = {
+  id: typeof BENCH_REQUEST_IDS[number];
+  startMs: number;
+  events: readonly BenchNativeEvent[];
+};
+
+const BENCH_NATIVE_FIXTURES: readonly BenchNativeFixture[] = [{
+  id: 'A',
+  startMs: BENCH_TRACE_ACTUAL_MS[0],
+  events: [
+    { atMs: 80, text: '', completionTokens: 0 },
+    { atMs: 120, text: 'a1', completionTokens: 1 },
+    { atMs: 180, text: 'a1…a4', completionTokens: 4 },
+    { atMs: 260, text: 'a1…a6', completionTokens: 6 },
+    { atMs: 320, text: 'a1…a8', completionTokens: 8 },
+    { atMs: 340, done: true },
+  ],
+}, {
+  id: 'B',
+  startMs: BENCH_TRACE_ACTUAL_MS[1],
+  events: [
+    { atMs: 700, text: 'b1', completionTokens: 1 },
+    { atMs: 1000, text: 'b1…b3', completionTokens: 3 },
+    { atMs: 1120, done: true },
+  ],
+}, {
+  id: 'C',
+  startMs: BENCH_TRACE_ACTUAL_MS[2],
+  events: [
+    { atMs: 1180, text: 'c1', completionTokens: 1 },
+    { atMs: 1260, text: 'c1…c3', completionTokens: 3 },
+    { atMs: 1380, text: 'c1…c8', completionTokens: 8 },
+    { atMs: 1420, done: true },
+  ],
+}, {
+  id: 'D',
+  startMs: BENCH_TRACE_ACTUAL_MS[3],
+  events: [
+    { atMs: 1580, text: 'd1', completionTokens: 1 },
+    { atMs: 1660, text: 'd1…d2', completionTokens: 2 },
+    { atMs: 1780, text: 'd1…d5', completionTokens: 5 },
+    { atMs: 1840, done: true },
+  ],
+}];
+
+const reduceBenchNativeFixture = (fixture: BenchNativeFixture, inputLen: number) => {
+  let outputLen = 0;
+  let ttftMs: number | null = null;
+  let lastTextMs: number | null = null;
+  let doneMs: number | null = null;
+  let generatedText = '';
+  const itlMs: number[] = [];
+  for (const event of fixture.events) {
+    if (event.done) {
+      doneMs = event.atMs;
+      continue;
+    }
+    if (event.text === undefined) continue;
+    generatedText = event.text;
+    if (!event.text) continue;
+    const completionTokens = event.completionTokens ?? outputLen;
+    if (ttftMs === null) {
+      ttftMs = event.atMs - fixture.startMs;
+    } else {
+      const newTokens = completionTokens - outputLen;
+      if (newTokens > 0 && lastTextMs !== null) {
+        const adjustedGap = (event.atMs - lastTextMs) / newTokens;
+        itlMs.push(...Array(newTokens).fill(adjustedGap));
+      }
+    }
+    outputLen = completionTokens;
+    lastTextMs = event.atMs;
+  }
+  if (ttftMs === null || lastTextMs === null || doneMs === null) throw new Error(`Incomplete native fixture ${fixture.id}`);
+  const latencyMs = doneMs - fixture.startMs;
+  return {
+    id: fixture.id,
+    createdMs: fixture.startMs - 10,
+    startMs: fixture.startMs,
+    firstTextMs: fixture.startMs + ttftMs,
+    lastTextMs,
+    doneMs,
+    inputLen,
+    outputLen,
+    ttftMs,
+    latencyMs,
+    itlMs,
+    tpotMs: outputLen > 1 ? (latencyMs - ttftMs) / (outputLen - 1) : null,
+    generatedText,
+    events: fixture.events,
+  };
+};
+
+export const BENCH_RESPONSE_RECORDS = BENCH_NATIVE_FIXTURES.map((fixture, i) => reduceBenchNativeFixture(fixture, BENCH_Y_INPUT_LENS[i]));
+export const BENCH_REPORTED_OUTPUT_LENS = BENCH_RESPONSE_RECORDS.map((record) => record.outputLen);
 export const BENCH_REPORTED_OUTPUT_TOTAL = sumBenchTokens(BENCH_REPORTED_OUTPUT_LENS);
 export const BENCH_RETURNED_TOKEN_TOTAL = BENCH_Y_INPUT_TOTAL + BENCH_REPORTED_OUTPUT_TOTAL;
+
+export const BENCH_WARMUP_REQUEST_COUNT = 1;
+export const BENCH_WARMUP_OUTPUT_CAP = 32;
+export const BENCH_WARMUP_OUTPUT_LEN = Math.min(BENCH_Y_OUTPUT_LENS[0], BENCH_WARMUP_OUTPUT_CAP);
+export const BENCH_WARMUP_INPUT_LEN = BENCH_Y_INPUT_LENS[0];
+export const BENCH_WARMUP_TOTAL_TOKENS = BENCH_WARMUP_INPUT_LEN + BENCH_WARMUP_OUTPUT_LEN;
+export const BENCH_WARMUP_INCLUDED_REQUESTS = BENCH_REQUEST_IDS.length + BENCH_WARMUP_REQUEST_COUNT;
+export const BENCH_WARMUP_INCLUDED_INPUT = BENCH_Y_INPUT_TOTAL + BENCH_WARMUP_INPUT_LEN;
+export const BENCH_WARMUP_INCLUDED_OUTPUT = BENCH_REPORTED_OUTPUT_TOTAL + BENCH_WARMUP_OUTPUT_LEN;
+export const BENCH_WARMUP_INCLUDED_TOTAL = BENCH_WARMUP_INCLUDED_INPUT + BENCH_WARMUP_INCLUDED_OUTPUT;
+
+export const BENCH_ITL_SAMPLES = BENCH_RESPONSE_RECORDS.flatMap((record) => record.itlMs);
+export const BENCH_ITL_TOTAL_MS = sumBenchTokens(BENCH_ITL_SAMPLES);
+export const BENCH_MEAN_ITL_MS = BENCH_ITL_TOTAL_MS / BENCH_ITL_SAMPLES.length;
+export const BENCH_TPOT_SAMPLES = BENCH_RESPONSE_RECORDS.flatMap((record) => record.tpotMs === null ? [] : [record.tpotMs]);
+export const BENCH_MEAN_TPOT_MS = sumBenchTokens(BENCH_TPOT_SAMPLES) / BENCH_TPOT_SAMPLES.length;
+export const BENCH_POST_FIRST_MS = BENCH_RESPONSE_RECORDS.map((record) => record.latencyMs - record.ttftMs);
+export const BENCH_POOLED_GAP_TPOT_MS = sumBenchTokens(BENCH_POST_FIRST_MS) / BENCH_ITL_SAMPLES.length;
+export const BENCH_GATHER_MS = Math.max(...BENCH_RESPONSE_RECORDS.map((record) => record.doneMs));
+export const BENCH_PROGRESS_CLOSE_MS = 1900;
+export const BENCH_SERVER_INFO_MS = 2000;
+export const BENCH_REPORT_DURATION_MS = BENCH_SERVER_INFO_MS;
+export const BENCH_REPORT_DURATION_S = BENCH_REPORT_DURATION_MS / 1000;
+export const BENCH_POST_GATHER_MS = BENCH_REPORT_DURATION_MS - BENCH_GATHER_MS;
+export const BENCH_REQUEST_THROUGHPUT = BENCH_RESPONSE_RECORDS.length / BENCH_REPORT_DURATION_S;
+export const BENCH_INPUT_THROUGHPUT = BENCH_Y_INPUT_TOTAL / BENCH_REPORT_DURATION_S;
+export const BENCH_OUTPUT_THROUGHPUT = BENCH_REPORTED_OUTPUT_TOTAL / BENCH_REPORT_DURATION_S;
+export const BENCH_TOTAL_THROUGHPUT = BENCH_RETURNED_TOKEN_TOTAL / BENCH_REPORT_DURATION_S;
+
+const benchClose = (actual: number, expected: number) => Math.abs(actual - expected) < 1e-9;
+if (BENCH_RESPONSE_RECORDS.map((record) => record.ttftMs).join(',') !== '100,200,120,80' || BENCH_RESPONSE_RECORDS.map((record) => record.latencyMs).join(',') !== '320,620,360,340') {
+  throw new Error('Benchmark native TTFT or E2E arithmetic drifted');
+}
+if (BENCH_RESPONSE_RECORDS.map((record) => record.itlMs.length).join(',') !== '7,2,7,4' || BENCH_ITL_SAMPLES.length !== 20 || BENCH_ITL_TOTAL_MS !== 900 || BENCH_MEAN_ITL_MS !== 45) {
+  throw new Error('Benchmark native ITL arithmetic drifted');
+}
+if (!benchClose(BENCH_MEAN_TPOT_MS, 85.17857142857143) || BENCH_POOLED_GAP_TPOT_MS !== 57) {
+  throw new Error('Benchmark request-weighted TPOT arithmetic drifted');
+}
+if (BENCH_GATHER_MS !== 1840 || BENCH_POST_GATHER_MS !== 160 || BENCH_REPORT_DURATION_S !== 2) {
+  throw new Error('Benchmark report clock arithmetic drifted');
+}
+if (BENCH_WARMUP_TOTAL_TOKENS !== 24 || BENCH_WARMUP_INCLUDED_TOTAL !== 112 || BENCH_WARMUP_INCLUDED_REQUESTS !== 5) {
+  throw new Error('Benchmark warmup exclusion arithmetic drifted');
+}
+if (BENCH_REQUEST_THROUGHPUT !== 2 || BENCH_INPUT_THROUGHPUT !== 32 || BENCH_OUTPUT_THROUGHPUT !== 12 || BENCH_TOTAL_THROUGHPUT !== 44) {
+  throw new Error('Benchmark throughput arithmetic drifted');
+}
 
 if (BENCH_X_PRE_SEND_TOTAL !== 74 || BENCH_Y_PRE_SEND_TOTAL !== 96 || BENCH_RANDOM_INPUT_LOW !== 8 || BENCH_RANDOM_OUTPUT_LOW !== 4) {
   throw new Error('Benchmark dataset length arithmetic drifted');

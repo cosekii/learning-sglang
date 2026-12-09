@@ -1,3 +1,13 @@
+## 2026-12-08 17:03 PST · lane k2 · ML Systems Ch.40 Step 1：warmup 不进入正式报告
+
+- **范围与设计**：按 direction 续写下一章 `40-benchmark-report`，不返工 Ch.38／39，也不改它们的 ready 状态或 ML-146。两份结构不同的候选经 fallback cross-judge 后选 B 的响应账本链， graft A 的独立 warmup 与报告时钟两步，综合设计在 `.bot/out/ml40-design.md`。全章规划为 6 步；本次只交付 Step 1，Ch.40 保持 `ready:false`。
+- **机制与来源**：默认 warmup W 复用 A，输入 16、申请输出 `min(8, 32) = 8`；构造响应的 24 个输入加输出 token 被排除。正式 A–D 为 4／4 成功，合计 64＋24＝88；虚线反事实错误计入 W 后为 5 请求、80＋32＝112。来源固定 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `serving.py:1415,1454-1528,1569-1570,1638-1643,1689-1698,2019-2021,2738-2742`。数字由 `numbers.ts` 的原生事件 fixture 派生，未运行服务器或 tokenizer。
+- **评审与整改**：general reviewer 首轮 NO-GO，发现手机末相 note 与虚线反事实框相交 3.592 CSS px；手机删除重复 note，并在 `scripts/ml40-audit.mjs` 增加 note／shape 相交门。复审 **GO：12/12、24/24、0 内容洞、0 最终 DOM／几何显示洞、must-fix 0**。R1：「练习请求复制 A，产生 24 个 token，但报告不计它，只算 A–D，所以是 88，不是 112。」这些是作者侧材料，不是协调 verdict。
+- **硬门与证据**：build **122 页**通过；transcript 双跑 SHA-256 均为 `cc6df34e9a1433abb5f1c700e70bd7cb6095b429f9f2b630b3c9e72caa600c79`，**1 步、0 flags**；Step 1 readability、英中三宽 mobile、deep-check、zh-check、`git diff --check` 全过。最终审计 **6 stage entries、24 stage states、8 deep entries、failures=[]**，覆盖英中桌面、中文 390 px、direct／前步入口与英中四宽 drawer。复跑：`BASE=http://localhost:4900/learning-sglang/ml-sys/ch/40-benchmark-report/ STEP=1 TAG=all node scripts/ml40-audit.mjs`。
+- **图像与后续**：代表图 `.bot/out/ml40-audit/s1-zh-390-direct-p3.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检，不声称人类视觉或真实儿童冷读通过。未运行真实 SGLang、服务器 benchmark、模型、GPU、CI、全站回归或辅助技术。自起 **4900** dev server 将在本章收尾停止；复看前运行 `npx astro dev --background --port 4900 --config .bot/out/astro-k2.mjs`。下一步展示 gather 后客户端收尾仍计入 2.000 s 的报告时长。
+
+---
+
 ## 2026-12-08 14:31 PST · lane k1 · Omni-73 Chapter 4 Step 10：空 stream_state 的往返
 
 - **范围与选单**：开始 HEAD＝`8b85f943`，工作树干净。按 direction 取 Omni-73 最老且没有已推或未提交修复的来源缺口。Step 9 双语 deep 明说「状态缺失或为空时使用 dataclass 默认值，这种情况没有画出」，因此只新增 **Step 10** 和 Step 9→10→Chapter 5 接缝。其他章、其他步、其他书和 `.bot/memory/` 未动；不需要顺延任何受保护步骤。本轮形成 **1 项 Omni-73 修复材料**，协调 finding 新增／关闭 **0／0**，Omni-73 不自行关闭。
