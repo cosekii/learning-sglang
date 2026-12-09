@@ -23,8 +23,8 @@
     caption: 'A covered card waits underneath and comes back on its own. Only one card waits in this session.',
     captionZh: '被盖住的卡在下面等，路空了自己回来。这个会话只留一张等待卡。',
   }, {
-    caption: 'Each session keeps its own card. Every Rewrite shortcut starts a new one; the old card stays.',
-    captionZh: '每个会话各留一张卡。每次按改写快捷键开新会话，旧卡留下。',
+    caption: 'Each session keeps its own card. Once used, Rewrite starts a new session; a fresh session keeps the answer.',
+    captionZh: '每个会话各留一张卡。会话用过之后，改写才开新会话；还是空的，就直接用它。',
   }, {
     caption: 'Option+Tab switches sessions. A streaming answer finishes in the background, in its own session.',
     captionZh: 'Option+Tab 切换会话。还在写的回答转去后台，在自己的会话里写完。',
@@ -416,8 +416,8 @@
           <text x="40" y="114" class="detail">{t('off by default → one session, everything as before (Ch. 17)', '默认关闭 → 一个会话，一切和原来一样（第 17 章）')}</text>
           {#if phase >= 1}
             <rect x="20" y="146" width="680" height="64" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="170" class="label">{t('ON → EACH REWRITE SHORTCUT STARTS A NEW SESSION', '打开 → 每次按改写快捷键都开新会话')}</text>
-            <text x="40" y="194" class="detail">{t('once this one was used; the last one keeps its card', '在这个会话用过之后；上一个留着它的卡')}</text>
+            <text x="40" y="170" class="label">{t('ON → ONCE USED, EACH REWRITE STARTS A NEW SESSION', '打开 → 用过之后，每次改写才开新会话')}</text>
+            <text x="40" y="194" class="detail">{t('a fresh session keeps the answer; the last one keeps its card', '还空着的会话直接用它；上一个留着卡')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="20" y="226" width="680" height="140" rx="10" fill="var(--bg)" stroke="var(--fg)" />
@@ -461,9 +461,9 @@
           <text x="30" y="130" class="detail">{t('→ one session, as before (Ch. 17)', '→ 一个会话，和原来一样（第 17 章）')}</text>
           {#if phase >= 1}
             <rect x="15" y="174" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="198" class="label">{t('ON → A NEW SESSION PER PRESS', '打开 → 每次快捷键开新会话')}</text>
-            <text x="30" y="222" class="detail">{t('each Rewrite shortcut, once this', '这个会话用过之后，每次按改写')}</text>
-            <text x="30" y="244" class="detail">{t('one was used; the last keeps its card', '快捷键都开一个；上一个留着卡')}</text>
+            <text x="30" y="198" class="label">{t('ON → ONCE USED, NEW PER PRESS', '打开 → 用过之后每次开新会话')}</text>
+            <text x="30" y="222" class="detail">{t('a fresh session keeps the answer', '还空着的会话直接用它')}</text>
+            <text x="30" y="244" class="detail">{t('the last one keeps its card', '上一个留着卡')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="15" y="290" width="270" height="190" rx="10" fill="var(--bg)" stroke="var(--fg)" />

@@ -12657,3 +12657,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **环境**：本树 `node_modules` 原为指向协调 checkout 的符号链接，已删除链接并以 `npm ci --cache .bot/out/npm-cache` 本地安装；cache 写入 `.git/info/exclude`，未向协调 checkout 写文件。dev server 与 headless Chrome 收尾已停／已清。
 - **提交**：`[d] Put the one-second overlap on the Step 3 time scale (Voxt-131)`，含组件、审计脚本与 report.json、本报告；推 `origin/tutorials`。
 - **下一步（本线）**：按 direction 继续 **Voxt-132（answer-cards-and-sessions Step 3：Rewrite 无条件说开新会话，当前 slot 未用时其实复用）**，一次一个 scoped 单元；避开已推未审的 Voxt-127～130 后续。
+
+## lane d · 2026-12-08 16:55 · 修 Voxt-132：Rewrite 只在会话用过之后才开新会话（answer-cards-and-sessions Step 3）
+
+- **选单元**：起始 HEAD＝`456c728f`（Voxt-131 已推），工作树干净。按 direction lane d 取 **Voxt-132（answer-cards-and-sessions Step 3，BOOK=voxt 第 19 章）**，一次一个 scoped 单元；Voxt-127～131 已推材料不返工，finding 保持开放。
+- **finding（Voxt-132，P1，开放）**：caption 与标题无条件说「每次 Rewrite 都开新会话」，但当前 slot 还没用过时会复用；限制条件只写在标题下一行不够。核对 pinned `origin/main@b8494adbe5` 的 `Voxt/session_slots.go` `freshSession`（`:171-188`）：当前 slot 的 `title=="" && name=="" && conv=="" && !answer.open` 时 `return nil`（`:182-184`，注释 `still new: the conversation starts here`），即还在新会话时改写直接跑在这里，不新建；只有会话用过之后才 `slotSeq++` 追加新 slot。
+- **修复（只改 Step 3 文案）**：caption 英中改为「Once used, Rewrite starts a new session; a fresh session keeps the answer.」／「会话用过之后，改写才开新会话；还是空的，就直接用它。」；桌面标题改 `ON → ONCE USED, EACH REWRITE STARTS A NEW SESSION`／`打开 → 用过之后，每次改写才开新会话`，下一行补 `a fresh session keeps the answer; the last one keeps its card`／`还空着的会话直接用它；上一个留着卡`；手机标题同步 `ON → ONCE USED, NEW PER PRESS`／`打开 → 用过之后每次开新会话`，两行说明改为 fresh 复用＋旧卡留下。双语 deep 的「In one line／一句话」同步加上「fresh session keeps the answer」，不再无条件说每次都新开。
+- **硬门（本树真实 `node_modules`）**：`npm run build` **121 页** 通过；`BOOK=voxt ONLY=19 npm run transcript` **6 steps** 无 caption／clipped／overlap／footnote flag；`BOOK=voxt ONLY=19 npm run mobile` 三宽（360／390／430）`no layout breaks`；`BOOK=voxt ONLY=19 STEP=3 npm run readability` `ok`／**0 mechanical problem(s)**；`BOOK=voxt node scripts/deep-check.mjs 19` `ok voxt answer-cards-and-sessions (6 steps)`；`BOOK=voxt ONLY=19 node scripts/zh-check.mjs` `all clear`；`git diff --check` 通过。生成器写脏的 `transcript/README.md` 无关 churn 已 `git checkout` 还原，只保留本章 Step 3 的变化。
+- **文本与冷读边界**：本次只改 Step 3 的 caption、桌面／手机标题与说明、双语 deep 摘要；R1「会话用过之后改写才开新会话，还空着的会话就直接用，旧卡留在旧会话」成立；R4 英文句 2 为 13 词、中文 22 字，均达标。本模型无图像输入，R6 观感、EVAL #4／#5 与真实儿童冷读仍 **unrun**，不声明视觉通过。截图 `/tmp/ls-d-voxt132/en-desktop.png`、`/tmp/ls-d-voxt132-zhdesk/s3.png`、`/tmp/ls-d-voxt132-zhphone/s3.png`（仅路径）。本地 `http://localhost:4321/learning-sglang/voxt/ch/answer-cards-and-sessions/?step=3`。
+- **finding 计数**：修复 **1（Voxt-132）** 的教程材料；关闭／新增 **0／0**（是否关闭交协调复审）。Voxt-116–125 仍暂缓、保持开放。
+- **环境**：本树 `node_modules` 原为指向协调 checkout 的符号链接，已删除链接并以 `npm ci --cache .bot/out/npm-cache` 本地安装，未向协调 checkout 写文件。dev server 与 headless Chrome 收尾已停／已清。
+- **提交**：`[d] Say Rewrite reuses a fresh session (Voxt-132)`，含组件、双语 deep、生成 transcript 与本报告；推 `origin/tutorials`。
+- **下一步（本线）**：按 direction 继续 **Voxt-133（meeting-summary-and-export Step 4：17 个编号窗直接宣布 window 12 命中，缺各窗内容、评分、并列规则与预算过程）**，一次一个 scoped 单元；避开已推未审的 Voxt-127～132 后续。

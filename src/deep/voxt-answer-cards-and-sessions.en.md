@@ -44,7 +44,7 @@ One waiting card covers a detour. Step 3 opens the answer to two conversations a
 
 ## Step 3 · Sessions: a row of chips
 
-> **In one line:** Sessions are experimental and off by default; with them on, every Rewrite shortcut starts a new session, and each session keeps its own card, waiting card and conversation.
+> **In one line:** Sessions are experimental and off by default; with them on, a Rewrite in a used session starts a new one (a fresh session keeps the answer), and each session keeps its own card, waiting card and conversation.
 
 ### On the stage
 
