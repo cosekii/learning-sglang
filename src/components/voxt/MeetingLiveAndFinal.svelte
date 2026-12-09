@@ -76,10 +76,10 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [690, 590, 640, 640, 760, 800] : [510, 460, 470, 470, 500, 560])[step]);
-  const LP_PHONE = [646, 530, 596, 596, 676, 660];
+  const H = $derived((phone ? [690, 375, 640, 640, 760, 800] : [510, 460, 470, 470, 500, 560])[step]);
+  const LP_PHONE = [646, 325, 596, 596, 676, 660];
 
-  const PHASE_COUNTS = [4, 5, 4, 4, 5, 5];
+  const PHASE_COUNTS = [4, 6, 4, 4, 5, 5];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -102,14 +102,14 @@
   });
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
     [{ x: 15, y: 64, w: 270, h: 96 }, { x: 15, y: 180, w: 270, h: 120 }, { x: 15, y: 316, w: 270, h: 120 }, { x: 15, y: 460, w: 270, h: 110 }],
-    [{ x: 15, y: 64, w: 270, h: 60 }, { x: 15, y: 140, w: 270, h: 110 }, { x: 15, y: 140, w: 270, h: 110 }, { x: 15, y: 266, w: 270, h: 40 }, { x: 15, y: 322, w: 270, h: 110 }],
+    [{ x: 75, y: 44, w: 150, h: 40 }, { x: 15, y: 82, w: 270, h: 66 }, { x: 15, y: 82, w: 270, h: 66 }, { x: 80, y: 150, w: 140, h: 28 }, { x: 15, y: 172, w: 270, h: 78 }, { x: 30, y: 256, w: 240, h: 60 }],
     [{ x: 15, y: 64, w: 270, h: 110 }, { x: 15, y: 190, w: 270, h: 120 }, { x: 15, y: 326, w: 270, h: 120 }, { x: 15, y: 470, w: 270, h: 100 }],
     [{ x: 15, y: 64, w: 270, h: 170 }, { x: 15, y: 250, w: 270, h: 50 }, { x: 15, y: 316, w: 270, h: 160 }, { x: 15, y: 500, w: 270, h: 80 }],
     [{ x: 15, y: 64, w: 270, h: 120 }, { x: 15, y: 200, w: 270, h: 130 }, { x: 15, y: 200, w: 270, h: 130 }, { x: 15, y: 346, w: 270, h: 150 }, { x: 15, y: 520, w: 270, h: 130 }],
     [{ x: 15, y: 64, w: 270, h: 190 }, { x: 15, y: 270, w: 270, h: 60 }, { x: 15, y: 120, w: 270, h: 130 }, { x: 15, y: 356, w: 270, h: 120 }, { x: 15, y: 560, w: 270, h: 110 }],
   ] : [
     [{ x: 160, y: 70, w: 400, h: 42 }, { x: 20, y: 200, w: 680, h: 100 }, { x: 20, y: 320, w: 680, h: 100 }, { x: 20, y: 446, w: 680, h: 40 }],
-    [{ x: 90, y: 76, w: 540, h: 40 }, { x: 60, y: 136, w: 600, h: 74 }, { x: 60, y: 136, w: 600, h: 74 }, { x: 60, y: 232, w: 600, h: 36 }, { x: 60, y: 288, w: 600, h: 70 }],
+    [{ x: 90, y: 76, w: 540, h: 40 }, { x: 60, y: 136, w: 600, h: 74 }, { x: 60, y: 136, w: 600, h: 74 }, { x: 60, y: 232, w: 600, h: 36 }, { x: 60, y: 288, w: 600, h: 70 }, { x: 60, y: 366, w: 600, h: 52 }],
     [{ x: 20, y: 80, w: 680, h: 90 }, { x: 20, y: 190, w: 335, h: 130 }, { x: 365, y: 190, w: 335, h: 130 }, { x: 20, y: 360, w: 680, h: 60 }],
     [{ x: 20, y: 90, w: 335, h: 210 }, { x: 360, y: 170, w: 40, h: 50 }, { x: 365, y: 90, w: 335, h: 210 }, { x: 20, y: 350, w: 680, h: 70 }],
     [{ x: 365, y: 90, w: 335, h: 130 }, { x: 20, y: 90, w: 335, h: 130 }, { x: 20, y: 90, w: 335, h: 130 }, { x: 20, y: 250, w: 680, h: 120 }, { x: 20, y: 400, w: 680, h: 70 }],
@@ -237,6 +237,8 @@
           <text x="80" y="314" class="label">{t('STORED', '已存')}</text>
           {#if phase >= 4}
             <text x={W / 2} y="340" text-anchor="middle" class="mono">{liveLines[3].span} · {liveLines[3].text}</text>
+          {/if}
+          {#if phase >= 5}
             <text x="60" y="376" class="tag">{t('0 s', '0 秒')}</text>
             <text x="360" y="376" text-anchor="middle" class="tag">{t(`${VOXT_LIVE_LONG_PHRASE_S} s`, `${VOXT_LIVE_LONG_PHRASE_S} 秒`)}</text>
             <text x="660" y="376" text-anchor="end" class="tag">{t(`${VOXT_LIVE_SEGMENT_MAX_S} s · cut`, `${VOXT_LIVE_SEGMENT_MAX_S} 秒 · 切`)}</text>
@@ -249,40 +251,41 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/meeting/live.go, committer.go.', '出处：internal/meeting/live.go、committer.go。')}</text>
         {:else}
           {#each [0, 1, 2, 3, 4] as i}
-            <rect x={90 + i * 26} y="64" width="16" height="16" rx="3" fill="var(--accent)" />
+            <rect x={96 + i * 24} y="52" width="14" height="14" rx="3" fill="var(--accent)" />
           {/each}
-          <text x={W / 2} y="98" text-anchor="middle" class="detail">{t('PCM frames arrive (Ch. 3)', 'PCM 帧不断到达（第 3 章）')}</text>
-          <rect x="15" y="140" width="270" height="110" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-dasharray="6 4" />
-          <text x="30" y="166" class="label blue">{t('WORKING LINE', '工作行')}</text>
+          <text x={W / 2} y="78" text-anchor="middle" class="detail">{t('PCM frames arrive (Ch. 3)', 'PCM 帧不断到达（第 3 章）')}</text>
+          <rect x="15" y="86" width="270" height="58" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-dasharray="6 4" />
+          <text x="30" y="106" class="label blue">{t('WORKING LINE', '工作行')}</text>
           {#if phase >= 1 && phase < 4}
-            <text x={W / 2} y="216" text-anchor="middle" class="value">{partials[Math.min(phase - 1, 2)]}</text>
+            <text x={W / 2} y="132" text-anchor="middle" class="value">{partials[Math.min(phase - 1, 2)]}</text>
           {/if}
           {#if phase === 0}
-            <text x={W / 2} y="216" text-anchor="middle" class="detail">{t('(empty · listening)', '（空 · 在听）')}</text>
+            <text x={W / 2} y="132" text-anchor="middle" class="detail">{t('(empty · listening)', '（空 · 在听）')}</text>
           {/if}
           {#if phase >= 4}
-            <text x={W / 2} y="216" text-anchor="middle" class="detail">{t('(empty again)', '（又空了）')}</text>
+            <text x={W / 2} y="132" text-anchor="middle" class="detail">{t('(empty again)', '（又空了）')}</text>
           {/if}
           {#if phase >= 3}
-            <text x={W / 2} y="286" text-anchor="middle" class="cut">{t(`quiet ${quietMs} s`, `安静 ${quietMs} 秒`)}</text>
+            <text x={W / 2} y="164" text-anchor="middle" class="cut">{t(`quiet ${quietMs} s`, `安静 ${quietMs} 秒`)}</text>
           {/if}
-          <rect x="15" y="322" width="270" height="110" rx="10" fill={phase >= 4 ? 'var(--bg)' : 'none'} stroke={phase >= 4 ? 'var(--fg)' : 'var(--muted)'} stroke-dasharray={phase >= 4 ? 'none' : '6 4'} />
-          <text x="30" y="348" class="label">{t('STORED', '已存')}</text>
+          <rect x="15" y="176" width="270" height="70" rx="10" fill={phase >= 4 ? 'var(--bg)' : 'none'} stroke={phase >= 4 ? 'var(--fg)' : 'var(--muted)'} stroke-dasharray={phase >= 4 ? 'none' : '6 4'} />
+          <text x="30" y="196" class="label">{t('STORED', '已存')}</text>
           {#if phase >= 4}
-            <text x={W / 2} y="380" text-anchor="middle" class="mono">{liveLines[3].span}</text>
-            <text x={W / 2} y="404" text-anchor="middle" class="mono">{liveLines[3].text}</text>
-            <text x="30" y="462" class="tag">{t('0 s', '0 秒')}</text>
-            <text x="150" y="462" text-anchor="middle" class="tag">{t(`${VOXT_LIVE_LONG_PHRASE_S} s`, `${VOXT_LIVE_LONG_PHRASE_S} 秒`)}</text>
-            <text x="270" y="462" text-anchor="end" class="tag">{t(`${VOXT_LIVE_SEGMENT_MAX_S} s · cut`, `${VOXT_LIVE_SEGMENT_MAX_S} 秒 · 切`)}</text>
-            <line x1="30" y1="472" x2="270" y2="472" stroke="var(--line)" stroke-width="3" />
-            <line x1="150" y1="466" x2="150" y2="478" stroke="var(--muted)" stroke-width="2" />
-            <text x="90" y="492" text-anchor="middle" class="detail">{t(`line under ${VOXT_LIVE_LONG_PHRASE_S} s`, `不到 ${VOXT_LIVE_LONG_PHRASE_S} 秒`)}</text>
-            <text x="90" y="508" text-anchor="middle" class="detail">{t(`${quietMs} s quiet`, `安静 ${quietMs} 秒`)}</text>
-            <text x="210" y="492" text-anchor="middle" class="detail">{t(`line ${VOXT_LIVE_LONG_PHRASE_S} s or more`, `${VOXT_LIVE_LONG_PHRASE_S} 秒以上`)}</text>
-            <text x="210" y="508" text-anchor="middle" class="detail">{t(`${shortPauseS} s quiet`, `安静 ${shortPauseS} 秒`)}</text>
+            <text x={W / 2} y="216" text-anchor="middle" class="mono">{liveLines[3].span}</text>
+            <text x={W / 2} y="236" text-anchor="middle" class="mono">{liveLines[3].text}</text>
           {/if}
-          <text x={W / 2} y={H - 40} text-anchor="middle" class="footnote">{t(`A stream also restarts after ${VOXT_LIVE_STREAM_MAX_MINUTES} min,`, `一条直播流还会在 ${VOXT_LIVE_STREAM_MAX_MINUTES} 分钟，`)}</text>
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(`or ${VOXT_LIVE_STALE_PARTIAL_S} s without updates.`, `或 ${VOXT_LIVE_STALE_PARTIAL_S} 秒没有更新后重启。`)}</text>
+          {#if phase >= 5}
+            <text x="30" y="264" class="tag">{t('0 s', '0 秒')}</text>
+            <text x="150" y="264" text-anchor="middle" class="tag">{t(`${VOXT_LIVE_LONG_PHRASE_S} s`, `${VOXT_LIVE_LONG_PHRASE_S} 秒`)}</text>
+            <text x="270" y="264" text-anchor="end" class="tag">{t(`${VOXT_LIVE_SEGMENT_MAX_S} s · cut`, `${VOXT_LIVE_SEGMENT_MAX_S} 秒 · 切`)}</text>
+            <line x1="30" y1="272" x2="270" y2="272" stroke="var(--line)" stroke-width="3" />
+            <line x1="150" y1="266" x2="150" y2="278" stroke="var(--muted)" stroke-width="2" />
+            <text x="90" y="292" text-anchor="middle" class="detail">{t(`line under ${VOXT_LIVE_LONG_PHRASE_S} s`, `不到 ${VOXT_LIVE_LONG_PHRASE_S} 秒`)}</text>
+            <text x="90" y="308" text-anchor="middle" class="detail">{t(`${quietMs} s quiet`, `安静 ${quietMs} 秒`)}</text>
+            <text x="210" y="292" text-anchor="middle" class="detail">{t(`line ${VOXT_LIVE_LONG_PHRASE_S} s or more`, `${VOXT_LIVE_LONG_PHRASE_S} 秒以上`)}</text>
+            <text x="210" y="308" text-anchor="middle" class="detail">{t(`${shortPauseS} s quiet`, `安静 ${shortPauseS} 秒`)}</text>
+          {/if}
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(`A stream also restarts at ${VOXT_LIVE_STREAM_MAX_MINUTES} min or ${VOXT_LIVE_STALE_PARTIAL_S} s quiet.`, `一条直播流还会在 ${VOXT_LIVE_STREAM_MAX_MINUTES} 分钟或安静 ${VOXT_LIVE_STALE_PARTIAL_S} 秒后重启。`)}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: live.go, committer.go.', '出处：live.go、committer.go。')}</text>
         {/if}
       {:else if step === 2}

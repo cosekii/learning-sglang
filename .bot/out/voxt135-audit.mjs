@@ -1,14 +1,15 @@
-// Voxt-135 (meeting-live-and-final Step 2) two-state animation + geometry audit.
+// Voxt-135 (meeting-live-and-final Step 2) two-state animation + phone geometry audit.
 // Needs the dev server up (BASE defaults to the lane server on 4323).
 //   node .bot/out/voxt135-audit.mjs
 //   NEGATIVE=1 node .bot/out/voxt135-audit.mjs   # proves the gate exits nonzero on a failure
 //
-// Step 2 (0-indexed step 1) must show the live commit: the working line rewrites, a quiet
-// 0.75 s tag appears, the line moves to STORED, and a time bar draws the three rules
-// (0.75 s under 4 s, 0.3 s at 4 s or more, cut at 8 s). Covers English desktop, Chinese
-// desktop and Chinese 390 px, each by ?step=2 and by step 1 -> ArrowRight. For each combo
-// it records two mechanism states and asserts the stored line + time bar are absent early
-// and present at the final phase, plus no text overlap/overflow and the desktop font floor.
+// Step 2 (0-indexed step 1) now has six phases: 0 empty line, 1-2 partial rewrite, 3 quiet tag,
+// 4 commit into STORED (focus on STORED), 5 time bar (own focus). The audit reads phases 1, 3, 4
+// and 5 and asserts one new thing per phase: the bar is absent at phase 4 and only appears at 5
+// with its own focus frame, so R6 cannot pass by checking only phase 1 and the last phase.
+// Covers English/Chinese desktop and Chinese 360/390/430 phones, each by ?step=2 and by
+// step 1 -> ArrowRight. Adds absolute y/bottom assertions so the stage and caption fit the 844 px
+// viewport and the controls begin on the first screen (EVAL.md:167).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
@@ -18,8 +19,8 @@ const out = process.env.OUT || '.bot/out/voxt135-audit';
 const chapter = `${base}/voxt/ch/meeting-live-and-final/`;
 const NEGATIVE = process.env.NEGATIVE === '1';
 const STEP_INDEX = 1;
-const FINAL_PHASE = 4;
-const clock = { early: 0, final: 0 };
+const FINAL_PHASE = 5;
+const VIEWPORT_H = 844;
 const failures = [];
 const rows = [];
 const has = (st, s) => (st.texts || []).some((t) => t.includes(s));
@@ -28,7 +29,9 @@ mkdirSync(out, { recursive: true });
 const views = [
   { name: 'en-desktop', lang: 'en', width: 1440, height: 900, mobile: false, gateFont: true, phone: false },
   { name: 'zh-desktop', lang: 'zh', width: 1440, height: 900, mobile: false, gateFont: true, phone: false },
-  { name: 'zh-390', lang: 'zh', width: 390, height: 844, mobile: true, gateFont: false, phone: true },
+  { name: 'zh-360', lang: 'zh', width: 360, height: VIEWPORT_H, mobile: true, gateFont: false, phone: true },
+  { name: 'zh-390', lang: 'zh', width: 390, height: VIEWPORT_H, mobile: true, gateFont: false, phone: true },
+  { name: 'zh-430', lang: 'zh', width: 430, height: VIEWPORT_H, mobile: true, gateFont: false, phone: true },
 ];
 
 const readState = `(() => {
@@ -60,6 +63,7 @@ const readState = `(() => {
     .map(({ el }) => el.textContent.trim().slice(0, 40));
   const all = texts.map((el) => el.textContent.trim().replace(/\\s+/g, ' '));
   const aria = svg.getAttribute('aria-label') || '';
+  const foc = document.querySelector('.motion-focus');
   return {
     step: root.getAttribute('data-animation-step'),
     phase: root.getAttribute('data-animation-phase'),
@@ -67,11 +71,13 @@ const readState = `(() => {
     counter: document.querySelector('.counter')?.textContent.trim().replace(/\\s+/g, ' '),
     lang: document.documentElement.dataset.lang,
     minFont: sizes.length ? Math.round(Math.min(...sizes) * 1000) / 1000 : null,
-    overlaps, overflow, aria,
-    texts: all,
+    overlaps, overflow, aria, texts: all,
+    focus: foc ? { x: Number(foc.getAttribute('x')), y: Number(foc.getAttribute('y')), w: Number(foc.getAttribute('width')), h: Number(foc.getAttribute('height')) } : null,
     svg: r(svg),
+    canvas: r(document.querySelector('.viz .canvas')),
     caption: r(document.querySelector('.caption')),
     controls: r(document.querySelector('.controls')),
+    buttons: r(document.querySelector('.controls .buttons')),
     winW: window.innerWidth,
     winH: window.innerHeight,
     docW: Math.round(document.documentElement.scrollWidth),
@@ -87,7 +93,7 @@ const waitFor = async (page, expr, want, timeout = 16000) => {
   while (Date.now() - t0 < timeout) {
     const v = await page.evaluate(expr);
     if (String(v) === String(want)) return true;
-    await sleep(60);
+    await sleep(50);
   }
   return false;
 };
@@ -104,6 +110,12 @@ const openStep = async (page, view, entry) => {
   }
 };
 
+const snap = async (page, name, tag) => {
+  const st = await page.evaluate(readState);
+  writeFileSync(join(out, `${name}-${tag}.png`), await page.screenshot());
+  return st;
+};
+
 const browser = await launch({ width: 1440, height: 900 });
 const keepAlive = setInterval(() => {}, 1000);
 try {
@@ -112,80 +124,87 @@ try {
       const name = `step2-${view.name}-${entry}`;
       const page = await browser.tab({ width: view.width, height: view.height, mobile: view.mobile });
       await openStep(page, view, entry);
-      const ready = await waitFor(page, attrStep, String(STEP_INDEX));
-      if (!ready) failures.push(`${name}: not hydrated to step index ${STEP_INDEX}`);
+      if (!(await waitFor(page, attrStep, String(STEP_INDEX)))) failures.push(`${name}: not hydrated to step index ${STEP_INDEX}`);
 
-      // Early mechanism state: the working line has rewritten but nothing is committed.
-      const earlyGot = await waitFor(page, attrPhase, '1', 16000);
-      if (!earlyGot) failures.push(`${name}: never reached phase 1`);
-      const early = await page.evaluate(readState);
-      writeFileSync(join(out, `${name}-early.png`), await page.screenshot());
-
-      // Final mechanism state: stored line swapped in and the time bar drawn.
-      const finalGot = await waitFor(page, attrPhase, String(FINAL_PHASE), 16000);
-      if (!finalGot) failures.push(`${name}: never reached final phase ${FINAL_PHASE}`);
-      const final = await page.evaluate(readState);
-      writeFileSync(join(out, `${name}-final.png`), await page.screenshot());
+      const st = {};
+      for (const ph of [1, 3, 4, FINAL_PHASE]) {
+        if (!(await waitFor(page, attrPhase, String(ph)))) { failures.push(`${name}: never reached phase ${ph}`); continue; }
+        st[ph] = await snap(page, name, `p${ph}`);
+      }
       await page.close();
 
-      if (early.missing || final.missing) { failures.push(`${name}: viz missing`); continue; }
-      if (Number(early.phase) !== 1) failures.push(`${name}: early phase ${early.phase} != 1`);
-      if (Number(final.phase) !== FINAL_PHASE) failures.push(`${name}: final phase ${final.phase} != ${FINAL_PHASE}`);
-      if (Number(final.finalPhase) !== FINAL_PHASE) failures.push(`${name}: finalPhase ${final.finalPhase} != ${FINAL_PHASE}`);
-      if (Number(early.step) !== STEP_INDEX || Number(final.step) !== STEP_INDEX) failures.push(`${name}: step attr not ${STEP_INDEX}`);
-      if (!final.counter?.startsWith('02 /')) failures.push(`${name}: counter "${final.counter}"`);
-      if (final.lang !== view.lang) failures.push(`${name}: lang ${final.lang}`);
+      if ([1, 3, 4, FINAL_PHASE].some((p) => !st[p] || st[p].missing)) { failures.push(`${name}: viz missing`); continue; }
+      if (Number(st[FINAL_PHASE].step) !== STEP_INDEX) failures.push(`${name}: step attr not ${STEP_INDEX}`);
+      if (Number(st[FINAL_PHASE].finalPhase) !== FINAL_PHASE) failures.push(`${name}: finalPhase ${st[FINAL_PHASE].finalPhase} != ${FINAL_PHASE}`);
+      if (!st[FINAL_PHASE].counter?.startsWith('02 /')) failures.push(`${name}: counter "${st[FINAL_PHASE].counter}"`);
+      if (st[FINAL_PHASE].lang !== view.lang) failures.push(`${name}: lang ${st[FINAL_PHASE].lang}`);
 
       const zh = view.lang === 'zh';
       const storedSpan = '00:21–00:25';
       const storedText = 'the next release is Friday';
       const quiet = zh ? '安静 0.75 秒' : 'quiet 0.75 s';
-      const gaugeTick0 = zh ? '0 秒' : '0 s';
-      const gaugeTickCut = zh ? '8 秒 · 切' : '8 s · cut';
-      const gaugeUnder = zh ? '不到 4 秒' : 'line under 4 s';
-      const gaugeShort = NEGATIVE ? 'bogus-short-pause-rule' : (zh ? '0.3 秒' : '0.3 s');
+      const tick0 = zh ? '0 秒' : '0 s';
+      const tickCut = zh ? '8 秒 · 切' : '8 s · cut';
+      const ruleUnder = zh ? '不到 4 秒' : 'line under 4 s';
+      const ruleShort = NEGATIVE ? 'bogus-short-pause-rule' : (zh ? '0.3 秒' : '0.3 s');
       const emptyAgain = zh ? '（又空了）' : '(empty again)';
-      const emptyListen = zh ? '（空 · 在听）' : '(empty · listening)';
       const ariaWant = zh ? '时间条' : 'time bar';
+      const barTop = view.phone ? 250 : 355;
+      const storedBelowBar = view.phone ? 246 : 358;
 
-      // Early: rewrote into a partial, not yet committed, no time bar.
-      if (!has(early, 'the next')) failures.push(`${name}: early missing partial "the next"`);
-      if (has(early, storedText)) failures.push(`${name}: early already shows the stored text (commit not animated)`);
-      if (has(early, gaugeTickCut) || has(early, gaugeUnder)) failures.push(`${name}: early already shows the time bar`);
-      if (has(early, quiet)) failures.push(`${name}: early already shows the quiet tag`);
+      // Phase 1: rewrite only. No commit, no quiet tag, no time bar.
+      if (!has(st[1], 'the next')) failures.push(`${name}: phase 1 missing partial "the next"`);
+      if (has(st[1], storedSpan)) failures.push(`${name}: phase 1 already shows the stored timestamp`);
+      if (has(st[1], quiet)) failures.push(`${name}: phase 1 already shows the quiet tag`);
+      if (has(st[1], tickCut)) failures.push(`${name}: phase 1 already shows the time bar`);
 
-      // Final: stored line, quiet tag, and all three commit rules drawn.
-      if (!(has(final, storedSpan) && has(final, storedText))) failures.push(`${name}: final missing stored line`);
-      if (!has(final, emptyAgain)) failures.push(`${name}: final missing "(empty again)"`);
-      if (!has(final, quiet)) failures.push(`${name}: final missing quiet tag`);
-      if (!has(final, gaugeTick0)) failures.push(`${name}: final missing time-bar tick 0 s`);
-      if (!has(final, gaugeTickCut)) failures.push(`${name}: final missing 8 s cut tick`);
-      if (!has(final, gaugeUnder)) failures.push(`${name}: final missing "under 4 s" rule`);
-      if (!has(final, gaugeShort)) failures.push(`${name}: final missing 0.3 s rule`);
-      if (!final.aria.includes(ariaWant)) failures.push(`${name}: aria-label does not mention ${ariaWant}`);
-      if (!(has(early, 'the next') && has(final, storedText))) failures.push(`${name}: no mechanism change between states`);
+      // Phase 3: quiet tag appears; STILL no commit and no time bar.
+      if (!has(st[3], quiet)) failures.push(`${name}: phase 3 missing quiet tag`);
+      if (has(st[3], storedSpan)) failures.push(`${name}: phase 3 already committed (stored timestamp present)`);
+      if (has(st[3], tickCut)) failures.push(`${name}: phase 3 already shows the time bar`);
 
-      // Geometry.
-      if (view.gateFont && final.minFont !== null && final.minFont < 10) failures.push(`${name}: final minFont ${final.minFont}`);
-      if (early.overlaps.length) failures.push(`${name}: early overlaps ${JSON.stringify(early.overlaps.slice(0, 3))}`);
-      if (final.overlaps.length) failures.push(`${name}: final overlaps ${JSON.stringify(final.overlaps.slice(0, 3))}`);
-      if (early.overflow.length) failures.push(`${name}: early overflow ${JSON.stringify(early.overflow.slice(0, 3))}`);
-      if (final.overflow.length) failures.push(`${name}: final overflow ${JSON.stringify(final.overflow.slice(0, 3))}`);
-      if (final.docW > final.winW + 1) failures.push(`${name}: horizontal scroll doc ${final.docW} > ${final.winW}`);
+      // Phase 4: commit only. Stored line and "(empty again)" in; time bar STILL absent.
+      if (!(has(st[4], storedSpan) && has(st[4], storedText))) failures.push(`${name}: phase 4 missing stored line`);
+      if (!has(st[4], emptyAgain)) failures.push(`${name}: phase 4 missing "(empty again)"`);
+      if (has(st[4], tickCut) || has(st[4], ruleUnder)) failures.push(`${name}: phase 4 shows the time bar too early (not its own turn)`);
+      if (!st[4].focus || st[4].focus.y + st[4].focus.h > storedBelowBar + 12) failures.push(`${name}: phase 4 focus ${JSON.stringify(st[4].focus)} not on STORED`);
 
-      // Phone vertical context: the gauge and caption should sit in one reading reach.
+      // Phase 5 (last): the time bar gets its own turn and its own focus frame.
+      if (!(has(st[5], storedSpan) && has(st[5], storedText))) failures.push(`${name}: phase 5 lost the stored line`);
+      if (!has(st[5], tick0)) failures.push(`${name}: phase 5 missing time-bar tick 0 s`);
+      if (!has(st[5], tickCut)) failures.push(`${name}: phase 5 missing 8 s cut tick`);
+      if (!has(st[5], ruleUnder)) failures.push(`${name}: phase 5 missing "under 4 s" rule`);
+      if (!has(st[5], ruleShort)) failures.push(`${name}: phase 5 missing the 0.3 s rule`);
+      if (!st[5].aria.includes(ariaWant)) failures.push(`${name}: aria-label does not mention ${ariaWant}`);
+      if (!st[5].focus || st[5].focus.y < barTop) failures.push(`${name}: phase 5 focus ${JSON.stringify(st[5].focus)} not on the time bar`);
+      if (st[4].focus && st[5].focus && st[4].focus.y >= st[5].focus.y) failures.push(`${name}: phase 4 focus did not move off the bar region (${st[4].focus.y} >= ${st[5].focus.y})`);
+
+      // Geometry (all states). Desktop font floor and text bounds.
+      for (const ph of [1, 3, 4, 5]) {
+        if (view.gateFont && st[ph].minFont !== null && st[ph].minFont < 10) failures.push(`${name}@p${ph}: minFont ${st[ph].minFont}`);
+        if (st[ph].overlaps.length) failures.push(`${name}@p${ph}: overlaps ${JSON.stringify(st[ph].overlaps.slice(0, 3))}`);
+        if (st[ph].overflow.length) failures.push(`${name}@p${ph}: overflow ${JSON.stringify(st[ph].overflow.slice(0, 3))}`);
+      }
+
+      // Phone vertical budget: absolute y/bottom for stage, caption, controls (EVAL.md:167).
       if (view.phone) {
-        if (final.svg && final.svg.h > final.winH) failures.push(`${name}: SVG height ${final.svg.h} > viewport ${final.winH}`);
-        if (final.caption && final.controls) {
-          const gap = final.caption.y - final.svg.bottom;
-          if (gap > 120) failures.push(`${name}: caption ${gap}px below SVG`);
-        }
+        const f = st[5];
+        if (f.svg.bottom > VIEWPORT_H) failures.push(`${name}: SVG bottom ${f.svg.bottom} > ${VIEWPORT_H}`);
+        if (f.caption.y > VIEWPORT_H) failures.push(`${name}: caption top ${f.caption.y} > ${VIEWPORT_H}`);
+        if (f.caption.bottom > VIEWPORT_H) failures.push(`${name}: caption bottom ${f.caption.bottom} > ${VIEWPORT_H}`);
+        if (f.caption.y < f.svg.bottom - 2) failures.push(`${name}: caption top ${f.caption.y} above SVG bottom ${f.svg.bottom}`);
+        if (f.controls.y > VIEWPORT_H) failures.push(`${name}: controls top ${f.controls.y} > ${VIEWPORT_H}`);
+        if (f.buttons.bottom > VIEWPORT_H) failures.push(`${name}: prev/next buttons bottom ${f.buttons.bottom} > ${VIEWPORT_H}`);
+        if (f.docW > f.winW + 1) failures.push(`${name}: horizontal scroll doc ${f.docW} > ${f.winW}`);
       }
 
       rows.push({
-        name, earlyPhase: early.phase, finalPhase: final.phase, minFont: final.minFont,
-        earlyHasBar: has(early, gaugeTickCut), finalHasBar: has(final, gaugeTickCut),
-        svg: final.svg, captionTop: final.caption?.y, controlsBottom: final.controls?.bottom, docH: final.docH,
+        name, phases: [1, 3, 4, 5].map((p) => st[p].phase).join('/'),
+        minFont: st[5].minFont,
+        p4hasBar: has(st[4], tickCut), p5hasBar: has(st[5], tickCut),
+        focus4y: st[4].focus?.y, focus5y: st[5].focus?.y,
+        svgBottom: st[5].svg.bottom, captionTop: st[5].caption.y, captionBottom: st[5].caption.bottom,
+        controlsTop: st[5].controls.y, controlsBottom: st[5].controls.bottom, buttonsBottom: st[5].buttons.bottom, docH: st[5].docH,
       });
     }
   }

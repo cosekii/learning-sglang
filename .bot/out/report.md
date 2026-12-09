@@ -12825,3 +12825,24 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **环境**：本树 `node_modules` 原为指向协调 checkout 的符号链接，Vite 缓存不可写；已删除链接并从协调 checkout **只读复制**一份到本树，未向协调 checkout 写文件，`package.json`／lock／`astro.config.mjs` 未改。dev server 4323 起于本轮，收尾 `astro dev stop`；审计自带无界面 Chrome 用完即关。
 - **提交**：`[d] Show all three live-commit rules on Voxt Step 2 (Voxt-135)`，含组件、`numbers.ts`、双语 deep、生成 transcript、审计脚本与 `report.json` 及本报告；推 `origin/tutorials`。
 - **下一步（本线）**：按 direction 20:25 继续 **Voxt-136→141**（同章 Steps 3–6）→ **Voxt-142→143**，一次一个 scoped 单元；不重复返工已推 Voxt-127～135。
+
+## lane d · 2026-12-08 21:35 · Voxt-135 复审返工：R6 时间条独立相位＋手机纵向预算（更正 21:15 段）
+
+- **来源**：协调复审对 `baf881d1` 给出两项 scoped EVAL 失败。① `EVAL.md:16` R6：时间条原与存档入位同处 phase 4，focus 只盖 STORED，「一相一变」不成立；② `EVAL.md:167` 手机纵向预算：360/390/430 的 caption 全在 844 视口之下，430 px 的 SVG 底到 939.7，读者无法在一屏对照 stage／caption／controls。**更正 21:15 段**：那段记的 R6 与手机几何作废，以本节为准；源码规则实现与 deep 不变。
+- **修复①（R6 独立相位）**：`PHASE_COUNTS[1]` 5→6。phase 4 只做「存档行入位＋工作行清空」（focus 仍 STORED）；**phase 5 才画时间条**并给独立 focus：桌面 `{60,366,600,52}`、手机 `{30,256,240,60}`；`motionFrames` 两条各补第 6 帧；ARIA 明确时间条是最后一相。审计改为读 **phase 1／3／4／5**，断言 phase 4 仍无时间条、phase 5 才出现，phase 5 focus 落在时间条、phase 4 focus 在 STORED 且两帧不同——不能再只查 phase 1 与最后一相。
+- **修复②（手机压缩）**：Step 2 手机 viewBox `H` 590→**375**，工作行 110→58、存档 110→70、刻度与两行规则上移，重启脚注收成一行（10 min 或 30 s 安静后重启），保留源脚注。手机绝对几何（终相，视口 844，direct／previous 同值）：
+
+  | 视口 | SVG 底 | caption 顶／底 | controls 顶 | prev/next 按钮底 |
+  |---|---|---|---|---|
+  | 360 | 607 | 620／742 | 614 | 788 |
+  | 390 | 645 | 658／779 | 651 | 826 |
+  | 430 | 658 | 671／793 | 665 | 839 |
+
+  stage、整段 caption、可点按钮全部 ≤844；controls 容器底 818／856／869 仍在按钮下一行（进度条／计数器），未压字号。审计新增 `svg.bottom ≤ 844`、`caption.bottom ≤ 844`、`controls.top ≤ 844`、`buttons.bottom ≤ 844`、`docW ≤ 视口`。
+- **两态审计（`.bot/out/voxt135-audit.mjs` → `.bot/out/voxt135-audit/report.json`）**：5 views＝**en/zh desktop + zh 360/390/430** × direct／previous ＝ **10 runs**，每 run 采 phase 1／3／4／5 四态。`failures=[]`；桌面最小可见 SVG 字号 **13.21 CSS px**，手机 360 **11.298**／390 **12.348**／430 **13.748**。截图 `step2-<view>-<entry>-p{1,3,4,5}.png`（如 `step2-zh-390-direct-p5.png`）；旧的 `-early/-final` 截图已删。
+- **负控**：`NEGATIVE=1` 仍把 0.3 s 规则期望改成 `bogus-short-pause-rule`，实跑 **11 failures、EXIT=1**。
+- **硬门重跑（dev 4323）**：`npm run build` **122 页**；`BOOK=voxt ONLY=13` transcript **6 steps** 无 flag；`ONLY=13` mobile 三宽 `no layout breaks`；`ONLY=13 STEP=2 LANG=zh` mobile 三宽过；`STEP=2` readability **0 mechanical**；`deep-check 13` **ok**；`ONLY=13` zh-check `ok`／`all clear`；`git diff --check` 通过。生成器写脏的 `transcript/README.md` 已还原。
+- **边界**：本模型无图像输入，只报 DOM／几何／transcript；**R6 观感、§2 #4／#5 与真实儿童冷读仍 unrun**，交协调复审与主人确认。
+- **finding 计数**：仍修 **1（Voxt-135）**；关闭／新增 **0／0**（交复审）。
+- **提交**：`[d] Give Voxt Step 2's time bar its own phase and fit it on phones (Voxt-135)`，含组件、审计脚本、`report.json` 与本节；推 `origin/tutorials`。
+- **下一步（本线）**：待协调复审这一段；无新 finding 再按 direction 接 **Voxt-136→141→142→143**。
