@@ -12637,3 +12637,10 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **环境**：本树 `node_modules` 原为指向协调 checkout 的符号链接，已删除链接并以 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变，未向协调 checkout 写文件。
 - **提交**：`[d] Describe a successful check as writing or clearing (Voxt-130)`，只含 `src/components/voxt/UpdateChecks.svelte`、`transcript/voxt/update-checks.md` 与本报告；推 `origin/tutorials`。
 - **下一步（本线）**：按 direction 继续 **Voxt-131（meeting-speaker-labels Step 3：一秒 overlap 几何与时间尺不符）**，一次一个 scoped 单元；避开已推未审的 Voxt-127～129 后续。
+
+## lane d · 2026-12-08 16:22 · Voxt-130 补记：SVG accessible name 同步
+
+- 上一提交后复核同一缺陷的另一个面：`ariaLabels[5]`（`role="img"` 的 `aria-label`）也写 `Three paths erase it: a successful check, …`，与新的 caption／图冲突，违反 EVAL「SVG accessible name 必须跟随当前 step」。
+- 英中 aria 改为「一次成功的检查会写下新版本或清掉它；重启时 `keepReleaseCard` 清过时存档、关掉版本对得上的旧卡也会清」；可见 caption 与图上文字不变。
+- 实况探针（1440×900，`?step=6`）：`data-animation-step=5`，aria 与 caption 都写 `A successful check writes the newer version or clears it`；`npm run build` **121 页**；`BOOK=voxt ONLY=43 transcript` 6 steps 无 flag（transcript 未变）；`git diff --check` 通过。dev server 与 headless Chrome 已停／已清。
+- **提交**：`[d] Align the update-check aria with the caption (Voxt-130)`，只含组件与本报告；推 `origin/tutorials`。
