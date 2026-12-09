@@ -149,6 +149,20 @@ export const RESOLVER_CONFLICT_DOTTED_PATCH = {
   layer: MODEL_PATH_CLI_LAYER, specificity: 'EXPLICIT', specificityRank: RESOLVER_EXPLICIT_SPECIFICITY, depth: 1,
 } as const;
 export const RESOLVER_CONFLICT_FLAG_PATCH = { ...RESOLVER_CONFLICT_DOTTED_PATCH, value: '/models/b', source: 'CLI_FLAG' } as const;
+export const RESOLVER_NESTED_ENV_PATCH = {
+  path: 'stages.preprocessing.env.OMP_NUM_THREADS', pathLines: ['env.OMP_NUM_THREADS'], value: '8', source: 'YAML_FILE',
+  layer: MODEL_PATH_YAML_LAYER, specificity: 'EXPLICIT', specificityRank: RESOLVER_EXPLICIT_SPECIFICITY, depth: 4,
+} as const;
+export const RESOLVER_CONTAINER_ENV_PATCH = {
+  ...RESOLVER_NESTED_ENV_PATCH,
+  path: 'stages.preprocessing.env', pathLines: ['env'], value: '{ EXTRA_FLAG: 1 }', depth: 3,
+} as const;
+export const RESOLVER_PATH_DEPTH_APPLICATION = [RESOLVER_NESTED_ENV_PATCH, RESOLVER_CONTAINER_ENV_PATCH]
+  .sort((a, b) => a.layer - b.layer || a.specificityRank - b.specificityRank || a.depth - b.depth)
+  .map((patch) => patch.path);
+if (RESOLVER_PATH_DEPTH_APPLICATION.join(' → ') !== 'stages.preprocessing.env → stages.preprocessing.env.OMP_NUM_THREADS') {
+  throw new Error('The container env patch must apply before its nested OMP_NUM_THREADS patch');
+}
 if (RESOLVER_DOTTED_WINNER !== 0.6 || RESOLVER_DOTTED_APPLICATION[0].value !== 0.3) {
   throw new Error('The explicit dotted patch must apply after the broadcast patch');
 }
