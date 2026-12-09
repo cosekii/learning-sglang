@@ -79,3 +79,61 @@ All timestamps in this example are constructed. No server, progress bar or `/ser
 ### Next
 
 The 2.000-second window is fixed. The next step follows the native response events to build the gaps between output tokens.
+
+## Step 3 · Split native event gaps into ITL samples
+
+> **In one line:** After the first text, native SGLang divides each gap with new tokens among those tokens, producing 20 ITL samples with a 45 ms mean.
+
+### On the stage
+
+- Request A selects `stream: true` on SGLang's own `/generate` path, called native here. Text arrives in pieces rather than one whole response. `completion_tokens` is the server's cumulative output count, not the number carried by that one event.
+- The empty event at 80 ms is skipped. The first text, `a1`, arrives at 120 ms and ends the TTFT wait: `120 − 20 = 100 ms`. It does not create an ITL sample.
+- Three blue event cards show later cumulative text at 180, 260 and 320 ms. Each card derives the new-token count and divides the gap since the previous text event.
+- The right card collects one ITL entry per new token: three 20 ms entries, two 40 ms entries and two 30 ms entries. A has 7 samples totaling 200 ms.
+- `[DONE]` means the stream has finished. It arrives at 340 ms, 20 ms after the last text. It adds no ITL sample, but A's E2E latency is `340 − 20 = 320 ms`.
+- The bottom card is a static report result from `calculate_metrics` after 2,000 ms, not a consequence of A's `[DONE]`. It keeps each response's sample count and sum visible. The four lists contain 20 samples totaling 900 ms, so their mean is 45 ms.
+
+### Formula
+
+For a later text event $j$, let $k$ count the new tokens inside that event:
+
+$$n_j=c_j-c_{j-1}>0,\qquad g_j=t_j-t_{j-1},\qquad I_{j,k}=\frac{g_j}{n_j}\quad(k=1,\ldots,n_j)$$
+
+$$\overline{I}=\frac{\sum_{r\in\{A,B,C,D\}}\sum_{x\in I_r}x}{\sum_{r\in\{A,B,C,D\}}|I_r|}$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $c_j$ | `completion_tokens` reported with event $j$ | Native response event |
+| $t_j$ | Client clock reading when event $j$ arrives | Constructed event timestamp |
+| $n_j$ | New tokens in event $j$ | Current count minus the preceding text event's count |
+| $g_j$ | Time since the preceding text event | Current timestamp minus the preceding text timestamp |
+| $I_{j,k}$ | ITL assigned to new token $k$ in event $j$ | $g_j/n_j$ |
+| $I_r$ | The ITL list for successful response $r$ | `RequestFuncOutput.itl` |
+| $x$ | One sample in that list | This step |
+| $\overline{I}$ | Mean across all four ITL lists | `calculate_metrics` |
+
+### The numbers on the stage
+
+| Text event | Output count | New tokens | Gap | ITL entries added |
+|---|---:|---:|---:|---|
+| 180 ms, `a1…a4` | $1\to4$ | $3$ | $180-120=60$ ms | $[60/3,60/3,60/3]=[20,20,20]$ ms |
+| 260 ms, `a1…a6` | $4\to6$ | $2$ | $260-180=80$ ms | $[80/2,80/2]=[40,40]$ ms |
+| 320 ms, `a1…a8` | $6\to8$ | $2$ | $320-260=60$ ms | $[60/2,60/2]=[30,30]$ ms |
+
+- A: $20\times3+40\times2+30\times2=200$ ms across $3+2+2=7$ samples.
+- All four responses: $200+300+200+200=900$ ms across $7+2+7+4=20$ samples.
+- Mean ITL: $\overline{I}=900/20=45$ ms.
+- **Derived · not drawn.** A's ITL samples span $320-120=200$ ms. First text to done spans $340-120=220$ ms; the last $220-200=20$ ms belongs to E2E, not to another ITL entry.
+- The done event gives A a separate E2E value: $340-20=320$ ms.
+
+### Implementation boundary
+
+Pinned `serving.py:702-705` makes streaming a request option; this fixture selects `stream: true`. The event loop at `739-795` skips empty text, treats the first text as the TTFT endpoint and handles later text events. Lines `787-792` compute `num_new_tokens`, skip an event when that count is zero, divide `chunk_gap` by a positive count and append the adjusted value once per new token.
+
+The `[DONE]` branch at `751-753` appends no sample. The final chunk still supplies `latency` at `751,799`, which is why the done event can change E2E without changing ITL. `calculate_metrics` concatenates successful responses' ITL lists at `1162-1189` and takes their mean at `1295`.
+
+All events and times are constructed. No server or tokenizer ran. The fixture has four successful responses and 20 ITL samples; it does not exercise an empty list or an all-failed run.
+
+### Next
+
+The four ITL lists are fixed. The next step uses each response's completion time and output count to calculate TPOT.

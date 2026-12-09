@@ -1,3 +1,19 @@
+## 2026-12-08 20:41 PST · lane k2 · ML Systems Ch.40 Step 3：原生事件拆成 ITL 样本
+
+- **范围与选单**：开始 HEAD＝`44617d35`，工作树干净。按 direction 继续 Ch.40，只新增 Step 3 和 Step 2→3 接缝，不返工 Steps 1–2，不碰其他书或 `.bot/memory/`。本轮修复既有 review finding **0**，新增／关闭 finding **0／0**；Ch.40 保持 `ready:false`。下一步用完成时刻和输出数计算 TPOT。
+- **机制与来源**：A 的空文本被跳过，首段文本结束 100 ms 的 TTFT 等待。后续事件的 60／80／60 ms 分别平分给 3／2／2 个新增 token，A 得到 `[20,20,20,40,40,30,30]`，共 7 段、200 ms。`[DONE]` 表示流结束，不增加 ITL，但给 E2E 增加最后文本后的 20 ms。四个列表共 20 段、900 ms，平均 45 ms；这张汇总卡固定标为 2,000 ms 后的报告结果，不与 A 的 `[DONE]` 同相触发。来源固定 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `serving.py:702-705,739-799,1135-1190,1295`。所有事件由 `numbers.ts` 构造，未运行服务器或 tokenizer。
+- **图、动画与手机**：五相依次揭示首段边界、三组事件到样本的换算和 `[DONE]` 的 E2E 结果。双语都写明 `stream: true`，`[DONE] = stream finished／流结束`；手机保留相同事件、算式、样本数、总和与 2,000 ms 报告锚点。R1：「几个新 token 一起来，SGLang 把这段等待平分给它们；首 token 等待和最后 20 ms 不进入 ITL。」scoped M/S/F/X＝**3/0/0/0**。
+- **独立复审**：`pstack-reviewer` 因配置的模型不存在而未运行。general fallback 首轮 **NO-GO：9/12、20/24、3 内容洞、1 显示洞**，指出汇总平均值误与 A 的 `[DONE]` 同相、streaming 和 `[DONE]` 未解释、手机 E2E 缺端点、220 ms 未标图外推导及临时 ready 状态。逐项修正并加严审计后，同一 reviewer 终审 **GO：12/12、24/24、0 内容洞、0 最终显示洞、must-fix 0**。这是作者侧材料，不是协调 verdict。
+- **最终硬门**：`ready:false` 下 `npm run build` **122 页**通过。为让 `ONLY` 脚本选择本章，检查时临时置为 true，随后恢复 false。Ch.40 transcript 连续两次 SHA-256 均为 `e5faf266cfa65bb82ba65623b5178713f265734024185cf53e159885fea83c30`，**3 步、0 flags**；Step 3 readability **0 机械问题**；deep-check **ok（3 steps）**；zh-check **all clear**；英文整章和中文 Step 3 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。默认 4321 的一次旧内容采集不计入证据，申报结果均显式使用本轮 **4902** server。生成器造成的 `transcript/README.md` 无关 churn 已精确还原。
+- **逐相与 drawer 证据**：`BASE=http://localhost:4902/learning-sglang/ml-sys/ch/40-benchmark-report/ TAG=all node scripts/ml40-audit.mjs` 得到 **18 stage entries、78 stage states、24 deep entries、failures=[]**。覆盖三步的英中桌面、中文 390 px、direct／前步入口，以及英中四宽 drawer。审计核对事件顺序、静态汇总卡的 2,000 ms 锚点、TTFT／E2E 边界、ARIA、文字出界／重叠、颜色变量、caption、drawer 焦点与容纳。最低可见 SVG **10.80625 CSS px**；中文 390 px 控件底边最大 **842.625 px**，低于 844 px viewport。
+- **图像与环境边界**：代表图 `.bot/out/ml40-audit/s3-en-1440-direct-p4.png` 与 `.bot/out/ml40-audit/s3-zh-390-direct-p4.png` 已生成；当前模型和 fallback reviewer 均不能读取 PNG，未目检，不声称人类视觉或真实儿童冷读通过。未运行真实 SGLang、服务器 benchmark、模型、GPU、CI、全站回归或辅助技术。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4902** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4902`，打开 `http://localhost:4902/learning-sglang/ml-sys/ch/40-benchmark-report/?step=3`。
+
+**本轮总结（≤5 行）**：lane k2 给 ML Systems Ch.40 新增 Step 3，把原生事件间隔平分给新增 token，得到 20 段 ITL、平均 45 ms，并分开首 token 等待和 `[DONE]` 的 20 ms 尾部。
+fallback reviewer 修后 GO：12/12、24/24、0 内容洞、0 最终显示洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 18 entries、78 stage states＋24 deep states 零失败。代表图未目检；Ch.40 保持 `ready:false`。
+
+---
+
 ## 2026-12-08 19:41 PST · lane k2 · ML Systems Ch.40 Step 2：客户端收尾计入报告时长
 
 - **范围与选单**：开始 HEAD＝`3af2a208`，工作树干净。按 direction 继续 Ch.40，只新增 Step 2 和 Step 1→2 接缝，不返工已推 Step 1 的机制，不碰 Ch.38／39、其他书或 `.bot/memory/`。本轮修复既有 review finding **0**，新增／关闭 finding **0／0**；Ch.40 保持 `ready:false`。下一步跟随原生响应事件生成 ITL 样本。

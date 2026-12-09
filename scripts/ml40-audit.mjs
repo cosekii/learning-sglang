@@ -154,6 +154,18 @@ async function stageEntry(step, lang, width, height, entry) {
           if (state.phase === 2 && serverInfo?.state !== 'waiting') fail(scope, 'server info completed before the final phase');
           if (state.phase === 3 && (clock?.state !== 'stopped' || serverInfo?.state !== 'complete' || !mechanism('data-report-duration', 'stopped'))) fail(scope, 'report clock did not stop after server info');
         }
+        if (step === 3) {
+          const samples = state.mechanism.filter((m) => m.kind === 'data-itl-sample');
+          const done = state.mechanism.find((m) => m.kind === 'data-response-record' && m.state !== 'waiting');
+          const mean = state.mechanism.find((m) => m.kind === 'data-rate');
+          if (state.phase === 0 && samples.some((m) => m.state === 'visible')) fail(scope, 'negative control: ITL samples visible before a later text event');
+          for (let i = 0; i < 3; i++) {
+            const sample = samples.find((m) => m.text.includes(`${[180, 260, 320][i]} ms`));
+            if (state.phase === i + 1 && sample?.state !== 'visible') fail(scope, `ITL group ${i} did not appear with its text event`);
+          }
+          if (mean?.state !== 'after-clock' || !mean?.text.includes('2,000')) fail(scope, 'pooled report result is not anchored after the 2,000 ms clock');
+          if (state.phase === 4 && done?.state !== 'complete') fail(scope, '[DONE] did not preserve E2E while closing the ITL list');
+        }
         if (seen.size === 1 || state.phase === state.finalPhase) {
           writeFileSync(`${OUT_DIR}${scope}-p${state.phase}.png`, await page.screenshot());
         }
@@ -178,6 +190,16 @@ async function stageEntry(step, lang, width, height, entry) {
       }
       if (!last.mechanism.some((m) => m.kind === 'data-report-duration' && m.state === 'stopped')) fail(scope, 'final 2.000 s duration missing');
       if (!last.mechanism.some((m) => m.kind === 'data-calculation' && (m.state === 'after-clock' || m.text.includes('outside this clock') || m.text.includes('不进入这段计时')))) fail(scope, 'calculator is not outside the stopped clock');
+    }
+    if (step === 3 && last) {
+      for (const value of ['180', '260', '320', '60', '80', '20', '40', '30', '900', '45', '[DONE]', '320 ms']) {
+        if (!last.visibleText.includes(value)) fail(scope, `missing final ITL value ${value}`);
+      }
+      if (!last.visibleText.includes('stream: true')) fail(scope, 'streaming protocol missing');
+      if (!last.visibleText.includes('stream finished') && !last.visibleText.includes('流结束')) fail(scope, '[DONE] plain-language meaning missing');
+      const visibleSamples = last.mechanism.filter((m) => m.kind === 'data-itl-sample' && m.state === 'visible');
+      if (visibleSamples.length !== 3) fail(scope, `expected 3 visible ITL event groups, got ${visibleSamples.length}`);
+      if (!last.mechanism.some((m) => m.kind === 'data-rate' && m.state === 'after-clock' && m.text.includes('45') && m.text.includes('2,000'))) fail(scope, 'final 45 ms report mean or its 2,000 ms anchor missing');
     }
     stageEntries.push({ scope, step, lang, width, height, entry, changed, states });
   } catch (error) {

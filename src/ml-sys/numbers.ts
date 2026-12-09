@@ -1915,6 +1915,7 @@ const reduceBenchNativeFixture = (fixture: BenchNativeFixture, inputLen: number)
   let doneMs: number | null = null;
   let generatedText = '';
   const itlMs: number[] = [];
+  const itlGroups: { atMs: number; previousTextMs: number; text: string; completionTokens: number; newTokens: number; gapMs: number; samples: number[] }[] = [];
   for (const event of fixture.events) {
     if (event.done) {
       doneMs = event.atMs;
@@ -1929,8 +1930,11 @@ const reduceBenchNativeFixture = (fixture: BenchNativeFixture, inputLen: number)
     } else {
       const newTokens = completionTokens - outputLen;
       if (newTokens > 0 && lastTextMs !== null) {
-        const adjustedGap = (event.atMs - lastTextMs) / newTokens;
-        itlMs.push(...Array(newTokens).fill(adjustedGap));
+        const gapMs = event.atMs - lastTextMs;
+        const adjustedGap = gapMs / newTokens;
+        const samples = Array(newTokens).fill(adjustedGap);
+        itlMs.push(...samples);
+        itlGroups.push({ atMs: event.atMs, previousTextMs: lastTextMs, text: event.text, completionTokens, newTokens, gapMs, samples });
       }
     }
     outputLen = completionTokens;
@@ -1950,6 +1954,7 @@ const reduceBenchNativeFixture = (fixture: BenchNativeFixture, inputLen: number)
     ttftMs,
     latencyMs,
     itlMs,
+    itlGroups,
     tpotMs: outputLen > 1 ? (latencyMs - ttftMs) / (outputLen - 1) : null,
     generatedText,
     events: fixture.events,
