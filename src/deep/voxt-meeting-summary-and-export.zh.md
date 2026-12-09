@@ -141,11 +141,11 @@ $$
 
 ### 舞台上
 
-- 一场短的示范会议（构造例）：六个窗、每窗一行。每一行代表一个最多 6,000 字的完整窗；数法在完整窗上一样。
+- **预先切好的示范**（构造例）：六个窗，每个窗就是台上的一行。它只演排名和合并；`SummaryWindows` 把原稿切成 6,000 字一块的过程（`summary.go:15-17`）这里不跑。
 - **问题** `who will send the file?` 拆成两个字母以上的词：who · will · send · the · file。
-- 每个窗的得分是这些词在里面出现的次数：w1 `0`、w2 `2`、w3 `4`、w4 `1`、w5 `4`、w6 `3`。
-- w3 和 w5 都是 `4`；靠前的窗胜出，所以 w3 排第一。前三名是 w3、w5、w6。
-- **前三名**合并到 6,000 字以内；这三行合起来 90 字，全部装得下。
+- 得分**一个窗一个窗出现**：w1 `0`，接着 w2 `2`、w3 `4`、w4 `1`、w5 `4`、w6 `3`。
+- 然后靠前的窗**一个接一个亮起**：w3 是 `4`；w5 也是 `4`，但靠前的 w3 胜出；w6 是 `3`，前三名是 w3 · w5 · w6。
+- **预算**按顺序合并：w3 是 35 字，加 2 和 w5 的 26 得 63，再加 2 和 w6 的 25 得 90，即 `35 + 26 + 25 + 2 + 2 = 90`，没超过 6,000。
 - **请求带着**问题、历史问答、总结和 w3 · w5 · w6；终稿比总结更算数，答案「Speaker 1，周五发」从 w3 读出。
 - 问整场的问题（overall、总结……）不打分，直接取第一窗加最后一窗；终稿没提答案时模型直说没提。
 
@@ -173,22 +173,26 @@ $$
 
 <div style="overflow-x:auto">
 
-| 窗 | 行（代表） | 含哪些词 | 得分 |
-|---|---|---|---|
-| w1 | calm opening, no questions | — | 0 |
-| w2 | Priya will review the budget | will、the | 2 |
-| w3 | Speaker 1 will send the file Friday | will、send、the、file | 4 |
-| w4 | the budget goes out today | the | 1 |
-| w5 | the file: will you send it | will、send、the、file | 4 |
-| w6 | send the plan to the team | send、the ×2 | 3 |
-| 前三 | w3、w5、w6 | w3 排在 w5 前：4 = 4，靠前胜 | 4、4、3 |
-| 合并预算 | w3 + w5 + w6 = 35 + 26 + 25 + 2 + 2 | ≤ 6,000 | 90 |
+| 窗 | 行（整个窗） | 长度 | 含哪些词 | 得分 |
+|---|---|---|---|---|
+| w1 | calm opening, no questions | 26 | — | 0 |
+| w2 | Priya will review the budget | 28 | will、the | 2 |
+| w3 | Speaker 1 will send the file Friday | 35 | will、send、the、file | 4 |
+| w4 | the budget goes out today | 25 | the | 1 |
+| w5 | the file: will you send it | 26 | will、send、the、file | 4 |
+| w6 | send the plan to the team | 25 | send、the ×2 | 3 |
+| 前三 | w3、w5、w6 | — | w3 排在 w5 前：4 = 4，靠前胜 | 4、4、3 |
+| 合并顺序 | w3 35 →（+2 + 26）63 →（+2 + 25）90 | — | 35 + 26 + 25 + 2 + 2 | 90 ≤ 6,000 |
 
 </div>
 
 ### 代码里的挑选
 
-`RelevantFollowUpContext` 先把终稿切成 6,000 字一个窗（`followup.go:85`）。三个以内且合计不超 6,000 字，就整段带上（`followup.go:90-92`）。否则把问题拆成词——两个字母以上的每个词，外加中文二元组（`followup.go:178-208`）；问整场的问题（overall、entire、总结……）改取第一窗加最后一窗（`followup.go:94-97`、`210-226`）。每个窗对每个词做 `strings.Count`（小写文本里的出现次数）再相加（`followup.go:98-106`）；因为是子串计数，"the" 也会算进 "then" 里面，示范行避开了这种情况。窗按分数从高到低排序，同分靠前的窗在前（`followup.go:107-120`）；取前三名（`followup.go:121-128`）。终稿为空时返回空；问题里没有可用的词时，和问整场一样取第一窗加最后一窗（`followup.go:86-97`）。`joinFollowUpSelectedWindows` 用同样的顺序再排一次，边加边保证合并文本不超过 6,000 字，最后一个装不下才截断（`followup.go:132-176`）；真实整场里每个窗都是满 6,000 字，所以最好的一个窗就占满预算，第二个没有位置。完整三小时的会议是 ⌈100,000 / 6,000⌉ = 17 个窗。提示写明终稿是第一来源、总结和问答记录只是压缩过的语境，并要求终稿没有答案时直说（`followup.go:22-38`）；问题和答案追加存到会议的问答记录里（`manager_followup.go:38-63`）。
+`RelevantFollowUpContext` 先拿到终稿，用 `SummaryWindows` 切成 6,000 字一个窗（`followup.go:85`）；三个以内且合计不超 6,000 字就整段带上（`followup.go:90-92`）。否则把问题拆成词——两个字母以上的每个词，外加中文二元组（`followup.go:178-208`）；问整场的问题（overall、entire、总结……）改取第一窗加最后一窗（`followup.go:94-97`、`210-226`）。每个窗对每个词做 `strings.Count`（小写文本里的出现次数）再相加（`followup.go:98-106`）；因为是子串计数，"the" 也会算进 "then" 里面，示范行避开了这种情况。窗按分数从高到低排序，同分靠前的窗在前（`followup.go:107-120`）；取前三名（`followup.go:121-128`）。终稿为空时返回空；问题里没有可用的词时，和问整场一样取第一窗加最后一窗（`followup.go:86-97`）。`joinFollowUpSelectedWindows` 用同样的顺序再排一次，边加边保证合并文本不超过 6,000 字（`followup.go:132-176`）。
+
+**图外推导 · 没画（超预算那条路）：** 如果示范中间那个窗是满 6,000 字，而不是 w5 的 26 字，合并会先放 w3（35 字），接着发现 35 + 2 + 6,000 > 6,000，于是把这个 6,000 字窗的前 `6,000 − 35 − 2 = 5,963` 字接上然后停下，w6 没有位置。舞台上的示范不会超预算，所以只演装得下的那条路。
+
+提示写明终稿是第一来源、总结和问答记录只是压缩过的语境，并要求终稿没有答案时直说（`followup.go:22-38`）；问题和答案追加存到会议的问答记录里（`manager_followup.go:38-63`）。这里引的 `followup.go` 行号在本章 pin `a6e2fc6d…` 和当前 `b8494adbe5` 完全相同；两版都取来比对过，代码一致。
 
 ### 接下来
 

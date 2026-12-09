@@ -63,8 +63,8 @@
     en: `The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and ${recordRunes} runes fit one 12,000-rune window. The answer appears as a JSON object with a title, a body and one to-do, stored on the meeting row, and the summary is written in your main language. A second panel shows the same call at full length: 100,000 runes become 9 windows, each short answer cut to 4,000 runes, then 3, then 1.`,
     zh: `画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——${recordRunes} 字装进一个 12,000 字的窗。答案以一个 JSON 对象出现：标题、正文和一条待办，存到会议行上，总结用你的主要语言写。第二个面板展示同一场会议的完整长度：100,000 字切成 9 个窗、每段小总结裁到 4,000 字，再合成 3 段、最后 1 段。`,
   }, {
-    en: 'The picture builds in order: a short constructed meeting as six windows, one line each. The question who will send the file splits into the words who, will, send, the and file. Each window is scored by how often those words appear: 0, 2, 4, 1, 4, 3. Windows 3 and 5 tie at 4; the earlier window 3 wins, so the top three are windows 3, 5 and 6. They are joined under 6,000 runes, the request carries the question, earlier Q&A, the summary and those three windows, the transcript outranks the summary, and the answer Speaker 1 on Friday is read from window 3. A last line says a whole-meeting question takes the first and last window, and each row stands in for a full window.',
-    zh: '画面按顺序形成：一场短的构造会议，六个窗、每窗一行。问题 who will send the file 拆成 who、will、send、the、file 这几个词。每个窗按这些词出现几次打分：0、2、4、1、4、3。第 3 窗和第 5 窗都是 4，靠前的第 3 窗胜出，所以前三名是第 3、5、6 窗。它们合并到 6,000 字以内，请求带着问题、历史问答、总结和这三个窗，终稿比总结更算数，答案 Speaker 1 周五发从第 3 窗读出。最后一行说问整场的问题取第一窗加最后一窗，每个窗的一行代表一个完整窗。',
+    en: 'The picture builds one window at a time: a pre-windowed fixture of six windows, one line each. The question who will send the file splits into the words who, will, send, the and file. The score appears one window at a time: window 1 is 0, then window 2 is 2, window 3 is 4, window 4 is 1, window 5 is 4, window 6 is 3. Then the top windows fill one at a time: window 3 at 4, then window 5 ties at 4 but the earlier window 3 wins, then window 6 at 3 gives the top three windows 3, 5 and 6. Their lines join in order: 35, then plus 2 and 26 gives 63, then plus 2 and 25 gives 90, so 35 + 26 + 25 + 2 + 2 = 90, under the 6,000-rune cap. The request carries the question, earlier Q&A, the summary and those windows, the transcript outranks the summary, and the answer Speaker 1 on Friday is read from window 3. A last line says a whole-meeting question takes the first and last window. The fixture is pre-windowed: cutting a raw transcript into windows is not shown.',
+    zh: '画面一次长一个窗：预先切好的六个窗，每窗一行。问题 who will send the file 拆成 who、will、send、the、file 这几个词。得分一个窗一个窗出现：第 1 窗 0，接着第 2 窗 2、第 3 窗 4、第 4 窗 1、第 5 窗 4、第 6 窗 3。然后靠前的窗一个接一个亮起：第 3 窗是 4，接着第 5 窗也是 4 但靠前的第 3 窗胜出，第 6 窗是 3，前三名是第 3、5、6 窗。它们的行按顺序合并：35，加 2 和 26 得 63，再加 2 和 25 得 90，即 35 + 26 + 25 + 2 + 2 = 90，在 6,000 字上限内。请求带着问题、历史问答、总结和这些窗，终稿比总结更算数，答案 Speaker 1 周五发从第 3 窗读出。最后一行说问整场的问题取第一窗加最后一窗。这是预先切好的示范，不画把原始终稿切成窗的过程。',
   }, {
     en: 'The picture builds in order: the five stored lines with a Copy and a Save button. Copy fills the clipboard with plain lines, time, name, text. Save writes Thursday plan dot txt through a file dialog. The Markdown variant appears with a title line and bold times. A last line gives the label rules and where a translated line rides.',
     zh: '画面按顺序形成：五行存稿和复制、导出两个按钮。复制把纯文本行放进剪贴板：时间、名字、文字。导出经文件对话框写出 Thursday plan.txt。Markdown 版出现：一行标题加粗体时间。最后一行给出标签规则和译文挂在哪里。',
@@ -87,11 +87,11 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [760, 780, 820, 780, 740, 700] : [560, 560, 560, 560, 560, 530])[step]);
-  const LP_PHONE = [716, 736, 776, 736, 696, 656];
+  const H = $derived((phone ? [760, 780, 820, 820, 740, 700] : [560, 560, 560, 560, 560, 530])[step]);
+  const LP_PHONE = [716, 736, 776, 760, 696, 656];
 
-  const PHASE_COUNTS = [6, 5, 5, 5, 5, 5];
-  const PHASE_MS = 900;
+  const PHASE_COUNTS = [6, 5, 5, 12, 5, 5];
+  const PHASE_MS = [900, 900, 900, 600, 900, 900];
   const REST_MS = 2200;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -100,11 +100,12 @@
     const s = step;
     phase = 0;
     const count = PHASE_COUNTS[s];
+    const msPer = PHASE_MS[s];
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
       phase = 0;
-      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
-      const ms = count * PHASE_MS + REST_MS;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * msPer));
+      const ms = count * msPer + REST_MS;
       timers.push(setTimeout(run, ms));
       nextLap(ms);
     };
@@ -115,14 +116,14 @@
     [{ x: 15, y: 64, w: 270, h: 190 }, { x: 15, y: 270, w: 270, h: 76 }, { x: 15, y: 362, w: 270, h: 76 }, { x: 15, y: 454, w: 270, h: 76 }, { x: 15, y: 546, w: 270, h: 60 }, { x: 15, y: 622, w: 270, h: 80 }],
     [{ x: 15, y: 64, w: 270, h: 180 }, { x: 15, y: 260, w: 270, h: 96 }, { x: 15, y: 372, w: 270, h: 100 }, { x: 15, y: 488, w: 270, h: 140 }, { x: 15, y: 644, w: 270, h: 76 }],
     [{ x: 15, y: 64, w: 270, h: 216 }, { x: 15, y: 282, w: 270, h: 52 }, { x: 15, y: 346, w: 270, h: 170 }, { x: 15, y: 528, w: 270, h: 160 }, { x: 15, y: 700, w: 270, h: 44 }],
-    [{ x: 15, y: 76, w: 270, h: 302 }, { x: 15, y: 386, w: 270, h: 92 }, { x: 15, y: 76, w: 270, h: 302 }, { x: 15, y: 486, w: 270, h: 44 }, { x: 15, y: 534, w: 270, h: 176 }],
+    step4FramesPhone,
     [{ x: 15, y: 64, w: 270, h: 180 }, { x: 15, y: 260, w: 270, h: 160 }, { x: 15, y: 436, w: 270, h: 70 }, { x: 15, y: 522, w: 270, h: 110 }, { x: 15, y: 648, w: 270, h: 60 }],
     [{ x: 15, y: 64, w: 270, h: 120 }, { x: 15, y: 200, w: 270, h: 100 }, { x: 15, y: 316, w: 270, h: 100 }, { x: 15, y: 432, w: 270, h: 100 }, { x: 15, y: 556, w: 270, h: 80 }],
   ] : [
     [{ x: 20, y: 70, w: 680, h: 176 }, { x: 20, y: 266, w: 320, h: 76 }, { x: 380, y: 266, w: 320, h: 76 }, { x: 20, y: 362, w: 680, h: 66 }, { x: 20, y: 448, w: 680, h: 50 }, { x: 20, y: 496, w: 680, h: 38 }],
     [{ x: 20, y: 70, w: 680, h: 150 }, { x: 20, y: 236, w: 680, h: 76 }, { x: 20, y: 328, w: 680, h: 72 }, { x: 20, y: 416, w: 680, h: 100 }, { x: 20, y: 416, w: 680, h: 118 }],
     [{ x: 20, y: 70, w: 680, h: 146 }, { x: 160, y: 222, w: 400, h: 30 }, { x: 20, y: 254, w: 680, h: 110 }, { x: 20, y: 378, w: 680, h: 110 }, { x: 20, y: 378, w: 680, h: 146 }],
-    [{ x: 20, y: 82, w: 680, h: 230 }, { x: 20, y: 316, w: 680, h: 52 }, { x: 20, y: 82, w: 680, h: 230 }, { x: 80, y: 372, w: 560, h: 26 }, { x: 20, y: 400, w: 680, h: 108 }],
+    step4FramesDesktop,
     [{ x: 20, y: 70, w: 680, h: 140 }, { x: 20, y: 222, w: 680, h: 136 }, { x: 20, y: 372, w: 680, h: 50 }, { x: 20, y: 436, w: 680, h: 60 }, { x: 20, y: 502, w: 680, h: 26 }],
     [{ x: 20, y: 70, w: 680, h: 84 }, { x: 20, y: 174, w: 680, h: 76 }, { x: 20, y: 270, w: 680, h: 76 }, { x: 20, y: 366, w: 680, h: 76 }, { x: 20, y: 462, w: 680, h: 40 }],
   ])[s];
@@ -135,7 +136,7 @@
     `${VOXT_LONG_SUMMARY_WINDOWS} ${t('short summaries', '段小总结')}`,
     '3 → 1',
   ];
-  // Step 4's stand-in: six windows, one line each, so every score can be checked by hand.
+  // Step 4's fixture is pre-windowed: each line IS one window, so ranking and joining can be checked by hand.
   const askTerms = ['who', 'will', 'send', 'the', 'file'];
   const askWindows = [
     'calm opening, no questions',
@@ -153,14 +154,48 @@
     return { i, line, per, score: per.reduce((n, p) => n + p.count, 0) };
   });
   const askRanked = [...askPicks].sort((a, b) => b.score - a.score || a.i - b.i);
-  const askTop = askRanked.slice(0, VOXT_FOLLOWUP_MAX_WINDOWS).map((p) => p.i + 1);
+  const askTopPicks = askRanked.slice(0, VOXT_FOLLOWUP_MAX_WINDOWS);
+  const askTop = askTopPicks.map((p) => p.i + 1);
   const askTopList = askTop.map((n) => 'w' + n).join(' · ');
   const askTie = askRanked.length > 1 && askRanked[0].score === askRanked[1].score
     ? { a: askRanked[0].i + 1, b: askRanked[1].i + 1, score: askRanked[0].score }
     : null;
-  const askJoinedRunes = askPicks
-    .filter((p) => askTop.includes(p.i + 1))
-    .reduce((n, p, k) => n + [...p.line].length + (k ? 2 : 0), 0);
+  let askRun = 0;
+  const askJoin = askTopPicks.map((p, k) => {
+    const sep = k > 0 ? 2 : 0;
+    askRun += sep + [...p.line].length;
+    return { w: p.i + 1, sep, total: askRun };
+  });
+  const askLens = askTopPicks.map((p) => [...p.line].length);
+  const askSepText = askJoin.slice(1).map((j) => j.sep).join(' + ');
+  const askArith = askSepText
+    ? `${askLens.join(' + ')} + ${askSepText} = ${askRun}`
+    : `${askLens.join(' + ')} = ${askRun}`;
+  const askOrder = askJoin.map((j) => `w${j.w} ${j.total}`).join(' → ');
+  const askTopRank = (i: number) => {
+    const idx = askTopPicks.findIndex((p) => p.i === i);
+    return idx < 0 ? 99 : 8 + idx;
+  };
+  const askRowFramesDesktop = askPicks.map((_, i) => ({ x: 20, y: 84 + i * 34, w: 680, h: 30 }));
+  const step4FramesDesktop = [
+    { x: 20, y: 84, w: 680, h: 200 },
+    { x: 20, y: 292, w: 680, h: 56 },
+    ...askRowFramesDesktop,
+    { x: 80, y: 350, w: 560, h: 26 },
+    { x: 80, y: 350, w: 560, h: 26 },
+    { x: 80, y: 350, w: 560, h: 26 },
+    { x: 20, y: 378, w: 680, h: 136 },
+  ];
+  const askRowFramesPhone = askPicks.map((_, i) => ({ x: 15, y: 80 + i * 50, w: 270, h: 44 }));
+  const step4FramesPhone = [
+    { x: 15, y: 80, w: 270, h: 294 },
+    { x: 15, y: 386, w: 270, h: 92 },
+    ...askRowFramesPhone,
+    { x: 15, y: 484, w: 270, h: 24 },
+    { x: 15, y: 484, w: 270, h: 24 },
+    { x: 15, y: 484, w: 270, h: 24 },
+    { x: 15, y: 520, w: 270, h: 186 },
+  ];
   const jobRows = [
     { job: t('correct', '纠正'), reads: t('stored lines + your dictionary', '存稿 + 你的词典'), writes: t('rewrites words only — times, speakers, order stay', '只改文字 —— 时间、说话人、顺序不动') },
     { job: t('summarize', '总结'), reads: t('the stored transcript, corrected or not', '存好的终稿，无论纠正成没成功'), writes: t('title + summary + to-dos', '标题 + 总结 + 待办') },
@@ -401,82 +436,79 @@
           ? t('score = how often the question\'s words appear', '得分 = 问题的词在窗里出现几次')
           : t('score = how often the question\'s words appear in a window', '得分 = 问题的词在一个窗里出现几次')}</text>
         {#if !phone}
-          <text x="40" y="72" class="label">{t('A SHORT STAND-IN · one line per window (constructed)', '短示范 · 每个窗一行（构造例）')}</text>
+          <text x="40" y="72" class="label">{t('PRE-WINDOWED FIXTURE · six windows, one line each (constructed)', '预先切好的示范 · 六个窗，每窗一行（构造例）')}</text>
           {#each askPicks as p, i}
-            {@const isTop = phase >= 3 && askTop.includes(p.i + 1)}
-            <rect x="20" y={86 + i * 38} width="680" height="32" rx="8"
+            {@const isTop = phase >= askTopRank(p.i)}
+            <rect x="20" y={84 + i * 34} width="680" height="30" rx="8"
+              data-win={p.i + 1} data-top={isTop ? '1' : '0'}
               fill={isTop ? 'var(--gen-soft)' : 'var(--bg)'}
               stroke={isTop ? 'var(--gen)' : 'var(--line)'}
               stroke-width={isTop ? 1.5 : 1} />
-            <text x="32" y={108 + i * 38} class="tag">w{p.i + 1}</text>
-            <text x="62" y={108 + i * 38} class="mono">{p.line}</text>
-            {#if phase >= 2}
-              <text x="470" y={108 + i * 38} class="detail">{p.per.length ? p.per.map((x) => x.term + (x.count > 1 ? '×' + x.count : '')).join(' · ') : '—'}</text>
-              <text x="690" y={108 + i * 38} text-anchor="end" class="formula">= {p.score}</text>
+            <text x="32" y={104 + i * 34} class="tag">w{p.i + 1}</text>
+            <text x="62" y={104 + i * 34} class="mono">{p.line}</text>
+            {#if phase >= 2 + i}
+              <text x="470" y={104 + i * 34} data-match={p.i + 1} class="detail">{p.per.length ? p.per.map((x) => x.term + (x.count > 1 ? '×' + x.count : '')).join(' · ') : '—'}</text>
+              <text x="690" y={104 + i * 34} data-score={p.i + 1} text-anchor="end" class="formula">= {p.score}</text>
             {/if}
           {/each}
           {#if phase >= 1}
-            <rect x="20" y="316" width="680" height="52" rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="40" y="338" class="label">{t('THE QUESTION', '问题')}</text>
-            <text x="150" y="338" class="mono">"who will send the file?"</text>
-            <text x="40" y="358" class="detail">{t('its words (2+ letters): who · will · send · the · file — each window is scored on these', '它的词（两个字母以上）：who · will · send · the · file —— 每个窗按这些词打分')}</text>
+            <rect x="20" y="292" width="680" height="56" rx="10" fill="var(--bg)" stroke="var(--line)" data-question="1" />
+            <text x="40" y="314" class="label">{t('THE QUESTION', '问题')}</text>
+            <text x="150" y="314" class="mono">"who will send the file?"</text>
+            <text x="40" y="335" class="detail">{t('its words (2+ letters): who · will · send · the · file — each window is scored on these', '它的词（两个字母以上）：who · will · send · the · file —— 每个窗按这些词打分')}</text>
           {/if}
-          {#if phase >= 3}
-            <text x={W / 2} y="388" text-anchor="middle" class="formula">{askTie
-              ? t(`w${askTie.a} = w${askTie.b} = ${askTie.score} → tie, earlier w${askTie.a} wins · top 3: ${askTopList}`, `w${askTie.a} = w${askTie.b} = ${askTie.score} → 并列，靠前的 w${askTie.a} 胜出 · 前三：${askTopList}`)
-              : t(`top 3: ${askTopList}`, `前三：${askTopList}`)}</text>
+          {#if phase >= 8}
+            <text x={W / 2} y="364" text-anchor="middle" data-rank="1" class="formula">{#if phase >= 10}{t(`top 3: ${askTopList}`, `前三：${askTopList}`)}{:else if askTie && phase >= 9}{t(`w${askTie.a} = w${askTie.b} = ${askTie.score} → tie, earlier w${askTie.a} wins`, `w${askTie.a} = w${askTie.b} = ${askTie.score} → 并列，靠前的 w${askTie.a} 胜出`)}{:else}{t(`w${askTop[0]} = ${askTopPicks[0].score} → rank 1`, `w${askTop[0]} = ${askTopPicks[0].score} → 第 1`)}{/if}</text>
           {/if}
-          {#if phase >= 4}
-            <rect x="20" y="400" width="680" height="108" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
-            <text x="40" y="424" class="label blue">{t('BUDGET + REQUEST', '预算 + 请求')}</text>
-            <text x="40" y="444" class="detail">{t(`keep the top 3, join them up to ${(VOXT_FOLLOWUP_WINDOW_MAX_RUNES / 1000).toFixed(0)},000 runes — these three fit (${askJoinedRunes} runes)`, `留前三，合并到 ${(VOXT_FOLLOWUP_WINDOW_MAX_RUNES / 1000).toFixed(0)},000 字以内 —— 这三个装得下（${askJoinedRunes} 字）`)}</text>
-            <text x="40" y="462" class="detail">{t(`the request carries the question · earlier Q&A · the summary · ${askTopList}`, `请求带着问题 · 历史问答 · 总结 · ${askTopList}`)}</text>
-            <text x="40" y="480" class="cut">{t('the transcript outranks the summary; the answer “Speaker 1, on Friday” is read from w3', '终稿比总结更算数；答案「Speaker 1，周五发」从 w3 读出')}</text>
-            <text x="40" y="498" class="detail">{t('a whole-meeting question (“overall”, “总结”) takes the first + last window', '问整场的问题（overall、总结）取第一窗加最后一窗')}</text>
+          {#if phase >= 11}
+            <rect x="20" y="378" width="680" height="136" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" data-budget="1" />
+            <text x="40" y="400" class="label blue">{t('BUDGET + REQUEST', '预算 + 请求')}</text>
+            <text x="40" y="420" data-budget-sum="1" class="formula">{askArith} ≤ {(VOXT_FOLLOWUP_WINDOW_MAX_RUNES / 1000).toFixed(0)},000</text>
+            <text x="40" y="438" class="detail">{t(`join order: ${askOrder}`, `合并顺序：${askOrder}`)}</text>
+            <text x="40" y="456" class="detail">{t(`the request carries the question · earlier Q&A · the summary · ${askTopList}`, `请求带着问题 · 历史问答 · 总结 · ${askTopList}`)}</text>
+            <text x="40" y="474" class="detail">{t('the transcript outranks the summary; the answer “Speaker 1, on Friday” is read from w3', '终稿比总结更算数；答案「Speaker 1，周五发」从 w3 读出')}</text>
+            <text x="40" y="492" class="detail">{t('a whole-meeting question (“overall”, “总结”) takes the first + last window', '问整场的问题（overall、总结）取第一窗加最后一窗')}</text>
           {/if}
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Each row is one line standing in for a full window (up to 6,000 runes); the count rule is the same.', '每行一条，代表一个完整窗（最多 6,000 字）；数法一样。')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/meeting/followup.go (RelevantFollowUpContext).', '出处：internal/meeting/followup.go（RelevantFollowUpContext）。')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Pre-windowed fixture: each line is one whole window; cutting raw text into windows is not shown.', '预先切好：每行就是一个完整窗，不画把原稿切成窗的过程。')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/meeting/followup.go (RelevantFollowUpContext, joinFollowUpSelectedWindows).', '出处：internal/meeting/followup.go（RelevantFollowUpContext、joinFollowUpSelectedWindows）。')}</text>
         {:else}
-          <text x="28" y="72" class="label">{t('SIX WINDOWS · ONE LINE EACH', '六个窗 · 每窗一行')}</text>
+          <text x="28" y="72" class="label">{t('PRE-WINDOWED · SIX WINDOWS', '预先切好 · 六个窗')}</text>
           {#each askPicks as p, i}
-            {@const isTop = phase >= 3 && askTop.includes(p.i + 1)}
+            {@const isTop = phase >= askTopRank(p.i)}
             <rect x="15" y={80 + i * 50} width="270" height="44" rx="8"
+              data-win={p.i + 1} data-top={isTop ? '1' : '0'}
               fill={isTop ? 'var(--gen-soft)' : 'var(--bg)'}
               stroke={isTop ? 'var(--gen)' : 'var(--line)'}
               stroke-width={isTop ? 1.5 : 1} />
             <text x="28" y={98 + i * 50} class="tag">w{p.i + 1}</text>
-            {#if phase >= 2}
-              <text x="272" y={98 + i * 50} text-anchor="end" class="formula">{t('score', '得分')} {p.score}</text>
+            {#if phase >= 2 + i}
+              <text x="272" y={98 + i * 50} data-score={p.i + 1} text-anchor="end" class="formula">{t('score', '得分')} {p.score}</text>
             {/if}
             <text x="28" y={116 + i * 50} class="mono">{p.line}</text>
           {/each}
           {#if phase >= 1}
-            <rect x="15" y="386" width="270" height="92" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <rect x="15" y="386" width="270" height="92" rx="10" fill="var(--bg)" stroke="var(--line)" data-question="1" />
             <text x="28" y="408" class="label">{t('THE QUESTION', '问题')}</text>
             <text x="28" y="430" class="mono">"who will send the file?"</text>
             <text x="28" y="452" class="detail">{t('its words: who · will · send · the · file', '它的词：who · will · send · the · file')}</text>
             <text x="28" y="470" class="detail">{t('each window is scored on these', '每个窗按这些词打分')}</text>
           {/if}
-          {#if phase >= 3}
-            <text x={W / 2} y="500" text-anchor="middle" class="formula">{askTie
-              ? t(`w${askTie.a} = w${askTie.b} = ${askTie.score}, tie`, `w${askTie.a} = w${askTie.b} = ${askTie.score}，并列`)
-              : t(`top ${askTop.length}`, `前三`)}</text>
-            <text x={W / 2} y="520" text-anchor="middle" class="detail">{askTie
-              ? t(`earlier w${askTie.a} wins · top 3: ${askTopList}`, `靠前的 w${askTie.a} 胜出 · 前三：${askTopList}`)
-              : t(`top 3: ${askTopList}`, `前三：${askTopList}`)}</text>
+          {#if phase >= 8}
+            <text x={W / 2} y="500" text-anchor="middle" data-rank="1" class="formula">{#if phase >= 10}{t(`top 3: ${askTopList}`, `前三：${askTopList}`)}{:else if askTie && phase >= 9}{t(`w${askTie.a} = w${askTie.b} = ${askTie.score}, tie; earlier w${askTie.a} wins`, `w${askTie.a} = w${askTie.b} = ${askTie.score}，并列；靠前的 w${askTie.a} 胜出`)}{:else}{t(`w${askTop[0]} = ${askTopPicks[0].score} → rank 1`, `w${askTop[0]} = ${askTopPicks[0].score} → 第 1`)}{/if}</text>
           {/if}
-          {#if phase >= 4}
-            <rect x="15" y="534" width="270" height="176" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
-            <text x="28" y="556" class="label blue">{t('BUDGET + REQUEST', '预算 + 请求')}</text>
-            <text x="28" y="576" class="detail">{t(`top 3, joined ≤ ${(VOXT_FOLLOWUP_WINDOW_MAX_RUNES / 1000).toFixed(0)},000 runes`, `前三，合并 ≤ ${(VOXT_FOLLOWUP_WINDOW_MAX_RUNES / 1000).toFixed(0)},000 字`)}</text>
-            <text x="28" y="594" class="detail">{t(`these three fit (${askJoinedRunes} runes)`, `这三个装得下（${askJoinedRunes} 字）`)}</text>
-            <text x="28" y="614" class="detail">{t('request carries question · Q&A · summary', '请求带问题 · 问答 · 总结')}</text>
-            <text x="28" y="632" class="detail">{askTopList}</text>
-            <text x="28" y="654" class="cut">{t('transcript outranks summary', '终稿比总结更算数')}</text>
+          {#if phase >= 11}
+            <rect x="15" y="520" width="270" height="186" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" data-budget="1" />
+            <text x="28" y="542" class="label blue">{t('BUDGET + REQUEST', '预算 + 请求')}</text>
+            <text x="28" y="562" data-budget-sum="1" class="formula">{askArith}</text>
+            <text x="28" y="580" class="detail">{t(`≤ ${(VOXT_FOLLOWUP_WINDOW_MAX_RUNES / 1000).toFixed(0)},000 · all three fit`, `≤ ${(VOXT_FOLLOWUP_WINDOW_MAX_RUNES / 1000).toFixed(0)},000 · 三个都装得下`)}</text>
+            <text x="28" y="598" class="detail">{t(`join order: ${askOrder}`, `合并顺序：${askOrder}`)}</text>
+            <text x="28" y="618" class="detail">{t('request carries question · Q&A · summary', '请求带问题 · 问答 · 总结')}</text>
+            <text x="28" y="636" class="detail">{askTopList}</text>
+            <text x="28" y="656" class="cut">{t('transcript outranks summary', '终稿比总结更算数')}</text>
             <text x="28" y="674" class="detail">{t('answer “Speaker 1, Friday” ← w3', '答案「Speaker 1，周五」← w3')}</text>
-            <text x="28" y="694" class="detail">{t('whole-meeting: first + last window', '问整场：第一窗 + 最后一窗')}</text>
+            <text x="28" y="692" class="detail">{t('whole-meeting: first + last window', '问整场：第一窗 + 最后一窗')}</text>
           {/if}
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('One line stands in for a full window.', '一行代表一个完整窗。')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Pre-windowed fixture: one window per line.', '预先切好：每行一个窗。')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: followup.go.', '出处：followup.go。')}</text>
         {/if}
       {:else if step === 4}

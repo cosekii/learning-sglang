@@ -138,15 +138,15 @@ The summary is one compressed reading of the transcript. Step 4 shows what a que
 
 ## Step 4 · Ask: picking windows
 
-> **In one line:** A question splits into its words, scores each transcript window by how often they appear, keeps the top three — a tie goes to the earlier window — and packs them into 6,000 runes; the transcript outranks the summary.
+> **In one line:** A question splits into its words, scores each window by how often they appear, keeps the top three — a tie goes to the earlier window — and joins them under 6,000 runes; the transcript outranks the summary.
 
 ### On the stage
 
-- A short stand-in meeting (constructed): six windows, one line each. Each row is one line standing in for a full window of up to 6,000 runes; the counting rule runs the same way on a full window.
+- A **pre-windowed fixture** (constructed): six windows, and each window is exactly one displayed line. This fixture shows ranking and joining only; how `SummaryWindows` cuts a raw transcript into 6,000-rune chunks (`summary.go:15-17`) is not exercised here.
 - **The question** `who will send the file?` splits into its words of two or more letters: who · will · send · the · file.
-- Each window's score counts how often those words appear in it: w1 `0`, w2 `2`, w3 `4`, w4 `1`, w5 `4`, w6 `3`.
-- w3 and w5 both score `4`; the earlier window wins, so w3 ranks first. The top three are w3, w5, w6.
-- **The top three** are joined under 6,000 runes; these three lines join to 90 runes, so they all fit.
+- The scores appear **one window at a time**: w1 `0`, then w2 `2`, w3 `4`, w4 `1`, w5 `4`, w6 `3`.
+- Then the top windows fill **one at a time**: w3 at `4`; w5 also scores `4` but the earlier w3 wins; w6 at `3` makes the top three w3 · w5 · w6.
+- **The budget** joins the three in order: w3 is 35 runes, + 2 and w5 26 gives 63, + 2 and w6 25 gives 90, so `35 + 26 + 25 + 2 + 2 = 90`, under 6,000.
 - **The request carries** the question, the earlier Q&A, the summary and w3 · w5 · w6; the transcript outranks the summary, and the answer "Speaker 1, on Friday" is read from w3.
 - A whole-meeting question ("overall", "总结", …) skips scoring and takes the first and last window; if the transcript does not mention the answer, the model says so.
 
@@ -174,26 +174,31 @@ $$
 
 <div style="overflow-x:auto">
 
-| Window | The line (stand-in) | Words it contains | Score |
-|---|---|---|---|
-| w1 | calm opening, no questions | — | 0 |
-| w2 | Priya will review the budget | will, the | 2 |
-| w3 | Speaker 1 will send the file Friday | will, send, the, file | 4 |
-| w4 | the budget goes out today | the | 1 |
-| w5 | the file: will you send it | will, send, the, file | 4 |
-| w6 | send the plan to the team | send, the ×2 | 3 |
-| top three | w3, w5, w6 | w3 before w5: 4 = 4, earlier wins | 4, 4, 3 |
-| joined budget | w3 + w5 + w6 = 35 + 26 + 25 + 2 + 2 | ≤ 6,000 | 90 |
+| Window | The line (the whole window) | Length | Words it contains | Score |
+|---|---|---|---|---|
+| w1 | calm opening, no questions | 26 | — | 0 |
+| w2 | Priya will review the budget | 28 | will, the | 2 |
+| w3 | Speaker 1 will send the file Friday | 35 | will, send, the, file | 4 |
+| w4 | the budget goes out today | 25 | the | 1 |
+| w5 | the file: will you send it | 26 | will, send, the, file | 4 |
+| w6 | send the plan to the team | 25 | send, the ×2 | 3 |
+| top three | w3, w5, w6 | — | w3 before w5: 4 = 4, earlier wins | 4, 4, 3 |
+| join order | w3 35 → (+2 + 26) 63 → (+2 + 25) 90 | — | 35 + 26 + 25 + 2 + 2 | 90 ≤ 6,000 |
 
 </div>
 
 ### The picking, in code
 
-`RelevantFollowUpContext` splits the transcript into 6,000-rune windows (`followup.go:85`). If three or fewer windows fit 6,000 runes together, they go in whole (`followup.go:90-92`). Otherwise the question becomes terms — every word of two letters or more, plus CJK bigrams (`followup.go:178-208`) — and a whole-meeting question ("overall", "entire", "总结", …) takes the first and last window instead (`followup.go:94-97`, `210-226`). Each window is scored by summing `strings.Count` of each term over the lower-cased text (`followup.go:98-106`); because it is a substring count, "the" also matches inside "then", which the stand-in lines avoid. Windows are sorted score-high-to-low, and an equal score keeps the earlier window first (`followup.go:107-120`); the top three are selected (`followup.go:121-128`). An empty transcript returns nothing, and a question with no usable words falls back to the first and last window, the same as a whole-meeting question (`followup.go:86-97`). `joinFollowUpSelectedWindows` re-sorts the same way and adds windows while the joined text stays within 6,000 runes, cutting the last one only if it overflows (`followup.go:132-176`); on a full call each window is a full 6,000 runes, so the single best window fills the budget and the second gets no room. A full three-hour call is ⌈100,000 / 6,000⌉ = 17 windows. The system prompt names the transcript the primary source and the summary and chat only compressed context, and asks the model to say when the transcript does not answer (`followup.go:22-38`); the question and answer are appended to the meeting's stored chat (`manager_followup.go:38-63`).
+`RelevantFollowUpContext` takes the transcript, cuts it into 6,000-rune windows with `SummaryWindows` (`followup.go:85`), and returns them whole if there are three or fewer and they fit 6,000 runes (`followup.go:90-92`). Otherwise the question becomes terms — every word of two letters or more, plus CJK bigrams (`followup.go:178-208`) — and a whole-meeting question ("overall", "entire", "总结", …) takes the first and last window instead (`followup.go:94-97`, `210-226`). Each window is scored by summing `strings.Count` of each term over the lower-cased text (`followup.go:98-106`); because it is a substring count, "the" also matches inside "then", which the fixture lines avoid. Windows are sorted score-high-to-low, and an equal score keeps the earlier window first (`followup.go:107-120`); the top three are selected (`followup.go:121-128`). An empty transcript returns nothing, and a question with no usable words falls back to the first and last window, the same as a whole-meeting question (`followup.go:86-97`). `joinFollowUpSelectedWindows` re-sorts the same way and adds windows in order while the joined text stays within 6,000 runes (`followup.go:132-176`).
+
+**Derived · not drawn (the over-budget path):** if the middle window in the fixture were a full 6,000 runes instead of w5's 26, the join would take w3 (35), then find 35 + 2 + 6,000 > 6,000, so it would append the 6,000-rune window's first `6,000 − 35 − 2 = 5,963` runes and stop; w6 would get no room. The stage fixture never overflows, so it only shows the fitting path.
+
+The system prompt names the transcript the primary source and the summary and chat only compressed context, and asks the model to say when the transcript does not answer (`followup.go:22-38`); the question and answer are appended to the meeting's stored chat (`manager_followup.go:38-63`). The `followup.go` line numbers here are identical at the chapter pin `a6e2fc6d…` and current `b8494adbe5`; the code matched at both revisions (fetched and compared).
 
 ### Next
 
 Everything so far stays inside the app. Step 5 takes the transcript out: copy and export.
+
 
 ## Step 5 · Export: txt or Markdown
 
