@@ -144,8 +144,19 @@ export const RESOLVER_DOTTED_APPLICATION = [RESOLVER_BROADCAST_PATCH, RESOLVER_D
   a.layer - b.layer || a.specificityRank - b.specificityRank || a.depth - b.depth,
 );
 export const RESOLVER_DOTTED_WINNER = RESOLVER_DOTTED_APPLICATION[RESOLVER_DOTTED_APPLICATION.length - 1].value;
+export const RESOLVER_CONFLICT_DOTTED_PATCH = {
+  path: 'model_path', pathLines: ['model_path'], value: '/models/a', source: 'CLI_DOTTED',
+  layer: MODEL_PATH_CLI_LAYER, specificity: 'EXPLICIT', specificityRank: RESOLVER_EXPLICIT_SPECIFICITY, depth: 1,
+} as const;
+export const RESOLVER_CONFLICT_FLAG_PATCH = { ...RESOLVER_CONFLICT_DOTTED_PATCH, value: '/models/b', source: 'CLI_FLAG' } as const;
 if (RESOLVER_DOTTED_WINNER !== 0.6 || RESOLVER_DOTTED_APPLICATION[0].value !== 0.3) {
   throw new Error('The explicit dotted patch must apply after the broadcast patch');
+}
+if (RESOLVER_CONFLICT_DOTTED_PATCH.layer !== RESOLVER_CONFLICT_FLAG_PATCH.layer
+  || RESOLVER_CONFLICT_DOTTED_PATCH.specificityRank !== RESOLVER_CONFLICT_FLAG_PATCH.specificityRank
+  || RESOLVER_CONFLICT_DOTTED_PATCH.depth !== RESOLVER_CONFLICT_FLAG_PATCH.depth
+  || RESOLVER_CONFLICT_DOTTED_PATCH.value === RESOLVER_CONFLICT_FLAG_PATCH.value) {
+  throw new Error('The public conflict fixture must disagree at one identical rank');
 }
 
 // Stage connections in models/qwen3_omni/config.py, pruned per request in request_builders.py.

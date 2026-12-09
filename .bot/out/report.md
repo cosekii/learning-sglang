@@ -1,3 +1,18 @@
+## 2026-12-09 01:37 PST · lane k1 · Omni-73 Chapter 1 Step 5：同 rank 分歧在应用前报错
+
+- **范围与选单**：开始 HEAD＝`0883f886`，教程树干净；`http:/` 是协调 4920 检查留下的未跟踪证据，未触碰、未提交。direction 仍写 Omni-114／Ch.10，但 owner rule 下本书开放 P1 先于新步，且 Omni-114 已在 `f7b5a249` 推送，所以继续最老的 Omni-73 缺口。本轮只补 **same-rank conflict**，保留已接受的 `0883f886` specificity 工作，不改 Omni-115／116、其他书或 `.bot/memory/`。Omni-73 不自行关闭。
+- **机制与接缝**：phases 0–7 保持不同层级与 specificity 原例。phases 8–10 在同一 slot 换成独立 `model_path` 例：点式 `/models/a` 与 typed `/models/b` 都在 CLI 第 20 层、EXPLICIT 20、深度 1，rank 相同但值不同，所以 `require_no_conflicts()` 在 ordered apply 前抛 `DuplicatePatchError`。末相保留 `10 YAML → 20 CLI → /models/flag`、`/models/file` 和 `specificity 0.3 → 0.6`，Step 6 中英 caption／ARIA 不变。来源固定 `test_config_patch.py:79-96`、`patch.py:170-172,213-276`、`resolver.py:54-55`，只读未跑。
+- **返工与复审**：初次实现把两个 case 放进 each，桌面相位停在 4；改为 specificity 与 conflict 两个独立场景后通过。general reviewer 随后指出手机 x 坐标偏移、末相漏 `/models/flag` 和 stale transcript。现两个场景手机都为 `translate(12 40)`，末相用两行保留顺序、输入和结果，H 仍为 310；审计新增 slot、完整摘要与 Step 5→6 断言。同一 reviewer 终审 **GO：12/12、24/24、0 内容洞、0 最终显示洞、must-fix 0**，不是协调 verdict 或实际儿童冷读。
+- **最终硬门**：`npm run build` **122 页**通过；Chapter 1 transcript 连续两次 SHA-256 均为 `355165127db448ce3b9db00239b14379416b60575527b1df32bd70003e294205`，**37 步、0 flags**；Step 5 readability **0 机械问题**；deep-check **ok（37 steps）**；zh-check **all clear**；英文整章和中文 Step 5 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已还原。
+- **逐相与 drawer 证据**：`.bot/out/omni73-precedence-audit/report.json` 记录 **16 entries：8 stage entries／88 stage states＋8 deep states、80 次机制转变，`failures=[]`、六个负控全部检出**，最低可见 SVG **10.760416666666666 CSS px**。覆盖英中桌面、英中 390 px、direct／前步入口及英中四宽 drawer。复跑：`BASE=http://localhost:4913/learning-sglang node .bot/out/omni73-merge-order-audit.mjs`。
+- **图像与环境边界**：代表图 `.bot/out/omni73-precedence-audit/s05-zh-390-direct-p10.png` 已生成但未目检，不声称 PNG 视觉或真实儿童冷读通过。未运行真实 SGLang-Omni、公开 Python 测试、模型、GPU、CI、全站回归或辅助技术。自起 **4913** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4913`，打开 `http://localhost:4913/learning-sglang/omni/ch/01-config-to-runtime/?step=5`。下一单元先重读 direction，再取最老未修的 other path-depth 缺口或 Omni-116。
+
+**本轮总结（≤5 行）**：lane k1 补 Omni-73 的同 rank 冲突：`/models/a` 与 `/models/b` 同 rank 但值不同，在应用前报 `DuplicatePatchError`；accepted specificity 原例不变。
+general reviewer GO：12/12、24/24、0 内容洞、0 最终显示洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 16 entries、88 stage states＋8 deep states、80 transitions 零失败。代表图未目检；Omni-73 不自行关闭。
+
+---
+
 ## 2026-12-09 00:01 PST · lane k2 · ML-149：Ch.25 Step 3→4 的独立 L 竞态
 
 - **范围与选单**：开始 HEAD＝`0f4ff0cb`，工作树干净并已 fast-forward 到最新 origin。按任务顺序只修 **ML-149** 的 Ch.25 Step 3→4 身份接缝，并同步上轮指出的 Step 1 target 文案；不展开 ML-150／151，不改其他章或 `.bot/memory/`。本轮形成 **1 项 ML-149 修复材料**，finding 新增／关闭 **0／0**，ML-149 保持开放。

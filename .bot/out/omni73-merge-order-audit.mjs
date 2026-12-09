@@ -68,6 +68,7 @@ function stateInBrowser() {
     })),
     comparison: panel.querySelector('[data-same-layer-comparison]')?.textContent.trim() ?? null,
     outcome: panel.querySelector('[data-same-layer-outcome]')?.getAttribute('data-same-layer-outcome') ?? null,
+    x: panel.getBoundingClientRect().x,
     visible: opacity(panel) > 0.95,
   }]));
   const mechanism = { panels, sameLayer };
@@ -135,26 +136,43 @@ function mechanismErrors(s, phase) {
   }
   const orangeLegend = /orange = current|橙色 = 本相/.test(s.text.join('\n'));
   const blueLegend = /blue = resolved value|蓝色 = 解析结果/.test(s.text.join('\n'));
-  check(orangeLegend === ((phase >= 1 && phase <= 2) || (phase >= 5 && phase <= 6)), `orange legend ${orangeLegend} at phase ${phase}`);
-  check(blueLegend === ((phase >= 3 && phase <= 4) || phase >= 7), `blue legend ${blueLegend} at phase ${phase}`);
+  check(orangeLegend === ((phase >= 1 && phase <= 2) || (phase >= 5 && phase <= 6) || (phase >= 8 && phase <= 9)), `orange legend ${orangeLegend} at phase ${phase}`);
+  check(blueLegend === ((phase >= 3 && phase <= 4) || phase === 7), `blue legend ${blueLegend} at phase ${phase}`);
+  check(/red = refused conflict|红色 = 冲突被拒绝/.test(s.text.join('\n')) === (phase >= 10), `red legend at phase ${phase}`);
   if (phase >= 5) {
     const valid = s.mechanism.sameLayer.specificity;
-    check(valid?.visible, 'specificity panel missing');
-    check(valid?.inputs.length === 2 && valid.inputs[0].value === '0.3' && valid.inputs[1].value === '0.6', 'valid same-layer inputs changed');
-    check(valid?.inputs.every((input) => input.layer === 20), 'valid inputs are not both at layer 20');
-    check(valid?.inputs[0].specificity === 0 && valid.inputs[1].specificity === 20, 'broadcast/explicit ranks wrong');
-    if (phase >= 6) {
+    if (phase < 8) {
+      check(valid?.visible, 'specificity panel missing');
+      check(valid?.inputs.length === 2 && valid.inputs[0].value === '0.3' && valid.inputs[1].value === '0.6', 'valid same-layer inputs changed');
+      check(valid?.inputs.every((input) => input.layer === 20), 'valid inputs are not both at layer 20');
+      check(valid?.inputs[0].specificity === 0 && valid.inputs[1].specificity === 20, 'broadcast/explicit ranks wrong');
+    }
+    if (phase >= 6 && phase < 8) {
       check(/20 > 0/.test(valid?.comparison ?? ''), 'specificity comparison missing');
       if (/[\u3400-\u9fff]/.test(s.aria)) check(!/first|last/.test(valid?.comparison ?? ''), 'Chinese comparison contains English first/last');
-    } else {
+    } else if (phase < 6) {
       check(valid?.comparison === null, 'specificity comparison appeared early');
     }
-    if (phase >= 7) {
-      check(valid?.outcome === '0.6', `valid outcome ${valid?.outcome}`);
+    if (phase === 7) check(valid?.outcome === '0.6', `valid outcome ${valid?.outcome}`);
+    else if (phase < 7) check(valid?.outcome === null, 'specificity outcome appeared early');
+    if (phase === 7) {
       check(/both orders|两种顺序/.test(s.text.join('\n')), 'different-layer summary missing');
       check(/10 YAML|10 层 YAML/.test(s.text.join('\n')), 'different-layer application chain missing');
-    } else {
-      check(valid?.outcome === null, 'specificity outcome appeared early');
+    }
+    const conflict = s.mechanism.sameLayer.conflict;
+    if (phase < 8) check(!conflict?.visible, 'conflict appeared before specificity finished');
+    if (phase >= 8) {
+      check(conflict?.visible, 'conflict panel missing');
+      check(conflict?.inputs.map((input) => input.value).join(',') === '/models/a,/models/b', 'conflict values changed');
+      check(conflict?.inputs.every((input) => input.layer === 20 && input.specificity === 20), 'conflict is not at one explicit rank');
+      if (phase >= 9) check(/same layer 20|同层 20/.test(conflict?.comparison ?? ''), 'equal-rank comparison missing');
+      else check(conflict?.comparison === null, 'conflict comparison appeared early');
+      if (phase >= 10) {
+        check(conflict?.outcome === 'DuplicatePatchError', `conflict outcome ${conflict?.outcome}`);
+               check(/specificity/.test(s.text.join('\n')), 'specificity summary missing');
+        check(/both orders: .*\/models\/file|both: .*\/models\/flag|两种顺序：.*\/models\/flag/.test(s.text.join('\n')), 'different-layer chain missing');
+        check(/\/models\/file/.test(s.text.join('\n')), 'different-layer input missing');
+      } else check(conflict?.outcome === null, 'conflict outcome appeared early');
     }
   }
   return errors;
@@ -186,12 +204,12 @@ try {
         await page.press('ArrowRight');
       }
       if (!(await waitIdentity(page))) throw new Error('entry identity timeout');
-      for (let phase = 0; phase <= 7; phase++) {
+      for (let phase = 0; phase <= 10; phase++) {
         if (!(await waitPhase(page, phase))) { fail(result, `phase ${phase} timeout`); continue; }
         await sleep(850);
         const s = await state(page);
         result.states.push(s);
-        if (s.step !== 5 || s.final !== 7 || s.phase !== phase || s.counter !== '05 / 37') fail(result, `wrong identity ${s.step}/${s.final}/${s.phase}/${s.counter}`);
+        if (s.step !== 5 || s.final !== 10 || s.phase !== phase || s.counter !== '05 / 37') fail(result, `wrong identity ${s.step}/${s.final}/${s.phase}/${s.counter}`);
         if (!s.aria?.includes(combo.lang === 'zh' ? '公开解析器测试先按层级排序' : 'Public resolver tests sort different layers')) fail(result, `stale aria ${s.aria}`);
         if (s.minFont < 10) fail(result, `font ${s.minFont}`);
         if (s.outOfSvg.length) fail(result, `SVG overflow ${s.outOfSvg.join('|')}`);
@@ -220,7 +238,14 @@ try {
         }
       }
       result.mechanismTransitions = result.states.slice(1).filter((s, index) => s.signature !== result.states[index].signature).length;
-      if (result.mechanismTransitions !== 7) fail(result, `mechanism transitions ${result.mechanismTransitions}, expected 7`);
+      const slot7 = result.states.find((s) => s.phase === 7)?.mechanism.sameLayer.specificity?.x;
+      const slot8 = result.states.find((s) => s.phase === 8)?.mechanism.sameLayer.conflict?.x;
+      if (slot7 !== undefined && slot8 !== undefined && slot7 !== slot8) fail(result, `slot moved at 7→8: ${slot7} → ${slot8}`);
+      await page.press('ArrowRight');
+      await sleep(300);
+      result.seam = await page.evaluate(`({ counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(), aria: document.querySelector('.canvas svg')?.getAttribute('aria-label') })`);
+      if (result.seam.counter !== '06 / 37' || !result.seam.aria?.includes(combo.lang === 'zh' ? '7 个 stage 跑在 6 个进程里' : 'The 7 stages run in 6 processes')) fail(result, `bad Step 5→6 seam ${JSON.stringify(result.seam)}`);
+      if (result.mechanismTransitions !== 10) fail(result, `mechanism transitions ${result.mechanismTransitions}, expected 10`);
       if (combo.name === 'en-desktop' && entryKind === 'direct') {
         negativeControlDetected = Object.values(negativeControls).every(Boolean);
         for (const [name, detected] of Object.entries(negativeControls)) if (!detected) fail(result, `negative control not detected: ${name}`);
@@ -238,7 +263,7 @@ try {
       await page.goto(`${chapter}?step=5`);
       if (!(await waitIdentity(page))) throw new Error('deep identity timeout');
       await setLang(page, lang);
-      if (!(await waitPhase(page, 7))) throw new Error('deep final phase timeout');
+      if (!(await waitPhase(page, 10))) throw new Error('deep final phase timeout');
       await sleep(850);
       await page.evaluate(`document.querySelector('button.deep')?.click()`);
       await sleep(400);
@@ -268,7 +293,7 @@ try {
       result.states.push({ expanded: deep.expanded, bodyOverflow: deep.bodyOverflow, pageOverflow: deep.pageOverflow, nativeModal: deep.nativeModal, backgroundInert: deep.backgroundInert, drawer: deep.drawer, focusInside: deep.focusInside, minFont: stage.minFont, formulaOverflow: deep.formulaOverflow, tableOverflow: deep.tableOverflow, captionClipped: stage.captionOverflow > 1, rawMath: deep.rawMath, katexErrors: deep.katexErrors });
       if (deep.expanded !== 'true' || deep.bodyOverflow > 1 || deep.pageOverflow > 0 || !deep.nativeModal || !deep.backgroundInert || deep.drawer.width <= 0 || deep.drawer.height <= 0 || deep.drawer.left < 0 || deep.drawer.top < 0 || deep.drawer.left + deep.drawer.width > deep.drawer.viewportWidth + 1 || deep.drawer.top + deep.drawer.height > deep.drawer.viewportHeight + 1 || !deep.focusInside || deep.offenders.length || deep.rawMath || deep.katexErrors || deep.formulaOverflow.some((value) => value > 1) || deep.tableOverflow.some((value) => value > 1)) fail(result, `deep ${JSON.stringify(deep)}`);
       if (stage.minFont < 10 || stage.captionOverflow > 1) fail(result, `drawer-open stage font/caption ${stage.minFont}/${stage.captionOverflow}`);
-      for (const needle of lang === 'en' ? ['Step 5', 'ConfigPatchSet.ordered()', '/models/flag', 'test_config_set.py', 'test_config_patch.py', '0.6'] : ['第 5 步', 'ConfigPatchSet.ordered()', '/models/flag', 'test_config_set.py', 'test_config_patch.py', '0.6']) {
+      for (const needle of lang === 'en' ? ['Step 5', 'ConfigPatchSet.ordered()', '/models/flag', 'test_config_set.py', 'test_config_patch.py', 'DuplicatePatchError', '0.6'] : ['第 5 步', 'ConfigPatchSet.ordered()', '/models/flag', 'test_config_set.py', 'test_config_patch.py', 'DuplicatePatchError', '0.6']) {
         if (!deep.text.includes(needle)) fail(result, `deep missing ${needle}`);
       }
       writeFileSync(`${outDir}/${result.id}.png`, await page.screenshot());

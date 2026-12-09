@@ -217,9 +217,9 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 Step 5 merges two different-layer patches in opposite input orders and checks whether the winner changes.
 
-## Step 5 · Layer rank, then specificity
+## Step 5 · Layer rank, specificity and equal-rank conflicts
 
-> **In one line:** Different layers sort by rank; within one CLI layer, an explicit dotted path beats a broadcast flag.
+> **In one line:** Different layers sort by rank; specificity breaks a same-layer tie, while disagreement at an identical rank raises `DuplicatePatchError`.
 
 ### On the stage
 
@@ -227,8 +227,9 @@ Step 5 merges two different-layer patches in opposite input orders and checks wh
 - Phases 0–4 keep the different-layer comparison. The left panel merges `10 YAML /models/file → 20 CLI /models/flag`; the right reverses the inputs. Sorting moves the right cards without changing their input labels. Both panels apply `10 YAML → 20 CLI` and resolve `/models/flag`.
 - Phase 5 asks what happens when the layer is equal. **Specificity** tells whether a flag names one path or fans out. `BROADCAST = 0` means the flag applies to every engine stage. `EXPLICIT = 20` means the user named one path.
 - In the valid same-layer case, `--mem-fraction-static` broadcasts `0.3`, while the dotted `stages.thinker.engine.mem_fraction_static` explicitly sets `0.6` for thinker. Both patches sit at CLI layer 20.
-- Phase 6 orders the valid case: broadcast `0.3` applies before explicit `0.6`, because `20 > 0` at specificity.
-- Phase 7 gives the outcome. The explicit dotted value wins as `0.6`, and `require_no_conflicts()` accepts the pair. The final summary retains the earlier inputs and application chain: both input orders apply `10 YAML /models/file → 20 CLI /models/flag` and resolve `/models/flag`.
+- Phase 6 orders the valid case: broadcast `0.3` applies before explicit `0.6`, because `20 > 0` at specificity. Phase 7 gives the outcome: dotted `0.6` wins and `require_no_conflicts()` accepts the pair.
+- Phases 8–10 start an independent case in the same slot, so only one new example changes at a time. Dotted CLI writes `model_path = /models/a`; typed `--model-path` writes `/models/b`. Both are explicit at layer 20 and write the same path.
+- Phase 9 shows the tie: layer, specificity and path match, but the values disagree. Phase 10 raises `DuplicatePatchError` before ordered application. The final summary retains the earlier different-layer chain and the specificity result `0.3 → 0.6`.
 
 ### Formula and symbols
 
@@ -242,6 +243,10 @@ The valid same-layer comparison uses specificity $s$:
 
 $$L=20,\qquad s_{broadcast}=0<s_{dotted}=20\quad\Rightarrow\quad 0.3\rightarrow0.6$$
 
+The independent conflict has the same layer, specificity and `model_path` depth, but different values:
+
+$$L_a=L_b=20,\quad s_a=s_b=20,\quad d_a=d_b=1,\quad /models/a\ne/models/b\quad\Rightarrow\quad \texttt{DuplicatePatchError}$$
+
 | Symbol | Meaning | Source |
 |---|---|---|
 | $P_y$ | YAML `model_path = /models/file`, layer 10 | `ConfigPatch.create()` |
@@ -252,6 +257,7 @@ $$L=20,\qquad s_{broadcast}=0<s_{dotted}=20\quad\Rightarrow\quad 0.3\rightarrow0
 | $L_y,L_c$ | YAML and CLI layer ranks | `Layer.USER_FILE`, `Layer.CLI` |
 | $L$ | Source layer in the same-layer example | `Layer.CLI = 20` |
 | $s$ | Specificity | `BROADCAST = 0`, `EXPLICIT = 20` |
+| $d$ | Path segment count, used only to show the conflict's identical rank | `model_path = 1` |
 
 ### The numbers on the stage
 
@@ -259,12 +265,13 @@ $$L=20,\qquad s_{broadcast}=0<s_{dotted}=20\quad\Rightarrow\quad 0.3\rightarrow0
 |---|---|---|---|
 | Different layers | `10 YAML /models/file`, `20 CLI /models/flag`, in both input orders | `20 > 10` at layer | Both resolve `/models/flag` |
 | Same layer, different specificity | Broadcast `0.3`, explicit dotted `0.6`, both at layer 20 | `20 > 0` at specificity | Dotted `0.6` wins; no conflict |
+| Same rank, different values | Explicit `/models/a` and `/models/b`, both at layer 20 and writing `model_path` | Identical rank cannot choose a winner | `DuplicatePatchError` before apply |
 
-`ConfigPatchSet.merge()` concatenates inputs, while `ordered()` sorts by `(layer, specificity, path depth, insertion order)`. The valid dotted example differs at specificity, so insertion order does not decide it. `ConfigResolver.resolve()` calls `require_no_conflicts()` before `ordered()`, and this pair passes that check.
+`ConfigPatchSet.merge()` concatenates inputs, while `ordered()` sorts by `(layer, specificity, path depth, insertion order)`. The valid dotted example differs at specificity, so insertion order does not decide it. `ConfigResolver.resolve()` calls `require_no_conflicts()` before `ordered()`: the specificity pair passes, while the equal-rank disagreement stops before either value applies.
 
 ### Implementation boundaries
 
-Insertion order remains the final tie-break for accepted patches. Equal-rank conflicts, container-before-nested ordering and other path-depth cases are not expanded. Derived-name handling and model loading stay off the stage. The public tests were read, not run locally.
+Insertion order remains the final tie-break for accepted patches. Container-before-nested ordering and other path-depth cases are not expanded. Derived-name handling and model loading stay off the stage. The public tests were read, not run locally.
 
 ### Sources
 
@@ -272,7 +279,8 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 - The public YAML patch, CLI flag, both merge orders and both `/models/flag` assertions: <code>tests/<wbr>unit_test/<wbr>config/<wbr>test_<wbr>config_<wbr>set.py:312-327</code>.
 - The explicit dotted `0.6` beating broadcast `0.3` without a conflict: <code>tests/<wbr>unit_test/<wbr>config/<wbr>test_<wbr>config_<wbr>patch.py:47-56</code>.
-- Layer and specificity values, rank construction, merging, ordering, winners and the successful conflict check: <code>sglang_omni/<wbr>config/<wbr>patch.py:51-60</code>, <code>sglang_omni/<wbr>config/<wbr>patch.py:82-99</code>, <code>sglang_omni/<wbr>config/<wbr>patch.py:170-172</code>, <code>sglang_omni/<wbr>config/<wbr>patch.py:197-199</code>, <code>sglang_omni/<wbr>config/<wbr>patch.py:213-253</code>.
+- The equal-rank `/models/a` versus `/models/b` conflict and its error: <code>tests/<wbr>unit_test/<wbr>config/<wbr>test_<wbr>config_<wbr>patch.py:79-96</code>.
+- Layer and specificity values, rank construction, merging, ordering, winners and conflict checks: <code>sglang_omni/<wbr>config/<wbr>patch.py:51-60</code>, <code>sglang_omni/<wbr>config/<wbr>patch.py:82-99</code>, <code>sglang_omni/<wbr>config/<wbr>patch.py:170-172</code>, <code>sglang_omni/<wbr>config/<wbr>patch.py:197-199</code>, <code>sglang_omni/<wbr>config/<wbr>patch.py:213-276</code>.
 - `require_no_conflicts()` before ordered application: <code>sglang_omni/<wbr>config/<wbr>resolver.py:54-65</code>.
 
 ### Next

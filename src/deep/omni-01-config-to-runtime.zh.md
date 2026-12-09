@@ -217,9 +217,9 @@ $$L_{cli}=20>L_{yaml}=10\quad\Rightarrow\quad P_{yaml}\rightarrow P_{cli}$$
 
 第 5 步用相反的输入顺序合并两个不同层级的补丁，检查结果是否改变。
 
-## 第 5 步 · 先比层级，再比 specificity
+## 第 5 步 · 先比层级和 specificity，再处理同 rank 冲突
 
-> **一句话：** 不同层级按 rank 排序；同一 CLI 层里，显式点式路径胜过广播参数。
+> **一句话：** 不同层级按 rank 排序；同层用 specificity 分胜负，同 rank 的分歧则抛出 `DuplicatePatchError`。
 
 ### 图上是什么
 
@@ -227,8 +227,9 @@ $$L_{cli}=20>L_{yaml}=10\quad\Rightarrow\quad P_{yaml}\rightarrow P_{cli}$$
 - 第 0–4 相保留不同层级的对照。左图按 `10 YAML /models/file → 20 CLI /models/flag` 合并，右图交换输入。排序只移动右图卡片，不改输入序号。两图都按 `10 YAML → 20 CLI` 应用，解析为 `/models/flag`。
 - 第 5 相追问层级相同时怎么办。**specificity** 说明参数是指定一条路径，还是广播到多处。`BROADCAST = 0` 表示用于每个 engine stage，`EXPLICIT = 20` 表示明确指定一条路径。
 - 有效的同层例子里，`--mem-fraction-static` 广播 `0.3`，点式 `stages.thinker.engine.mem_fraction_static` 只给 thinker 设置 `0.6`。两个补丁都在 CLI 第 20 层。
-- 第 6 相给有效例子排序：广播的 `0.3` 先应用，显式的 `0.6` 后应用，因为 specificity 是 `20 > 0`。
-- 第 7 相给出结果。点式的 `0.6` 胜出，`require_no_conflicts()` 接受这对补丁。末相保留前面的输入和应用链：两种输入顺序都按 `10 YAML /models/file → 20 CLI /models/flag` 应用，解析为 `/models/flag`。
+- 第 6 相给有效例子排序：广播的 `0.3` 先应用，显式的 `0.6` 后应用，因为 specificity 是 `20 > 0`。第 7 相给出结果：点式 `0.6` 胜出，`require_no_conflicts()` 接受这对补丁。
+- 第 8–10 相在同一位置开始独立例子，一次只改变一个例子。点式 CLI 写 `model_path = /models/a`，typed `--model-path` 写 `/models/b`。两者都在第 20 层、都是 explicit，而且写同一路径。
+- 第 9 相展示平局：层级、specificity 和路径都相同，值却不同。第 10 相在按序应用前抛出 `DuplicatePatchError`。末相保留不同层级的应用链和 specificity 的 `0.3 → 0.6` 结果。
 
 ### 公式与符号
 
@@ -242,6 +243,10 @@ $$R=\operatorname{last}_{model\_path}(O(P))=\texttt{/models/flag}$$
 
 $$L=20,\qquad s_{broadcast}=0<s_{dotted}=20\quad\Rightarrow\quad 0.3\rightarrow0.6$$
 
+独立的冲突在层级、specificity 和 `model_path` 深度上相同，但值不同：
+
+$$L_a=L_b=20,\quad s_a=s_b=20,\quad d_a=d_b=1,\quad /models/a\ne/models/b\quad\Rightarrow\quad \texttt{DuplicatePatchError}$$
+
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $P_y$ | YAML 的 `model_path = /models/file`，第 10 层 | `ConfigPatch.create()` |
@@ -252,6 +257,7 @@ $$L=20,\qquad s_{broadcast}=0<s_{dotted}=20\quad\Rightarrow\quad 0.3\rightarrow0
 | $L_y,L_c$ | YAML 和 CLI 的层级 | `Layer.USER_FILE`、`Layer.CLI` |
 | $L$ | 同层例子的来源层级 | `Layer.CLI = 20` |
 | $s$ | specificity | `BROADCAST = 0`、`EXPLICIT = 20` |
+| $d$ | 路径段数，只用于说明冲突的 rank 相同 | `model_path = 1` |
 
 ### 代入图上的数
 
@@ -259,12 +265,13 @@ $$L=20,\qquad s_{broadcast}=0<s_{dotted}=20\quad\Rightarrow\quad 0.3\rightarrow0
 |---|---|---|---|
 | 不同层级 | `10 YAML /models/file` 和 `20 CLI /models/flag`，两种输入顺序 | 层级 `20 > 10` | 都解析为 `/models/flag` |
 | 同层、specificity 不同 | 广播 `0.3` 和显式点式 `0.6`，都在第 20 层 | specificity `20 > 0` | 点式 `0.6` 胜出，无冲突 |
+| 同 rank、值不同 | explicit 的 `/models/a` 和 `/models/b`，都在第 20 层写 `model_path` | 相同 rank 无法选出赢家 | 应用前报 `DuplicatePatchError` |
 
-`ConfigPatchSet.merge()` 按输入拼接，`ordered()` 按 `(layer, specificity, path depth, insertion order)` 排序。有效的点式例子在 specificity 已经分出先后，不需要插入顺序决胜。`ConfigResolver.resolve()` 先调用 `require_no_conflicts()`，再调用 `ordered()`，这对补丁通过检查。
+`ConfigPatchSet.merge()` 按输入拼接，`ordered()` 按 `(layer, specificity, path depth, insertion order)` 排序。有效的点式例子在 specificity 已经分出先后，不需要插入顺序决胜。`ConfigResolver.resolve()` 先调用 `require_no_conflicts()`，再调用 `ordered()`：specificity 这对通过检查，同 rank 分歧在应用任何值之前停止。
 
 ### 实现边界
 
-插入顺序仍是被接受补丁的最后一个决胜条件。同 rank 冲突、容器先于嵌套路径等其他路径深度例子不展开，派生名字和模型加载也不画。公开测试只经过阅读，没有在本机运行。
+插入顺序仍是被接受补丁的最后一个决胜条件。容器先于嵌套路径等其他路径深度例子不展开，派生名字和模型加载也不画。公开测试只经过阅读，没有在本机运行。
 
 ### 出处
 
@@ -272,7 +279,8 @@ $$L=20,\qquad s_{broadcast}=0<s_{dotted}=20\quad\Rightarrow\quad 0.3\rightarrow0
 
 - 公开 YAML 补丁、CLI 参数、两种合并顺序和两次 `/models/flag` 断言：<code>tests/<wbr>unit_test/<wbr>config/<wbr>test_<wbr>config_<wbr>set.py:312-327</code>。
 - 显式点式 `0.6` 胜过广播 `0.3`，且不冲突：<code>tests/<wbr>unit_test/<wbr>config/<wbr>test_<wbr>config_<wbr>patch.py:47-56</code>。
-- 层级和 specificity 数值、rank 构造、merge、排序、赢家和成功的冲突检查：<code>sglang_omni/<wbr>config/<wbr>patch.py:51-60</code>、<code>sglang_omni/<wbr>config/<wbr>patch.py:82-99</code>、<code>sglang_omni/<wbr>config/<wbr>patch.py:170-172</code>、<code>sglang_omni/<wbr>config/<wbr>patch.py:197-199</code>、<code>sglang_omni/<wbr>config/<wbr>patch.py:213-253</code>。
+- 同 rank 的 `/models/a` 与 `/models/b` 冲突及报错：<code>tests/<wbr>unit_test/<wbr>config/<wbr>test_<wbr>config_<wbr>patch.py:79-96</code>。
+- 层级和 specificity 数值、rank 构造、merge、排序、赢家和冲突检查：<code>sglang_omni/<wbr>config/<wbr>patch.py:51-60</code>、<code>sglang_omni/<wbr>config/<wbr>patch.py:82-99</code>、<code>sglang_omni/<wbr>config/<wbr>patch.py:170-172</code>、<code>sglang_omni/<wbr>config/<wbr>patch.py:197-199</code>、<code>sglang_omni/<wbr>config/<wbr>patch.py:213-276</code>。
 - 先 `require_no_conflicts()` 再按序应用：<code>sglang_omni/<wbr>config/<wbr>resolver.py:54-65</code>。
 
 ### 接下来
