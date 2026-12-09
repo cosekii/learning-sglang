@@ -30,8 +30,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'A later window repeats 25 old frames. The next 800 ms chunk is due at the red line.',
-    captionZh: '后续窗口重算 25 帧旧内容。下段 800 ms 声音须在红线前就绪。',
+    caption: 'The vocoder rereads 25 old frames but keeps only 10 new outputs. The next 800 ms chunk is due at the red line.',
+    captionZh: 'vocoder 重算 25 帧旧内容，只留下 10 帧新输出。下段 800 ms 声音须在红线前就绪。',
   }, {
     caption: 'Three matching windows share one model call. Each request still gets its own sound chunk.',
     captionZh: '三个匹配窗口共用一次模型调用。每个请求仍拿到自己的声音 chunk。',
@@ -102,11 +102,12 @@
     { name: 'MiniCPM-o · full duplex', batch: 'next chunk per session', kept: 'saved decoder work', graph: 'one chunk-making loop', batchZh: '每个 session 的下个 chunk', keptZh: '已存的解码工作', graphZh: '一个生成 chunk 的循环' },
     { name: 'Fish S2 Pro', batch: 'completed requests only', kept: 'codes + sound tail', graph: 'not connected here', batchZh: '只 batch 已完成请求', keptZh: 'codes + 声音尾巴', graphZh: '这里没有接入' },
   ]);
-  const oldFrameState = $derived(phase === 0 ? t('decoded before', '之前解码过') : phase < 4 ? t('decoded again', '再次解码') : t('decoded again · not emitted', '再次解码 · 不输出'));
-  const newFrameState = $derived(phase < 2 ? t('waiting', '等待') : phase < 4 ? t('decoded', '已解码') : t('decoded + emitted', '解码并输出'));
-  const statelessVocoder = $derived(phase < 3 ? t('waiting', '等待') : phase < 4 ? `${VOC_STATELESS_INPUT_FRAMES} ${t('in', '帧入')}` : `${VOC_NEW_FRAMES} ${t('out', '帧出')}`);
-  const statelessOutput = $derived(phase < 4 ? `0 ${t('new frames out', '帧新内容输出')}` : `${VOC_NEW_FRAMES} ${t('new frames', '帧新内容')}`);
-  const statelessOutputNote = $derived(phase < 4 ? t('waiting', '等待') : `= ${OPT_VOCODER_CHUNK_MS} ms ${t('sound', '声音')}`);
+  const PLAYBACK_CHUNK = 3;
+  const firstOldFrame = PLAYBACK_CHUNK * VOC_NEW_FRAMES - VOC_LEFT_CONTEXT_FRAMES + 1;
+  const firstNewFrame = PLAYBACK_CHUNK * VOC_NEW_FRAMES + 1;
+  const lastNewFrame = firstNewFrame + VOC_NEW_FRAMES - 1;
+  const windowFrames = Array.from({ length: VOC_STATELESS_INPUT_FRAMES }, (_, i) => firstOldFrame + i);
+  const statelessVocoder = $derived(phase < 3 ? t('waiting', '等待') : `${VOC_STATELESS_INPUT_FRAMES} ${t('in', '帧入')}`);
   const sharedCount = $derived(Math.max(0, Math.min(VOC_BATCH_REQUEST_COUNT, phase - 3)));
   const sharedMember = (index: number, id: string) => phase >= 7 ? `→ ${id} ${t('sound', '声音')}` : sharedCount > index ? t('joined the group', '已加入共享组') : t('waiting', '等待');
   const slotTitle = $derived(phase < 1 ? t('empty slot', '空 slot') : t('saved work', '已存工作'));
@@ -156,7 +157,7 @@
   const retirementStroke = (tone: string) => tone === 'held' ? 'var(--gen)' : 'var(--line)';
   const fishVocoder = $derived(phase < 2 ? t('waiting', '等待') : phase === 2 ? `${VOC_FISH_CODEBOOK_ROWS} ${t('in', '条入')}` : `1 ${t('frame out', '帧出')}`);
   const playbackX = $derived(phone ? 18 : step === 0 ? 30 : 330);
-  const playbackY = $derived(phone ? 198 : (step === 0 ? 426 : 325));
+  const playbackY = $derived(phone ? (step === 0 ? 206 : 198) : (step === 0 ? 426 : 325));
   const playbackW = $derived(phone ? 264 : step === 0 ? 660 : 360);
   const playbackH = $derived(phone ? (step === 7 ? 90 : 82) : (step === 7 ? 120 : 110));
   const playbackChunkW = $derived((playbackW - 24) / 2);
@@ -173,40 +174,58 @@
         </marker>
       </defs>
       {#if step === 0}
-        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'One stateless window' : 'One stateless later window repeats earlier work', phone ? '一个无状态窗口' : '无状态后续窗口重复计算旧内容')}</text>
-        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'vocoder = frames → sound · blue = new' : 'vocoder = codec frames → sound · blue = new frames', phone ? 'vocoder = frames → 声音 · 蓝 = 新帧' : 'vocoder = codec frames → 声音 · 蓝 = 新帧')}</text>
+        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Old frames in; new sound out' : 'Old frames go in again; only new sound leaves', phone ? '旧帧重算，只留新声' : '旧帧再次输入，只把新声音留下')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 48 : 55} class="label">{t(phone ? '1 codec frame = 80 ms · blue = new' : 'after chunks 1–3 · one codec frame = 80 ms · blue = new', phone ? '1 帧 = 80 ms · 蓝 = 新帧' : '前 3 段已输出 · 1 个 codec 帧 = 80 ms · 蓝 = 新帧')}</text>
+        {@const stripX = phone ? 24 : 48}
+        {@const cellW = phone ? 7.2 : 17.6}
+        {@const oldW = cellW * VOC_LEFT_CONTEXT_FRAMES}
+        {@const newW = cellW * VOC_NEW_FRAMES}
+        {#if !phone}<rect x="30" y="82" width="660" height="204" rx="12" fill="var(--bg)" stroke="var(--line)" />{/if}
+        <g data-window-frames={VOC_STATELESS_INPUT_FRAMES}>
+          {#each windowFrames as frame, i}
+            <rect data-frame-index={frame} data-old-frame={i < VOC_LEFT_CONTEXT_FRAMES ? 'true' : undefined} data-new-frame={i >= VOC_LEFT_CONTEXT_FRAMES ? 'true' : undefined}
+              x={stripX + i * cellW} y={phone ? 72 : 110} width={cellW - 0.6} height={phone ? 18 : 26} rx="1.5"
+              fill={i >= VOC_LEFT_CONTEXT_FRAMES ? 'var(--accent-soft)' : phase >= 3 ? 'var(--faint)' : 'white'}
+              stroke={i >= VOC_LEFT_CONTEXT_FRAMES ? 'var(--accent)' : 'var(--faint)'} />
+          {/each}
+        </g>
+        <g opacity={show(1)} style="transition: opacity 300ms">
+          <rect x={stripX - 3} y={phone ? 58 : 86} width={oldW + 6} height={phone ? 38 : 58} rx="5" fill="none" stroke="var(--faint)" />
+          <rect x={stripX + oldW - 3} y={phone ? 58 : 86} width={newW + 6} height={phone ? 38 : 58} rx="5" fill="none" stroke="var(--accent)" />
+          <text x={stripX + oldW / 2} y={phone ? 68 : 102} text-anchor="middle" class="small strong">{firstOldFrame}–{firstNewFrame - 1} · {VOC_LEFT_CONTEXT_FRAMES} {t('old', '帧旧内容')}</text>
+          <text x={stripX + oldW + newW / 2} y={phone ? 68 : 102} text-anchor="middle" class="small strong">{firstNewFrame}–{lastNewFrame} · {VOC_NEW_FRAMES} {t('new', '帧新内容')}</text>
+        </g>
+        <text data-window-definition x={W / 2} y={phone ? 108 : 158} text-anchor="middle" class={phone ? 'small strong' : 'result'} opacity={show(2)} style="transition: opacity 300ms">
+          {t(phone ? `window = one pass · ${VOC_LEFT_CONTEXT_FRAMES} old + ${VOC_NEW_FRAMES} new = ${VOC_STATELESS_INPUT_FRAMES}` : `window = one decode pass · ${VOC_LEFT_CONTEXT_FRAMES} old + ${VOC_NEW_FRAMES} new = ${VOC_STATELESS_INPUT_FRAMES} input frames`, phone ? `window = 一次解码 · ${VOC_LEFT_CONTEXT_FRAMES} 旧 + ${VOC_NEW_FRAMES} 新 = ${VOC_STATELESS_INPUT_FRAMES} 帧` : `window = 一次解码 · ${VOC_LEFT_CONTEXT_FRAMES} 帧旧 + ${VOC_NEW_FRAMES} 帧新 = ${VOC_STATELESS_INPUT_FRAMES} 帧输入`)}
+        </text>
+        <g data-stateless-definition opacity={show(3)} style="transition: opacity 300ms">
+          <text x={W / 2} y={phone ? 126 : 182} text-anchor="middle" class="small">{t('stateless = no saved decoder work between windows', 'stateless = 窗口之间没有保存解码工作')}</text>
+          {#if phone}<text x={W / 2} y="144" text-anchor="middle" class="small">{t(`→ frames ${firstOldFrame}–${firstNewFrame - 1} go in again`, `→ 第 ${firstOldFrame}–${firstNewFrame - 1} 帧再次输入`)}</text>
+          {:else}<text x={W / 2} y="202" text-anchor="middle" class="small">{t(`→ frames ${firstOldFrame}–${firstNewFrame - 1} go in again`, `→ 第 ${firstOldFrame}–${firstNewFrame - 1} 帧再次输入`)}</text>{/if}
+        </g>
         {#if !phone}
-          <rect x="30" y="88" width="660" height="190" rx="12" fill="var(--bg)" stroke="var(--line)" />
-          <text x="48" y="110" class="small strong">{t('INPUT TO THIS WINDOW', '这个窗口的输入')}</text>
-          <g>
-            <rect x="48" y="122" width="360" height="58" rx="8" fill="white" stroke="var(--faint)" />
-            <text x="228" y="145" text-anchor="middle" class="result">{VOC_LEFT_CONTEXT_FRAMES} {t('old frames', '帧旧内容')}</text>
-            <text x="228" y="167" text-anchor="middle" class="small">{oldFrameState}</text>
+          <g opacity={show(3)} style="transition: opacity 300ms">
+            <rect x="275" y="216" width="170" height="28" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="360" y="235" text-anchor="middle" class="small strong" data-stateless-vocoder>vocoder · {statelessVocoder}</text>
           </g>
-          <g>
-            <rect x="416" y="122" width="144" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="488" y="145" text-anchor="middle" class="result">{VOC_NEW_FRAMES} {t('new frames', '帧新内容')}</text>
-            <text x="488" y="167" text-anchor="middle" class="small">{newFrameState}</text>
-            <text x="304" y="203" text-anchor="middle" class="result" opacity={show(2)} style="transition: opacity 300ms">{VOC_LEFT_CONTEXT_FRAMES} + {VOC_NEW_FRAMES} = {VOC_STATELESS_INPUT_FRAMES} {t('input frames', '帧输入')}</text>
+          <g opacity={show(4)} style="transition: opacity 300ms">
+            <rect x="48" y="250" width="290" height="28" rx="7" fill="white" stroke="var(--faint)" />
+            <text x="193" y="269" text-anchor="middle" class="small" data-old-output>{VOC_LEFT_CONTEXT_FRAMES} {t('old outputs → discarded', '帧旧输出 → 丢弃')}</text>
+            <rect x="382" y="250" width="290" height="28" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="527" y="269" text-anchor="middle" class="small strong" data-new-output>{VOC_NEW_FRAMES} {t(`new outputs → chunk ${PLAYBACK_CHUNK + 1} · ${OPT_VOCODER_CHUNK_MS} ms`, `帧新输出 → 第 ${PLAYBACK_CHUNK + 1} 段 · ${OPT_VOCODER_CHUNK_MS} ms`)}</text>
           </g>
-          <g>
-            <line x1="570" y1="151" x2="595" y2="151" stroke={phase >= 3 ? 'var(--accent)' : 'var(--faint)'} stroke-width="2" marker-end="url(#voc-arrow)" />
-            <rect x="603" y="122" width="70" height="58" rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--faint)'} />
-            <text x="638" y="145" text-anchor="middle" class="small strong">vocoder</text>
-            <text x="638" y="167" text-anchor="middle" class="small">{statelessVocoder}</text>
+        {:else}
+          <text x={W / 2} y="164" text-anchor="middle" class="small strong" data-stateless-vocoder opacity={show(3)} style="transition: opacity 300ms">vocoder · {statelessVocoder}</text>
+          <g opacity={show(4)} style="transition: opacity 300ms">
+            <text x="18" y="182" class="small" data-old-output>{VOC_LEFT_CONTEXT_FRAMES} {t('old out discarded', '帧旧输出丢弃')}</text>
+            <text x="282" y="182" text-anchor="end" class="small strong" data-new-output>{VOC_NEW_FRAMES} {t(`new out → chunk ${PLAYBACK_CHUNK + 1}`, `帧新输出 → 第 ${PLAYBACK_CHUNK + 1} 段`)}</text>
           </g>
-          <g>
-            <line x1="638" y1="181" x2="638" y2="197" stroke={phase >= 4 ? 'var(--accent)' : 'var(--faint)'} stroke-width="2" marker-end="url(#voc-arrow)" />
-            <rect x="500" y="202" width="173" height="48" rx="8" fill={phase >= 4 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--faint)'} />
-            <text x="586" y="222" text-anchor="middle" class="small strong">{statelessOutput}</text>
-            <text x="586" y="241" text-anchor="middle" class="small">{statelessOutputNote}</text>
-          </g>
+        {/if}
+        {#if !phone}
           {#each roadmap as item, i}
             {@const x = 30 + i * 225}
             <g opacity={show(5 + i)} style="transition: opacity 300ms">
-              {#if i === 0}
-                <text x="30" y="310" class="small strong">{t('THIS CHAPTER · THREE WAYS TO CHANGE THE WORK', '本章地图 · 三种改变工作的方式')}</text>
-              {/if}
+              {#if i === 0}<text x="30" y="310" class="small strong">{t('THIS CHAPTER · THREE WAYS TO CHANGE THE WORK', '本章地图 · 三种改变工作的方式')}</text>{/if}
               <rect x={x} y="326" width="210" height="86" rx="10" fill="var(--bg)" stroke="var(--line)" />
               <text x={x + 15} y="350" class="result">{i + 1}</text>
               <text x={x + 15} y="374" class="small strong">{t(item.title, item.titleZh)}</text>
@@ -214,25 +233,11 @@
             </g>
           {/each}
         {:else}
-          <rect x="18" y="66" width="264" height="104" rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x="32" y="84" class="small strong">{t('INPUT TO THIS WINDOW', '这个窗口的输入')}</text>
-          <g>
-            <rect x="32" y="94" width="112" height="38" rx="7" fill="white" stroke="var(--faint)" />
-            <text x="88" y="107" text-anchor="middle" class="small">{VOC_LEFT_CONTEXT_FRAMES} {t('old frames', '帧旧内容')}</text>
-            <text x="88" y="125" text-anchor="middle" class="small">{phase === 0 ? t('decoded before', '之前解码过') : phase < 4 ? t('decoded again', '再次解码') : t('again · no out', '重算 · 不输出')}</text>
-          </g>
-          <g>
-            <rect x="156" y="94" width="112" height="38" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="212" y="107" text-anchor="middle" class="small">{VOC_NEW_FRAMES} {t('new frames', '帧新内容')}</text>
-            <text x="212" y="125" text-anchor="middle" class="small">{newFrameState}</text>
-          </g>
-          <text x="150" y="149" text-anchor="middle" class="small" opacity={show(2)} style="transition: opacity 300ms">{VOC_LEFT_CONTEXT_FRAMES} + {VOC_NEW_FRAMES} = {VOC_STATELESS_INPUT_FRAMES} {t('input frames', '帧输入')}</text>
-          <text x="150" y="164" text-anchor="middle" class="small strong">{phase < 3 ? `vocoder · ${t('waiting', '等待')}` : phase === 3 ? `${VOC_STATELESS_INPUT_FRAMES} ${t('in', '帧入')}` : `${VOC_STATELESS_INPUT_FRAMES} ${t('in', '帧入')} → ${VOC_NEW_FRAMES} ${t('out', '帧出')} · ${OPT_VOCODER_CHUNK_MS} ms`}</text>
           {#each ['batch', 'keep', 'replay'] as item, i}
-            <text x={18 + i * 93} y="186" class="small strong" opacity={show(5 + i)} style="transition: opacity 300ms">{i + 1} {t(item, ['合并', '保留', '重放'][i])}</text>
+            <text x={18 + i * 93} y="196" class="small strong" opacity={show(5 + i)} style="transition: opacity 300ms">{i + 1} {t(item, ['合并', '保留', '重放'][i])}</text>
           {/each}
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Qwen3-Omni · 10 new frames = 800 ms playback' : 'Qwen3-Omni stateless window; 800 ms is playback time, not compute time.', phone ? 'Qwen3-Omni · 10 帧新内容 = 800 ms 播放' : 'Qwen3-Omni 无状态窗口；800 ms 是播放时长，不是计算耗时。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed frame numbers · 800 ms is playback time' : 'Constructed frame numbers; 800 ms is playback time, not compute time.', phone ? '帧号为构造示例 · 800 ms 是播放时长' : '帧号为构造示例；800 ms 是播放时长，不是计算耗时。')}</text>
       {:else if step === 1}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Batch windows · 1/3' : 'Batch matching windows · 1 of 3', phone ? '合并匹配窗口 · 1/3' : '合并匹配窗口 · 1 / 3')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'this match = same length and window kind' : 'this example matches frame count and window kind', phone ? '本例匹配 = 长度和窗口类型相同' : '本例匹配窗口的帧数和窗口类型')}</text>
@@ -558,8 +563,8 @@
           <rect x={playbackX + 12} y={playbackY + (phone ? 38 : 43)} width={playbackChunkW} height={phone ? 24 : 30} rx="4" fill="none" stroke="var(--line)" />
           <rect x={playbackX + 12 + playbackChunkW} y={playbackY + (phone ? 38 : 43)} width={playbackChunkW} height={phone ? 24 : 30} rx="4" fill="none" stroke="var(--line)" />
           <line x1={playbackX + 12 + playbackChunkW} y1={playbackY + (phone ? 35 : 40)} x2={playbackX + 12 + playbackChunkW} y2={playbackY + (phone ? 65 : 76)} stroke="var(--eos)" stroke-width="2" />
-          <text x={playbackX + 12 + playbackChunkW / 2} y={playbackY + (phone ? 52 : 62)} text-anchor="middle" class="small">{t('chunk 1 · plays first', '第 1 段 · 先播放')}</text>
-          <text x={playbackX + 12 + playbackChunkW * 1.5} y={playbackY + (phone ? 52 : 62)} text-anchor="middle" class="small">{step === 7 ? t('chunk 2 · on time?', '第 2 段 · 准时了吗？') : t('chunk 2 · next up', '第 2 段 · 下一段')}</text>
+          <text x={playbackX + 12 + playbackChunkW / 2} y={playbackY + (phone ? 52 : 62)} text-anchor="middle" class="small">{step === 0 ? t(`chunk ${PLAYBACK_CHUNK} · plays now`, `第 ${PLAYBACK_CHUNK} 段 · 正在播放`) : t('chunk 1 · plays first', '第 1 段 · 先播放')}</text>
+          <text x={playbackX + 12 + playbackChunkW * 1.5} y={playbackY + (phone ? 52 : 62)} text-anchor="middle" class="small">{step === 7 ? t('chunk 2 · on time?', '第 2 段 · 准时了吗？') : step === 0 ? t(`chunk ${PLAYBACK_CHUNK + 1} · next up`, `第 ${PLAYBACK_CHUNK + 1} 段 · 下一段`) : t('chunk 2 · next up', '第 2 段 · 下一段')}</text>
           {#if step === 0}
             <text x={playbackX + playbackW / 2} y={playbackY + (phone ? 74 : 96)} text-anchor="middle" class="small">{t('next chunk must be ready at the red line', '下一段必须在红线前就绪')}</text>
           {:else}

@@ -1,3 +1,19 @@
+## 2026-12-08 22:28 PST · lane k1 · Omni-115 Chapter 10 Step 1：先看连续帧，再命名窗口
+
+- **范围与选单**：开始 HEAD＝`077bc3cb`，工作树干净。`f7b5a249` 已完成并推送 Omni-114，本轮不重复返工；Omni 表中没有开放 P0。按同章后续 scoped 单元只修 **Omni-115** 的 Chapter 10 Step 1、双语 deep／MDX、生成 transcript 和本报告，不碰其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-115 修复材料**，finding 不自行关闭；Omni-116～122 留给后续单元。
+- **图与相位**：相位 0 先画连续的第 6–40 帧，相位 1 标出第 6–30 帧为 25 帧旧内容、第 31–40 帧为 10 帧新内容，相位 2 才定义 `window = one decode pass`，相位 3 才定义 `stateless = no saved decoder work between windows`。旧帧格随 35 帧输入改变填充；下一相明确 `25 old outputs → discarded`，只把 10 帧新输出交给第 4 段。台上直接给出 `1 codec frame = 80 ms` 和 `10 frames × 80 ms = 800 ms`，不再只放在 deep。
+- **播放与接缝**：保留 Omni-114 的播放轴，明确第 3 段正在播放、第 4 段须在红线前就绪，构造帧号与两个 chunk 对齐。地图和 Step 2 的三个首个窗口不变，deep 的 `Next` 仍交给跨请求 batching。手机保留同一组 35 个帧格、定义、旧输出丢弃和播放 deadline；中文手机标题缩短以避开 loops 徽标。R1：「vocoder 重算 25 帧旧内容但丢掉旧声音，只留下 10 帧新内容，让第 4 段赶上第 3 段结尾。」scoped M/S/F/X＝**1/0/0/0**。
+- **独立复审**：`pstack-reviewer` 因配置的模型不存在而未运行。general fallback 核对当前 diff、源码、transcript、双语 deep 和实时 DOM 后给 **GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞、must-fix 0**。fresh probe 复核了英桌面和中文 390 px 的相位顺序、35 个连续格、输出丢弃、播放进度及 Step 1→2 入口。以上是作者侧材料，不是协调 verdict，也不是实际儿童冷读。
+- **最终硬门**：`npm run build` **122 页**通过；Chapter 10 transcript 连续两次 SHA-256 均为 `2c649c170223dc779dba52b23657c96da1814b387b1594e7a8b90e539697aabe`，**8 步、0 flags**；Step 1 readability **0 机械问题**；deep-check **ok（8 steps）**；zh-check **all clear**；英文整章和中文 Step 1 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原。
+- **逐相与 drawer 证据**：`.bot/out/omni115-window-audit/report.json` 记录 **6 stage entries／66 stage states＋8 deep entries，`failures=[]`、`negativeControlDetected=true`**。覆盖英中桌面、中文 390 px、direct／initial，以及英中 × 1440／360／390／430 px drawer。审计断言连续帧先于术语、25＋10＝35、旧输出丢弃、80 ms 对象、播放进度、ARIA、文字出界／重叠、caption、drawer 焦点与容纳。最低可见 SVG **11.000004 CSS px**；手机 controls 底边最大 **795.578125 px**，低于 844 px viewport；drawer 最大正文／页面横溢均为 **0**。复跑：`BASE=http://localhost:4911/learning-sglang/omni/ch/10-vocoder-optimization/ node .bot/out/omni115-window-audit.mjs`。
+- **图像与环境边界**：代表图 `.bot/out/omni115-window-audit/s1-zh-390-direct-p10.png` 已生成；当前模型和 fallback reviewer 均不能读取 PNG，未目检，不声称人类视觉或真实儿童冷读通过。未运行真实 SGLang-Omni、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4911** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4911`，打开 `http://localhost:4911/learning-sglang/omni/ch/10-vocoder-optimization/?step=1`。下一单元先重读 direction，再取 Omni-116 或当时最老且无已推修复的合格项。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni Chapter 10 Step 1 的 Omni-115：先画连续帧和 25 旧＋10 新，再命名 window／stateless，并在台上丢弃旧输出、保留 80 ms 换算。
+fallback reviewer GO：12/12、24/24、0 内容洞、0 最终显示洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 6 entries、66 stage states＋8 deep states 零失败，手机 controls 最大 795.578125 px。代表图未目检；Omni-115 不自行关闭。
+
+---
+
 ## 2026-12-08 21:32 PST · lane k2 · ML-147：Ch.25 Step 1 的 rollout 目的与消费者
 
 - **范围与选单**：开始 HEAD＝`38ca5c70`，工作树干净。Ch.40 Step 3 已由 `90d666ba／38ca5c70` 完成；开放 P0 ML-115／116 分别已有已推修复 `a5a6bdff／7d7c6a08`，不重复返工。按 direction 只修 **ML-147** 的 Ch.25 Step 1 与 Step 1→2 接缝，不改其他步、其他章或 `.bot/memory/`。本轮形成 **1 项 ML-147 修复材料**，finding 新增／关闭 **0／0**，ML-147 保持开放，待协调固定复审。

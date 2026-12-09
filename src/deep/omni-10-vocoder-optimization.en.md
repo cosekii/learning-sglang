@@ -1,14 +1,15 @@
 ## Step 1 · A later window works against a playback deadline
 
-**One sentence.** Qwen3-Omni's stateless later window reads 25 old frames and 10 new frames, and its 10-frame output must be ready before the current 800 ms chunk finishes playing.
+**One sentence.** Qwen3-Omni's stateless later window reads 25 old frames and 10 new frames, discards the old outputs, and emits only the new 800 ms chunk.
 
 ### On the stage
 
-- A `vocoder` turns codec frames into sound. Chapter 9 Step 7 established this hand-off, and Learning SGLang Ch. 20 Steps 1–3 established the 10-frame, 800 ms chunk.
-- The grey input box starts with 25 frames marked `decoded before`, then changes to `decoded again`. The blue box changes its 10 new frames from `waiting` to `decoded`. This window reads all 35 frames.
-- The vocoder changes from `waiting` to `35 in`, then `10 out`. Only the 10 blue frames leave as the new chunk. The grey box ends as `decoded again · not emitted`: those 25 old frames supply context but do not become a second copy of old sound.
-- The playback line puts two consecutive 800 ms chunks on one axis. In the last three phases, the dark fill crosses chunk 1 as it plays. The red line at 800 ms is the deadline: chunk 2 must be ready when chunk 1 ends. This is a constructed timing requirement, not a measurement showing that chunk 2 arrived on time.
-- The three map entries preview the chapter: combine ready windows, retain earlier decoder work, and replay recorded kernels for an exact shape. They are separate mechanisms, not three names for one trick. Phones use two compact input cards with the same values and state changes, and shorten the map to `1 batch`, `2 keep`, `3 replay`.
+- A `vocoder` turns codec frames into sound. Chapter 9 Step 7 established this hand-off, and Learning SGLang Ch. 20 Steps 1–3 established that each frame represents 80 ms.
+- The constructed example starts after chunks 1–3 have emitted 30 frames. The first phase draws one continuous strip of codec frames 6–40 before using the words `window` or `stateless`. The next phase labels frames 6–30 as 25 old frames and frames 31–40 as 10 new frames. These frame numbers belong to this example, not to a protocol field.
+- Only then does `window = one decode pass` appear. This window reads all 35 frames: 25 old plus 10 new. `Stateless = no saved decoder work between windows` appears after the concrete strip, followed by `frames 6–30 go in again`. The old cells change fill as the vocoder changes from waiting to `35 in`.
+- The next phase separates the two output destinations. The 25 old outputs are discarded, so their sound is not emitted a second time. Only the 10 new outputs form chunk 4, representing `10 × 80 = 800 ms` of new sound.
+- The playback line shows chunk 3 playing while chunk 4 is prepared. The dark fill crosses chunk 3 in the last three phases. The red line at 800 ms is chunk 4's deadline: chunk 4 must be ready when chunk 3 ends. This is a constructed timing requirement, not a measurement showing that chunk 4 arrived on time.
+- The three map entries preview the chapter: combine ready windows, retain earlier decoder work, and replay recorded kernels for an exact shape. Phones keep the same frame strip, definitions, discarded old outputs and playback deadline in a compact layout.
 - Blue marks new frames and their sound. Grey marks old input. The dark playback fill marks sound already played, and red marks the deadline. The map uses neutral outlines because this step has not removed the repeated work.
 
 ### Formula and symbols
@@ -21,13 +22,15 @@ $$I=c+n,\qquad D=nf$$
 | $n$ | New frames decoded and emitted | Default stream chunk, 10 |
 | $I$ | Total frames read by this stateless later window | Calculated here |
 | $f$ | Playback duration represented by one codec frame | Learning SGLang Ch. 20 Steps 1–3, 80 ms |
-| $D$ | Chunk 2's deadline after chunk 1 starts playing | Calculated here |
+| $D$ | Chunk 4's deadline after chunk 3 starts playing | Calculated here |
 
 ### The numbers on the stage
 
+$$c=30-6+1=25,\qquad n=40-31+1=10$$
+
 $$I=25+10=35\ \text{frames},\qquad D=10\times80=800\ \text{ms}$$
 
-The output contains 10 new frames, representing one 800 ms chunk. Neither 35 nor 800 ms measures this window's compute time, and this step does not claim that the output met the deadline.
+The output contains only the 10 new frames. Neither 35 nor 800 ms measures this window's compute time, and this step does not claim that the output met the deadline.
 
 ### Next
 
