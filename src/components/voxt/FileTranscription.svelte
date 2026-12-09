@@ -97,8 +97,8 @@
     en: 'The same two cues shown in two formats as previews. SRT keeps a number, the start and end times, and the text of each cue. TXT keeps only the text, one line per cue. The command writes one chosen format per run, not both.',
     zh: '同样的两句，用两种格式预览。SRT 保留编号、起止时间和每句文字；TXT 只保留文字，每句一行。命令每次运行只写其中一种格式，不会两个都写。',
   }, {
-    en: 'A constructed talk.srt from an earlier one-cue run sits on disk, and three separate runs start from it. Run A fails recognition at cue one; the command opens no file, so talk.srt keeps its old cue. Run B succeeds and replaces the whole file with the two new cues, 96 bytes. Run C writes once but the disk write fails partway, leaving a 92-byte prefix cut inside cue two. Each run has its own record: zero history rows and no recording kept. Each run also writes one log line; run A\'s line is warning-level because recognition fails, while runs B and C write normal-level lines. In this demo a cue line is `number`, the times, then the text.',
-    zh: '磁盘上放着一段构造的 talk.srt，来自更早一次只有一句的运行，三次独立的运行都从它开始。运行 A 在第 1 句识别失败，命令不打开文件，所以 talk.srt 还是旧的那一句。运行 B 成功，用新的两句整份替换，96 字节。运行 C 写了一次盘，中途失败，只留下 92 字节，截在第 2 句里面。每次运行有各自的记录：0 条历史、不留录音。每次运行还各写一行日志；运行 A 那一行因为识别失败是警告级，运行 B、C 写的是正常级。这个例子里每句一行是编号、时间、文字。',
+    en: 'A constructed talk.srt from an earlier one-cue run sits on disk, and three separate runs start from it. Run A fails recognition at cue one; the command opens no file, so talk.srt keeps its old cue. Run B succeeds and replaces the whole file with the two new cues, 96 bytes. Run C writes once but the disk write fails partway, leaving a 92-byte prefix cut inside cue two. Each run has its own record: zero history rows and no recording kept. Each run also writes one log line; run A\'s line is warning-level because recognition fails, while runs B and C write normal-level lines. A file cue line is a number, a time line and the text; the cards show the surviving text, run A also shows its old number and time line, and the stage writes out the byte sums 49, 96 and 92.',
+    zh: '磁盘上放着一段构造的 talk.srt，来自更早一次只有一句的运行，三次独立的运行都从它开始。运行 A 在第 1 句识别失败，命令不打开文件，所以 talk.srt 还是旧的那一句。运行 B 成功，用新的两句整份替换，96 字节。运行 C 写了一次盘，中途失败，只留下 92 字节，截在第 2 句里面。每次运行有各自的记录：0 条历史、不留录音。每次运行还各写一行日志；运行 A 那一行因为识别失败是警告级，运行 B、C 写的是正常级。文件里一句是编号、时间行、文字；卡片上画留下哪些文字，运行 A 还画出旧的编号和时间行，舞台上也写出 49、96、92 的字节算式。',
   }, {
     en: 'Dictation writes history only when history is enabled, which is the default. The file route writes no history row and keeps no recording; the record shows 0 history rows and no recording kept. A valid request that reaches the app writes one log line with the audio length and the cue count, never the transcript. Any error the transcription handler returns, such as no speech model installed for Transcribe, a recognition failure, or an upload that ends early, turns that same line into a warning. A dial failure or a malformed request returns before the handler logs anything, and a disk-write failure happens after the line is written, so neither changes it.',
     zh: '听写只在历史开启时写历史，默认开启。文件路线不写历史记录，也不留录音；记录上是 0 条历史、不留录音。应用收下的合法请求写一行日志，记音频长度和句子数，不记识别出的文字。转写处理返回的任何错误——例如 Transcribe 没装语音模型、识别失败、上传提前结束——把那同一行记成警告。拨号失败或请求格式不对时，处理还没写日志就返回；写盘失败发生在这行之后，两者都不改它。',
@@ -193,7 +193,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [810, 760, 820, 760, 760, 500, 760, 650, 720, 620, 540] : [470, 430, 450, 460, 450, 424, 430, 470, 440, 470, 460])[step]);
+  const H = $derived((phone ? [810, 760, 820, 760, 760, 500, 760, 650, 800, 620, 540] : [470, 430, 450, 460, 450, 424, 430, 470, 580, 470, 460])[step]);
 
   const srt = (ms: number) => {
     const h = Math.floor(ms / 3_600_000);
@@ -913,59 +913,71 @@
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('THREE RUNS · ONE TALK.SRT', '三次运行 · 同一个 talk.srt')}</text>
         <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('same start, three different endings', '同一个起点，三种结局')}</text>
         {#if !phone}
-          <rect x="20" y="62" width="680" height="88" rx="10" fill="var(--bg)" stroke="var(--eos)" />
+          <rect x="20" y="60" width="680" height="136" rx="10" fill="var(--bg)" stroke="var(--eos)" />
           <text x="34" y="84" class="label" fill="var(--eos)">{t('RUN A · RECOGNITION FAILED', '运行 A · 识别失败')}</text>
-          <text x="34" y="110" class="mono">1  Meeting at noon.</text>
-          <text x="34" y="136" class="detail">{t('cue 1 fails · file never opened · old cue kept', '第 1 句失败 · 文件没打开 · 保留旧的一句')}</text>
+          <text x="34" y="108" class="mono">1</text>
+          <text x="34" y="128" class="mono">00:00:00,000 --> 00:00:02,000</text>
+          <text x="34" y="148" class="mono">Meeting at noon.</text>
+          <text x="34" y="172" class="detail">{t('cue 1 fails · file never opened · old cue kept', '第 1 句失败 · 文件没打开 · 保留旧的一句')}</text>
+          <text x="34" y="190" class="detail">{t('kept old file · 49 B = 2 + 30 + 17', '留下的旧文件 · 49 B = 2 + 30 + 17')}</text>
 
           {#if phase >= 1}
-            <rect x="20" y="158" width="680" height="88" rx="10" fill="var(--bg)" stroke="var(--accent)" />
-            <text x="34" y="180" class="label" fill="var(--accent)">{t('RUN B · SUCCESS', '运行 B · 成功')}</text>
-            <text x="34" y="206" class="mono">1  Good morning.   2  See you at noon.</text>
-            <text x="34" y="232" class="detail">{t('recognition ok · replaces the whole file · 96 B', '识别通过 · 整份替换 · 96 B')}</text>
+            <rect x="20" y="202" width="680" height="120" rx="10" fill="var(--bg)" stroke="var(--accent)" />
+            <text x="34" y="226" class="label" fill="var(--accent)">{t('RUN B · SUCCESS', '运行 B · 成功')}</text>
+            <text x="34" y="252" class="mono">1  Good morning.   2  See you at noon.</text>
+            <text x="34" y="278" class="detail">{t('recognition ok · replaces the whole file', '识别通过 · 整份替换')}</text>
+            <text x="34" y="302" class="detail">{t('96 B = (2+30+14) + 1 + (2+30+17)', '96 B = (2+30+14) + 1 + (2+30+17)')}</text>
           {/if}
 
           {#if phase >= 2}
-            <rect x="20" y="254" width="680" height="88" rx="10" fill="var(--bg)" stroke="var(--gen)" stroke-dasharray="5 4" />
-            <text x="34" y="276" class="label amber">{t('RUN C · WRITE FAILED PARTWAY', '运行 C · 写盘失败')}</text>
-            <text x="34" y="302" class="mono">1  Good morning.   2  See you at no</text>
-            <text x="34" y="328" class="detail amber">{t('92 B prefix · cut inside cue 2', '92 字节前缀 · 截在第 2 句')}</text>
+            <rect x="20" y="328" width="680" height="120" rx="10" fill="var(--bg)" stroke="var(--gen)" stroke-dasharray="5 4" />
+            <text x="34" y="352" class="label amber">{t('RUN C · WRITE FAILED PARTWAY', '运行 C · 写盘失败')}</text>
+            <text x="34" y="378" class="mono">1  Good morning.   2  See you at no</text>
+            <text x="34" y="404" class="detail amber">{t('cut inside cue 2 · the last 4 bytes never written', '截在第 2 句 · 最后 4 字节没写进去')}</text>
+            <text x="34" y="428" class="detail amber">{t('92 B = 96 − 4', '92 B = 96 − 4')}</text>
           {/if}
 
-          <rect x="20" y="350" width="680" height="56" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
-          <text x="34" y="374" class="detail">{t('every run: 0 history rows, no recording kept', '每次运行：0 条历史，不留录音')}</text>
-          <text x="34" y="394" class="detail">{t("one log line each: A warning (cue 1 failed), B and C normal", '各写 1 行日志：A 是警告（第 1 句失败），B、C 正常')}</text>
+          <rect x="20" y="456" width="680" height="96" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
+          <text x="34" y="478" class="detail">{t('a cue line: number 2 B + time line 30 B + text & newline', '一句：编号 2 B + 时间行 30 B + 文字和换行')}</text>
+          <text x="34" y="500" class="detail">{t('two cues join with one 1 B blank line', '两句之间加 1 B 空行')}</text>
+          <text x="34" y="522" class="detail">{t('every run: 0 history rows, no recording kept', '每次运行：0 条历史，不留录音')}</text>
+          <text x="34" y="544" class="detail">{t('one log line each: A warning (cue 1 failed), B and C normal', '各写 1 行日志：A 是警告（第 1 句失败），B、C 正常')}</text>
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Constructed: A, B, C start from the same one-cue talk.srt; sources in the deep dive.', '构造的例子：A、B、C 都从同一个只有一句的 talk.srt 开始；出处见深入讲解。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
         {:else}
-          <rect x="12" y="62" width="276" height="150" rx="10" fill="var(--bg)" stroke="var(--eos)" />
+          <rect x="12" y="60" width="276" height="184" rx="10" fill="var(--bg)" stroke="var(--eos)" />
           <text x="26" y="84" class="label" fill="var(--eos)">{t('RUN A · RECOGNITION FAILED', '运行 A · 识别失败')}</text>
-          <text x="26" y="110" class="mono small">1  Meeting at noon.</text>
-          <text x="26" y="146" class="detail">{t('cue 1 fails · file not opened', '第 1 句失败 · 文件没打开')}</text>
-          <text x="26" y="168" class="detail">{t('old one-cue file stays', '旧的一句保持原样')}</text>
+          <text x="26" y="110" class="mono">1</text>
+          <text x="26" y="130" class="mono">00:00:00,000 --> 00:00:02,000</text>
+          <text x="26" y="150" class="mono">Meeting at noon.</text>
+          <text x="26" y="180" class="detail">{t('cue 1 fails · file not opened', '第 1 句失败 · 文件没打开')}</text>
+          <text x="26" y="202" class="detail">{t('old cue kept · 49 B = 2 + 30 + 17', '保留旧的一句 · 49 B = 2 + 30 + 17')}</text>
 
           {#if phase >= 1}
-            <rect x="12" y="218" width="276" height="150" rx="10" fill="var(--bg)" stroke="var(--accent)" />
-            <text x="26" y="240" class="label" fill="var(--accent)">{t('RUN B · SUCCESS', '运行 B · 成功')}</text>
-            <text x="26" y="266" class="mono small">1  Good morning.</text>
-            <text x="26" y="288" class="mono small">2  See you at noon.</text>
-            <text x="26" y="324" class="detail">{t('whole file replaced · 96 B', '整份替换 · 96 B')}</text>
-            <text x="26" y="346" class="detail">{t('recognition ok, one write', '识别通过，写了一次')}</text>
+            <rect x="12" y="250" width="276" height="170" rx="10" fill="var(--bg)" stroke="var(--accent)" />
+            <text x="26" y="274" class="label" fill="var(--accent)">{t('RUN B · SUCCESS', '运行 B · 成功')}</text>
+            <text x="26" y="300" class="mono">1  Good morning.</text>
+            <text x="26" y="320" class="mono">2  See you at noon.</text>
+            <text x="26" y="350" class="detail">{t('whole file replaced', '整份替换')}</text>
+            <text x="26" y="374" class="detail">{t('96 B = (2+30+14)+1+(2+30+17)', '96 B = (2+30+14)+1+(2+30+17)')}</text>
           {/if}
 
           {#if phase >= 2}
-            <rect x="12" y="374" width="276" height="150" rx="10" fill="var(--bg)" stroke="var(--gen)" stroke-dasharray="5 4" />
-            <text x="26" y="396" class="label amber">{t('RUN C · WRITE FAILED PARTWAY', '运行 C · 写盘失败')}</text>
-            <text x="26" y="422" class="mono small">1  Good morning.</text>
-            <text x="26" y="444" class="mono small">2  See you at no</text>
-            <text x="26" y="480" class="detail amber">{t('92 B prefix · cut inside cue 2', '92 字节前缀 · 截在第 2 句')}</text>
+            <rect x="12" y="426" width="276" height="170" rx="10" fill="var(--bg)" stroke="var(--gen)" stroke-dasharray="5 4" />
+            <text x="26" y="450" class="label amber">{t('RUN C · WRITE FAILED PARTWAY', '运行 C · 写盘失败')}</text>
+            <text x="26" y="476" class="mono">1  Good morning.</text>
+            <text x="26" y="496" class="mono">2  See you at no</text>
+            <text x="26" y="526" class="detail amber">{t('cut inside cue 2 · 4 bytes unwritten', '截在第 2 句 · 4 字节没写')}</text>
+            <text x="26" y="550" class="detail amber">{t('92 B = 96 − 4', '92 B = 96 − 4')}</text>
           {/if}
 
-          <rect x="12" y="532" width="276" height="84" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
-          <text x="26" y="556" class="detail">{t('every run: 0 history, no recording', '每次运行：0 条历史，不留录音')}</text>
-          <text x="26" y="578" class="detail">{t('one log line; A warning, B/C normal', '各写 1 行日志；A 警告，B、C 正常')}</text>
+          <rect x="12" y="604" width="276" height="108" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
+          <text x="26" y="628" class="detail">{t('cue: number 2 · time 30 · text+1', '一句：编号 2 · 时间 30 · 文字+1')}</text>
+          <text x="26" y="650" class="detail">{t('two cues + one 1 B blank line', '两句 + 1 B 空行')}</text>
+          <text x="26" y="674" class="detail">{t('every run: 0 history, no recording', '每次运行：0 条历史，不留录音')}</text>
+          <text x="26" y="696" class="detail">{t('one log line; A warning, B/C normal', '各写 1 行日志；A 警告，B、C 正常')}</text>
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Constructed; sources in the deep dive.', '构造的例子；出处见深入讲解。')}</text>
-          {#if !reduced}<LoopProgress ms={lapMs} {lap} x={236} y={632} />{/if}
+          {#if !reduced}<LoopProgress ms={lapMs} {lap} x={236} y={740} />{/if}
         {/if}
       {:else if step === 9}
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('NO HISTORY OR RECORDING', '不写历史，不留录音')}</text>
