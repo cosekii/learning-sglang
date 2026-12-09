@@ -7,6 +7,7 @@
   import type { Deep } from '../../deep';
   import {
     OPT_VOCODER_CHUNK_MS,
+    OPT_VOCODER_FRAME_MS,
     VOC_LEFT_CONTEXT_FRAMES,
     VOC_NEW_FRAMES,
     VOC_STATELESS_INPUT_FRAMES,
@@ -29,8 +30,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'A stateless later window decodes 25 old frames plus 10 new ones. It emits only the 10 new frames.',
-    captionZh: '无状态后续窗口要算 25 帧旧内容和 10 帧新内容。它只输出那 10 帧新内容。',
+    caption: 'A later window repeats 25 old frames. The next 800 ms chunk is due at the red line.',
+    captionZh: '后续窗口重算 25 帧旧内容。下段 800 ms 声音须在红线前就绪。',
   }, {
     caption: 'Three matching windows share one model call. Each request still gets its own sound chunk.',
     captionZh: '三个匹配窗口共用一次模型调用。每个请求仍拿到自己的声音 chunk。',
@@ -50,8 +51,8 @@
     caption: 'The three mechanisms do different jobs. Each model implements them at different boundaries.',
     captionZh: '三种机制分工不同。每个模型的实现边界不同。',
   }, {
-    caption: 'Fish’s vocoder needs ten codebook entries per audio frame. Which generation loops choose them?',
-    captionZh: 'Fish 的 vocoder 每帧需要十个 codebook 条目。哪些生成循环选出它们？',
+    caption: 'Chunk stalls are not reported. Which loops choose Fish’s ten entries?',
+    captionZh: '来源未报告 chunk 停顿。哪些循环选出 Fish 的十个条目？',
   }];
   let step = $state(0);
   $effect(() => {
@@ -59,7 +60,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [8, 8, 13, 6, 5, 4, 7, 5];
+  const PHASE_COUNTS = [11, 8, 13, 6, 5, 4, 7, 5];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -90,7 +91,7 @@
   });
   const fmt = (value: number) => value.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [790, 850, 1460, 740, 800, 650, 730, 740][step] : [570, 630, 640, 570, 640, 570, 560, 600][step]);
+  const H = $derived(phone ? [305, 850, 1460, 740, 800, 650, 730, 310][step] : [570, 630, 640, 570, 640, 570, 560, 600][step]);
   const roadmap = $derived([
     { title: 'ready windows', body: 'decode them together', titleZh: '准备好的窗口', bodyZh: '放在一起解码' },
     { title: 'earlier decoder work', body: 'keep it for next time', titleZh: '之前算过的内容', bodyZh: '留给下个窗口' },
@@ -154,6 +155,12 @@
   const retirementFill = (tone: string) => tone === 'held' ? 'var(--gen-soft)' : 'white';
   const retirementStroke = (tone: string) => tone === 'held' ? 'var(--gen)' : 'var(--line)';
   const fishVocoder = $derived(phase < 2 ? t('waiting', '等待') : phase === 2 ? `${VOC_FISH_CODEBOOK_ROWS} ${t('in', '条入')}` : `1 ${t('frame out', '帧出')}`);
+  const playbackX = $derived(phone ? 18 : step === 0 ? 30 : 330);
+  const playbackY = $derived(phone ? 198 : (step === 0 ? 426 : 325));
+  const playbackW = $derived(phone ? 264 : step === 0 ? 660 : 360);
+  const playbackH = $derived(phone ? (step === 7 ? 90 : 82) : (step === 7 ? 120 : 110));
+  const playbackChunkW = $derived((playbackW - 24) / 2);
+  const playbackProgress = $derived(step === 7 ? 1 : Math.max(0, Math.min(1, (phase - 7) / 3)));
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -169,76 +176,60 @@
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'One stateless window' : 'One stateless later window repeats earlier work', phone ? '一个无状态窗口' : '无状态后续窗口重复计算旧内容')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'vocoder = frames → sound · blue = new' : 'vocoder = codec frames → sound · blue = new frames', phone ? 'vocoder = frames → 声音 · 蓝 = 新帧' : 'vocoder = codec frames → 声音 · 蓝 = 新帧')}</text>
         {#if !phone}
-          <rect x="30" y="88" width="660" height="224" rx="12" fill="var(--bg)" stroke="var(--line)" />
-          <text x="48" y="115" class="small strong">{t('INPUT TO THIS WINDOW', '这个窗口的输入')}</text>
+          <rect x="30" y="88" width="660" height="190" rx="12" fill="var(--bg)" stroke="var(--line)" />
+          <text x="48" y="110" class="small strong">{t('INPUT TO THIS WINDOW', '这个窗口的输入')}</text>
           <g>
-            <rect x="48" y="137" width="360" height="67" rx="8" fill="white" stroke="var(--faint)" />
-            <text x="228" y="165" text-anchor="middle" class="result">{VOC_LEFT_CONTEXT_FRAMES} {t('old frames', '帧旧内容')}</text>
-            <text x="228" y="188" text-anchor="middle" class="small">{oldFrameState}</text>
+            <rect x="48" y="122" width="360" height="58" rx="8" fill="white" stroke="var(--faint)" />
+            <text x="228" y="145" text-anchor="middle" class="result">{VOC_LEFT_CONTEXT_FRAMES} {t('old frames', '帧旧内容')}</text>
+            <text x="228" y="167" text-anchor="middle" class="small">{oldFrameState}</text>
           </g>
           <g>
-            <rect x="416" y="137" width="144" height="67" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="488" y="165" text-anchor="middle" class="result">{VOC_NEW_FRAMES} {t('new frames', '帧新内容')}</text>
-            <text x="488" y="188" text-anchor="middle" class="small">{newFrameState}</text>
-            <text x="304" y="231" text-anchor="middle" class="result" opacity={show(2)} style="transition: opacity 300ms">{VOC_LEFT_CONTEXT_FRAMES} + {VOC_NEW_FRAMES} = {VOC_STATELESS_INPUT_FRAMES} {t('input frames', '帧输入')}</text>
+            <rect x="416" y="122" width="144" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="488" y="145" text-anchor="middle" class="result">{VOC_NEW_FRAMES} {t('new frames', '帧新内容')}</text>
+            <text x="488" y="167" text-anchor="middle" class="small">{newFrameState}</text>
+            <text x="304" y="203" text-anchor="middle" class="result" opacity={show(2)} style="transition: opacity 300ms">{VOC_LEFT_CONTEXT_FRAMES} + {VOC_NEW_FRAMES} = {VOC_STATELESS_INPUT_FRAMES} {t('input frames', '帧输入')}</text>
           </g>
           <g>
-            <line x1="570" y1="170" x2="595" y2="170" stroke={phase >= 3 ? 'var(--accent)' : 'var(--faint)'} stroke-width="2" marker-end="url(#voc-arrow)" />
-            <rect x="603" y="137" width="70" height="67" rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--faint)'} />
-            <text x="638" y="160" text-anchor="middle" class="small strong">vocoder</text>
-            <text x="638" y="187" text-anchor="middle" class="small">{statelessVocoder}</text>
+            <line x1="570" y1="151" x2="595" y2="151" stroke={phase >= 3 ? 'var(--accent)' : 'var(--faint)'} stroke-width="2" marker-end="url(#voc-arrow)" />
+            <rect x="603" y="122" width="70" height="58" rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--faint)'} />
+            <text x="638" y="145" text-anchor="middle" class="small strong">vocoder</text>
+            <text x="638" y="167" text-anchor="middle" class="small">{statelessVocoder}</text>
           </g>
           <g>
-            <line x1="638" y1="205" x2="638" y2="231" stroke={phase >= 4 ? 'var(--accent)' : 'var(--faint)'} stroke-width="2" marker-end="url(#voc-arrow)" />
-            <rect x="500" y="239" width="173" height="54" rx="8" fill={phase >= 4 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--faint)'} />
-            <text x="586" y="261" text-anchor="middle" class="small strong">{statelessOutput}</text>
-            <text x="586" y="281" text-anchor="middle" class="small">{statelessOutputNote}</text>
+            <line x1="638" y1="181" x2="638" y2="197" stroke={phase >= 4 ? 'var(--accent)' : 'var(--faint)'} stroke-width="2" marker-end="url(#voc-arrow)" />
+            <rect x="500" y="202" width="173" height="48" rx="8" fill={phase >= 4 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--faint)'} />
+            <text x="586" y="222" text-anchor="middle" class="small strong">{statelessOutput}</text>
+            <text x="586" y="241" text-anchor="middle" class="small">{statelessOutputNote}</text>
           </g>
           {#each roadmap as item, i}
             {@const x = 30 + i * 225}
             <g opacity={show(5 + i)} style="transition: opacity 300ms">
               {#if i === 0}
-                <text x="30" y="346" class="small strong">{t('THIS CHAPTER · THREE WAYS TO CHANGE THE WORK', '本章地图 · 三种改变工作的方式')}</text>
+                <text x="30" y="310" class="small strong">{t('THIS CHAPTER · THREE WAYS TO CHANGE THE WORK', '本章地图 · 三种改变工作的方式')}</text>
               {/if}
-              <rect x={x} y="368" width="210" height="120" rx="10" fill="var(--bg)" stroke="var(--line)" />
-              <text x={x + 15} y="395" class="result">{i + 1}</text>
-              <text x={x + 15} y="425" class="small strong">{t(item.title, item.titleZh)}</text>
-              <text x={x + 15} y="454" class="small">{t(item.body, item.bodyZh)}</text>
+              <rect x={x} y="326" width="210" height="86" rx="10" fill="var(--bg)" stroke="var(--line)" />
+              <text x={x + 15} y="350" class="result">{i + 1}</text>
+              <text x={x + 15} y="374" class="small strong">{t(item.title, item.titleZh)}</text>
+              <text x={x + 15} y="398" class="small">{t(item.body, item.bodyZh)}</text>
             </g>
           {/each}
         {:else}
-          <rect x="18" y="86" width="264" height="344" rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x="32" y="112" class="small strong">{t('INPUT TO THIS WINDOW', '这个窗口的输入')}</text>
+          <rect x="18" y="66" width="264" height="104" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x="32" y="84" class="small strong">{t('INPUT TO THIS WINDOW', '这个窗口的输入')}</text>
           <g>
-            <rect x="32" y="130" width="236" height="69" rx="8" fill="white" stroke="var(--faint)" />
-            <text x="150" y="157" text-anchor="middle" class="result">{VOC_LEFT_CONTEXT_FRAMES} {t('old frames', '帧旧内容')}</text>
-            <text x="150" y="181" text-anchor="middle" class="small">{oldFrameState}</text>
+            <rect x="32" y="94" width="112" height="38" rx="7" fill="white" stroke="var(--faint)" />
+            <text x="88" y="107" text-anchor="middle" class="small">{VOC_LEFT_CONTEXT_FRAMES} {t('old frames', '帧旧内容')}</text>
+            <text x="88" y="125" text-anchor="middle" class="small">{phase === 0 ? t('decoded before', '之前解码过') : phase < 4 ? t('decoded again', '再次解码') : t('again · no out', '重算 · 不输出')}</text>
           </g>
           <g>
-            <rect x="32" y="209" width="236" height="67" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="237" text-anchor="middle" class="result">{VOC_NEW_FRAMES} {t('new frames', '帧新内容')}</text>
-            <text x="150" y="260" text-anchor="middle" class="small">{newFrameState}</text>
-            <text x="150" y="304" text-anchor="middle" class="result" opacity={show(2)} style="transition: opacity 300ms">{VOC_LEFT_CONTEXT_FRAMES} + {VOC_NEW_FRAMES} = {VOC_STATELESS_INPUT_FRAMES} {t('input frames', '帧输入')}</text>
+            <rect x="156" y="94" width="112" height="38" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="212" y="107" text-anchor="middle" class="small">{VOC_NEW_FRAMES} {t('new frames', '帧新内容')}</text>
+            <text x="212" y="125" text-anchor="middle" class="small">{newFrameState}</text>
           </g>
-          <g>
-            <rect x="32" y="323" width="236" height="42" rx="7" fill={phase >= 3 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--faint)'} />
-            <text x="150" y="350" text-anchor="middle" class="small strong">vocoder · {statelessVocoder}</text>
-          </g>
-          <g>
-            <rect x="32" y="375" width="236" height="42" rx="7" fill={phase >= 4 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--faint)'} />
-            <text x="150" y="401" text-anchor="middle" class="small strong">{statelessOutput}{phase >= 4 ? ' ' : ' · '}{statelessOutputNote}</text>
-          </g>
-          {#each roadmap as item, i}
-            {@const y = 486 + i * 86}
-            <g opacity={show(5 + i)} style="transition: opacity 300ms">
-              {#if i === 0}
-                <text x="18" y="466" class="small strong">{t('THIS CHAPTER · THREE CHANGES', '本章地图 · 三种改变')}</text>
-              {/if}
-              <rect x="18" y={y} width="264" height="73" rx="9" fill="var(--bg)" stroke="var(--line)" />
-              <text x="32" y={y + 24} class="result">{i + 1}</text>
-              <text x="59" y={y + 24} class="small strong">{t(item.title, item.titleZh)}</text>
-              <text x="59" y={y + 51} class="small">{t(item.body, item.bodyZh)}</text>
-            </g>
+          <text x="150" y="149" text-anchor="middle" class="small" opacity={show(2)} style="transition: opacity 300ms">{VOC_LEFT_CONTEXT_FRAMES} + {VOC_NEW_FRAMES} = {VOC_STATELESS_INPUT_FRAMES} {t('input frames', '帧输入')}</text>
+          <text x="150" y="164" text-anchor="middle" class="small strong">{phase < 3 ? `vocoder · ${t('waiting', '等待')}` : phase === 3 ? `${VOC_STATELESS_INPUT_FRAMES} ${t('in', '帧入')}` : `${VOC_STATELESS_INPUT_FRAMES} ${t('in', '帧入')} → ${VOC_NEW_FRAMES} ${t('out', '帧出')} · ${OPT_VOCODER_CHUNK_MS} ms`}</text>
+          {#each ['batch', 'keep', 'replay'] as item, i}
+            <text x={18 + i * 93} y="186" class="small strong" opacity={show(5 + i)} style="transition: opacity 300ms">{i + 1} {t(item, ['合并', '保留', '重放'][i])}</text>
           {/each}
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Qwen3-Omni · 10 new frames = 800 ms playback' : 'Qwen3-Omni stateless window; 800 ms is playback time, not compute time.', phone ? 'Qwen3-Omni · 10 帧新内容 = 800 ms 播放' : 'Qwen3-Omni 无状态窗口；800 ms 是播放时长，不是计算耗时。')}</text>
@@ -515,9 +506,9 @@
         </g>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'MiniCPM-o native · Fish streaming path shown here' : 'MiniCPM-o’s full-duplex path and Fish S2 Pro’s streaming scheduler are distinct from their offline paths.', phone ? 'MiniCPM-o native · 此处是 Fish 流式路径' : 'MiniCPM-o 全双工和 Fish S2 Pro 流式调度器都有别于各自的离线路径。')}</text>
       {:else if step === 7}
-        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Ten entries per audio frame' : 'One Fish audio frame needs ten codebook entries', phone ? '一个音频帧需要十个条目' : '一个 Fish 音频帧需要十个 codebook 条目')}</text>
-        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'codebook = sound-choice table' : 'codebook = a table of sound-building choices', phone ? 'codebook = 声音选项表' : 'codebook = 构造声音的选项表')}</text>
-        <text x={phone ? 18 : 30} y="79" class="label">{t(phone ? 'blue table rows · orange ? = earlier choices' : 'blue = codebook rows · orange ? = choices made before the vocoder', phone ? '蓝表行 · 橙 ? = 之前选出的条目' : '蓝 = codebook 行 · 橙 ? = vocoder 之前选出的条目')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 26 : 30} class="title">{t(phone ? 'Ten entries / frame' : 'One Fish audio frame needs ten codebook entries', phone ? '一个音频帧需要十个条目' : '一个 Fish 音频帧需要十个 codebook 条目')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 48 : 55} class="label">{t(phone ? 'codebook = sound-choice table' : 'codebook = a table of sound-building choices', phone ? 'codebook = 声音选项表' : 'codebook = 构造声音的选项表')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 70 : 79} class="label">{t(phone ? 'blue table rows · orange ? = earlier choices' : 'blue = codebook rows · orange ? = choices made before the vocoder', phone ? '蓝表行 · 橙 ? = 之前选出的条目' : '蓝 = codebook 行 · 橙 ? = vocoder 之前选出的条目')}</text>
         {#if !phone}
           {#each Array.from({ length: VOC_FISH_CODEBOOK_ROWS }, (_, i) => i + 1) as row, i}
             {@const y = 105 + i * 33}
@@ -539,30 +530,43 @@
             <text x="637" y="258" text-anchor="middle" class="small strong">{phase >= 3 ? 1 : 0} audio</text>
             <text x="637" y="282" text-anchor="middle" class="small strong">{phase >= 3 ? t('frame', '帧') : t('frames', '帧')}</text>
           </g>
-          <text x="360" y="466" text-anchor="middle" class="result">{phase === 0 ? t('0 entries ready', '0 个条目就绪') : phase === 1 ? t('5 entries ready · 5 waiting', '5 个条目就绪 · 5 个等待') : `${VOC_FISH_CODEBOOK_ROWS} codebooks × 1 ${t('entry', '个条目')} = ${VOC_FISH_CODEBOOK_ROWS} ${t('inputs for this frame', '个本帧输入')}`}</text>
-          <text x="360" y="521" text-anchor="middle" class="result" style="fill:var(--gen); transition: opacity 300ms" opacity={show(4)}>{t('Which generation loops choose these ten entries?', '哪些生成循环选出这十个条目？')}</text>
+          <text x="360" y="478" text-anchor="middle" class="result">{phase === 0 ? t('0 entries ready', '0 个条目就绪') : phase === 1 ? t('5 entries ready · 5 waiting', '5 个条目就绪 · 5 个等待') : `${VOC_FISH_CODEBOOK_ROWS} codebooks × 1 ${t('entry', '个条目')} = ${VOC_FISH_CODEBOOK_ROWS} ${t('inputs for this frame', '个本帧输入')}`}</text>
+          <text x="360" y="540" text-anchor="middle" class="result" style="fill:var(--gen); transition: opacity 300ms" opacity={show(4)}>{t('Which generation loops choose these ten entries?', '哪些生成循环选出这十个条目？')}</text>
         {:else}
           {#each Array.from({ length: VOC_FISH_CODEBOOK_ROWS }, (_, i) => i + 1) as row, i}
-            {@const y = 99 + i * 30}
+            {@const x = 18 + (i % 5) * 53}
+            {@const y = 84 + Math.floor(i / 5) * 24}
             {@const ready = phase >= (i < 5 ? 1 : 2)}
             <g>
-              <rect x="18" y={y} width="264" height="24" rx="5" fill={ready ? 'var(--accent-soft)' : 'white'} stroke={ready ? 'var(--accent)' : 'var(--faint)'} />
-              <text x="30" y={y + 17} class="small">codebook {row}</text>
-              <text x="264" y={y + 17} text-anchor="end" class="small" style={`fill:${ready ? 'var(--gen)' : 'var(--fg)'}`}>{ready ? `e${row} ${t('ready', '就绪')} · ?` : t('waiting', '等待')}</text>
+              <rect x={x} y={y} width="48" height="20" rx="5" fill={ready ? 'var(--accent-soft)' : 'white'} stroke={ready ? 'var(--accent)' : 'var(--faint)'} />
+              <text x={x + 24} y={y + 14} text-anchor="middle" class="small" style={`fill:${ready ? 'var(--gen)' : 'var(--fg)'}`}>{row} {ready ? `e${row}?` : '··'}</text>
             </g>
           {/each}
-          <g>
-            <line x1="150" y1="402" x2="150" y2="427" stroke={phase >= 2 ? 'var(--accent)' : 'var(--faint)'} stroke-width="2" marker-end="url(#voc-arrow)" />
-            <rect x="18" y="438" width="264" height="48" rx="8" fill={phase >= 2 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--faint)'} />
-            <text x="150" y="468" text-anchor="middle" class="small strong">vocoder · {fishVocoder}</text>
-            <line x1="150" y1="487" x2="150" y2="512" stroke={phase >= 3 ? 'var(--accent)' : 'var(--faint)'} stroke-width="2" marker-end="url(#voc-arrow)" />
-            <rect x="18" y="523" width="264" height="48" rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--faint)'} />
-            <text x="150" y="553" text-anchor="middle" class="small strong">{phase >= 3 ? 1 : 0} {t(phase >= 3 ? 'audio frame' : 'audio frames', '音频帧')}</text>
-          </g>
-          <text x="150" y="610" text-anchor="middle" class="result">{phase === 0 ? t('0 entries ready', '0 个条目就绪') : phase === 1 ? t('5 ready · 5 waiting', '5 个就绪 · 5 个等待') : `${VOC_FISH_CODEBOOK_ROWS} × 1 = ${VOC_FISH_CODEBOOK_ROWS} ${t('entries', '个条目')}`}</text>
-          <text x="150" y="658" text-anchor="middle" class="result" style="fill:var(--gen); transition: opacity 300ms" opacity={show(4)}>{t('Which loops choose them?', '哪些循环选出它们？')}</text>
+          <rect x="18" y="132" width="264" height="26" rx="7" fill={phase >= 2 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--faint)'} />
+          <text x="150" y="150" text-anchor="middle" class="small strong">vocoder · {phase < 2 ? t('waiting', '等待') : phase === 2 ? `${VOC_FISH_CODEBOOK_ROWS} ${t('in', '条入')}` : `${VOC_FISH_CODEBOOK_ROWS} ${t('in', '条入')} → 1 ${t('audio frame', '音频帧')}`}</text>
+          <text x="150" y="170" text-anchor="middle" class="result">{phase === 0 ? t('0 entries ready', '0 个条目就绪') : phase === 1 ? t('5 ready · 5 waiting', '5 个就绪 · 5 个等待') : `${VOC_FISH_CODEBOOK_ROWS} × 1 = ${VOC_FISH_CODEBOOK_ROWS} ${t('entries', '个条目')}`}</text>
+          <text x="150" y="186" text-anchor="middle" class="result" style="fill:var(--gen); transition: opacity 300ms" opacity={show(4)}>{t('Which loops choose them?', '哪些循环选出它们？')}</text>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Fish S2 Pro · codebook rows 1–10 enter vocoder' : 'Fish S2 Pro sends codebook rows 1–10 for this frame to its vocoder.', phone ? 'Fish S2 Pro · codebook 第 1–10 行进入 vocoder' : 'Fish S2 Pro 把这个帧的 codebook 第 1–10 行送入 vocoder。')}</text>
+      {/if}
+      {#if step === 0 || step === 7}
+        <g data-playback-line data-playback-progress={playbackProgress} data-playback-closing={step === 7}>
+          <rect x={playbackX} y={playbackY} width={playbackW} height={playbackH} rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x={playbackX + 12} y={playbackY + (phone ? 16 : 18)} class="small strong">{t(`PLAYBACK · ${VOC_NEW_FRAMES} frames × ${OPT_VOCODER_FRAME_MS} ms = ${OPT_VOCODER_CHUNK_MS} ms`, `播放轴 · ${VOC_NEW_FRAMES} 帧 × ${OPT_VOCODER_FRAME_MS} ms = ${OPT_VOCODER_CHUNK_MS} ms`)}</text>
+          <text x={playbackX + 12 + playbackChunkW} y={playbackY + (phone ? 31 : 35)} text-anchor="middle" class="small strong" style="fill:var(--eos)">{t(`deadline · ${OPT_VOCODER_CHUNK_MS} ms`, `deadline · ${OPT_VOCODER_CHUNK_MS} ms`)}</text>
+          <rect x={playbackX + 12} y={playbackY + (phone ? 38 : 43)} width={playbackChunkW * playbackProgress} height={phone ? 24 : 30} fill="var(--fg)" opacity="0.08" data-playback-fill />
+          <rect x={playbackX + 12} y={playbackY + (phone ? 38 : 43)} width={playbackChunkW} height={phone ? 24 : 30} rx="4" fill="none" stroke="var(--line)" />
+          <rect x={playbackX + 12 + playbackChunkW} y={playbackY + (phone ? 38 : 43)} width={playbackChunkW} height={phone ? 24 : 30} rx="4" fill="none" stroke="var(--line)" />
+          <line x1={playbackX + 12 + playbackChunkW} y1={playbackY + (phone ? 35 : 40)} x2={playbackX + 12 + playbackChunkW} y2={playbackY + (phone ? 65 : 76)} stroke="var(--eos)" stroke-width="2" />
+          <text x={playbackX + 12 + playbackChunkW / 2} y={playbackY + (phone ? 52 : 62)} text-anchor="middle" class="small">{t('chunk 1 · plays first', '第 1 段 · 先播放')}</text>
+          <text x={playbackX + 12 + playbackChunkW * 1.5} y={playbackY + (phone ? 52 : 62)} text-anchor="middle" class="small">{step === 7 ? t('chunk 2 · on time?', '第 2 段 · 准时了吗？') : t('chunk 2 · next up', '第 2 段 · 下一段')}</text>
+          {#if step === 0}
+            <text x={playbackX + playbackW / 2} y={playbackY + (phone ? 74 : 96)} text-anchor="middle" class="small">{t('next chunk must be ready at the red line', '下一段必须在红线前就绪')}</text>
+          {:else}
+            <text x={playbackX + playbackW / 2} y={playbackY + (phone ? 67 : 92)} text-anchor="middle" class="small">{t('window GPU time + QPS ≠ chunks on time', '窗口 GPU 耗时 + QPS 不能证明 chunk 准时')}</text>
+            <text x={playbackX + playbackW / 2} y={playbackY + (phone ? 82 : 108)} text-anchor="middle" class="small strong">{t('chunk stalls: not reported', 'chunk 停顿：未报告')}</text>
+          {/if}
+        </g>
       {/if}
     </svg>
   </div>
@@ -587,5 +591,6 @@
     .label, .small { font-size: 12px; }
     .result { font-size: 12px; }
     .code { font-size: 12px; }
+    .viz :global(.controls .chapter) { box-sizing: border-box; max-width: 110px; padding: 0 0.6rem; }
   }
 </style>

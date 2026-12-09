@@ -1,30 +1,33 @@
-## Step 1 · A later window repeats earlier work
+## Step 1 · A later window works against a playback deadline
 
-**One sentence.** Qwen3-Omni's stateless later window reads 25 old frames and 10 new frames, but emits only the 10 new frames as the next sound chunk.
+**One sentence.** Qwen3-Omni's stateless later window reads 25 old frames and 10 new frames, and its 10-frame output must be ready before the current 800 ms chunk finishes playing.
 
 ### On the stage
 
 - A `vocoder` turns codec frames into sound. Chapter 9 Step 7 established this hand-off, and Learning SGLang Ch. 20 Steps 1–3 established the 10-frame, 800 ms chunk.
 - The grey input box starts with 25 frames marked `decoded before`, then changes to `decoded again`. The blue box changes its 10 new frames from `waiting` to `decoded`. This window reads all 35 frames.
 - The vocoder changes from `waiting` to `35 in`, then `10 out`. Only the 10 blue frames leave as the new chunk. The grey box ends as `decoded again · not emitted`: those 25 old frames supply context but do not become a second copy of old sound.
-- The three map entries preview the chapter: combine ready windows, retain earlier decoder work, and replay recorded kernels for an exact shape. They are separate mechanisms, not three names for one trick.
-- Blue marks new frames and their sound. Grey marks old input. The map uses neutral outlines because this step has not removed the repeated work.
+- The playback line puts two consecutive 800 ms chunks on one axis. In the last three phases, the dark fill crosses chunk 1 as it plays. The red line at 800 ms is the deadline: chunk 2 must be ready when chunk 1 ends. This is a constructed timing requirement, not a measurement showing that chunk 2 arrived on time.
+- The three map entries preview the chapter: combine ready windows, retain earlier decoder work, and replay recorded kernels for an exact shape. They are separate mechanisms, not three names for one trick. Phones use two compact input cards with the same values and state changes, and shorten the map to `1 batch`, `2 keep`, `3 replay`.
+- Blue marks new frames and their sound. Grey marks old input. The dark playback fill marks sound already played, and red marks the deadline. The map uses neutral outlines because this step has not removed the repeated work.
 
 ### Formula and symbols
 
-$$I=c+n$$
+$$I=c+n,\qquad D=nf$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $c$ | Earlier frames read again | Qwen3-Omni default left context, 25 |
 | $n$ | New frames decoded and emitted | Default stream chunk, 10 |
 | $I$ | Total frames read by this stateless later window | Calculated here |
+| $f$ | Playback duration represented by one codec frame | Learning SGLang Ch. 20 Steps 1–3, 80 ms |
+| $D$ | Chunk 2's deadline after chunk 1 starts playing | Calculated here |
 
 ### The numbers on the stage
 
-$$I=25+10=35\ \text{frames}$$
+$$I=25+10=35\ \text{frames},\qquad D=10\times80=800\ \text{ms}$$
 
-The output contains 10 new frames, representing $10\times80=800$ ms of playback. Neither 35 nor 800 ms measures this window's compute time.
+The output contains 10 new frames, representing one 800 ms chunk. Neither 35 nor 800 ms measures this window's compute time, and this step does not claim that the output met the deadline.
 
 ### Next
 
@@ -273,16 +276,17 @@ Fish's vocoder receives ten codebook rows for each audio frame. The last step fo
 
 Sources: <code>models/minicpm_o/components/<wbr>tts_runtime.py:47-76,92-121,240-260</code>; <code>models/minicpm_o/components/<wbr>token2wav/<wbr>flow.py:408-448,737-800</code>; <code>models/fishaudio_s2_pro/<wbr>streaming_vocoder.py:43-66</code>; `scheduling/audio_vocoder.py:80-114,116-224`; `scheduling/audio_stream.py:187-239,242-333`; <code>models/fishaudio_s2_pro/<wbr>stages.py:522-552</code>.
 
-## Step 8 · Follow ten codebook entries into Fish's vocoder
+## Step 8 · Close the playback question, then follow Fish's inputs
 
-**One sentence.** Fish S2 Pro's vocoder consumes ten codebook entries for each audio frame, and the next chapter traces the two AR loops that choose them.
+**One sentence.** The chapter's public timings do not report chunk stalls, and Fish S2 Pro's vocoder consumes ten codebook entries whose producers the next chapter traces.
 
 ### On the stage
 
+- The playback line from Step 1 returns with chunk 1 filled and chunk 2 marked `on time?`. The red line is still the 800 ms deadline. The window GPU times from Step 4 and whole-request QPS from Step 6 cannot show whether each next chunk was ready at this line. Those public results do not report chunk stalls, so the stage says `not reported` instead of inferring smooth playback.
 - A `codebook` is a table of sound-building choices. For one audio frame, each of Fish's ten codebooks contributes one selected entry to the vocoder input.
-- All ten rows start at `waiting`. Rows 1–5 then change to `e1 ready · ?` through `e5 ready · ?`; rows 6–10 follow. Each `eᵢ` is one selected entry, and the orange `?` keeps its producer unknown because this chapter has not shown the generation loops.
-- The counter changes from 0 ready to 5 ready and then 10 inputs. After all ten arrive, the vocoder changes from `waiting` to `10 in`, then `1 frame out`. The output counter changes from 0 audio frames to 1, not 10.
-- This is a constructed one-frame view. It does not assign a playback duration or claim that every codebook contains the same number of possible entries.
+- On desktop, all ten rows start at `waiting`. Rows 1–5 then change to `e1 ready · ?` through `e5 ready · ?`; rows 6–10 follow. Phones show the same records as two rows of five compact cells, changing from `··` to `eᵢ?`. Each `eᵢ` is one selected entry, and the orange `?` keeps its producer unknown because this chapter has not shown the generation loops.
+- The counter changes from 0 ready to 5 ready and then 10 inputs. After all ten arrive, the vocoder changes from `waiting` to `10 in`, then `1 frame out`. On desktop, the output counter changes from 0 audio frames to 1, not 10. Phones combine that transition in the vocoder strip, which ends at `1 audio frame`.
+- This is a constructed one-frame view. The Fish part does not assign a playback duration or claim that every codebook contains the same number of possible entries. Its 800 ms playback line reuses Step 1's Qwen example, not a Fish timing measurement.
 
 ### Formula and symbols
 
@@ -298,10 +302,12 @@ $$E=k\times1$$
 
 $$E=10\times1=10\ \text{entries}$$
 
+The playback recap keeps Step 1's $10\times80=800$ ms chunk duration and red deadline. It adds no new timing result: chunk stalls are not reported in the cited public measurements.
+
 `S2ProVocoderScheduler` sends codebook rows 1–10 to the vocoder. The generation loops and the additional row before them belong to Chapter 11. Their call counts and cache layout are deliberately not covered here, so this step stops at the ten visible vocoder inputs.
 
 ### Next
 
 Chapter 11, `11-fish-s2-pro`, opens the Dual-AR generation path behind the ten question marks and follows the resulting codes into the streaming vocoder.
 
-Sources: <code>models/fishaudio_s2_pro/<wbr>streaming_vocoder.py:102-106</code>; <code>models/fishaudio_s2_pro/<wbr>payload_types.py:35-50</code>.
+Sources: <code>models/fishaudio_s2_pro/<wbr>streaming_vocoder.py:102-106</code>; <code>models/fishaudio_s2_pro/<wbr>payload_types.py:35-50</code>; Step 1's playback line; public PRs #2909 and #1101 for the measurement boundary.

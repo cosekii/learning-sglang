@@ -11,6 +11,22 @@
 **本轮总结（≤5 行）**：lane k2 修 ML Systems Ch.25 Step 1 的 ML-147，补齐 over-sampling、request、rollout 的白话定义和 `prompt → rollout → reward → trainer` 消费者链。
 fallback reviewer GO：12/12、24/24、0 内容洞、0 个 DOM／几何显示洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
 矩阵 6 entries、24 stage states＋8 deep states 零失败。代表图未目检；ML-147 不自行关闭。
+---
+
+## 2026-12-08 22:01 PST · lane k1 · Omni-114 Chapter 10 Steps 1／8：播放 deadline 与测量边界
+
+- **范围与选单**：开始 HEAD＝`38ca5c70`，工作树干净。按 direction 继续 Omni-114，只改 Chapter 10 Steps 1／8、双语 deep／MDX、生成 transcript 和本报告，不碰其他书、其他步或 `.bot/memory/`。旧树 dirty 不搬写。本轮形成 **1 项 Omni-114 修复材料**，finding 不自行关闭；Omni-115～122 留给后续 scoped 单元。
+- **图与接缝**：Step 1 在同一条播放轴上画两个连续 chunk，台上直接写 `10 frames × 80 ms = 800 ms`。深色填充随相位经过第 1 段，红线标出第 2 段必须就绪的 800 ms deadline。Step 8 复用同一播放轴，明确窗口 GPU 耗时和整请求 QPS 都不能证明 chunk 准时，公开结果中的 chunk 停顿为 `not reported`，随后交出 Fish 十个 codebook 条目的生成循环问题。Chapter 9 的播放问题由此回收，ready Chapter 11 的交棒不变。
+- **手机与动画**：两步手机保留同一记录和相位，Step 1 用紧凑输入卡与三项地图，Step 8 用两行五列 codebook 单元；没有删掉播放 deadline 或测量边界。章链在本章手机控件里省略长标题但不移除链接。两步 scoped M/S/F/X＝**2/0/0/0**。R1：Step 1「这段声音播完前，下一段必须算好。」Step 8「耗时和吞吐没有告诉我们每段声音有没有准时，来源没有报告停顿。」
+- **独立复审**：`pstack-reviewer` 因配置的模型不存在而未运行。general fallback 首轮 **NO-GO**，指出台上缺少 `80 ms/frame` 输入、手机 deep 错用桌面输出计数、两处手机文字与面板间距不足 1 px。逐项修正并给审计补上文字—面板间距门后，同一 reviewer 终审 **GO：Steps 1／8 各 12/12、24/24，0 内容洞、0 最终显示洞、must-fix 0**。手机实测问题到面板间距 **10.112 CSS px**，最低播放文字到面板底边 **6.408 CSS px**。这些是作者侧材料，不是协调 verdict。
+- **最终硬门**：`npm run build` **122 页**通过；Chapter 10 transcript 连续两次 SHA-256 均为 `69fc09b8009042da1372bd2103e6fcb236135da2811a38901c2dd958a04ead9f`，**8 步、0 flags**；Steps 1／8 readability 均 **0 机械问题**；deep-check **ok（8 steps）**；zh-check **all clear**；英文整章和中文 Steps 1／8 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原。
+- **逐相与 drawer 证据**：`.bot/out/omni114-playback-audit/report.json` 记录 **28 entries：12 stage entries／60 stage states＋16 deep entries，`failures=[]`、`negativeControlDetected=true`**。覆盖两步英中桌面、中文 390 px、direct／前步入口，以及英中 × 1440／360／390／430 px drawer。审计核对播放填充 `0→1/3→2/3→1`、Fish 条目 `0→5→10`、ARIA、文字出界／重叠、文字—面板间距、caption、drawer 焦点与容纳。最低可见 SVG **11 CSS px**；手机 controls 底边最大 **842.796875 px**，低于 844 px viewport。复跑：`BASE=http://localhost:4910/learning-sglang node .bot/out/omni114-playback-audit.mjs`。
+- **图像与环境边界**：代表图 `.bot/out/omni114-playback-audit/s1-zh-390-direct-p10.png` 已生成；当前模型和 fallback reviewer 均不能读取 PNG，未目检，不声称人类视觉或真实儿童冷读通过。未运行真实 SGLang-Omni、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4910** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4910`，打开 `http://localhost:4910/learning-sglang/omni/ch/10-vocoder-optimization/?step=1`。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni Chapter 10 的 Omni-114：Step 1 建立 800 ms 播放 deadline，Step 8 明确局部耗时和 QPS 不能证明 chunk 准时，停顿为未报告，再交棒 Fish。
+fallback reviewer 修后 GO：两步各 12/12、24/24、0 内容洞、0 最终显示洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 28 entries、60 stage states＋16 deep entries 零失败，手机 controls 最大 842.796875 px。代表图未目检；Omni-114 不自行关闭。
+
 
 ---
 
