@@ -12992,3 +12992,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **finding 计数**：修 **1（Voxt-136）**；关闭／新增 **0／0**（交协调复审）。
 - **提交**：`[d] Redraw Voxt Step 3 as per-track transcribe, continue and swap (Voxt-136)`，含组件、双语 deep、MDX、生成 transcript 与本节；推 `origin/tutorials`。
 - **下一步（本线）**：不等待复审，按 direction 接 **Voxt-137→141**（同章 Step 3–6）→ **Voxt-142→143**；不重复返工已推 Voxt-127～136。
+
+## lane d · 2026-12-08 23:05 · Voxt-136 追加修订：失败分支演示＋pinned 源码＋审计矩阵（更正 22:45 段）
+
+- **来源**：协调复审对 `4c3beae7` 四项 NO-GO：① Step 3 在系统音轨还没读之前就把 mic 存档换掉，违背 pinned `finalize.go:50-95` 先识别收 `done`、再第二个循环 `ReplaceSegments`；② 混用源码版本——MDX 仍 pin `a6e2fc6d`，我却引了 main 的 prepass 与 `ts.samples/speechTotal` 公式；③ 失败继续只有一句话、没有演示（Step 5 的失败轨是最后一条，填不了这个洞）；④ 分数自相矛盾（R6／#4／#5 unrun 却记原十二项 24/24），且缺 EVAL §6 的动画矩阵。
+- **修复①（顺序与失败分支）**：Step 3 改成**清楚标注的构造例**「mic's re-read fails first／麦克风先重读失败」，7 相、一相一变：0 会议结束、两边存档都「直播行」→ 1 mic 三块 → 2 mic 第 2 块 ✗、第 3 块不再跑、错误记下（mic 存档仍直播行）→ 3 这一遍继续跑 system（system 三块出现）→ 4 system「认完 ✓ 收进 done」（两边存档仍直播行）→ 5 **写回**：只有 system 存档变「终稿 ✓ 已换」，mic 存档保留直播行 → 6 两行规则＋`progress = (i + p) ÷ 2`。两个存档在写回前一直是直播行；成功轨的存档只在写回相改变，失败轨的直播行不动。ARIA、caption、双语 deep「图上是什么」同步。
+- **修复②（回到 pinned 源码，不 bump pin）**：保留 MDX 的 `a6e2fc6d` pin，删除 prepass 说法；公式恢复 pinned `base + p/trackN`（`base = i/trackN`）。逐项核对 `curl .../a6e2fc6d.../Voxt/internal/meeting/finalize.go`：`48` trackN、`56` base、`57-61` onProgress、`62-66` 出错记 first 并 `continue`、`68-69` 收 `done`、`78-82` 回声、`83-95` 第二循环只写 `done`、`96-99` 标失败、`111-118`／`126-128` 无可替换、`167-168` 空集合。deep 与 MDX 的引用全部改到这些 pinned 行。
+- **修复③（失败继续是真演示，不是句子）**：构造例里 mic 先失败、这一遍继续跑 system、最后只写 system、mic 留直播行；DOM 审计单独断言 error（phase 2）、continuation（phase 3 `chunk 1` 计数 2）、stores（phase 4 两边仍直播、phase 5 system 终稿／mic 直播）。与全部成功的路径用「constructed case」标签区分。
+- **修复④（矩阵＋分数更正）**：新增 `.bot/out/voxt136-audit.mjs`，**en-desktop／zh-desktop／zh-390 × direct（?step=3）／previous（step2→ArrowRight）＝ 6 组合 × 7 相**，逐相断言失败、继续、`done`、写回只换 system、mic 保留直播行、公式，以及重叠／出界／桌面最小字号。**正向 `failures=[]`（6 rows）**，写 `.bot/out/voxt136-audit/report.json`；负控 `NEGATIVE=1` 写独立 `.bot/out/voxt136-audit-negative`（**6 failures、EXIT=1**）。截图 42 张在 `voxt136-audit/`。
+- **图像与文本冷读（记录实际输出）**：`qwen2.5vl:7b` 读同一批 p2／p3／p5／p6（en-desktop、zh-390），答案存 `.bot/out/voxt136-vlm/coldread.json`：英文/中文都答出「先读的失败也照样读另一条」「system 存档换终稿、mic 保留直播行」「无文字重叠／出框／过小」「手机底部未被截」。这是 7B VLM 的 scoped 旁证，**不是人眼或真实儿童冷读**。文本冷读（current transcript only）：R1「先读的麦克风失败也不停，这一遍照样读系统音轨；最后只换系统音轨的行，麦克风还是直播行。」
+- **分数（按复审更正）**：易读 **R1–R5 = 10/10**（文本）；R6 只有 7B VLM scoped 旁证、真人视觉与真实儿童冷读 unrun，**故不报 12/12**。原十二项**非视觉十项 = 20/20**；**§2 #4／#5 记 unrun**，不报 24/24。
+- **硬门（dev 4323）**：`npm run build` **122 页**；`ONLY=13` transcript **6 steps** 无 flag（终相见 `chunk 2 ✗`、`never ran`、`mic store: live lines`、`system store: final ✓ swapped`、`progress = (i + p) ÷ 2`）；`ONLY=13` mobile 三宽 `no layout breaks`；`ONLY=13 STEP=3 LANG=zh` mobile 三宽过；`STEP=3` readability **0 mechanical**；`deep-check 13` **ok**；`ONLY=13` zh-check `ok`／`all clear`；`git diff --check` 通过。`transcript/README.md` 无关 churn 已还原。
+- **finding 计数**：修 **1（Voxt-136）**；关闭／新增 **0／0**（交协调复审）。
+- **提交**：`[d] Fix Voxt Step 3 order, pinned refs, failure branch and scoring (Voxt-136)`，含组件、双语 deep、MDX、生成 transcript、审计脚本、正负 `report.json`、VLM 原始答案与本节；推 `origin/tutorials`。
+- **下一步（本线）**：不等待复审，按 direction 接 **Voxt-137→141→142→143**；不重复返工已推 Voxt-127～136。

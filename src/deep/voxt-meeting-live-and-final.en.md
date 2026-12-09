@@ -65,24 +65,27 @@ The meeting ends; Step 3 runs the final pass over both WAVs.
 
 ## Step 3 · The final pass, one track at a time
 
-> **In one line:** After the meeting ends, the final pass transcribes each track one at a time; each finished track swaps only its own stored lines, a track that errors keeps its error while the pass still runs the other track, and only finished tracks swap.
+> **In one line:** After the meeting ends, the final pass re-reads each track one at a time; a track that fails keeps its error and the pass still runs the next, and only tracks that finished are written back. The constructed example has mic fail first, so system's lines swap and mic keeps its live lines.
 
 ### On the stage
 
-- The pill walks "the meeting has ended" → "FINAL PASS · track 1 of 2" → "FINAL PASS · track 2 of 2" → "both tracks done".
-- **mic.wav** (blue) gets its three chunk boxes with its recipe: read → find speech → chunks → transcribe. When it finishes, its line reads "final ✓ swapped its own lines". **system.wav** (amber) follows the same recipe and swaps only its own lines.
-- Two lines: each finished track swaps only its own stored lines; a track that errors keeps its error, the pass still runs the other track, and only finished tracks swap (Step 5).
-- The formula: progress = tracks done ÷ 2.
+- This is a **constructed case**: the mic track's re-read fails first, so the failure and the continue are both visible.
+- The pill walks "the meeting has ended" → "FINAL PASS · track 1 of 2" → "track 2 of 2" → "write-back".
+- **mic.wav** (blue): read → find speech → chunks → transcribe; chunk 2 fails (✗), chunk 3 never runs, and the error is kept (`error kept · this track stops`). Its **mic store stays "live lines"** the whole time.
+- The pass continues to **system.wav** (amber): its chunks appear and it is collected as `done ✓`. Both stores still show live lines.
+- Only at **write-back** does **system's store** become `final ✓ swapped`; mic's live lines are not touched.
+- Two lines: mic failed first, the error is kept and the pass still ran system; only system's lines were written and mic keeps its live lines (Step 5 has what the meeting-level failure means).
+- The formula: progress = (i + p) ÷ 2.
 
 ### Formula
 
-$$ \text{progress} = \frac{i + p}{2}, \quad i = \text{tracks already done},\ p = \text{this track's own progress} $$
+$$ \text{progress} = \frac{i + p}{\text{trackN}}, \quad i = \text{tracks already done},\ p = \text{this track's chunk progress},\ \text{trackN} = 2 $$
 
 | Symbol | What it is | From |
 |---|---|---|
-| $i$ | tracks already finished (0, then 1) | `finalize.go:74-76` |
-| $p$ | the current track's chunk progress, 0 → 1 | `finalize.go:100-102` |
-| 2 | a full meeting's track count | `mode.go:6-16` |
+| $i$ | tracks already finished (0, then 1) | `finalize.go:56` |
+| $p$ | the current track's chunk progress, 0 → 1 | `finalize.go:57-61` |
+| trackN | the mode's track count (2) | `finalize.go:48` |
 
 ### The numbers on the stage
 
@@ -90,11 +93,11 @@ $$ \text{progress} = \frac{i + p}{2}, \quad i = \text{tracks already done},\ p =
 |---|---|---|
 | start of track 1 | $(0 + 0) \div 2$ | 0 |
 | start of track 2 | $(1 + 0) \div 2$ | 0.5 |
-| all done | $(1 + 1) \div 2$ | 1 |
+| both tracks finish | $(1 + 1) \div 2$ | 1 |
 
-### One track at a time; only finished tracks swap
+### Per track, and only finished tracks are written back
 
-`FinalizePass` first finds speech for every track so each track's share of progress is known, then walks the sources one at a time in the mode's order — mic, then system (`finalize.go:58-76`). Each track reads its WAV, finds speech regions, plans chunks and transcribes them in file mode (`finalize.go:99`, `164-221`). A track that errors while finding speech or transcribing records the first error and `continue`s to the next track (`finalize.go:62-65`, `104-108`); one track's error does not stop the other. Finished tracks' segments collect in `done` (`finalize.go:110-111`). After the loop only `done` tracks are written back, each through `ReplaceSegments` for its own source, and a track missing from `done` is skipped (`finalize.go:126-137`). Echo dropping compares the mic and system finals before the write (`finalize.go:122-124`). A track with no file or no audio returns nothing to replace (`finalize.go:165-166`, `174-175`); a track with audio but no words still replaces with an empty set (`finalize.go:218-219`). The WAVs stay because the meeting kept them, or is still holding them until the pass decides (Ch. 12 Step 6).
+`FinalizePass` walks the mode's sources in order — mic, then system — and calls `finalizeTrack` on each with `base = i/trackN`, reporting `base + p/trackN` (`finalize.go:48-61`). If a track's transcribe fails, the pass records the first error and `continue`s to the next track (`finalize.go:62-66`), so mic failing does not stop system. Segments of finished tracks go into `done` (`finalize.go:68-69`). **Only after the loop** does a second loop write the `done` tracks back, each through `ReplaceSegments` for its own source; a track missing from `done` is skipped (`finalize.go:83-95`). Echo dropping compares the mic and system finals before the write (`finalize.go:78-82`). A track with no file or no audio returns nothing to replace (`finalize.go:111-118`, `126-128`); a track with audio but no words still replaces with an empty set (`finalize.go:167-168`). With the first error kept, the meeting is marked failed after the write loop (`finalize.go:96-99`; Step 5 shows the meeting-level result). The WAVs stay because the meeting kept them, or is still holding them until the pass decides (Ch. 12 Step 6).
 
 ### Next
 
