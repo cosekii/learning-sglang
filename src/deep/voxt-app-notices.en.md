@@ -72,7 +72,7 @@ A card lives or dies with the centre; Step 3 is which cards survive a restart.
 > **In one line:** Info, success and warning notices are written to the notifications document and reloaded at the next start; an error notice stays only in memory for its session and is filtered out before saving.
 
 - Before the restart there are four cards in one list: info, success, warning and error.
-- Saving happens before the restart: posting a notice whose severity is not error schedules a save. That save filters errors out of the current list and writes the kept notices to the notifications file, so the file holds info, success and warning and leaves the error out.
+- Saving happens before the restart: posting a notice whose severity is not error schedules a save. That save copies the current list, filters errors from the copy, and writes that filtered copy to the notifications file, so the file holds info, success and warning and leaves the error out; the in-memory list is not changed.
 - On restart the file is read back: the first three come back; the error card does not.
 - The reason is the save filter: a notification is kept unless its severity is error.
 

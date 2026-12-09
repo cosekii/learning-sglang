@@ -1,6 +1,7 @@
 // Voxt-129 live intermediate-phase audit for app-notices Step 3.
-// Asserts the required order save-scheduled -> error filtered -> saved payload+badges -> restart -> reload
+// Asserts the required order rule -> error filtered -> saved payload + badges -> restart -> reload
 // across English/Chinese, desktop/phone, direct/previous-step entry, at every phase, from the real DOM.
+// Payload names are scoped to [data-saved-file]; restart/reload must be absent before their phases.
 // Usage: node .bot/out/voxt129-audit.mjs [baseUrl]   (dev server must be up)
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
@@ -27,9 +28,13 @@ const snap = `(() => {
     const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
     if (ox > 0.5 && oy > 0.5) overlaps.push([a.s, b.s, +ox.toFixed(1), +oy.toFixed(1)]);
   }
+  const groups = [...document.querySelectorAll('[data-saved-file]')];
+  const savedFileTexts = groups.flatMap((g) => [...g.querySelectorAll('text')].map((el) => el.textContent.trim().replace(/\\s+/g, ' ')));
   return {
     phase: String(document.querySelector('.viz').dataset.animationPhase),
     texts: texts.map((t) => t.s),
+    savedFileGroups: groups.length,
+    savedFileTexts,
     out: out.map((t) => t.s),
     overlaps,
   };
@@ -37,6 +42,7 @@ const snap = `(() => {
 
 const failures = [];
 const rows = [];
+const negativeControls = [];
 const browser = await launch({ port: 9335 });
 
 async function waitStep(page, index) {
@@ -54,6 +60,50 @@ async function waitPhase(page, want) {
     await sleep(25);
   }
   throw new Error(`phase ${want} never arrived`);
+}
+
+function checkRow(row, tok, view, want, fail) {
+  const key = `${row.variant} phase ${want}`;
+  const has = (s) => row.texts.filter((x) => x === s).length;
+  const hasSub = (s) => row.texts.some((x) => x.includes(s));
+  const saved = has(tok.saved);
+  const notSaved = has(tok.notSaved);
+  const namesOk = tok.names.every((n) => row.savedFileTexts.some((x) => x.includes(n)));
+  const restart = hasSub(tok.restart);
+  const after = hasSub(tok.after);
+  row.saved = saved;
+  row.notSaved = notSaved;
+  row.namesOk = namesOk;
+  row.restart = restart;
+  row.after = after;
+  if (row.phase !== String(want)) fail(`${key}: sampled phase ${row.phase}`);
+  if (row.out.length) fail(`${key}: text out of viewBox ${JSON.stringify(row.out)}`);
+  if (row.overlaps.length) fail(`${key}: text overlap ${JSON.stringify(row.overlaps)}`);
+  if (want <= 2 && saved !== 0) fail(`${key}: saved badge shown before the payload (${saved})`);
+  if (want < 3 && namesOk) fail(`${key}: payload names resolved without a saved-file group`);
+  if (want === 0) {
+    if (notSaved !== 0 || row.savedFileGroups !== 0) fail(`${key}: filter/file shown at phase 0`);
+  }
+  if (want === 1) {
+    if (notSaved !== 0 || row.savedFileGroups !== 0) fail(`${key}: filter/file shown at phase 1`);
+    const ruleOk = has(tok.rule) || has(tok.phoneRule);
+    if (!ruleOk) fail(`${key}: no scheduled-save rule`);
+    if (view === 'desktop' && !has(tok.rule)) fail(`${key}: desktop rule missing`);
+    if (view === 'phone' && !has(tok.phoneRule)) fail(`${key}: phone rule missing`);
+  }
+  if (want === 2) {
+    if (notSaved !== 1) fail(`${key}: error not filtered before payload (${notSaved})`);
+    if (row.savedFileGroups !== 0) fail(`${key}: payload shown before the filter`);
+  }
+  if (want >= 3) {
+    if (saved !== 3) fail(`${key}: expected 3 saved badges, got ${saved}`);
+    if (row.savedFileGroups !== 1) fail(`${key}: expected one saved-file group, got ${row.savedFileGroups}`);
+    if (!namesOk) fail(`${key}: saved-file group names missing`);
+  }
+  if (want < 4 && restart) fail(`${key}: restart shown before phase 4`);
+  if (want === 4 && !restart) fail(`${key}: restart missing`);
+  if (want < 5 && after) fail(`${key}: reload result shown before phase 5`);
+  if (want === 5 && !after) fail(`${key}: reload result missing`);
 }
 
 for (const lang of ['en', 'zh']) {
@@ -77,40 +127,9 @@ for (const lang of ['en', 'zh']) {
           await waitPhase(page, want);
           await sleep(450);
           const r = await page.evaluate(snap);
-          const has = (s) => r.texts.filter((x) => x === s).length;
-          const hasSub = (s) => r.texts.some((x) => x.includes(s));
-          const saved = has(tokens[lang].saved);
-          const notSaved = has(tokens[lang].notSaved);
-          const file = has(tokens[lang].file);
-          const namesOk = tokens[lang].names.every((n) => hasSub(n));
-          const row = { variant: name, phase: r.phase, saved, notSaved, file, namesOk, out: r.out, overlaps: r.overlaps, texts: r.texts };
+          const row = { variant: name, phase: r.phase, texts: r.texts, savedFileGroups: r.savedFileGroups, savedFileTexts: r.savedFileTexts, out: r.out, overlaps: r.overlaps };
           rows.push(row);
-          const key = `${name} phase ${want}`;
-          if (r.phase !== String(want)) failures.push(`${key}: sampled phase ${r.phase}`);
-          if (r.out.length) failures.push(`${key}: text out of viewBox ${JSON.stringify(r.out)}`);
-          if (r.overlaps.length) failures.push(`${key}: text overlap ${JSON.stringify(r.overlaps)}`);
-          if (want <= 2 && saved !== 0) failures.push(`${key}: saved badge shown before the payload (${saved})`);
-          if (want === 0) {
-            if (notSaved !== 0 || file !== 0) failures.push(`${key}: filter/file shown at phase 0`);
-          }
-          if (want === 1) {
-            if (notSaved !== 0 || file !== 0) failures.push(`${key}: filter/file shown at phase 1`);
-            const ruleOk = has(tokens[lang].rule) || has(tokens[lang].phoneRule);
-            if (!ruleOk) failures.push(`${key}: no scheduled-save rule`);
-            if (view === 'desktop' && !has(tokens[lang].rule)) failures.push(`${key}: desktop rule missing`);
-            if (view === 'phone' && !has(tokens[lang].phoneRule)) failures.push(`${key}: phone rule missing`);
-          }
-          if (want === 2) {
-            if (notSaved !== 1) failures.push(`${key}: error not filtered before payload (${notSaved})`);
-            if (file !== 0) failures.push(`${key}: payload shown before the filter`);
-          }
-          if (want >= 3) {
-            if (saved !== 3) failures.push(`${key}: expected 3 saved badges, got ${saved}`);
-            if (file !== 1) failures.push(`${key}: saved payload missing`);
-            if (!namesOk) failures.push(`${key}: saved payload names missing`);
-          }
-          if (want === 4 && !hasSub(tokens[lang].restart)) failures.push(`${key}: restart missing`);
-          if (want === 5 && !hasSub(tokens[lang].after)) failures.push(`${key}: reload result missing`);
+          checkRow(row, tokens[lang], view, want, (m) => failures.push(m));
         }
       } catch (err) {
         failures.push(`${name}: ${err.message}`);
@@ -122,7 +141,28 @@ for (const lang of ['en', 'zh']) {
 }
 browser.close();
 
+// Negative controls: the same checks must reject a bad snapshot.
+function runNegativeControl(name, row, tok, view, want, expected) {
+  const f = [];
+  checkRow(row, tok, view, want, (m) => f.push(m));
+  const caught = f.some((m) => m.includes(expected));
+  negativeControls.push({ name, caught, failures: f });
+  if (!caught) failures.push(`negative control ${name} not caught: ${JSON.stringify(f)}`);
+}
+const en = tokens.en;
+runNegativeControl('early-restart-phase1', {
+  variant: 'control', phase: '1', texts: [en.rule, en.restart], savedFileGroups: 0, savedFileTexts: [], out: [], overlaps: [],
+}, en, 'desktop', 1, 'restart shown before phase 4');
+runNegativeControl('early-reload-phase3', {
+  variant: 'control', phase: '3', texts: [en.file, 'info', 'success', 'warning', en.saved, en.saved, en.saved, en.after], savedFileGroups: 1, savedFileTexts: [en.file, 'info', 'success', 'warning'], out: [], overlaps: [],
+}, en, 'desktop', 3, 'reload result shown before phase 5');
+runNegativeControl('payload-names-outside-group', {
+  variant: 'control', phase: '3', texts: [en.file, en.saved, en.saved, en.saved], savedFileGroups: 1, savedFileTexts: [en.file], out: [], overlaps: [],
+}, en, 'desktop', 3, 'saved-file group names missing');
+
 mkdirSync('.bot/out/voxt129-audit', { recursive: true });
-writeFileSync('.bot/out/voxt129-audit/report.json', JSON.stringify({ variants: 8, rows, failures }, null, 2));
-console.log(`rows=${rows.length} failures=${failures.length}`);
+writeFileSync('.bot/out/voxt129-audit/report.json', JSON.stringify({ variants: 8, rows, negativeControls, failures }, null, 2));
+console.log(`rows=${rows.length} negativeControls=${negativeControls.length} failures=${failures.length}`);
+for (const n of negativeControls) console.log(`${n.caught ? 'caught' : 'MISSED'} ${n.name}: ${n.failures.join(' | ')}`);
 for (const f of failures) console.log('FAIL ' + f);
+process.exitCode = failures.length > 0 ? 1 : 0;

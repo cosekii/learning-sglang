@@ -4,12 +4,6 @@
     {
       "variant": "en-desktop-direct",
       "phase": "0",
-      "saved": 0,
-      "notSaved": 0,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -25,17 +19,20 @@
         "THE RULE",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 0,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "en-desktop-direct",
       "phase": "1",
-      "saved": 0,
-      "notSaved": 0,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -53,17 +50,20 @@
         "info · success · warning",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 0,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "en-desktop-direct",
       "phase": "2",
-      "saved": 0,
-      "notSaved": 1,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -82,17 +82,20 @@
         "info · success · warning",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 1,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "en-desktop-direct",
       "phase": "3",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -118,17 +121,25 @@
         "warning",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "THE SAVED FILE",
+        "info",
+        "success",
+        "warning"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "en-desktop-direct",
       "phase": "4",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -155,17 +166,25 @@
         "restart ↻ reads the file",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "THE SAVED FILE",
+        "info",
+        "success",
+        "warning"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": true,
+      "after": false
     },
     {
       "variant": "en-desktop-direct",
       "phase": "5",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -195,17 +214,25 @@
         "the error did not",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "THE SAVED FILE",
+        "info",
+        "success",
+        "warning"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": true,
+      "after": true
     },
     {
       "variant": "en-desktop-previous",
       "phase": "0",
-      "saved": 0,
-      "notSaved": 0,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -221,17 +248,20 @@
         "THE RULE",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 0,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "en-desktop-previous",
       "phase": "1",
-      "saved": 0,
-      "notSaved": 0,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -249,17 +279,20 @@
         "info · success · warning",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 0,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "en-desktop-previous",
       "phase": "2",
-      "saved": 0,
-      "notSaved": 1,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -278,17 +311,20 @@
         "info · success · warning",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 1,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "en-desktop-previous",
       "phase": "3",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -314,17 +350,25 @@
         "warning",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "THE SAVED FILE",
+        "info",
+        "success",
+        "warning"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "en-desktop-previous",
       "phase": "4",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -351,17 +395,25 @@
         "restart ↻ reads the file",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "THE SAVED FILE",
+        "info",
+        "success",
+        "warning"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": true,
+      "after": false
     },
     {
       "variant": "en-desktop-previous",
       "phase": "5",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -391,17 +443,25 @@
         "the error did not",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "THE SAVED FILE",
+        "info",
+        "success",
+        "warning"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": true,
+      "after": true
     },
     {
       "variant": "en-phone-direct",
       "phase": "0",
-      "saved": 0,
-      "notSaved": 0,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -415,17 +475,20 @@
         "Error",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 0,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "en-phone-direct",
       "phase": "1",
-      "saved": 0,
-      "notSaved": 0,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -440,17 +503,20 @@
         "a non-error post schedules a save",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 0,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "en-phone-direct",
       "phase": "2",
-      "saved": 0,
-      "notSaved": 1,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -466,17 +532,20 @@
         "a non-error post schedules a save",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 1,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "en-phone-direct",
       "phase": "3",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -497,17 +566,23 @@
         "info · success · warning = 3",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "THE SAVED FILE",
+        "info · success · warning = 3"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "en-phone-direct",
       "phase": "4",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -529,17 +604,23 @@
         "restart ↻ reads the file",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "THE SAVED FILE",
+        "info · success · warning = 3"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": true,
+      "after": false
     },
     {
       "variant": "en-phone-direct",
       "phase": "5",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -562,17 +643,23 @@
         "3 came back; the error did not",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "THE SAVED FILE",
+        "info · success · warning = 3"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": true,
+      "after": true
     },
     {
       "variant": "en-phone-previous",
       "phase": "0",
-      "saved": 0,
-      "notSaved": 0,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -586,17 +673,20 @@
         "Error",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 0,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "en-phone-previous",
       "phase": "1",
-      "saved": 0,
-      "notSaved": 0,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -611,17 +701,20 @@
         "a non-error post schedules a save",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 0,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "en-phone-previous",
       "phase": "2",
-      "saved": 0,
-      "notSaved": 1,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -637,17 +730,20 @@
         "a non-error post schedules a save",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 1,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "en-phone-previous",
       "phase": "3",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -668,17 +764,23 @@
         "info · success · warning = 3",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "THE SAVED FILE",
+        "info · success · warning = 3"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "en-phone-previous",
       "phase": "4",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -700,17 +802,23 @@
         "restart ↻ reads the file",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "THE SAVED FILE",
+        "info · success · warning = 3"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": true,
+      "after": false
     },
     {
       "variant": "en-phone-previous",
       "phase": "5",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "SAVED · EXCEPT ERRORS",
         "what is written before a restart",
@@ -733,17 +841,23 @@
         "3 came back; the error did not",
         "saved: info/success/warning · not saved: error",
         "loops"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "THE SAVED FILE",
+        "info · success · warning = 3"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": true,
+      "after": true
     },
     {
       "variant": "zh-desktop-direct",
       "phase": "0",
-      "saved": 0,
-      "notSaved": 0,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -759,17 +873,20 @@
         "规则",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 0,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "zh-desktop-direct",
       "phase": "1",
-      "saved": 0,
-      "notSaved": 0,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -787,17 +904,20 @@
         "信息 · 成功 · 警告",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 0,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "zh-desktop-direct",
       "phase": "2",
-      "saved": 0,
-      "notSaved": 1,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -816,17 +936,20 @@
         "信息 · 成功 · 警告",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 1,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "zh-desktop-direct",
       "phase": "3",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -852,17 +975,25 @@
         "警告",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "存下的文件",
+        "信息",
+        "成功",
+        "警告"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "zh-desktop-direct",
       "phase": "4",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -889,17 +1020,25 @@
         "重启 ↻ 读这个文件",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "存下的文件",
+        "信息",
+        "成功",
+        "警告"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": true,
+      "after": false
     },
     {
       "variant": "zh-desktop-direct",
       "phase": "5",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -929,17 +1068,25 @@
         "出错那张没有",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "存下的文件",
+        "信息",
+        "成功",
+        "警告"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": true,
+      "after": true
     },
     {
       "variant": "zh-desktop-previous",
       "phase": "0",
-      "saved": 0,
-      "notSaved": 0,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -955,17 +1102,20 @@
         "规则",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 0,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "zh-desktop-previous",
       "phase": "1",
-      "saved": 0,
-      "notSaved": 0,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -983,17 +1133,20 @@
         "信息 · 成功 · 警告",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 0,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "zh-desktop-previous",
       "phase": "2",
-      "saved": 0,
-      "notSaved": 1,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -1012,17 +1165,20 @@
         "信息 · 成功 · 警告",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 1,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "zh-desktop-previous",
       "phase": "3",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -1048,17 +1204,25 @@
         "警告",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "存下的文件",
+        "信息",
+        "成功",
+        "警告"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "zh-desktop-previous",
       "phase": "4",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -1085,17 +1249,25 @@
         "重启 ↻ 读这个文件",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "存下的文件",
+        "信息",
+        "成功",
+        "警告"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": true,
+      "after": false
     },
     {
       "variant": "zh-desktop-previous",
       "phase": "5",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -1125,17 +1297,25 @@
         "出错那张没有",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "存下的文件",
+        "信息",
+        "成功",
+        "警告"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": true,
+      "after": true
     },
     {
       "variant": "zh-phone-direct",
       "phase": "0",
-      "saved": 0,
-      "notSaved": 0,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -1149,17 +1329,20 @@
         "出错",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 0,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "zh-phone-direct",
       "phase": "1",
-      "saved": 0,
-      "notSaved": 0,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -1174,17 +1357,20 @@
         "不是出错的卡会安排保存",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 0,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "zh-phone-direct",
       "phase": "2",
-      "saved": 0,
-      "notSaved": 1,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -1200,17 +1386,20 @@
         "不是出错的卡会安排保存",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 1,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "zh-phone-direct",
       "phase": "3",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -1231,17 +1420,23 @@
         "信息 · 成功 · 警告 = 3",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "存下的文件",
+        "信息 · 成功 · 警告 = 3"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "zh-phone-direct",
       "phase": "4",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -1263,17 +1458,23 @@
         "重启 ↻ 读这个文件",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "存下的文件",
+        "信息 · 成功 · 警告 = 3"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": true,
+      "after": false
     },
     {
       "variant": "zh-phone-direct",
       "phase": "5",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -1296,17 +1497,23 @@
         "回来 3 张；出错那张没有",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "存下的文件",
+        "信息 · 成功 · 警告 = 3"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": true,
+      "after": true
     },
     {
       "variant": "zh-phone-previous",
       "phase": "0",
-      "saved": 0,
-      "notSaved": 0,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -1320,17 +1527,20 @@
         "出错",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 0,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "zh-phone-previous",
       "phase": "1",
-      "saved": 0,
-      "notSaved": 0,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -1345,17 +1555,20 @@
         "不是出错的卡会安排保存",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 0,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "zh-phone-previous",
       "phase": "2",
-      "saved": 0,
-      "notSaved": 1,
-      "file": 0,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -1371,17 +1584,20 @@
         "不是出错的卡会安排保存",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 0,
+      "savedFileTexts": [],
+      "out": [],
+      "overlaps": [],
+      "saved": 0,
+      "notSaved": 1,
+      "namesOk": false,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "zh-phone-previous",
       "phase": "3",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -1402,17 +1618,23 @@
         "信息 · 成功 · 警告 = 3",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "存下的文件",
+        "信息 · 成功 · 警告 = 3"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": false,
+      "after": false
     },
     {
       "variant": "zh-phone-previous",
       "phase": "4",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -1434,17 +1656,23 @@
         "重启 ↻ 读这个文件",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
-      ]
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "存下的文件",
+        "信息 · 成功 · 警告 = 3"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": true,
+      "after": false
     },
     {
       "variant": "zh-phone-previous",
       "phase": "5",
-      "saved": 3,
-      "notSaved": 1,
-      "file": 1,
-      "namesOk": true,
-      "out": [],
-      "overlaps": [],
       "texts": [
         "会保存 · 出错除外",
         "重启前先存下什么",
@@ -1467,6 +1695,41 @@
         "回来 3 张；出错那张没有",
         "存：信息／成功／警告 · 不存：出错",
         "循环"
+      ],
+      "savedFileGroups": 1,
+      "savedFileTexts": [
+        "存下的文件",
+        "信息 · 成功 · 警告 = 3"
+      ],
+      "out": [],
+      "overlaps": [],
+      "saved": 3,
+      "notSaved": 1,
+      "namesOk": true,
+      "restart": true,
+      "after": true
+    }
+  ],
+  "negativeControls": [
+    {
+      "name": "early-restart-phase1",
+      "caught": true,
+      "failures": [
+        "control phase 1: restart shown before phase 4"
+      ]
+    },
+    {
+      "name": "early-reload-phase3",
+      "caught": true,
+      "failures": [
+        "control phase 3: reload result shown before phase 5"
+      ]
+    },
+    {
+      "name": "payload-names-outside-group",
+      "caught": true,
+      "failures": [
+        "control phase 3: saved-file group names missing"
       ]
     }
   ],
