@@ -1,0 +1,75 @@
+{
+  "rows": [
+    {
+      "name": "step4-en-desktop-direct",
+      "finalPhase": 11,
+      "budgetBottom": 645,
+      "captionTop": 708,
+      "docH": 900
+    },
+    {
+      "name": "step4-en-desktop-previous",
+      "finalPhase": 11,
+      "budgetBottom": 645,
+      "captionTop": 708,
+      "docH": 900
+    },
+    {
+      "name": "step4-zh-desktop-direct",
+      "finalPhase": 11,
+      "budgetBottom": 642,
+      "captionTop": 708,
+      "docH": 900
+    },
+    {
+      "name": "step4-zh-desktop-previous",
+      "finalPhase": 11,
+      "budgetBottom": 642,
+      "captionTop": 708,
+      "docH": 900
+    },
+    {
+      "name": "step4-zh-360-direct",
+      "finalPhase": 11,
+      "budgetBottom": 748,
+      "captionTop": 819,
+      "docH": 1069
+    },
+    {
+      "name": "step4-zh-360-previous",
+      "finalPhase": 11,
+      "budgetBottom": 748,
+      "captionTop": 819,
+      "docH": 1069
+    },
+    {
+      "name": "step4-zh-390-direct",
+      "finalPhase": 11,
+      "budgetBottom": 799,
+      "captionTop": 875,
+      "docH": 1125
+    },
+    {
+      "name": "step4-zh-390-previous",
+      "finalPhase": 11,
+      "budgetBottom": 799,
+      "captionTop": 875,
+      "docH": 1125
+    },
+    {
+      "name": "step4-zh-430-direct",
+      "finalPhase": 11,
+      "budgetBottom": 830,
+      "captionTop": 913,
+      "docH": 1163
+    },
+    {
+      "name": "step4-zh-430-previous",
+      "finalPhase": 11,
+      "budgetBottom": 830,
+      "captionTop": 913,
+      "docH": 1163
+    }
+  ],
+  "failures": []
+}

@@ -12760,3 +12760,26 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **finding 计数**：修复 **1（Voxt-134）** 的教程材料；关闭／新增 **0／0**（是否关闭交协调复审）。
 - **提交**：`[d] Compact Voxt Step 9 on phones and keep Run C by the caption (Voxt-134)`，含组件、生成 transcript 与本报告；推 `origin/tutorials`（接在 `e26f16dc`、`5d386e9c` 之后）。
 - **下一步（本线）**：按 direction 18:10 继续 **Voxt-135→141（同在 Inside Voxt 第 13 章 meeting-live-and-final）**，再 **Voxt-142→143**，一次一个 scoped 单元；避开已推未审的 Voxt-127～133 后续。
+
+## lane d · 2026-12-08 20:10 · Voxt-133 第三轮：手机纵向预算＋多入口几何断言、`+2` 换行解释、审计非零退出
+
+- **选单元**：起始 HEAD＝`44617d35`（Voxt-134 已推，工作树干净）。按 direction 19:42／19:14，Voxt-134 reviewer 收尾后**先回 Voxt-133**，不接 Voxt-135；Voxt-133 已推 `8d110668／f9bd6109／3af2a208` 不重复返工，finding 保持开放；Voxt-116～125 仍暂缓、全部开放。
+- **复审剩余三项（`review.md:7,14`）**：① 压缩手机纵向布局，并在 360／390／430 px、direct／previous 都断言 SVG、budget、caption、controls 与文档几何；② 在舞台上解释两个 `+2` 都是窗间空行的两个 newline runes，并用白话说明 rune 长度是否包含空格和标点；③ 让审计在 `failures` 非空时非零退出，并用临时失败预期证明；再完成 R6 实图与儿童冷读。
+- **① 手机纵向压缩（只改 Step 4 手机分支）**：六窗行高 44→30、行距 50→32，去掉与副标题重复的「PRE-WINDOWED · SIX WINDOWS」标签，问题卡 92→68，排名行上移，预算卡 186→156 并改成 8 行（算式、`+2`、rune、合并顺序、请求、结论、整场）。手机 `H` 820→560，桌面 `H` 保持 560（上一版曾试 600，桌面缩放后最小可见字降到 9.455 CSS px，已回退）。Step 4 终相几何（zh，视口 844）：
+
+  | 视口 | budget 底 | caption 顶 | doc 高 | 结论 |
+  |---|---|---|---|---|
+  | 360 | 748 | 819 | 1069 | budget 全在首屏内 |
+  | 390 | 799 | 875 | 1125 | budget 全在首屏内 |
+  | 430 | 830 | 913 | 1163 | budget 全在首屏内 |
+
+  三个视口的 `doc − 视口` 分别为 225／281／319 px（≤ 420 门），budget 与 caption 间距 71／76／83 px（≤ 90 门），无横向滚动、无文字出界、caption 未被截。
+- **② 舞台解释 `+2` 与 rune**：桌面与手机预算卡都加两行——`each +2 = the blank line between two windows: two newline runes`／「每个 +2 = 两窗之间的空行：两个换行 rune」，和 `a rune = one character; a space or a punctuation mark is one rune too`／「一个 rune = 一个字符；空格和标点也各算一个 rune」。`ariaLabels[3]` 英中同步；双语 deep 的 Step 4「预算」条写明 `strings.Join(parts, "\n\n")` 就是两个换行 rune，并说明三段窗文字分别是 35／26／25 个 rune。源码核对 `Voxt/internal/meeting/followup.go` 的 `joinFollowUpSelectedWindows`：`sep = 2`、`strings.Join(parts, "\n\n")`，与舞台算术一致。
+- **③ 审计重写与负控（`.bot/out/voxt15-audit.mjs` → `.bot/out/voxt15-audit-r4/report.json`）**：通用矩阵仍查 steps 1／2／3／5／6（en-desktop／zh-desktop／zh-390，两组状态）；Step 4 扩到 **en-desktop、zh-desktop、zh-360、zh-390、zh-430 × direct／previous = 10 个组合**，逐相断言逐窗得分与前三填充顺序，并在终相断言 budget 矩形存在、`budget.bottom ≤ 视口`、`budget.bottom < caption.top`、`caption.top − budget.bottom ≤ 90`、`controls.bottom ≤ 文档高`、`doc − 视口 ≤ 420`、`caption 高 ≤ 160`、无横向滚动、舞台文本含 newline／rune 两行。**结果 25 runs、failures=0**。`process.exitCode = failures.length ? 1 : 0`；负控 `NEGATIVE=1 … STEPS=4` 把预期算式改成 `35 + 26 + 25 = 90`，实跑 **30 failures、NODE_EXIT=1**，证明非空失败会让审计非零退出。
+- **硬门（本树真实 `node_modules`；4321 被无关 Python 进程占用，用 dev server 4323 的 base）**：`npm run build` **122 页**；`BOOK=voxt ONLY=15 node scripts/transcript.mjs …` **6 steps** 无 caption／出界／重叠／脚注 flag；`BOOK=voxt ONLY=15 node scripts/mobile.mjs …` 三宽 `no layout breaks`；`BOOK=voxt ONLY=15 STEP=4 LANG=zh node scripts/mobile.mjs …` 三宽无断裂、可见 SVG 字号过门；`BOOK=voxt ONLY=15 STEP=4 node scripts/readability.mjs` **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 15` **ok（6 steps）**；`BOOK=voxt ONLY=15 node scripts/zh-check.mjs` `ok`／`all clear`；`git diff --check` 通过。生成器写脏的 `transcript/README.md` 已还原；上一轮已入库的 `voxt15-audit-r2/report.json` 已从 HEAD 还原，未覆盖。
+- **两态机制证据与边界**：每个 Step 4 组合另存 mid（phase 3）与 final（phase 11）截图，`report.json` 记录逐相 scores／tops／budget 变化（得分 0→6 逐窗、前三 0→3 逐窗、预算 phase 11 出现）。本模型无图像输入，按 EVAL「只报 OCR／DOM／像素差／几何、不写已看图」：**R6 观感、§2 #4／#5 与真实儿童冷读仍 unrun**，截图路径 `.bot/out/voxt15-audit-r4/step4-<view>-<entry>-{mid,final}.png`，交协调复审与主人确认。
+- **小学生冷读（current transcript only，文本）**：R1「问题里的词在每个窗里出现几次就给窗打分，留下最多的三个；两个一样多就留靠前的；把三段行接起来，中间空一行也算两个字，一共 90 个字，没超过 6,000，就一起送给模型。」可成立。保留一个非阻断问题：`6,000` 是代码上限，舞台只写「≤ 6,000」，没在这一步再推它的来历（deep 引 `FollowUpWindowMax`）；R2/R3/R4/R5 均过（rune 已在本步定义）。
+- **finding 计数**：修 **1（Voxt-133）** 的教程材料；关闭／新增 **0／0**（关闭交协调复审）。
+- **环境**：本树 `node_modules` 原为指向协调 checkout 的符号链接，Vite 缓存不可写；已删除链接并从协调 checkout **只读复制**一份到本树，未向协调 checkout 写文件，`package.json`／lock／`astro.config.mjs` 未改。dev server 4323 起于本轮，收尾 `astro dev stop`；`npm run shot`／审计自带无界面 Chrome 用完即关。
+- **提交**：`[d] Compress Voxt Step 4 phones, explain the two +2 newlines, gate the audit (Voxt-133)`，含组件、双语 deep、生成 transcript、审计脚本与 `voxt15-audit-r4/report.json` 及本报告；推 `origin/tutorials`。
+- **下一步（本线）**：按 direction 19:42，Voxt-133 完成后若复审无新 P0／P1，再取 **Voxt-135→141（Inside Voxt 第 13 章 meeting-live-and-final）→ Voxt-142→143**；不重复返工已推 Voxt-127～134，Voxt-116～125 仍暂缓、全部开放。

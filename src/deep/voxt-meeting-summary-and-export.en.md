@@ -146,7 +146,7 @@ The summary is one compressed reading of the transcript. Step 4 shows what a que
 - **The question** `who will send the file?` splits into its words of two or more letters: who · will · send · the · file.
 - The scores appear **one window at a time**: w1 `0`, then w2 `2`, w3 `4`, w4 `1`, w5 `4`, w6 `3`.
 - Then the top windows fill **one at a time**: w3 at `4`; w5 also scores `4` but the earlier w3 wins; w6 at `3` makes the top three w3 · w5 · w6.
-- **The budget** joins the three in order: w3 is 35 runes, + 2 and w5 26 gives 63, + 2 and w6 25 gives 90, so `35 + 26 + 25 + 2 + 2 = 90`, under 6,000.
+- **The budget** joins the three in order: w3 is 35 runes, + 2 and w5 26 gives 63, + 2 and w6 25 gives 90, so `35 + 26 + 25 + 2 + 2 = 90`, under 6,000. Each `+ 2` is the blank line between two windows that the join adds: `strings.Join(parts, "\n\n")`, two newline runes. A rune is one character, so a space or a punctuation mark also counts as one; the three window texts are 35, 26 and 25 runes.
 - **The request carries** the question, the earlier Q&A, the summary and w3 · w5 · w6; the transcript outranks the summary, and the answer "Speaker 1, on Friday" is read from w3.
 - A whole-meeting question ("overall", "总结", …) skips scoring and takes the first and last window; if the transcript does not mention the answer, the model says so.
 
