@@ -1,0 +1,113 @@
+{
+  "failures": [],
+  "rows": [
+    {
+      "name": "step2-en-desktop-direct",
+      "earlyPhase": "1",
+      "finalPhase": "4",
+      "minFont": 13.21,
+      "earlyHasBar": false,
+      "finalHasBar": true,
+      "svg": {
+        "x": 321,
+        "y": 107,
+        "w": 1066,
+        "h": 579,
+        "bottom": 686
+      },
+      "captionTop": 708,
+      "controlsBottom": 848,
+      "docH": 900
+    },
+    {
+      "name": "step2-en-desktop-previous",
+      "earlyPhase": "1",
+      "finalPhase": "4",
+      "minFont": 13.21,
+      "earlyHasBar": false,
+      "finalHasBar": true,
+      "svg": {
+        "x": 321,
+        "y": 107,
+        "w": 1066,
+        "h": 579,
+        "bottom": 686
+      },
+      "captionTop": 708,
+      "controlsBottom": 848,
+      "docH": 900
+    },
+    {
+      "name": "step2-zh-desktop-direct",
+      "earlyPhase": "1",
+      "finalPhase": "4",
+      "minFont": 13.21,
+      "earlyHasBar": false,
+      "finalHasBar": true,
+      "svg": {
+        "x": 321,
+        "y": 107,
+        "w": 1066,
+        "h": 579,
+        "bottom": 686
+      },
+      "captionTop": 708,
+      "controlsBottom": 848,
+      "docH": 900
+    },
+    {
+      "name": "step2-zh-desktop-previous",
+      "earlyPhase": "1",
+      "finalPhase": "4",
+      "minFont": 13.21,
+      "earlyHasBar": false,
+      "finalHasBar": true,
+      "svg": {
+        "x": 321,
+        "y": 107,
+        "w": 1066,
+        "h": 579,
+        "bottom": 686
+      },
+      "captionTop": 708,
+      "controlsBottom": 848,
+      "docH": 900
+    },
+    {
+      "name": "step2-zh-390-direct",
+      "earlyPhase": "1",
+      "finalPhase": "4",
+      "minFont": 12.348,
+      "earlyHasBar": false,
+      "finalHasBar": true,
+      "svg": {
+        "x": 19,
+        "y": 204,
+        "w": 353,
+        "h": 694,
+        "bottom": 898
+      },
+      "captionTop": 911,
+      "controlsBottom": 1109,
+      "docH": 1160
+    },
+    {
+      "name": "step2-zh-390-previous",
+      "earlyPhase": "1",
+      "finalPhase": "4",
+      "minFont": 12.348,
+      "earlyHasBar": false,
+      "finalHasBar": true,
+      "svg": {
+        "x": 19,
+        "y": 204,
+        "w": 353,
+        "h": 694,
+        "bottom": 898
+      },
+      "captionTop": 911,
+      "controlsBottom": 1109,
+      "docH": 1160
+    }
+  ]
+}

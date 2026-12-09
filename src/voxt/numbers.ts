@@ -352,8 +352,11 @@ export const VOXT_MEETING_FAILED_KEEP_HOURS = VOXT_MEETING_FAILED_KEEP_DAYS * 24
 export const VOXT_MEETING_SWEEP_HOURS = 1;
 
 // Public live-commit rules (Voxt/internal/meeting/committer.go:10-15): a phrase
-// commits after 750 ms of quiet, and one live segment never exceeds 8 s.
+// commits after 750 ms of quiet, or after a shorter 300 ms pause once the phrase
+// has run 4 s, and one live segment never exceeds 8 s.
 export const VOXT_LIVE_COMMIT_QUIET_MS = 750;
+export const VOXT_LIVE_LONG_PHRASE_S = 4;
+export const VOXT_LIVE_SHORT_PAUSE_MS = 300;
 export const VOXT_LIVE_SEGMENT_MAX_S = 8;
 
 // Public live-stream rotation (Voxt/internal/meeting/live.go:12-13): one stream

@@ -7,6 +7,8 @@
   import type { Deep } from '../../deep';
   import {
     VOXT_LIVE_COMMIT_QUIET_MS,
+    VOXT_LIVE_LONG_PHRASE_S,
+    VOXT_LIVE_SHORT_PAUSE_MS,
     VOXT_LIVE_SEGMENT_MAX_S,
     VOXT_LIVE_STREAM_MAX_MINUTES,
     VOXT_LIVE_STALE_PARTIAL_S,
@@ -25,8 +27,8 @@
     caption: 'Every meeting is read twice: live while you talk, final after it ends.',
     captionZh: '一场会议认两遍：边说边出直播行，结束后再跑会后那一遍。',
   }, {
-    caption: 'The live line rewrites itself as you speak; 0.75 s of quiet stores it.',
-    captionZh: '直播行随说话不断改写；安静 0.75 秒就定稿存起来。',
+    caption: 'The live line rewrites itself as you speak. A pause stores it: 0.75 s, or 0.3 s after 4 s.',
+    captionZh: '直播行随说话改写。停顿就存下来：平常 0.75 秒，说过 4 秒后 0.3 秒。',
   }, {
     caption: 'When the meeting ends, the final pass re-reads both WAVs, one track at a time.',
     captionZh: '会议结束后，会后那一遍把两个 WAV 一条条重读。',
@@ -44,8 +46,8 @@
     en: 'The picture builds in order: the question strip live words, final transcript appears over one meeting bar holding mic.wav and system.wav. Then the live pass panel appears above: words on screen while recording. Then the final pass panel below: after the end, both WAVs are read once more. Last, two lines say live answers now, the final pass writes the transcript that stays, and name the steps of the chapter.',
     zh: '画面按顺序形成：先出现问题条「直播的字、会后的终稿」和装着 mic.wav、system.wav 的会议条。随后上方出现直播那一遍的面板：边录边出字。再出现下方会后那一遍的面板：结束后把两个 WAV 再读一遍。最后出现两行：直播管现在，会后那一遍写留下来的终稿，并列出本章各步。',
   }, {
-    en: 'The picture builds in order: PCM frames arrive, an empty working line box appears, the partial text grows from the next, to the next release, to the next release is Friday, a quiet 0.75 seconds tag appears, and the line moves into the stored list with its timestamps while the working line starts empty again.',
-    zh: '画面按顺序形成：PCM 帧到达，出现一个空的工作行框，临时文字从 the next 长到 the next release 再到 the next release is Friday，出现安静 0.75 秒的标签，这行带着起止时间进入已存列表，工作行重新空出来。',
+    en: 'The picture builds in order: PCM frames arrive, an empty working line box appears, the partial text grows from the next, to the next release, to the next release is Friday, a quiet 0.75 seconds tag appears, and the line moves into the stored list with its timestamps while the working line starts empty again. A time bar then shows how much quiet ends a line: 0.75 seconds while the line is under 4 seconds, 0.3 seconds at 4 seconds or more, and a cut at 8 seconds.',
+    zh: '画面按顺序形成：PCM 帧到达，出现一个空的工作行框，临时文字从 the next 长到 the next release 再到 the next release is Friday，出现安静 0.75 秒的标签，这行带着起止时间进入已存列表，工作行重新空出来。随后一条时间条显示一行要多少安静才结束：不到 4 秒要 0.75 秒，满 4 秒后 0.3 秒，到 8 秒直接切。',
   }, {
     en: 'The picture builds in order: the meeting has ended; mic.wav and system.wav stand side by side. The final pass reads mic.wav first, its three chunks appear, the pill reads track 1 of 2. Then it reads system.wav, its chunks appear, the pill reads track 2 of 2. Last, two lines say both tracks are re-read, the same sound by a second reader.',
     zh: '画面按顺序形成：会议已经结束，mic.wav 和 system.wav 并排。会后那一遍先读 mic.wav，出现它的三块，标签是第 1 条，共 2 条。再读 system.wav，出现它的块，标签是第 2 条，共 2 条。最后出现两行：两条音轨都重读完，同一段声音，第二个读者。',
@@ -117,6 +119,7 @@
   const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
 
   const quietMs = VOXT_LIVE_COMMIT_QUIET_MS / 1000;
+  const shortPauseS = VOXT_LIVE_SHORT_PAUSE_MS / 1000;
   // The constructed mic lines: four live commits, three final lines.
   const liveLines = [
     { span: '00:02–00:03', text: 'hi' },
@@ -224,6 +227,9 @@
           {#if phase === 0}
             <text x={W / 2} y="192" text-anchor="middle" class="detail">{t('(empty · listening)', '（空 · 在听）')}</text>
           {/if}
+          {#if phase >= 4}
+            <text x={W / 2} y="192" text-anchor="middle" class="detail">{t('(empty again)', '（又空了）')}</text>
+          {/if}
           {#if phase >= 3}
             <text x={W / 2} y="252" text-anchor="middle" class="cut">{t(`quiet ${quietMs} s`, `安静 ${quietMs} 秒`)}</text>
           {/if}
@@ -231,8 +237,13 @@
           <text x="80" y="314" class="label">{t('STORED', '已存')}</text>
           {#if phase >= 4}
             <text x={W / 2} y="340" text-anchor="middle" class="mono">{liveLines[3].span} · {liveLines[3].text}</text>
-            <text x={W / 2} y="388" text-anchor="middle" class="detail">{t('the working line starts empty again', '工作行重新空出来')}</text>
-            <text x={W / 2} y="418" text-anchor="middle" class="formula">{t(`quiet ${quietMs} s → commit · one line is cut at ${VOXT_LIVE_SEGMENT_MAX_S} s at most`, `安静 ${quietMs} 秒 → 定稿 · 一行最多 ${VOXT_LIVE_SEGMENT_MAX_S} 秒`)}</text>
+            <text x="60" y="376" class="tag">{t('0 s', '0 秒')}</text>
+            <text x="360" y="376" text-anchor="middle" class="tag">{t(`${VOXT_LIVE_LONG_PHRASE_S} s`, `${VOXT_LIVE_LONG_PHRASE_S} 秒`)}</text>
+            <text x="660" y="376" text-anchor="end" class="tag">{t(`${VOXT_LIVE_SEGMENT_MAX_S} s · cut`, `${VOXT_LIVE_SEGMENT_MAX_S} 秒 · 切`)}</text>
+            <line x1="60" y1="386" x2="660" y2="386" stroke="var(--line)" stroke-width="3" />
+            <line x1="360" y1="380" x2="360" y2="392" stroke="var(--muted)" stroke-width="2" />
+            <text x="210" y="408" text-anchor="middle" class="detail">{t(`line under ${VOXT_LIVE_LONG_PHRASE_S} s: ${quietMs} s quiet → commit`, `不到 ${VOXT_LIVE_LONG_PHRASE_S} 秒：安静 ${quietMs} 秒 → 定稿`)}</text>
+            <text x="510" y="408" text-anchor="middle" class="detail">{t(`line ${VOXT_LIVE_LONG_PHRASE_S} s or more: ${shortPauseS} s quiet → commit`, `${VOXT_LIVE_LONG_PHRASE_S} 秒以上：安静 ${shortPauseS} 秒 → 定稿`)}</text>
           {/if}
           <text x={W / 2} y={H - 24} text-anchor="middle" class="footnote">{t(`A live stream also restarts after ${VOXT_LIVE_STREAM_MAX_MINUTES} min, or ${VOXT_LIVE_STALE_PARTIAL_S} s without updates.`, `一条直播流还会在 ${VOXT_LIVE_STREAM_MAX_MINUTES} 分钟或 ${VOXT_LIVE_STALE_PARTIAL_S} 秒没有更新后重启。`)}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/meeting/live.go, committer.go.', '出处：internal/meeting/live.go、committer.go。')}</text>
@@ -249,6 +260,9 @@
           {#if phase === 0}
             <text x={W / 2} y="216" text-anchor="middle" class="detail">{t('(empty · listening)', '（空 · 在听）')}</text>
           {/if}
+          {#if phase >= 4}
+            <text x={W / 2} y="216" text-anchor="middle" class="detail">{t('(empty again)', '（又空了）')}</text>
+          {/if}
           {#if phase >= 3}
             <text x={W / 2} y="286" text-anchor="middle" class="cut">{t(`quiet ${quietMs} s`, `安静 ${quietMs} 秒`)}</text>
           {/if}
@@ -257,9 +271,15 @@
           {#if phase >= 4}
             <text x={W / 2} y="380" text-anchor="middle" class="mono">{liveLines[3].span}</text>
             <text x={W / 2} y="404" text-anchor="middle" class="mono">{liveLines[3].text}</text>
-            <text x={W / 2} y="452" text-anchor="middle" class="detail">{t('the working line starts empty again', '工作行重新空出来')}</text>
-            <text x={W / 2} y="488" text-anchor="middle" class="formula">{t(`quiet ${quietMs} s → commit`, `安静 ${quietMs} 秒 → 定稿`)}</text>
-            <text x={W / 2} y="510" text-anchor="middle" class="formula">{t(`one line ≤ ${VOXT_LIVE_SEGMENT_MAX_S} s`, `一行最多 ${VOXT_LIVE_SEGMENT_MAX_S} 秒`)}</text>
+            <text x="30" y="462" class="tag">{t('0 s', '0 秒')}</text>
+            <text x="150" y="462" text-anchor="middle" class="tag">{t(`${VOXT_LIVE_LONG_PHRASE_S} s`, `${VOXT_LIVE_LONG_PHRASE_S} 秒`)}</text>
+            <text x="270" y="462" text-anchor="end" class="tag">{t(`${VOXT_LIVE_SEGMENT_MAX_S} s · cut`, `${VOXT_LIVE_SEGMENT_MAX_S} 秒 · 切`)}</text>
+            <line x1="30" y1="472" x2="270" y2="472" stroke="var(--line)" stroke-width="3" />
+            <line x1="150" y1="466" x2="150" y2="478" stroke="var(--muted)" stroke-width="2" />
+            <text x="90" y="492" text-anchor="middle" class="detail">{t(`line under ${VOXT_LIVE_LONG_PHRASE_S} s`, `不到 ${VOXT_LIVE_LONG_PHRASE_S} 秒`)}</text>
+            <text x="90" y="508" text-anchor="middle" class="detail">{t(`${quietMs} s quiet`, `安静 ${quietMs} 秒`)}</text>
+            <text x="210" y="492" text-anchor="middle" class="detail">{t(`line ${VOXT_LIVE_LONG_PHRASE_S} s or more`, `${VOXT_LIVE_LONG_PHRASE_S} 秒以上`)}</text>
+            <text x="210" y="508" text-anchor="middle" class="detail">{t(`${shortPauseS} s quiet`, `安静 ${shortPauseS} 秒`)}</text>
           {/if}
           <text x={W / 2} y={H - 40} text-anchor="middle" class="footnote">{t(`A stream also restarts after ${VOXT_LIVE_STREAM_MAX_MINUTES} min,`, `一条直播流还会在 ${VOXT_LIVE_STREAM_MAX_MINUTES} 分钟，`)}</text>
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(`or ${VOXT_LIVE_STALE_PARTIAL_S} s without updates.`, `或 ${VOXT_LIVE_STALE_PARTIAL_S} 秒没有更新后重启。`)}</text>

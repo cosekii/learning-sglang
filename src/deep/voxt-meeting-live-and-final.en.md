@@ -19,38 +19,40 @@ Step 2 zooms into the live pass: how one line rewrites itself and then commits.
 
 ## Step 2 · The live line: rewrite, then commit
 
-> **In one line:** The streaming model's working line rewrites itself as you speak; 0.75 s of quiet commits it into the stored list with its timestamps, and one line never exceeds 8 s.
+> **In one line:** The streaming model's working line rewrites itself as you speak; 0.75 s of quiet commits it into the stored list with its timestamps, a shorter 0.3 s pause is enough once the phrase has run 4 s, and one line never exceeds 8 s.
 
 ### On the stage
 
 - Blue squares at the top: PCM frames arriving (Ch. 3).
 - The dashed blue box is the **WORKING LINE**: empty at first ("listening"), then the partial grows — "the next" → "the next release" → "the next release is Friday".
 - The amber **quiet 0.75 s** tag appears; the line moves into the solid **STORED** box as `00:21–00:25 · the next release is Friday`, and the working line starts empty again.
-- The formula: quiet 0.75 s → commit · one line is cut at 8 s at most.
+- A time bar under the store draws the three commit rules: a line under 4 s commits at 0.75 s of quiet, a line at 4 s or more commits at 0.3 s, and 8 s is a hard cut.
 - A footnote: a live stream also restarts after 10 min, or 30 s without updates.
 
 ### Formula
 
 $$ \text{commit when}\ \text{silence} \ge 0.75\ \text{s} \quad (\ge 0.3\ \text{s once the phrase passes}\ 4\ \text{s}), \qquad \text{segment} \le 8\ \text{s} $$
 
-The 4 s phrase length and the shorter 0.3 s pause are **not drawn**; the stage shows the 0.75 s commit, the 8 s cap, and the 10 min / 30 s restart footnote.
+The time bar shows all three rules: 0–4 s of a line needs 0.75 s of quiet, 4–8 s needs only 0.3 s, and at 8 s the line is cut. The 10 min / 30 s restart stays a footnote.
 
 | Symbol | What it is | Size |
 |---|---|---|
 | silence | quiet since the last sound | seconds |
-| 0.75 s | the pause that commits a phrase | 750 ms |
+| 0.75 s | the pause that commits a phrase under 4 s | 750 ms |
 | 4 s | a long phrase, which commits at a shorter 0.3 s pause | 4 s |
 | 0.3 s | the shorter pause once the phrase passes 4 s | 300 ms |
 | 8 s | the longest one live segment runs | 8 s |
 
-Sources: <code>committer.go:11</code>, <code>committer.go:13</code>, <code>committer.go:15</code>; the speech detector is the track's own.
+Sources: <code>committer.go:11</code>, <code>committer.go:13-14</code>, <code>committer.go:15</code>; the speech detector is the track's own.
 
 ### The numbers on the stage
 
 | Quantity | Arithmetic | Result |
 |---|---|---|
-| commit pause | $750\ \text{ms} \div 1000$ | 0.75 s |
-| longest segment | given | 8 s |
+| short-phrase pause | $750\ \text{ms} \div 1000$ | 0.75 s |
+| long-phrase pause | $300\ \text{ms} \div 1000$ | 0.3 s |
+| long-phrase threshold | given on the bar | 4 s |
+| longest segment | given on the bar | 8 s |
 
 ### Committer turns partials into sentences
 
