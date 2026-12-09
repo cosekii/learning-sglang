@@ -52,6 +52,7 @@ One waiting card covers a detour. Step 3 opens the answer to two conversations a
 
 - **The switch**: Settings → Experimental → Sessions (experimental), off by default → one session, everything as before (Ch. 17).
 - **On**: a Rewrite in another app (or with no card showing), or with nothing to continue, starts a new session once this one was used; a press in the card's own app may follow up in that session instead, and a session still new keeps the answer.
+- **Not drawn**: the stage animates the elsewhere branch only — a press adds session 2. A press in the card's own app adding a second turn, and a fresh session taking the answer, are stated here, not drawn.
 - **The session row** on the card: one chip per session — `1 Reply to Ann`, then a Rewrite press adds `2 New session ✕` and makes it current, `+` at the end; click to switch, ✕ deletes, + adds.
 - **What runs where**: Rewrite · Translate · Transcribe run in the current session; each keeps its own card, waiting card and conversation.
 - The recording pill says "Session 2" with two or more; the menu bar lists every session, the current one checked.

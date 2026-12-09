@@ -416,8 +416,8 @@
           <text x="40" y="114" class="detail">{t('off by default → one session, everything as before (Ch. 17)', '默认关闭 → 一个会话，一切和原来一样（第 17 章）')}</text>
           {#if phase >= 1}
             <rect x="20" y="146" width="680" height="64" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="170" class="label">{t("ON → THE CARD'S APP MAY CONTINUE ITS ANSWER, ELSE NEW", '打开 → 卡片 app 里接着答案，其余开新会话')}</text>
-            <text x="40" y="194" class="detail">{t('otherwise it starts one unless this session is new', '其余开新会话；本会话还空着就直接用它')}</text>
+            <text x="40" y="170" class="label">{t("ON → CARD'S APP MAY CONTINUE ITS ANSWER; ELSEWHERE, ONCE USED, NEW", '打开 → 卡片 app 里可接着答案；别处用过才开新会话')}</text>
+            <text x="40" y="194" class="detail">{t('a fresh session keeps the answer; with nothing to continue it starts one', '还空着的会话直接用它；没有可接内容就开新')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="20" y="226" width="680" height="140" rx="10" fill="var(--bg)" stroke="var(--fg)" />
@@ -461,8 +461,8 @@
           <text x="30" y="130" class="detail">{t('→ one session, as before (Ch. 17)', '→ 一个会话，和原来一样（第 17 章）')}</text>
           {#if phase >= 1}
             <rect x="15" y="174" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="198" class="label">{t("ON → CARD'S APP MAY CONTINUE, ELSE NEW", '打开 → 卡片 app 里接着答案')}</text>
-            <text x="30" y="222" class="detail">{t("elsewhere or no answer: new session", '别处或没答案：开新会话')}</text>
+            <text x="30" y="198" class="label">{t('ON → ELSEWHERE, ONCE USED, NEW', '打开 → 别处用过才开新会话')}</text>
+            <text x="30" y="222" class="detail">{t("card's app may continue its answer", '卡片 app 里可接着答案')}</text>
             <text x="30" y="244" class="detail">{t('a fresh session keeps the answer', '本会话还空着就直接用它')}</text>
           {/if}
           {#if phase >= 2}

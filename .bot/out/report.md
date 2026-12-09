@@ -12693,3 +12693,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **环境**：`node_modules` 已本地 `npm ci`；起过 `ollama serve` 与 dev server，收尾停止/清理；未向协调 checkout 写文件。
 - **提交**：`[d] Scope Rewrite's new-session rule to b8494 source (Voxt-132)`，含组件、双语 deep、MDX、生成 transcript 与本报告；推 `origin/tutorials`。
 - **下一步（本线）**：按 direction 继续 **Voxt-133（meeting-summary-and-export Step 4：17 个编号窗直接宣布 window 12 命中，缺各窗内容、评分、并列规则与预算过程）**，一次一个 scoped 单元；避开已推未审的 Voxt-127～132 后续。
+
+## lane d · 2026-12-08 17:25 · Voxt-132 第三轮：限制进规则行、复用引用改源码、动画两态证据
+
+- **返工原因（协调复审，本段取代 17:15 section）**：① 未用会话的「用过才」仍只在下一行；`review.md:2456` 明确不接受只靠下一行。② 两版 MDX 把 `session_slots_test.go:577-595` 挂在「新槽复用」上，但该测试是 `TestRewriteShortcutWhileTheCardShows`（已有答案的卡片内追问），不是空槽复用。③ 动画证据只采终相，`report.json` 无早相机制状态；同时卡片内追问与空槽复用只在文字里。
+- **① 规则行**：桌面标题改为 `ON → CARD'S APP MAY CONTINUE ITS ANSWER; ELSEWHERE, ONCE USED, NEW`／「打开 → 卡片 app 里可接着答案；别处用过才开新会话」，手机标题 `ON → ELSEWHERE, ONCE USED, NEW`／「打开 → 别处用过才开新会话」；下一行只说「还空着的会话直接用它；没有可接内容就开新」。审计现在对英中两个状态都断言标题含 `once used`／`用过才`，缺了就失败。
+- **② 引用**：MDX 英中把复用改挂 `session_slots.go:182-184`（`freshSession` 的新槽提前返回），`session_slots_test.go:577-595` 留在卡片内追问那句；审计加静态检查，两种挂错都会失败。
+- **③ 两态动画证据**：`.bot/out/voxt132-audit.mjs` 现在对英桌面／中桌面／中文 390 × direct／previous 共 **6 个组合**各采 **phase 2（只有一个 chip）与 phase 5（终相）** 两个机制状态，共 **12 张截图**（`<combo>-before.png`／`-after.png`）与 `report.json` 的 before/after 行；断言 before 无第二个 chip、无 elsewhere note，after 有 `2 New session ✕`／`2 新… ✕` 与 note，且规则行两态都含使用条件。`failures=[]`。复跑：`node .bot/out/voxt132-audit.mjs`。
+- **未画分支的边界（按协调允许的「收窄声明」）**：deep Step 3 新增 `Not drawn`／「没有画」：舞台只演别处分支（按一下多出会话 2）；卡片自己 app 内多出第二轮、以及空槽直接复用只讲不画。报告不再把 R6 按满分算：记录为「别处分支两态 DOM＋12 图通过；卡片内／复用未画，已声明；人眼视觉未做」。
+- **硬门**：`npm run build` **122 页**；`BOOK=voxt ONLY=19 npm run transcript` **6 steps** 无 flag；`mobile` 三宽无断裂；Step 3 readability **0 mechanical**；deep-check **ok（6 steps）**；zh-check **all clear**；`git diff --check` 通过。`transcript/README.md` churn 已还原。
+- **冷读与残余**：R1「同一段对话有自己的卡；卡片 app 里按改写接着这张卡说；别处或没东西可接、且这段用过之后才开新会话，还空着就用它。」仍保留：空槽复用和卡片内第二轮没有画；Step 2 的 Mail/Slack 对象没有沿用到本步。`pstack-reviewer` 模型不存在仍未运行；上一轮 general 只读复审给 GO（两条必改缺陷），本轮三个新项由协调点在回合内指出并逐项修。
+- **提交**：`[d] Put the use condition in the rule line and prove two animation states (Voxt-132)`，含组件、双语 deep、MDX、生成 transcript、审计脚本/报告与本报告；推 `origin/tutorials`。dev server 收尾停止。
+- **下一步（本线）**：仍不前进；等协调复审。若通过，按 direction 取 **Voxt-133**。
