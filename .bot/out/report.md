@@ -12621,3 +12621,19 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **审计加严（`.bot/out/voxt127-audit.mjs`）**：Step 2 除前两态断言外，新增**源推导的 fixture 检查**——把台上的四段 JSON 文���按 DOM 顺序拼起、`JSON.parse`，断言是 `entries` 数组且含 `term: 'Ascend NPU'`、`replacementTerms` 含 `'AscendVC'`（对齐 `legacyExport` 字段）；并断言 CSV 备注 `a friend` 出现。实跑 **failures=[]**，Step2 六组合两态、Step3 六组合两态、Step1 三图，共 15 行，最低可见 **11 CSS px**。
 - **重跑硬门**：`npm run build` **120 页**；`BOOK=voxt ONLY=38 transcript` **5 steps** 无 flag；`mobile` 三宽无断裂；`readability` Step 1/2/3 各 0；`deep-check` ok 5 steps；`zh-check` all clear。
 - **第四次 `pstack-reviewer`：GO**，两项整改均认可（合法导出含 `entries`／`replacementTerms`，Step 2 一条记录＋备注 `a friend` 与第 3 步整份文件一致），无剩余缺陷。本整改＋重生成 transcript＋`.bot/out` 证据＋本报告合成一个教程改动提交推 `origin/tutorials`。Voxt-128 仍不动。
+
+---
+
+## lane d · 2026-12-08 16:20 · 修 Voxt-130：成功的检查是「写新版本，否则清空」，不是统一擦掉（update-checks Step 6）
+
+- **选单元**：起始 HEAD＝`4446a9c5`（Voxt-129 第三轮已推），工作树干净。按 direction lane d 取 **Voxt-130（update-checks Step 6，BOOK=voxt 第 43 章）**，一次一个 scoped 单元；Voxt-127／128／129 已推后续不返工，finding 保持开放。
+- **finding（Voxt-130，P1，开放）**：Step 6 caption 把成功检查统一说成「擦掉存档」，与同图 `WHAT ERASES IT` 的 `a successful check writes or clears it` 及 deep 的「有更新写版本、否则清空」冲突。核对 pinned `7996b9d835:Voxt/updates_github.go`：`releaseUpdates.check`（`:297`）先 `avail = rel.Version`（`:318`，仅当 `isNewer`）再 `u.Available = avail`（`:322`）；即成功检查把找到的更新版本写进存档，没有更新的才写空。`keepReleaseCard`（`:442-457`）与 `releaseCardGone`（`:460-466`）才只清。
+- **修复（只改 Step 6 caption，`src/components/voxt/UpdateChecks.svelte`）**：英文改为 `Among the update reminders, only the old notice card closes. A successful check writes a newer version, or clears the saved one.`；中文改为「更新提醒里，只有旧的通知卡能关掉。成功的检查会写下新版本，没有就清掉存档。」图内 `WHAT ERASES IT` 三行（成功检查写下或清掉／重启清过时存档／关旧卡版本对得上时）原样保留，仍由同一张图列出三条路径。
+- **重生成 transcript**：`transcript/voxt/update-checks.md` Step 6 的 Caption／Caption(zh) 同步；On stage 继续显示 `a successful check writes or clears it`，caption 与图不再矛盾。
+- **硬门（本树真实 `node_modules`）**：为让 `ONLY` 脚本选中本章，**本树临时**把 `update-checks` 改 `ready: true`，跑完改回 `false`（`git diff src/voxt/chapters.ts` 为空）；生成器写脏的 `transcript/README.md` 已 `git checkout` 还原。实际结果：`npm run build` **121 页** 通过；`BOOK=voxt ONLY=43 npm run transcript` **6 steps** 无 caption／clipped／overlap／footnote flag；`BOOK=voxt ONLY=43 npm run mobile` 三宽（360／390／430）`no layout breaks`；`BOOK=voxt ONLY=43 node scripts/zh-check.mjs` `ok update-checks (6 steps)` / `all clear`；`BOOK=voxt node scripts/deep-check.mjs 43` `ok voxt update-checks (6 steps)`；`BOOK=voxt ONLY=43 STEP=6 npm run readability` `ok`／**0 mechanical problem(s)**；`git diff --check` 通过。最终 `ready:false` 状态复跑 `build` 仍 **121 页**。
+- **截图（本模型无图像输入，只给路径，不写已看图）**：`/tmp/ls-d-voxt130-desktop/s6.png`（英文 1440）、`/tmp/ls-d-voxt130-zhdesk/s6.png`（中文 1440）、`/tmp/ls-d-voxt130-zhphone/s6.png`（中文 390）。本地 `http://localhost:4321/learning-sglang/voxt/ch/update-checks/?step=6`，dev server 与 headless Chrome 收尾已停／已清。
+- **作者自评（交协调复审）**：Step 6 的 R1「成功的检查会把新版本记下来，没有更新的就把存档清掉」；R1–R6 **12/12**，原十二项 **24/24**，内容洞 **0**、最终显示洞 **0**。R6 的观感、EVAL #4／#5 与真实儿童冷读仍 **unrun**。
+- **finding 计数**：修复 **1（Voxt-130）** 的教程材料；关闭／新增 **0／0**（是否关闭交协调复审）。Voxt-116–125 仍暂缓、保持开放。
+- **环境**：本树 `node_modules` 原为指向协调 checkout 的符号链接，已删除链接并以 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变，未向协调 checkout 写文件。
+- **提交**：`[d] Describe a successful check as writing or clearing (Voxt-130)`，只含 `src/components/voxt/UpdateChecks.svelte`、`transcript/voxt/update-checks.md` 与本报告；推 `origin/tutorials`。
+- **下一步（本线）**：按 direction 继续 **Voxt-131（meeting-speaker-labels Step 3：一秒 overlap 几何与时间尺不符）**，一次一个 scoped 单元；避开已推未审的 Voxt-127～129 后续。
