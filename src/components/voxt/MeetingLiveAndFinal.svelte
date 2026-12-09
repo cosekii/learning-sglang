@@ -46,8 +46,8 @@
     en: 'The picture builds in order: the question strip live words, final transcript appears over one meeting bar holding mic.wav and system.wav. Then the live pass panel appears above: words on screen while recording. Then the final pass panel below: after the end, both WAVs are read once more. Last, two lines say live answers now, the final pass writes the transcript that stays, and name the steps of the chapter.',
     zh: '画面按顺序形成：先出现问题条「直播的字、会后的终稿」和装着 mic.wav、system.wav 的会议条。随后上方出现直播那一遍的面板：边录边出字。再出现下方会后那一遍的面板：结束后把两个 WAV 再读一遍。最后出现两行：直播管现在，会后那一遍写留下来的终稿，并列出本章各步。',
   }, {
-    en: 'The picture builds in order: PCM frames arrive, an empty working line box appears, the partial text grows from the next, to the next release, to the next release is Friday, a quiet 0.75 seconds tag appears, and the line moves into the stored list with its timestamps while the working line starts empty again. A time bar then shows how much quiet ends a line: 0.75 seconds while the line is under 4 seconds, 0.3 seconds at 4 seconds or more, and a cut at 8 seconds.',
-    zh: '画面按顺序形成：PCM 帧到达，出现一个空的工作行框，临时文字从 the next 长到 the next release 再到 the next release is Friday，出现安静 0.75 秒的标签，这行带着起止时间进入已存列表，工作行重新空出来。随后一条时间条显示一行要多少安静才结束：不到 4 秒要 0.75 秒，满 4 秒后 0.3 秒，到 8 秒直接切。',
+    en: 'The picture builds in order: PCM frames arrive, an empty working line box appears, the partial text grows from the next, to the next release, to the next release is Friday and stops there. That line runs from 00:21 to 00:25, 4 seconds, so a quiet 0.3 seconds tag appears, and the line moves into the stored list with its timestamps while the working line starts empty again. Last, a time bar shows how much quiet ends a line: 0.75 seconds while the line is under 4 seconds, 0.3 seconds at 4 seconds or more, and a cut at 8 seconds.',
+    zh: '画面按顺序形成：PCM 帧到达，出现一个空的工作行框，临时文字从 the next 长到 the next release 再到 the next release is Friday 后停住。这一行从 00:21 说到 00:25，共 4 秒，所以出现安静 0.3 秒的标签，这行带着起止时间进入已存列表，工作行重新空出来。最后一条时间条显示一行要多少安静才结束：不到 4 秒要 0.75 秒，满 4 秒后 0.3 秒，到 8 秒直接切。',
   }, {
     en: 'The picture builds in order: the meeting has ended; mic.wav and system.wav stand side by side. The final pass reads mic.wav first, its three chunks appear, the pill reads track 1 of 2. Then it reads system.wav, its chunks appear, the pill reads track 2 of 2. Last, two lines say both tracks are re-read, the same sound by a second reader.',
     zh: '画面按顺序形成：会议已经结束，mic.wav 和 system.wav 并排。会后那一遍先读 mic.wav，出现它的三块，标签是第 1 条，共 2 条。再读 system.wav，出现它的块，标签是第 2 条，共 2 条。最后出现两行：两条音轨都重读完，同一段声音，第二个读者。',
@@ -76,10 +76,10 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [690, 375, 640, 640, 760, 800] : [510, 460, 470, 470, 500, 560])[step]);
-  const LP_PHONE = [646, 325, 596, 596, 676, 660];
+  const H = $derived((phone ? [690, 350, 640, 640, 760, 800] : [510, 460, 470, 470, 500, 560])[step]);
+  const LP_PHONE = [646, 292, 596, 596, 676, 660];
 
-  const PHASE_COUNTS = [4, 6, 4, 4, 5, 5];
+  const PHASE_COUNTS = [4, 7, 4, 4, 5, 5];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -102,14 +102,14 @@
   });
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
     [{ x: 15, y: 64, w: 270, h: 96 }, { x: 15, y: 180, w: 270, h: 120 }, { x: 15, y: 316, w: 270, h: 120 }, { x: 15, y: 460, w: 270, h: 110 }],
-    [{ x: 75, y: 44, w: 150, h: 40 }, { x: 15, y: 82, w: 270, h: 66 }, { x: 15, y: 82, w: 270, h: 66 }, { x: 80, y: 150, w: 140, h: 28 }, { x: 15, y: 172, w: 270, h: 78 }, { x: 30, y: 256, w: 240, h: 60 }],
+    [{ x: 75, y: 40, w: 150, h: 38 }, { x: 15, y: 72, w: 270, h: 58 }, { x: 15, y: 72, w: 270, h: 58 }, { x: 15, y: 72, w: 270, h: 58 }, { x: 80, y: 130, w: 140, h: 28 }, { x: 15, y: 150, w: 270, h: 68 }, { x: 30, y: 224, w: 240, h: 56 }],
     [{ x: 15, y: 64, w: 270, h: 110 }, { x: 15, y: 190, w: 270, h: 120 }, { x: 15, y: 326, w: 270, h: 120 }, { x: 15, y: 470, w: 270, h: 100 }],
     [{ x: 15, y: 64, w: 270, h: 170 }, { x: 15, y: 250, w: 270, h: 50 }, { x: 15, y: 316, w: 270, h: 160 }, { x: 15, y: 500, w: 270, h: 80 }],
     [{ x: 15, y: 64, w: 270, h: 120 }, { x: 15, y: 200, w: 270, h: 130 }, { x: 15, y: 200, w: 270, h: 130 }, { x: 15, y: 346, w: 270, h: 150 }, { x: 15, y: 520, w: 270, h: 130 }],
     [{ x: 15, y: 64, w: 270, h: 190 }, { x: 15, y: 270, w: 270, h: 60 }, { x: 15, y: 120, w: 270, h: 130 }, { x: 15, y: 356, w: 270, h: 120 }, { x: 15, y: 560, w: 270, h: 110 }],
   ] : [
     [{ x: 160, y: 70, w: 400, h: 42 }, { x: 20, y: 200, w: 680, h: 100 }, { x: 20, y: 320, w: 680, h: 100 }, { x: 20, y: 446, w: 680, h: 40 }],
-    [{ x: 90, y: 76, w: 540, h: 40 }, { x: 60, y: 136, w: 600, h: 74 }, { x: 60, y: 136, w: 600, h: 74 }, { x: 60, y: 232, w: 600, h: 36 }, { x: 60, y: 288, w: 600, h: 70 }, { x: 60, y: 366, w: 600, h: 52 }],
+    [{ x: 90, y: 76, w: 540, h: 40 }, { x: 60, y: 136, w: 600, h: 74 }, { x: 60, y: 136, w: 600, h: 74 }, { x: 60, y: 136, w: 600, h: 74 }, { x: 60, y: 232, w: 600, h: 36 }, { x: 60, y: 288, w: 600, h: 70 }, { x: 60, y: 366, w: 600, h: 52 }],
     [{ x: 20, y: 80, w: 680, h: 90 }, { x: 20, y: 190, w: 335, h: 130 }, { x: 365, y: 190, w: 335, h: 130 }, { x: 20, y: 360, w: 680, h: 60 }],
     [{ x: 20, y: 90, w: 335, h: 210 }, { x: 360, y: 170, w: 40, h: 50 }, { x: 365, y: 90, w: 335, h: 210 }, { x: 20, y: 350, w: 680, h: 70 }],
     [{ x: 365, y: 90, w: 335, h: 130 }, { x: 20, y: 90, w: 335, h: 130 }, { x: 20, y: 90, w: 335, h: 130 }, { x: 20, y: 250, w: 680, h: 120 }, { x: 20, y: 400, w: 680, h: 70 }],
@@ -221,24 +221,24 @@
           <text x={W / 2} y="112" text-anchor="middle" class="detail">{t('PCM frames arrive (Ch. 3)', 'PCM 帧不断到达（第 3 章）')}</text>
           <rect x="60" y="136" width="600" height="74" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-dasharray="6 4" />
           <text x="80" y="162" class="label blue">{t('WORKING LINE', '工作行')}</text>
-          {#if phase >= 1 && phase < 4}
+          {#if phase >= 1 && phase < 5}
             <text x={W / 2} y="192" text-anchor="middle" class="value">{partials[Math.min(phase - 1, 2)]}</text>
           {/if}
           {#if phase === 0}
             <text x={W / 2} y="192" text-anchor="middle" class="detail">{t('(empty · listening)', '（空 · 在听）')}</text>
           {/if}
-          {#if phase >= 4}
+          {#if phase >= 5}
             <text x={W / 2} y="192" text-anchor="middle" class="detail">{t('(empty again)', '（又空了）')}</text>
           {/if}
-          {#if phase >= 3}
-            <text x={W / 2} y="252" text-anchor="middle" class="cut">{t(`quiet ${quietMs} s`, `安静 ${quietMs} 秒`)}</text>
-          {/if}
-          <rect x="60" y="288" width="600" height="70" rx="10" fill={phase >= 4 ? 'var(--bg)' : 'none'} stroke={phase >= 4 ? 'var(--fg)' : 'var(--muted)'} stroke-dasharray={phase >= 4 ? 'none' : '6 4'} />
-          <text x="80" y="314" class="label">{t('STORED', '已存')}</text>
           {#if phase >= 4}
+            <text x={W / 2} y="252" text-anchor="middle" class="cut">{t(`quiet ${shortPauseS} s`, `安静 ${shortPauseS} 秒`)}</text>
+          {/if}
+          <rect x="60" y="288" width="600" height="70" rx="10" fill={phase >= 5 ? 'var(--bg)' : 'none'} stroke={phase >= 5 ? 'var(--fg)' : 'var(--muted)'} stroke-dasharray={phase >= 5 ? 'none' : '6 4'} />
+          <text x="80" y="314" class="label">{t('STORED', '已存')}</text>
+          {#if phase >= 5}
             <text x={W / 2} y="340" text-anchor="middle" class="mono">{liveLines[3].span} · {liveLines[3].text}</text>
           {/if}
-          {#if phase >= 5}
+          {#if phase >= 6}
             <text x="60" y="376" class="tag">{t('0 s', '0 秒')}</text>
             <text x="360" y="376" text-anchor="middle" class="tag">{t(`${VOXT_LIVE_LONG_PHRASE_S} s`, `${VOXT_LIVE_LONG_PHRASE_S} 秒`)}</text>
             <text x="660" y="376" text-anchor="end" class="tag">{t(`${VOXT_LIVE_SEGMENT_MAX_S} s · cut`, `${VOXT_LIVE_SEGMENT_MAX_S} 秒 · 切`)}</text>
@@ -251,39 +251,39 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/meeting/live.go, committer.go.', '出处：internal/meeting/live.go、committer.go。')}</text>
         {:else}
           {#each [0, 1, 2, 3, 4] as i}
-            <rect x={96 + i * 24} y="52" width="14" height="14" rx="3" fill="var(--accent)" />
+            <rect x={96 + i * 24} y="46" width="14" height="12" rx="3" fill="var(--accent)" />
           {/each}
-          <text x={W / 2} y="78" text-anchor="middle" class="detail">{t('PCM frames arrive (Ch. 3)', 'PCM 帧不断到达（第 3 章）')}</text>
-          <rect x="15" y="86" width="270" height="58" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-dasharray="6 4" />
-          <text x="30" y="106" class="label blue">{t('WORKING LINE', '工作行')}</text>
-          {#if phase >= 1 && phase < 4}
-            <text x={W / 2} y="132" text-anchor="middle" class="value">{partials[Math.min(phase - 1, 2)]}</text>
+          <text x={W / 2} y="70" text-anchor="middle" class="detail">{t('PCM frames arrive (Ch. 3)', 'PCM 帧不断到达（第 3 章）')}</text>
+          <rect x="15" y="76" width="270" height="50" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-dasharray="6 4" />
+          <text x="30" y="94" class="label blue">{t('WORKING LINE', '工作行')}</text>
+          {#if phase >= 1 && phase < 5}
+            <text x={W / 2} y="118" text-anchor="middle" class="value">{partials[Math.min(phase - 1, 2)]}</text>
           {/if}
           {#if phase === 0}
-            <text x={W / 2} y="132" text-anchor="middle" class="detail">{t('(empty · listening)', '（空 · 在听）')}</text>
-          {/if}
-          {#if phase >= 4}
-            <text x={W / 2} y="132" text-anchor="middle" class="detail">{t('(empty again)', '（又空了）')}</text>
-          {/if}
-          {#if phase >= 3}
-            <text x={W / 2} y="164" text-anchor="middle" class="cut">{t(`quiet ${quietMs} s`, `安静 ${quietMs} 秒`)}</text>
-          {/if}
-          <rect x="15" y="176" width="270" height="70" rx="10" fill={phase >= 4 ? 'var(--bg)' : 'none'} stroke={phase >= 4 ? 'var(--fg)' : 'var(--muted)'} stroke-dasharray={phase >= 4 ? 'none' : '6 4'} />
-          <text x="30" y="196" class="label">{t('STORED', '已存')}</text>
-          {#if phase >= 4}
-            <text x={W / 2} y="216" text-anchor="middle" class="mono">{liveLines[3].span}</text>
-            <text x={W / 2} y="236" text-anchor="middle" class="mono">{liveLines[3].text}</text>
+            <text x={W / 2} y="118" text-anchor="middle" class="detail">{t('(empty · listening)', '（空 · 在听）')}</text>
           {/if}
           {#if phase >= 5}
-            <text x="30" y="264" class="tag">{t('0 s', '0 秒')}</text>
-            <text x="150" y="264" text-anchor="middle" class="tag">{t(`${VOXT_LIVE_LONG_PHRASE_S} s`, `${VOXT_LIVE_LONG_PHRASE_S} 秒`)}</text>
-            <text x="270" y="264" text-anchor="end" class="tag">{t(`${VOXT_LIVE_SEGMENT_MAX_S} s · cut`, `${VOXT_LIVE_SEGMENT_MAX_S} 秒 · 切`)}</text>
-            <line x1="30" y1="272" x2="270" y2="272" stroke="var(--line)" stroke-width="3" />
-            <line x1="150" y1="266" x2="150" y2="278" stroke="var(--muted)" stroke-width="2" />
-            <text x="90" y="292" text-anchor="middle" class="detail">{t(`line under ${VOXT_LIVE_LONG_PHRASE_S} s`, `不到 ${VOXT_LIVE_LONG_PHRASE_S} 秒`)}</text>
-            <text x="90" y="308" text-anchor="middle" class="detail">{t(`${quietMs} s quiet`, `安静 ${quietMs} 秒`)}</text>
-            <text x="210" y="292" text-anchor="middle" class="detail">{t(`line ${VOXT_LIVE_LONG_PHRASE_S} s or more`, `${VOXT_LIVE_LONG_PHRASE_S} 秒以上`)}</text>
-            <text x="210" y="308" text-anchor="middle" class="detail">{t(`${shortPauseS} s quiet`, `安静 ${shortPauseS} 秒`)}</text>
+            <text x={W / 2} y="118" text-anchor="middle" class="detail">{t('(empty again)', '（又空了）')}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x={W / 2} y="144" text-anchor="middle" class="cut">{t(`quiet ${shortPauseS} s`, `安静 ${shortPauseS} 秒`)}</text>
+          {/if}
+          <rect x="15" y="154" width="270" height="60" rx="10" fill={phase >= 5 ? 'var(--bg)' : 'none'} stroke={phase >= 5 ? 'var(--fg)' : 'var(--muted)'} stroke-dasharray={phase >= 5 ? 'none' : '6 4'} />
+          <text x="30" y="170" class="label">{t('STORED', '已存')}</text>
+          {#if phase >= 5}
+            <text x={W / 2} y="188" text-anchor="middle" class="mono">{liveLines[3].span}</text>
+            <text x={W / 2} y="206" text-anchor="middle" class="mono">{liveLines[3].text}</text>
+          {/if}
+          {#if phase >= 6}
+            <text x="30" y="230" class="tag">{t('0 s', '0 秒')}</text>
+            <text x="150" y="230" text-anchor="middle" class="tag">{t(`${VOXT_LIVE_LONG_PHRASE_S} s`, `${VOXT_LIVE_LONG_PHRASE_S} 秒`)}</text>
+            <text x="270" y="230" text-anchor="end" class="tag">{t(`${VOXT_LIVE_SEGMENT_MAX_S} s · cut`, `${VOXT_LIVE_SEGMENT_MAX_S} 秒 · 切`)}</text>
+            <line x1="30" y1="238" x2="270" y2="238" stroke="var(--line)" stroke-width="3" />
+            <line x1="150" y1="232" x2="150" y2="244" stroke="var(--muted)" stroke-width="2" />
+            <text x="90" y="256" text-anchor="middle" class="detail">{t(`line under ${VOXT_LIVE_LONG_PHRASE_S} s`, `不到 ${VOXT_LIVE_LONG_PHRASE_S} 秒`)}</text>
+            <text x="90" y="272" text-anchor="middle" class="detail">{t(`${quietMs} s quiet`, `安静 ${quietMs} 秒`)}</text>
+            <text x="210" y="256" text-anchor="middle" class="detail">{t(`line ${VOXT_LIVE_LONG_PHRASE_S} s or more`, `${VOXT_LIVE_LONG_PHRASE_S} 秒以上`)}</text>
+            <text x="210" y="272" text-anchor="middle" class="detail">{t(`${shortPauseS} s quiet`, `安静 ${shortPauseS} 秒`)}</text>
           {/if}
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(`A stream also restarts at ${VOXT_LIVE_STREAM_MAX_MINUTES} min or ${VOXT_LIVE_STALE_PARTIAL_S} s quiet.`, `一条直播流还会在 ${VOXT_LIVE_STREAM_MAX_MINUTES} 分钟或安静 ${VOXT_LIVE_STALE_PARTIAL_S} 秒后重启。`)}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: live.go, committer.go.', '出处：live.go、committer.go。')}</text>

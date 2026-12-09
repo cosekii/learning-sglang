@@ -12862,3 +12862,25 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **finding 计数**：仍修 **1（Voxt-135）**；关闭／新增 **0／0**（交复审）。
 - **提交**：`[d] Give Voxt Step 2's time bar its own phase and fit it on phones (Voxt-135)`，含组件、审计脚本、`report.json` 与本节；推 `origin/tutorials`。
 - **下一步（本线）**：待协调复审这一段；无新 finding 再按 direction 接 **Voxt-136→141→142→143**。
+
+## lane d · 2026-12-08 21:50 · Voxt-135 复审返工第二轮：4 s 例走 0.3 s＋逐相一变＋controls 全进视口（更正 21:35 段）
+
+- **来源**：协调复审对 `b7e9a00f` 再给三项 scoped EVAL 失败：① 舞台例子 `00:21–00:25` 是 4 s，却配 `quiet 0.75 s`，与时间条「≥4 s 走 0.3 s」冲突，动画也没演示 0.3 s 分支；② phase 3 同时改 partial 和加 quiet 标签，两件事一相；③ 手机 gate 只查 `.controls.y` 与按钮底，`.controls` 整块（含进度条／计数器）底 856/869 > 844。**更正 21:35 段**：其中「负控 11 failures」应为 **10**；「controls 容器底 818／856／869 仍在按钮下一行」也不再成立，见下。
+- **修复①（例子走新规则）**：这条例子本来就是 00:21→00:25＝4 s，故把 quiet 标签改成 **`quiet 0.3 s`／「安静 0.3 秒」**，并在 ARIA 与双语 deep 的「图上是什么」写明「这一行跑了 4 秒，所以过了 4 秒门槛、停顿降到 0.3 秒」；deep 的代入表新增 `25 − 21 = 4 s ≥ 4 s → 按 0.3 s 定稿`。时间条仍并列 0.75 s 与 0.3 s 两条规则。
+- **修复②（一相一变）**：`PHASE_COUNTS[1]` 6→7。现在 phase 0 空行、1–3 partial 三段逐渐长到 “the next release is Friday” 停住、**phase 4 只加 quiet 标签**（partial 不变）、phase 5 只做入存档＋工作行清空、phase 6 只出时间条并给独立 focus。每相只改一件；`2→3` 只长 partial，quiet 仍不在。
+- **修复③（手机整块 controls 进视口）**：Step 2 手机 viewBox `H` 375→**350**，工作行／存档／刻度再压一行，脚注收成两行。360/390/430 六组合（direct／previous 同值）终相绝对几何：
+
+  | 视口 | SVG 底 | caption 底 | controls 底 | 按钮底 |
+  |---|---|---|---|---|
+  | 360 | 581 | 716 | 792 | 762 |
+  | 390 | 615 | 750 | 826 | 796 |
+  | 430 | 625 | 760 | 837 | 807 |
+
+  `.controls` 整块（caption＋按钮＋进度条＋计数器）底 792／826／837 全 ≤844；`.doc` 高 844／878／888。审计新增 `controls.bottom ≤ 844` 与 `buttons.bottom ≤ 844`、`caption.bottom ≤ 844`、`svg.bottom ≤ 844`。
+- **审计（`.bot/out/voxt135-audit.mjs`）**：5 views（en/zh desktop＋zh 360/390/430）× direct／previous＝**10 runs**，每 run 采 **phase 1／2／3／4／5／6** 六态；逐相断言 `2→3` 只长 partial、`3→4` partial 不变只加 quiet、`4→5` commit、`5→6` 出时间条且 focus 从 STORED 移到时间条。`failures=[]`；桌面最小可见 SVG 字号 **13.21 CSS px**，手机 360 **11.298**／390 **12.348**／430 **13.748**。
+- **负控**：`NEGATIVE=1` 把「4 s+ / 0.3 s」条预期改成 `bogus-bar-right-rule`，实跑 **10 failures、EXIT=1**（更正旧记的 11）。
+- **硬门重跑（dev 4323，build 用本树真实 node_modules）**：`npm run build` **122 页**；`ONLY=13` transcript **6 steps** 无 flag（终相含 `quiet 0.3 s` 与两条规则）；`ONLY=13` mobile 三宽 `no layout breaks`；`ONLY=13 STEP=2 LANG=zh` mobile 三宽过；`STEP=2` readability **0 mechanical**；`deep-check 13` **ok**；`ONLY=13` zh-check `ok`／`all clear`；`git diff --check` 通过。生成器写脏的 `transcript/README.md` 已还原。
+- **边界**：本模型无图像输入，只报 DOM／几何／transcript；**R6 观感、§2 #4／#5 与真实儿童冷读仍 unrun**；PNG 视觉未审。
+- **finding 计数**：仍修 **1（Voxt-135）**；关闭／新增 **0／0**。
+- **提交**：`[d] Make Voxt Step 2's example use 0.3 s and fit all controls on phones (Voxt-135)`，含组件、双语 deep、生成 transcript、审计脚本与 `report.json` 及本节；推 `origin/tutorials`。
+- **下一步（本线）**：待协调复审这一段；无新 finding 再按 direction 接 **Voxt-136→141→142→143**。

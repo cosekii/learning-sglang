@@ -25,7 +25,7 @@ Step 2 zooms into the live pass: how one line rewrites itself and then commits.
 
 - Blue squares at the top: PCM frames arriving (Ch. 3).
 - The dashed blue box is the **WORKING LINE**: empty at first ("listening"), then the partial grows — "the next" → "the next release" → "the next release is Friday".
-- The amber **quiet 0.75 s** tag appears; the line moves into the solid **STORED** box as `00:21–00:25 · the next release is Friday`, and the working line starts empty again.
+- The working line has now run from 00:21 to 00:25, 4 s, so the amber **quiet 0.3 s** tag appears: past the 4 s mark the pause it needs drops from 0.75 s to 0.3 s. The line moves into the solid **STORED** box as `00:21–00:25 · the next release is Friday`, and the working line starts empty again.
 - A time bar under the store draws the three commit rules: a line under 4 s commits at 0.75 s of quiet, a line at 4 s or more commits at 0.3 s, and 8 s is a hard cut.
 - A footnote: a live stream also restarts after 10 min, or 30 s without updates.
 
@@ -49,6 +49,7 @@ Sources: <code>committer.go:11</code>, <code>committer.go:13-14</code>, <code>co
 
 | Quantity | Arithmetic | Result |
 |---|---|---|
+| this line's length | $25\ \text{s} - 21\ \text{s}$ | 4 s ≥ 4 s → commits at 0.3 s |
 | short-phrase pause | $750\ \text{ms} \div 1000$ | 0.75 s |
 | long-phrase pause | $300\ \text{ms} \div 1000$ | 0.3 s |
 | long-phrase threshold | given on the bar | 4 s |
