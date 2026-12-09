@@ -12914,3 +12914,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **finding 计数**：仍修 **1（Voxt-135）**；关闭／新增 **0／0**。
 - **提交**：`[d] Align Voxt Step 2 wording and prove the 2->3 phase check (Voxt-135)`，含双语 deep、MDX、生成 transcript、审计脚本与 `report.json` 及本节；推 `origin/tutorials`。
 - **下一步（本线）**：待协调复审这一段；无新 finding 再按 direction 接 **Voxt-136→141→142→143**。
+
+## lane d · 2026-12-08 22:20 · Voxt-135 第四轮：边界词全量统一＋提交的 report.json 改为干净正向（更正 22:05 段）
+
+- **来源**：协调复审对 `077bc3cb` 提两项：① 含界 4 秒的措辞仍有残留——英文 deep 公式行仍是 `passes 4 s`，caption 是 `after 4 s`／「说过 4 秒后」，两份 deep 的「0–4 秒／4–8 秒」把两条规则都套在 4 秒；② 提交的 `.bot/out/voxt135-audit/report.json` 是 `NEGATIVE=1` 的 10 条失败，与 22:05 段「failures=[]」矛盾。
+- **修复①（边界词）**：英文 deep 公式行改为 `once the phrase reaches 4 s`；两份 deep 的规则说明改为「一行 **不到 4 秒** 要 0.75 秒，**满 4 秒** 只要 0.3 秒」／`a line under 4 s … a line at 4 s or more …`；caption 英文 `0.3 s after 4 s` → `0.3 s from 4 s on`，中文「说过 4 秒后 0.3 秒」→「满 4 秒后 0.3 秒」，与实现 `phrase >= 4s` 和 `25 − 21 = 4 s` 的例子一致。英文 caption 缩到总 15 词（`readability` 把 `0.75`／`0.3` 各算两个 token，先试的 `at 4 s or more` 是 16 词，已避免）。生成 transcript 随之更新。
+- **修复②（审计产物）**：负控改写 **单独的 `OUT=.bot/out/voxt135-audit-negative`**（10 failures、EXIT=1，不提交为默认产物）；随后再跑一次正常审计写默认 `OUT=.bot/out/voxt135-audit`，提交的 `report.json` 现在是 **`failures=[]`、10 rows**，字段 `svgH`／`controlsY`／`controlsBottom`／`docH` 齐全。断言未削弱。
+- **硬门（dev 4323，build 用本树 node_modules）**：`npm run build` **122 页**；`ONLY=13` transcript **6 steps** 无 flag；`ONLY=13` mobile 三宽 `no layout breaks`；`ONLY=13 STEP=2 LANG=zh` mobile 三宽过；`STEP=2` readability **0 mechanical**；`deep-check 13` **ok**；`ONLY=13` zh-check `ok`／`all clear`；`git diff --check` 通过。`transcript/README.md` 无关 churn 已还原。
+- **边界**：本模型无图像输入，只报 DOM／几何／transcript；**R6 观感、§2 #4／#5、真实儿童冷读与 PNG 视觉均未审**。
+- **finding 计数**：仍修 **1（Voxt-135）**；关闭／新增 **0／0**。
+- **提交**：`[d] Unify Voxt Step 2 inclusive 4 s wording and commit a clean audit (Voxt-135)`，含组件、双语 deep、生成 transcript、干净 `report.json` 与本节；推 `origin/tutorials`。
+- **下一步（本线）**：待协调复审这一段；无新 finding 再按 direction 接 **Voxt-136→141→142→143**。

@@ -27,8 +27,8 @@
     caption: 'Every meeting is read twice: live while you talk, final after it ends.',
     captionZh: '一场会议认两遍：边说边出直播行，结束后再跑会后那一遍。',
   }, {
-    caption: 'The live line rewrites itself as you speak. A pause stores it: 0.75 s, or 0.3 s after 4 s.',
-    captionZh: '直播行随说话改写。停顿就存下来：平常 0.75 秒，说过 4 秒后 0.3 秒。',
+    caption: 'The live line rewrites itself as you speak. A pause stores it: 0.75 s, or 0.3 s from 4 s on.',
+    captionZh: '直播行随说话改写。停顿就存下来：平常 0.75 秒，满 4 秒后 0.3 秒。',
   }, {
     caption: 'When the meeting ends, the final pass re-reads both WAVs, one track at a time.',
     captionZh: '会议结束后，会后那一遍把两个 WAV 一条条重读。',

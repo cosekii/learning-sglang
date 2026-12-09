@@ -1,16 +1,5 @@
 {
-  "failures": [
-    "step2-en-desktop-direct: phase 6 missing the 4 s+ / 0.3 s rule",
-    "step2-en-desktop-previous: phase 6 missing the 4 s+ / 0.3 s rule",
-    "step2-zh-desktop-direct: phase 6 missing the 4 s+ / 0.3 s rule",
-    "step2-zh-desktop-previous: phase 6 missing the 4 s+ / 0.3 s rule",
-    "step2-zh-360-direct: phase 6 missing the 4 s+ / 0.3 s rule",
-    "step2-zh-360-previous: phase 6 missing the 4 s+ / 0.3 s rule",
-    "step2-zh-390-direct: phase 6 missing the 4 s+ / 0.3 s rule",
-    "step2-zh-390-previous: phase 6 missing the 4 s+ / 0.3 s rule",
-    "step2-zh-430-direct: phase 6 missing the 4 s+ / 0.3 s rule",
-    "step2-zh-430-previous: phase 6 missing the 4 s+ / 0.3 s rule"
-  ],
+  "failures": [],
   "rows": [
     {
       "name": "step2-en-desktop-direct",

@@ -31,9 +31,9 @@ Step 2 zooms into the live pass: how one line rewrites itself and then commits.
 
 ### Formula
 
-$$ \text{commit when}\ \text{silence} \ge 0.75\ \text{s} \quad (\ge 0.3\ \text{s once the phrase passes}\ 4\ \text{s}), \qquad \text{segment} \le 8\ \text{s} $$
+$$ \text{commit when}\ \text{silence} \ge 0.75\ \text{s} \quad (\ge 0.3\ \text{s once the phrase reaches}\ 4\ \text{s}), \qquad \text{segment} \le 8\ \text{s} $$
 
-The time bar shows all three rules: 0–4 s of a line needs 0.75 s of quiet, 4–8 s needs only 0.3 s, and at 8 s the line is cut. The 10 min / 30 s restart stays a footnote.
+The time bar shows all three rules: a line under 4 s needs 0.75 s of quiet, a line at 4 s or more needs only 0.3 s, and at 8 s the line is cut. The 10 min / 30 s restart stays a footnote.
 
 | Symbol | What it is | Size |
 |---|---|---|
