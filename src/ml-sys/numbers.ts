@@ -1979,8 +1979,10 @@ export const BENCH_WARMUP_INCLUDED_TOTAL = BENCH_WARMUP_INCLUDED_INPUT + BENCH_W
 export const BENCH_ITL_SAMPLES = BENCH_RESPONSE_RECORDS.flatMap((record) => record.itlMs);
 export const BENCH_ITL_TOTAL_MS = sumBenchTokens(BENCH_ITL_SAMPLES);
 export const BENCH_MEAN_ITL_MS = BENCH_ITL_TOTAL_MS / BENCH_ITL_SAMPLES.length;
-export const BENCH_TPOT_SAMPLES = BENCH_RESPONSE_RECORDS.flatMap((record) => record.tpotMs === null ? [] : [record.tpotMs]);
-export const BENCH_MEAN_TPOT_MS = sumBenchTokens(BENCH_TPOT_SAMPLES) / BENCH_TPOT_SAMPLES.length;
+const benchTpotSamples = (records: readonly { tpotMs: number | null }[]) => records.flatMap((record) => record.tpotMs === null ? [] : [record.tpotMs]);
+export const BENCH_TPOT_SAMPLES = benchTpotSamples(BENCH_RESPONSE_RECORDS);
+const meanBenchTpot = (values: readonly number[]) => values.length ? sumBenchTokens(values) / values.length : 0;
+export const BENCH_MEAN_TPOT_MS = meanBenchTpot(BENCH_TPOT_SAMPLES);
 export const BENCH_POST_FIRST_MS = BENCH_RESPONSE_RECORDS.map((record) => record.latencyMs - record.ttftMs);
 export const BENCH_POOLED_GAP_TPOT_MS = sumBenchTokens(BENCH_POST_FIRST_MS) / BENCH_ITL_SAMPLES.length;
 export const BENCH_GATHER_MS = Math.max(...BENCH_RESPONSE_RECORDS.map((record) => record.doneMs));
@@ -2003,6 +2005,14 @@ if (BENCH_RESPONSE_RECORDS.map((record) => record.itlMs.length).join(',') !== '7
 }
 if (!benchClose(BENCH_MEAN_TPOT_MS, 85.17857142857143) || BENCH_POOLED_GAP_TPOT_MS !== 57) {
   throw new Error('Benchmark request-weighted TPOT arithmetic drifted');
+}
+const benchSingleTokenRecord = reduceBenchNativeFixture({
+  id: 'A',
+  startMs: 0,
+  events: [{ atMs: 100, text: 'a1', completionTokens: 1 }, { atMs: 120, done: true }],
+}, 16);
+if (meanBenchTpot(benchTpotSamples([benchSingleTokenRecord])) !== 0) {
+  throw new Error('Benchmark empty TPOT fallback drifted');
 }
 if (BENCH_GATHER_MS !== 1840 || BENCH_POST_GATHER_MS !== 160 || BENCH_REPORT_DURATION_S !== 2) {
   throw new Error('Benchmark report clock arithmetic drifted');

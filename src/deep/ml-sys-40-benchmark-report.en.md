@@ -138,3 +138,56 @@ All events and times are constructed. No server or tokenizer ran. The fixture ha
 ### Next
 
 The four ITL lists are fixed. The next step uses each response's completion time and output count to calculate TPOT.
+
+## Step 4 · Average one TPOT per response
+
+> **In one line:** SGLang computes one TPOT for each response, then averages those four values to report 85.18 ms.
+
+### On the stage
+
+- The top card gives `TPOT = (E2E − TTFT) ÷ (output tokens − 1)`. Each response contributes one value because all four succeeded and returned more than one token. The `[DONE]` tail remains inside `E2E − TTFT`.
+- Four blue cards reveal A, B, C and D in order. Step 3 showed A's full event record but only B–D's ITL sums. The same constructed native fixture now supplies their done times, E2E latencies and TTFT values as additional inputs.
+- A has `320 − 100 = 220 ms` after the first token and 7 later gaps, so its TPOT is `220 ÷ 7 = 31.43 ms`.
+- B, C and D evaluate `420 ÷ 2 = 210 ms`, `240 ÷ 7 = 34.29 ms` and `260 ÷ 4 = 65 ms`.
+- The report card runs after the 2,000 ms clock. It averages the four response values to 85.18 ms and contrasts that result with Step 3's 45 ms mean ITL.
+
+### Formula
+
+For successful response $r$ with more than one output token:
+
+$$T_r=\frac{L_r-F_r}{c_r-1},\qquad \overline{T}=\frac{T_A+T_B+T_C+T_D}{4}$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $L_r$ | E2E latency of response $r$ | This step's card; done minus start in the constructed fixture |
+| $F_r$ | TTFT of response $r$ | This step's card; first text minus start in the same fixture |
+| $c_r$ | Reported output tokens in response $r$ | Native `completion_tokens` |
+| $T_r$ | TPOT for response $r$ | $(L_r-F_r)/(c_r-1)$ |
+| $\overline{T}$ | Arithmetic mean over eligible responses | `calculate_metrics`; each response contributes once |
+
+### The numbers on the stage
+
+| Response | Post-first numerator and gap count | TPOT |
+|---|---|---:|
+| A | $(320-100)/(8-1)=220/7$ | $31.428571\ldots\approx31.43$ ms |
+| B | $(620-200)/(3-1)=420/2$ | $210$ ms |
+| C | $(360-120)/(8-1)=240/7$ | $34.285714\ldots\approx34.29$ ms |
+| D | $(340-80)/(5-1)=260/4$ | $65$ ms |
+
+$$\overline{T}=\frac{220/7+420/2+240/7+260/4}{4}=85.178571\ldots\approx85.18\ \text{ms}$$
+
+- **Derived · not drawn.** In the constructed fixture, the four post-first numerators total $220+420+240+260=1{,}140$ ms. Step 3's ITL samples total 900 ms because they exclude the four `[DONE]` tails: $20+120+40+60=240$ ms. This is one reason the TPOT calculation does not reuse the 45 ms mean ITL.
+- **Derived · not drawn.** Pooling every post-first gap would give $(220+420+240+260)/(7+2+7+4)=1{,}140/20=57$ ms. That token-weighted alternative is not SGLang's mean TPOT, which gives each response equal weight.
+- **Empty input · not drawn.** If no successful response has `output_len > 1`, `tpots` is empty and the pinned `np.mean(tpots or 0)` reports 0 ms for mean TPOT.
+
+### Implementation boundary
+
+Pinned `serving.py:1162-1175` includes only successful responses with `output_len > 1` and appends `(latency − ttft) / (output_len − 1)` to `tpots`. Lines `1289-1294` apply `np.mean(tpots or 0) * 1000`, so the report uses milliseconds and gives each eligible response one equal-weight sample.
+
+The native handler updates `latency` before testing for `[DONE]` at `739-753`, then stores it at `799`. The `[DONE]` branch adds no ITL and does not update the last-text timestamp, but its arrival still determines E2E and therefore the TPOT numerator.
+
+All records and times are constructed. No server or tokenizer ran. This step does not calculate TPOT percentiles or compare real systems.
+
+### Next
+
+The per-response latency metric is fixed. The next step uses the same 2.000-second window to calculate request, input-token, output-token and total-token throughput.

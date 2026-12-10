@@ -168,6 +168,19 @@ async function stageEntry(step, lang, width, height, entry) {
           if (mean?.state !== 'after-clock' || !mean?.text.includes('2,000')) fail(scope, 'pooled report result is not anchored after the 2,000 ms clock');
           if (state.phase === 4 && done?.state !== 'complete') fail(scope, '[DONE] did not preserve E2E while closing the ITL list');
         }
+        if (step === 4) {
+          const samples = state.mechanism.filter((m) => m.kind === 'data-tpot-sample');
+          const mean = state.mechanism.find((m) => m.kind === 'data-rate');
+          const complete = samples.filter((m) => m.state === 'complete');
+          if (samples.length !== 4) fail(scope, `expected four TPOT cards, got ${samples.length}`);
+          if (state.phase === 0 && complete.length) fail(scope, 'negative control: TPOT result appeared before its response');
+          if (state.phase >= 1 && state.phase <= 4) {
+            if (complete.length !== state.phase) fail(scope, `expected ${state.phase} completed TPOT cards, got ${complete.length}`);
+            if (samples[state.phase - 1]?.state !== 'complete') fail(scope, `TPOT card ${state.phase} did not compute in order`);
+          }
+          if (state.phase < 5 && mean?.state !== 'waiting') fail(scope, 'negative control: mean TPOT appeared before all four responses');
+          if (state.phase === 5 && (complete.length !== 4 || mean?.state !== 'after-clock')) fail(scope, 'mean TPOT did not follow all four response values');
+        }
         if (seen.size === 1 || state.phase === state.finalPhase) {
           writeFileSync(`${OUT_DIR}${scope}-p${state.phase}.png`, await page.screenshot());
         }
@@ -203,6 +216,14 @@ async function stageEntry(step, lang, width, height, entry) {
       if (visibleSamples.length !== 3) fail(scope, `expected 3 visible ITL event groups, got ${visibleSamples.length}`);
       if (!last.mechanism.some((m) => m.kind === 'data-rate' && m.state === 'after-clock' && m.text.includes('45') && m.text.includes('2,000'))) fail(scope, 'final 45 ms report mean or its 2,000 ms anchor missing');
     }
+    if (step === 4 && last) {
+      for (const value of ['220', '420', '240', '260', '31.43', '210', '34.29', '65', '85.18', '45', '[DONE]', '2,000']) {
+        if (!last.visibleText.includes(value)) fail(scope, `missing final TPOT value ${value}`);
+      }
+      const samples = last.mechanism.filter((m) => m.kind === 'data-tpot-sample' && m.state === 'complete');
+      if (samples.map((m) => m.value).join(',') !== '31.43,210,34.29,65') fail(scope, `wrong TPOT values ${samples.map((m) => m.value).join(',')}`);
+      if (!last.mechanism.some((m) => m.kind === 'data-rate' && m.state === 'after-clock' && m.text.includes('85.18') && m.text.includes('2,000'))) fail(scope, 'final 85.18 ms mean TPOT or its 2,000 ms anchor missing');
+    }
     stageEntries.push({ scope, step, lang, width, height, entry, changed, states });
   } catch (error) {
     fail(scope, error.stack || error.message);
@@ -231,6 +252,11 @@ async function deepEntry(step, lang, width, height) {
         return parseFloat(getComputedStyle(el).fontSize) * (ctm ? Math.hypot(ctm.b, ctm.d) : 1);
       });
       const formulaOverflow = [...body.querySelectorAll('.katex-display')].map((el) => el.scrollWidth - el.clientWidth);
+      const mathNodes = [...body.querySelectorAll('.katex')];
+      const mathOverflow = mathNodes.map((el) => {
+        const r = el.getBoundingClientRect();
+        return Math.max(br.left - r.left, r.right - br.right, 0);
+      });
       const tableOverflow = [...body.querySelectorAll('table')].map((el) => {
         const r = el.getBoundingClientRect();
         return Math.max(br.left - r.left, r.right - br.right, 0);
@@ -242,7 +268,7 @@ async function deepEntry(step, lang, width, height) {
         focusInside: panel.contains(document.activeElement),
         bodyOverflow: body.scrollWidth - body.clientWidth,
         documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        formulaOverflow, tableOverflow,
+        formulaOverflow, mathOverflow, mathCount: mathNodes.length, tableOverflow,
         rawMath: /\\$\\$|\\\\\\[|\\\\\\]/.test(body.textContent),
         katexErrors: body.querySelectorAll('.katex-error').length,
         minStageFont: Math.min(...figures),
@@ -254,7 +280,7 @@ async function deepEntry(step, lang, width, height) {
     })()`);
     if (record.expanded !== 'true' || !record.open || !record.focusInside) fail(scope, 'drawer identity or focus failed');
     if (record.bodyOverflow > 1 || record.documentOverflow > 1 || record.captionOverflow > 1) fail(scope, `drawer overflow body=${record.bodyOverflow} page=${record.documentOverflow} caption=${record.captionOverflow}`);
-    if (record.formulaOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, `formula/table overflow ${record.formulaOverflow}/${record.tableOverflow}`);
+    if (!record.mathCount || record.formulaOverflow.some((n) => n > 1) || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, `formula/table overflow count=${record.mathCount} display=${record.formulaOverflow} math=${record.mathOverflow} table=${record.tableOverflow}`);
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
     writeFileSync(`${OUT_DIR}${scope}.png`, await page.screenshot());

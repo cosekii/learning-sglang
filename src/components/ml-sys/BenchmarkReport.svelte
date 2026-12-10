@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { BENCH_SGLANG_COMMIT, BENCH_REQUEST_IDS, BENCH_Y_INPUT_TOTAL, BENCH_REPORTED_OUTPUT_TOTAL, BENCH_RETURNED_TOKEN_TOTAL, BENCH_WARMUP_OUTPUT_CAP, BENCH_WARMUP_OUTPUT_LEN, BENCH_WARMUP_INPUT_LEN, BENCH_WARMUP_TOTAL_TOKENS, BENCH_WARMUP_INCLUDED_REQUESTS, BENCH_WARMUP_INCLUDED_INPUT, BENCH_WARMUP_INCLUDED_OUTPUT, BENCH_WARMUP_INCLUDED_TOTAL, BENCH_GATHER_MS, BENCH_PROGRESS_CLOSE_MS, BENCH_SERVER_INFO_MS, BENCH_REPORT_DURATION_MS, BENCH_REPORT_DURATION_S, BENCH_POST_GATHER_MS, BENCH_RESPONSE_RECORDS, BENCH_ITL_SAMPLES, BENCH_ITL_TOTAL_MS, BENCH_MEAN_ITL_MS } from '../../ml-sys/numbers';
+  import { BENCH_SGLANG_COMMIT, BENCH_REQUEST_IDS, BENCH_Y_INPUT_TOTAL, BENCH_REPORTED_OUTPUT_TOTAL, BENCH_RETURNED_TOKEN_TOTAL, BENCH_WARMUP_OUTPUT_CAP, BENCH_WARMUP_OUTPUT_LEN, BENCH_WARMUP_INPUT_LEN, BENCH_WARMUP_TOTAL_TOKENS, BENCH_WARMUP_INCLUDED_REQUESTS, BENCH_WARMUP_INCLUDED_INPUT, BENCH_WARMUP_INCLUDED_OUTPUT, BENCH_WARMUP_INCLUDED_TOTAL, BENCH_GATHER_MS, BENCH_PROGRESS_CLOSE_MS, BENCH_SERVER_INFO_MS, BENCH_REPORT_DURATION_MS, BENCH_REPORT_DURATION_S, BENCH_POST_GATHER_MS, BENCH_RESPONSE_RECORDS, BENCH_ITL_SAMPLES, BENCH_ITL_TOTAL_MS, BENCH_MEAN_ITL_MS, BENCH_MEAN_TPOT_MS, BENCH_POST_FIRST_MS } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -25,6 +25,8 @@
   const decimal = (value: number) => Number.isInteger(value) ? ms(value) : value.toFixed(2);
   const sampleList = (samples: readonly number[]) => samples.map(decimal).join(', ');
   const sampleTerms = (record: (typeof BENCH_RESPONSE_RECORDS)[number]) => record.itlGroups.map((group) => `${group.newTokens > 1 ? `${group.newTokens}×` : ''}${decimal(group.samples[0])}`).join(' + ');
+  const tpotText = (record: (typeof BENCH_RESPONSE_RECORDS)[number]) => record.tpotMs === null ? '—' : decimal(record.tpotMs);
+  const meanTpotTerms = BENCH_RESPONSE_RECORDS.map(tpotText).join(' + ');
   const steps: StepSpec[] = [{
     caption: `Warmup reuses A with min(8, ${BENCH_WARMUP_OUTPUT_CAP}) = ${BENCH_WARMUP_OUTPUT_LEN}. Its ${BENCH_WARMUP_TOTAL_TOKENS} tokens stay outside the ${BENCH_RETURNED_TOKEN_TOTAL}-token report.`,
     captionZh: `warmup 复用 A，输出上限是 min(8, ${BENCH_WARMUP_OUTPUT_CAP}) = ${BENCH_WARMUP_OUTPUT_LEN}。它的 ${BENCH_WARMUP_TOTAL_TOKENS} 个 token 不进入 ${BENCH_RETURNED_TOKEN_TOTAL} token 的报告。`,
@@ -70,6 +72,23 @@
       L(`2 tokens share ${nativeA.itlGroups[1].gapMs} ms: two ${decimal(nativeA.itlGroups[1].samples[0])} ms gaps.`, `2 个 token 平分 ${nativeA.itlGroups[1].gapMs} ms，得到 2 段 ${decimal(nativeA.itlGroups[1].samples[0])} ms。`),
       L(`The last text adds two ${decimal(nativeA.itlGroups[2].samples[0])} ms gaps.`, `最后一段文本增加 2 段 ${decimal(nativeA.itlGroups[2].samples[0])} ms。`),
       L(`[DONE] adds no ITL; A's E2E is ${nativeA.latencyMs} ms.`, `[DONE] 不新增 ITL；A 的 E2E 是 ${nativeA.latencyMs} ms。`),
+    ],
+  }, {
+    caption: `Each response gets one TPOT from its done time. Their mean is ${BENCH_MEAN_TPOT_MS.toFixed(2)} ms, not the ${BENCH_MEAN_ITL_MS} ms mean ITL.`,
+    captionZh: `每个响应各算一个 TPOT。平均值是 ${BENCH_MEAN_TPOT_MS.toFixed(2)} ms，不是 ${BENCH_MEAN_ITL_MS} ms。`,
+    title: 'One TPOT per response', titleZh: '每个响应各算一个 TPOT',
+    mobileTitle: 'One TPOT per response', mobileTitleZh: '每个响应一个 TPOT',
+    subtitle: L('TPOT = post-first time ÷ gaps after token 1', 'TPOT = 首个 token 后的时间 ÷ 后续间隔数'),
+    footnote: L('constructed responses · no server run', '构造响应 · 未运行服务器'),
+    note: L(`TPOT includes each [DONE] tail; the ${BENCH_MEAN_ITL_MS} ms mean ITL leaves it out.`, `TPOT 包含各响应的 [DONE] 尾段；${BENCH_MEAN_ITL_MS} ms 的平均 ITL 不包含。`),
+    desktopH: 600, phoneH: 340,
+    actions: [
+      L('The fixture adds done, E2E and TTFT for A–D.', '构造记录补上 A–D 的 done、E2E 和 TTFT。'),
+      L(`A: ${BENCH_POST_FIRST_MS[0]} ÷ 7 = ${tpotText(BENCH_RESPONSE_RECORDS[0])} ms.`, `A：${BENCH_POST_FIRST_MS[0]} ÷ 7 = ${tpotText(BENCH_RESPONSE_RECORDS[0])} ms。`),
+      L(`B: ${BENCH_POST_FIRST_MS[1]} ÷ 2 = ${tpotText(BENCH_RESPONSE_RECORDS[1])} ms.`, `B：${BENCH_POST_FIRST_MS[1]} ÷ 2 = ${tpotText(BENCH_RESPONSE_RECORDS[1])} ms。`),
+      L(`C: ${BENCH_POST_FIRST_MS[2]} ÷ 7 = ${tpotText(BENCH_RESPONSE_RECORDS[2])} ms.`, `C：${BENCH_POST_FIRST_MS[2]} ÷ 7 = ${tpotText(BENCH_RESPONSE_RECORDS[2])} ms。`),
+      L(`D: ${BENCH_POST_FIRST_MS[3]} ÷ 4 = ${tpotText(BENCH_RESPONSE_RECORDS[3])} ms.`, `D：${BENCH_POST_FIRST_MS[3]} ÷ 4 = ${tpotText(BENCH_RESPONSE_RECORDS[3])} ms。`),
+      L(`Mean the four response values: ${BENCH_MEAN_TPOT_MS.toFixed(2)} ms.`, `四个响应值取平均：${BENCH_MEAN_TPOT_MS.toFixed(2)} ms。`),
     ],
   }];
 
@@ -344,6 +363,58 @@
             <text x="40" y="499" class="small">{t(`REPORT RESULT · calculate_metrics after ${ms(BENCH_REPORT_DURATION_MS)} ms`, `报告结果 · ${ms(BENCH_REPORT_DURATION_MS)} ms 后运行 calculate_metrics`)}</text>
             <text x="40" y="520" class="mono">A {nativeTotals[0].count}/{nativeTotals[0].sum} · B {sampleTerms(BENCH_RESPONSE_RECORDS[1])}={nativeTotals[1].sum} · C {sampleTerms(BENCH_RESPONSE_RECORDS[2])}={nativeTotals[2].sum} · D {sampleTerms(BENCH_RESPONSE_RECORDS[3])}={nativeTotals[3].sum} ms</text>
             <text x="40" y="539" class="total">{nativeTotals.map((row) => row.count).join(' + ')} = {BENCH_ITL_SAMPLES.length} samples · mean ITL = {BENCH_ITL_TOTAL_MS} ÷ {BENCH_ITL_SAMPLES.length} = {BENCH_MEAN_ITL_MS} ms</text>
+          </g>
+        {/if}
+      {:else if step === 3}
+        {#if phone}
+          <text x="24" y="96" class="small">TPOT = (E2E − TTFT) ÷ (output tokens − 1)</text>
+          <text x="24" y="112" class="small">{t('[DONE] tail included', '含 [DONE] 尾段')} · 4 / 4 {t('successful', '成功')}</text>
+          {#each BENCH_RESPONSE_RECORDS as record, i}
+            <g data-tpot-sample={record.id} data-state={phase > i ? 'complete' : 'waiting'} data-value={tpotText(record)}>
+              <rect x="4" y={118 + i * 36} width="292" height="32" rx="6" fill={phase > i ? 'var(--accent-soft)' : 'var(--panel)'} stroke="var(--accent)" stroke-dasharray={phase > i ? undefined : '4 3'} />
+              <text x="14" y={129 + i * 36} class="mono">{record.id} · done {record.doneMs} · E2E {record.latencyMs} · TTFT {record.ttftMs} · output {record.outputLen}</text>
+              {#if phase > i}
+                <text x="14" y={145 + i * 36} class="mono">TPOT {BENCH_POST_FIRST_MS[i]} ÷ {record.outputLen - 1} = {tpotText(record)} ms</text>
+              {:else}
+                <text x="14" y={145 + i * 36} class="small">TPOT · {t('waiting', '等待')}</text>
+              {/if}
+            </g>
+          {/each}
+          <g data-rate="mean-tpot" data-state={phase >= 5 ? 'after-clock' : 'waiting'}>
+            <rect x="12" y="264" width="276" height="44" rx="7" fill="var(--panel)" stroke={phase >= 5 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="24" y="275" class="small">{t(`REPORT · after ${ms(BENCH_REPORT_DURATION_MS)} ms · not ITL ${BENCH_MEAN_ITL_MS} ms`, `报告 · ${ms(BENCH_REPORT_DURATION_MS)} ms 后 · 不是 ITL ${BENCH_MEAN_ITL_MS} ms`)}</text>
+            {#if phase >= 5}
+              <text x="24" y="290" class="mono">({meanTpotTerms}) ÷ 4</text>
+              <text x="24" y="305" class="total">= {BENCH_MEAN_TPOT_MS.toFixed(2)} ms · 4 {t('responses', '个响应')}</text>
+            {:else}
+              <text x="24" y="293" class="small">{t('waiting for four TPOT values', '等待四个 TPOT 值')}</text>
+            {/if}
+          </g>
+        {:else}
+          <rect x="20" y="96" width="680" height="54" rx="10" fill="var(--panel)" stroke="var(--line)" />
+          <text x="40" y="119" class="boxtitle">TPOT = (E2E − TTFT) ÷ (output tokens − 1)</text>
+          <text x="40" y="140" class="small">{t('[DONE] tail included', '含 [DONE] 尾段')} · 4 / 4 {t('successful', '成功')} · {t('one TPOT per response', '每个响应一个 TPOT')}</text>
+          {#each BENCH_RESPONSE_RECORDS as record, i}
+            <g data-tpot-sample={record.id} data-state={phase > i ? 'complete' : 'waiting'} data-value={tpotText(record)}>
+              <rect x={20 + (i % 2) * 350} y={170 + Math.floor(i / 2) * 122} width="330" height="104" rx="10" fill={phase > i ? 'var(--accent-soft)' : 'var(--panel)'} stroke="var(--accent)" stroke-dasharray={phase > i ? undefined : '4 3'} />
+              <text x={36 + (i % 2) * 350} y={192 + Math.floor(i / 2) * 122} class="boxtitle">{record.id} · done {record.doneMs} ms · output {record.outputLen}</text>
+              <text x={36 + (i % 2) * 350} y={217 + Math.floor(i / 2) * 122} class="mono">E2E {record.latencyMs} − TTFT {record.ttftMs} = {BENCH_POST_FIRST_MS[i]} ms</text>
+              {#if phase > i}
+                <text x={36 + (i % 2) * 350} y={246 + Math.floor(i / 2) * 122} class="total">TPOT = {BENCH_POST_FIRST_MS[i]} ÷ {record.outputLen - 1} = {tpotText(record)} ms</text>
+              {:else}
+                <text x={36 + (i % 2) * 350} y={244 + Math.floor(i / 2) * 122} class="small">TPOT · {t('waiting', '等待')}</text>
+              {/if}
+            </g>
+          {/each}
+          <g data-rate="mean-tpot" data-state={phase >= 5 ? 'after-clock' : 'waiting'}>
+            <rect x="20" y="430" width="680" height="100" rx="10" fill="var(--panel)" stroke={phase >= 5 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="40" y="453" class="small">{t(`REPORT · calculate_metrics after ${ms(BENCH_REPORT_DURATION_MS)} ms`, `报告 · ${ms(BENCH_REPORT_DURATION_MS)} ms 后运行 calculate_metrics`)}</text>
+            {#if phase >= 5}
+              <text x="40" y="482" class="total">({meanTpotTerms}) ÷ 4 = {BENCH_MEAN_TPOT_MS.toFixed(2)} ms</text>
+              <text x="40" y="510" class="small">{t(`Mean of four response values · not the ${BENCH_MEAN_ITL_MS} ms mean ITL`, `四个响应值的平均 · 不是 ${BENCH_MEAN_ITL_MS} ms 的平均 ITL`)}</text>
+            {:else}
+              <text x="40" y="488" class="small">{t('waiting for four TPOT values', '等待四个 TPOT 值')}</text>
+            {/if}
           </g>
         {/if}
       {/if}

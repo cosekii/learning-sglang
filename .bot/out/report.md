@@ -1,3 +1,19 @@
+## 2026-12-10 13:08 PST · lane k2 · ML Systems Ch.40 Step 4：每个响应各算一个 TPOT
+
+- **范围与选单**：开始 HEAD＝`2eecf817`，工作树干净。按 direction 续 Ch.40 Step 4／TPOT，只新增本步及 Step 3→4 接缝，不返工 Steps 1–3，不碰其他书或 `.bot/memory/`。本轮修复既有 review finding **0**，新增／关闭 finding **0／0**；Ch.40 保持 `ready:false`。下一步用同一个 2.000 s 窗口计算四种吞吐率。
+- **机制与来源**：A–D 分别从构造记录算出 `220/7=31.43`、`420/2=210`、`240/7=34.29`、`260/4=65` ms，再等权平均为 `85.178571…≈85.18` ms。图上明确 TPOT 含 `[DONE]` 尾段；deep 另用图外推导分开 `900/20=45` ms 的 mean ITL 和 `1,140/20=57` ms 的间隔合并平均。B–D 的 done／E2E／TTFT 明标为同一份 fixture 新增输入，不冒充 Step 3 已展示字段。来源固定 `serving.py:1162-1175,1289-1294` 及 `[DONE]` 的 `739-753,799`。
+- **空集与中文修正**：`meanBenchTpot` 与 pinned `np.mean(tpots or 0)` 一样在空列表返回 0；新增一个只有 1 个输出 token 的构造记录，断言它没有合格 TPOT 样本并得到 0 ms。中文改为「四个响应在首个 token 后的耗时合计」和「把所有间隔合并后取平均」。
+- **独立复审与整改**：`pstack-reviewer` 因配置的模型不存在而未运行。general fallback 首轮 **NO-GO**，指出 B–D 来源接缝、图外数字误标、空集 `NaN`、中文措辞和旧审计五点；逐项修正并新跑证据后，同一 reviewer 终审 **GO：易读 12/12、十项非视觉原项 20/20，0 内容洞、0 个 DOM／deep 证据显示洞、must-fix 0**。视觉 #4／#5 未运行，不写成 24/24 或视觉 GO。以上是作者侧材料，不是协调 verdict 或真实儿童冷读。scoped M/S/F/X＝**1/0/0/0**。
+- **最终硬门**：`npm run build` **122 页**通过；Ch.40 transcript 连续两次 SHA-256 均为 `ced9b48962218362314ec357c61e2afdec6557712f5fd435502b6818cd8f9b29`，**4 步、0 flags**；Step 4 readability **0 机械问题**；deep-check **ok（4 steps）**；zh-check **all clear**；英文整章和中文 Step 4 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。`ready:false` 下保留生成 transcript，`transcript/README.md` 无 diff。
+- **逐相与 drawer 证据**：`.bot/out/ml40-audit/ml40-audit-all-s4.json` 记录 **6 stage entries／36 stage states＋8 deep entries，`failures=[]`**。覆盖英中桌面、中文 390 px、direct／previous、全部 6 相和英中四宽 drawer。审计核对 A→B→C→D→mean 的顺序、四个 TPOT 值、2,000 ms 报告锚点、45 ms 对照、ARIA、文字出界／重叠、颜色变量、caption、drawer 焦点和 KaTeX／表格容纳。最低可见 SVG **10.80625 CSS px**；中文 390 px 控件底边最大 **836.734375 px**；公式、deep body 和 document 最大横溢均为 **0**。
+- **图像与环境边界**：代表图 `.bot/out/ml40-audit/s4-en-1440-direct-p5.png` 与 `.bot/out/ml40-audit/s4-zh-390-direct-p5.png` 已生成；当前模型和 fallback reviewer 均不能读取 PNG，未目检，不声称人类视觉或真实儿童冷读通过。未运行真实 SGLang、服务器 benchmark、tokenizer、模型、GPU、CI、全站回归或辅助技术。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4942** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4942 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4942/learning-sglang/ml-sys/ch/40-benchmark-report/?step=4`。
+
+**本轮总结（≤5 行）**：lane k2 给 ML Systems Ch.40 新增 Step 4，四个响应各算 TPOT 后等权平均为 85.18 ms，并分开 45 ms mean ITL 与图外 57 ms 的另一种算法。
+fallback reviewer 修后 GO：12/12、非视觉 20/20，0 内容洞、0 个 DOM／deep 证据显示洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 6 entries、36 stage states＋8 deep states 零失败。代表图未目检；Ch.40 保持 `ready:false`。
+
+---
+
 ## 2026-12-09 03:00 PST · lane k1 · Omni-73 Chapter 1 Step 5：容器先于嵌套路径
 
 - **范围与选单**：开始 HEAD＝`74813ff8`，协调的未跟踪 `http:/` 保持不动。按 direction 的 Omni-73→91～100 顺序，本轮补 deep 标为未展开的 **container-before-nested path-depth**，不跳 Ch.10，不改已接受的 specificity／conflict 工作。Omni-73 不自行关闭。
