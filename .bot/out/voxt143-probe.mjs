@@ -12,9 +12,9 @@ async function check(label, width, height, lang) {
   await page.goto(url);
   await sleep(3600);
   const text = await page.evaluate(`document.querySelector('figure.viz')?.textContent || ''`);
-  const hasNewExample = /new example|新构造例/.test(text);
-  const hasNewMeeting = /new 3-minute meeting|新的 3 分钟会议/.test(text);
-  const hasFalse = /final lines \\(Ch\\. 13\\)|final \\(Ch\\. 13\\)|终稿行（第 13 章）|终稿（第 13 章）/.test(text);
+  const hasNewExample = /new constructed example|新构造例/.test(text);
+  const hasNewMeeting = /new constructed 3-minute meeting|构造会议/.test(text);
+  const hasFalse = /final lines \\(Ch\\. 13\\)|final \\(Ch\\. 13\\)|终稿行（第 13 章）|终稿（第 13 章）|plain transcript from Ch\\. 13|from Ch\\. 13, no tags|第 13 章那份无标签终稿|（第 13 章那份）/.test(text);
   const ok = hasNewExample && hasNewMeeting && !hasFalse;
   if (!ok) failures.push({ label, hasNewExample, hasNewMeeting, hasFalse });
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${label} newExample=${hasNewExample} newMeeting=${hasNewMeeting} falseCh13=${hasFalse}`);

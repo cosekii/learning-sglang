@@ -13456,3 +13456,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：`[d] Mark Voxt Ch.14's budget meeting as a new example, drop the false Ch.13 attribution (Voxt-143)`，含组件、双语 deep、MDX、生成 transcript、探针与截图、本节；推 `origin/tutorials`。
 - **下一步（本线）**：direction 的 **Voxt-135→143** 序列已全部做完并推送；按 owner rule 不等复审，下一单元取 Voxt 里最老且无已推或未提交修复的开放 P0／P1，避开暂缓的 Voxt-116～125。
 - **现场**：`node_modules` 原为指向协调人 checkout 的 symlink，已在本树 `npm ci --cache .bot/out/npm-cache` 本地安装（gitignore，未提交）；自起 astro dev 4345 收尾时 `astro dev stop`，headless Chrome 已随脚本关闭。
+
+## lane d · 2026-12-11 10:58 · Voxt-143 复审修正：舞台写全 `new constructed example`，失败路径不再冒充 Ch.13 的终稿对象
+
+- **来源**：复审指出 `9b347ba3` 两点。① EVAL.md:148 要求换例在舞台和 deep 同时标 `new constructed example`，舞台只写 `new example`；② 失败回退仍写「Ch.13 的终稿」，把另一场会议的失败说成产出第 13 章那份对象。
+- **修复①（换例标注）**：桌面标题改 `SYSTEM TRACK · final lines · new constructed example`，系统面板注 `a new constructed 3-minute meeting, not Ch. 13's`；手机标题改 `SYSTEM TRACK · final · new constructed example`，注 `new constructed 3-minute meeting`。ARIA 英中同步写 `new constructed`／「构造」。
+- **修复②（回退对象）**：失败回退改成这场会议自己的行不贴标签、走第 13 章路线，不再产出 Ch.13 的 transcript。桌面 `a failed check → this meeting's own lines, untagged · Ch. 13's route`／「任何一道不过 → 这场会议自己的行，不贴标签（第 13 章的路线）」；手机两行 `a failed check → this meeting's own lines`＋`untagged · Ch. 13's route`；deep EN/ZH 第 11 行、MDX 英中 Step 1、ARIA 同步；deep 第 15 行的「失败就走 Ch.13 的普通文件路线」是正确路线说明，保留。`transcript` 重生成。
+- **审计加严（`.bot/out/voxt143-probe.mjs`）**：`hasNewExample` 改为必须命中 `new constructed example`／`新构造例`，`hasNewMeeting` 必须命中 `new constructed 3-minute meeting`／`构造会议`；拒斥模式新增旧对象级措辞 `plain transcript from Ch. 13`、`from Ch. 13, no tags`、`第 13 章那份无标签终稿`、`（第 13 章那份）`。负控：`/new constructed example/` 对旧 `new example` 返回 `false`，即旧舞台会失败。en-desktop／zh-desktop／zh-390 三入口 **all clear**。
+- **硬门（dev 4345）**：`npm run build` **122 页**；`BOOK=voxt ONLY=14` transcript **6 steps** 无 flag；`BOOK=voxt ONLY=14` mobile 三宽 `no layout breaks`；`ONLY=14 STEP=1 LANG=zh` mobile 三宽通过；deep-check **6 steps ok**；zh-check `all clear`；Step 1 readability **0 mechanical**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **分数与洞**：机械门全过；代表图 `.bot/out/voxt143-shots/` 四张已重拍，但本机无图像输入端，未目检；R6／#4／#5 与真实儿童冷读仍 unrun，不报 12/12；Voxt-143 保持开放。
+- **finding 计数**：修 **1（Voxt-143 第二阶段）**；关闭／新增 **0／0**。
+- **提交**：`[d] Say new constructed example and keep the meeting's own untagged lines (Voxt-143 review)`，含组件、双语 deep、MDX、生成 transcript、探针、截图与本节；推 `origin/tutorials`。
+- **下一步（本线）**：同前，取 Voxt 里最老且无已推或未提交修复的开放 P0／P1，避开暂缓的 Voxt-116～125 与已推的 135～143。
+- **现场**：本地 `node_modules` 已装（gitignore）；自起 astro dev 4345 收尾时关闭，headless Chrome 随脚本关闭；未目检 PNG，不作视觉通过声明。

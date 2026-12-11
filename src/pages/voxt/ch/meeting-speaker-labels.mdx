@@ -13,7 +13,7 @@ export const deep = await deepFor('voxt-meeting-speaker-labels');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-Step 1 reads the gate. Speaker labels exist only in full meeting mode (`Voxt/internal/meeting/mode.go:17-19`), and the diarizer is asked for only when MTD is installed and the meeting's language matches the two MTD knows, zh and en (`Voxt/meeting_asr.go:33-77`; the language list is `Voxt/internal/omni/models.go:267-268`). A missing model or another language means a plain transcript, exactly Chapter 13's. Only the system track is diarized (`Voxt/internal/meeting/finalize.go:147-156`); a mic line with no speaker is stored as `me` (`finalize.go:396-401`).
+Step 1 reads the gate. Speaker labels exist only in full meeting mode (`Voxt/internal/meeting/mode.go:17-19`), and the diarizer is asked for only when MTD is installed and the meeting's language matches the two MTD knows, zh and en (`Voxt/meeting_asr.go:33-77`; the language list is `Voxt/internal/omni/models.go:267-268`). A missing model or another language means a plain transcript of this meeting through Chapter 13's route. Only the system track is diarized (`Voxt/internal/meeting/finalize.go:147-156`); a mic line with no speaker is stored as `me` (`finalize.go:396-401`).
 
 Step 2 reads the hold release. The final pass reads tracks in order and, before the system track's diarize, releases the selected speech model's hold: MTD cannot start until that hold lets its server stop (`finalize.go:40-56`).
 
@@ -34,7 +34,7 @@ Source revision: `sglang-omni origin/main@a6e2fc6d98ab6abbed1c0ea40d0a7d6d038f3d
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-第 1 步读门槛。说话人标签只在完整会议模式存在（`Voxt/internal/meeting/mode.go:17-19`），而且只有装了 MTD、会议语言又命中它懂的两种语言（中文和英文）时才会去取分人模型（`Voxt/meeting_asr.go:33-77`；语言表在 `Voxt/internal/omni/models.go:267-268`）。模型没装或语言不对，就得到一份无标签终稿，和第 13 章一模一样。只有系统音轨走分人（`Voxt/internal/meeting/finalize.go:147-156`）；麦克风行没有说话人时存成 `me`（`finalize.go:396-401`）。
+第 1 步读门槛。说话人标签只在完整会议模式存在（`Voxt/internal/meeting/mode.go:17-19`），而且只有装了 MTD、会议语言又命中它懂的两种语言（中文和英文）时才会去取分人模型（`Voxt/meeting_asr.go:33-77`；语言表在 `Voxt/internal/omni/models.go:267-268`）。模型没装或语言不对，这场会议自己的行就不贴标签，走第 13 章的路线。只有系统音轨走分人（`Voxt/internal/meeting/finalize.go:147-156`）；麦克风行没有说话人时存成 `me`（`finalize.go:396-401`）。
 
 第 2 步读占用释放。会后那一遍按顺序读音轨，在系统音轨分人之前先释放选中语音模型的占用：那个占用不放，它的服务不停，MTD 就启动不了（`finalize.go:40-56`）。
 

@@ -8,7 +8,7 @@
 - Three checks appear one at a time: **1 · the mode is a full meeting** (subtitles and recording modes get no tags), **2 · the name-tag model installed** (MOSS-Transcribe-Diarize, MTD), **3 · the meeting language is zh or en** (the two MTD knows).
 - The `?` marks become tags: `s1`, `s2`, `s2`. The **mic track** line `00:14 · sounds good` gets `me`; the model never reads this track.
 - The legend: blue `s1` one voice, amber `s2` another voice, grey `me` you, a fixed label Voxt places without a model call.
-- Two lines: a failed check keeps Ch. 13's plain transcript; the chapter map — the gate (1), the hand-off (2), two-minute requests (3), the carry (4), the anchor (5), the evidence (6).
+- Two lines: a failed check keeps this meeting's own lines untagged (Chapter 13's route); the chapter map — the gate (1), the hand-off (2), two-minute requests (3), the carry (4), the anchor (5), the evidence (6).
 
 ### Why three checks
 
