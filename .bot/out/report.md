@@ -13665,3 +13665,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **代表图与本地地址**：`.bot/out/voxt15-states/step5-en-desktop-direct-pf.png`（合法 JSON 终相）、`.bot/out/voxt15-states/step4-zh-390-direct-pf.png`（九段构造答案）；本地 `http://localhost:4321/learning-sglang/voxt/ch/meeting-summary-and-export/?step=5`（本轮自起 4329，收尾已停）。
 - **提交**：`[d] Draw Voxt Ch.15's answer as valid JSON and mark Step 4's constructed answers`，含组件、双语 deep、MDX、生成 transcript、断言矩阵／冷读／VLM 证据与本节；推 `origin/tutorials`。
 - **下一步（本线）**：完成本步后，按 owner 不等待，下一单元取 Ch.16 `logs-tests-and-evaluation`，避开暂缓的 Voxt-116～125 与已推待审的 135～143。
+
+## lane d · 2026-12-11 15:30 · Voxt Ch.16 Step 4 把「约 80 分钟」的边界写上台
+
+- **选单元**：起始 HEAD＝`6eeb2cd4`，工作树干净；direction 的 lane d 段仍写 Voxt-135→141→142→143，但这些在本树 HEAD 之前已全部推送；逐项对照，Voxt 没有「无已推或未提交修复」的合格开放 P0／P1，Voxt-116～125 仍暂缓。按 owner「取下一单元」与 SOUL「把读者看不懂的地方改懂」，取上一节留下的下一章 **Ch.16 `logs-tests-and-evaluation`**，修 Step 4 一处「deep 有、舞台没有」的边界。
+- **缺口（可核）**：舞台和 caption 只写 `≈ 80 minutes`，没说这 80 分钟**不含模型下载**；deep 的「文档里的清单」和 `Voxt/docs/manual-test.md` 都写「必做部分约 80 分钟，不含下载模型（推荐的两个模型共 5.8 GB）」。读者按舞台的 80 分钟安排，会把下载时间漏算。违反 EVAL「数字有来源／不假设」的边界要求。
+- **改动（最小）**：桌面与手机卡片的公式改为 `≈ 80 minutes · downloads excluded`／`≈ 80 分钟 · 不含模型下载`；Step 4 英中 ARIA 补同一句；双语 deep 的「舞台上」加边界，并在「文档里的清单」补算式 `2.5 + 3.3 = 5.8 GB`（两个推荐模型，pinned `manual-test.md`）；MDX 英中 Step 4 出处段同步。不新增术语，不改动画与对象。
+- **硬门（自起 dev 4357，收尾已停；本树删除指向协调 checkout 的 `node_modules` symlink 后 `npm ci --cache .bot/out/npm-cache` 本树安装）**：`npm run build` **122 页**；`BOOK=voxt ONLY=16 npm run transcript -- http://localhost:4357/learning-sglang` **7 steps** 无 flag；`BOOK=voxt ONLY=16 npm run mobile -- …` 与 `BOOK=voxt ONLY=16 STEP=4 LANG=zh npm run mobile -- …` 三宽均 `no layout breaks`；`BOOK=voxt node scripts/deep-check.mjs 16 …` **7 steps ok**；`BOOK=voxt ONLY=16 node scripts/zh-check.mjs …` **all clear**；`BOOK=voxt ONLY=16 STEP=4 npm run readability -- …` **0 mechanical**；`git diff --check` 通过；第 1 本受保护路径零 diff。`transcript/README.md` 全量重生成的旧脏已还原，只提交目标 transcript。
+- **分数与洞**：机械门全过；本机无图像输入端，未目检 PNG；真实儿童冷读与 R6／#4／#5 仍 unrun，不报 12/12。这是边界文字修正，机制动画未改。
+- **finding 计数**：无「无已推修复」的开放 P0／P1 可修，新增／关闭 **0／0**；Voxt-116～125 继续暂缓。
+- **提交**：`[d] Name Voxt Ch.16's 80-minute manual boundary`，含组件、双语 deep、MDX、生成 transcript 与本节；推 `origin/tutorials`。
+- **下一步（本线）**：按 owner 不等复审，继续本书最老无已推修复的开放 P0／P1，或下一章 Ch.17 `rewrite-and-translate` 的同类「数字缺边界／deep 有台上无」缺口；避开暂缓的 Voxt-116～125 与已推待审的 135～143。
+- **现场**：截图在 `.bot/out/ch16-step4/`（`s4-en.png`、`s4-zh.png`、`s4-zh390.png`），未提交；本地地址 `http://localhost:4321/learning-sglang/voxt/ch/logs-tests-and-evaluation/?step=4`（本轮自起 4357，收尾已停）。

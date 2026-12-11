@@ -71,7 +71,7 @@ The third kind: what only a person on a real Mac can check.
 
 ### On the stage
 
-- One person, one real Mac, about 80 minutes.
+- One person, one real Mac, about 80 minutes, not counting model downloads.
 - Four checklist cards appear, each marked "in the manual": REAL MICROPHONE (your voice, your room), PERMISSION DIALOGS (the Mac asks, you answer), THE KEY LISTENER (a real finger presses), READING OTHER APPS (the real front window) — automation cannot fake these.
 - The manual documents these checks; this book did not run them, so no card is ticked.
 - Why a fake is not enough: Step 2's fake helper crashes on cue, but a real key press exists only on a real Mac.
@@ -79,7 +79,7 @@ The third kind: what only a person on a real Mac can check.
 
 ### The list, in the doc
 
-The public manual-test doc orders a full pass: first launch and model download, dictation, translation, rewrite, app enhance, the dictionary, then model processes, errors and offline behavior, and finally home, history and settings (`Voxt/docs/manual-test.md`). Its own header lists what automated tests cannot reach: permissions, the event tap, real Accessibility, the browser, the floating panel's appearance and the local model under a real microphone. The required part is about 80 minutes, excluding model downloads. Section 10 covers the unattended real-Mac scripts: `mac-e2e.sh` (a real helper, a file standing in for the microphone, read-only Accessibility reads, text measurement) and `mac-regress.sh` (two real recognition models, Silero, a quick eval pass, the packaged app launched with `--smoke`).
+The public manual-test doc orders a full pass: first launch and model download, dictation, translation, rewrite, app enhance, the dictionary, then model processes, errors and offline behavior, and finally home, history and settings (`Voxt/docs/manual-test.md`). Its own header lists what automated tests cannot reach: permissions, the event tap, real Accessibility, the browser, the floating panel's appearance and the local model under a real microphone. The required part is about 80 minutes, excluding model downloads; the two recommended models are 2.5 + 3.3 = 5.8 GB. Section 10 covers the unattended real-Mac scripts: `mac-e2e.sh` (a real helper, a file standing in for the microphone, read-only Accessibility reads, text measurement) and `mac-regress.sh` (two real recognition models, Silero, a quick eval pass, the packaged app launched with `--smoke`).
 
 The same doc tells a reporter what to collect when something looks wrong: the step number, the time, an exported diagnostics bundle and a screenshot — which is Step 5.
 
