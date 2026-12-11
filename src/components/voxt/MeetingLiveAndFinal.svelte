@@ -49,8 +49,8 @@
     en: 'The picture builds in order: PCM frames arrive, an empty working line box appears, the partial text grows from the next, to the next release, to the next release is Friday and stops there. That line runs from 00:21 to 00:25, 4 seconds, so a quiet 0.3 seconds tag appears, and the line moves into the stored list with its timestamps while the working line starts empty again. Last, a time bar shows how much quiet ends a line: 0.75 seconds while the line is under 4 seconds, 0.3 seconds at 4 seconds or more, and a cut at 8 seconds.',
     zh: '画面按顺序形成：PCM 帧到达，出现一个空的工作行框，临时文字从 the next 长到 the next release 再到 the next release is Friday 后停住。这一行从 00:21 说到 00:25，共 4 秒，所以出现安静 0.3 秒的标签，这行带着起止时间进入已存列表，工作行重新空出来。最后一条时间条显示一行要多少安静才结束：不到 4 秒要 0.75 秒，满 4 秒后 0.3 秒，到 8 秒直接切。',
   }, {
-    en: 'The picture is a constructed case where the mic track\'s re-read fails first. In order: the meeting has ended; mic.wav and system.wav stand side by side, each showing its store: live lines. mic.wav reads its three chunks, chunk 2 fails in red, chunk 3 never runs, and its error is kept. The pass continues to system.wav: its chunks appear and it is collected as done, while both stores still show live lines. Then write-back swaps only system\'s store to final; mic keeps its live lines. Last, two lines say mic failed first and the pass still ran system, only system\'s lines were written and mic keeps its live lines (Step 5), and that the live lines are only a first draft the final pass re-reads from the same recorded WAV, then plainly defines done, write-back, i and p, and substitutes: system starts at (1 + 0) ÷ 2 = 0.5 even though mic failed.',
-    zh: '这是一张构造例：麦克风先重读失败。画面按顺序形成：会议已经结束，mic.wav 和 system.wav 并排，各自写着「存档：直播行」。mic.wav 读出三块，第 2 块变红失败，第 3 块不再跑，错误被记下。这一遍继续跑 system.wav：它的块出现、被收进 done，此时两边存档都还是直播行。随后写回只把系统存档换成终稿；麦克风保留直播行。最后两行说明：麦克风先失败、这一遍照样跑了系统；只写了系统音轨的行、麦克风保留直播行（第 5 步）；直播行只是第一稿，终稿是同一段录下来的 WAV 再读；再用大白话定义 done、写回、i、p，并代入：系统从 (1 + 0) ÷ 2 = 0.5 开始，即使麦克风失败。',
+    en: 'The picture is a constructed case where the mic track\'s re-read fails first. In order: the meeting has ended; mic.wav and system.wav stand side by side, each showing its store: live lines. mic.wav reads its three chunks, chunk 2 fails in red, chunk 3 never runs, and its error is kept. The pass continues to system.wav: its chunks appear and it is collected as done, while both stores still show live lines. Then write-back swaps only system\'s store to final; mic keeps its live lines. Last, two lines say mic failed first and the pass still ran system, only system\'s lines were written and mic keeps its live lines (Step 5), and that the live lines are only a first draft the final pass replaces by re-reading the saved WAV, then plainly defines done, write-back, i and p, and substitutes: system starts at (1 + 0) ÷ 2 = 0.5 even though mic failed.',
+    zh: '这是一张构造例：麦克风先重读失败。画面按顺序形成：会议已经结束，mic.wav 和 system.wav 并排，各自写着「存档：直播行」。mic.wav 读出三块，第 2 块变红失败，第 3 块不再跑，错误被记下。这一遍继续跑 system.wav：它的块出现、被收进 done，此时两边存档都还是直播行。随后写回只把系统存档换成终稿；麦克风保留直播行。最后两行说明：麦克风先失败、这一遍照样跑了系统；只写了系统音轨的行、麦克风保留直播行（第 5 步）；直播行只是第一稿，终稿是再读存下来的 WAV 换掉它；再用大白话定义 done、写回、i、p，并代入：系统从 (1 + 0) ÷ 2 = 0.5 开始，即使麦克风失败。',
   }, {
     en: 'The picture builds in order: the store holds four live lines from the live pass. A replace arrow deletes this track\'s old lines, then inserts the three final lines from the re-read. The count four lines out, three lines in appears, with the note that a track with no words re-read replaces with an empty set too.',
     zh: '画面按顺序形成：存档里是直播那一遍留下的四行。替换箭头先删掉这条音轨的旧行，再插入重读得到的三行终稿。出现 4 行出、3 行进的计数，以及一行说明：重读听不到字的音轨也照样换成空集合。',
@@ -76,7 +76,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [690, 350, 500, 640, 760, 800] : [510, 460, 450, 470, 500, 560])[step]);
+  const H = $derived((phone ? [690, 350, 540, 640, 760, 800] : [510, 460, 450, 470, 500, 560])[step]);
   const LP_PHONE = [646, 292, 464, 596, 676, 660];
 
   const PHASE_COUNTS = [4, 7, 7, 4, 5, 5];
@@ -324,7 +324,7 @@
             <text x="28" y="330" class="pt">·</text>
             <text x="38" y="330" class="detail">{t('mic failed first; its error is kept', '麦克风先失败；错误记下')}</text>
             <text x="28" y="350" class="pt">·</text>
-            <text x="38" y="350" class="detail">{t('live lines = a first draft; the final re-reads the same WAV', '直播行只是第一稿；终稿是同一段 WAV 再读')}</text>
+            <text x="38" y="350" class="detail">{t('live lines = a first draft; the final re-reads the saved WAV', '直播行只是第一稿；终稿是存下的 WAV 再读')}</text>
             <text x="28" y="370" class="pt">·</text>
             <text x="38" y="370" class="detail">{t('done = finished tracks; write-back swaps their lines after all reads', 'done = 认完的音轨；写回 = 全部读完后换掉它们的行')}</text>
             <text x="28" y="390" class="pt">·</text>
@@ -366,12 +366,14 @@
             <text x="30" y="356" class="detail">{t('mic failed first; its error is kept', '麦克风先失败；错误记下')}</text>
             <text x="20" y="372" class="pt">·</text>
             <text x="30" y="372" class="detail">{t('live lines = a first draft;', '直播行只是第一稿；')}</text>
-            <text x="30" y="388" class="detail">{t('the final re-reads the same WAV', '终稿是同一段 WAV 再读')}</text>
+            <text x="30" y="388" class="detail">{t('the final re-reads the saved WAV', '终稿是存下的 WAV 再读')}</text>
             <text x="20" y="404" class="pt">·</text>
-            <text x="30" y="404" class="detail">{t('done = finished; write-back swaps', 'done = 认完；写回换掉行')}</text>
-            <text x="20" y="420" class="pt">·</text>
-            <text x="30" y="420" class="detail">{t('i = order (mic 0, system 1); p = progress', 'i = 顺序（麦克风0、系统1）；p = 进度')}</text>
-            <text x={W / 2} y="440" text-anchor="middle" class="formula">{t('system: (1 + 0) ÷ 2 = 0.5 though mic failed', '系统：(1 + 0) ÷ 2 = 0.5，即使麦克风失败')}</text>
+            <text x="30" y="404" class="detail">{t('done = finished; write-back', 'done = 认完；写回')}</text>
+            <text x="30" y="420" class="detail">{t('swaps after all reads', '全部读完后换掉行')}</text>
+            <text x="20" y="436" class="pt">·</text>
+            <text x="30" y="436" class="detail">{t('i = order (mic 0, system 1)', 'i = 顺序（麦克风0、系统1）')}</text>
+            <text x="30" y="452" class="detail">{t("p = this track's own read progress", 'p = 这条的读取进度')}</text>
+            <text x={W / 2} y="486" text-anchor="middle" class="formula">{t('system: (1 + 0) ÷ 2 = 0.5 though mic failed', '系统：(1 + 0) ÷ 2 = 0.5，即使麦克风失败')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: finalize.go.', '出处：finalize.go。')}</text>
         {/if}

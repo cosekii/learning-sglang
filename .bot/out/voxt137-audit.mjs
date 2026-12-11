@@ -102,13 +102,13 @@ try {
         sysFinal: zh ? '系统存档：终稿 ✓ 已换' : 'system store: final ✓ swapped',
         micLive: zh ? '麦克风存档：直播行' : 'mic store: live lines',
         draft: NEGATIVE ? 'bogus-draft-clarification' : (zh ? '第一稿' : 'first draft'),
-        sameWav: NEGATIVE ? 'bogus-same-wav' : (zh ? '同一段 WAV' : 'same WAV'),
+        sameWav: NEGATIVE ? 'bogus-saved-wav' : (zh ? '存下的 WAV' : 'saved WAV'),
       };
       if (!has(st, T.micLive)) failures.push(`${name}: mic store not live`);
       if (!has(st, T.sysFinal)) failures.push(`${name}: system store not final`);
       if (!has(st, T.draft)) failures.push(`${name}: stage missing the first-draft clarification`);
       if (!has(st, T.sameWav)) failures.push(`${name}: stage missing the same-WAV clarification`);
-      const ariaNeed = NEGATIVE ? ['bogus-aria'] : (zh ? ['第一稿', '同一段录下来的 WAV'] : ['first draft', 'same recorded WAV']);
+      const ariaNeed = NEGATIVE ? ['bogus-aria'] : (zh ? ['第一稿', '存下来的 WAV'] : ['first draft', 'saved WAV']);
       for (const s of ariaNeed) if (!st.aria.includes(s)) failures.push(`${name}: ARIA missing "${s}"`);
       if (st.minFont !== null && st.minFont < 10) failures.push(`${name}: minFont ${st.minFont}`);
       if (st.overlaps.length) failures.push(`${name}: overlaps ${JSON.stringify(st.overlaps.slice(0, 3))}`);

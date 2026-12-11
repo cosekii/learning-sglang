@@ -13112,3 +13112,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **finding 计数**：修 **1（Voxt-137）**；关闭／新增 **0／0**（交协调复审）。
 - **提交**：`[d] Clarify Voxt Step 3 live lines are the same WAV re-read (Voxt-137)`，含组件、双语 deep、MDX、生成 transcript、审计脚本、正负 `report.json` 与本节；推 `origin/tutorials`。
 - **下一步（本线）**：不等待复审，按 direction 接 **Voxt-138→141**（同章 Steps 4–6）→ **Voxt-142→143**；不重复返工已推 Voxt-127～137。
+
+## lane d · 2026-12-10 22:12 · Voxt-137 返工：恢复 p／write-back 定义、改正 WAV 口径、统一 i、补视觉与冷读
+
+- **来源**：复审对 `44c6b590` 的四点：① 手机改动把 `p = this track's own read progress`／`p = 这条的读取进度` 缩成 `progress`／`进度`，并丢了 write-back 的 `after all reads`，`voxt136-audit` 中文 390 两项报 `phase 6 missing p definition`；② 把两遍都写成读同一段 WAV 不准确；③ 中文 deep 公式仍把 `i` 定义成「已认完的音轨」；④ R6／#4／#5 与儿童冷读仍 unrun。
+- **修复①（恢复 Voxt-136 定义，两套矩阵都跑）**：手机 Step 3 终相恢复 `done = 认完；写回`＋`全部读完后换掉行`（EN `write-back`＋`swaps after all reads`）和 `i = 顺序（麦克风0、系统1）`＋`p = 这条的读取进度`（EN `p = this track's own read progress`）；手机 viewBox H **500→540**，公式下移到 486，仍保留第一稿两行。重跑 `.bot/out/voxt136-audit.mjs`（BASE 4326）**6 runs × 7 相 `failures=[]`**；重跑 `.bot/out/voxt137-audit.mjs` **6 runs `failures=[]`**；负控 `NEGATIVE=1` 仍 **18 failures、EXIT=1**。第一稿断言仍在 Voxt-137 矩阵，旧回归矩阵未被替换。
+- **修复②（口径）**：MDX 第 3 步中英改为「两个版本都来自同一场录音，直播那一遍边说边把声音转成字，会后那一遍再读存下来的 WAV，换掉直播行，而不是转写直播文字」；双语 deep 同改，删除 `the live draft is not a second copy`／「直播稿也不是另一份副本」；舞台与 ARIA 改为 `saved WAV`／「存下的 WAV」。
+- **修复③（`i` 定义）**：中文 deep 公式 `i = 已认完的音轨` 改为 `i = 音轨顺序下标（麦克风 0、系统 1）`，与符号表和舞台一致；麦克风失败时系统仍 i=1，从 0.5 开始。
+- **硬门（dev 4326）**：`npm run build` **122 页**；`BOOK=voxt ONLY=13` transcript **6 steps** 无 flag；`BOOK=voxt ONLY=13` mobile 三宽 `no layout breaks`；`BOOK=voxt ONLY=13 STEP=3 LANG=zh` mobile 三宽过；`STEP=3` readability **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 13` **ok**；`BOOK=voxt ONLY=13` zh-check `all clear`；`git diff --check` 通过。`transcript/README.md` 无关 churn 已还原，误生成的 `http:/` 目录已删。
+- **视觉与冷读**：`qwen2.5vl:7b` scoped 实读（`.bot/out/voxt137-vlm/coldread.json`，非人眼）——en-desktop 与 zh-390 复述正确（直播行是第一稿、会后读存下的 WAV、系统存档换成终稿、麦克风保留直播行）；**zh-desktop 复述把两条存档说反**（VLM 误读，舞台文字与 DOM 都是系统终稿／麦克风直播行）；三张都报无重叠、无出框、字号可读。作者按前 1–3 步材料做的儿童级冷读：R1「录的时候话筒和喇叭先各写一份临时的直播字；开完会，机器把存下来的录音再听一遍，听好的那条换成终稿字，没听好的留着临时字」。读者问题：直播稿是不是另一份原文（否，同场录音的另一遍）；会后会不会转写直播文字（否，重读 WAV）；`i` 是顺序还是成功次数（顺序，系统从 0.5 起）；`done`／写回是什么（认完的音轨／全部读完后换行）；麦克风存档为何不变（失败不在 `done`）。文本／DOM 洞 **0**。
+- **分数卡（本步，scoped）**：R1 2（儿童级复述如上）；R2 2（本步只加「临时稿 → 同一录音的再读」）；R3 2（第一稿、done、write-back、i、p 都在舞台给白话）；R4 2（readability 0 mechanical）；R5 2（仅 `(1+0)÷2=0.5`，i／p 来源行号在 deep）；R6 2（7 相 DOM 每相一变、focus 移向变化对象；7B VLM 三图无重叠／出框）。原十二项：动机 2、不假设 2、数字来源 2、图自说 2、颜色 2、前后对比 2、接上步 2、无修辞 2、深度 2、事实 2、中文 2、deep 完整 2 ＝ **24/24**。限制：真实外部儿童冷读与人眼动效复核仍 unrun；zh-desktop 的 VLM 复述为已知误读，以 DOM／transcript 为准。
+- **finding 计数**：仍修 **1（Voxt-137）**；关闭／新增 **0／0**（交协调复审）。
+- **提交**：`[d] Restore Voxt Step 3 definitions, save-WAV wording and visual read (Voxt-137)`，含组件、双语 deep、MDX、生成 transcript、两套审计正负 `report.json`、VLM 原始答案与本节；推 `origin/tutorials`。
+- **下一步（本线）**：不等待复审，按 direction 接 **Voxt-138→141**（同章 Steps 4–6）→ **Voxt-142→143**；不重复返工已推 Voxt-127～137。

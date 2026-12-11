@@ -70,7 +70,7 @@ The meeting ends; Step 3 runs the final pass over both WAVs.
 ### On the stage
 
 - This is a **constructed case**: the mic track's re-read fails first, so the failure and the continue are both visible.
-- **The live lines are only a first draft.** The live and final lines are two reads of the same recorded WAV: the final pass reads that audio again and, at write-back, replaces the live rows in the same store. It does not replace some earlier "original" transcript, and the live draft is not a second copy.
+- **The live lines are only a first draft.** Both transcript versions come from the same recording: the live pass streams the sound while recording, and the final pass re-reads the saved WAV and, at write-back, replaces the live rows in the same store rather than transcribing the live text. It does not replace some earlier "original" transcript.
 - The pill walks "the meeting has ended" → "FINAL PASS · track 1 of 2" → "track 2 of 2" → "write-back".
 - **mic.wav** (blue): read → find speech → chunks → transcribe; chunk 2 fails (✗), chunk 3 never runs, and the error is kept (`error kept · this track stops`). Its **mic store stays "live lines"** the whole time.
 - The pass continues to **system.wav** (amber): its chunks appear and it is collected as `done ✓`. Both stores still show live lines.
