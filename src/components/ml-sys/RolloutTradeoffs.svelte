@@ -82,8 +82,8 @@
     mobileFoot: 'Article example; schematic sizes.',
     mobileFootZh: '原文算例；大小仅示意。',
   }, {
-    caption: `After restart, the client resubmits ${N.CONTEXT_PROMPT_POSITIONS} prompt and ${N.CONTEXT_ANSWER_POSITIONS} generated tokens. The ${N.CONTEXT_RESIZED_CAP}-position graph recomputes them before continuing.`,
-    captionZh: `重启后，客户端重交 ${N.CONTEXT_PROMPT_POSITIONS} 个 prompt 和 ${N.CONTEXT_ANSWER_POSITIONS} 个已生成 token。${N.CONTEXT_RESIZED_CAP} 格新图先重算，再继续。`,
+    caption: `After restart, the client resubmits ${N.CONTEXT_PROMPT_POSITIONS} prompt and ${N.CONTEXT_ANSWER_POSITIONS} generated tokens. The ${N.CONTEXT_RESIZED_CAP}-position graph recomputes those ${N.CONTEXT_REQUIRED_POSITIONS}, then generates token ${N.CONTEXT_NEXT_POSITION}.`,
+    captionZh: `重启后，客户端重交 ${N.CONTEXT_PROMPT_POSITIONS} 个 prompt 和 ${N.CONTEXT_ANSWER_POSITIONS} 个已生成 token。${N.CONTEXT_RESIZED_CAP} 格新图先重算，再生成第 ${N.CONTEXT_NEXT_POSITION} 个 token。`,
     title: 'Follow-ups · 3 of 3: resize context length',
     titleZh: '后续选择 · 3/3：扩大 context length',
     mobileTitle: '3 of 3 · context length',
@@ -114,7 +114,7 @@
     motion.addEventListener('change', updateMotion);
     return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
   });
-  const PHASE_COUNTS = [5, 4, 4, 6, 5];
+  const PHASE_COUNTS = [5, 4, 4, 6, 6];
   const PHASE_MS = 1000, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -137,7 +137,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [790, 720, 860, 850, 760][step] : [520, 480, 540, 540, 540][step]);
+  const H = $derived(phone ? [790, 720, 860, 850, 230][step] : [520, 480, 540, 540, 540][step]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -401,77 +401,94 @@
       {:else if step === 4 && !phone}
         <g data-context-old="12">
           <rect x="40" y="82" width="300" height="142" rx="12" fill="var(--bg)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
-          <text x="190" y="110" text-anchor="middle" class="small strong">server started · graph fixed</text>
+          <text x="190" y="110" text-anchor="middle" class="small strong">{t('server started · graph fixed', 'server 已启动 · 计算图已固定')}</text>
           <text x="190" y="139" text-anchor="middle" class="result">context length = {N.CONTEXT_INITIAL_CAP}</text>
           {#each Array.from({ length: N.CONTEXT_INITIAL_CAP }, (_, i) => i) as i}
             <rect x={62 + i * 21} y="160" width="17" height="24" rx="3" fill="var(--panel)" stroke="var(--line)" />
           {/each}
-          <text x="190" y="207" text-anchor="middle" class="tiny">12 positions available</text>
+          <text x="190" y="207" text-anchor="middle" class="tiny">{t('12 positions available', '12 个可用位置')}</text>
         </g>
         <g opacity={phase >= 1 ? 1 : 0} class="reveal" data-context-request="16">
           <rect x="380" y="82" width="300" height="142" rx="12" fill="var(--bg)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
-          <text x="530" y="110" text-anchor="middle" class="small strong">one request</text>
+          <text x="530" y="110" text-anchor="middle" class="small strong">{t('one request', '一个请求')}</text>
           <text x="530" y="139" text-anchor="middle" class="result">{N.CONTEXT_PROMPT_POSITIONS} prompt + {N.CONTEXT_ANSWER_POSITIONS} answer = {N.CONTEXT_REQUIRED_POSITIONS}</text>
           {#each Array.from({ length: N.CONTEXT_REQUIRED_POSITIONS }, (_, i) => i) as i}
             <rect x={400 + i * 16} y="160" width="13" height="24" rx="3" fill={phase >= 2 && i >= N.CONTEXT_INITIAL_CAP ? 'var(--eos-soft)' : 'var(--accent-soft)'} stroke={phase >= 2 && i >= N.CONTEXT_INITIAL_CAP ? 'var(--eos)' : 'var(--accent)'} />
           {/each}
-          <text x="530" y="207" text-anchor="middle" class="tiny">{phase >= 2 ? `${N.CONTEXT_REQUIRED_POSITIONS} > ${N.CONTEXT_INITIAL_CAP} · ${N.CONTEXT_REQUIRED_POSITIONS - N.CONTEXT_INITIAL_CAP} over` : '16 positions requested'}</text>
+          <text x="530" y="207" text-anchor="middle" class="tiny">{phase >= 2 ? t(`${N.CONTEXT_REQUIRED_POSITIONS} > ${N.CONTEXT_INITIAL_CAP} · ${N.CONTEXT_REQUIRED_POSITIONS - N.CONTEXT_INITIAL_CAP} over`, `${N.CONTEXT_REQUIRED_POSITIONS} > ${N.CONTEXT_INITIAL_CAP} · 超 ${N.CONTEXT_REQUIRED_POSITIONS - N.CONTEXT_INITIAL_CAP} 格`) : t('16 positions requested', '需要 16 格')}</text>
         </g>
         <g opacity={phase >= 3 ? 1 : 0} class="reveal" data-restart="resize">
           <rect x="160" y="255" width="400" height="66" rx="12" fill="var(--eos-soft)" stroke="var(--eos)" />
-          <text x="360" y="283" text-anchor="middle" class="small strong">stop the old engine, then restart</text>
-          <text x="360" y="307" text-anchor="middle" class="result">new context length = {N.CONTEXT_RESIZED_CAP}</text>
+          <text x="360" y="283" text-anchor="middle" class="small strong">{t('stop the old engine, then restart', '先停掉旧引擎，再重启')}</text>
+          <text x="360" y="307" text-anchor="middle" class="result">{t(`new context length = ${N.CONTEXT_RESIZED_CAP}`, `新 context length = ${N.CONTEXT_RESIZED_CAP}`)}</text>
         </g>
-        <g opacity={phase >= 4 ? 1 : 0} class="reveal" data-context-new="16" data-generation-bridge="client-resubmit">
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal" data-context-new={N.CONTEXT_RESIZED_CAP} data-generation-bridge="client-resubmit" data-generation-state={phase >= 5 ? 'next-generated' : 'recomputed'}>
           <rect x="120" y="350" width="480" height="142" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="360" y="379" text-anchor="middle" class="small strong">{t('new graph · client resubmits', '新图 · 客户端重交')}</text>
           {#each Array.from({ length: N.CONTEXT_RESIZED_CAP }, (_, i) => i) as i}
-            <rect x={168 + i * 24} y="398" width="20" height="25" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect data-context-position={i + 1} data-position-state={i < N.CONTEXT_REQUIRED_POSITIONS ? 'recomputed' : phase >= 5 ? 'generated' : 'free'} x={168 + i * 24} y="398" width="20" height="25" rx="3" fill={i < N.CONTEXT_REQUIRED_POSITIONS ? 'var(--accent-soft)' : phase >= 5 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={i < N.CONTEXT_REQUIRED_POSITIONS ? 'var(--accent)' : phase >= 5 ? 'var(--gen)' : 'var(--line)'} />
           {/each}
-          <text x="360" y="450" text-anchor="middle" class="result">{t(`${N.CONTEXT_PROMPT_POSITIONS} prompt + ${N.CONTEXT_ANSWER_POSITIONS} generated = ${N.CONTEXT_REQUIRED_POSITIONS} ≤ ${N.CONTEXT_RESIZED_CAP}`, `${N.CONTEXT_PROMPT_POSITIONS} 个 prompt + ${N.CONTEXT_ANSWER_POSITIONS} 个已生成 token = ${N.CONTEXT_REQUIRED_POSITIONS} ≤ ${N.CONTEXT_RESIZED_CAP}`)}</text>
-          <text x="360" y="476" text-anchor="middle" class="small">{t(`recompute all ${N.CONTEXT_REQUIRED_POSITIONS} · no engine state restored`, `重算全部 ${N.CONTEXT_REQUIRED_POSITIONS} · 不恢复引擎状态`)}</text>
+          <text x="360" y="450" text-anchor="middle" class="result">{phase >= 5 ? t(`${N.CONTEXT_REQUIRED_POSITIONS} recomputed + 1 new = ${N.CONTEXT_NEXT_POSITION} ≤ ${N.CONTEXT_RESIZED_CAP}`, `重算 ${N.CONTEXT_REQUIRED_POSITIONS} + 新生成 1 = ${N.CONTEXT_NEXT_POSITION} ≤ ${N.CONTEXT_RESIZED_CAP}`) : t(`${N.CONTEXT_PROMPT_POSITIONS} prompt + ${N.CONTEXT_ANSWER_POSITIONS} generated = ${N.CONTEXT_REQUIRED_POSITIONS} ≤ ${N.CONTEXT_RESIZED_CAP}`, `${N.CONTEXT_PROMPT_POSITIONS} 个 prompt + ${N.CONTEXT_ANSWER_POSITIONS} 个已生成 token = ${N.CONTEXT_REQUIRED_POSITIONS} ≤ ${N.CONTEXT_RESIZED_CAP}`)}</text>
+          <text x="360" y="476" text-anchor="middle" class="small">{phase >= 5 ? t(`recompute ${N.CONTEXT_REQUIRED_POSITIONS} → generate token ${N.CONTEXT_NEXT_POSITION} · no engine state restored`, `重算 ${N.CONTEXT_REQUIRED_POSITIONS} 格 → 生成第 ${N.CONTEXT_NEXT_POSITION} 个 token · 不恢复引擎状态`) : t(`recompute all ${N.CONTEXT_REQUIRED_POSITIONS} · 1 free · no engine state restored`, `重算全部 ${N.CONTEXT_REQUIRED_POSITIONS} 格 · 空 1 格 · 不恢复引擎状态`)}</text>
         </g>
         <rect x="225" y="500" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="245" y="511" class="tiny">request positions</text>
+        <text x="245" y="511" class="tiny">{t('request positions', '请求位置')}</text>
         <rect x="405" y="500" width="12" height="12" fill="var(--eos-soft)" stroke="var(--eos)" />
-        <text x="425" y="511" class="tiny">overflow + restart</text>
+        <text x="425" y="511" class="tiny">{t('overflow + restart', '超限 + 重启')}</text>
+        {#if phase >= 5}
+          <rect x="550" y="500" width="12" height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="570" y="511" class="tiny">{t('next token', '新 token')}</text>
+        {/if}
       {:else if step === 4}
-        <g data-context-old="12">
-          <rect x="20" y="78" width="260" height="120" rx="11" fill="var(--bg)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
-          <text x="150" y="105" text-anchor="middle" class="small strong">server started · graph fixed</text>
-          <text x="150" y="133" text-anchor="middle" class="result">context length = {N.CONTEXT_INITIAL_CAP}</text>
-          {#each Array.from({ length: N.CONTEXT_INITIAL_CAP }, (_, i) => i) as i}
-            <rect x={46 + i * 17} y="151" width="14" height="24" rx="3" fill="var(--panel)" stroke="var(--line)" />
-          {/each}
+        <g opacity={phase < 4 ? 1 : 0} class="reveal">
+          <g data-context-old="12">
+            <rect x="20" y="65" width="125" height="70" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
+            <text x="82" y="82" text-anchor="middle" class="small strong">{t('old graph', '旧图')}</text>
+            <text x="82" y="100" text-anchor="middle" class="result">context = {N.CONTEXT_INITIAL_CAP}</text>
+            {#each Array.from({ length: N.CONTEXT_INITIAL_CAP }, (_, i) => i) as i}
+              <rect x={29 + i * 8} y="108" width="6" height="10" rx="1" fill="var(--panel)" stroke="var(--line)" />
+            {/each}
+            <text x="82" y="128" text-anchor="middle" class="tiny">{t('12 positions', '12 格')}</text>
+          </g>
+          <g opacity={phase >= 1 ? 1 : 0} class="reveal" data-context-request={N.CONTEXT_REQUIRED_POSITIONS}>
+            <rect x="155" y="65" width="125" height="70" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
+            <text x="217" y="82" text-anchor="middle" class="small strong">{t('one request', '一个请求')}</text>
+            <text x="217" y="100" text-anchor="middle" class="result">{N.CONTEXT_PROMPT_POSITIONS} + {N.CONTEXT_ANSWER_POSITIONS} = {N.CONTEXT_REQUIRED_POSITIONS}</text>
+            {#each Array.from({ length: N.CONTEXT_REQUIRED_POSITIONS }, (_, i) => i) as i}
+              <rect x={163 + i * 6} y="108" width="5" height="10" rx="1" fill={phase >= 2 && i >= N.CONTEXT_INITIAL_CAP ? 'var(--eos-soft)' : 'var(--accent-soft)'} stroke={phase >= 2 && i >= N.CONTEXT_INITIAL_CAP ? 'var(--eos)' : 'var(--accent)'} />
+            {/each}
+            <text x="217" y="128" text-anchor="middle" class="tiny">{phase >= 2 ? t(`${N.CONTEXT_REQUIRED_POSITIONS} > ${N.CONTEXT_INITIAL_CAP} · 4 over`, `超 ${N.CONTEXT_REQUIRED_POSITIONS - N.CONTEXT_INITIAL_CAP} 格`) : t('16 requested', '需要 16 格')}</text>
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0} class="reveal" data-restart="resize">
+            <rect x="35" y="148" width="230" height="42" rx="9" fill="var(--eos-soft)" stroke="var(--eos)" />
+            <text x="150" y="175" text-anchor="middle" class="small strong">{t(`restart · context = ${N.CONTEXT_RESIZED_CAP}`, `重启 · context = ${N.CONTEXT_RESIZED_CAP}`)}</text>
+          </g>
         </g>
-        <g opacity={phase >= 1 ? 1 : 0} class="reveal" data-context-request="16">
-          <rect x="20" y="218" width="260" height="130" rx="11" fill="var(--bg)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
-          <text x="150" y="245" text-anchor="middle" class="small strong">one request</text>
-          <text x="150" y="272" text-anchor="middle" class="result">{N.CONTEXT_PROMPT_POSITIONS} + {N.CONTEXT_ANSWER_POSITIONS} = {N.CONTEXT_REQUIRED_POSITIONS} positions</text>
-          {#each Array.from({ length: N.CONTEXT_REQUIRED_POSITIONS }, (_, i) => i) as i}
-            <rect x={46 + i * 13} y="290" width="11" height="23" rx="3" fill={phase >= 2 && i >= N.CONTEXT_INITIAL_CAP ? 'var(--eos-soft)' : 'var(--accent-soft)'} stroke={phase >= 2 && i >= N.CONTEXT_INITIAL_CAP ? 'var(--eos)' : 'var(--accent)'} />
-          {/each}
-          <text x="150" y="334" text-anchor="middle" class="tiny">{phase >= 2 ? `${N.CONTEXT_REQUIRED_POSITIONS} > ${N.CONTEXT_INITIAL_CAP} · ${N.CONTEXT_REQUIRED_POSITIONS - N.CONTEXT_INITIAL_CAP} over` : '16 requested'}</text>
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          <text x="150" y="72" text-anchor="middle" class="small strong">{t(`${N.CONTEXT_REQUIRED_POSITIONS} > ${N.CONTEXT_INITIAL_CAP} · 4 over → restart at ${N.CONTEXT_RESIZED_CAP}`, `${N.CONTEXT_REQUIRED_POSITIONS} > ${N.CONTEXT_INITIAL_CAP} · 超 4 格 → 以 ${N.CONTEXT_RESIZED_CAP} 格重启`)}</text>
         </g>
-        <g opacity={phase >= 3 ? 1 : 0} class="reveal" data-restart="resize">
-          <rect x="35" y="375" width="230" height="66" rx="11" fill="var(--eos-soft)" stroke="var(--eos)" />
-          <text x="150" y="402" text-anchor="middle" class="small strong">restart the engine</text>
-          <text x="150" y="427" text-anchor="middle" class="result">context length = {N.CONTEXT_RESIZED_CAP}</text>
-        </g>
-        <g opacity={phase >= 4 ? 1 : 0} class="reveal" data-context-new="16" data-generation-bridge="client-resubmit">
-          <rect x="20" y="470" width="260" height="170" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="150" y="497" text-anchor="middle" class="small strong">{t('new graph · client resubmits', '新图 · 客户端重交')}</text>
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal" data-context-new={N.CONTEXT_RESIZED_CAP} data-generation-bridge="client-resubmit" data-generation-state={phase >= 5 ? 'next-generated' : 'recomputed'}>
+          <rect x="20" y="86" width="260" height="104" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="150" y="104" text-anchor="middle" class="small strong">{t('client resubmits → new graph', '客户端重交 → 新图')}</text>
           {#each Array.from({ length: N.CONTEXT_RESIZED_CAP }, (_, i) => i) as i}
-            <rect x={46 + i * 13} y="515" width="11" height="23" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect data-context-position={i + 1} data-position-state={i < N.CONTEXT_REQUIRED_POSITIONS ? 'recomputed' : phase >= 5 ? 'generated' : 'free'} x={46 + i * 13} y="113" width="11" height="14" rx="2" fill={i < N.CONTEXT_REQUIRED_POSITIONS ? 'var(--accent-soft)' : phase >= 5 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={i < N.CONTEXT_REQUIRED_POSITIONS ? 'var(--accent)' : phase >= 5 ? 'var(--gen)' : 'var(--line)'} />
           {/each}
-          <text x="150" y="568" text-anchor="middle" class="result">{t(`${N.CONTEXT_PROMPT_POSITIONS} prompt + ${N.CONTEXT_ANSWER_POSITIONS} generated = ${N.CONTEXT_REQUIRED_POSITIONS}`, `${N.CONTEXT_PROMPT_POSITIONS} 个 prompt + ${N.CONTEXT_ANSWER_POSITIONS} 个已生成 token = ${N.CONTEXT_REQUIRED_POSITIONS}`)}</text>
-          <text x="150" y="594" text-anchor="middle" class="small">{t(`recompute all ${N.CONTEXT_REQUIRED_POSITIONS}`, `重算全部 ${N.CONTEXT_REQUIRED_POSITIONS}`)}</text>
-          <text x="150" y="618" text-anchor="middle" class="small">{t('no engine state restored', '不恢复引擎状态')}</text>
+          <text x="150" y="145" text-anchor="middle" class="result">{phase >= 5 ? `${N.CONTEXT_REQUIRED_POSITIONS} + 1 = ${N.CONTEXT_NEXT_POSITION} ≤ ${N.CONTEXT_RESIZED_CAP}` : `${N.CONTEXT_PROMPT_POSITIONS} + ${N.CONTEXT_ANSWER_POSITIONS} = ${N.CONTEXT_REQUIRED_POSITIONS} ≤ ${N.CONTEXT_RESIZED_CAP}`}</text>
+          <text x="150" y="162" text-anchor="middle" class="small">{phase >= 5 ? t(`${N.CONTEXT_REQUIRED_POSITIONS} recomputed → token ${N.CONTEXT_NEXT_POSITION} generated`, `重算 ${N.CONTEXT_REQUIRED_POSITIONS} 格 → 生成第 ${N.CONTEXT_NEXT_POSITION} 个 token`) : t(`recompute all ${N.CONTEXT_REQUIRED_POSITIONS} · 1 free`, `重算全部 ${N.CONTEXT_REQUIRED_POSITIONS} 格 · 空 1 格`)}</text>
+          <text x="150" y="179" text-anchor="middle" class="small">{t('no engine state restored', '不恢复引擎状态')}</text>
         </g>
-        <rect x="48" y="670" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="66" y="681" class="tiny">request</text>
-        <rect x="173" y="670" width="12" height="12" fill="var(--eos-soft)" stroke="var(--eos)" />
-        <text x="191" y="681" class="tiny">over + restart</text>
+        {#if phase >= 1}
+          <rect x="10" y="192" width="10" height="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="26" y="201" class="tiny">{t('request', '请求')}</text>
+        {/if}
+        {#if phase >= 2}
+          <rect x="80" y="192" width="10" height="10" fill="var(--eos-soft)" stroke="var(--eos)" />
+          <text x="96" y="201" class="tiny">{t('overflow → restart', '超限 → 重启')}</text>
+        {/if}
+        {#if phase >= 5}
+          <rect x="205" y="192" width="10" height="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="221" y="201" class="tiny">{t('next token', '新 token')}</text>
+        {/if}
       {/if}
       {#if phone && cur.mobileFoot2}
         <text x={W / 2} y={H - 42} text-anchor="middle" class="footnote">{t(cur.mobileFoot, cur.mobileFootZh)}</text>

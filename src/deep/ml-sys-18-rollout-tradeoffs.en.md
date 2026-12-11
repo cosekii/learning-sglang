@@ -152,16 +152,16 @@ Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:105-109`, pinned
 
 ## Step 5 · Restart when the request outgrows the graph
 
-**One sentence.** The started graph has 12 positions, the request needs 16, and the article's deployment path restarts the engine with a larger context length before a constructed client resubmits the request for recomputation.
+**One sentence.** The started graph has 12 positions, the request needs 16, and the article's deployment path restarts the engine with 17 positions so a constructed client can resubmit 16 tokens and generate token 17.
 
 ### On the stage
 
 - The first server fixes its graph at startup with context length 12. Twelve outlined cells show the available positions.
 - The request has 10 prompt positions and 6 answer positions, so it needs 16 cells in total.
 - At the comparison, the four cells beyond 12 turn red: $16-12=4$ positions do not fit.
-- The red restart card stops the old engine and starts it with context length 16. The article describes this kill-and-relaunch path; the stage does not claim an in-place resize.
-- The new graph has 16 blue cells. The client resubmits the 10 prompt and 6 generated tokens, and the restarted engine recomputes all 16 before continuing. It does not restore the old engine's generation state.
-- Context length here means the maximum prompt-plus-answer positions this started graph can hold. The 12 and 16 values are constructed, not engine defaults.
+- The red restart card stops the old engine and starts it with context length 17. The article describes this kill-and-relaunch path; the stage does not claim an in-place resize.
+- The new graph has 17 cells. The client resubmits the 10 prompt and 6 generated tokens, and the restarted engine recomputes those 16 blue cells without restoring the old engine's generation state. One cell remains free, then turns orange when the engine generates token 17.
+- Context length here means the maximum prompt-plus-answer positions this started graph can hold. The 12 and 17 values are constructed, not engine defaults.
 
 ### Formula and symbols
 
@@ -172,18 +172,20 @@ $$R=P+A,\qquad \text{fits}\iff R\le C$$
 | $P$ | Prompt positions for the request | Constructed: 10 |
 | $A$ | Answer positions for the request | Constructed: 6 |
 | $R$ | Total positions the request needs | $P+A=16$ |
-| $C$ | Context length fixed into the started graph | Constructed: 12, then 16 |
+| $C$ | Context length fixed into the started graph | Constructed: 12, then 17 |
 
 ### The numbers on the stage
 
 $$R=10+6=16>C_{old}=12,\qquad R-C_{old}=4$$
 
-$$C_{new}=16,\qquad R=C_{new}$$
+$$C_{new}=17,\qquad R=16=C_{new}-1$$
 
-The source supplies the startup constraint and restart mechanism, not these caps, a restart time, or a request-state restoration sequence. The client resubmission is constructed. A weight checkpoint stores model weights, not the interrupted request's generation state, so the restarted engine recomputes the resubmitted tokens instead of restoring them from that checkpoint.
+$$R+1=17=C_{new}$$
+
+The seventeenth cell is free after recomputation, so one more decode has a position. The source supplies the startup constraint and restart mechanism, not these caps, a restart time, or a request-state restoration sequence. The client resubmission and token 17 are constructed. A weight checkpoint stores model weights, not the interrupted request's generation state, so the restarted engine recomputes the resubmitted tokens instead of restoring them from that checkpoint.
 
 ### End
 
-This chapter's closing step ends by separating graph capacity from generation-state restoration: the client resubmits tokens and the engine recomputes them. The three tools address different costs, without a universal performance ranking.
+This chapter's closing step separates graph capacity from generation-state restoration: the client resubmits 16 tokens, the engine recomputes them, and one free position lets it generate token 17. The three tools address different costs, without a universal performance ranking.
 
 Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:111,119`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`.

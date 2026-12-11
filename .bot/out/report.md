@@ -1,3 +1,19 @@
+## 2026-12-11 12:33 PST · lane k2 · ML-153：Ch.18 Step 5 留出一格并实际生成第 17 个 token
+
+- **范围与选单**：开始 HEAD＝`a66975a6`，工作树干净。Ch.40 Steps 1–5、ML-147～152 已有已推材料；本轮按开放 P1 顺序只修 **ML-153** 的 Ch.18 Step 5 及 Step 4→5 接缝，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 ML-153 修复材料**，finding 新增／关闭 **0／0**，ML-153 保持开放，不自行关闭。
+- **机制与来源**：保留原文的启动时固定 context length 和 kill-and-relaunch 路径，继续使用构造的 10 个 prompt＋6 个已生成 token。`CONTEXT_NEXT_POSITION = CONTEXT_REQUIRED_POSITIONS + 1`，所以新图从 16 格改为 **17 格**。第 4 相先显示 16 个重算格和 1 个空格，第 5 相让第 17 格变为橙色的新生成 token；末相保留 `16 > 12 · 4 over → restart at 17`、重算、未恢复旧引擎状态和 `16 + 1 = 17 ≤ 17`。双语 deep、MDX 和生成 transcript 同步这些数值、颜色与顺序。上限、客户端重交和第 17 个 token 都是构造例，不是引擎默认值或实测。
+- **手机与中文**：手机 viewBox 高从 **760** 降为 **230**，旧图、请求、重启改成同区依次播放，末相保留紧凑因果链，没有缩小字体。中文舞台的旧 server、请求、超限、重启、位置计数和图例均改为中文；技术名词 `prompt`、`token`、`context length` 保留。双语 deep 把新 token 的颜色写为与 DOM `--gen` 一致的橙色。
+- **独立复审与整改**：`pstack-reviewer` 因配置模型不存在未运行，general fallback 完成两轮源码与 live-DOM 复审。首轮 **NO-GO：易读 11/12、非视觉 18/20**，指出 deep 把橙色写成绿色，以及中文舞台仍有英文机制指令。逐项修正并给审计补负向后，同一 reviewer 终审 **GO：易读 12/12、十项非视觉原项 20/20，0 内容洞、0 个 DOM／deep 证据显示洞、must-fix 0**。R1：「12 格的盒子装不下 16 个 token，所以引擎重启成 17 格，先重算填满 16 格，再把第 17 个 token 放进剩下的格子。」以上是作者侧材料，不是协调 verdict 或真实儿童冷读。scoped M/S/F/X＝**1/0/0/0**。
+- **最终硬门**：`npm run build` **122 页**通过。Ch.18 transcript 连续两次 SHA-256 均为 `db58992e5cbf7306e4e63b59f67645b41203ee7b01189a52e2c28a924391d7e0`，**5 步、0 flags**；Step 5 readability **0 机械问题**；deep-check **ok（5 steps）**；zh-check **all clear**；英文整章和中文 Step 5 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原，最终零 diff。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/ml153-audit/report.json` 记录 **18 stage entries／96 ordinary states＋2 reduced-motion states＋8 deep entries，`failures=[]`**。覆盖英中 × 1440／360／390／430 px × direct／previous、全部 6 相、英文桌面和中文 390 px reduced-motion，以及英中四宽 drawer。逐相核对 16 个重算格→空格 17→生成格 17、容量算式、中文机制文本、橙色 deep 对照、ARIA、文字出界／重叠、颜色变量、drawer 焦点与 KaTeX／表格容纳。最低可见 SVG **11.186770833333332 CSS px**；手机 controls 底边最大 **800.625 px**，低于 844 px。复跑：`BASE=http://localhost:4948/learning-sglang/ml-sys/ch/18-rollout-tradeoffs/ node .bot/out/ml153-audit.mjs`。
+- **图像与环境边界**：代表图 `.bot/out/ml153-audit/s5-en-1440-direct-p5.png` 与 `.bot/out/ml153-audit/s5-zh-390-direct-p5.png` 已生成；当前模型不能读取 PNG，未目检，视觉 #4／#5 和真实儿童冷读继续 **unrun**，不写成 24/24 或视觉 GO。未运行真实 rollout 引擎、模型、GPU、CI、全站回归或辅助技术。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4948** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4948`，打开 `http://localhost:4948/learning-sglang/ml-sys/ch/18-rollout-tradeoffs/?step=5`。下一单元先重读 direction，再取最老且无已推修复的合格项，自然候选 **ML-154**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-153，把 Ch.18 Step 5 的新图改为 17 格：先重算 16 格，再实际生成第 17 个 token；双语 deep、MDX 和 transcript 已同步。
+general reviewer 首轮 NO-GO 后修完颜色与中文机制文本，终审 GO：12/12、非视觉 20/20，0＋0 洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 18 entries、98 stage states＋8 deep states 零失败，含 reduced-motion。代表图未目检；ML-153 不自行关闭。
+
+---
+
 ## 2026-12-11 11:50 PST · lane k2 · ML-152：Ch.21／22 Steps 4–6 把 GEN 纳入完整记录
 
 - **范围与选单**：开始 HEAD＝`a81c97f7`，工作树干净。Ch.40 Step 5 已推送，ML-151 已有已推修复；本轮按开放 P1 顺序只修 **ML-152** 的 Ch.21／22 Steps 4–6 及相邻接缝，不改其他章、其他书或 `.bot/memory/`。本轮形成 **1 项 ML-152 修复材料**，finding 新增／关闭 **0／0**，ML-152 保持开放，不自行关闭。
