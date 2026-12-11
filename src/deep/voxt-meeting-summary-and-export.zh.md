@@ -191,7 +191,7 @@ $$
 
 ### 舞台上
 
-- **答案 · 一个 JSON 对象**：空的 `{ }` 逐层填上——先打开顶层键 `transcript_summary: {`，再填它的叶子 `title: "Thursday plan"` 和 `content: "Priya joins Thursday; budget first, then the file…"`，最后出现第二个顶层键 `todo_list: ["Speaker 1 sends the file Friday"]`。
+- **答案 · 一个合法 JSON 对象**：空的 `{ }` 逐层填上——先是 `"transcript_summary": {`，再填它的叶子 `"title": "Thursday plan"` 和 `"content": "Priya joins; budget first…"`，最后是 `"todo_list": ["send the file Friday"]` 和收尾的 `}`。最后这个对象是合法 JSON。
 - 答案有 **2 个顶层键**（`transcript_summary`、`todo_list`）和 **3 个叶子值**（`title`、`content`、一条待办）。它存到会议行上。总结用你的主要语言写。
 
 ### 公式

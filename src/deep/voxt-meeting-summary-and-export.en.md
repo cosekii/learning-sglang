@@ -192,7 +192,7 @@ The one remaining answer is a JSON object. Step 5 shows its fields.
 
 ### On the stage
 
-- **The answer · one JSON object**: the empty `{ }` fills in — first the top-level key `transcript_summary: {`, then its leaves `title: "Thursday plan"` and `content: "Priya joins Thursday; budget first, then the file…"`, then the second top-level key `todo_list: ["Speaker 1 sends the file Friday"]`.
+- **The answer · one valid JSON object**: the empty `{ }` fills in — first `"transcript_summary": {`, then its leaves `"title": "Thursday plan"` and `"content": "Priya joins; budget first…"`, then `"todo_list": ["send the file Friday"]` and the closing `}`. The final object is valid JSON.
 - The answer has **2 top-level keys** (`transcript_summary`, `todo_list`) and **3 leaf values** (`title`, `content`, the one to-do). It is stored on the meeting row. The summary is written in your main language.
 
 ### Formula

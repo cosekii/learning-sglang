@@ -71,11 +71,11 @@
     en: `The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and the five lines plus the four line breaks between them are ${recordRunes} runes, which fit one 12,000-rune window (${recordLineSum} + ${recordNewlines} line breaks = ${recordRunes}). Then a constructed long call of 100,000 runes appears as one bar and splits into 9 windows, one per 12,000-rune chunk; this constructed input cuts at the cap, while real text also cuts at sentence boundaries.`,
     zh: `画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 ${recordRunes} 字，装进一个 12,000 字的窗（${recordLineSum} + ${recordNewlines} = ${recordRunes}）。接着一场构造的长会议 100,000 字画成一根长条，再切成 9 个窗，每窗 12,000 字一块；这个构造输入按上限切，真实文字还会在句末切。`,
   }, {
-    en: 'The picture builds in order: nine window answers of 3,998 runes each appear. Three answers plus the two line breaks between them are 3 × 3,998 + 2 × 2 = 11,998, under the 12,000-rune window, so three answers go into one group; the nine answers merge into three, then into one.',
-    zh: '画面按顺序形成：九段窗答案出现，每段 3,998 字。三段答案加上它们之间的两个换行是 3 × 3,998 + 2 × 2 = 11,998，在 12,000 字的窗内，所以三段并成一组；九段答案并成三段，再并成一段。',
+    en: 'The picture builds in order: nine constructed window answers of 3,998 runes each appear, just under the 4,000-rune cap. Three answers plus the two line breaks between them are 3 × 3,998 + 2 × 2 = 11,998, under the 12,000-rune window, so three answers go into one group; the nine answers merge into three, then into one.',
+    zh: '画面按顺序形成：九段构造的窗答案出现，每段 3,998 字，略低于 4,000 字上限。三段答案加上它们之间的两个换行是 3 × 3,998 + 2 × 2 = 11,998，在 12,000 字的窗内，所以三段并成一组；九段答案并成三段，再并成一段。',
   }, {
-    en: 'The picture builds in order: one empty JSON object appears, then its top-level key transcript_summary opens and fills with title and content, then todo_list appears — two top-level keys and three leaf values — and it is stored on the meeting row. The summary is written in your main language.',
-    zh: '画面按顺序形成：一个空的 JSON 对象出现，然后顶层键 transcript_summary 打开，填上 title 和 content，再出现 todo_list——两个顶层键、三个叶子值——再存到会议行上。总结用你的主要语言写。',
+    en: 'The picture builds in order: one empty JSON object { } appears, then it fills into valid JSON — transcript_summary opens with quoted title and content, then quoted todo_list appears — two top-level keys and three leaf values, stored on the meeting row. The summary is written in your main language.',
+    zh: '画面按顺序形成：一个空的 JSON 对象 { } 出现，然后填成合法 JSON——transcript_summary 打开并带上带引号的 title 和 content，再出现带引号的 todo_list——两个顶层键、三个叶子值，存到会议行上。总结用你的主要语言写。',
   }, {
     en: 'The picture builds one window at a time: a pre-windowed fixture of six windows, one line each. The question who will send the file splits into the words who, will, send, the and file. The score appears one window at a time: window 1 is 0, then window 2 is 2, window 3 is 4, window 4 is 1, window 5 is 4, window 6 is 3. Then the top windows fill one at a time: window 3 at 4, then window 5 ties at 4 but the earlier window 3 wins, then window 6 at 3 gives the top three windows 3, 5 and 6. Their lines join in order: 35, then plus 2 and 26 gives 63, then plus 2 and 25 gives 90, so 35 + 26 + 25 + 2 + 2 = 90, under the 6,000-rune cap; each +2 is the blank line between two windows, two newline runes, and a rune is one character, with a space or a punctuation mark counting too. The request carries the question, earlier Q&A, the summary and those windows, the transcript outranks the summary, and the answer Speaker 1 on Friday is read from window 3. A last line says a whole-meeting question takes the first and last window. The fixture is pre-windowed: cutting a raw transcript into windows is not shown.',
     zh: '画面一次长一个窗：预先切好的六个窗，每窗一行。问题 who will send the file 拆成 who、will、send、the、file 这几个词。得分一个窗一个窗出现：第 1 窗 0，接着第 2 窗 2、第 3 窗 4、第 4 窗 1、第 5 窗 4、第 6 窗 3。然后靠前的窗一个接一个亮起：第 3 窗是 4，接着第 5 窗也是 4 但靠前的第 3 窗胜出，第 6 窗是 3，前三名是第 3、5、6 窗。它们的行按顺序合并：35，加 2 和 26 得 63，再加 2 和 25 得 90，即 35 + 26 + 25 + 2 + 2 = 90，在 6,000 字上限内；每个 +2 是两个窗之间的空行，也就是两个换行 rune，而一个 rune 是一个字符，空格和标点也各算一个。请求带着问题、历史问答、总结和这些窗，终稿比总结更算数，答案 Speaker 1 周五发从第 3 窗读出。最后一行说问整场的问题取第一窗加最后一窗。这是预先切好的示范，不画把原始终稿切成窗的过程。',
@@ -448,7 +448,7 @@
         {/if}
       {:else if step === 3}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('SUMMARIZE · SUMMARIZE AGAIN', '总结 · 再总结一次')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('the answers are summarized again', '把答案再总结一次')}</text>
+        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('nine constructed answers, just under 4,000', '九段构造答案，略低于 4,000 字')}</text>
         {#if !phone}
           <g data-answer-cards={phase >= 2 ? 1 : phase >= 1 ? 3 : longWindows}>
             {#if phase === 0}
@@ -470,7 +470,7 @@
             {/if}
           </g>
           {#if phase >= 1}
-            <text x={W / 2} y="210" text-anchor="middle" class="formula">{t(`9 window answers of ${answerRunes.toLocaleString()} runes`, `九个窗答案，每段 ${answerRunes.toLocaleString()} 字`)}</text>
+            <text x={W / 2} y="210" text-anchor="middle" class="formula">{t(`9 constructed answers of ${answerRunes.toLocaleString()} (cap 4,000)`, `九段构造答案，每段 ${answerRunes.toLocaleString()} 字（上限 4,000）`)}</text>
             <text x={W / 2} y="242" text-anchor="middle" class="formula">{t(`each group: 3 × ${answerRunes.toLocaleString()} + 2 × 2 = ${answerJoin.toLocaleString()} ≤ 12,000`, `每组：3 × ${answerRunes.toLocaleString()} + 2 × 2 = ${answerJoin.toLocaleString()} ≤ 12,000`)}</text>
             <text x={W / 2} y="276" text-anchor="middle" class="formula">{phase >= 2 ? t('9 → 3 → 1 answer', '9 → 3 → 1 段答案') : t('9 → 3 summaries', '9 → 3 段总结')}</text>
           {/if}
@@ -497,7 +497,7 @@
             {/if}
           </g>
           {#if phase >= 1}
-            <text x={W / 2} y="310" text-anchor="middle" class="formula">{t(`9 answers of ${answerRunes.toLocaleString()} runes`, `九个答案，每段 ${answerRunes.toLocaleString()} 字`)}</text>
+            <text x={W / 2} y="310" text-anchor="middle" class="formula">{t(`9 constructed answers of ${answerRunes.toLocaleString()} (cap 4,000)`, `九段构造答案，每段 ${answerRunes.toLocaleString()} 字（上限 4,000）`)}</text>
             <text x={W / 2} y="342" text-anchor="middle" class="formula">{t(`3 × 3,998 + 2 × 2 = ${answerJoin.toLocaleString()}`, `3 × 3,998 + 2 × 2 = ${answerJoin.toLocaleString()}`)}</text>
             <text x={W / 2} y="374" text-anchor="middle" class="formula">{phase >= 2 ? t('9 → 3 → 1', '9 → 3 → 1') : t('9 → 3 summaries', '9 → 3 段总结')}</text>
           {/if}
@@ -510,22 +510,24 @@
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('SUMMARIZE · THE ANSWER', '总结 · 交回的答案')}</text>
         <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('one JSON object stored on the meeting row', '一个 JSON 对象，存到会议行上')}</text>
         {#if !phone}
-          <g data-fields={phase >= 3 ? 3 : phase >= 2 ? 2 : phase >= 1 ? 1 : 0} data-keys={phase >= 3 ? 2 : 0}>
+          <g data-fields={phase >= 3 ? 3 : phase >= 2 ? 2 : phase >= 1 ? 1 : 0}>
             <rect x="20" y="90" width="680" height="230" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
-            <text x="40" y="116" class="label blue">{t('THE ANSWER · ONE JSON OBJECT', '答案 · 一个 JSON 对象')}</text>
+            <text x="40" y="116" class="label blue">{t('THE ANSWER · ONE VALID JSON OBJECT', '答案 · 一个合法 JSON 对象')}</text>
             {#if phase === 0}
-              <text x={W / 2} y="200" text-anchor="middle" class="detail">{'{ }'}</text>
+              <text x={W / 2} y="200" text-anchor="middle" class="mono" data-json-line>{'{ }'}</text>
             {/if}
             {#if phase >= 1}
-              <text x="40" y="150" class="mono">transcript_summary: {'{'}</text>
-              <text x="64" y="178" class="mono">title: "Thursday plan"</text>
+              <text x="40" y="142" class="mono" data-json-line>{'{'}</text>
+              <text x="52" y="164" class="mono" data-json-line>{'"transcript_summary": {'}</text>
+              <text x="72" y="186" class="mono" data-json-line>{'"title": "Thursday plan",'}</text>
             {/if}
             {#if phase >= 2}
-              <text x="64" y="206" class="mono">content: "Priya joins Thursday; budget first, then the file…"</text>
-              <text x="40" y="234" class="mono">{'}'}</text>
+              <text x="72" y="208" class="mono" data-json-line>{'"content": "Priya joins; budget first…"'}</text>
+              <text x="52" y="230" class="mono" data-json-line>{'},'}</text>
             {/if}
             {#if phase >= 3}
-              <text x="40" y="262" class="mono">todo_list: ["Speaker 1 sends the file Friday"]</text>
+              <text x="52" y="252" class="mono" data-json-line>{'"todo_list": ["send the file Friday"]'}</text>
+              <text x="40" y="274" class="mono" data-json-line>{'}'}</text>
             {/if}
           </g>
           {#if phase >= 3}
@@ -534,24 +536,24 @@
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('written in your main language', '用你的主要语言写')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: manager_summary.go, summary.go.', '出处：manager_summary.go、summary.go。')}</text>
         {:else}
-          <g data-fields={phase >= 3 ? 3 : phase >= 2 ? 2 : phase >= 1 ? 1 : 0} data-keys={phase >= 3 ? 2 : 0}>
+          <g data-fields={phase >= 3 ? 3 : phase >= 2 ? 2 : phase >= 1 ? 1 : 0}>
             <rect x="15" y="64" width="270" height="300" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
-            <text x="30" y="90" class="label blue">{t('THE ANSWER · JSON', '答案 · JSON')}</text>
+            <text x="30" y="90" class="label blue">{t('THE ANSWER · VALID JSON', '答案 · 合法 JSON')}</text>
             {#if phase === 0}
-              <text x="150" y="210" text-anchor="middle" class="detail">{'{ }'}</text>
+              <text x="150" y="210" text-anchor="middle" class="mono" data-json-line>{'{ }'}</text>
             {/if}
             {#if phase >= 1}
-              <text x="30" y="130" class="mono">transcript_summary: {'{'}</text>
-              <text x="48" y="154" class="mono">title: "Thursday plan"</text>
+              <text x="30" y="120" class="mono" data-json-line>{'{'}</text>
+              <text x="42" y="142" class="mono" data-json-line>{'"transcript_summary": {'}</text>
+              <text x="58" y="164" class="mono" data-json-line>{'"title": "Thursday plan",'}</text>
             {/if}
             {#if phase >= 2}
-              <text x="48" y="178" class="mono">content: "Priya joins</text>
-              <text x="48" y="198" class="mono">Thursday; budget first…"</text>
-              <text x="30" y="222" class="mono">{'}'}</text>
+              <text x="30" y="186" class="mono" data-json-line>"content": "Priya joins; budget first…"</text>
+              <text x="42" y="208" class="mono" data-json-line>{'},'}</text>
             {/if}
             {#if phase >= 3}
-              <text x="30" y="252" class="mono">todo_list: ["Speaker 1</text>
-              <text x="30" y="272" class="mono">sends the file Friday"]</text>
+              <text x="30" y="238" class="mono" data-json-line>"todo_list": ["send the file Friday"]</text>
+              <text x="30" y="260" class="mono" data-json-line>{'}'}</text>
             {/if}
           </g>
           {#if phase >= 3}

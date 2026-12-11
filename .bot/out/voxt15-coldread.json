@@ -16,26 +16,26 @@
     {
       "tested": 4,
       "model": "qwen3:4b-instruct-2507-q4_K_M",
-      "excerpt_chars": 3641,
+      "excerpt_chars": 3662,
       "response": "R1: Each short answer is made shorter until just one stays.  \n\nR2: NONE  \n\nR3: NONE  \n\nR4: NONE  \n\nR5: NONE  \n\nHOLES: NONE"
     },
     {
       "tested": 4,
       "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
-      "excerpt_chars": 3641,
-      "response": "R1: Each window’s answer is short, and they’re summarized again and again until only one answer is left.  \nR2: YES — the ideas are: (1) each window answer is short, and (2) the answers are summarized repeatedly until one remains.  \nR3: NONE  \nR4: YES — “9 window answers of 3,998 runes each group: 3 × 3,998 + 2 × 2 = 11,998 ≤ 12,000” feels long.  \nR5: YES — “12,000 runes” is checked against “11,998 ≤ 12,000” and “100,000 ÷ 12,000 = 8.33 → 9 windows” is compared to the number of windows. All big numbers are checked.  \nHOLES: NONE"
+      "excerpt_chars": 3662,
+      "response": "R1: The summary reads the transcript in chunks, and each chunk’s answer is made short, then those short answers are summarized again and again until only one answer is left.  \nR2: yes · window answer length · recursive summarization  \nR3: NONE  \nR4: yes · \"9 constructed answers of 3,998 (cap 4,000)\" feels long  \nR5: yes · 12,000 runes is compared to 11,998 to check if it fits  \nHOLES: NONE"
     },
     {
       "tested": 5,
       "model": "qwen3:4b-instruct-2507-q4_K_M",
-      "excerpt_chars": 4231,
+      "excerpt_chars": 4241,
       "response": "R1: The answer is just one simple thing: a title, a short message, and a list of things to do.  \n\nR2: NONE  \n\nR3: NONE  \n\nR4: NONE  \n\nR5: NONE  \n\nHOLES: NONE"
     },
     {
       "tested": 5,
       "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
-      "excerpt_chars": 4231,
-      "response": "R1: The summary ends with one JSON object that has a title, a body, and a to-do list.  \nR2: YES — the ideas are: the answer is a JSON object, it has a title, a body, and a to-do list.  \nR3: NONE  \nR4: YES — \"one JSON object stored on the meeting row\" feels long.  \nR5: NONE  \nHOLES: NONE"
+      "excerpt_chars": 4241,
+      "response": "R1: The summary gives one answer with a title, a body, and a to-do list.  \nR2: YES — the ideas are: JSON object, title, content (body), to-do list.  \nR3: NONE  \nR4: YES — \"one JSON object stored on the meeting row\" feels long.  \nR5: NONE  \nHOLES: NONE"
     }
   ]
 }
