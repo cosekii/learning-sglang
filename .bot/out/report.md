@@ -13259,4 +13259,28 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **分数卡（返工后，scoped）**：R1 2（儿童级复述：远端只让切 40 秒后录音分成 0–40 与 40–60；[100,160) 含 100–159，160 不算；存档删 4 行放 3 行）；**R2 1**（本步同时引入区间约定与切块上限）；R3 2（`half-open` 用「起点算、终点不算」、`limit` 用「远端只允许 40 秒」、padding 只留在脚注并换成「两端各多 120 毫秒」）；R4 2（caption 未变，readability 0）；R5 2（0–60 秒轴、40 秒切点、`min(60,40)=40` 与 100–159 同屏可核对）；**R6 unrun**。易读 **R1–R5 = 9/10，未达 12/12**；原十二项**非视觉十项 = 20/20**；**§2 #4／#5 unrun**。真实外部儿童冷读与人眼动效仍 unrun。
 - **finding 计数**：仍修 **1（Voxt-138）**；关闭／新增 **0／0**（交协调复审）。本轮不宣布完成，也不把 7B VLM 当视觉通过。
 - **提交**：`[d] Give Voxt Step 4 a chunk-splitting example and correct the cut arithmetic (Voxt-138)`，含组件、`numbers.ts`、双语 deep、MDX、生成 transcript、审计正负 `report.json`、VLM 原始答案与本节；推 `origin/tutorials`。
-- **下一步（本线）**：停在 Voxt-138 等复审；若只按 direction 排下一单元，才是 **Voxt-139**。不重复返工已推 Voxt-135～137。
+- **下一步（本线）**：按 owner rule 不等复审；提交本轮后继续按 lane 规则取下一单元 **Voxt-139**。Voxt-138 保持开放，不宣布完成。
+
+## lane d · 2026-12-11 01:35 · Voxt-138 返工二：拆成切块与替换两步、硬切 39 秒、手机纵向预算
+
+- **来源**：复审对 `7e6cc2f1` 六点的 NO-GO。① 远端 40 秒的例子不可复现：`splitSpan` 的普通切点要有合格停顿，硬切会回退 1 秒，画 `0–40`／`40–60` 不对；② 舞台删掉了「有声音没字 → 空集合」而 deep 还写在 `On the stage`；240 ms 普通重叠和 1 秒回退也放在「The numbers on the stage」；③ 手机纵向超预算（360／390／430 的 controls 底 1233／1309／1373），新审计没量 `docH`、SVG、caption、controls；④ R1–R5 9/10、R6 unrun，且 VLM 提示词把答案喂给读者；⑤ 负控只改 `T`，块数、宽度、`min(60,40)`、样本范围没过；抽屉只看可见、不看焦点；⑥ 报告写「停在等复审」，违反 owner rule。
+- **修复①（拆步）**：Voxt 第 13 章从 6 步拆成 **7 步**。新 **Step 4「WAV 怎样切成块」**只讲切块（计划跨度、硬切、半开样本区间）；原替换变为 **Step 5**，失败变 Step 6，回声变 Step 7。组件、双语 deep、MDX、transcript 的步号与「Step 4/5/6」互相引用同步；deep 每步一节，deep-check 为 **7 步**。
+- **修复②（可复现的 40 秒例）**：Step 4 明说这是**硬切**：40 秒之前没有 850 ms 停顿，切在上限 40 秒，回退 1 秒，下一段计划跨度是 **39–60 秒**；两段画成 `0–40` 与 `39–60`，重叠 1 秒。桌面与手机切块条的 39 秒起点按 0–60 秒轴画（桌面重叠 10 px，手机 260/60≈4.33 px），审计按轴宽验算。样本放大仍是 `[100, 160)` 含 100–159、160 不属于这一块。ARIA、deep、MDX 同步 `0–40`／`39–60`、硬切与 `min(60,40)=40`。
+- **修复③（空集合与算式标签）**：空集合规则回到 **Step 5 舞台**（桌面与手机各一行）和 Step 5 ARIA，Stage 的 `On the stage` 与图上内容重新对应。deep 的切块表改名 **Worked numbers behind the stage**，明写前三行在图上、padding 与 240 ms／1.24 秒重叠是舞台背后的算式，没有画出来；舞台脚注也写「两端各多 120 毫秒、硬切重叠 1.24 秒没有画」。
+- **修复④（手机纵向预算）**：手机 Step 4 画布从 760 压到 **315**：切块条 44–184、样本放大 194–294、脚注 305；Step 5 用 **300**，两套存档上下排，空集合行在 258。实测 hydrated 终相（zh，`?step=4/5`，direct）：
+
+  | 视口 | Step 4 SVG／caption／controls／docH | Step 5 SVG／caption／controls／docH |
+  |---|---|---|
+  | 360 | 223–581／594–716／588–792／844 | 231–581／594–716／588–792／844 |
+  | 390 | 207–581／594–716／588–792／844 | 216–581／594–716／588–792／844 |
+  | 430 | 168–581／594–716／588–792／844 | 178–581／594–716／588–792／844 |
+
+  controls 底 792 ≤ 844，`docH = 844`，无横向滚动；SVG 底在 caption 顶之上。电话版 LoopProgress 去掉「循环」标签，避免与标题或样本刻度重叠。
+- **修复⑤（审计与负控）**：`.bot/out/voxt138-audit.mjs` 改为 **10 runs × 2 scenes × 4 phases**（en／zh desktop＋zh 360／390／430 × direct／previous），逐相断言：Step 4 phase 1 一块、phase 2 两块且 39 秒起点（重叠 1 秒）、`min(60,40)` 与硬切说明、phase 3 zoom 宽 180／78 px 和 `[100,160)`；Step 5 块条、终稿行、4／3 计数、空集合行；每相查焦点框、`minFont≥10`、无重叠、无出框；手机另查 SVG／caption／controls 顺序与 `docH ≤ winH`。负控 **NEGATIVE=1 60 failures**；另加四个定向负控，各自 EXIT=1：`BREAK=chunkcount`（1→2 块）、`BREAK=overlap`（10 px 重叠）、`BREAK=mincap`（`min(60,50)`）、`BREAK=sample`（`[100,150)`／宽度 +20）。deep 抽屉改为 **16 组**（2 步 × en／zh × 1440／360／390／430），断言打开时焦点在 dialog 内、Tab 5 次不出去、Escape 后焦点回 launcher、`scrollWidth=clientWidth`、无越界、无 KaTeX error。
+- **修复⑥（不等复审）**：删掉报告里「停在 Voxt-138 等复审」的写法；本轮提交后按 lane 规则继续，Voxt-138 保持开放。
+- **硬门（dev 4323）**：`npm run build` **122 页**；`BOOK=voxt ONLY=13` transcript **7 steps** 无 flag；`BOOK=voxt ONLY=13 STEP=4/5 LANG=zh` mobile 三宽 `no layout breaks`；Step 4／5 readability **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 13` **ok（7 steps）**；zh-check `all clear`；`git diff --check` 通过。
+- **无提示冷读（两步状态，非人眼）**：`.bot/out/voxt138-coldread.mjs` 先给第 1–12 章与本章第 1–3 步的背景，再读 Step 4 的 phase 2／3 和 Step 5 的 phase 2／3，提示词不含答案。结果：Step 4 的 en-desktop 能读出 `0–40`／`39–60`、`[100,160)` 与 160 不算，但把 min 说成「最短长度」；zh-desktop 与三档手机把样本区间和时间切段混在一起，zh-390／430 还说 160 属于下一块（图上是「不属于」）。Step 5 的 en-desktop 与 zh-desktop 大致读出替换，但行数说错；三档手机把两张存档说成一样或算错 4／3。**中文手机误读仍在，R6 不能算通过**。
+- **分数卡（拆步后，文本/DOM）**：Step 4：R1 2（「把存下的录音切成 0–40 和 39–60 两段；一块从样本 100 到 159，160 不算」）；R2 2（只新增「怎样切块」一个问题）；R3 2（half-open 用「起点算、终点不算」，cap 用「远端只允许 40 秒」）；R4 2（两句话，readability 0）；R5 2（0–60 轴、40／39 秒、100–159 同屏）；**R6 unrun**。Step 5：R1 2（「删掉 4 行直播，放进 3 行终稿；没字的音轨也换成空集合」）；R2 2；R3 2；R4 2；R5 2（4 出 3 进）；**R6 unrun**。两步都是 **R1–R5 10/10、12/12 未达**；原十二项非视觉十项 20/20；§2 #4／#5 unrun。真实儿童冷读与人眼两态动画仍未 run。
+- **finding 计数**：仍修 **1（Voxt-138）**；关闭／新增 **0／0**。不宣布完成。
+- **提交**：`[d] Split Voxt's chunk cut from the replace and fix the phone budget (Voxt-138)`，含组件、双语 deep、MDX、生成 transcript、审计／定向负控／无提示冷读、报告；推 `origin/tutorials`。
+- **下一步（本线）**：按 owner rule 不等待复审，下一单元 **Voxt-139**；Voxt-138 保持开放，不把 10/10 文本分或 7B 读图当完成。

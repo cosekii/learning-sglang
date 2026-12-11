@@ -1,0 +1,47 @@
+{
+  "model": "qwen2.5vl:7b",
+  "views": [
+    "en-desktop",
+    "zh-desktop",
+    "zh-360",
+    "zh-390",
+    "zh-430"
+  ],
+  "reviews": [
+    {
+      "view": "en-desktop",
+      "answers": {
+        "step4": "The first image shows the WAV file cut into two segments: 0–40 seconds and 39–60 seconds. The \"min\" line indicates the minimum length of the span, which is 40 seconds in this case. The \"hard cut\" at 39 seconds means that the next span starts at 39 seconds, which is the end of the 0–40 second segment.\n\nThe second image adds a representation of the samples within the WAV file. The [100, 160) notation represents a range of samples, where 100 is the start and 160 is the end. This means the range includes all samples from 100 to 159, but not 160.\n\nSo, in summary:\n- The WAV is cut into two segments: 0–40 seconds and 39–60 seconds.\n- The \"min\" line indicates the minimum length of the span, which is 40 seconds.\n- The \"hard cut\" at 39 seconds means the next span starts at 39 seconds.\n- The second image adds a representation of the samples within the WAV file, showing the range [100, 160) which includes samples from 100 to 159, but not 160.",
+        "step5": "This step involves replacing the live lines with the final lines from the re-read. Here's a breakdown of what happens:\n\n1. **What does this step do to the store?**\n   - The step replaces the live lines with the final lines from the re-read. This means that the temporary lines written during the live pass are replaced by the final lines that were re-read from the WAV file.\n\n2. **What changed between them?**\n   - The content of the lines in the store changed. The temporary lines written during the live pass were replaced by the final lines from the re-read.\n\n3. **How many lines leave and enter?**\n   - The number of lines that leave the store is the number of lines in the live pass. The number of lines that enter the store is the number of lines in the final pass.\n   - In the example provided, 4 lines were replaced (3 lines from the chunks and 1 line from the live pass).\n\n4. **What happens to a track with audio but no words?**\n   - If a track has audio but no words, it re-reads to an empty set. This means that the track's live lines are also replaced with an empty set, effectively removing the live lines and leaving only the final lines.\n\nSo, in summary:\n- The step replaces the live lines with the final lines.\n- 4 lines were replaced (3 lines from the chunks and 1 line from the live pass).\n- A track with audio but no words re-reads to an empty set, removing the live lines."
+      }
+    },
+    {
+      "view": "zh-desktop",
+      "answers": {
+        "step4": "这两张图展示了如何将 WAV 文件切成块，并且说明了每块的样本数和半开区间 `[start, end)`。\n\n### 第一张图：\n1. **0–40 秒**：表示第一块 WAV 文件的样本区间，从 0 秒到 40 秒。\n2. **39–60 秒**：表示第二块 WAV 文件的样本区间，从 39 秒到 60 秒。\n3. **min(60 秒, 40 秒) = 40 秒**：表示远端允许的最大样本数为 40 秒，因此每块 WAV 文件的样本数最多为 40 秒。\n\n### 第二张图：\n1. **[100, 160)**：表示第三块 WAV 文件的样本区间，从 100 秒到 160 秒（不包括 160 秒）。\n2. **样本 100–159**：表示在 `[100, 160)` 区间内的所有样本。\n3. **160 不属于这一块**：表示 160 秒不在 `[100, 160)` 区间内，因此不属于这一块。\n\n### 总结：\n- 第一张图展示了 WAV 文件被切成两块，每块的样本数最多为 40 秒。\n- 第二张图展示了 WAV 文件被切成三块，每块的样本数最多为 40 秒，并且说明了第三块的样本区间为 `[100, 160)`，不包括 160 秒。",
+        "step5": "根据图片内容，这一步对存档做了以下操作：\n\n1. **整组换掉**：重读成功的音轨把直播行整组换成终稿行，不是往后加。\n2. **替换**：先删，再插。\n\n两张图之间的变化如下：\n\n- **之前·存档**：\n  - 00:02-00:03 · hi\n  - 00:04-00:05 · everyone\n  - 00:14-00:16 · sounds good\n  - 00:21-00:25 · the next release is Friday\n\n- **之后·存档**：\n  - 00:02-00:05 · hi everyone\n  - 00:14-00:16 · sounds good\n  - 00:21-00:25 · the next release is Friday\n\n这些块认出的 3 行。\n\n**几行离开、几行进来**：\n- 4 行出（之前存档的行数）。\n- 3 行进（之后存档的行数）。\n\n**有声音但没认出一个字的音轨会怎样**：\n- 有声音但没认出一个字的音轨会换成空集合，它的直播行也一起走。"
+      }
+    },
+    {
+      "view": "zh-360",
+      "answers": {
+        "step4": "这两张图展示了如何将 WAV 文件切成块，并且说明了每块的样本数。\n\n### 第一张图：\n1. **0–40 秒** 和 **39–60 秒**：这两部分表示将 WAV 文件分成两个部分，分别是前 40 秒和后 20 秒（60-40=20秒）。\n2. **min(60 秒, 40 秒) = 40 秒**：这里表示取两个时间长度中的最小值，即 40 秒。这意味着如果两个部分的时间长度不同，取较短的那个作为切割的基准。\n3. **硬切 → 39–60 秒**：表示在 39 秒和 60 秒之间进行硬切，即在 39 秒处将 WAV 文件分成两部分。\n\n### 第二张图：\n1. **[100, 160)**：表示每块 WAV 文件的样本数范围，从 100 到 160（不包括 160）。\n2. **样本 100–159；160 不属于这一块**：说明每块 WAV 文件的样本数范围是 100 到 159，样本 160 不属于这一块。\n\n### 总结：\n- 第一张图说明了如何将 WAV 文件分成两部分，并且在 39 秒处进行硬切。\n- 第二张图补充了每块 WAV 文件的样本数范围，从 100 到 159（不包括 160），并且说明了样本 160 不属于这一块。",
+        "step5": "根据图片内容，这两张图描述了会议录音处理的两个步骤：\n\n1. **之前·存档**：\n   - 存档的音轨内容为：`hi everyone sounds good the next release is Friday`。\n   - 这些是之前会议直播时的临时行，即会议进行时的实时录音。\n\n2. **之后·存档**：\n   - 存档的音轨内容为：`hi everyone sounds good the next release is Friday`。\n   - 这些是会议结束后，对之前存档的音轨进行重读后的结果。\n\n### 这一步对存档做了什么？\n- 这一步是对之前存档的音轨进行重读，将重读成功的音轨替换掉之前的临时行，形成最终的终稿行。\n\n### 两张之间变了什么？\n- 之前存档的音轨内容为：`hi everyone sounds good the next release is Friday`。\n- 之后存档的音轨内容为：`hi everyone sounds good the next release is Friday`。\n- 两张之间的变化是：之前存档的音轨内容被重读后的终稿行替换。\n\n### 几行离开、几行进来？\n- 之前存档的音轨内容为：`hi everyone sounds good the next release is Friday`。\n- 之后存档的音轨内容为：`hi everyone sounds good the next release is Friday`。\n- 这里没有行的离开，也没有行的进入，因为重读后的终稿行与之前的临时行内容完全一致。\n\n### 有声音但没认出一个字的音轨会怎样？\n- 如果有声音但没认出一个字的音轨，那么这些音轨会被标记为失败的音轨。失败的音轨会保留直播行，即之前的临时行，而不会被替换为重读后的终稿行。"
+      }
+    },
+    {
+      "view": "zh-390",
+      "answers": {
+        "step4": "这两张图展示了如何将 WAV 文件切成块，并且说明了每块的样本数。\n\n### 第一张图：\n1. **0–40 秒** 和 **39–60 秒**：这两行表示将 WAV 文件切成两块，分别是前 40 秒和后 20 秒（60-40=20 秒）。\n2. **min(60 秒, 40 秒) = 40 秒**：表示取两个时间段中的最小值，即 40 秒。这是因为如果两个时间段的长度不同，取较小的长度作为每块的长度，以确保每块的长度一致。\n3. **硬切 → 39–60 秒**：表示在 39 秒和 60 秒之间进行硬切，即在 39 秒处将 WAV 文件分成两块。\n\n### 第二张图：\n1. **[100, 160)**：表示每块的样本数范围，具体为 100 到 160 个样本（不包括 160）。\n2. **样本 100–159；160 不属于这一块**：表示每块包含 100 到 159 个样本，而第 160 个样本不属于这一块，而是属于下一块。\n\n### 总结：\n- 第一张图说明了如何将 WAV 文件切成两块，并且取较小的时间长度作为每块的长度。\n- 第二张图进一步说明了每块的样本数范围，并且指出第 160 个样本不属于当前块，而是属于下一块。\n\n这样，每块 WAV 文件的长度为 40 秒，每块的样本数范围为 100 到 159 个样本（不包括 160）。",
+        "step5": "根据图片内容，这一步对存档做了以下操作：\n\n1. **之前·存档**：之前存档的音轨内容为：\n   ```\n   hi\n   everyone\n   sounds good\n   the next release is Friday\n   ```\n\n2. **之后·存档**：之后存档的音轨内容为：\n   ```\n   hi everyone\n   sounds good\n   the next release is Friday\n   ```\n\n两张之间的变化是：\n- 去掉了“hi”这一行。\n\n3. **几行离开、几行进来**：\n   - 有3行离开（“hi”这一行）。\n   - 有3行进来（“hi everyone”这一行）。\n\n4. **有声音但没认出一个字的音轨会怎样**：\n   - 如果有声音但没认出一个字的音轨，那么这个音轨会被认为是失败的音轨。根据图片内容，失败的音轨会保留直播行，即保留“hi”这一行。"
+      }
+    },
+    {
+      "view": "zh-430",
+      "answers": {
+        "step4": "这两张图展示了如何将 WAV 文件切成块，并且说明了每块的样本数。\n\n### 第一张图：\n1. **0–40 秒** 和 **39–60 秒**：这两行表示将 WAV 文件分成两个部分，分别是前 40 秒和后 20 秒（60-40=20 秒）。\n2. **min(60 秒, 40 秒) = 40 秒**：表示取两个时间段中的最小值，即 40 秒。这是因为如果两个时间段的长度不同，取较小的长度作为每块的长度，以确保每块的长度一致。\n3. **硬切 → 39–60 秒**：表示在 39 秒和 60 秒之间进行硬切，即在 39 秒处将 WAV 文件分成两部分。\n\n### 第二张图：\n1. **[100, 160)**：表示每块的样本数范围，从 100 到 160（不包括 160）。这表示每块 WAV 文件包含 100 到 160 个样本。\n2. **样本 100–159；160 不属于这一块**：表示每块 WAV 文件包含从 100 到 159 个样本，而 160 个样本不属于这一块，而是属于下一块。\n\n### 总结：\n- 第一张图说明了如何将 WAV 文件分成两部分，并且在 39 秒处进行硬切。\n- 第二张图进一步说明了每块 WAV 文件的样本数范围，从 100 到 160（不包括 160），并且解释了为什么 160 个样本不属于这一块。\n\n这样，每块 WAV 文件的长度为 60 秒，样本数为 100 到 160（不包括 160），并且在 39 秒处进行硬切。",
+        "step5": "根据图片内容，这两张图展示了会议存档和会后终稿之间的转换过程。以下是详细的解释：\n\n1. **第一步**（图1）：\n   - 存档内容：之前有“hi”、“everyone”、“sounds good”、“the next release is Friday”等行。\n   - 这些行在存档时被记录下来。\n\n2. **第二步**（图2）：\n   - 存档内容：之后有“hi everyone”、“sounds good”、“the next release is Friday”等行。\n   - 这些行在会后终稿时被记录下来。\n\n### 变化：\n- **变化**：之前存档的“hi”、“everyone”、“sounds good”等行被删除，只保留了“the next release is Friday”这一行。\n- **变化**：会后终稿中新增了“hi everyone”、“sounds good”这两行。\n\n### 4出3进：\n- **4出**：之前存档的4行被删除。\n- **3进**：会后终稿中新增了3行。\n\n### 有声音但没认出一个字的音轨：\n- 如果有声音但没认出一个字的音轨，那么这个音轨会被认为是失败的音轨。根据图片中的描述，失败的音轨会保留直播行，但不会被重读。因此，这些音轨会被认为是空集合，直播行也会一起走。"
+      }
+    }
+  ]
+}

@@ -34,6 +34,9 @@
     caption: 'When the meeting ends, the final pass re-reads the tracks one at a time. A failed track keeps its error and the pass runs the next.',
     captionZh: '会议结束后，会后那一遍把音轨一条条重读。一条失败就记下错误，这一遍照样跑下一条。',
   }, {
+    caption: 'The re-read cuts the WAV into sample ranges. Each planned cut is at most 60 s, or the remote limit.',
+    captionZh: '重读把 WAV 切成一段段样本区间。每次计划切最多 60 秒，远端上限更小时按更小的。',
+  }, {
     caption: 'A track that re-reads well swaps its live lines for final ones, never appends.',
     captionZh: '重读成功的音轨把直播行整组换成终稿行，不是往后加。',
   }, {
@@ -53,8 +56,11 @@
     en: 'The picture is a constructed case where the mic track\'s re-read fails first. In order: the meeting has ended; mic.wav and system.wav stand side by side, each showing its store: live lines. mic.wav reads its three chunks, chunk 2 fails in red, chunk 3 never runs, and its error is kept. The pass continues to system.wav: its chunks appear and it is collected as done, while both stores still show live lines. Then write-back swaps only system\'s store to final; mic keeps its live lines. Last, four lines say: mic failed first and its error is kept; the live lines are only a first draft the final pass replaces by re-reading the saved WAV; done means finished tracks and write-back swaps their lines after all reads; i is the track order (mic 0, system 1) and p is this track\'s read progress. Then the substitution: system starts at (1 + 0) ÷ 2 = 0.5 even though mic failed.',
     zh: '这是一张构造例：麦克风先重读失败。画面按顺序形成：会议已经结束，mic.wav 和 system.wav 并排，各自写着「存档：直播行」。mic.wav 读出三块，第 2 块变红失败，第 3 块不再跑，错误被记下。这一遍继续跑 system.wav：它的块出现、被收进 done，此时两边存档都还是直播行。随后写回只把系统存档换成终稿；麦克风保留直播行。最后四行说明：麦克风先失败、错误记下；直播行只是第一稿，会后那一遍再读存下来的 WAV 换掉它；done 是认完的音轨，写回是全部读完后换掉它们的行；i 是音轨顺序（麦克风 0、系统 1），p 是这条的读取进度。最后代入：系统从 (1 + 0) ÷ 2 = 0.5 开始，即使麦克风失败。',
   }, {
-    en: 'The picture builds in order: the store holds four live lines from the live pass. The re-read cuts the saved WAV into chunks: first one planned cut of at most 60 seconds, then the remote server allows only 40 seconds, so min(60, 40) = 40 and the span splits at 40 seconds. A zoom shows one chunk as the half-open sample range [100, 160): it covers 100 through 159, and 160 is not in this chunk. The chunks are transcribed into three final lines, and the store replaces its four live lines with them. A footnote says padding and the hard-cut overlap are not drawn.',
-    zh: '画面按顺序形成：存档里是直播那一遍留下的四行。重读把存下的 WAV 切成块：先是一个计划跨度最多 60 秒的切块；接着远端服务器只允许 40 秒，所以 min(60, 40) = 40，跨度在 40 秒处切开。放大图把一块画成半开区间 [100, 160)：包含 100 到 159，160 不属于这一块。这些块被认成三行终稿，存档用它们换掉四行直播。脚注说明 padding 和硬切重叠没有画出来。',
+    en: 'The picture shows the saved WAV as a 60-second bar. First one chunk covers the whole span. Then the remote server allows only 40 seconds: with no 850 ms pause before 40 s, the cut is hard at 40 s, and the next planned span starts 1 s earlier at 39 s, so the spans read 0–40 s and 39–60 s. A zoom shows one chunk as the half-open sample range [100, 160): it covers samples 100 through 159, and 160 is not in this chunk. A footnote says padding and the overlap are not drawn.',
+    zh: '画面把存下的 WAV 画成 60 秒的长条。先是一块覆盖整段。接着远端服务器只允许 40 秒：40 秒之前没有 850 毫秒的停顿，所以在 40 秒处硬切，下一段计划跨度提前 1 秒从 39 秒开始，两段写成 0–40 秒和 39–60 秒。放大图把一块画成半开样本区间 [100, 160)：包含样本 100 到 159，160 不属于这一块。脚注说明 padding 和重叠没有画出来。',
+  }, {
+    en: 'The store holds four live lines. The chunks from Step 4 are transcribed into three final lines; the replace deletes the four live lines and inserts the three, so the count reads four out and three in. A track with audio but no words re-reads to an empty set, so its live lines go too.',
+    zh: '存档里是四行直播。第 4 步切出的块被认成三行终稿；替换删掉四行直播、插入三行终稿，计数是 4 行出、3 行进。有声音但没认出一个字的音轨会换成空集合，它的直播行也一起走。',
   }, {
     en: 'This is a second constructed case, separate from Step 3\'s mic failure: the mic track has already succeeded and its store holds final lines. The system track\'s re-read starts, chunk 1 succeeds, chunk 2 fails in red, chunk 3 never runs. The system track\'s live lines stay in the store, the meeting pill turns to interrupted, and two lines appear: the recording is kept seven days for a retry, and a meeting that kept no recording cannot be reprocessed.',
     zh: '这是第二个构造例，和 Step 3 的麦克风失败是两回事：麦克风音轨已经认完，存档里是它的终稿行。系统音轨开始重读，第 1 块成功，第 2 块变红失败，第 3 块不再运行。系统音轨的直播行留在存档里，会议标记变成中断，并出现两行：录音留 7 天等重跑；没有留下录音的会议不能再跑，终稿保持原样。',
@@ -77,10 +83,10 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [690, 350, 350, 760, 760, 800] : [510, 460, 450, 600, 500, 560])[step]);
-  const LP_PHONE = [646, 292, 196, 716, 676, 660];
+  const H = $derived((phone ? [690, 350, 350, 315, 300, 760, 800] : [510, 460, 450, 440, 450, 500, 560])[step]);
+  const LP_PHONE = [646, 292, 196, 6, 6, 716, 660];
 
-  const PHASE_COUNTS = [4, 7, 7, 6, 5, 5];
+  const PHASE_COUNTS = [4, 7, 7, 4, 4, 5, 5];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -105,14 +111,16 @@
     [{ x: 15, y: 64, w: 270, h: 96 }, { x: 15, y: 180, w: 270, h: 120 }, { x: 15, y: 316, w: 270, h: 120 }, { x: 15, y: 460, w: 270, h: 110 }],
     [{ x: 75, y: 40, w: 150, h: 38 }, { x: 15, y: 72, w: 270, h: 58 }, { x: 15, y: 72, w: 270, h: 58 }, { x: 15, y: 72, w: 270, h: 58 }, { x: 80, y: 130, w: 140, h: 28 }, { x: 15, y: 150, w: 270, h: 68 }, { x: 30, y: 224, w: 240, h: 56 }],
     [{ x: 15, y: 26, w: 270, h: 20 }, { x: 10, y: 48, w: 280, h: 64 }, { x: 10, y: 88, w: 280, h: 20 }, { x: 10, y: 120, w: 280, h: 64 }, { x: 10, y: 160, w: 280, h: 20 }, { x: 10, y: 184, w: 280, h: 20 }, { x: 10, y: 202, w: 280, h: 116 }],
-    [{ x: 15, y: 58, w: 270, h: 130 }, { x: 15, y: 372, w: 270, h: 150 }, { x: 15, y: 372, w: 270, h: 150 }, { x: 15, y: 540, w: 270, h: 160 }, { x: 15, y: 204, w: 270, h: 130 }, { x: 15, y: 58, w: 270, h: 300 }],
+    [{ x: 8, y: 44, w: 284, h: 140 }, { x: 8, y: 44, w: 284, h: 140 }, { x: 8, y: 44, w: 284, h: 140 }, { x: 8, y: 194, w: 284, h: 100 }],
+    [{ x: 8, y: 40, w: 284, h: 84 }, { x: 8, y: 40, w: 284, h: 84 }, { x: 8, y: 138, w: 284, h: 84 }, { x: 8, y: 232, w: 284, h: 40 }],
     [{ x: 15, y: 64, w: 270, h: 120 }, { x: 15, y: 200, w: 270, h: 130 }, { x: 15, y: 200, w: 270, h: 130 }, { x: 15, y: 346, w: 270, h: 150 }, { x: 15, y: 520, w: 270, h: 130 }],
     [{ x: 15, y: 64, w: 270, h: 190 }, { x: 15, y: 270, w: 270, h: 60 }, { x: 15, y: 120, w: 270, h: 130 }, { x: 15, y: 356, w: 270, h: 120 }, { x: 15, y: 560, w: 270, h: 110 }],
   ] : [
     [{ x: 160, y: 70, w: 400, h: 42 }, { x: 20, y: 200, w: 680, h: 100 }, { x: 20, y: 320, w: 680, h: 100 }, { x: 20, y: 446, w: 680, h: 40 }],
     [{ x: 90, y: 76, w: 540, h: 40 }, { x: 60, y: 136, w: 600, h: 74 }, { x: 60, y: 136, w: 600, h: 74 }, { x: 60, y: 136, w: 600, h: 74 }, { x: 60, y: 232, w: 600, h: 36 }, { x: 60, y: 288, w: 600, h: 70 }, { x: 60, y: 366, w: 600, h: 52 }],
     [{ x: 230, y: 72, w: 260, h: 36 }, { x: 20, y: 130, w: 335, h: 150 }, { x: 20, y: 240, w: 335, h: 40 }, { x: 365, y: 130, w: 335, h: 150 }, { x: 365, y: 240, w: 335, h: 40 }, { x: 365, y: 290, w: 335, h: 34 }, { x: 20, y: 322, w: 680, h: 100 }],
-    [{ x: 20, y: 80, w: 300, h: 150 }, { x: 20, y: 272, w: 680, h: 130 }, { x: 20, y: 272, w: 680, h: 130 }, { x: 20, y: 412, w: 680, h: 140 }, { x: 400, y: 80, w: 300, h: 150 }, { x: 20, y: 80, w: 680, h: 180 }],
+    [{ x: 20, y: 72, w: 680, h: 180 }, { x: 20, y: 72, w: 680, h: 180 }, { x: 20, y: 72, w: 680, h: 180 }, { x: 20, y: 276, w: 680, h: 140 }],
+    [{ x: 20, y: 80, w: 300, h: 150 }, { x: 20, y: 272, w: 680, h: 70 }, { x: 400, y: 80, w: 300, h: 150 }, { x: 20, y: 368, w: 680, h: 50 }],
     [{ x: 365, y: 90, w: 335, h: 130 }, { x: 20, y: 90, w: 335, h: 130 }, { x: 20, y: 90, w: 335, h: 130 }, { x: 20, y: 250, w: 680, h: 120 }, { x: 20, y: 400, w: 680, h: 70 }],
     [{ x: 20, y: 80, w: 680, h: 200 }, { x: 60, y: 300, w: 600, h: 40 }, { x: 20, y: 170, w: 680, h: 120 }, { x: 20, y: 360, w: 680, h: 100 }, { x: 20, y: 486, w: 680, h: 50 }],
   ])[s];
@@ -376,129 +384,142 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: finalize.go.', '出处：finalize.go。')}</text>
         {/if}
       {:else if step === 3}
-        <text x={W / 2} y={phone ? 22 : 27} text-anchor="middle" class="title">{t('REPLACE · NOT APPEND', '整组换掉 · 不是往后加')}</text>
-        <text x={W / 2} y={phone ? 40 : 50} text-anchor="middle" class="subtitle">{phone ? t('cut into chunks → swap the store', '切成块 → 换掉存档') : t('the re-read cuts the WAV into chunks, then swaps the store', '重读把 WAV 切成块，再换掉存档')}</text>
+        <text x={W / 2} y={phone ? 18 : 27} text-anchor="middle" class="title">{t('HOW THE WAV IS CUT', 'WAV 怎样切成块')}</text>
+        <text x={W / 2} y={phone ? 32 : 50} text-anchor="middle" class="subtitle">{t('planning spans, before padding', '先计划跨度，padding 在后面')}</text>
         {#if !phone}
-          <rect data-role="before" x="20" y="80" width="300" height="150" rx="10" fill="var(--bg)" stroke={phase >= 4 ? 'var(--muted)' : 'var(--accent)'} stroke-dasharray={phase >= 4 ? '6 4' : 'none'} />
+          <rect x="20" y="72" width="680" height="180" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="40" y="96" class="label">{t('THE WAV · 0–60 s', '这段 WAV · 0–60 秒')}</text>
+          <line x1="60" y1="220" x2="660" y2="220" stroke="var(--line)" stroke-width="3" />
+          <text x="60" y="236" class="tag">{t('0 s', '0 秒')}</text>
+          <text x="660" y="236" text-anchor="end" class="tag">{t('60 s', '60 秒')}</text>
+          {#if phase >= 1}
+            {#if phase < 2}
+              <rect data-role="plan-chunk" x="60" y="140" width="600" height="52" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text data-role="plan-cap" x="360" y="172" text-anchor="middle" class="detail">{t(`one chunk · ≤ ${VOXT_CHUNK_MAX_S} s`, `一块 · ≤ ${VOXT_CHUNK_MAX_S} 秒`)}</text>
+            {:else}
+              <rect data-role="plan-chunk" x="60" y="140" width="400" height="52" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x="260" y="172" text-anchor="middle" class="detail">{t(`0–${remoteChunkCapS} s`, `0–${remoteChunkCapS} 秒`)}</text>
+              <rect data-role="plan-chunk" x="450" y="140" width="210" height="52" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x="555" y="172" text-anchor="middle" class="detail">{t(`${remoteChunkCapS - 1}–${VOXT_CHUNK_MAX_S} s`, `${remoteChunkCapS - 1}–${VOXT_CHUNK_MAX_S} 秒`)}</text>
+              <text x={W / 2} y="258" text-anchor="middle" class="detail" data-role="cap-note">{t(`remote ${remoteChunkCapS} s → min(${VOXT_CHUNK_MAX_S} s, ${remoteChunkCapS} s) = ${remoteChunkCapS} s; hard cut → next span starts at ${remoteChunkCapS - 1} s`, `远端只允许 ${remoteChunkCapS} 秒 → min(${VOXT_CHUNK_MAX_S} 秒, ${remoteChunkCapS} 秒) = ${remoteChunkCapS} 秒；硬切 → 下一段从 ${remoteChunkCapS - 1} 秒开始`)}</text>
+            {/if}
+            {#if phase < 2}
+              <text x={W / 2} y="258" text-anchor="middle" class="detail" data-role="cap-note">{t(`${VOXT_CHUNK_MAX_S} s is the default limit; the remote server can allow less`, `${VOXT_CHUNK_MAX_S} 秒是默认上限；远端服务器可以只允许更短`)}</text>
+            {/if}
+          {/if}
+
+          <rect x="20" y="276" width="680" height="140" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="40" y="300" class="label">{t('ONE CHUNK IN SAMPLES · half-open [start, end)', '一块的样本数 · 半开区间 [start, end)')}</text>
+          {#if phase >= 3}
+            <line x1="60" y1="370" x2="660" y2="370" stroke="var(--line)" stroke-width="3" />
+            {#each [0, 100, 160, 200] as v}
+              <line x1={60 + v * 3} y1="364" x2={60 + v * 3} y2="376" stroke="var(--muted)" stroke-width="2" />
+              <text x={60 + v * 3} y="388" text-anchor="middle" class="tag">{v}</text>
+            {/each}
+            <rect data-role="zoom-chunk" x="360" y="332" width="180" height="26" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="450" y="350" text-anchor="middle" class="detail">[{chunkStartSample}, {chunkEndSample})</text>
+            <text data-role="half-open" x={W / 2} y="408" text-anchor="middle" class="detail">{t(`samples ${chunkStartSample}–${chunkEndSample - 1}; ${chunkEndSample} is not in this chunk`, `样本 ${chunkStartSample}–${chunkEndSample - 1}；${chunkEndSample} 不属于这一块`)}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Extra 120 ms each end and the 1.24 s hard-cut overlap are not drawn; the deep dive has the arithmetic.', '两端各多 120 毫秒、硬切重叠 1.24 秒没有画出来，算式在深入讲解里。')}</text>
+        {:else}
+          <rect x="8" y="44" width="284" height="140" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="20" y="60" class="label">{t('THE WAV · 0–60 s', '这段 WAV · 0–60 秒')}</text>
+          <line x1="20" y1="136" x2="280" y2="136" stroke="var(--line)" stroke-width="3" />
+          <text x="20" y="150" class="tag">{t('0 s', '0 秒')}</text>
+          <text x="280" y="150" text-anchor="end" class="tag">{t('60 s', '60 秒')}</text>
+          {#if phase >= 1}
+            {#if phase < 2}
+              <rect data-role="plan-chunk" x="20" y="82" width="260" height="28" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text data-role="plan-cap" x="150" y="101" text-anchor="middle" class="detail">{t(`one chunk · ≤ ${VOXT_CHUNK_MAX_S} s`, `一块 · ≤ ${VOXT_CHUNK_MAX_S} 秒`)}</text>
+              <text x={W / 2} y="168" text-anchor="middle" class="detail" data-role="cap-note">{t(`${VOXT_CHUNK_MAX_S} s default; remote can allow less`, `${VOXT_CHUNK_MAX_S} 秒默认；远端可以更短`)}</text>
+            {:else}
+              <rect data-role="plan-chunk" x="20" y="82" width="173" height="28" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x="106" y="101" text-anchor="middle" class="detail">{t(`0–${remoteChunkCapS} s`, `0–${remoteChunkCapS} 秒`)}</text>
+              <rect data-role="plan-chunk" x="189" y="82" width="91" height="28" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x="234" y="101" text-anchor="middle" class="detail">{t(`${remoteChunkCapS - 1}–${VOXT_CHUNK_MAX_S} s`, `${remoteChunkCapS - 1}–${VOXT_CHUNK_MAX_S} 秒`)}</text>
+              <text x={W / 2} y="162" text-anchor="middle" class="detail" data-role="cap-note">{t(`remote: min(${VOXT_CHUNK_MAX_S} s, ${remoteChunkCapS} s) = ${remoteChunkCapS} s`, `远端：min(${VOXT_CHUNK_MAX_S} 秒, ${remoteChunkCapS} 秒) = ${remoteChunkCapS} 秒`)}</text>
+              <text x={W / 2} y="178" text-anchor="middle" class="detail">{t(`hard cut → ${remoteChunkCapS - 1}–${VOXT_CHUNK_MAX_S} s`, `硬切 → ${remoteChunkCapS - 1}–${VOXT_CHUNK_MAX_S} 秒`)}</text>
+            {/if}
+          {/if}
+
+          <rect x="8" y="194" width="284" height="100" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="20" y="210" class="label">{t('ONE CHUNK IN SAMPLES', '一块的样本数')}</text>
+          {#if phase >= 3}
+            <line x1="20" y1="260" x2="280" y2="260" stroke="var(--line)" stroke-width="3" />
+            {#each [0, 100, 160, 200] as v}
+              <line x1={20 + v * 1.3} y1="254" x2={20 + v * 1.3} y2="266" stroke="var(--muted)" stroke-width="2" />
+              <text x={20 + v * 1.3} y="276" text-anchor="middle" class="tag">{v}</text>
+            {/each}
+            <rect data-role="zoom-chunk" x="150" y="228" width="78" height="20" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="189" y="242" text-anchor="middle" class="detail">[{chunkStartSample}, {chunkEndSample})</text>
+            <text data-role="half-open" x={W / 2} y="290" text-anchor="middle" class="detail">{t(`samples ${chunkStartSample}–${chunkEndSample - 1}; ${chunkEndSample} not in this chunk`, `样本 ${chunkStartSample}–${chunkEndSample - 1}；${chunkEndSample} 不属于这一块`)}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('120 ms ends + 1.24 s overlap: see the deep dive.', '两端各多 120 毫秒、硬切重叠 1.24 秒，见深入讲解。')}</text>
+        {/if}
+      {:else if step === 4}
+        <text x={W / 2} y={phone ? 18 : 27} text-anchor="middle" class="title">{t('REPLACE · NOT APPEND', '整组换掉 · 不是往后加')}</text>
+        <text x={W / 2} y={phone ? 32 : 50} text-anchor="middle" class="subtitle">{phone ? t('the chunks become final lines; the store swaps', '块认成终稿行，再换掉存档') : t("the re-read's chunks become final lines; the store swaps", '重读的块认成终稿行，再换掉存档')}</text>
+        {#if !phone}
+          <rect data-role="before" x="20" y="80" width="300" height="150" rx="10" fill="var(--bg)" stroke={phase >= 2 ? 'var(--muted)' : 'var(--accent)'} stroke-dasharray={phase >= 2 ? '6 4' : 'none'} />
           <text x="40" y="104" class="label">{t('BEFORE · the store', '之前 · 存档')}</text>
           {#each liveLines as line, i}
-            <text x="40" y={136 + i * 26} class="mono" opacity={phase >= 4 ? 0.45 : 1}>{line.span} · {line.text}</text>
+            <text x="40" y={136 + i * 26} class="mono" opacity={phase >= 2 ? 0.45 : 1}>{line.span} · {line.text}</text>
           {/each}
-          <rect data-role="after" x="400" y="80" width="300" height="150" rx="10" fill="var(--bg)" stroke={phase >= 4 ? 'var(--fg)' : 'var(--muted)'} stroke-dasharray={phase >= 4 ? 'none' : '6 4'} />
+          <rect data-role="after" x="400" y="80" width="300" height="150" rx="10" fill="var(--bg)" stroke={phase >= 2 ? 'var(--fg)' : 'var(--muted)'} stroke-dasharray={phase >= 2 ? 'none' : '6 4'} />
           <text x="420" y="104" class="label">{t('AFTER · the store', '之后 · 存档')}</text>
-          {#if phase >= 4}
+          {#if phase >= 2}
             {#each finalLines as line, i}
               <text x="420" y={136 + i * 26} class="mono">{line.span} · {line.text}</text>
             {/each}
             <text x="420" y="214" class="detail">{t(`${VOXT_FINAL_LINE_COUNT} lines from the chunks`, `这些块认出的 ${VOXT_FINAL_LINE_COUNT} 行`)}</text>
-            <line data-role="feed" x1="550" y1="272" x2="550" y2="234" stroke="var(--muted)" stroke-width="2" marker-end="url(#lf-arrow)" />
-            <text x="560" y="260" class="tag">{t('chunks → final lines', '块 → 终稿行')}</text>
             <text x={W / 2} y="74" text-anchor="middle" class="label">{t('REPLACE · delete, then insert', '替换 · 先删，再插')}</text>
             <line x1="322" y1="155" x2="398" y2="155" stroke="var(--muted)" stroke-width="2" marker-end="url(#lf-arrow)" />
           {:else}
             <text x="420" y="160" class="detail">{t('waiting for the chunks', '等这些块认出来')}</text>
           {/if}
-          {#if phase >= 5}
-            <text data-role="count" x={W / 2} y="252" text-anchor="middle" class="cut">{VOXT_LIVE_LINE_COUNT} {t('lines out', '行出')} · {VOXT_FINAL_LINE_COUNT} {t('lines in', '行进')}</text>
-          {/if}
 
-          <rect x="20" y="272" width="680" height="130" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="40" y="296" class="label">{t('THE WAV · cut into chunks (plan first; padding later)', '这段 WAV · 切成块（先计划，后补 padding）')}</text>
+          <rect x="20" y="272" width="680" height="70" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="40" y="294" class="label">{t('THE CHUNKS · from Step 4', '这些块 · 来自第 4 步')}</text>
           {#if phase >= 1}
-            {#if phase < 2}
-              <rect data-role="plan-chunk" x="60" y="314" width="600" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text data-role="plan-cap" x="360" y="334" text-anchor="middle" class="detail">{t(`one chunk · ≤ ${VOXT_CHUNK_MAX_S} s`, `一块 · ≤ ${VOXT_CHUNK_MAX_S} 秒`)}</text>
-            {:else}
-              <rect data-role="plan-chunk" x="60" y="314" width="400" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text x="260" y="334" text-anchor="middle" class="detail">{t(`0–${remoteChunkCapS} s`, `0–${remoteChunkCapS} 秒`)}</text>
-              <rect data-role="plan-chunk" x="460" y="314" width="200" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text x="560" y="334" text-anchor="middle" class="detail">{t(`${remoteChunkCapS}–${VOXT_CHUNK_MAX_S} s`, `${remoteChunkCapS}–${VOXT_CHUNK_MAX_S} 秒`)}</text>
-            {/if}
-            <line x1="60" y1="362" x2="660" y2="362" stroke="var(--line)" stroke-width="3" />
-            <text x="60" y="378" class="tag">{t('0 s', '0 秒')}</text>
-            <text x="660" y="378" text-anchor="end" class="tag">{t(`${VOXT_CHUNK_MAX_S} s`, `${VOXT_CHUNK_MAX_S} 秒`)}</text>
-            {#if phase < 2}
-              <text data-role="cap-note" x={W / 2} y="394" text-anchor="middle" class="detail">{t(`${VOXT_CHUNK_MAX_S} s is the default limit; the remote server can allow less`, `${VOXT_CHUNK_MAX_S} 秒是默认上限；远端服务器可以只允许更短`)}</text>
-            {:else}
-              <text data-role="cap-note" x={W / 2} y="394" text-anchor="middle" class="detail">{t(`remote allows ${remoteChunkCapS} s → min(${VOXT_CHUNK_MAX_S} s, ${remoteChunkCapS} s) = ${remoteChunkCapS} s`, `远端只允许 ${remoteChunkCapS} 秒 → min(${VOXT_CHUNK_MAX_S} 秒, ${remoteChunkCapS} 秒) = ${remoteChunkCapS} 秒`)}</text>
-            {/if}
+            <rect x="40" y="306" width="80" height="22" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="130" y="306" width="80" height="22" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="220" y="306" width="80" height="22" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="60" y="321" text-anchor="middle" class="tag">1</text>
+            <text x="150" y="321" text-anchor="middle" class="tag">2</text>
+            <text x="240" y="321" text-anchor="middle" class="tag">3</text>
+            <line data-role="feed" x1="310" y1="317" x2="470" y2="236" stroke="var(--muted)" stroke-width="2" marker-end="url(#lf-arrow)" />
           {/if}
-
-          <rect x="20" y="412" width="680" height="140" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="40" y="438" class="label">{t('ONE CHUNK IN SAMPLES · half-open [start, end)', '一块的样本数 · 半开区间 [start, end)')}</text>
           {#if phase >= 3}
-            <line x1="60" y1="508" x2="660" y2="508" stroke="var(--line)" stroke-width="3" />
-            {#each [0, 100, 160, 200] as v}
-              <line x1={60 + v * 3} y1="502" x2={60 + v * 3} y2="514" stroke="var(--muted)" stroke-width="2" />
-              <text x={60 + v * 3} y="526" text-anchor="middle" class="tag">{v}</text>
-            {/each}
-            <rect data-role="zoom-chunk" x="360" y="470" width="180" height="28" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="450" y="489" text-anchor="middle" class="detail">[{chunkStartSample}, {chunkEndSample})</text>
-            <text data-role="half-open" x={W / 2} y="546" text-anchor="middle" class="detail">{t(`samples ${chunkStartSample}–${chunkEndSample - 1}; ${chunkEndSample} is not in this chunk`, `样本 ${chunkStartSample}–${chunkEndSample - 1}；${chunkEndSample} 不属于这一块`)}</text>
+            <text data-role="count" x={W / 2} y="380" text-anchor="middle" class="cut">{VOXT_LIVE_LINE_COUNT} {t('lines out', '行出')} · {VOXT_FINAL_LINE_COUNT} {t('lines in', '行进')}</text>
+            <text data-role="empty" x={W / 2} y="404" text-anchor="middle" class="detail">{t('a track with audio but no words re-reads to an empty set; its live lines go too', '有声音但没认出一个字的音轨会换成空集合，它的直播行也一起走')}</text>
           {/if}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Extra 120 ms on each end and the 1.24 s hard-cut overlap are not drawn; the deep dive has the arithmetic.', '两端各多 120 毫秒的余量和硬切的 1.24 秒重叠没有画出来，算式在深入讲解里。')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: ReplaceSegments; empty set: finalize.go:167-168.', '出处：ReplaceSegments；空集合：finalize.go:167-168。')}</text>
         {:else}
-          <rect data-role="before" x="15" y="58" width="270" height="130" rx="10" fill="var(--bg)" stroke={phase >= 4 ? 'var(--muted)' : 'var(--accent)'} stroke-dasharray={phase >= 4 ? '6 4' : 'none'} />
-          <text x="30" y="80" class="label">{t('BEFORE · the store', '之前 · 存档')}</text>
+          <rect data-role="before" x="8" y="40" width="284" height="84" rx="10" fill="var(--bg)" stroke={phase >= 2 ? 'var(--muted)' : 'var(--accent)'} stroke-dasharray={phase >= 2 ? '6 4' : 'none'} />
+          <text x="20" y="56" class="label">{t('BEFORE · the store', '之前 · 存档')}</text>
           {#each liveLines as line, i}
-            <text x="30" y={106 + i * 22} class="mono" opacity={phase >= 4 ? 0.45 : 1}>{line.text}</text>
+            <text x="20" y={72 + i * 14} class="mono" opacity={phase >= 2 ? 0.45 : 1}>{line.text}</text>
           {/each}
-          {#if phase >= 4}
-            <text x={W / 2} y="199" text-anchor="middle" class="label">{t('↓ REPLACE · delete, then insert', '↓ 替换 · 先删，再插')}</text>
+          {#if phase >= 2}
+            <text x={W / 2} y="133" text-anchor="middle" class="label">{t('↓ REPLACE · delete, then insert', '↓ 替换 · 先删，再插')}</text>
           {/if}
-          <rect data-role="after" x="15" y="204" width="270" height="130" rx="10" fill="var(--bg)" stroke={phase >= 4 ? 'var(--fg)' : 'var(--muted)'} stroke-dasharray={phase >= 4 ? 'none' : '6 4'} />
-          <text x="30" y="226" class="label">{t('AFTER · the store', '之后 · 存档')}</text>
-          {#if phase >= 4}
+          <rect data-role="after" x="8" y="138" width="284" height="84" rx="10" fill="var(--bg)" stroke={phase >= 2 ? 'var(--fg)' : 'var(--muted)'} stroke-dasharray={phase >= 2 ? 'none' : '6 4'} />
+          <text x="20" y="154" class="label">{t('AFTER · the store', '之后 · 存档')}</text>
+          {#if phase >= 2}
             {#each finalLines as line, i}
-              <text x="30" y={252 + i * 22} class="mono">{line.text}</text>
+              <text x="20" y={170 + i * 14} class="mono">{line.text}</text>
             {/each}
-            <text x="30" y="322" class="detail">{t(`${VOXT_FINAL_LINE_COUNT} lines from the chunks`, `这些块认出的 ${VOXT_FINAL_LINE_COUNT} 行`)}</text>
+            <text x="20" y="214" class="detail">{t(`${VOXT_FINAL_LINE_COUNT} lines from the chunks`, `这些块认出的 ${VOXT_FINAL_LINE_COUNT} 行`)}</text>
           {:else}
-            <text x="30" y="274" class="detail">{t('waiting for the chunks', '等这些块认出来')}</text>
+            <text x="20" y="170" class="detail">{t('waiting for the chunks', '等这些块认出来')}</text>
           {/if}
-          {#if phase >= 5}
-            <text data-role="count" x={W / 2} y="352" text-anchor="middle" class="cut">{VOXT_LIVE_LINE_COUNT} {t('out', '出')} · {VOXT_FINAL_LINE_COUNT} {t('in', '进')}</text>
-          {/if}
-
-          <rect x="15" y="372" width="270" height="150" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="30" y="396" class="label">{t('THE WAV · cut into chunks', '这段 WAV · 切成块')}</text>
-          {#if phase >= 1}
-            {#if phase < 2}
-              <rect data-role="plan-chunk" x="30" y="412" width="240" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text data-role="plan-cap" x="150" y="429" text-anchor="middle" class="detail">{t(`≤ ${VOXT_CHUNK_MAX_S} s plan`, `计划跨度 ≤ ${VOXT_CHUNK_MAX_S} 秒`)}</text>
-            {:else}
-              <rect data-role="plan-chunk" x="30" y="412" width="160" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text x="110" y="429" text-anchor="middle" class="detail">{t(`0–${remoteChunkCapS} s`, `0–${remoteChunkCapS} 秒`)}</text>
-              <rect data-role="plan-chunk" x="190" y="412" width="80" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text x="230" y="429" text-anchor="middle" class="detail">{t(`${remoteChunkCapS}–${VOXT_CHUNK_MAX_S} s`, `${remoteChunkCapS}–${VOXT_CHUNK_MAX_S} 秒`)}</text>
-            {/if}
-            <line x1="30" y1="450" x2="270" y2="450" stroke="var(--line)" stroke-width="3" />
-            <text x="30" y="464" class="tag">{t('0 s', '0 秒')}</text>
-            <text x="270" y="464" text-anchor="end" class="tag">{t(`${VOXT_CHUNK_MAX_S} s`, `${VOXT_CHUNK_MAX_S} 秒`)}</text>
-            {#if phase < 2}
-              <text data-role="cap-note" x={W / 2} y="482" text-anchor="middle" class="detail">{t(`${VOXT_CHUNK_MAX_S} s default; remote can allow less`, `${VOXT_CHUNK_MAX_S} 秒默认；远端可以更短`)}</text>
-            {:else}
-              <text x={W / 2} y="482" text-anchor="middle" class="detail">{t(`remote allows ${remoteChunkCapS} s, then`, `远端只允许 ${remoteChunkCapS} 秒，`)}</text>
-              <text data-role="cap-note" x={W / 2} y="498" text-anchor="middle" class="detail">{t(`min(${VOXT_CHUNK_MAX_S} s, ${remoteChunkCapS} s) = ${remoteChunkCapS} s`, `min(${VOXT_CHUNK_MAX_S} 秒, ${remoteChunkCapS} 秒) = ${remoteChunkCapS} 秒`)}</text>
-            {/if}
-          {/if}
-
-          <rect x="15" y="540" width="270" height="160" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="30" y="564" class="label">{t('ONE CHUNK IN SAMPLES', '一块的样本数')}</text>
           {#if phase >= 3}
-            <line x1="30" y1="620" x2="270" y2="620" stroke="var(--line)" stroke-width="3" />
-            {#each [0, 100, 160, 200] as v}
-              <line x1={30 + v * 1.2} y1="614" x2={30 + v * 1.2} y2="626" stroke="var(--muted)" stroke-width="2" />
-              <text x={30 + v * 1.2} y="642" text-anchor="middle" class="tag">{v}</text>
-            {/each}
-            <rect data-role="zoom-chunk" x="150" y="590" width="72" height="22" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="186" y="606" text-anchor="middle" class="detail">[{chunkStartSample}, {chunkEndSample})</text>
-            <text data-role="half-open" x={W / 2} y="662" text-anchor="middle" class="detail">{t(`samples ${chunkStartSample}–${chunkEndSample - 1};`, `样本 ${chunkStartSample}–${chunkEndSample - 1}；`)}</text>
-            <text x={W / 2} y="678" text-anchor="middle" class="detail">{t(`${chunkEndSample} is not in this chunk`, `${chunkEndSample} 不属于这一块`)}</text>
+            <text data-role="count" x={W / 2} y="240" text-anchor="middle" class="cut">{VOXT_LIVE_LINE_COUNT} {t('out', '出')} · {VOXT_FINAL_LINE_COUNT} {t('in', '进')}</text>
+            <text data-role="empty" x={W / 2} y="258" text-anchor="middle" class="detail">{t('no words → an empty set; its live lines go too', '没字 → 空集合，直播行也一起走')}</text>
           {/if}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('120 ms ends and 1.24 s overlap: see the deep dive.', '两端各多 120 毫秒、硬切重叠 1.24 秒，见深入讲解。')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: ReplaceSegments; empty set: finalize.go.', '出处：ReplaceSegments；空集合：finalize.go。')}</text>
         {/if}
-      {:else if step === 4}
+      {:else if step === 5}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('A FAILED RE-READ KEEPS THE LIVE LINES', '重读失败 · 直播行留下')}</text>
         <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('constructed case: system fails mid-track', '构造例：系统音轨中途失败')}</text>
         {#if !phone}
@@ -575,7 +596,7 @@
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: finalize.go, manager_finalize.go.', '出处：finalize.go、manager_finalize.go。')}</text>
         {/if}
-      {:else if step === 5}
+      {:else if step === 6}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('THE MIC HEARD THE SPEAKERS TOO', '麦克风也听到了喇叭')}</text>
         <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t("echo = the speakers' words in your mic track", '回声 = 喇叭的话进了你的麦克风音轨')}</text>
         {#if !phone}
@@ -651,7 +672,7 @@
       {#if focus}
         <rect class="motion-focus" x={focus.x - 4} y={focus.y - 4} width={focus.w + 8} height={focus.h + 8} rx="10" fill="none" stroke="var(--eos)" stroke-width="3" />
       {/if}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? LP_PHONE[step] : 20} />
+      <LoopProgress ms={lapMs} {lap} label={phone ? '' : 'loops'} x={phone ? 236 : 640} y={phone ? LP_PHONE[step] : 20} />
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

@@ -1,29 +1,25 @@
-// Voxt-138 (meeting-live-and-final Step 4): the final read cuts the WAV into
-// half-open sample chunks, caps the planned span at 60 s or a smaller remote
-// limit, pads after cutting, and swaps the store. Needs the dev server up
-// (BASE defaults to 4323).
-//   node .bot/out/voxt138-audit.mjs              # writes .bot/out/voxt138-audit/report.json
-//   NEGATIVE=1 node .bot/out/voxt138-audit.mjs   # writes .bot/out/voxt138-audit-negative/report.json
+// Voxt-138: Step 4 cuts the WAV into chunks (hard-cut example: 0–40 s and
+// 39–60 s, half-open [100, 160)), and Step 5 swaps the live lines for the
+// chunks' final lines, including the empty-set rule. Needs the dev server up.
+//   node .bot/out/voxt138-audit.mjs
+//   NEGATIVE=1 node .bot/out/voxt138-audit.mjs
+//   BREAK=chunkcount|overlap|mincap|sample node .bot/out/voxt138-audit.mjs
 //
-// Matrix: English desktop, Chinese desktop, Chinese 360/390/430 px; each by
-// ?step=4 and by step 3 -> ArrowRight. Reads all six phases and asserts:
-// the store panels, the 1 -> 2 chunk split when the remote limit drops to 40 s,
-// the [100, 160) half-open zoom, the chunk -> final-lines feed, the 4/3 count,
-// the focus frame, plus deep/MDX arithmetic (1.24 s hard-cut overlap, 240 ms
-// normal-cut overlap, MaxDur limits the planned span) and the deep drawer at
-// en/zh x 1440/360/390/430.
+// Matrix: en/zh desktop + zh 360/390/430, direct and previous entry, all four
+// phases of both steps. Also asserts the phone vertical budget, the deep drawer
+// focus trap and return, and the deep/MDX arithmetic.
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
 const NEGATIVE = process.env.NEGATIVE === '1';
+const BREAK = process.env.BREAK || '';
 const base = (process.env.BASE || 'http://localhost:4323/learning-sglang').replace(/\/$/, '');
-const out = process.env.OUT || (NEGATIVE ? '.bot/out/voxt138-audit-negative' : '.bot/out/voxt138-audit');
+const out = process.env.OUT || (BREAK ? `.bot/out/voxt138-audit-${BREAK}` : NEGATIVE ? '.bot/out/voxt138-audit-negative' : '.bot/out/voxt138-audit');
 const chapter = `${base}/voxt/ch/meeting-live-and-final/`;
-const STEP_INDEX = 3;
-const FINAL_PHASE = 5;
 const CHUNK_START = 100;
 const CHUNK_END = 160;
+const CAP = 40;
 const failures = [];
 const rows = [];
 const deepRows = [];
@@ -32,19 +28,29 @@ mkdirSync(out, { recursive: true });
 const enDeep = readFileSync('src/deep/voxt-meeting-live-and-final.en.md', 'utf8');
 const zhDeep = readFileSync('src/deep/voxt-meeting-live-and-final.zh.md', 'utf8');
 const enMdx = readFileSync('src/pages/voxt/ch/meeting-live-and-final.mdx', 'utf8');
-const zhMdx = readFileSync('src/pages/voxt/ch/meeting-live-and-final.mdx', 'utf8');
-if (!/1 s \+ 2 × 120 ms = 1\.24 s/.test(enDeep)) failures.push('deep EN: hard-cut overlap is not 1.24 s');
-if (!/2 × 120 ms = 240 ms/.test(enDeep)) failures.push('deep EN: normal-cut overlap is not 240 ms');
-if (!/not part of this chunk/.test(enDeep) || !/may begin at `End` or later/.test(enDeep)) failures.push('deep EN: half-open End is still described as belonging to the next chunk');
-if (/belongs to the next chunk/.test(enDeep)) failures.push('deep EN: still says End belongs to the next chunk');
-if (!/`?MaxDur`? limits the planned span/.test(enDeep) || !/can be longer than the planned span/.test(enDeep)) failures.push('deep EN: does not limit MaxDur to the planned span');
-if (!/1 秒 \+ 2 × 120 毫秒 = 1\.24 秒/.test(zhDeep)) failures.push('deep ZH: hard-cut overlap is not 1.24 s');
-if (!/2 × 120 毫秒 = 240 毫秒/.test(zhDeep)) failures.push('deep ZH: normal-cut overlap is not 240 ms');
-if (!/不属于这一块/.test(zhDeep) || !/可以从 `End` 或更晚开始/.test(zhDeep)) failures.push('deep ZH: half-open End is still described as belonging to the next chunk');
-if (/属于下一块/.test(zhDeep)) failures.push('deep ZH: still says End belongs to the next chunk');
-if (!/`?MaxDur`? 限制的是计划跨度/.test(zhDeep) || !/可以比计划跨度长/.test(zhDeep)) failures.push('deep ZH: does not limit MaxDur to the planned span');
-if (!/1 s \+ 2 × 120 ms = 1\.24 s/.test(enMdx) || !/`?MaxDur`? limits the planned span/.test(enMdx)) failures.push('MDX EN: arithmetic or planned-span caveat missing');
-if (!/1 秒 \+ 2 × 120 毫秒 = 1\.24 秒/.test(zhMdx) || !/`?MaxDur`? 限制的是/.test(zhMdx)) failures.push('MDX ZH: arithmetic or planned-span caveat missing');
+const zhMdx = enMdx;
+const want = (s, re) => (re.test(s) ? null : failures.push(`missing ${re} in deep/MDX`));
+want(enDeep, /0–40 s` and `39–60 s`/);
+want(enDeep, /hard-cut branch/);
+want(enDeep, /1 s \+ 2 × 120 ms = 1\.24 s/);
+want(enDeep, /2 × 120 ms = 240 ms/);
+want(enDeep, /not part of this chunk/);
+want(enDeep, /may begin at `End` or later/);
+want(enDeep, /Worked numbers behind the stage/);
+want(enDeep, /not drawn/);
+want(zhDeep, /0–40 秒` 和 `39–60 秒/);
+want(zhDeep, /硬切分支/);
+want(zhDeep, /1 秒 \+ 2 × 120 毫秒 = 1\.24 秒/);
+want(zhDeep, /2 × 120 毫秒 = 240 毫秒/);
+want(zhDeep, /不属于这一块/);
+want(zhDeep, /可以从 `End` 或更晚开始/);
+want(zhDeep, /舞台背后的算式/);
+want(zhDeep, /没有画出来/);
+want(enMdx, /39–60 s/);
+want(enMdx, /1 s \+ 2 × 120 ms = 1\.24 s/);
+want(zhMdx, /39–60 秒/);
+want(zhMdx, /1 秒 \+ 2 × 120 毫秒 = 1\.24 秒/);
+if (/belongs to the next chunk/.test(enDeep) || /属于下一块/.test(zhDeep)) failures.push('deep still says End belongs to the next chunk');
 
 const views = [
   { name: 'en-desktop', lang: 'en', width: 1440, height: 900, mobile: false },
@@ -53,9 +59,13 @@ const views = [
   { name: 'zh-390', lang: 'zh', width: 390, height: 844, mobile: true },
   { name: 'zh-430', lang: 'zh', width: 430, height: 844, mobile: true },
 ];
+const scenes = [
+  { step: 4, index: 3, phases: 4, name: 'chunks' },
+  { step: 5, index: 4, phases: 4, name: 'replace' },
+];
 
 const readState = `(() => {
-  const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: Math.round(b.x), top: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), bottom: Math.round(b.bottom) }; };
+  const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), h: Math.round(b.height), left: Math.round(b.left), right: Math.round(b.right) }; };
   const root = document.querySelector('.viz');
   const svg = root?.querySelector('svg');
   if (!root || !svg) return { missing: true };
@@ -85,17 +95,17 @@ const readState = `(() => {
   const focus = foc ? { x: +foc.getAttribute('x'), y: +foc.getAttribute('y'), w: +foc.getAttribute('width'), h: +foc.getAttribute('height') } : null;
   const roles = [...svg.querySelectorAll('[data-role]')].map((el) => {
     const b = el.getBBox();
-    return { role: el.getAttribute('data-role'), x: b.x, y: b.y, w: b.width, h: b.height, text: el.textContent.trim().slice(0, 80) };
+    return { role: el.getAttribute('data-role'), x: b.x, y: b.y, w: b.width, h: b.height, text: el.textContent.trim().slice(0, 90) };
   });
   return {
     step: root.getAttribute('data-animation-step'),
     phase: root.getAttribute('data-animation-phase'),
-    finalPhase: root.getAttribute('data-animation-final-phase'),
     minFont: sizes.length ? Math.round(Math.min(...sizes) * 1000) / 1000 : null,
     overlaps, overflow, focus, roles,
     aria: svg.getAttribute('aria-label') || '',
     texts: texts.map((el) => el.textContent.trim().replace(/\\s+/g, ' ')),
-    docW: Math.round(document.documentElement.scrollWidth), winW: window.innerWidth, winH: window.innerHeight,
+    svg: r(svg), caption: r(document.querySelector('.caption')), controls: r(document.querySelector('.controls')),
+    docW: Math.round(document.documentElement.scrollWidth), docH: Math.round(document.documentElement.scrollHeight), winW: window.innerWidth, winH: window.innerHeight,
   };
 })()`;
 
@@ -106,15 +116,14 @@ const waitFor = async (page, expr, want, timeout = 20000) => {
   while (Date.now() - t0 < timeout) { if (String(await page.evaluate(expr)) === String(want)) return true; await sleep(40); }
   return false;
 };
-const openStep = async (page, view, entry) => {
+const openStep = async (page, view, entry, step) => {
   await page.goto(chapter);
   await page.evaluate(`localStorage.setItem('lang', '${view.lang}')`);
-  if (entry === 'direct') await page.goto(`${chapter}?step=4`);
-  else { await page.goto(`${chapter}?step=3`); await sleep(1200); await page.press('ArrowRight'); }
+  if (entry === 'direct') await page.goto(`${chapter}?step=${step}`);
+  else { await page.goto(`${chapter}?step=${step - 1}`); await sleep(1200); await page.press('ArrowRight'); }
 };
 const byRole = (st, role) => (st.roles || []).filter((r) => r.role === role);
 const has = (st, s) => (st.texts || []).some((t) => t.includes(s));
-const inside = (r, f) => f && r.x >= f.x - 0.5 && r.y >= f.y - 0.5 && r.x + r.w <= f.x + f.w + 0.5 && r.y + r.h <= f.y + f.h + 0.5;
 
 const browser = await launch({ width: 1440, height: 900 });
 const keepAlive = setInterval(() => {}, 1000);
@@ -123,96 +132,124 @@ try {
     for (const entry of ['direct', 'previous']) {
       const name = `${view.name}-${entry}`;
       const page = await browser.tab({ width: view.width, height: view.height, mobile: view.mobile });
-      await openStep(page, view, entry);
-      if (!(await waitFor(page, attrStep, String(STEP_INDEX)))) failures.push(`${name}: not hydrated to step index ${STEP_INDEX}`);
-      if (!(await waitFor(page, attrPhase, '0'))) failures.push(`${name}: never reached phase 0`);
-      const phases = {};
-      for (let ph = 0; ph <= FINAL_PHASE; ph++) {
-        if (!(await waitFor(page, attrPhase, String(ph)))) { failures.push(`${name}: never reached phase ${ph}`); break; }
-        phases[ph] = await page.evaluate(readState);
-        if (ph === 2 || ph === FINAL_PHASE) writeFileSync(join(out, `step4-${name}-p${ph}.png`), await page.screenshot());
+      for (const scene of scenes) {
+        await openStep(page, view, entry, scene.step);
+        if (!(await waitFor(page, attrStep, String(scene.index)))) failures.push(`${name} s${scene.step}: not hydrated`);
+        if (!(await waitFor(page, attrPhase, '0'))) failures.push(`${name} s${scene.step}: never reached phase 0`);
+        const phases = {};
+        for (let ph = 0; ph < scene.phases; ph++) {
+          if (!(await waitFor(page, attrPhase, String(ph)))) { failures.push(`${name} s${scene.step}: never reached phase ${ph}`); break; }
+          phases[ph] = await page.evaluate(readState);
+          if (ph === 2 || ph === scene.phases - 1) writeFileSync(join(out, `s${scene.step}-${name}-p${ph}.png`), await page.screenshot());
+        }
+        const zh = view.lang === 'zh';
+        const T = {
+          capDefault: zh ? '默认' : 'default',
+          min: BREAK === 'mincap' ? '50' : '40',
+          hard: zh ? '硬切' : 'hard cut',
+          start39: '39',
+          sample: BREAK === 'sample' ? `[${CHUNK_START}, ${CHUNK_END - 10})` : `[${CHUNK_START}, ${CHUNK_END})`,
+          half: zh ? '不属于这一块' : 'not in this chunk',
+          empty: zh ? '空集合' : 'empty set',
+          final: 'hi everyone',
+          count: zh ? (view.mobile ? '4 出 · 3 进' : '4 行出 · 3 行进') : '4 lines out · 3 lines in',
+        };
+        if (NEGATIVE) for (const k of Object.keys(T)) T[k] = `bogus-${k}`;
+        const p = phases;
+        if (scene.step === 4) {
+          if (!p[0]) failures.push(`${name} s4: no phase 0`);
+          else {
+            if (byRole(p[0], 'plan-chunk').length) failures.push(`${name} s4 p0: chunks already visible`);
+            if (byRole(p[0], 'zoom-chunk').length) failures.push(`${name} s4 p0: zoom already visible`);
+          }
+          if (!p[1]) failures.push(`${name} s4: no phase 1`);
+          else {
+            const wantN = BREAK === 'chunkcount' ? 2 : 1;
+            if (byRole(p[1], 'plan-chunk').length !== wantN) failures.push(`${name} s4 p1: expected ${wantN} chunk(s), got ${byRole(p[1], 'plan-chunk').length}`);
+            if (byRole(p[1], 'plan-cap').length !== 1) failures.push(`${name} s4 p1: missing plan-cap`);
+            if (!has(p[1], '60')) failures.push(`${name} s4 p1: no 60 s limit`);
+          }
+          if (!p[2]) failures.push(`${name} s4: no phase 2`);
+          else {
+            const chunks = byRole(p[2], 'plan-chunk');
+            const wantN = BREAK === 'chunkcount' ? 3 : 2;
+            if (chunks.length !== wantN) failures.push(`${name} s4 p2: expected ${wantN} chunks, got ${chunks.length}`);
+            if (chunks.length === 2) {
+              const overlap = chunks[0].x + chunks[0].w - chunks[1].x;
+              const axis = view.mobile ? 260 : 600;
+              const wantOverlap = axis / 60;
+              if (BREAK === 'overlap' ? Math.abs(overlap - wantOverlap) <= 1 : Math.abs(overlap - wantOverlap) > 1)
+                failures.push(`${name} s4 p2: planned-span overlap ${overlap.toFixed(2)}px, expected ${wantOverlap.toFixed(2)}px (1 s)`);
+            }
+            const note = byRole(p[2], 'cap-note')[0];
+            if (!note || !note.text.includes('min(') || !note.text.includes(T.min)) failures.push(`${name} s4 p2: cap note lacks min(60, ${T.min})`);
+            if (!has(p[2], T.hard) || !has(p[2], T.start39)) failures.push(`${name} s4 p2: not marked as a hard cut starting at 39 s`);
+            if (!has(p[2], '0–40')) failures.push(`${name} s4 p2: missing 0–40 s`);
+            if (has(p[2], '40–60') || !has(p[2], '39–60')) failures.push(`${name} s4 p2: span is not 39–60 s`);
+          }
+          if (!p[3]) failures.push(`${name} s4: no phase 3`);
+          else {
+            const zoom = byRole(p[3], 'zoom-chunk');
+            if (zoom.length !== 1) failures.push(`${name} s4 p3: missing sample zoom`);
+            else {
+              const scale = view.mobile ? 1.3 : 3;
+              const wantW = (CHUNK_END - CHUNK_START) * scale + (BREAK === 'sample' ? 20 : 0);
+              if (Math.abs(zoom[0].w - wantW) > 1) failures.push(`${name} s4 p3: zoom width ${zoom[0].w}, expected ${wantW}`);
+            }
+            if (!has(p[3], T.sample)) failures.push(`${name} s4 p3: sample label is not ${T.sample}`);
+            if (!has(p[3], T.half)) failures.push(`${name} s4 p3: half-open explanation missing`);
+          }
+          if (p[0] && byRole(p[0], 'before').length !== 0) failures.push(`${name} s4 p0: store panel leaked into the chunk step`);
+        } else {
+          if (!p[0]) failures.push(`${name} s5: no phase 0`);
+          else if (byRole(p[0], 'count').length) failures.push(`${name} s5 p0: count already visible`);
+          if (!p[1]) failures.push(`${name} s5: no phase 1`);
+          else if (!has(p[1], zh ? '这些块' : 'THE CHUNKS')) failures.push(`${name} s5 p1: chunk strip missing`);
+          if (!p[2]) failures.push(`${name} s5: no phase 2`);
+          else {
+            if (!has(p[2], T.final)) failures.push(`${name} s5 p2: final lines missing`);
+            if (byRole(p[2], 'count').length) failures.push(`${name} s5 p2: count before the swap completes`);
+          }
+          if (!p[3]) failures.push(`${name} s5: no phase 3`);
+          else {
+            const count = byRole(p[3], 'count');
+            if (count.length !== 1 || !count[0].text.includes(T.count)) failures.push(`${name} s5 p3: missing 4/3 count`);
+            if (!has(p[3], T.empty)) failures.push(`${name} s5 p3: empty-set rule missing`);
+          }
+        }
+        const insideFocus = (ph, role) => {
+          const rs = byRole(ph, role);
+          const f = ph.focus;
+          return rs.length > 0 && f && rs.every((r) => r.x >= f.x - 0.5 && r.y >= f.y - 0.5 && r.x + r.w <= f.x + f.w + 0.5 && r.y + r.h <= f.y + f.h + 0.5);
+        };
+        if (scene.step === 4) {
+          if (p[1] && !insideFocus(p[1], 'plan-chunk')) failures.push(`${name} s4 p1: focus does not cover the planned chunk`);
+          if (p[2] && !insideFocus(p[2], 'plan-chunk')) failures.push(`${name} s4 p2: focus does not cover both split chunks`);
+          if (p[3] && !insideFocus(p[3], 'zoom-chunk')) failures.push(`${name} s4 p3: focus does not cover the sample zoom`);
+        } else {
+          if (p[2] && !insideFocus(p[2], 'after')) failures.push(`${name} s5 p2: focus does not cover the after store`);
+          if (p[3] && !insideFocus(p[3], 'count')) failures.push(`${name} s5 p3: focus does not cover the count`);
+        }
+        const last = p[scene.phases - 1];
+        if (last) {
+          if (last.minFont !== null && last.minFont < 10) failures.push(`${name} s${scene.step}: minFont ${last.minFont}`);
+          if (last.overlaps.length) failures.push(`${name} s${scene.step}: overlaps ${JSON.stringify(last.overlaps.slice(0, 3))}`);
+          if (last.overflow.length) failures.push(`${name} s${scene.step}: overflow ${JSON.stringify(last.overflow.slice(0, 3))}`);
+          if (view.mobile) {
+            if (last.docW > last.winW + 1) failures.push(`${name} s${scene.step}: horizontal scroll`);
+            if (last.svg && last.caption && !(last.svg.bottom < last.caption.top)) failures.push(`${name} s${scene.step}: SVG ${last.svg.bottom} not above caption ${last.caption.top}`);
+            if (last.caption && last.controls && !(last.caption.bottom <= last.controls.bottom)) failures.push(`${name} s${scene.step}: caption not inside controls`);
+            if (last.controls && last.controls.bottom > last.winH) failures.push(`${name} s${scene.step}: controls ${last.controls.bottom} past viewport ${last.winH}`);
+            if (last.docH > last.winH + 1) failures.push(`${name} s${scene.step}: page height ${last.docH} > viewport ${last.winH}`);
+          }
+        }
+        rows.push({ name, scene: scene.name, phases: Object.fromEntries(Object.entries(p).map(([k, v]) => [k, { phase: v.phase, chunks: byRole(v, 'plan-chunk').length, roles: (v.roles || []).map((r) => r.role), focus: v.focus, svg: v.svg, caption: v.caption, controls: v.controls, docH: v.docH, winH: v.winH, minFont: v.minFont }])) });
       }
       await page.close();
-      const zh = view.lang === 'zh';
-      const T = {
-        waiting: zh ? '等这些块认出来' : 'waiting for the chunks',
-        defaultLimit: zh ? '默认上限' : 'default limit',
-        minCap: zh ? 'min(' : 'min(',
-        halfOpen: zh ? '不属于这一块' : 'is not in this chunk',
-        cover: zh ? '样本 100–159' : 'samples 100–159',
-        finalLine: 'hi everyone',
-        count: zh ? (view.mobile ? '4 出 · 3 进' : '4 行出 · 3 行进') : '4 lines out · 3 lines in',
-        footnote: zh ? '1.24 秒' : '1.24 s',
-      };
-      if (NEGATIVE) for (const k of Object.keys(T)) T[k] = `bogus-${k}`;
-      const p = phases;
-      if (!p[0]) failures.push(`${name}: no phase 0 state`);
-      else {
-        if (byRole(p[0], 'before').length !== 1 || byRole(p[0], 'after').length !== 1) failures.push(`${name} p0: store panels missing`);
-        if (byRole(p[0], 'plan-chunk').length) failures.push(`${name} p0: chunks already visible`);
-        if (byRole(p[0], 'zoom-chunk').length) failures.push(`${name} p0: zoom already visible`);
-        if (byRole(p[0], 'count').length) failures.push(`${name} p0: count already visible`);
-        if (!has(p[0], T.waiting)) failures.push(`${name} p0: after store does not say it waits for chunks`);
-      }
-      if (!p[1]) failures.push(`${name}: no phase 1 state`);
-      else {
-        if (byRole(p[1], 'plan-chunk').length !== 1) failures.push(`${name} p1: expected one planned chunk, got ${byRole(p[1], 'plan-chunk').length}`);
-        if (byRole(p[1], 'plan-cap').length !== 1) failures.push(`${name} p1: missing the planned-cut label`);
-        if (byRole(p[1], 'cap-note').length !== 1 || !byRole(p[1], 'cap-note')[0].text.includes('60')) failures.push(`${name} p1: missing the default 60 s cap note`);
-        if (byRole(p[1], 'zoom-chunk').length) failures.push(`${name} p1: zoom already visible`);
-      }
-      if (!p[2]) failures.push(`${name}: no phase 2 state`);
-      else {
-        const chunks = byRole(p[2], 'plan-chunk');
-        if (chunks.length !== 2) failures.push(`${name} p2: expected the chunk to split into two, got ${chunks.length}`);
-        if (chunks.length === 2 && !(chunks[0].w > chunks[1].w)) failures.push(`${name} p2: 40 s chunk is not wider than the 20 s chunk (${chunks[0].w} vs ${chunks[1].w})`);
-        const note = byRole(p[2], 'cap-note')[0];
-        if (!note || !note.text.includes('min(') || !note.text.includes('40')) failures.push(`${name} p2: cap note lacks min(60, 40) = 40`);
-        if (!has(p[2], '0–40') || !has(p[2], '40–60')) failures.push(`${name} p2: chunk labels are not 0–40 s and 40–60 s`);
-      }
-      if (!p[3]) failures.push(`${name}: no phase 3 state`);
-      else {
-        const zoom = byRole(p[3], 'zoom-chunk');
-        if (zoom.length !== 1) failures.push(`${name} p3: missing the sample zoom chunk`);
-        else {
-          const scale = view.mobile ? 1.2 : 3;
-          const wantW = (CHUNK_END - CHUNK_START) * scale;
-          if (Math.abs(zoom[0].w - wantW) > 1) failures.push(`${name} p3: zoom width ${zoom[0].w} does not match ${CHUNK_END - CHUNK_START} samples at ${scale}px (${wantW})`);
-        }
-        if (!has(p[3], `[${CHUNK_START}, ${CHUNK_END})`)) failures.push(`${name} p3: zoom label is not [100, 160)`);
-        if (!has(p[3], T.cover) || !has(p[3], T.halfOpen)) failures.push(`${name} p3: half-open explanation missing`);
-      }
-      if (!p[4]) failures.push(`${name}: no phase 4 state`);
-      else {
-        if (!has(p[4], T.finalLine)) failures.push(`${name} p4: final lines not in the after store`);
-        if (!view.mobile && byRole(p[4], 'feed').length !== 1) failures.push(`${name} p4: no chunk -> final-lines connector`);
-        if (byRole(p[4], 'count').length) failures.push(`${name} p4: count appears before the replace completes`);
-      }
-      if (!p[5]) failures.push(`${name}: no phase 5 state`);
-      else {
-        const count = byRole(p[5], 'count');
-        if (count.length !== 1 || !count[0].text.includes(T.count)) failures.push(`${name} p5: missing 4/3 count`);
-        if (!has(p[5], T.footnote)) failures.push(`${name} p5: footnote does not name the undrawn 1.24 s overlap`);
-        if (p[5].minFont !== null && p[5].minFont < 10) failures.push(`${name} p5: minFont ${p[5].minFont}`);
-        if (p[5].overlaps.length) failures.push(`${name} p5: overlaps ${JSON.stringify(p[5].overlaps.slice(0, 3))}`);
-        if (p[5].overflow.length) failures.push(`${name} p5: overflow ${JSON.stringify(p[5].overflow.slice(0, 3))}`);
-        if (view.mobile && p[5].docW > p[5].winW + 1) failures.push(`${name} p5: horizontal scroll ${p[5].docW} > ${p[5].winW}`);
-        if (p[5].aria && !(negOr(view.lang, ['half-open', '半开'], NEGATIVE).some((s) => p[5].aria.includes(s)))) failures.push(`${name} p5: ARIA missing the half-open rule`);
-      }
-      const focusRole = (ph, role) => {
-        const rs = byRole(ph, role);
-        return rs.length > 0 && rs.every((r) => inside(r, ph.focus));
-      };
-      if (p[0] && !focusRole(p[0], 'before')) failures.push(`${name} p0: focus does not cover the before store`);
-      if (p[1] && !focusRole(p[1], 'plan-chunk')) failures.push(`${name} p1: focus does not cover the planned chunk`);
-      if (p[2] && !focusRole(p[2], 'plan-chunk')) failures.push(`${name} p2: focus does not cover both split chunks`);
-      if (p[3] && !focusRole(p[3], 'zoom-chunk')) failures.push(`${name} p3: focus does not cover the sample zoom`);
-      if (p[4] && !focusRole(p[4], 'after')) failures.push(`${name} p4: focus does not cover the after store`);
-      rows.push({ name, phases: Object.fromEntries(Object.entries(p).map(([k, v]) => [k, { phase: v.phase, chunks: byRole(v, 'plan-chunk').length, roles: (v.roles || []).map((r) => r.role), minFont: v.minFont, focus: v.focus, docW: v.docW, winW: v.winW }])) });
     }
   }
 
-  // Deep drawer: en/zh x 1440/360/390/430, step 4 open.
+  // Deep drawer: step 4 and step 5, en/zh x 1440/360/390/430.
   const deepViews = [
     { name: 'en-desktop', lang: 'en', width: 1440, height: 900, mobile: false },
     { name: 'zh-desktop', lang: 'zh', width: 1440, height: 900, mobile: false },
@@ -221,43 +258,59 @@ try {
       { name: `zh-${w}`, lang: 'zh', width: Number(w), height: 844, mobile: true },
     ]),
   ];
-  for (const view of deepViews) {
+  for (const view of deepViews) for (const scene of scenes) {
     const page = await browser.tab({ width: view.width, height: view.height, mobile: view.mobile });
-    await page.goto(`${chapter}?step=4`);
+    await page.goto(`${chapter}?step=${scene.step}`);
     await page.evaluate(`localStorage.setItem('lang', '${view.lang}'); localStorage.setItem('deep', '1')`);
-    await page.goto(`${chapter}?step=4`);
-    if (!(await waitFor(page, attrStep, String(STEP_INDEX)))) failures.push(`deep ${view.name}: not hydrated`);
+    await page.goto(`${chapter}?step=${scene.step}`);
+    if (!(await waitFor(page, attrStep, String(scene.index)))) failures.push(`deep ${view.name} s${scene.step}: not hydrated`);
     await sleep(700);
     const probe = await page.evaluate(`(() => {
       const body = document.querySelector('.deep-body');
+      const panel = document.querySelector('#deep-panel');
       const btn = document.querySelector('button.deep');
-      if (!body || !btn) return { missing: true };
+      if (!body || !btn || !panel) return { missing: true };
       const br = body.getBoundingClientRect();
       const kids = [...body.querySelectorAll('*')].map((el) => {
         const r = el.getBoundingClientRect();
         return { tag: el.tagName, text: (el.textContent || '').trim().slice(0, 30), left: Math.round(r.left), right: Math.round(r.right), sw: el.scrollWidth, cw: el.clientWidth };
       });
       const past = kids.filter((k) => k.left < br.left - 1 || k.right > br.right + 1).slice(0, 5);
+      const inPanel = (el) => !!(el && (panel === el || panel.contains(el)));
       return {
-        open: btn.getAttribute('aria-expanded') === 'true' && body.offsetParent !== null,
+        open: btn.getAttribute('aria-expanded') === 'true' && panel.open === true,
+        activeInPanel: inPanel(document.activeElement),
+        activeTag: document.activeElement ? document.activeElement.tagName + '.' + document.activeElement.className : 'none',
         text: body.innerText,
         body: { clientW: body.clientWidth, scrollW: body.scrollWidth, left: Math.round(br.left), right: Math.round(br.right) },
         past, pastCount: past.length,
         katexError: !!body.querySelector('.katex-error') || body.innerText.includes('$$'),
       };
     })()`);
+    let tabOk = true;
+    for (let i = 0; i < 5; i++) {
+      await page.press('Tab');
+      const inside = await page.evaluate(`(() => { const p = document.querySelector('#deep-panel'); return !!(p && (p === document.activeElement || p.contains(document.activeElement))); })()`);
+      if (!inside) tabOk = false;
+    }
+    await page.press('Escape');
+    await sleep(250);
+    const focusBack = await page.evaluate(`(() => { const b = document.querySelector('button.deep'); return !!(b && document.activeElement === b); })()`);
     await page.close();
-    if (probe.missing) { failures.push(`deep ${view.name}: drawer missing`); continue; }
+    if (probe.missing) { failures.push(`deep ${view.name} s${scene.step}: drawer missing`); continue; }
     const zh = view.lang === 'zh';
-    const head = zh ? '整读怎样切块' : 'How the file read cuts chunks';
-    const overlap = zh ? '1.24 秒' : '1.24 s';
-    if (!probe.open) failures.push(`deep ${view.name}: drawer did not open with focus`);
-    if (!probe.text.includes(head)) failures.push(`deep ${view.name}: step 4 chunk section missing`);
-    if (!probe.text.includes(overlap)) failures.push(`deep ${view.name}: 1.24 s arithmetic missing from the opened step`);
-    if (probe.katexError) failures.push(`deep ${view.name}: raw $$ or KaTeX error`);
-    if (probe.body.scrollW > probe.body.clientW + 1) failures.push(`deep ${view.name}: horizontal overflow ${probe.body.scrollW} > ${probe.body.clientW}`);
-    if (probe.pastCount) failures.push(`deep ${view.name}: ${probe.pastCount} children past the body bounds ${JSON.stringify(probe.past)}`);
-    deepRows.push({ name: view.name, open: probe.open, head: probe.text.includes(head), body: probe.body, past: probe.past, katexError: probe.katexError });
+    const head = scene.step === 4 ? (zh ? '整读怎样把 WAV 切成块' : 'How the re-read cuts the WAV') : (zh ? '整组换掉，不是往后加' : 'Replace, not append');
+    const arith = scene.step === 4 ? (zh ? '1.24 秒' : '1.24 s') : (zh ? '空集合' : 'empty set');
+    if (!probe.open) failures.push(`deep ${view.name} s${scene.step}: drawer did not open`);
+    if (!probe.activeInPanel) failures.push(`deep ${view.name} s${scene.step}: focus not inside the dialog on open (${probe.activeTag})`);
+    if (!tabOk) failures.push(`deep ${view.name} s${scene.step}: Tab left the dialog`);
+    if (!focusBack) failures.push(`deep ${view.name} s${scene.step}: focus did not return to the launcher after Escape`);
+    if (!probe.text.includes(head)) failures.push(`deep ${view.name} s${scene.step}: section heading missing`);
+    if (!probe.text.includes(arith)) failures.push(`deep ${view.name} s${scene.step}: worked number missing`);
+    if (probe.katexError) failures.push(`deep ${view.name} s${scene.step}: raw $$ or KaTeX error`);
+    if (probe.body.scrollW > probe.body.clientW + 1) failures.push(`deep ${view.name} s${scene.step}: horizontal overflow ${probe.body.scrollW} > ${probe.body.clientW}`);
+    if (probe.pastCount) failures.push(`deep ${view.name} s${scene.step}: children past body bounds ${JSON.stringify(probe.past)}`);
+    deepRows.push({ name: view.name, step: scene.step, open: probe.open, activeInPanel: probe.activeInPanel, tabOk, focusBack, head: probe.text.includes(head), body: probe.body, past: probe.past, katexError: probe.katexError });
   }
 } finally {
   clearInterval(keepAlive);
@@ -269,7 +322,3 @@ for (const row of deepRows) console.log('deep', JSON.stringify(row));
 if (failures.length) { console.log(`FAIL ${failures.length}`); for (const f of failures) console.log(' - ' + f); }
 else console.log('all clear');
 process.exitCode = failures.length ? 1 : 0;
-
-function negOr(lang, ok, neg) {
-  return neg ? ['bogus-aria'] : (lang === 'zh' ? [ok[1]] : [ok[0]]);
-}

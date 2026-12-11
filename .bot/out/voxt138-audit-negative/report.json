@@ -1,69 +1,240 @@
 {
   "failures": [
-    "en-desktop-direct p0: after store does not say it waits for chunks",
-    "en-desktop-direct p3: half-open explanation missing",
-    "en-desktop-direct p4: final lines not in the after store",
-    "en-desktop-direct p5: missing 4/3 count",
-    "en-desktop-direct p5: footnote does not name the undrawn 1.24 s overlap",
-    "en-desktop-direct p5: ARIA missing the half-open rule",
-    "en-desktop-previous p0: after store does not say it waits for chunks",
-    "en-desktop-previous p3: half-open explanation missing",
-    "en-desktop-previous p4: final lines not in the after store",
-    "en-desktop-previous p5: missing 4/3 count",
-    "en-desktop-previous p5: footnote does not name the undrawn 1.24 s overlap",
-    "en-desktop-previous p5: ARIA missing the half-open rule",
-    "zh-desktop-direct p0: after store does not say it waits for chunks",
-    "zh-desktop-direct p3: half-open explanation missing",
-    "zh-desktop-direct p4: final lines not in the after store",
-    "zh-desktop-direct p5: missing 4/3 count",
-    "zh-desktop-direct p5: footnote does not name the undrawn 1.24 s overlap",
-    "zh-desktop-direct p5: ARIA missing the half-open rule",
-    "zh-desktop-previous p0: after store does not say it waits for chunks",
-    "zh-desktop-previous p3: half-open explanation missing",
-    "zh-desktop-previous p4: final lines not in the after store",
-    "zh-desktop-previous p5: missing 4/3 count",
-    "zh-desktop-previous p5: footnote does not name the undrawn 1.24 s overlap",
-    "zh-desktop-previous p5: ARIA missing the half-open rule",
-    "zh-360-direct p0: after store does not say it waits for chunks",
-    "zh-360-direct p3: half-open explanation missing",
-    "zh-360-direct p4: final lines not in the after store",
-    "zh-360-direct p5: missing 4/3 count",
-    "zh-360-direct p5: footnote does not name the undrawn 1.24 s overlap",
-    "zh-360-direct p5: ARIA missing the half-open rule",
-    "zh-360-previous p0: after store does not say it waits for chunks",
-    "zh-360-previous p3: half-open explanation missing",
-    "zh-360-previous p4: final lines not in the after store",
-    "zh-360-previous p5: missing 4/3 count",
-    "zh-360-previous p5: footnote does not name the undrawn 1.24 s overlap",
-    "zh-360-previous p5: ARIA missing the half-open rule",
-    "zh-390-direct p0: after store does not say it waits for chunks",
-    "zh-390-direct p3: half-open explanation missing",
-    "zh-390-direct p4: final lines not in the after store",
-    "zh-390-direct p5: missing 4/3 count",
-    "zh-390-direct p5: footnote does not name the undrawn 1.24 s overlap",
-    "zh-390-direct p5: ARIA missing the half-open rule",
-    "zh-390-previous p0: after store does not say it waits for chunks",
-    "zh-390-previous p3: half-open explanation missing",
-    "zh-390-previous p4: final lines not in the after store",
-    "zh-390-previous p5: missing 4/3 count",
-    "zh-390-previous p5: footnote does not name the undrawn 1.24 s overlap",
-    "zh-390-previous p5: ARIA missing the half-open rule",
-    "zh-430-direct p0: after store does not say it waits for chunks",
-    "zh-430-direct p3: half-open explanation missing",
-    "zh-430-direct p4: final lines not in the after store",
-    "zh-430-direct p5: missing 4/3 count",
-    "zh-430-direct p5: footnote does not name the undrawn 1.24 s overlap",
-    "zh-430-direct p5: ARIA missing the half-open rule",
-    "zh-430-previous p0: after store does not say it waits for chunks",
-    "zh-430-previous p3: half-open explanation missing",
-    "zh-430-previous p4: final lines not in the after store",
-    "zh-430-previous p5: missing 4/3 count",
-    "zh-430-previous p5: footnote does not name the undrawn 1.24 s overlap",
-    "zh-430-previous p5: ARIA missing the half-open rule"
+    "en-desktop-direct s4 p2: cap note lacks min(60, bogus-min)",
+    "en-desktop-direct s4 p2: not marked as a hard cut starting at 39 s",
+    "en-desktop-direct s4 p3: sample label is not bogus-sample",
+    "en-desktop-direct s4 p3: half-open explanation missing",
+    "en-desktop-direct s5 p2: final lines missing",
+    "en-desktop-direct s5 p3: missing 4/3 count",
+    "en-desktop-direct s5 p3: empty-set rule missing",
+    "en-desktop-previous s4 p2: cap note lacks min(60, bogus-min)",
+    "en-desktop-previous s4 p2: not marked as a hard cut starting at 39 s",
+    "en-desktop-previous s4 p3: sample label is not bogus-sample",
+    "en-desktop-previous s4 p3: half-open explanation missing",
+    "en-desktop-previous s5 p2: final lines missing",
+    "en-desktop-previous s5 p3: missing 4/3 count",
+    "en-desktop-previous s5 p3: empty-set rule missing",
+    "zh-desktop-direct s4 p2: cap note lacks min(60, bogus-min)",
+    "zh-desktop-direct s4 p2: not marked as a hard cut starting at 39 s",
+    "zh-desktop-direct s4 p3: sample label is not bogus-sample",
+    "zh-desktop-direct s4 p3: half-open explanation missing",
+    "zh-desktop-direct s5 p2: final lines missing",
+    "zh-desktop-direct s5 p3: missing 4/3 count",
+    "zh-desktop-direct s5 p3: empty-set rule missing",
+    "zh-desktop-previous s4 p2: cap note lacks min(60, bogus-min)",
+    "zh-desktop-previous s4 p2: not marked as a hard cut starting at 39 s",
+    "zh-desktop-previous s4 p3: sample label is not bogus-sample",
+    "zh-desktop-previous s4 p3: half-open explanation missing",
+    "zh-desktop-previous s5 p2: final lines missing",
+    "zh-desktop-previous s5 p3: missing 4/3 count",
+    "zh-desktop-previous s5 p3: empty-set rule missing",
+    "zh-360-direct s4 p2: cap note lacks min(60, bogus-min)",
+    "zh-360-direct s4 p2: not marked as a hard cut starting at 39 s",
+    "zh-360-direct s4 p3: sample label is not bogus-sample",
+    "zh-360-direct s4 p3: half-open explanation missing",
+    "zh-360-direct s5 p2: final lines missing",
+    "zh-360-direct s5 p3: missing 4/3 count",
+    "zh-360-direct s5 p3: empty-set rule missing",
+    "zh-360-previous s4 p2: cap note lacks min(60, bogus-min)",
+    "zh-360-previous s4 p2: not marked as a hard cut starting at 39 s",
+    "zh-360-previous s4 p3: sample label is not bogus-sample",
+    "zh-360-previous s4 p3: half-open explanation missing",
+    "zh-360-previous s5 p2: final lines missing",
+    "zh-360-previous s5 p3: missing 4/3 count",
+    "zh-360-previous s5 p3: empty-set rule missing",
+    "zh-390-direct s4 p2: cap note lacks min(60, bogus-min)",
+    "zh-390-direct s4 p2: not marked as a hard cut starting at 39 s",
+    "zh-390-direct s4 p3: sample label is not bogus-sample",
+    "zh-390-direct s4 p3: half-open explanation missing",
+    "zh-390-direct s5 p2: final lines missing",
+    "zh-390-direct s5 p3: missing 4/3 count",
+    "zh-390-direct s5 p3: empty-set rule missing",
+    "zh-390-previous s4 p2: cap note lacks min(60, bogus-min)",
+    "zh-390-previous s4 p2: not marked as a hard cut starting at 39 s",
+    "zh-390-previous s4 p3: sample label is not bogus-sample",
+    "zh-390-previous s4 p3: half-open explanation missing",
+    "zh-390-previous s5 p2: final lines missing",
+    "zh-390-previous s5 p3: missing 4/3 count",
+    "zh-390-previous s5 p3: empty-set rule missing",
+    "zh-430-direct s4 p2: cap note lacks min(60, bogus-min)",
+    "zh-430-direct s4 p2: not marked as a hard cut starting at 39 s",
+    "zh-430-direct s4 p3: sample label is not bogus-sample",
+    "zh-430-direct s4 p3: half-open explanation missing",
+    "zh-430-direct s5 p2: final lines missing",
+    "zh-430-direct s5 p3: missing 4/3 count",
+    "zh-430-direct s5 p3: empty-set rule missing",
+    "zh-430-previous s4 p2: cap note lacks min(60, bogus-min)",
+    "zh-430-previous s4 p2: not marked as a hard cut starting at 39 s",
+    "zh-430-previous s4 p3: sample label is not bogus-sample",
+    "zh-430-previous s4 p3: half-open explanation missing",
+    "zh-430-previous s5 p2: final lines missing",
+    "zh-430-previous s5 p3: missing 4/3 count",
+    "zh-430-previous s5 p3: empty-set rule missing"
   ],
   "rows": [
     {
       "name": "en-desktop-direct",
+      "scene": "chunks",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "chunks": 0,
+          "roles": [],
+          "focus": {
+            "x": 16,
+            "y": 68,
+            "w": 688,
+            "h": 188
+          },
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.81
+        },
+        "1": {
+          "phase": "1",
+          "chunks": 1,
+          "roles": [
+            "plan-chunk",
+            "plan-cap",
+            "cap-note"
+          ],
+          "focus": {
+            "x": 16,
+            "y": 68,
+            "w": 688,
+            "h": 188
+          },
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.81
+        },
+        "2": {
+          "phase": "2",
+          "chunks": 2,
+          "roles": [
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note"
+          ],
+          "focus": {
+            "x": 16,
+            "y": 68,
+            "w": 688,
+            "h": 188
+          },
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.81
+        },
+        "3": {
+          "phase": "3",
+          "chunks": 2,
+          "roles": [
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "focus": {
+            "x": 16,
+            "y": 272,
+            "w": 688,
+            "h": 148
+          },
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.81
+        }
+      }
+    },
+    {
+      "name": "en-desktop-direct",
+      "scene": "replace",
       "phases": {
         "0": {
           "phase": "0",
@@ -72,129 +243,321 @@
             "before",
             "after"
           ],
-          "minFont": 10.127,
           "focus": {
             "x": 16,
             "y": 76,
             "w": 308,
             "h": 158
           },
-          "docW": 1440,
-          "winW": 1440
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.503
         },
         "1": {
           "phase": "1",
-          "chunks": 1,
+          "chunks": 0,
           "roles": [
             "before",
             "after",
-            "plan-chunk",
-            "plan-cap",
-            "cap-note"
+            "feed"
           ],
-          "minFont": 10.127,
           "focus": {
             "x": 16,
             "y": 268,
             "w": 688,
-            "h": 138
+            "h": 78
           },
-          "docW": 1440,
-          "winW": 1440
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.503
         },
         "2": {
           "phase": "2",
-          "chunks": 2,
+          "chunks": 0,
           "roles": [
             "before",
             "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note"
+            "feed"
           ],
-          "minFont": 10.127,
-          "focus": {
-            "x": 16,
-            "y": 268,
-            "w": 688,
-            "h": 138
-          },
-          "docW": 1440,
-          "winW": 1440
-        },
-        "3": {
-          "phase": "3",
-          "chunks": 2,
-          "roles": [
-            "before",
-            "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
-          ],
-          "minFont": 10.127,
-          "focus": {
-            "x": 16,
-            "y": 408,
-            "w": 688,
-            "h": 148
-          },
-          "docW": 1440,
-          "winW": 1440
-        },
-        "4": {
-          "phase": "4",
-          "chunks": 2,
-          "roles": [
-            "before",
-            "after",
-            "feed",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
-          ],
-          "minFont": 10.127,
           "focus": {
             "x": 396,
             "y": 76,
             "w": 308,
             "h": 158
           },
-          "docW": 1440,
-          "winW": 1440
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.503
         },
-        "5": {
-          "phase": "5",
-          "chunks": 2,
+        "3": {
+          "phase": "3",
+          "chunks": 0,
           "roles": [
             "before",
             "after",
             "feed",
             "count",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
+            "empty"
           ],
-          "minFont": 10.127,
           "focus": {
             "x": 16,
-            "y": 76,
+            "y": 364,
             "w": 688,
-            "h": 188
+            "h": 58
           },
-          "docW": 1440,
-          "winW": 1440
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.503
         }
       }
     },
     {
       "name": "en-desktop-previous",
+      "scene": "chunks",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "chunks": 0,
+          "roles": [],
+          "focus": {
+            "x": 16,
+            "y": 68,
+            "w": 688,
+            "h": 188
+          },
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.81
+        },
+        "1": {
+          "phase": "1",
+          "chunks": 1,
+          "roles": [
+            "plan-chunk",
+            "plan-cap",
+            "cap-note"
+          ],
+          "focus": {
+            "x": 16,
+            "y": 68,
+            "w": 688,
+            "h": 188
+          },
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.81
+        },
+        "2": {
+          "phase": "2",
+          "chunks": 2,
+          "roles": [
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note"
+          ],
+          "focus": {
+            "x": 16,
+            "y": 68,
+            "w": 688,
+            "h": 188
+          },
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.81
+        },
+        "3": {
+          "phase": "3",
+          "chunks": 2,
+          "roles": [
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "focus": {
+            "x": 16,
+            "y": 272,
+            "w": 688,
+            "h": 148
+          },
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.81
+        }
+      }
+    },
+    {
+      "name": "en-desktop-previous",
+      "scene": "replace",
       "phases": {
         "0": {
           "phase": "0",
@@ -203,129 +566,321 @@
             "before",
             "after"
           ],
-          "minFont": 10.127,
           "focus": {
             "x": 16,
             "y": 76,
             "w": 308,
             "h": 158
           },
-          "docW": 1440,
-          "winW": 1440
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.503
         },
         "1": {
           "phase": "1",
-          "chunks": 1,
+          "chunks": 0,
           "roles": [
             "before",
             "after",
-            "plan-chunk",
-            "plan-cap",
-            "cap-note"
+            "feed"
           ],
-          "minFont": 10.127,
           "focus": {
             "x": 16,
             "y": 268,
             "w": 688,
-            "h": 138
+            "h": 78
           },
-          "docW": 1440,
-          "winW": 1440
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.503
         },
         "2": {
           "phase": "2",
-          "chunks": 2,
+          "chunks": 0,
           "roles": [
             "before",
             "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note"
+            "feed"
           ],
-          "minFont": 10.127,
-          "focus": {
-            "x": 16,
-            "y": 268,
-            "w": 688,
-            "h": 138
-          },
-          "docW": 1440,
-          "winW": 1440
-        },
-        "3": {
-          "phase": "3",
-          "chunks": 2,
-          "roles": [
-            "before",
-            "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
-          ],
-          "minFont": 10.127,
-          "focus": {
-            "x": 16,
-            "y": 408,
-            "w": 688,
-            "h": 148
-          },
-          "docW": 1440,
-          "winW": 1440
-        },
-        "4": {
-          "phase": "4",
-          "chunks": 2,
-          "roles": [
-            "before",
-            "after",
-            "feed",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
-          ],
-          "minFont": 10.127,
           "focus": {
             "x": 396,
             "y": 76,
             "w": 308,
             "h": 158
           },
-          "docW": 1440,
-          "winW": 1440
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.503
         },
-        "5": {
-          "phase": "5",
-          "chunks": 2,
+        "3": {
+          "phase": "3",
+          "chunks": 0,
           "roles": [
             "before",
             "after",
             "feed",
             "count",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
+            "empty"
           ],
-          "minFont": 10.127,
           "focus": {
             "x": 16,
-            "y": 76,
+            "y": 364,
             "w": 688,
-            "h": 188
+            "h": 58
           },
-          "docW": 1440,
-          "winW": 1440
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.503
         }
       }
     },
     {
       "name": "zh-desktop-direct",
+      "scene": "chunks",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "chunks": 0,
+          "roles": [],
+          "focus": {
+            "x": 16,
+            "y": 68,
+            "w": 688,
+            "h": 188
+          },
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.81
+        },
+        "1": {
+          "phase": "1",
+          "chunks": 1,
+          "roles": [
+            "plan-chunk",
+            "plan-cap",
+            "cap-note"
+          ],
+          "focus": {
+            "x": 16,
+            "y": 68,
+            "w": 688,
+            "h": 188
+          },
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.81
+        },
+        "2": {
+          "phase": "2",
+          "chunks": 2,
+          "roles": [
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note"
+          ],
+          "focus": {
+            "x": 16,
+            "y": 68,
+            "w": 688,
+            "h": 188
+          },
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.81
+        },
+        "3": {
+          "phase": "3",
+          "chunks": 2,
+          "roles": [
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "focus": {
+            "x": 16,
+            "y": 272,
+            "w": 688,
+            "h": 148
+          },
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.81
+        }
+      }
+    },
+    {
+      "name": "zh-desktop-direct",
+      "scene": "replace",
       "phases": {
         "0": {
           "phase": "0",
@@ -334,129 +889,321 @@
             "before",
             "after"
           ],
-          "minFont": 10.127,
           "focus": {
             "x": 16,
             "y": 76,
             "w": 308,
             "h": 158
           },
-          "docW": 1440,
-          "winW": 1440
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.503
         },
         "1": {
           "phase": "1",
-          "chunks": 1,
+          "chunks": 0,
           "roles": [
             "before",
             "after",
-            "plan-chunk",
-            "plan-cap",
-            "cap-note"
+            "feed"
           ],
-          "minFont": 10.127,
           "focus": {
             "x": 16,
             "y": 268,
             "w": 688,
-            "h": 138
+            "h": 78
           },
-          "docW": 1440,
-          "winW": 1440
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.503
         },
         "2": {
           "phase": "2",
-          "chunks": 2,
+          "chunks": 0,
           "roles": [
             "before",
             "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note"
+            "feed"
           ],
-          "minFont": 10.127,
-          "focus": {
-            "x": 16,
-            "y": 268,
-            "w": 688,
-            "h": 138
-          },
-          "docW": 1440,
-          "winW": 1440
-        },
-        "3": {
-          "phase": "3",
-          "chunks": 2,
-          "roles": [
-            "before",
-            "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
-          ],
-          "minFont": 10.127,
-          "focus": {
-            "x": 16,
-            "y": 408,
-            "w": 688,
-            "h": 148
-          },
-          "docW": 1440,
-          "winW": 1440
-        },
-        "4": {
-          "phase": "4",
-          "chunks": 2,
-          "roles": [
-            "before",
-            "after",
-            "feed",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
-          ],
-          "minFont": 10.127,
           "focus": {
             "x": 396,
             "y": 76,
             "w": 308,
             "h": 158
           },
-          "docW": 1440,
-          "winW": 1440
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.503
         },
-        "5": {
-          "phase": "5",
-          "chunks": 2,
+        "3": {
+          "phase": "3",
+          "chunks": 0,
           "roles": [
             "before",
             "after",
             "feed",
             "count",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
+            "empty"
           ],
-          "minFont": 10.127,
           "focus": {
             "x": 16,
-            "y": 76,
+            "y": 364,
             "w": 688,
-            "h": 188
+            "h": 58
           },
-          "docW": 1440,
-          "winW": 1440
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.503
         }
       }
     },
     {
       "name": "zh-desktop-previous",
+      "scene": "chunks",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "chunks": 0,
+          "roles": [],
+          "focus": {
+            "x": 16,
+            "y": 68,
+            "w": 688,
+            "h": 188
+          },
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.81
+        },
+        "1": {
+          "phase": "1",
+          "chunks": 1,
+          "roles": [
+            "plan-chunk",
+            "plan-cap",
+            "cap-note"
+          ],
+          "focus": {
+            "x": 16,
+            "y": 68,
+            "w": 688,
+            "h": 188
+          },
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.81
+        },
+        "2": {
+          "phase": "2",
+          "chunks": 2,
+          "roles": [
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note"
+          ],
+          "focus": {
+            "x": 16,
+            "y": 68,
+            "w": 688,
+            "h": 188
+          },
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.81
+        },
+        "3": {
+          "phase": "3",
+          "chunks": 2,
+          "roles": [
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "focus": {
+            "x": 16,
+            "y": 272,
+            "w": 688,
+            "h": 148
+          },
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.81
+        }
+      }
+    },
+    {
+      "name": "zh-desktop-previous",
+      "scene": "replace",
       "phases": {
         "0": {
           "phase": "0",
@@ -465,129 +1212,321 @@
             "before",
             "after"
           ],
-          "minFont": 10.127,
           "focus": {
             "x": 16,
             "y": 76,
             "w": 308,
             "h": 158
           },
-          "docW": 1440,
-          "winW": 1440
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.503
         },
         "1": {
           "phase": "1",
-          "chunks": 1,
+          "chunks": 0,
           "roles": [
             "before",
             "after",
-            "plan-chunk",
-            "plan-cap",
-            "cap-note"
+            "feed"
           ],
-          "minFont": 10.127,
           "focus": {
             "x": 16,
             "y": 268,
             "w": 688,
-            "h": 138
+            "h": 78
           },
-          "docW": 1440,
-          "winW": 1440
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.503
         },
         "2": {
           "phase": "2",
-          "chunks": 2,
+          "chunks": 0,
           "roles": [
             "before",
             "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note"
+            "feed"
           ],
-          "minFont": 10.127,
-          "focus": {
-            "x": 16,
-            "y": 268,
-            "w": 688,
-            "h": 138
-          },
-          "docW": 1440,
-          "winW": 1440
-        },
-        "3": {
-          "phase": "3",
-          "chunks": 2,
-          "roles": [
-            "before",
-            "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
-          ],
-          "minFont": 10.127,
-          "focus": {
-            "x": 16,
-            "y": 408,
-            "w": 688,
-            "h": 148
-          },
-          "docW": 1440,
-          "winW": 1440
-        },
-        "4": {
-          "phase": "4",
-          "chunks": 2,
-          "roles": [
-            "before",
-            "after",
-            "feed",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
-          ],
-          "minFont": 10.127,
           "focus": {
             "x": 396,
             "y": 76,
             "w": 308,
             "h": 158
           },
-          "docW": 1440,
-          "winW": 1440
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.503
         },
-        "5": {
-          "phase": "5",
-          "chunks": 2,
+        "3": {
+          "phase": "3",
+          "chunks": 0,
           "roles": [
             "before",
             "after",
             "feed",
             "count",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
+            "empty"
           ],
-          "minFont": 10.127,
           "focus": {
             "x": 16,
-            "y": 76,
+            "y": 364,
             "w": 688,
-            "h": 188
+            "h": 58
           },
-          "docW": 1440,
-          "winW": 1440
+          "svg": {
+            "top": 107,
+            "bottom": 686,
+            "h": 579,
+            "left": 321,
+            "right": 1387
+          },
+          "caption": {
+            "top": 708,
+            "bottom": 799,
+            "h": 90,
+            "left": 308,
+            "right": 1400
+          },
+          "controls": {
+            "top": 699,
+            "bottom": 848,
+            "h": 150,
+            "left": 308,
+            "right": 1400
+          },
+          "docH": 900,
+          "winH": 900,
+          "minFont": 13.503
         }
       }
     },
     {
       "name": "zh-360-direct",
+      "scene": "chunks",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "chunks": 0,
+          "roles": [],
+          "focus": {
+            "x": 4,
+            "y": 40,
+            "w": 292,
+            "h": 148
+          },
+          "svg": {
+            "top": 223,
+            "bottom": 581,
+            "h": 358,
+            "left": 19,
+            "right": 341
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 348
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 348
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 11.836
+        },
+        "1": {
+          "phase": "1",
+          "chunks": 1,
+          "roles": [
+            "plan-chunk",
+            "plan-cap",
+            "cap-note"
+          ],
+          "focus": {
+            "x": 4,
+            "y": 40,
+            "w": 292,
+            "h": 148
+          },
+          "svg": {
+            "top": 223,
+            "bottom": 581,
+            "h": 358,
+            "left": 19,
+            "right": 341
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 348
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 348
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 11.836
+        },
+        "2": {
+          "phase": "2",
+          "chunks": 2,
+          "roles": [
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note"
+          ],
+          "focus": {
+            "x": 4,
+            "y": 40,
+            "w": 292,
+            "h": 148
+          },
+          "svg": {
+            "top": 223,
+            "bottom": 581,
+            "h": 358,
+            "left": 19,
+            "right": 341
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 348
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 348
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 11.836
+        },
+        "3": {
+          "phase": "3",
+          "chunks": 2,
+          "roles": [
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "focus": {
+            "x": 4,
+            "y": 190,
+            "w": 292,
+            "h": 108
+          },
+          "svg": {
+            "top": 223,
+            "bottom": 581,
+            "h": 358,
+            "left": 19,
+            "right": 341
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 348
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 348
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 11.836
+        }
+      }
+    },
+    {
+      "name": "zh-360-direct",
+      "scene": "replace",
       "phases": {
         "0": {
           "phase": "0",
@@ -596,127 +1535,318 @@
             "before",
             "after"
           ],
-          "minFont": 11.298,
           "focus": {
-            "x": 11,
-            "y": 54,
-            "w": 278,
-            "h": 138
+            "x": 4,
+            "y": 36,
+            "w": 292,
+            "h": 92
           },
-          "docW": 360,
-          "winW": 360
+          "svg": {
+            "top": 231,
+            "bottom": 581,
+            "h": 350,
+            "left": 19,
+            "right": 341
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 348
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 348
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 11.298
         },
         "1": {
           "phase": "1",
-          "chunks": 1,
+          "chunks": 0,
           "roles": [
             "before",
-            "after",
-            "plan-chunk",
-            "plan-cap",
-            "cap-note"
+            "after"
           ],
-          "minFont": 11.298,
           "focus": {
-            "x": 11,
-            "y": 368,
-            "w": 278,
-            "h": 158
+            "x": 4,
+            "y": 36,
+            "w": 292,
+            "h": 92
           },
-          "docW": 360,
-          "winW": 360
+          "svg": {
+            "top": 231,
+            "bottom": 581,
+            "h": 350,
+            "left": 19,
+            "right": 341
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 348
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 348
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 11.298
         },
         "2": {
           "phase": "2",
-          "chunks": 2,
+          "chunks": 0,
           "roles": [
             "before",
-            "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note"
+            "after"
           ],
-          "minFont": 11.298,
           "focus": {
-            "x": 11,
-            "y": 368,
-            "w": 278,
-            "h": 158
+            "x": 4,
+            "y": 134,
+            "w": 292,
+            "h": 92
           },
-          "docW": 360,
-          "winW": 360
+          "svg": {
+            "top": 231,
+            "bottom": 581,
+            "h": 350,
+            "left": 19,
+            "right": 341
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 348
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 348
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 11.298
         },
         "3": {
           "phase": "3",
-          "chunks": 2,
-          "roles": [
-            "before",
-            "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
-          ],
-          "minFont": 11.298,
-          "focus": {
-            "x": 11,
-            "y": 536,
-            "w": 278,
-            "h": 168
-          },
-          "docW": 360,
-          "winW": 360
-        },
-        "4": {
-          "phase": "4",
-          "chunks": 2,
-          "roles": [
-            "before",
-            "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
-          ],
-          "minFont": 11.298,
-          "focus": {
-            "x": 11,
-            "y": 200,
-            "w": 278,
-            "h": 138
-          },
-          "docW": 360,
-          "winW": 360
-        },
-        "5": {
-          "phase": "5",
-          "chunks": 2,
+          "chunks": 0,
           "roles": [
             "before",
             "after",
             "count",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
+            "empty"
           ],
-          "minFont": 11.298,
           "focus": {
-            "x": 11,
-            "y": 54,
-            "w": 278,
-            "h": 308
+            "x": 4,
+            "y": 228,
+            "w": 292,
+            "h": 48
           },
-          "docW": 360,
-          "winW": 360
+          "svg": {
+            "top": 231,
+            "bottom": 581,
+            "h": 350,
+            "left": 19,
+            "right": 341
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 348
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 348
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 11.298
         }
       }
     },
     {
       "name": "zh-360-previous",
+      "scene": "chunks",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "chunks": 0,
+          "roles": [],
+          "focus": {
+            "x": 4,
+            "y": 40,
+            "w": 292,
+            "h": 148
+          },
+          "svg": {
+            "top": 223,
+            "bottom": 581,
+            "h": 358,
+            "left": 19,
+            "right": 341
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 348
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 348
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 11.836
+        },
+        "1": {
+          "phase": "1",
+          "chunks": 1,
+          "roles": [
+            "plan-chunk",
+            "plan-cap",
+            "cap-note"
+          ],
+          "focus": {
+            "x": 4,
+            "y": 40,
+            "w": 292,
+            "h": 148
+          },
+          "svg": {
+            "top": 223,
+            "bottom": 581,
+            "h": 358,
+            "left": 19,
+            "right": 341
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 348
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 348
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 11.836
+        },
+        "2": {
+          "phase": "2",
+          "chunks": 2,
+          "roles": [
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note"
+          ],
+          "focus": {
+            "x": 4,
+            "y": 40,
+            "w": 292,
+            "h": 148
+          },
+          "svg": {
+            "top": 223,
+            "bottom": 581,
+            "h": 358,
+            "left": 19,
+            "right": 341
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 348
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 348
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 11.836
+        },
+        "3": {
+          "phase": "3",
+          "chunks": 2,
+          "roles": [
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "focus": {
+            "x": 4,
+            "y": 190,
+            "w": 292,
+            "h": 108
+          },
+          "svg": {
+            "top": 223,
+            "bottom": 581,
+            "h": 358,
+            "left": 19,
+            "right": 341
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 348
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 348
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 11.836
+        }
+      }
+    },
+    {
+      "name": "zh-360-previous",
+      "scene": "replace",
       "phases": {
         "0": {
           "phase": "0",
@@ -725,127 +1855,318 @@
             "before",
             "after"
           ],
-          "minFont": 11.298,
           "focus": {
-            "x": 11,
-            "y": 54,
-            "w": 278,
-            "h": 138
+            "x": 4,
+            "y": 36,
+            "w": 292,
+            "h": 92
           },
-          "docW": 360,
-          "winW": 360
+          "svg": {
+            "top": 231,
+            "bottom": 581,
+            "h": 350,
+            "left": 19,
+            "right": 341
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 348
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 348
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 11.298
         },
         "1": {
           "phase": "1",
-          "chunks": 1,
+          "chunks": 0,
           "roles": [
             "before",
-            "after",
-            "plan-chunk",
-            "plan-cap",
-            "cap-note"
+            "after"
           ],
-          "minFont": 11.298,
           "focus": {
-            "x": 11,
-            "y": 368,
-            "w": 278,
-            "h": 158
+            "x": 4,
+            "y": 36,
+            "w": 292,
+            "h": 92
           },
-          "docW": 360,
-          "winW": 360
+          "svg": {
+            "top": 231,
+            "bottom": 581,
+            "h": 350,
+            "left": 19,
+            "right": 341
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 348
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 348
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 11.298
         },
         "2": {
           "phase": "2",
-          "chunks": 2,
+          "chunks": 0,
           "roles": [
             "before",
-            "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note"
+            "after"
           ],
-          "minFont": 11.298,
           "focus": {
-            "x": 11,
-            "y": 368,
-            "w": 278,
-            "h": 158
+            "x": 4,
+            "y": 134,
+            "w": 292,
+            "h": 92
           },
-          "docW": 360,
-          "winW": 360
+          "svg": {
+            "top": 231,
+            "bottom": 581,
+            "h": 350,
+            "left": 19,
+            "right": 341
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 348
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 348
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 11.298
         },
         "3": {
           "phase": "3",
-          "chunks": 2,
-          "roles": [
-            "before",
-            "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
-          ],
-          "minFont": 11.298,
-          "focus": {
-            "x": 11,
-            "y": 536,
-            "w": 278,
-            "h": 168
-          },
-          "docW": 360,
-          "winW": 360
-        },
-        "4": {
-          "phase": "4",
-          "chunks": 2,
-          "roles": [
-            "before",
-            "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
-          ],
-          "minFont": 11.298,
-          "focus": {
-            "x": 11,
-            "y": 200,
-            "w": 278,
-            "h": 138
-          },
-          "docW": 360,
-          "winW": 360
-        },
-        "5": {
-          "phase": "5",
-          "chunks": 2,
+          "chunks": 0,
           "roles": [
             "before",
             "after",
             "count",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
+            "empty"
           ],
-          "minFont": 11.298,
           "focus": {
-            "x": 11,
-            "y": 54,
-            "w": 278,
-            "h": 308
+            "x": 4,
+            "y": 228,
+            "w": 292,
+            "h": 48
           },
-          "docW": 360,
-          "winW": 360
+          "svg": {
+            "top": 231,
+            "bottom": 581,
+            "h": 350,
+            "left": 19,
+            "right": 341
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 348
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 348
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 11.298
         }
       }
     },
     {
       "name": "zh-390-direct",
+      "scene": "chunks",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "chunks": 0,
+          "roles": [],
+          "focus": {
+            "x": 4,
+            "y": 40,
+            "w": 292,
+            "h": 148
+          },
+          "svg": {
+            "top": 207,
+            "bottom": 581,
+            "h": 374,
+            "left": 19,
+            "right": 371
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 378
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 378
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 12.936
+        },
+        "1": {
+          "phase": "1",
+          "chunks": 1,
+          "roles": [
+            "plan-chunk",
+            "plan-cap",
+            "cap-note"
+          ],
+          "focus": {
+            "x": 4,
+            "y": 40,
+            "w": 292,
+            "h": 148
+          },
+          "svg": {
+            "top": 207,
+            "bottom": 581,
+            "h": 374,
+            "left": 19,
+            "right": 371
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 378
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 378
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 12.936
+        },
+        "2": {
+          "phase": "2",
+          "chunks": 2,
+          "roles": [
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note"
+          ],
+          "focus": {
+            "x": 4,
+            "y": 40,
+            "w": 292,
+            "h": 148
+          },
+          "svg": {
+            "top": 207,
+            "bottom": 581,
+            "h": 374,
+            "left": 19,
+            "right": 371
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 378
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 378
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 12.936
+        },
+        "3": {
+          "phase": "3",
+          "chunks": 2,
+          "roles": [
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "focus": {
+            "x": 4,
+            "y": 190,
+            "w": 292,
+            "h": 108
+          },
+          "svg": {
+            "top": 207,
+            "bottom": 581,
+            "h": 374,
+            "left": 19,
+            "right": 371
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 378
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 378
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 12.936
+        }
+      }
+    },
+    {
+      "name": "zh-390-direct",
+      "scene": "replace",
       "phases": {
         "0": {
           "phase": "0",
@@ -854,127 +2175,318 @@
             "before",
             "after"
           ],
-          "minFont": 12.348,
           "focus": {
-            "x": 11,
-            "y": 54,
-            "w": 278,
-            "h": 138
+            "x": 4,
+            "y": 36,
+            "w": 292,
+            "h": 92
           },
-          "docW": 390,
-          "winW": 390
+          "svg": {
+            "top": 216,
+            "bottom": 581,
+            "h": 365,
+            "left": 19,
+            "right": 371
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 378
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 378
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 12.348
         },
         "1": {
           "phase": "1",
-          "chunks": 1,
+          "chunks": 0,
           "roles": [
             "before",
-            "after",
-            "plan-chunk",
-            "plan-cap",
-            "cap-note"
+            "after"
           ],
-          "minFont": 12.348,
           "focus": {
-            "x": 11,
-            "y": 368,
-            "w": 278,
-            "h": 158
+            "x": 4,
+            "y": 36,
+            "w": 292,
+            "h": 92
           },
-          "docW": 390,
-          "winW": 390
+          "svg": {
+            "top": 216,
+            "bottom": 581,
+            "h": 365,
+            "left": 19,
+            "right": 371
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 378
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 378
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 12.348
         },
         "2": {
           "phase": "2",
-          "chunks": 2,
+          "chunks": 0,
           "roles": [
             "before",
-            "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note"
+            "after"
           ],
-          "minFont": 12.348,
           "focus": {
-            "x": 11,
-            "y": 368,
-            "w": 278,
-            "h": 158
+            "x": 4,
+            "y": 134,
+            "w": 292,
+            "h": 92
           },
-          "docW": 390,
-          "winW": 390
+          "svg": {
+            "top": 216,
+            "bottom": 581,
+            "h": 365,
+            "left": 19,
+            "right": 371
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 378
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 378
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 12.348
         },
         "3": {
           "phase": "3",
-          "chunks": 2,
-          "roles": [
-            "before",
-            "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
-          ],
-          "minFont": 12.348,
-          "focus": {
-            "x": 11,
-            "y": 536,
-            "w": 278,
-            "h": 168
-          },
-          "docW": 390,
-          "winW": 390
-        },
-        "4": {
-          "phase": "4",
-          "chunks": 2,
-          "roles": [
-            "before",
-            "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
-          ],
-          "minFont": 12.348,
-          "focus": {
-            "x": 11,
-            "y": 200,
-            "w": 278,
-            "h": 138
-          },
-          "docW": 390,
-          "winW": 390
-        },
-        "5": {
-          "phase": "5",
-          "chunks": 2,
+          "chunks": 0,
           "roles": [
             "before",
             "after",
             "count",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
+            "empty"
           ],
-          "minFont": 12.348,
           "focus": {
-            "x": 11,
-            "y": 54,
-            "w": 278,
-            "h": 308
+            "x": 4,
+            "y": 228,
+            "w": 292,
+            "h": 48
           },
-          "docW": 390,
-          "winW": 390
+          "svg": {
+            "top": 216,
+            "bottom": 581,
+            "h": 365,
+            "left": 19,
+            "right": 371
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 378
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 378
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 12.348
         }
       }
     },
     {
       "name": "zh-390-previous",
+      "scene": "chunks",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "chunks": 0,
+          "roles": [],
+          "focus": {
+            "x": 4,
+            "y": 40,
+            "w": 292,
+            "h": 148
+          },
+          "svg": {
+            "top": 207,
+            "bottom": 581,
+            "h": 374,
+            "left": 19,
+            "right": 371
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 378
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 378
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 12.936
+        },
+        "1": {
+          "phase": "1",
+          "chunks": 1,
+          "roles": [
+            "plan-chunk",
+            "plan-cap",
+            "cap-note"
+          ],
+          "focus": {
+            "x": 4,
+            "y": 40,
+            "w": 292,
+            "h": 148
+          },
+          "svg": {
+            "top": 207,
+            "bottom": 581,
+            "h": 374,
+            "left": 19,
+            "right": 371
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 378
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 378
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 12.936
+        },
+        "2": {
+          "phase": "2",
+          "chunks": 2,
+          "roles": [
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note"
+          ],
+          "focus": {
+            "x": 4,
+            "y": 40,
+            "w": 292,
+            "h": 148
+          },
+          "svg": {
+            "top": 207,
+            "bottom": 581,
+            "h": 374,
+            "left": 19,
+            "right": 371
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 378
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 378
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 12.936
+        },
+        "3": {
+          "phase": "3",
+          "chunks": 2,
+          "roles": [
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "focus": {
+            "x": 4,
+            "y": 190,
+            "w": 292,
+            "h": 108
+          },
+          "svg": {
+            "top": 207,
+            "bottom": 581,
+            "h": 374,
+            "left": 19,
+            "right": 371
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 378
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 378
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 12.936
+        }
+      }
+    },
+    {
+      "name": "zh-390-previous",
+      "scene": "replace",
       "phases": {
         "0": {
           "phase": "0",
@@ -983,127 +2495,318 @@
             "before",
             "after"
           ],
-          "minFont": 12.348,
           "focus": {
-            "x": 11,
-            "y": 54,
-            "w": 278,
-            "h": 138
+            "x": 4,
+            "y": 36,
+            "w": 292,
+            "h": 92
           },
-          "docW": 390,
-          "winW": 390
+          "svg": {
+            "top": 216,
+            "bottom": 581,
+            "h": 365,
+            "left": 19,
+            "right": 371
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 378
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 378
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 12.348
         },
         "1": {
           "phase": "1",
-          "chunks": 1,
+          "chunks": 0,
           "roles": [
             "before",
-            "after",
-            "plan-chunk",
-            "plan-cap",
-            "cap-note"
+            "after"
           ],
-          "minFont": 12.348,
           "focus": {
-            "x": 11,
-            "y": 368,
-            "w": 278,
-            "h": 158
+            "x": 4,
+            "y": 36,
+            "w": 292,
+            "h": 92
           },
-          "docW": 390,
-          "winW": 390
+          "svg": {
+            "top": 216,
+            "bottom": 581,
+            "h": 365,
+            "left": 19,
+            "right": 371
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 378
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 378
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 12.348
         },
         "2": {
           "phase": "2",
-          "chunks": 2,
+          "chunks": 0,
           "roles": [
             "before",
-            "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note"
+            "after"
           ],
-          "minFont": 12.348,
           "focus": {
-            "x": 11,
-            "y": 368,
-            "w": 278,
-            "h": 158
+            "x": 4,
+            "y": 134,
+            "w": 292,
+            "h": 92
           },
-          "docW": 390,
-          "winW": 390
+          "svg": {
+            "top": 216,
+            "bottom": 581,
+            "h": 365,
+            "left": 19,
+            "right": 371
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 378
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 378
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 12.348
         },
         "3": {
           "phase": "3",
-          "chunks": 2,
-          "roles": [
-            "before",
-            "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
-          ],
-          "minFont": 12.348,
-          "focus": {
-            "x": 11,
-            "y": 536,
-            "w": 278,
-            "h": 168
-          },
-          "docW": 390,
-          "winW": 390
-        },
-        "4": {
-          "phase": "4",
-          "chunks": 2,
-          "roles": [
-            "before",
-            "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
-          ],
-          "minFont": 12.348,
-          "focus": {
-            "x": 11,
-            "y": 200,
-            "w": 278,
-            "h": 138
-          },
-          "docW": 390,
-          "winW": 390
-        },
-        "5": {
-          "phase": "5",
-          "chunks": 2,
+          "chunks": 0,
           "roles": [
             "before",
             "after",
             "count",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
+            "empty"
           ],
-          "minFont": 12.348,
           "focus": {
-            "x": 11,
-            "y": 54,
-            "w": 278,
-            "h": 308
+            "x": 4,
+            "y": 228,
+            "w": 292,
+            "h": 48
           },
-          "docW": 390,
-          "winW": 390
+          "svg": {
+            "top": 216,
+            "bottom": 581,
+            "h": 365,
+            "left": 19,
+            "right": 371
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 378
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 378
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 12.348
         }
       }
     },
     {
       "name": "zh-430-direct",
+      "scene": "chunks",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "chunks": 0,
+          "roles": [],
+          "focus": {
+            "x": 4,
+            "y": 40,
+            "w": 292,
+            "h": 148
+          },
+          "svg": {
+            "top": 168,
+            "bottom": 581,
+            "h": 413,
+            "left": 19,
+            "right": 411
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 418
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 418
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 14.403
+        },
+        "1": {
+          "phase": "1",
+          "chunks": 1,
+          "roles": [
+            "plan-chunk",
+            "plan-cap",
+            "cap-note"
+          ],
+          "focus": {
+            "x": 4,
+            "y": 40,
+            "w": 292,
+            "h": 148
+          },
+          "svg": {
+            "top": 168,
+            "bottom": 581,
+            "h": 413,
+            "left": 19,
+            "right": 411
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 418
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 418
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 14.403
+        },
+        "2": {
+          "phase": "2",
+          "chunks": 2,
+          "roles": [
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note"
+          ],
+          "focus": {
+            "x": 4,
+            "y": 40,
+            "w": 292,
+            "h": 148
+          },
+          "svg": {
+            "top": 168,
+            "bottom": 581,
+            "h": 413,
+            "left": 19,
+            "right": 411
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 418
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 418
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 14.403
+        },
+        "3": {
+          "phase": "3",
+          "chunks": 2,
+          "roles": [
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "focus": {
+            "x": 4,
+            "y": 190,
+            "w": 292,
+            "h": 108
+          },
+          "svg": {
+            "top": 168,
+            "bottom": 581,
+            "h": 413,
+            "left": 19,
+            "right": 411
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 418
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 418
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 14.403
+        }
+      }
+    },
+    {
+      "name": "zh-430-direct",
+      "scene": "replace",
       "phases": {
         "0": {
           "phase": "0",
@@ -1112,127 +2815,318 @@
             "before",
             "after"
           ],
-          "minFont": 13.748,
           "focus": {
-            "x": 11,
-            "y": 54,
-            "w": 278,
-            "h": 138
+            "x": 4,
+            "y": 36,
+            "w": 292,
+            "h": 92
           },
-          "docW": 430,
-          "winW": 430
+          "svg": {
+            "top": 178,
+            "bottom": 581,
+            "h": 403,
+            "left": 19,
+            "right": 411
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 418
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 418
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 13.748
         },
         "1": {
           "phase": "1",
-          "chunks": 1,
+          "chunks": 0,
           "roles": [
             "before",
-            "after",
-            "plan-chunk",
-            "plan-cap",
-            "cap-note"
+            "after"
           ],
-          "minFont": 13.748,
           "focus": {
-            "x": 11,
-            "y": 368,
-            "w": 278,
-            "h": 158
+            "x": 4,
+            "y": 36,
+            "w": 292,
+            "h": 92
           },
-          "docW": 430,
-          "winW": 430
+          "svg": {
+            "top": 178,
+            "bottom": 581,
+            "h": 403,
+            "left": 19,
+            "right": 411
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 418
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 418
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 13.748
         },
         "2": {
           "phase": "2",
-          "chunks": 2,
+          "chunks": 0,
           "roles": [
             "before",
-            "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note"
+            "after"
           ],
-          "minFont": 13.748,
           "focus": {
-            "x": 11,
-            "y": 368,
-            "w": 278,
-            "h": 158
+            "x": 4,
+            "y": 134,
+            "w": 292,
+            "h": 92
           },
-          "docW": 430,
-          "winW": 430
+          "svg": {
+            "top": 178,
+            "bottom": 581,
+            "h": 403,
+            "left": 19,
+            "right": 411
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 418
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 418
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 13.748
         },
         "3": {
           "phase": "3",
-          "chunks": 2,
-          "roles": [
-            "before",
-            "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
-          ],
-          "minFont": 13.748,
-          "focus": {
-            "x": 11,
-            "y": 536,
-            "w": 278,
-            "h": 168
-          },
-          "docW": 430,
-          "winW": 430
-        },
-        "4": {
-          "phase": "4",
-          "chunks": 2,
-          "roles": [
-            "before",
-            "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
-          ],
-          "minFont": 13.748,
-          "focus": {
-            "x": 11,
-            "y": 200,
-            "w": 278,
-            "h": 138
-          },
-          "docW": 430,
-          "winW": 430
-        },
-        "5": {
-          "phase": "5",
-          "chunks": 2,
+          "chunks": 0,
           "roles": [
             "before",
             "after",
             "count",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
+            "empty"
           ],
-          "minFont": 13.748,
           "focus": {
-            "x": 11,
-            "y": 54,
-            "w": 278,
-            "h": 308
+            "x": 4,
+            "y": 228,
+            "w": 292,
+            "h": 48
           },
-          "docW": 430,
-          "winW": 430
+          "svg": {
+            "top": 178,
+            "bottom": 581,
+            "h": 403,
+            "left": 19,
+            "right": 411
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 418
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 418
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 13.748
         }
       }
     },
     {
       "name": "zh-430-previous",
+      "scene": "chunks",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "chunks": 0,
+          "roles": [],
+          "focus": {
+            "x": 4,
+            "y": 40,
+            "w": 292,
+            "h": 148
+          },
+          "svg": {
+            "top": 168,
+            "bottom": 581,
+            "h": 413,
+            "left": 19,
+            "right": 411
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 418
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 418
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 14.403
+        },
+        "1": {
+          "phase": "1",
+          "chunks": 1,
+          "roles": [
+            "plan-chunk",
+            "plan-cap",
+            "cap-note"
+          ],
+          "focus": {
+            "x": 4,
+            "y": 40,
+            "w": 292,
+            "h": 148
+          },
+          "svg": {
+            "top": 168,
+            "bottom": 581,
+            "h": 413,
+            "left": 19,
+            "right": 411
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 418
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 418
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 14.403
+        },
+        "2": {
+          "phase": "2",
+          "chunks": 2,
+          "roles": [
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note"
+          ],
+          "focus": {
+            "x": 4,
+            "y": 40,
+            "w": 292,
+            "h": 148
+          },
+          "svg": {
+            "top": 168,
+            "bottom": 581,
+            "h": 413,
+            "left": 19,
+            "right": 411
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 418
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 418
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 14.403
+        },
+        "3": {
+          "phase": "3",
+          "chunks": 2,
+          "roles": [
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "focus": {
+            "x": 4,
+            "y": 190,
+            "w": 292,
+            "h": 108
+          },
+          "svg": {
+            "top": 168,
+            "bottom": 581,
+            "h": 413,
+            "left": 19,
+            "right": 411
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 418
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 418
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 14.403
+        }
+      }
+    },
+    {
+      "name": "zh-430-previous",
+      "scene": "replace",
       "phases": {
         "0": {
           "phase": "0",
@@ -1241,122 +3135,152 @@
             "before",
             "after"
           ],
-          "minFont": 13.748,
           "focus": {
-            "x": 11,
-            "y": 54,
-            "w": 278,
-            "h": 138
+            "x": 4,
+            "y": 36,
+            "w": 292,
+            "h": 92
           },
-          "docW": 430,
-          "winW": 430
+          "svg": {
+            "top": 178,
+            "bottom": 581,
+            "h": 403,
+            "left": 19,
+            "right": 411
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 418
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 418
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 13.748
         },
         "1": {
           "phase": "1",
-          "chunks": 1,
+          "chunks": 0,
           "roles": [
             "before",
-            "after",
-            "plan-chunk",
-            "plan-cap",
-            "cap-note"
+            "after"
           ],
-          "minFont": 13.748,
           "focus": {
-            "x": 11,
-            "y": 368,
-            "w": 278,
-            "h": 158
+            "x": 4,
+            "y": 36,
+            "w": 292,
+            "h": 92
           },
-          "docW": 430,
-          "winW": 430
+          "svg": {
+            "top": 178,
+            "bottom": 581,
+            "h": 403,
+            "left": 19,
+            "right": 411
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 418
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 418
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 13.748
         },
         "2": {
           "phase": "2",
-          "chunks": 2,
+          "chunks": 0,
           "roles": [
             "before",
-            "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note"
+            "after"
           ],
-          "minFont": 13.748,
           "focus": {
-            "x": 11,
-            "y": 368,
-            "w": 278,
-            "h": 158
+            "x": 4,
+            "y": 134,
+            "w": 292,
+            "h": 92
           },
-          "docW": 430,
-          "winW": 430
+          "svg": {
+            "top": 178,
+            "bottom": 581,
+            "h": 403,
+            "left": 19,
+            "right": 411
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 418
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 418
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 13.748
         },
         "3": {
           "phase": "3",
-          "chunks": 2,
-          "roles": [
-            "before",
-            "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
-          ],
-          "minFont": 13.748,
-          "focus": {
-            "x": 11,
-            "y": 536,
-            "w": 278,
-            "h": 168
-          },
-          "docW": 430,
-          "winW": 430
-        },
-        "4": {
-          "phase": "4",
-          "chunks": 2,
-          "roles": [
-            "before",
-            "after",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
-          ],
-          "minFont": 13.748,
-          "focus": {
-            "x": 11,
-            "y": 200,
-            "w": 278,
-            "h": 138
-          },
-          "docW": 430,
-          "winW": 430
-        },
-        "5": {
-          "phase": "5",
-          "chunks": 2,
+          "chunks": 0,
           "roles": [
             "before",
             "after",
             "count",
-            "plan-chunk",
-            "plan-chunk",
-            "cap-note",
-            "zoom-chunk",
-            "half-open"
+            "empty"
           ],
-          "minFont": 13.748,
           "focus": {
-            "x": 11,
-            "y": 54,
-            "w": 278,
-            "h": 308
+            "x": 4,
+            "y": 228,
+            "w": 292,
+            "h": 48
           },
-          "docW": 430,
-          "winW": 430
+          "svg": {
+            "top": 178,
+            "bottom": 581,
+            "h": 403,
+            "left": 19,
+            "right": 411
+          },
+          "caption": {
+            "top": 594,
+            "bottom": 716,
+            "h": 122,
+            "left": 12,
+            "right": 418
+          },
+          "controls": {
+            "top": 588,
+            "bottom": 792,
+            "h": 205,
+            "left": 12,
+            "right": 418
+          },
+          "docH": 844,
+          "winH": 844,
+          "minFont": 13.748
         }
       }
     }
@@ -1364,7 +3288,28 @@
   "deepRows": [
     {
       "name": "en-desktop",
+      "step": 4,
       "open": true,
+      "activeInPanel": true,
+      "tabOk": true,
+      "focusBack": true,
+      "head": true,
+      "body": {
+        "clientW": 489,
+        "scrollW": 489,
+        "left": 951,
+        "right": 1440
+      },
+      "past": [],
+      "katexError": false
+    },
+    {
+      "name": "en-desktop",
+      "step": 5,
+      "open": true,
+      "activeInPanel": true,
+      "tabOk": true,
+      "focusBack": true,
       "head": true,
       "body": {
         "clientW": 489,
@@ -1377,7 +3322,28 @@
     },
     {
       "name": "zh-desktop",
+      "step": 4,
       "open": true,
+      "activeInPanel": true,
+      "tabOk": true,
+      "focusBack": true,
+      "head": true,
+      "body": {
+        "clientW": 489,
+        "scrollW": 489,
+        "left": 951,
+        "right": 1440
+      },
+      "past": [],
+      "katexError": false
+    },
+    {
+      "name": "zh-desktop",
+      "step": 5,
+      "open": true,
+      "activeInPanel": true,
+      "tabOk": true,
+      "focusBack": true,
       "head": true,
       "body": {
         "clientW": 489,
@@ -1390,7 +3356,28 @@
     },
     {
       "name": "en-360",
+      "step": 4,
       "open": true,
+      "activeInPanel": true,
+      "tabOk": true,
+      "focusBack": true,
+      "head": true,
+      "body": {
+        "clientW": 360,
+        "scrollW": 360,
+        "left": 0,
+        "right": 360
+      },
+      "past": [],
+      "katexError": false
+    },
+    {
+      "name": "en-360",
+      "step": 5,
+      "open": true,
+      "activeInPanel": true,
+      "tabOk": true,
+      "focusBack": true,
       "head": true,
       "body": {
         "clientW": 360,
@@ -1403,7 +3390,28 @@
     },
     {
       "name": "zh-360",
+      "step": 4,
       "open": true,
+      "activeInPanel": true,
+      "tabOk": true,
+      "focusBack": true,
+      "head": true,
+      "body": {
+        "clientW": 360,
+        "scrollW": 360,
+        "left": 0,
+        "right": 360
+      },
+      "past": [],
+      "katexError": false
+    },
+    {
+      "name": "zh-360",
+      "step": 5,
+      "open": true,
+      "activeInPanel": true,
+      "tabOk": true,
+      "focusBack": true,
       "head": true,
       "body": {
         "clientW": 360,
@@ -1416,7 +3424,28 @@
     },
     {
       "name": "en-390",
+      "step": 4,
       "open": true,
+      "activeInPanel": true,
+      "tabOk": true,
+      "focusBack": true,
+      "head": true,
+      "body": {
+        "clientW": 390,
+        "scrollW": 390,
+        "left": 0,
+        "right": 390
+      },
+      "past": [],
+      "katexError": false
+    },
+    {
+      "name": "en-390",
+      "step": 5,
+      "open": true,
+      "activeInPanel": true,
+      "tabOk": true,
+      "focusBack": true,
       "head": true,
       "body": {
         "clientW": 390,
@@ -1429,7 +3458,28 @@
     },
     {
       "name": "zh-390",
+      "step": 4,
       "open": true,
+      "activeInPanel": true,
+      "tabOk": true,
+      "focusBack": true,
+      "head": true,
+      "body": {
+        "clientW": 390,
+        "scrollW": 390,
+        "left": 0,
+        "right": 390
+      },
+      "past": [],
+      "katexError": false
+    },
+    {
+      "name": "zh-390",
+      "step": 5,
+      "open": true,
+      "activeInPanel": true,
+      "tabOk": true,
+      "focusBack": true,
       "head": true,
       "body": {
         "clientW": 390,
@@ -1442,7 +3492,28 @@
     },
     {
       "name": "en-430",
+      "step": 4,
       "open": true,
+      "activeInPanel": true,
+      "tabOk": true,
+      "focusBack": true,
+      "head": true,
+      "body": {
+        "clientW": 430,
+        "scrollW": 430,
+        "left": 0,
+        "right": 430
+      },
+      "past": [],
+      "katexError": false
+    },
+    {
+      "name": "en-430",
+      "step": 5,
+      "open": true,
+      "activeInPanel": true,
+      "tabOk": true,
+      "focusBack": true,
       "head": true,
       "body": {
         "clientW": 430,
@@ -1455,7 +3526,28 @@
     },
     {
       "name": "zh-430",
+      "step": 4,
       "open": true,
+      "activeInPanel": true,
+      "tabOk": true,
+      "focusBack": true,
+      "head": true,
+      "body": {
+        "clientW": 430,
+        "scrollW": 430,
+        "left": 0,
+        "right": 430
+      },
+      "past": [],
+      "katexError": false
+    },
+    {
+      "name": "zh-430",
+      "step": 5,
+      "open": true,
+      "activeInPanel": true,
+      "tabOk": true,
+      "focusBack": true,
       "head": true,
       "body": {
         "clientW": 430,

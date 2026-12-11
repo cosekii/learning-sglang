@@ -7,7 +7,7 @@
 - The dashed strip at the top is the question Ch. 12 Step 7 closed with: "live words ? · the final transcript ?". This step answers it.
 - The grey bar is one recording meeting with its two files from Ch. 12: `mic.wav` (blue) and `system.wav` (amber).
 - Two panels fill in: **LIVE PASS · WHILE RECORDING** — words on screen as you talk, Chapter 4's streaming route; **FINAL PASS · AFTER THE END** — both WAVs re-read from the files, the whole file, no hurry, Chapter 4's file route.
-- Two lines: live answers now, the final pass writes the transcript that stays; the chapter's order is live (Step 2), then the final pass's replace, failure and echo (Steps 3–6).
+- Two lines: live answers now, the final pass writes the transcript that stays; the chapter's order is live (Step 2), then the final pass's tracks, cut, replace, failure and echo (Steps 3–7).
 
 ### Why two passes at all
 
@@ -97,22 +97,58 @@ $$ \text{progress} = \frac{i + p}{\text{trackN}}, \quad i = \text{the track-orde
 
 ### Per track, and only finished tracks are written back
 
-`FinalizePass` walks the mode's sources in order — mic, then system — and calls `finalizeTrack` on each with `base = i/trackN`, reporting `base + p/trackN` (`finalize.go:48-61`). If a track's transcribe fails, the pass records the first error and `continue`s to the next track (`finalize.go:62-66`), so mic failing does not stop system. Segments of finished tracks go into `done` (`finalize.go:68-69`). **Only after the loop** does a second loop write the `done` tracks back, each through `ReplaceSegments` for its own source; a track missing from `done` is skipped (`finalize.go:83-95`). Echo dropping compares the mic and system finals before the write (`finalize.go:78-82`). A track with no file or no audio returns nothing to replace (`finalize.go:111-118`, `126-128`); a track with audio but no words still replaces with an empty set (`finalize.go:167-168`). With the first error kept, the meeting is marked failed after the write loop (`finalize.go:96-99`; Step 5 shows the meeting-level result). The WAVs stay because the meeting kept them, or is still holding them until the pass decides (Ch. 12 Step 6).
+`FinalizePass` walks the mode's sources in order — mic, then system — and calls `finalizeTrack` on each with `base = i/trackN`, reporting `base + p/trackN` (`finalize.go:48-61`). If a track's transcribe fails, the pass records the first error and `continue`s to the next track (`finalize.go:62-66`), so mic failing does not stop system. Segments of finished tracks go into `done` (`finalize.go:68-69`). **Only after the loop** does a second loop write the `done` tracks back, each through `ReplaceSegments` for its own source; a track missing from `done` is skipped (`finalize.go:83-95`). Echo dropping compares the mic and system finals before the write (`finalize.go:78-82`). A track with no file or no audio returns nothing to replace (`finalize.go:111-118`, `126-128`); a track with audio but no words still replaces with an empty set (`finalize.go:167-168`). With the first error kept, the meeting is marked failed after the write loop (`finalize.go:96-99`; Step 6 shows the meeting-level result). The WAVs stay because the meeting kept them, or is still holding them until the pass decides (Ch. 12 Step 6).
 
 ### Next
 
-Step 4 shows what a successfully re-read track does to its live lines.
+Step 4 shows how the re-read cuts the WAV.
 
-## Step 4 · Replace, not append
+## Step 4 · How the re-read cuts the WAV
 
-> **In one line:** A track that re-reads well deletes its stored live lines and inserts the final ones in one transaction — the example goes from four live lines to three final lines, and a track with no words re-read replaces with an empty set too.
+> **In one line:** The file read cuts the saved WAV into half-open sample ranges; the planned span is capped at 60 s by default or a smaller remote limit, and padding is added after the cut.
+
+### On the stage
+
+- **THE WAV · 0–60 s**: one chunk covers the whole span.
+- **Remote limit 40 s**: no 850 ms pause appears before 40 s, so the cut is hard at 40 s; the next planned span starts 1 s earlier, at 39 s. The two planned spans read `0–40 s` and `39–60 s`.
+- **ONE CHUNK IN SAMPLES**: `[100, 160)` covers samples 100–159; 160 is not in this chunk.
+- Footnote: the extra 120 ms at each end and the 1.24 s hard-cut overlap are not drawn on the stage.
+
+### Worked numbers behind the stage
+
+| Quantity | Arithmetic | Result |
+|---|---|---|
+| default planned span | `MaxDur` | 60 s |
+| smaller remote limit | `min(60 s, 40 s)` | 40 s (this step's example) |
+| hard-cut restart | `40 s − 1 s` | 39 s |
+| padding per chunk | 120 ms at each end | `2 × 120 ms = 240 ms` |
+| overlap after a normal cut | both neighbours pad into the gap | `2 × 120 ms = 240 ms` |
+| overlap after a hard cut | 1 s rewind + both pads | `1 s + 2 × 120 ms = 1.24 s` |
+
+The first three rows are drawn on the stage. The padding and overlap rows are worked numbers behind the stage, not drawn.
+
+### Plan first, cut, then pad
+
+`PlanChunks` works on the speech regions the VAD found, not on fixed time slots (`chunks.go:91-115`). Regions separated by a pause of 850 ms or less join into one span. Inside a span, the planner looks for a gap of at least 850 ms before the limit and cuts in the middle of that gap; if there is none, it cuts hard at the limit (`chunks.go:117-162`). `MaxDur` limits the planned span, not every emitted chunk: the default is 60 s, and when the remote ASR reports a smaller per-request limit, `min(MaxDur, CapMaxDur)` wins (`chunks.go:26-57`). A `Chunk` stores `Start` and `End` as half-open sample indices, so sample `End` is not part of this chunk; the next chunk may begin at `End` or later, and a span or file boundary can end the run (`chunks.go:10-13`). `clampChunk` then adds 120 ms of padding at both ends, so an emitted chunk can be longer than the planned span (`chunks.go:164-172`). After a hard cut the planner rewinds 1 s, and both neighbours then pad outward: the emitted ranges overlap by 1 s + 2 × 120 ms = 1.24 s. At an ordinary internal cut both neighbours still pad into the gap, so they overlap by 2 × 120 ms = 240 ms (`chunks.go:133-137`). After the first, a chunk shorter than 600 ms merges into the previous one (`chunks.go:174-202`).
+
+This step's example is the hard-cut branch: no qualifying gap before 40 s, so the planner cuts at the limit and rewinds 1 s, making the next planned span 39–60 s. The drawn `0–40 s` and `39–60 s` are planned spans; padding comes after, so the emitted ranges can start before 39 s and end after 40 s.
+
+### Next
+
+Step 5 shows what the chunks' final lines do to the stored live lines.
+
+## Step 5 · Replace, not append
+
+> **In one line:** A track that re-reads well deletes its stored live lines and inserts the final ones in one transaction — the example goes from four live lines to three final lines, and a track with audio but no words re-read replaces with an empty set too.
 
 ### On the stage
 
 - **BEFORE · the store**: the four lines from the live pass — `hi`, `everyone`, `sounds good`, `the next release is Friday` (Step 2's commit rule split "hi" and "everyone" at your pause).
+- **THE CHUNKS · from Step 4**: three chunks are transcribed into the final lines.
 - The **REPLACE** arrow: delete these, insert the re-read.
 - **AFTER · the store**: the three final lines — the file read hears "hi everyone" as one sentence.
-- The count: 4 lines out · 3 lines in. Live split at your pause, the file read hears them together. The file read cuts the WAV into chunks first: a chunk is a half-open sample range (start included, end not), the planned span is at most 60 s by default or `min(60 s, CapMaxDur)` when the remote sets a smaller limit, and padding is added after the cut. A track with no words re-read replaces with an empty set too.
+- The count: 4 lines out · 3 lines in.
+- The empty-set rule: a track with audio but no words re-reads to an empty set, so its live lines go too.
 
 ### The numbers on the stage
 
@@ -120,27 +156,18 @@ Step 4 shows what a successfully re-read track does to its live lines.
 |---|---|---|
 | lines deleted | given on stage | 4 (live) |
 | lines inserted | given on stage | 3 (final) |
-| default planned span | `MaxDur` | 60 s |
-| smaller remote limit | `min(60 s, 40 s)` | 40 s (this step's example) |
-| padding per chunk | 120 ms at each end | `2 × 120 ms = 240 ms` |
-| overlap after a normal cut | both neighbours pad into the gap | `2 × 120 ms = 240 ms` |
-| overlap after a hard cut | 1 s rewind + both pads | `1 s + 2 × 120 ms = 1.24 s` |
 
 The counts differ because the two passes segment differently (Step 2's pause rule against whole speech regions), not because lines were lost: replace is delete-then-insert, and any count is a valid result.
 
-### How the file read cuts chunks
-
-`PlanChunks` works on the speech regions the VAD found, not on fixed time slots (`chunks.go:91-115`). Regions separated by a pause of 850 ms or less join into one span. Inside a span, the planner looks for a gap of at least 850 ms before the limit and cuts in the middle of that gap; if there is none, it cuts hard at the limit (`chunks.go:117-162`). `MaxDur` limits the planned span, not every emitted chunk: the default is 60 s, and when the remote ASR reports a smaller per-request limit, `min(MaxDur, CapMaxDur)` wins (`chunks.go:26-57`). A `Chunk` stores `Start` and `End` as half-open sample indices, so sample `End` is not part of this chunk; the next chunk may begin at `End` or later, and a span or file boundary can end the run (`chunks.go:10-13`). `clampChunk` then adds 120 ms of padding at both ends, so an emitted chunk can be longer than the planned span (`chunks.go:164-172`). After a hard cut the planner rewinds 1 s, and both neighbours then pad outward: the emitted ranges overlap by 1 s + 2 × 120 ms = 1.24 s. At an ordinary internal cut both neighbours still pad into the gap, so they overlap by 2 × 120 ms = 240 ms (`chunks.go:133-137`). After the first, a chunk shorter than 600 ms merges into the previous one (`chunks.go:174-202`).
-
 ### One transaction per track
 
-`ReplaceSegments` deletes every stored line of that meeting and source, then inserts the new set, in one transaction (`sqlitestore/meetings.go:165-194`). The replacement rows are marked `Final: true`, and the mic ones keep their `me` speaker (`finalize.go:396-406`). The new set is whatever the re-read heard — including nothing, so a silent track's live text still goes (`finalize.go:168`). Only tracks that finished the pass reach this point; Step 5 covers a track that did not.
+`ReplaceSegments` deletes every stored line of that meeting and source, then inserts the new set, in one transaction (`sqlitestore/meetings.go:165-194`). The replacement rows are marked `Final: true`, and the mic ones keep their `me` speaker (`finalize.go:396-406`). The new set is whatever the re-read heard — including nothing, so a silent track's live text still goes (`finalize.go:168`). Only tracks that finished the pass reach this point; Step 6 covers a track that did not.
 
 ### Next
 
-Step 5 shows the failure path: a track whose re-read stops mid-way.
+Step 6 shows the failure path: a track whose re-read stops mid-way.
 
-## Step 5 · A failed re-read keeps the live lines
+## Step 6 · A failed re-read keeps the live lines
 
 > **In one line:** In a second constructed case, system's re-read fails mid-track: its live lines stay in the store, the meeting is marked interrupted, and the recording waits seven days for a reprocess; a meeting that kept no recording cannot be reprocessed.
 
@@ -157,9 +184,9 @@ Inside the pass, a failing track is skipped — its error is remembered and the 
 
 ### Next
 
-One more cleanup belongs to both passes: the microphone also heard the speakers. Step 6 drops those echo lines.
+One more cleanup belongs to both passes: the microphone also heard the speakers. Step 7 drops those echo lines.
 
-## Step 6 · The mic heard the speakers too
+## Step 7 · The mic heard the speakers too
 
 > **In one line:** A mic line that shares 3-word runs with the system speech within ±2 s, over at least half its words, is an echo: the whole line is dropped, never rewritten — checked live, and again after the final pass.
 
