@@ -8,9 +8,14 @@
   import {
     BATCH_WAIT_MAX_SIZE,
     BATCH_WAIT_READY_IDS,
+    BATCH_WAIT_FIRST_ID,
+    BATCH_WAIT_FIRST_ARRIVAL_MS,
     BATCH_WAIT_LATE_ID,
     BATCH_WAIT_LATE_MS,
+    BATCH_WAIT_DEFAULT_MS,
     BATCH_WAIT_ACTIVE_MS,
+    BATCH_WAIT_WHEN_IDLE,
+    BATCH_WAIT_DEADLINE_MS,
     BATCH_WAIT_ADDED_MS,
     BATCH_WAIT_EMPTY_SLOTS,
     AR_TEACHING_MAX_RUNNING,
@@ -89,8 +94,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'A and B are already queued, but C arrives later. A five-ms collection budget delays A and B by five ms.',
-    captionZh: 'A、B 已在队列，C 还没到。若为凑批等 5 ms，A、B 就晚 5 ms 开始计算。',
+    caption: 'The shipped zero-wait path starts A and B now. The five-ms comparison starts them five ms later; C misses both.',
+    captionZh: '出厂的零等待路径立即收集 A、B。教学对照等到 5 ms，C 在 6 ms 才到，仍没赶上。',
   }, {
     caption: 'A and B each add one token; A finishes. C passes both budget checks, then B and C add one token.',
     captionZh: 'A、B 各加一个 token，A 结束。C 通过两项检查，随后 B、C 各加一个 token。',
@@ -148,10 +153,10 @@
     window.addEventListener('resize', update);
     return () => { query.removeEventListener('change', update); window.removeEventListener('resize', update); };
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 3 ? 308 : step === 4 ? 320 : step === 1 ? 304 : step === 2 ? 250 : step === 6 ? 250 : step === 7 ? 260 : step === 5 ? ($lang === 'zh' ? (viewportWidth >= 430 ? 325 : 350) : (viewportWidth <= 360 ? 310 : 325)) : 680) : step === 7 ? 400 : step === 2 ? 460 : step >= 3 ? 500 : step > 0 ? 450 : 410);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 3 ? 308 : step === 4 ? 320 : step === 1 ? 304 : step === 2 ? 250 : step === 6 ? 250 : step === 7 ? 260 : step === 5 ? ($lang === 'zh' ? (viewportWidth >= 430 ? 325 : 350) : (viewportWidth <= 360 ? 310 : 325)) : step === 0 ? 310 : 680) : step === 7 ? 400 : step === 2 ? 460 : step >= 3 ? 500 : step > 0 ? 450 : 410);
   const panels = $derived([
-    { x: phone ? 15 : 20, y: phone ? 82 : 86, wait: 0 },
-    { x: phone ? 15 : 375, y: phone ? 330 : 86, wait: BATCH_WAIT_ACTIVE_MS },
+    { x: phone ? 15 : 20, y: phone ? 82 : 86, wait: BATCH_WAIT_DEFAULT_MS },
+    { x: phone ? 15 : 375, y: phone ? 82 : 86, wait: BATCH_WAIT_ACTIVE_MS },
   ]);
   const arPanels = $derived([
     { x: phone ? 15 : 20, y: phone ? 76 : 86, title: t('ROUND 1 DECODE · A and B unfinished', '第 1 轮 decode · A、B 未完成'), running: AR_ROUND_ONE_RUNNING_IDS, waiting: AR_ROUND_ONE_WAITING_IDS },
@@ -270,39 +275,62 @@
         </marker>
       </defs>
       {#if step === 0}
-      <text x={phone ? 15 : 20} y="20" class="tag strong">SimpleScheduler.collect_batch · {phone ? t('same arrivals', '两幅图使用相同到达顺序') : t('same arrivals in both panels', '两幅图使用相同到达顺序')}</text>
-      <text x={phone ? 15 : 20} y="44" class="tag">max_batch_size = {BATCH_WAIT_MAX_SIZE} · {BATCH_WAIT_READY_IDS.join('、')} @ 0 ms · {BATCH_WAIT_LATE_ID} @ {BATCH_WAIT_LATE_MS} ms</text>
+      <text x={phone ? 15 : 20} y="20" class="tag strong">SimpleScheduler.collect_batch · {t('shipped path plays first', '先演出厂路径')}</text>
+      <text x={phone ? 15 : 20} y="44" class="tag">{phone ? t(`${BATCH_WAIT_FIRST_ID} first @ ${BATCH_WAIT_FIRST_ARRIVAL_MS} ms · B ready · ${BATCH_WAIT_LATE_ID} @ ${BATCH_WAIT_LATE_MS} ms · cap ${BATCH_WAIT_MAX_SIZE}`, `${BATCH_WAIT_FIRST_ID} ${BATCH_WAIT_FIRST_ARRIVAL_MS} ms 首到 · B 就绪 · ${BATCH_WAIT_LATE_ID} ${BATCH_WAIT_LATE_MS} ms 到 · 上限 ${BATCH_WAIT_MAX_SIZE}`) : t(`max_batch_size = ${BATCH_WAIT_MAX_SIZE} · ${BATCH_WAIT_FIRST_ID} arrives first at ${BATCH_WAIT_FIRST_ARRIVAL_MS} ms · B also ready · ${BATCH_WAIT_LATE_ID} @ ${BATCH_WAIT_LATE_MS} ms`, `max_batch_size = ${BATCH_WAIT_MAX_SIZE} · ${BATCH_WAIT_FIRST_ID} 在 ${BATCH_WAIT_FIRST_ARRIVAL_MS} ms 首到 · B 也已就绪 · ${BATCH_WAIT_LATE_ID} 在 ${BATCH_WAIT_LATE_MS} ms 到`)}</text>
       <text x={phone ? 15 : 20} y="66" class="tag">{t('Blue: queued work · orange: extra collection wait', '蓝色：已排队的工作 · 橙色：额外的凑批等待')}</text>
 
       {#each panels as panel}
         {@const delayed = panel.wait > 0}
         {@const started = delayed ? phase >= 3 : phase >= 1}
         {@const cursorMs = delayed && phase >= 2 ? BATCH_WAIT_ACTIVE_MS : 0}
-        <rect x={panel.x} y={panel.y} width={phone ? 270 : 325} height="222" rx="12" fill="var(--bg)" stroke={delayed ? 'var(--gen)' : 'var(--accent)'} stroke-width={delayed ? 1 : 2} />
-        <text x={panel.x + 14} y={panel.y + 25} class="rowlabel">max_batch_wait_ms = {panel.wait}</text>
-        <text x={panel.x + 14} y={panel.y + 48} class="tag">{started ? t('collected batch slots', '已经收集的 batch 位置') : t('batch slots when collection starts', '开始收集时的 batch 空位')}</text>
+        {#if phone && phase === 4}
+          {@const compactY = delayed ? 186 : 82}
+          <g data-batch-panel={delayed ? 'teaching' : 'shipped'}>
+            <rect x="15" y={compactY} width="270" height="78" rx="12" fill="var(--bg)" stroke={delayed ? 'var(--gen)' : 'var(--accent)'} stroke-width={delayed ? 1 : 2} />
+            <text x="29" y={compactY + 15} class="rowlabel">{delayed ? t('TEACHING', '教学对照') : t('SHIPPED', '出厂')} · max_batch_wait_ms = {panel.wait}</text>
+            <text x="29" y={compactY + 32} class="tag">{delayed ? `batch_wait_when_idle = ${BATCH_WAIT_WHEN_IDLE}` : `${BATCH_WAIT_READY_IDS.length} ${t('ready', '份现成工作')} + ${BATCH_WAIT_EMPTY_SLOTS} ${t('empty slots', '个空位')}`}</text>
+            <text data-batch-result x="29" y={compactY + 49} class="tag strong">{delayed ? `${BATCH_WAIT_FIRST_ARRIVAL_MS} + ${BATCH_WAIT_ACTIVE_MS} = ${BATCH_WAIT_DEADLINE_MS} ms · ${t('compute starts', '开始计算')}` : `A + B · ${t('compute starts at', '开始计算')} ${panel.wait} ms`}</text>
+            <text x="29" y={compactY + 66} class="tag strong">{BATCH_WAIT_LATE_ID}</text>
+            <text x="47" y={compactY + 66} class="tag">@ {BATCH_WAIT_LATE_MS} ms · {t('misses this collection', '错过这次收集')}</text>
+          </g>
+        {:else if !phone || (delayed ? phase >= 2 : phase < 2)}
+        <g data-batch-panel={delayed ? 'teaching' : 'shipped'}>
+        <rect x={panel.x} y={panel.y} width={phone ? 270 : 325} height={phone ? 182 : 222} rx="12" fill="var(--bg)" stroke={delayed ? 'var(--gen)' : 'var(--accent)'} stroke-width={delayed ? 1 : 2} />
+        <text x={panel.x + 14} y={panel.y + 25} class="rowlabel">{delayed ? t('TEACHING', '教学对照') : t('SHIPPED', '出厂')} · max_batch_wait_ms = {panel.wait}</text>
+        <text x={panel.x + 14} y={panel.y + 48} class="tag">{delayed ? `batch_wait_when_idle = ${BATCH_WAIT_WHEN_IDLE}` : t('ready work → collect immediately', '现成工作 → 立即收集')}</text>
         {#each Array(BATCH_WAIT_MAX_SIZE) as _, i}
-          <rect x={panel.x + 16 + i * (phone ? 58 : 68)} y={panel.y + 61} width={phone ? 48 : 56} height="36" rx="6" fill={i < BATCH_WAIT_READY_IDS.length ? 'var(--accent-soft)' : 'white'} stroke={i < BATCH_WAIT_READY_IDS.length ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={i < BATCH_WAIT_READY_IDS.length ? '0' : '4 3'} opacity={started || delayed ? 1 : 0.55} />
-          <text x={panel.x + (phone ? 40 : 44) + i * (phone ? 58 : 68)} y={panel.y + 84} text-anchor="middle" class="mono strong" opacity={started || delayed ? 1 : 0.55}>{BATCH_WAIT_READY_IDS[i] ?? '·'}</text>
+          <rect x={panel.x + 16 + i * (phone ? 58 : 68)} y={panel.y + (phone ? 57 : 61)} width={phone ? 48 : 56} height={phone ? 32 : 36} rx="6" fill={i < BATCH_WAIT_READY_IDS.length ? 'var(--accent-soft)' : 'white'} stroke={i < BATCH_WAIT_READY_IDS.length ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={i < BATCH_WAIT_READY_IDS.length ? '0' : '4 3'} opacity={started || delayed ? 1 : 0.55} />
+          <text x={panel.x + (phone ? 40 : 44) + i * (phone ? 58 : 68)} y={panel.y + (phone ? 79 : 84)} text-anchor="middle" class="mono strong" opacity={started || delayed ? 1 : 0.55}>{BATCH_WAIT_READY_IDS[i] ?? '·'}</text>
         {/each}
-        <text x={panel.x + 14} y={panel.y + 120} class="tag">{BATCH_WAIT_READY_IDS.length} {t('ready', '份现成工作')} + {BATCH_WAIT_EMPTY_SLOTS} {t('empty slots', '个空位')}</text>
-        <rect x={panel.x + 16} y={panel.y + 133} width={phone ? 238 : 293} height="32" rx="6" fill={started || delayed ? (delayed && !started ? 'var(--gen-soft)' : 'var(--accent-soft)') : 'white'} stroke={started || !delayed ? 'var(--accent)' : 'var(--gen)'} stroke-dasharray={started || delayed ? '0' : '4 3'} />
-        <text x={panel.x + (phone ? 135 : 162)} y={panel.y + 154} text-anchor="middle" class="tag strong">{started ? (delayed ? t('deadline: take A + B at 5 ms', '到 5 ms：拿走 A + B') : t('take A + B now · no empty-slot wait', '现在拿走 A + B · 不为空位等待')) : (delayed ? t(`waiting for more work: ${cursorMs} / 5 ms`, `继续等更多工作：${cursorMs} / 5 ms`) : t('A + B ready · collection not run', 'A + B 已就绪 · 尚未收集'))}</text>
-        <path d="M{panel.x + 18} {panel.y + 187} H{panel.x + (phone ? 250 : 305)}" stroke="var(--line)" stroke-width="2" />
+        <text x={panel.x + 14} y={panel.y + (phone ? 102 : 120)} class="tag">{BATCH_WAIT_READY_IDS.length} {t('ready', '份现成工作')} + {BATCH_WAIT_EMPTY_SLOTS} {t('empty slots', '个空位')}</text>
+        <rect x={panel.x + 16} y={panel.y + (phone ? 112 : 133)} width={phone ? 238 : 293} height={phone ? 28 : 32} rx="6" fill={started || delayed ? (delayed && !started ? 'var(--gen-soft)' : 'var(--accent-soft)') : 'white'} stroke={started || !delayed ? 'var(--accent)' : 'var(--gen)'} stroke-dasharray={started || delayed ? '0' : '4 3'} />
+        <text x={panel.x + (phone ? 135 : 162)} y={panel.y + (phone ? 133 : 154)} text-anchor="middle" class="tag strong">{started ? (delayed ? t('deadline: take A + B at 5 ms', '到 5 ms：拿走 A + B') : t('take A + B now · no empty-slot wait', '现在拿走 A + B · 不为空位等待')) : (delayed ? t(`waiting for more work: ${cursorMs} / 5 ms`, `继续等更多工作：${cursorMs} / 5 ms`) : t('A + B ready · collection not run', 'A + B 已就绪 · 尚未收集'))}</text>
+        <path d="M{panel.x + 18} {panel.y + (phone ? 150 : 187)} H{panel.x + (phone ? 250 : 305)}" stroke="var(--line)" stroke-width="2" />
         {#if phase >= 4}
-          <path d="M{panel.x + 18 + (BATCH_WAIT_LATE_MS / 10) * (phone ? 232 : 287)} {panel.y + 176} V{panel.y + 197}" stroke="var(--gen)" stroke-width="2" />
-          <text x={panel.x + 18 + (BATCH_WAIT_LATE_MS / 10) * (phone ? 232 : 287)} y={panel.y + 176} text-anchor="middle" class="tag">{BATCH_WAIT_LATE_ID}</text>
+          <path d="M{panel.x + 18 + (BATCH_WAIT_LATE_MS / 10) * (phone ? 232 : 287)} {panel.y + (phone ? 139 : 176)} V{panel.y + (phone ? 160 : 197)}" stroke="var(--gen)" stroke-width="2" />
+          <text x={panel.x + 18 + (BATCH_WAIT_LATE_MS / 10) * (phone ? 232 : 287)} y={panel.y + (phone ? 139 : 176)} text-anchor="middle" class="tag">{BATCH_WAIT_LATE_ID}</text>
         {/if}
-        <text x={panel.x + 18} y={panel.y + 207} class="tag">0 ms</text>
-        <text x={panel.x + (phone ? 250 : 305)} y={panel.y + 207} text-anchor="end" class="tag">10 ms</text>
-        <circle cx={panel.x + 18 + (cursorMs / 10) * (phone ? 232 : 287)} cy={panel.y + 187} r="6" fill={started ? 'var(--accent)' : delayed ? 'var(--gen)' : 'var(--faint)'} />
-        <text x={panel.x + (phone ? 135 : 162)} y={panel.y + 219} text-anchor="middle" class="tag strong">{started ? `${t('compute starts at', '开始计算')} ${panel.wait} ms` : t('compute not started', '尚未开始计算')}</text>
+        <text x={panel.x + 18} y={panel.y + (phone ? 170 : 207)} class="tag">0 ms</text>
+        <text x={panel.x + (phone ? 250 : 305)} y={panel.y + (phone ? 170 : 207)} text-anchor="end" class="tag">10 ms</text>
+        <circle data-batch-cursor cx={panel.x + 18 + (cursorMs / 10) * (phone ? 232 : 287)} cy={panel.y + (phone ? 150 : 187)} r="6" fill={started ? 'var(--accent)' : delayed ? 'var(--gen)' : 'var(--faint)'} />
+        <text data-batch-result x={panel.x + (phone ? 135 : 162)} y={panel.y + (phone ? 174 : 219)} text-anchor="middle" class="tag strong">{started ? (delayed ? `${BATCH_WAIT_FIRST_ARRIVAL_MS} + ${BATCH_WAIT_ACTIVE_MS} = ${BATCH_WAIT_DEADLINE_MS} ms · ${t('compute starts', '开始计算')}` : `${t('compute starts at', '开始计算')} ${panel.wait} ms`) : t('compute not started', '尚未开始计算')}</text>
+        </g>
+        {/if}
       {/each}
 
-      <text x={W / 2} y={phone ? 586 : 340} text-anchor="middle" class="mono strong">{BATCH_WAIT_ACTIVE_MS} ms − 0 ms = {BATCH_WAIT_ADDED_MS} ms {t('later for A and B', 'A、B 更晚开始')}</text>
-      <text x={W / 2} y={phone ? 612 : 362} text-anchor="middle" class="tag">{phase >= 4 ? (phone ? t('C arrives at 6 ms and misses both; compute time omitted.', 'C 在 6 ms 才到，两次收集都没赶上；图中不画计算耗时。') : t('C arrives at 6 ms, so it misses both collections; compute time is omitted.', 'C 在 6 ms 才到，两次收集都没赶上；图中不画计算耗时。')) : t('C has not arrived yet', 'C 尚未到达')}</text>
-      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('5 ms is a teaching comparison, not a recommendation.', '5 ms 只是教学对照，不是推荐配置。') : t('The five-ms budget is a teaching counterfactual, not a recommended setting.', '5 ms 只是教学对照，不是推荐配置。')}</text>
-      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: AR batches keep running as requests join and leave.', '下一步：AR batch 怎样在请求加入和退出时继续运行。') : t('Next: an AR batch can keep running while requests join and leave.', '下一步：AR batch 怎样在请求加入和退出时继续运行。')}</text>
+      {#if !phone || phase === 4}
+        <text x={W / 2} y={phone ? 174 : 340} text-anchor="middle" class="mono strong">{BATCH_WAIT_ACTIVE_MS} ms − 0 ms = {BATCH_WAIT_ADDED_MS} ms {t('later for A and B', 'A、B 更晚开始')}</text>
+      {/if}
+      {#if !phone}
+        <text x={W / 2} y="362" text-anchor="middle" class="tag">{phase >= 4 ? t('C arrives at 6 ms, so it misses both collections; compute time is omitted.', 'C 在 6 ms 才到，两次收集都没赶上；图中不画计算耗时。') : t('C has not arrived yet', 'C 尚未到达')}</text>
+      {/if}
+      {#if phone}
+        <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('Next: AR = autoregressive · each round gives', '下一步：AR = 自回归 · 每轮给')}</text>
+        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('+1 token to every unfinished request.', '每个未完成请求各生成 1 个 token。')}</text>
+      {:else}
+        <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('The five-ms budget is a teaching counterfactual, not a recommended setting.', '5 ms 只是教学对照，不是推荐配置。')}</text>
+        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next: AR (autoregressive) gives each unfinished request its next token, round by round.', '下一步：AR（自回归）每轮给每个未完成请求生成下一个 token。')}</text>
+      {/if}
       {:else if step === 1}
       <text x={phone ? 15 : 20} y="20" class="tag strong">{phone ? t('1 running row = 1 unfinished request’s place', '1 个 running row = 1 个未完成请求的位置') : t('one running row = one unfinished request’s place across rounds', '一个 running row = 一个未完成请求跨轮保留的位置')}</text>
       <text x={phone ? 15 : 20} y="44" class="tag">{phone ? t(`teaching: decode +1/row · ${AR_TEACHING_MAX_RUNNING} rows · ${AR_TOKEN_EXAMPLE.budget} tokens`, `教学：decode 每行 +1 · ${AR_TEACHING_MAX_RUNNING} 行 · ${AR_TOKEN_EXAMPLE.budget} token`) : t(`decode round = +1 token per row · max_running_requests = ${AR_TEACHING_MAX_RUNNING} · token budget = ${AR_TOKEN_EXAMPLE.budget}`, `一轮 decode = 每行 +1 token · max_running_requests = ${AR_TEACHING_MAX_RUNNING} · token 预算 = ${AR_TOKEN_EXAMPLE.budget}`)}</text>
@@ -772,3 +800,9 @@
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
     deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
 </figure>
+
+<style>
+  @media (max-width: 900px) {
+    .viz :global(.controls .chapter) { box-sizing: border-box; max-width: 110px; padding: 0 0.6rem; }
+  }
+</style>

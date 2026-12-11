@@ -1,13 +1,14 @@
 ## Step 1 · Collection delay postpones compute
 
-> **In one sentence:** Zero delay collects the ready A and B now; a five-ms attempt to fill the batch postpones them without adding C, which arrives at six ms.
+> **In one sentence:** The shipped zero-wait path collects A and B now; the five-ms teaching comparison collects them at five ms, before C arrives at six ms.
 
 ### What the picture shows
 
-- Both panels use the same input: four scheduling-batch slots, A and B queued at 0 ms, and C arriving at 6 ms.
-- The left or upper panel sets `max_batch_wait_ms=0`. The scheduler takes the available A and B, leaves two slots empty, and starts compute at 0 ms.
-- The right or lower panel uses a teaching budget of five ms. The scheduler waits for more work, still has only A and B at the deadline, and starts compute at 5 ms.
-- The animation starts A and B in the zero-delay panel, moves the other cursor to its five-ms deadline, starts that batch, then lets C arrive at six ms and miss both collections.
+- Both panels use the same input: four scheduling-batch slots, A arriving first at 0 ms, B also ready, and C arriving at 6 ms.
+- The left panel is the shipped path with `max_batch_wait_ms=0`. It plays first, collects the ready A and B, leaves two slots empty, and starts compute at 0 ms.
+- The right panel is the teaching comparison with `max_batch_wait_ms=5` and `batch_wait_when_idle=true`. A's arrival at 0 ms sets the deadline to $0+5=5$ ms. The scheduler still has only A and B at that deadline and starts compute at 5 ms.
+- The animation finishes the shipped collection before moving the comparison cursor to its deadline. C then arrives at six ms and misses both collections.
+- Phones show the shipped panel first, the teaching panel second, and two compact final records. The records preserve both start times, the idle flag, the empty slots on the shipped path, and C's late arrival.
 - Blue marks queued work that can run. Orange marks the extra collection wait. C's mark at six ms misses both collections.
 - The timelines omit GPU compute, an earlier running batch, network transfer and other queues. Only the collection budget changes.
 
@@ -24,7 +25,7 @@ $$E=B-N=4-2=2$$
 | Symbol | Meaning | Source |
 |---|---|---|
 | $W$ | Active collection budget in the comparison panel | Teaching construction of five ms |
-| $W_0$ | Collection budget in the zero-delay panel | 0 ms |
+| $W_0$ | Collection budget on the shipped path | Shipped zero-delay setting |
 | $\Delta t$ | Start-time difference caused by collection in this example | Five ms minus zero ms |
 | $B$ | Capacity of one scheduling collection | Four constructed slots |
 | $N$ | Requests present when collection starts | Requests A and B |
@@ -40,7 +41,7 @@ With `batch_wait_when_idle=true`, the first message establishes a collection dea
 
 ### Boundaries and sources
 
-This step covers one-shot `new_request` collection in `SimpleScheduler`; it does not describe an AR running batch. With `batch_wait_when_idle=false`, the first message does not establish an idle deadline. Collection can start a deadline after a second message arrives. The figure also omits the `max_batch_cost` path, which leaves a message for later when its cost would exceed the budget.
+This step covers one-shot `new_request` collection in `SimpleScheduler`; it does not describe an AR (autoregressive) running batch, where each round gives every unfinished request its next token. With `batch_wait_when_idle=false`, the first message does not establish an idle deadline. Collection can start a deadline after a second message arrives. The figure also omits the `max_batch_cost` path, which leaves a message for later when its cost would exceed the budget.
 
 - <code>sglang_omni/scheduling/<wbr>simple_scheduler.py:45-80</code>: constructor arguments for `batch_compute_fn`, `max_batch_size`, `max_batch_wait_ms` and `batch_wait_when_idle`.
 - <code>sglang_omni/scheduling/<wbr>simple_scheduler.py:148-197</code>: first-item collection, the size cap, remaining-budget waits and zero-delay exit.
@@ -50,7 +51,7 @@ Line numbers refer to <code>origin/main@<wbr>21a6d229c3d2075da5e97848f94e0d2ac8a
 
 ### Next
 
-Step 2 switches to autoregressive generation. A request stays in the running batch across many compute rounds, and a waiting request can take a row when another request finishes.
+Step 2 applies that AR rule. A request stays in the running batch across these rounds, and a waiting request can take a row when another request finishes.
 
 ## Step 2 · A running batch keeps requests across rounds
 

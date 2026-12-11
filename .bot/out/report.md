@@ -1,3 +1,18 @@
+## 2026-12-11 00:55 PST · lane k1 · Omni-99 Chapter 6 Step 1：先演出厂零等待与首次 AR 定义
+
+- **范围与选单**：开始 HEAD＝`cac647de`，工作树干净。Omni-114／115、Omni-94～98 已有已推材料，Omni 没有开放 P0；本轮只修最老尚无已推修复的单步项 **Omni-99**，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-99 修复材料**，finding 不自行关闭。
+- **机制与接缝**：出厂 `max_batch_wait_ms=0` 先收集 A、B；教学对照才设 `max_batch_wait_ms=5` 和 `batch_wait_when_idle=true`。A 在 0 ms 首到，截止为 `0+5=5 ms`，C 在 6 ms 仍错过两次收集。首次 AR 在舞台上和双语 deep 首次出现处都定义为「每轮给每个未完成请求生成下一个 token」。桌面保留双面板，手机先播一个活动面板，末相用两张紧凑卡保留两条开始时间、idle 标志、C 晚到和 5 ms 差值。
+- **独立复审与整改**：`pstack-reviewer` 因配置模型不存在未运行。general fallback 首轮 **NO-GO：11/12、非视觉 19/20**，指出双语 deep 在边界段先用 `AR running batch`，到 `Next` 才定义；审计也只查定义存在、没查出现顺序。现把完整 AR 定义前移到双语首次出现处，并给审计补 `indexOf` 顺序断言和旧顺序负控。同一 reviewer 终审 **GO：易读 12/12、十项非视觉原项 20/20，0 内容洞、0 证据洞、must-fix 0**。R1：「A、B 可以现在开始；等 5 ms 会更晚开始，C 在 6 ms 到还是赶不上。」以上是作者侧材料，不是协调 verdict 或实际儿童冷读。scoped M/S/F/X＝**1/0/0/0**。
+- **最终硬门**：`npm run build` **122 页**通过；Chapter 6 transcript 连续两次 SHA-256 均为 `44d5213e2965abb4de8432e5ac9373a66abde3366557c81707356b99041b3c00`，**8 步、0 flags**；Step 1 readability **0 机械问题**；deep-check **ok（8 steps）**；zh-check **all clear**；英文整章和中文 Step 1 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原。
+- **逐相、drawer 与负控**：`.bot/out/omni99-step1-audit/` 记录 **16 stage entries／80 stage states＋8 deep entries＋4 reduced states**，全部 `failures=[]`、`negativeControlDetected=true`。覆盖英中 × 1440／360／390／430 × direct／initial、英中四宽 drawer 和四个 reduced-motion 组合。审计核对出厂先完成、教学截止、C 晚到、AR 首次定义顺序、末相因果链、ARIA、文字出界／重叠、颜色变量、caption、手机纵向预算、drawer 焦点与容纳。最低可见 SVG **10.760081 CSS px**；手机 controls 底边最大 **843.203125 px**，低于 844 px。复跑：`LANG=en WIDTH=1440 ENTRY=direct BASE=http://localhost:4922/learning-sglang node .bot/out/omni99-step1-audit.mjs`。
+- **图像与环境边界**：代表图 `.bot/out/omni99-step1-audit/stage-zh-390-direct/s1-zh-390-direct-p4.png` 已生成；当前模型不能读取 PNG，未目检，视觉 #4／#5 和真实儿童冷读继续 **unrun**，不写 24/24 或视觉 GO。未运行真实 SGLang-Omni、公开 Python 测试、模型、GPU、CI、全站回归或辅助技术。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4922** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4922`，打开 `http://localhost:4922/learning-sglang/omni/ch/06-batching-backpressure/?step=1`。下一单元先重读 direction，再接最老尚无已推修复的合格项，自然候选 Omni-100。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni Chapter 6 Step 1 的 Omni-99：先演出厂零等待，再用同输入展示 5 ms 空闲截止；A 首到、C 晚到和首次 AR 定义均已落到图上与双语 deep。
+general reviewer 修后 GO：12/12、非视觉 20/20、0 内容洞、0 证据洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 16 entries、80 stage states＋8 deep states＋4 reduced states 零失败，手机 controls 最大 843.203 px。代表图未目检；Omni-99 不自行关闭。
+
+---
+
 ## 2026-12-10 23:22 PST · lane k1 · Omni-98 Chapter 6 Step 6：重复实验语义与代理冷读
 
 - **范围与选单**：开始 HEAD＝`ba78b619`，工作树干净。继续同一个 **Omni-98** 后续单元，只修正重复实验的语义、补首次术语和完成冷读，不选择新 finding，不改其他步、其他书或 `.bot/memory/`。Omni-98 不自行关闭。

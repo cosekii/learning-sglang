@@ -537,14 +537,18 @@ export const LIFETIME_KV_RETAINED_COUNT = 1;
 // CommEngine's fallback ack_timeout_s; each ACK or operation wait gets its own timeout.
 export const LIFETIME_ACK_TIMEOUT_SECONDS = 30;
 
-// A SimpleScheduler teaching example: two requests are ready, one arrives at 6 ms.
-// The five-ms collection budget is a counterfactual, not a shipped model default.
+// The shipped path collects ready work immediately. A five-ms comparison shows the cost of idle waiting.
 export const BATCH_WAIT_MAX_SIZE = 4;
 export const BATCH_WAIT_READY_IDS = ['A', 'B'] as const;
+export const BATCH_WAIT_FIRST_ID = BATCH_WAIT_READY_IDS[0];
+export const BATCH_WAIT_FIRST_ARRIVAL_MS = 0;
 export const BATCH_WAIT_LATE_ID = 'C';
 export const BATCH_WAIT_LATE_MS = 6;
+export const BATCH_WAIT_DEFAULT_MS = 0;
 export const BATCH_WAIT_ACTIVE_MS = 5;
-export const BATCH_WAIT_ADDED_MS = BATCH_WAIT_ACTIVE_MS;
+export const BATCH_WAIT_WHEN_IDLE = true;
+export const BATCH_WAIT_DEADLINE_MS = BATCH_WAIT_FIRST_ARRIVAL_MS + BATCH_WAIT_ACTIVE_MS;
+export const BATCH_WAIT_ADDED_MS = BATCH_WAIT_ACTIVE_MS - BATCH_WAIT_DEFAULT_MS;
 export const BATCH_WAIT_EMPTY_SLOTS = BATCH_WAIT_MAX_SIZE - BATCH_WAIT_READY_IDS.length;
 
 // Two visible AR rows make one completion and refill visible; these are teaching values.
