@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { BENCH_SGLANG_COMMIT, BENCH_REQUEST_IDS, BENCH_Y_INPUT_TOTAL, BENCH_REPORTED_OUTPUT_TOTAL, BENCH_RETURNED_TOKEN_TOTAL, BENCH_WARMUP_OUTPUT_CAP, BENCH_WARMUP_OUTPUT_LEN, BENCH_WARMUP_INPUT_LEN, BENCH_WARMUP_TOTAL_TOKENS, BENCH_WARMUP_INCLUDED_REQUESTS, BENCH_WARMUP_INCLUDED_INPUT, BENCH_WARMUP_INCLUDED_OUTPUT, BENCH_WARMUP_INCLUDED_TOTAL, BENCH_GATHER_MS, BENCH_PROGRESS_CLOSE_MS, BENCH_SERVER_INFO_MS, BENCH_REPORT_DURATION_MS, BENCH_REPORT_DURATION_S, BENCH_POST_GATHER_MS, BENCH_RESPONSE_RECORDS, BENCH_ITL_SAMPLES, BENCH_ITL_TOTAL_MS, BENCH_MEAN_ITL_MS, BENCH_MEAN_TPOT_MS, BENCH_POST_FIRST_MS } from '../../ml-sys/numbers';
+  import { BENCH_SGLANG_COMMIT, BENCH_REQUEST_IDS, BENCH_Y_INPUT_TOTAL, BENCH_REPORTED_OUTPUT_TOTAL, BENCH_RETURNED_TOKEN_TOTAL, BENCH_WARMUP_OUTPUT_CAP, BENCH_WARMUP_OUTPUT_LEN, BENCH_WARMUP_INPUT_LEN, BENCH_WARMUP_TOTAL_TOKENS, BENCH_WARMUP_INCLUDED_REQUESTS, BENCH_WARMUP_INCLUDED_INPUT, BENCH_WARMUP_INCLUDED_OUTPUT, BENCH_WARMUP_INCLUDED_TOTAL, BENCH_GATHER_MS, BENCH_PROGRESS_CLOSE_MS, BENCH_SERVER_INFO_MS, BENCH_REPORT_DURATION_MS, BENCH_REPORT_DURATION_S, BENCH_POST_GATHER_MS, BENCH_RESPONSE_RECORDS, BENCH_ITL_SAMPLES, BENCH_ITL_TOTAL_MS, BENCH_MEAN_ITL_MS, BENCH_MEAN_TPOT_MS, BENCH_POST_FIRST_MS, BENCH_REQUEST_THROUGHPUT, BENCH_INPUT_THROUGHPUT, BENCH_OUTPUT_THROUGHPUT, BENCH_TOTAL_THROUGHPUT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -27,6 +27,12 @@
   const sampleTerms = (record: (typeof BENCH_RESPONSE_RECORDS)[number]) => record.itlGroups.map((group) => `${group.newTokens > 1 ? `${group.newTokens}×` : ''}${decimal(group.samples[0])}`).join(' + ');
   const tpotText = (record: (typeof BENCH_RESPONSE_RECORDS)[number]) => record.tpotMs === null ? '—' : decimal(record.tpotMs);
   const meanTpotTerms = BENCH_RESPONSE_RECORDS.map(tpotText).join(' + ');
+  const throughputRows = [
+    { key: 'request', label: L('REQUESTS', '请求数'), numerator: BENCH_RESPONSE_RECORDS.length, unit: 'requests/s', phoneUnit: 'req/s' },
+    { key: 'input', label: L('INPUT TOKENS', '输入 token'), numerator: BENCH_Y_INPUT_TOTAL, unit: 'tokens/s', phoneUnit: 'tok/s' },
+    { key: 'output', label: L('OUTPUT TOKENS', '输出 token'), numerator: BENCH_REPORTED_OUTPUT_TOTAL, unit: 'tokens/s', phoneUnit: 'tok/s' },
+    { key: 'total', label: L('TOTAL TOKENS', '总 token'), numerator: BENCH_RETURNED_TOKEN_TOTAL, unit: 'tokens/s', phoneUnit: 'tok/s' },
+  ];
   const steps: StepSpec[] = [{
     caption: `Warmup reuses A with min(8, ${BENCH_WARMUP_OUTPUT_CAP}) = ${BENCH_WARMUP_OUTPUT_LEN}. Its ${BENCH_WARMUP_TOTAL_TOKENS} tokens stay outside the ${BENCH_RETURNED_TOKEN_TOTAL}-token report.`,
     captionZh: `warmup 复用 A，输出上限是 min(8, ${BENCH_WARMUP_OUTPUT_CAP}) = ${BENCH_WARMUP_OUTPUT_LEN}。它的 ${BENCH_WARMUP_TOTAL_TOKENS} 个 token 不进入 ${BENCH_RETURNED_TOKEN_TOTAL} token 的报告。`,
@@ -89,6 +95,23 @@
       L(`C: ${BENCH_POST_FIRST_MS[2]} ÷ 7 = ${tpotText(BENCH_RESPONSE_RECORDS[2])} ms.`, `C：${BENCH_POST_FIRST_MS[2]} ÷ 7 = ${tpotText(BENCH_RESPONSE_RECORDS[2])} ms。`),
       L(`D: ${BENCH_POST_FIRST_MS[3]} ÷ 4 = ${tpotText(BENCH_RESPONSE_RECORDS[3])} ms.`, `D：${BENCH_POST_FIRST_MS[3]} ÷ 4 = ${tpotText(BENCH_RESPONSE_RECORDS[3])} ms。`),
       L(`Mean the four response values: ${BENCH_MEAN_TPOT_MS.toFixed(2)} ms.`, `四个响应值取平均：${BENCH_MEAN_TPOT_MS.toFixed(2)} ms。`),
+    ],
+  }, {
+    caption: `Divide ${BENCH_RESPONSE_RECORDS.length}, ${BENCH_Y_INPUT_TOTAL}, ${BENCH_REPORTED_OUTPUT_TOTAL} and ${BENCH_RETURNED_TOKEN_TOTAL} by the same ${BENCH_REPORT_DURATION_S.toFixed(3)} s. The rates are ${BENCH_REQUEST_THROUGHPUT} requests/s, ${BENCH_INPUT_THROUGHPUT} input, ${BENCH_OUTPUT_THROUGHPUT} output and ${BENCH_TOTAL_THROUGHPUT} total tokens/s.`,
+    captionZh: `把 ${BENCH_RESPONSE_RECORDS.length}、${BENCH_Y_INPUT_TOTAL}、${BENCH_REPORTED_OUTPUT_TOTAL}、${BENCH_RETURNED_TOKEN_TOTAL} 都除以同一个 ${BENCH_REPORT_DURATION_S.toFixed(3)} s。结果是 ${BENCH_REQUEST_THROUGHPUT} requests/s、${BENCH_INPUT_THROUGHPUT} 输入 token/s、${BENCH_OUTPUT_THROUGHPUT} 输出 token/s 和 ${BENCH_TOTAL_THROUGHPUT} 总 token/s。`,
+    title: 'Four rates, one time window', titleZh: '四种速率，共用一段时间',
+    mobileTitle: 'Four rates, one window', mobileTitleZh: '四种速率，同一窗口',
+    subtitle: L(`throughput = completed work ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} s`, `throughput = 完成的工作量 ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} s`),
+    footnote: L('constructed counts · no real run', '构造计数 · 未实际运行'),
+    note: L('Total throughput counts input + output tokens, not output alone.', '总吞吐计数输入加输出 token，不只数输出。'),
+    desktopH: 600, phoneH: 340,
+    actions: [
+      L(`4 requests · ${BENCH_Y_INPUT_TOTAL} input + ${BENCH_REPORTED_OUTPUT_TOTAL} output tokens`, `4 个请求 · ${BENCH_Y_INPUT_TOTAL} 输入 + ${BENCH_REPORTED_OUTPUT_TOTAL} 输出 token`),
+      L(`Requests: ${BENCH_RESPONSE_RECORDS.length} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} = ${BENCH_REQUEST_THROUGHPUT} requests/s.`, `请求：${BENCH_RESPONSE_RECORDS.length} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} = ${BENCH_REQUEST_THROUGHPUT} requests/s。`),
+      L(`Input: ${BENCH_Y_INPUT_TOTAL} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} = ${BENCH_INPUT_THROUGHPUT} tokens/s.`, `输入：${BENCH_Y_INPUT_TOTAL} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} = ${BENCH_INPUT_THROUGHPUT} token/s。`),
+      L(`Output: ${BENCH_REPORTED_OUTPUT_TOTAL} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} = ${BENCH_OUTPUT_THROUGHPUT} tokens/s.`, `输出：${BENCH_REPORTED_OUTPUT_TOTAL} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} = ${BENCH_OUTPUT_THROUGHPUT} token/s。`),
+      L(`Total: ${BENCH_Y_INPUT_TOTAL} + ${BENCH_REPORTED_OUTPUT_TOTAL} = ${BENCH_RETURNED_TOKEN_TOTAL}; ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} = ${BENCH_TOTAL_THROUGHPUT} tokens/s.`, `总数：${BENCH_Y_INPUT_TOTAL} + ${BENCH_REPORTED_OUTPUT_TOTAL} = ${BENCH_RETURNED_TOKEN_TOTAL}；÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} = ${BENCH_TOTAL_THROUGHPUT} token/s。`),
+      L(`The four rates go into Ch. 14 Step 7's experiment record.`, `四种速率进入第 14 章第 7 步的实验记录。`),
     ],
   }];
 
@@ -417,6 +440,66 @@
             {/if}
           </g>
         {/if}
+      {:else if step === 4}
+        {#if phone}
+          <rect x="12" y="90" width="276" height="44" rx="7" fill="var(--panel)" stroke="var(--line)" />
+          <text x="24" y="105" class="boxtitle">{BENCH_REPORT_DURATION_S.toFixed(3)} s · {t('divide by this window', '同除以这段窗口')}</text>
+          <text x="24" y="125" class="small">4 / 4 {t('successful', '成功')} · W {t('excluded', '排除')}</text>
+          <g data-throughput-account data-state="ready">
+            <rect x="12" y="140" width="276" height="44" rx="7" fill="var(--panel)" stroke="var(--line)" />
+            <text x="24" y="154" class="mono">{BENCH_Y_INPUT_TOTAL} input + {BENCH_REPORTED_OUTPUT_TOTAL} output = {BENCH_RETURNED_TOKEN_TOTAL} returned</text>
+            <text x="24" y="174" class="small">A–D · Ch. 39 Step 5</text>
+          </g>
+          {#each throughputRows as row, i}
+            <g data-throughput-rate={row.key} data-state={phase > i ? 'complete' : 'waiting'} data-numerator={row.numerator} data-value={phase > i ? row.numerator / BENCH_REPORT_DURATION_S : undefined}>
+              <rect x={4 + (i % 2) * 150} y={192 + Math.floor(i / 2) * 40} width="142" height="34" rx="6" fill={phase > i ? 'var(--accent-soft)' : 'var(--panel)'} stroke="var(--accent)" stroke-dasharray={phase > i ? undefined : '4 3'} />
+              <text x={14 + (i % 2) * 150} y={204 + Math.floor(i / 2) * 40} class="small">{t(row.label.en, row.label.zh)}</text>
+              <text x={14 + (i % 2) * 150} y={220 + Math.floor(i / 2) * 40} class="mono">{phase > i ? `${row.numerator}÷${BENCH_REPORT_DURATION_S}=${row.numerator / BENCH_REPORT_DURATION_S} ${row.phoneUnit}` : t('waiting', '等待')}</text>
+            </g>
+          {/each}
+          <g data-report-handoff data-state={phase >= 5 ? 'ready' : 'waiting'}>
+            <rect x="12" y="274" width="276" height="38" rx="7" fill="var(--panel)" stroke={phase >= 5 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="24" y="288" class="small">{phase >= 5 ? `calculate_metrics → Ch. 14 Step 7 ${t('record', '记录')}` : t('REPORT · waiting for four rates', '报告 · 等待四种速率')}</text>
+            <text x="24" y="305" class="mono">{phase >= 5 ? t('4 rates · 4 totals · 2.000 s', '4 种速率 · 4 个合计 · 2.000 s') : 'calculate_metrics'}</text>
+          </g>
+        {:else}
+          <rect x="20" y="96" width="680" height="68" rx="10" fill="var(--panel)" stroke="var(--line)" />
+          <text x="40" y="120" class="boxtitle">{t('ONE MEASURED WINDOW', '同一个测量窗口')} · 0 → {ms(BENCH_REPORT_DURATION_MS)} ms</text>
+          <text x="40" y="145" class="mono">4 / 4 {t('successful', '成功')} · {t('no failed rows', '没有失败行')} · warmup W {t('excluded', '排除')}</text>
+          <g data-throughput-account data-state="ready">
+            <rect x="20" y="184" width="200" height="230" rx="10" fill="var(--panel)" stroke="var(--line)" />
+            <text x="36" y="209" class="boxtitle">{t('TOTALS TO DIVIDE', '要除的合计')}</text>
+            <text x="36" y="238" class="mono">A · B · C · D</text>
+            <text x="36" y="268" class="total">4 {t('requests', '个请求')}</text>
+            <text x="36" y="296" class="mono">{BENCH_Y_INPUT_TOTAL} {t('input tokens', '输入 token')}</text>
+            <text x="36" y="322" class="mono">{BENCH_REPORTED_OUTPUT_TOTAL} {t('output tokens', '输出 token')}</text>
+            <text x="36" y="354" class="total">{BENCH_Y_INPUT_TOTAL} + {BENCH_REPORTED_OUTPUT_TOTAL} = {BENCH_RETURNED_TOKEN_TOTAL}</text>
+            <text x="36" y="378" class="small">{t('returned tokens', '返回 token')}</text>
+            <text x="36" y="401" class="small">Ch. 39 Step 5</text>
+          </g>
+          {#each throughputRows as row, i}
+            <g data-throughput-rate={row.key} data-state={phase > i ? 'complete' : 'waiting'} data-numerator={row.numerator} data-value={phase > i ? row.numerator / BENCH_REPORT_DURATION_S : undefined}>
+              <rect x={240 + (i % 2) * 240} y={184 + Math.floor(i / 2) * 122} width="220" height="108" rx="10" fill={phase > i ? 'var(--accent-soft)' : 'var(--panel)'} stroke="var(--accent)" stroke-dasharray={phase > i ? undefined : '4 3'} />
+              <text x={256 + (i % 2) * 240} y={208 + Math.floor(i / 2) * 122} class="boxtitle">{t(row.label.en, row.label.zh)}</text>
+              {#if phase > i}
+                <text x={256 + (i % 2) * 240} y={238 + Math.floor(i / 2) * 122} class="mono">{row.numerator} ÷ {BENCH_REPORT_DURATION_S.toFixed(3)} s</text>
+                <text x={256 + (i % 2) * 240} y={268 + Math.floor(i / 2) * 122} class="total">= {row.numerator / BENCH_REPORT_DURATION_S} {row.unit}</text>
+              {:else}
+                <text x={256 + (i % 2) * 240} y={248 + Math.floor(i / 2) * 122} class="small">{t('waiting for this rate', '等待这个速率')}</text>
+              {/if}
+            </g>
+          {/each}
+          <g data-report-handoff data-state={phase >= 5 ? 'ready' : 'waiting'}>
+            <rect x="20" y="440" width="680" height="90" rx="10" fill="var(--panel)" stroke={phase >= 5 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="40" y="464" class="boxtitle">{phase >= 5 ? `REPORT · calculate_metrics → Ch. 14 Step 7 ${t('experiment record', '实验记录')}` : t('REPORT · waiting for four rates', '报告 · 等待四种速率')}</text>
+            {#if phase >= 5}
+              <text x="40" y="492" class="mono">{BENCH_REQUEST_THROUGHPUT} req/s · {BENCH_INPUT_THROUGHPUT} input tok/s · {BENCH_OUTPUT_THROUGHPUT} output tok/s · {BENCH_TOTAL_THROUGHPUT} total tok/s</text>
+              <text x="40" y="517" class="small">{t('Keep the 2.000 s window and all four totals beside these rates.', '把这些速率与 2.000 s 窗口及四个合计一起保留。')}</text>
+            {:else}
+              <text x="40" y="497" class="small">calculate_metrics · {t(`after ${ms(BENCH_REPORT_DURATION_MS)} ms`, `${ms(BENCH_REPORT_DURATION_MS)} ms 后`)}</text>
+            {/if}
+          </g>
+        {/if}
       {/if}
       {#if !phone}<text x={W / 2} y={H - 34} text-anchor="middle" class="note">{t(cur.note.en, cur.note.zh)}</text>{/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">SGLang {BENCH_SGLANG_COMMIT.slice(0, 7)} · {t(cur.footnote.en, cur.footnote.zh)}</text>
@@ -440,5 +523,6 @@
     .label, .small, .note { font-size: 11px; }
     .action, .boxtitle, .total { font-size: 11px; }
     .mono { font-size: 10px; }
+    figure.viz[data-animation-step='4'] .canvas { max-width: 350px; margin-inline: auto; }
   }
 </style>

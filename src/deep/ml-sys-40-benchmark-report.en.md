@@ -191,3 +191,49 @@ All records and times are constructed. No server or tokenizer ran. This step doe
 ### Next
 
 The per-response latency metric is fixed. The next step uses the same 2.000-second window to calculate request, input-token, output-token and total-token throughput.
+
+## Step 5 · Divide four numerators by one window
+
+> **In one line:** The same 2.000 s window turns four measured totals into 2 requests/s, 32 input tokens/s, 12 output tokens/s and 44 total tokens/s.
+
+### On the stage
+
+- The top card fixes the denominator at 2.000 s. Step 2 derived that window, including 160 ms of client cleanup after gather. All four responses succeeded, so the fixture has 4/4 successes and no failed rows. Warmup W remains excluded.
+- The account card carries Chapter 39 Step 5's measured numerators: 4 requests, 64 input tokens and 24 server-reported output tokens. Input plus output gives 88 returned tokens.
+- Four blue cards reveal one rate at a time. Every card divides by the same 2.000 s. Request throughput counts completed responses. Input throughput counts prompt tokens, output throughput counts generated tokens, and total throughput counts input plus output.
+- The final card keeps `calculate_metrics` as the producer and hands the four rates, their four totals and the shared window to Ch. 14 Step 7's experiment record. Blue marks calculated report results. The waiting cards and the final handoff do not introduce another measurement.
+
+### Formula
+
+$$Q_{\mathrm{req}}=\frac{N_{\mathrm{done}}}{D},\qquad Q_{\mathrm{in}}=\frac{P}{D},\qquad Q_{\mathrm{out}}=\frac{C}{D},\qquad Q_{\mathrm{total}}=\frac{P+C}{D}$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $N_{\mathrm{done}}$ | Successful measured responses | 4 in this fixture; failed responses would not enter this numerator |
+| $P$ | Input tokens across those responses | Ch. 39 Step 5, $4\times16=64$ |
+| $C$ | Server-reported output tokens across those responses | Ch. 39 Step 5, $8+3+8+5=24$ |
+| $D$ | Shared report duration | Step 2, $2{,}000\ \mathrm{ms}=2.000\ \mathrm{s}$ |
+| $Q_{\mathrm{req}}$ | Completed requests per second | `request_throughput` |
+| $Q_{\mathrm{in}}$ | Input tokens per second | `input_throughput` |
+| $Q_{\mathrm{out}}$ | Output tokens per second | `output_throughput` |
+| $Q_{\mathrm{total}}$ | Input plus output tokens per second | `total_throughput` |
+
+### The numbers on the stage
+
+- Requests: $Q_{\mathrm{req}}=4/2.000=2\ \mathrm{requests/s}$.
+- Input: $Q_{\mathrm{in}}=64/2.000=32\ \mathrm{tokens/s}$.
+- Output: $Q_{\mathrm{out}}=24/2.000=12\ \mathrm{tokens/s}$.
+- Total: $Q_{\mathrm{total}}=(64+24)/2.000=88/2.000=44\ \mathrm{tokens/s}$.
+- The shared denominator also gives $32+12=44\ \mathrm{tokens/s}$. Request throughput uses different units and cannot be added to the token rates.
+
+### Implementation boundary
+
+Pinned `serving.py:1162-1201` increments `completed` only for successful outputs, adds their input lengths, and appends zero output length for a failed output. Lines `1268-1286` divide `completed`, `total_input`, `sum(output_lens)` and input plus output by the same `dur_s`. Step 2 fixed that argument at 2.000 s before this calculator starts.
+
+This fixture has no failed response. A failed response would add no successful request, input-token or output-token numerator, but it would not remove elapsed time from `dur_s`. The calculator still divides by the full report window.
+
+The stage uses server-reported counts, not retokenized text. `output_throughput_retokenized` and `total_throughput_retokenized` are **not expanded in this deep dive** because no tokenizer or server ran. Percentiles, Goodput, A/B analysis and real performance claims are also outside this step.
+
+### Next
+
+The chapter closes with a report a reader can recompute: four rates, four numerators and one window. Ch. 14 Step 7's experiment record is the consumer. A real record also needs the exact setup, request set, per-run results and correctness checks; this constructed example does not supply a real run to record.

@@ -1,3 +1,18 @@
+## 2026-12-11 11:05 PST · lane k2 · ML Systems Ch.40 Step 5：四种吞吐率共用 2.000 s 窗口
+
+- **范围与选单**：开始 HEAD＝`a0e13217`，工作树干净。Ch.40 Step 4 已由 `09bee2c4` 推送，保持原样；本轮只新增 Step 5 及 Step 4→5 接缝，不改其他步、其他书或 `.bot/memory/`。本轮修复既有 review finding **0**，新增／关闭 finding **0／0**；Ch.40 保持 `ready:false`。章内五步草稿至此齐备，不自行标记 ready。
+- **机制与来源**：四个成功响应给出 4 个请求、64 个输入 token、24 个服务器报告的输出 token，合计 88 个返回 token。四张卡在各相位分别执行分子 ÷ 2.000 s，得到 2 requests/s、32 输入 token/s、12 输出 token/s 和 44 总 token/s。固定 `serving.py:1162-1201,1268-1286` 证明成功计数、输入和输出合计以及四个除法；完整 2.000 s 包含第 2 步的客户端收尾。`calculate_metrics → Ch. 14 Step 7 experiment record` 保留生产者、四个合计、共用窗口和消费者；不展开 retokenized throughput，未运行 tokenizer 或服务器。
+- **独立复审与整改**：general fallback 首轮 **NO-GO：易读 10/12、非视觉 18/20**，指出等待卡预置结果、reduced-motion 末相漏生产者、手机漏合计字段、430 px 控件出屏和 numerator/denominator 未解释。改为各相位实际相除、等待卡不带 `data-value`，末相全视口保留生产者与四个合计，caption 改为 `Divide ... by the same 2.000 s`，手机画布限宽 350 px。复审 **GO：易读 12/12、非视觉 20/20，0 内容洞、0 个 DOM／deep 证据显示洞、must-fix 0**。R1：「把四个合计都除以同样的两秒，就知道每秒完成多少请求和 token。」视觉 #4／#5 未运行，不写成 24/24；以上是作者侧材料，不是协调 verdict 或真实儿童冷读。scoped M/S/F/X＝**1/0/0/0**。
+- **最终硬门**：`npm run build` **122 页**通过。为让 `ONLY` 脚本选择本章，检查时临时置 `ready:true`，随后恢复 `ready:false`；`src/ml-sys/chapters.ts` 与 `transcript/README.md` 最终零 diff。Ch.40 transcript 连续两次 SHA-256 均为 `f239284d9b75a7a9ab529169271a31283c192587e6024852c9804b0e8e980324`，**5 步、0 flags**；Step 5 readability **0 机械问题**；deep-check **ok（5 steps）**；zh-check **all clear**；英文整章和中文 Step 5 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/ml40-audit/ml40-audit-all-s5.json` 记录 **12 stage entries／62 states（60 ordinary＋2 reduced）＋8 deep entries，`failures=[]`**。覆盖英中桌面、中文 360／390／430 px、direct／previous、英中四宽 drawer，以及英文桌面和中文 390 px reduced-motion。结果序列是 `[null,null,null,null] → [2,null,null,null] → [2,32,null,null] → [2,32,12,null] → [2,32,12,44]`，随后才出现交接卡；末相保留 `calculate_metrics`、四个合计、2.000 s 和 Ch.14 Step 7。最低可见 SVG：桌面 **10.80625 CSS px**、手机 **10.228125 CSS px**；三种手机宽度 controls 底边最大 **792.40625 px**，低于 844 px。复跑：`BASE=http://localhost:4329/learning-sglang/ml-sys/ch/40-benchmark-report/ STEP=5 TAG=all node scripts/ml40-audit.mjs`。
+- **图像与环境边界**：代表图 `.bot/out/ml40-audit/s5-en-1440-direct-p5.png` 与 `.bot/out/ml40-audit/s5-zh-390-direct-p5.png` 已生成；当前模型和 fallback reviewer 均不能读取 PNG，未目检，不声称人类视觉或真实儿童冷读通过。未运行真实 SGLang、服务器 benchmark、tokenizer、模型、GPU、CI、全站回归或辅助技术。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4329** dev server 将在收尾停止；复看前运行 `npx astro dev --background`，打开 `http://localhost:4329/learning-sglang/ml-sys/ch/40-benchmark-report/?step=5`。下一单元先重读 direction，再取最老且无已推修复的合格 ML 项。
+
+**本轮总结（≤5 行）**：lane k2 给 ML Systems Ch.40 新增 Step 5，四个合计共用 2.000 s，依次算出 2 requests/s、32 输入、12 输出和 44 总 token/s。
+general reviewer 修后 GO：12/12、非视觉 20/20，0 内容洞、0 个 DOM／deep 证据显示洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 12 entries、62 stage states＋8 deep states 零失败，含三宽手机与 reduced-motion。代表图未目检；Ch.40 保持 `ready:false`。
+
+---
+
 ## 2026-12-11 10:52 PST · lane k1 · Omni-118 Chapter 10 Steps 4–5：先演录制与重放，再匹配 graph key
 
 - **范围与选单**：开始 HEAD＝`a0e13217`，工作树干净。Omni-114～117 已推，保持原样；Omni 没有开放 P0。本轮只修 **Omni-118** 的 Chapter 9 Step 5 回指、Chapter 10 Steps 4–5、双语 deep／MDX、生成 transcript 和本报告，不改其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-118 修复材料**，finding 不自行关闭。

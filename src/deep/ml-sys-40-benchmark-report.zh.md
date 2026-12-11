@@ -191,3 +191,49 @@ $$\overline{T}=\frac{220/7+420/2+240/7+260/4}{4}=85.178571\ldots\approx85.18\ \t
 ### 接下来
 
 单响应的延迟指标已经固定。下一步用同一个 2.000 秒窗口，计算请求、输入 token、输出 token 和总 token 四种吞吐率。
+
+## 第 5 步 · 四个分子除以同一个窗口
+
+> **一句话：** 同一个 2.000 s 窗口把四个正式合计变成 2 requests/s、32 输入 token/s、12 输出 token/s 和 44 总 token/s。
+
+### 图上是什么
+
+- 顶卡把分母固定为 2.000 s。第 2 步已经算出这段窗口，其中包含 gather 后的 160 ms 客户端收尾。四个响应全部成功，所以本例是 4/4 成功、没有失败行。warmup W 仍然排除。
+- 账目卡沿用第 39 章第 5 步的正式分子：4 个请求、64 个输入 token 和 24 个服务器报告的输出 token。输入加输出得到 88 个返回 token。
+- 四张蓝卡依次揭示一种速率，每张都除以同一个 2.000 s。请求吞吐率数完成的响应，输入吞吐率数 prompt token，输出吞吐率数生成的 token，总吞吐率数输入加输出。
+- 末卡保留 `calculate_metrics` 作为生产者，把四种速率、它们的四个合计和共用窗口交给第 14 章第 7 步的实验记录。蓝色表示已算出的报告结果。等待卡和最后的交接没有引入新的测量。
+
+### 公式
+
+$$Q_{\mathrm{req}}=\frac{N_{\mathrm{done}}}{D},\qquad Q_{\mathrm{in}}=\frac{P}{D},\qquad Q_{\mathrm{out}}=\frac{C}{D},\qquad Q_{\mathrm{total}}=\frac{P+C}{D}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $N_{\mathrm{done}}$ | 成功的正式响应数 | 本例为 4；失败响应不进入这个分子 |
+| $P$ | 这些响应的输入 token 总数 | 第 39 章第 5 步，$4\times16=64$ |
+| $C$ | 这些响应由服务器报告的输出 token 总数 | 第 39 章第 5 步，$8+3+8+5=24$ |
+| $D$ | 共用的报告时长 | 第 2 步，$2{,}000\ \mathrm{ms}=2.000\ \mathrm{s}$ |
+| $Q_{\mathrm{req}}$ | 每秒完成的请求数 | `request_throughput` |
+| $Q_{\mathrm{in}}$ | 每秒输入 token 数 | `input_throughput` |
+| $Q_{\mathrm{out}}$ | 每秒输出 token 数 | `output_throughput` |
+| $Q_{\mathrm{total}}$ | 每秒输入加输出 token 数 | `total_throughput` |
+
+### 代入图上的数
+
+- 请求：$Q_{\mathrm{req}}=4/2.000=2\ \mathrm{requests/s}$。
+- 输入：$Q_{\mathrm{in}}=64/2.000=32\ \mathrm{tokens/s}$。
+- 输出：$Q_{\mathrm{out}}=24/2.000=12\ \mathrm{tokens/s}$。
+- 总数：$Q_{\mathrm{total}}=(64+24)/2.000=88/2.000=44\ \mathrm{tokens/s}$。
+- 分母相同，所以也有 $32+12=44\ \mathrm{tokens/s}$。请求吞吐率的单位不同，不能与 token 速率相加。
+
+### 实现边界
+
+固定版 `serving.py:1162-1201` 只给成功输出增加 `completed` 和输入长度，给失败输出追加 0 输出长度。`1268-1286` 把 `completed`、`total_input`、`sum(output_lens)` 以及输入加输出都除以同一个 `dur_s`。第 2 步已在这个计算器启动前把该参数固定为 2.000 s。
+
+本例没有失败响应。失败响应不会增加成功请求、输入 token 或输出 token 的分子，但不会从 `dur_s` 中删掉已经花掉的时间。计算器仍除以完整的报告窗口。
+
+舞台使用服务器报告的计数，不对文本重新 tokenize。`output_throughput_retokenized` 和 `total_throughput_retokenized` **不在本深入讲解展开**，因为本轮没有运行 tokenizer 或服务器。百分位、Goodput、A/B 分析和真实性能结论也不在本步展开。
+
+### 接下来
+
+本章收尾得到一份读者可以重算的报告：四种速率、四个分子和一个窗口。第 14 章第 7 步的实验记录是消费者。真实记录还需要准确的运行配置、请求集、逐次结果和正确性检查；本构造例没有提供可记录的真实运行。

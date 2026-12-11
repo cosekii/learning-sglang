@@ -21,6 +21,8 @@ Step 3 selects `stream: true` on SGLang's own `/generate` path at `serving.py:70
 
 Step 4 follows `serving.py:1162-1175,1289-1294`. Every successful response with more than one output token contributes `(latency − ttft) / (output_len − 1)`, and the report takes an equal-weight mean over those per-response values. A–D therefore contribute `220/7`, `420/2`, `240/7` and `260/4`, whose mean is 85.178571… ms, rounded to 85.18 ms. The native `[DONE]` branch at `739-753` adds no ITL, but the latency stored at `799` still includes its arrival, so the TPOT numerators total 1,140 ms rather than Step 3's 900 ms of ITL samples. Pooling post-first gaps would give a different, token-weighted 57 ms; it is not SGLang's mean TPOT. These are constructed records, not a server run.
 
+Step 5 follows `serving.py:1162-1201,1268-1286`. The four successful responses give `completed = 4`, `total_input = 64` and `sum(output_lens) = 24`. Dividing each numerator by Step 2's `dur_s = 2.000 s` gives 2 requests/s, 32 input tokens/s and 12 output tokens/s. Total throughput adds the input and output numerators first: `(64 + 24) / 2.000 = 44 tokens/s`. Failed responses would not add successful request or token numerators, but the full report window would remain in the denominator. This fixture has no failed rows. The report uses server-reported token counts; no retokenized throughput, tokenizer or server run is claimed. These four rates and their shared inputs are the report handed to Ch. 14 Step 7's experiment record, not a real performance measurement.
+
 The implementation references are pinned to `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`.
 
 </details>
@@ -35,6 +37,8 @@ The implementation references are pinned to `sgl-project/sglang@09cd93015a328781
 第 3 步在 `serving.py:702-705` 的 SGLang 自有 `/generate` 路径上选择 `stream: true`，这里称为原生路径，文本分段到达。`[DONE]` 表示流结束。`739-795` 的循环跳过空文本，把首段文本作为 TTFT 终点。对后续带有新增 token 的事件，`787-792` 减去上一段的 `completion_tokens`，跳过增量为 0 的事件，把事件间隔除以正数新增 token 数，再给每个新增 token 追加一段 ITL。A 的构造事件间隔 60、80、60 ms 因而分别变成 `[20,20,20]`、`[40,40]`、`[30,30]` ms，不是每段事件只记一次。`751-753` 的 `[DONE]` 不新增 ITL，但最后一个 chunk 仍在 `751,799` 决定 E2E 总延迟。`calculate_metrics` 在 `1162-1189` 汇总成功响应的列表，并在 `1295` 求平均：构造列表共 20 段、900 ms，得到 45 ms。汇总卡写出各项：B 是 `2×150=300`，C 是 `2×40+5×24=200`，D 是 `80+3×40=200`。这张汇总卡是 2,000 ms 时钟后的报告结果，不是 A 的 `[DONE]` 触发的。本轮没有运行服务器或 tokenizer。
 
 第 4 步依据 `serving.py:1162-1175,1289-1294`。每个成功且输出多于 1 个 token 的响应贡献 `(latency − ttft) / (output_len − 1)`，报告再对这些单响应值取等权平均。A–D 因而分别贡献 `220/7`、`420/2`、`240/7` 和 `260/4`，平均为 85.178571… ms，四舍五入为 85.18 ms。`739-753` 的原生 `[DONE]` 分支不新增 ITL，但 `799` 保存的 latency 仍包含它的到达时刻，所以 TPOT 的分子合计 1,140 ms，而不是第 3 步 ITL 样本的 900 ms。若把所有首 token 后的间隔集中平均，会得到另一种按 token 加权的 57 ms；这不是 SGLang 的 mean TPOT。这些记录是构造值，不是服务器实测。
+
+第 5 步依据 `serving.py:1162-1201,1268-1286`。四个成功响应给出 `completed = 4`、`total_input = 64` 和 `sum(output_lens) = 24`。每个分子都除以第 2 步的 `dur_s = 2.000 s`，得到 2 requests/s、32 输入 token/s 和 12 输出 token/s。总吞吐率先把输入和输出分子相加：`(64 + 24) / 2.000 = 44 tokens/s`。失败响应不会增加成功请求或 token 分子，但完整报告窗口仍在分母中。本例没有失败行。报告使用服务器报告的 token 数；本轮不声称重新 tokenize 的吞吐率，也没有运行 tokenizer 或服务器。这四种速率及其共用输入构成交给第 14 章第 7 步实验记录的报告，不是真实性能测量。
 
 实现出处固定为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`。
 

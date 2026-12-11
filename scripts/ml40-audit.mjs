@@ -61,11 +61,12 @@ const stateExpression = `(() => { try {
       if (x > 1 && y > 1) noteCollisions.push({ text: el.textContent.trim(), x, y });
     }
   }
-  const mechanism = [...fig.querySelectorAll('[data-warmup], [data-report-account], [data-counterfactual], [data-clock], [data-response-record], [data-event-row], [data-report-duration], [data-calculation], [data-itl-sample], [data-tpot-sample], [data-rate]')].map((el) => ({
+  const mechanism = [...fig.querySelectorAll('[data-warmup], [data-report-account], [data-counterfactual], [data-clock], [data-response-record], [data-event-row], [data-report-duration], [data-calculation], [data-itl-sample], [data-tpot-sample], [data-rate], [data-throughput-account], [data-throughput-rate], [data-report-handoff]')].map((el) => ({
     kind: [...el.attributes].find((a) => a.name.startsWith('data-') && a.name !== 'data-state')?.name,
     state: el.getAttribute('data-state'),
     populated: el.getAttribute('data-populated'),
     value: el.getAttribute('data-value'),
+    numerator: el.getAttribute('data-numerator'),
     visible: el.getAttribute('data-visible'),
     event: el.getAttribute('data-event-row'),
     text: el.textContent.replace(/\\s+/g, ' ').trim(),
@@ -100,9 +101,9 @@ const stateExpression = `(() => { try {
 } catch (error) { return { debugError: String(error.stack) }; } })()`;
 new Function(stateExpression);
 
-async function stageEntry(step, lang, width, height, entry) {
-  const scope = `s${step}-${lang}-${width}-${entry}`;
-  const page = await browser.tab({ width, height, mobile: width < 600 });
+async function stageEntry(step, lang, width, height, entry, reduced = false) {
+  const scope = `s${step}-${lang}-${width}-${entry}${reduced ? '-reduced' : ''}`;
+  const page = await browser.tab({ width, height, mobile: width < 600, reducedMotion: reduced });
   const states = [];
   try {
     const direct = entry === 'direct' || step === 1;
@@ -181,6 +182,25 @@ async function stageEntry(step, lang, width, height, entry) {
           if (state.phase < 5 && mean?.state !== 'waiting') fail(scope, 'negative control: mean TPOT appeared before all four responses');
           if (state.phase === 5 && (complete.length !== 4 || mean?.state !== 'after-clock')) fail(scope, 'mean TPOT did not follow all four response values');
         }
+        if (step === 5) {
+          const rates = state.mechanism.filter((m) => m.kind === 'data-throughput-rate');
+          const handoff = state.mechanism.find((m) => m.kind === 'data-report-handoff');
+          const complete = rates.filter((m) => m.state === 'complete');
+          if (rates.length !== 4) fail(scope, `expected four throughput cards, got ${rates.length}`);
+          if (state.phase === 0 && complete.length) fail(scope, 'negative control: throughput result appeared before its numerator');
+          for (const rate of rates) {
+            const expected = Number(rate.numerator) / 2;
+            if (rate.state === 'waiting' && rate.value !== null) fail(scope, `waiting ${rate.kind} exposed result ${rate.value}`);
+            if (rate.state === 'complete' && Number(rate.value) !== expected) fail(scope, `${rate.kind} computed ${rate.value}, expected ${expected}`);
+            if (rate.state === 'complete' && !rate.text.includes(String(expected))) fail(scope, `${rate.kind} hides computed result ${expected}`);
+          }
+          if (state.phase >= 1 && state.phase <= 4) {
+            if (complete.length !== state.phase) fail(scope, `expected ${state.phase} throughput cards, got ${complete.length}`);
+            if (rates[state.phase - 1]?.state !== 'complete') fail(scope, `throughput card ${state.phase} did not compute in order`);
+          }
+          if (state.phase < 5 && handoff?.state !== 'waiting') fail(scope, 'negative control: report handoff appeared before all four rates');
+          if (state.phase === 5 && (complete.length !== 4 || handoff?.state !== 'ready')) fail(scope, 'report handoff did not follow all four throughput rates');
+        }
         if (seen.size === 1 || state.phase === state.finalPhase) {
           writeFileSync(`${OUT_DIR}${scope}-p${state.phase}.png`, await page.screenshot());
         }
@@ -190,10 +210,11 @@ async function stageEntry(step, lang, width, height, entry) {
     }
     const first = states[0], last = states.at(-1);
     if (!first || !last || last.phase !== last.finalPhase) fail(scope, 'did not reach final phase');
-    if (seen.size !== (last?.finalPhase ?? 0) + 1) fail(scope, `phase coverage ${seen.size}/${(last?.finalPhase ?? 0) + 1}`);
+    const expectedStates = reduced ? 1 : (last?.finalPhase ?? 0) + 1;
+    if (seen.size !== expectedStates) fail(scope, `phase coverage ${seen.size}/${expectedStates}`);
     const signature = (s) => JSON.stringify(s.mechanism);
-    const changed = !!(first && last && signature(first) !== signature(last));
-    if (!changed) fail(scope, 'static mechanism');
+    const changed = reduced ? !!last?.mechanism.length : !!(first && last && signature(first) !== signature(last));
+    if (!changed) fail(scope, reduced ? 'missing reduced-motion final mechanism' : 'static mechanism');
     if (step === 1 && last) {
       if (!last.mechanism.some((m) => m.kind === 'data-warmup' && m.state === 'excluded')) fail(scope, 'warmup not excluded in final phase');
       if (!last.mechanism.some((m) => m.kind === 'data-report-account' && m.populated === 'true' && m.text.includes('88'))) fail(scope, 'measured 88-token account missing');
@@ -224,7 +245,19 @@ async function stageEntry(step, lang, width, height, entry) {
       if (samples.map((m) => m.value).join(',') !== '31.43,210,34.29,65') fail(scope, `wrong TPOT values ${samples.map((m) => m.value).join(',')}`);
       if (!last.mechanism.some((m) => m.kind === 'data-rate' && m.state === 'after-clock' && m.text.includes('85.18') && m.text.includes('2,000'))) fail(scope, 'final 85.18 ms mean TPOT or its 2,000 ms anchor missing');
     }
-    stageEntries.push({ scope, step, lang, width, height, entry, changed, states });
+    if (step === 5 && last) {
+      for (const value of ['64', '24', '88', '2.000', '32', '12', '44', 'Ch. 14 Step 7']) {
+        if (!last.visibleText.includes(value)) fail(scope, `missing final throughput value ${value}`);
+      }
+      if (!last.visibleText.includes('4 / 4')) fail(scope, 'successful/total count missing from throughput report');
+      const rates = last.mechanism.filter((m) => m.kind === 'data-throughput-rate' && m.state === 'complete');
+      if (rates.map((m) => m.value).join(',') !== '2,32,12,44') fail(scope, `wrong throughput values ${rates.map((m) => m.value).join(',')}`);
+      if (!last.mechanism.some((m) => m.kind === 'data-report-handoff' && m.state === 'ready' && m.text.includes('Ch. 14 Step 7') && m.text.includes('calculate_metrics') && m.text.includes('2.000 s'))) fail(scope, 'final producer, window or experiment-record handoff missing');
+      const handoff = last.mechanism.find((m) => m.kind === 'data-report-handoff');
+      if (!handoff?.text.includes('four totals') && !handoff?.text.includes('4 totals') && !handoff?.text.includes('四个合计') && !handoff?.text.includes('4 个合计')) fail(scope, 'final handoff does not retain all four totals');
+      if (!/req(?:uests)?\/s/.test(last.visibleText) || !/(?:tokens|tok)\/s/.test(last.visibleText)) fail(scope, 'request or token throughput units missing');
+    }
+    stageEntries.push({ scope, step, lang, width, height, entry, reduced, changed, states });
   } catch (error) {
     fail(scope, error.stack || error.message);
   } finally {
@@ -310,9 +343,15 @@ try {
       { lang: 'en', width: 1440, height: 900, entry: 'previous' },
       { lang: 'zh', width: 1440, height: 900, entry: 'direct' },
       { lang: 'zh', width: 1440, height: 900, entry: 'previous' },
+      { lang: 'zh', width: 360, height: 844, entry: 'direct' },
+      { lang: 'zh', width: 360, height: 844, entry: 'previous' },
       { lang: 'zh', width: 390, height: 844, entry: 'direct' },
       { lang: 'zh', width: 390, height: 844, entry: 'previous' },
-    ]) await stageEntry(step, config.lang, config.width, config.height, config.entry);
+      { lang: 'zh', width: 430, height: 844, entry: 'direct' },
+      { lang: 'zh', width: 430, height: 844, entry: 'previous' },
+      { lang: 'en', width: 1440, height: 900, entry: 'direct', reduced: true },
+      { lang: 'zh', width: 390, height: 844, entry: 'direct', reduced: true },
+    ]) await stageEntry(step, config.lang, config.width, config.height, config.entry, !!config.reduced);
   }
   if (TAG === 'all' || TAG === 'deep') {
     for (const step of steps) for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) {
