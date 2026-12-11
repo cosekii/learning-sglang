@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4321/learning-sglang/ml-sys/ch/25-over-sampling-rollout/';
-const STEPS = (process.env.STEPS || '1,2,3,4,6').split(',').map(Number);
+const STEPS = (process.env.STEPS || '1,2,3,4,5,6').split(',').map(Number);
 const TAG = process.env.TAG || 'all';
 const OUT_DIR = fileURLToPath(new URL('../.bot/out/ml25-audit/', import.meta.url));
 mkdirSync(OUT_DIR, { recursive: true });
@@ -13,6 +13,24 @@ const stageEntries = [];
 const deepEntries = [];
 const finalSignatures = new Map();
 const fail = (scope, message) => failures.push(`${scope}: ${message}`);
+const ATTENTION_CHAIN = 'response_attention_mask | 0 0 0 0 | → attention_mask → model';
+const LOSS_CHAIN = 'response_loss_mask | 0 0 0 0 | → final response_mask | → training loss';
+const forbiddenClaims = [
+  'Zero masks hide pads from model attention and training loss',
+  'Zero masks make every loss aggregator drop whole rows.',
+  '两种 0 mask 让 model 和 training loss 跳过补格',
+  'every request uses response_length=4', 'all requests use response_length=4',
+  '所有请求的 response_length 都是 4', '所有请求都补 4 格',
+];
+const checkForbiddenClaims = (scope, text) => {
+  const lower = text.toLowerCase();
+  for (const value of forbiddenClaims) if (lower.includes(value.toLowerCase())) fail(scope, `forbidden claim: ${value}`);
+  for (const statement of text.split(/(?<=[.!?。！？])\s+|\n+/)) {
+    const universalAggregator = /(?:every|all)\s+loss\s+aggregators?|每种\s*loss\s*聚合/i.test(statement);
+    const disclaimer = /(?:do\s+not|does\s+not|not)\s+prove|not\s+a\s+claim|not\s+evidence|不证明|不能证明|不代表|不声称/i.test(statement);
+    if (universalAggregator && !disclaimer) fail(scope, `forbidden universal-aggregator claim: ${statement}`);
+  }
+};
 
 async function waitFor(page, expression, timeout = 20000) {
   const start = Date.now();
@@ -89,6 +107,11 @@ const stateExpression = `(() => {
     lateRaceVisible: shown(svg.querySelector('[data-late-race]')),
     mainSummaryVisible: shown(svg.querySelector('[data-main-result-summary]')),
     gatherCompleteVisible: shown(svg.querySelector('[data-gather-complete]')),
+    paddingAttentionVisible: shown(svg.querySelector('[data-padding-attention]')),
+    paddingLossVisible: shown(svg.querySelector('[data-padding-loss]')),
+    attentionConsumerVisible: shown(svg.querySelector('[data-attention-consumer]')),
+    lossConsumerVisible: shown(svg.querySelector('[data-loss-consumer]')),
+    maskReferenceVisible: shown(svg.querySelector('[data-mask-reference]')),
     monitorVisible: shown(svg.querySelector('[data-monitor-task]')),
     countRuleVisible: shown(svg.querySelector('[data-count-rule]')),
     completedCount: svg.querySelector('[data-completed-count]')?.textContent.trim(),
@@ -186,6 +209,19 @@ async function stageEntry(step, lang, width, height, entry) {
           if (state.phase === 5 && (expected('E') !== 'padding' || expected('F') !== 'padding')) fail(scope, 'F padding order wrong');
           if (state.phase === 6 && !state.gatherCompleteVisible) fail(scope, 'gather did not complete in final phase');
         }
+        if (step === 5) {
+          if (state.phase < 2 && (state.paddingAttentionVisible || state.attentionConsumerVisible)) fail(scope, 'attention mask or consumer revealed too early');
+          if (state.phase < 3 && (state.paddingLossVisible || state.lossConsumerVisible)) fail(scope, 'loss mask or consumer revealed too early');
+          if (state.phase < 4 && state.maskReferenceVisible) fail(scope, 'Ch. 21 reference revealed too early');
+          if (state.phase === 2 && (!state.paddingAttentionVisible || !state.attentionConsumerVisible || state.paddingLossVisible || state.lossConsumerVisible)) fail(scope, 'attention consumer phase is incomplete or mixed with loss');
+          if (state.phase === 3 && (!state.paddingLossVisible || !state.lossConsumerVisible || state.maskReferenceVisible)) fail(scope, 'loss consumer phase is incomplete or mixed with the reference');
+          if (state.phase >= 2) requireText(scope, state, ATTENTION_CHAIN, ATTENTION_CHAIN, 'exact attention values and chain order');
+          if (state.phase >= 3) requireText(scope, state, `${ATTENTION_CHAIN} | ${LOSS_CHAIN}`, `${ATTENTION_CHAIN} | ${LOSS_CHAIN}`, 'exact mask values and full chain order');
+          if (state.phase === 4) requireText(scope, state, 'Ch. 21 Step 6', 'Ch. 21 Step 6', 'consumer reference step');
+          if (width > 600) requireText(scope, state, 'constructed response_length=4', '构造 response_length=4', 'constructed response-length scope');
+          else requireText(scope, state, '4 pads here', '本例补 4 格', 'constructed response-length scope');
+          checkForbiddenClaims(scope, `${state.visibleText} | ${state.captionText} | ${state.aria}`);
+        }
         if (step === 6) {
           requireText(scope, state, 'task endings, not real results', 'task 结束数，不是真实结果数', 'counter versus real-result definition');
           requireText(scope, state, 'ordinary exception', '普通异常', 'ordinary exception rule');
@@ -198,7 +234,7 @@ async function stageEntry(step, lang, width, height, entry) {
     }
     const first = states[0], last = states.at(-1);
     if (!first || !last || seen.size !== (last?.finalPhase ?? 0) + 1) fail(scope, `phase coverage ${seen.size}/${(last?.finalPhase ?? 0) + 1}`);
-    const signature = (s) => JSON.stringify({ bars: s?.bars, tasks: s?.tasks, failures: s?.failures, results: s?.results, cancellations: s?.cancellations, resultCount: s?.resultCount, lateRace: s?.lateRaceState, mainSummary: s?.mainSummaryVisible, gather: s?.gatherCompleteVisible, monitor: s?.monitorVisible, rule: s?.countRuleVisible, count: s?.completedCount, summary: s?.failureSummaryVisible, purpose: s?.purposeVisible });
+    const signature = (s) => JSON.stringify({ bars: s?.bars, tasks: s?.tasks, failures: s?.failures, results: s?.results, cancellations: s?.cancellations, resultCount: s?.resultCount, lateRace: s?.lateRaceState, mainSummary: s?.mainSummaryVisible, gather: s?.gatherCompleteVisible, paddingAttention: s?.paddingAttentionVisible, paddingLoss: s?.paddingLossVisible, attentionConsumer: s?.attentionConsumerVisible, lossConsumer: s?.lossConsumerVisible, maskReference: s?.maskReferenceVisible, monitor: s?.monitorVisible, rule: s?.countRuleVisible, count: s?.completedCount, summary: s?.failureSummaryVisible, purpose: s?.purposeVisible });
     if (first && last && signature(first) === signature(last)) fail(scope, 'static mechanism');
     if (last && step === 1) {
       if (!last.purposeVisible || !last.purposeInViewport || last.bars.some((bar) => bar.width <= 0)) fail(scope, 'purpose or bars did not complete');
@@ -237,6 +273,14 @@ async function stageEntry(step, lang, width, height, entry) {
       }
       if (!last.gatherCompleteVisible) fail(scope, 'main gather did not complete');
       requireText(scope, last, '4 real + 2 padding', '4 real + 2 padding', 'main gathered rows');
+    }
+    if (last && step === 5) {
+      if (!last.paddingAttentionVisible || !last.paddingLossVisible || !last.attentionConsumerVisible || !last.lossConsumerVisible || !last.maskReferenceVisible) fail(scope, 'mask consumer chain did not complete');
+      requireText(scope, last, `${ATTENTION_CHAIN} | ${LOSS_CHAIN}`, `${ATTENTION_CHAIN} | ${LOSS_CHAIN}`, 'final exact mask values and chain order');
+      for (const value of ['Ch. 21 Step 6', '4 real + 2 padding = 6 rows']) {
+        if (!last.visibleText.includes(value)) fail(scope, `missing final mask consumer ${value}`);
+      }
+      checkForbiddenClaims(scope, `${last.visibleText} | ${last.captionText} | ${last.aria}`);
     }
     if (last && step === 6) {
       if (last.completedCount !== 'completed_count = 4 / 4' || !last.failureSummaryVisible) fail(scope, 'failure count or summary did not complete');
@@ -321,6 +365,15 @@ async function deepEntry(step, lang, width, height) {
       for (const value of ['E', 'F', 'padding', 'gather']) if (!record.text.includes(value)) fail(scope, `deep missing ${value}`);
       if (record.text.includes('late L') || record.text.includes('晚到 L')) fail(scope, 'late L leaked into the main cancellation deep dive');
     }
+    if (step === 5) {
+      for (const value of ['response_attention_mask → attention_mask → model', 'response_loss_mask → final response_mask → training loss', 'Ch. 21 Step 6', 'dp_actor.py:237-263,405-434', 'core_algos.py:703-736,764-765']) {
+        if (!record.text.includes(value)) fail(scope, `deep missing ${value}`);
+      }
+      requireText(scope, textState, 'not a universal request length', '不是所有请求的固定长度', 'response-length scope');
+      requireText(scope, textState, 'does not claim another mask multiplication', '不声称这里又做了一次 mask 相乘', 'multiplication boundary');
+      requireText(scope, textState, 'do not prove every loss aggregator ignores the whole row', '不能证明每种 loss 聚合都会忽略整行', 'loss aggregation boundary');
+      checkForbiddenClaims(scope, record.text);
+    }
     if (step === 6) {
       for (const value of ['completed_count', 'success', 'exception']) if (!record.text.includes(value)) fail(scope, `deep missing ${value}`);
       requireText(scope, textState, 'not evidence', '不证明', 'article-intent boundary');
@@ -355,7 +408,14 @@ try {
 }
 
 const transcript = readFileSync(fileURLToPath(new URL('../transcript/ml-sys/25-over-sampling-rollout.md', import.meta.url)), 'utf8');
-for (const value of ['TARGET 4 ENDINGS → REWARD → TRAINER', 'SEPARATE RACE · L', 'padding = placeholder', 'The fourth task ending arrives']) {
+const tutorialSources = [
+  transcript,
+  readFileSync(fileURLToPath(new URL('../src/pages/ml-sys/ch/25-over-sampling-rollout.mdx', import.meta.url)), 'utf8'),
+  readFileSync(fileURLToPath(new URL('../src/deep/ml-sys-25-over-sampling-rollout.en.md', import.meta.url)), 'utf8'),
+  readFileSync(fileURLToPath(new URL('../src/deep/ml-sys-25-over-sampling-rollout.zh.md', import.meta.url)), 'utf8'),
+].join('\n');
+checkForbiddenClaims('tutorial-sources', tutorialSources);
+for (const value of ['TARGET 4 ENDINGS → REWARD → TRAINER', 'SEPARATE RACE · L', 'padding = placeholder', 'The fourth task ending arrives', 'response_attention_mask', '→ attention_mask → model', 'response_loss_mask', '→ final response_mask', '→ training loss', 'Ch. 21 Step 6', 'Zero masks exclude pads from attention and per-token loss terms.', '两种 0 mask 让补格不参与 model attention 和逐 token loss。']) {
   if (!transcript.includes(value)) fail('transcript', `stale or missing ${value}`);
 }
 for (const value of ['TARGET 4 REAL', 'SEPARATE RACE · late L = padding', 'The fourth result arrives']) {

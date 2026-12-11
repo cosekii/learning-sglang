@@ -172,20 +172,22 @@ Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/w
 
 ## Step 5 · Six rows: four real, two padding
 
-**One sentence.** Gathering preserves request positions, replaces cancelled work with masked padding, and cleans up the monitor without shrinking the batch.
+**One sentence.** Gathering preserves request positions, replaces cancelled work with masked padding, connects those masks to the model and training loss, and cleans up the monitor without shrinking the batch.
 
 ### On the stage
 
 - A through D remain real results. E and F arrive from Step 4's completed gather as padding, so this step starts with six rows in request order and inspects their fields.
-- Each padding row has four pad IDs in this constructed example, plus `response_attention_mask = [0,0,0,0]` and `response_loss_mask = [0,0,0,0]`.
-- Zero attention means there is no real response. Zero loss mask means there is no supervised response token; it does not prove every loss aggregator ignores the whole row.
+- Each padding row has four pad IDs in this constructed example, plus `response_attention_mask = [0,0,0,0]` and `response_loss_mask = [0,0,0,0]`. Four is this example's configured response length, not a universal request length.
+- The first consumer chain reads `response_attention_mask → attention_mask → model`. The rollout worker concatenates response attention with prompt attention, and the actor's model reads the combined mask. Its zeros hide these four padding positions.
+- The second chain reads `response_loss_mask → final response_mask → training loss`. The rollout batch assigns `response_loss_mask` to `response_mask`; the stage calls it final to match Ch. 21 Step 6. Zero positions contribute no policy-loss terms. This step does not claim another mask multiplication.
+- `Ch. 21 Step 6` is the visible reference for both consumers and for the worker multiplication shown there. Zero masks do not prove every loss aggregator ignores the whole row.
 - The final `finally` cancels and awaits the monitor. The batch itself is not reduced to four rows.
 
 ### Formula and symbols
 
 $$R=R_{real}+R_{pad}=4+2=6$$
 
-$$\mathbf{a}_{pad}=\mathbf{l}_{pad}=[0,0,0,0]$$
+$$\mathbf{a}_{pad}=\mathbf{l}_{pad}=\mathbf{m}_{pad}=[0,0,0,0]$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
@@ -194,6 +196,7 @@ $$\mathbf{a}_{pad}=\mathbf{l}_{pad}=[0,0,0,0]$$
 | $R_{pad}$ | Rows replaced by padding | E and F |
 | $\mathbf{a}_{pad}$ | Response attention for a padding row | `_create_padding_request` |
 | $\mathbf{l}_{pad}$ | Response loss mask for a padding row | `_create_padding_request` |
+| $\mathbf{m}_{pad}$ | Final `response_mask` delivered to training loss | Rollout batch assignment from `response_loss_mask` |
 
 ### The numbers on the stage
 
@@ -202,7 +205,10 @@ $$\mathbf{a}_{pad}=\mathbf{l}_{pad}=[0,0,0,0]$$
 | Response | Request result | Four pad IDs: `p p p p` |
 | `response_attention_mask` | Real response positions | `0 0 0 0` |
 | `response_loss_mask` | Supervised positions | `0 0 0 0` |
+| Final `response_mask` | Positions entering policy loss | `0 0 0 0` |
 | Row count | 4 | 2 |
+
+At `sglang_rollout.py:1302-1307,1341-1371`, response attention joins prompt attention in `attention_mask`, and `response_loss_mask` becomes the batch's `response_mask`. The actor reads that combined attention at `dp_actor.py:237-263` and passes `response_mask` into policy loss at `:405-434`. The loss implementation multiplies per-token losses by this mask at `core_algos.py:703-736,764-765`. These are the two consumers named on the stage; Ch. 21 Step 6 introduced the same paths with its worker multiplication.
 
 `asyncio.gather` preserves input task order, and the implementation then sorts by `(batch_data_id, rollout_offset)`. Cancelled workers catch `asyncio.CancelledError` and return padding themselves; ordinary exceptions also become padding in the worker. The outer `isinstance(result, Exception)` fallback is not a claim about `CancelledError`, which derives from `BaseException` in the pinned Python era.
 
@@ -214,7 +220,7 @@ This constructed run uses `calculate_log_probs=False`. Padding sets `output_toke
 
 Step 6 uses a separate failure example to show an ordinary exception incrementing the target counter before cancellation.
 
-Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1127-1153,1182-1215,1279-1282,1364-1374,1402-1478`; Python 3.10 `asyncio.CancelledError` documentation.
+Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1127-1153,1182-1215,1279-1282,1302-1307,1341-1371,1402-1478`, `verl/workers/actor/dp_actor.py:237-263,405-434`, and `verl/trainer/ppo/core_algos.py:703-736,764-765`; Python 3.10 `asyncio.CancelledError` documentation.
 
 ## Step 6 · Count 4, but only 3 real results
 

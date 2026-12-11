@@ -43,13 +43,13 @@
     mobileFoot: 'cancel() = request only · engine-wide abort.', mobileFootZh: 'cancel() 只请求取消 · engine 全量中止。',
     phaseCount: 7, desktopH: 590, phoneH: 210,
   }, {
-    caption: 'Gather restores request order. Padding keeps six rows, with zero attention and loss masks.',
-    captionZh: 'gather 按请求原顺序收集结果。padding 保留 6 行，两种 mask 都是 0。',
+    caption: 'Padding keeps six rows. Zero masks exclude pads from attention and per-token loss terms.',
+    captionZh: 'padding 保留 6 行。两种 0 mask 让补格不参与 model attention 和逐 token loss。',
     title: 'Six rows: four real, two padding', titleZh: '6 行：4 行真实结果，2 行 padding',
     mobileTitle: '4 real + 2 padding = 6 rows', mobileTitleZh: '4 真实 + 2 padding = 6 行',
-    foot: 'calculate_log_probs=False · response_length=4 · loss aggregation not claimed.', footZh: 'calculate_log_probs=False · response_length=4 · 不声称 loss 聚合结果。',
-    mobileFoot: 'log probs off · 4 pads · loss aggregation not claimed.', mobileFootZh: '关闭 log prob · 4 个 pad · 不声称聚合结果。',
-    phaseCount: 5, desktopH: 700, phoneH: 970,
+    foot: 'calculate_log_probs=False · constructed response_length=4 · loss aggregation not claimed.', footZh: 'calculate_log_probs=False · 构造 response_length=4 · 不声称 loss 聚合结果。',
+    mobileFoot: 'log probs off · 4 pads here · no aggregation claim.', mobileFootZh: '关闭 log prob · 本例补 4 格 · 不声称聚合结果。',
+    phaseCount: 5, desktopH: 660, phoneH: 1040,
   }, {
     caption: `An ordinary exception also increments the counter before the target. ${T.target} task endings can contain only ${T.failureRealRows} real results.`,
     captionZh: `普通异常在目标前也增加计数。${T.target} 次 task 结束可以只有 ${T.failureRealRows} 份真实结果。`,
@@ -326,25 +326,27 @@
           <text data-gather-status={id} x={x + (phone ? 246 : 386)} y={y + 24} text-anchor="end" class="tiny">{real ? t('real', '真实') : padded ? 'padding' : t('cancelled', '已取消')}</text>
           <text x={x + 14} y={y + (phone ? 43 : 40)} class="tiny">{real ? t('kept result', '保留结果') : padded ? t('placeholder row', '占位行') : t('awaiting replacement', '等待替换')}</text>
         {/each}
-        <rect x={phone ? 20 : 470} y={phone ? 550 : 100} width={phone ? 260 : 220} height={phone ? 230 : 330} rx="11" fill="var(--panel)" stroke="var(--line)" />
+        <rect x={phone ? 20 : 470} y={phone ? 550 : 100} width={phone ? 260 : 220} height={phone ? 310 : 330} rx="11" fill="var(--panel)" stroke="var(--line)" />
         <text x={phone ? 34 : 484} y={phone ? 578 : 128} class="small strong">E / F · padding</text>
         <g opacity={phase >= 2 ? 1 : 0} class="reveal">
           <text x={phone ? 34 : 484} y={phone ? 606 : 160} class="tiny">response · {T.responseLength} pads</text>
           <text x={phone ? 34 : 484} y={phone ? 632 : 188} class="mono">p p p p</text>
           <text x={phone ? 34 : 484} y={phone ? 660 : 224} class="tiny">response_attention_mask</text>
           <text data-padding-attention x={phone ? 34 : 484} y={phone ? 686 : 252} class="mono">0 0 0 0</text>
-          <text x={phone ? 34 : 484} y={phone ? 712 : 280} class="tiny">{t('0 = no real response', '0 = 没有真实 response')}</text>
+          <text data-attention-consumer x={phone ? 34 : 484} y={phone ? 712 : 280} class="tiny">→ attention_mask → model</text>
         </g>
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
           <text x={phone ? 34 : 484} y={phone ? 738 : 316} class="tiny">response_loss_mask</text>
           <text data-padding-loss x={phone ? 34 : 484} y={phone ? 764 : 344} class="mono">0 0 0 0</text>
-          {#if !phone}<text x="484" y="372" class="tiny">0 = no supervised token</text>{/if}
+          <text data-loss-consumer x={phone ? 34 : 484} y={phone ? 790 : 372} class="tiny">→ final response_mask</text>
+          <text x={phone ? 34 : 484} y={phone ? 814 : 396} class="tiny">→ training loss</text>
         </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
-          <text x={W / 2} y={phone ? 820 : 508} text-anchor="middle" class="result">4 real + 2 padding = 6 rows</text>
-          <text x={W / 2} y={phone ? 850 : 546} text-anchor="middle" class="small">finally · monitor_task.cancel() + await</text>
-          <text x={W / 2} y={phone ? 880 : 580} text-anchor="middle" class="tiny">{t('the batch does not shrink · the monitor is cleaned up', '批次行数不减少 · 监控被清理')}</text>
-          <text x={W / 2} y={phone ? 920 : 636} text-anchor="middle" class="small strong">{t('Next: can an exception count like a success?', '下一步：异常也能像成功一样计数吗？')}</text>
+          <text data-mask-reference x={phone ? 34 : 484} y={phone ? 838 : 420} class="tiny">Ch. 21 Step 6</text>
+          <text x={W / 2} y={phone ? 900 : 508} text-anchor="middle" class="result">4 real + 2 padding = 6 rows</text>
+          <text x={W / 2} y={phone ? 930 : 546} text-anchor="middle" class="small">finally · monitor_task.cancel() + await</text>
+          <text x={W / 2} y={phone ? 960 : 580} text-anchor="middle" class="tiny">{t('the batch does not shrink · the monitor is cleaned up', '批次行数不减少 · 监控被清理')}</text>
+          <text x={W / 2} y={phone ? 1000 : 616} text-anchor="middle" class="small strong">{t('Next: can an exception count like a success?', '下一步：异常也能像成功一样计数吗？')}</text>
         </g>
       {/if}
       {#if step === 5}

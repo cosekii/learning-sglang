@@ -27,6 +27,19 @@ general reviewer scoped GO、must-fix 0；build、双跑 transcript、readabilit
 general reviewer 修后 GO：12/12、非视觉 20/20、must-fix 0；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
 矩阵 16 entries、64 stage states＋8 deep states 零失败，五类舞台和四类 deep 缺项负控全部检出。代表图未目检；Omni-98 不自行关闭。
 
+## 2026-12-10 23:07 PST · lane k2 · ML-150：Ch.25 Step 5 的两种 mask 各自接到消费者
+
+- **范围与选单**：开始 HEAD＝`a740dd54`，工作树干净。Ch.40 Step 4 已由 `09bee2c4` 推送；开放 P0 ML-115／116 已有已推修复，ML-147～149 也已推送，ML-151 已有 `357dfcf9／6c3da3ae`。按开放 P1 顺序只修 **ML-150** 的 Ch.25 Step 5 及相邻接缝，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 ML-150 修复材料**，finding 新增／关闭 **0／0**，ML-150 保持开放。
+- **机制与来源**：舞台新增 `response_attention_mask → attention_mask → model` 和 `response_loss_mask → final response_mask → training loss`，并回指 `Ch. 21 Step 6`。固定 `sglang_rollout.py:1302-1307,1341-1371` 把 response attention 拼进 attention，并把 `response_loss_mask` 直接赋给 batch 的 `response_mask`；本步不声称再次发生 mask 相乘。`dp_actor.py:237-263,405-434` 与 `core_algos.py:703-736,764-765` 证明两个消费者。4 格只属本构造例，双语 deep 和 MDX 保留「不证明每种 loss 聚合都忽略整行」的边界。
+- **独立复审与整改**：`pstack-reviewer` 因配置的模型不存在而未运行。general fallback 首轮 **NO-GO**，指出 caption 可能让读者误以为最终标量 loss 不受 `0/0` 影响，且审计只查字段存在；第二轮指出 forbidden-claim matcher 漏掉 `Zero masks make every loss aggregator drop whole rows.`。caption 改为只排除 **per-token loss terms／逐 token loss**，审计补 exact `0 0 0 0`、完整顺序、大小写与动词形式无关的普遍断言检查，并保留双语免责声明负控。同一 reviewer 终审 **GO：易读 12/12、十项非视觉原项 20/20，0 内容洞、0 个 DOM／deep 证据洞、must-fix 0**。R1：「Four real answers and two placeholders stay in the batch. Zeros tell the model not to read the placeholders and the trainer not to learn from those spots.」冷读范围为 `sequential: all previous ready chapters + current transcript`；视觉 #4／#5 未运行，不写成 24/24 或真实儿童冷读。scoped M/S/F/X＝**1/0/0/0**。
+- **最终硬门**：`npm run build` **122 页**通过；Ch.25 transcript 连续两次 SHA-256 均为 `599c0caf7cdc12d0736075d9df91042515e2226977f27b84d5db838ca6b820a3`，**8 步、0 flags**；Step 5 readability **0 机械问题**；deep-check **ok（8 steps）**；zh-check **all clear**；英文整章和中文 Step 5 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。`transcript/README.md` 的生成器无关 churn 已还原。
+- **逐相、drawer 与负控**：`.bot/out/ml25-audit/ml25-s5-all-audit.json` 记录 **6 stage entries／30 stage states＋8 deep entries，`failures=[]`**。覆盖英中桌面、中文 390 px、direct／previous、全部 5 相和英中四宽 drawer。最低可见 SVG **10.169791666666667 CSS px**；deep body、document、KaTeX 和表格最大横溢均为 **0**。reviewer 的接缝探针覆盖 Step 4 交棒、Step 5 初末相和 Step 6 direct／previous 一致性；作者合并 `STEPS=4,5,6` 运行超过 240 秒，未计作通过证据。zeros→ones、链条重排、两种普遍聚合断言和普遍长度反例均被审计检出，真实页及双语免责声明负控为零失败。
+- **图像与环境边界**：代表图 `.bot/out/ml25-audit/s5-en-1440-direct-p4.png` 与 `.bot/out/ml25-audit/s5-zh-390-direct-p4.png` 已生成；当前模型不能读取 PNG，未目检，不声称人类视觉或真实儿童冷读通过。未运行真实 verl、训练、模型、GPU、CI、全站回归或辅助技术。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4944** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4944`，打开 `http://localhost:4944/learning-sglang/ml-sys/ch/25-over-sampling-rollout/?step=5`。下一单元先重读 direction，再取最老且无已推修复的合格项，自然候选 ML-152。
+
+**本轮总结（≤5 行）**：lane k2 修 ML Systems Ch.25 Step 5 的 ML-150，把 response attention 接到 model，把最终 response mask 接到 training loss，并回指 Ch.21 Step 6。
+fallback reviewer 两轮返工后 GO：12/12、非视觉 20/20，0 内容洞、0 个 DOM／deep 证据洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 6 entries、30 stage states＋8 deep states 零失败，六类语义负控均检出。代表图未目检；ML-150 不自行关闭。
+
 ---
 
 ## 2026-12-10 13:08 PST · lane k2 · ML Systems Ch.40 Step 4：每个响应各算一个 TPOT

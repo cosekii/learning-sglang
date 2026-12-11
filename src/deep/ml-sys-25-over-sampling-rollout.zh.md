@@ -172,20 +172,22 @@ CPython 3.12 明确说明，调用 `Task.cancel()` 后，`Task.cancelled()` 不�
 
 ## 第 5 步 · 6 行：4 行真实结果，2 行 padding
 
-**一句话。** 收集结果时保留请求位置，用带零 mask 的 padding 替换取消的工作，并清理监控；批次行数不减少。
+**一句话。** 收集结果时保留请求位置，用带零 mask 的 padding 替换取消的工作，把两种 mask 接到 model 和 training loss，并清理监控；批次行数不减少。
 
 ### 图上是什么
 
 - A 到 D 仍是真实结果。E 和 F 从第 4 步完成的 gather 中作为 padding 到来，所以本步一开始就有按请求顺序排列的 6 行，再检查各字段。
-- 本例每行 padding 有 4 个 pad ID，并有 `response_attention_mask = [0,0,0,0]` 和 `response_loss_mask = [0,0,0,0]`。
-- attention 为 0 表示没有真实 response。loss mask 为 0 表示没有参与监督的 response token，但不能据此证明每种 loss 聚合都会忽略整行。
+- 本例每行 padding 有 4 个 pad ID，并有 `response_attention_mask = [0,0,0,0]` 和 `response_loss_mask = [0,0,0,0]`。4 是本例配置的 response 长度，不是所有请求的固定长度。
+- 第一条消费链是 `response_attention_mask → attention_mask → model`。rollout worker 把 response attention 和 prompt attention 拼起来，actor 的 model 读取合并后的 mask。其中的 0 让这 4 个补格不参与 attention。
+- 第二条消费链是 `response_loss_mask → final response_mask → training loss`。rollout batch 把 `response_loss_mask` 赋给 `response_mask`；舞台按第 21 章第 6 步的叫法把它标为 final。为 0 的位置不产生 policy-loss 项。本步不声称这里又做了一次 mask 相乘。
+- 图上的 `Ch. 21 Step 6` 回指两条消费路径和该步展示的 worker 相乘。mask 为 0 不能证明每种 loss 聚合都会忽略整行。
 - 最后的 `finally` 取消并等待监控。批次不会缩成 4 行。
 
 ### 公式与符号
 
 $$R=R_{real}+R_{pad}=4+2=6$$
 
-$$\mathbf{a}_{pad}=\mathbf{l}_{pad}=[0,0,0,0]$$
+$$\mathbf{a}_{pad}=\mathbf{l}_{pad}=\mathbf{m}_{pad}=[0,0,0,0]$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
@@ -194,6 +196,7 @@ $$\mathbf{a}_{pad}=\mathbf{l}_{pad}=[0,0,0,0]$$
 | $R_{pad}$ | 被 padding 替换的行 | E 和 F |
 | $\mathbf{a}_{pad}$ | padding 行的 response attention | `_create_padding_request` |
 | $\mathbf{l}_{pad}$ | padding 行的 response loss mask | `_create_padding_request` |
+| $\mathbf{m}_{pad}$ | 交给 training loss 的最终 `response_mask` | rollout batch 从 `response_loss_mask` 赋值 |
 
 ### 代入图上的数
 
@@ -202,7 +205,10 @@ $$\mathbf{a}_{pad}=\mathbf{l}_{pad}=[0,0,0,0]$$
 | Response | 请求结果 | 4 个 pad ID：`p p p p` |
 | `response_attention_mask` | 真实 response 位置 | `0 0 0 0` |
 | `response_loss_mask` | 参与监督的位置 | `0 0 0 0` |
+| 最终 `response_mask` | 进入 policy loss 的位置 | `0 0 0 0` |
 | 行数 | 4 | 2 |
+
+`sglang_rollout.py:1302-1307,1341-1371` 把 response attention 和 prompt attention 拼进 `attention_mask`，并把 `response_loss_mask` 赋给 batch 的 `response_mask`。actor 在 `dp_actor.py:237-263` 读取合并后的 attention，在 `:405-434` 把 `response_mask` 交给 policy loss。loss 实现在 `core_algos.py:703-736,764-765` 用这份 mask 乘逐 token loss。这就是图上点名的两个消费者；第 21 章第 6 步用 worker 相乘介绍过同样的路径。
 
 `asyncio.gather` 保持输入 task 顺序，实现随后按 `(batch_data_id, rollout_offset)` 排序。取消的 worker 自己捕获 `asyncio.CancelledError` 并返回 padding；普通异常也会在 worker 内变成 padding。外层 `isinstance(result, Exception)` 兜底并不涵盖 `CancelledError`，因为在对应的 Python 版本里它继承自 `BaseException`。
 
@@ -214,7 +220,7 @@ $$\mathbf{a}_{pad}=\mathbf{l}_{pad}=[0,0,0,0]$$
 
 第 6 步用独立失败例展示普通异常如何在取消前增加目标计数。
 
-来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1127-1153,1182-1215,1279-1282,1364-1374,1402-1478`；Python 3.10 的 `asyncio.CancelledError` 文档。
+来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1127-1153,1182-1215,1279-1282,1302-1307,1341-1371,1402-1478`、`verl/workers/actor/dp_actor.py:237-263,405-434` 和 `verl/trainer/ppo/core_algos.py:703-736,764-765`；Python 3.10 的 `asyncio.CancelledError` 文档。
 
 ## 第 6 步 · 计数到 4，却只有 3 份真实结果
 
