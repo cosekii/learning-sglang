@@ -1,0 +1,116 @@
+[
+  {
+    "name": "en-desktop",
+    "settled": true,
+    "phase": "3",
+    "keys": [
+      {
+        "s": "words as you talk; saved lines do not change",
+        "inPanel": true,
+        "r": {
+          "l": 491,
+          "t": 410,
+          "r": 755,
+          "b": 425
+        }
+      },
+      {
+        "s": "the whole file, after the end; speech only",
+        "inPanel": true,
+        "r": {
+          "l": 491,
+          "t": 547,
+          "r": 731,
+          "b": 562
+        }
+      }
+    ],
+    "cap": {
+      "t": 708,
+      "b": 799
+    },
+    "ctl": {
+      "t": 699,
+      "b": 848
+    },
+    "docH": 900,
+    "docW": 1440,
+    "winW": 1440
+  },
+  {
+    "name": "zh-desktop",
+    "settled": true,
+    "phase": "3",
+    "keys": [
+      {
+        "s": "边说边上屏；存下的行不再改",
+        "inPanel": true,
+        "r": {
+          "l": 491,
+          "t": 410,
+          "r": 653,
+          "b": 425
+        }
+      },
+      {
+        "s": "结束后读整个文件，只读人声",
+        "inPanel": true,
+        "r": {
+          "l": 491,
+          "t": 547,
+          "r": 653,
+          "b": 562
+        }
+      }
+    ],
+    "cap": {
+      "t": 708,
+      "b": 799
+    },
+    "ctl": {
+      "t": 699,
+      "b": 848
+    },
+    "docH": 900,
+    "docW": 1440,
+    "winW": 1440
+  },
+  {
+    "name": "zh-390",
+    "settled": true,
+    "phase": "3",
+    "keys": [
+      {
+        "s": "边说边上屏；存下的行不再改",
+        "inPanel": true,
+        "r": {
+          "l": 54,
+          "t": 494,
+          "r": 222,
+          "b": 510
+        }
+      },
+      {
+        "s": "结束后读整个文件，只读人声",
+        "inPanel": true,
+        "r": {
+          "l": 54,
+          "t": 649,
+          "r": 222,
+          "b": 665
+        }
+      }
+    ],
+    "cap": {
+      "t": 1028,
+      "b": 1150
+    },
+    "ctl": {
+      "t": 1022,
+      "b": 1226
+    },
+    "docH": 1278,
+    "docW": 390,
+    "winW": 390
+  }
+]

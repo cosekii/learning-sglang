@@ -13300,3 +13300,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **finding 计数**：仍修 **1（Voxt-138）**；关闭／新增 **0／0**。不宣布完成。
 - **提交**：`[d] Split Voxt's chunk cut from the replace and fix the phone budget (Voxt-138)`，含组件、双语 deep、MDX、生成 transcript、审计／定向负控／无提示冷读、报告；推 `origin/tutorials`。
 - **下一步（本线）**：按 owner rule 不等待复审，下一单元 **Voxt-139**；Voxt-138 保持开放，不把 10/10 文本分或 7B 读图当完成。
+
+## lane d · 2026-12-11 04:22 · Voxt-139：补上「为什么再读一遍」的机制因果（速度、代价、两份稿的职责）
+
+- **选单元**：起始 HEAD＝`fc475980`，工作树干净。按 direction 21:04，d 续 **Voxt-139**（Inside Voxt 第 13 章 `meeting-live-and-final` Steps 2–4 的因果，P1）；不重复返工已推 Voxt-135～138，Voxt-116～125 仍暂缓、全部开放。
+- **finding（Voxt-139，P1，`review.md:2507`）**：直播之后为何还要重读、速度与成本差在哪里、直播草稿和终稿各自负责什么，当前步骤没有回答；先补机制因果，不编造性能数字。教程 `MeetingLiveAndFinal.svelte:200-209,237-248,316-383`。
+- **修复（舞台）**：第 1 步直播面板写 `words as you talk; saved lines do not change`／「边说边上屏；存下的行不再改」，会后面板写 `the whole file, after the end; speech only`／「结束后读整个文件，只读人声」；桌面和手机同步。顺手把桌面与手机残留的 `Steps 3–6` 改成 `Steps 3–7`（本章上一轮已拆成 7 步）。
+- **修复（因果）**：双语 deep 第 1 步新增「两种速度付的代价不一样」段：直播整场开着流式会话、声音一到就定稿、不能往后看、存下的行不再改写；会后只在结束后跑一次，只读 VAD 找到的说话段，每次 ASR 请求有固定最低延迟，所以把间隔不到 850 毫秒的说话段并起来，用更长、更少的请求读到 60 秒上限（`chunks.go:26-37`、`91-162`）。直播行＝边看边出的草稿，终稿行＝留下来的那份，两边读同一场录音。第 2 步 deep 补「定稿行固定、存档只追加，所以第 3 步重读存档 WAV 而不是改直播文字」（`track_transcribe.go:221-267`）。MDX 中英文第 1／2 步同步同一口径。没有新增性能数字。
+- **ARIA／transcript**：第 1 步 ARIA 同步两条面板的新因果，第 2 步 ARIA 补「存下后不再改写」；`transcript/voxt/meeting-live-and-final.md` 重新生成，`transcript/README.md` 只把第 13 章步数从 6 改 7，跨章生成 churn 已还原。
+- **硬门（dev 4328）**：`npm run build` **122 页**；`BOOK=voxt ONLY=13` transcript **7 steps** 无 flag；`BOOK=voxt ONLY=13` 与 `LANG=zh` mobile 三宽均 `no layout breaks`；`STEP=1/2/3 LANG=zh` mobile 三宽过；Step 1／2 readability **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 13` **ok（7 steps）**；`BOOK=voxt ONLY=13` zh-check `all clear`；`git diff --check` 通过。
+- **舞台几何（非人眼）**：`.bot/out/voxt139-audit/geometry.json` 在 en-desktop、zh-desktop、zh-390 等终相（phase 3）读 DOM：两条新行都落在各自面板内，无横向滚动；zh-390 的 `docW=390`。截图：`.bot/out/voxt139-audit/s1-en-desktop.png`、`s1-zh-desktop.png`、`s1-zh-390.png`。本机无图像输入端（读图返回不支持），未跑 VLM、人眼或真实儿童冷读；**R6 与 §2 #4／#5 仍 unrun**，不报 12/12 或 24/24。
+- **分数（scoped，文本／DOM）**：Step 1 的 R1 可用一句复述「直播边听边出字、存下就不改；会后另读存下的文件，只读说话段，写下留下来的终稿」；R2–R5 沿用本轮文本检查并通过；R6 unrun。原十二项非视觉项的文本部分未见新增缺口，视觉两项 unrun。
+- **finding 计数**：修 **1（Voxt-139）**；关闭／新增 **0／0**（交协调复审）。不宣布整章完成。
+- **提交**：`[d] Explain why Voxt re-reads the meeting after the live pass (Voxt-139)`，含组件、双语 deep、MDX、生成 transcript 与 README 步数；推 `origin/tutorials`。
+- **下一步（本线）**：按 owner rule 不等复审，下一单元 **Voxt-140**（Step 6 回声阈值与重叠 system 段）；Voxt-139 保持开放。
