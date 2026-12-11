@@ -326,11 +326,11 @@ Step 6 adds historical H200 measurements. Batching can improve throughput, but t
 
 ### What the picture shows
 
-- This step quotes the historical article and PR #2271; it does not rerun the model locally. Throughput means completed requests per second, so a taller bar completes more work in the same second.
+- This step quotes the historical article and PR #2271; it does not rerun the model locally. FIFO means first in, first out. Throughput means completed requests per second, so a taller bar completes more work in the same second.
 - B1 handles one request per scheduler call. B8 lets one call collect up to eight requests, so those requests can share call and setup work. A cap of eight does not imply one eight-request GPU kernel, and the experiment does not isolate this possible mechanism as the cause of the 37.9% result.
 - The two bars change only FIFO's Code2Wav collection cap: B1 reaches 4.100 requests/s and B8 reaches 5.652. Here B names a batch cap, not request B from earlier steps.
 - The animation reveals B1, then B8 on the same 0–6 axis, then derives the difference and percentage. It replays two quoted averages; it is not a new request trace or benchmark run.
-- The experiment used one H200, the first 200 SeedTTS EN requests, client concurrency 16 and zero deliberate delay. Those 200 requests contain 131 different reference audios. A mixed-reference configuration means requests used different reference voices, and the experiment repeated that configuration three times. Each launch ran 50 warmup requests before timing and did not count them in the measurements. It also pinned CPU cores and checked contention.
+- The experiment used one H200, the first 200 SeedTTS EN requests, client concurrency 16 and zero deliberate delay. A reference voice is a sample that sets how the output voice sounds. Those 200 requests contain 131 different reference audios. A mixed-reference configuration means requests used different reference voices. The same mixed-reference setup ran three times to show run-to-run variance. Only the reported averages enter this comparison; individual run values are not expanded. Each launch ran 50 warmup requests before timing and did not count them in the measurements. It also pinned CPU cores and checked contention.
 - The scope card limits the result to this old code and workload. It does not call B8 optimal for every GPU, request distribution or current main.
 - Historical Code2Wav used a cap of eight; the chapter's pinned current-main configuration uses 16 and a changed implementation. These values cannot form a new performance comparison.
 
@@ -355,7 +355,7 @@ The 37.9% baseline is explicitly FIFO B1 in the same table, not reference-aware,
 
 ### Why the conditions still matter
 
-Client concurrency 16 does not keep 16 requests in Code2Wav's queue. Requests may be in the network, preprocessing, Thinker or Talker. Available work arriving at this stage determines the actual batch. A scheduling cap of eight also does not prove one eight-request GPU kernel; the historical implementation regrouped by reference and other conditions.
+Client concurrency 16 does not keep 16 requests in Code2Wav's queue. Requests may be in the network, preprocessing, Thinker or Talker. Available work arriving at this stage determines the actual batch. A GPU kernel is one batch of GPU work. A scheduling cap of eight does not prove one eight-request GPU kernel; the historical implementation regrouped by reference and other conditions.
 
 Zero deliberate delay removes only the window spent waiting for more arrivals. Waiting for an earlier batch, serial groups, whole-batch return and insufficient upstream supply can remain. B8's win is therefore a measurement, not a theorem deduced from zero delay.
 

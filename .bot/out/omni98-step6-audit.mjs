@@ -26,16 +26,24 @@ const warmupMissing = (text) => lang === 'zh'
   ? !text.includes('50 条预热先运行，不计入计时')
   : !text.includes(phone ? '50 warmups before timing, not counted' : '50 warmups run before timing, not counted');
 const mixedRepeatMissing = (text) => lang === 'zh'
-  ? !text.includes(phone ? '混合参考音频 ×3 = 不同参考声音' : '混合参考音频 ×3 = 使用不同参考声音')
-  : !text.includes(phone ? 'mixed-reference ×3 = different voices' : 'mixed-reference ×3 = different reference voices');
+  ? !text.includes(phone ? '混合参考音频：同一组跑 3 次，看逐次差异' : '同一组混合参考音频跑 3 次，看逐次差异')
+  : !text.includes(phone ? 'mixed-reference: same setup ×3 = run-to-run variance' : 'same mixed-reference setup ×3 = run-to-run variance');
 const referenceVoiceCountMissing = (text) => !text.includes('131');
+const referenceVoiceGlossMissing = (text) => lang === 'zh'
+  ? !text.includes('参考声音 = 用来定输出音色的声音样本')
+  : !text.includes(phone ? 'reference voice = a sample that sets the output voice' : 'reference voice = a sample that sets how the output voice sounds');
+const wrongMixedWording = (text) => text.includes('mixed-reference ×3 = different reference voices') || text.includes('混合参考音频 ×3 = 使用不同参考声音') || text.includes('Three mixed-reference repeats used different reference voices');
+const kernelGlossMissing = (text) => lang === 'zh'
+  ? !text.includes('GPU kernel = 一次 GPU 任务')
+  : !text.includes(phone ? 'GPU kernel = one GPU job' : 'GPU KERNEL = ONE GPU JOB');
+const fifoMissing = (text) => !text.includes(lang === 'zh' ? 'FIFO = 先到先处理' : 'FIFO = first in, first out');
 const currentCapMissing = (text) => lang === 'zh'
   ? !text.includes(phone ? '当前上限 16' : '不是当前主线的上限 16')
   : !text.includes(phone ? 'current cap 16' : 'not the current cap of 16');
 const deltaMissing = (text) => !text.includes(lang === 'zh' ? '每秒多完成约 1.55 条请求' : 'About 1.55 more completed requests each second');
 const deepRequiredMissing = (text) => lang === 'zh'
-  ? !text.includes('131') || !text.includes('不同的参考声音') || !text.includes('重复三次') || !text.includes('先运行 50 条预热请求') || !text.includes('计时时不计入它们') || !text.includes('配置为 16') || !text.includes('1.552')
-  : !text.includes('131') || !text.includes('different reference voices') || !text.includes('three times') || !text.includes('50 warmup requests before timing') || !text.includes('did not count them') || !text.includes('cap of 16') || !text.includes('1.552');
+  ? !text.includes('131') || !text.includes('参考声音是用来定输出音色的声音样本') || !text.includes('同一组混合参考音频配置跑三次，展示逐次差异') || !text.includes('不展开每次运行的数值') || !text.includes('FIFO 表示先到先处理') || !text.includes('GPU kernel 是一批 GPU 工作') || !text.includes('先运行 50 条预热请求') || !text.includes('计时时不计入它们') || !text.includes('配置为 16') || !text.includes('1.552')
+  : !text.includes('131') || !text.includes('A reference voice is a sample that sets how the output voice sounds') || !text.includes('same mixed-reference setup ran three times to show run-to-run variance') || !text.includes('individual run values are not expanded') || !text.includes('FIFO means first in, first out') || !text.includes('A GPU kernel is one batch of GPU work') || !text.includes('50 warmup requests before timing') || !text.includes('did not count them') || !text.includes('cap of 16') || !text.includes('1.552');
 const browser = await launch({ width, height });
 const states = [];
 let negativeControlDetected = false;
@@ -97,6 +105,7 @@ try {
     check(state.text.includes(lang === 'zh' ? '没有单独验证' : 'does not isolate'), 'deep causal boundary missing');
     check(state.text.includes('37.9%'), 'deep result missing');
     check(!deepRequiredMissing(state.text), 'deep warmup, repeats, current cap or absolute delta missing');
+    check(!wrongMixedWording(state.text), 'deep contains the incorrect mixed-repeat claim');
     check(state.minStageFont >= 10, `stage font with drawer open: ${state.minStageFont}`);
     writeFileSync(join(out, `s6-deep-${lang}-${width}.png`), await page.screenshot());
     await page.press('Tab');
@@ -107,15 +116,21 @@ try {
     const negatives = lang === 'zh' ? [
       state.text.replaceAll('先运行 50 条预热请求', ''),
       state.text.replaceAll('131', ''),
-      state.text.replaceAll('不同的参考声音', ''),
-      state.text.replaceAll('重复三次', ''),
+      state.text.replaceAll('参考声音是用来定输出音色的声音样本', ''),
+      state.text.replaceAll('同一组混合参考音频配置跑三次，展示逐次差异', ''),
+      state.text.replaceAll('不展开每次运行的数值', ''),
+      state.text.replaceAll('FIFO 表示先到先处理', ''),
+      state.text.replaceAll('GPU kernel 是一批 GPU 工作', ''),
       state.text.replaceAll('配置为 16', ''),
       state.text.replaceAll('1.552', ''),
     ] : [
       state.text.replaceAll('50 warmup requests before timing', ''),
       state.text.replaceAll('131', ''),
-      state.text.replaceAll('different reference voices', ''),
-      state.text.replaceAll('three times', ''),
+      state.text.replaceAll('A reference voice is a sample that sets how the output voice sounds', ''),
+      state.text.replaceAll('same mixed-reference setup ran three times to show run-to-run variance', ''),
+      state.text.replaceAll('individual run values are not expanded', ''),
+      state.text.replaceAll('FIFO means first in, first out', ''),
+      state.text.replaceAll('A GPU kernel is one batch of GPU work', ''),
       state.text.replaceAll('cap of 16', ''),
       state.text.replaceAll('1.552', ''),
     ];
@@ -205,6 +220,10 @@ try {
       check(!warmupMissing(text), `warmup exclusion missing at phase ${target}`);
       check(!mixedRepeatMissing(text), `mixed-reference repeats missing at phase ${target}`);
       check(!referenceVoiceCountMissing(text), `reference voice count missing at phase ${target}`);
+      check(!referenceVoiceGlossMissing(text), `reference voice gloss missing at phase ${target}`);
+      check(!wrongMixedWording(text), `incorrect mixed-repeat claim at phase ${target}`);
+      check(!kernelGlossMissing(text), `GPU kernel gloss missing at phase ${target}`);
+      check(!fifoMissing(text), `FIFO gloss missing at phase ${target}`);
       check(text.includes('batch.md / PR #2271') || text.includes('batch.md and PR #2271') || text.includes('batch.md 与 PR #2271'), `source attribution missing at phase ${target}`);
       check(text.includes('0') && text.includes('6'), `shared axis labels missing at phase ${target}`);
       check(text.includes(phone ? (lang === 'zh' ? '不普遍' : 'not universal') : (lang === 'zh' ? '不是所有 GPU 和负载' : 'not every GPU or workload')), `scope boundary missing at phase ${target}`);
@@ -238,11 +257,14 @@ try {
         warmup: clearAll((el) => el.textContent.includes('warmup') || el.textContent.includes('预热')),
         mixed: clearAll((el) => el.textContent.includes('mixed-reference') || el.textContent.includes('混合参考')),
         voices: clearAll((el) => el.textContent.includes('131')),
+        gloss: clearAll((el) => el.textContent.includes('reference voice =') || el.textContent.includes('参考声音 =')),
+        kernel: clearAll((el) => el.textContent.includes('GPU kernel =') || el.textContent.includes('GPU KERNEL =')),
+        fifo: clearAll((el) => el.textContent.includes('FIFO =')),
         current: clearAll((el) => el.textContent.includes('current cap 16') || el.textContent.includes('not the current cap of 16') || el.textContent.includes('当前上限 16') || el.textContent.includes('不是当前主线的上限 16')),
         delta: clearAll((el) => el.textContent.includes('more completed requests each second') || el.textContent.includes('每秒多完成约')),
       };
     })()`);
-    negativeControlDetected = mechanismMissing(negatives.mechanism) && warmupMissing(negatives.warmup) && mixedRepeatMissing(negatives.mixed) && referenceVoiceCountMissing(negatives.voices) && currentCapMissing(negatives.current) && deltaMissing(negatives.delta);
+    negativeControlDetected = mechanismMissing(negatives.mechanism) && warmupMissing(negatives.warmup) && mixedRepeatMissing(negatives.mixed) && referenceVoiceCountMissing(negatives.voices) && referenceVoiceGlossMissing(negatives.gloss) && kernelGlossMissing(negatives.kernel) && fifoMissing(negatives.fifo) && currentCapMissing(negatives.current) && deltaMissing(negatives.delta);
     check(negativeControlDetected, 'stage omission negative controls were not all detected');
     await page.close();
   }

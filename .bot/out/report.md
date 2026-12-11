@@ -1,3 +1,18 @@
+## 2026-12-10 23:22 PST · lane k1 · Omni-98 Chapter 6 Step 6：重复实验语义与代理冷读
+
+- **范围与选单**：开始 HEAD＝`ba78b619`，工作树干净。继续同一个 **Omni-98** 后续单元，只修正重复实验的语义、补首次术语和完成冷读，不选择新 finding，不改其他步、其他书或 `.bot/memory/`。Omni-98 不自行关闭。
+- **来源语义纠正**：删除「三次重复使用不同声音」的错误因果。舞台、双语 deep 和 MDX 现在一致表述：200 条样本含 131 段不同参考音频，同一组 mixed-reference 配置跑三次，用于看逐次差异；只比较公开平均值，不展开每次运行的数值。`mixedRepeatMissing` 和 deep 负控已改为断言这套正确措辞，并保留旧错误句的反向检查。
+- **首次术语与布局**：`reference voice` 台上解释为「用来定输出音色的声音样本」；补 `FIFO = first in, first out／先到先处理` 和 `GPU kernel = one GPU job／一次 GPU 任务`。手机出处仍在所有宽度可见。修正后 transcript 曾检出桌面 GPU 标题出界，缩短为 `ONE GPU JOB` 后重新生成，**0 flags**。
+- **代理儿童冷读**：独立 general subagent 按 `sequential: all previous ready chapters + current transcript` 做两轮文本冷读。首轮记录 GPU kernel、FIFO 和逐次数值三个洞；补齐后终审 **0 洞**。R1：「在一次旧实验中，一次最多取 8 条请求，平均每秒比一次 1 条多完成约 38% 的请求，但这不能证明其他实验也更快。」记录见 `.bot/out/omni98-cold-read.md`。这是代理文本冷读，不是实际儿童冷读；视觉 #4／#5 仍 unrun，不写 24/24。
+- **最终硬门**：`npm run build` **122 页**通过；Chapter 6 transcript 连续两次 SHA-256 均为 `35ccdfdf45d64d28f1418e30175f5554e003beb7de777ae16f0c2a87da4e5f31`，**8 步、0 flags**；Step 6 readability **0 机械问题**；deep-check **ok（8 steps）**；zh-check **all clear**；英文整章和中文 Step 6 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。`transcript/README.md` 的生成器无关 churn 已还原。
+- **逐相与 drawer 证据**：英中 × 1440／360／390／430 × direct／previous 共 **16 stage entries、64 stage states**，英中四宽另有 **8 deep entries**，全部 `failures=[]`、`negativeControlDetected=true`。新增正确重复语义、参考声音、FIFO、GPU kernel 和平均值范围断言及移除负控。代表图 `.bot/out/omni98-step6-audit/stage-zh-390-direct/s6-zh-390-direct-p3.png` 已生成但未目检。未运行真实模型、GPU、公开 Python 测试、CI、全站回归或辅助技术。自起 **4921** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4921`，打开 `http://localhost:4921/learning-sglang/omni/ch/06-batching-backpressure/?step=6`。下一单元先重读 direction，再接最老尚无已推修复的合格项。
+
+**本轮总结（≤5 行）**：lane k1 纠正 Omni-98 的重复实验语义：同一组 mixed-reference 配置跑三次看逐次差异，不再声称三次使用不同声音；补 reference voice、FIFO 和 GPU kernel 白话。
+代理儿童冷读从 3 洞降到 0 洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过，16 entries、64 stage states＋8 deep states 零失败。
+代表图和实际儿童冷读未运行，视觉 #4／#5 仍 unrun；Omni-98 不自行关闭。
+
+---
+
 ## 2026-12-10 23:00 PST · lane k1 · Omni-98 Chapter 6 Step 6：解释混合参考音频与预热
 
 - **范围与选单**：开始 HEAD＝`d8b5723b`，工作树干净。按复审继续同一个 **Omni-98** scoped 单元，只补实验设计词与手机出处，不选择新 finding，不改其他步、其他书或 `.bot/memory/`。Omni-98 仍不自行关闭。
