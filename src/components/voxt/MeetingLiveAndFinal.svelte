@@ -83,8 +83,8 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [690, 350, 350, 315, 300, 760, 820] : [510, 460, 450, 440, 450, 500, 595])[step]);
-  const LP_PHONE = [646, 292, 196, 6, 6, 716, 20];
+  const H = $derived((phone ? [690, 470, 350, 315, 300, 760, 820] : [510, 528, 450, 440, 450, 500, 595])[step]);
+  const LP_PHONE = [646, 6, 196, 6, 6, 716, 20];
 
   const PHASE_COUNTS = [4, 7, 7, 4, 4, 5, 5];
   const PHASE_MS = 900;
@@ -269,7 +269,14 @@
             <text x="210" y="408" text-anchor="middle" class="detail">{t(`line under ${VOXT_LIVE_LONG_PHRASE_S} s: ${quietMs} s quiet → commit`, `不到 ${VOXT_LIVE_LONG_PHRASE_S} 秒：安静 ${quietMs} 秒 → 定稿`)}</text>
             <text x="510" y="408" text-anchor="middle" class="detail">{t(`line ${VOXT_LIVE_LONG_PHRASE_S} s or more: ${shortPauseS} s quiet → commit`, `${VOXT_LIVE_LONG_PHRASE_S} 秒以上：安静 ${shortPauseS} 秒 → 定稿`)}</text>
           {/if}
-          <text x={W / 2} y={H - 24} text-anchor="middle" class="footnote">{t(`A live stream rotates at ${VOXT_LIVE_STREAM_MAX_MINUTES} min, or ${VOXT_LIVE_STALE_PARTIAL_S} s of speech with no partial.`, `一条直播流在 ${VOXT_LIVE_STREAM_MAX_MINUTES} 分钟，或说话中 ${VOXT_LIVE_STALE_PARTIAL_S} 秒没有临时结果时轮换。`)}</text>
+          <rect x="20" y="422" width="680" height="86" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="32" y="440" class="label">{t('ROTATION', '轮换')}</text>
+          <text x="22" y="458" class="pt">·</text>
+          <text x="32" y="458" class="detail" data-role="rotation-age">{t(`10 min old, or sound keeps coming in but the working line hasn't changed for ${VOXT_LIVE_STALE_PARTIAL_S} s (or since it opened)`, `到 ${VOXT_LIVE_STREAM_MAX_MINUTES} 分钟，或声音还在进来、但工作行 ${VOXT_LIVE_STALE_PARTIAL_S} 秒没变（一次都没有就从开流算起）`)}</text>
+          <text x="22" y="476" class="pt">·</text>
+          <text x="32" y="476" class="detail" data-role="rotation-swap">{t('the old stream ends; a new one opens where it stopped, so no sound is lost', '旧流结束；在停下的地方开一条新的，声音不丢')}</text>
+          <text x="22" y="494" class="pt">·</text>
+          <text x="32" y="494" class="detail" data-role="rotation-retry">{t('the next audio push (new sound handed in) retries a failed open', '开新流失败，下一次音频 Push（把新声音交进来）会重试')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/meeting/live.go, committer.go.', '出处：internal/meeting/live.go、committer.go。')}</text>
         {:else}
           {#each [0, 1, 2, 3, 4] as i}
@@ -307,7 +314,18 @@
             <text x="210" y="256" text-anchor="middle" class="detail">{t(`line ${VOXT_LIVE_LONG_PHRASE_S} s or more`, `${VOXT_LIVE_LONG_PHRASE_S} 秒以上`)}</text>
             <text x="210" y="272" text-anchor="middle" class="detail">{t(`${shortPauseS} s quiet`, `安静 ${shortPauseS} 秒`)}</text>
           {/if}
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(`Rotates at ${VOXT_LIVE_STREAM_MAX_MINUTES} min, or ${VOXT_LIVE_STALE_PARTIAL_S} s of speech with no partial.`, `流在 ${VOXT_LIVE_STREAM_MAX_MINUTES} 分钟，或说话中 ${VOXT_LIVE_STALE_PARTIAL_S} 秒无临时结果时轮换。`)}</text>
+          <rect x="8" y="286" width="284" height="146" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="20" y="306" class="label">{t('ROTATION', '轮换')}</text>
+          <text x="12" y="324" class="pt">·</text>
+          <text x="22" y="324" class="detail" data-role="rotation-age">{t(`10 min old, or sound keeps`, `到 ${VOXT_LIVE_STREAM_MAX_MINUTES} 分钟，或声音还在进来`)}</text>
+          <text x="22" y="340" class="detail">{t('coming in but the working line', '但工作行')}</text>
+          <text x="22" y="356" class="detail">{t(`hasn't changed for ${VOXT_LIVE_STALE_PARTIAL_S} s`, `${VOXT_LIVE_STALE_PARTIAL_S} 秒没变`)}</text>
+          <text x="22" y="372" class="detail">{t('(or since it opened)', '（一次都没有就从开流算起）')}</text>
+          <text x="12" y="390" class="pt">·</text>
+          <text x="22" y="390" class="detail" data-role="rotation-swap">{t('old ends; new opens where it stopped', '旧流结束；在停下的地方开新的')}</text>
+          <text x="12" y="408" class="pt">·</text>
+          <text x="22" y="408" class="detail" data-role="rotation-retry">{t('next push of new sound', '下一次把新声音交进来')}</text>
+          <text x="22" y="424" class="detail">{t('retries a failed open', '会重试开新流')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: live.go, committer.go.', '出处：live.go、committer.go。')}</text>
         {/if}
       {:else if step === 2}

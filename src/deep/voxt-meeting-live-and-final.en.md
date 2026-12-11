@@ -30,13 +30,13 @@ Step 2 zooms into the live pass: how one line rewrites itself and then commits.
 - The dashed blue box is the **WORKING LINE**: empty at first ("listening"), then the partial grows — "the next" → "the next release" → "the next release is Friday".
 - The working line has now run from 00:21 to 00:25, 4 s, so the **quiet 0.3 s** tag appears: at 4 s or more the pause it needs drops from 0.75 s to 0.3 s. The line moves into the solid **STORED** box as `00:21–00:25 · the next release is Friday`, and the working line starts empty again.
 - A time bar under the store draws the three commit rules: a line under 4 s commits at 0.75 s of quiet, a line at 4 s or more commits at 0.3 s, and 8 s is a hard cut.
-- A footnote: a live stream rotates at 10 min, or 30 s of speech with no partial.
+- A **ROTATION** box: a stream turns over at 10 min, or when sound is arriving and 30 s pass since its last partial (or since it opened). The old stream ends, a new one opens where it stopped, and a failed open retries on the next audio push.
 
 ### Formula
 
 $$ \text{commit when}\ \text{silence} \ge 0.75\ \text{s} \quad (\ge 0.3\ \text{s once the phrase reaches}\ 4\ \text{s}), \qquad \text{segment} \le 8\ \text{s} $$
 
-The time bar shows all three rules: a line under 4 s needs 0.75 s of quiet, a line at 4 s or more needs only 0.3 s, and at 8 s the line is cut. The 10 min / 30 s rotation stays a footnote.
+The time bar shows all three rules: a line under 4 s needs 0.75 s of quiet, a line at 4 s or more needs only 0.3 s, and at 8 s the line is cut. The ROTATION box states the turn-over rule and the swap in plain words.
 
 | Symbol | What it is | Size |
 |---|---|---|
@@ -60,7 +60,7 @@ Sources: <code>committer.go:11</code>, <code>committer.go:13-14</code>, <code>co
 
 ### Committer turns partials into sentences
 
-The streaming model sends a cumulative hypothesis that keeps rewriting itself; the `Committer` keeps the uncommitted tail as the working line (`committer.go:28-38`, `91-107`). `Tick` commits the tail at a 750 ms pause, at a 300 ms pause once the phrase reaches 4 s, or when the phrase hits 8 s — mid-sentence commits drop the model's full stop (`committer.go:40-66`, `10-15`). Each committed segment carries its start and end on the meeting timeline and is stored right away (`track_transcribe.go:141-149`, `221-267`). A stream rotates when it reaches 10 minutes of age, or while someone is speaking when 30 s pass with no partial (`live.go:12-13`, `105`, `195-206`). Rotation finishes the old stream — its Final text is committed unless the model looped — then opens a new one where it stopped, with the language the last Final heard; Push waits during the swap, so no audio is lost, and a failed open is retried at the next Push (`live.go:36-37`, `63`, `75`, `153-172`). The step only footnotes this reliability detail. The live text on screen is the overlay the working line feeds (`track_transcribe.go:106-108`, `209-220`). A committed line is fixed: the store appends it and the streaming model moves on (`track_transcribe.go:221-267`), so the final pass re-reads the archived WAV instead of editing the live text.
+The streaming model sends a cumulative hypothesis that keeps rewriting itself; the `Committer` keeps the uncommitted tail as the working line (`committer.go:28-38`, `91-107`). `Tick` commits the tail at a 750 ms pause, at a 300 ms pause once the phrase reaches 4 s, or when the phrase hits 8 s — mid-sentence commits drop the model's full stop (`committer.go:40-66`, `10-15`). Each committed segment carries its start and end on the meeting timeline and is stored right away (`track_transcribe.go:141-149`, `221-267`). A stream rotates when it reaches 10 minutes of age, or when the current audio push carries speech and 30 s have passed since the last partial — or since the stream opened if no partial has arrived (`live.go:12-13`, `105`, `195-206`). Rotation finishes the old stream — its Final text is committed unless the model looped — then opens a new one where it stopped; the next audio push waits meanwhile, so no sound is lost. A failed open is retried on the next audio push (`live.go:36-37`, `63`, `75`, `153-172`). The new stream uses the request's language hint, or the language the last Final heard only when an earlier Final set one (`live.go:55-61`). The ROTATION box on the stage states this condition and the swap. The live text on screen is the overlay the working line feeds (`track_transcribe.go:106-108`, `209-220`). A committed line is fixed: the store appends it and the streaming model moves on (`track_transcribe.go:221-267`), so the final pass re-reads the archived WAV instead of editing the live text.
 
 ### Next
 

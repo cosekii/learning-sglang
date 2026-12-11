@@ -1,0 +1,14 @@
+{
+  "scope": "newcomer: current transcript only (Steps 1-2)",
+  "prompt_excerpt_chars": 1706,
+  "results": [
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "response": "R1: When the live stream gets old or stuck, it switches to a new one so no sound is lost.  \n\nQ2: The two situations are: the stream is 10 minutes old, or the working line hasn’t changed for 30 seconds (or since it opened).  \n\nQ3: If the new stream fails to open, it tries again with the next audio push.  \n\nHOLES: NONE"
+    },
+    {
+      "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+      "response": "R1: If the live stream gets too old or stops changing even though sound is still coming in, it stops and a new one starts right where the old one left off, so no sound is lost.  \nQ2: The stream rotates if it’s 10 minutes old, or if sound keeps coming in but the working line hasn’t changed for 30 seconds (or since it opened).  \nQ3: If the new stream fails to open, the next audio push tries again to open it.  \nHOLES: NONE"
+    }
+  ]
+}

@@ -13399,3 +13399,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：`[d] Correct Voxt's live-stream rotation: finish, reopen in place, retry a failed open (Voxt-141)`，含组件、双语 deep、MDX、生成 transcript 与本节；推 `origin/tutorials`。
 - **下一步（本线）**：按 owner rule 不等复审，下一单元 **Voxt-142**（`floating-pill` Step 8 的 Next 错回 Step 7、快捷键图为逐键独立绑定）；Voxt-141 保持开放。
 - **现场**：`node_modules` 原为指向协调人 checkout 的 symlink，沙箱写入 `.vite` 报 EPERM；已在本树内 `npm install`（gitignore，未提交），未改协调人树。自己起的 astro dev 收尾时 `astro dev stop`。截图 `.bot/out/voxt141-shot/step2-en.png`、`step2-zh390.png`（8 s 后终态，机械检查已过；本机无图像输入端，未做人眼判定）。
+
+## lane d · 2026-12-11 07:58 · Voxt-141 复审修正：条件改成「工作行 30 秒没变」、舞台加 ROTATION 框、语言回退收紧
+
+- **来源**：协调复审对 `13d40fcb` 的两点：① 全章写成 `30 s of speech with no partial`，但 `live.go:195-206` 是「当前这次 Push 带说话声」，再比 `lastPartial`（从未有过 partial 则比 `streamOpen`），不是累计 30 秒说话；② 舞台脚注只写阈值，没有 finish／reopen／failed-open retry 的机制，且 deep／MDX 无条件说「用最后一个 Final 听到的语言」，而 `live.go:55-61` 在新流开在任何 Final 之前时没有这个语言。
+- **修复①（条件措辞，双语）**：舞台、deep、MDX 统一改成「到 10 分钟，或声音还在进来、但工作行 30 秒没变（一次都没有 partial 就从开流算起）」。英文舞台：`10 min old, or sound keeps coming in but the working line hasn't changed for 30 s (or since it opened)`；中文：`到 10 分钟，或声音还在进来、但工作行 30 秒没变（一次都没有就从开流算起）`。deep／MDX 用 `while the current audio push carries speech … 30 s have passed since the last partial — or since the stream opened if no partial has arrived`，引用 `live.go:105`、`195-206`。
+- **修复②（舞台机制）**：第 2 步新增 `ROTATION` 框（桌面 `data-role="rotation-age|swap|retry"`；手机同），三句白话：旧流到 10 分钟或工作行 30 秒没变；旧流结束、在停下的地方开新的、声音不丢；开新流失败由下一次「把新声音交进来」的 Push 重试（把 `Push` 说明成「交新声音」）。桌面 H 460→528，手机 H 350→470，手机循环条移到顶部；源脚注保留在底部。
+- **修复③（语言回退）**：deep／MDX 把无条件的「用最后一个 Final 听到的语言」改为「新流用请求自带的语言提示；只有之前有过 Final，才用那条 Final 听到的语言」，引用 `live.go:55-61`。
+- **硬门（dev 4329）**：`npm run build` **122 页**；`BOOK=voxt ONLY=13` transcript **7 steps** 无 flag；EN 全章 mobile 三宽 `no layout breaks`；`ONLY=13 STEP=2 LANG=zh` mobile 三宽 `no layout breaks`；deep-check **7 steps ok**；zh-check `all clear`；Step 2 readability **0 mechanical**；`git diff --check` 通过；仅 Voxt 组件、双语 deep、MDX、生成 transcript、报告与截图改动，第 1 本受保护路径零 diff。`ONLY=13` 重写 README 的无关行，已还原未提交。
+- **声明范围冷读（代理，不是真实儿童）**：`.bot/out/voxt141-coldread.mjs` 只给 `newcomer: current transcript only` 的第 1–2 步，不给 deep、后续步或外部知识。`qwen3:4b-instruct-2507` R1：「When the live stream gets old or stuck, it switches to a new one so no sound is lost.」；`qwen3:30b-a3b-instruct-2507` R1：「If the live stream gets too old or stops changing even though sound is still coming in, it stops and a new one starts right where the old one left off, so no sound is lost.」两模型 Q2 都正确说出「10 分钟，或声音还在进来但工作行 30 秒没变（或从开流算起）」，Q3 都正确说出「下一次音频 Push 重试」；两份都写 `HOLES: NONE`，即代理报告 **0 个洞**。4B 的 R1 仍用「old or stuck」概括，靠 Q2 才说准条件，保留不改。结论只算代理材料；R6、#4、#5 与真实儿童冷读仍 unrun。
+- **finding 计数**：仍修 **1（Voxt-141）**；关闭／新增 **0／0**；Voxt-141 保持开放，交协调复审。
+- **提交**：`[d] Fix Voxt-141's rotation condition, add a stage ROTATION box, scope the language fallback`，含组件、双语 deep、MDX、生成 transcript、冷读脚本与结果、更新截图与本节；推 `origin/tutorials`。
+- **下一步（本线）**：先等协调复审确认 Voxt-141，不接 Voxt-142。
