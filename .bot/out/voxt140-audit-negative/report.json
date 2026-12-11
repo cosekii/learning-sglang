@@ -1,0 +1,574 @@
+{
+  "failures": [
+    "en-desktop-direct p0: caption rule missing",
+    "en-desktop-direct p1: shared run boxes missing",
+    "en-desktop-direct p2: echo verdict missing",
+    "en-desktop-direct p2: union formula missing",
+    "en-desktop-direct p3: \"at least half\" missing",
+    "en-desktop-direct p3: overlapping-system-line wording missing",
+    "en-desktop-direct p4: closing question missing",
+    "en-desktop-previous p0: caption rule missing",
+    "en-desktop-previous p1: shared run boxes missing",
+    "en-desktop-previous p2: echo verdict missing",
+    "en-desktop-previous p2: union formula missing",
+    "en-desktop-previous p3: \"at least half\" missing",
+    "en-desktop-previous p3: overlapping-system-line wording missing",
+    "en-desktop-previous p4: closing question missing",
+    "zh-desktop-direct p0: caption rule missing",
+    "zh-desktop-direct p1: shared run boxes missing",
+    "zh-desktop-direct p2: echo verdict missing",
+    "zh-desktop-direct p2: union formula missing",
+    "zh-desktop-direct p3: \"at least half\" missing",
+    "zh-desktop-direct p3: overlapping-system-line wording missing",
+    "zh-desktop-direct p4: closing question missing",
+    "zh-desktop-previous p0: caption rule missing",
+    "zh-desktop-previous p1: shared run boxes missing",
+    "zh-desktop-previous p2: echo verdict missing",
+    "zh-desktop-previous p2: union formula missing",
+    "zh-desktop-previous p3: \"at least half\" missing",
+    "zh-desktop-previous p3: overlapping-system-line wording missing",
+    "zh-desktop-previous p4: closing question missing",
+    "zh-360-direct p0: caption rule missing",
+    "zh-360-direct p1: shared run boxes missing",
+    "zh-360-direct p2: echo verdict missing",
+    "zh-360-direct p2: union formula missing",
+    "zh-360-direct p3: \"at least half\" missing",
+    "zh-360-direct p3: overlapping-system-line wording missing",
+    "zh-360-direct p4: closing question missing",
+    "zh-360-previous p0: caption rule missing",
+    "zh-360-previous p1: shared run boxes missing",
+    "zh-360-previous p2: echo verdict missing",
+    "zh-360-previous p2: union formula missing",
+    "zh-360-previous p3: \"at least half\" missing",
+    "zh-360-previous p3: overlapping-system-line wording missing",
+    "zh-360-previous p4: closing question missing",
+    "zh-390-direct p0: caption rule missing",
+    "zh-390-direct p1: shared run boxes missing",
+    "zh-390-direct p2: echo verdict missing",
+    "zh-390-direct p2: union formula missing",
+    "zh-390-direct p3: \"at least half\" missing",
+    "zh-390-direct p3: overlapping-system-line wording missing",
+    "zh-390-direct p4: closing question missing",
+    "zh-390-previous p0: caption rule missing",
+    "zh-390-previous p1: shared run boxes missing",
+    "zh-390-previous p2: echo verdict missing",
+    "zh-390-previous p2: union formula missing",
+    "zh-390-previous p3: \"at least half\" missing",
+    "zh-390-previous p3: overlapping-system-line wording missing",
+    "zh-390-previous p4: closing question missing",
+    "zh-430-direct p0: caption rule missing",
+    "zh-430-direct p1: shared run boxes missing",
+    "zh-430-direct p2: echo verdict missing",
+    "zh-430-direct p2: union formula missing",
+    "zh-430-direct p3: \"at least half\" missing",
+    "zh-430-direct p3: overlapping-system-line wording missing",
+    "zh-430-direct p4: closing question missing",
+    "zh-430-previous p0: caption rule missing",
+    "zh-430-previous p1: shared run boxes missing",
+    "zh-430-previous p2: echo verdict missing",
+    "zh-430-previous p2: union formula missing",
+    "zh-430-previous p3: \"at least half\" missing",
+    "zh-430-previous p3: overlapping-system-line wording missing",
+    "zh-430-previous p4: closing question missing",
+    "deep en-desktop: missing half",
+    "deep en-desktop: missing union",
+    "deep en-desktop: missing overlap",
+    "deep en-390: missing half",
+    "deep en-390: missing union",
+    "deep en-390: missing overlap"
+  ],
+  "rows": [
+    {
+      "name": "en-desktop-direct",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "1": {
+          "phase": "1",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "2": {
+          "phase": "2",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "3": {
+          "phase": "3",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "4": {
+          "phase": "4",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        }
+      }
+    },
+    {
+      "name": "en-desktop-previous",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "1": {
+          "phase": "1",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "2": {
+          "phase": "2",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "3": {
+          "phase": "3",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "4": {
+          "phase": "4",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        }
+      }
+    },
+    {
+      "name": "zh-desktop-direct",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "1": {
+          "phase": "1",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "2": {
+          "phase": "2",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "3": {
+          "phase": "3",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "4": {
+          "phase": "4",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        }
+      }
+    },
+    {
+      "name": "zh-desktop-previous",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "1": {
+          "phase": "1",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "2": {
+          "phase": "2",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "3": {
+          "phase": "3",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "4": {
+          "phase": "4",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        }
+      }
+    },
+    {
+      "name": "zh-360-direct",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 11.298
+        },
+        "1": {
+          "phase": "1",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 11.298
+        },
+        "2": {
+          "phase": "2",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 11.298
+        },
+        "3": {
+          "phase": "3",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 11.298
+        },
+        "4": {
+          "phase": "4",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 11.298
+        }
+      }
+    },
+    {
+      "name": "zh-360-previous",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 11.298
+        },
+        "1": {
+          "phase": "1",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 11.298
+        },
+        "2": {
+          "phase": "2",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 11.298
+        },
+        "3": {
+          "phase": "3",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 11.298
+        },
+        "4": {
+          "phase": "4",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 11.298
+        }
+      }
+    },
+    {
+      "name": "zh-390-direct",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 12.348
+        },
+        "1": {
+          "phase": "1",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 12.348
+        },
+        "2": {
+          "phase": "2",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 12.348
+        },
+        "3": {
+          "phase": "3",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 12.348
+        },
+        "4": {
+          "phase": "4",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 12.348
+        }
+      }
+    },
+    {
+      "name": "zh-390-previous",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 12.348
+        },
+        "1": {
+          "phase": "1",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 12.348
+        },
+        "2": {
+          "phase": "2",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 12.348
+        },
+        "3": {
+          "phase": "3",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 12.348
+        },
+        "4": {
+          "phase": "4",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 12.348
+        }
+      }
+    },
+    {
+      "name": "zh-430-direct",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 13.748
+        },
+        "1": {
+          "phase": "1",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 13.748
+        },
+        "2": {
+          "phase": "2",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 13.748
+        },
+        "3": {
+          "phase": "3",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 13.748
+        },
+        "4": {
+          "phase": "4",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 13.748
+        }
+      }
+    },
+    {
+      "name": "zh-430-previous",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 13.748
+        },
+        "1": {
+          "phase": "1",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 13.748
+        },
+        "2": {
+          "phase": "2",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 13.748
+        },
+        "3": {
+          "phase": "3",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 13.748
+        },
+        "4": {
+          "phase": "4",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 13.748
+        }
+      }
+    }
+  ],
+  "deepRows": [
+    {
+      "name": "en-desktop",
+      "open": true,
+      "body": {
+        "clientW": 489,
+        "scrollW": 489
+      },
+      "past": [],
+      "katexError": false
+    },
+    {
+      "name": "zh-desktop",
+      "open": true,
+      "body": {
+        "clientW": 489,
+        "scrollW": 489
+      },
+      "past": [],
+      "katexError": false
+    },
+    {
+      "name": "zh-390",
+      "open": true,
+      "body": {
+        "clientW": 390,
+        "scrollW": 390
+      },
+      "past": [],
+      "katexError": false
+    },
+    {
+      "name": "en-390",
+      "open": true,
+      "body": {
+        "clientW": 390,
+        "scrollW": 390
+      },
+      "past": [],
+      "katexError": false
+    }
+  ]
+}

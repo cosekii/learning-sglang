@@ -1,0 +1,497 @@
+{
+  "failures": [],
+  "rows": [
+    {
+      "name": "en-desktop-direct",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "1": {
+          "phase": "1",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "2": {
+          "phase": "2",
+          "echo": true,
+          "formula": true,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "3": {
+          "phase": "3",
+          "echo": true,
+          "formula": true,
+          "half": true,
+          "overlap": true,
+          "minFont": 10.851
+        },
+        "4": {
+          "phase": "4",
+          "echo": true,
+          "formula": true,
+          "half": true,
+          "overlap": true,
+          "minFont": 10.851
+        }
+      }
+    },
+    {
+      "name": "en-desktop-previous",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "1": {
+          "phase": "1",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "2": {
+          "phase": "2",
+          "echo": true,
+          "formula": true,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "3": {
+          "phase": "3",
+          "echo": true,
+          "formula": true,
+          "half": true,
+          "overlap": true,
+          "minFont": 10.851
+        },
+        "4": {
+          "phase": "4",
+          "echo": true,
+          "formula": true,
+          "half": true,
+          "overlap": true,
+          "minFont": 10.851
+        }
+      }
+    },
+    {
+      "name": "zh-desktop-direct",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "1": {
+          "phase": "1",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "2": {
+          "phase": "2",
+          "echo": true,
+          "formula": true,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "3": {
+          "phase": "3",
+          "echo": true,
+          "formula": true,
+          "half": true,
+          "overlap": true,
+          "minFont": 10.851
+        },
+        "4": {
+          "phase": "4",
+          "echo": true,
+          "formula": true,
+          "half": true,
+          "overlap": true,
+          "minFont": 10.851
+        }
+      }
+    },
+    {
+      "name": "zh-desktop-previous",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "1": {
+          "phase": "1",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "2": {
+          "phase": "2",
+          "echo": true,
+          "formula": true,
+          "half": false,
+          "overlap": false,
+          "minFont": 10.851
+        },
+        "3": {
+          "phase": "3",
+          "echo": true,
+          "formula": true,
+          "half": true,
+          "overlap": true,
+          "minFont": 10.851
+        },
+        "4": {
+          "phase": "4",
+          "echo": true,
+          "formula": true,
+          "half": true,
+          "overlap": true,
+          "minFont": 10.851
+        }
+      }
+    },
+    {
+      "name": "zh-360-direct",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 11.298
+        },
+        "1": {
+          "phase": "1",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 11.298
+        },
+        "2": {
+          "phase": "2",
+          "echo": true,
+          "formula": true,
+          "half": false,
+          "overlap": false,
+          "minFont": 11.298
+        },
+        "3": {
+          "phase": "3",
+          "echo": true,
+          "formula": true,
+          "half": true,
+          "overlap": true,
+          "minFont": 11.298
+        },
+        "4": {
+          "phase": "4",
+          "echo": true,
+          "formula": true,
+          "half": true,
+          "overlap": true,
+          "minFont": 11.298
+        }
+      }
+    },
+    {
+      "name": "zh-360-previous",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 11.298
+        },
+        "1": {
+          "phase": "1",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 11.298
+        },
+        "2": {
+          "phase": "2",
+          "echo": true,
+          "formula": true,
+          "half": false,
+          "overlap": false,
+          "minFont": 11.298
+        },
+        "3": {
+          "phase": "3",
+          "echo": true,
+          "formula": true,
+          "half": true,
+          "overlap": true,
+          "minFont": 11.298
+        },
+        "4": {
+          "phase": "4",
+          "echo": true,
+          "formula": true,
+          "half": true,
+          "overlap": true,
+          "minFont": 11.298
+        }
+      }
+    },
+    {
+      "name": "zh-390-direct",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 12.348
+        },
+        "1": {
+          "phase": "1",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 12.348
+        },
+        "2": {
+          "phase": "2",
+          "echo": true,
+          "formula": true,
+          "half": false,
+          "overlap": false,
+          "minFont": 12.348
+        },
+        "3": {
+          "phase": "3",
+          "echo": true,
+          "formula": true,
+          "half": true,
+          "overlap": true,
+          "minFont": 12.348
+        },
+        "4": {
+          "phase": "4",
+          "echo": true,
+          "formula": true,
+          "half": true,
+          "overlap": true,
+          "minFont": 12.348
+        }
+      }
+    },
+    {
+      "name": "zh-390-previous",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 12.348
+        },
+        "1": {
+          "phase": "1",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 12.348
+        },
+        "2": {
+          "phase": "2",
+          "echo": true,
+          "formula": true,
+          "half": false,
+          "overlap": false,
+          "minFont": 12.348
+        },
+        "3": {
+          "phase": "3",
+          "echo": true,
+          "formula": true,
+          "half": true,
+          "overlap": true,
+          "minFont": 12.348
+        },
+        "4": {
+          "phase": "4",
+          "echo": true,
+          "formula": true,
+          "half": true,
+          "overlap": true,
+          "minFont": 12.348
+        }
+      }
+    },
+    {
+      "name": "zh-430-direct",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 13.748
+        },
+        "1": {
+          "phase": "1",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 13.748
+        },
+        "2": {
+          "phase": "2",
+          "echo": true,
+          "formula": true,
+          "half": false,
+          "overlap": false,
+          "minFont": 13.748
+        },
+        "3": {
+          "phase": "3",
+          "echo": true,
+          "formula": true,
+          "half": true,
+          "overlap": true,
+          "minFont": 13.748
+        },
+        "4": {
+          "phase": "4",
+          "echo": true,
+          "formula": true,
+          "half": true,
+          "overlap": true,
+          "minFont": 13.748
+        }
+      }
+    },
+    {
+      "name": "zh-430-previous",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 13.748
+        },
+        "1": {
+          "phase": "1",
+          "echo": false,
+          "formula": false,
+          "half": false,
+          "overlap": false,
+          "minFont": 13.748
+        },
+        "2": {
+          "phase": "2",
+          "echo": true,
+          "formula": true,
+          "half": false,
+          "overlap": false,
+          "minFont": 13.748
+        },
+        "3": {
+          "phase": "3",
+          "echo": true,
+          "formula": true,
+          "half": true,
+          "overlap": true,
+          "minFont": 13.748
+        },
+        "4": {
+          "phase": "4",
+          "echo": true,
+          "formula": true,
+          "half": true,
+          "overlap": true,
+          "minFont": 13.748
+        }
+      }
+    }
+  ],
+  "deepRows": [
+    {
+      "name": "en-desktop",
+      "open": true,
+      "body": {
+        "clientW": 489,
+        "scrollW": 489
+      },
+      "past": [],
+      "katexError": false
+    },
+    {
+      "name": "zh-desktop",
+      "open": true,
+      "body": {
+        "clientW": 489,
+        "scrollW": 489
+      },
+      "past": [],
+      "katexError": false
+    },
+    {
+      "name": "zh-390",
+      "open": true,
+      "body": {
+        "clientW": 390,
+        "scrollW": 390
+      },
+      "past": [],
+      "katexError": false
+    },
+    {
+      "name": "en-390",
+      "open": true,
+      "body": {
+        "clientW": 390,
+        "scrollW": 390
+      },
+      "past": [],
+      "katexError": false
+    }
+  ]
+}
