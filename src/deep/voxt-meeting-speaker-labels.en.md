@@ -1,10 +1,10 @@
 ## Step 1 · Name tags: the gate
 
-> **In one line:** Chapter 13's final lines have words and times but no names; the system track gets name tags only in a full meeting, with MTD installed, and a zh or en language — the mic track is always `me`.
+> **In one line:** A new 3-minute meeting's system track has words and times but no names; it gets name tags only in a full meeting, with MTD installed, and a zh or en language — the mic track is always `me`.
 
 ### On the stage
 
-- The top panel is the **system track's final lines** from Ch. 13: `00:05 · let's review the budget`, `00:40 · sure, starting with March`, `01:59 · sounds right` — each with a dashed `?` where a name would go.
+- The top panel is a **new constructed 3-minute meeting's** system track (not Ch. 13's example — long enough to cut into two-minute requests in Step 3): `00:05 · let's review the budget`, `00:40 · sure, starting with March`, `01:59 · sounds right` — each with a dashed `?` where a name would go.
 - Three checks appear one at a time: **1 · the mode is a full meeting** (subtitles and recording modes get no tags), **2 · the name-tag model installed** (MOSS-Transcribe-Diarize, MTD), **3 · the meeting language is zh or en** (the two MTD knows).
 - The `?` marks become tags: `s1`, `s2`, `s2`. The **mic track** line `00:14 · sounds good` gets `me`; the model never reads this track.
 - The legend: blue `s1` one voice, amber `s2` another voice, grey `me` you, a fixed label Voxt places without a model call.

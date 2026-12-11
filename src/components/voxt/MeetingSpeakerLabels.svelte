@@ -44,8 +44,8 @@
     captionZh: '公开样本 11 段全对，但那是干净合成嗓音的上限，不是保证。',
   }];
   const ariaLabels = [{
-    en: 'The picture builds in order: the system track holds three final lines, each with a question mark for a name. Three checks appear one at a time: full meeting, the name-tag model installed, and a zh or en language. Then the question marks become tags s1, s2, s2. The mic track never calls the model; Voxt labels its line me directly. Two lines say a failed check keeps the plain transcript and list the chapter\'s six steps.',
-    zh: '画面按顺序形成：系统音轨有三行终稿，每行的名字都是问号。三道检查逐个出现：完整会议、分人模型已安装、语言是中文或英文。随后问号变成标签 s1、s2、s2。麦克风音轨不调用模型，由 Voxt 直接标 me。最后两行说明检查不过就保留无标签的终稿，并列出本章六步。',
+    en: 'The picture builds in order: a new 3-minute meeting\'s system track holds three final lines, each with a question mark for a name. Three checks appear one at a time: full meeting, the name-tag model installed, and a zh or en language. Then the question marks become tags s1, s2, s2. The mic track never calls the model; Voxt labels its line me directly. Two lines say a failed check keeps the plain transcript and list the chapter\'s six steps.',
+    zh: '画面按顺序形成：新的 3 分钟会议里，系统音轨有三行终稿，每行的名字都是问号。三道检查逐个出现：完整会议、分人模型已安装、语言是中文或英文。随后问号变成标签 s1、s2、s2。麦克风音轨不调用模型，由 Voxt 直接标 me。最后两行说明检查不过就保留无标签的终稿，并列出本章六步。',
   }, {
     en: 'The picture builds in order: the final pass reads mic.wav with the selected model Qwen3-ASR, whose server sits in the single speech-model slot under a hold. The mic track finishes, the hold releases and the slot empties, then MOSS-Transcribe-Diarize starts in the same slot and the system track enters it. Two lines explain: the name-tag model cannot start while the selected model lives, so the pass lets it go first.',
     zh: '画面按顺序形成：会后那一遍用选中的 Qwen3-ASR 读 mic.wav，它的服务在唯一的识别服务槽位里被占用着。麦克风音轨读完，占用释放，槽位空出来，MOSS-Transcribe-Diarize 在同一个槽位启动，系统音轨进入。两行解释：分人模型在选中模型开着时启动不了，所以先放掉它。',
@@ -170,7 +170,7 @@
         <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('a name tag = which voice said the line', '姓名牌 = 这行是哪把嗓子说的')}</text>
         {#if !phone}
           <rect x="20" y="70" width="680" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="40" y="96" class="label">{t('SYSTEM TRACK · final lines (Ch. 13)', '系统音轨 · 终稿行（第 13 章）')}</text>
+          <text x="40" y="96" class="label">{t('SYSTEM TRACK · final lines · new example', '系统音轨 · 终稿行 · 新构造例')}</text>
           {#each sysLines as line, i}
             <text x="40" y={128 + i * 30} class="mono">{line.span} · {line.text}</text>
             {#if phase >= 4}
@@ -181,6 +181,7 @@
               <text x="577" y={128 + i * 30} text-anchor="middle" class="tagpill" fill="var(--muted)">?</text>
             {/if}
           {/each}
+          <text x="40" y="208" class="detail">{t("a new 3-minute meeting, not Ch. 13's", '新的 3 分钟会议，不是第 13 章那个')}</text>
           <rect x="20" y="240" width="680" height="110" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="40" y="264" class="label">{t('THREE CHECKS', '三道检查')}</text>
           {#if phase >= 1}
@@ -218,7 +219,7 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/meeting/mode.go, finalize.go; Voxt/meeting_asr.go.', '出处：internal/meeting/mode.go、finalize.go；Voxt/meeting_asr.go。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="30" y="88" class="label">{t('SYSTEM TRACK · final (Ch. 13)', '系统音轨 · 终稿（第 13 章）')}</text>
+          <text x="30" y="88" class="label">{t('SYSTEM TRACK · final · new example', '系统音轨 · 终稿 · 新构造例')}</text>
           {#each sysLines as line, i}
             <text x="30" y={118 + i * 30} class="mono">{line.span} · {line.text}</text>
             {#if phase >= 4}
@@ -229,6 +230,7 @@
               <text x="255" y={118 + i * 30} text-anchor="middle" class="tagpill" fill="var(--muted)">?</text>
             {/if}
           {/each}
+          <text x="30" y="204" class="detail">{t('new 3-minute meeting', '新的 3 分钟会议')}</text>
           <rect x="15" y="230" width="270" height="126" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="30" y="252" class="label">{t('THREE CHECKS', '三道检查')}</text>
           {#if phase >= 1}

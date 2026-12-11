@@ -25,7 +25,7 @@ Step 5 reads the anchor. A line the model repeated from the overlap — ending a
 
 Step 6 reads the public sample. `Voxt/docs/MTDEvaluation.zh-CN.md` (2026-11-16, Apple M5 Max) spliced synthetic voices (Qwen3-TTS) with 1.5 s of quiet into 2-, 3- and 4-speaker clips with a known layout: 11 of 11 segment labels correct, three identical rounds, text error 1.1–2.9% against 17.9% for the plain-text instruction. The document itself flags that the perfect score used the old scoring rule (each label attributed to its majority voice, last round only); the rule was tightened to best one-to-one matching over all three rounds and the eval has not been rerun. The voices are clean and take turns: an upper bound, with noise, overlapping speech and far-field untested. The code sets no four-person cap; five or more is unproven, not forbidden.
 
-Constructed parts: the three-minute meeting, its lines (`let's review the budget`, `sure, starting with March`, `sounds right`, `I'll send the file`) and their timestamps are invented; the selected model drawn as Qwen3-ASR is one example of the held model. No real meeting, recognition model or diarizer was run. How the labeled transcript is corrected, summarized, asked about and exported is Chapter 15.
+Constructed parts: the three-minute meeting is a new example, separate from Chapter 13's; its lines (`let's review the budget`, `sure, starting with March`, `sounds right`, `I'll send the file`) and their timestamps are invented; the selected model drawn as Qwen3-ASR is one example of the held model. No real meeting, recognition model or diarizer was run. How the labeled transcript is corrected, summarized, asked about and exported is Chapter 15.
 
 Source revision: `sglang-omni origin/main@a6e2fc6d98ab6abbed1c0ea40d0a7d6d038f3d74`. The deep dive lists exact files and lines.
 
@@ -46,7 +46,7 @@ Source revision: `sglang-omni origin/main@a6e2fc6d98ab6abbed1c0ea40d0a7d6d038f3d
 
 第 6 步读公开样本。`Voxt/docs/MTDEvaluation.zh-CN.md`（2026-11-16，Apple M5 Max）把合成嗓音（Qwen3-TTS）按 1.5 秒静音拼成 2、3、4 人的剪辑，布局已知：11 段标签全对，三轮完全一致，文字错误率 1.1–2.9%，而纯文本指令是 17.9%。文档自己标明：满分用的是旧评分口径（每个标签归到它的多数嗓音，只算最后一轮）；口径已收紧为全部三轮的最佳一对一匹配，评测尚未重跑。嗓音干净、轮流说话：这是上限，噪声、重叠说话和远场都未测。代码没有四人上限；五人以上是未证明，不是不允许。
 
-构造的部分：三分钟的会议、里面的行（`let's review the budget`、`sure, starting with March`、`sounds right`、`I'll send the file`）和时间戳是编的；图上画成 Qwen3-ASR 的选中模型只是被占用模型的一个例子。没有真的开会、跑识别模型或分人模型。贴好标签的终稿怎样纠正、总结、追问和导出是第 15 章。
+构造的部分：这个三分钟会议是一个新例子，和第 13 章那个不同；里面的行（`let's review the budget`、`sure, starting with March`、`sounds right`、`I'll send the file`）和时间戳是编的；图上画成 Qwen3-ASR 的选中模型只是被占用模型的一个例子。没有真的开会、跑识别模型或分人模型。贴好标签的终稿怎样纠正、总结、追问和导出是第 15 章。
 
 本章源码版本：`sglang-omni origin/main@a6e2fc6d98ab6abbed1c0ea40d0a7d6d038f3d74`。精确文件和行号见深入讲解。
 

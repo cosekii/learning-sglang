@@ -13425,3 +13425,18 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：`[d] Fix Voxt-142's Next chain and shortcut binding note`，含组件、双语 deep、MDX、生成 transcript 与本节；推 `origin/tutorials`。
 - **下一步（本线）**：按 owner rule 不等复审，下一单元 **Voxt-143**（`meeting-live-and-final` → `meeting-speaker-labels` 的 A／X 时间起点交换）；Voxt-142 保持开放。
 - **现场**：`node_modules` 原为指向协调人 checkout 的 symlink，已在本树 `npm ci --cache .bot/out/npm-cache` 本地安装（gitignore，未提交）；自起 astro dev 4341 收尾时关闭。
+
+## lane d · 2026-12-11 10:52 · Voxt-143：把 Ch.14 的三分钟会议标成新构造例，去掉它冒充 Ch.13 终稿
+
+- **选单元**：起始 HEAD＝`a0e13217`，工作树干净；按 direction 21:04 的 **Voxt-135→141→142→143** 序列，135～142 已推，本轮取最后的 **Voxt-143**（Inside Voxt 第 13→14 章接缝，P1）。Voxt-116～125 仍暂缓、全部开放，不重复返工已推的 135～142。
+- **finding（Voxt-143，P1，`review.md:2511`）**：Ch.13→14 复用同一组麦克风／系统音轨却交换身份与时间尺；源证据 `source-verification.json` disposition 12 写「Ch.13 Step 2 为 mic 0、system 1，Ch.14 Step 1 变成 mic 1、system 0」。质量报告候选 13（`voxt-1208-1736.md:40`）的实证更具体：Ch.13 结尾问的是 `we should ship Friday` 的说话人，Ch.14 却换成 budget 会议，仍标 `final lines (Ch. 13)`，对象身份断裂；最小修复是把它标成新的三分钟构造会议，并在 deep 说明换例理由。
+- **核对**：`MeetingLiveAndFinal.svelte` 的示例是 `hi / everyone / sounds good / the next release is Friday`（麦克风）加系统行 `00:18–00:20 · we should ship`，并在 Step 3 明写 `i = track order (mic 0, system 1)`；`MeetingSpeakerLabels.svelte` 用的是 `00:05 let's review the budget`、`00:40 sure, starting with March`、`01:59 sounds right` 这组三分钟 budget 会议。两章唯一共享的 `sounds good` 都在 `00:14`，时间尺本身一致；断的是 Ch.14 把另一场会议冒充成 Ch.13 那份终稿。读取顺序两章也一致（Ch.13 `mic 0, system 1`；Ch.14 Step 2「tracks are read in order: mic, then system」与 `mic → release → system (MTD)`）。
+- **修复（舞台）**：Step 1 桌面标题 `SYSTEM TRACK · final lines (Ch. 13)` 改为 `SYSTEM TRACK · final lines · new example`／「系统音轨 · 终稿行 · 新构造例」，并在系统面板内加一行 `a new 3-minute meeting, not Ch. 13's`／「新的 3 分钟会议，不是第 13 章那个」；手机标题与 `new 3-minute meeting`／「新的 3 分钟会议」同步。Step 1 的 ARIA 英中改为「新的 3 分钟会议」。其余「检查不过 → 第 13 章那份无标签终稿」是真实回指，保留。
+- **修复（deep／MDX 双语）**：`voxt-meeting-speaker-labels` 第 1 步「一句话」与「图上是什么」把「第 13 章的终稿行」改为「新的 3 分钟构造会议的系统音轨（不是第 13 章那个例子——它够长，第 3 步才能切成两分钟一个请求）」；MDX 的 Constructed parts 英中说清这是「和第 13 章不同的新例子」。`transcript` 已重生成。
+- **审计（`.bot/out/voxt143-probe.mjs`）**：en-desktop、zh-desktop、zh-390 三个入口分别断言 Step 1 出现 `new example`／「新构造例」和 `new 3-minute meeting`／「新的 3 分钟会议」，且不再出现 `final lines (Ch. 13)`／「终稿行（第 13 章）」等旧标注，**all clear**。
+- **硬门（dev 4345）**：`npm run build` **122 页**；`BOOK=voxt ONLY=14` transcript **6 steps** 无 flag；`BOOK=voxt ONLY=14` mobile 三宽 `no layout breaks`；`ONLY=14 STEP=1 LANG=zh` mobile 三宽 `no layout breaks`；deep-check **6 steps ok**；zh-check `all clear`；Step 1 readability **0 mechanical**；`git diff --check` 通过；仅 Voxt 组件、双语 deep、MDX、生成 transcript 与本报告改动，第 1 本受保护路径零 diff。
+- **分数与洞**：机械门全过；代表图 `.bot/out/voxt143-shots/s1-en.png`、`s1-zh.png`、`s1-zh390.png`、`s1-en390.png` 已生成，但本机无图像输入端，未目检；R6／#4／#5 与真实儿童冷读仍 unrun，故不报 12/12，finding 交协调复审。
+- **finding 计数**：修 **1（Voxt-143）**；关闭／新增 **0／0**；Voxt-143 保持开放。
+- **提交**：`[d] Mark Voxt Ch.14's budget meeting as a new example, drop the false Ch.13 attribution (Voxt-143)`，含组件、双语 deep、MDX、生成 transcript、探针与截图、本节；推 `origin/tutorials`。
+- **下一步（本线）**：direction 的 **Voxt-135→143** 序列已全部做完并推送；按 owner rule 不等复审，下一单元取 Voxt 里最老且无已推或未提交修复的开放 P0／P1，避开暂缓的 Voxt-116～125。
+- **现场**：`node_modules` 原为指向协调人 checkout 的 symlink，已在本树 `npm ci --cache .bot/out/npm-cache` 本地安装（gitignore，未提交）；自起 astro dev 4345 收尾时 `astro dev stop`，headless Chrome 已随脚本关闭。
