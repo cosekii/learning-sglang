@@ -43,8 +43,8 @@
     caption: "In this second constructed case, system's re-read fails mid-track. Its live lines stay and the recording waits seven days.",
     captionZh: '这是第二个构造例：系统音轨重读到一半失败。它的直播行留下，录音留 7 天。',
   }, {
-    caption: 'A mic line that mostly repeats the system track is an echo; drop it whole.',
-    captionZh: '麦克风行如果大半重复系统音轨，就是回声：整行删掉。',
+    caption: 'A mic line that repeats half or more of a system line is an echo. Drop it whole.',
+    captionZh: '麦克风行至少一半重复系统音轨，就是回声：整行删掉。',
   }];
   const ariaLabels = [{
     en: 'The picture builds in order: the question strip live words, final transcript appears over one meeting bar holding mic.wav and system.wav. Then the live pass panel appears above: words go on screen, but live recognition commits without later sound, so its 00:21 line stops at the next release and a saved line is not rewritten. Then the final pass panel below: it runs after the end, hears the whole sentence the next release is Friday from the saved file, keeps only the speech, and writes the transcript that stays. Last, two lines name the parts and steps of the chapter.',
@@ -623,11 +623,11 @@
             <text x="565" y="254" text-anchor="middle" class="mono">should ship Friday</text>
           {/if}
           {#if phase >= 2}
-            <text x={W / 2} y="318" text-anchor="middle" class="formula">{t(`shared 4 of 4 words ≥ ${VOXT_ECHO_SHARE_PERCENT}% → echo`, `4 个词里 4 个共享 ≥ ${VOXT_ECHO_SHARE_PERCENT}% → 回声`)}</text>
+            <text x={W / 2} y="318" text-anchor="middle" class="formula">{t(`4 of 4 words in shared runs ≥ ${VOXT_ECHO_SHARE_PERCENT}% → echo`, `4 个词都落在共享串里 ≥ ${VOXT_ECHO_SHARE_PERCENT}% → 回声`)}</text>
           {/if}
           {#if phase >= 3}
             <text x="28" y="380" class="pt">·</text>
-            <text x="38" y="380" class="detail">{t(`the check: ${VOXT_ECHO_RUN_WORDS} words in a row, over half the line, within ±${VOXT_ECHO_SLACK_S} s`, `检查：连续 ${VOXT_ECHO_RUN_WORDS} 个词、超过半行、前后 ${VOXT_ECHO_SLACK_S} 秒内`)}</text>
+            <text x="38" y="380" class="detail">{t(`the check: ${VOXT_ECHO_RUN_WORDS} words in a row, at least half the line, from system lines overlapping ±${VOXT_ECHO_SLACK_S} s`, `检查：连续 ${VOXT_ECHO_RUN_WORDS} 个词、至少一半、系统行与本行前后各 ${VOXT_ECHO_SLACK_S} 秒有重叠`)}</text>
             <text x="28" y="404" class="pt">·</text>
             <text x="38" y="404" class="detail">{t('sounds good shares no run → it stays; a dropped line is never rewritten', 'sounds good 没有共享词串 → 留下；删行不改写')}</text>
             <text x="28" y="428" class="pt">·</text>
@@ -655,12 +655,12 @@
             <text x={W / 2} y="358" text-anchor="middle" class="detail">{t('shared 3-word runs', '共享的三词串')}</text>
           {/if}
           {#if phase >= 2}
-            <text x={W / 2} y="392" text-anchor="middle" class="formula">{t(`4 of 4 words ≥ ${VOXT_ECHO_SHARE_PERCENT}% → echo`, `4 个词里 4 个共享 → 回声`)}</text>
+            <text x={W / 2} y="392" text-anchor="middle" class="formula">{t(`4 of 4 words in runs ≥ ${VOXT_ECHO_SHARE_PERCENT}% → echo`, `4 个词都落在共享串里 ≥ ${VOXT_ECHO_SHARE_PERCENT}% → 回声`)}</text>
           {/if}
           {#if phase >= 3}
             <text x="20" y="440" class="pt">·</text>
-            <text x="30" y="440" class="detail">{t(`the check: ${VOXT_ECHO_RUN_WORDS} words in a row, over half,`, `检查：连续 ${VOXT_ECHO_RUN_WORDS} 个词、超过半行、`)}</text>
-            <text x="30" y="460" class="detail">{t(`within ±${VOXT_ECHO_SLACK_S} s`, `前后 ${VOXT_ECHO_SLACK_S} 秒内`)}</text>
+            <text x="30" y="440" class="detail">{t(`the check: ${VOXT_ECHO_RUN_WORDS} words in a row, at least half,`, `检查：连续 ${VOXT_ECHO_RUN_WORDS} 个词、至少一半、`)}</text>
+            <text x="30" y="460" class="detail">{t(`system lines overlapping ±${VOXT_ECHO_SLACK_S} s`, `系统行与本行前后各 ${VOXT_ECHO_SLACK_S} 秒有重叠`)}</text>
             <text x="20" y="486" class="pt">·</text>
             <text x="30" y="486" class="detail">{t('sounds good shares no run → it stays', 'sounds good 没有共享 → 留下')}</text>
             <text x="20" y="512" class="pt">·</text>

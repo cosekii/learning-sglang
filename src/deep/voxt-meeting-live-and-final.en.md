@@ -191,25 +191,28 @@ One more cleanup belongs to both passes: the microphone also heard the speakers.
 
 ## Step 7 · The mic heard the speakers too
 
-> **In one line:** A mic line that shares 3-word runs with the system speech within ±2 s, over at least half its words, is an echo: the whole line is dropped, never rewritten — checked live, and again after the final pass.
+> **In one line:** A mic line is an echo when at least half its words sit in 3-word runs shared with the system lines that overlap it by ±2 s. The whole line is dropped, never rewritten — checked live, and again after the final pass.
 
 ### On the stage
 
-- **SYSTEM TRACK** (amber): `00:20–00:25 · we should ship Friday`, with its ±2 s window.
+- **SYSTEM TRACK** (amber): `00:20–00:25 · we should ship Friday`, with the ±2 s window: any system line that overlaps the mic line widened by 2 s at each end counts.
 - **MIC TRACK** (blue): `00:14 · sounds good` and `00:21 · we should ship Friday` — the speakers' words, picked up by your microphone.
-- The shared 3-word runs are marked: "we should ship" and "should ship Friday"; the count reads 4 of 4 words ≥ 50% → **ECHO · dropped whole**, the mic copy struck through.
-- Lines: the check is 3 words in a row, over half the line, within ±2 s; `sounds good` shares no run, so it stays, and a dropped line is never rewritten; the check runs live (an echo never lands) and again after the final pass.
+- The shared 3-word runs are marked: "we should ship" and "should ship Friday"; 4 of the mic line's 4 words fall inside a run, so the count reads $4 \ge 0.5 \times 4$ → **ECHO · dropped whole**, the mic copy struck through.
+- Lines: the check is 3 words in a row, at least half the line, from system lines overlapping ±2 s; `sounds good` shares no run, so it stays, and a dropped line is never rewritten; the check runs live (an echo never lands) and again after the final pass.
 - The closing line: the words are final — but which system lines are Speaker 1, which Speaker 2?
 
 ### Formula
 
-$$ \text{echo}(m) \iff \frac{\#\{\text{words of } m \text{ in shared 3-word runs}\}}{\#\text{words}(m)} \ge \tfrac{1}{2}, \qquad \text{system speech within} \pm 2\ \text{s} $$
+$$ \text{echo}(m) \iff \frac{\#\{\text{words of } m \text{ in shared 3-word runs}\}}{\#\text{words}(m)} \ge \tfrac{1}{2} $$
+
+The system text comes from every system line that overlaps the mic line widened by 2 s at each end.
 
 | Symbol | What it is | Size | From |
 |---|---|---|---|
 | 3-word run | consecutive words shared with the system text | 3 words | `echo.go:18` |
+| union | a mic word covered by two runs counts once | — | `echo.go:38-49` |
 | ½ | the share of the line that must be in such runs | 0.5 | `echo.go:23` |
-| ±2 s | how far around the mic line to gather system text | 2 s | `echo.go:15` |
+| ±2 s | how far the mic line is widened each way; any system line overlapping that window counts | 2 s | `echo.go:15`, `84-92` |
 
 ### The numbers on the stage
 
@@ -222,7 +225,7 @@ $$ \text{echo}(m) \iff \frac{\#\{\text{words of } m \text{ in shared 3-word runs
 
 ### The check runs twice
 
-Speech from the speakers reaches the microphone, so the mic track can hold the other side's words (#3982). `isEcho` splits both texts into words, collects the system side's 3-word runs within ±2 s, and calls the mic line an echo when at least half its words sit in shared runs (`echo.go:15-46`, `84-93`). Lines shorter than 3 words are never called echoes (`echo.go:30-32`). Live, a mic echo is never committed — checked against what the system track has said so far, including its working line (`track_transcribe.go:235-241`). After the final pass, the two final texts are compared and whole mic lines are dropped (`finalize.go:77-81`, `echo.go:96-102`). The check only ever drops whole lines; it never edits a line's words. In the 20-minute call of #3982, 180 of 274 mic lines reached the threshold against their own time's system speech, and 0–8 against system speech moved one to three minutes away (`echo.go:19-22`).
+Speech from the speakers reaches the microphone, so the mic track can hold the other side's words (#3982). `isEcho` splits both texts into words, collects every system line whose span overlaps the mic line widened by 2 s at each end (`s.End >= start-2 s && s.Start <= end+2 s`, `echo.go:84-92`), and builds that text's 3-word runs. It marks each mic word covered by any matching run — a word covered by two runs counts once — and calls the line an echo when the marked words reach at least half the line (`echo.go:38-49`). Lines shorter than 3 words are never called echoes (`echo.go:30-32`). Live, a mic echo is never committed — checked against what the system track has said so far, including its working line (`track_transcribe.go:235-241`). After the final pass, the two final texts are compared and whole mic lines are dropped (`finalize.go:77-81`, `echo.go:96-102`). The check only ever drops whole lines; it never edits a line's words. In the 20-minute call of #3982, 180 of 274 mic lines reached the threshold against their own time's system speech, and 0–8 against system speech moved one to three minutes away (`echo.go:19-22`).
 
 ### Next
 
