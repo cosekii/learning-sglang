@@ -1,0 +1,18 @@
+[
+  {
+    "name": "en-desktop",
+    "frames": [
+      ".bot/out/voxt140-audit/en-desktop-direct-p1.png",
+      ".bot/out/voxt140-audit/en-desktop-direct-p2.png"
+    ],
+    "vlm": "1. CHANGE: The text in the \"MIC TRACK\" section has been highlighted and labeled as \"ECHO - dropped whole,\" and the time range of the highlighted text has been adjusted to reflect the criteria for an echo.\n2. MECHANISM: The change shows a mechanism because the system evaluates the shared three-word runs and applies a rule to determine if a line is an echo, which then gets dropped.\n3. #4 FIGURE: No, a reader cannot tell the step's point without a caption because the highlighted text and the rule for identifying an echo are not explicitly explained in the image alone.\n4. #5 COLOR: Yes, the red color carries more than one meaning in Frame 2. It highlights the text in the \"MIC TRACK\" section and also indicates the time range of the shared three-word run.\n5. R6: 1, because the highlighted text and the adjusted time range are clearly visible without pressing \"Next,\" indicating a change in the step's focus."
+  },
+  {
+    "name": "zh-390",
+    "frames": [
+      ".bot/out/voxt140-audit/zh-390-direct-p1.png",
+      ".bot/out/voxt140-audit/zh-390-direct-p2.png"
+    ],
+    "vlm": "1. CHANGE: The text \"we should ship Friday\" in the microphone audio track has been highlighted and marked for deletion in Frame 2.\n\n2. MECHANISM: The change shows a mechanism, as the text is highlighted and marked for deletion, indicating a step in the process of editing or reviewing audio content.\n\n3. #4 FIGURE: No, a reader cannot tell the step's point without a caption because the highlighted text and the accompanying explanation are crucial for understanding the action being performed.\n\n4. #5 COLOR: Yes, the red color in Frame 2 carries more than one meaning. It highlights the text for deletion and also marks the time window [19, 27] seconds.\n\n5. R6: 2, because the highlighted text and the time window are clearly visible, and the change is evident without pressing next."
+  }
+]

@@ -24,13 +24,22 @@ const want = (name, s, re) => { if (!re.test(s)) failures.push(`missing ${re} in
 want('en deep', enDeep, /at least half its words/);
 want('en deep', enDeep, /union/);
 want('en deep', enDeep, /overlap the mic line widened by ±2 s/);
+want('en deep', enDeep, /21−2 = 19/);
+want('en deep', enDeep, /25\+2 = 27/);
+want('en deep', enDeep, /18 < 21/);
+want('en deep', enDeep, /3 \\ge 0\.5 \\times 4 = 2/);
 want('en deep', enDeep, /echo\.go:84-92/);
 want('zh deep', zhDeep, /至少一半/);
 want('zh deep', zhDeep, /并集/);
 want('zh deep', zhDeep, /与麦克风行前后各放宽 2 秒后有时间重叠的系统行/);
+want('zh deep', zhDeep, /21−2 = 19/);
+want('zh deep', zhDeep, /25\+2 = 27/);
+want('zh deep', zhDeep, /18 < 21/);
 want('zh deep', zhDeep, /echo\.go:84-92/);
 want('en mdx', enMdx, /at least half its words/);
 want('en mdx', enMdx, /overlap the mic line widened by ±2 s/);
+want('en mdx', enMdx, /20 ≥ 21−2/);
+want('en mdx', enMdx, /18 ≤ 25\+2/);
 want('zh mdx', enMdx, /至少一半的词落在共享的三词串里/);
 // The denominator is the mic line, not the system line. A 12-word system line
 // and a 4-word mic line sharing all 4 mic words is 4/4 >= 0.5 (echo), not 4/12.
@@ -82,12 +91,17 @@ const readState = `(() => {
     .map(({ el }) => el.textContent.trim().slice(0, 40));
   const foc = document.querySelector('.motion-focus');
   const focus = foc ? { x: +foc.getAttribute('x'), y: +foc.getAttribute('y'), w: +foc.getAttribute('width'), h: +foc.getAttribute('height') } : null;
+  const roles = {};
+  for (const el of svg.querySelectorAll('[data-role]')) {
+    const b = el.getBBox();
+    roles[el.getAttribute('data-role')] = { x: b.x, y: b.y, w: b.width, h: b.height, text: el.textContent.trim() };
+  }
   return {
     step: root.getAttribute('data-animation-step'),
     phase: root.getAttribute('data-animation-phase'),
     final: root.getAttribute('data-animation-final-phase'),
     minFont: sizes.length ? Math.round(Math.min(...sizes) * 1000) / 1000 : null,
-    overlaps, overflow, focus,
+    overlaps, overflow, focus, roles,
     aria: svg.getAttribute('aria-label') || '',
     texts: texts.map((el) => el.textContent.trim().replace(/\\s+/g, ' ')),
     captionText: (document.querySelector('.caption')?.textContent || '').replace(/\\s+/g, ' ').trim(),
@@ -121,46 +135,60 @@ try {
       for (let ph = 0; ph < PHASES; ph++) {
         if (!(await waitFor(page, attrPhase, String(ph)))) { failures.push(`${name}: never reached phase ${ph}`); break; }
         p[ph] = await page.evaluate(readState);
-        if (ph === 2 || ph === PHASES - 1) writeFileSync(join(out, `${name}-p${ph}.png`), await page.screenshot());
+        if (ph === 1 || ph === 2 || ph === PHASES - 1) writeFileSync(join(out, `${name}-p${ph}.png`), await page.screenshot());
       }
       const zh = view.lang === 'zh';
       const T = {
         cap: B(zh ? '至少一半的词落在共享的三词串里' : 'of its words in shared three-word runs'),
-        run1: 'we should ship',
-        run2: 'should ship Friday',
-        formula: B(zh ? '4 个词都落在共享串里' : '4 of 4 words in shared runs'),
+        run: 'we should ship',
+        formula: B(zh ? '3 个在共享串' : '3 of 4'),
         echo: zh ? '回声 · 整行删掉' : 'ECHO · dropped whole',
         half: B(zh ? '至少一半' : 'at least half'),
-        overlap: B(zh ? '系统行与本行前后各 2 秒有重叠' : 'system lines overlapping the mic line ±2 s'),
-        window: B(zh ? (view.mobile ? '本行前后各 2 秒 → 重叠系统行都算' : '本行前后各放宽 2 秒 → 重叠的系统行都算') : (view.mobile ? 'mic span ±2 s → overlapping system lines' : 'mic span widened ±2 s → overlapping system lines count')),
+        window: B(zh ? (view.mobile ? '麦克风 21–25 秒，两端各外移 2 秒 → 19–27 秒' : '麦克风行 21–25 秒 · 两端各外移 2 秒 → 19–27 秒') : (view.mobile ? 'mic 21–25 s, both ends out 2 s → 19–27 s' : 'mic line 21–25 s · both ends out 2 s → 19–27 s')),
+        predicate: B('20 ≥ 21−2 = 19'),
+        predicate2: B('18 ≤ 25+2 = 27'),
+        inside: B('18 < 21'),
         close: zh ? '哪句是 Speaker 1' : 'which system lines are Speaker 1',
       };
       if (NEGATIVE) for (const k of Object.keys(T)) T[k] = `bogus-${k}`;
+      const scale = (view.mobile ? 240 : 560) / 14;
+      const roles = (st) => st.roles || {};
       if (!p[0]) failures.push(`${name}: no phase 0`);
       else {
         if (!has(p[0], T.cap) && !(p[0].captionText || '').includes(T.cap)) failures.push(`${name} p0: caption rule missing`);
-        if (!has(p[0], T.window)) failures.push(`${name} p0: ±2 s window not attached to the mic track`);
-        if (!NEGATIVE && !/widened by plus or minus 2 seconds|前后各放宽 2 秒/.test(p[0].aria || '')) failures.push(`${name} p0: aria does not put the window on the mic line`);
-        if (!NEGATIVE && has(p[0], zh ? '窗口：前后 2 秒' : 'window: ±2 s')) failures.push(`${name} p0: ±2 s window still on the system track`);
+        if (!has(p[0], T.window)) failures.push(`${name} p0: window note missing`);
         if (!NEGATIVE && /of a system line/.test(p[0].captionText || '')) failures.push(`${name} p0: caption measures the system line`);
+        if (roles(p[0])['mic-span'] || roles(p[0])['echo-window'] || roles(p[0])['system-span']) failures.push(`${name} p0: window diagram already visible`);
         if (has(p[0], T.formula)) failures.push(`${name} p0: verdict formula already visible`);
         if (has(p[0], T.echo)) failures.push(`${name} p0: echo verdict already visible`);
-        if (!has(p[0], 'we should ship Friday')) failures.push(`${name} p0: mic duplicate missing`);
+        if (!has(p[0], '00:21–00:25')) failures.push(`${name} p0: mic span line missing`);
       }
       if (!p[1]) failures.push(`${name}: no phase 1`);
       else {
-        if (!has(p[1], T.run1) || !has(p[1], T.run2)) failures.push(`${name} p1: shared run boxes missing`);
+        const r1 = roles(p[1]);
+        if (!r1['mic-span'] || !r1['echo-window'] || !r1['system-span']) failures.push(`${name} p1: interval diagram missing`);
+        else {
+          const mic = r1['mic-span'], win = r1['echo-window'], sys = r1['system-span'];
+          if (Math.abs(win.x - (mic.x - 2 * scale)) > 1) failures.push(`${name} p1: window left ${win.x.toFixed(1)} != mic left ${mic.x.toFixed(1)} − 2 s`);
+          if (Math.abs(win.x + win.w - (mic.x + mic.w + 2 * scale)) > 1) failures.push(`${name} p1: window right ${(win.x + win.w).toFixed(1)} != mic right ${(mic.x + mic.w).toFixed(1)} + 2 s`);
+          if (Math.abs(mic.w - 4 * scale) > 1) failures.push(`${name} p1: mic bar ${mic.w.toFixed(1)} != 4 s`);
+          if (Math.abs(sys.w - 2 * scale) > 1) failures.push(`${name} p1: system bar ${sys.w.toFixed(1)} != 2 s`);
+          if (!(sys.x < win.x + 0.5 && sys.x + sys.w > win.x + 0.5)) failures.push(`${name} p1: system bar does not cross the window's 19 s edge`);
+        }
+        if (!has(p[1], T.predicate) || !has(p[1], T.predicate2)) failures.push(`${name} p1: predicate arithmetic missing`);
+        if (!has(p[1], T.inside)) failures.push(`${name} p1: mic-span-alone counterexample missing`);
         if (has(p[1], T.echo)) failures.push(`${name} p1: echo verdict too early`);
       }
       if (!p[2]) failures.push(`${name}: no phase 2`);
       else {
         if (!has(p[2], T.echo)) failures.push(`${name} p2: echo verdict missing`);
-        if (!has(p[2], T.formula)) failures.push(`${name} p2: union formula missing`);
+        if (!has(p[2], T.formula)) failures.push(`${name} p2: 3-of-4 word share missing`);
+        if (!has(p[2], T.run)) failures.push(`${name} p2: shared run text missing`);
       }
       if (!p[3]) failures.push(`${name}: no phase 3`);
       else {
         if (!has(p[3], T.half)) failures.push(`${name} p3: "at least half" missing`);
-        if (!has(p[3], T.overlap)) failures.push(`${name} p3: overlapping-system-line wording missing`);
+        if (!has(p[3], 'sounds good')) failures.push(`${name} p3: sounds-good contrast missing`);
       }
       if (!p[4]) failures.push(`${name}: no phase 4`);
       else if (!has(p[4], T.close)) failures.push(`${name} p4: closing question missing`);
@@ -175,7 +203,7 @@ try {
           if (last.svg && last.caption && !(last.svg.bottom < last.caption.top)) failures.push(`${name}: SVG ${last.svg.bottom} not above caption ${last.caption.top}`);
         }
       }
-      rows.push({ name, phases: Object.fromEntries(Object.entries(p).map(([k, v]) => [k, { phase: v.phase, echo: has(v, T.echo), formula: has(v, T.formula), half: has(v, T.half), overlap: has(v, T.overlap), minFont: v.minFont }])) });
+      rows.push({ name, phases: Object.fromEntries(Object.entries(p).map(([k, v]) => [k, { phase: v.phase, echo: has(v, T.echo), formula: has(v, T.formula), half: has(v, T.half), predicate: has(v, T.predicate), inside: has(v, T.inside), minFont: v.minFont }])) });
       await page.close();
     }
   }

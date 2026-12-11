@@ -195,10 +195,11 @@ One more cleanup belongs to both passes: the microphone also heard the speakers.
 
 ### On the stage
 
-- **SYSTEM TRACK** (amber): `00:20–00:25 · we should ship Friday`.
-- **MIC TRACK** (blue): `00:14 · sounds good` and `00:21 · we should ship Friday` — the speakers' words, picked up by your microphone. The mic line's span is widened by 2 s at each end, and every system line that overlaps that widened span counts.
-- The shared 3-word runs are marked: "we should ship" and "should ship Friday"; 4 of the mic line's 4 words fall inside a run, so the count reads $4 \ge 0.5 \times 4$ → **ECHO · dropped whole**, the mic copy struck through.
-- Lines: the check is 3 words in a row, at least half the line, from system lines overlapping ±2 s; `sounds good` shares no run, so it stays, and a dropped line is never rewritten; the check runs live (an echo never lands) and again after the final pass.
+- **SYSTEM TRACK** (amber): `00:18–00:20 · we should ship`.
+- **MIC TRACK** (blue): `00:14–00:16 · sounds good` and `00:21–00:25 · we should ship Friday` — the speakers' words, picked up by your microphone.
+- **THE WINDOW**: the mic line is `[21, 25]`; move both ends out 2 s and the window is `[19, 27]`. The 18–20 s system line crosses 19 s, so it is inside the window even though it ends before the mic line starts at 21 s.
+- The shared run "we should ship" covers 3 of the mic line's 4 words, so the count reads $3 \ge 0.5 \times 4 = 2$ → **ECHO · dropped whole**, the mic copy struck through.
+- Lines: the check is 3 words in a row, at least half the mic line, from system lines in the window; `sounds good` shares no run, so it stays, and a dropped line is never rewritten; the check runs live (an echo never lands) and again after the final pass.
 - The closing line: the words are final — but which system lines are Speaker 1, which Speaker 2?
 
 ### Formula
@@ -218,9 +219,13 @@ The system text comes from every system line that overlaps the mic line widened 
 
 | Quantity | Arithmetic | Result |
 |---|---|---|
-| mic echo line | "we should ship Friday" | 4 words |
-| shared runs | "we should ship", "should ship Friday" | 4 of 4 words |
-| verdict | $4 \ge 0.5 \times 4$ | echo → dropped |
+| mic line | `00:21–00:25` | start 21, end 25 |
+| window | 21−2 = 19, 25+2 = 27 | `[19, 27]` |
+| system line | `00:18–00:20` | start 18, end 20 |
+| window predicate | 20 ≥ 19 ✓, 18 ≤ 27 ✓ | counted |
+| mic span alone | 18 < 21 | would skip it |
+| shared run | "we should ship" | 3 words |
+| verdict | $3 \ge 0.5 \times 4 = 2$ | echo → dropped |
 | sounds good | 2 words, no shared run | $0 < 0.5 \times 2$ → stays |
 
 ### The check runs twice

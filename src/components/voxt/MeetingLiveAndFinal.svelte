@@ -65,8 +65,8 @@
     en: 'This is a second constructed case, separate from Step 3\'s mic failure: the mic track has already succeeded and its store holds final lines. The system track\'s re-read starts, chunk 1 succeeds, chunk 2 fails in red, chunk 3 never runs. The system track\'s live lines stay in the store, the meeting pill turns to interrupted, and two lines appear: the recording is kept seven days for a retry, and a meeting that kept no recording cannot be reprocessed.',
     zh: '这是第二个构造例，和 Step 3 的麦克风失败是两回事：麦克风音轨已经认完，存档里是它的终稿行。系统音轨开始重读，第 1 块成功，第 2 块变红失败，第 3 块不再运行。系统音轨的直播行留在存档里，会议标记变成中断，并出现两行：录音留 7 天等重跑；没有留下录音的会议不能再跑，终稿保持原样。',
   }, {
-    en: 'The picture builds in order: the system track line we should ship Friday appears, then the mic track with two lines, sounds good and the same we should ship Friday. The mic line\'s span is widened by plus or minus 2 seconds, and every system line that overlaps that widened span counts; the shared three-word runs are marked, the verdict echo drops the mic copy whole while sounds good stays, and the closing question asks which system lines are Speaker 1 and which are Speaker 2.',
-    zh: '画面按顺序形成：先出现系统音轨的一行 we should ship Friday，再出现麦克风音轨的两行：sounds good 和同样的 we should ship Friday。麦克风行的时间前后各放宽 2 秒，凡是与这个放宽区间重叠的系统行都算；标出共享的三词串，判定回声把麦克风的复制整行删掉，sounds good 留下，最后提出问题：系统音轨里哪句是 Speaker 1、哪句是 Speaker 2。',
+    en: 'The picture builds in order: the system track line 18–20 s says we should ship, then the mic track at 14–16 s says sounds good and at 21–25 s says we should ship Friday. The mic line 21–25 s is widened 2 s at each end to 19–27 s; the 18–20 s system line crosses 19 s, so 20 ≥ 21−2 and 18 ≤ 25+2 include it, while the mic span alone would skip it. The shared run we should ship covers 3 of the mic line\'s 4 words, so the echo check drops the mic copy whole while sounds good stays, and the closing question asks which system lines are Speaker 1 and which are Speaker 2.',
+    zh: '画面按顺序形成：先出现系统音轨 18–20 秒的一行 we should ship，再出现麦克风音轨 14–16 秒的 sounds good 和 21–25 秒的 we should ship Friday。麦克风行 21–25 秒两端各外移 2 秒变成 19–27 秒；18–20 秒这条系统行跨过 19 秒，所以 20 ≥ 21−2、18 ≤ 25+2 把它算进来，只看麦克风区间会漏掉。共享串 we should ship 盖住麦克风行 4 个词里的 3 个，于是回声检查把这条麦克风复制整行删掉，sounds good 留下；最后提出问题：系统音轨里哪句是 Speaker 1、哪句是 Speaker 2。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -83,8 +83,8 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [690, 350, 350, 315, 300, 760, 800] : [510, 460, 450, 440, 450, 500, 560])[step]);
-  const LP_PHONE = [646, 292, 196, 6, 6, 716, 660];
+  const H = $derived((phone ? [690, 350, 350, 315, 300, 760, 820] : [510, 460, 450, 440, 450, 500, 595])[step]);
+  const LP_PHONE = [646, 292, 196, 6, 6, 716, 20];
 
   const PHASE_COUNTS = [4, 7, 7, 4, 4, 5, 5];
   const PHASE_MS = 900;
@@ -114,7 +114,7 @@
     [{ x: 8, y: 44, w: 284, h: 140 }, { x: 8, y: 44, w: 284, h: 140 }, { x: 8, y: 44, w: 284, h: 140 }, { x: 8, y: 194, w: 284, h: 100 }],
     [{ x: 8, y: 40, w: 284, h: 84 }, { x: 8, y: 40, w: 284, h: 84 }, { x: 8, y: 138, w: 284, h: 84 }, { x: 8, y: 232, w: 284, h: 40 }],
     [{ x: 15, y: 64, w: 270, h: 120 }, { x: 15, y: 200, w: 270, h: 130 }, { x: 15, y: 200, w: 270, h: 130 }, { x: 15, y: 346, w: 270, h: 150 }, { x: 15, y: 520, w: 270, h: 130 }],
-    [{ x: 15, y: 64, w: 270, h: 190 }, { x: 15, y: 270, w: 270, h: 60 }, { x: 15, y: 120, w: 270, h: 130 }, { x: 15, y: 356, w: 270, h: 120 }, { x: 15, y: 560, w: 270, h: 110 }],
+    [{ x: 15, y: 64, w: 270, h: 250 }, { x: 15, y: 330, w: 270, h: 260 }, { x: 15, y: 604, w: 270, h: 42 }, { x: 15, y: 652, w: 270, h: 84 }, { x: 15, y: 756, w: 270, h: 38 }],
   ] : [
     [{ x: 160, y: 70, w: 400, h: 42 }, { x: 20, y: 200, w: 680, h: 100 }, { x: 20, y: 320, w: 680, h: 100 }, { x: 20, y: 446, w: 680, h: 40 }],
     [{ x: 90, y: 76, w: 540, h: 40 }, { x: 60, y: 136, w: 600, h: 74 }, { x: 60, y: 136, w: 600, h: 74 }, { x: 60, y: 136, w: 600, h: 74 }, { x: 60, y: 232, w: 600, h: 36 }, { x: 60, y: 288, w: 600, h: 70 }, { x: 60, y: 366, w: 600, h: 52 }],
@@ -122,7 +122,7 @@
     [{ x: 20, y: 72, w: 680, h: 180 }, { x: 20, y: 72, w: 680, h: 180 }, { x: 20, y: 72, w: 680, h: 180 }, { x: 20, y: 276, w: 680, h: 140 }],
     [{ x: 20, y: 80, w: 300, h: 150 }, { x: 20, y: 272, w: 680, h: 70 }, { x: 400, y: 80, w: 300, h: 150 }, { x: 20, y: 368, w: 680, h: 50 }],
     [{ x: 365, y: 90, w: 335, h: 130 }, { x: 20, y: 90, w: 335, h: 130 }, { x: 20, y: 90, w: 335, h: 130 }, { x: 20, y: 250, w: 680, h: 120 }, { x: 20, y: 400, w: 680, h: 70 }],
-    [{ x: 20, y: 80, w: 680, h: 200 }, { x: 60, y: 300, w: 600, h: 40 }, { x: 20, y: 170, w: 680, h: 120 }, { x: 20, y: 360, w: 680, h: 100 }, { x: 20, y: 486, w: 680, h: 50 }],
+    [{ x: 20, y: 70, w: 680, h: 176 }, { x: 20, y: 258, w: 680, h: 180 }, { x: 20, y: 450, w: 680, h: 36 }, { x: 20, y: 496, w: 680, h: 64 }, { x: 20, y: 554, w: 680, h: 16 }],
   ])[s];
   const frames = $derived(motionFrames(phone, step));
   const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
@@ -145,6 +145,15 @@
     { span: '00:21–00:25', text: 'the next release is Friday' },
   ];
   const partials = ['“the next”', '“the next release”', '“the next release is Friday”'];
+  const echoMicStart = 21;
+  const echoMicEnd = 25;
+  const echoSysStart = 18;
+  const echoSysEnd = 20;
+  const echoAxisMin = 14;
+  const echoAxisMax = 28;
+  const echoAxisX0 = $derived(phone ? 30 : 100);
+  const echoAxisX1 = $derived(phone ? 270 : 660);
+  const echoX = (t: number) => echoAxisX0 + ((t - echoAxisMin) * (echoAxisX1 - echoAxisX0)) / (echoAxisMax - echoAxisMin);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -604,72 +613,108 @@
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('THE MIC HEARD THE SPEAKERS TOO', '麦克风也听到了喇叭')}</text>
         <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t("echo = the speakers' words in your mic track", '回声 = 喇叭的话进了你的麦克风音轨')}</text>
         {#if !phone}
-          <rect x="20" y="80" width="680" height="70" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="40" y="106" class="label amber">{t('SYSTEM TRACK', '系统音轨')}</text>
-          <text x="40" y="132" class="mono">00:20–00:25 · we should ship Friday</text>
-          <rect x="20" y="170" width="680" height="120" rx="10" fill="var(--bg)" stroke="var(--accent)" />
-          <text x="40" y="196" class="label blue">{t('MIC TRACK', '麦克风音轨')}</text>
-          <text x="680" y="196" text-anchor="end" class="detail">{t(`mic span widened ±${VOXT_ECHO_SLACK_S} s → overlapping system lines count`, `本行前后各放宽 ${VOXT_ECHO_SLACK_S} 秒 → 重叠的系统行都算`)}</text>
-          <text x="40" y="226" class="mono">00:14 · sounds good</text>
-          <text x="40" y="258" class="mono" opacity={phase >= 2 ? 0.45 : 1}>00:21 · we should ship Friday</text>
+          <rect x="20" y="70" width="680" height="64" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="40" y="94" class="label amber">{t('SYSTEM TRACK', '系统音轨')}</text>
+          <text x="40" y="120" class="mono">00:18–00:20 · we should ship</text>
+          <rect x="20" y="146" width="680" height="100" rx="10" fill="var(--bg)" stroke="var(--accent)" />
+          <text x="40" y="170" class="label blue">{t('MIC TRACK', '麦克风音轨')}</text>
+          <text x="680" y="170" text-anchor="end" class="detail">{t(`mic line 21–25 s · both ends out ${VOXT_ECHO_SLACK_S} s → 19–27 s`, `麦克风行 21–25 秒 · 两端各外移 ${VOXT_ECHO_SLACK_S} 秒 → 19–27 秒`)}</text>
+          <text x="40" y="196" class="mono">00:14–00:16 · sounds good</text>
+          <text x="40" y="222" class="mono" opacity={phase >= 2 ? 0.45 : 1}>00:21–00:25 · we should ship Friday</text>
           {#if phase >= 2}
-            <line x1="40" y1="254" x2="305" y2="254" stroke="var(--eos)" stroke-width="2" />
-            <text x="680" y="284" text-anchor="end" class="label" fill="var(--eos)">{t('ECHO · dropped whole', '回声 · 整行删掉')}</text>
+            <line x1="40" y1="218" x2="330" y2="218" stroke="var(--eos)" stroke-width="2" />
+            <text x="680" y="222" text-anchor="end" class="label" fill="var(--eos)">{t('ECHO · dropped whole', '回声 · 整行删掉')}</text>
           {/if}
           {#if phase >= 1}
-            <rect x="330" y="238" width="150" height="24" rx="6" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="405" y="254" text-anchor="middle" class="mono">we should ship</text>
-            <rect x="490" y="238" width="150" height="24" rx="6" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="565" y="254" text-anchor="middle" class="mono">should ship Friday</text>
+            <rect x="20" y="258" width="680" height="180" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="40" y="282" class="label">{t('THE WINDOW · [19, 27] s', '时间窗口 · [19, 27] 秒')}</text>
+            <text x="40" y="302" class="detail">{t('mic line [21, 25] s; window [19, 27] s', '麦克风行 [21, 25] 秒；窗口 [19, 27] 秒')}</text>
+            <text x="40" y="318" class="detail">{t('(both ends out 2 s) · bars: system line (amber), mic line (blue)', '（两端各外移 2 秒） · 两条：系统行（黄），麦克风行（蓝）')}</text>
+            <line data-role="echo-window" x1={echoX(19)} y1="330" x2={echoX(27)} y2="330" stroke="var(--fg)" stroke-width="2" stroke-dasharray="6 4" />
+            <line x1={echoX(19)} y1="324" x2={echoX(19)} y2="336" stroke="var(--fg)" stroke-width="2" />
+            <line x1={echoX(27)} y1="324" x2={echoX(27)} y2="336" stroke="var(--fg)" stroke-width="2" />
+            <rect data-role="system-span" x={echoX(18)} y="342" width={echoX(20) - echoX(18)} height="24" rx="5" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x={(echoX(18) + echoX(20)) / 2} y="358" text-anchor="middle" class="detail">18–20</text>
+            <rect data-role="mic-span" x={echoX(21)} y="342" width={echoX(25) - echoX(21)} height="24" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={(echoX(21) + echoX(25)) / 2} y="358" text-anchor="middle" class="detail">21–25</text>
+            <line data-role="window-edge" x1={echoX(19)} y1="336" x2={echoX(19)} y2="372" stroke="var(--fg)" stroke-width="1.5" />
+            <line x1={echoX(14)} y1="376" x2={echoX(28)} y2="376" stroke="var(--line)" stroke-width="2" />
+            {#each [19, 21, 25, 27] as tk}
+              <line x1={echoX(tk)} y1="372" x2={echoX(tk)} y2="380" stroke="var(--muted)" stroke-width="1.5" />
+              <text x={echoX(tk)} y="394" text-anchor="middle" class="tag">{tk}</text>
+            {/each}
+            <text x="40" y="412" class="detail" data-role="window-predicate">{t(`20 ≥ 21−2 = 19 ✓   18 ≤ 25+2 = 27 ✓`, `20 ≥ 21−2 = 19 ✓   18 ≤ 25+2 = 27 ✓`)}</text>
+            <text x="40" y="428" class="detail">{t('→ the 18–20 s system line counts; inside [21,25] alone: 18 < 21 → skipped', '→ 18–20 秒系统行算进来；只看 [21,25]：18 < 21 → 会漏掉')}</text>
           {/if}
           {#if phase >= 2}
-            <text x={W / 2} y="318" text-anchor="middle" class="formula">{t(`4 of 4 words in shared runs ≥ ${VOXT_ECHO_SHARE_PERCENT}% → echo`, `4 个词都落在共享串里 ≥ ${VOXT_ECHO_SHARE_PERCENT}% → 回声`)}</text>
+            <text x={W / 2} y="458" text-anchor="middle" class="formula">{t(`3 of 4 mic words in the shared run ≥ ${VOXT_ECHO_SHARE_PERCENT}% → echo`, `4 个麦克风词里 3 个在共享串 ≥ ${VOXT_ECHO_SHARE_PERCENT}% → 回声`)}</text>
+            <text x={W / 2} y="478" text-anchor="middle" class="detail">{t('shared run "we should ship" (3 words); the mic line has 4 words', '共享串 "we should ship"（3 个词）；麦克风行有 4 个词')}</text>
           {/if}
           {#if phase >= 3}
-            <text x="28" y="380" class="pt">·</text>
-            <text x="38" y="380" class="detail">{t(`the check: ${VOXT_ECHO_RUN_WORDS} words in a row, at least half the line, from system lines overlapping the mic line ±${VOXT_ECHO_SLACK_S} s`, `检查：连续 ${VOXT_ECHO_RUN_WORDS} 个词、至少一半、系统行与本行前后各 ${VOXT_ECHO_SLACK_S} 秒有重叠`)}</text>
-            <text x="28" y="404" class="pt">·</text>
-            <text x="38" y="404" class="detail">{t('sounds good shares no run → it stays; a dropped line is never rewritten', 'sounds good 没有共享词串 → 留下；删行不改写')}</text>
-            <text x="28" y="428" class="pt">·</text>
-            <text x="38" y="428" class="detail">{t('checked live (an echo never lands) and again after the final pass', '直播时查一遍（回声不上屏），会后再查一遍')}</text>
+            <text x="28" y="506" class="pt">·</text>
+            <text x="38" y="506" class="detail">{t(`the check: ${VOXT_ECHO_RUN_WORDS} words in a row, at least half the mic line`, `检查：连续 ${VOXT_ECHO_RUN_WORDS} 个词、至少一半（麦克风行）`)}</text>
+            <text x="28" y="528" class="pt">·</text>
+            <text x="38" y="528" class="detail">{t('sounds good: 0 of 2 words in a shared run → it stays; a dropped line is never rewritten', 'sounds good：2 个词里 0 个在共享串 → 留下；删行不改写')}</text>
+            <text x="28" y="550" class="pt">·</text>
+            <text x="38" y="550" class="detail">{t('checked live (an echo never lands) and again after the final pass', '直播时查一遍（回声不上屏），会后再查一遍')}</text>
           {/if}
           {#if phase >= 4}
-            <text x={W / 2} y="506" text-anchor="middle" class="cut">{t('The words are final — but which system lines are Speaker 1, which Speaker 2?', '字都定稿了——系统音轨里哪句是 Speaker 1、哪句是 Speaker 2？')}</text>
+            <text x={W / 2} y="568" text-anchor="middle" class="cut">{t('The words are final — but which system lines are Speaker 1, which Speaker 2?', '字都定稿了——系统音轨里哪句是 Speaker 1、哪句是 Speaker 2？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/meeting/echo.go, track_transcribe.go, finalize.go.', '出处：internal/meeting/echo.go、track_transcribe.go、finalize.go。')}</text>
         {:else}
-          <rect x="15" y="64" width="270" height="96" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <rect x="15" y="64" width="270" height="86" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
           <text x="30" y="88" class="label amber">{t('SYSTEM TRACK', '系统音轨')}</text>
-          <text x="30" y="114" class="mono">00:20–00:25</text>
-          <text x="30" y="138" class="mono">we should ship Friday</text>
-          <rect x="15" y="176" width="270" height="140" rx="10" fill="var(--bg)" stroke="var(--accent)" />
-          <text x="30" y="200" class="label blue">{t('MIC TRACK', '麦克风音轨')}</text>
-          <text x="30" y="218" class="detail">{t(`mic span ±${VOXT_ECHO_SLACK_S} s → overlapping system lines`, `本行前后各 ${VOXT_ECHO_SLACK_S} 秒 → 重叠系统行都算`)}</text>
-          <text x="30" y="244" class="mono">00:14 · sounds good</text>
-          <text x="30" y="272" class="mono" opacity={phase >= 2 ? 0.45 : 1}>00:21 · we should ship Friday</text>
+          <text x="30" y="114" class="mono">00:18–00:20</text>
+          <text x="30" y="136" class="mono">we should ship</text>
+          <rect x="15" y="164" width="270" height="150" rx="10" fill="var(--bg)" stroke="var(--accent)" />
+          <text x="30" y="188" class="label blue">{t('MIC TRACK', '麦克风音轨')}</text>
+          <text x="30" y="206" class="detail">{t(`mic 21–25 s, both ends out ${VOXT_ECHO_SLACK_S} s → 19–27 s`, `麦克风 21–25 秒，两端各外移 ${VOXT_ECHO_SLACK_S} 秒 → 19–27 秒`)}</text>
+          <text x="30" y="234" class="mono">00:14–00:16 · sounds good</text>
+          <text x="30" y="260" class="mono" opacity={phase >= 2 ? 0.45 : 1}>00:21–00:25 · we should ship Friday</text>
           {#if phase >= 2}
-            <line x1="30" y1="268" x2="250" y2="268" stroke="var(--eos)" stroke-width="2" />
-            <text x="30" y="300" class="label" fill="var(--eos)">{t('ECHO · dropped whole', '回声 · 整行删掉')}</text>
+            <line x1="30" y1="256" x2="250" y2="256" stroke="var(--eos)" stroke-width="2" />
+            <text x="30" y="292" class="label" fill="var(--eos)">{t('ECHO · dropped whole', '回声 · 整行删掉')}</text>
           {/if}
           {#if phase >= 1}
-            <text x={W / 2} y="336" text-anchor="middle" class="mono">we should ship · should ship Friday</text>
-            <text x={W / 2} y="358" text-anchor="middle" class="detail">{t('shared 3-word runs', '共享的三词串')}</text>
+            <rect x="15" y="330" width="270" height="260" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="30" y="354" class="label">{t('THE WINDOW · [19, 27] s', '时间窗口 · [19, 27] 秒')}</text>
+            <text x="30" y="374" class="detail">{t('mic line [21, 25] s; window [19, 27] s', '麦克风行 [21, 25] 秒；窗口 [19, 27] 秒')}</text>
+            <text x="30" y="390" class="detail">{t('(both ends out 2 s) · system amber, mic blue', '（两端各外移 2 秒） · 系统黄，麦克风蓝')}</text>
+            <line data-role="echo-window" x1={echoX(19)} y1="404" x2={echoX(27)} y2="404" stroke="var(--fg)" stroke-width="2" stroke-dasharray="5 3" />
+            <line x1={echoX(19)} y1="398" x2={echoX(19)} y2="410" stroke="var(--fg)" stroke-width="2" />
+            <line x1={echoX(27)} y1="398" x2={echoX(27)} y2="410" stroke="var(--fg)" stroke-width="2" />
+            <rect data-role="system-span" x={echoX(18)} y="414" width={echoX(20) - echoX(18)} height="22" rx="5" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x={(echoX(18) + echoX(20)) / 2} y="429" text-anchor="middle" class="detail">18–20</text>
+            <rect data-role="mic-span" x={echoX(21)} y="414" width={echoX(25) - echoX(21)} height="22" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={(echoX(21) + echoX(25)) / 2} y="429" text-anchor="middle" class="detail">21–25</text>
+            <line data-role="window-edge" x1={echoX(19)} y1="408" x2={echoX(19)} y2="444" stroke="var(--fg)" stroke-width="1.5" />
+            <line x1={echoX(14)} y1="448" x2={echoX(28)} y2="448" stroke="var(--line)" stroke-width="2" />
+            {#each [19, 21, 25, 27] as tk}
+              <line x1={echoX(tk)} y1="444" x2={echoX(tk)} y2="452" stroke="var(--muted)" stroke-width="1.5" />
+              <text x={echoX(tk)} y="466" text-anchor="middle" class="tag">{tk}</text>
+            {/each}
+            <text x="30" y="488" class="detail" data-role="window-predicate">{t('20 ≥ 21−2 = 19 ✓', '20 ≥ 21−2 = 19 ✓')}</text>
+            <text x="30" y="506" class="detail">{t('18 ≤ 25+2 = 27 ✓', '18 ≤ 25+2 = 27 ✓')}</text>
+            <text x="30" y="530" class="detail">{t('→ the 18–20 s system line counts', '→ 18–20 秒系统行算进来')}</text>
+            <text x="30" y="548" class="detail">{t('inside [21,25]: 18 < 21 → skipped', '只看 [21,25]：18 < 21 → 会漏掉')}</text>
           {/if}
           {#if phase >= 2}
-            <text x={W / 2} y="392" text-anchor="middle" class="formula">{t(`4 of 4 words in runs ≥ ${VOXT_ECHO_SHARE_PERCENT}% → echo`, `4 个词都落在共享串里 ≥ ${VOXT_ECHO_SHARE_PERCENT}% → 回声`)}</text>
+            <text x={W / 2} y="616" text-anchor="middle" class="formula">{t(`3 of 4 words in the run ≥ ${VOXT_ECHO_SHARE_PERCENT}% → echo`, `4 个词里 3 个在共享串 ≥ ${VOXT_ECHO_SHARE_PERCENT}% → 回声`)}</text>
+            <text x={W / 2} y="636" text-anchor="middle" class="detail">{t('run "we should ship" = 3 words', '共享串 "we should ship" = 3 个词')}</text>
           {/if}
           {#if phase >= 3}
-            <text x="20" y="440" class="pt">·</text>
-            <text x="30" y="440" class="detail">{t(`the check: ${VOXT_ECHO_RUN_WORDS} words in a row, at least half,`, `检查：连续 ${VOXT_ECHO_RUN_WORDS} 个词、至少一半、`)}</text>
-            <text x="30" y="460" class="detail">{t(`system lines overlapping the mic line ±${VOXT_ECHO_SLACK_S} s`, `系统行与本行前后各 ${VOXT_ECHO_SLACK_S} 秒有重叠`)}</text>
-            <text x="20" y="486" class="pt">·</text>
-            <text x="30" y="486" class="detail">{t('sounds good shares no run → it stays', 'sounds good 没有共享 → 留下')}</text>
-            <text x="20" y="512" class="pt">·</text>
-            <text x="30" y="512" class="detail">{t('checked live, and again after the final pass', '直播时查一遍，会后再查一遍')}</text>
+            <text x="20" y="664" class="pt">·</text>
+            <text x="30" y="664" class="detail">{t(`the check: ${VOXT_ECHO_RUN_WORDS}-word run, at least half`, `检查：连续 ${VOXT_ECHO_RUN_WORDS} 个词、至少一半`)}</text>
+            <text x="30" y="682" class="detail">{t('the mic line; system lines in [19,27]', '麦克风行；系统行在 [19,27] 内')}</text>
+            <text x="20" y="704" class="pt">·</text>
+            <text x="30" y="704" class="detail">{t('sounds good: 0 of 2 → stays', 'sounds good：2 个里 0 个 → 留下')}</text>
+            <text x="20" y="726" class="pt">·</text>
+            <text x="30" y="726" class="detail">{t('checked live, and after the final pass', '直播时查一遍，会后再查一遍')}</text>
           {/if}
           {#if phase >= 4}
-            <text x={W / 2} y="586" text-anchor="middle" class="cut">{t('The words are final — but which system', '字都定稿了——系统音轨里')}</text>
-            <text x={W / 2} y="610" text-anchor="middle" class="cut">{t('lines are Speaker 1, which Speaker 2?', '哪句是 Speaker 1、哪句是 Speaker 2？')}</text>
+            <text x={W / 2} y="766" text-anchor="middle" class="cut">{t('The words are final — but which system', '字都定稿了——系统音轨里')}</text>
+            <text x={W / 2} y="790" text-anchor="middle" class="cut">{t('lines are Speaker 1, which Speaker 2?', '哪句是 Speaker 1、哪句是 Speaker 2？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: echo.go, track_transcribe.go, finalize.go.', '出处：echo.go、track_transcribe.go、finalize.go。')}</text>
         {/if}

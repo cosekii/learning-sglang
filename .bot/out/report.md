@@ -13371,3 +13371,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **finding 计数**：仍修 **1（Voxt-140）**；关闭／新增 **0／0**。不宣布整章完成。
 - **提交**：`[d] Correct Voxt Step 7's mic denominator and window placement (Voxt-140)`，含组件、双语 deep、MDX、transcript、加严后的审计与本节；推 `origin/tutorials`。
 - **下一步（本线）**：仍按 owner rule 不等复审，下一单元 **Voxt-141**。
+
+## lane d · 2026-12-11 07:02 · Voxt-140 补数字例、窗口图与两态／冷读记录
+
+- **来源**：复审要求补一个可复现的 ±2 秒数字例（给出 mic `[start,end]`、画出 `[start−2,end+2]`、让一条系统行跨过扩展窗口边界、代入源码判断式），把 dense 英文（尤其手机 `mic span ±2 s`）改成白话，并跑两态视觉复核和声明范围的冷读、记录分数与洞；下一轮摘要要给截图路径和本地地址。
+- **数字例（舞台）**：系统音轨 `00:18–00:20 · we should ship`；麦克风音轨 `00:14–00:16 · sounds good` 和 `00:21–00:25 · we should ship Friday`。时间面板写明 mic `[21, 25]`、窗口 `[19, 27]`（两端各外移 2 秒），画出系统行 `18–20` 跨过 19 秒边界，并代入 `20 ≥ 21−2 = 19 ✓`、`18 ≤ 25+2 = 27 ✓ → counted`、`inside [21,25]: 18 < 21 → skipped`。词占比改为 `we should ship` 共享串覆盖麦克风行 4 个词里的 3 个：`3 ≥ 0.5 × 4 = 2 → echo`；`sounds good` 0/2 留下。
+- **白话措辞**：麦克风轨道标题右侧改为 `mic line 21–25 s · both ends out 2 s → 19–27 s`／「麦克风行 21–25 秒 · 两端各外移 2 秒 → 19–27 秒」；时间面板副行 `mic line [21, 25] s; window [19, 27] s`、`(both ends out 2 s) · bars: system line (amber), mic line (blue)`；手机同样写清两端各外移 2 秒。窗口括号与边界线改用 `var(--fg)`，红色只留给回声判定，避免一色两义。
+- **同步**：第 7 步 ARIA、双语 deep 的 `On the stage`／「图上是什么」、公式下的窗口句、`The numbers on the stage`／「代入图上的数」表、MDX 中英文、`transcript/voxt/meeting-live-and-final.md` 全部改成 `[21,25]`／`[19,27]`／`[18,20]` 与 3/4 这一组数；deep 的数值表新增窗口端点与判定行，不再只算 4/4。
+- **审计加严（`.bot/out/voxt140-audit.mjs`）**：p1 读取 `data-role="echo-window"`、`mic-span`、`system-span` 的 `getBBox()`，断言窗口左端 = mic 左端 − 2 秒、右端 = mic 右端 + 2 秒、mic 条 = 4 秒、系统条 = 2 秒，且系统条跨过窗口 19 秒边界；断言 `20 ≥ 21−2 = 19`、`18 ≤ 25+2 = 27`、`18 < 21` 出现在舞台上；p2 断言 `3 of 4`／`3 个在共享串`。正跑 `all clear`，负控 `NEGATIVE=1` **exit 1（96 条失败）**。
+- **两态视觉复核（qwen2.5vl:7b，`.bot/out/voxt140-vlm.json`）**：en-desktop 与 zh-390 的 p1→p2 各一轮。结果 **R6 en 1／zh 2、#4 两图都 no、#5 两图都报「红色一色两义」**；#5 与当前 DOM 不符（窗口括号已是 `var(--fg)`，红色只剩划线与 ECHO 标签，同一「回声」含义），按 VLM 误读记录、不改成人工结论。洞：图单看仍需要 caption 才能说出规则。
+- **声明范围冷读（`.bot/out/voxt140-coldread*.json`，只给第 7 步 caption＋舞台文字，不给 deep／后续步）**：`qwen3:4b` 把 mic span 误读成 `[19,27]`（把窗口当麦克风区间），是文本仍可能歧义的洞；`qwen3:30b` 正确复述「mic 21–25、window 19–27、system 18–20 被算进来」，并追问「18–20 没和麦克风词重叠为什么算」和「为什么只检查部分词」。已把「系统行在窗口内」和「共享串 we should ship」写在同一屏；4B 的误读保留在记录里。
+- **硬门（dev 4400）**：`npm run build` **122 页**；`BOOK=voxt ONLY=13` transcript **7 steps** 无 flag；EN 全章与 `STEP=7 LANG=zh` mobile 三宽 `no layout breaks`；deep-check **7 steps ok**；zh-check `all clear`；Step 7 readability **0 mechanical**；`git diff --check` 通过。桌面最小可见字号 **10.212 CSS px**（audit），手机 12.348 px。
+- **分数与洞**：readability 机械门 0 problem；R6 只有 VLM 代理 **1（en）／2（zh）**、#4 **1**、#5 **1（VLM 误读）**，真实人眼／儿童冷读未跑，故 **Voxt-140 保持开放，不宣布整章完成**，也不报 12/12。
+- **提交**：`[d] Show Voxt Step 7's ±2 s window with a numeric example (Voxt-140)`，含组件、双语 deep、MDX、transcript、加严审计、VLM／冷读脚本与结果、两态截图与本节；推 `origin/tutorials`。
+- **下一步（本线）**：本轮记录完成，按 direction 接 **Voxt-141**；Voxt-140 保持开放。
