@@ -42,8 +42,8 @@
     caption: 'In PR #2909’s eight-row test, later windows got faster. First windows got slower because they also wrote state.',
     captionZh: 'PR #2909 的 8 行测试里，后续窗口更快。首个窗口还要写入状态，所以更慢。',
   }, {
-    caption: 'Each exact shape needs its own graph. A missing key falls back to eager execution.',
-    captionZh: '每种精确形状需要自己的 graph。找不到匹配 key 就回退 eager。',
+    caption: 'Record launches once, then replay them when the graph key matches. A missing key runs eagerly.',
+    captionZh: '先录 launches，key 匹配时重放。找不到匹配 key 就 eager 运行。',
   }, {
     caption: 'PR #1101’s H200 c16 test compared eager and graph replay. Mean throughput rose about 10.4%.',
     captionZh: 'PR #1101 的 H200 c16 测试对照 eager 和 graph replay。平均吞吐提升约 10.4%。',
@@ -60,7 +60,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [11, 8, 13, 6, 5, 4, 7, 5];
+  const PHASE_COUNTS = [11, 8, 13, 6, 8, 4, 7, 5];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -92,7 +92,7 @@
   });
   const fmt = (value: number) => value.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [305, viewportWidth >= 430 ? 310 : 320, 1460, 320, 800, 650, 730, 310][step] : [570, 630, 640, 570, 640, 570, 560, 600][step]);
+  const H = $derived(phone ? [305, viewportWidth >= 430 ? 310 : 320, 1460, 320, 320, 650, 730, 310][step] : [570, 630, 640, 570, 640, 570, 560, 600][step]);
   const roadmap = $derived([
     { title: 'ready windows', body: 'decode them together', titleZh: '准备好的窗口', bodyZh: '放在一起解码' },
     { title: 'earlier decoder work', body: 'keep it for next time', titleZh: '之前算过的内容', bodyZh: '留给下个窗口' },
@@ -458,7 +458,7 @@
                 <text x="30" y={y + 51} class="small">{first ? t('10 frames + write state · stateless → slot', '10 帧 + 写入状态 · 无状态 → slot') : t('35 → 10 frames · stateless → slot', '35 → 10 帧 · 无状态 → slot')}</text>
               </g>
             {/each}
-            <text x="150" y="268" text-anchor="middle" class="small strong">{t('Both replay one graph · same scale', '两边都重放 graph · 同一比例')}</text>
+            <text x="150" y="268" text-anchor="middle" class="small strong">{t('Both replay Code2Wav graphs · same scale', '两边都重放 Code2Wav graph · 同比例')}</text>
             <text x="150" y="292" text-anchor="middle" class="small">{t('not whole-request latency', '不是整个请求延迟')}</text>
           {/if}
         {:else}
@@ -480,71 +480,110 @@
             <text x={x + 15} y="331" class="result" opacity={show(keptAt)} style="transition: opacity 300ms">{first ? '+' : '−'}{fmt(first ? VOC_STATE_FIRST_CHANGE_PERCENT : VOC_STATE_LATER_REDUCTION_PERCENT)}% {t('time', '耗时')}</text>
           {/each}
           <g opacity={show(5)} style="transition: opacity 300ms">
-            <text x="360" y="444" text-anchor="middle" class="small strong">{t('Both sides replay one CUDA graph; only the window path changes.', '两边都重放一次 CUDA graph；只有窗口路径不同。')}</text>
+            <text x="360" y="444" text-anchor="middle" class="small strong">{t("Both sides replay one Code2Wav graph (mechanism: Ch. 9 Step 5); only the window path changes.", '两边都重放一次 Code2Wav graph（机制见第 9 章第 5 步）；只有窗口路径不同。')}</text>
             <text x="360" y="478" text-anchor="middle" class="small">{t('One shared scale · these are window GPU times, not whole-request latency.', '同一比例 · 这些是窗口 GPU 耗时，不是整个请求的延迟。')}</text>
           </g>
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'PR #2909 · Qwen3-Omni BF16 · H200' : 'Public PR #2909 · Qwen3-Omni colocated BF16 on H200 · median of 20 graph replays.', phone ? 'PR #2909 · Qwen3-Omni BF16 · H200' : '公开 PR #2909 · Qwen3-Omni 同卡 BF16 · H200 · 20 次 graph 重放取中位数。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'PR #2909 · Qwen3-Omni BF16 · H200' : 'Public PR #2909 · Qwen3-Omni colocated BF16 on H200 · median of 20 timed runs.', phone ? 'PR #2909 · Qwen3-Omni BF16 · H200' : '公开 PR #2909 · Qwen3-Omni 同卡 BF16 · H200 · 20 次计时取中位数。')}</text>
       {:else if step === 4}
-        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Replay one shape · 3/3·1/2' : 'Replay an exact shape · 3 of 3 · 1/2', phone ? '重放精确形状 · 3/3·1/2' : '重放精确形状 · 3 / 3 · 1/2')}</text>
-        <text x={phone ? 18 : 30} y="55" class="label">{t('graph key = B + T + window kind', 'graph key = B + T + 窗口类型')}</text>
-        <text x={phone ? 18 : 30} y="79" class="label">{t('B = requests · T = frames', 'B = 请求数 · T = 帧数')}</text>
-        <text x={phone ? 18 : 30} y="103" class="label">{t(phone ? 'window = stateless · first = slot first' : 'kind: window = stateless · first = slot-backed first · next = slot-backed later', phone ? 'window = 无状态 · first = slot 首个' : '类型：window = 无状态 · first = slot 首个 · next = slot 后续')}</text>
-        {#if phone}
-          <text x="18" y="127" class="label">next = slot {t('later', '后续')}</text>
-        {/if}
-        {#if !phone}
-          <g opacity={show(1)} style="transition: opacity 300ms">
-            <rect x="30" y="125" width="660" height="91" rx="11" fill="var(--bg)" stroke="var(--gen)" />
-            <text x="48" y="151" class="small strong">{t('EXAMPLE CATALOGUE · ONE CAPTURED GRAPH', '示例目录 · 一张已 capture 的 graph')}</text>
-            <rect x="230" y="163" width="260" height="37" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="360" y="187" text-anchor="middle" class="code">B=3 · T=10 · kind=first</text>
-          </g>
-          {#each [{ id: 'A', b: 3 }, { id: 'B', b: 2 }] as call, i}
-            {@const y = 242 + i * 120}
-            {@const hit = call.b === 3}
-            {@const resolved = phase >= 2 + i}
-            <g>
-              <rect x="30" y={y} width="660" height="99" rx="10" fill="var(--bg)" stroke="var(--line)" />
-              <text x="48" y={y + 29} class="small strong">{t('incoming call', 'incoming 调用')} {call.id}</text>
-              <text x="48" y={y + 65} class="code">B={call.b} · T=10 · kind=first</text>
-              <text x="350" y={y + 29} class="small strong">{resolved ? (hit ? t('exact key found', '找到完全匹配的 key') : t('no matching key here', '此目录没有匹配 key')) : t('checking the key', '正在检查 key')}</text>
-              <text x="350" y={y + 61} class="small">{resolved ? (hit ? t('B, T and kind all match', 'B、T、kind 都相等') : t('B: 3 ≠ 2 · key miss', 'B：3 ≠ 2 · key 不匹配')) : t('B · T · kind unchecked', 'B · T · kind 未检查')}</text>
-              <rect x="550" y={y + 20} width="120" height="59" rx="8" fill={resolved ? (hit ? 'var(--gen-soft)' : 'var(--accent-soft)') : 'white'} stroke={resolved ? (hit ? 'var(--gen)' : 'var(--accent)') : 'var(--faint)'} />
-              <text x="610" y={y + 56} text-anchor="middle" class="small strong">{resolved ? (hit ? 'REPLAY' : 'EAGER') : 'WAIT'}</text>
-            </g>
-          {/each}
-          <g opacity={show(4)} style="transition: opacity 300ms">
-            <text x="360" y="513" text-anchor="middle" class="result">{t('same key', '相同 key')} → REPLAY · {t('missing key', '缺少 key')} → EAGER</text>
-            <text x="360" y="548" text-anchor="middle" class="small">{t('The graph records launches; the key decides whether replay fits.', 'graph 录下 launches；key 决定能否重放。')}</text>
-          </g>
+        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Record, replay, match · 3/3·1/2' : 'Record, replay, then match a key · 3 of 3 · 1/2', phone ? '重放与匹配 · 3/3·1/2' : '先录制和重放，再匹配 key · 3 / 3 · 1/2')}</text>
+        {#if phase < 3}
+          <text x={phone ? 18 : 30} y="55" class="label">{t('Ch. 9 Step 5: launch → record → replay', '第 9 章第 5 步：launch → record → replay')}</text>
+          <text x={phone ? 18 : 30} y="79" class="label">{t(phone ? 'blue eager · orange replay · grey CPU' : 'blue = eager kernel · orange = graph + replay · grey = CPU', phone ? '蓝 eager · 橙 replay · 灰 CPU' : '蓝 = eager kernel · 橙 = graph 和 replay · 灰 = CPU')}</text>
+          <text x={W / 2} y="120" text-anchor="middle" class="small strong" data-graph-mechanism-phase={phase}>{phase === 0 ? t('1 · LAUNCH ONE VOCODER KERNEL', '1 · 启动一个 vocoder kernel') : phase === 1 ? t('2 · RECORD THAT LAUNCH', '2 · 录下这次 launch') : t('3 · REPLAY THE RECORDING', '3 · 重放这份记录')}</text>
+          {#if !phone}
+            {#each [{ label: 'CPU', x: 30 }, { label: 'GRAPH', x: 265 }, { label: 'GPU', x: 500 }] as panel}
+              <rect x={panel.x} y="150" width="190" height="300" rx="11" fill="var(--bg)" stroke={panel.label === 'GRAPH' && phase >= 1 ? 'var(--gen)' : 'var(--line)'} />
+              <text x={panel.x + 15} y="180" class="small strong">{panel.label}</text>
+              {#if panel.label === 'CPU'}
+                <text x={panel.x + 15} y="235" class="small strong">{phase < 2 ? 'launch' : 'graph.replay()'}</text>
+                <text x={panel.x + 15} y="265" class="small">{phase < 2 ? 'vocoder kernel' : t('one CPU call', '一次 CPU 调用')}</text>
+                <text x={panel.x + 15} y="305" class="small">{phase === 1 ? t('capture is on', 'capture 已开启') : phase === 2 ? t('same recorded graph', '同一份已录 graph') : t('one CPU launch', '一次 CPU launch')}</text>
+              {:else if panel.label === 'GRAPH'}
+                {#if phase === 0}
+                  <text x={panel.x + 15} y="250" class="small">{t('no graph yet', '还没有 graph')}</text>
+                {:else}
+                  <rect x={panel.x + 15} y="210" width="160" height="92" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+                  <text x={panel.x + 27} y="242" class="small strong">1. vocoder kernel</text>
+                  <text x={panel.x + 27} y="274" class="small">{t('recorded launch', '已录 launch')}</text>
+                  <text x={panel.x + 15} y="340" class="small">{phase === 1 ? t('written, not executed', '只记录，不执行') : t('the same recording', '同一份记录')}</text>
+                {/if}
+              {:else}
+                {#if phase === 1}
+                  <text x={panel.x + 15} y="250" class="small strong">{t('nothing runs', '什么都不执行')}</text>
+                {:else}
+                  <rect x={panel.x + 15} y="210" width="160" height="72" rx="7" fill={phase === 2 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={phase === 2 ? 'var(--gen)' : 'var(--accent)'} />
+                  <text x={panel.x + 27} y="242" class="small strong">vocoder kernel</text>
+                  <text x={panel.x + 27} y="268" class="small">{t('runs', '运行')}</text>
+                {/if}
+              {/if}
+            {/each}
+            {#if phase === 0}
+              <line x1="125" y1="475" x2="590" y2="475" stroke="var(--accent)" stroke-width="2" marker-end="url(#voc-arrow)" />
+            {:else}
+              <text x="242" y="310" text-anchor="middle" class="result">→</text>
+              {#if phase === 2}<text x="477" y="310" text-anchor="middle" class="result">→</text>{/if}
+            {/if}
+            <text x="360" y="535" text-anchor="middle" class="result">{phase === 0 ? t('CPU → GPU: one eager kernel runs.', 'CPU → GPU：一个 eager kernel 运行。') : phase === 1 ? t('CPU → GRAPH: record only; nothing runs.', 'CPU → GRAPH：只记录；什么都不执行。') : t('CPU → GRAPH → GPU: replay runs the recorded kernel.', 'CPU → GRAPH → GPU：重放运行已录 kernel。')}</text>
+          {:else}
+            <rect x="18" y="132" width="264" height="140" rx="11" fill="var(--bg)" stroke="var(--line)" />
+            {#each [{ label: 'CPU', y: 160 }, { label: 'GRAPH', y: 200 }, { label: 'GPU', y: 240 }] as row}
+              {@const active = row.label === (phase === 1 ? 'GRAPH' : 'GPU')}
+              <rect x="26" y={row.y - 20} width="248" height="30" rx="5" fill={active ? (row.label === 'GRAPH' || phase === 2 ? 'var(--gen-soft)' : 'var(--accent-soft)') : 'white'} stroke={active ? (row.label === 'GRAPH' || phase === 2 ? 'var(--gen)' : 'var(--accent)') : 'var(--faint)'} />
+              <text x="32" y={row.y} class="small strong">{row.label}</text>
+              <text x="86" y={row.y} class="small">{row.label === 'CPU' ? (phase < 2 ? 'launch · vocoder kernel' : 'graph.replay()') : row.label === 'GRAPH' ? (phase === 0 ? t('no graph yet', '还没有 graph') : t('1. vocoder kernel · recorded', '1. vocoder kernel · 已记录')) : (phase === 1 ? t('nothing runs', '什么都不执行') : 'vocoder kernel · runs')}</text>
+            {/each}
+            <text x="150" y="292" text-anchor="middle" class="result">{phase === 0 ? t('CPU → GPU · one eager kernel', 'CPU → GPU · 一个 eager kernel') : phase === 1 ? t('CPU → GRAPH · nothing runs', 'CPU → GRAPH · 什么都不执行') : t('CPU → GRAPH → GPU · replay', 'CPU → GRAPH → GPU · 重放')}</text>
+          {/if}
         {:else}
-          <g opacity={show(1)} style="transition: opacity 300ms">
-            <rect x="18" y="148" width="264" height="122" rx="11" fill="var(--bg)" stroke="var(--gen)" />
-            <text x="32" y="174" class="small strong">{t('CATALOGUE · ONE GRAPH', '目录 · 一张 graph')}</text>
-            <rect x="32" y="192" width="236" height="56" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="226" text-anchor="middle" class="code">B=3 · T=10 · kind=first</text>
-          </g>
-          {#each [{ id: 'A', b: 3 }, { id: 'B', b: 2 }] as call, i}
-            {@const y = 294 + i * 157}
-            {@const hit = call.b === 3}
-            {@const resolved = phase >= 2 + i}
-            <g>
-              <rect x="18" y={y} width="264" height="139" rx="10" fill="var(--bg)" stroke="var(--line)" />
-              <text x="32" y={y + 25} class="small strong">{t('incoming', 'incoming')} {call.id} · {resolved ? (hit ? t('key found', '找到 key') : t('no key here', '此目录无 key')) : t('checking key', '检查 key')}</text>
-              <text x="32" y={y + 54} class="code">B={call.b} · T=10 · kind=first</text>
-              <text x="32" y={y + 82} class="small">{resolved ? (hit ? t('B, T and kind all match', 'B、T、kind 都相等') : t('B: 3 ≠ 2 · key miss', 'B：3 ≠ 2 · key 不匹配')) : t('B · T · kind unchecked', 'B · T · kind 未检查')}</text>
-              <rect x="32" y={y + 96} width="236" height="29" rx="6" fill={resolved ? (hit ? 'var(--gen-soft)' : 'var(--accent-soft)') : 'white'} stroke={resolved ? (hit ? 'var(--gen)' : 'var(--accent)') : 'var(--faint)'} />
-              <text x="150" y={y + 116} text-anchor="middle" class="small strong">{resolved ? (hit ? 'REPLAY' : 'EAGER') : 'WAIT'}</text>
+          <text x={phone ? 18 : 30} y="55" class="label">{t('graph key = B + T + window kind', 'graph key = B + T + 窗口类型')}</text>
+          <text x={phone ? 18 : 30} y="79" class="label">{t('B = requests · T = frames', 'B = 请求数 · T = 帧数')}</text>
+          <text x={phone ? 18 : 30} y="103" class="label">{t(phone ? 'window = stateless · first = slot first' : 'kind: window = stateless · first = slot-backed first · next = slot-backed later', phone ? 'window = 无状态 · first = slot 首个' : '类型：window = 无状态 · first = slot 首个 · next = slot 后续')}</text>
+          {#if phone}
+            <text x="18" y="127" class="label">next = slot {t('later', '后续')}</text>
+          {/if}
+          {#if !phone}
+            <g opacity={show(4)} style="transition: opacity 300ms">
+              <rect x="30" y="125" width="660" height="91" rx="11" fill="var(--bg)" stroke="var(--gen)" />
+              <text x="48" y="151" class="small strong">{t('EXAMPLE CATALOGUE · ONE CAPTURED GRAPH', '示例目录 · 一张已 capture 的 graph')}</text>
+              <rect x="230" y="163" width="260" height="37" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+              <text x="360" y="187" text-anchor="middle" class="code">B=3 · T=10 · kind=first</text>
             </g>
-          {/each}
-          <g opacity={show(4)} style="transition: opacity 300ms">
-            <text x="150" y="633" text-anchor="middle" class="result">{t('same key', '相同 key')} → REPLAY</text>
-            <text x="150" y="664" text-anchor="middle" class="result">{t('missing key', '缺少 key')} → EAGER</text>
-            <text x="150" y="701" text-anchor="middle" class="small">{t('The key decides whether replay fits.', 'key 决定能否重放。')}</text>
-          </g>
+            {#each [{ id: 'A', b: 3 }, { id: 'B', b: 2 }] as call, i}
+              {@const y = 242 + i * 120}
+              {@const hit = call.b === 3}
+              {@const resolved = phase >= 5 + i}
+              <g>
+                <rect x="30" y={y} width="660" height="99" rx="10" fill="var(--bg)" stroke="var(--line)" />
+                <text x="48" y={y + 29} class="small strong">{t('incoming call', 'incoming 调用')} {call.id}</text>
+                <text x="48" y={y + 65} class="code">B={call.b} · T=10 · kind=first</text>
+                <text x="350" y={y + 29} class="small strong">{resolved ? (hit ? t('exact key found', '找到完全匹配的 key') : t('no matching key here', '此目录没有匹配 key')) : t('checking the key', '正在检查 key')}</text>
+                <text x="350" y={y + 61} class="small">{resolved ? (hit ? t('B, T and kind all match', 'B、T、kind 都相等') : t('B: 3 ≠ 2 · key miss', 'B：3 ≠ 2 · key 不匹配')) : t('B · T · kind unchecked', 'B · T · kind 未检查')}</text>
+                <rect x="550" y={y + 20} width="120" height="59" rx="8" fill={resolved ? (hit ? 'var(--gen-soft)' : 'var(--accent-soft)') : 'white'} stroke={resolved ? (hit ? 'var(--gen)' : 'var(--accent)') : 'var(--faint)'} />
+                <text x="610" y={y + 56} text-anchor="middle" class="small strong">{resolved ? (hit ? 'REPLAY' : 'EAGER') : 'WAIT'}</text>
+              </g>
+            {/each}
+            <g opacity={show(7)} style="transition: opacity 300ms">
+              <text x="360" y="513" text-anchor="middle" class="result">{t('same key', '相同 key')} → REPLAY · {t('missing key', '缺少 key')} → EAGER</text>
+              <text x="360" y="548" text-anchor="middle" class="small">{t('Launch → record → replay; the key decides whether replay fits.', 'launch → record → replay；key 决定能否重放。')}</text>
+            </g>
+          {:else}
+            <g opacity={show(4)} style="transition: opacity 300ms">
+              <rect x="18" y="140" width="264" height="45" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+              <text x="32" y="157" class="small strong">{t('CATALOGUE · ONE GRAPH', '目录 · 一张 graph')}</text>
+              <text x="32" y="177" class="code">B=3 · T=10 · kind=first</text>
+            </g>
+            {#each [{ id: 'A', b: 3 }, { id: 'B', b: 2 }] as call, i}
+              {@const y = 210 + i * 35}
+              {@const hit = call.b === 3}
+              {@const resolved = phase >= 5 + i}
+              <rect x="18" y={y - 20} width="264" height="28" rx="6" fill={resolved ? (hit ? 'var(--gen-soft)' : 'var(--accent-soft)') : 'white'} stroke={resolved ? (hit ? 'var(--gen)' : 'var(--accent)') : 'var(--faint)'} />
+              <text x="32" y={y} class="small strong">{call.id} · [{call.b},10,first] · {resolved ? (hit ? t('same key → REPLAY', '同 key → REPLAY') : t('3≠2 → EAGER', '3≠2 → EAGER')) : 'WAIT'}</text>
+            {/each}
+            <text x="150" y="280" text-anchor="middle" class="small" opacity={show(7)} style="transition: opacity 300ms">{t('launch → record → replay · key chooses', 'launch → record → replay · key 决定')}</text>
+          {/if}
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Constructed one-key catalogue · other keys may exist' : 'Constructed one-key catalogue; other captured keys may exist. A missing key runs eagerly.', phone ? '构造的单 key 目录 · 其他 key 可能存在' : '构造的单 key 目录；其他已 capture key 可能存在，缺少匹配 key 时 eager 运行。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phase < 3 ? t(phone ? 'constructed one kernel · real graph = launch sequence' : 'Constructed one-kernel chain; a real graph records a launch sequence.', phone ? '构造单 kernel · 真实 graph 录一串 launches' : '构造的单 kernel 链；真实 graph 录下一串 launches。') : t(phone ? 'Constructed one-key catalogue · other keys may exist' : 'Constructed one-key catalogue; other captured keys may exist. A missing key runs eagerly.', phone ? '构造的单 key 目录 · 其他 key 可能存在' : '构造的单 key 目录；其他已 capture key 可能存在，缺少匹配 key 时 eager 运行。')}</text>
       {:else if step === 5}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Measure replay · 3/3·2/2' : 'Measure graph replay · 3 of 3 · 2/2', phone ? '测量 replay · 3/3·2/2' : '测量 graph replay · 3 / 3 · 2/2')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">c{VOC_GRAPH_CONCURRENCY} = {VOC_GRAPH_CONCURRENCY} {t('requests running concurrently', '个请求同时运行')}</text>

@@ -478,7 +478,7 @@
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Ordering only · MOSS default off' : 'Constructed ordering; no speedup claimed. MOSS-TTS-Local defaults async decode off.', phone ? '只看顺序 · MOSS 默认关闭' : '构造顺序，不声称加速。MOSS-TTS-Local 默认关闭异步 decode。')}</text>
       {:else if step === 4}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'audio graph · 4/4 · 1/2' : 'Qwen3-Omni audio graph · 4 of 4 · 1/2', phone ? 'audio graph · 4/4 · 1/2' : 'Qwen3-Omni audio graph · 4 / 4 · 1/2')}</text>
-        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'CUDA graph = record once, then replay' : 'Learning SGLang Ch. 11 Step 1: a CUDA graph records launches, then replays them', phone ? 'CUDA graph = 录一次，再重放' : 'Learning SGLang 第 11 章第 1 步：CUDA graph 录下 launches，再重放')}</text>
+        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'CUDA graph = record once, then replay' : 'Learning SGLang Ch. 11 Steps 6–7: a CUDA graph records launches, then replays them', phone ? 'CUDA graph = 录一次，再重放' : 'Learning SGLang 第 11 章第 6–7 步：CUDA graph 录下 launches，再重放')}</text>
         <text x={phone ? 18 : 30} y="79" class="label">{t(phone ? 'blue kernels · orange graph · grey CPU' : 'blue = GPU kernels · orange = graph · grey = CPU dispatch', phone ? '蓝 kernels · 橙 graph · 灰 CPU' : '蓝 = GPU kernels · 橙 = graph · 灰 = CPU dispatch')}</text>
         {#if !phone}
           {#each [false, true] as graphed}

@@ -148,7 +148,7 @@ $$I_{\mathrm{overlap}}=I_{\mathrm{launch},N}\cap I_{\mathrm{resolve},N-1}$$
 
 ### 图上是什么
 
-- Learning SGLang 第 11 章第 1 步讲过 `CUDA graph`：先录下一串 kernel，再重放。本步把这个办法用到 Qwen3-Omni 的 audio encoder。
+- Learning SGLang 第 11 章第 6–7 步讲过 `CUDA graph`：先录下一串 kernel，再重放。本步把这个办法用到 Qwen3-Omni 的 audio encoder。
 - 两幅图都有相同的 attention 和 MLP kernels。`Eager` 的灰色 dispatch 箭头每到一个 kernel，那个框就变蓝。随后 graph 图在 `capture: record the stack` 相位形成橙色边界。下一相才把提交标签改成 `replay once → whole stack`，为匹配调用提交一次 graph replay。
 - 蓝框是 GPU kernels，橙色是 graph 边界和重放路径，灰箭头是 CPU dispatch。graph 里的 kernels 和模型数学不变。
 - `一张 graph` 不等于一个 kernel，也不覆盖整个请求。输入拷贝和 metadata 更新仍在层序列 replay 前后进行。
@@ -172,7 +172,7 @@ $$D_{\mathrm{eager}}=k,\qquad D_{\mathrm{graph}}=1$$
 
 graph 的输入大小在 capture 时固定。下一步看 300 个真实 token 怎样选择并补进六个已录大小之一。
 
-来源：Learning SGLang 第 11 章第 1 步；`sglang_omni/models/qwen3_omni/components/`：
+来源：Learning SGLang 第 11 章第 6–7 步；`sglang_omni/models/qwen3_omni/components/`：
 
 - `audio_layer_graph.py:163-221`
 - `audio_encoder.py:170-197,200-268`

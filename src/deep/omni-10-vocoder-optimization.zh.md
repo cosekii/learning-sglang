@@ -133,9 +133,9 @@ pending D2H 复制另有自己的完成查询。`slot.query()` 为 false 时，`
 
 ### 图上是什么
 
-- 每次计时使用 Qwen3-Omni 同卡 BF16、一张 H200 和一次 CUDA graph replay。每次调用解码 8 个请求行。
+- 每次计时使用 Qwen3-Omni 同卡 BF16、一张 H200 和一次 Code2Wav CUDA graph replay。第 9 章第 5 步用不同的 audio encoder 层序列介绍过这种记录和重放机制。每次调用解码 8 个请求行。
 - 四种配置各计时 20 次：无状态首窗口、slot 首窗口、无状态后续窗口和 slot 后续窗口。把每种配置的 20 次计时按耗时排序，图上数值为 `中位数 =（排序后第 10 次 + 第 11 次）÷ 2`。GPU 耗时越短越好。
-- 两边都使用 graph replay，所以这里只比较无状态窗口和 slot 窗口，不比较 graph 与 eager。
+- 两边都使用这种 Code2Wav graph replay，所以这里只比较无状态窗口和 slot 窗口，不比较 graph 与 eager。
 - 首个窗口在两条路径上都输入 10 帧。slot 路径还要写 K/V、卷积历史和重叠样本，因此耗时从 3,656.3 升到 3,992.0 µs。
 - 后续窗口的输入从 35 帧降到 10 帧，耗时从 10,777.5 降到 4,255.3 µs。四根横条使用同一个微秒比例。手机在同一张卡里依次播放首个和后续窗口，末相用两张紧凑卡保留两组输入变化、四个数值和两个百分比。
 - 蓝色表示无状态，橙色表示使用 slot。百分比描述窗口 GPU 耗时，不是整个请求的延迟或通用加速比。
@@ -167,17 +167,17 @@ PR #2909 还报告 64 个并发请求时，端到端每秒完成请求数提升 
 
 来源：[公开 PR #2909 的机制与结果](https://github.com/sgl-project/sglang-omni/pull/2909)；`components/code2wav_scheduler.py:999-1011`。
 
-## 第 5 步 · 只重放完全匹配的 graph key
+## 第 5 步 · 先录制和重放，再匹配 graph key
 
-**一句话。** Qwen3-Omni 的 Code2Wav graph key 包含行数、帧数和窗口类型，只有完全匹配才重放已 capture 的 graph。
+**一句话。** 先录一次 launches，`(B,T,kind)` 完全匹配时重放记录；目录没有匹配 key 时走 eager。
 
 ### 图上是什么
 
-- Learning SGLang 第 11 章第 1 步讲过 `CUDA graph`：先录 kernel launches，再重放。本步看 Code2Wav 怎样选择录好的 graph。
+- Learning SGLang 第 11 章第 6–7 步讲过 `CUDA graph`：先录 kernel launches，再重放。本步先分清三条路径：`CPU → GPU` 直接运行一个 eager vocoder kernel；`CPU → GRAPH` 只记录这次 launch，什么都不执行；最后 `CPU → GRAPH → GPU`，由 `graph.replay()` 运行已录 kernel。
 - `B` 是请求行数，`T` 是帧数，`kind` 是窗口路径。`window` 是无状态，`first` 是 slot 首个窗口，`next` 是 slot 后续窗口。
-- 示例目录只有一个 key `(3,10,first)`。两张 incoming 卡都从 `WAIT` 和「B · T · kind 未检查」开始。调用 A 随后变成「B、T、kind 都相等」和 `REPLAY`。调用 B 变成「B：3 ≠ 2 · key 不匹配」和 `EAGER`。
-- 单 key 目录是为说明匹配而构造的。真实 runner 有许多 key。不同的 incoming key 可能有自己的 graph；只有没有已发布 graph 匹配时才走 eager。
-- 橙色表示已 capture graph 和 replay，蓝色表示 eager。graph 改变 kernel 提交方式，不改变模型的数学计算。
+- 这条链之后，示例目录只有一个 key `(3,10,first)`。两张 incoming 卡都从 `WAIT` 和「B · T · kind 未检查」开始。调用 A 随后变成「B、T、kind 都相等」和 `REPLAY`。调用 B 变成「B：3 ≠ 2 · key 不匹配」和 `EAGER`。
+- 单 kernel 链和单 key 目录是为说明记录和匹配而构造的。真实 graph 录下窗口的一串 launches，真实 runner 有许多 key。不同的 incoming key 可能有自己的 graph；只有没有已发布 graph 匹配时才走 eager。
+- 橙色表示已 capture graph 和重放执行，蓝色表示 eager 执行。graph 改变 kernel 提交方式，不改变模型的数学计算。
 
 ### 公式与符号
 
@@ -194,7 +194,7 @@ $$K=(B,T,k)$$
 
 $$K_A=(3,10,\mathrm{first}),\qquad K_B=(2,10,\mathrm{first})$$
 
-$K_A$ 等于目录里的 key，$K_B$ 的第一个字段不同。replay 把 codes 和 slot indices 拷进静态 buffer，再复用静态输出。capture 发布前会检查 graph 输出和 eager 输出完全相等。
+开场构造链是 `1 次 launch → 1 条记录 → 1 次 replay`。随后 $K_A$ 等于目录里的 key，$K_B$ 的第一个字段不同。replay 把 codes 和 slot indices 拷进静态 buffer，再复用静态输出。capture 发布前会检查 graph 输出和 eager 输出完全相等。
 
 缺少或不合格的 key 使用 eager。运行时 replay 失败是另一种情况：它会禁用 graphs 并抛出错误，不会悄悄把这次调用改成 eager。
 
@@ -202,7 +202,7 @@ $K_A$ 等于目录里的 key，$K_B$ 的第一个字段不同。replay 把 codes
 
 精确 key 让 replay 可行，却没有说明收益。下一步用一次历史 H200 对照，测量开关 Code2Wav graph 的端到端吞吐量。
 
-来源：`components/code2wav_cuda_graph.py:85-117,264-282,673-723,804-888`；`components/code2wav_scheduler.py:112-143,1307-1345`。
+来源：Learning SGLang 第 11 章第 6–7 步；`components/code2wav_cuda_graph.py:85-117,264-282,673-723,804-888`；`components/code2wav_scheduler.py:112-143,1307-1345`。
 
 ## 第 6 步 · 测量 c16 的 graph replay
 

@@ -133,9 +133,9 @@ Sources: `components/codec_state_pool.py:13-24,63-130`; <code>components/<wbr>co
 
 ### On the stage
 
-- Every timing uses Qwen3-Omni colocated BF16 on one H200 and one CUDA graph replay. Each call decodes eight request rows.
+- Every timing uses Qwen3-Omni colocated BF16 on one H200 and one Code2Wav CUDA graph replay. Chapter 9 Step 5 introduced this record/replay mechanism using the audio encoder's different layer stack. Each call decodes eight request rows.
 - Each of the four configurations has 20 timed runs: stateless first, slot-backed first, stateless later and slot-backed later. Sort the 20 timings for each configuration. Its displayed value is `median = (sorted run 10 + sorted run 11) ÷ 2`. Lower GPU time is better.
-- Both sides use graph replay, so this comparison isolates stateless windows against slot-backed windows. It does not measure graphs against eager execution.
+- Both sides use that Code2Wav graph replay, so this comparison isolates stateless windows against slot-backed windows. It does not measure graphs against eager execution.
 - The first window has 10 input frames on both paths. The slot-backed path also writes K/V, convolution histories and overlaps, so its time rises from 3,656.3 to 3,992.0 µs.
 - The later window falls from 35 input frames to 10. Its time falls from 10,777.5 to 4,255.3 µs. All four bars use the same microsecond scale. Phones play the first and later windows in one card, then keep two compact records with both input changes, all four values and both percentages.
 - Blue means stateless and orange means slot-backed. The percentages describe these window GPU timings, not whole-request latency or a universal speedup.
@@ -167,17 +167,17 @@ Retained state changes how many frames a window reads. The next mechanism record
 
 Sources: [public PR #2909, mechanism and results](https://github.com/sgl-project/sglang-omni/pull/2909); `components/code2wav_scheduler.py:999-1011`.
 
-## Step 5 · Replay only an exact graph key
+## Step 5 · Record, replay, then match an exact graph key
 
-**One sentence.** Qwen3-Omni's Code2Wav graph key contains row count, frame count and window kind, so only an exact match replays a captured graph.
+**One sentence.** Record launches once, replay the recording for an exact `(B,T,kind)` match, and run eagerly when the catalogue has no matching key.
 
 ### On the stage
 
-- Learning SGLang Ch. 11 Step 1 introduced `CUDA graph`: record kernel launches, then replay them. This step shows how Code2Wav chooses a recorded graph.
+- Learning SGLang Ch. 11 Steps 6–7 showed `CUDA graph`: record kernel launches, then replay them. Before any key appears, the paths are `CPU → GPU` for one eager vocoder kernel, `CPU → GRAPH` to record that launch without executing it, then `CPU → GRAPH → GPU` for `graph.replay()` to run the recorded kernel.
 - `B` is the number of request rows, `T` is the frame count, and `kind` is the window path. `window` means stateless, `first` means a slot-backed first window, and `next` means a slot-backed later window.
-- The example catalogue contains one key, `(3,10,first)`. Both incoming cards start at `WAIT` with `B · T · kind unchecked`. Call A then changes to `B, T and kind all match` and `REPLAY`. Call B changes to `B: 3 ≠ 2 · key miss` and `EAGER`.
-- The one-key catalogue is constructed to make matching visible. The real runner holds many keys. A different incoming key can use another captured graph; it runs eagerly only if no published graph has that key.
-- Orange marks the captured graph and replay, while blue marks eager execution. The graph changes kernel submission, not the model's mathematical function.
+- After that chain, the example catalogue contains one key, `(3,10,first)`. Both incoming cards start at `WAIT` with `B · T · kind unchecked`. Call A then changes to `B, T and kind all match` and `REPLAY`. Call B changes to `B: 3 ≠ 2 · key miss` and `EAGER`.
+- The one-kernel chain and one-key catalogue are constructed to make recording and matching visible. A real graph records the window's launch sequence, and the real runner holds many keys. A different incoming key can use another captured graph; it runs eagerly only if no published graph has that key.
+- Orange marks the captured graph and replayed execution, while blue marks eager execution. The graph changes kernel submission, not the model's mathematical function.
 
 ### Formula and symbols
 
@@ -194,7 +194,7 @@ $$K=(B,T,k)$$
 
 $$K_A=(3,10,\mathrm{first}),\qquad K_B=(2,10,\mathrm{first})$$
 
-$K_A$ equals the catalogue key, but $K_B$ differs in its first field. Replay copies codes and slot indices into static buffers and reuses static output. Capture checks exact equality against eager output before publishing a graph.
+The opening constructed chain is `1 launch → 1 recorded entry → 1 replay`. Then $K_A$ equals the catalogue key, but $K_B$ differs in its first field. Replay copies codes and slot indices into static buffers and reuses static output. Capture checks exact equality against eager output before publishing a graph.
 
 A missing or ineligible key uses eager execution. A runtime replay failure is different: it disables the graphs and re-raises the error instead of silently replaying that call eagerly.
 
@@ -202,7 +202,7 @@ A missing or ineligible key uses eager execution. A runtime replay failure is di
 
 Exact keys make replay possible, but do not measure its value. The next step uses one historical H200 comparison to measure end-to-end throughput with and without Code2Wav graphs.
 
-Sources: `components/code2wav_cuda_graph.py:85-117,264-282,673-723,804-888`; `components/code2wav_scheduler.py:112-143,1307-1345`.
+Sources: Learning SGLang Ch. 11 Steps 6–7; `components/code2wav_cuda_graph.py:85-117,264-282,673-723,804-888`; `components/code2wav_scheduler.py:112-143,1307-1345`.
 
 ## Step 6 · Measure graph replay at c16
 

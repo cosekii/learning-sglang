@@ -1,3 +1,19 @@
+## 2026-12-11 10:52 PST · lane k1 · Omni-118 Chapter 10 Steps 4–5：先演录制与重放，再匹配 graph key
+
+- **范围与选单**：开始 HEAD＝`a0e13217`，工作树干净。Omni-114～117 已推，保持原样；Omni 没有开放 P0。本轮只修 **Omni-118** 的 Chapter 9 Step 5 回指、Chapter 10 Steps 4–5、双语 deep／MDX、生成 transcript 和本报告，不改其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-118 修复材料**，finding 不自行关闭。
+- **因果顺序**：Chapter 10 Step 5 先用三相演 `CPU → GPU` 的 eager launch、`CPU → GRAPH` 的只记录不执行、`CPU → GRAPH → GPU` 的重放，再进入 `B + T + window kind` 匹配。末相保留 A `(3,10,first) → REPLAY`、B `(2,10,first) → EAGER` 和完整的 `launch → record → replay` 链。Step 4 明确测量的是 **Code2Wav 自己的 graph**；Chapter 9 Step 5 只是在不同 audio encoder 层序列上演过同一机制。两章的回指均改为 Learning SGLang **Ch. 11 Steps 6–7**。
+- **手机与颜色**：手机 viewBox 高从 **800** 降为 **320**，不缩字。三相用同一张三行卡保留 CPU、GRAPH、GPU 及其路径；key 相用紧凑 A／B 卡保留输入和结果。中文 390 px direct／previous 的 16 个相位均为 **0 出界、0 重叠**，controls 底边 **813.21875 px**。蓝色只表示 eager，橙色表示 graph 和重放执行；桌面与手机一致。
+- **独立复审与整改**：`pstack-explorer` 因配置模型不存在未运行，general fallback 完成源码走读。general reviewer 首轮 **NO-GO：10/12、非视觉 17/20**，指出 Step 4 把 Code2Wav graph 错认成 Chapter 9 的 audio encoder graph、capture 相仍画 GRAPH→GPU、蓝色同时表示 replay 与 eager。逐项修正后，同一 reviewer 终审 **GO：易读 12/12、十项非视觉原项 20/20，must-fix 0**。R1：「CPU 把 GPU 工作录进 graph，replay 再运行这份工作；缺少 key 就直接运行。」以上是作者侧材料，不是协调 verdict 或实际儿童冷读。scoped M/S/F/X＝**1/0/0/0**。
+- **最终硬门**：`npm run build` **122 页**通过；Chapter 9／10 transcript 各连续两次生成均零 flags，SHA-256 分别为 `b517f62c8decb5d97d03afe2c0a8842dce5c448b93987893be83348a26fbb574`、`4526ffb4e38e38b66833776cf7b9309b1ff35954fc048b50ae9c7fcdf3505ebb`；Steps 4／5 readability **0 机械问题**；deep-check **ok（8 steps）**；zh-check **all clear**；英文整章和中文 Steps 4／5 的 360／390／430 px mobile 均 **no layout breaks**；Chapter 9 Step 5 的对应检查也通过；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原。
+- **逐相与 drawer 证据**：英中桌面 direct／previous、中文 390 px direct／previous 共 **6 entries／48 stage states** 覆盖全部八相，确认 key 不早于 launch→record→replay、A 先 REPLAY、B 后 EAGER、ARIA 与 caption 一致。中文手机补跑 **2 entries／16 states** 零失败。reviewer 在桌面和 390 px 复核 eager 蓝线、capture 无执行箭头、replay 橙色及末相 A 橙 B 蓝。drawer 首轮英中四宽 **10 entries** 的 deep body、document、KaTeX／表格横溢均为 **0**，焦点均返回；最终文案另跑英中 390 px **2 entries**，仍为 **0** 且焦点返回。
+- **图像与环境边界**：代表图 `.bot/out/omni118-after/s5-en-p2.png`、`.bot/out/omni118-after-phone/s5-zh-final.png` 及启动、记录、末相图已生成；当前模型与 reviewer 均不能读取 PNG，未目检，视觉 #4／#5 和真实儿童冷读继续 **unrun**，不写 24/24 或视觉 GO。未运行真实 SGLang-Omni、公开 Python 测试、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4926** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4926`，打开 `http://localhost:4926/learning-sglang/omni/ch/10-vocoder-optimization/?step=5`。下一单元先重读 direction，自然候选 **Omni-119**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni Chapter 10 Steps 4–5 的 Omni-118：先演 launch→record→replay，再匹配 key；Step 4 明确使用 Code2Wav 自己的 graph，两章回指改到 Ch. 11 Steps 6–7。
+general reviewer 修后 GO：12/12、非视觉 20/20、must-fix 0；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+中文手机 16 相零出界零重叠，controls 底边 813.219 px。代表图未目检；Omni-118 不自行关闭。
+
+---
+
 ## 2026-12-11 06:15 PST · lane k1 · Omni-117 Chapter 10 Step 4：展开测量口径并保住手机因果链
 
 - **范围与选单**：开始 HEAD＝`cb98b16b`，工作树干净。Omni-114～116 已推，保持原样；Omni 没有开放 P0。本轮只修 **Omni-117** 的 Chapter 10 Step 4、双语 deep／MDX、生成 transcript 和本报告，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-117 修复材料**，finding 不自行关闭。
