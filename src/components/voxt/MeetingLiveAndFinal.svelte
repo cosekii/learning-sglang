@@ -269,7 +269,7 @@
             <text x="210" y="408" text-anchor="middle" class="detail">{t(`line under ${VOXT_LIVE_LONG_PHRASE_S} s: ${quietMs} s quiet → commit`, `不到 ${VOXT_LIVE_LONG_PHRASE_S} 秒：安静 ${quietMs} 秒 → 定稿`)}</text>
             <text x="510" y="408" text-anchor="middle" class="detail">{t(`line ${VOXT_LIVE_LONG_PHRASE_S} s or more: ${shortPauseS} s quiet → commit`, `${VOXT_LIVE_LONG_PHRASE_S} 秒以上：安静 ${shortPauseS} 秒 → 定稿`)}</text>
           {/if}
-          <text x={W / 2} y={H - 24} text-anchor="middle" class="footnote">{t(`A live stream also restarts after ${VOXT_LIVE_STREAM_MAX_MINUTES} min, or ${VOXT_LIVE_STALE_PARTIAL_S} s without updates.`, `一条直播流还会在 ${VOXT_LIVE_STREAM_MAX_MINUTES} 分钟或 ${VOXT_LIVE_STALE_PARTIAL_S} 秒没有更新后重启。`)}</text>
+          <text x={W / 2} y={H - 24} text-anchor="middle" class="footnote">{t(`A live stream rotates at ${VOXT_LIVE_STREAM_MAX_MINUTES} min, or ${VOXT_LIVE_STALE_PARTIAL_S} s of speech with no partial.`, `一条直播流在 ${VOXT_LIVE_STREAM_MAX_MINUTES} 分钟，或说话中 ${VOXT_LIVE_STALE_PARTIAL_S} 秒没有临时结果时轮换。`)}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/meeting/live.go, committer.go.', '出处：internal/meeting/live.go、committer.go。')}</text>
         {:else}
           {#each [0, 1, 2, 3, 4] as i}
@@ -307,7 +307,7 @@
             <text x="210" y="256" text-anchor="middle" class="detail">{t(`line ${VOXT_LIVE_LONG_PHRASE_S} s or more`, `${VOXT_LIVE_LONG_PHRASE_S} 秒以上`)}</text>
             <text x="210" y="272" text-anchor="middle" class="detail">{t(`${shortPauseS} s quiet`, `安静 ${shortPauseS} 秒`)}</text>
           {/if}
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(`A stream also restarts at ${VOXT_LIVE_STREAM_MAX_MINUTES} min or ${VOXT_LIVE_STALE_PARTIAL_S} s quiet.`, `一条直播流还会在 ${VOXT_LIVE_STREAM_MAX_MINUTES} 分钟或安静 ${VOXT_LIVE_STALE_PARTIAL_S} 秒后重启。`)}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(`Rotates at ${VOXT_LIVE_STREAM_MAX_MINUTES} min, or ${VOXT_LIVE_STALE_PARTIAL_S} s of speech with no partial.`, `流在 ${VOXT_LIVE_STREAM_MAX_MINUTES} 分钟，或说话中 ${VOXT_LIVE_STALE_PARTIAL_S} 秒无临时结果时轮换。`)}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: live.go, committer.go.', '出处：live.go、committer.go。')}</text>
         {/if}
       {:else if step === 2}

@@ -14,7 +14,7 @@
 
 The live pass cannot wait: its words should land while the sentence is still being said, so it uses a streaming model that answers on partial sound (Ch. 4 Step 5). That speed is exactly why a second read helps: after the meeting, the whole WAV is on disk (Ch. 12 Step 3), and a file-mode read can hear each sentence with its full context. Every PCM chunk already went to both the archive and the recognizer during recording (`track.go:62-74`), so the two passes read the same sound. While a meeting records, each track runs its live recognition (`track_transcribe.go:52-72`, `101-113`); when it ends, `FinalizePass` re-reads the archived WAVs and replaces the live segments (`finalize.go:28-46`).
 
-The two speeds cost different work. Streaming recognition stays active while you talk; when a stream ages or stalls, a new one takes over (`live.go:12-13`, `194-206`). Live commits without later sound: the model has only the audio so far, so once a line is saved it is not rewritten. The automatic final pass runs when the meeting ends, and a failed meeting can be reprocessed, which calls it again (`manager_finalize.go:15-53`). It reads the saved WAV, keeps only the speech the VAD found, and hears each sentence with its full context (`chunks.go:91-115`). Each ASR request also carries a fixed latency floor, so regions separated by at most 850 ms join into one span; the pass sends fewer, longer requests up to the 60 s cap (`chunks.go:26-37`, `91-162`). The live lines are the draft you watch; the final lines are the transcript that stays. Neither is an original: both read the same recording.
+The two speeds cost different work. Streaming recognition stays active while you talk; when a stream ages or stalls, it is finished and a new one opens where it stopped, so no audio is lost (`live.go:12-13`, `153-172`, `194-206`). Live commits without later sound: the model has only the audio so far, so once a line is saved it is not rewritten. The automatic final pass runs when the meeting ends, and a failed meeting can be reprocessed, which calls it again (`manager_finalize.go:15-53`). It reads the saved WAV, keeps only the speech the VAD found, and hears each sentence with its full context (`chunks.go:91-115`). Each ASR request also carries a fixed latency floor, so regions separated by at most 850 ms join into one span; the pass sends fewer, longer requests up to the 60 s cap (`chunks.go:26-37`, `91-162`). The live lines are the draft you watch; the final lines are the transcript that stays. Neither is an original: both read the same recording.
 
 ### Next
 
@@ -30,13 +30,13 @@ Step 2 zooms into the live pass: how one line rewrites itself and then commits.
 - The dashed blue box is the **WORKING LINE**: empty at first ("listening"), then the partial grows — "the next" → "the next release" → "the next release is Friday".
 - The working line has now run from 00:21 to 00:25, 4 s, so the **quiet 0.3 s** tag appears: at 4 s or more the pause it needs drops from 0.75 s to 0.3 s. The line moves into the solid **STORED** box as `00:21–00:25 · the next release is Friday`, and the working line starts empty again.
 - A time bar under the store draws the three commit rules: a line under 4 s commits at 0.75 s of quiet, a line at 4 s or more commits at 0.3 s, and 8 s is a hard cut.
-- A footnote: a live stream also restarts after 10 min, or 30 s without updates.
+- A footnote: a live stream rotates at 10 min, or 30 s of speech with no partial.
 
 ### Formula
 
 $$ \text{commit when}\ \text{silence} \ge 0.75\ \text{s} \quad (\ge 0.3\ \text{s once the phrase reaches}\ 4\ \text{s}), \qquad \text{segment} \le 8\ \text{s} $$
 
-The time bar shows all three rules: a line under 4 s needs 0.75 s of quiet, a line at 4 s or more needs only 0.3 s, and at 8 s the line is cut. The 10 min / 30 s restart stays a footnote.
+The time bar shows all three rules: a line under 4 s needs 0.75 s of quiet, a line at 4 s or more needs only 0.3 s, and at 8 s the line is cut. The 10 min / 30 s rotation stays a footnote.
 
 | Symbol | What it is | Size |
 |---|---|---|
@@ -60,7 +60,7 @@ Sources: <code>committer.go:11</code>, <code>committer.go:13-14</code>, <code>co
 
 ### Committer turns partials into sentences
 
-The streaming model sends a cumulative hypothesis that keeps rewriting itself; the `Committer` keeps the uncommitted tail as the working line (`committer.go:28-38`, `91-107`). `Tick` commits the tail at a 750 ms pause, at a 300 ms pause once the phrase reaches 4 s, or when the phrase hits 8 s — mid-sentence commits drop the model's full stop (`committer.go:40-66`, `10-15`). Each committed segment carries its start and end on the meeting timeline and is stored right away (`track_transcribe.go:141-149`, `221-267`). A stream rotates at 10 minutes of age or after 30 s without partials, reopening with the language the last Final heard (`live.go:12-13`, `105`, `150-169`, `194-206`); rotation is a reliability detail this step only footnotes. The live text on screen is the overlay the working line feeds (`track_transcribe.go:106-108`, `209-220`). A committed line is fixed: the store appends it and the streaming model moves on (`track_transcribe.go:221-267`), so the final pass re-reads the archived WAV instead of editing the live text.
+The streaming model sends a cumulative hypothesis that keeps rewriting itself; the `Committer` keeps the uncommitted tail as the working line (`committer.go:28-38`, `91-107`). `Tick` commits the tail at a 750 ms pause, at a 300 ms pause once the phrase reaches 4 s, or when the phrase hits 8 s — mid-sentence commits drop the model's full stop (`committer.go:40-66`, `10-15`). Each committed segment carries its start and end on the meeting timeline and is stored right away (`track_transcribe.go:141-149`, `221-267`). A stream rotates when it reaches 10 minutes of age, or while someone is speaking when 30 s pass with no partial (`live.go:12-13`, `105`, `195-206`). Rotation finishes the old stream — its Final text is committed unless the model looped — then opens a new one where it stopped, with the language the last Final heard; Push waits during the swap, so no audio is lost, and a failed open is retried at the next Push (`live.go:36-37`, `63`, `75`, `153-172`). The step only footnotes this reliability detail. The live text on screen is the overlay the working line feeds (`track_transcribe.go:106-108`, `209-220`). A committed line is fixed: the store appends it and the streaming model moves on (`track_transcribe.go:221-267`), so the final pass re-reads the archived WAV instead of editing the live text.
 
 ### Next
 

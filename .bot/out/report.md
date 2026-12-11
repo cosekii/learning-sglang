@@ -13385,3 +13385,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **分数与洞**：readability 机械门 0 problem；R6 只有 VLM 代理 **1（en）／2（zh）**、#4 **1**、#5 **1（VLM 误读）**，真实人眼／儿童冷读未跑，故 **Voxt-140 保持开放，不宣布整章完成**，也不报 12/12。
 - **提交**：`[d] Show Voxt Step 7's ±2 s window with a numeric example (Voxt-140)`，含组件、双语 deep、MDX、transcript、加严审计、VLM／冷读脚本与结果、两态截图与本节；推 `origin/tutorials`。
 - **下一步（本线）**：本轮记录完成，按 direction 接 **Voxt-141**；Voxt-140 保持开放。
+
+## lane d · 2026-12-11 07:20 · Voxt-141：直播流轮换改成「结束旧流、原地重开、失败下次 Push 重试」
+
+- **选单元**：起始 HEAD＝`99ec8bf3`，工作树干净；按 direction 21:04 的 Voxt-135→141 序列取 **Voxt-141**（Inside Voxt 第 13 章 `meeting-live-and-final` 的直播流轮换，P1）；135～140 已推，不重复返工。Voxt-116～125 仍暂缓、全部开放。
+- **finding（Voxt-141，P1，`review.md:2509`）**：流龄上限 10 min、partial 陈旧阈值 30 s，`reopen` 失败后下一次 Push 会重试；旧「1 h／15 s」及轮转机制需一起改正。教程引用 `MeetingLiveAndFinal.svelte:366-368,384-414`，公开 `internal/meeting/live.go:11-15,153-171`。
+- **源码核对（`git show a6e2fc6d:Voxt/internal/meeting/live.go`，即本章声明的源码版本）**：`maxStreamLiveAge=10m`、`stalePartialLive=30s`（`:12-13`）；`stalePartial` 只在 `speaking` 为真时触发，且区分「有过 partial 就按 lastPartial 算 30 秒」「从未有 partial 就按 streamOpen 算 30 秒」（`:195-206`）；`rotate` 先 `finishStream` 旧流、清空未定稿文字，再 `open` 新流，注释写明「Push is blocked meanwhile: no audio is lost; a failed Open is retried at the next Push」（`:153-172`）；`reopen` 标志与 Push 里的重试在 `:36-37`、`:63`、`:75`。已确认全章不再出现「1 h／15 s」，这两个旧数是 finding 的过时前提。
+- **修复（舞台）**：第 2 步脚注由「restarts … 30 s without updates／安静 30 秒后重启」改为「rotates at 10 min, or 30 s of speech with no partial／说话中 30 秒没有临时结果时轮换」；手机用更短的 `Rotates at …`／`流在 …` 版，避免 360 px 出框。桌面与手机两条脚注同一事实。
+- **修复（deep／MDX 双语）**：第 1 步把「换一条新的」改为「结束旧流、从停下的地方开新的，声音不丢」；第 2 步补全机制：到 10 分钟或「正在说话却 30 秒没有临时结果」时轮换，先结束旧流（除非模型复读，它的 Final 文字照样定稿），再用最后一个 Final 听到的语言原地重开；换流时 Push 先等，所以声音不丢；开新流失败，下一次 Push 重试。引用补 `live.go:36-37`、`153-172`、`195-206`。`transcript` 重新生成。README 因 `ONLY=13` 只统计本轮生成稿而被改写，已还原，未提交。
+- **硬门（dev 4330；本机 4321 被占用，未动别人的进程）**：`npm run build` **122 页**；`BOOK=voxt ONLY=13` transcript **7 steps** 无 flag；EN 全章 mobile 三宽 `no layout breaks`；`ONLY=13 STEP=2 LANG=zh` mobile 三宽 `no layout breaks`；deep-check **7 steps ok**；zh-check `all clear`；Step 2 readability **0 mechanical**；`git diff --check` 通过；仅 Voxt 组件、双语 deep、MDX、生成 transcript 改动，第 1 本受保护路径零 diff。
+- **分数与洞**：机械门全过；真实人眼／儿童冷读未跑，`R6`／`#4`／`#5` 仍 unrun，故 **不报 12/12**、不宣布整章完成；finding 交协调复审判定。
+- **finding 计数**：修 **1（Voxt-141）**；关闭／新增 **0／0**。
+- **提交**：`[d] Correct Voxt's live-stream rotation: finish, reopen in place, retry a failed open (Voxt-141)`，含组件、双语 deep、MDX、生成 transcript 与本节；推 `origin/tutorials`。
+- **下一步（本线）**：按 owner rule 不等复审，下一单元 **Voxt-142**（`floating-pill` Step 8 的 Next 错回 Step 7、快捷键图为逐键独立绑定）；Voxt-141 保持开放。
+- **现场**：`node_modules` 原为指向协调人 checkout 的 symlink，沙箱写入 `.vite` 报 EPERM；已在本树内 `npm install`（gitignore，未提交），未改协调人树。自己起的 astro dev 收尾时 `astro dev stop`。
