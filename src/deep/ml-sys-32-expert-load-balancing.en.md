@@ -105,7 +105,7 @@ $$N1:\ E10:\ 183/1\to183/2=91.5;\qquad E1:\ 132>91.5,\ 132/2=66$$
 
 ### Background
 
-The hierarchical function calls `replicate_experts` independently for the two node-local weight rows. This is not one global twelve-to-sixteen replication call, although the final duplicated IDs coincide in this example.
+The hierarchical function makes one batched `replicate_experts` call. Its two node-local weight rows are processed independently, so this is not one global twelve-to-sixteen replication job, although the final duplicated IDs coincide in this example.
 
 ### Next
 
@@ -115,45 +115,74 @@ Sources: `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`, `eplb.py:5
 
 ## Step 4 · Pack two replicas onto each GPU
 
-**One sentence.** The public placement puts two replicas on every GPU, with estimated loads from 86.5 to 156.
+**One sentence.** Sixteen greedy choices put two replicas on every GPU, with final estimated loads from 86.5 to 156.
 
 ### On the stage
 
-- Each `p` is a physical replica slot. Two consecutive slots form one GPU's card, so the sixteen slots become eight GPUs.
-- The packing rule sorts replicas by estimated load and places the heaviest remaining replica in the lightest GPU that still has a free slot. Every GPU receives exactly two.
-- The cards appear one by one. Each shows its two logical-expert IDs, their per-replica estimates and the sum.
-- The final range is 86.5–156 against the ideal equal share of 129.125. The eight sums still total 1,033. This greedy placement balances loads; it does not guarantee an optimal or equal result.
+- EPLB runs two node-local packing jobs inside one batched `balanced_packing` call: N0 places eight replicas on GPU0–GPU3, then N1 places another eight on GPU4–GPU7. Each `p` is a final physical slot; two consecutive slots belong to one GPU.
+- Each of the sixteen animation phases places one replica. The top card gives its `weight ÷ logcnt`, all four current GPU loads, all four free-slot counts, the selected GPU, and that GPU's load and free count after placement.
+- A full GPU leaves the candidate set. If several open GPUs have the same smallest load, the lowest GPU ID wins. The highlighted slot is the object's final `p` position, not the next slot in animation order.
+- The N0 order is E5,E5,E8,E3,E4,E4,E6,E7. The N1 order is E10,E10,E0,E11,E1,E1,E9,E2. The final cards retain both sequences, every slot, every per-replica estimate and every GPU sum.
+- The final range is 86.5–156 against the ideal equal share of 129.125. The eight sums still total 1,033. Greedy packing does not guarantee an optimal or equal result.
 
 ### Formula and symbols
 
-$$L_g=\sum_{p\in g}\frac{w_{\mathrm{phy2log}[p]}}{c_{\mathrm{phy2log}[p]}}$$
+$$r_p=\frac{w_{\mathrm{phy2log}[p]}}{c_{\mathrm{phy2log}[p]}},\qquad L_g=\sum_{p\in g}r_p$$
+
+$$g^*=\min\left\{g:f_g>0,\ L_g=\min_{h:f_h>0}L_h\right\}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $p$ | Physical replica slot | p0–p15 after replication |
+| $p$ | Final physical replica slot | p0–p15 after placement |
+| $r_p$ | Estimated load of the replica in slot $p$ | Its expert's `weight ÷ logcnt` |
 | $g$ | One GPU | Two consecutive physical slots per GPU |
 | $\mathrm{phy2log}[p]$ | Logical-expert ID in slot $p$ | The public placement map |
 | $c_e$ | Replica count of logical expert $e$ | Step 3's `logcnt` |
-| $L_g$ | Estimated load on GPU $g$ | Sum of its two per-replica estimates |
+| $L_g$ | Current estimated load on GPU $g$ | Sum of the replicas placed there so far |
+| $f_g$ | Current free slots on GPU $g$ | Starts at 2 and decreases after each placement there |
+| $g^*$ | GPU selected for the current replica | Lightest open GPU; the outer minimum breaks a tie by lower GPU ID |
 
 ### The numbers on the stage
 
-- GPU0: E5+E6 = `82.5 + 39 = 121.5`; GPU1: E5+E7 = `82.5 + 4 = 86.5`.
-- GPU2: E8+E4 = `73 + 52 = 125`; GPU3: E3+E4 = `61 + 52 = 113`.
-- GPU4: E10+E9 = `91.5 + 56 = 147.5`; GPU5: E10+E2 = `91.5 + 40 = 131.5`.
-- GPU6: E0+E1 = `90 + 66 = 156`; GPU7: E11+E1 = `86 + 66 = 152`.
+In these lists, `L` and `F` contain the four local GPUs' current loads and free slots before the choice. N1's local entries map to GPU4–GPU7.
+
+**N0, in animation order:**
+
+- 1: E5, `165÷2=82.5`; `L=[0,0,0,0]`, `F=[2,2,2,2]` → GPU0; `0+82.5=82.5`, free `2→1`.
+- 2: E5, `165÷2=82.5`; `L=[82.5,0,0,0]`, `F=[1,2,2,2]` → GPU1; `0+82.5=82.5`, free `2→1`.
+- 3: E8, `73÷1=73`; `L=[82.5,82.5,0,0]`, `F=[1,1,2,2]` → GPU2; `0+73=73`, free `2→1`.
+- 4: E3, `61÷1=61`; `L=[82.5,82.5,73,0]`, `F=[1,1,1,2]` → GPU3; `0+61=61`, free `2→1`.
+- 5: E4, `104÷2=52`; `L=[82.5,82.5,73,61]`, `F=[1,1,1,1]` → GPU3; `61+52=113`, free `1→0`.
+- 6: E4, `104÷2=52`; `L=[82.5,82.5,73,113]`, `F=[1,1,1,0]` → GPU2 because GPU3 is full; `73+52=125`, free `1→0`.
+- 7: E6, `39÷1=39`; `L=[82.5,82.5,125,113]`, `F=[1,1,0,0]` → GPU0 on the 82.5 tie; `82.5+39=121.5`, free `1→0`.
+- 8: E7, `4÷1=4`; `L=[121.5,82.5,125,113]`, `F=[0,1,0,0]` → GPU1, the only open GPU; `82.5+4=86.5`, free `1→0`.
+
+**N1, in animation order:**
+
+- 1: E10, `183÷2=91.5`; `L=[0,0,0,0]`, `F=[2,2,2,2]` → GPU4; `0+91.5=91.5`, free `2→1`.
+- 2: E10, `183÷2=91.5`; `L=[91.5,0,0,0]`, `F=[1,2,2,2]` → GPU5; `0+91.5=91.5`, free `2→1`.
+- 3: E0, `90÷1=90`; `L=[91.5,91.5,0,0]`, `F=[1,1,2,2]` → GPU6; `0+90=90`, free `2→1`.
+- 4: E11, `86÷1=86`; `L=[91.5,91.5,90,0]`, `F=[1,1,1,2]` → GPU7; `0+86=86`, free `2→1`.
+- 5: E1, `132÷2=66`; `L=[91.5,91.5,90,86]`, `F=[1,1,1,1]` → GPU7; `86+66=152`, free `1→0`.
+- 6: E1, `132÷2=66`; `L=[91.5,91.5,90,152]`, `F=[1,1,1,0]` → GPU6 because GPU7 is full; `90+66=156`, free `1→0`.
+- 7: E9, `56÷1=56`; `L=[91.5,91.5,156,152]`, `F=[1,1,0,0]` → GPU4 on the 91.5 tie; `91.5+56=147.5`, free `1→0`.
+- 8: E2, `40÷1=40`; `L=[147.5,91.5,156,152]`, `F=[0,1,0,0]` → GPU5, the only open GPU; `91.5+40=131.5`, free `1→0`.
 
 $$121.5+86.5+125+113+147.5+131.5+156+152=1{,}033$$
 
 ### Background
 
-The code computes `tokens_per_phy = (tokens_per_mlog / mlogcnt).gather(-1, phy2mlog)` and calls `balanced_packing` within each node. The map above is the exact layer-0 `phy2log` printed by the README, not a new placement invented for the tutorial.
+The code computes `tokens_per_phy = (tokens_per_mlog / mlogcnt).gather(-1, phy2mlog)` and makes one batched `balanced_packing` call. Each row is a layer-node pair, and the placement loop processes the two node-local rows independently. It writes `pack_index` and `rank_in_pack` by source input index, then inverts that mapping. This is why animation order and final slot order differ.
+
+For two equal-load copies of one expert, the stage keeps the original input entry before the extra entry. This preserves the replica ranks used in Step 5 without changing `phy2log` or GPU totals. Each node-local job stops after its eighth placement, before that job's candidate set becomes empty; there is no empty-set GPU choice in this example.
+
+The final map is the exact layer-0 `phy2log` printed by the README, not a placement invented for the tutorial.
 
 ### Next
 
 Step 5 reads `phy2log`, `log2phy` and `logcnt` as three descriptions of this same placement.
 
-Sources: `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`, `README.md:51-60`, `eplb.py:115-128`.
+Sources: `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`, `README.md:51-60`, `eplb.py:14-48,115-128`.
 
 ## Step 5 · Read the same placement in both directions
 

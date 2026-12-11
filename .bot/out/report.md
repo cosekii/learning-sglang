@@ -1,3 +1,20 @@
+## 2026-12-11 14:56 PST · lane k2 · ML-154：Ch.32 Step 4 逐份演出 EPLB 装箱
+
+- **范围与选单**：开始 HEAD＝`b17fec85`，工作树干净。Ch.40 Steps 1–5、ML-147～153 已有已推材料；本轮按开放 P1 顺序只修 **ML-154** 的 Ch.32 Step 4 及相邻接缝，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 ML-154 修复材料**，finding 新增／关闭 **0／0**，ML-154 保持开放，不自行关闭。
+- **机制与来源**：把旧版按 GPU 序号揭示八张结果卡改为 **16 个放置相位**。每相实际放入一份副本，同时给出 `weight ÷ logcnt`、四张候选 GPU 放置前的负载与空位、选中的最轻 GPU，以及放置后的负载与空位。已满 GPU 退出候选集，负载并列时选较小编号；当前副本的最终槽位用加粗描边高亮。`src/ml-sys/numbers.ts` 从既有公开输入推导两个节点内任务及全部前后状态，并用断言核对公开 `phy2log`、四个 `log2phy`、容量与总负载。
+- **源码边界**：固定 `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d` 的 `eplb.py:14-48,51-76,110-128`。Step 3 是一次批处理 `replicate_experts` 调用，Step 4 是一次批处理 `balanced_packing` 调用中的两个独立节点内任务，不再误写成两次函数调用。N0 顺序为 E5、E5、E8、E3、E4、E4、E6、E7；N1 为 E10、E10、E0、E11、E1、E1、E9、E2。最终 `phy2log = [5,6,5,7,8,4,3,4,10,9,10,2,0,1,11,1]`，八卡负载 `121.5,86.5,125,113,147.5,131.5,156,152`，合计 1,033。
+- **双语、手机与 reduced-motion**：双语 deep 和 MDX 列出 16 相完整代入、槽位顺序与副本序号、空候选集不发生的边界，以及输入下标到最终槽位的反向映射。舞台就地定义 `p` 和 `load`，GPU 不再与 Step 2 的 G0–G3 expert group 混用。手机每相保留同一记录，末相保留两条顺序、八张双副本卡、排除已满 GPU 的规则、总量、范围和下一章问题；reduced-motion 末相不删机制。
+- **独立复审与整改**：`pstack-synthesizer` 因配置模型不存在未运行，general fallback 完成来源推导。general reviewer 首轮 **NO-GO：10/12、非视觉 17/20**，指出批处理调用事实、p／L／G 命名、手机末相规则、槽位高亮和两处 DOM 显示洞；次轮 **NO-GO：12/12、非视觉 19/20**，只剩三处 batched-call 旧措辞。逐项修正后，同一 reviewer 终审 **GO：易读 12/12、十项非视觉原项 20/20，0 内容洞、0 个 DOM 证据显示洞、must-fix 0**。R1：「程序在同一批调用中分别装两个节点列表；每次把最重剩余副本放到有空位的最轻 GPU，已满的不选，并列选小编号。」以上是作者侧材料，不是协调 verdict 或真实儿童冷读。scoped M/S/F/X＝**1/0/0/0**。
+- **最终硬门**：`npm run build` **122 页**通过。Ch.32 transcript 连续两次 SHA-256 均为 `e68bf6d278a1a513c60985a5c5b2839fd40e0c022db48201b35408e185d630bf`，**5 步、0 flags**；Step 4 readability **0 机械问题**；deep-check **ok（5 steps）**；zh-check **all clear**；英文整章和中文 Step 4 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。`transcript/README.md` 的生成器无关 churn 已还原，最终零 diff。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/ml154-audit/report.json` 记录 **18 stage entries／290 states（288 ordinary＋2 reduced-motion）＋8 deep entries，`failures=[]`**。覆盖英中 × 1440／360／390／430 px × direct／previous 的全部 18 相、英文桌面和中文 390 px reduced-motion，以及英中四宽 drawer。探针逐相核对输入、前后负载与空位、最终映射、当前槽位描边、文字出界／重叠、紧凑卡文字 containment、颜色变量、ARIA、手机纵向预算、drawer 焦点与 KaTeX／表格容纳。复跑：`BASE=http://localhost:4332/learning-sglang/ml-sys/ch/32-expert-load-balancing/ node .bot/out/ml154-audit.mjs`。
+- **图像与环境边界**：代表图 `.bot/out/ml154-audit/s4-en-1440-direct-p17.png` 与 `.bot/out/ml154-audit/s4-zh-390-direct-p17.png` 已生成；当前模型不能读取 PNG，未目检，视觉 #4／#5 和真实儿童冷读继续 **unrun**，不写成 24/24 或视觉 GO。未运行本地 PyTorch、真实 SGLang、模型、GPU、CI、全站回归或辅助技术；公开算法用独立推导、构建断言和 live DOM 核对。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4332** dev server 将在收尾停止；复看前运行 `npx astro dev --background`，打开 `http://localhost:4332/learning-sglang/ml-sys/ch/32-expert-load-balancing/?step=4`。下一单元先重读 direction，再取最老且无已推修复的合格项，自然候选 **ML-155**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-154，把 Ch.32 Step 4 改为 16 相真实 EPLB 装箱：每相给输入、候选负载与空位、选择和放置后结果，末相保留八张双副本卡。
+general reviewer 三轮后 GO：12/12、非视觉 20/20，0 内容洞、0 个 DOM 证据显示洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 18 entries、290 stage states＋8 deep states 零失败，含三宽手机与 reduced-motion。代表图未目检；ML-154 不自行关闭。
+
+---
+
 ## 2026-12-11 12:38 PST · lane k2 · ML-153 后续：Step 2 预览同步为 12 → 17
 
 - **范围与整改**：复审指出 `ab14f364` 的 Step 2 map 仍预告旧 16 格，与 Step 5 的 17 格矛盾。本轮只改指定残留：桌面和手机第三张卡改为 `12 → 17 positions`／`12 → 17 个位置`，双语 deep 的 Step 2 正文和公式同步为 `12→17`。Step 5 正确的 `16 positions requested`／`需要 16 格` 保持不变，其他章不改，`.bot/memory/` 不改。

@@ -1558,6 +1558,46 @@ export const EPLB_GPU_REPLICAS = Array.from({ length: EPLB_CONFIG.gpus }, (_, gp
   const loads = experts.map((expert) => EPLB_WEIGHT[expert] / EPLB_LOGCNT[expert]);
   return { gpu, slots, experts, loads, total: loads.reduce((sum, load) => sum + load, 0) };
 });
+// Two node-local jobs inside one batched balanced_packing call. Ties keep the lowest source or GPU index.
+export const EPLB_NODE_PLACEMENTS = EPLB_NODE_EXPERTS.map((logicalExperts, node) => {
+  const physicalExperts = [...logicalExperts, ...EPLB_NODE_COPY_ROUNDS[node]];
+  const replicas = physicalExperts.map((expert, source) => ({
+    expert,
+    source,
+    replicaRank: physicalExperts.slice(0, source).filter((other) => other === expert).length,
+    load: EPLB_WEIGHT[expert] / EPLB_LOGCNT[expert],
+  })).sort((a, b) => b.load - a.load || a.source - b.source);
+  const loads = [0, 0, 0, 0];
+  const free = [2, 2, 2, 2];
+  return replicas.map((replica, order) => {
+    let localGpu = -1;
+    for (let gpu = 0; gpu < loads.length; gpu++) {
+      if (free[gpu] > 0 && (localGpu === -1 || loads[gpu] < loads[localGpu])) localGpu = gpu;
+    }
+    if (localGpu === -1) throw new Error('EPLB placement has no GPU with a free slot');
+    const beforeLoads = [...loads];
+    const beforeFree = [...free];
+    const rankInPack = 2 - free[localGpu];
+    loads[localGpu] += replica.load;
+    free[localGpu]--;
+    return {
+      ...replica,
+      node,
+      order: node * 8 + order,
+      gpu: node * 4 + localGpu,
+      localGpu,
+      slot: node * 8 + localGpu * 2 + rankInPack,
+      rankInPack,
+      beforeLoads,
+      beforeFree,
+      afterLoads: [...loads],
+      afterFree: [...free],
+    };
+  });
+});
+export const EPLB_PLACEMENTS = EPLB_NODE_PLACEMENTS.flat();
+const EPLB_PLACED_PHY2LOG = Array(EPLB_CONFIG.replicas).fill(-1);
+for (const placement of EPLB_PLACEMENTS) EPLB_PLACED_PHY2LOG[placement.slot] = placement.expert;
 export const EPLB_GLOBAL_GROUPS = 3;
 export const EPLB_GLOBAL_REMAINDER = EPLB_GLOBAL_GROUPS % EPLB_CONFIG.nodes;
 if (EPLB_TOTAL_LOAD !== 1033 || EPLB_HOTTEST_EXPERT !== 10 || EPLB_GROUP_LOADS.join(',') !== '262,330,116,325') {
@@ -1568,6 +1608,18 @@ if (EPLB_NODE_LOADS.join(',') !== '446,587' || EPLB_PHY2LOG.length !== EPLB_CONF
 }
 if (EPLB_GPU_REPLICAS.map((gpu) => Number(gpu.total.toFixed(1))).join(',') !== '121.5,86.5,125,113,147.5,131.5,156,152') {
   throw new Error('EPLB GPU load arithmetic drifted');
+}
+if (EPLB_PLACED_PHY2LOG.join(',') !== EPLB_PHY2LOG.join(',')) {
+  throw new Error('EPLB greedy placement no longer reproduces the public map');
+}
+for (const [name, slots] of Object.entries(EPLB_LOG2PHY)) {
+  const expert = Number(name.slice(1));
+  const placed = EPLB_PLACEMENTS.filter((placement) => placement.expert === expert)
+    .sort((a, b) => a.replicaRank - b.replicaRank).map((placement) => placement.slot);
+  if (placed.join(',') !== slots.join(',')) throw new Error(`EPLB replica-rank placement drifted for ${name}`);
+}
+if (EPLB_PLACEMENTS.length !== EPLB_CONFIG.replicas || EPLB_PLACEMENTS.some((placement) => placement.afterFree[placement.localGpu] < 0)) {
+  throw new Error('EPLB placement count or capacity drifted');
 }
 if (EPLB_GPU_REPLICAS.reduce((sum, gpu) => sum + gpu.total, 0) !== EPLB_TOTAL_LOAD || EPLB_GLOBAL_REMAINDER !== 1) {
   throw new Error('EPLB conservation or policy arithmetic drifted');

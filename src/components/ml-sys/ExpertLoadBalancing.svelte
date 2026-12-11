@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { EPLB_WEIGHT as LOADS, EPLB_CONFIG as C, EPLB_TOTAL_LOAD as TOTAL, EPLB_AVERAGE_LOAD as AVERAGE, EPLB_IDEAL_GPU_LOAD as IDEAL, EPLB_HOTTEST_LOAD as HOT, EPLB_HOTTEST_EXPERT as HOT_ID, EPLB_HOTTEST_RATIO as HOT_RATIO, EPLB_GROUP_EXPERTS as GROUP_EXPERTS, EPLB_GROUP_LOADS as GROUP_LOADS, EPLB_GROUP_ORDER as GROUP_ORDER, EPLB_GROUP_NODE as GROUP_NODE, EPLB_NODE_GROUPS as NODE_GROUPS, EPLB_NODE_LOADS as NODE_LOADS, EPLB_NODE_EXPERTS as NODE_EXPERTS, EPLB_NODE_COPY_ROUNDS as NODE_COPY_ROUNDS, EPLB_LOGCNT as LOGCNT, EPLB_GPU_REPLICAS as GPU_REPLICAS, EPLB_PHY2LOG as PHY2LOG, EPLB_LOG2PHY as LOG2PHY } from '../../ml-sys/numbers';
+  import { EPLB_WEIGHT as LOADS, EPLB_CONFIG as C, EPLB_TOTAL_LOAD as TOTAL, EPLB_AVERAGE_LOAD as AVERAGE, EPLB_IDEAL_GPU_LOAD as IDEAL, EPLB_HOTTEST_LOAD as HOT, EPLB_HOTTEST_EXPERT as HOT_ID, EPLB_HOTTEST_RATIO as HOT_RATIO, EPLB_GROUP_EXPERTS as GROUP_EXPERTS, EPLB_GROUP_LOADS as GROUP_LOADS, EPLB_GROUP_ORDER as GROUP_ORDER, EPLB_GROUP_NODE as GROUP_NODE, EPLB_NODE_GROUPS as NODE_GROUPS, EPLB_NODE_LOADS as NODE_LOADS, EPLB_NODE_EXPERTS as NODE_EXPERTS, EPLB_NODE_COPY_ROUNDS as NODE_COPY_ROUNDS, EPLB_LOGCNT as LOGCNT, EPLB_GPU_REPLICAS as GPU_REPLICAS, EPLB_PLACEMENTS as PLACEMENTS, EPLB_PHY2LOG as PHY2LOG, EPLB_LOG2PHY as LOG2PHY } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -37,14 +37,14 @@
     mobileFoot: '6 → 8 per node · weight ÷ logcnt.', mobileFootZh: '每节点 6 → 8 · weight ÷ logcnt。',
     phaseCount: 4, desktopH: 700, phoneH: 940,
   }, {
-    caption: 'Every GPU gets two replicas; their loads range from 86.5 to 156.',
-    captionZh: '每张 GPU 放两份。负载从 86.5 到 156。',
+    caption: 'Heaviest remaining replicas fill the lightest open GPUs. Their final loads range from 86.5 to 156.',
+    captionZh: '最重副本逐份放到有空位的最轻 GPU。最终负载为 86.5–156。',
     title: 'Pack two replicas onto each GPU', titleZh: '每张 GPU 装两份副本',
-    mobileTitle: 'Two replicas per GPU', mobileTitleZh: '每卡两份副本',
+    mobileTitle: 'Two copies per GPU', mobileTitleZh: '每卡两份副本',
     foot: 'Greedy balanced packing · equal replica counts, not equal loads or timings.',
     footZh: '贪心平衡装箱 · 副本数相同，负载和耗时不必相同。',
     mobileFoot: 'Greedy packing · counts, not timings.', mobileFootZh: '贪心装箱 · 数量，不是耗时。',
-    phaseCount: 10, desktopH: 700, phoneH: 950,
+    phaseCount: 18, desktopH: 720, phoneH: 290,
   }, {
     caption: 'The output maps answer both where each copy sits and which expert it serves.',
     captionZh: '映射记录副本位置。也记录它属于哪个 expert。',
@@ -102,12 +102,18 @@
   const minGpuLoad = Math.min(...GPU_REPLICAS.map((gpu) => gpu.total));
   const maxGpuLoad = Math.max(...GPU_REPLICAS.map((gpu) => gpu.total));
   const log2phyRows = Object.entries(LOG2PHY);
+  const packed = $derived(phase >= 17 ? PLACEMENTS : PLACEMENTS.slice(0, phase));
+  const placing = $derived(phase >= 1 && phase <= 16 ? PLACEMENTS[phase - 1] : undefined);
+  const activeGpus = $derived(phone ? [GPU_REPLICAS[placing?.gpu ?? 0]] : GPU_REPLICAS);
+  const fmt = (load: number) => Number(load.toFixed(1));
+  const gpuItems = (gpu: number) => packed.filter((item) => item.gpu === gpu).sort((a, b) => a.slot - b.slot);
+  const sequence = (node: number) => PLACEMENTS.filter((item) => item.node === node).map((item) => `E${item.expert}`).join(',');
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
-      {#if !reduceMotion && repeats(step)}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
+      {#if !reduceMotion && repeats(step)}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={step === 3 ? 10 : 4} />{/if}
       <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
 
       {#if step === 0}
@@ -203,28 +209,74 @@
       {/if}
 
       {#if step === 3}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('replica load = weight ÷ logcnt · p = slot', '每份负载 = weight ÷ logcnt · p = 槽位') : t('replica load = weight ÷ logcnt · p = physical replica slot', '每份负载 = weight ÷ logcnt · p = 物理副本槽位')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('Heaviest next → lightest GPU with a free slot', '下份最重 → 有空位的最轻 GPU') : t('Greedy rule: heaviest remaining replica → lightest GPU with a free slot', '贪心规则：最重剩余副本 → 有空位的最轻 GPU')}</text>
-        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('newly packed GPU · two replicas each', '新装好的 GPU · 每卡两份')}</text>
-        {#each GPU_REPLICAS as gpu}
-          {@const x = (phone ? 18 : 30) + (gpu.gpu % (phone ? 2 : 4)) * (phone ? 138 : 170)}
-          {@const y = 140 + Math.floor(gpu.gpu / (phone ? 2 : 4)) * (phone ? 145 : 185)}
-          {@const visible = phase > gpu.gpu}
-          <rect x={x} {y} width={phone ? 126 : 155} height={phone ? 130 : 165} rx="8" fill="var(--bg)" stroke={visible ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={visible ? undefined : '4 3'} />
-          {#if !visible}<text x={x + 10} y={y + 26} class="tiny strong">GPU{gpu.gpu} · p{gpu.slots[0]},p{gpu.slots[1]}</text>{/if}
-          <g data-gpu-card={gpu.gpu} data-total={gpu.total} opacity={visible ? 1 : 0} class="reveal">
-            <rect x={x + 1} y={y + 1} width={phone ? 124 : 153} height={phone ? 128 : 163} rx="7" fill="var(--accent-soft)" />
-            <text x={x + 10} y={y + 26} class="tiny strong">GPU{gpu.gpu} · p{gpu.slots[0]},p{gpu.slots[1]}</text>
-            <text x={x + 10} y={y + (phone ? 54 : 64)} class="small strong">{gpu.experts.map((expert) => `E${expert}`).join(' + ')}</text>
-            <text x={x + 10} y={y + (phone ? 79 : 96)} class="tiny">{gpu.loads.map((load) => Number(load.toFixed(1))).join(' + ')}</text>
-            <text x={x + 10} y={y + (phone ? 108 : 137)} class="result">= {Number(gpu.total.toFixed(1))}</text>
-          </g>
-        {/each}
-        <g opacity={phase >= 9 ? 1 : 0} class="reveal">
-          <text data-gpu-total x={W / 2} y={phone ? 770 : 565} text-anchor="middle" class="result">Σ {t('GPU loads', 'GPU 负载')} = {TOTAL} · {t('ideal', '理想')} = {IDEAL.toFixed(1)}</text>
-          <text data-gpu-range x={W / 2} y={phone ? 810 : 610} text-anchor="middle" class="small strong">{t('actual range', '实际范围')} = {minGpuLoad}–{maxGpuLoad} · {t('greedy, not optimal', '贪心结果，不保证最优')}</text>
-          <text x={W / 2} y={phone ? 860 : 650} text-anchor="middle" class="small">{t('How does the code record this layout?', '代码怎样记录这张布局？')}</text>
-        </g>
+        <text x={phone ? 18 : 30} y={phone ? 47 : 58} class="label">{phone && phase >= 17 ? `N0: ${sequence(0)}` : phone ? t('p = slot · N0 → GPU0–3 · N1 → GPU4–7', 'p = 槽位 · N0 → GPU0–3 · N1 → GPU4–7') : t('p = physical slot · N0 job → GPU0–3 · N1 job → GPU4–7', 'p = 物理槽位 · N0 任务 → GPU0–3 · N1 任务 → GPU4–7')}</text>
+        <text x={phone ? 18 : 30} y={phone ? (phase >= 17 ? 64 : 67) : 86} class="small">{phone && phase >= 17 ? `N1: ${sequence(1)}` : phone ? t('Heaviest left → lightest GPU with space', '最重剩余副本 → 有空位的最轻 GPU') : t('Greedy rule: heaviest remaining replica → lightest GPU with a free slot', '贪心规则：最重剩余副本 → 有空位的最轻 GPU')}</text>
+        <text x={phone ? 18 : 30} y={phone ? (phase >= 17 ? 82 : 87) : 114} class="tiny">{phone && phase >= 17 ? t('p=slot · full GPUs sit out · tie→lower ID', 'p=槽位 · 已满 GPU 不参选 · 并列选小编号') : t('Tie → lower GPU ID · full GPUs sit out', '负载并列 → 编号较小的 GPU · 已满 GPU 不再参选')}</text>
+
+        {#if !(phone && phase >= 17)}
+          <rect x={phone ? 18 : 30} y={phone ? 100 : 130} width={phone ? 264 : 660} height={phone ? 86 : 105} rx="9" fill="var(--bg)" stroke="var(--line)" />
+          {#if placing}
+            {@const before = placing.beforeLoads[placing.localGpu]}
+            {@const after = placing.afterLoads[placing.localGpu]}
+            {@const beforeFree = placing.beforeFree[placing.localGpu]}
+            {@const afterFree = placing.afterFree[placing.localGpu]}
+            <g data-placement={placing.order} data-expert={placing.expert} data-gpu={placing.gpu} data-slot={placing.slot} data-before-loads={placing.beforeLoads.join(',')} data-before-free={placing.beforeFree.join(',')} data-after-load={after}>
+              <text x={phone ? 28 : 44} y={phone ? 120 : 152} class="result">N{placing.node} · {(placing.order % 8) + 1}/8 · E{placing.expert}: {LOADS[placing.expert]} ÷ {LOGCNT[placing.expert]} = {fmt(placing.load)}</text>
+              <text x={phone ? 28 : 44} y={phone ? 140 : 174} class="tiny">{t('loads', '负载')} GPU{placing.node * 4}–{placing.node * 4 + 3}: {placing.beforeLoads.map(fmt).join(',')}</text>
+              <text x={phone ? 28 : 44} y={phone ? 160 : 195} class="tiny">{t('free', '空位')} GPU{placing.node * 4}–{placing.node * 4 + 3}: {placing.beforeFree.join(',')} → {t('best', '最轻')} = GPU{placing.gpu}</text>
+              <text x={phone ? 28 : 44} y={phone ? 180 : 216} class="tiny strong">GPU{placing.gpu}: {fmt(before)} + {fmt(placing.load)} = {fmt(after)} · {t('free', '空位')} {beforeFree} → {afterFree}</text>
+            </g>
+          {:else if phase === 0}
+            <text x={phone ? 28 : 44} y={phone ? 124 : 158} class="result">N0: 8 {t('replicas', '份副本')} → 4 GPUs</text>
+            <text x={phone ? 28 : 44} y={phone ? 148 : 184} class="small">{t('Every GPU starts at 0 with two free slots.', '每张 GPU 从 0 负载、两个空位开始。')}</text>
+            <text x={phone ? 28 : 44} y={phone ? 172 : 208} class="tiny">{t('N1 is the second job in one batched call.', 'N1 是同一批调用中的第二个任务。')}</text>
+          {:else}
+            <text x={44} y="153" class="result">16/16 {t('replicas placed · two node-local jobs', '份副本已放好 · 两个节点内任务')}</text>
+            <text x={44} y="176" class="tiny">N0: {sequence(0)}</text>
+            <text x={44} y="197" class="tiny">N1: {sequence(1)}</text>
+            <text x={44} y="218" class="tiny">{t('Every choice used the lightest open GPU; ties kept the lower ID.', '每次选择有空位的最轻 GPU；并列时选编号较小者。')}</text>
+          {/if}
+        {/if}
+
+        {#if phone && phase >= 17}
+          {#each GPU_REPLICAS as gpu}
+            {@const x = 18 + (gpu.gpu % 2) * 138}
+            {@const y = 88 + Math.floor(gpu.gpu / 2) * 34}
+            <g data-gpu-card={gpu.gpu} data-total={gpu.total} data-free="0" data-slot-ids={gpu.slots.join(',')} data-experts={gpu.experts.join(',')}>
+              <rect {x} {y} width="126" height="32" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x={x + 5} y={y + 13} class="compact strong">GPU{gpu.gpu} p{gpu.slots[0]},p{gpu.slots[1]} {gpu.experts.map((expert) => `E${expert}`).join('+')}</text>
+              <text x={x + 5} y={y + 27} class="compact">{gpu.loads.map(fmt).join('+')} = {fmt(gpu.total)}</text>
+            </g>
+          {/each}
+        {:else}
+          {#each activeGpus as gpu, i}
+            {@const items = gpuItems(gpu.gpu)}
+            {@const x = phone ? 18 : 30 + (gpu.gpu % 4) * 170}
+            {@const y = phone ? 190 : 255 + Math.floor(gpu.gpu / 4) * 170}
+            {@const load = items.reduce((sum, item) => sum + item.load, 0)}
+            <g data-gpu-card={gpu.gpu} data-total={load} data-free={2 - items.length}>
+              <rect {x} {y} width={phone ? 264 : 155} height={phone ? 58 : 145} rx="8" fill="var(--bg)" stroke={placing?.gpu === gpu.gpu ? 'var(--accent)' : 'var(--line)'} stroke-width={placing?.gpu === gpu.gpu ? 2.5 : 1} />
+              <text x={x + (phone ? 8 : 10)} y={y + (phone ? 18 : 21)} class="tiny strong">GPU{gpu.gpu} · {t('load', '负载')} = {fmt(load)}{phone ? ` · ${t('free', '空位')} ${2 - items.length}` : ''}</text>
+              {#if !phone}<text x={x + 10} y={y + 42} class="tiny">{t('free', '空位')} = {2 - items.length}</text>{/if}
+              {#each gpu.slots as slot, slotIndex}
+                {@const item = items.find((candidate) => candidate.slot === slot)}
+                {@const slotY = y + (phone ? 30 : 52 + slotIndex * 43)}
+                <rect data-gpu-slot={slot} data-expert={item?.expert} x={x + (phone ? 6 + slotIndex * 129 : 9)} y={slotY} width={phone ? 123 : 137} height={phone ? 20 : 34} rx="4" fill={item ? 'var(--accent-soft)' : 'var(--bg)'} stroke={item ? 'var(--accent)' : 'var(--line)'} stroke-width={placing?.slot === slot ? 2.5 : 1} stroke-dasharray={item ? undefined : '3 3'} />
+                <text x={x + (phone ? 11 + slotIndex * 129 : 15)} y={slotY + (phone ? 14 : 22)} class="tiny">p{slot} · {item ? `E${item.expert} · ${fmt(item.load)}` : t('free', '空位')}</text>
+              {/each}
+            </g>
+          {/each}
+        {/if}
+
+        {#if phase >= 17}
+          {#if phone}
+            <text data-gpu-total data-gpu-range x={W / 2} y="242" text-anchor="middle" class="small">Σ = {TOTAL} · {t('ideal', '理想')} = {IDEAL.toFixed(1)} · {t('range', '范围')} = {minGpuLoad}–{maxGpuLoad}</text>
+          {:else}
+            <text data-gpu-total x={W / 2} y="615" text-anchor="middle" class="result">Σ {t('GPU loads', 'GPU 负载')} = {TOTAL} · {t('ideal', '理想')} = {IDEAL.toFixed(1)}</text>
+            <text data-gpu-range x={W / 2} y="645" text-anchor="middle" class="small strong">{t('actual range', '实际范围')} = {minGpuLoad}–{maxGpuLoad} · {t('greedy, not optimal', '贪心结果，不保证最优')}</text>
+          {/if}
+          <text x={W / 2} y={phone ? 264 : 680} text-anchor="middle" class="small">{t('How does the code record this layout?', '代码怎样记录这张布局？')}</text>
+        {/if}
       {/if}
 
       {#if step === 4}
@@ -285,5 +337,6 @@
     .label, .small { font-size: 11px; }
     .tiny { font-size: 11px; }
     .result { font-size: 12px; }
+    .compact { font-size: 10px; fill: var(--fg); }
   }
 </style>
