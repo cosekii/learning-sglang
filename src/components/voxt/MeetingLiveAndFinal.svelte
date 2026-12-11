@@ -47,11 +47,11 @@
     captionZh: '麦克风行如果大半重复系统音轨，就是回声：整行删掉。',
   }];
   const ariaLabels = [{
-    en: 'The picture builds in order: the question strip live words, final transcript appears over one meeting bar holding mic.wav and system.wav. Then the live pass panel appears above: words on screen while recording. Then the final pass panel below: after the end, both WAVs are read once more. Last, two lines say live answers now, the final pass writes the transcript that stays, and name the steps of the chapter.',
-    zh: '画面按顺序形成：先出现问题条「直播的字、会后的终稿」和装着 mic.wav、system.wav 的会议条。随后上方出现直播那一遍的面板：边录边出字。再出现下方会后那一遍的面板：结束后把两个 WAV 再读一遍。最后出现两行：直播管现在，会后那一遍写留下来的终稿，并列出本章各步。',
+    en: 'The picture builds in order: the question strip live words, final transcript appears over one meeting bar holding mic.wav and system.wav. Then the live pass panel appears above: words go on screen while recording, and a saved line is not rewritten. Then the final pass panel below: it runs after the end, reads the whole file but only the speech, and writes the transcript that stays. Last, two lines name the parts and steps of the chapter.',
+    zh: '画面按顺序形成：先出现问题条「直播的字、会后的终稿」和装着 mic.wav、system.wav 的会议条。随后上方出现直播那一遍的面板：边录边出字，存下的行不再改写。再出现下方会后那一遍的面板：结束后读整个文件，只读人声，写出留下来的终稿。最后两行列本章各步。',
   }, {
-    en: 'The picture builds in order: PCM frames arrive, an empty working line box appears, the partial text grows from the next, to the next release, to the next release is Friday and stops there. That line runs from 00:21 to 00:25, 4 seconds, so a quiet 0.3 seconds tag appears, and the line moves into the stored list with its timestamps while the working line starts empty again. Last, a time bar shows how much quiet ends a line: 0.75 seconds while the line is under 4 seconds, 0.3 seconds at 4 seconds or more, and a cut at 8 seconds.',
-    zh: '画面按顺序形成：PCM 帧到达，出现一个空的工作行框，临时文字从 the next 长到 the next release 再到 the next release is Friday 后停住。这一行从 00:21 说到 00:25，共 4 秒，所以出现安静 0.3 秒的标签，这行带着起止时间进入已存列表，工作行重新空出来。最后一条时间条显示一行要多少安静才结束：不到 4 秒要 0.75 秒，满 4 秒后 0.3 秒，到 8 秒直接切。',
+    en: 'The picture builds in order: PCM frames arrive, an empty working line box appears, the partial text grows from the next, to the next release, to the next release is Friday and stops there. That line runs from 00:21 to 00:25, 4 seconds, so a quiet 0.3 seconds tag appears, and the line moves into the stored list with its timestamps. Once stored, that line is fixed and the working line starts empty again. Last, a time bar shows how much quiet ends a line: 0.75 seconds while the line is under 4 seconds, 0.3 seconds at 4 seconds or more, and a cut at 8 seconds.',
+    zh: '画面按顺序形成：PCM 帧到达，出现一个空的工作行框，临时文字从 the next 长到 the next release 再到 the next release is Friday 后停住。这一行从 00:21 说到 00:25，共 4 秒，所以出现安静 0.3 秒的标签，这行带着起止时间进入已存列表。存下后这行不再改写，工作行重新空出来。最后一条时间条显示一行要多少安静才结束：不到 4 秒要 0.75 秒，满 4 秒后 0.3 秒，到 8 秒直接切。',
   }, {
     en: 'The picture is a constructed case where the mic track\'s re-read fails first. In order: the meeting has ended; mic.wav and system.wav stand side by side, each showing its store: live lines. mic.wav reads its three chunks, chunk 2 fails in red, chunk 3 never runs, and its error is kept. The pass continues to system.wav: its chunks appear and it is collected as done, while both stores still show live lines. Then write-back swaps only system\'s store to final; mic keeps its live lines. Last, four lines say: mic failed first and its error is kept; the live lines are only a first draft the final pass replaces by re-reading the saved WAV; done means finished tracks and write-back swaps their lines after all reads; i is the track order (mic 0, system 1) and p is this track\'s read progress. Then the substitution: system starts at (1 + 0) ÷ 2 = 0.5 even though mic failed.',
     zh: '这是一张构造例：麦克风先重读失败。画面按顺序形成：会议已经结束，mic.wav 和 system.wav 并排，各自写着「存档：直播行」。mic.wav 读出三块，第 2 块变红失败，第 3 块不再跑，错误被记下。这一遍继续跑 system.wav：它的块出现、被收进 done，此时两边存档都还是直播行。随后写回只把系统存档换成终稿；麦克风保留直播行。最后四行说明：麦克风先失败、错误记下；直播行只是第一稿，会后那一遍再读存下来的 WAV 换掉它；done 是认完的音轨，写回是全部读完后换掉它们的行；i 是音轨顺序（麦克风 0、系统 1），p 是这条的读取进度。最后代入：系统从 (1 + 0) ÷ 2 = 0.5 开始，即使麦克风失败。',
@@ -173,21 +173,21 @@
             <rect x="20" y="200" width="680" height="100" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
             <text x="40" y="228" class="label blue">{t('LIVE PASS · WHILE RECORDING', '直播那一遍 · 边录边认')}</text>
             <text x="40" y="254" class="mono">00:02 hi · 00:04 everyone · …</text>
-            <text x="40" y="278" class="detail">{t('words on screen as you talk', '你一边说，字一边上屏')}</text>
+            <text x="40" y="278" class="detail">{t('words as you talk; saved lines do not change', '边说边上屏；存下的行不再改')}</text>
             <text x="680" y="228" text-anchor="end" class="detail">{t("Ch. 4's streaming route", '第 4 章的流式路线')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="20" y="320" width="680" height="100" rx="10" fill="var(--bg)" stroke="var(--gen)" stroke-width="1.5" />
             <text x="40" y="348" class="label amber">{t('FINAL PASS · AFTER THE END', '会后那一遍 · 结束之后')}</text>
             <text x="40" y="374" class="detail">{t('re-reads both WAVs from the files', '把两个 WAV 从文件里再读一遍')}</text>
-            <text x="40" y="398" class="detail">{t('the whole file, no hurry', '整个文件，不赶时间')}</text>
+            <text x="40" y="398" class="detail">{t('the whole file, after the end; speech only', '结束后读整个文件，只读人声')}</text>
             <text x="680" y="348" text-anchor="end" class="detail">{t("Ch. 4's file route", '第 4 章的文件路线')}</text>
           {/if}
           {#if phase >= 3}
             <text x="28" y="452" class="pt">·</text>
             <text x="38" y="452" class="detail">{t('live answers now; the final pass writes the transcript that stays', '直播管现在看得到，会后那一遍写留下来的终稿')}</text>
             <text x="28" y="476" class="pt">·</text>
-            <text x="38" y="476" class="detail">{t('this chapter: live (Step 2), then the final pass — replace, failure, echo (Steps 3–6)', '本章：直播（第 2 步），再会后那一遍——替换、失败、回声（第 3–6 步）')}</text>
+            <text x="38" y="476" class="detail">{t('this chapter: live (Step 2), then the final pass — replace, failure, echo (Steps 3–7)', '本章：直播（第 2 步），再会后那一遍——替换、失败、回声（第 3–7 步）')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/meeting/live.go, finalize.go.', '出处：internal/meeting/live.go、finalize.go。')}</text>
         {:else}
@@ -203,14 +203,14 @@
             <rect x="15" y="180" width="270" height="120" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
             <text x="30" y="206" class="label blue">{t('LIVE PASS · WHILE RECORDING', '直播那一遍 · 边录边认')}</text>
             <text x="30" y="232" class="mono">00:02 hi · 00:04 everyone</text>
-            <text x="30" y="258" class="detail">{t('words on screen as you talk', '你一边说，字一边上屏')}</text>
+            <text x="30" y="258" class="detail">{t('words as you talk; saved lines do not change', '边说边上屏；存下的行不再改')}</text>
             <text x="30" y="280" class="detail">{t("Ch. 4's streaming route", '第 4 章的流式路线')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="15" y="316" width="270" height="120" rx="10" fill="var(--bg)" stroke="var(--gen)" stroke-width="1.5" />
             <text x="30" y="342" class="label amber">{t('FINAL PASS · AFTER THE END', '会后那一遍 · 结束之后')}</text>
             <text x="30" y="368" class="detail">{t('re-reads both WAVs', '把两个 WAV 再读一遍')}</text>
-            <text x="30" y="390" class="detail">{t('the whole file, no hurry', '整个文件，不赶时间')}</text>
+            <text x="30" y="390" class="detail">{t('the whole file, after the end; speech only', '结束后读整个文件，只读人声')}</text>
             <text x="30" y="412" class="detail">{t("Ch. 4's file route", '第 4 章的文件路线')}</text>
           {/if}
           {#if phase >= 3}
@@ -219,7 +219,7 @@
             <text x="30" y="490" class="detail">{t('writes the transcript that stays', '会后那一遍写留下来的终稿')}</text>
             <text x="20" y="516" class="pt">·</text>
             <text x="30" y="516" class="detail">{t('live (Step 2), then the final pass:', '直播（第 2 步），再会后那一遍：')}</text>
-            <text x="30" y="536" class="detail">{t('replace, failure, echo (Steps 3–6)', '替换、失败、回声（第 3–6 步）')}</text>
+            <text x="30" y="536" class="detail">{t('replace, failure, echo (Steps 3–7)', '替换、失败、回声（第 3–7 步）')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: live.go, finalize.go.', '出处：live.go、finalize.go。')}</text>
         {/if}
