@@ -200,7 +200,7 @@ One more cleanup belongs to both passes: the microphone also heard the speakers.
 - **THE WINDOW**: the mic line is `[21, 25]`; move both ends out 2 s and the window is `[19, 27]`. The 18–20 s system line crosses 19 s, so it is inside the window even though it ends before the mic line starts at 21 s.
 - The shared run "we should ship" covers 3 of the mic line's 4 words, so the count reads $3 \ge 0.5 \times 4 = 2$ → **ECHO · dropped whole**, the mic copy struck through.
 - Lines: the check is 3 words in a row, at least half the mic line, from system lines in the window; `sounds good` shares no run, so it stays, and a dropped line is never rewritten; the check runs live (an echo never lands) and again after the final pass.
-- The closing line: the words are final — but which system lines are Speaker 1, which Speaker 2?
+- The closing line: the words are final — but how does a finished system line get a speaker label?
 
 ### Formula
 
@@ -234,4 +234,4 @@ Speech from the speakers reaches the microphone, so the mic track can hold the o
 
 ### Next
 
-The transcript's words are final. What it still does not say is who said each system line — Chapter 14 attaches Speaker 1 / Speaker 2 to the finished transcript.
+The transcript's words are final. What it still does not say is how a finished system line gets a speaker label — Chapter 14 shows how.

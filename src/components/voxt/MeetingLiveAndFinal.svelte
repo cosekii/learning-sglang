@@ -65,8 +65,8 @@
     en: 'This is a second constructed case, separate from Step 3\'s mic failure: the mic track has already succeeded and its store holds final lines. The system track\'s re-read starts, chunk 1 succeeds, chunk 2 fails in red, chunk 3 never runs. The system track\'s live lines stay in the store, the meeting pill turns to interrupted, and two lines appear: the recording is kept seven days for a retry, and a meeting that kept no recording cannot be reprocessed.',
     zh: '这是第二个构造例，和 Step 3 的麦克风失败是两回事：麦克风音轨已经认完，存档里是它的终稿行。系统音轨开始重读，第 1 块成功，第 2 块变红失败，第 3 块不再运行。系统音轨的直播行留在存档里，会议标记变成中断，并出现两行：录音留 7 天等重跑；没有留下录音的会议不能再跑，终稿保持原样。',
   }, {
-    en: 'The picture builds in order: the system track line 18–20 s says we should ship, then the mic track at 14–16 s says sounds good and at 21–25 s says we should ship Friday. The mic line 21–25 s is widened 2 s at each end to 19–27 s; the 18–20 s system line crosses 19 s, so 20 ≥ 21−2 and 18 ≤ 25+2 include it, while the mic span alone would skip it. The shared run we should ship covers 3 of the mic line\'s 4 words, so the echo check drops the mic copy whole while sounds good stays, and the closing question asks which system lines are Speaker 1 and which are Speaker 2.',
-    zh: '画面按顺序形成：先出现系统音轨 18–20 秒的一行 we should ship，再出现麦克风音轨 14–16 秒的 sounds good 和 21–25 秒的 we should ship Friday。麦克风行 21–25 秒两端各外移 2 秒变成 19–27 秒；18–20 秒这条系统行跨过 19 秒，所以 20 ≥ 21−2、18 ≤ 25+2 把它算进来，只看麦克风区间会漏掉。共享串 we should ship 盖住麦克风行 4 个词里的 3 个，于是回声检查把这条麦克风复制整行删掉，sounds good 留下；最后提出问题：系统音轨里哪句是 Speaker 1、哪句是 Speaker 2。',
+    en: 'The picture builds in order: the system track line 18–20 s says we should ship, then the mic track at 14–16 s says sounds good and at 21–25 s says we should ship Friday. The mic line 21–25 s is widened 2 s at each end to 19–27 s; the 18–20 s system line crosses 19 s, so 20 ≥ 21−2 and 18 ≤ 25+2 include it, while the mic span alone would skip it. The shared run we should ship covers 3 of the mic line\'s 4 words, so the echo check drops the mic copy whole while sounds good stays, and the closing question asks how a finished system line gets a speaker label.',
+    zh: '画面按顺序形成：先出现系统音轨 18–20 秒的一行 we should ship，再出现麦克风音轨 14–16 秒的 sounds good 和 21–25 秒的 we should ship Friday。麦克风行 21–25 秒两端各外移 2 秒变成 19–27 秒；18–20 秒这条系统行跨过 19 秒，所以 20 ≥ 21−2、18 ≤ 25+2 把它算进来，只看麦克风区间会漏掉。共享串 we should ship 盖住麦克风行 4 个词里的 3 个，于是回声检查把这条麦克风复制整行删掉，sounds good 留下；最后提出问题：一条定稿的系统行，怎么知道是谁说的。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -677,7 +677,7 @@
             <text x="38" y="550" class="detail">{t('checked live (an echo never lands) and again after the final pass', '直播时查一遍（回声不上屏），会后再查一遍')}</text>
           {/if}
           {#if phase >= 4}
-            <text x={W / 2} y="568" text-anchor="middle" class="cut">{t('The words are final — but which system lines are Speaker 1, which Speaker 2?', '字都定稿了——系统音轨里哪句是 Speaker 1、哪句是 Speaker 2？')}</text>
+            <text x={W / 2} y="568" text-anchor="middle" class="cut">{t('The words are final — but how does a finished system line get a speaker label?', '字都定稿了——一条定稿的系统行，怎么知道是谁说的？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/meeting/echo.go, track_transcribe.go, finalize.go.', '出处：internal/meeting/echo.go、track_transcribe.go、finalize.go。')}</text>
         {:else}
@@ -731,8 +731,8 @@
             <text x="30" y="726" class="detail">{t('checked live, and after the final pass', '直播时查一遍，会后再查一遍')}</text>
           {/if}
           {#if phase >= 4}
-            <text x={W / 2} y="766" text-anchor="middle" class="cut">{t('The words are final — but which system', '字都定稿了——系统音轨里')}</text>
-            <text x={W / 2} y="790" text-anchor="middle" class="cut">{t('lines are Speaker 1, which Speaker 2?', '哪句是 Speaker 1、哪句是 Speaker 2？')}</text>
+            <text x={W / 2} y="766" text-anchor="middle" class="cut">{t('The words are final — but how does a', '字都定稿了——一条定稿的')}</text>
+            <text x={W / 2} y="790" text-anchor="middle" class="cut">{t('finished system line get a label?', '系统行，怎么知道是谁说的？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: echo.go, track_transcribe.go, finalize.go.', '出处：echo.go、track_transcribe.go、finalize.go。')}</text>
         {/if}

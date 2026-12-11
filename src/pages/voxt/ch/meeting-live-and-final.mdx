@@ -27,7 +27,7 @@ Step 6 reads the failure path. A track whose re-read fails is skipped and keeps 
 
 Step 7 reads the echo check. Speech from the speakers reaches the microphone (#3982): a mic line is an echo when at least half its words sit in 3-word runs shared with the system lines that overlap the mic line widened by ±2 s, and it is dropped whole, never rewritten (`Voxt/internal/meeting/echo.go:15-49`, `84-92`, `96-102`). In the example the mic line is `00:21–00:25`, so the window is `[19, 27]`; the `00:18–00:20` system line crosses 19 s, so `20 ≥ 21−2` and `18 ≤ 25+2` count it, and 3 of the mic line's 4 words sit in the shared run "we should ship". The check runs twice: live, a mic echo is never committed (`track_transcribe.go:235-241`), and after the final pass, on both final texts (`finalize.go:77-81`).
 
-Constructed parts: the timestamps and wordings of the example lines (`hi`, `everyone`, `we should ship Friday`, …) are invented. No real meeting, recognition model or diarizer was run. How the system track's final lines get Speaker 1 / Speaker 2 is Chapter 14.
+Constructed parts: the timestamps and wordings of the example lines (`hi`, `everyone`, `we should ship Friday`, …) are invented. No real meeting, recognition model or diarizer was run. How a finished system line gets a speaker label is Chapter 14.
 
 Source revision: `sglang-omni origin/main@a6e2fc6d98ab6abbed1c0ea40d0a7d6d038f3d74`. The deep dive lists exact files and lines.
 
@@ -50,7 +50,7 @@ Source revision: `sglang-omni origin/main@a6e2fc6d98ab6abbed1c0ea40d0a7d6d038f3d
 
 第 7 步读回声检查。喇叭的声音也会进麦克风（#3982）：麦克风行至少一半的词落在共享的三词串里，就是回声；三词串来自与麦克风行前后各放宽 2 秒后有时间重叠的系统行。整行删掉，不改写（`Voxt/internal/meeting/echo.go:15-49`、`84-92`、`96-102`）。例子里麦克风行是 `00:21–00:25`，窗口是 `[19, 27]`；`00:18–00:20` 这条系统行跨过 19 秒，`20 ≥ 21−2`、`18 ≤ 25+2` 把它算进来，而麦克风行 4 个词里有 3 个在共享串 "we should ship" 里。检查跑两遍：直播时回声不上屏（`track_transcribe.go:235-241`），会后那一遍再用两份终稿查一遍（`finalize.go:77-81`）。
 
-构造的部分：示例行的时间戳和措辞（`hi`、`everyone`、`we should ship Friday`……）是编的。没有真的开会、跑识别模型或分人模型。系统音轨的终稿行怎样得到 Speaker 1／Speaker 2 是第 14 章。
+构造的部分：示例行的时间戳和措辞（`hi`、`everyone`、`we should ship Friday`……）是编的。没有真的开会、跑识别模型或分人模型。一条定稿的系统行怎样得到说话人标签是第 14 章。
 
 本章源码版本：`sglang-omni origin/main@a6e2fc6d98ab6abbed1c0ea40d0a7d6d038f3d74`。精确文件和行号见深入讲解。
 

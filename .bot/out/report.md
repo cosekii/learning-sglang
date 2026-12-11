@@ -13498,3 +13498,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：`[d] Follow the constructed meeting through Step 2 and prove the fallback (Voxt-143 review)`，含组件、双语 deep、生成 transcript、加严探针、两态矩阵、冷读与 VLM 结果、截图与本节；推 `origin/tutorials`。
 - **下一步（本线）**：同前，取 Voxt 里最老且无已推或未提交修复的开放 P0／P1，避开暂缓的 Voxt-116～125 与已推的 135～143。
 - **现场**：本地 `node_modules` 已装（gitignore）；自起 astro dev 4345 收尾时关闭，headless Chrome 随脚本关闭；PNG 未由人眼目检，VLM 结果只是代理。
+
+## lane d · 2026-12-11 11:45 · Voxt-143 复审第四轮：接缝改问「怎么贴标签」、补数字比较、探针 Step 3 全三行、两态复核如实记录
+
+- **修复①（Ch.13→14 接缝）**：按复审的较小改法，Ch.13 Step 7 的收尾不再承诺给 `we should ship` 那行贴名，改成问机制：舞台 `The words are final — but how does a finished system line get a speaker label?`／「一条定稿的系统行，怎么知道是谁说的？」；ARIA、双语 deep 的「On the stage」收尾行与 `Next`、MDX 英中同步（`How a finished system line gets a speaker label is Chapter 14.`／「一条定稿的系统行怎样得到说话人标签是第 14 章」）。两章 transcript 重生成：Ch.13 `214` 为一般问法、`234` 为一般交棒。
+- **修复②（可读性 R5／R2）**：Ch.14 Step 3 舞台上 `20 min` 补成 `its own split is 20 min; 20 min ÷ 2 min = 10× the request cap`，「3 分钟」补成 `3 minutes (constructed) = 1.5× the 2-min cap → 2 requests`，并给 `request 1 · 0:00–2:00` 标 `= the 2-min cap`（手机同）。Step 2 caption 收成单一新意「Only one speech-model server runs at a time, so the name-tag model waits.」，Step 3 caption 收成「Each request covers at most two minutes of the system track.」。
+- **冷读（`.bot/out/voxt143-coldread.json`，newcomer：Steps 1–3）逐项**：Step 1 两读者均 R1–R6 全对、HOLES NONE；Step 2 `qwen3:4b` 仍把「单槽位」和「等它先走」拆成两个新意，`qwen3:30b` 不拆，机械 `readability` 门（新词 ≤1、句长 ≤15 词）**0 problem**；Step 3 `qwen3:30b` 仍把「两分钟上限」和「重叠一秒」拆开，`qwen3:4b` 的 R5 仍嫌 20 分钟没解释，`qwen3:30b` 的 R5 说所有大数都有比较。按 EVAL 的机械 R2 门判 R2=2，逐条记录分歧，不把代理的拆句当作新 finding。
+- **探针（`.bot/out/voxt143-probe.mjs`）**：Step 3 改成 `BUDGET.every(...)`，并加 5 条 accept3 负控（完整舞台通过、逐条删掉任一行失败、混入旧措辞失败）；旧措辞 6 条负控继续命中；新增 **seam** 检查：Ch.13 Step 7 终相断收尾为一般问法、点 `a.chapter.next` 真跳转、落到 Ch.14 Step 1 且读到 `new constructed example`。测试入口共 9 个加 1 个 seam，**all clear**。
+- **两态图（`.bot/out/voxt143-states/`，36 张；`.bot/out/voxt143-vlm.json`／`voxt143-vlm2.json`）**：`qwen2.5vl:7b` 跑 18 对 initial／final（EN desktop、ZH desktop、ZH 390 × direct／prev × Steps 1–3），R6 均 **1–2**，机制变化可见；#4 在 Step 1／2 为 Yes，Step 3 在两次重拍间一会儿 Yes 一会儿 No（`zh-390 s3`、`zh-desktop s3`），`minicpm-v` 有输出的样本均为 Yes；#5 两模型噪声大（常把高亮当一色两义）。结论：**R6 有代理证据，#4／#5 不稳定，不宣称视觉通过**，最终视觉验收仍归主人。
+- **硬门（dev 4345）**：`npm run build` **122 页**；Ch.13／14 transcript 分别 **7／6 steps** 无 flag；`BOOK=voxt ONLY=13` 与 `ONLY=14` mobile 三宽、`13 STEP=7`／`14 STEP=1,2,3 LANG=zh` 三宽均 `no layout breaks`；deep-check **7／6 steps ok**；zh-check 两章 `all clear`；Step 1／2／3 与 Ch.13 Step 7 readability **0 mechanical**；探针 **all clear**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **分数**：Step 1 **12/12**；Step 2 **12/12**（4B 的 R2 拆句记为代理分歧，机械门通过）；Step 3 **12/12**（30B 的 R2 拆句、4B 的 R5 记为代理分歧，机械门通过且 30B 的 R5 通过）。这些是机械门＋代理冷读的口径，不是人眼或真实儿童结论；Voxt-143 保持开放。
+- **finding 计数**：修 **1（Voxt-143 第四阶段）**；关闭／新增 **0／0**。
+- **提交**：`[d] Ask the seam question generally, compare the numbers, and prove Step 3 (Voxt-143 review)`，含 Ch.13／14 组件、双语 deep、MDX、两章 transcript、探针、两态矩阵、冷读与 VLM、截图与本节；推 `origin/tutorials`。
+- **代表图与地址**：`.bot/out/voxt143-shots/ch13-s7-zh390.png`、`s3-zh390.png`；本地 `http://localhost:4321/learning-sglang/voxt/ch/meeting-live-and-final/?step=7` 与 `/voxt/ch/meeting-speaker-labels/?step=3`（本轮自起 4345，收尾已停）。
+- **下一步（本线）**：同前，取 Voxt 里最老且无已推或未提交修复的开放 P0／P1，避开暂缓的 Voxt-116～125 与已推的 135～143。

@@ -1,0 +1,182 @@
+[
+  {
+    "config": "en-desktop",
+    "step": 1,
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt143-states/en-desktop-step1-direct-p0.png",
+      ".bot/out/voxt143-states/en-desktop-step1-direct-pf.png"
+    ],
+    "vlm": "<start of description>\nThe image displays a screenshot of a digital document, likely from a software application used for editing or annotating text. The document is titled \"Name tags for voices\" and is part of a chapter labeled \"Chapter 14.\" The main content area shows a section titled \"NAME TAGS • THE GATE\" with a subtitle \"a name tag = which voice said the line.\" Below this, there are three checkboxes labeled \"SYSTEM TRACK,\" \"THREE CHECKS,\" and \"THREE CHECKS,\" with the \"SYSTEM TRACK\" checkbox being selected. The checkboxes are part of a larger section titled \"TAGS AND EVIDENCE.\" The document includes a sidebar with various other topics and a progress bar at the bottom indicating the current page is 01 out of 06. The color scheme of the document is primarily white with black text, and there are red highlights and lines used for emphasis. The bottom of the document has a navigation bar with links such as \"Live first, final later\" and \"Work on the final transcript.\" The overall layout suggests a structured approach to editing or analyzing a transcript, possibly for a film or audio production."
+  },
+  {
+    "config": "en-desktop",
+    "step": 1,
+    "entry": "prev",
+    "frames": [
+      ".bot/out/voxt143-states/en-desktop-step1-prev-p0.png",
+      ".bot/out/voxt143-states/en-desktop-step1-prev-pf.png"
+    ],
+    "vlm": "<start of description>\nThe image displays a screenshot of a digital document, likely from a software application used for editing or annotating text. The document is titled \"Name tags for voices\" and is part of a chapter labeled \"Chapter 14.\" The main focus is on a section titled \"NAME TAGS • THE GATE,\" which explains that a name tag is a label spoken by the line. Below this, there are three checkboxes labeled \"Three checks,\" with the first checkbox selected, indicating \"MIC TRACK - NO MODEL.\" The selected checkbox is highlighted in red, and the other two are unselected. The text next to the checkbox reads \"00:14 - sounds good,\" suggesting a timestamp and audio playback feature. The document also contains a sidebar with various other topics and a progress bar at the bottom, indicating the user is on page 1 of 6. The overall color scheme of the document is white with black text, and the highlighted checkbox is red. The interface suggests an interactive element, possibly for audio playback or editing."
+  },
+  {
+    "config": "en-desktop",
+    "step": 2,
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt143-states/en-desktop-step2-direct-p0.png",
+      ".bot/out/voxt143-states/en-desktop-step2-direct-pf.png"
+    ],
+    "vlm": "<start of description>\nThe image displays a screenshot of a webpage, likely from an online tutorial or educational resource, focusing on the topic of \"Name tags for voices.\" The layout is divided into two main sections. On the left, there is a navigation menu with various topics such as \"Routes from sound to text,\" \"The language-model name-tag connection,\" and \"The text workshop,\" among others. The right side of the screenshot shows a detailed explanation with a title \"ONE SPEECH MODEL AT A TIME\" and a subtitle \"hold = keeping a model server loaded.\" There are two main visual elements: a diagram labeled \"THE FINAL PASS (Ch. 13's route)\" and \"THE SINGLE SERVER SLOT,\" with a blue box highlighting a specific part of the diagram. The diagram illustrates a process involving a file named \"mic.wav\" being read by a selected model, followed by a system waiting for its turn. The text below the diagram explains the process in more detail, mentioning a \"one-speech-model server\" and a \"name-tag model.\" The bottom of the screenshot contains a navigation bar with a progress indicator showing \"02 / 06.\" The source of the content is cited as \"internal/meeting/finalize.go (the hold release).\" The overall color scheme of the webpage is white with black text, and the highlighted box in the diagram is blue. The screenshot appears to be taken from a computer screen, as indicated by the visible taskbar at the bottom with icons and a battery indicator."
+  },
+  {
+    "config": "en-desktop",
+    "step": 2,
+    "entry": "prev",
+    "frames": [
+      ".bot/out/voxt143-states/en-desktop-step2-prev-p0.png",
+      ".bot/out/voxt143-states/en-desktop-step2-prev-pf.png"
+    ],
+    "vlm": "<start of description>\nThe image displays a screenshot of a webpage, likely from an online tutorial or educational resource, focusing on the topic of \"Name tags for voices.\" The layout is divided into two main sections. On the left, there is a navigation sidebar with various topics listed, such as \"Routes from sound to text,\" \"The language-model connection,\" and \"The text workshop,\" among others. The right side of the screenshot shows a detailed explanation with a heading \"Name tags for voices\" and a subheading \"Attach speaker labels to the finished transcript.\" There are two main boxes, each representing a different slot in a speech model server. The first box is labeled \"ONE SPEECH MODEL BOARD AT A TIME\" and the second box is labeled \"THE SINGLE SERVER SLOT.\" Each box contains text explaining the role of a specific model slot in the speech model server. A red box highlights a particular point in the explanation, indicating a change or focus in the content. The bottom of the screenshot contains a source attribution to \"internal/meeting/finalize.go (the hold release).\" A note at the bottom states, \"Only one speech-model server runs at a time, so the name-tag model waits.\" The overall design is clean and informative, with a focus on clarity and organization."
+  },
+  {
+    "config": "en-desktop",
+    "step": 3,
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt143-states/en-desktop-step3-direct-p0.png",
+      ".bot/out/voxt143-states/en-desktop-step3-direct-pf.png"
+    ],
+    "vlm": "<start of description>\nThe image displays a computer screen with a web page open, showing a tutorial or instructional guide. The page is titled \"Name tags for voices\" and is part of a larger document or website, as indicated by the navigation links at the top and bottom of the page. The main content area is divided into two sections: \"Name tags for voices\" and \"Every request carries the same instruction.\" The \"Name tags for voices\" section has a heading and a brief explanation, followed by a table with two columns: \"REQUEST 1 ANSWERS\" and \"REQUEST 2 ANSWERS.\" The table contains text entries with timestamps and brief descriptions, such as \"00:05 - sure, starting with the March\" and \"01:59 - sounds right.\" The \"Every request carries the same instruction\" section has a heading and a brief explanation, followed by a table with two columns: \"REQUEST 1 ANSWERS\" and \"REQUEST 2 ANSWERS.\" The table contains text entries with timestamps and brief descriptions, such as \"00:05 - sure, starting with the March\" and \"01:59 - sounds right.\" The \"REQUEST 1 ANSWERS\" section has a heading and a brief explanation, followed by a table with two columns: \"REQUEST 1 ANSWERS\" and \"REQUEST 2 ANSWERS.\" The table contains text entries with timestamps and brief descriptions, such as \"00:05 - sure, starting with the March\" and \"01:59 - sounds right.\" The \"REQUEST 2 ANSWERS\" section has a heading and a brief explanation, followed by a table with two columns: \"REQUEST 1 ANSWERS\" and \"REQUEST 2 ANSWERS.\" The table"
+  },
+  {
+    "config": "en-desktop",
+    "step": 3,
+    "entry": "prev",
+    "frames": [
+      ".bot/out/voxt143-states/en-desktop-step3-prev-p0.png",
+      ".bot/out/voxt143-states/en-desktop-step3-prev-pf.png"
+    ],
+    "vlm": "<start of description>\nThe image displays a screenshot of a digital document, likely from a software application, with a focus on a specific section titled \"Name tags for voices.\" The document appears to be part of a larger guide or manual, as indicated by the navigation menu on the left side, which lists various chapters and topics. The main content area shows a highlighted section with a red box, indicating a specific part of the document. Within this highlighted section, there is a title \"Two minutes a request\" and a subtitle \"one request = at most two minutes of the track.\" Below this, there is a table with two columns, the first listing time intervals and the second listing corresponding actions or notes. The table includes entries such as \"request 1: 0:00-1:00,\" \"request 2: 1:59-3:00,\" and \"request 3: 3:00-3:00.\" The table is sourced from \"internal/meeting/finallize.go, chunks.go.\" The bottom of the document states, \"Each request covers at most two minutes of the system track.\" The document's background is white, and the text is primarily black, with some red highlights and blue links. The overall layout suggests an instructional or educational purpose, possibly related to voice recording or transcription."
+  },
+  {
+    "config": "zh-desktop",
+    "step": 1,
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt143-states/zh-desktop-step1-direct-p0.png",
+      ".bot/out/voxt143-states/zh-desktop-step1-direct-pf.png"
+    ],
+    "vlm": "<start of description>\nThe image displays a screenshot of a digital document, likely from a web page or a digital book, with a focus on a specific section. The document is in English and appears to be a part of a larger collection, as indicated by the navigation menu on the left side, which lists various chapters and topics. The main content area shows a highlighted section with a red box, indicating a specific step or instruction. The highlighted section contains a list of steps or instructions, with some steps being marked as complete with a checkmark. The steps are numbered and include brief descriptions, such as \"Let's review the budget\" and \"Let's review the budget,\" suggesting a repetitive or instructional nature. The text is accompanied by a timestamp, indicating the time of the recording or the time of the event being described. The timestamp reads \"00:05 - Let's review the budget.\" The document also includes a navigation bar at the top, with a title \"给声音贴姓名标签\" which translates to \"Give the sound a name tag.\" The bottom of the image shows a progress bar, indicating that the user is on page 1 of 6. The overall layout and design suggest an educational or instructional context, possibly related to language learning or a specific training module."
+  },
+  {
+    "config": "zh-desktop",
+    "step": 1,
+    "entry": "prev",
+    "frames": [
+      ".bot/out/voxt143-states/zh-desktop-step1-prev-p0.png",
+      ".bot/out/voxt143-states/zh-desktop-step1-prev-pf.png"
+    ],
+    "vlm": "<start of description>\nThe image displays a computer screen with a web page open, showing a tutorial or instructional content. The page is in a language that appears to be Chinese, with a sidebar on the left and the main content on the right. The sidebar lists various topics, possibly chapters or sections, with numbers indicating their sequence. The main content area shows a specific step in a process, highlighted in red, with a title \"给声音贴姓名牌\" which translates to \"Give the sound a nameplate.\" Below this title, there is a section titled \"姓名牌·三道检查\" which means \"Nameplate · Three Checks.\" The content includes a paragraph with a timestamp and a list of actions or steps, such as \"Let's review the budget\" and \"Let's review the budget,\" followed by a timestamp \"00:40\" and a statement \"starting with March.\" There is a red box around a section labeled \"三道检查\" which translates to \"Three Checks,\" with a list of steps or criteria for the check. The steps include \"1. 完成会议记录\" which means \"Complete the meeting record,\" \"2. 人机交互的安装\" which means \"Install human-machine interaction,\" and \"3. 会议语言是中文\" which means \"The meeting language is Chinese.\" The steps are numbered from 1 to 3, with a timestamp \"00:14\" and a statement \"sounds good.\" The bottom of the page has a note stating \"只有系统音轨由模型贴姓名牌，还要过三道检查。\" which translates to \"Only the system track by the model sticks the nameplate, but still has to go through three checks.\" The note mentions \"Vox"
+  },
+  {
+    "config": "zh-desktop",
+    "step": 2,
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt143-states/zh-desktop-step2-direct-p0.png",
+      ".bot/out/voxt143-states/zh-desktop-step2-direct-pf.png"
+    ],
+    "vlm": "<start of description>\nThe image displays a computer screen with a web page open, showing a visual tutorial or instructional content. The page is in Chinese and appears to be part of a larger document or presentation, as indicated by the navigation links on the left side. The main content area is divided into two sections, with a large heading at the top that reads \"给声音贴姓名牌\" which translates to \"Give the sound a name tag.\" Below this heading, there are two main boxes, each with a different background color and containing text and images. The left box has a blue background and contains a list of steps or instructions, with the first step highlighted in red. The right box has a black background and contains a diagram with two main components labeled \"mic.wav\" and \"system.wav,\" with a blue line connecting them. The diagram is labeled \"Qwen3-ASR\" and \"Qwen3-ASR\" respectively, suggesting a process or system involving audio recognition. The text below the diagram reads \"识别服务一次只开一个，所以分人模型得排队等它先走。\" which translates to \"Recognition service is only opened once, so the model for each person has to wait for it to finish.\" At the bottom of the page, there is a progress bar indicating that the user is on page 2 of 6. The overall layout suggests an educational or instructional context, possibly related to technology or software."
+  },
+  {
+    "config": "zh-desktop",
+    "step": 2,
+    "entry": "prev",
+    "frames": [
+      ".bot/out/voxt143-states/zh-desktop-step2-prev-p0.png",
+      ".bot/out/voxt143-states/zh-desktop-step2-prev-pf.png"
+    ],
+    "vlm": "CHANGE: The red box visibly changed from Frame 1 to Frame 2.\nMECHANISM: The change is a real mechanism change, as the red box is a new panel added to highlight the step.\nR6: 1, The red box is highlighted, indicating a change in the step without pressing the next button.\nFIG4: Yes, a reader can tell this step's point without a caption, as the red box is a clear visual cue for the change.\nCOLOR5: Yes, the red color carries the meaning of highlighting a specific step.\nIDENTITY: In Frame 2, the meeting is labelled as a new constructed example, as indicated by the text \"给声音贴姓名牌\" which translates to \"Give the sound a name tag\"."
+  },
+  {
+    "config": "zh-desktop",
+    "step": 3,
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt143-states/zh-desktop-step3-direct-p0.png",
+      ".bot/out/voxt143-states/zh-desktop-step3-direct-pf.png"
+    ],
+    "vlm": "<start of description>\nThe image displays a computer screen with a web page open, showing a step-by-step visual tutorial. The tutorial appears to be for a language model or speech recognition system, as indicated by the text \"给声音贴名牌\" which translates to \"Give voice names to labels.\" The page is divided into two main sections: a sidebar on the left and a main content area on the right. The sidebar lists various steps or chapters, with the current focus on \"第14章 给声音贴名牌\" which is highlighted in red. The main content area shows a form with a title \"两分钟一个请求\" meaning \"Two minutes one request,\" and a timer set from 0:00 to 3:00. Below the timer, there's a progress bar indicating the current step out of a total of 6. The form includes a text box with a placeholder \"系统音轨\" which translates to \"system track,\" and a button labeled \"请求1:0:00-1:00:00\" suggesting a request for a specific time range. The bottom of the page has a note stating \"每个请求最多覆盖系统音轨的两分钟。\" meaning \"Each request covers the most two minutes of the system track.\" The source of the content is mentioned as \"internal/meeting/ finalize/go. chunks.go.\" The overall color scheme of the page is white with red highlights and black text. The cursor is visible on the screen, indicating interaction with the webpage."
+  },
+  {
+    "config": "zh-desktop",
+    "step": 3,
+    "entry": "prev",
+    "frames": [
+      ".bot/out/voxt143-states/zh-desktop-step3-prev-p0.png",
+      ".bot/out/voxt143-states/zh-desktop-step3-prev-pf.png"
+    ],
+    "vlm": "<start of description>\nThe image displays a computer screen with a web page open, showing a step-by-step visual tutorial. The tutorial appears to be for a language model or a similar AI tool, as indicated by the text \"给声音贴名牌\" which translates to \"Give voice names to labels.\" The page is divided into two main sections: a navigation menu on the left and a content area on the right. The navigation menu lists various topics, with \"给声音贴名牌\" highlighted, suggesting it is the current focus. The content area shows a form with a red box indicating a specific field for input, likely a request or a parameter for the AI tool. The form has a title \"两分钟一个请求\" which translates to \"Two minutes one request,\" and a timer at the bottom indicating \"每个请求最多覆盖系统音轨的两分钟。\" which translates to \"Each request covers the most system tracks for two minutes.\" The form also includes a timer for a specific request, showing \"请求1: 1:00-2:00\" and \"请求2: 1:59-3:00,\" suggesting a time-based system for the AI tool's operations. The bottom of the page shows a progress bar with \"03 / 06,\" indicating the current step out of a total of six steps. The overall design is clean and minimalistic, with a white background and black text, accented by red highlights for emphasis. The source of the content is mentioned as \"internal/meeting/finalize go,\" suggesting it is an internal document or presentation."
+  },
+  {
+    "config": "zh-390",
+    "step": 1,
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt143-states/zh-390-step1-direct-p0.png",
+      ".bot/out/voxt143-states/zh-390-step1-direct-pf.png"
+    ],
+    "vlm": "CHANGE: The \"3分钟的3分钟构造会议\" label visibly changed from Frame 1 to Frame 2.\nMECHANISM: The change is a real mechanism change, as the label is highlighted and the text is altered.\nR6: 1, because one thing changes, it is highlighted, and the change is visible without pressing next.\nFIG4: Yes, a reader can tell this step's point without a caption because the label \"3分钟的3分钟构造会议\" is highlighted and the text is altered.\nCOLOR5: Yes, the color red carries more than one meaning in Frame 2, as it is used to highlight the label \"3分钟的3分钟构造会议\".\nIDENTITY: In Frame 2, the meeting is labelled as a new constructed example, as indicated by the text \"新的3分钟构造会议\"."
+  },
+  {
+    "config": "zh-390",
+    "step": 1,
+    "entry": "prev",
+    "frames": [
+      ".bot/out/voxt143-states/zh-390-step1-prev-p0.png",
+      ".bot/out/voxt143-states/zh-390-step1-prev-pf.png"
+    ],
+    "vlm": "CHANGE: The object that visibly changed from Frame 1 to Frame 2 is the \"三道检查\" (Three-Check Inspection) section, which has been expanded and detailed with new information.\nMECHANISM: The change is a real mechanism change, as the section has been expanded and new information has been added.\nR6: 1, The change is highlighted without pressing the next button, indicating a real mechanism change.\nFIG4: Yes, a reader can tell this step's point without a caption, as the expanded section with new information suggests a detailed explanation of the \"三道检查\" (Three-Check Inspection) process.\nCOLOR5: Yes, the color blue carries more than one meaning in Frame 2, as it is used to highlight specific parts of the text, such as \"s1\" and \"s2,\" indicating different speakers or actions.\nIDENTITY: In Frame 2, the meeting is labelled as a new constructed example, as indicated by the text \"新的3分钟构造会议\" (a new 3-minute constructed meeting)."
+  },
+  {
+    "config": "zh-390",
+    "step": 2,
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt143-states/zh-390-step2-direct-p0.png",
+      ".bot/out/voxt143-states/zh-390-step2-direct-pf.png"
+    ],
+    "vlm": "CHANGE: The object that visibly changed from Frame 1 to Frame 2 is the status of the \"system.wav\" file, which changed from \"等待\" (waiting) to \"在读\" (reading).\nMECHANISM: The change is a real mechanism change, as the status of the \"system.wav\" file has been updated.\nR6: 1, The change is highlighted without pressing the next button, indicating a real mechanism change.\nFIG4: Yes, a reader can tell this step's point without a caption, as the status of the \"system.wav\" file has changed from \"等待\" to \"在读,\" indicating that the file is now being read.\nCOLOR5: Yes, the color blue is used to highlight the \"mic.wav\" file in Frame 1, indicating it is in the process of being read, and it is not used in Frame 2.\nIDENTITY: In Frame 2, the meeting is labelled as a new constructed example, as indicated by the text \"选中的模型·被占用\" (Selected model·Occupied)."
+  },
+  {
+    "config": "zh-390",
+    "step": 2,
+    "entry": "prev",
+    "frames": [
+      ".bot/out/voxt143-states/zh-390-step2-prev-p0.png",
+      ".bot/out/voxt143-states/zh-390-step2-prev-pf.png"
+    ],
+    "vlm": "CHANGE: The object that visibly changed from Frame 1 to Frame 2 is the \"system.wav\" file, which is highlighted in red in Frame 2.\nMECHANISM: The change is a real mechanism change, as the file is highlighted and the text indicates it is in the process of being read.\nR6: 1, The change is highlighted without pressing the next button, indicating a real mechanism change.\nFIG4: Yes, a reader can tell this step's point without a caption, as the highlighted file and the text \"system.wav\" in red indicate that it is the focus of this step.\nCOLOR5: Yes, the color red carries more than one meaning; it highlights the file \"system.wav\" and indicates that it is currently being read.\nIDENTITY: In Frame 2, the meeting is labelled as a new constructed example, as indicated by the text \"系统.wav\" and the context of the image."
+  },
+  {
+    "config": "zh-390",
+    "step": 3,
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt143-states/zh-390-step3-direct-p0.png",
+      ".bot/out/voxt143-states/zh-390-step3-direct-pf.png"
+    ],
+    "vlm": "<start of description>\nThe image displays a screenshot of a digital document or application interface, specifically from a section titled \"Inside Voxt\" which appears to be part of a larger educational or instructional material. The language is English, and the chapter is indicated as \"14th Chapter.\" The interface is divided into two main sections with a white background and black text. The upper section has a heading \"English\" and a subheading \"Chapter 14.\" Below this, there is a navigation bar with options such as \"English,\" \"Chapter,\" and \"Read more.\" The main content area is divided into two columns. The left column has a heading \"Two minutes one request\" and a subheading \"One request = 最多读两分钟音轨\" which translates to \"One request ="
+  },
+  {
+    "config": "zh-390",
+    "step": 3,
+    "entry": "prev",
+    "frames": [
+      ".bot/out/voxt143-states/zh-390-step3-prev-p0.png",
+      ".bot/out/voxt143-states/zh-390-step3-prev-pf.png"
+    ],
+    "vlm": "CHANGE: The red rectangle visibly changed from Frame 1 to Frame 2.\nMECHANISM: The change is a real mechanism change, as the red rectangle is a new panel added to highlight the step.\nR6: Yes, one thing changes, it is highlighted, and the change is visible without pressing next.\nFIG4: Yes, a reader can tell this step's point without a caption because the red rectangle is a visual cue indicating the focus of the step.\nCOLOR5: Yes, the red colour carries the meaning of highlighting a specific area for attention.\nIDENTITY: In Frame 2, the meeting is labelled as a new constructed example, as indicated by the text \"Chapter 13\" and \"第14 章\" which translates to \"Chapter 14\"."
+  }
+]

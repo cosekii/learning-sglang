@@ -49,7 +49,7 @@ MTD reads the system track in pieces. Step 3 shows how big one piece is and what
 - A three-minute `system.wav` timeline (constructed). **Request 1** brackets 0:00–2:00; **request 2**'s bracket first sits flush at 2:00–3:00, and the restart rule then pulls its start back to 1:59, shading the one-second overlap 1:59–2:00: a cut at the cap restarts 1 s early.
 - The shared instruction, shortened: "start each segment with a timestamp and a speaker label ([S01], [S02], …)".
 - Request 1's answer: `[S01] 00:05 · let's review the budget`, `[S02] 00:40 · sure, starting with March`, `[S02] 01:59 · sounds right`.
-- The stored form: S01 → `s1`, S02 → `s2` (the leading zero drops), and the reason for two minutes: a dictation waits at most one request, and the model's own split is 20 min.
+- The stored form: S01 → `s1`, S02 → `s2` (the leading zero drops), and the reason for two minutes: a dictation waits at most one request, and the model's own split is 20 min; 20 ÷ 2 = 10× the request cap.
 
 ### Formula
 
