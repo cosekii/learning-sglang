@@ -1,0 +1,15 @@
+{
+  "scope": "sequential: earlier chapters + Ch.15 Steps 1-3; Step 3 tested",
+  "excerpt_chars": 3305,
+  "earlier_chars": 1240,
+  "results": [
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "response": "R1: Step 3 shows the summary reading the final version of the meeting and making a title, a short description, and a list of things to do.  \n\nR2: YES  \n- The summary re-reads the stored transcript in chunks (windows)  \n- It creates a title, body, and to-dos from the meeting lines  \n\nR3: NONE  \nAll terms (like \"window,\" \"stored transcript,\" \"title,\" \"body,\" \"to-dos\") are explained in earlier chapters or in this excerpt.  \n\nR4: NONE  \nAll sentences in the captions are short and clear. Even the one with \"12,000 runes\" is simple and directly stated.  \n\nR5: YES  \nThe number 145 is checked against the window size of 12,000 runes. The stage says: \"26 + 38 + 31 + 15 + 31 + 4 line breaks = 145 ≤ 12,000 runes → 1 window\" — this shows that 145 is within the window limit.  \n\nR6: YES  \n- The text on stage changes from just the raw meeting lines to the corrected and summarized version  \n- The summary answer appears with a title, content, and to-dos  \n- The structure evolves from raw lines to a structured output (title + body + to-dos)  \n\nHOLES: NONE  \nAll questions are answered using only the earlier chapters and this excerpt. No outside knowledge is used."
+    },
+    {
+      "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+      "response": "R1: The summary reads the corrected meeting notes and makes a short title, main points, and to-do list.  \nR2: YES — \"window\" (chunk size for reading), \"12,000 runes a window\", \"grouped again\", \"cut to 4,000 runes\", \"3 → 1\" (reduction of summaries).  \nR3: NONE  \nR4: YES — \"THE SAME CALL AT FULL LENGTH ≈ three hours (constructed)\" is long; it’s a full sentence with extra detail.  \nR5: YES — 145 is compared to 12,000 runes (the window size), showing it fits in one window.  \nR6: YES — the stage shows the summary re-reading the stored transcript (text appears), then the answer being built (title, content, to-dos appear), and the process of summarizing in rounds (9 windows → 3 summaries → 1 final).  \nHOLES: NONE"
+    }
+  ]
+}

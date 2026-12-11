@@ -1,0 +1,56 @@
+[
+  {
+    "config": "en-desktop",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt15-states/en-desktop-direct-p0.png",
+      ".bot/out/voxt15-states/en-desktop-direct-pf.png"
+    ],
+    "vlm": "CHANGE: The object that visibly changed from Frame 1 to Frame 2 is the content of the summary box. The text within the box updates to include a title, content, and to-do list.\n\nMECHANISM: This change is a real mechanism change. The same object (the summary box) changes its state by updating the text content.\n\nR6: 1. One thing changes, it is highlighted, and the change is visible without pressing next. The summary box updates with new content, and the change is clearly visible.\n\nFIG4: No, from Frame 2 alone, a reader cannot tell this step's point without a caption. The text within the summary box is not sufficient to convey the purpose of the step without additional context.\n\nCOLOR5: Yes, the color red carries more than one meaning in Frame 2. The red box highlights the summary box, and the red text at the bottom of the box indicates the number of runes and line breaks.\n\nARITH: In Frame 2, you can read the sum: \"26 + 38 + 31 + 15 + 31 + 4 line breaks = 145\"."
+  },
+  {
+    "config": "en-desktop",
+    "entry": "prev",
+    "frames": [
+      ".bot/out/voxt15-states/en-desktop-prev-p0.png",
+      ".bot/out/voxt15-states/en-desktop-prev-pf.png"
+    ],
+    "vlm": "CHANGE: The object that visibly changed from Frame 1 to Frame 2 is the content of the JSON object under \"THE ANSWER - ONE JSON OBJECT\". The content of the JSON object has been updated to include a title, content, and to-do list.\n\nMECHANISM: This change is a real mechanism change. The same object (the JSON object) has changed its state by updating its content.\n\nR6: 1. One thing changes, it is highlighted, and the change is visible without pressing next. The change is visible because the JSON object is highlighted and its content has been updated.\n\nFIG4: No, from Frame 2 alone, a reader cannot tell this step's point without a caption. The content of the JSON object is updated, but the purpose or significance of this update is not immediately clear without additional context.\n\nCOLOR5: Yes, the color red carries more than one meaning in Frame 2. The red box highlights the JSON object, and the red arrow points to the JSON object, indicating its importance.\n\nARITH: In Frame 2, you can read the sum \"26 + 38 + 31 + 15 + 31 + 4 line breaks = 145\"."
+  },
+  {
+    "config": "zh-desktop",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt15-states/zh-desktop-direct-p0.png",
+      ".bot/out/voxt15-states/zh-desktop-direct-pf.png"
+    ],
+    "vlm": "### CHANGE:\nThe object or value visibly changed from Frame 1 to Frame 2 is the content of the JSON object and the explanation of the process. In Frame 1, the JSON object is partially visible, and in Frame 2, it is fully visible with additional explanatory text.\n\n### MECHANISM:\nThe change is a real mechanism change. The same object (the JSON object and the explanatory text) changes its state by becoming fully visible and providing more detailed information.\n\n### R6:\n1. One thing changes, it is highlighted, and the change is visible without pressing next.\nThe change is visible in Frame 2 because the JSON object and the explanatory text are fully visible, and the reader can understand the process without needing to press next.\n\n### FIG4:\nNo, a reader cannot tell this step's point without a caption. The explanation in Frame 2 is more detailed and requires context to understand the process fully.\n\n### COLOR5:\nNo, there is no color that carries more than one meaning in Frame 2.\n\n### ARITH:\nIn Frame 2, you can read the sum: \"26 + 38 + 31 + 15 + 31 + 4 line breaks = 145\"."
+  },
+  {
+    "config": "zh-desktop",
+    "entry": "prev",
+    "frames": [
+      ".bot/out/voxt15-states/zh-desktop-prev-p0.png",
+      ".bot/out/voxt15-states/zh-desktop-prev-pf.png"
+    ],
+    "vlm": "### CHANGE:\nThe object or value visibly changed from Frame 1 to Frame 2 is the text content within the highlighted box. The text content has been updated to include a JSON object structure with fields for \"title,\" \"content,\" and \"todo_list.\"\n\n### MECHANISM:\nThe change is a real mechanism change. The same object (the text content within the highlighted box) has changed its state from plain text to a structured JSON object.\n\n### R6:\n1. One thing changes, it is highlighted, and the change is visible without pressing next.\nThe change is visible because the text content within the highlighted box has been updated to a structured JSON object, which is clearly different from the plain text in Frame 1.\n\n### FIG4:\nNo. The reader cannot tell this step's point without a caption because the JSON structure and its purpose are not immediately clear from Frame 2 alone. The caption is necessary to understand the context and the purpose of the JSON object.\n\n### COLOR5:\nNo. There is no color in Frame 2 that carries more than one meaning.\n\n### ARITH:\nIn Frame 2, you can read the sum: \"26 + 38 + 31 + 15 + 31 + 4 line breaks = 145\"."
+  },
+  {
+    "config": "zh-390",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt15-states/zh-390-direct-p0.png",
+      ".bot/out/voxt15-states/zh-390-direct-pf.png"
+    ],
+    "vlm": "### CHANGE:\nThe object or value that visibly changed from Frame 1 to Frame 2 is the addition of a JSON structure at the bottom of the screen. This JSON structure includes a title, content, and a todo list, which were not present in Frame 1.\n\n### MECHANISM:\nThis change is a real mechanism change. The JSON structure represents a new data format that was introduced and is now displayed on the screen.\n\n### R6:\n1 (one thing changes, it is highlighted, and the change is visible without pressing next).\nThe JSON structure is highlighted and clearly visible, indicating a change in the content being displayed.\n\n### FIG4:\nNo. The JSON structure is new and does not provide context or explanation in Frame 2 alone. A caption would be necessary to understand the purpose and significance of the JSON data.\n\n### COLOR5:\nNo. The color does not carry more than one meaning in Frame 2. The colors are used consistently for text and background, with no additional symbolic meanings.\n\n### ARITH:\nIn Frame 2, you can read the sum: \"26 + 38 + 31 + 15 + 31 + 4 line breaks = 145\"."
+  },
+  {
+    "config": "zh-390",
+    "entry": "prev",
+    "frames": [
+      ".bot/out/voxt15-states/zh-390-prev-p0.png",
+      ".bot/out/voxt15-states/zh-390-prev-pf.png"
+    ],
+    "vlm": "### CHANGE:\nThe object or value that visibly changed from Frame 1 to Frame 2 is the addition of a JSON structure at the bottom of the screen. This JSON structure includes a title, content, and a todo list, which were not present in Frame 1.\n\n### MECHANISM:\nThis change is a real mechanism change. The JSON structure represents a new object (data structure) that is introduced and filled with specific information, which is not present in the previous frame.\n\n### R6:\n1 (one thing changes, it is highlighted, and the change is visible without pressing next).\nThe JSON structure is highlighted and clearly visible, indicating a new step in the process.\n\n### FIG4:\nYes, a reader can tell this step's point without a caption. The JSON structure provides a clear summary of the meeting's plan and tasks, which is the point of this step.\n\n### COLOR5:\nYes, the color red carries more than one meaning in Frame 2. The red box highlights the JSON structure, drawing attention to it as a new and important element in the process.\n\n### ARITH:\nIn Frame 2, you can read the sum: \"26 + 38 + 31 + 15 + 31 + 4 line breaks = 145\"."
+  }
+]

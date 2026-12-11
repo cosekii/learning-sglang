@@ -91,7 +91,7 @@ Proofreading once waited for the meeting to end, and each recognition chunk was 
 ### On the stage
 
 - **The summary re-reads the store**: the transcript as `Speaker：text` record lines — `Me：can Priya join Thursday`, `Speaker 1：she reviews the budget first`, and three more.
-- `26 + 38 + 31 + 15 + 31 + 4 newlines = 145 ≤ 12,000 runes → 1 window`: the sum is the five record lines' characters plus the four newlines between them, so the 145 is checkable on the stage.
+- `26 + 38 + 31 + 15 + 31 + 4 line breaks = 145 ≤ 12,000 runes → 1 window`: the sum is the five record lines' characters plus the four line breaks between them, so the 145 is checkable on the stage.
 - **The answer · one JSON object**: `title · "Thursday plan"`, `content · "Priya joins Thursday; budget first, then the file…"`, `todo_list · ["Speaker 1 sends the file Friday"]` — stored on the meeting row as title + summary.
 - **The same call at full length** (constructed, about three hours): `100,000 runes → 9 windows → 9 short summaries → 3 → 1`; every round cuts each answer to 4,000 runes and groups again.
 - One line: the summary is written in your main language.
