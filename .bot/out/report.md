@@ -13484,3 +13484,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：`[d] Say new constructed example and keep the meeting's own untagged lines (Voxt-143 review)`，含组件、双语 deep、MDX、生成 transcript、探针、截图与本节；推 `origin/tutorials`。
 - **下一步（本线）**：同前，取 Voxt 里最老且无已推或未提交修复的开放 P0／P1，避开暂缓的 Voxt-116～125 与已推的 135～143。
 - **现场**：本地 `node_modules` 已装（gitignore）；自起 astro dev 4345 收尾时关闭，headless Chrome 随脚本关闭；未目检 PNG，不作视觉通过声明。
+
+## lane d · 2026-12-11 11:20 · Voxt-143 复审第三轮：探针证明回退、Step 2 改成 Ch.13 的路线、补跑冷读与 VLM 两态
+
+- **来源**：复审在 `6519e648` 上指出三点：探针未证明回退且正则双转义、只采样 phase 3；Step 2 仍把对象标成 Chapter 13 的 final pass；R6／#4／#5 与儿童冷读仍 unrun。
+- **修复①（Step 2 身份）**：桌面与手机标签 `THE FINAL PASS (Ch. 13)` → `THE FINAL PASS (Ch. 13's route)`／`会后那一遍（第 13 章的路线）`；Step 2 ARIA 英中改成「这场构造会议的会后那一遍（第 13 章的路线）」；deep EN/ZH 第 29 行改成「this constructed meeting's final pass (Ch. 13's route)」／「这场构造会议的会后那一遍（第 13 章的路线）」。deep 第 15 行的路线说明保留。Step 3 仍是同一场 budget 会议的 0:05／0:40／1:59 行。
+- **修复②（探针）**：`.bot/out/voxt143-probe.mjs` 改用 `RegExp(escape(...))` 单转义；轮询 `data-animation-phase === data-animation-final-phase` 再采样；`svg.textContent` 与 `svg.aria-label` 分开断言；默认 base 改 `http://localhost:4345/learning-sglang`；覆盖 Step 1→2→3 的直接与「前一步 ArrowRight」入口。负控 6/6：旧 `final lines (Ch. 13)`、`final pass (Ch. 13)`、`plain transcript from Ch. 13`、`from Ch. 13, no tags`、`终稿（第 13 章）`、`会后那一遍（第 13 章）` 都被拒斥器命中；Step 1 另断言 `this meeting's own lines` 与 `Ch. 13's route`，Step 2 断言 `Ch. 13's route` 且不含旧对象标注，Step 3 断言 budget 三行。9 个入口 **all clear**。
+- **冷读（`.bot/out/voxt143-coldread.json`，newcomer：current transcript only，Steps 1–3）**：`qwen3:4b` R1「only the system track gets a name tag if three rules are met, and the mic track just says me」、R2 认为 Step 2 有多个新意、R3 列出大量词（含已解释词，属过宽）、R5 指出 `20 min` 无比较、HOLES NONE；`qwen3:30b` R1 正确、R2 认为 Step 3 多个新意、R3 NONE、R5 同指 `20 min`、R6 说三步都有台上变化、HOLES NONE。两模型都无「答不上」的明确洞，但 `20 min` 缺比较是可补的建议；本轮不新增 finding，留待协调定级。
+- **VLM 两态（`.bot/out/voxt143-vlm.json`，qwen2.5vl:7b）**：18 对 initial／final，覆盖 EN desktop、ZH desktop、ZH 390 × direct／prev × Steps 1–3。R6 基本 **1–2**（Step 1 打标签、Step 2 服务槽位交接与音轨状态、Step 3 时间线与请求），机制变化可见；IDENTITY 多数读到 `new constructed 3-minute meeting, not Ch. 13's` 或 `Ch. 13's route`。COLOR5 回答噪声大（常把高亮当「一色两义」），#4 在 Step 3 多次判「需要 caption」。这是 7B 代理，不是真实儿童或人眼；只作为可见变化与标签文字的旁证，不宣称视觉通过。
+- **硬门（dev 4345）**：`npm run build` **122 页**；`BOOK=voxt ONLY=14` transcript **6 steps** 无 flag；`BOOK=voxt ONLY=14` mobile 三宽、`STEP=1 LANG=zh` 与 `STEP=2 LANG=zh` 三宽均 `no layout breaks`；deep-check **6 steps ok**；zh-check `all clear`；Step 1／2 readability **0 mechanical**；探针 **all clear**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **分数与洞**：机械门全过。R6 有 VLM 代理 1–2，但真实儿童冷读与人眼实图仍未做；#4 的 VLM 噪声与 Step 3 的 caption 依赖保留为 unrun，不报整章 12/12；Voxt-143 保持开放。
+- **finding 计数**：修 **1（Voxt-143 第三阶段）**；关闭／新增 **0／0**。
+- **提交**：`[d] Follow the constructed meeting through Step 2 and prove the fallback (Voxt-143 review)`，含组件、双语 deep、生成 transcript、加严探针、两态矩阵、冷读与 VLM 结果、截图与本节；推 `origin/tutorials`。
+- **下一步（本线）**：同前，取 Voxt 里最老且无已推或未提交修复的开放 P0／P1，避开暂缓的 Voxt-116～125 与已推的 135～143。
+- **现场**：本地 `node_modules` 已装（gitignore）；自起 astro dev 4345 收尾时关闭，headless Chrome 随脚本关闭；PNG 未由人眼目检，VLM 结果只是代理。

@@ -26,7 +26,7 @@ MTD is a second speech model, and only one speech-model server runs at a time. S
 
 ### On the stage
 
-- Left: **the final pass** (Ch. 13) with its two tracks in order: `mic.wav` reading with the selected model, then `system.wav` waiting its turn.
+- Left: **this constructed meeting's final pass** (Ch. 13's route) with its two tracks in order: `mic.wav` reading with the selected model, then `system.wav` waiting its turn.
 - Right: **the single server slot**. It first holds `Qwen3-ASR`, your selected model, marked *held*; then the hold releases and the slot empties; then `MOSS-Transcribe-Diarize` starts in the same slot, and the system track enters it.
 - Two lines: MTD cannot start while the selected model's server lives, so the pass lets it go after the mic track. The formula: mic (selected model) → release → system (MTD).
 

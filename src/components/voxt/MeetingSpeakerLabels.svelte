@@ -47,8 +47,8 @@
     en: 'The picture builds in order: a new constructed 3-minute meeting\'s system track holds three final lines, each with a question mark for a name. Three checks appear one at a time: full meeting, the name-tag model installed, and a zh or en language. Then the question marks become tags s1, s2, s2. The mic track never calls the model; Voxt labels its line me directly. Two lines say a failed check keeps this meeting\'s lines untagged (Ch. 13\'s route) and list the chapter\'s six steps.',
     zh: '画面按顺序形成：新的 3 分钟构造会议里，系统音轨有三行终稿，每行的名字都是问号。三道检查逐个出现：完整会议、分人模型已安装、语言是中文或英文。随后问号变成标签 s1、s2、s2。麦克风音轨不调用模型，由 Voxt 直接标 me。最后两行说明检查不过，这场会议自己的行就不贴标签（走第 13 章的路线），并列出本章六步。',
   }, {
-    en: 'The picture builds in order: the final pass reads mic.wav with the selected model Qwen3-ASR, whose server sits in the single speech-model slot under a hold. The mic track finishes, the hold releases and the slot empties, then MOSS-Transcribe-Diarize starts in the same slot and the system track enters it. Two lines explain: the name-tag model cannot start while the selected model lives, so the pass lets it go first.',
-    zh: '画面按顺序形成：会后那一遍用选中的 Qwen3-ASR 读 mic.wav，它的服务在唯一的识别服务槽位里被占用着。麦克风音轨读完，占用释放，槽位空出来，MOSS-Transcribe-Diarize 在同一个槽位启动，系统音轨进入。两行解释：分人模型在选中模型开着时启动不了，所以先放掉它。',
+    en: 'The picture builds in order: this constructed meeting\'s final pass (Ch. 13\'s route) reads mic.wav with the selected model Qwen3-ASR, whose server sits in the single speech-model slot under a hold. The mic track finishes, the hold releases and the slot empties, then MOSS-Transcribe-Diarize starts in the same slot and the system track enters it. Two lines explain: the name-tag model cannot start while the selected model lives, so the pass lets it go first.',
+    zh: '画面按顺序形成：这场构造会议的会后那一遍（第 13 章的路线）用选中的 Qwen3-ASR 读 mic.wav，它的服务在唯一的识别服务槽位里被占用着。麦克风音轨读完，占用释放，槽位空出来，MOSS-Transcribe-Diarize 在同一个槽位启动，系统音轨进入。两行解释：分人模型在选中模型开着时启动不了，所以先放掉它。',
   }, {
     en: 'The picture builds in order: a three-minute system.wav timeline gets a bracket for request 1 from 0:00 to 2:00, then request 2 arrives flush at 2:00–3:00, and the restart rule pulls its start back to 1:59 with the one-second overlap shaded. The shared instruction appears, then request 1\'s answer lines with S01 and S02 tags, and last the stored form s1 and s2 with the reason for two minutes.',
     zh: '画面按顺序形成：三分钟的 system.wav 时间线先出现请求 1 的括号 0:00 到 2:00，请求 2 先顶在 2:00–3:00，提前一秒重来的规则把它的起点拉回 1:59，重叠的一秒打上阴影。随后出现每个请求都带的指令、请求 1 交回的带 S01 和 S02 标签的行，最后换成存起来的 s1 和 s2，并说明为什么是两分钟。',
@@ -277,7 +277,7 @@
         <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('hold = keeping a model server loaded', '占用 = 让模型服务一直开着')}</text>
         {#if !phone}
           <rect x="20" y="80" width="330" height="240" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="40" y="106" class="label">{t('THE FINAL PASS (Ch. 13)', '会后那一遍（第 13 章）')}</text>
+          <text x="40" y="106" class="label">{t("THE FINAL PASS (Ch. 13's route)", '会后那一遍（第 13 章的路线）')}</text>
           <rect x="40" y="126" width="290" height="52" rx="8" fill={phase < 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke="var(--accent)" stroke-width={phase === 0 ? 2 : 1} />
           <text x="56" y="148" class="mono">mic.wav</text>
           <text x="56" y="168" class="detail">{phase < 1 ? t('reading with the selected model…', '正用选中的模型读…') : t('✓ done', '✓ 读完')}</text>
@@ -313,7 +313,7 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/meeting/finalize.go (the hold release).', '出处：internal/meeting/finalize.go（占用释放）。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="30" y="88" class="label">{t('THE FINAL PASS (Ch. 13)', '会后那一遍（第 13 章）')}</text>
+          <text x="30" y="88" class="label">{t("THE FINAL PASS (Ch. 13's route)", '会后那一遍（第 13 章的路线）')}</text>
           <rect x="30" y="100" width="240" height="36" rx="7" fill={phase < 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke="var(--accent)" />
           <text x="42" y="123" class="mono">mic.wav · {phase < 1 ? t('reading…', '在读…') : t('✓ done', '✓ 读完')}</text>
           <rect x="30" y="146" width="240" height="36" rx="7" fill={phase >= 4 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--gen)' : 'var(--muted)'} stroke-dasharray={phase >= 4 ? 'none' : '4 3'} />
