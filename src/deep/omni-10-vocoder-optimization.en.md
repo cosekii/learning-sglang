@@ -133,10 +133,11 @@ Sources: `components/codec_state_pool.py:13-24,63-130`; <code>components/<wbr>co
 
 ### On the stage
 
-- Every timing uses Qwen3-Omni colocated BF16 on one H200, eight rows and one CUDA graph replay. For 20 sorted timings, the median is the average of the 10th and 11th values.
+- Every timing uses Qwen3-Omni colocated BF16 on one H200 and one CUDA graph replay. Each call decodes eight request rows.
+- Each of the four configurations has 20 timed runs: stateless first, slot-backed first, stateless later and slot-backed later. Sort the 20 timings for each configuration. Its displayed value is `median = (sorted run 10 + sorted run 11) ÷ 2`. Lower GPU time is better.
 - Both sides use graph replay, so this comparison isolates stateless windows against slot-backed windows. It does not measure graphs against eager execution.
 - The first window has 10 input frames on both paths. The slot-backed path also writes K/V, convolution histories and overlaps, so its time rises from 3,656.3 to 3,992.0 µs.
-- The later window falls from 35 input frames to 10. Its time falls from 10,777.5 to 4,255.3 µs. All four bars use the same microsecond scale.
+- The later window falls from 35 input frames to 10. Its time falls from 10,777.5 to 4,255.3 µs. All four bars use the same microsecond scale. Phones play the first and later windows in one card, then keep two compact records with both input changes, all four values and both percentages.
 - Blue means stateless and orange means slot-backed. The percentages describe these window GPU timings, not whole-request latency or a universal speedup.
 
 ### Formula and symbols

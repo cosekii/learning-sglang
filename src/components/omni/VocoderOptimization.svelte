@@ -92,7 +92,7 @@
   });
   const fmt = (value: number) => value.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [305, viewportWidth >= 430 ? 310 : 320, 1460, 740, 800, 650, 730, 310][step] : [570, 630, 640, 570, 640, 570, 560, 600][step]);
+  const H = $derived(phone ? [305, viewportWidth >= 430 ? 310 : 320, 1460, 320, 800, 650, 730, 310][step] : [570, 630, 640, 570, 640, 570, 560, 600][step]);
   const roadmap = $derived([
     { title: 'ready windows', body: 'decode them together', titleZh: '准备好的窗口', bodyZh: '放在一起解码' },
     { title: 'earlier decoder work', body: 'keep it for next time', titleZh: '之前算过的内容', bodyZh: '留给下个窗口' },
@@ -406,32 +406,84 @@
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Frame counts, not latency · constructed abort' : 'Input-frame counts, not latency. Constructed abort follows the pinned CUDA cleanup path.', phone ? '帧数不是耗时 · 构造的中止例' : '输入帧数不是耗时。构造的中止例按 pinned CUDA 清理路径演出。')}</text>
       {:else if step === 3}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Measure the slot · 2/3·2/2' : 'Measure the slot · 2 of 3 · 2/2', phone ? '测量 slot · 2/3·2/2' : '测量 slot · 2 / 3 · 2/2')}</text>
-        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? '8 rows · median = mean of sorted #10 and #11' : '8 rows · 20 timings · median averages sorted values 10 and 11', phone ? '8 行 · 20 次排序计时 · 第 10、11 个取均值' : '每次调用 8 行 · 20 次计时 · 排序后第 10、11 个取均值')}</text>
-        <text x={phone ? 18 : 30} y="79" class="label">{t(phone ? 'blue stateless · orange slot · one scale' : 'blue = stateless · orange = slot-backed · one shared scale', phone ? '蓝无状态 · 橙 slot · 同比例' : '蓝 = 无状态 · 橙 = 使用 slot · 同一比例')}</text>
-        {#each [true, false] as first}
-          {@const main = first ? VOC_STATE_FIRST_MAIN_US : VOC_STATE_LATER_MAIN_US}
-          {@const kept = first ? VOC_STATE_FIRST_SLOT_US : VOC_STATE_LATER_SLOT_US}
-          {@const x = phone ? 18 : first ? 30 : 375}
-          {@const y = phone ? first ? 102 : 374 : 102}
-          {@const pw = phone ? 264 : 315}
-          {@const bw = phone ? 125 : 175}
-          {@const mainAt = first ? 1 : 3}
-          {@const keptAt = first ? 2 : 4}
-          <rect x={x} y={y} width={pw} height="260" rx="12" fill="var(--bg)" stroke="var(--line)" />
-          <text x={x + 15} y={y + 28} class="small strong">{first ? t('FIRST WINDOW', '首个窗口') : t('LATER WINDOW', '后续窗口')}</text>
-          <text x={x + 15} y={y + 52} class="small">{first ? t('10 frames + write state', '10 帧 + 写入状态') : t('35 frames → 10 frames', '35 帧 → 10 帧')}</text>
-          <text x={x + 15} y={y + 80} class="small">{t('stateless', '无状态')}</text>
-          <rect x={x + 15} y={y + 89} width={show(mainAt) ? bw * main / VOC_STATE_LATER_MAIN_US : 0} height="27" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 450ms" />
-          <text x={x + 27 + bw} y={y + 109} class="result" opacity={show(mainAt)} style="transition: opacity 300ms">{fmt(main)} µs</text>
-          <text x={x + 15} y={y + 145} class="small">{t('slot-backed', '使用 slot')}</text>
-          <rect x={x + 15} y={y + 154} width={show(keptAt) ? bw * kept / VOC_STATE_LATER_MAIN_US : 0} height="27" rx="5" fill="var(--gen-soft)" stroke="var(--gen)" style="transition: width 450ms" />
-          <text x={x + 27 + bw} y={y + 174} class="result" opacity={show(keptAt)} style="transition: opacity 300ms">{fmt(kept)} µs</text>
-          <text x={x + 15} y={y + 229} class="result" opacity={show(keptAt)} style="transition: opacity 300ms">{first ? '+' : '−'}{fmt(first ? VOC_STATE_FIRST_CHANGE_PERCENT : VOC_STATE_LATER_REDUCTION_PERCENT)}% {t('time', '耗时')}</text>
-        {/each}
-        <g opacity={show(5)} style="transition: opacity 300ms">
-          <text x={W / 2} y={phone ? 674 : 444} text-anchor="middle" class="small strong">{t(phone ? 'Both replay one CUDA graph' : 'Both sides replay one CUDA graph; only the window path changes.', phone ? '两边都重放一次 CUDA graph' : '两边都重放一次 CUDA graph；只有窗口路径不同。')}</text>
-          <text x={W / 2} y={phone ? 700 : 478} text-anchor="middle" class="small">{t(phone ? 'Window GPU time, not request latency' : 'These are window GPU times, not whole-request latency.', phone ? '窗口 GPU 耗时，不是请求延迟' : '这些是窗口 GPU 耗时，不是整个请求的延迟。')}</text>
-        </g>
+        <text x="18" y="55" class="pt">·</text>
+        <text x="30" y="55" class="label">{t('8 requests per call', '每次调用 8 个请求')}</text>
+        <text x="18" y="79" class="pt">·</text>
+        <text x="30" y="79" class="label">{t(phone ? '20 timed runs per bar' : 'Each configuration: 20 timed runs', phone ? '每根横条 20 次计时' : '每种配置：20 次计时')}</text>
+        {#if phone}
+          <text x="158" y="55" class="pt">·</text>
+          <text x="170" y="55" class="label">{t('median of sorted runs', '排序后的中位数')}</text>
+          <text x="170" y="79" class="label">= (#10 + #11) ÷ 2</text>
+          <text x="18" y="103" class="pt">·</text>
+          <text x="30" y="103" class="label">{t('lower GPU time = better', 'GPU 耗时越短越好')}</text>
+        {:else}
+          <text x="328" y="55" class="pt">·</text>
+          <text x="340" y="55" class="label">{t('median = (sorted run 10 + run 11) ÷ 2', '中位数 =（排序后第 10 次 + 第 11 次）÷ 2')}</text>
+          <text x="328" y="79" class="pt">·</text>
+          <text x="340" y="79" class="label">{t('lower GPU time = better', 'GPU 耗时越短越好')}</text>
+        {/if}
+        {#if phone}
+          {#if phase < 5}
+            {@const first = phase < 3}
+            {@const main = first ? VOC_STATE_FIRST_MAIN_US : VOC_STATE_LATER_MAIN_US}
+            {@const kept = first ? VOC_STATE_FIRST_SLOT_US : VOC_STATE_LATER_SLOT_US}
+            {@const mainAt = first ? 1 : 3}
+            {@const keptAt = first ? 2 : 4}
+            <g data-measure-window={first ? 'first' : 'later'}>
+              <rect x="18" y="122" width="264" height="118" rx="10" fill="var(--bg)" stroke="var(--line)" />
+              <text x="30" y="142" class="small strong">{first ? t('FIRST WINDOW', '首个窗口') : t('LATER WINDOW', '后续窗口')}</text>
+              <text x="270" y="142" text-anchor="end" class="result" opacity={show(keptAt)} style="transition: opacity 300ms">{first ? '+' : '−'}{fmt(first ? VOC_STATE_FIRST_CHANGE_PERCENT : VOC_STATE_LATER_REDUCTION_PERCENT)}%</text>
+              <text x="30" y="160" class="small">{first ? t('10 frames + write state', '10 帧 + 写入状态') : t('35 frames → 10 frames', '35 帧 → 10 帧')}</text>
+              <text x="30" y="183" class="small">{t('blue = stateless', '蓝 = 无状态')}</text>
+              <text x="270" y="183" text-anchor="end" class="result" opacity={show(mainAt)} style="transition: opacity 300ms">{fmt(main)} µs</text>
+              <rect x="30" y="189" width={show(mainAt) ? 100 * main / VOC_STATE_LATER_MAIN_US : 0} height="8" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 450ms" />
+              <text x="30" y="211" class="small">{t('orange = slot-backed', '橙 = 使用 slot')}</text>
+              <text x="270" y="211" text-anchor="end" class="result" opacity={show(keptAt)} style="transition: opacity 300ms">{fmt(kept)} µs</text>
+              <rect x="30" y="217" width={show(keptAt) ? 100 * kept / VOC_STATE_LATER_MAIN_US : 0} height="8" rx="3" fill="var(--gen-soft)" stroke="var(--gen)" style="transition: width 450ms" />
+            </g>
+          {:else}
+            {#each [true, false] as first}
+              {@const main = first ? VOC_STATE_FIRST_MAIN_US : VOC_STATE_LATER_MAIN_US}
+              {@const kept = first ? VOC_STATE_FIRST_SLOT_US : VOC_STATE_LATER_SLOT_US}
+              {@const y = first ? 122 : 188}
+              <g data-measure-summary={first ? 'first' : 'later'}>
+                <rect x="18" y={y} width="264" height="58" rx="9" fill="var(--bg)" stroke="var(--line)" />
+                <text x="30" y={y + 18} class="small strong">{first ? t('FIRST WINDOW', '首个窗口') : t('LATER WINDOW', '后续窗口')}</text>
+                <text x="270" y={y + 18} text-anchor="end" class="result">{first ? '+' : '−'}{fmt(first ? VOC_STATE_FIRST_CHANGE_PERCENT : VOC_STATE_LATER_REDUCTION_PERCENT)}%</text>
+                <rect x="30" y={y + 28} width="8" height="8" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+                <text x="43" y={y + 37} class="small">{fmt(main)}</text>
+                <text x="111" y={y + 37} class="small">→</text>
+                <rect x="130" y={y + 28} width="8" height="8" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+                <text x="143" y={y + 37} class="small">{fmt(kept)} µs</text>
+                <text x="30" y={y + 51} class="small">{first ? t('10 frames + write state · stateless → slot', '10 帧 + 写入状态 · 无状态 → slot') : t('35 → 10 frames · stateless → slot', '35 → 10 帧 · 无状态 → slot')}</text>
+              </g>
+            {/each}
+            <text x="150" y="268" text-anchor="middle" class="small strong">{t('Both replay one graph · same scale', '两边都重放 graph · 同一比例')}</text>
+            <text x="150" y="292" text-anchor="middle" class="small">{t('not whole-request latency', '不是整个请求延迟')}</text>
+          {/if}
+        {:else}
+          {#each [true, false] as first}
+            {@const main = first ? VOC_STATE_FIRST_MAIN_US : VOC_STATE_LATER_MAIN_US}
+            {@const kept = first ? VOC_STATE_FIRST_SLOT_US : VOC_STATE_LATER_SLOT_US}
+            {@const x = first ? 30 : 375}
+            {@const mainAt = first ? 1 : 3}
+            {@const keptAt = first ? 2 : 4}
+            <rect x={x} y="102" width="315" height="260" rx="12" fill="var(--bg)" stroke="var(--line)" />
+            <text x={x + 15} y="130" class="small strong">{first ? t('FIRST WINDOW', '首个窗口') : t('LATER WINDOW', '后续窗口')}</text>
+            <text x={x + 15} y="154" class="small">{first ? t('10 frames + write state', '10 帧 + 写入状态') : t('35 frames → 10 frames', '35 帧 → 10 帧')}</text>
+            <text x={x + 15} y="182" class="small">{t('blue = stateless', '蓝 = 无状态')}</text>
+            <rect x={x + 15} y="191" width={show(mainAt) ? 175 * main / VOC_STATE_LATER_MAIN_US : 0} height="27" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 450ms" />
+            <text x={x + 202} y="211" class="result" opacity={show(mainAt)} style="transition: opacity 300ms">{fmt(main)} µs</text>
+            <text x={x + 15} y="247" class="small">{t('orange = slot-backed', '橙 = 使用 slot')}</text>
+            <rect x={x + 15} y="256" width={show(keptAt) ? 175 * kept / VOC_STATE_LATER_MAIN_US : 0} height="27" rx="5" fill="var(--gen-soft)" stroke="var(--gen)" style="transition: width 450ms" />
+            <text x={x + 202} y="276" class="result" opacity={show(keptAt)} style="transition: opacity 300ms">{fmt(kept)} µs</text>
+            <text x={x + 15} y="331" class="result" opacity={show(keptAt)} style="transition: opacity 300ms">{first ? '+' : '−'}{fmt(first ? VOC_STATE_FIRST_CHANGE_PERCENT : VOC_STATE_LATER_REDUCTION_PERCENT)}% {t('time', '耗时')}</text>
+          {/each}
+          <g opacity={show(5)} style="transition: opacity 300ms">
+            <text x="360" y="444" text-anchor="middle" class="small strong">{t('Both sides replay one CUDA graph; only the window path changes.', '两边都重放一次 CUDA graph；只有窗口路径不同。')}</text>
+            <text x="360" y="478" text-anchor="middle" class="small">{t('One shared scale · these are window GPU times, not whole-request latency.', '同一比例 · 这些是窗口 GPU 耗时，不是整个请求的延迟。')}</text>
+          </g>
+        {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'PR #2909 · Qwen3-Omni BF16 · H200' : 'Public PR #2909 · Qwen3-Omni colocated BF16 on H200 · median of 20 graph replays.', phone ? 'PR #2909 · Qwen3-Omni BF16 · H200' : '公开 PR #2909 · Qwen3-Omni 同卡 BF16 · H200 · 20 次 graph 重放取中位数。')}</text>
       {:else if step === 4}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Replay one shape · 3/3·1/2' : 'Replay an exact shape · 3 of 3 · 1/2', phone ? '重放精确形状 · 3/3·1/2' : '重放精确形状 · 3 / 3 · 1/2')}</text>

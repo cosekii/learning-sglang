@@ -1,3 +1,19 @@
+## 2026-12-11 06:15 PST · lane k1 · Omni-117 Chapter 10 Step 4：展开测量口径并保住手机因果链
+
+- **范围与选单**：开始 HEAD＝`cb98b16b`，工作树干净。Omni-114～116 已推，保持原样；Omni 没有开放 P0。本轮只修 **Omni-117** 的 Chapter 10 Step 4、双语 deep／MDX、生成 transcript 和本报告，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-117 修复材料**，finding 不自行关闭。
+- **测量口径与来源**：台上分行写明每次调用 **8 个请求**、每种配置 **20 次计时**、`median = (sorted run 10 + run 11) ÷ 2` 和 **GPU 耗时越短越好**；手机把排序中位数拆成两行。双语 deep 明确四种配置分别是无状态／slot 的首个／后续窗口。保留 PR #2909 的 H200、BF16、一次 graph replay、四个原始耗时、9.2%／60.5% 和同一比例，不新增测量值。
+- **手机纵向与因果链**：修改前中文 390 px 的 SVG 高 **870.265625 px**、caption `y=1132.96875`、controls 底边 **1331.140625 px**。手机改为单卡依次播放首个／后续窗口，末相两张紧凑卡保留 `10 frames + write state`、`35 → 10 frames`、四个数值和两个百分比；viewBox 高从 **740** 降为 **320**，没有缩字。审计矩阵中的手机 controls 底边最大 **833.8125 px**。
+- **独立复审与整改**：`pstack-reviewer` 因配置模型不存在未运行。general fallback 首轮 **NO-GO：易读 12/12、非视觉 23/24、1 内容洞**，指出手机和 reduced-motion 末相漏掉两组输入变化，无法解释后续窗口为什么加速。补回输入标签并加终相断言后，同一 reviewer 终审 **GO：易读 12/12、非视觉 24/24，0 内容洞、0 个 DOM／几何证据显示洞、must-fix 0**。R1：「保留已存工作让首个窗口慢 9.2%，但后续窗口快 60.5%。」以上是作者侧材料，不是协调 verdict 或实际儿童冷读。scoped M/S/F/X＝**1/0/0/0**。
+- **最终硬门**：`npm run build` **122 页**通过；Chapter 10 transcript 连续两次 SHA-256 均为 `358c6258bf9aee08637e49824292ca60ad281e98a6c2705603624c3176ae7d78`，**8 步、0 flags**；Step 4 readability **0 机械问题**；deep-check **ok（8 steps）**；zh-check **all clear**；英文整章和中文 Step 4 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原。
+- **逐相、drawer 与负控**：`.bot/out/omni117-step4-audit/report.json` 记录 **10 stage entries／50 states（48 ordinary＋2 reduced）＋8 deep entries，failures=[]**。覆盖英中桌面、中文 360／390／430 px、direct／previous、reduced-motion，以及英中四宽 drawer；核对四个测量约定、同尺横条、末相输入与结果、ARIA、文字出界／重叠、caption、手机纵向预算、drawer 焦点与容纳，并验证三项删文负控。最低可见 SVG **10.901041666666666 CSS px**。复跑：`BASE=http://localhost:4924/learning-sglang node .bot/out/omni117-step4-audit.mjs`。
+- **图像与环境边界**：代表图 `.bot/out/omni117-after-desktop/s4-en.png`、`.bot/out/omni117-after-phone/s4-zh.png` 和逐相图已生成；当前模型与 fallback reviewer 均不能读取 PNG，未目检，视觉 #4／#5 和真实儿童冷读继续 **unrun**，不写视觉 GO。未运行真实 SGLang-Omni、公开 Python 测试、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4924** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4924`，打开 `http://localhost:4924/learning-sglang/omni/ch/10-vocoder-optimization/?step=4`。下一单元先重读 direction，再接最老尚无已推修复的合格项，自然候选 Omni-118。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni Chapter 10 Step 4 的 Omni-117：展开 8 请求、20 次计时、排序中位数和「越短越好」，保持原测量值与同尺横条。
+general reviewer 修后 GO：12/12、非视觉 24/24、0 内容洞、0 个 DOM／几何显示洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 50 stage states＋8 deep entries 零失败，手机 controls 最大 833.813 px。代表图未目检；Omni-117 不自行关闭。
+
+---
+
 ## 2026-12-11 03:56 PST · lane k1 · Omni-116 Chapter 10 Step 2：先定义窗口类型，再比较合批
 
 - **范围与选单**：开始 HEAD＝`c41eacbe`，工作树干净。Omni-114／115 和其他已推批次保持原样；本轮只修 **Omni-116** 的 Chapter 10 Step 2、双语 deep／MDX、生成 transcript 和本报告，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-116 修复材料**，finding 不自行关闭。
