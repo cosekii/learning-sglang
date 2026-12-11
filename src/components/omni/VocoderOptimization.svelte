@@ -81,17 +81,18 @@
     return () => timers.forEach(clearTimeout);
   });
   const show = (at: number) => (phase >= at ? 1 : 0);
-  let phone = $state(false);
+  let phone = $state(false), viewportWidth = $state(1440);
   onMount(() => {
     const query = window.matchMedia('(max-width: 900px)');
-    const update = () => (phone = query.matches);
+    const update = () => { phone = query.matches; viewportWidth = window.innerWidth; };
     update();
     query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
+    window.addEventListener('resize', update);
+    return () => { query.removeEventListener('change', update); window.removeEventListener('resize', update); };
   });
   const fmt = (value: number) => value.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [305, 850, 1460, 740, 800, 650, 730, 310][step] : [570, 630, 640, 570, 640, 570, 560, 600][step]);
+  const H = $derived(phone ? [305, viewportWidth >= 430 ? 310 : 320, 1460, 740, 800, 650, 730, 310][step] : [570, 630, 640, 570, 640, 570, 560, 600][step]);
   const roadmap = $derived([
     { title: 'ready windows', body: 'decode them together', titleZh: '准备好的窗口', bodyZh: '放在一起解码' },
     { title: 'earlier decoder work', body: 'keep it for next time', titleZh: '之前算过的内容', bodyZh: '留给下个窗口' },
@@ -240,16 +241,53 @@
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed frame numbers · 800 ms is playback time' : 'Constructed frame numbers; 800 ms is playback time, not compute time.', phone ? '帧号为构造示例 · 800 ms 是播放时长' : '帧号为构造示例；800 ms 是播放时长，不是计算耗时。')}</text>
       {:else if step === 1}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Batch windows · 1/3' : 'Batch matching windows · 1 of 3', phone ? '合并匹配窗口 · 1/3' : '合并匹配窗口 · 1 / 3')}</text>
-        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'this match = same length and window kind' : 'this example matches frame count and window kind', phone ? '本例匹配 = 长度和窗口类型相同' : '本例匹配窗口的帧数和窗口类型')}</text>
-        <text x={phone ? 18 : 30} y="79" class="label">{t('B = requests per call · T = frames per request', 'B = 每次调用的请求数 · T = 每请求的帧数')}</text>
+        <text x={phone ? 18 : 30} y="48" class="label" data-shape-definitions>{t('B = requests per call · T = frames per request', 'B = 每次调用的请求数 · T = 每请求的帧数')}</text>
+        <text x={phone ? 18 : 30} y="66" class="label" data-first-later-definition>{t(phone ? 'first = first pass · later = after it' : 'first = request’s first pass · later = a pass after it', phone ? 'first = 第一次解码 · later = 之后解码' : 'first = 请求的第一次解码 · later = 之后的解码')}</text>
+        <text x={phone ? 18 : 30} y="84" class="label" data-stateless-slot-definitions>{t(phone ? 'window = stateless · slot = saved decoder work' : 'window = stateless · slot = storage for saved decoder work', phone ? 'window = 无状态 · slot = 已存解码工作' : 'window = 无状态 · slot = 已存解码工作的存储位置')}</text>
+        <text x={phone ? 18 : 30} y="102" class="label" data-window-kind-definitions>{t(phone ? 'first = first + slot · next = later + slot' : 'first = first window with a slot · next = later window with a slot', phone ? 'first = 首个有 slot · next = 后续有 slot' : 'first = 有 slot 的首窗口 · next = 有 slot 的后续窗口')}</text>
+        <text x={phone ? 18 : 30} y="120" class="label" data-window-match-rule>{t(phone ? 'match = same T + first/later + slot use' : 'match = same T + first/later position + slot usage', phone ? '匹配 = 同帧数 + 同首/后续 + 同 slot 使用' : '匹配 = 帧数、首个或后续的位置、slot 的使用都相同')}</text>
+        {#if phone}
+          {#if phase < 7}
+            {@const isShared = phase >= 4}
+            <rect x="18" y="134" width="264" height={H - 162} rx="12" fill="var(--bg)" stroke={isShared ? 'var(--accent)' : 'var(--line)'} />
+            <text x="33" y="157" class="small strong">{isShared ? t('BUILDING A SHARED GROUP', '正在组成共享组') : t('SEPARATE CALLS', '独立调用')}</text>
+            <text x="33" y="177" class="small">{VOC_BATCH_REQUEST_COUNT} {t('stateless firsts · 10 new frames each', '个无状态首窗口 · 各 10 帧新内容')}</text>
+            {#if !isShared}
+              {#each ['A', 'B', 'C'] as id, i}
+                <g opacity={show(1 + i)} style="transition: opacity 300ms">
+                  <text x="33" y={200 + i * 25} class="small strong">{id}</text>
+                  <text x="58" y={200 + i * 25} class="code">[B=1,T=10]</text>
+                  <text x="174" y={200 + i * 25} class="small">→ {id} {t('sound', '声音')}</text>
+                </g>
+              {/each}
+              <text x="33" y={H - 41} class="small strong" opacity={show(1)} style="transition: opacity 300ms">{t('calls', '调用')} = {Math.min(phase, VOC_BATCH_CALLS_BEFORE)} · {t('sound chunks', '声音 chunks')} = {Math.min(phase, VOC_BATCH_REQUEST_COUNT)}</text>
+            {:else}
+              <text x="33" y="202" class="code">[B={sharedCount},T=10]</text>
+              {#each ['A', 'B', 'C'] as id, i}
+                <text x="33" y={H - 93 + i * 24} class="small strong">{id}</text>
+                <text x="58" y={H - 93 + i * 24} class="small">{sharedCount > i ? t('joined the group', '已加入共享组') : t('waiting', '等待')}</text>
+              {/each}
+            {/if}
+          {:else}
+            <rect x="18" y="134" width="264" height="66" rx="9" fill="var(--bg)" stroke="var(--line)" />
+            <text x="33" y="153" class="small strong">{t('SEPARATE · 3 calls', '独立 · 3 次调用')}</text>
+            <text x="33" y="171" class="code">A/B/C · [B=1,T=10] each</text>
+            <text x="33" y="190" class="small">→ A/B/C {t('sound', '声音')} · 3 {t('chunks', 'chunks')}</text>
+            <rect x="18" y="208" width="264" height="66" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="33" y="227" class="small strong">{t('SHARED · 1 call', '共享 · 1 次调用')}</text>
+            <text x="33" y="245" class="code">A+B+C · [B=3,T=10]</text>
+            <text x="33" y="264" class="small">→ A/B/C {t('sound', '声音')} · 3 {t('chunks', 'chunks')}</text>
+            <text x="150" y={H - 26} text-anchor="middle" class="result">{VOC_BATCH_CALLS_BEFORE} {t('calls', '次')} → {VOC_BATCH_CALLS_AFTER} {t('call', '次')} · {VOC_BATCH_REQUEST_COUNT} {t('outputs', '份输出')}</text>
+          {/if}
+        {:else}
         {#each [false, true] as shared}
-          {@const x = phone ? 18 : shared ? 375 : 30}
-          {@const y = phone ? shared ? 465 : 102 : 102}
+          {@const x = shared ? 375 : 30}
+          {@const y = phone ? shared ? 474 : 134 : 134}
           {@const pw = phone ? 264 : 315}
-          {@const ph = phone ? 340 : 405}
+          {@const ph = phone ? 330 : 395}
           <rect x={x} y={y} width={pw} height={ph} rx="12" fill="var(--bg)" stroke={shared ? 'var(--accent)' : 'var(--line)'} />
           <text x={x + 15} y={y + 27} class="small strong">{shared ? t(phase >= 7 ? 'ONE SHARED CALL' : 'BUILDING A SHARED GROUP', phase >= 7 ? '一次共享调用' : '正在组成共享组') : t('THREE SEPARATE CALLS', '三次独立调用')}</text>
-          <text x={x + 15} y={y + 51} class="small">{VOC_BATCH_REQUEST_COUNT} {t('first windows · 10 new frames each', '个首个窗口 · 各 10 帧新内容')}</text>
+          <text x={x + 15} y={y + 51} class="small">{VOC_BATCH_REQUEST_COUNT} {t(phone ? 'stateless firsts · 10 new frames each' : 'stateless first windows · 10 new frames each', '个无状态首窗口 · 各 10 帧新内容')}</text>
           {#if shared}
             <rect x={x + 91} y={y + 75} width={pw - 108} height="194" rx="9" fill={sharedCount ? 'var(--accent-soft)' : 'white'} stroke="var(--accent)" />
             <text x={x + 107} y={y + 98} class="code">[B={sharedCount}, T=10]</text>
@@ -270,20 +308,21 @@
             </g>
           {/each}
           <g opacity={shared ? 1 : show(3)} style="transition: opacity 300ms">
-            <text x={x + 15} y={y + 302} class="result">{t('model calls', '模型调用')} = {shared ? (phase >= 7 ? VOC_BATCH_CALLS_AFTER : 0) : VOC_BATCH_CALLS_BEFORE}</text>
-            <text x={x + 15} y={y + 331} class="small strong">{t('sound chunks', '声音 chunks')} = {shared ? (phase >= 7 ? VOC_BATCH_REQUEST_COUNT : 0) : VOC_BATCH_REQUEST_COUNT}</text>
+            <text x={x + 15} y={y + 292} class="result">{t('model calls', '模型调用')} = {shared ? (phase >= 7 ? VOC_BATCH_CALLS_AFTER : 0) : VOC_BATCH_CALLS_BEFORE}</text>
+            <text x={x + 15} y={y + 321} class="small strong">{t('sound chunks', '声音 chunks')} = {shared ? (phase >= 7 ? VOC_BATCH_REQUEST_COUNT : 0) : VOC_BATCH_REQUEST_COUNT}</text>
             {#if !phone}
-              <text x={x + 15} y={y + 370} class="small">{shared ? t(`${sharedCount} rows in the group`, `共享组已有 ${sharedCount} 行`) : t('one row inside each call', '每次调用里的一行')}</text>
+              <text x={x + 15} y={y + 360} class="small">{shared ? t(`${sharedCount} rows in the group`, `共享组已有 ${sharedCount} 行`) : t('one row inside each call', '每次调用里的一行')}</text>
             {/if}
           </g>
         {/each}
+        {/if}
         {#if !phone}
           <g opacity={show(7)} style="transition: opacity 300ms">
             <text x="360" y="548" text-anchor="middle" class="result">{VOC_BATCH_CALLS_BEFORE} {t('calls', '次调用')} → {VOC_BATCH_CALLS_AFTER} {t('call', '次调用')} · {VOC_BATCH_REQUEST_COUNT} {t('separate outputs', '份独立输出')}</text>
             <text x="360" y="582" text-anchor="middle" class="small">{t('Batching changes the call boundary, not who owns each output.', 'batching 改变调用边界，不改变每份输出的归属。')}</text>
           </g>
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Constructed shapes · real groups check more fields' : 'Constructed shapes; real groups also check whether each request uses saved decoder work.', phone ? '构造形状 · 真实分组还检查其他字段' : '构造形状；真实分组还检查每个请求是否使用已存解码工作。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Constructed stateless firsts · first ≠ later' : 'Constructed stateless first passes; first and later windows never share a group.', phone ? '构造的无状态首窗口 · 首个 ≠ 后续' : '构造的无状态首窗口；首个和后续窗口从不同组。')}</text>
       {:else if step === 2}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Codec state · 2/3' : 'Keep decoder work between windows · 2 of 3 · 1/2', phone ? '保留解码工作 · 2/3·1/2' : '在窗口之间保留解码工作 · 2 / 3 · 1/2')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'slot = one request’s saved decoder work' : 'codec-state slot = one request’s saved decoder work', phone ? 'slot = 一个请求已存的解码工作' : 'codec-state slot = 一个请求已存的解码工作')}</text>

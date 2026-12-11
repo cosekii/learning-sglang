@@ -42,15 +42,20 @@ Sources: `components/code2wav_scheduler.py:79-109,999-1011`; Learning SGLang Ch.
 
 ## Step 2 · Batch matching windows
 
-**One sentence.** Three requests with matching first windows enter one three-row model call, and each row still produces its own request's sound.
+**One sentence.** Three requests with matching stateless first windows enter one three-row model call, and each row still produces its own request's sound.
 
 ### On the stage
 
-- `B` counts requests decoded together. `T` counts frames in each request's window. The left panel forms three `[B=1,T=10]` calls. On the right, the same shared box fills from `[B=0,T=10]` to `[B=3,T=10]` as A, B and C join one at a time.
-- These are first windows, so every request has 10 new frames and no earlier context. A, B and C are independent requests, not three pieces of one request.
-- This example matches frame count and first/later kind. Real groups also check whether each request uses saved decoder work. The next step explains that saved work. A first window does not share a group with a later window.
+- The definitions appear before any call. A first window is a request's first pass; a later window comes after that pass. A slot stores saved decoder work. The three decode kinds are `window` for stateless decoding, `first` for a first window with a slot, and `next` for a later window with a slot.
+- A group must match frame count, first/later position and slot usage. A first window never shares a group with a later window, even when both are stateless and have the same frame count.
+- `B` counts requests decoded together. `T` counts frames in each request's window. This example uses three stateless first windows, so every request has 10 new frames and no slot. A, B and C are independent requests, not three pieces of one request.
+- The left panel forms three `[B=1,T=10]` calls. On the right, the same shared box fills from `[B=0,T=10]` to `[B=3,T=10]` as A, B and C join one at a time. Phones play the separate and shared panels one at a time, then keep two compact records with the call counts, shapes and three outputs.
 - After all three rows join, the shared call runs once. Its `model calls` and `sound chunks` counters change from 0 to 1 and 3. Each row returns its own request's sound; batching does not mix the rows or copy one request's sound to another.
-- The comparison counts three model calls before and one after. It does not assign milliseconds or claim that every group has three requests.
+- The comparison counts three model calls before and one after. It does not assign milliseconds or claim that every group has three requests. The next step explains saved decoder work.
+
+### Implementation boundary · not drawn on this step
+
+A slot-backed first window writes initial decoder state. A slot-backed later window reads and advances that saved state. Step 3 animates those actions; this step only defines the slot and the three kinds.
 
 ### Formula and symbols
 

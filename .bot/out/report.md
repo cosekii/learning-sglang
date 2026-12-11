@@ -1,3 +1,19 @@
+## 2026-12-11 03:56 PST · lane k1 · Omni-116 Chapter 10 Step 2：先定义窗口类型，再比较合批
+
+- **范围与选单**：开始 HEAD＝`c41eacbe`，工作树干净。Omni-114／115 和其他已推批次保持原样；本轮只修 **Omni-116** 的 Chapter 10 Step 2、双语 deep／MDX、生成 transcript 和本报告，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-116 修复材料**，finding 不自行关闭。
+- **定义与来源**：phase 0 先给出 `first = 请求的第一次解码`、`later = 之后的解码`，再定义 `window = stateless`、`first = 有 slot 的首窗口`、`next = 有 slot 的后续窗口`。slot 是已存解码工作的存储位置；同组须满足帧数、首个或后续的位置、slot 使用都相同，首个与后续从不同组。构造例明确使用三个无状态首窗口。固定 `code2wav_scheduler.py:999-1079` 与 `test_code2wav_batching.py:111-191` 证明三个匹配字段及同长无状态首／后续仍分批。双语 deep 和 MDX 把首窗口写初始状态、后续读并更新状态标为**本步不画、第 3 步演出**，不再冒充 Step 2 图上内容。
+- **手机纵向修复**：初次紧凑改动前，中文 390 px 的 SVG 高 **999.625 px**、caption `y=1262.328125`、controls 底边 **1460.5 px**。现手机依次播放独立／共享面板，末相用两张紧凑卡保留 3 次独立调用、1 次共享调用、形状和三份输出；桌面保持原双面板。最终中文 360／390／430 px 的 SVG 高分别为 **344.328125／376.328125／405.90625 px**，caption `y=623.40625／639.03125／644.625`，controls 底边 **821.578125／837.203125／842.796875 px**，均低于 844 px；430 px 单独再收 10 个 viewBox 单位，未缩字。
+- **独立复审与整改**：`pstack-reviewer` 因配置模型不存在未运行。general fallback 首轮 **NO-GO：9/12、1 内容洞**，指出 first／later 仍循环定义，deep 把第 3 步的 slot 读写误标为本步图上内容。补显式定义并标记图外实现后，手机终审覆盖 **8 entries × 8 phases＝64 states**：独立调用与声音计数 1→3、共享行数 1→3、末相双卡和桌面原结果均保留，**0 overlap、0 SVG overflow、0 document overflow**。同一 reviewer 最终 **GO：易读 12/12、十项非视觉原项 20/20，0 内容洞、0 个 DOM／几何证据显示洞、must-fix 0**。R1：「三个匹配的首次解码可以合并成一次，首个和后续不能凑一组，每个请求仍拿到自己的声音。」以上是作者侧材料，不是协调 verdict 或实际儿童冷读。scoped M/S/F/X＝**1/0/0/0**。
+- **最终硬门**：`npm run build` **122 页**通过；Chapter 10 transcript 连续两次 SHA-256 均为 `267702e36b10694d45e9a1792038b63ba875af094e76320c984a5b76c3b5c153`，**8 步、0 flags**；Step 2 readability **0 机械问题**；deep-check **ok（8 steps）**；zh-check **all clear**；英文整章和中文 Step 2 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。生成器造成的 `transcript/README.md` 无关 churn 已精确还原。
+- **drawer 与截图证据**：`.bot/out/omni116-deep-audit.json` 记录英中 × 1440／360／390／430 共 **8 entries、failures=[]**，逐项核对 `02 / 08`、final phase 7、`aria-expanded=true`、modal／焦点、实现边界标记、deep／document 横溢、表格容纳、caption、Tab 圈定和 Escape 焦点返回；最低可见 SVG **10.999990625 CSS px**。首轮 Escape 检查因未等待 close event 产生 8 个 harness 失败，等待 150 ms 后全量重跑通过。代表图 `.bot/out/omni116-after-desktop/s2-en.png`、`.bot/out/omni116-after-phone/s2-zh.png`、`.bot/out/omni116-deep-en-1440.png` 和 `.bot/out/omni116-deep-zh-390.png` 已生成；当前模型不能读取 PNG，未目检，视觉 #4／#5 和真实儿童冷读继续 **unrun**，不写 24/24 或视觉 GO。
+- **环境与后续**：未运行真实 SGLang-Omni、公开 Python 测试、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4923** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4923`，打开 `http://localhost:4923/learning-sglang/omni/ch/10-vocoder-optimization/?step=2`。下一单元先重读 direction，再接最老尚无已推修复的合格项，自然候选 Omni-117。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni Chapter 10 Step 2 的 Omni-116：先定义 first／later、window／first／next 和三项匹配条件，再演三个无状态首窗口 3→1 合批；首个与后续明确不同组。
+general reviewer 修后 GO：12/12、非视觉 20/20、0 内容洞、0 个 DOM／几何显示洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 64 stage states＋8 deep entries 零失败，中文手机 controls 最大 842.797 px。代表图未目检；Omni-116 不自行关闭。
+
+---
+
 ## 2026-12-11 00:55 PST · lane k1 · Omni-99 Chapter 6 Step 1：先演出厂零等待与首次 AR 定义
 
 - **范围与选单**：开始 HEAD＝`cac647de`，工作树干净。Omni-114／115、Omni-94～98 已有已推材料，Omni 没有开放 P0；本轮只修最老尚无已推修复的单步项 **Omni-99**，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-99 修复材料**，finding 不自行关闭。
