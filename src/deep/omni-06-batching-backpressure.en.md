@@ -330,7 +330,7 @@ Step 6 adds historical H200 measurements. Batching can improve throughput, but t
 - B1 handles one request per scheduler call. B8 lets one call collect up to eight requests, so those requests can share call and setup work. A cap of eight does not imply one eight-request GPU kernel, and the experiment does not isolate this possible mechanism as the cause of the 37.9% result.
 - The two bars change only FIFO's Code2Wav collection cap: B1 reaches 4.100 requests/s and B8 reaches 5.652. Here B names a batch cap, not request B from earlier steps.
 - The animation reveals B1, then B8 on the same 0–6 axis, then derives the difference and percentage. It replays two quoted averages; it is not a new request trace or benchmark run.
-- The experiment used one H200, the first 200 SeedTTS EN requests, client concurrency 16 and zero deliberate delay. It excluded 50 warmup requests per launch, repeated mixed-reference configurations three times, pinned CPU cores and checked contention.
+- The experiment used one H200, the first 200 SeedTTS EN requests, client concurrency 16 and zero deliberate delay. Those 200 requests contain 131 different reference audios. A mixed-reference configuration means requests used different reference voices, and the experiment repeated that configuration three times. Each launch ran 50 warmup requests before timing and did not count them in the measurements. It also pinned CPU cores and checked contention.
 - The scope card limits the result to this old code and workload. It does not call B8 optimal for every GPU, request distribution or current main.
 - Historical Code2Wav used a cap of eight; the chapter's pinned current-main configuration uses 16 and a changed implementation. These values cannot form a new performance comparison.
 
@@ -367,7 +367,7 @@ This step does not rerun the experiment or evaluate historical reference-aware a
 
 - <code>Awesome-ML-SYS-Tutorial/sglang/<wbr>sglang-omni/batch.md:5-16</code>: opening FIFO B1/B8 values and the H200, request-count, concurrency, delay, warmup and repeat conditions.
 - <code>Awesome-ML-SYS-Tutorial/sglang/<wbr>sglang-omni/batch.md:27-35</code>: distinctions among client concurrency, scheduling batch, internal compute batch and zero delay.
-- <code>Awesome-ML-SYS-Tutorial/sglang/<wbr>sglang-omni/batch.md:119-139</code>: samples, CPU controls, log interpretation and call-count boundary.
+- <code>Awesome-ML-SYS-Tutorial/sglang/<wbr>sglang-omni/batch.md:119-139</code>: samples, CPU controls, log interpretation and call-count boundary; line 121 gives the 131 reference audios.
 - <code>Awesome-ML-SYS-Tutorial/sglang/<wbr>sglang-omni/batch.md:143-164</code>: independent conditions for another batch-size round and why no universal optimum follows.
 - Historical experiment code: `89e60d0bf216bacd0e072d79f969550469614662`; discussion: PR #2271.
 - Current-main contrast: <code>sglang_omni/models/minicpm_o/<wbr>config.py:144-176</code>, with cap 16.

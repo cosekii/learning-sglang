@@ -23,18 +23,19 @@ const mechanismMissing = (text) => phone
     ? !text.includes('可分摊调用和启动成本') || !text.includes('上限 8 ≠ 一个 8 请求 GPU kernel') || !text.includes('B1 = 1 条/次') || !text.includes('B8 = 最多 8 条/次')
     : !text.includes('can share call/setup work') || !text.includes('cap 8 ≠ one 8-request GPU kernel') || !text.includes('B1 = 1 request/call') || !text.includes('B8 = up to 8/call');
 const warmupMissing = (text) => lang === 'zh'
-  ? !text.includes(phone ? '预热 50 剔除' : '50 条预热剔除')
-  : !text.includes(phone ? 'warmup 50 excluded' : '50 warmup requests excluded');
+  ? !text.includes('50 条预热先运行，不计入计时')
+  : !text.includes(phone ? '50 warmups before timing, not counted' : '50 warmups run before timing, not counted');
 const mixedRepeatMissing = (text) => lang === 'zh'
-  ? !text.includes(phone ? '混合参考音频 ×3' : '3 次混合参考音频重复')
-  : !text.includes(phone ? 'mixed-reference ×3' : '3 mixed-reference repeats');
+  ? !text.includes(phone ? '混合参考音频 ×3 = 不同参考声音' : '混合参考音频 ×3 = 使用不同参考声音')
+  : !text.includes(phone ? 'mixed-reference ×3 = different voices' : 'mixed-reference ×3 = different reference voices');
+const referenceVoiceCountMissing = (text) => !text.includes('131');
 const currentCapMissing = (text) => lang === 'zh'
   ? !text.includes(phone ? '当前上限 16' : '不是当前主线的上限 16')
   : !text.includes(phone ? 'current cap 16' : 'not the current cap of 16');
 const deltaMissing = (text) => !text.includes(lang === 'zh' ? '每秒多完成约 1.55 条请求' : 'About 1.55 more completed requests each second');
 const deepRequiredMissing = (text) => lang === 'zh'
-  ? !text.includes('50') || !text.includes('预热') || !text.includes('混合参考音频配置重复三次') || !text.includes('配置为 16') || !text.includes('1.552')
-  : !text.includes('50 warmup requests') || !text.includes('excluded') || !text.includes('mixed-reference configurations three times') || !text.includes('cap of 16') || !text.includes('1.552');
+  ? !text.includes('131') || !text.includes('不同的参考声音') || !text.includes('重复三次') || !text.includes('先运行 50 条预热请求') || !text.includes('计时时不计入它们') || !text.includes('配置为 16') || !text.includes('1.552')
+  : !text.includes('131') || !text.includes('different reference voices') || !text.includes('three times') || !text.includes('50 warmup requests before timing') || !text.includes('did not count them') || !text.includes('cap of 16') || !text.includes('1.552');
 const browser = await launch({ width, height });
 const states = [];
 let negativeControlDetected = false;
@@ -104,13 +105,17 @@ try {
     await sleep(200);
     check(await page.evaluate(`document.querySelector('button.deep')?.getAttribute('aria-expanded') === 'false' && document.activeElement === document.querySelector('button.deep')`), 'Escape did not return focus');
     const negatives = lang === 'zh' ? [
-      state.text.replaceAll('预热', ''),
-      state.text.replaceAll('混合参考音频配置重复三次', ''),
+      state.text.replaceAll('先运行 50 条预热请求', ''),
+      state.text.replaceAll('131', ''),
+      state.text.replaceAll('不同的参考声音', ''),
+      state.text.replaceAll('重复三次', ''),
       state.text.replaceAll('配置为 16', ''),
       state.text.replaceAll('1.552', ''),
     ] : [
-      state.text.replaceAll('50 warmup requests', ''),
-      state.text.replaceAll('mixed-reference configurations three times', ''),
+      state.text.replaceAll('50 warmup requests before timing', ''),
+      state.text.replaceAll('131', ''),
+      state.text.replaceAll('different reference voices', ''),
+      state.text.replaceAll('three times', ''),
       state.text.replaceAll('cap of 16', ''),
       state.text.replaceAll('1.552', ''),
     ];
@@ -199,6 +204,8 @@ try {
       check(!mechanismMissing(text), `batch mechanism missing at phase ${target}`);
       check(!warmupMissing(text), `warmup exclusion missing at phase ${target}`);
       check(!mixedRepeatMissing(text), `mixed-reference repeats missing at phase ${target}`);
+      check(!referenceVoiceCountMissing(text), `reference voice count missing at phase ${target}`);
+      check(text.includes('batch.md / PR #2271') || text.includes('batch.md and PR #2271') || text.includes('batch.md 与 PR #2271'), `source attribution missing at phase ${target}`);
       check(text.includes('0') && text.includes('6'), `shared axis labels missing at phase ${target}`);
       check(text.includes(phone ? (lang === 'zh' ? '不普遍' : 'not universal') : (lang === 'zh' ? '不是所有 GPU 和负载' : 'not every GPU or workload')), `scope boundary missing at phase ${target}`);
       check(!currentCapMissing(text), `current-main boundary missing at phase ${target}`);
@@ -230,11 +237,12 @@ try {
         mechanism: clearAll((el) => el.closest('[data-batch-mechanism="true"]')),
         warmup: clearAll((el) => el.textContent.includes('warmup') || el.textContent.includes('预热')),
         mixed: clearAll((el) => el.textContent.includes('mixed-reference') || el.textContent.includes('混合参考')),
+        voices: clearAll((el) => el.textContent.includes('131')),
         current: clearAll((el) => el.textContent.includes('current cap 16') || el.textContent.includes('not the current cap of 16') || el.textContent.includes('当前上限 16') || el.textContent.includes('不是当前主线的上限 16')),
         delta: clearAll((el) => el.textContent.includes('more completed requests each second') || el.textContent.includes('每秒多完成约')),
       };
     })()`);
-    negativeControlDetected = mechanismMissing(negatives.mechanism) && warmupMissing(negatives.warmup) && mixedRepeatMissing(negatives.mixed) && currentCapMissing(negatives.current) && deltaMissing(negatives.delta);
+    negativeControlDetected = mechanismMissing(negatives.mechanism) && warmupMissing(negatives.warmup) && mixedRepeatMissing(negatives.mixed) && referenceVoiceCountMissing(negatives.voices) && currentCapMissing(negatives.current) && deltaMissing(negatives.delta);
     check(negativeControlDetected, 'stage omission negative controls were not all detected');
     await page.close();
   }

@@ -1,3 +1,18 @@
+## 2026-12-10 23:00 PST · lane k1 · Omni-98 Chapter 6 Step 6：解释混合参考音频与预热
+
+- **范围与选单**：开始 HEAD＝`d8b5723b`，工作树干净。按复审继续同一个 **Omni-98** scoped 单元，只补实验设计词与手机出处，不选择新 finding，不改其他步、其他书或 `.bot/memory/`。Omni-98 仍不自行关闭。
+- **实验设计词**：舞台、双语 deep 和 MDX 现在明确前 200 条 SeedTTS EN 请求含 131 段不同参考音频，`mixed-reference ×3` 表示使用不同参考声音并重复三次；50 条预热请求先运行，不计入计时。来源补点 `batch.md:121`，131 由 `H200_FIFO_REFERENCE_VOICE_COUNT` 提供。桌面机制长行拆成两条，R4 readability 未报警。
+- **手机出处与布局**：紧凑手机卡无条件保留 `batch.md / PR #2271`，英中 360／390／430 px 均有出处；去掉会与公式争同一行的底部重复脚注。新增定义后压缩柱高而不缩字，保留 B1→B8→37.9% 和约 1.55 条的动画、cap 16 边界及全部原有测量结论。
+- **独立复审**：同一 general reviewer 对两项后续缺口给 **scoped GO，must-fix 0**。证据来自源码、DOM 和几何；PNG 未目检，视觉 #4／#5 和真实儿童冷读继续 **unrun**，不写 24/24，不转成协调 verdict。
+- **最终硬门**：`npm run build` **122 页**通过；Chapter 6 transcript 连续两次 SHA-256 均为 `56d4730fdcb0fc9997b1e07be52d5c48bd6e99447447992bc0aabb621ec861ea`，**8 步、0 flags**；Step 6 readability **0 机械问题**；deep-check **ok（8 steps）**；zh-check **all clear**；英文整章和中文 Step 6 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。`transcript/README.md` 的生成器无关 churn 已还原。
+- **逐相与 drawer 证据**：英中 × 1440／360／390／430 × direct／previous 共 **16 stage entries、64 stage states**，英中四宽另有 **8 deep entries**，全部 `failures=[]`、`negativeControlDetected=true`。审计新增 131、不同参考声音、预热先运行且不计时和各宽度出处断言；舞台六类与 deep 六类缺项移除负控均检出。代表图 `.bot/out/omni98-step6-audit/stage-zh-390-direct/s6-zh-390-direct-p3.png` 已生成但未目检。未运行真实模型、GPU、公开 Python 测试、CI、全站回归或辅助技术。自起 **4921** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4921`，打开 `http://localhost:4921/learning-sglang/omni/ch/06-batching-backpressure/?step=6`。下一单元先重读 direction，再接最老尚无已推修复的合格项。
+
+**本轮总结（≤5 行）**：lane k1 补完 Omni-98 的实验设计词：200 条请求含 131 段参考音频，mixed-reference 是使用不同参考声音，50 条预热先运行且不计时；所有手机宽度恢复出处。
+general reviewer scoped GO、must-fix 0；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。矩阵 16 entries、64 stage states＋8 deep states 零失败。
+代表图未目检，视觉 #4／#5 和真实儿童冷读仍 unrun；Omni-98 不自行关闭。
+
+---
+
 ## 2026-12-10 22:40 PST · lane k1 · Omni-98 Chapter 6 Step 6：batch 只可能分摊调用成本
 
 - **范围与选单**：开始 HEAD＝`44c6b590`，工作树干净。Omni-114／115 和 Omni-94～97 已有已推材料，本轮只修最老尚无已推修复的单步项 **Omni-98**，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-98 修复材料**，finding 不自行关闭。

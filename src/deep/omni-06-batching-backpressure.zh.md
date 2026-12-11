@@ -330,7 +330,7 @@ $$P_r=\{x\mid F_{r,x}\geq T\},\qquad C_r=\begin{cases}0&P_r=\varnothing\\1&\text
 - B1 每次 scheduler 调用处理一条请求。B8 让一次调用最多收集八条，这些请求可以分摊调用和启动成本。上限为 8 不等于一个处理八条请求的 GPU kernel；实验也没有单独验证这个可能的机制就是 37.9% 的原因。
 - 两根柱只改变 FIFO 的 Code2Wav 收集上限：B1 为 4.100 requests/s，B8 为 5.652 requests/s。本例的 B 是 batch 上限，不是某条请求的名字。
 - 动画先显示 B1，再在同一根 0–6 轴上显示 B8，最后计算差值和百分比。它只是重现两个历史平均值，不是新的请求轨迹或 benchmark。
-- 实验使用单张 H200、SeedTTS 完整 EN 前 200 条、客户端并发 16、零主动等待。每次启动另做 50 条预热并剔除，混合参考音频配置重复三次，并固定 CPU 核区、检查争用。
+- 实验使用单张 H200、SeedTTS 完整 EN 前 200 条、客户端并发 16、零主动等待。这 200 条请求包含 131 段不同的参考音频。「混合参考音频」表示请求使用不同的参考声音，实验把这个配置重复三次。每次启动先运行 50 条预热请求，计时时不计入它们。实验还固定 CPU 核区并检查争用。
 - 右侧 scope 卡把结论限制在这份旧代码和这组负载。它不把 B8 说成所有 GPU、所有请求分布或当前主线的最优配置。
 - 历史代码的 Code2Wav 上限为 8；本章固定的当前主线配置为 16，且实现已经改变。两个数字不能直接拼成一次新的性能对比。
 
@@ -367,7 +367,7 @@ $$G=\frac{T_8-T_1}{T_1}\times100\%=\frac{5.652-4.100}{4.100}\times100\%\approx37
 
 - <code>Awesome-ML-SYS-Tutorial/sglang/<wbr>sglang-omni/batch.md:5-16</code>：开篇 FIFO B1/B8 数字与 H200、200 条、并发 16、零等待、预热和重复条件。
 - <code>Awesome-ML-SYS-Tutorial/sglang/<wbr>sglang-omni/batch.md:27-35</code>：客户端并发、调度 batch、模型内部计算 batch 与零等待的区别。
-- <code>Awesome-ML-SYS-Tutorial/sglang/<wbr>sglang-omni/batch.md:119-139</code>：样本、CPU 控制、日志解释和调用数边界。
+- <code>Awesome-ML-SYS-Tutorial/sglang/<wbr>sglang-omni/batch.md:119-139</code>：样本、CPU 控制、日志解释和调用数边界；第 121 行给出 131 段参考音频。
 - <code>Awesome-ML-SYS-Tutorial/sglang/<wbr>sglang-omni/batch.md:143-164</code>：另一轮 batch-size 实验的独立条件，以及不能宣布普遍最优的限制。
 - 历史实验代码参考：`89e60d0bf216bacd0e072d79f969550469614662`；讨论记录：PR #2271。
 - 当前主线对照：<code>sglang_omni/models/minicpm_o/<wbr>config.py:144-176</code> 的上限 16。

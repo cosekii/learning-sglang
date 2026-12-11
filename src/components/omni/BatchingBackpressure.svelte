@@ -60,6 +60,7 @@
     H200_FIFO_SMALL_REQUESTS_PER_S,
     H200_FIFO_LARGE_REQUESTS_PER_S,
     H200_FIFO_REQUEST_COUNT,
+    H200_FIFO_REFERENCE_VOICE_COUNT,
     H200_FIFO_CLIENT_CONCURRENCY,
     H200_FIFO_WAIT_MS,
     H200_FIFO_WARMUP_REQUESTS,
@@ -584,40 +585,39 @@
       {:else if step === 5}
       {#if phone}
       <text x="15" y="16" class="tag strong">{t('H200 FIFO AUDIO · quoted only', 'H200 FIFO 音频 · 引用，未重跑')}</text>
-      <text x="15" y="36" class="tag">{H200_FIFO_REQUEST_COUNT} {t('req', '条')} · {t('clients', '客户端')} {H200_FIFO_CLIENT_CONCURRENCY} · {t('wait', '等待')} {H200_FIFO_WAIT_MS} · {t(`mixed-reference ×${H200_FIFO_REPEATS}`, `混合参考音频 ×${H200_FIFO_REPEATS}`)}</text>
-      <text x="15" y="56" class="tag">{t(`warmup ${H200_FIFO_WARMUP_REQUESTS} excluded · throughput = requests/s`, `预热 ${H200_FIFO_WARMUP_REQUESTS} 剔除 · 吞吐 = 请求数/秒`)}</text>
+      <text x="15" y="34" class="tag">{H200_FIFO_REQUEST_COUNT} {t('req', '条')} · {H200_FIFO_REFERENCE_VOICE_COUNT} {t('voices', '种声音')} · {t('clients', '客户端')} {H200_FIFO_CLIENT_CONCURRENCY} · {t('wait', '等待')} {H200_FIFO_WAIT_MS}</text>
+      <text x="15" y="52" class="tag">{t(`mixed-reference ×${H200_FIFO_REPEATS} = different voices`, `混合参考音频 ×${H200_FIFO_REPEATS} = 不同参考声音`)}</text>
+      <text x="15" y="68" class="tag">{t(`${H200_FIFO_WARMUP_REQUESTS} warmups before timing, not counted · req/s`, `${H200_FIFO_WARMUP_REQUESTS} 条预热先运行，不计入计时 · 请求数/秒`)}</text>
       <g data-batch-mechanism="true">
-        <text x="15" y="72" class="tag">{t('B1=1 request/call · B8≤8 requests/call', 'B1=1 条/次 · B8≤8 条/次')}</text>
-        <text x="15" y="90" class="tag">{t('call/setup work can be shared', '可分摊调用启动成本')}</text>
+        <text x="15" y="86" class="tag">{t('B1=1 request/call · B8≤8 requests/call', 'B1=1 条/次 · B8≤8 条/次')}</text>
+        <text x="15" y="104" class="tag">{t('call/setup work can be shared', '可分摊调用启动成本')}</text>
       </g>
-      <path d="M35 100 V180 H275" fill="none" stroke="var(--line)" stroke-width="1.5" />
-      <path d="M35 100 H275" fill="none" stroke="var(--faint)" stroke-width="1" stroke-dasharray="4 4" />
-      <text x="31" y="104" text-anchor="end" class="tag">{H200_FIFO_BAR_MAX}</text>
-      <text x="31" y="184" text-anchor="end" class="tag">0</text>
+      <path d="M35 118 V178 H275" fill="none" stroke="var(--line)" stroke-width="1.5" />
+      <path d="M35 118 H275" fill="none" stroke="var(--faint)" stroke-width="1" stroke-dasharray="4 4" />
+      <text x="31" y="122" text-anchor="end" class="tag">{H200_FIFO_BAR_MAX}</text>
+      <text x="31" y="182" text-anchor="end" class="tag">0</text>
       {#each h200Bars as bar}
-        {@const compactHeight = 80 * bar.value / H200_FIFO_BAR_MAX}
+        {@const compactHeight = 60 * bar.value / H200_FIFO_BAR_MAX}
         {@const shown = bar.batch === H200_FIFO_BATCH_SMALL ? phase >= 1 : phase >= 2}
-        <rect data-h200-bar={`B${bar.batch}`} x={bar.x} y={shown ? 180 - compactHeight : 180} width="80" height={shown ? compactHeight : 0} rx="7" fill={bar.batch === H200_FIFO_BATCH_LARGE ? 'var(--accent)' : 'var(--accent-soft)'} stroke="var(--accent)" stroke-width="2" />
-        {#if shown}<text x={bar.x + 40} y={180 - compactHeight - 8} text-anchor="middle" class="mono strong">{bar.value.toFixed(3)}</text>{/if}
-        <text x={bar.x + 40} y="200" text-anchor="middle" class="rowlabel">B{bar.batch} · {t('cap', '上限')} {bar.batch}</text>
+        <rect data-h200-bar={`B${bar.batch}`} x={bar.x} y={shown ? 178 - compactHeight : 178} width="80" height={shown ? compactHeight : 0} rx="7" fill={bar.batch === H200_FIFO_BATCH_LARGE ? 'var(--accent)' : 'var(--accent-soft)'} stroke="var(--accent)" stroke-width="2" />
+        {#if shown}<text x={bar.x + 40} y={178 - compactHeight - 8} text-anchor="middle" class="mono strong">{bar.value.toFixed(3)}</text>{/if}
+        <text x={bar.x + 40} y="198" text-anchor="middle" class="rowlabel">B{bar.batch} · {t('cap', '上限')} {bar.batch}</text>
       {/each}
       <rect x="20" y="214" width="260" height="52" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
-      <text x="32" y="234" class="tag strong">{t('OLD WORKLOAD · cap 8 ≠ 1 GPU kernel', '旧代码和负载 · 上限 8 ≠ 1 kernel')}</text>
+      <text x="32" y="234" class="tag strong">batch.md / PR #2271 · {t('cap 8 ≠ 1 GPU kernel', '上限 8 ≠ 1 kernel')}</text>
       <text x="32" y="254" class="tag">{t('current cap 16 · new code · not universal', '当前上限 16 · 实现已变 · 不普遍')}</text>
       <text x={W / 2} y={$lang === 'en' || viewportWidth >= 430 ? 280 : 286} text-anchor="middle" class="mono strong">{phase >= 3 ? `(${H200_FIFO_LARGE_REQUESTS_PER_S} − ${H200_FIFO_SMALL_REQUESTS_PER_S}) ÷ ${H200_FIFO_SMALL_REQUESTS_PER_S} = ${H200_FIFO_SPEEDUP_PERCENT}%` : t('quoted averages · no new request trace', '历史平均值 · 不是新请求轨迹')}</text>
       <text x={W / 2} y={$lang === 'en' || viewportWidth >= 430 ? 300 : 306} text-anchor="middle" class="tag">{phase >= 3 ? ($lang === 'zh' ? `每秒多完成约 ${H200_FIFO_EXTRA_REQUESTS_PER_S.toFixed(2)} 条请求` : `About ${H200_FIFO_EXTRA_REQUESTS_PER_S.toFixed(2)} more completed requests each second`) : t('B1, then B8, on one 0–6 axis', '同一根 0–6 轴：先 B1，再 B8')}</text>
-      {#if $lang === 'zh'}
-        {#if viewportWidth < 430}<text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">出处：batch.md / PR #2271 · 旧版 89e60d0</text>{/if}
-        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">下一步：容量满时触发背压。</text>
-      {:else if viewportWidth > 360}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">Next: full capacity triggers backpressure.</text>
-      {/if}
       {:else}
       <text x={phone ? 15 : 20} y="20" class="tag strong">{t('HISTORICAL H200 EXPERIMENT · quoted, not rerun here', '历史 H200 实验 · 引用记录，本章没有重跑')}</text>
-      <text x={phone ? 15 : 20} y="44" class="tag">FIFO · {H200_FIFO_REQUEST_COUNT} {t('requests', '条请求')} · {t('concurrency', '客户端并发')} {H200_FIFO_CLIENT_CONCURRENCY} · {t('wait', '主动等待')} {H200_FIFO_WAIT_MS} ms</text>
-      <text x={phone ? 15 : 20} y="66" class="tag">{phone ? t(`warmup ${H200_FIFO_WARMUP_REQUESTS} · repeats ${H200_FIFO_REPEATS} · throughput = requests/s`, `预热 ${H200_FIFO_WARMUP_REQUESTS} · 重复 ${H200_FIFO_REPEATS} · 吞吐 = 请求数/秒`) : t(`${H200_FIFO_WARMUP_REQUESTS} warmup requests excluded · ${H200_FIFO_REPEATS} mixed-reference repeats · throughput = completed requests / second`, `${H200_FIFO_WARMUP_REQUESTS} 条预热剔除 · ${H200_FIFO_REPEATS} 次混合参考音频重复 · throughput = 每秒完成请求数`)}</text>
-      <text x={phone ? 15 : 20} y="86" class="tag" data-batch-mechanism="true">{phone ? t('B1=1 · B8≤8/call · setup sharing ≠ 1 kernel', 'B1=1 · B8≤8 条/次 · 分摊启动 ≠ 1 kernel') : t('B1 = 1 request/call · B8 = up to 8/call → can share call/setup work; cap 8 ≠ one 8-request GPU kernel', 'B1 = 1 条/次 · B8 = 最多 8 条/次 → 可分摊调用和启动成本；上限 8 ≠ 一个 8 请求 GPU kernel')}</text>
-      <path d="M{phone ? 35 : 60} {phone ? 100 : 100} V{phone ? 320 : 330} H{phone ? 275 : 450}" fill="none" stroke="var(--line)" stroke-width="1.5" />
+      <text x="20" y="44" class="tag">FIFO · {H200_FIFO_REQUEST_COUNT} {t('requests', '条请求')} · {H200_FIFO_REFERENCE_VOICE_COUNT} {t('reference voices', '种参考声音')} · {t('clients', '客户端并发')} {H200_FIFO_CLIENT_CONCURRENCY} · {t('wait', '主动等待')} {H200_FIFO_WAIT_MS} ms</text>
+      <text x="20" y="62" class="tag">{t(`mixed-reference ×${H200_FIFO_REPEATS} = different reference voices`, `混合参考音频 ×${H200_FIFO_REPEATS} = 使用不同参考声音`)}</text>
+      <text x="20" y="80" class="tag">{t(`${H200_FIFO_WARMUP_REQUESTS} warmups run before timing, not counted · throughput = requests/s`, `${H200_FIFO_WARMUP_REQUESTS} 条预热先运行，不计入计时 · throughput = 每秒完成请求数`)}</text>
+      <g data-batch-mechanism="true">
+        <text x="20" y="96" class="tag">{t('B1 = 1 request/call · B8 = up to 8/call', 'B1 = 1 条/次 · B8 = 最多 8 条/次')}</text>
+        <text x="20" y="112" class="tag">{t('can share call/setup work; cap 8 ≠ one 8-request GPU kernel', '可分摊调用和启动成本；上限 8 ≠ 一个 8 请求 GPU kernel')}</text>
+      </g>
+      <path d="M60 128 V330 H450" fill="none" stroke="var(--line)" stroke-width="1.5" />
       <path d="M{phone ? 35 : 60} {phone ? 140 : 140} H{phone ? 275 : 450}" fill="none" stroke="var(--faint)" stroke-width="1" stroke-dasharray="4 4" />
       <text x={phone ? 31 : 56} y={phone ? 144 : 144} text-anchor="end" class="tag">{H200_FIFO_BAR_MAX}</text>
       <text x={phone ? 31 : 56} y={phone ? 324 : 334} text-anchor="end" class="tag">0</text>
@@ -627,14 +627,14 @@
         {#if shown}<text x={bar.x + (phone ? 40 : 55)} y={bar.y - 13} text-anchor="middle" class="mono strong">{bar.value.toFixed(3)}</text>{/if}
         <text x={bar.x + (phone ? 40 : 55)} y={(phone ? 320 : 330) + 30} text-anchor="middle" class="rowlabel">B{bar.batch} · {t('cap', '上限')} {bar.batch}</text>
       {/each}
-      <rect x={phone ? 20 : 500} y={phone ? 392 : 105} width={phone ? 260 : 180} height={phone ? 128 : 225} rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
-      <text x={phone ? 34 : 514} y={phone ? 417 : 132} class="rowlabel">{t('WHAT THIS PROVES', '这组数字能证明什么')}</text>
-      <text x={phone ? 34 : 514} y={phone ? 443 : 163} class="tag">✓ {t('B8 won on this workload', 'B8 在这份负载上更快')}</text>
-      <text x={phone ? 34 : 514} y={phone ? 467 : 193} class="tag">✓ {t('same controlled comparison', '同一组受控对照')}</text>
-      <text x={phone ? 34 : 514} y={phone ? 491 : 233} class="tag">× {t('not every GPU or workload', '不是所有 GPU 和负载')}</text>
-      <text x={phone ? 34 : 514} y={phone ? 515 : 263} class="tag">× {t('not the current cap of 16', '不是当前主线的上限 16')}</text>
+      <rect x="500" y="128" width="180" height="225" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x="514" y="155" class="rowlabel">{t('WHAT THIS PROVES', '这组数字能证明什么')}</text>
+      <text x="514" y="186" class="tag">✓ {t('B8 won on this workload', 'B8 在这份负载上更快')}</text>
+      <text x="514" y="216" class="tag">✓ {t('same controlled comparison', '同一组受控对照')}</text>
+      <text x="514" y="256" class="tag">× {t('not every GPU or workload', '不是所有 GPU 和负载')}</text>
+      <text x="514" y="286" class="tag">× {t('not the current cap of 16', '不是当前主线的上限 16')}</text>
       {#if !phone}
-        <text x="514" y="303" class="tag">× {t('not a universal optimum', '不是普遍最优配置')}</text>
+        <text x="514" y="326" class="tag">× {t('not a universal optimum', '不是普遍最优配置')}</text>
       {/if}
       <text x={W / 2} y={phone ? 552 : 382} text-anchor="middle" class="mono strong">{phase >= 3 ? `(${H200_FIFO_LARGE_REQUESTS_PER_S} − ${H200_FIFO_SMALL_REQUESTS_PER_S}) ÷ ${H200_FIFO_SMALL_REQUESTS_PER_S} = ${H200_FIFO_SPEEDUP_PERCENT}%` : t(phone ? 'quoted averages replayed' : 'the two quoted averages are replayed', '依次重现两个历史平均值')}</text>
       <text x={W / 2} y={phone ? 578 : 408} text-anchor="middle" class="tag">{phase >= 3 ? ($lang === 'zh' ? `每秒多完成约 ${H200_FIFO_EXTRA_REQUESTS_PER_S.toFixed(2)} 条请求` : `About ${H200_FIFO_EXTRA_REQUESTS_PER_S.toFixed(2)} more completed requests each second`) : t('not a new request trace', '不是新的请求轨迹')}</text>
