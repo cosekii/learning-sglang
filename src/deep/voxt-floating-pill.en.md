@@ -131,7 +131,7 @@ Near a limit the pill also speaks. Step 7 shows the three limit checks in order 
 
 ### Next
 
-The next part looks at how Voxt notices a meeting.
+The next step shows the two ways to end the recording and what each does.
 
 ## Step 8 · Two keys end a recording: stop or cancel
 
@@ -139,13 +139,14 @@ The next part looks at how Voxt notices a meeting.
 
 ### On the stage
 
-- **Stop**: the pill is recording; pressing Stop finishes it and sends the words to the speech model. The recognised text comes back as the result.
-- **Cancel**: pressing Cancel (Escape by default) also closes the pill, but the words are dropped; the recording remains in History with a Retry action.
+- **Stop**: while the pill is recording, any enabled dictation shortcut stops it and sends the words to the speech model, so the recognised text comes back. With Strict shortcuts on, only the shortcut that started this session stops it.
+- **Cancel**: the cancel shortcut (Escape by default) also closes the pill, but the words are dropped; the recording remains in History with a Retry action.
+- Two features set to the same keys and behaviour do not both fire. One press is one binding: the first one in settings order is sent and the later duplicate is dropped. The cancel shortcut is dropped the same way if an earlier tap binding already uses its keys.
 - The pill's accessible name follows the current phase: recording, finishing, stop result, or the cancel result.
 
 ### In code
 
-`hotkey.Stop` (`Voxt/session_hotkeys.go:240-244`) calls `stopSession()` (or the answer box's send); `hotkey.Cancel` (`:246-255`) ends the session: it stops a writing answer and keeps it, uses the transcript while composing and skippable, otherwise calls `cancelSession()` → `mgr.Cancel` (`Voxt/session_control.go:151-155`). The Settings copy says a cancelled recording stays in History so you can retry (`Voxt/feature_keys.go:59`). This step follows the pinned Go source.
+`hotkey.Build` turns the features' shortcuts into bindings in settings order (Transcribe, Translate, Rewrite, Paste last, Note, Sessions). It drops a later binding with the same keys and behaviour, and drops the cancel shortcut when an earlier binding already holds its keys (`Voxt/internal/hotkey/hotkey.go:416-448,495-506`). While recording, `hotkey.Route` turns any enabled dictation binding into Stop; with Strict shortcuts on it keeps only the feature that started the session (`Voxt/internal/hotkey/route.go:125-146`). The cancel binding becomes Cancel in every phase except `Idle` (`route.go:92-97`). `hotkey.Stop` (`Voxt/session_hotkeys.go:240-244`) calls `stopSession()` (or the answer box's send); `hotkey.Cancel` (`:246-255`) ends the session: it stops a writing answer and keeps it, uses the transcript while composing and skippable, otherwise calls `cancelSession()` → `mgr.Cancel` (`Voxt/session_control.go:151-155`). The Settings copy says a cancelled recording stays in History so you can retry (`Voxt/feature_keys.go:59`). This step follows the pinned Go source.
 
 ### Next
 

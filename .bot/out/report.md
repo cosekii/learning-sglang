@@ -13411,3 +13411,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **finding 计数**：仍修 **1（Voxt-141）**；关闭／新增 **0／0**；Voxt-141 保持开放，交协调复审。
 - **提交**：`[d] Fix Voxt-141's rotation condition, add a stage ROTATION box, scope the language fallback`，含组件、双语 deep、MDX、生成 transcript、冷读脚本与结果、更新截图与本节；推 `origin/tutorials`。
 - **下一步（本线）**：先等协调复审确认 Voxt-141，不接 Voxt-142。
+
+## lane d · 2026-12-11 09:05 · Voxt-142：修正 Step 8 的 Next 链与按键绑定说明
+
+- **选单元**：起始 HEAD＝`19b5b2b4`，工作树干净；按 direction 的 Voxt-135→141→142→143 序列取 **Voxt-142**（Inside Voxt 第 23 章 `floating-pill` Step 8，P1）。Voxt-135～141 已推，不重复返工；Voxt-116～125 仍暂缓、全部开放。
+- **finding（Voxt-142，P1，`review.md:2510`）**：Step 8 的 deep Next 错回 Step 7，应进入 Step 9；同章快捷键图把按键讲成逐键独立绑定，与公开实现首个匹配单项绑定不符。教程引用 `FloatingPill.svelte` 与 `session_shortcuts.go`。
+- **源码核对（`git show 3ca67c18:Voxt/...`，本章声明版本）**：`session_shortcuts.go` 在该 pin 不存在；对应实现在 `internal/hotkey/hotkey.go:416-448` 的 `Build`（按设置顺序，同一组键和触发方式只保留第一个绑定；`:495-506` 取消键遇到更早的 tap 绑定也丢弃）和 `internal/hotkey/route.go:125-146`（录音时任一已启用听写绑定都走 Stop；Strict 只认发起功能）、`:92-97`（取消绑定在非 Idle 相位为 Cancel）。`session_hotkeys.go:240-255` 仍是 Stop／Cancel 的执行处。
+- **修复（Next 链）**：Step 7 deep 的「下一部分看到会议」改为「下一步看结束录音的两个键」；Step 8 deep 保留「下一部分看怎么发现会议」，与下一章 Step 1 接上。
+- **修复（快捷键图）**：Step 8 左侧键框标成 `STOP · any dictation key`（中：停止 · 任一已绑定听写键），右侧标成 `CANCEL (Esc) · the cancel key`；舞台加两条白话规则：「一次按键只发一个绑定；同一个键被两个功能占用时，排在前面的生效」和「严格快捷键：录音时只有发起这次会话的那个键能停」。双语 deep、ARIA、caption、MDX 同步：停止是任一已启用的听写键，Strict 只认发起键；`hotkey.Build` 丢弃重复绑定，`hotkey.Route` 把录音中的听写绑定转为 Stop。
+- **硬门（dev 4341）**：`npm run build` **122 页**；`BOOK=voxt ONLY=23` transcript **8 steps** 无 flag；`BOOK=voxt ONLY=23` 与 `ONLY=23 STEP=8 LANG=zh` mobile 三宽均 `no layout breaks`；deep-check **8 steps ok**；zh-check `all clear`；Step 8 readability **0 mechanical**；`git diff --check` 通过；仅 Voxt 组件、双语 deep、MDX、生成 transcript 与本报告改动，第 1 本受保护路径零 diff。
+- **分数与洞**：机械门全过；代表图 `.bot/out/voxt142-after/s7.png`、`s8.png`、`.bot/out/voxt142-after-zh390/s8.png` 已生成但本机无图像输入端，未目检；真实儿童冷读未跑，R6／#4／#5 仍 unrun，不报 12/12，finding 交协调复审。
+- **finding 计数**：修 **1（Voxt-142）**；关闭／新增 **0／0**。
+- **提交**：`[d] Fix Voxt-142's Next chain and shortcut binding note`，含组件、双语 deep、MDX、生成 transcript 与本节；推 `origin/tutorials`。
+- **下一步（本线）**：按 owner rule 不等复审，下一单元 **Voxt-143**（`meeting-live-and-final` → `meeting-speaker-labels` 的 A／X 时间起点交换）；Voxt-142 保持开放。
+- **现场**：`node_modules` 原为指向协调人 checkout 的 symlink，已在本树 `npm ci --cache .bot/out/npm-cache` 本地安装（gitignore，未提交）；自起 astro dev 4341 收尾时关闭。
