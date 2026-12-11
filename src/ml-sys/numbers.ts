@@ -947,41 +947,44 @@ export const GAE_BATCH = makeVariableGaeBatch();
 // mechanism visible without claiming output from a real tokenizer or server.
 const AGENT_A = ['A0', 'A1', 'A2'];
 const AGENT_T = ['T0', 'T1'];
+const AGENT_GEN = ['G0'];
+const AGENT_TOOL_RESPONSE_IDS = [...AGENT_T, ...AGENT_GEN];
 const AGENT_B = ['B0', 'B1', 'B2', 'B3'];
 const AGENT_SYSTEM_PROMPT_IDS = ['SYS0', 'SYS1'];
-const AGENT_FULL_IDS = [...AGENT_SYSTEM_PROMPT_IDS, ...AGENT_T];
+const AGENT_FULL_IDS = [...AGENT_SYSTEM_PROMPT_IDS, ...AGENT_TOOL_RESPONSE_IDS];
 const AGENT_RESPONSE_LENGTH = 12;
 const AGENT_TOOL_LEFT = 390;
 const AGENT_TOOL_RIGHT = 1;
 const AGENT_TOOL_RESULT = AGENT_TOOL_LEFT + AGENT_TOOL_RIGHT;
 const AGENT_BATCH_SECOND_REAL_TOKENS = 6;
 const AGENT_BATCH_ROWS = 2;
-const AGENT_REAL_IDS = [...AGENT_A, ...AGENT_T, ...AGENT_B];
+const AGENT_REAL_IDS = [...AGENT_A, ...AGENT_TOOL_RESPONSE_IDS, ...AGENT_B];
+const AGENT_PAD_TOKENS = Math.max(AGENT_RESPONSE_LENGTH - AGENT_REAL_IDS.length, 0);
 const AGENT_RAW_MASK = [
   ...AGENT_A.map(() => 1),
-  ...AGENT_T.map(() => 0),
+  ...AGENT_TOOL_RESPONSE_IDS.map(() => 0),
   ...AGENT_B.map(() => 1),
-  ...Array(AGENT_RESPONSE_LENGTH - AGENT_REAL_IDS.length).fill(null),
+  ...Array(AGENT_PAD_TOKENS).fill(null),
 ];
 const AGENT_ATTENTION = [
   ...AGENT_REAL_IDS.map(() => 1),
-  ...Array(AGENT_RESPONSE_LENGTH - AGENT_REAL_IDS.length).fill(0),
+  ...Array(AGENT_PAD_TOKENS).fill(0),
 ];
 const AGENT_FINAL_MASK = AGENT_RAW_MASK.map((value, i) => AGENT_ATTENTION[i] ? value : 0);
 const AGENT_NUM_TURNS = 1 + 2 + 1;
 if (AGENT_TOOL_RESULT !== 391) throw new Error('AgentLoop calculator example must return 391');
-if (AGENT_FULL_IDS.slice(AGENT_SYSTEM_PROMPT_IDS.length).join(',') !== AGENT_T.join(',')) {
-  throw new Error('AgentLoop token-ID prefix slice must preserve T0 and T1');
+if (AGENT_FULL_IDS.slice(AGENT_SYSTEM_PROMPT_IDS.length).join(',') !== AGENT_TOOL_RESPONSE_IDS.join(',')) {
+  throw new Error('AgentLoop token-ID prefix slice must preserve T0, T1 and the GEN tail');
 }
-if (AGENT_REAL_IDS.length !== 9 || AGENT_FINAL_MASK.length !== AGENT_RESPONSE_LENGTH) {
-  throw new Error('AgentLoop example must contain nine real tokens in twelve response cells');
+if (AGENT_REAL_IDS.length !== 9 + AGENT_GEN.length || AGENT_FINAL_MASK.length !== AGENT_RESPONSE_LENGTH) {
+  throw new Error('AgentLoop example must contain 9 + g real tokens in twelve response cells');
 }
 if (AGENT_FINAL_MASK.some((value) => value === null)) throw new Error('AgentLoop padding must have a numeric final mask');
 if (AGENT_FINAL_MASK.filter((value) => value === 1).length !== 7 || AGENT_FINAL_MASK.filter((value) => value === 0).length !== 5) {
   throw new Error('AgentLoop mask must contain seven ones and five zeros');
 }
-if (!(AGENT_A.length + AGENT_T.length < AGENT_RESPONSE_LENGTH)) {
-  throw new Error('AgentLoop constructed tool response must fit');
+if (!(AGENT_A.length + AGENT_TOOL_RESPONSE_IDS.length < AGENT_RESPONSE_LENGTH)) {
+  throw new Error('AgentLoop constructed tool response and GEN tail must fit');
 }
 if (AGENT_BATCH_SECOND_REAL_TOKENS <= 0 || AGENT_BATCH_SECOND_REAL_TOKENS >= AGENT_RESPONSE_LENGTH || AGENT_BATCH_ROWS !== 2) {
   throw new Error('AgentLoop batch example must contain two padded rows');
@@ -989,25 +992,28 @@ if (AGENT_BATCH_SECOND_REAL_TOKENS <= 0 || AGENT_BATCH_SECOND_REAL_TOKENS >= AGE
 export const AGENT_LOOP = {
   A: AGENT_A,
   T: AGENT_T,
+  GEN: AGENT_GEN,
+  toolResponseIds: AGENT_TOOL_RESPONSE_IDS,
   B: AGENT_B,
   responseLength: AGENT_RESPONSE_LENGTH,
   leftOperand: AGENT_TOOL_LEFT,
   rightOperand: AGENT_TOOL_RIGHT,
   toolResult: AGENT_TOOL_RESULT,
-  fullTemplateText: `SYS · ${AGENT_TOOL_RESULT}`,
+  fullTemplateText: `SYS · ${AGENT_TOOL_RESULT} · GEN`,
   systemPromptText: 'SYS · ',
   fullIds: AGENT_FULL_IDS,
   systemPromptIds: AGENT_SYSTEM_PROMPT_IDS,
   prefixLength: AGENT_SYSTEM_PROMPT_IDS.length,
   realIds: AGENT_REAL_IDS,
-  responseIds: [...AGENT_REAL_IDS, ...Array(AGENT_RESPONSE_LENGTH - AGENT_REAL_IDS.length).fill('pad')],
+  responseIds: [...AGENT_REAL_IDS, ...Array(AGENT_PAD_TOKENS).fill('pad')],
   rawMask: AGENT_RAW_MASK,
   attention: AGENT_ATTENTION,
   finalMask: AGENT_FINAL_MASK,
   realTokens: AGENT_REAL_IDS.length,
   modelTokens: AGENT_A.length + AGENT_B.length,
   toolTokens: AGENT_T.length,
-  padTokens: AGENT_RESPONSE_LENGTH - AGENT_REAL_IDS.length,
+  genTokens: AGENT_GEN.length,
+  padTokens: AGENT_PAD_TOKENS,
   secondRealTokens: AGENT_BATCH_SECOND_REAL_TOKENS,
   secondPadTokens: AGENT_RESPONSE_LENGTH - AGENT_BATCH_SECOND_REAL_TOKENS,
   batchRows: AGENT_BATCH_ROWS,
@@ -1026,23 +1032,28 @@ const PARALLEL_B_MS = 80;
 const PARALLEL_M1 = ['M10', 'M11', 'M12'];
 const PARALLEL_TA = ['TA0', 'TA1'];
 const PARALLEL_TB = ['TB0', 'TB1'];
+const PARALLEL_GEN = ['G0'];
+const PARALLEL_TOOL_RESPONSE_IDS = [...PARALLEL_TA, ...PARALLEL_TB, ...PARALLEL_GEN];
 const PARALLEL_M2 = ['M20', 'M21', 'M22', 'M23'];
-const PARALLEL_REAL_IDS = [...PARALLEL_M1, ...PARALLEL_TA, ...PARALLEL_TB, ...PARALLEL_M2];
+const PARALLEL_REAL_IDS = [...PARALLEL_M1, ...PARALLEL_TOOL_RESPONSE_IDS, ...PARALLEL_M2];
 const PARALLEL_RESPONSE_LENGTH = 12;
+const PARALLEL_PAD_TOKENS = Math.max(PARALLEL_RESPONSE_LENGTH - PARALLEL_REAL_IDS.length, 0);
 const PARALLEL_RAW_MASK = [
   ...PARALLEL_M1.map(() => 1),
-  ...PARALLEL_TA.map(() => 0),
-  ...PARALLEL_TB.map(() => 0),
+  ...PARALLEL_TOOL_RESPONSE_IDS.map(() => 0),
   ...PARALLEL_M2.map(() => 1),
-  ...Array(PARALLEL_RESPONSE_LENGTH - PARALLEL_REAL_IDS.length).fill(null),
+  ...Array(PARALLEL_PAD_TOKENS).fill(null),
 ];
 const PARALLEL_ATTENTION = [
   ...PARALLEL_REAL_IDS.map(() => 1),
-  ...Array(PARALLEL_RESPONSE_LENGTH - PARALLEL_REAL_IDS.length).fill(0),
+  ...Array(PARALLEL_PAD_TOKENS).fill(0),
 ];
 const PARALLEL_FINAL_MASK = PARALLEL_RAW_MASK.map((value, i) => PARALLEL_ATTENTION[i] ? value : 0);
-if (PARALLEL_REAL_IDS.length !== 11 || PARALLEL_FINAL_MASK.length !== PARALLEL_RESPONSE_LENGTH) {
-  throw new Error('Parallel-tool example must contain eleven real tokens in twelve response cells');
+if (PARALLEL_REAL_IDS.length !== 11 + PARALLEL_GEN.length || PARALLEL_FINAL_MASK.length !== PARALLEL_RESPONSE_LENGTH) {
+  throw new Error('Parallel-tool example must contain 11 + g real tokens in twelve response cells');
+}
+if (!(PARALLEL_M1.length + PARALLEL_TOOL_RESPONSE_IDS.length < PARALLEL_RESPONSE_LENGTH)) {
+  throw new Error('Parallel-tool block and GEN tail must fit before M2');
 }
 if (PARALLEL_FINAL_MASK.some((value) => value === null)) throw new Error('Parallel-tool padding must have a numeric final mask');
 if (PARALLEL_FINAL_MASK.filter((value) => value === 1).length !== 7 || PARALLEL_FINAL_MASK.filter((value) => value === 0).length !== 5) {
@@ -1059,16 +1070,19 @@ export const PARALLEL_TOOLS = {
   M1: PARALLEL_M1,
   TA: PARALLEL_TA,
   TB: PARALLEL_TB,
+  GEN: PARALLEL_GEN,
+  toolResponseIds: PARALLEL_TOOL_RESPONSE_IDS,
   M2: PARALLEL_M2,
   realIds: PARALLEL_REAL_IDS,
-  responseIds: [...PARALLEL_REAL_IDS, ...Array(PARALLEL_RESPONSE_LENGTH - PARALLEL_REAL_IDS.length).fill('pad')],
+  responseIds: [...PARALLEL_REAL_IDS, ...Array(PARALLEL_PAD_TOKENS).fill('pad')],
   rawMask: PARALLEL_RAW_MASK,
   attention: PARALLEL_ATTENTION,
   finalMask: PARALLEL_FINAL_MASK,
   realTokens: PARALLEL_REAL_IDS.length,
   modelTokens: PARALLEL_M1.length + PARALLEL_M2.length,
   toolTokens: PARALLEL_TA.length + PARALLEL_TB.length,
-  padTokens: PARALLEL_RESPONSE_LENGTH - PARALLEL_REAL_IDS.length,
+  genTokens: PARALLEL_GEN.length,
+  padTokens: PARALLEL_PAD_TOKENS,
   mask: PARALLEL_RAW_MASK.slice(0, PARALLEL_REAL_IDS.length),
 };
 

@@ -34,12 +34,12 @@
     mobileFoot: 'Create → execute → release · zero overhead.', mobileFootZh: '创建 → 执行 → 释放 · 开销为 0。',
     phaseCount: 5, desktopH: 640, phoneH: 700,
   }, {
-    caption: 'B finishes first, but gather returns [R_A, R_B]. This fitting example appends one tool block in call order.',
-    captionZh: 'B 先完成，但 gather 返回 [R_A, R_B]。本例容量足够，工具块按调用顺序一次追加。',
+    caption: 'B finishes first, but gather returns [R_A, R_B]. This fitting example appends one tool block and its GEN tail in call order.',
+    captionZh: 'B 先完成，但 gather 返回 [R_A, R_B]。本例容量足够，工具块和 GEN 按调用顺序一次追加。',
     title: 'Completion order does not reorder the record', titleZh: '完成先后不改变记录顺序',
     mobileTitle: 'Finish B first · record A then B', mobileTitleZh: 'B 先完成 · 记录仍先 A 后 B',
     foot: 'Constructed IDs · response_length = 12 · one user turn.', footZh: '构造 ID · response_length = 12 · 计一轮 user turn。',
-    mobileFoot: 'Constructed IDs · 7 < 12 · one user turn.', mobileFootZh: '构造 ID · 7 < 12 · 一轮 user turn。',
+    mobileFoot: 'Constructed IDs · 8 < 12 · one user turn.', mobileFootZh: '构造 ID · 8 < 12 · 一轮 user turn。',
     phaseCount: 6, desktopH: 700, phoneH: 950,
   }, {
     caption: 'A fails, but finally releases both created instances. The gathered tool block is not appended.',
@@ -50,12 +50,12 @@
     mobileFoot: 'Separate failure · release failure not expanded.', mobileFootZh: '独立失败例 · 不展开释放失败。',
     phaseCount: 4, desktopH: 600, phoneH: 700,
   }, {
-    caption: 'M2 has no tool call, so the successful request stops with 11 real tokens. One pad gets mask 0; seven model tokens keep mask 1.',
-    captionZh: 'M2 没有工具调用，成功请求在 11 个真实 token 后停止。1 个补格标 mask=0，7 个模型 token 保持 mask=1。',
-    title: 'Pad once, then finish the mask record', titleZh: '补一格，再完成 mask 记录',
-    mobileTitle: '11 real + 1 pad = 12', mobileTitleZh: '11 个真实 token + 1 个补格 = 12',
-    foot: "Constructed IDs · p is the tokenizer's pad ID, not assumed to be 0.", footZh: '构造 ID · p 是 tokenizer 的填充 ID，不假设为 0。',
-    mobileFoot: 'Constructed · p = pad ID, not assumed 0.', mobileFootZh: '构造 ID · p 是填充 ID，不假设为 0。',
+    caption: 'M2 fills all twelve real cells, so the length gate stops before tool parsing. No pad remains; seven model tokens keep mask 1.',
+    captionZh: 'M2 填满 12 个真实格，长度出口先停止，不再解析工具。没有补格，7 个模型 token 保持 mask=1。',
+    title: 'Fill the response, then finish the mask record', titleZh: '填满 response，再完成 mask 记录',
+    mobileTitle: '12 real + 0 pad = 12', mobileTitleZh: '12 个真实 token + 0 个补格 = 12',
+    foot: 'Constructed IDs · no padding is needed in this example.', footZh: '构造 ID · 本例不需要补格。',
+    mobileFoot: 'Constructed · no padding needed.', mobileFootZh: '构造 ID · 无需补格。',
     phaseCount: 5, desktopH: 720, phoneH: 740,
   }];
   const parserCalls = [
@@ -112,7 +112,7 @@
       attention: N.PARALLEL_TOOLS.attention[i],
       final: N.PARALLEL_TOOLS.finalMask[i],
       kind,
-      at: kind === 'pad' ? 2 : i >= N.PARALLEL_TOOLS.M1.length + N.PARALLEL_TOOLS.toolTokens ? 1 : 0,
+      at: kind === 'pad' ? 2 : id === 'G0' ? 0 : i >= N.PARALLEL_TOOLS.M1.length + N.PARALLEL_TOOLS.toolResponseIds.length ? 1 : 0,
     };
   });
 </script>
@@ -299,18 +299,18 @@
           </g>
           <g opacity={phase >= 4 ? 1 : 0} class="reveal">
             <text data-template-call x="80" y="378" class="code">apply_chat_template([R_A, R_B], add_generation_prompt=True) · one call</text>
-            <text data-full-ids x="80" y="400" class="code">full = [SYS0, SYS1, TA0, TA1, TB0, TB1]</text>
+            <text data-full-ids x="80" y="400" class="code">full = [SYS0, SYS1, TA0, TA1, TB0, TB1, G0]</text>
             <text data-system-prompt x="80" y="422" class="code">system_prompt = [SYS0, SYS1]</text>
-            <text data-prefix-slice x="80" y="444" class="code">{t('full[len(system_prompt):] = [TA0, TA1, TB0, TB1] · token-ID slice', 'full[len(system_prompt):] = [TA0, TA1, TB0, TB1] · token ID 切片')}</text>
-            <text data-tokenizer-note x="80" y="466" class="code">{t('GEN = generation prompt · tail omitted from full + 3+4 count · tokenizer not run', 'GEN = 生成提示 · 尾巴不纳入 full 和 3+4 计数 · 未运行 tokenizer')}</text>
+            <text data-prefix-slice x="80" y="444" class="code">{t('full[len(system_prompt):] = [TA0, TA1, TB0, TB1, G0] · token-ID slice', 'full[len(system_prompt):] = [TA0, TA1, TB0, TB1, G0] · token ID 切片')}</text>
+            <text data-tokenizer-note x="80" y="466" class="code">{t('GEN = assistant generation prompt · G0 = constructed ID · tokenizer not run', 'GEN = assistant 生成提示 · G0 = 构造 ID · 未运行 tokenizer')}</text>
           </g>
           <g opacity={phase >= 5 ? 1 : 0} class="reveal">
             <text x="80" y="506" class="code">{t('M1 = [M10,M11,M12] · 3 model cells', 'M1 = [M10,M11,M12] · 3 个模型格')}</text>
             <text x="80" y="528" class="code">{t('one tool block · call order = [TA0,TA1] + [TB0,TB1] · 2+2 = 4', '一个工具块 · 调用顺序 = [TA0,TA1] + [TB0,TB1] · 2+2 = 4')}</text>
             <text x="80" y="550" class="code">{t('response_length = 12 · configured response budget · worker pads to 12', 'response_length = 12 · 配置 response 预算 · worker 最终补到 12')}</text>
-            <text data-fit-check x="80" y="572" class="code">{t('3+(2+2)=7<12 · strict <: append · ≥12: no append', '3+(2+2)=7<12 · 严格小于才追加 · ≥12 不追加')}</text>
-            <text data-token-order x="80" y="592" class="code">TA0, TA1, TB0, TB1 · raw response_mask = [0,0,0,0]</text>
-            <text data-loss-consumer x="80" y="616" class="code">{t('raw response_mask → final response_mask → training loss · tool 0 = excluded', '原始 response_mask → 最终 response_mask → 训练 loss · 工具 0 不参与')}</text>
+            <text data-fit-check x="80" y="572" class="code">{t('3+(2+2+1)=8<12 · strict <: append · ≥12: no append', '3+(2+2+1)=8<12 · 严格小于才追加 · ≥12 不追加')}</text>
+            <text data-token-order x="80" y="592" class="code">TA0, TA1, TB0, TB1, G0 · raw response_mask = [0,0,0,0,0]</text>
+            <text data-loss-consumer x="80" y="616" class="code">{t('raw response_mask → final response_mask → training loss · tool + GEN 0 = excluded', '原始 response_mask → 最终 response_mask → 训练 loss · 工具和 GEN 的 0 不参与')}</text>
             <text data-user-turn-count x="80" y="640" class="code">{t('user_turns: 0→1 · gathered tool list, once', 'user_turns: 0→1 · 一份 gather 工具列表，计 1 次')}</text>
             <text data-user-turn-timing x="430" y="640" class="code">{t('next span appended → turn check', '下个模型片段追加后 → 轮次检查')}</text>
           </g>
@@ -339,11 +339,11 @@
             <text x="27" y="492" class="code">add_generation_prompt=True) · one call</text>
             <text data-system-prompt x="27" y="512" class="code">system_prompt = [SYS0,SYS1]</text>
             <text data-full-ids x="27" y="532" class="code">full = [SYS0,SYS1,</text>
-            <text x="27" y="552" class="code">TA0,TA1,TB0,TB1]</text>
+            <text x="27" y="552" class="code">TA0,TA1,TB0,TB1,G0]</text>
             <text data-prefix-slice x="27" y="572" class="code">full[len(system_prompt):]</text>
-            <text x="27" y="592" class="code">= [TA0,TA1,TB0,TB1]</text>
-            <text x="27" y="612" class="code">{t('GEN = generation prompt · tail omitted', 'GEN = 生成提示 · 尾巴不纳入')}</text>
-            <text data-tokenizer-note x="27" y="632" class="code">{t('from full + 3+4 · token-ID prefix slicing', 'full 和 3+4 · token ID 前缀切片')}</text>
+            <text x="27" y="592" class="code">= [TA0,TA1,TB0,TB1,G0]</text>
+            <text x="27" y="612" class="code">{t('GEN = assistant generation prompt', 'GEN = assistant 生成提示')}</text>
+            <text data-tokenizer-note x="27" y="632" class="code">{t('G0 = constructed ID · token-ID slicing', 'G0 = 构造 ID · token ID 切片')}</text>
             <text x="27" y="652" class="code">{t('tokenizer not run', '未运行 tokenizer')}</text>
           </g>
           <g opacity={phase >= 5 ? 1 : 0} class="reveal">
@@ -352,15 +352,16 @@
             <text x="27" y="740" class="code">[TA0,TA1] + [TB0,TB1] · 2+2 = 4</text>
             <text x="27" y="762" class="code">{t('response_length = 12 · configured', 'response_length = 12 · 配置预算')}</text>
             <text x="27" y="784" class="code">{t('response budget · worker pads to 12', 'response 预算 · worker 最终补到 12')}</text>
-            <text data-fit-check x="27" y="806" class="code">{t('3+(2+2)=7<12 · strict <: append', '3+(2+2)=7<12 · 严格小于才追加')}</text>
-            <text data-token-order data-user-turn-count x={W / 2} y="830" text-anchor="middle" class="tiny">{t('TA0,TA1,TB0,TB1 · user_turns 0→1 · tool list, once', 'TA0,TA1,TB0,TB1 · user_turns 0→1 · 工具列表计 1 次')}</text>
-            <text x="27" y="854" class="code">raw response_mask = [0,0,0,0]</text>
-            <text data-loss-consumer x={W / 2} y="878" text-anchor="middle" class="tiny">{t('raw → final response_mask → training loss · tools excluded', '原始 → 最终 response_mask → 训练 loss · 工具不参与')}</text>
+            <text data-fit-check x="27" y="806" class="code">{t('3+(2+2+1)=8<12 · strict <: append', '3+(2+2+1)=8<12 · 严格小于才追加')}</text>
+            <text data-token-order x={W / 2} y="826" text-anchor="middle" class="tiny">TA0,TA1,TB0,TB1,G0</text>
+            <text data-user-turn-count x={W / 2} y="846" text-anchor="middle" class="tiny">{t('user_turns 0→1 · tool list, once', 'user_turns 0→1 · 工具列表计 1 次')}</text>
+            <text data-user-turn-timing x={W / 2} y="866" text-anchor="middle" class="tiny">{t('next span appended → turn check', '随后模型片段追加 → 轮次检查')}</text>
+            <text x="27" y="886" class="code">raw response_mask = [0,0,0,0,0]</text>
+            <text data-loss-consumer x={W / 2} y="906" text-anchor="middle" class="tiny">{t('final response_mask → training loss · tool + GEN = 0', '最终 response_mask → 训练 loss · 工具和 GEN = 0')}</text>
           </g>
         {/if}
         {#if phone}
-          <text data-user-turn-timing x="18" y={H - 42} class="tiny">{t('next span appended → turn check', '随后模型片段追加 → 轮次检查')}</text>
-          <text x="190" y={H - 42} class="tiny">{t('Next: one fails?', '下一步：一个失败？')}</text>
+          <text x={W / 2} y={H - 24} text-anchor="middle" class="tiny">{t('Next: one fails?', '下一步：一个失败？')}</text>
         {:else}
           <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: what if only one call fails?', '下一步：只有一个调用失败会怎样？')}</text>
         {/if}
@@ -399,8 +400,8 @@
       {#if step === 5}
         <text x={phone ? 18 : 36} y="58" class="label">
           {phase >= 1
-            ? t(phone ? 'M2: no tool call → 11 real tokens' : 'M2: no tool call → stop with 11 real tokens', 'M2 没有工具调用 → 留下 11 个真实 token 后停止')
-            : t(phone ? 'Step 4: 7 tokens · response_length = 12' : 'Step 4 output: 7 real tokens · response_length = 12', phone ? '第 4 步：7 个 token · response_length = 12' : '第 4 步输出：7 个真实 token · response_length = 12')}
+            ? t(phone ? 'M2 fills 12 real cells → length gate' : 'M2 fills 12 real cells → length gate stops before tool parsing', phone ? 'M2 填满 12 格 → 长度出口停止' : 'M2 填满 12 个真实格 → 长度出口先停止，不再解析工具')
+            : t(phone ? 'Step 4: 8 tokens · response_length = 12' : 'Step 4 output: 8 real tokens · response_length = 12', phone ? '第 4 步：8 个 token · response_length = 12' : '第 4 步输出：8 个真实 token · response_length = 12')}
         </text>
         <text x={phone ? 18 : 36} y="88" class="small strong">response_ids</text>
         {#each maskCells as cell, i}
@@ -412,11 +413,12 @@
           </g>
         {/each}
         {#if phase === 1}
-          <text data-success-stop x={W / 2} y="176" text-anchor="middle" class="result">3 + (2 + 2) + 4 = {N.PARALLEL_TOOLS.realTokens} {t('real tokens', '个真实 token')}</text>
-          <text x={W / 2} y="200" text-anchor="middle" class="tiny">{t('M2 joins with mask 1, then parsing finds no tool call', 'M2 以 mask 1 加入，随后解析不到工具调用')}</text>
+          <text data-success-stop x={W / 2} y="176" text-anchor="middle" class="result">3 + (2 + 2 + 1) + 4 = {N.PARALLEL_TOOLS.realTokens} {t('real tokens', '个真实 token')}</text>
+          <text x={W / 2} y="200" text-anchor="middle" class="tiny">{t(phone ? 'len = 12 → length gate stops' : 'len(response_mask) = 12 → length gate stops before tool parsing', phone ? 'len = 12 → 长度出口停止' : 'len(response_mask) = 12 → 长度出口先停止，不再解析工具')}</text>
+          {#if phone}<text x={W / 2} y="218" text-anchor="middle" class="tiny">{t('before tool parsing', '不再解析工具')}</text>{/if}
         {:else if phase >= 2}
           <text x={W / 2} y="176" text-anchor="middle" class="result">{N.PARALLEL_TOOLS.realTokens} + {N.PARALLEL_TOOLS.padTokens} = {N.PARALLEL_TOOLS.responseLength}</text>
-          <text x={W / 2} y="200" text-anchor="middle" class="tiny">{t('right padding = add pad cells after the real tokens', '右侧补格 = 把 pad 加在真实 token 后面')}</text>
+          <text x={W / 2} y="200" text-anchor="middle" class="tiny">pad = max(12 − {N.PARALLEL_TOOLS.realTokens}, 0) = {N.PARALLEL_TOOLS.padTokens} · {t('no padding needed', '无需补格')}</text>
         {/if}
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
           <text x={phone ? 18 : 36} y="232" class="small strong">response_attention_mask</text>
@@ -426,7 +428,7 @@
             <rect {x} y="242" width={cw} height="42" rx="5" fill={cell.kind === 'pad' ? 'var(--bg)' : 'var(--panel)'} stroke={cell.kind === 'pad' ? 'var(--muted)' : 'var(--line)'} stroke-dasharray={cell.kind === 'pad' ? '4 3' : '0'} />
             <text data-attention-cell={i} x={x + cw / 2} y="269" text-anchor="middle" class="tiny">{cell.attention}</text>
           {/each}
-          <text x={phone ? 18 : 36} y="306" class="tiny">{t('tool: attention 1, raw mask 0 · pad: attention 0', '工具：attention 1、原始 mask 0 · 补格：attention 0')}</text>
+          <text x={phone ? 18 : 36} y="306" class="tiny">{t('tool + GEN: attention 1, raw mask 0 · no padding', '工具和 GEN：attention 1、原始 mask 0 · 没有补格')}</text>
           <text x={phone ? 18 : 36} y="326" class="small strong">padded response_mask</text>
           {#each maskCells as cell, i}
             {@const x = phone ? 12 + i * 23 : 48 + i * 52}
@@ -453,19 +455,19 @@
           {/each}
           {#if phone}
             <text x={W / 2} y="566" text-anchor="middle" class="small strong">mask 1: {N.PARALLEL_TOOLS.modelTokens} {t('model', '个模型格')}</text>
-            <text x={W / 2} y="592" text-anchor="middle" class="small strong">mask 0: {N.PARALLEL_TOOLS.toolTokens} {t('tool', '个工具格')} + {N.PARALLEL_TOOLS.padTokens} {t('pad', '个补格')}</text>
+            <text x={W / 2} y="592" text-anchor="middle" class="small strong">mask 0: {N.PARALLEL_TOOLS.toolTokens} {t('tool', '个工具格')} + {N.PARALLEL_TOOLS.genTokens} GEN</text>
           {:else}
-            <text x={W / 2} y="578" text-anchor="middle" class="result">mask 1: {N.PARALLEL_TOOLS.modelTokens} {t('model cells', '个模型格')} · mask 0: {N.PARALLEL_TOOLS.toolTokens} {t('tool', '个工具格')} + {N.PARALLEL_TOOLS.padTokens} {t('pad cells', '个补格')}</text>
+            <text x={W / 2} y="578" text-anchor="middle" class="result">mask 1: {N.PARALLEL_TOOLS.modelTokens} {t('model cells', '个模型格')} · mask 0: {N.PARALLEL_TOOLS.toolTokens} {t('tool', '个工具格')} + {N.PARALLEL_TOOLS.genTokens} GEN</text>
           {/if}
-          {#each [{ x: phone ? 25 : 190, kind: 'model', label: t('model', '模型') }, { x: phone ? 115 : 330, kind: 'tool', label: t('tool', '工具') }, { x: phone ? 205 : 470, kind: 'pad', label: t('pad', '补格') }] as item}
+          {#each [{ x: phone ? 25 : 190, kind: 'model', label: t('model', '模型') }, { x: phone ? 115 : 330, kind: 'tool', label: t('tool + GEN', '工具 + GEN') }, { x: phone ? 205 : 470, kind: 'pad', label: t('pad', '补格') }].filter((item) => item.kind !== 'pad' || N.PARALLEL_TOOLS.padTokens > 0) as item}
             <rect x={item.x} y={phone ? 616 : 606} width="14" height="14" rx="3" fill={item.kind === 'model' ? 'var(--accent-soft)' : item.kind === 'tool' ? 'var(--gen-soft)' : 'var(--bg)'} stroke={item.kind === 'model' ? 'var(--accent)' : item.kind === 'tool' ? 'var(--gen)' : 'var(--muted)'} stroke-dasharray={item.kind === 'pad' ? '3 2' : '0'} />
             <text x={item.x + 22} y={phone ? 628 : 618} class="tiny">{item.label}</text>
           {/each}
           {#if phone}
             <text data-loss-consumer x={W / 2} y="652" text-anchor="middle" class="tiny">final response_mask → {t('training loss', '训练 loss')}</text>
-            <text x={W / 2} y="676" text-anchor="middle" class="tiny">1 = {t('model', '模型格')} · 0 = {t('tool + pad excluded', '工具和补格不参与')}</text>
+            <text x={W / 2} y="676" text-anchor="middle" class="tiny">1 = {t('model', '模型格')} · 0 = {t('tool + GEN excluded', '工具和 GEN 不参与')}</text>
           {:else}
-            <text data-loss-consumer x={W / 2} y="646" text-anchor="middle" class="tiny">final response_mask → {t('training loss', '训练 loss')} · 1 = {t('model tokens', '模型 token')} · 0 = {t('tool + pad excluded', '工具和补格不参与')}</text>
+            <text data-loss-consumer x={W / 2} y="646" text-anchor="middle" class="tiny">final response_mask → {t('training loss', '训练 loss')} · 1 = {t('model tokens', '模型 token')} · 0 = {t('tool + GEN excluded', '工具和 GEN 不参与')}</text>
           {/if}
           <text x={W / 2} y={H - 42} text-anchor="middle" class="small strong">{t(phone ? 'Next: two requests · where do their pads go?' : 'Next: with two requests, where do prompt and response pads go?', phone ? '下一步：两个请求的补格放在哪边？' : '下一步：两个请求合批时，prompt 和 response 的补格放在哪边？')}</text>
         </g>

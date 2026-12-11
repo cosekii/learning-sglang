@@ -1,3 +1,18 @@
+## 2026-12-11 11:50 PST · lane k2 · ML-152：Ch.21／22 Steps 4–6 把 GEN 纳入完整记录
+
+- **范围与选单**：开始 HEAD＝`a81c97f7`，工作树干净。Ch.40 Step 5 已推送，ML-151 已有已推修复；本轮按开放 P1 顺序只修 **ML-152** 的 Ch.21／22 Steps 4–6 及相邻接缝，不改其他章、其他书或 `.bot/memory/`。本轮形成 **1 项 ML-152 修复材料**，finding 新增／关闭 **0／0**，ML-152 保持开放，不自行关闭。
+- **机制与来源**：固定 `tool_agent_loop.py:106-121` 证明 `add_generation_prompt=True` 的 GEN 留在 `tool_response_ids` 中，并和工具 ID 一起获得原始 mask 0。两章统一取构造值 $g=|GEN|=1$。Ch.21 变为 `3 A + 2 T + 1 GEN + 4 B = 10 real`、`pad = max(12−10,0) = 2`，严格容量检查为 `3+2+1=6<12`；Ch.22 变为 `3 M1 + 4 T + 1 GEN + 4 M2 = 12 real`、`pad = max(12−12,0) = 0`，严格容量检查为 `3+(2+2+1)=8<12`。Ch.22 的 M2 填满 12 格后，第一个长度出口先于工具解析触发，不再写成无工具调用出口。GEN 的 attention 为 1、原始和最终 loss mask 为 0；Ch.22 不再出现无对象的 pad 图例。
+- **独立复审与整改**：`pstack-reviewer` 因配置模型不存在未运行，general fallback 完成三轮源码与 live-DOM 复审。首轮 **NO-GO** 指出手机两相出界、transcript 陈旧、deep 漏 GEN、numbers 缺公式断言和 transcript 索引串改；次轮 **NO-GO** 指出两处 deep 与当前舞台不一致。逐项修正后，同一 reviewer 终审 **GO：两章均易读 12/12、十项非视觉原项 20/20，must-fix 0**。R1：Ch.21「A 后加入工具 ID 和 GEN，再生成 B，10 个真实 token 补 2 格；工具和 GEN 给模型看，但不参与 loss。」Ch.22「M2 填满 12 格后先走长度出口，不用补格；工具和 GEN 同样只看、不学。」以上是作者侧材料，不是协调 verdict 或真实儿童冷读。
+- **最终硬门**：`npm run build` **122 页**通过。Ch.21／22 transcript 各连续两次生成一致，SHA-256 分别为 `0b06ad9cd7c651ae56a8635e40318cbd081328f249bd61b117aa85d366e504dc`、`05eb3c4e1db5830426698770de2a4b4dd400e9b40b42215ef22e06e7c1c6efb1`，均 **6 步、0 flags**；Steps 4–6 readability 均 **0 机械问题**；两章 deep-check 均 **ok（6 steps）**；zh-check 均 **all clear**；两章英文整章及中文 Steps 4、5、6 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。`transcript/README.md` 的无关生成器 churn 已还原，最终零 diff。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/ml152-audit/report.json` 记录 **24 stage entries／138 ordinary states＋8 reduced-motion states＋32 deep entries，`failures=[]`**。覆盖 Ch.21／22 Steps 4、6 的英中桌面、中文 390 px、direct／previous 全相位，英中 1440／360／390／430 px drawer，以及英文桌面和中文 390 px reduced-motion。逐相核对 ID 顺序、GEN、容量算式、停止出口、attention／raw／final mask、零补格、ARIA、文字出界／重叠、drawer 焦点与 KaTeX／表格容纳。最低可见 SVG **10.034375 CSS px**。复跑：`BASE=http://localhost:4947/learning-sglang node .bot/out/ml152-audit.mjs`。
+- **图像与环境边界**：代表图 `.bot/out/ml152-audit/21-agent-loop-4-en-1440-direct-p6.png`、`.bot/out/ml152-audit/22-parallel-tool-calls-4-zh-390-direct-p5.png` 和 drawer 图已生成；当前模型不能读取 PNG，未目检，视觉 #4／#5 和真实儿童冷读继续 **unrun**，不写成 24/24 或视觉 GO。未运行真实 verl、tokenizer、训练、模型、GPU、CI、全站回归或辅助技术。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4947** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4947`，打开 `http://localhost:4947/learning-sglang/ml-sys/ch/22-parallel-tool-calls/?step=6`。下一单元先重读 direction，再取最老且无已推修复的合格项，自然候选 **ML-153**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-152，把 GEN 纳入 Ch.21／22 的完整 token 记录：Ch.21 为 10 real＋2 pad，Ch.22 为 12 real＋0 pad，并改正 Ch.22 的长度出口。
+general reviewer 三轮后 GO：两章均 12/12、非视觉 20/20；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 146 stage states＋32 deep states 零失败。代表图未目检；ML-152 不自行关闭。
+
+---
+
 ## 2026-12-11 11:05 PST · lane k2 · ML Systems Ch.40 Step 5：四种吞吐率共用 2.000 s 窗口
 
 - **范围与选单**：开始 HEAD＝`a0e13217`，工作树干净。Ch.40 Step 4 已由 `09bee2c4` 推送，保持原样；本轮只新增 Step 5 及 Step 4→5 接缝，不改其他步、其他书或 `.bot/memory/`。本轮修复既有 review finding **0**，新增／关闭 finding **0／0**；Ch.40 保持 `ready:false`。章内五步草稿至此齐备，不自行标记 ready。

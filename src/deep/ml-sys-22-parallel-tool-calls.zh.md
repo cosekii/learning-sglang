@@ -117,42 +117,43 @@ B 的响应先产生。下一步检查完成顺序和调用顺序，哪一个决
 
 ## 第 4 步 · 完成先后不改变记录顺序
 
-**一句话。** 虽然 B 先完成，`gather` 仍返回 `[R_A,R_B]`；本例容量足够，工具块按这个调用顺序一次追加。
+**一句话。** 虽然 B 先完成，`gather` 仍返回 `[R_A,R_B]`；本例容量足够，工具块和 GEN 按这个调用顺序一次追加。
 
 ### 图上是什么
 
 - 完成列表是 80 ms 的 B，再到 120 ms 的 A。`asyncio.gather` 仍按调用顺序返回 `[R_A,R_B]`，与选中的 `[A,B]` 一致。
 - 具体记录是 `R_A = { role: "tool", content: "5" }` 和 `R_B = { role: "tool", content: "20" }`，数值来自第 2 步的 `add(2,3)` 和 `multiply(4,5)`。
 - 一次 `apply_chat_template([R_A,R_B], add_generation_prompt=True)` 调用把有序列表一起编码。舞台不会对每个响应各调一次模板，也不会在每个调用完成时分别追加。
-- `add_generation_prompt=True` 还会加入 assistant 生成提示，记为 GEN。完整追加块包含这段尾巴；本步有意不把它画进符号化 `full` 和 $3+4$ 计数。四个 ID 只是工具 ID 子集，不是完整追加块。
+- `add_generation_prompt=True` 还会加入 assistant 生成提示，记为 GEN，G0 是它的构造符号 ID。完整追加块包含 4 个工具 ID 和 GEN。
 - 模板与 base：Hermes。`self.system_prompt` 来自工具响应前的 `apply_chat_template([{}])`。`[SYS0,SYS1]` 只是它的两格符号形式，未运行 tokenizer。
-- 符号化的 `full` ID 列表是 `[SYS0,SYS1,TA0,TA1,TB0,TB1]`，`system_prompt = [SYS0,SYS1]`。所以 `full[len(system_prompt):] = [TA0,TA1,TB0,TB1]`。这里切的是 token ID，不是字符。
-- 最终 token 块显示 `[TA0,TA1,TB0,TB1]`，每个响应有两个符号 ID：$T_A=[TA0,TA1]$、$T_B=[TB0,TB1]$。4 个工具 ID 的原始 response mask 都是 0。
-- 消费路径写作 `原始 response_mask → 最终 response_mask → 训练 loss`。手机上的 `原始` 指上一行的原始 response mask，`工具不参与` 表示同一个 loss 作用。第 6 步由 worker 相乘得到最终 mask。工具格的 0 表示这些位置不参与训练 loss。
-- M1 是 `[M10,M11,M12]`，共 3 个模型格。一个按调用顺序排列的工具块是 `[TA0,TA1] + [TB0,TB1]`，所以 $2+2=4$ 个工具 ID。`response_length = 12` 是配置的 response 预算，也是 worker 最终补齐的长度。只有 $3+(2+2)=7<12$ 严格成立才追加；等于或超过 12 都不追加。GEN 尾巴按上文说明不计入这个展示计数。
-- 一份成功追加的 gather 工具响应列表只让 `user_turns` 增加 1，不是每个工具各加 1。两条响应记录的 `role` 都是 `tool`。下一轮先追加模型片段和 mask 1，再检查 `max_user_turns`，然后才解析更多工具。桌面写 `下个模型片段追加后 → 轮次检查`；手机在下一步问题旁简写同一顺序。第 6 步回到这条成功路径。
+- 符号化的 `full` ID 列表是 `[SYS0,SYS1,TA0,TA1,TB0,TB1,G0]`，`system_prompt = [SYS0,SYS1]`。所以 `full[len(system_prompt):] = [TA0,TA1,TB0,TB1,G0]`。这里切的是 token ID，不是字符。
+- 最终 token 块显示 `[TA0,TA1,TB0,TB1,G0]`，每个响应有两个符号 ID，再加一个 GEN ID：$T_A=[TA0,TA1]$、$T_B=[TB0,TB1]$、$G=[G0]$。这 5 项的原始 response mask 都是 0。
+- 消费路径写作 `原始 response_mask → 最终 response_mask → 训练 loss`。手机上先单独列出原始 response mask，下一行写 `最终 response_mask → 训练 loss · 工具和 GEN = 0`。第 6 步由 worker 相乘得到最终 mask。
+- M1 是 `[M10,M11,M12]`，共 3 个模型格。一个按调用顺序排列的工具块是 `[TA0,TA1] + [TB0,TB1]`，所以 $2+2=4$ 个工具 ID，GEN 再加 1 个。`response_length = 12` 是配置的 response 预算，也是 worker 最终补齐的长度。只有 $3+(2+2+1)=8<12$ 严格成立才追加；等于或超过 12 都不追加。
+- 一份成功追加的 gather 工具响应列表只让 `user_turns` 增加 1，不是每个工具各加 1。两条响应记录的 `role` 都是 `tool`。下一轮先追加模型片段和 mask 1，再检查 `max_user_turns`，然后才解析更多工具。手机上，`下个模型片段追加后 → 轮次检查` 位于 loss 行上方，下一步问题位于 loss 行下方。第 6 步回到这条成功路径。
 
 ### 公式与符号
 
-$$gather(A,B)=[R_A,R_B],\qquad M_{tools}=[0,0,0,0]$$
-$$\text{full}[\text{len}(system\_prompt):]=[\mathrm{TA0},\mathrm{TA1},\mathrm{TB0},\mathrm{TB1}]$$
+$$gather(A,B)=[R_A,R_B],\qquad M_{block}=[0,0,0,0,0]$$
+$$\text{full}[\text{len}(system\_prompt):]=[\mathrm{TA0},\mathrm{TA1},\mathrm{TB0},\mathrm{TB1},\mathrm{G0}]$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $R_A,R_B$ | 按调用顺序排列的工具响应 | 固定 `gather` 合约；内容为 5 和 20 |
-| `full` | 有意省略 GEN 尾巴的符号 ID 布局 | 构造：6 个 ID |
+| `full` | 包含 GEN 尾巴的符号 ID 布局 | 构造：7 个 ID |
 | `system_prompt` | 来自 `apply_chat_template([{}])`、按 token ID 前缀切片去掉的两格前缀 | 构造：`[SYS0,SYS1]` |
 | $T_A,T_B$ | 每个工具响应的两个符号 token ID | 构造：$2+2=4$ 个 ID |
-| $M_{tools}$ | 工具块的 loss mask | 固定追加逻辑：4 个 0 |
+| $G$ | 同一追加块里的 assistant 生成提示 | 构造：`[G0]`，1 个 ID，原始 mask 为 0 |
+| $M_{block}$ | 工具 ID 和 GEN 的 loss mask | 固定追加逻辑：5 个 0 |
 | `user_turns` | 成功追加的 gather 工具响应列表数，每份计 1 次；role 仍是 `tool` | 固定递增：$0+1=1$；下一轮在模型片段追加后检查 |
 
 ### 代入图上的数
 
-$$used+tool=3+(2+2)=7<12$$
+$$used+tool+GEN=3+(2+2+1)=8<12$$
 
-前缀长度 `len(system_prompt) = 2`，所以 `full[len(system_prompt):] = full[2:] = [TA0,TA1,TB0,TB1]`。本例所有 ID 都是符号，未运行 tokenizer。
+前缀长度 `len(system_prompt) = 2`，所以 `full[len(system_prompt):] = full[2:] = [TA0,TA1,TB0,TB1,G0]`。本例所有 ID 都是符号，未运行 tokenizer。
 
-工具块放得下，所以 4 个工具 ID 都以 mask 0 加入 `prompt_ids` 和 `response_ids`。相等时会停止，不追加这个工具块；ML Systems 第 21 章第 4 步已经演示该分支，本章不重放。
+工具块放得下，所以 4 个工具 ID 和 GEN 都以 mask 0 加入 `prompt_ids` 和 `response_ids`。相等时会停止，不追加这个工具块；ML Systems 第 21 章第 4 步已经演示该分支，本章不重放。
 
 [Python 的 `asyncio.gather` 合约](https://docs.python.org/3/library/asyncio-task.html#asyncio.gather)规定了输入顺序。代码不会按完成时间给响应排序。
 
@@ -200,33 +201,36 @@ $$\exists r\in[Exception_A,R_B]:Exception(r)\Rightarrow \operatorname{break\_bef
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:102-113,136-166`。
 
-## 第 6 步 · 补一格，再完成 mask 记录
+## 第 6 步 · 填满 response，再完成 mask 记录
 
-**一句话。** M2 没有工具调用，成功请求留下 11 个真实 token；worker 在右侧补 1 格，attention 送往模型 logits，最终 response mask 送往训练 loss。
+**一句话。** M2 填满 12 个真实格，长度出口先停止，不再解析工具；本例无需补格，attention 送往模型 logits，最终 response mask 送往训练 loss。
 
 ### 图上是什么
 
-- 成功路径从第 4 步的 7 个真实 token 继续：3 个 M1 模型 ID 和 4 个工具 ID。随后 M2 加入 4 个模型 ID，对应 mask 1。
-- M2 没有工具调用，所以 loop 停止，留下 $3+(2+2)+4=11$ 个真实 response token。
-- worker 按 `response_length = 12` 向右补格，在 M2 后增加 1 格。补齐后的原始 response mask 把这格写成 $p$，也就是 tokenizer 的填充 ID。
-- `response_attention_mask` 在 11 个真实格上是 1，在补格上是 0。最终一行把补齐后的原始 response mask 与 `response_attention_mask` 相乘。
+- 成功路径从第 4 步的 8 个真实 token 继续：3 个 M1 模型 ID、4 个工具 ID 和 1 个 GEN ID。随后 M2 加入 4 个模型 ID，对应 mask 1。
+- 记录现在有 $3+(2+2+1)+4=12$ 个真实 response token。第一个有序出口 `len(response_mask) >= response_length` 先停止 loop，不再解析工具。M2 没有工具调用，但后面的这项检查不会执行。
+- worker 算出 $pad=\max(12-12,0)=0$。本例没有补格或 pad ID。
+- `response_attention_mask` 在 12 个真实格上都是 1。最终一行把原始 response mask 与 `response_attention_mask` 相乘；原始 mask 已经达到配置宽度。
 - 桌面上的 attention 消费路径是 `response_attention_mask → attention_mask → 模型 → logits`，手机上省略中间的 `attention_mask`。worker 把 response attention 和 prompt attention 拼起来。logits 是模型给每个候选 token 的分数。
-- 7 个模型格保持 mask 1。4 个工具格的原始 mask 为 0、attention 为 1；补格的 attention 为 0，最终 mask 也为 0，即使 $p$ 本身不是 0。
-- loss 消费路径是 `最终 response_mask → 训练 loss`。mask 1 计入模型 token；mask 0 让工具和补格位置不参与汇总 policy loss。
-- 蓝色表示模型 token，橙色表示工具 token，灰色虚线表示补格。
+- 7 个模型格保持 mask 1。4 个工具格和 GEN 的原始 mask 为 0、attention 为 1，所以它们留在模型输入里，但不参与 loss。
+- loss 消费路径是 `最终 response_mask → 训练 loss`。mask 1 计入模型 token；mask 0 让工具和 GEN 不参与汇总 policy loss。
+- 蓝色表示模型 token，橙色表示工具 token 和 GEN。本例没有补格对象，因此不出现灰色补格图例。
 
 ### 公式与符号
 
-$$N_{real}=|M1|+|T_A|+|T_B|+|M2|=3+2+2+4=11$$
+$$N_{real}=|M1|+|T_A|+|T_B|+|G|+|M2|=3+2+2+1+4=12$$
+$$N_{pad}=\max(L-N_{real},0)=\max(12-12,0)=0$$
 $$m_i=r_i a_i$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $N_{real}$ | worker 补格前的 response token 数 | 本例构造：11 |
-| $r_i$ | 位置 $i$ 上补齐后的原始 response mask | 模型 1、工具 0、补格 $p$ |
-| $a_i$ | 同一位置的 response attention | 真实 response 为 1、补格为 0 |
+| $N_{real}$ | M2 后的真实 response token 数 | 本例构造：12 |
+| $G$ | 第 4 步的 assistant 生成提示 | 本例构造：1 个 G0 ID |
+| $L$ | 配置的 response 宽度 | `response_length = 12` |
+| $N_{pad}$ | M2 后需要的右侧补格数 | $\max(12-12,0)=0$ |
+| $r_i$ | 位置 $i$ 上的原始 response mask | 模型 1、工具和 GEN 0 |
+| $a_i$ | 同一位置的 response attention | 12 个真实格都是 1 |
 | $m_i$ | 最终 `response_mask` 的一项 | worker 相乘 |
-| $p$ | 补齐原始 mask 时使用的 tokenizer 填充 ID | 不假设等于 0 |
 
 ### 代入图上的数
 
@@ -234,9 +238,10 @@ $$m_i=r_i a_i$$
 |---|---:|---:|---:|---:|
 | 模型 M1 和 M2 | 7 | 1 | 1 | 1 |
 | 工具 A 和 B | 4 | 0 | 1 | 0 |
-| 右侧补格 | 1 | $p$ | 0 | 0 |
+| GEN | 1 | 0 | 1 | 0 |
+| 右侧补格 | 0 | — | — | — |
 
-response 共有 $11+1=12$ 格。最终 mask 有 7 个 1 和 5 个 0；5 个 0 包括 4 个工具格和 1 个补格。工具格计算 $0\times1=0$：模型可以关注它，但它不参与 loss。补格计算 $p\times0=0$：attention 去掉它，它也不参与 loss。
+response 共有 $12+0=12$ 格。最终 mask 有 7 个 1 和 5 个 0；5 个 0 包括 4 个工具格和 1 个 GEN 格。它们都计算 $0\times1=0$：模型可以关注这些格子，但它们不参与 loss。本例没有补格需要计算。
 
 ### 来源边界
 

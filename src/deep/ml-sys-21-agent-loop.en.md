@@ -73,7 +73,7 @@ $$\text{same u again: }2\rightarrow2$$
 
 The response mask gains $[1,1,1]$, one for each A token. The mapping is an LRU cache in the implementation. Reusing it permits prefix/KV reuse but does not demonstrate a cache hit or a permanent assignment.
 
-Downstream, `compute_policy_loss` receives this `response_mask` as its loss mask. Mask 0 excludes tool and padding positions; Step 6 constructs those final zeros before the actor computes the loss.
+Downstream, `compute_policy_loss` receives this `response_mask` as its loss mask. Mask 0 excludes tool, GEN (defined in Step 4) and padding positions; Step 6 constructs those final zeros before the actor computes the loss.
 
 ### Next
 
@@ -91,7 +91,7 @@ Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experi
 - The parser produces `FunctionCall(name="add", arguments='{"a": 390, "b": 1}')`. `name` selects the calculator, and `arguments` is a JSON string, not a placeholder or an already parsed object.
 - Before creating the tool, `tool_args = json.loads(arguments)` parses the JSON string into the argument object. The successful path is `i = tool.create()` → `tool.execute(i, tool_args)` → `finally: tool.release(i)` → `{ role: "tool", content: "391" }`.
 - The status label follows that same successful `i` through `absent → created → executing → released`. The numbered lines put JSON parsing before creation, execution before release, and release before `asyncio.gather` collects this iteration's result.
-- The success card then shows `chat template → T0 T1`. These are two constructed symbolic IDs for the string `"391"`; no tokenizer ran. Step 4 expands the template and prefix slicing.
+- The success card then shows `tool content → T0 T1`. These are two constructed symbolic IDs for the string `"391"`; no tokenizer ran. Step 4 expands the full template, GEN and prefix slicing.
 - Release is conditional on having both a tool and a created instance ID. It is not general loop-exit cleanup.
 - The dashed branch is a separate alternative, not another event in the successful request. If `execute` throws, `finally` still releases the created `i`; `_call_tool` returns the exception, and `asyncio.gather` collects this iteration's result. `break` then exits the model/tool loop.
 - That exception branch does not tokenize or append this iteration's T IDs. A remains in the record.
@@ -108,7 +108,7 @@ $$\exists r\in R:\operatorname{Exception}(r)\Rightarrow \text{break before tool-
 | `tool_args` | Argument object parsed from the JSON string | `json.loads(tool_call.arguments)` |
 | $R$ | Results gathered from this iteration's tool calls | Pinned `asyncio.gather` |
 | A | Model span already in the record | Step 2: 3 IDs, mask 1 |
-| T | Tool-response IDs after the chat template | Constructed: `[T0, T1]` for `"391"` |
+| T | Tool-content IDs before the next step's full template expansion | Constructed: `[T0, T1]` for `"391"` |
 
 ### The numbers on the stage
 
@@ -128,61 +128,62 @@ The displayed `finally` covers the success path and the caught-exception path af
 
 ### Next
 
-The next step takes these T0 and T1 IDs, expands their template and prefix slicing, checks the strict fit, appends T with mask 0, and reuses S1 for B.
+The next step takes these T0 and T1 IDs, expands their template and prefix slicing, includes the GEN tail, checks the strict fit, appends the whole block with mask 0, and reuses S1 for B.
 
 Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_parser.py:29-40,87-107` and `tool_agent_loop.py:92-121,136-166`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:752-766,797-833`.
 
-## Step 4 · Append T, then reuse S1 for B
+## Step 4 · Append T and GEN, then reuse S1 for B
 
-**One sentence.** The two tool-response tokens fit after A and join with mask 0, then the same request ID reuses S1 to generate four B tokens with mask 1.
+**One sentence.** Two tool-response tokens and one GEN token fit after A and join with mask 0, then the same request ID reuses S1 to generate four B tokens with mask 1.
 
 ### On the stage
 
-- The text layer shows the constructed full templated string `SYS · 391` and its system prompt `SYS · `. These are the same r1 tool result from Step 3, now wrapped in a small constructed template.
-- The token layer shows `full_ids = [SYS0, SYS1, T0, T1]` and `system_prompt_ids = [SYS0, SYS1]`. Thus `full_ids[len(system_prompt_ids):] = full_ids[2:] = [T0, T1]`.
+- The text layer shows the constructed full templated string `SYS · 391 · GEN` and its system prompt `SYS · `. These are the same r1 tool result from Step 3, now wrapped in a small constructed template. GEN is the assistant generation prompt added by `add_generation_prompt=True`; G0 is its constructed symbolic ID.
+- The token layer shows `full_ids = [SYS0, SYS1, T0, T1, G0]` and `system_prompt_ids = [SYS0, SYS1]`. Thus `full_ids[len(system_prompt_ids):] = full_ids[2:] = [T0, T1, G0]`, the complete `tool_response_ids` block.
 - This is token-ID prefix slicing. It is not character subtraction followed by re-encoding. The full string and both ID arrays are constructed; no tokenizer ran.
-- This step defines $L=\texttt{response\_length}=12$ before using it. The strict continuation check is $3+2=5<L$. T joins the response suffix with two mask-0 entries, and `user_turns` becomes 1.
-- The stage separates two layers. The training response suffix is $A+T+B$, while the model input is $P+\mathrm{suffix}$. The initial prompt P is not in the response budget or mask.
-- The blue cells and mask 1 belong to model-generated tokens; the orange cells and mask 0 belong to tool-response tokens.
-- The second generation sends `prompt_ids = P+A+T` with the same `u`. The existing `u → S1` entry is an assignment-map hit, so both server counts stay at 2 and no new assignment is made. The stage does not show a prefix/KV cache hit.
-- B contains four model token IDs. It joins with mask 1, bringing `assistant_turns` to 2. The suffix now has $3+2+4=9$ real tokens and $3+4=7$ model tokens.
+- This step defines $L=\texttt{response\_length}=12$ before using it. The strict continuation check is $3+2+1=6<L$. T and GEN join the response suffix with three mask-0 entries, and `user_turns` becomes 1.
+- The stage separates two layers. The training response suffix is $A+T+GEN+B$, while the model input is $P+\mathrm{suffix}$. The initial prompt P is not in the response budget or mask.
+- The blue cells and mask 1 belong to model-generated tokens; the orange cells and mask 0 belong to tool-response tokens and GEN.
+- The second generation sends `prompt_ids = P+A+T+GEN` with the same `u`. The existing `u → S1` entry is an assignment-map hit, so both server counts stay at 2 and no new assignment is made. The stage does not show a prefix/KV cache hit.
+- B contains four model token IDs. It joins with mask 1, bringing `assistant_turns` to 2. The suffix now has $3+2+1+4=10$ real tokens and $3+4=7$ model tokens.
 
 ### Template boundary
 
-The implementation builds `self.system_prompt` with `apply_chat_template([{}], add_generation_prompt=False)`. It then applies the chat template to this iteration's gathered tool-response records with `add_generation_prompt=True` and slices at `len(self.system_prompt)`. The constructed `"SYS · "` and `SYS0/SYS1` stand for that fixed empty-message base. The message role is `tool`, and the space after `·` is part of the constructed prefix.
+The implementation builds `self.system_prompt` with `apply_chat_template([{}], add_generation_prompt=False)`. It then applies the chat template to this iteration's gathered tool-response records with `add_generation_prompt=True` and slices at `len(self.system_prompt)`. The resulting `tool_response_ids` includes GEN as well as the tool IDs, and the append gives every entry raw response mask 0. The constructed `"SYS · "` and `SYS0/SYS1` stand for that fixed empty-message base. The tool-response message role is `tool`, and the space after `·` is part of the constructed prefix.
 
 ### Formula and symbols
 
-$$T_{\mathrm{ids}}=\mathrm{full\_ids}[\lvert\mathrm{system\_prompt\_ids}\rvert:]$$
-$$\text{continue}\iff |\mathrm{mask}|+|T|<L$$
-$$I_2=P+(A+T)=P+A+T$$
-$$S_{\mathrm{final}}=A+T+B$$
-$$N_{\mathrm{real}}=|A|+|T|+|B|$$
+$$\mathrm{tool\_response\_ids}=\mathrm{full\_ids}[\lvert\mathrm{system\_prompt\_ids}\rvert:]$$
+$$\text{continue}\iff |\mathrm{mask}|+|T|+|G|<L$$
+$$I_2=P+(A+T+G)=P+A+T+G$$
+$$S_{\mathrm{final}}=A+T+G+B$$
+$$N_{\mathrm{real}}=|A|+|T|+|G|+|B|$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| `full_ids` | Token IDs for the whole constructed template | `[SYS0, SYS1, T0, T1]` |
+| `full_ids` | Token IDs for the whole constructed template | `[SYS0, SYS1, T0, T1, G0]` |
 | `system_prompt_ids` | Prefix IDs for the constructed system prompt | `[SYS0, SYS1]`, length 2 |
 | $L$ | Configured `response_length`, defined on this step's stage | Constructed: 12 |
 | $P$ | Initial prompt IDs, outside the response suffix and mask | Step 2 |
-| $I_2$ | Second model input sent as `prompt_ids` | $P+(A+T)=P+A+T$ |
-| $S_{\mathrm{final}}$ | Training response suffix after B returns | $A+T+B$ |
-| $T$ | Tool-response IDs after templating and token-ID prefix slicing | `full_ids[2:] = [T0, T1]` |
+| $I_2$ | Second model input sent as `prompt_ids` | $P+(A+T+G)=P+A+T+G$ |
+| $S_{\mathrm{final}}$ | Training response suffix after B returns | $A+T+G+B$ |
+| $T$ | Tool-response content IDs after templating and token-ID prefix slicing | `[T0, T1]`, length 2 |
+| $G$ | Assistant generation-prompt tail in the same appended block, with raw mask 0 | Constructed: `[G0]`, length 1 |
 | $B$ | Second model-generated span | Constructed: 4 |
-| $N_{\mathrm{real}}$ | Response tokens before worker padding | $3+2+4=9$ |
+| $N_{\mathrm{real}}$ | Response tokens before worker padding | $3+2+1+4=10$ |
 
 ### The numbers on the stage
 
 | Layer | Constructed input | Slice and result |
 |---|---|---|
-| Text | `full text = "SYS · 391"`, `system prompt = "SYS · "` | The system prompt is a prefix of the full string |
-| Token IDs | `full_ids = [SYS0, SYS1, T0, T1]`, `system_prompt_ids = [SYS0, SYS1]` | `full_ids[2:] = [T0, T1]`, two IDs |
+| Text | `full text = "SYS · 391 · GEN"`, `system prompt = "SYS · "` | The system prompt is a prefix of the full string; GEN is the assistant generation prompt |
+| Token IDs | `full_ids = [SYS0, SYS1, T0, T1, G0]`, `system_prompt_ids = [SYS0, SYS1]` | `full_ids[2:] = [T0, T1, G0]`, three IDs including GEN |
 
 The prefix length is 2 IDs. The implementation slices the existing token-ID array at that index; it does not subtract characters and tokenize the remainder again.
 
-$$L=12,\qquad 3+2=5<L,\qquad N_{\mathrm{real}}=3+2+4=9$$
+$$L=12,\qquad 3+2+1=6<L,\qquad N_{\mathrm{real}}=3+2+1+4=10$$
 
-Continuation requires strict `<`. Equality with `response_length` also stops, without appending or partially truncating T. `user_turns` is the implementation counter incremented after a tool-response append; it does not rename the message role, which remains `tool`.
+Continuation requires strict `<`. Equality with `response_length` also stops, without appending or partially truncating T and GEN. `user_turns` is the implementation counter incremented after a tool-response append; it does not rename the message role, which remains `tool`.
 
 The second call reuses the LRU assignment map. Sticky routing permits prefix/KV cache reuse but does not demonstrate a prefix/KV cache hit or a permanent server assignment.
 
@@ -194,25 +195,26 @@ Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experi
 
 ## Step 5 · Stop at the first failed gate
 
-**One sentence.** B contains no tool call, so this request stops with nine real response tokens; the other gates cover limits, tool exceptions and tool IDs that do not fit.
+**One sentence.** B contains no tool call, so this request stops with ten real response tokens; the other gates cover limits, tool exceptions and tool IDs that do not fit.
 
 ### On the stage
 
-- The current path starts with $9<12$ and neither turn cap firing. Parsing B returns `tool_calls = []`, so the loop breaks with `user_turns = 1` and `assistant_turns = 2`.
+- The current path starts with $10<12$ and neither turn cap firing. Parsing B returns `tool_calls = []`, so the loop breaks with `user_turns = 1` and `assistant_turns = 2`.
 - The gate map is ordered by the implementation. After appending a model span and mask 1, it checks response length, the assistant-turn cap and the user-turn cap. These three stops keep the model span already appended.
-- The no-tool-call gate is the current request's exit. B remains, and the loop stops with nine real tokens.
-- If any gathered tool result is an `Exception`, that iteration's tool-response IDs never append.
-- If `used + tool ≥ response_length`, the encoded tool IDs never append. Equality stops; there is no partial tool-span append.
+- The no-tool-call gate is the current request's exit. B remains, and the loop stops with ten real tokens.
+- If any gathered tool result is an `Exception`, that iteration's tool-response IDs and GEN never append.
+- If `used + tool + GEN ≥ response_length`, the encoded tool IDs and GEN never append. Equality stops; there is no partial block append.
 
 ### Formula and symbols
 
-$$\text{tool continuation}\iff R\neq\emptyset\ \land\ \neg E\ \land\ (u+|T|<L)$$
+$$\text{tool continuation}\iff R\neq\emptyset\ \land\ \neg E\ \land\ (u+|T|+|G|<L)$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $R$ | Parsed tool calls from the current model span | This request: empty after B |
 | $E$ | Any gathered result is an exception | Alternative failure branch |
 | $u$ | Current `len(response_mask)` | Constructed per branch |
+| $G$ | Assistant generation-prompt tail counted in `len(tool_response_ids)` | Step 4: one constructed G0 ID |
 | $L$ | Configured response budget | Constructed: 12 |
 
 ### The numbers on the stage
@@ -226,7 +228,7 @@ The source checks, in order, are:
 5. any gathered item is an `Exception`
 6. `len(response_mask) + len(tool_response_ids) >= response_length`
 
-These are alternative `break` conditions, not six events in one trajectory and not returned `COMPLETED` or `TRUNCATED` labels. Tool IDs append only after the exception and fit checks pass. The pinned comment connects the strict fit rule to avoiding a final user turn for EOS-reward propagation through GAE; this chapter does not re-derive that GAE claim.
+These are alternative `break` conditions, not six events in one trajectory and not returned `COMPLETED` or `TRUNCATED` labels. Tool IDs and GEN append only after the exception and fit checks pass. The pinned comment connects the strict fit rule to avoiding a final user turn for EOS-reward propagation through GAE; this chapter does not re-derive that GAE claim.
 
 ### Next
 
@@ -240,14 +242,14 @@ Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experi
 
 ### On the stage
 
-- `response_ids` starts with the nine real tokens from Step 5. Right padding adds three padding cells after B, so the row has twelve cells.
-- `response_attention_mask` distinguishes real response cells from padding: the first nine entries are 1 and the last three are 0.
-- The separately padded raw `response_mask` keeps 1 for model tokens and 0 for tool tokens. Its three new entries are written `p`, the tokenizer's pad ID.
-- The final row applies `final mask = padded raw mask × response_attention_mask`. Model cells stay 1; tool cells stay 0; padding becomes 0 even if `p` is not 0.
-- Blue marks model tokens, orange marks tool tokens and dashed grey marks padding. The final counts are seven model cells, two tool cells and three padding cells.
+- `response_ids` starts with the ten real tokens from Step 5: three A IDs, two tool IDs, one GEN ID and four B IDs. Right padding adds two padding cells after B, so the row has twelve cells.
+- `response_attention_mask` distinguishes real response cells from padding: the first ten entries are 1 and the last two are 0.
+- The separately padded raw `response_mask` keeps 1 for model tokens and 0 for tool tokens and GEN. Its two new entries are written `p`, the tokenizer's pad ID.
+- The final row applies `final mask = padded raw mask × response_attention_mask`. Model cells stay 1; tool and GEN cells stay 0; padding becomes 0 even if `p` is not 0.
+- Blue marks model tokens, orange marks tool tokens and GEN, and dashed grey marks padding. The final counts are seven model cells, two tool cells, one GEN cell and two padding cells.
 - The first consumer panel follows `response_attention_mask → attention_mask → model → logits`. The worker concatenates response attention with prompt attention, and the actor's model uses that combined mask when it computes logits. Logits are the model's scores for each candidate next token.
-- The second consumer panel follows `final response_mask → training loss`. Mask 1 includes model tokens; mask 0 excludes tool and padding positions from the aggregated policy loss.
-- The batch panel adds a new constructed r2 row with six real cells and six padding cells. R1 has $9+3=12$ cells and r2 has $6+6=12$, so the two rows form a $2\times12$ rectangle.
+- The second consumer panel follows `final response_mask → training loss`. Mask 1 includes model tokens; mask 0 excludes tool, GEN and padding positions from the aggregated policy loss.
+- The batch panel adds a new constructed r2 row with six real cells and six padding cells. R1 has $10+2=12$ cells and r2 has $6+6=12$, so the two rows form a $2\times12$ rectangle.
 
 ### Formula and symbols
 
@@ -269,11 +271,12 @@ $$\operatorname{shape}(\mathrm{responses})=B\times L$$
 |---|---:|---:|---:|---:|
 | Model A and B | 7 | 1 | 1 | 1 |
 | Tool T | 2 | 0 | 1 | 0 |
-| Right padding | 3 | $p$ | 0 | 0 |
+| GEN | 1 | 0 | 1 | 0 |
+| Right padding | 2 | $p$ | 0 | 0 |
 
-The response has $9+3=12$ positions. The final mask contains seven 1s and five 0s; the five 0s comprise two tool positions and three padding positions. A zero final mask removes its position's per-token loss, while a one keeps the model token's loss.
+The response has $10+2=12$ positions. The final mask contains seven 1s and five 0s; the five 0s comprise two tool positions, one GEN position and two padding positions. GEN computes $0\times1=0$, so the model can attend to it while its loss is excluded. A zero final mask removes its position's per-token loss, while a one keeps the model token's loss.
 
-For the batch shape, r1 contributes $9+3=12$ cells and the new r2 contributes $6+6=12$. Thus $B\times L=2\times12$. Equal widths let the worker stack the rows into one rectangular tensor.
+For the batch shape, r1 contributes $10+2=12$ cells and the new r2 contributes $6+6=12$. Thus $B\times L=2\times12$. Equal widths let the worker stack the rows into one rectangular tensor.
 
 ### Source boundary
 

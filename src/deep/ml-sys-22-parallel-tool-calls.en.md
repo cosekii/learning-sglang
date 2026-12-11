@@ -117,42 +117,43 @@ Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/exper
 
 ## Step 4 · Completion order does not reorder the record
 
-**One sentence.** Although B finishes first, `gather` returns `[R_A,R_B]`, and this fitting example appends one tool block in that call order.
+**One sentence.** Although B finishes first, `gather` returns `[R_A,R_B]`, and this fitting example appends one tool block and its GEN tail in that call order.
 
 ### On the stage
 
 - The completion list is B at 80 ms, then A at 120 ms. `asyncio.gather` still returns `[R_A,R_B]` in call order, matching the selected `[A,B]` list.
 - The concrete records are `R_A = { role: "tool", content: "5" }` and `R_B = { role: "tool", content: "20" }`. Their values come from Step 2's `add(2,3)` and `multiply(4,5)`.
 - One `apply_chat_template([R_A,R_B], add_generation_prompt=True)` call encodes the ordered list together. The stage does not call the template once per response or append each response as it finishes.
-- `add_generation_prompt=True` also adds an assistant generation-prompt tail, labelled GEN. That tail belongs to the complete appended block, but this step deliberately omits it from the symbolic `full` and the $3+4$ display count. The four IDs are the tool-ID subset, not the complete appended block.
+- `add_generation_prompt=True` also adds an assistant generation-prompt tail, labelled GEN. G0 is its constructed symbolic ID. The complete appended block contains four tool IDs plus GEN.
 - Template and base: Hermes. `self.system_prompt` comes from `apply_chat_template([{}])` before the tool responses. `[SYS0,SYS1]` is only its symbolic two-ID form; the tokenizer was not run.
-- The symbolic `full` ID list is `[SYS0,SYS1,TA0,TA1,TB0,TB1]`, and `system_prompt = [SYS0,SYS1]`. Therefore `full[len(system_prompt):] = [TA0,TA1,TB0,TB1]`. This slices token IDs, not characters.
-- The final token block shows `[TA0,TA1,TB0,TB1]`, with two symbolic IDs per response: $T_A=[TA0,TA1]$ and $T_B=[TB0,TB1]$. All four tool IDs receive raw response mask 0.
-- The consumer line reads `raw response_mask → final response_mask → training loss`. On the phone, `raw` abbreviates the raw response mask on the preceding line, and `tools excluded` gives the same loss role. Step 6's worker multiplication produces the final mask. Tool 0 excludes these positions from the training loss.
-- M1 is `[M10,M11,M12]`, three model cells. One tool block in call order is `[TA0,TA1] + [TB0,TB1]`, so $2+2=4$ tool IDs. `response_length = 12` is the configured response budget and the worker's final padding length. The fit check appends only when $3+(2+2)=7<12$ is strictly true; at 12 or above it does not append. The GEN tail is deliberately outside this display count, as noted above.
-- One successfully appended gathered list of tool responses increments `user_turns` once, not once per tool call. Both response records keep `role = "tool"`. On the next model round, the implementation appends the model span and mask 1 first, then evaluates the `max_user_turns` gate before parsing more tools. The timing label says `next span appended → turn check`, using the already-defined model-span term; the phone places it beside the Next question. Step 6 returns to this successful order.
+- The symbolic `full` ID list is `[SYS0,SYS1,TA0,TA1,TB0,TB1,G0]`, and `system_prompt = [SYS0,SYS1]`. Therefore `full[len(system_prompt):] = [TA0,TA1,TB0,TB1,G0]`. This slices token IDs, not characters.
+- The final token block shows `[TA0,TA1,TB0,TB1,G0]`, with two symbolic IDs per response and one GEN ID: $T_A=[TA0,TA1]$, $T_B=[TB0,TB1]$ and $G=[G0]$. All five entries receive raw response mask 0.
+- The consumer line reads `raw response_mask → final response_mask → training loss`. On the phone, the raw response mask has its own line, followed by `final response_mask → training loss · tool + GEN = 0`. Step 6's worker multiplication produces the final mask.
+- M1 is `[M10,M11,M12]`, three model cells. One tool block in call order is `[TA0,TA1] + [TB0,TB1]`, so $2+2=4$ tool IDs; GEN adds one more. `response_length = 12` is the configured response budget and the worker's final padding length. The fit check appends only when $3+(2+2+1)=8<12$ is strictly true; at 12 or above it does not append.
+- One successfully appended gathered list of tool responses increments `user_turns` once, not once per tool call. Both response records keep `role = "tool"`. On the next model round, the implementation appends the model span and mask 1 first, then evaluates the `max_user_turns` gate before parsing more tools. The timing label says `next span appended → turn check`, using the already-defined model-span term. On the phone, this label sits above the loss line, and the Next question sits below it. Step 6 returns to this successful order.
 
 ### Formula and symbols
 
-$$gather(A,B)=[R_A,R_B],\qquad M_{tools}=[0,0,0,0]$$
-$$\text{full}[\text{len}(system\_prompt):]=[\mathrm{TA0},\mathrm{TA1},\mathrm{TB0},\mathrm{TB1}]$$
+$$gather(A,B)=[R_A,R_B],\qquad M_{block}=[0,0,0,0,0]$$
+$$\text{full}[\text{len}(system\_prompt):]=[\mathrm{TA0},\mathrm{TA1},\mathrm{TB0},\mathrm{TB1},\mathrm{G0}]$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $R_A,R_B$ | Tool responses in call order | Pinned `gather` contract; contents 5 and 20 |
-| `full` | Symbolic ID layout with the GEN tail deliberately omitted | Constructed: six IDs |
+| `full` | Symbolic ID layout including the GEN tail | Constructed: seven IDs |
 | `system_prompt` | Two-ID prefix from `apply_chat_template([{}])`, removed by token-ID slicing | Constructed: `[SYS0,SYS1]` |
 | $T_A,T_B$ | Two symbolic token IDs per tool response | Constructed: $2+2=4$ IDs |
-| $M_{tools}$ | Loss mask for the tool block | Pinned append: four zeros |
+| $G$ | Assistant generation-prompt tail in the same appended block | Constructed: `[G0]`, one ID with raw mask 0 |
+| $M_{block}$ | Loss mask for the tool IDs and GEN | Pinned append: five zeros |
 | `user_turns` | Successfully appended gathered tool-response lists, one count per list; role remains `tool` | Pinned increment: $0+1=1$; next-round gate after the model-span append |
 
 ### The numbers on the stage
 
-$$used+tool=3+(2+2)=7<12$$
+$$used+tool+GEN=3+(2+2+1)=8<12$$
 
-The prefix has `len(system_prompt) = 2`, so `full[len(system_prompt):] = full[2:] = [TA0,TA1,TB0,TB1]`. Every ID in this example is symbolic; no tokenizer ran.
+The prefix has `len(system_prompt) = 2`, so `full[len(system_prompt):] = full[2:] = [TA0,TA1,TB0,TB1,G0]`. Every ID in this example is symbolic; no tokenizer ran.
 
-The block fits, so all four tool IDs join `prompt_ids` and `response_ids` with mask 0. Equality would stop without appending this block; that alternative was shown in ML Systems Ch. 21 Step 4 and is not replayed here.
+The block fits, so all four tool IDs and GEN join `prompt_ids` and `response_ids` with mask 0. Equality would stop without appending this block; that alternative was shown in ML Systems Ch. 21 Step 4 and is not replayed here.
 
 [Python's `asyncio.gather` contract](https://docs.python.org/3/library/asyncio-task.html#asyncio.gather) specifies input order. The code does not sort responses by their completion timestamps.
 
@@ -200,33 +201,36 @@ The next step returns to the successful path and reads the complete model-and-to
 
 Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:102-113,136-166`.
 
-## Step 6 · Pad once, then finish the mask record
+## Step 6 · Fill the response, then finish the mask record
 
-**One sentence.** M2 has no tool call, so the successful request stops with eleven real tokens; one right-padding cell completes the response, attention feeds model logits, and the final response mask feeds the training loss.
+**One sentence.** M2 fills all twelve real cells, so the length gate stops before tool parsing; no padding is needed, attention feeds model logits, and the final response mask feeds the training loss.
 
 ### On the stage
 
-- The successful path resumes with Step 4's seven real tokens: three M1 model IDs and four tool IDs. M2 then adds four model IDs with mask 1.
-- M2 contains no tool call, so the loop stops with $3+(2+2)+4=11$ real response tokens.
-- The worker right-pads the response to `response_length = 12`, adding one cell after M2. The padded raw response mask writes that cell as $p$, the tokenizer's pad ID.
-- `response_attention_mask` is 1 for the eleven real cells and 0 for padding. The final row applies $final\ mask=padded\ raw\ mask\times response\_attention\_mask$.
+- The successful path resumes with Step 4's eight real tokens: three M1 model IDs, four tool IDs and one GEN ID. M2 then adds four model IDs with mask 1.
+- The record now has $3+(2+2+1)+4=12$ real response tokens. The first ordered gate, `len(response_mask) >= response_length`, stops the loop before tool parsing. M2 has no tool call, but that later check is not evaluated.
+- The worker computes $pad=\max(12-12,0)=0$. There is no padding cell or pad ID in this example.
+- `response_attention_mask` is 1 for all twelve real cells. The final row applies $final\ mask=padded\ raw\ mask\times response\_attention\_mask$; the raw mask is already the configured width.
 - The attention consumer reads `response_attention_mask → attention_mask → model → logits` on desktop, and `response_attention_mask → model → logits` on the phone. The worker combines response attention with prompt attention. Logits are the model's scores for each candidate next token.
-- The seven model cells keep mask 1. The four tool cells already have raw mask 0 but attention 1; the padding cell has attention 0 and becomes final mask 0 even if $p$ is not 0.
-- The loss consumer reads `final response_mask → training loss`. Mask 1 includes model tokens; mask 0 excludes tool and padding positions from the aggregated policy loss.
-- Blue marks model tokens, orange marks tool tokens and dashed grey marks padding.
+- The seven model cells keep mask 1. The four tool cells and GEN have raw mask 0 but attention 1, so they remain model input while their loss is excluded.
+- The loss consumer reads `final response_mask → training loss`. Mask 1 includes model tokens; mask 0 excludes tool and GEN positions from the aggregated policy loss.
+- Blue marks model tokens and orange marks tool tokens and GEN. No grey padding swatch appears because this example has no padding object.
 
 ### Formula and symbols
 
-$$N_{real}=|M1|+|T_A|+|T_B|+|M2|=3+2+2+4=11$$
+$$N_{real}=|M1|+|T_A|+|T_B|+|G|+|M2|=3+2+2+1+4=12$$
+$$N_{pad}=\max(L-N_{real},0)=\max(12-12,0)=0$$
 $$m_i=r_i a_i$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $N_{real}$ | Response tokens before worker padding | Constructed: 11 |
-| $r_i$ | Padded raw response-mask entry at position $i$ | Model 1, tool 0, padding $p$ |
-| $a_i$ | Response attention at the same position | Real response 1, padding 0 |
+| $N_{real}$ | Real response tokens after M2 | Constructed: 12 |
+| $G$ | Assistant generation-prompt tail from Step 4 | Constructed: one G0 ID |
+| $L$ | Configured response width | `response_length = 12` |
+| $N_{pad}$ | Right-padding cells required after M2 | $\max(12-12,0)=0$ |
+| $r_i$ | Raw response-mask entry at position $i$ | Model 1, tool and GEN 0 |
+| $a_i$ | Response attention at the same position | All twelve real cells: 1 |
 | $m_i$ | Final `response_mask` entry | Worker multiplication |
-| $p$ | Tokenizer pad ID used when the raw mask is padded | Not assumed to equal 0 |
 
 ### The numbers on the stage
 
@@ -234,9 +238,10 @@ $$m_i=r_i a_i$$
 |---|---:|---:|---:|---:|
 | Model M1 and M2 | 7 | 1 | 1 | 1 |
 | Tools A and B | 4 | 0 | 1 | 0 |
-| Right padding | 1 | $p$ | 0 | 0 |
+| GEN | 1 | 0 | 1 | 0 |
+| Right padding | 0 | — | — | — |
 
-The response has $11+1=12$ positions. Its final mask contains seven 1s and five 0s. The five 0s comprise four tool positions and one padding position. A tool cell computes $0\times1=0$: the model can attend to it, but its loss is excluded. A padding cell computes $p\times0=0$: attention removes it, and its loss is excluded too.
+The response has $12+0=12$ positions. Its final mask contains seven 1s and five 0s. The five 0s comprise four tool positions and one GEN position. Each computes $0\times1=0$: the model can attend to the cell, but its loss is excluded. No padding cell exists to evaluate.
 
 ### Source boundary
 
