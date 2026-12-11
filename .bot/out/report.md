@@ -13314,3 +13314,19 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **finding 计数**：修 **1（Voxt-139）**；关闭／新增 **0／0**（交协调复审）。不宣布整章完成。
 - **提交**：`[d] Explain why Voxt re-reads the meeting after the live pass (Voxt-139)`，含组件、双语 deep、MDX、生成 transcript 与 README 步数；推 `origin/tutorials`。
 - **下一步（本线）**：按 owner rule 不等复审，下一单元 **Voxt-140**（Step 6 回声阈值与重叠 system 段）；Voxt-139 保持开放。
+
+## lane d · 2026-12-11 05:05 · Voxt-139 返工二：舞台因果、请求成本与完整复审矩阵
+
+- **起始**：HEAD＝`3274568c`，工作树干净；仍做 **Voxt-139**，不接 Voxt-140。
+- **修复①（舞台因果）**：第 1 步直播面板改成 `live commits without later sound; saved lines do not change`，会后面板改成 `hears the whole sentence; after the end; speech only`；同一 `00:21` 行在直播面板停在 `the next release`，会后面板显示 `the next release is Friday`。桌面／手机、ARIA、双语 deep 和 MDX 同步。折中：第 1 步是 **H（held reveal）**，不是完整 A 动画；第 2–4 步是 A。
+- **修复②（请求成本）**：第 4 步舞台新增 `fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests`（手机折两行），ARIA、双语 deep、MDX 同步；深入讲解说明固定请求延迟与更少更长请求的关系。
+- **修复③（事实）**：全章 `less than 850 ms`／「不到 850 毫秒」改为 `at most 850 ms`／「不超过 850 毫秒」，含 Step 4 两处 MDX；`keeps a streaming session running for the whole meeting` 改为「你说话时流式识别一直开着；一条流变老或卡住就换一条新的」；`final pass runs once after the end` 改为「会议结束时自动跑一遍；失败的会议可重跑，会再调用它一次」，并补 `live.go`、`manager_finalize.go` 出处。`transcript` 重新生成。
+- **矩阵（两机制状态）**：`.bot/out/voxt139-round2/matrix.json` 覆盖 Steps 1–4 × en-desktop／zh-desktop／zh-390；Steps 2–4 各有 `?step=N` 直接入口和前一步 `ArrowRight` 入口，Step 1 无前一步，记 N/A。每组合保存 A／B 两态 PNG 与 stage 剪裁，DOM 对比同一对象：Step 1 sentence/live-causal，Step 2 working-line→stored-line，Step 3 mic-error→system-chunk/done，Step 4 plan-chunk→zoom/half-open。Step 1 标 H；Steps 2–4 为 A。
+- **deep drawer**：12 组合（Steps 1–4 × 三种视口）全部 `aria-expanded=true`、焦点进 dialog、Tab 5 次不出、Escape 回 launcher；`bodyScroll=clientWidth`，桌面最小 SVG 字号 11 px，手机 12.35＋ px，caption ≤2 行。
+- **图像复核**：`.bot/out/voxt139-round2/vlm.json` 用 `qwen2.5vl:7b` 对 8 个直接入口 A/B 对（en-desktop／zh-390 × Steps 1–4）做两态审查；`.bot/out/voxt139-round2/vlm-figure.json` 再做 8 张终态单图描述。结果是 **R6 1–2、#4 保守 1/2（模型多次说仍需 caption）、#5 多数 step 有可争议的多义颜色**；VLM 有错读（例如把 Step 3 的块顺序说反），不转成人类视觉 verdict。
+- **顺序冷读**：`.bot/out/voxt139-round2/coldread.json` 用 `qwen3:4b-instruct-2507` 逐步读 Steps 1–4（只给 caption 与舞台文字，不给 deep），四步都复述出机制且 `QUESTIONS: none`；收尾问题为「重读切块后一条音轨失败会怎样」。这是模型代理，不是真实儿童。
+- **硬门（dev 4328）**：`npm run build` **122 页**；`BOOK=voxt ONLY=13` transcript **7 steps** 无 flag；EN／ZH 全章 mobile 三宽 `no layout breaks`；Step 1–4 `LANG=zh` 三宽过；Step 1–4 readability **0 mechanical**；deep-check **7 steps ok**；zh-check `all clear`；`git diff --check` 通过。
+- **分数与结论（scoped）**：矩阵和 DOM 证明 Steps 2–4 有机制对象变化，Step 1 为 H；但 #4 的图像复核未到 2 分、R6 只有 VLM 的 1–2 分代理、真实人类／儿童冷读未跑，故 **Voxt-139 保持开放，不宣布整章完成**。
+- **finding 计数**：修 **1（Voxt-139）**，关闭／新增 **0／0**。
+- **提交**：`[d] Fix Voxt-139's stage causality, cost claims and review matrix`，含组件、双语 deep、MDX、transcript、README 步数与 `.bot/out/voxt139-round2/` 证据；推 `origin/tutorials`。
+- **下一步**：仍停在 Voxt-139，等 #4／R6 的真实图像复核或儿童冷读；不接 Voxt-140。

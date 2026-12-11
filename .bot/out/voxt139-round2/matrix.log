@@ -1,0 +1,34 @@
+en-desktop s1 direct: changed sentence,final-causal
+zh-desktop s1 direct: changed sentence,final-causal
+zh-390 s1 direct: changed sentence,final-causal
+en-desktop s2 direct: changed working-line,stored-line
+en-desktop s2 previous: changed working-line,stored-line
+zh-desktop s2 direct: changed working-line,stored-line
+zh-desktop s2 previous: changed working-line,stored-line
+zh-390 s2 direct: changed working-line,stored-line
+zh-390 s2 previous: changed working-line,stored-line
+en-desktop s3 direct: changed system-store,system-chunk-1,system-chunk-2,system-chunk-3,system-done,summary,summary-formula
+en-desktop s3 previous: changed system-store,system-chunk-1,system-chunk-2,system-chunk-3,system-done,summary,summary-formula
+zh-desktop s3 direct: changed system-store,system-chunk-1,system-chunk-2,system-chunk-3,system-done,summary,summary-formula
+zh-desktop s3 previous: changed system-store,system-chunk-1,system-chunk-2,system-chunk-3,system-done,summary,summary-formula
+zh-390 s3 direct: changed system-store,system-done,summary,summary-formula
+zh-390 s3 previous: changed system-store,system-done,summary,summary-formula
+en-desktop s4 direct: changed plan-chunk,plan-cap,cap-note,zoom-chunk,half-open
+en-desktop s4 previous: changed plan-chunk,plan-cap,cap-note,zoom-chunk,half-open
+zh-desktop s4 direct: changed plan-chunk,plan-cap,cap-note,zoom-chunk,half-open
+zh-desktop s4 previous: changed plan-chunk,plan-cap,cap-note,zoom-chunk,half-open
+zh-390 s4 direct: changed plan-chunk,plan-cap,cap-note,zoom-chunk,half-open
+zh-390 s4 previous: changed plan-chunk,plan-cap,cap-note,zoom-chunk,half-open
+deep en-desktop s1: open=true activeIn=true scroll=489/489 tabs=true,true,true,true,true after=false/true
+deep zh-desktop s1: open=true activeIn=true scroll=489/489 tabs=true,true,true,true,true after=false/true
+deep zh-390 s1: open=true activeIn=true scroll=390/390 tabs=true,true,true,true,true after=false/true
+deep en-desktop s2: open=true activeIn=true scroll=489/489 tabs=true,true,true,true,true after=false/true
+deep zh-desktop s2: open=true activeIn=true scroll=489/489 tabs=true,true,true,true,true after=false/true
+deep zh-390 s2: open=true activeIn=true scroll=390/390 tabs=true,true,true,true,true after=false/true
+deep en-desktop s3: open=true activeIn=true scroll=489/489 tabs=true,true,true,true,true after=false/true
+deep zh-desktop s3: open=true activeIn=true scroll=489/489 tabs=true,true,true,true,true after=false/true
+deep zh-390 s3: open=true activeIn=true scroll=390/390 tabs=true,true,true,true,true after=false/true
+deep en-desktop s4: open=true activeIn=true scroll=489/489 tabs=true,true,true,true,true after=false/true
+deep zh-desktop s4: open=true activeIn=true scroll=489/489 tabs=true,true,true,true,true after=false/true
+deep zh-390 s4: open=true activeIn=true scroll=390/390 tabs=true,true,true,true,true after=false/true
+wrote .bot/out/voxt139-round2/matrix.json

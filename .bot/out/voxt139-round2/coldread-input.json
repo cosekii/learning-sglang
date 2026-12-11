@@ -1,0 +1,100 @@
+{
+  "1": {
+    "caption": "Every meeting is read twice: live while you talk, final after it ends.",
+    "stage": [
+      "ONE MEETING · READ TWICE",
+      "pass = one full read of the sound",
+      "live words ? · the final transcript ?",
+      "the meeting records",
+      "mic.wav",
+      "system.wav",
+      "(Ch. 12)",
+      "LIVE PASS · WHILE RECORDING",
+      "00:21 “the next release”",
+      "live commits without later sound; saved lines do not change",
+      "Ch. 4's streaming route",
+      "FINAL PASS · AFTER THE END",
+      "re-reads both WAVs from the files",
+      "00:21 “the next release is Friday”",
+      "hears the whole sentence; after the end, speech only",
+      "Ch. 4's file route",
+      "· live answers now; the final pass writes the transcript that stays",
+      "· this chapter: live (Step 2), then the final pass — replace, failure, echo (Steps 3–7)",
+      "_footnote:_ Sources: internal/meeting/live.go, finalize.go.",
+      "loops"
+    ]
+  },
+  "2": {
+    "caption": "The live line rewrites itself as you speak. A pause stores it: 0.75 s, or 0.3 s from 4 s on.",
+    "stage": [
+      "LIVE · REWRITE, THEN COMMIT",
+      "commit = freeze a line and store it",
+      "PCM frames arrive (Ch. 3)",
+      "WORKING LINE",
+      "(empty again)",
+      "quiet 0.3 s",
+      "STORED",
+      "00:21–00:25 · the next release is Friday",
+      "0 s",
+      "4 s",
+      "8 s · cut",
+      "line under 4 s: 0.75 s quiet → commit",
+      "line 4 s or more: 0.3 s quiet → commit",
+      "_footnote:_ A live stream also restarts after 10 min, or 30 s without updates.",
+      "_footnote:_ Sources: internal/meeting/live.go, committer.go.",
+      "loops"
+    ]
+  },
+  "3": {
+    "caption": "When the meeting ends, the final pass re-reads the tracks one at a time. A failed track keeps its error and the pass runs the next.",
+    "stage": [
+      "THE FINAL PASS · ONE TRACK AT A TIME",
+      "constructed case: mic's re-read fails first",
+      "write-back",
+      "mic.wav",
+      "chunk 1",
+      "chunk 2 ✗",
+      "never ran",
+      "read → find speech → chunks → transcribe",
+      "error kept · this track stops",
+      "mic store: live lines",
+      "system.wav",
+      "chunk 1",
+      "chunk 2",
+      "chunk 3",
+      "read → find speech → chunks → transcribe",
+      "done ✓ collected",
+      "system store: final ✓ swapped",
+      "· mic failed first; its error is kept",
+      "· live lines = a first draft; the final re-reads the saved WAV",
+      "· done = finished tracks; write-back swaps their lines after all reads",
+      "· i = track order (mic 0, system 1), not a count; p = its read progress",
+      "system starts at (1 + 0) ÷ 2 = 0.5 even though mic failed",
+      "_footnote:_ Source: internal/meeting/finalize.go.",
+      "loops"
+    ]
+  },
+  "4": {
+    "caption": "The re-read cuts the WAV into sample ranges. Each planned cut is at most 60 s, or the remote limit.",
+    "stage": [
+      "HOW THE WAV IS CUT",
+      "planning spans, before padding",
+      "THE WAV · 0–60 s",
+      "fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests",
+      "0 s",
+      "60 s",
+      "0–40 s",
+      "39–60 s",
+      "remote 40 s → min(60 s, 40 s) = 40 s; hard cut → next span starts at 39 s",
+      "ONE CHUNK IN SAMPLES · half-open [start, end)",
+      "0",
+      "100",
+      "160",
+      "200",
+      "[100, 160)",
+      "samples 100–159; 160 is not in this chunk",
+      "_footnote:_ Extra 120 ms each end and the 1.24 s hard-cut overlap are not drawn; the deep dive has the arithmetic.",
+      "loops"
+    ]
+  }
+}

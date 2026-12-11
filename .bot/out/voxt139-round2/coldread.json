@@ -1,0 +1,21 @@
+[
+  {
+    "step": 1,
+    "answer": "WHAT I SEE: The meeting is read twice—once live during the meeting and once after it ends to create the final transcript.  \n\nQUESTIONS: none"
+  },
+  {
+    "step": 2,
+    "answer": "WHAT I SEE: As you speak, the live line updates and commits after a pause of either 0.75 seconds (for lines under 4 seconds) or 0.3 seconds (for lines 4 seconds or longer).  \n\nQUESTIONS: none"
+  },
+  {
+    "step": 3,
+    "answer": "WHAT I SEE: After the meeting ends, the final pass reads each track one by one, keeps errors from failed tracks, and completes the transcription only after all tracks are processed.  \n\nQUESTIONS: none"
+  },
+  {
+    "step": 4,
+    "answer": "WHAT I SEE: The WAV is cut into segments of at most 60 seconds, with each segment defined by sample ranges and gaps joined if they are 850 ms or less.  \n\nQUESTIONS: none"
+  },
+  {
+    "finalQuestion": "What happens when a track fails during the final pass after the re-read cuts the WAV?"
+  }
+]

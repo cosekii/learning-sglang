@@ -1,0 +1,50 @@
+[
+  {
+    "step": 1,
+    "config": "en-desktop",
+    "frame": ".bot/out/voxt139-round2/shots/s1-en-desktop-direct-p3-stage.png",
+    "vlm": "A. The picture is explaining a process of transcribing and finalizing audio recordings from a meeting.\n\nB. The main named objects are \"mic.wav\" and \"system.wav\". The changes in these objects are:\n- During the \"LIVE PASS · WHILE RECORDING\", the system commits without later sound, and saved lines do not change.\n- During the \"FINAL PASS · AFTER THE END\", the system re-reads both WAVs from the files, hearing the whole sentence; after the end, it only hears speech.\n\nC. A reader would still need the caption to understand the distinction between \"live words\" and \"the final transcript\" and how these relate to the meeting records."
+  },
+  {
+    "step": 1,
+    "config": "zh-390",
+    "frame": ".bot/out/voxt139-round2/shots/s1-zh-390-direct-p3-stage.png",
+    "vlm": "A. This picture is explaining a process for recording and transcribing a meeting, specifically focusing on two different recordings: one during the live broadcast and one after the meeting has concluded.\n\nB. The main named objects are \"mic.wav\" and \"system.wav,\" which represent the two different recordings. The changes in these objects are that the \"mic.wav\" recording is for the live broadcast, while the \"system.wav\" recording is for the post-meeting transcription.\n\nC. A reader would still need the caption to understand the specific instructions for the second step of the process, which involves replacing or failing the recording, and the context of the \"live.go\" and \"finalize.go\" files mentioned at the bottom of the image."
+  },
+  {
+    "step": 2,
+    "config": "en-desktop",
+    "frame": ".bot/out/voxt139-round2/shots/s2-en-desktop-direct-p5-stage.png",
+    "vlm": "A. The picture is explaining a process of live streaming, where content is rewritten and committed to a working line, and then stored for future use.\n\nB. The main named objects are:\n- PCM frames (arriving on Channel 3)\n- Working line\n- Stored content\n\nChanges in these objects:\n- PCM frames arrive on Channel 3.\n- The Working line becomes empty again after the PCM frames.\n- The stored content is a message about the next release being on Friday.\n\nC. A reader would still need the caption to understand the specific context of \"commit = freeze a line and store it\" and the timing details (00:21-00:25) and the reason for the next release being on Friday."
+  },
+  {
+    "step": 2,
+    "config": "zh-390",
+    "frame": ".bot/out/voxt139-round2/shots/s2-zh-390-direct-p5-stage.png",
+    "vlm": "A. This picture is explaining a process related to live streaming or broadcasting, specifically the mechanism of saving or recording content during a live session.\n\nB. The main named objects in the picture are \"工作行\" (Work Line) and \"已存\" (Saved). The changes in these objects are that the \"工作行\" (Work Line) is empty, and the \"已存\" (Saved) section contains the text \"the next release is Friday\" from 00:21 to 00:25.\n\nC. A reader would still need the caption to understand the context of the live streaming session, the specific timing of the saved content, and the purpose of the saved content (e.g., a release date announcement). The caption also provides additional context about the live stream's restart conditions and the source of the information."
+  },
+  {
+    "step": 3,
+    "config": "en-desktop",
+    "frame": ".bot/out/voxt139-round2/shots/s3-en-desktop-direct-p6-stage.png",
+    "vlm": "A. The picture is explaining a process of audio transcription or speech recognition, specifically focusing on a \"final pass\" where one track at a time is processed.\n\nB. The main named objects are:\n- `mic.wav`: This file contains chunks of audio data that are being processed.\n- `system.wav`: This file also contains chunks of audio data that are being processed.\n- `chunk 1`, `chunk 2`, `chunk 3`: These are segments of the audio files being processed.\n- `live lines`: This represents a first draft of the transcription.\n- `final`: This represents the final collected transcription.\n\nChanges in these objects include:\n- `mic.wav`: The first chunk is processed, but the second chunk fails and is marked as \"never ran.\" The third chunk is not processed due to the failure of the first chunk.\n- `system.wav`: All chunks are processed and transcribed successfully.\n- `live lines`: This is a draft of the transcription, which is updated with the results from the `system.wav` file.\n- `final`: This is the final collected transcription, which is updated with the results from the `system.wav` file.\n\nC. A reader would still need the caption to understand:\n- The specific context of the \"final pass\" and the \"one track at a time\" process.\n- The reason for the failure of the first chunk in `mic.wav` and how it affects the overall process.\n- The mechanism of how the `"
+  },
+  {
+    "step": 3,
+    "config": "zh-390",
+    "frame": ".bot/out/voxt139-round2/shots/s3-zh-390-direct-p6-stage.png",
+    "vlm": "A. This picture is explaining a process related to audio recording and processing, specifically focusing on the handling of microphone and system audio files.\n\nB. The main named objects are \"mic.wav\" and \"system.wav\". The changes in these objects are indicated by the checkboxes and labels such as \"第 1 块\", \"第 2 块\", and \"不再跑\". These labels suggest different stages or conditions of the audio files, such as whether they are processed or not.\n\nC. A reader would still need the caption to understand the specific conditions and rules for processing the audio files, such as the criteria for marking them as \"done\" or \"不再跑\" (no longer running). The caption provides additional context and definitions for terms like \"done\", \"写回\" (write back), and \"i\" and \"p\" which seem to be variables or indices related to the processing steps."
+  },
+  {
+    "step": 4,
+    "config": "en-desktop",
+    "frame": ".bot/out/voxt139-round2/shots/s4-en-desktop-direct-p3-stage.png",
+    "vlm": "A. This picture is explaining a process of cutting a WAV file into chunks for processing, focusing on how overlapping segments are managed and how gaps are joined to form longer requests.\n\nB. The main named objects are \"THE WAV\" and \"ONE CHUNK IN SAMPLES.\" The changes in these objects include the division of the WAV file into smaller chunks, and the handling of overlapping segments to ensure continuous processing.\n\nC. A reader would still need the caption to understand the specific details of the process, such as the exact time intervals (0-40s, 39-60s), the concept of \"hard cut,\" and the arithmetic involved in calculating the start and end points of the chunks. The caption provides the context and the rationale behind the process."
+  },
+  {
+    "step": 4,
+    "config": "zh-390",
+    "frame": ".bot/out/voxt139-round2/shots/s4-zh-390-direct-p3-stage.png",
+    "vlm": "A. This picture is explaining a process for segmenting a WAV audio file into blocks or chunks, likely for processing or analysis purposes.\n\nB. The main named objects in the picture are time intervals (e.g., \"0-40秒\", \"39-60秒\") and sample numbers (e.g., \"100, 160\"). The changes in these objects are related to the segmentation of the audio file into blocks, with specific time ranges and sample counts defining each block.\n\nC. A reader would still need the caption to understand the specific time intervals and sample counts used for defining the blocks, as well as the rationale behind the segmentation process. The caption likely provides additional context or instructions that are not visible in the image itself."
+  }
+]

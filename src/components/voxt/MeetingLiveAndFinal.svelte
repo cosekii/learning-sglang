@@ -47,8 +47,8 @@
     captionZh: '麦克风行如果大半重复系统音轨，就是回声：整行删掉。',
   }];
   const ariaLabels = [{
-    en: 'The picture builds in order: the question strip live words, final transcript appears over one meeting bar holding mic.wav and system.wav. Then the live pass panel appears above: words go on screen while recording, and a saved line is not rewritten. Then the final pass panel below: it runs after the end, reads the whole file but only the speech, and writes the transcript that stays. Last, two lines name the parts and steps of the chapter.',
-    zh: '画面按顺序形成：先出现问题条「直播的字、会后的终稿」和装着 mic.wav、system.wav 的会议条。随后上方出现直播那一遍的面板：边录边出字，存下的行不再改写。再出现下方会后那一遍的面板：结束后读整个文件，只读人声，写出留下来的终稿。最后两行列本章各步。',
+    en: 'The picture builds in order: the question strip live words, final transcript appears over one meeting bar holding mic.wav and system.wav. Then the live pass panel appears above: words go on screen, but live recognition commits without later sound, so its 00:21 line stops at the next release and a saved line is not rewritten. Then the final pass panel below: it runs after the end, hears the whole sentence the next release is Friday from the saved file, keeps only the speech, and writes the transcript that stays. Last, two lines name the parts and steps of the chapter.',
+    zh: '画面按顺序形成：先出现问题条「直播的字、会后的终稿」和装着 mic.wav、system.wav 的会议条。随后上方出现直播那一遍的面板：边录边出字，但直播只看已到的声音就定稿，00:21 那行停在 the next release，存下的行不再改写。再出现下方会后那一遍的面板：结束后从存下的文件里听到整句话 the next release is Friday，只读人声，写出留下来的终稿。最后两行列本章各步。',
   }, {
     en: 'The picture builds in order: PCM frames arrive, an empty working line box appears, the partial text grows from the next, to the next release, to the next release is Friday and stops there. That line runs from 00:21 to 00:25, 4 seconds, so a quiet 0.3 seconds tag appears, and the line moves into the stored list with its timestamps. Once stored, that line is fixed and the working line starts empty again. Last, a time bar shows how much quiet ends a line: 0.75 seconds while the line is under 4 seconds, 0.3 seconds at 4 seconds or more, and a cut at 8 seconds.',
     zh: '画面按顺序形成：PCM 帧到达，出现一个空的工作行框，临时文字从 the next 长到 the next release 再到 the next release is Friday 后停住。这一行从 00:21 说到 00:25，共 4 秒，所以出现安静 0.3 秒的标签，这行带着起止时间进入已存列表。存下后这行不再改写，工作行重新空出来。最后一条时间条显示一行要多少安静才结束：不到 4 秒要 0.75 秒，满 4 秒后 0.3 秒，到 8 秒直接切。',
@@ -56,8 +56,8 @@
     en: 'The picture is a constructed case where the mic track\'s re-read fails first. In order: the meeting has ended; mic.wav and system.wav stand side by side, each showing its store: live lines. mic.wav reads its three chunks, chunk 2 fails in red, chunk 3 never runs, and its error is kept. The pass continues to system.wav: its chunks appear and it is collected as done, while both stores still show live lines. Then write-back swaps only system\'s store to final; mic keeps its live lines. Last, four lines say: mic failed first and its error is kept; the live lines are only a first draft the final pass replaces by re-reading the saved WAV; done means finished tracks and write-back swaps their lines after all reads; i is the track order (mic 0, system 1) and p is this track\'s read progress. Then the substitution: system starts at (1 + 0) ÷ 2 = 0.5 even though mic failed.',
     zh: '这是一张构造例：麦克风先重读失败。画面按顺序形成：会议已经结束，mic.wav 和 system.wav 并排，各自写着「存档：直播行」。mic.wav 读出三块，第 2 块变红失败，第 3 块不再跑，错误被记下。这一遍继续跑 system.wav：它的块出现、被收进 done，此时两边存档都还是直播行。随后写回只把系统存档换成终稿；麦克风保留直播行。最后四行说明：麦克风先失败、错误记下；直播行只是第一稿，会后那一遍再读存下来的 WAV 换掉它；done 是认完的音轨，写回是全部读完后换掉它们的行；i 是音轨顺序（麦克风 0、系统 1），p 是这条的读取进度。最后代入：系统从 (1 + 0) ÷ 2 = 0.5 开始，即使麦克风失败。',
   }, {
-    en: 'The picture shows the saved WAV as a 60-second bar. First one chunk covers the whole span. Then the remote server allows only 40 seconds: with no 850 ms pause before 40 s, the cut is hard at 40 s, and the next planned span starts 1 s earlier at 39 s, so the spans read 0–40 s and 39–60 s. A zoom shows one chunk as the half-open sample range [100, 160): it covers samples 100 through 159, and 160 is not in this chunk. A footnote says padding and the overlap are not drawn.',
-    zh: '画面把存下的 WAV 画成 60 秒的长条。先是一块覆盖整段。接着远端服务器只允许 40 秒：40 秒之前没有 850 毫秒的停顿，所以在 40 秒处硬切，下一段计划跨度提前 1 秒从 39 秒开始，两段写成 0–40 秒和 39–60 秒。放大图把一块画成半开样本区间 [100, 160)：包含样本 100 到 159，160 不属于这一块。脚注说明 padding 和重叠没有画出来。',
+    en: 'The picture shows the saved WAV as a 60-second bar. First one chunk covers the whole span. Then the remote server allows only 40 seconds: with no 850 ms pause before 40 s, the cut is hard at 40 s, and the next planned span starts 1 s earlier at 39 s, so the spans read 0–40 s and 39–60 s. A zoom shows one chunk as the half-open sample range [100, 160): it covers samples 100 through 159, and 160 is not in this chunk. A note says each ASR request has a fixed latency, so gaps of at most 850 ms join into fewer, longer requests. A footnote says padding and the overlap are not drawn.',
+    zh: '画面把存下的 WAV 画成 60 秒的长条。先是一块覆盖整段。接着远端服务器只允许 40 秒：40 秒之前没有 850 毫秒的停顿，所以在 40 秒处硬切，下一段计划跨度提前 1 秒从 39 秒开始，两段写成 0–40 秒和 39–60 秒。放大图把一块画成半开样本区间 [100, 160)：包含样本 100 到 159，160 不属于这一块。图上还写着每次 ASR 请求都有固定延迟，所以间隔不超过 850 毫秒的段并成长请求，请求更少。脚注说明 padding 和重叠没有画出来。',
   }, {
     en: 'The store holds four live lines. The chunks from Step 4 are transcribed into three final lines; the replace deletes the four live lines and inserts the three, so the count reads four out and three in. A track with audio but no words re-reads to an empty set, so its live lines go too.',
     zh: '存档里是四行直播。第 4 步切出的块被认成三行终稿；替换删掉四行直播、插入三行终稿，计数是 4 行出、3 行进。有声音但没认出一个字的音轨会换成空集合，它的直播行也一起走。',
@@ -172,15 +172,16 @@
           {#if phase >= 1}
             <rect x="20" y="200" width="680" height="100" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
             <text x="40" y="228" class="label blue">{t('LIVE PASS · WHILE RECORDING', '直播那一遍 · 边录边认')}</text>
-            <text x="40" y="254" class="mono">00:02 hi · 00:04 everyone · …</text>
-            <text x="40" y="278" class="detail">{t('words as you talk; saved lines do not change', '边说边上屏；存下的行不再改')}</text>
+            <text x="40" y="254" class="mono" data-role="live-sentence">00:21 “the next release”</text>
+            <text x="40" y="278" class="detail" data-role="live-causal">{t('live commits without later sound; saved lines do not change', '直播只看已到的声音就定稿；存下的行不再改')}</text>
             <text x="680" y="228" text-anchor="end" class="detail">{t("Ch. 4's streaming route", '第 4 章的流式路线')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="20" y="320" width="680" height="100" rx="10" fill="var(--bg)" stroke="var(--gen)" stroke-width="1.5" />
             <text x="40" y="348" class="label amber">{t('FINAL PASS · AFTER THE END', '会后那一遍 · 结束之后')}</text>
             <text x="40" y="374" class="detail">{t('re-reads both WAVs from the files', '把两个 WAV 从文件里再读一遍')}</text>
-            <text x="40" y="398" class="detail">{t('the whole file, after the end; speech only', '结束后读整个文件，只读人声')}</text>
+            <text x="40" y="398" class="mono" data-role="sentence">00:21 “the next release is Friday”</text>
+            <text x="40" y="412" class="detail" data-role="final-causal">{t('hears the whole sentence; after the end, speech only', '听得到整句话；结束后读，只读人声')}</text>
             <text x="680" y="348" text-anchor="end" class="detail">{t("Ch. 4's file route", '第 4 章的文件路线')}</text>
           {/if}
           {#if phase >= 3}
@@ -202,15 +203,15 @@
           {#if phase >= 1}
             <rect x="15" y="180" width="270" height="120" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
             <text x="30" y="206" class="label blue">{t('LIVE PASS · WHILE RECORDING', '直播那一遍 · 边录边认')}</text>
-            <text x="30" y="232" class="mono">00:02 hi · 00:04 everyone</text>
-            <text x="30" y="258" class="detail">{t('words as you talk; saved lines do not change', '边说边上屏；存下的行不再改')}</text>
+            <text x="30" y="232" class="mono" data-role="live-sentence">00:21 “the next release”</text>
+            <text x="30" y="258" class="detail" data-role="live-causal">{t('live: no later sound; saved lines stay', '直播：没有后面的声音；存下不改')}</text>
             <text x="30" y="280" class="detail">{t("Ch. 4's streaming route", '第 4 章的流式路线')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="15" y="316" width="270" height="120" rx="10" fill="var(--bg)" stroke="var(--gen)" stroke-width="1.5" />
             <text x="30" y="342" class="label amber">{t('FINAL PASS · AFTER THE END', '会后那一遍 · 结束之后')}</text>
-            <text x="30" y="368" class="detail">{t('re-reads both WAVs', '把两个 WAV 再读一遍')}</text>
-            <text x="30" y="390" class="detail">{t('the whole file, after the end; speech only', '结束后读整个文件，只读人声')}</text>
+            <text x="30" y="368" class="mono" data-role="sentence">00:21 “the next release is Friday”</text>
+            <text x="30" y="390" class="detail" data-role="final-causal">{t('final: whole sentence, after the end', '会后：整句话，结束后读')}</text>
             <text x="30" y="412" class="detail">{t("Ch. 4's file route", '第 4 章的文件路线')}</text>
           {/if}
           {#if phase >= 3}
@@ -234,7 +235,7 @@
           <rect x="60" y="136" width="600" height="74" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-dasharray="6 4" />
           <text x="80" y="162" class="label blue">{t('WORKING LINE', '工作行')}</text>
           {#if phase >= 1 && phase < 5}
-            <text x={W / 2} y="192" text-anchor="middle" class="value">{partials[Math.min(phase - 1, 2)]}</text>
+            <text x={W / 2} y="192" text-anchor="middle" class="value" data-role="working-line">{partials[Math.min(phase - 1, 2)]}</text>
           {/if}
           {#if phase === 0}
             <text x={W / 2} y="192" text-anchor="middle" class="detail">{t('(empty · listening)', '（空 · 在听）')}</text>
@@ -248,7 +249,7 @@
           <rect x="60" y="288" width="600" height="70" rx="10" fill={phase >= 5 ? 'var(--bg)' : 'none'} stroke={phase >= 5 ? 'var(--fg)' : 'var(--muted)'} stroke-dasharray={phase >= 5 ? 'none' : '6 4'} />
           <text x="80" y="314" class="label">{t('STORED', '已存')}</text>
           {#if phase >= 5}
-            <text x={W / 2} y="340" text-anchor="middle" class="mono">{liveLines[3].span} · {liveLines[3].text}</text>
+            <text x={W / 2} y="340" text-anchor="middle" class="mono" data-role="stored-line">{liveLines[3].span} · {liveLines[3].text}</text>
           {/if}
           {#if phase >= 6}
             <text x="60" y="376" class="tag">{t('0 s', '0 秒')}</text>
@@ -269,7 +270,7 @@
           <rect x="15" y="76" width="270" height="50" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-dasharray="6 4" />
           <text x="30" y="94" class="label blue">{t('WORKING LINE', '工作行')}</text>
           {#if phase >= 1 && phase < 5}
-            <text x={W / 2} y="118" text-anchor="middle" class="value">{partials[Math.min(phase - 1, 2)]}</text>
+            <text x={W / 2} y="118" text-anchor="middle" class="value" data-role="working-line">{partials[Math.min(phase - 1, 2)]}</text>
           {/if}
           {#if phase === 0}
             <text x={W / 2} y="118" text-anchor="middle" class="detail">{t('(empty · listening)', '（空 · 在听）')}</text>
@@ -283,7 +284,7 @@
           <rect x="15" y="154" width="270" height="60" rx="10" fill={phase >= 5 ? 'var(--bg)' : 'none'} stroke={phase >= 5 ? 'var(--fg)' : 'var(--muted)'} stroke-dasharray={phase >= 5 ? 'none' : '6 4'} />
           <text x="30" y="170" class="label">{t('STORED', '已存')}</text>
           {#if phase >= 5}
-            <text x={W / 2} y="188" text-anchor="middle" class="mono">{liveLines[3].span}</text>
+            <text x={W / 2} y="188" text-anchor="middle" class="mono" data-role="stored-line">{liveLines[3].span}</text>
             <text x={W / 2} y="206" text-anchor="middle" class="mono">{liveLines[3].text}</text>
           {/if}
           {#if phase >= 6}
@@ -310,28 +311,28 @@
           <text x="40" y="154" class="label blue">mic.wav</text>
           {#if phase >= 1}
             {#each [0, 1, 2] as i}
-              <rect x={40 + i * 100} y="166" width="84" height="30" rx="6" fill={phase >= 2 && i === 1 ? 'var(--eos-soft)' : 'var(--accent-soft)'} stroke={phase >= 2 && i === 1 ? 'var(--eos)' : 'var(--accent)'} />
+              <rect data-role={`mic-chunk-${i + 1}`} x={40 + i * 100} y="166" width="84" height="30" rx="6" fill={phase >= 2 && i === 1 ? 'var(--eos-soft)' : 'var(--accent-soft)'} stroke={phase >= 2 && i === 1 ? 'var(--eos)' : 'var(--accent)'} />
               <text x={82 + i * 100} y="185" text-anchor="middle" class="detail">{phase >= 2 && i === 2 ? t('never ran', '不再跑') : phase >= 2 && i === 1 ? t('chunk 2 ✗', '第 2 块 ✗') : t(`chunk ${i + 1}`, `第 ${i + 1} 块`)}</text>
             {/each}
             <text x="40" y="222" class="detail">{t('read → find speech → chunks → transcribe', '读文件 → 找语音 → 切块 → 逐块认')}</text>
             {#if phase >= 2}
-              <text x="40" y="256" class="mono" fill="var(--eos)">{t('error kept · this track stops', '错误记下 · 这条停下')}</text>
+              <text x="40" y="256" class="mono" fill="var(--eos)" data-role="mic-error">{t('error kept · this track stops', '错误记下 · 这条停下')}</text>
             {/if}
           {/if}
-          <text x="40" y="300" class="mono" fill="var(--muted)">{t('mic store: live lines', '麦克风存档：直播行')}</text>
+          <text x="40" y="300" class="mono" fill="var(--muted)" data-role="mic-store">{t('mic store: live lines', '麦克风存档：直播行')}</text>
           <rect x="365" y="130" width="335" height="150" rx="10" fill="var(--bg)" stroke="var(--gen)" stroke-width={phase === 3 ? 2.5 : 1.5} />
           <text x="385" y="154" class="label amber">system.wav</text>
           {#if phase >= 3}
             {#each [0, 1, 2] as i}
-              <rect x={385 + i * 100} y="166" width="84" height="30" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
+              <rect data-role={`system-chunk-${i + 1}`} x={385 + i * 100} y="166" width="84" height="30" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
               <text x={427 + i * 100} y="185" text-anchor="middle" class="detail">{t(`chunk ${i + 1}`, `第 ${i + 1} 块`)}</text>
             {/each}
             <text x="385" y="222" class="detail">{t('read → find speech → chunks → transcribe', '读文件 → 找语音 → 切块 → 逐块认')}</text>
             {#if phase >= 4}
-              <text x="385" y="256" class="mono" fill="var(--fg)">{t('done ✓ collected', '认完 ✓ 收进 done')}</text>
+              <text x="385" y="256" class="mono" fill="var(--fg)" data-role="system-done">{t('done ✓ collected', '认完 ✓ 收进 done')}</text>
             {/if}
           {/if}
-          <text x="385" y="300" class="mono" fill={phase >= 5 ? 'var(--fg)' : 'var(--muted)'}>{phase >= 5 ? t('system store: final ✓ swapped', '系统存档：终稿 ✓ 已换') : t('system store: live lines', '系统存档：直播行')}</text>
+          <text x="385" y="300" class="mono" fill={phase >= 5 ? 'var(--fg)' : 'var(--muted)'} data-role="system-store">{phase >= 5 ? t('system store: final ✓ swapped', '系统存档：终稿 ✓ 已换') : t('system store: live lines', '系统存档：直播行')}</text>
           {#if phase >= 6}
             <text x="28" y="330" class="pt">·</text>
             <text x="38" y="330" class="detail" data-role="summary">{t('mic failed first; its error is kept', '麦克风先失败；错误记下')}</text>
@@ -389,6 +390,7 @@
         {#if !phone}
           <rect x="20" y="72" width="680" height="180" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="40" y="96" class="label">{t('THE WAV · 0–60 s', '这段 WAV · 0–60 秒')}</text>
+          <text x="40" y="118" class="detail" data-role="cost">{t('fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests', '每次请求有固定延迟 → 间隔 ≤ 850 毫秒就并，请求更少更长')}</text>
           <line x1="60" y1="220" x2="660" y2="220" stroke="var(--line)" stroke-width="3" />
           <text x="60" y="236" class="tag">{t('0 s', '0 秒')}</text>
           <text x="660" y="236" text-anchor="end" class="tag">{t('60 s', '60 秒')}</text>
@@ -424,6 +426,8 @@
         {:else}
           <rect x="8" y="44" width="284" height="140" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="20" y="60" class="label">{t('THE WAV · 0–60 s', '这段 WAV · 0–60 秒')}</text>
+          <text x="20" y="124" class="detail" data-role="cost">{t('fixed latency per request', '每次请求有固定延迟')}</text>
+          <text x="20" y="140" class="detail" data-role="cost">{t('join gaps ≤ 850 ms; fewer, longer requests', '间隔 ≤ 850 毫秒就并；请求更少更长')}</text>
           <line x1="20" y1="136" x2="280" y2="136" stroke="var(--line)" stroke-width="3" />
           <text x="20" y="150" class="tag">{t('0 s', '0 秒')}</text>
           <text x="280" y="150" text-anchor="end" class="tag">{t('60 s', '60 秒')}</text>

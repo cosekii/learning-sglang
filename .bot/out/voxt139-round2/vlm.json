@@ -1,0 +1,82 @@
+[
+  {
+    "step": 1,
+    "config": "en-desktop",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt139-round2/shots/s1-en-desktop-direct-p1-stage.png",
+      ".bot/out/voxt139-round2/shots/s1-en-desktop-direct-p3-stage.png"
+    ],
+    "vlm": "1. CHANGE: The text in the red box has been updated to include additional information about the final pass and its process.\n2. MECHANISM: The change shows a mechanism, as the text update reflects a step in the process described in the tutorial.\n3. #4 FIGURE: No, a reader cannot tell the step's point without a caption because the text in the red box is crucial for understanding the process.\n4. #5 COLOR: Yes, the red color in Frame 2 carries more than one meaning. It highlights the live pass while recording and also indicates the final pass after the end.\n5. R6: 2, because two distinct sections are highlighted (live pass and final pass), and the change is clearly visible without pressing next."
+  },
+  {
+    "step": 1,
+    "config": "zh-390",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt139-round2/shots/s1-zh-390-direct-p1-stage.png",
+      ".bot/out/voxt139-round2/shots/s1-zh-390-direct-p3-stage.png"
+    ],
+    "vlm": "1. CHANGE: The text content in the highlighted section has changed from \"the next release\" to \"the next release is Friday\".\n2. MECHANISM: The change shows a mechanism, as the text content reflects a step-by-step process where the phrase is expanded to include additional information.\n3. #4 FIGURE: No, a reader cannot tell the step's point without a caption because the expanded text does not provide context for the change.\n4. #5 COLOR: Yes, the red highlight color carries more than one meaning in Frame 2, as it indicates the focus on the text content and also highlights the step-by-step process.\n5. R6: 2, because the change is visible without pressing next due to the highlighted text and the expanded content in the highlighted section."
+  },
+  {
+    "step": 2,
+    "config": "en-desktop",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt139-round2/shots/s2-en-desktop-direct-p3-stage.png",
+      ".bot/out/voxt139-round2/shots/s2-en-desktop-direct-p5-stage.png"
+    ],
+    "vlm": "1. CHANGE: The text in the \"WORKING LINE\" box changes from \"the next release is Friday\" to \"(empty again)\".\n2. MECHANISM: The change shows a mechanism, as the text in the \"WORKING LINE\" box updates based on the system's processing of PCM frames arriving.\n3. #4 FIGURE: No, a reader cannot tell the step's point without a caption because the text in the \"WORKING LINE\" box is not clear enough to understand the context of the system's operation.\n4. #5 COLOR: Yes, the red border around the \"WORKING LINE\" box and the \"STORED\" box carry the meaning of highlighting the active and stored lines, respectively.\n5. R6: 1, because the change in the text of the \"WORKING LINE\" box is clearly highlighted and visible without pressing next."
+  },
+  {
+    "step": 2,
+    "config": "zh-390",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt139-round2/shots/s2-zh-390-direct-p3-stage.png",
+      ".bot/out/voxt139-round2/shots/s2-zh-390-direct-p5-stage.png"
+    ],
+    "vlm": "1. CHANGE: The text in the \"已存\" (Saved) box changed from being empty to containing the phrase \"the next release is Friday\" along with a timestamp.\n\n2. MECHANISM: The change shows a mechanism because the text in the \"已存\" box updates automatically based on the content in the \"工作行\" (Work Row) box, reflecting the system's functionality of saving text.\n\n3. #4 FIGURE: No, a reader cannot tell the step's point without a caption because the text in the \"已存\" box is not immediately clear as a standalone image.\n\n4. #5 COLOR: Yes, the red bounding box around the \"已存\" box carries the meaning of highlighting the saved content, and the black bounding box around the \"工作行\" box also carries the meaning of highlighting the active input area.\n\n5. R6: 2, because the change in the \"已存\" box is clearly highlighted by the red bounding box, and the transition from an empty box to a filled one is visually distinct and easily noticeable."
+  },
+  {
+    "step": 3,
+    "config": "en-desktop",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt139-round2/shots/s3-en-desktop-direct-p2-stage.png",
+      ".bot/out/voxt139-round2/shots/s3-en-desktop-direct-p6-stage.png"
+    ],
+    "vlm": "1. CHANGE: The \"error kept\" message in the \"mic.wav\" section is no longer present, and the \"system.wav\" section now shows chunks 1, 2, and 3, indicating the system has processed the data.\n\n2. MECHANISM: The change shows a mechanism, as the system has successfully processed the data despite the initial error in the \"mic.wav\" section, and the \"system.wav\" section reflects this progress.\n\n3. #4 FIGURE: No, a reader cannot tell the step's point without a caption because the explanation in the caption is crucial for understanding the transition from the initial error to the successful processing of the system.\n\n4. #5 COLOR: Yes, the red color in Frame 2 carries more than one meaning. It highlights the \"error kept\" message in the \"mic.wav\" section and also draws attention to the \"mic failed first\" explanation in the caption.\n\n5. R6: 1, because the change from the initial error message to the successful processing of the system is clearly highlighted and visible without pressing next."
+  },
+  {
+    "step": 3,
+    "config": "zh-390",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt139-round2/shots/s3-zh-390-direct-p2-stage.png",
+      ".bot/out/voxt139-round2/shots/s3-zh-390-direct-p6-stage.png"
+    ],
+    "vlm": "1. CHANGE: The status of \"system.wav\" has changed from \"第 2 块 ×\" (Block 2 ×) to \"第 1 块\" (Block 1), and the progress bar for \"system.wav\" has updated to show a higher completion percentage.\n\n2. MECHANISM: The change shows a mechanism because the system updates the status of \"system.wav\" based on the completion of its blocks, reflecting the progress of the task.\n\n3. #4 FIGURE: No, a reader cannot tell the step's point without a caption because the explanation in the caption is crucial for understanding the significance of the status changes and the progress bar.\n\n4. #5 COLOR: Yes, the red color in Frame 2 carries more than one meaning. It highlights the \"第 2 块 ×\" (Block 2 ×) status and the \"错误记下 · 这条停下\" (Error recorded · This stops) message, indicating a failed block and stopping the process.\n\n5. R6: 1, because the change in the status of \"system.wav\" and the progress bar is clearly visible without needing to press next, highlighting the completion of the first block and the updated progress."
+  },
+  {
+    "step": 4,
+    "config": "en-desktop",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt139-round2/shots/s4-en-desktop-direct-p1-stage.png",
+      ".bot/out/voxt139-round2/shots/s4-en-desktop-direct-p3-stage.png"
+    ],
+    "vlm": "1. CHANGE: The time range for the chunk in samples has changed from [100, 160) to [100, 160) with an additional note about samples 100-159 being in this chunk, and 160 not being in this chunk.\n2. MECHANISM: The change shows a mechanism because it reflects the system's logic of how chunks are defined and how they relate to the sample timeline.\n3. #4 FIGURE: No, a reader cannot tell the step's point without a caption because the explanation of the change is not provided in the figure alone.\n4. #5 COLOR: No, the color does not carry more than one meaning in Frame 2. The blue color is used consistently to highlight the time ranges and chunks.\n5. R6: 1, because the change in the time range and the additional note about the samples are clearly highlighted and visible without pressing next."
+  },
+  {
+    "step": 4,
+    "config": "zh-390",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt139-round2/shots/s4-zh-390-direct-p1-stage.png",
+      ".bot/out/voxt139-round2/shots/s4-zh-390-direct-p3-stage.png"
+    ],
+    "vlm": "1. CHANGE: The text box at the bottom of the image changed to display a range of sample numbers [100, 160] and a note about the sample 160 not belonging to the block.\n\n2. MECHANISM: The change shows a mechanism, as it reflects the process of determining the sample range for a block of audio data, considering the overlap and padding.\n\n3. #4 FIGURE: No, a reader cannot tell the step's point without a caption because the text box alone does not provide enough context about the audio processing steps involved.\n\n4. #5 COLOR: Yes, the blue highlight color carries more than one meaning in Frame 2. It highlights the sample range [100, 160] and also indicates the selected block of the audio data.\n\n5. R6: 1, because the change in the text box is clearly highlighted and the new information is visible without pressing next."
+  }
+]
