@@ -235,7 +235,7 @@
         {#each [
           { title: '1 of 3 · ROUTE REQUESTS', titleZh: '1/3 · 给请求选路', result: 'move A and B', resultZh: '移动 A 和 B', body: 'changes prefill + decode', bodyZh: '同时改变 prefill 和 decode' },
           { title: '2 of 3 · DELAY THE UPDATE', titleZh: '2/3 · 推迟权重更新', result: '1024 = 4 × 256', resultZh: '1024 = 4 × 256', body: 'smaller loss batches', bodyZh: '更小的 loss 批次' },
-          { title: '3 of 3 · RESIZE THE GRAPH', titleZh: '3/3 · 扩大计算图', result: '12 → 16 positions', resultZh: '12 → 16 个位置', body: 'fits more, needs restart', bodyZh: '容量更大，但要重启' },
+          { title: '3 of 3 · RESIZE THE GRAPH', titleZh: '3/3 · 扩大计算图', result: '12 → 17 positions', resultZh: '12 → 17 个位置', body: 'fits more, needs restart', bodyZh: '容量更大，但要重启' },
         ] as card, i}
           <g opacity={phase >= i + 1 ? 1 : 0} class="reveal" data-followup={i + 1}>
             <rect x={40 + i * 220} y="170" width="200" height="205" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -255,7 +255,7 @@
         {#each [
           { title: '1 of 3 · ROUTE REQUESTS', titleZh: '1/3 · 给请求选路', result: 'move A and B', resultZh: '移动 A 和 B', body: 'prefill + decode change', bodyZh: 'prefill 和 decode 都变' },
           { title: '2 of 3 · DELAY THE UPDATE', titleZh: '2/3 · 推迟权重更新', result: '1024 = 4 × 256', resultZh: '1024 = 4 × 256', body: 'rollout still finishes first', bodyZh: '仍先完成 rollout' },
-          { title: '3 of 3 · RESIZE THE GRAPH', titleZh: '3/3 · 扩大计算图', result: '12 → 16 positions', resultZh: '12 → 16 个位置', body: 'fits more, needs restart', bodyZh: '容量更大，但要重启' },
+          { title: '3 of 3 · RESIZE THE GRAPH', titleZh: '3/3 · 扩大计算图', result: '12 → 17 positions', resultZh: '12 → 17 个位置', body: 'fits more, needs restart', bodyZh: '容量更大，但要重启' },
         ] as card, i}
           <g opacity={phase >= i + 1 ? 1 : 0} class="reveal" data-followup={i + 1}>
             <rect x="20" y={180 + i * 155} width="260" height="140" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />

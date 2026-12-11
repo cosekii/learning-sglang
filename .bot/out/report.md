@@ -1,3 +1,11 @@
+## 2026-12-11 12:38 PST · lane k2 · ML-153 后续：Step 2 预览同步为 12 → 17
+
+- **范围与整改**：复审指出 `ab14f364` 的 Step 2 map 仍预告旧 16 格，与 Step 5 的 17 格矛盾。本轮只改指定残留：桌面和手机第三张卡改为 `12 → 17 positions`／`12 → 17 个位置`，双语 deep 的 Step 2 正文和公式同步为 `12→17`。Step 5 正确的 `16 positions requested`／`需要 16 格` 保持不变，其他章不改，`.bot/memory/` 不改。
+- **验证**：重新生成 Ch.18 transcript，Step 2 第 75 行已是 `12 → 17 positions`，SHA-256 为 `c24766cd1174971dd69bc951fbdb50485757390e7fd2e2c311fec7dcc0d779bc`，**5 步、0 flags**。`npm run build` **122 页**通过；英文整章和中文 Step 2 的 360／390／430 px mobile 均 **no layout breaks**；deep-check **ok（5 steps）**；zh-check **all clear**；双语 Step 2 live DOM 均显示 `12 → 17`；`git diff --check` 通过。`transcript/README.md` 的生成器无关 churn 已还原，最终零 diff。
+- **记录边界**：Step 2 与 Step 5 已一致，此前 reviewer 的 **12/12、非视觉 20/20、0＋0 洞** 可作为作者侧记录保留。ML-153 继续保持开放，不自行关闭；PNG 目检和真实儿童冷读仍为 **unrun**。自起 **4948** dev server 将在收尾停止。
+
+---
+
 ## 2026-12-11 12:33 PST · lane k2 · ML-153：Ch.18 Step 5 留出一格并实际生成第 17 个 token
 
 - **范围与选单**：开始 HEAD＝`a66975a6`，工作树干净。Ch.40 Steps 1–5、ML-147～152 已有已推材料；本轮按开放 P1 顺序只修 **ML-153** 的 Ch.18 Step 5 及 Step 4→5 接缝，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 ML-153 修复材料**，finding 新增／关闭 **0／0**，ML-153 保持开放，不自行关闭。

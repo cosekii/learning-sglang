@@ -52,7 +52,7 @@ Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:76`, pinned at `
 - The first card revisits Step 1's 32 versus 8 decode totals and 14 + 14 prefill totals.
 - Card 1 moves the same A and B requests. It tests both prefill reuse and decode balance rather than assuming one improvement is free.
 - Card 2 splits 1,024 complete records into four groups of 256 before one weight update. The full rollout still precedes those loss batches.
-- Card 3 enlarges the graph from 12 to 16 positions. This addresses capacity and needs a restart in the article's deployment path.
+- Card 3 enlarges the graph from 12 to 17 positions. This addresses capacity and needs a restart in the article's deployment path.
 - The cards are alternatives for different bottlenecks. They are not three operations that every request must undergo in order.
 
 ### Formula and symbols
@@ -61,7 +61,7 @@ There is no shared numerical formula in this map. Each following step defines it
 
 ### The numbers on the stage
 
-The numbers are previews, not results from three experiments: $32$ and $8$ come from Step 1, $1{,}024=4\times256$ is the article's gradient-accumulation example, and $12\to16$ is this chapter's constructed context-cap example.
+The numbers are previews, not results from three experiments: $32$ and $8$ come from Step 1, $1{,}024=4\times256$ is the article's gradient-accumulation example, and $12\to17$ is this chapter's constructed context-cap example.
 
 ### Next
 
