@@ -13398,4 +13398,4 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **finding 计数**：修 **1（Voxt-141）**；关闭／新增 **0／0**。
 - **提交**：`[d] Correct Voxt's live-stream rotation: finish, reopen in place, retry a failed open (Voxt-141)`，含组件、双语 deep、MDX、生成 transcript 与本节；推 `origin/tutorials`。
 - **下一步（本线）**：按 owner rule 不等复审，下一单元 **Voxt-142**（`floating-pill` Step 8 的 Next 错回 Step 7、快捷键图为逐键独立绑定）；Voxt-141 保持开放。
-- **现场**：`node_modules` 原为指向协调人 checkout 的 symlink，沙箱写入 `.vite` 报 EPERM；已在本树内 `npm install`（gitignore，未提交），未改协调人树。自己起的 astro dev 收尾时 `astro dev stop`。
+- **现场**：`node_modules` 原为指向协调人 checkout 的 symlink，沙箱写入 `.vite` 报 EPERM；已在本树内 `npm install`（gitignore，未提交），未改协调人树。自己起的 astro dev 收尾时 `astro dev stop`。截图 `.bot/out/voxt141-shot/step2-en.png`、`step2-zh390.png`（8 s 后终态，机械检查已过；本机无图像输入端，未做人眼判定）。
