@@ -1,14 +1,15 @@
 {
-  "scope": "newcomer: current transcript only (Steps 1-3)",
-  "excerpt_chars": 2863,
+  "scope": "sequential: earlier ready-chapter definitions + current Steps 1-3",
+  "excerpt_chars": 2864,
+  "earlier_chars": 902,
   "results": [
     {
       "model": "qwen3:4b-instruct-2507-q4_K_M",
-      "response": "R1: Step 1 shows that only the system track gets a name tag if three checks pass, and the mic track just says \"me\" without a model.  \n\nR2: Step 2 introduces more than one new idea — it introduces the idea of one model running at a time and how the name-tag model waits.  \n\nR3: terms I cannot explain: \"mode\", \"MTD\", \"system track\", \"mic track\", \"final pass\", \"hold\", \"server slot\", \"request\", \"chunk\", \"timestamp\", \"speaker label\", \"diarize\", \"dictation\", \"cap\".  \n\nR4: The sentence \"the meeting language is zh or en — the two MTD knows\" feels long.  \n\nR5: The number \"20\" does not have a clear comparison in the text — it says \"20 min ÷ 2 min = 10× the request cap\" but doesn’t explain what 20 minutes means or why it matters.  \n\nR6: Step 2 shows something changing on the stage — the model server goes from being held to released, and the track order changes from mic to system.  \n\nHOLES: NONE — all questions are answered using only the excerpt."
+      "response": "R1: Step 1 shows that only the system audio gets a name tag if three checks pass, and the mic track just says \"me.\"  \n\nR2: Yes. Step 2 introduces two new ideas:  \n- Only one speech model runs at a time (so models wait in line).  \n- The final pass reads tracks in order (mic first, then system).  \n\nR3: NONE  \n\nR4: Yes. The sentence \"the system track is the sound the Mac plays, mixed into one mono stream\" feels long.  \n\nR5: Yes. Every big number has a comparison:  \n- \"two minutes\" → compared to \"a dictation waits at most one request\"  \n- \"20 minutes\" → compared to \"10× the 2-min request cap\"  \n- \"3 minutes\" → compared to \"1.5× the 2-min cap\" → needs 2 requests  \n\nR6: Step 1 and Step 2 show something changing on the stage.  \n- Step 1: shows the mic track labeled \"me\" and system track with a model tag (only if checks pass).  \n- Step 2: shows the server slot changing from \"selected model\" to \"MTD\" after mic track.  \n\nHOLES: NONE"
     },
     {
       "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
-      "response": "R1: Only the system voice gets a name tag if three rules are met; the mic voice is always labeled \"me\".  \nR2: Step 3 introduces more than one new idea — the 2-minute limit per request and how requests overlap.  \nR3: NONE  \nR4: Yes, the captions are short. NONE feels long.  \nR5: Yes — \"3 minutes\" is compared to \"2-min cap\", and \"20 min\" is compared to \"2 min\". NONE lacks comparison.  \nR6: Step 2 and Step 3 show something changing on stage (e.g., tracks being read in order, requests splitting the audio).  \nHOLES: NONE"
+      "response": "R1: Only the system track gets a name tag if three checks pass; the mic track always says \"me\".  \nR2: Step 3 introduces two new ideas: the 2-minute request limit and how each request carries the same instruction.  \nR3: NONE  \nR4: YES — \"a cut at the cap restarts 1 s early\" feels long and could be shorter.  \nR5: YES — \"20 min = 10× the 2-min request cap\" compares 20 to 2; all big numbers are compared.  \nR6: Step 1 (shows the gate, checks, and name tags), Step 2 (shows the server slot and order), Step 3 (shows time cuts and requests).  \nHOLES: NONE"
     }
   ]
 }

@@ -380,7 +380,8 @@
           {/if}
           {#if phase >= 6}
             <text x={W / 2} y="494" text-anchor="middle" class="formula">{t('stored: S01 → s1 · S02 → s2 (the leading zero drops)', '存起来：S01 → s1 · S02 → s2（去掉前导零）')}</text>
-            <text x={W / 2} y="518" text-anchor="middle" class="detail">{t(`why ${VOXT_MTD_CHUNK_MAX_MINUTES} minutes: a dictation waits at most one request · its own split is ${VOXT_MTD_NATIVE_SPLIT_MINUTES} min; ${VOXT_MTD_NATIVE_SPLIT_MINUTES} min ÷ ${VOXT_MTD_CHUNK_MAX_MINUTES} min = 10× the request cap`, `为什么是 ${VOXT_MTD_CHUNK_MAX_MINUTES} 分钟：听写最多等一个请求 · 模型自己按 ${VOXT_MTD_NATIVE_SPLIT_MINUTES} 分钟切；${VOXT_MTD_NATIVE_SPLIT_MINUTES} 分钟 ÷ ${VOXT_MTD_CHUNK_MAX_MINUTES} 分钟 = 请求上限的 10 倍`)}</text>
+            <text x={W / 2} y="512" text-anchor="middle" class="detail">{t(`why ${VOXT_MTD_CHUNK_MAX_MINUTES} minutes: a dictation waits at most one request`, `为什么是 ${VOXT_MTD_CHUNK_MAX_MINUTES} 分钟：听写最多等一个请求`)}</text>
+            <text x={W / 2} y="532" text-anchor="middle" class="detail">{t(`MTD's own split is ${VOXT_MTD_NATIVE_SPLIT_MINUTES} min = 10× the ${VOXT_MTD_CHUNK_MAX_MINUTES}-min request cap (${VOXT_MTD_NATIVE_SPLIT_MINUTES} ÷ ${VOXT_MTD_CHUNK_MAX_MINUTES})`, `MTD 自己按 ${VOXT_MTD_NATIVE_SPLIT_MINUTES} 分钟切 = ${VOXT_MTD_CHUNK_MAX_MINUTES} 分钟请求上限的 10 倍（${VOXT_MTD_NATIVE_SPLIT_MINUTES} ÷ ${VOXT_MTD_CHUNK_MAX_MINUTES}）`)}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/meeting/finalize.go, chunks.go.', '出处：internal/meeting/finalize.go、chunks.go。')}</text>
         {:else}
@@ -417,8 +418,9 @@
           {/if}
           {#if phase >= 6}
             <text x={W / 2} y="548" text-anchor="middle" class="formula">{t('stored: S01 → s1 · S02 → s2', '存起来：S01 → s1 · S02 → s2')}</text>
-            <text x={W / 2} y="576" text-anchor="middle" class="detail">{t(`why ${VOXT_MTD_CHUNK_MAX_MINUTES} min: a dictation waits`, `为什么是 ${VOXT_MTD_CHUNK_MAX_MINUTES} 分钟：`)}</text>
-            <text x={W / 2} y="596" text-anchor="middle" class="detail">{t(`one request · ${VOXT_MTD_NATIVE_SPLIT_MINUTES} min ÷ ${VOXT_MTD_CHUNK_MAX_MINUTES} min = 10× cap`, `一个请求 · ${VOXT_MTD_NATIVE_SPLIT_MINUTES} 分钟 ÷ ${VOXT_MTD_CHUNK_MAX_MINUTES} 分钟 = 10 倍上限`)}</text>
+            <text x={W / 2} y="566" text-anchor="middle" class="detail">{t(`why ${VOXT_MTD_CHUNK_MAX_MINUTES} min: a dictation waits at most`, `为什么是 ${VOXT_MTD_CHUNK_MAX_MINUTES} 分钟：听写最多等`)}</text>
+            <text x={W / 2} y="588" text-anchor="middle" class="detail">{t(`one request · MTD's own split is ${VOXT_MTD_NATIVE_SPLIT_MINUTES} min`, `一个请求 · MTD 自己按 ${VOXT_MTD_NATIVE_SPLIT_MINUTES} 分钟切`)}</text>
+            <text x={W / 2} y="610" text-anchor="middle" class="detail">{t(`${VOXT_MTD_NATIVE_SPLIT_MINUTES} min ÷ ${VOXT_MTD_CHUNK_MAX_MINUTES} min = 10× the ${VOXT_MTD_CHUNK_MAX_MINUTES}-min cap`, `${VOXT_MTD_NATIVE_SPLIT_MINUTES} 分钟 ÷ ${VOXT_MTD_CHUNK_MAX_MINUTES} 分钟 = ${VOXT_MTD_CHUNK_MAX_MINUTES} 分钟上限的 10 倍`)}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: finalize.go, chunks.go.', '出处：finalize.go、chunks.go。')}</text>
         {/if}

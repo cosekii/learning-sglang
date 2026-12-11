@@ -13527,3 +13527,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：`[d] Ask the seam question generally, compare the numbers, and prove Step 3 (Voxt-143 review)`，含 Ch.13／14 组件、双语 deep、MDX、两章 transcript、探针、两态矩阵、冷读与 VLM、截图与本节；推 `origin/tutorials`。
 - **代表图与地址**：`.bot/out/voxt143-shots/ch13-s7-zh390.png`、`s3-zh390.png`；本地 `http://localhost:4321/learning-sglang/voxt/ch/meeting-live-and-final/?step=7` 与 `/voxt/ch/meeting-speaker-labels/?step=3`（本轮自起 4345，收尾已停）。
 - **下一步（本线）**：同前，取 Voxt 里最老且无已推或未提交修复的开放 P0／P1，避开暂缓的 Voxt-116～125 与已推的 135～143。
+
+## lane d · 2026-12-11 12:00 · Voxt-143 复审第五轮：20 分钟跨视口写全、冷读改顺序 scope、撤回无依据的 12/12
+
+- **修复①（Step 3 的 20 分钟跨视口）**：桌面把原来含混的 `its own split` 拆成两行并点名主语：`why 2 minutes: a dictation waits at most one request`＋`MTD's own split is 20 min = 10× the 2-min request cap (20 ÷ 2)`；中文同步「MTD 自己按 20 分钟切 = 2 分钟请求上限的 10 倍（20 ÷ 2）」。手机从删掉解释改为三行：`why 2 min: a dictation waits at most`／`one request · MTD's own split is 20 min`／`20 min ÷ 2 min = 10× the 2-min cap`；中文同。保留 `at most one request`，用换行而不是删句。`transcript` 重生成。
+- **修复②（冷读 scope 与诚实计分）**：撤回上一节无依据的 12/12。冷读改为 **sequential**：提示词先给出 Ch.1（dictation）、Ch.12 Steps 1／2（mic track／system track）、Ch.13 Steps 1／3（live＋final pass）的定义，再给本章 Steps 1–3。重跑同一对读者：`qwen3:4b` 与 `qwen3:30b` 的 **R3 均 NONE、R5 均 YES**（20 min、3 min、2 min 都有比较），HOLES 均 NONE；但 **R2 仍被指出**：4B 说 Step 2 同时引入「单模型」与「final pass 按轨读取」，30B 说 Step 3 同时引入「两分钟上限」与「同一指令」。
+- **诚实分数（不再报 12/12）**：Step 1 **12/12**；Step 2 **11/12（R2=1，4B 指出）**；Step 3 **11/12（R2=1，30B 指出）**。R3／R5 按 sequential scope 已闭合；`scripts/readability.mjs` 只覆盖固定词表与 R4 句法，不能替代 R5 或「一步一件新事」的判断，故不再用它反推 R2=2。Step 3 同时揭示 cap、1 秒重来、共享指令、答案格式、标签存储与 native split；要抬到 R2=2 需要拆分该步，本轮不做，保留给协调复审。
+- **探针与硬门（dev 4345）**：探针 9 入口＋seam **all clear**（Step 3 全三行 `every`、accept3 5 条负控、旧措辞 6 条负控）；`npm run build` **122 页**；Ch.13／14 transcript **7／6 steps**；`ONLY=14` mobile 与 `STEP=3 LANG=zh` 三宽 `no layout breaks`；deep-check **7／6 ok**；zh-check 两章 `all clear`；readability 14 Steps 1／2／3 均 **0 mechanical**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **视觉**：重拍 `.bot/out/voxt143-states/` 36 张并重跑 `qwen2.5vl:7b`；R6 仍 **1–2**，但 Step 3 的 FIG4 在多个入口为 **No**（`en-desktop s3 direct/prev`、`zh-desktop s3 direct/prev`），且 `zh-desktop s1` 本轮翻成 No，说明代理不稳定。**不宣称 #4／#5 通过**，最终视觉验收归主人。
+- **finding 计数**：修 **1（Voxt-143 第五阶段）**；关闭／新增 **0／0**；Voxt-143 保持开放。
+- **提交**：`[d] Name MTD's split on both viewports and record the cold-read scores honestly (Voxt-143 review)`，含组件、transcript、冷读、两态矩阵、探针、截图与本节；推 `origin/tutorials`。
+- **代表图与地址**：`.bot/out/voxt143-shots/s3-en.png`、`s3-zh390.png`；本地 `http://localhost:4321/learning-sglang/voxt/ch/meeting-speaker-labels/?step=3`（本轮自起 4345，收尾已停）。
+- **下一步（本线）**：同前，取 Voxt 里最老且无已推或未提交修复的开放 P0／P1，避开暂缓的 Voxt-116～125 与已推的 135～143。
