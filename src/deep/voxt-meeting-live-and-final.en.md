@@ -75,12 +75,12 @@ The meeting ends; Step 3 runs the final pass over both WAVs.
 - **mic.wav** (blue): read → find speech → chunks → transcribe; chunk 2 fails (✗), chunk 3 never runs, and the error is kept (`error kept · this track stops`). Its **mic store stays "live lines"** the whole time.
 - The pass continues to **system.wav** (amber): its chunks appear and it is collected as `done ✓`. Both stores still show live lines.
 - Only at **write-back** does **system's store** become `final ✓ swapped`; mic's live lines are not touched.
-- Two lines: mic failed first, the error is kept and the pass still ran system; only system's lines were written and mic keeps its live lines (Step 5 has what the meeting-level failure means).
+- Four summary lines: mic failed first and its error is kept; the live lines are only a first draft the final pass replaces by re-reading the saved WAV; done means finished tracks and write-back swaps their lines after all reads; i is the track order (mic 0, system 1), p is this track's read progress. Then the substitution: system starts at (1 + 0) ÷ 2 = 0.5 even though mic failed.
 - The formula: progress = (i + p) ÷ 2.
 
 ### Formula
 
-$$ \text{progress} = \frac{i + p}{\text{trackN}}, \quad i = \text{tracks already done},\ p = \text{this track's chunk progress},\ \text{trackN} = 2 $$
+$$ \text{progress} = \frac{i + p}{\text{trackN}}, \quad i = \text{the track-order index (mic 0, system 1)},\ p = \text{this track's chunk progress},\ \text{trackN} = 2 $$
 
 | Symbol | What it is | From |
 |---|---|---|

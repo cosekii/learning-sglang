@@ -1,13 +1,15 @@
 // Voxt-137 (meeting-live-and-final Step 3): the live lines are only a first draft,
-// and the final pass re-reads the same recorded WAV — not a separate original.
-// Needs the dev server up (BASE defaults to this lane's server on 4326).
+// and the final pass re-reads the saved WAV; the phone summary must stay in the
+// first reading context. Needs the dev server up (BASE defaults to 4326).
 //   node .bot/out/voxt137-audit.mjs              # writes .bot/out/voxt137-audit/report.json
 //   NEGATIVE=1 node .bot/out/voxt137-audit.mjs   # writes .bot/out/voxt137-audit-negative/report.json
 //
-// Matrix: English desktop, Chinese desktop, Chinese 390 px; each by ?step=3 and by
-// step 2 -> ArrowRight. Samples the final phase (6) and asserts the clarification
-// line on the stage, the live -> final store states, and the ARIA label.
-import { mkdirSync, writeFileSync } from 'node:fs';
+// Matrix: English desktop, Chinese desktop, Chinese 360/390/430 px; each by ?step=3
+// and by step 2 -> ArrowRight. Asserts the stage summary (four bullets + formula),
+// the live -> final stores, ARIA, the phase-6 focus frame containing every summary
+// line and the formula, phone vertical geometry (SVG/caption/controls <= viewport),
+// and the deep formula's i definition (zero-based track-order index).
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
@@ -22,14 +24,28 @@ const rows = [];
 const has = (st, s) => (st.texts || []).some((t) => t.includes(s));
 mkdirSync(out, { recursive: true });
 
+const enDeep = readFileSync('src/deep/voxt-meeting-live-and-final.en.md', 'utf8');
+const zhDeep = readFileSync('src/deep/voxt-meeting-live-and-final.zh.md', 'utf8');
+const formulaLine = (s) => s.split('\n').find((l) => l.includes('\\frac{i + p}')) || '';
+const enF = formulaLine(enDeep);
+const zhF = formulaLine(zhDeep);
+if (!/track-order index \(mic 0, system 1\)/.test(enF)) failures.push('deep EN formula: i is not the track-order index (mic 0, system 1)');
+if (/tracks already done/.test(enF)) failures.push('deep EN formula still says "tracks already done"');
+if (!/音轨顺序下标（麦克风 0、系统 1）/.test(zhF)) failures.push('deep ZH formula: i is not the track-order index (麦克风 0、系统 1)');
+if (/已认完的音轨/.test(zhF)) failures.push('deep ZH formula still says 已认完的音轨');
+if (!/Four summary lines/.test(enDeep) || /Two lines: mic failed first/.test(enDeep)) failures.push('deep EN stage summary is not the four-line description');
+if (!/四行小结/.test(zhDeep) || /两行说明：麦克风先失败/.test(zhDeep)) failures.push('deep ZH stage summary is not the four-line description');
+
 const views = [
   { name: 'en-desktop', lang: 'en', width: 1440, height: 900, mobile: false },
   { name: 'zh-desktop', lang: 'zh', width: 1440, height: 900, mobile: false },
+  { name: 'zh-360', lang: 'zh', width: 360, height: 844, mobile: true },
   { name: 'zh-390', lang: 'zh', width: 390, height: 844, mobile: true },
+  { name: 'zh-430', lang: 'zh', width: 430, height: 844, mobile: true },
 ];
 
 const readState = `(() => {
-  const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), bottom: Math.round(b.bottom) }; };
+  const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: Math.round(b.x), top: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), bottom: Math.round(b.bottom) }; };
   const root = document.querySelector('.viz');
   const svg = root?.querySelector('svg');
   if (!root || !svg) return { missing: true };
@@ -55,15 +71,22 @@ const readState = `(() => {
   const svgRect = svg.getBoundingClientRect();
   const overflow = boxes.filter(({ rect }) => rect.left < svgRect.left - 1 || rect.right > svgRect.right + 1)
     .map(({ el }) => el.textContent.trim().slice(0, 40));
+  const foc = document.querySelector('.motion-focus');
+  const focus = foc ? { x: +foc.getAttribute('x'), y: +foc.getAttribute('y'), w: +foc.getAttribute('width'), h: +foc.getAttribute('height') } : null;
+  const roles = [...svg.querySelectorAll('[data-role]')].map((el) => {
+    const b = el.getBBox();
+    return { role: el.getAttribute('data-role'), x: b.x, y: b.y, w: b.width, h: b.height, text: el.textContent.trim().slice(0, 60) };
+  });
   return {
     step: root.getAttribute('data-animation-step'),
     phase: root.getAttribute('data-animation-phase'),
     finalPhase: root.getAttribute('data-animation-final-phase'),
     counter: document.querySelector('.counter')?.textContent.trim().replace(/\\s+/g, ' '),
     minFont: sizes.length ? Math.round(Math.min(...sizes) * 1000) / 1000 : null,
-    overlaps, overflow,
+    overlaps, overflow, focus, roles,
     aria: svg.getAttribute('aria-label') || '',
     texts: texts.map((el) => el.textContent.trim().replace(/\\s+/g, ' ')),
+    firstScreenTexts: boxes.filter(({ rect }) => rect.top < window.innerHeight).map(({ el }) => el.textContent.trim().replace(/\\s+/g, ' ').slice(0, 28)),
     svg: r(svg), caption: r(document.querySelector('.caption')), controls: r(document.querySelector('.controls')),
     winW: window.innerWidth, winH: window.innerHeight, docW: Math.round(document.documentElement.scrollWidth), docH: Math.round(document.documentElement.scrollHeight),
   };
@@ -106,15 +129,49 @@ try {
       };
       if (!has(st, T.micLive)) failures.push(`${name}: mic store not live`);
       if (!has(st, T.sysFinal)) failures.push(`${name}: system store not final`);
-      if (!has(st, T.draft)) failures.push(`${name}: stage missing the first-draft clarification`);
-      if (!has(st, T.sameWav)) failures.push(`${name}: stage missing the same-WAV clarification`);
+      if (!has(st, T.draft)) failures.push(`${name}: stage missing the first-draft line`);
+      if (!has(st, T.sameWav)) failures.push(`${name}: stage missing the saved-WAV line`);
       const ariaNeed = NEGATIVE ? ['bogus-aria'] : (zh ? ['第一稿', '存下来的 WAV'] : ['first draft', 'saved WAV']);
       for (const s of ariaNeed) if (!st.aria.includes(s)) failures.push(`${name}: ARIA missing "${s}"`);
+      if (st.aria.includes('Step 5') || st.aria.includes('第 5 步')) failures.push(`${name}: ARIA still cites Step 5 in phase 6`);
+      if (st.texts.some((t) => /Step 5|第 5 步/.test(t))) failures.push(`${name}: stage summary still cites Step 5`);
+
+      const sum = (st.texts || []).join(' | ');
+      const need = zh
+        ? ['麦克风先失败', '第一稿', '存下的 WAV', '写回', '读完', '顺序', '读取进度']
+        : ['mic failed first', 'first draft', 'saved WAV', 'write-back', 'after all reads', 'order', 'read progress'];
+      for (const s of need) if (!sum.includes(s)) failures.push(`${name}: summary missing "${s}"`);
+      if (!/i\s*=/.test(sum)) failures.push(`${name}: summary missing the i definition`);
+
+      if (!st.focus) failures.push(`${name}: no phase-6 focus frame`);
+      else {
+        const summary = (st.roles || []).filter((r) => r.role === 'summary' || r.role === 'summary-formula');
+        if (summary.filter((r) => r.role === 'summary').length !== 4) failures.push(`${name}: expected 4 summary lines, got ${summary.filter((r) => r.role === 'summary').length}`);
+        if (summary.filter((r) => r.role === 'summary-formula').length !== 1) failures.push(`${name}: missing the summary formula role`);
+        for (const r of summary) {
+          const inside = r.x >= st.focus.x - 0.5 && r.y >= st.focus.y - 0.5 && r.x + r.w <= st.focus.x + st.focus.w + 0.5 && r.y + r.h <= st.focus.y + st.focus.h + 0.5;
+          if (!inside) failures.push(`${name}: ${r.role} "${r.text.slice(0, 30)}" outside focus ${JSON.stringify(st.focus)} bbox ${JSON.stringify({ x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.w), h: Math.round(r.h) })}`);
+        }
+      }
+
       if (st.minFont !== null && st.minFont < 10) failures.push(`${name}: minFont ${st.minFont}`);
       if (st.overlaps.length) failures.push(`${name}: overlaps ${JSON.stringify(st.overlaps.slice(0, 3))}`);
       if (st.overflow.length) failures.push(`${name}: overflow ${JSON.stringify(st.overflow.slice(0, 3))}`);
-      rows.push({ name, phase: st.phase, minFont: st.minFont, draft: has(st, T.draft), sameWav: has(st, T.sameWav),
-        aria: st.aria, svgH: st.svg?.h, controlsBottom: st.controls?.bottom, docH: st.docH, finalTexts: st.texts });
+      if (view.mobile) {
+        if (st.controls && st.controls.bottom > st.winH) failures.push(`${name}: controls bottom ${st.controls.bottom} > viewport ${st.winH}`);
+        if (st.caption && st.caption.bottom > st.winH) failures.push(`${name}: caption bottom ${st.caption.bottom} > viewport ${st.winH}`);
+        if (st.svg && st.svg.bottom > st.winH) failures.push(`${name}: SVG bottom ${st.svg.bottom} > viewport ${st.winH}`);
+        if (st.docW > st.winW + 1) failures.push(`${name}: horizontal scroll ${st.docW} > ${st.winW}`);
+      }
+      rows.push({
+        name, phase: st.phase, minFont: st.minFont, draft: has(st, T.draft), sameWav: has(st, T.sameWav),
+        focus: st.focus, roles: st.focus ? (st.roles || []).length : 0,
+        svgTop: st.svg?.top, svgH: st.svg?.h, svgBottom: st.svg?.bottom,
+        captionTop: st.caption?.top, captionBottom: st.caption?.bottom,
+        controlsTop: st.controls?.top, controlsBottom: st.controls?.bottom,
+        docH: st.docH, docW: st.docW, winH: st.winH,
+        firstScreenTexts: st.firstScreenTexts, aria: st.aria, finalTexts: st.texts,
+      });
     }
   }
 } finally {
@@ -122,7 +179,7 @@ try {
   await browser.close();
 }
 writeFileSync(join(out, 'report.json'), JSON.stringify({ failures, rows }, null, 2));
-for (const row of rows) console.log('row', JSON.stringify({ ...row, finalTexts: undefined }));
+for (const row of rows) console.log('row', JSON.stringify({ ...row, finalTexts: undefined, aria: undefined, firstScreenTexts: undefined }));
 if (failures.length) { console.log(`FAIL ${failures.length}`); for (const f of failures) console.log(' - ' + f); }
 else console.log('all clear');
 process.exitCode = failures.length ? 1 : 0;

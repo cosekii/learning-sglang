@@ -13121,7 +13121,29 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **修复③（`i` 定义）**：中文 deep 公式 `i = 已认完的音轨` 改为 `i = 音轨顺序下标（麦克风 0、系统 1）`，与符号表和舞台一致；麦克风失败时系统仍 i=1，从 0.5 开始。
 - **硬门（dev 4326）**：`npm run build` **122 页**；`BOOK=voxt ONLY=13` transcript **6 steps** 无 flag；`BOOK=voxt ONLY=13` mobile 三宽 `no layout breaks`；`BOOK=voxt ONLY=13 STEP=3 LANG=zh` mobile 三宽过；`STEP=3` readability **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 13` **ok**；`BOOK=voxt ONLY=13` zh-check `all clear`；`git diff --check` 通过。`transcript/README.md` 无关 churn 已还原，误生成的 `http:/` 目录已删。
 - **视觉与冷读**：`qwen2.5vl:7b` scoped 实读（`.bot/out/voxt137-vlm/coldread.json`，非人眼）——en-desktop 与 zh-390 复述正确（直播行是第一稿、会后读存下的 WAV、系统存档换成终稿、麦克风保留直播行）；**zh-desktop 复述把两条存档说反**（VLM 误读，舞台文字与 DOM 都是系统终稿／麦克风直播行）；三张都报无重叠、无出框、字号可读。作者按前 1–3 步材料做的儿童级冷读：R1「录的时候话筒和喇叭先各写一份临时的直播字；开完会，机器把存下来的录音再听一遍，听好的那条换成终稿字，没听好的留着临时字」。读者问题：直播稿是不是另一份原文（否，同场录音的另一遍）；会后会不会转写直播文字（否，重读 WAV）；`i` 是顺序还是成功次数（顺序，系统从 0.5 起）；`done`／写回是什么（认完的音轨／全部读完后换行）；麦克风存档为何不变（失败不在 `done`）。文本／DOM 洞 **0**。
-- **分数卡（本步，scoped）**：R1 2（儿童级复述如上）；R2 2（本步只加「临时稿 → 同一录音的再读」）；R3 2（第一稿、done、write-back、i、p 都在舞台给白话）；R4 2（readability 0 mechanical）；R5 2（仅 `(1+0)÷2=0.5`，i／p 来源行号在 deep）；R6 2（7 相 DOM 每相一变、focus 移向变化对象；7B VLM 三图无重叠／出框）。原十二项：动机 2、不假设 2、数字来源 2、图自说 2、颜色 2、前后对比 2、接上步 2、无修辞 2、深度 2、事实 2、中文 2、deep 完整 2 ＝ **24/24**。限制：真实外部儿童冷读与人眼动效复核仍 unrun；zh-desktop 的 VLM 复述为已知误读，以 DOM／transcript 为准。
+- **分数卡（本步，scoped，按 22:35 复审更正）**：R1 2（儿童级复述如上）；R2 2（本步只加「临时稿 → 同一录音的再读」）；R3 2（第一稿、done、write-back、i、p 都在舞台给白话）；R4 2（readability 0 mechanical）；R5 2（仅 `(1+0)÷2=0.5`，i／p 来源行号在 deep）；**R6 unrun**（7B VLM 在 zh-desktop 把两条存档说反，DOM 只能证明字符串）。易读 **R1–R5 = 10/10，R6 unrun**。原十二项**非视觉十项 = 20/20**；**§2 #4／#5 unrun**，不报 24/24。真实外部儿童冷读与人眼动效仍 unrun。zh-desktop 的 VLM 复述为已知误读，以 DOM／transcript 为准。
 - **finding 计数**：仍修 **1（Voxt-137）**；关闭／新增 **0／0**（交协调复审）。
 - **提交**：`[d] Restore Voxt Step 3 definitions, save-WAV wording and visual read (Voxt-137)`，含组件、双语 deep、MDX、生成 transcript、两套审计正负 `report.json`、VLM 原始答案与本节；推 `origin/tutorials`。
+- **下一步（本线）**：不等待复审，按 direction 接 **Voxt-138→141**（同章 Steps 4–6）→ **Voxt-142→143**；不重复返工已推 Voxt-127～137。
+
+## lane d · 2026-12-10 22:35 · Voxt-137 第三轮返工：EN 公式、焦点框、ARIA／deep 四行、手机纵向预算与分数更正
+
+- **来源**：复审对 `a740dd54` 四点，并指 22:12 段的 24/24 无依据。① 英文 deep 公式仍把 `i` 定义成 `tracks already done`；② 手机最终焦点框结束在 452，公式移到了 486 之外；③ ARIA 与 deep 还写「两行」「(Step 5)」，但 phase 6 实际是四条小结；④ 手机 H 540 让 controls 落到 844 首屏之外。
+- **修复①（deep 公式）**：`src/deep/voxt-meeting-live-and-final.en.md` 公式改为 `i = the track-order index (mic 0, system 1)`，与中文「音轨顺序下标（麦克风 0、系统 1）」和符号表一致。审计新增 deep 内容断言：直接读两份 `.md` 的公式行，要求 `track-order index (mic 0, system 1)`／`音轨顺序下标（麦克风 0、系统 1）`，并禁止 `tracks already done`／`已认完的音轨`。
+- **修复②（最终焦点框）**：桌面 phase 6 框改为 `{x:20,y:322,w:680,h:100}`（rect 318–426），手机改为 `{x:10,y:202,w:280,h:104}`（rect 198–310）；四条小结与公式加 `data-role="summary"`／`summary-formula`，审计读 `getBBox()`，断言 4 条小结加公式全部落在 phase-6 焦点框内。桌面焦点框底从 434 收到 428，避开 `H-10` 的脚注（transcript 不再报 `footnote crosses a drawn shape`）。
+- **修复③（ARIA／deep 对齐四行）**：ARIA 与双语 deep 的「图上是什么」改成四行小结：麦克风先失败、错误记下；直播行只是第一稿，会后那一遍再读存下的 WAV 换掉它；done 是认完的音轨，写回是全部读完后换掉它们的行；`i` 是音轨顺序（麦克风 0、系统 1），`p` 是这条的读取进度。删除舞台不存在的 `(Step 5)`。审计断言 stage 与 ARIA 不含 `Step 5`／`第 5 步`，且四条小结的语义串齐全。
+- **修复④（手机纵向预算）**：重排 Step 3 手机版，不再只拉高画布。去掉压住副标题的 pill，两条音轨压成两个 56 高行，四条小结在 210／228／246／264，公式 292，H 回到 **350**；公式仍在最终焦点框内。三宽（zh，direct／previous 同值）绝对几何：
+
+  | 视口 | SVG | caption | controls | docH |
+  |---|---|---|---|---|
+  | 360 | 204–581 | 594–716 | 588–792 | 844 |
+  | 390 | 204–615 | 628–750 | 622–826 | 878 |
+  | 430 | 167–625 | 638–760 | 632–837 | 888 |
+
+  SVG、caption、controls 底都在 844 内，`docW = winW`（无横向滚动）。审计记录 `svgTop/svgH/svgBottom`、caption、controls、`docH`、`firstScreenTexts`，并对手机断言 controls／caption／SVG 底 ≤ viewport、无横向滚动。
+- **审计矩阵**：`voxt136-audit` 6 runs × 7 相 `failures=[]`（手机重排后仍过）；`voxt137-audit` **10 runs**（en／zh desktop＋zh 360／390／430 × direct／previous）`failures=[]`；负控 `NEGATIVE=1` **30 failures、EXIT=1**。两套矩阵都提交。
+- **硬门（dev 4326）**：`npm run build` **122 页**；`BOOK=voxt ONLY=13` transcript **6 steps** 无 flag；`BOOK=voxt ONLY=13` mobile 三宽 `no layout breaks`；`BOOK=voxt ONLY=13 STEP=3 LANG=zh` mobile 三宽过；`STEP=3` readability **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 13` **ok**；`BOOK=voxt ONLY=13` zh-check `all clear`；`git diff --check` 通过。`transcript/README.md` 与误生成的 `http:/` 已还原／删除。
+- **分数（按复审更正，scoped）**：**R1–R5 = 10/10**（文本／DOM＋作者儿童级复述）；**R6 unrun**；原十二项**非视觉十项 = 20/20**；**§2 #4／#5 unrun**；不报 12/12、不报 24/24。7B VLM 的 zh-desktop 复述仍把两条存档说反，DOM／transcript 只能证明字符串，不能替代人眼视觉；真实外部儿童冷读未 run。
+- **finding 计数**：仍修 **1（Voxt-137）**；关闭／新增 **0／0**（交协调复审）。
+- **提交**：`[d] Fix Voxt Step 3 deep formula, focus frame and phone budget (Voxt-137)`，含组件、双语 deep、生成 transcript、两套审计正负 `report.json` 与本节；推 `origin/tutorials`。
 - **下一步（本线）**：不等待复审，按 direction 接 **Voxt-138→141**（同章 Steps 4–6）→ **Voxt-142→143**；不重复返工已推 Voxt-127～137。
