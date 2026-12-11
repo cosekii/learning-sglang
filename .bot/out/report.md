@@ -1,3 +1,19 @@
+## 2026-12-10 22:40 PST · lane k1 · Omni-98 Chapter 6 Step 6：batch 只可能分摊调用成本
+
+- **范围与选单**：开始 HEAD＝`44c6b590`，工作树干净。Omni-114／115 和 Omni-94～97 已有已推材料，本轮只修最老尚无已推修复的单步项 **Omni-98**，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-98 修复材料**，finding 不自行关闭。
+- **机制与边界**：舞台先写 B1 每次调用 1 条、B8 每次最多 8 条，说明多请求只可能分摊调用和启动成本；上限 8 不等于一个八请求 GPU kernel，也不是实验单独验证过的 37.9% 原因。保留 `(5.652−4.100)÷4.100=37.9%`、每秒多完成约 1.55 条、50 条预热剔除、混合参考音频重复 3 次和当前 cap 16。双语 deep／MDX 同步，桌面同尺柱与播放顺序不变。
+- **手机与文案**：手机改成同一记录的紧凑图，不删机制。英中 360／390／430 px 分别调整图高，保留 B1→B8→算式动画；明确 `clients 16` 与 `current cap 16`，中文改为「每秒多完成约 1.55 条请求」。R1：「一次最多收 8 条的 B8 可能分摊调用启动成本；这组旧实验每秒多完成约 1.55 条，但别处不一定更快。」scoped M/S/F/X＝**1/0/0/0**。
+- **独立复审与整改**：`pstack-reviewer` 因配置模型不存在未运行。general fallback 首轮 **NO-GO**，实测指出英文 360 和中文 430 控件出屏、`c16`／`current 16` 歧义、中文语序及审计漏项；逐项修正并补全矩阵和负控后，同一 reviewer 终审 **GO：易读 12/12、十项非视觉原项 20/20，剩余 must-fix 0**。视觉 #4／#5 未运行，不写成 24/24 或视觉 GO。以上是作者侧材料，不是协调 verdict 或真实儿童冷读。
+- **最终硬门**：`npm run build` **122 页**通过；Chapter 6 transcript 连续两次 SHA-256 均为 `5317b1c4d3323151ddb5e7fc0c82b227ea5d37f3df10ec8d4e933a5dbf051727`，**8 步、0 flags**；Step 6 readability **0 机械问题**；deep-check **ok（8 steps）**；zh-check **all clear**；英文整章和中文 Step 6 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。`transcript/README.md` 的生成器无关 churn 已还原。
+- **逐相与 drawer 证据**：`.bot/out/omni98-step6-audit.mjs` 覆盖英中 × 1440／360／390／430 × direct／previous，共 **16 stage entries、64 stage states**，再加英中四宽 **8 deep entries**；全部 `failures=[]`、`negativeControlDetected=true`。舞台五类缺项和 deep 四类缺项都有移除负控。逐相验证 B1 单独生长、B8 超过 B1、37.9% 与 1.55 出现，以及 ARIA、文字出界／重叠、颜色变量、caption、控件纵向预算和 drawer 焦点／容纳。桌面最低可见 SVG **10.80625 CSS px**，手机约 **11 CSS px**；此前失败组合现 controls 底边最大 **843.203 px**，低于 844 px。复跑：`LANG=zh WIDTH=390 ENTRY=direct BASE=http://localhost:4921/learning-sglang node .bot/out/omni98-step6-audit.mjs`。
+- **图像与环境边界**：代表图 `.bot/out/omni98-step6-audit/stage-zh-390-direct/s6-zh-390-direct-p3.png` 已生成；当前模型和 fallback reviewer 均不能读取 PNG，未目检，不声称人类视觉或真实儿童冷读通过。未运行真实 SGLang-Omni、公开 Python 测试、模型、GPU、CI、全站回归或辅助技术。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4921** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4921`，打开 `http://localhost:4921/learning-sglang/omni/ch/06-batching-backpressure/?step=6`。下一单元先重读 direction，再接最老尚无已推修复的合格项。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni Chapter 6 Step 6 的 Omni-98：B8 只可能分摊调用和启动成本，不是一个八请求 GPU kernel；保留 37.9%、每秒多完成约 1.55 条及实验边界。
+general reviewer 修后 GO：12/12、非视觉 20/20、must-fix 0；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 16 entries、64 stage states＋8 deep states 零失败，五类舞台和四类 deep 缺项负控全部检出。代表图未目检；Omni-98 不自行关闭。
+
+---
+
 ## 2026-12-10 13:08 PST · lane k2 · ML Systems Ch.40 Step 4：每个响应各算一个 TPOT
 
 - **范围与选单**：开始 HEAD＝`2eecf817`，工作树干净。按 direction 续 Ch.40 Step 4／TPOT，只新增本步及 Step 3→4 接缝，不返工 Steps 1–3，不碰其他书或 `.bot/memory/`。本轮修复既有 review finding **0**，新增／关闭 finding **0／0**；Ch.40 保持 `ready:false`。下一步用同一个 2.000 s 窗口计算四种吞吐率。

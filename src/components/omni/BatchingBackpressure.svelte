@@ -103,7 +103,7 @@
     caption: 'Each round stores chunks before selection. Neither runs, then both share one step, then A runs alone.',
     captionZh: '每轮先把 chunk 存进各自状态。第一轮不运行，第二轮共享一次计算，第三轮单跑 A。',
   }, {
-    caption: 'In this H200 test, B8 throughput is 38% higher. That result does not promise a win elsewhere.',
+    caption: 'B8 throughput is 38% higher in this H200 test, not everywhere.',
     captionZh: '这组 H200 实验里，B8 吞吐高约 38%。它只说明当时条件，不保证别处更快。',
   }, {
     caption: 'C and D get errors instead of waiting. Router returns 429; the coordinator returns 503.',
@@ -138,15 +138,16 @@
     run();
     return () => timers.forEach(clearTimeout);
   });
-  let phone = $state(false);
+  let phone = $state(false), viewportWidth = $state(1440);
   onMount(() => {
     const query = window.matchMedia('(max-width: 900px)');
-    const update = () => (phone = query.matches);
+    const update = () => { phone = query.matches; viewportWidth = window.innerWidth; };
     update();
     query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
+    window.addEventListener('resize', update);
+    return () => { query.removeEventListener('change', update); window.removeEventListener('resize', update); };
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 3 ? 308 : step === 4 ? 320 : step === 1 ? 304 : step === 2 ? 250 : step === 6 ? 250 : step === 7 ? 260 : step === 5 ? 700 : 680) : step === 7 ? 400 : step === 2 ? 460 : step >= 3 ? 500 : step > 0 ? 450 : 410);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 3 ? 308 : step === 4 ? 320 : step === 1 ? 304 : step === 2 ? 250 : step === 6 ? 250 : step === 7 ? 260 : step === 5 ? ($lang === 'zh' ? (viewportWidth >= 430 ? 325 : 350) : (viewportWidth <= 360 ? 310 : 325)) : 680) : step === 7 ? 400 : step === 2 ? 460 : step >= 3 ? 500 : step > 0 ? 450 : 410);
   const panels = $derived([
     { x: phone ? 15 : 20, y: phone ? 82 : 86, wait: 0 },
     { x: phone ? 15 : 375, y: phone ? 330 : 86, wait: BATCH_WAIT_ACTIVE_MS },
@@ -258,7 +259,7 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 221 : 640} y={phone ? (step === 2 || step === 3 || step === 4 || step === 6 ? 20 : 76) : (step === 4 ? 50 : 20)} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? 221 : 640} y={phone ? (step === 5 ? 8 : step === 2 || step === 3 || step === 4 || step === 6 ? 20 : 76) : (step === 4 ? 50 : 20)} />
       <defs>
         <marker id="batch-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
           <path d="M0,0 L8,4 L0,8 Z" fill="var(--accent)" />
@@ -581,16 +582,48 @@
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Constructed rule · 1 run_step ≠ 1 GPU kernel', '教学构造 · 1 次 run_step ≠ 1 个 GPU kernel') : t('Constructed subclass rule; one run_step is not one GPU kernel.', '子类规则是教学构造；一次 run_step 不等于一个 GPU kernel。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: historical H200 results do not generalize.', '下一步：历史 H200 结果不能随意外推。') : t('Next: historical measurements show why a bigger batch is not a universal promise.', '下一步：历史实验说明，更大 batch 不是普遍保证。')}</text>
       {:else if step === 5}
+      {#if phone}
+      <text x="15" y="16" class="tag strong">{t('H200 FIFO AUDIO · quoted only', 'H200 FIFO 音频 · 引用，未重跑')}</text>
+      <text x="15" y="36" class="tag">{H200_FIFO_REQUEST_COUNT} {t('req', '条')} · {t('clients', '客户端')} {H200_FIFO_CLIENT_CONCURRENCY} · {t('wait', '等待')} {H200_FIFO_WAIT_MS} · {t(`mixed-reference ×${H200_FIFO_REPEATS}`, `混合参考音频 ×${H200_FIFO_REPEATS}`)}</text>
+      <text x="15" y="56" class="tag">{t(`warmup ${H200_FIFO_WARMUP_REQUESTS} excluded · throughput = requests/s`, `预热 ${H200_FIFO_WARMUP_REQUESTS} 剔除 · 吞吐 = 请求数/秒`)}</text>
+      <g data-batch-mechanism="true">
+        <text x="15" y="72" class="tag">{t('B1=1 request/call · B8≤8 requests/call', 'B1=1 条/次 · B8≤8 条/次')}</text>
+        <text x="15" y="90" class="tag">{t('call/setup work can be shared', '可分摊调用启动成本')}</text>
+      </g>
+      <path d="M35 100 V180 H275" fill="none" stroke="var(--line)" stroke-width="1.5" />
+      <path d="M35 100 H275" fill="none" stroke="var(--faint)" stroke-width="1" stroke-dasharray="4 4" />
+      <text x="31" y="104" text-anchor="end" class="tag">{H200_FIFO_BAR_MAX}</text>
+      <text x="31" y="184" text-anchor="end" class="tag">0</text>
+      {#each h200Bars as bar}
+        {@const compactHeight = 80 * bar.value / H200_FIFO_BAR_MAX}
+        {@const shown = bar.batch === H200_FIFO_BATCH_SMALL ? phase >= 1 : phase >= 2}
+        <rect data-h200-bar={`B${bar.batch}`} x={bar.x} y={shown ? 180 - compactHeight : 180} width="80" height={shown ? compactHeight : 0} rx="7" fill={bar.batch === H200_FIFO_BATCH_LARGE ? 'var(--accent)' : 'var(--accent-soft)'} stroke="var(--accent)" stroke-width="2" />
+        {#if shown}<text x={bar.x + 40} y={180 - compactHeight - 8} text-anchor="middle" class="mono strong">{bar.value.toFixed(3)}</text>{/if}
+        <text x={bar.x + 40} y="200" text-anchor="middle" class="rowlabel">B{bar.batch} · {t('cap', '上限')} {bar.batch}</text>
+      {/each}
+      <rect x="20" y="214" width="260" height="52" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x="32" y="234" class="tag strong">{t('OLD WORKLOAD · cap 8 ≠ 1 GPU kernel', '旧代码和负载 · 上限 8 ≠ 1 kernel')}</text>
+      <text x="32" y="254" class="tag">{t('current cap 16 · new code · not universal', '当前上限 16 · 实现已变 · 不普遍')}</text>
+      <text x={W / 2} y={$lang === 'en' || viewportWidth >= 430 ? 280 : 286} text-anchor="middle" class="mono strong">{phase >= 3 ? `(${H200_FIFO_LARGE_REQUESTS_PER_S} − ${H200_FIFO_SMALL_REQUESTS_PER_S}) ÷ ${H200_FIFO_SMALL_REQUESTS_PER_S} = ${H200_FIFO_SPEEDUP_PERCENT}%` : t('quoted averages · no new request trace', '历史平均值 · 不是新请求轨迹')}</text>
+      <text x={W / 2} y={$lang === 'en' || viewportWidth >= 430 ? 300 : 306} text-anchor="middle" class="tag">{phase >= 3 ? ($lang === 'zh' ? `每秒多完成约 ${H200_FIFO_EXTRA_REQUESTS_PER_S.toFixed(2)} 条请求` : `About ${H200_FIFO_EXTRA_REQUESTS_PER_S.toFixed(2)} more completed requests each second`) : t('B1, then B8, on one 0–6 axis', '同一根 0–6 轴：先 B1，再 B8')}</text>
+      {#if $lang === 'zh'}
+        {#if viewportWidth < 430}<text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">出处：batch.md / PR #2271 · 旧版 89e60d0</text>{/if}
+        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">下一步：容量满时触发背压。</text>
+      {:else if viewportWidth > 360}
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">Next: full capacity triggers backpressure.</text>
+      {/if}
+      {:else}
       <text x={phone ? 15 : 20} y="20" class="tag strong">{t('HISTORICAL H200 EXPERIMENT · quoted, not rerun here', '历史 H200 实验 · 引用记录，本章没有重跑')}</text>
       <text x={phone ? 15 : 20} y="44" class="tag">FIFO · {H200_FIFO_REQUEST_COUNT} {t('requests', '条请求')} · {t('concurrency', '客户端并发')} {H200_FIFO_CLIENT_CONCURRENCY} · {t('wait', '主动等待')} {H200_FIFO_WAIT_MS} ms</text>
       <text x={phone ? 15 : 20} y="66" class="tag">{phone ? t(`warmup ${H200_FIFO_WARMUP_REQUESTS} · repeats ${H200_FIFO_REPEATS} · throughput = requests/s`, `预热 ${H200_FIFO_WARMUP_REQUESTS} · 重复 ${H200_FIFO_REPEATS} · 吞吐 = 请求数/秒`) : t(`${H200_FIFO_WARMUP_REQUESTS} warmup requests excluded · ${H200_FIFO_REPEATS} mixed-reference repeats · throughput = completed requests / second`, `${H200_FIFO_WARMUP_REQUESTS} 条预热剔除 · ${H200_FIFO_REPEATS} 次混合参考音频重复 · throughput = 每秒完成请求数`)}</text>
+      <text x={phone ? 15 : 20} y="86" class="tag" data-batch-mechanism="true">{phone ? t('B1=1 · B8≤8/call · setup sharing ≠ 1 kernel', 'B1=1 · B8≤8 条/次 · 分摊启动 ≠ 1 kernel') : t('B1 = 1 request/call · B8 = up to 8/call → can share call/setup work; cap 8 ≠ one 8-request GPU kernel', 'B1 = 1 条/次 · B8 = 最多 8 条/次 → 可分摊调用和启动成本；上限 8 ≠ 一个 8 请求 GPU kernel')}</text>
       <path d="M{phone ? 35 : 60} {phone ? 100 : 100} V{phone ? 320 : 330} H{phone ? 275 : 450}" fill="none" stroke="var(--line)" stroke-width="1.5" />
       <path d="M{phone ? 35 : 60} {phone ? 140 : 140} H{phone ? 275 : 450}" fill="none" stroke="var(--faint)" stroke-width="1" stroke-dasharray="4 4" />
       <text x={phone ? 31 : 56} y={phone ? 144 : 144} text-anchor="end" class="tag">{H200_FIFO_BAR_MAX}</text>
       <text x={phone ? 31 : 56} y={phone ? 324 : 334} text-anchor="end" class="tag">0</text>
       {#each h200Bars as bar}
         {@const shown = bar.batch === H200_FIFO_BATCH_SMALL ? phase >= 1 : phase >= 2}
-        <rect x={bar.x} y={shown ? bar.y : phone ? 320 : 330} width={phone ? 80 : 110} height={shown ? bar.height : 0} rx="7" fill={bar.batch === H200_FIFO_BATCH_LARGE ? 'var(--accent)' : 'var(--accent-soft)'} stroke="var(--accent)" stroke-width="2" />
+        <rect data-h200-bar={`B${bar.batch}`} x={bar.x} y={shown ? bar.y : phone ? 320 : 330} width={phone ? 80 : 110} height={shown ? bar.height : 0} rx="7" fill={bar.batch === H200_FIFO_BATCH_LARGE ? 'var(--accent)' : 'var(--accent-soft)'} stroke="var(--accent)" stroke-width="2" />
         {#if shown}<text x={bar.x + (phone ? 40 : 55)} y={bar.y - 13} text-anchor="middle" class="mono strong">{bar.value.toFixed(3)}</text>{/if}
         <text x={bar.x + (phone ? 40 : 55)} y={(phone ? 320 : 330) + 30} text-anchor="middle" class="rowlabel">B{bar.batch} · {t('cap', '上限')} {bar.batch}</text>
       {/each}
@@ -604,10 +637,11 @@
         <text x="514" y="303" class="tag">× {t('not a universal optimum', '不是普遍最优配置')}</text>
       {/if}
       <text x={W / 2} y={phone ? 552 : 382} text-anchor="middle" class="mono strong">{phase >= 3 ? `(${H200_FIFO_LARGE_REQUESTS_PER_S} − ${H200_FIFO_SMALL_REQUESTS_PER_S}) ÷ ${H200_FIFO_SMALL_REQUESTS_PER_S} = ${H200_FIFO_SPEEDUP_PERCENT}%` : t(phone ? 'quoted averages replayed' : 'the two quoted averages are replayed', '依次重现两个历史平均值')}</text>
-      <text x={W / 2} y={phone ? 578 : 408} text-anchor="middle" class="tag">{phase >= 3 ? `${t('About', '约')} ${H200_FIFO_EXTRA_REQUESTS_PER_S.toFixed(2)} ${t('more completed requests each second', '条请求每秒多完成')}` : t('not a new request trace', '不是新的请求轨迹')}</text>
+      <text x={W / 2} y={phone ? 578 : 408} text-anchor="middle" class="tag">{phase >= 3 ? ($lang === 'zh' ? `每秒多完成约 ${H200_FIFO_EXTRA_REQUESTS_PER_S.toFixed(2)} 条请求` : `About ${H200_FIFO_EXTRA_REQUESTS_PER_S.toFixed(2)} more completed requests each second`) : t('not a new request trace', '不是新的请求轨迹')}</text>
       <text x={W / 2} y={phone ? 604 : 434} text-anchor="middle" class="tag strong">{phone ? t('Old cap 8 · current cap 16 · implementation changed', '历史代码：上限 8 · 当前主线：上限 16，实现也已变化') : t('Historical code: cap 8 · current main: cap 16 and changed implementation', '历史代码：上限 8 · 当前主线：上限 16，实现也已变化')}</text>
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Source: batch.md / PR #2271 · old code 89e60d0', '出处：batch.md / PR #2271 · 旧版 89e60d0') : t('Historical reference: batch.md and PR #2271; old code 89e60d0, not current main.', '历史出处：batch.md 与 PR #2271；旧代码 89e60d0，不是当前主线。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: full capacity triggers backpressure.', '下一步：容量满时，背压拒绝新工作，而不是藏起无限队列。') : t('Next: when capacity is full, backpressure rejects work instead of hiding an unbounded queue.', '下一步：容量满时，背压拒绝新工作，而不是藏起无限队列。')}</text>
+      {/if}
       {:else if step === 6}
       <text x={phone ? 15 : 20} y="20" class="tag strong">fail-fast = {t('reject now, do not queue', '立即拒绝，不排队')}</text>
       <text x={phone ? 15 : 20} y="44" class="tag">{phone ? t(`teaching, not defaults · ${ADMISSION_ACTIVE_IDS.join(' + ')} active · ${ADMISSION_NEW_ID} then ${ADMISSION_LATE_ID}`, `教学，非默认值 · ${ADMISSION_ACTIVE_IDS.join(' + ')} 处理中 · 先 ${ADMISSION_NEW_ID} 后 ${ADMISSION_LATE_ID}`) : t(`Two independent teaching examples, not defaults · cap ${ADMISSION_TEACHING_LIMIT} · ${ADMISSION_ACTIVE_IDS.join(' + ')} active · arrivals ${ADMISSION_NEW_ID} then ${ADMISSION_LATE_ID}`, `两个独立教学例子，非部署默认值 · 上限 ${ADMISSION_TEACHING_LIMIT} · ${ADMISSION_ACTIVE_IDS.join(' + ')} 处理中 · ${ADMISSION_NEW_ID}、${ADMISSION_LATE_ID} 先后到达`)}</text>
