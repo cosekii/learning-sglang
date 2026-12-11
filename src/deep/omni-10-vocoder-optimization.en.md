@@ -212,8 +212,9 @@ Sources: Learning SGLang Ch. 11 Steps 6–7; `components/code2wav_cuda_graph.py:
 
 - `c16` means 16 client requests running concurrently. `QPS` means completed requests per second. The two bars use one axis from 0 to 0.7 requests/s.
 - The eager control completes 0.575 requests/s; graph replay completes 0.635 requests/s. Blue is the eager control and orange is graph replay.
-- The H200 BF16 protocol used a fresh server per arm, temperature 0, seed 777 and an 800-token Talker cap. Each arm measured 128 requests after 16 warmups, with two alternating A/B pairs.
-- All measured requests and warmups succeeded. Matched total audio work stayed within 0.076%, so the comparison did not simply produce much less audio in one arm.
+- The audio-work card defines Talker as the upstream model that produces audio codes. This vocoder turns those codes into sound. Both sides cap Talker output at 800 tokens per request.
+- A pair means one eager test plus one graph test. The H200 BF16 protocol used a fresh server per side, temperature 0 and seed 777. Each side measured 128 requests after 16 warmups, with two alternating A/B pairs.
+- All measured requests and warmups succeeded. In each pair, total audio work differs by at most 0.076%, so neither side gets ahead by producing less sound.
 - This is a historical result on ancestor `b4159d2a`, not a new measurement of the pinned current source or a promise for another model, GPU or concurrency.
 
 ### Formula and symbols
@@ -230,7 +231,9 @@ $$G_{\mathrm{mean}}=\left(\frac{q_{\mathrm{graph}}}{q_{\mathrm{eager}}}-1\right)
 
 $$G_{\mathrm{mean}}=\left(\frac{0.635}{0.575}-1\right)100\approx10.4\%$$
 
-PR #1101 separately reports a paired delta of 10.55%. That metric averages the two per-pair percent changes; it is not the ratio of the two displayed means. The stage labels its 10.4% calculation to keep those quantities distinct.
+PR #1101 separately reports a paired delta of 10.55%. That metric averages the two per-pair percent changes; it is not the ratio of the two displayed means. The stage labels its 10.4% calculation to keep those quantities distinct. The 800-token cap and 0.076% audio-work bound are protocol inputs, not inputs to $G_{\mathrm{mean}}$.
+
+Measurement boundary · not drawn: PR #1101 excluded one uncapped c16 attempt before aggregation because its Talker output work differed by 57.5%. That attempt is not part of the displayed means.
 
 The same historical table reports p50 first-audio time falling 6.27% at c16. A separate H100 c8 experiment had mean first-audio change of only +0.02%, so these results do not establish a universal first-audio improvement.
 

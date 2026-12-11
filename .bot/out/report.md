@@ -13,6 +13,22 @@ general reviewer 三轮后 GO：两章均 12/12、非视觉 20/20；build、双�
 
 ---
 
+## 2026-12-11 12:10 PST · lane k1 · Omni-119 Chapter 10 Step 6：说清 Talker 上限与两组音频工作量
+
+- **范围与选单**：开始 HEAD＝`243d6c4f`，工作树干净。Omni-114～118 已推，保持原样；Omni 没有开放 P0。本轮只修 **Omni-119** 的 Chapter 10 Step 6、双语 deep／MDX、共享数字、生成 transcript 和本报告，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-119 修复材料**，新增／关闭 finding **0／0**，Omni-119 不自行关闭。
+- **台上公平性说明**：新增音频工作量卡。Talker 是产生 audio codes 的上游模型，vocoder 把 codes 转成声音；每对就是一次 eager 测试加一次 graph 测试。两边每个请求的 **Talker 输出上限都是 800 token**，每对音频总量差不超过 **0.076%**，所以不是一边少做声音才更快。桌面和手机都明确 cap 属于 Talker，不用未解释的 `arm`、`matched` 或 `Δ` 代替这段机制。
+- **来源与边界**：公开 [PR #1101 的 H200 协议](https://github.com/sgl-project/sglang-omni/pull/1101#issuecomment-5040716545)支持 800 token 上限、每对 0.076% 上限，以及另一次未设上限的 c16 尝试因 **57.5%** 输出工作量差而在汇总前排除。deep 和 MDX 保留这条排除记录，并明确它是图外测量边界，不进入 0.575、0.635 或 10.4% 的均值计算。结果仍限定为 ancestor `b4159d2a` 的历史 H200 c16，不是当前源码实测或通用加速声明。
+- **独立复审与整改**：general reviewer 首轮 **NO-GO：易读 10/12、可评原项 19/20，2 内容洞**，指出 `arm／matched／Δ` 没有白话、手机 cap 可能误归 vocoder，以及 `transcript/README.md` 的无关 Voxt churn。逐项修正并让 README 恢复零 diff 后，同一 reviewer 终审 **GO：易读 12/12、可评原项 20/20，0 内容洞、0 个 DOM 证据显示洞、must-fix 0**。R1：「graph 这边每秒完成更多请求，两边做的声音几乎一样多，所以不是靠少做声音取胜。」以上是作者侧材料，不是协调 verdict 或真实儿童冷读。scoped M/S/F/X＝**1/0/0/0**。
+- **最终硬门**：`npm run build` **122 页**通过；Chapter 10 transcript 连续两次 SHA-256 均为 `3808ee1081ab31fdbf6bfe56de2178cc85414c7bd1ca4831ac6325e0c98aacd6`，**8 步、0 flags**；Step 6 readability **0 机械问题**；deep-check **ok（8 steps）**；zh-check **all clear**；英文整章和中文 Step 6 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，`transcript/README.md` 零 diff。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/omni119-audit/report.json` 记录 **12 stage entries／42 states（40 ordinary＋2 reduced）＋8 deep entries，`failures=[]`**。覆盖英中桌面、中文 360／390／430 px、direct／previous、英文桌面和中文 390 px reduced-motion，以及英中四宽 drawer。每相都保留 Talker 定义、vocoder 消费者、每对定义、800 token 和 0.076%；动画顺序是 **eager bar → graph bar → formula**。最低可见 SVG **10.80625 CSS px**，手机 controls 底边最大 **841.65625 px**，低于 844 px。负控能检出删除 0.076% 后的缺项。复跑：`BASE=http://localhost:4931/learning-sglang/omni/ch/10-vocoder-optimization/ node .bot/out/omni119-audit.mjs`。
+- **图像与环境边界**：代表图 `.bot/out/omni119-audit/s6-en-1440-direct-p3.png`、`.bot/out/omni119-audit/s6-zh-390-direct-p3.png` 及逐相图已生成；当前模型和 reviewer 均不能读取 PNG，未目检，视觉 #4／#5 和真实儿童冷读继续 **unrun**，不写 24/24 或视觉 GO。未运行真实 SGLang-Omni、公开 Python 测试、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4931** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4931`，打开 `http://localhost:4931/learning-sglang/omni/ch/10-vocoder-optimization/?step=6`。下一单元先重读 direction，自然候选 **Omni-120**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni Chapter 10 Step 6 的 Omni-119：台上说清 Talker 产生 audio codes、每请求上限 800 token，以及每对音频总量差不超过 0.076%，不是靠少做声音提速。
+general reviewer 修后 GO：12/12、可评原项 20/20、0 内容洞、0 个 DOM 证据显示洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 12 entries、42 stage states＋8 deep states 零失败，手机 controls 最大 841.656 px。代表图未目检；Omni-119 不自行关闭。
+
+---
+
 ## 2026-12-11 11:05 PST · lane k2 · ML Systems Ch.40 Step 5：四种吞吐率共用 2.000 s 窗口
 
 - **范围与选单**：开始 HEAD＝`a0e13217`，工作树干净。Ch.40 Step 4 已由 `09bee2c4` 推送，保持原样；本轮只新增 Step 5 及 Step 4→5 接缝，不改其他步、其他书或 `.bot/memory/`。本轮修复既有 review finding **0**，新增／关闭 finding **0／0**；Ch.40 保持 `ready:false`。章内五步草稿至此齐备，不自行标记 ready。

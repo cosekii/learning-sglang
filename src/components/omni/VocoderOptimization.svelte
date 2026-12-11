@@ -24,6 +24,8 @@
     VOC_GRAPH_CONTROL_QPS,
     VOC_GRAPH_REPLAY_QPS,
     VOC_GRAPH_MEAN_QPS_GAIN_PERCENT,
+    VOC_TALKER_TOKEN_CAP,
+    VOC_MATCHED_AUDIO_WORK_MAX_DELTA_PERCENT,
     VOC_FISH_CODEBOOK_ROWS,
   } from '../../omni/numbers';
 
@@ -92,7 +94,7 @@
   });
   const fmt = (value: number) => value.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [305, viewportWidth >= 430 ? 310 : 320, 1460, 320, 320, 650, 730, 310][step] : [570, 630, 640, 570, 640, 570, 560, 600][step]);
+  const H = $derived(phone ? [305, viewportWidth >= 430 ? 310 : 320, 1460, 320, 320, 326, 730, 310][step] : [570, 630, 640, 570, 640, 650, 560, 600][step]);
   const roadmap = $derived([
     { title: 'ready windows', body: 'decode them together', titleZh: '准备好的窗口', bodyZh: '放在一起解码' },
     { title: 'earlier decoder work', body: 'keep it for next time', titleZh: '之前算过的内容', bodyZh: '留给下个窗口' },
@@ -585,24 +587,48 @@
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phase < 3 ? t(phone ? 'constructed one kernel · real graph = launch sequence' : 'Constructed one-kernel chain; a real graph records a launch sequence.', phone ? '构造单 kernel · 真实 graph 录一串 launches' : '构造的单 kernel 链；真实 graph 录下一串 launches。') : t(phone ? 'Constructed one-key catalogue · other keys may exist' : 'Constructed one-key catalogue; other captured keys may exist. A missing key runs eagerly.', phone ? '构造的单 key 目录 · 其他 key 可能存在' : '构造的单 key 目录；其他已 capture key 可能存在，缺少匹配 key 时 eager 运行。')}</text>
       {:else if step === 5}
-        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Measure replay · 3/3·2/2' : 'Measure graph replay · 3 of 3 · 2/2', phone ? '测量 replay · 3/3·2/2' : '测量 graph replay · 3 / 3 · 2/2')}</text>
-        <text x={phone ? 18 : 30} y="55" class="label">c{VOC_GRAPH_CONCURRENCY} = {VOC_GRAPH_CONCURRENCY} {t('requests running concurrently', '个请求同时运行')}</text>
-        <text x={phone ? 18 : 30} y="79" class="label">{t(phone ? 'blue eager · orange graph · one scale' : 'blue = eager control · orange = graph replay · one shared scale', phone ? '蓝 eager · 橙 graph · 同比例' : '蓝 = eager 对照 · 橙 = graph replay · 同一比例')}</text>
-        <rect x={phone ? 18 : 30} y="108" width={phone ? 264 : 660} height={phone ? 319 : 319} rx="12" fill="var(--bg)" stroke="var(--line)" />
-        <text x={phone ? 32 : 48} y="137" class="small strong">{t(phone ? 'MEAN QPS' : 'MEAN THROUGHPUT · REQUESTS PER SECOND', phone ? '平均 QPS' : '平均吞吐 · 每秒请求数')}</text>
-        <text x={phone ? 32 : 48} y="181" class="small strong">{t('eager control', 'eager 对照')}</text>
-        <rect x={phone ? 32 : 180} y="198" width={show(1) ? (phone ? 155 : 390) * VOC_GRAPH_CONTROL_QPS / 0.7 : 0} height="45" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 450ms" />
-        <text x={phone ? 264 : 660} y="227" text-anchor="end" class="result" opacity={show(1)} style="transition: opacity 300ms">{VOC_GRAPH_CONTROL_QPS.toFixed(3)}</text>
-        <text x={phone ? 32 : 48} y="287" class="small strong">graph replay</text>
-        <rect x={phone ? 32 : 180} y="304" width={show(2) ? (phone ? 155 : 390) * VOC_GRAPH_REPLAY_QPS / 0.7 : 0} height="45" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" style="transition: width 450ms" />
-        <text x={phone ? 264 : 660} y="333" text-anchor="end" class="result" opacity={show(2)} style="transition: opacity 300ms">{VOC_GRAPH_REPLAY_QPS.toFixed(3)}</text>
-        <g opacity={show(3)} style="transition: opacity 300ms">
-          <text x={W / 2} y="392" text-anchor="middle" class="result">0 → 0.7 {t(phone ? 'requests/s · one axis' : 'requests/s · identical axis for both bars', phone ? 'requests/s · 同轴' : 'requests/s · 两根横条同一坐标轴')}</text>
-          <text x={W / 2} y={phone ? 470 : 459} text-anchor="middle" class="result">({VOC_GRAPH_REPLAY_QPS.toFixed(3)} ÷ {VOC_GRAPH_CONTROL_QPS.toFixed(3)} − 1) × 100 = {fmt(VOC_GRAPH_MEAN_QPS_GAIN_PERCENT)}%</text>
-          <text x={W / 2} y={phone ? 505 : 495} text-anchor="middle" class="small strong">{t('Mean QPS derived from the two displayed means.', '由展示的两个平均 QPS 推导。')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 24 : 30} class="title">{t(phone ? 'Measure replay · 3/3·2/2' : 'Measure graph replay · 3 of 3 · 2/2', phone ? '测量 replay · 3/3·2/2' : '测量 graph replay · 3 / 3 · 2/2')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 44 : 49} class="label">c{VOC_GRAPH_CONCURRENCY} = {VOC_GRAPH_CONCURRENCY} {t('requests running concurrently', '个请求同时运行')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 64 : 73} class="label">{t(phone ? 'blue eager · orange graph · one scale' : 'blue = eager control · orange = graph replay · one shared scale', phone ? '蓝 eager · 橙 graph · 同比例' : '蓝 = eager 对照 · 橙 = graph replay · 同一比例')}</text>
+        <g data-audio-work-check>
+          {#if phone}
+            <rect x="18" y="74" width="264" height="98" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text data-talker-definition x="32" y="88" class="small strong">{t('Talker = upstream model → audio codes', 'Talker = 上游模型 → audio codes')}</text>
+            <text x="32" y="103" class="small">{t('vocoder turns codes into sound', 'vocoder 把 codes 转成声音')}</text>
+            <text data-talker-cap x="32" y="118" class="small">{t(`Talker cap = ${VOC_TALKER_TOKEN_CAP} tokens per request`, `Talker 每请求上限 ${VOC_TALKER_TOKEN_CAP} token`)}</text>
+            <text x="32" y="133" class="small">{t('pair = one eager test + one graph test', '每对 = 一次 eager 测试 + 一次 graph 测试')}</text>
+            <text data-audio-work-delta x="32" y="148" class="small">{t(`total audio differs ≤${VOC_MATCHED_AUDIO_WORK_MAX_DELTA_PERCENT.toFixed(3)}% in each pair`, `每对的音频总量差 ≤${VOC_MATCHED_AUDIO_WORK_MAX_DELTA_PERCENT.toFixed(3)}%`)}</text>
+            <text data-audio-work-conclusion x="32" y="163" class="small strong">{t('neither side wins by making less sound', '不是一边少做声音才更快')}</text>
+          {:else}
+            <rect x="30" y="88" width="660" height="122" rx="12" fill="var(--bg)" stroke="var(--line)" />
+            <text data-talker-definition x="48" y="108" class="small strong">{t('Talker = upstream model → audio codes → vocoder → sound', 'Talker = 上游模型 → audio codes → vocoder → 声音')}</text>
+            <text data-talker-cap x="48" y="130" class="small">{t(`Talker cap = ${VOC_TALKER_TOKEN_CAP} tokens per request`, `Talker 每请求上限 ${VOC_TALKER_TOKEN_CAP} token`)}</text>
+            <text x="48" y="152" class="small">{t('pair = one eager test + one graph test', '每对 = 一次 eager 测试 + 一次 graph 测试')}</text>
+            <text data-audio-work-delta x="48" y="174" class="small">{t(`total audio differs ≤${VOC_MATCHED_AUDIO_WORK_MAX_DELTA_PERCENT.toFixed(3)}% within each pair`, `每对的音频总量差 ≤${VOC_MATCHED_AUDIO_WORK_MAX_DELTA_PERCENT.toFixed(3)}%`)}</text>
+            <text data-audio-work-conclusion x="48" y="196" class="small strong">{t('so neither side wins by making less sound', '所以不是一边少做声音才更快')}</text>
+          {/if}
         </g>
-        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'PR #1101 · H200 BF16 · 128 requests per arm' : 'Historical PR #1101 · H200 BF16 · 128 measured requests per arm · two paired rounds.', phone ? 'PR #1101 · H200 BF16 · 每方案 128 请求' : '历史 PR #1101 · H200 BF16 · 每方案 128 个测量请求 · 两轮成对对照。')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Talker cap 800 tokens · not a universal gain' : 'Talker capped at 800 tokens; matched audio work stayed within 0.076%. Not a universal speedup.', phone ? 'Talker 上限 800 token · 不是通用收益' : 'Talker 上限 800 token；匹配音频工作量相差不超过 0.076%。不是通用加速比。')}</text>
+        <rect x={phone ? 18 : 30} y={phone ? 180 : 224} width={phone ? 264 : 660} height={phone ? 88 : 210} rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 32 : 48} y={phone ? 196 : 248} class="small strong">{t(phone ? 'MEAN QPS · 0 → 0.7 requests/s' : 'MEAN THROUGHPUT · REQUESTS PER SECOND', phone ? '平均 QPS · 0 → 0.7 requests/s' : '平均吞吐 · 每秒请求数')}</text>
+        <text x={phone ? 32 : 48} y={phone ? 218 : 280} class="small strong">{t(phone ? 'eager' : 'eager control', 'eager')}</text>
+        <rect data-eager-bar x={phone ? 120 : 180} y={phone ? 206 : 294} width={show(1) ? (phone ? 120 : 390) * VOC_GRAPH_CONTROL_QPS / 0.7 : 0} height={phone ? 14 : 32} rx="7" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 450ms" />
+        <text x={phone ? 282 : 660} y={phone ? 222 : 316} text-anchor="end" class="result" opacity={show(1)} style="transition: opacity 300ms">{VOC_GRAPH_CONTROL_QPS.toFixed(3)}</text>
+        <text x={phone ? 32 : 48} y={phone ? 248 : 356} class="small strong">{t(phone ? 'graph' : 'graph replay', 'graph')}</text>
+        <rect data-graph-bar x={phone ? 120 : 180} y={phone ? 236 : 370} width={show(2) ? (phone ? 120 : 390) * VOC_GRAPH_REPLAY_QPS / 0.7 : 0} height={phone ? 14 : 32} rx="7" fill="var(--gen-soft)" stroke="var(--gen)" style="transition: width 450ms" />
+        <text x={phone ? 282 : 660} y={phone ? 252 : 392} text-anchor="end" class="result" opacity={show(2)} style="transition: opacity 300ms">{VOC_GRAPH_REPLAY_QPS.toFixed(3)}</text>
+        <g opacity={show(3)} style="transition: opacity 300ms">
+          {#if !phone}
+            <text x={W / 2} y="419" text-anchor="middle" class="result">0 → 0.7 {t('requests/s · identical axis for both bars', 'requests/s · 两根横条同一坐标轴')}</text>
+            <text x={W / 2} y="529" text-anchor="middle" class="small strong">{t('Mean QPS derived from the two displayed means.', '由展示的两个平均 QPS 推导。')}</text>
+          {/if}
+          <text data-mean-formula x={W / 2} y={phone ? 288 : 493} text-anchor="middle" class="result">({VOC_GRAPH_REPLAY_QPS.toFixed(3)} ÷ {VOC_GRAPH_CONTROL_QPS.toFixed(3)} − 1) × 100 = {fmt(VOC_GRAPH_MEAN_QPS_GAIN_PERCENT)}%</text>
+        </g>
+        {#if phone}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('H200 BF16 · 128/side · historical c16 · not universal', 'H200 BF16 · 每方 128 · 历史 c16 · 不是通用收益')}</text>
+        {:else}
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">Historical PR #1101 · H200 BF16 · 128 measured requests per side · two paired rounds.</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Historical c16 result, not a current-source or universal speedup.', '历史 c16 结果，不是当前源码实测或通用加速比。')}</text>
+        {/if}
       {:else if step === 6}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Different vocoder paths' : 'Same goals, different implementations', phone ? '不同 vocoder 路径' : '目标相近，实现不同')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'The Qwen steps do not describe every vocoder' : 'The Qwen examples do not describe every model’s vocoder path', phone ? 'Qwen 步骤不适用于所有 vocoder' : 'Qwen 示例并不描述每个模型的 vocoder 路径')}</text>

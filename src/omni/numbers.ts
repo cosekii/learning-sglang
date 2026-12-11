@@ -1032,6 +1032,8 @@ export const VOC_GRAPH_CONCURRENCY = 16;
 export const VOC_GRAPH_CONTROL_QPS = 0.575;
 export const VOC_GRAPH_REPLAY_QPS = 0.635;
 export const VOC_GRAPH_MEAN_QPS_GAIN_PERCENT = (VOC_GRAPH_REPLAY_QPS / VOC_GRAPH_CONTROL_QPS - 1) * 100;
+export const VOC_TALKER_TOKEN_CAP = 800;
+export const VOC_MATCHED_AUDIO_WORK_MAX_DELTA_PERCENT = 0.076;
 
 // Fish S2 Pro drops the semantic row and sends ten codebook rows per frame to its vocoder.
 export const VOC_FISH_CODEBOOK_ROWS = 10;
