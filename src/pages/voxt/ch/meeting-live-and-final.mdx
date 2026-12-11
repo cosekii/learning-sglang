@@ -25,7 +25,7 @@ Step 5 reads the replace. `ReplaceSegments` deletes that track's stored lines an
 
 Step 6 reads the failure path. A track whose re-read fails is skipped and keeps its live segments; the first error marks the meeting interrupted and, with keep-audio off, keeps the recording seven days for a reprocess (`finalize.go:60-67`, `92-104`, `467-478`; `ErrFinalizeRetry` at `finalize.go:24-25`). `Reprocess` reruns the pass, and a done meeting that kept no recording returns `ErrNoRecording` — its transcript stays as it is (`Voxt/internal/meeting/manager_finalize.go:11-26`).
 
-Step 7 reads the echo check. Speech from the speakers reaches the microphone (#3982): a mic line is an echo when at least half its words sit in 3-word runs shared with the system lines that overlap it by ±2 s, and it is dropped whole, never rewritten (`Voxt/internal/meeting/echo.go:15-49`, `84-92`, `96-102`). The check runs twice: live, a mic echo is never committed (`track_transcribe.go:235-241`), and after the final pass, on both final texts (`finalize.go:77-81`).
+Step 7 reads the echo check. Speech from the speakers reaches the microphone (#3982): a mic line is an echo when at least half its words sit in 3-word runs shared with the system lines that overlap the mic line widened by ±2 s, and it is dropped whole, never rewritten (`Voxt/internal/meeting/echo.go:15-49`, `84-92`, `96-102`). The check runs twice: live, a mic echo is never committed (`track_transcribe.go:235-241`), and after the final pass, on both final texts (`finalize.go:77-81`).
 
 Constructed parts: the timestamps and wordings of the example lines (`hi`, `everyone`, `we should ship Friday`, …) are invented. No real meeting, recognition model or diarizer was run. How the system track's final lines get Speaker 1 / Speaker 2 is Chapter 14.
 
@@ -48,7 +48,7 @@ Source revision: `sglang-omni origin/main@a6e2fc6d98ab6abbed1c0ea40d0a7d6d038f3d
 
 第 6 步读失败路径。重读失败的音轨被跳过，留下它的直播内容；第一个错误把会议标记为中断，保留音频关闭时录音留 7 天等重跑（`finalize.go:60-67`、`92-104`、`467-478`；`ErrFinalizeRetry` 在 `finalize.go:24-25`）。`Reprocess` 会重跑这一遍；没留下录音的已完成会议返回 `ErrNoRecording`——终稿保持原样（`Voxt/internal/meeting/manager_finalize.go:11-26`）。
 
-第 7 步读回声检查。喇叭的声音也会进麦克风（#3982）：麦克风行至少一半的词落在共享的三词串里，就是回声；三词串来自与这一行前后各放宽 2 秒后有时间重叠的系统行。整行删掉，不改写（`Voxt/internal/meeting/echo.go:15-49`、`84-92`、`96-102`）。检查跑两遍：直播时回声不上屏（`track_transcribe.go:235-241`），会后那一遍再用两份终稿查一遍（`finalize.go:77-81`）。
+第 7 步读回声检查。喇叭的声音也会进麦克风（#3982）：麦克风行至少一半的词落在共享的三词串里，就是回声；三词串来自与麦克风行前后各放宽 2 秒后有时间重叠的系统行。整行删掉，不改写（`Voxt/internal/meeting/echo.go:15-49`、`84-92`、`96-102`）。检查跑两遍：直播时回声不上屏（`track_transcribe.go:235-241`），会后那一遍再用两份终稿查一遍（`finalize.go:77-81`）。
 
 构造的部分：示例行的时间戳和措辞（`hi`、`everyone`、`we should ship Friday`……）是编的。没有真的开会、跑识别模型或分人模型。系统音轨的终稿行怎样得到 Speaker 1／Speaker 2 是第 14 章。
 

@@ -23,15 +23,18 @@ const B = (s) => (NEGATIVE ? s.replace(/at least|≥|half|union|overlap/gi, 'bog
 const want = (name, s, re) => { if (!re.test(s)) failures.push(`missing ${re} in ${name}`); };
 want('en deep', enDeep, /at least half its words/);
 want('en deep', enDeep, /union/);
-want('en deep', enDeep, /system lines overlapping/);
+want('en deep', enDeep, /overlap the mic line widened by ±2 s/);
 want('en deep', enDeep, /echo\.go:84-92/);
 want('zh deep', zhDeep, /至少一半/);
 want('zh deep', zhDeep, /并集/);
-want('zh deep', zhDeep, /系统行与本行前后各 2 秒有重叠/);
+want('zh deep', zhDeep, /与麦克风行前后各放宽 2 秒后有时间重叠的系统行/);
 want('zh deep', zhDeep, /echo\.go:84-92/);
 want('en mdx', enMdx, /at least half its words/);
-want('en mdx', enMdx, /overlap it by ±2 s/);
+want('en mdx', enMdx, /overlap the mic line widened by ±2 s/);
 want('zh mdx', enMdx, /至少一半的词落在共享的三词串里/);
+// The denominator is the mic line, not the system line. A 12-word system line
+// and a 4-word mic line sharing all 4 mic words is 4/4 >= 0.5 (echo), not 4/12.
+if (/of a system line is an echo|repeats half or more of a system line/.test(enDeep + zhDeep + enMdx)) failures.push('caption/MDX still measures the system line');
 if (!NEGATIVE) {
   for (const [name, s, bad, label] of [
     ['en deep', enDeep, /over half the line/, 'over half'],
@@ -122,19 +125,24 @@ try {
       }
       const zh = view.lang === 'zh';
       const T = {
-        cap: B(zh ? '至少一半重复系统音轨' : 'repeats half or more'),
+        cap: B(zh ? '至少一半的词落在共享的三词串里' : 'of its words in shared three-word runs'),
         run1: 'we should ship',
         run2: 'should ship Friday',
         formula: B(zh ? '4 个词都落在共享串里' : '4 of 4 words in shared runs'),
         echo: zh ? '回声 · 整行删掉' : 'ECHO · dropped whole',
         half: B(zh ? '至少一半' : 'at least half'),
-        overlap: B(zh ? '系统行与本行前后各 2 秒有重叠' : 'system lines overlapping ±2 s'),
+        overlap: B(zh ? '系统行与本行前后各 2 秒有重叠' : 'system lines overlapping the mic line ±2 s'),
+        window: B(zh ? (view.mobile ? '本行前后各 2 秒 → 重叠系统行都算' : '本行前后各放宽 2 秒 → 重叠的系统行都算') : (view.mobile ? 'mic span ±2 s → overlapping system lines' : 'mic span widened ±2 s → overlapping system lines count')),
         close: zh ? '哪句是 Speaker 1' : 'which system lines are Speaker 1',
       };
       if (NEGATIVE) for (const k of Object.keys(T)) T[k] = `bogus-${k}`;
       if (!p[0]) failures.push(`${name}: no phase 0`);
       else {
         if (!has(p[0], T.cap) && !(p[0].captionText || '').includes(T.cap)) failures.push(`${name} p0: caption rule missing`);
+        if (!has(p[0], T.window)) failures.push(`${name} p0: ±2 s window not attached to the mic track`);
+        if (!NEGATIVE && !/widened by plus or minus 2 seconds|前后各放宽 2 秒/.test(p[0].aria || '')) failures.push(`${name} p0: aria does not put the window on the mic line`);
+        if (!NEGATIVE && has(p[0], zh ? '窗口：前后 2 秒' : 'window: ±2 s')) failures.push(`${name} p0: ±2 s window still on the system track`);
+        if (!NEGATIVE && /of a system line/.test(p[0].captionText || '')) failures.push(`${name} p0: caption measures the system line`);
         if (has(p[0], T.formula)) failures.push(`${name} p0: verdict formula already visible`);
         if (has(p[0], T.echo)) failures.push(`${name} p0: echo verdict already visible`);
         if (!has(p[0], 'we should ship Friday')) failures.push(`${name} p0: mic duplicate missing`);
@@ -213,7 +221,7 @@ try {
       head: B(zh ? '麦克风也听到了喇叭' : 'The mic heard the speakers too'),
       half: B(zh ? '至少一半' : 'at least half'),
       union: B(zh ? '并集' : 'union'),
-      overlap: B(zh ? '系统行与本行前后各 2 秒有重叠' : 'system lines overlapping'),
+      overlap: B(zh ? '与麦克风行前后各放宽 2 秒后区间有重叠的系统行' : 'overlaps the mic line widened by 2 s'),
       src: 'echo.go:84-92',
     };
     if (!probe.open) failures.push(`deep ${view.name}: drawer did not open`);

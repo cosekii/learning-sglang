@@ -13344,3 +13344,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：`[d] Fix Voxt Step 7's echo rule: at least half, union of runs, overlapping system lines (Voxt-140)`＝`e511fd01`，已推 `origin/tutorials`。
 - **下一步（本线）**：按 owner rule 不等复审，下一单元 **Voxt-141**（Step 5 流龄 10 min／partial 陈旧 30 s 与 reopen 重试）；Voxt-140 保持开放。
 - **现场**：本树 `node_modules` 原本是指向协调人 checkout 的 symlink，沙箱对该路径写入报 EPERM，`npm run build` 无法写 vite 缓存；已改为在本树内 `npm install`（`node_modules` 被 gitignore，未提交），未改协调人树。自己起的 astro dev 已 `astro dev stop`，未杀其他会话在 `hmz-fence-ej7mn7we` 下的 headless Chrome。
+
+## lane d · 2026-12-11 06:08 · Voxt-140 复审修正：分母改成麦克风行、±2 秒窗口挂到麦克风行
+
+- **来源**：协调复审对 `e511fd01`／`514ba663` 提两点：① caption 仍以系统行为分母（「repeats half or more of a system line」），而 `isEcho` 量的是麦克风行被共享三词串覆盖的词数；反例：12 词系统行 + 4 词麦克风行共享全部 4 个麦克风词，源码判回声 4/4，caption 却算 4/12。② `SYSTEM TRACK ... window: ±2 s` 把窗口挂在系统行上，实际是先把麦克风行的 `[start,end]` 前后各放宽 2 秒，再收集有重叠的系统行。
+- **修复①（分母）**：caption 改为 `A mic line with ≥50% of its words in shared three-word runs is an echo. Drop it whole.`／「麦克风行至少一半的词落在共享的三词串里，就是回声。整行删掉。」；deep 的公式与代入表本来就用 `#words(m)`，未变。`transcript` 重新生成。
+- **修复②（窗口）**：舞台移除系统行标题旁的 `window: ±2 s`，把 `mic span widened ±2 s → overlapping system lines count`／「本行前后各放宽 2 秒 → 重叠的系统行都算」放到 **MIC TRACK** 标题右侧（手机为标题下一行，并把麦克风两行下移 16 px、正文框加高 10 px）；第 7 步 ARIA、双语 deep 的 `SYSTEM TRACK`／`MIC TRACK` 条目、deep「一句话」与公式下一句、MDX 中英文同步改成「与麦克风行前后各放宽 2 秒后区间有重叠的系统行」。`transcript` 同步。
+- **审计加严（`.bot/out/voxt140-audit.mjs`）**：caption 断言改为只接受麦克风行分母；新增反例守卫：caption 出现 `of a system line` 判失败；p0 断言 `mic span widened ±2 s`／「本行前后各放宽 2 秒」出现在 MIC TRACK，且旧的 `window: ±2 s`／「窗口：前后 2 秒」不再出现；ARIA 必须写「widened by plus or minus 2 seconds」／「前后各放宽 2 秒」；p3 改为「system lines overlapping the mic line ±2 s」／「系统行与本行前后各 2 秒有重叠」；deep 抽屉断言改为「overlaps the mic line widened by 2 s」／「与麦克风行前后各放宽 2 秒后区间有重叠的系统行」。
+- **硬门（dev 4400）**：`npm run build` **122 页**；`BOOK=voxt ONLY=13` transcript **7 steps**；EN 全章与 `STEP=7 LANG=zh` mobile 三宽 `no layout breaks`；deep-check **7 steps ok**；zh-check `all clear`；Step 7 readability **0 mechanical**；`git diff --check` 通过。审计正跑 `all clear`（en/zh desktop + zh 360/390/430 × direct/previous × 5 相，deep 抽屉 4 组），负控 `NEGATIVE=1` **exit 1**（86 条失败）。本机仍无图像输入端，R6／#4／#5 unrun。
+- **finding 计数**：仍修 **1（Voxt-140）**；关闭／新增 **0／0**。不宣布整章完成。
+- **提交**：`[d] Correct Voxt Step 7's mic denominator and window placement (Voxt-140)`，含组件、双语 deep、MDX、transcript、加严后的审计与本节；推 `origin/tutorials`。
+- **下一步（本线）**：仍按 owner rule 不等复审，下一单元 **Voxt-141**。

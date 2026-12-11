@@ -191,12 +191,12 @@ One more cleanup belongs to both passes: the microphone also heard the speakers.
 
 ## Step 7 · The mic heard the speakers too
 
-> **In one line:** A mic line is an echo when at least half its words sit in 3-word runs shared with the system lines that overlap it by ±2 s. The whole line is dropped, never rewritten — checked live, and again after the final pass.
+> **In one line:** A mic line is an echo when at least half its words sit in 3-word runs shared with the system lines that overlap the mic line widened by ±2 s. The whole line is dropped, never rewritten — checked live, and again after the final pass.
 
 ### On the stage
 
-- **SYSTEM TRACK** (amber): `00:20–00:25 · we should ship Friday`, with the ±2 s window: any system line that overlaps the mic line widened by 2 s at each end counts.
-- **MIC TRACK** (blue): `00:14 · sounds good` and `00:21 · we should ship Friday` — the speakers' words, picked up by your microphone.
+- **SYSTEM TRACK** (amber): `00:20–00:25 · we should ship Friday`.
+- **MIC TRACK** (blue): `00:14 · sounds good` and `00:21 · we should ship Friday` — the speakers' words, picked up by your microphone. The mic line's span is widened by 2 s at each end, and every system line that overlaps that widened span counts.
 - The shared 3-word runs are marked: "we should ship" and "should ship Friday"; 4 of the mic line's 4 words fall inside a run, so the count reads $4 \ge 0.5 \times 4$ → **ECHO · dropped whole**, the mic copy struck through.
 - Lines: the check is 3 words in a row, at least half the line, from system lines overlapping ±2 s; `sounds good` shares no run, so it stays, and a dropped line is never rewritten; the check runs live (an echo never lands) and again after the final pass.
 - The closing line: the words are final — but which system lines are Speaker 1, which Speaker 2?

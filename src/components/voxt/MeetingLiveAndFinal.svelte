@@ -43,8 +43,8 @@
     caption: "In this second constructed case, system's re-read fails mid-track. Its live lines stay and the recording waits seven days.",
     captionZh: '这是第二个构造例：系统音轨重读到一半失败。它的直播行留下，录音留 7 天。',
   }, {
-    caption: 'A mic line that repeats half or more of a system line is an echo. Drop it whole.',
-    captionZh: '麦克风行至少一半重复系统音轨，就是回声：整行删掉。',
+    caption: 'A mic line with ≥50% of its words in shared three-word runs is an echo. Drop it whole.',
+    captionZh: '麦克风行至少一半的词落在共享的三词串里，就是回声。整行删掉。',
   }];
   const ariaLabels = [{
     en: 'The picture builds in order: the question strip live words, final transcript appears over one meeting bar holding mic.wav and system.wav. Then the live pass panel appears above: words go on screen, but live recognition commits without later sound, so its 00:21 line stops at the next release and a saved line is not rewritten. Then the final pass panel below: it runs after the end, hears the whole sentence the next release is Friday from the saved file, keeps only the speech, and writes the transcript that stays. Last, two lines name the parts and steps of the chapter.',
@@ -65,8 +65,8 @@
     en: 'This is a second constructed case, separate from Step 3\'s mic failure: the mic track has already succeeded and its store holds final lines. The system track\'s re-read starts, chunk 1 succeeds, chunk 2 fails in red, chunk 3 never runs. The system track\'s live lines stay in the store, the meeting pill turns to interrupted, and two lines appear: the recording is kept seven days for a retry, and a meeting that kept no recording cannot be reprocessed.',
     zh: '这是第二个构造例，和 Step 3 的麦克风失败是两回事：麦克风音轨已经认完，存档里是它的终稿行。系统音轨开始重读，第 1 块成功，第 2 块变红失败，第 3 块不再运行。系统音轨的直播行留在存档里，会议标记变成中断，并出现两行：录音留 7 天等重跑；没有留下录音的会议不能再跑，终稿保持原样。',
   }, {
-    en: 'The picture builds in order: the system track line we should ship Friday appears with its plus or minus 2 seconds window, then the mic track with two lines, sounds good and the same we should ship Friday. The shared three-word runs are marked, the verdict echo drops the mic copy whole while sounds good stays, and the closing question asks which system lines are Speaker 1 and which are Speaker 2.',
-    zh: '画面按顺序形成：先出现系统音轨的一行 we should ship Friday 和它的前后 2 秒窗口，再出现麦克风音轨的两行：sounds good 和同样的 we should ship Friday。标出共享的三词串，判定回声把麦克风的复制整行删掉，sounds good 留下，最后提出问题：系统音轨里哪句是 Speaker 1、哪句是 Speaker 2。',
+    en: 'The picture builds in order: the system track line we should ship Friday appears, then the mic track with two lines, sounds good and the same we should ship Friday. The mic line\'s span is widened by plus or minus 2 seconds, and every system line that overlaps that widened span counts; the shared three-word runs are marked, the verdict echo drops the mic copy whole while sounds good stays, and the closing question asks which system lines are Speaker 1 and which are Speaker 2.',
+    zh: '画面按顺序形成：先出现系统音轨的一行 we should ship Friday，再出现麦克风音轨的两行：sounds good 和同样的 we should ship Friday。麦克风行的时间前后各放宽 2 秒，凡是与这个放宽区间重叠的系统行都算；标出共享的三词串，判定回声把麦克风的复制整行删掉，sounds good 留下，最后提出问题：系统音轨里哪句是 Speaker 1、哪句是 Speaker 2。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -607,9 +607,9 @@
           <rect x="20" y="80" width="680" height="70" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
           <text x="40" y="106" class="label amber">{t('SYSTEM TRACK', '系统音轨')}</text>
           <text x="40" y="132" class="mono">00:20–00:25 · we should ship Friday</text>
-          <text x="680" y="106" text-anchor="end" class="detail">{t(`window: ±${VOXT_ECHO_SLACK_S} s`, `窗口：前后 ${VOXT_ECHO_SLACK_S} 秒`)}</text>
           <rect x="20" y="170" width="680" height="120" rx="10" fill="var(--bg)" stroke="var(--accent)" />
           <text x="40" y="196" class="label blue">{t('MIC TRACK', '麦克风音轨')}</text>
+          <text x="680" y="196" text-anchor="end" class="detail">{t(`mic span widened ±${VOXT_ECHO_SLACK_S} s → overlapping system lines count`, `本行前后各放宽 ${VOXT_ECHO_SLACK_S} 秒 → 重叠的系统行都算`)}</text>
           <text x="40" y="226" class="mono">00:14 · sounds good</text>
           <text x="40" y="258" class="mono" opacity={phase >= 2 ? 0.45 : 1}>00:21 · we should ship Friday</text>
           {#if phase >= 2}
@@ -627,7 +627,7 @@
           {/if}
           {#if phase >= 3}
             <text x="28" y="380" class="pt">·</text>
-            <text x="38" y="380" class="detail">{t(`the check: ${VOXT_ECHO_RUN_WORDS} words in a row, at least half the line, from system lines overlapping ±${VOXT_ECHO_SLACK_S} s`, `检查：连续 ${VOXT_ECHO_RUN_WORDS} 个词、至少一半、系统行与本行前后各 ${VOXT_ECHO_SLACK_S} 秒有重叠`)}</text>
+            <text x="38" y="380" class="detail">{t(`the check: ${VOXT_ECHO_RUN_WORDS} words in a row, at least half the line, from system lines overlapping the mic line ±${VOXT_ECHO_SLACK_S} s`, `检查：连续 ${VOXT_ECHO_RUN_WORDS} 个词、至少一半、系统行与本行前后各 ${VOXT_ECHO_SLACK_S} 秒有重叠`)}</text>
             <text x="28" y="404" class="pt">·</text>
             <text x="38" y="404" class="detail">{t('sounds good shares no run → it stays; a dropped line is never rewritten', 'sounds good 没有共享词串 → 留下；删行不改写')}</text>
             <text x="28" y="428" class="pt">·</text>
@@ -642,13 +642,14 @@
           <text x="30" y="88" class="label amber">{t('SYSTEM TRACK', '系统音轨')}</text>
           <text x="30" y="114" class="mono">00:20–00:25</text>
           <text x="30" y="138" class="mono">we should ship Friday</text>
-          <rect x="15" y="176" width="270" height="130" rx="10" fill="var(--bg)" stroke="var(--accent)" />
+          <rect x="15" y="176" width="270" height="140" rx="10" fill="var(--bg)" stroke="var(--accent)" />
           <text x="30" y="200" class="label blue">{t('MIC TRACK', '麦克风音轨')}</text>
-          <text x="30" y="228" class="mono">00:14 · sounds good</text>
-          <text x="30" y="256" class="mono" opacity={phase >= 2 ? 0.45 : 1}>00:21 · we should ship Friday</text>
+          <text x="30" y="218" class="detail">{t(`mic span ±${VOXT_ECHO_SLACK_S} s → overlapping system lines`, `本行前后各 ${VOXT_ECHO_SLACK_S} 秒 → 重叠系统行都算`)}</text>
+          <text x="30" y="244" class="mono">00:14 · sounds good</text>
+          <text x="30" y="272" class="mono" opacity={phase >= 2 ? 0.45 : 1}>00:21 · we should ship Friday</text>
           {#if phase >= 2}
-            <line x1="30" y1="252" x2="250" y2="252" stroke="var(--eos)" stroke-width="2" />
-            <text x="30" y="288" class="label" fill="var(--eos)">{t('ECHO · dropped whole', '回声 · 整行删掉')}</text>
+            <line x1="30" y1="268" x2="250" y2="268" stroke="var(--eos)" stroke-width="2" />
+            <text x="30" y="300" class="label" fill="var(--eos)">{t('ECHO · dropped whole', '回声 · 整行删掉')}</text>
           {/if}
           {#if phase >= 1}
             <text x={W / 2} y="336" text-anchor="middle" class="mono">we should ship · should ship Friday</text>
@@ -660,7 +661,7 @@
           {#if phase >= 3}
             <text x="20" y="440" class="pt">·</text>
             <text x="30" y="440" class="detail">{t(`the check: ${VOXT_ECHO_RUN_WORDS} words in a row, at least half,`, `检查：连续 ${VOXT_ECHO_RUN_WORDS} 个词、至少一半、`)}</text>
-            <text x="30" y="460" class="detail">{t(`system lines overlapping ±${VOXT_ECHO_SLACK_S} s`, `系统行与本行前后各 ${VOXT_ECHO_SLACK_S} 秒有重叠`)}</text>
+            <text x="30" y="460" class="detail">{t(`system lines overlapping the mic line ±${VOXT_ECHO_SLACK_S} s`, `系统行与本行前后各 ${VOXT_ECHO_SLACK_S} 秒有重叠`)}</text>
             <text x="20" y="486" class="pt">·</text>
             <text x="30" y="486" class="detail">{t('sounds good shares no run → it stays', 'sounds good 没有共享 → 留下')}</text>
             <text x="20" y="512" class="pt">·</text>
