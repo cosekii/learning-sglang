@@ -13579,3 +13579,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：`[d] Name MTD's split on both viewports and record the cold-read scores honestly (Voxt-143 review)`，含组件、transcript、冷读、两态矩阵、探针、截图与本节；推 `origin/tutorials`。
 - **代表图与地址**：`.bot/out/voxt143-shots/s3-en.png`、`s3-zh390.png`；本地 `http://localhost:4321/learning-sglang/voxt/ch/meeting-speaker-labels/?step=3`（本轮自起 4345，收尾已停）。
 - **下一步（本线）**：同前，取 Voxt 里最老且无已推或未提交修复的开放 P0／P1，避开暂缓的 Voxt-116～125 与已推的 135～143。
+
+## lane d · 2026-12-11 12:54 · Voxt Ch.15 第 3 步把「145 字」的算式画上台
+
+- **选单元**：起始 HEAD＝`aea40ae2`，工作树干净；direction 的 Voxt-135→143 全部已推。按上一节「取本书最老无已推修复的开放 P0／P1」，逐项复核：Voxt-04／13／15／31／33～40／57～77／79～82／84／85／87／88 在 HEAD 都能对到 `origin/tutorials` 祖先上的已推修复，Voxt-96～111 与 126～143 也已推待审，Voxt-116～125 暂缓；无合格 finding。按 owner「下一单元」与 SOUL「把读者看不懂的地方改懂」，取我刚写完的会议部分的下一章 **Ch.15 `meeting-summary-and-export`**，修一处「deep 有、舞台没有」的易读缺口。
+- **缺口（可核）**：Ch.15 Step 3 舞台只写 `145 ≤ 12,000 runes → 1 window`；`145` 来自五条 `Speaker：text` 记录行的字符（26 + 38 + 31 + 15 + 31 = 141）加四条行间换行（+4），但舞台既没给这个和，也没说多出的 4 是换行。读者按可见字符数只得 141，与 145 差 4，而 deep 的 `:114` 才写出 `26 + 38 + 31 + 15 + 31 + 4`。违反 AGENTS「数字要在本步找到来源／算式」。
+- **改动（最小）**：组件由 `recordLines` 推出 `recordLineRunes`、`recordNewlines`、`recordLineSum`，`recordRunes` 改由它们求和；桌面公式改为 `26 + 38 + 31 + 15 + 31 + 4 newlines = 145 ≤ 12,000 runes → 1 window`，手机拆两行（`145 ≤ 12,000 字 → 1 个窗` ＋ `= 26 + 38 + 31 + 15 + 31 + 4 个换行`）。Step 3 的 ARIA 英中补「五行加四个换行共 145」；双语 deep 第 3 步「图上是什么」由 `145 ≤ 12,000` 改为同一条带和的式子并说明可在台上核对。数字全部从 `recordLines` 推导，不手写结果。
+- **硬门（自起 dev 4329，`node_modules` 原为指向协调 checkout 的 symlink，本树 `rm` 后 `npm ci --cache .bot/out/npm-cache` 本地安装，收尾 `astro dev stop`；脚本误生成的顶层 `http:/` 已删）**：`npm run build` **122 页**；`BOOK=voxt ONLY=15` transcript **6 steps** 无 flag；`BOOK=voxt ONLY=15` mobile 三宽、`ONLY=15 STEP=3 LANG=zh` 三宽均 `no layout breaks`；`BOOK=voxt node scripts/deep-check.mjs 15` **6 steps ok**；`zh-check` **all clear**；`BOOK=voxt ONLY=15 STEP=3 readability` **0 mechanical**；`git diff --check` 通过；`transcript/README.md` 的全量再生成旧脏已还原，不入库。
+- **分数与洞**：机械门全过。本机无图像输入端，未目检 PNG；真实儿童冷读与 R6／#4／#5 仍 unrun，不报 12/12，交协调复审。`ready:true` 不变（只改已审章内容）。
+- **finding 计数**：无「无已推修复」的开放 P0／P1 可修，故不关闭 finding，新增／关闭 **0／0**。
+- **提交**：`[d] Show where Voxt Ch.15's 145 runes come from`，含组件、双语 deep、生成 transcript 与本节；推 `origin/tutorials`。
+- **下一步（本线）**：按 owner 不等复审，继续本书最老无已推修复的开放项，或下一章 Ch.16 `logs-tests-and-evaluation` 的同类「数字缺算式／deep 有台上无」缺口；避开暂缓的 Voxt-116～125 与已推待审的 135～143。
+- **代表图与地址**：`.bot/out/voxt15-shots/s3-en.png`、`s3-zh390.png`（本轮自起 4329，收尾已停）；本地 `http://localhost:4321/learning-sglang/voxt/ch/meeting-summary-and-export/?step=3`。

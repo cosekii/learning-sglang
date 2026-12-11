@@ -90,7 +90,7 @@ $$
 ### 舞台上
 
 - **总结重读存好的终稿**：终稿变成「说话人：文字」的记录行——`Me：can Priya join Thursday`、`Speaker 1：she reviews the budget first`，还有三行。
-- `145 ≤ 12,000 字 → 1 个窗`。
+- `26 + 38 + 31 + 15 + 31 + 4 个换行 = 145 ≤ 12,000 字 → 1 个窗`：这个和是五行记录的字符加上它们之间的四个换行，所以 145 在舞台上就能核对。
 - **答案 · 一个 JSON 对象**：`title · "Thursday plan"`、`content · "Priya joins Thursday; budget first, then the file…"`、`todo_list · ["Speaker 1 sends the file Friday"]`——存到会议行上：标题 + 总结。
 - **同一场会议的完整长度**（构造例，约三小时）：`100,000 字 → 9 个窗 → 9 段小总结 → 3 → 1`；每一轮把每段答案裁到 4,000 字，再分组往下。
 - 一行：总结用你的主要语言写。

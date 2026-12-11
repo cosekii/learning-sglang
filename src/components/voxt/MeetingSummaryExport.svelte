@@ -52,7 +52,10 @@
   // The batch counts text runes only; the summary's record adds labels and newlines.
   const textRunes = meet.reduce((n, l) => n + [...l.raw].length, 0);
   const recordLines = meet.map((l) => `${spName(l.sp)}：${l.fixed}`);
-  const recordRunes = recordLines.reduce((n, l) => n + [...l].length, 0) + recordLines.length - 1;
+  const recordLineRunes = recordLines.map((l) => [...l].length);
+  const recordNewlines = recordLines.length - 1;
+  const recordLineSum = recordLineRunes.join(' + ');
+  const recordRunes = recordLineRunes.reduce((n, c) => n + c, 0) + recordNewlines;
   const ariaLabels = [{
     en: 'The picture builds in order: a stored transcript of five lines, each with a speaker tag. Two boxes appear one at a time, correct and summarize, then two more marked you click, ask and export. A chain line says transcript to correct to summary runs by itself, a failed correction still leads to a summary, and two lines list the chapter\'s six steps.',
     zh: '画面按顺序形成：一份存好的五行终稿，每行带说话人标签。两个框逐个出现：纠正、总结；再出现两个写着你点的框：追问、导出。一行链说明终稿到纠正到总结自己跑，纠正失败也照常总结，最后两行列出本章六步。',
@@ -60,8 +63,8 @@
     en: 'The picture builds in order: the five stored lines pack into one batch, five lines and 106 runes against the limits 250 lines and 20,000 runes. The request goes out as a JSON list with the dictionary riding along, the answer fixes Preeya to Priya but leaves line 4 out, and the stored transcript changes only that one word. A last line says a failed batch keeps its lines and the rest land in one save.',
     zh: '画面按顺序形成：五行存稿打进一批，5 行、106 字对照上限 250 行、20,000 字。请求以 JSON 清单发出，词典跟着走；答案把 Preeya 改成 Priya，但漏了第 4 行；存回的终稿只改了那一个词。最后一行说失败的一批保留原文，其余批次一次存回。',
   }, {
-    en: `The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and ${recordRunes} runes fit one 12,000-rune window. The answer appears as a JSON object with a title, a body and one to-do, stored on the meeting row, and the summary is written in your main language. A second panel shows the same call at full length: 100,000 runes become 9 windows, each short answer cut to 4,000 runes, then 3, then 1.`,
-    zh: `画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——${recordRunes} 字装进一个 12,000 字的窗。答案以一个 JSON 对象出现：标题、正文和一条待办，存到会议行上，总结用你的主要语言写。第二个面板展示同一场会议的完整长度：100,000 字切成 9 个窗、每段小总结裁到 4,000 字，再合成 3 段、最后 1 段。`,
+    en: `The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and the five lines plus their four newlines are ${recordRunes} runes, which fit one 12,000-rune window (${recordLineSum} + ${recordNewlines} = ${recordRunes}). The answer appears as a JSON object with a title, a body and one to-do, stored on the meeting row, and the summary is written in your main language. A second panel shows the same call at full length: 100,000 runes become 9 windows, each short answer cut to 4,000 runes, then 3, then 1.`,
+    zh: `画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 ${recordRunes} 字，装进一个 12,000 字的窗（${recordLineSum} + ${recordNewlines} = ${recordRunes}）。答案以一个 JSON 对象出现：标题、正文和一条待办，存到会议行上，总结用你的主要语言写。第二个面板展示同一场会议的完整长度：100,000 字切成 9 个窗、每段小总结裁到 4,000 字，再合成 3 段、最后 1 段。`,
   }, {
     en: 'The picture builds one window at a time: a pre-windowed fixture of six windows, one line each. The question who will send the file splits into the words who, will, send, the and file. The score appears one window at a time: window 1 is 0, then window 2 is 2, window 3 is 4, window 4 is 1, window 5 is 4, window 6 is 3. Then the top windows fill one at a time: window 3 at 4, then window 5 ties at 4 but the earlier window 3 wins, then window 6 at 3 gives the top three windows 3, 5 and 6. Their lines join in order: 35, then plus 2 and 26 gives 63, then plus 2 and 25 gives 90, so 35 + 26 + 25 + 2 + 2 = 90, under the 6,000-rune cap; each +2 is the blank line between two windows, two newline runes, and a rune is one character, with a space or a punctuation mark counting too. The request carries the question, earlier Q&A, the summary and those windows, the transcript outranks the summary, and the answer Speaker 1 on Friday is read from window 3. A last line says a whole-meeting question takes the first and last window. The fixture is pre-windowed: cutting a raw transcript into windows is not shown.',
     zh: '画面一次长一个窗：预先切好的六个窗，每窗一行。问题 who will send the file 拆成 who、will、send、the、file 这几个词。得分一个窗一个窗出现：第 1 窗 0，接着第 2 窗 2、第 3 窗 4、第 4 窗 1、第 5 窗 4、第 6 窗 3。然后靠前的窗一个接一个亮起：第 3 窗是 4，接着第 5 窗也是 4 但靠前的第 3 窗胜出，第 6 窗是 3，前三名是第 3、5、6 窗。它们的行按顺序合并：35，加 2 和 26 得 63，再加 2 和 25 得 90，即 35 + 26 + 25 + 2 + 2 = 90，在 6,000 字上限内；每个 +2 是两个窗之间的空行，也就是两个换行 rune，而一个 rune 是一个字符，空格和标点也各算一个。请求带着问题、历史问答、总结和这些窗，终稿比总结更算数，答案 Speaker 1 周五发从第 3 窗读出。最后一行说问整场的问题取第一窗加最后一窗。这是预先切好的示范，不画把原始终稿切成窗的过程。',
@@ -370,7 +373,7 @@
           {/each}
           <text x="680" y="210" text-anchor="end" class="detail">{t('corrected text if correction landed, recognized if it failed', '纠正成功读改好的，失败读识别的')}</text>
           {#if phase >= 1}
-            <text x={W / 2} y="240" text-anchor="middle" class="formula">{recordRunes} ≤ {(VOXT_SUMMARY_WINDOW_MAX_RUNES / 1000).toFixed(0)},000 {t('runes → 1 window', '字 → 1 个窗')}</text>
+            <text x={W / 2} y="240" text-anchor="middle" class="formula">{recordLineSum} + {recordNewlines} {t('newlines', '个换行')} = {recordRunes} ≤ {(VOXT_SUMMARY_WINDOW_MAX_RUNES / 1000).toFixed(0)},000 {t('runes → 1 window', '字 → 1 个窗')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="20" y="254" width="680" height="110" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
@@ -405,7 +408,8 @@
           <text x="30" y="248" class="detail">{t('corrected if it landed,', '纠正成功读改好的，')}</text>
           <text x="30" y="266" class="detail">{t('recognized if it failed', '失败读识别的')}</text>
           {#if phase >= 1}
-            <text x={W / 2} y="306" text-anchor="middle" class="formula">{recordRunes} ≤ {(VOXT_SUMMARY_WINDOW_MAX_RUNES / 1000).toFixed(0)},000 {t('runes → 1 window', '字 → 1 个窗')}</text>
+            <text x={W / 2} y="300" text-anchor="middle" class="formula">{recordRunes} ≤ {(VOXT_SUMMARY_WINDOW_MAX_RUNES / 1000).toFixed(0)},000 {t('runes → 1 window', '字 → 1 个窗')}</text>
+            <text x={W / 2} y="322" text-anchor="middle" class="detail">{t(`= ${recordLineSum} + ${recordNewlines} newlines`, `= ${recordLineSum} + ${recordNewlines} 个换行`)}</text>
           {/if}
           {#if phase >= 2}
             <rect x="15" y="346" width="270" height="170" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
