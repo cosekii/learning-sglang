@@ -10,6 +10,7 @@
     VOXT_LIVE_LONG_PHRASE_S,
     VOXT_LIVE_SHORT_PAUSE_MS,
     VOXT_LIVE_SEGMENT_MAX_S,
+    VOXT_CHUNK_MAX_S,
     VOXT_LIVE_STREAM_MAX_MINUTES,
     VOXT_LIVE_STALE_PARTIAL_S,
     VOXT_ECHO_SLACK_S,
@@ -52,8 +53,8 @@
     en: 'The picture is a constructed case where the mic track\'s re-read fails first. In order: the meeting has ended; mic.wav and system.wav stand side by side, each showing its store: live lines. mic.wav reads its three chunks, chunk 2 fails in red, chunk 3 never runs, and its error is kept. The pass continues to system.wav: its chunks appear and it is collected as done, while both stores still show live lines. Then write-back swaps only system\'s store to final; mic keeps its live lines. Last, four lines say: mic failed first and its error is kept; the live lines are only a first draft the final pass replaces by re-reading the saved WAV; done means finished tracks and write-back swaps their lines after all reads; i is the track order (mic 0, system 1) and p is this track\'s read progress. Then the substitution: system starts at (1 + 0) ÷ 2 = 0.5 even though mic failed.',
     zh: '这是一张构造例：麦克风先重读失败。画面按顺序形成：会议已经结束，mic.wav 和 system.wav 并排，各自写着「存档：直播行」。mic.wav 读出三块，第 2 块变红失败，第 3 块不再跑，错误被记下。这一遍继续跑 system.wav：它的块出现、被收进 done，此时两边存档都还是直播行。随后写回只把系统存档换成终稿；麦克风保留直播行。最后四行说明：麦克风先失败、错误记下；直播行只是第一稿，会后那一遍再读存下来的 WAV 换掉它；done 是认完的音轨，写回是全部读完后换掉它们的行；i 是音轨顺序（麦克风 0、系统 1），p 是这条的读取进度。最后代入：系统从 (1 + 0) ÷ 2 = 0.5 开始，即使麦克风失败。',
   }, {
-    en: 'The picture builds in order: the store holds four live lines from the live pass. A replace arrow deletes this track\'s old lines, then inserts the three final lines from the re-read. The count four lines out, three lines in appears, with the note that a track with no words re-read replaces with an empty set too.',
-    zh: '画面按顺序形成：存档里是直播那一遍留下的四行。替换箭头先删掉这条音轨的旧行，再插入重读得到的三行终稿。出现 4 行出、3 行进的计数，以及一行说明：重读听不到字的音轨也照样换成空集合。',
+    en: 'The picture builds in order: the store holds four live lines from the live pass. A replace arrow deletes this track\'s old lines, then inserts the three final lines from the re-read. The count four lines out, three lines in appears, with notes: the re-read cuts the WAV into chunks, each a half-open sample range from a start sample up to but not including its end, at most 60 seconds per cut or a smaller remote-server cap; a track with no words re-read replaces with an empty set too.',
+    zh: '画面按顺序形成：存档里是直播那一遍留下的四行。替换箭头先删掉这条音轨的旧行，再插入重读得到的三行终稿。出现 4 行出、3 行进的计数，以及说明：重读会把录音切成块，每块是半开样本区间，从起点样本到终点样本、终点样本不算，每次切最多 60 秒，远端服务器上限更小时按更小的；重读听不到字的音轨也照样换成空集合。',
   }, {
     en: 'This is a second constructed case, separate from Step 3\'s mic failure: the mic track has already succeeded and its store holds final lines. The system track\'s re-read starts, chunk 1 succeeds, chunk 2 fails in red, chunk 3 never runs. The system track\'s live lines stay in the store, the meeting pill turns to interrupted, and two lines appear: the recording is kept seven days for a retry, and a meeting that kept no recording cannot be reprocessed.',
     zh: '这是第二个构造例，和 Step 3 的麦克风失败是两回事：麦克风音轨已经认完，存档里是它的终稿行。系统音轨开始重读，第 1 块成功，第 2 块变红失败，第 3 块不再运行。系统音轨的直播行留在存档里，会议标记变成中断，并出现两行：录音留 7 天等重跑；没有留下录音的会议不能再跑，终稿保持原样。',
@@ -76,7 +77,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [690, 350, 350, 640, 760, 800] : [510, 460, 450, 470, 500, 560])[step]);
+  const H = $derived((phone ? [690, 350, 350, 640, 760, 800] : [510, 460, 450, 500, 500, 560])[step]);
   const LP_PHONE = [646, 292, 196, 596, 676, 660];
 
   const PHASE_COUNTS = [4, 7, 7, 4, 5, 5];
@@ -111,7 +112,7 @@
     [{ x: 160, y: 70, w: 400, h: 42 }, { x: 20, y: 200, w: 680, h: 100 }, { x: 20, y: 320, w: 680, h: 100 }, { x: 20, y: 446, w: 680, h: 40 }],
     [{ x: 90, y: 76, w: 540, h: 40 }, { x: 60, y: 136, w: 600, h: 74 }, { x: 60, y: 136, w: 600, h: 74 }, { x: 60, y: 136, w: 600, h: 74 }, { x: 60, y: 232, w: 600, h: 36 }, { x: 60, y: 288, w: 600, h: 70 }, { x: 60, y: 366, w: 600, h: 52 }],
     [{ x: 230, y: 72, w: 260, h: 36 }, { x: 20, y: 130, w: 335, h: 150 }, { x: 20, y: 240, w: 335, h: 40 }, { x: 365, y: 130, w: 335, h: 150 }, { x: 365, y: 240, w: 335, h: 40 }, { x: 365, y: 290, w: 335, h: 34 }, { x: 20, y: 322, w: 680, h: 100 }],
-    [{ x: 20, y: 90, w: 335, h: 210 }, { x: 360, y: 170, w: 40, h: 50 }, { x: 365, y: 90, w: 335, h: 210 }, { x: 20, y: 350, w: 680, h: 70 }],
+    [{ x: 20, y: 90, w: 335, h: 210 }, { x: 360, y: 170, w: 40, h: 50 }, { x: 365, y: 90, w: 335, h: 210 }, { x: 20, y: 350, w: 680, h: 120 }],
     [{ x: 365, y: 90, w: 335, h: 130 }, { x: 20, y: 90, w: 335, h: 130 }, { x: 20, y: 90, w: 335, h: 130 }, { x: 20, y: 250, w: 680, h: 120 }, { x: 20, y: 400, w: 680, h: 70 }],
     [{ x: 20, y: 80, w: 680, h: 200 }, { x: 60, y: 300, w: 600, h: 40 }, { x: 20, y: 170, w: 680, h: 120 }, { x: 20, y: 360, w: 680, h: 100 }, { x: 20, y: 486, w: 680, h: 50 }],
   ])[s];
@@ -396,9 +397,12 @@
           {#if phase >= 3}
             <text x={W / 2} y="356" text-anchor="middle" class="cut">{VOXT_LIVE_LINE_COUNT} {t('lines out', '行出')} · {VOXT_FINAL_LINE_COUNT} {t('lines in', '行进')}</text>
             <text x="28" y="392" class="pt">·</text>
-            <text x="38" y="392" class="detail">{t('live split “hi” and “everyone” at your pause; the file read hears them together', '直播在你的停顿处切成两行；整读把它们听在一起')}</text>
+            <text x="38" y="392" class="detail" data-role="split">{t('live split “hi” and “everyone” at your pause; the file read hears them together', '直播在你的停顿处切成两行；整读把它们听在一起')}</text>
             <text x="28" y="414" class="pt">·</text>
-            <text x="38" y="414" class="detail">{t('a track with no words re-read replaces with an empty set too', '重读听不到字的音轨，也照样换成空集合')}</text>
+            <text x="38" y="414" class="detail" data-role="chunk">{t('chunks: samples [start, end), the end sample not counted;', '切块：样本区间 [start, end)，终点样本不算；')}</text>
+            <text x="38" y="436" class="detail" data-role="chunk-cap">{t(`each cut ≤ ${VOXT_CHUNK_MAX_S} s, or the remote server's smaller cap`, `每次切最多 ${VOXT_CHUNK_MAX_S} 秒，远端服务器上限更小时按更小的`)}</text>
+            <text x="28" y="458" class="pt">·</text>
+            <text x="38" y="458" class="detail" data-role="empty">{t('a track with no words re-read replaces with an empty set too', '重读听不到字的音轨，也照样换成空集合')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/store/sqlitestore/meetings.go (ReplaceSegments).', '出处：internal/store/sqlitestore/meetings.go（ReplaceSegments）。')}</text>
         {:else}
@@ -422,9 +426,12 @@
           {#if phase >= 3}
             <text x={W / 2} y="510" text-anchor="middle" class="cut">{VOXT_LIVE_LINE_COUNT} {t('out', '出')} · {VOXT_FINAL_LINE_COUNT} {t('in', '进')}</text>
             <text x="20" y="540" class="pt">·</text>
-            <text x="30" y="540" class="detail">{t('live split “hi” / “everyone” at your pause', '直播在你的停顿处切成两行')}</text>
-            <text x="20" y="566" class="pt">·</text>
-            <text x="30" y="566" class="detail">{t('no words re-read → an empty set replaces too', '重读没字 → 也换成空集合')}</text>
+            <text x="30" y="540" class="detail" data-role="split">{t('live split “hi” / “everyone” at your pause', '直播在停顿处把 “hi”/“everyone” 切成两行')}</text>
+            <text x="20" y="562" class="pt">·</text>
+            <text x="30" y="562" class="detail" data-role="chunk">{t('chunks: samples [start, end); end not counted', '切块：样本 [start, end)，终点不算')}</text>
+            <text x="30" y="584" class="detail" data-role="chunk-cap">{t(`cut ≤ ${VOXT_CHUNK_MAX_S} s, or the remote server's cap`, `每次切最多 ${VOXT_CHUNK_MAX_S} 秒，远端服务器上限更小时按更小的`)}</text>
+            <text x="20" y="606" class="pt">·</text>
+            <text x="30" y="606" class="detail" data-role="empty">{t('no words re-read → an empty set replaces too', '重读没字 → 也换成空集合')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: meetings.go (ReplaceSegments).', '出处：meetings.go（ReplaceSegments）。')}</text>
         {/if}

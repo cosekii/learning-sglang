@@ -13218,3 +13218,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **finding 计数**：仍修 **1（Voxt-137）**；关闭／新增 **0／0**（交协调复审）。
 - **提交**：`[d] Name tracks fully on phones and document desktop-only Voxt Step 3 parts (Voxt-137)`，含组件、双语 deep、生成 transcript、两套审计正负 `report.json`、VLM 原始答案与本节；推 `origin/tutorials`。
 - **下一步（本线）**：停在本步；真实视觉／儿童冷读解决 R6／#4／#5 后再接 **Voxt-138→141→142→143**。不重复返工已推 Voxt-127～137。
+
+## lane d · 2026-12-11 00:45 · Voxt-138：Step 4 补上切块规则（半开区间、60 秒默认上限、远端更小上限）
+
+- **选单元**：起始 HEAD＝`cac647de`，工作树干净。按 direction 20:25 接 **Voxt-138**（Inside Voxt 第 13 章 `meeting-live-and-final` Step 4），一次一个 scoped 单元；不重复返工已推 Voxt-135～137，Voxt-116～125 仍暂缓、全部开放。
+- **finding（Voxt-138，P1，`review.md:2506`）**：Step 4 只写「live split…整读听在一起」，没有说清终读怎样把 WAV 切成块：块是半开样本区间，默认上限 60 秒，远端 cap 更小时取更小值。公开 `Voxt/internal/meeting/chunks.go:10-13`（`Chunk.Start, End` 为 half-open sample indices）、`:26-38`（默认 `MaxDur 60 s`、`PauseMin 850 ms`、`Pad 120 ms`、`HardOverlap 1 s`）、`:48-57`（`CapMaxDur` 更小时取 `CapMaxDur`）、`:91-162`（按 VAD 语段合并、在 850 ms 停顿处切、否则到上限硬切）、`:164-172`（两端各 120 ms padding）、`:174-202`（除首块外，短于 600 ms 的块并入前一块）。
+- **修复（舞台）**：Step 4 在替换计数下新增两行：`chunks: samples [start, end), the end sample not counted;`／`each cut ≤ 60 s, or the remote server's smaller cap`；中文「切块：样本区间 [start, end)，终点样本不算；每次切最多 60 秒，远端服务器上限更小时按更小的」。英语手机版折成两行，保持 4 条小结。新增 `VOXT_CHUNK_MAX_S = 60`，舞台数字由常量插值。
+- **修复（ARIA／deep／prose）**：Step 4 的 ARIA 同步半开区间、60 秒和远端更小上限；双语 deep 新增「整读怎样切块」小节，写清 850 ms 合并／切点、60 秒默认上限、`CapMaxDur`、120 ms padding、1 秒 hard overlap、600 ms 合并，并给 `chunks.go` 行号；MDX 中英文 Step 4 段补同一机制。`transcript/voxt/meeting-live-and-final.md` 重新生成；`transcript/README.md` 的跨书生成 churn 已还原，不带入本提交。
+- **审计矩阵**：新建 `.bot/out/voxt138-audit.mjs`。**10 runs**（en／zh desktop＋zh 360／390／430 × `?step=4`／step 3→ArrowRight）读 DOM 终相：两套存档、`[start, end)`、60 秒、远端上限、ARIA、角色数、桌面焦点框、`minFont ≥ 10`、无重叠、无出框、手机无横向滚动；**`failures=[]`、EXIT=0**。负控 `NEGATIVE=1` **50 failures、EXIT=1**。手机终相 `docH` 1187／1254／1268（step 4 本来就纵向滚动），`docW = winW`。
+- **硬门（dev 4323）**：`npm run build` **122 页**；`BOOK=voxt ONLY=13` transcript **6 steps** 无 flag；`BOOK=voxt ONLY=13 STEP=4 LANG=zh` mobile 三宽 `no layout breaks`；`BOOK=voxt ONLY=13 STEP=4` readability **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 13` **ok**；`BOOK=voxt ONLY=13` zh-check `all clear`；`git diff --check` 通过。
+- **视觉与冷读**：`qwen2.5vl:7b` scoped 实读（`.bot/out/voxt138-vlm/coldread.json`，非人眼）。en-desktop、zh-desktop、zh-360 逐字读出切块两行并复述正确（半开区间、终点不算、60 秒、远端更小上限）；zh-390／zh-430 只读到替换面板，漏掉小结（DOM 与 transcript 证明文字在场，VLM 漏读）；五张都报无重叠、无出框、无小到读不清。作者按前 3 步材料做儿童级复述：R1「替换是先把这条音轨的直播行整组删掉，再放进终稿；终读切块时，每块从起点样本到终点样本，终点不算，默认最多 60 秒，远端只让切更短就按更短的」。文本／DOM 洞 **0**。
+- **分数卡（本步，scoped）**：R1 2（复述如上）；R2 2（块、样本、远端上限都在本步给白话，`chunks` 已在第 3 步出现）；R3 2（60 秒来自 `VOXT_CHUNK_MAX_S`，完整行号在 deep／prose）；R4 2（readability 0 mechanical）；R5 2（`[start, end)` 与中文同义）；**R6 unrun**（7B VLM 在 390／430 漏读小结，机械审计只能证字符串）。易读 **R1–R5 = 10/10，R6 unrun**；原十二项**非视觉十项 = 20/20**；**§2 #4／#5 unrun**，不报 24/24。真实外部儿童冷读与人眼动效仍 unrun。
+- **finding 计数**：修 **1（Voxt-138）**；关闭／新增 **0／0**（交协调复审）。
+- **提交**：`[d] Explain the final read's chunk cuts on Voxt Step 4 (Voxt-138)`，含组件、`numbers.ts`、双语 deep、MDX、生成 transcript、审计正负 `report.json`、VLM 原始答案与本节；推 `origin/tutorials`。
+- **下一步（本线）**：不等待复审，按 direction 接 **Voxt-139→141**（同章 Steps 2–6 的因果与 Step 5 数字）→ **Voxt-142→143**；不重复返工已推 Voxt-127～138。

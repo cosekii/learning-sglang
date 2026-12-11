@@ -1,0 +1,57 @@
+{
+  "model": "qwen2.5vl:7b",
+  "views": [
+    "en-desktop",
+    "zh-desktop",
+    "zh-360",
+    "zh-390",
+    "zh-430"
+  ],
+  "reviews": [
+    {
+      "view": "en-desktop",
+      "step": 4,
+      "answers": {
+        "chunk": "chunks: samples [start, end), the end sample not counted;\neach cut ≤ 60 s, or the remote server's smaller cap",
+        "retell": "The replace operation deletes the live lines and inserts the re-read lines. A chunk's range is defined as a sample [start, end), where the end sample is not counted. Each cut must be ≤ 60 seconds, or it will be capped by the remote server's smaller limit. If a track has no words re-read, it replaces with an empty set.",
+        "layout": "No."
+      }
+    },
+    {
+      "view": "zh-desktop",
+      "step": 4,
+      "answers": {
+        "chunk": "切块：样本区间 [start, end)，终点样本不算；\n每次切最多 60 秒，远端服务器上限更小时按更小的",
+        "retell": "这一遍替换将直播行整组换成终稿行，不是往后加。切块时每一块的范围是样本区间[start, end)，终点样本不算；最多60秒，远端服务器上限更小时按更小的。",
+        "layout": "根据图片内容，以下逐项回答：\n\n1. **文字互相盖住**：没有。\n2. **文字超出方框**：没有。\n3. **文字小到读不清**：没有。\n\n图片中的文字清晰可见，没有出现文字互相盖住、超出方框或小到读不清的情况。"
+      }
+    },
+    {
+      "view": "zh-360",
+      "step": 4,
+      "answers": {
+        "chunk": "切块：样本 [start, end)，终点不算",
+        "retell": "这一遍替换将直播中的“hi”和“everyone”分别拆分成两行。切块时每一块的范围从“start”到“end”，终点不算。每块最长为4行，远端上限更小时则按更小的范围切分。",
+        "layout": "根据图片内容，以下逐项回答：\n\n1. **文字互相盖住**：没有。\n2. **文字超出方框**：没有。\n3. **文字小到读不清**：没有。\n\n图片中的文字清晰可见，没有出现文字互相盖住、超出方框或小到读不清的情况。"
+      }
+    },
+    {
+      "view": "zh-390",
+      "step": 4,
+      "answers": {
+        "chunk": "整组换掉·不是往后加\n存档 = 存会议文字的地方\n\n之前·存档\nhi\neveryone\nsounds good\nthe next release is Friday\n\n直播的 4 行\n\n↓ 替换·先删，再插\n\n之后·存档\nhi everyone\nsounds good\nthe next release is Friday\n\n终稿的 3 行",
+        "retell": "这一遍替换将直播内容中的多余行删除，只保留必要的行数。切块时每一块的范围由直播内容的行数决定，最多为4行。远端上限更小时，直播内容的行数会相应减少。",
+        "layout": "根据图片内容，以下逐项回答：\n\n1. **文字互相盖住**：没有。\n2. **文字超出方框**：没有。\n3. **文字小到读不清**：没有。\n\n图片中的文字清晰可见，没有出现文字互相盖住、超出方框或小到读不清的情况。"
+      }
+    },
+    {
+      "view": "zh-430",
+      "step": 4,
+      "answers": {
+        "chunk": "整组换掉·不是往后加\n存档 = 存会议文字的地方\n\n之前·存档\nhi\neveryone\nsounds good\nthe next release is Friday\n\n直播的 4 行\n\n↓ 替换·先删，再插\n\n之后·存档\nhi everyone\nsounds good\nthe next release is Friday\n\n终稿的 3 行",
+        "retell": "这一遍替换将直播的四行内容替换为终稿的三行内容。切块时每一块的范围从“之前·存档”到“之后·存档”，每块的范围是四行和三行内容。最多每块内容最多四行。远端上限更小时，每块内容的长度会相应减少。",
+        "layout": "根据图片内容，以下逐项回答：\n\n1. **文字互相盖住**：没有。\n2. **文字超出方框**：没有。\n3. **文字小到读不清**：没有。\n\n图片中的文字清晰可见，没有出现文字互相盖住、超出方框或小到读不清的情况。"
+      }
+    }
+  ]
+}

@@ -359,6 +359,11 @@ export const VOXT_LIVE_LONG_PHRASE_S = 4;
 export const VOXT_LIVE_SHORT_PAUSE_MS = 300;
 export const VOXT_LIVE_SEGMENT_MAX_S = 8;
 
+// Public chunk planner (Voxt/internal/meeting/chunks.go:10-13, 26-57): a file
+// read cuts half-open sample ranges at most 60 s apart by default, or at the
+// remote ASR's smaller cap when it sets one.
+export const VOXT_CHUNK_MAX_S = 60;
+
 // Public live-stream rotation (Voxt/internal/meeting/live.go:12-13): one stream
 // runs at most 10 minutes, and 30 silent seconds without updates restarts it.
 export const VOXT_LIVE_STREAM_MAX_MINUTES = 10;

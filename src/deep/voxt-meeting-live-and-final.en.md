@@ -112,7 +112,7 @@ Step 4 shows what a successfully re-read track does to its live lines.
 - **BEFORE · the store**: the four lines from the live pass — `hi`, `everyone`, `sounds good`, `the next release is Friday` (Step 2's commit rule split "hi" and "everyone" at your pause).
 - The **REPLACE** arrow: delete these, insert the re-read.
 - **AFTER · the store**: the three final lines — the file read hears "hi everyone" as one sentence.
-- The count: 4 lines out · 3 lines in. Two lines: live split at your pause, the file read hears them together; a track with no words re-read replaces with an empty set too.
+- The count: 4 lines out · 3 lines in. Live split at your pause, the file read hears them together. The file read does its own cutting first: a chunk is a half-open sample range (start included, end not), cut at most 60 s apart by default, or at the remote ASR's smaller cap. A track with no words re-read replaces with an empty set too.
 
 ### The numbers on the stage
 
@@ -120,8 +120,14 @@ Step 4 shows what a successfully re-read track does to its live lines.
 |---|---|---|
 | lines deleted | given on stage | 4 (live) |
 | lines inserted | given on stage | 3 (final) |
+| default cut span | given on stage | 60 s |
+| remote cap | `min(60 s, CapMaxDur)` when the remote sets one | the smaller value |
 
 The counts differ because the two passes segment differently (Step 2's pause rule against whole speech regions), not because lines were lost: replace is delete-then-insert, and any count is a valid result.
+
+### How the file read cuts chunks
+
+`PlanChunks` works on the speech regions the VAD found, not on fixed time slots (`chunks.go:91-115`). Regions separated by a pause of 850 ms or less join into one span. Inside a span, the planner looks for a gap of at least 850 ms before the cap and cuts in the middle of that gap; if there is none, it cuts hard at the cap (`chunks.go:117-162`). The default cap is 60 s; when the remote ASR reports a smaller per-request limit, `CapMaxDur` wins (`chunks.go:26-57`). A `Chunk` stores `Start` and `End` as half-open sample indices, so sample `End` belongs to the next chunk, not this one (`chunks.go:10-13`). Each chunk gets 120 ms of padding at both ends (`chunks.go:164-172`), and a hard cut restarts 1 s before the cut, so neighbours overlap by 1 s (`chunks.go:133-137`). After the first, a chunk shorter than 600 ms merges into the previous one (`chunks.go:174-202`).
 
 ### One transaction per track
 
