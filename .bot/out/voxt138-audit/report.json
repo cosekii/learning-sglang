@@ -2,584 +2,1408 @@
   "failures": [],
   "rows": [
     {
-      "name": "step4-en-desktop-direct",
-      "phase": "3",
-      "minFont": 12.153,
-      "chunk": true,
-      "halfOpen": true,
-      "cap": true,
-      "remote": true,
-      "focus": {
-        "x": 16,
-        "y": 346,
-        "w": 688,
-        "h": 128
-      },
-      "roles": [
-        "split",
-        "chunk",
-        "chunk-cap",
-        "empty"
-      ],
-      "svgTop": 107,
-      "svgH": 579,
-      "svgBottom": 686,
-      "captionTop": 708,
-      "captionBottom": 799,
-      "controlsTop": 699,
-      "controlsBottom": 848,
-      "docH": 900,
-      "docW": 1440,
-      "winH": 900,
-      "aria": "The picture builds in order: the store holds four live lines from the live pass. A replace arrow deletes this track's old lines, then inserts the three final lines from the re-read. The count four lines out, three lines in appears, with notes: the re-read cuts the WAV into chunks, each a half-open sample range from a start sample up to but not including its end, at most 60 seconds per cut or a smaller remote-server cap; a track with no words re-read replaces with an empty set too.",
-      "finalTexts": [
-        "REPLACE · NOT APPEND",
-        "store = where a meeting's lines are kept",
-        "BEFORE · the store",
-        "00:02–00:03 · hi",
-        "00:04–00:05 · everyone",
-        "00:14–00:16 · sounds good",
-        "00:21–00:25 · the next release is Friday",
-        "4 lines from the live pass",
-        "REPLACE · delete these, insert the re-read",
-        "AFTER · the store",
-        "00:02–00:05 · hi everyone",
-        "00:14–00:16 · sounds good",
-        "00:21–00:25 · the next release is Friday",
-        "3 lines from the final pass",
-        "4 lines out · 3 lines in",
-        "·",
-        "live split “hi” and “everyone” at your pause; the file read hears them together",
-        "·",
-        "chunks: samples [start, end), the end sample not counted;",
-        "each cut ≤ 60 s, or the remote server's smaller cap",
-        "·",
-        "a track with no words re-read replaces with an empty set too",
-        "Source: internal/store/sqlitestore/meetings.go (ReplaceSegments).",
-        "loops"
-      ]
+      "name": "en-desktop-direct",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "chunks": 0,
+          "roles": [
+            "before",
+            "after"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 16,
+            "y": 76,
+            "w": 308,
+            "h": 158
+          },
+          "docW": 1440,
+          "winW": 1440
+        },
+        "1": {
+          "phase": "1",
+          "chunks": 1,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-cap",
+            "cap-note"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 16,
+            "y": 268,
+            "w": 688,
+            "h": 138
+          },
+          "docW": 1440,
+          "winW": 1440
+        },
+        "2": {
+          "phase": "2",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 16,
+            "y": 268,
+            "w": 688,
+            "h": 138
+          },
+          "docW": 1440,
+          "winW": 1440
+        },
+        "3": {
+          "phase": "3",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 16,
+            "y": 408,
+            "w": 688,
+            "h": 148
+          },
+          "docW": 1440,
+          "winW": 1440
+        },
+        "4": {
+          "phase": "4",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "feed",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 396,
+            "y": 76,
+            "w": 308,
+            "h": 158
+          },
+          "docW": 1440,
+          "winW": 1440
+        },
+        "5": {
+          "phase": "5",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "feed",
+            "count",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 16,
+            "y": 76,
+            "w": 688,
+            "h": 188
+          },
+          "docW": 1440,
+          "winW": 1440
+        }
+      }
     },
     {
-      "name": "step4-en-desktop-previous",
-      "phase": "3",
-      "minFont": 12.153,
-      "chunk": true,
-      "halfOpen": true,
-      "cap": true,
-      "remote": true,
-      "focus": {
-        "x": 16,
-        "y": 346,
-        "w": 688,
-        "h": 128
-      },
-      "roles": [
-        "split",
-        "chunk",
-        "chunk-cap",
-        "empty"
-      ],
-      "svgTop": 107,
-      "svgH": 579,
-      "svgBottom": 686,
-      "captionTop": 708,
-      "captionBottom": 799,
-      "controlsTop": 699,
-      "controlsBottom": 848,
-      "docH": 900,
-      "docW": 1440,
-      "winH": 900,
-      "aria": "The picture builds in order: the store holds four live lines from the live pass. A replace arrow deletes this track's old lines, then inserts the three final lines from the re-read. The count four lines out, three lines in appears, with notes: the re-read cuts the WAV into chunks, each a half-open sample range from a start sample up to but not including its end, at most 60 seconds per cut or a smaller remote-server cap; a track with no words re-read replaces with an empty set too.",
-      "finalTexts": [
-        "REPLACE · NOT APPEND",
-        "store = where a meeting's lines are kept",
-        "BEFORE · the store",
-        "00:02–00:03 · hi",
-        "00:04–00:05 · everyone",
-        "00:14–00:16 · sounds good",
-        "00:21–00:25 · the next release is Friday",
-        "4 lines from the live pass",
-        "REPLACE · delete these, insert the re-read",
-        "AFTER · the store",
-        "00:02–00:05 · hi everyone",
-        "00:14–00:16 · sounds good",
-        "00:21–00:25 · the next release is Friday",
-        "3 lines from the final pass",
-        "4 lines out · 3 lines in",
-        "·",
-        "live split “hi” and “everyone” at your pause; the file read hears them together",
-        "·",
-        "chunks: samples [start, end), the end sample not counted;",
-        "each cut ≤ 60 s, or the remote server's smaller cap",
-        "·",
-        "a track with no words re-read replaces with an empty set too",
-        "Source: internal/store/sqlitestore/meetings.go (ReplaceSegments).",
-        "loops"
-      ]
+      "name": "en-desktop-previous",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "chunks": 0,
+          "roles": [
+            "before",
+            "after"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 16,
+            "y": 76,
+            "w": 308,
+            "h": 158
+          },
+          "docW": 1440,
+          "winW": 1440
+        },
+        "1": {
+          "phase": "1",
+          "chunks": 1,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-cap",
+            "cap-note"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 16,
+            "y": 268,
+            "w": 688,
+            "h": 138
+          },
+          "docW": 1440,
+          "winW": 1440
+        },
+        "2": {
+          "phase": "2",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 16,
+            "y": 268,
+            "w": 688,
+            "h": 138
+          },
+          "docW": 1440,
+          "winW": 1440
+        },
+        "3": {
+          "phase": "3",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 16,
+            "y": 408,
+            "w": 688,
+            "h": 148
+          },
+          "docW": 1440,
+          "winW": 1440
+        },
+        "4": {
+          "phase": "4",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "feed",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 396,
+            "y": 76,
+            "w": 308,
+            "h": 158
+          },
+          "docW": 1440,
+          "winW": 1440
+        },
+        "5": {
+          "phase": "5",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "feed",
+            "count",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 16,
+            "y": 76,
+            "w": 688,
+            "h": 188
+          },
+          "docW": 1440,
+          "winW": 1440
+        }
+      }
     },
     {
-      "name": "step4-zh-desktop-direct",
-      "phase": "3",
-      "minFont": 12.153,
-      "chunk": true,
-      "halfOpen": true,
-      "cap": true,
-      "remote": true,
-      "focus": {
-        "x": 16,
-        "y": 346,
-        "w": 688,
-        "h": 128
-      },
-      "roles": [
-        "split",
-        "chunk",
-        "chunk-cap",
-        "empty"
-      ],
-      "svgTop": 107,
-      "svgH": 579,
-      "svgBottom": 686,
-      "captionTop": 708,
-      "captionBottom": 799,
-      "controlsTop": 699,
-      "controlsBottom": 848,
-      "docH": 900,
-      "docW": 1440,
-      "winH": 900,
-      "aria": "画面按顺序形成：存档里是直播那一遍留下的四行。替换箭头先删掉这条音轨的旧行，再插入重读得到的三行终稿。出现 4 行出、3 行进的计数，以及说明：重读会把录音切成块，每块是半开样本区间，从起点样本到终点样本、终点样本不算，每次切最多 60 秒，远端服务器上限更小时按更小的；重读听不到字的音轨也照样换成空集合。",
-      "finalTexts": [
-        "整组换掉 · 不是往后加",
-        "存档 = 存会议文字的地方",
-        "之前 · 存档",
-        "00:02–00:03 · hi",
-        "00:04–00:05 · everyone",
-        "00:14–00:16 · sounds good",
-        "00:21–00:25 · the next release is Friday",
-        "直播那一遍的 4 行",
-        "替换 · 删掉这些，插入重读的",
-        "之后 · 存档",
-        "00:02–00:05 · hi everyone",
-        "00:14–00:16 · sounds good",
-        "00:21–00:25 · the next release is Friday",
-        "会后那一遍的 3 行",
-        "4 行出 · 3 行进",
-        "·",
-        "直播在你的停顿处切成两行；整读把它们听在一起",
-        "·",
-        "切块：样本区间 [start, end)，终点样本不算；",
-        "每次切最多 60 秒，远端服务器上限更小时按更小的",
-        "·",
-        "重读听不到字的音轨，也照样换成空集合",
-        "出处：internal/store/sqlitestore/meetings.go（ReplaceSegments）。",
-        "循环"
-      ]
+      "name": "zh-desktop-direct",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "chunks": 0,
+          "roles": [
+            "before",
+            "after"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 16,
+            "y": 76,
+            "w": 308,
+            "h": 158
+          },
+          "docW": 1440,
+          "winW": 1440
+        },
+        "1": {
+          "phase": "1",
+          "chunks": 1,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-cap",
+            "cap-note"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 16,
+            "y": 268,
+            "w": 688,
+            "h": 138
+          },
+          "docW": 1440,
+          "winW": 1440
+        },
+        "2": {
+          "phase": "2",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 16,
+            "y": 268,
+            "w": 688,
+            "h": 138
+          },
+          "docW": 1440,
+          "winW": 1440
+        },
+        "3": {
+          "phase": "3",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 16,
+            "y": 408,
+            "w": 688,
+            "h": 148
+          },
+          "docW": 1440,
+          "winW": 1440
+        },
+        "4": {
+          "phase": "4",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "feed",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 396,
+            "y": 76,
+            "w": 308,
+            "h": 158
+          },
+          "docW": 1440,
+          "winW": 1440
+        },
+        "5": {
+          "phase": "5",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "feed",
+            "count",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 16,
+            "y": 76,
+            "w": 688,
+            "h": 188
+          },
+          "docW": 1440,
+          "winW": 1440
+        }
+      }
     },
     {
-      "name": "step4-zh-desktop-previous",
-      "phase": "3",
-      "minFont": 12.153,
-      "chunk": true,
-      "halfOpen": true,
-      "cap": true,
-      "remote": true,
-      "focus": {
-        "x": 16,
-        "y": 346,
-        "w": 688,
-        "h": 128
-      },
-      "roles": [
-        "split",
-        "chunk",
-        "chunk-cap",
-        "empty"
-      ],
-      "svgTop": 107,
-      "svgH": 579,
-      "svgBottom": 686,
-      "captionTop": 708,
-      "captionBottom": 799,
-      "controlsTop": 699,
-      "controlsBottom": 848,
-      "docH": 900,
-      "docW": 1440,
-      "winH": 900,
-      "aria": "画面按顺序形成：存档里是直播那一遍留下的四行。替换箭头先删掉这条音轨的旧行，再插入重读得到的三行终稿。出现 4 行出、3 行进的计数，以及说明：重读会把录音切成块，每块是半开样本区间，从起点样本到终点样本、终点样本不算，每次切最多 60 秒，远端服务器上限更小时按更小的；重读听不到字的音轨也照样换成空集合。",
-      "finalTexts": [
-        "整组换掉 · 不是往后加",
-        "存档 = 存会议文字的地方",
-        "之前 · 存档",
-        "00:02–00:03 · hi",
-        "00:04–00:05 · everyone",
-        "00:14–00:16 · sounds good",
-        "00:21–00:25 · the next release is Friday",
-        "直播那一遍的 4 行",
-        "替换 · 删掉这些，插入重读的",
-        "之后 · 存档",
-        "00:02–00:05 · hi everyone",
-        "00:14–00:16 · sounds good",
-        "00:21–00:25 · the next release is Friday",
-        "会后那一遍的 3 行",
-        "4 行出 · 3 行进",
-        "·",
-        "直播在你的停顿处切成两行；整读把它们听在一起",
-        "·",
-        "切块：样本区间 [start, end)，终点样本不算；",
-        "每次切最多 60 秒，远端服务器上限更小时按更小的",
-        "·",
-        "重读听不到字的音轨，也照样换成空集合",
-        "出处：internal/store/sqlitestore/meetings.go（ReplaceSegments）。",
-        "循环"
-      ]
+      "name": "zh-desktop-previous",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "chunks": 0,
+          "roles": [
+            "before",
+            "after"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 16,
+            "y": 76,
+            "w": 308,
+            "h": 158
+          },
+          "docW": 1440,
+          "winW": 1440
+        },
+        "1": {
+          "phase": "1",
+          "chunks": 1,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-cap",
+            "cap-note"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 16,
+            "y": 268,
+            "w": 688,
+            "h": 138
+          },
+          "docW": 1440,
+          "winW": 1440
+        },
+        "2": {
+          "phase": "2",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 16,
+            "y": 268,
+            "w": 688,
+            "h": 138
+          },
+          "docW": 1440,
+          "winW": 1440
+        },
+        "3": {
+          "phase": "3",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 16,
+            "y": 408,
+            "w": 688,
+            "h": 148
+          },
+          "docW": 1440,
+          "winW": 1440
+        },
+        "4": {
+          "phase": "4",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "feed",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 396,
+            "y": 76,
+            "w": 308,
+            "h": 158
+          },
+          "docW": 1440,
+          "winW": 1440
+        },
+        "5": {
+          "phase": "5",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "feed",
+            "count",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 10.127,
+          "focus": {
+            "x": 16,
+            "y": 76,
+            "w": 688,
+            "h": 188
+          },
+          "docW": 1440,
+          "winW": 1440
+        }
+      }
     },
     {
-      "name": "step4-zh-360-direct",
-      "phase": "3",
-      "minFont": 11.298,
-      "chunk": true,
-      "halfOpen": true,
-      "cap": true,
-      "remote": true,
-      "focus": {
-        "x": 11,
-        "y": 496,
-        "w": 278,
-        "h": 88
-      },
-      "roles": [
-        "split",
-        "chunk",
-        "chunk-cap",
-        "empty"
-      ],
-      "svgTop": 204,
-      "svgH": 689,
-      "svgBottom": 892,
-      "captionTop": 905,
-      "captionBottom": 1027,
-      "controlsTop": 899,
-      "controlsBottom": 1103,
-      "docH": 1155,
-      "docW": 360,
-      "winH": 844,
-      "aria": "画面按顺序形成：存档里是直播那一遍留下的四行。替换箭头先删掉这条音轨的旧行，再插入重读得到的三行终稿。出现 4 行出、3 行进的计数，以及说明：重读会把录音切成块，每块是半开样本区间，从起点样本到终点样本、终点样本不算，每次切最多 60 秒，远端服务器上限更小时按更小的；重读听不到字的音轨也照样换成空集合。",
-      "finalTexts": [
-        "整组换掉 · 不是往后加",
-        "存档 = 存会议文字的地方",
-        "之前 · 存档",
-        "hi",
-        "everyone",
-        "sounds good",
-        "the next release is Friday",
-        "直播的 4 行",
-        "↓ 替换 · 先删，再插",
-        "之后 · 存档",
-        "hi everyone",
-        "sounds good",
-        "the next release is Friday",
-        "终稿的 3 行",
-        "4 出 · 3 进",
-        "·",
-        "直播在停顿处把 “hi”/“everyone” 切成两行",
-        "·",
-        "切块：样本 [start, end)，终点不算",
-        "每次切最多 60 秒，远端服务器上限更小时按更小的",
-        "·",
-        "重读没字 → 也换成空集合",
-        "出处：meetings.go（ReplaceSegments）。",
-        "循环"
-      ]
+      "name": "zh-360-direct",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "chunks": 0,
+          "roles": [
+            "before",
+            "after"
+          ],
+          "minFont": 11.298,
+          "focus": {
+            "x": 11,
+            "y": 54,
+            "w": 278,
+            "h": 138
+          },
+          "docW": 360,
+          "winW": 360
+        },
+        "1": {
+          "phase": "1",
+          "chunks": 1,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-cap",
+            "cap-note"
+          ],
+          "minFont": 11.298,
+          "focus": {
+            "x": 11,
+            "y": 368,
+            "w": 278,
+            "h": 158
+          },
+          "docW": 360,
+          "winW": 360
+        },
+        "2": {
+          "phase": "2",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note"
+          ],
+          "minFont": 11.298,
+          "focus": {
+            "x": 11,
+            "y": 368,
+            "w": 278,
+            "h": 158
+          },
+          "docW": 360,
+          "winW": 360
+        },
+        "3": {
+          "phase": "3",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 11.298,
+          "focus": {
+            "x": 11,
+            "y": 536,
+            "w": 278,
+            "h": 168
+          },
+          "docW": 360,
+          "winW": 360
+        },
+        "4": {
+          "phase": "4",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 11.298,
+          "focus": {
+            "x": 11,
+            "y": 200,
+            "w": 278,
+            "h": 138
+          },
+          "docW": 360,
+          "winW": 360
+        },
+        "5": {
+          "phase": "5",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "count",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 11.298,
+          "focus": {
+            "x": 11,
+            "y": 54,
+            "w": 278,
+            "h": 308
+          },
+          "docW": 360,
+          "winW": 360
+        }
+      }
     },
     {
-      "name": "step4-zh-360-previous",
-      "phase": "3",
-      "minFont": 11.298,
-      "chunk": true,
-      "halfOpen": true,
-      "cap": true,
-      "remote": true,
-      "focus": {
-        "x": 11,
-        "y": 496,
-        "w": 278,
-        "h": 88
-      },
-      "roles": [
-        "split",
-        "chunk",
-        "chunk-cap",
-        "empty"
-      ],
-      "svgTop": 204,
-      "svgH": 689,
-      "svgBottom": 892,
-      "captionTop": 905,
-      "captionBottom": 1027,
-      "controlsTop": 899,
-      "controlsBottom": 1103,
-      "docH": 1155,
-      "docW": 360,
-      "winH": 844,
-      "aria": "画面按顺序形成：存档里是直播那一遍留下的四行。替换箭头先删掉这条音轨的旧行，再插入重读得到的三行终稿。出现 4 行出、3 行进的计数，以及说明：重读会把录音切成块，每块是半开样本区间，从起点样本到终点样本、终点样本不算，每次切最多 60 秒，远端服务器上限更小时按更小的；重读听不到字的音轨也照样换成空集合。",
-      "finalTexts": [
-        "整组换掉 · 不是往后加",
-        "存档 = 存会议文字的地方",
-        "之前 · 存档",
-        "hi",
-        "everyone",
-        "sounds good",
-        "the next release is Friday",
-        "直播的 4 行",
-        "↓ 替换 · 先删，再插",
-        "之后 · 存档",
-        "hi everyone",
-        "sounds good",
-        "the next release is Friday",
-        "终稿的 3 行",
-        "4 出 · 3 进",
-        "·",
-        "直播在停顿处把 “hi”/“everyone” 切成两行",
-        "·",
-        "切块：样本 [start, end)，终点不算",
-        "每次切最多 60 秒，远端服务器上限更小时按更小的",
-        "·",
-        "重读没字 → 也换成空集合",
-        "出处：meetings.go（ReplaceSegments）。",
-        "循环"
-      ]
+      "name": "zh-360-previous",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "chunks": 0,
+          "roles": [
+            "before",
+            "after"
+          ],
+          "minFont": 11.298,
+          "focus": {
+            "x": 11,
+            "y": 54,
+            "w": 278,
+            "h": 138
+          },
+          "docW": 360,
+          "winW": 360
+        },
+        "1": {
+          "phase": "1",
+          "chunks": 1,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-cap",
+            "cap-note"
+          ],
+          "minFont": 11.298,
+          "focus": {
+            "x": 11,
+            "y": 368,
+            "w": 278,
+            "h": 158
+          },
+          "docW": 360,
+          "winW": 360
+        },
+        "2": {
+          "phase": "2",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note"
+          ],
+          "minFont": 11.298,
+          "focus": {
+            "x": 11,
+            "y": 368,
+            "w": 278,
+            "h": 158
+          },
+          "docW": 360,
+          "winW": 360
+        },
+        "3": {
+          "phase": "3",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 11.298,
+          "focus": {
+            "x": 11,
+            "y": 536,
+            "w": 278,
+            "h": 168
+          },
+          "docW": 360,
+          "winW": 360
+        },
+        "4": {
+          "phase": "4",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 11.298,
+          "focus": {
+            "x": 11,
+            "y": 200,
+            "w": 278,
+            "h": 138
+          },
+          "docW": 360,
+          "winW": 360
+        },
+        "5": {
+          "phase": "5",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "count",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 11.298,
+          "focus": {
+            "x": 11,
+            "y": 54,
+            "w": 278,
+            "h": 308
+          },
+          "docW": 360,
+          "winW": 360
+        }
+      }
     },
     {
-      "name": "step4-zh-390-direct",
-      "phase": "3",
-      "minFont": 12.348,
-      "chunk": true,
-      "halfOpen": true,
-      "cap": true,
-      "remote": true,
-      "focus": {
-        "x": 11,
-        "y": 496,
-        "w": 278,
-        "h": 88
-      },
-      "roles": [
-        "split",
-        "chunk",
-        "chunk-cap",
-        "empty"
-      ],
-      "svgTop": 204,
-      "svgH": 753,
-      "svgBottom": 956,
-      "captionTop": 969,
-      "captionBottom": 1091,
-      "controlsTop": 963,
-      "controlsBottom": 1167,
-      "docH": 1219,
-      "docW": 390,
-      "winH": 844,
-      "aria": "画面按顺序形成：存档里是直播那一遍留下的四行。替换箭头先删掉这条音轨的旧行，再插入重读得到的三行终稿。出现 4 行出、3 行进的计数，以及说明：重读会把录音切成块，每块是半开样本区间，从起点样本到终点样本、终点样本不算，每次切最多 60 秒，远端服务器上限更小时按更小的；重读听不到字的音轨也照样换成空集合。",
-      "finalTexts": [
-        "整组换掉 · 不是往后加",
-        "存档 = 存会议文字的地方",
-        "之前 · 存档",
-        "hi",
-        "everyone",
-        "sounds good",
-        "the next release is Friday",
-        "直播的 4 行",
-        "↓ 替换 · 先删，再插",
-        "之后 · 存档",
-        "hi everyone",
-        "sounds good",
-        "the next release is Friday",
-        "终稿的 3 行",
-        "4 出 · 3 进",
-        "·",
-        "直播在停顿处把 “hi”/“everyone” 切成两行",
-        "·",
-        "切块：样本 [start, end)，终点不算",
-        "每次切最多 60 秒，远端服务器上限更小时按更小的",
-        "·",
-        "重读没字 → 也换成空集合",
-        "出处：meetings.go（ReplaceSegments）。",
-        "循环"
-      ]
+      "name": "zh-390-direct",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "chunks": 0,
+          "roles": [
+            "before",
+            "after"
+          ],
+          "minFont": 12.348,
+          "focus": {
+            "x": 11,
+            "y": 54,
+            "w": 278,
+            "h": 138
+          },
+          "docW": 390,
+          "winW": 390
+        },
+        "1": {
+          "phase": "1",
+          "chunks": 1,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-cap",
+            "cap-note"
+          ],
+          "minFont": 12.348,
+          "focus": {
+            "x": 11,
+            "y": 368,
+            "w": 278,
+            "h": 158
+          },
+          "docW": 390,
+          "winW": 390
+        },
+        "2": {
+          "phase": "2",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note"
+          ],
+          "minFont": 12.348,
+          "focus": {
+            "x": 11,
+            "y": 368,
+            "w": 278,
+            "h": 158
+          },
+          "docW": 390,
+          "winW": 390
+        },
+        "3": {
+          "phase": "3",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 12.348,
+          "focus": {
+            "x": 11,
+            "y": 536,
+            "w": 278,
+            "h": 168
+          },
+          "docW": 390,
+          "winW": 390
+        },
+        "4": {
+          "phase": "4",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 12.348,
+          "focus": {
+            "x": 11,
+            "y": 200,
+            "w": 278,
+            "h": 138
+          },
+          "docW": 390,
+          "winW": 390
+        },
+        "5": {
+          "phase": "5",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "count",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 12.348,
+          "focus": {
+            "x": 11,
+            "y": 54,
+            "w": 278,
+            "h": 308
+          },
+          "docW": 390,
+          "winW": 390
+        }
+      }
     },
     {
-      "name": "step4-zh-390-previous",
-      "phase": "3",
-      "minFont": 12.348,
-      "chunk": true,
-      "halfOpen": true,
-      "cap": true,
-      "remote": true,
-      "focus": {
-        "x": 11,
-        "y": 496,
-        "w": 278,
-        "h": 88
-      },
-      "roles": [
-        "split",
-        "chunk",
-        "chunk-cap",
-        "empty"
-      ],
-      "svgTop": 204,
-      "svgH": 753,
-      "svgBottom": 956,
-      "captionTop": 969,
-      "captionBottom": 1091,
-      "controlsTop": 963,
-      "controlsBottom": 1167,
-      "docH": 1219,
-      "docW": 390,
-      "winH": 844,
-      "aria": "画面按顺序形成：存档里是直播那一遍留下的四行。替换箭头先删掉这条音轨的旧行，再插入重读得到的三行终稿。出现 4 行出、3 行进的计数，以及说明：重读会把录音切成块，每块是半开样本区间，从起点样本到终点样本、终点样本不算，每次切最多 60 秒，远端服务器上限更小时按更小的；重读听不到字的音轨也照样换成空集合。",
-      "finalTexts": [
-        "整组换掉 · 不是往后加",
-        "存档 = 存会议文字的地方",
-        "之前 · 存档",
-        "hi",
-        "everyone",
-        "sounds good",
-        "the next release is Friday",
-        "直播的 4 行",
-        "↓ 替换 · 先删，再插",
-        "之后 · 存档",
-        "hi everyone",
-        "sounds good",
-        "the next release is Friday",
-        "终稿的 3 行",
-        "4 出 · 3 进",
-        "·",
-        "直播在停顿处把 “hi”/“everyone” 切成两行",
-        "·",
-        "切块：样本 [start, end)，终点不算",
-        "每次切最多 60 秒，远端服务器上限更小时按更小的",
-        "·",
-        "重读没字 → 也换成空集合",
-        "出处：meetings.go（ReplaceSegments）。",
-        "循环"
-      ]
+      "name": "zh-390-previous",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "chunks": 0,
+          "roles": [
+            "before",
+            "after"
+          ],
+          "minFont": 12.348,
+          "focus": {
+            "x": 11,
+            "y": 54,
+            "w": 278,
+            "h": 138
+          },
+          "docW": 390,
+          "winW": 390
+        },
+        "1": {
+          "phase": "1",
+          "chunks": 1,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-cap",
+            "cap-note"
+          ],
+          "minFont": 12.348,
+          "focus": {
+            "x": 11,
+            "y": 368,
+            "w": 278,
+            "h": 158
+          },
+          "docW": 390,
+          "winW": 390
+        },
+        "2": {
+          "phase": "2",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note"
+          ],
+          "minFont": 12.348,
+          "focus": {
+            "x": 11,
+            "y": 368,
+            "w": 278,
+            "h": 158
+          },
+          "docW": 390,
+          "winW": 390
+        },
+        "3": {
+          "phase": "3",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 12.348,
+          "focus": {
+            "x": 11,
+            "y": 536,
+            "w": 278,
+            "h": 168
+          },
+          "docW": 390,
+          "winW": 390
+        },
+        "4": {
+          "phase": "4",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 12.348,
+          "focus": {
+            "x": 11,
+            "y": 200,
+            "w": 278,
+            "h": 138
+          },
+          "docW": 390,
+          "winW": 390
+        },
+        "5": {
+          "phase": "5",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "count",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 12.348,
+          "focus": {
+            "x": 11,
+            "y": 54,
+            "w": 278,
+            "h": 308
+          },
+          "docW": 390,
+          "winW": 390
+        }
+      }
     },
     {
-      "name": "step4-zh-430-direct",
-      "phase": "3",
-      "minFont": 13.748,
-      "chunk": true,
-      "halfOpen": true,
-      "cap": true,
-      "remote": true,
-      "focus": {
-        "x": 11,
-        "y": 496,
-        "w": 278,
-        "h": 88
-      },
-      "roles": [
-        "split",
-        "chunk",
-        "chunk-cap",
-        "empty"
-      ],
-      "svgTop": 167,
-      "svgH": 838,
-      "svgBottom": 1005,
-      "captionTop": 1018,
-      "captionBottom": 1140,
-      "controlsTop": 1012,
-      "controlsBottom": 1216,
-      "docH": 1268,
-      "docW": 430,
-      "winH": 844,
-      "aria": "画面按顺序形成：存档里是直播那一遍留下的四行。替换箭头先删掉这条音轨的旧行，再插入重读得到的三行终稿。出现 4 行出、3 行进的计数，以及说明：重读会把录音切成块，每块是半开样本区间，从起点样本到终点样本、终点样本不算，每次切最多 60 秒，远端服务器上限更小时按更小的；重读听不到字的音轨也照样换成空集合。",
-      "finalTexts": [
-        "整组换掉 · 不是往后加",
-        "存档 = 存会议文字的地方",
-        "之前 · 存档",
-        "hi",
-        "everyone",
-        "sounds good",
-        "the next release is Friday",
-        "直播的 4 行",
-        "↓ 替换 · 先删，再插",
-        "之后 · 存档",
-        "hi everyone",
-        "sounds good",
-        "the next release is Friday",
-        "终稿的 3 行",
-        "4 出 · 3 进",
-        "·",
-        "直播在停顿处把 “hi”/“everyone” 切成两行",
-        "·",
-        "切块：样本 [start, end)，终点不算",
-        "每次切最多 60 秒，远端服务器上限更小时按更小的",
-        "·",
-        "重读没字 → 也换成空集合",
-        "出处：meetings.go（ReplaceSegments）。",
-        "循环"
-      ]
+      "name": "zh-430-direct",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "chunks": 0,
+          "roles": [
+            "before",
+            "after"
+          ],
+          "minFont": 13.748,
+          "focus": {
+            "x": 11,
+            "y": 54,
+            "w": 278,
+            "h": 138
+          },
+          "docW": 430,
+          "winW": 430
+        },
+        "1": {
+          "phase": "1",
+          "chunks": 1,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-cap",
+            "cap-note"
+          ],
+          "minFont": 13.748,
+          "focus": {
+            "x": 11,
+            "y": 368,
+            "w": 278,
+            "h": 158
+          },
+          "docW": 430,
+          "winW": 430
+        },
+        "2": {
+          "phase": "2",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note"
+          ],
+          "minFont": 13.748,
+          "focus": {
+            "x": 11,
+            "y": 368,
+            "w": 278,
+            "h": 158
+          },
+          "docW": 430,
+          "winW": 430
+        },
+        "3": {
+          "phase": "3",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 13.748,
+          "focus": {
+            "x": 11,
+            "y": 536,
+            "w": 278,
+            "h": 168
+          },
+          "docW": 430,
+          "winW": 430
+        },
+        "4": {
+          "phase": "4",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 13.748,
+          "focus": {
+            "x": 11,
+            "y": 200,
+            "w": 278,
+            "h": 138
+          },
+          "docW": 430,
+          "winW": 430
+        },
+        "5": {
+          "phase": "5",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "count",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 13.748,
+          "focus": {
+            "x": 11,
+            "y": 54,
+            "w": 278,
+            "h": 308
+          },
+          "docW": 430,
+          "winW": 430
+        }
+      }
     },
     {
-      "name": "step4-zh-430-previous",
-      "phase": "3",
-      "minFont": 13.748,
-      "chunk": true,
-      "halfOpen": true,
-      "cap": true,
-      "remote": true,
-      "focus": {
-        "x": 11,
-        "y": 496,
-        "w": 278,
-        "h": 88
+      "name": "zh-430-previous",
+      "phases": {
+        "0": {
+          "phase": "0",
+          "chunks": 0,
+          "roles": [
+            "before",
+            "after"
+          ],
+          "minFont": 13.748,
+          "focus": {
+            "x": 11,
+            "y": 54,
+            "w": 278,
+            "h": 138
+          },
+          "docW": 430,
+          "winW": 430
+        },
+        "1": {
+          "phase": "1",
+          "chunks": 1,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-cap",
+            "cap-note"
+          ],
+          "minFont": 13.748,
+          "focus": {
+            "x": 11,
+            "y": 368,
+            "w": 278,
+            "h": 158
+          },
+          "docW": 430,
+          "winW": 430
+        },
+        "2": {
+          "phase": "2",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note"
+          ],
+          "minFont": 13.748,
+          "focus": {
+            "x": 11,
+            "y": 368,
+            "w": 278,
+            "h": 158
+          },
+          "docW": 430,
+          "winW": 430
+        },
+        "3": {
+          "phase": "3",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 13.748,
+          "focus": {
+            "x": 11,
+            "y": 536,
+            "w": 278,
+            "h": 168
+          },
+          "docW": 430,
+          "winW": 430
+        },
+        "4": {
+          "phase": "4",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 13.748,
+          "focus": {
+            "x": 11,
+            "y": 200,
+            "w": 278,
+            "h": 138
+          },
+          "docW": 430,
+          "winW": 430
+        },
+        "5": {
+          "phase": "5",
+          "chunks": 2,
+          "roles": [
+            "before",
+            "after",
+            "count",
+            "plan-chunk",
+            "plan-chunk",
+            "cap-note",
+            "zoom-chunk",
+            "half-open"
+          ],
+          "minFont": 13.748,
+          "focus": {
+            "x": 11,
+            "y": 54,
+            "w": 278,
+            "h": 308
+          },
+          "docW": 430,
+          "winW": 430
+        }
+      }
+    }
+  ],
+  "deepRows": [
+    {
+      "name": "en-desktop",
+      "open": true,
+      "head": true,
+      "body": {
+        "clientW": 489,
+        "scrollW": 489,
+        "left": 951,
+        "right": 1440
       },
-      "roles": [
-        "split",
-        "chunk",
-        "chunk-cap",
-        "empty"
-      ],
-      "svgTop": 167,
-      "svgH": 838,
-      "svgBottom": 1005,
-      "captionTop": 1018,
-      "captionBottom": 1140,
-      "controlsTop": 1012,
-      "controlsBottom": 1216,
-      "docH": 1268,
-      "docW": 430,
-      "winH": 844,
-      "aria": "画面按顺序形成：存档里是直播那一遍留下的四行。替换箭头先删掉这条音轨的旧行，再插入重读得到的三行终稿。出现 4 行出、3 行进的计数，以及说明：重读会把录音切成块，每块是半开样本区间，从起点样本到终点样本、终点样本不算，每次切最多 60 秒，远端服务器上限更小时按更小的；重读听不到字的音轨也照样换成空集合。",
-      "finalTexts": [
-        "整组换掉 · 不是往后加",
-        "存档 = 存会议文字的地方",
-        "之前 · 存档",
-        "hi",
-        "everyone",
-        "sounds good",
-        "the next release is Friday",
-        "直播的 4 行",
-        "↓ 替换 · 先删，再插",
-        "之后 · 存档",
-        "hi everyone",
-        "sounds good",
-        "the next release is Friday",
-        "终稿的 3 行",
-        "4 出 · 3 进",
-        "·",
-        "直播在停顿处把 “hi”/“everyone” 切成两行",
-        "·",
-        "切块：样本 [start, end)，终点不算",
-        "每次切最多 60 秒，远端服务器上限更小时按更小的",
-        "·",
-        "重读没字 → 也换成空集合",
-        "出处：meetings.go（ReplaceSegments）。",
-        "循环"
-      ]
+      "past": [],
+      "katexError": false
+    },
+    {
+      "name": "zh-desktop",
+      "open": true,
+      "head": true,
+      "body": {
+        "clientW": 489,
+        "scrollW": 489,
+        "left": 951,
+        "right": 1440
+      },
+      "past": [],
+      "katexError": false
+    },
+    {
+      "name": "en-360",
+      "open": true,
+      "head": true,
+      "body": {
+        "clientW": 360,
+        "scrollW": 360,
+        "left": 0,
+        "right": 360
+      },
+      "past": [],
+      "katexError": false
+    },
+    {
+      "name": "zh-360",
+      "open": true,
+      "head": true,
+      "body": {
+        "clientW": 360,
+        "scrollW": 360,
+        "left": 0,
+        "right": 360
+      },
+      "past": [],
+      "katexError": false
+    },
+    {
+      "name": "en-390",
+      "open": true,
+      "head": true,
+      "body": {
+        "clientW": 390,
+        "scrollW": 390,
+        "left": 0,
+        "right": 390
+      },
+      "past": [],
+      "katexError": false
+    },
+    {
+      "name": "zh-390",
+      "open": true,
+      "head": true,
+      "body": {
+        "clientW": 390,
+        "scrollW": 390,
+        "left": 0,
+        "right": 390
+      },
+      "past": [],
+      "katexError": false
+    },
+    {
+      "name": "en-430",
+      "open": true,
+      "head": true,
+      "body": {
+        "clientW": 430,
+        "scrollW": 430,
+        "left": 0,
+        "right": 430
+      },
+      "past": [],
+      "katexError": false
+    },
+    {
+      "name": "zh-430",
+      "open": true,
+      "head": true,
+      "body": {
+        "clientW": 430,
+        "scrollW": 430,
+        "left": 0,
+        "right": 430
+      },
+      "past": [],
+      "katexError": false
     }
   ]
 }

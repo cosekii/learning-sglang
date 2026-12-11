@@ -11,45 +11,50 @@
     {
       "view": "en-desktop",
       "step": 4,
+      "phase": 5,
       "answers": {
-        "chunk": "chunks: samples [start, end), the end sample not counted;\neach cut ≤ 60 s, or the remote server's smaller cap",
-        "retell": "The replace operation deletes the live lines and inserts the re-read lines. A chunk's range is defined as a sample [start, end), where the end sample is not counted. Each cut must be ≤ 60 seconds, or it will be capped by the remote server's smaller limit. If a track has no words re-read, it replaces with an empty set.",
+        "chunk": "0–40 s, 40–60 s, 0 s, 60 s, 100, 160, samples 100–159, 160 not in this chunk, 4 lines out, 3 lines in",
+        "retell": "The WAV is split into chunks at 40 seconds, with the first chunk being 0-40 seconds and the second chunk being 40-60 seconds. The sample range [100, 160) includes samples 100-159, and sample 160 is not in this chunk. The store removes 4 lines and inserts 3 lines.",
         "layout": "No."
       }
     },
     {
       "view": "zh-desktop",
       "step": 4,
+      "phase": 5,
       "answers": {
-        "chunk": "切块：样本区间 [start, end)，终点样本不算；\n每次切最多 60 秒，远端服务器上限更小时按更小的",
-        "retell": "这一遍替换将直播行整组换成终稿行，不是往后加。切块时每一块的范围是样本区间[start, end)，终点样本不算；最多60秒，远端服务器上限更小时按更小的。",
+        "chunk": "0–40 秒\n40–60 秒\nmin(60 秒, 40 秒) = 40 秒\n[100, 160)\n样本 100–159; 160 不属于这一块\n4 行出、3 行进",
+        "retell": "远端只允许 40 秒后 WAV 被切成 0-40 秒和 40-60 秒两段。[100, 160) 包含样本 100-159，160 不属于这一块。最后存档换掉 4 行，放进 3 行。",
         "layout": "根据图片内容，以下逐项回答：\n\n1. **文字互相盖住**：没有。\n2. **文字超出方框**：没有。\n3. **文字小到读不清**：没有。\n\n图片中的文字清晰可见，没有出现文字互相盖住、超出方框或小到读不清的情况。"
       }
     },
     {
       "view": "zh-360",
       "step": 4,
+      "phase": 5,
       "answers": {
-        "chunk": "切块：样本 [start, end)，终点不算",
-        "retell": "这一遍替换将直播中的“hi”和“everyone”分别拆分成两行。切块时每一块的范围从“start”到“end”，终点不算。每块最长为4行，远端上限更小时则按更小的范围切分。",
+        "chunk": "0–40 秒\n40–60 秒\nmin(60 秒, 40 秒) = 40 秒\n[100, 160)\n样本 100–159\n160 不属于这一块\n4 出·3 进",
+        "retell": "远端只允许 40 秒后 WAV 被切成 0-40 秒和 40-60 秒两段。[100, 160) 包含 100 到 160 秒的样本，其中 100 到 109 秒的样本不算。最后存档换掉 3 行，放进 3 行。",
         "layout": "根据图片内容，以下逐项回答：\n\n1. **文字互相盖住**：没有。\n2. **文字超出方框**：没有。\n3. **文字小到读不清**：没有。\n\n图片中的文字清晰可见，没有出现文字互相盖住、超出方框或小到读不清的情况。"
       }
     },
     {
       "view": "zh-390",
       "step": 4,
+      "phase": 5,
       "answers": {
-        "chunk": "整组换掉·不是往后加\n存档 = 存会议文字的地方\n\n之前·存档\nhi\neveryone\nsounds good\nthe next release is Friday\n\n直播的 4 行\n\n↓ 替换·先删，再插\n\n之后·存档\nhi everyone\nsounds good\nthe next release is Friday\n\n终稿的 3 行",
-        "retell": "这一遍替换将直播内容中的多余行删除，只保留必要的行数。切块时每一块的范围由直播内容的行数决定，最多为4行。远端上限更小时，直播内容的行数会相应减少。",
+        "chunk": "0–40 秒\n40–60 秒\nmin(60 秒, 40 秒) = 40 秒\n[100, 160)\n样本 100–159\n160 不属于这一块\n4 出·3 进",
+        "retell": "远端只允许 40 秒后 WAV 被切成 0-40 秒和 40-60 秒两段。[100, 160) 包含 40-60 秒的样本，0-40 秒的样本不算。最后存档换掉 3 行，放进 3 行。",
         "layout": "根据图片内容，以下逐项回答：\n\n1. **文字互相盖住**：没有。\n2. **文字超出方框**：没有。\n3. **文字小到读不清**：没有。\n\n图片中的文字清晰可见，没有出现文字互相盖住、超出方框或小到读不清的情况。"
       }
     },
     {
       "view": "zh-430",
       "step": 4,
+      "phase": 5,
       "answers": {
-        "chunk": "整组换掉·不是往后加\n存档 = 存会议文字的地方\n\n之前·存档\nhi\neveryone\nsounds good\nthe next release is Friday\n\n直播的 4 行\n\n↓ 替换·先删，再插\n\n之后·存档\nhi everyone\nsounds good\nthe next release is Friday\n\n终稿的 3 行",
-        "retell": "这一遍替换将直播的四行内容替换为终稿的三行内容。切块时每一块的范围从“之前·存档”到“之后·存档”，每块的范围是四行和三行内容。最多每块内容最多四行。远端上限更小时，每块内容的长度会相应减少。",
+        "chunk": "0–40 秒\n40–60 秒\nmin(60 秒, 40 秒) = 40 秒\n[100, 160)\n样本 100–159\n160 不属于这一块\n4 出 · 3 进",
+        "retell": "远端只允许 40 秒后 WAV 被切成 0-40 秒和 40-60 秒两段。[100, 160) 包含 0-40 秒的样本，40-60 秒的样本不算。最后存档换掉 3 行，放进 3 行。",
         "layout": "根据图片内容，以下逐项回答：\n\n1. **文字互相盖住**：没有。\n2. **文字超出方框**：没有。\n3. **文字小到读不清**：没有。\n\n图片中的文字清晰可见，没有出现文字互相盖住、超出方框或小到读不清的情况。"
       }
     }

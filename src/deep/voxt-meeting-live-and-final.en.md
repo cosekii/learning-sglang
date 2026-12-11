@@ -112,7 +112,7 @@ Step 4 shows what a successfully re-read track does to its live lines.
 - **BEFORE · the store**: the four lines from the live pass — `hi`, `everyone`, `sounds good`, `the next release is Friday` (Step 2's commit rule split "hi" and "everyone" at your pause).
 - The **REPLACE** arrow: delete these, insert the re-read.
 - **AFTER · the store**: the three final lines — the file read hears "hi everyone" as one sentence.
-- The count: 4 lines out · 3 lines in. Live split at your pause, the file read hears them together. The file read does its own cutting first: a chunk is a half-open sample range (start included, end not), cut at most 60 s apart by default, or at the remote ASR's smaller cap. A track with no words re-read replaces with an empty set too.
+- The count: 4 lines out · 3 lines in. Live split at your pause, the file read hears them together. The file read cuts the WAV into chunks first: a chunk is a half-open sample range (start included, end not), the planned span is at most 60 s by default or `min(60 s, CapMaxDur)` when the remote sets a smaller limit, and padding is added after the cut. A track with no words re-read replaces with an empty set too.
 
 ### The numbers on the stage
 
@@ -120,14 +120,17 @@ Step 4 shows what a successfully re-read track does to its live lines.
 |---|---|---|
 | lines deleted | given on stage | 4 (live) |
 | lines inserted | given on stage | 3 (final) |
-| default cut span | given on stage | 60 s |
-| remote cap | `min(60 s, CapMaxDur)` when the remote sets one | the smaller value |
+| default planned span | `MaxDur` | 60 s |
+| smaller remote limit | `min(60 s, 40 s)` | 40 s (this step's example) |
+| padding per chunk | 120 ms at each end | `2 × 120 ms = 240 ms` |
+| overlap after a normal cut | both neighbours pad into the gap | `2 × 120 ms = 240 ms` |
+| overlap after a hard cut | 1 s rewind + both pads | `1 s + 2 × 120 ms = 1.24 s` |
 
 The counts differ because the two passes segment differently (Step 2's pause rule against whole speech regions), not because lines were lost: replace is delete-then-insert, and any count is a valid result.
 
 ### How the file read cuts chunks
 
-`PlanChunks` works on the speech regions the VAD found, not on fixed time slots (`chunks.go:91-115`). Regions separated by a pause of 850 ms or less join into one span. Inside a span, the planner looks for a gap of at least 850 ms before the cap and cuts in the middle of that gap; if there is none, it cuts hard at the cap (`chunks.go:117-162`). The default cap is 60 s; when the remote ASR reports a smaller per-request limit, `CapMaxDur` wins (`chunks.go:26-57`). A `Chunk` stores `Start` and `End` as half-open sample indices, so sample `End` belongs to the next chunk, not this one (`chunks.go:10-13`). Each chunk gets 120 ms of padding at both ends (`chunks.go:164-172`), and a hard cut restarts 1 s before the cut, so neighbours overlap by 1 s (`chunks.go:133-137`). After the first, a chunk shorter than 600 ms merges into the previous one (`chunks.go:174-202`).
+`PlanChunks` works on the speech regions the VAD found, not on fixed time slots (`chunks.go:91-115`). Regions separated by a pause of 850 ms or less join into one span. Inside a span, the planner looks for a gap of at least 850 ms before the limit and cuts in the middle of that gap; if there is none, it cuts hard at the limit (`chunks.go:117-162`). `MaxDur` limits the planned span, not every emitted chunk: the default is 60 s, and when the remote ASR reports a smaller per-request limit, `min(MaxDur, CapMaxDur)` wins (`chunks.go:26-57`). A `Chunk` stores `Start` and `End` as half-open sample indices, so sample `End` is not part of this chunk; the next chunk may begin at `End` or later, and a span or file boundary can end the run (`chunks.go:10-13`). `clampChunk` then adds 120 ms of padding at both ends, so an emitted chunk can be longer than the planned span (`chunks.go:164-172`). After a hard cut the planner rewinds 1 s, and both neighbours then pad outward: the emitted ranges overlap by 1 s + 2 × 120 ms = 1.24 s. At an ordinary internal cut both neighbours still pad into the gap, so they overlap by 2 × 120 ms = 240 ms (`chunks.go:133-137`). After the first, a chunk shorter than 600 ms merges into the previous one (`chunks.go:174-202`).
 
 ### One transaction per track
 
