@@ -42,8 +42,8 @@
     caption: '31 fixed recordings get scored. The voices are synthetic, so real dictation scores worse.',
     captionZh: '31 段固定录音被打分。嗓音是合成的，真人说的话分数更差。',
   }, {
-    caption: 'Key presses and permission dialogs need a real Mac. The manual lists about 80 minutes of these checks; this book did not run them.',
-    captionZh: '按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟的这些检查；本书没有跑。',
+    caption: 'Key presses and permission dialogs need a real Mac. The manual lists about 80 minutes of checks, model downloads excluded; this book ran none.',
+    captionZh: '按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟检查（不含模型下载）；本书没有跑。',
   }, {
     caption: 'The diary keeps keys out. Normal log lines take recognized text only if text logging is on.',
     captionZh: '日记不让钥匙进来。正常的日志行要打开文字记录才记识别文字。',
