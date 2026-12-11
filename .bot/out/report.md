@@ -13618,3 +13618,20 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **finding 计数**：新增／关闭 **0／0**；本单元是 Ch.15 复审重做，不关闭 review finding。
 - **提交**：`[d] Split Voxt Ch.15 summarize into three steps and prove Step 3's window mechanism`，含组件、双语 deep、MDX、生成 transcript、断言矩阵／冷读／VLM 脚本与本节；推 `origin/tutorials`。
 - **下一步（本线）**：完成本步后，按 owner 不等待，下一单元取 Ch.16 `logs-tests-and-evaluation`，避开暂缓的 Voxt-116～125 与已推待审的 135～143。
+
+## lane d · 2026-12-11 13:48 · Voxt Ch.15 复审第三轮：旧步引用、4,000 重排、JSON 嵌套、构造标注、手机 rune、3／4／5 断言矩阵（更正 13:25 段）
+
+- **来源**：复审在 `b17fec85` 提出六点：① 拆步后 Ch.16 仍引用 `Ch. 15 Step 6`、Ch.15 deep 地图仍写 6 步、`transcript/README.md` 仍写 Ch.15 6 步；② Step 4 用 `9 → 3 → 1` 配满 4,000 字答案站不住，`groupSummaryUnits` 每两段加两个换行，`3 × 4,000 + 2 × 2 = 12,004 > 12,000`；③ Step 5 画成平的 `title／content／todo_list`，而 `DefaultSummaryPrompt` 要有两个顶层键 `transcript_summary`（内嵌 title、content）和 `todo_list`；④ 100,000 字长条丢了「构造例」，且 `SummaryWindows` 还会按句末切，`ceil(100,000/12,000)=9` 不保证；⑤ 手机 rune 解释只剩 `rune = 1 character`，漏了空格与标点；⑥ 断言矩阵只覆盖 Step 3，且负控实际失败数与报告写的 38 不符。本段更正 13:25 段的这些内容与数字。
+- **旧步引用**：`LogsTestsEvaluation.svelte:202,205`、`logs-tests-and-evaluation.mdx` 英中 Step 1、双语 deep `:7` 的 `Ch. 15 Step 6`／「第 15 章第 6 步」改为 **Step 8／第 8 步**；Ch.15 双语 deep 的章地图改为 `summarize (3–5) · ask (6) · export (7) · evidence (8)`；`transcript/README.md` 只把第 15 行 6 改成 8，其余全量重生成的旧脏已还原；`transcript/voxt/logs-tests-and-evaluation.md` 重生成。
+- **Step 4 重排（构造 3,998 字答案）**：舞台改成九段 `3,998` 字答案，并给出 `3 × 3,998 + 2 × 2 = 11,998 ≤ 12,000`，所以三段一组，`9 → 3 → 1` 成立；同时写明满上限时 `3 × 4,000 + 2 × 2 = 12,004 > 12,000`，会走 `9 → 5 → 3 → 2 → 1`。组件、双语 deep 的公式／符号表／舞台数、MDX、transcript、断言全部按此同步。
+- **Step 5 嵌套 schema**：舞台改成 `transcript_summary: { title, content }` ＋ `todo_list`，并写 **2 个顶层键、3 个叶子值**；组件加 `data-keys=2`，读出 `title／content／todo_list` 三个叶子；双语 ARIA／deep 公式与表、MDX、transcript 同步为 `DefaultSummaryPrompt` 的两顶层键结构。
+- **构造标注与句末切**：Step 3 的 100,000 字长条在桌面、手机、ARIA 恢复 `(CONSTRUCTED)`／「构造例」；桌面与手机各加一条脚注「构造输入按 12,000 字上限切；真实文字还会按句末切」，双语 deep 与 MDX 也写明 `ceil(100,000/12,000)=9` 只对这个切点落在上限的构造输入成立。
+- **手机 rune**：Step 2 手机批上限框拆成两行 `rune = 1 character` ＋ `a space or punctuation mark counts too`／「rune = 1 个字符」＋「空格和标点也各算一个」，与桌面、ARIA、deep、MDX 的完整规则一致；mobile 三宽无断裂。
+- **证据矩阵（Steps 3／4／5，`.bot/out/voxt15-states.mjs` → `.bot/out/voxt15-states/`，18 入口 × 3 态 = 54 张）**：English desktop、中文 desktop、中文 390 × 直开／前一步 × p0／p1／pf。断言 Step 3 `data-windows` 0→1→9 且末相 9 个 `[data-window]`；Step 4 `data-answer-cards` 9→3→1；Step 5 `data-fields` 0→1→3、`data-keys` 末相 2；另断言步号、相位到达、p1／pf 的 145／3,998／11,998／transcript_summary 文本与末相 ARIA。正跑 **`18 entries x 3 states asserted`、exit 0**；`NEGATIVE=1` 翻错期望后 **`FAIL 102 assertion(s)`、exit 1**（实际计数，更正上一段的 38）。
+- **代理冷读（真实 transcript）**：两读者跑 Steps 3／4／5，**R3 与 HOLES 基本 NONE**（30B 对 Step 3 的 `runes` 仍有保留，但 Step 2 已给白话定义）；R5 认为大数都有比较。R2 代理仍过拆（30B 把 `window`／`12,000`、JSON 键／叶子拆成多个），机械 `readability` 三步均 **0 个机械问题（新术语 ≤1）**，R2 记 2 并保留分歧；R4 30B 把舞台公式当长句，caption 两句且机械门 0，记 2。
+- **视觉代理**：`qwen2.5vl:7b` 对 18 个入口的 R6 给出 **0／1／2 混杂**，不再是一律 1；本段 R6 用机制状态（同一领域对象计数改变、被焦点框高亮、定时自动推进）记 **2**，VLM 只作噪声旁证，不作依据，也不写「已目检」。
+- **分数**：Steps 3／4／5 各 R1 2／R2 2／R3 2／R4 2／R5 2／R6 2 = **12/12**（代理分歧已列）。真实儿童冷读与人眼实图仍归复审，不写成已验。
+- **硬门（dev 4329，收尾已停；`http:/` 已删，无 PPID-1 headless Chrome）**：`npm run build` **122 页**；`ONLY=15` transcript **8 steps**、`ONLY=16` **7 steps** 均无 flag；`ONLY=15／16` mobile 三宽与 `15 STEP=3／4／5 LANG=zh` 三宽均 `no layout breaks`；`deep-check 15／16` 为 **8／7 steps ok**；`zh-check 15／16` **all clear**；`15 STEP=3／4／5` 与 `16 STEP=1` readability 均 **0 mechanical**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **finding 计数**：新增／关闭 **0／0**；本单元是 Ch.15 复审重做，不关闭 review finding。
+- **提交**：`[d] Fix Voxt Ch.15 step references, 4,000 regroup, JSON nesting and Step 4/5 evidence`，含 Ch.15／16 组件、双语 deep、MDX、两章 transcript、README 一行、断言／冷读／VLM 证据与本节；推 `origin/tutorials`。
+- **下一步（本线）**：完成本步后，按 owner 不等待，下一单元取 Ch.16 `logs-tests-and-evaluation`，避开暂缓的 Voxt-116～125 与已推待审的 135～143。

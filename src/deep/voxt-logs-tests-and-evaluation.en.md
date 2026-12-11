@@ -4,7 +4,7 @@
 
 ### On the stage
 
-- The question bar quotes Ch. 15 Step 6's closing question: which claims have tests or evaluation evidence?
+- The question bar quotes Ch. 15 Step 8's closing question: which claims have tests or evaluation evidence?
 - The six-station route returns with the names from Ch. 1 Step 2: YOU PRESS → HELPER → SOUND → WORDS → TIDY WORDS → YOU SEE TEXT → SAVE TEXT.
 - Three tag cards appear one at a time, each with its colour and a one-line gloss: **CODE TEST** (blue) — the app checks itself and can re-run any time; **SAMPLE EVAL** (amber) — fixed recordings, scored, the same ones every run; **REAL CHECK** (dark) — a person on a real Mac, which cannot be faked. As each card appears, its coloured dot lands on the question bar.
 - The chapter map: tests (2), samples (3), a real Mac (4), the diary (5), the whole map (6), the release ladder (7).

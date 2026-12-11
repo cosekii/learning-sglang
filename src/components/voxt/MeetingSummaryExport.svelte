@@ -68,14 +68,14 @@
     en: 'The picture builds in order: the five stored lines pack into one batch, five lines and 106 runes against the limits 250 lines and 20,000 runes. A rune is one character; a space or punctuation mark counts too. The request goes out as a JSON list with the dictionary riding along, the answer fixes Preeya to Priya but leaves line 4 out, and the stored transcript changes only that one word. A last line says a failed batch keeps its lines and the rest land in one save.',
     zh: '画面按顺序形成：五行存稿打进一批，5 行、106 字对照上限 250 行、20,000 字。一个 rune 是一个字符，空格和标点也各算一个。请求以 JSON 清单发出，词典跟着走；答案把 Preeya 改成 Priya，但漏了第 4 行；存回的终稿只改了那一个词。最后一行说失败的一批保留原文，其余批次一次存回。',
   }, {
-    en: `The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and the five lines plus the four line breaks between them are ${recordRunes} runes, which fit one 12,000-rune window (${recordLineSum} + ${recordNewlines} line breaks = ${recordRunes}). Then a long call of 100,000 runes appears as one bar and splits into 9 windows, one per 12,000-rune chunk.`,
-    zh: `画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 ${recordRunes} 字，装进一个 12,000 字的窗（${recordLineSum} + ${recordNewlines} = ${recordRunes}）。接着一场 100,000 字的长会议画成一根长条，再切成 9 个窗，每窗 12,000 字一块。`,
+    en: `The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and the five lines plus the four line breaks between them are ${recordRunes} runes, which fit one 12,000-rune window (${recordLineSum} + ${recordNewlines} line breaks = ${recordRunes}). Then a constructed long call of 100,000 runes appears as one bar and splits into 9 windows, one per 12,000-rune chunk; this constructed input cuts at the cap, while real text also cuts at sentence boundaries.`,
+    zh: `画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 ${recordRunes} 字，装进一个 12,000 字的窗（${recordLineSum} + ${recordNewlines} = ${recordRunes}）。接着一场构造的长会议 100,000 字画成一根长条，再切成 9 个窗，每窗 12,000 字一块；这个构造输入按上限切，真实文字还会在句末切。`,
   }, {
-    en: 'The picture builds in order: nine short window answers appear, each at most 4,000 runes. They merge into three, then into one, so the nine answers become 3 then 1.',
-    zh: '画面按顺序形成：九个短的窗答案出现，每个最多 4,000 字。它们并成三个，再并成一个，所以九段答案变成 3 段再变成 1 段。',
+    en: 'The picture builds in order: nine window answers of 3,998 runes each appear. Three answers plus the two line breaks between them are 3 × 3,998 + 2 × 2 = 11,998, under the 12,000-rune window, so three answers go into one group; the nine answers merge into three, then into one.',
+    zh: '画面按顺序形成：九段窗答案出现，每段 3,998 字。三段答案加上它们之间的两个换行是 3 × 3,998 + 2 × 2 = 11,998，在 12,000 字的窗内，所以三段并成一组；九段答案并成三段，再并成一段。',
   }, {
-    en: 'The picture builds in order: one empty JSON object appears, then its fields fill in — title, content, todo_list — and it is stored on the meeting row. The summary is written in your main language.',
-    zh: '画面按顺序形成：一个空的 JSON 对象出现，然后字段逐个填上——title、content、todo_list——再存到会议行上。总结用你的主要语言写。',
+    en: 'The picture builds in order: one empty JSON object appears, then its top-level key transcript_summary opens and fills with title and content, then todo_list appears — two top-level keys and three leaf values — and it is stored on the meeting row. The summary is written in your main language.',
+    zh: '画面按顺序形成：一个空的 JSON 对象出现，然后顶层键 transcript_summary 打开，填上 title 和 content，再出现 todo_list——两个顶层键、三个叶子值——再存到会议行上。总结用你的主要语言写。',
   }, {
     en: 'The picture builds one window at a time: a pre-windowed fixture of six windows, one line each. The question who will send the file splits into the words who, will, send, the and file. The score appears one window at a time: window 1 is 0, then window 2 is 2, window 3 is 4, window 4 is 1, window 5 is 4, window 6 is 3. Then the top windows fill one at a time: window 3 at 4, then window 5 ties at 4 but the earlier window 3 wins, then window 6 at 3 gives the top three windows 3, 5 and 6. Their lines join in order: 35, then plus 2 and 26 gives 63, then plus 2 and 25 gives 90, so 35 + 26 + 25 + 2 + 2 = 90, under the 6,000-rune cap; each +2 is the blank line between two windows, two newline runes, and a rune is one character, with a space or a punctuation mark counting too. The request carries the question, earlier Q&A, the summary and those windows, the transcript outranks the summary, and the answer Speaker 1 on Friday is read from window 3. A last line says a whole-meeting question takes the first and last window. The fixture is pre-windowed: cutting a raw transcript into windows is not shown.',
     zh: '画面一次长一个窗：预先切好的六个窗，每窗一行。问题 who will send the file 拆成 who、will、send、the、file 这几个词。得分一个窗一个窗出现：第 1 窗 0，接着第 2 窗 2、第 3 窗 4、第 4 窗 1、第 5 窗 4、第 6 窗 3。然后靠前的窗一个接一个亮起：第 3 窗是 4，接着第 5 窗也是 4 但靠前的第 3 窗胜出，第 6 窗是 3，前三名是第 3、5、6 窗。它们的行按顺序合并：35，加 2 和 26 得 63，再加 2 和 25 得 90，即 35 + 26 + 25 + 2 + 2 = 90，在 6,000 字上限内；每个 +2 是两个窗之间的空行，也就是两个换行 rune，而一个 rune 是一个字符，空格和标点也各算一个。请求带着问题、历史问答、总结和这些窗，终稿比总结更算数，答案 Speaker 1 周五发从第 3 窗读出。最后一行说问整场的问题取第一窗加最后一窗。这是预先切好的示范，不画把原始终稿切成窗的过程。',
@@ -150,6 +150,9 @@
 
   const longWindows = Math.ceil(VOXT_LONG_MEETING_RUNES / VOXT_SUMMARY_WINDOW_MAX_RUNES);
   const capK = (VOXT_SUMMARY_INTERMEDIATE_MAX_RUNES / 1000).toFixed(0);
+  // Constructed answers just under the 4,000 cap, so three plus two separators fit one 12,000 window.
+  const answerRunes = 3998;
+  const answerJoin = 3 * answerRunes + 2 * 2;
   // Step 4's fixture is pre-windowed: each line IS one window, so ranking and joining can be checked by hand.
   const askTerms = ['who', 'will', 'send', 'the', 'file'];
   const askWindows = [
@@ -348,11 +351,12 @@
             <text x="30" y={114 + i * 25} class="mono">{line.span} · {#if landed}<tspan font-weight="700" fill="var(--gen)">{shown.length > 24 ? shown.slice(0, 23) + '…' : shown}</tspan>{:else}{shown.length > 24 ? shown.slice(0, 23) + '…' : shown}{/if}</text>
           {/each}
           {#if phase >= 1}
-            <rect x="15" y="260" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <rect x="15" y="260" width="270" height="108" rx="10" fill="var(--bg)" stroke="var(--line)" />
             <text x="30" y="284" class="label">{t('ONE BATCH HOLDS', '一批的上限')}</text>
             <text x="30" y="310" class="formula">{VOXT_POST_MEETING_LINES} ≤ {VOXT_CORRECT_BATCH_LINES} {t('lines', '行')}</text>
             <text x="30" y="334" class="formula">{textRunes} ≤ {(VOXT_CORRECT_BATCH_RUNES / 1000).toFixed(0)},000 {t('runes → 1 request', '字 → 1 个请求')}</text>
-            <text x="30" y="354" class="detail">{t('rune = 1 character', 'rune = 1 个字符')}</text>
+            <text x="30" y="350" class="detail">{t('rune = 1 character', 'rune = 1 个字符')}</text>
+            <text x="30" y="364" class="detail">{t('a space or punctuation mark counts too', '空格和标点也各算一个')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="15" y="372" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
@@ -393,12 +397,12 @@
                 <text x="40" y="278" class="label">{t('WINDOW 1 · 145 RUNES (FITS 12,000)', '窗 1 · 145 字（12,000 以内）')}</text>
                 <text x="40" y="302" class="detail">{t('one chunk the model can read at once', '模型一次能读的一块')}</text>
                 {#if phase >= 2}
-                  <text x="40" y="352" class="label">{t('THE SAME CALL AT FULL LENGTH · 100,000 RUNES', '同一场会议完整长度 · 100,000 字')}</text>
+                  <text x="40" y="352" class="label">{t('THE SAME CALL AT FULL LENGTH · 100,000 RUNES (CONSTRUCTED)', '同一场会议完整长度 · 100,000 字（构造例）')}</text>
                   <rect x="20" y="362" width="680" height="26" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
                   <text x="680" y="409" text-anchor="end" class="detail">{t('too long for one window', '一个窗装不下')}</text>
                 {/if}
               {:else}
-                <text x="40" y="278" class="label">{t('THE SAME CALL AT FULL LENGTH · 100,000 RUNES → 9 WINDOWS', '同一场会议完整长度 · 100,000 字 → 9 个窗')}</text>
+                <text x="40" y="278" class="label">{t('THE SAME CALL AT FULL LENGTH · 100,000 RUNES → 9 WINDOWS (CONSTRUCTED)', '同一场会议完整长度 · 100,000 字 → 9 个窗（构造例）')}</text>
                 {#each Array.from({ length: longWindows }) as _, k}
                   <rect x={20 + k * 75} y="292" width="70" height="34" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" data-window={k + 1} />
                   <text x={55 + k * 75} y="314" text-anchor="middle" class="tag">w{k + 1}</text>
@@ -407,6 +411,7 @@
               {/if}
             </g>
           {/if}
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('This constructed input cuts at the 12,000-rune cap; real text also cuts at sentence boundaries.', '这个构造输入在 12,000 字上限切；真实文字还会按句子边界切。')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/meeting/manager_summary.go, summary.go.', '出处：internal/meeting/manager_summary.go、summary.go。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="216" rx="10" fill="var(--bg)" stroke="var(--fg)" />
@@ -425,11 +430,11 @@
                 <text x="30" y="372" class="label">{t('WINDOW 1 · 145 RUNES', '窗 1 · 145 字')}</text>
                 <text x="30" y="396" class="detail">{t('fits 12,000', '12,000 以内')}</text>
                 {#if phase >= 2}
-                  <text x="30" y="456" class="label">{t('FULL LENGTH · 100,000 RUNES', '完整长度 · 100,000 字')}</text>
+                  <text x="30" y="456" class="label">{t('FULL LENGTH · 100,000 RUNES (CONSTRUCTED)', '完整长度 · 100,000 字（构造例）')}</text>
                   <rect x="15" y="466" width="270" height="22" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
                 {/if}
               {:else}
-                <text x="30" y="456" class="label">{t('FULL LENGTH · 100,000 → 9 WINDOWS', '完整长度 · 100,000 → 9 个窗')}</text>
+                <text x="30" y="456" class="label">{t('FULL LENGTH · 100,000 → 9 WINDOWS (CONSTRUCTED)', '完整长度 · 100,000 → 9 个窗（构造例）')}</text>
                 {#each Array.from({ length: longWindows }) as _, k}
                   <rect x={15 + (k % 3) * 90} y={470 + Math.floor(k / 3) * 28} width="80" height="22" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" data-window={k + 1} />
                   <text x={55 + (k % 3) * 90} y={485 + Math.floor(k / 3) * 28} text-anchor="middle" class="tag">w{k + 1}</text>
@@ -438,6 +443,7 @@
               {/if}
             </g>
           {/if}
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Constructed; real text also cuts at sentences.', '构造例；真实文字也按句末切。')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: manager_summary.go, summary.go.', '出处：manager_summary.go、summary.go。')}</text>
         {/if}
       {:else if step === 3}
@@ -449,23 +455,24 @@
               {#each Array.from({ length: longWindows }) as _, k}
                 <rect x={20 + k * 75} y="90" width="70" height="60" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" data-card={k + 1} />
                 <text x={55 + k * 75} y="116" text-anchor="middle" class="tag">w{k + 1}</text>
-                <text x={55 + k * 75} y="136" text-anchor="middle" class="detail">{t(`≤${capK},000`, `≤${capK},000`)}</text>
+                <text x={55 + k * 75} y="136" text-anchor="middle" class="detail">{answerRunes.toLocaleString()}</text>
               {/each}
             {:else if phase === 1}
               {#each [0, 1, 2] as j}
                 <rect x={20 + j * 226} y="90" width="210" height="90" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" stroke-width="1.5" data-card={j + 1} />
                 <text x={125 + j * 226} y="124" text-anchor="middle" class="label">3 {t('answers', '段答案')}</text>
-                <text x={125 + j * 226} y="150" text-anchor="middle" class="detail">{t(`≤ ${capK},000 runes each`, `每段 ≤ ${capK},000 字`)}</text>
+                <text x={125 + j * 226} y="150" text-anchor="middle" class="detail">{t(`3 × 3,998 + 2 × 2 = 11,998`, `3 × 3,998 + 2 × 2 = 11,998`)}</text>
               {/each}
             {:else}
               <rect x="20" y="90" width="680" height="110" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" stroke-width="1.5" data-card="1" />
               <text x={W / 2} y="140" text-anchor="middle" class="label">{t('1 summary of the 9 answers', '九段答案合成 1 段总结')}</text>
-              <text x={W / 2} y="168" text-anchor="middle" class="detail">{t(`still ≤ ${capK},000 runes`, `仍 ≤ ${capK},000 字`)}</text>
+              <text x={W / 2} y="168" text-anchor="middle" class="detail">{t(`3 × 3,998 + 2 × 2 = ${answerJoin.toLocaleString()} ≤ 12,000`, `3 × 3,998 + 2 × 2 = ${answerJoin.toLocaleString()} ≤ 12,000`)}</text>
             {/if}
           </g>
           {#if phase >= 1}
-            <text x={W / 2} y="240" text-anchor="middle" class="formula">{t(`9 window answers, each ≤ ${capK},000 runes`, `九个窗答案，每段 ≤ ${capK},000 字`)}</text>
-            <text x={W / 2} y="274" text-anchor="middle" class="formula">{phase >= 2 ? t('9 → 3 → 1 answer', '9 → 3 → 1 段答案') : t('9 → 3 summaries', '9 → 3 段总结')}</text>
+            <text x={W / 2} y="210" text-anchor="middle" class="formula">{t(`9 window answers of ${answerRunes.toLocaleString()} runes`, `九个窗答案，每段 ${answerRunes.toLocaleString()} 字`)}</text>
+            <text x={W / 2} y="242" text-anchor="middle" class="formula">{t(`each group: 3 × ${answerRunes.toLocaleString()} + 2 × 2 = ${answerJoin.toLocaleString()} ≤ 12,000`, `每组：3 × ${answerRunes.toLocaleString()} + 2 × 2 = ${answerJoin.toLocaleString()} ≤ 12,000`)}</text>
+            <text x={W / 2} y="276" text-anchor="middle" class="formula">{phase >= 2 ? t('9 → 3 → 1 answer', '9 → 3 → 1 段答案') : t('9 → 3 summaries', '9 → 3 段总结')}</text>
           {/if}
           {#if phase >= 3}
             <text x={W / 2} y="316" text-anchor="middle" class="detail">{t('summarize again until one answer is left', '一直再总结，直到只剩一段答案')}</text>
@@ -476,25 +483,26 @@
             {#if phase === 0}
               {#each Array.from({ length: longWindows }) as _, k}
                 <rect x={20 + (k % 3) * 88} y={80 + Math.floor(k / 3) * 64} width="80" height="48" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" data-card={k + 1} />
-                <text x={60 + (k % 3) * 88} y={108 + Math.floor(k / 3) * 64} text-anchor="middle" class="tag">w{k + 1} ≤{capK}k</text>
+                <text x={60 + (k % 3) * 88} y={108 + Math.floor(k / 3) * 64} text-anchor="middle" class="tag">w{k + 1} {answerRunes.toLocaleString()}</text>
               {/each}
             {:else if phase === 1}
               {#each [0, 1, 2] as j}
                 <rect x="15" y={80 + j * 64} width="270" height="52" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" stroke-width="1.5" data-card={j + 1} />
-                <text x="150" y={111 + j * 64} text-anchor="middle" class="label">3 {t(`answers ≤${capK},000 each`, `段答案，每段 ≤${capK},000`)}</text>
+                <text x="150" y={111 + j * 64} text-anchor="middle" class="label">3 {t('answers', '段答案')} · 11,998</text>
               {/each}
             {:else}
               <rect x="15" y="80" width="270" height="96" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" stroke-width="1.5" data-card="1" />
               <text x="150" y="122" text-anchor="middle" class="label">{t('1 summary of 9', '九段合成 1 段')}</text>
-              <text x="150" y="150" text-anchor="middle" class="detail">≤ {capK},000 {t(`runes`, `字`)}</text>
+              <text x="150" y="150" text-anchor="middle" class="detail">{answerJoin.toLocaleString()} ≤ 12,000</text>
             {/if}
           </g>
           {#if phase >= 1}
-            <text x={W / 2} y="300" text-anchor="middle" class="formula">{t(`9 answers, each ≤ ${capK},000 runes`, `九段答案，每段 ≤ ${capK},000 字`)}</text>
-            <text x={W / 2} y="330" text-anchor="middle" class="formula">{phase >= 2 ? t('9 → 3 → 1', '9 → 3 → 1') : t('9 → 3 summaries', '9 → 3 段总结')}</text>
+            <text x={W / 2} y="310" text-anchor="middle" class="formula">{t(`9 answers of ${answerRunes.toLocaleString()} runes`, `九个答案，每段 ${answerRunes.toLocaleString()} 字`)}</text>
+            <text x={W / 2} y="342" text-anchor="middle" class="formula">{t(`3 × 3,998 + 2 × 2 = ${answerJoin.toLocaleString()}`, `3 × 3,998 + 2 × 2 = ${answerJoin.toLocaleString()}`)}</text>
+            <text x={W / 2} y="374" text-anchor="middle" class="formula">{phase >= 2 ? t('9 → 3 → 1', '9 → 3 → 1') : t('9 → 3 summaries', '9 → 3 段总结')}</text>
           {/if}
           {#if phase >= 3}
-            <text x={W / 2} y="370" text-anchor="middle" class="detail">{t('again until one is left', '一直再总结到剩一段')}</text>
+            <text x={W / 2} y="410" text-anchor="middle" class="detail">{t('again until one is left', '一直再总结到剩一段')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: summary.go.', '出处：summary.go。')}</text>
         {/if}
@@ -502,51 +510,55 @@
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('SUMMARIZE · THE ANSWER', '总结 · 交回的答案')}</text>
         <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('one JSON object stored on the meeting row', '一个 JSON 对象，存到会议行上')}</text>
         {#if !phone}
-          <g data-fields={phase >= 3 ? 3 : phase >= 2 ? 2 : phase >= 1 ? 1 : 0}>
-            <rect x="20" y="90" width="680" height="200" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
+          <g data-fields={phase >= 3 ? 3 : phase >= 2 ? 2 : phase >= 1 ? 1 : 0} data-keys={phase >= 3 ? 2 : 0}>
+            <rect x="20" y="90" width="680" height="230" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
             <text x="40" y="116" class="label blue">{t('THE ANSWER · ONE JSON OBJECT', '答案 · 一个 JSON 对象')}</text>
             {#if phase === 0}
-              <text x={W / 2} y="190" text-anchor="middle" class="detail">{'{ }'}</text>
+              <text x={W / 2} y="200" text-anchor="middle" class="detail">{'{ }'}</text>
             {/if}
             {#if phase >= 1}
-              <text x="40" y="150" class="mono">title · "Thursday plan"</text>
+              <text x="40" y="150" class="mono">transcript_summary: {'{'}</text>
+              <text x="64" y="178" class="mono">title: "Thursday plan"</text>
             {/if}
             {#if phase >= 2}
-              <text x="40" y="178" class="mono">content · "Priya joins Thursday; budget first, then the file…"</text>
+              <text x="64" y="206" class="mono">content: "Priya joins Thursday; budget first, then the file…"</text>
+              <text x="40" y="234" class="mono">{'}'}</text>
             {/if}
             {#if phase >= 3}
-              <text x="40" y="206" class="mono">todo_list · ["Speaker 1 sends the file Friday"]</text>
+              <text x="40" y="262" class="mono">todo_list: ["Speaker 1 sends the file Friday"]</text>
             {/if}
           </g>
           {#if phase >= 3}
-            <text x={W / 2} y="326" text-anchor="middle" class="formula">{t('stored on the meeting row: title + summary', '存到会议行上：标题 + 总结')}</text>
+            <text x={W / 2} y="350" text-anchor="middle" class="formula">{t('2 top-level keys · 3 leaf values · stored on the meeting row', '2 个顶层键 · 3 个叶子值 · 存到会议行上')}</text>
           {/if}
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('written in your main language', '用你的主要语言写')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: manager_summary.go, summary.go.', '出处：manager_summary.go、summary.go。')}</text>
         {:else}
-          <g data-fields={phase >= 3 ? 3 : phase >= 2 ? 2 : phase >= 1 ? 1 : 0}>
+          <g data-fields={phase >= 3 ? 3 : phase >= 2 ? 2 : phase >= 1 ? 1 : 0} data-keys={phase >= 3 ? 2 : 0}>
             <rect x="15" y="64" width="270" height="300" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
             <text x="30" y="90" class="label blue">{t('THE ANSWER · JSON', '答案 · JSON')}</text>
             {#if phase === 0}
               <text x="150" y="210" text-anchor="middle" class="detail">{'{ }'}</text>
             {/if}
             {#if phase >= 1}
-              <text x="30" y="130" class="mono">title · "Thursday plan"</text>
+              <text x="30" y="130" class="mono">transcript_summary: {'{'}</text>
+              <text x="48" y="154" class="mono">title: "Thursday plan"</text>
             {/if}
             {#if phase >= 2}
-              <text x="30" y="180" class="mono">content · "Priya joins</text>
-              <text x="30" y="200" class="mono">Thursday; budget first…"</text>
+              <text x="48" y="178" class="mono">content: "Priya joins</text>
+              <text x="48" y="198" class="mono">Thursday; budget first…"</text>
+              <text x="30" y="222" class="mono">{'}'}</text>
             {/if}
             {#if phase >= 3}
-              <text x="30" y="250" class="mono">todo_list · ["Speaker 1</text>
-              <text x="30" y="270" class="mono">sends the file Friday"]</text>
+              <text x="30" y="252" class="mono">todo_list: ["Speaker 1</text>
+              <text x="30" y="272" class="mono">sends the file Friday"]</text>
             {/if}
           </g>
           {#if phase >= 3}
-            <text x={W / 2} y="404" text-anchor="middle" class="formula">{t('stored: title + summary', '存回：标题 + 总结')}</text>
+            <text x={W / 2} y="404" text-anchor="middle" class="formula">{t('2 keys · 3 leaves · stored', '2 个键 · 3 个叶子 · 存回')}</text>
           {/if}
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('written in your main language', '用你的主要语言写')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: manager_summary.go, summary.go.', '出处：manager_summary.go、summary.go。')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: manager_summary.go, summary.go.', '出处: manager_summary.go、summary.go。')}</text>
         {/if}
       {:else if step === 5}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('ASK · PICKING WINDOWS', '追问 · 挑窗')}</text>

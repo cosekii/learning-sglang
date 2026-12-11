@@ -4,37 +4,37 @@
     {
       "tested": 3,
       "model": "qwen3:4b-instruct-2507-q4_K_M",
-      "excerpt_chars": 3009,
-      "response": "R1: The summary reads the meeting notes in small pieces, one at a time.  \n\nR2: YES  \n- The summary reads the transcript in windows  \n- One window holds 12,000 runes  \n\nR3: NONE  \n\nR4: NONE  \n\nR5: YES  \n- 145 runes: compared to 12,000 (total window size)  \n- 100,000 runes: compared to 12,000 (window size), and 9 windows (100,000 ÷ 12,000 = 8.33 → 9)  \n\nHOLES: NONE"
+      "excerpt_chars": 3133,
+      "response": "R1: The summary reads the meeting notes in small pieces, one piece at a time.  \n\nR2: YES  \n- The summary reads the transcript in windows  \n- One window holds 12,000 runes  \n\nR3: NONE  \n\nR4: NONE  \n\nR5: YES  \n- 145 runes: checked against 12,000 (145 ≤ 12,000)  \n- 100,000 runes: checked against 12,000 (100,000 ÷ 12,000 = 8.33 → 9 windows)  \n\nHOLES: NONE"
     },
     {
       "tested": 3,
       "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
-      "excerpt_chars": 3009,
-      "response": "R1: The summary reads the saved meeting transcript in chunks, each holding up to 12,000 characters.  \nR2: Yes — \"window\" as a chunk the model reads at once, and \"12,000 runes\" as the size limit.  \nR3: \"runes\" — the text says it means one character but doesn’t explain why it’s used instead of \"characters\" or \"words\".  \nR4: Yes — captions are short. The sentence “100,000 ÷ 12,000 = 8.33 → 9 windows” feels long.  \nR5: Yes — “12,000 runes” is compared to “100,000 runes → 9 windows” to show how many windows are needed.  \nHOLES: NONE"
+      "excerpt_chars": 3133,
+      "response": "R1: The summary reads the saved meeting transcript in chunks, each holding up to 12,000 characters.  \nR2: YES — \"window\" and \"runes\" are new ideas.  \nR3: runes  \nR4: YES — \"100,000 ÷ 12,000 = 8.33 → 9 windows\" feels long.  \nR5: YES — \"12,000 runes\" is compared to \"100,000 runes\" and split into 9 windows.  \nHOLES: NONE"
     },
     {
       "tested": 4,
       "model": "qwen3:4b-instruct-2507-q4_K_M",
-      "excerpt_chars": 3456,
+      "excerpt_chars": 3641,
       "response": "R1: Each short answer is made shorter until just one stays.  \n\nR2: NONE  \n\nR3: NONE  \n\nR4: NONE  \n\nR5: NONE  \n\nHOLES: NONE"
     },
     {
       "tested": 4,
       "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
-      "excerpt_chars": 3456,
-      "response": "R1: Each window’s answer is short, and they’re summarized again and again until only one answer remains.  \nR2: yes · window answer length · summarizing answers multiple times  \nR3: NONE  \nR4: yes · \"9 window answers, each ≤ 4,000 runes\" feels long  \nR5: yes · 9 → 3 → 1 is compared to the process; 4,000 runes is compared to the limit  \nHOLES: NONE"
+      "excerpt_chars": 3641,
+      "response": "R1: Each window’s answer is short, and they’re summarized again and again until only one answer is left.  \nR2: YES — the ideas are: (1) each window answer is short, and (2) the answers are summarized repeatedly until one remains.  \nR3: NONE  \nR4: YES — “9 window answers of 3,998 runes each group: 3 × 3,998 + 2 × 2 = 11,998 ≤ 12,000” feels long.  \nR5: YES — “12,000 runes” is checked against “11,998 ≤ 12,000” and “100,000 ÷ 12,000 = 8.33 → 9 windows” is compared to the number of windows. All big numbers are checked.  \nHOLES: NONE"
     },
     {
       "tested": 5,
       "model": "qwen3:4b-instruct-2507-q4_K_M",
-      "excerpt_chars": 4003,
+      "excerpt_chars": 4231,
       "response": "R1: The answer is just one simple thing: a title, a short message, and a list of things to do.  \n\nR2: NONE  \n\nR3: NONE  \n\nR4: NONE  \n\nR5: NONE  \n\nHOLES: NONE"
     },
     {
       "tested": 5,
       "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
-      "excerpt_chars": 4003,
+      "excerpt_chars": 4231,
       "response": "R1: The summary ends with one JSON object that has a title, a body, and a to-do list.  \nR2: YES — the ideas are: the answer is a JSON object, it has a title, a body, and a to-do list.  \nR3: NONE  \nR4: YES — \"one JSON object stored on the meeting row\" feels long.  \nR5: NONE  \nHOLES: NONE"
     }
   ]

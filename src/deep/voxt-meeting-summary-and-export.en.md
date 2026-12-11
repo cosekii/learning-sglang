@@ -8,7 +8,7 @@
 - Two boxes appear one at a time: **CORRECT · runs by itself** (fixes misheard words) and **SUMMARIZE · runs by itself** (writes a title and to-dos).
 - Two more appear below, marked **you click**: **ASK** (questions about the meeting) and **EXPORT** (clipboard or file).
 - The chain line: `transcript → correct → summary · runs by itself`, and the boundary: a failed correction still leads to a summary — it reads the recognised text.
-- Two lines: a switch in settings turns the auto chain off; the chapter map — the chain (1), correct (2), summarize (3), ask (4), export (5), the evidence question (6).
+- Two lines: a switch in settings turns the auto chain off; the chapter map — the chain (1), correct (2), summarize (3–5), ask (6), export (7), the evidence question (8).
 
 ### The chain, in code
 
@@ -94,12 +94,12 @@ Proofreading once waited for the meeting to end, and each recognition chunk was 
 
 - **The summary re-reads the store**: the transcript as `Speaker：text` record lines — `Me：can Priya join Thursday`, `Speaker 1：she reviews the budget first`, and three more.
 - `26 + 38 + 31 + 15 + 31 + 4 line breaks = 145 ≤ 12,000 runes → 1 window`: the sum is the five record lines' characters plus the four line breaks between them, so the 145 is checkable on the stage.
-- **A window** is one chunk the model reads at a time. The same call at full length (constructed, about three hours) is `100,000 runes`; one bar draws it, then splits into `⌈100,000 / 12,000⌉ = 9` window boxes.
+- **A window** is one chunk the model reads at a time. The same call at full length (constructed, about three hours) is `100,000 runes`; one bar draws it, then splits into `⌈100,000 / 12,000⌉ = 9` window boxes. This constructed input's cuts land at the 12,000-rune cap; `SummaryWindows` also cuts at sentence boundaries, so arbitrary text may not give exactly 9.
 
 ### Formula
 
 $$
-\left\lceil \frac{100{,}000}{12{,}000} \right\rceil = 9 \text{ windows}
+\left\lceil \frac{100{,}000}{12{,}000} \right\rceil = 9 \text{ windows, for this constructed input whose cuts land at the cap}
 $$
 
 <div style="overflow-x:auto">
@@ -137,17 +137,21 @@ Nine windows still have to become one answer. Step 4 shows how the window answer
 
 ## Step 4 · Summarize: summarize again
 
-> **In one line:** Each window answer is cut to 4,000 runes, and the answers are summarized again until one remains: 9 answers become 3, then 1.
+> **In one line:** Each window answer is cut to 4,000 runes, and the answers are summarized again until one remains; `groupSummaryUnits` puts two line-break runes between units, so three cap-length answers do not fit one 12,000-rune window — the stage uses 3,998-rune answers to show 9 → 3 → 1.
 
 ### On the stage
 
-- Nine short window answers appear, each at most `4,000` runes.
-- They merge into three, then into one: the count reads `9 → 3 → 1`. The one that remains is still at most 4,000 runes.
+- Nine window answers of `3,998` runes each appear.
+- Three answers plus the two line breaks between them are `3 × 3,998 + 2 × 2 = 11,998 ≤ 12,000`, so three answers fit one group. The count reads `9 → 3 → 1`.
+- The cap case is different: three answers of the full `4,000` are `3 × 4,000 + 2 × 2 = 12,004 > 12,000`, so a cap-length run regroups `9 → 5 → 3 → 2 → 1`.
 
 ### Formula
 
 $$
-9 \text{ answers} \times 4{,}000 \le 36{,}000 \;\to\; \left\lceil \tfrac{36{,}000}{12{,}000} \right\rceil = 3 \;\to\; 1
+\begin{aligned}
+\text{constructed (3,998):}\quad &3 \times 3{,}998 + 2 \times 2 = 11{,}998 \le 12{,}000 \;\to\; 9 \to 3 \to 1\\
+\text{cap case (4,000):}\quad &3 \times 4{,}000 + 2 \times 2 = 12{,}004 > 12{,}000 \;\to\; 9 \to 5 \to 3 \to 2 \to 1
+\end{aligned}
 $$
 
 <div style="overflow-x:auto">
@@ -155,7 +159,10 @@ $$
 | Symbol | What it is | Size | From |
 |---|---|---|---|
 | 4,000 runes | the cap on each intermediate answer | 4,000 | `summary.go` (`GenerateSummary`) |
-| 9 → 3 → 1 | answers regrouped by summarizing, each round capped, until one | 9, 3, 1 | constructed from `summary.go:15-17` |
+| 2 line-break runes | the separator `groupSummaryUnits` puts between units | 2 | `summary.go` (`groupSummaryUnits`) |
+| 3,998 runes | the constructed answer size that lets three fit | 3,998 | invented for this stage |
+| 9 → 3 → 1 | constructed answers regrouped until one | 9, 3, 1 | `summary.go:15-17` plus the separator |
+| 9 → 5 → 3 → 2 → 1 | cap-length answers regrouped until one | 9, 5, 3, 2, 1 | `summary.go:15-17` plus the separator |
 
 </div>
 
@@ -165,14 +172,15 @@ $$
 
 | Quantity | Arithmetic | Result |
 |---|---|---|
-| second round | 9 answers ≤ 4,000 runes each, grouped at 12,000 | 3 |
-| third round | 3 answers ≤ 4,000 runes, one group | 1 |
+| constructed group | 3 × 3,998 + 2 × 2 = 11,998 ≤ 12,000 | 3 |
+| constructed second round | 3 answers of 3,998 → one group | 1 |
+| cap-case group | 3 × 4,000 + 2 × 2 = 12,004 > 12,000 | 2 per group, so 9 → 5 → 3 → 2 → 1 |
 
 </div>
 
 ### The recursion, in code
 
-A transcript longer than one window is summarised hierarchically: each window's answer is trimmed to 4,000 runes and the answers are grouped and summarised again until one remains (`summary.go:15-17`, `GenerateSummary`).
+A transcript longer than one window is summarised hierarchically: each window's answer is trimmed to 4,000 runes and the answers are grouped and summarised again until one remains (`summary.go:15-17`, `GenerateSummary`). `groupSummaryUnits` joins units with two newline runes, so the grouping is by the joined rune count, not by the number of answers.
 
 ### Next
 
@@ -180,25 +188,24 @@ The one remaining answer is a JSON object. Step 5 shows its fields.
 
 ## Step 5 · Summarize: the answer
 
-> **In one line:** The final answer is one JSON object — a title, a body and a to-do list — written on the meeting row in your main language.
+> **In one line:** The final answer is one JSON object with two top-level keys — `transcript_summary` (holding `title` and `content`) and `todo_list` — written on the meeting row in your main language.
 
 ### On the stage
 
-- **The answer · one JSON object**: the empty `{ }` fills in field by field — `title · "Thursday plan"`, `content · "Priya joins Thursday; budget first, then the file…"`, `todo_list · ["Speaker 1 sends the file Friday"]`.
-- It is stored on the meeting row as title + summary. The summary is written in your main language.
+- **The answer · one JSON object**: the empty `{ }` fills in — first the top-level key `transcript_summary: {`, then its leaves `title: "Thursday plan"` and `content: "Priya joins Thursday; budget first, then the file…"`, then the second top-level key `todo_list: ["Speaker 1 sends the file Friday"]`.
+- The answer has **2 top-level keys** (`transcript_summary`, `todo_list`) and **3 leaf values** (`title`, `content`, the one to-do). It is stored on the meeting row. The summary is written in your main language.
 
 ### Formula
 
 $$
-\text{one answer} = \{\text{title},\ \text{content},\ \text{todo\_list}\}
+\text{one answer} = \{\,\text{transcript\_summary}: \{\text{title},\ \text{content}\},\ \text{todo\_list}\,\}
 $$
 
 <div style="overflow-x:auto">
 
-| Field | What it holds | From |
+| Key | What it holds | From |
 |---|---|---|
-| title | a short name for the meeting | `summary.go:20-90` |
-| content | the body summary | `summary.go:20-90` |
+| transcript_summary | a nested object with `title` and `content` | `summary.go:20-90` |
 | todo_list | the to-dos it found | `summary.go:20-90` |
 
 </div>
@@ -209,14 +216,15 @@ $$
 
 | Quantity | Value |
 |---|---|
-| JSON fields in the answer | 3 |
+| top-level keys in the answer | 2 (`transcript_summary`, `todo_list`) |
+| leaf values | 3 (`title`, `content`, one to-do) |
 | meeting rows written | 1 |
 
 </div>
 
 ### The answer, in code
 
-The final answer is one JSON object with `transcript_summary` (title, content) and `todo_list`; the title and the encoded summary are written on the meeting row (`summary.go:20-90`, `manager_summary.go:55-66`). Everything is written in the user's main language, or the transcript's majority language when that is unset (`manager_summary.go:84-92`, `summary.go:148-152`).
+`DefaultSummaryPrompt` asks for one JSON object with two top-level keys, `transcript_summary` and `todo_list`, where `transcript_summary` nests `title` and `content`; the title and the encoded summary are written on the meeting row (`summary.go:20-90`, `manager_summary.go:55-66`). Everything is written in the user's main language, or the transcript's majority language when that is unset (`manager_summary.go:84-92`, `summary.go:148-152`).
 
 ### Next
 

@@ -199,10 +199,10 @@
         <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('proof = something you can check', '证据 = 能核对的东西')}</text>
         <rect x={phone ? 13 : 20} y={phone ? 60 : 62} width={phone ? 274 : 680} height={phone ? 60 : 40} rx="9" fill="var(--bg)" stroke="var(--line)" />
         {#if phone}
-          <text x={W / 2} y="84" text-anchor="middle" class="detail">{t('Ch. 15 Step 6 asks: which claims', '第 15 章第 6 步问：')}</text>
+          <text x={W / 2} y="84" text-anchor="middle" class="detail">{t('Ch. 15 Step 8 asks: which claims', '第 15 章第 8 步问：')}</text>
           <text x={W / 2} y="104" text-anchor="middle" class="detail">{t('have tests or evaluation evidence?', '哪些结论有测试或评测证据？')}</text>
         {:else}
-          <text x={W / 2} y="88" text-anchor="middle" class="detail">{t('Ch. 15 Step 6 asks: which claims have tests or evaluation evidence?', '第 15 章第 6 步问：哪些结论有测试或评测证据？')}</text>
+          <text x={W / 2} y="88" text-anchor="middle" class="detail">{t('Ch. 15 Step 8 asks: which claims have tests or evaluation evidence?', '第 15 章第 8 步问：哪些结论有测试或评测证据？')}</text>
         {/if}
         {#each kinds as kind, k}
           {#if phase >= 2 + k}

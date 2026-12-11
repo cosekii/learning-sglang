@@ -13,7 +13,7 @@ export const deep = await deepFor('voxt-logs-tests-and-evaluation');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-Step 1 builds the map. The route's six stations reuse the names from Ch. 1 Step 2. The three tag kinds are this chapter's own legend: code tests (Step 2), fixed-sample evaluations (Step 3) and real-device checks (Step 4), with logs and diagnostics in Step 5 and the tagged map in Step 6. Step 7 draws four distribution states — merged code, a beta, a stable release, and a real-Mac check — each showing what it proves and does not prove. The versions are separate examples, not one change's history. The question bar quotes Ch. 15 Step 6's closing question.
+Step 1 builds the map. The route's six stations reuse the names from Ch. 1 Step 2. The three tag kinds are this chapter's own legend: code tests (Step 2), fixed-sample evaluations (Step 3) and real-device checks (Step 4), with logs and diagnostics in Step 5 and the tagged map in Step 6. Step 7 draws four distribution states — merged code, a beta, a stable release, and a real-Mac check — each showing what it proves and does not prove. The versions are separate examples, not one change's history. The question bar quotes Ch. 15 Step 8's closing question.
 
 Step 2 counts the test files. At the pinned source tree, `Voxt/` holds 515 Go test files: 258 in the root package, 53 in `internal/session`, 36 in `internal/meeting`, 16 in `internal/asr`, 13 in `internal/omni`, 10 in `internal/llm`, 8 in `internal/compose` and 121 across the remaining packages (counted with `git ls-tree` on the pinned revision). The three pinned examples are real: the 9-second limit, 300 ms pause and 10-second fixture of Ch. 4 Step 4 come from the public `SplitPCM` test (`Voxt/internal/asr/split_test.go`); the supervisor tests run a fake helper through crashes, restarts, protocol mismatches and garble (`Voxt/internal/helper/supervisor_test.go`, the `VOXTNEW_FAKE_HELPER` path); the log package's tests cover rotation, drop warnings and the redaction path (`Voxt/internal/logs/logs_test.go`). One file can hold many checks; the count is of files.
 
@@ -36,7 +36,7 @@ Source revision: `sglang-omni origin/main@a6e2fc6d98ab6abbed1c0ea40d0a7d6d038f3d
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-第 1 步搭地图。路线的六站沿用第 1 章第 2 步的站名。三种标签是本章自己的图例：代码测试（第 2 步）、固定样本评测（第 3 步）、真机检查（第 4 步），日志和诊断在第 5 步，贴好标签的地图在第 6 步。第 7 步画出四个分发状态——合并的代码、测试版、正式版、真机检查——每张卡写出证明了什么、没证明什么；版本是分开的例子。问题条引用第 15 章第 6 步的收尾问题。
+第 1 步搭地图。路线的六站沿用第 1 章第 2 步的站名。三种标签是本章自己的图例：代码测试（第 2 步）、固定样本评测（第 3 步）、真机检查（第 4 步），日志和诊断在第 5 步，贴好标签的地图在第 6 步。第 7 步画出四个分发状态——合并的代码、测试版、正式版、真机检查——每张卡写出证明了什么、没证明什么；版本是分开的例子。问题条引用第 15 章第 8 步的收尾问题。
 
 第 2 步数测试文件。在固定的源码树上，`Voxt/` 有 515 份 Go 测试文件：root 包 258 份、`internal/session` 53、`internal/meeting` 36、`internal/asr` 16、`internal/omni` 13、`internal/llm` 10、`internal/compose` 8，其余包合计 121（在固定版本上用 `git ls-tree` 数出）。三个钉住的例子都是真的：第 4 章第 4 步的 9 秒上限、300 ms 停顿和 10 秒夹具来自公开的 `SplitPCM` 测试（`Voxt/internal/asr/split_test.go`）；supervisor 测试让假 helper 经历崩溃、重启、协议不匹配和乱码（`Voxt/internal/helper/supervisor_test.go`，`VOXTNEW_FAKE_HELPER` 路径）；日志包的测试覆盖轮转、丢行警告和打码路径（`Voxt/internal/logs/logs_test.go`）。一份文件里有多条检查，数的是文件。
 
