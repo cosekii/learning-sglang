@@ -141,12 +141,16 @@ try {
         ? ['麦克风先失败', '第一稿', '存下的 WAV', '写回', '读完', '顺序', '读取进度']
         : ['mic failed first', 'first draft', 'saved WAV', 'write-back', 'after all reads', 'order', 'read progress'];
       for (const s of need) if (!sum.includes(s)) failures.push(`${name}: summary missing "${s}"`);
+      const exact = zh ? ['麦克风 0', '系统 1'] : ['mic 0', 'system 1'];
+      for (const s of exact) if (!sum.includes(s)) failures.push(`${name}: summary missing exact label "${s}"`);
+      if (/\bsys\b/.test(sum) || sum.includes('话筒') || /系\d/.test(sum)) failures.push(`${name}: summary uses abbreviated track names`);
       if (!/i\s*=/.test(sum)) failures.push(`${name}: summary missing the i definition`);
 
       if (!st.focus) failures.push(`${name}: no phase-6 focus frame`);
       else {
         const summary = (st.roles || []).filter((r) => r.role === 'summary' || r.role === 'summary-formula');
-        if (summary.filter((r) => r.role === 'summary').length !== 4) failures.push(`${name}: expected 4 summary lines, got ${summary.filter((r) => r.role === 'summary').length}`);
+        const wantSummary = view.mobile ? 5 : 4;
+        if (summary.filter((r) => r.role === 'summary').length !== wantSummary) failures.push(`${name}: expected ${wantSummary} summary lines, got ${summary.filter((r) => r.role === 'summary').length}`);
         if (summary.filter((r) => r.role === 'summary-formula').length !== 1) failures.push(`${name}: missing the summary formula role`);
         for (const r of summary) {
           const inside = r.x >= st.focus.x - 0.5 && r.y >= st.focus.y - 0.5 && r.x + r.w <= st.focus.x + st.focus.w + 0.5 && r.y + r.h <= st.focus.y + st.focus.h + 0.5;
@@ -174,6 +178,34 @@ try {
       });
     }
   }
+  // Phone substitute for the desktop pill and pipeline: the focus frame must
+  // follow the active track row and its changed text through phases 1-5, with
+  // the same order (mic first, then system, then write-back).
+  const countText = (st, s) => (st.texts || []).filter((t) => t === s).length;
+  const page = await browser.tab({ width: 390, height: 844, mobile: true });
+  await openStep(page, { lang: 'zh' }, 'direct');
+  if (!(await waitFor(page, attrStep, String(STEP_INDEX)))) failures.push('phone-order: not hydrated to step 3');
+  const phonePhases = {};
+  for (let ph = 0; ph <= FINAL_PHASE; ph++) {
+    if (!(await waitFor(page, attrPhase, String(ph)))) failures.push(`phone-order: never reached phase ${ph}`);
+    phonePhases[ph] = await page.evaluate(readState);
+  }
+  await page.close();
+  const insideFocus = (st, role) => {
+    const rs = (st.roles || []).filter((r) => r.role === role);
+    if (!rs.length) return false;
+    return rs.every((r) => st.focus && r.x >= st.focus.x - 0.5 && r.y >= st.focus.y - 0.5 && r.x + r.w <= st.focus.x + st.focus.w + 0.5 && r.y + r.h <= st.focus.y + st.focus.h + 0.5);
+  };
+  const stepRole = { 1: 'mic-row', 2: 'mic-error', 3: 'system-row', 4: 'system-done', 5: 'system-store' };
+  for (const [ph, role] of Object.entries(stepRole)) {
+    const st = phonePhases[ph];
+    if (!st || st.missing) { failures.push(`phone-order: phase ${ph} missing`); continue; }
+    if (!insideFocus(st, role)) failures.push(`phone-order: phase ${ph} focus does not contain ${role} ${JSON.stringify(st.focus)}`);
+  }
+  if (has(phonePhases[0], '第 1 块')) failures.push('phone-order: phase 0 already shows chunks');
+  if (!has(phonePhases[1], '第 1 块')) failures.push('phone-order: phase 1 missing the mic chunks');
+  if (!has(phonePhases[2], '错误记下')) failures.push('phone-order: phase 2 missing the mic error');
+  if (countText(phonePhases[3], '第 1 块') !== 2) failures.push(`phone-order: phase 3 does not show both tracks' first chunk (${countText(phonePhases[3], '第 1 块')})`);
 } finally {
   clearInterval(keepAlive);
   await browser.close();

@@ -71,12 +71,11 @@ The meeting ends; Step 3 runs the final pass over both WAVs.
 
 - This is a **constructed case**: the mic track's re-read fails first, so the failure and the continue are both visible.
 - **The live lines are only a first draft.** Both transcript versions come from the same recording: the live pass streams the sound while recording, and the final pass re-reads the saved WAV and, at write-back, replaces the live rows in the same store rather than transcribing the live text. It does not replace some earlier "original" transcript.
-- The pill walks "the meeting has ended" → "FINAL PASS · track 1 of 2" → "track 2 of 2" → "write-back".
-- **mic.wav** (blue): read → find speech → chunks → transcribe; chunk 2 fails (✗), chunk 3 never runs, and the error is kept (`error kept · this track stops`). Its **mic store stays "live lines"** the whole time.
+- On desktop a pill walks "the meeting has ended" → "FINAL PASS · track 1 of 2" → "track 2 of 2" → "write-back". The phone has no pill: the highlighted active track row (mic, then system) and its chunk boxes carry the same order, then the write-back store change.
+- **mic.wav** (blue): read → find speech → chunks → transcribe; chunk 2 fails (✗), chunk 3 never runs, and the error is kept (`error kept · this track stops`). Its **mic store stays "live lines"** the whole time. The `read → … → transcribe` pipeline line is desktop-only; the phone shows the same three chunk boxes without it.
 - The pass continues to **system.wav** (amber): its chunks appear and it is collected as `done ✓`. Both stores still show live lines.
 - Only at **write-back** does **system's store** become `final ✓ swapped`; mic's live lines are not touched.
-- Four summary lines: mic failed first and its error is kept; the live lines are only a first draft the final pass replaces by re-reading the saved WAV; done means finished tracks and write-back swaps their lines after all reads; i is the track order (mic 0, system 1), p is this track's read progress. Then the substitution: system starts at (1 + 0) ÷ 2 = 0.5 even though mic failed.
-- The formula: progress = (i + p) ÷ 2.
+- Four summary lines: mic failed first and its error is kept; the live lines are only a first draft the final pass replaces by re-reading the saved WAV; done means finished tracks and write-back swaps their lines after all reads; i is the track order (mic 0, system 1), p is this track's read progress. Then the substitution: system starts at (1 + 0) ÷ 2 = 0.5 even though mic failed. The general formula is in the Formula section below.
 
 ### Formula
 

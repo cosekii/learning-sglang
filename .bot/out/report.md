@@ -13163,3 +13163,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **finding 计数**：仍修 **1（Voxt-137）**；关闭／新增 **0／0**（交协调复审）。
 - **提交**：`[d] Fix Voxt Step 3 deep formula, focus frame and phone budget (Voxt-137)`，含组件、双语 deep、生成 transcript、两套审计正负 `report.json` 与本节；推 `origin/tutorials`。
 - **下一步（本线）**：不等待复审，按 direction 接 **Voxt-138→141**（同章 Steps 4–6）→ **Voxt-142→143**；不重复返工已推 Voxt-127～137。
+
+## lane d · 2026-12-10 22:55 · Voxt-137 第四轮：桌面/手机分工说明、全名与相位审计；视觉冷读仍未通过，停在本步
+
+- **来源**：复审对 `a888b630` 三点：① 手机压掉了 pill 与 `read → … → transcribe`，deep 仍写成可见；deep 还把 `progress = (i + p) ÷ 2` 写在 `On the stage`，但舞台只画代入；② 手机摘要用 `sys`／`系`／`话筒` 缩写，与全书术语不一致；③ post-fix 视觉冷读未做，R6／§2 #4／#5 仍 unrun。
+- **修复①（跨视口 deep 一致）**：双语 deep 的 `On the stage` 明确 **pill 和 `read → … → transcribe` 只在桌面显示**；手机用高亮当前音轨行（先麦克风后系统）和块框表示同一相位顺序，写回时改存档。删除 `The formula: progress = (i + p) ÷ 2.`／「公式：进度 = (i + p) ÷ 2。」的舞台声明，改为「舞台只画 system 的代入 (1 + 0) ÷ 2 = 0.5，通用公式在下面的公式节」。审计新增手机相位断言：zh 390 逐相 0–6，phase 1 focus 含 `mic-row`、phase 2 含 `mic-error`、phase 3 含 `system-row`、phase 4 含 `system-done`、phase 5 含 `system-store`、phase 6 含五条小结与公式；phase 0 无块，phase 1 有 mic 块，phase 2 有错误，phase 3 两条音轨都出现「第 1 块」。
+- **修复②（术语全名）**：手机 i 行改回全名并折成两行：`i = order (mic 0, system 1);` ＋ `p = read progress`／`i = 顺序（麦克风 0、系统 1）；` ＋ `p = 读取进度`；公式下移到 306，H 仍 350，LoopProgress 移到 196。审计要求摘要含精确 `mic 0`／`system 1`（中文 `麦克风 0`／`系统 1`），并禁止 `sys`、`话筒`、`系N`。
+- **审计矩阵**：`voxt136-audit` 6 runs × 7 相 `failures=[]`；`voxt137-audit` **10 runs**（en／zh desktop＋zh 360／390／430 × direct／previous）`failures=[]`；负控 `NEGATIVE=1` **30 failures、EXIT=1**。手机几何不变：controls 底 792／826／837 ≤ 844，`docW = winW`；焦点框含五条小结与公式。
+- **硬门（dev 4326）**：`npm run build` **122 页**；`BOOK=voxt ONLY=13` transcript **6 steps**；`BOOK=voxt ONLY=13` mobile 三宽 `no layout breaks`；`BOOK=voxt ONLY=13 STEP=3 LANG=zh` mobile 三宽过；`STEP=3` readability **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 13` **ok**；`BOOK=voxt ONLY=13` zh-check `all clear`；`git diff --check` 通过。
+- **post-fix 视觉冷读（`.bot/out/voxt137-vlm/coldread.json`，5 张终相图）**：en-desktop 正确读出两条存档并复述正确；**zh-desktop 与 zh-390 的复述仍把麦克风／系统说反**（「麦克风存档换成终稿，系统音轨保留直播行」）；zh-360 复述自相矛盾；zh-430 复述正确但把 `i` 行读成 mic-failed 那条。五个视图都报无重叠、无出框、字号可读。7B VLM 在中文视图仍不稳定，**post-fix 视觉冷读未解决第 ③ 项**；R6、§2 #4／#5 保持 **unrun**，不宣布完成，**不开始 Voxt-138**，等真实人眼或儿童冷读。
+- **finding 计数**：仍修 **1（Voxt-137）**；关闭／新增 **0／0**（交协调复审）。
+- **提交**：`[d] Name tracks fully on phones and document desktop-only Voxt Step 3 parts (Voxt-137)`，含组件、双语 deep、生成 transcript、两套审计正负 `report.json`、VLM 原始答案与本节；推 `origin/tutorials`。
+- **下一步（本线）**：停在本步；真实视觉／儿童冷读解决 R6／#4／#5 后再接 **Voxt-138→141→142→143**。不重复返工已推 Voxt-127～137。

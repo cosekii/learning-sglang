@@ -1,5 +1,5 @@
-// Voxt-137 Step 3 scoped visual read with the local vision model (raw answers recorded).
-// Reads the final-phase screenshots written by voxt137-audit (en/zh desktop, zh 390).
+// Voxt-137 post-fix Step 3 scoped visual read with the local vision model.
+// Reads the final-phase screenshots written by voxt137-audit (2 desktop + 3 phone widths).
 //   node .bot/out/voxt137-vlm.mjs
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
@@ -15,30 +15,26 @@ const ask = async (images, prompt) => {
   return (await r.json()).response.trim();
 };
 
-const shots = {
-  'en-desktop': '.bot/out/voxt137-audit/step3-en-desktop-direct-p6.png',
-  'zh-desktop': '.bot/out/voxt137-audit/step3-zh-desktop-direct-p6.png',
-  'zh-390': '.bot/out/voxt137-audit/step3-zh-390-direct-p6.png',
-};
-
+const views = ['en-desktop', 'zh-desktop', 'zh-360', 'zh-390', 'zh-430'];
 const reviews = [];
-for (const [view, file] of Object.entries(shots)) {
+for (const view of views) {
+  const file = `.bot/out/voxt137-audit/step3-${view}-direct-p6.png`;
   const zh = view.startsWith('zh');
   const a = {};
+  a.stores = await ask([b64(file)], zh
+    ? '逐个读出图上两个存档标签的原话：mic 那条写什么？system 那条写什么？只抄图上的文字，不要推断。'
+    : 'Read the two store labels exactly: what does the mic store say, and what does the system store say? Quote the visible text only.');
   a.retell = await ask([b64(file)], zh
-    ? '这是一课的一步。用一两句话说出：直播行是什么？会后那一遍读的是什么？最后哪条音轨的存档被换、哪条保留直播行？只描述看得见的。'
-    : 'This is one step. In one or two sentences: what are the live lines? What does the final pass read? At the end, which store changed and which kept live lines? Only describe what is visible.');
-  a.draft = await ask([b64(file)], zh
-    ? '图上有没有一句话说直播行只是「第一稿」，会后那一遍读的是「存下的 WAV」？把看到的原话抄下来；没有就说没有。'
-    : 'Does the stage say the live lines are only a "first draft" and the final pass re-reads the "saved WAV"? Quote the exact words; say none if absent.');
-  a.defs = await ask([b64(file)], zh
-    ? '图上的 done、写回、i、p 各用什么话解释？i 是顺序还是成功计数？把文字抄下来。'
-    : 'How does the stage explain done, write-back, i and p? Is i the track order or a success count? Quote the text.');
+    ? '用一两句话说出：直播行是什么？会后那一遍读的是什么？最后哪条音轨的存档换成终稿、哪条保留直播行？只描述看得见的。'
+    : 'In one or two sentences: what are the live lines? What does the final pass read? At the end, which store changed to final and which kept live lines? Only describe what is visible.');
+  a.names = await ask([b64(file)], zh
+    ? '图上两条音轨叫什么？把 i 那一行的文字逐字读出来。图上有没有「话筒」或「系」这种缩写？'
+    : 'What are the two tracks called, and quote the i line exactly. Does the stage use abbreviations like "sys" or "mic" alone?');
   a.layout = await ask([b64(file)], zh
     ? '看这张：有没有文字互相盖住、超出方框、或小到读不清？逐项回答有或没有。'
     : 'Look at this frame: does any text overlap, leave its box, or get too small to read? Answer yes/no for each.');
   reviews.push({ view, step: 3, answers: a });
   console.log(JSON.stringify({ view, step: 3, ...a }, null, 2));
 }
-writeFileSync(`${out}/coldread.json`, JSON.stringify({ model: process.env.VLM || 'qwen2.5vl:7b', shots, reviews }, null, 2));
+writeFileSync(`${out}/coldread.json`, JSON.stringify({ model: process.env.VLM || 'qwen2.5vl:7b', views, reviews }, null, 2));
 console.log('wrote coldread.json');

@@ -77,7 +77,7 @@
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
   const H = $derived((phone ? [690, 350, 350, 640, 760, 800] : [510, 460, 450, 470, 500, 560])[step]);
-  const LP_PHONE = [646, 292, 318, 596, 676, 660];
+  const LP_PHONE = [646, 292, 196, 596, 676, 660];
 
   const PHASE_COUNTS = [4, 7, 7, 4, 5, 5];
   const PHASE_MS = 900;
@@ -103,7 +103,7 @@
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
     [{ x: 15, y: 64, w: 270, h: 96 }, { x: 15, y: 180, w: 270, h: 120 }, { x: 15, y: 316, w: 270, h: 120 }, { x: 15, y: 460, w: 270, h: 110 }],
     [{ x: 75, y: 40, w: 150, h: 38 }, { x: 15, y: 72, w: 270, h: 58 }, { x: 15, y: 72, w: 270, h: 58 }, { x: 15, y: 72, w: 270, h: 58 }, { x: 80, y: 130, w: 140, h: 28 }, { x: 15, y: 150, w: 270, h: 68 }, { x: 30, y: 224, w: 240, h: 56 }],
-    [{ x: 15, y: 26, w: 270, h: 20 }, { x: 10, y: 48, w: 280, h: 64 }, { x: 10, y: 88, w: 280, h: 20 }, { x: 10, y: 120, w: 280, h: 64 }, { x: 10, y: 160, w: 280, h: 20 }, { x: 10, y: 184, w: 280, h: 20 }, { x: 10, y: 202, w: 280, h: 104 }],
+    [{ x: 15, y: 26, w: 270, h: 20 }, { x: 10, y: 48, w: 280, h: 64 }, { x: 10, y: 88, w: 280, h: 20 }, { x: 10, y: 120, w: 280, h: 64 }, { x: 10, y: 160, w: 280, h: 20 }, { x: 10, y: 184, w: 280, h: 20 }, { x: 10, y: 202, w: 280, h: 116 }],
     [{ x: 15, y: 64, w: 270, h: 170 }, { x: 15, y: 250, w: 270, h: 50 }, { x: 15, y: 316, w: 270, h: 160 }, { x: 15, y: 500, w: 270, h: 80 }],
     [{ x: 15, y: 64, w: 270, h: 120 }, { x: 15, y: 200, w: 270, h: 130 }, { x: 15, y: 200, w: 270, h: 130 }, { x: 15, y: 346, w: 270, h: 150 }, { x: 15, y: 520, w: 270, h: 130 }],
     [{ x: 15, y: 64, w: 270, h: 190 }, { x: 15, y: 270, w: 270, h: 60 }, { x: 15, y: 120, w: 270, h: 130 }, { x: 15, y: 356, w: 270, h: 120 }, { x: 15, y: 560, w: 270, h: 110 }],
@@ -333,7 +333,7 @@
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/meeting/finalize.go.', '出处：internal/meeting/finalize.go。')}</text>
         {:else}
-          <rect x="15" y="52" width="270" height="56" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width={phase === 1 ? 2.5 : 1.5} />
+          <rect x="15" y="52" width="270" height="56" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width={phase === 1 ? 2.5 : 1.5} data-role="mic-row" />
           <text x="30" y="70" class="label blue">mic.wav</text>
           {#if phase >= 1}
             {#each [0, 1, 2] as i}
@@ -341,11 +341,11 @@
               <text x={122 + i * 58} y="71" text-anchor="middle" class="detail">{phase >= 2 && i === 2 ? t('never ran', '不再跑') : phase >= 2 && i === 1 ? t('chunk 2 ✗', '第 2 块 ✗') : t(`chunk ${i + 1}`, `第 ${i + 1} 块`)}</text>
             {/each}
             {#if phase >= 2}
-              <text x="30" y="98" class="mono" fill="var(--eos)">{t('error kept · this track stops', '错误记下 · 这条停下')}</text>
+              <text x="30" y="98" class="mono" fill="var(--eos)" data-role="mic-error">{t('error kept · this track stops', '错误记下 · 这条停下')}</text>
             {/if}
           {/if}
           <text x="30" y="120" class="mono" fill="var(--muted)">{t('mic store: live lines', '麦克风存档：直播行')}</text>
-          <rect x="15" y="124" width="270" height="56" rx="8" fill="var(--bg)" stroke="var(--gen)" stroke-width={phase === 3 ? 2.5 : 1.5} />
+          <rect x="15" y="124" width="270" height="56" rx="8" fill="var(--bg)" stroke="var(--gen)" stroke-width={phase === 3 ? 2.5 : 1.5} data-role="system-row" />
           <text x="30" y="142" class="label amber">system.wav</text>
           {#if phase >= 3}
             {#each [0, 1, 2] as i}
@@ -353,10 +353,10 @@
               <text x={122 + i * 58} y="143" text-anchor="middle" class="detail">{t(`chunk ${i + 1}`, `第 ${i + 1} 块`)}</text>
             {/each}
             {#if phase >= 4}
-              <text x="30" y="170" class="mono" fill="var(--fg)">{t('done ✓ collected', '认完 ✓ 收进 done')}</text>
+              <text x="30" y="170" class="mono" fill="var(--fg)" data-role="system-done">{t('done ✓ collected', '认完 ✓ 收进 done')}</text>
             {/if}
           {/if}
-          <text x="30" y="192" class="mono" fill={phase >= 5 ? 'var(--fg)' : 'var(--muted)'}>{phase >= 5 ? t('system store: final ✓ swapped', '系统存档：终稿 ✓ 已换') : t('system store: live lines', '系统存档：直播行')}</text>
+          <text x="30" y="192" class="mono" fill={phase >= 5 ? 'var(--fg)' : 'var(--muted)'} data-role="system-store">{phase >= 5 ? t('system store: final ✓ swapped', '系统存档：终稿 ✓ 已换') : t('system store: live lines', '系统存档：直播行')}</text>
           {#if phase >= 6}
             <text x="20" y="210" class="pt">·</text>
             <text x="30" y="210" class="detail" data-role="summary">{t('mic failed first; its error is kept', '麦克风先失败；错误记下')}</text>
@@ -365,8 +365,9 @@
             <text x="20" y="246" class="pt">·</text>
             <text x="30" y="246" class="detail" data-role="summary">{t('done = finished; write-back after all reads', 'done = 认完；写回 = 全读完换行')}</text>
             <text x="20" y="264" class="pt">·</text>
-            <text x="30" y="264" class="detail" data-role="summary">{t('i = order (mic 0, sys 1); p = read progress', 'i = 顺序（话筒0、系1）；p = 读取进度')}</text>
-            <text x={W / 2} y="292" text-anchor="middle" class="formula" data-role="summary-formula">{t('system: (1 + 0) ÷ 2 = 0.5 though mic failed', '系统：(1 + 0) ÷ 2 = 0.5，即使麦克风失败')}</text>
+            <text x="30" y="264" class="detail" data-role="summary">{t('i = order (mic 0, system 1);', 'i = 顺序（麦克风 0、系统 1）；')}</text>
+            <text x="30" y="282" class="detail" data-role="summary">{t('p = read progress', 'p = 读取进度')}</text>
+            <text x={W / 2} y="306" text-anchor="middle" class="formula" data-role="summary-formula">{t('system: (1 + 0) ÷ 2 = 0.5 though mic failed', '系统：(1 + 0) ÷ 2 = 0.5，即使麦克风失败')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: finalize.go.', '出处：finalize.go。')}</text>
         {/if}

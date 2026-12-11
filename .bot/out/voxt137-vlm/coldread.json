@@ -1,18 +1,20 @@
 {
   "model": "qwen2.5vl:7b",
-  "shots": {
-    "en-desktop": ".bot/out/voxt137-audit/step3-en-desktop-direct-p6.png",
-    "zh-desktop": ".bot/out/voxt137-audit/step3-zh-desktop-direct-p6.png",
-    "zh-390": ".bot/out/voxt137-audit/step3-zh-390-direct-p6.png"
-  },
+  "views": [
+    "en-desktop",
+    "zh-desktop",
+    "zh-360",
+    "zh-390",
+    "zh-430"
+  ],
   "reviews": [
     {
       "view": "en-desktop",
       "step": 3,
       "answers": {
-        "retell": "The live lines are a first draft of the meeting content. The final pass re-reads the saved WAV files. At the end, the system store changed, and the mic store kept the live lines.",
-        "draft": "Yes, the stage says: \"live lines = a first draft; the final re-reads the saved WAV\".",
-        "defs": "The stage explains \"done\" and \"write-back\" as follows:\n\n- \"done = finished tracks; write-back swaps their lines after all reads\"\n\nThe text also mentions \"i = track order (mic 0, system 1), not a count; p = its read progress.\"\n\nSo, \"i\" is the track order, not a success count.",
+        "stores": "mic store: live lines\nsystem store: final ✓ swapped",
+        "retell": "The live lines are a first draft of the meeting transcript. The final pass reads the saved WAV files. At the end, the system store changed to final, and the mic store kept live lines.",
+        "names": "The two tracks are called \"mic.wav\" and \"system.wav\". The \"i\" line exactly quotes the track order, which is \"i = track order (mic 0, system 1), not a count; p = its read progress\". The stage does not use abbreviations like \"sys\" or \"mic\" alone; it uses \"mic\" and \"system\" to specify the two tracks.",
         "layout": "No."
       }
     },
@@ -20,20 +22,40 @@
       "view": "zh-desktop",
       "step": 3,
       "answers": {
-        "retell": "直播行是指直播时的音轨，会后那一遍读的是存下的WAV文件。最后麦克风的音轨存档被换，系统音轨保留直播行。",
-        "draft": "有。原话是：\n\n- 直播行只是第一稿；终稿是存下的 WAV 再读",
-        "defs": "图上的解释如下：\n\n- done：认完的音轨；写回 = 全部读完后换掉它们的行。\n- i = 音轨顺序（麦克风 0、系统 1），不是计数；p = 它的读取进度。\n- 系统从（1 + 0）÷ 2 = 0.5 开始，即使麦克风失败。\n\n这些解释用于描述音频处理过程中的状态和进度。",
+        "stores": "mic 那条写什么：\n- 读文件 → 找语音 → 切块 → 逐块认\n- 错误记下 · 这条停下\n\nsystem 那条写什么：\n- 读文件 → 找语音 → 切块 → 逐块认\n- 认完 √ 收进 done",
+        "retell": "直播行是第一稿，会后那一遍读的是存下的WAV再读。最后麦克风的音轨存档换成终稿，系统音轨的音轨存档保留直播行。",
+        "names": "图上两条音轨分别叫“mic.wav”和“system.wav”。\n\n逐字读出“i = 音轨顺序（麦克风 0、系统 1）”这一行的文字，结果如下：\n\ni = 音轨顺序（麦克风 0、系统 1）\n\n图上没有“话筒”或“系”这种缩写。",
         "layout": "根据图片内容，以下逐项回答：\n\n1. **文字互相盖住**：没有发现文字互相盖住的情况。\n2. **文字超出方框**：没有发现文字超出方框的情况。\n3. **文字小到读不清**：没有发现文字小到读不清的情况。\n\n图片中的文字大小适中，内容清晰，没有发现文字互相盖住、超出方框或小到读不清的情况。"
+      }
+    },
+    {
+      "view": "zh-360",
+      "step": 3,
+      "answers": {
+        "stores": "mic 那条写什么：麦克风存档：直播行\n\nsystem 那条写什么：系统存档：终稿 √ 已换",
+        "retell": "直播行是指第一稿，会后那一遍读的是终稿读存下的WAV。系统存档的终稿已换，麦克风先失败的音轨存档换成终稿，直播行的音轨存档保留。",
+        "names": "图上两条音轨分别叫“mic.wav”和“system.wav”。\n\n把 i 那一行的文字逐字读出来是：\n\ni = 顺序（麦克风 0、系统 1）；\n\n图上有“麦克风”和“系统”这种缩写，分别是“麦克风”和“系统”。",
+        "layout": "根据图片内容，以下逐项回答：\n\n1. **文字互相盖住**：没有。\n2. **文字超出方框**：没有。\n3. **文字小到读不清**：没有。\n\n图片中的文字清晰可见，没有出现文字互相盖住、超出方框或小到读不清的情况。"
       }
     },
     {
       "view": "zh-390",
       "step": 3,
       "answers": {
-        "retell": "直播行是指麦克风存档的实时录音，会后那一遍读的是system.wav，最后system.wav的存档被换，麦克风.wav的存档保留直播行。",
-        "draft": "有。原话是：\n\n- 直播行只是第一稿；\n- 终稿是存下的 WAV 再读",
-        "defs": "图上的解释如下：\n\n- done：认完；写回\n- 全部读完后换掉行\n- i = 顺序（麦克风0、系统1）\n- p = 这条的读取进度\n\n解释：\n- done：表示已经完成，即读取并确认了当前的录音块。\n- 写回：表示将确认后的录音块写回存档。\n- i：表示顺序，具体为麦克风0和系统1的顺序。\n- p：表示当前录音块的读取进度。",
-        "layout": "根据图片内容，以下逐项回答：\n\n1. **文字互相盖住**：没有。\n2. **文字超出方框**：没有。\n3. **文字小到读不清**：没有。"
+        "stores": "mic.wav 第 1 块 第 2 块 × 不再跑\n\nsystem.wav 第 1 块 第 2 块 第 3 块",
+        "retell": "直播行是第一稿，会后那一遍读的是终稿。麦克风先失败的音轨存档换成终稿，系统音轨保留直播行。",
+        "names": "图上两条音轨分别叫“mic.wav”和“system.wav”。\n\ni 那一行的文字逐字读出来是：\ni = 顺序（麦克风 0、系统 1）；\n\n图上有“麦克风”和“系统”这种缩写，分别是“mic”和“system”。",
+        "layout": "根据图片内容，以下逐项回答：\n\n1. **文字互相盖住**：没有。\n2. **文字超出方框**：没有。\n3. **文字小到读不清**：没有。\n\n图片中的文字清晰可见，没有出现文字互相盖住、超出方框或小到读不清的情况。"
+      }
+    },
+    {
+      "view": "zh-430",
+      "step": 3,
+      "answers": {
+        "stores": "mic 那条写：麦克风先重读失败\n\nsystem 那条写：系统存档：终稿 √ 已换",
+        "retell": "直播行是指第一稿，会后那一遍读的是终稿存下的WAV。系统存档的终稿已经换，麦克风存档的直播行保留。",
+        "names": "图上两条音轨分别叫“mic.wav”和“system.wav”。\n\n把 i 那一行的文字逐字读出来是：麦克风先失败；错误记下。\n\n图上有“麦克风”和“系统”这种缩写，分别是“麦克风”和“系统”。",
+        "layout": "根据图片内容，以下逐项回答：\n\n1. **文字互相盖住**：没有。\n2. **文字超出方框**：没有。\n3. **文字小到读不清**：没有。\n\n图片中的文字清晰可见，没有出现文字互相盖住、超出方框或小到读不清的情况。"
       }
     }
   ]
