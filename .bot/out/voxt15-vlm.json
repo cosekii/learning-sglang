@@ -4,53 +4,59 @@
     "entry": "direct",
     "frames": [
       ".bot/out/voxt15-states/en-desktop-direct-p0.png",
+      ".bot/out/voxt15-states/en-desktop-direct-p1.png",
       ".bot/out/voxt15-states/en-desktop-direct-pf.png"
     ],
-    "vlm": "CHANGE: The object that visibly changed from Frame 1 to Frame 2 is the content of the summary box. The text within the box updates to include a title, content, and to-do list.\n\nMECHANISM: This change is a real mechanism change. The same object (the summary box) changes its state by updating the text content.\n\nR6: 1. One thing changes, it is highlighted, and the change is visible without pressing next. The summary box updates with new content, and the change is clearly visible.\n\nFIG4: No, from Frame 2 alone, a reader cannot tell this step's point without a caption. The text within the summary box is not sufficient to convey the purpose of the step without additional context.\n\nCOLOR5: Yes, the color red carries more than one meaning in Frame 2. The red box highlights the summary box, and the red text at the bottom of the box indicates the number of runes and line breaks.\n\nARITH: In Frame 2, you can read the sum: \"26 + 38 + 31 + 15 + 31 + 4 line breaks = 145\"."
+    "vlm": "OBJECT: Text field\nCOUNT: 1 / 1 / 1\nCHANGE: The text field expands to include more content as the frames progress.\nR6: 1; The text field expands visibly, indicating a change in content without needing to press next.\nFIG4: yes; The text field clearly shows the expansion of content, which implies the step's point.\nCOLOR5: yes; The red box highlights the text field, and the orange box highlights the window, indicating different meanings.\nTEXT: 100,000 + 12,000 = 8.33 → 9 windows"
   },
   {
     "config": "en-desktop",
     "entry": "prev",
     "frames": [
       ".bot/out/voxt15-states/en-desktop-prev-p0.png",
+      ".bot/out/voxt15-states/en-desktop-prev-p1.png",
       ".bot/out/voxt15-states/en-desktop-prev-pf.png"
     ],
-    "vlm": "CHANGE: The object that visibly changed from Frame 1 to Frame 2 is the content of the JSON object under \"THE ANSWER - ONE JSON OBJECT\". The content of the JSON object has been updated to include a title, content, and to-do list.\n\nMECHANISM: This change is a real mechanism change. The same object (the JSON object) has changed its state by updating its content.\n\nR6: 1. One thing changes, it is highlighted, and the change is visible without pressing next. The change is visible because the JSON object is highlighted and its content has been updated.\n\nFIG4: No, from Frame 2 alone, a reader cannot tell this step's point without a caption. The content of the JSON object is updated, but the purpose or significance of this update is not immediately clear without additional context.\n\nCOLOR5: Yes, the color red carries more than one meaning in Frame 2. The red box highlights the JSON object, and the red arrow points to the JSON object, indicating its importance.\n\nARITH: In Frame 2, you can read the sum \"26 + 38 + 31 + 15 + 31 + 4 line breaks = 145\"."
+    "vlm": "OBJECT: A text field\nCOUNT: 1 / 1 / 1\nCHANGE: The text field expands to show more content as the window size increases.\nR6: 1; The text field visually changes in size and content as the window size increases, making the change visible without pressing next.\nFIG4: yes; The text field shows the expansion of the window size, which implies the step's point without a caption.\nCOLOR5: yes; The red box highlights the text field, and the orange box highlights the window size, indicating different meanings.\nTEXT: 100,000 + 12,000 = 8.33 → 9 windows"
   },
   {
     "config": "zh-desktop",
     "entry": "direct",
     "frames": [
       ".bot/out/voxt15-states/zh-desktop-direct-p0.png",
+      ".bot/out/voxt15-states/zh-desktop-direct-p1.png",
       ".bot/out/voxt15-states/zh-desktop-direct-pf.png"
     ],
-    "vlm": "### CHANGE:\nThe object or value visibly changed from Frame 1 to Frame 2 is the content of the JSON object and the explanation of the process. In Frame 1, the JSON object is partially visible, and in Frame 2, it is fully visible with additional explanatory text.\n\n### MECHANISM:\nThe change is a real mechanism change. The same object (the JSON object and the explanatory text) changes its state by becoming fully visible and providing more detailed information.\n\n### R6:\n1. One thing changes, it is highlighted, and the change is visible without pressing next.\nThe change is visible in Frame 2 because the JSON object and the explanatory text are fully visible, and the reader can understand the process without needing to press next.\n\n### FIG4:\nNo, a reader cannot tell this step's point without a caption. The explanation in Frame 2 is more detailed and requires context to understand the process fully.\n\n### COLOR5:\nNo, there is no color that carries more than one meaning in Frame 2.\n\n### ARITH:\nIn Frame 2, you can read the sum: \"26 + 38 + 31 + 15 + 31 + 4 line breaks = 145\"."
+    "vlm": "OBJECT: A set of boxes\nCOUNT: 1 / 1 / 9\nCHANGE: The number of boxes increases from 1 to 9.\nR6: 1, because the number of boxes visibly changes from frame 1 to frame 3.\nFIG4: yes, because the text \"同一场会议完整长度 · 100,000 字 → 9 个窗\" clearly indicates the step's point.\nCOLOR5: yes, the red color highlights the text and the orange color highlights the formula.\nTEXT: 100,000 ÷ 12,000 = 8.33 → 9 个窗"
   },
   {
     "config": "zh-desktop",
     "entry": "prev",
     "frames": [
       ".bot/out/voxt15-states/zh-desktop-prev-p0.png",
+      ".bot/out/voxt15-states/zh-desktop-prev-p1.png",
       ".bot/out/voxt15-states/zh-desktop-prev-pf.png"
     ],
-    "vlm": "### CHANGE:\nThe object or value visibly changed from Frame 1 to Frame 2 is the text content within the highlighted box. The text content has been updated to include a JSON object structure with fields for \"title,\" \"content,\" and \"todo_list.\"\n\n### MECHANISM:\nThe change is a real mechanism change. The same object (the text content within the highlighted box) has changed its state from plain text to a structured JSON object.\n\n### R6:\n1. One thing changes, it is highlighted, and the change is visible without pressing next.\nThe change is visible because the text content within the highlighted box has been updated to a structured JSON object, which is clearly different from the plain text in Frame 1.\n\n### FIG4:\nNo. The reader cannot tell this step's point without a caption because the JSON structure and its purpose are not immediately clear from Frame 2 alone. The caption is necessary to understand the context and the purpose of the JSON object.\n\n### COLOR5:\nNo. There is no color in Frame 2 that carries more than one meaning.\n\n### ARITH:\nIn Frame 2, you can read the sum: \"26 + 38 + 31 + 15 + 31 + 4 line breaks = 145\"."
+    "vlm": "OBJECT: A text field\nCOUNT: 1 / 1 / 1\nCHANGE: The text field expands to show more content as the frames progress.\nR6: 1; The text field expands visibly, indicating a change in content without needing to press next.\nFIG4: yes; The text field shows the calculation of word count and the number of windows, which clearly conveys the step's point.\nCOLOR5: yes; The red color highlights the text field and the formula, drawing attention to the calculation.\nTEXT: 100,000 ÷ 12,000 = 8.33 → 9 个窗"
   },
   {
     "config": "zh-390",
     "entry": "direct",
     "frames": [
       ".bot/out/voxt15-states/zh-390-direct-p0.png",
+      ".bot/out/voxt15-states/zh-390-direct-p1.png",
       ".bot/out/voxt15-states/zh-390-direct-pf.png"
     ],
-    "vlm": "### CHANGE:\nThe object or value that visibly changed from Frame 1 to Frame 2 is the addition of a JSON structure at the bottom of the screen. This JSON structure includes a title, content, and a todo list, which were not present in Frame 1.\n\n### MECHANISM:\nThis change is a real mechanism change. The JSON structure represents a new data format that was introduced and is now displayed on the screen.\n\n### R6:\n1 (one thing changes, it is highlighted, and the change is visible without pressing next).\nThe JSON structure is highlighted and clearly visible, indicating a change in the content being displayed.\n\n### FIG4:\nNo. The JSON structure is new and does not provide context or explanation in Frame 2 alone. A caption would be necessary to understand the purpose and significance of the JSON data.\n\n### COLOR5:\nNo. The color does not carry more than one meaning in Frame 2. The colors are used consistently for text and background, with no additional symbolic meanings.\n\n### ARITH:\nIn Frame 2, you can read the sum: \"26 + 38 + 31 + 15 + 31 + 4 line breaks = 145\"."
+    "vlm": "### OBJECT: Text Field\n\n#### COUNT:\n- Frame 1: 1\n- Frame 2: 1\n- Frame 3: 1\n\n#### CHANGE:\nThe text field remains the same across all frames, but the content within it changes from \"145 ≤ 12,000 字 → 1 个窗\" to \"完整长度 · 100,000 → 9 个窗\" and then to a list of windows (w1, w2, w3, w4, w5, w6, w7, w8, w9).\n\n#### R6:\n1 (one thing changes, it is highlighted, and the change is visible without pressing next)\nThe text field is highlighted in each frame, and the content changes from one line to another, indicating a step-by-step process.\n\n#### FIG4:\nNo, a reader cannot tell this step's point without a caption because the text field alone does not provide enough context to understand the step's purpose.\n\n#### COLOR5:\nNo, the color does not carry more than one meaning in frame 3. The text field is highlighted in red, but there are no other colors used to convey additional meanings.\n\n#### TEXT:\n完整长度 · 100,000 → 9 个窗"
   },
   {
     "config": "zh-390",
     "entry": "prev",
     "frames": [
       ".bot/out/voxt15-states/zh-390-prev-p0.png",
+      ".bot/out/voxt15-states/zh-390-prev-p1.png",
       ".bot/out/voxt15-states/zh-390-prev-pf.png"
     ],
-    "vlm": "### CHANGE:\nThe object or value that visibly changed from Frame 1 to Frame 2 is the addition of a JSON structure at the bottom of the screen. This JSON structure includes a title, content, and a todo list, which were not present in Frame 1.\n\n### MECHANISM:\nThis change is a real mechanism change. The JSON structure represents a new object (data structure) that is introduced and filled with specific information, which is not present in the previous frame.\n\n### R6:\n1 (one thing changes, it is highlighted, and the change is visible without pressing next).\nThe JSON structure is highlighted and clearly visible, indicating a new step in the process.\n\n### FIG4:\nYes, a reader can tell this step's point without a caption. The JSON structure provides a clear summary of the meeting's plan and tasks, which is the point of this step.\n\n### COLOR5:\nYes, the color red carries more than one meaning in Frame 2. The red box highlights the JSON structure, drawing attention to it as a new and important element in the process.\n\n### ARITH:\nIn Frame 2, you can read the sum: \"26 + 38 + 31 + 15 + 31 + 4 line breaks = 145\"."
+    "vlm": "### OBJECT: Which single kind of object changes across the frames?\n\n- **OBJECT:** Text fields\n\n### COUNT: in frame 1 / frame 2 / frame 3, count that object if it is countable; write three numbers or \"n/a\".\n\n- **COUNT:** n/a\n\n### CHANGE: Describe what happens to that object from frame 1 to frame 3.\n\n- **CHANGE:** The text fields expand from a single window in frame 1 to multiple windows in frame 3, indicating an increase in the number of text fields.\n\n### R6: 0, 1 or 2 for \"one thing changes, it is highlighted, and the change is visible without pressing next\"; one sentence why.\n\n- **R6:** 1\n- **WHY:** The text fields are highlighted in different colors, and the change is visually apparent without needing to press next.\n\n### FIG4: From frame 3 alone, can a reader tell this step's point without a caption? Yes/No + Why.\n\n- **FIG4:** Yes\n- **WHY:** The text fields and the formula clearly indicate the division of a large text into smaller, manageable sections, which is the point of the step.\n\n### COLOR5: Does any color carry more than one meaning in frame 3? Yes/No + Which.\n\n- **COLOR5:** Yes\n- **WHICH:** The red box highlights the formula, and the blue boxes highlight the text fields.\n\n### TEXT: Transcribe the largest formula line exactly as it appears in frame 3 (keep its own language and characters), or \"unreadable\".\n\n- **TEXT:** 完整长度·100,000→9个窗"
   }
 ]

@@ -1,326 +1,247 @@
-[
-  {
-    "config": "en-desktop",
-    "entry": "direct",
-    "states": [
-      {
-        "label": "p0",
-        "ok": true,
-        "file": ".bot/out/voxt15-states/en-desktop-direct-p0.png",
-        "step": 2,
-        "phase": 0,
-        "final": 4,
-        "aria": "The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and the five lines plus the four line breaks between them are 145 runes, which fit one 12,000-rune window (26 + 38 + 31 + 15 + 31 + 4 line breaks = 145). The answer appears as a JSON object with a title, a body and one to-do, stored on the meeting row, and the summary is written in your main language. A second panel shows the same call at full length: 100,000 runes become 9 windows, each short answer cut to 4,000 runes, then 3, then 1.",
-        "focus": {
-          "x": 16,
-          "y": 66,
-          "w": 688,
-          "h": 154
-        },
-        "text": "SUMMARIZE · WHAT IT READSwindow = one chunk the model reads at a timeTHE SUMMARY RE-READS THE STOREMe：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Fridaycorrected text if correction landed, recognized if it failedSources: internal/meeting/manager_summary.go, summary.go.loops"
-      },
-      {
-        "label": "p1",
-        "ok": true,
-        "file": ".bot/out/voxt15-states/en-desktop-direct-p1.png",
-        "step": 2,
-        "phase": 1,
-        "final": 4,
-        "aria": "The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and the five lines plus the four line breaks between them are 145 runes, which fit one 12,000-rune window (26 + 38 + 31 + 15 + 31 + 4 line breaks = 145). The answer appears as a JSON object with a title, a body and one to-do, stored on the meeting row, and the summary is written in your main language. A second panel shows the same call at full length: 100,000 runes become 9 windows, each short answer cut to 4,000 runes, then 3, then 1.",
-        "focus": {
-          "x": 156,
-          "y": 218,
-          "w": 408,
-          "h": 38
-        },
-        "text": "SUMMARIZE · WHAT IT READSwindow = one chunk the model reads at a timeTHE SUMMARY RE-READS THE STOREMe：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Fridaycorrected text if correction landed, recognized if it failed26 + 38 + 31 + 15 + 31 + 4 line breaks = 145 ≤ 12,000 runes → 1 windowSources: internal/meeting/manager_summary.go, summary.go.loops"
-      },
-      {
-        "label": "pf",
-        "ok": true,
-        "file": ".bot/out/voxt15-states/en-desktop-direct-pf.png",
-        "step": 2,
-        "phase": 4,
-        "final": 4,
-        "aria": "The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and the five lines plus the four line breaks between them are 145 runes, which fit one 12,000-rune window (26 + 38 + 31 + 15 + 31 + 4 line breaks = 145). The answer appears as a JSON object with a title, a body and one to-do, stored on the meeting row, and the summary is written in your main language. A second panel shows the same call at full length: 100,000 runes become 9 windows, each short answer cut to 4,000 runes, then 3, then 1.",
-        "focus": {
-          "x": 16,
-          "y": 374,
-          "w": 688,
-          "h": 154
-        },
-        "text": "SUMMARIZE · WHAT IT READSwindow = one chunk the model reads at a timeTHE SUMMARY RE-READS THE STOREMe：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Fridaycorrected text if correction landed, recognized if it failed26 + 38 + 31 + 15 + 31 + 4 line breaks = 145 ≤ 12,000 runes → 1 windowTHE ANSWER · ONE JSON OBJECTtitle · \"Thursday plan\"content · \"Priya joins Thursday; budget first, then the file…\"todo_list · [\"Speaker 1 sends the file Friday\"]stored on the meeting row: title + summaryTHE SAME CALL AT FULL LENGTH ≈ three hours (constructed)100,000 runes9 windows9 short summaries3 → 1every round: each window summarized, each answer cut to 4,000 runes, then grouped againthe summary is written in your main languageSources: internal/meeting/manager_summary.go, summary.go.loops"
-      }
+{
+  "negative": false,
+  "expected": {
+    "step": 2,
+    "windows": [
+      0,
+      1,
+      9
     ]
   },
-  {
-    "config": "en-desktop",
-    "entry": "prev",
-    "states": [
-      {
-        "label": "p0",
-        "ok": true,
-        "file": ".bot/out/voxt15-states/en-desktop-prev-p0.png",
-        "step": 2,
-        "phase": 0,
-        "final": 4,
-        "aria": "The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and the five lines plus the four line breaks between them are 145 runes, which fit one 12,000-rune window (26 + 38 + 31 + 15 + 31 + 4 line breaks = 145). The answer appears as a JSON object with a title, a body and one to-do, stored on the meeting row, and the summary is written in your main language. A second panel shows the same call at full length: 100,000 runes become 9 windows, each short answer cut to 4,000 runes, then 3, then 1.",
-        "focus": {
-          "x": 16,
-          "y": 66,
-          "w": 688,
-          "h": 154
+  "written": [
+    {
+      "config": "en-desktop",
+      "entry": "direct",
+      "states": [
+        {
+          "label": "p0",
+          "file": ".bot/out/voxt15-states/en-desktop-direct-p0.png",
+          "step": 2,
+          "phase": 0,
+          "final": 3,
+          "windows": 0,
+          "windowBoxes": 0,
+          "aria": "The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and the five lines plus the four line breaks between them are 145 runes, which fit one 12,000-rune window (26 + 38 + 31 + 15 + 31 + 4 line breaks = 145). Then a long call of 100,000 runes appears as one bar and splits into 9 windows, one per 12,000-rune chunk.",
+          "text": "SUMMARIZE · READ IN WINDOWSwindow = one chunk the model reads at a timeTHE SUMMARY RE-READS THE STOREMe：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Fridaycorrected text if correction landed, recognized if it failedSources: internal/meeting/manager_summary.go, summary.go.loops"
         },
-        "text": "SUMMARIZE · WHAT IT READSwindow = one chunk the model reads at a timeTHE SUMMARY RE-READS THE STOREMe：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Fridaycorrected text if correction landed, recognized if it failedSources: internal/meeting/manager_summary.go, summary.go.loops"
-      },
-      {
-        "label": "p1",
-        "ok": true,
-        "file": ".bot/out/voxt15-states/en-desktop-prev-p1.png",
-        "step": 2,
-        "phase": 1,
-        "final": 4,
-        "aria": "The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and the five lines plus the four line breaks between them are 145 runes, which fit one 12,000-rune window (26 + 38 + 31 + 15 + 31 + 4 line breaks = 145). The answer appears as a JSON object with a title, a body and one to-do, stored on the meeting row, and the summary is written in your main language. A second panel shows the same call at full length: 100,000 runes become 9 windows, each short answer cut to 4,000 runes, then 3, then 1.",
-        "focus": {
-          "x": 156,
-          "y": 218,
-          "w": 408,
-          "h": 38
+        {
+          "label": "p1",
+          "file": ".bot/out/voxt15-states/en-desktop-direct-p1.png",
+          "step": 2,
+          "phase": 1,
+          "final": 3,
+          "windows": 1,
+          "windowBoxes": 0,
+          "aria": "The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and the five lines plus the four line breaks between them are 145 runes, which fit one 12,000-rune window (26 + 38 + 31 + 15 + 31 + 4 line breaks = 145). Then a long call of 100,000 runes appears as one bar and splits into 9 windows, one per 12,000-rune chunk.",
+          "text": "SUMMARIZE · READ IN WINDOWSwindow = one chunk the model reads at a timeTHE SUMMARY RE-READS THE STOREMe：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Fridaycorrected text if correction landed, recognized if it failed26 + 38 + 31 + 15 + 31 + 4 line breaks = 145 ≤ 12,000 runes → 1 windowWINDOW 1 · 145 RUNES (FITS 12,000)one chunk the model can read at onceSources: internal/meeting/manager_summary.go, summary.go.loops"
         },
-        "text": "SUMMARIZE · WHAT IT READSwindow = one chunk the model reads at a timeTHE SUMMARY RE-READS THE STOREMe：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Fridaycorrected text if correction landed, recognized if it failed26 + 38 + 31 + 15 + 31 + 4 line breaks = 145 ≤ 12,000 runes → 1 windowSources: internal/meeting/manager_summary.go, summary.go.loops"
-      },
-      {
-        "label": "pf",
-        "ok": true,
-        "file": ".bot/out/voxt15-states/en-desktop-prev-pf.png",
-        "step": 2,
-        "phase": 4,
-        "final": 4,
-        "aria": "The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and the five lines plus the four line breaks between them are 145 runes, which fit one 12,000-rune window (26 + 38 + 31 + 15 + 31 + 4 line breaks = 145). The answer appears as a JSON object with a title, a body and one to-do, stored on the meeting row, and the summary is written in your main language. A second panel shows the same call at full length: 100,000 runes become 9 windows, each short answer cut to 4,000 runes, then 3, then 1.",
-        "focus": {
-          "x": 16,
-          "y": 374,
-          "w": 688,
-          "h": 154
+        {
+          "label": "pf",
+          "file": ".bot/out/voxt15-states/en-desktop-direct-pf.png",
+          "step": 2,
+          "phase": 3,
+          "final": 3,
+          "windows": 9,
+          "windowBoxes": 9,
+          "aria": "The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and the five lines plus the four line breaks between them are 145 runes, which fit one 12,000-rune window (26 + 38 + 31 + 15 + 31 + 4 line breaks = 145). Then a long call of 100,000 runes appears as one bar and splits into 9 windows, one per 12,000-rune chunk.",
+          "text": "SUMMARIZE · READ IN WINDOWSwindow = one chunk the model reads at a timeTHE SUMMARY RE-READS THE STOREMe：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Fridaycorrected text if correction landed, recognized if it failed26 + 38 + 31 + 15 + 31 + 4 line breaks = 145 ≤ 12,000 runes → 1 windowTHE SAME CALL AT FULL LENGTH · 100,000 RUNES → 9 WINDOWSw1w2w3w4w5w6w7w8w9100,000 ÷ 12,000 = 8.33 → 9 windowsSources: internal/meeting/manager_summary.go, summary.go.loops"
+        }
+      ]
+    },
+    {
+      "config": "en-desktop",
+      "entry": "prev",
+      "states": [
+        {
+          "label": "p0",
+          "file": ".bot/out/voxt15-states/en-desktop-prev-p0.png",
+          "step": 2,
+          "phase": 0,
+          "final": 3,
+          "windows": 0,
+          "windowBoxes": 0,
+          "aria": "The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and the five lines plus the four line breaks between them are 145 runes, which fit one 12,000-rune window (26 + 38 + 31 + 15 + 31 + 4 line breaks = 145). Then a long call of 100,000 runes appears as one bar and splits into 9 windows, one per 12,000-rune chunk.",
+          "text": "SUMMARIZE · READ IN WINDOWSwindow = one chunk the model reads at a timeTHE SUMMARY RE-READS THE STOREMe：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Fridaycorrected text if correction landed, recognized if it failedSources: internal/meeting/manager_summary.go, summary.go.loops"
         },
-        "text": "SUMMARIZE · WHAT IT READSwindow = one chunk the model reads at a timeTHE SUMMARY RE-READS THE STOREMe：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Fridaycorrected text if correction landed, recognized if it failed26 + 38 + 31 + 15 + 31 + 4 line breaks = 145 ≤ 12,000 runes → 1 windowTHE ANSWER · ONE JSON OBJECTtitle · \"Thursday plan\"content · \"Priya joins Thursday; budget first, then the file…\"todo_list · [\"Speaker 1 sends the file Friday\"]stored on the meeting row: title + summaryTHE SAME CALL AT FULL LENGTH ≈ three hours (constructed)100,000 runes9 windows9 short summaries3 → 1every round: each window summarized, each answer cut to 4,000 runes, then grouped againthe summary is written in your main languageSources: internal/meeting/manager_summary.go, summary.go.loops"
-      }
-    ]
-  },
-  {
-    "config": "zh-desktop",
-    "entry": "direct",
-    "states": [
-      {
-        "label": "p0",
-        "ok": true,
-        "file": ".bot/out/voxt15-states/zh-desktop-direct-p0.png",
-        "step": 2,
-        "phase": 0,
-        "final": 4,
-        "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。答案以一个 JSON 对象出现：标题、正文和一条待办，存到会议行上，总结用你的主要语言写。第二个面板展示同一场会议的完整长度：100,000 字切成 9 个窗、每段小总结裁到 4,000 字，再合成 3 段、最后 1 段。",
-        "focus": {
-          "x": 16,
-          "y": 66,
-          "w": 688,
-          "h": 154
+        {
+          "label": "p1",
+          "file": ".bot/out/voxt15-states/en-desktop-prev-p1.png",
+          "step": 2,
+          "phase": 1,
+          "final": 3,
+          "windows": 1,
+          "windowBoxes": 0,
+          "aria": "The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and the five lines plus the four line breaks between them are 145 runes, which fit one 12,000-rune window (26 + 38 + 31 + 15 + 31 + 4 line breaks = 145). Then a long call of 100,000 runes appears as one bar and splits into 9 windows, one per 12,000-rune chunk.",
+          "text": "SUMMARIZE · READ IN WINDOWSwindow = one chunk the model reads at a timeTHE SUMMARY RE-READS THE STOREMe：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Fridaycorrected text if correction landed, recognized if it failed26 + 38 + 31 + 15 + 31 + 4 line breaks = 145 ≤ 12,000 runes → 1 windowWINDOW 1 · 145 RUNES (FITS 12,000)one chunk the model can read at onceSources: internal/meeting/manager_summary.go, summary.go.loops"
         },
-        "text": "总结 · 它读什么窗 = 模型一次读的一段总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的出处：internal/meeting/manager_summary.go、summary.go。循环"
-      },
-      {
-        "label": "p1",
-        "ok": true,
-        "file": ".bot/out/voxt15-states/zh-desktop-direct-p1.png",
-        "step": 2,
-        "phase": 1,
-        "final": 4,
-        "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。答案以一个 JSON 对象出现：标题、正文和一条待办，存到会议行上，总结用你的主要语言写。第二个面板展示同一场会议的完整长度：100,000 字切成 9 个窗、每段小总结裁到 4,000 字，再合成 3 段、最后 1 段。",
-        "focus": {
-          "x": 156,
-          "y": 218,
-          "w": 408,
-          "h": 38
+        {
+          "label": "pf",
+          "file": ".bot/out/voxt15-states/en-desktop-prev-pf.png",
+          "step": 2,
+          "phase": 3,
+          "final": 3,
+          "windows": 9,
+          "windowBoxes": 9,
+          "aria": "The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and the five lines plus the four line breaks between them are 145 runes, which fit one 12,000-rune window (26 + 38 + 31 + 15 + 31 + 4 line breaks = 145). Then a long call of 100,000 runes appears as one bar and splits into 9 windows, one per 12,000-rune chunk.",
+          "text": "SUMMARIZE · READ IN WINDOWSwindow = one chunk the model reads at a timeTHE SUMMARY RE-READS THE STOREMe：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Fridaycorrected text if correction landed, recognized if it failed26 + 38 + 31 + 15 + 31 + 4 line breaks = 145 ≤ 12,000 runes → 1 windowTHE SAME CALL AT FULL LENGTH · 100,000 RUNES → 9 WINDOWSw1w2w3w4w5w6w7w8w9100,000 ÷ 12,000 = 8.33 → 9 windowsSources: internal/meeting/manager_summary.go, summary.go.loops"
+        }
+      ]
+    },
+    {
+      "config": "zh-desktop",
+      "entry": "direct",
+      "states": [
+        {
+          "label": "p0",
+          "file": ".bot/out/voxt15-states/zh-desktop-direct-p0.png",
+          "step": 2,
+          "phase": 0,
+          "final": 3,
+          "windows": 0,
+          "windowBoxes": 0,
+          "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。接着一场 100,000 字的长会议画成一根长条，再切成 9 个窗，每窗 12,000 字一块。",
+          "text": "总结 · 按窗读窗 = 模型一次读的一块总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的出处：internal/meeting/manager_summary.go、summary.go。循环"
         },
-        "text": "总结 · 它读什么窗 = 模型一次读的一段总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的26 + 38 + 31 + 15 + 31 + 4 个换行 = 145 ≤ 12,000 字 → 1 个窗出处：internal/meeting/manager_summary.go、summary.go。循环"
-      },
-      {
-        "label": "pf",
-        "ok": true,
-        "file": ".bot/out/voxt15-states/zh-desktop-direct-pf.png",
-        "step": 2,
-        "phase": 4,
-        "final": 4,
-        "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。答案以一个 JSON 对象出现：标题、正文和一条待办，存到会议行上，总结用你的主要语言写。第二个面板展示同一场会议的完整长度：100,000 字切成 9 个窗、每段小总结裁到 4,000 字，再合成 3 段、最后 1 段。",
-        "focus": {
-          "x": 16,
-          "y": 374,
-          "w": 688,
-          "h": 154
+        {
+          "label": "p1",
+          "file": ".bot/out/voxt15-states/zh-desktop-direct-p1.png",
+          "step": 2,
+          "phase": 1,
+          "final": 3,
+          "windows": 1,
+          "windowBoxes": 0,
+          "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。接着一场 100,000 字的长会议画成一根长条，再切成 9 个窗，每窗 12,000 字一块。",
+          "text": "总结 · 按窗读窗 = 模型一次读的一块总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的26 + 38 + 31 + 15 + 31 + 4 个换行 = 145 ≤ 12,000 字 → 1 个窗窗 1 · 145 字（12,000 以内）模型一次能读的一块出处：internal/meeting/manager_summary.go、summary.go。循环"
         },
-        "text": "总结 · 它读什么窗 = 模型一次读的一段总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的26 + 38 + 31 + 15 + 31 + 4 个换行 = 145 ≤ 12,000 字 → 1 个窗答案 · 一个 JSON 对象title · \"Thursday plan\"content · \"Priya joins Thursday; budget first, then the file…\"todo_list · [\"Speaker 1 sends the file Friday\"]存到会议行上：标题 + 总结同一场会议的完整长度 ≈ 三小时（构造例）100,000 runes9 windows9 short summaries3 → 1每一轮：每窗各总结一次，答案裁到 4,000 字，再分组往下总结用你的主要语言写出处：internal/meeting/manager_summary.go、summary.go。循环"
-      }
-    ]
-  },
-  {
-    "config": "zh-desktop",
-    "entry": "prev",
-    "states": [
-      {
-        "label": "p0",
-        "ok": true,
-        "file": ".bot/out/voxt15-states/zh-desktop-prev-p0.png",
-        "step": 2,
-        "phase": 0,
-        "final": 4,
-        "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。答案以一个 JSON 对象出现：标题、正文和一条待办，存到会议行上，总结用你的主要语言写。第二个面板展示同一场会议的完整长度：100,000 字切成 9 个窗、每段小总结裁到 4,000 字，再合成 3 段、最后 1 段。",
-        "focus": {
-          "x": 16,
-          "y": 66,
-          "w": 688,
-          "h": 154
+        {
+          "label": "pf",
+          "file": ".bot/out/voxt15-states/zh-desktop-direct-pf.png",
+          "step": 2,
+          "phase": 3,
+          "final": 3,
+          "windows": 9,
+          "windowBoxes": 9,
+          "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。接着一场 100,000 字的长会议画成一根长条，再切成 9 个窗，每窗 12,000 字一块。",
+          "text": "总结 · 按窗读窗 = 模型一次读的一块总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的26 + 38 + 31 + 15 + 31 + 4 个换行 = 145 ≤ 12,000 字 → 1 个窗同一场会议完整长度 · 100,000 字 → 9 个窗w1w2w3w4w5w6w7w8w9100,000 ÷ 12,000 = 8.33 → 9 个窗出处：internal/meeting/manager_summary.go、summary.go。循环"
+        }
+      ]
+    },
+    {
+      "config": "zh-desktop",
+      "entry": "prev",
+      "states": [
+        {
+          "label": "p0",
+          "file": ".bot/out/voxt15-states/zh-desktop-prev-p0.png",
+          "step": 2,
+          "phase": 0,
+          "final": 3,
+          "windows": 0,
+          "windowBoxes": 0,
+          "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。接着一场 100,000 字的长会议画成一根长条，再切成 9 个窗，每窗 12,000 字一块。",
+          "text": "总结 · 按窗读窗 = 模型一次读的一块总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的出处：internal/meeting/manager_summary.go、summary.go。循环"
         },
-        "text": "总结 · 它读什么窗 = 模型一次读的一段总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的出处：internal/meeting/manager_summary.go、summary.go。循环"
-      },
-      {
-        "label": "p1",
-        "ok": true,
-        "file": ".bot/out/voxt15-states/zh-desktop-prev-p1.png",
-        "step": 2,
-        "phase": 1,
-        "final": 4,
-        "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。答案以一个 JSON 对象出现：标题、正文和一条待办，存到会议行上，总结用你的主要语言写。第二个面板展示同一场会议的完整长度：100,000 字切成 9 个窗、每段小总结裁到 4,000 字，再合成 3 段、最后 1 段。",
-        "focus": {
-          "x": 156,
-          "y": 218,
-          "w": 408,
-          "h": 38
+        {
+          "label": "p1",
+          "file": ".bot/out/voxt15-states/zh-desktop-prev-p1.png",
+          "step": 2,
+          "phase": 1,
+          "final": 3,
+          "windows": 1,
+          "windowBoxes": 0,
+          "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。接着一场 100,000 字的长会议画成一根长条，再切成 9 个窗，每窗 12,000 字一块。",
+          "text": "总结 · 按窗读窗 = 模型一次读的一块总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的26 + 38 + 31 + 15 + 31 + 4 个换行 = 145 ≤ 12,000 字 → 1 个窗窗 1 · 145 字（12,000 以内）模型一次能读的一块出处：internal/meeting/manager_summary.go、summary.go。循环"
         },
-        "text": "总结 · 它读什么窗 = 模型一次读的一段总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的26 + 38 + 31 + 15 + 31 + 4 个换行 = 145 ≤ 12,000 字 → 1 个窗出处：internal/meeting/manager_summary.go、summary.go。循环"
-      },
-      {
-        "label": "pf",
-        "ok": true,
-        "file": ".bot/out/voxt15-states/zh-desktop-prev-pf.png",
-        "step": 2,
-        "phase": 4,
-        "final": 4,
-        "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。答案以一个 JSON 对象出现：标题、正文和一条待办，存到会议行上，总结用你的主要语言写。第二个面板展示同一场会议的完整长度：100,000 字切成 9 个窗、每段小总结裁到 4,000 字，再合成 3 段、最后 1 段。",
-        "focus": {
-          "x": 16,
-          "y": 374,
-          "w": 688,
-          "h": 154
+        {
+          "label": "pf",
+          "file": ".bot/out/voxt15-states/zh-desktop-prev-pf.png",
+          "step": 2,
+          "phase": 3,
+          "final": 3,
+          "windows": 9,
+          "windowBoxes": 9,
+          "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。接着一场 100,000 字的长会议画成一根长条，再切成 9 个窗，每窗 12,000 字一块。",
+          "text": "总结 · 按窗读窗 = 模型一次读的一块总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的26 + 38 + 31 + 15 + 31 + 4 个换行 = 145 ≤ 12,000 字 → 1 个窗同一场会议完整长度 · 100,000 字 → 9 个窗w1w2w3w4w5w6w7w8w9100,000 ÷ 12,000 = 8.33 → 9 个窗出处：internal/meeting/manager_summary.go、summary.go。循环"
+        }
+      ]
+    },
+    {
+      "config": "zh-390",
+      "entry": "direct",
+      "states": [
+        {
+          "label": "p0",
+          "file": ".bot/out/voxt15-states/zh-390-direct-p0.png",
+          "step": 2,
+          "phase": 0,
+          "final": 3,
+          "windows": 0,
+          "windowBoxes": 0,
+          "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。接着一场 100,000 字的长会议画成一根长条，再切成 9 个窗，每窗 12,000 字一块。",
+          "text": "总结 · 按窗读窗 = 模型一次读的一块总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的出处：manager_summary.go、summary.go。循环"
         },
-        "text": "总结 · 它读什么窗 = 模型一次读的一段总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的26 + 38 + 31 + 15 + 31 + 4 个换行 = 145 ≤ 12,000 字 → 1 个窗答案 · 一个 JSON 对象title · \"Thursday plan\"content · \"Priya joins Thursday; budget first, then the file…\"todo_list · [\"Speaker 1 sends the file Friday\"]存到会议行上：标题 + 总结同一场会议的完整长度 ≈ 三小时（构造例）100,000 runes9 windows9 short summaries3 → 1每一轮：每窗各总结一次，答案裁到 4,000 字，再分组往下总结用你的主要语言写出处：internal/meeting/manager_summary.go、summary.go。循环"
-      }
-    ]
-  },
-  {
-    "config": "zh-390",
-    "entry": "direct",
-    "states": [
-      {
-        "label": "p0",
-        "ok": true,
-        "file": ".bot/out/voxt15-states/zh-390-direct-p0.png",
-        "step": 2,
-        "phase": 0,
-        "final": 4,
-        "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。答案以一个 JSON 对象出现：标题、正文和一条待办，存到会议行上，总结用你的主要语言写。第二个面板展示同一场会议的完整长度：100,000 字切成 9 个窗、每段小总结裁到 4,000 字，再合成 3 段、最后 1 段。",
-        "focus": {
-          "x": 11,
-          "y": 60,
-          "w": 278,
-          "h": 224
+        {
+          "label": "p1",
+          "file": ".bot/out/voxt15-states/zh-390-direct-p1.png",
+          "step": 2,
+          "phase": 1,
+          "final": 3,
+          "windows": 1,
+          "windowBoxes": 0,
+          "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。接着一场 100,000 字的长会议画成一根长条，再切成 9 个窗，每窗 12,000 字一块。",
+          "text": "总结 · 按窗读窗 = 模型一次读的一块总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的145 ≤ 12,000 字 → 1 个窗= 26 + 38 + 31 + 15 + 31 + 4 个换行窗 1 · 145 字12,000 以内出处：manager_summary.go、summary.go。循环"
         },
-        "text": "总结 · 它读什么窗 = 模型一次读的一段总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的出处：manager_summary.go、summary.go。循环"
-      },
-      {
-        "label": "p1",
-        "ok": true,
-        "file": ".bot/out/voxt15-states/zh-390-direct-p1.png",
-        "step": 2,
-        "phase": 1,
-        "final": 4,
-        "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。答案以一个 JSON 对象出现：标题、正文和一条待办，存到会议行上，总结用你的主要语言写。第二个面板展示同一场会议的完整长度：100,000 字切成 9 个窗、每段小总结裁到 4,000 字，再合成 3 段、最后 1 段。",
-        "focus": {
-          "x": 11,
-          "y": 278,
-          "w": 278,
-          "h": 60
+        {
+          "label": "pf",
+          "file": ".bot/out/voxt15-states/zh-390-direct-pf.png",
+          "step": 2,
+          "phase": 3,
+          "final": 3,
+          "windows": 9,
+          "windowBoxes": 9,
+          "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。接着一场 100,000 字的长会议画成一根长条，再切成 9 个窗，每窗 12,000 字一块。",
+          "text": "总结 · 按窗读窗 = 模型一次读的一块总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的145 ≤ 12,000 字 → 1 个窗= 26 + 38 + 31 + 15 + 31 + 4 个换行完整长度 · 100,000 → 9 个窗w1w2w3w4w5w6w7w8w9100,000 ÷ 12,000 → 9出处：manager_summary.go、summary.go。循环"
+        }
+      ]
+    },
+    {
+      "config": "zh-390",
+      "entry": "prev",
+      "states": [
+        {
+          "label": "p0",
+          "file": ".bot/out/voxt15-states/zh-390-prev-p0.png",
+          "step": 2,
+          "phase": 0,
+          "final": 3,
+          "windows": 0,
+          "windowBoxes": 0,
+          "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。接着一场 100,000 字的长会议画成一根长条，再切成 9 个窗，每窗 12,000 字一块。",
+          "text": "总结 · 按窗读窗 = 模型一次读的一块总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的出处：manager_summary.go、summary.go。循环"
         },
-        "text": "总结 · 它读什么窗 = 模型一次读的一段总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的145 ≤ 12,000 字 → 1 个窗= 26 + 38 + 31 + 15 + 31 + 4 个换行出处：manager_summary.go、summary.go。循环"
-      },
-      {
-        "label": "pf",
-        "ok": true,
-        "file": ".bot/out/voxt15-states/zh-390-direct-pf.png",
-        "step": 2,
-        "phase": 4,
-        "final": 4,
-        "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。答案以一个 JSON 对象出现：标题、正文和一条待办，存到会议行上，总结用你的主要语言写。第二个面板展示同一场会议的完整长度：100,000 字切成 9 个窗、每段小总结裁到 4,000 字，再合成 3 段、最后 1 段。",
-        "focus": {
-          "x": 11,
-          "y": 696,
-          "w": 278,
-          "h": 52
+        {
+          "label": "p1",
+          "file": ".bot/out/voxt15-states/zh-390-prev-p1.png",
+          "step": 2,
+          "phase": 1,
+          "final": 3,
+          "windows": 1,
+          "windowBoxes": 0,
+          "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。接着一场 100,000 字的长会议画成一根长条，再切成 9 个窗，每窗 12,000 字一块。",
+          "text": "总结 · 按窗读窗 = 模型一次读的一块总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的145 ≤ 12,000 字 → 1 个窗= 26 + 38 + 31 + 15 + 31 + 4 个换行窗 1 · 145 字12,000 以内出处：manager_summary.go、summary.go。循环"
         },
-        "text": "总结 · 它读什么窗 = 模型一次读的一段总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的145 ≤ 12,000 字 → 1 个窗= 26 + 38 + 31 + 15 + 31 + 4 个换行答案 · JSONtitle · \"Thursday plan\"content · \"Priya joins Thursday;budget first, then the file…\"todo_list · [\"Speaker 1 sendsthe file Friday\"]存回：标题 + 总结完整长度的会议100,000 字（构造例）9 个窗 → 9 段小总结→ 3 → 1每段答案裁到 4,000 字用你的主要语言写出处：manager_summary.go、summary.go。循环"
-      }
-    ]
-  },
-  {
-    "config": "zh-390",
-    "entry": "prev",
-    "states": [
-      {
-        "label": "p0",
-        "ok": true,
-        "file": ".bot/out/voxt15-states/zh-390-prev-p0.png",
-        "step": 2,
-        "phase": 0,
-        "final": 4,
-        "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。答案以一个 JSON 对象出现：标题、正文和一条待办，存到会议行上，总结用你的主要语言写。第二个面板展示同一场会议的完整长度：100,000 字切成 9 个窗、每段小总结裁到 4,000 字，再合成 3 段、最后 1 段。",
-        "focus": {
-          "x": 11,
-          "y": 60,
-          "w": 278,
-          "h": 224
-        },
-        "text": "总结 · 它读什么窗 = 模型一次读的一段总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的出处：manager_summary.go、summary.go。循环"
-      },
-      {
-        "label": "p1",
-        "ok": true,
-        "file": ".bot/out/voxt15-states/zh-390-prev-p1.png",
-        "step": 2,
-        "phase": 1,
-        "final": 4,
-        "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。答案以一个 JSON 对象出现：标题、正文和一条待办，存到会议行上，总结用你的主要语言写。第二个面板展示同一场会议的完整长度：100,000 字切成 9 个窗、每段小总结裁到 4,000 字，再合成 3 段、最后 1 段。",
-        "focus": {
-          "x": 11,
-          "y": 278,
-          "w": 278,
-          "h": 60
-        },
-        "text": "总结 · 它读什么窗 = 模型一次读的一段总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的145 ≤ 12,000 字 → 1 个窗= 26 + 38 + 31 + 15 + 31 + 4 个换行出处：manager_summary.go、summary.go。循环"
-      },
-      {
-        "label": "pf",
-        "ok": true,
-        "file": ".bot/out/voxt15-states/zh-390-prev-pf.png",
-        "step": 2,
-        "phase": 4,
-        "final": 4,
-        "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。答案以一个 JSON 对象出现：标题、正文和一条待办，存到会议行上，总结用你的主要语言写。第二个面板展示同一场会议的完整长度：100,000 字切成 9 个窗、每段小总结裁到 4,000 字，再合成 3 段、最后 1 段。",
-        "focus": {
-          "x": 11,
-          "y": 696,
-          "w": 278,
-          "h": 52
-        },
-        "text": "总结 · 它读什么窗 = 模型一次读的一段总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的145 ≤ 12,000 字 → 1 个窗= 26 + 38 + 31 + 15 + 31 + 4 个换行答案 · JSONtitle · \"Thursday plan\"content · \"Priya joins Thursday;budget first, then the file…\"todo_list · [\"Speaker 1 sendsthe file Friday\"]存回：标题 + 总结完整长度的会议100,000 字（构造例）9 个窗 → 9 段小总结→ 3 → 1每段答案裁到 4,000 字用你的主要语言写出处：manager_summary.go、summary.go。循环"
-      }
-    ]
-  }
-]
+        {
+          "label": "pf",
+          "file": ".bot/out/voxt15-states/zh-390-prev-pf.png",
+          "step": 2,
+          "phase": 3,
+          "final": 3,
+          "windows": 9,
+          "windowBoxes": 9,
+          "aria": "画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 145 字，装进一个 12,000 字的窗（26 + 38 + 31 + 15 + 31 + 4 = 145）。接着一场 100,000 字的长会议画成一根长条，再切成 9 个窗，每窗 12,000 字一块。",
+          "text": "总结 · 按窗读窗 = 模型一次读的一块总结重读存好的终稿Me：can Priya join ThursdaySpeaker 1：she reviews the budget firstSpeaker 1：then we send the fileMe：sounds rightSpeaker 1：I will send it Friday纠正成功读改好的，失败读识别的145 ≤ 12,000 字 → 1 个窗= 26 + 38 + 31 + 15 + 31 + 4 个换行完整长度 · 100,000 → 9 个窗w1w2w3w4w5w6w7w8w9100,000 ÷ 12,000 → 9出处：manager_summary.go、summary.go。循环"
+        }
+      ]
+    }
+  ]
+}

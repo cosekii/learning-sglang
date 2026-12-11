@@ -52,6 +52,8 @@ $$
 
 </div>
 
+A rune is one character; a space or a punctuation mark is one rune too. The stage says this beside the batch limit, since this is where `runes` first appears.
+
 ### The numbers on the stage
 
 <div style="overflow-x:auto">
@@ -84,25 +86,20 @@ Proofreading once waited for the meeting to end, and each recognition chunk was 
 - [PR #4573](https://github.com/sgl-project/sglang-omni/pull/4573) (open): keeps the meeting tail wait, voiceless-piece skipping and detector scheduling; it has not been converted into a user-latency gain.
 - The closed-unmerged entries are kept as unlanded branches, not current paths; the open ones are not shipped results.
 
-## Step 3 · Summarize: what it reads
+## Step 3 · Summarize: read in windows
 
-> **In one line:** The summary re-reads the stored transcript — corrected text if correction landed, recognised text if it failed — in windows of 12,000 runes, and answers with one JSON object: a title, a body and to-dos.
+> **In one line:** The summary re-reads the stored transcript — corrected text if correction landed, recognised text if it failed — in windows of 12,000 runes, so a short meeting is one window and a long one is many.
 
 ### On the stage
 
 - **The summary re-reads the store**: the transcript as `Speaker：text` record lines — `Me：can Priya join Thursday`, `Speaker 1：she reviews the budget first`, and three more.
 - `26 + 38 + 31 + 15 + 31 + 4 line breaks = 145 ≤ 12,000 runes → 1 window`: the sum is the five record lines' characters plus the four line breaks between them, so the 145 is checkable on the stage.
-- **The answer · one JSON object**: `title · "Thursday plan"`, `content · "Priya joins Thursday; budget first, then the file…"`, `todo_list · ["Speaker 1 sends the file Friday"]` — stored on the meeting row as title + summary.
-- **The same call at full length** (constructed, about three hours): `100,000 runes → 9 windows → 9 short summaries → 3 → 1`; every round cuts each answer to 4,000 runes and groups again.
-- One line: the summary is written in your main language.
+- **A window** is one chunk the model reads at a time. The same call at full length (constructed, about three hours) is `100,000 runes`; one bar draws it, then splits into `⌈100,000 / 12,000⌉ = 9` window boxes.
 
 ### Formula
 
 $$
-\begin{aligned}
-\text{rounds:}\quad &100{,}000 \to \left\lceil \tfrac{100{,}000}{12{,}000} \right\rceil = 9\\
-&\to 9 \times 4{,}000 = 36{,}000 \to 3 \to 1
-\end{aligned}
+\left\lceil \frac{100{,}000}{12{,}000} \right\rceil = 9 \text{ windows}
 $$
 
 <div style="overflow-x:auto">
@@ -110,8 +107,8 @@ $$
 | Symbol | What it is | Size | From |
 |---|---|---|---|
 | 12,000 runes | one summary window | 12,000 | `summary.go:15-17` (`summaryWindowMax`) |
-| 4,000 runes | the cap on each intermediate summary | 4,000 | `summary.go` (`GenerateSummary`) |
-| 145 runes | the five record lines plus newlines | 26 + 38 + 31 + 15 + 31 + 4 | counted on the stage's lines |
+| 145 runes | the five record lines plus their line breaks | 26 + 38 + 31 + 15 + 31 + 4 | counted on the stage's lines |
+| 100,000 runes | the constructed full-length call | 100,000 | invented for this stage |
 
 </div>
 
@@ -123,20 +120,109 @@ $$
 |---|---|---|
 | windows for the five-line meeting | 145 ≤ 12,000 | 1 |
 | windows for the full-length call | ⌈100,000 / 12,000⌉ | 9 |
-| second round | 9 answers ≤ 4,000 runes each, grouped at 12,000 | 3 |
-| third round | 3 answers ≤ 4,000 runes, one group | 1 |
 
 </div>
 
 ### The re-read, in code
 
-`GenerateMeetingSummary` loads the meeting and its segments from the store *after* correction, so it sees whatever text is stored — corrected when correction landed, recognised when it failed (`manager_summary.go:23-31`). The record is one `Speaker：text` line per segment with a fullwidth colon (`summary.go:111-125`); labels come from `SpeakerLabel`: `me` is Me, `s1` is Speaker 1 or the name the user gave it (`summary.go:96-109`). A transcript longer than one window is summarised hierarchically: each window's answer is trimmed to 4,000 runes and the answers are grouped and summarised again until one remains (`summary.go:15-17`, `GenerateSummary`). The final answer is one JSON object with `transcript_summary` (title, content) and `todo_list`; the title and the encoded summary are written on the meeting row (`summary.go:20-90`, `manager_summary.go:55-66`). Everything is written in the user's main language, or the transcript's majority language when that is unset (`manager_summary.go:84-92`, `summary.go:148-152`).
+`GenerateMeetingSummary` loads the meeting and its segments from the store *after* correction, so it sees whatever text is stored — corrected when correction landed, recognised when it failed (`manager_summary.go:23-31`). The record is one `Speaker：text` line per segment with a fullwidth colon (`summary.go:111-125`); labels come from `SpeakerLabel`: `me` is Me, `s1` is Speaker 1 or the name the user gave it (`summary.go:96-109`). A transcript is read in windows of `summaryWindowMax = 12,000` runes (`summary.go:15-17`).
+
+### Not expanded in this deep dive
+
+What the answer holds, how each answer is capped and regrouped, and which language it is written in are Steps 4 and 5.
 
 ### Next
 
-The summary is one compressed reading of the transcript. Step 4 shows what a question about the meeting reads.
+Nine windows still have to become one answer. Step 4 shows how the window answers are summarized again.
 
-## Step 4 · Ask: picking windows
+## Step 4 · Summarize: summarize again
+
+> **In one line:** Each window answer is cut to 4,000 runes, and the answers are summarized again until one remains: 9 answers become 3, then 1.
+
+### On the stage
+
+- Nine short window answers appear, each at most `4,000` runes.
+- They merge into three, then into one: the count reads `9 → 3 → 1`. The one that remains is still at most 4,000 runes.
+
+### Formula
+
+$$
+9 \text{ answers} \times 4{,}000 \le 36{,}000 \;\to\; \left\lceil \tfrac{36{,}000}{12{,}000} \right\rceil = 3 \;\to\; 1
+$$
+
+<div style="overflow-x:auto">
+
+| Symbol | What it is | Size | From |
+|---|---|---|---|
+| 4,000 runes | the cap on each intermediate answer | 4,000 | `summary.go` (`GenerateSummary`) |
+| 9 → 3 → 1 | answers regrouped by summarizing, each round capped, until one | 9, 3, 1 | constructed from `summary.go:15-17` |
+
+</div>
+
+### The numbers on the stage
+
+<div style="overflow-x:auto">
+
+| Quantity | Arithmetic | Result |
+|---|---|---|
+| second round | 9 answers ≤ 4,000 runes each, grouped at 12,000 | 3 |
+| third round | 3 answers ≤ 4,000 runes, one group | 1 |
+
+</div>
+
+### The recursion, in code
+
+A transcript longer than one window is summarised hierarchically: each window's answer is trimmed to 4,000 runes and the answers are grouped and summarised again until one remains (`summary.go:15-17`, `GenerateSummary`).
+
+### Next
+
+The one remaining answer is a JSON object. Step 5 shows its fields.
+
+## Step 5 · Summarize: the answer
+
+> **In one line:** The final answer is one JSON object — a title, a body and a to-do list — written on the meeting row in your main language.
+
+### On the stage
+
+- **The answer · one JSON object**: the empty `{ }` fills in field by field — `title · "Thursday plan"`, `content · "Priya joins Thursday; budget first, then the file…"`, `todo_list · ["Speaker 1 sends the file Friday"]`.
+- It is stored on the meeting row as title + summary. The summary is written in your main language.
+
+### Formula
+
+$$
+\text{one answer} = \{\text{title},\ \text{content},\ \text{todo\_list}\}
+$$
+
+<div style="overflow-x:auto">
+
+| Field | What it holds | From |
+|---|---|---|
+| title | a short name for the meeting | `summary.go:20-90` |
+| content | the body summary | `summary.go:20-90` |
+| todo_list | the to-dos it found | `summary.go:20-90` |
+
+</div>
+
+### The numbers on the stage
+
+<div style="overflow-x:auto">
+
+| Quantity | Value |
+|---|---|
+| JSON fields in the answer | 3 |
+| meeting rows written | 1 |
+
+</div>
+
+### The answer, in code
+
+The final answer is one JSON object with `transcript_summary` (title, content) and `todo_list`; the title and the encoded summary are written on the meeting row (`summary.go:20-90`, `manager_summary.go:55-66`). Everything is written in the user's main language, or the transcript's majority language when that is unset (`manager_summary.go:84-92`, `summary.go:148-152`).
+
+### Next
+
+The summary is one compressed reading of the transcript. Step 6 shows what a question about the meeting reads.
+
+## Step 6 · Ask: picking windows
 
 > **In one line:** A question splits into its words, scores each window by how often they appear, keeps the top three — a tie goes to the earlier window — and joins them under 6,000 runes; the transcript outranks the summary.
 
@@ -197,10 +283,10 @@ The system prompt names the transcript the primary source and the summary and ch
 
 ### Next
 
-Everything so far stays inside the app. Step 5 takes the transcript out: copy and export.
+Everything so far stays inside the app. Step 7 takes the transcript out: copy and export.
 
 
-## Step 5 · Export: txt or Markdown
+## Step 7 · Export: txt or Markdown
 
 > **In one line:** Copy puts the plain-text version on the clipboard; Save… writes a .txt or .md file through a file dialog — both from the same stored lines.
 
@@ -237,9 +323,9 @@ Copy builds the plain-text export from the stored segments and writes it to the 
 
 ### Next
 
-Four jobs, one stored meeting. Step 6 lines them up: what each reads, what each writes.
+Four jobs, one stored meeting. Step 8 lines them up: what each reads, what each writes.
 
-## Step 6 · One meeting row, four jobs
+## Step 8 · One meeting row, four jobs
 
 > **In one line:** Correct, summarize, ask and export all read the same meeting row; the chain is done — which of these claims have tests or evaluation evidence?
 

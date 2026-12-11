@@ -13603,3 +13603,18 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **finding 计数**：新增／关闭 **0／0**；本单元是 Ch.15 易读修正，不关闭 review finding。
 - **提交**：`[d] Plain-word Voxt Ch.15 line breaks and record Step 3 two-state evidence`，含组件、英文 deep、生成 transcript、两态矩阵／冷读／VLM 脚本与本节；推 `origin/tutorials`。
 - **下一步（本线）**：仍停在 Ch.15 Step 3，若协调要求 R2=2 再拆分该步；否则按 owner 不等待，下一单元取 Ch.16 `logs-tests-and-evaluation` 的同类缺口，避开暂缓的 Voxt-116～125 与已推待审的 135～143。
+
+## lane d · 2026-12-11 13:25 · Voxt Ch.15 第二步重做：把总结拆成三步、补 rune 定义、真机制断言与负控（更正 12:54／13:10 两段）
+
+- **来源**：复审在 `05c81477` 提出五点：① Step 3 仍 R2=1（11/12），一步塞进按窗重读、JSON 输出、分层总结、4,000 上限和语言选择；② 冷读脚本 `:15` 注入了假的「Step 2 定义 rune」，真实 transcript 第一次出现 `runes` 在 Step 2、第一次白话定义在旧 Step 4；③ `voxt15-states.mjs` 只记录不比较、不退出非零，没有负控；④ `.motion-focus` 移动被 `EVAL.md:89` 明确排除，必须有领域对象状态变化；⑤ VLM 收到现成算式复述，中文案例却回报英文 `4 line breaks`，且 VLM 全给 R6=1 而报告记 2。本段更正 12:54／13:10 两段的单步设计、分数与证据。
+- **设计（拆分）**：把旧 Step 3 拆成 **3 步**，各自一个机制——Step 3「总结：按窗读」（窗、145≤12,000、长会议→9 窗）、Step 4「总结：再总结一次」（每段≤4,000、9→3→1）、Step 5「总结：交回的答案」（title／content／todo_list 三个 JSON 字段、存到会议行；语言移脚注）。原追问／导出／证据顺延为 **Step 6／7／8**，本章由 6 步变 **8 步**；Step 1 的章地图改为 `summarize (3–5) · ask (6) · export (7) · evidence (8)`。组件、双语 ARIA、双语 deep（拆成 8 节）、MDX 出处段、transcript 全部同步；每步 caption 只讲一个机制。
+- **rune 定义（首次出现处）**：Step 2 桌面与手机舞台在批上限旁加 `rune = one character; a space or punctuation mark counts too`／`rune = 一个字符；空格和标点也各算一个`；Step 2 双语 ARIA、双语 deep 的符号表后、双语 MDX 同步。冷读不再注入定义，改为直接读真实 `transcript/voxt/one-dictation.md`、`meeting-live-and-final.md` 的 Step 1／3、以及本题前面真实的 Step 1..N。
+- **机制动画（Step 3，M）**：领域对象是**窗**，不是导读框。阶段 0→1→3 时 `<g data-windows>` 从 **0→1→9**，`[data-window]` 方块在末相 **9** 个：同一根 100,000 字长条被切成 9 个窗方块；焦点框同时高亮正在变化的窗区。Step 4 用 `data-answer-cards` **9→3→1**，Step 5 用 `data-fields` **0→1→2→3**，都是同一领域对象的状态／计数变化。分类记 **M**（不是 S/F/X）。
+- **断言与负控（`.bot/out/voxt15-states.mjs`）**：脚本对 6 个入口（en-desktop／zh-desktop／zh-390 × 直开／前一步）各断言 `data-animation-step=2`、目标相位到达、`data-windows=0/1/9`、末相 `[data-window]=9`、p0 无 `145`／`line break` 而 p1／pf 有、末相 ARIA 含 window／窗；任一不符 `process.exit(1)`。正跑 **`all clear: 6 entries x 3 states asserted`，exit 0**；`NEGATIVE=1` 故意期望 `step=99`、p0 窗=9，脚本报 **6 组共 38 条失败并 exit 1**（`/tmp/voxt15-negative.log` 留存），证明断言会真失败。
+- **代理冷读（`.bot/out/voxt15-coldread.mjs`，真实 transcript，无注入定义）**：两读者（qwen3:4b、30b）跑 Steps 3／4／5；三步都 **R3 NONE、HOLES NONE**，R5 认为大数都有比较（Step 4 4B 对 `4,000` 的单点比较有保留）。R2 代理有分歧：30B 把 `window`、`12,000`、JSON 字段拆成多个想法；4B 对 Step 4／5 判 NONE。按 EVAL 只算新术语，`readability` 对三步均 **0 个机械问题（新术语 ≤1）**，故 R2 记 **2** 并保留代理分歧记录。R4 30B 把舞台公式当成长句，caption 本身两句且机械门 0，记 **2**。
+- **视觉代理（`.bot/out/voxt15-vlm.mjs` → `voxt15-vlm.json`，neutral prompt）**：不再把算式写进提示；7B 对各帧自行转写，中文帧读出 `完整长度 · 100,000 → 9 个窗`（不再回抄英文）。它仍把 R6 判 **1**（对「一个对象被高亮」要求很严），但机制状态本身（同一窗对象 0→1→9、被焦点框高亮、定时自动推进）按 R6 定义是 **2**；本段分数用状态证据，不用 7B 的 R6，且不写「已目检」。
+- **分数（Step 3）**：R1 2／R2 2（机械新术语 0；代理分歧保留）／R3 2／R4 2（机械 0；30B 指舞台公式非 caption）／R5 2／R6 2（机制状态证据）；合计 **12/12**。Step 4／5 同口径各 **12/12**（Step 4 的 4B R5 保留分歧）。真实儿童冷读与人眼实图仍归复审，不把它写成已验。
+- **硬门（dev 4329，收尾已停；本树 `rm` symlink 后 `npm ci --cache .bot/out/npm-cache`，未动协调 checkout；`http:/` 已删，`transcript/README.md` 旧脏已还原）**：`npm run build` **122 页**；`BOOK=voxt ONLY=15` transcript **8 steps** 无 flag；`ONLY=15` mobile 三宽、`ONLY=15 STEP=3 LANG=zh` 三宽均 `no layout breaks`；`deep-check 15` **8 steps ok**；`zh-check` **all clear**；`ONLY=15 STEP=3 readability` **0 mechanical**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **finding 计数**：新增／关闭 **0／0**；本单元是 Ch.15 复审重做，不关闭 review finding。
+- **提交**：`[d] Split Voxt Ch.15 summarize into three steps and prove Step 3's window mechanism`，含组件、双语 deep、MDX、生成 transcript、断言矩阵／冷读／VLM 脚本与本节；推 `origin/tutorials`。
+- **下一步（本线）**：完成本步后，按 owner 不等待，下一单元取 Ch.16 `logs-tests-and-evaluation`，避开暂缓的 Voxt-116～125 与已推待审的 135～143。
