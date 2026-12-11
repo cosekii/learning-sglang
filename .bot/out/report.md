@@ -13099,3 +13099,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **finding 计数**：修 **1（Voxt-136）**；关闭／新增 **0／0**。
 - **提交**：`[d] Separate Voxt Step 5 case, fix i, define symbols and record the visual read (Voxt-136)`，含组件、双语 deep、生成 transcript、审计脚本、正负 `report.json`、VLM 原始答案与本节；推 `origin/tutorials`。
 - **下一步（本线）**：不等待复审，按 direction 接 **Voxt-137→141→142→143**；不重复返工已推 Voxt-127～136。
+
+## lane d · 2026-12-10 21:58 · Voxt-137：直播行只是第一稿，终稿是同一段 WAV 再读
+
+- **选单元**：按 direction 最新 21:04 段，d 续 **Voxt-135→141→142→143**；Voxt-135／136 已在历史中推送完成，本轮接 **Voxt-137**（Inside Voxt 第 13 章 `meeting-live-and-final` Step 3，P1）。不等待协调复审（owner rule：复审不 gate 写线）。
+- **finding（Voxt-137，P1，`review.md:2505`）**：第一轨 final 以 live 为输入并替换它，需明说临时直播稿与留下的终稿不是两份互不相干的原文，避免读者误以为原录音稿被直播稿替代。教程 `MeetingLiveAndFinal.svelte:48-76,316-340`。
+- **源码核对（pinned `a6e2fc6d`）**：`finalizeTrack` 从磁盘重读同一条 `mic.wav`/`system.wav`（`finalize.go:120-159`），直播行由录制时的 `track_transcribe.go` 写入存档，会后那一遍用 `ReplaceSegments` 原地换掉它们（`finalize.go:83-95`；`sqlitestore/meetings.go:165-194`）。所以直播行是同一段声音的第一稿，终稿是同一段 WAV 的再读，不是另一份原稿。
+- **修复（只动 Step 3 与本步 ARIA／deep／MDX）**：桌面终相把「done／write-back」两条并成一条，腾出一行写 **「live lines = a first draft; the final re-reads the same WAV」**（中文「直播行只是第一稿；终稿是同一段 WAV 再读」）；手机同义两行。ARIA 增加「直播行只是第一稿，终稿是同一段录下来的 WAV 再读」；双语 deep 第 3 步加「直播行只是第一稿」条目，说明两遍读同一段 WAV、写回原地替换；MDX 第 3 步中英各加一句。
+- **审计（`.bot/out/voxt137-audit.mjs`）**：en／zh desktop＋zh 390 × direct（`?step=3`）／previous（step2→ArrowRight）＝**6 runs**，采终相 phase 6，断言 mic 存档直播行、system 存档终稿、舞台出现「第一稿」与「同一段 WAV」、ARIA 同步、无重叠／出界、最小可见字号。正向 `failures=[]`（6 rows），桌面最小 **13.503 CSS px**、zh 390 **12.348**；写 `.bot/out/voxt137-audit/report.json` 与 6 张截图。负控 `NEGATIVE=1` 写独立 `.bot/out/voxt137-audit-negative`，实跑 **18 failures、EXIT=1**。
+- **硬门（dev 4326）**：`npm run build` **122 页**；`BOOK=voxt ONLY=13` transcript **6 steps** 无 flag（终相含新澄清行）；`BOOK=voxt ONLY=13` mobile 三宽 `no layout breaks`；`BOOK=voxt ONLY=13 STEP=3 LANG=zh` mobile 三宽过；`STEP=3` readability **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 13` **ok**；`BOOK=voxt ONLY=13` zh-check `all clear`；`git diff --check` 通过。生成器写脏的 `transcript/README.md` 已还原，误生成的 `http:/` 截图目录已删。
+- **分数（scoped，非协调 verdict）**：易读 **R1–R5 文本／DOM 通过**；**R6 视觉、§2 #4／#5 与真实儿童冷读 unrun**，故不报 12/12；原十二项非视觉十项 **20/20**。代表截图：`.bot/out/voxt137-audit/step3-en-desktop-direct-p6.png`、`.bot/out/voxt137-audit/step3-zh-390-direct-p6.png`。本地地址：`http://localhost:4326/learning-sglang/voxt/ch/meeting-live-and-final/?step=3`（本轮 dev 4326，已停）。
+- **finding 计数**：修 **1（Voxt-137）**；关闭／新增 **0／0**（交协调复审）。
+- **提交**：`[d] Clarify Voxt Step 3 live lines are the same WAV re-read (Voxt-137)`，含组件、双语 deep、MDX、生成 transcript、审计脚本、正负 `report.json` 与本节；推 `origin/tutorials`。
+- **下一步（本线）**：不等待复审，按 direction 接 **Voxt-138→141**（同章 Steps 4–6）→ **Voxt-142→143**；不重复返工已推 Voxt-127～137。
