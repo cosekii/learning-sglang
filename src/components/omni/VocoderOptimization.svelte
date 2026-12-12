@@ -20,10 +20,23 @@
     VOC_STATE_LATER_SLOT_US,
     VOC_STATE_FIRST_CHANGE_PERCENT,
     VOC_STATE_LATER_REDUCTION_PERCENT,
+    VOC_STATE_C64_CONCURRENCY,
+    VOC_STATE_CORPUS_REQUESTS,
+    VOC_STATE_C64_MAIN_QPS,
+    VOC_STATE_C64_SLOT_QPS,
+    VOC_STATE_C64_QPS_GAIN_PERCENT,
+    VOC_STATE_C64_FIRST_AUDIO_MAIN_MS,
+    VOC_STATE_C64_FIRST_AUDIO_SLOT_MS,
+    VOC_STATE_C64_FIRST_AUDIO_REDUCTION_PERCENT,
     VOC_GRAPH_CONCURRENCY,
     VOC_GRAPH_CONTROL_QPS,
     VOC_GRAPH_REPLAY_QPS,
     VOC_GRAPH_MEAN_QPS_GAIN_PERCENT,
+    VOC_GRAPH_H200_PAIR_COUNT,
+    VOC_GRAPH_H200_C16_TTFA_P50_PAIRED_MEAN_CHANGE_PERCENT,
+    VOC_GRAPH_H100_CONCURRENCY,
+    VOC_GRAPH_H100_PAIR_COUNT,
+    VOC_GRAPH_H100_C8_TTFA_P50_PAIRED_MEAN_CHANGE_PERCENT,
     VOC_TALKER_TOKEN_CAP,
     VOC_MATCHED_AUDIO_WORK_MAX_DELTA_PERCENT,
     VOC_FISH_CODEBOOK_ROWS,
@@ -41,14 +54,14 @@
     caption: 'The codec slot saves decoder work and returns first after abort. Chunks await GPU reads; the D2H slot awaits its copy.',
     captionZh: 'codec slot 保存解码工作，中止后先归还。chunks 等 GPU 读完，D2H slot 等复制完。',
   }, {
-    caption: 'In PR #2909’s eight-row test, later windows got faster. First windows got slower because they also wrote state.',
-    captionZh: 'PR #2909 的 8 行测试里，后续窗口更快。首个窗口还要写入状态，所以更慢。',
+    caption: 'Later windows speed up; first windows slow down. The c64 corpus gains 2.8% QPS.',
+    captionZh: '后续窗口更快，首窗口写状态更慢。c64 全语料的 QPS 提升 2.8%。',
   }, {
     caption: 'Record launches once, then replay them when the graph key matches. A missing key runs eagerly.',
     captionZh: '先录 launches，key 匹配时重放。找不到匹配 key 就 eager 运行。',
   }, {
-    caption: 'PR #1101’s H200 c16 test compared eager and graph replay. Mean throughput rose about 10.4%.',
-    captionZh: 'PR #1101 的 H200 c16 测试对照 eager 和 graph replay。平均吞吐提升约 10.4%。',
+    caption: 'Graph replay raises c16 mean QPS by 10.4%. Chunk stalls are not reported.',
+    captionZh: 'c16 平均 QPS 提升 10.4%。首音随配置而异，chunk 停顿未报告。',
   }, {
     caption: 'The three mechanisms do different jobs. Each model implements them at different boundaries.',
     captionZh: '三种机制分工不同。每个模型的实现边界不同。',
@@ -62,7 +75,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [11, 8, 13, 6, 8, 4, 7, 5];
+  const PHASE_COUNTS = [11, 8, 13, 7, 8, 5, 7, 5];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -94,7 +107,7 @@
   });
   const fmt = (value: number) => value.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [305, viewportWidth >= 430 ? 310 : 320, 1460, 320, 320, 326, 730, 310][step] : [570, 630, 640, 570, 640, 650, 560, 600][step]);
+  const H = $derived(phone ? [305, viewportWidth >= 430 ? 310 : 320, 1460, 310, 320, 310, 730, 310][step] : [570, 630, 640, 570, 640, 650, 560, 600][step]);
   const roadmap = $derived([
     { title: 'ready windows', body: 'decode them together', titleZh: '准备好的窗口', bodyZh: '放在一起解码' },
     { title: 'earlier decoder work', body: 'keep it for next time', titleZh: '之前算过的内容', bodyZh: '留给下个窗口' },
@@ -407,7 +420,7 @@
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Frame counts, not latency · constructed abort' : 'Input-frame counts, not latency. Constructed abort follows the pinned CUDA cleanup path.', phone ? '帧数不是耗时 · 构造的中止例' : '输入帧数不是耗时。构造的中止例按 pinned CUDA 清理路径演出。')}</text>
       {:else if step === 3}
-        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Measure the slot · 2/3·2/2' : 'Measure the slot · 2 of 3 · 2/2', phone ? '测量 slot · 2/3·2/2' : '测量 slot · 2 / 3 · 2/2')}</text>
+        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Slot time · 2/3·2/2' : 'Measure the slot · 2 of 3 · 2/2', phone ? '测量 slot · 2/3·2/2' : '测量 slot · 2 / 3 · 2/2')}</text>
         <text x="18" y="55" class="pt">·</text>
         <text x="30" y="55" class="label">{t('8 requests per call', '每次调用 8 个请求')}</text>
         <text x="18" y="79" class="pt">·</text>
@@ -443,7 +456,7 @@
               <text x="270" y="211" text-anchor="end" class="result" opacity={show(keptAt)} style="transition: opacity 300ms">{fmt(kept)} µs</text>
               <rect x="30" y="217" width={show(keptAt) ? 100 * kept / VOC_STATE_LATER_MAIN_US : 0} height="8" rx="3" fill="var(--gen-soft)" stroke="var(--gen)" style="transition: width 450ms" />
             </g>
-          {:else}
+          {:else if phase === 5}
             {#each [true, false] as first}
               {@const main = first ? VOC_STATE_FIRST_MAIN_US : VOC_STATE_LATER_MAIN_US}
               {@const kept = first ? VOC_STATE_FIRST_SLOT_US : VOC_STATE_LATER_SLOT_US}
@@ -460,8 +473,27 @@
                 <text x="30" y={y + 51} class="small">{first ? t('10 frames + write state · stateless → slot', '10 帧 + 写入状态 · 无状态 → slot') : t('35 → 10 frames · stateless → slot', '35 → 10 帧 · 无状态 → slot')}</text>
               </g>
             {/each}
-            <text x="150" y="268" text-anchor="middle" class="small strong">{t('Both replay Code2Wav graphs · same scale', '两边都重放 Code2Wav graph · 同比例')}</text>
-            <text x="150" y="292" text-anchor="middle" class="small">{t('not whole-request latency', '不是整个请求延迟')}</text>
+            <text x="150" y="260" text-anchor="middle" class="small strong">{t('Both replay Code2Wav graphs · same scale', '两边都重放 Code2Wav graph · 同比例')}</text>
+            <text x="150" y="280" text-anchor="middle" class="small">{t('not whole-request latency', '不是整个请求延迟')}</text>
+          {:else}
+            <g data-measure-summary="first">
+              <rect x="18" y="112" width="264" height="38" rx="8" fill="var(--bg)" stroke="var(--line)" />
+              <text x="30" y="126" class="small strong">{t('FIRST', '首个')} · +{fmt(VOC_STATE_FIRST_CHANGE_PERCENT)}%</text>
+              <text x="30" y="144" class="small">{fmt(VOC_STATE_FIRST_MAIN_US)} → {fmt(VOC_STATE_FIRST_SLOT_US)} µs · {t('writes state', '写入状态')}</text>
+            </g>
+            <g data-measure-summary="later">
+              <rect x="18" y="154" width="264" height="38" rx="8" fill="var(--bg)" stroke="var(--line)" />
+              <text x="30" y="168" class="small strong">{t('LATER', '后续')} · −{fmt(VOC_STATE_LATER_REDUCTION_PERCENT)}%</text>
+              <text x="30" y="186" class="small">{fmt(VOC_STATE_LATER_MAIN_US)} → {fmt(VOC_STATE_LATER_SLOT_US)} µs · 35 → 10 {t('frames', '帧')}</text>
+            </g>
+            <g data-c64-results>
+              <rect x="18" y="196" width="264" height="84" rx="8" fill="var(--bg)" stroke="var(--line)" />
+              <text x="30" y="210" class="small strong">c{VOC_STATE_C64_CONCURRENCY} = {VOC_STATE_C64_CONCURRENCY} {t('AT ONCE', '个同时运行')} · {t(`${VOC_STATE_CORPUS_REQUESTS.toLocaleString('en-US')}-REQUEST CORPUS`, `${VOC_STATE_CORPUS_REQUESTS.toLocaleString('en-US')} 条请求语料`)}</text>
+              <text x="30" y="224" class="small">{t('SeedTTS EN voice clone · 4-round mean', 'SeedTTS EN 语音克隆 · 四轮均值')}</text>
+              <text x="30" y="238" class="small">{t('whole-request QPS = finished requests/s', '整个请求的 QPS = 每秒完成请求数')}</text>
+              <text x="30" y="252" class="small">{VOC_STATE_C64_MAIN_QPS.toFixed(3)} → {VOC_STATE_C64_SLOT_QPS.toFixed(3)} · +{fmt(VOC_STATE_C64_QPS_GAIN_PERCENT)}%</text>
+              <text x="30" y="266" class="small">{t('first audio', '首音')} −{fmt(VOC_STATE_C64_FIRST_AUDIO_REDUCTION_PERCENT)}% · {fmt(VOC_STATE_C64_FIRST_AUDIO_MAIN_MS)} → {fmt(VOC_STATE_C64_FIRST_AUDIO_SLOT_MS)} ms</text>
+            </g>
           {/if}
         {:else}
           {#each [true, false] as first}
@@ -481,9 +513,19 @@
             <text x={x + 202} y="276" class="result" opacity={show(keptAt)} style="transition: opacity 300ms">{fmt(kept)} µs</text>
             <text x={x + 15} y="331" class="result" opacity={show(keptAt)} style="transition: opacity 300ms">{first ? '+' : '−'}{fmt(first ? VOC_STATE_FIRST_CHANGE_PERCENT : VOC_STATE_LATER_REDUCTION_PERCENT)}% {t('time', '耗时')}</text>
           {/each}
-          <g opacity={show(5)} style="transition: opacity 300ms">
-            <text x="360" y="444" text-anchor="middle" class="small strong">{t("Both sides replay one Code2Wav graph (mechanism: Ch. 9 Step 5); only the window path changes.", '两边都重放一次 Code2Wav graph（机制见第 9 章第 5 步）；只有窗口路径不同。')}</text>
-            <text x="360" y="478" text-anchor="middle" class="small">{t('One shared scale · these are window GPU times, not whole-request latency.', '同一比例 · 这些是窗口 GPU 耗时，不是整个请求的延迟。')}</text>
+          {#if phase === 5}
+            <g>
+              <text x="360" y="444" text-anchor="middle" class="small strong">{t("Both sides replay one Code2Wav graph (mechanism: Ch. 9 Step 5); only the window path changes.", '两边都重放一次 Code2Wav graph（机制见第 9 章第 5 步）；只有窗口路径不同。')}</text>
+              <text x="360" y="478" text-anchor="middle" class="small">{t('One shared scale · these are window GPU times, not whole-request latency.', '同一比例 · 这些是窗口 GPU 耗时，不是整个请求的延迟。')}</text>
+            </g>
+          {/if}
+          <g data-c64-results opacity={show(6)} style="transition: opacity 300ms">
+            <text x="360" y="384" text-anchor="middle" class="small strong">{t('SEPARATE WHOLE-REQUEST RESULT · SeedTTS EN VOICE CLONE', '另一个整个请求的结果 · SeedTTS EN 语音克隆')}</text>
+            <rect x="30" y="400" width="660" height="134" rx="12" fill="var(--bg)" stroke="var(--line)" />
+            <text x="48" y="422" class="small">c{VOC_STATE_C64_CONCURRENCY} = {VOC_STATE_C64_CONCURRENCY} {t('requests at once', '个请求同时运行')} · {VOC_STATE_CORPUS_REQUESTS.toLocaleString('en-US')} {t('requests · mean of 4 rounds', '条请求 · 四轮均值')}</text>
+            <text x="48" y="452" class="result">QPS = {t('finished requests/s', '每秒完成请求数')} · {VOC_STATE_C64_MAIN_QPS.toFixed(3)} → {VOC_STATE_C64_SLOT_QPS.toFixed(3)} · +{fmt(VOC_STATE_C64_QPS_GAIN_PERCENT)}%</text>
+            <text x="48" y="482" class="result">{t('first audio', '首音')} {fmt(VOC_STATE_C64_FIRST_AUDIO_MAIN_MS)} → {fmt(VOC_STATE_C64_FIRST_AUDIO_SLOT_MS)} ms · −{fmt(VOC_STATE_C64_FIRST_AUDIO_REDUCTION_PERCENT)}%</text>
+            <text x="48" y="512" class="small">{t('first audio = first returned sound · no conversion from window GPU time is reported', '首音 = 返回的第一段声音 · 来源没有给出窗口耗时到整个请求的换算')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'PR #2909 · Qwen3-Omni BF16 · H200' : 'Public PR #2909 · Qwen3-Omni colocated BF16 on H200 · median of 20 timed runs.', phone ? 'PR #2909 · Qwen3-Omni BF16 · H200' : '公开 PR #2909 · Qwen3-Omni 同卡 BF16 · H200 · 20 次计时取中位数。')}</text>
@@ -587,9 +629,10 @@
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phase < 3 ? t(phone ? 'constructed one kernel · real graph = launch sequence' : 'Constructed one-kernel chain; a real graph records a launch sequence.', phone ? '构造单 kernel · 真实 graph 录一串 launches' : '构造的单 kernel 链；真实 graph 录下一串 launches。') : t(phone ? 'Constructed one-key catalogue · other keys may exist' : 'Constructed one-key catalogue; other captured keys may exist. A missing key runs eagerly.', phone ? '构造的单 key 目录 · 其他 key 可能存在' : '构造的单 key 目录；其他已 capture key 可能存在，缺少匹配 key 时 eager 运行。')}</text>
       {:else if step === 5}
-        <text x={phone ? 18 : 30} y={phone ? 24 : 30} class="title">{t(phone ? 'Measure replay · 3/3·2/2' : 'Measure graph replay · 3 of 3 · 2/2', phone ? '测量 replay · 3/3·2/2' : '测量 graph replay · 3 / 3 · 2/2')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 44 : 49} class="label">c{VOC_GRAPH_CONCURRENCY} = {VOC_GRAPH_CONCURRENCY} {t('requests running concurrently', '个请求同时运行')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 24 : 30} class="title">{t(phone ? 'Replay time · 3/3·2/2' : 'Measure graph replay · 3 of 3 · 2/2', phone ? '测量 replay · 3/3·2/2' : '测量 graph replay · 3 / 3 · 2/2')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 44 : 49} class="label">c{VOC_GRAPH_CONCURRENCY} = {VOC_GRAPH_CONCURRENCY} {t('at once', '个请求同时')} · c{VOC_GRAPH_H100_CONCURRENCY} = {VOC_GRAPH_H100_CONCURRENCY} {t('at once', '个请求同时')}</text>
         <text x={phone ? 18 : 30} y={phone ? 64 : 73} class="label">{t(phone ? 'blue eager · orange graph · one scale' : 'blue = eager control · orange = graph replay · one shared scale', phone ? '蓝 eager · 橙 graph · 同比例' : '蓝 = eager 对照 · 橙 = graph replay · 同一比例')}</text>
+        {#if phase < 4}
         <g data-audio-work-check>
           {#if phone}
             <rect x="18" y="74" width="264" height="98" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -608,20 +651,47 @@
             <text data-audio-work-conclusion x="48" y="196" class="small strong">{t('so neither side wins by making less sound', '所以不是一边少做声音才更快')}</text>
           {/if}
         </g>
-        <rect x={phone ? 18 : 30} y={phone ? 180 : 224} width={phone ? 264 : 660} height={phone ? 88 : 210} rx="12" fill="var(--bg)" stroke="var(--line)" />
-        <text x={phone ? 32 : 48} y={phone ? 196 : 248} class="small strong">{t(phone ? 'MEAN QPS · 0 → 0.7 requests/s' : 'MEAN THROUGHPUT · REQUESTS PER SECOND', phone ? '平均 QPS · 0 → 0.7 requests/s' : '平均吞吐 · 每秒请求数')}</text>
-        <text x={phone ? 32 : 48} y={phone ? 218 : 280} class="small strong">{t(phone ? 'eager' : 'eager control', 'eager')}</text>
-        <rect data-eager-bar x={phone ? 120 : 180} y={phone ? 206 : 294} width={show(1) ? (phone ? 120 : 390) * VOC_GRAPH_CONTROL_QPS / 0.7 : 0} height={phone ? 14 : 32} rx="7" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 450ms" />
-        <text x={phone ? 282 : 660} y={phone ? 222 : 316} text-anchor="end" class="result" opacity={show(1)} style="transition: opacity 300ms">{VOC_GRAPH_CONTROL_QPS.toFixed(3)}</text>
-        <text x={phone ? 32 : 48} y={phone ? 248 : 356} class="small strong">{t(phone ? 'graph' : 'graph replay', 'graph')}</text>
-        <rect data-graph-bar x={phone ? 120 : 180} y={phone ? 236 : 370} width={show(2) ? (phone ? 120 : 390) * VOC_GRAPH_REPLAY_QPS / 0.7 : 0} height={phone ? 14 : 32} rx="7" fill="var(--gen-soft)" stroke="var(--gen)" style="transition: width 450ms" />
-        <text x={phone ? 282 : 660} y={phone ? 252 : 392} text-anchor="end" class="result" opacity={show(2)} style="transition: opacity 300ms">{VOC_GRAPH_REPLAY_QPS.toFixed(3)}</text>
+        {:else}
+        <g data-first-audio-results>
+          {#if phone}
+            <rect x="18" y="74" width="264" height="130" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="32" y="84" class="small strong">{t('TTFA = first-sound wait · p50 = median', 'TTFA = 等首音 · p50 = 中位数')}</text>
+            <text data-h200-first-audio x="32" y="100" class="small">H200 c{VOC_GRAPH_CONCURRENCY} · p50 {t('changes', '变化')} · {t(`${VOC_GRAPH_H200_PAIR_COUNT}-pair mean`, `${VOC_GRAPH_H200_PAIR_COUNT} 对均值`)} −{Math.abs(VOC_GRAPH_H200_C16_TTFA_P50_PAIRED_MEAN_CHANGE_PERCENT).toFixed(2)}%</text>
+            <text data-h100-first-audio x="32" y="116" class="small">H100 c{VOC_GRAPH_H100_CONCURRENCY} · p50 {t('changes', '变化')} · {t(`${VOC_GRAPH_H100_PAIR_COUNT}-pair mean`, `${VOC_GRAPH_H100_PAIR_COUNT} 对均值`)} +{VOC_GRAPH_H100_C8_TTFA_P50_PAIRED_MEAN_CHANGE_PERCENT.toFixed(2)}%</text>
+            <text data-chunk-stalls x="32" y="132" class="small strong">{t('raw times + chunk stalls: not reported', '原始时间和 chunk 停顿：未报告')}</text>
+            <text x="32" y="148" class="small">{t(`Talker cap ${VOC_TALKER_TOKEN_CAP} tokens per request`, `Talker 每请求上限 ${VOC_TALKER_TOKEN_CAP} token`)}</text>
+            <text x="32" y="164" class="small">{t('pair = one eager test + one graph test', '每对 = 一次 eager + 一次 graph')}</text>
+            <text x="32" y="180" class="small">{t(`total audio work differs ≤${VOC_MATCHED_AUDIO_WORK_MAX_DELTA_PERCENT.toFixed(3)}% per pair`, `每对音频总工作量差 ≤${VOC_MATCHED_AUDIO_WORK_MAX_DELTA_PERCENT.toFixed(3)}%`)}</text>
+            <text x="32" y="196" class="small">{t('not a win from making less sound', '不是靠少做声音提速')}</text>
+          {:else}
+            <rect x="30" y="88" width="660" height="122" rx="12" fill="var(--bg)" stroke="var(--line)" />
+            <text x="48" y="100" class="small strong">{t('TTFA = first-sound wait · p50 = median', 'TTFA = 等首音 · p50 = 中位数')}</text>
+            <text data-h200-first-audio x="48" y="122" class="small">H200 c{VOC_GRAPH_CONCURRENCY} · p50 {t('changes', '变化')} · {t(`${VOC_GRAPH_H200_PAIR_COUNT}-pair mean`, `${VOC_GRAPH_H200_PAIR_COUNT} 对均值`)} −{Math.abs(VOC_GRAPH_H200_C16_TTFA_P50_PAIRED_MEAN_CHANGE_PERCENT).toFixed(2)}%</text>
+            <text data-h100-first-audio x="48" y="144" class="small">H100 c{VOC_GRAPH_H100_CONCURRENCY} · p50 {t('changes', '变化')} · {t(`${VOC_GRAPH_H100_PAIR_COUNT}-pair mean`, `${VOC_GRAPH_H100_PAIR_COUNT} 对均值`)} +{VOC_GRAPH_H100_C8_TTFA_P50_PAIRED_MEAN_CHANGE_PERCENT.toFixed(2)}%</text>
+            <text x="48" y="166" class="small">{t('raw times not reported', '原始时间未报告')}</text>
+            <text data-chunk-stalls x="48" y="188" class="small strong">{t('chunk stalls: not reported', 'chunk 停顿：未报告')}</text>
+            <text x="380" y="100" class="small">{t('Talker → codes → vocoder → sound', 'Talker → codes → vocoder → 声音')}</text>
+            <text x="380" y="122" class="small">{t(`Talker cap ${VOC_TALKER_TOKEN_CAP} tokens per request`, `Talker 每请求上限 ${VOC_TALKER_TOKEN_CAP} token`)}</text>
+            <text x="380" y="144" class="small">{t('pair = one eager test + one graph test', '每对 = 一次 eager 测试 + 一次 graph 测试')}</text>
+            <text x="380" y="166" class="small">{t(`total audio work differs ≤${VOC_MATCHED_AUDIO_WORK_MAX_DELTA_PERCENT.toFixed(3)}% per pair`, `每对音频总工作量差 ≤${VOC_MATCHED_AUDIO_WORK_MAX_DELTA_PERCENT.toFixed(3)}%`)}</text>
+            <text x="380" y="188" class="small">{t('not a win from making less sound', '不是靠少做声音提速')}</text>
+          {/if}
+        </g>
+        {/if}
+        <rect x={phone ? 18 : 30} y={phone ? (phase >= 4 ? 208 : 180) : 224} width={phone ? 264 : 660} height={phone ? (phase >= 4 ? 54 : 88) : 210} rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 32 : 48} y={phone ? (phase >= 4 ? 222 : 196) : 248} class="small strong">{t(phone ? 'MEAN QPS · 0 → 0.7 requests/s' : 'MEAN THROUGHPUT · REQUESTS PER SECOND', phone ? '平均 QPS · 0 → 0.7 requests/s' : '平均吞吐 · 每秒请求数')}</text>
+        <text x={phone ? 32 : 48} y={phone ? (phase >= 4 ? 242 : 218) : 280} class="small strong">{t(phone ? 'eager' : 'eager control', 'eager')}</text>
+        <rect data-eager-bar x={phone ? 120 : 180} y={phone ? (phase >= 4 ? 230 : 206) : 294} width={show(1) ? (phone ? 120 : 390) * VOC_GRAPH_CONTROL_QPS / 0.7 : 0} height={phone ? (phase >= 4 ? 10 : 14) : 32} rx="7" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 450ms" />
+        <text x={phone ? 282 : 660} y={phone ? (phase >= 4 ? 242 : 222) : 316} text-anchor="end" class="result" opacity={show(1)} style="transition: opacity 300ms">{VOC_GRAPH_CONTROL_QPS.toFixed(3)}</text>
+        <text x={phone ? 32 : 48} y={phone ? (phase >= 4 ? 260 : 248) : 356} class="small strong">{t(phone ? 'graph' : 'graph replay', 'graph')}</text>
+        <rect data-graph-bar x={phone ? 120 : 180} y={phone ? (phase >= 4 ? 248 : 236) : 370} width={show(2) ? (phone ? 120 : 390) * VOC_GRAPH_REPLAY_QPS / 0.7 : 0} height={phone ? (phase >= 4 ? 10 : 14) : 32} rx="7" fill="var(--gen-soft)" stroke="var(--gen)" style="transition: width 450ms" />
+        <text x={phone ? 282 : 660} y={phone ? (phase >= 4 ? 260 : 252) : 392} text-anchor="end" class="result" opacity={show(2)} style="transition: opacity 300ms">{VOC_GRAPH_REPLAY_QPS.toFixed(3)}</text>
         <g opacity={show(3)} style="transition: opacity 300ms">
           {#if !phone}
             <text x={W / 2} y="419" text-anchor="middle" class="result">0 → 0.7 {t('requests/s · identical axis for both bars', 'requests/s · 两根横条同一坐标轴')}</text>
             <text x={W / 2} y="529" text-anchor="middle" class="small strong">{t('Mean QPS derived from the two displayed means.', '由展示的两个平均 QPS 推导。')}</text>
           {/if}
-          <text data-mean-formula x={W / 2} y={phone ? 288 : 493} text-anchor="middle" class="result">({VOC_GRAPH_REPLAY_QPS.toFixed(3)} ÷ {VOC_GRAPH_CONTROL_QPS.toFixed(3)} − 1) × 100 = {fmt(VOC_GRAPH_MEAN_QPS_GAIN_PERCENT)}%</text>
+          <text data-mean-formula x={W / 2} y={phone ? 282 : 493} text-anchor="middle" class="result">({VOC_GRAPH_REPLAY_QPS.toFixed(3)} ÷ {VOC_GRAPH_CONTROL_QPS.toFixed(3)} − 1) × 100 = {fmt(VOC_GRAPH_MEAN_QPS_GAIN_PERCENT)}%</text>
         </g>
         {#if phone}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('H200 BF16 · 128/side · historical c16 · not universal', 'H200 BF16 · 每方 128 · 历史 c16 · 不是通用收益')}</text>

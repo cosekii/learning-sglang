@@ -12,7 +12,20 @@
 **本轮总结（≤5 行）**：lane k2 修 ML-156，把 Ch.15 Steps 5–6 改为跨快照记录：A 地址不变、B 两段分别为 +1.0 和 >1.0 GB，不再声称同一存活块或每步重建；Step 6 同步单一合法持有者与 544.0 MB 换算。
 general reviewer 两轮整改后 GO：两步均 12/12、非视觉 20/20，0＋0 洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
 矩阵 16 entries、58 stage states＋16 deep states 零失败，含 reduced-motion。代表图未目检；ML-156 不自行关闭。
+## 2026-12-11 17:29 PST · lane k1 · Omni-120：Ch.10 Steps 4／6 对齐窗口、整请求与首音口径
 
+- **范围与选单**：开始 HEAD＝`3ff8d89c`，工作树干净。Omni-114～119 已推，保持原样；Omni 没有开放 P0。本轮只修 **Omni-120** 的 Chapter 10 Steps 4／6、共享数字、双语 deep／MDX、生成 transcript 和本报告，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-120 修复材料**，新增／关闭 finding **0／0**，Omni-120 不自行关闭。
+- **Step 4 的整请求边界**：保留 8 行窗口测试的四个耗时、首窗口 +9.2% 和后续窗口 −60.5%，末相新增独立 c64 面板。PR #2909 的 workload 是 SeedTTS EN 语音克隆、完整 1,088 条请求、64 个并发和四轮均值；整请求 QPS 明确定义为每秒完成请求数，从 15.687 到 16.130，提升 2.8%；平均首音从 2,476.2 到 2,405.1 ms，下降 2.9%。舞台和 deep 明确来源没有给出 −60.5% 窗口耗时到 +2.8% 整请求 QPS 的换算，不补写因果分解。
+- **Step 6 的统计与播放边界**：保留 H200 c16 的 0.575→0.635 requests/s 和展示均值 +10.4%。首音卡把 TTFA 解释为等第一段声音，p50 为中位数；H200 c16 是两对 TTFA-p50 变化的均值 −6.27%，H100 c8 是三对变化的均值 +0.02%。`src/omni/numbers.ts` 从 `−0.03／+1.72／−1.62` 实际求出 H100 均值 `0.023333…%`，显示 `+0.02%`，不再误写成普通 mean first audio。原始首音时间和 chunk 停顿都标为未报告，不从 QPS 推断播放不卡。Talker 每请求 800 token 上限、每对定义和每对音频总工作量差 ≤0.076% 保留到末相。
+- **动画、双语与手机**：Step 4 改为七相，末相保留四根窗口横条和 c64 结果；phase 5 的两条旧说明在 phase 6 真正卸载，settled transcript 不再误收。Step 6 改为五相，桌面首音与协议分两栏，手机用八行保留同一记录，QPS 横条和公式始终可见。两个手机 viewBox 高都调整为 310，同步移动紧凑卡和脚注，不缩小文字。英文手机标题缩短后不再碰 loops 徽标。
+- **独立复审与整改**：代理儿童冷读先指出 QPS 定义过晚、cap 缺 token 单位、首音百分比缺原始时间边界，已逐项修正。`pstack-reviewer` 因配置模型不存在未运行，general fallback 首轮 **NO-GO**，指出 H100 统计口径、手机协议文字出界和 transcript 收下淡出文本；修复后 scoped **GO：两步均易读 12/12、原十二项 24/24，0 内容洞、0 最终显示洞**。R1：Step 4「保存解码工作让后续窗口更快、首窗口更慢；另一个 64 并发实验每秒多完成 2.8% 请求，首音早 2.9%。」Step 6「graph replay 让 16 并发实验每秒多完成 10.4% 请求，但首音结果随设置而变，也没有报告 chunk 是否停顿。」扩展矩阵又发现英文手机 loops 碰撞和控件超过 844 px；缩短标题并压缩图高后，最终 **32 entries、112 phase captures＋16 settled finals＝128 states、1,552 assertions、failures=[]**。此前正常矩阵为 **12 entries、72 phase states＋12 settled finals**，reduced-motion 为 **12 states**；deep drawer 为 **16 entries × before/open/closed**，均零失败。以上是作者侧材料，不是协调 verdict 或真实儿童冷读。scoped M/S/F/X＝**2/0/0/0**。
+- **最终几何证据**：英文三宽 360／390／430 px、direct／previous、normal／reduced 共 24 entries，加中文 390 px 对应 8 entries。手机 controls 底边最大 **842.797 px**，低于 844 px；标题与 loops 最小间距 **19.861 px**，公式与脚注最小间距 **4.368 px**，首音与 QPS 面板最小间隔 **4 SVG units**。最大 SVG 文字出界和文字重叠均为 **0 px**；最低可见 SVG 字号桌面 **10.80625 CSS px**、手机 **11.000 CSS px**。
+- **最终硬门**：`npm run build` **122 页**通过。Chapter 10 transcript 连续两次 SHA-256 均为 `3b47d296e3b141c3ffccff20479697dfdd9a30155bf83f685d949fbe3c9074a6`，**8 步、0 flags**；Steps 4／6 readability 均 **0 机械问题**；deep-check **ok（8 steps）**；zh-check **all clear**；英文整章及中文 Steps 4／6 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。`transcript/README.md` 的生成器无关 churn 已精确还原，最终零 diff。
+- **图像与环境边界**：代表图 `.bot/out/omni120-final/s4-en.png`、`.bot/out/omni120-final/s6-en.png`、`.bot/out/omni120-phone/s4-zh.png` 和 `.bot/out/omni120-phone/s6-zh.png` 已生成；当前模型和 fallback reviewer 均不能读取 PNG，未目检，视觉 #4／#5 和真实儿童冷读继续 **unrun**，不写视觉 GO。未运行真实 SGLang-Omni、公开 Python 测试、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4951** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4951`，打开 `http://localhost:4951/learning-sglang/omni/ch/10-vocoder-optimization/?step=4`。下一单元先重读 direction，自然候选 **Omni-121**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni Chapter 10 Steps 4／6 的 Omni-120：台上分开窗口 GPU 耗时、c64 整请求 QPS、首音和未报告的 chunk 停顿，并保留原测量值。
+general fallback 修后 GO：两步均 12/12、24/24、0＋0 洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+最终手机矩阵 32 entries、128 states、1,552 assertions 零失败，controls 最大 842.797 px。代表图未目检；Omni-120 不自行关闭。
 ---
 
 ## 2026-12-11 16:03 PST · lane k2 · ML-155：Ch.18 Step 4 让同一 G／W 演完梯度累积

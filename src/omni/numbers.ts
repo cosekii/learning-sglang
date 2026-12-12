@@ -1026,12 +1026,27 @@ export const VOC_STATE_LATER_MAIN_US = 10777.5;
 export const VOC_STATE_LATER_SLOT_US = 4255.3;
 export const VOC_STATE_FIRST_CHANGE_PERCENT = (VOC_STATE_FIRST_SLOT_US / VOC_STATE_FIRST_MAIN_US - 1) * 100;
 export const VOC_STATE_LATER_REDUCTION_PERCENT = (1 - VOC_STATE_LATER_SLOT_US / VOC_STATE_LATER_MAIN_US) * 100;
+export const VOC_STATE_C64_CONCURRENCY = 64;
+export const VOC_STATE_CORPUS_REQUESTS = 1088;
+export const VOC_STATE_C64_MAIN_QPS = 15.687;
+export const VOC_STATE_C64_SLOT_QPS = 16.130;
+export const VOC_STATE_C64_QPS_GAIN_PERCENT = (VOC_STATE_C64_SLOT_QPS / VOC_STATE_C64_MAIN_QPS - 1) * 100;
+export const VOC_STATE_C64_FIRST_AUDIO_MAIN_MS = 2476.2;
+export const VOC_STATE_C64_FIRST_AUDIO_SLOT_MS = 2405.1;
+export const VOC_STATE_C64_FIRST_AUDIO_REDUCTION_PERCENT = (1 - VOC_STATE_C64_FIRST_AUDIO_SLOT_MS / VOC_STATE_C64_FIRST_AUDIO_MAIN_MS) * 100;
 
-// PR #1101's historical H200 c16 sweep; the percent below derives from the two displayed mean QPS values.
+// PR #1101's historical sweeps; mean QPS gain derives from the two displayed H200 c16 means.
 export const VOC_GRAPH_CONCURRENCY = 16;
 export const VOC_GRAPH_CONTROL_QPS = 0.575;
 export const VOC_GRAPH_REPLAY_QPS = 0.635;
 export const VOC_GRAPH_MEAN_QPS_GAIN_PERCENT = (VOC_GRAPH_REPLAY_QPS / VOC_GRAPH_CONTROL_QPS - 1) * 100;
+// Both tables report paired TTFA-p50 changes: H200 averages two pairs; H100 averages these three.
+export const VOC_GRAPH_H200_PAIR_COUNT = 2;
+export const VOC_GRAPH_H200_C16_TTFA_P50_PAIRED_MEAN_CHANGE_PERCENT = -6.27;
+export const VOC_GRAPH_H100_CONCURRENCY = 8;
+export const VOC_GRAPH_H100_TTFA_P50_PAIR_CHANGES = [-0.03, 1.72, -1.62] as const;
+export const VOC_GRAPH_H100_PAIR_COUNT = VOC_GRAPH_H100_TTFA_P50_PAIR_CHANGES.length;
+export const VOC_GRAPH_H100_C8_TTFA_P50_PAIRED_MEAN_CHANGE_PERCENT = VOC_GRAPH_H100_TTFA_P50_PAIR_CHANGES.reduce((sum, change) => sum + change, 0) / VOC_GRAPH_H100_PAIR_COUNT;
 export const VOC_TALKER_TOKEN_CAP = 800;
 export const VOC_MATCHED_AUDIO_WORK_MAX_DELTA_PERCENT = 0.076;
 

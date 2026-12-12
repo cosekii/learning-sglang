@@ -129,7 +129,7 @@ Sources: `components/codec_state_pool.py:13-24,63-130`; <code>components/<wbr>co
 
 ## Step 4 · Measure the first and later windows
 
-**One sentence.** In PR #2909's eight-row H200 test, retained state cut later-window time by 60.5% and raised first-window time by 9.2%.
+**One sentence.** In PR #2909's eight-row H200 test, retained state cut later-window time by 60.5% and raised first-window time by 9.2%; its separate c64 corpus reports 2.8% higher QPS and 2.9% lower mean first-audio time.
 
 ### On the stage
 
@@ -139,6 +139,7 @@ Sources: `components/codec_state_pool.py:13-24,63-130`; <code>components/<wbr>co
 - The first window has 10 input frames on both paths. The slot-backed path also writes K/V, convolution histories and overlaps, so its time rises from 3,656.3 to 3,992.0 µs.
 - The later window falls from 35 input frames to 10. Its time falls from 10,777.5 to 4,255.3 µs. All four bars use the same microsecond scale. Phones play the first and later windows in one card, then keep two compact records with both input changes, all four values and both percentages.
 - Blue means stateless and orange means slot-backed. The percentages describe these window GPU timings, not whole-request latency or a universal speedup.
+- A final panel switches to a separate whole-request result: SeedTTS EN voice cloning over the full 1,088-request corpus, c64 meaning 64 requests at once, and the mean of four rounds. It defines whole-request QPS as finished requests per second and shows it rising from 15.687 to 16.130, or 2.8%, while mean first-audio time falls from 2,476.2 to 2,405.1 ms, or 2.9%. First audio means the first sound returned. The source gives no conversion from window GPU time to these whole-request results. Phones retain compact first-window, later-window and c64 records in the final phase.
 
 ### Formula and symbols
 
@@ -159,7 +160,7 @@ $$\Delta_{\mathrm{first}}=\left(\frac{3992.0}{3656.3}-1\right)100\approx9.2\%$$
 
 $$R_{\mathrm{later}}=\left(1-\frac{4255.3}{10777.5}\right)100\approx60.5\%$$
 
-PR #2909 also reports end-to-end throughput with 64 concurrent requests rising 2.8%, not 60.5%. The window win pays back the first-window cost over later windows; it does not multiply into the same end-to-end gain.
+The c64 panel gives `(16.130 ÷ 15.687 − 1) × 100 ≈ 2.8%` for whole-request QPS and `(2,405.1 ÷ 2,476.2 − 1) × 100 ≈ −2.9%` for mean first-audio time. These are different workloads and units from the window timings. PR #2909 does not decompose the 60.5% window reduction into the 2.8% c64 QPS change.
 
 ### Next
 
@@ -210,12 +211,13 @@ Sources: Learning SGLang Ch. 11 Steps 6–7; `components/code2wav_cuda_graph.py:
 
 ### On the stage
 
-- `c16` means 16 client requests running concurrently. `QPS` means completed requests per second. The two bars use one axis from 0 to 0.7 requests/s.
+- `c16` means 16 client requests running concurrently, and `c8` means 8. `QPS` means completed requests per second. The two bars use one axis from 0 to 0.7 requests/s.
 - The eager control completes 0.575 requests/s; graph replay completes 0.635 requests/s. Blue is the eager control and orange is graph replay.
 - The audio-work card defines Talker as the upstream model that produces audio codes. This vocoder turns those codes into sound. Both sides cap Talker output at 800 tokens per request.
 - A pair means one eager test plus one graph test. The H200 BF16 protocol used a fresh server per side, temperature 0 and seed 777. Each side measured 128 requests after 16 warmups, with two alternating A/B pairs.
 - All measured requests and warmups succeeded. In each pair, total audio work differs by at most 0.076%, so neither side gets ahead by producing less sound.
 - This is a historical result on ancestor `b4159d2a`, not a new measurement of the pinned current source or a promise for another model, GPU or concurrency.
+- The final phase replaces the protocol card with a measurement-boundary card while leaving the QPS bars and formula visible. It defines TTFA as the wait for the first sound and p50 as the median. Both setups report paired changes in TTFA p50: H200 c16 averages two paired changes to −6.27%, while H100 c8 averages three to +0.02%. The GPUs, concurrency levels and pair counts differ, but the underlying statistic is TTFA p50 in both. The same card says the percentages have no reported raw times and chunk stalls are not reported. It retains compact Talker, 800-token cap, pair and 0.076% total-audio-work records. The PR names the matched quantity `total audio work` but does not provide a per-pair duration or byte calculation, so the stage keeps that source label instead of inventing one.
 
 ### Formula and symbols
 
@@ -235,7 +237,7 @@ PR #1101 separately reports a paired delta of 10.55%. That metric averages the t
 
 Measurement boundary · not drawn: PR #1101 excluded one uncapped c16 attempt before aggregation because its Talker output work differed by 57.5%. That attempt is not part of the displayed means.
 
-The same historical table reports p50 first-audio time falling 6.27% at c16. A separate H100 c8 experiment had mean first-audio change of only +0.02%, so these results do not establish a universal first-audio improvement.
+The first-audio percentages are reported changes, not values derived from the displayed QPS means. Neither public table reports chunk stalls, so the stage does not infer that chunks meet the playback deadline.
 
 ### Next
 
