@@ -59,8 +59,8 @@
     en: 'The picture builds in order: three tagged blocks, selected text, typed text and the spoken instruction, merge into one request box whose second line changes from to the language model to selection + typed to selection + typed + instruction and finally to sent in that order. A formula line fixes the order, two strips give the cases where typed text takes the source place and where the request is the speech alone, and two lines say the card\'s latest text and pictures are read at send and win over the clipboard picture.',
     zh: '画面按顺序形成：三个带标签的块——选中的文字、补打的字和口述的指令——汇入一个请求框，框里的第二行从发给语言模型变成选中 + 补打、再变成选中 + 补打 + 指令，最后变成按这个顺序发出。一行算式固定顺序，两条带子分别给出没有选区时补打的字顶上的情况和只有语音的情况，最后两行说发送时才读卡片上最新的文字和图片，并且它们盖过剪贴板里的图。',
   }, {
-    en: 'The picture builds in order: a card whose answer grows word by word from I to I can come Friday, at 3 pm. and is complete before the insert panel appears. A panel splits the two answer shapes, a JSON object with a title when writing from scratch and plain text for a follow-up. A strip shows a follow-up replaying the earlier turns, an insert strip says the original app is activated first and the answer pasted there, and three lines add the full-screen panel, the repeated checks and a failure staying in the card.',
-    zh: '画面按顺序形成：一张卡片里答案一段一段长出来，从 I 长到 I can come Friday, at 3 pm.，长完整之后才出现插入面板。一个面板分开两种答案形态：从头写起时是带标题的 JSON 对象，追问时是纯文本。一条带子展示追问会重放之前的轮次，插入条说先激活原来的 app 再把答案粘贴进去，最后三行补充全屏时的面板、插入前再跑一遍检查和失败留在卡片里。',
+    en: 'The picture builds in order: a card whose answer grows word by word from I to I can come Friday, at 3 pm. and is complete before the insert panel appears. A panel states when the answer is a titled card: only when nothing is selected, nothing is typed and there is no earlier turn does the answer come as a JSON object with a title; a selection or typed text, or a follow-up, comes as plain text. A strip shows a follow-up replaying the earlier turns, an insert strip says the original app is activated first and the answer pasted there, and three lines add the full-screen panel, the repeated checks and a failure staying in the card.',
+    zh: '画面按顺序形成：一张卡片里答案一段一段长出来，从 I 长到 I can come Friday, at 3 pm.，长完整之后才出现插入面板。一个面板说清什么时候答案才是一张带标题的卡：只有没选中、没补打、也没有上一轮时，答案才是带标题的 JSON 对象；有选区或补打的文字，或者一次追问，答案都是纯文本。一条带子展示追问会重放之前的轮次，插入条说先激活原来的 app 再把答案粘贴进去，最后三行补充全屏时的面板、插入前再跑一遍检查和失败留在卡片里。',
   }, {
     en: 'The picture builds in order: two entry rows, translate what you said and translate the selection directly with no speech. A rule strip says an answer comes back in your main language when no language is picked. On the right entry the selected source, see you tomorrow, first comes back unchanged and the equality check rejects it as untranslated, and a check panel lists three signs an answer looks untranslated and says the instruction tags are ignored. A Strict retry then asks again, the answer becomes 明天见, and a retry strip says a failed retry keeps the first answer. The closing question asks how one spoken trigger types a whole saved passage.',
     zh: '画面按顺序形成：两行入口，翻译你说的话和直接翻译选区不需要说话。一条规则带说没挑语言时答案译回你的主要语言。右边入口先显示选中的原文 see you tomorrow，第一次答案原样返回、相等检查判定没译而拒绝它，一个检查面板列出答案看着没译的三种迹象并说指令标签不算数。接着 Strict 重试再问一次，答案变成 明天见，一条重试带说再问也失败就保留第一个答案。收尾问题问一句暗号怎样打出存好的一整段。',
@@ -559,11 +559,12 @@
           <text x="40" y="206" class="detail">{t('the answer arrives piece by piece', '答案一段一段出现')}</text>
           {#if phase >= 1}
             <rect x="370" y="70" width="330" height="190" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="390" y="96" class="label">{t('TWO SHAPES', '两种形态')}</text>
-            <text x="390" y="128" class="detail">{t('writing from scratch → a JSON answer', '从头写起 → 一个 JSON 答案')}</text>
-            <text x="390" y="152" class="mono">{t('{title, content} · a titled card', '{title, content} · 带标题的卡')}</text>
-            <text x="390" y="196" class="detail">{t('a follow-up → plain text,', '追问 → 纯文本，')}</text>
-            <text x="390" y="220" class="detail">{t('as a conversation does', '像对话一样')}</text>
+            <text x="390" y="96" class="label">{t('WHEN IS IT A TITLED CARD?', '什么时候带标题？')}</text>
+            <text x="390" y="122" class="detail">{t('only when nothing is selected,', '只有没选中、')}</text>
+            <text x="390" y="142" class="detail">{t('nothing is typed, no earlier turn', '没补打、也没有上一轮')}</text>
+            <text x="390" y="168" class="mono">{t('→ {title, content} · a titled card', '→ {title, content} · 带标题')}</text>
+            <text x="390" y="200" class="detail">{t('a selection or typed text, or a follow-up', '有选区或补打的文字，或一次追问')}</text>
+            <text x="390" y="222" class="detail">{t('→ plain text (typed text is the source)', '→ 纯文本（补打的字就是来源）')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="20" y="280" width="680" height="60" rx="10" fill="var(--bg)" stroke="var(--fg)" />
@@ -590,11 +591,12 @@
           <text x="30" y="186" class="detail">{t('arrives piece by piece', '一段一段出现')}</text>
           {#if phase >= 1}
             <rect x="15" y="218" width="270" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="242" class="label">{t('TWO SHAPES', '两种形态')}</text>
-            <text x="30" y="270" class="detail">{t('from scratch → JSON', '从头写起 → JSON')}</text>
-            <text x="30" y="294" class="mono">{t('{title, content}', '{title, content}')}</text>
-            <text x="30" y="330" class="detail">{t('a follow-up →', '追问 →')}</text>
-            <text x="30" y="352" class="detail">{t('plain text', '纯文本')}</text>
+            <text x="30" y="242" class="label">{t('WHEN A TITLED CARD?', '什么时候带标题？')}</text>
+            <text x="30" y="266" class="detail">{t('only nothing selected,', '只有没选中、')}</text>
+            <text x="30" y="286" class="detail">{t('nothing typed, no earlier turn', '没补打、没有上一轮')}</text>
+            <text x="30" y="310" class="mono">{t('→ JSON {title, content} · titled', '→ JSON {title, content} · 带标题')}</text>
+            <text x="30" y="336" class="detail">{t('a selection or typed text,', '有选区或补打的文字，')}</text>
+            <text x="30" y="356" class="detail">{t('or a follow-up → plain text', '或一次追问 → 纯文本')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="15" y="384" width="270" height="90" rx="10" fill="var(--bg)" stroke="var(--fg)" />

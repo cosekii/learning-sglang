@@ -13778,3 +13778,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **证据边界**：截图 `/tmp/ls-d-ch17/en-desktop.png`、`en-phone.png`；本模型未作图像冷读，R6／#4／#5 的观感留给复审与主人，本轮只报 DOM／机械门结果。本树 `node_modules` 指向协调 checkout、不可写，构建与 dev 用临时 `vite.cacheDir` 与 `fs.strict=false`；收尾已还原 `astro.config.mjs`，未提交。
 - **提交**：`[d] Let Voxt Ch.17 Step 1 say Translate can start from voice`（组件、双语 deep、MDX、生成 transcript 与本段）。
 - **下一步（本线）**：不等待复审，按 order 取 Ch.17 下一处「deep 有、舞台没有」的缺口，或本书下一个 ready 章的同类缺口。
+
+## lane d · 2026-12-11 19:45 · Voxt Ch.17 Step 5 说清「什么时候答案才带标题」
+
+- **选单元**：起始 HEAD＝`51ab2eee`，工作树干净。direction 的 lane d 仍写 Voxt-135→141→142→143，但这些在本树 HEAD 之前已全部推送；逐项复核 Voxt 开放 P0／P1，没有「无已推或未提交修复」的合格项，Voxt-116～125 仍暂缓。按上一段「下一单元取 Ch.17 的同类缺口或下一章」，本轮取 **Ch.17 `rewrite-and-translate` Step 5**，修一处舞台把两种答案形态讲漏的易读与事实缺口。
+- **缺口（源码证据）**：舞台原写「writing from scratch → a JSON answer；a follow-up → plain text」。pinned `origin/main` 的 `Voxt/internal/session/write.go:48-59` 是 `in.Answer = source == "" && len(in.Previous) == 0`，而 `source` 在选中为空时会由补打的文字顶上（`write.go:48-53`）。所以只有「没选中、没补打、也没有上一轮」才要带标题的 JSON；有选区或只补打了字，都算有来源，回答纯文本。读者刚在 Step 4 看到「没选中时补打的字顶上来源」，到 Step 5 会把「from scratch」误读成「我只打了字」，预期一张带标题的卡，实际拿不到。
+- **改动（最小）**：Step 5 舞台右侧／手机面板由 `TWO SHAPES` 改为 `WHEN IS IT A TITLED CARD?`，四行写清条件：`only when nothing is selected, nothing is typed, no earlier turn → {title, content} · a titled card` 与 `a selection or typed text, or a follow-up → plain text (typed text is the source)`；英中 ARIA 同步为同一条件；双语 deep 第 5 步的「一句话／舞台上／代码里」补 `write.go:48-59` 的条件与「补打的字算来源」；MDX 第 5 步出处段英中同步。caption 不动，仍只讲流式到达与插入。
+- **硬门（自起 dev 4329，收尾已停；本树 `rm` 指向协调 checkout 的 `node_modules` symlink 后 `npm ci --cache .bot/out/npm-cache` 本树安装）**：`npm run build` **122 页**；`BOOK=voxt ONLY=17 npm run transcript -- http://localhost:4329/learning-sglang` **6 steps** 无 flag；`BOOK=voxt ONLY=17 npm run mobile -- …` 三宽与 `ONLY=17 STEP=5 LANG=zh npm run mobile -- …` 三宽均 `no layout breaks`；`BOOK=voxt node scripts/deep-check.mjs 17 …` **6 steps ok**；`BOOK=voxt ONLY=17 node scripts/zh-check.mjs …` **all clear**；`BOOK=voxt ONLY=17 STEP=5 npm run readability -- …` **0 mechanical**；`git diff --check` 通过；第 1 本受保护路径零 diff；生成的 `transcript/README.md` 旧脏已 `git checkout` 还原。
+- **几何与抽屉证据**：`.bot/out/voxt17-s5-geom.mjs` 在 1440 与 390 px、英中各量新加文字的 `getBBox`，全部落在 Step 5 答案形态面板内（唯一「panel 外」命中是下方 follow-up 带，不在该面板）；`.bot/out/voxt17-s5-deep.mjs` 对 1440／360／390／430 × 英中打开 deep，`05 / 06`、drawer 聚焦、Escape 回收、`.deep-body` 与页面横溢、KaTeX 错误、必需句全部通过，**8 个入口 PASS**。这两项只证明 DOM 几何与文案到位，不是人眼视觉验收。
+- **分数边界**：只修 Step 5 的形态条件；未重打整章机制分，也不把 R6／#4／#5 或真实儿童冷读写成已验。GIF／截图代表图在 `.bot/out/voxt17-s5-shots/`（en／zh × 桌面／390），未提交。
+- **finding 计数**：无「无已推修复」的开放 P0／P1 可修，新增／关闭 **0／0**；Voxt-116～125 继续暂缓。
+- **提交**：`[d] State when Voxt's Rewrite answer gets a title`，含组件、双语 deep、MDX、生成 transcript 和本节；推 `origin/tutorials`。
+- **下一步（本线）**：按 owner 不等复审，继续 Ch.17 其他步或下一章 Ch.18 `snippets-and-triggers` 的同类「舞台条件缺失／deep 有台上无」缺口；避开暂缓的 Voxt-116～125 与已推待审的 135～143。
+- **本地地址**：`http://localhost:4321/learning-sglang/voxt/ch/rewrite-and-translate/?step=5`（本轮自起 4329，收尾已停）。
