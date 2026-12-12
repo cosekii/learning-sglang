@@ -8,6 +8,7 @@
 - The sound leaves the speaker as three waves and reaches the microphone.
 - Right panel, `SWITCH ON`: the speaker is crossed out and marked `muted`, the waves are gone, and the recognizer writes `only your voice`.
 - On the phone the same two states share one column: the waves appear, then the switch says `ON`, the waves go, and the last line changes.
+- Under the panels a line defines the default output: the device the Mac plays sound through now.
 - The footnote says only the default output's mute changes; no sound is read, and no permission is needed.
 
 ### The numbers on the stage

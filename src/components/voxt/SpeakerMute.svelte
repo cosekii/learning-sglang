@@ -41,8 +41,8 @@
   }];
 
   const ariaLabels = [{
-    en: "Without the switch, the speakers' video reaches the microphone and the recognizer writes the video's words too. With the switch, Voxt mutes the Mac's default output while a recording runs, so the recognizer writes only the voice. Only the mute property of the default device changes; no sound is read, and no permission is needed.",
-    zh: '不开开关时，扬声器里的视频会进到麦克风，识别把视频里的话也写下来。开了开关，Voxt 在录音时把 Mac 默认输出静音，识别只写人声。只改默认设备的静音属性，不读取任何声音，也不需要权限。',
+    en: "Without the switch, the speakers' video reaches the microphone and the recognizer writes the video's words too. With the switch, Voxt mutes the Mac's default output while a recording runs, so the recognizer writes only the voice. A line under the panels defines the default output as the device the Mac plays sound through now. Only the mute property of the default device changes; no sound is read, and no permission is needed.",
+    zh: '不开开关时，扬声器里的视频会进到麦克风，识别把视频里的话也写下来。开了开关，Voxt 在录音时把 Mac 默认输出静音，识别只写人声。两个面板下的一行说明默认输出就是 Mac 现在用来出声的设备。只改默认设备的静音属性，不读取任何声音，也不需要权限。',
   }, {
     en: 'The start sound plays first so you can hear it. The mute waits for its audible part plus 150 milliseconds, at most one second, then mutes. The microphone is already recording while the cue plays; a 48-dictation test that mixed in the cue left the recognized words unchanged, and the cue is a short tone, not speech. When the recording stops, the output comes back and the stop sound plays when it returns, or when the 300 ms timer fires, whichever comes first.',
     zh: '开始音先播出来，让你听得见。静音会等它的可听部分加上 150 毫秒再动手，最多等 1 秒。提示音播放期间麦克风已经在录音；把提示音混进去的 48 段口述测试里，识别结果没有变，提示音是短促的音、不是说话。录音停止时恢复输出，结束音等输出回来就播，最多等 300 毫秒，谁先到就按谁。',
@@ -75,7 +75,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [296, 296, 296, 296, 296, 296] : [360, 420, 440, 430, 360, 390])[step]);
+  const H = $derived((phone ? [340, 296, 296, 296, 296, 296] : [390, 420, 440, 430, 360, 390])[step]);
 
   const PHASE_COUNTS = [3, 4, 8, 4, 5, 5];
   const PHASE_MS = 1500;
@@ -188,6 +188,7 @@
           {:else}
             <text x="394" y="285" class="mono" fill="var(--muted)">…</text>
           {/if}
+          <text x={W / 2} y="344" text-anchor="middle" class="detail">{t('default output = the device the Mac plays sound through now', '默认输出 = Mac 现在用来出声的设备')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t("only the default output's mute changes · no sound is read · no permission needed", '只改默认输出的静音 · 不读声音 · 不需要权限')}</text>
         {:else}
           <rect x="16" y="62" width="268" height="44" rx="7" fill="var(--bg)" stroke="var(--line)" />
@@ -215,6 +216,7 @@
           {:else}
             <text x="28" y="250" class="mono" fill="var(--muted)">…</text>
           {/if}
+          <text x={W / 2} y="306" text-anchor="middle" class="detail">{t('default output = where the Mac plays sound', '默认输出 = Mac 现在出声的设备')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('only the mute changes; no sound is read', '只改静音属性，不读声音')}</text>
         {/if}
       {/if}
