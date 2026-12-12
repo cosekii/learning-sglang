@@ -105,7 +105,7 @@ Step 6 walks the same route with one word changed: the instruction is a language
 
 - Two entries: you speak → translate what you said (`明天见 → See you tomorrow.`); you select → the selection translates directly, no speech needed. On the right entry the stage shows the selected source `see you tomorrow`; the first answer is the same line, so it looks untranslated — the equality check rejects it (the answer and status turn red), the Strict retry asks again, and the answer becomes `明天见`. A failed retry keeps the first answer.
 - The rule: no language picked for this text — the answer comes back in your main language (`see you tomorrow → 明天见`).
-- **Looks untranslated? Three signs**: the answer is the source again; the whole source sits unbracketed beside its translation — a name kept in brackets, such as 谷歌（Google）, is fine; it is mostly in the wrong script. 〈指令〉tags around a real translation are ignored.
+- **Looks untranslated? Three signs**: the answer is the source again; the whole source sits unbracketed beside its translation — a name kept in brackets, such as 谷歌（Google）, is fine; it is mostly in the wrong script. 〈指令〉tags are stripped before judging, so a real translation inside them is accepted.
 - The retry: ask again, more firmly (Strict); the retry fails → keep the first answer.
 - The closing question: text can be rewritten and translated — how does one spoken trigger type a whole saved passage?
 
