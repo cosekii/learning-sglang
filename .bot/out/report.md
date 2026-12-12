@@ -14221,3 +14221,13 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **环境说明（供协调人）**：本树 `node_modules` 原为指向 `~/code/learning-sglang/node_modules` 的软链，避免写协调人 checkout，已换成工作树内本地拷贝（194M，git 忽略）后 build／transcript 正常；未改任何 build 配置。
 - **提交**：`[d] Say what the right-hand count measures in Voxt meeting detection`（组件、生成 transcript、本节）；推 `origin/tutorials`。
 - **下一步（本线）**：不等复审；下一单元继续取 ready 章冷读缺口（Ch.23／26 或其它附录），或在 review.md 出现新 finding 时优先修；Ch.24 Step 1 的 `aomhost` 未解释仍是候选（冷读答 NONE）。
+
+## lane d · 2026-12-12 05:30 · Voxt Ch.24 Step 3 后续：终态保留聊天行因果链，补可审计冷读（回应复审）
+
+- **复审问题**：`bb9065b4` 只加了计数列释义，但终相（phase 7）与终态 transcript 只剩 `off ≥ 120 s → reset 0 s` 和 `0 s`；早相 `30 s on → 45 s off（保持 30 s）→ 再开 120 s` 在定格舞台上消失，违反 EVAL「终态必须保留本步因果链」；且 A/B 冷读没有可审计原始输出。
+- **改法**：Step 3 三条常驻 bullet（不再随 phase 消失），桌面与手机各一套完整链路——`chat lane counts only mic time: 30 s on → 45 s off (holds at 30 s) → on again to 120 s`／`2 min off resets it to 0 s; chat apps never auto-start`／`the wait was 3 s until 11-25`；中文「聊天行只算麦克风时间：30 秒开 → 停 45 秒（保持 30 秒）→ 再开累计到 120 秒」等。数字仍由 `VOXT_DETECT_*` 派生，逐句带中心点、续行无点。transcript 终态现含 `· chat lane counts only mic time: 30 s on → 45 s off (holds at 30 s) → on again to 120 s`。
+- **断言（`ONLY=24` 之外新增）**：`.bot/out/md24-s3-chain-audit.mjs` 用 `scripts/lib/browser.mjs`，在 EN/ZH × 桌面/手机 × {direct URL `?step=3`、previous-step 进入（`?step=2` 后 ArrowRight）、`prefers-reduced-motion: reduce`} 共 **12 个入口**，等 `data-animation-phase == data-animation-final-phase`（均为 7/7）后读可见 SVG 文本，断言含链路 token（EN `30 s／45 s／120 s／on again`，ZH `30 秒／45 秒／120 秒／再开`）。**12/12 全过**，`failures=[]`，失败即非零退出。证据 `.bot/out/md24-s3-gloss/chain-audit.json`。
+- **可审计冷读（scope 只喂 Steps 1–3，删掉 Step 4）**：`.bot/out/md24-s3-coldread.mjs`，模型 `qwen3:4b-instruct-2507-q4_K_M`、temperature 0、prompt＋原始 response 全存。`coldread-before.json`（`8910cb16` 原文，无释义无链路）：Q2 误答「waits before asking」，Q3 只说 0 与 120、丢了 30／45。`coldread-after.json`（本轮终态）：Q2 正确答「seconds counted toward that row's own rule」，Q3 正确复述 `30 → 45（held）→ 120`，`2 min off（≥120 s）→ reset 0 s`。before／after transcript 也各存一份。
+- **硬门（dev 4329，收尾已停）**：`npm run build` **123 页**；`BOOK=voxt ONLY=24 npm run transcript` **4 steps** 无 flag；`BOOK=voxt ONLY=24 npm run mobile` 与 `ONLY=24 STEP=3 LANG=zh npm run mobile` 三宽 `no layout breaks`；`ONLY=24 STEP=3 npm run readability` **0 mechanical**；`deep-check 24` **4 steps ok**；`zh-check` **all clear**；`git diff --check` 通过；第 1 本零 diff。deep 的 `On the stage` 早已列同一链路，现与舞台一致，未改 deep。
+- **提交**：`[d] Keep Voxt meeting detection's chat chain in the final stage`（组件、生成 transcript、本节）；推 `origin/tutorials`。计数释义 `bb9065b4` 保留不动。
+- **下一步（本线）**：不等复审；继续 ready 章冷读缺口，Ch.24 Step 1 的 `aomhost` 仍是候选。

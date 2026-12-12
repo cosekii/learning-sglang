@@ -278,8 +278,10 @@
             <rect x="36" y={138 + i * 90} width={Math.round(560 * lane.fill[Math.min(phase, 7)])} height="12" rx="6" fill="var(--accent)" data-lane={i} />
             <text x="620" y={150 + i * 90} class="mono lane-count" data-lane={i}>{lane.count[Math.min(phase, 7)]}</text>
           {/each}
+          <text x="28" y="380" class="pt">·</text>
+          <text x="38" y="380" class="detail">{t('chat lane counts only mic time: 30 s on → 45 s off (holds at 30 s) → on again to 120 s', '聊天行只算麦克风时间：30 秒开 → 停 45 秒（保持 30 秒）→ 再开累计到 120 秒')}</text>
           <text x="28" y="404" class="pt">·</text>
-          <text x="38" y="404" class="detail">{t(`chat apps: only mic time counts; ${VOXT_DETECT_QUIET_SEC / 60} min off resets; never auto-start`, `聊天 app：只算麦克风时间；离开 ${VOXT_DETECT_QUIET_SEC / 60} 分钟就清零；从不自动开始`)}</text>
+          <text x="38" y="404" class="detail">{t(`${VOXT_DETECT_QUIET_SEC / 60} min off resets it to 0 s; chat apps never auto-start`, `离开 ${VOXT_DETECT_QUIET_SEC / 60} 分钟清零回 0 秒；聊天 app 从不自动开始`)}</text>
           <text x="28" y="428" class="pt">·</text>
           <text x="38" y="428" class="detail">{t(`the wait was ${VOXT_DETECT_HOLD_WAS_SEC} s until 11-25`, `这个等待在 11-25 之前是 ${VOXT_DETECT_HOLD_WAS_SEC} 秒`)}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: internal/meetdetect/meetdetect.go:99-118,222-306.', '出处：internal/meetdetect/meetdetect.go:99-118,222-306。')}</text>
@@ -292,11 +294,15 @@
             <rect x="30" y={154 + i * 130} width={Math.round(240 * lane.fill[Math.min(phase, 7)])} height="12" rx="6" fill="var(--accent)" data-lane={i} />
             <text x="270" y={188 + i * 130} text-anchor="end" class="mono lane-count" data-lane={i}>{lane.count[Math.min(phase, 7)]}</text>
           {/each}
-          <text x="20" y="500" class="pt">·</text>
-          <text x="30" y="500" class="detail">{t('chat apps: only mic time counts', '聊天 app：只算麦克风时间')}</text>
-          <text x="30" y="520" class="detail">{t(`${VOXT_DETECT_QUIET_SEC / 60} min off resets; never auto-start`, `离开 ${VOXT_DETECT_QUIET_SEC / 60} 分钟清零；从不自动开始`)}</text>
-          <text x="20" y="550" class="pt">·</text>
-          <text x="30" y="550" class="detail">{t(`the wait was ${VOXT_DETECT_HOLD_WAS_SEC} s until 11-25`, `等待在 11-25 前是 ${VOXT_DETECT_HOLD_WAS_SEC} 秒`)}</text>
+          <text x="20" y="494" class="pt">·</text>
+          <text x="30" y="494" class="detail">{t('chat lane counts only mic time:', '聊天行只算麦克风时间：')}</text>
+          <text x="30" y="512" class="detail">{t('30 s on → 45 s off (holds at 30 s)', '30 秒开 → 停 45 秒（保持 30 秒）')}</text>
+          <text x="30" y="530" class="detail">{t('→ on again to 120 s', '→ 再开累计到 120 秒')}</text>
+          <text x="20" y="554" class="pt">·</text>
+          <text x="30" y="554" class="detail">{t(`${VOXT_DETECT_QUIET_SEC / 60} min off resets it to 0 s`, `离开 ${VOXT_DETECT_QUIET_SEC / 60} 分钟清零回 0 秒`)}</text>
+          <text x="30" y="572" class="detail">{t('chat apps never auto-start', '聊天 app 从不自动开始')}</text>
+          <text x="20" y="602" class="pt">·</text>
+          <text x="30" y="602" class="detail">{t(`the wait was ${VOXT_DETECT_HOLD_WAS_SEC} s until 11-25`, `等待在 11-25 前是 ${VOXT_DETECT_HOLD_WAS_SEC} 秒`)}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: meetdetect.go:99-118.', '出处：meetdetect.go:99-118。')}</text>
         {/if}
       {:else if step === 3}
