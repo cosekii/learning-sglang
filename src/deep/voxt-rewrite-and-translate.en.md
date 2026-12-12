@@ -1,18 +1,18 @@
 ## Step 1 · Two routes, one connection
 
-> **In one line:** Transcribe starts from your voice; Rewrite and Translate start from text you point at on the screen — and both plug into the language-model connection from Ch. 5.
+> **In one line:** Transcribe starts from your voice; Rewrite starts from text you point at on the screen, and Translate can start from either — all three plug into the language-model connection from Ch. 5.
 
 ### On the stage
 
 - The left panel is the route from Ch. 1–6: you speak, the microphone, recognition and clean-up run, and text lands at the cursor.
-- The right panel appears: you select text in any app, an answer card opens, and text goes back into that app. This chapter opens it.
+- The right panel appears: you select text in any app, an answer card opens, and text goes back into that app. This chapter opens it. A note on it says Translate can also start from your voice — with no selection, its input is what you said. This page draws the selection route; Step 6 shows the spoken one.
 - The shared box below: both routes send their requests through one language-model connection (Ch. 5). Its arrows draw in and its line changes as it fills: first the connection itself, then both routes send here, then Rewrite and Translate both use it.
 - Two pills say what each feature does: **REWRITE** changes what you wrote; **TRANSLATE** says it in another language.
 - The chapter map: the map (1), reading the selection (2), the card (3), one request (4), the answer back (5), Translate (6).
 
 ### In code
 
-Rewrite and Translate are session kinds of their own, next to Transcribe (`internal/session/write.go:35`, `write.go:46`, with `store.KindRewrite` and `store.KindTranslate`). The card that the Rewrite shortcut opens is documented at the top of `rewrite_box.go:3-15`: the shortcut starts the microphone and opens the card together, the text selected at the press shows in it as the input, and an insert activates the app the user was in first (`rewrite_box.go:17-25`). Both features build their requests with the same compose pipeline (`internal/compose/compose.go`) and the same configured model connection Ch. 5 draws.
+Rewrite and Translate are session kinds of their own, next to Transcribe (`internal/session/write.go:35`, `write.go:46`, with `store.KindRewrite` and `store.KindTranslate`). Translate's input is the selection when there is one; with none it is the raw speech (`write.go:41-45`), so it can begin from either. The card that the Rewrite shortcut opens is documented at the top of `rewrite_box.go:3-15`: the shortcut starts the microphone and opens the card together, the text selected at the press shows in it as the input, and an insert activates the app the user was in first (`rewrite_box.go:17-25`). Both features build their requests with the same compose pipeline (`internal/compose/compose.go`) and the same configured model connection Ch. 5 draws.
 
 ### Next
 

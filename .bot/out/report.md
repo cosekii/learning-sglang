@@ -13751,3 +13751,13 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：`[d] Loop Voxt Ch.16 Step 4's record and prove the stage-only review`。
 - **下一步（本线）**：本步按复审要求重做；下一单元再取本书最老无已推修复的开放 P0／P1，或 Ch.17 的同类缺口。
 - **现场**：代表图 `.bot/out/ch16-step4/`（新设计重拍）；本地地址 `http://localhost:4357/learning-sglang/voxt/ch/logs-tests-and-evaluation/?step=4`（收尾已停）。
+
+## lane d · 2026-12-11 18:05 · Voxt Ch.17 Step 1：改写/翻译的起点不再写成「不从声音」
+
+- **选单元**：起始 HEAD＝`acdaa3de`，工作树干净。direction 的 Voxt-135→143 已全部推送；按上一段「下一单元取本书最老无已推修复的开放 P0／P1，或 Ch.17 的同类缺口」，本轮取 **Ch.17 `rewrite-and-translate` Step 1**，修一处与本章 Step 6 和公开源码都冲突的舞台断言。
+- **缺口（源码证据）**：Step 1 原 caption 与标题写 `Rewrite and Translate start from text on the screen, not from your voice`，但 `Voxt/internal/session/write.go:41-45` 的 `KindTranslate` 分支在没有选区时用 `raw`（你说的话）作输入；本章 Step 6 自己也画 `you speak → translate what you said`。绝对词 `not` 与后面的舞台互相矛盾。
+- **修法**：caption 改成「改写从屏幕上的文字出发；翻译也能用这段文字或你的声音」，标题改成 `TEXT ON THE SCREEN`；桌面右面板与手机面板各加一行 `Translate can also start from your voice`；ARIA（英中、桌面／手机）同步；双语 deep 的 `In one line`／`On the stage`／`In code` 与 MDX 出处补 `write.go:41-45`。
+- **硬门**：`npm run build` **122 页**；`BOOK=voxt ONLY=17 npm run transcript` **6 steps** 无 flag；`BOOK=voxt ONLY=17 npm run mobile` 三宽 `no layout breaks`；`BOOK=voxt ONLY=17 STEP=1 LANG=zh npm run mobile` 三宽通过；`BOOK=voxt node scripts/deep-check.mjs 17` **6 steps ok**；`zh-check` **all clear**；`readability STEP=1` **0 mechanical**；`git diff --check` 干净。
+- **证据边界**：截图 `/tmp/ls-d-ch17/en-desktop.png`、`en-phone.png`；本模型未作图像冷读，R6／#4／#5 的观感留给复审与主人，本轮只报 DOM／机械门结果。本树 `node_modules` 指向协调 checkout、不可写，构建与 dev 用临时 `vite.cacheDir` 与 `fs.strict=false`；收尾已还原 `astro.config.mjs`，未提交。
+- **提交**：`[d] Let Voxt Ch.17 Step 1 say Translate can start from voice`（组件、双语 deep、MDX、生成 transcript 与本段）。
+- **下一步（本线）**：不等待复审，按 order 取 Ch.17 下一处「deep 有、舞台没有」的缺口，或本书下一个 ready 章的同类缺口。

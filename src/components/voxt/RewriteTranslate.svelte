@@ -19,8 +19,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'Rewrite and Translate start from text on the screen, not from your voice. Both use the model connection from Chapter 5.',
-    captionZh: '改写和翻译从屏幕上的文字出发，不从你的声音出发。两者都用第 5 章的模型连接。',
+    caption: 'Rewrite starts from text on the screen. Translate can use that text or your voice; both use the connection from Chapter 5.',
+    captionZh: '改写从屏幕上的文字出发。翻译也能用这段文字或你的声音；两者都用第 5 章的连接。',
   }, {
     caption: 'If the Accessibility read returns usable text, Voxt uses it. An empty or unusable read is copied with ⌘C only when the app allows it.',
     captionZh: '辅助功能读回能用的文字，就直接用它。读不到能用的文字时，只有 app 允许才用 ⌘C 复制。',
@@ -39,11 +39,11 @@
   }];
   type AriaVariant = { en: string; zh: string };
   const ariaLabels: (AriaVariant & { phone?: AriaVariant })[] = [{
-    en: 'The picture builds in order: a left panel sums up the Transcribe route, voice to text at the cursor. A right panel appears with the Rewrite and Translate route, selected text to an answer card and back into the app. A shared box below says both routes use one language-model connection, its line changing as it draws in to say both routes send here and then that Rewrite and Translate both use it, two pills say what Rewrite and Translate each do, and two lines list the chapter\'s six steps with the question how Voxt gets the text you point at.',
-    zh: '画面按顺序形成：左侧面板回顾 Transcribe 路线，从声音到光标处的文字。右侧面板出现，是改写和翻译的路线：选中的文字到答案卡再回到 app。下方一个共用的框说两条路用同一个语言模型连接，框里的字随箭头长起来，先说两条路都送进来、再说改写和翻译都用它，两个小牌分别说改写和翻译做什么，最后两行列出本章六步和 Voxt 怎样拿到你指着的文字这个问题。',
+    en: 'The picture builds in order: a left panel sums up the Transcribe route, voice to text at the cursor. A right panel appears with the Rewrite and Translate route, selected text to an answer card and back into the app. A shared box below says both routes use one language-model connection, its line changing as it draws in to say both routes send here and then that Rewrite and Translate both use it, two pills say what Rewrite and Translate each do, and two lines list the chapter\'s six steps with the question how Voxt gets the text you point at. A note says Translate can also start from your voice.',
+    zh: '画面按顺序形成：左侧面板回顾 Transcribe 路线，从声音到光标处的文字。右侧面板出现，是改写和翻译的路线：选中的文字到答案卡再回到 app。下方一个共用的框说两条路用同一个语言模型连接，框里的字随箭头长起来，先说两条路都送进来、再说改写和翻译都用它，两个小牌分别说改写和翻译做什么，最后两行列出本章六步和 Voxt 怎样拿到你指着的文字这个问题。右侧还补一句：翻译也能直接从你的声音出发。',
     phone: {
-      en: 'The picture builds in order: a top panel sums up the Transcribe route, voice to text at the cursor. A second panel below it appears with the Rewrite and Translate route, selected text to an answer card and back into the app. A shared box below says both routes use one language-model connection, its text changing as it draws in, then two more boxes say what Rewrite and Translate each do, and two lines list the chapter\'s six steps with the question how Voxt gets the text you point at.',
-      zh: '画面按顺序形成：上方一个面板回顾 Transcribe 路线，从声音到光标处的文字。下方一个面板出现，是改写和翻译的路线：选中的文字到答案卡再回到 app。再下面一个共用的框说两条路用同一个语言模型连接，框里的字随箭头长起来，接着两个框分别说改写和翻译做什么，最后两行列出本章六步和 Voxt 怎样拿到你指着的文字这个问题。',
+      en: 'The picture builds in order: a top panel sums up the Transcribe route, voice to text at the cursor. A second panel below it appears with the Rewrite and Translate route, selected text to an answer card and back into the app. A shared box below says both routes use one language-model connection, its text changing as it draws in, then two more boxes say what Rewrite and Translate each do, and two lines list the chapter\'s six steps with the question how Voxt gets the text you point at. A note says Translate can also start from your voice.',
+      zh: '画面按顺序形成：上方一个面板回顾 Transcribe 路线，从声音到光标处的文字。下方一个面板出现，是改写和翻译的路线：选中的文字到答案卡再回到 app。再下面一个共用的框说两条路用同一个语言模型连接，框里的字随箭头长起来，接着两个框分别说改写和翻译做什么，最后两行列出本章六步和 Voxt 怎样拿到你指着的文字这个问题。面板上还补一句：翻译也能直接从你的声音出发。',
     },
   }, {
     en: 'Two independent examples sit side by side. Case A, an app window holds a selected sentence and the Accessibility read returns it, so Voxt uses that text; this selection read uses no command-C and changes nothing on the clipboard. Case B, an empty or unusable Accessibility read: blank, all spaces, one U+FFFC picture marker, or no text at all. When this app allows command-C, Case B copies; a genuine editable caret, or an app with copying off, returns none. The copy runs in four beats, held shortcut keys lift within 800 milliseconds, the clipboard is snapshotted, command-C waits 300 milliseconds for a change, the text is read and the snapshot put back; a clipboard line reports each value, ending with the old text restored with a check. A strip says a fresh command-A selection can lag, waited out with 600 milliseconds while checking every 60. Two lines add the retry every 100 milliseconds while the keys stay down and the 1,500-millisecond copy budget for a long selection.',
@@ -208,7 +208,7 @@
       </defs>
 
       {#if step === 0}
-        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{phone ? t('REWRITE & TRANSLATE', '改写与翻译 · 从文字出发') : t('REWRITE & TRANSLATE · FROM TEXT, NOT VOICE', '改写与翻译 · 从文字出发，不从声音')}</text>
+        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{phone ? t('REWRITE & TRANSLATE', '改写与翻译') : t('REWRITE & TRANSLATE · TEXT ON THE SCREEN', '改写与翻译 · 从屏幕上的文字出发')}</text>
         <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('two more routes into the same language model', '通往同一个语言模型的另外两条路')}</text>
         {#if !phone}
           <rect x="20" y="70" width="320" height="200" rx="10" fill="var(--bg)" stroke="var(--fg)" />
@@ -225,6 +225,7 @@
             <text x="400" y="156" class="detail">{t('↓ the answer card', '↓ 答案卡')}</text>
             <text x="400" y="182" class="detail">{t('↓', '↓')}</text>
             <text x="400" y="208" class="detail">{t('text goes back into that app', '文字放回那个 app')}</text>
+            <text x="400" y="234" class="detail">{t('Translate can also start from your voice', '翻译也能直接从你的声音出发')}</text>
           {/if}
           {#if phase >= 2}
             <line x1="180" y1="270" x2={180 + 100 * grow} y2={270 + 36 * grow} stroke="var(--muted)" stroke-width="1.5" marker-end="url(#rt-arrow)" />
@@ -259,6 +260,7 @@
             <text x="30" y="300" class="detail">{t('you select text in an app', '你在 app 里选中文字')}</text>
             <text x="30" y="326" class="detail">{t('↓ the answer card', '↓ 答案卡')}</text>
             <text x="30" y="352" class="detail">{t('↓ back into that app', '↓ 放回那个 app')}</text>
+            <text x="30" y="378" class="detail">{t('Translate: or your voice', '翻译：也可以用你的声音')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="15" y="432" width="270" height="52" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
