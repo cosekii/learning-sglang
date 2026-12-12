@@ -67,17 +67,18 @@ The third kind: what only a person on a real Mac can check.
 
 ## Step 4 · Real-Mac checks: a person's list
 
-> **In one line:** An about-80-minute (1 h 20) checklist names the checks a real Mac needs; the record keeps a NOT RUN badge because this book did not run it.
+> **In one line:** The manual's required part is about 80 minutes (1 h 20, two 40-minute classes), not counting downloads; this book lists four examples but ran none.
 
 ### On the stage
 
-- One record: a MANUAL CHECKLIST card with a NOT RUN badge and ≈ 80 minutes (1 h 20), downloads excluded.
-- Four named entries appear one at a time inside the same record: REAL MICROPHONE (your voice, your room), PERMISSION DIALOGS (the Mac asks, you answer), THE KEY LISTENER (a real finger presses), READING OTHER APPS (the real front window).
+- One record: a MANUAL CHECKLIST card with a dark NOT RUN badge, four examples from the manual, and the line required part ≈ 80 minutes (1 h 20) = two 40-minute classes, downloads excluded.
+- Four named entries appear one at a time inside the same record: REAL MICROPHONE (your voice, your room), PERMISSION DIALOGS (the Mac asks, you answer), THE KEY LISTENER (a real finger presses), READING OTHER APPS (the real front window). They are examples; the manual covers more.
 - The badge stays NOT RUN and no entry is ticked: the manual documents the checks, but this book did not run it.
+- A legend says dark is the real check status and the red outline is the current focus.
 
 ### The list, in the doc
 
-The public manual-test doc orders a full pass: first launch and model download, dictation, translation, rewrite, app enhance, the dictionary, then model processes, errors and offline behavior, and finally home, history and settings (`Voxt/docs/manual-test.md`). Its own header lists the checks: permissions, the event tap, real Accessibility, the browser, the floating panel's appearance and the local model under a real microphone. The required part is about 80 minutes (1 h 20), excluding model downloads; the two recommended models are 2.5 + 3.3 = 5.8 GB.
+The public manual-test doc orders a full pass: first launch and model download, dictation, translation, rewrite, app enhance, the dictionary, then model processes, errors and offline behavior, and finally home, history and settings (`Voxt/docs/manual-test.md`). Its own header lists the checks: permissions, the event tap, real Accessibility, the browser, the floating panel's appearance and the local model under a real microphone. The required part is about 80 minutes (1 h 20, two 40-minute classes), excluding model downloads; the two recommended models are 2.5 + 3.3 = 5.8 GB. The four entries on stage are examples, not the full checklist.
 
 Not on the stage: Section 10's unattended real-Mac scripts `mac-e2e.sh` and `mac-regress.sh`, which run parts of the list on a real Mac; this step's record is the manual checklist, not those scripts.
 

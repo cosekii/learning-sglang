@@ -42,8 +42,8 @@
     caption: '31 fixed recordings get scored. The voices are synthetic, so real dictation scores worse.',
     captionZh: '31 段固定录音被打分。嗓音是合成的，真人说的话分数更差。',
   }, {
-    caption: 'The manual lists about 80 minutes of real-Mac checks, not counting downloads. This book ran none of them.',
-    captionZh: '手册列了约 80 分钟的真机检查，不含模型下载。本书一项也没跑。',
+    caption: "The manual's required checks take about 80 minutes, not counting downloads. This book ran none of them.",
+    captionZh: '手册的必做检查约 80 分钟，不含模型下载。本书一项也没跑。',
   }, {
     caption: 'The diary keeps keys out. Normal log lines take recognized text only if text logging is on.',
     captionZh: '日记不让钥匙进来。正常的日志行要打开文字记录才记识别文字。',
@@ -64,8 +64,8 @@
     en: 'The picture builds in order: 29 short clip tiles and 2 long bars, the sum 29 plus 2 equals 31 fixed recordings with a note that the voices are synthetic. A score card shows the dictionary test — 7 of 10 terms with the dictionary first, then 4 of 10 without lands under it, three fewer. Warnings follow: real dictation scores worse, the speaker 11 of 11 was the old scoring, and the cleanup evals no longer run.',
     zh: '画面按顺序形成：29 个短录音格和 2 条长录音，出现算式 29 加 2 等于 31 段固定录音，并注明嗓音是合成的。一张记分卡展示词典测试——先有词典 10 个词中 7 个，随后没有词典 4 个落在下面，少 3 个。随后是警示：真人听写分数更差，分人的 11/11 是旧口径，整理的评测不再跑了。',
   }, {
-    en: 'The picture builds one record: a MANUAL CHECKLIST card with a NOT RUN badge and the line ≈ 80 minutes (1 h 20), downloads excluded. Four named entries appear one at a time inside the same record: real microphone, permission dialogs, the key listener, reading other apps. The badge stays NOT RUN and no entry is ticked, because this book did not run the manual.',
-    zh: '画面搭出同一张记录：一张「手册清单」卡，带「没跑」徽标和「≈ 80 分钟（1 h 20）、不含模型下载」一行。四个条目一条条出现在同一张记录里：真麦克风、权限弹窗、按键监听、读别的 app。徽标一直是「没跑」，没有一条打勾，因为本书没有跑这份清单。',
+    en: 'The picture builds one record: a MANUAL CHECKLIST card with a title saying this book ran none, a dark NOT RUN badge, four examples from the manual, the line required part ≈ 80 minutes (1 h 20) = two 40-minute classes, downloads excluded, and a title that says this book ran none. Four named entries — real microphone, permission dialogs, the key listener, reading other apps — appear one at a time inside the same record. The badge stays NOT RUN and no entry is ticked, because this book did not run the manual. A legend says dark is the real check status and red is the current focus.',
+    zh: '画面搭出同一张记录：一张「手册清单」卡，标题写着「本书没有跑」、深色「没跑」徽标、手册里的四个例子，「必做部分 ≈ 80 分钟（1 h 20）= 两节 40 分钟的课、不含模型下载」一行，标题写着「本书没有跑」。四个条目——真麦克风、权限弹窗、按键监听、读别的 app——一条条出现在同一张记录里。徽标一直是「没跑」，没有一条打勾，因为本书没有跑这份清单。图例写明深色是真机检查的状态、红色是当前高亮。',
   }, {
     en: `The picture builds in order: a log panel where three lines arrive, the rule that the newest 2,000 lines stay in memory, three log files each capped at 5 MB, an authorization line that lands whole and is then struck through as the redaction lands, the rule that keys and tokens never reach the log and normal result lines carry recognized or generated text only when text logging is on (a malformed text frame from a remote speech provider can still put up to ${VOXT_MALFORMED_TEXT_FRAME_LOG_BYTES} bytes of its text into a warning line, even with logging off), and a diagnostics bundle. Its diagnostics.txt holds no words you said; its logs follow the text-logging switch; its settings.json can independently hold text you saved, such as the speech context, dictionary notes or a recognition prompt, so the zip is not word-free even with logging off. The last state shows the logs carrying words when text logging is on. The prefilled issue cuts only the diagnostics to 5,000 bytes, then adds its headings and a code fence.`,
     zh: `画面按顺序形成：一个日志面板到达三行，出现最新 2,000 行留在内存的规则，三个各不超过 5 MB 的日志文件，一条授权行先完整落下、随后删除线落在它上面，还有钥匙和令牌永远进不了日志、正常的日志行只在打开文字记录时才带上识别或生成的文字（远端语音服务返回异常的文本帧时，就算文字记录关着，最多 ${VOXT_MALFORMED_TEXT_FRAME_LOG_BYTES} 字节的文字仍会作为警告进日志）；然后是一个诊断包：diagnostics.txt 不含你说的话，日志跟着文字记录开关，settings.json 则可能独立存着你写过的文字，比如语音上下文、词典备注或识别提示词——所以就算文字记录关着，诊断包也不是完全没字。最后一相显示打开文字记录时日志带上你的话。预填 issue 只把诊断裁到 5,000 字节，再加标题和代码围栏。`,
@@ -108,7 +108,6 @@
     const run = () => {
       phase = 0;
       for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
-      if (s === 3) return; // Step 4's record gains four named entries once; it holds after the last one
       const ms = count * PHASE_MS + REST_MS;
       timers.push(setTimeout(run, ms));
       nextLap(ms);
@@ -120,7 +119,7 @@
     [{ x: 13, y: 60, w: 274, h: 60 }, { x: 13, y: 140, w: 274, h: 150 }, { x: 13, y: 326, w: 274, h: 86 }, { x: 13, y: 428, w: 274, h: 86 }, { x: 13, y: 530, w: 274, h: 86 }, { x: 13, y: 612, w: 274, h: 50 }],
     [{ x: 13, y: 60, w: 274, h: 330 }, { x: 13, y: 60, w: 274, h: 330 }, { x: 13, y: 60, w: 274, h: 330 }, { x: 13, y: 406, w: 274, h: 90 }, { x: 13, y: 406, w: 274, h: 90 }, { x: 13, y: 512, w: 274, h: 90 }],
     [{ x: 13, y: 60, w: 274, h: 190 }, { x: 13, y: 266, w: 274, h: 50 }, { x: 13, y: 352, w: 274, h: 120 }, { x: 13, y: 352, w: 274, h: 120 }, { x: 13, y: 490, w: 274, h: 90 }],
-    [{ x: 13, y: 60, w: 274, h: 84 }, { x: 13, y: 156, w: 274, h: 40 }, { x: 13, y: 204, w: 274, h: 40 }, { x: 13, y: 252, w: 274, h: 40 }, { x: 13, y: 300, w: 274, h: 40 }],
+    [{ x: 13, y: 60, w: 274, h: 102 }, { x: 13, y: 174, w: 274, h: 38 }, { x: 13, y: 216, w: 274, h: 38 }, { x: 13, y: 258, w: 274, h: 38 }, { x: 13, y: 300, w: 274, h: 38 }],
     [{ x: 13, y: 60, w: 274, h: 130 }, { x: 13, y: 206, w: 274, h: 40 }, { x: 13, y: 262, w: 274, h: 90 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 504, w: 274, h: 180 }, { x: 13, y: 504, w: 274, h: 180 }],
     [{ x: 13, y: 60, w: 274, h: 340 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 440, w: 274, h: 190 }, { x: 13, y: 646, w: 274, h: 80 }],
     [{ x: 13, y: 450, w: 274, h: 40 }, { x: 13, y: 84, w: 274, h: 410 }, { x: 13, y: 178, w: 274, h: 316 }, { x: 13, y: 272, w: 274, h: 222 }, { x: 13, y: 366, w: 274, h: 152 }, { x: 13, y: 456, w: 274, h: 200 }],
@@ -128,7 +127,7 @@
     [{ x: 20, y: 62, w: 680, h: 40 }, { x: 30, y: 116, w: 660, h: 70 }, { x: 20, y: 222, w: 213, h: 118 }, { x: 253, y: 222, w: 213, h: 118 }, { x: 487, y: 222, w: 213, h: 118 }, { x: 20, y: 366, w: 680, h: 60 }],
     [{ x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 20, y: 336, w: 680, h: 96 }],
     [{ x: 20, y: 66, w: 680, h: 130 }, { x: 20, y: 212, w: 680, h: 56 }, { x: 20, y: 284, w: 680, h: 108 }, { x: 20, y: 284, w: 680, h: 108 }, { x: 20, y: 390, w: 680, h: 46 }],
-    [{ x: 20, y: 66, w: 680, h: 84 }, { x: 20, y: 160, w: 680, h: 32 }, { x: 20, y: 196, w: 680, h: 32 }, { x: 20, y: 232, w: 680, h: 32 }, { x: 20, y: 268, w: 680, h: 32 }],
+    [{ x: 20, y: 66, w: 680, h: 110 }, { x: 20, y: 188, w: 680, h: 28 }, { x: 20, y: 218, w: 680, h: 28 }, { x: 20, y: 248, w: 680, h: 28 }, { x: 20, y: 278, w: 680, h: 28 }],
     [{ x: 20, y: 66, w: 680, h: 104 }, { x: 20, y: 186, w: 680, h: 34 }, { x: 20, y: 230, w: 680, h: 70 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 394, w: 680, h: 100 }, { x: 20, y: 394, w: 680, h: 100 }],
     [{ x: 30, y: 96, w: 660, h: 130 }, { x: 30, y: 96, w: 660, h: 160 }, { x: 30, y: 96, w: 660, h: 190 }, { x: 30, y: 96, w: 660, h: 190 }, { x: 20, y: 296, w: 680, h: 110 }, { x: 20, y: 422, w: 680, h: 60 }],
     [{ x: 20, y: 320, w: 680, h: 30 }, { x: 20, y: 74, w: 680, h: 272 }, { x: 20, y: 134, w: 680, h: 212 }, { x: 20, y: 194, w: 680, h: 152 }, { x: 20, y: 254, w: 680, h: 120 }, { x: 20, y: 320, w: 680, h: 130 }],
@@ -352,35 +351,41 @@
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: Voxt/docs/eval.md at the pinned revision.', '出处：固定版本的 Voxt/docs/eval.md。')}</text>
       {:else if step === 3}
-        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('REAL-MAC CHECKS · A PERSON\'S LIST', '真机检查 · 人的清单')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('checklist = things a person tries by hand', '清单 = 人亲手试的项')}</text>
+        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('REAL-MAC CHECKS · THIS BOOK RAN NONE', '真机检查 · 本书没有跑')}</text>
+        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle" style="fill: var(--fg)">{t('four examples from the manual', '手册里的四个例子')}</text>
         <g data-role="manual-record" data-entries={manualEntryCount} data-status="not-run">
           <rect x={phone ? 13 : 20} y={phone ? 60 : 66} width={phone ? 274 : 680} height={phone ? 290 : 252} rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x={phone ? 28 : 40} y={phone ? 84 : 92} class="label">{phone ? t('MANUAL CHECKLIST', '手册清单') : t('MANUAL CHECKLIST · one person, one real Mac', '手册清单 · 一个人，一台真 Mac')}</text>
-          <rect x={phone ? 190 : 556} y={phone ? 68 : 76} width={phone ? 84 : 116} height="24" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={phone ? 232 : 614} y={phone ? 84 : 92} text-anchor="middle" class="tagpill" fill="var(--accent)" data-role="manual-status">{t('NOT RUN', '没跑')}</text>
+          <rect x={phone ? 28 : 40} y={phone ? 96 : 104} width={phone ? 200 : 220} height={phone ? 24 : 26} rx="6" fill="var(--fg)" />
+          <text x={phone ? 38 : 50} y={phone ? 113 : 122} class="runstatus" fill="var(--bg)" data-role="manual-status">{t('NOT RUN', '没跑')}</text>
           {#if phone}
-            <text x="28" y="108" class="formula">≈ {VOXT_MANUAL_TEST_MINUTES} {t('minutes', '分钟')} ({Math.floor(VOXT_MANUAL_TEST_MINUTES / 60)} h {VOXT_MANUAL_TEST_MINUTES % 60})</text>
-            <text x="28" y="128" class="detail">{t('downloads excluded', '不含模型下载')}</text>
+            <text x="28" y="136" class="formula">{t('required part', '必做部分')} ≈ {VOXT_MANUAL_TEST_MINUTES} {t('min', '分钟')} ({Math.floor(VOXT_MANUAL_TEST_MINUTES / 60)} h {VOXT_MANUAL_TEST_MINUTES % 60})</text>
+            <text x="28" y="154" class="detail">{t(`= two ${VOXT_MANUAL_TEST_MINUTES / 2}-min classes · downloads excluded`, `= 两节 ${VOXT_MANUAL_TEST_MINUTES / 2} 分钟课 · 不含模型下载`)}</text>
           {:else}
-            <text x="40" y="118" class="formula">≈ {VOXT_MANUAL_TEST_MINUTES} {t('minutes', '分钟')} ({Math.floor(VOXT_MANUAL_TEST_MINUTES / 60)} h {VOXT_MANUAL_TEST_MINUTES % 60}) · {t('downloads excluded', '不含模型下载')}</text>
+            <text x="40" y="148" class="formula">{t('required part', '必做部分')} ≈ {VOXT_MANUAL_TEST_MINUTES} {t('minutes', '分钟')} ({Math.floor(VOXT_MANUAL_TEST_MINUTES / 60)} h {VOXT_MANUAL_TEST_MINUTES % 60})</text>
+            <text x="40" y="166" class="detail">{t(`= two ${VOXT_MANUAL_TEST_MINUTES / 2}-minute classes · downloads excluded`, `= 两节 ${VOXT_MANUAL_TEST_MINUTES / 2} 分钟的课 · 不含模型下载`)}</text>
           {/if}
           {#each manualEntries as item, i}
             {#if phase >= i + 1}
-              {@const y = phone ? 156 + i * 48 : 160 + i * 36}
+              {@const y = phone ? 174 + i * 42 : 188 + i * 30}
               <g data-entry={i + 1}>
-                <rect x={phone ? 28 : 40} y={y + 6} width="13" height="13" rx="2" fill="none" stroke="var(--muted)" />
+                <line x1={phone ? 28 : 40} y1={y + 12} x2={phone ? 40 : 52} y2={y + 12} stroke="var(--muted)" stroke-width="2" />
                 {#if phone}
-                  <text x="50" y={y + 18} class="label">{t(item.name, item.nameZh)}</text>
-                  <text x="50" y={y + 34} class="detail">{t(item.note, item.noteZh)}</text>
+                  <text x="50" y={y + 16} class="label">{t(item.name, item.nameZh)}</text>
+                  <text x="50" y={y + 32} class="detail">{t(item.note, item.noteZh)}</text>
                 {:else}
-                  <text x="60" y={y + 17} class="label">{t(item.name, item.nameZh)}</text>
-                  <text x="270" y={y + 17} class="detail">{t(item.note, item.noteZh)}</text>
+                  <text x="60" y={y + 18} class="label">{t(item.name, item.nameZh)}</text>
+                  <text x="270" y={y + 18} class="detail">{t(item.note, item.noteZh)}</text>
                 {/if}
               </g>
             {/if}
           {/each}
         </g>
+        <rect x={phone ? 13 : 20} y={phone ? 356 : 322} width={phone ? 274 : 680} height={phone ? 24 : 28} rx="6" fill="var(--bg)" stroke="var(--line)" />
+        <rect x={phone ? 24 : 32} y={phone ? 364 : 332} width="10" height="10" rx="2" fill="var(--fg)" />
+        <text x={phone ? 40 : 48} y={phone ? 373 : 341} class="label">{t("this book's result", '本书的结果')}</text>
+        <rect x={phone ? 160 : 250} y={phone ? 364 : 332} width="10" height="10" rx="2" fill="none" stroke="var(--eos)" stroke-width="2" />
+        <text x={phone ? 176 : 266} y={phone ? 373 : 341} class="label">{t('current focus', '当前高亮')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: Voxt/docs/manual-test.md at the pinned revision.', '出处：固定版本的 Voxt/docs/manual-test.md。')}</text>
       {:else if step === 4}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('LOGS · THE APP\'S DIARY', '日志 · app 的日记')}</text>
@@ -581,9 +586,7 @@
       {#if focus}
         <rect class="motion-focus" x={focus.x - 4} y={focus.y - 4} width={focus.w + 8} height={focus.h + 8} rx="10" fill="none" stroke="var(--eos)" stroke-width="3" />
       {/if}
-      {#if step !== 3}
-        <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? LP_PHONE[step] : 20} />
-      {/if}
+      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? LP_PHONE[step] : 20} />
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
@@ -603,9 +606,11 @@
   .blue { fill: var(--accent); }
   .footnote { font-size: 10.5px; }
   .pt { font-size: 11px; fill: var(--muted); }
+  .runstatus { font-family: var(--mono); font-size: 13px; font-weight: 700; }
   .motion-focus { pointer-events: none; transition: x 240ms, y 240ms, width 240ms, height 240ms; }
   @media (max-width: 600px) {
     .title { font-size: 13px; }
+    .runstatus { font-size: 12px; }
     .subtitle, .label, .boxname, .detail, .cut, .formula, .footnote { font-size: 11px; }
     .mono { font-size: 10.5px; }
     .tagpill { font-size: 10px; }
