@@ -14518,3 +14518,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **边界与计数**：仍在修复 Voxt-105 的可见释义子项，协调复审前不关闭 finding，新增／关闭 **0／0**；不报整步 12/12。
 - **提交**：`[d] Move the phone loop badge clear of English titles and cards`（组件，`11d79bbd`）；本节、更新后的审计脚本与 `report.json` 随后以单独的 `[d]` 记录提交入库。
 - **下一步（本线）**：不等复审；下一单元先修同章 Voxt-108 的 `UID` 白话，或取下一个 ready 章冷读缺口。
+
+## lane d · 2026-12-12 10:07 · Voxt Ch.36 `speaker-mute` Step 4：在舞台上用白话定义 UID（Voxt-108）
+
+- **选单元**：起始 HEAD＝`32acf4e8`，工作树干净。direction.md 的 d 序列 Voxt-135→143 已全部推送待复审，不重复返工。按 owner 规则「先修本书开放 P0／P1」复核台账，Voxt-108（P1，36/4）仍开放，且上一节已把它列为下一单元：`UID` 只出现在脚注和 deep，舞台上始终是三字母缩写。
+- **缺口与来源**：Step 4 的 footnote 只写 `devices are found by UID, not by a number that can be reused`，没有说 UID 是设备的固定身份，也没说编号（ID）为何不可靠。pinned `Voxt/internal/helper/proto/output.go:16-23` 写明 `UID is its identity`，`ID may change when the device is reconnected or Core Audio restarts, and an ID may be reused by another device`；`VoxtNewHelper/Output.swift:143-178` 是查找实现。
+- **改法（最小、双语四层同步）**：桌面 Step 4 把 UID 脚注改成第五条带点的 regular `.detail`：EN `UID = a device's stable identity; a number can be reused and changes on reconnect`／ZH「UID = 设备在系统里的固定身份；编号会重复，重连也会变」，放在第 4 条说明下方 `y=386`，不再用灰色脚注承载本步要点。手机同一句折成两行（`y=228/246`，点只在首行），保留 `a muted device is never claimed` 脚注。英文／中文 ARIA 在 `found by its UID` 后补同义解释；英中 deep 的 `On the stage`／图上是什么把「脚注」改成「图上说明」。caption、其它五步、桌面 viewBox 高（430）与手机高（296）均未改。
+- **布局实测（本地 dev，收尾已停；`.bot/out` 之外临时脚本，未入库）**：桌面／中文桌面／中文 360／390／430 五个入口在终相连跑 `getBBox()`：0 对文字重叠、0 条出 viewBox；EN 桌面行宽 **436.1** user units（x=38，右端 474＜720），中文桌面 **285.4**，手机两行均 ≤ **164.5** 且在 240 宽卡内。
+- **scoped 硬门（dev 4329，收尾已停）**：`npm run build` **124 页**（本轮为避开协调 checkout 的共享 `node_modules` 写权限，把本目录 `node_modules` 由指向 `~/code/learning-sglang` 的符号链接复制成本地实体目录；不改共享树）；`BOOK=voxt ONLY=36 npm run transcript` **6 steps** 无 flag；`BOOK=voxt node scripts/deep-check.mjs 36` **6 steps ok**；`BOOK=voxt ONLY=36 node scripts/zh-check.mjs` **all clear**；`BOOK=voxt ONLY=36 STEP=4 npm run readability` **0 mechanical**；EN 整章与 `STEP=4 LANG=zh` 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过；第 1 本受保护路径零 diff。`ONLY` 所需的临时 `ready:true` 已恢复 `false`，`transcript/README.md` 零 diff，只提交 `speaker-mute.md` 的可见文本更新。
+- **评分与边界**：R1 代理 2（真实儿童 unrun）、R2 2、R3 2、R4 2、R5 2、R6 DOM 2；§2 #10 由 pinned 来源核过，其余非视觉项 2；**R6 视觉与 #4／#5 本环境无图像输入，unrun**，不报整步 12/12。仍在修复 Voxt-108 的舞台释义子项，协调复审前不自行关闭 finding，新增／关闭 **0／0**。
+- **提交**：`[d] Define UID on Voxt's speaker-mute stage`（组件、英中 deep、生成 transcript），随后以单独 `[d]` 记录提交入库；推送 `origin/tutorials`。
+- **下一步（本线）**：不等复审；下一单元取同章下一个开放 P1（Voxt-106／107／109／111）或下一个 ready 章冷读缺口。
