@@ -5,6 +5,7 @@ export const omniParts: Part[] = [
   { id: 'performance', title: 'Waiting and memory', blurb: 'Measure the wait, then change the work or the budget.', titleZh: '等待与显存', blurbZh: '先量等待，再改变工作或预算。' },
   { id: 'models', title: 'Real model pipelines', blurb: 'Apply the same maps to Fish S2 Pro, full duplex and Qwen3-Omni.', titleZh: '真实模型流水线', blurbZh: '把同一套图用到 Fish S2 Pro、全双工和 Qwen3-Omni。' },
   { id: 'serving', title: 'Serve and route', blurb: 'Bound delivery, then choose a worker.', titleZh: '服务与路由', blurbZh: '限制交付积压，再选择 worker。' },
+  { id: 'conversation', title: 'Recover interrupted replies', blurb: 'Wait for the final transcript before resuming or stopping a reply.', titleZh: '恢复被打断的回答', blurbZh: '等最终转写到来，再决定回答继续播放还是停止。' },
 ];
 
 export const omniChapters: Chapter[] = [
@@ -23,6 +24,7 @@ export const omniChapters: Chapter[] = [
   { part: 'models', slug: '13-qwen3-omni-deployment', title: 'Deploy and tune Qwen3-Omni', hook: 'Choose text or speech, cards, precision and concurrency together.', titleZh: 'Qwen3-Omni 部署调优', hookZh: '一起选择文本或语音、卡数、精度和并发。', ready: true },
   { part: 'serving', slug: '14-slow-reader-backpressure', title: 'When the client reads too slowly', hook: 'Finished generation can leave audio queued; one shared byte cap chooses which streams fail.', titleZh: '客户端读得太慢', hookZh: '生成结束后，声音仍可能排队；共享字节上限决定哪些流失败。', ready: true },
   { part: 'serving', slug: '15-router-worker-selection', title: 'Choose a compatible worker', hook: 'Filter capabilities and health, then choose a worker for the next request.', titleZh: '给请求选 worker', hookZh: '先看能力和健康，再为下一个请求选择 worker。', ready: true },
+  { part: 'conversation', slug: '16-false-barge-in-recovery', title: 'Recover a false barge-in', hook: 'Hold a reply until the final transcript proves whether to resume or stop.', titleZh: '误打断后的恢复', hookZh: '等最终转写到来，再决定旧回答继续播放还是停止。', ready: false },
 ];
 
 export const omniHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/omni/ch/${slug}/`;

@@ -1205,3 +1205,10 @@ export const DELIVERY_CLOCK_AFTER_PRODUCE_BYTES = DELIVERY_CLOCK_BEFORE_BYTES + 
 export const DELIVERY_CLOCK_LAST_READ_SECONDS = 0;
 export const DELIVERY_CLOCK_NOW_SECONDS = 2;
 export const DELIVERY_CLOCK_IDLE_SECONDS = DELIVERY_CLOCK_NOW_SECONDS - DELIVERY_CLOCK_LAST_READ_SECONDS;
+
+// Chapter 16's new constructed reply: one heard chunk and two chunks lost to an ordinary interrupt.
+export const BARGE_IN_REPLY_CHUNKS = ['A1', 'A2', 'A3'] as const;
+export const BARGE_IN_REPLY_CHUNK_COUNT = BARGE_IN_REPLY_CHUNKS.length;
+export const BARGE_IN_HEARD_CHUNK_COUNT = 1;
+export const BARGE_IN_MISSED_CHUNK_COUNT = BARGE_IN_REPLY_CHUNK_COUNT - BARGE_IN_HEARD_CHUNK_COUNT;
+export const BARGE_IN_GROUP_SPEECH_IDS = ['S1', 'S2'] as const;

@@ -1,0 +1,29 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: omni
+slug: 16-false-barge-in-recovery
+---
+import FalseBargeInRecovery from '../../../components/omni/FalseBargeInRecovery.svelte';
+import { omniNeighbors } from '../../../omni/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('omni-16-false-barge-in-recovery');
+
+<FalseBargeInRecovery client:load {...omniNeighbors('16-false-barge-in-recovery')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 starts a new constructed example with three audio chunks. It does not continue Chapter 12's timestamps or reply text. Without tentative recovery, Dialog handles `speech.started` through the ordinary path and interrupts an open reply (`sglang_omni/models/streaming_cascade/dialog.py:545-560`). Chapter 12 Step 3 already explained the resulting fence. A false barge-in here means that speech started but the successful final transcript is empty. The ordinary path has no later resume decision, so the constructed count is `3 total − 1 heard = 2 not heard`. The example demonstrates state transitions, not a measured latency or recognition error rate.
+
+Code references in this chapter pin to `sglang-omni origin/main@0a5603ffffb2dca534ddde0faf3f223319af0c9b`. Examples are constructed from source rules; the chapter does not run a session or benchmark.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步另构造一个有三段声音的例子，不延续第 12 章的时间戳或回答文本。没有 tentative recovery 时，Dialog 通过原路径处理 `speech.started`，立即打断正在回答的旧 turn（`sglang_omni/models/streaming_cascade/dialog.py:545-560`）。第 12 章第 3 步已经讲过由此产生的删除边界。这里的误打断指检测到了语音开始，但成功的 final transcript 为空。原路径没有之后的恢复决定，因此构造算式是 `3 段总数 − 1 段已听 = 2 段没听到`。本例演示状态变化，不测量延迟或识别错误率。
+
+本章代码出处固定到 `sglang-omni origin/main@0a5603ffffb2dca534ddde0faf3f223319af0c9b`。示例按源码规则构造，本章没有运行 session 或 benchmark。
+
+</details>
