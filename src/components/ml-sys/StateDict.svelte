@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { LOAD_MODEL_BF16_BYTES, LOAD_MODEL_BYTES_PER_MIB, LOAD_MODEL_TOTAL_MIB, STATE_DICT_ENTRIES, STATE_DICT_ENTRY_COUNT, STATE_DICT_LAYER, STATE_DICT_TOTAL_VALUES, STATE_DICT_TOTAL_BYTES, STATE_DICT_TOTAL_MIB, STATE_DICT_QKV_RATIO } from '../../ml-sys/numbers';
+  import { LOAD_MODEL_BF16_BYTES, LOAD_MODEL_BYTES_PER_MIB, LOAD_MODEL_TOTAL_MIB, STATE_DICT_ENTRIES, STATE_DICT_ENTRY_COUNT, STATE_DICT_LAYER, STATE_DICT_TOTAL_VALUES, STATE_DICT_TOTAL_BYTES, STATE_DICT_TOTAL_MIB, STATE_DICT_QKV_RATIO, STATE_DICT_SHARED_VALUES, STATE_DICT_SHARED_MIB, STATE_DICT_VOCAB_NAME_SUM_MIB, STATE_DICT_DISTINCT_VALUES, STATE_DICT_DISTINCT_BYTES, STATE_DICT_DISTINCT_MIB, STATE_DICT_DISTINCT_BAR_RATIO } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -14,15 +14,30 @@
     const [whole, fraction] = String(value).split('.');
     return `${fmt(Number(whole))}${fraction ? `.${fraction}` : ''}`;
   };
-  const caption = `The 147-name sum is ${mib(STATE_DICT_TOTAL_MIB)} MiB. It is about ${STATE_DICT_QKV_RATIO.toFixed(0)} times one layer's QKV tensors.`;
-  const captionZh = `state_dict 的 147 项合计 ${mib(STATE_DICT_TOTAL_MIB)} MiB，约是一层 QKV 的 ${STATE_DICT_QKV_RATIO.toFixed(0)} 倍。`;
-  const actions = [
+  const captions = [
+    `The 147-name sum is ${mib(STATE_DICT_TOTAL_MIB)} MiB. It is about ${STATE_DICT_QKV_RATIO.toFixed(0)} times one layer's QKV tensors.`,
+    `Two names share one parameter. Distinct bf16 values occupy ${mib(STATE_DICT_DISTINCT_MIB)} MiB, ${STATE_DICT_SHARED_MIB} MiB less.`,
+  ];
+  const captionsZh = [
+    `state_dict 的 147 项合计 ${mib(STATE_DICT_TOTAL_MIB)} MiB，约是一层 QKV 的 ${STATE_DICT_QKV_RATIO.toFixed(0)} 倍。`,
+    `两个名字共用一份参数。不同参数占 ${mib(STATE_DICT_DISTINCT_MIB)} MiB，少 ${STATE_DICT_SHARED_MIB} MiB。`,
+  ];
+  const stepOneActions = [
     { en: 'The first entry maps token IDs to vectors.', zh: '第一项把 token ID 映射成向量。' },
     { en: `Sixteen layers contribute ${STATE_DICT_LAYER.count * STATE_DICT_LAYER.entriesPerLayer} names and most values.`, zh: `16 层贡献 ${STATE_DICT_LAYER.count * STATE_DICT_LAYER.entriesPerLayer} 个名字和大部分值。` },
     { en: 'The final norm adds 2,048 scale values.', zh: '最后的 norm 增加 2,048 个缩放值。' },
     { en: 'lm_head adds another vocabulary-shaped name.', zh: 'lm_head 又加入一个词表形状的名字。' },
     { en: `The ${STATE_DICT_ENTRY_COUNT}-name sum is ${mib(STATE_DICT_TOTAL_MIB)} MiB.`, zh: `${STATE_DICT_ENTRY_COUNT} 个名字的总和是 ${mib(STATE_DICT_TOTAL_MIB)} MiB。` },
     { en: 'Do all 147 names own separate storage?', zh: '147 个名字都有独立存储吗？' },
+  ];
+  const stepTwoActions = [
+    { en: `Step 1 counted both vocabulary names: ${STATE_DICT_SHARED_MIB} + ${STATE_DICT_SHARED_MIB} MiB.`, zh: `第 1 步把两个词表名字各算 ${STATE_DICT_SHARED_MIB} MiB。` },
+    { en: 'The pinned config sets tie_word_embeddings = true.', zh: '固定配置写入 tie_word_embeddings = true。' },
+    { en: 'tie_weights() makes both modules use one Parameter.', zh: 'tie_weights() 让两个模块共用一份参数。' },
+    { en: 'Both module paths now reference that same Parameter.', zh: '两个模块路径现在引用同一份参数。' },
+    { en: `The account keeps ${STATE_DICT_ENTRY_COUNT} names but drops one repeated matrix.`, phoneEn: `${STATE_DICT_ENTRY_COUNT} names stay · remove one repeated matrix`, zh: `总账保留 ${STATE_DICT_ENTRY_COUNT} 个名字，但去掉一份重复矩阵。` },
+    { en: `Count the repeated ${STATE_DICT_SHARED_MIB} MiB matrix once, not twice.`, zh: `重复的 ${STATE_DICT_SHARED_MIB} MiB 矩阵只算一次。` },
+    { en: 'Planned next: does the official BF16 count match this payload?', phoneEn: 'Planned next: does the official BF16 count match?', zh: '下一步计划：官方 BF16 参数数等于这份总量吗？' },
   ];
   const noteLines = [
     { en: 'state_dict = named number tables · recall: norm = scale vector', zh: 'state_dict = 有名字的数字表 · 回顾：norm = 缩放向量' },
@@ -32,11 +47,15 @@
     : id === 'layers' ? t('repeated model blocks', '重复的模型块')
     : id === 'norm' ? t('final scale values', '最后的缩放值')
     : t('recall: vector → vocabulary scores', '回顾：向量 → 词表分数');
+  const actionText = (action: { en: string; zh: string; phoneEn?: string }) => phone && action.phoneEn ? t(action.phoneEn, action.zh) : t(action.en, action.zh);
 
   let step = $state(0);
+  const actions = $derived(step === 0 ? stepOneActions : stepTwoActions);
+  const caption = $derived(captions[step]);
+  const captionZh = $derived(captionsZh[step]);
   $effect(() => {
     const q = Number(new URLSearchParams(window.location.search).get('step'));
-    if (q === 1) step = 0;
+    if (q === 1 || q === 2) step = q - 1;
   });
   let phone = $state(false);
   let reduceMotion = $state(false);
@@ -77,14 +96,15 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={actions.length - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? captionZh : caption}>
-      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={10} />{/if}
+      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone && step === 1 ? 6 : 10} />{/if}
+      {#if step === 0}
       <text x={phone ? 14 : 20} y="32" class="title">{phone ? t('Whole state_dict', '整个 state_dict') : t('The whole state_dict, name by name', '整个 state_dict，按名字逐项求和')}</text>
       <text x={phone ? 14 : 20} y={phone ? 48 : 52} class="label">{phone ? t('state_dict = named tables · recall: norm = scale vector', 'state_dict = 数字表 · 回顾：norm = 缩放向量') : t(noteLines[0].en, noteLines[0].zh)}</text>
       <text x={phone ? 14 : 20} y={phone ? 64 : 68} class="label">{t(noteLines[1].en, noteLines[1].zh)}</text>
       {#if phone && phase >= 5}
-        <g data-storage-question data-state="open"><text x="14" y={phone ? 82 : 86} class="action">{t(current.en, current.zh)}</text></g>
+        <g data-storage-question data-state="open"><text x="14" y={phone ? 82 : 86} class="action">{actionText(current)}</text></g>
       {:else}
-        <text x={phone ? 14 : 20} y={phone ? 82 : 86} class="action">{t(current.en, current.zh)}</text>
+        <text x={phone ? 14 : 20} y={phone ? 82 : 86} class="action">{actionText(current)}</text>
       {/if}
 
       {#if !phone}
@@ -198,9 +218,156 @@
 
       {#if !phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">Awesome d1f309 · {t('name-by-name state_dict account', 'state_dict 按名字逐项求和')}</text>{/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('name sum · distinct storage unknown · VRAM unmeasured', '名字总和 · 独立存储未定 · VRAM 未测') : t('name sum · distinct storage and measured VRAM not established', '名字总和 · 未确定独立存储或实测 VRAM')}</text>
+      {:else}
+      <defs>
+        <marker id="tie-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--fg)" /></marker>
+      </defs>
+      <text x={phone ? 14 : 20} y="32" class="title">{phone ? t('Two names, one parameter', '两个名字，共用参数') : t('Two names, one stored parameter', '两个名字，共用一份参数')}</text>
+      <text x={phone ? 14 : 20} y={phone ? 48 : 52} class="label">{phone ? t('state_dict = named tables · Parameter = learned weights', 'state_dict = 数字表 · Parameter = 学习得到的权重') : t('state_dict = named tables · Parameter = weights updated during training', 'state_dict = 数字表 · Parameter = 训练时更新的权重')}</text>
+      <text x={phone ? 14 : 20} y={phone ? 64 : 68} class="label">{phone ? t('tie = same Parameter · blue = names · orange = values', 'tie = 共用参数 · 蓝色 = 名字 · 橙色 = 共享值') : t('tie = share one Parameter · blue = names · orange = shared stored values', 'tie = 共用一份参数 · 蓝色 = 名字 · 橙色 = 共享存储值')}</text>
+      {#if phase === 6}
+        <g data-next-check data-state="open"><text x={phone ? 14 : 20} y={phone ? 82 : 86} class="action">{actionText(current)}</text></g>
+      {:else}
+        <text x={phone ? 14 : 20} y={phone ? 82 : 86} class="action">{actionText(current)}</text>
+      {/if}
+
+      {#if !phone}
+        <rect x="20" y="104" width="330" height="190" rx="11" fill="var(--panel)" stroke="var(--line)" />
+        <rect x="32" y="114" width="10" height="10" rx="2" fill="var(--accent)" />
+        <text x="48" y="123" class="boxtitle">{t('TWO MODULE PATHS', '两个模块路径')}</text>
+        <g data-tie-name="embedding" data-state="listed">
+          <rect x="32" y="136" width="306" height="56" rx="7" fill="var(--bg)" stroke="var(--accent)" />
+          <text x="44" y="156" class="boxtitle">model.embed_tokens.weight</text>
+          <text x="44" y="180" class="mono">{STATE_DICT_SHARED_MIB} MiB · {t('token ID → vector', 'token ID → 向量')}</text>
+        </g>
+        <g data-tie-name="lm-head" data-state="listed">
+          <rect x="32" y="202" width="306" height="56" rx="7" fill="var(--bg)" stroke="var(--accent)" />
+          <text x="44" y="222" class="boxtitle">lm_head.weight</text>
+          <text x="44" y="246" class="mono">{STATE_DICT_SHARED_MIB} MiB · {t('vector → vocabulary scores', '向量 → 词表分数')}</text>
+        </g>
+        <text x="185" y="282" text-anchor="middle" class="total">{t('state_dict keeps both · two-name sum', 'state_dict 保留两个名字 · 计入')} = {fmt(STATE_DICT_VOCAB_NAME_SUM_MIB)} MiB</text>
+
+        <rect x="370" y="104" width="330" height="190" rx="11" fill="var(--panel)" stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={phase >= 2 ? undefined : '4 3'} />
+        <rect data-shared-swatch x="382" y="114" width="10" height="10" rx="2" fill={phase >= 2 ? 'var(--gen)' : 'var(--line)'} />
+        <text x="398" y="123" class="boxtitle">{t('WEIGHT TYING', '权重共享')}</text>
+        <g data-shared-parameter data-state={phase === 0 ? 'waiting' : phase === 1 ? 'configured' : phase === 2 ? 'assigned' : 'linked'}>
+          {#if phase === 0}
+            <text x="535" y="198" text-anchor="middle" class="total">storage identity = ?</text>
+            <text x="535" y="224" text-anchor="middle" class="small">{t('Check the pinned config first.', '先检查固定配置。')}</text>
+          {:else}
+            <text x="386" y="146" class="small">config.json</text>
+            <text x="686" y="146" text-anchor="end" class="mono">tie_word_embeddings = true</text>
+            {#if phase >= 2}
+              <rect x="384" y="160" width="302" height="86" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" stroke-width={phase === 2 ? 2 : 1} />
+              <text x="400" y="182" class="boxtitle">{t('ONE SHARED PARAMETER', '一份共享参数')}</text>
+              <text x="400" y="206" class="mono">{fmt(STATE_DICT_SHARED_VALUES)} values</text>
+              <text x="400" y="228" class="total">{STATE_DICT_SHARED_MIB} MiB · {t('same object', '同一个对象')}</text>
+            {/if}
+            {#if phase >= 3}
+              <path d="M338 164 C360 164, 362 190, 384 190" fill="none" stroke="var(--fg)" stroke-width="2" marker-end="url(#tie-arrow)" />
+              <path d="M338 230 C360 230, 362 216, 384 216" fill="none" stroke="var(--fg)" stroke-width="2" marker-end="url(#tie-arrow)" />
+              <text x="535" y="276" text-anchor="middle" class="small">{t('both names → the same Parameter', '两个名字 → 同一份参数')}</text>
+            {/if}
+          {/if}
+        </g>
+
+        <rect x="20" y="308" width="300" height="112" rx="10" fill="var(--panel)" stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase >= 4 ? undefined : '4 3'} />
+        <g data-name-account data-state={phase >= 4 ? 'compared' : 'waiting'}>
+          <text x="34" y="328" class="boxtitle">{t('WHAT THE ACCOUNT KEEPS', '总账保留什么')}</text>
+          {#if phase >= 4}
+            <text x="34" y="350" class="mono">state_dict() → {t(`${STATE_DICT_ENTRY_COUNT} names stay`, `保留 ${STATE_DICT_ENTRY_COUNT} 个名字`)}</text>
+            <text x="34" y="372" class="small">{t('payload → remove one repeated matrix', '参数总量 → 去掉一份重复矩阵')}</text>
+            <text x="34" y="394" class="small">{t('both modules and their uses stay', '两个模块及其用途都保留')}</text>
+          {:else}
+            <text x="34" y="372" class="total">name account = ?</text>
+          {/if}
+        </g>
+
+        <g data-payload-account data-state={phase >= 5 ? 'derived' : 'waiting'}>
+          <rect x="334" y="308" width="366" height="112" rx="10" fill="var(--panel)" stroke={phase >= 5 ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={phase >= 5 ? undefined : '4 3'} />
+          <text x="348" y="328" class="boxtitle">{t('DISTINCT PARAMETER PAYLOAD', '不同参数的存储量')}</text>
+          {#if phase >= 5}
+            <text x="348" y="350" class="mono">{fmt(STATE_DICT_TOTAL_VALUES)} − {fmt(STATE_DICT_SHARED_VALUES)}</text>
+            <text x="348" y="370" class="mono">= {fmt(STATE_DICT_DISTINCT_VALUES)} values × {LOAD_MODEL_BF16_BYTES} B</text>
+            <text x="348" y="390" class="mono">= {fmt(STATE_DICT_DISTINCT_BYTES)} B ÷ {fmt(LOAD_MODEL_BYTES_PER_MIB)}</text>
+            <text x="348" y="410" class="total">= {mib(STATE_DICT_DISTINCT_MIB)} MiB · −{STATE_DICT_SHARED_MIB} MiB</text>
+            <rect x="20" y="430" width="680" height="82" rx="10" fill="var(--panel)" stroke="var(--line)" />
+            <text x="34" y="452" class="small">{t('147-name sum', '147 名总和')}</text>
+            <rect data-bar="name-sum" x="160" y="440" width="320" height="14" rx="4" fill="var(--accent)" />
+            <text x="492" y="452" class="mono">{mib(STATE_DICT_TOTAL_MIB)} MiB</text>
+            <text x="34" y="482" class="small">{t('distinct parameters', '不同参数')}</text>
+            <rect data-bar="distinct" x="160" y="470" width={320 * STATE_DICT_DISTINCT_BAR_RATIO} height="14" rx="4" fill="var(--gen)" />
+            <text x="492" y="482" class="mono">{mib(STATE_DICT_DISTINCT_MIB)} MiB</text>
+            <text x="160" y="502" class="small">{t('same origin and scale · orange is one 501 MiB matrix shorter', '同一原点与比例 · 橙色少一份 501 MiB 矩阵')}</text>
+          {:else}
+            <text x="348" y="372" class="total">payload = ?</text>
+          {/if}
+        </g>
+      {:else}
+        <rect x="12" y="92" width="140" height="108" rx="9" fill="var(--panel)" stroke="var(--line)" />
+        <text x="20" y="104" class="boxtitle">{t('TWO PATHS', '两个路径')}</text>
+        <g data-tie-name="embedding" data-state="listed">
+          <text x="20" y="118" class="boxtitle">model.embed_tokens</text>
+          <text x="20" y="131" class="mono">.weight · {STATE_DICT_SHARED_MIB} MiB</text>
+        </g>
+        <g data-tie-name="lm-head" data-state="listed">
+          <text x="20" y="151" class="boxtitle">lm_head.weight</text>
+          <text x="20" y="164" class="mono">scores · {STATE_DICT_SHARED_MIB} MiB</text>
+        </g>
+        <text x="20" y="188" class="total">{t('name sum', '名字计入')} = {fmt(STATE_DICT_VOCAB_NAME_SUM_MIB)} MiB</text>
+
+        <rect x="156" y="92" width="132" height="108" rx="9" fill="var(--panel)" stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={phase >= 2 ? undefined : '4 3'} />
+        <g data-shared-parameter data-state={phase === 0 ? 'waiting' : phase === 1 ? 'configured' : phase === 2 ? 'assigned' : 'linked'}>
+          <text x="164" y="104" class="boxtitle">{t('ONE PARAMETER', '一份参数')}</text>
+          {#if phase === 0}
+            <text x="164" y="142" class="total">storage = ?</text>
+          {:else}
+            <text x="164" y="118" class="boxtitle">tie_word_embeddings</text>
+            <text x="164" y="131" class="mono">= true</text>
+            {#if phase >= 2}
+              <text x="164" y="151" class="mono">{fmt(STATE_DICT_SHARED_VALUES)}</text>
+              <text x="164" y="164" class="mono">values · {STATE_DICT_SHARED_MIB} MiB</text>
+              <text x="164" y="181" class="small">{t('same object', '同一个对象')}</text>
+            {/if}
+            {#if phase >= 3}<text x="164" y="194" class="small">{t('2 names → 1 Parameter', '2 个名字 → 1 份参数')}</text>{/if}
+          {/if}
+        </g>
+
+        <rect x="12" y="204" width="276" height="44" rx="8" fill="var(--panel)" stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase >= 4 ? undefined : '4 3'} />
+        <g data-name-account data-state={phase >= 4 ? 'compared' : 'waiting'}>
+          {#if phase >= 4}
+            <text x="20" y="216" class="mono">state_dict: {t(`${STATE_DICT_ENTRY_COUNT} names stay`, `保留 ${STATE_DICT_ENTRY_COUNT} 个名字`)}</text>
+            <text x="20" y="229" class="small">{t('payload: remove one repeated matrix', '参数总量：去掉一份重复矩阵')}</text>
+            <text x="20" y="242" class="small">{t('both modules and their uses stay', '两个模块及其用途都保留')}</text>
+          {:else}
+            <text x="20" y="231" class="total">name account = ?</text>
+          {/if}
+        </g>
+
+        <g data-payload-account data-state={phase >= 5 ? 'derived' : 'waiting'}>
+          <rect x="12" y="252" width="276" height="96" rx="8" fill="var(--panel)" stroke={phase >= 5 ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={phase >= 5 ? undefined : '4 3'} />
+          {#if phase >= 5}
+            <text x="20" y="264" class="total">{t('DISTINCT', '不同参数')} = {mib(STATE_DICT_DISTINCT_MIB)} MiB · −{STATE_DICT_SHARED_MIB} MiB</text>
+            <text x="20" y="278" class="mono">{fmt(STATE_DICT_TOTAL_VALUES)} − {fmt(STATE_DICT_SHARED_VALUES)}</text>
+            <text x="20" y="292" class="mono">= {fmt(STATE_DICT_DISTINCT_VALUES)} values × {LOAD_MODEL_BF16_BYTES} B</text>
+            <text x="20" y="306" class="mono">= {fmt(STATE_DICT_DISTINCT_BYTES)} B ÷ {fmt(LOAD_MODEL_BYTES_PER_MIB)}</text>
+            <text x="20" y="324" class="small">{t('name sum', '名字总和')}</text>
+            <rect data-bar="name-sum" x="74" y="317" width="90" height="7" rx="2" fill="var(--accent)" />
+            <text x="170" y="324" class="mono">{mib(STATE_DICT_TOTAL_MIB)}</text>
+            <text x="20" y="338" class="small">{t('distinct', '不同参数')}</text>
+            <rect data-bar="distinct" x="74" y="331" width={90 * STATE_DICT_DISTINCT_BAR_RATIO} height="7" rx="2" fill="var(--gen)" />
+            <text x="170" y="338" class="mono">{mib(STATE_DICT_DISTINCT_MIB)}</text>
+          {:else}
+            <text x="20" y="305" class="total">payload = ?</text>
+          {/if}
+        </g>
+      {/if}
+      {#if !phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">HF config 921317 · transformers v4.45.2</text>{/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('parameter payload · checkpoint file and VRAM unmeasured', '参数存储量 · checkpoint 文件与 VRAM 未测') : t('distinct-parameter payload · checkpoint file and measured VRAM not established', '不同参数的存储量 · 未确定 checkpoint 文件或实测 VRAM')}</text>
+      {/if}
     </svg>
   </div>
-  <StepControls {step} total={1} {caption} {captionZh}
+  <StepControls {step} total={2} {caption} {captionZh}
     deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
 </figure>
 

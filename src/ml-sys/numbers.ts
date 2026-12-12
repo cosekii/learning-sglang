@@ -2245,7 +2245,7 @@ const STATE_DICT_VOCAB_SIZE = 128256;
 const STATE_DICT_HIDDEN_SIZE = LOAD_MODEL_INPUT_SIZE;
 const STATE_DICT_INTERMEDIATE_SIZE = 8192;
 const STATE_DICT_LAYER_COUNT = 16;
-const STATE_DICT_EMBEDDING_VALUES = STATE_DICT_VOCAB_SIZE * STATE_DICT_HIDDEN_SIZE;
+export const STATE_DICT_SHARED_VALUES = STATE_DICT_VOCAB_SIZE * STATE_DICT_HIDDEN_SIZE;
 const STATE_DICT_LAYER_O_VALUES = STATE_DICT_HIDDEN_SIZE * STATE_DICT_HIDDEN_SIZE;
 const STATE_DICT_LAYER_MLP_VALUES = 3 * STATE_DICT_HIDDEN_SIZE * STATE_DICT_INTERMEDIATE_SIZE;
 const STATE_DICT_LAYER_NORM_VALUES = 2 * STATE_DICT_HIDDEN_SIZE;
@@ -2263,10 +2263,10 @@ export const STATE_DICT_LAYER = {
   totalValues: STATE_DICT_LAYERS_VALUES,
 };
 export const STATE_DICT_ENTRIES = [
-  { id: 'embedding', name: 'model.embed_tokens.weight', phoneName: 'model.embed_tokens.weight · ID → vector', entries: 1, values: STATE_DICT_EMBEDDING_VALUES, shape: '[128,256 × 2,048]' },
+  { id: 'embedding', name: 'model.embed_tokens.weight', phoneName: 'model.embed_tokens.weight · ID → vector', entries: 1, values: STATE_DICT_SHARED_VALUES, shape: '[128,256 × 2,048]' },
   { id: 'layers', name: 'model.layers.0–15 · 9 names each', phoneName: 'model.layers.0–15 · 144', entries: STATE_DICT_LAYER_COUNT * STATE_DICT_LAYER.entriesPerLayer, values: STATE_DICT_LAYERS_VALUES, shape: '16 × 60,821,504' },
   { id: 'norm', name: 'model.norm.weight', phoneName: 'model.norm.weight', entries: 1, values: STATE_DICT_HIDDEN_SIZE, shape: '[2,048]' },
-  { id: 'lm-head', name: 'lm_head.weight', phoneName: 'lm_head.weight · vector → scores', entries: 1, values: STATE_DICT_EMBEDDING_VALUES, shape: '[128,256 × 2,048]' },
+  { id: 'lm-head', name: 'lm_head.weight', phoneName: 'lm_head.weight · vector → scores', entries: 1, values: STATE_DICT_SHARED_VALUES, shape: '[128,256 × 2,048]' },
 ].map((entry, index) => {
   const bytes = entry.values * LOAD_MODEL_BF16_BYTES;
   return { ...entry, index, bytes, mib: bytes / LOAD_MODEL_BYTES_PER_MIB };
@@ -2276,6 +2276,13 @@ export const STATE_DICT_TOTAL_VALUES = STATE_DICT_ENTRIES.reduce((total, entry) 
 export const STATE_DICT_TOTAL_BYTES = STATE_DICT_TOTAL_VALUES * LOAD_MODEL_BF16_BYTES;
 export const STATE_DICT_TOTAL_MIB = STATE_DICT_TOTAL_BYTES / LOAD_MODEL_BYTES_PER_MIB;
 export const STATE_DICT_QKV_RATIO = STATE_DICT_TOTAL_MIB / LOAD_MODEL_TOTAL_MIB;
+export const STATE_DICT_SHARED_BYTES = STATE_DICT_SHARED_VALUES * LOAD_MODEL_BF16_BYTES;
+export const STATE_DICT_SHARED_MIB = STATE_DICT_SHARED_BYTES / LOAD_MODEL_BYTES_PER_MIB;
+export const STATE_DICT_VOCAB_NAME_SUM_MIB = 2 * STATE_DICT_SHARED_MIB;
+export const STATE_DICT_DISTINCT_VALUES = STATE_DICT_TOTAL_VALUES - STATE_DICT_SHARED_VALUES;
+export const STATE_DICT_DISTINCT_BYTES = STATE_DICT_DISTINCT_VALUES * LOAD_MODEL_BF16_BYTES;
+export const STATE_DICT_DISTINCT_MIB = STATE_DICT_DISTINCT_BYTES / LOAD_MODEL_BYTES_PER_MIB;
+export const STATE_DICT_DISTINCT_BAR_RATIO = STATE_DICT_DISTINCT_MIB / STATE_DICT_TOTAL_MIB;
 
 if (STATE_DICT_LAYER.values !== 60821504 || STATE_DICT_LAYER.totalValues !== 973144064) {
   throw new Error('State-dict decoder-layer arithmetic drifted');
@@ -2285,4 +2292,10 @@ if (STATE_DICT_ENTRY_COUNT !== 147 || STATE_DICT_TOTAL_VALUES !== 1498482688 || 
 }
 if (STATE_DICT_TOTAL_MIB !== 2858.12890625 || STATE_DICT_ENTRIES.map((entry) => entry.mib).join(',') !== '501,1856.125,0.00390625,501') {
   throw new Error('State-dict MiB arithmetic drifted');
+}
+if (STATE_DICT_SHARED_BYTES !== 525336576 || STATE_DICT_SHARED_MIB !== 501 || STATE_DICT_VOCAB_NAME_SUM_MIB !== 1002) {
+  throw new Error('State-dict shared-matrix arithmetic drifted');
+}
+if (STATE_DICT_DISTINCT_VALUES !== 1235814400 || STATE_DICT_DISTINCT_BYTES !== 2471628800 || STATE_DICT_DISTINCT_MIB !== 2357.12890625) {
+  throw new Error('State-dict distinct-parameter arithmetic drifted');
 }

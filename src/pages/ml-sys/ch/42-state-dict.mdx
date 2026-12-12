@@ -19,6 +19,10 @@ The embedding and `lm_head` entries each have `128256 × 2048 = 262,668,288` val
 
 This is only a name-by-name `state_dict` sum. The source loop does not check storage identity or measure process VRAM, so the stage makes neither claim. In particular, the two vocabulary-matrix names remain two entries in this step even if an implementation shares their storage. Step 2 will examine that question. No model, checkpoint or tokenizer ran for this account.
 
+Step 2 uses `huggingface/transformers@v4.45.2` and PyTorch 2.5. The official Hugging Face tree API at model revision `9213176726f574b556790deb65791e0c5aa438b6` identifies the pinned config blob. A public ModelScope config with the same Git blob ID, `3e3aaf51a035cb5092d9f6827a0dc074657ba88c`, sets `tie_word_embeddings` to true. `modeling_llama.py:1105-1127` creates the input model and `lm_head`. The article's default `from_pretrained` path uses `_fast_init=True` and `no_init_weights` at `modeling_utils.py:3247,3869`, then explicitly calls `model.tie_weights()` after loading at lines 4033–4034. Lines 1867–1877 and 1984–1989 check the config and execute `output_embeddings.weight = input_embeddings.weight` with TorchScript off.
+
+Both module attributes now reference one Parameter. `state_dict()` still exposes 147 names. Its default detached values share the Parameter's storage but are separate tensor objects, not the registered Parameter itself. Subtracting one 262,668,288-value vocabulary matrix leaves 1,235,814,400 values, or `2,471,628,800 B = 2,357.12890625 MiB`. The 501 MiB difference corrects the name-sum double count. It is not a measured change in checkpoint size, loading peak or process VRAM. The planned Step 3 will compare the derived value count with the official BF16 metadata.
+
 </details>
 
 <details class="i18n-zh">
@@ -29,5 +33,9 @@ This is only a name-by-name `state_dict` sum. The source loop does not check sto
 Embedding 和 `lm_head` 两项各有 `128256 × 2048 = 262,668,288` 个值。把这两项、16 层和最后 2,048 个值的 norm 相加，147 个名字共有 1,498,482,688 个值。按每个 bf16 值 2 字节计算，逐项总和为 `2,996,965,376 B`。原文除以 `1024 × 1024`，得到 2858.13 后标为 MB；本章改用与除数一致的二进制单位，即 2,858.12890625 MiB。与第 41 章的比较为 `2858.12890625 ÷ 12 = 238.1774…`，图上写成 238.18 倍。
 
 这里只按 `state_dict` 的名字逐项求和。来源循环没有检查存储身份，也没有测量进程 VRAM，所以舞台不作这两种声明。即使实现让两个词表矩阵名字共享存储，本步仍把它们计为两项；第 2 步再检查这个问题。本账没有运行模型、checkpoint 或 tokenizer。
+
+第 2 步使用 `huggingface/transformers@v4.45.2` 和 PyTorch 2.5。Hugging Face 官方 tree API 在模型 revision `9213176726f574b556790deb65791e0c5aa438b6` 给出固定配置的 blob。公开的 ModelScope 配置有相同的 Git blob ID `3e3aaf51a035cb5092d9f6827a0dc074657ba88c`，并设置 `tie_word_embeddings` 为 true。`modeling_llama.py:1105-1127` 创建输入模型和 `lm_head`。原文的默认 `from_pretrained` 路径在 `modeling_utils.py:3247,3869` 使用 `_fast_init=True` 和 `no_init_weights`，再在第 4033–4034 行加载后显式调用 `model.tie_weights()`。第 1867–1877 行和第 1984–1989 行检查配置，并在 TorchScript 关闭时执行 `output_embeddings.weight = input_embeddings.weight`。
+
+两个模块属性现在引用同一份参数。`state_dict()` 仍列出 147 个名字。默认 detached 值共享 Parameter 的存储，但它们是独立的 tensor 对象，不是注册的 Parameter 本身。减去一份 262,668,288 值的词表矩阵后，剩余 1,235,814,400 个值，即 `2,471,628,800 B = 2,357.12890625 MiB`。501 MiB 的差修正了名字总和中的重复计数，不代表 checkpoint 大小、加载峰值或进程 VRAM 的实测变化。规划中的第 3 步将把推导出的值数与官方 BF16 元数据对照。
 
 </details>

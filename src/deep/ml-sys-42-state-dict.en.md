@@ -45,3 +45,51 @@ The loop sums each name. It does not test whether two names reference the same a
 ### Next
 
 Step 2 checks the storage identity of `model.embed_tokens.weight` and `lm_head.weight`. It separates the 147-name sum from the distinct-parameter payload.
+
+## Step 2 · Tie two names to one parameter
+
+> **In one line:** Embedding and `lm_head` share one Parameter, so their 501 MiB matrix enters the distinct-parameter payload once, giving 2,357.12890625 MiB.
+
+### On the stage
+
+- Persistent lines recall that a `state_dict` contains named tables, define a Parameter as weights updated during training, and define tying as sharing one Parameter. Blue labels the two module paths. Orange labels the shared stored matrix and the deduplicated payload. Desktop uses neutral arrows to show the module references, not another storage object. Phones use the link text `2 names → 1 Parameter` instead of drawing arrows.
+- The left panel carries over the module paths `model.embed_tokens.weight` and `lm_head.weight` from Step 1. Each name accounts for 501 MiB, so the two-name contribution is 1,002 MiB. The pinned `config.json`, the model's saved settings, then supplies `tie_word_embeddings = true`.
+- `tie_weights()` is the helper that shares the table. It makes both module attributes reference one Parameter with 262,668,288 values and a 501 MiB bf16 payload. The next phase draws both module paths referencing that same object. The name remains on `lm_head`; weight tying does not remove the module or its vector-to-vocabulary-scores role.
+- The account panel keeps the two questions separate. `state_dict()` still lists 147 names, while the distinct-parameter payload removes one repeated matrix. Both modules and their uses remain. The panel does not claim that default `state_dict()` values are the registered Parameter object.
+- The payload panel subtracts one shared matrix and converts the remaining values to bytes and MiB. Two bars start at the same origin and use the same scale. The orange bar is one 501 MiB vocabulary matrix shorter than the blue 147-name bar. The final action marks the official BF16 count comparison as planned next.
+
+### Formula and symbols
+
+$$D=N-vh,\qquad B_D=2D,\qquad M_D=\frac{B_D}{1{,}048{,}576}=M-501$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $N$ | Values across all 147 names, 1,498,482,688 | Step 1 |
+| $v$ | Vocabulary rows, 128,256 | Step 1's model architecture |
+| $h$ | Hidden features, 2,048 | Step 1's model architecture |
+| $D$ | Values in distinct Parameter objects | The shared-matrix subtraction |
+| $B_D$ | Bytes in those distinct values at two bytes per bf16 value | The payload panel |
+| $M_D$ | Distinct-parameter payload in MiB | $B_D\div1{,}048{,}576$ |
+| $M$ | The 147-name sum, 2,858.12890625 MiB | Step 1 |
+
+### The numbers on the stage
+
+- Shared matrix: $vh=128{,}256\times2{,}048=262{,}668{,}288$ values, or 501 MiB in bf16.
+- Distinct values: $D=1{,}498{,}482{,}688-262{,}668{,}288=1{,}235{,}814{,}400$.
+- Distinct bytes: $B_D=1{,}235{,}814{,}400\times2=2{,}471{,}628{,}800\ \text{B}$.
+- Distinct MiB: $M_D=2{,}471{,}628{,}800\div1{,}048{,}576=2{,}357.12890625\ \text{MiB}$.
+- Difference from Step 1: $2{,}858.12890625-2{,}357.12890625=501\ \text{MiB}$.
+
+### Implementation boundary
+
+`configuration_llama.py:145-162,200-206` accepts `tie_word_embeddings`; Llama's class default is false, so this model's explicit true matters. The official Hugging Face tree API at revision `9213176726f574b556790deb65791e0c5aa438b6` identifies `config.json` as blob `3e3aaf51a035cb5092d9f6827a0dc074657ba88c`. The public ModelScope config has the same Git blob ID and sets `"tie_word_embeddings": true`.
+
+`modeling_llama.py:1105-1127` constructs the input model and `lm_head`. Its getters map input embeddings to `model.embed_tokens` and output embeddings to `lm_head`. The source article loads through `AutoModelForCausalLM.from_pretrained(...)`. In `modeling_utils.py`, the default `_fast_init=True` appears at line 3247 and selects the `no_init_weights` context at line 3869, so the initialization-time tying branch is not the article's path. Lines 4033–4034 explicitly call `model.tie_weights()` after loading. `tie_weights()` checks the config at lines 1867–1877. With TorchScript off, lines 1984–1989 execute `output_embeddings.weight = input_embeddings.weight`. The two module attributes therefore reference the same Parameter object.
+
+PyTorch 2.5's `state_dict()` retains a key for each registered module parameter. Its default values are detached tensors produced with `keep_vars=False`. The two entries share the Parameter's storage, but each value is a separate tensor object rather than the registered Parameter itself. The stage's arrows therefore connect module paths to the Parameter, not default dictionary values to a Python object identity claim.
+
+The 2,357.12890625 MiB result is a deduplicated bf16 parameter payload. It does not measure the checkpoint file, temporary loading copies, allocator reserves, activations, KV cache, CUDA context or process VRAM. This step derives object identity from the pinned assignment; it runs no model.
+
+### Next
+
+The planned Step 3 compares the derived 1,235,814,400 values with the official BF16 parameter count at the pinned model revision. It keeps the distinction between parameter payload and measured process VRAM.

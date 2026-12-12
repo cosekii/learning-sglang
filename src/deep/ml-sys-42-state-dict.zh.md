@@ -45,3 +45,51 @@ $$N=2vh+16N_\ell+h,\qquad B=2N,\qquad M=\frac{B}{1{,}048{,}576}$$
 ### 接下来
 
 第 2 步检查 `model.embed_tokens.weight` 与 `lm_head.weight` 的存储身份，把 147 个名字的总和与不同参数的 payload 分开。
+
+## 第 2 步 · 让两个名字共用一份参数
+
+> **一句话：** Embedding 与 `lm_head` 共用一份参数，所以这份 501 MiB 矩阵在不同参数的总账中只算一次，得到 2,357.12890625 MiB。
+
+### 图上是什么
+
+- 常驻说明回顾 `state_dict` 是有名字的数字表，把 Parameter 解释为训练时更新的权重，把 tie 解释为共用一份参数。蓝色标出两个模块路径，橙色标出共享存储矩阵和去重后的参数总量。桌面用中性箭头表示模块引用，不代表另一份存储对象。手机不画箭头，改用链接文字「2 个名字 → 1 份参数」。
+- 左 panel 从第 1 步接过模块路径 `model.embed_tokens.weight` 和 `lm_head.weight`。每个名字计入 501 MiB，所以两个名字共计入 1,002 MiB。随后，固定的 `config.json`（模型保存的设置）给出 `tie_word_embeddings = true`。
+- `tie_weights()` 是共享这张表的 helper。它让两个模块属性引用同一份 Parameter。这份参数有 262,668,288 个值，按 bf16 计算占 501 MiB。下一相画出两个模块路径都引用同一个对象。`lm_head` 的名字仍然保留，模块把向量变成词表分数的作用也没有消失。
+- 总账 panel 分开回答两个问题。`state_dict()` 仍列出 147 个名字，不同参数的存储量则去掉一份重复矩阵。两个模块及其用途都保留。这里没有声称默认 `state_dict()` 的值就是注册的 Parameter 对象。
+- 存储量 panel 减去一份共享矩阵，再把剩余值数换成字节和 MiB。两根柱子从同一原点出发，使用同一比例。橙色柱比表示 147 个名字总和的蓝色柱少一份 501 MiB 词表矩阵。最后的动作行把官方 BF16 参数数对照标为下一步计划。
+
+### 公式与符号
+
+$$D=N-vh,\qquad B_D=2D,\qquad M_D=\frac{B_D}{1{,}048{,}576}=M-501$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $N$ | 147 个名字的值数总和，1,498,482,688 | 第 1 步 |
+| $v$ | 词表行数，128,256 | 第 1 步的模型结构 |
+| $h$ | 隐藏特征数，2,048 | 第 1 步的模型结构 |
+| $D$ | 不同 Parameter 对象中的值数 | 共享矩阵减法 |
+| $B_D$ | 这些不同值的字节数，每个 bf16 值 2 字节 | 存储量 panel |
+| $M_D$ | 不同参数的 MiB 总量 | $B_D\div1{,}048{,}576$ |
+| $M$ | 147 个名字的总和，2,858.12890625 MiB | 第 1 步 |
+
+### 代入图上的数
+
+- 共享矩阵：$vh=128{,}256\times2{,}048=262{,}668{,}288$ 个值，按 bf16 计算占 501 MiB。
+- 不同参数的值数：$D=1{,}498{,}482{,}688-262{,}668{,}288=1{,}235{,}814{,}400$。
+- 不同参数的字节数：$B_D=1{,}235{,}814{,}400\times2=2{,}471{,}628{,}800\ \text{B}$。
+- 不同参数的 MiB：$M_D=2{,}471{,}628{,}800\div1{,}048{,}576=2{,}357.12890625\ \text{MiB}$。
+- 与第 1 步的差：$2{,}858.12890625-2{,}357.12890625=501\ \text{MiB}$。
+
+### 实现边界
+
+`configuration_llama.py:145-162,200-206` 接受 `tie_word_embeddings`。Llama 类默认它为 false，所以这个模型显式写入 true 很关键。Hugging Face 官方 tree API 在 revision `9213176726f574b556790deb65791e0c5aa438b6` 把 `config.json` 标为 blob `3e3aaf51a035cb5092d9f6827a0dc074657ba88c`。公开的 ModelScope 配置有相同的 Git blob ID，并写入 `"tie_word_embeddings": true`。
+
+`modeling_llama.py:1105-1127` 创建输入模型和 `lm_head`。它的 getter 把输入 embedding 映射到 `model.embed_tokens`，把输出 embedding 映射到 `lm_head`。原文通过 `AutoModelForCausalLM.from_pretrained(...)` 加载。在 `modeling_utils.py` 中，第 3247 行给出默认 `_fast_init=True`，第 3869 行据此选择 `no_init_weights` context，所以原文路径不经过初始化时的共享分支。第 4033–4034 行在加载后显式调用 `model.tie_weights()`。`tie_weights()` 在第 1867–1877 行检查配置。TorchScript 关闭时，第 1984–1989 行执行 `output_embeddings.weight = input_embeddings.weight`。因此，两个模块属性引用同一个 Parameter 对象。
+
+PyTorch 2.5 的 `state_dict()` 为每个注册模块参数保留一个键。默认 `keep_vars=False` 会返回 detached tensor。两个条目共享 Parameter 的存储，但每个值是独立的 tensor 对象，不是注册的 Parameter 本身。因此，舞台上的箭头连接模块路径与 Parameter，不把默认字典值画成同一个 Python 对象。
+
+2,357.12890625 MiB 是去重后的 bf16 参数存储量，不是 checkpoint 文件、加载临时副本、allocator 预留、activation、KV cache、CUDA context 或进程 VRAM 的测量结果。本步根据固定赋值推导对象身份，没有运行模型。
+
+### 接下来
+
+规划中的第 3 步把推导出的 1,235,814,400 个值与固定模型 revision 的官方 BF16 参数数对照，并继续区分参数存储量与实测进程 VRAM。

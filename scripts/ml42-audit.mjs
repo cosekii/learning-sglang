@@ -1,9 +1,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from './lib/browser.mjs';
 
-const BASE = process.env.BASE || 'http://localhost:4976/learning-sglang/ml-sys/ch/42-state-dict/';
+const BASE = process.env.BASE || 'http://localhost:4977/learning-sglang/ml-sys/ch/42-state-dict/';
+const STEP = Number(process.env.STEP || 2);
+if (STEP !== 1 && STEP !== 2) throw new Error('STEP must be 1 or 2');
 const OUT = new URL('../.bot/out/ml42-audit/', import.meta.url).pathname;
-const FINAL_PHASE = 5;
+const FINAL_PHASE = STEP === 1 ? 5 : 6;
+const TOTAL_STEPS = 2;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [];
@@ -57,10 +60,10 @@ const stateExpression = `(() => {
       if (x > 1 && y > 1) footnoteCollisions.push({ text: el.textContent.trim(), x, y });
     }
   }
-  const mechanism = [...fig.querySelectorAll('[data-state-entry], [data-layer-breakdown], [data-entry-total], [data-storage-question]')].map((el) => ({
-    kind: el.hasAttribute('data-state-entry') ? 'entry' : el.hasAttribute('data-layer-breakdown') ? 'layer' : el.hasAttribute('data-entry-total') ? 'total' : 'question',
-    id: el.getAttribute('data-state-entry') || el.getAttribute('data-layer-breakdown') || el.getAttribute('data-entry-total') || 'storage',
-    state: el.getAttribute('data-state'), text: el.textContent.replace(/\\s+/g, ' ').trim(),
+  const mechanism = [...fig.querySelectorAll('[data-state-entry], [data-layer-breakdown], [data-entry-total], [data-storage-question], [data-tie-name], [data-shared-parameter], [data-name-account], [data-payload-account], [data-next-check]')].map((el) => ({
+    kind: el.hasAttribute('data-state-entry') ? 'entry' : el.hasAttribute('data-layer-breakdown') ? 'layer' : el.hasAttribute('data-entry-total') ? 'total' : el.hasAttribute('data-storage-question') ? 'question' : el.hasAttribute('data-tie-name') ? 'tie-name' : el.hasAttribute('data-shared-parameter') ? 'shared' : el.hasAttribute('data-name-account') ? 'account' : el.hasAttribute('data-payload-account') ? 'payload' : 'next',
+    id: el.getAttribute('data-state-entry') || el.getAttribute('data-layer-breakdown') || el.getAttribute('data-entry-total') || el.getAttribute('data-tie-name') || 'storage',
+    state: el.getAttribute('data-state'), text: el.textContent.replace(/\s+/g, ' ').trim(),
   }));
   const vars = new Set();
   for (const el of svg.querySelectorAll('*')) for (const name of ['fill', 'stroke']) {
@@ -71,6 +74,11 @@ const stateExpression = `(() => {
   const controls = document.querySelector('.controls')?.getBoundingClientRect();
   const counter = document.querySelector('.counter')?.getBoundingClientRect();
   const captionEl = document.querySelector('.caption');
+  const tieArrowCount = fig.querySelectorAll('path[marker-end="url(#tie-arrow)"]').length;
+  const sharedSwatchFill = fig.querySelector('[data-shared-swatch]')?.getAttribute('fill') || null;
+  const bars = [...fig.querySelectorAll('rect[data-bar]')].map((el) => ({
+    kind: el.getAttribute('data-bar'), x: el.x.baseVal.value, width: el.width.baseVal.value,
+  }));
   return {
     phase: +fig.dataset.animationPhase,
     finalPhase: +fig.dataset.animationFinalPhase,
@@ -80,7 +88,7 @@ const stateExpression = `(() => {
     captionOverflow: captionEl ? captionEl.scrollHeight - captionEl.clientHeight : null,
     visibleText: texts.map((r) => r.text).join(' | '),
     minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
-    overflow, overlaps, footnoteCollisions, undefinedVars, mechanism,
+    overflow, overlaps, footnoteCollisions, undefinedVars, mechanism, tieArrowCount, sharedSwatchFill, bars,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
     counterBottom: counter?.bottom,
@@ -98,11 +106,16 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
   const states = [];
   const signatures = new Set();
   try {
-    const url = entry === 'bare' ? BASE : `${BASE}?step=1`;
+    const url = entry === 'bare' ? BASE : `${BASE}?step=${STEP}`;
     await page.goto(url);
     await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
-    await page.goto(url);
-    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '0'`);
+    await page.goto(entry === 'previous' ? `${BASE}?step=${STEP - 1}` : url);
+    if (entry === 'previous') {
+      await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${STEP - 2}'`);
+      await sleep(800);
+      await page.press('ArrowRight');
+    }
+    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${STEP - 1}'`);
     const seen = new Set();
     const started = Date.now();
     while (Date.now() - started < 16000) {
@@ -114,7 +127,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         seen.add(state.phase);
         states.push(state);
         signatures.add(state.mechanism.map((m) => `${m.kind}:${m.id}:${m.state}:${m.text}`).join('|'));
-        if (state.counter !== '01 / 01') fail(scope, `counter ${state.counter}`);
+        if (state.counter !== `0${STEP} / 0${TOTAL_STEPS}`) fail(scope, `counter ${state.counter}`);
         if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${state.phase}`);
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
         for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
@@ -125,36 +138,86 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         if (width < 600 && (state.controlsBottom > height + 1 || state.counterBottom > height + 1)) {
           fail(scope, `controls below viewport controls=${state.controlsBottom} counter=${state.counterBottom} height=${height}`);
         }
-        const counted = state.mechanism.filter((m) => m.kind === 'entry' && m.state === 'counted');
-        const expectedCounted = reduced ? 4 : Math.min(state.phase + 1, 4);
-        if (counted.length !== expectedCounted) fail(scope, `phase ${state.phase} counted=${counted.length}, expected ${expectedCounted}`);
-        const layer = state.mechanism.find((m) => m.kind === 'layer');
-        const expectedLayer = reduced || state.phase >= 1 ? 'derived' : 'waiting';
-        if (layer?.state !== expectedLayer) fail(scope, `phase ${state.phase} layer=${layer?.state}, expected ${expectedLayer}`);
-        const total = state.mechanism.find((m) => m.kind === 'total');
-        const expectedTotal = reduced || state.phase >= 4 ? 'summed' : 'waiting';
-        if (total?.state !== expectedTotal) fail(scope, `phase ${state.phase} total=${total?.state}, expected ${expectedTotal}`);
-        const questions = state.mechanism.filter((m) => m.kind === 'question');
-        const expectedQuestions = reduced || state.phase >= 5 ? 1 : 0;
-        if (questions.length !== expectedQuestions) fail(scope, `phase ${state.phase} storage question count=${questions.length}, expected ${expectedQuestions}`);
-        if (state.phase === 0 && !reduced) {
-          if (counted.some((m) => m.id !== 'embedding')) fail(scope, 'negative control: later entry appeared in phase 0');
-          if (state.visibleText.includes('2,858.12890625 MiB')) fail(scope, 'negative control: total appeared before all entries');
-        }
-        if (state.phase === state.finalPhase) {
-          for (const required of ['model.embed_tokens.weight', 'model.layers.0–15', 'model.norm.weight', 'lm_head.weight', '60,821,504', '973,144,064', '147', '1,498,482,688', '2,996,965,376', '2,858.12890625 MiB', '238.18', '501', '1,856.125', '0.00390625', 'MiB']) {
-            if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+        if (STEP === 1) {
+          const counted = state.mechanism.filter((m) => m.kind === 'entry' && m.state === 'counted');
+          const expectedCounted = reduced ? 4 : Math.min(state.phase + 1, 4);
+          if (counted.length !== expectedCounted) fail(scope, `phase ${state.phase} counted=${counted.length}, expected ${expectedCounted}`);
+          const layer = state.mechanism.find((m) => m.kind === 'layer');
+          const expectedLayer = reduced || state.phase >= 1 ? 'derived' : 'waiting';
+          if (layer?.state !== expectedLayer) fail(scope, `phase ${state.phase} layer=${layer?.state}, expected ${expectedLayer}`);
+          const total = state.mechanism.find((m) => m.kind === 'total');
+          const expectedTotal = reduced || state.phase >= 4 ? 'summed' : 'waiting';
+          if (total?.state !== expectedTotal) fail(scope, `phase ${state.phase} total=${total?.state}, expected ${expectedTotal}`);
+          const questions = state.mechanism.filter((m) => m.kind === 'question');
+          const expectedQuestions = reduced || state.phase >= 5 ? 1 : 0;
+          if (questions.length !== expectedQuestions) fail(scope, `phase ${state.phase} storage question count=${questions.length}, expected ${expectedQuestions}`);
+          if (state.phase === 0 && !reduced) {
+            if (counted.some((m) => m.id !== 'embedding')) fail(scope, 'negative control: later entry appeared in phase 0');
+            if (state.visibleText.includes('2,858.12890625 MiB')) fail(scope, 'negative control: total appeared before all entries');
           }
-          if (state.visibleText.includes('2,357.12890625')) fail(scope, 'final jumped to the next step distinct-storage account');
+          if (state.phase === state.finalPhase) {
+            for (const required of ['model.embed_tokens.weight', 'model.layers.0–15', 'model.norm.weight', 'lm_head.weight', '60,821,504', '973,144,064', '147', '1,498,482,688', '2,996,965,376', '2,858.12890625 MiB', '238.18', '501', '1,856.125', '0.00390625', 'MiB']) {
+              if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+            if (state.visibleText.includes('2,357.12890625')) fail(scope, 'final jumped to the next step distinct-storage account');
+          }
+        } else {
+          const names = state.mechanism.filter((m) => m.kind === 'tie-name' && m.state === 'listed').map((m) => m.id).sort();
+          if (names.join(',') !== 'embedding,lm-head') fail(scope, `phase ${state.phase} tied names ${names}`);
+          const shared = state.mechanism.find((m) => m.kind === 'shared');
+          const expectedShared = ['waiting', 'configured', 'assigned', 'linked', 'linked', 'linked', 'linked'][state.phase];
+          if (shared?.state !== expectedShared) fail(scope, `phase ${state.phase} shared=${shared?.state}, expected ${expectedShared}`);
+          const account = state.mechanism.find((m) => m.kind === 'account');
+          const expectedAccount = state.phase >= 4 ? 'compared' : 'waiting';
+          if (account?.state !== expectedAccount) fail(scope, `phase ${state.phase} account=${account?.state}, expected ${expectedAccount}`);
+          const payload = state.mechanism.find((m) => m.kind === 'payload');
+          const expectedPayload = state.phase >= 5 ? 'derived' : 'waiting';
+          if (payload?.state !== expectedPayload) fail(scope, `phase ${state.phase} payload=${payload?.state}, expected ${expectedPayload}`);
+          const next = state.mechanism.filter((m) => m.kind === 'next');
+          if (next.length !== (state.phase === 6 ? 1 : 0)) fail(scope, `phase ${state.phase} next-check count=${next.length}`);
+          const expectedArrows = width >= 600 && state.phase >= 3 ? 2 : 0;
+          if (state.tieArrowCount !== expectedArrows) fail(scope, `phase ${state.phase} tie arrows=${state.tieArrowCount}, expected ${expectedArrows}`);
+          const expectedSwatch = state.phase >= 2 ? 'var(--gen)' : 'var(--line)';
+          if (width >= 600 && state.sharedSwatchFill !== expectedSwatch) fail(scope, `phase ${state.phase} shared swatch=${state.sharedSwatchFill}, expected ${expectedSwatch}`);
+          if (width < 600 && state.phase >= 3 && !state.visibleText.includes(lang === 'zh' ? '2 个名字 → 1 份参数' : '2 names → 1 Parameter')) {
+            fail(scope, `phase ${state.phase} phone link text missing`);
+          }
+          const expectedBars = state.phase >= 5 ? 2 : 0;
+          if (state.bars.length !== expectedBars) fail(scope, `phase ${state.phase} bars=${state.bars.length}, expected ${expectedBars}`);
+          if (state.bars.length === 2) {
+            const full = state.bars.find((bar) => bar.kind === 'name-sum');
+            const distinct = state.bars.find((bar) => bar.kind === 'distinct');
+            const fullWidth = width >= 600 ? 320 : 90;
+            const expectedWidth = fullWidth * 2357.12890625 / 2858.12890625;
+            if (!full || !distinct || full.x !== distinct.x) fail(scope, 'bar origins or identities differ');
+            if (full && distinct && (Math.abs(full.width - fullWidth) > 0.001 || Math.abs(distinct.width - expectedWidth) > 0.001)) {
+              fail(scope, `bar scale full=${full.width} distinct=${distinct.width}, expected ${fullWidth} and ${expectedWidth}`);
+            }
+          }
+          if (state.phase === 0) {
+            if (state.visibleText.includes('2,357.12890625')) fail(scope, 'negative control: deduplicated payload appeared before tying');
+            if (shared?.state !== 'waiting') fail(scope, 'negative control: storage identity resolved before config');
+          }
+          if (state.phase === state.finalPhase) {
+            for (const required of ['model.embed_tokens', 'lm_head.weight', '1,002 MiB', 'tie_word_embeddings', 'true', '262,668,288', '501 MiB', '147', '1,498,482,688', '1,235,814,400', '2,471,628,800', '1,048,576', '2,357.12890625 MiB', '2,858.12890625', lang === 'zh' ? '官方 BF16' : 'official BF16']) {
+              if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+            if (state.visibleText.includes('official BF16 parameter count = 1,235,814,400')) fail(scope, 'negative control: official count asserted before Step 3');
+            if (state.visibleText.includes('measured VRAM =')) fail(scope, 'negative control: payload presented as measured VRAM');
+            if (state.visibleText.includes('named_parameters') || state.visibleText.includes('remove_duplicate')) fail(scope, 'negative control: extra enumeration API remained in simplified step');
+          }
         }
-        if (state.phase === state.finalPhase) writeFileSync(`${OUT}${scope}-final.png`, await page.screenshot());
+        if (state.phase === state.finalPhase || (state.phase === 2 && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)))) {
+          writeFileSync(`${OUT}s${STEP}-${scope}-${state.phase === state.finalPhase ? 'final' : 'mid'}.png`, await page.screenshot());
+        }
       }
       if (seen.has(FINAL_PHASE) || (reduced && seen.size)) break;
       await sleep(80);
     }
     if (!reduced && seen.size !== FINAL_PHASE + 1) fail(scope, `expected ${FINAL_PHASE + 1} phases, got ${[...seen]}`);
     if (reduced && (!seen.has(FINAL_PHASE) || states.length !== 1)) fail(scope, 'reduced motion did not land directly on final phase');
-    if (signatures.size < (reduced ? 1 : FINAL_PHASE + 1) || (reduced && !states[0].visibleText.includes('2,858.12890625 MiB'))) {
+    const reducedRecord = STEP === 1 ? '2,858.12890625 MiB' : '2,357.12890625 MiB';
+    if (signatures.size < (reduced ? 1 : FINAL_PHASE + 1) || (reduced && !states[0].visibleText.includes(reducedRecord))) {
       fail(scope, 'mechanism evidence did not change or reduced final lost records');
     }
     stageEntries.push({ scope, lang, width, height, entry, reduced, mechanismChanges: signatures.size, states });
@@ -169,9 +232,9 @@ async function deepEntry(lang, width, height) {
   const scope = `deep-${lang}-${width}`;
   const page = await browser.tab({ width, height, mobile: width < 600 });
   try {
-    await page.goto(`${BASE}?step=1`);
+    await page.goto(`${BASE}?step=${STEP}`);
     await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
-    await page.goto(`${BASE}?step=1`);
+    await page.goto(`${BASE}?step=${STEP}`);
     await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
     await page.press('D');
     await waitFor(page, `document.querySelector('#deep-panel')?.open === true`);
@@ -212,7 +275,7 @@ async function deepEntry(lang, width, height) {
       };
     })()`);
     if (record.expanded !== 'true' || !record.open || !record.focusInside) fail(scope, 'drawer identity or focus failed');
-    if (record.counter !== '01 / 01' || !record.heading?.includes(lang === 'zh' ? '第 1 步' : 'Step 1')) fail(scope, `wrong drawer step: ${record.counter} ${record.heading}`);
+    if (record.counter !== `0${STEP} / 0${TOTAL_STEPS}` || !record.heading?.includes(lang === 'zh' ? `第 ${STEP} 步` : `Step ${STEP}`)) fail(scope, `wrong drawer step: ${record.counter} ${record.heading}`);
     if (record.bodyOverflow > 1 || record.documentOverflow > 1 || record.captionOverflow > 1) fail(scope, `drawer overflow body=${record.bodyOverflow} page=${record.documentOverflow} caption=${record.captionOverflow}`);
     if (!record.mathCount || record.formulaOverflow.some((n) => n > 1) || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
@@ -220,7 +283,7 @@ async function deepEntry(lang, width, height) {
     await page.press('Tab');
     const tabInside = await page.evaluate(`document.querySelector('#deep-panel').contains(document.activeElement)`);
     if (!tabInside) fail(scope, 'Tab escaped drawer');
-    if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) writeFileSync(`${OUT}${scope}.png`, await page.screenshot());
+    if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) writeFileSync(`${OUT}s${STEP}-${scope}.png`, await page.screenshot());
     await page.press('Escape');
     await waitFor(page, `!document.querySelector('#deep-panel')?.open && document.activeElement?.classList.contains('deep')`);
     const closed = await page.evaluate(`(() => ({ open: document.querySelector('#deep-panel')?.open, focusReturned: document.activeElement?.classList.contains('deep') }))()`);
@@ -234,7 +297,7 @@ async function deepEntry(lang, width, height) {
 }
 
 try {
-  for (const config of [
+  const configs = STEP === 1 ? [
     { lang: 'en', width: 1440, height: 900, entry: 'direct' },
     { lang: 'en', width: 1440, height: 900, entry: 'bare' },
     { lang: 'zh', width: 1440, height: 900, entry: 'direct' },
@@ -247,7 +310,22 @@ try {
     { lang: 'en', width: 430, height: 844, entry: 'direct' },
     { lang: 'en', width: 1440, height: 900, entry: 'direct', reduced: true },
     { lang: 'zh', width: 390, height: 844, entry: 'direct', reduced: true },
-  ]) await stageEntry(config.lang, config.width, config.height, config.entry, !!config.reduced);
+  ] : [
+    { lang: 'en', width: 1440, height: 900, entry: 'direct' },
+    { lang: 'en', width: 1440, height: 900, entry: 'previous' },
+    { lang: 'zh', width: 1440, height: 900, entry: 'direct' },
+    { lang: 'zh', width: 1440, height: 900, entry: 'previous' },
+    { lang: 'zh', width: 360, height: 844, entry: 'direct' },
+    { lang: 'zh', width: 390, height: 844, entry: 'direct' },
+    { lang: 'zh', width: 390, height: 844, entry: 'previous' },
+    { lang: 'zh', width: 430, height: 844, entry: 'direct' },
+    { lang: 'en', width: 360, height: 844, entry: 'direct' },
+    { lang: 'en', width: 390, height: 844, entry: 'direct' },
+    { lang: 'en', width: 430, height: 844, entry: 'direct' },
+    { lang: 'en', width: 1440, height: 900, entry: 'direct', reduced: true },
+    { lang: 'zh', width: 390, height: 844, entry: 'direct', reduced: true },
+  ];
+  for (const config of configs) await stageEntry(config.lang, config.width, config.height, config.entry, !!config.reduced);
   for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) await deepEntry(lang, width, width === 1440 ? 900 : 844);
 } finally {
   await browser.close();
@@ -255,7 +333,8 @@ try {
 
 const stageStateCount = stageEntries.reduce((sum, entry) => sum + entry.states.length, 0);
 const report = {
-  entryMatrixNote: 'One-step draft: bare and ?step=1 URLs are covered. No previous in-chapter step exists.',
+  step: STEP,
+  entryMatrixNote: STEP === 1 ? 'Bare and ?step=1 URLs are covered. No previous in-chapter step exists.' : 'Direct ?step=2 and previous-step ArrowRight entries are covered for English desktop, Chinese desktop and Chinese 390px.',
   stageEntryCount: stageEntries.length,
   stageStateCount,
   reducedStates: stageEntries.filter((entry) => entry.reduced).reduce((sum, entry) => sum + entry.states.length, 0),
@@ -266,6 +345,6 @@ const report = {
   maxPhoneControlsBottom: Math.max(...stageEntries.filter((entry) => entry.width < 600).flatMap((entry) => entry.states.map((state) => state.controlsBottom))),
   stageEntries, deepEntries, failures,
 };
-writeFileSync(`${OUT}report.json`, JSON.stringify(report, null, 2));
+writeFileSync(`${OUT}report-s${STEP}.json`, JSON.stringify(report, null, 2));
 console.log(JSON.stringify({ stageEntries: stageEntries.length, stageStateCount, reducedStates: report.reducedStates, deepEntries: deepEntries.length, census: report.census, minDesktopFont: report.minDesktopFont, minPhoneFont: report.minPhoneFont, maxPhoneControlsBottom: report.maxPhoneControlsBottom, failures }, null, 2));
 if (failures.length) process.exitCode = 1;
