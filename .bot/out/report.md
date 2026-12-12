@@ -14005,3 +14005,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **分数与 finding**：这是一处 scoped 可读性修复，不重打整步分数，也不关闭 Step 6 的人工项；新增／关闭 finding **0／0**。Ch.18 Step 6 的人工视觉与真实儿童冷读同样未跑，不报完成。
 - **提交**：`[d] Say why Voxt's import skips a row and what a bad file leaves`，含组件、双语 deep、MDX、transcript、审计脚本和本节；推 `origin/tutorials`。
 - **下一步（本线）**：继续本书下一个合格单元；Step 6（Ch.17）与 Ch.18 的人工项保持 unrun。
+
+## lane d · 2026-12-12 01:20 · Ch.19 Step 6 补上「历史一条没了，自动标题也一起走」
+
+- **选单元**：起始 HEAD＝`7dbb039f`，树干净。direction 的 Voxt-135→143 在本树 HEAD 之前的 `origin/tutorials` 祖先上已推，116～125 仍暂缓；没有「无已推或未提交修复」的合格开放 P0／P1。按 owner rule 取下一章 **Ch.19 `answer-cards-and-sessions` Step 6**（重启与历史开关），补一处 deep 有、舞台没有的机制。
+- **源码复核**：本地 `sglang-omni origin/main=8db5b4952d` 与站点 pin `7ac7e3f2` 的 `Voxt/session_keep.go` 一致：`restoreSessions` 的注释 `120-123` 说明卡已不在历史里的会话丢自动标题，`137-139` 把 `p.title = ""`；`untitleSessions` `198-203` 在删条目后做同一件事，用户改的名字不动。
+- **改法（舞台／ARIA／deep／MDX／transcript）**：桌面 REBUILT 框改成 `delete it — card and title go`／`your name stays; it cannot come back`；手机压成 `history is the only copy; delete it`＋`→ card and title go, name stays`（中文同义）。英中 ARIA、双语 deep 的 On the stage、MDX 同步；deep／MDX 的出处由不准确的 `193-197` 改为 `137-139`、`198-203`。
+- **审计（新脚本 `scripts/voxt19-step6-title-audit.mjs`）**：静态断言组件、双语 deep、MDX 含标题一起走与名字留下；浏览器在英 desktop、中 desktop、英 390、中 390 等 phase 5，断言可见 SVG 文本。正跑 **4 views、0 failure**；`NEGATIVE=1 NEG_PIN=7dbb039f` 在旧文件上 **8 failure(s)** 后 `negative control ok`，证明它抓得住旧文案。
+- **硬门（dev 4331，收尾已停）**：`npm run build` **122 页**；`BOOK=voxt ONLY=19 npm run transcript` **6 steps** 无 flag；`BOOK=voxt ONLY=19 npm run mobile` 与 `STEP=6 LANG=zh` 三宽均 `no layout breaks`；`ONLY=19 STEP=6 npm run readability` **0 mechanical**；`deep-check 19` **6 steps ok**；`zh-check` **all clear**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **截图**：`.bot/out/voxt19-step6/{en-desktop,zh-desktop,en-phone,zh-phone}.png`，phase 5、6.5 s；本模型无图像输入端，未目检，不写视觉通过。
+- **分数与 finding**：只补一处 scoped 机制／事实，不重打整步分数；R6／#4／#5 的人眼实图与真实儿童冷读未运行，Step 6 不报 12/12。新增／关闭 finding **0／0**；Voxt-135～143、115 保持已推待审，116～125 暂缓。
+- **提交**：`[d] Say a deleted history entry takes its title too on Voxt Step 6`，含组件、双语 deep、MDX、transcript、审计脚本和本节；推 `origin/tutorials`。
+- **下一步（本线）**：不等复审；下一单元取本书下一个同类缺口（Ch.19 其他步或 Ch.20），保持 116～125 暂缓、135～143 已推待审。
