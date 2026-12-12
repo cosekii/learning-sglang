@@ -14051,6 +14051,9 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **下一步（本线）**：R6／#4／#5 的人眼实图仍 unrun；不等复审，下一单元取本书下一个同类缺口。
 
 ## lane d · 2026-12-12 02:12 · 修严 Step 6 冷读评分并补两轮示例
+> 02:32 更正：本节的评分器仍接受否定句、Q5 子串、Q3 整句、Q1 长度和 Q6 反句；以 02:32 节为准。
+
+
 
 - **评分器修正（`scripts/voxt19-step6-coldread.mjs`）**：`noUnknown` 恢复为只接受明确的「没有／none」，不再把含「历史／卡片／标题」的答案当无生词；`historyOnly` 要求「历史存/保存文字」的正向句，并拒绝「历史不保存卡片上的文字」这类反句；标题检查改为看完整 Q2 的所有标题分句，出现「标题会变成新会话」等矛盾即失败；Q1 纳入评分（非空且提到重启或历史）。自测加入四个负例：读者点名的「历史」、反向存储、标题自相矛盾、旧「卡片和标题都消失」，全部应失败；正例应通过。
 - **文本改进**：舞台把定义写清 `HISTORY = THE LIST OF PAST DICTATIONS`／「历史 = 过去听写的清单」，并加两轮示例 `two turns: delete one, one stays; title stays`；手机同义压缩。这样「历史」在同一步有白话定义，两轮删一轮的结果不再要读者自己推。
@@ -14060,4 +14063,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **截图**：`.bot/out/voxt19-step6/{en-desktop,zh-desktop,en-phone,zh-phone}.png`（phase 5、6.5 s）。本模型无图像输入端，**未目检**；R6 与人眼 #4／#5 仍待真实视觉审阅，不写通过，也不报整章完成。
 - **分数与 finding**：scoped 更正，不重打整步分数；Step 6 不报 12/12，新增／关闭 finding **0／0**。
 - **提交**：`[d] Fix Step 6's cold-read grader and add the two-turn case`，含组件、transcript、两个审计脚本、before／after 证据与本节；推 `origin/tutorials`。
+- **下一步（本线）**：R6／#4／#5 的人眼实图仍 unrun；不等复审，下一单元取本书下一个同类缺口。
+
+## lane d · 2026-12-12 02:32 · 冷读评分按否定与分句重写，手机补存储事实
+
+- **评分器重写（`scripts/voxt19-step6-coldread.mjs`）**：Q2 的卡片／标题／名字各自按分句、否定和正反词判断；Q3 的「不回来」和「标题消失」分别只看卡片句与标题句；Q4 排除「不能重建」里的假阳性；Q5 只接受完整的「没有／none」；Q1 要求同时讲历史开着和关着的效果；Q6 只拒绝「历史不保存／没有保存」，不再误伤「卡片上的文字不保存」这种正确句。`SELFTEST` 加入审阅给出的五个坏答案：否定三项、Q5 点名「历史」、Q3 反句、Q1 关键词堆、Q6 反句，外加旧规则与标题矛盾，每个都断言对应字段为 false。
+- **严格 before／after**：`REGRADE=.bot/out/voxt19-step6-coldread-before.json` 用新评分器重判旧答案，4b 两轮和 30b 第二轮共 **3 failed round(s)**，保存为 `voxt19-step6-coldread-before-regraded.json`；改进文本后 `COLDREAD=after ROUNDS=2` 两个读者各两轮全过，原答案在 `voxt19-step6-coldread-after.json`。
+- **舞台（组件／transcript）**：桌面写 `for restart, its only saved copy is in history`；手机补上 `text lives only in history (past dictations)`，并保留 `delete: card, name stay;`、两轮示例和最后一轮重建不回来三句；双语同步。
+- **标题审计（`scripts/voxt19-step6-title-audit.mjs`）**：`restart()` 分开 `canRebuild` 与 `cardOnScreen`，断言剩余轮次可重建但重启不自动弹卡，只有 `cardOnScreen:false`／`popUp:false`；手机 needles 加入存储事实。负控改为断言四条预期失败（缺新存储桌面句、缺手机存储句、缺两轮句、旧 `delete it, and the card is gone`），旧文件 28 failures 且四条都命中才通过。
+- **硬门（dev 4331）**：`npm run build` **122 页**；`BOOK=voxt ONLY=19 npm run transcript -- http://localhost:4331/learning-sglang` **6 steps** 无 flag；全章与 `STEP=6 LANG=zh` 三宽 mobile 均 `no layout breaks`；readability Step 6 **0 mechanical**；`deep-check 19` **6 steps ok**；`zh-check` **all clear**；四视图标题审计 **0 failure**；`ONLY_STEP=6` 两态矩阵 **36 states、0 failures、frozen 6**，最低桌面字号 **10.131 CSS px**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **截图**：`.bot/out/voxt19-step6/{en-desktop,zh-desktop,en-phone,zh-phone}.png`（phase 5、6.5 s）。本模型无图像输入端，**未目检**；R6 与人眼 #4／#5 仍待真实视觉审阅，不写通过，也不报整章完成。
+- **分数与 finding**：scoped 更正，不重打整步分数；Step 6 不报 12/12，新增／关闭 finding **0／0**。
+- **提交**：`[d] Make Step 6's cold-read grader negation- and clause-aware`，含组件、transcript、两个审计脚本、before／after 证据与本节；推 `origin/tutorials`。
 - **下一步（本线）**：R6／#4／#5 的人眼实图仍 unrun；不等复审，下一单元取本书下一个同类缺口。

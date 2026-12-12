@@ -1,8 +1,9 @@
 // Naive-reader check for Voxt Ch.19 Step 6 (EVAL §0/§3). Feeds only this
-// chapter's Steps 1–5 plus Step 6: no other chapter, no code. Two cases must
-// come out right: deleting an entry while its card is open (card stays, only
-// the automatic title goes, a user name stays) and restarting afterward (the
-// card cannot be rebuilt). Raw answers go to .bot/out/voxt19-step6-coldread-<mode>.json
+// chapter's Steps 1–5 plus Step 6: no other chapter, no code. The cases:
+// deleting one entry while the card is open (card and user name stay; the
+// automatic title clears only when that conversation has no history entries
+// left), a remaining turn rebuilding after a restart, and the last turn not
+// coming back. Raw answers go to .bot/out/voxt19-step6-coldread-<mode>.json
 // (COLDREAD=before|after, default after), so evidence runs do not overwrite each other.
 // Run after a transcript: node scripts/voxt19-step6-coldread.mjs
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -40,20 +41,40 @@ const grade = (raw) => {
   const q5 = section(raw, 5);
   const q6 = section(raw, 6);
   const clauses = (t) => t.split(/[。；;，,\n]/).map((c) => c.trim()).filter(Boolean);
-  const cardClause = clauses(q2).find((c) => /卡片|card/i.test(c)) ?? q2;
-  const nameClause = clauses(q2).find((c) => /名字|name/i.test(c)) ?? q2;
-  const titleClauses = clauses(q2).filter((c) => /标题|title/i.test(c));
-  const cardStays = /(不会消失|还在|留下|留着|stays|remains)/i.test(cardClause) && !/(消失|没了|被删|disappears|is removed|goes away)/i.test(cardClause.replace(/不会消失|does not disappear/gi, ''));
-  const titleStays = titleClauses.some((c) => /(还在|不变|没变|保留|留下|stays|remains|kept)/i.test(c))
-    && !titleClauses.some((c) => /(消失|去掉|清掉|变空|没了|变成|goes|cleared|removed|becomes)/i.test(c));
-  const nameStays = /(留|在|不变|不会变|stays|remains|unchanged|kept)/i.test(nameClause);
-  const q1Ok = q1.length > 8 && /(重启|restart|历史|history)/i.test(q1);
-  const lastNoReturn = /(不会|不能|回不来|不回来|cannot|can't|won't|not)/i.test(q3);
-  const lastTitleGone = /(标题|title)/i.test(q3) && /(没|消失|去掉|清掉|变空|新会话|不再出现|不会再出现|不会出现|gone|cleared|removed|empty|New session)/i.test(q3);
-  const rebuildYes = /(能|会|可以|rebuild|restore|回来|comes back|restored)/i.test(q4) && !/(不能|不会|回不来|cannot|can't|won't)/i.test(q4);
-  const noUnknown = /没有|none|no unknown/i.test(q5);
-  const storesText = /(历史|history).{0,24}(存|保存|唯一|only copy)|(存|保存在).{0,8}(历史|history)|(卡片|card).{0,16}(不另存|not saved again)/i.test(q6);
-  const reversedStorage = /(历史|history).{0,12}(不保存|不存|does not store|doesn't store)/i.test(q6);
+  const normalizeStay = (c) => c.replace(/不会消失|没有消失|没消失|does not disappear/gi, 'STAYS');
+  const hasNeg = (c) => /(不|没|无|未|别|not|no|never|cannot|can't|won't|doesn't)/i.test(c);
+  const stayWord = (c) => /STAYS|还在|留下|留着|不变|不会变|stays|remains|kept/i.test(c);
+  const cardIntents = clauses(q2).filter((c) => /卡片|card/i.test(c) && /(还在|留下|留着|消失|没了|被删|stays|remains|disappears|removed|goes away)/i.test(normalizeStay(c)));
+  const cardStays = cardIntents.length > 0 && cardIntents.every((c) => {
+    const n = normalizeStay(c);
+    return stayWord(n) && !hasNeg(n) && !/(消失|没了|被删|disappears|is removed|goes away)/i.test(n);
+  });
+  const titleIntents = clauses(q2).filter((c) => /标题|title/i.test(c) && /(还在|留下|留着|保留|消失|去掉|清掉|变空|变成|新会话|没了|stays|remains|cleared|removed|becomes)/i.test(normalizeStay(c)));
+  const titleStays = titleIntents.length > 0 && titleIntents.every((c) => {
+    const n = normalizeStay(c);
+    return stayWord(n) && !hasNeg(n) && !/(消失|去掉|清掉|变空|变成|新会话|没了|goes|cleared|removed|becomes)/i.test(n);
+  });
+  const nameIntents = clauses(q2).filter((c) => /名字|name/i.test(c) && /(还在|留下|留着|不变|不会变|不在|没了|消失|stays|remains|kept|gone)/i.test(c));
+  const nameStays = nameIntents.length > 0 && nameIntents.every((c) => /(还在|留下|留着|不变|不会变|stays|remains|kept)/i.test(c) && !hasNeg(c) && !/(不在|没了|消失|gone)/i.test(c));
+  const q1Ok = q1.length > 8
+    && /(历史|history)[^。\n]{0,20}(开着|打开|on)/i.test(q1)
+    && /(历史|history)[^。\n]{0,20}(关着|关闭|关掉|关了|off)/i.test(q1)
+    && /(还在|留着|留下|记得|survive|remain|结束|没|忘|gone|end)/i.test(q1);
+  const q3Card = clauses(q3).find((c) => /卡片|这张卡|卡|card/i.test(c)) ?? q3;
+  const noReturn = /(回不来|不回来|不会.{0,6}(回来|重建)|不能.{0,6}(回来|重建)|cannot|can't|won't)/i.test(q3Card);
+  const positiveReturn = /(会回来|能重建|会重建|comes back|can be rebuilt)/i.test(q3Card.replace(/不会回来|不回来|不能重建/g, ''));
+  const lastNoReturn = noReturn && !positiveReturn;
+  const title3 = clauses(q3).filter((c) => /标题|title/i.test(c));
+  const lastTitleGone = title3.length > 0 && title3.every((c) => {
+    const n = normalizeStay(c);
+    return /(没|消失|去掉|清掉|变空|新会话|不再出现|不会再出现|不会出现|gone|cleared|removed|empty|New session)/i.test(n)
+      && !/(还在|保留|不变|stays|remains|kept)/i.test(n);
+  });
+  const rebuildYes = /(能重建|会重建|可以重建|能回来|会回来|rebuild|restored|comes back)/i.test(q4)
+    && !/(不能|不会|回不来|cannot|can't|won't)/i.test(q4);
+  const noUnknown = /^(没有|none|no unknown)[。.!！]?$/i.test(q5.trim());
+  const storesText = /(历史|history).{0,30}(保存|存着|存有|存|only copy)|(存|保存在|存在).{0,10}(历史|history)|(卡片|card).{0,16}(不另存|not saved again)/i.test(q6);
+  const reversedStorage = /(历史|history)\s*(没有|没|不)(保存|存)|history (does not|doesn't) store/i.test(q6);
   const historyOnly = storesText && !reversedStorage;
   return {
     q1, q2, q3, q4, q5, q6,
@@ -63,18 +84,46 @@ const grade = (raw) => {
 };
 
 if (process.env.SELFTEST === '1') {
-  const good = `1. 第 6 步说历史开着时重启会话还在，删掉条目时卡片留下。\n2. 卡片还在，自动标题还在，我改的名字留下。\n3. 卡片回不来；自动标题会没。\n4. 能重建，因为还剩一轮历史。\n5. 没有\n6. 历史是文字唯一的一份，卡片从历史重建。`;
-  const namedUnknown = good.replace('5. 没有', '5. 有。词是“历史”。');
-  const reversed = good.replace('6. 历史是文字唯一的一份，卡片从历史重建。', '6. 历史不保存卡片上的文字。');
-  const contradictoryTitle = good.replace('2. 卡片还在，自动标题还在，我改的名字留下。', '2. 卡片还在，自动标题还在，但标题会变成“新会话”；名字还在。');
-  const oldRule = good.replace('2. 卡片还在，自动标题还在，我改的名字留下。', '2. 卡片和标题都消失，名字也走。');
+  const good = `1. 历史开着时重启会话还在；历史关着时会话结束。\n2. 卡片还在，自动标题还在，我改的名字还在。\n3. 卡片回不来；自动标题会没。\n4. 能重建，因为还剩一轮历史。\n5. 没有\n6. 历史存着卡片上的文字，卡片不另存。`;
+  const cases = [
+    ['negated card, title and name', good.replace('2. 卡片还在，自动标题还在，我改的名字还在。', '2. 卡片不会留下，自动标题不会保留，名字不在了。'), ['cardStays', 'titleStays', 'nameStays']],
+    ['named unknown instead of 没有', good.replace('5. 没有', '5. 有，‘历史’没有大白话解释。'), ['noUnknown']],
+    ['reversed Q3 card and title', good.replace('3. 卡片回不来；自动标题会没。', '3. 卡片会回来，不会消失；自动标题还在，没有消失。'), ['lastNoReturn', 'lastTitleGone']],
+    ['Q1 keyword soup', good.replace('1. 历史开着时重启会话还在；历史关着时会话结束。', '1. 历史历史历史历史历史历史历史。'), ['q1Ok']],
+    ['reversed history storage', good.replace('6. 历史存着卡片上的文字，卡片不另存。', '6. 历史没有保存卡片上的文字，卡片自己存。'), ['historyOnly']],
+    ['contradictory title', good.replace('2. 卡片还在，自动标题还在，我改的名字还在。', '2. 卡片还在，自动标题还在，但标题会变成“新会话”；名字还在。'), ['titleStays']],
+    ['old card-and-title-go rule', good.replace('2. 卡片还在，自动标题还在，我改的名字还在。', '2. 卡片和标题都消失，名字也走。'), ['cardStays', 'titleStays', 'nameStays']],
+  ];
   const g = grade(good);
   if (!g.ok) { console.error('selftest failed: good fixture should pass', g); process.exit(1); }
-  for (const [name, fixture] of [['named unknown', namedUnknown], ['reversed storage', reversed], ['contradictory title', contradictoryTitle], ['old card-and-title-go rule', oldRule]]) {
-    if (grade(fixture).ok) { console.error(`selftest failed: ${name} fixture should fail`); process.exit(1); }
+  for (const [name, fixture, fields] of cases) {
+    const got = grade(fixture);
+    if (got.ok) { console.error(`selftest failed: ${name} fixture should fail`); process.exit(1); }
+    for (const field of fields) {
+      if (got[field] !== false) { console.error(`selftest failed: ${name} should set ${field}=false, got`, got); process.exit(1); }
+    }
   }
-  console.log('selftest ok: good fixture passes; named-unknown, reversed-storage, contradictory-title and old-rule fixtures fail');
+  console.log('selftest ok: good fixture passes; negated outcomes, named unknown, reversed Q3, Q1 soup, reversed storage, contradictory title and old rule all fail on their fields');
   process.exit(0);
+}
+
+if (process.env.REGRADE) {
+  const srcPath = process.env.REGRADE;
+  const src = JSON.parse(readFileSync(srcPath, 'utf8'));
+  let bad = 0;
+  const readers = src.readers.map((r) => ({
+    model: r.model,
+    rounds: r.rounds.map((x, i) => {
+      const g = grade(x.raw);
+      if (!g.ok) bad++;
+      console.log(`${r.model} stored round ${i + 1}: ${g.ok ? 'ok' : 'FAIL'} (q1=${g.q1Ok} cardStays=${g.cardStays} titleStays=${g.titleStays} nameStays=${g.nameStays} lastNoReturn=${g.lastNoReturn} lastTitleGone=${g.lastTitleGone} rebuildYes=${g.rebuildYes} noUnknown=${g.noUnknown} historyOnly=${g.historyOnly})`);
+      return { raw: x.raw, ...g };
+    }),
+  }));
+  const out = srcPath.replace(/\.json$/, '-regraded.json');
+  writeFileSync(out, JSON.stringify({ source: srcPath, scope: src.scope, prompt: src.prompt, readers, bad }, null, 2));
+  console.log(`regraded ${srcPath}: ${bad ? `${bad} failed round(s)` : 'all rounds pass'}`);
+  process.exit(bad ? 1 : 0);
 }
 
 const results = { scope: 'Voxt Ch.19 Steps 1–6 transcript only', prompt, rounds: ROUNDS, readers: [] };

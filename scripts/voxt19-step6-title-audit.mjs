@@ -25,20 +25,20 @@ const read = (path) => NEGATIVE
 const text = Object.fromEntries(Object.entries(files).map(([k, p]) => [k, read(p)]));
 const failures = [];
 const required = [
-  ['component', text.component, 'a card\'s text lives only in history'],
+  ['component', text.component, 'for restart, its only saved copy is in history'],
   ['component', text.component, 'HISTORY = THE LIST OF PAST DICTATIONS'],
   ['component', text.component, 'delete one entry: open card stays; name stays'],
   ['component', text.component, 'two turns: delete one, one stays; title stays'],
   ['component', text.component, 'no turns left: title goes; restart cannot rebuild'],
-  ['component', text.component, '卡片的文字只在历史里'],
+  ['component', text.component, '重启时，它唯一存下的副本在历史里'],
   ['component', text.component, '历史 = 过去听写的清单'],
   ['component', text.component, '删一条：开着的卡和名字留下'],
   ['component', text.component, '两轮删一轮：还剩一轮，标题还在'],
   ['component', text.component, '一轮不剩：标题才走；重启也建不回来'],
-  ['component', text.component, 'delete: card, name stay; history = past dictations'],
+  ['component', text.component, 'text lives only in history (past dictations)'],
   ['component', text.component, 'two turns: one left, title stays'],
   ['component', text.component, 'no turns: title goes, can\'t rebuild'],
-  ['component', text.component, '删一条：卡和名字留下；历史 = 过去听写'],
+  ['component', text.component, '文字只在历史（过去听写）里'],
   ['component', text.component, '两轮删一轮：还剩一轮，标题还在'],
   ['component', text.component, '一轮不剩：标题走，重启建不回来'],
   ['deep en', text.deepEn, 'only when that conversation has no history entries left'],
@@ -54,7 +54,7 @@ for (const [name, body, needle] of required) {
   if (!body.includes(needle)) failures.push(`${name}: missing "${needle}"`);
 }
 for (const [name, body] of Object.entries(text)) {
-  for (const stale of ['card and title go', '卡和标题都走', 'at the next start it cannot be rebuilt', '下次启动就重建不出来', '193-197']) {
+  for (const stale of ['card and title go', '卡和标题都走', 'delete it, and the card is gone', '删掉它，卡片就回不来了', 'at the next start it cannot be rebuilt', '下次启动就重建不出来', '193-197']) {
     if (body.includes(stale)) failures.push(`${name}: stale "${stale}"`);
   }
 }
@@ -69,32 +69,46 @@ const deleteEntry = (s, i = 0) => {
   return { ...s, history, autoTitle: history.length === 0 ? '' : s.autoTitle };
 };
 const restart = (s) => {
-  const rebuilt = s.history.length > 0;
-  return { ...s, cardOnScreen: rebuilt, autoTitle: rebuilt ? s.autoTitle : '' };
+  const canRebuild = s.history.length > 0;
+  return { ...s, canRebuild, cardOnScreen: false, popUp: false, autoTitle: canRebuild ? s.autoTitle : '' };
 };
 const behaviour = [];
-const start = { cardOnScreen: true, history: ['one', 'two'], autoTitle: 'Ann reply', userName: 'Mine' };
+const start = { cardOnScreen: true, popUp: false, history: ['one', 'two'], autoTitle: 'Ann reply', userName: 'Mine' };
 const afterFirst = deleteEntry(start);
 behaviour.push(['two turns minus one keeps the card', afterFirst.cardOnScreen === true]);
 behaviour.push(['two turns minus one keeps the automatic title', afterFirst.autoTitle === 'Ann reply']);
 behaviour.push(['two turns minus one keeps the user name', afterFirst.userName === 'Mine']);
 const restartWithTurn = restart(afterFirst);
-behaviour.push(['a turn left in history rebuilds the card', restartWithTurn.cardOnScreen === true]);
-behaviour.push(['a rebuilt card keeps the automatic title', restartWithTurn.autoTitle === 'Ann reply']);
+behaviour.push(['a turn left in history can be rebuilt', restartWithTurn.canRebuild === true]);
+behaviour.push(['no card pops up after restart', restartWithTurn.cardOnScreen === false && restartWithTurn.popUp === false]);
+behaviour.push(['a rebuildable card keeps the automatic title', restartWithTurn.autoTitle === 'Ann reply']);
 const afterLast = deleteEntry(afterFirst);
 behaviour.push(['the last turn clears the automatic title', afterLast.autoTitle === '']);
 const restartWithout = restart(afterLast);
-behaviour.push(['no turn left cannot rebuild the card', restartWithout.cardOnScreen === false]);
+behaviour.push(['no turn left cannot be rebuilt', restartWithout.canRebuild === false]);
+behaviour.push(['no card pops up with no history', restartWithout.cardOnScreen === false]);
 const oldClearOnAnyDelete = (s) => ({ ...deleteEntry(s), autoTitle: '' });
 behaviour.push(['clearing the title after any delete fails the two-turn case', oldClearOnAnyDelete(start).autoTitle !== 'Ann reply']);
+const oldPopUpRule = (s) => ({ ...restart(s), cardOnScreen: s.history.length > 0 });
+behaviour.push(['a restart that pops the card open fails the no-pop-up rule', oldPopUpRule(afterFirst).cardOnScreen === true]);
 for (const [name, ok] of behaviour) {
   if (!ok) failures.push(`behaviour: ${name}`);
 }
 
 if (NEGATIVE) {
-  console.log(`negative control: ${NEG_PIN}'s files ${failures.length ? 'fail' : 'unexpectedly pass'} (${failures.length} failure(s))`);
-  if (!failures.length) { console.error('FAIL negative control'); process.exit(1); }
-  console.log('negative control ok');
+  const expected = [
+    'component: missing "for restart, its only saved copy is in history"',
+    'component: missing "text lives only in history (past dictations)"',
+    'component: missing "two turns: delete one, one stays; title stays"',
+    'component: stale "delete it, and the card is gone"',
+  ];
+  const missed = expected.filter((e) => !failures.some((f) => f.includes(e)));
+  console.log(`negative control: ${NEG_PIN}'s files reported ${failures.length} failure(s)`);
+  if (failures.length < expected.length || missed.length) {
+    for (const m of missed) console.error(`FAIL negative control: no "${m}"`);
+    process.exit(1);
+  }
+  console.log(`negative control ok: caught ${expected.length} intended regressions`);
   process.exit(0);
 }
 
@@ -115,8 +129,8 @@ const waitPhase = async (page, want) => {
 const views = [
   { name: 'en desktop', lang: 'en', width: 1440, needles: ['delete one entry: open card stays; name stays', 'two turns: delete one, one stays; title stays', 'no turns left: title goes; restart cannot rebuild'] },
   { name: 'zh desktop', lang: 'zh', width: 1440, needles: ['删一条：开着的卡和名字留下', '两轮删一轮：还剩一轮，标题还在', '一轮不剩：标题才走；重启也建不回来'] },
-  { name: 'en 390', lang: 'en', width: 390, needles: ['delete: card, name stay; history = past dictations', 'two turns: one left, title stays', "no turns: title goes, can't rebuild"] },
-  { name: 'zh 390', lang: 'zh', width: 390, needles: ['删一条：卡和名字留下；历史 = 过去听写', '两轮删一轮：还剩一轮，标题还在', '一轮不剩：标题走，重启建不回来'] },
+  { name: 'en 390', lang: 'en', width: 390, needles: ['text lives only in history (past dictations)', 'delete: card, name stay;', 'two turns: one left, title stays', "no turns: title goes, can't rebuild"] },
+  { name: 'zh 390', lang: 'zh', width: 390, needles: ['文字只在历史（过去听写）里', '删一条：卡和名字留下；', '两轮删一轮：还剩一轮，标题还在', '一轮不剩：标题走，重启建不回来'] },
 ];
 const browser = await launch({ port: 9339 });
 try {

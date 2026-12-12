@@ -697,7 +697,7 @@
           {#if phase >= 1}
             <rect x="370" y="66" width="330" height="180" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="390" y="92" class="label">{t('REBUILT · FROM HISTORY (CH. 9)', '重建 · 从历史（第 9 章）')}</text>
-            <text x="390" y="122" class="detail">{t("a card's text lives only in history", '卡片的文字只在历史里')}</text>
+            <text x="390" y="122" class="detail">{t("for restart, its only saved copy is in history", '重启时，它唯一存下的副本在历史里')}</text>
             <text x="390" y="146" class="detail">{t('HISTORY = THE LIST OF PAST DICTATIONS', '历史 = 过去听写的清单')}</text>
             <text x="390" y="178" class="detail">{t('delete one entry: open card stays; name stays', '删一条：开着的卡和名字留下')}</text>
             <text x="390" y="202" class="detail">{t('two turns: delete one, one stays; title stays', '两轮删一轮：还剩一轮，标题还在')}</text>
@@ -732,9 +732,10 @@
           {#if phase >= 1}
             <rect x="15" y="234" width="270" height="134" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="30" y="258" class="label">{t('REBUILT · FROM HISTORY', '重建 · 从历史')}</text>
-            <text x="30" y="284" class="detail">{t("delete: card, name stay; history = past dictations", '删一条：卡和名字留下；历史 = 过去听写')}</text>
-            <text x="30" y="306" class="detail">{t('two turns: one left, title stays', '两轮删一轮：还剩一轮，标题还在')}</text>
-            <text x="30" y="330" class="detail">{t("no turns: title goes, can't rebuild", '一轮不剩：标题走，重启建不回来')}</text>
+            <text x="30" y="284" class="detail">{t("text lives only in history (past dictations)", '文字只在历史（过去听写）里')}</text>
+            <text x="30" y="306" class="detail">{t('delete: card, name stay;', '删一条：卡和名字留下；')}</text>
+            <text x="30" y="330" class="detail">{t('two turns: one left, title stays', '两轮删一轮：还剩一轮，标题还在')}</text>
+            <text x="30" y="352" class="detail">{t("no turns: title goes, can't rebuild", '一轮不剩：标题走，重启建不回来')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="15" y="384" width="270" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
