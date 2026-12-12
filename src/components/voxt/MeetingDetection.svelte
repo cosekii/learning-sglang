@@ -45,8 +45,8 @@
     captionZh: '连续五分钟没检测到说话，就问是不是结束了。说话是比 30 秒房间底噪高 8 dB、持续 0.25 秒。',
   }];
   const ariaLabels = [{
-    en: 'The picture builds one row at a time. A row names a process using the microphone and a verdict chip resolves. Zoom with its meeting process aomhost running asks. Zoom with only its microphone test has no meeting process, so it does not ask. Chrome asks only when its front tab is a meeting page such as meet.google.com; a document tab does not. WeChat is not a meeting app, so it does not ask. The stage reads which process uses the microphone and, for a browser, its front tab; it does not read the sound, the microphone check needs no permission, and the browser tab is read with Accessibility.',
-    zh: '画面一行一行形成。每行写一个在用麦克风的进程，判定小框逐个出现。Zoom 有会议进程 aomhost 在跑，会问。Zoom 只在试麦克风、没有会议进程，不问。Chrome 只有前台标签是会议网页（例如 meet.google.com）时问；文档标签不问。微信不是会议 app，不问。图上只读哪个进程在用麦克风，浏览器再读前台标签；不听声音，麦克风这一步不要权限，浏览器标签要辅助功能。',
+    en: 'The picture builds one row at a time. A row names a process using the microphone and a verdict chip resolves. Zoom with its meeting process aomhost running asks; aomhost is a small Zoom process that runs only in a meeting. Zoom with only its microphone test has no meeting process, so it does not ask. Chrome asks only when its front tab is a meeting page such as meet.google.com; a document tab does not. WeChat is not a meeting app, so it does not ask. The stage reads which process uses the microphone and, for a browser, its front tab; it does not read the sound, the microphone check needs no permission, and the browser tab is read with Accessibility.',
+    zh: '画面一行一行形成。每行写一个在用麦克风的进程，判定小框逐个出现。Zoom 有会议进程 aomhost 在跑，会问；aomhost 是 Zoom 只在开会时才跑的小进程。Zoom 只在试麦克风、没有会议进程，不问。Chrome 只有前台标签是会议网页（例如 meet.google.com）时问；文档标签不问。微信不是会议 app，不问。图上只读哪个进程在用麦克风，浏览器再读前台标签；不听声音，麦克风这一步不要权限，浏览器标签要辅助功能。',
   }, {
     en: 'The picture builds in order: a card appears on the left of the screen, without taking focus. A list shows its menu: start recording, ask again in two minutes, start automatically, never ask, detection settings. After eight seconds the card shrinks to a single line naming the app. Hovering expands it again. The small cross closes only this meeting, and the app is not asked again until it has been off the microphone for two minutes.',
     zh: '画面按顺序形成：屏幕左边出现一张卡片，不抢焦点。旁边列出它的菜单：开始记录、2 分钟后再问、自动开始、不再提醒、检测设置。八秒后卡片缩成只有一行，写着 app 名。鼠标移上去又展开。小叉只关掉这一场；等这个 app 离开麦克风满 2 分钟，下次才会再问。',
@@ -200,6 +200,8 @@
           <text x="38" y="456" class="detail">{t('browser front tab: read with Accessibility', '浏览器前台标签：用辅助功能读')}</text>
           <text x="28" y="480" class="pt">·</text>
           <text x="38" y="480" class="detail">{t('WeChat sends voice messages; it is not a meeting app', '微信会发语音消息，不算会议 app')}</text>
+          <text x="28" y="504" class="pt">·</text>
+          <text x="38" y="504" class="detail">{t('aomhost is a small Zoom process that runs only in a meeting', 'aomhost 是 Zoom 只在开会时才跑的小进程')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: internal/meetdetect/meetdetect.go:32-118,215-306.', '出处：internal/meetdetect/meetdetect.go:32-118,215-306。')}</text>
         {:else}
           {#each rows1 as r, i}
@@ -215,6 +217,8 @@
           <text x="30" y="560" class="detail">{t('browser front tab: Accessibility', '浏览器前台标签：辅助功能')}</text>
           <text x="20" y="588" class="pt">·</text>
           <text x="30" y="588" class="detail">{t('WeChat sends voice messages, not meetings', '微信发语音，不算会议')}</text>
+          <text x="20" y="616" class="pt">·</text>
+          <text x="30" y="616" class="detail">{t('aomhost: a Zoom process, only in a meeting', 'aomhost：Zoom 只在开会时跑')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: meetdetect.go:32-118.', '出处：meetdetect.go:32-118。')}</text>
         {/if}
       {:else if step === 1}

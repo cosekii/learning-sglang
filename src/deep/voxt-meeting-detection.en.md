@@ -5,7 +5,7 @@
 ### On the stage
 
 - Five processes, each resolved one at a time with an `asks` or `no` chip.
-- `Zoom` with its meeting process `aomhost` running: **asks**.
+- `Zoom` with its meeting process `aomhost` running: **asks**; `aomhost` is a small Zoom process that runs only in a meeting.
 - `Zoom · mic test` with no meeting process: **no**.
 - `Chrome` whose front tab is `meet.google.com`: **asks**.
 - `Chrome` whose front tab is a document: **no**.

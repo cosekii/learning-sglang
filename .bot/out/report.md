@@ -14250,3 +14250,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **硬门（dev 4329，收尾已停）**：`npm run build` **123 页**；`ONLY=24 transcript` **4 steps** 无 flag；EN 与 `STEP=3 LANG=zh` 三宽 mobile `no layout breaks`；`STEP=3 readability` **0 mechanical**；`deep-check 24` ok；`zh-check` all clear；`git diff --check` 通过；第 1 本零 diff。
 - **提交**：`[d] Tighten Voxt meeting detection's chain audit and mark 120 s real`（英中 deep、本节）；推 `origin/tutorials`。舞台／numbers／transcript 无改动（审计是 `.bot` 本地证据）。
 - **边界**：PNG 人眼视觉仍 unrun（本模型无图像输入），不报视觉通过。下一单元继续 ready 章冷读缺口，`aomhost` 仍是候选。
+
+## lane d · 2026-12-12 06:03 · Voxt Ch.24 `meeting-detection` Step 1：把 `aomhost` 在舞台上讲清
+
+- **选单元**：起始 HEAD＝`2f00e42e`（干净、已推）。direction.md 的 d 队列 Voxt-135→143 都已有推送修复在等复审，按 owner 规则不重复返工；review.md 里 ready 章的 open 项也各有已推修复。继续本线既定「取 ready 章冷读缺口」，落上一轮记的候选：Ch.24 Step 1 的 `aomhost` 未解释（冷读答 NONE）。
+- **缺口**：Step 1 第一行只写 `Zoom / meeting process aomhost runs / asks`，舞台、caption 与 ARIA 都没说 `aomhost` 是什么；「会议进程」与 `aomhost` 互为循环，读者无法从这一行知道它为什么让 Zoom 会问、而 `Zoom · mic test` 不问。pinned `Voxt/internal/meetdetect/meetdetect.go:62-89` 的注释写明：Zoom 只在开会时启动 `aomhost`、`CptHost`，没有它们就是在做别的事（例如设置里的试麦克风）。
+- **改法（最小、双语一致、走 numbers 之外的纯文本）**：Step 1 桌面在脚注上方加第 4 条中心点列（`·`+detail，regular fg）：EN `aomhost is a small Zoom process that runs only in a meeting`／ZH「aomhost 是 Zoom 只在开会时才跑的小进程」；手机同一条（`aomhost: a Zoom process, only in a meeting`／「aomhost：Zoom 只在开会时跑」）。同步 Step 1 的英文 ARIA（补同义一句）与英中 deep 的 `On the stage`／图上是什么那一条，并在 MDX 的两段出处里给 `aomhost`、`CptHost` 加同一句括注。未改 caption（15 词内不动）、未改其它步。
+- **冷读 A/B（同 4b、temperature 0、只喂 Step 1 舞台文本；脚本与原始输出 `.bot/out/voxt24-s1-aomhost/{coldread.mjs,coldread.json}`）**：before（删掉新列）模型对 `aomhost` 给不出确定答案，末尾以 `NONE` 收；after（含新列）答「aomhost is a small Zoom process that runs only during a meeting」，并据此解释 Zoom 会问、mic test 不问。模型代理，不冒充人眼。
+- **硬门（dev 4351，收尾已停）**：`npm run build` **123 页**；`BOOK=voxt ONLY=24 npm run transcript -- http://localhost:4351/learning-sglang` **4 steps** 无 flag（含新增中心点列）；EN 与 `ONLY=24 STEP=1 LANG=zh npm run mobile -- …` 三宽均 `no layout breaks`；`ONLY=24 STEP=1 npm run readability` **0 mechanical**；`deep-check 24` **4 steps ok**；`zh-check` **all clear**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **边界与计数**：scoped 易读修正，不是台账某项的修复，新增／关闭 **0／0**；不报整步 12/12。本模型无图像输入，代表图 `en/zh-desktop.png`、`en/zh-phone.png` 已生成在 `.bot/out/voxt24-s1-aomhost/` 供复审与主人实读；人眼 R6／#4／#5 仍归复审和主人。
+- **环境说明**：本树 `node_modules` 原为指向协调人 checkout 的软链，已换成工作树内本地拷贝（204M，git 忽略）后 build／transcript／mobile 正常；未改 build 配置。
+- **提交**：`[d] Say what aomhost is in Voxt meeting detection`（组件、英中 deep、MDX、生成 transcript、本节）；推 `origin/tutorials`。
+- **下一步（本线）**：不等复审；下一单元继续取 ready 章冷读缺口（Ch.23／26 或其它附录），或在 review.md 出现新 finding 时优先修。
