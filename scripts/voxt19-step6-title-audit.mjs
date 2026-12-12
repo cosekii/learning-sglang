@@ -25,49 +25,64 @@ const read = (path) => NEGATIVE
 const text = Object.fromEntries(Object.entries(files).map(([k, p]) => [k, read(p)]));
 const failures = [];
 const required = [
-  ['component', text.component, 'delete one history entry, not the card: it stays'],
-  ['component', text.component, 'only its automatic title goes; your name stays'],
-  ['component', text.component, 'at the next start it cannot be rebuilt'],
-  ['component', text.component, '删一条历史，不是删卡：卡片留下'],
-  ['component', text.component, '只去掉自动标题；你改的名字留下'],
-  ['component', text.component, '下次启动就重建不出来'],
-  ['component', text.component, 'delete one entry, not the card: it stays'],
-  ['component', text.component, "title goes, name stays; restart can't rebuild"],
-  ['component', text.component, '删一条历史，不是删卡：卡片留下'],
-  ['component', text.component, '标题走、名字留；重启建不回来'],
-  ['deep en', text.deepEn, 'Delete an entry while its card is open'],
-  ['deep en', text.deepEn, 'After a restart, a card with no history entry cannot be rebuilt'],
-  ['deep zh', text.deepZh, '卡片开着时删掉它那条记录'],
-  ['deep zh', text.deepZh, '没有历史记录的卡片重建不出来'],
-  ['mdx', text.mdx, 'Deleting an entry whose card is open'],
-  ['mdx', text.mdx, 'at the next start a card with no history entry cannot be rebuilt'],
-  ['mdx', text.mdx, '卡片开着时删掉它那条记录'],
-  ['mdx', text.mdx, '没有历史记录的卡片重建不出来'],
+  ['component', text.component, 'delete one entry: open card stays; name stays'],
+  ['component', text.component, 'its title goes only when no turns are left'],
+  ['component', text.component, 'restart rebuilds from turns left, else no card'],
+  ['component', text.component, '删一条：开着的卡和名字留下'],
+  ['component', text.component, '一条不剩，才去掉自动标题'],
+  ['component', text.component, '重启按剩下的轮次重建，没有就不回来'],
+  ['component', text.component, 'delete one: card, name stay;'],
+  ['component', text.component, 'title goes only with no turns left;'],
+  ['component', text.component, 'restart rebuilds from turns left, else not'],
+  ['component', text.component, '删一条：卡片、名字留下；'],
+  ['component', text.component, '标题只在一条不剩时走；'],
+  ['component', text.component, '重启按剩下轮次建，没有就不回来'],
+  ['deep en', text.deepEn, 'only when that conversation has no history entries left'],
+  ['deep en', text.deepEn, 'A turn left in the history still rebuilds the card'],
+  ['deep zh', text.deepZh, '只有这段对话一条历史都不剩'],
+  ['deep zh', text.deepZh, '历史里还剩轮次时重启仍能重建卡片'],
+  ['mdx', text.mdx, 'only when that conversation has no history entries left'],
+  ['mdx', text.mdx, 'a turn left in the history still rebuilds the card'],
+  ['mdx', text.mdx, '只有这段对话一条历史都不剩'],
+  ['mdx', text.mdx, '历史里还剩轮次时重启仍能重建卡片'],
 ];
 for (const [name, body, needle] of required) {
   if (!body.includes(needle)) failures.push(`${name}: missing "${needle}"`);
 }
 for (const [name, body] of Object.entries(text)) {
-  for (const stale of ['card and title go', '卡和标题都走', '193-197']) {
+  for (const stale of ['card and title go', '卡和标题都走', 'at the next start it cannot be rebuilt', '下次启动就重建不出来', '193-197']) {
     if (body.includes(stale)) failures.push(`${name}: stale "${stale}"`);
   }
 }
 
-// Pinned behaviour: untitleSessions clears title/titled only; the open card
-// and the user name stay. restoreSessions rebuilds a card only from history.
-const deleteEntry = (s) => ({ ...s, autoTitle: '', cardOnScreen: s.cardOnScreen, userName: s.userName, historyEntry: false });
-const restart = (s) => ({ ...s, cardOnScreen: s.historyEntry, autoTitle: s.historyEntry ? s.autoTitle : '', userName: s.userName });
+// Pinned behaviour: `untitleSessions` clears title/titled only when the
+// conversation has zero history entries left (`session_keep.go:223`); the open
+// card and the user name stay. `restoreSessions` rebuilds from any remaining
+// turn; with none, the card cannot come back. Two turns deleting one is
+// `TestReopenCardWithoutDeletedTurn` (`session_reopen_test.go:376-389`).
+const deleteEntry = (s, i = 0) => {
+  const history = s.history.filter((_, n) => n !== i);
+  return { ...s, history, autoTitle: history.length === 0 ? '' : s.autoTitle };
+};
+const restart = (s) => {
+  const rebuilt = s.history.length > 0;
+  return { ...s, cardOnScreen: rebuilt, autoTitle: rebuilt ? s.autoTitle : '' };
+};
 const behaviour = [];
-const start = { cardOnScreen: true, historyEntry: true, autoTitle: 'Ann reply', userName: '' };
-const afterDelete = deleteEntry(start);
-behaviour.push(['delete keeps the open card', afterDelete.cardOnScreen === true]);
-behaviour.push(['delete clears only the automatic title', afterDelete.autoTitle === '']);
-behaviour.push(['delete keeps a user name', deleteEntry({ ...start, userName: 'Mine' }).userName === 'Mine']);
-const afterRestart = restart(afterDelete);
-behaviour.push(['restart cannot rebuild a card with no history entry', afterRestart.cardOnScreen === false]);
-behaviour.push(['restart keeps a user name', restart(deleteEntry({ ...start, userName: 'Mine' })).userName === 'Mine']);
-const wrongDelete = (s) => ({ ...s, cardOnScreen: false, autoTitle: '', historyEntry: false });
-behaviour.push(['the old card-and-title rule fails the open-card check', wrongDelete(start).cardOnScreen !== true]);
+const start = { cardOnScreen: true, history: ['one', 'two'], autoTitle: 'Ann reply', userName: 'Mine' };
+const afterFirst = deleteEntry(start);
+behaviour.push(['two turns minus one keeps the card', afterFirst.cardOnScreen === true]);
+behaviour.push(['two turns minus one keeps the automatic title', afterFirst.autoTitle === 'Ann reply']);
+behaviour.push(['two turns minus one keeps the user name', afterFirst.userName === 'Mine']);
+const restartWithTurn = restart(afterFirst);
+behaviour.push(['a turn left in history rebuilds the card', restartWithTurn.cardOnScreen === true]);
+behaviour.push(['a rebuilt card keeps the automatic title', restartWithTurn.autoTitle === 'Ann reply']);
+const afterLast = deleteEntry(afterFirst);
+behaviour.push(['the last turn clears the automatic title', afterLast.autoTitle === '']);
+const restartWithout = restart(afterLast);
+behaviour.push(['no turn left cannot rebuild the card', restartWithout.cardOnScreen === false]);
+const oldClearOnAnyDelete = (s) => ({ ...deleteEntry(s), autoTitle: '' });
+behaviour.push(['clearing the title after any delete fails the two-turn case', oldClearOnAnyDelete(start).autoTitle !== 'Ann reply']);
 for (const [name, ok] of behaviour) {
   if (!ok) failures.push(`behaviour: ${name}`);
 }
@@ -94,10 +109,10 @@ const waitPhase = async (page, want) => {
 };
 
 const views = [
-  { name: 'en desktop', lang: 'en', width: 1440, needles: ['delete one history entry, not the card: it stays', 'only its automatic title goes; your name stays', 'at the next start it cannot be rebuilt'] },
-  { name: 'zh desktop', lang: 'zh', width: 1440, needles: ['删一条历史，不是删卡：卡片留下', '只去掉自动标题；你改的名字留下', '下次启动就重建不出来'] },
-  { name: 'en 390', lang: 'en', width: 390, needles: ['delete one entry, not the card: it stays', "title goes, name stays; restart can't rebuild"] },
-  { name: 'zh 390', lang: 'zh', width: 390, needles: ['删一条历史，不是删卡：卡片留下', '标题走、名字留；重启建不回来'] },
+  { name: 'en desktop', lang: 'en', width: 1440, needles: ['delete one entry: open card stays; name stays', 'its title goes only when no turns are left', 'restart rebuilds from turns left, else no card'] },
+  { name: 'zh desktop', lang: 'zh', width: 1440, needles: ['删一条：开着的卡和名字留下', '一条不剩，才去掉自动标题', '重启按剩下的轮次重建，没有就不回来'] },
+  { name: 'en 390', lang: 'en', width: 390, needles: ['delete one: card, name stay;', 'title goes only with no turns left;', 'restart rebuilds from turns left, else not'] },
+  { name: 'zh 390', lang: 'zh', width: 390, needles: ['删一条：卡片、名字留下；', '标题只在一条不剩时走；', '重启按剩下轮次建，没有就不回来'] },
 ];
 const browser = await launch({ port: 9339 });
 try {

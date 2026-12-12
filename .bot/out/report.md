@@ -14019,6 +14019,9 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **下一步（本线）**：不等复审；下一单元取本书下一个同类缺口（Ch.19 其他步或 Ch.20），保持 116～125 暂缓、135～143 已推待审。
 
 ## lane d · 2026-12-12 01:45 · 更正 Ch.19 Step 6：删历史条目时开着的卡片留下
+> 01:55 更正：本节把「删一条就清自动标题／重启回不来」写成了无条件，实际只在一条历史都不剩时成立；以 01:55 节为准。
+
+
 
 - **触发**：`ab89adcb` 把「删掉历史条目」写成「卡片和标题一起走」，与 pinned `ff251f7397` 的 `Voxt/session_keep.go` 相反。`untitleSessions` 注释 `198-203` 明说 `The card on screen stays`，`227-239` 只清 `title`／`titled`；`restoreSessions` `120-123`、`137-139` 处理重启时重建不出来的情况。`ab89adcb` 的报告误称站点 pin 为 `7ac7e3f2`、本地 `8db5b4952d` 与整文件一致；实际第 6 步快照是 `ff251f7397`，本地文件已移到 `Voxt/app/session_keep.go`，`keepSessions` 还多了五行，只能逐行比较删除相关逻辑。
 - **改法（舞台／ARIA／deep／MDX／transcript）**：桌面 REBUILT 框改为 `delete one history entry, not the card: it stays`、`only its automatic title goes; your name stays`、`at the next start it cannot be rebuilt`；手机压成 `delete one entry, not the card: it stays`、`title goes, name stays; restart can't rebuild`（中文同义）。英中 ARIA、双语 deep 的 On the stage、MDX 同步；deep／MDX 的出处改为 `198-203`、`227-239` 和 `120-123`、`137-139`。
@@ -14030,3 +14033,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **分数与 finding**：这是 scoped 更正，不重打整步分数；Step 6 仍不报 12/12。新增／关闭 finding **0／0**；Voxt-135～143、115 保持已推待审，116～125 暂缓。
 - **提交**：`[d] Correct Step 6: the open card stays when its history entry goes`，含组件、双语 deep、MDX、transcript、两个审计脚本和本节；推 `origin/tutorials`。
 - **下一步（本线）**：第 6 步的人眼 R6／#4／#5 仍 unrun；不等复审，下一单元取本书下一个同类缺口。
+
+## lane d · 2026-12-12 01:55 · 第二次更正 Ch.19 Step 6：保留轮次时标题和重启都不变
+
+- **反例**：固定 `ff251f7397` 的 `Voxt/session_keep.go:223` 只在 `len(entries) == 0` 时把会话记进 `gone`，`227-239` 才清 `title`／`titled`。`session_reopen_test.go:376-389` 的 `TestReopenCardWithoutDeletedTurn` 删两轮中的一轮后仍剩一轮，并能恢复；`docs/behavior.md:209` 写「删除一轮就恢复剩下的轮次」。因此上一节的「删一条就清自动标题、下次启动不能重建」只对删掉最后一轮成立。
+- **改法（舞台／ARIA／deep／MDX／transcript）**：桌面 REBUILT 框改为 `delete one entry: open card stays; name stays`、`its title goes only when no turns are left`、`restart rebuilds from turns left, else no card`；手机三行同义压缩。ARIA、双语 deep、MDX 改成条件句：只有该对话一条历史都不剩才清自动标题；还剩轮次时重启仍能重建，两轮删一轮可恢复。手机布局随多出的一行把 REBUILT 框加高到 134、AT START 与 HISTORY OFF 下移，H 846→870。
+- **审计（`scripts/voxt19-step6-title-audit.mjs`）**：行为模型改成带轮次列表：两轮删一轮 → 标题保留、卡片保留、名字保留、重启能重建；删最后一轮 → 标题清空、重启不能重建；旧「删任何一条就清标题」模型会在两轮案例上失败。静态断言同步新条件句并禁止旧无条件句；修前正跑 **22 failure(s)**，修后 **4 views、0 failure**；`NEGATIVE=1 NEG_PIN=7dbb039f` **22 failure(s)**、`negative control ok`。
+- **冷读（`scripts/voxt19-step6-coldread.mjs`）**：新增两个案例——两轮删一轮（卡片、标题、名字都留；重启能重建）和删最后一轮后重启（回不来、自动标题消失）。修前 30b 在「标题保留／最后一轮标题消失」上失败；修后 `qwen3:4b` 与 `qwen3:30b` 各两轮全过，原始答案在 `.bot/out/voxt19-step6-coldread.json`，`SELFTEST=1` 的旧规则负控仍失败。
+- **EVAL §6 两态矩阵**：`ONLY_STEP=6 BASE=http://localhost:4331/learning-sglang node .bot/out/voxt19-audit.mjs` → **entries 6、states 36、failures 0、frozen control caught 6**，最低桌面字号 **10.131 CSS px**。
+- **硬门（dev 4331）**：`npm run build` **122 页**；`BOOK=voxt ONLY=19 npm run transcript -- http://localhost:4331/learning-sglang` **6 steps** 无 flag；`BOOK=voxt ONLY=19 npm run mobile` 与 `STEP=6 LANG=zh` 三宽均 `no layout breaks`；readability Step 6 **0 mechanical**；`deep-check 19` **6 steps ok**；`zh-check` **all clear**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **截图**：`.bot/out/voxt19-step6/{en-desktop,zh-desktop,en-phone,zh-phone}.png`（phase 5、6.5 s）。本模型无图像输入端，**未目检**；R6 与人眼 #4／#5 仍待真实视觉审阅，不写通过。
+- **分数与 finding**：scoped 事实更正，不重打整步分数；Step 6 仍不报 12/12，新增／关闭 finding **0／0**。
+- **提交**：`[d] Keep Step 6's title and rebuild conditional on turns left`，含组件、双语 deep、MDX、transcript、两个审计脚本与本节；推 `origin/tutorials`。
+- **下一步（本线）**：R6／#4／#5 的人眼实图仍 unrun；不等复审，下一单元取本书下一个同类缺口。
