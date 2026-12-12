@@ -1,0 +1,312 @@
+{
+  "negative": false,
+  "written": [
+    {
+      "config": "en-desktop",
+      "entry": "direct",
+      "states": [
+        {
+          "label": "p0",
+          "file": ".bot/out/ch16s4-states/en-desktop-direct-p0.png",
+          "step": 3,
+          "phase": 0,
+          "final": 4,
+          "counter": "04 / 07",
+          "record": true,
+          "entriesAttr": 0,
+          "entries": 0,
+          "recordStatus": "not-run",
+          "statusText": "NOT RUN",
+          "aria": "The picture builds one record: a MANUAL CHECKLIST card with a NOT RUN badge and the line ≈ 80 minutes (1 h 20), downloads excluded. Four named entries appear one at a time inside the same record: real microphone, permission dialogs, the key listener, reading other apps. The badge stays NOT RUN and no entry is ticked, because this book did not run the manual.",
+          "text": "REAL-MAC CHECKS · A PERSON'S LISTchecklist = things a person tries by handMANUAL CHECKLIST · one person, one real MacNOT RUN≈ 80 minutes (1 h 20) · downloads excludedSource: Voxt/docs/manual-test.md at the pinned revision."
+        },
+        {
+          "label": "p1",
+          "file": ".bot/out/ch16s4-states/en-desktop-direct-p1.png",
+          "step": 3,
+          "phase": 1,
+          "final": 4,
+          "counter": "04 / 07",
+          "record": true,
+          "entriesAttr": 1,
+          "entries": 1,
+          "recordStatus": "not-run",
+          "statusText": "NOT RUN",
+          "aria": "The picture builds one record: a MANUAL CHECKLIST card with a NOT RUN badge and the line ≈ 80 minutes (1 h 20), downloads excluded. Four named entries appear one at a time inside the same record: real microphone, permission dialogs, the key listener, reading other apps. The badge stays NOT RUN and no entry is ticked, because this book did not run the manual.",
+          "text": "REAL-MAC CHECKS · A PERSON'S LISTchecklist = things a person tries by handMANUAL CHECKLIST · one person, one real MacNOT RUN≈ 80 minutes (1 h 20) · downloads excludedREAL MICROPHONEyour voice, your roomSource: Voxt/docs/manual-test.md at the pinned revision."
+        },
+        {
+          "label": "pf",
+          "file": ".bot/out/ch16s4-states/en-desktop-direct-pf.png",
+          "step": 3,
+          "phase": 4,
+          "final": 4,
+          "counter": "04 / 07",
+          "record": true,
+          "entriesAttr": 4,
+          "entries": 4,
+          "recordStatus": "not-run",
+          "statusText": "NOT RUN",
+          "aria": "The picture builds one record: a MANUAL CHECKLIST card with a NOT RUN badge and the line ≈ 80 minutes (1 h 20), downloads excluded. Four named entries appear one at a time inside the same record: real microphone, permission dialogs, the key listener, reading other apps. The badge stays NOT RUN and no entry is ticked, because this book did not run the manual.",
+          "text": "REAL-MAC CHECKS · A PERSON'S LISTchecklist = things a person tries by handMANUAL CHECKLIST · one person, one real MacNOT RUN≈ 80 minutes (1 h 20) · downloads excludedREAL MICROPHONEyour voice, your roomPERMISSION DIALOGSthe Mac asks, you answerTHE KEY LISTENERa real finger pressesREADING OTHER APPSthe real front windowSource: Voxt/docs/manual-test.md at the pinned revision."
+        }
+      ]
+    },
+    {
+      "config": "en-desktop",
+      "entry": "prev",
+      "states": [
+        {
+          "label": "p0",
+          "file": ".bot/out/ch16s4-states/en-desktop-prev-p0.png",
+          "step": 3,
+          "phase": 0,
+          "final": 4,
+          "counter": "04 / 07",
+          "record": true,
+          "entriesAttr": 0,
+          "entries": 0,
+          "recordStatus": "not-run",
+          "statusText": "NOT RUN",
+          "aria": "The picture builds one record: a MANUAL CHECKLIST card with a NOT RUN badge and the line ≈ 80 minutes (1 h 20), downloads excluded. Four named entries appear one at a time inside the same record: real microphone, permission dialogs, the key listener, reading other apps. The badge stays NOT RUN and no entry is ticked, because this book did not run the manual.",
+          "text": "REAL-MAC CHECKS · A PERSON'S LISTchecklist = things a person tries by handMANUAL CHECKLIST · one person, one real MacNOT RUN≈ 80 minutes (1 h 20) · downloads excludedSource: Voxt/docs/manual-test.md at the pinned revision."
+        },
+        {
+          "label": "p1",
+          "file": ".bot/out/ch16s4-states/en-desktop-prev-p1.png",
+          "step": 3,
+          "phase": 1,
+          "final": 4,
+          "counter": "04 / 07",
+          "record": true,
+          "entriesAttr": 1,
+          "entries": 1,
+          "recordStatus": "not-run",
+          "statusText": "NOT RUN",
+          "aria": "The picture builds one record: a MANUAL CHECKLIST card with a NOT RUN badge and the line ≈ 80 minutes (1 h 20), downloads excluded. Four named entries appear one at a time inside the same record: real microphone, permission dialogs, the key listener, reading other apps. The badge stays NOT RUN and no entry is ticked, because this book did not run the manual.",
+          "text": "REAL-MAC CHECKS · A PERSON'S LISTchecklist = things a person tries by handMANUAL CHECKLIST · one person, one real MacNOT RUN≈ 80 minutes (1 h 20) · downloads excludedREAL MICROPHONEyour voice, your roomSource: Voxt/docs/manual-test.md at the pinned revision."
+        },
+        {
+          "label": "pf",
+          "file": ".bot/out/ch16s4-states/en-desktop-prev-pf.png",
+          "step": 3,
+          "phase": 4,
+          "final": 4,
+          "counter": "04 / 07",
+          "record": true,
+          "entriesAttr": 4,
+          "entries": 4,
+          "recordStatus": "not-run",
+          "statusText": "NOT RUN",
+          "aria": "The picture builds one record: a MANUAL CHECKLIST card with a NOT RUN badge and the line ≈ 80 minutes (1 h 20), downloads excluded. Four named entries appear one at a time inside the same record: real microphone, permission dialogs, the key listener, reading other apps. The badge stays NOT RUN and no entry is ticked, because this book did not run the manual.",
+          "text": "REAL-MAC CHECKS · A PERSON'S LISTchecklist = things a person tries by handMANUAL CHECKLIST · one person, one real MacNOT RUN≈ 80 minutes (1 h 20) · downloads excludedREAL MICROPHONEyour voice, your roomPERMISSION DIALOGSthe Mac asks, you answerTHE KEY LISTENERa real finger pressesREADING OTHER APPSthe real front windowSource: Voxt/docs/manual-test.md at the pinned revision."
+        }
+      ]
+    },
+    {
+      "config": "zh-desktop",
+      "entry": "direct",
+      "states": [
+        {
+          "label": "p0",
+          "file": ".bot/out/ch16s4-states/zh-desktop-direct-p0.png",
+          "step": 3,
+          "phase": 0,
+          "final": 4,
+          "counter": "04 / 07",
+          "record": true,
+          "entriesAttr": 0,
+          "entries": 0,
+          "recordStatus": "not-run",
+          "statusText": "没跑",
+          "aria": "画面搭出同一张记录：一张「手册清单」卡，带「没跑」徽标和「≈ 80 分钟（1 h 20）、不含模型下载」一行。四个条目一条条出现在同一张记录里：真麦克风、权限弹窗、按键监听、读别的 app。徽标一直是「没跑」，没有一条打勾，因为本书没有跑这份清单。",
+          "text": "真机检查 · 人的清单清单 = 人亲手试的项手册清单 · 一个人，一台真 Mac没跑≈ 80 分钟 (1 h 20) · 不含模型下载出处：固定版本的 Voxt/docs/manual-test.md。"
+        },
+        {
+          "label": "p1",
+          "file": ".bot/out/ch16s4-states/zh-desktop-direct-p1.png",
+          "step": 3,
+          "phase": 1,
+          "final": 4,
+          "counter": "04 / 07",
+          "record": true,
+          "entriesAttr": 1,
+          "entries": 1,
+          "recordStatus": "not-run",
+          "statusText": "没跑",
+          "aria": "画面搭出同一张记录：一张「手册清单」卡，带「没跑」徽标和「≈ 80 分钟（1 h 20）、不含模型下载」一行。四个条目一条条出现在同一张记录里：真麦克风、权限弹窗、按键监听、读别的 app。徽标一直是「没跑」，没有一条打勾，因为本书没有跑这份清单。",
+          "text": "真机检查 · 人的清单清单 = 人亲手试的项手册清单 · 一个人，一台真 Mac没跑≈ 80 分钟 (1 h 20) · 不含模型下载真麦克风你的嗓音，你的房间出处：固定版本的 Voxt/docs/manual-test.md。"
+        },
+        {
+          "label": "pf",
+          "file": ".bot/out/ch16s4-states/zh-desktop-direct-pf.png",
+          "step": 3,
+          "phase": 4,
+          "final": 4,
+          "counter": "04 / 07",
+          "record": true,
+          "entriesAttr": 4,
+          "entries": 4,
+          "recordStatus": "not-run",
+          "statusText": "没跑",
+          "aria": "画面搭出同一张记录：一张「手册清单」卡，带「没跑」徽标和「≈ 80 分钟（1 h 20）、不含模型下载」一行。四个条目一条条出现在同一张记录里：真麦克风、权限弹窗、按键监听、读别的 app。徽标一直是「没跑」，没有一条打勾，因为本书没有跑这份清单。",
+          "text": "真机检查 · 人的清单清单 = 人亲手试的项手册清单 · 一个人，一台真 Mac没跑≈ 80 分钟 (1 h 20) · 不含模型下载真麦克风你的嗓音，你的房间权限弹窗Mac 问，你来答按键监听真的手指按下去读别的 app真实的前台窗口出处：固定版本的 Voxt/docs/manual-test.md。"
+        }
+      ]
+    },
+    {
+      "config": "zh-desktop",
+      "entry": "prev",
+      "states": [
+        {
+          "label": "p0",
+          "file": ".bot/out/ch16s4-states/zh-desktop-prev-p0.png",
+          "step": 3,
+          "phase": 0,
+          "final": 4,
+          "counter": "04 / 07",
+          "record": true,
+          "entriesAttr": 0,
+          "entries": 0,
+          "recordStatus": "not-run",
+          "statusText": "没跑",
+          "aria": "画面搭出同一张记录：一张「手册清单」卡，带「没跑」徽标和「≈ 80 分钟（1 h 20）、不含模型下载」一行。四个条目一条条出现在同一张记录里：真麦克风、权限弹窗、按键监听、读别的 app。徽标一直是「没跑」，没有一条打勾，因为本书没有跑这份清单。",
+          "text": "真机检查 · 人的清单清单 = 人亲手试的项手册清单 · 一个人，一台真 Mac没跑≈ 80 分钟 (1 h 20) · 不含模型下载出处：固定版本的 Voxt/docs/manual-test.md。"
+        },
+        {
+          "label": "p1",
+          "file": ".bot/out/ch16s4-states/zh-desktop-prev-p1.png",
+          "step": 3,
+          "phase": 1,
+          "final": 4,
+          "counter": "04 / 07",
+          "record": true,
+          "entriesAttr": 1,
+          "entries": 1,
+          "recordStatus": "not-run",
+          "statusText": "没跑",
+          "aria": "画面搭出同一张记录：一张「手册清单」卡，带「没跑」徽标和「≈ 80 分钟（1 h 20）、不含模型下载」一行。四个条目一条条出现在同一张记录里：真麦克风、权限弹窗、按键监听、读别的 app。徽标一直是「没跑」，没有一条打勾，因为本书没有跑这份清单。",
+          "text": "真机检查 · 人的清单清单 = 人亲手试的项手册清单 · 一个人，一台真 Mac没跑≈ 80 分钟 (1 h 20) · 不含模型下载真麦克风你的嗓音，你的房间出处：固定版本的 Voxt/docs/manual-test.md。"
+        },
+        {
+          "label": "pf",
+          "file": ".bot/out/ch16s4-states/zh-desktop-prev-pf.png",
+          "step": 3,
+          "phase": 4,
+          "final": 4,
+          "counter": "04 / 07",
+          "record": true,
+          "entriesAttr": 4,
+          "entries": 4,
+          "recordStatus": "not-run",
+          "statusText": "没跑",
+          "aria": "画面搭出同一张记录：一张「手册清单」卡，带「没跑」徽标和「≈ 80 分钟（1 h 20）、不含模型下载」一行。四个条目一条条出现在同一张记录里：真麦克风、权限弹窗、按键监听、读别的 app。徽标一直是「没跑」，没有一条打勾，因为本书没有跑这份清单。",
+          "text": "真机检查 · 人的清单清单 = 人亲手试的项手册清单 · 一个人，一台真 Mac没跑≈ 80 分钟 (1 h 20) · 不含模型下载真麦克风你的嗓音，你的房间权限弹窗Mac 问，你来答按键监听真的手指按下去读别的 app真实的前台窗口出处：固定版本的 Voxt/docs/manual-test.md。"
+        }
+      ]
+    },
+    {
+      "config": "zh-390",
+      "entry": "direct",
+      "states": [
+        {
+          "label": "p0",
+          "file": ".bot/out/ch16s4-states/zh-390-direct-p0.png",
+          "step": 3,
+          "phase": 0,
+          "final": 4,
+          "counter": "04 / 07",
+          "record": true,
+          "entriesAttr": 0,
+          "entries": 0,
+          "recordStatus": "not-run",
+          "statusText": "没跑",
+          "aria": "画面搭出同一张记录：一张「手册清单」卡，带「没跑」徽标和「≈ 80 分钟（1 h 20）、不含模型下载」一行。四个条目一条条出现在同一张记录里：真麦克风、权限弹窗、按键监听、读别的 app。徽标一直是「没跑」，没有一条打勾，因为本书没有跑这份清单。",
+          "text": "真机检查 · 人的清单清单 = 人亲手试的项手册清单没跑≈ 80 分钟 (1 h 20)不含模型下载出处：固定版本的 Voxt/docs/manual-test.md。"
+        },
+        {
+          "label": "p1",
+          "file": ".bot/out/ch16s4-states/zh-390-direct-p1.png",
+          "step": 3,
+          "phase": 1,
+          "final": 4,
+          "counter": "04 / 07",
+          "record": true,
+          "entriesAttr": 1,
+          "entries": 1,
+          "recordStatus": "not-run",
+          "statusText": "没跑",
+          "aria": "画面搭出同一张记录：一张「手册清单」卡，带「没跑」徽标和「≈ 80 分钟（1 h 20）、不含模型下载」一行。四个条目一条条出现在同一张记录里：真麦克风、权限弹窗、按键监听、读别的 app。徽标一直是「没跑」，没有一条打勾，因为本书没有跑这份清单。",
+          "text": "真机检查 · 人的清单清单 = 人亲手试的项手册清单没跑≈ 80 分钟 (1 h 20)不含模型下载真麦克风你的嗓音，你的房间出处：固定版本的 Voxt/docs/manual-test.md。"
+        },
+        {
+          "label": "pf",
+          "file": ".bot/out/ch16s4-states/zh-390-direct-pf.png",
+          "step": 3,
+          "phase": 4,
+          "final": 4,
+          "counter": "04 / 07",
+          "record": true,
+          "entriesAttr": 4,
+          "entries": 4,
+          "recordStatus": "not-run",
+          "statusText": "没跑",
+          "aria": "画面搭出同一张记录：一张「手册清单」卡，带「没跑」徽标和「≈ 80 分钟（1 h 20）、不含模型下载」一行。四个条目一条条出现在同一张记录里：真麦克风、权限弹窗、按键监听、读别的 app。徽标一直是「没跑」，没有一条打勾，因为本书没有跑这份清单。",
+          "text": "真机检查 · 人的清单清单 = 人亲手试的项手册清单没跑≈ 80 分钟 (1 h 20)不含模型下载真麦克风你的嗓音，你的房间权限弹窗Mac 问，你来答按键监听真的手指按下去读别的 app真实的前台窗口出处：固定版本的 Voxt/docs/manual-test.md。"
+        }
+      ]
+    },
+    {
+      "config": "zh-390",
+      "entry": "prev",
+      "states": [
+        {
+          "label": "p0",
+          "file": ".bot/out/ch16s4-states/zh-390-prev-p0.png",
+          "step": 3,
+          "phase": 0,
+          "final": 4,
+          "counter": "04 / 07",
+          "record": true,
+          "entriesAttr": 0,
+          "entries": 0,
+          "recordStatus": "not-run",
+          "statusText": "没跑",
+          "aria": "画面搭出同一张记录：一张「手册清单」卡，带「没跑」徽标和「≈ 80 分钟（1 h 20）、不含模型下载」一行。四个条目一条条出现在同一张记录里：真麦克风、权限弹窗、按键监听、读别的 app。徽标一直是「没跑」，没有一条打勾，因为本书没有跑这份清单。",
+          "text": "真机检查 · 人的清单清单 = 人亲手试的项手册清单没跑≈ 80 分钟 (1 h 20)不含模型下载出处：固定版本的 Voxt/docs/manual-test.md。"
+        },
+        {
+          "label": "p1",
+          "file": ".bot/out/ch16s4-states/zh-390-prev-p1.png",
+          "step": 3,
+          "phase": 1,
+          "final": 4,
+          "counter": "04 / 07",
+          "record": true,
+          "entriesAttr": 1,
+          "entries": 1,
+          "recordStatus": "not-run",
+          "statusText": "没跑",
+          "aria": "画面搭出同一张记录：一张「手册清单」卡，带「没跑」徽标和「≈ 80 分钟（1 h 20）、不含模型下载」一行。四个条目一条条出现在同一张记录里：真麦克风、权限弹窗、按键监听、读别的 app。徽标一直是「没跑」，没有一条打勾，因为本书没有跑这份清单。",
+          "text": "真机检查 · 人的清单清单 = 人亲手试的项手册清单没跑≈ 80 分钟 (1 h 20)不含模型下载真麦克风你的嗓音，你的房间出处：固定版本的 Voxt/docs/manual-test.md。"
+        },
+        {
+          "label": "pf",
+          "file": ".bot/out/ch16s4-states/zh-390-prev-pf.png",
+          "step": 3,
+          "phase": 4,
+          "final": 4,
+          "counter": "04 / 07",
+          "record": true,
+          "entriesAttr": 4,
+          "entries": 4,
+          "recordStatus": "not-run",
+          "statusText": "没跑",
+          "aria": "画面搭出同一张记录：一张「手册清单」卡，带「没跑」徽标和「≈ 80 分钟（1 h 20）、不含模型下载」一行。四个条目一条条出现在同一张记录里：真麦克风、权限弹窗、按键监听、读别的 app。徽标一直是「没跑」，没有一条打勾，因为本书没有跑这份清单。",
+          "text": "真机检查 · 人的清单清单 = 人亲手试的项手册清单没跑≈ 80 分钟 (1 h 20)不含模型下载真麦克风你的嗓音，你的房间权限弹窗Mac 问，你来答按键监听真的手指按下去读别的 app真实的前台窗口出处：固定版本的 Voxt/docs/manual-test.md。"
+        }
+      ]
+    }
+  ],
+  "failures": []
+}

@@ -1,0 +1,134 @@
+[
+  {
+    "model": "qwen2.5vl:7b",
+    "config": "en-desktop",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/ch16s4-states/en-desktop-direct-p0.png",
+      ".bot/out/ch16s4-states/en-desktop-direct-p1.png",
+      ".bot/out/ch16s4-states/en-desktop-direct-pf.png"
+    ],
+    "vlm": "OBJECT: checkboxes\nCOUNT: 1 / 2 / 3\nCHANGE: The number of checkboxes increases from one to three.\nR6: 2; The checkboxes are added in a logical sequence, making the change visible without pressing next.\nSTATUS: yes, the \"NOT RUN\" badge remains visible in all three frames.\nFIG4: yes; The text \"REAL MICROPHONE\" and \"PERMISSION DIALOGS\" clearly indicate the step's point without a caption.\nCOLOR5: yes; The red color highlights the checkboxes and draws attention to the changes.\nTEXT: REAL MICROPHONE"
+  },
+  {
+    "model": "qwen2.5vl:7b",
+    "config": "en-desktop",
+    "entry": "prev",
+    "frames": [
+      ".bot/out/ch16s4-states/en-desktop-prev-p0.png",
+      ".bot/out/ch16s4-states/en-desktop-prev-p1.png",
+      ".bot/out/ch16s4-states/en-desktop-prev-pf.png"
+    ],
+    "vlm": "OBJECT: checkboxes\nCOUNT: 1 / 2 / 3\nCHANGE: The number of checkboxes increases from one to three.\nR6: 2; The checkboxes are added in a sequence, making the change visible without pressing next.\nSTATUS: yes, the \"NOT RUN\" badge remains visible in all three frames.\nFIG4: no; The checkboxes alone do not convey the step's point without a caption, as they do not explain the context or purpose of the checks.\nCOLOR5: yes; The red color highlights the checkboxes and the text field, indicating their importance in the step.\nTEXT: REAL MICROPHONE"
+  },
+  {
+    "model": "qwen2.5vl:7b",
+    "config": "zh-desktop",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/ch16s4-states/zh-desktop-direct-p0.png",
+      ".bot/out/ch16s4-states/zh-desktop-direct-p1.png",
+      ".bot/out/ch16s4-states/zh-desktop-direct-pf.png"
+    ],
+    "vlm": "OBJECT: checkboxes\nCOUNT: 1 / 2 / 3\nCHANGE: The number of checkboxes increases from one to three.\nR6: 2, because the checkboxes are added in a logical sequence and the change is visible without pressing next.\nSTATUS: yes, the \"没跑\" badge remains visible in all three frames.\nFIG4: yes, the reader can tell this step's point without a caption because the checkboxes and their descriptions clearly indicate the step's purpose.\nCOLOR5: no, the color does not carry more than one meaning in frame 3.\nTEXT: 真麦克风 你的嗓音，你的房间"
+  },
+  {
+    "model": "qwen2.5vl:7b",
+    "config": "zh-desktop",
+    "entry": "prev",
+    "frames": [
+      ".bot/out/ch16s4-states/zh-desktop-prev-p0.png",
+      ".bot/out/ch16s4-states/zh-desktop-prev-p1.png",
+      ".bot/out/ch16s4-states/zh-desktop-prev-pf.png"
+    ],
+    "vlm": "OBJECT: A checkbox\nCOUNT: 1 / 1 / 1\nCHANGE: The checkbox is checked in frame 3.\nR6: 0, because the checkbox is checked in frame 3, but the caption is hidden and the change is not immediately visible without pressing next.\nSTATUS: No, the \"没跑\" badge is not visible in frame 3.\nFIG4: No, because the checkbox is checked in frame 3, but the caption is hidden and the change is not immediately visible without pressing next.\nCOLOR5: No, the color does not carry more than one meaning in frame 3.\nTEXT: 读别的 app 真实的前台窗口"
+  },
+  {
+    "model": "qwen2.5vl:7b",
+    "config": "zh-390",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/ch16s4-states/zh-390-direct-p0.png",
+      ".bot/out/ch16s4-states/zh-390-direct-p1.png",
+      ".bot/out/ch16s4-states/zh-390-direct-pf.png"
+    ],
+    "vlm": "OBJECT: A checkbox\nCOUNT: 1 / 1 / 1\nCHANGE: The checkbox is added in each frame, starting from frame 2.\nR6: 0, 1 or 2 for \"one thing changes, it is highlighted, and the change is visible without pressing next\"; one sentence why.\nSTATUS: yes, the \"NOT RUN\" badge stays visible in all three frames.\nFIG4: yes, a reader can tell this step's point without a caption because the checkbox is highlighted and labeled with \"真麦克风\" (Real Microphone).\nCOLOR5: no, the color does not carry more than one meaning in frame 3.\nTEXT: 读别的 app 真实的前台窗口"
+  },
+  {
+    "model": "qwen2.5vl:7b",
+    "config": "zh-390",
+    "entry": "prev",
+    "frames": [
+      ".bot/out/ch16s4-states/zh-390-prev-p0.png",
+      ".bot/out/ch16s4-states/zh-390-prev-p1.png",
+      ".bot/out/ch16s4-states/zh-390-prev-pf.png"
+    ],
+    "vlm": "OBJECT: checkboxes\nCOUNT: 1 / 2 / 3\nCHANGE: The number of checkboxes increases from one to three.\nR6: 2, because the number of checkboxes increases visibly from frame 1 to frame 3.\nSTATUS: Yes, the \"没跑\" badge remains visible in all three frames.\nFIG4: No, because the checkboxes are not labeled with their respective tasks, and the caption is necessary to understand the step's point.\nCOLOR5: No, the color does not carry more than one meaning in frame 3.\nTEXT: 读别的 app 真实的前台窗口"
+  },
+  {
+    "model": "minicpm-v:latest",
+    "config": "en-desktop",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/ch16s4-states/en-desktop-direct-p0.png",
+      ".bot/out/ch16s4-states/en-desktop-direct-p1.png",
+      ".bot/out/ch16s4-states/en-desktop-direct-pf.png"
+    ],
+    "vlm": "OBJECT: A text field.\nCOUNT: 1 / 1 / 1.\nCHANGE: The text field changes from \"MANUAL CHECKLIST\" to \"REAL MICROPHONE\" to \"READING OTHER APPS\".\nR6: 2 for \"one thing changes, it is highlighted, and the change is visible without pressing next\"; the text field changes from \"MANUAL CHECKLIST\" to \"REAL MICROPHONE\" to \"READING OTHER APPS\".\nSTATUS: Yes, the NOT RUN badge stays visible in all three frames.\nFIG4: Yes, a reader can tell this step's point without a caption; the text field changes from \"MANUAL CHECKLIST\" to \"REAL MICROPHONE\" to \"READING OTHER APPS\", indicating the user is to read the checklist, use a real microphone, and read other apps.\nCOLOR5: Yes, the color red carries more than one meaning; it highlights the text field and indicates a change in the checklist.\nTEXT: \"REAL MICROPHONE your voice, your room\"."
+  },
+  {
+    "model": "minicpm-v:latest",
+    "config": "en-desktop",
+    "entry": "prev",
+    "frames": [
+      ".bot/out/ch16s4-states/en-desktop-prev-p0.png",
+      ".bot/out/ch16s4-states/en-desktop-prev-p1.png",
+      ".bot/out/ch16s4-states/en-desktop-prev-pf.png"
+    ],
+    "vlm": "OBJECT: A text field.\nCOUNT: 1 / 1 / 1.\nCHANGE: The text field changes from \"REAL-MAC CHECKS\" to \"REAL MICROPHONE\" to \"READING OTHER APPS\".\nR6: 2 for \"one thing changes, it is highlighted, and the change is visible without pressing next\"; the text field changes from \"REAL-MAC CHECKS\" to \"REAL MICROPHONE\" to \"READING OTHER APPS\".\nSTATUS: Yes, the NOT RUN badge stays visible in all three frames.\nFIG4: Yes, a reader can tell this step's point without a caption; the text field changes from \"REAL-MAC CHECKS\" to \"REAL MICROPHONE\" to \"READING OTHER APPS\", indicating a progression in the checklist.\nCOLOR5: Yes, the color red carries more than one meaning; it highlights the text field and indicates a change in the checklist.\nTEXT: \"REAL MICROPHONE your voice, your room\""
+  },
+  {
+    "model": "minicpm-v:latest",
+    "config": "zh-desktop",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/ch16s4-states/zh-desktop-direct-p0.png",
+      ".bot/out/ch16s4-states/zh-desktop-direct-p1.png",
+      ".bot/out/ch16s4-states/zh-desktop-direct-pf.png"
+    ],
+    "vlm": "OBJECT: A text field.\nCOUNT: 1 / 1 / 1.\nCHANGE: The text field changes from \"没跑\" to \"真麦克风\" to \"读别的 app\".\nR6: 2 for \"one thing changes, it is highlighted, and the change is visible without pressing next\"; the text field is highlighted in red in frame 1 and frame 3.\nSTATUS: Yes, the NOT RUN badge stays visible in all three frames.\nFIG4: Yes, a reader can tell this step's point without a caption; the text field is highlighted in red, indicating a change or error, and the context suggests it is related to a software or application issue.\nCOLOR5: Yes, the red color carries more than one meaning; it highlights the text field in frame 1 and indicates a change or error in frame 3.\nTEXT: \"给整本书装上放大镜\""
+  },
+  {
+    "model": "minicpm-v:latest",
+    "config": "zh-desktop",
+    "entry": "prev",
+    "frames": [
+      ".bot/out/ch16s4-states/zh-desktop-prev-p0.png",
+      ".bot/out/ch16s4-states/zh-desktop-prev-p1.png",
+      ".bot/out/ch16s4-states/zh-desktop-prev-pf.png"
+    ],
+    "vlm": "OBJECT: The single kind of object that changes across the frames is a text field.\nCOUNT: In frame 1, there is 1 text field; in frame 2, there is 1 text field; in frame 3, there is 1 text field.\nCHANGE: The text field changes from \"给整本书装上放大镜\" to \"真麦克风\" to \"读别的app\".\nR6: One thing changes, it is highlighted, and the change is visible without pressing next. Yes, because the text field is highlighted in red in frame 2 and frame 3.\nSTATUS: Yes, the \"没跑\" badge stays visible in all three frames.\nFIG4: From frame 3 alone, a reader cannot tell this step's point without a caption. No, because the caption is not visible.\nCOLOR5: Yes, the color red carries more than one meaning. It is used to highlight the text field in frames 2 and 3.\nTEXT: 手册列了约80分钟的真机检查，不含模型下载。本书一项也没跑."
+  },
+  {
+    "model": "minicpm-v:latest",
+    "config": "zh-390",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/ch16s4-states/zh-390-direct-p0.png",
+      ".bot/out/ch16s4-states/zh-390-direct-p1.png",
+      ".bot/out/ch16s4-states/zh-390-direct-pf.png"
+    ],
+    "vlm": "OBJECT: A text field.\nCOUNT: 1, 1, 1.\nCHANGE: The text field is filled with different text in each frame.\nR6: 2; the text field is highlighted and changes content from frame 1 to frame 3.\nSTATUS: Yes, the \"没跑\" badge stays visible in all three frames.\nFIG4: Yes, a reader can tell this step's point without a caption because the text field is filled with relevant information.\nCOLOR5: Yes, the color red carries more than one meaning; it highlights the text field and indicates a specific action or status.\nTEXT: \"读别的 app 真实的前台窗口\""
+  },
+  {
+    "model": "minicpm-v:latest",
+    "config": "zh-390",
+    "entry": "prev",
+    "frames": [
+      ".bot/out/ch16s4-states/zh-390-prev-p0.png",
+      ".bot/out/ch16s4-states/zh-390-prev-p1.png",
+      ".bot/out/ch16s4-states/zh-390-prev-pf.png"
+    ],
+    "vlm": "OBJECT: A text field.\nCOUNT: 1, 1, 1.\nCHANGE: The text field is filled with different text in each frame.\nR6: 2; the text field is highlighted and changes content from frame 1 to frame 3.\nSTATUS: Yes, the \"没跑\" badge stays visible in all three frames.\nFIG4: Yes, a reader can tell this step's point without a caption because the text field is filled with relevant information.\nCOLOR5: Yes, the color red carries more than one meaning; it highlights the text field and indicates a specific action or warning.\nTEXT: \"读别的 app\" (read another app)"
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "scope": "sequential: all previous ready chapters + current transcript (Ch.16 Steps 1-4); tests Step 4 only",
+  "results": [
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "prompt_chars": 162258,
+      "excerpt_chars": 3181,
+      "response": "R1: A person checks the app on their real Mac by hand, doing things like pressing keys and using the microphone, and it takes about 80 minutes.  \n\nR2: NONE  \n\nR3: NONE  \n\nR4: NONE  \n\nR5: NONE  \n\nHOLES: NONE"
+    },
+    {
+      "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+      "prompt_chars": 162258,
+      "excerpt_chars": 3181,
+      "response": "R1: Step 4 shows that real-Mac checks take about 80 minutes and aren’t run in this book.  \nR2: NONE  \nR3: NONE  \nR4: NONE  \nR5: NONE  \nHOLES: NONE"
+    }
+  ]
+}

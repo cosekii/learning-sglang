@@ -67,19 +67,19 @@ The third kind: what only a person on a real Mac can check.
 
 ## Step 4 · Real-Mac checks: a person's list
 
-> **In one line:** An about-80-minute checklist walks a real Mac through the parts automation cannot fake — permissions, the key listener, real Accessibility reads and the real microphone.
+> **In one line:** An about-80-minute (1 h 20) checklist names the checks a real Mac needs; the record keeps a NOT RUN badge because this book did not run it.
 
 ### On the stage
 
-- One person, one real Mac, about 80 minutes, not counting model downloads.
-- Four checklist cards appear, each marked "in the manual": REAL MICROPHONE (your voice, your room), PERMISSION DIALOGS (the Mac asks, you answer), THE KEY LISTENER (a real finger presses), READING OTHER APPS (the real front window) — automation cannot fake these.
-- The manual documents these checks; this book did not run them, so no card is ticked.
-- Why a fake is not enough: Step 2's fake helper crashes on cue, but a real key press exists only on a real Mac.
-- `mac-e2e.sh` and `mac-regress.sh` run parts of the list — still on a real Mac.
+- One record: a MANUAL CHECKLIST card with a NOT RUN badge and ≈ 80 minutes (1 h 20), downloads excluded.
+- Four named entries appear one at a time inside the same record: REAL MICROPHONE (your voice, your room), PERMISSION DIALOGS (the Mac asks, you answer), THE KEY LISTENER (a real finger presses), READING OTHER APPS (the real front window).
+- The badge stays NOT RUN and no entry is ticked: the manual documents the checks, but this book did not run it.
 
 ### The list, in the doc
 
-The public manual-test doc orders a full pass: first launch and model download, dictation, translation, rewrite, app enhance, the dictionary, then model processes, errors and offline behavior, and finally home, history and settings (`Voxt/docs/manual-test.md`). Its own header lists what automated tests cannot reach: permissions, the event tap, real Accessibility, the browser, the floating panel's appearance and the local model under a real microphone. The required part is about 80 minutes, excluding model downloads; the two recommended models are 2.5 + 3.3 = 5.8 GB. Section 10 covers the unattended real-Mac scripts: `mac-e2e.sh` (a real helper, a file standing in for the microphone, read-only Accessibility reads, text measurement) and `mac-regress.sh` (two real recognition models, Silero, a quick eval pass, the packaged app launched with `--smoke`).
+The public manual-test doc orders a full pass: first launch and model download, dictation, translation, rewrite, app enhance, the dictionary, then model processes, errors and offline behavior, and finally home, history and settings (`Voxt/docs/manual-test.md`). Its own header lists the checks: permissions, the event tap, real Accessibility, the browser, the floating panel's appearance and the local model under a real microphone. The required part is about 80 minutes (1 h 20), excluding model downloads; the two recommended models are 2.5 + 3.3 = 5.8 GB.
+
+Not on the stage: Section 10's unattended real-Mac scripts `mac-e2e.sh` and `mac-regress.sh`, which run parts of the list on a real Mac; this step's record is the manual checklist, not those scripts.
 
 The same doc tells a reporter what to collect when something looks wrong: the step number, the time, an exported diagnostics bundle and a screenshot — which is Step 5.
 

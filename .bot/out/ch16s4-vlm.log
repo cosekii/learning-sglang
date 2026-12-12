@@ -1,0 +1,120 @@
+== qwen2.5vl:7b en-desktop direct
+OBJECT: checkboxes
+COUNT: 1 / 2 / 3
+CHANGE: The number of checkboxes increases from one to three.
+R6: 2; The checkboxes are added in a logical sequence, making the change visible without pressing next.
+STATUS: yes, the "NOT RUN" badge remains visible in all three frames.
+FIG4: yes; The text "REAL MICROPHONE" and "PERMISSION DIALOGS" clearly indicate the step's point without a caption.
+COLOR5: yes; The red color highlights the checkboxes and draws attention to the changes.
+TEXT: REAL MICROPHONE
+
+== qwen2.5vl:7b en-desktop prev
+OBJECT: checkboxes
+COUNT: 1 / 2 / 3
+CHANGE: The number of checkboxes increases from one to three.
+R6: 2; The checkboxes are added in a sequence, making the change visible without pressing next.
+STATUS: yes, the "NOT RUN" badge remains visible in all three frames.
+FIG4: no; The checkboxes alone do not convey the step's point without a caption, as they do not explain the context or purpose of the checks.
+COLOR5: yes; The red color highlights the checkboxes and the text field, indicating their importance in the step.
+TEXT: REAL MICROPHONE
+
+== qwen2.5vl:7b zh-desktop direct
+OBJECT: checkboxes
+COUNT: 1 / 2 / 3
+CHANGE: The number of checkboxes increases from one to three.
+R6: 2, because the checkboxes are added in a logical sequence and the change is visible without pressing next.
+STATUS: yes, the "没跑" badge remains visible in all three frames.
+FIG4: yes, the reader can tell this step's point without a caption because the checkboxes and their descriptions clearly indicate the step's purpose.
+COLOR5: no, the color does not carry more than one meaning in frame 3.
+TEXT: 真麦克风 你的嗓音，你的房间
+
+== qwen2.5vl:7b zh-desktop prev
+OBJECT: A checkbox
+COUNT: 1 / 1 / 1
+CHANGE: The checkbox is checked in frame 3.
+R6: 0, because the checkbox is checked in frame 3, but the caption is hidden and the change is not immediately visible without pressing next.
+STATUS: No, the "没跑" badge is not visible in frame 3.
+FIG4: No, because the checkbox is checked in frame 3, but the caption is hidden and the change is not immediately visible without pressing next.
+COLOR5: No, the color does not carry more than one meaning in frame 3.
+TEXT: 读别的 app 真实的前台窗口
+
+== qwen2.5vl:7b zh-390 direct
+OBJECT: A checkbox
+COUNT: 1 / 1 / 1
+CHANGE: The checkbox is added in each frame, starting from frame 2.
+R6: 0, 1 or 2 for "one thing changes, it is highlighted, and the change is visible without pressing next"; one sentence why.
+STATUS: yes, the "NOT RUN" badge stays visible in all three frames.
+FIG4: yes, a reader can tell this step's point without a caption because the checkbox is highlighted and labeled with "真麦克风" (Real Microphone).
+COLOR5: no, the color does not carry more than one meaning in frame 3.
+TEXT: 读别的 app 真实的前台窗口
+
+== qwen2.5vl:7b zh-390 prev
+OBJECT: checkboxes
+COUNT: 1 / 2 / 3
+CHANGE: The number of checkboxes increases from one to three.
+R6: 2, because the number of checkboxes increases visibly from frame 1 to frame 3.
+STATUS: Yes, the "没跑" badge remains visible in all three frames.
+FIG4: No, because the checkboxes are not labeled with their respective tasks, and the caption is necessary to understand the step's point.
+COLOR5: No, the color does not carry more than one meaning in frame 3.
+TEXT: 读别的 app 真实的前台窗口
+
+== minicpm-v:latest en-desktop direct
+OBJECT: A text field.
+COUNT: 1 / 1 / 1.
+CHANGE: The text field changes from "MANUAL CHECKLIST" to "REAL MICROPHONE" to "READING OTHER APPS".
+R6: 2 for "one thing changes, it is highlighted, and the change is visible without pressing next"; the text field changes from "MANUAL CHECKLIST" to "REAL MICROPHONE" to "READING OTHER APPS".
+STATUS: Yes, the NOT RUN badge stays visible in all three frames.
+FIG4: Yes, a reader can tell this step's point without a caption; the text field changes from "MANUAL CHECKLIST" to "REAL MICROPHONE" to "READING OTHER APPS", indicating the user is to read the checklist, use a real microphone, and read other apps.
+COLOR5: Yes, the color red carries more than one meaning; it highlights the text field and indicates a change in the checklist.
+TEXT: "REAL MICROPHONE your voice, your room".
+
+== minicpm-v:latest en-desktop prev
+OBJECT: A text field.
+COUNT: 1 / 1 / 1.
+CHANGE: The text field changes from "REAL-MAC CHECKS" to "REAL MICROPHONE" to "READING OTHER APPS".
+R6: 2 for "one thing changes, it is highlighted, and the change is visible without pressing next"; the text field changes from "REAL-MAC CHECKS" to "REAL MICROPHONE" to "READING OTHER APPS".
+STATUS: Yes, the NOT RUN badge stays visible in all three frames.
+FIG4: Yes, a reader can tell this step's point without a caption; the text field changes from "REAL-MAC CHECKS" to "REAL MICROPHONE" to "READING OTHER APPS", indicating a progression in the checklist.
+COLOR5: Yes, the color red carries more than one meaning; it highlights the text field and indicates a change in the checklist.
+TEXT: "REAL MICROPHONE your voice, your room"
+
+== minicpm-v:latest zh-desktop direct
+OBJECT: A text field.
+COUNT: 1 / 1 / 1.
+CHANGE: The text field changes from "没跑" to "真麦克风" to "读别的 app".
+R6: 2 for "one thing changes, it is highlighted, and the change is visible without pressing next"; the text field is highlighted in red in frame 1 and frame 3.
+STATUS: Yes, the NOT RUN badge stays visible in all three frames.
+FIG4: Yes, a reader can tell this step's point without a caption; the text field is highlighted in red, indicating a change or error, and the context suggests it is related to a software or application issue.
+COLOR5: Yes, the red color carries more than one meaning; it highlights the text field in frame 1 and indicates a change or error in frame 3.
+TEXT: "给整本书装上放大镜"
+
+== minicpm-v:latest zh-desktop prev
+OBJECT: The single kind of object that changes across the frames is a text field.
+COUNT: In frame 1, there is 1 text field; in frame 2, there is 1 text field; in frame 3, there is 1 text field.
+CHANGE: The text field changes from "给整本书装上放大镜" to "真麦克风" to "读别的app".
+R6: One thing changes, it is highlighted, and the change is visible without pressing next. Yes, because the text field is highlighted in red in frame 2 and frame 3.
+STATUS: Yes, the "没跑" badge stays visible in all three frames.
+FIG4: From frame 3 alone, a reader cannot tell this step's point without a caption. No, because the caption is not visible.
+COLOR5: Yes, the color red carries more than one meaning. It is used to highlight the text field in frames 2 and 3.
+TEXT: 手册列了约80分钟的真机检查，不含模型下载。本书一项也没跑.
+
+== minicpm-v:latest zh-390 direct
+OBJECT: A text field.
+COUNT: 1, 1, 1.
+CHANGE: The text field is filled with different text in each frame.
+R6: 2; the text field is highlighted and changes content from frame 1 to frame 3.
+STATUS: Yes, the "没跑" badge stays visible in all three frames.
+FIG4: Yes, a reader can tell this step's point without a caption because the text field is filled with relevant information.
+COLOR5: Yes, the color red carries more than one meaning; it highlights the text field and indicates a specific action or status.
+TEXT: "读别的 app 真实的前台窗口"
+
+== minicpm-v:latest zh-390 prev
+OBJECT: A text field.
+COUNT: 1, 1, 1.
+CHANGE: The text field is filled with different text in each frame.
+R6: 2; the text field is highlighted and changes content from frame 1 to frame 3.
+STATUS: Yes, the "没跑" badge stays visible in all three frames.
+FIG4: Yes, a reader can tell this step's point without a caption because the text field is filled with relevant information.
+COLOR5: Yes, the color red carries more than one meaning; it highlights the text field and indicates a specific action or warning.
+TEXT: "读别的 app" (read another app)
+
