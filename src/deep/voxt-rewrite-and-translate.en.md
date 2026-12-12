@@ -60,18 +60,18 @@ Step 4 packs what the card holds into one request.
 
 ## Step 4 · One request, a fixed order
 
-> **In one line:** The selection, the typed text and the spoken instruction travel in one request, always in that order; typed text alone takes the source's place, and with neither, the request is the speech alone.
+> **In one line:** The selection, the typed text and the spoken instruction travel in one request, always in that order; typed text with speech takes the source's place when nothing is selected, typed text alone becomes the instruction, and with neither, the request is the speech alone.
 
 ### On the stage
 
 - Three tagged blocks: `<selected_text>` (the sentence), `<typed_text>` (what you added), `<instruction>` (what you said).
 - They merge into **ONE REQUEST** to the language model; the formula fixes the order: selection → typed → instruction. The request's second line is filled in the same order: to the language model, selection + typed, selection + typed + instruction, sent in that order.
-- Two cases: nothing selected — the typed text takes the source's place, the order stays; nothing selected or typed — the request is the speech alone.
+- Two cases: nothing selected — with speech the typed text is the source, alone it becomes the instruction, and the order stays; nothing selected or typed — the request is the speech alone.
 - Two lines: the card's latest text and pictures are read when the answer is asked for, and they win over the clipboard's picture; a window that will not be sent is never shot.
 
 ### In code
 
-Rewrite's compose input keeps the fixed order — the source, the typed text, the spoken instruction — and when the source is empty the typed text takes its place (`internal/session/write.go:46-57`). The user message wraps the parts in that order: `<selected_text>`, then `<typed_text>`, then `<instruction>` (`internal/compose/compose.go:419-436`, `RewriteMessage`). The box's own text and pictures are read when the answer is asked for, as they are at that moment, and win over the clipboard's picture and the window's; the window is shot only now, so one that will not be sent is never taken (`write.go:71-140`). With nothing selected or typed, the request is the speech alone (`rewrite_box.go:12-15`).
+Rewrite's compose input keeps the fixed order — the source, the typed text, the spoken instruction. Before it, a Rewrite with no speech and typed text moves the typed text into the instruction and clears the typed field (`internal/session/write.go:162-167`), so typed text alone is not a source. With speech, `writeInput` keeps the selection as the source and, when it is empty, lets the typed text take its place (`write.go:48-53`). The user message wraps the parts in that order: `<selected_text>`, then `<typed_text>`, then `<instruction>` (`internal/compose/compose.go:419-436`, `RewriteMessage`). The box's own text and pictures are read when the answer is asked for, as they are at that moment, and win over the clipboard's picture and the window's; the window is shot only now, so one that will not be sent is never taken (`write.go:71-140`). With nothing selected or typed, the request is the speech alone (`rewrite_box.go:12-15`).
 
 ### Next
 
@@ -79,19 +79,19 @@ The request is away. Step 5 brings the answer back — into the card first, then
 
 ## Step 5 · The answer comes back
 
-> **In one line:** The answer streams into the card; only a request with nothing selected, nothing typed and no earlier turn gets a titled JSON card, while a selection or typed text (typed text takes the source's place) and a follow-up get plain text; inserting activates the original app first — with the Ch. 7 checks run again.
+> **In one line:** The answer streams into the card; a titled JSON card needs no source and no earlier turn, which covers typed text alone, while typed text with speech is the source and gets plain text; inserting activates the original app first — with the Ch. 7 checks run again.
 
 ### On the stage
 
 - The card with the answer (constructed): `I can come Friday, at 3 pm.` The step shows it arriving in pieces, word by word from `I` to the whole sentence, and the answer is complete before the INSERT panel appears. In the client, updates are published at most every 40 ms (`draftEvery`); the stage does not claim that cadence.
-- Answer shapes: only nothing selected, nothing typed and no earlier turn asks for a titled JSON `{title, content}`; a selection or typed text, or a follow-up, gets plain text. Typed text takes the source's place (Step 4), so it is a source, not a request from scratch.
+- Answer shapes: a titled JSON `{title, content}` needs no source and no earlier turn. Typed text with speech is a source when nothing is selected; typed text alone becomes the instruction (Step 4), so it leaves no source and still gets a titled card. A selection or an earlier turn also gets plain text.
 - A follow-up replays the earlier turns as the conversation: user → assistant → user.
 - **INSERT**: activate the original app first (the Ch. 7 checks), then paste the answer there.
 - Three lines: over a full-screen app the card is a panel; the checks run again before inserting, and a refused insert keeps the answer in the card; a failed request stays in the card, to try again.
 
 ### In code
 
-A streaming answer is published at most every 40 ms (`internal/session/write.go:17-18`, `draftEvery`), carried by the Chapter 5 transport: `[DONE]` or a finish reason ends the reply, and a stream cut before either fails (Ch. 5 Step 8). The titled JSON is asked for only when the source is empty and there are no earlier turns (`in.Answer = source == "" && len(in.Previous) == 0`, `write.go:48-59`): that means nothing selected and nothing typed, since typed text takes the source's place (`write.go:48-53`). Such a request asks for a JSON answer `{title, content}` (`write.go:20-25`, `write.go:53-56`); a request with a source, or a follow-up, answers in plain text, and a follow-up replays the earlier turns as user/assistant history (`internal/compose/compose.go:395-400`). Before inserting, the deliver checks run with Replace; a refused insert sends the answer to the card with the reason (`write.go:199-208`). An insert activates the app the user was in first (`rewrite_box.go:17-25`). Over another app's full screen, where macOS shows no ordinary window, the card is a panel (`rewrite_box.go:22-25`). A failed request ends the session in the card, to try again (`write.go:62-66`; the card's buttons — reopen, retry, follow-up, copy, insert, close — are `session_answer.go:3-5`).
+A streaming answer is published at most every 40 ms (`internal/session/write.go:17-18`, `draftEvery`), carried by the Chapter 5 transport: `[DONE]` or a finish reason ends the reply, and a stream cut before either fails (Ch. 5 Step 8). The titled JSON is asked for only when the source is empty and there are no earlier turns (`in.Answer = source == "" && len(in.Previous) == 0`, `write.go:48-59`). Before `writeInput`, a Rewrite with no speech and typed text moves the typed text into the instruction and clears the typed field (`write.go:162-167`): typed text alone therefore leaves the source empty and gets the titled card. Typed text with speech stays; with no selection it becomes the source (`write.go:48-53`) and gets plain text. The titled request asks for a JSON answer `{title, content}` (`write.go:20-25`, `write.go:53-56`); a source or a follow-up answers in plain text, and a follow-up replays the earlier turns as user/assistant history (`internal/compose/compose.go:395-400`). Before inserting, the deliver checks run with Replace; a refused insert sends the answer to the card with the reason (`write.go:199-208`). An insert activates the app the user was in first (`rewrite_box.go:17-25`). Over another app's full screen, where macOS shows no ordinary window, the card is a panel (`rewrite_box.go:22-25`). A failed request ends the session in the card, to try again (`write.go:62-66`; the card's buttons — reopen, retry, follow-up, copy, insert, close — are `session_answer.go:3-5`).
 
 ### Next
 
