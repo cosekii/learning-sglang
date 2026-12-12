@@ -57,8 +57,8 @@
     en: 'The picture builds in order: three values outside their range are put back at start. Transparency 20 is clamped to 15, between 5 and 15. Interface size 0.97 snaps to the nearest offered size, 1. Opening length 1500 is not one of 3000, 2000 or 1000, so it becomes the default 2000. A last line says most other values are not checked: a shortcut Voxt cannot parse or a service id it does not know leaves that feature without a working shortcut or model.',
     zh: '画面按顺序形成：三个超出范围的值在启动时被放回去。透明度 20 夹到 15（范围 5 到 15）。界面大小 0.97 取最近的档位 1。开场长度 1500 不在 3000、2000、1000 里，换成默认 2000。最后一行说别的多数不检查：Voxt 读不懂的快捷键，或它不认识的服务 id，会让那个功能没有可用的快捷键或模型。',
   }, {
-    en: 'The picture builds in order: the page of switches in the database. Then the Keychain, holding the keys under llm.<id> and asr.<id>, which are never on the page. Then the shared ActNow settings.json, whose four values, language, proxy, Hub endpoints and model folder, win while family.follow says follow. The page keeps its own value once Voxt stops following.',
-    zh: '画面按顺序形成：数据库里那张装开关的纸。然后是钥匙串，钥匙存在 llm.<id> 和 asr.<id> 下，从不写在纸上。然后是共享的 ActNow settings.json，它的四个值（语言、代理、Hub 端点、模型目录）在 family.follow 说跟随时胜出。Voxt 不再跟随以后，纸上的值才作数。',
+    en: 'The picture builds in order: the page of switches in the database. Then the Keychain, holding the keys under llm.<id> and asr.<id>, which are never on the page. Then the shared ActNow settings.json, which this Mac\'s other ActNow apps read too; its four values, language, proxy, Hub endpoints and model folder, win while family.follow says follow. The page keeps its own value once Voxt stops following.',
+    zh: '画面按顺序形成：数据库里那张装开关的纸。然后是钥匙串，钥匙存在 llm.<id> 和 asr.<id> 下，从不写在纸上。然后是共享的 ActNow settings.json，同一台 Mac 上别的 ActNow 应用也读它；它的四个值（语言、代理、Hub 端点、模型目录）在 family.follow 说跟随时胜出。Voxt 不再跟随以后，纸上的值才作数。',
   }, {
     en: 'The picture builds in order: three ways back. A backup copied over the database restores the page. Reset all settings returns the page to defaults. Deleting the settings:app row makes the setup guide run again. Every way forgets the language-model setups, and every way leaves their keys in the Keychain. The chapter closes on the one page behind every switch the book met.',
     zh: '画面按顺序形成：三条退路。把备份复制回数据库，整张纸恢复。恢复全部设置把纸变回默认。删掉 settings:app 那一行，设置向导会重跑。每条路都会忘掉语言模型设置，每条路都把钥匙留在钥匙串。本章收尾：这本书见过的每个开关，背后都是这一张纸。',
@@ -486,7 +486,7 @@
         {/if}
       {:else if step === 5}
         <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('NOT ON THE PAGE', '不在这张纸上')}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('keys and four shared values live elsewhere', '钥匙和四个共享值住在别处')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('keys and four values shared with other apps', '钥匙和与别的应用共享的四个值')}</text>
         {#if !phone}
           <rect x="16" y="70" width="330" height="400" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="34" y="94" class="label blue">{t('THE PAGE', '这张纸')}</text>
@@ -509,6 +509,7 @@
             <text x="392" y="384" class="mono">models.root</text>
             <text x="392" y="416" class="detail">{t('shared wins while family.follow says follow', '跟随时，共享值胜出')}</text>
             <text x="392" y="440" class="detail">{t('Voxt’s own value counts once it stops following', '不再跟随后，才用纸上的值')}</text>
+            <text x="392" y="462" class="detail">{t('the same Mac’s other ActNow apps read it too', '同一台 Mac 上别的 ActNow 应用也读它')}</text>
           {/if}
           {#if phase >= 3}
             <line x1="346" y1="150" x2="374" y2="150" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#sp-arrow)" />
@@ -538,6 +539,7 @@
             <text x="28" y="502" class="mono">models.root</text>
             <text x="28" y="534" class="detail">{t('shared wins while following', '跟随时共享值胜出')}</text>
             <text x="28" y="556" class="detail">{t('then Voxt’s own value counts', '之后才用纸上自己的值')}</text>
+            <text x="28" y="580" class="detail">{t('the same Mac’s other ActNow apps read it too', '同一台 Mac 上别的 ActNow 应用也读它')}</text>
           {/if}
           {#if phase >= 3}
             <text x="28" y="202" class="tag">{t('not on the page', '不在这张纸上')}</text>

@@ -103,11 +103,11 @@ So far everything is on the one page. Step 6 shows the two other places settings
 
 - **The page** holds every switch and its own value: `voxtnew.db`, `documents`, `settings:app`.
 - **The Keychain** service `VoxtNew` holds the keys under `llm.<id>` and `asr.<id>`; they are never on the page or in the log.
-- **The shared file** `ActNow/settings.json` holds four values: `general.language`, `network.proxy`, `network.hfEndpoints` and `models.root`. While `family.follow` says follow, the shared value wins; Voxt's own value counts once it stops following.
+- **The shared file** `ActNow/settings.json` is read by this Mac's other ActNow apps too, and holds four values: `general.language`, `network.proxy`, `network.hfEndpoints` and `models.root`. While `family.follow` says follow, the shared value wins; Voxt's own value counts once it stops following.
 
 ### In code
 
-The secrets package keeps API keys and the ChatGPT sign-in in the login Keychain, service `VoxtNew`, accounts `llm.<provider>` and `asr.<provider>`, and never in the settings, the database or the logs (`Voxt/internal/secrets/secrets.go:3-6,46-47`; `Voxt/docs/settings.md:10`). `Family.Follow` is the per-key switch, and `Follows` returns true for a missing key (`Voxt/internal/settings/family.go:20-25,46-49`); the four shared keys are listed at `family.go:22-24` and `docs/settings.md:60-69`.
+The secrets package keeps API keys and the ChatGPT sign-in in the login Keychain, service `VoxtNew`, accounts `llm.<provider>` and `asr.<provider>`, and never in the settings, the database or the logs (`Voxt/internal/secrets/secrets.go:3-6,46-47`; `Voxt/docs/settings.md:10`). `Family.Follow` is the per-key switch, and `Follows` returns true for a missing key (`Voxt/internal/settings/family.go:20-25,46-49`); the four shared keys are listed at `family.go:22-24` and `docs/settings.md:60-69`. The file is shared with the other apps on this Mac that use its model library (`docs/settings.md:60`).
 
 ### Next
 

@@ -103,11 +103,11 @@
 
 - **这张纸**装着每个开关和它自己的值：`voxtnew.db`、`documents`、`settings:app`。
 - **钥匙串**的 service `VoxtNew` 把钥匙存在 `llm.<id>` 和 `asr.<id>` 下；它们从不写在纸上，也不进日志。
-- **共享文件** `ActNow/settings.json` 装着四个值：`general.language`、`network.proxy`、`network.hfEndpoints`、`models.root`。`family.follow` 说跟随时，共享值胜出；不再跟随后，才用 Voxt 自己的值。
+- **共享文件** `ActNow/settings.json` 同一台 Mac 上别的 ActNow 应用也读它，装着四个值：`general.language`、`network.proxy`、`network.hfEndpoints`、`models.root`。`family.follow` 说跟随时，共享值胜出；不再跟随后，才用 Voxt 自己的值。
 
 ### 代码里
 
-secrets 包把 API key 和 ChatGPT 登录放在登录钥匙串里，service 是 `VoxtNew`，账号是 `llm.<provider>` 和 `asr.<provider>`，从不写进设置、数据库或日志（`Voxt/internal/secrets/secrets.go:3-6,46-47`；`Voxt/docs/settings.md:10`）。`Family.Follow` 是按每个键的开关，`Follows` 对缺的键返回 true（`Voxt/internal/settings/family.go:20-25,46-49`）；四个共享键在 `family.go:22-24` 和 `docs/settings.md:60-69` 列出。
+secrets 包把 API key 和 ChatGPT 登录放在登录钥匙串里，service 是 `VoxtNew`，账号是 `llm.<provider>` 和 `asr.<provider>`，从不写进设置、数据库或日志（`Voxt/internal/secrets/secrets.go:3-6,46-47`；`Voxt/docs/settings.md:10`）。`Family.Follow` 是按每个键的开关，`Follows` 对缺的键返回 true（`Voxt/internal/settings/family.go:20-25,46-49`）；四个共享键在 `family.go:22-24` 和 `docs/settings.md:60-69` 列出。这个文件和同一台 Mac 上其他用这个模型库的应用共享（`docs/settings.md:60`）。
 
 ### 下一步
 
