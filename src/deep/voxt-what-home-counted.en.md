@@ -44,7 +44,7 @@ Where do those four counts go? Step 3 shows the document that holds them.
 
 - Two shelves: the **history** keeps each result's full text; the **activity:days** document keeps the counts.
 - The recording is not with every entry. It is kept only when `KeepAudio` is on, or as a retry copy for 7 days after a failure or cancel (Ch. 9 Step 5).
-- The document shows one entry wrapped in a `days` map, `{"days": {"2026-12-01": {"count": 4, "chars": 3200, "spoken": 3600, "audio_ms": 1500000}}}`, and a line that it holds no words.
+- The document shows one entry wrapped in a `days` map, `{"days": {"2026-12-01": {"count": 4, "chars": 3200, "spoken": 3600, "audio_ms": 1500000}}}`, and a line that it holds no words. The stage reads 1,500,000 ms as 25 minutes of speech, and only a day with results gets an entry.
 - A last line says Clear history keeps this document and Erase everything removes it on its success path. The document is a key in the SQLite database `voxtnew.db`, not a file of its own.
 
 ### In code

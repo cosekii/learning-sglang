@@ -1,0 +1,146 @@
+{
+  "en1440_direct": {
+    "p0": {
+      "counter": "03 / 06",
+      "step": "2",
+      "phase": "0",
+      "final": "3",
+      "hasJson": false,
+      "hasActivity": true,
+      "hasMin": false,
+      "hasSkip": false,
+      "sha": "852d1420f7a0536b"
+    },
+    "pf": {
+      "counter": "03 / 06",
+      "step": "2",
+      "phase": "3",
+      "final": "3",
+      "hasJson": true,
+      "hasActivity": true,
+      "hasMin": true,
+      "hasSkip": true,
+      "sha": "7df97b42a39c8987"
+    }
+  },
+  "en1440_prev": {
+    "p0": {
+      "counter": "03 / 06",
+      "step": "2",
+      "phase": "0",
+      "final": "3",
+      "hasJson": false,
+      "hasActivity": true,
+      "hasMin": false,
+      "hasSkip": false,
+      "sha": "f2442a0376d0e326"
+    },
+    "pf": {
+      "counter": "03 / 06",
+      "step": "2",
+      "phase": "3",
+      "final": "3",
+      "hasJson": true,
+      "hasActivity": true,
+      "hasMin": true,
+      "hasSkip": true,
+      "sha": "4f69fb71c302d681"
+    }
+  },
+  "zh1440_direct": {
+    "p0": {
+      "counter": "03 / 06",
+      "step": "2",
+      "phase": "0",
+      "final": "3",
+      "hasJson": false,
+      "hasActivity": true,
+      "hasMin": false,
+      "hasSkip": false,
+      "sha": "810320b8fbfe7cc6"
+    },
+    "pf": {
+      "counter": "03 / 06",
+      "step": "2",
+      "phase": "3",
+      "final": "3",
+      "hasJson": true,
+      "hasActivity": true,
+      "hasMin": true,
+      "hasSkip": true,
+      "sha": "ffe1f5f4b5dd8b0b"
+    }
+  },
+  "zh1440_prev": {
+    "p0": {
+      "counter": "03 / 06",
+      "step": "2",
+      "phase": "0",
+      "final": "3",
+      "hasJson": false,
+      "hasActivity": true,
+      "hasMin": false,
+      "hasSkip": false,
+      "sha": "daf41d9ddb7eda54"
+    },
+    "pf": {
+      "counter": "03 / 06",
+      "step": "2",
+      "phase": "3",
+      "final": "3",
+      "hasJson": true,
+      "hasActivity": true,
+      "hasMin": true,
+      "hasSkip": true,
+      "sha": "1265f5d3a3827c1d"
+    }
+  },
+  "zh390_direct": {
+    "p0": {
+      "counter": "03 / 06",
+      "step": "2",
+      "phase": "0",
+      "final": "3",
+      "hasJson": false,
+      "hasActivity": true,
+      "hasMin": false,
+      "hasSkip": false,
+      "sha": "2b0f63e46ecf8282"
+    },
+    "pf": {
+      "counter": "03 / 06",
+      "step": "2",
+      "phase": "3",
+      "final": "3",
+      "hasJson": true,
+      "hasActivity": true,
+      "hasMin": true,
+      "hasSkip": true,
+      "sha": "161dc4e54532d6ba"
+    }
+  },
+  "zh390_prev": {
+    "p0": {
+      "counter": "03 / 06",
+      "step": "2",
+      "phase": "0",
+      "final": "3",
+      "hasJson": false,
+      "hasActivity": true,
+      "hasMin": false,
+      "hasSkip": false,
+      "sha": "d6a8f05fb390b3a2"
+    },
+    "pf": {
+      "counter": "03 / 06",
+      "step": "2",
+      "phase": "3",
+      "final": "3",
+      "hasJson": true,
+      "hasActivity": true,
+      "hasMin": true,
+      "hasSkip": true,
+      "sha": "24a2bc1df37b1a98"
+    }
+  }
+}

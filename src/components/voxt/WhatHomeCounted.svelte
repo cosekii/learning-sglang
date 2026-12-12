@@ -304,8 +304,9 @@
             <text x="358" y="170" class="mono">{'    "count": 4, "chars": 3200,'}</text>
             <text x="358" y="194" class="mono">{'    "spoken": 3600,'}</text>
             <text x="358" y="218" class="mono">{'    "audio_ms": 1500000'}</text>
+            <text x="560" y="218" class="detail">{t('= 25 min', '= 25 分钟')}</text>
             <text x="358" y="242" class="mono">{'  }}}'}</text>
-            <text x="358" y="280" class="detail">{t('one entry per day your Mac shows; no text is stored', '按你的 Mac 上显示的日期一天一条；不存文字')}</text>
+            <text x="358" y="280" class="detail">{t('one entry per day on your Mac that has results; no text is stored', '按你 Mac 上的日期，有结果的日子一天一条；不存文字')}</text>
           {/if}
           {#if phase >= 3}
             <text x="358" y="300" class="detail">{t('activity:days is a key (a named slot) in voxtnew.db, not a file', 'activity:days 是 voxtnew.db 里的一把钥匙（一个命名格子），不是文件')}</text>
@@ -330,8 +331,9 @@
             <text x="28" y="356" class="mono">{'    count: 4, chars: 3200,'}</text>
             <text x="28" y="378" class="mono">{'    spoken: 3600,'}</text>
             <text x="28" y="400" class="mono">{'    audio_ms: 1500000'}</text>
+            <text x="190" y="400" class="detail">{t('= 25 min', '= 25 分钟')}</text>
             <text x="28" y="422" class="mono">{'  }}}'}</text>
-            <text x="28" y="440" class="detail">{t('no text stored', '不存文字')}</text>
+            <text x="28" y="440" class="detail">{t('per day with results · no text stored', '有结果的日子才一条 · 不存文字')}</text>
           {/if}
           {#if phase >= 3}
             <rect x="12" y="460" width="276" height="140" rx="10" fill="var(--bg)" stroke="var(--line)" />

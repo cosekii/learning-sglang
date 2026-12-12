@@ -14118,3 +14118,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **finding 计数**：scoped 易读修正，新增／关闭 **0／0**；Voxt-116～125 暂缓，135～143 已推待审。
 - **提交**：`[d] Gloss Voxt Ch.22 Step 3's local day and key, with the review`，含组件、双语 deep、生成 transcript、评估脚本／结果／探针与本节；推 `origin/tutorials`。
 - **下一步（本线）**：不等复审；下一单元取 Ch.23／24／26 或附录的同类缺口，避开已推待审的 Voxt-135～143 与暂缓的 116～125。
+
+## lane d · 2026-12-12 03:40 · Ch.22 Step 3 评估更正：顺序 scope 的重读、六入口真两相矩阵与评分撤回
+
+- **撤回上一段**：03:15 段的「R3=2、零洞、12/12」和「两个读者都把四个数答对」不成立。上一段的冷读只喂当前章 Steps 1–3（newcomer scope），却用第 9／20 章去消掉 `History`／`voxtnew.db`，违反 EVAL §183；30b 的 Q6 还没答「跳过的日子」，30b 的 Q5 只给字段含义、没给 4／3,200／3,600／1,500,000。全部按证据重算。
+- **改用的 scope**：本轮把 **Ch.9（history）＋ Ch.20（voxtnew.db）＋ 当前 Ch.22 Steps 1–3** 一起喂入，声明为 `sequential: Ch.9 + Ch.20 + current Steps 1-3`；脚本 `.bot/out/voxt22-step3-coldread.mjs`，原始回答 `.bot/out/voxt22-step3-eval/coldread.json`，同时保留 before（`git show 937168d6` 的旧 transcript）与 after 两份。
+- **本轮文本改动（随这次评估提交）**：① 在 `audio_ms: 1500000` 旁加 `= 25 min`／`= 25 分钟`（桌面与手机、JSON 同行右侧），给 R5 一个能感受到的比较；② 桌面的「one entry per day your Mac shows」改成「one entry per day on your Mac that has results」，手机改成「per day with results」，直接回答「没有结果的日子就没有条目」；双语 deep 的 Step 3 `On the stage` 同步 25 分钟与「只有有结果的日子才有条目」。上一段的 `local day` 与 `key` 白话保留。
+- **顺序 scope 冷读结果（after）**：`qwen3:4b` 与 `qwen3:30b` 的 Q1 都正确复述「计数存进 activity:days、不含文字」，Q2 四个字段全对，Q3 正确，**Q4 都是 NONE**（History 在 Ch.9、voxtnew.db 在 Ch.20 已定义），**Q6 都是 NONE**（跳过的日子已由「per day with results」回答）。Q5：4b 给出 `4／3200／3600／1500000` 并注明「1500000 = 25 minutes」；30b 给出四个字段的含义但没复述字面数字。**只报各自实际答出的内容，不再声称两者都答对数字。**
+- **六入口两相机理矩阵（`.bot/out/voxt22-step3-matrix.mjs` → `matrix.json`，本轮重写）**：English desktop／中文 desktop／中文 390 px × direct（`?step=3`）／previous（`?step=2` 再按 →），每格都在 **phase 0** 与 **phase 3** 各拍一张。六格全部断言：counter **`03 / 06`**、`data-animation-step="2"`、p0 `phase=0`、pf `phase=3=final`、`chars` JSON **false→true**、p0／pf SHA-256 **不同**（例：zh390-direct `2b0f63e4…` → `161dc4e5…`，zh390-prev `d6a8f05f…` → `24a2bc1d…`）。这修掉上一版 zh390 p0／pf 同哈希、桌面只差徽标的假证据。
+- **评分（按本轮证据重算）**：R1 **2**（两读者 Q1 复述正确）／R2 **2**（本步一个新概念：计数住进自己的文档）／R3 **2**（顺序 scope 下 Q4 均 NONE，local day 与 key 已白话）／R4 **2**（readability 0）／R5 **2**（4b 读出 `1500000 ms = 25 min`，舞台同行已写 `= 25 min`）／R6 **2**（六入口 phase 0→3 时 JSON 框出现，SHA 不同）＝ **12/12**。洞：顺序 scope 下 **0**。十二项：#2／#3／#7／#8／#9／#10／#11／#12＝**2**；**#4／#5 记 unrun**——上一段用 7B VLM 代理判 2 已撤回，六张有效 p0／pf 帧留给可靠视觉复审；#1／#6 不适用。
+- **硬门（dev 4329，收尾已停）**：`npm run build` **122 页**；`BOOK=voxt ONLY=22 npm run transcript` **6 steps** 无 flag；英中 mobile 三宽与 `STEP=3 LANG=zh` 三宽均 `no layout breaks`；`STEP=3 npm run readability` **0 mechanical**；`deep-check 22` **6 steps ok**；`zh-check` **all clear**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **证据路径**：12 张真两相帧 `.bot/out/voxt22-step3-eval/matrix-{en1440,zh1440,zh390}-{direct,prev}-{p0,pf}.png`；`matrix.json`、`coldread.json`、脚本 `voxt22-step3-matrix.mjs`／`voxt22-step3-coldread.mjs` 一并强制提交；旧 `results.json`／`probe.json` 只作历史，不再作为本轮证据。
+- **finding 计数**：scoped 修正，新增／关闭 **0／0**；Voxt-116～125 暂缓，135～143 已推待审。
+- **提交**：`[d] Add Ch.22 Step 3's 25-minute and skipped-day text with a real two-phase matrix`，含组件、双语 deep、生成 transcript、矩阵／冷读脚本与结果、本节；推 `origin/tutorials`。
+- **下一步（本线）**：R6 的人眼节奏与 #4／#5 仍留 unrun 给复审；下一单元取 Ch.23／24／26 或附录的同类缺口。
