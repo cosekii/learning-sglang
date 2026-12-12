@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { LOAD_MODEL_SGLANG_COMMIT, LOAD_MODEL_INPUT_SIZE, LOAD_MODEL_SHARDS, LOAD_MODEL_QKV_OUTPUT_SIZE, LOAD_MODEL_QKV_ELEMENTS, LOAD_MODEL_TOTAL_ELEMENTS, LOAD_MODEL_TOTAL_BYTES, LOAD_MODEL_TOTAL_MIB, LOAD_MODEL_BYTES_PER_MIB, LOAD_MODEL_NAME_PREFIX, LOAD_MODEL_QKV_NAME, LOAD_MODEL_QKV_MAPPING } from '../../ml-sys/numbers';
+  import { LOAD_MODEL_SGLANG_COMMIT, LOAD_MODEL_INPUT_SIZE, LOAD_MODEL_SHARDS, LOAD_MODEL_QKV_OUTPUT_SIZE, LOAD_MODEL_QKV_ELEMENTS, LOAD_MODEL_TOTAL_ELEMENTS, LOAD_MODEL_TOTAL_BYTES, LOAD_MODEL_TOTAL_MIB, LOAD_MODEL_BYTES_PER_MIB, LOAD_MODEL_NAME_PREFIX, LOAD_MODEL_QKV_NAME, LOAD_MODEL_QKV_MAPPING, LOAD_MODEL_COPY_SAMPLES, LOAD_MODEL_BAD_K_ROWS, LOAD_MODEL_KV_OUTPUT_SIZE } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -46,13 +46,32 @@
         L('No values copied here. How are values written?', '本页尚未复制数值。数值怎样写入？'),
       ],
     },
+    {
+      caption: "The loader checks each tensor's shape, then copies it into its own rows. A mismatch raises an error before copy_.",
+      captionZh: '加载器先核对形状，再把张量写入自己的行段。形状不符会在 copy_ 前报错。',
+      title: 'Three copies fill one fused parameter', titleZh: '三次写入填满一个 fused 参数',
+      mobileTitle: 'check → copy', mobileTitleZh: '核对 → 写入',
+      subtitle: L('narrow = selects existing rows · copy_ = writes values there', 'narrow = 选中已有行段 · copy_ = 把数值写进去'),
+      footnote: L('constructed markers · assertions enabled · no model run', '构造标记值 · 启用断言 · 未运行模型'),
+      sourceNote: L('unquantized weight_loader · TP1', '未量化 weight_loader · TP1'),
+      actions: [
+        L("Q enters weight_loader with shard ID q.", 'Q 带着 shard ID q 进入 weight_loader。'),
+        L('narrow selects Q rows. The two shapes match.', 'narrow 选中 Q 行段，两边形状一致。'),
+        L('copy_ writes Q values into those same rows.', 'copy_ 把 Q 数值写入同一段行。'),
+        L('K gets its own row view and shape check.', 'K 选中自己的行段，并核对形状。'),
+        L('copy_ writes K without changing Q.', 'copy_ 写入 K，不改变 Q。'),
+        L('V gets the last row view and shape check.', 'V 选中最后一段行，并核对形状。'),
+        L(`copy_ writes V. All ${LOAD_MODEL_TOTAL_MIB} MiB are now in place.`, `copy_ 写入 V，${LOAD_MODEL_TOTAL_MIB} MiB 全部就位。`),
+        L(`${LOAD_MODEL_TOTAL_MIB} MiB copied. How does attention split QKV?`, `${LOAD_MODEL_TOTAL_MIB} MiB 已写入。attention 怎样拆开 QKV？`),
+      ],
+    },
   ];
 
   let step = $state(0);
   const cur = $derived(scenes[step]);
   $effect(() => {
     const q = Number(new URLSearchParams(window.location.search).get('step'));
-    if (q === 1 || q === 2) step = q - 1;
+    if (q >= 1 && q <= scenes.length) step = q - 1;
   });
   let phone = $state(false);
   let reduceMotion = $state(false);
@@ -88,6 +107,9 @@
   const current = $derived(cur.actions[Math.min(phase, cur.actions.length - 1)]);
   const W = $derived(phone ? 300 : 720);
   const H = $derived(phone ? 360 : 560);
+  const selectionPhase = (index: number) => index * 2 + 1;
+  const copiedPhase = (index: number) => index * 2 + 2;
+  const valueList = (values: number[]) => `[${values.join(', ')}]`;
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.actions.length - 1}>
@@ -191,7 +213,7 @@
           {/if}
         </g>
       {/if}
-      {:else}
+      {:else if step === 1}
       {#if !phone}
         <rect x="20" y="100" width="330" height="340" rx="12" fill="var(--panel)" stroke="var(--line)" />
         <text x="38" y="126" class="boxtitle">{t('CHECKPOINT NAMES · FILES UNCHANGED', 'CHECKPOINT 名称 · 文件不变')}</text>
@@ -290,12 +312,121 @@
           {/if}
         </g>
       {/if}
+      {:else}
+      {#if !phone}
+        <rect x="20" y="100" width="330" height="340" rx="12" fill="var(--panel)" stroke="var(--line)" />
+        <text x="38" y="126" class="boxtitle">{t('CHECKPOINT · CONSTRUCTED VALUE MARKERS', 'CHECKPOINT · 构造的数值标记')}</text>
+        <text x="38" y="148" class="small">{t('row 0, columns 0–2 shown · copy_ writes whole tensors', '只展示第 0 行、第 0–2 列 · copy_ 写入整个张量')}</text>
+        {#each LOAD_MODEL_COPY_SAMPLES as sample}
+          {@const y = 164 + sample.index * 82}
+          {@const selected = phase >= selectionPhase(sample.index)}
+          {@const copied = phase >= copiedPhase(sample.index)}
+          <g data-copy-source={sample.id} data-state={copied ? 'copied' : selected ? 'checking' : 'waiting'}>
+            <rect x="36" y={y} width="298" height="70" rx="9" fill={selected ? sample.soft : 'var(--bg)'} stroke={selected ? sample.color : 'var(--line)'} stroke-dasharray={selected ? undefined : '4 3'} />
+            <rect x="48" y={y + 11} width="11" height="11" rx="2" fill={sample.color} />
+            <text x="68" y={y + 21} class="boxtitle">{sample.id.toUpperCase()} · [{fmt(sample.outputSize)} × {fmt(LOAD_MODEL_INPUT_SIZE)}] · shard {sample.shardId}</text>
+            <text x="50" y={y + 43} class="mono">[0, 0:{sample.values.length}] = {valueList(sample.values)}</text>
+            <text x="50" y={y + 62} class="small">{copied ? t('copied by copy_', '已由 copy_ 写入') : selected ? t('shape matches · ready to copy', '形状一致 · 等待写入') : t('waiting for its loader call', '等待本次加载调用')}</text>
+          </g>
+        {/each}
+
+        <rect x="370" y="100" width="330" height="340" rx="12" fill="var(--panel)" stroke="var(--line)" />
+        <text x="388" y="126" class="boxtitle">{t('qkv_proj.weight · EXISTING STORAGE', 'qkv_proj.weight · 已有存储空间')}</text>
+        <text x="388" y="148" class="small">{t('output_dim = 0 = rows · narrow makes a view', 'output_dim = 0 = 行 · narrow 产生一个视图')}</text>
+        <text x="388" y="170" class="mono">param.data · [{fmt(LOAD_MODEL_QKV_OUTPUT_SIZE)} × {fmt(LOAD_MODEL_INPUT_SIZE)}]</text>
+        {#each LOAD_MODEL_QKV_MAPPING as mapping}
+          {@const y = 184 + (mapping.startRow / LOAD_MODEL_QKV_OUTPUT_SIZE) * 216}
+          {@const h = (mapping.outputSize / LOAD_MODEL_QKV_OUTPUT_SIZE) * 216}
+          {@const selected = phase >= selectionPhase(mapping.index)}
+          {@const copied = phase >= copiedPhase(mapping.index)}
+          <g data-copy-band={mapping.id} data-state={copied ? 'copied' : selected ? 'narrowed' : 'waiting'}>
+            <rect x="388" y={y} width="294" height={h} fill={selected ? mapping.soft : 'var(--bg)'} stroke={selected ? mapping.color : 'var(--line)'} stroke-dasharray={selected ? undefined : '4 3'} />
+            {#if mapping.id === 'q'}
+              <text x="402" y={y + 26} class="boxtitle">Q · rows {fmt(mapping.startRow)}–{fmt(mapping.endRow - 1)}</text>
+              <text x="402" y={y + 50} class="mono">narrow(0, {fmt(mapping.startRow)}, {fmt(mapping.outputSize)})</text>
+              <text x="402" y={y + 74} class="small">{copied ? t('values written in place', '数值已原地写入') : selected ? t('view selected · shape checked', '视图已选中 · 形状已核对') : t('not selected or written', '尚未选中或写入')}</text>
+            {:else}
+              <text x="402" y={y + 13} class="boxtitle">{mapping.id.toUpperCase()} · rows {fmt(mapping.startRow)}–{fmt(mapping.endRow - 1)}</text>
+              <text x="402" y={y + 31} class="small">{copied ? t('written', '已写入') : selected ? t('view + shape ✓', '视图 + 形状 ✓') : t('waiting', '等待')}</text>
+            {/if}
+          </g>
+        {/each}
+
+        <g data-shape-check data-state={phase === 7 ? 'mismatch' : phase === 0 ? 'idle' : phase % 2 === 1 ? 'checking' : 'copying'}>
+          {#if phase === 0}
+            <text x="38" y="422" class="mono">weight_loader(param, loaded_weight, shard_id)</text>
+          {:else if phase === 7}
+            <text x="38" y="422" class="mono">SEPARATE K_bad [{fmt(LOAD_MODEL_BAD_K_ROWS)}×{fmt(LOAD_MODEL_INPUT_SIZE)}] ≠ [{fmt(LOAD_MODEL_KV_OUTPUT_SIZE)}×{fmt(LOAD_MODEL_INPUT_SIZE)}] → AssertionError · no copy_</text>
+          {:else}
+            {#each LOAD_MODEL_QKV_MAPPING as mapping}
+              {#if phase === selectionPhase(mapping.index)}
+                <text x="38" y="422" class="mono">{mapping.id.toUpperCase()} narrow(0, {fmt(mapping.startRow)}, {fmt(mapping.outputSize)}) · shapes [{fmt(mapping.outputSize)}×{fmt(LOAD_MODEL_INPUT_SIZE)}] = [{fmt(mapping.outputSize)}×{fmt(LOAD_MODEL_INPUT_SIZE)}] ✓</text>
+              {:else if phase === copiedPhase(mapping.index)}
+                <text x="38" y="422" class="mono">{mapping.id.toUpperCase()} param_data = selected {mapping.id.toUpperCase()} rows · param_data.copy_(loaded_weight = {mapping.id.toUpperCase()})</text>
+              {/if}
+            {/each}
+          {/if}
+        </g>
+
+        <g data-copy-summary data-state={phase >= 6 ? 'all-copied' : 'copying'}>
+          <rect x="20" y="448" width="680" height="76" rx="11" fill="var(--panel)" stroke={phase >= 6 ? 'var(--fg)' : 'var(--line)'} />
+          {#each LOAD_MODEL_COPY_SAMPLES as sample}
+            {@const copied = phase >= copiedPhase(sample.index)}
+            <text x="38" y={470 + sample.index * 22} class="mono" data-copy-ledger={sample.id} data-state={copied ? 'copied' : 'waiting'}>{copied ? `${sample.id.toUpperCase()} [0,0:${sample.values.length}] → qkv[${fmt(sample.startRow)},0:${sample.values.length}] = ${valueList(sample.values)}` : `${sample.id.toUpperCase()} → rows ${fmt(sample.startRow)}–${fmt(sample.endRow - 1)} · ${t('waiting', '等待')}`}</text>
+          {/each}
+        </g>
+      {:else}
+        <text x="14" y="100" class="small">{t('constructed markers · row 0, columns 0–2', '构造标记 · 第 0 行、第 0–2 列')}</text>
+        {#each LOAD_MODEL_COPY_SAMPLES as sample}
+          {@const y = 108 + sample.index * 33}
+          {@const selected = phase >= selectionPhase(sample.index)}
+          {@const copied = phase >= copiedPhase(sample.index)}
+          <g data-copy-source={sample.id} data-state={copied ? 'copied' : selected ? 'checking' : 'waiting'}>
+            <rect x="12" y={y} width="276" height="31" rx="6" fill={selected ? sample.soft : 'var(--bg)'} stroke={selected ? sample.color : 'var(--line)'} stroke-dasharray={selected ? undefined : '4 3'} />
+            <text x="22" y={y + 13} class="boxtitle">{sample.id.toUpperCase()} [{fmt(sample.outputSize)}×{fmt(LOAD_MODEL_INPUT_SIZE)}] · shard {sample.shardId}</text>
+            <text x="22" y={y + 27} class="mono">{valueList(sample.values)} · {copied ? t('copied', '已写入') : selected ? t('shape ✓', '形状 ✓') : t('waiting', '等待')}</text>
+          </g>
+        {/each}
+        <text x="14" y="216" class="boxtitle">qkv_proj.weight · {t('existing rows', '已有行段')}</text>
+        {#each LOAD_MODEL_QKV_MAPPING as mapping}
+          {@const x = 20 + (mapping.startRow / LOAD_MODEL_QKV_OUTPUT_SIZE) * 260}
+          {@const w = (mapping.outputSize / LOAD_MODEL_QKV_OUTPUT_SIZE) * 260}
+          {@const selected = phase >= selectionPhase(mapping.index)}
+          {@const copied = phase >= copiedPhase(mapping.index)}
+          <g data-copy-band={mapping.id} data-state={copied ? 'copied' : selected ? 'narrowed' : 'waiting'}>
+            <rect x={x} y="224" width={w} height="24" fill={selected ? mapping.soft : 'var(--bg)'} stroke={selected ? mapping.color : 'var(--line)'} stroke-dasharray={selected ? undefined : '4 3'} />
+            <text x={x + w / 2} y="241" text-anchor="middle" class="boxtitle">{mapping.id.toUpperCase()}</text>
+          </g>
+        {/each}
+        <g data-shape-check data-state={phase === 7 ? 'mismatch' : phase === 0 ? 'idle' : phase % 2 === 1 ? 'checking' : 'copying'}>
+          {#if phase === 0}
+            <text x="14" y="266" class="mono">weight_loader(param, tensor, shard_id)</text>
+          {:else if phase === 7}
+            <text x="14" y="264" class="mono">K_bad [{fmt(LOAD_MODEL_BAD_K_ROWS)}×{fmt(LOAD_MODEL_INPUT_SIZE)}] ≠ [{fmt(LOAD_MODEL_KV_OUTPUT_SIZE)}×{fmt(LOAD_MODEL_INPUT_SIZE)}]</text>
+            <text x="14" y="280" class="small">{t('separate bad input · AssertionError · no copy_', '独立错误输入 · AssertionError · 不调用 copy_')}</text>
+          {:else}
+            {#each LOAD_MODEL_QKV_MAPPING as mapping}
+              {#if phase === selectionPhase(mapping.index)}
+                <text x="14" y="266" class="mono">{mapping.id.toUpperCase()} narrow(0, {fmt(mapping.startRow)}, {fmt(mapping.outputSize)}) · shapes ✓</text>
+              {:else if phase === copiedPhase(mapping.index)}
+                <text x="14" y="266" class="mono">{mapping.id.toUpperCase()} copy_ → rows {fmt(mapping.startRow)}–{fmt(mapping.endRow - 1)}</text>
+              {/if}
+            {/each}
+          {/if}
+        </g>
+        <g data-copy-summary data-state={phase >= 6 ? 'all-copied' : 'copying'}>
+          {#each LOAD_MODEL_COPY_SAMPLES as sample}
+            {@const copied = phase >= copiedPhase(sample.index)}
+            <text x="14" y={298 + sample.index * 16} class="mono" data-copy-ledger={sample.id} data-state={copied ? 'copied' : 'waiting'}>{copied ? `${sample.id.toUpperCase()} → qkv[${fmt(sample.startRow)},0:${sample.values.length}] = ${valueList(sample.values)}` : `${sample.id.toUpperCase()} → rows ${fmt(sample.startRow)}–${fmt(sample.endRow - 1)} · ${t('waiting', '等待')}`}</text>
+          {/each}
+        </g>
+      {/if}
       {/if}
       {#if !phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">SGLang {LOAD_MODEL_SGLANG_COMMIT.slice(0, 7)} · {t(cur.sourceNote.en, cur.sourceNote.zh)}</text>{/if}
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? (step === 0 ? t(`SGLang ${LOAD_MODEL_SGLANG_COMMIT.slice(0, 7)} · constructed accounts · no model run`, `SGLang ${LOAD_MODEL_SGLANG_COMMIT.slice(0, 7)} · 构造账 · 未运行模型`) : t('each real match writes immediately · no model run', '每次匹配立即写入 · 未运行模型')) : t(cur.footnote.en, cur.footnote.zh)}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? (step === 0 ? t(`SGLang ${LOAD_MODEL_SGLANG_COMMIT.slice(0, 7)} · constructed accounts · no model run`, `SGLang ${LOAD_MODEL_SGLANG_COMMIT.slice(0, 7)} · 构造账 · 未运行模型`) : step === 1 ? t('each real match writes immediately · no model run', '每次匹配立即写入 · 未运行模型') : t('constructed markers · no model run', '构造标记值 · 未运行模型')) : t(cur.footnote.en, cur.footnote.zh)}</text>
     </svg>
   </div>
-  <StepControls {step} total={2} caption={cur.caption} captionZh={cur.captionZh}
+  <StepControls {step} total={scenes.length} caption={cur.caption} captionZh={cur.captionZh}
     deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
 </figure>
 

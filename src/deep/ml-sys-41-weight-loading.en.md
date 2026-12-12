@@ -86,3 +86,53 @@ The v2 path reaches the same routing through `LlamaAttention.load_weights` at `l
 ### Next
 
 Step 3 follows `weight_loader(param, tensor, shard_id)` into the destination parameter and shows what gets written.
+
+## Step 3 · Shape checks guard three in-place copies
+
+> **In one line:** The unquantized loader selects each tensor's existing destination rows, checks its shape, and copies its values there; a separate bad shape stops before `copy_`.
+
+### On the stage
+
+- The three source cards keep the Step 1 shapes and Step 2 shard IDs. Their `[1,2,3]`, `[4,5,6]` and `[7,8,9]` rows are constructed markers for row 0, columns 0–2, not values read from a model. Each card changes from waiting, to shape-checked, to copied in its own loader call.
+- On desktop, the parameter panel sets `output_dim = 0`, so `narrow` selects rows. It explains that `narrow` makes a view of existing storage rather than another parameter. Phones show the same three destinations as horizontal Q, K and V bands.
+- The operation line follows Q, K and V in order. A selection phase shows `narrow(0, start, size)` and equal source/view shapes. The next phase shows `param_data.copy_(loaded_weight)` writing into those rows. Earlier bands stay copied when later tensors load.
+- The bottom ledger connects each source marker to its fused destination: Q starts at row 0, K at row 2,048 and V at row 2,560. The desktop source panel states that `copy_` writes whole tensors; the three visible values are only spot-check markers.
+- The final phase keeps all three successful copies and adds a separate `K_bad` counterexample. Its `[511 × 2048]` shape does not match the required `[512 × 2048]`, so the stage reports `AssertionError` and no `copy_`. This is not another call in the successful Q/K/V sequence. The final action says 12 MiB is in place and asks how attention splits QKV back into Q, K and V.
+
+### Formula and symbols
+
+$$D_i=P.\operatorname{narrow}(0,start_i,r_i)$$
+
+$$\operatorname{shape}(D_i)=\operatorname{shape}(W_i)=[r_i,c]$$
+
+$$D_i\xleftarrow{\mathrm{copy\_}}W_i$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $P$ | The existing fused `qkv_proj.weight` storage | Step 1, shape `[3072 × 2048]` |
+| $W_i$ | Checkpoint tensor Q, K or V | The three source cards |
+| $D_i$ | The view of $P$ assigned to tensor $i$ | `param.data.narrow(...)` in the loader |
+| $i$ | One of Q, K and V | Step 2's shard IDs |
+| $start_i$ | First fused row for tensor $i$, counting from zero | Step 2: 0, 2,048 and 2,560 |
+| $r_i$ | Rows in tensor $i$ and its destination view | Step 1: 2,048, 512 and 512 |
+| $c$ | Input columns, 2,048 | The same Llama attention layer |
+
+`narrow` selects an existing row view. It does not allocate a second fused parameter. In the source line, `param_data` is $D_i$ and `loaded_weight` is $W_i$. `copy_` then writes $W_i$ into that view, so the original $P$ changes in place.
+
+### The numbers on the stage
+
+- Q has shape `[2048 × 2048]`. Its destination is `narrow(0, 0, 2048)`. The marker check is `Q[0,0:3] = [1,2,3] → qkv[0,0:3] = [1,2,3]`.
+- K has shape `[512 × 2048]`. Its destination is `narrow(0, 2048, 512)`. The marker check is `K[0,0:3] = [4,5,6] → qkv[2048,0:3] = [4,5,6]`.
+- V has shape `[512 × 2048]`. Its destination is `narrow(0, 2560, 512)`. The marker check is `V[0,0:3] = [7,8,9] → qkv[2560,0:3] = [7,8,9]`.
+- After those three whole-tensor copies, all `2048 + 512 + 512 = 3072` rows have values, which is the 12 MiB capacity counted in Step 1. The three-value rows above check positions, not the total number of values copied.
+- The separate `K_bad` has 511 rows instead of 512. Therefore `[511 × 2048] ≠ [512 × 2048]`; with Python assertions enabled, the shape assertion raises before `copy_` and the separate bad tensor writes nothing.
+
+### Implementation boundary
+
+The selected path is the unquantized `QKVParallelLinear.weight_loader` at `python/sglang/srt/layers/linear.py:1329`. It reads `param.data` and `output_dim` at lines 1365–1366, computes Q/K/V offsets and sizes at lines 1448–1460, and narrows the destination at line 1496. Lines 1539–1542 assert equal shapes and then call `param_data.copy_(loaded_weight)`. The legacy Llama path supplies the parameter, tensor and shard ID at `python/sglang/srt/models/llama.py:714-726`.
+
+Standard PyTorch `Tensor.narrow` semantics make the destination a view sharing storage with the original parameter. The shape guard is a Python `assert`; running Python with `-O` disables that guard and is outside this chapter's configuration. This step does not cover quantized packing, TP sharding, already-fused checkpoints or the internals of `weight_loader_v2`. No model or checkpoint ran to produce the marker values.
+
+### Next
+
+Step 4 follows the loaded parameter into `forward_prepare_native`: `qkv_proj(hidden_states)` produces one fused result, and `split([q_size, kv_size, kv_size], dim=-1)` separates Q, K and V for attention.

@@ -86,3 +86,53 @@ v2 路径通过 `llama.py:297-311` 的 `LlamaAttention.load_weights` 和 `python
 ### 接下来
 
 第 3 步沿着 `weight_loader(param, tensor, shard_id)` 进入目标参数，看数值实际怎样写入。
+
+## 第 3 步 · 形状检查守住三次原地写入
+
+> **一句话：** 未量化加载器选中每个张量已有的目标行段，核对形状后写入数值；另一个错误形状会在 `copy_` 前停下。
+
+### 图上是什么
+
+- 三张来源卡保留第 1 步的形状和第 2 步的 shard ID。`[1,2,3]`、`[4,5,6]`、`[7,8,9]` 是第 0 行、第 0–2 列的构造标记，不是从模型读出的值。每张卡在自己的加载调用中依次从等待变为形状已核对，再变为已写入。
+- 桌面参数面板写出 `output_dim = 0`，所以 `narrow` 选择行。面板还说明 `narrow` 产生已有存储空间的视图，不会新建另一个参数。手机用横向 Q、K、V 色带保留同样三个目标。
+- 操作行按 Q、K、V 的顺序变化。选择相写出 `narrow(0, start, size)` 和相同的来源／视图形状；下一相写出 `param_data.copy_(loaded_weight)` 向这些行写入。后面的张量加载时，前面的行段仍保持已写入。
+- 底部账目把每个来源标记接到 fused 目标：Q 从第 0 行开始，K 从第 2,048 行开始，V 从第 2,560 行开始。桌面来源面板说明 `copy_` 写入整个张量；图上三个值只用于抽查位置。
+- 末相保留三次成功写入，并加入独立的 `K_bad` 反例。它的 `[511 × 2048]` 与要求的 `[512 × 2048]` 不一致，所以图上给出 `AssertionError`，且不调用 `copy_`。它不是成功 Q/K/V 序列中的另一次调用。末相动作行说明 12 MiB 已就位，并问 attention 怎样把 QKV 拆回 Q、K、V。
+
+### 公式与符号
+
+$$D_i=P.\operatorname{narrow}(0,start_i,r_i)$$
+
+$$\operatorname{shape}(D_i)=\operatorname{shape}(W_i)=[r_i,c]$$
+
+$$D_i\xleftarrow{\mathrm{copy\_}}W_i$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $P$ | 已有的 fused `qkv_proj.weight` 存储空间 | 第 1 步，形状 `[3072 × 2048]` |
+| $W_i$ | Q、K 或 V 的 checkpoint 张量 | 三张来源卡 |
+| $D_i$ | $P$ 中分给张量 $i$ 的视图 | 加载器里的 `param.data.narrow(...)` |
+| $i$ | Q、K、V 中的一个 | 第 2 步的 shard ID |
+| $start_i$ | 从 0 开始计数，张量 $i$ 的首个 fused 行 | 第 2 步：0、2,048、2,560 |
+| $r_i$ | 张量 $i$ 及其目标视图的行数 | 第 1 步：2,048、512、512 |
+| $c$ | 输入列数，2,048 | 同一个 Llama attention 层 |
+
+`narrow` 选中已有行段的视图，不会分配第二个 fused 参数。源码行中的 `param_data` 就是 $D_i$，`loaded_weight` 就是 $W_i$。随后 `copy_` 把 $W_i$ 写进这个视图，因此原来的 $P$ 会原地改变。
+
+### 代入图上的数
+
+- Q 的形状是 `[2048 × 2048]`，目标为 `narrow(0, 0, 2048)`。标记核对为 `Q[0,0:3] = [1,2,3] → qkv[0,0:3] = [1,2,3]`。
+- K 的形状是 `[512 × 2048]`，目标为 `narrow(0, 2048, 512)`。标记核对为 `K[0,0:3] = [4,5,6] → qkv[2048,0:3] = [4,5,6]`。
+- V 的形状是 `[512 × 2048]`，目标为 `narrow(0, 2560, 512)`。标记核对为 `V[0,0:3] = [7,8,9] → qkv[2560,0:3] = [7,8,9]`。
+- 三次整个张量写入后，`2048 + 512 + 512 = 3072` 行都有数值，正好占满第 1 步算出的 12 MiB 容量。上面的三值行只核对位置，不表示每次只复制三个值。
+- 独立的 `K_bad` 有 511 行而不是 512 行，所以 `[511 × 2048] ≠ [512 × 2048]`。启用 Python 断言时，形状断言先于 `copy_` 报错，这个独立错误张量不会写入任何值。
+
+### 实现边界
+
+本章选用 `python/sglang/srt/layers/linear.py:1329` 开始的未量化 `QKVParallelLinear.weight_loader`。它在第 1365–1366 行读取 `param.data` 和 `output_dim`，在第 1448–1460 行计算 Q/K/V 的 offset 和 size，并在第 1496 行收窄目标视图。第 1539–1542 行先断言两边形状一致，再调用 `param_data.copy_(loaded_weight)`。legacy Llama 路径在 `python/sglang/srt/models/llama.py:714-726` 传入参数、张量和 shard ID。
+
+按标准 PyTorch `Tensor.narrow` 语义，目标视图与原参数共享存储空间。形状检查使用 Python `assert`；`python -O` 会移除这道检查，本章不采用该配置。本步不展开量化打包、TP 切分、已经 fused 的 checkpoint 或 `weight_loader_v2` 的内部实现。标记值不是运行模型或 checkpoint 得到的。
+
+### 接下来
+
+第 4 步跟着装好的参数进入 `forward_prepare_native`：`qkv_proj(hidden_states)` 产生一个 fused 结果，再由 `split([q_size, kv_size, kv_size], dim=-1)` 拆回 attention 使用的 Q、K、V。

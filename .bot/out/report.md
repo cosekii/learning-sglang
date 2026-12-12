@@ -1,3 +1,19 @@
+## 2026-12-12 10:12 PST · lane k2 · ML Systems Ch.41 Step 3：形状检查后原地写入 Q/K/V
+
+- **范围与选单**：开始 HEAD＝`1cf68f9d`，工作树干净。开放 ML P0／P1 均已有已推修复材料，本轮不重复返工；只续 Ch.41 Step 3 与 Step 2→3 接缝，不改其他章、其他书或 `.bot/memory/`。本轮形成新步材料，修复既有 review finding **0**，新增／关闭 finding **0／0**；Ch.41 最终保持 `ready:false`，`src/ml-sys/chapters.ts` 和 `transcript/README.md` 最终零 diff。
+- **机制与来源**：固定 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的未量化 `QKVParallelLinear.weight_loader`。`linear.py:1365-1366` 读取 `param.data` 与 `output_dim`，`1448-1460` 计算 Q/K/V offset 和 size，`1496` 选中目标视图，`1539-1542` 先检查形状再调用 `param_data.copy_(loaded_weight)`。舞台用构造标记演 Q `[1,2,3]` → fused 第 0 行、K `[4,5,6]` → 第 2,048 行、V `[7,8,9]` → 第 2,560 行，同时说明实际会复制整个张量。独立 `K_bad [511×2048]` 与所需 `[512×2048]` 不符，在启用断言时于 `copy_` 前报错；它不进入成功序列。双语 deep 与 MDX 明确 `param_data` 是目标视图、`loaded_weight` 是当前 checkpoint 张量，以及 `python -O`、量化、TP 和 v2 内部不在本步范围。
+- **动画与接缝**：八相依次演 Q/K/V 各自的 `narrow + shape check → copy_`，前面的写入在后面加载时保持不变；末相保留三次写入、三组标记值、独立失败例和 `attention 怎样拆开 QKV` 的下一问。手机保留同一记录、目标行和失败例，reduced-motion 直接落在完整末相。所有形状、行号和标记都由 `numbers.ts` 推导并加 drift guard。
+- **独立复审与冷读**：`pstack-reviewer` 因配置模型不存在未运行，general fallback 完成源码、实现和 live-DOM 复审。首轮 NO-GO 只发现 handoff 改动后的 transcript／audit 未重采；重采后 GO。随后 newcomer 以 `newcomer: current transcript only` 冷读，指出 `param_data`／`loaded_weight` 映射不明；补齐舞台复制相、双语 deep 和 MDX 后，复读确认 **Step 3 特有空洞 0**，前置术语、fused 动机和后续 split 不纳入本步。general reviewer 终审 **GO：R1–R6＝12/12，原十二项＝24/24，0 个剩余 scoped must-fix**。R1：「加载器先检查每块张量的形状，再把它完整抄进同一个大格子的不同行；少一行就报错，不抄。」以上是作者侧材料，不是协调 verdict 或真实儿童冷读。scoped M/S/F/X＝**1/0/0/0**。
+- **最终硬门**：最终 `ready:false` 树上 `npm run build` **124 页**通过。Ch.41 transcript 连续两次 SHA-256 均为 `976a465340b45fdf59754be5178797902281c2ba0fd572bd986991639e145616`，**3 步、0 flags**；Step 3 readability **0 机械问题**；deep-check **ok（3 steps）**；zh-check **all clear**；英文整章及中文 Step 3 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 检查使用临时 `ready:true`，结束后已恢复 `ready:false` 并移除生成索引。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/ml41-audit/report-s3.json` 记录 **15 stage entries、104 ordinary＋2 reduced＝106 stage states、8 deep entries、`failures=[]`**。覆盖英中桌面、英中三宽手机、direct／previous、reduced-motion 和英中四宽 drawer。探针逐相核对 narrow、形状、写入顺序、目标标记、独立 `K_bad`、caption／ARIA、文字出界／重叠、颜色变量、字号、手机纵向预算、drawer 焦点和 KaTeX／表格容纳。最低可见 SVG 为桌面 **10.130859 CSS px**、手机 **10.208333 CSS px**；手机 controls 最大底边 **835.65625 px**。复跑：`STEP=3 BASE=http://localhost:4973/learning-sglang/ml-sys/ch/41-weight-loading/ node scripts/ml41-audit.mjs`。
+- **图像、环境与剩余**：代表图 `.bot/out/ml41-audit/s3-en-1440-direct-final.png` 与 `.bot/out/ml41-audit/s3-zh-390-direct-final.png` 已生成；当前模型与 reviewer 均不能读取 PNG，**PNG 视觉检查和真实儿童冷读继续 unrun**，不声称通过。未运行真实 SGLang、模型、GPU、checkpoint 加载、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4973** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4973`，打开 `http://localhost:4973/learning-sglang/ml-sys/ch/41-weight-loading/?step=3`。下一单元续 Step 4，沿 `qkv_proj(hidden_states) → split([q_size, kv_size, kv_size], dim=-1)` 演 attention 重新取得 Q、K、V。
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.41 Step 3，Q/K/V 依次经 narrow 和形状检查后原地写入 fused 参数；独立 511 行 K_bad 在 copy_ 前报错。
+general reviewer 修后 GO：12/12、24/24，Step 3 特有冷读洞 0；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 15 entries、106 stage states＋8 deep states 零失败，含 reduced-motion 和 drawer。代表图未目检；Ch.41 保持 `ready:false`，下一步演 forward split。
+
+---
+
 ## 2026-12-12 08:56 PST · lane k2 · Ch.41 Step 2 来源修正与浏览器清理
 
 - 按复核把双语 deep 与 MDX 的行段出处改为 `linear.py:1179-1195` 的 `_get_shard_offset_mapping`／`_get_shard_size_mapping`。`weight_loader_v2` 在 `1307-1308` 读取这些 helper；本章未量化路径的 `weight_loader` 从 `1329` 开始，并在 `1451-1460` 计算相同的 Q/K/V offset 和 size。`llama.py:818-826` 的 `get_weights_by_name` 只保留为单元测试读回交叉核对，不再当作加载复制出处。Step 3 将引用 `1496`、`1520-1523`、`1539-1542` 的实际 narrow、形状检查与 `copy_`。

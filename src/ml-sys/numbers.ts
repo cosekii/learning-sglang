@@ -2213,7 +2213,15 @@ export const LOAD_MODEL_QKV_MAPPING = LOAD_MODEL_SHARDS.map((shard) => {
     endRow: startRow + shard.outputSize,
   };
 });
+export const LOAD_MODEL_COPY_SAMPLES = LOAD_MODEL_QKV_MAPPING.map((mapping) => ({
+  ...mapping,
+  values: Array.from({ length: 3 }, (_, column) => mapping.index * 3 + column + 1),
+}));
+export const LOAD_MODEL_BAD_K_ROWS = LOAD_MODEL_KV_OUTPUT_SIZE - 1;
 
+if (LOAD_MODEL_COPY_SAMPLES.map((sample) => `${sample.id}:${sample.startRow}:${sample.values.join(',')}`).join('|') !== 'q:0:1,2,3|k:2048:4,5,6|v:2560:7,8,9') {
+  throw new Error('Weight-loading copy markers drifted');
+}
 if (LOAD_MODEL_QKV_MAPPING.map((mapping) => `${mapping.startRow}:${mapping.endRow}`).join(',') !== '0:2048,2048:2560,2560:3072') {
   throw new Error('Weight-loading shard row bands drifted');
 }

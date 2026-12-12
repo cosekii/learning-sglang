@@ -3,7 +3,8 @@ import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4968/learning-sglang/ml-sys/ch/41-weight-loading/';
 const STEP = Number(process.env.STEP || '1');
-const FINAL_PHASE = 4;
+const TOTAL_STEPS = 3;
+const FINAL_PHASE = STEP === 3 ? 7 : 4;
 const OUT = new URL('../.bot/out/ml41-audit/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -58,14 +59,19 @@ const stateExpression = `(() => {
       if (x > 1 && y > 1) footnoteCollisions.push({ text: el.textContent.trim(), x, y });
     }
   }
-  const mechanism = [...fig.querySelectorAll('[data-checkpoint-tensor], [data-qkv-slot], [data-weight-total], [data-name-map], [data-destination-band], [data-routing-summary]')].map((el) => ({
+  const mechanism = [...fig.querySelectorAll('[data-checkpoint-tensor], [data-qkv-slot], [data-weight-total], [data-name-map], [data-destination-band], [data-routing-summary], [data-copy-source], [data-copy-band], [data-shape-check], [data-copy-summary], [data-copy-ledger]')].map((el) => ({
     kind: el.hasAttribute('data-checkpoint-tensor') ? 'tensor'
       : el.hasAttribute('data-qkv-slot') ? 'qkv'
       : el.hasAttribute('data-weight-total') ? 'total'
       : el.hasAttribute('data-name-map') ? 'mapping'
-      : el.hasAttribute('data-destination-band') ? 'band' : 'summary',
-    id: el.getAttribute('data-checkpoint-tensor') || el.getAttribute('data-name-map') || el.getAttribute('data-destination-band'),
-    state: el.getAttribute('data-state'), text: el.textContent.replace(/\\s+/g, ' ').trim(),
+      : el.hasAttribute('data-destination-band') ? 'band'
+      : el.hasAttribute('data-copy-source') ? 'source'
+      : el.hasAttribute('data-copy-band') ? 'copy-band'
+      : el.hasAttribute('data-shape-check') ? 'shape-check'
+      : el.hasAttribute('data-copy-ledger') ? 'ledger'
+      : el.hasAttribute('data-copy-summary') ? 'copy-summary' : 'summary',
+    id: el.getAttribute('data-checkpoint-tensor') || el.getAttribute('data-name-map') || el.getAttribute('data-destination-band') || el.getAttribute('data-copy-source') || el.getAttribute('data-copy-band') || el.getAttribute('data-copy-ledger'),
+    state: el.getAttribute('data-state'), text: el.textContent.replace(/\s+/g, ' ').trim(),
   }));
   const vars = new Set();
   for (const el of svg.querySelectorAll('*')) for (const name of ['fill', 'stroke']) {
@@ -123,7 +129,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         seen.add(state.phase);
         states.push(state);
         signatures.add(state.mechanism.map((m) => `${m.kind}:${m.id}:${m.state}:${m.text}`).join('|'));
-        if (state.counter !== `${String(STEP).padStart(2, '0')} / 02`) fail(scope, `counter ${state.counter}`);
+        if (state.counter !== `${String(STEP).padStart(2, '0')} / ${String(TOTAL_STEPS).padStart(2, '0')}`) fail(scope, `counter ${state.counter}`);
         if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${state.phase}`);
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
         for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
@@ -153,7 +159,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
               if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
             }
           }
-        } else {
+        } else if (STEP === 2) {
           const routed = state.mechanism.filter((m) => m.kind === 'mapping' && m.state === 'routed');
           const bands = state.mechanism.filter((m) => m.kind === 'band' && m.state === 'selected');
           const expectedRouted = reduced ? 3 : Math.min(state.phase + 1, 3);
@@ -169,6 +175,46 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
               if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
             }
           }
+        } else {
+          const cases = [
+            { id: 'q', start: '0', end: '2,047', size: '2,048', values: '[1, 2, 3]' },
+            { id: 'k', start: '2,048', end: '2,559', size: '512', values: '[4, 5, 6]' },
+            { id: 'v', start: '2,560', end: '3,071', size: '512', values: '[7, 8, 9]' },
+          ];
+          const expectedSelected = reduced || state.phase > 0 ? Math.min(Math.floor(Math.max(state.phase - 1, 0) / 2) + 1, 3) : 0;
+          const expectedCopied = reduced ? 3 : Math.min(Math.floor(state.phase / 2), 3);
+          const sources = state.mechanism.filter((m) => m.kind === 'source' && m.state !== 'waiting');
+          const bands = state.mechanism.filter((m) => m.kind === 'copy-band' && m.state !== 'waiting');
+          const copiedSources = state.mechanism.filter((m) => m.kind === 'source' && m.state === 'copied');
+          const copiedBands = state.mechanism.filter((m) => m.kind === 'copy-band' && m.state === 'copied');
+          const copiedLedger = state.mechanism.filter((m) => m.kind === 'ledger' && m.state === 'copied');
+          if (sources.length !== expectedSelected || bands.length !== expectedSelected) fail(scope, `phase ${state.phase} selected ${sources.length}/${bands.length}, expected ${expectedSelected}`);
+          if (copiedSources.length !== expectedCopied || copiedBands.length !== expectedCopied || copiedLedger.length !== expectedCopied) {
+            fail(scope, `phase ${state.phase} copied ${copiedSources.length}/${copiedBands.length}/${copiedLedger.length}, expected ${expectedCopied}`);
+          }
+          const check = state.mechanism.find((m) => m.kind === 'shape-check');
+          const expectedCheck = state.phase === 7 ? 'mismatch' : state.phase === 0 ? 'idle' : state.phase % 2 === 1 ? 'checking' : 'copying';
+          if (check?.state !== expectedCheck) fail(scope, `phase ${state.phase} check=${check?.state}, expected ${expectedCheck}`);
+          const summary = state.mechanism.find((m) => m.kind === 'copy-summary');
+          const expectedSummary = state.phase >= 6 ? 'all-copied' : 'copying';
+          if (summary?.state !== expectedSummary) fail(scope, `phase ${state.phase} copy summary=${summary?.state}`);
+          if (state.phase < 7 && state.visibleText.includes('K_bad')) fail(scope, `phase ${state.phase} bad K entered the successful sequence`);
+          if (state.phase === 0 && !reduced && (expectedSelected !== 0 || expectedCopied !== 0 || state.visibleText.includes('qkv[0,0:3] = [1, 2, 3]'))) {
+            fail(scope, 'negative control: copy or destination marker appeared before its phase');
+          }
+          for (const [index, item] of cases.entries()) {
+            if (state.phase === index * 2 + 1 && !state.visibleText.includes(`narrow(0, ${item.start}, ${item.size})`)) {
+              fail(scope, `phase ${state.phase} missing ${item.id} narrow and shape check`);
+            }
+            if (state.phase === index * 2 + 2 && !state.visibleText.includes(`qkv[${item.start},0:3] = ${item.values}`)) {
+              fail(scope, `phase ${state.phase} missing ${item.id} copied marker`);
+            }
+          }
+          if (state.phase === state.finalPhase) {
+            for (const required of ['[1, 2, 3]', '[4, 5, 6]', '[7, 8, 9]', 'qkv[0,0:3]', 'qkv[2,048,0:3]', 'qkv[2,560,0:3]', 'K_bad', '511', '512', 'AssertionError', 'copy_']) {
+              if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+          }
         }
         if (state.phase === state.finalPhase) writeFileSync(`${OUT}${scope}-final.png`, await page.screenshot());
       }
@@ -177,7 +223,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
     }
     if (!reduced && seen.size !== FINAL_PHASE + 1) fail(scope, `expected ${FINAL_PHASE + 1} phases, got ${[...seen]}`);
     if (reduced && (!seen.has(FINAL_PHASE) || states.length !== 1)) fail(scope, 'reduced motion did not land directly on final phase');
-    const reducedRequired = STEP === 1 ? 'Q = 4 × K = 4 × V' : '3,072 rows';
+    const reducedRequired = STEP === 1 ? 'Q = 4 × K = 4 × V' : STEP === 2 ? '3,072 rows' : 'K_bad';
     if (signatures.size < (reduced ? 1 : FINAL_PHASE + 1) || (reduced && !states[0].visibleText.includes(reducedRequired))) {
       fail(scope, 'mechanism evidence did not change or reduced final lost records');
     }
@@ -236,7 +282,7 @@ async function deepEntry(lang, width, height) {
       };
     })()`);
     if (record.expanded !== 'true' || !record.open || !record.focusInside) fail(scope, 'drawer identity or focus failed');
-    if (record.counter !== `${String(STEP).padStart(2, '0')} / 02` || !record.heading?.includes(lang === 'zh' ? `第 ${STEP} 步` : `Step ${STEP}`)) fail(scope, `wrong drawer step: ${record.counter} ${record.heading}`);
+    if (record.counter !== `${String(STEP).padStart(2, '0')} / ${String(TOTAL_STEPS).padStart(2, '0')}` || !record.heading?.includes(lang === 'zh' ? `第 ${STEP} 步` : `Step ${STEP}`)) fail(scope, `wrong drawer step: ${record.counter} ${record.heading}`);
     if (record.bodyOverflow > 1 || record.documentOverflow > 1 || record.captionOverflow > 1) fail(scope, `drawer overflow body=${record.bodyOverflow} page=${record.documentOverflow} caption=${record.captionOverflow}`);
     if (!record.mathCount || record.formulaOverflow.some((n) => n > 1) || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
@@ -286,7 +332,7 @@ const report = {
   stageStateCount,
   reducedStates: stageEntries.filter((entry) => entry.reduced).reduce((sum, entry) => sum + entry.states.length, 0),
   deepEntryCount: deepEntries.length,
-  census: { M: stageEntries.every((entry) => entry.reduced || entry.mechanismChanges === 5) ? 1 : 0, S: 0, F: 0, X: stageEntries.some((entry) => !entry.reduced && entry.mechanismChanges !== 5) ? 1 : 0 },
+  census: { M: stageEntries.every((entry) => entry.reduced || entry.mechanismChanges === FINAL_PHASE + 1) ? 1 : 0, S: 0, F: 0, X: stageEntries.some((entry) => !entry.reduced && entry.mechanismChanges !== FINAL_PHASE + 1) ? 1 : 0 },
   minDesktopFont: Math.min(...stageEntries.filter((entry) => entry.width === 1440).flatMap((entry) => entry.states.map((state) => state.minFont))),
   minPhoneFont: Math.min(...stageEntries.filter((entry) => entry.width < 600).flatMap((entry) => entry.states.map((state) => state.minFont))),
   maxPhoneControlsBottom: Math.max(...stageEntries.filter((entry) => entry.width < 600).flatMap((entry) => entry.states.map((state) => state.controlsBottom))),
