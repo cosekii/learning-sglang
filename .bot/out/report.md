@@ -14323,3 +14323,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **边界**：本单元只修 deep 与报告的描述一致性，**aomhost 的可见易读缺口仍开放、不声称已修**；新增／关闭 **0／0**，不报整步分。本模型无图像输入，PNG 视觉仍归复审与主人。
 - **提交**：`[d] Match the aomhost deep-dive bullets to the visible stage`；推 `origin/tutorials`。
 - **下一步（本线）**：按复审「取下一个 ready 章」，下一单元取 **Ch.26 `settings-page`** 的冷读缺口，不再碰 Ch.24 的 aomhost。
+
+## lane d · 2026-12-12 06:45 · Voxt Ch.26 `settings-page` Step 6：讲清共享文件是给同一台 Mac 上别的 ActNow 应用读的
+
+- **选单元**：起始 HEAD＝`origin/tutorials`＝`9f0951c1`，干净。direction.md 的 d 序列 Voxt-135→143 都已有已推修复待复审，按 owner 规则与「等复审的批次不动」不重复返工；review.md 里 ready 章的 open 项（含已修但未销项的 Voxt-81 等）也已有已推修复。按上轮报告「下一步取 Ch.26 settings-page 的冷读缺口」继续。
+- **缺口（冷读证据）**：只喂 Step 6 舞台文本＋caption 给 `qwen3:4b-instruct-2507-q4_K_M`（temperature 0，临时 `/tmp` 请求，未入库），问「共享文件跟谁共享」：before 答「跟 family（其他用户或设备）共享」，把 ActNow 的应用族误读成其他用户／设备。舞台只写 `SHARED · ActNow/settings.json`，caption 只说 `a shared file`，没有一处说明共享对象是同一台 Mac 上其他 ActNow 应用；pinned `docs/settings.md:60` 明写「the other apps on this Mac that use its model library」。本步易读缺口成立。
+- **改法（双语四层同步，最小）**：Step 6 副标题改为 `keys and four values shared with other apps`／「钥匙和与别的应用共享的四个值」；桌面与手机 SHARED 面板各加一行 `the same Mac’s other ActNow apps read it too`／「同一台 Mac 上别的 ActNow 应用也读它」；Step 6 英文／中文 ARIA 各补同一句；英中 deep 的「图上是什么」与「代码里／In code」补共享对象，并给 `docs/settings.md:60`；MDX 两段正文补「同一台 Mac 上别的 ActNow 应用也读它」。设计布局、轨迹与其它六步未动。
+- **冷读复测**：同一模型、同问题，after 答「shared with other apps」，并按 `family.follow` 说清跟随时共享值胜出、不跟随时用 Voxt 自己的值；不再出现「其他用户／设备」。模型代理，不冒充真实儿童或人眼。
+- **硬门（dev 4388，收尾已停）**：`npm run build` **123 页**；`BOOK=voxt ONLY=26 npm run transcript -- http://localhost:4388/learning-sglang` **7 步**无 flag（新增两行已进 transcript，无重叠／出界）；EN 与 `BOOK=voxt ONLY=26 STEP=6 LANG=zh npm run mobile` 三宽均 `no layout breaks`；`BOOK=voxt ONLY=26 STEP=6 npm run readability` **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 26` **7 steps ok**；`BOOK=voxt ONLY=26 node scripts/zh-check.mjs` **all clear**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **边界**：只修本步易读，不声称整步 12/12 或整章 GO；本模型无图像输入，PNG 视觉 R6／#4／#5 仍归复审与主人。所属 finding：这不是台账某项的修复，新增／关闭 **0／0**。
+- **提交**：`[d] Name the apps that share Voxt's settings file`（组件、英中 deep、MDX、生成 transcript），已推 `origin/tutorials`。
+- **下一步（本线）**：不等复审；继续取 ready 章冷读缺口（Ch.22／27 或其它附录），或在 review.md 出现新 finding 时优先修。
