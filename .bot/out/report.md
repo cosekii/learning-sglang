@@ -14491,3 +14491,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **边界与计数**：这是 Voxt-105 的可见释义子项修复，协调复审前不自行关闭 finding，新增／关闭 **0／0**；不报整步 12/12，真实儿童冷读与最终人眼验收仍 unrun。
 - **提交**：教程提交 `[d] Define the default output on Voxt's speaker-mute stage (Voxt-105)` 含组件、英中 deep、MDX 与生成 transcript，rebase 到 `d40166b3` 后为 `acba07c7`，已推 `origin/tutorials`；本节记录随后以单独的 `[d]` 记录提交入库，补上教程提交未包含的报告。
 - **下一步（本线）**：不等复审；下一单元先修同章 Voxt-108 的 `UID` 白话，或取下一个 ready 章冷读缺口。
+
+## lane d · 2026-12-12 08:58 · Voxt Ch.36 Step 1 手机纵向返工：把定义放进 844 预算
+
+- **复审指出的回归**：`acba07c7` 把 Step 1 手机 viewBox 从 296 抬到 340，中文 Step 1 终相 controls 在 390 px 到 858.81、430 px 到 904.16，超过 844；上一节「三宽 mobile no breaks」只覆盖横向，不能证明纵向预算，原硬门表述不完整。`src/components/voxt/SpeakerMute.svelte:78` 的 H 与 `:219` 的定义行是问题所在。
+- **改法**：Step 1 手机 H 340→**290**，把扬声器、麦克风、开关和识别框整体压紧（44→40、44→40、26→24、60→58 等高），定义仍保留为新行（`y=258`），脚注仍在 `H-10=280`。同时把手机 LoopProgress 从 `y=56` 移到 `y=6`、`x=W-80` 移到 `x=W-64`，避免循环徽标压到标题。返工后审计还暴露 Step 6 在 390/430 的 controls 为 848.05/887.52（同一审计的既有断言），故把 Step 6 手机 H 296→**258** 并压紧四行（42→40 高、54→42 间距），脚注随 H 上移；Desktop 六步与其它章不动。
+- **ARIA 措辞改为与视口无关**：`A line under the panels defines…`／「两个面板下的一行说明…」改为 `The stage defines the default output…`／「舞台把默认输出说明成…」；英中 deep 的 `On the stage`／图上是什么同步改成「stage 上一行／图上一行」，不再假设桌面双面板。
+- **终相实测（中文，phase 2；脚本与原始值 `.bot/out/voxt36-s1-gloss/measure.mjs`、`measure.json`）**：Step 1 controls **786.2／793.81／832.48**，Step 6 controls **786.2／803.36／837.77**（360／390／430 px），全部 ≤844；Step 1 定义 `默认输出 = Mac 现在出声的设备` 在 SVG 内，字号 **11.836／12.936／14.403 CSS px**，无文字重叠，页面横向溢出 **0**。
+- **章节审计（原断言未改、未跳过）**：`node .bot/out/speaker-mute-audit.mjs http://localhost:4332/learning-sglang` → **units 36、layouts 18、drawers 30、negativeControls 全 true、failures=[]、failCount 0**；结果写回 `.bot/out/speaker-mute-audit/report.json`。
+- **scoped 硬门（dev 4332，收尾已停）**：`npm run build` **124 页**；`BOOK=voxt ONLY=36 npm run transcript` **6 steps** 无 flag，两次同 SHA-256 `1e0956ba15f2d57b6128001f990434bf0f0172ddcb937eded61d9e960cb6c092`（可见文字未变）；`BOOK=voxt ONLY=36 STEP=1 npm run readability` **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 36` **6 steps ok**；`BOOK=voxt ONLY=36 node scripts/zh-check.mjs` **all clear**；EN 整章与 `STEP=1 LANG=zh` 三宽 mobile 均 **no layout breaks**；`git diff --check` 通过；第 1 本受保护路径零 diff。`ONLY` 所需的临时 `ready:true` 已恢复 `false`，`transcript/README.md` 零 diff。
+- **视觉代理（不是人眼验收）**：重拍 `zh-phone.png`，`qwen2.5vl:7b` 原始响应重存 `vlm-zh-phone.json`，仍能引用定义行并回答无重叠/压框线；人眼 R6／#4／#5 仍归复审与主人。
+- **边界与计数**：仍在修复 Voxt-105 的可见释义子项，协调复审前不关闭 finding，新增／关闭 **0／0**；不报整步 12/12。
+- **提交**：`[d] Compact Voxt speaker-mute's phone stage for the definition`，含组件与英中 deep；本节与审计 `report.json` 随后以单独的 `[d]` 记录提交入库。
+- **下一步（本线）**：不等复审；下一单元先修同章 Voxt-108 的 `UID` 白话，或取下一个 ready 章冷读缺口。

@@ -677,9 +677,9 @@
     {
       "width": 360,
       "step": 1,
-      "svgTop": 255.28,
+      "svgTop": 258.5,
       "svgBottom": 581.25,
-      "svgHeight": 325.97,
+      "svgHeight": 322.75,
       "captionTop": 594.23,
       "captionBottom": 716.03,
       "controlsBottom": 786.2,
@@ -737,11 +737,11 @@
     {
       "width": 360,
       "step": 6,
-      "svgTop": 255.28,
-      "svgBottom": 581.25,
-      "svgHeight": 325.97,
-      "captionTop": 594.23,
-      "captionBottom": 716.03,
+      "svgTop": 252.13,
+      "svgBottom": 534.06,
+      "svgHeight": 281.94,
+      "captionTop": 547.05,
+      "captionBottom": 668.84,
       "controlsBottom": 786.2,
       "documentHeight": 844,
       "mechanismVisible": true
@@ -750,12 +750,12 @@
       "width": 390,
       "step": 1,
       "svgTop": 247.81,
-      "svgBottom": 595.91,
-      "svgHeight": 348.09,
-      "captionTop": 608.89,
-      "captionBottom": 730.69,
-      "controlsBottom": 800.86,
-      "documentHeight": 859,
+      "svgBottom": 588.86,
+      "svgHeight": 341.05,
+      "captionTop": 601.84,
+      "captionBottom": 723.64,
+      "controlsBottom": 793.81,
+      "documentHeight": 852,
       "mechanismVisible": true
     },
     {
@@ -810,24 +810,24 @@
       "width": 390,
       "step": 6,
       "svgTop": 247.81,
-      "svgBottom": 595.91,
-      "svgHeight": 348.09,
-      "captionTop": 608.89,
-      "captionBottom": 730.69,
-      "controlsBottom": 800.86,
-      "documentHeight": 859,
+      "svgBottom": 551.22,
+      "svgHeight": 303.41,
+      "captionTop": 564.2,
+      "captionBottom": 686,
+      "controlsBottom": 803.36,
+      "documentHeight": 861,
       "mechanismVisible": true
     },
     {
       "width": 430,
       "step": 1,
       "svgTop": 247.81,
-      "svgBottom": 635.38,
-      "svgHeight": 387.56,
-      "captionTop": 648.36,
-      "captionBottom": 770.16,
-      "controlsBottom": 840.33,
-      "documentHeight": 898,
+      "svgBottom": 627.53,
+      "svgHeight": 379.72,
+      "captionTop": 640.52,
+      "captionBottom": 762.31,
+      "controlsBottom": 832.48,
+      "documentHeight": 890,
       "mechanismVisible": true
     },
     {
@@ -882,12 +882,12 @@
       "width": 430,
       "step": 6,
       "svgTop": 247.81,
-      "svgBottom": 635.38,
-      "svgHeight": 387.56,
-      "captionTop": 648.36,
-      "captionBottom": 770.16,
-      "controlsBottom": 840.33,
-      "documentHeight": 898,
+      "svgBottom": 585.63,
+      "svgHeight": 337.81,
+      "captionTop": 598.61,
+      "captionBottom": 720.41,
+      "controlsBottom": 837.77,
+      "documentHeight": 896,
       "mechanismVisible": true
     }
   ],
@@ -899,7 +899,7 @@
       "focusInside": true,
       "bodyOverflow": 0,
       "pageOverflow": 0,
-      "minFont": 10.999994786458334
+      "minFont": 11.000003278846153
     },
     {
       "view": "en-desktop",
@@ -908,7 +908,7 @@
       "focusInside": true,
       "bodyOverflow": 0,
       "pageOverflow": 0,
-      "minFont": 11.000000933035713
+      "minFont": 10.999996065476193
     },
     {
       "view": "en-desktop",
@@ -917,7 +917,7 @@
       "focusInside": true,
       "bodyOverflow": 0,
       "pageOverflow": 0,
-      "minFont": 11.000002609374999
+      "minFont": 10.999995532670454
     },
     {
       "view": "en-desktop",
@@ -926,7 +926,7 @@
       "focusInside": true,
       "bodyOverflow": 0,
       "pageOverflow": 0,
-      "minFont": 11.000001790697675
+      "minFont": 11.000001517441861
     },
     {
       "view": "en-desktop",
@@ -935,11 +935,20 @@
       "focusInside": true,
       "bodyOverflow": 0,
       "pageOverflow": 0,
-      "minFont": 10.999994786458334
+      "minFont": 10.999998019097223
     },
     {
       "view": "en-desktop",
       "step": 6,
+      "expanded": "true",
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "minFont": 11.000003278846153
+    },
+    {
+      "view": "zh-desktop",
+      "step": 1,
       "expanded": "true",
       "focusInside": true,
       "bodyOverflow": 0,
@@ -948,15 +957,6 @@
     },
     {
       "view": "zh-desktop",
-      "step": 1,
-      "expanded": "true",
-      "focusInside": true,
-      "bodyOverflow": 0,
-      "pageOverflow": 0,
-      "minFont": 10.999994786458334
-    },
-    {
-      "view": "zh-desktop",
       "step": 2,
       "expanded": "true",
       "focusInside": true,
@@ -1061,7 +1061,7 @@
       "focusInside": true,
       "bodyOverflow": 0,
       "pageOverflow": 0,
-      "minFont": 10.99999769847973
+      "minFont": 10.999996543642242
     },
     {
       "view": "zh-390",
@@ -1106,7 +1106,7 @@
       "focusInside": true,
       "bodyOverflow": 0,
       "pageOverflow": 0,
-      "minFont": 10.99999769847973
+      "minFont": 11.00000535368217
     },
     {
       "view": "zh-430",
@@ -1115,7 +1115,7 @@
       "focusInside": true,
       "bodyOverflow": 0,
       "pageOverflow": 0,
-      "minFont": 11.000005749577701
+      "minFont": 10.99999390625
     },
     {
       "view": "zh-430",
@@ -1160,7 +1160,7 @@
       "focusInside": true,
       "bodyOverflow": 0,
       "pageOverflow": 0,
-      "minFont": 11.000005749577701
+      "minFont": 10.999999890988372
     }
   ],
   "negativeControls": {
