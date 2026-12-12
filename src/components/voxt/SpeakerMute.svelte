@@ -191,32 +191,32 @@
           <text x={W / 2} y="344" text-anchor="middle" class="detail">{t('default output = the device the Mac plays sound through now', '默认输出 = Mac 现在用来出声的设备')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t("only the default output's mute changes · no sound is read · no permission needed", '只改默认输出的静音 · 不读声音 · 不需要权限')}</text>
         {:else}
-          <rect x="16" y="50" width="268" height="40" rx="7" fill="var(--bg)" stroke="var(--line)" />
-          <text x="28" y="66" class="boxtitle">{t('SPEAKER · A VIDEO PLAYS', '扬声器 · 放着视频')}</text>
-          <text x="28" y="82" class="mono">{t('the video has sound', '视频有声音')}</text>
+          <rect x="16" y="64" width="268" height="34" rx="7" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="78" class="boxtitle">{t('SPEAKER · A VIDEO PLAYS', '扬声器 · 放着视频')}</text>
+          <text x="28" y="94" class="mono">{t('the video has sound', '视频有声音')}</text>
           {#if phase >= 1 && phase < 2}
-            <path d="M 150,90 L 150,106" stroke="var(--gen)" stroke-width="1.5" marker-end="url(#smArrowLine)" />
-            <path d="M 160,92 A 8,8 0 0 1 160,104" fill="none" stroke="var(--gen)" stroke-width="1.5" />
+            <path d="M 150,98 L 150,108" stroke="var(--gen)" stroke-width="1.5" marker-end="url(#smArrowLine)" />
+            <path d="M 160,100 A 8,8 0 0 1 160,108" fill="none" stroke="var(--gen)" stroke-width="1.5" />
           {:else if phase >= 2}
-            <text x="150" y="100" text-anchor="middle" class="mono" fill="var(--muted)" data-mute-marker="1">{t('muted', '静音')}</text>
+            <text x="195" y="103" text-anchor="middle" class="mono" fill="var(--muted)" data-mute-marker="1">{t('muted', '静音')}</text>
           {:else}
-            <line x1="150" y1="90" x2="150" y2="106" stroke="var(--line)" stroke-width="1.5" marker-end="url(#smArrowLine)" />
+            <line x1="150" y1="98" x2="150" y2="108" stroke="var(--line)" stroke-width="1.5" marker-end="url(#smArrowLine)" />
           {/if}
-          <rect x="16" y="106" width="268" height="40" rx="7" fill="var(--bg)" stroke="var(--line)" />
-          <text x="28" y="122" class="boxtitle">{t('MICROPHONE', '麦克风')}</text>
-          <text x="28" y="138" class="mono">{phase >= 2 ? t('your voice only', '只有你的声音') : t('hears the room', '收进房间的声音')}</text>
-          <rect x="16" y="152" width="268" height="24" rx="6" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="28" y="168" class="mono">{t('mute system audio: ', '录音时静音系统声音：')}{phase >= 2 ? t('ON', '开') : t('OFF', '关')}</text>
-          <rect x="16" y="182" width="268" height="58" rx="7" fill="var(--bg)" stroke="var(--line)" />
-          <text x="28" y="200" class="boxtitle">{t('RECOGNIZER WRITES', '识别写成文字')}</text>
+          <rect x="16" y="110" width="268" height="34" rx="7" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="124" class="boxtitle">{t('MICROPHONE', '麦克风')}</text>
+          <text x="28" y="140" class="mono">{phase >= 2 ? t('your voice only', '只有你的声音') : t('hears the room', '收进房间的声音')}</text>
+          <rect x="16" y="150" width="268" height="22" rx="6" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="28" y="165" class="mono">{t('mute system audio: ', '录音时静音系统声音：')}{phase >= 2 ? t('ON', '开') : t('OFF', '关')}</text>
+          <rect x="16" y="178" width="268" height="48" rx="7" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="194" class="boxtitle">{t('RECOGNIZER WRITES', '识别写成文字')}</text>
           {#if phase >= 2}
-            <text x="28" y="222" class="mono" fill="var(--accent)">{t('only your voice', '只有你的声音')}</text>
+            <text x="28" y="214" class="mono" fill="var(--accent)">{t('only your voice', '只有你的声音')}</text>
           {:else if phase >= 1}
-            <text x="28" y="222" class="mono" fill="var(--gen)">{t('video words too', '视频里的话也在')}</text>
+            <text x="28" y="214" class="mono" fill="var(--gen)">{t('video words too', '视频里的话也在')}</text>
           {:else}
-            <text x="28" y="222" class="mono" fill="var(--muted)">…</text>
+            <text x="28" y="214" class="mono" fill="var(--muted)">…</text>
           {/if}
-          <text x={W / 2} y="258" text-anchor="middle" class="detail">{t('default output = where the Mac plays sound', '默认输出 = Mac 现在出声的设备')}</text>
+          <text x={W / 2} y="246" text-anchor="middle" class="detail">{t('default output = where the Mac plays sound', '默认输出 = Mac 现在出声的设备')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('only the mute changes; no sound is read', '只改静音属性，不读声音')}</text>
         {/if}
       {/if}
@@ -503,25 +503,25 @@
           <text x="40" y="300" class="mono">{t('claim marked uncertain; release still goes; no pill', '认领条标成不确定；结束时照常释放；不显示浮窗')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('a helper call times out after 2 s; the release undoes only a mute it made', '一次调用 2 秒超时；释放只撤销 helper 真做过的静音')}</text>
         {:else}
-          <rect x="12" y="60" width="276" height="52" rx="8" fill="var(--bg)" stroke={fm === 'old' ? 'var(--accent)' : 'var(--line)'} />
-          <text x="24" y="80" class="boxtitle">{t('1 · OLD HELPER', '1 · helper 太旧')}</text>
-          <text x="24" y="100" class="mono">{t('log only; no pill', '只写日志；不显示浮窗')}</text>
+          <rect x="12" y="64" width="276" height="52" rx="8" fill="var(--bg)" stroke={fm === 'old' ? 'var(--accent)' : 'var(--line)'} />
+          <text x="24" y="84" class="boxtitle">{t('1 · OLD HELPER', '1 · helper 太旧')}</text>
+          <text x="24" y="104" class="mono">{t('log only; no pill', '只写日志；不显示浮窗')}</text>
 
-          <rect x="12" y="120" width="276" height="82" rx="8" fill="var(--bg)" stroke={fm === 'pill' || fm === 'cleared' ? 'var(--accent)' : 'var(--line)'} />
-          <text x="24" y="140" class="boxtitle">{t('2 · MISSING / REFUSED / NO JOURNAL', '2 · 静音缺失／被拒／journal 写不了')}</text>
+          <rect x="12" y="124" width="276" height="82" rx="8" fill="var(--bg)" stroke={fm === 'pill' || fm === 'cleared' ? 'var(--accent)' : 'var(--line)'} />
+          <text x="24" y="144" class="boxtitle">{t('2 · MISSING / REFUSED / NO JOURNAL', '2 · 静音缺失／被拒／journal 写不了')}</text>
           {#if phase === 2}
-            <text x="24" y="160" class="detail" fill="var(--accent)" data-pill-note="1">{t('This output device', '这个输出设备')}</text>
-            <text x="24" y="178" class="detail" fill="var(--accent)" data-pill-note="1">{t('cannot be muted. Recording continues.', '不能静音，录音照常继续。')}</text>
+            <text x="24" y="164" class="detail" fill="var(--accent)" data-pill-note="1">{t('This output device', '这个输出设备')}</text>
+            <text x="24" y="182" class="detail" fill="var(--accent)" data-pill-note="1">{t('cannot be muted. Recording continues.', '不能静音，录音照常继续。')}</text>
           {:else if phase >= 3}
-            <rect x="24" y="160" width="90" height="16" rx="8" fill="var(--bg)" stroke="var(--muted)" />
-            <text x="69" y="172" text-anchor="middle" class="detail" fill="var(--muted)" data-pill-back="1">{t('pill back', '浮窗复原')}</text>
-            <text x="24" y="194" class="detail" fill="var(--muted)">{t('recording continues', '录音照常继续')}</text>
+            <rect x="24" y="164" width="90" height="16" rx="8" fill="var(--bg)" stroke="var(--muted)" />
+            <text x="69" y="176" text-anchor="middle" class="detail" fill="var(--muted)" data-pill-back="1">{t('pill back', '浮窗复原')}</text>
+            <text x="24" y="198" class="detail" fill="var(--muted)">{t('recording continues', '录音照常继续')}</text>
           {/if}
-          <text x="276" y="140" text-anchor="end" class="tag">{phase === 2 ? `${VOXT_MUTE_NOTE_MS / 1000} s` : phase >= 3 ? t('cleared', '已消失') : ''}</text>
+          <text x="276" y={phase === 2 ? 144 : 160} text-anchor="end" class="tag">{phase === 2 ? `${VOXT_MUTE_NOTE_MS / 1000} s` : phase >= 3 ? t('cleared', '已消失') : ''}</text>
 
-          <rect x="12" y="210" width="276" height="52" rx="8" fill="var(--bg)" stroke={fm === 'timeout' ? 'var(--accent)' : 'var(--line)'} />
-          <text x="24" y="230" class="boxtitle">{t('3 · NO ANSWER', '3 · 没有回答')}</text>
-          <text x="24" y="250" class="mono">{t('claim uncertain; release goes; no pill', '认领条不确定；照常释放；不显示浮窗')}</text>
+          <rect x="12" y="214" width="276" height="52" rx="8" fill="var(--bg)" stroke={fm === 'timeout' ? 'var(--accent)' : 'var(--line)'} />
+          <text x="24" y="234" class="boxtitle">{t('3 · NO ANSWER', '3 · 没有回答')}</text>
+          <text x="24" y="254" class="mono">{t('claim uncertain; release goes; no pill', '认领条不确定；照常释放；不显示浮窗')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('the recording keeps going in all three', '三种情况录音都继续')}</text>
         {/if}
       {/if}
@@ -542,17 +542,17 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('a new session also releases the old one at once', '开了下一个会话，也立即释放旧的')}</text>
         {:else}
           {#each ['STOP', 'CANCEL', 'FAIL', 'SWITCH OFF'] as label, i}
-            <rect x="12" y={48 + i * 42} width="276" height="40" rx="8" fill="var(--bg)" stroke={phase === i + 1 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="24" y={48 + i * 42 + 16} class="boxtitle">{label === 'SWITCH OFF' ? t('SWITCH OFF', '关掉开关') : t(label, ['停止', '取消', '出错', '关掉开关'][i])}</text>
-            <rect x="130" y={48 + i * 42 + 12} width="86" height="18" rx="9" fill={phase >= i + 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= i + 1 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="173" y={48 + i * 42 + 25} text-anchor="middle" class="tag" data-end-row={i} data-end-state={phase >= i + 1 ? 'back' : 'muted'}>{phase >= i + 1 ? t('back', '恢复') : t('muted', '静音')}</text>
-            <text x="226" y={48 + i * 42 + 25} class="tag">{i === 0 ? t('stop sound', '结束音') : t('no stop', '不播')}</text>
+            <rect x="12" y={64 + i * 42} width="276" height="40" rx="8" fill="var(--bg)" stroke={phase === i + 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="24" y={64 + i * 42 + 16} class="boxtitle">{label === 'SWITCH OFF' ? t('SWITCH OFF', '关掉开关') : t(label, ['停止', '取消', '出错', '关掉开关'][i])}</text>
+            <rect x="130" y={64 + i * 42 + 12} width="86" height="18" rx="9" fill={phase >= i + 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= i + 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="173" y={64 + i * 42 + 25} text-anchor="middle" class="tag" data-end-row={i} data-end-state={phase >= i + 1 ? 'back' : 'muted'}>{phase >= i + 1 ? t('back', '恢复') : t('muted', '静音')}</text>
+            <text x="226" y={64 + i * 42 + 25} class="tag">{i === 0 ? t('stop sound', '结束音') : t('no stop', '不播')}</text>
           {/each}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('all four release the output at once', '四种都立即恢复输出')}</text>
         {/if}
       {/if}
 
-      <LoopProgress ms={lapMs} {lap} x={phone ? W - 64 : 640} y={phone ? 6 : 20} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? 52 : 20} />
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
