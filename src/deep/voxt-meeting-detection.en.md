@@ -5,8 +5,8 @@
 ### On the stage
 
 - Five processes, each resolved one at a time with an `asks` or `no` chip.
-- `Zoom` with its meeting process `aomhost` running: **asks**; `aomhost` is a small Zoom process that runs only in a meeting.
-- `Zoom · mic test` with no meeting process: **no**.
+- `Zoom` on the microphone with `aomhost` running: **asks**. `aomhost` is a Zoom process that runs only in a meeting, so its presence is what makes this a meeting.
+- `Zoom · mic test` with no `aomhost`: **no**, so Voxt does not ask.
 - `Chrome` whose front tab is `meet.google.com`: **asks**.
 - `Chrome` whose front tab is a document: **no**.
 - `WeChat`: **no**, it is not a meeting app.

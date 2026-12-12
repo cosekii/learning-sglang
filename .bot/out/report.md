@@ -14253,6 +14253,8 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 
 ## lane d · 2026-12-12 06:03 · Voxt Ch.24 `meeting-detection` Step 1：把 `aomhost` 在舞台上讲清
 
+> **更正（同日，见最后一节）**：本节说 after 冷读「已正确」是过度解读——模型仍把 aomhost 说成做音频检查并提出麦克风权限，本步的易读缺口并未关闭。旧的两条 gloss 只写 aomhost 何时跑，没有把它和 Voxt 的判定直接连起来；下一节改成直接规则并如实记录失败的冷读。
+
 - **选单元**：起始 HEAD＝`2f00e42e`（干净、已推）。direction.md 的 d 队列 Voxt-135→143 都已有推送修复在等复审，按 owner 规则不重复返工；review.md 里 ready 章的 open 项也各有已推修复。继续本线既定「取 ready 章冷读缺口」，落上一轮记的候选：Ch.24 Step 1 的 `aomhost` 未解释（冷读答 NONE）。
 - **缺口**：Step 1 第一行只写 `Zoom / meeting process aomhost runs / asks`，舞台、caption 与 ARIA 都没说 `aomhost` 是什么；「会议进程」与 `aomhost` 互为循环，读者无法从这一行知道它为什么让 Zoom 会问、而 `Zoom · mic test` 不问。pinned `Voxt/internal/meetdetect/meetdetect.go:62-89` 的注释写明：Zoom 只在开会时启动 `aomhost`、`CptHost`，没有它们就是在做别的事（例如设置里的试麦克风）。
 - **改法（最小、双语一致、走 numbers 之外的纯文本）**：Step 1 桌面在脚注上方加第 4 条中心点列（`·`+detail，regular fg）：EN `aomhost is a small Zoom process that runs only in a meeting`／ZH「aomhost 是 Zoom 只在开会时才跑的小进程」；手机同一条（`aomhost: a Zoom process, only in a meeting`／「aomhost：Zoom 只在开会时跑」）。同步 Step 1 的英文 ARIA（补同义一句）与英中 deep 的 `On the stage`／图上是什么那一条，并在 MDX 的两段出处里给 `aomhost`、`CptHost` 加同一句括注。未改 caption（15 词内不动）、未改其它步。
@@ -14262,3 +14264,13 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **环境说明**：本树 `node_modules` 原为指向协调人 checkout 的软链，已换成工作树内本地拷贝（204M，git 忽略）后 build／transcript／mobile 正常；未改 build 配置。
 - **提交**：`[d] Say what aomhost is in Voxt meeting detection`（组件、英中 deep、MDX、生成 transcript、本节）；推 `origin/tutorials`。
 - **下一步（本线）**：不等复审；下一单元继续取 ready 章冷读缺口（Ch.23／26 或其它附录），或在 review.md 出现新 finding 时优先修。
+
+## lane d · 2026-12-12 06:10 · Voxt Ch.24 Step 1 更正：gloss 直连判定，冷读仍失败如实记录
+
+- **复审问题**：`a67a05f0` 的两条 gloss（组件 `:204`、`:221`）只写 `aomhost` 何时跑，没有把它和 Voxt 的判定直接连起来；上一节引用的 after 冷读还说 `aomhost` 在「checking for audio permissions」，与 pinned 实现和舞台相反：Voxt 只读进程名、不听声音、这一步不要麦克风权限。
+- **改法（按复审给的直接规则，双语六层同步）**：桌面 `:204` 改为 `Voxt asks when Zoom is on the mic with aomhost; the mic test has no aomhost, so it does not ask`／「Zoom 用麦克风且 aomhost 在跑时 Voxt 才问；试麦克风没有 aomhost，所以不问」；手机拆成两条（`:221`、`:222`）。去掉无来源的 `small` 尺寸说法；英文 ARIA、中文 ARIA、英中 deep 的 `On the stage`／图上是什么两条、MDX 两段出处都改成同一规则：`aomhost` 在场（Zoom 开会才跑它）→ 会问，试麦克风没有 `aomhost` → 不问，并保留「不吃音频／这一步不要权限」的既有说明。重新生成 transcript。
+- **冷读（同一脚本同问题，`qwen3:4b-instruct-2507-q4_K_M`，temperature 0；`.bot/out/voxt24-s1-aomhost/coldread.json`）实际 after 答案**：「aomhost is a background process that runs during Zoom meetings to handle audio operations… when aomhost is present, Zoom asks for microphone access」。它仍给 `aomhost` 安上音频职责并说「要求麦克风权限」，与舞台「no audio、no permission」相反。**结论：本步易读缺口未证明关闭。** 这是 4B 模型的先验（它把 Zoom 的 aomhost 当音频宿主）压过舞台文本；我另测了两种把「reads process names, not audio」「not for audio」写进同一条的变体，答案仍带音频权限（其一甚至仍以 `NONE` 收），故不改动舞台去迁就模型。舞台文本本身已按复审的直接规则写对。
+- **硬门（dev 4351，收尾已停）**：`npm run build` **123 页**；`BOOK=voxt ONLY=24 npm run transcript -- http://localhost:4351/learning-sglang` **4 steps** 无 flag；EN 与 `ONLY=24 STEP=1 LANG=zh npm run mobile -- …` 三宽均 `no layout breaks`；`ONLY=24 STEP=1 npm run readability` **0 mechanical**；`deep-check 24` **4 steps ok**；`zh-check` **all clear**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **边界与计数**：scoped 易读修正，不是台账某项的修复，新增／关闭 **0／0**；不报整步 12/12，**也不声称易读缺口已关闭**。本模型无图像输入，代表图待重拍后供复审与主人实读；人眼 R6／#4／#5 仍归复审和主人。
+- **提交**：`[d] Tie aomhost to Voxt's verdict in meeting detection`（组件、英中 deep、MDX、生成 transcript、本节更正）；推 `origin/tutorials`。
+- **下一步（本线）**：不等复审；下一单元继续取 ready 章冷读缺口，或在 review.md 出现新 finding 时优先修。
