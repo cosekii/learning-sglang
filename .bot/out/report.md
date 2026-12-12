@@ -1,3 +1,18 @@
+## 2026-12-12 07:25 PST · lane k2 · ML Systems Ch.41 Step 1：限定一层并做 newcomer 冷读
+
+- **范围与修正**：开始 HEAD＝`68b75551`，工作树干净。按复核意见只修 Step 1 的范围与冷读证据，不改其他章、其他书或 `.bot/memory/`。英文 caption 改为 `This layer's Q, K and V…`，中文改为「这一层的 Q、K、V…」，双语 deep 的一句话同步；张量卡直接写 `Q = blue`、`K = orange`、`V = red`，不再要求读者从 deep 猜颜色。Ch.41 保持 `ready:false`。
+- **独立 newcomer 冷读**：fresh general 子代理只读早先章节与当前 transcript，未看组件、deep、MDX、规划、源码、报告或图片。材料范围为 `sequential: all previous ready chapters + current transcript`。首轮实际读完 ML Ch.1、2、5、7、8、9、35 和当前章，随后补读前置 Learning SGLang Ch.2、Ch.14 Step 7。它逐项记录 24 个问题；首轮 16 个有答案、8 个洞，补前置材料和颜色后 5 个洞闭合，现 **21 个有答案、3 个洞留到后续步**。这是独立文本冷读，不是现实儿童测试，也不构成视觉 verdict。
+- **逐项答案（1–12）**：1 checkpoint＝已存权重，ML Ch.7 Step 2；2 tensor＝一张权重表，ML Ch.7 Step 4／Ch.8 Step 2；3 parameter 不是单个数，ML Ch.7 Step 4 与本步 6,291,456 values；4 Q/K/V 的产生和用途，Learning SGLang Ch.2 Steps 3–6；5 模型与层是当前 prose 的 Llama-3.2-1B-Instruct attention 层；6 attention 是 query-key 配对，ML Ch.35 Step 1；7 三张矩阵做 `q=WQx`、`k=WKx`、`v=WVx`，Learning SGLang Ch.2 Step 3；8 12 MiB 只属这一层，当前 caption 与 prose；9 bf16 为 16 bits，ML Ch.9 Step 1，本步每值 2 B；10 颜色直接写在当前 Q/K/V 卡上；11 fused QKV 是同一参数装 Q/K/V，当前 subtitle；12 为什么选 fused 布局，**仍未回答，后续解释 `QKVParallelLinear` 的实现理由与性能边界**。
+- **逐项答案（13–24）**：13 参数槽先为同样的值预留容量，当前 caption／stage；14 TP1 不拆到多卡，当前 stage，TP 定义见 ML Ch.5 Step 5；15 形状是输出×输入及各自值数，当前三张卡；16 输入侧是 token 向量 x，输出侧是 q/k/v，Learning SGLang Ch.2 Steps 2–3；17 多个 query head 可共享 K/V，Learning SGLang Ch.2 Step 14、Ch.14 Step 7 与本步 `Q=4×K=4×V`；18 8／2／2／12 MiB 均由当前算式给出；19 3,072＝2048＋512＋512，当前 stage；20 尚未复制，当前 `no values moved`；21 Q/K/V 分别进入哪些行，**由 Step 2 的映射回答**；22 不是模型实测，当前 `constructed…no model run`；23 构造者是 `LlamaAttention`，当前 prose；24 哪个 forward 调用读取 fused 权重，**仍未回答，后续接 `forward_prepare_native` 的 qkv 计算与 split**。
+- **尚未结项的理解边界**：本步建立了存储目的，没有单独建立计算消费者；因此 Ch.41 仍为 draft。Step 2 回答行映射，随后实际复制与 forward 消费必须补齐。报告没有把这些后续问题写成已完成，也没有把 reviewer 的作者侧 12/12 当成协调 gate。
+- **复测与证据边界**：caption／ARIA 已同步。`npm run build` **124 页**通过；transcript 连续两次 SHA-256 均为 `3de676d5c79227fde209c00575dc87ded8cc070cff434b16aadabb12222afe09`，1 步、0 flags；readability、deep-check、zh-check 和英中三宽 mobile 全过。`scripts/ml41-audit.mjs` 复跑仍为 **15 entries、67 stage states＋8 deep entries、`failures=[]`**，caption 检查、负控、几何与 drawer 全部同步。只保留源码、transcript、OCR 之外的 DOM／几何证据；**未检查 PNG，未声称视觉通过，未运行真实儿童冷读**。
+
+**本轮总结（≤5 行）**：lane k2 将 Step 1 的 caption 和 deep 一句话限定到这一层，并给 Q/K/V 颜色卡补上直接标签。
+独立 newcomer 冷读记录 24 问：21 个有出处，剩余 fused 理由、行映射、forward 消费者分别留给后续步。
+build、双跑 transcript、readability、deep-check、zh-check、mobile 和 67-state 审计全过；PNG 与真实儿童检查未运行，不声称视觉通过。
+
+---
+
 ## 2026-12-12 06:47 PST · lane k1 · Omni Ch.16 Step 4：非空 final 先删声音，再由 Dialog 取消工作
 
 - **范围与机制**：开始 HEAD＝`bf54be80`，工作树干净，续写 Ch.16 Step 4，不改其他书或 `.bot/memory/`。S1 final 为「停止」、S2 final 为空。非空 final 在 `{S2}` 仍等待时立即删除 A2/A3；coordinator 只删除播放输出，Dialog 随后发出正式 interrupt 取消旧 LLM/TTS 工作；整组完成后，合并文本「停止」才成为下一条用户消息。来源固定 `sglang-omni@0a5603ff` 的 `tentative_barge_in.py:74-149`、`session_graph.py:205-230,256-305`、`dialog.py:583-644,943-976`、`full_duplex_guide.md:299-305`。ASR 失败路径仍未写，Chapter 16 保持 `ready:false`。
@@ -22,7 +37,9 @@ Step 4 矩阵 38 states＋8 deep states 零失败，Step 3 回归 44 states 零�
 **本轮总结（≤5 行）**：lane k1 将 Step 3 的恢复提前到 group-complete 同一 phase，消除事件卡说已恢复、声音却仍暂存的 1.4 秒矛盾。
 审计先复现 12 条失败，修后 44 states＋8 deep states 零失败；build、transcript、readability、deep-check、zh-check、mobile 全过。
 Chapter 16 保持 `ready:false`；PNG 视觉检查与真实儿童冷读受环境限制未运行。
----## 2026-12-12 07:01 PST · lane k2 · ML Systems Ch.41 Step 1：三个 checkpoint 张量与 fused QKV 容量
+---
+
+## 2026-12-12 07:01 PST · lane k2 · ML Systems Ch.41 Step 1：三个 checkpoint 张量与 fused QKV 容量
 
 - **范围与选单**：开始 HEAD＝`89569839`，工作树干净。Direction 指定的 Ch.40 Step 4／TPOT 已由 `09bee2c4` 推送，Step 5 已由 `a81c97f7` 推送；Ch.35 Step 5 已由 `b4f7f636` 推送，开放 ML P0／P1 均有已推修复材料，本轮不重复返工。按 SOUL 续写新 part `modelLoading` 和 **Ch.41 `weight-loading` Step 1**，只改本章、本书 roster／numbers／规划、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本轮形成新章新步材料，修复既有 review finding **0**，新增／关闭 finding **0／0**；Ch.41 最终保持 `ready:false`。
 - **机制与来源**：固定 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/how-model-is-loaded/readme.md:14,21-29`，以及 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `python/sglang/srt/models/llama.py:168-222`。一个 Llama attention 层分别保存 Q `[2048×2048]`、K/V 各 `[512×2048]`。bf16 下 Q 为 8 MiB，K/V 各 2 MiB，合计 `6,291,456 values × 2 B = 12,582,912 B = 12 MiB`；模型准备一个 `qkv_proj` 参数槽，TP1 不拆到多张 GPU，所需输出为 `2048+512+512=3072` 行，容量相同。台上明确只算容量，尚未移动数值，也不声称加载耗时；`Q = 4 × K = 4 × V` 给大数字一个可核比较。

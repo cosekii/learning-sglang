@@ -1,6 +1,6 @@
 ## Step 1 · Three stored tensors need one fused slot
 
-> **In one line:** Q, K and V occupy 12 MiB in bf16, so the fused `qkv_proj` parameter needs room for exactly those same values.
+> **In one line:** This layer's Q, K and V occupy 12 MiB in bf16, so the fused `qkv_proj` parameter needs room for exactly those same values.
 
 ### On the stage
 

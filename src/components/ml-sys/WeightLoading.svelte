@@ -12,9 +12,10 @@
   type Localized = { en: string; zh: string };
   const L = (en: string, zh: string): Localized => ({ en, zh });
   const fmt = (value: number) => value.toLocaleString('en-US');
+  const shardColors: Record<string, Localized> = { q: L('blue', '蓝色'), k: L('orange', '橙色'), v: L('red', '红色') };
   const cur = {
-    caption: 'Q, K and V use 12 MiB in bf16. SGLang needs one fused QKV slot with room for the same values.',
-    captionZh: 'Q、K、V 在 bf16 下共占 12 MiB。SGLang 要为它们留出 fused QKV 参数槽。',
+    caption: "This layer's Q, K and V use 12 MiB in bf16. SGLang needs one fused QKV slot with room for the same values.",
+    captionZh: '这一层的 Q、K、V 在 bf16 下共占 12 MiB。SGLang 要为它们留出 fused QKV 参数槽。',
     title: 'Three stored tensors, one QKV slot', titleZh: '三个 checkpoint 张量，一个 QKV 参数',
     mobileTitle: 'Q/K/V → QKV', mobileTitleZh: 'Q/K/V → QKV 槽',
     subtitle: L('fused QKV = one parameter holding Q, K and V together', 'fused QKV = 把 Q、K、V 合放在同一个参数里'),
@@ -87,7 +88,7 @@
           <g data-checkpoint-tensor={shard.id} data-state={phase >= shard.index ? 'visible' : 'waiting'}>
             <rect x="36" y={y} width="298" height="70" rx="9" fill={phase >= shard.index ? shard.soft : 'var(--bg)'} stroke={phase >= shard.index ? shard.color : 'var(--line)'} stroke-dasharray={phase >= shard.index ? undefined : '4 3'} />
             <rect x="48" y={y + 12} width="11" height="11" rx="2" fill={shard.color} />
-            <text x="68" y={y + 22} class="boxtitle">{shard.id.toUpperCase()} · {shard.name}</text>
+            <text x="68" y={y + 22} class="boxtitle">{shard.id.toUpperCase()} = {t(shardColors[shard.id].en, shardColors[shard.id].zh)} · {shard.name}</text>
             {#if phase >= shard.index}
               <text x="50" y={y + 43} class="mono">[{fmt(shard.outputSize)} × {fmt(LOAD_MODEL_INPUT_SIZE)}] = {fmt(shard.elements)} values</text>
               <text x="50" y={y + 62} class="mono">{fmt(shard.elements)} × 2 B = {shard.mib} MiB</text>
@@ -138,7 +139,7 @@
           <g data-checkpoint-tensor={shard.id} data-state={phase >= shard.index ? 'visible' : 'waiting'}>
             <rect x="20" y={y} width="260" height="30" rx="6" fill={phase >= shard.index ? shard.soft : 'var(--bg)'} stroke={phase >= shard.index ? shard.color : 'var(--line)'} stroke-dasharray={phase >= shard.index ? undefined : '4 3'} />
             <rect x="26" y={y + 4} width="8" height="8" rx="2" fill={shard.color} />
-            <text x="40" y={y + 11} class="boxtitle">{shard.id.toUpperCase()} · {shard.name} · [{fmt(shard.outputSize)} × {fmt(LOAD_MODEL_INPUT_SIZE)}]</text>
+            <text x="40" y={y + 11} class="boxtitle">{shard.id.toUpperCase()}={t(shardColors[shard.id].en, shardColors[shard.id].zh)} · {shard.name} · [{fmt(shard.outputSize)}×{fmt(LOAD_MODEL_INPUT_SIZE)}]</text>
             {#if phase >= shard.index}
               <text x="28" y={y + 25} class="mono">{fmt(shard.elements)} × 2 B = {shard.mib} MiB</text>
             {:else}

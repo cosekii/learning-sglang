@@ -1,6 +1,6 @@
 ## 第 1 步 · 三个 checkpoint 张量需要一个 fused 参数槽
 
-> **一句话：** Q、K、V 在 bf16 下共占 12 MiB，因此 fused `qkv_proj` 参数需要恰好装下同样的值。
+> **一句话：** 这一层的 Q、K、V 在 bf16 下共占 12 MiB，因此 fused `qkv_proj` 参数需要恰好装下同样的值。
 
 ### 图上是什么
 
