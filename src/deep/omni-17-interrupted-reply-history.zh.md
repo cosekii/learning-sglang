@@ -151,3 +151,56 @@ forced 模式只给已完成句子提供词尾点。传输失败、worker 非 20
 迟到的客户端报告把 `H` 提高到 `2,100 ms`。全文和进度仍在，所以同一回答可以重新裁切，不必停在 13 个字符。
 
 来源：`sglang_omni/models/streaming_cascade/dialog.py:74-86,1036-1086`；`sglang_omni/models/streaming_cascade/alignment.py:98-138,479-522`；`docs/developer_reference/full_duplex_guide.md:1895-1899`；`tests/unit_test/models/test_streaming_cascade.py:3130-3147,3158-3210`。
+
+## 第 4 步 · 迟到的报告重算同一回答
+
+> **一句话：** `H` 提高到 `2,100 ms` 后，同一切点从 13 个字符移到 19 个，并追加 `reply.heard(text_end=19)`。
+
+### 图上是什么
+
+- 记录仍是 `item_1` 和 `turn=1`，全文和进度在第一次裁切后保留。`D=2,300 ms` 仍是上限。
+- 动画依次更新 `H`、重算 `C`、把选中词尾从 `13 / 1,500` 移到 `19 / 2,000`，再原地改变 `text_end` 和保留前缀。
+- 第一次凭据和 `reply.heard(13)` 保持可见。迟到凭据新增 `reply.heard(19)`，不替换旧事件。
+- 新切点保留完整第一句。它进入未完成的 `Five` 100 ms，这个词仍没有 forced 词尾。蓝、橙、灰沿用第 3 步的含义。
+- `ended_response=item_1` 表示 bridge 仍能发布这个旧回答的 heard 更新。新 turn 会关闭这个发布位置，但不会删除历史。
+
+### 公式
+
+沿用第 3 步的裁切规则，代入最新的匹配客户端位置：
+
+$$C_{\mathrm{late}}=\min(D,H_{\mathrm{late}})\qquad \Delta=b_{t,\mathrm{late}}-b_{t,\mathrm{initial}}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $C_{\mathrm{late}}$ | 迟到报告后的实际切点 | `Dialog.truncate` |
+| $H_{\mathrm{late}}$ | 后来的客户端播放位置 | 第二次构造 truncate |
+| $D$ | 不变的交付快照 | 第 1 步 |
+| $\Delta$ | 重算后恢复的字符数 | 图上的两次裁切 |
+| $b_{t,\mathrm{late}},b_{t,\mathrm{initial}}$ | 迟到与初次字符终点 | `HISTORY_LATE_CUT`、`HISTORY_INITIAL_CUT` |
+
+### 代入图上的数
+
+| 记录 | 初次报告 | 迟到报告 |
+|---|---:|---:|
+| $H$ | 1,600 ms | 2,100 ms |
+| $C=\min(2{,}300,H)$ | 1,600 ms | 2,100 ms |
+| 选中边界 | 1,500 ms | 2,000 ms |
+| `text_end` | 13 | 19 |
+| 保留文本 | `One two three` | `One two three four.` |
+| 客户端 `H` 后新增事件 | `reply.heard(13)` | `reply.heard(19)` |
+
+$$\Delta=19-13=6\text{ characters}$$
+
+新增的六个字符是 `" four."`，包含前导空格。迟到的不确定计算是 $2{,}100-2{,}000=100$ ms，进入未完成的 `Five`；未完成后缀仍没有 forced 点。
+
+### 图外推导 · 未画出
+
+更大的客户端位置不能超过交付快照。边界探针代入 $H=9{,}999$ ms，得到 $C=\min(2{,}300,9{,}999)=2{,}300$ ms。这是规则检查，不是另一幅场景。固定测试也在 `D=2,300` 时把 `H=1,200` 改为 `H=2,900`，让前缀从 8 个字符增长到 20 个。cascade 修复不是只能向后移动。
+
+打断后或客户端 truncate 后到达的进度也会重算已结束回答。Dialog 始终检查匹配 turn。客户端可见发布是 bridge 的另一项决定：只有 response 仍占据 `ended_response` 时才继续发布 `reply.heard`。后续 turn 会清空这个位置。
+
+### 接下来
+
+在这个构造顺序里，迟到重算先于下一用户到来完成。下一步启动这个 turn，用最新的 19 字符历史生成 LLM prompt。
+
+来源：`sglang_omni/models/streaming_cascade/dialog.py:462-480,568-579,943-969,1036-1086`；`sglang_omni/serve/realtime/session_bridge.py:535-556`；`tests/unit_test/models/test_streaming_cascade.py:405-463,501-510`。

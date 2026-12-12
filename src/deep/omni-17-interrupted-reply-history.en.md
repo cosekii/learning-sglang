@@ -149,3 +149,56 @@ Forced mode supplies word points only for completed sentences. Transport failure
 A later client report raises `H` to `2,100 ms`. Because the full text and progress survived, the same reply can be recut instead of staying at 13 characters.
 
 Sources: `sglang_omni/models/streaming_cascade/dialog.py:74-86,1036-1086`; `sglang_omni/models/streaming_cascade/alignment.py:98-138,479-522`; `docs/developer_reference/full_duplex_guide.md:1895-1899`; `tests/unit_test/models/test_streaming_cascade.py:3130-3147,3158-3210`.
+
+## Step 4 · A late report recuts the same reply
+
+> **In one line:** Raising `H` to `2,100 ms` moves the same cut from 13 to 19 characters and appends `reply.heard(text_end=19)`.
+
+### On the stage
+
+- The record still names `item_1` and `turn=1`. Its full text and progress survived the first cut. `D=2,300 ms` remains the upper bound.
+- The animation updates `H`, recomputes `C`, moves the selected word end from `13 / 1,500` to `19 / 2,000`, then changes `text_end` and the retained prefix in place.
+- The first receipt and `reply.heard(13)` stay visible. The late receipt adds `reply.heard(19)` instead of replacing the old event.
+- The late cut retains the completed first sentence. It is `100 ms` into the unfinished word `Five`, which still has no forced word end. Blue, orange and grey keep the same meanings as Step 3.
+- `ended_response=item_1` means the bridge can still publish this old reply's heard updates. A new turn will close that publication slot without deleting history.
+
+### Formula
+
+Reuse Step 3's cut rule with the latest matching client position:
+
+$$C_{\mathrm{late}}=\min(D,H_{\mathrm{late}})\qquad \Delta=b_{t,\mathrm{late}}-b_{t,\mathrm{initial}}$$
+
+| Symbol | What it is | Source |
+|---|---|---|
+| $C_{\mathrm{late}}$ | Effective cut after the late report | `Dialog.truncate` |
+| $H_{\mathrm{late}}$ | Later client playback position | The second constructed truncate |
+| $D$ | Unchanged delivery snapshot | Step 1 |
+| $\Delta$ | Characters restored by the recut | The two visible cuts |
+| $b_{t,\mathrm{late}},b_{t,\mathrm{initial}}$ | Late and initial character ends | `HISTORY_LATE_CUT`, `HISTORY_INITIAL_CUT` |
+
+### The numbers on the stage
+
+| Record | Initial report | Late report |
+|---|---:|---:|
+| $H$ | 1,600 ms | 2,100 ms |
+| $C=\min(2{,}300,H)$ | 1,600 ms | 2,100 ms |
+| Selected boundary | 1,500 ms | 2,000 ms |
+| `text_end` | 13 | 19 |
+| Kept text | `One two three` | `One two three four.` |
+| Event added after client `H` | `reply.heard(13)` | `reply.heard(19)` |
+
+$$\Delta=19-13=6\text{ characters}$$
+
+The six characters are `" four."`, including the leading space. The late uncertainty calculation is $2{,}100-2{,}000=100$ ms into unfinished `Five`; the unfinished suffix contributes no forced points.
+
+### Derived · not drawn
+
+A larger client position cannot pass the delivery snapshot. For a boundary probe with $H=9{,}999$ ms, $C=\min(2{,}300,9{,}999)=2{,}300$ ms. This is a rule check, not another scene. The pinned tests also move from `H=1,200` to `H=2,900` with `D=2,300`, growing a prefix from 8 to 20 characters. Cascade repair is not backward-only.
+
+Progress arriving after interruption or after a client truncate also recuts the ended reply. Dialog always checks the matching turn. Client-visible publication is a separate bridge decision: `reply.heard` continues only while the response occupies `ended_response`. A later turn clears that slot.
+
+### Next
+
+The late recut finishes before the next user arrives in this constructed order. The next step starts that turn and builds the LLM prompt from the latest 19-character history.
+
+Sources: `sglang_omni/models/streaming_cascade/dialog.py:462-480,568-579,943-969,1036-1086`; `sglang_omni/serve/realtime/session_bridge.py:535-556`; `tests/unit_test/models/test_streaming_cascade.py:405-463,501-510`.

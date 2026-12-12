@@ -20,6 +20,10 @@
     HISTORY_INITIAL_HEARD_MS,
     HISTORY_INITIAL_CUT,
     HISTORY_INITIAL_UNCERTAIN_MS,
+    HISTORY_LATE_HEARD_MS,
+    HISTORY_LATE_CUT,
+    HISTORY_LATE_UNCERTAIN_MS,
+    HISTORY_LATE_ADDED_CHAR_COUNT,
     HISTORY_WORD_ENDS,
     HISTORY_TIME_SCALE_MAX_MS,
   } from '../../omni/numbers';
@@ -61,6 +65,14 @@
     titleZh: '切在最后一个完整词尾',
     phoneTitle: 'Keep 13 characters',
     phoneTitleZh: '保留 13 个字符',
+  }, {
+    scene: 'recut',
+    caption: 'A later report raises H to 2,100 ms. The same reply grows from 13 to 19 characters.',
+    captionZh: '迟到的报告把 H 改为 2,100 ms。同一回答从 13 个字符增至 19 个。',
+    title: 'A late report recuts the same reply',
+    titleZh: '迟到的报告重算同一回答',
+    phoneTitle: 'Grow from 13 to 19',
+    phoneTitleZh: '从 13 个增至 19 个',
   }];
 
   let step = $state(0);
@@ -78,7 +90,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [5, 5, 8];
+  const PHASE_COUNTS = [5, 5, 8, 6];
   const PHASE_MS = 1400, REST_MS = 2200;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -101,11 +113,12 @@
 
   const finalPhase = $derived(PHASE_COUNTS[step] - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'route' ? 470 : cur.scene === 'cut' ? 470 : 430) : cur.scene === 'cut' ? 610 : 570);
+  const H = $derived(phone ? (cur.scene === 'route' || cur.scene === 'cut' ? 470 : cur.scene === 'recut' ? 500 : 430) : cur.scene === 'cut' || cur.scene === 'recut' ? 610 : 570);
   const delivered = $derived(cur.scene === 'position' && phase < 3 ? null : HISTORY_DELIVERED_MS);
-  const heard = $derived(cur.scene === 'cut' || (cur.scene === 'route' && phase >= 4) ? HISTORY_INITIAL_HEARD_MS : null);
+  const heard = $derived(cur.scene === 'recut' ? (phase >= 1 ? HISTORY_LATE_HEARD_MS : HISTORY_INITIAL_HEARD_MS) : cur.scene === 'cut' || (cur.scene === 'route' && phase >= 4) ? HISTORY_INITIAL_HEARD_MS : null);
   const positionReady = $derived(delivered !== null || heard !== null);
-  const cutPosition = $derived(cur.scene === 'cut' && phase >= 1 ? HISTORY_INITIAL_CUT.cMs : null);
+  const cutPosition = $derived(cur.scene === 'recut' ? (phase >= 2 ? HISTORY_LATE_CUT.cMs : HISTORY_INITIAL_CUT.cMs) : cur.scene === 'cut' && phase >= 1 ? HISTORY_INITIAL_CUT.cMs : null);
+  const activeCut = $derived(cur.scene === 'recut' && phase >= 4 ? HISTORY_LATE_CUT : HISTORY_INITIAL_CUT);
   const boundaryState = (index: number) => {
     if (phase < index + 2) return 'waiting';
     if (index === 3) return 'rejected';
@@ -251,6 +264,52 @@
           <text x="48" y="546" class="small">{phase >= 6 ? `${HISTORY_INITIAL_HEARD_MS} − ${HISTORY_INITIAL_CUT.boundaryMs} = ${HISTORY_INITIAL_UNCERTAIN_MS} ms ${t('into “four.” · uncertain = true', '进入「four.」· uncertain = true')}` : t('cut and uncertainty are not written yet', '切点和不确定标记尚未写入')}</text>
         </g>
         <text x="360" y={H - 10} text-anchor="middle" class="footnote">{t('Blue = kept · orange = heard fragment without a completed word end · grey = dropped', '蓝 = 保留 · 橙 = 听过但没有完整词尾的片段 · 灰 = 删除')}</text>
+      {:else if cur.scene === 'recut' && !phone}
+        <text x="30" y="28" class="title">{t(cur.title, cur.titleZh)}</text>
+        <text x="30" y="52" class="small">{t('SAME item_1 / turn=1 · full text and progress survived the first cut', '同一 item_1 / turn=1 · 第一次裁切后全文和进度仍在')}</text>
+        <text x="30" y="77" class="small">{t('A later client position can grow the prefix, but never beyond D', '迟到的客户端位置可以增长前缀，但不能超过 D')}</text>
+        <text x="30" y="98" class="small">ended_response = {HISTORY_ITEM_ID} · {t('public heard updates are still open', '公开 heard 更新仍开放')}</text>
+
+        <rect x="30" y="122" width="405" height="342" rx="11" fill="var(--bg)" stroke="var(--line)" />
+        <text x="48" y="148" class="small strong">{t('CURRENT RECORD · CHANGES IN PLACE', '当前记录 · 原地变化')}</text>
+        <text x="48" y="182" class="small">D = {HISTORY_DELIVERED_MS} ms</text>
+        <text data-heard-ms={heard} x="48" y="214" class="result">H: {HISTORY_INITIAL_HEARD_MS} → {phase >= 1 ? HISTORY_LATE_HEARD_MS : '?'} ms</text>
+        <text data-cut-position-ms={cutPosition} x="48" y="248" class="result">C: {HISTORY_INITIAL_CUT.cMs} → {phase >= 2 ? HISTORY_LATE_CUT.cMs : '?'} ms</text>
+        <text x="48" y="281" class="small">{t('selected word end', '选中的词尾')}</text>
+        <text x="48" y="309" class="result">{phase >= 3 ? `${HISTORY_LATE_CUT.textEnd} chars / ${HISTORY_LATE_CUT.boundaryMs} ms` : `${HISTORY_INITIAL_CUT.textEnd} chars / ${HISTORY_INITIAL_CUT.boundaryMs} ms`}</text>
+        <g data-selected-boundary={phase >= 3 ? HISTORY_LATE_CUT.textEnd : HISTORY_INITIAL_CUT.textEnd}>
+          <rect x="48" y="330" width="172" height="46" rx="7" fill={phase < 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase < 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase < 3 ? 2 : 1} />
+          <text x="58" y="358" class="code">13 / 1,500 ms</text>
+          <rect x="242" y="330" width="172" height="46" rx="7" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 3 ? 2 : 1} />
+          <text x="252" y="358" class="code">19 / 2,000 ms</text>
+        </g>
+        <text data-history-cut={activeCut.textEnd} x="48" y="410" class="result">text_end: {HISTORY_INITIAL_CUT.textEnd} → {phase >= 4 ? HISTORY_LATE_CUT.textEnd : '?'} {t('chars', '字符')}</text>
+        <text x="48" y="438" class="small">{phase >= 4 ? `${HISTORY_INITIAL_CUT.textEnd} + ${HISTORY_LATE_ADDED_CHAR_COUNT} = ${HISTORY_LATE_CUT.textEnd}` : t('waiting for the new prefix', '等待新前缀')}</text>
+
+        <rect x="460" y="122" width="230" height="342" rx="11" fill="var(--bg)" stroke="var(--line)" />
+        <text x="478" y="148" class="small strong">{t('MUTATION RECEIPTS', '变化凭据')}</text>
+        <rect x="478" y="168" width="194" height="104" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="490" y="192" class="small strong">{t('FIRST REPORT', '第一次报告')}</text>
+        <text x="490" y="218" class="code">H = {HISTORY_INITIAL_HEARD_MS}</text>
+        <text x="490" y="242" class="code">text_end = {HISTORY_INITIAL_CUT.textEnd}</text>
+        <text x="490" y="263" class="tag">reply.heard({HISTORY_INITIAL_CUT.textEnd})</text>
+        <g data-reply-heard={phase >= 5 ? HISTORY_LATE_CUT.textEnd : 'not-emitted'} opacity={phase >= 5 ? 1 : 0.14} style="transition:opacity 300ms">
+          <rect x="478" y="292" width="194" height="144" rx="8" fill="var(--accent-soft)" stroke={phase === 5 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 5 ? 3 : 1} />
+          <text x="490" y="317" class="small strong">{t('LATE REPORT', '迟到报告')}</text>
+          <text x="490" y="344" class="code">H = {phase >= 1 ? HISTORY_LATE_HEARD_MS : '?'}</text>
+          <text x="490" y="370" class="code">text_end = {phase >= 4 ? HISTORY_LATE_CUT.textEnd : '?'}</text>
+          <text x="490" y="397" class="code">reply.heard({phase >= 5 ? HISTORY_LATE_CUT.textEnd : '?'})</text>
+          <text x="490" y="422" class="tag">{t('event 13 stays; event 19 is added', '事件 13 保留，新增事件 19')}</text>
+        </g>
+
+        <g data-late-prefix={phase >= 4 ? HISTORY_LATE_CUT.textEnd : HISTORY_INITIAL_CUT.textEnd}>
+          <rect x="30" y="486" width="660" height="84" rx="11" fill="var(--bg)" stroke={phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 4 ? 3 : 1} />
+          <text x="48" y="513" class="code">
+            {#if phase >= 4}<tspan fill="var(--accent)">One two three four.</tspan><tspan fill="var(--gen)"> Five</tspan><tspan fill="var(--muted)"> six.</tspan>{:else}<tspan fill="var(--accent)">One two three</tspan><tspan fill="var(--gen)"> four.</tspan><tspan fill="var(--muted)"> Five six.</tspan>{/if}
+          </text>
+          <text x="48" y="543" class="small">{phase >= 4 ? `${HISTORY_LATE_HEARD_MS} − ${HISTORY_LATE_CUT.boundaryMs} = ${HISTORY_LATE_UNCERTAIN_MS} ms ${t('into unfinished “Five”', '进入未完成的「Five」')}` : t('initial cut: 100 ms into “four.”', '第一次裁切：进入「four.」100 ms')}</text>
+        </g>
+        <text x="360" y={H - 10} text-anchor="middle" class="footnote">{t('Blue = kept · orange = dropped region entered by heard audio · grey = later dropped text', '蓝 = 保留 · 橙 = 被听过的声音进入的删除区 · 灰 = 后续删除文本')}</text>
       {:else if cur.scene === 'position'}
         <text x="18" y="20" class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
         <text x="18" y="42" class="small">{t('NEW EXAMPLE · “stop” interrupts A', '新构造例 ·「停止」打断 A')}</text>
@@ -342,6 +401,42 @@
           <text x="150" y="433" text-anchor="middle" class="small strong">reply.heard(text_end = {phase >= 7 ? HISTORY_INITIAL_CUT.textEnd : '?'})</text>
         </g>
         <text x="150" y={H - 10} text-anchor="middle" class="footnote">{t('Blue kept · orange fragment · grey dropped', '蓝保留 · 橙片段 · 灰删除')}</text>
+      {:else if cur.scene === 'recut'}
+        <text x="18" y="20" class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
+        <text x="18" y="42" class="small">{t('same item_1 / turn=1 · full text survives', '同一 item_1 / turn=1 · 全文仍在')}</text>
+        <text x="18" y="64" class="small">{t('late H can grow the prefix, capped by D', '迟到的 H 可增长前缀，上限为 D')}</text>
+        <text x="18" y="85" class="small">ended_response = {HISTORY_ITEM_ID} · {t('updates open', '更新开放')}</text>
+
+        <rect x="18" y="103" width="264" height="153" rx="9" fill="var(--bg)" stroke="var(--line)" />
+        <text x="28" y="126" class="small">D = {HISTORY_DELIVERED_MS} ms</text>
+        <text data-heard-ms={heard} x="28" y="151" class="result">H: {HISTORY_INITIAL_HEARD_MS} → {phase >= 1 ? HISTORY_LATE_HEARD_MS : '?'}</text>
+        <text data-cut-position-ms={cutPosition} x="28" y="178" class="result">C: {HISTORY_INITIAL_CUT.cMs} → {phase >= 2 ? HISTORY_LATE_CUT.cMs : '?'}</text>
+        <text data-history-cut={activeCut.textEnd} x="28" y="205" class="result">text_end: {HISTORY_INITIAL_CUT.textEnd} → {phase >= 4 ? HISTORY_LATE_CUT.textEnd : '?'}</text>
+        <text x="28" y="232" class="small">{phase >= 4 ? `${HISTORY_INITIAL_CUT.textEnd} + ${HISTORY_LATE_ADDED_CHAR_COUNT} = ${HISTORY_LATE_CUT.textEnd}` : t('waiting for the new prefix', '等待新前缀')}</text>
+        <text x="28" y="250" class="tag">{t('selected end:', '选中词尾：')} {phase >= 3 ? HISTORY_LATE_CUT.boundaryMs : HISTORY_INITIAL_CUT.boundaryMs} ms</text>
+
+        <g data-selected-boundary={phase >= 3 ? HISTORY_LATE_CUT.textEnd : HISTORY_INITIAL_CUT.textEnd}>
+          <rect x="18" y="270" width="126" height="38" rx="6" fill={phase < 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase < 3 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="81" y="294" text-anchor="middle" class="code">13 / 1,500</text>
+          <rect x="156" y="270" width="126" height="38" rx="6" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="219" y="294" text-anchor="middle" class="code">19 / 2,000</text>
+        </g>
+
+        <g data-late-prefix={phase >= 4 ? HISTORY_LATE_CUT.textEnd : HISTORY_INITIAL_CUT.textEnd}>
+          <rect x="18" y="322" width="264" height="91" rx="8" fill="var(--bg)" stroke={phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 4 ? 3 : 1} />
+          <text x="28" y="346" class="code">
+            {#if phase >= 4}<tspan fill="var(--accent)">One two three four.</tspan>{:else}<tspan fill="var(--accent)">One two three</tspan><tspan fill="var(--gen)"> four.</tspan>{/if}
+          </text>
+          <text x="28" y="369" class="code">
+            {#if phase >= 4}<tspan fill="var(--gen)">Five</tspan><tspan fill="var(--muted)"> six.</tspan>{:else}<tspan fill="var(--muted)">Five six.</tspan>{/if}
+          </text>
+          <text x="28" y="394" class="small">{phase >= 4 ? `${HISTORY_LATE_UNCERTAIN_MS} ms ${t('into unfinished “Five”', '进入未完成「Five」')}` : `${HISTORY_INITIAL_UNCERTAIN_MS} ms ${t('into “four.”', '进入「four.」')}`}</text>
+        </g>
+        <g data-reply-heard={phase >= 5 ? HISTORY_LATE_CUT.textEnd : 'not-emitted'}>
+          <text x="150" y="438" text-anchor="middle" class="small strong">reply.heard({HISTORY_INITIAL_CUT.textEnd}) → reply.heard({phase >= 5 ? HISTORY_LATE_CUT.textEnd : '?'})</text>
+          <text x="150" y="462" text-anchor="middle" class="small">{t('event 13 stays; event 19 is added', '事件 13 保留，新增事件 19')}</text>
+        </g>
+        <text x="150" y={H - 10} text-anchor="middle" class="footnote">{t('Blue kept · orange entered dropped region · grey dropped', '蓝保留 · 橙进入删除区 · 灰删除')}</text>
       {/if}
     </svg>
   </div>
