@@ -95,7 +95,7 @@
       { title: '2 · S1 empty', titleZh: '2 · S1 空', detail: 'S2 left', detailZh: '剩 S2' },
       { title: '3 · S2 empty', titleZh: '3 · S2 空', detail: 'resume', detailZh: '恢复' },
     ],
-    heardAt: 6, outputAt: 0, outputState: 'held', resumeAt: 8, cancelAt: null,
+    heardAt: 6, outputAt: 0, outputState: 'held', resumeAt: 7, cancelAt: null,
     costResult: `${BARGE_IN_MISSED_CHUNK_COUNT} held → ${BARGE_IN_MISSED_CHUNK_COUNT} released`, costResultZh: `${BARGE_IN_MISSED_CHUNK_COUNT} 段暂存 → ${BARGE_IN_MISSED_CHUNK_COUNT} 段释放`,
     costLabel: '· no new user message', costLabelZh: '· 没有新用户消息', costDetail: 'A2 → A3 · no words for a new user message', costDetailZh: 'A2 → A3 · 空语音不新增用户消息',
     footnote: 'Constructed successful path · every final is empty', footnoteZh: '构造的成功路径 · 每份 final 都为空',

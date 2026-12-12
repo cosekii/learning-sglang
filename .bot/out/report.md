@@ -1,3 +1,15 @@
+## 2026-12-12 06:22 PST · lane k1 · Omni Ch.16 Step 3：完成相与恢复状态同相
+
+- **定点返工**：开始 HEAD＝`89569839`，工作树干净。Step 3 的第三张事件卡在 phase 7 写「回答 A 重新播放」，但 `resumeAt: 8` 让 A2/A3 仍为橙色 `held`。先把审计期望改为完成相必须开始恢复，六个 normal-motion 入口复现 **12 条失败**，再将 `resumeAt` 从 8 改为 7。末相仍保持 A2 已听完、A3 播放中。修复后同一审计 **8 entries、44 states、8 deep entries、0 failures**。新增／关闭 finding **0／0**，Chapter 16 保持 `ready:false`。
+- **可复跑硬门**：`npm run build` **123 页**通过；transcript SHA-256 仍为 `00e052ecc072fb20f77a7a24bcda07fd786ac65dfe2b71375e6766233cd131c7`，3 步、0 flags；Step 3 readability 0 机械问题；deep-check ok；zh-check all clear；英中三宽 mobile 均 no layout breaks；`git diff --check` 通过。Chapter 16 为 `ready:false` 时，直接运行 scoped 脚本会报 `no ready chapters matched`。本轮先把 Ch.16 临时改为 `ready:true`，再运行 `BOOK=omni ONLY=16 node scripts/transcript.mjs http://localhost:4966/learning-sglang`、`BOOK=omni ONLY=16 STEP=3 npm run readability`、`BOOK=omni node scripts/deep-check.mjs 16`、`BOOK=omni ONLY=16 node scripts/zh-check.mjs`、`BOOK=omni ONLY=16 npm run mobile -- http://localhost:4966/learning-sglang` 和 `BOOK=omni ONLY=16 STEP=3 LANG=zh npm run mobile -- http://localhost:4966/learning-sglang`，随后恢复 `ready:false` 并移除生成器在 `transcript/README.md` 增加的索引行。
+- **环境边界（一次说明）**：当前模型和 reviewer 均不能读取 PNG，PNG 视觉检查未运行；本环境没有真实儿童读者，真实儿童冷读未运行。模拟冷读和 DOM 证据不能替代这两项。未运行真实 SGLang-Omni、模型、GPU、CI、全站回归或主人最终视觉验收。
+
+**本轮总结（≤5 行）**：lane k1 将 Step 3 的恢复提前到 group-complete 同一 phase，消除事件卡说已恢复、声音却仍暂存的 1.4 秒矛盾。
+审计先复现 12 条失败，修后 44 states＋8 deep states 零失败；build、transcript、readability、deep-check、zh-check、mobile 全过。
+Chapter 16 保持 `ready:false`；PNG 视觉检查与真实儿童冷读受环境限制未运行。
+
+---
+
 ## 2026-12-12 06:12 PST · lane k1 · Omni Ch.16 Step 3：空组完成后恢复同一回答
 
 - **范围与选单**：开始 HEAD＝`bb9065b4`，工作树干净。最近 k1 已推 Ch.16 Steps 1／2，本轮续写当前草稿的 **Step 3**，不改其他书或 `.bot/memory/`。最新回归只有 `Uncaught (exit 1)`，没有具体布局失败行，不能据此另立修复项。本轮形成 Ch.16 新步材料，修复既有 review finding **0**，新增／关闭 finding **0／0**；Chapter 16 最终保持 `ready:false`。
