@@ -139,6 +139,9 @@ try {
   const views = [
     { name: 'en-desktop', lang: 'en', width: 1440, height: 900, mobile: false },
     { name: 'zh-desktop', lang: 'zh', width: 1440, height: 900, mobile: false },
+    { name: 'en-phone-360', lang: 'en', width: 360, height: 844, mobile: true },
+    { name: 'en-phone-390', lang: 'en', width: 390, height: 844, mobile: true },
+    { name: 'en-phone-430', lang: 'en', width: 430, height: 844, mobile: true },
     { name: 'zh-phone', lang: 'zh', width: 390, height: 844, mobile: true },
   ];
   for (const view of views) {
@@ -271,9 +274,15 @@ try {
     await page.evaluate(`localStorage.setItem('lang', 'zh')`);
     for (let s = 1; s <= STEPS; s++) {
       await page.goto(`${base}/voxt/ch/speaker-mute/?step=${s}`);
-      await sleep(1700);
+      const t0 = Date.now(); let seen = null;
+      while (Date.now() - t0 < 15000) {
+        seen = await page.evaluate(`(() => { const f = document.querySelector('[data-animation-step]'); return f ? [Number(f.dataset.animationStep), Number(f.dataset.animationPhase), Number(f.dataset.animationFinalPhase)] : null; })()`);
+        if (seen && seen[0] === s - 1 && seen[1] === seen[2]) break;
+        await sleep(100);
+      }
+      if (!seen || seen[0] !== s - 1 || seen[1] !== seen[2]) { failures.push(`zh-${width} step ${s}: phase never reached final (${JSON.stringify(seen)})`); continue; }
       const m = await page.evaluate(layout);
-      layouts.push({ width, step: s, ...m });
+      layouts.push({ width, step: s, phase: seen[1], finalPhase: seen[2], ...m });
       if (!m.mechanismVisible) failures.push(`zh-${width} step ${s}: mechanism not on the first screen`);
       if (m.captionTop >= 844) failures.push(`zh-${width} step ${s}: caption starts at ${m.captionTop}`);
       if (m.controlsBottom > 844) failures.push(`zh-${width} step ${s}: controls end at ${m.controlsBottom}`);
