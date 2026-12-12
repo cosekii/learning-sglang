@@ -14231,3 +14231,11 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **硬门（dev 4329，收尾已停）**：`npm run build` **123 页**；`BOOK=voxt ONLY=24 npm run transcript` **4 steps** 无 flag；`BOOK=voxt ONLY=24 npm run mobile` 与 `ONLY=24 STEP=3 LANG=zh npm run mobile` 三宽 `no layout breaks`；`ONLY=24 STEP=3 npm run readability` **0 mechanical**；`deep-check 24` **4 steps ok**；`zh-check` **all clear**；`git diff --check` 通过；第 1 本零 diff。deep 的 `On the stage` 早已列同一链路，现与舞台一致，未改 deep。
 - **提交**：`[d] Keep Voxt meeting detection's chat chain in the final stage`（组件、生成 transcript、本节）；推 `origin/tutorials`。计数释义 `bb9065b4` 保留不动。
 - **下一步（本线）**：不等复审；继续 ready 章冷读缺口，Ch.24 Step 1 的 `aomhost` 仍是候选。
+
+## lane d · 2026-12-12 05:36 · Voxt Ch.24 Step 3 数字唯一化：30／45 移入 numbers.ts，120 用 ChatHold（回应复审）
+
+- **复审问题**：`1a46752d` 在组件 `:285,:302-303` 直接写死 `30／45／120`，其中 `120` 与 `src/voxt/numbers.ts:880` 的 `VOXT_DETECT_CHAT_HOLD_SEC` 重复；token 断言查不出以后常量漂移。
+- **改法**：`src/voxt/numbers.ts` 新增 `VOXT_DETECT_CHAT_SAMPLE_ON_SEC = 30`、`VOXT_DETECT_CHAT_SAMPLE_OFF_SEC = 45`（均标注 constructed）；`120 s` 一律改用 `VOXT_DETECT_CHAT_HOLD_SEC`。组件里桌面链路、手机两行链路、`lanes[2].count`、`CHAT_STEP` 的 phase 5/6、以及 Step 3 的 EN／ZH ARIA 都改由这三个常量派生；`lanes[2].fill` 的 `0.25`/`1` 也改成 `SAMPLE_ON / CHAT_HOLD` 与阈值。示例现在只有 `numbers.ts` 一个来源。
+- **断言未变**：`md24-s3-chain-audit.mjs` 仍按 `30 s／45 s／120 s／on again`（ZH `30 秒／45 秒／120 秒／再开`）在 12 个入口断言终相，**12/12 过、`failures=[]`**；transcript 终态行仍为 `chat lane counts only mic time: 30 s on → 45 s off (holds at 30 s) → on again to 120 s`。
+- **硬门（dev 4329，收尾已停）**：`npm run build` **123 页**；`ONLY=24 transcript` **4 steps** 无 flag；EN 与 `STEP=3 LANG=zh` 三宽 mobile `no layout breaks`；`STEP=3 readability` **0 mechanical**；`deep-check 24` ok；`zh-check` all clear；`git diff --check` 通过；第 1 本零 diff。
+- **提交**：`[d] Derive Voxt meeting detection's chat sample from numbers.ts`（`numbers.ts`、组件、生成 transcript、本节）；推 `origin/tutorials`。上一轮 `1a46752d` 的终态链路与冷读证据不变。

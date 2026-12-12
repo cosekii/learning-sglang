@@ -25,6 +25,8 @@
     VOXT_QUIET_FALSE_8DB,
     VOXT_QUIET_SIM_RUNS,
     VOXT_QUIET_HEARD_DB,
+    VOXT_DETECT_CHAT_SAMPLE_ON_SEC,
+    VOXT_DETECT_CHAT_SAMPLE_OFF_SEC,
   } from '../../voxt/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -49,8 +51,8 @@
     en: 'The picture builds in order: a card appears on the left of the screen, without taking focus. A list shows its menu: start recording, ask again in two minutes, start automatically, never ask, detection settings. After eight seconds the card shrinks to a single line naming the app. Hovering expands it again. The small cross closes only this meeting, and the app is not asked again until it has been off the microphone for two minutes.',
     zh: '画面按顺序形成：屏幕左边出现一张卡片，不抢焦点。旁边列出它的菜单：开始记录、2 分钟后再问、自动开始、不再提醒、检测设置。八秒后卡片缩成只有一行，写着 app 名。鼠标移上去又展开。小叉只关掉这一场；等这个 app 离开麦克风满 2 分钟，下次才会再问。',
   }, {
-    en: 'Three lanes fill at different rates. Zoom has its meeting process running, so it skips the wait and asks at once. Other meeting apps fill a one-second bar. The chat lane counts only time on the microphone: 30 seconds on, 45 seconds off holds at 30 seconds, on again to 120 seconds, and two minutes off resets it to 0 seconds. The chat lane never starts a meeting automatically.',
-    zh: '三条道以不同速度填满。Zoom 的会议进程在跑，跳过等待，马上问。其他会议 app 填满 1 秒的条。聊天这条道只累计用麦克风的时间：用 30 秒，停 45 秒仍停在 30 秒，再用到 120 秒；离开满 2 分钟就清零回 0 秒。聊天这条道从不自动开始会议。',
+    en: `Three lanes fill at different rates. Zoom has its meeting process running, so it skips the wait and asks at once. Other meeting apps fill a one-second bar. The chat lane counts only time on the microphone: ${VOXT_DETECT_CHAT_SAMPLE_ON_SEC} seconds on, ${VOXT_DETECT_CHAT_SAMPLE_OFF_SEC} seconds off holds at ${VOXT_DETECT_CHAT_SAMPLE_ON_SEC} seconds, on again to ${VOXT_DETECT_CHAT_HOLD_SEC} seconds, and two minutes off resets it to 0 seconds. The chat lane never starts a meeting automatically.`,
+    zh: `三条道以不同速度填满。Zoom 的会议进程在跑，跳过等待，马上问。其他会议 app 填满 1 秒的条。聊天这条道只累计用麦克风的时间：用 ${VOXT_DETECT_CHAT_SAMPLE_ON_SEC} 秒，停 ${VOXT_DETECT_CHAT_SAMPLE_OFF_SEC} 秒仍停在 ${VOXT_DETECT_CHAT_SAMPLE_ON_SEC} 秒，再用到 ${VOXT_DETECT_CHAT_HOLD_SEC} 秒；离开满 2 分钟就清零回 0 秒。聊天这条道从不自动开始会议。`,
   }, {
     en: 'A constructed volume trace is revealed as a cursor crosses it, under a line eight decibels above the room floor, which is the 20th-percentile level of the last thirty seconds. The trace has 24 bars of 100 ms, so it covers 2.4 s; the last speech sample is index 7 (the 8th bar), so the stage shows 1.6 s of quiet, then an explicit time jump, not to scale, to the five-minute state. Levels count as speech only when they stay over the line and add to 0.25 seconds through dips of up to 0.3 seconds; a single spike does not count. At five minutes with no speech detected, the card asks whether the meeting ended. A fixed threshold fails because the microphone itself sits at minus 32 to minus 42 dBFS; the dictation energy detector never raises its floor. The 8 dB line was chosen from replays: 352 false detections per 1000 minutes at 6 dB, 7 at 8 dB, and 1200 simulated 5-minute runs with no false positive.',
     zh: '一条构造的音量波形随游标前进逐根出现，画在房间底噪上方 8 dB 的线下面；底噪是最近 30 秒音量的第 20 百分位。波形有 24 根、每根 100 毫秒，共 2.4 秒；最后一根说话在索引 7（第 8 根），所以图上先显示已安静 1.6 秒，再明确跳一下时间（不按比例）到五分钟后的状态。只有音量越过这条线、并且累计 0.25 秒才算说话，0.3 秒以内的停顿不打断，单独一下的尖峰不算。连续五分钟没检测到说话，卡片就问会议是不是结束了。固定音量门槛不行，因为麦克风自己就有 −32 到 −42 dBFS 的底噪；听写用的能量检测又从不抬高底噪。8 dB 这条线是回放定出来的：6 dB 时每 1000 分钟误报 352 次，8 dB 时 7 次；模拟 1200 段 5 分钟，没有一次误报。',
@@ -116,17 +118,18 @@
     { name: 'WeChat', whyEn: 'not a meeting app', whyZh: '不是会议 app', ask: false },
   ];
   // Each lane changes in its own focused phase; no phase changes two lanes at once.
+  const CHAT_SAMPLE_RATIO = VOXT_DETECT_CHAT_SAMPLE_ON_SEC / VOXT_DETECT_CHAT_HOLD_SEC;
   const lanes = [
     { name: 'Zoom · meeting process', subEn: 'asks at once', subZh: '马上问', fill: [0, 1, 1, 1, 1, 1, 1, 1], count: ['0 s', '0 s', '0 s', '0 s', '0 s', '0 s', '0 s', '0 s'] },
     { name: 'Teams · Webex', subEn: 'hold 1 s', subZh: '等 1 秒', fill: [0, 0, 0.4, 1, 1, 1, 1, 1], count: ['0 s', '0 s', '0.4 s', '1 s', '1 s', '1 s', '1 s', '1 s'] },
-    { name: 'Feishu · Slack · Discord', subEn: '2 min on the mic', subZh: '麦克风用满 2 分钟', fill: [0, 0, 0, 0, 0.25, 0.25, 1, 0], count: ['0 s', '0 s', '0 s', '0 s', '30 s', '30 s', '120 s', '0 s'] },
+    { name: 'Feishu · Slack · Discord', subEn: '2 min on the mic', subZh: '麦克风用满 2 分钟', fill: [0, 0, 0, 0, CHAT_SAMPLE_RATIO, CHAT_SAMPLE_RATIO, 1, 0], count: ['0 s', '0 s', '0 s', '0 s', `${VOXT_DETECT_CHAT_SAMPLE_ON_SEC} s`, `${VOXT_DETECT_CHAT_SAMPLE_ON_SEC} s`, `${VOXT_DETECT_CHAT_HOLD_SEC} s`, '0 s'] },
   ];
-  // The chat lane's own sequence: 30 s on, 45 s off (held), on again to 120 s, then 2 min off resets it.
+  // The chat lane's own sequence: on, off (held), on again to ChatHold, then off Quiet resets it.
   const CHAT_STEP = [
     null, null, null, null,
     { en: 'on the mic · counting', zh: '用麦克风 · 累计' },
-    { en: 'off 45 s · held at 30 s', zh: '停 45 秒 · 保持 30 秒' },
-    { en: 'on again → 120 s', zh: '再开 → 120 秒' },
+    { en: `off ${VOXT_DETECT_CHAT_SAMPLE_OFF_SEC} s · held at ${VOXT_DETECT_CHAT_SAMPLE_ON_SEC} s`, zh: `停 ${VOXT_DETECT_CHAT_SAMPLE_OFF_SEC} 秒 · 保持 ${VOXT_DETECT_CHAT_SAMPLE_ON_SEC} 秒` },
+    { en: `on again → ${VOXT_DETECT_CHAT_HOLD_SEC} s`, zh: `再开 → ${VOXT_DETECT_CHAT_HOLD_SEC} 秒` },
     { en: `off ≥ ${VOXT_DETECT_QUIET_SEC} s → reset 0 s`, zh: `离开 ≥${VOXT_DETECT_QUIET_SEC} 秒 → 清零` },
   ];
   const chatSub = $derived(CHAT_STEP[Math.min(phase, 7)]);
@@ -279,7 +282,7 @@
             <text x="620" y={150 + i * 90} class="mono lane-count" data-lane={i}>{lane.count[Math.min(phase, 7)]}</text>
           {/each}
           <text x="28" y="380" class="pt">·</text>
-          <text x="38" y="380" class="detail">{t('chat lane counts only mic time: 30 s on → 45 s off (holds at 30 s) → on again to 120 s', '聊天行只算麦克风时间：30 秒开 → 停 45 秒（保持 30 秒）→ 再开累计到 120 秒')}</text>
+          <text x="38" y="380" class="detail">{t(`chat lane counts only mic time: ${VOXT_DETECT_CHAT_SAMPLE_ON_SEC} s on → ${VOXT_DETECT_CHAT_SAMPLE_OFF_SEC} s off (holds at ${VOXT_DETECT_CHAT_SAMPLE_ON_SEC} s) → on again to ${VOXT_DETECT_CHAT_HOLD_SEC} s`, `聊天行只算麦克风时间：${VOXT_DETECT_CHAT_SAMPLE_ON_SEC} 秒开 → 停 ${VOXT_DETECT_CHAT_SAMPLE_OFF_SEC} 秒（保持 ${VOXT_DETECT_CHAT_SAMPLE_ON_SEC} 秒）→ 再开累计到 ${VOXT_DETECT_CHAT_HOLD_SEC} 秒`)}</text>
           <text x="28" y="404" class="pt">·</text>
           <text x="38" y="404" class="detail">{t(`${VOXT_DETECT_QUIET_SEC / 60} min off resets it to 0 s; chat apps never auto-start`, `离开 ${VOXT_DETECT_QUIET_SEC / 60} 分钟清零回 0 秒；聊天 app 从不自动开始`)}</text>
           <text x="28" y="428" class="pt">·</text>
@@ -296,8 +299,8 @@
           {/each}
           <text x="20" y="494" class="pt">·</text>
           <text x="30" y="494" class="detail">{t('chat lane counts only mic time:', '聊天行只算麦克风时间：')}</text>
-          <text x="30" y="512" class="detail">{t('30 s on → 45 s off (holds at 30 s)', '30 秒开 → 停 45 秒（保持 30 秒）')}</text>
-          <text x="30" y="530" class="detail">{t('→ on again to 120 s', '→ 再开累计到 120 秒')}</text>
+          <text x="30" y="512" class="detail">{t(`${VOXT_DETECT_CHAT_SAMPLE_ON_SEC} s on → ${VOXT_DETECT_CHAT_SAMPLE_OFF_SEC} s off (holds at ${VOXT_DETECT_CHAT_SAMPLE_ON_SEC} s)`, `${VOXT_DETECT_CHAT_SAMPLE_ON_SEC} 秒开 → 停 ${VOXT_DETECT_CHAT_SAMPLE_OFF_SEC} 秒（保持 ${VOXT_DETECT_CHAT_SAMPLE_ON_SEC} 秒）`)}</text>
+          <text x="30" y="530" class="detail">{t(`→ on again to ${VOXT_DETECT_CHAT_HOLD_SEC} s`, `→ 再开累计到 ${VOXT_DETECT_CHAT_HOLD_SEC} 秒`)}</text>
           <text x="20" y="554" class="pt">·</text>
           <text x="30" y="554" class="detail">{t(`${VOXT_DETECT_QUIET_SEC / 60} min off resets it to 0 s`, `离开 ${VOXT_DETECT_QUIET_SEC / 60} 分钟清零回 0 秒`)}</text>
           <text x="30" y="572" class="detail">{t('chat apps never auto-start', '聊天 app 从不自动开始')}</text>
