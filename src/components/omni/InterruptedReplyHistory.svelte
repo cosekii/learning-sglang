@@ -8,6 +8,7 @@
   import {
     HISTORY_ITEM_ID,
     HISTORY_REPLY_TURN,
+    HISTORY_CONTENT_INDEX,
     HISTORY_INTERRUPT_TEXT,
     HISTORY_EARLIER_USER_TEXT,
     HISTORY_NEXT_USER_TEXT,
@@ -16,6 +17,7 @@
     HISTORY_REPLY_FULL_TEXT,
     HISTORY_REPLY_CHAR_COUNT,
     HISTORY_DELIVERED_MS,
+    HISTORY_INITIAL_HEARD_MS,
   } from '../../omni/numbers';
 
   type Scene = 'position' | 'route' | 'cut' | 'recut' | 'prompt';
@@ -39,6 +41,14 @@
     titleZh: '以后的回答需要声音切点',
     phoneTitle: 'A later answer needs a cut',
     phoneTitleZh: '以后的回答需要切点',
+  }, {
+    scene: 'route',
+    caption: 'The client names item_1 and 1,600 ms. The bridge routes that report to turn 1.',
+    captionZh: '客户端报来 item_1 和 1,600 ms。bridge 把它路由到 turn 1。',
+    title: 'Route the client report by item name',
+    titleZh: '按 item 名字路由客户端报告',
+    phoneTitle: 'Route item_1 to turn 1',
+    phoneTitleZh: '把 item_1 路由到 turn 1',
   }];
 
   let step = $state(0);
@@ -56,7 +66,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [5];
+  const PHASE_COUNTS = [5, 5];
   const PHASE_MS = 1400, REST_MS = 2200;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -79,9 +89,10 @@
 
   const finalPhase = $derived(PHASE_COUNTS[step] - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? 430 : 570);
-  const delivered = $derived(phase >= 3 ? HISTORY_DELIVERED_MS : null);
-  const positionReady = $derived(delivered !== null);
+  const H = $derived(phone ? (cur.scene === 'route' ? 470 : 430) : 570);
+  const delivered = $derived(cur.scene === 'position' && phase < 3 ? null : HISTORY_DELIVERED_MS);
+  const heard = $derived(cur.scene === 'route' && phase >= 4 ? HISTORY_INITIAL_HEARD_MS : null);
+  const positionReady = $derived(delivered !== null || heard !== null);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -132,6 +143,43 @@
           <text x="48" y="507" class="small">{t('A later answer has a position, but no new user has started it.', '以后的回答已有切点，但新用户消息还未启动它。')}</text>
         </g>
         <text x="360" y={H - 10} text-anchor="middle" class="footnote">{t('Constructed values · no session or latency measured', '构造数值 · 未运行 session，未测量延迟')}</text>
+      {:else if cur.scene === 'route' && !phone}
+        <text x="30" y="28" class="title">{t(cur.title, cur.titleZh)}</text>
+        <text x="30" y="52" class="small">{t('SAME REPLY A · D = 2,300 ms · H is still unknown', '同一回答 A · D = 2,300 ms · H 仍未知')}</text>
+        <text x="30" y="77" class="small">{t('item_id = public response name · audio_end_ms = client playback end', 'item_id = 公开 response 名字 · audio_end_ms = 客户端播放终点')}</text>
+        <text x="30" y="98" class="small">{t('content_index is required by Realtime; it is not this cascade’s routing key', 'content_index 是 Realtime 必填字段，不是这条 cascade 的路由键')}</text>
+
+        <g data-public-truncate opacity={phase >= 1 ? 1 : 0.18} style="transition:opacity 300ms">
+          <rect x="30" y="126" width="300" height="220" rx="11" fill="var(--bg)" stroke={phase === 1 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 1 ? 3 : 1} />
+          <text x="48" y="153" class="small strong">conversation.item.truncate</text>
+          <text x="48" y="187" class="code">item_id: “{HISTORY_ITEM_ID}”</text>
+          <text x="48" y="218" class="code">content_index: {HISTORY_CONTENT_INDEX}</text>
+          <text x="48" y="249" class="code">audio_end_ms: {HISTORY_INITIAL_HEARD_MS}</text>
+          <text x="48" y="286" class="small">{t('the client reports where playback ended', '客户端报告播放到哪里')}</text>
+          <text x="48" y="316" class="small">{t('all three fields arrive together', '三个字段一起到达')}</text>
+        </g>
+
+        <g data-route-map>
+          <rect x="370" y="126" width="320" height="220" rx="11" fill="var(--bg)" stroke={phase === 2 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 2 ? 3 : 1} />
+          <text x="388" y="153" class="small strong">SESSION BRIDGE · {t('NAME TO TURN', '名字到 turn')}</text>
+          <text x="388" y="187" class="code">item_turns[“{HISTORY_ITEM_ID}”] = {HISTORY_REPLY_TURN}</text>
+          <text x="388" y="216" class="small">{phase >= 2 ? t('lookup selects reply A', '查找选中回答 A') : t('map saved when item_1 opened', 'item_1 打开时保存的映射')}</text>
+          <g data-internal-truncate opacity={phase >= 3 ? 1 : 0.12} style="transition:opacity 300ms">
+            <rect x="388" y="238" width="284" height="88" rx="8" fill="var(--accent-soft)" stroke={phase === 3 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 3 ? 3 : 1} />
+            <text x="402" y="261" class="code">{`{ type: “truncate”, turn: ${HISTORY_REPLY_TURN},`}</text>
+            <text x="402" y="285" class="code">{`t_ms: ${HISTORY_INITIAL_HEARD_MS} }`}</text>
+            <text x="402" y="310" class="small">{t('internal record; no content_index', '内部记录，不带 content_index')}</text>
+          </g>
+        </g>
+
+        <g data-heard-ms={heard ?? 'unknown'}>
+          <rect x="30" y="378" width="660" height="116" rx="11" fill="var(--accent-soft)" stroke={phase === 4 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 4 ? 3 : 1} />
+          <text x="48" y="406" class="small strong">REPLY A · {HISTORY_ITEM_ID} · turn={HISTORY_REPLY_TURN}</text>
+          <text x="48" y="438" class="result">D = {HISTORY_DELIVERED_MS} ms · H = {heard ?? '?'} ms</text>
+          <text x="48" y="469" class="small">{phase >= 4 ? t('the client position now belongs to the same reply', '客户端位置现已写入同一回答') : t('waiting for the routed client position', '等待路由后的客户端位置')}</text>
+        </g>
+        <text x="360" y="526" text-anchor="middle" class="small strong">{t('item_1 + 1,600 ms → turn 1 → H = 1,600 ms', 'item_1 + 1,600 ms → turn 1 → H = 1,600 ms')}</text>
+        <text x="360" y={H - 10} text-anchor="middle" class="footnote">{t('Unknown item IDs fail; they never select the newest reply', '未知 item ID 会报错，不会改选最新回答')}</text>
       {:else if cur.scene === 'position'}
         <text x="18" y="20" class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
         <text x="18" y="42" class="small">{t('NEW EXAMPLE · “stop” interrupts A', '新构造例 ·「停止」打断 A')}</text>
@@ -160,6 +208,38 @@
           <text x="30" y="392" class="small">{t('no next user queued yet', '下一次用户消息尚未排队')}</text>
         </g>
         <text x="150" y={H - 10} text-anchor="middle" class="footnote">{t('Constructed · no session or timing measured', '构造例 · 未运行 session 或计时')}</text>
+      {:else if cur.scene === 'route'}
+        <text x="18" y="20" class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
+        <text x="18" y="42" class="small">D = {HISTORY_DELIVERED_MS} ms · H = ? · {t('same reply A', '同一回答 A')}</text>
+        <text x="18" y="64" class="small">item_id = {t('public name', '公开名字')} · audio_end_ms = {t('played end', '播放终点')}</text>
+        <text x="18" y="85" class="small">content_index = {t('required, not the route key', '必填，不是路由键')}</text>
+
+        <g data-public-truncate opacity={phase >= 1 ? 1 : 0.18} style="transition:opacity 300ms">
+          <rect x="18" y="103" width="264" height="115" rx="9" fill="var(--bg)" stroke={phase === 1 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 1 ? 3 : 1} />
+          <text x="30" y="124" class="small strong">conversation.item.truncate</text>
+          <text x="30" y="147" class="code">item_id: “{HISTORY_ITEM_ID}”</text>
+          <text x="30" y="169" class="code">content_index: {HISTORY_CONTENT_INDEX}</text>
+          <text x="30" y="191" class="code">audio_end_ms: {HISTORY_INITIAL_HEARD_MS}</text>
+          <text x="30" y="210" class="small">{t('client playback report', '客户端播放报告')}</text>
+        </g>
+
+        <g data-route-map>
+          <rect x="18" y="231" width="264" height="105" rx="9" fill="var(--bg)" stroke={phase === 2 || phase === 3 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 2 || phase === 3 ? 3 : 1} />
+          <text x="30" y="252" class="code">item_turns[“{HISTORY_ITEM_ID}”] = {HISTORY_REPLY_TURN}</text>
+          <g data-internal-truncate opacity={phase >= 3 ? 1 : 0.12} style="transition:opacity 300ms">
+            <text x="30" y="278" class="code">{`{ type: “truncate”, turn: ${HISTORY_REPLY_TURN},`}</text>
+            <text x="30" y="300" class="code">{`t_ms: ${HISTORY_INITIAL_HEARD_MS} }`}</text>
+            <text x="30" y="323" class="small">{t('internal record · no content_index', '内部记录 · 无 content_index')}</text>
+          </g>
+        </g>
+
+        <g data-heard-ms={heard ?? 'unknown'}>
+          <rect x="18" y="350" width="264" height="62" rx="9" fill="var(--accent-soft)" stroke={phase === 4 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 4 ? 3 : 1} />
+          <text x="30" y="373" class="result">D = {HISTORY_DELIVERED_MS} · H = {heard ?? '?'} ms</text>
+          <text x="30" y="397" class="small">{HISTORY_ITEM_ID} → turn={HISTORY_REPLY_TURN} → {t('same reply A', '同一回答 A')}</text>
+        </g>
+        <text x="150" y="438" text-anchor="middle" class="small strong">{t('item name routes the playback report', 'item 名字路由播放报告')}</text>
+        <text x="150" y={H - 10} text-anchor="middle" class="footnote">{t('Unknown items fail; no newest-reply fallback', '未知 item 报错，不改选最新回答')}</text>
       {/if}
     </svg>
   </div>

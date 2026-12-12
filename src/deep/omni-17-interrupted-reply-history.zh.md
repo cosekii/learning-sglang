@@ -47,3 +47,49 @@ $$N=29\text{ 个字符}\qquad D=2{,}300\text{ ms}$$
 客户端为 `item_1` 报告 `H=1,600 ms`。下一步把这份报告路由到同一个内部 turn。
 
 来源：`sglang_omni/pipeline/session_delivery.py:161-177`；`sglang_omni/pipeline/session_graph.py:383-392,583-608`；`sglang_omni/models/streaming_cascade/dialog.py:561-579,943-1002,1036-1072`；`tests/unit_test/pipeline/test_session_graph.py:2860-2889`。
+
+## 第 2 步 · 按 item 名字路由客户端报告
+
+> **一句话：** 公开的 `item_1` 和 `1,600 ms` 播放位置变成 `turn=1` 的内部 truncate。
+
+### 图上是什么
+
+- 回答 A 保持 `D=2,300 ms`，起初 `H` 未知。公开请求同时带有 `item_id`、`content_index` 和 `audio_end_ms`。
+- `item_id` 是公开 response item 的名字，`audio_end_ms` 是客户端在这个回答里的播放终点。`content_index` 是 Realtime schema 的必填字段，但这条 cascade 不用它做路由键。
+- bridge 在分配 response item 时已保存 `item_turns["item_1"] = 1`。动画先查出这个映射，再生成 `{type:"truncate", turn:1, t_ms:1600}`，最后只把回答 A 的 `H` 从未知改为 `1,600 ms`。
+- 内部记录不含 `content_index`。末相链条是 `item_1 + 1,600 ms → turn 1 → H=1,600 ms`。
+
+### 公式
+
+$$\mathrm{item\_turns}[\mathrm{item\_id}]=\mathrm{turn}\qquad t_{\mathrm{ms}}=\mathrm{audio\_end\_ms}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $\mathrm{item\_turns}$ | bridge 从公开 item 名字到内部回答 turn 的映射 | `SessionBridge.start_response` |
+| $\mathrm{item\_id}$ | 公开 response item 名字 | 客户端请求；本例为 `item_1` |
+| $\mathrm{turn}$ | 内部回答编号 | 已保存的映射；本例为 `1` |
+| $t_{\mathrm{ms}}$ | 内部 truncate 的播放位置 | `SessionBridge.truncate` |
+| $\mathrm{audio\_end\_ms}$ | 客户端报告的本回答播放终点 | 客户端请求；本例为 `1,600` |
+
+### 代入图上的数
+
+$$\mathrm{item\_turns}[\texttt{item\_1}]=1\qquad t_{\mathrm{ms}}=1{,}600\text{ ms}$$
+
+| 字段 | 公开请求 | 内部结果 |
+|---|---|---|
+| 身份 | `item_id="item_1"` | `turn=1` |
+| 位置 | `audio_end_ms=1600` | `t_ms=1600` |
+| 必填内容字段 | `content_index=0` | 不转发 |
+| 路由后的回答状态 | — | `D=2,300 ms`，`H=1,600 ms` |
+
+### 失败与版本边界
+
+未知 `item_id` 会抛出 `ProtocolError("item_not_found")`，不会回退到最新回答，也不会改变 `H`。已知 item 若指向不能再裁切的回答，Dialog 会忽略它，历史不变。
+
+旧 speech pipeline 另有 `content_index == 0` 规则，并删除整个 assistant item。那条规则和结果不适用于这条 Session-graph cascade；这里会保留一个前缀。
+
+### 接下来
+
+路由后的 `H=1,600 ms` 与已有 `D=2,300 ms` 会合。下一步用两者选出 forced 词尾和文本前缀。
+
+来源：`sglang_omni/serve/realtime/schema.py:310-314`；`sglang_omni/serve/realtime/protocol.py:267-274`；`sglang_omni/serve/realtime/runtime.py:510-516`；`sglang_omni/serve/realtime/session_bridge.py:355-364,479-491`；`sglang_omni/models/streaming_cascade/dialog.py:568-579`；`sglang_omni/serve/realtime/session.py:551-595`。
