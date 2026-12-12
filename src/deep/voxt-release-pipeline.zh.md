@@ -132,7 +132,7 @@ Release 要么公开、要么撤回。第 7 步看谁收到哪个构建、怎么
 
 ### 代码和文档里
 
-正式版和 beta 的对照表在 `docs/release.md:138-146`：版本号、更新源地址、谁会收到。beta 由 `voxt-beta.yaml` 在每次符合条件的合入时构建；它的 push 路径包括非 Markdown 的 `Voxt/` 和 `sglang_omni_mlx/` 改动（只改 Markdown 被排除），以及列出的 `voxt*.yaml` 工作流和 `mac-ci.yaml`（`voxt-beta.yaml:16-20`），补丁号加一、再拼上运行序号，签名并公证（`docs/release.md:123`）。nightly 是 `voxt-nightly.yaml`，定时 `34 12 * * *`，版本 `X.Y.Z-nightly.YYYYMMDD`，签名并公证但不建 Release，dmg 作为 artifact 留 14 天（`:18`；`docs/release.md:67-69`）。更新源找版本号最高的 `voxt-v` Release，不看发布时间；未登录的调用每个 IP 每小时 60 次；第一个正式版之前更新源是 404，显示成已是最新（`docs/release.md:147-150`）。自测里等 75 秒，是因为 GitHub 会把未登录的 release 列表缓存最多 60 秒（`docs/release.md:159`）。
+正式版和 beta 的对照表在 `docs/release.md:138-146`：版本号、更新源地址、谁会收到。beta 由 `voxt-beta.yaml` 在每次符合条件的合入时构建；它的 push 路径包括非 Markdown 的 `Voxt/` 和 `sglang_omni_mlx/` 改动（只改 Markdown 被排除），以及列出的 `voxt*.yaml` 工作流和 `mac-ci.yaml`（`voxt-beta.yaml:21-27`），补丁号加一、再拼上运行序号，签名并公证（`docs/release.md:123`）。nightly 是 `voxt-nightly.yaml`，定时 `34 12 * * *`，版本 `X.Y.Z-nightly.YYYYMMDD`，签名并公证但不建 Release，dmg 作为 artifact 留 14 天（`:18`；`docs/release.md:67-69`）。更新源找版本号最高的 `voxt-v` Release，不看发布时间；未登录的调用每个 IP 每小时 60 次；第一个正式版之前更新源是 404，显示成已是最新（`docs/release.md:147-150`）。自测里等 75 秒，是因为 GitHub 会把未登录的 release 列表缓存最多 60 秒（`docs/release.md:159`）。
 
 ### 接下来
 

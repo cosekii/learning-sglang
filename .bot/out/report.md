@@ -14632,10 +14632,11 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 
 ## lane d · 2026-12-12 13:32 · Ch.37 Step 7 复审修正：beta 只算非 Markdown 的 Voxt／MLX 代码改动
 
-- **复审指出的问题**：桌面 `when Voxt or MLX changes`（`ReleasePipeline.svelte:561`、`transcript/voxt/release-pipeline.md:184`）丢了手机与 ARIA 已有的 `on main`；同时所有新写法仍把只改 Markdown 的合入算进去。pinned `.github/workflows/voxt-beta.yaml:16-20` 的 push paths 是 `Voxt/**`、`!Voxt/**/*.md`、`sglang_omni_mlx/**`、`!sglang_omni_mlx/**/*.md`，另加列出的 `voxt*.yaml` 与 `mac-ci.yaml`，所以只合入 `Voxt/docs/release.md` 不会构建 beta。
-- **改法（双层与出处同步）**：桌面 beta 行改为 `main: Voxt or MLX code changed`，手机改为 `when Voxt or MLX code changes on main`，中文「main：Voxt 或 MLX 代码有改动」／「main 上 Voxt 或 MLX 的代码有改动」；英中 ARIA 写 non-Markdown code changes on main。英中 deep 的「图上是什么」补「只改 Markdown 不算」，「代码和文档里」补 `voxt-beta.yaml:16-20` 的完整 paths；MDX 两段同步。用 `when` 不排他，未列 workflow 触发时不用 `only`。
+- **复审指出的问题**：桌面 `when Voxt or MLX changes`（`ReleasePipeline.svelte:561`、`transcript/voxt/release-pipeline.md:184`）丢了手机与 ARIA 已有的 `on main`；同时所有新写法仍把只改 Markdown 的合入算进去。pinned `.github/workflows/voxt-beta.yaml:21-27` 的 push paths 是 `Voxt/**`、`!Voxt/**/*.md`、`sglang_omni_mlx/**`、`!sglang_omni_mlx/**/*.md`，另加列出的 `voxt*.yaml` 与 `mac-ci.yaml`，所以只合入 `Voxt/docs/release.md` 不会构建 beta。
+- **改法（双层与出处同步）**：桌面 beta 行改为 `main: Voxt or MLX code changed`，手机改为 `when Voxt or MLX code changes on main`，中文「main：Voxt 或 MLX 代码有改动」／「main 上 Voxt 或 MLX 的代码有改动」；英中 ARIA 写 non-Markdown code changes on main。英中 deep 的「图上是什么」补「只改 Markdown 不算」，「代码和文档里」补 `voxt-beta.yaml:21-27` 的完整 paths；MDX 两段同步。用 `when` 不排他，未列 workflow 触发时不用 `only`。
 - **布局实测（本地 dev 4329，收尾已停）**：终相 `getBBox()`，英文桌面行右端 **444.6**（卡片右界 466），英文 360／中文 390 手机行右端 **240.1**（卡内右界 288），基线 274 在卡底 286 内。
 - **scoped 硬门（dev 4329，收尾已停）**：`npm run build` **125 页**；`BOOK=voxt ONLY=37 npm run transcript` **7 steps** 无 flag；`BOOK=voxt ONLY=37 STEP=7 npm run readability` **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 37` **7 steps ok**；`BOOK=voxt ONLY=37 node scripts/zh-check.mjs` **all clear**；EN 整章与 `STEP=7 LANG=zh` 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过；第 1 本受保护路径零 diff。
 - **边界与计数**：仍不是具名 finding，新增／关闭 **0／0**；R1 真实儿童与 R6 人眼实图未运行。
 - **提交**：`[d] Count beta builds only for code changes on main`（组件、英中 deep、MDX、生成 transcript 与本报告），推 `origin/tutorials`。
+- **13:33 出处更正**：pinned `voxt-beta.yaml` 的 `on:`／`push:` 在 **18-19**，`paths:` 在 **21**、条目在 **22-27**，原引 `:16-20` 是注释和 `on:` 前几行；英中 deep 与本报告两处引用已改为 `:21-27`，正文与其余引用不变，随后重跑同样 scoped 硬门并另提交。
 - **下一步（本线）**：不等复审；下一单元取下一个 ready 章冷读缺口，或同章其它 deep／舞台不一致。
