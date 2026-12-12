@@ -250,7 +250,7 @@
             <text x="38" y="514" class="small">{phase >= 4 ? t('Names and IDs only · no values copied on this slide', '本页只讲名称和 ID · 尚未复制数值') : t('Three separate groups of rows, one parameter. No values copied on this slide.', '三段独立的连续行，一个参数。本页尚未复制数值。')}</text>
           {:else}
             <text x="38" y="482" class="total">{t('Each shard ID selects its own group of rows.', '每个 shard ID 选择自己的行段。')}</text>
-            <text x="38" y="506" class="small">{t('Watch Q, then K, then V take their places.', '依次看 Q、K、V 进入自己的位置。')}</text>
+            <text x="38" y="506" class="small">{t('Their row order is Q, then K, then V.', '三者的排列顺序是 Q、K、V。')}</text>
           {/if}
         </g>
       {:else}

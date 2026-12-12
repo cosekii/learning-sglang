@@ -81,7 +81,7 @@ The legacy loader defines `.q_proj → .qkv_proj`, `.k_proj → .qkv_proj` and `
 
 The v2 path reaches the same routing through `LlamaAttention.load_weights` at `llama.py:297-311` and `STANDARD_QKV_MAPPING` at `python/sglang/srt/model_loader/auto_loader.py:354-360`. Its attention-local names omit the leading dot. `StackedParamsDispatch.try_load` replaces the name, finds the parameter and immediately calls the same kind of writer at `auto_loader.py:338-349`.
 
-The groups of rows come from the offsets and sizes in `get_weights_by_name` at `llama.py:798-823`. Those `narrow` calls read slices back; they are not the loading copy. This step does not cover TP sharding, quantized packing or already-fused checkpoints.
+`QKVParallelLinear._get_shard_offset_mapping` and `_get_shard_size_mapping` define the offsets and sizes at `python/sglang/srt/layers/linear.py:1179-1195`, and `weight_loader_v2` reads those maps at `linear.py:1307-1308`. The unquantized `weight_loader` selected for this chapter starts at `linear.py:1329` and computes the same Q/K/V values in its branches at `linear.py:1451-1460`. As a cross-check, `get_weights_by_name` reads the same groups at `llama.py:818-826`. That helper is explicitly for unit tests, not the loading copy. This step does not cover TP sharding, quantized packing or already-fused checkpoints.
 
 ### Next
 

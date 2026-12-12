@@ -1,7 +1,15 @@
+## 2026-12-12 08:56 PST · lane k2 · Ch.41 Step 2 来源修正与浏览器清理
+
+- 按复核把双语 deep 与 MDX 的行段出处改为 `linear.py:1179-1195` 的 `_get_shard_offset_mapping`／`_get_shard_size_mapping`。`weight_loader_v2` 在 `1307-1308` 读取这些 helper；本章未量化路径的 `weight_loader` 从 `1329` 开始，并在 `1451-1460` 计算相同的 Q/K/V offset 和 size。`llama.py:818-826` 的 `get_weights_by_name` 只保留为单元测试读回交叉核对，不再当作加载复制出处。Step 3 将引用 `1496`、`1520-1523`、`1539-1542` 的实际 narrow、形状检查与 `copy_`。
+- 台上把指令式 `Watch Q, then K, then V take their places.` 改为事实句 `Their row order is Q, then K, then V.`，中英同步。已 kill 遗留 Chrome PID **7422**，删除 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/cdp-kCmLtb`，随后该 PID 和 profile 均无匹配。
+- 复测：`npm run build` **124 页**通过；transcript 双跑 SHA-256 均为 `9dc81e9c4e42077183256db5965c2d9f37eb0810fcfceda692e7dee2c4953999`，2 步、0 flags；Step 2 readability 0 机械问题；zh-check all clear；Step 2 审计 **15 entries、67 states＋8 deep states、failures=[]**。 reviewer／newcomer 的 GO 仍只作为作者侧材料，不转成协调 verdict。
+
+---
+
 ## 2026-12-12 08:45 PST · lane k2 · ML Systems Ch.41 Step 2：shard ID 与三段连续行
 
 - **范围与选单**：开始 HEAD＝`c57a99d2`，工作树干净。既有开放 ML P0／P1 已有已推修复材料，不重复返工；本轮只续 Ch.41 Step 2 与 Step 1→2 接缝，不改其他章、其他书或 `.bot/memory/`。本轮形成新步材料，修复既有 review finding **0**，新增／关闭 finding **0／0**；Ch.41 最终保持 `ready:false`，`src/ml-sys/chapters.ts` 和 `transcript/README.md` 最终零 diff。
-- **机制与来源**：固定 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`。legacy 在 `llama.py:663-678,714-726` 把 `.q_proj`、`.k_proj`、`.v_proj` 指向 `.qkv_proj` 并传入 shard ID `q`、`k`、`v`；v2 经 `llama.py:297-311` 和 `auto_loader.py:338-360` 使用相同规则。TP1 行段来自 `llama.py:798-823`：Q 为 0–2,047，K 为 2,048–2,559，V 为 2,560–3,071，共 `2,048+512+512=3,072` 行。台上明确 checkpoint 文件不变、本页不复制数值；真实加载中每次匹配会立即写入对应张量，不虚构“先改完名再暂停复制”的时序。
+- **机制与来源**：固定 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`。legacy 在 `llama.py:663-678,714-726` 把 `.q_proj`、`.k_proj`、`.v_proj` 指向 `.qkv_proj` 并传入 shard ID `q`、`k`、`v`；v2 经 `llama.py:297-311` 和 `auto_loader.py:338-360` 使用相同规则。TP1 行段来自 `linear.py:1179-1195` 的 `_get_shard_offset_mapping` 与 `_get_shard_size_mapping`，`weight_loader_v2` 在 `1307-1308` 读取它们；本章未量化的 `weight_loader` 从 `1329` 开始，在 `1451-1460` 计算同值。`llama.py:818-826` 的单元测试读回 helper 只作交叉核对：Q 为 0–2,047，K 为 2,048–2,559，V 为 2,560–3,071，共 `2,048+512+512=3,072` 行。台上明确 checkpoint 文件不变、本页不复制数值；真实加载中每次匹配会立即写入对应张量，不虚构“先改完名再暂停复制”的时序。
 - **舞台与动画**：五相依次给 Q、K、V 加上目标名和 shard ID，再闭合三段行与边界账，最后留下“数值怎样写入”交给 Step 3。shard ID 用白话定义为 Q、K、V 标签；行号从 0 开始、范围包含首尾两行。桌面行段高度与手机宽度都按 4:1:1，所有记录由 `numbers.ts` 推导。手机保留每次真实匹配立即写入的说明；章链宽度限制为 132 px，避免新增 Step 2 后 Step 1 控件跌出首屏。
 - **独立复审与冷读**：general reviewer 首轮 NO-GO，指出新词过多、手机漏掉立即写入说明、deep 把手机宽度误写成高度，以及行号约定不清；逐项修正后，同一 reviewer 最终 **GO，无剩余 scoped must-fix，R1–R6＝12/12，Step 2 内容洞 0、显示／无障碍洞 0**。R1：「Q、K、V 分别得到 q、k、v 标签，标签把每个张量分到共享参数中连续的一段行。」独立 newcomer 只读当前 transcript，确认来源文件不变、shard ID、行号、4:1:1、无重叠和未复制状态都能回答；Q/K/V 的设计理由和实际 writer 留给后续步。以上是作者侧材料，不是协调 verdict 或真实儿童冷读。
 - **最终硬门**：`npm run build` **124 页**通过。Ch.41 transcript 连续两次 SHA-256 均为 `e960dba5f4c1ce24bf0c3db2780d9d24fdf9a8d141d1d3c6eb61c923da767233`，**2 步、0 flags**；Step 2 readability **0 机械问题**；deep-check **ok（2 steps）**；zh-check **all clear**；英文整章及中文 Step 2 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 脚本需要临时 `ready:true`，检查后已恢复 `ready:false` 并移除生成索引。

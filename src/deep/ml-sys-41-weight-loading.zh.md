@@ -81,7 +81,7 @@ legacy 加载器在 `python/sglang/srt/models/llama.py:663-678` 定义 `.q_proj 
 
 v2 路径通过 `llama.py:297-311` 的 `LlamaAttention.load_weights` 和 `python/sglang/srt/model_loader/auto_loader.py:354-360` 的 `STANDARD_QKV_MAPPING` 使用相同路由。这里的 attention 局部名称没有前导点。`StackedParamsDispatch.try_load` 在 `auto_loader.py:338-349` 替换名称、找到参数，并立即调用同类写入函数。
 
-连续行段来自 `llama.py:798-823` 的 `get_weights_by_name` 中的 offset 和 size。这里的 `narrow` 调用是读回切片，不是加载时的复制。本步不展开 TP 切分、量化打包或已经 fused 的 checkpoint。
+`QKVParallelLinear._get_shard_offset_mapping` 与 `_get_shard_size_mapping` 在 `python/sglang/srt/layers/linear.py:1179-1195` 定义 offset 和 size，`weight_loader_v2` 在 `linear.py:1307-1308` 读取这些映射。本章未量化路径选用的 `weight_loader` 从 `linear.py:1329` 开始，并在 `linear.py:1451-1460` 的分支中计算相同的 Q/K/V 数值。作为交叉核对，`get_weights_by_name` 在 `llama.py:818-826` 读取相同的行段。这个 helper 明确用于单元测试，不是加载时的复制。本步不展开 TP 切分、量化打包或已经 fused 的 checkpoint。
 
 ### 接下来
 
