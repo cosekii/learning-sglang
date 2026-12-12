@@ -13952,7 +13952,7 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **修法（标签语义，后在 00:20 段收紧）**：先写成「标签里是真译文就接受」；复审指出这比 `Untranslated` 宽（去掉标签后仍会因重复原文而再问），00:20 段改成「标签不是迹象：正常译文接受，重复原文再问」，并加组合例。
 - **冷读第二轮（改后；证据随后被覆盖，不采用）**：那轮 `qwen3:4b`、`qwen3:30b` 的 A–F 各两轮看似全对，但它仍只喂 settled transcript、只判 A–F，Q1／Q4 未审，且 `coldread.mjs` 每次重跑覆盖同一 JSON；原文现只剩四个通过轮次。按 00:20 段改用 pinned before／after 两份文件重跑。
 - **视觉代理（EVAL §2 #4／#5、§6；不是人眼）**：`scripts/voxt17-step6-visual.mjs` 采英 desktop、中 desktop、中 390 × p2／p4 共 6 张图，`qwen2.5vl:7b` 读三问，原文 `.bot/out/voxt17-step6-visual/read.json`。中 desktop 与中 390 正确读出第二条迹象和「括号里的名字不算」；英 desktop 先读出正确规则，随后又自相矛盾答「brackets count as untranslated」；三组都把 p4 的橙色 Strict 框笼统叫红色。判定为代理噪声，没有据此改图；**人眼实图与真实儿童冷读仍未运行**，R6／#4／#5 维持 unresolved，Step 6 不写 12/12、不标完成。
-- **分数（本步，代理记录，不是协调 verdict）**：R1–R5 各 2（**10/10**），R6 的机械矩阵 2、人眼节奏与高亮未跑，所以**不报 12/12**；十二项 #1 2（整章第 1 步负责）、#2 2、#3 2（本步无数字）、#4／#5 **unrun（人眼）**、#6 2、#7 2、#8 2、#9 1（deep 未写本步省略了什么，如拉丁语言互判的细节）、#10 2、#11 2、#12 2；已评分 **19/20**，#4／#5 待视觉复审。冷读洞（后按 00:20 段复评）：改前 C／E 两类，改后 A–G 28/28、Q1 4/4、Q4 4/4。
+- **分数（本步，代理记录，不是协调 verdict）**：R1–R5 各 2（**10/10**），R6 的机械矩阵 2、人眼节奏与高亮未跑，所以**不报 12/12**；十二项 #1 2（整章第 1 步负责）、#2 2、#3 2（本步无数字）、#4／#5 **unrun（人眼）**、#6 2、#7 2、#8 2、#9 2（00:45 段补了 Not expanded 注）、#10 2、#11 2、#12 2；已评分 **20/20**，#4／#5 待视觉复审。冷读洞（后按 00:20 段复评）：改前 C／E 两类，改后 A–G 28/28、Q1 4/4、Q4 4/4。
 - **硬门（dev 4329，收尾已停）**：`npm run build` **122 页**；`BOOK=voxt ONLY=17 npm run transcript -- …` **6 steps** 无 flag；`BOOK=voxt ONLY=17 npm run mobile -- …` 与 `BOOK=voxt ONLY=17 STEP=6 LANG=zh npm run mobile -- …` 三宽均 `no layout breaks`；`deep-check 17` **6 steps ok**；`zh-check` **all clear**；`ONLY=17 STEP=6 npm run readability` **0 mechanical**；`git diff --check` 通过；第 1 本受保护路径零 diff。
 - **截图**：`.bot/out/voxt17-step6-visual/{en-1440,zh-1440,zh-390}-p{2,4}.png` 六张；本模型无图像输入端，未目检。
 - **提交**：`[d] Fix Step 6's negative control and record the cold-read review`，含负控／矩阵审计、冷读与视觉脚本、标签语义修正、transcript 和本节；推 `origin/tutorials`。
@@ -13967,7 +13967,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **before（改前证据，exit 1）**：`qwen3:4b` 第一轮 **6/7**（C 答 retry）、第二轮 **7/7**；`qwen3:30b` 两轮 **5/7**（C、E 都答 retry）。C 是当时还没有「括号保留名」例外，E 是旧「标签不算数」的歧义；原文保存在 `.bot/out/voxt17-step6-coldread-before.json`，未再覆盖。
 - **after（改后，exit 0）**：`qwen3:4b` 与 `qwen3:30b` 各两轮 **7/7**，Q1 **4/4**、Q4 **4/4**（按「答案从…变成…，状态从…变成…」复述，四次都写 `see you tomorrow → 明天见`、拒绝 → 接受），合计 **28/28 探针**。原文在 `.bot/out/voxt17-step6-coldread-after.json`。
 - **视觉代理（不是人眼）**：`scripts/voxt17-step6-visual.mjs` 重采六张 p2／p4 图，`qwen2.5vl:7b` 原文 `.bot/out/voxt17-step6-visual/read.json`。中 desktop 与中 390 读出三条迹象（含「标签不是迹象，正常接受，重复再问」）和答案 `see you tomorrow → 明天见`；英 desktop 读出括号例外和 change，但第三条只读到「大部分不是目标文字」，漏了标签那半句；retell 仍把红框笼统说成确认步骤。属代理噪声，没有据此改图。**人眼实图与真实儿童冷读仍未运行**，R6／#4／#5 维持 unresolved。
-- **分数（本步，代理记录；不报完成）**：R1–R5 各 2（**10/10**），R6 机械矩阵 2、人眼节奏与高亮未跑，**不报 12/12**；十二项 #1 2、#2 2、#3 2（本步无数字）、#4／#5 **unrun（人眼）**、#6 2、#7 2、#8 2、#9 1（deep 未写本步省略了什么）、#10 2、#11 2、#12 2；已评分 **19/20**。#4／#5 和人眼 R6 是本步仅剩的未跑项。
+- **分数（本步，代理记录；不报完成）**：R1–R5 各 2（**10/10**），R6 机械矩阵 2、人眼节奏与高亮未跑，**不报 12/12**；十二项 #1 2、#2 2、#3 2（本步无数字）、#4／#5 **unrun（人眼）**、#6 2、#7 2、#8 2、#9 2（00:45 段补了 Not expanded 注）、#10 2、#11 2、#12 2；已评分 **20/20**。#4／#5 和人眼 R6 是本步仅剩的未跑项。
 - **硬门（dev 4329，收尾已停）**：`npm run build` **122 页**；`BOOK=voxt ONLY=17 npm run transcript -- …` **6 steps** 无 flag；英中 mobile 三宽均 `no layout breaks`；`deep-check 17` **6 steps ok**；`zh-check` **all clear**；`ONLY=17 STEP=6 npm run readability` **0 mechanical**；`git diff --check` 通过；第 1 本受保护路径零 diff。
 - **提交**：`[d] Tighten Step 6's tag rule and pin before/after cold reads`，含组件、双语 deep、MDX、transcript、审计／冷读脚本与本节；推 `origin/tutorials`。
 - **下一步（本线）**：留在本步，先做人眼实图与真实儿童冷读；这两项没跑完就不报 12/12、不转 Ch.18。
+
+## lane d · 2026-12-12 00:45 · Step 6 的 deep 省略注与人工复核交接（更正 00:20 段的 #9）
+
+- **deep 省略注（#9 由 1 改 2）**：`src/deep/voxt-rewrite-and-translate.{en,zh}.md` 的 Step 6 在 `In code` 后加了 `Not expanded in this deep dive`／「本步深入讲解不展开」：写明舞台没展开的三条 script-share 阈值（第三条要 `resShare < 0.5` 且 `srcShare < 0.5`；`resShare ≥ 0.25` 可留下被保留的名字，除非答案把原文整段回声；`srcShare ≥ 0.5` 的非拉丁目标早退），以及没展开的拉丁语言证据链（`LanguageMismatch` 的常用词打分、平分、`neutralName`，和用同一套判断的 `TranslateInto`）。十二项 #9 因此记 2，已评分 **20/20**；#4／#5 与人眼 R6 仍 unrun。
+- **硬门（只动了 deep）**：`npm run build` **122 页**、`deep-check 17` **6 steps ok**、`zh-check` **all clear**、`git diff --check` 通过；舞台、transcript、caption 与 numbers 未改，不重跑 mobile／readability。
+- **人工视觉与真实儿童冷读：仍 unrun，不能由本环境补**。本模型读不了 PNG（`read` 返回 `this model does not support image input`），也没有真实儿童读者；把 `qwen2.5vl:7b` 的代理答案当视觉通过是不允许的。为交接，已写 `.bot/out/voxt17-step6-human-review.md`：六张 p2／p4 图、R6／#4／#5 逐项检查、孩子六问与期望答案、空白评分表。代理原文仍在 `.bot/out/voxt17-step6-visual/read.json`（英 desktop 仍漏读第三条的标签半句，中文两组读全）。
+- **证据（已强制提交到 `.bot/out`）**：`voxt17-step6-coldread-before.json`（pinned `268c76ea`，单态，4b 6/7 后 7/7；30b 5/7 两轮，C／E 失败，exit 1）、`voxt17-step6-coldread-after.json`（两态，两个读者各 7/7 两轮，Q1 4/4、Q4 4/4，28/28，exit 0）、`voxt17-step6-matrix.json`（六组 phase 2→4）、`voxt17-step6-visual/read.json`、`voxt17-step6-human-review.md`。
+- **分数与完成状态**：R1–R5 **10/10**；R6 机械矩阵 2、人眼节奏与高亮 unrun；十二项可判 **20/20**，#4／#5 unrun。**Step 6 仍未完成，不报 12/12，不转 Ch.18**；下一步只做人工视觉与真实儿童冷读，填 `human-review.md` 后再定分。
+- **提交**：`[d] Note what Step 6's deep dive omits`，含双语 deep、报告与上述 `.bot/out` 证据；推 `origin/tutorials`。
+- **下一步（本线）**：留在此步；人工填完 R6／#4／#5 与孩子六问前，不移动、不报完成。

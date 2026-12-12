@@ -1,0 +1,29 @@
+[
+  {
+    "name": "en-1440",
+    "lang": "en",
+    "answers": {
+      "retell": "The picture shows a page from a book or manual explaining how to use a translation feature. The red text and red answer highlight a section about asking again if the translation fails.",
+      "change": "The object that changed is the \"answer\" field. It changed from \"See you tomorrow\" to \"明天见\" (translated).",
+      "signs": "The picture lists three signs of a likely untranslated answer:\n\n1. The answer is the source again.\n2. The whole source beside it - a name kept in brackets, like 谷歌 (Google), is fine.\n3. It is mostly in the wrong script.\n\nThe second sign is that the whole source beside it - a name kept in brackets, like 谷歌 (Google), is fine. This means that if the answer includes a name in brackets, it is considered fine and not untranslated.\n\nSo, to answer your question: Yes, a name kept in brackets does not count as untranslated."
+    }
+  },
+  {
+    "name": "zh-1440",
+    "lang": "zh",
+    "answers": {
+      "retell": "这一步在发生翻译和确认翻译结果。红色文字和红色答案框显示了翻译过程中的确认步骤，确保翻译结果的准确性。",
+      "change": "在这两张图中，以下对象发生了变化：\n\n1. **选中框内的内容**：\n   - 第一张图中，选中框内的内容是“选中·不需要说话”。\n   - 第二张图中，选中框内的内容变为“选中·不需要说话”下方的“answer: 明天见”。\n\n2. **选中框右侧的“answer”内容**：\n   - 第一张图中，选中框右侧的“answer”内容为空。\n   - 第二张图中，选中框右侧的“answer”内容变为“明天见”。\n\n3. **选中框右侧的“译好了”状态**：\n   - 第一张图中，选中框右侧的“译好了”状态为空。\n   - 第二张图中，选中框右侧的“译好了”状态变为“译好了”。\n\n4. **选中框右侧的“更坚决地再问一次（Strict）”提示**：\n   - 第一张图中，选中框右侧的“更坚决地再问一次（Strict）”提示为空。\n   - 第二张图中，选中框右侧的“更坚决地再问一次（Strict）”提示变为“更坚决地再问一次（Strict）”。\n\n这些变化表明用户在选中框内进行了操作，导致内容发生变化。",
+      "signs": "根据图片中的内容，看着没译的三种迹象如下：\n\n1. 答案和原文一模一样。\n2. 原文整段在旁边，像谷歌（Google）这样带括号留下的名字不算。\n3. 大部分不是目标文字，（指令）标签不是迹象，正常译文接受，重复原文再问。\n\n第二条迹象是“原文整段在旁边，像谷歌（Google）这样带括号留下的名字不算”。带括号留下的名字不算没译，因为这些名字通常被视为原词，而不是翻译。"
+    }
+  },
+  {
+    "name": "zh-390",
+    "lang": "zh",
+    "answers": {
+      "retell": "这一步在发生翻译和改写句子。图中的红色文字“翻译·指令换成一种语言”和红色答案“译好了”表示已经完成了翻译任务。",
+      "change": "在这两张图中，对象“answer”发生了变化。在第一张图中，answer显示为“See you tomorrow”，而在第二张图中，answer显示为“明天见”。",
+      "signs": "图中提到的“看着没译”的迹象有三条，第二条是“原文整段在旁，括号里的名字不算”。带括号保留的名字不算没译。"
+    }
+  }
+]
