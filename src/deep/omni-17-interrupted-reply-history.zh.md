@@ -93,3 +93,61 @@ $$\mathrm{item\_turns}[\texttt{item\_1}]=1\qquad t_{\mathrm{ms}}=1{,}600\text{ m
 路由后的 `H=1,600 ms` 与已有 `D=2,300 ms` 会合。下一步用两者选出 forced 词尾和文本前缀。
 
 来源：`sglang_omni/serve/realtime/schema.py:310-314`；`sglang_omni/serve/realtime/protocol.py:267-274`；`sglang_omni/serve/realtime/runtime.py:510-516`；`sglang_omni/serve/realtime/session_bridge.py:355-364,479-491`；`sglang_omni/models/streaming_cascade/dialog.py:568-579`；`sglang_omni/serve/realtime/session.py:551-595`。
+
+## 第 3 步 · 切在最后一个完整词尾
+
+> **一句话：** `1,600 ms` 的切点选中 `1,500 ms` 词尾，历史保留 13 个字符并发出 `reply.heard(text_end=13)`。
+
+### 图上是什么
+
+- forced 对齐是可选 worker，报告已完成句子的词尾。构造的第一句有四个点，未完成的第二句没有点。
+- 时间尺和候选行共用同一毫秒刻度。动画先算出 `C=1,600`，接受 3、7、13 字符候选，再因 `2,000 > 1,600` 拒绝 19 字符候选。
+- 同一份全文记录在第 13 个字符处改变。蓝色标出保留前缀，橙色标出「four.」里听过但没有完整词尾的片段，灰色标出删除文本。
+- `uncertain=true` 表示切点晚于保留边界，而且后面还有非空白文本。它不是模型置信度。客户端报告之后，末相事件是 `reply.heard(text_end=13)`。
+
+### 公式
+
+$$C=\min(\{D,H\}\cap\mathbb{K})$$
+$$(b_t,b_{\mathrm{ms}})=\max(\{(p_t,p_{\mathrm{ms}}):p_{\mathrm{ms}}\le C\}\cup\{(0,0)\})$$
+$$K=T[:b_t].\mathrm{rstrip}()\qquad U=(C>b_{\mathrm{ms}})\land(T[b_t:].\mathrm{strip}()\ne\varnothing)$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $C$ | 实际生效的切点 | `Dialog.truncate` |
+| $\mathbb{K}$ | 已知位置；未知字段不在集合里 | 第 1 步的等待规则 |
+| $D,H$ | 交付位置与客户端播放位置 | 第 1、2 步 |
+| $(b_t,b_{\mathrm{ms}})$ | 选中的字符终点和声音终点，缺省为 $(0,0)$ | `heard_prefix` |
+| $(p_t,p_{\mathrm{ms}})$ | 一个进度边界 | 构造的 forced 对齐点 |
+| $K$ | 去掉尾部空白后保留的文本前缀 | `Dialog.truncate` |
+| $U$ | 听过的声音是否越过保留边界并进入剩余文本 | `heard_prefix`；图上为 `uncertain` |
+| $T$ | 完整的 29 字符回答 | `HISTORY_REPLY_FULL_TEXT` |
+
+$(0,0)$ 缺省值定义了空候选集的结果，避免没有合格边界时 `max` 无定义。
+
+### 代入图上的数
+
+$$C=\min(2{,}300,1{,}600)=1{,}600\text{ ms}$$
+
+| 前缀 | $p_t$ | $p_{\mathrm{ms}}$ | 与 $C$ 比较 | 结果 |
+|---|---:|---:|---|---|
+| `One` | 3 | 500 | $500\le1{,}600$ | 合格 |
+| `One two` | 7 | 1,000 | $1{,}000\le1{,}600$ | 合格 |
+| `One two three` | 13 | 1,500 | $1{,}500\le1{,}600$ | 选中 |
+| `One two three four.` | 19 | 2,000 | $2{,}000>1{,}600$ | 拒绝 |
+
+$$K=T[:13].\mathrm{rstrip}()=\texttt{One two three}$$
+$$1{,}600-1{,}500=100\text{ ms into “four.”}\qquad U=\mathrm{true}$$
+
+最后一行表示进入「four.」100 ms。
+
+### 空输入与范围检查
+
+没有已知位置时 $C=0$。正向构造边界都不合格，因此缺省值给出 `text_end=0` 和空前缀。第 12 章第 5 步已经演过由此产生的空 assistant 删除和用户消息合并，本章不再演这条支线。
+
+forced 模式只给已完成句子提供词尾点。传输失败、worker 非 200、结果格式错误或边界无效时保留已有句尾边界，不编造词尾点。其他对齐方式不在本步展开。
+
+### 接下来
+
+迟到的客户端报告把 `H` 提高到 `2,100 ms`。全文和进度仍在，所以同一回答可以重新裁切，不必停在 13 个字符。
+
+来源：`sglang_omni/models/streaming_cascade/dialog.py:74-86,1036-1086`；`sglang_omni/models/streaming_cascade/alignment.py:98-138,479-522`；`docs/developer_reference/full_duplex_guide.md:1895-1899`；`tests/unit_test/models/test_streaming_cascade.py:3130-3147,3158-3210`。

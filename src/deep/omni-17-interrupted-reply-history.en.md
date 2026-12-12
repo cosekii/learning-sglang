@@ -93,3 +93,59 @@ The legacy speech pipeline has a separate `content_index == 0` rule and removes 
 The routed `H=1,600 ms` joins the existing `D=2,300 ms`. The next step uses both to select a forced word boundary and a text prefix.
 
 Sources: `sglang_omni/serve/realtime/schema.py:310-314`; `sglang_omni/serve/realtime/protocol.py:267-274`; `sglang_omni/serve/realtime/runtime.py:510-516`; `sglang_omni/serve/realtime/session_bridge.py:355-364,479-491`; `sglang_omni/models/streaming_cascade/dialog.py:568-579`; `sglang_omni/serve/realtime/session.py:551-595`.
+
+## Step 3 · Cut at the last completed word end
+
+> **In one line:** The `1,600 ms` cut selects the `1,500 ms` word end, so history keeps 13 characters and emits `reply.heard(text_end=13)`.
+
+### On the stage
+
+- Forced alignment is an optional worker that reports word ends for completed sentences. This constructed first sentence has four points. The unfinished second sentence has none.
+- The ruler and candidate rows share one millisecond scale. The animation first computes `C=1,600`, accepts the 3, 7 and 13 character candidates, then rejects the 19 character candidate because `2,000 > 1,600`.
+- The same full-text record changes at character 13. Blue marks the retained prefix, orange marks the heard fragment inside `four.` without a completed word end, and grey marks dropped text.
+- `uncertain=true` means the cut position is later than the retained boundary while non-whitespace text remains. It is not a model-confidence score. The final event is `reply.heard(text_end=13)` after the client report.
+
+### Formula
+
+$$C=\min(\{D,H\}\cap\mathbb{K})$$
+$$(b_t,b_{\mathrm{ms}})=\max(\{(p_t,p_{\mathrm{ms}}):p_{\mathrm{ms}}\le C\}\cup\{(0,0)\})$$
+$$K=T[:b_t].\mathrm{rstrip}()\qquad U=(C>b_{\mathrm{ms}})\land(T[b_t:].\mathrm{strip}()\ne\varnothing)$$
+
+| Symbol | What it is | Source |
+|---|---|---|
+| $C$ | Effective cut position | `Dialog.truncate` |
+| $\mathbb{K}$ | Known positions; unknown fields are absent | Step 1's gate rule |
+| $D,H$ | Delivered and client-heard positions | Steps 1 and 2 |
+| $(b_t,b_{\mathrm{ms}})$ | Selected character end and audio end, defaulting to $(0,0)$ | `heard_prefix` |
+| $(p_t,p_{\mathrm{ms}})$ | One progress boundary | Constructed forced-alignment points |
+| $K$ | Kept text prefix after trimming trailing whitespace | `Dialog.truncate` |
+| $U$ | Whether heard audio continues past the retained boundary into remaining text | `heard_prefix`; shown as `uncertain` |
+| $T$ | Full 29-character reply | `HISTORY_REPLY_FULL_TEXT` |
+
+The $(0,0)$ default defines the empty candidate set. It prevents `max` from being undefined when no boundary qualifies.
+
+### The numbers on the stage
+
+$$C=\min(2{,}300,1{,}600)=1{,}600\text{ ms}$$
+
+| Prefix | $p_t$ | $p_{\mathrm{ms}}$ | Test against $C$ | Result |
+|---|---:|---:|---|---|
+| `One` | 3 | 500 | $500\le1{,}600$ | eligible |
+| `One two` | 7 | 1,000 | $1{,}000\le1{,}600$ | eligible |
+| `One two three` | 13 | 1,500 | $1{,}500\le1{,}600$ | selected |
+| `One two three four.` | 19 | 2,000 | $2{,}000>1{,}600$ | rejected |
+
+$$K=T[:13].\mathrm{rstrip}()=\texttt{One two three}$$
+$$1{,}600-1{,}500=100\text{ ms into “four.”}\qquad U=\mathrm{true}$$
+
+### Empty-input and scope checks
+
+With no known positions, $C=0$. No positive constructed boundary qualifies, so the default gives `text_end=0` and an empty prefix. Ch. 12 Step 5 already showed the resulting empty-assistant removal and user-message join; this chapter does not stage that alternative again.
+
+Forced mode supplies word points only for completed sentences. Transport failure, a non-200 worker response, malformed output or invalid boundaries leaves the existing sentence boundaries; it does not invent word points. Other alignment modes are outside this step.
+
+### Next
+
+A later client report raises `H` to `2,100 ms`. Because the full text and progress survived, the same reply can be recut instead of staying at 13 characters.
+
+Sources: `sglang_omni/models/streaming_cascade/dialog.py:74-86,1036-1086`; `sglang_omni/models/streaming_cascade/alignment.py:98-138,479-522`; `docs/developer_reference/full_duplex_guide.md:1895-1899`; `tests/unit_test/models/test_streaming_cascade.py:3130-3147,3158-3210`.
