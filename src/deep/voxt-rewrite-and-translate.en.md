@@ -105,13 +105,13 @@ Step 6 walks the same route with one word changed: the instruction is a language
 
 - Two entries: you speak → translate what you said (`明天见 → See you tomorrow.`); you select → the selection translates directly, no speech needed. On the right entry the stage shows the selected source `see you tomorrow`; the first answer is the same line, so it looks untranslated — the equality check rejects it (the answer and status turn red), the Strict retry asks again, and the answer becomes `明天见`. A failed retry keeps the first answer.
 - The rule: no language picked for this text — the answer comes back in your main language (`see you tomorrow → 明天见`).
-- **Looks untranslated? Three signs**: the answer is the source again; the whole source sits beside its translation; it is mostly in the wrong script. 〈指令〉tags around a real translation are ignored.
+- **Looks untranslated? Three signs**: the answer is the source again; the whole source sits unbracketed beside its translation — a name kept in brackets, such as 谷歌（Google）, is fine; it is mostly in the wrong script. 〈指令〉tags around a real translation are ignored.
 - The retry: ask again, more firmly (Strict); the retry fails → keep the first answer.
 - The closing question: text can be rewritten and translated — how does one spoken trigger type a whole saved passage?
 
 ### In code
 
-Translate's compose input carries the target language; with none picked for this text, the back language is the user's main language (`internal/session/write.go:35-44`). A selection translates directly — the text is the material, not speech (`internal/compose/compose.go:139-141`). After the answer, `Untranslated` judges three signs: the source again ignoring case, spaces and punctuation; the whole source unparenthesized beside its translation; or mostly outside the target's script while the source is too — with 〈指令〉tags stripped first (`internal/compose/translate.go:40-75`). Such an answer is asked again with the Strict layer, and a failed retry keeps the first answer (`write.go:215-231`). A source already in the target's script is never judged untranslated (`translate.go:46-50`).
+Translate's compose input carries the target language; with none picked for this text, the back language is the user's main language (`internal/session/write.go:35-44`). A selection translates directly — the text is the material, not speech (`internal/compose/compose.go:139-141`). After the answer, `Untranslated` judges three signs: the source again ignoring case, spaces and punctuation; the whole source unparenthesized beside its translation; or mostly outside the target's script while the source is too — with 〈指令〉tags stripped first (`internal/compose/translate.go:40-75`). Such an answer is asked again with the Strict layer, and a failed retry keeps the first answer (`write.go:215-231`). A source already in the target's script is not flagged by the script sign; with a non-Latin target (Chinese into Chinese) it is never judged untranslated, while two Latin-script languages can still be flagged when the answer repeats the source or keeps it whole (`translate.go:46-50`).
 
 ### Next
 

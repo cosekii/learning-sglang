@@ -13931,3 +13931,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **分数与 finding**：Step 5 仍标未完成：当前没有已知内容洞，7 例双读者代理冷读两轮全过，但 R6／#4／#5 的人眼实图与真实儿童冷读未运行；新增／关闭 finding **0／0**；Voxt-135～143 与此前未审材料保持原状。
 - **提交**：`[d] Fix Step 5's empty-request caption and widen the cold-read`，含组件、audit、cold-read 脚本与结果、transcript、重采截图与本节；推 `origin/tutorials`。
 - **下一步（本线）**：不等复审；下一单元回到 Voxt 自己书的下一步／下一章，Step 5 的人眼与真实儿童冷读继续留在开放项。
+
+## lane d · 2026-12-11 23:45 · Step 6 补上「带括号保留的名字不算没译」并校正 deep 的永远不判没译
+
+- **选单元**：起始 HEAD＝`268c76ea`，工作树干净。先按 direction lane d 第 3 条核最老且无已推或未提交修复的开放 Voxt P0／P1：Voxt-63／64／65／66／73、57／58／60／61／62、68～72、74～77、79～81、115、135～143 都能对到 `origin/tutorials` 祖先上的已推修复；116～125 仍按 source-hold 暂缓；没有合格 finding。于是按 owner rule 取自己书里的下一步：Ch.17 `rewrite-and-translate` Step 6（此前 12-11 已重做 Steps 1／4／5，Step 6 还没查）。
+- **源码复核**：本地 `sglang-omni origin/main=799c5a755b` 的 `internal/compose/translate.go:40-75,125-135` 确认「原文整段摆在译文旁边」只有不带括号时才算没译；`parenthesizedSource` 把 `谷歌（Google）`、`Doubao (豆包)` 这类保留原名排除在外。`translate.go:46-50` 的 script-sign 早退只在非拉丁目标时直接返回 false，所以 deep 原来「原文本身就在目标文字里的，永远不判没译」对拉丁目标（英译法）不成立（`src==res` 仍返回 true）。
+- **改法（Step 6 舞台／ARIA／deep／MDX）**：桌面 sign 2 改为 `the whole source beside it · a name kept in brackets, like 谷歌（Google）, is fine`／「原文整段在旁边 · 像 谷歌（Google）这样带括号留下的名字不算」；手机 sign 2 拆成 `whole source beside it,`＋`a bracketed name is fine`（中文「原文整段在旁，」「括号里的名字不算」），sign 3 与〈指令〉行各下移 18／6 px，面板仍容得下。英中 ARIA、双语 deep 的 On the stage 与 MDX 同步这条例外；deep 的 In code 把「永远不判没译」改成「不被文字不对这一条判没译；非拉丁目标永远不判，两个拉丁文字语言仍会因答案重复原文或整段留下被判没译」。
+- **审计（新脚本 `scripts/voxt17-step6-untranslated-audit.mjs`，已提交正控）**：静态断言组件、双语 deep、MDX 都含括号例外并禁止旧的「永远不判没译」；浏览器在 1440／390 px × 英中打开 `?step=6`，等相位 2，断言可见 SVG 文本与 ARIA 都带这条例外、`data-animation-step=5`。正跑 **4 views、0 failure**；`NEGATIVE=1` 用 `git show HEAD:` 的旧文件跑同一组断言，**18 failure(s)** 后按预期报 `negative control ok`，证明它抓得住旧文案。
+- **硬门（dev 4329，收尾已停）**：`npm run build` **122 页**；`BOOK=voxt ONLY=17 npm run transcript -- …` **6 steps** 无 flag；`BOOK=voxt ONLY=17 npm run mobile -- …` 与 `BOOK=voxt ONLY=17 STEP=6 LANG=zh npm run mobile -- …` 三宽均 `no layout breaks`；`BOOK=voxt node scripts/deep-check.mjs 17` **6 steps ok**；`BOOK=voxt ONLY=17 node scripts/zh-check.mjs` **all clear**；`BOOK=voxt ONLY=17 STEP=6 npm run readability` **0 mechanical**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **截图**：`/tmp/ls-voxt-step6/s6-en-desktop.png`、`s6-zh-desktop.png`、`s6-en-phone.png`、`s6-zh-phone.png`（wait 2600 ms）；本机无图像输入端，未目检，不写视觉通过。
+- **分数与 finding**：Step 6 仍标未完成：当前没有已知内容洞，舞台／ARIA／deep／MDX 与 `translate.go` 的括号例外一致，机械门与 DOM 审计通过；R6／#4／#5 的人眼实图与真实儿童冷读未运行，不报 12/12。新增／关闭 finding **0／0**；已推未审的 135～143、115 和暂缓的 116～125 保持原状。
+- **提交**：`[d] Say the unbracketed-source rule on Voxt Step 6`，含组件、双语 deep、MDX、生成 transcript、审计脚本和本节；推 `origin/tutorials`。
+- **下一步（本线）**：不等复审；下一单元回到 Ch.17 的收尾人眼／儿童冷读留在开放项，或本书下一章 Ch.18 `snippets-and-triggers`／下一处「deep 有、台上没有」的可读性缺口。

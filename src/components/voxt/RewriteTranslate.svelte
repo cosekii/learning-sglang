@@ -62,11 +62,11 @@
     en: 'The picture builds in order: a card whose answer grows word by word from I to I can come Friday, at 3 pm. and is complete before the insert panel appears. A panel is a table of what you gave and the answer: nothing typed or spoken sends nothing; a selection only sends nothing; an earlier turn only sends nothing; a selection plus typed or spoken gets plain text; typed plus spoken with no selection gets plain text; an earlier turn plus typed or spoken gets plain text; typed only or spoke only, with nothing selected and no earlier turn, gets a titled card. A strip shows a follow-up replaying the earlier turns, an insert strip says the original app is activated first and the answer pasted there, and three lines add the full-screen panel, the repeated checks and a failure staying in the card.',
     zh: '画面按顺序形成：一张卡片里答案一段一段长出来，从 I 长到 I can come Friday, at 3 pm.，长完整之后才出现插入面板。一个面板是一张「你给了什么 → 答案」的表：没补打也没说话，不发；只有选区，不发；只有上一轮，不发；有选区、又有补打或说话，是纯文本；补打又说话、没选区，是纯文本；有上一轮、又有补打或说话，是纯文本；只补打或只说话、没选区、没上一轮，是带标题的卡。一条带子展示追问会重放之前的轮次，插入条说先激活原来的 app 再把答案粘贴进去，最后三行补充全屏时的面板、插入前再跑一遍检查和失败留在卡片里。',
   }, {
-    en: 'The picture builds in order: two entry rows, translate what you said and translate the selection directly with no speech. A rule strip says an answer comes back in your main language when no language is picked. On the right entry the selected source, see you tomorrow, first comes back unchanged and the equality check rejects it as untranslated, and a check panel lists three signs an answer looks untranslated and says the instruction tags are ignored. A Strict retry then asks again, the answer becomes 明天见, and a retry strip says a failed retry keeps the first answer. The closing question asks how one spoken trigger types a whole saved passage.',
-    zh: '画面按顺序形成：两行入口，翻译你说的话和直接翻译选区不需要说话。一条规则带说没挑语言时答案译回你的主要语言。右边入口先显示选中的原文 see you tomorrow，第一次答案原样返回、相等检查判定没译而拒绝它，一个检查面板列出答案看着没译的三种迹象并说指令标签不算数。接着 Strict 重试再问一次，答案变成 明天见，一条重试带说再问也失败就保留第一个答案。收尾问题问一句暗号怎样打出存好的一整段。',
+    en: 'The picture builds in order: two entry rows, translate what you said and translate the selection directly with no speech. A rule strip says an answer comes back in your main language when no language is picked. On the right entry the selected source, see you tomorrow, first comes back unchanged and the equality check rejects it as untranslated, and a check panel lists three signs an answer looks untranslated — the answer is the source again, the whole source sits unbracketed beside its translation (a name kept in brackets is fine), or it is mostly in the wrong script — and says the instruction tags are ignored. A Strict retry then asks again, the answer becomes 明天见, and a retry strip says a failed retry keeps the first answer. The closing question asks how one spoken trigger types a whole saved passage.',
+    zh: '画面按顺序形成：两行入口，翻译你说的话和直接翻译选区不需要说话。一条规则带说没挑语言时答案译回你的主要语言。右边入口先显示选中的原文 see you tomorrow，第一次答案原样返回、相等检查判定没译而拒绝它，一个检查面板列出答案看着没译的三种迹象：答案和原文一样；原文整段不带括号地摆在译文旁边（像 谷歌（Google）这样带括号留下的名字不算）；或者大部分不是目标文字。面板还说指令标签不算数。接着 Strict 重试再问一次，答案变成 明天见，一条重试带说再问也失败就保留第一个答案。收尾问题问一句暗号怎样打出存好的一整段。',
     phone: {
-      en: 'The picture builds in order: two entry rows stacked, translate what you said and translate the selection directly with no speech. A rule strip says an answer comes back in your main language when no language is picked. On the lower entry the selected source, see you tomorrow, first comes back unchanged and the equality check rejects it as untranslated, and a check panel lists three signs an answer looks untranslated and says the instruction tags are ignored. A Strict retry then asks again, the answer becomes 明天见, and a retry strip says a failed retry keeps the first answer. The closing question asks how one spoken trigger types a whole saved passage.',
-      zh: '画面按顺序形成：两行入口上下排开，翻译你说的话和直接翻译选区不需要说话。一条规则带说没挑语言时答案译回你的主要语言。下方入口先显示选中的原文 see you tomorrow，第一次答案原样返回、相等检查判定没译而拒绝它，一个检查面板列出答案看着没译的三种迹象并说指令标签不算数。接着 Strict 重试再问一次，答案变成 明天见，一条重试带说再问也失败就保留第一个答案。收尾问题问一句暗号怎样打出存好的一整段。',
+      en: 'The picture builds in order: two entry rows stacked, translate what you said and translate the selection directly with no speech. A rule strip says an answer comes back in your main language when no language is picked. On the lower entry the selected source, see you tomorrow, first comes back unchanged and the equality check rejects it as untranslated, and a check panel lists three signs an answer looks untranslated — the answer is the source again, the whole source sits unbracketed beside its translation (a name kept in brackets is fine), or it is mostly in the wrong script — and says the instruction tags are ignored. A Strict retry then asks again, the answer becomes 明天见, and a retry strip says a failed retry keeps the first answer. The closing question asks how one spoken trigger types a whole saved passage.',
+      zh: '画面按顺序形成：两行入口上下排开，翻译你说的话和直接翻译选区不需要说话。一条规则带说没挑语言时答案译回你的主要语言。下方入口先显示选中的原文 see you tomorrow，第一次答案原样返回、相等检查判定没译而拒绝它，一个检查面板列出答案看着没译的三种迹象：答案和原文一样；原文整段不带括号地摆在译文旁边（像 谷歌（Google）这样带括号留下的名字不算）；或者大部分不是目标文字。面板还说指令标签不算数。接着 Strict 重试再问一次，答案变成 明天见，一条重试带说再问也失败就保留第一个答案。收尾问题问一句暗号怎样打出存好的一整段。',
     },
   }];
   let step = $state(0);
@@ -647,7 +647,7 @@
             <text x="48" y="340" class="pt">·</text>
             <text x="58" y="340" class="detail">{t('the answer is the source again', '答案和原文一模一样')}</text>
             <text x="48" y="362" class="pt">·</text>
-            <text x="58" y="362" class="detail">{t('the whole source sits beside its translation', '原文整段摆在译文旁边')}</text>
+            <text x="58" y="362" class="detail">{t('the whole source beside it · a name kept in brackets, like 谷歌（Google）, is fine', '原文整段在旁边 · 像 谷歌（Google）这样带括号留下的名字不算')}</text>
             <text x="48" y="384" class="pt">·</text>
             <text x="58" y="384" class="detail">{t('it is mostly in the wrong script · 〈指令〉tags around a real translation are ignored', '大部分不是目标文字 · 真译文外的〈指令〉标签不算数')}</text>
           {/if}
@@ -682,10 +682,11 @@
             <text x="34" y="450" class="pt">·</text>
             <text x="44" y="450" class="detail">{t('= the source again', '和原文一样')}</text>
             <text x="34" y="472" class="pt">·</text>
-            <text x="44" y="472" class="detail">{t('whole source beside it', '原文整段在旁边')}</text>
-            <text x="34" y="494" class="pt">·</text>
-            <text x="44" y="494" class="detail">{t('mostly the wrong script', '大多不是目标文字')}</text>
-            <text x="30" y="532" class="detail">{t('〈指令〉tags are ignored', '〈指令〉标签不算数')}</text>
+            <text x="44" y="472" class="detail">{t('whole source beside it,', '原文整段在旁，')}</text>
+            <text x="44" y="490" class="detail">{t('a bracketed name is fine', '括号里的名字不算')}</text>
+            <text x="34" y="512" class="pt">·</text>
+            <text x="44" y="512" class="detail">{t('mostly the wrong script', '大多不是目标文字')}</text>
+            <text x="30" y="538" class="detail">{t('〈指令〉tags are ignored', '〈指令〉标签不算数')}</text>
           {/if}
           {#if phase >= 3}
             <rect x="15" y="572" width="270" height="72" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
