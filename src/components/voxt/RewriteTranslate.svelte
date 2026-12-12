@@ -31,8 +31,8 @@
     caption: 'One request carries the parts in a fixed order: selection, typed text, spoken instruction.',
     captionZh: '一个请求按固定顺序装三部分：选中文字、补打的字、指令。',
   }, {
-    caption: 'Selection only or an earlier turn only, with nothing typed or spoken, sends nothing. Otherwise plain; typed-only or spoke-only with no selection and no earlier turn is titled.',
-    captionZh: '只有选区、或只有上一轮，没补打也没说话 → 不发。其余纯文本；只补打或只说话、没选区、第一轮才带标题。',
+    caption: 'Nothing typed or spoken sends nothing, including selection only or an earlier turn only. Otherwise plain; typed-only or spoke-only with no selection and no earlier turn is titled.',
+    captionZh: '没补打也没说话就不发，包括只有选区或只有上一轮。其余纯文本；只补打或只说话、没选区、第一轮才带标题。',
   }, {
     caption: 'Translate walks the same route with a language as the instruction. An answer that looks untranslated is asked again, more firmly.',
     captionZh: '翻译走同一条路，指令换成目标语言。看着没译的答案，会更坚决地再问一次。',

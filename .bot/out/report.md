@@ -13903,3 +13903,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **分数与 finding**：Step 5 **仍未完成**：文本／机械门与双读者代理冷读通过，但 R6／#4／#5 的人眼实图与真实儿童冷读未运行；不报 12/12。新增／关闭 finding **0／0**；Voxt-135～143 与此前未审材料保持原状。
 - **提交**：`[d] Make Step 5's two rejected cases explicit and rerun both readers`，含组件、双语 deep、MDX、transcript、table 审计、cold-read 脚本、重新采集的截图与本节；推 `origin/tutorials`。
 - **下一步（本线）**：不等复审；Step 5 只差人眼与真实儿童冷读，下一单元回到 Voxt 自己书的下一步／下一章。
+
+## lane d · 2026-12-11 22:35 · Step 5 修正空请求 caption 与冷读覆盖
+
+- **更正上一段**：上一段把 caption 写成「只有选区、或只有上一轮……不发。其余纯文本」，漏掉了「没选区、没上一轮、也没补打没说话」的空请求，按首句会被读成 pure plain，和舞台表、ARIA、truth-table 审计冲突。这是一个内容洞，不是「只差视觉」。
+- **改法**：caption 恢复总规则——`Nothing typed or spoken sends nothing, including selection only or an earlier turn only.` /「没补打也没说话就不发，包括只有选区或只有上一轮。」，第二句仍保留 `Otherwise plain; typed-only or spoke-only with no selection and no earlier turn is titled`；`scripts/voxt17-step45-answer-shape-audit.mjs` 的 caption 断言改为检查这条总规则；transcript 重新生成。舞台表、ARIA、双语 deep、MDX 原本就是总规则，未动。
+- **冷读扩展**：`scripts/voxt17-step5-coldread.mjs` 现在覆盖 A–G：A plain、B plain、C titled、D nothing sent、E nothing sent、F 空请求 nothing sent、G 选区＋上一轮但没补打没说话 nothing sent。每个模型跑 **2 轮**，脚本把 prompt、expected 和两轮的原始回答都写进 `.bot/out/voxt17-step5-coldread-results.json`（4 条 round 记录）。本次 `qwen3:4b` **7/7、7/7**，`qwen3:30b` **7/7、7/7**。
+- **审计**：16 组合（4 个 rejected）**0 failure**；`NEGATIVE=1/2/3/4` 四个负控均非零退出。
+- **硬门（dev 4333，收尾已停）**：`npm run build` **122 页**；`BOOK=voxt ONLY=17 npm run transcript -- …` **6 steps** 无 flag；`BOOK=voxt ONLY=17 npm run mobile -- …` 与 `BOOK=voxt ONLY=17 STEP=5 LANG=zh npm run mobile -- …` 三宽均 `no layout breaks`；`BOOK=voxt node scripts/deep-check.mjs 17` **6 steps ok**；`BOOK=voxt ONLY=17 zh-check` **all clear**；`BOOK=voxt ONLY=17 STEP=5 npm run readability` **0 mechanical**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **截图重采**：`.bot/out/voxt17-step5-table/en-1440-s5-p0.png`、`en-1440-s5-pf.png`、`zh-1440-s5-pf.png`、`zh-390-s5-pf.png`、`en-390-s5-pf.png`；本机无图像输入端，未目检。
+- **分数与 finding**：Step 5 仍标未完成：当前没有已知内容洞，7 例双读者代理冷读两轮全过，但 R6／#4／#5 的人眼实图与真实儿童冷读未运行；新增／关闭 finding **0／0**；Voxt-135～143 与此前未审材料保持原状。
+- **提交**：`[d] Fix Step 5's empty-request caption and widen the cold-read`，含组件、audit、cold-read 脚本与结果、transcript、重采截图与本节；推 `origin/tutorials`。
+- **下一步（本线）**：不等复审；下一单元回到 Voxt 自己书的下一步／下一章，Step 5 的人眼与真实儿童冷读继续留在开放项。

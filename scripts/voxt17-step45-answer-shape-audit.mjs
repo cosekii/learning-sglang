@@ -81,7 +81,7 @@ const step4Block = slice(component, '{#if step === 3}', '{#if step === 4}');
 const step5Block = slice(component, '{#if step === 4}', '{#if step === 5}');
 const step4Aria = slice(component, "en: 'The picture builds in order: three tagged blocks", '\n  }, {');
 const step5Aria = slice(component, "en: 'The picture builds in order: a card whose answer grows", '\n  }, {');
-const step5Caption = slice(component, "caption: 'Selection only or an earlier turn only", "\n  }, {");
+const step5Caption = slice(component, "caption: 'Nothing typed or spoken sends nothing", "\n  }, {");
 const step4Desktop = branch(step4Block, 'desktop');
 const step4Phone = branch(step4Block, 'phone');
 let step5Desktop = branch(step5Block, 'desktop');
@@ -97,9 +97,9 @@ for (const [name, text] of [['mdx', mdx], ['deep en', deepEn], ['deep zh', deepZ
 }
 
 const required = [
-  ['step5 caption', step5Caption, 'Selection only or an earlier turn only, with nothing typed or spoken, sends nothing'],
+  ['step5 caption', step5Caption, 'Nothing typed or spoken sends nothing, including selection only or an earlier turn only'],
   ['step5 caption', step5Caption, 'Otherwise plain; typed-only or spoke-only with no selection and no earlier turn is titled'],
-  ['step5 caption zh', step5Caption, '只有选区、或只有上一轮，没补打也没说话 → 不发'],
+  ['step5 caption zh', step5Caption, '没补打也没说话就不发，包括只有选区或只有上一轮'],
   ['step5 caption zh', step5Caption, '其余纯文本；只补打或只说话、没选区、第一轮才带标题'],
   ['step4 aria', step4AriaScoped, 'when nothing is selected, typed text with speech is the source'],
   ['step4 aria', step4AriaScoped, 'nothing is sent'],

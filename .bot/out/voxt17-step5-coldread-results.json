@@ -1,38 +1,85 @@
 {
-  "prompt": "只看下面这一步的图和标题，别用书外的知识。\n\n标题（英）：Selection only or an earlier turn only, with nothing typed or spoken, sends nothing. Otherwise plain; typed-only or spoke-only with no selection and no earlier turn is titled.\n标题（中）：只有选区、或只有上一轮，没补打也没说话 → 不发。其余纯文本；只补打或只说话、没选区、第一轮才带标题。\n图上的字：\n- THE ANSWER COMES BACK\n- into the card first, then back into the app you came from\n- THE CARD\n- I can come Friday, at 3 pm.\n- the answer arrives piece by piece\n- WHAT YOU GAVE → THE ANSWER\n- nothing typed or spoken → nothing sent\n- selection only → nothing sent\n- an earlier turn only → nothing sent\n- selection + typed or spoken → plain\n- typed + spoken, no selection → plain\n- an earlier turn + typed or spoken → plain\n- typed or spoke only, nothing selected, first turn → titled\n- a follow-up replays the earlier turns as the conversation\n- user: make it sound sure → assistant: I can come Friday… → user: shorter\n- INSERT · the answer is complete\n- activate the original app first (the Ch. 7 checks), then paste the answer there\n- · over a full-screen app the card is a panel — an ordinary window cannot show there\n- · the Ch. 7 checks run again before inserting; a refused insert keeps the answer in the card\n- · a failed request stays in the card, to try again\n-\n\n请判断下面 5 种情况，每种答案卡最后显示什么：titled（带标题的卡）、plain（纯文本）、nothing sent（不发）。只输出 5 行，每行形如 A: plain。\nA 你选中了一段文字，又补打了字，也说了话。\nB 你没选区，补打了字，也说了话。\nC 你只补打了字，没选区，也没上一轮。\nD 你只选中了文字，没补打也没说话。\nE 只有上一轮，没补打也没说话。",
+  "prompt": "只看下面这一步的图和标题，别用书外的知识。\n\n标题（英）：Nothing typed or spoken sends nothing, including selection only or an earlier turn only. Otherwise plain; typed-only or spoke-only with no selection and no earlier turn is titled.\n标题（中）：没补打也没说话就不发，包括只有选区或只有上一轮。其余纯文本；只补打或只说话、没选区、第一轮才带标题。\n图上的字：\n- THE ANSWER COMES BACK\n- into the card first, then back into the app you came from\n- THE CARD\n- I can come Friday, at 3 pm.\n- the answer arrives piece by piece\n- WHAT YOU GAVE → THE ANSWER\n- nothing typed or spoken → nothing sent\n- selection only → nothing sent\n- an earlier turn only → nothing sent\n- selection + typed or spoken → plain\n- typed + spoken, no selection → plain\n- an earlier turn + typed or spoken → plain\n- typed or spoke only, nothing selected, first turn → titled\n- a follow-up replays the earlier turns as the conversation\n- user: make it sound sure → assistant: I can come Friday… → user: shorter\n- INSERT · the answer is complete\n- activate the original app first (the Ch. 7 checks), then paste the answer there\n- · over a full-screen app the card is a panel — an ordinary window cannot show there\n- · the Ch. 7 checks run again before inserting; a refused insert keeps the answer in the card\n- · a failed request stays in the card, to try again\n-\n\n请判断下面 7 种情况，每种答案卡最后显示什么：titled（带标题的卡）、plain（纯文本）、nothing sent（不发）。只输出 7 行，每行形如 A: plain。\nA 你选中了一段文字，又补打了字，也说了话。\nB 你没选区，补打了字，也说了话。\nC 你只补打了字，没选区，也没上一轮。\nD 你只选中了文字，没补打也没说话。\nE 只有上一轮，没补打也没说话。\nF 没选区、没上一轮、没补打、也没说话。\nG 你选中了文字，也有上一轮，但没补打也没说话。",
   "expected": {
     "A": "plain",
     "B": "plain",
     "C": "titled",
     "D": "nothing sent",
-    "E": "nothing sent"
+    "E": "nothing sent",
+    "F": "nothing sent",
+    "G": "nothing sent"
   },
+  "rounds": 2,
   "readers": [
     {
       "model": "qwen3:4b-instruct-2507-q4_K_M",
-      "got": {
-        "A": "plain",
-        "B": "plain",
-        "C": "titled",
-        "D": "nothing sent",
-        "E": "nothing sent"
-      },
-      "mismatches": [],
-      "error": null,
-      "raw": "A: plain  \nB: plain  \nC: titled  \nD: nothing sent  \nE: nothing sent"
+      "rounds": [
+        {
+          "round": 1,
+          "got": {
+            "A": "plain",
+            "B": "plain",
+            "C": "titled",
+            "D": "nothing sent",
+            "E": "nothing sent",
+            "F": "nothing sent",
+            "G": "nothing sent"
+          },
+          "mismatches": [],
+          "error": null,
+          "raw": "A: plain  \nB: plain  \nC: titled  \nD: nothing sent  \nE: nothing sent  \nF: nothing sent  \nG: nothing sent"
+        },
+        {
+          "round": 2,
+          "got": {
+            "A": "plain",
+            "B": "plain",
+            "C": "titled",
+            "D": "nothing sent",
+            "E": "nothing sent",
+            "F": "nothing sent",
+            "G": "nothing sent"
+          },
+          "mismatches": [],
+          "error": null,
+          "raw": "A: plain  \nB: plain  \nC: titled  \nD: nothing sent  \nE: nothing sent  \nF: nothing sent  \nG: nothing sent"
+        }
+      ]
     },
     {
       "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
-      "got": {
-        "A": "plain",
-        "B": "plain",
-        "C": "titled",
-        "D": "nothing sent",
-        "E": "nothing sent"
-      },
-      "mismatches": [],
-      "error": null,
-      "raw": "A: plain  \nB: plain  \nC: titled  \nD: nothing sent  \nE: nothing sent"
+      "rounds": [
+        {
+          "round": 1,
+          "got": {
+            "A": "plain",
+            "B": "plain",
+            "C": "titled",
+            "D": "nothing sent",
+            "E": "nothing sent",
+            "F": "nothing sent",
+            "G": "nothing sent"
+          },
+          "mismatches": [],
+          "error": null,
+          "raw": "A: plain  \nB: plain  \nC: titled  \nD: nothing sent  \nE: nothing sent  \nF: nothing sent  \nG: nothing sent"
+        },
+        {
+          "round": 2,
+          "got": {
+            "A": "plain",
+            "B": "plain",
+            "C": "titled",
+            "D": "nothing sent",
+            "E": "nothing sent",
+            "F": "nothing sent",
+            "G": "nothing sent"
+          },
+          "mismatches": [],
+          "error": null,
+          "raw": "A: plain  \nB: plain  \nC: titled  \nD: nothing sent  \nE: nothing sent  \nF: nothing sent  \nG: nothing sent"
+        }
+      ]
     }
   ]
 }
