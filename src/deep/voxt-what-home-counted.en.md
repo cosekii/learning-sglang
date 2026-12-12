@@ -7,7 +7,7 @@
 - **The calendar** is 22 weeks of squares, one square a day (about five months), on a Sunday-based week. Today is 2026-12-01, a Tuesday: its square sits on row 2 of the last week, drawn with a darker edge, and the four squares after it (Wed–Sat) are dotted because those days are not here yet.
 - **The shade** has four steps: no result is the empty square; 1–2 results is the lightest shade; 3–5 is next; 6–10 is darker; more is the darkest.
 - **The three numbers** are today's characters (3,200), the 30 days ending today (13,100) and characters a minute of speech (144).
-- A note says the card's fourth number, latency, comes from the usage log, not this document.
+- A note says a fourth number, latency, is not drawn here; it comes from the usage log, not this document.
 
 ### In code
 
@@ -82,7 +82,7 @@ The counts become numbers. Step 5 shows the three formulas.
 - `TODAY`: today's day entry's characters, 3,200.
 - `30 DAYS`: one segmented bar; each segment is a day with results, labelled with its characters. The running sum shows its work: `3,200 + 2,100 = 5,300`, then `+ 2,800 + 1,600 = 9,700`, then `+ 3,400 = 13,100`. That 13,100 is the 30 natural days ending today, today included; it is a calendar window, not the last 30 entries and not the last 30 active days.
 - `SPEED`: spoken characters × 60,000 ÷ speech milliseconds = 28,000 × 60,000 ÷ 11,630,000 ms ≈ 144. It sums every day in the log, so it is not limited to the 30-day window or the 22 visible weeks. Before any speech was timed, it shows —.
-- A note: latency, the fourth number, comes from the usage log, not this document.
+- A note: latency comes from the usage log, not this document.
 
 ### In code
 

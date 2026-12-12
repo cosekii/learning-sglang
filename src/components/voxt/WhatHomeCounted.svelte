@@ -200,7 +200,7 @@
             <text x="380" y="236" class="detail">{t('characters in 30 days · about four pages', '30 天写的字 · 约四页')}</text>
             <text x="380" y="288" class="stat">{f(perMinute)}</text>
             <text x="380" y="312" class="detail">{t('characters a minute · about 24 words', '每分钟字数 · 约 24 个词')}</text>
-            <text x="380" y="350" class="detail">{t('the fourth number, latency, comes from the usage log', '第四个数字「延迟」来自用量日志')}</text>
+            <text x="380" y="350" class="detail">{t('a fourth number (latency) is not drawn; from the usage log', '第四个数字「延迟」这里没画；来自用量日志')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: home_activity_view_state.go; internal/activity/activity.go.', '出处：home_activity_view_state.go；internal/activity/activity.go。')}</text>
         {:else}
@@ -226,7 +226,7 @@
             <text x="28" y="488" class="detail">{t('30-day total · about four pages', '30 天 · 约四页')}</text>
             <text x="28" y="528" class="stat">{f(perMinute)}</text>
             <text x="28" y="550" class="detail">{t('a minute · about 24 words', '每分钟 · 约 24 个词')}</text>
-            <text x="28" y="580" class="detail">{t('latency comes from the usage log', '延迟来自用量日志')}</text>
+            <text x="28" y="580" class="detail">{t('latency (not drawn) from the usage log', '延迟没画；来自用量日志')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: home_activity_view_state.go.', '出处：home_activity_view_state.go。')}</text>
         {/if}

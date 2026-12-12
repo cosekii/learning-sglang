@@ -14431,3 +14431,12 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **硬门（dev 4388，收尾已停；真实 URL）**：`npm run build` 124 页；`BOOK=voxt ONLY=26 npm run transcript -- http://localhost:4388/learning-sglang` 7 步无 flag；`BOOK=voxt ONLY=26 STEP=6 npm run readability` 0；`BOOK=voxt node scripts/deep-check.mjs 26` ok；`BOOK=voxt ONLY=26 node scripts/zh-check.mjs` all clear；EN 与 `STEP=6 LANG=zh` 三宽 mobile no breaks；审计 20 states 0 failures；`git diff --check` 通过。
 - **结论**：R1 **unrun**（两模型代理正确，不等于儿童），R2–R5 2，R6 DOM 2（高亮已断言，视觉 unrun）；§2 #4/#5 视觉 unrun，#6/#9 为 2。**本单元仍标未完成**：真实儿童 R1 与视觉 R6/#4/#5 本环境无法完成。完整表在 `.bot/out/settings-s6-audit/analysis.md`。
 - **提交**：含实际教程文件（组件相位高亮）与报告，不是只写报告。
+
+## lane d · 2026-12-12 07:57 · Step 6 收束记录 blocker；下一单元 Ch.22 Step 1 的「第四个数字」改为未画
+
+- **Step 6 按 EVAL §61 收束**：真实儿童 R1 与图像式视觉 R6／#4／#5 在本环境无法完成（模型无图像输入、无真实儿童）。两个模型代理（4B、30B）都答对四个问题，但不当作儿童读数。多轮返工后把 blocker 记进 `.bot/out/settings-s6-audit/analysis.md`，Step 6 保持未完成，不再为同一分数继续迭代。
+- **审计补强（本地 `.bot`）**：`audit.mjs` 增加 `ownFill`／`sharedFill` 的相位断言（p2/p3 各自不同，且同一相位 own 与 shared 不同），20 states 仍 0 failures、`failures.json=[]`。新增 `drawer.mjs`：EN/ZH 桌面与 ZH 360/390/430 的抽屉检查——`aria-expanded`、modal、焦点进入、Tab／Shift+Tab 陷阱、Escape 关闭并回到 Deep dive 按钮、document/dialog/body 横向溢出 0、table/KaTeX containment、桌面打开态 SVG ≥10 px 与 caption ≤3 行；`drawer-failures.json=[]`。负控改为对同一份捕获状态跑生产断言：`followPanel="shared"` 报 `follow panel is "shared", expected page`，删字段报 `stage is missing the model folder` 等，结果分文件保存。
+- **清理**：PPID-1 的 `cdp-EljXv5` 与本轮遗留的 fence profile Chrome 已 kill 并删目录；复查无 PPID-1 `headless=new.*cdp-`。
+- **下一单元（本轮实际改动）**：Voxt Ch.22 `what-home-counted` Step 1 的舞台写着「the fourth number, latency, comes from the usage log」，但图上只画了三个数（3,200／13,100／144），第四个没有画，读者会找一个不存在的数。按 EVAL #2/#3 改成「a fourth number (latency) is not drawn; from the usage log」／「第四个数字「延迟」这里没画；来自用量日志」，手机同步；英中 deep 的 On the stage 与 MDX 都写明未画；Step 5 的 deep 去掉多余的「fourth number」。
+- **硬门（dev 4388，收尾已停；真实 URL）**：`npm run build` 124 页；`BOOK=voxt ONLY=22 npm run transcript -- http://localhost:4388/learning-sglang` 6 步无 flag；`BOOK=voxt ONLY=22 STEP=1 npm run readability` 0；`BOOK=voxt node scripts/deep-check.mjs 22` ok；`BOOK=voxt ONLY=22 node scripts/zh-check.mjs` all clear；EN 与 `STEP=1 LANG=zh` 三宽 mobile no breaks；`git diff --check` 通过。
+- **提交**：含实际教程文件（Ch.22 组件、英中 deep、MDX、transcript）与报告，不是只写报告。
