@@ -14572,3 +14572,13 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **边界**：视觉 R6／#4／#5 与真实儿童 R1 仍 unrun；协调复审前不自行关闭 Voxt-108，新增／关闭 **0／0**。
 - **提交**：`[d] Fit English speaker-mute phones and audit both languages`（组件、审计脚本与 report.json），推送 `origin/tutorials`。
 - **下一步（本线）**：不等复审；下一单元取同章下一个开放 P1（Voxt-106／107／109／111）或下一个 ready 章冷读缺口。
+
+## lane d · 2026-12-12 11:50 · Voxt Ch.37 `release-pipeline` Step 5：让舞台列全检查项并删掉重复的灰行
+
+- **选单元**：起始 HEAD＝`79444e0b`，工作树干净。direction.md 的 d 序列 Voxt-135→143 与同章 Voxt-105～111 都已推送待复审（`3189a431` 已含 106／107／109／111 第二轮），按 owner「等复审的批次不动」不重复返工；开放 P0／P1 逐项能对到已推修复。取下一个 ready 章 **Ch.37 `release-pipeline`**（第 36 章之后），按 EVAL「舞台与 deep 同对象同字段」修一处实洞。
+- **缺口与来源**：Step 5 的 deep「图上是什么」和 MDX 都写 `release-verify.sh` 核对 **签名、entitlement、运行时能否启动、hardened runtime、Team、公证后的 Gatekeeper、staple、更新清单** 八项，但舞台只画了前三项；桌面第 4 行还把上一行几乎原样重写一遍（`the signature, the permissions it asks for, and the runtime are all re-checked`），且用灰色承载本步要点，违反 AGENTS「grey 只给脚注」。pinned `Voxt/scripts/release-verify.sh@5caae00e2a` 确认八项：`codesign --verify`（签名）、`entitled … audio-input`（权限）、运行时 `--model-kind` 启动、`hardened runtime`、`TeamIdentifier`、`spctl source=Notarized Developer ID`（Gatekeeper）、`stapler validate`（staple）、`update-darwin-arm64.json` 的 `version`＋`signature`（清单）。
+- **改法（最小、四层同步）**：桌面 Step 5 把重复灰行换成 regular `.detail` 的一行 `then the hardened runtime, the team, the staple, and the update file list`／「再核对 hardened runtime、Team、staple 和更新文件清单」；手机把 `signature · permissions · runtime` 保留为 regular，并加一行 `hardened · team · staple · update list`／「hardened · Team · staple · 更新清单」，为放下它把门框高 120→140（388..528），脚注仍在 `H-26／H-10=594／610`。英文／中文 ARIA 同步补上这四项。deep 与 MDX 已列全，不改；caption 未动。
+- **硬门（dev 4337，收尾已停；真实 URL）**：`npm run build` **124 页**；`BOOK=voxt ONLY=37 npm run transcript -- http://localhost:4337/learning-sglang` **7 steps** 无 flag（终态含新行、旧重复行已消失）；`BOOK=voxt ONLY=37 STEP=5 npm run readability` **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 37` **7 steps ok**；`BOOK=voxt ONLY=37 node scripts/zh-check.mjs` **all clear**；EN 整章与 `STEP=5 LANG=zh` 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **评分与边界**：R1 代理复述「Apple 给封好的 app 一张凭据，macOS 的门验过才开，脚本再逐项核对签名／权限／运行时／锁／Team／staple／清单」；R2–R5 2；R6 DOM 机制 2（相位与门框变化）；§2 #2／#3（每项有 `release-verify.sh` 来源）、#10 由 pinned 核过为 2，其余可核分项 2。**视觉 R6／#4／#5 与真实儿童 R1 本环境无图像输入、无真人，unrun**，不报整步通过。这是 ready 章的舞台／deep 一致性与冗余修复，不是具名 finding，新增／关闭 **0／0**。
+- **提交**：`[d] List the verify script's checks on Voxt's release stage`（组件、生成 transcript 与本报告），推送 `origin/tutorials`。截图 `/tmp/ls-d-rp/rp-s5.png`。
+- **下一步（本线）**：不等复审；下一单元取下一个 ready 章冷读缺口（Ch.38 `dictionary-import` 之后），或同章还有 deep／舞台不一致再修。

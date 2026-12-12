@@ -58,8 +58,8 @@
     en: 'The app shows its three programs, then each gets a seal naming its maker, then a timestamp, and last a locked runtime note; a footer defines the seal as a Developer ID, the lock as refusing swapped code, and the timestamp as when it was signed.',
     zh: 'app 先列出三个程序，然后每个盖上一个写明制作者的章，再记下时间戳，最后写清锁住的运行时；页脚把章解释为 Developer ID、把锁解释为拒绝换过的代码、把时间戳解释为签名的时间。',
   }, {
-    en: 'The sealed app goes to Apple for a scan, a ticket comes back, the ticket is stapled onto the app, and the macOS gate opens it; a checklist shows the script re-checking the signature, permissions, that the runtime starts and the ticket, while a footer shows a test build with no ticket opening only through 仍要打开.',
-    zh: '封好的 app 先交给 Apple 检查，然后回来一张凭据，凭据被 staple 到 app 上，macOS 的门才打开；一张清单显示脚本再核对签名、权限、运行时能否启动和凭据，页脚则画没有凭据的测试构建只能在「仍要打开」里打开。',
+    en: 'The sealed app goes to Apple for a scan, a ticket comes back, the ticket is stapled onto the app, and the macOS gate opens it; a checklist shows the script re-checking the signature, permissions, that the runtime starts, the hardened runtime, the team, the staple and the update file list, while a footer shows a test build with no ticket opening only through 仍要打开.',
+    zh: '封好的 app 先交给 Apple 检查，然后回来一张凭据，凭据被 staple 到 app 上，macOS 的门才打开；一张清单显示脚本再核对签名、权限、运行时能否启动、hardened runtime、Team、staple 和更新文件清单，页脚则画没有凭据的测试构建只能在「仍要打开」里打开。',
   }, {
     en: 'One Release object changes state in order: private draft, public after Publish, checked after the post-publish update check, and withdrawn; withdrawal returns the feed to the previous stable while an installed 2.1.3 stays, and the note limits who sees it to apps running this update address.',
     zh: '同一个 Release 对象按顺序换状态：私有草稿、点发布后公开、发布后的更新检查跑完、最后撤回；撤回让更新源退回上一个正式版，已装的 2.1.3 留着，并注明只有带着这个更新地址的 app 才看得到。',
@@ -403,13 +403,14 @@
             <text x="24" y="350" class="detail" fill="var(--muted)">{t('even offline it is there', '离线时也还在')}</text>
           {/if}
 
-          <rect x="12" y="388" width="276" height="120" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
+          <rect x="12" y="388" width="276" height="140" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="410" class="boxtitle">{t('4 · THE GATE OPENS', '4 · 门打开')}</text>
           {#if phase >= 3}
             <text x="24" y="436" class="detail">{t('Gatekeeper = the macOS gate', 'Gatekeeper = macOS 的门')}</text>
             <text x="24" y="458" class="detail">{t('it checks the ticket', '它检查凭据')}</text>
             <text x="24" y="480" class="detail">{t('the script also re-checks:', '脚本还会再核对：')}</text>
-            <text x="24" y="500" class="detail" fill="var(--muted)">{t('signature · permissions · runtime', '签名 · 权限 · 运行时')}</text>
+            <text x="24" y="500" class="detail">{t('signature · permissions · runtime', '签名 · 权限 · 运行时')}</text>
+            <text x="24" y="520" class="detail">{t('hardened · team · staple · update list', 'hardened · Team · staple · 更新清单')}</text>
           {/if}
 
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('a test build has no ticket', '测试构建没有凭据')}</text>
@@ -442,7 +443,7 @@
           {#if phase >= 3}
           <text x="136" y="290" class="detail">{t('Gatekeeper is the macOS gate: it reads the ticket before the app opens', 'Gatekeeper 是 macOS 的门：app 打开前它先看凭据')}</text>
           <text x="136" y="316" class="detail">{t('a script also re-checks the signature, the permissions the app asks for, and that the runtime starts', '脚本还会再核对签名、app 申请的权限，以及运行时能不能启动')}</text>
-          <text x="136" y="342" class="detail" fill="var(--muted)">{t('the signature, the permissions it asks for, and the runtime are all re-checked', '签名、它申请的权限和运行时都会再核对')}</text>
+          <text x="136" y="342" class="detail">{t('then the hardened runtime, the team, the staple, and the update file list', '再核对 hardened runtime、Team、staple 和更新文件清单')}</text>
           <text x="136" y="366" class="detail" fill="var(--muted)">{t('a test build has no ticket: it opens only through 仍要打开', '测试构建没有凭据：只能在「仍要打开」里打开')}</text>
           {/if}
 
