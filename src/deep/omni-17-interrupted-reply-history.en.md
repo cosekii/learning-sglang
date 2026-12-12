@@ -202,3 +202,58 @@ Progress arriving after interruption or after a client truncate also recuts the 
 The late recut finishes before the next user arrives in this constructed order. The next step starts that turn and builds the LLM prompt from the latest 19-character history.
 
 Sources: `sglang_omni/models/streaming_cascade/dialog.py:462-480,568-579,943-969,1036-1086`; `sglang_omni/serve/realtime/session_bridge.py:535-556`; `tests/unit_test/models/test_streaming_cascade.py:405-463,501-510`.
+
+## Step 5 · Build the next prompt from repaired history
+
+> **In one line:** The next turn uses the 19-character repair, adds an ellipsis and the exact cut note to the prompt, then lets the LLM read `wait, what?`.
+
+### On the stage
+
+- The repaired record keeps `D=2,300`, `H=2,100`, `C=2,100` and `text_end=19`. The next user now arrives. The known-position check permits the next audio reply because both positions are known.
+- Starting the new turn closes the old response's public heard-update slot. The repaired history remains stored. This is the publication boundary from Step 4, not history deletion.
+- The prompt preserves message order: system, earlier user `Count for me.`, assistant `One two three four.…`, latest user `wait, what?`.
+- The assistant's ellipsis belongs to the LLM-facing prompt, not the stored history text. The exact cut note joins the existing first system message. It is not a separate system row.
+- The final frame names the LLM as the consumer and recaps the route, both positions, the 13-to-19 recut and the completed prompt. No model-generated answer or latency is claimed.
+
+### Formula
+
+$$A_{\mathrm{prompt}}=A_{\mathrm{stored}}+\text{“…”}$$
+$$S_{\mathrm{prompt}}=S_{\mathrm{existing}}+\text{“ ”}+N_{\mathrm{cut}}$$
+$$G=\mathrm{known}(D)\lor\mathrm{known}(H)$$
+
+| Symbol | What it is | Source |
+|---|---|---|
+| $A_{\mathrm{prompt}}$ | Assistant text shown to the LLM | `prompt_messages` |
+| $A_{\mathrm{stored}}$ | Latest repaired history prefix | Step 4; 19 characters |
+| $S_{\mathrm{prompt}}$ | First system message shown to the LLM | `prompt_messages` replaces `prompt[0]` |
+| $S_{\mathrm{existing}}$ | Constructed existing system prompt | `HISTORY_SYSTEM_PROMPT` |
+| $N_{\mathrm{cut}}$ | Exact cut-reply note | `CUT_REPLY_NOTE`, `dialog.py:95` |
+| $G$ | Whether the next audio reply may proceed | `respond_to_waiting` |
+
+The exact note is: “A reply of yours that ends with … was cut off when the user interrupted it; answer the latest message in full.”
+
+### The numbers on the stage
+
+$$G=\mathrm{known}(2{,}300)\lor\mathrm{known}(2{,}100)=\mathrm{true}$$
+$$A_{\mathrm{prompt}}=\texttt{One two three four.…}$$
+
+| Order | Role | Text | What changed |
+|---:|---|---|---|
+| 1 | system | `You help with counting.` + one space + the exact cut note | Note joined the existing first row |
+| 2 | user | `Count for me.` | Existing message retained |
+| 3 | assistant | `One two three four.…` | Ellipsis added to the 19-character repair |
+| 4 | user | `wait, what?` | Latest user message appended |
+
+The 19 characters belong to the original reply. The ellipsis is a cut marker added by `prompt_messages`, not a twentieth original character.
+
+### Empty-input and lifetime checks
+
+If both positions are missing, $G$ is false and the next audio reply waits. Step 3's rule gives `text_end=0`; the empty assistant entry is removed and the surrounding user messages join. No client-`H` recut means no client-driven `reply.heard`. This alternative is a source rule, not part of the successful main flow.
+
+A known item whose reply is no longer truncatable is ignored without changing history. A normally completed reply can also be truncated while its audio is still playing; that case uses `D=∞` until a later reply ends and is outside this stage. Speech-tool history uses a tool result with `heard_prefix` and a different note. None of these alternatives changes the ordinary cascade example above.
+
+### Next
+
+This closes the chapter. The decision rule is: route by item, cut at an available boundary, let later evidence recut up to the delivery bound, and build the next prompt from the latest repaired history.
+
+Sources: `sglang_omni/models/streaming_cascade/dialog.py:94-158,664-675,982-1002,1090-1100,1126-1131`; `sglang_omni/serve/realtime/session_bridge.py:535-556`; `tests/unit_test/models/test_streaming_cascade.py:675-730,861-913`.

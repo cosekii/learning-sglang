@@ -12,6 +12,8 @@
     HISTORY_INTERRUPT_TEXT,
     HISTORY_EARLIER_USER_TEXT,
     HISTORY_NEXT_USER_TEXT,
+    HISTORY_SYSTEM_PROMPT,
+    HISTORY_CUT_REPLY_NOTE,
     HISTORY_REPLY_FIRST_SENTENCE,
     HISTORY_REPLY_UNFINISHED_SENTENCE,
     HISTORY_REPLY_FULL_TEXT,
@@ -41,6 +43,12 @@
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const wrapWords = (value: string, limit: number) => value.split(' ').reduce((lines: string[], word: string) => {
+    const current = lines.at(-1);
+    if (current === undefined || `${current} ${word}`.length > limit) lines.push(word);
+    else lines[lines.length - 1] = `${current} ${word}`;
+    return lines;
+  }, []);
   const steps: Step[] = [{
     scene: 'position',
     caption: 'Reply A generated 29 characters. A later answer needs a cut position; D = 2,300 ms supplies one.',
@@ -73,6 +81,14 @@
     titleZh: '迟到的报告重算同一回答',
     phoneTitle: 'Grow from 13 to 19',
     phoneTitleZh: '从 13 个增至 19 个',
+  }, {
+    scene: 'prompt',
+    caption: 'The next prompt keeps 19 characters and adds a cut note. The LLM then reads the new question.',
+    captionZh: '下一次 prompt 保留 19 个字符，并加裁切说明。LLM 再读取新问题。',
+    title: 'Build the next prompt from repaired history',
+    titleZh: '用修复后的历史生成下一次 prompt',
+    phoneTitle: 'The LLM reads the repair',
+    phoneTitleZh: 'LLM 读取修复结果',
   }];
 
   let step = $state(0);
@@ -90,7 +106,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [5, 5, 8, 6];
+  const PHASE_COUNTS = [5, 5, 8, 6, 7];
   const PHASE_MS = 1400, REST_MS = 2200;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -113,12 +129,15 @@
 
   const finalPhase = $derived(PHASE_COUNTS[step] - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'route' || cur.scene === 'cut' ? 470 : cur.scene === 'recut' ? 500 : 430) : cur.scene === 'cut' || cur.scene === 'recut' ? 610 : 570);
+  const H = $derived(phone ? (cur.scene === 'route' || cur.scene === 'cut' ? 470 : cur.scene === 'recut' || cur.scene === 'prompt' ? 500 : 430) : cur.scene === 'prompt' ? 650 : cur.scene === 'cut' || cur.scene === 'recut' ? 610 : 570);
   const delivered = $derived(cur.scene === 'position' && phase < 3 ? null : HISTORY_DELIVERED_MS);
-  const heard = $derived(cur.scene === 'recut' ? (phase >= 1 ? HISTORY_LATE_HEARD_MS : HISTORY_INITIAL_HEARD_MS) : cur.scene === 'cut' || (cur.scene === 'route' && phase >= 4) ? HISTORY_INITIAL_HEARD_MS : null);
+  const heard = $derived(cur.scene === 'prompt' ? HISTORY_LATE_HEARD_MS : cur.scene === 'recut' ? (phase >= 1 ? HISTORY_LATE_HEARD_MS : HISTORY_INITIAL_HEARD_MS) : cur.scene === 'cut' || (cur.scene === 'route' && phase >= 4) ? HISTORY_INITIAL_HEARD_MS : null);
   const positionReady = $derived(delivered !== null || heard !== null);
-  const cutPosition = $derived(cur.scene === 'recut' ? (phase >= 2 ? HISTORY_LATE_CUT.cMs : HISTORY_INITIAL_CUT.cMs) : cur.scene === 'cut' && phase >= 1 ? HISTORY_INITIAL_CUT.cMs : null);
-  const activeCut = $derived(cur.scene === 'recut' && phase >= 4 ? HISTORY_LATE_CUT : HISTORY_INITIAL_CUT);
+  const cutPosition = $derived(cur.scene === 'prompt' ? HISTORY_LATE_CUT.cMs : cur.scene === 'recut' ? (phase >= 2 ? HISTORY_LATE_CUT.cMs : HISTORY_INITIAL_CUT.cMs) : cur.scene === 'cut' && phase >= 1 ? HISTORY_INITIAL_CUT.cMs : null);
+  const activeCut = $derived(cur.scene === 'prompt' || (cur.scene === 'recut' && phase >= 4) ? HISTORY_LATE_CUT : HISTORY_INITIAL_CUT);
+  const noteLines = $derived(wrapWords(HISTORY_CUT_REPLY_NOTE, phone ? 40 : 46));
+  const nextUserArrived = $derived(cur.scene === 'prompt' && phase >= 1);
+  const oldPublicationOpen = $derived(cur.scene !== 'prompt' || phase < 1);
   const boundaryState = (index: number) => {
     if (phase < index + 2) return 'waiting';
     if (index === 3) return 'rejected';
@@ -310,6 +329,61 @@
           <text x="48" y="543" class="small">{phase >= 4 ? `${HISTORY_LATE_HEARD_MS} − ${HISTORY_LATE_CUT.boundaryMs} = ${HISTORY_LATE_UNCERTAIN_MS} ms ${t('into unfinished “Five”', '进入未完成的「Five」')}` : t('initial cut: 100 ms into “four.”', '第一次裁切：进入「four.」100 ms')}</text>
         </g>
         <text x="360" y={H - 10} text-anchor="middle" class="footnote">{t('Blue = kept · orange = dropped region entered by heard audio · grey = later dropped text', '蓝 = 保留 · 橙 = 被听过的声音进入的删除区 · 灰 = 后续删除文本')}</text>
+      {:else if cur.scene === 'prompt' && !phone}
+        <text x="30" y="28" class="title">{t(cur.title, cur.titleZh)}</text>
+        <text x="30" y="52" class="small">{t('SAME 19-character history · the next user now arrives', '同一 19 字符历史 · 下一用户现在到来')}</text>
+        <text x="30" y="77" class="small">{t('The cut note joins the first system message; it is not a separate prompt row', '裁切说明并入第一条 system 消息，不是独立的 prompt 行')}</text>
+        <text x="30" y="98" class="small">{t('The stored history keeps its text; the prompt adds the ellipsis', '存储历史保留原文，prompt 才添加省略号')}</text>
+
+        <rect x="30" y="126" width="255" height="394" rx="11" fill="var(--bg)" stroke="var(--line)" />
+        <text x="48" y="153" class="small strong">{t('REPAIRED RECORD', '修复后的记录')}</text>
+        <text x="48" y="184" class="code">D = {HISTORY_DELIVERED_MS} ms</text>
+        <text data-heard-ms={heard} x="48" y="211" class="code">H = {HISTORY_LATE_HEARD_MS} ms</text>
+        <text data-cut-position-ms={cutPosition} x="48" y="238" class="code">C = {HISTORY_LATE_CUT.cMs} ms</text>
+        <text data-history-cut={activeCut.textEnd} x="48" y="265" class="code">text_end = {HISTORY_LATE_CUT.textEnd}</text>
+        <text x="48" y="300" class="small">assistant: {HISTORY_LATE_CUT.keptText}</text>
+        <text x="48" y="331" class="small">{nextUserArrived ? `user: ${HISTORY_NEXT_USER_TEXT}` : t('next user: not arrived', '下一用户：尚未到来')}</text>
+        <g data-position-ready={phase >= 2}>
+          <rect x="48" y="353" width="219" height="62" rx="8" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 2 ? 3 : 1} />
+          <text x="60" y="377" class="small strong">{phase >= 2 ? t('position known: next audio ready', '位置已知：下一语音回答就绪') : t('check known(D) OR known(H)', '检查 known(D) 或 known(H)')}</text>
+          <text x="60" y="400" class="small">{phase >= 2 ? t('both positions are known', '两个位置都已知') : t('waiting for the check', '等待检查')}</text>
+        </g>
+        <text data-old-publication-open={oldPublicationOpen} x="48" y="448" class="small">{t('old public heard updates:', '旧回答公开 heard 更新：')} {oldPublicationOpen ? t('open', '开放') : t('closed', '关闭')}</text>
+        <text x="48" y="480" class="small">{t('history stays stored', '历史继续保存')}</text>
+        <text x="48" y="504" class="tag">{t('closing the event slot does not delete it', '关闭事件位置不会删除历史')}</text>
+
+        <rect x="310" y="126" width="380" height="394" rx="11" fill={phase >= 6 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 6 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 6 ? 3 : 1} style="transition:fill 250ms,stroke 250ms" />
+        <text x="328" y="153" class="small strong">LLM PROMPT · {t('ORDERED MESSAGES', '有序消息')}</text>
+        <g data-prompt-role="system">
+          <rect x="328" y="169" width="344" height="126" rx="8" fill="var(--bg)" stroke={phase === 3 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 3 ? 3 : 1} />
+          <text x="340" y="191" class="small">system: {HISTORY_SYSTEM_PROMPT}</text>
+          {#if phase >= 3}
+            {#each noteLines as line, i}<text x="340" y={216 + i * 20} class="tag">{line}</text>{/each}
+            <text x="340" y="282" class="tag strong">{t('cut note joined this same row', '裁切说明并入同一行')}</text>
+          {:else}
+            <text x="340" y="226" class="tag">{t('cut note not added yet', '裁切说明尚未加入')}</text>
+          {/if}
+        </g>
+        <g data-prompt-role="user-earlier">
+          <rect x="328" y="307" width="344" height="40" rx="7" fill="var(--bg)" stroke="var(--line)" />
+          <text x="340" y="332" class="small">user: {HISTORY_EARLIER_USER_TEXT}</text>
+        </g>
+        <g data-prompt-role="assistant" data-ellipsis={phase >= 4}>
+          <rect x="328" y="359" width="344" height="40" rx="7" fill="var(--bg)" stroke={phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 4 ? 3 : 1} />
+          <text x="340" y="384" class="small">assistant: {HISTORY_LATE_CUT.keptText}{phase >= 4 ? '…' : ''}</text>
+        </g>
+        <g data-prompt-role="user-latest" data-arrived={phase >= 5}>
+          <rect x="328" y="411" width="344" height="40" rx="7" fill="var(--bg)" stroke={phase === 5 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 5 ? 3 : 1} />
+          <text x="340" y="436" class="small">user: {phase >= 5 ? HISTORY_NEXT_USER_TEXT : t('pending', '等待')}</text>
+        </g>
+        <text x="500" y="488" text-anchor="middle" class="result">{phase >= 6 ? t('LLM reads this prompt', 'LLM 读取这份 prompt') : t('prompt assembly in progress', 'prompt 正在生成')}</text>
+
+        <g data-final-recap={phase >= 6} opacity={phase >= 6 ? 1 : 0} visibility={phase >= 6 ? 'visible' : 'hidden'}>
+          <rect x="30" y="546" width="660" height="74" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="360" y="572" text-anchor="middle" class="small strong">item_1 → turn 1 · H 1,600 → 2,100 · text_end 13 → 19</text>
+          <text x="360" y="599" text-anchor="middle" class="small">{t('repaired assistant + cut note + new question → LLM', '修复后的 assistant + 裁切说明 + 新问题 → LLM')}</text>
+        </g>
+        <text x="360" y={H - 10} text-anchor="middle" class="footnote">{t('Constructed prompt · the exact cut note comes from dialog.py:95', '构造 prompt · 裁切说明原文来自 dialog.py:95')}</text>
       {:else if cur.scene === 'position'}
         <text x="18" y="20" class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
         <text x="18" y="42" class="small">{t('NEW EXAMPLE · “stop” interrupts A', '新构造例 ·「停止」打断 A')}</text>
@@ -437,6 +511,46 @@
           <text x="150" y="462" text-anchor="middle" class="small">{t('event 13 stays; event 19 is added', '事件 13 保留，新增事件 19')}</text>
         </g>
         <text x="150" y={H - 10} text-anchor="middle" class="footnote">{t('Blue kept · orange entered dropped region · grey dropped', '蓝保留 · 橙进入删除区 · 灰删除')}</text>
+      {:else if cur.scene === 'prompt'}
+        <text x="18" y="20" class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
+        <text x="18" y="42" class="small">{t('same 19-character history · next user arrives', '同一 19 字符历史 · 下一用户到来')}</text>
+        <text x="18" y="64" class="small">{t('cut note joins the first system row', '裁切说明并入第一条 system 行')}</text>
+
+        <rect x="18" y="75" width="264" height="95" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="28" y="97" class="code">D = {HISTORY_DELIVERED_MS} · H = {HISTORY_LATE_HEARD_MS} ms</text>
+        <text data-cut-position-ms={cutPosition} data-history-cut={activeCut.textEnd} x="28" y="121" class="code">C = {HISTORY_LATE_CUT.cMs} · text_end = {HISTORY_LATE_CUT.textEnd}</text>
+        <text x="28" y="145" class="small">{nextUserArrived ? `user: ${HISTORY_NEXT_USER_TEXT}` : t('next user: pending', '下一用户：等待')}</text>
+        <text data-old-publication-open={oldPublicationOpen} x="28" y="163" class="tag">{t('old heard updates:', '旧 heard 更新：')} {oldPublicationOpen ? t('open', '开放') : t('closed; history kept', '关闭；历史保留')}</text>
+
+        <g data-prompt-role="system">
+          <rect x="18" y="180" width="264" height="112" rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 3 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 3 ? 3 : 1} />
+          <text x="28" y="202" class="small">system: {HISTORY_SYSTEM_PROMPT}</text>
+          {#if phase >= 3}
+            {#each noteLines as line, i}<text x="28" y={226 + i * 20} class="tag">{line}</text>{/each}
+            <text x="28" y="282" class="tag strong">{t('note joined this row', '说明并入此行')}</text>
+          {:else}
+            <text x="28" y="232" class="tag">{t('cut note not added yet', '裁切说明尚未加入')}</text>
+          {/if}
+        </g>
+        <g data-prompt-role="user-earlier">
+          <rect x="18" y="302" width="264" height="28" rx="6" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="321" class="small">user: {HISTORY_EARLIER_USER_TEXT}</text>
+        </g>
+        <g data-prompt-role="assistant" data-ellipsis={phase >= 4}>
+          <rect x="18" y="336" width="264" height="28" rx="6" fill="var(--bg)" stroke={phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 4 ? 3 : 1} />
+          <text x="28" y="355" class="small">assistant: {HISTORY_LATE_CUT.keptText}{phase >= 4 ? '…' : ''}</text>
+        </g>
+        <g data-prompt-role="user-latest" data-arrived={phase >= 5}>
+          <rect x="18" y="370" width="264" height="28" rx="6" fill="var(--bg)" stroke={phase === 5 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 5 ? 3 : 1} />
+          <text x="28" y="389" class="small">user: {phase >= 5 ? HISTORY_NEXT_USER_TEXT : t('pending', '等待')}</text>
+        </g>
+        <text data-position-ready={phase >= 2} x="150" y="416" text-anchor="middle" class="small">{phase >= 2 ? t('position known: next audio ready', '位置已知：下一语音回答就绪') : t('check: known(D) OR known(H)', '检查：known(D) 或 known(H)')}</text>
+        <text x="150" y="437" text-anchor="middle" class="tag">{t('stored history keeps its text; prompt adds …', '存储历史保留原文，prompt 添加 …')}</text>
+        <g data-final-recap={phase >= 6} opacity={phase >= 6 ? 1 : 0} visibility={phase >= 6 ? 'visible' : 'hidden'}>
+          <text x="150" y="460" text-anchor="middle" class="small strong">{t('LLM reads the repaired prompt', 'LLM 读取修复后的 prompt')}</text>
+          <text x="150" y="479" text-anchor="middle" class="tag">13 → 19 · {t('assistant + note + new question', 'assistant + 说明 + 新问题')}</text>
+        </g>
+        <text x="150" y={H - 10} text-anchor="middle" class="footnote">{t('Exact cut note: dialog.py:95', '裁切说明原文：dialog.py:95')}</text>
       {/if}
     </svg>
   </div>

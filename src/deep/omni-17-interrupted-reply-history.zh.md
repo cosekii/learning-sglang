@@ -204,3 +204,58 @@ $$\Delta=19-13=6\text{ characters}$$
 在这个构造顺序里，迟到重算先于下一用户到来完成。下一步启动这个 turn，用最新的 19 字符历史生成 LLM prompt。
 
 来源：`sglang_omni/models/streaming_cascade/dialog.py:462-480,568-579,943-969,1036-1086`；`sglang_omni/serve/realtime/session_bridge.py:535-556`；`tests/unit_test/models/test_streaming_cascade.py:405-463,501-510`。
+
+## 第 5 步 · 用修复后的历史生成下一次 prompt
+
+> **一句话：** 下一 turn 使用 19 字符的修复结果，在 prompt 中加省略号和裁切说明原文，再让 LLM 读取 `wait, what?`。
+
+### 图上是什么
+
+- 修复记录保持 `D=2,300`、`H=2,100`、`C=2,100` 和 `text_end=19`。下一用户现在到来。两个位置都已知，因此位置检查允许下一次语音回答继续。
+- 新 turn 开始后，旧 response 的公开 heard 更新位置关闭。修复历史仍保存。这是第 4 步的发布边界，不是删除历史。
+- prompt 保持消息顺序：system、较早的用户 `Count for me.`、assistant `One two three four.…`、最新用户 `wait, what?`。
+- assistant 的省略号只属于交给 LLM 的 prompt，不属于存储历史文本。裁切说明原文并入已有第一条 system 消息，不是独立的 system 行。
+- 末相把 LLM 标为消费者，回收 item 路由、两个位置、13→19 重算和完整 prompt。不声称生成了模型回答，也不声称测得延迟。
+
+### 公式
+
+$$A_{\mathrm{prompt}}=A_{\mathrm{stored}}+\text{“…”}$$
+$$S_{\mathrm{prompt}}=S_{\mathrm{existing}}+\text{“ ”}+N_{\mathrm{cut}}$$
+$$G=\mathrm{known}(D)\lor\mathrm{known}(H)$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $A_{\mathrm{prompt}}$ | 交给 LLM 的 assistant 文本 | `prompt_messages` |
+| $A_{\mathrm{stored}}$ | 最新修复的历史前缀 | 第 4 步；19 个字符 |
+| $S_{\mathrm{prompt}}$ | 交给 LLM 的第一条 system 消息 | `prompt_messages` 替换 `prompt[0]` |
+| $S_{\mathrm{existing}}$ | 构造的已有 system prompt | `HISTORY_SYSTEM_PROMPT` |
+| $N_{\mathrm{cut}}$ | 裁切说明原文 | `CUT_REPLY_NOTE`，`dialog.py:95` |
+| $G$ | 下一次语音回答是否可以继续 | `respond_to_waiting` |
+
+说明原文是：“A reply of yours that ends with … was cut off when the user interrupted it; answer the latest message in full.”
+
+### 代入图上的数
+
+$$G=\mathrm{known}(2{,}300)\lor\mathrm{known}(2{,}100)=\mathrm{true}$$
+$$A_{\mathrm{prompt}}=\texttt{One two three four.…}$$
+
+| 顺序 | 角色 | 文本 | 发生了什么变化 |
+|---:|---|---|---|
+| 1 | system | `You help with counting.` + 一个空格 + 裁切说明原文 | 说明并入已有第一行 |
+| 2 | user | `Count for me.` | 保留已有消息 |
+| 3 | assistant | `One two three four.…` | 给 19 字符修复结果加省略号 |
+| 4 | user | `wait, what?` | 追加最新用户消息 |
+
+19 个字符来自原回答。省略号是 `prompt_messages` 加上的裁切标记，不是原回答的第 20 个字符。
+
+### 空输入与生命周期检查
+
+两个位置都缺失时 $G$ 为否，下一次语音回答继续等待。第 3 步的规则给出 `text_end=0`；空 assistant 条目被删除，前后用户消息合并。没有客户端 `H` 重算，就没有客户端驱动的 `reply.heard`。这条支线是源码规则，不属于成功主流程。
+
+已知 item 若指向不能再裁切的回答，会被忽略，历史不变。正常完成的回答也能在声音仍播放时裁切；该例在后续回答结束前使用 `D=∞`，不在本舞台展开。speech-tool 历史使用含 `heard_prefix` 的 tool result 和另一条说明。这些支线都不改变上面的普通 cascade 例子。
+
+### 接下来
+
+本章在这里收束。判断规则是：按 item 路由，在可用边界裁切，让后来的证据在交付上限内重算，再用最新修复历史生成下一次 prompt。
+
+来源：`sglang_omni/models/streaming_cascade/dialog.py:94-158,664-675,982-1002,1090-1100,1126-1131`；`sglang_omni/serve/realtime/session_bridge.py:535-556`；`tests/unit_test/models/test_streaming_cascade.py:675-730,861-913`。
