@@ -14622,7 +14622,7 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 ## lane d · 2026-12-12 13:20 · Voxt Ch.37 `release-pipeline` Step 7：beta 在 main 上非 `*.md` 的 Voxt／MLX 改动或列出的工作流改动时构建
 
 - **选单元**：起始 HEAD＝`6967a6d3`，工作树干净。direction 21:04 的 Voxt-135→141→142→143 在本树祖先上早已推送（12-11），按 owner 不等审、不重复返工；开放 P0／P1 逐项都能对到已推修复。按上一节「同章还有 deep／舞台不一致再修」，本轮取 Ch.37 Step 7。
-- **缺口与来源**：舞台 beta 卡写 `each merge to main`／「每次合入 main」，把每一次合入都算成触发；pinned `Voxt/docs/release.md:123` 只在 main 合入改动 `Voxt/`、`sglang_omni_mlx/`（只改 `*.md` 不算）或列出的 CI 工作流时才跑 beta。deep 与 MDX 已写「changes Voxt or MLX」，只有舞台过宽。
+- **缺口与来源**：舞台 beta 卡写 `each merge to main`／「每次合入 main」，把每一次合入都算成触发；pinned `voxt-beta.yaml:21-27` 的 push paths 是 `Voxt/**`、`!Voxt/**/*.md`、`sglang_omni_mlx/**`、`!sglang_omni_mlx/**/*.md` 与列出的 workflow，`docs/release.md:123` 只概括说 Markdown，不用它做后缀规则出处。deep 与 MDX 已写「changes Voxt or MLX」，只有舞台过宽。
 - **改法（最小、双语四层同步）**：桌面 beta 行改为 `when Voxt or MLX changes`，手机改为 `when Voxt or MLX changes on main`，中文都是「main 上改了 Voxt 或 MLX」；英文／中文 ARIA 补同一触发。caption、其它六步、桌面 viewBox 与手机高度均未改。
 - **布局实测（本地 dev 4329，收尾已停）**：终相 `getBBox()`，英文桌面行右端 **414.8**（卡片右界 466），英文 360 与中文 390 手机行右端 **211.0**（卡内右界 288），基线 274 在卡底 286 内；无新增换行。
 - **scoped 硬门（dev 4329，收尾已停）**：`npm run build` **125 页**；`BOOK=voxt ONLY=37 npm run transcript` **7 steps** 无 flag；`BOOK=voxt ONLY=37 STEP=7 npm run readability` **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 37` **7 steps ok**；`BOOK=voxt ONLY=37 node scripts/zh-check.mjs` **all clear**；EN 整章与 `STEP=7 LANG=zh` 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过；第 1 本受保护路径零 diff。
@@ -14630,13 +14630,13 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：`[d] Say beta builds only when Voxt or MLX changes`（组件、生成 transcript 与本报告），推 `origin/tutorials`。
 - **下一步（本线）**：不等复审；下一单元取下一个 ready 章冷读缺口，或同章其它 deep／舞台不一致。
 
-## lane d · 2026-12-12 13:32 · Ch.37 Step 7 复审修正：beta 只算 `*.md` 以外的 Voxt／MLX 文件改动
+## lane d · 2026-12-12 13:32 · Ch.37 Step 7 复审修正：beta 在 `*.md` 以外的 Voxt／MLX 文件或列出的工作流改动时构建
 
 - **复审指出的问题**：桌面 `when Voxt or MLX changes`（`ReleasePipeline.svelte:561`、`transcript/voxt/release-pipeline.md:184`）丢了手机与 ARIA 已有的 `on main`；同时所有新写法仍把只改 `*.md` 的合入算进去。pinned `.github/workflows/voxt-beta.yaml:21-27` 的 push paths 是 `Voxt/**`、`!Voxt/**/*.md`、`sglang_omni_mlx/**`、`!sglang_omni_mlx/**/*.md`，另加列出的 `voxt*.yaml` 与 `mac-ci.yaml`，所以只合入 `Voxt/docs/release.md` 不会构建 beta。
 - **改法（双层与出处同步）**：桌面 beta 行改为 `main: Voxt or MLX code changed`，手机改为 `when Voxt or MLX code changes on main`，中文「main：Voxt 或 MLX 代码有改动」／「main 上 Voxt 或 MLX 的代码有改动」；英中 ARIA 写 non-`*.md` file changes on main。英中 deep 的「图上是什么」补「只改 Markdown 不算」，「代码和文档里」补 `voxt-beta.yaml:21-27` 的完整 paths；MDX 两段同步。用 `when` 不排他，未列 workflow 触发时不用 `only`。
 - **布局实测（本地 dev 4329，收尾已停）**：终相 `getBBox()`，英文桌面行右端 **444.6**（卡片右界 466），英文 360／中文 390 手机行右端 **240.1**（卡内右界 288），基线 274 在卡底 286 内。
 - **scoped 硬门（dev 4329，收尾已停）**：`npm run build` **125 页**；`BOOK=voxt ONLY=37 npm run transcript` **7 steps** 无 flag；`BOOK=voxt ONLY=37 STEP=7 npm run readability` **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 37` **7 steps ok**；`BOOK=voxt ONLY=37 node scripts/zh-check.mjs` **all clear**；EN 整章与 `STEP=7 LANG=zh` 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过；第 1 本受保护路径零 diff。
-- **边界与计数**：仍不是具名 finding，新增／关闭 **0／0**；R1 真实儿童与 R6 人眼实图未运行。
+- **边界与计数**：仍不是具名 finding，新增／关闭 **0／0**；R1 与 R6 当时未运行，已由 14:12 一节补上代理证据（模型代理，不是真人）。
 - **提交**：`[d] Count beta builds only for code changes on main`（组件、英中 deep、MDX、生成 transcript 与本报告），推 `origin/tutorials`。
 - **13:33 出处更正**：pinned `voxt-beta.yaml` 的 `on:`／`push:` 在 **18-19**，`paths:` 在 **21**、条目在 **22-27**，原引 `:16-20` 是注释和 `on:` 前几行；英中 deep 与本报告两处引用已改为 `:21-27`，正文与其余引用不变，随后重跑同样 scoped 硬门并另提交。
 - **下一步（本线）**：不等复审；下一单元取下一个 ready 章冷读缺口，或同章其它 deep／舞台不一致。
@@ -14648,6 +14648,19 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **改法（最小、四层同步）**：桌面 beta 卡拆两行 `main: Voxt or MLX files`／`other than *.md`，中文「main：Voxt 或 MLX 的文件」／「*.md 除外」，`keep latest` 下移到 y232；手机改为 `on main: Voxt or MLX files other than *.md`／「main 上 Voxt 或 MLX 的文件（*.md 除外）」；英中 ARIA 同用 files other than `*.md`。英中 deep 第 7 步与「代码和文档里」、MDX 两段同步为 `*.md` 后缀，并保留 `voxt-beta.yaml:21-27` 的工作流触发；报告两个标题加入工作流触发。
 - **布局实测（本地 dev 4329，收尾已停）**：终相 `getBBox()`，桌面两行右端 **391.7**／**351.8**（卡片右界 466），`keep latest 5` 基线 232（底 234.8 ＜ 卡底 260）；英文 360／中文 390 手机行右端 **242.7**（卡内右界 288），基线 274。
 - **scoped 硬门（dev 4329，收尾已停）**：`npm run build` **126 页**；`BOOK=voxt ONLY=37 npm run transcript` **7 steps** 无 flag；`BOOK=voxt ONLY=37 STEP=7 npm run readability` **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 37` **7 steps ok**；`BOOK=voxt ONLY=37 node scripts/zh-check.mjs` **all clear**；EN 整章与 `STEP=7 LANG=zh` 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过；第 1 本受保护路径零 diff。
-- **边界与计数**：仍不是具名 finding，新增／关闭 **0／0**；R1 真实儿童与 R6 人眼实图未运行。
+- **边界与计数**：仍不是具名 finding，新增／关闭 **0／0**；R1 与 R6 当时未运行，已由 14:12 一节补上代理证据（模型代理，不是真人）。
 - **提交**：`[d] Exclude only *.md files and name every beta trigger`（组件、英中 deep、MDX、生成 transcript 与本报告），推 `origin/tutorials`。
+- **下一步（本线）**：不等复审；下一单元取下一个 ready 章冷读缺口，或同章其它 deep／舞台不一致。
+
+## lane d · 2026-12-12 14:12 · Ch.37 Step 7：工作流触发进入读者层，MLX 与 `.md` 说清，补代理冷读与截图
+
+- **复审指出的问题**：① 只改 `.github/workflows/mac-ci.yaml` 或匹配的 `voxt*.yaml` 也会起 beta（`voxt-beta.yaml:26-27`），但舞台、ARIA、deep、MDX 只写 Voxt／MLX 改动；② 精确 `*.md` 规则在 deep／MDX 旁应引 `voxt-beta.yaml:21-27`，`docs/release.md:123` 只说 Markdown；③ 舞台出现未连接的 `MLX` 和未解释的 `*.md` 通配写法。
+- **改法（四层同步）**：舞台不再用 `MLX`，改成「Voxt 或语音运行时文件」，并在页脚给出 `main = 共用的代码；工作流 = 构建配方`；beta 卡桌面三行 `a change on main to Voxt or`／`speech-runtime files, any name`／`not ending .md, or a workflow`，手机三行同样内容；ARIA 写清语音运行时建在 MLX 上（Apple 的机器学习库）；英中 deep 第 7 步与「代码和文档里」、MDX 两段同步为「`.md` 结尾的除外」并保留 `voxt-beta.yaml:21-27` 的工作流触发；报告 13:32 标题与 13:20 的来源句一并更正。
+- **布局实测（本地 dev 4333，收尾已停）**：桌面三行右端 **417.4／436.1／427.2**（卡片右界 466），`keep latest` 底 250.8 ＜ 260；手机 H 改 680，三行右端 **184.4／166.9／178.3**（卡内右界 288），规则卡底 632 与页脚顶 642.9 留 11；DOM 矩阵在 en-390、zh-390、en-desktop 终相均为 **overlaps=[]、outside=[]、cross=[]**。
+- **scoped 硬门（dev 4333，收尾已停）**：`npm run build` **126 页**；`BOOK=voxt ONLY=37 npm run transcript` **7 steps** 无 flag；`BOOK=voxt ONLY=37 STEP=7 npm run readability` **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 37` **7 steps ok**；`BOOK=voxt ONLY=37 node scripts/zh-check.mjs` **all clear**；EN 整章与 `STEP=7 LANG=zh` 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **代理冷读（不是真人儿童）**：`qwen3:4b` 与 `qwen3:30b` 只读 Step 7 caption 与舞台文字（`.bot/out/release-pipeline-s7/coldread.json`）。两者都能复述「main 上有改动，碰到 Voxt 或运行时文件，且名字不以 `.md` 结尾，或工作流文件」；30B 正确说出「只有打开 Beta 更新的人收到」，4B 把它答成「所有带地址的人」；30B 仍问 `keep latest 5`、nightly 为何只供下载和 GitHub 调用上限（属其他卡或后续步），4B 写 NONE。故 R1 记 **2（代理，4B 的收件人一项分歧）**。
+- **图像代理（不是人眼）**：`qwen2.5vl:7b` 读四张终相（`.bot/out/release-pipeline-s7/{en,zh}-{desktop,phone}-final.png`、`vlm.json`）。英文两张都逐字复述「main 改动 + 不以 `.md` 结尾 + 工作流」；中文手机也读到中文触发。代理对手机报「底部卡片与黑条重叠」，但同一终相的 DOM 矩阵为 **0 重叠／0 越界／0 跨框**，属代理假阳性；R6 记 **2（DOM）／1–2（图像代理，存在假阳性）**，#4/#5 记 **2（代理，中文桌面读数不可靠）**。
+- **截图**：`.bot/out/release-pipeline-s7/en-desktop-final.png`（另有 zh-desktop／en-phone／zh-phone 的 initial／final），本地地址 `http://localhost:4333/learning-sglang/voxt/ch/release-pipeline/?step=7`（dev server 已关）。
+- **边界与计数**：不是具名 finding，新增／关闭 **0／0**；真实儿童与人眼实图仍未运行。
+- **提交**：`[d] Name every beta trigger and explain the runtime on Step 7`（组件、英中 deep、MDX、生成 transcript、截图／冷读脚本与本报告），推 `origin/tutorials`。
 - **下一步（本线）**：不等复审；下一单元取下一个 ready 章冷读缺口，或同章其它 deep／舞台不一致。

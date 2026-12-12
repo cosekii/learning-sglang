@@ -125,7 +125,7 @@ Release 要么公开、要么撤回。第 7 步看谁收到哪个构建、怎么
 ### 图上是什么
 
 - 正式版：来自 tag，构造例子里是 `2.1.3`，给所有带这个地址的人原地更新（`docs/release.md:41-47`）。
-- beta：来自改动 Voxt 或 MLX 里 `*.md` 以外文件的 main 合入，只给打开 Beta 更新的人原地更新；只改 `*.md` 文件的合入不算。版本是 `mygo.json` 的补丁号加一，再加 `-beta.YYYYMMDD.N`；构造的 `2.1.4-beta.20261207.1` 比 `2.1.3` 新、比下一个正式版旧（`docs/release.md:123,145-146`）。只留最新 5 个 prerelease（`docs/release.md:123`）。
+- beta：来自改动 Voxt 或它的语音运行时文件（文件名不以 `.md` 结尾）、或改动一个列出的 `voxt*.yaml`／`mac-ci.yaml` 工作流的 main 合入，只给打开 Beta 更新的人原地更新；运行时建在 MLX 上，MLX 是 Apple 的机器学习库（第 3 步）；只改 `.md` 文件的合入不算（`voxt-beta.yaml:21-27`）。版本是 `mygo.json` 的补丁号加一，再加 `-beta.YYYYMMDD.N`；构造的 `2.1.4-beta.20261207.1` 比 `2.1.3` 新、比下一个正式版旧（`docs/release.md:123,145-146`）。只留最新 5 个 prerelease（`docs/release.md:123`）。
 - nightly：不在更新源里。它是作为 artifact 留 14 天的 dmg 和 `.sha256`，要你自己下载、自己安装。回正式版就装正式版的 dmg（`docs/release.md:65-77`）。
 - 自动更新的规则：取版本号最高，不看发布时间，也绝不往下（`docs/release.md:147-149`）。
 - 页脚：未登录的 GitHub 检查每次一到两个请求，上限每个 IP 每小时 60 次；nightly 每天 12:34 UTC（北京 20:34）跑（`docs/release.md:67,148`）。
