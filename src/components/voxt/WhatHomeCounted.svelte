@@ -44,6 +44,8 @@
   // 2026-12-01 is a Tuesday: today sits on row 2 of the last Sunday-based week.
   const today = (VOXT_ACTIVITY_WEEKS - 1) * 7 + 2;
   const todayChars = active.get(today)?.chars ?? 0;
+  const todayAudioMs = active.get(today)?.audioMs ?? 0;
+  const todayAudioMin = Math.round(todayAudioMs / 60000);
   // Stats sums the 30 natural days ending today, today included.
   const monthChars = Array.from({ length: 30 }, (_, ago) => active.get(today - ago)?.chars ?? 0)
     .reduce((n, c) => n + c, 0);
@@ -303,13 +305,13 @@
             <text x="358" y="146" class="mono">{'  "2026-12-01": {'}</text>
             <text x="358" y="170" class="mono">{'    "count": 4, "chars": 3200,'}</text>
             <text x="358" y="194" class="mono">{'    "spoken": 3600,'}</text>
-            <text x="358" y="218" class="mono">{'    "audio_ms": 1500000'}</text>
-            <text x="560" y="218" class="detail">{t('= 25 min', '= 25 分钟')}</text>
+            <text x="358" y="218" class="mono">{'    "audio_ms": ' + todayAudioMs}</text>
+            <text x="560" y="218" class="detail">{t('= ' + todayAudioMin + ' min', '= ' + todayAudioMin + ' 分钟')}</text>
             <text x="358" y="242" class="mono">{'  }}}'}</text>
             <text x="358" y="280" class="detail">{t('one entry per day on your Mac that has results; no text is stored', '按你 Mac 上的日期，有结果的日子一天一条；不存文字')}</text>
           {/if}
           {#if phase >= 3}
-            <text x="358" y="300" class="detail">{t('activity:days is a key (a named slot) in voxtnew.db, not a file', 'activity:days 是 voxtnew.db 里的一把钥匙（一个命名格子），不是文件')}</text>
+            <text x="358" y="300" class="detail">{t('activity:days is a key (a named slot) in voxtnew.db, not a file', 'activity:days 是 voxtnew.db 里的一个命名格子，不是文件')}</text>
             <text x="358" y="320" class="detail">{t('Clear history leaves it; Erase removes it on success', '清空历史留着它；清除全部内容成功才删')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/activity/activity.go (Key, Day); home_activity_controller.go.', '出处：internal/activity/activity.go（Key、Day）；home_activity_controller.go。')}</text>
@@ -330,8 +332,8 @@
             <text x="28" y="334" class="mono">{'  "2026-12-01": {'}</text>
             <text x="28" y="356" class="mono">{'    count: 4, chars: 3200,'}</text>
             <text x="28" y="378" class="mono">{'    spoken: 3600,'}</text>
-            <text x="28" y="400" class="mono">{'    audio_ms: 1500000'}</text>
-            <text x="190" y="400" class="detail">{t('= 25 min', '= 25 分钟')}</text>
+            <text x="28" y="400" class="mono">{'    audio_ms: ' + todayAudioMs}</text>
+            <text x="190" y="400" class="detail">{t('= ' + todayAudioMin + ' min', '= ' + todayAudioMin + ' 分钟')}</text>
             <text x="28" y="422" class="mono">{'  }}}'}</text>
             <text x="28" y="440" class="detail">{t('per day with results · no text stored', '有结果的日子才一条 · 不存文字')}</text>
           {/if}
