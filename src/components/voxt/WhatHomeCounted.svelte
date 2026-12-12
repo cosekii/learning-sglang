@@ -44,6 +44,8 @@
   // 2026-12-01 is a Tuesday: today sits on row 2 of the last Sunday-based week.
   const today = (VOXT_ACTIVITY_WEEKS - 1) * 7 + 2;
   const todayChars = active.get(today)?.chars ?? 0;
+  const todayCount = active.get(today)?.count ?? 0;
+  const todaySpoken = active.get(today)?.spoken ?? 0;
   const todayAudioMs = active.get(today)?.audioMs ?? 0;
   const todayAudioMin = Math.round(todayAudioMs / 60000);
   // Stats sums the 30 natural days ending today, today included.
@@ -290,7 +292,7 @@
         <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('counts go here, words go to the history', '计数进这里，文字进历史')}</text>
         {#if !phone}
           <rect x="16" y="66" width="300" height="260" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="34" y="90" class="label">{t('HISTORY (WORDS)', '历史（文字）')}</text>
+          <text x="34" y="90" class="label">{t('HISTORY · PAST DICTATIONS', '历史 · 过去的听写')}</text>
           {#each ['09:12 · Send it to Priya.', '09:40 · call Priya', '10:05 · Thursday plan'] as line, i}
             <text x="34" y={122 + i * 26} class="mono">{line}</text>
           {/each}
@@ -303,21 +305,25 @@
             <text x="358" y="90" class="label blue">{t('ACTIVITY:DAYS (NO WORDS)', 'ACTIVITY:DAYS（没有文字）')}</text>
             <text x="358" y="122" class="mono">{'{"days": {'}</text>
             <text x="358" y="146" class="mono">{'  "2026-12-01": {'}</text>
-            <text x="358" y="170" class="mono">{'    "count": 4, "chars": 3200,'}</text>
-            <text x="358" y="194" class="mono">{'    "spoken": 3600,'}</text>
+            <text x="358" y="170" class="mono">{'    "count": ' + todayCount + ', "chars": ' + todayChars + ','}</text>
+            <text x="358" y="194" class="mono">{'    "spoken": ' + todaySpoken + ','}</text>
             <text x="358" y="218" class="mono">{'    "audio_ms": ' + todayAudioMs}</text>
             <text x="560" y="218" class="detail">{t('= ' + todayAudioMin + ' min', '= ' + todayAudioMin + ' 分钟')}</text>
             <text x="358" y="242" class="mono">{'  }}}'}</text>
             <text x="358" y="280" class="detail">{t('one entry per day on your Mac that has results; no text is stored', '按你 Mac 上的日期，有结果的日子一天一条；不存文字')}</text>
           {/if}
           {#if phase >= 3}
-            <text x="358" y="300" class="detail">{t('activity:days is a key (a named slot) in voxtnew.db, not a file', 'activity:days 是 voxtnew.db 里的一个命名格子，不是文件')}</text>
+            <text x="358" y="300" class="detail">{t('activity:days is a slot in the database file voxtnew.db, not a file', 'activity:days 是数据库文件 voxtnew.db 里的一个格子，不是文件')}</text>
             <text x="358" y="320" class="detail">{t('Clear history leaves it; Erase removes it on success', '清空历史留着它；清除全部内容成功才删')}</text>
           {/if}
+          <rect x="40" y="452" width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="58" y="463" class="detail">{t('blue: the counts document', '蓝色：计数文档')}</text>
+          <rect x="300" y="452" width="12" height="12" rx="2" fill="none" stroke="var(--eos)" stroke-width="2" />
+          <text x="318" y="463" class="detail">{t('red outline: current focus', '红框：当前焦点')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/activity/activity.go (Key, Day); home_activity_controller.go.', '出处：internal/activity/activity.go（Key、Day）；home_activity_controller.go。')}</text>
         {:else}
           <rect x="12" y="62" width="276" height="190" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="28" y="86" class="label">{t('HISTORY (WORDS)', '历史（文字）')}</text>
+          <text x="28" y="86" class="label">{t('HISTORY · PAST DICTATIONS', '历史 · 过去的听写')}</text>
           <text x="28" y="116" class="mono">09:12 · Send it to Priya.</text>
           <text x="28" y="140" class="mono">09:40 · call Priya</text>
           {#if phase >= 1}
@@ -330,8 +336,8 @@
             <text x="28" y="286" class="label blue">{t('ACTIVITY:DAYS (NO WORDS)', 'ACTIVITY:DAYS（没有文字）')}</text>
             <text x="28" y="312" class="mono">{'{"days": {'}</text>
             <text x="28" y="334" class="mono">{'  "2026-12-01": {'}</text>
-            <text x="28" y="356" class="mono">{'    count: 4, chars: 3200,'}</text>
-            <text x="28" y="378" class="mono">{'    spoken: 3600,'}</text>
+            <text x="28" y="356" class="mono">{'    count: ' + todayCount + ', chars: ' + todayChars + ','}</text>
+            <text x="28" y="378" class="mono">{'    spoken: ' + todaySpoken + ','}</text>
             <text x="28" y="400" class="mono">{'    audio_ms: ' + todayAudioMs}</text>
             <text x="190" y="400" class="detail">{t('= ' + todayAudioMin + ' min', '= ' + todayAudioMin + ' 分钟')}</text>
             <text x="28" y="422" class="mono">{'  }}}'}</text>
@@ -339,10 +345,16 @@
           {/if}
           {#if phase >= 3}
             <rect x="12" y="460" width="276" height="140" rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="28" y="478" class="detail">{t('activity:days = a slot in voxtnew.db', 'activity:days = voxtnew.db 里的一个格子')}</text>
+            <text x="28" y="478" class="detail">{t('a slot in the database file voxtnew.db', '数据库文件 voxtnew.db 里的一个格子')}</text>
             <text x="28" y="502" class="detail">{t('Clear history keeps it', '清空历史留着它')}</text>
             <text x="28" y="526" class="detail">{t('Erase removes it on success', '清除全部内容成功才删')}</text>
           {/if}
+          <rect x="12" y="610" width="276" height="92" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="24" y="630" class="label">{t('KEY', '图例')}</text>
+          <rect x="24" y="642" width="16" height="16" rx="2" fill="var(--accent)" stroke="var(--accent)" />
+          <text x="46" y="655" class="keytext">{t('blue = the counts document', '蓝色 = 计数文档')}</text>
+          <rect x="24" y="668" width="16" height="16" rx="2" fill="none" stroke="var(--eos)" stroke-width="3" />
+          <text x="46" y="681" class="keytext">{t('red outline = current focus', '红框 = 当前焦点')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: activity.go; home_activity_controller.go.', '出处：activity.go；home_activity_controller.go。')}</text>
         {/if}
       {:else if step === 3}
@@ -574,6 +586,7 @@
   .stat { font-family: var(--mono); font-size: 24px; font-weight: 700; fill: var(--accent); }
   .blue { fill: var(--accent); }
   .footnote { font-size: 10.5px; }
+  .keytext { font-size: 13px; fill: var(--fg); }
   .motion-focus { pointer-events: none; transition: x 240ms, y 240ms, width 240ms, height 240ms; }
   @media (max-width: 600px) {
     .title { font-size: 13px; }

@@ -10,7 +10,7 @@
       "hasMin": false,
       "hasSkip": false,
       "keyRight": null,
-      "sha": "935543e6d597d4f7"
+      "sha": "e6bec96bfe75bc4a"
     },
     "pf": {
       "counter": "03 / 06",
@@ -21,8 +21,8 @@
       "hasActivity": true,
       "hasMin": true,
       "hasSkip": true,
-      "keyRight": 669.2550659179688,
-      "sha": "bf855514503106fe"
+      "keyRight": 681.7247009277344,
+      "sha": "477e2266f85624dc"
     }
   },
   "en1440_prev": {
@@ -36,7 +36,7 @@
       "hasMin": false,
       "hasSkip": false,
       "keyRight": null,
-      "sha": "25e3e18edd5cab05"
+      "sha": "b02d13d2ec0d58bc"
     },
     "pf": {
       "counter": "03 / 06",
@@ -47,8 +47,8 @@
       "hasActivity": true,
       "hasMin": true,
       "hasSkip": true,
-      "keyRight": 669.2550659179688,
-      "sha": "49d31b682796d537"
+      "keyRight": 681.7247009277344,
+      "sha": "321200210d68ef61"
     }
   },
   "zh1440_direct": {
@@ -62,7 +62,7 @@
       "hasMin": false,
       "hasSkip": false,
       "keyRight": null,
-      "sha": "4363fd03ae480b94"
+      "sha": "878d6c42b94d15f6"
     },
     "pf": {
       "counter": "03 / 06",
@@ -73,8 +73,8 @@
       "hasActivity": true,
       "hasMin": true,
       "hasSkip": true,
-      "keyRight": 646.2480163574219,
-      "sha": "a62c2e44161bbf5b"
+      "keyRight": 679.2247619628906,
+      "sha": "d9794ff2f055b127"
     }
   },
   "zh1440_prev": {
@@ -88,7 +88,7 @@
       "hasMin": false,
       "hasSkip": false,
       "keyRight": null,
-      "sha": "d42990b592898fee"
+      "sha": "a27d6bb49001aa9a"
     },
     "pf": {
       "counter": "03 / 06",
@@ -99,8 +99,8 @@
       "hasActivity": true,
       "hasMin": true,
       "hasSkip": true,
-      "keyRight": 646.2480163574219,
-      "sha": "2c32f46611cb8008"
+      "keyRight": 679.2247619628906,
+      "sha": "0c9e0c0161df3c56"
     }
   },
   "zh390_direct": {
@@ -114,7 +114,7 @@
       "hasMin": false,
       "hasSkip": false,
       "keyRight": null,
-      "sha": "2b0f63e46ecf8282"
+      "sha": "f5508ac4b172d20f"
     },
     "pf": {
       "counter": "03 / 06",
@@ -125,8 +125,8 @@
       "hasActivity": true,
       "hasMin": true,
       "hasSkip": true,
-      "keyRight": null,
-      "sha": "04193d7b9275606d"
+      "keyRight": 214.77589416503906,
+      "sha": "bc2c2b68fd3b362a"
     }
   },
   "zh390_prev": {
@@ -140,7 +140,7 @@
       "hasMin": false,
       "hasSkip": false,
       "keyRight": null,
-      "sha": "fa492fbe0ab03a68"
+      "sha": "a0d24d3705791247"
     },
     "pf": {
       "counter": "03 / 06",
@@ -151,8 +151,8 @@
       "hasActivity": true,
       "hasMin": true,
       "hasSkip": true,
-      "keyRight": null,
-      "sha": "dacee5a887143e40"
+      "keyRight": 214.77589416503906,
+      "sha": "3d15b6f3d0d4eea9"
     }
   }
 }

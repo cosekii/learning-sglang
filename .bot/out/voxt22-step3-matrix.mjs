@@ -10,7 +10,7 @@ const state = (page) => page.evaluate(`(() => {
   const fig = document.querySelector('figure.viz');
   const texts = [...document.querySelectorAll('svg text')].map(t => t.textContent).filter(Boolean);
   const c = document.querySelector('.counter');
-  const keyEl = [...document.querySelectorAll('svg text')].find(n => n.textContent.includes('named slot') || n.textContent.includes('命名格子'));
+  const keyEl = [...document.querySelectorAll('svg text')].find(n => n.textContent.includes('database file') || n.textContent.includes('数据库文件'));
   return {
     counter: c ? c.textContent.replace(/\\s+/g, ' ').trim() : null,
     step: fig && fig.getAttribute('data-animation-step'),

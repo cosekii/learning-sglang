@@ -1,0 +1,7 @@
+{
+  "capture": "zh390-tall-2x.png",
+  "viewport": "390x1400 css at 2x (full Step 3 stage visible; the 390x844 first screen puts the key box below the fold)",
+  "model": "qwen2.5vl:7b",
+  "question": "Read the key box at the bottom of the picture. Answer exactly: what does the blue swatch mark, and what does the red outline swatch mark?",
+  "answer": "The blue swatch mark indicates a \"计数文档\" (count document), and the red outline swatch mark indicates the \"当前焦点\" (current focus)."
+}

@@ -1,0 +1,68 @@
+{
+  "en1440-direct": {
+    "qwen2.5vl:7b": {
+      "legend": "The blue swatch marks \"the counts document,\" and the red outline swatch marks \"current focus.\"\n\nNo other color is used for a second meaning in the legend.",
+      "p0->1": "In the second frame, the text \"text always stored\" was added to the \"HISTORY - PAST DICTATIONS\" section, which is clearly visible as a new line of text.",
+      "p1->2": "In the second frame, a new section titled \"ACTIVITY-DAYS (NO WORDS)\" has been added, which contains detailed statistics about daily activity counts, characters, spoken characters, and milliseconds. This change is clearly visible as it introduces new information and a structured format for data presentation.",
+      "p2->3": "In the second frame, the text within the \"ACTIVITY-DAYS (NO WORDS)\" section has been updated to include additional information about the storage and deletion of entries in the database. This change is clearly visible as the text now specifies that \"activity:days is a slot in the database file voxtnew.db, not a file\" and provides details on how to clear or erase the history."
+    },
+    "minicpm-v:latest": {
+      "legend": "The blue swatch marks 'the counts the document counts', and the red outline swatch marks 'the current focus'. No other colour is used for a second meaning.",
+      "p0->1": "A new red box with text \"IT'S OWN DOCUMENT\" appeared in the second frame, which is not present in the first frame, and this change is clearly visible.",
+      "p1->2": "A new section titled \"ACTIVITY:DAY\" appeared in the second frame, which is not present in the first frame, and it is clearly visible as a new addition to the document.",
+      "p2->3": "A red outline box appeared in the second frame, which is not present in the first frame, and it is clearly visible."
+    }
+  },
+  "zh1440-direct": {
+    "qwen2.5vl:7b": {
+      "legend": "The blue swatch marks \"蓝色: 计数文档,\" which translates to \"Blue: Count Document.\"\n\nThe red outline swatch marks \"红框: 当前焦点,\" which translates to \"Red Outline: Current Focus.\"\n\nNo other color is used for a second meaning in the legend.",
+      "p0->1": "In the second frame, the text \"文字一定存\" (Text must be saved) has been added to the red-highlighted box, which is clearly visible as a new element compared to the first frame.",
+      "p1->2": "In the second frame, a new section titled \"ACTIVITY: DAYS (没有文字)\" has appeared, displaying detailed statistics about audio activity, such as the number of counts, characters, spoken words, and audio milliseconds. This change is clearly visible as it is a new addition to the content, distinct from the previous frame which only showed a text box with past audio activities.",
+      "p2->3": "In the second frame, the text within the red box has been updated to include additional information about the `activity:days` structure and its usage. This change is clearly visible as the text content has been expanded to provide more details about the data structure and its purpose."
+    },
+    "minicpm-v:latest": {
+      "legend": "The blue swatch marks \"计数\": 计数就是说，文字进历史。 The red outline swatch marks \"红框\": 红框: 当前焦点. No other colour is used for a second meaning.",
+      "p0->1": "A red box that highlights a specific section of text appeared in the second frame, which is not present in the first frame. This change is clearly visible.",
+      "p1->2": "A blue box with the text \"没有文字\" (which translates to \"no text\") appeared in the second frame, indicating a change from the first frame where this box was not present. This change is clearly visible.",
+      "p2->3": "A blue box highlighting the text \"没有文字\" (which means \"no text\") appeared in the second frame, which is clearly visible."
+    }
+  },
+  "zh390-direct": {
+    "qwen2.5vl:7b": {
+      "legend": "The blue swatch marks \"ACTIVITY: DAYS (没有文字)\" which indicates a section of the document that contains data about activities on a specific day but does not include any text.\n\nThe red outline swatch marks the text \"数据库文件 voxtnew.db 里的一个格子 清空历史留着它 清除全部内容\" which translates to \"A cell in the database file voxtnew.db. Clear the history and keep it. Clear all content.\"\n\nNo other color is used for a second meaning in this image.",
+      "p0->1": "The text \"文字一定存\" (The text must be saved) appeared in the second frame, which is not present in the first frame. This change is clearly visible as it is added to the bottom of the red-highlighted section.",
+      "p1->2": "The second frame shows a JSON-like structure under the heading \"ACTIVITY:DAYS (没有文字)\" which is not present in the first frame. This change is clearly visible as it introduces a new section with detailed data about activities on a specific day.",
+      "p2->3": "The second frame shows an additional explanation below the \"ACTIVITY:DAYS\" section, which clarifies that the data is stored in the \"voxtnew.db\" database file and that the history is kept even when the results are cleared. This change is clearly visible as an additional paragraph at the bottom of the second frame."
+    },
+    "minicpm-v:latest": {
+      "legend": "The blue swatch marks \"activity:days\" and the red outline swatch marks \"activity:days\" (with no text). No other colour is used for a second meaning.",
+      "p0->1": "A red line appeared in the second frame, which is not present in the first frame, and it is clearly visible.",
+      "p1->2": "From the first to the second frame, the text \"ACTIVITY:DAYS\" appears in the second frame, and this change is clearly visible.",
+      "p2->3": "A database file named \"voxnew.db\" appeared in the second frame, which is not present in the first frame, and this change is clearly visible."
+    }
+  },
+  "en1440-prev": {
+    "qwen2.5vl:7b": {
+      "legend": "The blue swatch marks \"the counts document,\" and the red outline swatch marks \"current focus.\"\n\nNo other color is used for a second meaning in the legend."
+    },
+    "minicpm-v:latest": {
+      "legend": "The blue swatch marks 'the counts the document counts', and the red outline swatch marks 'the current focus'. No other colour is used for a second meaning."
+    }
+  },
+  "zh1440-prev": {
+    "qwen2.5vl:7b": {
+      "legend": "The blue swatch marks \"蓝色: 计数文档,\" which translates to \"Blue: Count Document.\"\n\nThe red outline swatch marks \"红框: 当前焦点,\" which translates to \"Red Outline: Current Focus.\"\n\nNo other color is used for a second meaning in the legend."
+    },
+    "minicpm-v:latest": {
+      "legend": "The blue swatch marks \"计数\": 计数就是说，文字进历史。 The red outline swatch marks \"红框\": 红框: 当前焦点. No other colour is used for a second meaning."
+    }
+  },
+  "zh390-prev": {
+    "qwen2.5vl:7b": {
+      "legend": "The blue swatch marks \"ACTIVITY: DAYS\" and the red outline swatch marks \"数据库文件 voxtnew.db 里的一个格子 清空历史留着它\". No other color is used for a second meaning in the legend."
+    },
+    "minicpm-v:latest": {
+      "legend": "The blue swatch marks \"有结果的日子一条，不存文字\" (There is a result, but no text), and the red outline swatch marks \"清空历史记录留着它\" (Clear the history record and keep it). No other color is used for a second meaning."
+    }
+  }
+}

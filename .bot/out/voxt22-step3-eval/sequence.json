@@ -1,0 +1,182 @@
+{
+  "en1440-direct": [
+    {
+      "phase": "0",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": false,
+      "hasLegend": true
+    },
+    {
+      "phase": "1",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": false,
+      "hasLegend": true
+    },
+    {
+      "phase": "2",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": true,
+      "hasLegend": true
+    },
+    {
+      "phase": "3",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": true,
+      "hasLegend": true
+    }
+  ],
+  "en1440-prev": [
+    {
+      "phase": "0",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": false,
+      "hasLegend": true
+    },
+    {
+      "phase": "1",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": false,
+      "hasLegend": true
+    },
+    {
+      "phase": "2",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": true,
+      "hasLegend": true
+    },
+    {
+      "phase": "3",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": true,
+      "hasLegend": true
+    }
+  ],
+  "zh1440-direct": [
+    {
+      "phase": "0",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": false,
+      "hasLegend": true
+    },
+    {
+      "phase": "1",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": false,
+      "hasLegend": true
+    },
+    {
+      "phase": "2",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": true,
+      "hasLegend": true
+    },
+    {
+      "phase": "3",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": true,
+      "hasLegend": true
+    }
+  ],
+  "zh1440-prev": [
+    {
+      "phase": "0",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": false,
+      "hasLegend": true
+    },
+    {
+      "phase": "1",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": false,
+      "hasLegend": true
+    },
+    {
+      "phase": "2",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": true,
+      "hasLegend": true
+    },
+    {
+      "phase": "3",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": true,
+      "hasLegend": true
+    }
+  ],
+  "zh390-direct": [
+    {
+      "phase": "0",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": false,
+      "hasLegend": true
+    },
+    {
+      "phase": "1",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": false,
+      "hasLegend": true
+    },
+    {
+      "phase": "2",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": true,
+      "hasLegend": true
+    },
+    {
+      "phase": "3",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": true,
+      "hasLegend": true
+    }
+  ],
+  "zh390-prev": [
+    {
+      "phase": "0",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": false,
+      "hasLegend": true
+    },
+    {
+      "phase": "1",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": false,
+      "hasLegend": true
+    },
+    {
+      "phase": "2",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": true,
+      "hasLegend": true
+    },
+    {
+      "phase": "3",
+      "counter": "03 / 06",
+      "step": "2",
+      "hasJson": true,
+      "hasLegend": true
+    }
+  ]
+}

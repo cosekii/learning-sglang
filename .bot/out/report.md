@@ -14156,3 +14156,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **硬门（dev 4332，收尾已停）**：`npm run build` **122 页**；`BOOK=voxt ONLY=22 npm run transcript` **6 steps** 无 flag；英中 mobile 三宽与 `STEP=3 LANG=zh` 三宽均 `no layout breaks`；`STEP=3 npm run readability` **0 mechanical**；`deep-check 22` **6 steps ok**；`zh-check` **all clear**；`git diff --check` 通过；第 1 本受保护路径零 diff。
 - **提交**：`[d] Scope Ch.22 Step 3's caption to days with results and record the visual read`，含组件、生成 transcript、visual／matrix 证据与本节；推 `origin/tutorials`。
 - **下一步（本线）**：等主人对着 `http://localhost:4321/learning-sglang/voxt/ch/what-home-counted/?step=3` 看 #5 与 R6 节奏；下一单元取 Ch.23／24／26 或附录的同类缺口。
+
+## lane d · 2026-12-12 04:05 · Ch.22 Step 3 收口二：四字段派生、newcomer 冷读、图例＋六入口与相位序列复审
+
+- **先按指示还原**：`git restore -- .bot/out/voxt22-step3-eval` 还原复审跑表改写的 11 张 PNG 与 `matrix.json`，再重跑本轮证据，不把计时截图差异当独立提交。
+- **③ 四字段全部派生**：组件新增 `todayCount`、`todaySpoken`（`todayChars`／`todayAudioMs` 已有），桌面与手机的 JSON 四个值 `count／chars／spoken／audio_ms` 全部来自 `VOXT_ACTIVITY_DAYS` 的 `today` 记录，不再手写 4／3200／3600；transcript 显示 `count 4 / chars 3200 / spoken 3600 / audio_ms 1500000 / = 25 min`。
+- **① newcomer 冷读（改成 EVAL 允许的 scope）**：`.bot/out/voxt22-step3-coldread.mjs` 现在只喂 **current chapter Steps 1–3**，声明 `newcomer: current chapter Steps 1-3 only`，不再用 Ch.9／Ch.20 消词。为此在**当前 transcript 内**补白话：历史标签改 `HISTORY · PAST DICTATIONS`／「历史 · 过去的听写」，`voxtnew.db` 改成「the database file voxtnew.db／数据库文件 voxtnew.db」，`key` 保留「slot／格子」。结果：`qwen3:4b` 与 `30b` 的 **Q4／Q6 均 NONE**，Q1／Q2／Q3 正确 → **R3=2，洞 0**。Q5 如实记录：4b 把 Step 1 的 144 混进来（应为 4），30b 只给字段含义；不写「都答对数字」。
+- **② 图例与入图复审**：Step 3 桌面加一条 swatch 图例（蓝＝计数文档、红框＝当前焦点），手机加带 `KEY／图例` 标题的框（蓝＝计数文档、红框＝当前焦点），deep 同步。`qwen2.5vl:7b` 在 **English／中文桌面 direct 与 previous 四个入口**都正确读出 blue＝counts document、red outline＝current focus 且无第二重含义；手机在 **390×1400 的 2x 全舞台帧**读出「蓝色＝计数文档、红框＝当前焦点」（`visual-phone-tall.json`）。`minicpm-v` 仍不可靠，只作噪声。
+- **相位序列（900 ms）**：`.bot/out/voxt22-step3-sequence.mjs` 对六入口各采 **phase 0／1／2／3**，`sequence.json` 断言 counter `03 / 06`、`step=2`、JSON 在 p2 出现、图例全程在。`qwen2.5vl:7b` 读 en／zh 桌面与 zh390 的相邻相：p0→1 加 `text always stored`，p1→2 出现 `ACTIVITY:DAYS` JSON，p2→3 加 `database file` 与清除说明——每相一处可见变化，故 **R6=2（代理）**。
+- **评分（本轮）**：R1 **2**／R2 **2**／R3 **2**／R4 **2**／R5 **2**／R6 **2（图像代理）**＝**12/12**；洞 0。十二项 #2／#3／#4／#5／#7–#12＝**2（#4／#5 为图像代理）**，#1／#6 不适用。**边界**：这是 `qwen2.5vl:7b` 代理的判读，不是人眼；手机 390×844 首屏仍把图例放在折叠线下（需滚动），人眼最终验收仍归主人。
+- **硬门（dev 4329，收尾已停）**：`npm run build` **122 页**；`BOOK=voxt ONLY=22 npm run transcript` **6 steps** 无 flag；英中 mobile 三宽与 `STEP=3 LANG=zh` 三宽均 `no layout breaks`；`STEP=3 npm run readability` **0 mechanical**；`deep-check 22` **6 steps ok**；`zh-check` **all clear**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **证据**：`sequence.json`＋`seq-*-p0..p3.png`（24 帧）、`matrix.json`＋12 帧、`visual-sequence.json`、`visual-phone-tall.json`、`coldread.json`、`zh390-tall-2x.png`。
+- **提交**：`[d] Derive all four Ch.22 Step 3 counts and review the legend with a phase sequence`，含组件、双语 deep、生成 transcript、newcomer 冷读、序列／图例证据与本节；推 `origin/tutorials`。
+- **下一步（本线）**：图例在 390×844 首屏仍需滚动，留给主人实看；下一单元取 Ch.23／24／26 或附录的同类缺口。
