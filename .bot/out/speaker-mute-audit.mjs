@@ -268,24 +268,34 @@ try {
   }
 
   // Phone vertical budget: mechanism, caption and controls all in the first 844 px.
-  for (const width of [360, 390, 430]) {
+  // Both languages, both entries (direct URL and previous-step ArrowRight), verified at the final phase.
+  const awaitFinal = async (page, s) => {
+    const t0 = Date.now(); let seen = null;
+    while (Date.now() - t0 < 15000) {
+      seen = await page.evaluate(`(() => { const f = document.querySelector('[data-animation-step]'); return f ? [Number(f.dataset.animationStep), Number(f.dataset.animationPhase), Number(f.dataset.animationFinalPhase)] : null; })()`);
+      if (seen && seen[0] === s - 1 && seen[1] === seen[2]) break;
+      await sleep(100);
+    }
+    return seen;
+  };
+  for (const lang of ['en', 'zh']) for (const width of [360, 390, 430]) {
     const page = await browser.tab({ width, height: 844, mobile: true });
     await page.goto(`${base}/voxt/ch/speaker-mute/?step=1`);
-    await page.evaluate(`localStorage.setItem('lang', 'zh')`);
-    for (let s = 1; s <= STEPS; s++) {
-      await page.goto(`${base}/voxt/ch/speaker-mute/?step=${s}`);
-      const t0 = Date.now(); let seen = null;
-      while (Date.now() - t0 < 15000) {
-        seen = await page.evaluate(`(() => { const f = document.querySelector('[data-animation-step]'); return f ? [Number(f.dataset.animationStep), Number(f.dataset.animationPhase), Number(f.dataset.animationFinalPhase)] : null; })()`);
-        if (seen && seen[0] === s - 1 && seen[1] === seen[2]) break;
-        await sleep(100);
+    await page.evaluate(`localStorage.setItem('lang', '${lang}')`);
+    for (const entry of ['direct', 'prev']) {
+      if (entry === 'direct') await page.goto(`${base}/voxt/ch/speaker-mute/?step=1`);
+      else { await page.goto(`${base}/voxt/ch/speaker-mute/?step=1`); await sleep(600); }
+      for (let s = 1; s <= STEPS; s++) {
+        if (entry === 'direct') await page.goto(`${base}/voxt/ch/speaker-mute/?step=${s}`);
+        else if (s > 1) await page.press('ArrowRight');
+        const seen = await awaitFinal(page, s);
+        if (!seen || seen[0] !== s - 1 || seen[1] !== seen[2]) { failures.push(`${lang}-${width}/${entry} step ${s}: phase never reached final (${JSON.stringify(seen)})`); continue; }
+        const m = await page.evaluate(layout);
+        layouts.push({ lang, width, entry, step: s, phase: seen[1], finalPhase: seen[2], ...m });
+        if (!m.mechanismVisible) failures.push(`${lang}-${width}/${entry} step ${s}: mechanism not on the first screen`);
+        if (m.captionTop >= 844) failures.push(`${lang}-${width}/${entry} step ${s}: caption starts at ${m.captionTop}`);
+        if (m.controlsBottom > 844) failures.push(`${lang}-${width}/${entry} step ${s}: controls end at ${m.controlsBottom}`);
       }
-      if (!seen || seen[0] !== s - 1 || seen[1] !== seen[2]) { failures.push(`zh-${width} step ${s}: phase never reached final (${JSON.stringify(seen)})`); continue; }
-      const m = await page.evaluate(layout);
-      layouts.push({ width, step: s, phase: seen[1], finalPhase: seen[2], ...m });
-      if (!m.mechanismVisible) failures.push(`zh-${width} step ${s}: mechanism not on the first screen`);
-      if (m.captionTop >= 844) failures.push(`zh-${width} step ${s}: caption starts at ${m.captionTop}`);
-      if (m.controlsBottom > 844) failures.push(`zh-${width} step ${s}: controls end at ${m.controlsBottom}`);
     }
     await page.close();
   }

@@ -14560,3 +14560,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **评分与边界**：R1 代理 2（真实儿童 unrun）、R2 2、R3 2、R4 2、R5 2、R6 DOM 2；§2 #10 由 pinned 来源核过，其余非视觉项 2；**R6 视觉与 #4／#5 本环境无图像输入，unrun**，不报整步 12/12。仍在修复 Voxt-108 的舞台释义子项，协调复审前不自行关闭 finding，新增／关闭 **0／0**。
 - **提交**：`[d] Define UID on Voxt's speaker-mute stage`（组件、英中 deep、生成 transcript），随后以单独 `[d]` 记录提交入库；推送 `origin/tutorials`。
 - **下一步（本线）**：不等复审；下一单元取同章下一个开放 P1（Voxt-106／107／109／111）或下一个 ready 章冷读缺口。
+
+## lane d · 2026-12-12 11:22 · Voxt Ch.36 Step 4 英文手机纵向预算与审计扩展（Voxt-108 复审整改）
+
+- **复审指出的问题**：Step 4 终相英文 controls 在 360／390／430 px 为 **847.81／855.33／862.41**，超过 844；中文在预算内。原 `.bot/out/speaker-mute-audit.mjs` 的纵向循环只测中文，所以上一节的「EN mobile pass」没有覆盖这条。
+- **Step 4 改法**：手机 Step 4 的 `H` 由 **296** 降到 **276**，把保留的 `a muted device is never claimed` 脚注从 `H-26` 移到 `H-10`；两条 UID 说明仍在 `y=228/246`，与脚注留 20 单位间距。桌面与所有可见文字、ARIA、双语 deep、transcript 不变。
+- **扩展审计暴露并一并修掉的英文手机预算**：把纵向循环改成 **EN＋ZH × 360／390／430 × direct＋previous，逐步骤等到 `phase === finalPhase` 才量**。英文 caption 更长，其他五步也超预算（steps 2/3/5 430 px 到 **862.41**，step 6 到 **859.84**，step 1 到 **854.56**）。按同一预算收紧手机 `H` 并小幅上移内容：Step 1／2 **290／296→278**；Step 3 **296→278** 且两条说明由 240／264 上移到 226／250；Step 5 **296→278** 且第三张卡由 y214/h52 改为 y208/h48、文字 234／254→228／246；Step 6 **258→240** 且四行由 42 间距/h40 改为 40 间距/h36。桌面一律不动。
+- **实测（审计 72 条 layout，`phase=finalPhase`）**：英文 controls 最大值为 360 **834.75**、390 **836.67**、430 **838.84**（step 6 直开步 430 为 836.28），全部 ≤844，最小余量 **5.16 px**；中文最大 **819.44**。Step 4 英文 three widths 为 **826.30／831.81／836.22**（direct 与 previous 相同）。
+- **章节审计**：`node .bot/out/speaker-mute-audit.mjs http://localhost:4329/learning-sglang` → **layouts 72、failures=[]、failCount 0**，负控仍全 true；结果写回 `.bot/out/speaker-mute-audit/report.json`。
+- **scoped 硬门（dev 4329，收尾已停）**：`npm run build` **124 页**；`BOOK=voxt ONLY=36 npm run transcript` **6 steps** 无 flag；`BOOK=voxt node scripts/deep-check.mjs 36` **6 steps ok**；`BOOK=voxt ONLY=36 node scripts/zh-check.mjs` **all clear**；`BOOK=voxt ONLY=36 STEP=4 npm run readability` **0 mechanical**；EN 整章与 `STEP=4 LANG=zh` 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过；第 1 本受保护路径零 diff。临时 `ready:true` 已恢复，`transcript/README.md` 零 diff；`transcript/voxt/speaker-mute.md` 可见文字未变，本轮不重复提交。
+- **边界**：视觉 R6／#4／#5 与真实儿童 R1 仍 unrun；协调复审前不自行关闭 Voxt-108，新增／关闭 **0／0**。
+- **提交**：`[d] Fit English speaker-mute phones and audit both languages`（组件、审计脚本与 report.json），推送 `origin/tutorials`。
+- **下一步（本线）**：不等复审；下一单元取同章下一个开放 P1（Voxt-106／107／109／111）或下一个 ready 章冷读缺口。
