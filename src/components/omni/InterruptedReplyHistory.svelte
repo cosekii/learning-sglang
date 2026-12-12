@@ -1,0 +1,185 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import {
+    HISTORY_ITEM_ID,
+    HISTORY_REPLY_TURN,
+    HISTORY_INTERRUPT_TEXT,
+    HISTORY_EARLIER_USER_TEXT,
+    HISTORY_NEXT_USER_TEXT,
+    HISTORY_REPLY_FIRST_SENTENCE,
+    HISTORY_REPLY_UNFINISHED_SENTENCE,
+    HISTORY_REPLY_FULL_TEXT,
+    HISTORY_REPLY_CHAR_COUNT,
+    HISTORY_DELIVERED_MS,
+  } from '../../omni/numbers';
+
+  type Scene = 'position' | 'route' | 'cut' | 'recut' | 'prompt';
+  type Step = {
+    scene: Scene;
+    caption: string;
+    captionZh: string;
+    title: string;
+    titleZh: string;
+    phoneTitle: string;
+    phoneTitleZh: string;
+  };
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const steps: Step[] = [{
+    scene: 'position',
+    caption: 'Reply A generated 29 characters. A later answer needs a cut position; D = 2,300 ms supplies one.',
+    captionZh: '回答 A 生成了 29 个字符。以后的回答需要切点，D = 2,300 ms 提供一个。',
+    title: 'A later answer needs an audio cut',
+    titleZh: '以后的回答需要声音切点',
+    phoneTitle: 'A later answer needs a cut',
+    phoneTitleZh: '以后的回答需要切点',
+  }];
+
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  const cur = $derived(steps[step]);
+  let phone = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 900px)');
+    const update = () => (phone = query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  });
+
+  const PHASE_COUNTS = [5];
+  const PHASE_MS = 1400, REST_MS = 2200;
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  $effect(() => {
+    const count = PHASE_COUNTS[step];
+    phase = 0;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
+      timers.push(setTimeout(run, ms));
+      nextLap(ms);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+
+  const finalPhase = $derived(PHASE_COUNTS[step] - 1);
+  const W = $derived(phone ? 300 : 720);
+  const H = $derived(phone ? 430 : 570);
+  const delivered = $derived(phase >= 3 ? HISTORY_DELIVERED_MS : null);
+  const positionReady = $derived(delivered !== null);
+</script>
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 6 : 20} label={t('loops', '循环')} />
+      {#if cur.scene === 'position' && !phone}
+        <text x="30" y="28" class="title">{t(cur.title, cur.titleZh)}</text>
+        <text x="30" y="52" class="small">{t('NEW CONSTRUCTED EXAMPLE · ordinary cascade reply · “stop” interrupts A', '新构造例 · 普通 cascade 回答 ·「停止」打断 A')}</text>
+        <text x="30" y="77" class="small">{t('cut position = an audio time that bounds which old text history keeps', '切点 = 决定旧回答保留到哪里的一段声音时间')}</text>
+        <text x="30" y="98" class="small">{t('D = handed to the connection · H = reported played by the client', 'D = 交给连接的声音 · H = 客户端报告已经播放的声音')}</text>
+
+        <g data-reply-item={HISTORY_ITEM_ID} data-reply-turn={HISTORY_REPLY_TURN}>
+          <rect x="30" y="126" width="330" height="278" rx="11" fill="var(--bg)" stroke={phase === 2 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 2 ? 3 : 1} style="transition:stroke 250ms,stroke-width 250ms" />
+          <text x="48" y="153" class="small strong">REPLY A · {HISTORY_ITEM_ID} · turn={HISTORY_REPLY_TURN}</text>
+          <text x="48" y="184" class="small">user: {HISTORY_EARLIER_USER_TEXT}</text>
+          <text x="48" y="214" class="small">assistant:</text>
+          <text x="48" y="240" class="code">{HISTORY_REPLY_FIRST_SENTENCE}</text>
+          <text x="48" y="263" class="code">{HISTORY_REPLY_UNFINISHED_SENTENCE}</text>
+          <text x="48" y="296" class="result">{HISTORY_REPLY_CHAR_COUNT} {t('characters generated', '个字符已生成')}</text>
+          <text x="48" y="326" class="small">{phase >= 2 ? t('full text + progress saved for repair', '全文和进度已保存，等待修复') : t('reply A is playing', '回答 A 正在播放')}</text>
+          <text data-heard-ms="unknown" x="48" y="354" class="small">H = ? · {t('no client playback report yet', '客户端还未报告播放位置')}</text>
+          <text x="48" y="383" class="small">{t('later user:', '稍后的用户消息：')} {HISTORY_NEXT_USER_TEXT}</text>
+        </g>
+
+        <rect x="390" y="126" width="300" height="278" rx="11" fill="var(--bg)" stroke="var(--line)" />
+        <text x="408" y="153" class="small strong">{t('WHAT CHANGES AFTER “STOP”', '「停止」之后发生什么')}</text>
+        <g opacity={phase >= 1 ? 1 : 0.18} style="transition:opacity 300ms">
+          <rect x="408" y="174" width="264" height="52" rx="8" fill="var(--gen-soft)" stroke={phase === 1 ? 'var(--fg)' : 'var(--gen)'} stroke-width={phase === 1 ? 3 : 1} />
+          <text x="422" y="195" class="small strong">1 · “{HISTORY_INTERRUPT_TEXT}” → INTERRUPT</text>
+          <text x="422" y="216" class="small">{t('the old reply stops', '旧回答停止')}</text>
+        </g>
+        <g data-delivered-ms={delivered ?? 'unknown'} opacity={phase >= 3 ? 1 : 0.18} style="transition:opacity 300ms">
+          <rect x="408" y="240" width="264" height="68" rx="8" fill="var(--accent-soft)" stroke={phase === 3 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 3 ? 3 : 1} />
+          <text x="422" y="262" class="small strong">2 · reply.delivered</text>
+          <text x="422" y="286" class="result">D = {delivered ?? '?'} ms</text>
+        </g>
+        <g data-position-ready={positionReady} opacity={phase >= 4 ? 1 : 0.18} style="transition:opacity 300ms">
+          <rect x="408" y="322" width="264" height="64" rx="8" fill="var(--accent-soft)" stroke={phase === 4 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 4 ? 3 : 1} />
+          <text x="422" y="345" class="small strong">{t('future answer: position ready', '以后的回答：已有切点')}</text>
+          <text x="422" y="369" class="small">{t('no next user is queued yet', '下一次用户消息尚未排队')}</text>
+        </g>
+
+        <g data-final-record={phase >= 4} opacity={phase >= 4 ? 1 : 0} visibility={phase >= 4 ? 'visible' : 'hidden'} style="transition:opacity 300ms">
+          <rect x="30" y="430" width="660" height="94" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="48" y="456" class="small strong">{t('FINAL RECORD', '最终记录')}</text>
+          <text x="48" y="482" class="small">{HISTORY_REPLY_CHAR_COUNT} {t('characters saved', '个字符已保存')} · D = {delivered ?? '?'} ms · H = ?</text>
+          <text x="48" y="507" class="small">{t('A later answer has a position, but no new user has started it.', '以后的回答已有切点，但新用户消息还未启动它。')}</text>
+        </g>
+        <text x="360" y={H - 10} text-anchor="middle" class="footnote">{t('Constructed values · no session or latency measured', '构造数值 · 未运行 session，未测量延迟')}</text>
+      {:else if cur.scene === 'position'}
+        <text x="18" y="20" class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
+        <text x="18" y="42" class="small">{t('NEW EXAMPLE · “stop” interrupts A', '新构造例 ·「停止」打断 A')}</text>
+        <text x="18" y="64" class="small">{t('cut position = audio time for the old-text prefix', '切点 = 选择旧文本前缀的声音时间')}</text>
+        <text x="18" y="85" class="small">D = {t('connection handoff', '交给连接')} · H = {t('client played', '客户端已播')}</text>
+
+        <g data-reply-item={HISTORY_ITEM_ID} data-reply-turn={HISTORY_REPLY_TURN}>
+          <rect x="18" y="105" width="264" height="158" rx="9" fill="var(--bg)" stroke={phase === 2 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 2 ? 3 : 1} />
+          <text x="30" y="126" class="small strong">A · {HISTORY_ITEM_ID} · turn={HISTORY_REPLY_TURN}</text>
+          <text x="30" y="148" class="small">user: {HISTORY_EARLIER_USER_TEXT}</text>
+          <text x="30" y="170" class="code">{HISTORY_REPLY_FIRST_SENTENCE}</text>
+          <text x="30" y="190" class="code">{HISTORY_REPLY_UNFINISHED_SENTENCE}</text>
+          <text x="30" y="214" class="result">{HISTORY_REPLY_CHAR_COUNT} {t('characters generated', '个字符已生成')}</text>
+          <text x="30" y="237" class="small">{phase >= 2 ? t('full text + progress saved', '全文和进度已保存') : t('reply A is playing', '回答 A 正在播放')}</text>
+          <text data-heard-ms="unknown" x="30" y="255" class="small">H = ? · {t('later:', '稍后：')} {HISTORY_NEXT_USER_TEXT}</text>
+        </g>
+
+        <g data-delivered-ms={delivered ?? 'unknown'}>
+          <rect x="18" y="278" width="264" height="58" rx="8" fill="var(--accent-soft)" stroke={phase === 3 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 3 ? 3 : 1} />
+          <text x="30" y="299" class="small strong">“{HISTORY_INTERRUPT_TEXT}” → INTERRUPT · reply.delivered</text>
+          <text x="30" y="323" class="result">D = {delivered ?? '?'} ms</text>
+        </g>
+        <g data-position-ready={positionReady}>
+          <rect x="18" y="349" width="264" height="55" rx="8" fill="var(--accent-soft)" stroke={phase === 4 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 4 ? 3 : 1} />
+          <text x="30" y="371" class="small strong">{positionReady ? t('future answer: position ready', '以后的回答：已有切点') : t('future answer: needs D or H', '以后的回答：需要 D 或 H')}</text>
+          <text x="30" y="392" class="small">{t('no next user queued yet', '下一次用户消息尚未排队')}</text>
+        </g>
+        <text x="150" y={H - 10} text-anchor="middle" class="footnote">{t('Constructed · no session or timing measured', '构造例 · 未运行 session 或计时')}</text>
+      {/if}
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 18px; font-weight: 650; fill: var(--fg); }
+  .small { font-size: 13px; fill: var(--fg); }
+  .result { font-family: var(--mono); font-size: 15px; font-weight: 650; fill: var(--fg); }
+  .code { font-family: var(--mono); font-size: 13px; fill: var(--fg); }
+  .strong { font-weight: 650; }
+  .footnote { font-size: 12px; }
+  @media (max-width: 900px) {
+    .title { font-size: 16px; }
+    .small { font-size: 11px; }
+    .result { font-size: 11px; }
+    .code { font-size: 11px; }
+    .footnote { font-size: 11px; }
+    :global(.controls .buttons .chapter) { max-width: 50%; }
+  }
+</style>

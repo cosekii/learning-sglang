@@ -1,0 +1,37 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: omni
+slug: 17-interrupted-reply-history
+---
+import InterruptedReplyHistory from '../../../components/omni/InterruptedReplyHistory.svelte';
+import { omniNeighbors } from '../../../omni/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('omni-17-interrupted-reply-history');
+
+<InterruptedReplyHistory client:load {...omniNeighbors('17-interrupted-reply-history')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This is a new constructed example with an ordinary, non-tool streaming-cascade reply. The earlier user says “Count for me.” Reply A generates the 29-character text “One two three four. Five six.” The confirmed word “stop” interrupts that reply. The later user message “wait, what?” has not queued yet. These are teaching records, not continuation data from Chapters 12 or 16 and not latency measurements.
+
+Step 1 uses `D = 2,300 ms` for audio handed to the client connection. `DeliveryPacer.sent()` counts that handoff, not acoustic playback (`sglang_omni/pipeline/session_delivery.py:161-177`). The graph snapshots this exact reply's delivered position before purging its remaining output, then emits `reply.delivered` (`sglang_omni/pipeline/session_graph.py:383-392,583-608`). Dialog accepts the report only for the matching turn (`sglang_omni/models/streaming_cascade/dialog.py:561-579,943-969`). A later audio reply needs either this delivered position or a client playback position before it can start (`dialog.py:982-1002`). The delivery update can also produce a delivered-only history cut before any client report. The stage leaves that cut off screen and zooms into the later client-driven cut in Step 3.
+
+The stage covers an ordinary assistant reply. Speech-tool history has a different representation. The legacy speech pipeline's `content_index == 0` rule does not govern this Session-graph cascade route. Forced alignment is optional; other alignment modes and truncation of a normally completed reply stay in source background rather than the main example.
+
+Code references in this chapter pin to `sglang-omni origin/main@0a5603ffffb2dca534ddde0faf3f223319af0c9b`. Examples are constructed from source rules; the chapter does not run a session, an end-to-end interruption test or a benchmark.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+本章另构造一个普通、非 tool 的 streaming-cascade 回答。之前的用户说「Count for me.」，回答 A 生成 29 个字符的「One two three four. Five six.」，确认文字「停止」打断这个回答。稍后的用户消息「wait, what?」还没有排队。这些只是教学记录，不延续第 12 或 16 章的数据，也不是延迟测量。
+
+第 1 步用 `D = 2,300 ms` 表示已经交给 client 连接的声音。`DeliveryPacer.sent()` 统计的是这次交接，不是实际播放（`sglang_omni/pipeline/session_delivery.py:161-177`）。graph 在清除剩余输出前快照这个精确回答的交付位置，再发出 `reply.delivered`（`sglang_omni/pipeline/session_graph.py:383-392,583-608`）。Dialog 只接受匹配 turn 的报告（`sglang_omni/models/streaming_cascade/dialog.py:561-579,943-969`）。之后的语音回答要先知道交付位置或客户端播放位置，才能开始（`dialog.py:982-1002`）。交付更新也能在客户端报告前生成只按交付位置裁切的历史。舞台不画这次裁切，第 3 步再放大之后的客户端裁切。
+
+舞台只讲普通 assistant 回答。speech-tool 历史使用另一种表示。旧 speech pipeline 的 `content_index == 0` 规则不约束这条 Session-graph cascade 路由。forced 对齐是可选项；其他对齐方式和正常完成回答的裁切只放在源码背景里，不进入主例。
+
+本章代码出处固定到 `sglang-omni origin/main@0a5603ffffb2dca534ddde0faf3f223319af0c9b`。示例按源码规则构造，本章没有运行 session、端到端打断测试或 benchmark。
+
+</details>

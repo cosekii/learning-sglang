@@ -1214,3 +1214,57 @@ export const BARGE_IN_MISSED_CHUNK_COUNT = BARGE_IN_REPLY_CHUNK_COUNT - BARGE_IN
 export const BARGE_IN_GROUP_SPEECH_IDS = ['S1', 'S2'] as const;
 // Constructed HTTP error for the ASR-failure path; raise_for_status emits no final.
 export const BARGE_IN_ASR_ERROR_STATUS = 500;
+
+// Chapter 17's new constructed ordinary cascade reply and forced-alignment fixture.
+export const HISTORY_ITEM_ID = 'item_1';
+export const HISTORY_REPLY_TURN = 1;
+export const HISTORY_CONTENT_INDEX = 0;
+export const HISTORY_INTERRUPT_TEXT = 'stop';
+export const HISTORY_EARLIER_USER_TEXT = 'Count for me.';
+export const HISTORY_NEXT_USER_TEXT = 'wait, what?';
+export const HISTORY_SYSTEM_PROMPT = 'You help with counting.';
+export const HISTORY_CUT_REPLY_NOTE = 'A reply of yours that ends with … was cut off when the user interrupted it; answer the latest message in full.';
+export const HISTORY_REPLY_WORDS = ['One', 'two', 'three', 'four.'] as const;
+export const HISTORY_REPLY_FIRST_SENTENCE = HISTORY_REPLY_WORDS.join(' ');
+export const HISTORY_REPLY_UNFINISHED_SENTENCE = 'Five six.';
+export const HISTORY_REPLY_FULL_TEXT = `${HISTORY_REPLY_FIRST_SENTENCE} ${HISTORY_REPLY_UNFINISHED_SENTENCE}`;
+export const HISTORY_REPLY_CHAR_COUNT = HISTORY_REPLY_FULL_TEXT.length;
+export const HISTORY_FIRST_SENTENCE_CHAR_COUNT = HISTORY_REPLY_FIRST_SENTENCE.length;
+export const HISTORY_UNFINISHED_SUFFIX_CHAR_COUNT = HISTORY_REPLY_CHAR_COUNT - HISTORY_FIRST_SENTENCE_CHAR_COUNT;
+export const HISTORY_FIRST_SENTENCE_AUDIO_MS = 2000;
+export const HISTORY_WORD_ENDS = HISTORY_REPLY_WORDS.map((_, index) => ({
+  textEnd: HISTORY_REPLY_WORDS.slice(0, index + 1).join(' ').length,
+  audioMs: (HISTORY_FIRST_SENTENCE_AUDIO_MS / HISTORY_REPLY_WORDS.length) * (index + 1),
+}));
+export const HISTORY_DELIVERED_MS = 2300;
+export const HISTORY_INITIAL_HEARD_MS = 1600;
+export const HISTORY_LATE_HEARD_MS = 2100;
+
+export type HistoryCut = {
+  cMs: number;
+  boundaryMs: number;
+  textEnd: number;
+  keptText: string;
+  uncertain: boolean;
+};
+
+// Matches Dialog's min-known position and last-progress-prefix rules.
+export function historyCut(heardMs: number | null, deliveredMs: number | null = HISTORY_DELIVERED_MS): HistoryCut {
+  const known = [heardMs, deliveredMs].filter((value): value is number => value !== null);
+  const cMs = known.length > 0 ? Math.min(...known) : 0;
+  const boundary = HISTORY_WORD_ENDS.filter((point) => point.audioMs <= cMs).at(-1) ?? { textEnd: 0, audioMs: 0 };
+  return {
+    cMs,
+    boundaryMs: boundary.audioMs,
+    textEnd: boundary.textEnd,
+    keptText: HISTORY_REPLY_FULL_TEXT.slice(0, boundary.textEnd).trimEnd(),
+    uncertain: cMs > boundary.audioMs && HISTORY_REPLY_FULL_TEXT.slice(boundary.textEnd).trim().length > 0,
+  };
+}
+
+export const HISTORY_DELIVERED_ONLY_CUT = historyCut(null);
+export const HISTORY_INITIAL_CUT = historyCut(HISTORY_INITIAL_HEARD_MS);
+export const HISTORY_LATE_CUT = historyCut(HISTORY_LATE_HEARD_MS);
+export const HISTORY_INITIAL_UNCERTAIN_MS = HISTORY_INITIAL_CUT.cMs - HISTORY_INITIAL_CUT.boundaryMs;
+export const HISTORY_LATE_UNCERTAIN_MS = HISTORY_LATE_CUT.cMs - HISTORY_LATE_CUT.boundaryMs;
+export const HISTORY_LATE_ADDED_CHAR_COUNT = HISTORY_LATE_CUT.textEnd - HISTORY_INITIAL_CUT.textEnd;
