@@ -1,3 +1,20 @@
+## 2026-12-11 19:52 PST · lane k1 · Omni-121：Ch.10 Step 7 分开执行状态与 Fish 保留输入
+
+- **范围与选单**：开始 HEAD＝`51ab2eee`，工作树干净。Omni 没有开放 P0；Omni-114～120 已推，保持原样。本轮只修 **Omni-121** 的 Chapter 10 Step 7、双语 deep／MDX、生成 transcript 和本报告，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-121 修复材料**，新增／关闭 finding **0／0**，Omni-121 不自行关闭。
+- **执行状态与保留输入**：Qwen 和 MiniCPM-o 标为 `EXECUTION STATE`，用途是 `skips recomputation`。Fish 标为 `RETAINED INPUTS`，decoder 重算旧 codes；`crossfade` 在台上解释为旧声音尾巴淡出、新声音淡入，用来平滑接缝，不能省去 decoder 工作。固定源码 `sglang_omni/scheduling/audio_stream.py:187-239,242-333` 证明 retained overlap codes 会再次进入 decoder，`pending_tail` 与刷新后的 overlap 声音混合。
+- **两条 Fish 路径不混成一条时间线**：batch 从第 0 相起标 `offline`，保留输入从第 3 相起标 `stream`，直到末相。caption 和双语 deep 首句明确写 Fish streaming；deep 的 $V_m$ 改成一个模型各指定路径的对照，不再表示一条路径的三个连续状态。手机两条脚注分别保留 MiniCPM-o full duplex 与离线、Fish streaming 与离线的区别。
+- **手机与 drawer**：手机改为三张紧凑卡，每张保留 batch、保留内容及用途、graph；viewBox 高从 730 降为 340，未删除机制。中文 390 px direct／previous 全七相零出界、零重叠，controls 底边最大 **836.734375 px**，低于 844 px。双语 deep 的 Qwen／MiniCPM 公式折行后，英中 1440／360／390／430 px drawer 的 body、document、KaTeX／表格横溢均为 0，焦点进入并在 Escape 后返回。
+- **独立复审与整改**：`pstack-reviewer` 因配置模型不存在未运行。模拟儿童冷读先指出 re-read、crossfade 和 Fish 路径不清，已补重算、淡出淡入与 offline／streaming。general fallback 首轮 **NO-GO**，指出 Fish 离线到流式的相位缺路径标、手机脚注丢 full-duplex／offline 对照，以及 deep 元组误读为单一路径；逐项补齐并加逐相断言后，同一 reviewer 终审 **GO：易读 12/12，原项无剩余 scoped 扣分**。R1：「Qwen 和 MiniCPM-o 留下旧工作，不用再算；Fish 流式重算旧 codes，再把旧声音尾巴和新声音混合。」以上是作者侧材料，不是协调 verdict 或真实儿童冷读。scoped M/S/F/X＝**1/0/0/0**。
+- **最终硬门**：`npm run build` **122 页**通过。Chapter 10 transcript 连续两次 SHA-256 均为 `18b5601003ba8165c48f9e15edebbc0238785998ace6e434490f60df73cbf7aa`，**8 步、0 flags**；Step 7 readability **0 机械问题**；deep-check **ok（8 steps）**；zh-check **all clear**；英文整章及中文 Step 7 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。`transcript/README.md` 的生成器无关 churn 已还原，最终零 diff。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/omni121-audit/report.json` 记录 **6 stage entries／42 ordinary states＋2 reduced states＋8 deep entries，`failures=[]`**。覆盖英中桌面、中文 390 px、direct／previous 的全部七相、英文桌面和中文 390 px reduced-motion，以及英中四宽 drawer。探针逐相核对 offline／stream、执行状态、保留输入、crossfade 定义、caption／ARIA、文字出界与重叠、颜色变量、手机纵向预算和 drawer 焦点；三个负控分别拒斥 Fish 被写成执行状态、Fish 被写成状态复用、删除总结。最低可见 SVG **10.999990625 CSS px**。复跑：`BASE=http://localhost:4961/learning-sglang node .bot/out/omni121-audit.mjs`。
+- **图像与环境边界**：代表图 `.bot/out/omni121-final/s7-en.png`、`.bot/out/omni121-mid/s7-en.png` 和 `.bot/out/omni121-phone/s7-zh.png` 已生成；当前模型和 fallback reviewer 均不能读取 PNG，未目检，视觉 #4／#5 和真实儿童冷读继续 **unrun**，不写视觉 GO。未运行真实 SGLang-Omni、公开 Python 测试、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4961** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4961`，打开 `http://localhost:4961/learning-sglang/omni/ch/10-vocoder-optimization/?step=7`。下一单元先重读 direction，自然候选 **Omni-122**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni Chapter 10 Step 7 的 Omni-121：执行状态省去重算；Fish 流式重算旧 codes，旧声音尾巴淡出、新声音淡入，offline 与 streaming 从各相分开。
+general fallback 修后 GO：12/12、原项无剩余 scoped 扣分；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 42 ordinary＋2 reduced states＋8 drawer states 零失败，手机 controls 最大 836.734 px。代表图未目检；Omni-121 不自行关闭。
+
+---
+
 ## 2026-12-11 18:34 PST · lane k2 · ML-138：Ch.24 Step 6 分清两类 tokenization mismatch
 
 - **范围与选单**：开始 HEAD＝`acdaa3de`，工作树干净。开放 P0 ML-115／116 已有已推修复，ML-147～156 也均已有已推材料；本轮只修最老尚无已推修复的 **ML-138**，即 Ch.24 Step 6 与 Step 2／7 的接缝，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 ML-138 修复材料**，finding 新增／关闭 **0／0**，ML-138 保持开放，不自行关闭。

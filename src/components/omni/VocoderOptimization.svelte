@@ -63,8 +63,8 @@
     caption: 'Graph replay raises c16 mean QPS by 10.4%. Chunk stalls are not reported.',
     captionZh: 'c16 平均 QPS 提升 10.4%。首音随配置而异，chunk 停顿未报告。',
   }, {
-    caption: 'The three mechanisms do different jobs. Each model implements them at different boundaries.',
-    captionZh: '三种机制分工不同。每个模型的实现边界不同。',
+    caption: 'Execution state skips recomputation; Fish streaming re-decodes old codes and crossfades the sound tail.',
+    captionZh: '执行状态省去重算；Fish 流式重算旧 codes，并 crossfade 声音尾巴。',
   }, {
     caption: 'Chunk stalls are not reported. Which loops choose Fish’s ten entries?',
     captionZh: '来源未报告 chunk 停顿。哪些循环选出 Fish 的十个条目？',
@@ -107,16 +107,16 @@
   });
   const fmt = (value: number) => value.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [305, viewportWidth >= 430 ? 310 : 320, 1460, 310, 320, 310, 730, 310][step] : [570, 630, 640, 570, 640, 650, 560, 600][step]);
+  const H = $derived(phone ? [305, viewportWidth >= 430 ? 310 : 320, 1460, 310, 320, 310, 340, 310][step] : [570, 630, 640, 570, 640, 650, 560, 600][step]);
   const roadmap = $derived([
     { title: 'ready windows', body: 'decode them together', titleZh: '准备好的窗口', bodyZh: '放在一起解码' },
     { title: 'earlier decoder work', body: 'keep it for next time', titleZh: '之前算过的内容', bodyZh: '留给下个窗口' },
     { title: 'recorded kernels', body: 'replay the same shape', titleZh: '录下的 kernels', bodyZh: '重放相同形状' },
   ]);
   const modelRows = $derived([
-    { name: 'Qwen3-Omni', batch: 'ready windows', kept: 'codec-state slots', graph: 'exact Code2Wav shapes', batchZh: '准备好的窗口', keptZh: 'codec-state slots', graphZh: '精确 Code2Wav 形状' },
-    { name: 'MiniCPM-o · full duplex', batch: 'next chunk per session', kept: 'saved decoder work', graph: 'one chunk-making loop', batchZh: '每个 session 的下个 chunk', keptZh: '已存的解码工作', graphZh: '一个生成 chunk 的循环' },
-    { name: 'Fish S2 Pro', batch: 'completed requests only', kept: 'codes + sound tail', graph: 'not connected here', batchZh: '只 batch 已完成请求', keptZh: 'codes + 声音尾巴', graphZh: '这里没有接入' },
+    { name: 'Qwen3-Omni', batch: 'ready windows', keptType: 'EXECUTION STATE', kept: 'codec-state slots', keptPurpose: 'skips recomputation', keptPurposeDetail: '', graph: 'exact Code2Wav shapes', batchZh: '准备好的窗口', keptTypeZh: '执行状态', keptZh: 'codec-state slots', keptPurposeZh: '省去重算', keptPurposeDetailZh: '', graphZh: '精确 Code2Wav 形状' },
+    { name: 'MiniCPM-o · full duplex', batch: 'next chunk per session', keptType: 'EXECUTION STATE', kept: 'saved decoder work', keptPurpose: 'skips recomputation', keptPurposeDetail: '', graph: 'one chunk-making loop', batchZh: '每个 session 的下个 chunk', keptTypeZh: '执行状态', keptZh: '已存的解码工作', keptPurposeZh: '省去重算', keptPurposeDetailZh: '', graphZh: '一个生成 chunk 的循环' },
+    { name: 'Fish S2 Pro', batch: 'offline: completed requests', keptType: 'RETAINED INPUTS', kept: 'codes + sound tail', keptPurpose: 're-decode + crossfade', keptPurposeDetail: 'crossfade: tail out, new sound in', graph: 'not connected here', batchZh: '离线：已完成的请求', keptTypeZh: '保留的输入', keptZh: 'codes + 声音尾巴', keptPurposeZh: '重算 + crossfade', keptPurposeDetailZh: 'crossfade：旧尾巴淡出，新声音淡入', graphZh: '这里没有接入' },
   ]);
   const PLAYBACK_CHUNK = 3;
   const firstOldFrame = PLAYBACK_CHUNK * VOC_NEW_FRAMES - VOC_LEFT_CONTEXT_FRAMES + 1;
@@ -700,42 +700,55 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Historical c16 result, not a current-source or universal speedup.', '历史 c16 结果，不是当前源码实测或通用加速比。')}</text>
         {/if}
       {:else if step === 6}
-        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Different vocoder paths' : 'Same goals, different implementations', phone ? '不同 vocoder 路径' : '目标相近，实现不同')}</text>
-        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'The Qwen steps do not describe every vocoder' : 'The Qwen examples do not describe every model’s vocoder path', phone ? 'Qwen 步骤不适用于所有 vocoder' : 'Qwen 示例并不描述每个模型的 vocoder 路径')}</text>
-        <text x={phone ? 18 : 30} y="79" class="label">{t('blue = execution · orange = retained work', '蓝 = 执行 · 橙 = 保留的工作')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 24 : 30} class="title">{t(phone ? 'Different vocoder paths' : 'Same goals, different implementations', phone ? '不同 vocoder 路径' : '目标相近，实现不同')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 44 : 55} class="label">{t(phone ? 'The Qwen steps do not describe every vocoder' : 'The Qwen examples do not describe every model’s vocoder path', phone ? 'Qwen 步骤不适用于所有 vocoder' : 'Qwen 示例并不描述每个模型的 vocoder 路径')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 60 : 79} class="label">{t(phone ? 'STATE=decoder work · INPUTS=old codes+tail' : 'blue = execution · orange = saved work or inputs', phone ? 'STATE=解码工作 · INPUTS=旧 codes+尾巴' : '蓝 = 执行 · 橙 = 已存工作或输入')}</text>
         {#each modelRows as model, i}
           {@const x = phone ? 18 : 30 + i * 225}
-          {@const y = phone ? 102 + i * 158 : 102}
+          {@const y = phone ? 68 + i * 60 : 102}
           {@const pw = phone ? 264 : 210}
-          {@const batchValue = phase === 0 ? 'B=0 · waiting' : phase === 1 ? '2 joined · B=2' : phase < 6 ? '1 call · 2 outputs' : t(model.batch, model.batchZh)}
-          {@const keptValue = phase < 3 ? 'empty' : phase === 3 ? 'write → saved' : phase < 6 ? 'read → next' : t(model.kept, model.keptZh)}
+          {@const batchValue = phase === 0 ? (i === 2 ? t('offline · B=0 · waiting', '离线 · B=0 · 等待') : 'B=0 · waiting') : phase === 1 ? (i === 2 ? t('offline · 2 joined · B=2', '离线 · 2 个加入 · B=2') : '2 joined · B=2') : phase < 6 ? (i === 2 ? t('offline · 1 call · 2 outputs', '离线 · 1 次调用 · 2 份输出') : '1 call · 2 outputs') : t(model.batch, model.batchZh)}
+          {@const keptValue = phase < 3 ? 'empty' : phase === 3 ? (i < 2 ? 'write → saved' : t('stream: codes + tail kept', '流式：codes + 尾巴已保留')) : phase < 6 ? (i < 2 ? 'read → next' : t('stream: re-decode + crossfade', '流式：重算 + crossfade')) : i === 2 ? t('stream: codes + sound tail', '流式：codes + 声音尾巴') : t(model.kept, model.keptZh)}
+          {@const keptPurposeValue = phase < 3 ? '' : phase === 3 ? t('for the next window', '留给下个窗口') : t(model.keptPurpose, model.keptPurposeZh)}
+          {@const keptPurposeDetailValue = phase < 4 ? '' : t(model.keptPurposeDetail, model.keptPurposeDetailZh)}
+          {@const phoneKeptValue = phase < 3 ? `${i < 2 ? 'STATE' : 'INPUTS'} · empty` : phase === 3 ? (i < 2 ? `STATE · ${t('write → saved', '写入 → 已存')}` : t('INPUTS · stream: codes + tail kept', 'INPUTS · 流式：codes + 尾巴已保留')) : phase < 6 ? (i < 2 ? t('STATE · read → skip recompute', 'STATE · 读取 → 省重算') : t('INPUTS · stream: re-decode + crossfade', 'INPUTS · 流式：重算 + crossfade')) : i === 0 ? t('STATE · codec slots → skip recompute', 'STATE · codec slots → 省重算') : i === 1 ? t('STATE · decoder work → skip recompute', 'STATE · 解码工作 → 省重算') : t('INPUTS · stream: re-decode + crossfade', 'INPUTS · 流式：重算 + crossfade')}
           {@const graphValue = phase < 5 ? 'WAIT' : phase === 5 ? (i < 2 ? 'REPLAY' : 'EAGER') : t(model.graph, model.graphZh)}
-          <g>
-            <rect x={x} y={y} width={pw} height={phone ? 140 : 230} rx="11" fill="var(--bg)" stroke="var(--line)" />
-            <text x={x + 15} y={y + 29} class="small strong">{model.name}</text>
-            <rect x={x + 15} y={y + (phone ? 43 : 80)} width={phase >= 1 ? 24 : 0} height="14" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <rect x={x + 15} y={y + (phone ? 72 : 144)} width="16" height="14" rx="3" fill={phase >= 3 ? 'var(--gen-soft)' : 'white'} stroke={phase >= 3 ? 'var(--gen)' : 'var(--faint)'} />
-            <line x1={x + 33} y1={y + (phone ? 79 : 151)} x2={x + (phase >= 4 ? 42 : 33)} y2={y + (phone ? 79 : 151)} stroke="var(--gen)" stroke-width="2" />
-            <rect x={x + 15} y={y + (phone ? 101 : 205)} width={phase >= 5 ? 24 : 0} height="14" rx="3" fill={phase >= 5 && i < 2 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 5 && i < 2 ? 'var(--accent)' : 'var(--faint)'} />
+          <g data-model-row={model.name}>
+            <rect x={x} y={y} width={pw} height={phone ? 58 : 252} rx="11" fill="var(--bg)" stroke="var(--line)" />
+            <text x={x + (phone ? 10 : 15)} y={y + (phone ? 12 : 29)} class="small strong">{model.name}</text>
+            {#if !phone}
+              <rect x={x + 15} y={y + 80} width={phase >= 1 ? 24 : 0} height="14" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <rect x={x + 15} y={y + 144} width="16" height="14" rx="3" fill={phase >= 3 ? 'var(--gen-soft)' : 'white'} stroke={phase >= 3 ? 'var(--gen)' : 'var(--faint)'} />
+              <line x1={x + 33} y1={y + 151} x2={x + (phase >= 4 ? 42 : 33)} y2={y + 151} stroke="var(--gen)" stroke-width="2" />
+              <rect x={x + 15} y={y + 223} width={phase >= 5 ? 24 : 0} height="14" rx="3" fill={phase >= 5 && i < 2 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 5 && i < 2 ? 'var(--accent)' : 'var(--faint)'} />
+            {/if}
             {#if !phone}
               <text x={x + 15} y={y + 68} class="small strong">BATCH</text>
-              <text x={x + 48} y={y + 94} class="small">{batchValue}</text>
-              <text x={x + 15} y={y + 132} class="small strong">{t('KEEP BETWEEN WINDOWS', '窗口之间保留')}</text>
-              <text x={x + 48} y={y + 158} class="small">{keptValue}</text>
-              <text x={x + 15} y={y + 194} class="small strong">GRAPH</text>
-              <text x={x + 48} y={y + 218} class="small">{graphValue}</text>
+              <text data-batch-value={batchValue} x={x + 48} y={y + 94} class="small">{batchValue}</text>
+              <text data-kept-type={model.keptType} x={x + 15} y={y + 132} class="small strong">{t(model.keptType, model.keptTypeZh)}</text>
+              <text data-kept-value={keptValue} x={x + 48} y={y + 158} class="small">{keptValue}</text>
+              <text data-kept-purpose={keptPurposeValue} x={x + 15} y={y + 176} class="small">{keptPurposeValue}</text>
+              <text data-kept-purpose-detail={keptPurposeDetailValue} x={x + 15} y={y + 192} class="small">{keptPurposeDetailValue}</text>
+              <text x={x + 15} y={y + 212} class="small strong">GRAPH</text>
+              <text x={x + 48} y={y + 236} class="small">{graphValue}</text>
             {:else}
-              <text x={x + 48} y={y + 57} class="small">BATCH · {batchValue}</text>
-              <text x={x + 48} y={y + 86} class="small">KEEP · {keptValue}</text>
-              <text x={x + 48} y={y + 115} class="small">GRAPH · {graphValue}</text>
+              <text data-batch-value={batchValue} x={x + 10} y={y + 26} class="small">BATCH · {batchValue}</text>
+              <text data-kept-type={model.keptType} data-kept-value={phoneKeptValue} data-kept-purpose={keptPurposeValue} x={x + 10} y={y + 40} class="small">{phoneKeptValue}</text>
+              <text x={x + 10} y={y + 54} class="small">GRAPH · {graphValue}</text>
             {/if}
           </g>
         {/each}
         <g opacity={show(6)} style="transition: opacity 300ms">
-          <text x={W / 2} y={phone ? 594 : 380} text-anchor="middle" class="small strong">{t(phone ? 'Batch shares · state keeps · graph replays' : 'Batch shares work. Retained state avoids repeats. Graphs replay launches.', phone ? 'batch 共享 · state 保留 · graph 重放' : 'batch 共享工作。保留状态避免重复。graph 重放 launches。')}</text>
-          <text x={W / 2} y={phone ? 628 : 416} text-anchor="middle" class="small">{t(phone ? 'Fish streams decode one request at a time' : 'Fish streaming windows still decode one request at a time.', phone ? 'Fish 流式窗口仍逐请求解码' : 'Fish 流式窗口仍逐请求解码。')}</text>
+          <text x={W / 2} y={phone ? 264 : 380} text-anchor="middle" class="small strong">{t(phone ? 'state skips recompute · inputs smooth joins' : 'Execution state skips recomputation; retained inputs smooth window joins.', phone ? '状态省重算 · 输入平滑接缝' : '执行状态省去重算；保留的输入用来平滑窗口接缝。')}</text>
+          <text x={W / 2} y={phone ? 282 : 416} text-anchor="middle" class="small">{t(phone ? 'crossfade = old tail out, new sound in' : 'Graphs replay launches; Fish streaming still decodes one request at a time.', phone ? 'crossfade = 旧尾巴淡出，新声音淡入' : 'graph 重放 launches；Fish 流式窗口仍逐请求解码。')}</text>
+          {#if phone}<text x={W / 2} y="296" text-anchor="middle" class="small">{t('streaming 1 at a time · offline batch completed', '流式一次一个 · 离线 batch 已完成请求')}</text>{/if}
         </g>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'MiniCPM-o native · Fish streaming path shown here' : 'MiniCPM-o’s full-duplex path and Fish S2 Pro’s streaming scheduler are distinct from their offline paths.', phone ? 'MiniCPM-o native · 此处是 Fish 流式路径' : 'MiniCPM-o 全双工和 Fish S2 Pro 流式调度器都有别于各自的离线路径。')}</text>
+        {#if phone}
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('MiniCPM-o full duplex ≠ its offline path', 'MiniCPM-o 全双工 ≠ 其离线路径')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Fish streaming ≠ its offline path', 'Fish 流式 ≠ 其离线路径')}</text>
+        {:else}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('MiniCPM-o’s full-duplex path and Fish S2 Pro’s streaming scheduler are distinct from their offline paths.', 'MiniCPM-o 全双工和 Fish S2 Pro 流式调度器都有别于各自的离线路径。')}</text>
+        {/if}
       {:else if step === 7}
         <text x={phone ? 18 : 30} y={phone ? 26 : 30} class="title">{t(phone ? 'Ten entries / frame' : 'One Fish audio frame needs ten codebook entries', phone ? '一个音频帧需要十个条目' : '一个 Fish 音频帧需要十个 codebook 条目')}</text>
         <text x={phone ? 18 : 30} y={phone ? 48 : 55} class="label">{t(phone ? 'codebook = sound-choice table' : 'codebook = a table of sound-building choices', phone ? 'codebook = 声音选项表' : 'codebook = 构造声音的选项表')}</text>

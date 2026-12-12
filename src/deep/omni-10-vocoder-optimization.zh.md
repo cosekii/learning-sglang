@@ -247,42 +247,46 @@ Qwen 示例已经覆盖三种机制。下一步对照 MiniCPM-o 和 Fish S2 Pro�
 
 ## 第 7 步 · 对照模型路径
 
-**一句话。** Qwen3-Omni、MiniCPM-o 全双工和 Fish S2 Pro 有相近的优化目标，但在不同边界实现这些机制。
+**一句话。** Qwen3-Omni 和 MiniCPM-o 保留执行状态来省去重算，Fish S2 Pro 的流式路径重算旧 codes，并 crossfade 保留的声音尾巴。
 
 ### 图上是什么
 
-- 三张卡都从 `B=0`、空 KEEP slot 和 `WAIT` 开始。两个合格工作项随后加入各自的 batch，变成 `2 joined · B=2`。下一相让同一行变成 `1 call · 2 outputs`。它们分别是两个 Qwen 就绪窗口、两个 MiniCPM-o session chunk 和两个已完成的 Fish 请求。
-- 每个 KEEP slot 再从 `empty` 变成 `write → saved` 和 `read → next`。Qwen 和 MiniCPM-o 保留解码工作。Fish 保留旧 code frames 和一小段声音尾巴；它们是输入，不是等价的执行状态。
-- 每个 GRAPH 字段都从 `WAIT` 开始。Qwen 的精确 Code2Wav 形状和 MiniCPM-o 已接入的 chunk 循环变成 `REPLAY`。Fish 变成 `EAGER`，因为生产 factory 没有接入测试里的 vocoder graph。最后一行单独说明 Fish 流式窗口仍逐请求解码。
-- 蓝框执行调用或 graph，橙框保存保留的工作。最后一相把动画状态替换为下面三项实现元组。
+- 三张卡都从 `B=0`、空保留字段和 `WAIT` 开始。两个合格工作项随后加入各自的 batch，变成 `2 joined · B=2`。下一相让同一行变成 `1 call · 2 outputs`。它们分别是两个 Qwen 就绪窗口、两个 MiniCPM-o session chunk 和两个已完成的 Fish 请求。Fish 从第 0 相起把 batch 标为 `offline`，从第 3 相起把保留输入标为 `stream`，所以这张卡对照两条路径，不是让同一请求先后走过两条路径。
+- Qwen 和 MiniCPM-o 把保留字段标为 `EXECUTION STATE`（执行状态）。它从 `empty` 变成 `write → saved` 和 `read → next`，用途是 `skips recomputation`（省去重算）。Fish 改标 `RETAINED INPUTS`（保留的输入）：decoder 重算旧 code frames，`crossfade` 让旧声音尾巴淡出、新声音淡入。这些保留的输入平滑接缝，但不能省去这部分解码工作。手机把两个标签缩写为 `STATE` 和 `INPUTS`，每条紧凑记录仍保留同样的 batch、保留内容、用途和 graph 记录。
+- 每个 GRAPH 字段都从 `WAIT` 开始。Qwen 的精确 Code2Wav 形状和 MiniCPM-o 已接入的 chunk 循环变成 `REPLAY`。Fish 变成 `EAGER`，因为生产 factory 没有接入测试里的 vocoder graph。Fish 的 `离线：已完成的请求` batch 属于非流式路径；末相总结单独说明流式一次解码一个请求。
+- 蓝框执行调用或 graph，橙框保存留给下个窗口的内容。最后一相把动画状态替换为下面三项实现元组，并分开两种用途：执行状态省去重算，保留的输入平滑窗口接缝。
 
 ### 公式与符号
 
-$$V_m=(b_m,s_m,g_m)$$
+$$V_m=(b_m,k_m,g_m)$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $m$ | 模型和调度器路径 | 三张卡片 |
-| $b_m$ | 能进入一个 batch 的工作 | 各路径调度器 |
-| $s_m$ | 窗口之间保留的状态 | 各路径 runtime |
+| $m$ | 被对照的模型 | 三张卡片 |
+| $b_m$ | 指定路径上能进入一个 batch 的工作 | 各路径调度器 |
+| $k_m$ | 指定路径留给下个窗口的内容及用途 | 各路径 runtime |
 | $g_m$ | 生产路径接入的 graph 边界 | 各路径 factory 和 runner |
-| $V_m$ | 一条路径的三项实现选择 | 从卡片读取 |
+| $V_m$ | 一个模型各指定路径上的 batch、保留内容和 graph 选择 | 从卡片读取 |
 
 ### 代入图上的数
 
 本步不新增 benchmark 耗时。三张卡片给出这些元组：
 
-$$V_{\mathrm{Qwen}}=(\text{就绪窗口},\text{codec slots},\text{精确 Code2Wav 形状})$$
+$$\begin{aligned}V_{\mathrm{Qwen}}=(&\text{就绪窗口},\\&\text{codec slots},\\&\text{精确 Code2Wav 形状})\end{aligned}$$
 
-$$V_{\mathrm{MiniCPM}}=(\text{session chunks},\text{已存工作},\text{chunk 循环})$$
+$$\begin{aligned}V_{\mathrm{MiniCPM}}=(&\text{session chunks},\\&\text{已存工作},\\&\text{chunk 循环})\end{aligned}$$
 
-$$\begin{aligned}V_{\mathrm{Fish}}=(&\text{只含已完成请求},\\&\text{旧 code frames + 声音尾巴},\\&\text{未接入 graph})\end{aligned}$$
+$$\begin{aligned}V_{\mathrm{Fish}}=(&\text{离线已完成请求},\\&\text{旧 code frames + 声音尾巴},\\&\text{未接入 graph})\end{aligned}$$
+
+Fish 元组对照的是两条分开的路径：batch 分量属于离线、非流式请求，保留输入分量属于流式路径，不是一条请求时间线。
+
+对 Qwen 和 MiniCPM-o，$k_m$ 是执行状态，消费者用它省去重算。对 Fish 流式路径，$k_m$ 是保留的输入：decoder 重算旧 code frames，`crossfade` 让旧声音尾巴淡出、新声音淡入。这些输入平滑接缝，不能省去 decoder 的工作。
 
 ### 本次深入讲解不展开
 
 Fish 非流式路径把较短 rows 补到最长 codes 长度，再分别裁切输出。默认最多收集 8 个请求，等待 2 ms。这些默认值不适用于逐请求的流式 chunks。舞台组成两个已完成请求，但没有重画补位、裁切或这些默认值。
 
-Fish 用 `crossfade` 把保留的声音尾巴混入下个窗口。舞台只标出这段尾巴，没有画出混合过程。MiniCPM-o 把缓存组件叫作 Flow 和 HiFT；它们的内部布局和合成链路的其他部分不在本章展开。MiniCPM-o 离线调度器也不在这次全双工对照里。
+Fish 用 `crossfade` 把保留的声音尾巴混入下个窗口。舞台标出 `重算 + crossfade` 和淡出、淡入方向，但没有画出逐个采样点的混合过程。MiniCPM-o 把缓存组件叫作 Flow 和 HiFT；它们的内部布局和合成链路的其他部分不在本章展开。MiniCPM-o 离线调度器也不在这次全双工对照里。
 
 ### 接下来
 
