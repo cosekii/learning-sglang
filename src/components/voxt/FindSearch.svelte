@@ -133,7 +133,7 @@
         <rect x={phone ? 14 : 34} y={phone ? 196 : 214} width={phone ? 272 : 650} height="24" rx="5" fill="var(--bg)" stroke="var(--line)" />
         <text x={phone ? 20 : 40} y={phone ? 213 : 231} class="mono">{t('April review · notes', '四月复盘 · 笔记')}</text>
 
-        {#if cur1 > 0}<text x={W / 2} y={H - 46} text-anchor="middle" class="detail">{t(`= the ${ord(cur1)} of 2 matches`, `= 2 处里的第 ${cur1} 处`)}</text>{/if}
+        {#if $lang === 'en' && cur1 > 0}<text x={W / 2} y={H - 46} text-anchor="middle" class="detail">{t(`= the ${ord(cur1)} of 2 matches`, '')}</text>{/if}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="detail">{t('red = a match · white on red = the one Return is on', '红字 = 匹配 · 红底白字 = 回车停的那一处')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: find_marks.go (markSpans, count).', '出处：find_marks.go（markSpans、count）。')}</text>
       {:else if step === 1}
@@ -198,7 +198,7 @@
         {@const msgX = phone ? 14 : 470}
         {@const msgY0 = phone ? 190 : 100}
         <text data-count x={msgX} y={msgY0} class="count">{count3}</text>
-        {#if cur3 > 0}<text x={phone ? 62 : 520} y={msgY0} class="detail">{t(`= the ${ord(cur3)} of 3 matches`, `= 3 处里的第 ${cur3} 处`)}</text>{/if}
+        {#if $lang === 'en' && cur3 > 0}<text x={phone ? 62 : 520} y={msgY0} class="detail">{t(`= the ${ord(cur3)} of 3 matches`, '')}</text>{/if}
         <text data-key x={msgX} y={msgY0 + 24} class="detail" fill="var(--accent)">{t('key: ', '按键：')}{key3}</text>
         <text x={msgX} y={msgY0 + 48} class="detail">{msg3}</text>
         {#if phase === 6}
@@ -268,7 +268,7 @@
           {/each}
         </text>
         <text data-count x={phone ? 26 : 48} y={phone ? 190 : 240} class="count">{t(`1 of ${n}`, `第 1 处，共 ${n} 处`)}</text>
-        <text x={phone ? 76 : 120} y={phone ? 190 : 240} class="detail">{t(`= the 1st of ${n} matches`, `= ${n} 处里的第 1 处`)}</text>
+        {#if $lang === 'en'}<text x={phone ? 76 : 120} y={phone ? 190 : 240} class="detail">{t(`= the 1st of ${n} matches`, '')}</text>{/if}
         <text data-scope x={phone ? 26 : 48} y={phone ? 216 : 262} class="detail">{pageMarks[i]}</text>
         <text data-shows x={phone ? 26 : 48} y={phone ? 240 : 284} class="detail">{pageShows[i]}</text>
 
