@@ -1,3 +1,20 @@
+## 2026-12-11 18:34 PST · lane k2 · ML-138：Ch.24 Step 6 分清两类 tokenization mismatch
+
+- **范围与选单**：开始 HEAD＝`acdaa3de`，工作树干净。开放 P0 ML-115／116 已有已推修复，ML-147～156 也均已有已推材料；本轮只修最老尚无已推修复的 **ML-138**，即 Ch.24 Step 6 与 Step 2／7 的接缝，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 ML-138 修复材料**，finding 新增／关闭 **0／0**，ML-138 保持开放，不自行关闭。
+- **机制与来源**：固定 `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `schemas.py:180-221`：`finalize` 对完整消息列表调用 `apply_chat_template(add_generation_prompt=False, tokenize=True)`，不同只 `logger.warning`，不改写 `input_ids`。一致例在舞台上写 `chat template → 10 IDs`；不一致例写 `inference template → 8 IDs`，明确后续消息使第一条 assistant 不再是最后一条，模板因此删去它的 `R0 R1`，所以 `10 − 2 = 8`。训练继续使用 10 个拼接 response ID。
+- **与 Step 2 的区别**：两种视口的本步舞台都写 `Step 2 call seam: 271 vs 198 | 198`，把第 2 步的局部换行 encode 调用边界与本步的完整模板渲染删除旧 reasoning 并排。双语 deep 和 MDX 同步这两种机制、完整输入输出、警告频率未测量和检查不能判断哪列正确的边界；Step 7 的 8／6 个下一轮 prompt ID 与最终 10 个训练 ID 保持不变。
+- **手机与 reduced-motion**：手机改为两个情形依次共用一张卡，末相保留不一致卡片的完整 ID、`10 − 2 = 8`、Step 2 对照、警告和训练结果，另留一条 `match · chat template 10 = joined 10 ✓`。viewBox 高从 920 降为 268；没有删除机制或改数字。英中 360／390／430 px、direct／previous 全相位均保留同一记录，英文桌面、英文 390 和中文 390 的 reduced-motion 末相也完整。
+- **独立复审与整改**：general reviewer 首轮 **NO-GO**，指出 Step 2 的 271／198 具体例只在 deep、英文手机证据缺失、训练与总结文字没有卡片 containment 检查。逐项补齐后，同一 reviewer 终审 **GO：易读 12/12、十项非视觉原项 20/20，0 个剩余 scoped blocker**。R1：「检查对照两列 ID；不同只报警，训练仍用原来的 10 个拼接 ID。」模拟儿童冷读最初指出缺具体 Step 2 对照和 reasoning 删除条件，已补；真实儿童冷读未运行。以上是作者侧材料，不是协调 verdict。scoped M/S/F/X＝**1/0/0/0**。
+- **最终硬门**：`npm run build` **122 页**通过。Ch.24 transcript 连续两次 SHA-256 均为 `0ffebdc00cbb502501ef2dffcbb2884be44688530e0f306f5b42df945ee9594e`，**7 步、0 flags**；Step 6 readability **0 机械问题**；deep-check **ok（7 steps）**；zh-check **all clear**；英文整章和中文 Step 6 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。`transcript/README.md` 的生成器无关 churn 已还原，最终零 diff。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/ml138-audit/report.json` 记录 **19 stage entries／83 states（80 ordinary＋3 reduced-motion）＋8 deep entries，`failures=[]`**。覆盖英中桌面、英中 360／390／430 px、direct／previous 的全部五相，英文桌面、英文 390 和中文 390 的 reduced-motion，以及英中四宽 drawer。探针核对两条模板路径、Step 2 的 271／198 对照、10−2=8、训练继续、caption／ARIA、SVG 出界与重叠、训练／总结卡片 containment、手机纵向预算、drawer 焦点和 KaTeX／表格容纳；错误算式负控能被检出。最低可见 SVG **10.65406746031746 CSS px**；手机 controls 最大底边 **844.171875 px**，在 1 px 容差内。复跑：`BASE=http://localhost:4953/learning-sglang/ml-sys/ch/24-fixed-base-tokenization/ node .bot/out/ml138-audit.mjs`。
+- **图像与环境边界**：代表图 `.bot/out/ml138-audit/en-1440-direct-p4.png` 与 `.bot/out/ml138-audit/zh-390-direct-p4.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检，视觉 #4／#5 和真实儿童冷读继续 **unrun**，不写成 24/24 或视觉 GO。未运行真实 verl、tokenizer、训练、模型、GPU、CI、全站回归或辅助技术。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4953** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4953`，打开 `http://localhost:4953/learning-sglang/ml-sys/ch/24-fixed-base-tokenization/?step=6`。下一单元先重读 direction，再取最老且无已推修复的合格 ML 项。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-138，Ch.24 Step 6 现在用 `10 − 2 = 8` 解释 inference 模板删旧 reasoning，并在舞台上对照 Step 2 的 `271 vs 198 | 198` 调用接缝。
+general reviewer 修后 GO：12/12、非视觉 20/20；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 19 entries、83 stage states＋8 deep states 零失败，含英中三宽手机与 reduced-motion。代表图未目检；ML-138 不自行关闭。
+
+---
+
 ## 2026-12-11 17:02 PST · lane k2 · ML-156：Ch.15 Steps 5–6 分开存活块与跨快照对应
 
 - **范围与选单**：开始 HEAD＝`d7cd6408`，工作树干净。ML-155 已推送；本轮按指定顺序只修 **ML-156** 的 Ch.15 Steps 5–6 及相邻接缝，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 ML-156 修复材料**，finding 新增／关闭 **0／0**，ML-156 保持开放，不自行关闭。

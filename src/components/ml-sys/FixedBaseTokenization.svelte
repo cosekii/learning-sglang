@@ -61,7 +61,7 @@
     mobileTitle: 'Joined IDs versus full IDs', mobileTitleZh: '拼接 ID 对照完整 ID',
     foot: 'Check finds unequal lists, not the correct one · warning frequency not measured.', footZh: '检查只发现 ID 不同，不能判断哪列正确 · 报警频率未测量。',
     mobileFoot: 'No correctness verdict · frequency unmeasured.', mobileFootZh: '不判断哪列正确 · 频率未测量。',
-    phaseCount: 5, desktopH: 630, phoneH: 920,
+    phaseCount: 5, desktopH: 630, phoneH: 268,
   }, {
     caption: 'After the tool, the next prompt has eight or six response IDs. B0 B1 arrives later; training keeps ten.',
     captionZh: 'tool 后，下一轮 prompt 有 8 个或 6 个 response ID。B0 B1 随后生成；训练仍保留 10 个。',
@@ -303,6 +303,38 @@
         </g>
       {/if}
       {#if step === 5}
+        {#if phone}
+          <text x="18" y="52" class="label">enable_tokenization_sanity_check = True</text>
+          <g opacity={phase < 3 ? 1 : 0} class="reveal">
+            <rect data-case-panel="match" x="20" y="60" width="260" height="140" rx="11" fill="var(--panel)" stroke="var(--line)" />
+            <text x="34" y="78" class="small strong">{t('MATCHING CASE', '一致例')}</text>
+            {#if phase === 0}
+              <text x="34" y="94" class="tiny">joined deltas · {T.totalTokens} IDs</text>
+            {:else}
+              <text data-full-render="match" x="34" y="94" class="mono">{t(`chat template → ${T.totalTokens} IDs`, `chat template → ${T.totalTokens} 个 ID`)}</text>
+            {/if}
+            <text x="34" y="110" class="mono">{T.firstAssistant.join(' ')}</text>
+            <text x="34" y="126" class="mono">{[...T.tool, ...T.followUp].join(' ')}</text>
+            {#if phase >= 2}<text data-check-match="true" x="34" y="142" class="small">{t('same IDs ✓ · no warning', 'ID 相同 ✓ · 不报警')}</text>{/if}
+            <text data-training-record="match" data-training-state={phase >= 2 ? 'continues' : 'waiting'} x="34" y="166" class="mono">{phase >= 2 ? t(`training ← joined response_ids · ${T.totalTokens}`, `训练 ← 拼接 response_ids · ${T.totalTokens} 个`) : t('training · waiting for check', '训练 · 等待检查')}</text>
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+            <rect data-case-panel="mismatch" x="20" y="60" width="260" height="140" rx="11" fill="var(--bg)" stroke="var(--eos)" />
+            <text x="34" y="78" class="small strong">{t('MISMATCH CASE', '不一致例')}</text>
+            <text data-full-render="mismatch" x="34" y="94" class="mono">{t(`inference template → ${T.withoutOldReasoningTokens} IDs`, `inference 模板 → ${T.withoutOldReasoningTokens} 个 ID`)}</text>
+            <text x="34" y="110" class="mono">{T.answer.join(' ')}</text>
+            <text x="34" y="126" class="mono">{[...T.tool, ...T.followUp].join(' ')}</text>
+            <text data-mismatch-arithmetic="true" x="34" y="142" class="small">{T.totalTokens} − {T.reasoning.length} = {T.withoutOldReasoningTokens} · R0 R1 {t('removed', '被删去')}</text>
+            <text data-mismatch-kind="true" x="34" y="158" class="mono">{t('Step 2 call seam: 271 vs 198 | 198', '第 2 步调用接缝：271 vs 198 | 198')}</text>
+            {#if phase >= 4}<text data-check-warning="true" x="34" y="174" class="small">{t('different IDs → warning only', 'ID 不同 → 只报警')}</text>{/if}
+            <text data-training-record="mismatch" data-training-state={phase >= 4 ? 'continues' : 'waiting'} x="34" y="190" class="mono">{phase >= 4 ? t(`input_ids same · train joined ${T.totalTokens}`, `input_ids 不变 · 训练 ← ${T.totalTokens} 个拼接 ID`) : t('training · waiting for check', '训练 · 等待检查')}</text>
+          </g>
+          <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+            <rect data-summary-panel="true" x="20" y="202" width="260" height="24" rx="9" fill="var(--panel)" stroke="var(--line)" />
+            <text data-case-summary="match" x="34" y="218" class="mono">{t(`match · chat template ${T.totalTokens} = joined ${T.totalTokens} ✓`, `一致 · chat template ${T.totalTokens} = 拼接 ${T.totalTokens} ✓`)}</text>
+          </g>
+          <text x={W / 2} y="240" text-anchor="middle" class="small strong">{t('Next: keep old reasoning in rollout?', '下一步：rollout 保留旧 reasoning 吗？')}</text>
+        {:else}
         <text x={phone ? 18 : 30} y="60" class="label">enable_tokenization_sanity_check = True</text>
         <rect data-case-panel="match" x={phone ? 20 : 30} y={phone ? 88 : 94} width={phone ? 260 : 315} height="360" rx="11" fill="var(--panel)" stroke="var(--line)" />
         <text x={phone ? 34 : 46} y={phone ? 118 : 124} class="small strong">{t('MATCHING CASE', '一致例')}</text>
@@ -310,7 +342,7 @@
         <text x={phone ? 34 : 46} y={phone ? 188 : 196} class="mono">{T.firstAssistant.join(' ')}</text>
         <text x={phone ? 34 : 46} y={phone ? 216 : 224} class="mono">{[...T.tool, ...T.followUp].join(' ')}</text>
         <g opacity={phase >= 1 ? 1 : 0} class="reveal">
-          <text x={phone ? 34 : 46} y={phone ? 260 : 268} class="tiny">full tokenization · {T.totalTokens} IDs</text>
+          <text data-full-render="match" x={phone ? 34 : 46} y={phone ? 260 : 268} class="mono">{t(`chat template → ${T.totalTokens} IDs`, `chat template → ${T.totalTokens} 个 ID`)}</text>
           <text x={phone ? 34 : 46} y={phone ? 292 : 300} class="mono">{T.firstAssistant.join(' ')}</text>
           <text x={phone ? 34 : 46} y={phone ? 320 : 328} class="mono">{[...T.tool, ...T.followUp].join(' ')}</text>
         </g>
@@ -325,27 +357,30 @@
           <text data-training-record="match" data-training-state={phase >= 2 ? 'continues' : 'waiting'} x="46" y="434" class="tiny">{phase >= 2 ? t(`training uses joined response_ids · ${T.totalTokens} IDs`, `训练使用拼接 response_ids · ${T.totalTokens} 个 ID`) : t('training · waiting for check', '训练 · 等待检查')}</text>
         {/if}
 
-        <rect data-case-panel="mismatch" x={phone ? 20 : 375} y={phone ? 478 : 94} width={phone ? 260 : 315} height="360" rx="11" fill="var(--bg)" stroke="var(--eos)" />
+        <rect data-case-panel="mismatch" x={phone ? 20 : 375} y={phone ? 478 : 94} width={phone ? 260 : 315} height={phone ? 390 : 360} rx="11" fill="var(--bg)" stroke="var(--eos)" />
         <text x={phone ? 34 : 391} y={phone ? 508 : 124} class="small strong">{t('MISMATCH CASE', '不一致例')}</text>
         <text x={phone ? 34 : 391} y={phone ? 546 : 164} class="tiny">joined deltas · {T.totalTokens} IDs</text>
         <text x={phone ? 34 : 391} y={phone ? 578 : 196} class="mono">{T.firstAssistant.join(' ')}</text>
         <text x={phone ? 34 : 391} y={phone ? 606 : 224} class="mono">{[...T.tool, ...T.followUp].join(' ')}</text>
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-          <text x={phone ? 34 : 391} y={phone ? 650 : 268} class="tiny">full inference render · {T.withoutOldReasoningTokens} IDs</text>
+          <text data-full-render="mismatch" x={phone ? 34 : 391} y={phone ? 650 : 268} class="mono">{t(`inference template → ${T.withoutOldReasoningTokens} IDs`, `inference 模板 → ${T.withoutOldReasoningTokens} 个 ID`)}</text>
           <text x={phone ? 34 : 391} y={phone ? 682 : 300} class="mono">{T.answer.join(' ')}</text>
           <text x={phone ? 34 : 391} y={phone ? 710 : 328} class="mono">{[...T.tool, ...T.followUp].join(' ')}</text>
+          <text data-mismatch-arithmetic="true" x={phone ? 34 : 391} y={phone ? 734 : 350} class="small">{T.totalTokens} − {T.reasoning.length} = {T.withoutOldReasoningTokens} · R0 R1 {t('removed', '被模板删去')}</text>
+          <text data-mismatch-kind="true" x={phone ? 34 : 391} y={phone ? 754 : 370} class="mono">{t('Step 2 call seam: 271 vs 198 | 198', '第 2 步调用接缝：271 vs 198 | 198')}</text>
         </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
-          <text data-check-warning="true" x={phone ? 34 : 391} y={phone ? 764 : 382} class="result">{t('different IDs → warning only', 'ID 不同 → 只报警')}</text>
-          <text x={phone ? 34 : 391} y={phone ? 790 : 408} class="tiny">input_ids · {t('unchanged · no throw', '不改写 · 不抛错')}</text>
+          <text data-check-warning="true" x={phone ? 34 : 391} y={phone ? 782 : 392} class="result">{t('different IDs → warning only', 'ID 不同 → 只报警')}</text>
+          <text x={phone ? 34 : 391} y={phone ? 808 : 416} class="tiny">input_ids · {t('unchanged · no throw', '不改写 · 不抛错')}</text>
         </g>
         {#if phone}
-          <text data-training-record="mismatch" data-training-state={phase >= 4 ? 'continues' : 'waiting'} x="34" y="810" class="tiny">{phase >= 4 ? t('training uses joined response_ids', '训练使用拼接 response_ids') : t('training · waiting for check', '训练 · 等待检查')}</text>
-          {#if phase >= 4}<text x="34" y="832" class="tiny">· {T.totalTokens} {t('IDs', '个 ID')}</text>{/if}
+          <text data-training-record="mismatch" data-training-state={phase >= 4 ? 'continues' : 'waiting'} x="34" y="830" class="tiny">{phase >= 4 ? t('training uses joined response_ids', '训练使用拼接 response_ids') : t('training · waiting for check', '训练 · 等待检查')}</text>
+          {#if phase >= 4}<text x="34" y="852" class="tiny">· {T.totalTokens} {t('IDs', '个 ID')}</text>{/if}
         {:else}
-          <text data-training-record="mismatch" data-training-state={phase >= 4 ? 'continues' : 'waiting'} x="391" y="434" class="tiny">{phase >= 4 ? t(`training uses joined response_ids · ${T.totalTokens} IDs`, `训练使用拼接 response_ids · ${T.totalTokens} 个 ID`) : t('training · waiting for check', '训练 · 等待检查')}</text>
+          <text data-training-record="mismatch" data-training-state={phase >= 4 ? 'continues' : 'waiting'} x="391" y="440" class="tiny">{phase >= 4 ? t(`training uses joined response_ids · ${T.totalTokens} IDs`, `训练使用拼接 response_ids · ${T.totalTokens} 个 ID`) : t('training · waiting for check', '训练 · 等待检查')}</text>
         {/if}
-        <text x={W / 2} y={phone ? 860 : 540} text-anchor="middle" class="small strong">{t('Next: choose whether rollout keeps old reasoning.', '下一步：选择 rollout 是否保留旧 reasoning。')}</text>
+        <text x={W / 2} y={phone ? 890 : 540} text-anchor="middle" class="small strong">{t('Next: choose whether rollout keeps old reasoning.', '下一步：选择 rollout 是否保留旧 reasoning。')}</text>
+        {/if}
       {/if}
       {#if step === 6}
         {#if phone}

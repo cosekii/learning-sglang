@@ -234,8 +234,10 @@ $$\ell_i=\begin{cases}1&r_i=\mathrm{assistant}\\0&r_i=\mathrm{tool}\end{cases}$$
 ### 图上是什么
 
 - 两个构造例起初都显示「训练 · 等待检查」。各自完成对照后，训练状态才改变。
-- 一致例中，拼接增量有 10 个 ID，完整分词也有同样的 10 个 ID。相等检查通过，不报警也不抛错，状态变成「训练使用拼接 response_ids · 10 个 ID」。
-- 构造的不一致例仍有 10 个拼接 ID，但完整 inference 渲染只有 8 个 ID：`R0 R1` 不在其中。
+- 手机上，两个情形依次使用同一张卡。末相在不一致卡片下方保留「一致 · 10 = 10 ✓」；不一致卡片本身保留 `10 − 2 = 8`、报警和训练使用 10 个拼接 ID。
+- 一致例中，`chat template → 10 个 ID` 是完整分词结果，与拼接增量相同。相等检查通过，不报警也不抛错，状态变成「训练使用拼接 response_ids · 10 个 ID」。
+- 构造的不一致例中，`inference 模板 → 8 个 ID` 是模板删除旧 reasoning ID `R0 R1` 后的完整分词结果。完整列表因此是 `10 − 2 = 8` 个 ID，拼接增量仍有 10 个。
+- 不一致面板写着「第 2 步调用接缝：271 vs 198 | 198」。第 2 步比较的是一次调用得到 271，与两次调用在换行接缝得到 `198 | 198`。本步则用会删除旧 reasoning 的模板渲染完整消息列表。
 - 不相等只触发 `logger.warning`。已记录的 `input_ids` 不变，也不抛错；训练状态同样变成「训练使用拼接 response_ids · 10 个 ID」。检查不会替换或修复 ID。
 - `enable_tokenization_sanity_check = True` 启用比较。检查只发现两列 ID 不同，不能判断哪列正确。脚注还说明本教程没有测量报警频率。
 
@@ -243,32 +245,34 @@ $$\ell_i=\begin{cases}1&r_i=\mathrm{assistant}\\0&r_i=\mathrm{tool}\end{cases}$$
 
 $$same=(I_{\Delta}=I_{full})$$
 $$same=\mathrm{false}\Longrightarrow \operatorname{logger.warning}(\text{tokenization mismatch})$$
+$$|I_{full}|=|I_{\Delta}|-|R|=10-2=8\quad\text{构造的不一致例}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $I_{\Delta}$ | 固定基础增量累计的 ID | 第 5 步 |
 | $I_{full}$ | 完整消息列表渲染出的 ID | `finalize` |
+| $R$ | 这个 inference 模板删除的旧 reasoning ID `R0 R1` | 第 4 步和不一致面板 |
 | $same$ | 两列 ID 及顺序完全相同 | 实现里的 `!=` 比较 |
 | $\operatorname{logger.warning}$ | 不相等时发出的警告 | `schemas.py:190-192` |
 
 ### 代入图上的数
 
-| 情形 | 拼接增量 | 完整渲染 | 结果与训练消费者 |
+| 情形 | 拼接增量 | 完整模板渲染 | 结果与训练消费者 |
 |---|---:|---:|---|
 | 一致 | 10 个 ID | 10 个 ID | 不报警、不抛错；训练使用这个请求同样的 10 个未补格 response ID |
-| 构造的不一致 | 10 个 ID | 8 个 ID | 只报警；`input_ids` 不变，训练仍使用这 10 个未补格 response ID |
+| 构造的不一致 | 10 个 ID | `10 − 2 = 8` 个 ID | 只报警；`input_ids` 不变，训练仍使用这 10 个未补格 response ID |
 
-不一致例正好删去第 4 步的两个旧 reasoning ID。对照能发现列表差异，但不能证明哪一列适合训练或生产。这里的 10 是单请求在 batch 补格前的未补格 response ID 数，低于固定配置的 512 上限，不是最终张量宽度。本教程没有测量报警出现的频率。
+不一致例正好删去第 4 步的两个旧 reasoning ID。tool 和后续 assistant 加入后，第一条 assistant 不再是最后一条消息，因此这个 reasoning 模板删去它的 `R0 R1`。这是完整渲染的内容变化，不是第 2 步的 encode 调用边界把 271 换成两个 198。对照能发现列表差异，但不能证明哪一列适合训练或生产。这里的 10 是单请求在 batch 补格前的未补格 response ID 数，低于固定配置的 512 上限，不是最终张量宽度。本教程没有测量报警出现的频率。
 
 ### 来源边界
 
-实现会记录警告，并在 INFO 级别记录解码输出；比较本身不会抛错或改写 ID。`finalize` 在 `schemas.py:202` 通过 `input_ids[len(prompt_ids):]` 生成 `response_ids`，并在 `:218` 截断后重新生成。下游 rollout caller 在 `sglang_rollout.py:944-945` 读取 `req.response_ids`，在 `:968-971` 补格，并在 `:996-1006` 把它放进训练 batch。图上的 10 个 ID 是单请求补格前的计数。把 `enable_tokenization_sanity_check = False` 设为关闭，只适合已经检查过差异的情况，不等于修复。
+`finalize` 对完整消息列表调用 `apply_chat_template`，使用 `add_generation_prompt=False` 和 `tokenize=True`。一致例和不一致例为同一个完整渲染操作构造了不同的模板行为。实现会记录警告，并在 INFO 级别记录解码输出；比较本身不会抛错或改写 ID。`finalize` 在 `schemas.py:202` 通过 `input_ids[len(prompt_ids):]` 生成 `response_ids`，并在 `:218` 截断后重新生成。下游 rollout caller 在 `sglang_rollout.py:944-945` 读取 `req.response_ids`，在 `:968-971` 补格，并在 `:996-1006` 把它放进训练 batch。图上的 10 个 ID 是单请求补格前的计数。把 `enable_tokenization_sanity_check = False` 设为关闭，只适合已经检查过差异的情况，不等于修复。
 
 ### 接下来
 
 第 7 步比较 rollout 的两种模板选择。保留完整 reasoning 可能让 rollout 与生产 inference 看到不同历史，所以要把检查结果和模板选择放在一起理解。
 
-来源：`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `verl/workers/rollout/schemas.py:180-221`；`verl/workers/rollout/sglang_rollout/sglang_rollout.py:944-945,968-971,996-1006,1059`；`verl/trainer/config/ppo_trainer.yaml:36,329,450`；`docs/sglang_multiturn/multiturn.rst:64-77`。
+来源：`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `verl/workers/rollout/schemas.py:180-221`；`verl/workers/rollout/sglang_rollout/sglang_rollout.py:944-945,968-971,996-1006,1059`；`verl/trainer/config/ppo_trainer.yaml:36,329,450`；`docs/sglang_multiturn/multiturn.rst:64-77`。第 2 步的调用边界例来自 `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/fast_tokenization/multiturn_tokenization_and_masking_ZH.md:189-205`。
 
 ## 第 7 步 · 选择 rollout 看到的历史
 

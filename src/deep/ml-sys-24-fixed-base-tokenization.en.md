@@ -234,41 +234,45 @@ Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `verl/wor
 ### On the stage
 
 - Both constructed cases start with `training · waiting for check`. Their training status changes only after that case's comparison finishes.
-- The matching case has ten IDs from joined deltas and the same ten IDs from full tokenization. The equality check passes without a warning or an exception, and its status changes to `training uses joined response_ids · 10 IDs`.
-- The constructed mismatch has the same ten joined IDs but only eight IDs from a full inference render: `R0 R1` are absent.
-- That inequality produces only `logger.warning`. The recorded `input_ids` remain unchanged and no exception is thrown. Its training status also changes to `training uses joined response_ids · 10 IDs`; the check does not replace or repair the IDs.
+- On phones, the two cases use the same card in sequence. A final `match · 10 = 10 ✓` recap sits below the mismatch card, which already keeps `10 − 2 = 8`, the warning, and training with ten joined IDs.
+- In the matching case, `chat template → 10 IDs` is the full-tokenization result, identical to the joined deltas. The equality check passes without a warning or an exception, and the status changes to `training uses joined response_ids · 10 IDs`.
+- In the constructed mismatch, `inference template → 8 IDs` is the full-tokenization result after the template removes the old reasoning IDs `R0 R1`. The full list therefore has `10 − 2 = 8` IDs, while the joined deltas still have ten.
+- The mismatch panel says `Step 2 call seam: 271 vs 198 | 198`. Step 2 compared one call returning 271 with two calls returning `198 | 198` at a local newline boundary. This step instead renders the full message list with a reasoning-aware template that deletes old reasoning.
+- That inequality produces only `logger.warning`. The recorded `input_ids` remain unchanged and no exception is thrown. The training status also changes to `training uses joined response_ids · 10 IDs`; the check does not replace or repair the IDs.
 - `enable_tokenization_sanity_check = True` enables the comparison. The check finds unequal lists, but it cannot decide which list is correct. The footnote also states that warning frequency was not measured.
 
 ### Formula and symbols
 
 $$same=(I_{\Delta}=I_{full})$$
 $$same=\mathrm{false}\Longrightarrow \operatorname{logger.warning}(\text{tokenization mismatch})$$
+$$|I_{full}|=|I_{\Delta}|-|R|=10-2=8\quad\text{for the constructed mismatch}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $I_{\Delta}$ | IDs accumulated from fixed-base deltas | Step 5 |
 | $I_{full}$ | IDs from rendering the full message list | `finalize` |
+| $R$ | Old reasoning IDs `R0 R1` removed by this inference-aware template | Step 4 and the mismatch panel |
 | $same$ | Exact list equality, including order | `finalize` uses `!=` |
 | $\operatorname{logger.warning}$ | Warning issued on inequality | `schemas.py:190-192` |
 
 ### The numbers on the stage
 
-| Case | Joined deltas | Full render | Result and training consumer |
+| Case | Joined deltas | Full template render | Result and training consumer |
 |---|---:|---:|---|
 | Match | 10 IDs | 10 IDs | No warning or throw; training uses the same 10 unpadded response IDs from this request |
-| Constructed mismatch | 10 IDs | 8 IDs | Warning only; `input_ids` stays unchanged and training still uses those 10 unpadded response IDs |
+| Constructed mismatch | 10 IDs | `10 − 2 = 8` IDs | Warning only; `input_ids` stays unchanged and training still uses those 10 unpadded response IDs |
 
-The mismatch removes exactly the two old reasoning IDs shown in Step 4. The comparison catches that difference in lists rather than proving which list is correct for training or production. The ten IDs are this request's unpadded response IDs before batch padding, below the pinned 512-response cap; they are not the final tensor width. This chapter did not measure how often the warning occurs.
+The mismatch removes exactly the two old reasoning IDs shown in Step 4. The first assistant is no longer the last message after the tool and follow-up assistant arrive, so this reasoning-aware template drops that assistant's `R0 R1`. It is a whole-render content change, not Step 2's local encode-call boundary changing 271 into two 198 entries. The comparison catches the list difference rather than proving which list is correct for training or production. The ten IDs are this request's unpadded response IDs before batch padding, below the pinned 512-response cap; they are not the final tensor width. This chapter did not measure how often the warning occurs.
 
 ### Source boundary
 
-The implementation logs a warning and decoded outputs at INFO level. It does not throw or rewrite IDs inside this check. Finalize derives `response_ids` from `input_ids[len(prompt_ids):]` at `schemas.py:202`, then derives it again after truncation at `:218`. The downstream rollout caller reads `req.response_ids` at `sglang_rollout.py:944-945`, pads responses at `:968-971`, and places them in the training batch at `:996-1006`. The stage's ten IDs describe one request before that padding. Setting `enable_tokenization_sanity_check = False` disables the check for a discrepancy the user has already reviewed; that is not a fix.
+`finalize` calls `apply_chat_template` on the full message list with `add_generation_prompt=False` and `tokenize=True`. The matching and mismatch cases construct different template behavior for that same full-render operation. The implementation logs a warning and decoded outputs at INFO level. It does not throw or rewrite IDs inside this check. Finalize derives `response_ids` from `input_ids[len(prompt_ids):]` at `schemas.py:202`, then derives it again after truncation at `:218`. The downstream rollout caller reads `req.response_ids` at `sglang_rollout.py:944-945`, pads responses at `:968-971`, and places them in the training batch at `:996-1006`. The stage's ten IDs describe one request before that padding. Setting `enable_tokenization_sanity_check = False` disables the check for a discrepancy the user has already reviewed; that is not a fix.
 
 ### Next
 
 Step 7 compares the two rollout template choices. Keeping full reasoning can intentionally produce different rollout and production-inference histories, so the check and the template choice must be read together.
 
-Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `verl/workers/rollout/schemas.py:180-221`; `verl/workers/rollout/sglang_rollout/sglang_rollout.py:944-945,968-971,996-1006,1059`; `verl/trainer/config/ppo_trainer.yaml:36,329,450`; `docs/sglang_multiturn/multiturn.rst:64-77`.
+Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `verl/workers/rollout/schemas.py:180-221`; `verl/workers/rollout/sglang_rollout/sglang_rollout.py:944-945,968-971,996-1006,1059`; `verl/trainer/config/ppo_trainer.yaml:36,329,450`; `docs/sglang_multiturn/multiturn.rst:64-77`; Step 2's call-boundary example comes from `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/fast_tokenization/multiturn_tokenization_and_masking_ZH.md:189-205`.
 
 ## Step 7 · Choose which history rollout sees
 
