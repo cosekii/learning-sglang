@@ -12,7 +12,7 @@ const checkStage = process.env.STAGE !== '0';
 const checkDeep = process.env.DEEP !== '0';
 const deepWidths = (process.env.WIDTHS || '1440,360,390,430').split(',').map(Number);
 const out = process.env.OUT || `.bot/out/ml18-audit${steps.length === 5 ? '' : `-${steps.join('-')}`}`;
-const finals = [4, 3, 3, 5, 4];
+const finals = [4, 3, 3, 7, 5];
 const states = [];
 const deepStates = [];
 const failures = [];
@@ -51,11 +51,17 @@ const inspect = `(() => {
   const overflow = boxes.filter(({ rect }) => rect.left < svgRect.left - 1 || rect.right > svgRect.right + 1).map(({ el, rect }) => ({
     text: el.textContent.trim(), by: Math.max(svgRect.left - rect.left, rect.right - svgRect.right),
   }));
+  const training = root.querySelector('[data-training-state]');
   return {
     step: Number(root.getAttribute('data-animation-step')) + 1,
     phase: Number(root.getAttribute('data-animation-phase')),
     finalPhase: Number(root.getAttribute('data-animation-final-phase')),
     counter: document.querySelector('.counter')?.textContent.trim().replace(/\\s+/g, ' '),
+    caption: document.querySelector('.caption')?.textContent.trim().replace(/\\s+/g, ' '),
+    ariaLabel: svg.getAttribute('aria-label'),
+    gradient: training?.getAttribute('data-gradient'),
+    weights: training?.getAttribute('data-weights'),
+    microbatches: [...root.querySelectorAll('[data-microbatch-state]')].map((el) => el.getAttribute('data-microbatch-state')),
     deepExpanded: document.querySelector('button.deep')?.getAttribute('aria-expanded'),
     visibleTexts: texts.map((el) => el.textContent.trim().replace(/\\s+/g, ' ')),
     mechanism: { texts: texts.map((el) => el.textContent.trim()), shapes: shapes.map((el) => el.outerHTML) },
@@ -63,6 +69,10 @@ const inspect = `(() => {
     minFontText: sizes.sort((a, b) => a.size - b.size)[0]?.text || '',
     overlaps, overflow,
     pageOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    svgHeight: svgRect.height,
+    captionY: document.querySelector('.caption')?.getBoundingClientRect().top,
+    controlsBottom: document.querySelector('.controls')?.getBoundingClientRect().bottom,
+    documentHeight: document.documentElement.scrollHeight,
   };
 })()`;
 
@@ -88,13 +98,25 @@ async function capture(page, combo, phase) {
   }
   await sleep(500);
   const state = await page.evaluate(inspect);
-  const name = `s${step}-${combo.lang}-${combo.width}-${combo.entry}-p${phase}`;
+  const name = `s${step}-${combo.lang}-${combo.width}-${combo.entry}-p${phase}${combo.reducedMotion ? '-reduced' : ''}`;
   check(!state.missing, `${name}: viz missing`);
   if (state.missing) return null;
   check(state.step === step && state.phase === phase && state.finalPhase === finals[step - 1] && state.counter === `0${step} / 05`, `${name}: bad identity ${JSON.stringify({ step: state.step, phase: state.phase, finalPhase: state.finalPhase, counter: state.counter })}`);
   check(state.deepExpanded === 'false', `${name}: deep drawer covered the stage`);
+  check(state.ariaLabel === state.caption, `${name}: accessible name does not match the current caption`);
   check(state.minFont >= 10, `${name}: minimum font ${state.minFont} on ${state.minFontText}`);
   check(!state.overlaps.length && !state.overflow.length && !state.pageOverflow, `${name}: geometry failed ${JSON.stringify({ overlaps: state.overlaps, overflow: state.overflow, pageOverflow: state.pageOverflow })}`);
+  if (combo.width !== 1440) check(state.controlsBottom <= 845, `${name}: controls fall below the phone reading context ${JSON.stringify({ svgHeight: state.svgHeight, captionY: state.captionY, controlsBottom: state.controlsBottom, documentHeight: state.documentHeight })}`);
+  if (step === 4) {
+    const gradients = ['0', '0', 'g1', 'g1 + g2', 'g1 + g2 + g3', 'g1 + g2 + g3 + g4 = Σg', 'g1 + g2 + g3 + g4 = Σg', 'g1 + g2 + g3 + g4 = Σg'];
+    const batches = Array.from({ length: 4 }, (_, i) => phase >= i + 2 ? 'added' : 'waiting');
+    check(state.gradient === gradients[phase], `${name}: wrong accumulated gradient ${state.gradient}; expected ${gradients[phase]}`);
+    check(state.weights === (phase >= 6 ? 'v1' : 'v0'), `${name}: weights changed out of order at ${state.weights}`);
+    check(JSON.stringify(state.microbatches) === JSON.stringify(batches), `${name}: wrong batch states ${JSON.stringify(state.microbatches)}`);
+    check(state.visibleTexts.includes(`G = ${gradients[phase]}`), `${name}: persistent G row is missing its current value`);
+    check(state.visibleTexts.includes(combo.lang === 'zh' ? 'G · 累积梯度' : 'G · accumulated gradient'), `${name}: G is not defined on stage`);
+    check(state.visibleTexts.includes(combo.lang === 'zh' ? 'W · 模型权重' : 'W · model weights'), `${name}: W is not defined on stage`);
+  }
   if (step === 1 || step === 3) {
     const joined = state.visibleTexts.join(' | ');
     check(joined.includes(combo.lang === 'zh' ? '完成点只算 decode' : 'decode') && joined.includes(combo.lang === 'zh' ? 'worker 内' : 'worker'), `${name}: sequential decode-only model missing`);
@@ -114,7 +136,7 @@ async function capture(page, combo, phase) {
     check(!joined.includes('generation can continue') && !joined.includes('same request fits') && !joined.includes('生成可以继续'), `${name}: unconditional generation continuation remains`);
   }
   const record = { name, ...combo, phase, signature: hash(state.mechanism), ...state, mechanism: undefined };
-  if (phase === 0 || phase === finals[step - 1]) {
+  if (phase === 0 || phase === finals[step - 1] || (step === 4 && [2, 5, 6].includes(phase))) {
     const png = await page.screenshot();
     writeFileSync(join(out, `${name}.png`), png);
     record.pngMd5 = createHash('md5').update(png).digest('hex');
@@ -164,6 +186,10 @@ async function captureDeep(page, step, lang, width) {
   check(deep.heading.includes(lang === 'en' ? `Step ${step}` : `第 ${step} 步`), `${name}: wrong section ${deep.heading}`);
   check(!deep.katexErrors && !deep.rawMath && deep.overflow <= 1 && !deep.pageOverflow, `${name}: rendering failed ${JSON.stringify({ ...deep, text: undefined })}`);
   check(deep.focusInside && deep.focusContainedAfterTabs && deep.escapeReturnedFocus, `${name}: focus failed`);
+  if (step === 4) {
+    check(deep.text.includes(lang === 'en' ? 'One persistent G row shows every addition' : '同一行 G 逐批累加'), `${name}: deep does not explain the persistent G sequence`);
+    check(deep.text.includes(lang === 'en' ? 'One persistent W row stays at v0' : '同一行 W 在四次累加期间一直是 v0'), `${name}: deep does not explain the W invariant`);
+  }
   if (step === 5) {
     check(!deep.text.includes('The final step puts the three tools') && !deep.text.includes('最后一步把三种工具'), `${name}: phantom Next remains`);
     check(deep.text.includes(lang === 'en' ? 'closing step ends by separating graph capacity' : '本章收尾'), `${name}: actual chapter close missing`);
@@ -185,7 +211,7 @@ try {
     for (const entry of step === 1 ? ['direct'] : ['direct', 'previous']) {
       const current = { ...combo, step, entry };
       console.error(`stage s${step} ${combo.lang} ${combo.width} ${entry}`);
-      const page = await browser.tab({ width: combo.width, height: combo.width === 390 ? 1000 : 900, mobile: combo.width === 390 });
+      const page = await browser.tab({ width: combo.width, height: combo.width === 390 ? 844 : 900, mobile: combo.width === 390 });
       await openStep(page, step, combo.lang, entry);
       let previous = null;
       for (let phase = 0; phase <= finals[step - 1]; phase++) {
@@ -196,9 +222,19 @@ try {
       await page.close();
     }
   }
+  if (checkStage && steps.includes(4)) for (const combo of [
+    { lang: 'en', width: 1440 },
+    { lang: 'zh', width: 390 },
+  ]) {
+    const current = { ...combo, step: 4, entry: 'direct', reducedMotion: true };
+    const page = await browser.tab({ width: combo.width, height: combo.width === 390 ? 844 : 900, mobile: combo.width === 390, reducedMotion: true });
+    await openStep(page, 4, combo.lang, 'direct');
+    await capture(page, current, 7);
+    await page.close();
+  }
   if (checkDeep) for (const step of steps) for (const lang of ['en', 'zh']) for (const width of deepWidths) {
     console.error(`deep s${step} ${lang} ${width}`);
-    const page = await browser.tab({ width, height: width === 1440 ? 900 : 1000, mobile: width !== 1440 });
+    const page = await browser.tab({ width, height: width === 1440 ? 900 : 844, mobile: width !== 1440 });
     await captureDeep(page, step, lang, width);
     await page.close();
   }

@@ -1,3 +1,19 @@
+## 2026-12-11 16:03 PST · lane k2 · ML-155：Ch.18 Step 4 让同一 G／W 演完梯度累积
+
+- **范围与选单**：开始 HEAD＝`d85630cf`，工作树干净。Ch.40 Steps 1–5、ML-147～154 已有已推材料；本轮按开放 P1 顺序只修 **ML-155** 的 Ch.18 Step 4 及相邻接缝，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 ML-155 修复材料**，finding 新增／关闭 **0／0**，ML-155 保持开放，不自行关闭。
+- **机制与来源**：固定 `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:105-109`（`d1f309b46f81a23e8b6ca0718c05bc897fafacf7`），保留 1,024 条完整记录、四批 256 条、完整 rollout 先于 loss、一次参数更新和未计时的切换开销。Step 4 改为八相：rollout 就绪后，同一个 G 依次显示 `0 → g1 → g1 + g2 → g1 + g2 + g3 → g1 + g2 + g3 + g4 = Σg`；同一个 W 在 phase 0–5 始终为 v0，phase 6 才更新为 v1，phase 7 保留完整因果链和成本卡。四张 loss 卡按顺序各产生一个 `+ gi`，不再两两预写结果。
+- **双语、手机与 reduced-motion**：双语 deep 和 MDX 补递推式、逐相 G／W 代入、符号来源和 strict on-policy 边界。手机把四张卡放成一行，把三项成本压成两行；viewBox 高从 850 降为 340，但保留同一记录、全部数值和更新顺序。reduced-motion 直接停在 phase 7，不删除机制。
+- **独立复审与整改**：`pstack-reviewer` 因配置模型不存在未运行，general fallback 完成源码、实现和 live-DOM 复审，终审 **GO：易读 12/12、十项非视觉原项 20/20，0 内容洞、0 个 DOM／几何证据显示洞、must-fix 0**。reviewer 保留 training group 与 G／W 文本节点引用，确认它们是同一组 DOM 对象，并核对上述八相顺序。R1：「四个小组依次把工作加进同一个总数；四份都加入前，模型一直用 v0，随后才更新到 v1 一次。」以上是作者侧材料，不是协调 verdict 或真实儿童冷读。scoped M/S/F/X＝**1/0/0/0**。
+- **最终硬门**：`npm run build` **122 页**通过。Ch.18 transcript 连续两次 SHA-256 均为 `8fe4684e305dd56cce4f40f5837094d24cd76177dd5f8e400189557893ed0d96`，**5 步、0 flags**；Step 4 readability **0 机械问题**；deep-check **ok（5 steps）**；zh-check **all clear**；英文整章和中文 Step 4 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。`transcript/README.md` 的生成器无关 churn 已还原，最终零 diff。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/ml155-audit/report.json` 记录 **6 stage entries／50 states（48 ordinary＋2 reduced-motion）＋8 deep entries，`failures=[]`**。覆盖英中桌面、中文 390 px、direct／previous 的全部八相，英文桌面和中文 390 px reduced-motion，以及英中四宽 drawer。逐相核对 G 序列、W 不变量、四批状态、同一 caption／ARIA、文字出界／重叠、桌面与手机字号、手机纵向预算、drawer 焦点和 KaTeX 容纳。最低可见 SVG：桌面 **11.186770833333332 CSS px**、手机 **12.936121323529411 CSS px**；手机 controls 底边最大 **836.734375 px**，低于 844 px。复跑：`STEPS=4 BASE=http://localhost:4950/learning-sglang OUT=.bot/out/ml155-audit node .bot/out/ml18-audit.mjs`。
+- **图像与环境边界**：代表图 `.bot/out/ml155-audit/s4-en-1440-direct-p7.png` 与 `.bot/out/ml155-audit/s4-zh-390-direct-p7.png` 已生成；当前模型不能读取 PNG，未目检，视觉 #4／#5 和真实儿童冷读继续 **unrun**，不写成 24/24 或视觉 GO。未运行真实 rollout、训练、模型、GPU、CI、全站回归或辅助技术。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4950** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4950`，打开 `http://localhost:4950/learning-sglang/ml-sys/ch/18-rollout-tradeoffs/?step=4`。下一单元先重读 direction，再取最老且无已推修复的合格项，自然候选 **ML-156**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-155，把 Ch.18 Step 4 改为同一 G 逐批累加、同一 W 四次累加后才从 v0 更新到 v1；双语 deep、MDX 和 transcript 已同步。
+general reviewer GO：12/12、非视觉 20/20，0＋0 洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 6 entries、50 stage states＋8 deep states 零失败，含 reduced-motion。代表图未目检；ML-155 不自行关闭。
+
+---
+
 ## 2026-12-11 14:56 PST · lane k2 · ML-154：Ch.32 Step 4 逐份演出 EPLB 装箱
 
 - **范围与选单**：开始 HEAD＝`b17fec85`，工作树干净。Ch.40 Steps 1–5、ML-147～153 已有已推材料；本轮按开放 P1 顺序只修 **ML-154** 的 Ch.32 Step 4 及相邻接缝，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 ML-154 修复材料**，finding 新增／关闭 **0／0**，ML-154 保持开放，不自行关闭。
