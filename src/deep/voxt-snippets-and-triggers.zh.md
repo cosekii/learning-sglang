@@ -104,7 +104,7 @@ Transcribe 会话先尝试 `insertSnippet`（`internal/session/run.go:302-312`�
 ### 图上是什么
 
 - 页面：搜索、排序、添加片段；保存时检查（要有暗号和文字、不重复、≤ 80 / ≤ 10,000 个字符）。
-- **导入 JSON 文件**：最多 3 MB、1,000 条；暗号取 "trigger"、"keyword" 或 "name"，文字取 "text"、"expansion"、"content" 或 "snippet"——Wispr Flow 和 Raycast 的导出也行；不合要求的跳过并计数。
+- **导入 JSON 文件**：最多 3 MB、1,000 条；暗号取 "trigger"、"keyword" 或 "name"，文字取 "text"、"expansion"、"content" 或 "snippet"——Wispr Flow 和 Raycast 的导出也行；不合要求的跳过并计数。第三行被跳过只是因为 `地址` 只有两个汉字，不到 `MinWordless = 3`；读不了的文件什么也不导入，列表保持原样。
 - **合并**：已有的暗号更新文字，其余新增；结果显示 2 秒，有跳过时 3 秒。
 - 两行：从历史里重试一次听写也会应用片段；目前只用于 Transcribe。
 - 收尾问题：片段原样落下——第 17 章的每个答案被下一个盖住时，会留住吗？

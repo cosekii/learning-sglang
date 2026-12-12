@@ -13995,3 +13995,13 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **分数（本步，代理记录）**：R1–R5 **10/10**；R6 机械矩阵 2、人眼节奏／高亮 unrun，**不报 12/12**。十二项 #1 2、#2 2、#3 2、#4 **unrun（人眼）**、#5 **1**（红兼作焦点与拒绝）、#6 2、#7 2、#8 2、#9 2、#10 2、#11 2、#12 2；已评分 **21/22**，#4 与人眼 R6 待人工。
 - **提交**：`[d] Scope Step 6's signs to the example and grade each cold-read answer`，含组件、双语 deep、MDX、transcript、审计／冷读／抽屉脚本、六张图与全部 `.bot/out` 证据；推 `origin/tutorials`。
 - **下一步（本线）**：Step 6 只剩人眼 R6／#4 与真实儿童冷读，明确留 unrun；按 owner rule 不再等待，下一轮取本书下一个合格单元（Ch.18 `snippets-and-triggers` 的可读性缺口），不报本步完成。
+
+## lane d · 2026-12-12 01:20 · 下一单元：Ch.18 Step 6 说清第三行为什么被跳过、坏文件留下什么
+
+- **选单元**：Step 6 的人工项已明确 unrun；按 owner rule 不再等待，取本书下一个合格单元 **Inside Voxt Ch.18 `snippets-and-triggers` Step 6**（import 页）。源码复核：`internal/snippet/import.go:42-51` 在 `tooShort(key)` 时 `skipped++` 并 `continue`；`Voxt/app/snippets_transfer.go:62-100` 的 `readSnippetsFile` 在返回 `problem` 时直接结束，`snippet.Merge` 不会执行；`CHANGELOG.md:44` 写的是「A list that cannot be read is never overwritten」。
+- **修法（舞台／deep／MDX／transcript）**：第三条 import 行由泛泛的「不合要求」改成具体原因：桌面 `a 2-character trigger 地址 → skipped, counted`、手机 `地址 (2 chars) → skipped`（中文同义）；新增一条 `a file it cannot read imports nothing; the list stays as it is`（手机压成 `a file it cannot read imports nothing`）。双语 deep 的 On the stage 补同一例与「列表保持原样」，MDX 补 `MinWordless = 3` 与 `snippets_transfer.go:62-100` 来源；transcript 重生成。
+- **审计（新脚本 `scripts/voxt18-step6-import-audit.mjs`）**：静态断言组件、双语 deep、MDX 含这两条；浏览器在英 desktop、中 desktop、中 390 打开 `?step=6`，等 phase 4，断言可见 SVG 文本含 `地址` 的跳过原因与读不了文件的处理。正跑 **3 views、0 failure**；`NEGATIVE=1 NEG_PIN=d615f0fc` 在本单元前的文件上 **12 failure(s)** 后 `negative control ok`，证明它抓得住旧文案。
+- **硬门（dev 4329，收尾已停）**：build **122 页**；`BOOK=voxt ONLY=18 npm run transcript` **6 steps** 无 flag；英中 mobile 三宽 `no layout breaks`；readability Step 6 **0 mechanical**；`deep-check 18` **6 steps ok**；`zh-check` **all clear**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **分数与 finding**：这是一处 scoped 可读性修复，不重打整步分数，也不关闭 Step 6 的人工项；新增／关闭 finding **0／0**。Ch.18 Step 6 的人工视觉与真实儿童冷读同样未跑，不报完成。
+- **提交**：`[d] Say why Voxt's import skips a row and what a bad file leaves`，含组件、双语 deep、MDX、transcript、审计脚本和本节；推 `origin/tutorials`。
+- **下一步（本线）**：继续本书下一个合格单元；Step 6（Ch.17）与 Ch.18 的人工项保持 unrun。

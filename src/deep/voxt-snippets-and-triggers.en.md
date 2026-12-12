@@ -104,7 +104,7 @@ The mechanism is complete. Step 6 shows where snippets live and how a file of th
 ### On the stage
 
 - The page: search, sort, Add snippet; a save is checked (a trigger and a text, no twin, ≤ 80 / ≤ 10,000 characters).
-- **Import a JSON file**: at most 3 MB and 1,000 items; the trigger is its "trigger", "keyword" or "name", the text its "text", "expansion", "content" or "snippet" — Wispr Flow's and Raycast's exports too; misfits are skipped and counted.
+- **Import a JSON file**: at most 3 MB and 1,000 items; the trigger is its "trigger", "keyword" or "name", the text its "text", "expansion", "content" or "snippet" — Wispr Flow's and Raycast's exports too; misfits are skipped and counted. The third row is skipped only because `地址` is two Chinese characters, under `MinWordless = 3`; a file that cannot be read imports nothing and leaves the list unchanged.
 - **Merge**: a trigger you already have updates its text, the rest are added; the notice lasts 2 s, 3 s when it skipped some.
 - Two lines: retrying a dictation from History applies the snippets too; Transcribe only for now.
 - The closing question: a snippet lands as saved — is each Ch. 17 answer kept when the next one covers it?

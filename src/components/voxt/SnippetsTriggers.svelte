@@ -514,7 +514,7 @@
             <text x="390" y="214" class="mono">{t('my email address → ruiling@…', 'my email address → ruiling@…')}</text>
             {#if phase >= 2}
               <text x="390" y="236" class="mono">{t('我的邮箱 → zhao@example.com', '我的邮箱 → zhao@example.com')}</text>
-              <text x="390" y="258" class="detail">{t('a third row does not fit → skipped, counted', '第三行不合要求 → 跳过并计数')}</text>
+              <text x="390" y="258" class="detail">{t('a 2-character trigger 地址 → skipped, counted', '2 个字的暗号 地址 → 跳过并计数')}</text>
             {:else}
               <text x="390" y="236" class="detail">{t('reading the file…', '正在读文件…')}</text>
             {/if}
@@ -529,6 +529,8 @@
             <text x="38" y="368" class="detail">{t('retrying a dictation from History applies the snippets too', '从历史里重试一次听写，也会应用片段')}</text>
             <text x="28" y="390" class="pt">·</text>
             <text x="38" y="390" class="detail">{t('Transcribe only for now', '目前只用于 Transcribe')}</text>
+            <text x="28" y="412" class="pt">·</text>
+            <text x="38" y="412" class="detail">{t('a file it cannot read imports nothing; the list stays as it is', '读不了的文件什么也不导入，列表保持原样')}</text>
           {/if}
           {#if phase >= 5}
             <text x={W / 2} y="460" text-anchor="middle" class="cut">{t('A snippet lands as saved. And each Ch. 17 answer —', '片段原样落下。那第 17 章的每个答案 ——')}</text>
@@ -552,7 +554,7 @@
             <text x="30" y="370" class="mono">{t('my email → ruiling@…', 'my email → ruiling@…')}</text>
             <text x="30" y="392" class="mono">{phase >= 2 ? t('我的邮箱 → zhao@…', '我的邮箱 → zhao@…') : t('reading…', '正在读…')}</text>
             {#if phase >= 2}
-              <text x="30" y="414" class="detail">{t('a bad row → skipped, counted', '坏行 → 跳过并计数')}</text>
+              <text x="30" y="414" class="detail">{t('地址 (2 chars) → skipped', '地址（2 字）→ 跳过')}</text>
             {/if}
           {/if}
           {#if phase >= 3}
@@ -567,6 +569,8 @@
             <text x="32" y="600" class="detail">{t('retry from History applies them too', '从历史重试也应用片段')}</text>
             <text x="22" y="622" class="pt">·</text>
             <text x="32" y="622" class="detail">{t('Transcribe only for now', '目前只用于 Transcribe')}</text>
+            <text x="22" y="644" class="pt">·</text>
+            <text x="32" y="644" class="detail">{t('a file it cannot read imports nothing', '读不了的文件什么也不导入')}</text>
           {/if}
           {#if phase >= 5}
             <text x={W / 2} y="664" text-anchor="middle" class="cut">{t('A snippet lands as saved.', '片段原样落下。')}</text>
