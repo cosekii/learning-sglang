@@ -64,12 +64,12 @@ The list is merged. Step 4 shows the path it travelled to get there.
 - The command opens the file itself, so the app needs no access to the user's folders (`docs/dictionary-import.md:53-55`; `dictionary_cli.go:33-37`).
 - The socket is `dictionary.sock` in `~/Library/Application Support/VoxtNew`, mode 0600, with no network port (`dictapi.go:20-21`; `historyapi/server.go:98-111`).
 - The app merges on the socket's goroutine with `importData`, the same function the page import uses (`dictionary_socket.go:48-61`; `dictionary_import.go:106-126`).
-- Limits: a file over 8 MB is refused on both sides (`dictapi.go:26-28,131-134`), more than 10,000 terms is a format error (`dict.go:26-28,189-191`), and one connection is answered at a time (`dictapi.go:62-89`).
+- Limits: a file over 8 MB is refused on both sides (`dictapi.go:26-28,131-134`), more than 10,000 accepted terms is a format error (`dict.go:26-28,189-191,223-224`), and one connection is answered at a time (`dictapi.go:62-89`). A term over 80 characters is skipped and counted like the blank row, and only the first 10 aliases survive (`dict.go:41-58,64-75,165-175`).
 - The log keeps the counts, and on failure only "failed": never the file name, the terms or the error (`dictionary_socket.go:64-83`).
 
 ### In the sources
 
-`dictapi.Import` dials the Unix socket and writes one JSON line (`op`, base `name`, `bytes`, `dry_run`), then the file's bytes (`dictapi.go:131-159`). `Server.handle` reads that line, rejects a bad op and a file over `MaxBytes`, reads the body, calls the app's importer and writes one JSON reply (`:91-128`). `historyapi.Listen` makes the socket 0600 (`server.go:98-111`). `importForCommand` gives the merge 30 s and posts the log and refresh on the main thread (`dictionary_socket.go:52-61`). The command waits up to 2 minutes for the answer (`dictapi.go:30-35,144`). The 8 MB and 10,000 limits are the code's; the file name is constructed.
+`dictapi.Import` dials the Unix socket and writes one JSON line (`op`, base `name`, `bytes`, `dry_run`), then the file's bytes (`dictapi.go:131-159`). `Server.handle` reads that line, rejects a bad op and a file over `MaxBytes`, reads the body, calls the app's importer and writes one JSON reply (`:91-128`). `historyapi.Listen` makes the socket 0600 (`server.go:98-111`). `importForCommand` gives the merge 30 s and posts the log and refresh on the main thread (`dictionary_socket.go:52-61`). The command waits up to 2 minutes for the answer (`dictapi.go:30-35,144`). The 8 MB and 10,000-term limits are the code's, and the count is of accepted terms, not raw lines (`dict.go:165-175,189-191`); the file name is constructed.
 
 ### Next
 

@@ -54,8 +54,8 @@
     en: 'The file lists Ascend NPU with a new alias and a note, PostgreSQL with an alias, Sam, and one blank row. The dictionary shows Ascend NPU keeping its old note and gaining the alias, PostgreSQL added, Sam unchanged, the blank row counted as skipped, and the totals one added, one updated, one skipped.',
     zh: '文件里列出带新别名和新备注的 Ascend NPU、带别名的 PostgreSQL、Sam，以及一条空行。词典里 Ascend NPU 保留旧备注并补上新别名，PostgreSQL 新增，Sam 不变，空行记为跳过，合计新增一、更新一、跳过一。',
   }, {
-    en: 'The command card reads the file name and bytes, an arrow crosses a local socket named dictionary.sock with mode 0600 in the Application Support folder, and Voxt merges the file with the page importer and answers only the counts. A card lists the 8 MB file limit, 10,000 rows, one import at a time, and a log that keeps counts but never the file name or terms.',
-    zh: '命令卡自己读文件名和字节，箭头穿过 Application Support 文件夹里一个叫 dictionary.sock、权限 0600 的本机 socket，Voxt 用词典页的导入逻辑合并，只回答三个数。另一张卡列出 8 MB 文件上限、一万行、同一时间只处理一次导入，以及日志只留计数、从不留文件名或词条。',
+    en: 'The command card reads the file name and bytes, an arrow crosses a local socket named dictionary.sock with mode 0600 in the Application Support folder, and Voxt merges the file with the page importer and answers only the counts. A card lists the 8 MB file limit, 10,000 terms, one import at a time, and a log that keeps counts but never the file name or terms.',
+    zh: '命令卡自己读文件名和字节，箭头穿过 Application Support 文件夹里一个叫 dictionary.sock、权限 0600 的本机 socket，Voxt 用词典页的导入逻辑合并，只回答三个数。另一张卡列出 8 MB 文件上限、一万个词条、同一时间只处理一次导入，以及日志只留计数、从不留文件名或词条。',
   }, {
     en: 'Two commands appear: a dry run that prints would import one new, one updated, one skipped and saves nothing, and a JSON run that prints one object with added one, updated one, skipped one, no dry_run. Then an exit-code table: 0 done, 2 wrong arguments, 3 Voxt not running, 4 import stopped or a bad file, 5 the file does not exist or cannot be read.',
     zh: '先出现两条命令：一条 dry-run 打印「将新增一、更新一、跳过一」但不保存，一条 JSON 打印带新增一、更新一、跳过一、无 dry_run 的一个对象。然后是一张退出码表：0 完成、2 参数不对、3 Voxt 没开、4 导入停下或文件格式不对、5 文件不存在或读不到。',
@@ -354,7 +354,7 @@
           {#if phase >= 3}
             <rect x="12" y="400" width="276" height="130" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="24" y="424" class="detail">{t(`file ≤ ${VOXT_DICT_IMPORT_FILE_MAX_MB} MB`, `文件 ≤ ${VOXT_DICT_IMPORT_FILE_MAX_MB} MB`)}</text>
-            <text x="24" y="446" class="detail">{t(`≤ ${VOXT_DICT_IMPORT_MAX_ROWS.toLocaleString('en-US')} rows`, `≤ ${VOXT_DICT_IMPORT_MAX_ROWS.toLocaleString('en-US')} 行`)}</text>
+            <text x="24" y="446" class="detail">{t(`≤ ${VOXT_DICT_IMPORT_MAX_ROWS.toLocaleString('en-US')} terms`, `≤ ${VOXT_DICT_IMPORT_MAX_ROWS.toLocaleString('en-US')} 个词条`)}</text>
             <text x="24" y="468" class="detail">{t('one import at a time', '一次只处理一个导入')}</text>
             <text x="24" y="490" class="detail">{t('the log keeps counts, not words', '日志只留计数，不留词')}</text>
             <text x="24" y="512" class="detail" fill="var(--muted)">{t('the app log never gets the file name', 'app 日志拿不到文件名')}</text>
@@ -387,9 +387,9 @@
 
           {#if phase >= 3}
             <rect x="24" y="284" width="672" height="86" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="40" y="308" class="detail">{t(`file ≤ ${VOXT_DICT_IMPORT_FILE_MAX_MB} MB · ≤ ${VOXT_DICT_IMPORT_MAX_ROWS.toLocaleString('en-US')} rows · one import at a time`, `文件 ≤ ${VOXT_DICT_IMPORT_FILE_MAX_MB} MB · ≤ ${VOXT_DICT_IMPORT_MAX_ROWS.toLocaleString('en-US')} 行 · 一次只处理一个导入`)}</text>
+            <text x="40" y="308" class="detail">{t(`file ≤ ${VOXT_DICT_IMPORT_FILE_MAX_MB} MB · ≤ ${VOXT_DICT_IMPORT_MAX_ROWS.toLocaleString('en-US')} terms · one import at a time`, `文件 ≤ ${VOXT_DICT_IMPORT_FILE_MAX_MB} MB · ≤ ${VOXT_DICT_IMPORT_MAX_ROWS.toLocaleString('en-US')} 个词条 · 一次只处理一个导入`)}</text>
             <text x="40" y="332" class="detail">{t('the app log gets the counts, never the file name, the terms or the error', 'app 日志只拿到计数，从不拿文件名、词条或错误')}</text>
-            <text x="40" y="356" class="detail" fill="var(--muted)">{t(`a term is at most ${VOXT_DICT_IMPORT_MAX_TERM_CHARS} characters with ${VOXT_DICT_IMPORT_MAX_ALIASES} aliases`, `一个词最多 ${VOXT_DICT_IMPORT_MAX_TERM_CHARS} 个字、${VOXT_DICT_IMPORT_MAX_ALIASES} 个别名`)}</text>
+            <text x="40" y="356" class="detail" fill="var(--muted)">{t(`a term over ${VOXT_DICT_IMPORT_MAX_TERM_CHARS} characters is skipped · only ${VOXT_DICT_IMPORT_MAX_ALIASES} aliases kept`, `词超过 ${VOXT_DICT_IMPORT_MAX_TERM_CHARS} 个字就跳过 · 最多留 ${VOXT_DICT_IMPORT_MAX_ALIASES} 个别名`)}</text>
           {/if}
 
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('the socket lives in the app’s data folder, mode 0600, and has no network port; only your account can open it', 'socket 在 app 的数据文件夹里，权限 0600，没有网络端口；只有你的账号能打开')}</text>

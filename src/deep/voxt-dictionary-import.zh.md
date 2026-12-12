@@ -64,12 +64,12 @@
 - 命令自己打开文件，所以 app 不需要访问用户的文件夹（`docs/dictionary-import.md:53-55`；`dictionary_cli.go:33-37`）。
 - socket 是 `~/Library/Application Support/VoxtNew` 里的 `dictionary.sock`，权限 0600，没有网络端口（`dictapi.go:20-21`；`historyapi/server.go:98-111`）。
 - app 在这条 socket 的 goroutine 上用 `importData` 合并，也就是词典页导入用的同一个函数（`dictionary_socket.go:48-61`；`dictionary_import.go:106-126`）。
-- 上限：超过 8 MB 的文件两边都拒绝（`dictapi.go:26-28,131-134`），超过一万个词按格式错误处理（`dict.go:26-28,189-191`），同一时间只回答一个连接（`dictapi.go:62-89`）。
+- 上限：超过 8 MB 的文件两边都拒绝（`dictapi.go:26-28,131-134`），超过一万个可用词条按格式错误处理（`dict.go:26-28,189-191,223-224`），同一时间只回答一个连接（`dictapi.go:62-89`）。词超过 80 个字会像空行一样跳过并计数，别名只留前 10 个（`dict.go:41-58,64-75,165-175`）。
 - 日志只留计数，失败时只有一句「failed」：从不写文件名、词条或错误（`dictionary_socket.go:64-83`）。
 
 ### 源码里
 
-`dictapi.Import` 连上 Unix socket，先写一行 JSON（`op`、文件名 `name`、字节数 `bytes`、`dry_run`），再写文件字节（`dictapi.go:131-159`）。`Server.handle` 读这一行，拒绝坏 op 和超过 `MaxBytes` 的文件，读正文，调用 app 的导入函数，再写回一行 JSON（`:91-128`）。`historyapi.Listen` 把 socket 设成 0600（`server.go:98-111`）。`importForCommand` 给合并 30 秒，并在主线程记日志、刷新页面（`dictionary_socket.go:52-61`）。命令最多等 2 分钟拿回答（`dictapi.go:30-35,144`）。8 MB 和一万行是代码的上限；文件名是构造的。
+`dictapi.Import` 连上 Unix socket，先写一行 JSON（`op`、文件名 `name`、字节数 `bytes`、`dry_run`），再写文件字节（`dictapi.go:131-159`）。`Server.handle` 读这一行，拒绝坏 op 和超过 `MaxBytes` 的文件，读正文，调用 app 的导入函数，再写回一行 JSON（`:91-128`）。`historyapi.Listen` 把 socket 设成 0600（`server.go:98-111`）。`importForCommand` 给合并 30 秒，并在主线程记日志、刷新页面（`dictionary_socket.go:52-61`）。命令最多等 2 分钟拿回答（`dictapi.go:30-35,144`）。8 MB 和一万个词条是代码的上限，计的是可用词条，不是原始行数（`dict.go:165-175,189-191`）；文件名是构造的。
 
 ### 下一步
 
