@@ -92,8 +92,8 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [760, 780, 780, 780, 760, 760] : [560, 560, 560, 560, 560, 560])[step]);
-  const LP_PHONE = [716, 736, 704, 736, 716, 720];
+  const H = $derived((phone ? [760, 780, 476, 780, 760, 760] : [560, 560, 560, 560, 560, 560])[step]);
+  const LP_PHONE = [716, 736, 430, 736, 716, 720];
 
   const PHASE_COUNTS = [4, 6, 4, 5, 5, 5];
   const PHASE_MS = 900;
@@ -121,7 +121,7 @@
   const frames = $derived((phone ? [
     [{ x: 12, y: 62, w: 276, h: 300 }, { x: 12, y: 62, w: 276, h: 300 }, { x: 12, y: 62, w: 276, h: 300 }, { x: 12, y: 372, w: 276, h: 300 }],
     [{ x: 12, y: 62, w: 276, h: 190 }, { x: 12, y: 262, w: 276, h: 210 }, { x: 12, y: 262, w: 276, h: 210 }, { x: 12, y: 262, w: 276, h: 210 }, { x: 12, y: 262, w: 276, h: 210 }, { x: 12, y: 482, w: 276, h: 150 }],
-    [{ x: 12, y: 62, w: 276, h: 190 }, { x: 12, y: 62, w: 276, h: 190 }, { x: 12, y: 262, w: 276, h: 190 }, { x: 12, y: 460, w: 276, h: 140 }],
+    [{ x: 12, y: 46, w: 276, h: 80 }, { x: 12, y: 46, w: 276, h: 80 }, { x: 12, y: 134, w: 276, h: 200 }, { x: 12, y: 270, w: 276, h: 64 }],
     [{ x: 12, y: 62, w: 276, h: 250 }, { x: 12, y: 62, w: 276, h: 250 }, { x: 12, y: 322, w: 276, h: 210 }, { x: 12, y: 542, w: 276, h: 120 }, { x: 12, y: 542, w: 276, h: 120 }],
     [{ x: 12, y: 62, w: 276, h: 110 }, { x: 12, y: 186, w: 276, h: 150 }, { x: 12, y: 186, w: 276, h: 150 }, { x: 12, y: 186, w: 276, h: 150 }, { x: 12, y: 350, w: 276, h: 190 }],
     [{ x: 12, y: 82, w: 276, h: 104 }, { x: 12, y: 214, w: 276, h: 98 }, { x: 12, y: 342, w: 276, h: 170 }, { x: 12, y: 528, w: 276, h: 20 }, { x: 12, y: 556, w: 276, h: 144 }],
@@ -298,7 +298,6 @@
           {/each}
           {#if phase >= 1}
             <text x="34" y="220" class="detail">{t('text always stored', '文字一定存')}</text>
-            <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('recording kept only if KeepAudio, or a 7-day retry copy (Ch. 9 Step 5)', '录音只在开着 KeepAudio 或留作 7 天重试副本时保留（第 9 章第 5 步）')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="340" y="66" width="364" height="260" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -322,39 +321,33 @@
           <text x="318" y="463" class="detail">{t('red outline: current focus', '红框：当前焦点')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/activity/activity.go (Key, Day); home_activity_controller.go.', '出处：internal/activity/activity.go（Key、Day）；home_activity_controller.go。')}</text>
         {:else}
-          <rect x="12" y="62" width="276" height="190" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="28" y="86" class="label">{t('HISTORY · PAST DICTATIONS', '历史 · 过去的听写')}</text>
-          <text x="28" y="116" class="mono">09:12 · Send it to Priya.</text>
-          <text x="28" y="140" class="mono">09:40 · call Priya</text>
+          <rect x="12" y="46" width="276" height="80" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="28" y="64" class="label">{t('HISTORY · PAST DICTATIONS', '历史 · 过去的听写')}</text>
+          <text x="28" y="84" class="mono">09:12 · Send it to Priya.</text>
           {#if phase >= 1}
-            <text x="28" y="184" class="detail">{t('text always stored', '文字一定存')}</text>
-            <text x={W / 2} y={H - 44} text-anchor="middle" class="footnote">{t('recording kept only if KeepAudio,', '录音只在开着 KeepAudio 时保留，')}</text>
-            <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('or a 7-day retry copy (Ch. 9 Step 5)', '或留作 7 天重试副本（第 9 章第 5 步）')}</text>
+            <text x="28" y="106" class="detail">{t('text always stored', '文字一定存')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="12" y="262" width="276" height="190" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="28" y="286" class="label blue">{t('ACTIVITY:DAYS (NO WORDS)', 'ACTIVITY:DAYS（没有文字）')}</text>
-            <text x="28" y="312" class="mono">{'{"days": {'}</text>
-            <text x="28" y="334" class="mono">{'  "2026-12-01": {'}</text>
-            <text x="28" y="356" class="mono">{'    count: ' + todayCount + ', chars: ' + todayChars + ','}</text>
-            <text x="28" y="378" class="mono">{'    spoken: ' + todaySpoken + ','}</text>
-            <text x="28" y="400" class="mono">{'    audio_ms: ' + todayAudioMs}</text>
-            <text x="190" y="400" class="detail">{t('= ' + todayAudioMin + ' min', '= ' + todayAudioMin + ' 分钟')}</text>
-            <text x="28" y="422" class="mono">{'  }}}'}</text>
-            <text x="28" y="440" class="detail">{t('per day with results · no text stored', '有结果的日子才一条 · 不存文字')}</text>
+            <rect x="12" y="134" width="276" height="200" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="28" y="152" class="label blue">{t('ACTIVITY:DAYS (NO WORDS)', 'ACTIVITY:DAYS（没有文字）')}</text>
+            <text x="28" y="172" class="mono">{'{"days": {"2026-12-01": {'}</text>
+            <text x="28" y="190" class="mono">{'  count: ' + todayCount + ', chars: ' + todayChars + ','}</text>
+            <text x="28" y="208" class="mono">{'  spoken: ' + todaySpoken + ','}</text>
+            <text x="28" y="226" class="mono">{'  audio_ms: ' + todayAudioMs}</text>
+            <text x="190" y="226" class="detail">{t('= ' + todayAudioMin + ' min', '= ' + todayAudioMin + ' 分钟')}</text>
+            <text x="28" y="244" class="mono">{'  }}}'}</text>
+            <text x="28" y="264" class="detail">{t('per day with results · no text stored', '有结果的日子才一条 · 不存文字')}</text>
+            {#if phase >= 3}
+              <text x="28" y="286" class="detail">{t('a slot in the database file voxtnew.db', '数据库文件 voxtnew.db 里的一个格子')}</text>
+              <text x="28" y="304" class="detail">{t('Clear keeps it; Erase removes it', '清空留着它；清除成功才删')}</text>
+            {/if}
           {/if}
-          {#if phase >= 3}
-            <rect x="12" y="460" width="276" height="140" rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="28" y="478" class="detail">{t('a slot in the database file voxtnew.db', '数据库文件 voxtnew.db 里的一个格子')}</text>
-            <text x="28" y="502" class="detail">{t('Clear history keeps it', '清空历史留着它')}</text>
-            <text x="28" y="526" class="detail">{t('Erase removes it on success', '清除全部内容成功才删')}</text>
-          {/if}
-          <rect x="12" y="610" width="276" height="92" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x="24" y="630" class="label">{t('KEY', '图例')}</text>
-          <rect x="24" y="642" width="16" height="16" rx="2" fill="var(--accent)" stroke="var(--accent)" />
-          <text x="46" y="655" class="keytext">{t('blue = the counts document', '蓝色 = 计数文档')}</text>
-          <rect x="24" y="668" width="16" height="16" rx="2" fill="none" stroke="var(--eos)" stroke-width="3" />
-          <text x="46" y="681" class="keytext">{t('red outline = current focus', '红框 = 当前焦点')}</text>
+          <rect x="12" y="342" width="276" height="76" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="24" y="358" class="label">{t('KEY', '图例')}</text>
+          <rect x="24" y="366" width="16" height="16" rx="2" fill="var(--accent)" stroke="var(--accent)" />
+          <text x="46" y="379" class="keytext">{t('blue = the counts document', '蓝色 = 计数文档')}</text>
+          <rect x="24" y="386" width="16" height="16" rx="2" fill="none" stroke="var(--eos)" stroke-width="3" />
+          <text x="46" y="399" class="keytext">{t('red outline = current focus', '红框 = 当前焦点')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: activity.go; home_activity_controller.go.', '出处：activity.go；home_activity_controller.go。')}</text>
         {/if}
       {:else if step === 3}

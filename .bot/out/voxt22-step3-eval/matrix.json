@@ -10,7 +10,7 @@
       "hasMin": false,
       "hasSkip": false,
       "keyRight": null,
-      "sha": "e6bec96bfe75bc4a"
+      "sha": "373250066d518ff8"
     },
     "pf": {
       "counter": "03 / 06",
@@ -22,7 +22,7 @@
       "hasMin": true,
       "hasSkip": true,
       "keyRight": 681.7247009277344,
-      "sha": "477e2266f85624dc"
+      "sha": "13df26001760179b"
     }
   },
   "en1440_prev": {
@@ -36,7 +36,7 @@
       "hasMin": false,
       "hasSkip": false,
       "keyRight": null,
-      "sha": "b02d13d2ec0d58bc"
+      "sha": "346a832b9ec76a2e"
     },
     "pf": {
       "counter": "03 / 06",
@@ -48,7 +48,7 @@
       "hasMin": true,
       "hasSkip": true,
       "keyRight": 681.7247009277344,
-      "sha": "321200210d68ef61"
+      "sha": "65312e6cf62de2e5"
     }
   },
   "zh1440_direct": {
@@ -62,7 +62,7 @@
       "hasMin": false,
       "hasSkip": false,
       "keyRight": null,
-      "sha": "878d6c42b94d15f6"
+      "sha": "9fff1d6bf6c253d9"
     },
     "pf": {
       "counter": "03 / 06",
@@ -74,7 +74,7 @@
       "hasMin": true,
       "hasSkip": true,
       "keyRight": 679.2247619628906,
-      "sha": "d9794ff2f055b127"
+      "sha": "3bd7e5ac927ba896"
     }
   },
   "zh1440_prev": {
@@ -88,7 +88,7 @@
       "hasMin": false,
       "hasSkip": false,
       "keyRight": null,
-      "sha": "a27d6bb49001aa9a"
+      "sha": "d0eb80edae06829e"
     },
     "pf": {
       "counter": "03 / 06",
@@ -100,7 +100,7 @@
       "hasMin": true,
       "hasSkip": true,
       "keyRight": 679.2247619628906,
-      "sha": "0c9e0c0161df3c56"
+      "sha": "ba7733253aab2eab"
     }
   },
   "zh390_direct": {
@@ -114,7 +114,7 @@
       "hasMin": false,
       "hasSkip": false,
       "keyRight": null,
-      "sha": "f5508ac4b172d20f"
+      "sha": "638960d92570987e"
     },
     "pf": {
       "counter": "03 / 06",
@@ -125,8 +125,8 @@
       "hasActivity": true,
       "hasMin": true,
       "hasSkip": true,
-      "keyRight": 214.77589416503906,
-      "sha": "bc2c2b68fd3b362a"
+      "keyRight": 214.78076171875,
+      "sha": "ccdfdfe5d4e47e02"
     }
   },
   "zh390_prev": {
@@ -140,7 +140,7 @@
       "hasMin": false,
       "hasSkip": false,
       "keyRight": null,
-      "sha": "a0d24d3705791247"
+      "sha": "54984ba0d9693dcb"
     },
     "pf": {
       "counter": "03 / 06",
@@ -151,8 +151,218 @@
       "hasActivity": true,
       "hasMin": true,
       "hasSkip": true,
-      "keyRight": 214.77589416503906,
-      "sha": "3d15b6f3d0d4eea9"
+      "keyRight": 214.78076171875,
+      "sha": "aaa7ce452a88be69"
+    }
+  },
+  "vertical": {
+    "zh-360-direct": {
+      "step": "2",
+      "phase": "3",
+      "docHeight": 1001,
+      "innerHeight": 844,
+      "svg": {
+        "top": 225.7,
+        "bottom": 737.9
+      },
+      "caption": {
+        "top": 750.9,
+        "bottom": 872.7
+      },
+      "controls": {
+        "top": 744.5,
+        "bottom": 949.1
+      },
+      "legend": {
+        "top": 600,
+        "bottom": 614
+      },
+      "mech": {
+        "top": 418.2,
+        "bottom": 433.2
+      }
+    },
+    "zh-360-prev": {
+      "step": "2",
+      "phase": "3",
+      "docHeight": 1001,
+      "innerHeight": 844,
+      "svg": {
+        "top": 225.7,
+        "bottom": 737.9
+      },
+      "caption": {
+        "top": 750.9,
+        "bottom": 872.7
+      },
+      "controls": {
+        "top": 744.5,
+        "bottom": 949.1
+      },
+      "legend": {
+        "top": 600,
+        "bottom": 614
+      },
+      "mech": {
+        "top": 418.2,
+        "bottom": 433.2
+      }
+    },
+    "zh-390-direct": {
+      "step": "2",
+      "phase": "3",
+      "docHeight": 1048,
+      "innerHeight": 844,
+      "svg": {
+        "top": 225.7,
+        "bottom": 785.5
+      },
+      "caption": {
+        "top": 798.5,
+        "bottom": 920.3
+      },
+      "controls": {
+        "top": 792.1,
+        "bottom": 996.7
+      },
+      "legend": {
+        "top": 633.7,
+        "bottom": 649.7
+      },
+      "mech": {
+        "top": 436.2,
+        "bottom": 453.2
+      }
+    },
+    "zh-390-prev": {
+      "step": "2",
+      "phase": "3",
+      "docHeight": 1048,
+      "innerHeight": 844,
+      "svg": {
+        "top": 225.7,
+        "bottom": 785.5
+      },
+      "caption": {
+        "top": 798.5,
+        "bottom": 920.3
+      },
+      "controls": {
+        "top": 792.1,
+        "bottom": 996.7
+      },
+      "legend": {
+        "top": 633.7,
+        "bottom": 649.7
+      },
+      "mech": {
+        "top": 436.2,
+        "bottom": 453.2
+      }
+    },
+    "zh-430-direct": {
+      "step": "2",
+      "phase": "3",
+      "docHeight": 1090,
+      "innerHeight": 844,
+      "svg": {
+        "top": 203.7,
+        "bottom": 826.9
+      },
+      "caption": {
+        "top": 839.9,
+        "bottom": 961.7
+      },
+      "controls": {
+        "top": 833.5,
+        "bottom": 1038.1
+      },
+      "legend": {
+        "top": 658.4,
+        "bottom": 675.4
+      },
+      "mech": {
+        "top": 438.4,
+        "bottom": 456.4
+      }
+    },
+    "zh-430-prev": {
+      "step": "2",
+      "phase": "3",
+      "docHeight": 1090,
+      "innerHeight": 844,
+      "svg": {
+        "top": 203.7,
+        "bottom": 826.9
+      },
+      "caption": {
+        "top": 839.9,
+        "bottom": 961.7
+      },
+      "controls": {
+        "top": 833.5,
+        "bottom": 1038.1
+      },
+      "legend": {
+        "top": 658.4,
+        "bottom": 675.4
+      },
+      "mech": {
+        "top": 438.4,
+        "bottom": 456.4
+      }
+    },
+    "en-390-direct": {
+      "step": "2",
+      "phase": "3",
+      "docHeight": 1048,
+      "innerHeight": 844,
+      "svg": {
+        "top": 225.7,
+        "bottom": 785.5
+      },
+      "caption": {
+        "top": 798.5,
+        "bottom": 920.3
+      },
+      "controls": {
+        "top": 792.1,
+        "bottom": 996.7
+      },
+      "legend": {
+        "top": 633.7,
+        "bottom": 649.7
+      },
+      "mech": {
+        "top": 436.2,
+        "bottom": 453.2
+      }
+    },
+    "en-390-prev": {
+      "step": "2",
+      "phase": "3",
+      "docHeight": 1048,
+      "innerHeight": 844,
+      "svg": {
+        "top": 225.7,
+        "bottom": 785.5
+      },
+      "caption": {
+        "top": 798.5,
+        "bottom": 920.3
+      },
+      "controls": {
+        "top": 792.1,
+        "bottom": 996.7
+      },
+      "legend": {
+        "top": 633.7,
+        "bottom": 649.7
+      },
+      "mech": {
+        "top": 436.2,
+        "bottom": 453.2
+      }
     }
   }
 }

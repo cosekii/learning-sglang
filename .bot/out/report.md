@@ -14169,3 +14169,18 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **证据**：`sequence.json`＋`seq-*-p0..p3.png`（24 帧）、`matrix.json`＋12 帧、`visual-sequence.json`、`visual-phone-tall.json`、`coldread.json`、`zh390-tall-2x.png`。
 - **提交**：`[d] Derive all four Ch.22 Step 3 counts and review the legend with a phase sequence`，含组件、双语 deep、生成 transcript、newcomer 冷读、序列／图例证据与本节；推 `origin/tutorials`。
 - **下一步（本线）**：图例在 390×844 首屏仍需滚动，留给主人实看；下一单元取 Ch.23／24／26 或附录的同类缺口。
+
+## lane d · 2026-12-12 04:15 · Ch.22 Step 3 复审收口三：手机纵向预算重排、去 KeepAudio 脚注、普通视口复审
+
+- **① 手机纵向预算（EVAL §167）**：手机 Step 3 由 H=780 压到 **476**：历史框只留一行摘要、activity 框并入 key/clear 行、图例成 342–418 的小 KEY 框；删掉 `KeepAudio／7 天重试` 两行脚注。`matrix.mjs` 现在在 **zh 360／390／430 × direct／previous 与 en 390 × direct／previous** 都断言：`caption.top ≤ innerHeight`、`controls.top ≤ innerHeight`、legend 底 ≤ innerHeight、机制（chars）底 ≤ innerHeight。实测（`matrix.json.vertical`）：
+  - 360：doc **1001**，svg 225.7–737.9，caption **750.9**，controls **744.5**，legend 底 **614.0**，chars 底 **433.2**
+  - 390：doc **1048**，svg 225.7–785.5，caption **798.5**，controls **792.1**，legend 底 **649.7**，chars 底 **453.2**
+  - 430：doc **1090**，svg 203.7–826.9，caption **839.9**，controls **833.5**，legend 底 **675.4**，chars 底 **456.4**
+  四道 gate 在 8 个入口全过；不再用 390×1400 的高视口帧替代 390×844。
+- **② 去 off-topic 脚注并重跑 newcomer 冷读**：Step 3 桌面与手机的 `KeepAudio／7 天重试副本（Ch. 9 Step 5）` 已删；scope 仍是 `newcomer: current chapter Steps 1-3 only`。重跑（`coldread.json`）：两读者 **Q1／Q2／Q3 正确、Q4／Q6 NONE**；逐词检查当前 Steps 1–3——history＝past dictations、voxtnew.db＝database file、key＝slot、day＝on your Mac，KeepAudio/retry 已不在本步，故**洞 0**（模型 NONE 只作旁证，不作唯一依据）。
+- **Q5 如实保留失败**：`qwen3:4b` 本轮给 `3200／3600／1500000／25`，**漏掉 count 4** 且把 25 当数字；`qwen3:30b` 只给四个字段含义、**没给任何数值**。不把 Q5 写成通过；R5 的 2 只依据舞台 `audio_ms: 1500000 = 25 min` 的对照，不由冷读背书。
+- **③ 普通 390×844 的图例与相位复审**：`sequence.json`＋`seq-*-p0..p3.png` 重采六入口；`visual-sequence.json` 中 `qwen2.5vl:7b` 在 **普通 390×844** 的 zh390 direct 与 previous 都读出「蓝色＝计数文档、红框＝当前焦点」，桌面四入口同样正确；相位 p0→1 加 `text always stored`、p1→2 出现 `ACTIVITY:DAYS` JSON、p2→3 加 database/clear 行，每相一处可见变化。故 **#5=2、R6=2（图像代理）**，且证据来自普通视口，不是高视口。
+- **评分（本轮）**：R1 **2**／R2 **2**／R3 **2**／R4 **2**／R5 **2**（仅舞台对照，Q5 冷读失败已记）／R6 **2（图像代理）**＝**12/12**；洞 0（逐词检查）。十二项 #2／#3／#4／#5／#7–#12＝**2（#4／#5 为图像代理）**，#1／#6 不适用。**边界**：人眼最终验收仍归主人；手机 430 的 caption 顶 839.9 贴近首屏底，controls 首行可见但按钮仍要滚动。
+- **硬门（dev 4329，收尾已停）**：`npm run build` **122 页**；`BOOK=voxt ONLY=22 npm run transcript` **6 steps** 无 flag；英中 mobile 三宽与 `STEP=3 LANG=zh` 三宽均 `no layout breaks`；`STEP=3 npm run readability` **0 mechanical**；`deep-check 22` **6 steps ok**；`zh-check` **all clear**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **提交（源码＋证据同一次）**：`[d] Fit Ch.22 Step 3 on a phone screen and drop the KeepAudio footnote`，含组件、生成 transcript、矩阵／纵向、序列／图例、newcomer 冷读证据与本节；推 `origin/tutorials`。
+- **下一步（本线）**：人眼最终验收归主人；下一单元取 Ch.23／24／26 或附录的同类缺口。

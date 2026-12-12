@@ -71,6 +71,58 @@ out.zh1440_direct = await run('zh1440-direct', { lang: 'zh' });
 out.zh1440_prev = await run('zh1440-prev', { lang: 'zh', prev: true });
 out.zh390_direct = await run('zh390-direct', { width: 390, height: 844, mobile: true, lang: 'zh' });
 out.zh390_prev = await run('zh390-prev', { width: 390, height: 844, mobile: true, lang: 'zh', prev: true });
+
+const metrics = (page) => page.evaluate(`(() => {
+  const fig = document.querySelector('figure.viz');
+  const svg = document.querySelector('figure.viz svg');
+  const cap = document.querySelector('.controls .caption');
+  const ctl = document.querySelector('.controls');
+  const key = [...document.querySelectorAll('svg text')].find(n => n.textContent.trim() === 'KEY' || n.textContent.trim() === '图例');
+  const mech = [...document.querySelectorAll('svg text')].find(n => n.textContent.includes('chars'));
+  const r = (el) => el ? (() => { const b = el.getBoundingClientRect(); return { top: +b.top.toFixed(1), bottom: +b.bottom.toFixed(1) }; })() : null;
+  return { step: fig && fig.getAttribute('data-animation-step'), phase: fig && fig.getAttribute('data-animation-phase'),
+    docHeight: document.documentElement.scrollHeight, innerHeight: window.innerHeight,
+    svg: r(svg), caption: r(cap), controls: r(ctl), legend: r(key), mech: r(mech) };
+})()`);
+
+async function vertical(name, { width, lang = 'zh', prev = false }) {
+  const page = await browser.tab({ width, height: 844, mobile: true });
+  if (lang === 'zh') { await page.goto(BASE + '?step=2'); await page.evaluate(`localStorage.setItem('lang','zh')`); }
+  if (prev) {
+    await page.goto(BASE + '?step=2');
+    await waitFor(page, (s) => s.step === '1', 'step 2');
+    await page.press('ArrowRight');
+  } else {
+    await page.goto(BASE + '?step=3');
+  }
+  const t0 = Date.now();
+  while (Date.now() - t0 < 10000) {
+    const s = await metrics(page);
+    if (s.step === '2' && s.phase === '3') { await page.close(); return s; }
+    await sleep(25);
+  }
+  await page.close();
+  throw new Error('vertical timeout ' + name);
+}
+
+out.vertical = {};
+for (const w of [360, 390, 430]) {
+  for (const prev of [false, true]) {
+    const key = `zh-${w}-${prev ? 'prev' : 'direct'}`;
+    const s = await vertical(key, { width: w, prev });
+    const ok = s.caption && s.caption.top <= s.innerHeight && s.controls && s.controls.top <= s.innerHeight && s.legend && s.legend.bottom <= s.innerHeight && s.mech && s.mech.bottom <= s.innerHeight;
+    if (!ok) throw new Error('vertical gate failed ' + key + ' ' + JSON.stringify(s));
+    out.vertical[key] = s;
+  }
+}
+for (const prev of [false, true]) {
+  const key = `en-390-${prev ? 'prev' : 'direct'}`;
+  const s = await vertical(key, { width: 390, lang: 'en', prev });
+  const ok = s.caption && s.caption.top <= s.innerHeight && s.controls && s.controls.top <= s.innerHeight && s.legend && s.legend.bottom <= s.innerHeight && s.mech && s.mech.bottom <= s.innerHeight;
+  if (!ok) throw new Error('vertical gate failed ' + key + ' ' + JSON.stringify(s));
+  out.vertical[key] = s;
+}
+
 browser.close();
 writeFileSync(`${OUT}/matrix.json`, JSON.stringify(out, null, 2));
 console.log(JSON.stringify(out, null, 2));
