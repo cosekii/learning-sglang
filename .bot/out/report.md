@@ -1,3 +1,19 @@
+## 2026-12-12 12:10 PST · lane k2 · ML Systems Ch.41 Step 4：fused QKV 拆回 attention 输入
+
+- **范围与选单**：开始 HEAD＝`787301b4`，工作树干净。Direction 指定的 Ch.40 Steps 4／5 已推，Ch.41 Step 3 已由 `458c8a5d` 推送；只读复核确认开放 ML P0／P1 均已有已推修复材料，本轮不重复返工。只续 Ch.41 Step 4 与 Step 3→4 接缝，同步双语 deep／MDX、numbers、规划、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本轮形成新步材料，修复既有 review finding **0**，新增／关闭 finding **0／0**；Ch.41 按 direction 保持 `ready:false`，`transcript/README.md` 最终零 diff。
+- **机制与来源**：固定 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`。`llama.py:209-210` 给出 `q_size=2048`、`kv_size=512`；`251-255` 执行 `qkv_proj(hidden_states)`、`split([q_size,kv_size,kv_size],dim=-1)`、`rotary_emb(positions,q,k)` 并返回 q/k/v；`283-295` 随后调用 `attn(q,k,v,forward_batch)` 和范围外的 `o_proj`。八相依次演 earlier output `hidden_states [2048]` 与已存 `[3072×2048]` 权重、一次调用得到 `qkv [3072]`、Q/K/V 三段特征、Q/K 旋转且 V 不变、helper 返回、attention 消费。台上明确权重行与 activation 最后一维是不同对象，feature 是一个数；边界为 `0:2048`、`2048:2560`、`2560:3072`，无空缺或重叠。构造形状与位置不冒充实测 activation 数值或性能。
+- **接缝与章末**：Step 3 的下一问改为「forward 怎样为 attention 拆开 QKV」，不再暗示 attention 自己拆分。Step 4 末相保留 stored weight → fused activation → split → rotary → return → attention output 全链，并以一次调用得到三个 attention 输入收束本章；没有虚构下一章问题。fused 布局只声明一次调用可产生三者，源码未给设计动机或速度收益。
+- **独立复审与冷读**：`pstack-reviewer` 因配置模型不存在未运行，general fallback 完成源码、实现和 live-DOM 复审。首轮 NO-GO 指出舞台缺精确 rotary 调用、手机缺权重形状、`native` 未解释和审计 `\s` 转义损坏；第二轮发现手机把 return 画在 rotary 前。逐项补齐并给审计加 whitespace 负控与 `rotaryTop < returnTop` 相位／reduced-motion 断言后，同一 reviewer 终审 **GO：R1–R6＝12/12，原十二项＝24/24，0 内容洞、0 个 live-DOM 显示洞、0 审计证据洞**。独立 newcomer 只读此前步骤和指定回指 transcript，复读 **GO，剩余理解洞 0**。R1：「模型用保存的 QKV 表算出一个长列表，切成 Q、K、V，按位置旋转 Q 和 K，再把三者交给 attention。」以上是作者侧材料，不是协调 verdict 或真实儿童冷读。scoped M/S/F/X＝**1/0/0/0**。
+- **最终硬门**：最终 `ready:false` 树上 `npm run build` **124 页**通过。Ch.41 transcript 连续两次 SHA-256 均为 `e9e3f34c7ec4fd68eee2676387b17b13c151d14e66ed27e59c2f7504f0eb089a`，**4 步、0 flags**；Step 4 readability **0 机械问题**；deep-check **ok（4 steps）**；zh-check **all clear**；英文整章及中文 Step 4 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 检查使用临时 `ready:true`，结束后已恢复 `ready:false` 并移除生成索引。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/ml41-audit/report-s4.json` 记录 **15 stage entries、104 ordinary＋2 reduced＝106 stage states、8 deep entries、`failures=[]`**。覆盖英中桌面、英中三宽手机、direct／previous、reduced-motion 和英中四宽 drawer。探针逐相核对 projection、三段边界、精确 rotary 调用、rotary→return→attention 顺序、caption／ARIA、文字出界／重叠、颜色变量、字号、手机纵向预算、drawer 焦点和 KaTeX／表格容纳；另验 `hidden_states` 不被 whitespace 归一化破坏。最低可见 SVG 为桌面 **10.130859 CSS px**、手机 **10.208333 CSS px**；手机 controls 最大底边 **835.65625 px**。复跑：`STEP=4 BASE=http://localhost:4975/learning-sglang/ml-sys/ch/41-weight-loading/ node scripts/ml41-audit.mjs`。
+- **图像、环境与剩余**：代表图 `.bot/out/ml41-audit/s4-en-1440-direct-final.png` 与 `.bot/out/ml41-audit/s4-zh-390-direct-final.png` 已生成；当前模型与 reviewer 均不能读取 PNG，**PNG 视觉检查和真实儿童冷读继续 unrun**，不声称通过。未运行真实 SGLang、模型、GPU、checkpoint 加载、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4975** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4975`，打开 `http://localhost:4975/learning-sglang/ml-sys/ch/41-weight-loading/?step=4`。下一单元先重读 direction，再取最老且无已推修复的合格 k2 项，不自行把 Ch.41 改为 ready。
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.41 Step 4，一次投影得到 3,072 个 fused 特征，再拆成 Q/K/V、旋转 Q/K 并送入 attention。
+general reviewer 两轮整改后 GO：12/12、24/24、0＋0 洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 15 entries、106 stage states＋8 deep states 零失败，含 reduced-motion、精确调用和顺序断言。代表图未目检；Ch.41 保持 `ready:false`。
+
+---
+
 ## 2026-12-12 10:12 PST · lane k2 · ML Systems Ch.41 Step 3：形状检查后原地写入 Q/K/V
 
 - **范围与选单**：开始 HEAD＝`1cf68f9d`，工作树干净。开放 ML P0／P1 均已有已推修复材料，本轮不重复返工；只续 Ch.41 Step 3 与 Step 2→3 接缝，不改其他章、其他书或 `.bot/memory/`。本轮形成新步材料，修复既有 review finding **0**，新增／关闭 finding **0／0**；Ch.41 最终保持 `ready:false`，`src/ml-sys/chapters.ts` 和 `transcript/README.md` 最终零 diff。

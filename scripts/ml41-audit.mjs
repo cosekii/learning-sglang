@@ -3,8 +3,8 @@ import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4968/learning-sglang/ml-sys/ch/41-weight-loading/';
 const STEP = Number(process.env.STEP || '1');
-const TOTAL_STEPS = 3;
-const FINAL_PHASE = STEP === 3 ? 7 : 4;
+const TOTAL_STEPS = 4;
+const FINAL_PHASE = [4, 4, 7, 7][STEP - 1];
 const OUT = new URL('../.bot/out/ml41-audit/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -59,7 +59,7 @@ const stateExpression = `(() => {
       if (x > 1 && y > 1) footnoteCollisions.push({ text: el.textContent.trim(), x, y });
     }
   }
-  const mechanism = [...fig.querySelectorAll('[data-checkpoint-tensor], [data-qkv-slot], [data-weight-total], [data-name-map], [data-destination-band], [data-routing-summary], [data-copy-source], [data-copy-band], [data-shape-check], [data-copy-summary], [data-copy-ledger]')].map((el) => ({
+  const mechanism = [...fig.querySelectorAll('[data-checkpoint-tensor], [data-qkv-slot], [data-weight-total], [data-name-map], [data-destination-band], [data-routing-summary], [data-copy-source], [data-copy-band], [data-shape-check], [data-copy-summary], [data-copy-ledger], [data-forward-input], [data-forward-call], [data-forward-output], [data-forward-segment], [data-forward-return], [data-forward-attention]')].map((el) => ({
     kind: el.hasAttribute('data-checkpoint-tensor') ? 'tensor'
       : el.hasAttribute('data-qkv-slot') ? 'qkv'
       : el.hasAttribute('data-weight-total') ? 'total'
@@ -69,9 +69,15 @@ const stateExpression = `(() => {
       : el.hasAttribute('data-copy-band') ? 'copy-band'
       : el.hasAttribute('data-shape-check') ? 'shape-check'
       : el.hasAttribute('data-copy-ledger') ? 'ledger'
-      : el.hasAttribute('data-copy-summary') ? 'copy-summary' : 'summary',
-    id: el.getAttribute('data-checkpoint-tensor') || el.getAttribute('data-name-map') || el.getAttribute('data-destination-band') || el.getAttribute('data-copy-source') || el.getAttribute('data-copy-band') || el.getAttribute('data-copy-ledger'),
-    state: el.getAttribute('data-state'), text: el.textContent.replace(/\s+/g, ' ').trim(),
+      : el.hasAttribute('data-copy-summary') ? 'copy-summary'
+      : el.hasAttribute('data-forward-input') ? 'forward-input'
+      : el.hasAttribute('data-forward-call') ? 'forward-call'
+      : el.hasAttribute('data-forward-output') ? 'forward-output'
+      : el.hasAttribute('data-forward-segment') ? 'forward-segment'
+      : el.hasAttribute('data-forward-return') ? 'forward-return'
+      : el.hasAttribute('data-forward-attention') ? 'forward-attention' : 'summary',
+    id: el.getAttribute('data-checkpoint-tensor') || el.getAttribute('data-name-map') || el.getAttribute('data-destination-band') || el.getAttribute('data-copy-source') || el.getAttribute('data-copy-band') || el.getAttribute('data-copy-ledger') || el.getAttribute('data-forward-input') || el.getAttribute('data-forward-call') || el.getAttribute('data-forward-output') || el.getAttribute('data-forward-segment'),
+    state: el.getAttribute('data-state'), text: el.textContent.replace(/\\s+/g, ' ').trim(),
   }));
   const vars = new Set();
   for (const el of svg.querySelectorAll('*')) for (const name of ['fill', 'stroke']) {
@@ -82,7 +88,10 @@ const stateExpression = `(() => {
   const controls = document.querySelector('.controls')?.getBoundingClientRect();
   const counter = document.querySelector('.counter')?.getBoundingClientRect();
   const captionEl = document.querySelector('.caption');
+  const rotaryTop = texts.find((r) => r.text.includes('rotary_emb(positions, q, k)'))?.top;
+  const returnTop = texts.find((r) => r.text.includes('forward_prepare_native'))?.top;
   return {
+    rotaryTop, returnTop,
     phase: +fig.dataset.animationPhase,
     finalPhase: +fig.dataset.animationFinalPhase,
     counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(),
@@ -101,6 +110,7 @@ const stateExpression = `(() => {
   };
 })()`;
 new Function(stateExpression);
+if (!stateExpression.includes('replace(/\\s+/g')) throw new Error('mechanism text whitespace guard drifted');
 
 async function stageEntry(lang, width, height, entry, reduced = false) {
   const scope = `${STEP === 1 ? '' : `s${STEP}-`}${lang}-${width}-${entry}${reduced ? '-reduced' : ''}`;
@@ -175,7 +185,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
               if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
             }
           }
-        } else {
+        } else if (STEP === 3) {
           const cases = [
             { id: 'q', start: '0', end: '2,047', size: '2,048', values: '[1, 2, 3]' },
             { id: 'k', start: '2,048', end: '2,559', size: '512', values: '[4, 5, 6]' },
@@ -215,6 +225,44 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
               if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
             }
           }
+        } else {
+          const output = state.mechanism.find((m) => m.kind === 'forward-output');
+          const expectedOutput = reduced || state.phase >= 1 ? 'computed' : 'waiting';
+          if (output?.state !== expectedOutput) fail(scope, `phase ${state.phase} forward output=${output?.state}, expected ${expectedOutput}`);
+          const segments = state.mechanism.filter((m) => m.kind === 'forward-segment');
+          const expectedCount = reduced ? 3 : Math.min(Math.max(state.phase - 1, 0), 3);
+          if (segments.length !== expectedCount) fail(scope, `phase ${state.phase} forward segments=${segments.length}, expected ${expectedCount}`);
+          for (const segment of segments) {
+            const index = { q: 0, k: 1, v: 2 }[segment.id];
+            const expectedState = reduced || state.phase >= 7 ? 'consumed'
+              : state.phase >= 6 ? 'returned'
+              : state.phase >= 5 ? (segment.id === 'v' ? 'unchanged' : 'rotated')
+              : 'split';
+            if (segment.state !== expectedState) fail(scope, `phase ${state.phase} ${segment.id}=${segment.state}, expected ${expectedState}`);
+            if (index === undefined) fail(scope, `unknown forward segment ${segment.id}`);
+          }
+          const returned = state.mechanism.find((m) => m.kind === 'forward-return');
+          const expectedReturn = reduced || state.phase >= 6 ? 'returned' : 'waiting';
+          if (returned?.state !== expectedReturn) fail(scope, `phase ${state.phase} return=${returned?.state}, expected ${expectedReturn}`);
+          const attention = state.mechanism.find((m) => m.kind === 'forward-attention');
+          const expectedAttention = reduced || state.phase >= 7 ? 'consumed' : 'waiting';
+          if (attention?.state !== expectedAttention) fail(scope, `phase ${state.phase} attention=${attention?.state}, expected ${expectedAttention}`);
+          if (state.phase < 2 && segments.length) fail(scope, 'negative control: split outputs appeared before split');
+          if (state.phase < 5 && segments.some((m) => m.state === 'rotated' || m.state === 'unchanged')) fail(scope, 'negative control: RoPE result appeared before its phase');
+          if (state.phase < 5 && state.visibleText.includes('rotary_emb(positions, q, k)')) fail(scope, 'negative control: rotary call appeared before its phase');
+          if (state.phase >= 5 && (state.rotaryTop === undefined || state.returnTop === undefined || state.rotaryTop >= state.returnTop)) {
+            fail(scope, `phase ${state.phase} rotary/return order rotary=${state.rotaryTop} return=${state.returnTop}`);
+          }
+          if (state.phase < 7 && state.visibleText.includes('attention output')) fail(scope, 'negative control: attention output appeared before its consumer phase');
+          if (state.phase === state.finalPhase) {
+            for (const required of ['hidden_states', '[3,072×2,048]', lang === 'zh' ? 'feature = 一个数' : 'feature = one number', 'qkv_proj(hidden_states)', '3,072', 'q = qkv[0:2,048]', 'k = qkv[2,048:2,560]', 'v = qkv[2,560:3,072]', 'rotary_emb(positions, q, k)', 'return q', 'attn(q', 'forward_batch', 'attention output', lang === 'zh' ? '本章结束' : 'Chapter closes']) {
+              if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+            for (const id of ['q', 'k', 'v']) {
+              const segment = segments.find((m) => m.id === id);
+              if (segment?.state !== 'consumed') fail(scope, `final ${id} was not consumed by attention`);
+            }
+          }
         }
         if (state.phase === state.finalPhase) writeFileSync(`${OUT}${scope}-final.png`, await page.screenshot());
       }
@@ -223,7 +271,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
     }
     if (!reduced && seen.size !== FINAL_PHASE + 1) fail(scope, `expected ${FINAL_PHASE + 1} phases, got ${[...seen]}`);
     if (reduced && (!seen.has(FINAL_PHASE) || states.length !== 1)) fail(scope, 'reduced motion did not land directly on final phase');
-    const reducedRequired = STEP === 1 ? 'Q = 4 × K = 4 × V' : STEP === 2 ? '3,072 rows' : 'K_bad';
+    const reducedRequired = STEP === 1 ? 'Q = 4 × K = 4 × V' : STEP === 2 ? '3,072 rows' : STEP === 3 ? 'K_bad' : 'attention output';
     if (signatures.size < (reduced ? 1 : FINAL_PHASE + 1) || (reduced && !states[0].visibleText.includes(reducedRequired))) {
       fail(scope, 'mechanism evidence did not change or reduced final lost records');
     }

@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { LOAD_MODEL_SGLANG_COMMIT, LOAD_MODEL_INPUT_SIZE, LOAD_MODEL_SHARDS, LOAD_MODEL_QKV_OUTPUT_SIZE, LOAD_MODEL_QKV_ELEMENTS, LOAD_MODEL_TOTAL_ELEMENTS, LOAD_MODEL_TOTAL_BYTES, LOAD_MODEL_TOTAL_MIB, LOAD_MODEL_BYTES_PER_MIB, LOAD_MODEL_NAME_PREFIX, LOAD_MODEL_QKV_NAME, LOAD_MODEL_QKV_MAPPING, LOAD_MODEL_COPY_SAMPLES, LOAD_MODEL_BAD_K_ROWS, LOAD_MODEL_KV_OUTPUT_SIZE } from '../../ml-sys/numbers';
+  import { LOAD_MODEL_SGLANG_COMMIT, LOAD_MODEL_INPUT_SIZE, LOAD_MODEL_SHARDS, LOAD_MODEL_QKV_OUTPUT_SIZE, LOAD_MODEL_QKV_ELEMENTS, LOAD_MODEL_TOTAL_ELEMENTS, LOAD_MODEL_TOTAL_BYTES, LOAD_MODEL_TOTAL_MIB, LOAD_MODEL_BYTES_PER_MIB, LOAD_MODEL_NAME_PREFIX, LOAD_MODEL_QKV_NAME, LOAD_MODEL_QKV_MAPPING, LOAD_MODEL_COPY_SAMPLES, LOAD_MODEL_FORWARD_SEGMENTS, LOAD_MODEL_BAD_K_ROWS, LOAD_MODEL_Q_OUTPUT_SIZE, LOAD_MODEL_KV_OUTPUT_SIZE } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -62,7 +62,26 @@
         L('copy_ writes K without changing Q.', 'copy_ 写入 K，不改变 Q。'),
         L('V gets the last row view and shape check.', 'V 选中最后一段行，并核对形状。'),
         L(`copy_ writes V. All ${LOAD_MODEL_TOTAL_MIB} MiB are now in place.`, `copy_ 写入 V，${LOAD_MODEL_TOTAL_MIB} MiB 全部就位。`),
-        L(`${LOAD_MODEL_TOTAL_MIB} MiB copied. How does attention split QKV?`, `${LOAD_MODEL_TOTAL_MIB} MiB 已写入。attention 怎样拆开 QKV？`),
+        L(`${LOAD_MODEL_TOTAL_MIB} MiB copied. How does forward split QKV for attention?`, `${LOAD_MODEL_TOTAL_MIB} MiB 已写入。forward 怎样为 attention 拆开 QKV？`),
+      ],
+    },
+    {
+      caption: 'One projection computes fused QKV. Split, rotate Q/K, then feed all three to attention.',
+      captionZh: '一次投影算出 fused QKV。拆开后旋转 Q/K，再把三者送入 attention。',
+      title: 'One projection, three attention inputs', titleZh: '一次投影，三个 attention 输入',
+      mobileTitle: 'QKV → Q, K, V', mobileTitleZh: 'QKV → Q、K、V',
+      subtitle: L('activation = numbers computed for this token', 'activation = 为这次 token 算出的数'),
+      footnote: L('constructed shapes and feature positions · no model run', '构造形状与特征位置 · 未运行模型'),
+      sourceNote: L('forward_prepare_native · this helper · TP1', 'forward_prepare_native · 这个 helper · TP1'),
+      actions: [
+        L('One token meets the loaded QKV weight.', '一个 token 遇到已装好的 QKV 权重。'),
+        L(`One call computes fused qkv [${fmt(LOAD_MODEL_QKV_OUTPUT_SIZE)}].`, `一次调用算出 fused qkv [${fmt(LOAD_MODEL_QKV_OUTPUT_SIZE)}]。`),
+        L(`Q takes features 0–${fmt(LOAD_MODEL_FORWARD_SEGMENTS[0].endFeature - 1)}.`, `Q 取第 0–${fmt(LOAD_MODEL_FORWARD_SEGMENTS[0].endFeature - 1)} 个特征。`),
+        L(`K takes features ${fmt(LOAD_MODEL_FORWARD_SEGMENTS[1].startFeature)}–${fmt(LOAD_MODEL_FORWARD_SEGMENTS[1].endFeature - 1)}.`, `K 取第 ${fmt(LOAD_MODEL_FORWARD_SEGMENTS[1].startFeature)}–${fmt(LOAD_MODEL_FORWARD_SEGMENTS[1].endFeature - 1)} 个特征。`),
+        L(`V takes features ${fmt(LOAD_MODEL_FORWARD_SEGMENTS[2].startFeature)}–${fmt(LOAD_MODEL_FORWARD_SEGMENTS[2].endFeature - 1)}.`, `V 取第 ${fmt(LOAD_MODEL_FORWARD_SEGMENTS[2].startFeature)}–${fmt(LOAD_MODEL_FORWARD_SEGMENTS[2].endFeature - 1)} 个特征。`),
+        L('RoPE turns Q and K by position, not V.', 'RoPE 按位置旋转 Q 和 K，不旋转 V。'),
+        L('The helper returns Q, K and V.', '这个 helper 返回 Q、K、V。'),
+        L('Attention consumes all three. Chapter closes.', 'attention 使用三者。本章结束。'),
       ],
     },
   ];
@@ -110,6 +129,13 @@
   const selectionPhase = (index: number) => index * 2 + 1;
   const copiedPhase = (index: number) => index * 2 + 2;
   const valueList = (values: number[]) => `[${values.join(', ')}]`;
+  const forwardSegmentState = (id: string, index: number) => {
+    if (phase < index + 2) return 'waiting';
+    if (phase >= 7) return 'consumed';
+    if (phase >= 6) return 'returned';
+    if (phase >= 5) return id === 'v' ? 'unchanged' : 'rotated';
+    return 'split';
+  };
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.actions.length - 1}>
@@ -312,7 +338,7 @@
           {/if}
         </g>
       {/if}
-      {:else}
+      {:else if step === 2}
       {#if !phone}
         <rect x="20" y="100" width="330" height="340" rx="12" fill="var(--panel)" stroke="var(--line)" />
         <text x="38" y="126" class="boxtitle">{t('CHECKPOINT · CONSTRUCTED VALUE MARKERS', 'CHECKPOINT · 构造的数值标记')}</text>
@@ -421,9 +447,129 @@
           {/each}
         </g>
       {/if}
+      {:else}
+      {#if !phone}
+        <g data-forward-input="hidden_states" data-state="ready">
+          <rect x="20" y="100" width="150" height="82" rx="10" fill="var(--panel)" stroke="var(--line)" />
+          <text x="32" y="120" class="boxtitle">{t('TOKEN INPUT', 'TOKEN 输入')} · [{fmt(LOAD_MODEL_INPUT_SIZE)}]</text>
+          <text x="32" y="145" class="mono">hidden_states</text>
+          <text x="32" y="167" class="small">{t('earlier model output', '前面模型计算的输出')}</text>
+        </g>
+        <text x="180" y="145" text-anchor="middle" class="total">→</text>
+        <g data-forward-call="qkv_proj" data-state={phase >= 1 ? 'computed' : 'ready'}>
+          <rect x="190" y="100" width="240" height="82" rx="10" fill="var(--panel)" stroke={phase >= 1 ? 'var(--fg)' : 'var(--line)'} />
+          <text x="202" y="120" class="boxtitle">qkv_proj · {t('STORED WEIGHT + CALL', '已存权重 + 调用')}</text>
+          <text x="202" y="145" class="mono">qkv_proj(hidden_states)</text>
+          <text x="202" y="167" class="small">[{fmt(LOAD_MODEL_QKV_OUTPUT_SIZE)}×{fmt(LOAD_MODEL_INPUT_SIZE)}] · {t('weight stays stored', '权重保持已存状态')}</text>
+        </g>
+        {#if phase >= 1}<text x="440" y="145" text-anchor="middle" class="total">→</text>{/if}
+        <g data-forward-output="qkv" data-state={phase >= 1 ? 'computed' : 'waiting'}>
+          <rect x="450" y="100" width="250" height="82" rx="10" fill={phase >= 1 ? 'var(--panel)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--fg)' : 'var(--line)'} stroke-dasharray={phase >= 1 ? undefined : '4 3'} />
+          <text x="462" y="120" class="boxtitle">{t('FUSED ACTIVATION', 'FUSED ACTIVATION')}</text>
+          <text x="462" y="145" class="mono">qkv · [{phase >= 1 ? fmt(LOAD_MODEL_QKV_OUTPUT_SIZE) : '?'}]</text>
+          <text x="462" y="167" class="small">{phase >= 1 ? t('one call computes all three', '一次调用算出全部三者') : t('waiting for projection', '等待投影计算')}</text>
+        </g>
+
+        <text x="20" y="206" class="boxtitle">qkv · feature = {t('one number', '一个数')}</text>
+        <text x="700" y="206" text-anchor="end" class="small">dim=-1 = {t('last feature axis', '最后一个特征轴')}</text>
+        <rect x="20" y="218" width="680" height="52" rx="8" fill="var(--panel)" stroke={phase >= 1 ? 'var(--fg)' : 'var(--line)'} stroke-dasharray={phase >= 1 ? undefined : '4 3'} />
+        {#if phase === 0}
+          <text x="360" y="250" text-anchor="middle" class="small">qkv · {t('waiting', '等待')}</text>
+        {:else if phase === 1}
+          <text x="360" y="250" text-anchor="middle" class="mono">{fmt(LOAD_MODEL_QKV_OUTPUT_SIZE)} features · {t('one fused qkv, not split yet', '一个 fused qkv，尚未拆开')}</text>
+        {:else}
+          {#each LOAD_MODEL_FORWARD_SEGMENTS as segment}
+            {@const x = 20 + (segment.startFeature / LOAD_MODEL_QKV_OUTPUT_SIZE) * 680}
+            {@const w = (segment.outputSize / LOAD_MODEL_QKV_OUTPUT_SIZE) * 680}
+            {#if phase >= segment.index + 2}
+              <rect {x} y="218" width={w} height="52" fill={segment.soft} stroke={segment.color} />
+              <text x={x + w / 2} y="250" text-anchor="middle" class="boxtitle">{segment.id.toUpperCase()} · {fmt(segment.outputSize)}</text>
+            {/if}
+          {/each}
+        {/if}
+        {#if phase >= 2}
+          <text x="20" y="292" class="mono">split([{fmt(LOAD_MODEL_Q_OUTPUT_SIZE)}, {fmt(LOAD_MODEL_KV_OUTPUT_SIZE)}, {fmt(LOAD_MODEL_KV_OUTPUT_SIZE)}], dim=-1)</text>
+        {/if}
+        {#each LOAD_MODEL_FORWARD_SEGMENTS as segment}
+          {#if phase >= segment.index + 2}
+            <text x={20 + segment.index * 234} y="312" class="mono">{segment.id.toUpperCase()}: {fmt(segment.startFeature)} + {fmt(segment.outputSize)} = {fmt(segment.endFeature)}</text>
+          {/if}
+        {/each}
+
+        {#each LOAD_MODEL_FORWARD_SEGMENTS as segment}
+          {@const x = 20 + segment.index * 234}
+          {@const state = forwardSegmentState(segment.id, segment.index)}
+          {#if state !== 'waiting'}
+            <g data-forward-segment={segment.id} data-state={state} data-start-feature={segment.startFeature} data-end-feature={segment.endFeature}>
+              <rect {x} y="326" width="212" height="90" rx="9" fill={segment.soft} stroke={segment.color} stroke-width={phase === segment.index + 2 || (phase === 5 && segment.id !== 'v') ? 2.5 : 1} />
+              <text x={x + 12} y="348" class="boxtitle">{segment.id} · [{fmt(segment.outputSize)}] · {t('activation', 'activation')}</text>
+              <text x={x + 12} y="370" class="mono">{segment.id} = qkv[{fmt(segment.startFeature)}:{fmt(segment.endFeature)}]</text>
+              <text x={x + 12} y="394" class="small">{phase >= 5 ? (segment.id === 'v' ? t('no RoPE · unchanged', '不经过 RoPE · 保持不变') : segment.id === 'q' ? 'rotary_emb(positions, q, k)' : t('same call · rotated', '同一次调用 · 已旋转')) : t('split output · activation', 'split 输出 · activation')}</text>
+            </g>
+          {/if}
+        {/each}
+
+        <rect x="20" y="434" width="680" height="90" rx="11" fill="var(--panel)" stroke={phase >= 6 ? 'var(--fg)' : 'var(--line)'} stroke-dasharray={phase >= 6 ? undefined : '4 3'} />
+        <g data-forward-return data-state={phase >= 6 ? 'returned' : 'waiting'}>
+          <text x="38" y="458" class="mono">{phase >= 6 ? 'forward_prepare_native → return q, k, v' : 'forward_prepare_native · return q, k, v · waiting'}</text>
+          {#if phase < 7}<text x="38" y="482" class="small">{phase >= 6 ? t('the helper passes all three onward', '这个 helper 把三者一起向后传') : t('split and position rotation finish first', '先完成拆分与按位置旋转')}</text>{/if}
+        </g>
+        <g data-forward-attention data-state={phase >= 7 ? 'consumed' : 'waiting'}>
+          {#if phase >= 7}
+            <text x="38" y="482" class="mono">attn(q, k, v, forward_batch) → attention output</text>
+            <text x="38" y="506" class="small">forward_batch = {t('batch data', '本批数据')} · 1 call → 3 attention inputs · {t('chapter closes', '本章结束')}</text>
+          {/if}
+        </g>
+      {:else}
+        <g data-forward-input="hidden_states" data-state="ready">
+          <text x="14" y="96" class="small">{t('earlier model output', '前面模型计算的输出')} → hidden_states [{fmt(LOAD_MODEL_INPUT_SIZE)}]</text>
+        </g>
+        <g data-forward-call="qkv_proj" data-state={phase >= 1 ? 'computed' : 'ready'}>
+          <text x="14" y="114" class="mono">qkv_proj(hidden_states)</text>
+        </g>
+        <g data-forward-output="qkv" data-state={phase >= 1 ? 'computed' : 'waiting'}>
+          <text x="174" y="114" class="mono">→ qkv [{phase >= 1 ? fmt(LOAD_MODEL_QKV_OUTPUT_SIZE) : '?'}]</text>
+        </g>
+        <text x="14" y="132" class="small">{t('stored weight', '已存权重')} [{fmt(LOAD_MODEL_QKV_OUTPUT_SIZE)}×{fmt(LOAD_MODEL_INPUT_SIZE)}] · feature = {t('one number', '一个数')}</text>
+        <rect x="20" y="140" width="260" height="22" rx="5" fill="var(--panel)" stroke={phase >= 1 ? 'var(--fg)' : 'var(--line)'} stroke-dasharray={phase >= 1 ? undefined : '4 3'} />
+        {#if phase === 0}
+          <text x="150" y="155" text-anchor="middle" class="small">qkv · {t('waiting', '等待')}</text>
+        {:else if phase === 1}
+          <text x="150" y="155" text-anchor="middle" class="mono">{fmt(LOAD_MODEL_QKV_OUTPUT_SIZE)} features</text>
+        {:else}
+          {#each LOAD_MODEL_FORWARD_SEGMENTS as segment}
+            {@const x = 20 + (segment.startFeature / LOAD_MODEL_QKV_OUTPUT_SIZE) * 260}
+            {@const w = (segment.outputSize / LOAD_MODEL_QKV_OUTPUT_SIZE) * 260}
+            {#if phase >= segment.index + 2}
+              <rect {x} y="140" width={w} height="22" fill={segment.soft} stroke={segment.color} />
+              <text x={x + w / 2} y="155" text-anchor="middle" class="boxtitle">{segment.id.toUpperCase()}</text>
+            {/if}
+          {/each}
+        {/if}
+        <text x="14" y="178" class="mono">{phase >= 2 ? `split([${fmt(LOAD_MODEL_Q_OUTPUT_SIZE)}, ${fmt(LOAD_MODEL_KV_OUTPUT_SIZE)}, ${fmt(LOAD_MODEL_KV_OUTPUT_SIZE)}], dim=-1) · ${t('last axis', '最后一维')}` : `dim=-1 = ${t('last axis', '最后一维')} · ${t('not split yet', '尚未拆开')}`}</text>
+        <text x="14" y="194" class="mono">{fmt(LOAD_MODEL_Q_OUTPUT_SIZE)} + {fmt(LOAD_MODEL_KV_OUTPUT_SIZE)} + {fmt(LOAD_MODEL_KV_OUTPUT_SIZE)} = {fmt(LOAD_MODEL_QKV_OUTPUT_SIZE)} features</text>
+        {#each LOAD_MODEL_FORWARD_SEGMENTS as segment}
+          {@const y = 202 + segment.index * 26}
+          {@const state = forwardSegmentState(segment.id, segment.index)}
+          {#if state !== 'waiting'}
+            <g data-forward-segment={segment.id} data-state={state} data-start-feature={segment.startFeature} data-end-feature={segment.endFeature}>
+              <rect x="12" {y} width="276" height="24" rx="6" fill={segment.soft} stroke={segment.color} stroke-width={phase === segment.index + 2 || (phase === 5 && segment.id !== 'v') ? 2 : 1} />
+              <text x="22" y={y + 16} class="mono">{segment.id} = qkv[{fmt(segment.startFeature)}:{fmt(segment.endFeature)}] · [{fmt(segment.outputSize)}] · {t('activation', 'activation')}</text>
+            </g>
+          {/if}
+        {/each}
+        {#if phase >= 5}<text x="14" y="288" class="small">rotary_emb(positions, q, k) · {t('V unchanged', 'V 不变')}</text>{/if}
+        <g data-forward-return data-state={phase >= 6 ? 'returned' : 'waiting'}>
+          <text x="14" y="302" class="mono">{phase >= 6 ? 'forward_prepare_native → return q,k,v' : 'forward_prepare_native · return waiting'}</text>
+        </g>
+        <g data-forward-attention data-state={phase >= 7 ? 'consumed' : 'waiting'}>
+          <text x="14" y="316" class="mono">{phase >= 7 ? 'attn(q,k,v,forward_batch) → attention output' : 'attention · waiting for all three'}</text>
+          {#if phase >= 7}<text x="14" y="330" class="small">forward_batch = {t('batch data', '本批数据')} · {t('chapter closes', '本章结束')}</text>{/if}
+        </g>
+      {/if}
       {/if}
       {#if !phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">SGLang {LOAD_MODEL_SGLANG_COMMIT.slice(0, 7)} · {t(cur.sourceNote.en, cur.sourceNote.zh)}</text>{/if}
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? (step === 0 ? t(`SGLang ${LOAD_MODEL_SGLANG_COMMIT.slice(0, 7)} · constructed accounts · no model run`, `SGLang ${LOAD_MODEL_SGLANG_COMMIT.slice(0, 7)} · 构造账 · 未运行模型`) : step === 1 ? t('each real match writes immediately · no model run', '每次匹配立即写入 · 未运行模型') : t('constructed markers · no model run', '构造标记值 · 未运行模型')) : t(cur.footnote.en, cur.footnote.zh)}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? (step === 0 ? t(`SGLang ${LOAD_MODEL_SGLANG_COMMIT.slice(0, 7)} · constructed accounts · no model run`, `SGLang ${LOAD_MODEL_SGLANG_COMMIT.slice(0, 7)} · 构造账 · 未运行模型`) : step === 1 ? t('each real match writes immediately · no model run', '每次匹配立即写入 · 未运行模型') : step === 2 ? t('constructed markers · no model run', '构造标记值 · 未运行模型') : t('constructed shapes + positions · no model run', '构造形状与位置 · 未运行模型')) : t(cur.footnote.en, cur.footnote.zh)}</text>
     </svg>
   </div>
   <StepControls {step} total={scenes.length} caption={cur.caption} captionZh={cur.captionZh}

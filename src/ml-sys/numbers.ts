@@ -2217,6 +2217,10 @@ export const LOAD_MODEL_COPY_SAMPLES = LOAD_MODEL_QKV_MAPPING.map((mapping) => (
   ...mapping,
   values: Array.from({ length: 3 }, (_, column) => mapping.index * 3 + column + 1),
 }));
+export const LOAD_MODEL_FORWARD_SEGMENTS = LOAD_MODEL_SHARDS.map((shard) => {
+  const startFeature = LOAD_MODEL_SHARDS.slice(0, shard.index).reduce((total, earlier) => total + earlier.outputSize, 0);
+  return { ...shard, startFeature, endFeature: startFeature + shard.outputSize };
+});
 export const LOAD_MODEL_BAD_K_ROWS = LOAD_MODEL_KV_OUTPUT_SIZE - 1;
 
 if (LOAD_MODEL_COPY_SAMPLES.map((sample) => `${sample.id}:${sample.startRow}:${sample.values.join(',')}`).join('|') !== 'q:0:1,2,3|k:2048:4,5,6|v:2560:7,8,9') {
@@ -2224,6 +2228,9 @@ if (LOAD_MODEL_COPY_SAMPLES.map((sample) => `${sample.id}:${sample.startRow}:${s
 }
 if (LOAD_MODEL_QKV_MAPPING.map((mapping) => `${mapping.startRow}:${mapping.endRow}`).join(',') !== '0:2048,2048:2560,2560:3072') {
   throw new Error('Weight-loading shard row bands drifted');
+}
+if (LOAD_MODEL_FORWARD_SEGMENTS.map((segment) => `${segment.startFeature}:${segment.endFeature}`).join(',') !== '0:2048,2048:2560,2560:3072') {
+  throw new Error('Weight-loading forward feature bands drifted');
 }
 if (LOAD_MODEL_QKV_OUTPUT_SIZE !== 3072 || LOAD_MODEL_TOTAL_ELEMENTS !== 6291456 || LOAD_MODEL_QKV_ELEMENTS !== LOAD_MODEL_TOTAL_ELEMENTS) {
   throw new Error('Weight-loading fused shape arithmetic drifted');

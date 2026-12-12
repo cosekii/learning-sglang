@@ -97,7 +97,7 @@ v2 路径通过 `llama.py:297-311` 的 `LlamaAttention.load_weights` 和 `python
 - 桌面参数面板写出 `output_dim = 0`，所以 `narrow` 选择行。面板还说明 `narrow` 产生已有存储空间的视图，不会新建另一个参数。手机用横向 Q、K、V 色带保留同样三个目标。
 - 操作行按 Q、K、V 的顺序变化。选择相写出 `narrow(0, start, size)` 和相同的来源／视图形状；下一相写出 `param_data.copy_(loaded_weight)` 向这些行写入。后面的张量加载时，前面的行段仍保持已写入。
 - 底部账目把每个来源标记接到 fused 目标：Q 从第 0 行开始，K 从第 2,048 行开始，V 从第 2,560 行开始。桌面来源面板说明 `copy_` 写入整个张量；图上三个值只用于抽查位置。
-- 末相保留三次成功写入，并加入独立的 `K_bad` 反例。它的 `[511 × 2048]` 与要求的 `[512 × 2048]` 不一致，所以图上给出 `AssertionError`，且不调用 `copy_`。它不是成功 Q/K/V 序列中的另一次调用。末相动作行说明 12 MiB 已就位，并问 attention 怎样把 QKV 拆回 Q、K、V。
+- 末相保留三次成功写入，并加入独立的 `K_bad` 反例。它的 `[511 × 2048]` 与要求的 `[512 × 2048]` 不一致，所以图上给出 `AssertionError`，且不调用 `copy_`。它不是成功 Q/K/V 序列中的另一次调用。末相动作行说明 12 MiB 已就位，并问 forward 怎样为 attention 拆开 QKV。
 
 ### 公式与符号
 
@@ -135,4 +135,51 @@ $$D_i\xleftarrow{\mathrm{copy\_}}W_i$$
 
 ### 接下来
 
-第 4 步跟着装好的参数进入 `forward_prepare_native`：`qkv_proj(hidden_states)` 产生一个 fused 结果，再由 `split([q_size, kv_size, kv_size], dim=-1)` 拆回 attention 使用的 Q、K、V。
+第 4 步跟着装好的参数进入 `forward_prepare_native`：一次投影产生 fused QKV，最后一维拆成 Q、K、V，RoPE 旋转 Q 和 K，attention 再使用全部三者。
+
+## 第 4 步 · 一次投影提供三个 attention 输入
+
+> **一句话：** 装好的 `qkv_proj` 权重参与算出一个 fused activation，它的最后一维再拆回 attention 使用的 Q、K、V。
+
+### 图上是什么
+
+- `hidden_states` 是前面模型计算的输出，也是一个 token 的输入，有 2,048 个特征。本步不展开它由哪次计算产生。**activation** 指为这次 token 算出的数，不是 checkpoint 权重。第 3 步装好的 `[3072 × 2048]` 权重继续保存在 `qkv_proj` 中，参与投影计算，不会原样变成输出。桌面和手机都展示这个权重形状。
+- 一次 `qkv_proj(hidden_states)` 调用产生一个名为 `qkv` 的 fused activation，共有 `2048 + 512 + 512 = 3072` 个特征。这种布局让一次投影调用就能算出 Q、K、V。源码没有说明这样设计的理由，也没有给出速度优势。
+- feature 是 activation 里的一个数。fused 色带依次揭示 Q、K、V。`dim=-1` 指最后一个特征轴。图上的范围包含首尾特征编号，切片写法则不包含右端点：Q 是 `qkv[0:2048]`，K 是 `qkv[2048:2560]`，V 是 `qkv[2560:3072]`。这里拆的是 activation 的特征，不是第 2、3 步选中的权重行。
+- `rotary_emb(positions, q, k)` 按 token 位置旋转 Q 和 K。V 不经过 RoPE，保持不变。第 1 本 Ch. 2 Step 11 已介绍这种只旋转 Q/K 的位置变换，本书 Ch. 34 Step 5 也用同一规则说明移动 token 为什么需要新 key。
+- `forward_prepare_native` 返回 Q、K、V。最后，`attn(q, k, v, forward_batch)` 使用全部三者并产生 attention 输出。`forward_batch` 是本次运行的批次数据。章末账目为 `checkpoint 张量 → fused 权重 → 一次投影 → 三个 attention 输入`。
+
+### 公式与符号
+
+$$qkv=\operatorname{qkv\_proj}(hidden\_states)$$
+
+$$q=qkv[0:q\_size],\qquad k=qkv[q\_size:q\_size+kv\_size]$$
+
+$$v=qkv[q\_size+kv\_size:q\_size+2kv\_size]$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $hidden\_states$ | 这个 token 的输入 activation | token 输入卡，2,048 个特征 |
+| $qkv$ | fused 输出 activation | 一次 `qkv_proj` 调用，3,072 个特征 |
+| $q\_size$ | Q 的特征数 | TP1 下 `num_heads × head_dim = 2048` |
+| $kv\_size$ | K 的特征数，也是 V 的特征数 | TP1 下 `num_kv_heads × head_dim = 512` |
+| $positions$ | 旋转时使用的 token 位置 | `rotary_emb(positions, q, k)` 调用 |
+| $forward\_batch$ | attention 使用的当前批次数据 | 最后的 `attn` 调用 |
+
+### 代入图上的数
+
+- Q 从特征 0 开始，有 2,048 个特征：`0 + 2048 = 2048`。它覆盖第 0–2,047 个特征，写作 `qkv[0:2048]`。
+- K 从特征 2,048 开始，有 512 个特征：`2048 + 512 = 2560`。它覆盖第 2,048–2,559 个特征，写作 `qkv[2048:2560]`。
+- V 从特征 2,560 开始，有 512 个特征：`2560 + 512 = 3072`。它覆盖第 2,560–3,071 个特征，写作 `qkv[2560:3072]`。
+- 三段相邻切片覆盖全部 `2048 + 512 + 512 = 3072` 个 activation 特征，没有空缺或重叠。第 2、3 步曾用同一组数字作为权重行边界，本步则把它们用于输出 activation 的最后一维。
+- 形状与特征位置由固定配置推导。本章没有运行模型，因此不展示实测 activation 数值。
+
+### 实现边界
+
+`LlamaAttention` 在 `python/sglang/srt/models/llama.py:209-210` 推导 `q_size` 和 `kv_size`。同一固定文件中的 `forward_prepare_native` 在第 251–255 行调用 `self.qkv_proj(hidden_states)`，按 `[self.q_size, self.kv_size, self.kv_size]` 在 `dim=-1` 上拆分，再执行 `self.rotary_emb(positions, q, k)` 并返回 Q、K、V。forward 在第 283–286 行调用这个 helper，随后在第 294 行执行 `self.attn(q, k, v, forward_batch)`。第 295 行的 `o_proj` 使用 attention 输出，不在本章 QKV 范围内展开。
+
+本步选择这个例子使用的 `forward_prepare_native` helper，不展开独立的 `forward_prepare_npu` 实现、其他模型、TP 切分、量化投影、RoPE 的角度公式或 attention 内部实现。源码能证明一次投影调用和拆分边界，没有报告这个例子的加载或前向加速效果。
+
+### 本章结束
+
+本章已跟随三个 checkpoint 名称和张量进入一个 fused 参数，再跟着这个参数完成一次投影，得到三个 attention 输入。本章不声称加载耗时、前向耗时或相对独立投影的性能优势。
