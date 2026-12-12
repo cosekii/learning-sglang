@@ -523,29 +523,32 @@
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/secrets/secrets.go; settings/family.go (Follows); docs/settings.md:60-69.', '出处：internal/secrets/secrets.go；settings/family.go（Follows）；docs/settings.md:60-69。')}</text>
         {:else}
-          <rect x="10" y="38" width="280" height="50" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="22" y="54" class="label blue">{t('THE PAGE · own value', '这张纸 · 自己的值')}</text>
-          <text x="22" y="74" class="mono" data-role="own-value">general.language: "en"</text>
+          <rect x="10" y="36" width="280" height="46" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="22" y="52" class="label blue">{t('THE PAGE', '这张纸')}</text>
+          <text x="96" y="52" class="mono" data-role="own-value">general.language: "en"</text>
+          <text x="22" y="72" class="detail">{t('own value · constructed key values', '自己的值 · 构造的键值')}</text>
           {#if phase >= 1}
-            <rect x="10" y="94" width="280" height="42" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="22" y="110" class="label">{t('KEYCHAIN · VoxtNew', '钥匙串 · VoxtNew')}</text>
-            <text x="22" y="130" class="detail">{t('keys, not on the page', '钥匙，不在纸上')}</text>
+            <rect x="10" y="88" width="280" height="44" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="22" y="104" class="label">{t('KEYCHAIN · llm.<id> / asr.<id>', '钥匙串 · llm.<id> / asr.<id>')}</text>
+            <text x="22" y="124" class="detail">{t('keys, not on the page', '钥匙，不在纸上')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="10" y="142" width="280" height="96" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="22" y="158" class="label">{t('SHARED · ActNow/settings.json', '共享 · ActNow/settings.json')}</text>
-            <text x="22" y="174" class="detail">{t('the other apps on this Mac, not people', '这台 Mac 上别的应用，不是人')}</text>
-            <text x="22" y="192" class="mono" data-role="shared-value">general.language: "zh-Hans"</text>
-            <text x="22" y="210" class="mono" data-role="follow">family.follow["general.language"]: {phase >= 3 ? 'false' : 'true'}</text>
-            <text x="22" y="228" class="detail">{t('also proxy · Hub · models', '还有代理 · Hub · 模型')}</text>
+            <rect x="10" y="138" width="280" height="114" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="22" y="154" class="label">{t('SHARED · ActNow/settings.json', '共享 · ActNow/settings.json')}</text>
+            <text x="22" y="170" class="detail">{t('the other apps on this Mac, not people', '这台 Mac 上别的应用，不是人')}</text>
+            <text x="22" y="188" class="mono" data-role="shared-value">general.language: "zh-Hans"</text>
+            <text x="22" y="206" class="mono" data-role="follow">family.follow["general.language"]: {phase >= 3 ? 'false' : 'true'}</text>
+            <text x="22" y="224" class="detail">{t('per-key switch; off = own value', '每个键各自的开关；关掉 = 用自己的值')}</text>
+            <text x="22" y="242" class="detail">{t('also proxy · Hub · models', '还有代理 · Hub · 模型')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="10" y="244" width="280" height="50" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="22" y="260" class="label">{t('VOXT USES', 'VOXT 用')}</text>
-            <text x="100" y="278" class="eff" data-role="effective">{phase >= 3 ? '"en"' : '"zh-Hans"'}</text>
+            <rect x="10" y="258" width="280" height="36" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="22" y="270" class="label">{t('VOXT USES', 'VOXT 用')}</text>
+            <text x="100" y="284" class="eff" data-role="effective">{phase >= 3 ? '"en"' : '"zh-Hans"'}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: secrets.go; family.go; docs/settings.md:60-69.', '出处：secrets.go；family.go；docs/settings.md:60-69。')}</text>
         {/if}
+
       {:else if step === 6}
         <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('GETTING THE PAGE BACK', '把这张纸找回来')}</text>
         <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('backup, reset, or delete the row', '备份、恢复，或删掉那一行')}</text>
