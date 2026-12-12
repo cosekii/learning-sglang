@@ -25,18 +25,22 @@ const read = (path) => NEGATIVE
 const text = Object.fromEntries(Object.entries(files).map(([k, p]) => [k, read(p)]));
 const failures = [];
 const required = [
+  ['component', text.component, 'a card\'s text lives only in history'],
+  ['component', text.component, 'HISTORY = THE LIST OF PAST DICTATIONS'],
   ['component', text.component, 'delete one entry: open card stays; name stays'],
-  ['component', text.component, 'its title goes only when no turns are left'],
-  ['component', text.component, 'restart rebuilds from turns left, else no card'],
+  ['component', text.component, 'two turns: delete one, one stays; title stays'],
+  ['component', text.component, 'no turns left: title goes; restart cannot rebuild'],
+  ['component', text.component, '卡片的文字只在历史里'],
+  ['component', text.component, '历史 = 过去听写的清单'],
   ['component', text.component, '删一条：开着的卡和名字留下'],
-  ['component', text.component, '一条不剩，才去掉自动标题'],
-  ['component', text.component, '重启按剩下的轮次重建，没有就不回来'],
-  ['component', text.component, 'delete one: card, name stay;'],
-  ['component', text.component, 'title goes only with no turns left;'],
-  ['component', text.component, 'restart rebuilds from turns left, else not'],
-  ['component', text.component, '删一条：卡片、名字留下；'],
-  ['component', text.component, '标题只在一条不剩时走；'],
-  ['component', text.component, '重启按剩下轮次建，没有就不回来'],
+  ['component', text.component, '两轮删一轮：还剩一轮，标题还在'],
+  ['component', text.component, '一轮不剩：标题才走；重启也建不回来'],
+  ['component', text.component, 'delete: card, name stay; history = past dictations'],
+  ['component', text.component, 'two turns: one left, title stays'],
+  ['component', text.component, 'no turns: title goes, can\'t rebuild'],
+  ['component', text.component, '删一条：卡和名字留下；历史 = 过去听写'],
+  ['component', text.component, '两轮删一轮：还剩一轮，标题还在'],
+  ['component', text.component, '一轮不剩：标题走，重启建不回来'],
   ['deep en', text.deepEn, 'only when that conversation has no history entries left'],
   ['deep en', text.deepEn, 'A turn left in the history still rebuilds the card'],
   ['deep zh', text.deepZh, '只有这段对话一条历史都不剩'],
@@ -109,10 +113,10 @@ const waitPhase = async (page, want) => {
 };
 
 const views = [
-  { name: 'en desktop', lang: 'en', width: 1440, needles: ['delete one entry: open card stays; name stays', 'its title goes only when no turns are left', 'restart rebuilds from turns left, else no card'] },
-  { name: 'zh desktop', lang: 'zh', width: 1440, needles: ['删一条：开着的卡和名字留下', '一条不剩，才去掉自动标题', '重启按剩下的轮次重建，没有就不回来'] },
-  { name: 'en 390', lang: 'en', width: 390, needles: ['delete one: card, name stay;', 'title goes only with no turns left;', 'restart rebuilds from turns left, else not'] },
-  { name: 'zh 390', lang: 'zh', width: 390, needles: ['删一条：卡片、名字留下；', '标题只在一条不剩时走；', '重启按剩下轮次建，没有就不回来'] },
+  { name: 'en desktop', lang: 'en', width: 1440, needles: ['delete one entry: open card stays; name stays', 'two turns: delete one, one stays; title stays', 'no turns left: title goes; restart cannot rebuild'] },
+  { name: 'zh desktop', lang: 'zh', width: 1440, needles: ['删一条：开着的卡和名字留下', '两轮删一轮：还剩一轮，标题还在', '一轮不剩：标题才走；重启也建不回来'] },
+  { name: 'en 390', lang: 'en', width: 390, needles: ['delete: card, name stay; history = past dictations', 'two turns: one left, title stays', "no turns: title goes, can't rebuild"] },
+  { name: 'zh 390', lang: 'zh', width: 390, needles: ['删一条：卡和名字留下；历史 = 过去听写', '两轮删一轮：还剩一轮，标题还在', '一轮不剩：标题走，重启建不回来'] },
 ];
 const browser = await launch({ port: 9339 });
 try {

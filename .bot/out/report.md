@@ -14035,6 +14035,9 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **下一步（本线）**：第 6 步的人眼 R6／#4／#5 仍 unrun；不等复审，下一单元取本书下一个同类缺口。
 
 ## lane d · 2026-12-12 01:55 · 第二次更正 Ch.19 Step 6：保留轮次时标题和重启都不变
+> 02:12 更正：本节的冷读结果无效（评分器放宽了 noUnknown／historyOnly，Q1 未评分），舞台后来也加入两轮示例和 History 定义；以 02:12 节为准。
+
+
 
 - **反例**：固定 `ff251f7397` 的 `Voxt/session_keep.go:223` 只在 `len(entries) == 0` 时把会话记进 `gone`，`227-239` 才清 `title`／`titled`。`session_reopen_test.go:376-389` 的 `TestReopenCardWithoutDeletedTurn` 删两轮中的一轮后仍剩一轮，并能恢复；`docs/behavior.md:209` 写「删除一轮就恢复剩下的轮次」。因此上一节的「删一条就清自动标题、下次启动不能重建」只对删掉最后一轮成立。
 - **改法（舞台／ARIA／deep／MDX／transcript）**：桌面 REBUILT 框改为 `delete one entry: open card stays; name stays`、`its title goes only when no turns are left`、`restart rebuilds from turns left, else no card`；手机三行同义压缩。ARIA、双语 deep、MDX 改成条件句：只有该对话一条历史都不剩才清自动标题；还剩轮次时重启仍能重建，两轮删一轮可恢复。手机布局随多出的一行把 REBUILT 框加高到 134、AT START 与 HISTORY OFF 下移，H 846→870。
@@ -14045,4 +14048,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **截图**：`.bot/out/voxt19-step6/{en-desktop,zh-desktop,en-phone,zh-phone}.png`（phase 5、6.5 s）。本模型无图像输入端，**未目检**；R6 与人眼 #4／#5 仍待真实视觉审阅，不写通过。
 - **分数与 finding**：scoped 事实更正，不重打整步分数；Step 6 仍不报 12/12，新增／关闭 finding **0／0**。
 - **提交**：`[d] Keep Step 6's title and rebuild conditional on turns left`，含组件、双语 deep、MDX、transcript、两个审计脚本与本节；推 `origin/tutorials`。
+- **下一步（本线）**：R6／#4／#5 的人眼实图仍 unrun；不等复审，下一单元取本书下一个同类缺口。
+
+## lane d · 2026-12-12 02:12 · 修严 Step 6 冷读评分并补两轮示例
+
+- **评分器修正（`scripts/voxt19-step6-coldread.mjs`）**：`noUnknown` 恢复为只接受明确的「没有／none」，不再把含「历史／卡片／标题」的答案当无生词；`historyOnly` 要求「历史存/保存文字」的正向句，并拒绝「历史不保存卡片上的文字」这类反句；标题检查改为看完整 Q2 的所有标题分句，出现「标题会变成新会话」等矛盾即失败；Q1 纳入评分（非空且提到重启或历史）。自测加入四个负例：读者点名的「历史」、反向存储、标题自相矛盾、旧「卡片和标题都消失」，全部应失败；正例应通过。
+- **文本改进**：舞台把定义写清 `HISTORY = THE LIST OF PAST DICTATIONS`／「历史 = 过去听写的清单」，并加两轮示例 `two turns: delete one, one stays; title stays`；手机同义压缩。这样「历史」在同一步有白话定义，两轮删一轮的结果不再要读者自己推。
+- **冷读结果**：先存 `COLDREAD=before` 的旧原始答案（宽松评分，`.bot/out/voxt19-step6-coldread-before.json`），其中 4b 把「历史」列为生词、把两轮删一轮说成「标题会变成新会话」，30b 第二轮写「历史不保存卡片上的文字」。严格评分器在改进前的文本上复现这些失败；改进后 `COLDREAD=after ROUNDS=2` 两个读者各两轮全过，原始答案在 `.bot/out/voxt19-step6-coldread-after.json`；`SELFTEST=1` 的四个负例均失败。
+- **无关回退**：把 Step 5 的手机高度／LoopProgress 指标恢复为 `846`／`792`，只有 Step 6 用新的 `870`／`816`。
+- **硬门（dev 4331）**：`npm run build` **122 页**；`BOOK=voxt ONLY=19 npm run transcript -- http://localhost:4331/learning-sglang` **6 steps** 无 flag；全章与 `STEP=6 LANG=zh` 三宽 mobile 均 `no layout breaks`；readability Step 6 **0 mechanical**；`deep-check 19` **6 steps ok**；`zh-check` **all clear**；`ONLY_STEP=6` 两态矩阵 **36 states、0 failures、frozen 6**，最低桌面字号 **10.131 CSS px**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **截图**：`.bot/out/voxt19-step6/{en-desktop,zh-desktop,en-phone,zh-phone}.png`（phase 5、6.5 s）。本模型无图像输入端，**未目检**；R6 与人眼 #4／#5 仍待真实视觉审阅，不写通过，也不报整章完成。
+- **分数与 finding**：scoped 更正，不重打整步分数；Step 6 不报 12/12，新增／关闭 finding **0／0**。
+- **提交**：`[d] Fix Step 6's cold-read grader and add the two-turn case`，含组件、transcript、两个审计脚本、before／after 证据与本节；推 `origin/tutorials`。
 - **下一步（本线）**：R6／#4／#5 的人眼实图仍 unrun；不等复审，下一单元取本书下一个同类缺口。

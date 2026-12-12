@@ -52,7 +52,7 @@
     zh: '画面按顺序形成：第一条指令到达，一个标签立刻把开头显示成标题，当前标签最多十八列，其他标签八列，一个汉字占两列。改写的语言模型被要求概括几个词，最多五个，用消息的语言，它的回答就在同一个标签上替换掉开头。这个请求的边界：在会话之外跑，只把指令发出去，取前一千个字符，最多十五秒，失败或没有模型就留下开头。双击让标签变成一个压在标题上的空输入框，最多四十字，你打的名字填进去。最后一行说你改的名字不会被替换，没有标题的会话显示「新会话」。',
   }, {
     en: 'The picture builds in order: a box lists what is saved with history on, the sessions document holding the order, the titles, your names, the current one, and each card\'s conversation id. A second box says the cards\' text is rebuilt from History, which stays the only copy: delete an entry while its card is open and the card stays on screen and a name you gave stays, while its automatic title goes only when that conversation has no history entries left; after a restart, a turn left in the history still rebuilds the card, while with none left it cannot come back. A strip says at start no card pops up: the rebuilt card waits until called, and a half-written answer is not resumed. A strip says that with history off, or sessions off, nothing is written and saved sessions are deleted at once, so sessions end when Voxt quits, and Clear history ends the other sessions. The closing question asks what travels to another Mac and what stays.',
-    zh: '画面按顺序形成：一个框列出历史开着时存下的东西，sessions 文档装着顺序、标题、你改的名字、当前是哪一个，以及每张卡属于哪段对话。第二个框说卡片的文字从历史里重建，历史仍是唯一的一份：卡片开着时删掉它那条记录，卡片留在屏幕上，你改的名字还在；只有这段对话一条历史都不剩，才去掉自动标题。重启后，历史里还剩轮次时仍能重建卡片；一条不剩时才回不来。一条带子说启动时没有卡片自己弹出：重建的卡等你叫它，写了一半的回答不会续写。一条带子说历史关着或会话关着时，什么都不写，已存的立刻删除，所以退出 Voxt 时会话结束，清除历史会结束其他会话。收尾问题问：换一台 Mac，什么跟着走，什么留下。',
+    zh: '画面按顺序形成：一个框列出历史开着时存下的东西，sessions 文档装着顺序、标题、你改的名字、当前是哪一个，以及每张卡属于哪段对话。第二个框说卡片的文字从历史里重建，历史 = 过去听写的清单：卡片开着时删掉它那条记录，卡片留在屏幕上，你改的名字还在；只有这段对话一条历史都不剩，才去掉自动标题。重启后，历史里还剩轮次时仍能重建卡片；一条不剩时才回不来。一条带子说启动时没有卡片自己弹出：重建的卡等你叫它，写了一半的回答不会续写。一条带子说历史关着或会话关着时，什么都不写，已存的立刻删除，所以退出 Voxt 时会话结束，清除历史会结束其他会话。收尾问题问：换一台 Mac，什么跟着走，什么留下。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -69,8 +69,8 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [726, 600, 806, 946, 870, 870] : [560, 560, 560, 560, 560, 560])[step]);
-  const LP_PHONE = [682, 566, 762, 902, 816, 816];
+  const H = $derived((phone ? [726, 600, 806, 946, 846, 870] : [560, 560, 560, 560, 560, 560])[step]);
+  const LP_PHONE = [682, 566, 762, 902, 792, 816];
 
   const PHASE_COUNTS = [14, 8, 6, 9, 5, 6];
   const PHASE_MS = 900;
@@ -697,11 +697,11 @@
           {#if phase >= 1}
             <rect x="370" y="66" width="330" height="180" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="390" y="92" class="label">{t('REBUILT · FROM HISTORY (CH. 9)', '重建 · 从历史（第 9 章）')}</text>
-            <text x="390" y="122" class="detail">{t("a card's text is not saved again", '卡片的文字不再另存')}</text>
-            <text x="390" y="146" class="detail">{t('history stays the only copy', '历史仍是唯一的一份')}</text>
+            <text x="390" y="122" class="detail">{t("a card's text lives only in history", '卡片的文字只在历史里')}</text>
+            <text x="390" y="146" class="detail">{t('HISTORY = THE LIST OF PAST DICTATIONS', '历史 = 过去听写的清单')}</text>
             <text x="390" y="178" class="detail">{t('delete one entry: open card stays; name stays', '删一条：开着的卡和名字留下')}</text>
-            <text x="390" y="202" class="detail">{t('its title goes only when no turns are left', '一条不剩，才去掉自动标题')}</text>
-            <text x="390" y="226" class="detail">{t('restart rebuilds from turns left, else no card', '重启按剩下的轮次重建，没有就不回来')}</text>
+            <text x="390" y="202" class="detail">{t('two turns: delete one, one stays; title stays', '两轮删一轮：还剩一轮，标题还在')}</text>
+            <text x="390" y="226" class="detail">{t('no turns left: title goes; restart cannot rebuild', '一轮不剩：标题才走；重启也建不回来')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="20" y="262" width="680" height="76" rx="10" fill="var(--bg)" stroke="var(--fg)" />
@@ -732,10 +732,9 @@
           {#if phase >= 1}
             <rect x="15" y="234" width="270" height="134" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="30" y="258" class="label">{t('REBUILT · FROM HISTORY', '重建 · 从历史')}</text>
-            <text x="30" y="284" class="detail">{t("text isn't saved again; only history has it", '文字不再另存；只有历史里有')}</text>
-            <text x="30" y="306" class="detail">{t('delete one: card, name stay;', '删一条：卡片、名字留下；')}</text>
-            <text x="30" y="330" class="detail">{t("title goes only with no turns left;", '标题只在一条不剩时走；')}</text>
-            <text x="30" y="352" class="detail">{t('restart rebuilds from turns left, else not', '重启按剩下轮次建，没有就不回来')}</text>
+            <text x="30" y="284" class="detail">{t("delete: card, name stay; history = past dictations", '删一条：卡和名字留下；历史 = 过去听写')}</text>
+            <text x="30" y="306" class="detail">{t('two turns: one left, title stays', '两轮删一轮：还剩一轮，标题还在')}</text>
+            <text x="30" y="330" class="detail">{t("no turns: title goes, can't rebuild", '一轮不剩：标题走，重启建不回来')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="15" y="384" width="270" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
