@@ -5,8 +5,8 @@
 ### 图上是什么
 
 - 五个进程，逐个出现 `会问` 或 `不问` 的小框。
-- `Zoom` 在用麦克风且 `aomhost` 在跑：**会问**。`aomhost` 是 Zoom 只在开会时才跑的进程，它在场才算会议。
-- `Zoom · 试麦克风` 没有 `aomhost`：**不问**，所以 Voxt 不弹卡片。
+- `Zoom` 在用麦克风且 `aomhost` 在跑：**会问**，也就是 Voxt 提供录制。Voxt 把进程名 `aomhost` 当会议线索；Zoom 只在开会时才跑它，但它在场只是线索，不等于会议本身。
+- `Zoom · 试麦克风` 没有 `aomhost`：**不问**，所以 Voxt 不提供录制。
 - `Chrome` 前台标签是 `meet.google.com`：**会问**。
 - `Chrome` 前台标签是一份文档：**不问**。
 - `WeChat`：**不问**，它不是会议 app。
