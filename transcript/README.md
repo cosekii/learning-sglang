@@ -101,27 +101,9 @@ Read it to check wording and numbers across chapters without opening the compone
 | voxt | 22 | [What Home counted](voxt/what-home-counted.md) | 6 |
 | voxt | 23 | [The pill while you speak](voxt/floating-pill.md) | 8 |
 | voxt | 24 | [Noticing a meeting](voxt/meeting-detection.md) | 4 |
-| voxt | 25 | [What leaves for the benchmark](voxt/dictation-collection.md) (draft, pending visual review) | 4 |
 | voxt | 26 | [The page behind every switch](voxt/settings-page.md) | 7 |
-| voxt | 27 | [Reading a browser's front tab](voxt/browser-front-tab.md) (draft, pending visual review) | 4 |
-| voxt | 28 | [Stopping by saying a word](voxt/end-word.md) (draft, pending visual review) | 4 |
-| voxt | 29 | [The icon at the top of the screen](voxt/menu-bar-icon.md) (draft, pending visual review) | 4 |
 | voxt | 30 | [The helper process behind the app](voxt/helper-supervisor.md) | 5 |
-| voxt | 31 | [The local model servers](voxt/local-model-servers.md) (draft, pending visual review) | 4 |
-| voxt | 32 | [The model library other apps share](voxt/shared-model-library.md) (draft, pending visual review) | 5 |
-| voxt | 33 | [A door for scripts into the history](voxt/history-for-scripts.md) (draft, pending visual review) | 5 |
-| voxt | 34 | [Which microphone, and what if it goes away](voxt/microphone-inputs.md) (draft, pending visual review) | 4 |
-| voxt | 35 | [Rules for each app](voxt/app-enhancement.md) (draft, pending visual review) | 5 |
-| voxt | 36 | [Muting the speakers while you record](voxt/speaker-mute.md) (draft, pending visual review) | 6 |
-| voxt | 37 | [From a tag to another Mac](voxt/release-pipeline.md) (draft, pending visual review) | 5 |
-| voxt | 37 | [From a tag to another Mac](voxt/release-pipeline.md) (draft, pending visual review) | 7 |
+| voxt | 37 | [From a tag to another Mac](voxt/release-pipeline.md) | 7 |
 | voxt | 38 | [A word list from the command line](voxt/dictionary-import.md) | 5 |
 | voxt | 39 | [The setup guide on the first start](voxt/setup-guide.md) | 5 |
-| voxt | 40 | [One search box, every match](voxt/find-search.md) | 4 |
-| voxt | 41 | [The thinking level while it works](voxt/thinking-level.md) (draft, pending visual review) | 5 |
-| voxt | 41 | [The thinking level while it works](voxt/thinking-level.md) (draft, pending visual review) | 5 |
-| voxt | 41 | [The thinking level while it works](voxt/thinking-level.md) (draft, pending visual review) | 5 |
-| voxt | 42 | [The notices inside the app](voxt/app-notices.md) (draft, pending visual review) | 4 |
-| voxt | 43 | [Telling you a newer Voxt is out](voxt/update-checks.md) (draft, pending visual review) | 6 |
-| voxt | 44 | [Saving words as a note](voxt/notes.md) (draft, pending visual review) | 4 |
-| voxt | 45 | [What's new after an update](voxt/announcements.md) (draft, pending visual review) | 6 |
+| voxt | 40 | [One search box, every match](voxt/find-search.md) | 5 |

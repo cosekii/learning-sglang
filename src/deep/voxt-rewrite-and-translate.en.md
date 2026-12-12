@@ -79,12 +79,12 @@ The request is away. Step 5 brings the answer back — into the card first, then
 
 ## Step 5 · The answer comes back
 
-> **In one line:** The answer streams into the card; a request with no typed or spoken instruction is rejected even with a selection or earlier turn. Otherwise a titled JSON card needs no source and no earlier turn, where the source is the selection or typed text with speech; inserting activates the original app first — with the Ch. 7 checks run again.
+> **In one line:** The answer streams into the card; a request with no typed or spoken instruction is rejected even with a selection or earlier turn. Otherwise the answer is plain text, except when you gave only an instruction with no text to rewrite — typed only or spoke only, nothing selected, no earlier turn — which gets a titled JSON card.
 
 ### On the stage
 
 - The card with the answer (constructed): `I can come Friday, at 3 pm.` The step shows it arriving in pieces, word by word from `I` to the whole sentence, and the answer is complete before the INSERT panel appears. In the client, updates are published at most every 40 ms (`draftEvery`); the stage does not claim that cadence.
-- Answer shapes: a request with no typed or spoken instruction is rejected, even with a selection or an earlier turn. Otherwise a titled JSON `{title, content}` needs no source and no earlier turn. The source is the selection, or typed text with speech when nothing is selected. Typed text alone becomes the instruction (Step 4); with no selection and no earlier turn it leaves no source and still gets a titled card. A selection, typed text with speech, or an earlier turn gets plain text.
+- Answer shapes: the panel is a table of what you gave and the answer the card shows. Nothing typed and nothing spoken sends nothing, even with a selection or an earlier turn. A selection (with typed or spoken text), typed text plus speech with no selection, or an earlier turn with typed or spoken text gets plain text. A title (a JSON `{title, content}` card) needs no text to rewrite: typed only or spoke only, nothing selected, and no earlier turn.
 - A follow-up replays the earlier turns as the conversation: user → assistant → user.
 - **INSERT**: activate the original app first (the Ch. 7 checks), then paste the answer there.
 - Three lines: over a full-screen app the card is a panel; the checks run again before inserting, and a refused insert keeps the answer in the card; a failed request stays in the card, to try again.

@@ -13889,3 +13889,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **硬门（dev 4329，收尾已停）**：`npm run build` **122 页**；`BOOK=voxt ONLY=17 npm run transcript -- …` **6 steps** 无 flag；`ONLY=17 npm run mobile -- …` 与 `ONLY=17 STEP=4／5 LANG=zh npm run mobile -- …` 三宽均 `no layout breaks`；`deep-check 17` **6 steps ok**；`zh-check` **all clear**；`ONLY=17 STEP=4／5 npm run readability -- …` 均 **0 mechanical**；`.bot/out/voxt17-step45-geom.mjs` 在 1440／390 × 英中 `past=0 outsidePanel=0`；`git diff --check` 通过；第 1 本受保护路径零 diff。
 - **提交**：`[d] Reject Voxt requests with no current instruction`，含组件、双语 deep、MDX、transcript、审计脚本和本节；推 `origin/tutorials`。
 - **截图与地址**：`.bot/out/voxt17-step45-visual/zh-390-direct-s5-pf.png`（手机 Step 5 终相）、`.bot/out/voxt17-step45-visual/en-1440-direct-s5-pf.png`；本地 `http://localhost:4321/learning-sglang/voxt/ch/rewrite-and-translate/?step=5`（本轮自起 4329，收尾已停）。
+
+## lane d · 2026-12-11 22:05 · Step 5 把答案形态画成「你给了什么 → 答案」表
+
+- **选单元**：起始 HEAD＝`8ba1415b`，工作树干净。direction 的 Voxt-135→143 已全部推过，按 owner rule 取自己书里的下一步：上一段 21:05 撤回了 Step 5 的 12/12，原因是弱模型把「只有选区／只有上一轮、没补打没说话」读成纯文本。本轮只修这一处可读性，不重复返工已推的 Step 4／5 机制。
+- **源码复核**：本地 `sglang-omni origin/main=40a54fec` 的 `write.go:162-167`（只补打时补打字变成指令）、`write.go:48-59`（`in.Answer = source == "" && len(in.Previous) == 0`）、`compose.go:271`（没有指令就拒绝）与教程所说一致；只有选区或只有上一轮时 `compose.Build` 先拒绝，所以是 nothing sent，不是纯文本。
+- **改法**：把右侧／手机面板从抽象的 `→ source → plain` 改成一张「WHAT YOU GAVE → THE ANSWER」表：`nothing typed or spoken → nothing sent`（即使有选区或上一轮）、`a selection + typed or spoken → plain`、`typed + spoken, no selection → plain`、`an earlier turn + typed or spoken → plain`、`typed or spoke only, nothing selected, first turn → titled`，并补上此前漏写的「只说话也得带标题」。caption、ARIA、双语 deep 与 MDX 同步；caption 写清「没有指令先拒绝，标题只要一句指令、没有可改的文字」。
+- **审计（`scripts/voxt17-step45-answer-shape-audit.mjs`）**：16 组合（4 个 rejected）**0 failure**；`NEGATIVE=1/2/3/4` 分别破坏旧规则、Step 4 ARIA、手机 `first turn` 和桌面 `nothing sent` 行，四个负控均非零退出。
+- **冷读（EVAL §0／§3，代理）**：只喂 Step 5 的 caption＋舞台文字，`qwen3:30b` **5/5**（A plain、B plain、C titled、D nothing sent、E nothing sent）；`qwen3:4b` **3/5**，D／E 仍答 plain。原始回答在 `.bot/out/voxt17-step5-coldread-*.txt`。因此 Step 5 **不报 12/12**；人眼与真实儿童冷读仍未运行。
+- **硬门（dev 4333，收尾已停）**：`npm run build` **122 页**；`BOOK=voxt ONLY=17 npm run transcript -- …` **6 steps** 无 flag；`BOOK=voxt ONLY=17 npm run mobile -- …` 三宽 `no layout breaks`；`BOOK=voxt ONLY=17 STEP=5 LANG=zh npm run mobile -- …` 三宽 `no layout breaks`；`BOOK=voxt node scripts/deep-check.mjs 17` **6 steps ok**；`BOOK=voxt ONLY=17 zh-check` **all clear**；`BOOK=voxt ONLY=17 STEP=5 npm run readability` **0 mechanical**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **截图**：`.bot/out/voxt17-step5-table/en-1440-s5-p0.png`、`en-1440-s5-pf.png`、`zh-1440-s5-pf.png`、`zh-390-s5-pf.png`、`en-390-s5-pf.png`；本机无图像输入端，未目检，不写视觉通过。
+- **分数与 finding**：Step 5 维持上一段的撤回口径，不报满分；新增／关闭 finding **0／0**；Voxt-135～143 与此前未审材料保持原状。
+- **提交**：`[d] Make Voxt Step 5's answer shape a what-you-gave table`，含组件、双语 deep、MDX、transcript、审计脚本与本节；推 `origin/tutorials`。
+- **下一步（本线）**：不等复审，下一单元回到 Voxt 自己书的下一步／下一章（当前章 `rewrite-and-translate` 的其余步已过门，Step 5 的 4b 分歧留作代理噪声，不挡后续）。

@@ -81,15 +81,15 @@ const step4Block = slice(component, '{#if step === 3}', '{#if step === 4}');
 const step5Block = slice(component, '{#if step === 4}', '{#if step === 5}');
 const step4Aria = slice(component, "en: 'The picture builds in order: three tagged blocks", '\n  }, {');
 const step5Aria = slice(component, "en: 'The picture builds in order: a card whose answer grows", '\n  }, {');
-const step5Caption = slice(component, "caption: 'No typed or spoken instruction sends nothing", "\n  }, {");
+const step5Caption = slice(component, "caption: 'Nothing typed and nothing spoken", "\n  }, {");
 const step4Desktop = branch(step4Block, 'desktop');
 const step4Phone = branch(step4Block, 'phone');
 let step5Desktop = branch(step5Block, 'desktop');
 let step5Phone = branch(step5Block, 'phone');
 let step4AriaScoped = step4Aria;
 if (NEGATIVE === '2') step4AriaScoped = step4AriaScoped.replace('when nothing is selected, ', '');
-if (NEGATIVE === '3') step5Phone = step5Phone.replace('titled = no source and no earlier turn', 'titled = no source');
-if (NEGATIVE === '4') step5Desktop = step5Desktop.replace('no typed or spoken instruction → nothing sent', '');
+if (NEGATIVE === '3') step5Phone = step5Phone.replace('first turn → titled', '→ titled');
+if (NEGATIVE === '4') step5Desktop = step5Desktop.replace('nothing typed or spoken → nothing sent', '');
 
 for (const [name, text] of [['mdx', mdx], ['deep en', deepEn], ['deep zh', deepZh]]) {
   if (!text.includes('162-167')) failures.push(`${name}: missing write.go:162-167`);
@@ -97,11 +97,11 @@ for (const [name, text] of [['mdx', mdx], ['deep en', deepEn], ['deep zh', deepZ
 }
 
 const required = [
-  ['step5 caption', step5Caption, 'No typed or spoken instruction sends nothing'],
-  ['step5 caption', step5Caption, 'even with a selection or earlier turn'],
-  ['step5 caption', step5Caption, 'only typed text, no selection or earlier turn, gets a title'],
+  ['step5 caption', step5Caption, 'Nothing typed and nothing spoken sends nothing'],
+  ['step5 caption', step5Caption, 'even with a selection or an earlier turn'],
+  ['step5 caption', step5Caption, 'A title needs typed-only or spoke-only text, nothing selected, no earlier turn'],
   ['step5 caption zh', step5Caption, '就算有选区或上一轮，也不发'],
-  ['step5 caption zh', step5Caption, '其余只补打、没选区、没上一轮才得标题卡'],
+  ['step5 caption zh', step5Caption, '只补打或只说话、没选区、第一轮才带标题，其余纯文本'],
   ['step4 aria', step4AriaScoped, 'when nothing is selected, typed text with speech is the source'],
   ['step4 aria', step4AriaScoped, 'nothing is sent'],
   ['step4 aria zh', step4AriaScoped, '没选中时，补打和说话一起才是来源'],
@@ -111,51 +111,52 @@ const required = [
   ['step4 desktop', step4Desktop, 'no typed or spoken instruction → nothing sent'],
   ['step4 phone', step4Phone, '→ source; did not speak → instruction'],
   ['step4 phone', step4Phone, 'no typed or spoken instruction → nothing sent'],
-  ['step5 aria', step5Aria, 'no typed or spoken instruction is rejected, even with a selection or an earlier turn'],
-  ['step5 aria zh', step5Aria, '没补打也没说话时，就算有选区或上一轮，请求也被拒绝'],
-  ['step5 aria', step5Aria, 'typed text with speech and no selection is the source'],
-  ['step5 aria', step5Aria, 'typed text without speech, with no selection and no earlier turn'],
-  ['step5 aria zh', step5Aria, '补打的字和说话一起、且没选区时'],
-  ['step5 aria zh', step5Aria, '只补打、没选区也没上一轮时'],
-  ['step5 desktop', step5Desktop, 'no typed or spoken instruction → nothing sent'],
+  ['step5 aria', step5Aria, 'nothing typed and nothing spoken sends nothing, even with a selection or an earlier turn'],
+  ['step5 aria', step5Aria, 'a selection plus typed or spoken gets plain text'],
+  ['step5 aria', step5Aria, 'typed plus spoken with no selection gets plain text'],
+  ['step5 aria', step5Aria, 'an earlier turn plus typed or spoken gets plain text'],
+  ['step5 aria', step5Aria, 'typed only or spoke only, with nothing selected and no earlier turn, gets a titled card'],
+  ['step5 aria zh', step5Aria, '没补打也没说话，就算有选区或上一轮，也不发'],
+  ['step5 aria zh', step5Aria, '只补打或只说话、没选区、没上一轮，是带标题的卡'],
+  ['step5 desktop', step5Desktop, 'WHAT YOU GAVE → THE ANSWER'],
+  ['step5 desktop', step5Desktop, 'nothing typed or spoken → nothing sent'],
+  ['step5 desktop', step5Desktop, 'even with a selection or an earlier turn'],
+  ['step5 desktop', step5Desktop, 'a selection + typed or spoken → plain'],
+  ['step5 desktop', step5Desktop, 'typed + spoken, no selection → plain'],
+  ['step5 desktop', step5Desktop, 'an earlier turn + typed or spoken → plain'],
+  ['step5 desktop', step5Desktop, 'typed or spoke only, nothing selected, first turn → titled'],
   ['step5 desktop zh', step5Desktop, '没补打也没说话 → 不发'],
-  ['step5 desktop', step5Desktop, 'typed and spoke, no selection → source → plain'],
-  ['step5 desktop', step5Desktop, 'with a selection, the selection is the source → plain'],
-  ['step5 desktop', step5Desktop, 'typed, no speech, no selection, no earlier turn → titled'],
-  ['step5 desktop', step5Desktop, 'an earlier turn → plain text'],
-  ['step5 desktop', step5Desktop, 'titled = no source and no earlier turn'],
-  ['step5 desktop zh', step5Desktop, '补打又说话、没选区 → 是来源 → 纯文本'],
-  ['step5 desktop zh', step5Desktop, '有选区时，选区是来源 → 纯文本'],
-  ['step5 desktop zh', step5Desktop, '只补打、没选区、没上一轮 → 带标题'],
-  ['step5 desktop zh', step5Desktop, '有上一轮 → 纯文本'],
-  ['step5 desktop zh', step5Desktop, '带标题 = 没来源、没上一轮'],
-  ['step5 phone', step5Phone, 'no typed or spoken instruction'],
-  ['step5 phone', step5Phone, '→ nothing sent'],
-  ['step5 phone', step5Phone, 'typed and spoke, no selection'],
-  ['step5 phone', step5Phone, '→ source → plain'],
-  ['step5 phone', step5Phone, 'with a selection → its source → plain'],
-  ['step5 phone', step5Phone, 'typed only, no selection/earlier → titled'],
-  ['step5 phone', step5Phone, 'an earlier turn → plain'],
-  ['step5 phone', step5Phone, 'titled = no source and no earlier turn'],
-  ['step5 phone zh', step5Phone, '没补打也没说话'],
-  ['step5 phone zh', step5Phone, '→ 不发'],
-  ['step5 phone zh', step5Phone, '补打又说话、没选区'],
-  ['step5 phone zh', step5Phone, '→ 是来源 → 纯文本'],
-  ['step5 phone zh', step5Phone, '有选区 → 选区是来源 → 纯文本'],
-  ['step5 phone zh', step5Phone, '只补打、没选区/上一轮 → 带标题'],
-  ['step5 phone zh', step5Phone, '有上一轮 → 纯文本'],
-  ['step5 phone zh', step5Phone, '带标题 = 没来源、没上一轮'],
+  ['step5 desktop zh', step5Desktop, '就算有选区或上一轮也一样'],
+  ['step5 desktop zh', step5Desktop, '有选区 + 补打或说话 → 纯文本'],
+  ['step5 desktop zh', step5Desktop, '补打 + 说话、没选区 → 纯文本'],
+  ['step5 desktop zh', step5Desktop, '有上一轮 + 补打或说话 → 纯文本'],
+  ['step5 desktop zh', step5Desktop, '只补打或只说话、没选区、第一轮 → 带标题'],
+  ['step5 phone', step5Phone, 'WHAT YOU GAVE → ANSWER'],
+  ['step5 phone', step5Phone, 'nothing typed or spoken → nothing sent'],
+  ['step5 phone', step5Phone, 'even with a selection or an earlier turn'],
+  ['step5 phone', step5Phone, 'a selection + typed or spoken → plain'],
+  ['step5 phone', step5Phone, 'typed + spoken, no selection → plain'],
+  ['step5 phone', step5Phone, 'an earlier turn + typed or spoken → plain'],
+  ['step5 phone', step5Phone, 'typed or spoke only, nothing selected,'],
+  ['step5 phone', step5Phone, 'first turn → titled'],
+  ['step5 phone zh', step5Phone, '没补打也没说话 → 不发'],
+  ['step5 phone zh', step5Phone, '就算有选区或上一轮也一样'],
+  ['step5 phone zh', step5Phone, '有选区 + 补打或说话 → 纯文本'],
+  ['step5 phone zh', step5Phone, '补打 + 说话、没选区 → 纯文本'],
+  ['step5 phone zh', step5Phone, '有上一轮 + 补打或说话 → 纯文本'],
+  ['step5 phone zh', step5Phone, '只补打或只说话、没选区、'],
+  ['step5 phone zh', step5Phone, '第一轮 → 带标题'],
 ];
 for (const [name, text, needle] of required) {
   if (!text.includes(needle)) failures.push(`${name}: missing "${needle}"`);
 }
 const forbidden = [
   ['step4 aria', step4AriaScoped, 'with speech it is the source'],
-  ['step5 desktop', step5Desktop, 'typed, did not speak → titled JSON'],
-  ['step5 desktop', step5Desktop, 'typed and spoke → plain text'],
+  ['step5 desktop', step5Desktop, 'titled = no source and no earlier turn'],
+  ['step5 desktop', step5Desktop, 'typed and spoke, no selection → source → plain'],
   ['step5 phone', step5Phone, 'titled = no source, no earlier turn'],
-  ['step5 phone', step5Phone, 'with a selection → selection is source'],
-  ['step5 phone', step5Phone, 'earlier turn → plain; titled = no source'],
+  ['step5 phone', step5Phone, 'with a selection → its source → plain'],
+  ['step5 phone', step5Phone, 'typed only, no selection/earlier → titled'],
 ];
 for (const [name, text, needle] of forbidden) {
   if (text.includes(needle)) failures.push(`${name}: outdated unqualified "${needle}"`);
