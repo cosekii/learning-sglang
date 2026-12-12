@@ -14602,3 +14602,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **边界与计数**：ready 章的舞台／deep 一致性与几何修复，不是具名 finding，新增／关闭 **0／0**；没有运行真实 app／release／CI。真实儿童与人类目检仍无，已在证据中写明代理性质。
 - **提交**：`[d] Scope the ticket rule, fix the phone badge gap, and mark the verify list partial`（组件、英中 deep、MDX、生成 transcript 与本报告），推送 `origin/tutorials`。截图 `.bot/out/release-pipeline-s5-audit/{en,zh}-{desktop,phone}.png`。
 - **下一步（本线）**：不等复审；下一单元取下一个 ready 章冷读缺口，或同章还有 deep／舞台不一致再修。
+
+## lane d · 2026-12-12 13:20 · Voxt Ch.37 `release-pipeline` Step 7：beta 只在改动 Voxt／MLX 的 main 合入时构建
+
+- **选单元**：起始 HEAD＝`6967a6d3`，工作树干净。direction 21:04 的 Voxt-135→141→142→143 在本树祖先上早已推送（12-11），按 owner 不等审、不重复返工；开放 P0／P1 逐项都能对到已推修复。按上一节「同章还有 deep／舞台不一致再修」，本轮取 Ch.37 Step 7。
+- **缺口与来源**：舞台 beta 卡写 `each merge to main`／「每次合入 main」，把每一次合入都算成触发；pinned `Voxt/docs/release.md:123` 只在 main 合入改动 `Voxt/`、`sglang_omni_mlx/`（只改 Markdown 不算）或它们的 CI 工作流时才跑 beta。deep 与 MDX 已写「changes Voxt or MLX」，只有舞台过宽。
+- **改法（最小、双语四层同步）**：桌面 beta 行改为 `when Voxt or MLX changes`，手机改为 `when Voxt or MLX changes on main`，中文都是「main 上改了 Voxt 或 MLX」；英文／中文 ARIA 补同一触发。caption、其它六步、桌面 viewBox 与手机高度均未改。
+- **布局实测（本地 dev 4329，收尾已停）**：终相 `getBBox()`，英文桌面行右端 **414.8**（卡片右界 466），英文 360 与中文 390 手机行右端 **211.0**（卡内右界 288），基线 274 在卡底 286 内；无新增换行。
+- **scoped 硬门（dev 4329，收尾已停）**：`npm run build` **125 页**；`BOOK=voxt ONLY=37 npm run transcript` **7 steps** 无 flag；`BOOK=voxt ONLY=37 STEP=7 npm run readability` **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 37` **7 steps ok**；`BOOK=voxt ONLY=37 node scripts/zh-check.mjs` **all clear**；EN 整章与 `STEP=7 LANG=zh` 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **边界与计数**：只修舞台与 deep／来源的一致性，不是具名 finding，新增／关闭 **0／0**；R1 真实儿童与 R6 人眼实图仍未运行。
+- **提交**：`[d] Say beta builds only when Voxt or MLX changes`（组件、生成 transcript 与本报告），推 `origin/tutorials`。
+- **下一步（本线）**：不等复审；下一单元取下一个 ready 章冷读缺口，或同章其它 deep／舞台不一致。
