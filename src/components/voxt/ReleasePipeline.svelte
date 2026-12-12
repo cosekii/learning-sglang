@@ -64,8 +64,8 @@
     en: 'One Release object changes state in order: private draft, public after Publish, checked after the post-publish update check, and withdrawn; withdrawal returns the feed to the previous stable while an installed 2.1.3 stays, and the note limits who sees it to apps running this update address.',
     zh: '同一个 Release 对象按顺序换状态：私有草稿、点发布后公开、发布后的更新检查跑完、最后撤回；撤回让更新源退回上一个正式版，已装的 2.1.3 留着，并注明只有带着这个更新地址的 app 才看得到。',
   }, {
-    en: 'Two automatic rows and one manual row build: stable updates everyone with this address in place, beta is built when non-Markdown Voxt or MLX code changes on main and updates only people with Beta updates on, and nightly is a dmg you download and install yourself; a footer gives the ordering rule, the request limit and what returning to stable takes.',
-    zh: '两行自动更新和一行手动下载依次形成：正式版给所有带这个地址的人原地更新，beta 在 main 上 Voxt 或 MLX 的代码有改动时构建（只改 Markdown 不算），只给打开 Beta 更新的人，nightly 是你要自己下载安装的 dmg；页脚给出排序规则、请求上限，以及回到正式版要怎么做。',
+    en: 'Two automatic rows and one manual row build: stable updates everyone with this address in place, beta is built when a merge to main changes Voxt or MLX files other than *.md, and updates only people with Beta updates on, and nightly is a dmg you download and install yourself; a footer gives the ordering rule, the request limit and what returning to stable takes.',
+    zh: '两行自动更新和一行手动下载依次形成：正式版给所有带这个地址的人原地更新，beta 在 main 上合并了 Voxt 或 MLX 里 *.md 以外的文件时构建，只给打开 Beta 更新的人，nightly 是你要自己下载安装的 dmg；页脚给出排序规则、请求上限，以及回到正式版要怎么做。',
   }];
 
   let step = $state(0);
@@ -521,7 +521,7 @@
           {#if phase >= 1}
             <text x="24" y="230" class="mono">{VOXT_RELEASE_DEMO_BETA}</text>
             <text x="24" y="252" class="detail">{t('only with Beta updates on', '只有打开 Beta 更新的人')}</text>
-            <text x="24" y="274" class="detail" fill="var(--muted)">{t('when Voxt or MLX code changes on main', 'main 上 Voxt 或 MLX 的代码有改动')}</text>
+            <text x="24" y="274" class="detail" fill="var(--muted)">{t('on main: Voxt or MLX files other than *.md', 'main 上 Voxt 或 MLX 的文件（*.md 除外）')}</text>
           {/if}
 
           <rect x="12" y="300" width="276" height="130" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
@@ -558,8 +558,9 @@
           {#if phase >= 1}
             <text x="272" y="134" class="mono strong">{VOXT_RELEASE_DEMO_BETA}</text>
             <text x="272" y="160" class="detail">{t('only with Beta updates on', '只有打开 Beta 更新的人')}</text>
-            <text x="272" y="184" class="detail">{t('main: Voxt or MLX code changed', 'main：Voxt 或 MLX 代码有改动')}</text>
-            <text x="272" y="216" class="detail" fill="var(--muted)">{t(`keep latest ${VOXT_RELEASE_KEEP_PRERELEASES}`, `只留最新 ${VOXT_RELEASE_KEEP_PRERELEASES} 个`)}</text>
+            <text x="272" y="184" class="detail">{t('main: Voxt or MLX files', 'main：Voxt 或 MLX 的文件')}</text>
+            <text x="272" y="204" class="detail">{t('other than *.md', '*.md 除外')}</text>
+            <text x="272" y="232" class="detail" fill="var(--muted)">{t(`keep latest ${VOXT_RELEASE_KEEP_PRERELEASES}`, `只留最新 ${VOXT_RELEASE_KEEP_PRERELEASES} 个`)}</text>
           {/if}
 
           <rect x="490" y="80" width="208" height="180" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />

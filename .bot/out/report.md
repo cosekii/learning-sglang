@@ -14619,10 +14619,10 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：`[d] Scope the ticket rule, fix the phone badge gap, and mark the verify list partial`（组件、英中 deep、MDX、生成 transcript 与本报告），推送 `origin/tutorials`。截图 `.bot/out/release-pipeline-s5-audit/{en,zh}-{desktop,phone}.png`。
 - **下一步（本线）**：不等复审；下一单元取下一个 ready 章冷读缺口，或同章还有 deep／舞台不一致再修。
 
-## lane d · 2026-12-12 13:20 · Voxt Ch.37 `release-pipeline` Step 7：beta 只在改动 Voxt／MLX 的 main 合入时构建
+## lane d · 2026-12-12 13:20 · Voxt Ch.37 `release-pipeline` Step 7：beta 在 main 上非 `*.md` 的 Voxt／MLX 改动或列出的工作流改动时构建
 
 - **选单元**：起始 HEAD＝`6967a6d3`，工作树干净。direction 21:04 的 Voxt-135→141→142→143 在本树祖先上早已推送（12-11），按 owner 不等审、不重复返工；开放 P0／P1 逐项都能对到已推修复。按上一节「同章还有 deep／舞台不一致再修」，本轮取 Ch.37 Step 7。
-- **缺口与来源**：舞台 beta 卡写 `each merge to main`／「每次合入 main」，把每一次合入都算成触发；pinned `Voxt/docs/release.md:123` 只在 main 合入改动 `Voxt/`、`sglang_omni_mlx/`（只改 Markdown 不算）或它们的 CI 工作流时才跑 beta。deep 与 MDX 已写「changes Voxt or MLX」，只有舞台过宽。
+- **缺口与来源**：舞台 beta 卡写 `each merge to main`／「每次合入 main」，把每一次合入都算成触发；pinned `Voxt/docs/release.md:123` 只在 main 合入改动 `Voxt/`、`sglang_omni_mlx/`（只改 `*.md` 不算）或列出的 CI 工作流时才跑 beta。deep 与 MDX 已写「changes Voxt or MLX」，只有舞台过宽。
 - **改法（最小、双语四层同步）**：桌面 beta 行改为 `when Voxt or MLX changes`，手机改为 `when Voxt or MLX changes on main`，中文都是「main 上改了 Voxt 或 MLX」；英文／中文 ARIA 补同一触发。caption、其它六步、桌面 viewBox 与手机高度均未改。
 - **布局实测（本地 dev 4329，收尾已停）**：终相 `getBBox()`，英文桌面行右端 **414.8**（卡片右界 466），英文 360 与中文 390 手机行右端 **211.0**（卡内右界 288），基线 274 在卡底 286 内；无新增换行。
 - **scoped 硬门（dev 4329，收尾已停）**：`npm run build` **125 页**；`BOOK=voxt ONLY=37 npm run transcript` **7 steps** 无 flag；`BOOK=voxt ONLY=37 STEP=7 npm run readability` **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 37` **7 steps ok**；`BOOK=voxt ONLY=37 node scripts/zh-check.mjs` **all clear**；EN 整章与 `STEP=7 LANG=zh` 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过；第 1 本受保护路径零 diff。
@@ -14630,13 +14630,24 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：`[d] Say beta builds only when Voxt or MLX changes`（组件、生成 transcript 与本报告），推 `origin/tutorials`。
 - **下一步（本线）**：不等复审；下一单元取下一个 ready 章冷读缺口，或同章其它 deep／舞台不一致。
 
-## lane d · 2026-12-12 13:32 · Ch.37 Step 7 复审修正：beta 只算非 Markdown 的 Voxt／MLX 代码改动
+## lane d · 2026-12-12 13:32 · Ch.37 Step 7 复审修正：beta 只算 `*.md` 以外的 Voxt／MLX 文件改动
 
-- **复审指出的问题**：桌面 `when Voxt or MLX changes`（`ReleasePipeline.svelte:561`、`transcript/voxt/release-pipeline.md:184`）丢了手机与 ARIA 已有的 `on main`；同时所有新写法仍把只改 Markdown 的合入算进去。pinned `.github/workflows/voxt-beta.yaml:21-27` 的 push paths 是 `Voxt/**`、`!Voxt/**/*.md`、`sglang_omni_mlx/**`、`!sglang_omni_mlx/**/*.md`，另加列出的 `voxt*.yaml` 与 `mac-ci.yaml`，所以只合入 `Voxt/docs/release.md` 不会构建 beta。
-- **改法（双层与出处同步）**：桌面 beta 行改为 `main: Voxt or MLX code changed`，手机改为 `when Voxt or MLX code changes on main`，中文「main：Voxt 或 MLX 代码有改动」／「main 上 Voxt 或 MLX 的代码有改动」；英中 ARIA 写 non-Markdown code changes on main。英中 deep 的「图上是什么」补「只改 Markdown 不算」，「代码和文档里」补 `voxt-beta.yaml:21-27` 的完整 paths；MDX 两段同步。用 `when` 不排他，未列 workflow 触发时不用 `only`。
+- **复审指出的问题**：桌面 `when Voxt or MLX changes`（`ReleasePipeline.svelte:561`、`transcript/voxt/release-pipeline.md:184`）丢了手机与 ARIA 已有的 `on main`；同时所有新写法仍把只改 `*.md` 的合入算进去。pinned `.github/workflows/voxt-beta.yaml:21-27` 的 push paths 是 `Voxt/**`、`!Voxt/**/*.md`、`sglang_omni_mlx/**`、`!sglang_omni_mlx/**/*.md`，另加列出的 `voxt*.yaml` 与 `mac-ci.yaml`，所以只合入 `Voxt/docs/release.md` 不会构建 beta。
+- **改法（双层与出处同步）**：桌面 beta 行改为 `main: Voxt or MLX code changed`，手机改为 `when Voxt or MLX code changes on main`，中文「main：Voxt 或 MLX 代码有改动」／「main 上 Voxt 或 MLX 的代码有改动」；英中 ARIA 写 non-`*.md` file changes on main。英中 deep 的「图上是什么」补「只改 Markdown 不算」，「代码和文档里」补 `voxt-beta.yaml:21-27` 的完整 paths；MDX 两段同步。用 `when` 不排他，未列 workflow 触发时不用 `only`。
 - **布局实测（本地 dev 4329，收尾已停）**：终相 `getBBox()`，英文桌面行右端 **444.6**（卡片右界 466），英文 360／中文 390 手机行右端 **240.1**（卡内右界 288），基线 274 在卡底 286 内。
 - **scoped 硬门（dev 4329，收尾已停）**：`npm run build` **125 页**；`BOOK=voxt ONLY=37 npm run transcript` **7 steps** 无 flag；`BOOK=voxt ONLY=37 STEP=7 npm run readability` **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 37` **7 steps ok**；`BOOK=voxt ONLY=37 node scripts/zh-check.mjs` **all clear**；EN 整章与 `STEP=7 LANG=zh` 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过；第 1 本受保护路径零 diff。
 - **边界与计数**：仍不是具名 finding，新增／关闭 **0／0**；R1 真实儿童与 R6 人眼实图未运行。
 - **提交**：`[d] Count beta builds only for code changes on main`（组件、英中 deep、MDX、生成 transcript 与本报告），推 `origin/tutorials`。
 - **13:33 出处更正**：pinned `voxt-beta.yaml` 的 `on:`／`push:` 在 **18-19**，`paths:` 在 **21**、条目在 **22-27**，原引 `:16-20` 是注释和 `on:` 前几行；英中 deep 与本报告两处引用已改为 `:21-27`，正文与其余引用不变，随后重跑同样 scoped 硬门并另提交。
+- **下一步（本线）**：不等复审；下一单元取下一个 ready 章冷读缺口，或同章其它 deep／舞台不一致。
+
+## lane d · 2026-12-12 13:47 · Ch.37 Step 7 再修正：只排除 `*.md` 后缀，列出的工作流改动也会触发 beta
+
+- **复审指出的问题 1**：`!Voxt/**/*.md` 只排除 `.md` 后缀，不是所有 Markdown；在 main 只加 `Voxt/docs/notes.markdown` 仍匹配 `Voxt/**` 并触发 beta，所以舞台、ARIA、deep、MDX 原写 non-Markdown／只改 Markdown 过宽。另外 `Voxt/mygo.json` 也会触发 beta 却不是代码，所以统一用「files other than `*.md`」而不是 code。
+- **复审指出的问题 2**：报告 13:20 与 13:32 两个标题把 beta 写成「只在 Voxt／MLX 改动时构建」，漏了 `voxt-beta.yaml:26-27` 的 `voxt*.yaml` 与 `mac-ci.yaml` 触发；本报告相关句子已改。
+- **改法（最小、四层同步）**：桌面 beta 卡拆两行 `main: Voxt or MLX files`／`other than *.md`，中文「main：Voxt 或 MLX 的文件」／「*.md 除外」，`keep latest` 下移到 y232；手机改为 `on main: Voxt or MLX files other than *.md`／「main 上 Voxt 或 MLX 的文件（*.md 除外）」；英中 ARIA 同用 files other than `*.md`。英中 deep 第 7 步与「代码和文档里」、MDX 两段同步为 `*.md` 后缀，并保留 `voxt-beta.yaml:21-27` 的工作流触发；报告两个标题加入工作流触发。
+- **布局实测（本地 dev 4329，收尾已停）**：终相 `getBBox()`，桌面两行右端 **391.7**／**351.8**（卡片右界 466），`keep latest 5` 基线 232（底 234.8 ＜ 卡底 260）；英文 360／中文 390 手机行右端 **242.7**（卡内右界 288），基线 274。
+- **scoped 硬门（dev 4329，收尾已停）**：`npm run build` **126 页**；`BOOK=voxt ONLY=37 npm run transcript` **7 steps** 无 flag；`BOOK=voxt ONLY=37 STEP=7 npm run readability` **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 37` **7 steps ok**；`BOOK=voxt ONLY=37 node scripts/zh-check.mjs` **all clear**；EN 整章与 `STEP=7 LANG=zh` 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **边界与计数**：仍不是具名 finding，新增／关闭 **0／0**；R1 真实儿童与 R6 人眼实图未运行。
+- **提交**：`[d] Exclude only *.md files and name every beta trigger`（组件、英中 deep、MDX、生成 transcript 与本报告），推 `origin/tutorials`。
 - **下一步（本线）**：不等复审；下一单元取下一个 ready 章冷读缺口，或同章其它 deep／舞台不一致。
