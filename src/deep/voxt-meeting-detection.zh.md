@@ -5,8 +5,8 @@
 ### 图上是什么
 
 - 五个进程，逐个出现 `会问` 或 `不问` 的小框。
-- `Zoom` 在用麦克风且 `aomhost` 在跑：**会问**，也就是 Voxt 提供录制。Voxt 把进程名 `aomhost` 当会议线索；Zoom 只在开会时才跑它，但它在场只是线索，不等于会议本身。
-- `Zoom · 试麦克风` 没有 `aomhost`：**不问**，所以 Voxt 不提供录制。
+- `Zoom` 的会议进程 `aomhost` 在跑：**会问**。
+- `Zoom · 试麦克风` 没有会议进程：**不问**。
 - `Chrome` 前台标签是 `meet.google.com`：**会问**。
 - `Chrome` 前台标签是一份文档：**不问**。
 - `WeChat`：**不问**，它不是会议 app。
@@ -14,7 +14,7 @@
 
 ### 代码里
 
-原生会议 app 按 bundle id 匹配，列表里有 Zoom、Teams、腾讯会议、飞书、钉钉、企业微信、Slack、Discord 和 Webex（`Voxt/internal/meetdetect/meetdetect.go:21-44`）。浏览器只有前台标签的域名是会议网页时才算，和 `web` 表比对（`meetdetect.go:49-60,178-200`）。Zoom 只有它的会议进程（`aomhost`、`CptHost`）在跑时才算会议，这也排除了它设置里的试麦克风（`meetdetect.go:62-89`）。微信特意不在原生列表里，因为它会发语音消息，每条都会问（`meetdetect.go:38-39`）。录音进程列表来自 helper 的 `mic.watch`；app 把要查找的 Zoom 进程名一起传过去（`Voxt/meeting_detect.go:102-118`）。不听音频，所以麦克风这一步不涉及麦克风或屏幕权限。浏览器的前台标签用辅助功能读（`browser.url`，`Voxt/docs/helper-protocol.md` §4）；还没给辅助功能时，读标签会失败，浏览器会在录音期间重试而不是马上问（`Voxt/meeting_detect.go:235-239`）。
+原生会议 app 按 bundle id 匹配，列表里有 Zoom、Teams、腾讯会议、飞书、钉钉、企业微信、Slack、Discord 和 Webex（`Voxt/internal/meetdetect/meetdetect.go:21-44`）。浏览器只有前台标签的域名是会议网页时才算，和 `web` 表比对（`meetdetect.go:49-60,178-200`）。Zoom 只有它的会议进程（`aomhost`、`CptHost`）在跑时才算会议，这也排除了它设置里的试麦克风（`meetdetect.go:62-89`）；Voxt 把这些进程名当会议线索，不把它当会议本身，检查通过就提供录制。微信特意不在原生列表里，因为它会发语音消息，每条都会问（`meetdetect.go:38-39`）。录音进程列表来自 helper 的 `mic.watch`；app 把要查找的 Zoom 进程名一起传过去（`Voxt/meeting_detect.go:102-118`）。不听音频，所以麦克风这一步不涉及麦克风或屏幕权限。浏览器的前台标签用辅助功能读（`browser.url`，`Voxt/docs/helper-protocol.md` §4）；还没给辅助功能时，读标签会失败，浏览器会在录音期间重试而不是马上问（`Voxt/meeting_detect.go:235-239`）。
 
 ### 接下来
 

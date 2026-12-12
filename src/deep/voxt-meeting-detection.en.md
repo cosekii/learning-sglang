@@ -5,8 +5,8 @@
 ### On the stage
 
 - Five processes, each resolved one at a time with an `asks` or `no` chip.
-- `Zoom` on the microphone with `aomhost` running: **asks**, that is, Voxt offers to record. Voxt treats the process name `aomhost` as a meeting clue; Zoom runs `aomhost` only in a meeting, but its presence is a clue, not the meeting itself.
-- `Zoom · mic test` with no `aomhost`: **no**, so Voxt does not offer to record.
+- `Zoom` with meeting process `aomhost` running: **asks**.
+- `Zoom · mic test` with no meeting process: **no**.
 - `Chrome` whose front tab is `meet.google.com`: **asks**.
 - `Chrome` whose front tab is a document: **no**.
 - `WeChat`: **no**, it is not a meeting app.
@@ -14,7 +14,7 @@
 
 ### In code
 
-Native meeting apps are matched by bundle id; the list includes Zoom, Teams, Tencent Meeting, Feishu, DingTalk, WeCom, Slack, Discord and Webex (`Voxt/internal/meetdetect/meetdetect.go:21-44`). A browser is a candidate only when its front-tab host is a meeting site, matched against `web` (`meetdetect.go:49-60,178-200`). Zoom records for a meeting only while one of its meeting processes (`aomhost`, `CptHost`) runs, which also rules out its settings microphone test (`meetdetect.go:62-89`). WeChat is left out of the native list on purpose, because it sends voice messages and each one would ask (`meetdetect.go:38-39`). The recording list comes from the helper's `mic.watch`; the app passes the names of the Zoom processes to look for (`Voxt/meeting_detect.go:102-118`). No audio is read, so the microphone check needs no microphone or screen permission. A browser's front tab is read with Accessibility (`browser.url`, `Voxt/docs/helper-protocol.md` §4); when Accessibility is not granted yet, the tab read fails and the browser is retried while it records rather than asked (`Voxt/meeting_detect.go:235-239`).
+Native meeting apps are matched by bundle id; the list includes Zoom, Teams, Tencent Meeting, Feishu, DingTalk, WeCom, Slack, Discord and Webex (`Voxt/internal/meetdetect/meetdetect.go:21-44`). A browser is a candidate only when its front-tab host is a meeting site, matched against `web` (`meetdetect.go:49-60,178-200`). Zoom records for a meeting only while one of its meeting processes (`aomhost`, `CptHost`) runs, which also rules out its settings microphone test (`meetdetect.go:62-89`); Voxt treats those process names as a meeting clue, not proof of the meeting itself, and offers to record once the check passes. WeChat is left out of the native list on purpose, because it sends voice messages and each one would ask (`meetdetect.go:38-39`). The recording list comes from the helper's `mic.watch`; the app passes the names of the Zoom processes to look for (`Voxt/meeting_detect.go:102-118`). No audio is read, so the microphone check needs no microphone or screen permission. A browser's front tab is read with Accessibility (`browser.url`, `Voxt/docs/helper-protocol.md` §4); when Accessibility is not granted yet, the tab read fails and the browser is retried while it records rather than asked (`Voxt/meeting_detect.go:235-239`).
 
 ### Next
 
