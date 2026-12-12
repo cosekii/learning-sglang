@@ -14104,3 +14104,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **finding 计数**：这是一处 scoped 易读修复，不是台账某项的修复，新增／关闭 **0／0**；Voxt-116～125 继续暂缓，135～143 保持已推待审。
 - **提交**：`[d] Name all four counts in Voxt Ch.22 Step 3's document caption`，含组件、生成 transcript 与本节；推 `origin/tutorials`。
 - **下一步（本线）**：不等复审；下一单元取本书下一个稳定 ready 章的同类缺口（Ch.23／24／26 或附录），避开已推待审的 Voxt-135～143 与暂缓的 116～125。
+
+## lane d · 2026-12-12 03:15 · Ch.22 Step 3 的评估：冷读补出「本地日期」，截图复查随这次修正提交
+
+- **评估方式**：文本冷读用本地 Ollama `qwen3:4b`／`qwen3:30b`（temperature 0），scope 写 `newcomer: current chapter Steps 1-3 transcript only`；截图用本地 `qwen2.5vl:7b` 读 12 帧（English desktop、中文 desktop、中文 390 × direct／previous × p0／pf），脚本 `.bot/out/voxt22-step3-eval.mjs` 与原始回答 `.bot/out/voxt22-step3-eval/results.json`、相位身份探针 `.bot/out/voxt22-step3-probe.mjs` → `probe.json`。**这是图像代理，不是人眼验收**；本模型无图像输入，最终视觉仍归复审与主人。
+- **第一轮（改前）暴露的洞**：`qwen3:4b` 的 Q4 明确指出 Step 3 的 `local day` 没解释；30b 指 `voxtnew.db`（属第 20 章已讲术语）。`local day` 是本章新词，caption 与舞台同用却没白话，判为 **R3=1**，其余 R1／R2／R4／R5＝2，R6 因同一 JSON 框随相位出现而成立。
+- **修正（本轮一起提交）**：caption 由「one entry a local day」改成「one entry for the day your Mac shows」／「按你 Mac 上显示的日期一天一条」；桌面舞台同一句同步；`key` 补 `(a named slot)`／「一把钥匙（一个命名格子）」，手机压成「一个格子」；双语 deep 的 `In one line` 与 Step 4 `On the stage` 把 local date／local day 补成「Mac 时钟显示的日期」。
+- **第二轮（改后）**：两个读者 Q1 都正确复述「计数存进 activity:days、不含文字」，Q2 四个字段全对，Q5 4／3,200／3,600／1,500,000 ms 全对；4b 的 Q4 只剩 `History`（第 9 章）、30b 只剩 `voxtnew.db`（第 20 章），都是前章已定义，`local day` 不再被点名，洞数 **0 个本章必需＋2 个前章回指**。R1 **2**／R2 **2**／R3 **2**／R4 **2**／R5 **2**／R6 **2** = **12/12**。
+- **相位与截图身份**：探针在三入口都读到 `data-animation-step="2"`、早期 `phase=0`、终态 `phase=3 = final`；`chars` JSON 文本从 **false→true**（activity:days 框在第 2 相出现、第 3 相加 key／清除行），证明是对象出现/变化的机制动画，不只动导读框。VLM 代理在三入口都读出 `activity:days` 文档框与 `HISTORY (WORDS)`／`历史（文字）`；它读不出四行小号 mono 字段（V2 误报），记为代理弱点，不等于舞台缺字。
+- **十二项（只判本步适用项）**：#2 2（四字段与 document 都在本步或前章解释）、#3 2（JSON 例来自 activity.go 的 Day）、#4 2（VLM 代理遮 caption 仍读出两个框；人眼未跑）、#5 2（蓝=计数文档、红=当前焦点，VLM 一致）、#7 2（接 Step 2 的计数、问 Step 4 的首次计数）、#8 2、#9 2、#10 2、#11 2、#12 2；#1／#6 不适用。**人眼 #4／#5 与真实儿童冷读仍 unrun**，不以代理冒充。
+- **硬门（dev 4332，收尾已停）**：`npm run build` **122 页**；`BOOK=voxt ONLY=22 npm run transcript` **6 steps** 无 flag；英中 mobile 三宽与 `STEP=3 LANG=zh` 三宽均 `no layout breaks`；`BOOK=voxt ONLY=22 STEP=3 npm run readability` **0 mechanical**；`deep-check 22` **6 steps ok**；`zh-check` **all clear**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **截图本地路径**：`.bot/out/voxt22-step3-eval/{en1440,zh1440,zh390}-{direct,prev}-{p0,pf}.png`（12 帧，未提交二进制），原始回答与探针在同目录 JSON。
+- **finding 计数**：scoped 易读修正，新增／关闭 **0／0**；Voxt-116～125 暂缓，135～143 已推待审。
+- **提交**：`[d] Gloss Voxt Ch.22 Step 3's local day and key, with the review`，含组件、双语 deep、生成 transcript、评估脚本／结果／探针与本节；推 `origin/tutorials`。
+- **下一步（本线）**：不等复审；下一单元取 Ch.23／24／26 或附录的同类缺口，避开已推待审的 Voxt-135～143 与暂缓的 116～125。

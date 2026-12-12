@@ -23,8 +23,8 @@
     caption: 'A finished result adds four counts to its start day. The counts are results, characters, spoken characters and speech time.',
     captionZh: '一个完成的结果往开始那天加四个数。四个数是结果条数、字数、说出的字数和说话时长。',
   }, {
-    caption: 'The counts live in their own document, activity:days, one entry a local day. An entry holds a count, characters, spoken characters and milliseconds, no words.',
-    captionZh: '这些计数放在它们自己的文档 activity:days 里，一个本地日期一条。每条只有次数、字数、说出的字数和毫秒数，没有文字。',
+    caption: 'The counts live in activity:days, one entry for the day your Mac shows. An entry holds a count, characters, spoken characters and milliseconds, no words.',
+    captionZh: '计数放在 activity:days 里，按你 Mac 上显示的日期一天一条。每条只有次数、字数、说出的字数和毫秒数，没有文字。',
   }, {
     caption: 'With no document yet, Voxt counts the finished history it has. A result that lands during that read waits, so it is counted once.',
     captionZh: '还没有这个文档时，Voxt 先把已有的完成历史数一遍。读数时新来的结果先等着，不会数两遍。',
@@ -305,10 +305,10 @@
             <text x="358" y="194" class="mono">{'    "spoken": 3600,'}</text>
             <text x="358" y="218" class="mono">{'    "audio_ms": 1500000'}</text>
             <text x="358" y="242" class="mono">{'  }}}'}</text>
-            <text x="358" y="280" class="detail">{t('one entry per local day; no text is stored', '一个本地日期一条；不存文字')}</text>
+            <text x="358" y="280" class="detail">{t('one entry per day your Mac shows; no text is stored', '按你的 Mac 上显示的日期一天一条；不存文字')}</text>
           {/if}
           {#if phase >= 3}
-            <text x="358" y="300" class="detail">{t('activity:days is a key in voxtnew.db, not a file', 'activity:days 是 voxtnew.db 里的一个键，不是文件')}</text>
+            <text x="358" y="300" class="detail">{t('activity:days is a key (a named slot) in voxtnew.db, not a file', 'activity:days 是 voxtnew.db 里的一把钥匙（一个命名格子），不是文件')}</text>
             <text x="358" y="320" class="detail">{t('Clear history leaves it; Erase removes it on success', '清空历史留着它；清除全部内容成功才删')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/activity/activity.go (Key, Day); home_activity_controller.go.', '出处：internal/activity/activity.go（Key、Day）；home_activity_controller.go。')}</text>
@@ -335,7 +335,7 @@
           {/if}
           {#if phase >= 3}
             <rect x="12" y="460" width="276" height="140" rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="28" y="478" class="detail">{t('activity:days = a key in voxtnew.db', 'activity:days = voxtnew.db 里的键')}</text>
+            <text x="28" y="478" class="detail">{t('activity:days = a slot in voxtnew.db', 'activity:days = voxtnew.db 里的一个格子')}</text>
             <text x="28" y="502" class="detail">{t('Clear history keeps it', '清空历史留着它')}</text>
             <text x="28" y="526" class="detail">{t('Erase removes it on success', '清除全部内容成功才删')}</text>
           {/if}

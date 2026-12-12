@@ -1,0 +1,65 @@
+{
+  "en1440-direct": {
+    "early": {
+      "step": "2",
+      "phase": "0",
+      "hasActivity": true,
+      "hasJson": false,
+      "hasLocalGloss": false,
+      "hasKeyGloss": false,
+      "textCount": 8
+    },
+    "final": {
+      "step": "2",
+      "phase": "3",
+      "final": "3",
+      "hasActivity": true,
+      "hasJson": true,
+      "hasLocalGloss": false,
+      "hasKeyGloss": true,
+      "textCount": 20
+    }
+  },
+  "zh1440-direct": {
+    "early": {
+      "step": "2",
+      "phase": "0",
+      "hasActivity": true,
+      "hasJson": false,
+      "hasLocalGloss": false,
+      "hasKeyGloss": false,
+      "textCount": 8
+    },
+    "final": {
+      "step": "2",
+      "phase": "3",
+      "final": "3",
+      "hasActivity": true,
+      "hasJson": true,
+      "hasLocalGloss": true,
+      "hasKeyGloss": true,
+      "textCount": 20
+    }
+  },
+  "zh390-direct": {
+    "early": {
+      "step": "2",
+      "phase": "0",
+      "hasActivity": true,
+      "hasJson": false,
+      "hasLocalGloss": false,
+      "hasKeyGloss": false,
+      "textCount": 7
+    },
+    "final": {
+      "step": "2",
+      "phase": "3",
+      "final": "3",
+      "hasActivity": true,
+      "hasJson": true,
+      "hasLocalGloss": false,
+      "hasKeyGloss": true,
+      "textCount": 21
+    }
+  }
+}

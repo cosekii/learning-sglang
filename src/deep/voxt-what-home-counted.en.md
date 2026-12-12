@@ -38,7 +38,7 @@ Where do those four counts go? Step 3 shows the document that holds them.
 
 ## Step 3 · Its own document: activity:days
 
-> **In one line:** The counts live in a document of their own, keyed by local date, so the history's clean-up does not take the older days with it.
+> **In one line:** The counts live in a document of their own, keyed by the date your Mac's clock shows (its local date), so the history's clean-up does not take the older days with it.
 
 ### On the stage
 
@@ -61,7 +61,7 @@ A store can open with no document at all. Step 4 shows what Voxt counts then.
 
 ### On the stage
 
-- Four history entries are read. The failed one and the empty one are skipped; the two finished entries with text are counted into a new document, "Send it to Priya." (14) plus "Thursday plan" (12) = 26 characters. Each is counted on its own local day, and a day can hold many.
+- Four history entries are read. The failed one and the empty one are skipped; the two finished entries with text are counted into a new document, "Send it to Priya." (14) plus "Thursday plan" (12) = 26 characters. Each is counted on its own local day (the date the Mac's clock shows), and a day can hold many.
 - The new document reads `2026-12-01: {count: 2, chars: 26}`.
 - A dashed box: a result that lands during the read, id `7f2a`, waits in `pending`; `seen` remembers the entries created in the last two days by ID, so a pending result already in `seen` (here `7f2a`) is skipped and not counted twice. "Last two days" is a rolling window from now back two days, not two calendar days.
 
