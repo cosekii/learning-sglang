@@ -31,7 +31,7 @@
 - `long-context`（第 34–35 章）：第 34 章用每轮 3,000 个新 token 的智能体构造例对照追加与裁剪。保留前缀可复用 KV，位置移动的后缀必须重算；只讲 token 账，不展开分层存储或耗时预测。第 35 章从全注意力的 n² 分数对开始，随后区分 retrieval heads 与 streaming heads、sink + recent cache 和 chunked prefill。只讲公开机制与构造例，不把 Light-DuoAttention 的实验结果写成生产性能结论。
 - `asynchronous-rl`（第 36–37 章）：让生成与训练重叠，再用 accepted + running 和权重版本限制新提交；随后跟随一个旧版本 token 走过 off-policy loss 的两组比率、裁剪、可选过滤和近似。只讲单个 manager 与构造 token，不展开 partial-request 生命周期。
 - `benchmark-drivers`（第 38–40 章）：先用同一组四个请求对照完成驱动的并发名额与时钟驱动的到达计划，再记录实际发送、dispatch lateness 和失败样本；随后固定到达计划，跟着数据行生成长度、prompt 和入选样本，核对服务器报告的输出 token；最后把同一组原生响应整理成 warmup 边界、测量窗口、ITL、TPOT 和四种吞吐率。只讲构造客户端、数据集、响应和指标口径，不运行 tokenizer 或服务器 benchmark。
-- `model-loading`（第 41 章）：从 Llama-3.2-1B-Instruct 的一层 Q、K、V 权重开始，先核对形状、元素数和 bf16 字节账，再对照 legacy 与 v2 名称映射，跟随未量化 legacy 写入 fused qkv_proj 的行区间，最后回到 `forward_prepare_native` 中重新拆开并旋转 Q、K、V。只讲 TP1、未量化加载与 `forward_prepare_native` 的构造例，不展开其他模型、量化打包、多卡切分、`forward_prepare_npu` 路径或加载和前向性能。
+- `model-loading`（第 41–42 章）：第 41 章从 Llama-3.2-1B-Instruct 的一层 Q、K、V 权重开始，先核对形状、元素数和 bf16 字节账，再对照 legacy 与 v2 名称映射，跟随未量化 legacy 写入 fused qkv_proj 的行区间，最后回到 `forward_prepare_native` 中重新拆开并旋转 Q、K、V。第 42 章扩大到整个 Hugging Face `state_dict`，先按 147 个名字求和，再检查 embedding 与 lm_head 的权重共享，分开名字总和、不同参数 payload 和实测进程 VRAM。只讲固定模型与固定实现，不展开其他模型、量化打包、多卡切分、`forward_prepare_npu` 路径或加载和前向性能。
 
 ## 章节表
 
@@ -78,6 +78,7 @@
 | 39 | `benchmarkDrivers` | `benchmark-inputs` | 从原始数据到实测 token | 固定第 38 章的四个到达时刻；数据行先决定长度、prompt 和入选样本，服务器再报告实际输出 token。 | 请求集怎样产生每行的文本与长度，申请输出和实际输出为何可能不同？ | 本书第 38 章 Step 3；第 1 章 Steps 7–8 | zero-to-sglang Part I Chapter 5 §§4.1、5.2；`sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `python/sglang/benchmark/datasets/common.py`、`random.py`、`sharegpt.py` 与 `serving.py` | 第 40 章回答：同一组原生响应怎样变成 warmup 边界、时间样本和整次运行的吞吐率？ |
 | 40 | `benchmarkDrivers` | `benchmark-report` | 从响应到 benchmark 报告 | 默认 warmup 不计入；四个原生响应先形成时间样本，再共用 2.000 s 的测量窗口。 | 哪些响应和客户端工作进入报告，ITL、TPOT 与四种吞吐率又怎样从同一批记录算出？ | 本书第 39 章 Step 5；第 1 章 Steps 1–4；第 14 章 Step 7 | zero-to-sglang Part I Chapter 5 §§4.2、5.1；`sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `python/sglang/benchmark/serving.py` | 本章闭环：报告交给第 14 章第 7 步的逐次实验记录；不展开百分位插值、A/B 分析、其他后端、缓存收益或真实性能。 |
 | 41 | `modelLoading` | `weight-loading` | 从 checkpoint 张量到 attention 输入 | 三个分开的 Q、K、V 权重共占 12 MiB，装入 fused qkv_proj 后由一次投影重新提供三个 attention 输入。 | 三个 checkpoint 张量怎样不重不漏地进入 fused qkv_proj，并在 `forward_prepare_native` 中重新变成 Q、K、V？ | 本书第 2、9、34 章；第 1 本 Ch. 2 Steps 1–3、11 | `Awesome/sglang/how-model-is-loaded/readme.md`；`sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `python/sglang/srt/models/llama.py`、`model_loader/auto_loader.py` 与 `layers/linear.py` | 本章闭环：checkpoint 名称和值→fused 参数→`forward_prepare_native` 的拆分、Q/K 位置旋转和 attention 输入；不展开 TP 切分、量化打包、其他权重格式、`forward_prepare_npu` 路径或加载和前向速度。 |
+| 42 | `modelLoading` | `state-dict` | 从 state_dict 名字到实际权重 | 147 个名字按 bf16 求和为 2,858.13 MiB，但名字总和还不等于不同参数的存储量。 | 整个 state_dict 的名字怎样组成总账，哪些名字共享同一个参数，两种字节账各自回答什么？ | 本书第 41 章 Step 1、第 12 章 Steps 3–5；第 1 本 Ch. 4 Step 4 | `Awesome/sglang/how-model-is-loaded/readme.md:21-47,99-126`；`huggingface/transformers@v4.45.2` 的 `modeling_llama.py`、`modeling_utils.py`、`configuration_utils.py`；PyTorch 2.5 `state_dict`／`named_parameters` 文档；HF 模型元数据 revision `9213176726f574b556790deb65791e0c5aa438b6` | 三步闭环：147 个名字的 2,858.12890625 MiB 总和→去掉 embedding／lm_head 重复项后的 2,357.12890625 MiB 参数 payload→官方 BF16 参数数交叉核对；不把任何一笔账称为实测进程 VRAM。 |
 
 ## 来源限制
 
@@ -88,4 +89,4 @@
 
 ## 制作顺序
 
-按 01 → 41 制作，每轮一整章并逐步提交；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。
+按 01 → 42 制作，每轮一整章并逐步提交；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。
