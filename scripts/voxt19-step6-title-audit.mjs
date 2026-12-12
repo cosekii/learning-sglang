@@ -1,7 +1,10 @@
-// Voxt Ch.19 Step 6: deleting a history entry takes its card's automatic
-// title too (a name you gave stays). Reads the rendered stage at step 6 in
-// English desktop, Chinese desktop, English 390 and Chinese 390, plus the
-// deep and MDX source. NEGATIVE=1 checks the pre-unit files at NEG_PIN.
+// Voxt Ch.19 Step 6: deleting a history entry while its card is open keeps
+// the card and a user name, clears only the automatic title; after a restart a
+// card with no history entry cannot be rebuilt. Reads the rendered stage at
+// step 6 in English desktop, Chinese desktop, English 390 and Chinese 390,
+// plus the deep and MDX source. NEGATIVE=1 checks the pre-unit files at
+// NEG_PIN. The model checks below mirror the pinned untitleSessions and
+// restoreSessions distinction; they are not the app.
 // Run with a dev server: node scripts/voxt19-step6-title-audit.mjs
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -22,18 +25,51 @@ const read = (path) => NEGATIVE
 const text = Object.fromEntries(Object.entries(files).map(([k, p]) => [k, read(p)]));
 const failures = [];
 const required = [
-  ['component', text.component, 'delete it — card and title go'],
-  ['component', text.component, 'your name stays; it cannot come back'],
-  ['component', text.component, '删掉它 —— 卡片和标题都走'],
-  ['component', text.component, '→ card and title go, name stays'],
-  ['component', text.component, '→ 卡和标题都走，名字留下'],
-  ['deep en', text.deepEn, 'loses its automatic title too'],
-  ['deep zh', text.deepZh, '自动标题也一起去掉'],
-  ['mdx', text.mdx, 'loses its automatic title too'],
-  ['mdx', text.mdx, '自动标题也一起去掉'],
+  ['component', text.component, 'delete one history entry, not the card: it stays'],
+  ['component', text.component, 'only its automatic title goes; your name stays'],
+  ['component', text.component, 'at the next start it cannot be rebuilt'],
+  ['component', text.component, '删一条历史，不是删卡：卡片留下'],
+  ['component', text.component, '只去掉自动标题；你改的名字留下'],
+  ['component', text.component, '下次启动就重建不出来'],
+  ['component', text.component, 'delete one entry, not the card: it stays'],
+  ['component', text.component, "title goes, name stays; restart can't rebuild"],
+  ['component', text.component, '删一条历史，不是删卡：卡片留下'],
+  ['component', text.component, '标题走、名字留；重启建不回来'],
+  ['deep en', text.deepEn, 'Delete an entry while its card is open'],
+  ['deep en', text.deepEn, 'After a restart, a card with no history entry cannot be rebuilt'],
+  ['deep zh', text.deepZh, '卡片开着时删掉它那条记录'],
+  ['deep zh', text.deepZh, '没有历史记录的卡片重建不出来'],
+  ['mdx', text.mdx, 'Deleting an entry whose card is open'],
+  ['mdx', text.mdx, 'at the next start a card with no history entry cannot be rebuilt'],
+  ['mdx', text.mdx, '卡片开着时删掉它那条记录'],
+  ['mdx', text.mdx, '没有历史记录的卡片重建不出来'],
 ];
 for (const [name, body, needle] of required) {
   if (!body.includes(needle)) failures.push(`${name}: missing "${needle}"`);
+}
+for (const [name, body] of Object.entries(text)) {
+  for (const stale of ['card and title go', '卡和标题都走', '193-197']) {
+    if (body.includes(stale)) failures.push(`${name}: stale "${stale}"`);
+  }
+}
+
+// Pinned behaviour: untitleSessions clears title/titled only; the open card
+// and the user name stay. restoreSessions rebuilds a card only from history.
+const deleteEntry = (s) => ({ ...s, autoTitle: '', cardOnScreen: s.cardOnScreen, userName: s.userName, historyEntry: false });
+const restart = (s) => ({ ...s, cardOnScreen: s.historyEntry, autoTitle: s.historyEntry ? s.autoTitle : '', userName: s.userName });
+const behaviour = [];
+const start = { cardOnScreen: true, historyEntry: true, autoTitle: 'Ann reply', userName: '' };
+const afterDelete = deleteEntry(start);
+behaviour.push(['delete keeps the open card', afterDelete.cardOnScreen === true]);
+behaviour.push(['delete clears only the automatic title', afterDelete.autoTitle === '']);
+behaviour.push(['delete keeps a user name', deleteEntry({ ...start, userName: 'Mine' }).userName === 'Mine']);
+const afterRestart = restart(afterDelete);
+behaviour.push(['restart cannot rebuild a card with no history entry', afterRestart.cardOnScreen === false]);
+behaviour.push(['restart keeps a user name', restart(deleteEntry({ ...start, userName: 'Mine' })).userName === 'Mine']);
+const wrongDelete = (s) => ({ ...s, cardOnScreen: false, autoTitle: '', historyEntry: false });
+behaviour.push(['the old card-and-title rule fails the open-card check', wrongDelete(start).cardOnScreen !== true]);
+for (const [name, ok] of behaviour) {
+  if (!ok) failures.push(`behaviour: ${name}`);
 }
 
 if (NEGATIVE) {
@@ -58,10 +94,10 @@ const waitPhase = async (page, want) => {
 };
 
 const views = [
-  { name: 'en desktop', lang: 'en', width: 1440, needles: ['delete it — card and title go', 'your name stays; it cannot come back'] },
-  { name: 'zh desktop', lang: 'zh', width: 1440, needles: ['删掉它 —— 卡片和标题都走', '改的名字留下；卡片回不来'] },
-  { name: 'en 390', lang: 'en', width: 390, needles: ['history is the only copy; delete it', '→ card and title go, name stays'] },
-  { name: 'zh 390', lang: 'zh', width: 390, needles: ['历史是唯一的一份；删掉它', '→ 卡和标题都走，名字留下'] },
+  { name: 'en desktop', lang: 'en', width: 1440, needles: ['delete one history entry, not the card: it stays', 'only its automatic title goes; your name stays', 'at the next start it cannot be rebuilt'] },
+  { name: 'zh desktop', lang: 'zh', width: 1440, needles: ['删一条历史，不是删卡：卡片留下', '只去掉自动标题；你改的名字留下', '下次启动就重建不出来'] },
+  { name: 'en 390', lang: 'en', width: 390, needles: ['delete one entry, not the card: it stays', "title goes, name stays; restart can't rebuild"] },
+  { name: 'zh 390', lang: 'zh', width: 390, needles: ['删一条历史，不是删卡：卡片留下', '标题走、名字留；重启建不回来'] },
 ];
 const browser = await launch({ port: 9339 });
 try {

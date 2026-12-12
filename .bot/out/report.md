@@ -14009,11 +14009,24 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 ## lane d · 2026-12-12 01:20 · Ch.19 Step 6 补上「历史一条没了，自动标题也一起走」
 
 - **选单元**：起始 HEAD＝`7dbb039f`，树干净。direction 的 Voxt-135→143 在本树 HEAD 之前的 `origin/tutorials` 祖先上已推，116～125 仍暂缓；没有「无已推或未提交修复」的合格开放 P0／P1。按 owner rule 取下一章 **Ch.19 `answer-cards-and-sessions` Step 6**（重启与历史开关），补一处 deep 有、舞台没有的机制。
-- **源码复核**：本地 `sglang-omni origin/main=8db5b4952d` 与站点 pin `7ac7e3f2` 的 `Voxt/session_keep.go` 一致：`restoreSessions` 的注释 `120-123` 说明卡已不在历史里的会话丢自动标题，`137-139` 把 `p.title = ""`；`untitleSessions` `198-203` 在删条目后做同一件事，用户改的名字不动。
-- **改法（舞台／ARIA／deep／MDX／transcript）**：桌面 REBUILT 框改成 `delete it — card and title go`／`your name stays; it cannot come back`；手机压成 `history is the only copy; delete it`＋`→ card and title go, name stays`（中文同义）。英中 ARIA、双语 deep 的 On the stage、MDX 同步；deep／MDX 的出处由不准确的 `193-197` 改为 `137-139`、`198-203`。
-- **审计（新脚本 `scripts/voxt19-step6-title-audit.mjs`）**：静态断言组件、双语 deep、MDX 含标题一起走与名字留下；浏览器在英 desktop、中 desktop、英 390、中 390 等 phase 5，断言可见 SVG 文本。正跑 **4 views、0 failure**；`NEGATIVE=1 NEG_PIN=7dbb039f` 在旧文件上 **8 failure(s)** 后 `negative control ok`，证明它抓得住旧文案。
+- **源码复核（01:45 更正）**：本章第 6 步的教程快照是 `ff251f7397`（`src/pages/voxt/ch/answer-cards-and-sessions.mdx:30`），不是 `7ac7e3f2`。本地 `origin/main=8db5b4952d` 的文件已移到 `Voxt/app/session_keep.go`，且 `keepSessions` 多了五行；本次只逐行对照删除相关逻辑：`untitleSessions` 注释 `198-203` 与清空 `title/titled` 的 `227-239`，以及 `restoreSessions` 注释 `120-123`、`p.title = ""` 的 `137-139`。
+- **改法（已更正）**：初版写成「卡片和标题一起走」是错的；01:45 后按 pinned 行为改成 `delete one history entry, not the card: it stays`／`only its automatic title goes; your name stays`／`at the next start it cannot be rebuilt`，手机同义压缩，并同步英中 ARIA、双语 deep、MDX 和 transcript。
+- **审计（已更正）**：`scripts/voxt19-step6-title-audit.mjs` 现在断言「开着的卡片留下、只去掉自动标题、名字留下、重启重建不出来」并禁止旧 `card and title go`／`193-197`，另有两个源码形状的行为模型检查。正跑 **4 views、0 failure**；`NEGATIVE=1 NEG_PIN=7dbb039f` 在旧文件上 **20 failure(s)** 后 `negative control ok`。
 - **硬门（dev 4331，收尾已停）**：`npm run build` **122 页**；`BOOK=voxt ONLY=19 npm run transcript` **6 steps** 无 flag；`BOOK=voxt ONLY=19 npm run mobile` 与 `STEP=6 LANG=zh` 三宽均 `no layout breaks`；`ONLY=19 STEP=6 npm run readability` **0 mechanical**；`deep-check 19` **6 steps ok**；`zh-check` **all clear**；`git diff --check` 通过；第 1 本受保护路径零 diff。
 - **截图**：`.bot/out/voxt19-step6/{en-desktop,zh-desktop,en-phone,zh-phone}.png`，phase 5、6.5 s；本模型无图像输入端，未目检，不写视觉通过。
 - **分数与 finding**：只补一处 scoped 机制／事实，不重打整步分数；R6／#4／#5 的人眼实图与真实儿童冷读未运行，Step 6 不报 12/12。新增／关闭 finding **0／0**；Voxt-135～143、115 保持已推待审，116～125 暂缓。
 - **提交**：`[d] Say a deleted history entry takes its title too on Voxt Step 6`，含组件、双语 deep、MDX、transcript、审计脚本和本节；推 `origin/tutorials`。
 - **下一步（本线）**：不等复审；下一单元取本书下一个同类缺口（Ch.19 其他步或 Ch.20），保持 116～125 暂缓、135～143 已推待审。
+
+## lane d · 2026-12-12 01:45 · 更正 Ch.19 Step 6：删历史条目时开着的卡片留下
+
+- **触发**：`ab89adcb` 把「删掉历史条目」写成「卡片和标题一起走」，与 pinned `ff251f7397` 的 `Voxt/session_keep.go` 相反。`untitleSessions` 注释 `198-203` 明说 `The card on screen stays`，`227-239` 只清 `title`／`titled`；`restoreSessions` `120-123`、`137-139` 处理重启时重建不出来的情况。`ab89adcb` 的报告误称站点 pin 为 `7ac7e3f2`、本地 `8db5b4952d` 与整文件一致；实际第 6 步快照是 `ff251f7397`，本地文件已移到 `Voxt/app/session_keep.go`，`keepSessions` 还多了五行，只能逐行比较删除相关逻辑。
+- **改法（舞台／ARIA／deep／MDX／transcript）**：桌面 REBUILT 框改为 `delete one history entry, not the card: it stays`、`only its automatic title goes; your name stays`、`at the next start it cannot be rebuilt`；手机压成 `delete one entry, not the card: it stays`、`title goes, name stays; restart can't rebuild`（中文同义）。英中 ARIA、双语 deep 的 On the stage、MDX 同步；deep／MDX 的出处改为 `198-203`、`227-239` 和 `120-123`、`137-139`。
+- **审计（`scripts/voxt19-step6-title-audit.mjs`）**：静态断言四条区分并禁止旧 `card and title go`／`193-197`；两个源码形状的行为模型检查「删除保留开着的卡与名字、只清自动标题」和「重启不能重建无历史条目的卡」，旧规则会被判失败。英 desktop、中 desktop、英 390、中 390 都在 phase 5 断言可见 SVG 文本，正跑 **4 views、0 failure**；`NEGATIVE=1 NEG_PIN=7dbb039f` **20 failure(s)**、`negative control ok`。
+- **EVAL §6 两态矩阵**：`ONLY_STEP=6 BASE=http://localhost:4331/learning-sglang node .bot/out/voxt19-audit.mjs` → **entries 6、states 36、failures 0、frozen control caught 6**，最低桌面字号 **10.131 CSS px**。
+- **冷读（`scripts/voxt19-step6-coldread.mjs`，只喂本章 Steps 1–6）**：`qwen3:4b` 与 `qwen3:30b` 各两轮，问题含两个删除案例：开着卡删历史条目、随后重启。问题把动作限定为「删一条历史记录，不是关卡片、也不是删会话」；不限定这句时 4b 会把历史删除和关卡片／删会话混在一起。限定后四轮全过：卡片留下、自动标题走、名字留下、重启回不来、历史是唯一文字副本；原始答案在 `.bot/out/voxt19-step6-coldread.json`，`SELFTEST=1` 的负控用「卡片和标题都消失」应失败。
+- **硬门（dev 4331，收尾已停）**：build **122 页**；`BOOK=voxt ONLY=19 npm run transcript -- http://localhost:4331/learning-sglang` **6 steps** 无 flag；mobile 全章与 `STEP=6 LANG=zh` 三宽均 `no layout breaks`；readability Step 6 **0 mechanical**；`deep-check 19` **6 steps ok**；`zh-check` **all clear**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **截图**：`.bot/out/voxt19-step6/{en-desktop,zh-desktop,en-phone,zh-phone}.png`（phase 5、6.5 s）。本模型无图像输入端，**未目检**；R6 与人眼 #4／#5 仍待真实视觉审阅，不写通过。
+- **分数与 finding**：这是 scoped 更正，不重打整步分数；Step 6 仍不报 12/12。新增／关闭 finding **0／0**；Voxt-135～143、115 保持已推待审，116～125 暂缓。
+- **提交**：`[d] Correct Step 6: the open card stays when its history entry goes`，含组件、双语 deep、MDX、transcript、两个审计脚本和本节；推 `origin/tutorials`。
+- **下一步（本线）**：第 6 步的人眼 R6／#4／#5 仍 unrun；不等复审，下一单元取本书下一个同类缺口。
