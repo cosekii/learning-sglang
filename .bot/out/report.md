@@ -14422,3 +14422,12 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **硬门（dev 4388，收尾已停；真实 URL）**：`npm run build` 124 页；`BOOK=voxt ONLY=26 npm run transcript -- http://localhost:4388/learning-sglang` 7 步无 flag；`BOOK=voxt ONLY=26 STEP=6 npm run readability` 0；`BOOK=voxt node scripts/deep-check.mjs 26` ok；`BOOK=voxt ONLY=26 node scripts/zh-check.mjs` all clear；EN 与 `STEP=6 LANG=zh` 三宽 mobile no breaks；`node .bot/out/settings-s6-audit/audit.mjs …` 20 states 0 failures；`git diff --check` 通过。
 - **结论**：R1 代理 2、R2 2、R3 2、R4 2、R5 2、R6 DOM 2（视觉 unrun）；§2 #6、#9 为 2，#4／#5 视觉 unrun。**本单元仍标未完成**：视觉 R6／#4／#5 与真实儿童 R1 本环境跑不了，不能转成通过。完整表在 `.bot/out/settings-s6-audit/analysis.md`。
 - **提交**：含实际教程文件（组件、双语 deep、MDX、transcript）与报告。
+
+## lane d · 2026-12-12 07:44 · Voxt Ch.26 Step 6 第四轮：相位高亮、生产断言负控、独立读数（仍标未完成）
+
+- **相位高亮**：follow、自己的值、有效值和有效值框在 phase 3 翻成 accent（`rgb(47,91,234)`），phase 2 仍是前景色（`rgb(28,27,25)`）；共享值相反，phase 2 accent、phase 3 fg。用内联 `style` 覆盖 `.mono`／`.eff` 的 class fill。审计新增 `followFill`／`effectiveFill`／`effective-box` 描边比较，三者在 p2→p3 必须不同；DOM 机制不再只是文本值 diff，R6 DOM 记 2（视觉仍 unrun）。
+- **负控改用生产断言**：`audit.mjs` 把逐状态断言抽成 `checkState()`；`NEGATIVE_CONTROL=panel` 把捕获状态的 `followPanel` 改成 `shared`，生产断言实际报 `follow panel is "shared", expected page`；`=field` 删掉开关/值和模型目录文本，生产断言报 `stage is missing the model folder` 与 `stage is missing the switch/value rule`。结果分别写 `negative-control-panel.json`、`negative-control-field.json`，exit 1；正常跑最后，`failures.json=[]`、exit 0。
+- **冷读**：本环境没有真实儿童，EVAL R1 仍 **unrun**，不把任何模型当儿童。记录两个模型代理：4B（`after.out.txt`）与 30B（`after-30b.out.txt`），两者都答对 Q1 共享给别的应用不是人、Q2 true→`zh-Hans`／false→`en`、Q3 key 在 Keychain 不属于共享设置；`scope.md` 明写这不是 R1 通过。
+- **硬门（dev 4388，收尾已停；真实 URL）**：`npm run build` 124 页；`BOOK=voxt ONLY=26 npm run transcript -- http://localhost:4388/learning-sglang` 7 步无 flag；`BOOK=voxt ONLY=26 STEP=6 npm run readability` 0；`BOOK=voxt node scripts/deep-check.mjs 26` ok；`BOOK=voxt ONLY=26 node scripts/zh-check.mjs` all clear；EN 与 `STEP=6 LANG=zh` 三宽 mobile no breaks；审计 20 states 0 failures；`git diff --check` 通过。
+- **结论**：R1 **unrun**（两模型代理正确，不等于儿童），R2–R5 2，R6 DOM 2（高亮已断言，视觉 unrun）；§2 #4/#5 视觉 unrun，#6/#9 为 2。**本单元仍标未完成**：真实儿童 R1 与视觉 R6/#4/#5 本环境无法完成。完整表在 `.bot/out/settings-s6-audit/analysis.md`。
+- **提交**：含实际教程文件（组件相位高亮）与报告，不是只写报告。

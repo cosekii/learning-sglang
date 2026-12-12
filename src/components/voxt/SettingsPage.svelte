@@ -493,8 +493,8 @@
             <text x="34" y="94" class="label blue">{t('THE PAGE · settings:app', '这张纸 · settings:app')}</text>
             <text x="34" y="118" class="mono">voxtnew.db · documents</text>
             <text x="34" y="140" class="mono">settings:app</text>
-            <text x="34" y="168" class="mono" data-role="own-value">general.language: "en"</text>
-            <text x="34" y="192" class="mono" data-role="follow">family.follow["general.language"]: {phase >= 3 ? 'false' : 'true'}</text>
+            <text x="34" y="168" class="mono" style={`fill: ${phase >= 3 ? 'var(--accent)' : 'var(--fg)'}`} data-role="own-value">general.language: "en"</text>
+            <text x="34" y="192" class="mono" style={`fill: ${phase >= 3 ? 'var(--accent)' : 'var(--fg)'}`} data-role="follow">family.follow["general.language"]: {phase >= 3 ? 'false' : 'true'}</text>
             <text x="34" y="216" class="detail">{t('a per-key switch: on = shared, off = own value', '每个键各自的开关：开 = 共享值，关 = 自己的值')}</text>
             <text x="34" y="238" class="detail">{t('every switch and its own value', '每个开关和它自己的值')}</text>
             <text x="34" y="260" class="tag">{t('constructed key values', '键值属构造例')}</text>
@@ -513,14 +513,14 @@
               <rect x="374" y="232" width="330" height="178" rx="10" fill="var(--bg)" stroke="var(--fg)" />
               <text x="392" y="256" class="label">{t('SHARED · ActNow/settings.json', '共享 · ActNow/settings.json')}</text>
               <text x="392" y="278" class="detail">{t('the other apps on this Mac, not people', '这台 Mac 上别的应用，不是人')}</text>
-              <text x="392" y="302" class="mono" data-role="shared-value">general.language: "zh-Hans"</text>
+              <text x="392" y="302" class="mono" style={`fill: ${phase >= 3 ? 'var(--fg)' : 'var(--accent)'}`} data-role="shared-value">general.language: "zh-Hans"</text>
               <text x="392" y="326" class="detail">{t('also: proxy, Hub, model folder', '还有：代理、Hub、模型目录')}</text>
               <text x="392" y="348" class="detail">{t('this value is used while follow is on', 'follow 开着时用这个值')}</text>
             </g>
             <g data-panel="effective">
-              <rect x="16" y="430" width="688" height="60" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+              <rect data-role="effective-box" x="16" y="430" width="688" height="60" rx="8" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--fg)'} stroke-width={phase >= 3 ? 2.5 : 1} />
               <text x="34" y="454" class="label">{t('VOXT USES', 'VOXT 用')}</text>
-              <text x="170" y="478" class="eff" data-role="effective">{phase >= 3 ? '"en"' : '"zh-Hans"'}</text>
+              <text x="170" y="478" class="eff" style={`fill: ${phase >= 3 ? 'var(--accent)' : 'var(--fg)'}`} data-role="effective">{phase >= 3 ? '"en"' : '"zh-Hans"'}</text>
               <text x="360" y="478" class="tag">{t(`follow ${phase >= 3 ? 'false' : 'true'}`, `follow ${phase >= 3 ? 'false' : 'true'}`)}</text>
             </g>
             <line x1="346" y1="150" x2="374" y2="150" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#sp-arrow)" />
@@ -532,9 +532,9 @@
             <rect x="10" y="34" width="280" height="100" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="22" y="48" class="label blue">{t('THE PAGE · settings:app', '这张纸 · settings:app')}</text>
             <text x="22" y="63" class="mono">voxtnew.db · documents</text>
-            <text x="22" y="78" class="mono" data-role="own-value">general.language: "en"</text>
+            <text x="22" y="78" class="mono" style={`fill: ${phase >= 3 ? 'var(--accent)' : 'var(--fg)'}`} data-role="own-value">general.language: "en"</text>
             <text x="170" y="78" class="tag">{t('constructed key values', '键值属构造例')}</text>
-            <text x="22" y="93" class="mono" data-role="follow">family.follow["general.language"]: {phase >= 3 ? 'false' : 'true'}</text>
+            <text x="22" y="93" class="mono" style={`fill: ${phase >= 3 ? 'var(--accent)' : 'var(--fg)'}`} data-role="follow">family.follow["general.language"]: {phase >= 3 ? 'false' : 'true'}</text>
             <text x="22" y="108" class="detail">{t('every switch and its own value', '每个开关和它自己的值')}</text>
             <text x="22" y="123" class="detail">{t('per-key switch: off = own value', '每个键各自的开关：关 = 用自己的值')}</text>
           </g>
@@ -550,13 +550,13 @@
               <rect x="10" y="188" width="280" height="64" rx="8" fill="var(--bg)" stroke="var(--fg)" />
               <text x="22" y="203" class="label">{t('SHARED · ActNow/settings.json', '共享 · ActNow/settings.json')}</text>
               <text x="22" y="218" class="detail">{t('the other apps on this Mac, not people', '这台 Mac 上别的应用，不是人')}</text>
-              <text x="22" y="233" class="mono" data-role="shared-value">general.language: "zh-Hans"</text>
+              <text x="22" y="233" class="mono" style={`fill: ${phase >= 3 ? 'var(--fg)' : 'var(--accent)'}`} data-role="shared-value">general.language: "zh-Hans"</text>
               <text x="22" y="248" class="detail">{t('also proxy · Hub · model folder', '还有代理 · Hub · 模型目录')}</text>
             </g>
             <g data-panel="effective">
-              <rect x="10" y="258" width="280" height="24" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+              <rect data-role="effective-box" x="10" y="258" width="280" height="24" rx="8" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--fg)'} stroke-width={phase >= 3 ? 2.5 : 1} />
               <text x="22" y="274" class="label">{t('VOXT USES', 'VOXT 用')}</text>
-              <text x="100" y="274" class="eff" data-role="effective">{phase >= 3 ? '"en"' : '"zh-Hans"'}</text>
+              <text x="100" y="274" class="eff" style={`fill: ${phase >= 3 ? 'var(--accent)' : 'var(--fg)'}`} data-role="effective">{phase >= 3 ? '"en"' : '"zh-Hans"'}</text>
               <text x="172" y="274" class="tag">{t('on = shared, off = own', '开 = 共享，关 = 自己')}</text>
             </g>
           {/if}
