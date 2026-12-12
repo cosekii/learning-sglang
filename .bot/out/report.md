@@ -22,7 +22,19 @@ Step 4 矩阵 38 states＋8 deep states 零失败，Step 3 回归 44 states 零�
 **本轮总结（≤5 行）**：lane k1 将 Step 3 的恢复提前到 group-complete 同一 phase，消除事件卡说已恢复、声音却仍暂存的 1.4 秒矛盾。
 审计先复现 12 条失败，修后 44 states＋8 deep states 零失败；build、transcript、readability、deep-check、zh-check、mobile 全过。
 Chapter 16 保持 `ready:false`；PNG 视觉检查与真实儿童冷读受环境限制未运行。
+---## 2026-12-12 07:01 PST · lane k2 · ML Systems Ch.41 Step 1：三个 checkpoint 张量与 fused QKV 容量
 
+- **范围与选单**：开始 HEAD＝`89569839`，工作树干净。Direction 指定的 Ch.40 Step 4／TPOT 已由 `09bee2c4` 推送，Step 5 已由 `a81c97f7` 推送；Ch.35 Step 5 已由 `b4f7f636` 推送，开放 ML P0／P1 均有已推修复材料，本轮不重复返工。按 SOUL 续写新 part `modelLoading` 和 **Ch.41 `weight-loading` Step 1**，只改本章、本书 roster／numbers／规划、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本轮形成新章新步材料，修复既有 review finding **0**，新增／关闭 finding **0／0**；Ch.41 最终保持 `ready:false`。
+- **机制与来源**：固定 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/how-model-is-loaded/readme.md:14,21-29`，以及 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `python/sglang/srt/models/llama.py:168-222`。一个 Llama attention 层分别保存 Q `[2048×2048]`、K/V 各 `[512×2048]`。bf16 下 Q 为 8 MiB，K/V 各 2 MiB，合计 `6,291,456 values × 2 B = 12,582,912 B = 12 MiB`；模型准备一个 `qkv_proj` 参数槽，TP1 不拆到多张 GPU，所需输出为 `2048+512+512=3072` 行，容量相同。台上明确只算容量，尚未移动数值，也不声称加载耗时；`Q = 4 × K = 4 × V` 给大数字一个可核比较。
+- **舞台与动画**：五相依次显示 Q、K、V、fused 参数槽和匹配的总账，末相保留三张源卡、`[3072×2048]` 形状、精确字节数、倍率和「Q、K、V 分别进入哪些行？」的问题，交给 Step 2 的名称映射。蓝／橙／红只标识 Q／K／V，末相用中性色，避免把 Q 蓝兼作完成状态。手机使用同一记录和全部数值，英文 360 px 的章链用省略号保持在 Deep dive 同行；reduced-motion 直接落在完整末相。
+- **独立复审与整改**：`pstack-reviewer` 因配置模型不存在未运行，general fallback 完成来源、实现和 live-DOM 复审。前三轮 NO-GO 分别指出章节范围、复制措辞、颜色复用、手机碰撞和纵向预算，随后只剩英文 360 px 章链换行；逐项修正后，同一 reviewer 终审 **GO，R1–R6＝12/12，0 内容洞、0 个 live-DOM 显示洞**。R1：「这一层 attention 的三份 Q、K、V 权重表共占 12 MiB，模型准备一个同样大的合并参数槽，数值还没搬。」scoped M/S/F/X＝**1/0/0/0**。以上是作者侧材料，不是协调 verdict 或真实儿童冷读；原十二项不合并写成 24/24。
+- **最终硬门**：`npm run build` **124 页**通过。Ch.41 transcript 连续两次 SHA-256 均为 `220f6940c75a7919fd9b30e11059ff4a87df437daefb95a89068863943822fac`，**1 步、0 flags**；Step 1 readability **0 机械问题**；deep-check **ok（1 step）**；zh-check **all clear**；英文整章及中文 Step 1 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。临时启用的 roster 已恢复 `ready:false`，`transcript/README.md` 最终零 diff。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/ml41-audit/report.json` 记录 **15 stage entries、65 ordinary＋2 reduced＝67 stage states、8 deep entries，`failures=[]`**。覆盖英中桌面、英中 360／390／430 px、direct／initial、reduced-motion 和英中四宽 drawer。探针逐相核对三张源卡、参数槽、总账、倍率、caption／ARIA、SVG 出界／重叠、颜色变量、字号、手机纵向预算，以及 drawer 焦点、Tab、Escape、KaTeX／表格容纳。桌面最低可见 SVG **10.130859 CSS px**，手机最低 **10.208333 CSS px**，手机 controls 最大底边 **835.65625 px**。复跑：`BASE=http://localhost:4968/learning-sglang/ml-sys/ch/41-weight-loading/ node scripts/ml41-audit.mjs`。
+- **图像、环境与剩余**：代表图 `.bot/out/ml41-audit/en-1440-direct-final.png` 与 `.bot/out/ml41-audit/zh-390-direct-final.png` 已生成；当前模型与 reviewer 均不能读取 PNG，**PNG 视觉检查和真实儿童冷读继续 unrun**，不声称通过。未运行真实 SGLang、模型、GPU、checkpoint 加载、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4968** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4968`，打开 `http://localhost:4968/learning-sglang/ml-sys/ch/41-weight-loading/?step=1`。下一单元续 Step 2，用 `stacked_params_mapping` 接上名称与 shard ID。
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.41 Step 1，Q/K/V 分别为 8／2／2 MiB，合计 12 MiB；fused qkv_proj 需要 3,072 行和相同容量，尚未复制数值。
+general reviewer 三轮整改后 GO：12/12、0＋0 洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 15 entries、67 stage states＋8 deep states 零失败，含 reduced-motion 和 drawer。代表图未目检；Ch.41 保持 `ready:false`，下一步接名称映射。
 ---
 
 ## 2026-12-12 06:12 PST · lane k1 · Omni Ch.16 Step 3：空组完成后恢复同一回答

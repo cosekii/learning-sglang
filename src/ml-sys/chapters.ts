@@ -22,6 +22,7 @@ export const mlSysParts: Part[] = [
   { id: 'longContext', title: 'Long-context agents', blurb: 'Grow an agent prompt, trim old context, then recompute the shifted suffix.', titleZh: '长上下文智能体', blurbZh: '扩充智能体上下文，裁剪旧内容，再重算位置移动的后缀。' },
   { id: 'asynchronousRl', title: 'Asynchronous RL', blurb: 'Bound rollout work by version, then train on the oldest results.', titleZh: '异步 RL', blurbZh: '按版本限制 rollout 工作量，再把最早创建的结果交给 trainer。' },
   { id: 'benchmarkDrivers', title: 'Benchmark workloads', blurb: 'Choose when requests arrive, what each row contains and which returned tokens count.', titleZh: 'Benchmark 负载', blurbZh: '决定请求何时到达、每行包含什么，以及哪些返回 token 进入指标。' },
+  { id: 'modelLoading', title: 'Load model weights', blurb: 'Map checkpoint tensors into the parameters the model actually runs.', titleZh: '装入模型权重', blurbZh: '把 checkpoint 中的张量装进模型实际运行的参数。' },
 ];
 
 export const mlSysChapters: Chapter[] = [
@@ -65,6 +66,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'benchmarkDrivers', slug: '38-benchmark-traffic', title: 'Who sends the next request?', hook: 'Compare completion-driven slots with a planned arrival trace, then record lateness and failed requests.', titleZh: '下一个请求由谁发出？', hookZh: '对照完成驱动的并发名额与时钟驱动的到达计划，再记录发送延迟和失败请求。', ready: false },
   { part: 'benchmarkDrivers', slug: '39-benchmark-inputs', title: 'From raw data to measured tokens', hook: 'Follow prompt text, length fields and sample filtering into the token counts behind a benchmark.', titleZh: '从原始数据到实测 token', hookZh: '跟着 prompt 文本、长度字段和样本过滤，算清 benchmark 指标背后的 token。', ready: false },
   { part: 'benchmarkDrivers', slug: '40-benchmark-report', title: 'From responses to a benchmark report', hook: 'Exclude warmup, follow native response events and recompute the report from one measured window.', titleZh: '从响应到 benchmark 报告', hookZh: '排除 warmup，跟着原生响应事件，用同一个测量窗口重算报告。', ready: false },
+  { part: 'modelLoading', slug: '41-weight-loading', title: 'From checkpoint tensors to one QKV parameter', hook: 'Account for Q, K and V before packing them into qkv_proj.', titleZh: '从 checkpoint 张量到一个 QKV 参数', hookZh: '先把 Q、K、V 的数量和字节算清，再装进 qkv_proj。', ready: false },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

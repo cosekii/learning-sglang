@@ -2180,3 +2180,31 @@ if (BENCH_NATURAL_TOKEN_TOTALS.input + BENCH_NATURAL_TOKEN_TOTALS.output !== 15 
 if (BENCH_REPORTED_OUTPUT_TOTAL !== 24 || BENCH_RETURNED_TOKEN_TOTAL !== 88) {
   throw new Error('Benchmark returned token arithmetic drifted');
 }
+
+export const LOAD_MODEL_SGLANG_COMMIT = '09cd93015a328781e52fe993bc7e0c67fe59f445';
+export const LOAD_MODEL_INPUT_SIZE = 2048;
+export const LOAD_MODEL_Q_OUTPUT_SIZE = 2048;
+export const LOAD_MODEL_KV_OUTPUT_SIZE = 512;
+export const LOAD_MODEL_BF16_BYTES = 2;
+export const LOAD_MODEL_BYTES_PER_MIB = 1024 * 1024;
+export const LOAD_MODEL_SHARDS = [
+  { id: 'q', name: 'q_proj.weight', outputSize: LOAD_MODEL_Q_OUTPUT_SIZE, color: 'var(--accent)', soft: 'var(--accent-soft)' },
+  { id: 'k', name: 'k_proj.weight', outputSize: LOAD_MODEL_KV_OUTPUT_SIZE, color: 'var(--gen)', soft: 'var(--gen-soft)' },
+  { id: 'v', name: 'v_proj.weight', outputSize: LOAD_MODEL_KV_OUTPUT_SIZE, color: 'var(--eos)', soft: 'var(--eos-soft)' },
+].map((shard, index) => {
+  const elements = shard.outputSize * LOAD_MODEL_INPUT_SIZE;
+  const bytes = elements * LOAD_MODEL_BF16_BYTES;
+  return { ...shard, index, elements, bytes, mib: bytes / LOAD_MODEL_BYTES_PER_MIB };
+});
+export const LOAD_MODEL_QKV_OUTPUT_SIZE = LOAD_MODEL_SHARDS.reduce((total, shard) => total + shard.outputSize, 0);
+export const LOAD_MODEL_QKV_ELEMENTS = LOAD_MODEL_QKV_OUTPUT_SIZE * LOAD_MODEL_INPUT_SIZE;
+export const LOAD_MODEL_TOTAL_ELEMENTS = LOAD_MODEL_SHARDS.reduce((total, shard) => total + shard.elements, 0);
+export const LOAD_MODEL_TOTAL_BYTES = LOAD_MODEL_SHARDS.reduce((total, shard) => total + shard.bytes, 0);
+export const LOAD_MODEL_TOTAL_MIB = LOAD_MODEL_TOTAL_BYTES / LOAD_MODEL_BYTES_PER_MIB;
+
+if (LOAD_MODEL_QKV_OUTPUT_SIZE !== 3072 || LOAD_MODEL_TOTAL_ELEMENTS !== 6291456 || LOAD_MODEL_QKV_ELEMENTS !== LOAD_MODEL_TOTAL_ELEMENTS) {
+  throw new Error('Weight-loading fused shape arithmetic drifted');
+}
+if (LOAD_MODEL_TOTAL_BYTES !== 12582912 || LOAD_MODEL_TOTAL_MIB !== 12 || LOAD_MODEL_SHARDS.map((shard) => shard.mib).join(',') !== '8,2,2') {
+  throw new Error('Weight-loading bf16 byte arithmetic drifted');
+}
