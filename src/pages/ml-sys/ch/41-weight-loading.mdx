@@ -17,6 +17,8 @@ Step 1 uses the Llama-3.2-1B-Instruct example in `Awesome-ML-SYS-Tutorial@d1f309
 
 The model-side slot comes from `python/sglang/srt/models/llama.py:168-222` at `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`: `LlamaAttention` constructs one `QKVParallelLinear` named `qkv_proj`. With no tensor parallelism, its required output size is `2048 + 512 + 512 = 3072`, so its shape is `[3072 × 2048]`. This is a capacity account, not proof that values have already moved. The stage leaves the row assignment unresolved for Step 2. It makes no claim about the rest of the model, TP sharding, quantization, other checkpoint layouts or elapsed loading time.
 
+Step 2 compares the two loading paths in the same pinned SGLang source. The legacy table maps `.q_proj`, `.k_proj` and `.v_proj` to `.qkv_proj` with shard IDs `q`, `k` and `v` at `python/sglang/srt/models/llama.py:663-678`, then calls `weight_loader(param, loaded_weight, shard_id)` at lines 714–726. The v2 path uses `LlamaAttention.load_weights` at lines 297–311 and `STANDARD_QKV_MAPPING` at `python/sglang/srt/model_loader/auto_loader.py:354-360`; `StackedParamsDispatch.try_load` performs the corresponding name replacement and writer call at lines 338–349. The stage isolates those routing fields rather than depicting a pause between renaming and copying. Its TP1 groups of rows follow `get_weights_by_name` at `llama.py:798-823`: Q starts at row 0, K at row 2048 and V at row 2560. The source does not run a model here, and this step still makes no copy-time or performance claim.
+
 </details>
 
 <details class="i18n-zh">
@@ -25,5 +27,7 @@ The model-side slot comes from `python/sglang/srt/models/llama.py:168-222` at `s
 第 1 步使用 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/how-model-is-loaded/readme.md:14,21-29` 中的 Llama-3.2-1B-Instruct 例子。它的 attention 层中，`q_proj` 输入为 2048、输出为 2048；`k_proj` 和 `v_proj` 都是输入 2048、输出 512。来源以 bf16 加载模型，因此本章按每个存储值 2 字节计算。Q 有 `2048 × 2048 = 4,194,304` 个值，占 8 MiB；K 和 V 各有 `512 × 2048 = 1,048,576` 个值，各占 2 MiB。三者共有 6,291,456 个值，按 `1 MiB = 1,048,576 B` 换算，共占 `12,582,912 B = 12 MiB`。
 
 模型侧参数槽来自 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445` 的 `python/sglang/srt/models/llama.py:168-222`：`LlamaAttention` 构造一个名为 `qkv_proj` 的 `QKVParallelLinear`。不使用 tensor parallelism 时，所需输出大小为 `2048 + 512 + 512 = 3072`，所以形状是 `[3072 × 2048]`。这里只计算容量，不表示数值已经移动。Q、K、V 分别进入哪些行留给第 2 步。本步不讨论模型其余部分、TP 切分、量化、其他 checkpoint 布局或加载耗时。
+
+第 2 步对照同一个 SGLang 固定版本中的两条加载路径。legacy 表在 `python/sglang/srt/models/llama.py:663-678` 把 `.q_proj`、`.k_proj`、`.v_proj` 映射到 `.qkv_proj`，分别附上 shard ID `q`、`k`、`v`，并在第 714–726 行调用 `weight_loader(param, loaded_weight, shard_id)`。v2 路径使用第 297–311 行的 `LlamaAttention.load_weights` 和 `python/sglang/srt/model_loader/auto_loader.py:354-360` 的 `STANDARD_QKV_MAPPING`；`StackedParamsDispatch.try_load` 在第 338–349 行完成相应的名称替换和写入函数调用。舞台只拆出这些路由字段，不表示真实加载会在改名后暂停再复制。TP1 行段来自 `llama.py:798-823` 的 `get_weights_by_name`：Q 从第 0 行开始，K 从第 2048 行开始，V 从第 2560 行开始。本步没有运行模型，也不声称复制耗时或性能收益。
 
 </details>

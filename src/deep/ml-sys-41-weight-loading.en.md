@@ -40,4 +40,49 @@ This step covers one layer at TP1 with no quantization. It does not cover the re
 
 ### Next
 
-Step 2 uses `stacked_params_mapping` to replace each checkpoint name with its fused parameter name and attach the correct shard ID.
+Step 2 follows the Q/K/V mapping used by both loading paths: replace each checkpoint name, attach its shard ID, and select its group of rows.
+
+## Step 2 · Shard IDs choose three groups of rows
+
+> **In one line:** Each checkpoint name gets a `qkv_proj` destination and a shard ID, which chooses a group of rows that sit next to one another.
+
+### On the stage
+
+- The checkpoint panel fixes the prefix `model.layers.0.self_attn.` and keeps all three source names visible. Each mapping adds `.q_proj → .qkv_proj`, `.k_proj → .qkv_proj` or `.v_proj → .qkv_proj`, plus shard ID `q`, `k` or `v`. The loader changes its working name, not the checkpoint file or its stored names.
+- On desktop, each coloured route ends at the same `model.layers.0.self_attn.qkv_proj.weight`. Phones keep the same mapping arrows and colour records without the route paths. A shard ID is the Q, K or V label that selects a group of rows that sit next to one another.
+- The fused parameter has 3,072 rows, numbered from 0. Q occupies rows 0–2,047, K occupies rows 2,048–2,559 and V occupies rows 2,560–3,071. Both endpoints are included. Desktop band heights and phone band widths use the same `2048 : 512 : 512 = 4 : 1 : 1` scale, and adjacent groups do not overlap.
+- This slide isolates the routing fields and copies no values. In a real run, each matched tensor immediately goes to the destination parameter's writer; the loader does not rename all three tensors and then pause before copying them.
+
+### Formula and symbols
+
+$$start_q=0,\qquad start_k=r_q,\qquad start_v=r_q+r_k$$
+
+$$end_i=start_i+r_i$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $i$ | One of Q, K and V | The three mapping cards |
+| $r_i$ | Output rows in tensor $i$ | Step 1: 2048, 512 and 512 |
+| $start_i$ | First fused row assigned to tensor $i$, counting from zero | Previous shards in Q, K, V order |
+| $end_i$ | The row just after tensor $i$'s group | $start_i+r_i$ |
+
+The visible ranges include both endpoints, so tensor $i$ occupies rows $start_i$ through $end_i-1$.
+
+### The numbers on the stage
+
+- Q: $start_q=0$, $end_q=0+2048=2048$, giving rows 0–2,047.
+- K: $start_k=2048$, $end_k=2048+512=2560$, giving rows 2,048–2,559.
+- V: $start_v=2048+512=2560$, $end_v=2560+512=3072$, giving rows 2,560–3,071.
+- The three groups cover $2048+512+512=3072$ rows with no gap and no shared row. The final boundary, 3,072, is the row just after V rather than another row start.
+
+### Implementation boundary
+
+The legacy loader defines `.q_proj → .qkv_proj`, `.k_proj → .qkv_proj` and `.v_proj → .qkv_proj` with shard IDs `q`, `k` and `v` at `python/sglang/srt/models/llama.py:663-678`. It calls `weight_loader(param, loaded_weight, shard_id)` at `llama.py:714-726`.
+
+The v2 path reaches the same routing through `LlamaAttention.load_weights` at `llama.py:297-311` and `STANDARD_QKV_MAPPING` at `python/sglang/srt/model_loader/auto_loader.py:354-360`. Its attention-local names omit the leading dot. `StackedParamsDispatch.try_load` replaces the name, finds the parameter and immediately calls the same kind of writer at `auto_loader.py:338-349`.
+
+The groups of rows come from the offsets and sizes in `get_weights_by_name` at `llama.py:798-823`. Those `narrow` calls read slices back; they are not the loading copy. This step does not cover TP sharding, quantized packing or already-fused checkpoints.
+
+### Next
+
+Step 3 follows `weight_loader(param, tensor, shard_id)` into the destination parameter and shows what gets written.

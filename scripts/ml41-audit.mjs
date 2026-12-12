@@ -2,6 +2,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4968/learning-sglang/ml-sys/ch/41-weight-loading/';
+const STEP = Number(process.env.STEP || '1');
+const FINAL_PHASE = 4;
 const OUT = new URL('../.bot/out/ml41-audit/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -56,9 +58,14 @@ const stateExpression = `(() => {
       if (x > 1 && y > 1) footnoteCollisions.push({ text: el.textContent.trim(), x, y });
     }
   }
-  const mechanism = [...fig.querySelectorAll('[data-checkpoint-tensor], [data-qkv-slot], [data-weight-total]')].map((el) => ({
-    kind: el.hasAttribute('data-checkpoint-tensor') ? 'tensor' : el.hasAttribute('data-qkv-slot') ? 'qkv' : 'total',
-    id: el.getAttribute('data-checkpoint-tensor'), state: el.getAttribute('data-state'), text: el.textContent.replace(/\\s+/g, ' ').trim(),
+  const mechanism = [...fig.querySelectorAll('[data-checkpoint-tensor], [data-qkv-slot], [data-weight-total], [data-name-map], [data-destination-band], [data-routing-summary]')].map((el) => ({
+    kind: el.hasAttribute('data-checkpoint-tensor') ? 'tensor'
+      : el.hasAttribute('data-qkv-slot') ? 'qkv'
+      : el.hasAttribute('data-weight-total') ? 'total'
+      : el.hasAttribute('data-name-map') ? 'mapping'
+      : el.hasAttribute('data-destination-band') ? 'band' : 'summary',
+    id: el.getAttribute('data-checkpoint-tensor') || el.getAttribute('data-name-map') || el.getAttribute('data-destination-band'),
+    state: el.getAttribute('data-state'), text: el.textContent.replace(/\\s+/g, ' ').trim(),
   }));
   const vars = new Set();
   for (const el of svg.querySelectorAll('*')) for (const name of ['fill', 'stroke']) {
@@ -90,16 +97,21 @@ const stateExpression = `(() => {
 new Function(stateExpression);
 
 async function stageEntry(lang, width, height, entry, reduced = false) {
-  const scope = `${lang}-${width}-${entry}${reduced ? '-reduced' : ''}`;
+  const scope = `${STEP === 1 ? '' : `s${STEP}-`}${lang}-${width}-${entry}${reduced ? '-reduced' : ''}`;
   const page = await browser.tab({ width, height, mobile: width < 600, reducedMotion: reduced });
   const states = [];
   const signatures = new Set();
   try {
-    const url = entry === 'initial' ? BASE : `${BASE}?step=1`;
+    const url = entry === 'initial' ? (STEP === 1 ? BASE : `${BASE}?step=${STEP - 1}`) : `${BASE}?step=${STEP}`;
     await page.goto(url);
     await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
     await page.goto(url);
-    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '0'`);
+    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${entry === 'initial' && STEP > 1 ? STEP - 2 : STEP - 1}'`);
+    if (entry === 'initial' && STEP > 1) {
+      await sleep(700);
+      await page.press('ArrowRight');
+    }
+    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${STEP - 1}'`);
     const seen = new Set();
     const started = Date.now();
     while (Date.now() - started < 20000) {
@@ -111,7 +123,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         seen.add(state.phase);
         states.push(state);
         signatures.add(state.mechanism.map((m) => `${m.kind}:${m.id}:${m.state}:${m.text}`).join('|'));
-        if (state.counter !== '01 / 01') fail(scope, `counter ${state.counter}`);
+        if (state.counter !== `${String(STEP).padStart(2, '0')} / 02`) fail(scope, `counter ${state.counter}`);
         if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${state.phase}`);
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
         for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
@@ -122,32 +134,51 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         if (width < 600 && (state.controlsBottom > height + 1 || state.counterBottom > height + 1)) {
           fail(scope, `controls below viewport controls=${state.controlsBottom} counter=${state.counterBottom} height=${height}`);
         }
-        const visible = state.mechanism.filter((m) => m.kind === 'tensor' && m.state === 'visible');
-        const expectedVisible = reduced ? 3 : Math.min(state.phase + 1, 3);
-        if (visible.length !== expectedVisible) fail(scope, `phase ${state.phase} expected ${expectedVisible} visible tensors, got ${visible.length}`);
-        const qkv = state.mechanism.find((m) => m.kind === 'qkv');
-        const total = state.mechanism.find((m) => m.kind === 'total');
-        const expectedQkv = reduced || state.phase >= 3 ? 'capacity-known' : 'waiting';
-        const expectedTotal = reduced || state.phase >= 4 ? 'matched' : 'waiting';
-        if (qkv?.state !== expectedQkv) fail(scope, `phase ${state.phase} qkv=${qkv?.state}, expected ${expectedQkv}`);
-        if (total?.state !== expectedTotal) fail(scope, `phase ${state.phase} total=${total?.state}, expected ${expectedTotal}`);
-        if (state.phase === 0 && !reduced) {
-          if (visible.some((m) => m.id !== 'q')) fail(scope, 'negative control: K or V appeared before its phase');
-          if (qkv?.state === 'capacity-known' || total?.state === 'matched') fail(scope, 'negative control: fused capacity or total matched too early');
-        }
-        if (state.phase === state.finalPhase) {
-          for (const required of ['Q = 4 × K = 4 × V', '12,582,912 B', '6,291,456', '3,072', lang === 'zh' ? '不拆到多张 GPU' : 'no GPU split']) {
-            if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+        if (STEP === 1) {
+          const visible = state.mechanism.filter((m) => m.kind === 'tensor' && m.state === 'visible');
+          const expectedVisible = reduced ? 3 : Math.min(state.phase + 1, 3);
+          if (visible.length !== expectedVisible) fail(scope, `phase ${state.phase} expected ${expectedVisible} visible tensors, got ${visible.length}`);
+          const qkv = state.mechanism.find((m) => m.kind === 'qkv');
+          const total = state.mechanism.find((m) => m.kind === 'total');
+          const expectedQkv = reduced || state.phase >= 3 ? 'capacity-known' : 'waiting';
+          const expectedTotal = reduced || state.phase >= 4 ? 'matched' : 'waiting';
+          if (qkv?.state !== expectedQkv) fail(scope, `phase ${state.phase} qkv=${qkv?.state}, expected ${expectedQkv}`);
+          if (total?.state !== expectedTotal) fail(scope, `phase ${state.phase} total=${total?.state}, expected ${expectedTotal}`);
+          if (state.phase === 0 && !reduced) {
+            if (visible.some((m) => m.id !== 'q')) fail(scope, 'negative control: K or V appeared before its phase');
+            if (qkv?.state === 'capacity-known' || total?.state === 'matched') fail(scope, 'negative control: fused capacity or total matched too early');
           }
-          writeFileSync(`${OUT}${scope}-final.png`, await page.screenshot());
+          if (state.phase === state.finalPhase) {
+            for (const required of ['Q = 4 × K = 4 × V', '12,582,912 B', '6,291,456', '3,072', lang === 'zh' ? '不拆到多张 GPU' : 'no GPU split']) {
+              if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+          }
+        } else {
+          const routed = state.mechanism.filter((m) => m.kind === 'mapping' && m.state === 'routed');
+          const bands = state.mechanism.filter((m) => m.kind === 'band' && m.state === 'selected');
+          const expectedRouted = reduced ? 3 : Math.min(state.phase + 1, 3);
+          if (routed.length !== expectedRouted || bands.length !== expectedRouted) {
+            fail(scope, `phase ${state.phase} expected ${expectedRouted} routes and bands, got ${routed.length}/${bands.length}`);
+          }
+          const summary = state.mechanism.find((m) => m.kind === 'summary');
+          const expectedSummary = reduced || state.phase >= 4 ? 'routing-complete' : state.phase >= 3 ? 'bands-closed' : 'waiting';
+          if (summary?.state !== expectedSummary) fail(scope, `phase ${state.phase} summary=${summary?.state}, expected ${expectedSummary}`);
+          if (state.phase === 0 && !reduced && routed.some((m) => m.id !== 'q')) fail(scope, 'negative control: K or V routed before its phase');
+          if (state.phase === state.finalPhase) {
+            for (const required of ['q_proj.weight', 'k_proj.weight', 'v_proj.weight', 'qkv_proj.weight', 'shard q', 'shard k', 'shard v', '0–2,047', '2,048–2,559', '2,560–3,071', '3,072 rows']) {
+              if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+          }
         }
+        if (state.phase === state.finalPhase) writeFileSync(`${OUT}${scope}-final.png`, await page.screenshot());
       }
-      if (seen.has(4) || (reduced && seen.size)) break;
+      if (seen.has(FINAL_PHASE) || (reduced && seen.size)) break;
       await sleep(80);
     }
-    if (!reduced && seen.size !== 5) fail(scope, `expected five phases, got ${[...seen]}`);
-    if (reduced && (!seen.has(4) || states.length !== 1)) fail(scope, 'reduced motion did not land directly on final phase');
-    if (signatures.size < (reduced ? 1 : 5) || (reduced && !states[0].visibleText.includes('Q = 4 × K = 4 × V'))) {
+    if (!reduced && seen.size !== FINAL_PHASE + 1) fail(scope, `expected ${FINAL_PHASE + 1} phases, got ${[...seen]}`);
+    if (reduced && (!seen.has(FINAL_PHASE) || states.length !== 1)) fail(scope, 'reduced motion did not land directly on final phase');
+    const reducedRequired = STEP === 1 ? 'Q = 4 × K = 4 × V' : '3,072 rows';
+    if (signatures.size < (reduced ? 1 : FINAL_PHASE + 1) || (reduced && !states[0].visibleText.includes(reducedRequired))) {
       fail(scope, 'mechanism evidence did not change or reduced final lost records');
     }
     stageEntries.push({ scope, lang, width, height, entry, reduced, mechanismChanges: signatures.size, states });
@@ -159,12 +190,12 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
 }
 
 async function deepEntry(lang, width, height) {
-  const scope = `deep-${lang}-${width}`;
+  const scope = `deep-${STEP === 1 ? '' : `s${STEP}-`}${lang}-${width}`;
   const page = await browser.tab({ width, height, mobile: width < 600 });
   try {
-    await page.goto(`${BASE}?step=1`);
+    await page.goto(`${BASE}?step=${STEP}`);
     await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
-    await page.goto(`${BASE}?step=1`);
+    await page.goto(`${BASE}?step=${STEP}`);
     await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
     await page.press('D');
     await waitFor(page, `document.querySelector('#deep-panel')?.open === true`);
@@ -205,6 +236,7 @@ async function deepEntry(lang, width, height) {
       };
     })()`);
     if (record.expanded !== 'true' || !record.open || !record.focusInside) fail(scope, 'drawer identity or focus failed');
+    if (record.counter !== `${String(STEP).padStart(2, '0')} / 02` || !record.heading?.includes(lang === 'zh' ? `第 ${STEP} 步` : `Step ${STEP}`)) fail(scope, `wrong drawer step: ${record.counter} ${record.heading}`);
     if (record.bodyOverflow > 1 || record.documentOverflow > 1 || record.captionOverflow > 1) fail(scope, `drawer overflow body=${record.bodyOverflow} page=${record.documentOverflow} caption=${record.captionOverflow}`);
     if (!record.mathCount || record.formulaOverflow.some((n) => n > 1) || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
@@ -260,6 +292,6 @@ const report = {
   maxPhoneControlsBottom: Math.max(...stageEntries.filter((entry) => entry.width < 600).flatMap((entry) => entry.states.map((state) => state.controlsBottom))),
   stageEntries, deepEntries, failures,
 };
-writeFileSync(`${OUT}report.json`, JSON.stringify(report, null, 2));
+writeFileSync(`${OUT}${STEP === 1 ? 'report.json' : `report-s${STEP}.json`}`, JSON.stringify(report, null, 2));
 console.log(JSON.stringify({ ...report, stageEntries: stageEntries.length, deepEntries: deepEntries.length }, null, 2));
 if (failures.length) process.exitCode = 1;

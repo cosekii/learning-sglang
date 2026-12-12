@@ -40,4 +40,49 @@ $$r_{qkv}=r_q+r_k+r_v$$
 
 ### 接下来
 
-第 2 步使用 `stacked_params_mapping`，把每个 checkpoint 名称改成 fused 参数名，并附上正确的 shard ID。
+第 2 步沿着两条加载路径共用的 Q/K/V 映射，改写每个 checkpoint 名称、附上 shard ID，并选择对应连续行段。
+
+## 第 2 步 · shard ID 选择三段行
+
+> **一句话：** 每个 checkpoint 名称都指向 `qkv_proj` 并附上 shard ID，ID 选择一段连续的行。
+
+### 图上是什么
+
+- Checkpoint 面板固定前缀 `model.layers.0.self_attn.`，并始终保留三个来源名称。每次映射分别添加 `.q_proj → .qkv_proj`、`.k_proj → .qkv_proj` 或 `.v_proj → .qkv_proj`，以及 shard ID `q`、`k` 或 `v`。加载器修改的是内存中的工作名称，不会改写 checkpoint 文件或文件中保存的名称。
+- 桌面上，每条彩色路线都指向同一个 `model.layers.0.self_attn.qkv_proj.weight`。手机保留相同的映射箭头与颜色记录，但不画路线。shard ID 是标明 Q、K、V 哪一部分的标签，用来选择一段连续的行。
+- fused 参数共有 3,072 行，行号从 0 开始。Q 占第 0–2,047 行，K 占第 2,048–2,559 行，V 占第 2,560–3,071 行，范围包含首尾两行。桌面行段高度与手机行段宽度都按 `2048 : 512 : 512 = 4 : 1 : 1` 绘制，相邻行段不重叠。
+- 本页单独拆出路由字段，不复制数值。真实加载中，每个匹配的张量会立即进入目标参数的写入函数。加载器不会先改完三个名字，再停下来等待复制。
+
+### 公式与符号
+
+$$start_q=0,\qquad start_k=r_q,\qquad start_v=r_q+r_k$$
+
+$$end_i=start_i+r_i$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $i$ | Q、K、V 中的一个 | 三张映射卡 |
+| $r_i$ | 张量 $i$ 的输出行数 | 第 1 步：2048、512 和 512 |
+| $start_i$ | 从 0 开始计数，张量 $i$ 分到的首个 fused 行 | 按 Q、K、V 顺序排在前面的张量 |
+| $end_i$ | 张量 $i$ 的连续行段之后的一行 | $start_i+r_i$ |
+
+图上的范围包含首尾两个端点，因此张量 $i$ 占第 $start_i$ 到 $end_i-1$ 行。
+
+### 代入图上的数
+
+- Q：$start_q=0$，$end_q=0+2048=2048$，所以占第 0–2,047 行。
+- K：$start_k=2048$，$end_k=2048+512=2560$，所以占第 2,048–2,559 行。
+- V：$start_v=2048+512=2560$，$end_v=2560+512=3072$，所以占第 2,560–3,071 行。
+- 三段共有 $2048+512+512=3072$ 行，没有空缺，也没有共同占用的行。最后的边界 3,072 是 V 之后的一行，不是另一段的起点。
+
+### 实现边界
+
+legacy 加载器在 `python/sglang/srt/models/llama.py:663-678` 定义 `.q_proj → .qkv_proj`、`.k_proj → .qkv_proj` 和 `.v_proj → .qkv_proj`，分别附上 shard ID `q`、`k`、`v`，并在 `llama.py:714-726` 调用 `weight_loader(param, loaded_weight, shard_id)`。
+
+v2 路径通过 `llama.py:297-311` 的 `LlamaAttention.load_weights` 和 `python/sglang/srt/model_loader/auto_loader.py:354-360` 的 `STANDARD_QKV_MAPPING` 使用相同路由。这里的 attention 局部名称没有前导点。`StackedParamsDispatch.try_load` 在 `auto_loader.py:338-349` 替换名称、找到参数，并立即调用同类写入函数。
+
+连续行段来自 `llama.py:798-823` 的 `get_weights_by_name` 中的 offset 和 size。这里的 `narrow` 调用是读回切片，不是加载时的复制。本步不展开 TP 切分、量化打包或已经 fused 的 checkpoint。
+
+### 接下来
+
+第 3 步沿着 `weight_loader(param, tensor, shard_id)` 进入目标参数，看数值实际怎样写入。

@@ -2201,7 +2201,22 @@ export const LOAD_MODEL_QKV_ELEMENTS = LOAD_MODEL_QKV_OUTPUT_SIZE * LOAD_MODEL_I
 export const LOAD_MODEL_TOTAL_ELEMENTS = LOAD_MODEL_SHARDS.reduce((total, shard) => total + shard.elements, 0);
 export const LOAD_MODEL_TOTAL_BYTES = LOAD_MODEL_SHARDS.reduce((total, shard) => total + shard.bytes, 0);
 export const LOAD_MODEL_TOTAL_MIB = LOAD_MODEL_TOTAL_BYTES / LOAD_MODEL_BYTES_PER_MIB;
+export const LOAD_MODEL_NAME_PREFIX = 'model.layers.0.self_attn';
+export const LOAD_MODEL_QKV_NAME = `${LOAD_MODEL_NAME_PREFIX}.qkv_proj.weight`;
+export const LOAD_MODEL_QKV_MAPPING = LOAD_MODEL_SHARDS.map((shard) => {
+  const startRow = LOAD_MODEL_SHARDS.slice(0, shard.index).reduce((total, earlier) => total + earlier.outputSize, 0);
+  return {
+    ...shard,
+    sourceName: `${LOAD_MODEL_NAME_PREFIX}.${shard.name}`,
+    shardId: shard.id,
+    startRow,
+    endRow: startRow + shard.outputSize,
+  };
+});
 
+if (LOAD_MODEL_QKV_MAPPING.map((mapping) => `${mapping.startRow}:${mapping.endRow}`).join(',') !== '0:2048,2048:2560,2560:3072') {
+  throw new Error('Weight-loading shard row bands drifted');
+}
 if (LOAD_MODEL_QKV_OUTPUT_SIZE !== 3072 || LOAD_MODEL_TOTAL_ELEMENTS !== 6291456 || LOAD_MODEL_QKV_ELEMENTS !== LOAD_MODEL_TOTAL_ELEMENTS) {
   throw new Error('Weight-loading fused shape arithmetic drifted');
 }

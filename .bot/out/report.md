@@ -1,3 +1,19 @@
+## 2026-12-12 08:45 PST · lane k2 · ML Systems Ch.41 Step 2：shard ID 与三段连续行
+
+- **范围与选单**：开始 HEAD＝`c57a99d2`，工作树干净。既有开放 ML P0／P1 已有已推修复材料，不重复返工；本轮只续 Ch.41 Step 2 与 Step 1→2 接缝，不改其他章、其他书或 `.bot/memory/`。本轮形成新步材料，修复既有 review finding **0**，新增／关闭 finding **0／0**；Ch.41 最终保持 `ready:false`，`src/ml-sys/chapters.ts` 和 `transcript/README.md` 最终零 diff。
+- **机制与来源**：固定 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`。legacy 在 `llama.py:663-678,714-726` 把 `.q_proj`、`.k_proj`、`.v_proj` 指向 `.qkv_proj` 并传入 shard ID `q`、`k`、`v`；v2 经 `llama.py:297-311` 和 `auto_loader.py:338-360` 使用相同规则。TP1 行段来自 `llama.py:798-823`：Q 为 0–2,047，K 为 2,048–2,559，V 为 2,560–3,071，共 `2,048+512+512=3,072` 行。台上明确 checkpoint 文件不变、本页不复制数值；真实加载中每次匹配会立即写入对应张量，不虚构“先改完名再暂停复制”的时序。
+- **舞台与动画**：五相依次给 Q、K、V 加上目标名和 shard ID，再闭合三段行与边界账，最后留下“数值怎样写入”交给 Step 3。shard ID 用白话定义为 Q、K、V 标签；行号从 0 开始、范围包含首尾两行。桌面行段高度与手机宽度都按 4:1:1，所有记录由 `numbers.ts` 推导。手机保留每次真实匹配立即写入的说明；章链宽度限制为 132 px，避免新增 Step 2 后 Step 1 控件跌出首屏。
+- **独立复审与冷读**：general reviewer 首轮 NO-GO，指出新词过多、手机漏掉立即写入说明、deep 把手机宽度误写成高度，以及行号约定不清；逐项修正后，同一 reviewer 最终 **GO，无剩余 scoped must-fix，R1–R6＝12/12，Step 2 内容洞 0、显示／无障碍洞 0**。R1：「Q、K、V 分别得到 q、k、v 标签，标签把每个张量分到共享参数中连续的一段行。」独立 newcomer 只读当前 transcript，确认来源文件不变、shard ID、行号、4:1:1、无重叠和未复制状态都能回答；Q/K/V 的设计理由和实际 writer 留给后续步。以上是作者侧材料，不是协调 verdict 或真实儿童冷读。
+- **最终硬门**：`npm run build` **124 页**通过。Ch.41 transcript 连续两次 SHA-256 均为 `e960dba5f4c1ce24bf0c3db2780d9d24fdf9a8d141d1d3c6eb61c923da767233`，**2 步、0 flags**；Step 2 readability **0 机械问题**；deep-check **ok（2 steps）**；zh-check **all clear**；英文整章及中文 Step 2 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 脚本需要临时 `ready:true`，检查后已恢复 `ready:false` 并移除生成索引。
+- **逐相、reduced-motion 与 drawer 证据**：Step 2 的 `.bot/out/ml41-audit/report-s2.json` 与 Step 1 回归的 `report.json` 各记录 **15 stage entries、65 ordinary＋2 reduced＝67 stage states、8 deep entries、`failures=[]`**，scoped M/S/F/X＝**1/0/0/0**。覆盖英中桌面、英中三宽手机、direct／previous、reduced-motion 和英中四宽 drawer。探针逐相核对名称与 shard ID、三段行、caption／ARIA、文字出界／重叠、颜色变量、字号、手机纵向预算、drawer 焦点和 KaTeX／表格容纳。两步最低可见 SVG 均为桌面 **10.130859 CSS px**、手机 **10.208333 CSS px**；手机 controls 最大底边 **835.65625 px**。复跑：`STEP=2 BASE=http://localhost:4972/learning-sglang/ml-sys/ch/41-weight-loading/ node scripts/ml41-audit.mjs`，Step 1 改用 `STEP=1`。
+- **图像、环境与剩余**：代表图 `.bot/out/ml41-audit/s2-en-1440-direct-final.png` 与 `.bot/out/ml41-audit/s2-zh-390-direct-final.png` 已生成；当前模型与 reviewer 均不能读取 PNG，**PNG 视觉检查和真实儿童冷读继续 unrun**，不声称通过。未运行真实 SGLang、模型、GPU、checkpoint 加载、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4972** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4972`，打开 `http://localhost:4972/learning-sglang/ml-sys/ch/41-weight-loading/?step=2`。下一单元续 Step 3，沿 `weight_loader(param, tensor, shard_id)` 演实际写入。
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.41 Step 2，Q/K/V 通过 shard ID q/k/v 进入同一 qkv_proj 的三段连续行，范围为 0–2,047、2,048–2,559、2,560–3,071。
+general reviewer 修后 GO：12/12、0＋0 洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+两步矩阵各 15 entries、67 stage states＋8 deep states 零失败，含 reduced-motion 和 drawer。代表图未目检；Ch.41 保持 `ready:false`，下一步演实际写入。
+
+---
+
 ## 2026-12-12 07:25 PST · lane k2 · ML Systems Ch.41 Step 1：限定一层并做 newcomer 冷读
 
 - **范围与修正**：开始 HEAD＝`68b75551`，工作树干净。按复核意见只修 Step 1 的范围与冷读证据，不改其他章、其他书或 `.bot/memory/`。英文 caption 改为 `This layer's Q, K and V…`，中文改为「这一层的 Q、K、V…」，双语 deep 的一句话同步；张量卡直接写 `Q = blue`、`K = orange`、`V = red`，不再要求读者从 deep 猜颜色。Ch.41 保持 `ready:false`。
