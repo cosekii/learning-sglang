@@ -41,8 +41,8 @@
     caption: 'Files wait in a private draft. Publish makes them public; the check runs after, and withdrawing returns the previous stable.',
     captionZh: '文件先在私有草稿里等着。发布让它公开；之后才跑检查，撤回则退回上一个正式版。',
   }, {
-    caption: 'Stable and beta update in place; nightly is a download you install yourself. Automatic updates only move to a higher version.',
-    captionZh: '正式版和 beta 原地更新；nightly 要你自己下载安装。自动更新只往更高的版本走。',
+    caption: 'Stable and beta update in place; nightly is a manual download. Automatic updates never go down.',
+    captionZh: '正式版和 beta 原地更新；nightly 要自己下载。自动更新只往上走。',
   }];
 
   const ariaLabels = [{
@@ -83,7 +83,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [560, 560, 620, 600, 620, 650, 690] : [480, 400, 430, 420, 430, 450, 460])[step]);
+  const H = $derived((phone ? [560, 560, 620, 600, 620, 650, 236] : [480, 400, 430, 420, 430, 450, 460])[step]);
 
   const PHASE_COUNTS = [4, 4, 4, 4, 4, 4, 4];
   const PHASE_MS = 1200;
@@ -135,8 +135,8 @@
       </defs>
 
       {#if step === 0}
-        <text x={W / 2} y={phone ? 20 : 30} text-anchor="middle" class="title">{t('ONE BUILD, MANY MACS', '一个构建，很多 MAC')}</text>
-        <text x={W / 2} y={phone ? 36 : 52} text-anchor="middle" class="subtitle">{t('a mistake is hard to take back', '出了错很难收回')}</text>
+        <text x={W / 2} y={phone ? 16 : 30} text-anchor="middle" class="title">{t('ONE BUILD, MANY MACS', '一个构建，很多 MAC')}</text>
+        <text x={W / 2} y={phone ? 32 : 52} text-anchor="middle" class="subtitle">{t('a mistake is hard to take back', '出了错很难收回')}</text>
 
         {#if phone}
           <rect x="12" y="64" width="276" height="80" rx="9" fill="var(--bg)" stroke="var(--accent)" />
@@ -212,8 +212,8 @@
       {/if}
 
       {#if step === 1}
-        <text x={W / 2} y={phone ? 20 : 30} text-anchor="middle" class="title">{t('ONE TAG STARTS THE BUILD', '一个 TAG 启动构建')}</text>
-        <text x={W / 2} y={phone ? 36 : 52} text-anchor="middle" class="subtitle">{t('a tag names one commit · X.Y.Z = three numbers', 'tag 给一个提交起名字 · X.Y.Z = 三个数字')}</text>
+        <text x={W / 2} y={phone ? 16 : 30} text-anchor="middle" class="title">{t('ONE TAG STARTS THE BUILD', '一个 TAG 启动构建')}</text>
+        <text x={W / 2} y={phone ? 32 : 52} text-anchor="middle" class="subtitle">{t('a tag names one commit · X.Y.Z = three numbers', 'tag 给一个提交起名字 · X.Y.Z = 三个数字')}</text>
 
         {#if phone}
           <rect x="60" y="64" width="180" height="40" rx="20" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -263,8 +263,8 @@
       {/if}
 
       {#if step === 2}
-        <text x={W / 2} y={phone ? 20 : 30} text-anchor="middle" class="title">{t('WHAT THE APP CARRIES', 'APP 里装着什么')}</text>
-        <text x={W / 2} y={phone ? 36 : 52} text-anchor="middle" class="subtitle">{t('code here, weights later', '这里是代码，权重之后下')}</text>
+        <text x={W / 2} y={phone ? 16 : 30} text-anchor="middle" class="title">{t('WHAT THE APP CARRIES', 'APP 里装着什么')}</text>
+        <text x={W / 2} y={phone ? 32 : 52} text-anchor="middle" class="subtitle">{t('code here, weights later', '这里是代码，权重之后下')}</text>
 
         {#if phone}
           <rect x="12" y="64" width="276" height="250" rx="9" fill="var(--bg)" stroke="var(--line)" />
@@ -317,8 +317,8 @@
       {/if}
 
       {#if step === 3}
-        <text x={W / 2} y={phone ? 20 : 30} text-anchor="middle" class="title">{t('SEALING THE APP', '把 APP 封好')}</text>
-        <text x={W / 2} y={phone ? 36 : 52} text-anchor="middle" class="subtitle">{t('one seal per program', '每个程序一个章')}</text>
+        <text x={W / 2} y={phone ? 16 : 30} text-anchor="middle" class="title">{t('SEALING THE APP', '把 APP 封好')}</text>
+        <text x={W / 2} y={phone ? 32 : 52} text-anchor="middle" class="subtitle">{t('one seal per program', '每个程序一个章')}</text>
 
         {#if phone}
           <rect x="12" y="64" width="276" height="270" rx="9" fill="var(--bg)" stroke="var(--line)" />
@@ -380,8 +380,8 @@
       {/if}
 
       {#if step === 4}
-        <text x={W / 2} y={phone ? 20 : 30} text-anchor="middle" class="title">{t('A TICKET FROM APPLE', 'APPLE 的凭据')}</text>
-        <text x={W / 2} y={phone ? 36 : 52} text-anchor="middle" class="subtitle">{t('scan → ticket → staple → gate', '检查 → 凭据 → 贴回 → 放行')}</text>
+        <text x={W / 2} y={phone ? 16 : 30} text-anchor="middle" class="title">{t('A TICKET FROM APPLE', 'APPLE 的凭据')}</text>
+        <text x={W / 2} y={phone ? 32 : 52} text-anchor="middle" class="subtitle">{t('scan → ticket → staple → gate', '检查 → 凭据 → 贴回 → 放行')}</text>
 
         {#if phone}
           <rect x="12" y="64" width="276" height="92" rx="9" fill="var(--bg)" stroke={phase >= 0 ? 'var(--accent)' : 'var(--line)'} />
@@ -449,8 +449,8 @@
       {/if}
 
       {#if step === 5}
-        <text x={W / 2} y={phone ? 20 : 30} text-anchor="middle" class="title">{t('DRAFT → PUBLIC → CHECK → WITHDRAW', '草稿 → 公开 → 检查 → 撤回')}</text>
-        <text x={W / 2} y={phone ? 36 : 52} text-anchor="middle" class="subtitle">{t('one Release object changes state', '同一个 RELEASE 换状态')}</text>
+        <text x={W / 2} y={phone ? 16 : 30} text-anchor="middle" class="title">{t('DRAFT → PUBLIC → CHECK → WITHDRAW', '草稿 → 公开 → 检查 → 撤回')}</text>
+        <text x={W / 2} y={phone ? 32 : 52} text-anchor="middle" class="subtitle">{t('one Release object changes state', '同一个 RELEASE 换状态')}</text>
 
         {#if phone}
           <rect x="12" y="64" width="276" height="300" rx="9" fill="var(--bg)" stroke="var(--accent)" />
@@ -506,48 +506,31 @@
       {/if}
 
       {#if step === 6}
-        <text x={W / 2} y={phone ? 20 : 30} text-anchor="middle" class="title">{t('TWO AUTOMATIC, ONE MANUAL', '两个自动，一个手动')}</text>
-        <text x={W / 2} y={phone ? 36 : 52} text-anchor="middle" class="subtitle">{t('stable + beta update; nightly is a download', '正式版 + beta 自动更新；nightly 要下载')}</text>
+        <text x={W / 2} y={phone ? 16 : 30} text-anchor="middle" class="title">{t('TWO AUTOMATIC, ONE MANUAL', '两个自动，一个手动')}</text>
+        <text x={W / 2} y={phone ? 32 : 52} text-anchor="middle" class="subtitle">{t('stable + beta update; nightly is a download', '正式版 + beta 自动更新；nightly 要下载')}</text>
 
         {#if phone}
-          <rect x="12" y="64" width="276" height="104" rx="9" fill="var(--bg)" stroke={phase >= 0 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="24" y="86" class="boxtitle">{t('STABLE · AUTOMATIC', '正式版 · 自动')}</text>
-          <text x="24" y="112" class="mono">{VOXT_RELEASE_DEMO_VERSION}</text>
-          <text x="24" y="134" class="detail">{t('everyone with this address', '所有带这个地址的人')}</text>
-          <text x="24" y="156" class="detail" fill="var(--muted)">{t('publishing moves it', '点发布就推送')}</text>
+          <rect x="12" y="36" width="276" height="28" rx="9" fill="var(--bg)" stroke={phase >= 0 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="24" y="54" class="detail">{t('STABLE · 2.1.3 · everyone', '正式版 2.1.3 · 所有人')}</text>
 
-          <rect x="12" y="182" width="276" height="154" rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="24" y="204" class="boxtitle">{t('BETA · AUTOMATIC', 'BETA · 自动')}</text>
+          <rect x="12" y="70" width="276" height="106" rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="24" y="84" class="boxtitle">{t('BETA · AUTO', 'BETA · 自动')}</text>
           {#if phase >= 1}
-            <text x="24" y="230" class="mono">{VOXT_RELEASE_DEMO_BETA}</text>
-            <text x="24" y="250" class="detail">{t('when a push to main changes:', '推到 main 的改动碰到：')}</text>
-            <text x="24" y="270" class="detail">{t('· Voxt or runtime files,', '· Voxt 或运行时文件，')}</text>
-            <text x="24" y="290" class="detail">{t('  except names ending .md', '  名字不以 .md 结尾')}</text>
-            <text x="24" y="310" class="detail">{t('· voxt*.yaml or mac-ci.yaml', '· voxt*.yaml 或 mac-ci.yaml')}</text>
-            <text x="24" y="330" class="detail" fill="var(--muted)">{t('only people with Beta updates on', '只给打开 Beta 更新的人')}</text>
+            <text x="24" y="98" class="detail">{t('a push to main (shared copy) changes:', '推到 main（共用的代码）的改动碰到：')}</text>
+            <text x="24" y="112" class="detail">{t('· Voxt/runtime files, not .md', '· Voxt 或运行时文件，不是 .md')}</text>
+            <text x="24" y="126" class="detail" fill="var(--muted)">{t('  .md = Markdown text file', '  .md = Markdown 文本文件')}</text>
+            <text x="24" y="140" class="detail">{t('· voxt*.yaml/mac-ci (workflow)', '· voxt*.yaml 或 mac-ci（工作流）')}</text>
+            <text x="24" y="154" class="detail" fill="var(--muted)">{t('  workflow = build recipe', '  工作流 = 构建配方')}</text>
+            <text x="24" y="168" class="detail" fill="var(--muted)">{t('only people with Beta updates on', '只给打开 Beta 更新的人')}</text>
           {/if}
 
-          <rect x="12" y="346" width="276" height="130" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="24" y="368" class="boxtitle">{t('NIGHTLY · MANUAL', 'NIGHTLY · 手动')}</text>
-          {#if phase >= 2}
-            <text x="24" y="394" class="mono">{VOXT_RELEASE_DEMO_VERSION}-nightly...</text>
-            <text x="24" y="416" class="detail">{t('no in-app update', '没有应用内更新')}</text>
-            <text x="24" y="438" class="detail">{t('download it yourself daily; 12:34 UTC = 20:34 Beijing', '每天自己下载；12:34 UTC = 北京 20:34')}</text>
-            <text x="24" y="460" class="detail" fill="var(--muted)">{t('back to stable: install its dmg', '回到正式版：装正式版 dmg')}</text>
-          {/if}
+          <rect x="12" y="182" width="276" height="26" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="24" y="200" class="detail">{t('NIGHTLY · manual dmg · 12:34 UTC', 'NIGHTLY · 手动下 dmg · 12:34 UTC')}</text>
 
-          <rect x="12" y="492" width="276" height="150" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="24" y="514" class="boxtitle">{t('THE AUTOMATIC RULE', '自动更新的规则')}</text>
+          <rect x="12" y="214" width="276" height="20" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
           {#if phase >= 3}
-            <text x="24" y="540" class="detail">{t('take the highest version', '取版本号最高')}</text>
-            <text x="24" y="562" class="detail">{t('not the newest by time', '不看发布时间')}</text>
-            <text x="24" y="584" class="detail">{t('never go down', '绝不往下')}</text>
-            <text x="24" y="612" class="detail" fill="var(--muted)">{t(`≤ ${VOXT_RELEASE_API_PER_HOUR} GitHub calls/IP/hour`, `每 IP 每小时 ≤ ${VOXT_RELEASE_API_PER_HOUR} 次请求`)}</text>
-            <text x="24" y="632" class="detail" fill="var(--muted)">{t(`nightly ${VOXT_RELEASE_DAYS_KEPT} days · beta ${VOXT_RELEASE_KEEP_PRERELEASES}`, `nightly 留 ${VOXT_RELEASE_DAYS_KEPT} 天 · beta ${VOXT_RELEASE_KEEP_PRERELEASES} 个`)}</text>
+            <text x="24" y="228" class="detail">{t('highest version, never down', '取版本号最高，绝不往下')}</text>
           {/if}
-
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('main = shared code · .md = Markdown file', 'main = 共用的代码 · .md = Markdown 文件')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('workflow = a GitHub build recipe', '工作流 = GitHub 上的构建配方')}</text>
         {:else}
           <rect x="24" y="80" width="210" height="180" rx="9" fill="var(--bg)" stroke={phase >= 0 ? 'var(--accent)' : 'var(--line)'} />
           <text x="40" y="104" class="boxtitle">{t('STABLE · AUTO', '正式版 · 自动')}</text>
@@ -582,6 +565,7 @@
           {#if phase >= 3}
             <text x="136" y="344" class="detail">{t('take the highest version, not the newest by time; never go down', '取版本号最高，不看发布时间；绝不往下')}</text>
             <text x="136" y="368" class="detail" fill="var(--muted)">{t(`≤ ${VOXT_RELEASE_API_PER_HOUR} GitHub calls per IP per hour; nightly keeps ${VOXT_RELEASE_DAYS_KEPT} days`, `每 IP 每小时 ≤ ${VOXT_RELEASE_API_PER_HOUR} 次 GitHub 请求；nightly 留 ${VOXT_RELEASE_DAYS_KEPT} 天`)}</text>
+            <text x="136" y="392" class="detail" fill="var(--muted)">{t(`beta keeps the latest ${VOXT_RELEASE_KEEP_PRERELEASES} prereleases`, `beta 只留最新 ${VOXT_RELEASE_KEEP_PRERELEASES} 个 prerelease`)}</text>
           {/if}
 
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('main = shared copy · .md = Markdown file · workflow = build recipe', 'main = 共用的代码 · .md = Markdown 文件 · 工作流 = 构建配方')}</text>

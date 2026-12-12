@@ -125,14 +125,14 @@ Release 要么公开、要么撤回。第 7 步看谁收到哪个构建、怎么
 ### 图上是什么
 
 - 正式版：来自 tag，构造例子里是 `2.1.3`，给所有带这个地址的人原地更新（`docs/release.md:41-47`）。
-- beta：来自推到 main 的改动：改动 Voxt 或它的语音运行时文件（文件名不以 `.md` 结尾），或改动列出的工作流文件 `.github/workflows/voxt*.yaml` 或 `.github/workflows/mac-ci.yaml`（`voxt-beta.yaml:21-27`），只给打开 Beta 更新的人原地更新；运行时建在 MLX 上，MLX 是 Apple 的机器学习库（第 3 步）；只改 `.md` 文件的改动不算。工作流还会在 PR 改到 `voxt-beta.yaml` 本身时、以及手动启动时跑，手动启动和 main 一样签名（`voxt-beta.yaml:28-31`）；本步只跟自动的 main-push beta。版本是 `mygo.json` 的补丁号加一，再加 `-beta.YYYYMMDD.N`；构造的 `2.1.4-beta.20261207.1` 比 `2.1.3` 新、比下一个正式版旧（`docs/release.md:123,145-146`）。只留最新 5 个 prerelease（`docs/release.md:123`）。
+- beta：来自推到 main 的改动：改动 Voxt 或它的语音运行时文件（文件名不以 `.md` 结尾），或改动列出的工作流文件 `.github/workflows/voxt*.yaml` 或 `.github/workflows/mac-ci.yaml`（`voxt-beta.yaml:21-27`），只给打开 Beta 更新的人原地更新；只改 `.md` 文件的改动不算。版本是 `mygo.json` 的补丁号加一，再加 `-beta.YYYYMMDD.N`；构造的 `2.1.4-beta.20261207.1` 比 `2.1.3` 新、比下一个正式版旧（`docs/release.md:123,145-146`）。
 - nightly：不在更新源里。它是作为 artifact 留 14 天的 dmg 和 `.sha256`，要你自己下载、自己安装。回正式版就装正式版的 dmg（`docs/release.md:65-77`）。
 - 自动更新的规则：取版本号最高，不看发布时间，也绝不往下（`docs/release.md:147-149`）。
 - 页脚：未登录的 GitHub 检查每次一到两个请求，上限每个 IP 每小时 60 次；nightly 每天 12:34 UTC（北京 20:34）跑（`docs/release.md:67,148`）。
 
 ### 代码和文档里
 
-正式版和 beta 的对照表在 `docs/release.md:138-146`：版本号、更新源地址、谁会收到。beta 由 `voxt-beta.yaml` 在每次符合条件的合入时构建；它的 push 路径包括 `Voxt/` 和 `sglang_omni_mlx/` 中 `*.md` 以外的改动（`!Voxt/**/*.md` 与 `!sglang_omni_mlx/**/*.md` 只排除这个后缀），以及列出的 `voxt*.yaml` 工作流和 `mac-ci.yaml`（`voxt-beta.yaml:21-27`）。`pull_request` 只在改到 `voxt-beta.yaml` 本身时跑，手动从任何分支启动的构建和 main 一样签名（`voxt-beta.yaml:28-31`）。，补丁号加一、再拼上运行序号，签名并公证（`docs/release.md:123`）。nightly 是 `voxt-nightly.yaml`，定时 `34 12 * * *`，版本 `X.Y.Z-nightly.YYYYMMDD`，签名并公证但不建 Release，dmg 作为 artifact 留 14 天（`:18`；`docs/release.md:67-69`）。更新源找版本号最高的 `voxt-v` Release，不看发布时间；未登录的调用每个 IP 每小时 60 次；第一个正式版之前更新源是 404，显示成已是最新（`docs/release.md:147-150`）。自测里等 75 秒，是因为 GitHub 会把未登录的 release 列表缓存最多 60 秒（`docs/release.md:159`）。
+正式版和 beta 的对照表在 `docs/release.md:138-146`：版本号、更新源地址、谁会收到。beta 由 `voxt-beta.yaml` 在推送到 main、且改到的路径匹配时构建：`Voxt/` 和 `sglang_omni_mlx/` 中 `*.md` 以外的改动（`!Voxt/**/*.md` 与 `!sglang_omni_mlx/**/*.md` 只排除这个后缀），或列出的 `voxt*.yaml` 工作流和 `mac-ci.yaml`（`voxt-beta.yaml:21-27`）；构建把补丁号加一、拼上运行序号，签名并公证（`docs/release.md:123`），只留最新 5 个 prerelease（`docs/release.md:123`）。它打包的运行时建在 MLX 上，MLX 是 Apple 的机器学习库（第 3 步）。`pull_request` 只在改到 `voxt-beta.yaml` 本身时跑，是 ad hoc、不签名；从分支手动启动的构建和 main 一样签名，前提是发布环境放行那个分支（`voxt-beta.yaml:13-16,28-31`）。nightly 是 `voxt-nightly.yaml`，定时 `34 12 * * *`，版本 `X.Y.Z-nightly.YYYYMMDD`，签名并公证但不建 Release，dmg 作为 artifact 留 14 天（`:18`；`docs/release.md:67-69`）。更新源找版本号最高的 `voxt-v` Release，不看发布时间；未登录的调用每个 IP 每小时 60 次；第一个正式版之前更新源是 404，显示成已是最新（`docs/release.md:147-150`）。自测里等 75 秒，是因为 GitHub 会把未登录的 release 列表缓存最多 60 秒（`docs/release.md:159`）。
 
 ### 接下来
 
