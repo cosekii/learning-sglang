@@ -50,8 +50,8 @@
     en: 'Go decides when to mute; the helper does it. Before muting, the helper writes the claim to a journal file named after its process id. If the app goes away, the helper is still alive and unmutes its own claim, then deletes the file. If the helper dies, the file stays and the output stays muted; the next helper makes recovery its first job, unmutes the dead claim and deletes the file. A helper that is still running is left alone.',
     zh: 'Go 决定什么时候静音，helper 动手。静音之前，helper 先把认领条写进一个以进程号命名的 journal 文件。应用没了，helper 还活着，它自己撤销认领条并删掉文件。helper 死了，文件留着、输出也还静音；下一个 helper 第一件事就是恢复：取消这张死掉的认领条并删掉文件。仍在运行的 helper 不碰。',
   }, {
-    en: 'While a session records, the claim follows the default output. A new default means giving the old device back and taking the new one, found by its UID. If the user unmutes, the device is theirs for the rest of the recording: it is not muted again, not touched at the end, and no other device is taken. Before the Mac sleeps, the helper gives every claim back and tells the app, and the recording keeps the output as it is.',
-    zh: '一次录音期间，认领条跟着默认输出走。换了默认设备，就交回旧的、接管新的，设备按 UID 找。用户自己取消静音，这台设备在这次录音里就归他：不再静音，结束时也不碰，也不再换别的设备。Mac 睡前，helper 把每张认领条都交回并告诉应用，这次录音之后声音保持原样。',
+    en: 'While a session records, the claim follows the default output. A new default means giving the old device back and taking the new one, found by its UID, the device\'s stable identity; a number can be reused and changes on reconnect. If the user unmutes, the device is theirs for the rest of the recording: it is not muted again, not touched at the end, and no other device is taken. Before the Mac sleeps, the helper gives every claim back and tells the app, and the recording keeps the output as it is.',
+    zh: '一次录音期间，认领条跟着默认输出走。换了默认设备，就交回旧的、接管新的，设备按 UID 找，也就是设备在系统里的固定身份；编号会重复，重连也会变。用户自己取消静音，这台设备在这次录音里就归他：不再静音，结束时也不碰，也不再换别的设备。Mac 睡前，helper 把每张认领条都交回并告诉应用，这次录音之后声音保持原样。',
   }, {
     en: 'Three failures behave differently. An old helper without the output methods leaves the output alone and writes a log line; no pill. An output with no mute the helper can set, a refused mute, or a journal that cannot be written leaves the recording running and shows the pill note for 3 seconds. A call with no answer keeps a claim marked uncertain and lets the release go at the end; the helper undoes only a mute it made, and no pill is shown.',
     zh: '三种失败不一样。helper 太旧、没有这些方法：不动输出，只写一行日志，不显示浮窗。输出没有能设的静音、设置被拒绝，或者 journal 写不进去：录音照常继续，浮窗显示 3 秒提示。调用没有回答：把认领条标成不确定，结束时照常发释放；helper 只撤销自己真的做过的静音，不显示浮窗。',
@@ -434,7 +434,8 @@
           <text x="38" y="326" class="detail" fill={phase === 2 ? 'var(--accent)' : 'var(--muted)'}>{t('you unmuted: it stays yours, no other device taken', '你取消静音：归你，不再换设备')}</text>
           <text x="28" y="356" class="pt">·</text>
           <text x="38" y="356" class="detail" fill={phase === 3 ? 'var(--accent)' : 'var(--muted)'}>{t('the Mac sleeps: the helper gives every claim back', 'Mac 睡前：helper 把认领条都交回')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('devices are found by UID, not by a number that can be reused', '设备按 UID 找，不按会重复的编号')}</text>
+          <text x="28" y="386" class="pt">·</text>
+          <text x="38" y="386" class="detail">{t("UID = a device's stable identity; a number can be reused and changes on reconnect", 'UID = 设备在系统里的固定身份；编号会重复，重连也会变')}</text>
         {:else}
           <rect x="12" y="64" width="276" height="54" rx="8" fill="var(--bg)" stroke={claim === 'A' ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="82" class="boxtitle">{t('OUTPUT A', '输出 A')}</text>
@@ -472,7 +473,9 @@
             {phase === 0 ? t('claim on A', '认领 A') : phase === 1 ? t('old back, B taken', '交回 A，接管 B') : phase === 2 ? t('B stays yours', 'B 归你') : t('Mac asleep · sound back', 'Mac 睡了 · 声音都回来了')}
           </text>
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('a muted device is never claimed', '已静音的设备不接管')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('devices are found by UID', '设备按 UID 找')}</text>
+          <text x="16" y="228" class="pt">·</text>
+          <text x="26" y="228" class="detail">{t("UID = a device's stable identity;", 'UID = 设备在系统里的固定身份；')}</text>
+          <text x="26" y="246" class="detail">{t('a number can be reused or change on reconnect', '编号会重复，重连也会变')}</text>
         {/if}
       {/if}
 

@@ -99,7 +99,7 @@ While one recording runs, the default output can change, the user can unmute, an
 - A new default moves the claim to output B, gives A back, and the `default` marker moves to B.
 - When the user unmutes, the claim is marked `yours`: it is not muted again and no other device is taken.
 - Before sleep, both outputs show `back` and the stage says `Mac asleep: every claim given back`.
-- The footnote: devices are found by UID, not by a number that can be reused.
+- The stage defines UID as the device's stable identity: a number can be reused and changes when a device reconnects.
 
 ### The numbers on the stage
 
