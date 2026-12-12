@@ -97,19 +97,19 @@
 
 ## 第 6 步 · 不在这张纸上的两个地方
 
-> **一句话：** API key 在钥匙串里；有四个值可以跟着一份和同一台 Mac 上别的应用共享的文件走，每个键有一个开关决定 Voxt 用哪个值。
+> **一句话：** API key 在钥匙串里；有四个值可以跟着一份和同一台 Mac 上别的应用共享的文件走；用哪个值，由 Voxt 自己那张纸上的一个按键开关决定。
 
 ### 图上是什么
 
-- **这张纸**上有 Voxt 自己的 `general.language: "en"`，放在 `voxtnew.db` 的 `settings:app` 里。
+- **这张纸**上有 Voxt 自己的 `general.language: "en"`，也有它自己的按键开关 `family.follow["general.language"]`，都放在 `voxtnew.db` 的 `settings:app` 里。
 - **钥匙串**的 service `VoxtNew` 把钥匙存在 `llm.<id>` 和 `asr.<id>` 下；它们从不写在纸上，也不进日志。
 - **共享文件** `ActNow/settings.json` 属于这台 Mac 上别的应用，不是人。里面有 `general.language: "zh-Hans"`，另有三个共享值（代理、Hub 端点、模型目录）。
-- **开关** `family.follow["general.language"]` 是每个键各自的开关。`true` 表示 Voxt 用共享的 `"zh-Hans"`；`false` 表示用纸上自己的 `"en"`。
-- **对比：** 输入是自己的 `"en"`、共享的 `"zh-Hans"`、`follow: true`；操作是把 `follow` 翻成 `false`；输出是同一个键上 `VOXT 用` 从 `"zh-Hans"` 变成 `"en"`。两个键值都是构造例。
+- **开关**在纸上，不在共享文件里。`true` 表示用共享的 `"zh-Hans"`；`false` 表示用纸上自己的 `"en"`。
+- **对比：** 输入是自己的 `"en"`、共享的 `"zh-Hans"`、`follow: true`；操作是把纸上的 `follow` 翻成 `false`；输出是同一个键上 `VOXT 用` 从 `"zh-Hans"` 变成 `"en"`。两个键值都是构造例。
 
 ### 代码里
 
-secrets 包把 API key 和 ChatGPT 登录放在登录钥匙串里，service 是 `VoxtNew`，账号是 `llm.<provider>` 和 `asr.<provider>`，从不写进设置、数据库或日志（`Voxt/internal/secrets/secrets.go:3-6,46-47`；`Voxt/docs/settings.md:10`）。`Family.Follow` 是按每个键的开关，`Follows` 对缺的键返回 true（`Voxt/internal/settings/family.go:21-50`）。四个共享键和 Voxt 自己的字段在 `docs/settings.md:60-69`；`general.language` 对应 Voxt 自己的 `general.language`（`docs/settings.md:64`）。跟随时，共享值胜出，纸上的字段不用；这个文件和同一台 Mac 上其他用这个模型库的应用共享（`docs/settings.md:60`）。`en` 和 `zh-Hans` 都是合法的语言代码（`docs/settings.md:78`）。
+整份设置是 `settings:app` 这一个 JSON 文档（`Voxt/docs/settings.md:9`），`family.follow` 就在这个文档里（`docs/settings.md:354`）；pinned 的例子用 `json_set(doc, '$.family.follow."general.language"', json('false'), '$.general.language', 'zh-Hans')` 改它（`docs/settings.md:69`）。在 Go 里，`Family.Follow` 是 VoxtNew 的 map，`Follows` 对缺的键返回 true（`Voxt/internal/settings/family.go:21-50`）。API key 和 ChatGPT 登录在登录钥匙串里，service 是 `VoxtNew`，账号是 `llm.<provider>` 和 `asr.<provider>`，从不写进设置、数据库或日志（`Voxt/internal/secrets/secrets.go:3-6,46-47`；`docs/settings.md:10`）。共享文件由同一台 Mac 上其他用这个模型库的应用读（`docs/settings.md:60`），`general.language` 对应 Voxt 自己的 `general.language`（`docs/settings.md:64`）；`en` 和 `zh-Hans` 都是合法的语言代码（`docs/settings.md:78`）。
 
 本节不展开：共享文件自己的格式（pinned 文档写明这一页不覆盖它），以及这个键以外的设置表。
 

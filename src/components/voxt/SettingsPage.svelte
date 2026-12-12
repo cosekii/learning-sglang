@@ -57,8 +57,8 @@
     en: 'The picture builds in order: three values outside their range are put back at start. Transparency 20 is clamped to 15, between 5 and 15. Interface size 0.97 snaps to the nearest offered size, 1. Opening length 1500 is not one of 3000, 2000 or 1000, so it becomes the default 2000. A last line says most other values are not checked: a shortcut Voxt cannot parse or a service id it does not know leaves that feature without a working shortcut or model.',
     zh: '画面按顺序形成：三个超出范围的值在启动时被放回去。透明度 20 夹到 15（范围 5 到 15）。界面大小 0.97 取最近的档位 1。开场长度 1500 不在 3000、2000、1000 里，换成默认 2000。最后一行说别的多数不检查：Voxt 读不懂的快捷键，或它不认识的服务 id，会让那个功能没有可用的快捷键或模型。',
   }, {
-    en: 'The picture builds in order: the page holds Voxt\'s own general.language "en". Then the Keychain, holding the keys under llm.<id> and asr.<id>, which are never on the page. Then the shared ActNow settings.json, which the other apps on this Mac, not people, read: it holds general.language "zh-Hans" and a per-setting switch family.follow["general.language"], true at first, so Voxt uses the shared "zh-Hans". Last the switch flips to false, so Voxt uses its own "en".',
-    zh: '画面按顺序形成：这张纸上有 Voxt 自己的 general.language「en」。然后是钥匙串，钥匙存在 llm.<id> 和 asr.<id> 下，从不写在纸上。然后是共享的 ActNow settings.json，同一台 Mac 上别的应用（不是人）也读它：里面有 general.language「zh-Hans」和一个按每个键的开关 family.follow["general.language"]，先是 true，所以 Voxt 用共享的「zh-Hans」。最后开关翻成 false，Voxt 改用自己的「en」。',
+    en: 'The picture builds in order: the page holds Voxt\'s own general.language "en" and its per-key switch family.follow["general.language"], true at first, so Voxt uses the shared value. Then the Keychain, holding the keys under llm.<id> and asr.<id>, never on the page. Then the shared ActNow settings.json, which the other apps on this Mac, not people, read; it holds general.language "zh-Hans". Last the switch on the page flips to false, so Voxt uses its own "en".',
+    zh: '画面按顺序形成：这张纸上有 Voxt 自己的 general.language「en」，还有它自己的按每个键的开关 family.follow["general.language"]，先是 true，所以 Voxt 用共享值。然后是钥匙串，钥匙存在 llm.<id> 和 asr.<id> 下，从不写在纸上。然后是共享的 ActNow settings.json，同一台 Mac 上别的应用（不是人）也读它；里面有 general.language「zh-Hans」。最后纸上的开关翻成 false，Voxt 改用自己的「en」。',
   }, {
     en: 'The picture builds in order: three ways back. A backup copied over the database restores the page. Reset all settings returns the page to defaults. Deleting the settings:app row makes the setup guide run again. Every way forgets the language-model setups, and every way leaves their keys in the Keychain. The chapter closes on the one page behind every switch the book met.',
     zh: '画面按顺序形成：三条退路。把备份复制回数据库，整张纸恢复。恢复全部设置把纸变回默认。删掉 settings:app 那一行，设置向导会重跑。每条路都会忘掉语言模型设置，每条路都把钥匙留在钥匙串。本章收尾：这本书见过的每个开关，背后都是这一张纸。',
@@ -485,70 +485,83 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: normalize().', '出处：normalize()。')}</text>
         {/if}
       {:else if step === 5}
-        <text x={W / 2} y={phone ? 15 : 27} text-anchor="middle" class="title">{t('NOT ON THE PAGE', '不在这张纸上')}</text>
-        <text x={W / 2} y={phone ? 30 : 50} text-anchor="middle" class="subtitle">{t('keys elsewhere; one key can follow other apps', '钥匙在别处；有一个键能跟着别的应用')}</text>
+        <text x={phone ? 14 : W / 2} y={phone ? 14 : 27} text-anchor={phone ? 'start' : 'middle'} class="title">{t('NOT ON THE PAGE', '不在这张纸上')}</text>
+        <text x={phone ? 14 : W / 2} y={phone ? 28 : 50} text-anchor={phone ? 'start' : 'middle'} class="subtitle">{t('four values follow; one key shown', '四个值能跟随；一个键为例')}</text>
         {#if !phone}
-          <rect x="16" y="70" width="330" height="350" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="34" y="94" class="label blue">{t('THE PAGE · settings:app', '这张纸 · settings:app')}</text>
-          <text x="34" y="120" class="mono">voxtnew.db · documents</text>
-          <text x="34" y="142" class="mono">settings:app</text>
-          <text x="34" y="172" class="mono" data-role="own-value">general.language: "en"</text>
-          <text x="34" y="196" class="detail">{t('Voxt’s own value, on the page', 'Voxt 自己的值，在这张纸上')}</text>
-          <text x="34" y="222" class="detail">{t('every switch and its own value', '每个开关和它自己的值')}</text>
-          <text x="34" y="248" class="tag">{t('constructed key values', '键值属构造例')}</text>
+          <g data-panel="page">
+            <rect x="16" y="70" width="330" height="350" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="34" y="94" class="label blue">{t('THE PAGE · settings:app', '这张纸 · settings:app')}</text>
+            <text x="34" y="118" class="mono">voxtnew.db · documents</text>
+            <text x="34" y="140" class="mono">settings:app</text>
+            <text x="34" y="168" class="mono" data-role="own-value">general.language: "en"</text>
+            <text x="34" y="192" class="mono" data-role="follow">family.follow["general.language"]: {phase >= 3 ? 'false' : 'true'}</text>
+            <text x="34" y="216" class="detail">{t('a per-key switch: on = shared, off = own value', '每个键各自的开关：开 = 共享值，关 = 自己的值')}</text>
+            <text x="34" y="238" class="detail">{t('every switch and its own value', '每个开关和它自己的值')}</text>
+            <text x="34" y="260" class="tag">{t('constructed key values', '键值属构造例')}</text>
+          </g>
           {#if phase >= 1}
-            <rect x="374" y="70" width="330" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="392" y="94" class="label">{t('KEYCHAIN · VoxtNew', '钥匙串 · VoxtNew')}</text>
-            <text x="392" y="120" class="mono">llm.&lt;id&gt;</text>
-            <text x="392" y="142" class="mono">asr.&lt;id&gt;</text>
-            <text x="392" y="170" class="detail">{t('keys, never on the page or in the log', '钥匙，从不写在纸上或日志里')}</text>
+            <g data-panel="keychain">
+              <rect x="374" y="70" width="330" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+              <text x="392" y="94" class="label">{t('KEYCHAIN · VoxtNew', '钥匙串 · VoxtNew')}</text>
+              <text x="392" y="120" class="mono">llm.&lt;id&gt;</text>
+              <text x="392" y="142" class="mono">asr.&lt;id&gt;</text>
+              <text x="392" y="170" class="detail">{t('keys, never on the page or in the log', '钥匙，从不写在纸上或日志里')}</text>
+            </g>
           {/if}
           {#if phase >= 2}
-            <rect x="374" y="232" width="330" height="178" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="392" y="256" class="label">{t('SHARED · ActNow/settings.json', '共享 · ActNow/settings.json')}</text>
-            <text x="392" y="278" class="detail">{t('the other apps on this Mac, not people', '这台 Mac 上别的应用，不是人')}</text>
-            <text x="392" y="302" class="mono" data-role="shared-value">general.language: "zh-Hans"</text>
-            <text x="392" y="326" class="mono" data-role="follow">family.follow["general.language"]: {phase >= 3 ? 'false' : 'true'}</text>
-            <text x="392" y="350" class="detail">{t('also: proxy, Hub, model folder', '还有：代理、Hub、模型目录')}</text>
-            <text x="392" y="374" class="detail">{t('follow is a per-setting switch', 'follow 是每个键各自的开关')}</text>
-            <text x="392" y="396" class="detail">{t('off: the page’s own value', '关掉：用这张纸上自己的值')}</text>
-          {/if}
-          {#if phase >= 2}
-            <rect x="16" y="430" width="688" height="60" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="34" y="454" class="label">{t('VOXT USES', 'VOXT 用')}</text>
-            <text x="170" y="478" class="eff" data-role="effective">{phase >= 3 ? '"en"' : '"zh-Hans"'}</text>
-            <text x="360" y="478" class="tag">{t(`follow ${phase >= 3 ? 'false' : 'true'}`, `follow ${phase >= 3 ? 'false' : 'true'}`)}</text>
+            <g data-panel="shared">
+              <rect x="374" y="232" width="330" height="178" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+              <text x="392" y="256" class="label">{t('SHARED · ActNow/settings.json', '共享 · ActNow/settings.json')}</text>
+              <text x="392" y="278" class="detail">{t('the other apps on this Mac, not people', '这台 Mac 上别的应用，不是人')}</text>
+              <text x="392" y="302" class="mono" data-role="shared-value">general.language: "zh-Hans"</text>
+              <text x="392" y="326" class="detail">{t('also: proxy, Hub, model folder', '还有：代理、Hub、模型目录')}</text>
+              <text x="392" y="348" class="detail">{t('this value is used while follow is on', 'follow 开着时用这个值')}</text>
+            </g>
+            <g data-panel="effective">
+              <rect x="16" y="430" width="688" height="60" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+              <text x="34" y="454" class="label">{t('VOXT USES', 'VOXT 用')}</text>
+              <text x="170" y="478" class="eff" data-role="effective">{phase >= 3 ? '"en"' : '"zh-Hans"'}</text>
+              <text x="360" y="478" class="tag">{t(`follow ${phase >= 3 ? 'false' : 'true'}`, `follow ${phase >= 3 ? 'false' : 'true'}`)}</text>
+            </g>
             <line x1="346" y1="150" x2="374" y2="150" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#sp-arrow)" />
             <line x1="346" y1="320" x2="374" y2="320" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#sp-arrow)" />
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/secrets/secrets.go; settings/family.go (Follows); docs/settings.md:60-69.', '出处：internal/secrets/secrets.go；settings/family.go（Follows）；docs/settings.md:60-69。')}</text>
         {:else}
-          <rect x="10" y="36" width="280" height="46" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="22" y="52" class="label blue">{t('THE PAGE', '这张纸')}</text>
-          <text x="96" y="52" class="mono" data-role="own-value">general.language: "en"</text>
-          <text x="22" y="72" class="detail">{t('own value · constructed key values', '自己的值 · 构造的键值')}</text>
+          <g data-panel="page">
+            <rect x="10" y="34" width="280" height="100" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="22" y="48" class="label blue">{t('THE PAGE · settings:app', '这张纸 · settings:app')}</text>
+            <text x="22" y="63" class="mono">voxtnew.db · documents</text>
+            <text x="22" y="78" class="mono" data-role="own-value">general.language: "en"</text>
+            <text x="170" y="78" class="tag">{t('constructed key values', '键值属构造例')}</text>
+            <text x="22" y="93" class="mono" data-role="follow">family.follow["general.language"]: {phase >= 3 ? 'false' : 'true'}</text>
+            <text x="22" y="108" class="detail">{t('every switch and its own value', '每个开关和它自己的值')}</text>
+            <text x="22" y="123" class="detail">{t('per-key switch: off = own value', '每个键各自的开关：关 = 用自己的值')}</text>
+          </g>
           {#if phase >= 1}
-            <rect x="10" y="88" width="280" height="44" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="22" y="104" class="label">{t('KEYCHAIN · llm.<id> / asr.<id>', '钥匙串 · llm.<id> / asr.<id>')}</text>
-            <text x="22" y="124" class="detail">{t('keys, not on the page', '钥匙，不在纸上')}</text>
+            <g data-panel="keychain">
+              <rect x="10" y="140" width="280" height="42" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+              <text x="22" y="155" class="label">{t('KEYCHAIN · VoxtNew · llm.<id> / asr.<id>', '钥匙串 · VoxtNew · llm.<id> / asr.<id>')}</text>
+              <text x="22" y="170" class="detail">{t('keys, never on the page or in the log', '钥匙，从不写在纸上或日志里')}</text>
+            </g>
           {/if}
           {#if phase >= 2}
-            <rect x="10" y="138" width="280" height="114" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="22" y="154" class="label">{t('SHARED · ActNow/settings.json', '共享 · ActNow/settings.json')}</text>
-            <text x="22" y="170" class="detail">{t('the other apps on this Mac, not people', '这台 Mac 上别的应用，不是人')}</text>
-            <text x="22" y="188" class="mono" data-role="shared-value">general.language: "zh-Hans"</text>
-            <text x="22" y="206" class="mono" data-role="follow">family.follow["general.language"]: {phase >= 3 ? 'false' : 'true'}</text>
-            <text x="22" y="224" class="detail">{t('per-key switch; off = own value', '每个键各自的开关；关掉 = 用自己的值')}</text>
-            <text x="22" y="242" class="detail">{t('also proxy · Hub · models', '还有代理 · Hub · 模型')}</text>
-          {/if}
-          {#if phase >= 2}
-            <rect x="10" y="258" width="280" height="36" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="22" y="270" class="label">{t('VOXT USES', 'VOXT 用')}</text>
-            <text x="100" y="284" class="eff" data-role="effective">{phase >= 3 ? '"en"' : '"zh-Hans"'}</text>
+            <g data-panel="shared">
+              <rect x="10" y="188" width="280" height="64" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+              <text x="22" y="203" class="label">{t('SHARED · ActNow/settings.json', '共享 · ActNow/settings.json')}</text>
+              <text x="22" y="218" class="detail">{t('the other apps on this Mac, not people', '这台 Mac 上别的应用，不是人')}</text>
+              <text x="22" y="233" class="mono" data-role="shared-value">general.language: "zh-Hans"</text>
+              <text x="22" y="248" class="detail">{t('also proxy · Hub · model folder', '还有代理 · Hub · 模型目录')}</text>
+            </g>
+            <g data-panel="effective">
+              <rect x="10" y="258" width="280" height="24" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+              <text x="22" y="274" class="label">{t('VOXT USES', 'VOXT 用')}</text>
+              <text x="100" y="274" class="eff" data-role="effective">{phase >= 3 ? '"en"' : '"zh-Hans"'}</text>
+              <text x="172" y="274" class="tag">{t('on = shared, off = own', '开 = 共享，关 = 自己')}</text>
+            </g>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: secrets.go; family.go; docs/settings.md:60-69.', '出处：secrets.go；family.go；docs/settings.md:60-69。')}</text>
         {/if}
-
       {:else if step === 6}
         <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('GETTING THE PAGE BACK', '把这张纸找回来')}</text>
         <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('backup, reset, or delete the row', '备份、恢复，或删掉那一行')}</text>

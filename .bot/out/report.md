@@ -14411,3 +14411,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **硬门（dev 4388，收尾已停；真实 URL）**：`npm run build` **124 页**；`BOOK=voxt ONLY=26 npm run transcript -- http://localhost:4388/learning-sglang` 7 步无 flag（手机支路不进桌面 transcript）；`BOOK=voxt ONLY=26 STEP=6 npm run readability` 0；`BOOK=voxt node scripts/deep-check.mjs 26` ok；`BOOK=voxt ONLY=26 node scripts/zh-check.mjs` all clear；EN 与 `STEP=6 LANG=zh` 三宽 mobile no breaks；`node .bot/out/settings-s6-audit/audit.mjs …` 20 states 0 failures；`git diff --check` 通过。
 - **评分与结论**：R1 代理 **2**（真实儿童 unrun）、R2 2、R3 2、R4 2、R5 2、R6 DOM **2**（视觉 unrun）；§2 #6、#9 已记 **2**，#4／#5 视觉 unrun。**本单元仍标未完成**：视觉 R6／#4／#5 与真实儿童 R1 本环境无法跑，不能转成通过。完整表在 `.bot/out/settings-s6-audit/analysis.md`。
 - **提交**：本轮含实际教程文件（组件手机支路）与报告；不是只写报告。
+
+## lane d · 2026-12-12 07:26 · Voxt Ch.26 Step 6 第三轮返工：开关放回纸、手机补齐同记录、审计查面板与负控（仍标未完成）
+
+- **`family.follow` 放回 THE PAGE**：pinned `docs/settings.md:9,69,354` 与 `family.go:21-50` 都把它放在 Voxt 自己的 `settings:app` 文档里，不在共享文件。桌面与手机的 `family.follow["general.language"]` 现在都在 `data-panel="page"` 里；共享面板只留 `general.language: "zh-Hans"` 和其余三个共享值。ARIA、双语 deep、MDX、transcript 同步；审计断言 `[data-role=follow]` 的最近 `[data-panel]` 必须是 `page`，共享值的必须是 `shared`，不再只查全页文本。
+- **手机补齐桌面记录**：手机现在有 `settings:app`、`voxtnew.db · documents`、`KEYCHAIN · VoxtNew · llm.<id> / asr.<id>`、`keys, never on the page or in the log`、`model folder`、`every switch and its own value`、per-key 说明与 off-to-own、constructed 标记；字号未降到 10 CSS px 以下。手机 H 仍 310：360／390／430 SVG 底 **581.2／590.3／631.6**、caption y **594.2／603.3／644.6**、controls 底 **792.4／801.5／842.8**，均 ≤844；0 出界、0 重叠；正文最小 **10.76／11.76／13.09** px。
+- **副标题改正**：`four values can follow; one key shown`／「四个值能跟随；一个键为例」，不再把规则缩成「一个键能跟随」，也不改 caption 与源码的四值规则。
+- **审计与证据**：面板与字段断言用精确串，桌面与所有手机宽度都查；出界／重叠与纵向预算已成断言。负控分两个文件：`NEGATIVE_CONTROL=panel` 在真实数据上断言开关应在 `shared`（实际 `page`），`NEGATIVE_CONTROL=field` 断言一个不存在的字段；两者都 `FAILED (1)`、exit 1。正常跑放最后，`failures.json = []`、exit 0。旧的 `analysis.json` 与 `negative-control.json` 已删，`scope.md` 记了 prompt 变更与 after-stage 版本。
+- **冷读（当前 prompt）**：Q1 共享 `general.language` 给「other apps on this Mac, not people」；Q2 true→`zh-Hans`、false→`en`；Q3 Keys 在 Keychain、不属于共享设置。R1 代理 **2**；真实儿童 R1 仍 unrun。
+- **硬门（dev 4388，收尾已停；真实 URL）**：`npm run build` 124 页；`BOOK=voxt ONLY=26 npm run transcript -- http://localhost:4388/learning-sglang` 7 步无 flag；`BOOK=voxt ONLY=26 STEP=6 npm run readability` 0；`BOOK=voxt node scripts/deep-check.mjs 26` ok；`BOOK=voxt ONLY=26 node scripts/zh-check.mjs` all clear；EN 与 `STEP=6 LANG=zh` 三宽 mobile no breaks；`node .bot/out/settings-s6-audit/audit.mjs …` 20 states 0 failures；`git diff --check` 通过。
+- **结论**：R1 代理 2、R2 2、R3 2、R4 2、R5 2、R6 DOM 2（视觉 unrun）；§2 #6、#9 为 2，#4／#5 视觉 unrun。**本单元仍标未完成**：视觉 R6／#4／#5 与真实儿童 R1 本环境跑不了，不能转成通过。完整表在 `.bot/out/settings-s6-audit/analysis.md`。
+- **提交**：含实际教程文件（组件、双语 deep、MDX、transcript）与报告。
