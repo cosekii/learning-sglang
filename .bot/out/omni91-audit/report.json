@@ -1,0 +1,1546 @@
+{
+  "stage": [
+    {
+      "step": 1,
+      "lang": "en",
+      "width": 1440,
+      "entry": "direct",
+      "states": 11,
+      "minFont": 10.999997057291667,
+      "maxControlsBottom": 848.40625,
+      "finalText": "loopsCh. 5 Step 2 · one weight read can serve two requestsconstructed A + B · Llama-3-8B/H100 example, not Omni timingSEPARATE · TWO READSSHARED · ONE READA · 16 GBB · 16 GB2 × 16 = 32 GBA + B · 16 GB1 × 16 = 16 GBtwo tokens share one 4.8 ms stepONE SPEECH REQUEST · REAL IMPLEMENTATION NAMESStep 8 · client → Router + coordinator admission → pipelineStep 8 · cap 2 = teaching · no-fail-fast = made-up queuepreprocessinginputaudio_encoderStep 5 · SimpleSchedulerthinker + talker_arStep 3 · OmniSchedulercode2wavStep 6 · whole / streamDirectResponseBodyStep 9SimpleScheduler = collects ready workOmniScheduler = keeps running + waiting rowsStep 4 · optional ReferenceEncodeServicereference voice → talker · teaching cap 4Step 6 · constructed selectorStep 7 · H200 · FIFO = first in, first outB1 = 1 request/call · B8 ≤ 8/call · B = cap, not request BDirectResponseBody = forwards client polls · pump = hypotheticalStep 2 · 5 ms = teaching counterfactual16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+      "phaseStates": [
+        {
+          "phase": 0,
+          "text": "loops | Ch. 5 Step 2 · one weight read can serve two requests | constructed A + B · Llama-3-8B/H100 example, not Omni timing | SEPARATE · TWO READS | SHARED · ONE READ | A · 16 GB | 2 × 16 = 32 GB | A · 16 GB | 1 × 16 = 16 GB | B has not arrived yet | ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES | 16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+          "recap": []
+        },
+        {
+          "phase": 1,
+          "text": "loops | Ch. 5 Step 2 · one weight read can serve two requests | constructed A + B · Llama-3-8B/H100 example, not Omni timing | SEPARATE · TWO READS | SHARED · ONE READ | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | B has not arrived yet | ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES | 16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+          "recap": []
+        },
+        {
+          "phase": 2,
+          "text": "loops | Ch. 5 Step 2 · one weight read can serve two requests | constructed A + B · Llama-3-8B/H100 example, not Omni timing | SEPARATE · TWO READS | SHARED · ONE READ | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | two tokens share one 4.8 ms step | ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES | 16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+          "recap": []
+        },
+        {
+          "phase": 3,
+          "text": "loops | Ch. 5 Step 2 · one weight read can serve two requests | constructed A + B · Llama-3-8B/H100 example, not Omni timing | SEPARATE · TWO READS | SHARED · ONE READ | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | two tokens share one 4.8 ms step | ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES | Step 8 · client → Router + coordinator admission → pipeline | Step 8 · cap 2 = teaching · no-fail-fast = made-up queue | preprocessing | input | 16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+          "recap": []
+        },
+        {
+          "phase": 4,
+          "text": "loops | Ch. 5 Step 2 · one weight read can serve two requests | constructed A + B · Llama-3-8B/H100 example, not Omni timing | SEPARATE · TWO READS | SHARED · ONE READ | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | two tokens share one 4.8 ms step | ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES | Step 8 · client → Router + coordinator admission → pipeline | Step 8 · cap 2 = teaching · no-fail-fast = made-up queue | preprocessing | input | audio_encoder | Step 5 · SimpleScheduler | SimpleScheduler = collects ready work | 16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+          "recap": []
+        },
+        {
+          "phase": 5,
+          "text": "loops | Ch. 5 Step 2 · one weight read can serve two requests | constructed A + B · Llama-3-8B/H100 example, not Omni timing | SEPARATE · TWO READS | SHARED · ONE READ | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | two tokens share one 4.8 ms step | ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES | Step 8 · client → Router + coordinator admission → pipeline | Step 8 · cap 2 = teaching · no-fail-fast = made-up queue | preprocessing | input | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | SimpleScheduler = collects ready work | OmniScheduler = keeps running + waiting rows | 16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+          "recap": []
+        },
+        {
+          "phase": 6,
+          "text": "loops | Ch. 5 Step 2 · one weight read can serve two requests | constructed A + B · Llama-3-8B/H100 example, not Omni timing | SEPARATE · TWO READS | SHARED · ONE READ | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | two tokens share one 4.8 ms step | ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES | Step 8 · client → Router + coordinator admission → pipeline | Step 8 · cap 2 = teaching · no-fail-fast = made-up queue | preprocessing | input | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | SimpleScheduler = collects ready work | OmniScheduler = keeps running + waiting rows | Step 4 · optional ReferenceEncodeService | reference voice → talker · teaching cap 4 | 16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+          "recap": []
+        },
+        {
+          "phase": 7,
+          "text": "loops | Ch. 5 Step 2 · one weight read can serve two requests | constructed A + B · Llama-3-8B/H100 example, not Omni timing | SEPARATE · TWO READS | SHARED · ONE READ | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | two tokens share one 4.8 ms step | ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES | Step 8 · client → Router + coordinator admission → pipeline | Step 8 · cap 2 = teaching · no-fail-fast = made-up queue | preprocessing | input | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | code2wav | Step 6 · whole / stream | SimpleScheduler = collects ready work | OmniScheduler = keeps running + waiting rows | Step 4 · optional ReferenceEncodeService | reference voice → talker · teaching cap 4 | Step 6 · constructed selector | 16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+          "recap": []
+        },
+        {
+          "phase": 8,
+          "text": "loops | Ch. 5 Step 2 · one weight read can serve two requests | constructed A + B · Llama-3-8B/H100 example, not Omni timing | SEPARATE · TWO READS | SHARED · ONE READ | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | two tokens share one 4.8 ms step | ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES | Step 8 · client → Router + coordinator admission → pipeline | Step 8 · cap 2 = teaching · no-fail-fast = made-up queue | preprocessing | input | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | code2wav | Step 6 · whole / stream | SimpleScheduler = collects ready work | OmniScheduler = keeps running + waiting rows | Step 4 · optional ReferenceEncodeService | reference voice → talker · teaching cap 4 | Step 6 · constructed selector | Step 7 · H200 · FIFO = first in, first out | B1 = 1 request/call · B8 ≤ 8/call · B = cap, not request B | 16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+          "recap": []
+        },
+        {
+          "phase": 9,
+          "text": "loops | Ch. 5 Step 2 · one weight read can serve two requests | constructed A + B · Llama-3-8B/H100 example, not Omni timing | SEPARATE · TWO READS | SHARED · ONE READ | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | two tokens share one 4.8 ms step | ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES | Step 8 · client → Router + coordinator admission → pipeline | Step 8 · cap 2 = teaching · no-fail-fast = made-up queue | preprocessing | input | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | code2wav | Step 6 · whole / stream | DirectResponseBody | Step 9 | SimpleScheduler = collects ready work | OmniScheduler = keeps running + waiting rows | Step 4 · optional ReferenceEncodeService | reference voice → talker · teaching cap 4 | Step 6 · constructed selector | Step 7 · H200 · FIFO = first in, first out | B1 = 1 request/call · B8 ≤ 8/call · B = cap, not request B | DirectResponseBody = forwards client polls · pump = hypothetical | 16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+          "recap": []
+        },
+        {
+          "phase": 10,
+          "text": "loops | Ch. 5 Step 2 · one weight read can serve two requests | constructed A + B · Llama-3-8B/H100 example, not Omni timing | SEPARATE · TWO READS | SHARED · ONE READ | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | two tokens share one 4.8 ms step | ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES | Step 8 · client → Router + coordinator admission → pipeline | Step 8 · cap 2 = teaching · no-fail-fast = made-up queue | preprocessing | input | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | code2wav | Step 6 · whole / stream | DirectResponseBody | Step 9 | SimpleScheduler = collects ready work | OmniScheduler = keeps running + waiting rows | Step 4 · optional ReferenceEncodeService | reference voice → talker · teaching cap 4 | Step 6 · constructed selector | Step 7 · H200 · FIFO = first in, first out | B1 = 1 request/call · B8 ≤ 8/call · B = cap, not request B | DirectResponseBody = forwards client polls · pump = hypothetical | Step 2 · 5 ms = teaching counterfactual | 16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+          "recap": []
+        }
+      ]
+    },
+    {
+      "step": 1,
+      "lang": "en",
+      "width": 1440,
+      "entry": "previous",
+      "states": 11,
+      "minFont": 10.999997057291667,
+      "maxControlsBottom": 848.40625,
+      "finalText": "loopsCh. 5 Step 2 · one weight read can serve two requestsconstructed A + B · Llama-3-8B/H100 example, not Omni timingSEPARATE · TWO READSSHARED · ONE READA · 16 GBB · 16 GB2 × 16 = 32 GBA + B · 16 GB1 × 16 = 16 GBtwo tokens share one 4.8 ms stepONE SPEECH REQUEST · REAL IMPLEMENTATION NAMESStep 8 · client → Router + coordinator admission → pipelineStep 8 · cap 2 = teaching · no-fail-fast = made-up queuepreprocessinginputaudio_encoderStep 5 · SimpleSchedulerthinker + talker_arStep 3 · OmniSchedulercode2wavStep 6 · whole / streamDirectResponseBodyStep 9SimpleScheduler = collects ready workOmniScheduler = keeps running + waiting rowsStep 4 · optional ReferenceEncodeServicereference voice → talker · teaching cap 4Step 6 · constructed selectorStep 7 · H200 · FIFO = first in, first outB1 = 1 request/call · B8 ≤ 8/call · B = cap, not request BDirectResponseBody = forwards client polls · pump = hypotheticalStep 2 · 5 ms = teaching counterfactual16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+      "phaseStates": [
+        {
+          "phase": 0,
+          "text": "loops | Ch. 5 Step 2 · one weight read can serve two requests | constructed A + B · Llama-3-8B/H100 example, not Omni timing | SEPARATE · TWO READS | SHARED · ONE READ | A · 16 GB | 2 × 16 = 32 GB | A · 16 GB | 1 × 16 = 16 GB | B has not arrived yet | ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES | 16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+          "recap": []
+        },
+        {
+          "phase": 1,
+          "text": "loops | Ch. 5 Step 2 · one weight read can serve two requests | constructed A + B · Llama-3-8B/H100 example, not Omni timing | SEPARATE · TWO READS | SHARED · ONE READ | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | B has not arrived yet | ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES | 16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+          "recap": []
+        },
+        {
+          "phase": 2,
+          "text": "loops | Ch. 5 Step 2 · one weight read can serve two requests | constructed A + B · Llama-3-8B/H100 example, not Omni timing | SEPARATE · TWO READS | SHARED · ONE READ | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | two tokens share one 4.8 ms step | ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES | 16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+          "recap": []
+        },
+        {
+          "phase": 3,
+          "text": "loops | Ch. 5 Step 2 · one weight read can serve two requests | constructed A + B · Llama-3-8B/H100 example, not Omni timing | SEPARATE · TWO READS | SHARED · ONE READ | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | two tokens share one 4.8 ms step | ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES | Step 8 · client → Router + coordinator admission → pipeline | Step 8 · cap 2 = teaching · no-fail-fast = made-up queue | preprocessing | input | 16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+          "recap": []
+        },
+        {
+          "phase": 4,
+          "text": "loops | Ch. 5 Step 2 · one weight read can serve two requests | constructed A + B · Llama-3-8B/H100 example, not Omni timing | SEPARATE · TWO READS | SHARED · ONE READ | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | two tokens share one 4.8 ms step | ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES | Step 8 · client → Router + coordinator admission → pipeline | Step 8 · cap 2 = teaching · no-fail-fast = made-up queue | preprocessing | input | audio_encoder | Step 5 · SimpleScheduler | SimpleScheduler = collects ready work | 16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+          "recap": []
+        },
+        {
+          "phase": 5,
+          "text": "loops | Ch. 5 Step 2 · one weight read can serve two requests | constructed A + B · Llama-3-8B/H100 example, not Omni timing | SEPARATE · TWO READS | SHARED · ONE READ | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | two tokens share one 4.8 ms step | ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES | Step 8 · client → Router + coordinator admission → pipeline | Step 8 · cap 2 = teaching · no-fail-fast = made-up queue | preprocessing | input | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | SimpleScheduler = collects ready work | OmniScheduler = keeps running + waiting rows | 16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+          "recap": []
+        },
+        {
+          "phase": 6,
+          "text": "loops | Ch. 5 Step 2 · one weight read can serve two requests | constructed A + B · Llama-3-8B/H100 example, not Omni timing | SEPARATE · TWO READS | SHARED · ONE READ | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | two tokens share one 4.8 ms step | ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES | Step 8 · client → Router + coordinator admission → pipeline | Step 8 · cap 2 = teaching · no-fail-fast = made-up queue | preprocessing | input | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | SimpleScheduler = collects ready work | OmniScheduler = keeps running + waiting rows | Step 4 · optional ReferenceEncodeService | reference voice → talker · teaching cap 4 | 16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+          "recap": []
+        },
+        {
+          "phase": 7,
+          "text": "loops | Ch. 5 Step 2 · one weight read can serve two requests | constructed A + B · Llama-3-8B/H100 example, not Omni timing | SEPARATE · TWO READS | SHARED · ONE READ | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | two tokens share one 4.8 ms step | ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES | Step 8 · client → Router + coordinator admission → pipeline | Step 8 · cap 2 = teaching · no-fail-fast = made-up queue | preprocessing | input | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | code2wav | Step 6 · whole / stream | SimpleScheduler = collects ready work | OmniScheduler = keeps running + waiting rows | Step 4 · optional ReferenceEncodeService | reference voice → talker · teaching cap 4 | Step 6 · constructed selector | 16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+          "recap": []
+        },
+        {
+          "phase": 8,
+          "text": "loops | Ch. 5 Step 2 · one weight read can serve two requests | constructed A + B · Llama-3-8B/H100 example, not Omni timing | SEPARATE · TWO READS | SHARED · ONE READ | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | two tokens share one 4.8 ms step | ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES | Step 8 · client → Router + coordinator admission → pipeline | Step 8 · cap 2 = teaching · no-fail-fast = made-up queue | preprocessing | input | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | code2wav | Step 6 · whole / stream | SimpleScheduler = collects ready work | OmniScheduler = keeps running + waiting rows | Step 4 · optional ReferenceEncodeService | reference voice → talker · teaching cap 4 | Step 6 · constructed selector | Step 7 · H200 · FIFO = first in, first out | B1 = 1 request/call · B8 ≤ 8/call · B = cap, not request B | 16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+          "recap": []
+        },
+        {
+          "phase": 9,
+          "text": "loops | Ch. 5 Step 2 · one weight read can serve two requests | constructed A + B · Llama-3-8B/H100 example, not Omni timing | SEPARATE · TWO READS | SHARED · ONE READ | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | two tokens share one 4.8 ms step | ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES | Step 8 · client → Router + coordinator admission → pipeline | Step 8 · cap 2 = teaching · no-fail-fast = made-up queue | preprocessing | input | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | code2wav | Step 6 · whole / stream | DirectResponseBody | Step 9 | SimpleScheduler = collects ready work | OmniScheduler = keeps running + waiting rows | Step 4 · optional ReferenceEncodeService | reference voice → talker · teaching cap 4 | Step 6 · constructed selector | Step 7 · H200 · FIFO = first in, first out | B1 = 1 request/call · B8 ≤ 8/call · B = cap, not request B | DirectResponseBody = forwards client polls · pump = hypothetical | 16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+          "recap": []
+        },
+        {
+          "phase": 10,
+          "text": "loops | Ch. 5 Step 2 · one weight read can serve two requests | constructed A + B · Llama-3-8B/H100 example, not Omni timing | SEPARATE · TWO READS | SHARED · ONE READ | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | two tokens share one 4.8 ms step | ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES | Step 8 · client → Router + coordinator admission → pipeline | Step 8 · cap 2 = teaching · no-fail-fast = made-up queue | preprocessing | input | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | code2wav | Step 6 · whole / stream | DirectResponseBody | Step 9 | SimpleScheduler = collects ready work | OmniScheduler = keeps running + waiting rows | Step 4 · optional ReferenceEncodeService | reference voice → talker · teaching cap 4 | Step 6 · constructed selector | Step 7 · H200 · FIFO = first in, first out | B1 = 1 request/call · B8 ≤ 8/call · B = cap, not request B | DirectResponseBody = forwards client polls · pump = hypothetical | Step 2 · 5 ms = teaching counterfactual | 16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.",
+          "recap": []
+        }
+      ]
+    },
+    {
+      "step": 1,
+      "lang": "zh",
+      "width": 1440,
+      "entry": "direct",
+      "states": 11,
+      "minFont": 11.000001056315103,
+      "maxControlsBottom": 848.40625,
+      "finalText": "循环第 5 章第 2 步 · 一次权重读取可以服务两条请求构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时分开 · 两次读取共用 · 一次读取A · 16 GBB · 16 GB2 × 16 = 32 GBA + B · 16 GB1 × 16 = 16 GB两个 token 共享一个 4.8 ms 的步一条语音请求 · 真实实现名称Step 8 · 客户端 → Router + coordinator 准入 → pipelineStep 8 · cap 2 = 教学 · no-fail-fast = 假想队列preprocessing输入audio_encoderStep 5 · SimpleSchedulerthinker + talker_arStep 3 · OmniSchedulercode2wavStep 6 · whole / streamDirectResponseBodyStep 9SimpleScheduler = 收集现成工作OmniScheduler = 保留 running + waiting 行Step 4 · 可选 ReferenceEncodeService参考声音 → talker · 教学上限 4Step 6 · 构造选择器Step 7 · H200 · FIFO = first in, first outB1 = 1 request/call · B8 ≤ 8/call · B = cap, not request BDirectResponseBody = 转发客户端 poll · pump = 假设Step 2 · 5 ms = 教学反事实16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+      "phaseStates": [
+        {
+          "phase": 0,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时 | 分开 · 两次读取 | 共用 · 一次读取 | A · 16 GB | 2 × 16 = 32 GB | A · 16 GB | 1 × 16 = 16 GB | B 尚未到达 | 一条语音请求 · 真实实现名称 | 16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+          "recap": []
+        },
+        {
+          "phase": 1,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时 | 分开 · 两次读取 | 共用 · 一次读取 | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | B 尚未到达 | 一条语音请求 · 真实实现名称 | 16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+          "recap": []
+        },
+        {
+          "phase": 2,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时 | 分开 · 两次读取 | 共用 · 一次读取 | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | 两个 token 共享一个 4.8 ms 的步 | 一条语音请求 · 真实实现名称 | 16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+          "recap": []
+        },
+        {
+          "phase": 3,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时 | 分开 · 两次读取 | 共用 · 一次读取 | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | 两个 token 共享一个 4.8 ms 的步 | 一条语音请求 · 真实实现名称 | Step 8 · 客户端 → Router + coordinator 准入 → pipeline | Step 8 · cap 2 = 教学 · no-fail-fast = 假想队列 | preprocessing | 输入 | 16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+          "recap": []
+        },
+        {
+          "phase": 4,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时 | 分开 · 两次读取 | 共用 · 一次读取 | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | 两个 token 共享一个 4.8 ms 的步 | 一条语音请求 · 真实实现名称 | Step 8 · 客户端 → Router + coordinator 准入 → pipeline | Step 8 · cap 2 = 教学 · no-fail-fast = 假想队列 | preprocessing | 输入 | audio_encoder | Step 5 · SimpleScheduler | SimpleScheduler = 收集现成工作 | 16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+          "recap": []
+        },
+        {
+          "phase": 5,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时 | 分开 · 两次读取 | 共用 · 一次读取 | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | 两个 token 共享一个 4.8 ms 的步 | 一条语音请求 · 真实实现名称 | Step 8 · 客户端 → Router + coordinator 准入 → pipeline | Step 8 · cap 2 = 教学 · no-fail-fast = 假想队列 | preprocessing | 输入 | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | SimpleScheduler = 收集现成工作 | OmniScheduler = 保留 running + waiting 行 | 16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+          "recap": []
+        },
+        {
+          "phase": 6,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时 | 分开 · 两次读取 | 共用 · 一次读取 | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | 两个 token 共享一个 4.8 ms 的步 | 一条语音请求 · 真实实现名称 | Step 8 · 客户端 → Router + coordinator 准入 → pipeline | Step 8 · cap 2 = 教学 · no-fail-fast = 假想队列 | preprocessing | 输入 | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | SimpleScheduler = 收集现成工作 | OmniScheduler = 保留 running + waiting 行 | Step 4 · 可选 ReferenceEncodeService | 参考声音 → talker · 教学上限 4 | 16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+          "recap": []
+        },
+        {
+          "phase": 7,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时 | 分开 · 两次读取 | 共用 · 一次读取 | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | 两个 token 共享一个 4.8 ms 的步 | 一条语音请求 · 真实实现名称 | Step 8 · 客户端 → Router + coordinator 准入 → pipeline | Step 8 · cap 2 = 教学 · no-fail-fast = 假想队列 | preprocessing | 输入 | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | code2wav | Step 6 · whole / stream | SimpleScheduler = 收集现成工作 | OmniScheduler = 保留 running + waiting 行 | Step 4 · 可选 ReferenceEncodeService | 参考声音 → talker · 教学上限 4 | Step 6 · 构造选择器 | 16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+          "recap": []
+        },
+        {
+          "phase": 8,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时 | 分开 · 两次读取 | 共用 · 一次读取 | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | 两个 token 共享一个 4.8 ms 的步 | 一条语音请求 · 真实实现名称 | Step 8 · 客户端 → Router + coordinator 准入 → pipeline | Step 8 · cap 2 = 教学 · no-fail-fast = 假想队列 | preprocessing | 输入 | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | code2wav | Step 6 · whole / stream | SimpleScheduler = 收集现成工作 | OmniScheduler = 保留 running + waiting 行 | Step 4 · 可选 ReferenceEncodeService | 参考声音 → talker · 教学上限 4 | Step 6 · 构造选择器 | Step 7 · H200 · FIFO = first in, first out | B1 = 1 request/call · B8 ≤ 8/call · B = cap, not request B | 16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+          "recap": []
+        },
+        {
+          "phase": 9,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时 | 分开 · 两次读取 | 共用 · 一次读取 | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | 两个 token 共享一个 4.8 ms 的步 | 一条语音请求 · 真实实现名称 | Step 8 · 客户端 → Router + coordinator 准入 → pipeline | Step 8 · cap 2 = 教学 · no-fail-fast = 假想队列 | preprocessing | 输入 | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | code2wav | Step 6 · whole / stream | DirectResponseBody | Step 9 | SimpleScheduler = 收集现成工作 | OmniScheduler = 保留 running + waiting 行 | Step 4 · 可选 ReferenceEncodeService | 参考声音 → talker · 教学上限 4 | Step 6 · 构造选择器 | Step 7 · H200 · FIFO = first in, first out | B1 = 1 request/call · B8 ≤ 8/call · B = cap, not request B | DirectResponseBody = 转发客户端 poll · pump = 假设 | 16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+          "recap": []
+        },
+        {
+          "phase": 10,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时 | 分开 · 两次读取 | 共用 · 一次读取 | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | 两个 token 共享一个 4.8 ms 的步 | 一条语音请求 · 真实实现名称 | Step 8 · 客户端 → Router + coordinator 准入 → pipeline | Step 8 · cap 2 = 教学 · no-fail-fast = 假想队列 | preprocessing | 输入 | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | code2wav | Step 6 · whole / stream | DirectResponseBody | Step 9 | SimpleScheduler = 收集现成工作 | OmniScheduler = 保留 running + waiting 行 | Step 4 · 可选 ReferenceEncodeService | 参考声音 → talker · 教学上限 4 | Step 6 · 构造选择器 | Step 7 · H200 · FIFO = first in, first out | B1 = 1 request/call · B8 ≤ 8/call · B = cap, not request B | DirectResponseBody = 转发客户端 poll · pump = 假设 | Step 2 · 5 ms = 教学反事实 | 16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+          "recap": []
+        }
+      ]
+    },
+    {
+      "step": 1,
+      "lang": "zh",
+      "width": 1440,
+      "entry": "previous",
+      "states": 11,
+      "minFont": 11.000001056315103,
+      "maxControlsBottom": 848.40625,
+      "finalText": "循环第 5 章第 2 步 · 一次权重读取可以服务两条请求构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时分开 · 两次读取共用 · 一次读取A · 16 GBB · 16 GB2 × 16 = 32 GBA + B · 16 GB1 × 16 = 16 GB两个 token 共享一个 4.8 ms 的步一条语音请求 · 真实实现名称Step 8 · 客户端 → Router + coordinator 准入 → pipelineStep 8 · cap 2 = 教学 · no-fail-fast = 假想队列preprocessing输入audio_encoderStep 5 · SimpleSchedulerthinker + talker_arStep 3 · OmniSchedulercode2wavStep 6 · whole / streamDirectResponseBodyStep 9SimpleScheduler = 收集现成工作OmniScheduler = 保留 running + waiting 行Step 4 · 可选 ReferenceEncodeService参考声音 → talker · 教学上限 4Step 6 · 构造选择器Step 7 · H200 · FIFO = first in, first outB1 = 1 request/call · B8 ≤ 8/call · B = cap, not request BDirectResponseBody = 转发客户端 poll · pump = 假设Step 2 · 5 ms = 教学反事实16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+      "phaseStates": [
+        {
+          "phase": 0,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时 | 分开 · 两次读取 | 共用 · 一次读取 | A · 16 GB | 2 × 16 = 32 GB | A · 16 GB | 1 × 16 = 16 GB | B 尚未到达 | 一条语音请求 · 真实实现名称 | 16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+          "recap": []
+        },
+        {
+          "phase": 1,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时 | 分开 · 两次读取 | 共用 · 一次读取 | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | B 尚未到达 | 一条语音请求 · 真实实现名称 | 16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+          "recap": []
+        },
+        {
+          "phase": 2,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时 | 分开 · 两次读取 | 共用 · 一次读取 | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | 两个 token 共享一个 4.8 ms 的步 | 一条语音请求 · 真实实现名称 | 16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+          "recap": []
+        },
+        {
+          "phase": 3,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时 | 分开 · 两次读取 | 共用 · 一次读取 | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | 两个 token 共享一个 4.8 ms 的步 | 一条语音请求 · 真实实现名称 | Step 8 · 客户端 → Router + coordinator 准入 → pipeline | Step 8 · cap 2 = 教学 · no-fail-fast = 假想队列 | preprocessing | 输入 | 16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+          "recap": []
+        },
+        {
+          "phase": 4,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时 | 分开 · 两次读取 | 共用 · 一次读取 | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | 两个 token 共享一个 4.8 ms 的步 | 一条语音请求 · 真实实现名称 | Step 8 · 客户端 → Router + coordinator 准入 → pipeline | Step 8 · cap 2 = 教学 · no-fail-fast = 假想队列 | preprocessing | 输入 | audio_encoder | Step 5 · SimpleScheduler | SimpleScheduler = 收集现成工作 | 16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+          "recap": []
+        },
+        {
+          "phase": 5,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时 | 分开 · 两次读取 | 共用 · 一次读取 | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | 两个 token 共享一个 4.8 ms 的步 | 一条语音请求 · 真实实现名称 | Step 8 · 客户端 → Router + coordinator 准入 → pipeline | Step 8 · cap 2 = 教学 · no-fail-fast = 假想队列 | preprocessing | 输入 | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | SimpleScheduler = 收集现成工作 | OmniScheduler = 保留 running + waiting 行 | 16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+          "recap": []
+        },
+        {
+          "phase": 6,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时 | 分开 · 两次读取 | 共用 · 一次读取 | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | 两个 token 共享一个 4.8 ms 的步 | 一条语音请求 · 真实实现名称 | Step 8 · 客户端 → Router + coordinator 准入 → pipeline | Step 8 · cap 2 = 教学 · no-fail-fast = 假想队列 | preprocessing | 输入 | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | SimpleScheduler = 收集现成工作 | OmniScheduler = 保留 running + waiting 行 | Step 4 · 可选 ReferenceEncodeService | 参考声音 → talker · 教学上限 4 | 16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+          "recap": []
+        },
+        {
+          "phase": 7,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时 | 分开 · 两次读取 | 共用 · 一次读取 | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | 两个 token 共享一个 4.8 ms 的步 | 一条语音请求 · 真实实现名称 | Step 8 · 客户端 → Router + coordinator 准入 → pipeline | Step 8 · cap 2 = 教学 · no-fail-fast = 假想队列 | preprocessing | 输入 | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | code2wav | Step 6 · whole / stream | SimpleScheduler = 收集现成工作 | OmniScheduler = 保留 running + waiting 行 | Step 4 · 可选 ReferenceEncodeService | 参考声音 → talker · 教学上限 4 | Step 6 · 构造选择器 | 16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+          "recap": []
+        },
+        {
+          "phase": 8,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时 | 分开 · 两次读取 | 共用 · 一次读取 | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | 两个 token 共享一个 4.8 ms 的步 | 一条语音请求 · 真实实现名称 | Step 8 · 客户端 → Router + coordinator 准入 → pipeline | Step 8 · cap 2 = 教学 · no-fail-fast = 假想队列 | preprocessing | 输入 | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | code2wav | Step 6 · whole / stream | SimpleScheduler = 收集现成工作 | OmniScheduler = 保留 running + waiting 行 | Step 4 · 可选 ReferenceEncodeService | 参考声音 → talker · 教学上限 4 | Step 6 · 构造选择器 | Step 7 · H200 · FIFO = first in, first out | B1 = 1 request/call · B8 ≤ 8/call · B = cap, not request B | 16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+          "recap": []
+        },
+        {
+          "phase": 9,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时 | 分开 · 两次读取 | 共用 · 一次读取 | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | 两个 token 共享一个 4.8 ms 的步 | 一条语音请求 · 真实实现名称 | Step 8 · 客户端 → Router + coordinator 准入 → pipeline | Step 8 · cap 2 = 教学 · no-fail-fast = 假想队列 | preprocessing | 输入 | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | code2wav | Step 6 · whole / stream | DirectResponseBody | Step 9 | SimpleScheduler = 收集现成工作 | OmniScheduler = 保留 running + waiting 行 | Step 4 · 可选 ReferenceEncodeService | 参考声音 → talker · 教学上限 4 | Step 6 · 构造选择器 | Step 7 · H200 · FIFO = first in, first out | B1 = 1 request/call · B8 ≤ 8/call · B = cap, not request B | DirectResponseBody = 转发客户端 poll · pump = 假设 | 16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+          "recap": []
+        },
+        {
+          "phase": 10,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时 | 分开 · 两次读取 | 共用 · 一次读取 | A · 16 GB | B · 16 GB | 2 × 16 = 32 GB | A + B · 16 GB | 1 × 16 = 16 GB | 两个 token 共享一个 4.8 ms 的步 | 一条语音请求 · 真实实现名称 | Step 8 · 客户端 → Router + coordinator 准入 → pipeline | Step 8 · cap 2 = 教学 · no-fail-fast = 假想队列 | preprocessing | 输入 | audio_encoder | Step 5 · SimpleScheduler | thinker + talker_ar | Step 3 · OmniScheduler | code2wav | Step 6 · whole / stream | DirectResponseBody | Step 9 | SimpleScheduler = 收集现成工作 | OmniScheduler = 保留 running + waiting 行 | Step 4 · 可选 ReferenceEncodeService | 参考声音 → talker · 教学上限 4 | Step 6 · 构造选择器 | Step 7 · H200 · FIFO = first in, first out | B1 = 1 request/call · B8 ≤ 8/call · B = cap, not request B | DirectResponseBody = 转发客户端 poll · pump = 假设 | Step 2 · 5 ms = 教学反事实 | 16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。",
+          "recap": []
+        }
+      ]
+    },
+    {
+      "step": 1,
+      "lang": "zh",
+      "width": 390,
+      "entry": "direct",
+      "states": 11,
+      "minFont": 10.999996639337224,
+      "maxControlsBottom": 842.890625,
+      "finalText": "循环第 5 章第 2 步 · 一次权重读取可以服务两条请求构造 A + B · 第 5 章例子 · 非 Omni 耗时分开读共用A · 16 GBB · 16 GBA + B · 16 GB2 × 16 = 32 GB1 × 16 = 16 GB每步仍是 4.8 ms一条语音请求 · 实现地图Step 8 · Router/coordinator · 教学上限 2↳ no-fail-fast = 假想的队列Step 5 · audio_encoder · SimpleScheduler 收集Step 3 · thinker + talker_ar · OmniScheduler 保留行Step 4 · 可选 ReferenceEncodeService · 教学上限 4↳ 参考声音 → talkerStep 6 · Code2Wav: whole / stream · 构造规则Step 7 · FIFO = first in, first out↳ B1 = 1/call · B8 ≤ 8/call · B = batch cap, not request BStep 9 · DirectResponseBody 转发 poll · pump = 假想Step 2 · SimpleScheduler 收集工作 · 5 ms = 教学第 5 章第 2 步的例子 · 非 Omni 实测",
+      "phaseStates": [
+        {
+          "phase": 0,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · 第 5 章例子 · 非 Omni 耗时 | 分开读 | 共用 | A · 16 GB | A · 16 GB | 2 × 16 = 32 GB | 1 × 16 = 16 GB | B 尚未到达 | 一条语音请求 · 实现地图 | 第 5 章第 2 步的例子 · 非 Omni 实测",
+          "recap": []
+        },
+        {
+          "phase": 1,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · 第 5 章例子 · 非 Omni 耗时 | 分开读 | 共用 | A · 16 GB | B · 16 GB | A + B · 16 GB | 2 × 16 = 32 GB | 1 × 16 = 16 GB | B 尚未到达 | 一条语音请求 · 实现地图 | 第 5 章第 2 步的例子 · 非 Omni 实测",
+          "recap": []
+        },
+        {
+          "phase": 2,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · 第 5 章例子 · 非 Omni 耗时 | 分开读 | 共用 | A · 16 GB | B · 16 GB | A + B · 16 GB | 2 × 16 = 32 GB | 1 × 16 = 16 GB | 每步仍是 4.8 ms | 一条语音请求 · 实现地图 | 第 5 章第 2 步的例子 · 非 Omni 实测",
+          "recap": []
+        },
+        {
+          "phase": 3,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · 第 5 章例子 · 非 Omni 耗时 | 分开读 | 共用 | A · 16 GB | B · 16 GB | A + B · 16 GB | 2 × 16 = 32 GB | 1 × 16 = 16 GB | 每步仍是 4.8 ms | 一条语音请求 · 实现地图 | Step 8 · Router/coordinator · 教学上限 2 | ↳ no-fail-fast = 假想的队列 | 第 5 章第 2 步的例子 · 非 Omni 实测",
+          "recap": []
+        },
+        {
+          "phase": 4,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · 第 5 章例子 · 非 Omni 耗时 | 分开读 | 共用 | A · 16 GB | B · 16 GB | A + B · 16 GB | 2 × 16 = 32 GB | 1 × 16 = 16 GB | 每步仍是 4.8 ms | 一条语音请求 · 实现地图 | Step 8 · Router/coordinator · 教学上限 2 | ↳ no-fail-fast = 假想的队列 | Step 5 · audio_encoder · SimpleScheduler 收集 | 第 5 章第 2 步的例子 · 非 Omni 实测",
+          "recap": []
+        },
+        {
+          "phase": 5,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · 第 5 章例子 · 非 Omni 耗时 | 分开读 | 共用 | A · 16 GB | B · 16 GB | A + B · 16 GB | 2 × 16 = 32 GB | 1 × 16 = 16 GB | 每步仍是 4.8 ms | 一条语音请求 · 实现地图 | Step 8 · Router/coordinator · 教学上限 2 | ↳ no-fail-fast = 假想的队列 | Step 5 · audio_encoder · SimpleScheduler 收集 | Step 3 · thinker + talker_ar · OmniScheduler 保留行 | 第 5 章第 2 步的例子 · 非 Omni 实测",
+          "recap": []
+        },
+        {
+          "phase": 6,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · 第 5 章例子 · 非 Omni 耗时 | 分开读 | 共用 | A · 16 GB | B · 16 GB | A + B · 16 GB | 2 × 16 = 32 GB | 1 × 16 = 16 GB | 每步仍是 4.8 ms | 一条语音请求 · 实现地图 | Step 8 · Router/coordinator · 教学上限 2 | ↳ no-fail-fast = 假想的队列 | Step 5 · audio_encoder · SimpleScheduler 收集 | Step 3 · thinker + talker_ar · OmniScheduler 保留行 | Step 4 · 可选 ReferenceEncodeService · 教学上限 4 | ↳ 参考声音 → talker | 第 5 章第 2 步的例子 · 非 Omni 实测",
+          "recap": []
+        },
+        {
+          "phase": 7,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · 第 5 章例子 · 非 Omni 耗时 | 分开读 | 共用 | A · 16 GB | B · 16 GB | A + B · 16 GB | 2 × 16 = 32 GB | 1 × 16 = 16 GB | 每步仍是 4.8 ms | 一条语音请求 · 实现地图 | Step 8 · Router/coordinator · 教学上限 2 | ↳ no-fail-fast = 假想的队列 | Step 5 · audio_encoder · SimpleScheduler 收集 | Step 3 · thinker + talker_ar · OmniScheduler 保留行 | Step 4 · 可选 ReferenceEncodeService · 教学上限 4 | ↳ 参考声音 → talker | Step 6 · Code2Wav: whole / stream · 构造规则 | 第 5 章第 2 步的例子 · 非 Omni 实测",
+          "recap": []
+        },
+        {
+          "phase": 8,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · 第 5 章例子 · 非 Omni 耗时 | 分开读 | 共用 | A · 16 GB | B · 16 GB | A + B · 16 GB | 2 × 16 = 32 GB | 1 × 16 = 16 GB | 每步仍是 4.8 ms | 一条语音请求 · 实现地图 | Step 8 · Router/coordinator · 教学上限 2 | ↳ no-fail-fast = 假想的队列 | Step 5 · audio_encoder · SimpleScheduler 收集 | Step 3 · thinker + talker_ar · OmniScheduler 保留行 | Step 4 · 可选 ReferenceEncodeService · 教学上限 4 | ↳ 参考声音 → talker | Step 6 · Code2Wav: whole / stream · 构造规则 | Step 7 · FIFO = first in, first out | ↳ B1 = 1/call · B8 ≤ 8/call · B = batch cap, not request B | 第 5 章第 2 步的例子 · 非 Omni 实测",
+          "recap": []
+        },
+        {
+          "phase": 9,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · 第 5 章例子 · 非 Omni 耗时 | 分开读 | 共用 | A · 16 GB | B · 16 GB | A + B · 16 GB | 2 × 16 = 32 GB | 1 × 16 = 16 GB | 每步仍是 4.8 ms | 一条语音请求 · 实现地图 | Step 8 · Router/coordinator · 教学上限 2 | ↳ no-fail-fast = 假想的队列 | Step 5 · audio_encoder · SimpleScheduler 收集 | Step 3 · thinker + talker_ar · OmniScheduler 保留行 | Step 4 · 可选 ReferenceEncodeService · 教学上限 4 | ↳ 参考声音 → talker | Step 6 · Code2Wav: whole / stream · 构造规则 | Step 7 · FIFO = first in, first out | ↳ B1 = 1/call · B8 ≤ 8/call · B = batch cap, not request B | Step 9 · DirectResponseBody 转发 poll · pump = 假想 | 第 5 章第 2 步的例子 · 非 Omni 实测",
+          "recap": []
+        },
+        {
+          "phase": 10,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · 第 5 章例子 · 非 Omni 耗时 | 分开读 | 共用 | A · 16 GB | B · 16 GB | A + B · 16 GB | 2 × 16 = 32 GB | 1 × 16 = 16 GB | 每步仍是 4.8 ms | 一条语音请求 · 实现地图 | Step 8 · Router/coordinator · 教学上限 2 | ↳ no-fail-fast = 假想的队列 | Step 5 · audio_encoder · SimpleScheduler 收集 | Step 3 · thinker + talker_ar · OmniScheduler 保留行 | Step 4 · 可选 ReferenceEncodeService · 教学上限 4 | ↳ 参考声音 → talker | Step 6 · Code2Wav: whole / stream · 构造规则 | Step 7 · FIFO = first in, first out | ↳ B1 = 1/call · B8 ≤ 8/call · B = batch cap, not request B | Step 9 · DirectResponseBody 转发 poll · pump = 假想 | Step 2 · SimpleScheduler 收集工作 · 5 ms = 教学 | 第 5 章第 2 步的例子 · 非 Omni 实测",
+          "recap": []
+        }
+      ]
+    },
+    {
+      "step": 1,
+      "lang": "zh",
+      "width": 390,
+      "entry": "previous",
+      "states": 11,
+      "minFont": 10.999996639337224,
+      "maxControlsBottom": 842.890625,
+      "finalText": "循环第 5 章第 2 步 · 一次权重读取可以服务两条请求构造 A + B · 第 5 章例子 · 非 Omni 耗时分开读共用A · 16 GBB · 16 GBA + B · 16 GB2 × 16 = 32 GB1 × 16 = 16 GB每步仍是 4.8 ms一条语音请求 · 实现地图Step 8 · Router/coordinator · 教学上限 2↳ no-fail-fast = 假想的队列Step 5 · audio_encoder · SimpleScheduler 收集Step 3 · thinker + talker_ar · OmniScheduler 保留行Step 4 · 可选 ReferenceEncodeService · 教学上限 4↳ 参考声音 → talkerStep 6 · Code2Wav: whole / stream · 构造规则Step 7 · FIFO = first in, first out↳ B1 = 1/call · B8 ≤ 8/call · B = batch cap, not request BStep 9 · DirectResponseBody 转发 poll · pump = 假想Step 2 · SimpleScheduler 收集工作 · 5 ms = 教学第 5 章第 2 步的例子 · 非 Omni 实测",
+      "phaseStates": [
+        {
+          "phase": 0,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · 第 5 章例子 · 非 Omni 耗时 | 分开读 | 共用 | A · 16 GB | A · 16 GB | 2 × 16 = 32 GB | 1 × 16 = 16 GB | B 尚未到达 | 一条语音请求 · 实现地图 | 第 5 章第 2 步的例子 · 非 Omni 实测",
+          "recap": []
+        },
+        {
+          "phase": 1,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · 第 5 章例子 · 非 Omni 耗时 | 分开读 | 共用 | A · 16 GB | B · 16 GB | A + B · 16 GB | 2 × 16 = 32 GB | 1 × 16 = 16 GB | B 尚未到达 | 一条语音请求 · 实现地图 | 第 5 章第 2 步的例子 · 非 Omni 实测",
+          "recap": []
+        },
+        {
+          "phase": 2,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · 第 5 章例子 · 非 Omni 耗时 | 分开读 | 共用 | A · 16 GB | B · 16 GB | A + B · 16 GB | 2 × 16 = 32 GB | 1 × 16 = 16 GB | 每步仍是 4.8 ms | 一条语音请求 · 实现地图 | 第 5 章第 2 步的例子 · 非 Omni 实测",
+          "recap": []
+        },
+        {
+          "phase": 3,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · 第 5 章例子 · 非 Omni 耗时 | 分开读 | 共用 | A · 16 GB | B · 16 GB | A + B · 16 GB | 2 × 16 = 32 GB | 1 × 16 = 16 GB | 每步仍是 4.8 ms | 一条语音请求 · 实现地图 | Step 8 · Router/coordinator · 教学上限 2 | ↳ no-fail-fast = 假想的队列 | 第 5 章第 2 步的例子 · 非 Omni 实测",
+          "recap": []
+        },
+        {
+          "phase": 4,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · 第 5 章例子 · 非 Omni 耗时 | 分开读 | 共用 | A · 16 GB | B · 16 GB | A + B · 16 GB | 2 × 16 = 32 GB | 1 × 16 = 16 GB | 每步仍是 4.8 ms | 一条语音请求 · 实现地图 | Step 8 · Router/coordinator · 教学上限 2 | ↳ no-fail-fast = 假想的队列 | Step 5 · audio_encoder · SimpleScheduler 收集 | 第 5 章第 2 步的例子 · 非 Omni 实测",
+          "recap": []
+        },
+        {
+          "phase": 5,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · 第 5 章例子 · 非 Omni 耗时 | 分开读 | 共用 | A · 16 GB | B · 16 GB | A + B · 16 GB | 2 × 16 = 32 GB | 1 × 16 = 16 GB | 每步仍是 4.8 ms | 一条语音请求 · 实现地图 | Step 8 · Router/coordinator · 教学上限 2 | ↳ no-fail-fast = 假想的队列 | Step 5 · audio_encoder · SimpleScheduler 收集 | Step 3 · thinker + talker_ar · OmniScheduler 保留行 | 第 5 章第 2 步的例子 · 非 Omni 实测",
+          "recap": []
+        },
+        {
+          "phase": 6,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · 第 5 章例子 · 非 Omni 耗时 | 分开读 | 共用 | A · 16 GB | B · 16 GB | A + B · 16 GB | 2 × 16 = 32 GB | 1 × 16 = 16 GB | 每步仍是 4.8 ms | 一条语音请求 · 实现地图 | Step 8 · Router/coordinator · 教学上限 2 | ↳ no-fail-fast = 假想的队列 | Step 5 · audio_encoder · SimpleScheduler 收集 | Step 3 · thinker + talker_ar · OmniScheduler 保留行 | Step 4 · 可选 ReferenceEncodeService · 教学上限 4 | ↳ 参考声音 → talker | 第 5 章第 2 步的例子 · 非 Omni 实测",
+          "recap": []
+        },
+        {
+          "phase": 7,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · 第 5 章例子 · 非 Omni 耗时 | 分开读 | 共用 | A · 16 GB | B · 16 GB | A + B · 16 GB | 2 × 16 = 32 GB | 1 × 16 = 16 GB | 每步仍是 4.8 ms | 一条语音请求 · 实现地图 | Step 8 · Router/coordinator · 教学上限 2 | ↳ no-fail-fast = 假想的队列 | Step 5 · audio_encoder · SimpleScheduler 收集 | Step 3 · thinker + talker_ar · OmniScheduler 保留行 | Step 4 · 可选 ReferenceEncodeService · 教学上限 4 | ↳ 参考声音 → talker | Step 6 · Code2Wav: whole / stream · 构造规则 | 第 5 章第 2 步的例子 · 非 Omni 实测",
+          "recap": []
+        },
+        {
+          "phase": 8,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · 第 5 章例子 · 非 Omni 耗时 | 分开读 | 共用 | A · 16 GB | B · 16 GB | A + B · 16 GB | 2 × 16 = 32 GB | 1 × 16 = 16 GB | 每步仍是 4.8 ms | 一条语音请求 · 实现地图 | Step 8 · Router/coordinator · 教学上限 2 | ↳ no-fail-fast = 假想的队列 | Step 5 · audio_encoder · SimpleScheduler 收集 | Step 3 · thinker + talker_ar · OmniScheduler 保留行 | Step 4 · 可选 ReferenceEncodeService · 教学上限 4 | ↳ 参考声音 → talker | Step 6 · Code2Wav: whole / stream · 构造规则 | Step 7 · FIFO = first in, first out | ↳ B1 = 1/call · B8 ≤ 8/call · B = batch cap, not request B | 第 5 章第 2 步的例子 · 非 Omni 实测",
+          "recap": []
+        },
+        {
+          "phase": 9,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · 第 5 章例子 · 非 Omni 耗时 | 分开读 | 共用 | A · 16 GB | B · 16 GB | A + B · 16 GB | 2 × 16 = 32 GB | 1 × 16 = 16 GB | 每步仍是 4.8 ms | 一条语音请求 · 实现地图 | Step 8 · Router/coordinator · 教学上限 2 | ↳ no-fail-fast = 假想的队列 | Step 5 · audio_encoder · SimpleScheduler 收集 | Step 3 · thinker + talker_ar · OmniScheduler 保留行 | Step 4 · 可选 ReferenceEncodeService · 教学上限 4 | ↳ 参考声音 → talker | Step 6 · Code2Wav: whole / stream · 构造规则 | Step 7 · FIFO = first in, first out | ↳ B1 = 1/call · B8 ≤ 8/call · B = batch cap, not request B | Step 9 · DirectResponseBody 转发 poll · pump = 假想 | 第 5 章第 2 步的例子 · 非 Omni 实测",
+          "recap": []
+        },
+        {
+          "phase": 10,
+          "text": "循环 | 第 5 章第 2 步 · 一次权重读取可以服务两条请求 | 构造 A + B · 第 5 章例子 · 非 Omni 耗时 | 分开读 | 共用 | A · 16 GB | B · 16 GB | A + B · 16 GB | 2 × 16 = 32 GB | 1 × 16 = 16 GB | 每步仍是 4.8 ms | 一条语音请求 · 实现地图 | Step 8 · Router/coordinator · 教学上限 2 | ↳ no-fail-fast = 假想的队列 | Step 5 · audio_encoder · SimpleScheduler 收集 | Step 3 · thinker + talker_ar · OmniScheduler 保留行 | Step 4 · 可选 ReferenceEncodeService · 教学上限 4 | ↳ 参考声音 → talker | Step 6 · Code2Wav: whole / stream · 构造规则 | Step 7 · FIFO = first in, first out | ↳ B1 = 1/call · B8 ≤ 8/call · B = batch cap, not request B | Step 9 · DirectResponseBody 转发 poll · pump = 假想 | Step 2 · SimpleScheduler 收集工作 · 5 ms = 教学 | 第 5 章第 2 步的例子 · 非 Omni 实测",
+          "recap": []
+        }
+      ]
+    },
+    {
+      "step": 1,
+      "lang": "en",
+      "width": 1440,
+      "entry": "reduced",
+      "states": 1,
+      "minFont": 10.999997057291667,
+      "maxControlsBottom": 848.40625
+    },
+    {
+      "step": 1,
+      "lang": "zh",
+      "width": 390,
+      "entry": "reduced",
+      "states": 1,
+      "minFont": 10.999996639337224,
+      "maxControlsBottom": 842.890625
+    },
+    {
+      "step": 10,
+      "lang": "en",
+      "width": 1440,
+      "entry": "direct",
+      "states": 9,
+      "minFont": 11.000003489583333,
+      "maxControlsBottom": 848.40625,
+      "finalText": "loopsWHAT THIS CHAPTER LETS YOU JUDGEsame records from Steps 2–9 · one rule per cardSHARE READY WORK · Steps 4 + 63 encode_one → 1 encode_batchrun_step([A, B])one call serves bothEMPTY SLOTS CAN STILL WAIT · Step 22 ready + 2 empty · 0 → 5 msstill 2 requeststeaching wait adds 5 msEVERY LIMIT CAN DEFER · Steps 5 + 827,000 > 24,000C deferred · HTTP 429 / 503count, cost and admissionSLOW READERS STOP DIRECT POLLS · Step 9direct 0 polls / Q0hypothetical pump Q2no application queuefresh constructed A + B · admitted → weights + KV = ? GBNext chapter: fit the admitted requests and loaded weights into one GPU budget.",
+      "phaseStates": [
+        {
+          "phase": 0,
+          "text": "loops | WHAT THIS CHAPTER LETS YOU JUDGE | same records from Steps 2–9 · one rule per card | SHARE READY WORK · Steps 4 + 6 | 3 encode_one calls | run_step([A]) + run_step([B]) | separate calls | Next chapter: fit the admitted requests and loaded weights into one GPU budget.",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 1,
+          "text": "loops | WHAT THIS CHAPTER LETS YOU JUDGE | same records from Steps 2–9 · one rule per card | SHARE READY WORK · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | one call serves both | Next chapter: fit the admitted requests and loaded weights into one GPU budget.",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 2,
+          "text": "loops | WHAT THIS CHAPTER LETS YOU JUDGE | same records from Steps 2–9 · one rule per card | SHARE READY WORK · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | one call serves both | EMPTY SLOTS CAN STILL WAIT · Step 2 | 2 ready + 2 empty · 0 ms | collection starts now | zero wait starts now | Next chapter: fit the admitted requests and loaded weights into one GPU budget.",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 3,
+          "text": "loops | WHAT THIS CHAPTER LETS YOU JUDGE | same records from Steps 2–9 · one rule per card | SHARE READY WORK · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | one call serves both | EMPTY SLOTS CAN STILL WAIT · Step 2 | 2 ready + 2 empty · 0 → 5 ms | still 2 requests | teaching wait adds 5 ms | Next chapter: fit the admitted requests and loaded weights into one GPU budget.",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 4,
+          "text": "loops | WHAT THIS CHAPTER LETS YOU JUDGE | same records from Steps 2–9 · one rule per card | SHARE READY WORK · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | one call serves both | EMPTY SLOTS CAN STILL WAIT · Step 2 | 2 ready + 2 empty · 0 → 5 ms | still 2 requests | teaching wait adds 5 ms | EVERY LIMIT CAN DEFER · Steps 5 + 8 | 27,000 > 24,000 | C pending | count, cost and admission | Next chapter: fit the admitted requests and loaded weights into one GPU budget.",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 5,
+          "text": "loops | WHAT THIS CHAPTER LETS YOU JUDGE | same records from Steps 2–9 · one rule per card | SHARE READY WORK · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | one call serves both | EMPTY SLOTS CAN STILL WAIT · Step 2 | 2 ready + 2 empty · 0 → 5 ms | still 2 requests | teaching wait adds 5 ms | EVERY LIMIT CAN DEFER · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | count, cost and admission | Next chapter: fit the admitted requests and loaded weights into one GPU budget.",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 6,
+          "text": "loops | WHAT THIS CHAPTER LETS YOU JUDGE | same records from Steps 2–9 · one rule per card | SHARE READY WORK · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | one call serves both | EMPTY SLOTS CAN STILL WAIT · Step 2 | 2 ready + 2 empty · 0 → 5 ms | still 2 requests | teaching wait adds 5 ms | EVERY LIMIT CAN DEFER · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | count, cost and admission | SLOW READERS STOP DIRECT POLLS · Step 9 | client paused | reading stops | no application queue | Next chapter: fit the admitted requests and loaded weights into one GPU budget.",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            },
+            {
+              "id": "3",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 7,
+          "text": "loops | WHAT THIS CHAPTER LETS YOU JUDGE | same records from Steps 2–9 · one rule per card | SHARE READY WORK · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | one call serves both | EMPTY SLOTS CAN STILL WAIT · Step 2 | 2 ready + 2 empty · 0 → 5 ms | still 2 requests | teaching wait adds 5 ms | EVERY LIMIT CAN DEFER · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | count, cost and admission | SLOW READERS STOP DIRECT POLLS · Step 9 | direct 0 polls / Q0 | hypothetical pump Q2 | no application queue | Next chapter: fit the admitted requests and loaded weights into one GPU budget.",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            },
+            {
+              "id": "3",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 8,
+          "text": "loops | WHAT THIS CHAPTER LETS YOU JUDGE | same records from Steps 2–9 · one rule per card | SHARE READY WORK · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | one call serves both | EMPTY SLOTS CAN STILL WAIT · Step 2 | 2 ready + 2 empty · 0 → 5 ms | still 2 requests | teaching wait adds 5 ms | EVERY LIMIT CAN DEFER · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | count, cost and admission | SLOW READERS STOP DIRECT POLLS · Step 9 | direct 0 polls / Q0 | hypothetical pump Q2 | no application queue | fresh constructed A + B · admitted → weights + KV = ? GB | Next chapter: fit the admitted requests and loaded weights into one GPU budget.",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            },
+            {
+              "id": "3",
+              "opacity": "1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "lang": "en",
+      "width": 1440,
+      "entry": "previous",
+      "states": 9,
+      "minFont": 11.000003489583333,
+      "maxControlsBottom": 848.40625,
+      "finalText": "loopsWHAT THIS CHAPTER LETS YOU JUDGEsame records from Steps 2–9 · one rule per cardSHARE READY WORK · Steps 4 + 63 encode_one → 1 encode_batchrun_step([A, B])one call serves bothEMPTY SLOTS CAN STILL WAIT · Step 22 ready + 2 empty · 0 → 5 msstill 2 requeststeaching wait adds 5 msEVERY LIMIT CAN DEFER · Steps 5 + 827,000 > 24,000C deferred · HTTP 429 / 503count, cost and admissionSLOW READERS STOP DIRECT POLLS · Step 9direct 0 polls / Q0hypothetical pump Q2no application queuefresh constructed A + B · admitted → weights + KV = ? GBNext chapter: fit the admitted requests and loaded weights into one GPU budget.",
+      "phaseStates": [
+        {
+          "phase": 0,
+          "text": "loops | WHAT THIS CHAPTER LETS YOU JUDGE | same records from Steps 2–9 · one rule per card | SHARE READY WORK · Steps 4 + 6 | 3 encode_one calls | run_step([A]) + run_step([B]) | separate calls | Next chapter: fit the admitted requests and loaded weights into one GPU budget.",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 1,
+          "text": "loops | WHAT THIS CHAPTER LETS YOU JUDGE | same records from Steps 2–9 · one rule per card | SHARE READY WORK · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | one call serves both | Next chapter: fit the admitted requests and loaded weights into one GPU budget.",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 2,
+          "text": "loops | WHAT THIS CHAPTER LETS YOU JUDGE | same records from Steps 2–9 · one rule per card | SHARE READY WORK · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | one call serves both | EMPTY SLOTS CAN STILL WAIT · Step 2 | 2 ready + 2 empty · 0 ms | collection starts now | zero wait starts now | Next chapter: fit the admitted requests and loaded weights into one GPU budget.",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 3,
+          "text": "loops | WHAT THIS CHAPTER LETS YOU JUDGE | same records from Steps 2–9 · one rule per card | SHARE READY WORK · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | one call serves both | EMPTY SLOTS CAN STILL WAIT · Step 2 | 2 ready + 2 empty · 0 → 5 ms | still 2 requests | teaching wait adds 5 ms | Next chapter: fit the admitted requests and loaded weights into one GPU budget.",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 4,
+          "text": "loops | WHAT THIS CHAPTER LETS YOU JUDGE | same records from Steps 2–9 · one rule per card | SHARE READY WORK · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | one call serves both | EMPTY SLOTS CAN STILL WAIT · Step 2 | 2 ready + 2 empty · 0 → 5 ms | still 2 requests | teaching wait adds 5 ms | EVERY LIMIT CAN DEFER · Steps 5 + 8 | 27,000 > 24,000 | C pending | count, cost and admission | Next chapter: fit the admitted requests and loaded weights into one GPU budget.",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 5,
+          "text": "loops | WHAT THIS CHAPTER LETS YOU JUDGE | same records from Steps 2–9 · one rule per card | SHARE READY WORK · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | one call serves both | EMPTY SLOTS CAN STILL WAIT · Step 2 | 2 ready + 2 empty · 0 → 5 ms | still 2 requests | teaching wait adds 5 ms | EVERY LIMIT CAN DEFER · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | count, cost and admission | Next chapter: fit the admitted requests and loaded weights into one GPU budget.",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 6,
+          "text": "loops | WHAT THIS CHAPTER LETS YOU JUDGE | same records from Steps 2–9 · one rule per card | SHARE READY WORK · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | one call serves both | EMPTY SLOTS CAN STILL WAIT · Step 2 | 2 ready + 2 empty · 0 → 5 ms | still 2 requests | teaching wait adds 5 ms | EVERY LIMIT CAN DEFER · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | count, cost and admission | SLOW READERS STOP DIRECT POLLS · Step 9 | client paused | reading stops | no application queue | Next chapter: fit the admitted requests and loaded weights into one GPU budget.",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            },
+            {
+              "id": "3",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 7,
+          "text": "loops | WHAT THIS CHAPTER LETS YOU JUDGE | same records from Steps 2–9 · one rule per card | SHARE READY WORK · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | one call serves both | EMPTY SLOTS CAN STILL WAIT · Step 2 | 2 ready + 2 empty · 0 → 5 ms | still 2 requests | teaching wait adds 5 ms | EVERY LIMIT CAN DEFER · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | count, cost and admission | SLOW READERS STOP DIRECT POLLS · Step 9 | direct 0 polls / Q0 | hypothetical pump Q2 | no application queue | Next chapter: fit the admitted requests and loaded weights into one GPU budget.",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            },
+            {
+              "id": "3",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 8,
+          "text": "loops | WHAT THIS CHAPTER LETS YOU JUDGE | same records from Steps 2–9 · one rule per card | SHARE READY WORK · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | one call serves both | EMPTY SLOTS CAN STILL WAIT · Step 2 | 2 ready + 2 empty · 0 → 5 ms | still 2 requests | teaching wait adds 5 ms | EVERY LIMIT CAN DEFER · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | count, cost and admission | SLOW READERS STOP DIRECT POLLS · Step 9 | direct 0 polls / Q0 | hypothetical pump Q2 | no application queue | fresh constructed A + B · admitted → weights + KV = ? GB | Next chapter: fit the admitted requests and loaded weights into one GPU budget.",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            },
+            {
+              "id": "3",
+              "opacity": "1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "lang": "zh",
+      "width": 1440,
+      "entry": "direct",
+      "states": 9,
+      "minFont": 11.000002778645834,
+      "maxControlsBottom": 848.40625,
+      "finalText": "循环读完本章，你能判断什么第 2–9 步的同一份记录 · 每张卡一条判断共享现成工作 · Steps 4 + 63 encode_one → 1 encode_batchrun_step([A, B])一次调用服务两条有空位也可能等待 · Step 22 ready + 2 empty · 0 → 5 ms仍是 2 条请求教学等待增加 5 ms每种上限都能暂缓 · Steps 5 + 827,000 > 24,000C deferred · HTTP 429 / 503条数、成本和准入慢读者让直接 poll 停止 · Step 9direct 0 polls / Q0hypothetical pump Q2不加应用队列新构造 A + B · 已准入 → weights + KV = ? GB下一章：把已准入请求和已加载权重组进一份 GPU 预算。",
+      "phaseStates": [
+        {
+          "phase": 0,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one calls | run_step([A]) + run_step([B]) | 分开调用 | 下一章：把已准入请求和已加载权重组进一份 GPU 预算。",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 1,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 一次调用服务两条 | 下一章：把已准入请求和已加载权重组进一份 GPU 预算。",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 2,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 一次调用服务两条 | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 ms | 现在收集 | 零等待立即开始 | 下一章：把已准入请求和已加载权重组进一份 GPU 预算。",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 3,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 一次调用服务两条 | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 教学等待增加 5 ms | 下一章：把已准入请求和已加载权重组进一份 GPU 预算。",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 4,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 一次调用服务两条 | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 教学等待增加 5 ms | 每种上限都能暂缓 · Steps 5 + 8 | 27,000 > 24,000 | C pending | 条数、成本和准入 | 下一章：把已准入请求和已加载权重组进一份 GPU 预算。",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 5,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 一次调用服务两条 | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 教学等待增加 5 ms | 每种上限都能暂缓 · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | 条数、成本和准入 | 下一章：把已准入请求和已加载权重组进一份 GPU 预算。",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 6,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 一次调用服务两条 | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 教学等待增加 5 ms | 每种上限都能暂缓 · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | 条数、成本和准入 | 慢读者让直接 poll 停止 · Step 9 | 客户端暂停 | 停止读取 | 不加应用队列 | 下一章：把已准入请求和已加载权重组进一份 GPU 预算。",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            },
+            {
+              "id": "3",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 7,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 一次调用服务两条 | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 教学等待增加 5 ms | 每种上限都能暂缓 · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | 条数、成本和准入 | 慢读者让直接 poll 停止 · Step 9 | direct 0 polls / Q0 | hypothetical pump Q2 | 不加应用队列 | 下一章：把已准入请求和已加载权重组进一份 GPU 预算。",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            },
+            {
+              "id": "3",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 8,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 一次调用服务两条 | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 教学等待增加 5 ms | 每种上限都能暂缓 · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | 条数、成本和准入 | 慢读者让直接 poll 停止 · Step 9 | direct 0 polls / Q0 | hypothetical pump Q2 | 不加应用队列 | 新构造 A + B · 已准入 → weights + KV = ? GB | 下一章：把已准入请求和已加载权重组进一份 GPU 预算。",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            },
+            {
+              "id": "3",
+              "opacity": "1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "lang": "zh",
+      "width": 1440,
+      "entry": "previous",
+      "states": 9,
+      "minFont": 11.000002778645834,
+      "maxControlsBottom": 848.40625,
+      "finalText": "循环读完本章，你能判断什么第 2–9 步的同一份记录 · 每张卡一条判断共享现成工作 · Steps 4 + 63 encode_one → 1 encode_batchrun_step([A, B])一次调用服务两条有空位也可能等待 · Step 22 ready + 2 empty · 0 → 5 ms仍是 2 条请求教学等待增加 5 ms每种上限都能暂缓 · Steps 5 + 827,000 > 24,000C deferred · HTTP 429 / 503条数、成本和准入慢读者让直接 poll 停止 · Step 9direct 0 polls / Q0hypothetical pump Q2不加应用队列新构造 A + B · 已准入 → weights + KV = ? GB下一章：把已准入请求和已加载权重组进一份 GPU 预算。",
+      "phaseStates": [
+        {
+          "phase": 0,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one calls | run_step([A]) + run_step([B]) | 分开调用 | 下一章：把已准入请求和已加载权重组进一份 GPU 预算。",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 1,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 一次调用服务两条 | 下一章：把已准入请求和已加载权重组进一份 GPU 预算。",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 2,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 一次调用服务两条 | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 ms | 现在收集 | 零等待立即开始 | 下一章：把已准入请求和已加载权重组进一份 GPU 预算。",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 3,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 一次调用服务两条 | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 教学等待增加 5 ms | 下一章：把已准入请求和已加载权重组进一份 GPU 预算。",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 4,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 一次调用服务两条 | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 教学等待增加 5 ms | 每种上限都能暂缓 · Steps 5 + 8 | 27,000 > 24,000 | C pending | 条数、成本和准入 | 下一章：把已准入请求和已加载权重组进一份 GPU 预算。",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 5,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 一次调用服务两条 | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 教学等待增加 5 ms | 每种上限都能暂缓 · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | 条数、成本和准入 | 下一章：把已准入请求和已加载权重组进一份 GPU 预算。",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 6,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 一次调用服务两条 | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 教学等待增加 5 ms | 每种上限都能暂缓 · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | 条数、成本和准入 | 慢读者让直接 poll 停止 · Step 9 | 客户端暂停 | 停止读取 | 不加应用队列 | 下一章：把已准入请求和已加载权重组进一份 GPU 预算。",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            },
+            {
+              "id": "3",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 7,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 一次调用服务两条 | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 教学等待增加 5 ms | 每种上限都能暂缓 · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | 条数、成本和准入 | 慢读者让直接 poll 停止 · Step 9 | direct 0 polls / Q0 | hypothetical pump Q2 | 不加应用队列 | 下一章：把已准入请求和已加载权重组进一份 GPU 预算。",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            },
+            {
+              "id": "3",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 8,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 一次调用服务两条 | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 教学等待增加 5 ms | 每种上限都能暂缓 · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | 条数、成本和准入 | 慢读者让直接 poll 停止 · Step 9 | direct 0 polls / Q0 | hypothetical pump Q2 | 不加应用队列 | 新构造 A + B · 已准入 → weights + KV = ? GB | 下一章：把已准入请求和已加载权重组进一份 GPU 预算。",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            },
+            {
+              "id": "3",
+              "opacity": "1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "lang": "zh",
+      "width": 390,
+      "entry": "direct",
+      "states": 9,
+      "minFont": 10.999999885416667,
+      "maxControlsBottom": 838.1875,
+      "finalText": "循环读完本章，你能判断什么第 2–9 步的同一份记录 · 每张卡一条判断共享现成工作 · Steps 4 + 63 encode_one → 1 encode_batchrun_step([A, B])有空位也可能等待 · Step 22 ready + 2 empty · 0 → 5 ms仍是 2 条请求每种上限都能暂缓 · Steps 5 + 827,000 > 24,000C deferred · HTTP 429 / 503慢读者让直接 poll 停止 · Step 9direct 0 polls / Q0hypothetical pump Q2新构造 A + B · 已准入 → weights + KV = ? GB下一章：已准入请求的权重 + KV",
+      "phaseStates": [
+        {
+          "phase": 0,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one calls | run_step([A]) + run_step([B]) | 下一章：已准入请求的权重 + KV",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 1,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 下一章：已准入请求的权重 + KV",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 2,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 ms | 现在收集 | 下一章：已准入请求的权重 + KV",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 3,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 下一章：已准入请求的权重 + KV",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 4,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 每种上限都能暂缓 · Steps 5 + 8 | 27,000 > 24,000 | C pending | 下一章：已准入请求的权重 + KV",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 5,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 每种上限都能暂缓 · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | 下一章：已准入请求的权重 + KV",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 6,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 每种上限都能暂缓 · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | 慢读者让直接 poll 停止 · Step 9 | 客户端暂停 | 停止读取 | 下一章：已准入请求的权重 + KV",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            },
+            {
+              "id": "3",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 7,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 每种上限都能暂缓 · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | 慢读者让直接 poll 停止 · Step 9 | direct 0 polls / Q0 | hypothetical pump Q2 | 下一章：已准入请求的权重 + KV",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            },
+            {
+              "id": "3",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 8,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 每种上限都能暂缓 · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | 慢读者让直接 poll 停止 · Step 9 | direct 0 polls / Q0 | hypothetical pump Q2 | 新构造 A + B · 已准入 → weights + KV = ? GB | 下一章：已准入请求的权重 + KV",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            },
+            {
+              "id": "3",
+              "opacity": "1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "lang": "zh",
+      "width": 390,
+      "entry": "previous",
+      "states": 9,
+      "minFont": 10.999999885416667,
+      "maxControlsBottom": 838.1875,
+      "finalText": "循环读完本章，你能判断什么第 2–9 步的同一份记录 · 每张卡一条判断共享现成工作 · Steps 4 + 63 encode_one → 1 encode_batchrun_step([A, B])有空位也可能等待 · Step 22 ready + 2 empty · 0 → 5 ms仍是 2 条请求每种上限都能暂缓 · Steps 5 + 827,000 > 24,000C deferred · HTTP 429 / 503慢读者让直接 poll 停止 · Step 9direct 0 polls / Q0hypothetical pump Q2新构造 A + B · 已准入 → weights + KV = ? GB下一章：已准入请求的权重 + KV",
+      "phaseStates": [
+        {
+          "phase": 0,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one calls | run_step([A]) + run_step([B]) | 下一章：已准入请求的权重 + KV",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 1,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 下一章：已准入请求的权重 + KV",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 2,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 ms | 现在收集 | 下一章：已准入请求的权重 + KV",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 3,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 下一章：已准入请求的权重 + KV",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 4,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 每种上限都能暂缓 · Steps 5 + 8 | 27,000 > 24,000 | C pending | 下一章：已准入请求的权重 + KV",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 5,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 每种上限都能暂缓 · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | 下一章：已准入请求的权重 + KV",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 6,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 每种上限都能暂缓 · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | 慢读者让直接 poll 停止 · Step 9 | 客户端暂停 | 停止读取 | 下一章：已准入请求的权重 + KV",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            },
+            {
+              "id": "3",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 7,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 每种上限都能暂缓 · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | 慢读者让直接 poll 停止 · Step 9 | direct 0 polls / Q0 | hypothetical pump Q2 | 下一章：已准入请求的权重 + KV",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            },
+            {
+              "id": "3",
+              "opacity": "1"
+            }
+          ]
+        },
+        {
+          "phase": 8,
+          "text": "循环 | 读完本章，你能判断什么 | 第 2–9 步的同一份记录 · 每张卡一条判断 | 共享现成工作 · Steps 4 + 6 | 3 encode_one → 1 encode_batch | run_step([A, B]) | 有空位也可能等待 · Step 2 | 2 ready + 2 empty · 0 → 5 ms | 仍是 2 条请求 | 每种上限都能暂缓 · Steps 5 + 8 | 27,000 > 24,000 | C deferred · HTTP 429 / 503 | 慢读者让直接 poll 停止 · Step 9 | direct 0 polls / Q0 | hypothetical pump Q2 | 新构造 A + B · 已准入 → weights + KV = ? GB | 下一章：已准入请求的权重 + KV",
+          "recap": [
+            {
+              "id": "0",
+              "opacity": "1"
+            },
+            {
+              "id": "1",
+              "opacity": "1"
+            },
+            {
+              "id": "2",
+              "opacity": "1"
+            },
+            {
+              "id": "3",
+              "opacity": "1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "lang": "en",
+      "width": 1440,
+      "entry": "reduced",
+      "states": 1,
+      "minFont": 11.000003489583333,
+      "maxControlsBottom": 848.40625
+    },
+    {
+      "step": 10,
+      "lang": "zh",
+      "width": 390,
+      "entry": "reduced",
+      "states": 1,
+      "minFont": 10.999999885416667,
+      "maxControlsBottom": 838.1875
+    }
+  ],
+  "deep": [
+    {
+      "step": 1,
+      "lang": "en",
+      "width": 1440,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "offenders": 0
+    },
+    {
+      "step": 1,
+      "lang": "en",
+      "width": 360,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "offenders": 0
+    },
+    {
+      "step": 1,
+      "lang": "en",
+      "width": 390,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "offenders": 0
+    },
+    {
+      "step": 1,
+      "lang": "en",
+      "width": 430,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "offenders": 0
+    },
+    {
+      "step": 1,
+      "lang": "zh",
+      "width": 1440,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "offenders": 0
+    },
+    {
+      "step": 1,
+      "lang": "zh",
+      "width": 360,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "offenders": 0
+    },
+    {
+      "step": 1,
+      "lang": "zh",
+      "width": 390,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "offenders": 0
+    },
+    {
+      "step": 1,
+      "lang": "zh",
+      "width": 430,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "offenders": 0
+    },
+    {
+      "step": 10,
+      "lang": "en",
+      "width": 1440,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "offenders": 0
+    },
+    {
+      "step": 10,
+      "lang": "en",
+      "width": 360,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "offenders": 0
+    },
+    {
+      "step": 10,
+      "lang": "en",
+      "width": 390,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "offenders": 0
+    },
+    {
+      "step": 10,
+      "lang": "en",
+      "width": 430,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "offenders": 0
+    },
+    {
+      "step": 10,
+      "lang": "zh",
+      "width": 1440,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "offenders": 0
+    },
+    {
+      "step": 10,
+      "lang": "zh",
+      "width": 360,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "offenders": 0
+    },
+    {
+      "step": 10,
+      "lang": "zh",
+      "width": 390,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "offenders": 0
+    },
+    {
+      "step": 10,
+      "lang": "zh",
+      "width": 430,
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "offenders": 0
+    }
+  ],
+  "failures": [],
+  "negativeControlDetected": true
+}

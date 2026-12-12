@@ -1,3 +1,19 @@
+## 2026-12-11 22:32 PST · lane k1 · Omni-91：Ch.6 开场请求地图与结尾四条判断
+
+- **范围与选单**：开始 HEAD＝`c0aa6f7e`，工作树干净。Omni-114～122 已推，保持原样；Omni 没有开放 P0。按 direction 接续最老合格的整章项 **Omni-91**，只新增 Chapter 6 的 Step 1 请求地图和 Step 10 回收，原八步机械顺延为 Steps 2–9，机制不改；同步双语 deep／MDX、Ch.2 回指、plan、生成 transcript、定向审计和本报告，不改其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-91 修复材料**，新增／关闭 finding **0／0**，Omni-91 不自行关闭。
+- **开场动机与地图**：Step 1 复用 Learning SGLang Ch. 5 Step 2 的 16 GB／4.8 ms 例子，分开读取为 `2 × 16 = 32 GB`，共享读取为 `1 × 16 = 16 GB`，明确不是 Omni 实测。随后用 11 相逐段建立一条构造语音请求的实现地图，标出 SimpleScheduler、OmniScheduler、ReferenceEncodeService、Code2Wav、DirectResponseBody、FIFO 及 Steps 2–9。每个术语在首次出现的同一相位有白话角色；5 ms、cap 4、cap 2、no-fail-fast、构造 selector 和 hypothetical pump 都标为教学或假想，B1／B8 的 B 与请求 B 分开。
+- **结尾回收与接缝**：Step 9 先指向 Step 10，不再跳过它。Step 10 用 9 相让四张卡分别改变自己的初始记录为结果：三次直接调用变一次共享调用、空位仍有 5 ms 等待、成本与准入上限暂缓工作、慢客户端停止直接 poll。末相保留全部变化后的记录，再用新构造 A、B 问 weights + KV = ? GB，明确第 7 章使用该章自己的上下文，不声称延续旧请求。
+- **独立复审与整改**：general reviewer 三轮 NO-GO 后逐项返工：补教学路径与首次角色解释、把结尾从导读框改成记录变化、修 Step 9→10 handoff、标明 fresh contexts，并调整首次术语相位和 B1／B8 含义。最终同一 reviewer **GO：Steps 1、10 的 R1–R6 均 12/12，无剩余 scoped must-fix**。R1：Step 1「两条语音请求可以只读一次 16 GB 权重，地图显示工作在哪里等待或走可选路径。」Step 10「就绪请求共享调用，空位也等待，满了会暂缓或拒绝，慢读者停止直接 poll；下一步检查模型和 token 数据能否装进 GPU。」以上是作者侧材料，不是协调 verdict 或真实儿童冷读。scoped M/S/F/X＝**2/0/0/0**。
+- **最终硬门**：`npm run build` **122 页**通过。Chapter 6 transcript 连续两次 SHA-256 均为 `8abf9270c796d5023d3d17244e621901fdb0d3dad3344565d260961c3a00dffe`，**10 步、0 flags**；Steps 1／10 readability 均 **0 机械问题**；deep-check **ok（10 steps）**，Ch.2 deep-check **ok（9 steps）**；zh-check **all clear**；英文整章及中文 Steps 1／10 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。`transcript/README.md` 只保留本章 8→10 的索引变化，其他生成器 churn 已还原。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/omni91-audit/report.json` 记录 **16 stage entries／120 ordinary states＋4 reduced states＝124 stage states，另有 16 deep entries，`failures=[]`、`negativeControlDetected=true`**。覆盖英中桌面、中文 390 px、direct／previous、reduced-motion 和英中四宽 drawer；报告保存每相可见文本和卡片变化。探针核对请求地图、教学边界、首次术语、四张卡的初始值→结果、fresh A/B、Step 9→10 handoff、caption／ARIA、文字出界／重叠、颜色变量、手机纵向预算和 drawer 焦点／KaTeX／表格容纳。最低可见 SVG **10.999996639 CSS px**，手机 controls 底边最大 **842.890625 px**，低于 844 px。复跑：`BASE=http://localhost:4962/learning-sglang node .bot/out/omni91-audit.mjs`。
+- **图像与环境边界**：代表图 `.bot/out/omni91-audit/s1-en-1440-direct-final.png`、`.bot/out/omni91-audit/s10-en-1440-direct-final.png` 和手机图已生成；当前模型与 reviewer 均不能读取 PNG，**PNG 视觉检查和真实儿童冷读继续 unrun**，不写视觉 GO。未运行真实 SGLang-Omni、公开 Python 测试、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4962** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4962`，打开 `http://localhost:4962/learning-sglang/omni/ch/06-batching-backpressure/?step=1`。下一单元先重读 direction，再取最老且无已推修复的合格 k1 项。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni Chapter 6 的 Omni-91：新增 Step 1 共享权重动机与实现地图，Step 10 用实际记录变化回收共享计算、空位等待、容量上限和慢读者。
+general reviewer 修后 GO：两步均 12/12、无剩余 scoped must-fix；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 16 entries、124 stage states＋16 deep states 零失败，含 reduced-motion；手机 controls 最大 842.891 px。代表图 `.bot/out/omni91-audit/s1-en-1440-direct-final.png` 未目检；Omni-91 不自行关闭。
+
+---
+
 ## 2026-12-11 20:18 PST · lane k1 · Omni-122：Ch.10 Step 7 解释 full duplex
 
 - **范围与选单**：开始 HEAD＝`01b42e89`，工作树干净。按指定接续只修 **Omni-122** 的 Chapter 10 Step 7、双语 deep／MDX、生成 transcript 和本报告；`01b42e89` 的 Omni-121 已确认正确，不重做其执行状态／保留输入拆分，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-122 修复材料**，新增／关闭 finding **0／0**，Omni-122 不自行关闭。

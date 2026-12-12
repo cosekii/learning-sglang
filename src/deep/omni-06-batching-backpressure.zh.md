@@ -1,4 +1,43 @@
-## 第 1 步 · 凑批等待会把计算往后推
+## 第 1 步 · 一张请求地图和一次共享权重读取
+
+> **一句话：** A、B 可以共享一次 16 GB 权重读取；这条语音请求路线标出了本章队列、可选路径和上限的位置。
+
+### 图上是什么
+
+- 上方对照沿用 Learning SGLang 第 5 章第 2 步的 Llama-3-8B/H100 例子。分开读取两次 16 GB，权重流量是 32 GB；A、B 共用一次读取则是 16 GB，两个 token 仍共用一个 4.8 ms 的步。这是机制示例，不是 Omni 实测。
+- 实现地图跟随一条构造语音请求，从 Router／coordinator 准入，经过 `audio_encoder`、`thinker + talker_ar`（`OmniScheduler`）、`code2wav` 和 `DirectResponseBody`，最后回到客户端。`SimpleScheduler` 收集现成工作，`OmniScheduler` 保留 running 和 waiting 行，`DirectResponseBody` 转发客户端 poll。FIFO 表示先到先处理。
+- 步号标出后续每个机制的位置：第 2 步收集，第 3 步 AR，第 4 步可选参考编码，第 5 步音频编码，第 6 步完整请求和流式 Code2Wav，第 7 步 FIFO 实测，第 8 步准入，第 9 步响应 poll。地图明确标出第 2 步的 5 ms 反事实、第 4 步的教学上限 4、第 6 步的构造选择器、第 8 步的教学上限 2 和 no-fail-fast 虚线（假想的队列），以及第 9 步的假设 pump。测量卡上的 B 表示 batch 上限，不是请求 B：B1 每次调用一条，B8 每次最多八条。
+- 地图使用真实实现名称和构造的 A、B。可选参考编码是侧边输入；历史 FIFO 测量是 batching 的证据，不是请求路线里的另一个 stage。
+
+### 代入图上的数
+
+设借用例子中一次模型 pass 读取的权重为 $W=16\,\mathrm{GB}$，这一步耗时为 $T=4.8\,\mathrm{ms}$。A、B 分开读取得到：
+
+$$2W=2\times16=32\,\mathrm{GB}$$
+
+共享读取则为 $W=16\,\mathrm{GB}$，少读 $32-16=16\,\mathrm{GB}$；图上的这一步仍为 $T=4.8\,\mathrm{ms}$。
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $W$ | 一次模型 pass 读取的权重字节 | Learning SGLang 第 5 章第 2 步 |
+| $T$ | 该例中共享一步的耗时 | Learning SGLang 第 5 章第 2 步 |
+
+### 路线边界与出处
+
+地图不声称每个模型都启用每条可选路径。`ReferenceEncodeService` 在第 4 步的对照需要支持列表的 batch hook。第 6 步把完整请求和流式 vocoder 状态分开。第 7 步的 B1／B8 数字属于后面的历史 H200 设置。
+
+- <code>sglang_omni/scheduling/<wbr>simple_scheduler.py:45-80,148-197</code>：地图中 encoder 和完整请求 vocoder 使用的一次性收集。
+- <code>sglang_omni/scheduling/<wbr>omni_scheduler.py:566-617</code>：AR scheduler 的 running 和 waiting 集合。
+- <code>sglang_omni/scheduling/<wbr>reference_encoder.py:139-196</code>：可选参考编码和能力检查。
+- <code>sglang_omni/models/minicpm_o/<wbr>stages.py:166-202,397-465</code>：音频编码和完整请求 Code2Wav。
+- <code>sglang_omni/scheduling/<wbr>streaming_vocoder.py:776-817</code>：流式 vocoder 路径。
+- <code>sglang_omni_router/src/http_relay/<wbr>response_body.rs:75-101</code>：直接响应 poll。
+
+### 接下来
+
+第 2 步从 `SimpleScheduler.collect_batch` 开始：现成工作可以立即运行，也可以等到收集截止点。
+
+## 第 2 步 · 凑批等待会把计算往后推
 
 > **一句话：** 出厂的零等待路径立即收集 A、B；教学对照等到 5 ms 才收集，而 C 在 6 ms 才到，仍然没赶上。
 
@@ -51,9 +90,9 @@ $$E=B-N=4-2=2$$
 
 ### 接下来
 
-第 2 步应用这条 AR 规则。running batch 跨轮保留这些请求，并在空位出现后补入等待者。
+第 3 步应用这条 AR 规则。running batch 跨轮保留这些请求，并在空位出现后补入等待者。
 
-## 第 2 步 · running batch 会跨轮保留请求
+## 第 3 步 · running batch 会跨轮保留请求
 
 > **一句话：** 第 1 轮 A、B 各加一个 token，A 结束；C 通过行数和 token 检查后先单独计算一次，再和 B 一起进入下一轮 decode。
 
@@ -97,7 +136,7 @@ C 的 prefill 产生一个 token，得到 $8+4=12$。下一轮 decode 给每行�
 
 ### 与一次性收集的差别
 
-第 1 步的 `SimpleScheduler` 对一批输入调用一次 `batch_fn`，逐项返回结果。AR 请求则要在多轮 prefill/decode 中前进。`OmniScheduler` 因此同时保存 `waiting_queue` 和 `running_batch`，并在每轮重新判断可否接纳 prefill。
+第 2 步的 `SimpleScheduler` 对一批输入调用一次 `batch_fn`，逐项返回结果。AR 请求则要在多轮 prefill/decode 中前进。`OmniScheduler` 因此同时保存 `waiting_queue` 和 `running_batch`，并在每轮重新判断可否接纳 prefill。
 
 这种让未完成请求留在运行集合、结束请求释放位置、等待请求补位的做法叫 continuous batching。这里的「continuous」描述调度集合跨轮延续，不表示 GPU 永不空闲，也不表示每条请求同时只执行一个 kernel。
 
@@ -129,9 +168,9 @@ Omni 行号对应 <code>origin/main@<wbr>21a6d229c3d2075da5e97848f94e0d2ac8a2781
 
 ### 接下来
 
-第 3 步回到一次性工作，看 `ReferenceEncodeService` 怎样只取队列里已经存在的编码请求，以及为什么只调大上限还不足以启用 batch。
+第 4 步回到一次性工作，看 `ReferenceEncodeService` 怎样只取队列里已经存在的编码请求，以及为什么只调大上限还不足以启用 batch。
 
-## 第 3 步 · 先看出厂逐条调用，再看可选的一次批调用
+## 第 4 步 · 先看出厂逐条调用，再看可选的一次批调用
 
 > **一句话：** 出厂上限 1 需要三次直接 `encode_one()`，教学上限 4 且 hook 支持批处理时只需一次 `encode_batch()`；两条路都在 D 到达前返回 A、B、C 的结果。
 
@@ -187,9 +226,9 @@ $$K=\min(B,N)=\min(4,3)=3,\qquad E=B-K=4-3=1$$
 
 ### 接下来
 
-第 4 步给请求加上 mel 帧成本：即使条数还没达到上限，下一项若会超出成本预算，也要留到下一批。
+第 5 步给请求加上 mel 帧成本：即使条数还没达到上限，下一项若会超出成本预算，也要留到下一批。
 
-## 第 4 步 · 条数没满，声音帧预算也可能先满
+## 第 5 步 · 条数没满，声音帧预算也可能先满
 
 > **一句话：** A、B 合计 21000 帧，再加 C 会变成 27000 帧；虽然三条少于八条上限，C 仍要留到下一批。
 
@@ -258,9 +297,9 @@ $$O=C_{ABC}-24000=27000-24000=3000$$
 
 ### 接下来
 
-第 5 步看 Code2Wav 的一次性 batch 与流式 vocoder 的跨请求合步。两者都能让多条请求一起计算，但消息路径并不相同。
+第 6 步看 Code2Wav 的一次性 batch 与流式 vocoder 的跨请求合步。两者都能让多条请求一起计算，但消息路径并不相同。
 
-## 第 5 步 · 同一组流状态连续走三轮
+## 第 6 步 · 同一组流状态连续走三轮
 
 > **一句话：** 每段新到的 audio-code chunk 都先 ingest 进各自状态；同一组 A、B 先不运行，再共享一次计算，最后只让 A 单跑。
 
@@ -319,9 +358,9 @@ $$P_r=\{x\mid F_{r,x}\geq T\},\qquad C_r=\begin{cases}0&P_r=\varnothing\\1&\text
 
 ### 接下来
 
-第 6 步加入历史 H200 对照数字：batch 可能提高吞吐，但结果只属于当时的代码、模型和实验条件，不能当成当前主线的普遍承诺。
+第 7 步加入历史 H200 对照数字：batch 可能提高吞吐，但结果只属于当时的代码、模型和实验条件，不能当成当前主线的普遍承诺。
 
-## 第 6 步 · 历史实验里的收益有适用边界
+## 第 7 步 · 历史实验里的收益有适用边界
 
 > **一句话：** 在那组 H200、200 条请求、并发 16、零等待的 FIFO 对照里，B8 吞吐比 B1 高约 37.9%；这不是当前主线或任意负载的保证。
 
@@ -377,9 +416,9 @@ $$G=\frac{T_8-T_1}{T_1}\times100\%=\frac{5.652-4.100}{4.100}\times100\%\approx37
 
 ### 接下来
 
-第 7 步从「怎样算得更多」转到「满了怎样拒绝」：router、worker 和 coordinator 各有容量边界，背压让等待和错误显式返回客户端。
+第 8 步从「怎样算得更多」转到「满了怎样拒绝」：router、worker 和 coordinator 各有容量边界，背压让等待和错误显式返回客户端。
 
-## 第 7 步 · fail-fast 在两个边界拒绝新请求
+## 第 8 步 · fail-fast 在两个边界拒绝新请求
 
 > **一句话：** Router 满了会在发往 worker 前返回 HTTP 429，coordinator 满了会在交给 pipeline 前返回 HTTP 503，C 和 D 都不会加入等待队列。
 
@@ -434,7 +473,7 @@ $F=0$ 解释每次为什么拒绝，不表示真实部署应把上限设为 2。
 
 教学上限、请求 ID 和 pending 数不是配置建议，也不是实测容量。no-fail-fast 虚线路线只用于让同一组输入与队列增长做对照。Router 的 worker 选择另有健康、兼容性与 session capacity 检查；coordinator 也另有保留 request id、session 和 stage 级拒绝。本步不展开这些分支。
 
-coordinator 对可选 `stream_queue` 另有一条容易混淆的要求：若调用方传入该队列，它必须是无界队列，避免一条请求塞满队列后卡住共享 completion loop。这不取消前面的请求数准入，也不表示所有响应路径都有无界应用队列。第 8 步只讲 Rust Router 的直接响应 body。
+coordinator 对可选 `stream_queue` 另有一条容易混淆的要求：若调用方传入该队列，它必须是无界队列，避免一条请求塞满队列后卡住共享 completion loop。这不取消前面的请求数准入，也不表示所有响应路径都有无界应用队列。第 9 步只讲 Rust Router 的直接响应 body。
 
 - <code>docs/basic_usage/<wbr>omni_router.md:240-251</code>：fail-fast、许可持有到响应终止，以及 worker 仍负责自己的执行与队列容量。
 - <code>sglang_omni_router/src/worker_pool/<wbr>admission.rs:143-188</code>：全局和分类许可的非阻塞获取，以及无许可时的 `Overloaded`。
@@ -449,15 +488,15 @@ coordinator 对可选 `stream_queue` 另有一条容易混淆的要求：若调�
 
 ### 接下来
 
-第 8 步看已接收请求的响应。客户端通过 poll 逐个来取 HTTP body frame，也就是一段响应数据。$Q$ 表示 adapter 队列，EOF 表示响应结束。Router 的 `DirectResponseBody` 转发这些 poll，不另建 body pump 或应用队列。
+第 9 步看已接收请求的响应。客户端通过 poll 逐个来取 HTTP body frame，也就是一段响应数据。$Q$ 表示 adapter 队列，EOF 表示响应结束。Router 的 `DirectResponseBody` 转发这些 poll，不另建 body pump 或应用队列。
 
-## 第 8 步 · 响应帧由下游逐次拉取
+## 第 9 步 · 响应帧由下游逐次拉取
 
 > **一句话：** 同一个客户端暂停时，实际 `DirectResponseBody` 不再向上游 poll，adapter 队列仍为空；假设的 body pump 会继续 poll，并攒下两帧。
 
 ### 图上是什么
 
-- 第 7 步已经定义 `poll` 是「来取下一帧」，$Q$ 是 adapter 队列，HTTP body frame 是一段响应数据，EOF 是响应结束。图上的「还没数据」对应 Rust `Pending`，表示现在没有就绪的数据帧，和第 7 步「已接受但未完成」的 pending 不是一回事。
+- 第 8 步已经定义 `poll` 是「来取下一帧」，$Q$ 是 adapter 队列，HTTP body frame 是一段响应数据，EOF 是响应结束。图上的「还没数据」对应 Rust `Pending`，表示现在没有就绪的数据帧，和第 8 步「已接受但未完成」的 pending 不是一回事。
 - 两个独立例子的起点相同：第 1 帧已交付，第 2、3 帧还在上游。蓝色是实际 direct body，橙色是假设的 body pump，也就是不等客户端也能 poll 的假想读取任务。桌面图用粗边框标出当前变化的面板。
 - direct 例子中，客户端先暂停，poll 数为 0。恢复后先收到一次「还没数据」，再收到第 2、3 帧，最后收到 EOF。poll 数从 0 到 4，交付数从 1 到 3，$Q$ 始终为 0。
 - body pump 例子中，客户端仍在暂停，假想的后台读取任务先返回一次「还没数据」，再读第 2 帧和第 3 帧。队列从空变成 `[2]`，再变成 `[2, 3]`。
@@ -510,13 +549,13 @@ router 收到上游响应后，保留状态码和清理后的 headers，用 `Dir
 
 下游没有调用时，这个 adapter 就没有 poll 可以转发。它自己也没有应用队列或后台 body pump。因此 direct 面板暂停时，上游 poll 为 0，$Q=0$。
 
-终止处理会 drop 内部 body 和 request lease。正常 EOF、上游错误与下游取消因此都能释放第 7 步的准入资源，同时记录相应的 body termination。
+终止处理会 drop 内部 body 和 request lease。正常 EOF、上游错误与下游取消因此都能释放第 8 步的准入资源，同时记录相应的 body termination。
 
 ### 背压不等于所有缓冲消失
 
 HTTP 框架、TCP socket、操作系统和 worker 内部仍可能缓冲数据。本步只保证这个 router 响应 adapter 没再添加一套 body pump、应用队列和 relay task，不能把 $Q=0$ 扩大成「系统零拷贝」或「worker 立刻停产」。
 
-这条路径也不描述分类上传。需要按 body 内容分类的请求仍有独立的有界缓冲预算；第 7 步提到的 coordinator `stream_queue` 又属于另一层。本图只对应 Rust router 的响应 body 转发。
+这条路径也不描述分类上传。需要按 body 内容分类的请求仍有独立的有界缓冲预算；第 8 步提到的 coordinator `stream_queue` 又属于另一层。本图只对应 Rust router 的响应 body 转发。
 
 ### 边界与出处
 
@@ -532,4 +571,39 @@ HTTP 框架、TCP socket、操作系统和 worker 内部仍可能缓冲数据。
 
 ### 接下来
 
-本章限制了同时运行的工作量：收集预算、帧预算、准入上限和不加队列的响应转发。已准入的请求和已加载的模型占多少显存，本章还没有数过。下一章回答：权重和 KV 各占一张卡的多少，placement 又怎样校验这份共享预算？
+第 10 步先把这份直接 poll 记录用于慢读者判断，同时回收共享计算、空位等待和容量上限，再问已准入工作需要多少显存。
+
+## 第 10 步 · 进入显存预算前的四条判断
+
+> **一句话：** 共享可以减少重复工作，但空位、预算和慢读者仍会带来等待；接下来要问已准入工作需要多少显存。
+
+### 图上是什么
+
+- **共享现成工作 · 第 4、6 步：**三次 `encode_one` 可以变成一次 `encode_batch`，一次 `run_step([A, B])` 可以服务两个就绪流状态。
+- **有空位也可能等待 · 第 2 步：**两条就绪请求留下两个空位，教学收集仍从 0 等到 5 ms，没有多收到请求。出厂零等待路径立即开始。
+- **每种上限都能暂缓 · 第 5、8 步：**27,000 个计费帧超过 24,000 帧预算，C 回到 pending。准入边界满了会返回 HTTP 429 或 503，不再接受新工作。
+- **慢读者让直接 poll 停止 · 第 9 步：**客户端暂停时，直接上游 poll 为 0，adapter 队列为空。另一个明确标为假设的 pump 才涨到 Q2，不是实际代码。
+- 每张卡分两个相位改变自己的记录：先出现初始值，再在同一张卡上得到结果。末卡引入新构造的 A、B 进入下一章的显存问题：weights + KV = ? GB。四张卡只回收本章，不增加新 benchmark。
+
+### 判断规则与图上证据
+
+| 问题 | 图上证据 | 步号 |
+|---|---|---|
+| 就绪请求能共享调用吗？ | 三次直接调用变成一次批调用；两个流状态共享一步 | 第 4、6 步 |
+| 有空位就等于立即工作吗？ | 两个空位与 5 ms 收集等待同时存在 | 第 2 步 |
+| 什么阻止更多工作进入？ | 帧成本超限、Router 许可满和 pipeline 槽位满 | 第 5、8 步 |
+| 客户端停止读取会怎样？ | 直接 poll 停止；只有标为假设的 pump 攒到 Q2 | 第 9 步 |
+
+### 边界与出处
+
+这些判断来自本章构造例子和引用测量，不是普遍吞吐或延迟承诺。5 ms 等待、27,000 帧总量和 body pump 都是教学构造。H200 对照仍只属于它的历史配置。
+
+- 第 4 步：<code>sglang_omni/scheduling/<wbr>reference_encoder.py:231-290</code>。
+- 第 5 步：<code>sglang_omni/scheduling/<wbr>simple_scheduler.py:148-197</code>。
+- 第 6 步：<code>sglang_omni/scheduling/<wbr>streaming_vocoder.py:776-817</code>。
+- 第 8 步：<code>sglang_omni/pipeline/<wbr>coordinator.py:560-601</code> 和 <code>sglang_omni_router/src/worker_pool/<wbr>admission.rs:143-188</code>。
+- 第 9 步：<code>sglang_omni_router/src/http_relay/<wbr>response_body.rs:75-101</code>。
+
+### 接下来
+
+第 7 章第 1 步用该章新构造的请求核算权重和存活请求 KV 的 GPU 预算，在 worker 进程启动前检查声明的布局能否装下。

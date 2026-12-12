@@ -1,4 +1,43 @@
-## Step 1 · Collection delay postpones compute
+## Step 1 · One request map and one shared weight read
+
+> **In one sentence:** A and B can share one 16 GB weight read, and their speech-request route shows where this chapter's queues, optional paths and limits sit.
+
+### What the picture shows
+
+- The top comparison reuses Learning SGLang Ch. 5 Step 2's Llama-3-8B/H100 example. Two separate 16 GB reads cost 32 GB of weight traffic. A and B sharing one read cost 16 GB, and two tokens still use one 4.8 ms step. This is a mechanism example, not an Omni benchmark.
+- The implementation map follows a constructed speech request through Router/coordinator admission, `audio_encoder`, `thinker + talker_ar` (`OmniScheduler`), `code2wav` and `DirectResponseBody`, back to the client. `SimpleScheduler` collects ready work, `OmniScheduler` keeps running and waiting rows, and `DirectResponseBody` forwards client polls. FIFO means first in, first out.
+- Step labels locate every following mechanism: collection in Step 2, AR in Step 3, optional reference encoding in Step 4, audio encoding in Step 5, whole-request and streaming Code2Wav in Step 6, the measured FIFO comparison in Step 7, admission in Step 8 and response polling in Step 9. The map explicitly marks Step 2's five-ms counterfactual, Step 4's teaching cap four, Step 6's constructed selector, Step 8's teaching cap two and no-fail-fast lane (a made-up queue), and Step 9's hypothetical pump. On the measurement card, B names a batch cap rather than request B: B1 handles one request per call and B8 handles up to eight.
+- The map uses real implementation names with constructed A and B. Optional reference encoding is a side input, and the historical FIFO measurement is evidence about batching rather than another stage in the request route.
+
+### Work through the numbers
+
+Let $W=16\,\mathrm{GB}$ be the weight bytes read for one pass and $T=4.8\,\mathrm{ms}$ its step time in the borrowed example. Separate reads for A and B give:
+
+$$2W=2\times16=32\,\mathrm{GB}$$
+
+Sharing the read gives $W=16\,\mathrm{GB}$. The saved weight traffic is $32-16=16\,\mathrm{GB}$, while the displayed step remains $T=4.8\,\mathrm{ms}$.
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $W$ | Weight bytes in one model pass | Learning SGLang Ch. 5 Step 2 |
+| $T$ | Time of the shared step in that example | Learning SGLang Ch. 5 Step 2 |
+
+### Route boundaries and sources
+
+The map does not claim that every model enables every optional path. `ReferenceEncodeService` needs its batch hook for the Step 4 comparison. Step 6 keeps whole-request and streaming vocoder states separate. Step 7's B1/B8 numbers belong to the later historical H200 setup.
+
+- <code>sglang_omni/scheduling/<wbr>simple_scheduler.py:45-80,148-197</code>: the one-shot collection used at the mapped encoder and whole-request vocoder points.
+- <code>sglang_omni/scheduling/<wbr>omni_scheduler.py:566-617</code>: the AR scheduler's running and waiting sets.
+- <code>sglang_omni/scheduling/<wbr>reference_encoder.py:139-196</code>: optional reference encoding and its capability check.
+- <code>sglang_omni/models/minicpm_o/<wbr>stages.py:166-202,397-465</code>: audio encoding and whole-request Code2Wav.
+- <code>sglang_omni/scheduling/<wbr>streaming_vocoder.py:776-817</code>: the streaming vocoder path.
+- <code>sglang_omni_router/src/http_relay/<wbr>response_body.rs:75-101</code>: direct response polling.
+
+### Next
+
+Step 2 starts at `SimpleScheduler.collect_batch`, where ready work can run immediately or wait for a collection deadline.
+
+## Step 2 · Collection delay postpones compute
 
 > **In one sentence:** The shipped zero-wait path collects A and B now; the five-ms teaching comparison collects them at five ms, before C arrives at six ms.
 
@@ -51,9 +90,9 @@ Line numbers refer to <code>origin/main@<wbr>21a6d229c3d2075da5e97848f94e0d2ac8a
 
 ### Next
 
-Step 2 applies that AR rule. A request stays in the running batch across these rounds, and a waiting request can take a row when another request finishes.
+Step 3 applies that AR rule. A request stays in the running batch across these rounds, and a waiting request can take a row when another request finishes.
 
-## Step 2 · A running batch keeps requests across rounds
+## Step 3 · A running batch keeps requests across rounds
 
 > **In one sentence:** Round 1 adds one token to A and B and finishes A; C then passes the row and token checks, runs its own first pass, and joins B for the next decode.
 
@@ -97,7 +136,7 @@ These token counts are a teaching abstraction, not the implementation's complete
 
 ### How this differs from one-shot collection
 
-Step 1's `SimpleScheduler` invokes `batch_fn` once for a collection and returns each result. An AR request advances through many prefill/decode rounds. `OmniScheduler` consequently retains both `waiting_queue` and `running_batch`, then checks whether each pass can admit a prefill.
+Step 2's `SimpleScheduler` invokes `batch_fn` once for a collection and returns each result. An AR request advances through many prefill/decode rounds. `OmniScheduler` consequently retains both `waiting_queue` and `running_batch`, then checks whether each pass can admit a prefill.
 
 This pattern is continuous batching: unfinished requests remain in the running set, completed requests release rows, and waiting requests refill them. Continuous describes the scheduling set across rounds. It does not promise a busy GPU at every instant or one GPU kernel per request.
 
@@ -129,9 +168,9 @@ Omni line numbers refer to <code>origin/main@<wbr>21a6d229c3d2075da5e97848f94e0d
 
 ### Next
 
-Step 3 returns to one-shot work. `ReferenceEncodeService` drains only requests already in its queue, and a larger cap enables batching only when the hook supports it.
+Step 4 returns to one-shot work. `ReferenceEncodeService` drains only requests already in its queue, and a larger cap enables batching only when the hook supports it.
 
-## Step 3 · Shipped single calls before one optional batch call
+## Step 4 · Shipped single calls before one optional batch call
 
 > **In one sentence:** Shipped cap one makes three direct `encode_one()` calls, teaching cap four with a capable hook makes one `encode_batch()` call, and both paths return A, B and C before D arrives.
 
@@ -187,9 +226,9 @@ Line numbers refer to <code>origin/main@<wbr>21a6d229c3d2075da5e97848f94e0d2ac8a
 
 ### Next
 
-Step 4 adds a mel-frame cost to each request. A request can wait for the next batch even when the request-count cap has room, if admitting it would exceed the cost budget.
+Step 5 adds a mel-frame cost to each request. A request can wait for the next batch even when the request-count cap has room, if admitting it would exceed the cost budget.
 
-## Step 4 · The frame budget can fill before the request count
+## Step 5 · The frame budget can fill before the request count
 
 > **In one sentence:** A and B cost 21,000 frames and C would raise the total to 27,000; three requests fit the count cap of eight, but C still waits for the next batch.
 
@@ -258,9 +297,9 @@ Line numbers refer to <code>origin/main@<wbr>21a6d229c3d2075da5e97848f94e0d2ac8a
 
 ### Next
 
-Step 5 contrasts Code2Wav's one-shot batch with streaming-vocoder coalescing across requests. Both can compute work for multiple requests together, but their message paths differ.
+Step 6 contrasts Code2Wav's one-shot batch with streaming-vocoder coalescing across requests. Both can compute work for multiple requests together, but their message paths differ.
 
-## Step 5 · The same two stream states across three rounds
+## Step 6 · The same two stream states across three rounds
 
 > **In one sentence:** Ingest stores each new audio-code chunk before selection; the same A and B states produce no step, then one shared step, then one step for A alone.
 
@@ -319,9 +358,9 @@ Line numbers refer to <code>origin/main@<wbr>21a6d229c3d2075da5e97848f94e0d2ac8a
 
 ### Next
 
-Step 6 adds historical H200 measurements. Batching can improve throughput, but those results belong to their code, model and test conditions rather than a universal promise about current main.
+Step 7 adds historical H200 measurements. Batching can improve throughput, but those results belong to their code, model and test conditions rather than a universal promise about current main.
 
-## Step 6 · A historical win has a limited scope
+## Step 7 · A historical win has a limited scope
 
 > **In one sentence:** In that H200 comparison of 200 requests, client concurrency 16 and zero delay, FIFO B8 delivered about 37.9% more throughput than B1; this promises nothing universal about current main or other workloads.
 
@@ -377,9 +416,9 @@ Current-main line numbers refer to <code>origin/main@<wbr>21a6d229c3d2075da5e978
 
 ### Next
 
-Step 7 moves from computing more to rejecting when full. Router, worker and coordinator each have capacity boundaries, and backpressure makes waiting or failure explicit to the client.
+Step 8 moves from computing more to rejecting when full. Router, worker and coordinator each have capacity boundaries, and backpressure makes waiting or failure explicit to the client.
 
-## Step 7 · Fail-fast rejects new arrivals at two boundaries
+## Step 8 · Fail-fast rejects new arrivals at two boundaries
 
 > **In one sentence:** A full Router returns HTTP 429 before worker dispatch, while a full coordinator returns HTTP 503 before pipeline submit, so neither C nor D joins the waiting queue.
 
@@ -434,7 +473,7 @@ Before constructing pipeline input, `submit_request()` sums existing requests wi
 
 The teaching caps, request IDs and pending counts are not configuration recommendations or measured capacities. The no-fail-fast lane exists only to compare the same inputs with queue growth. Worker selection separately checks health, compatibility and session capacity. The coordinator also has request-id reservation, sessions and stage-level rejection. This step omits those branches.
 
-The coordinator has a separate, easily confused rule for its optional `stream_queue`: a supplied queue must be unbounded so one full request queue cannot stall the shared completion loop. Request-count admission still applies, and this rule does not give every response path an unbounded application queue. Step 8 concerns only the Rust router's direct response body.
+The coordinator has a separate, easily confused rule for its optional `stream_queue`: a supplied queue must be unbounded so one full request queue cannot stall the shared completion loop. Request-count admission still applies, and this rule does not give every response path an unbounded application queue. Step 9 concerns only the Rust router's direct response body.
 
 - <code>docs/basic_usage/<wbr>omni_router.md:240-251</code>: fail-fast admission, permits held through response termination and worker ownership of execution and queue capacity.
 - <code>sglang_omni_router/src/worker_pool/<wbr>admission.rs:143-188</code>: non-blocking global and class permit acquisition and `Overloaded` when none remain.
@@ -449,15 +488,15 @@ Line numbers refer to <code>origin/main@<wbr>21a6d229c3d2075da5e97848f94e0d2ac8a
 
 ### Next
 
-Step 8 follows an accepted response. The client polls (asks for) each HTTP body frame, meaning one response data chunk. $Q$ names the adapter queue, and EOF means response end. The router's `DirectResponseBody` forwards those polls without adding a body pump or application queue.
+Step 9 follows an accepted response. The client polls (asks for) each HTTP body frame, meaning one response data chunk. $Q$ names the adapter queue, and EOF means response end. The router's `DirectResponseBody` forwards those polls without adding a body pump or application queue.
 
-## Step 8 · Downstream consumers pull response frames
+## Step 9 · Downstream consumers pull response frames
 
 > **In one sentence:** When the same client pauses, shipped `DirectResponseBody` makes no upstream poll and keeps its adapter queue empty; a hypothetical body pump keeps polling and queues two frames.
 
 ### What the picture shows
 
-- Step 7 defined `poll` as “ask for the next frame,” $Q$ as the adapter queue, an HTTP body frame as one response data chunk, and EOF as response end. The stage's “not ready yet” is Rust `Pending`: no frame is ready. This differs from Step 7's accepted-but-unfinished pending count.
+- Step 8 defined `poll` as “ask for the next frame,” $Q$ as the adapter queue, an HTTP body frame as one response data chunk, and EOF as response end. The stage's “not ready yet” is Rust `Pending`: no frame is ready. This differs from Step 8's accepted-but-unfinished pending count.
 - Both independent runs start with frame one delivered and frames two and three upstream. Blue marks the shipped direct body. Orange marks the hypothetical body pump, a made-up reader that polls without the client. On desktop, a thick border marks the panel changing in the current phase.
 - In the direct run, the client pauses with zero polls. It resumes with a not-ready result, then receives frames two and three, then receives EOF. Poll counts change from zero to four, delivered counts from one to three, and $Q$ stays zero.
 - In the pump run, the client stays paused while the imagined background reader returns one not-ready result, reads frame two, then reads frame three. Its queue changes from empty to `[2]` to `[2, 3]`.
@@ -510,13 +549,13 @@ While active, `DirectResponseBody.poll_frame()` invokes `Pin::new(inner).poll_fr
 
 With no downstream invocation, this adapter has no poll to forward. It also owns no application queue or background pump. That is why the direct panel's pause has zero upstream polls and $Q=0$.
 
-Terminal handling drops both the inner body and request lease. Normal EOF, upstream error and downstream cancellation therefore release Step 7's admission resources and record the corresponding body termination.
+Terminal handling drops both the inner body and request lease. Normal EOF, upstream error and downstream cancellation therefore release Step 8's admission resources and record the corresponding body termination.
 
 ### Backpressure does not remove every buffer
 
 The HTTP framework, TCP sockets, operating system and worker internals can still buffer data. This step establishes only that the router response adapter adds no body pump, application queue or relay task. $Q=0$ does not mean system-wide zero-copy or immediate worker suspension.
 
-This path also does not describe classified uploads. Requests requiring body-owned routing facts use a separate bounded buffering budget. The coordinator `stream_queue` from Step 7 belongs to another layer. This figure covers only Rust router response-body relay.
+This path also does not describe classified uploads. Requests requiring body-owned routing facts use a separate bounded buffering budget. The coordinator `stream_queue` from Step 8 belongs to another layer. This figure covers only Rust router response-body relay.
 
 ### Boundaries and sources
 
@@ -532,4 +571,39 @@ Line numbers refer to <code>origin/main@<wbr>21a6d229c3d2075da5e97848f94e0d2ac8a
 
 ### Next
 
-The chapter bounded how much work runs at once: collection budgets, frame budgets, admission caps and a queue-free response relay. It did not count the GPU memory that admitted requests and loaded models occupy. How much of one card do the weights and KV take, and how does placement check that shared budget?
+Step 10 first reuses this direct-poll record for its slow-reader judgment. It also recaps shared computation, empty-slot waiting and capacity limits before asking how much GPU memory the admitted work needs.
+
+## Step 10 · Four judgments before the memory budget
+
+> **In one sentence:** Sharing can remove repeated work, but empty slots, budgets and slow readers can still add waiting; the next question is how much GPU memory the admitted work needs.
+
+### What the picture shows
+
+- **Share ready work · Steps 4 and 6:** three `encode_one` calls can become one `encode_batch`, and one `run_step([A, B])` serves both ready stream states.
+- **Empty slots can still wait · Step 2:** two ready requests leave two slots empty, yet the teaching collection waits from zero to five ms without gaining another request. The shipped zero-wait path starts immediately.
+- **Every limit can defer · Steps 5 and 8:** 27,000 charged frames exceed the 24,000-frame budget, so C returns to pending. Full admission boundaries return HTTP 429 or 503 instead of accepting more work.
+- **Slow readers stop direct polls · Step 9:** a paused client produces zero direct upstream polls and an empty adapter queue. The separate hypothetical pump reaches Q2; it is not shipped code.
+- Each card changes its own record in two phases: an initial value appears, then that same card gains the result. The final card introduces fresh constructed A and B for the next chapter's memory question: weights + KV = ? GB. These four cards recap the chapter rather than adding a new benchmark.
+
+### Judgment rules and their evidence
+
+| Question | Evidence on the stage | Step |
+|---|---|---|
+| Can ready requests share a call? | Three direct calls become one batch call; two stream states share one step | Steps 4 and 6 |
+| Does an empty slot prove immediate work? | Two empty slots coexist with a five-ms collection wait | Step 2 |
+| What stops more work entering? | Frame-cost overflow, full Router permits and full pipeline slots | Steps 5 and 8 |
+| What happens when the client stops reading? | Direct polls stop; only the marked hypothetical pump builds Q2 | Step 9 |
+
+### Boundaries and sources
+
+These are judgment rules from the chapter's constructed examples and quoted measurements, not promises of universal throughput or latency. The five-ms wait, 27,000-frame total and body pump are teaching constructions. The H200 comparison remains tied to its historical configuration.
+
+- Step 4: <code>sglang_omni/scheduling/<wbr>reference_encoder.py:231-290</code>.
+- Step 5: <code>sglang_omni/scheduling/<wbr>simple_scheduler.py:148-197</code>.
+- Step 6: <code>sglang_omni/scheduling/<wbr>streaming_vocoder.py:776-817</code>.
+- Step 8: <code>sglang_omni/pipeline/<wbr>coordinator.py:560-601</code> and <code>sglang_omni_router/src/worker_pool/<wbr>admission.rs:143-188</code>.
+- Step 9: <code>sglang_omni_router/src/http_relay/<wbr>response_body.rs:75-101</code>.
+
+### Next
+
+Chapter 7 Step 1 starts the GPU budget for weights and live-request KV with its own fresh constructed contexts. It tests whether a declared layout fits before worker processes start.

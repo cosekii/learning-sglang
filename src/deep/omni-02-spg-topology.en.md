@@ -16,7 +16,7 @@ Only `talker_ar` and `code2wav` have two copies. The other five stages, includin
 
 The official topology guide says replicas mainly help under queueing and higher concurrency: the copies can serve queued requests in parallel instead of leaving every request to one process. At low concurrency they can be slightly slower because the parallelism gain does not cover routing and process overhead. This is why the step uses a queueing scenario; it does not claim that replication always speeds up this Qwen configuration.
 
-**Selection boundary · not drawn:** Ch. 3 Step 1 covers replica routing, and Ch. 6 Steps 1–2 cover queue waits. Ch. 13 Steps 7–10 give this Qwen configuration's codec-state capacity, declared memory and measurement plan. Ch. 8 Steps 6–8 explain the one-change A/B method. Use those chapters to choose and test a replica count; these process counts alone do not make that choice or prove a speedup.
+**Selection boundary · not drawn:** Ch. 3 Step 1 covers replica routing, and Ch. 6 Steps 2–3 cover queue waits. Ch. 13 Steps 7–10 give this Qwen configuration's codec-state capacity, declared memory and measurement plan. Ch. 8 Steps 6–8 explain the one-change A/B method. Use those chapters to choose and test a replica count; these process counts alone do not make that choice or prove a speedup.
 
 ### The numbers on the stage
 

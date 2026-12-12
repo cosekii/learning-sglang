@@ -94,6 +94,9 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
+    caption: 'A and B share one 16 GB weight read from chapter 5 Step 2. Follow their route through each queue and limit.',
+    captionZh: 'A、B 共用一次 16 GB 权重读取，和第 5 章第 2 步相同。跟着它们走过每条队列和上限。',
+  }, {
     caption: 'The shipped zero-wait path starts A and B now. The five-ms comparison starts them five ms later; C misses both.',
     captionZh: '出厂的零等待路径立即收集 A、B。教学对照等到 5 ms，C 在 6 ms 才到，仍没赶上。',
   }, {
@@ -117,6 +120,9 @@
   }, {
     caption: 'When this client pauses, direct polling stops and the adapter queue stays empty. A hypothetical pump keeps reading, so its queue grows.',
     captionZh: '客户端不取，直接 poll 就停，adapter 队列仍空。假设的 body pump 继续取，队列会增长。',
+  }, {
+    caption: 'Sharing cuts repeated work; empty slots, budgets and slow readers still wait. How much memory do admitted requests need?',
+    captionZh: '共享减少重复工作；空位、预算和慢读者仍会带来等待。已准入请求需要多少显存？',
   }];
   let step = $state(0);
   $effect(() => {
@@ -124,7 +130,8 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [5, 4, 14, 3, 11, 4, 16, RELAY_BACKPRESSURE_PHASES.length];
+  const scene = $derived(step === 0 ? -1 : step === steps.length - 1 ? 8 : step - 1);
+  const PHASE_COUNTS = [11, 5, 4, 14, 3, 11, 4, 16, RELAY_BACKPRESSURE_PHASES.length, 9];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -153,7 +160,7 @@
     window.addEventListener('resize', update);
     return () => { query.removeEventListener('change', update); window.removeEventListener('resize', update); };
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 3 ? 308 : step === 4 ? 320 : step === 1 ? 304 : step === 2 ? 250 : step === 6 ? 250 : step === 7 ? 260 : step === 5 ? ($lang === 'zh' ? (viewportWidth >= 430 ? 325 : 350) : (viewportWidth <= 360 ? 310 : 325)) : step === 0 ? 310 : 680) : step === 7 ? 400 : step === 2 ? 460 : step >= 3 ? 500 : step > 0 ? 450 : 410);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (scene === -1 ? 364 : scene === 8 ? 360 : scene === 3 ? 308 : scene === 4 ? 320 : scene === 1 ? 304 : scene === 2 ? 250 : scene === 6 ? 250 : scene === 7 ? 260 : scene === 5 ? ($lang === 'zh' ? (viewportWidth >= 430 ? 325 : 350) : (viewportWidth <= 360 ? 310 : 325)) : scene === 0 ? 310 : 680) : scene === -1 ? 480 : scene === 8 ? 420 : scene === 7 ? 400 : scene === 2 ? 460 : scene >= 3 ? 500 : scene > 0 ? 450 : 410);
   const panels = $derived([
     { x: phone ? 15 : 20, y: phone ? 82 : 86, wait: BATCH_WAIT_DEFAULT_MS },
     { x: phone ? 15 : 375, y: phone ? 82 : 86, wait: BATCH_WAIT_ACTIVE_MS },
@@ -260,12 +267,18 @@
     x: phone ? 15 : 20 + index * 355,
     active: panel.kind === 'direct' ? phase === 0 || panel.state.action !== relayPreviousPhase?.direct.action : phase > 0 && panel.state.action !== relayPreviousPhase?.pump.action,
   })));
+  const recapCards = $derived([
+    { title: t('SHARE READY WORK', '共享现成工作'), step: 'Steps 4 + 6' },
+    { title: t('EMPTY SLOTS CAN STILL WAIT', '有空位也可能等待'), step: 'Step 2' },
+    { title: t('EVERY LIMIT CAN DEFER', '每种上限都能暂缓'), step: 'Steps 5 + 8' },
+    { title: t('SLOW READERS STOP DIRECT POLLS', '慢读者让直接 poll 停止'), step: 'Step 9' },
+  ]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 221 : 640} y={phone ? (step === 5 ? 8 : step === 2 || step === 3 || step === 4 || step === 6 ? 20 : 76) : (step === 4 ? 50 : 20)} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? 221 : 640} y={phone ? (scene === 8 || scene === 5 ? 8 : scene === 2 || scene === 3 || scene === 4 || scene === 6 ? 20 : 76) : (scene === 4 ? 50 : 20)} />
       <defs>
         <marker id="batch-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
           <path d="M0,0 L8,4 L0,8 Z" fill="var(--accent)" />
@@ -274,7 +287,116 @@
           <path d="M0,0 L8,4 L0,8 Z" fill="var(--gen)" />
         </marker>
       </defs>
-      {#if step === 0}
+      {#if scene === -1}
+      <text x={phone ? 15 : 20} y="20" class="tag strong">{t('Ch. 5 Step 2 · one weight read can serve two requests', '第 5 章第 2 步 · 一次权重读取可以服务两条请求')}</text>
+      <text x={phone ? 15 : 20} y="42" class="tag">{phone ? t('A + B · Ch. 5 example · not Omni timing', '构造 A + B · 第 5 章例子 · 非 Omni 耗时') : t('constructed A + B · Llama-3-8B/H100 example, not Omni timing', '构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时')}</text>
+      {#if phone}
+        <rect x="15" y="56" width="130" height="104" rx="9" fill="var(--bg)" stroke="var(--line)" />
+        <rect x="155" y="56" width="130" height="104" rx="9" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 2 ? 2 : 1} />
+        <text x="23" y="73" class="tag strong">{t('SEPARATE', '分开读')}</text>
+        <text x="163" y="73" class="tag strong">{t('SHARED', '共用')}</text>
+        <rect x="25" y="84" width="90" height="18" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="30" y="97" class="tag">A · 16 GB</text>
+        {#if phase >= 1}
+          <rect x="25" y="112" width="90" height="18" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="30" y="125" class="tag">B · 16 GB</text>
+        {/if}
+        <rect x="165" y="96" width="90" height="22" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width={phase >= 2 ? 2 : 1} />
+        <text x="170" y="111" class="tag">{phase >= 1 ? 'A + B' : 'A'} · 16 GB</text>
+        <text x="23" y="148" class="mono strong">2 × 16 = 32 GB</text>
+        <text x="163" y="148" class="mono strong">1 × 16 = 16 GB</text>
+        <text x="150" y="178" text-anchor="middle" class="mono strong">{phase >= 2 ? t('same 4.8 ms step', '每步仍是 4.8 ms') : t('B has not arrived', 'B 尚未到达')}</text>
+        <text x="15" y="190" class="tag strong">{t('ONE SPEECH REQUEST · IMPLEMENTATION MAP', '一条语音请求 · 实现地图')}</text>
+        {#if phase >= 3}
+          <text x="15" y="206" class="tag">Step 8 · Router/coordinator · {t('teaching cap 2', '教学上限 2')}</text>
+          <text x="15" y="218" class="tag">↳ no-fail-fast = {t('made-up queue', '假想的队列')}</text>
+        {/if}
+        {#if phase >= 4}
+          <text x="15" y="230" class="tag">Step 5 · audio_encoder · SimpleScheduler {t('collects', '收集')}</text>
+        {/if}
+        {#if phase >= 5}
+          <text x="15" y="242" class="tag">Step 3 · thinker + talker_ar · OmniScheduler {t('keeps rows', '保留行')}</text>
+        {/if}
+        {#if phase >= 6}
+          <text x="15" y="254" class="tag">Step 4 · {t('optional ReferenceEncodeService', '可选 ReferenceEncodeService')} · {t('teaching cap 4', '教学上限 4')}</text>
+          <text x="15" y="266" class="tag">↳ {t('reference voice → talker', '参考声音 → talker')}</text>
+        {/if}
+        {#if phase >= 7}
+          <text x="15" y="278" class="tag">Step 6 · Code2Wav: whole / stream · {t('constructed rule', '构造规则')}</text>
+        {/if}
+        {#if phase >= 8}
+          <text x="15" y="290" class="tag">Step 7 · FIFO = first in, first out</text>
+          <text x="15" y="302" class="tag">↳ B1 = 1/call · B8 ≤ 8/call · B = batch cap, not request B</text>
+        {/if}
+        {#if phase >= 9}
+          <text x="15" y="314" class="tag">Step 9 · DirectResponseBody {t('forwards polls', '转发 poll')} · pump = {t('made-up', '假想')}</text>
+        {/if}
+        {#if phase >= 10}
+          <text x="15" y="326" class="tag">Step 2 · SimpleScheduler {t('collects work', '收集工作')} · 5 ms = {t('teaching', '教学')}</text>
+        {/if}
+      {:else}
+        <rect x="20" y="62" width="325" height="128" rx="11" fill="var(--bg)" stroke="var(--line)" />
+        <rect x="375" y="62" width="325" height="128" rx="11" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 2 ? 2 : 1} />
+        <text x="34" y="84" class="rowlabel">{t('SEPARATE · TWO READS', '分开 · 两次读取')}</text>
+        <text x="389" y="84" class="rowlabel">{t('SHARED · ONE READ', '共用 · 一次读取')}</text>
+        <rect x="36" y="96" width="180" height="24" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="46" y="113" class="tag">A · 16 GB</text>
+        {#if phase >= 1}
+          <rect x="36" y="130" width="180" height="24" rx="5" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="46" y="147" class="tag">B · 16 GB</text>
+        {/if}
+        <text x="330" y="176" text-anchor="end" class="mono strong">2 × 16 = 32 GB</text>
+        <rect x="391" y="108" width="180" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width={phase >= 2 ? 2 : 1} />
+        <text x="401" y="128" class="tag">{phase >= 1 ? 'A + B' : 'A'} · 16 GB</text>
+        <text x="685" y="176" text-anchor="end" class="mono strong">1 × 16 = 16 GB</text>
+        <text x={W / 2} y="208" text-anchor="middle" class="mono strong">{phase >= 2 ? t('two tokens share one 4.8 ms step', '两个 token 共享一个 4.8 ms 的步') : t('B has not arrived yet', 'B 尚未到达')}</text>
+        <text x="20" y="232" class="tag strong">{t('ONE SPEECH REQUEST · REAL IMPLEMENTATION NAMES', '一条语音请求 · 真实实现名称')}</text>
+        {#if phase >= 3}
+          <text x="20" y="252" class="tag">Step 8 · {t('client → Router + coordinator admission → pipeline', '客户端 → Router + coordinator 准入 → pipeline')}</text>
+          <text x="375" y="428" class="tag">Step 8 · cap 2 = {t('teaching', '教学')} · no-fail-fast = {t('made-up queue', '假想队列')}</text>
+        {/if}
+        {#each [
+          { x: 20, w: 108, name: 'preprocessing', step: t('input', '输入'), at: 3 },
+          { x: 148, w: 120, name: 'audio_encoder', step: 'Step 5 · SimpleScheduler', at: 4 },
+          { x: 288, w: 140, name: 'thinker + talker_ar', step: 'Step 3 · OmniScheduler', at: 5 },
+          { x: 448, w: 110, name: 'code2wav', step: 'Step 6 · whole / stream', at: 7 },
+          { x: 578, w: 122, name: 'DirectResponseBody', step: 'Step 9', at: 9 },
+        ] as node, i}
+          {#if phase >= node.at}
+            {#if i > 0}<path d="M{node.x - 20} 281 H{node.x - 4}" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#batch-arrow)" />{/if}
+            <rect x={node.x} y="264" width={node.w} height="36" rx="6" fill="var(--bg)" stroke="var(--accent)" />
+            <text x={node.x + node.w / 2} y="286" text-anchor="middle" class="tag strong">{node.name}</text>
+            <text x={node.x + node.w / 2} y="316" text-anchor="middle" class="tag">{node.step}</text>
+          {/if}
+        {/each}
+        {#if phase >= 4}
+          <text x="20" y="408" class="tag">SimpleScheduler = {t('collects ready work', '收集现成工作')}</text>
+        {/if}
+        {#if phase >= 5}
+          <text x="20" y="448" class="tag">OmniScheduler = {t('keeps running + waiting rows', '保留 running + waiting 行')}</text>
+        {/if}
+        {#if phase >= 6}
+          <rect x="20" y="334" width="325" height="54" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="32" y="354" class="tag strong">Step 4 · {t('optional ReferenceEncodeService', '可选 ReferenceEncodeService')}</text>
+          <text x="32" y="375" class="tag">{t('reference voice → talker · teaching cap 4', '参考声音 → talker · 教学上限 4')}</text>
+        {/if}
+        {#if phase >= 7}
+          <text x="20" y="428" class="tag">Step 6 · {t('constructed selector', '构造选择器')}</text>
+        {/if}
+        {#if phase >= 8}
+          <rect x="375" y="334" width="325" height="54" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="387" y="354" class="tag strong">Step 7 · H200 · FIFO = first in, first out</text>
+          <text x="387" y="375" class="tag">B1 = 1 request/call · B8 ≤ 8/call · B = cap, not request B</text>
+        {/if}
+        {#if phase >= 9}
+          <text x="375" y="448" class="tag">DirectResponseBody = {t('forwards client polls', '转发客户端 poll')} · pump = {t('hypothetical', '假设')}</text>
+        {/if}
+        {#if phase >= 10}
+          <text x="375" y="408" class="tag strong">Step 2 · 5 ms = {t('teaching counterfactual', '教学反事实')}</text>
+        {/if}
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Ch. 5 Step 2 example · no Omni measurement', '第 5 章第 2 步的例子 · 非 Omni 实测') : t('16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.', '16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。')}</text>
+      {:else if scene === 0}
       <text x={phone ? 15 : 20} y="20" class="tag strong">SimpleScheduler.collect_batch · {t('shipped path plays first', '先演出厂路径')}</text>
       <text x={phone ? 15 : 20} y="44" class="tag">{phone ? t(`${BATCH_WAIT_FIRST_ID} first @ ${BATCH_WAIT_FIRST_ARRIVAL_MS} ms · B ready · ${BATCH_WAIT_LATE_ID} @ ${BATCH_WAIT_LATE_MS} ms · cap ${BATCH_WAIT_MAX_SIZE}`, `${BATCH_WAIT_FIRST_ID} ${BATCH_WAIT_FIRST_ARRIVAL_MS} ms 首到 · B 就绪 · ${BATCH_WAIT_LATE_ID} ${BATCH_WAIT_LATE_MS} ms 到 · 上限 ${BATCH_WAIT_MAX_SIZE}`) : t(`max_batch_size = ${BATCH_WAIT_MAX_SIZE} · ${BATCH_WAIT_FIRST_ID} arrives first at ${BATCH_WAIT_FIRST_ARRIVAL_MS} ms · B also ready · ${BATCH_WAIT_LATE_ID} @ ${BATCH_WAIT_LATE_MS} ms`, `max_batch_size = ${BATCH_WAIT_MAX_SIZE} · ${BATCH_WAIT_FIRST_ID} 在 ${BATCH_WAIT_FIRST_ARRIVAL_MS} ms 首到 · B 也已就绪 · ${BATCH_WAIT_LATE_ID} 在 ${BATCH_WAIT_LATE_MS} ms 到`)}</text>
       <text x={phone ? 15 : 20} y="66" class="tag">{t('Blue: queued work · orange: extra collection wait', '蓝色：已排队的工作 · 橙色：额外的凑批等待')}</text>
@@ -331,7 +453,7 @@
         <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('The five-ms budget is a teaching counterfactual, not a recommended setting.', '5 ms 只是教学对照，不是推荐配置。')}</text>
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next: AR (autoregressive) gives each unfinished request its next token, round by round.', '下一步：AR（自回归）每轮给每个未完成请求生成下一个 token。')}</text>
       {/if}
-      {:else if step === 1}
+      {:else if scene === 1}
       <text x={phone ? 15 : 20} y="20" class="tag strong">{phone ? t('1 running row = 1 unfinished request’s place', '1 个 running row = 1 个未完成请求的位置') : t('one running row = one unfinished request’s place across rounds', '一个 running row = 一个未完成请求跨轮保留的位置')}</text>
       <text x={phone ? 15 : 20} y="44" class="tag">{phone ? t(`teaching: decode +1/row · ${AR_TEACHING_MAX_RUNNING} rows · ${AR_TOKEN_EXAMPLE.budget} tokens`, `教学：decode 每行 +1 · ${AR_TEACHING_MAX_RUNNING} 行 · ${AR_TOKEN_EXAMPLE.budget} token`) : t(`decode round = +1 token per row · max_running_requests = ${AR_TEACHING_MAX_RUNNING} · token budget = ${AR_TOKEN_EXAMPLE.budget}`, `一轮 decode = 每行 +1 token · max_running_requests = ${AR_TEACHING_MAX_RUNNING} · token 预算 = ${AR_TOKEN_EXAMPLE.budget}`)}</text>
       <g data-legend="running">
@@ -406,7 +528,7 @@
         <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('Teaching ≤; real paged admission uses < and accounts for allocated KV, future output and overhead.', '教学用 ≤；实际分页准入用 <，并核算已分配 KV、未来输出和其他开销。')}</text>
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next: a one-shot encoder drains ready work without keeping a running batch.', '下一步：一次性 encoder 怎样收集现成工作，而不保留 running batch。')}</text>
       {/if}
-      {:else if step === 2}
+      {:else if scene === 2}
       <text x={phone ? 15 : 20} y="20" class="tag strong">ReferenceEncodeService · {phone ? 'A/B/C' : t('same A/B/C on both paths', '两条路使用相同的 A/B/C')}</text>
       <text x={phone ? 15 : 20} y="44" class="tag">{phone ? t(`ready A/B/C · D late · wait ${REFERENCE_ENCODER_DEFAULT_WAIT_MS} ms`, `A/B/C 已就绪 · D 晚到 · 等待 ${REFERENCE_ENCODER_DEFAULT_WAIT_MS} ms`) : t(`same ready A/B/C · D arrives late · wait ${REFERENCE_ENCODER_DEFAULT_WAIT_MS} ms · shipped path first`, `A/B/C 已就绪 · D 晚到 · 等待 ${REFERENCE_ENCODER_DEFAULT_WAIT_MS} ms · 先看出厂路径`)}</text>
       {#if !phone}
@@ -476,7 +598,7 @@
       {/if}
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Constructed A→B→C order · direct calls may overlap', 'A→B→C 是构造播放顺序 · 直接调用可并行') : t(`A→B→C is constructed play order, not a service serialization guarantee; cap ${REFERENCE_ENCODER_TEACHING_MAX_BATCH} is teaching.`, `A→B→C 是构造播放顺序，不是服务的串行保证；上限 ${REFERENCE_ENCODER_TEACHING_MAX_BATCH} 是教学值。`)}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: cost budgets can defer large requests.', '下一步：成本预算怎样把大请求留给下一批。') : t('Next: a cost budget can leave a large request for the next batch.', '下一步：成本预算怎样把大请求留给下一批。')}</text>
-      {:else if step === 3}
+      {:else if scene === 3}
       <text x={phone ? 15 : 20} y={phone ? 16 : 20} class="tag strong">{phone ? `SimpleScheduler · cap ${AUDIO_BATCH_MAX_SIZE} · wait ${AUDIO_BATCH_WAIT_MS} ms` : `SimpleScheduler · max_batch_cost = ${t('a second limit beside request count', '条数之外的第二个上限')}`}</text>
       <text x={phone ? 15 : 20} y={phone ? 36 : 44} class="tag">{phone ? t(`1 mel frame = 1 column · max ${AUDIO_MAX_MEL_FRAMES}`, `1 mel 帧 = 1 列 · 上限 ${AUDIO_MAX_MEL_FRAMES}`) : `MiniCPM-o audio_encoder · max_batch_size = ${AUDIO_BATCH_MAX_SIZE} · max_batch_wait_ms = ${AUDIO_BATCH_WAIT_MS}`}</text>
       {#if !phone}<text x="20" y="66" class="tag">max_batch_mel_frames = {AUDIO_MAX_MEL_FRAMES} · {t('mel frame = one small sound column', 'mel 帧 = 一小格声音特征')}</text>{/if}
@@ -559,7 +681,7 @@
       <text x={W / 2} y={phone ? 264 : 436} text-anchor="middle" class="tag">{AUDIO_FULL_CHUNK_COUNT} × {AUDIO_FULL_CHUNK_MEL_FRAMES} = {AUDIO_MAX_MEL_FRAMES} · {phone ? t('eight full 30-s chunks fit', '真实预算可容纳八段完整的 30 秒音频') : t('the real budget admits eight full 30-second chunks', '真实预算可容纳八段完整的 30 秒音频')}</text>
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Teaching costs, not a benchmark: 15000 + 6000 + 6000', 'A、B、C 是教学成本；15000 + 6000 + 6000 不是实测数据。') : t('A, B and C use teaching costs; 15,000 + 6,000 + 6,000 is not a benchmark.', 'A、B、C 是教学成本；15000 + 6000 + 6000 不是实测数据。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: streaming chunks use a different batch path.', '下一步：流式 chunk 需要不同于一次性请求的成批路径。') : t('Next: streaming chunks need a different batch path from one-shot requests.', '下一步：流式 chunk 需要不同于一次性请求的成批路径。')}</text>
-      {:else if step === 4}
+      {:else if scene === 4}
       <text x={phone ? 15 : 20} y="20" class="tag strong">{phone ? 'StreamingVocoderBase · A + B' : t('Two batch paths · the right adds a readiness rule', '两条 batch 路径 · 右边新增就绪规则')}</text>
       <text x={phone ? 15 : 20} y="44" class="tag">{t(`Teaching selector: ${STREAM_TEACHING_READY_CHUNKS} fresh chunks = ready`, `教学选择器：${STREAM_TEACHING_READY_CHUNKS} 个 fresh chunk 就绪`)}</text>
       <text x={phone ? 15 : 20} y="66" class="tag">{t('fresh = stored, not decoded · ingest before selection', 'fresh = 已存未解码 · 先 ingest，再选择')}</text>
@@ -610,7 +732,7 @@
       {/if}
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Constructed rule · 1 run_step ≠ 1 GPU kernel', '教学构造 · 1 次 run_step ≠ 1 个 GPU kernel') : t('Constructed subclass rule; one run_step is not one GPU kernel.', '子类规则是教学构造；一次 run_step 不等于一个 GPU kernel。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: historical H200 results do not generalize.', '下一步：历史 H200 结果不能随意外推。') : t('Next: historical measurements show why a bigger batch is not a universal promise.', '下一步：历史实验说明，更大 batch 不是普遍保证。')}</text>
-      {:else if step === 5}
+      {:else if scene === 5}
       {#if phone}
       <text x="15" y="16" class="tag strong">{t('H200 · FIFO = first in, first out', 'H200 · FIFO = 先到先处理')}</text>
       <text x="15" y="30" class="tag">{H200_FIFO_REQUEST_COUNT} {t('req', '条')} · {H200_FIFO_REFERENCE_VOICE_COUNT} {t('voice samples', '种声音样本')} · {t('clients', '客户端')} {H200_FIFO_CLIENT_CONCURRENCY} · {t('wait', '等待')} {H200_FIFO_WAIT_MS}</text>
@@ -672,7 +794,7 @@
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Source: batch.md / PR #2271 · old code 89e60d0', '出处：batch.md / PR #2271 · 旧版 89e60d0') : t('Historical reference: batch.md and PR #2271; old code 89e60d0, not current main.', '历史出处：batch.md 与 PR #2271；旧代码 89e60d0，不是当前主线。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: full capacity triggers backpressure.', '下一步：容量满时，背压拒绝新工作，而不是藏起无限队列。') : t('Next: when capacity is full, backpressure rejects work instead of hiding an unbounded queue.', '下一步：容量满时，背压拒绝新工作，而不是藏起无限队列。')}</text>
       {/if}
-      {:else if step === 6}
+      {:else if scene === 6}
       <text x={phone ? 15 : 20} y="20" class="tag strong">fail-fast = {t('reject now, do not queue', '立即拒绝，不排队')}</text>
       <text x={phone ? 15 : 20} y="44" class="tag">{phone ? t(`teaching, not defaults · ${ADMISSION_ACTIVE_IDS.join(' + ')} active · ${ADMISSION_NEW_ID} then ${ADMISSION_LATE_ID}`, `教学，非默认值 · ${ADMISSION_ACTIVE_IDS.join(' + ')} 处理中 · 先 ${ADMISSION_NEW_ID} 后 ${ADMISSION_LATE_ID}`) : t(`Two independent teaching examples, not defaults · cap ${ADMISSION_TEACHING_LIMIT} · ${ADMISSION_ACTIVE_IDS.join(' + ')} active · arrivals ${ADMISSION_NEW_ID} then ${ADMISSION_LATE_ID}`, `两个独立教学例子，非部署默认值 · 上限 ${ADMISSION_TEACHING_LIMIT} · ${ADMISSION_ACTIVE_IDS.join(' + ')} 处理中 · ${ADMISSION_NEW_ID}、${ADMISSION_LATE_ID} 先后到达`)}</text>
       {#if !phone}
@@ -760,7 +882,7 @@
       {/if}
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('Next: poll = ask for the next frame · Q = adapter queue', '下一步：poll = 来取下一帧 · Q = adapter 队列')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('HTTP body frame = data chunk · EOF = response end', 'HTTP body frame = 响应数据 · EOF = 响应结束') : t('HTTP body frame = one response data chunk · EOF = response end', 'HTTP body frame = 一段响应数据 · EOF = 响应结束')}</text>
-      {:else if step === 7}
+      {:else if scene === 7}
       <text x={phone ? 15 : 20} y={phone ? 16 : 20} class="tag strong">{t('poll = ask for the next frame · Q = adapter queue', 'poll = 来取下一帧 · Q = adapter 队列')}</text>
       <text x={phone ? 15 : 20} y={phone ? 36 : 44} class="tag">{t('start: 1 delivered + 2 upstream', '起点：交付 1 帧，上游还有 2 帧')}</text>
       {#if !phone}<text x="20" y="66" class="tag">{t('thick border = changing panel', '粗边框 = 正在变化的面板')}</text>{/if}
@@ -793,7 +915,32 @@
       {/each}
       {#if phase === 10}<text x={W / 2} y={phone ? 212 : 320} text-anchor="middle" class="mono strong">PAUSE · direct {RELAY_BACKPRESSURE_PHASES[0].direct.polls} polls / Q{RELAY_BACKPRESSURE_PHASES[0].direct.peakQueue} · pump {RELAY_PUMP_PAUSE_POLLS} polls / Q{RELAY_PUMP_PEAK_QUEUE}</text>{/if}
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('The pump is hypothetical; the shipped body adds no queue.', 'body pump 是假设；实际 direct body 不加队列。') : t('The pump is hypothetical; the shipped direct body adds no application queue.', 'body pump 是假设；实际 direct body 不加应用队列。')}</text>
-      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: how much of one card do weights and KV take?', '下一章：权重和 KV 各占一张卡的多少？') : t('Next chapter: how much of one card do weights and KV take?', '下一章：权重和 KV 各占一张卡的多少？')}</text>
+      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next: four judgments before the memory budget.', '下一步：进入显存预算前的四条判断。')}</text>
+      {:else if scene === 8}
+      <text x={phone ? 15 : 20} y="20" class="tag strong">{t('WHAT THIS CHAPTER LETS YOU JUDGE', '读完本章，你能判断什么')}</text>
+      <text x={phone ? 15 : 20} y="42" class="tag">{t('same records from Steps 2–9 · one rule per card', '第 2–9 步的同一份记录 · 每张卡一条判断')}</text>
+      {#each recapCards as card, i}
+        {@const x = phone ? 15 : i % 2 === 0 ? 20 : 375}
+        {@const y = phone ? 56 + i * 59 : i < 2 ? 62 : 184}
+        {@const current = phase === i * 2 || phase === i * 2 + 1}
+        {@const transformed = phase >= i * 2 + 1}
+        {@const line1 = i === 0 ? (transformed ? '3 encode_one → 1 encode_batch' : '3 encode_one calls') : i === 1 ? (transformed ? '2 ready + 2 empty · 0 → 5 ms' : '2 ready + 2 empty · 0 ms') : i === 2 ? '27,000 > 24,000' : transformed ? 'direct 0 polls / Q0' : t('client paused', '客户端暂停')}
+        {@const line2 = i === 0 ? (transformed ? 'run_step([A, B])' : 'run_step([A]) + run_step([B])') : i === 1 ? (transformed ? t('still 2 requests', '仍是 2 条请求') : t('collection starts now', '现在收集')) : i === 2 ? (transformed ? 'C deferred · HTTP 429 / 503' : 'C pending') : transformed ? 'hypothetical pump Q2' : t('reading stops', '停止读取')}
+        {#if phase >= i * 2}
+        <g data-recap-card={i}>
+          <rect x={x} y={y} width={phone ? 270 : 325} height={phone ? 51 : 104} rx="10" fill={current ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={current ? 'var(--gen)' : 'var(--accent)'} stroke-width={current ? 2 : 1} />
+          <text x={x + 12} y={y + (phone ? 15 : 23)} class="tag strong">{card.title} · {card.step}</text>
+          <text x={x + 12} y={y + (phone ? 32 : 53)} class="mono strong">{line1}</text>
+          <text x={x + 12} y={y + (phone ? 46 : 79)} class="tag">{line2}</text>
+          {#if !phone}<text x={x + 12} y={y + 95} class="tag">{i === 0 ? (transformed ? t('one call serves both', '一次调用服务两条') : t('separate calls', '分开调用')) : i === 1 ? (transformed ? t('teaching wait adds 5 ms', '教学等待增加 5 ms') : t('zero wait starts now', '零等待立即开始')) : i === 2 ? t('count, cost and admission', '条数、成本和准入') : t('no application queue', '不加应用队列')}</text>{/if}
+        </g>
+        {/if}
+      {/each}
+      {#if phase >= 8}
+        <rect x={phone ? 15 : 20} y={phone ? 296 : 316} width={phone ? 270 : 680} height={phone ? 40 : 62} rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+        <text x={W / 2} y={phone ? 320 : 352} text-anchor="middle" class="mono strong">{t('fresh constructed', '新构造')} A + B · {t('admitted', '已准入')} → weights + KV = ? GB</text>
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Next: weights + KV for admitted requests', '下一章：已准入请求的权重 + KV') : t('Next chapter: fit the admitted requests and loaded weights into one GPU budget.', '下一章：把已准入请求和已加载权重组进一份 GPU 预算。')}</text>
       {/if}
     </svg>
   </div>

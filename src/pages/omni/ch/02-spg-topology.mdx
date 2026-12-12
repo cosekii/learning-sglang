@@ -15,7 +15,7 @@ export const deep = await deepFor('omni-02-spg-topology');
 
 Step 1 reads the shipped Qwen3-Omni replica configuration and the model's placement code in SGLang-Omni. The animation starts from Chapter 1's six processes, splits the shared speech process into two for seven, then reveals the replica2 layout's first copies, added `talker_ar` copy and added `code2wav` copy. The visible process counts go from six to seven, then eight and nine. `code2wav` copy 1 moves from GPU 0 to GPU 1, while both added copies use GPU 2. These held states explain two configuration expansions; they do not mutate a running deployment or measure latency or throughput.
 
-This step covers layout only. Ch. 3 Step 1 covers replica routing, and Ch. 6 Steps 1–2 cover queue waits. Ch. 13 Steps 7–10 give this Qwen configuration's codec-state capacity, declared memory and measurement plan. Ch. 8 Steps 6–8 explain the one-change A/B method. This chapter does not choose a replica count or claim a Qwen replica speedup.
+This step covers layout only. Ch. 3 Step 1 covers replica routing, and Ch. 6 Steps 2–3 cover queue waits. Ch. 13 Steps 7–10 give this Qwen configuration's codec-state capacity, declared memory and measurement plan. Ch. 8 Steps 6–8 explain the one-change A/B method. This chapter does not choose a replica count or claim a Qwen replica speedup.
 
 Step 2 uses the pinned CPU-only `tail` unit test. One logical process contains `decode → postprocess`, and `num_replicas: 2` expands it into `tail@r0` and `tail@r1`. Each process replica keeps both member stages under the same replica index, giving `2 × 2 = 4` stage copies. The logical route stays `decode → postprocess`; choosing a concrete instance at send time belongs to Ch. 3 Step 1.
 
@@ -48,7 +48,7 @@ Steps 1–2 and 7–8 source revision: `sglang-omni origin/main@48ee40b2563492de
 
 第 1 步读取 SGLang-Omni 自带的 Qwen3-Omni 多副本配置和模型 placement 代码。动画从第 1 章的 6 个进程开始，先把语音共用进程拆成两个，得到 7 个；再依次形成 replica2 的第 1 份、新增的 `talker_ar` 第 2 份和新增的 `code2wav` 第 2 份。图上的进程数从 6 到 7，再到 8 和 9。`code2wav` 第 1 份从 GPU 0 挪到 GPU 1，两个新增份都用 GPU 2。这些停驻状态解释两份配置怎样展开，不表示修改正在运行的部署，也不测量延迟或吞吐量。
 
-本步只讲怎么摆。副本路由见第 3 章第 1 步，排队等待见第 6 章第 1–2 步。第 13 章第 7–10 步给出这份 Qwen 配置的codec 状态容量、声明显存和测量计划，第 8 章第 6–8 步讲单变量 A/B 方法。本章不替读者选副本数，也不声称 Qwen 副本已经提速。
+本步只讲怎么摆。副本路由见第 3 章第 1 步，排队等待见第 6 章第 2–3 步。第 13 章第 7–10 步给出这份 Qwen 配置的codec 状态容量、声明显存和测量计划，第 8 章第 6–8 步讲单变量 A/B 方法。本章不替读者选副本数，也不声称 Qwen 副本已经提速。
 
 第 2 步使用固定的 CPU `tail` 单测。一个逻辑进程包含 `decode → postprocess`，`num_replicas: 2` 把它展开成 `tail@r0` 和 `tail@r1`。每个进程副本的两个成员 stage 使用相同的副本编号，所以有 `2 × 2 = 4` 个 stage 副本。逻辑路线仍是 `decode → postprocess`，发送时怎样选具体实例见第 3 章第 1 步。
 
