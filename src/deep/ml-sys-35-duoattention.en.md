@@ -131,7 +131,7 @@ Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sgl
 - The grid has queries down the rows and keys across the columns. A query never reads a future key. Blue cells are allowed by both full causal attention and this streaming mask; grey cells are past pairs allowed only by full causal attention. Outlined cells wait for their chunk, and hatched cells are future pairs. Desktop shows all nine query rows. Phone shows q5 through q8, where all ten masked pairs occur, while the cards retain every chunk's counts.
 - Each chunk card identifies its query positions, allowed pairs against full causal pairs, and the logical cache during or after that chunk. Desktop spells out `position_ids`; phone gives the same positions as ranges. Orange cells are cached positions at the named time.
 - Pruning happens after the whole chunk, not between its queries. Position 2 remains available to q3 and q4 even though q5 masks it. Positions 4 and 5 remain available to q6 and q7.
-- The first after-chunk cache has three positions because sinks and recent positions overlap. The next two caches each have five. Desktop's final grid gives `45 causal = 35 allowed + 10 masked`. Phone writes `q0–4:15+q5–8:20=35 · 45−35=10`, so the total includes the earlier rows as well as the four visible rows. The closing line keeps the chain `one prompt → 3 chunk masks → 3 after-chunk cache sets`.
+- The first after-chunk cache has three positions because sinks and recent positions overlap. The next two caches each have five. Desktop's final grid gives `45 causal = 35 allowed + 10 masked`. Phone writes `q0–4:15+q5–8:20=35 · 45−35=10`, so the total includes the earlier rows as well as the four visible rows. The final summary keeps the chunk and cache evidence, then asks what changes when token 9 decodes.
 
 ### Formula and symbols
 
@@ -188,6 +188,67 @@ These are logical positions under the stated mask with after-chunk pruning. They
 
 ### Next
 
-This is the current last step. The chapter closes by distinguishing query chunks, masked pairs, and after-chunk cache sets. Q, K, V and output-projection reordering remain outside this chapter; no later step is presented as already written.
+Step 5 continues from the final streaming cache `{0,1,6,7,8}`. It decodes token 9, splits Q, K, V into retrieval and streaming head slices, and rejoins their outputs before the output projection.
 
 Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/light-duoattention/light-duoattention.md:37,71-77,91-105,120-122`. The source gives chunked prefill, the causal sink-or-recent mask, and absolute `position_ids`. The nine positions, three chunks, exact pair counts and after-chunk cache sets are a constructed teaching example.
+
+## Step 5 · Decode splits Q, K, V and rejoins head outputs
+
+**One sentence.** Token 9 uses full history for retrieval and sinks plus recent positions for streaming, then concatenates both head outputs before the output projection.
+
+### On the stage
+
+- This is one layer's constructed decode continuation from Step 4. `decode token 9` adds one token after the nine-position prompt. A `head slice` means the Q, K, V columns belonging to one head group. The two groups are not two individual heads, two models, or an equal split of all heads.
+- On desktop, orange fill marks cached KV cells. Blue outlines mark cells q9 reads. Grey marks cells not read after token 9; streaming position 6 becomes a dashed grey cell when it is pruned. The other grey positions were already absent from the streaming cache. Phone carries the same cache, read, prune and output records as changing text panels, without a colour legend for objects it does not draw.
+- Eight phases preserve the same records. They show the before caches, the Q/K/V split, K/V 9 appended, q9's two read sets, streaming position 6 pruned, both attention outputs, concatenation with the O projection still waiting, then the O projection.
+- Retrieval goes from positions 0–8 to 0–9 and reads all ten. Streaming goes from `{0,1,6,7,8}` to `{0,1,6,7,8,9}`, reads `{0,1,7,8,9}`, then drops position 6 and returns to five cached positions. Its recent three at q9 are `{7,8,9}`.
+- `y_R` and `y_S` are the two attention outputs. `concat` places them side by side along the head dimension. The existing O projection turns the joined values into `layer output 9`. The final frame retains the split, cache changes, read sets, outputs and projection; it does not open a new chapter question.
+
+### Formula and symbols
+
+$$C_R^-(9)=\{0,\ldots,8\},\qquad C_R(9)=C_R^-(9)\cup\{9\}$$
+$$C_S^-(9)=\{0,1,6,7,8\},\qquad C_S^+(9)=C_S^-(9)\cup\{9\}$$
+$$A_9=S\cup R_9,\qquad R_9=\{7,8,9\}$$
+$$C_S(9)=A_9,\qquad P_9=C_S^+(9)\setminus C_S(9)$$
+$$y=\operatorname{concat}_{\mathrm{head}}(y_R,y_S),\qquad z=W_Oy$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $C_R^-(9)$ | Retrieval cache before token 9 | All positions 0–8; Step 4 pruned only the streaming example |
+| $C_R(9)$ | Retrieval cache after appending token 9 | All positions 0–9 |
+| $C_S^-(9)$ | Streaming cache before token 9 | Step 4's final `{0,1,6,7,8}` |
+| $C_S^+(9)$ | Streaming cache after appending, before pruning | Step 4's cache plus position 9 |
+| $S$ | Sink positions | `{0,1}` from Step 2 |
+| $R_9$ | Recent three positions at q9 | `{7,8,9}` from the sliding rule in Step 3 |
+| $A_9$ | Positions streaming q9 reads | $S\cup R_9$ |
+| $C_S(9)$ | Streaming cache after token 9 | $A_9$ in this steady-state example |
+| $P_9$ | Positions pruned after token 9 | $C_S^+(9)\setminus C_S(9)$ |
+| $y_R,y_S$ | Retrieval and streaming attention outputs | The two output labels on the stage |
+| $y$ | Head outputs joined along the head dimension | `concat` on the stage |
+| $W_O$ | Existing output-projection weights | `O projection` on the stage; `light-duoattention.md:189-197` |
+| $z$ | This layer's output for token 9 | `layer output 9` on the stage |
+
+### The numbers on the stage
+
+| Head group | Before | After append | q9 reads | After token 9 | Pruned |
+|---|---|---|---|---|---|
+| Retrieval | `0–8 · 9 KV` | `0–9 · 10 KV` | `0–9 · 10 positions` | `0–9 · 10 KV` | none |
+| Streaming | `{0,1,6,7,8} · 5 KV` | `{0,1,6,7,8,9} · 6 KV` | `{0,1,7,8,9} · 5 positions` | `{0,1,7,8,9} · 5 KV` | `{6}` |
+
+The transition is therefore `9 → 10` retrieval positions and `5 → 6 → 5` streaming positions. `drop position 6` removes one position, not six tokens. Comparing 10 with 5 does not prove a 50% whole-model memory saving: head counts, head dimensions, K and V, other layers, weights and physical allocation are outside this example.
+
+### Implementation background · not drawn
+
+Before deployment, the implementation reorders Q, K and V projection-weight output rows so retrieval and streaming heads form consecutive groups. It expands KV-head assignments to Q heads with `repeat_interleave` for GQA, and reorders the O projection's input columns with the same head ordering (`light-duoattention.md:128-132,139-197`). This preprocessing avoids scatter/gather for these slices and concatenations. It does not remove attention, slicing, or the `torch.cat` operation, and it does not run again for every decode token.
+
+The integration passage names `enable_duo_attn` and replacement of native prefill in `FlashAttentionBackend.forward_extend` (`:124-126`). It does not establish a current upstream default or document the same flag's decode path, so this chapter makes neither claim.
+
+### Not expanded in this deep dive
+
+The stage does not cover trained head assignments, an exact retrieval-head fraction, physical cache layout, kernel workspaces, accuracy, or performance. Light-DuoAttention targets SM90 and was validated on H800; its author calls it experimental and potentially unsuitable for production (`:47-53`). The simple evaluation uses one H800 with `sink_size=128` and `recent_token=256` (`:206-210`), not this chapter's constructed 2 + 3 example. The article does not provide enough measurement protocol here to turn that evaluation into a production speed claim.
+
+### Next
+
+The chapter closes here. The layer output continues through the model. Across the five steps, the reader can now separate full-attention pair growth, retrieval and streaming read sets, sliding sink-plus-recent caches, after-chunk prefill pruning, and decode's split-and-concat path.
+
+Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/light-duoattention/light-duoattention.md:35,47-53,124-132,139-197,206-210`. The source gives the two decode caches, Q/K/V head slicing, concatenation, weight reordering and integration boundaries. Token 9 and all cache sets on this slide are constructed teaching values, not a server run.

@@ -1780,6 +1780,29 @@ if (DUO_STEP4_CHUNKS.map((chunk) => `${chunk.allowedPairs}/${chunk.fullPairs}`).
   throw new Error('DuoAttention chunked-prefill arithmetic drifted');
 }
 
+// Chapter 35 Step 5: token 9 decode splits head groups, then prunes only the streaming cache.
+export const DUO_STEP5_TOKEN = DUO_QUERY_AFTER + 1;
+export const DUO_STEP5_POSITIONS = Array.from({ length: DUO_STEP5_TOKEN + 1 }, (_, position) => position);
+export const DUO_STEP5_RETRIEVAL_BEFORE = [...DUO_STEP4_POSITIONS];
+export const DUO_STEP5_RETRIEVAL_DURING = [...DUO_STEP5_POSITIONS];
+export const DUO_STEP5_RETRIEVAL_READ = [...DUO_STEP5_RETRIEVAL_DURING];
+export const DUO_STEP5_RETRIEVAL_AFTER = [...DUO_STEP5_RETRIEVAL_DURING];
+export const DUO_STEP5_STREAM_BEFORE = [...DUO_STEP4_FINAL_CACHE];
+export const DUO_STEP5_STREAM_DURING = DUO_STEP5_POSITIONS.filter((position) => [...DUO_STEP5_STREAM_BEFORE, DUO_STEP5_TOKEN].includes(position));
+export const DUO_STEP5_STREAM_READ = DUO_STEP5_POSITIONS.filter((position) => DUO_SINK_POSITIONS.includes(position) || position >= DUO_STEP5_TOKEN - DUO_STREAM_RECENT_COUNT + 1);
+export const DUO_STEP5_STREAM_AFTER = [...DUO_STEP5_STREAM_READ];
+export const DUO_STEP5_STREAM_PRUNED = DUO_STEP5_STREAM_DURING.filter((position) => !DUO_STEP5_STREAM_AFTER.includes(position));
+if (DUO_STEP5_TOKEN !== 9
+  || DUO_STEP5_RETRIEVAL_BEFORE.length !== 9
+  || DUO_STEP5_RETRIEVAL_AFTER.length !== 10
+  || DUO_STEP5_STREAM_BEFORE.join(',') !== '0,1,6,7,8'
+  || DUO_STEP5_STREAM_DURING.join(',') !== '0,1,6,7,8,9'
+  || DUO_STEP5_STREAM_READ.join(',') !== '0,1,7,8,9'
+  || DUO_STEP5_STREAM_AFTER.join(',') !== '0,1,7,8,9'
+  || DUO_STEP5_STREAM_PRUNED.join(',') !== '6') {
+  throw new Error('DuoAttention decode-cache arithmetic drifted');
+}
+
 // Chapter 36: one manager's constructed admission example, pinned to AReaL 62d41759.
 export const STALENESS_BATCH_SIZE = 4;
 export const STALENESS_MAX_CONCURRENT = 10;

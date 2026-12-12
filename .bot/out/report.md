@@ -1,3 +1,19 @@
+## 2026-12-12 02:40 PST · lane k2 · ML Systems Ch.35 Step 5：decode 拆分、两路 cache 与输出拼接
+
+- **范围与选单**：开始 HEAD＝`7dbb039f`，工作树干净。Direction 中的 Ch.40 Steps 4／5 已由 `09bee2c4／a81c97f7` 推送，Ch.35 Step 4 已由 `8ba1415b` 推送；最新报告显示开放 ML P0／P1 均已有已推修复材料，本轮不重复返工。续写尚未完成的 **Ch.35 Step 5**，只改本步及 Step 4→5 接缝、共享数字、双语 deep／MDX、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本轮修复既有 review finding **0**，新增／关闭 finding **0／0**；Ch.35 保持 `ready:false`。
+- **机制与来源**：固定 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `light-duoattention.md:35,47-53,124-132,139-197,206-210`。Token 9 按 head 拆分 Q、K、V。Retrieval cache 从 0–8 变为 0–9，读取全部 10 格；streaming 从 `{0,1,6,7,8}` 变为 `{0,1,6,7,8,9}`，q9 读取 `{0,1,7,8,9}`，随后只丢掉位置 6，回到 5 格。两类输出先 concat，再进入已有 O projection。权重重排是部署前预处理，不是每个 token 重复执行；本章不声称当前 upstream 默认 flag、生产速度、准确率或整模型显存收益。
+- **动画与接缝**：Step 4 保留三块 mask 和块后 cache 证据，末相问 token 9 decode 时发生什么。Step 5 用八相依次演更新前 cache、Q/K/V 拆分、加入 K/V 9、q9 读取、裁掉位置 6、产生两类输出、concat 完成而 O projection 等待、O projection 完成。桌面用橙色 cache 格、蓝色读取描边和灰色不读格；手机用文字面板保留同一记录，不给未画出的格子配置颜色图例。末相保留完整 `split → two attention paths → concat → O projection → layer output 9` 链，不虚构下一章问题。
+- **独立复审与整改**：general reviewer 首轮 **NO-GO**，指出手机图例没有对应格子、`drop 6` 可能被读成丢掉六格、concat 与 O projection 同相完成。逐项改为手机文字记录、`drop position 6` 和八相顺序后，同一 reviewer 终审 **GO，无剩余 scoped must-fix**。R1–R6＝**12/12**；原十二项已评估 **22/22**，第 4 项图像检查 **unrun**，所以不写成 24/24。R1：「Token 9 让一组 head 读全部 10 格，另一组读 5 格并丢掉旧位置 6，再拼接两类输出得到本层结果。」内容洞 **0**，DOM 证据最终显示洞 **0**，scoped M/S/F/X＝**1/0/0/0**。以上是作者侧材料，不是协调 verdict 或真实儿童冷读。
+- **最终硬门**：`npm run build` **122 页**通过。Ch.35 transcript 连续两次 SHA-256 均为 `aa66296838397b840d1925bfb04939c9ab4fada04c2f2d2b022f5867ff919f2b`，**5 步、0 flags**；Step 5 readability **0 机械问题**；deep-check **ok（5 steps）**；zh-check **all clear**；英文整章及中文 Step 5 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。临时启用的 roster 已恢复为 `ready:false`，`transcript/README.md` 的生成器索引变化已还原。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/ml35-audit/report.json` 记录 **24 stage entries、140 ordinary＋4 reduced＝144 stage states、16 deep entries，`failures=[]`**。Steps 4／5 均覆盖英中桌面、中文 360／390／430 px、direct／previous、reduced-motion 和英中四宽 drawer。探针逐相核对 cache／read／pruned 集合、split→outputs→concat→projection 的边界、caption／ARIA、文字出界／重叠、颜色变量、手机纵向预算、drawer 焦点和 KaTeX／表格容纳；phase 6 明确为 `concat=complete, projection=waiting`。桌面最低可见 SVG **10.3295 CSS px**，手机最低 **10.0379 CSS px**，手机 controls 最大底边 **833.109375 px**。复跑：`BASE=http://localhost:4964/learning-sglang/ml-sys/ch/35-duoattention/ node scripts/ml35-audit.mjs`。
+- **图像与环境边界**：代表图 `.bot/out/ml35-audit/s5-en-1440-direct-p7.png` 与 `.bot/out/ml35-audit/s5-zh-390-direct-p7.png` 已生成；当前模型与 reviewer 均不能读取 PNG，**PNG 视觉检查和真实儿童冷读继续 unrun**，不声称通过。未运行真实 Light-DuoAttention、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4964** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4964`，打开 `http://localhost:4964/learning-sglang/ml-sys/ch/35-duoattention/?step=5`。下一单元先重读 direction，再取最老且无已推修复的合格 ML 项。
+
+**本轮总结（≤5 行）**：lane k2 给 ML Systems Ch.35 新增 Step 5，token 9 的 retrieval cache 为 9→10，streaming 为 5→6→5；两类输出先 concat，再进入 O projection。
+general reviewer 修后 GO：12/12、已评估原项 22/22、0＋0 洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 24 entries、144 stage states＋16 deep states 零失败，含 reduced-motion。代表图未目检；Ch.35 保持 `ready:false`。
+
+---
+
 ## 2026-12-11 22:32 PST · lane k1 · Omni-91：Ch.6 开场请求地图与结尾四条判断
 
 - **范围与选单**：开始 HEAD＝`c0aa6f7e`，工作树干净。Omni-114～122 已推，保持原样；Omni 没有开放 P0。按 direction 接续最老合格的整章项 **Omni-91**，只新增 Chapter 6 的 Step 1 请求地图和 Step 10 回收，原八步机械顺延为 Steps 2–9，机制不改；同步双语 deep／MDX、Ch.2 回指、plan、生成 transcript、定向审计和本报告，不改其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-91 修复材料**，新增／关闭 finding **0／0**，Omni-91 不自行关闭。

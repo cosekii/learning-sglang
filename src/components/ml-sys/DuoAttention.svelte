@@ -9,6 +9,7 @@
   import { DUO_CONTEXT_POSITIONS, DUO_STREAM_FIRST_COUNT, DUO_STREAM_RECENT_COUNT, DUO_RETRIEVAL_READ_POSITIONS, DUO_STREAM_READ_POSITIONS, DUO_RETRIEVAL_READ_COUNT, DUO_STREAM_READ_COUNT, DUO_STREAM_SKIPPED_COUNT } from '../../ml-sys/numbers';
   import { DUO_SINK_POSITIONS, DUO_QUERY_BEFORE, DUO_QUERY_AFTER, DUO_STEP3_POSITIONS, DUO_RECENT_BEFORE, DUO_RECENT_AFTER, DUO_STEP3_KEPT_COUNT } from '../../ml-sys/numbers';
   import { DUO_STEP4_POSITIONS, DUO_STEP4_QUERY_CELLS, DUO_STEP4_CHUNKS, DUO_STEP4_CHUNK_PHASES, DUO_STEP4_FULL_PAIRS, DUO_STEP4_ALLOWED_PAIRS, DUO_STEP4_SKIPPED_PAIRS, DUO_STEP4_FINAL_CACHE, DUO_STEP4_PHONE_SUMMARY } from '../../ml-sys/numbers';
+  import { DUO_STEP5_TOKEN, DUO_STEP5_POSITIONS, DUO_STEP5_RETRIEVAL_BEFORE, DUO_STEP5_RETRIEVAL_DURING, DUO_STEP5_RETRIEVAL_READ, DUO_STEP5_RETRIEVAL_AFTER, DUO_STEP5_STREAM_BEFORE, DUO_STEP5_STREAM_DURING, DUO_STEP5_STREAM_READ, DUO_STEP5_STREAM_AFTER, DUO_STEP5_STREAM_PRUNED } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -69,6 +70,20 @@
     mobileFootScope: 'Logical positions only · no time or byte claim',
     mobileFootScopeZh: '只讲逻辑位置 · 不推断耗时或字节数',
     phaseCount: 6, desktopH: 620, phoneH: 290,
+  }, {
+    caption: `Token ${DUO_STEP5_TOKEN} splits Q, K, V by head, then rejoins both outputs. Retrieval keeps 10 KV positions; streaming drops position 6 and keeps 5.`,
+    captionZh: `decode token ${DUO_STEP5_TOKEN} 按 head 拆分 Q、K、V，再拼接两类输出。retrieval 保留 10 格 KV；streaming 丢掉位置 6，保留 5 格。`,
+    title: 'Decode splits heads, then rejoins outputs', titleZh: 'decode 按 head 分算，再拼接输出',
+    mobileTitle: `Token ${DUO_STEP5_TOKEN} · split → attend → concat`, mobileTitleZh: `token ${DUO_STEP5_TOKEN} · 拆分 → 注意力 → 拼接`,
+    footSource: 'Source: light-duoattention.md:35,126,128-132,189-197 · constructed token-9 continuation.',
+    footSourceZh: '来源：light-duoattention.md 第 35、126、128–132、189–197 行 · token 9 构造续例。',
+    footScope: 'Logical head slices + KV sets · no whole-model memory, speed, accuracy or production claim.',
+    footScopeZh: '逻辑 head 切片与 KV 集合 · 不推断整模型显存、速度、准确率或生产适用性。',
+    mobileFootSource: 'Source: light-duoattention.md:35,126 · toy continuation',
+    mobileFootSourceZh: '来源：light-duoattention.md 第 35、126 行 · 构造续例',
+    mobileFootScope: 'Logical KV sets · no speed or memory claim',
+    mobileFootScopeZh: '只讲逻辑 KV 集合 · 不推断速度或显存',
+    phaseCount: 8, desktopH: 680, phoneH: 340,
   }];
   const panels = [
     { k: DUO_SHORT_PROMPT_K, tokens: DUO_SHORT_TOKENS, pairs: DUO_SHORT_SCORE_PAIRS },
@@ -157,6 +172,23 @@
     if (state === 'waiting') return [];
     return state === 'during' ? DUO_STEP4_CHUNKS[index].duringCache : DUO_STEP4_CHUNKS[index].afterCache;
   };
+  type Step5Head = 'retrieval' | 'streaming';
+  const step5Heads: Step5Head[] = ['retrieval', 'streaming'];
+  const step5Cache = (kind: Step5Head) => {
+    if (phase < 2) return kind === 'retrieval' ? DUO_STEP5_RETRIEVAL_BEFORE : DUO_STEP5_STREAM_BEFORE;
+    if (phase < 4) return kind === 'retrieval' ? DUO_STEP5_RETRIEVAL_DURING : DUO_STEP5_STREAM_DURING;
+    return kind === 'retrieval' ? DUO_STEP5_RETRIEVAL_AFTER : DUO_STEP5_STREAM_AFTER;
+  };
+  const step5Read = (kind: Step5Head) => phase >= 3
+    ? kind === 'retrieval' ? DUO_STEP5_RETRIEVAL_READ : DUO_STEP5_STREAM_READ
+    : [];
+  const step5Pruned = (kind: Step5Head) => phase >= 4 && kind === 'streaming' ? DUO_STEP5_STREAM_PRUNED : [];
+  const step5CellState = (kind: Step5Head, position: number) => {
+    if (step5Pruned(kind).includes(position)) return 'pruned';
+    if (!step5Cache(kind).includes(position)) return 'absent';
+    return step5Read(kind).includes(position) ? 'read' : 'cached';
+  };
+  const step5Flow = (start: number) => phase >= start ? 'complete' : 'waiting';
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -283,7 +315,7 @@
         {@const gridY = phone ? 130 : 174}
         {@const cell = phone ? 14 : 24}
         <text x={phone ? 18 : 30} y={phone ? 48 : 58} class="label" opacity={phone && phase >= 5 ? 0 : 1}>{t('chunked prefill = process 3 queries at a time', 'chunked prefill = 每次处理 3 个 query')}</text>
-        {#if phone}<text x="18" y="48" class="small strong" opacity={phase >= 5 ? 1 : 0} style="transition: opacity 300ms">{t('3 chunk masks · 3 after-chunk cache sets', '3 个 chunk mask · 3 组块后 cache')}</text>{/if}
+        {#if phone}<text x="18" y="48" class="small strong" opacity={phase >= 5 ? 1 : 0} style="transition: opacity 300ms">{t('3 chunks done · next: decode token 9', '3 块完成 · 下一步 decode token 9')}</text>{/if}
         <text x={phone ? 18 : 30} y={phone ? 66 : 80} class="small">{phone ? t('position_ids = q (absolute query position)', 'position_ids = q（query 的绝对位置）') : t('position_ids = absolute query positions · recent 3 includes the query', 'position_ids = query 的绝对位置 · 最近 3 格包含当前 query')}</text>
         <text x={phone ? 18 : 30} y={phone ? 84 : 102} class="tiny">{phone ? t('recent 3 = q−2…q · key≤q · sink OR recent', 'recent 3 = q−2…q · key≤q · sink 或 recent') : t('causal rule: key ≤ query; then sink OR latest 3', '因果规则：key ≤ query，再取 sink 或最近 3 格')}</text>
         <text x={phone ? 18 : 30} y={phone ? 96 : 124} class="tiny">
@@ -347,8 +379,113 @@
           {phone ? DUO_STEP4_PHONE_SUMMARY : $lang === 'zh' ? `${DUO_STEP4_FULL_PAIRS} 因果 = ${DUO_STEP4_ALLOWED_PAIRS} 保留 + ${DUO_STEP4_SKIPPED_PAIRS} 遮住` : `${DUO_STEP4_FULL_PAIRS} causal = ${DUO_STEP4_ALLOWED_PAIRS} allowed + ${DUO_STEP4_SKIPPED_PAIRS} masked`}
         </text>
         {#if !phone}<text x={W / 2} y="568" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0} style="transition: opacity 300ms">
-          {t('One prompt → 3 chunk masks → 3 after-chunk cache sets.', '一份 prompt → 3 个 chunk mask → 3 组块后 cache。')}
+          {t('Streaming KV is {0,1,6,7,8}. What changes when token 9 decodes?', 'streaming KV 是 {0,1,6,7,8}。token 9 decode 时会发生什么？')}
         </text>{/if}
+      {/if}
+
+      {#if step === 4}
+        <text x={phone ? 18 : 30} y={phone ? 48 : 58} class="label">{t(`decode token ${DUO_STEP5_TOKEN} = one token after Step 4's prompt`, `decode token ${DUO_STEP5_TOKEN} = 在第 4 步 prompt 后再加 1 个 token`)}</text>
+        <text x={phone ? 18 : 30} y={phone ? 64 : 82} class="small">{t("head slice = one head group's Q, K, V columns", 'head slice = 一组 head 对应的 Q、K、V 列')}</text>
+        {#if !phone}<text x="30" y="106" class="tiny">
+          <tspan fill="var(--gen)">■</tspan> {t('KV cached', 'KV 已缓存')}
+          {#if phase >= 3}<tspan fill="var(--accent)">□</tspan> {t('q9 reads', 'q9 读取')}{/if}
+          <tspan fill="var(--muted)">■</tspan> {t('not read after token 9', 'token 9 后不读')}
+        </text>{/if}
+
+        {#if phone}
+          <g data-step5-flow="split" data-state={step5Flow(1)}>
+            <rect x="60" y="92" width="180" height="26" rx="7" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="150" y="109" text-anchor="middle" class="tiny strong">Q, K, V · {t('split by head', '按 head 拆分')}</text>
+            {#if phase >= 1}
+              <line x1="112" y1="118" x2="79" y2="126" stroke="var(--accent)" />
+              <line x1="188" y1="118" x2="221" y2="126" stroke="var(--accent)" />
+            {/if}
+          </g>
+          {#each step5Heads as kind, index}
+            {@const x = 12 + index * 142}
+            {@const cache = step5Cache(kind)}
+            <g data-step5-phone={kind} data-cache={cache.join(',')} data-read={step5Read(kind).join(',')} data-pruned={step5Pruned(kind).join(',')}>
+              <rect {x} y="126" width="134" height="118" rx="8" fill="var(--panel)" stroke="var(--line)" />
+              <text x={x + 8} y="142" class="tiny strong">{kind === 'retrieval' ? 'RETRIEVAL' : 'STREAMING'}</text>
+              <text x={x + 8} y="156" class="tiny">{kind === 'retrieval' ? t('head group · full', 'head 组 · 全量') : t('head group · sink+recent', 'head 组 · sink+recent')}</text>
+              <text x={x + 8} y="172" class="tiny">{kind === 'retrieval' ? t('before 0–8 · 9 KV', '之前 0–8 · 9 格') : t('before 0,1,6,7,8 · 5', '之前 0、1、6、7、8 · 5 格')}</text>
+              <text x={x + 8} y="188" class="tiny">
+                {#if phase >= 2}{kind === 'retrieval' ? t('cache 0–9 · 10 KV', 'cache 0–9 · 10 格') : t('+9 → 6 KV', '加入 9 → 6 格')}{:else}{t('append 9 · wait', '加入 9 · 等待')}{/if}
+              </text>
+              <text x={x + 8} y="204" class="tiny">
+                {#if phase >= 3}{kind === 'retrieval' ? t('q9: all 10 read', 'q9：读取全部 10 格') : t('read 0,1,7,8,9', '读取 0、1、7、8、9')}{:else}{t('q9 read · wait', 'q9 读取 · 等待')}{/if}
+              </text>
+              <text x={x + 8} y="220" class="tiny">
+                {#if phase >= 4}{kind === 'retrieval' ? t('after: 10 KV', '之后：10 格') : t('drop position 6 → 5 KV', '丢掉位置 6 → 5 格')}{:else}{t('after · wait', '之后 · 等待')}{/if}
+              </text>
+              <text x={x + 8} y="236" class="tiny strong" data-step5-flow="outputs" data-state={step5Flow(5)}>{phase >= 5 ? `${kind === 'retrieval' ? 'y_R' : 'y_S'} · ${t('attention output', '注意力输出')}` : `${kind === 'retrieval' ? 'y_R' : 'y_S'} · ${t('waiting', '等待')}`}</text>
+            </g>
+          {/each}
+          <g data-step5-flow="concat" data-state={step5Flow(6)}>
+            <rect x="12" y="252" width="276" height="48" rx="8" fill={phase >= 6 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase >= 6 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase >= 6 ? undefined : '4 3'} />
+            <text x="24" y="269" class="tiny strong">{phase >= 6 ? `concat = ${t('join y_R + y_S by head', '按 head 拼接 y_R + y_S')}` : t('concat · waiting for both outputs', 'concat · 等待两类输出')}</text>
+            <text x="24" y="289" class="tiny" data-step5-flow="projection" data-state={step5Flow(7)}>{phase < 7 ? t('O projection · waiting for concat', 'O projection · 等待 concat') : ''}</text>
+          </g>
+          <text data-step5-summary x="24" y="289" class="tiny" opacity={phase >= 7 ? 1 : 0} style="transition: opacity 300ms">O projection → layer output {DUO_STEP5_TOKEN}</text>
+        {:else}
+          <g data-step5-flow="split" data-state={step5Flow(1)}>
+            <rect x="220" y="120" width="280" height="38" rx="9" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="360" y="144" text-anchor="middle" class="small strong">Q, K, V · token {DUO_STEP5_TOKEN} · {t('split by head', '按 head 拆分')}</text>
+            {#if phase >= 1}
+              <line x1="292" y1="158" x2="185" y2="180" stroke="var(--accent)" stroke-width="2" />
+              <line x1="428" y1="158" x2="535" y2="180" stroke="var(--accent)" stroke-width="2" />
+            {/if}
+          </g>
+          {#each step5Heads as kind, index}
+            {@const x = 20 + index * 350}
+            {@const cache = step5Cache(kind)}
+            <g data-step5-panel={kind}>
+              <rect {x} y="180" width="330" height="250" rx="10" fill="var(--panel)" stroke="var(--line)" />
+              <text x={x + 16} y="204" class="small strong">{kind === 'retrieval' ? 'RETRIEVAL-HEAD GROUP' : 'STREAMING-HEAD GROUP'}</text>
+              <text x={x + 16} y="226" class="tiny">{kind === 'retrieval' ? t('full attention · all history', '全注意力 · 全部历史') : t('streaming attention · sinks + recent', '流式注意力 · sink + recent')}</text>
+              <text x={x + 16} y="250" class="tiny">{kind === 'retrieval' ? t('before: 0–8 · 9 KV', '之前：0–8 · 9 格 KV') : t('before: {0,1,6,7,8} · 5 KV', '之前：{0,1,6,7,8} · 5 格 KV')}</text>
+              {#each DUO_STEP5_POSITIONS as position}
+                {@const state = step5CellState(kind, position)}
+                <rect data-step5-cell={`${kind}-${position}`} data-step5-head={kind} data-position={position} data-step5-state={state}
+                  x={x + 16 + position * 30} y="264" width="24" height="24" rx="4"
+                  fill={state === 'read' || state === 'cached' ? 'var(--gen)' : 'var(--muted)'}
+                  fill-opacity={state === 'read' || state === 'cached' ? 0.26 : 0.16}
+                  stroke={state === 'read' ? 'var(--accent)' : state === 'cached' ? 'var(--gen)' : 'var(--muted)'}
+                  stroke-width={state === 'read' ? 2.5 : 1} stroke-dasharray={state === 'pruned' ? '3 2' : undefined} />
+                <text x={x + 28 + position * 30} y="281" text-anchor="middle" class="celltext">{position}</text>
+              {/each}
+              <text x={x + 16} y="312" class="tiny">
+                {#if phase >= 2}{kind === 'retrieval' ? t('append K/V 9 → 0–9 · 10 KV', '加入 K/V 9 → 0–9 · 10 格 KV') : t('append 9: {0,1,6,7,8} + 9 → 6 KV', '加入 9：{0,1,6,7,8} + 9 → 6 格 KV')}{:else}{t('append K/V 9 · waiting', '加入 K/V 9 · 等待')}{/if}
+              </text>
+              <text x={x + 16} y="336" class="tiny">
+                {#if phase >= 3}{kind === 'retrieval' ? t('q9 reads 0–9 · all 10 positions', 'q9 读取 0–9 · 全部 10 个位置') : t('q9 reads {0,1,7,8,9} · 6 not read', 'q9 读取 {0,1,7,8,9} · 不读 6')}{:else}{t('q9 read · waiting', 'q9 读取 · 等待')}{/if}
+              </text>
+              <text x={x + 16} y="360" class="tiny">
+                {#if phase >= 4}{kind === 'retrieval' ? t('after: 0–9 · 10 KV · no pruning', '之后：0–9 · 10 格 KV · 不裁剪') : t('after: drop position 6 → 5 KV', '之后：丢掉位置 6 → 5 格 KV')}{:else}{t('after q9 · waiting', 'token 9 之后 · 等待')}{/if}
+              </text>
+              <text x={x + 16} y="384" class="tiny">{kind === 'retrieval' ? t('retrieval keeps full history', 'retrieval 保留全部历史') : t('recent 3 at q9 = {7,8,9}', 'q9 的 recent 3 = {7,8,9}')}</text>
+              <text x={x + 16} y="412" class="small strong" data-step5-flow="outputs" data-state={step5Flow(5)}>{phase >= 5 ? `${kind === 'retrieval' ? 'y_R' : 'y_S'} · ${t('attention output', '注意力输出')}` : `${kind === 'retrieval' ? 'y_R' : 'y_S'} · ${t('waiting', '等待')}`}</text>
+            </g>
+          {/each}
+          {#if phase >= 5}
+            <line x1="185" y1="430" x2="292" y2="458" stroke="var(--accent)" stroke-width="2" />
+            <line x1="535" y1="430" x2="428" y2="458" stroke="var(--accent)" stroke-width="2" />
+          {/if}
+          <g data-step5-flow="concat" data-state={step5Flow(6)}>
+            <rect x="200" y="458" width="320" height="58" rx="9" fill={phase >= 6 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase >= 6 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase >= 6 ? undefined : '4 3'} />
+            <text x="360" y="482" text-anchor="middle" class="small strong">{phase >= 6 ? t('CONCAT ALONG HEAD DIMENSION', '按 HEAD 维度拼接') : t('CONCAT · WAITING FOR BOTH OUTPUTS', 'CONCAT · 等待两类输出')}</text>
+            <text x="360" y="505" text-anchor="middle" class="tiny">{phase >= 6 ? t('put y_R and y_S side by side', '把 y_R 和 y_S 按 head 并排拼接') : 'y_R + y_S'}</text>
+          </g>
+          {#if phase >= 7}<line x1="360" y1="516" x2="360" y2="536" stroke="var(--accent)" stroke-width="2" />{/if}
+          <g data-step5-flow="projection" data-state={step5Flow(7)}>
+            <rect x="200" y="536" width="320" height="58" rx="9" fill={phase >= 7 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase >= 7 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase >= 7 ? undefined : '4 3'} />
+            <text x="360" y="560" text-anchor="middle" class="small strong">{phase >= 7 ? `O projection → layer output ${DUO_STEP5_TOKEN}` : t('O projection · waiting for concat', 'O projection · 等待 concat')}</text>
+            <text x="360" y="583" text-anchor="middle" class="tiny">{t('existing output weights produce this layer’s output', '已有输出权重生成本层输出')}</text>
+          </g>
+          <text data-step5-summary x="360" y="620" text-anchor="middle" class="small strong" opacity={phase >= 7 ? 1 : 0} style="transition: opacity 300ms">
+            {t(`split Q,K,V → two attention paths → concat → O projection → layer output ${DUO_STEP5_TOKEN}`, `拆分 Q、K、V → 两路注意力 → concat → O projection → 本层输出 ${DUO_STEP5_TOKEN}`)}
+          </text>
+        {/if}
       {/if}
       <text x={W / 2} y={H - (step >= 1 && !phone ? 32 : 26)} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFootSource, cur.mobileFootSourceZh) : t(cur.footSource, cur.footSourceZh)}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFootScope, cur.mobileFootScopeZh) : t(cur.footScope, cur.footScopeZh)}</text>
@@ -376,5 +513,6 @@
     .result { font-size: 13px; }
     .celltext { font-size: 11px; }
     figure[data-animation-step="3"] .tiny, figure[data-animation-step="3"] .celltext { font-size: 10px; }
+    figure[data-animation-step="4"] .canvas { max-width: 300px; margin-inline: auto; }
   }
 </style>

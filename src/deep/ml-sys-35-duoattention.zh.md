@@ -131,7 +131,7 @@ Token 8 到来后，token 5 离开 recent window。两个 sink 加三格最近�
 - 网格纵轴是 query，横轴是 key。Query 不读未来 key。蓝格同时被全因果注意力和这里的 streaming mask 保留；灰格是全因果注意力能读、这里遮住的过去分数对。空心格等待所属 chunk，斜线格是未来分数对。桌面显示全部 9 个 query 行；手机显示出现全部 10 个遮住分数对的 q5 到 q8，各块计数仍保留在卡片上。
 - 每张 chunk 卡标明 query 位置、保留数与全因果数，以及块中或块后的逻辑 cache。桌面写出 `position_ids`，手机用范围表示同一组位置。橙格是所写时刻的缓存位置。
 - 裁剪发生在整个 chunk 算完后，不在块内 query 之间。Q5 虽然遮住位置 2，q3、q4 仍需要它；q6、q7 也仍需要位置 4、5。
-- 第一块后的 cache 只有 3 格，因为 sink 与 recent 重叠。后两块各有 5 格。桌面末相网格给出 `45 个因果对 = 保留 35 + 遮住 10`；手机写 `q0–4:15+q5–8:20=35 · 45−35=10`，明确总数也包括未画出的前 5 行。末行保留「一份 prompt → 3 个 chunk mask → 3 组块后 cache」这条链。
+- 第一块后的 cache 只有 3 格，因为 sink 与 recent 重叠。后两块各有 5 格。桌面末相网格给出 `45 个因果对 = 保留 35 + 遮住 10`；手机写 `q0–4:15+q5–8:20=35 · 45−35=10`，明确总数也包括未画出的前 5 行。末相保留各块和 cache 的证据，再问 token 9 decode 时会发生什么。
 
 ### 公式与符号
 
@@ -188,6 +188,67 @@ $$A=6+14+15=35,\qquad M=45-35=10$$
 
 ### 接下来
 
-这是当前最后一步。本章以分清 query chunk、遮住的分数对和块后 cache 集合收尾。Q、K、V 与输出投影的重排不在本章范围内，不把尚未写入的步骤当作下一步。
+第 5 步从最后的 streaming cache `{0,1,6,7,8}` 继续，decode token 9，把 Q、K、V 按 retrieval 和 streaming head 切片，再把两类输出拼接后送入输出投影。
 
 来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/light-duoattention/light-duoattention.md:37,71-77,91-105,120-122`。来源给出 chunked prefill、因果的 sink 或 recent mask，以及绝对 `position_ids`。9 个位置、3 个 chunk、精确分数对计数和块后 cache 集合均为教学构造例。
+
+## 第 5 步 · decode 拆分 Q、K、V，再拼接 head 输出
+
+**一句话。** Token 9 让 retrieval 读取全部历史，让 streaming 读取 sink 和最近位置，再把两类 head 输出拼接后送入输出投影。
+
+### 图上是什么
+
+- 这是同一层从第 4 步继续的 decode 构造例。`decode token 9` 是在 9 位置 prompt 后再加 1 个 token。`head slice` 指一组 head 对应的 Q、K、V 列。两组不是两个单独的 head、两个模型，也不表示全部 head 各占一半。
+- 桌面上，橙色填充表示已缓存 KV 格，蓝色描边表示 q9 读取的格子，灰色表示 token 9 后不读的格子。Streaming 的位置 6 被裁剪时变成灰色虚线格；其他灰格此前就不在 streaming cache 中。手机用文字面板改变同样的 cache、读取、裁剪和输出记录，不为未画出的对象配置颜色图例。
+- 八相始终沿用同一份记录：更新前的 cache、Q/K/V 拆分、加入 K/V 9、q9 的两组读取集合、裁掉 streaming 位置 6、产生两类注意力输出、完成 concat 而 O projection 仍等待，最后进入 O projection。
+- Retrieval 从位置 0–8 变为 0–9，读取全部 10 格。Streaming 从 `{0,1,6,7,8}` 变为 `{0,1,6,7,8,9}`，读取 `{0,1,7,8,9}`，随后丢掉位置 6，cache 回到 5 格。Q9 的最近 3 格是 `{7,8,9}`。
+- `y_R` 和 `y_S` 是两类注意力输出。`concat` 把它们按 head 维度并排拼接。已有 O projection 把拼接结果变成 `layer output 9`。末相保留拆分、cache 变化、读取集合、输出和投影，不抛出新的章节问题。
+
+### 公式与符号
+
+$$C_R^-(9)=\{0,\ldots,8\},\qquad C_R(9)=C_R^-(9)\cup\{9\}$$
+$$C_S^-(9)=\{0,1,6,7,8\},\qquad C_S^+(9)=C_S^-(9)\cup\{9\}$$
+$$A_9=S\cup R_9,\qquad R_9=\{7,8,9\}$$
+$$C_S(9)=A_9,\qquad P_9=C_S^+(9)\setminus C_S(9)$$
+$$y=\operatorname{concat}_{\mathrm{head}}(y_R,y_S),\qquad z=W_Oy$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $C_R^-(9)$ | Token 9 前的 retrieval cache | 全部位置 0–8；第 4 步只裁剪 streaming 示例 |
+| $C_R(9)$ | 加入 token 9 后的 retrieval cache | 全部位置 0–9 |
+| $C_S^-(9)$ | Token 9 前的 streaming cache | 第 4 步最后的 `{0,1,6,7,8}` |
+| $C_S^+(9)$ | 加入后、裁剪前的 streaming cache | 第 4 步的 cache 加位置 9 |
+| $S$ | Sink 位置 | 第 2 步的 `{0,1}` |
+| $R_9$ | Q9 最近 3 个位置 | 第 3 步滑动规则得到的 `{7,8,9}` |
+| $A_9$ | Streaming q9 读取的位置 | $S\cup R_9$ |
+| $C_S(9)$ | Token 9 后的 streaming cache | 本稳定状态例中的 $A_9$ |
+| $P_9$ | Token 9 后裁掉的位置 | $C_S^+(9)\setminus C_S(9)$ |
+| $y_R,y_S$ | Retrieval 和 streaming 的注意力输出 | 图上的两个输出标签 |
+| $y$ | 按 head 维度拼接的输出 | 图上的 `concat` |
+| $W_O$ | 已有输出投影权重 | 图上的 `O projection`；`light-duoattention.md:189-197` |
+| $z$ | 本层对 token 9 的输出 | 图上的 `layer output 9` |
+
+### 代入图上的数
+
+| Head 组 | 之前 | 加入后 | q9 读取 | Token 9 之后 | 裁掉 |
+|---|---|---|---|---|---|
+| Retrieval | `0–8 · 9 格 KV` | `0–9 · 10 格 KV` | `0–9 · 10 个位置` | `0–9 · 10 格 KV` | 无 |
+| Streaming | `{0,1,6,7,8} · 5 格 KV` | `{0,1,6,7,8,9} · 6 格 KV` | `{0,1,7,8,9} · 5 个位置` | `{0,1,7,8,9} · 5 格 KV` | `{6}` |
+
+因此，retrieval 的位置数是 `9 → 10`，streaming 是 `5 → 6 → 5`。`drop position 6` 是只丢掉位置 6 这一格，不是丢掉 6 个 token。10 与 5 的对比不能证明整模型显存节省 50%：head 数、head 维度、K 和 V、其他层、权重与物理分配都不在这个例子里。
+
+### 实现背景 · 不画到台上
+
+部署前，实现会重排 Q、K、V 投影权重的输出行，让 retrieval 和 streaming head 各自形成连续分组。对 GQA，它用 `repeat_interleave` 把 KV head 分配扩展到 Q head，并按同一 head 顺序重排 O projection 的输入列（`light-duoattention.md:128-132,139-197`）。这项预处理避免这些切片和拼接使用 scatter/gather，但不会删除注意力、切片或 `torch.cat`，也不会在每个 decode token 上重新运行。
+
+集成段落提到 `enable_duo_attn`，以及在 `FlashAttentionBackend.forward_extend` 中替换原生 prefill（`:124-126`）。这段没有证明当前 upstream 的默认值，也没有说明同一个 flag 的 decode 路径，所以本章不作这两种声明。
+
+### 本步不展开
+
+舞台不讲训练得到的 head 分配、retrieval head 的具体比例、物理 cache 布局、kernel 工作区、准确率或性能。Light-DuoAttention 面向 SM90，并在 H800 上验证；作者称它为实验项目，可能不适合生产（`:47-53`）。简单性能评估使用一张 H800、`sink_size=128` 和 `recent_token=256`（`:206-210`），与本章构造的 2 + 3 例子不同。这段文章没有给出足够的测量协议，不能据此声称生产环境提速。
+
+### 接下来
+
+本章到此结束。本层输出继续进入模型后续计算。读完五步，读者可以分清全注意力的分数对增长、retrieval 与 streaming 的读取集合、滑动的 sink + recent cache、chunked prefill 的块后裁剪，以及 decode 的拆分与拼接路径。
+
+来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/light-duoattention/light-duoattention.md:35,47-53,124-132,139-197,206-210`。来源给出 decode 的两份 cache、Q/K/V head 切片、拼接、权重重排和集成边界。Token 9 与图上的 cache 集合都是教学构造值，不是服务器实测。
