@@ -75,7 +75,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [290, 296, 296, 296, 296, 258] : [390, 420, 440, 430, 360, 390])[step]);
+  const H = $derived((phone ? [278, 278, 278, 276, 278, 240] : [390, 420, 440, 430, 360, 390])[step]);
 
   const PHASE_COUNTS = [3, 4, 8, 4, 5, 5];
   const PHASE_MS = 1500;
@@ -382,10 +382,10 @@
             <text x="184" y="192" class="tag" fill="var(--accent)">{t('new session', '新会话')}</text>
           {/if}
 
-          <text x="16" y="240" class="pt">·</text>
-          <text x="26" y="240" class="detail" fill={phase === 3 ? 'var(--accent)' : 'var(--muted)'}>{t('app gone: live helper undoes', '应用没了：活着的 helper 撤销')}</text>
-          <text x="16" y="264" class="pt">·</text>
-          <text x="26" y="264" class="detail" fill={phase >= 6 ? 'var(--accent)' : 'var(--muted)'}>{t('helper gone: next helper recovers', 'helper 没了：下一个恢复')}</text>
+          <text x="16" y="226" class="pt">·</text>
+          <text x="26" y="226" class="detail" fill={phase === 3 ? 'var(--accent)' : 'var(--muted)'}>{t('app gone: live helper undoes', '应用没了：活着的 helper 撤销')}</text>
+          <text x="16" y="250" class="pt">·</text>
+          <text x="26" y="250" class="detail" fill={phase >= 6 ? 'var(--accent)' : 'var(--muted)'}>{t('helper gone: next helper recovers', 'helper 没了：下一个恢复')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`each call ≤ ${VOXT_MUTE_CALL_TIMEOUT_MS / 1000} s · a late notice is ignored`, `一次调用 ≤ ${VOXT_MUTE_CALL_TIMEOUT_MS / 1000} 秒 · 迟到通知不算`)}</text>
         {/if}
       {/if}
@@ -472,7 +472,7 @@
           <text x="150" y="204" text-anchor="middle" class="detail" fill={phase === 3 ? 'var(--fg)' : 'var(--accent)'}>
             {phase === 0 ? t('claim on A', '认领 A') : phase === 1 ? t('old back, B taken', '交回 A，接管 B') : phase === 2 ? t('B stays yours', 'B 归你') : t('Mac asleep · sound back', 'Mac 睡了 · 声音都回来了')}
           </text>
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('a muted device is never claimed', '已静音的设备不接管')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('a muted device is never claimed', '已静音的设备不接管')}</text>
           <text x="16" y="228" class="pt">·</text>
           <text x="26" y="228" class="detail">{t("UID = a device's stable identity;", 'UID = 设备在系统里的固定身份；')}</text>
           <text x="26" y="246" class="detail">{t('a number can be reused or change on reconnect', '编号会重复，重连也会变')}</text>
@@ -522,9 +522,9 @@
           {/if}
           <text x="276" y={phase === 2 ? 144 : 160} text-anchor="end" class="tag">{phase === 2 ? `${VOXT_MUTE_NOTE_MS / 1000} s` : phase >= 3 ? t('cleared', '已消失') : ''}</text>
 
-          <rect x="12" y="214" width="276" height="52" rx="8" fill="var(--bg)" stroke={fm === 'timeout' ? 'var(--accent)' : 'var(--line)'} />
-          <text x="24" y="234" class="boxtitle">{t('3 · NO ANSWER', '3 · 没有回答')}</text>
-          <text x="24" y="254" class="mono">{t('claim uncertain; release goes; no pill', '认领条不确定；照常释放；不显示浮窗')}</text>
+          <rect x="12" y="208" width="276" height="48" rx="8" fill="var(--bg)" stroke={fm === 'timeout' ? 'var(--accent)' : 'var(--line)'} />
+          <text x="24" y="228" class="boxtitle">{t('3 · NO ANSWER', '3 · 没有回答')}</text>
+          <text x="24" y="246" class="mono">{t('claim uncertain; release goes; no pill', '认领条不确定；照常释放；不显示浮窗')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('the recording keeps going in all three', '三种情况录音都继续')}</text>
         {/if}
       {/if}
@@ -545,11 +545,11 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('a new session also releases the old one at once', '开了下一个会话，也立即释放旧的')}</text>
         {:else}
           {#each ['STOP', 'CANCEL', 'FAIL', 'SWITCH OFF'] as label, i}
-            <rect x="12" y={64 + i * 42} width="276" height="40" rx="8" fill="var(--bg)" stroke={phase === i + 1 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="24" y={64 + i * 42 + 16} class="boxtitle">{label === 'SWITCH OFF' ? t('SWITCH OFF', '关掉开关') : t(label, ['停止', '取消', '出错', '关掉开关'][i])}</text>
-            <rect x="130" y={64 + i * 42 + 12} width="86" height="18" rx="9" fill={phase >= i + 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= i + 1 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="173" y={64 + i * 42 + 25} text-anchor="middle" class="tag" data-end-row={i} data-end-state={phase >= i + 1 ? 'back' : 'muted'}>{phase >= i + 1 ? t('back', '恢复') : t('muted', '静音')}</text>
-            <text x="226" y={64 + i * 42 + 25} class="tag">{i === 0 ? t('stop sound', '结束音') : t('no stop', '不播')}</text>
+            <rect x="12" y={64 + i * 40} width="276" height="36" rx="8" fill="var(--bg)" stroke={phase === i + 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="24" y={64 + i * 40 + 16} class="boxtitle">{label === 'SWITCH OFF' ? t('SWITCH OFF', '关掉开关') : t(label, ['停止', '取消', '出错', '关掉开关'][i])}</text>
+            <rect x="130" y={64 + i * 40 + 12} width="86" height="18" rx="9" fill={phase >= i + 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= i + 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="173" y={64 + i * 40 + 25} text-anchor="middle" class="tag" data-end-row={i} data-end-state={phase >= i + 1 ? 'back' : 'muted'}>{phase >= i + 1 ? t('back', '恢复') : t('muted', '静音')}</text>
+            <text x="226" y={64 + i * 40 + 25} class="tag">{i === 0 ? t('stop sound', '结束音') : t('no stop', '不播')}</text>
           {/each}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('all four release the output at once', '四种都立即恢复输出')}</text>
         {/if}
