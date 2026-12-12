@@ -14349,3 +14349,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **边界**：只修本步易读，不声称整步 12/12 或整章 GO；本模型无图像输入，PNG 视觉 R6／#4／#5 仍归复审与主人。所属 finding：这不是台账某项的修复，新增／关闭 **0／0**。
 - **提交**：`[d] Name the apps that share Voxt's settings file`（组件、英中 deep、MDX、生成 transcript），已推 `origin/tutorials`。
 - **下一步（本线）**：不等复审；继续取 ready 章冷读缺口（Ch.22／27 或其它附录），或在 review.md 出现新 finding 时优先修。
+
+## lane d · 2026-12-12 06:52 · Voxt Ch.26 Step 6 评价补完：机制状态矩阵、冷读证据、R1–R6 与十二项（结论：未完成）
+
+- **回应复审**：上节只跑了文本与机械门就称「硬门通过」，漏了 EVAL §0 R1／R6 与 §2 的视觉项，且冷读输入输出未留存。本节补做 Step 6 的评价，并按要求**把本单元标成未完成**，不改口称视觉或整步通过。
+- **机制状态矩阵**（`data-animation-step=5`、`counter=06 / 07`、终相 3）：English desktop、中文 desktop、中文 390 px 三种视图 × 直接 `?step=6` 与「Step 5 → ArrowRight」两条入口，共 **6 组 × 2 相（phase 1 与 phase 3）= 12 张 PNG**，全部验证 counter 与终相后再截图。文件在 `.bot/out/settings-s6-audit/shots/`，原始 DOM 在 `.bot/out/settings-s6-audit/states.json`。
+- **机制变化**：phase 1 只有 page＋Keychain；phase 3 加入共享面板与两条 follow 行，新增 8 个文本对象，六组完全一致，新增行 `the same Mac’s other ActNow apps read it too` 随共享面板一起出现。四个值本身不随相位变化，属 held reveal，不是数值变换。
+- **几何（DOM）**：12 个状态全部 **0 出界、0 文字重叠**；桌面正文最小 **11.0 px**；手机正文最小 **10.0 px**（phase 3），phase 1 为 10.5 px；手机 `循环` 徽标 9.35 px，仅记录为审计观察，不当正文通过。分析在 `.bot/out/settings-s6-audit/analysis.json` 与 `analysis.md`。
+- **冷读证据留存**：`.bot/out/settings-s6-coldread/` 含 `scope.md`（声明 4B 代理、非真实儿童）、`prompt.txt`、`before-stage.txt`／`after-stage.txt`、`before.out.txt`／`after.out.txt`。before 问「跟谁共享」只引 `shared wins while family.follow says follow`，把它读成「家人／个人设置」；after 答「other apps in the family」。但 after 第 3 问仍补出「family members use the same device」，代理冷读未干净，**R1 记 1，真实儿童冷读 unrun**。
+- **评分（本步）**：R1 **1**、R2 2、R3 2、R4 2、R5 2、R6 **1**（held reveal，无数值变化）。§2 十二项：#1／#6 N/A；#2 2、#3 2、#7 2、#8 2、#9 1、#10 2、#11 2、#12 2；#4 图自说话、#5 一个颜色一个意思 **unrun**（本模型无图像输入）。完整表在 `.bot/out/settings-s6-audit/analysis.md`。
+- **顺带修正中文**：副标题 `钥匙和与别的应用共享的四个值` 有翻译腔，改为 `钥匙，以及四个和别的应用共享的值`；英文未动，transcript 重生成。
+- **硬门（dev 4388，收尾已停）**：`npm run build` **123 页**；`BOOK=voxt ONLY=26 npm run transcript` 7 步无 flag；`BOOK=voxt ONLY=26 STEP=6 LANG=zh npm run mobile` 三宽 no breaks；`BOOK=voxt ONLY=26 STEP=6 npm run readability` 0；`BOOK=voxt node scripts/deep-check.mjs 26` ok；`BOOK=voxt ONLY=26 node scripts/zh-check.mjs` all clear；`git diff --check` 通过。
+- **结论与下一步**：本单元 **未完成**；视觉 R6／#4／#5、真实儿童 R1 仍 blocked，需要复审或主人的图像／真人验收。先把中文副标题与 transcript 提交；后续仍按方向取下一个 ready 章缺口，不把本步记作通过。

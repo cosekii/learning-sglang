@@ -486,7 +486,7 @@
         {/if}
       {:else if step === 5}
         <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('NOT ON THE PAGE', '不在这张纸上')}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('keys and four values shared with other apps', '钥匙和与别的应用共享的四个值')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('keys and four values shared with other apps', '钥匙，以及四个和别的应用共享的值')}</text>
         {#if !phone}
           <rect x="16" y="70" width="330" height="400" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="34" y="94" class="label blue">{t('THE PAGE', '这张纸')}</text>
