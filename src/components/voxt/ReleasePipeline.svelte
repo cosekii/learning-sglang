@@ -64,8 +64,8 @@
     en: 'One Release object changes state in order: private draft, public after Publish, checked after the post-publish update check, and withdrawn; withdrawal returns the feed to the previous stable while an installed 2.1.3 stays, and the note limits who sees it to apps running this update address.',
     zh: '同一个 Release 对象按顺序换状态：私有草稿、点发布后公开、发布后的更新检查跑完、最后撤回；撤回让更新源退回上一个正式版，已装的 2.1.3 留着，并注明只有带着这个更新地址的 app 才看得到。',
   }, {
-    en: 'Two automatic rows and one manual row build: stable updates everyone with this address in place, beta is built when a change on main touches Voxt or its speech-runtime files (the runtime is built on MLX, Apple’s machine-learning library), other than filenames ending in .md, or touches a listed GitHub workflow file, and updates only people with Beta updates on, and nightly is a dmg you download and install yourself; a footer gives the ordering rule, the request limit and what returning to stable takes.',
-    zh: '两行自动更新和一行手动下载依次形成：正式版给所有带这个地址的人原地更新，beta 在 main 上有改动，碰到 Voxt 或它的语音运行时文件（运行时建在 MLX 上，MLX 是 Apple 的机器学习库），文件名不以 .md 结尾，或碰到一个列出的 GitHub 工作流文件时构建，只给打开 Beta 更新的人，nightly 是你要自己下载安装的 dmg；页脚给出排序规则、请求上限，以及回到正式版要怎么做。',
+    en: 'Two automatic rows and one manual row build: stable updates everyone with this address in place, an automatic beta starts on a push to main in two ways: the push changes Voxt or its speech-runtime files other than filenames ending in .md, a Markdown text file, or it changes one of the listed workflow files, .github/workflows/voxt*.yaml or .github/workflows/mac-ci.yaml (the runtime is built on MLX, Apple’s machine-learning library); beta updates only people with Beta updates on, and nightly is a dmg you download and install yourself; a footer gives the ordering rule, the request limit and what returning to stable takes.',
+    zh: '两行自动更新和一行手动下载依次形成：正式版给所有带这个地址的人原地更新，自动 beta 由推到 main 的改动启动，有两种：改动 Voxt 或它的语音运行时文件（文件名不以 .md 结尾，.md 是 Markdown 文本文件），或改动列出的工作流文件 .github/workflows/voxt*.yaml 或 .github/workflows/mac-ci.yaml（运行时建在 MLX 上，MLX 是 Apple 的机器学习库）；beta 只给打开 Beta 更新的人，nightly 是你要自己下载安装的 dmg；页脚给出排序规则、请求上限，以及回到正式版要怎么做。',
   }];
 
   let step = $state(0);
@@ -83,7 +83,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [560, 560, 620, 600, 620, 650, 680] : [480, 400, 430, 420, 430, 450, 460])[step]);
+  const H = $derived((phone ? [560, 560, 620, 600, 620, 650, 690] : [480, 400, 430, 420, 430, 450, 460])[step]);
 
   const PHASE_COUNTS = [4, 4, 4, 4, 4, 4, 4];
   const PHASE_MS = 1200;
@@ -516,37 +516,38 @@
           <text x="24" y="134" class="detail">{t('everyone with this address', '所有带这个地址的人')}</text>
           <text x="24" y="156" class="detail" fill="var(--muted)">{t('publishing moves it', '点发布就推送')}</text>
 
-          <rect x="12" y="182" width="276" height="144" rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <rect x="12" y="182" width="276" height="154" rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="204" class="boxtitle">{t('BETA · AUTOMATIC', 'BETA · 自动')}</text>
           {#if phase >= 1}
             <text x="24" y="230" class="mono">{VOXT_RELEASE_DEMO_BETA}</text>
-            <text x="24" y="252" class="detail">{t('only with Beta updates on', '只有打开 Beta 更新的人')}</text>
-            <text x="24" y="274" class="detail">{t('a change on main to Voxt or its', 'main 上有改动，碰到 Voxt 或它的')}</text>
-            <text x="24" y="294" class="detail">{t('runtime files, except names', '运行时文件，除了名字')}</text>
-            <text x="24" y="314" class="detail" fill="var(--muted)">{t('ending .md, or a workflow file', '不以 .md 结尾的，或工作流文件')}</text>
+            <text x="24" y="250" class="detail">{t('when a push to main changes:', '推到 main 的改动碰到：')}</text>
+            <text x="24" y="270" class="detail">{t('· Voxt or runtime files,', '· Voxt 或运行时文件，')}</text>
+            <text x="24" y="290" class="detail">{t('  except names ending .md', '  名字不以 .md 结尾')}</text>
+            <text x="24" y="310" class="detail">{t('· voxt*.yaml or mac-ci.yaml', '· voxt*.yaml 或 mac-ci.yaml')}</text>
+            <text x="24" y="330" class="detail" fill="var(--muted)">{t('only people with Beta updates on', '只给打开 Beta 更新的人')}</text>
           {/if}
 
-          <rect x="12" y="336" width="276" height="130" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="24" y="358" class="boxtitle">{t('NIGHTLY · MANUAL', 'NIGHTLY · 手动')}</text>
+          <rect x="12" y="346" width="276" height="130" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="24" y="368" class="boxtitle">{t('NIGHTLY · MANUAL', 'NIGHTLY · 手动')}</text>
           {#if phase >= 2}
-            <text x="24" y="384" class="mono">{VOXT_RELEASE_DEMO_VERSION}-nightly...</text>
-            <text x="24" y="406" class="detail">{t('no in-app update', '没有应用内更新')}</text>
-            <text x="24" y="428" class="detail">{t('download the dmg (installable file)', '自己下 dmg（可安装的文件）')}</text>
-            <text x="24" y="450" class="detail" fill="var(--muted)">{t('back to stable: install its dmg', '回到正式版：装正式版 dmg')}</text>
+            <text x="24" y="394" class="mono">{VOXT_RELEASE_DEMO_VERSION}-nightly...</text>
+            <text x="24" y="416" class="detail">{t('no in-app update', '没有应用内更新')}</text>
+            <text x="24" y="438" class="detail">{t('download it yourself daily; 12:34 UTC = 20:34 Beijing', '每天自己下载；12:34 UTC = 北京 20:34')}</text>
+            <text x="24" y="460" class="detail" fill="var(--muted)">{t('back to stable: install its dmg', '回到正式版：装正式版 dmg')}</text>
           {/if}
 
-          <rect x="12" y="482" width="276" height="150" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="24" y="504" class="boxtitle">{t('THE AUTOMATIC RULE', '自动更新的规则')}</text>
+          <rect x="12" y="492" width="276" height="150" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="24" y="514" class="boxtitle">{t('THE AUTOMATIC RULE', '自动更新的规则')}</text>
           {#if phase >= 3}
-            <text x="24" y="530" class="detail">{t('take the highest version', '取版本号最高')}</text>
-            <text x="24" y="552" class="detail">{t('not the newest by time', '不看发布时间')}</text>
-            <text x="24" y="574" class="detail">{t('never go down', '绝不往下')}</text>
-            <text x="24" y="602" class="detail" fill="var(--muted)">{t(`≤ ${VOXT_RELEASE_API_PER_HOUR} GitHub calls/IP/hour`, `每 IP 每小时 ≤ ${VOXT_RELEASE_API_PER_HOUR} 次请求`)}</text>
-            <text x="24" y="622" class="detail" fill="var(--muted)">{t(`nightly ${VOXT_RELEASE_DAYS_KEPT} days · beta ${VOXT_RELEASE_KEEP_PRERELEASES}`, `nightly 留 ${VOXT_RELEASE_DAYS_KEPT} 天 · beta ${VOXT_RELEASE_KEEP_PRERELEASES} 个`)}</text>
+            <text x="24" y="540" class="detail">{t('take the highest version', '取版本号最高')}</text>
+            <text x="24" y="562" class="detail">{t('not the newest by time', '不看发布时间')}</text>
+            <text x="24" y="584" class="detail">{t('never go down', '绝不往下')}</text>
+            <text x="24" y="612" class="detail" fill="var(--muted)">{t(`≤ ${VOXT_RELEASE_API_PER_HOUR} GitHub calls/IP/hour`, `每 IP 每小时 ≤ ${VOXT_RELEASE_API_PER_HOUR} 次请求`)}</text>
+            <text x="24" y="632" class="detail" fill="var(--muted)">{t(`nightly ${VOXT_RELEASE_DAYS_KEPT} days · beta ${VOXT_RELEASE_KEEP_PRERELEASES}`, `nightly 留 ${VOXT_RELEASE_DAYS_KEPT} 天 · beta ${VOXT_RELEASE_KEEP_PRERELEASES} 个`)}</text>
           {/if}
 
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('main = the shared copy; workflow = a build recipe', 'main = 共用的代码；工作流 = 构建配方')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`daily ${VOXT_RELEASE_NIGHTLY_UTC} UTC = ${VOXT_RELEASE_NIGHTLY_BEIJING} Beijing`, `每天 ${VOXT_RELEASE_NIGHTLY_UTC} UTC = 北京 ${VOXT_RELEASE_NIGHTLY_BEIJING}`)}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('main = shared code · .md = Markdown file', 'main = 共用的代码 · .md = Markdown 文件')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('workflow = a GitHub build recipe', '工作流 = GitHub 上的构建配方')}</text>
         {:else}
           <rect x="24" y="80" width="210" height="180" rx="9" fill="var(--bg)" stroke={phase >= 0 ? 'var(--accent)' : 'var(--line)'} />
           <text x="40" y="104" class="boxtitle">{t('STABLE · AUTO', '正式版 · 自动')}</text>
@@ -559,11 +560,12 @@
           <text x="272" y="104" class="boxtitle">{t('BETA · AUTO', 'BETA · 自动')}</text>
           {#if phase >= 1}
             <text x="272" y="134" class="mono strong">{VOXT_RELEASE_DEMO_BETA}</text>
-            <text x="272" y="160" class="detail">{t('only with Beta updates on', '只有打开 Beta 更新的人')}</text>
-            <text x="272" y="184" class="detail">{t('a change on main to Voxt or', 'main 上有改动，碰到 Voxt 或')}</text>
-            <text x="272" y="204" class="detail">{t('speech-runtime files, any name', '它的语音运行时文件，除了')}</text>
-            <text x="272" y="224" class="detail">{t('not ending .md, or a workflow', '不以 .md 结尾的，或工作流')}</text>
-            <text x="272" y="248" class="detail" fill="var(--muted)">{t(`keep latest ${VOXT_RELEASE_KEEP_PRERELEASES}`, `只留最新 ${VOXT_RELEASE_KEEP_PRERELEASES} 个`)}</text>
+            <text x="272" y="154" class="detail">{t('when a push to main changes:', '推到 main 的改动碰到：')}</text>
+            <text x="272" y="174" class="detail">{t('· Voxt or its runtime files,', '· Voxt 或它的运行时文件，')}</text>
+            <text x="272" y="194" class="detail">{t('  except names ending .md', '  名字不以 .md 结尾')}</text>
+            <text x="272" y="214" class="detail">{t('· voxt*.yaml or mac-ci.yaml', '· voxt*.yaml 或 mac-ci.yaml')}</text>
+            <text x="272" y="234" class="detail">{t('  (workflow files)', '  （工作流文件）')}</text>
+            <text x="272" y="254" class="detail" fill="var(--muted)">{t('only people with Beta updates on', '只给打开 Beta 更新的人')}</text>
           {/if}
 
           <rect x="490" y="80" width="208" height="180" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
@@ -582,7 +584,7 @@
             <text x="136" y="368" class="detail" fill="var(--muted)">{t(`≤ ${VOXT_RELEASE_API_PER_HOUR} GitHub calls per IP per hour; nightly keeps ${VOXT_RELEASE_DAYS_KEPT} days`, `每 IP 每小时 ≤ ${VOXT_RELEASE_API_PER_HOUR} 次 GitHub 请求；nightly 留 ${VOXT_RELEASE_DAYS_KEPT} 天`)}</text>
           {/if}
 
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('main = the shared copy; workflow = a build recipe', 'main = 共用的代码；工作流 = 构建配方')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('main = shared copy · .md = Markdown file · workflow = build recipe', 'main = 共用的代码 · .md = Markdown 文件 · 工作流 = 构建配方')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`nightly runs daily at ${VOXT_RELEASE_NIGHTLY_UTC} UTC = ${VOXT_RELEASE_NIGHTLY_BEIJING} Beijing; beta is signed and notarized like stable`, `nightly 每天 ${VOXT_RELEASE_NIGHTLY_UTC} UTC（北京 ${VOXT_RELEASE_NIGHTLY_BEIJING}）跑；beta 和正式版一样签名、公证`)}</text>
         {/if}
       {/if}
