@@ -19,6 +19,8 @@ Step 2 uses the same constructed reply and cough. `tentative_barge_in` is an int
 
 Step 3 constructs one input group with speech IDs S1 and S2. S2 starts before S1 finishes, so the coordinator groups the later start with unresolved S1. A successful empty final removes only its own IDs from the pending set. The policy emits `resume_output` only after the set is empty, every final is empty, the same reply is still active, and no newer confirmed input requires interruption (`sglang_omni/pipeline/tentative_barge_in.py:39-149`). The graph releases that reply's pacer hold, and the constructed A2 chunk plays before A3 (`sglang_omni/pipeline/session_graph.py:299-319`). Dialog creates no user turn for the all-empty group (`sglang_omni/models/streaming_cascade/dialog.py:583-644`). This step covers only successful empty finals. ASR failures and nonempty finals are not expanded here.
 
+Step 4 changes S1's final to the nonempty text “stop” and leaves S2 empty. The policy returns `INTERRUPT` as soon as the nonempty final arrives, before the group completes (`sglang_omni/pipeline/tentative_barge_in.py:99-149`). The graph fences reply A's remaining presentation, but that command alone does not cancel model work (`sglang_omni/pipeline/session_graph.py:205-230,256-305`). Dialog then receives the same transcript and calls `interrupt_reply`, whose canonical `INTERRUPT` cancels LLM/TTS work (`sglang_omni/models/streaming_cascade/dialog.py:618-644,943-976`). The next user message waits for S2's final and the completed group's combined text. ASR failure remains unwritten.
+
 Code references in this chapter pin to `sglang-omni origin/main@0a5603ffffb2dca534ddde0faf3f223319af0c9b`. Examples are constructed from source rules; the chapter does not run a session or benchmark.
 
 </details>
@@ -31,6 +33,8 @@ Code references in this chapter pin to `sglang-omni origin/main@0a5603ffffb2dca5
 第 2 步沿用同一个构造回答和咳嗽。`tentative_barge_in` 是内部 session-open 选项，默认关闭（`sglang_omni/client/client.py:134-147`）。在合格的 cascade 上，`speech.started` 先进入恢复逻辑，再进入普通路由，并暂存精确的旧回答（`sglang_omni/pipeline/session_graph.py:176-204,256-305`）。`yield_output` 暂停交付，不取消 LLM/TTS 工作。因此 A2、A3 从排队变为暂存，工作记录仍保持运行。这不是公开 Realtime 设置，也不表示所有图都支持恢复。
 
 第 3 步构造一个含 S1、S2 的 input group。S1 未完成时 S2 开始，coordinator 把后来的开始并入未完成的 S1。成功的空 final 只从等待集合移除自己的 ID。只有集合为空、整组没有非空 final、同一回答仍活动且没有更新的已确认输入需要打断时，policy 才发出 `resume_output`（`sglang_omni/pipeline/tentative_barge_in.py:39-149`）。graph 随后解除这个回答的 pacer 暂存，构造的 A2 先于 A3 播放（`sglang_omni/pipeline/session_graph.py:299-319`）。整组为空时，Dialog 不创建用户 turn（`sglang_omni/models/streaming_cascade/dialog.py:583-644`）。本步只讲成功的空 final，不展开 ASR 失败和非空 final。
+
+第 4 步把 S1 的 final 改成非空文本「停止」，S2 仍为空。非空 final 一到，policy 立即返回 `INTERRUPT`，不等整组完成（`sglang_omni/pipeline/tentative_barge_in.py:99-149`）。graph 删除回答 A 的剩余播放输出，但仅这条命令不会取消模型工作（`sglang_omni/pipeline/session_graph.py:205-230,256-305`）。随后 Dialog 收到同一份 transcript，调用 `interrupt_reply`，用正式 `INTERRUPT` 取消 LLM/TTS 工作（`sglang_omni/models/streaming_cascade/dialog.py:618-644,943-976`）。下一条用户消息要等 S2 的 final 和整组合并文本。ASR 失败路径仍未写。
 
 本章代码出处固定到 `sglang-omni origin/main@0a5603ffffb2dca534ddde0faf3f223319af0c9b`。示例按源码规则构造，本章没有运行 session 或 benchmark。
 

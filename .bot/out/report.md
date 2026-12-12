@@ -1,3 +1,18 @@
+## 2026-12-12 06:47 PST · lane k1 · Omni Ch.16 Step 4：非空 final 先删声音，再由 Dialog 取消工作
+
+- **范围与机制**：开始 HEAD＝`bf54be80`，工作树干净，续写 Ch.16 Step 4，不改其他书或 `.bot/memory/`。S1 final 为「停止」、S2 final 为空。非空 final 在 `{S2}` 仍等待时立即删除 A2/A3；coordinator 只删除播放输出，Dialog 随后发出正式 interrupt 取消旧 LLM/TTS 工作；整组完成后，合并文本「停止」才成为下一条用户消息。来源固定 `sglang-omni@0a5603ff` 的 `tentative_barge_in.py:74-149`、`session_graph.py:205-230,256-305`、`dialog.py:583-644,943-976`、`full_duplex_guide.md:299-305`。ASR 失败路径仍未写，Chapter 16 保持 `ready:false`。
+- **动画与接缝**：八相分开暂存、S1 非空 final、A2/A3 不再听到、Dialog 请求取消、S2 空 final、整组完成和用户消息。台上定义 `nonempty final` 与 Dialog，保留取消请求而非完成清理的边界。Step 3 的 `Next` 改指实际 Step 4；Step 4 的 `Next` 只记录尚未写的 ASR 失败，不虚构 Step 5。
+- **独立复审与整改**：general reviewer 首轮 NO-GO，指出早相已能看到「取消旧工作／用户消息」的结果卡，以及手机缺少等待集合。结果卡改为只在末相可见；手机补上 `{S1,S2}→{S2}→{}`，增高 20 SVG units 而不删机制。deep 同时把等待条件准确归到 `handle_automatic_final`。整改后同一 reviewer **GO，R1–R6＝12/12，无剩余 scoped must-fix**；模拟儿童冷读 **0 内容洞**，DOM 证据 **0 最终显示洞**，scoped M/S/F/X＝**1/0/0/0**。R1：「S1 变成『停止』后，A2/A3 被删除，Dialog 请求取消旧工作；新用户消息要等 S2 完成。」以上是作者侧材料，不是协调 verdict。
+- **最终硬门**：`npm run build` **123 页**通过。Chapter 16 transcript 连续两次 SHA-256 均为 `7d48cf09d8d37fefb1347ec8c6ede47c8e191055ab70126ccf3d5d73bde9c0dd`，**4 步、0 flags**；Step 4 readability **0 机械问题**；deep-check **ok（4 steps）**；zh-check **all clear**；英文整章及中文 Step 4 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。检查使用上一节记录的临时 `ready:true` 方法：`BOOK=omni ONLY=16 node scripts/transcript.mjs http://localhost:4966/learning-sglang`、`BOOK=omni ONLY=16 STEP=4 npm run readability`、`BOOK=omni node scripts/deep-check.mjs 16`、`BOOK=omni ONLY=16 node scripts/zh-check.mjs`、`BOOK=omni ONLY=16 npm run mobile -- http://localhost:4966/learning-sglang`、`BOOK=omni ONLY=16 STEP=4 LANG=zh npm run mobile -- http://localhost:4966/learning-sglang`，最后恢复 `ready:false` 和生成索引。
+- **逐相证据**：`.bot/out/omni16-step4-audit/report.json` 为 **8 entries、36 ordinary＋2 reduced＝38 states、8 deep entries、`failures=[]`**；`.bot/out/omni16-step3-audit/report.json` 回归为 **44 states、0 failures**。探针逐相核对删除先于取消、等待集合、用户消息只在整组完成后出现、结果卡只在末相可见、手机同一记录、播放颜色、ARIA、SVG 几何、实际字号、reduced-motion 和 drawer。复跑：`STEP=4 BASE=http://localhost:4966/learning-sglang/omni/ch/16-false-barge-in-recovery/ node .bot/out/omni16-step3-audit.mjs`；Step 3 将 `STEP` 改为 3。
+- **图像与剩余工作**：代表图 `.bot/out/omni16-step4-final/s4-en.png` 和 `.bot/out/omni16-step4-final-phone/s4-zh.png` 已生成。环境限制沿用上一节的一次说明，未新增 PNG 视觉或真实儿童冷读结论。未运行真实 SGLang-Omni、模型、GPU、CI、全站回归或主人最终视觉验收。自起 **4966** dev server 收尾停止；复看前运行 `npx astro dev --background --port 4966`，打开 `http://localhost:4966/learning-sglang/omni/ch/16-false-barge-in-recovery/?step=4`。下一单元先重读 direction，再写 ASR 失败路径或最老合格 Omni P1。
+
+**本轮总结（≤5 行）**：lane k1 给 Omni Chapter 16 新增 Step 4，非空 final 先删除暂存声音，Dialog 再取消旧工作，整组完成后才生成用户消息。
+general reviewer 修后 GO：12/12、0＋0 洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+Step 4 矩阵 38 states＋8 deep states 零失败，Step 3 回归 44 states 零失败；Chapter 16 保持 `ready:false`。
+
+---
+
 ## 2026-12-12 06:22 PST · lane k1 · Omni Ch.16 Step 3：完成相与恢复状态同相
 
 - **定点返工**：开始 HEAD＝`89569839`，工作树干净。Step 3 的第三张事件卡在 phase 7 写「回答 A 重新播放」，但 `resumeAt: 8` 让 A2/A3 仍为橙色 `held`。先把审计期望改为完成相必须开始恢复，六个 normal-motion 入口复现 **12 条失败**，再将 `resumeAt` 从 8 改为 7。末相仍保持 A2 已听完、A3 播放中。修复后同一审计 **8 entries、44 states、8 deep entries、0 failures**。新增／关闭 finding **0／0**，Chapter 16 保持 `ready:false`。

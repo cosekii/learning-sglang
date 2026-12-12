@@ -109,6 +109,52 @@ Dialog is the component that turns final transcripts into model conversation. It
 
 ### Next
 
-This draft stops after the successful empty-group path. ASR failures and nonempty finals need separate steps; those steps are not written yet.
+The next step gives S1 the nonempty final “stop”. It fences the held reply before S2 finishes, then lets Dialog cancel the old work. ASR failure remains a separate, unwritten step.
 
 Sources: `sglang_omni/pipeline/tentative_barge_in.py:39-149`; `sglang_omni/pipeline/session_graph.py:205-230,299-319`; `sglang_omni/models/streaming_cascade/dialog.py:583-644`; `docs/developer_reference/full_duplex_guide.md:303-305`.
+
+## Step 4 · Nonempty words fence the reply before the group completes
+
+> **In one line:** S1's nonempty “stop” discards reply A's held audio before S2 finishes, then Dialog cancels the old model work.
+
+### On the stage
+
+- The constructed inputs are S1 final `“stop”` and S2 final `“”`. Reply A starts held with `{S1, S2}` waiting for finals.
+- S1's nonempty final discards A2 and A3 immediately. The waiting set is still `{S2}`, so group completion is not required for this presentation fence.
+- Dialog receives “stop” and cancels the old LLM/TTS work. S2 has no final yet, so the next user message does not appear in this phase.
+- S2 finishes empty. The group completes and “stop” becomes the next user message. A2 and A3 stay not heard; they never resume.
+- The footnote separates two actors. The coordinator fences presentation output, and Dialog emits the canonical interrupt that cancels model work.
+
+### Formula
+
+$$F=(E>0)\qquad R=(P=\varnothing)\land(E=0)$$
+
+| Symbol | What it is | Source |
+|---|---|---|
+| $F$ | Whether the older reply's remaining presentation is fenced | `TentativeBargeInPolicy.transcript_final` |
+| $R$ | Whether reply A may resume, using Step 3's rule | Step 3 |
+| $E$ | Number of nonempty finals in this input group | This step; S1 contains “stop” |
+| $P$ | Speech IDs still waiting for a successful final | The waiting set on the stage |
+
+A nonempty final makes $F$ true even when $P$ is not empty. The two rules cannot both hold in this example.
+
+### The numbers on the stage
+
+| Point in the animation | $P$ | $E$ | $F$ | $R$ | Model work or user message |
+|---|---|---|---|---|---|
+| Before S1's final | `{S1, S2}` | $0$ | false | false | Old work runs |
+| After S1 says “stop” | `{S2}` | $1$ | true | false | Presentation is fenced |
+| After Dialog receives “stop” | `{S2}` | $1$ | true | false | Old work cancellation is requested; no user message yet |
+| After S2 finishes empty | $\varnothing$ | $1$ | true | false | “stop” becomes the next user message |
+
+### Source background
+
+The policy returns `INTERRUPT` as soon as a final has nonempty text. `SessionGraphRunner` fences that exact reply's presentation before forwarding the transcript. This command does not cancel model work by itself.
+
+Dialog's `handle_automatic_final` sees the combined nonempty text and calls `interrupt_reply`. That method emits the canonical `INTERRUPT` at `dialog.py:976`, which cancels LLM/TTS work. `handle_automatic_final` returns while the group is incomplete and calls `queue_input` only after completion, so S1's text alone does not create the user message while S2 is pending.
+
+### Next
+
+The remaining unwritten path is ASR failure. A failed or missing final must not reuse either the empty-final resume example or this nonempty-final example.
+
+Sources: `sglang_omni/pipeline/tentative_barge_in.py:74-149`; `sglang_omni/pipeline/session_graph.py:205-230,256-305`; `sglang_omni/models/streaming_cascade/dialog.py:583-644,943-976`; `docs/developer_reference/full_duplex_guide.md:299-305`.

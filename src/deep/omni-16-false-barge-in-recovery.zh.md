@@ -109,6 +109,52 @@ Dialog 是把 final transcript 变成模型对话记录的组件，只拼接非�
 
 ### 接下来
 
-这份草稿停在成功的空组路径。ASR 失败和非空 final 需要各自的步骤，这些步骤还没写。
+下一步给 S1 非空 final「停止」。它在 S2 完成前删除暂存的回答，再由 Dialog 取消旧工作。ASR 失败仍是另一个未写的步骤。
 
 来源：`sglang_omni/pipeline/tentative_barge_in.py:39-149`；`sglang_omni/pipeline/session_graph.py:205-230,299-319`；`sglang_omni/models/streaming_cascade/dialog.py:583-644`；`docs/developer_reference/full_duplex_guide.md:303-305`。
+
+## 第 4 步 · 非空文本在整组完成前删除回答
+
+> **一句话：** S1 的非空 final「停止」在 S2 完成前删除回答 A 的暂存声音，随后 Dialog 取消旧模型工作。
+
+### 图上是什么
+
+- 构造输入是 S1 final「停止」和 S2 final「空」。回答 A 从暂存开始，等待集合是 `{S1, S2}`。
+- S1 的非空 final 立即删除 A2、A3。等待集合仍是 `{S2}`，所以删除声音不需要等整组完成。
+- Dialog 收到「停止」，取消旧 LLM/TTS 工作。S2 还没有 final，所以这一相还不出现下一条用户消息。
+- S2 的 final 为空，整组完成，「停止」成为下一条用户消息。A2、A3 保持没听到，不会恢复。
+- 脚注分开两个执行者：coordinator 删除播放输出，Dialog 发出取消模型工作的正式 interrupt。
+
+### 公式
+
+$$F=(E>0)\qquad R=(P=\varnothing)\land(E=0)$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $F$ | 旧回答的剩余播放是否被删除 | `TentativeBargeInPolicy.transcript_final` |
+| $R$ | 回答 A 能否恢复，沿用第 3 步的规则 | 第 3 步 |
+| $E$ | 这个 input group 里非空 final 的数量 | 本步；S1 含有「停止」 |
+| $P$ | 仍在等待成功 final 的 speech ID | 图上的等待集合 |
+
+非空 final 让 $F$ 成立，即使 $P$ 还没变空。这个例子不可能同时满足两条规则。
+
+### 代入图上的数
+
+| 动画时点 | $P$ | $E$ | $F$ | $R$ | 模型工作或用户消息 |
+|---|---|---|---|---|---|
+| S1 final 到来前 | `{S1, S2}` | $0$ | 否 | 否 | 旧工作运行 |
+| S1 说「停止」后 | `{S2}` | $1$ | 是 | 否 | 删除播放输出 |
+| Dialog 收到「停止」后 | `{S2}` | $1$ | 是 | 否 | 请求取消旧工作；还没有用户消息 |
+| S2 空 final 到来后 | $\varnothing$ | $1$ | 是 | 否 | 「停止」成为下一条用户消息 |
+
+### 源码背景
+
+final 带非空文本时，policy 立即返回 `INTERRUPT`。`SessionGraphRunner` 先删除这个精确回答的播放输出，再转发 transcript。仅这条命令不会取消模型工作。
+
+Dialog 的 `handle_automatic_final` 看到合并后的非空文本，调用 `interrupt_reply`。该方法在 `dialog.py:976` 发出正式 `INTERRUPT`，取消 LLM/TTS 工作。`handle_automatic_final` 在整组未完成时返回，只在完成后调用 `queue_input`，所以 S2 仍在等待时，S1 的文字不会单独生成用户消息。
+
+### 接下来
+
+还未写的是 ASR 失败路径。失败或缺少 final 不能复用空 final 的恢复例，也不能复用本步的非空 final 例。
+
+来源：`sglang_omni/pipeline/tentative_barge_in.py:74-149`；`sglang_omni/pipeline/session_graph.py:205-230,256-305`；`sglang_omni/models/streaming_cascade/dialog.py:583-644,943-976`；`docs/developer_reference/full_duplex_guide.md:299-305`。
