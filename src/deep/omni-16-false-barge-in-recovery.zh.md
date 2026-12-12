@@ -40,7 +40,7 @@ $$M=3-1=2\text{ 段}$$
 - 构造回答和咳嗽保持不变。`tentative_barge_in` 是内部 session-open 选项，默认关闭。本例在合格的 cascade 上打开它。
 - `yield_output` 表示暂停交付，不是取消模型工作。它的事件卡在 `speech.started` 之后出现。
 - A2、A3 在独立相位从排队变为暂存。A1 随后在下一个相位记为已听完。LLM/TTS 记录始终保持运行。
-- 最后共有两段暂存声音。图中没有测量听者等待时长。脚注指向第 6 步的图契约。
+- 最后共有两段暂存声音。图中没有测量听者等待时长。脚注说明图契约不在本草稿展开。
 
 ### 公式
 
@@ -64,6 +64,51 @@ coordinator 在进入普通图路由前发出 `yield_output`。这个顺序是�
 
 ### 接下来
 
-下一步用空 ASR final 决定这次暂存是否恢复。只有这时才能决定 resume 或 fence。该步也对照成功的空 final 与 ASR 失败。
+下一步用成功的空 ASR final 决定这次暂存是否恢复。ASR 失败和非空 final 需要各自的例子。
 
 来源：`sglang_omni/client/client.py:134-147`；`sglang_omni/pipeline/session_graph.py:176-204,256-305`；`sglang_omni/models/streaming_cascade/dialog.py:545-560`；`docs/developer_reference/full_duplex_guide.md:297-305`。
+
+## 第 3 步 · 整组为空后恢复回答
+
+> **一句话：** S1、S2 都成功得到空 final 后，`resume_output` 才释放同一个回答 A。
+
+### 图上是什么
+
+- S1、S2 是两次语音开始的 ID，`final` 是 ASR 完成的结果。桌面的 `waiting for final` 集合从 `{S1}` 开始。
+- S1 还在等 final 时 S2 开始。集合变成 `{S1, S2}`，演出 coordinator 把后来的开始并入未完成的 S1。手机事件卡也演出这次加入。
+- S1 的 final 文本为空。集合变成 `{S2}`，整组还没完成，所以 A2、A3 继续暂存。
+- S2 的 final 也为空。集合变空，回答 A 重新播放。A2 先播，A3 后播；末相显示 A2 已听完、A3 播放中。LLM/TTS 工作记录保持运行。
+- 没有文字变成新的用户消息。这条构造路径没有更新的已确认输入。
+
+### 公式
+
+$$R=(P=\varnothing)\land(E=0)$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $R$ | 这个构造例能否恢复回答 A | `TentativeBargeInPolicy.transcript_final` |
+| $P$ | 仍在等待成功 final 的 speech ID | 图上的等待集合 |
+| $E$ | 这个 input group 里非空 final 的数量 | 本步；两份 final 文本都为空 |
+
+policy 还要求仍是同一个暂存回答，并且没有更新的已确认输入。「更新的已确认输入」指后来含有非空 final 的一组。S2 只是更新的开始，而且本例两份 final 都为空，所以没有更新的已确认输入。
+
+### 代入图上的数
+
+| 动画时点 | $P$ | $E$ | $R$ |
+|---|---|---|---|
+| S2 开始前 | `{S1}` | $0$ | 否 |
+| S2 加入后 | `{S1, S2}` | $0$ | 否 |
+| S1 空 final 到来后 | `{S2}` | $0$ | 否 |
+| S2 空 final 到来后 | $\varnothing$ | $0$ | 是 |
+
+### 源码背景
+
+整组等待集合变空后，coordinator 对同一个回答发出 `resume_output`。这就是图上「回答 A 重新播放」对应的代码命令。
+
+Dialog 是把 final transcript 变成模型对话记录的组件，只拼接非空 final 文本。本例合并文本为空，所以 `handle_automatic_final` 不调用 `queue_input`，也不创建新的用户 turn。
+
+### 接下来
+
+这份草稿停在成功的空组路径。ASR 失败和非空 final 需要各自的步骤，这些步骤还没写。
+
+来源：`sglang_omni/pipeline/tentative_barge_in.py:39-149`；`sglang_omni/pipeline/session_graph.py:205-230,299-319`；`sglang_omni/models/streaming_cascade/dialog.py:583-644`；`docs/developer_reference/full_duplex_guide.md:303-305`。

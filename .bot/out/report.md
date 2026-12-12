@@ -1,3 +1,19 @@
+## 2026-12-12 06:12 PST · lane k1 · Omni Ch.16 Step 3：空组完成后恢复同一回答
+
+- **范围与选单**：开始 HEAD＝`bb9065b4`，工作树干净。最近 k1 已推 Ch.16 Steps 1／2，本轮续写当前草稿的 **Step 3**，不改其他书或 `.bot/memory/`。最新回归只有 `Uncaught (exit 1)`，没有具体布局失败行，不能据此另立修复项。本轮形成 Ch.16 新步材料，修复既有 review finding **0**，新增／关闭 finding **0／0**；Chapter 16 最终保持 `ready:false`。
+- **机制与来源**：固定 `sglang-omni@0a5603ffffb2dca534ddde0faf3f223319af0c9b`。S2 在 S1 未完成时开始并加入同组；S1 的空 final 把等待集合从 `{S1,S2}` 缩到 `{S2}`，S2 的空 final 再缩到 `{}`。整组为空后，coordinator 对同一回答发出 `resume_output`，A2 先播、A3 后播，模型工作不取消，也不新增用户消息。出处为 `tentative_barge_in.py:39-149`、`session_graph.py:205-230,299-319`、`dialog.py:583-644`、`full_duplex_guide.md:303-305`。本步只演成功的空 final；ASR 失败和非空 final 留给各自后续步骤。
+- **舞台与接缝**：十相依次演 `{S1}`、S2 加入、`{S1,S2}`、S1 空 final、`{S2}`、S2 空 final、恢复、A2 播放、A2 已听完且 A3 播放。台上用白话定义 S1／S2、`final` 和唯一的具名新概念 `input group`，恢复结果不堆代码名。Step 2 原指向未写的 Step 6 图契约，改为「不在本草稿展开」；Step 2→3 的 `Next` 不再承诺失败对照。
+- **独立复审与冷读**：`pstack-reviewer` 和 `pstack-synthesizer` 因配置模型不存在而未运行，general fallback 完成复审。首轮 NO-GO 指出 S2 加入未上演、术语过多、虚构后续和失败分支未演；拆清范围并修正后，终审 **GO，R1–R6＝12/12，无剩余 scoped must-fix**。R1：「S2 加入 S1 的组，两份结果都没有文字，所以暂停的回答重新播放。」模拟儿童冷读最终 **0 内容洞**，DOM 证据 **0 最终显示洞**，scoped M/S/F/X＝**1/0/0/0**。以上是作者侧材料，不是协调 verdict 或真实儿童冷读；PNG 视觉项未评分，不合并声称原十二项 24/24。
+- **最终硬门**：`npm run build` **123 页**通过。Chapter 16 transcript 连续两次 SHA-256 均为 `00e052ecc072fb20f77a7a24bcda07fd786ac65dfe2b71375e6766233cd131c7`，**3 步、0 flags**；Step 3 readability **0 机械问题**；deep-check **ok（3 steps）**；zh-check **all clear**；英文整章及中文 Step 3 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。`src/omni/chapters.ts` 和 `transcript/README.md` 最终零 diff。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/omni16-step3-audit/report.json` 记录 **8 stage entries、42 ordinary＋2 reduced＝44 states、8 deep entries，`failures=[]`**。覆盖英中桌面、中文 390 px、direct／previous、reduced-motion 和英中四宽 drawer。探针等待每相后再等 400 ms，核对等待集合、A2→A3 顺序、播放颜色、caption／ARIA、SVG 出界／重叠、实际 CSS 字号、手机纵向预算，以及 drawer 焦点、Tab 圈定、Escape 返回、KaTeX／表格容纳和 drawer 打开后的字号与 caption 行数。复跑：`BASE=http://localhost:4966/learning-sglang/omni/ch/16-false-barge-in-recovery/ node .bot/out/omni16-step3-audit.mjs`。
+- **图像与环境边界**：代表图 `.bot/out/omni16-step3-final/s3-en.png` 和 `.bot/out/omni16-step3-final-phone/s3-zh.png` 已生成；当前模型和 reviewer 均不能读取 PNG，**PNG 视觉检查和真实儿童冷读继续 unrun**。未运行真实 SGLang-Omni、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 dev server 实际使用 **4966**（4965 被占用），收尾停止；复看前运行 `npx astro dev --background --port 4966`，打开 `http://localhost:4966/learning-sglang/omni/ch/16-false-barge-in-recovery/?step=3`。下一单元先重读 direction，再续 Ch.16 的非空 final 路径。
+
+**本轮总结（≤5 行）**：lane k1 给 Omni Chapter 16 新增 Step 3，演出 S2 加入、两份空 final、整组完成后恢复同一回答，A2 先于 A3。
+general reviewer 修后 GO：12/12、0＋0 洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 8 entries、44 stage states＋8 deep states 零失败，含 reduced-motion 和 drawer。代表图未目检；Chapter 16 保持 `ready:false`。
+
+---
+
 ## 2026-12-12 02:40 PST · lane k2 · ML Systems Ch.35 Step 5：decode 拆分、两路 cache 与输出拼接
 
 - **范围与选单**：开始 HEAD＝`7dbb039f`，工作树干净。Direction 中的 Ch.40 Steps 4／5 已由 `09bee2c4／a81c97f7` 推送，Ch.35 Step 4 已由 `8ba1415b` 推送；最新报告显示开放 ML P0／P1 均已有已推修复材料，本轮不重复返工。续写尚未完成的 **Ch.35 Step 5**，只改本步及 Step 4→5 接缝、共享数字、双语 deep／MDX、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本轮修复既有 review finding **0**，新增／关闭 finding **0／0**；Ch.35 保持 `ready:false`。

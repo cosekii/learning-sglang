@@ -40,7 +40,7 @@ Sources: `sglang_omni/models/streaming_cascade/dialog.py:485-507,545-560,1114-11
 - The constructed reply and cough stay the same. `tentative_barge_in` is an internal session-open option, and it is off by default. This example enables it on an eligible cascade.
 - `yield_output` means pausing delivery, not cancelling model work. Its event card appears after `speech.started`.
 - A2 and A3 change from queued to held in their own phase. A1 finishes as heard in a later phase. The LLM/TTS record remains running throughout.
-- The final count is two held chunks. The figure does not measure how long the listener waits. A footnote points to Step 6 for the graph contract.
+- The final count is two held chunks. The figure does not measure how long the listener waits. A footnote says the graph contract is outside this draft.
 
 ### Formula
 
@@ -64,6 +64,51 @@ The coordinator emits `yield_output` before ordinary graph routing. That order i
 
 ### Next
 
-The next step resolves the hold with an empty ASR final. Only then can the reply resume or fence. The step also contrasts a successful empty final with an ASR failure.
+The next step resolves the hold with successful empty ASR finals. ASR failures and nonempty finals need separate examples.
 
 Sources: `sglang_omni/client/client.py:134-147`; `sglang_omni/pipeline/session_graph.py:176-204,256-305`; `sglang_omni/models/streaming_cascade/dialog.py:545-560`; `docs/developer_reference/full_duplex_guide.md:297-305`.
+
+## Step 3 · An empty completed group resumes the reply
+
+> **In one line:** Reply A stays held until S1 and S2 both finish empty, then `resume_output` releases the same reply.
+
+### On the stage
+
+- S1 and S2 are IDs for two speech starts. `final` means ASR's finished result. The desktop `waiting for final` set starts as `{S1}`.
+- S2 starts while S1 still waits for a final. The set becomes `{S1, S2}`, showing the coordinator grouping the later start with unresolved S1. The phone event card shows the same join.
+- S1 finishes with empty text. The set becomes `{S2}`, so the group is incomplete and A2/A3 stay held.
+- S2 also finishes empty. The set becomes empty and reply A plays again. A2 plays first and A3 follows. The final frame shows A2 heard and A3 playing. The LLM/TTS work record stays running.
+- No words become a new user message. This constructed path has no newer confirmed input.
+
+### Formula
+
+$$R=(P=\varnothing)\land(E=0)$$
+
+| Symbol | What it is | Source |
+|---|---|---|
+| $R$ | Whether this constructed example may resume reply A | `TentativeBargeInPolicy.transcript_final` |
+| $P$ | Speech IDs still waiting for a successful final | The pending set on the stage |
+| $E$ | Number of nonempty finals in this input group | This step; both final texts are empty |
+
+The policy also requires the same active held reply and no newer confirmed input. A newer confirmed input is a later group that contains a nonempty final. S2 is only a newer start, and both finals here are empty, so this constructed example has no newer confirmed input.
+
+### The numbers on the stage
+
+| Point in the animation | $P$ | $E$ | $R$ |
+|---|---|---|---|
+| Before S2 starts | `{S1}` | $0$ | false |
+| After S2 joins the group | `{S1, S2}` | $0$ | false |
+| After S1 finishes empty | `{S2}` | $0$ | false |
+| After S2 finishes empty | $\varnothing$ | $0$ | true |
+
+### Source background
+
+The coordinator emits `resume_output` for the same reply turn after the group's pending set becomes empty. This is the code name for the stage's "reply A plays again" event.
+
+Dialog is the component that turns final transcripts into model conversation. It joins only nonempty final text. Here the combined text is empty, so `handle_automatic_final` does not call `queue_input` and creates no new user turn.
+
+### Next
+
+This draft stops after the successful empty-group path. ASR failures and nonempty finals need separate steps; those steps are not written yet.
+
+Sources: `sglang_omni/pipeline/tentative_barge_in.py:39-149`; `sglang_omni/pipeline/session_graph.py:205-230,299-319`; `sglang_omni/models/streaming_cascade/dialog.py:583-644`; `docs/developer_reference/full_duplex_guide.md:303-305`.
