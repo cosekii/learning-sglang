@@ -1,3 +1,19 @@
+## 2026-12-11 20:18 PST · lane k1 · Omni-122：Ch.10 Step 7 解释 full duplex
+
+- **范围与选单**：开始 HEAD＝`01b42e89`，工作树干净。按指定接续只修 **Omni-122** 的 Chapter 10 Step 7、双语 deep／MDX、生成 transcript 和本报告；`01b42e89` 的 Omni-121 已确认正确，不重做其执行状态／保留输入拆分，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-122 修复材料**，新增／关闭 finding **0／0**，Omni-122 不自行关闭。
+- **full duplex 的白话与回指**：桌面新增 `full duplex = listens while speaking; the model decides when to listen or speak · Ch. 21 Step 1`。手机在卡片上方保留同一定义和 `Ch. 21 Step 1`，MiniCPM-o 卡片保留 `MiniCPM-o · full duplex` 名称，并用独立一行写 `The model decides when to listen or speak`。该回指与 Learning SGLang Ch. 21 Step 1 的「边说边听、模型自己决定听或说」一致，支撑后面的 per-session chunk 对照。
+- **121 记录保持不变**：Qwen／MiniCPM-o 仍为 `EXECUTION STATE`＋`skips recomputation`，Fish 仍为 `RETAINED INPUTS`＋`re-decode + crossfade`；Fish batch 从第 0 相起标 offline，保留输入从第 3 相起标 stream。末相 `Execution state skips recomputation; retained inputs smooth window joins` 不变。手机的 Qwen 适用范围、full duplex／offline 和 Fish streaming／offline 边界都保留。
+- **独立复审与整改**：模拟儿童冷读为 **0 内容洞**。general reviewer 首轮 **NO-GO**，指出手机用决策句替换了 MiniCPM-o 可见名称，违反跨视口记录一致；恢复 `{model.name}`，把决策句作为独立第二行，只为 MiniCPM-o 手机卡增加高度和 11 px 紧凑排版后，同一 reviewer 终审 **GO：R1–R6 均 2/2，易读 12/12，无剩余 scoped must-fix**。R1：「MiniCPM-o 边说边听，自己决定何时听或说；它和 Qwen 重用旧工作，Fish 则重算旧 codes 并混合接缝。」以上是作者侧材料，不是协调 verdict 或真实儿童冷读。scoped M/S/F/X＝**1/0/0/0**。
+- **最终硬门**：`npm run build` **122 页**通过。Chapter 10 transcript 连续两次 SHA-256 均为 `6bf7b316424d1aba73792f2089bc589c45e41a30c5280b387512f68deeb4635b`，**8 步、0 flags**；Step 7 readability **0 机械问题**；deep-check **ok（8 steps）**；zh-check **all clear**；英文整章及中文 Step 7 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。`transcript/README.md` 的生成器无关 churn 已还原，最终零 diff。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/omni122-audit/report.json` 记录 **6 stage entries／42 ordinary states＋2 reduced states＋8 deep entries，`failures=[]`**。探针逐相核对 full-duplex 定义、模型决策句、Ch. 21 Step 1、手机 MiniCPM-o 名称，以及 121 的 offline／stream、执行状态、保留输入和 crossfade 记录；覆盖英中桌面、中文 390 px、direct／previous、reduced-motion 和英中四宽 drawer。四个负控分别拒斥删除 full-duplex 定义、Fish 被写成执行状态、Fish 被写成状态复用、删除总结。最低可见 SVG **10.999990625 CSS px**，中文 390 px controls 底边最大 **836.734375 px**。复跑：`BASE=http://localhost:4961/learning-sglang node .bot/out/omni122-audit.mjs`。
+- **图像与环境边界**：代表图 `.bot/out/omni122-final/s7-en.png`、`.bot/out/omni122-mid/s7-en.png` 和 `.bot/out/omni122-phone/s7-zh.png` 已生成；当前模型和 reviewer 均不能读取 PNG，**PNG 视觉检查和真实儿童冷读继续 unrun**，不声称通过。未运行真实 SGLang-Omni、公开 Python 测试、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。自起 **4961** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4961`，打开 `http://localhost:4961/learning-sglang/omni/ch/10-vocoder-optimization/?step=7`。后续先重读 direction，取最老且无已推修复的合格 k1 项，不重复返工已推项。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni Chapter 10 Step 7 的 Omni-122：台上补 `full duplex = listens while speaking`、模型决定何时听或说和 Ch. 21 Step 1，121 的拆分保持不变。
+general reviewer 修后 GO：12/12、无剩余 scoped must-fix；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 42 ordinary＋2 reduced states＋8 drawer states 零失败，手机保留 MiniCPM-o 名称和独立决策句。PNG 视觉检查与真实儿童冷读未运行；Omni-122 不自行关闭。
+
+---
+
 ## 2026-12-11 19:52 PST · lane k1 · Omni-121：Ch.10 Step 7 分开执行状态与 Fish 保留输入
 
 - **范围与选单**：开始 HEAD＝`51ab2eee`，工作树干净。Omni 没有开放 P0；Omni-114～120 已推，保持原样。本轮只修 **Omni-121** 的 Chapter 10 Step 7、双语 deep／MDX、生成 transcript 和本报告，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-121 修复材料**，新增／关闭 finding **0／0**，Omni-121 不自行关闭。

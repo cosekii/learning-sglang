@@ -701,12 +701,18 @@
         {/if}
       {:else if step === 6}
         <text x={phone ? 18 : 30} y={phone ? 24 : 30} class="title">{t(phone ? 'Different vocoder paths' : 'Same goals, different implementations', phone ? '不同 vocoder 路径' : '目标相近，实现不同')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 44 : 55} class="label">{t(phone ? 'The Qwen steps do not describe every vocoder' : 'The Qwen examples do not describe every model’s vocoder path', phone ? 'Qwen 步骤不适用于所有 vocoder' : 'Qwen 示例并不描述每个模型的 vocoder 路径')}</text>
+        {#if phone}
+          <text data-full-duplex x="18" y="44" class="label">{t('full duplex = listens while speaking · Ch. 21 Step 1', 'full duplex = 边说边听 · 第 21 章第 1 步')}</text>
+        {:else}
+          <text x="30" y="55" class="label">{t('The Qwen examples do not describe every model’s vocoder path', 'Qwen 示例并不描述每个模型的 vocoder 路径')}</text>
+          <text data-full-duplex x="30" y="103" class="label">{t('full duplex = listens while speaking; the model decides when to listen or speak · Ch. 21 Step 1', 'full duplex = 边说边听；模型决定何时听或说 · 第 21 章第 1 步')}</text>
+        {/if}
         <text x={phone ? 18 : 30} y={phone ? 60 : 79} class="label">{t(phone ? 'STATE=decoder work · INPUTS=old codes+tail' : 'blue = execution · orange = saved work or inputs', phone ? 'STATE=解码工作 · INPUTS=旧 codes+尾巴' : '蓝 = 执行 · 橙 = 已存工作或输入')}</text>
         {#each modelRows as model, i}
           {@const x = phone ? 18 : 30 + i * 225}
-          {@const y = phone ? 68 + i * 60 : 102}
+          {@const y = phone ? [64, 124, 194][i] : 128}
           {@const pw = phone ? 264 : 210}
+          {@const duplexPhone = phone && i === 1}
           {@const batchValue = phase === 0 ? (i === 2 ? t('offline · B=0 · waiting', '离线 · B=0 · 等待') : 'B=0 · waiting') : phase === 1 ? (i === 2 ? t('offline · 2 joined · B=2', '离线 · 2 个加入 · B=2') : '2 joined · B=2') : phase < 6 ? (i === 2 ? t('offline · 1 call · 2 outputs', '离线 · 1 次调用 · 2 份输出') : '1 call · 2 outputs') : t(model.batch, model.batchZh)}
           {@const keptValue = phase < 3 ? 'empty' : phase === 3 ? (i < 2 ? 'write → saved' : t('stream: codes + tail kept', '流式：codes + 尾巴已保留')) : phase < 6 ? (i < 2 ? 'read → next' : t('stream: re-decode + crossfade', '流式：重算 + crossfade')) : i === 2 ? t('stream: codes + sound tail', '流式：codes + 声音尾巴') : t(model.kept, model.keptZh)}
           {@const keptPurposeValue = phase < 3 ? '' : phase === 3 ? t('for the next window', '留给下个窗口') : t(model.keptPurpose, model.keptPurposeZh)}
@@ -714,8 +720,9 @@
           {@const phoneKeptValue = phase < 3 ? `${i < 2 ? 'STATE' : 'INPUTS'} · empty` : phase === 3 ? (i < 2 ? `STATE · ${t('write → saved', '写入 → 已存')}` : t('INPUTS · stream: codes + tail kept', 'INPUTS · 流式：codes + 尾巴已保留')) : phase < 6 ? (i < 2 ? t('STATE · read → skip recompute', 'STATE · 读取 → 省重算') : t('INPUTS · stream: re-decode + crossfade', 'INPUTS · 流式：重算 + crossfade')) : i === 0 ? t('STATE · codec slots → skip recompute', 'STATE · codec slots → 省重算') : i === 1 ? t('STATE · decoder work → skip recompute', 'STATE · 解码工作 → 省重算') : t('INPUTS · stream: re-decode + crossfade', 'INPUTS · 流式：重算 + crossfade')}
           {@const graphValue = phase < 5 ? 'WAIT' : phase === 5 ? (i < 2 ? 'REPLAY' : 'EAGER') : t(model.graph, model.graphZh)}
           <g data-model-row={model.name}>
-            <rect x={x} y={y} width={pw} height={phone ? 58 : 252} rx="11" fill="var(--bg)" stroke="var(--line)" />
-            <text x={x + (phone ? 10 : 15)} y={y + (phone ? 12 : 29)} class="small strong">{model.name}</text>
+            <rect x={x} y={y} width={pw} height={phone ? (i === 1 ? 68 : 58) : 252} rx="11" fill="var(--bg)" stroke="var(--line)" />
+            <text x={x + (phone ? 10 : 15)} y={y + (duplexPhone ? 10 : phone ? 12 : 29)} class="small strong" style={duplexPhone ? 'font-size: 11px' : undefined}>{model.name}</text>
+            {#if duplexPhone}<text data-duplex-decision="true" x={x + 10} y={y + 23} class="small" style="font-size: 11px">{t('The model decides when to listen or speak', '模型决定何时听或说')}</text>{/if}
             {#if !phone}
               <rect x={x + 15} y={y + 80} width={phase >= 1 ? 24 : 0} height="14" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
               <rect x={x + 15} y={y + 144} width="16" height="14" rx="3" fill={phase >= 3 ? 'var(--gen-soft)' : 'white'} stroke={phase >= 3 ? 'var(--gen)' : 'var(--faint)'} />
@@ -732,19 +739,19 @@
               <text x={x + 15} y={y + 212} class="small strong">GRAPH</text>
               <text x={x + 48} y={y + 236} class="small">{graphValue}</text>
             {:else}
-              <text data-batch-value={batchValue} x={x + 10} y={y + 26} class="small">BATCH · {batchValue}</text>
-              <text data-kept-type={model.keptType} data-kept-value={phoneKeptValue} data-kept-purpose={keptPurposeValue} x={x + 10} y={y + 40} class="small">{phoneKeptValue}</text>
-              <text x={x + 10} y={y + 54} class="small">GRAPH · {graphValue}</text>
+              <text data-batch-value={batchValue} x={x + 10} y={y + (duplexPhone ? 36 : 26)} class="small" style={duplexPhone ? 'font-size: 11px' : undefined}>BATCH · {batchValue}</text>
+              <text data-kept-type={model.keptType} data-kept-value={phoneKeptValue} data-kept-purpose={keptPurposeValue} x={x + 10} y={y + (duplexPhone ? 49 : 40)} class="small" style={duplexPhone ? 'font-size: 11px' : undefined}>{phoneKeptValue}</text>
+              <text x={x + 10} y={y + (duplexPhone ? 62 : 54)} class="small" style={duplexPhone ? 'font-size: 11px' : undefined}>GRAPH · {graphValue}</text>
             {/if}
           </g>
         {/each}
         <g opacity={show(6)} style="transition: opacity 300ms">
-          <text x={W / 2} y={phone ? 264 : 380} text-anchor="middle" class="small strong">{t(phone ? 'state skips recompute · inputs smooth joins' : 'Execution state skips recomputation; retained inputs smooth window joins.', phone ? '状态省重算 · 输入平滑接缝' : '执行状态省去重算；保留的输入用来平滑窗口接缝。')}</text>
-          <text x={W / 2} y={phone ? 282 : 416} text-anchor="middle" class="small">{t(phone ? 'crossfade = old tail out, new sound in' : 'Graphs replay launches; Fish streaming still decodes one request at a time.', phone ? 'crossfade = 旧尾巴淡出，新声音淡入' : 'graph 重放 launches；Fish 流式窗口仍逐请求解码。')}</text>
+          <text x={W / 2} y={phone ? 264 : 406} text-anchor="middle" class="small strong">{t(phone ? 'state skips recompute · inputs smooth joins' : 'Execution state skips recomputation; retained inputs smooth window joins.', phone ? '状态省重算 · 输入平滑接缝' : '执行状态省去重算；保留的输入用来平滑窗口接缝。')}</text>
+          <text x={W / 2} y={phone ? 282 : 442} text-anchor="middle" class="small">{t(phone ? 'crossfade = old tail out, new sound in' : 'Graphs replay launches; Fish streaming still decodes one request at a time.', phone ? 'crossfade = 旧尾巴淡出，新声音淡入' : 'graph 重放 launches；Fish 流式窗口仍逐请求解码。')}</text>
           {#if phone}<text x={W / 2} y="296" text-anchor="middle" class="small">{t('streaming 1 at a time · offline batch completed', '流式一次一个 · 离线 batch 已完成请求')}</text>{/if}
         </g>
         {#if phone}
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('MiniCPM-o full duplex ≠ its offline path', 'MiniCPM-o 全双工 ≠ 其离线路径')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Qwen ≠ all vocoders · full duplex ≠ offline', 'Qwen 不适用所有 vocoder · 全双工 ≠ 离线')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Fish streaming ≠ its offline path', 'Fish 流式 ≠ 其离线路径')}</text>
         {:else}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('MiniCPM-o’s full-duplex path and Fish S2 Pro’s streaming scheduler are distinct from their offline paths.', 'MiniCPM-o 全双工和 Fish S2 Pro 流式调度器都有别于各自的离线路径。')}</text>

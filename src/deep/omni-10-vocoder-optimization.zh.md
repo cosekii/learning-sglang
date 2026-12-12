@@ -251,6 +251,7 @@ Qwen 示例已经覆盖三种机制。下一步对照 MiniCPM-o 和 Fish S2 Pro�
 
 ### 图上是什么
 
+- MiniCPM-o 对照行写明 `full duplex = 边说边听`，并说明模型决定何时听或说，回指 Learning SGLang 第 21 章第 1 步。手机把定义放在卡片上方，MiniCPM-o 卡片写出模型决策句；Qwen 的适用范围保留在第一条脚注。
 - 三张卡都从 `B=0`、空保留字段和 `WAIT` 开始。两个合格工作项随后加入各自的 batch，变成 `2 joined · B=2`。下一相让同一行变成 `1 call · 2 outputs`。它们分别是两个 Qwen 就绪窗口、两个 MiniCPM-o session chunk 和两个已完成的 Fish 请求。Fish 从第 0 相起把 batch 标为 `offline`，从第 3 相起把保留输入标为 `stream`，所以这张卡对照两条路径，不是让同一请求先后走过两条路径。
 - Qwen 和 MiniCPM-o 把保留字段标为 `EXECUTION STATE`（执行状态）。它从 `empty` 变成 `write → saved` 和 `read → next`，用途是 `skips recomputation`（省去重算）。Fish 改标 `RETAINED INPUTS`（保留的输入）：decoder 重算旧 code frames，`crossfade` 让旧声音尾巴淡出、新声音淡入。这些保留的输入平滑接缝，但不能省去这部分解码工作。手机把两个标签缩写为 `STATE` 和 `INPUTS`，每条紧凑记录仍保留同样的 batch、保留内容、用途和 graph 记录。
 - 每个 GRAPH 字段都从 `WAIT` 开始。Qwen 的精确 Code2Wav 形状和 MiniCPM-o 已接入的 chunk 循环变成 `REPLAY`。Fish 变成 `EAGER`，因为生产 factory 没有接入测试里的 vocoder graph。Fish 的 `离线：已完成的请求` batch 属于非流式路径；末相总结单独说明流式一次解码一个请求。
