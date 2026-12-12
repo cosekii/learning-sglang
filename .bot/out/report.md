@@ -14373,3 +14373,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **顺带修正中文**：副标题 `钥匙和与别的应用共享的四个值` 有翻译腔，改为 `钥匙，以及四个和别的应用共享的值`；英文未动，transcript 重生成。
 - **硬门（dev 4388，收尾已停）**：`npm run build` **123 页**；`BOOK=voxt ONLY=26 npm run transcript` 7 步无 flag；`BOOK=voxt ONLY=26 STEP=6 LANG=zh npm run mobile` 三宽 no breaks；`BOOK=voxt ONLY=26 STEP=6 npm run readability` 0；`BOOK=voxt node scripts/deep-check.mjs 26` ok；`BOOK=voxt ONLY=26 node scripts/zh-check.mjs` all clear；`git diff --check` 通过。
 - **结论与下一步**：本单元 **未完成**；视觉 R6／#4／#5、真实儿童 R1 仍 blocked，需要复审或主人的图像／真人验收。先把中文副标题与 transcript 提交；后续仍按方向取下一个 ready 章缺口，不把本步记作通过。
+
+## lane d · 2026-12-12 07:02 · Voxt Ch.26 Step 6 返工：同一键 follow true→false 的可见过渡＋可断言审计（仍标未完成）
+
+- **回应 must-fix**：上一轮只加说明、没演过渡，且冷读与手机纵向预算不合格。本轮把 Step 6 重做成一个可核的对比：同一键 `general.language`，纸上自己的 `"en"`、共享 `"zh-Hans"`；`family.follow["general.language"]` 是每个键各自的开关；`VOXT USES` 在 phase 2 读 `"zh-Hans"`（follow true），phase 3 翻成 `false` 后读 `"en"`，终相保留翻转结果。共享文件写明是「这台 Mac 上别的应用，不是人」；`ActNow` 只作路径，不再当共享对象。
+- **#6 不再是 N/A**：输入自己的 `"en"`、共享的 `"zh-Hans"`、`follow: true`；操作翻成 `false`；输出同一键的有效值 `"zh-Hans"` → `"en"`。舞台、英中 ARIA、双语 deep、MDX 与 transcript 同步；#9 也在双语 deep 明写「共享文件格式与其它设置表不展开」。
+- **手机纵向预算**：Step 6 手机 viewBox 从 680 压到 310（不缩小字号），实测 360／390／430 px、直接与前一步两条入口：SVG 高 **345／365／406**、底 **581／590／632**，caption y **594／603／645**，controls 底 **792／801／843**，均 ≤ 844；docH **844／853／894**（多出的是页底 padding）。DOM 全 20 状态 **0 出界、0 重叠**，正文最小 **10.14 px**（桌面）／**≥11.3 px**（手机）。
+- **审计可强制**：`.bot/out/settings-s6-audit/audit.mjs` 现在断言每组的 `counter=06/07`、`data-animation-step=5`、终相 3，以及 phase 2 `follow true`＋有效值 `"zh-Hans"`、phase 3 `follow false`＋有效值 `"en"`；手机另断言 SVG 底、caption y、controls 底 ≤ 视口。失败写入 `failures.json` 并非零退出。字号改用 `getScreenCTM()` 比例，`循环` 实测 **11.0 CSS px**，撤回旧的 9.35 假数。
+- **冷读重跑（同一 prompt）**：`after.out.txt` 现在答 Q1「other apps on this Mac, not people」、Q2 follow off→own `"en"`／on→shared `"zh-Hans"`、Q3「shares settings with other apps on the same Mac」；旧的失败输出保留为 `after-19a630dd.out.txt`。仍只是 4B 代理，真实儿童未跑。
+- **硬门（dev 4388，收尾已停；均带真实 URL）**：`npm run build` 123 页；`BOOK=voxt ONLY=26 npm run transcript -- http://localhost:4388/learning-sglang` 7 步无 flag；`BOOK=voxt ONLY=26 STEP=6 npm run readability` 0；`BOOK=voxt node scripts/deep-check.mjs 26` ok；`BOOK=voxt ONLY=26 node scripts/zh-check.mjs` all clear；`BOOK=voxt ONLY=26 npm run mobile -- http://localhost:4388/learning-sglang`（EN）与 `BOOK=voxt ONLY=26 STEP=6 LANG=zh npm run mobile -- …` 三宽均 no breaks；`node .bot/out/settings-s6-audit/audit.mjs http://localhost:4388/learning-sglang` **20 states、0 failures**；`git diff --check` 通过。
+- **评分与结论**：R1 代理 **2**（真实儿童 unrun）、R2 2、R3 2、R4 2、R5 2、R6 DOM 机制 **2**（视觉 unrun）；§2 #6 现 **2**、#9 **2**，#4／#5 视觉 unrun，其余可核分项 2。**本单元仍标未完成**：EVAL 要的真实儿童 R1 与视觉 R6／#4／#5 本模型无图像输入，不能声称通过。证据与分数表在 `.bot/out/settings-s6-audit/analysis.md`。
+- **提交**：本轮提交含实际教程文件（组件、英中 deep、MDX、transcript），不是只写报告。

@@ -97,17 +97,21 @@ So far everything is on the one page. Step 6 shows the two other places settings
 
 ## Step 6 · Two places that are not the page
 
-> **In one line:** API keys live in the Keychain, and four values can follow a shared file, so they are not slots on the page.
+> **In one line:** API keys live in the Keychain, and four values can follow a file shared with other apps on this Mac; one per-key switch decides which value Voxt uses.
 
 ### On the stage
 
-- **The page** holds every switch and its own value: `voxtnew.db`, `documents`, `settings:app`.
+- **The page** holds Voxt's own `general.language: "en"` under `settings:app` in `voxtnew.db`.
 - **The Keychain** service `VoxtNew` holds the keys under `llm.<id>` and `asr.<id>`; they are never on the page or in the log.
-- **The shared file** `ActNow/settings.json` is read by this Mac's other ActNow apps too, and holds four values: `general.language`, `network.proxy`, `network.hfEndpoints` and `models.root`. While `family.follow` says follow, the shared value wins; Voxt's own value counts once it stops following.
+- **The shared file** `ActNow/settings.json` belongs to the other apps on this Mac, not people. It holds `general.language: "zh-Hans"` and the other three shared values (proxy, Hub endpoints, model folder).
+- **The switch** `family.follow["general.language"]` is a per-setting switch. `true` means Voxt uses the shared `"zh-Hans"`; `false` means it uses the page's own `"en"`.
+- **The comparison:** input is own `"en"`, shared `"zh-Hans"`, `follow: true`; the operation is flipping `follow` to `false`; the output is `VOXT USES` changing from `"zh-Hans"` to `"en"` on the same key. Both key values are constructed.
 
 ### In code
 
-The secrets package keeps API keys and the ChatGPT sign-in in the login Keychain, service `VoxtNew`, accounts `llm.<provider>` and `asr.<provider>`, and never in the settings, the database or the logs (`Voxt/internal/secrets/secrets.go:3-6,46-47`; `Voxt/docs/settings.md:10`). `Family.Follow` is the per-key switch, and `Follows` returns true for a missing key (`Voxt/internal/settings/family.go:20-25,46-49`); the four shared keys are listed at `family.go:22-24` and `docs/settings.md:60-69`. The file is shared with the other apps on this Mac that use its model library (`docs/settings.md:60`).
+The secrets package keeps API keys and the ChatGPT sign-in in the login Keychain, service `VoxtNew`, accounts `llm.<provider>` and `asr.<provider>`, and never in the settings, the database or the logs (`Voxt/internal/secrets/secrets.go:3-6,46-47`; `Voxt/docs/settings.md:10`). `Family.Follow` is the per-key switch and `Follows` returns true for a missing key (`Voxt/internal/settings/family.go:21-50`). The four shared keys and Voxt's own fields are at `docs/settings.md:60-69`; `general.language` maps to Voxt's own `general.language` (`docs/settings.md:64`). While it follows, the shared value wins and the own field is not used; the file is shared with the other apps on this Mac that use the model library (`docs/settings.md:60`). `en` and `zh-Hans` are valid language codes (`docs/settings.md:78`).
+
+Not expanded in this deep dive: the shared file's own format (the pinned doc says this page does not cover it) and the settings tables beyond this one key.
 
 ### Next
 
