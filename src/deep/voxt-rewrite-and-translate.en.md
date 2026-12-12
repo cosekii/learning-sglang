@@ -84,7 +84,7 @@ The request is away. Step 5 brings the answer back — into the card first, then
 ### On the stage
 
 - The card with the answer (constructed): `I can come Friday, at 3 pm.` The step shows it arriving in pieces, word by word from `I` to the whole sentence, and the answer is complete before the INSERT panel appears. In the client, updates are published at most every 40 ms (`draftEvery`); the stage does not claim that cadence.
-- Answer shapes: the panel is a table of what you gave and the answer the card shows. Nothing typed and nothing spoken sends nothing, even with a selection or an earlier turn. A selection (with typed or spoken text), typed text plus speech with no selection, or an earlier turn with typed or spoken text gets plain text. A title (a JSON `{title, content}` card) needs no text to rewrite: typed only or spoke only, nothing selected, and no earlier turn.
+- Answer shapes: the panel is a table of what you gave and the answer the card shows. Nothing typed or spoken sends nothing; a selection only sends nothing; an earlier turn only sends nothing. A selection (with typed or spoken text), typed text plus speech with no selection, or an earlier turn with typed or spoken text gets plain text. A title (a JSON `{title, content}` card) needs no text to rewrite: typed only or spoke only, nothing selected, and no earlier turn.
 - A follow-up replays the earlier turns as the conversation: user → assistant → user.
 - **INSERT**: activate the original app first (the Ch. 7 checks), then paste the answer there.
 - Three lines: over a full-screen app the card is a panel; the checks run again before inserting, and a refused insert keeps the answer in the card; a failed request stays in the card, to try again.

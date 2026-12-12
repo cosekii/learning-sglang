@@ -31,8 +31,8 @@
     caption: 'One request carries the parts in a fixed order: selection, typed text, spoken instruction.',
     captionZh: '一个请求按固定顺序装三部分：选中文字、补打的字、指令。',
   }, {
-    caption: 'Nothing typed and nothing spoken sends nothing, even with a selection or an earlier turn. A title needs typed-only or spoke-only text, nothing selected, no earlier turn; else plain.',
-    captionZh: '没补打也没说话，就算有选区或上一轮，也不发。只补打或只说话、没选区、第一轮才带标题，其余纯文本。',
+    caption: 'Selection only or an earlier turn only, with nothing typed or spoken, sends nothing. Otherwise plain; typed-only or spoke-only with no selection and no earlier turn is titled.',
+    captionZh: '只有选区、或只有上一轮，没补打也没说话 → 不发。其余纯文本；只补打或只说话、没选区、第一轮才带标题。',
   }, {
     caption: 'Translate walks the same route with a language as the instruction. An answer that looks untranslated is asked again, more firmly.',
     captionZh: '翻译走同一条路，指令换成目标语言。看着没译的答案，会更坚决地再问一次。',
@@ -59,8 +59,8 @@
     en: 'The picture builds in order: three tagged blocks, selected text, typed text and the spoken instruction, merge into one request box whose second line changes from to the language model to selection + typed to selection + typed + instruction and finally to sent in that order. A formula line fixes the order, two strips give the typed-text cases (when nothing is selected, typed text with speech is the source; typed text alone becomes the instruction) and the speech-alone request; with no speech and no typed text, nothing is sent, because the request would have no instruction. Two lines say the card\'s latest text and pictures are read at send and win over the clipboard picture.',
     zh: '画面按顺序形成：三个带标签的块——选中的文字、补打的字和口述的指令——汇入一个请求框，框里的第二行从发给语言模型变成选中 + 补打、再变成选中 + 补打 + 指令，最后变成按这个顺序发出。一行算式固定顺序，两条带子分别给出补打的字的情况（没选中时，补打和说话一起才是来源；只补打时变成指令）和只有语音的情况；连话也没说、也没补打时，什么也不发，因为请求会没有指令。最后两行说发送时才读卡片上最新的文字和图片，并且它们盖过剪贴板里的图。',
   }, {
-    en: 'The picture builds in order: a card whose answer grows word by word from I to I can come Friday, at 3 pm. and is complete before the insert panel appears. A panel is a table of what you gave and the answer: nothing typed and nothing spoken sends nothing, even with a selection or an earlier turn; a selection plus typed or spoken gets plain text; typed plus spoken with no selection gets plain text; an earlier turn plus typed or spoken gets plain text; typed only or spoke only, with nothing selected and no earlier turn, gets a titled card. A strip shows a follow-up replaying the earlier turns, an insert strip says the original app is activated first and the answer pasted there, and three lines add the full-screen panel, the repeated checks and a failure staying in the card.',
-    zh: '画面按顺序形成：一张卡片里答案一段一段长出来，从 I 长到 I can come Friday, at 3 pm.，长完整之后才出现插入面板。一个面板是一张「你给了什么 → 答案」的表：没补打也没说话，就算有选区或上一轮，也不发；有选区、又有补打或说话，是纯文本；补打又说话、没选区，是纯文本；有上一轮、又有补打或说话，是纯文本；只补打或只说话、没选区、没上一轮，是带标题的卡。一条带子展示追问会重放之前的轮次，插入条说先激活原来的 app 再把答案粘贴进去，最后三行补充全屏时的面板、插入前再跑一遍检查和失败留在卡片里。',
+    en: 'The picture builds in order: a card whose answer grows word by word from I to I can come Friday, at 3 pm. and is complete before the insert panel appears. A panel is a table of what you gave and the answer: nothing typed or spoken sends nothing; a selection only sends nothing; an earlier turn only sends nothing; a selection plus typed or spoken gets plain text; typed plus spoken with no selection gets plain text; an earlier turn plus typed or spoken gets plain text; typed only or spoke only, with nothing selected and no earlier turn, gets a titled card. A strip shows a follow-up replaying the earlier turns, an insert strip says the original app is activated first and the answer pasted there, and three lines add the full-screen panel, the repeated checks and a failure staying in the card.',
+    zh: '画面按顺序形成：一张卡片里答案一段一段长出来，从 I 长到 I can come Friday, at 3 pm.，长完整之后才出现插入面板。一个面板是一张「你给了什么 → 答案」的表：没补打也没说话，不发；只有选区，不发；只有上一轮，不发；有选区、又有补打或说话，是纯文本；补打又说话、没选区，是纯文本；有上一轮、又有补打或说话，是纯文本；只补打或只说话、没选区、没上一轮，是带标题的卡。一条带子展示追问会重放之前的轮次，插入条说先激活原来的 app 再把答案粘贴进去，最后三行补充全屏时的面板、插入前再跑一遍检查和失败留在卡片里。',
   }, {
     en: 'The picture builds in order: two entry rows, translate what you said and translate the selection directly with no speech. A rule strip says an answer comes back in your main language when no language is picked. On the right entry the selected source, see you tomorrow, first comes back unchanged and the equality check rejects it as untranslated, and a check panel lists three signs an answer looks untranslated and says the instruction tags are ignored. A Strict retry then asks again, the answer becomes 明天见, and a retry strip says a failed retry keeps the first answer. The closing question asks how one spoken trigger types a whole saved passage.',
     zh: '画面按顺序形成：两行入口，翻译你说的话和直接翻译选区不需要说话。一条规则带说没挑语言时答案译回你的主要语言。右边入口先显示选中的原文 see you tomorrow，第一次答案原样返回、相等检查判定没译而拒绝它，一个检查面板列出答案看着没译的三种迹象并说指令标签不算数。接着 Strict 重试再问一次，答案变成 明天见，一条重试带说再问也失败就保留第一个答案。收尾问题问一句暗号怎样打出存好的一整段。',
@@ -558,14 +558,15 @@
           <text x="56" y="142" class="mono">{answerShown}</text>
           <text x="40" y="206" class="detail">{t('the answer arrives piece by piece', '答案一段一段出现')}</text>
           {#if phase >= 1}
-            <rect x="370" y="70" width="330" height="190" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <rect x="370" y="70" width="330" height="200" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="390" y="96" class="label">{t('WHAT YOU GAVE → THE ANSWER', '你给了什么 → 答案')}</text>
             <text x="390" y="120" class="detail">{t('nothing typed or spoken → nothing sent', '没补打也没说话 → 不发')}</text>
-            <text x="390" y="144" class="detail">{t('even with a selection or an earlier turn', '就算有选区或上一轮也一样')}</text>
-            <text x="390" y="168" class="detail">{t('a selection + typed or spoken → plain', '有选区 + 补打或说话 → 纯文本')}</text>
-            <text x="390" y="192" class="detail">{t('typed + spoken, no selection → plain', '补打 + 说话、没选区 → 纯文本')}</text>
-            <text x="390" y="216" class="detail">{t('an earlier turn + typed or spoken → plain', '有上一轮 + 补打或说话 → 纯文本')}</text>
-            <text x="390" y="240" class="detail">{t('typed or spoke only, nothing selected, first turn → titled', '只补打或只说话、没选区、第一轮 → 带标题')}</text>
+            <text x="390" y="141" class="detail">{t('selection only → nothing sent', '只有选区 → 不发')}</text>
+            <text x="390" y="162" class="detail">{t('an earlier turn only → nothing sent', '只有上一轮 → 不发')}</text>
+            <text x="390" y="183" class="detail">{t('selection + typed or spoken → plain', '有选区 + 补打或说话 → 纯文本')}</text>
+            <text x="390" y="204" class="detail">{t('typed + spoken, no selection → plain', '补打 + 说话、没选区 → 纯文本')}</text>
+            <text x="390" y="225" class="detail">{t('an earlier turn + typed or spoken → plain', '有上一轮 + 补打或说话 → 纯文本')}</text>
+            <text x="390" y="246" class="detail">{t('typed or spoke only, nothing selected, first turn → titled', '只补打或只说话、没选区、第一轮 → 带标题')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="20" y="280" width="680" height="60" rx="10" fill="var(--bg)" stroke="var(--fg)" />
@@ -594,12 +595,13 @@
             <rect x="15" y="218" width="270" height="230" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="30" y="242" class="label">{t('WHAT YOU GAVE → ANSWER', '你给了什么 → 答案')}</text>
             <text x="30" y="266" class="detail">{t('nothing typed or spoken → nothing sent', '没补打也没说话 → 不发')}</text>
-            <text x="30" y="288" class="detail">{t('even with a selection or an earlier turn', '就算有选区或上一轮也一样')}</text>
-            <text x="30" y="312" class="detail">{t('a selection + typed or spoken → plain', '有选区 + 补打或说话 → 纯文本')}</text>
-            <text x="30" y="336" class="detail">{t('typed + spoken, no selection → plain', '补打 + 说话、没选区 → 纯文本')}</text>
-            <text x="30" y="360" class="detail">{t('an earlier turn + typed or spoken → plain', '有上一轮 + 补打或说话 → 纯文本')}</text>
-            <text x="30" y="384" class="detail">{t('typed or spoke only, nothing selected,', '只补打或只说话、没选区、')}</text>
-            <text x="30" y="406" class="detail">{t('first turn → titled', '第一轮 → 带标题')}</text>
+            <text x="30" y="288" class="detail">{t('selection only → nothing sent', '只有选区 → 不发')}</text>
+            <text x="30" y="310" class="detail">{t('an earlier turn only → nothing sent', '只有上一轮 → 不发')}</text>
+            <text x="30" y="332" class="detail">{t('selection + typed or spoken → plain', '有选区 + 补打或说话 → 纯文本')}</text>
+            <text x="30" y="354" class="detail">{t('typed + spoken, no selection → plain', '补打 + 说话、没选区 → 纯文本')}</text>
+            <text x="30" y="376" class="detail">{t('an earlier turn + typed or spoken → plain', '有上一轮 + 补打或说话 → 纯文本')}</text>
+            <text x="30" y="398" class="detail">{t('typed or spoke only, nothing selected,', '只补打或只说话、没选区、')}</text>
+            <text x="30" y="420" class="detail">{t('first turn → titled', '第一轮 → 带标题')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="15" y="462" width="270" height="90" rx="10" fill="var(--bg)" stroke="var(--fg)" />
