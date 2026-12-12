@@ -135,8 +135,8 @@
       </defs>
 
       {#if step === 0}
-        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('ONE BUILD, MANY MACS', '一个构建，很多 MAC')}</text>
-        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('a mistake is hard to take back', '出了错很难收回')}</text>
+        <text x={W / 2} y={phone ? 20 : 30} text-anchor="middle" class="title">{t('ONE BUILD, MANY MACS', '一个构建，很多 MAC')}</text>
+        <text x={W / 2} y={phone ? 36 : 52} text-anchor="middle" class="subtitle">{t('a mistake is hard to take back', '出了错很难收回')}</text>
 
         {#if phone}
           <rect x="12" y="64" width="276" height="80" rx="9" fill="var(--bg)" stroke="var(--accent)" />
@@ -212,8 +212,8 @@
       {/if}
 
       {#if step === 1}
-        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('ONE TAG STARTS THE BUILD', '一个 TAG 启动构建')}</text>
-        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('a tag names one commit · X.Y.Z = three numbers', 'tag 给一个提交起名字 · X.Y.Z = 三个数字')}</text>
+        <text x={W / 2} y={phone ? 20 : 30} text-anchor="middle" class="title">{t('ONE TAG STARTS THE BUILD', '一个 TAG 启动构建')}</text>
+        <text x={W / 2} y={phone ? 36 : 52} text-anchor="middle" class="subtitle">{t('a tag names one commit · X.Y.Z = three numbers', 'tag 给一个提交起名字 · X.Y.Z = 三个数字')}</text>
 
         {#if phone}
           <rect x="60" y="64" width="180" height="40" rx="20" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -263,8 +263,8 @@
       {/if}
 
       {#if step === 2}
-        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('WHAT THE APP CARRIES', 'APP 里装着什么')}</text>
-        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('code here, weights later', '这里是代码，权重之后下')}</text>
+        <text x={W / 2} y={phone ? 20 : 30} text-anchor="middle" class="title">{t('WHAT THE APP CARRIES', 'APP 里装着什么')}</text>
+        <text x={W / 2} y={phone ? 36 : 52} text-anchor="middle" class="subtitle">{t('code here, weights later', '这里是代码，权重之后下')}</text>
 
         {#if phone}
           <rect x="12" y="64" width="276" height="250" rx="9" fill="var(--bg)" stroke="var(--line)" />
@@ -317,8 +317,8 @@
       {/if}
 
       {#if step === 3}
-        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('SEALING THE APP', '把 APP 封好')}</text>
-        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('one seal per program', '每个程序一个章')}</text>
+        <text x={W / 2} y={phone ? 20 : 30} text-anchor="middle" class="title">{t('SEALING THE APP', '把 APP 封好')}</text>
+        <text x={W / 2} y={phone ? 36 : 52} text-anchor="middle" class="subtitle">{t('one seal per program', '每个程序一个章')}</text>
 
         {#if phone}
           <rect x="12" y="64" width="276" height="270" rx="9" fill="var(--bg)" stroke="var(--line)" />
@@ -380,8 +380,8 @@
       {/if}
 
       {#if step === 4}
-        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('A TICKET FROM APPLE', 'APPLE 的凭据')}</text>
-        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('scan → ticket → staple → gate', '检查 → 凭据 → 贴回 → 放行')}</text>
+        <text x={W / 2} y={phone ? 20 : 30} text-anchor="middle" class="title">{t('A TICKET FROM APPLE', 'APPLE 的凭据')}</text>
+        <text x={W / 2} y={phone ? 36 : 52} text-anchor="middle" class="subtitle">{t('scan → ticket → staple → gate', '检查 → 凭据 → 贴回 → 放行')}</text>
 
         {#if phone}
           <rect x="12" y="64" width="276" height="92" rx="9" fill="var(--bg)" stroke={phase >= 0 ? 'var(--accent)' : 'var(--line)'} />
@@ -441,16 +441,16 @@
           {#if phase >= 3}
           <text x="136" y="290" class="detail">{t('Gatekeeper is the macOS gate: it reads the ticket before the app opens', 'Gatekeeper 是 macOS 的门：app 打开前它先看凭据')}</text>
           <text x="136" y="316" class="detail">{t('a script re-checks the app before release', '发布前脚本会把 app 再核对一遍')}</text>
-          <text x="136" y="342" class="detail" fill="var(--muted)">{t('a test build has no ticket: it opens only through Open Anyway', '测试构建没有凭据：只能在「仍要打开」里打开')}</text>
           {/if}
 
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('a test build has no ticket: it opens only through Open Anyway', '测试构建没有凭据：只能在「仍要打开」里打开')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('notarize = Apple scans the sealed app and issues a ticket; staple = attach that ticket; Gatekeeper = the macOS gate that checks it', '公证 = Apple 检查封好的 app 并发一张凭据；staple = 把凭据贴上去；Gatekeeper = 检查凭据的 macOS 门')}</text>
         {/if}
       {/if}
 
       {#if step === 5}
-        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('DRAFT → PUBLIC → CHECK → WITHDRAW', '草稿 → 公开 → 检查 → 撤回')}</text>
-        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('one Release object changes state', '同一个 RELEASE 换状态')}</text>
+        <text x={W / 2} y={phone ? 20 : 30} text-anchor="middle" class="title">{t('DRAFT → PUBLIC → CHECK → WITHDRAW', '草稿 → 公开 → 检查 → 撤回')}</text>
+        <text x={W / 2} y={phone ? 36 : 52} text-anchor="middle" class="subtitle">{t('one Release object changes state', '同一个 RELEASE 换状态')}</text>
 
         {#if phone}
           <rect x="12" y="64" width="276" height="300" rx="9" fill="var(--bg)" stroke="var(--accent)" />
@@ -506,8 +506,8 @@
       {/if}
 
       {#if step === 6}
-        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('TWO AUTOMATIC, ONE MANUAL', '两个自动，一个手动')}</text>
-        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('stable + beta update; nightly is a download', '正式版 + beta 自动更新；nightly 要下载')}</text>
+        <text x={W / 2} y={phone ? 20 : 30} text-anchor="middle" class="title">{t('TWO AUTOMATIC, ONE MANUAL', '两个自动，一个手动')}</text>
+        <text x={W / 2} y={phone ? 36 : 52} text-anchor="middle" class="subtitle">{t('stable + beta update; nightly is a download', '正式版 + beta 自动更新；nightly 要下载')}</text>
 
         {#if phone}
           <rect x="12" y="64" width="276" height="104" rx="9" fill="var(--bg)" stroke={phase >= 0 ? 'var(--accent)' : 'var(--line)'} />
@@ -583,7 +583,7 @@
         {/if}
       {/if}
 
-      <LoopProgress ms={lapMs} {lap} x={phone ? W - 80 : 640} y={phone ? 56 : 20} minPx={10} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? W - 80 : 640} y={phone ? 50 : 20} minPx={10} />
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

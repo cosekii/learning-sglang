@@ -78,7 +78,7 @@ app 封好了。第 5 步让 macOS 相信这个封好的 app。
 
 ## Step 5 · Apple 的凭据
 
-> **一句话：** Apple 检查封好的 app 并发一张凭据，凭据被 staple 到 app 上，macOS 的门见到这张凭据才打开。
+> **一句话：** Apple 检查封好的 app 并发一张凭据，凭据被 staple 到 app 上，macOS 的门看过这张凭据才打开。
 
 ### 图上是什么
 
@@ -86,12 +86,12 @@ app 封好了。第 5 步让 macOS 相信这个封好的 app。
 - 检查回来一张凭据。这一步叫公证：Apple 看过封好的 app，没发现问题（`docs/release.md:19,252`）。
 - 凭据被 staple 到 app 上，所以离线时也跟着 app 走（`docs/release.md:252`）。
 - Gatekeeper 是 macOS 的门，app 打开前它先读这张凭据（`docs/release.md:252`）。
-- 发布前脚本会把 app 再核对一遍；完整的检查项在「代码和文档里」（`docs/release.md:20-21,252`）。
+- 发布前脚本会把 app 再核对一遍；「代码和文档里」列了其中一部分检查项（`docs/release.md:20-21,252`）。
 - 页脚是另一条路：不带 tag 的运行照样构建，但用 `release-verify.sh ad-hoc`，不签名、没有凭据，dmg 只能在 系统设置 → 隐私与安全性 → 仍要打开 里打开（`docs/release.md:63`）。
 
 ### 代码和文档里
 
-`docs/release.md:19-21,252` 给出顺序：签名、公证并 staple、再检查。`release-verify.sh` 在 `developer-id` 模式下核对签名、entitlement、Omni 服务器能否从 app 里启动、hardened runtime、Team、Gatekeeper（`source=Notarized Developer ID`）、staple 和清单（`docs/release.md:252`）。不带 tag 的运行用 `ad-hoc` 模式，只打印 Gatekeeper 的结论、不要求通过，dmg 作为 artifact 留 14 天（`docs/release.md:63`）。
+`docs/release.md:19-21,252` 给出顺序：签名、公证并 staple、再检查。`release-verify.sh` 在 `developer-id` 模式下核对签名、entitlement、Omni 服务器能否从 app 里启动、hardened runtime、Team、Gatekeeper（`source=Notarized Developer ID`）、staple 和清单等（`docs/release.md:252`）。不带 tag 的运行用 `ad-hoc` 模式，只打印 Gatekeeper 的结论、不要求通过，dmg 作为 artifact 留 14 天（`docs/release.md:63`）。
 
 ### 接下来
 

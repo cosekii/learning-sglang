@@ -78,7 +78,7 @@ The app is sealed. Step 5 gets macOS to trust the sealed app.
 
 ## Step 5 · A ticket from Apple
 
-> **In one line:** Apple scans the sealed app and issues a ticket, the ticket is stapled to the app, and the macOS gate opens it only with that ticket.
+> **In one line:** Apple scans the sealed app and issues a ticket, the ticket is stapled to the app, and the macOS gate checks that ticket before opening it.
 
 ### On the stage
 
@@ -86,12 +86,12 @@ The app is sealed. Step 5 gets macOS to trust the sealed app.
 - The scan returns a ticket. This is notarization: Apple has looked at the sealed app and found nothing wrong (`docs/release.md:19,252`).
 - The ticket is stapled onto the app, so it travels with the app even offline (`docs/release.md:252`).
 - Gatekeeper, the macOS gate, reads the ticket before the app opens (`docs/release.md:252`).
-- A script re-checks the app before release; the full list of checks is in the sources (`docs/release.md:20-21,252`).
+- A script re-checks the app before release; the sources describe some of its checks (`docs/release.md:20-21,252`).
 - The footnote is the other path: a run without a tag builds the same app with `release-verify.sh ad-hoc`, with no signature and no ticket, and the dmg opens only through System Settings → Privacy & Security → Open Anyway (`docs/release.md:63`).
 
 ### In the sources
 
-`docs/release.md:19-21,252` gives the order: sign, notarize and staple, then verify. `release-verify.sh` in `developer-id` mode checks signatures, entitlements, that the Omni servers can start from inside the app, hardened runtime, the team, Gatekeeper (`source=Notarized Developer ID`), the staple and the manifest (`docs/release.md:252`). An untagged run uses `ad-hoc` mode, which prints the Gatekeeper result but does not require it, and keeps the dmg as an artifact for 14 days (`docs/release.md:63`).
+`docs/release.md:19-21,252` gives the order: sign, notarize and staple, then verify. `release-verify.sh` in `developer-id` mode checks signatures, entitlements, that the Omni servers can start from inside the app, hardened runtime, the team, Gatekeeper (`source=Notarized Developer ID`), the staple and the manifest, among other checks (`docs/release.md:252`). An untagged run uses `ad-hoc` mode, which prints the Gatekeeper result but does not require it, and keeps the dmg as an artifact for 14 days (`docs/release.md:63`).
 
 ### Next
 
