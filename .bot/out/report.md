@@ -14209,3 +14209,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **边界与计数**：scoped 易读修正 + 撤销误改，不是台账某项的修复，新增／关闭 **0／0**；不报整步 12/12；冷读仍是模型代理，人眼 R6／#4／#5 归复审与主人。
 - **提交**：`[d] Restore Voxt's real count string and gloss it separately`（组件、`mdx`、英中 deep、transcript、冷读脚本与 before/after 证据、本节）；随后 `[d] Render the find-search gloss only in English`（组件 en-only gloss、中文重叠复测脚本与负控／修复证据、本节更正）。都推 `origin/tutorials`。
 - **下一步（本线）**：不等复审；下一单元继续取 ready 章冷读缺口，或在 review.md 出现新 finding 时优先修。
+
+## lane d · 2026-12-12 05:20 · Voxt Ch.24 `meeting-detection` Step 3：右边数字「朝各自规则累计的秒数」在舞台上说清
+
+- **选单元**：起始 HEAD＝`8910cb16`（干净、已推）。direction.md 的 d 队列 Voxt-135→143 都已有推送修复：`MeetLiveAndFinal`（Voxt-135～141）、`FloatingPill`（Voxt-142）、`MeetingSpeakerLabels`（Voxt-143）在 12-11 已提交，按 owner 规则不重复返工。review.md 的 08/10/11 开放项对应源码已在 12-03 重写（如 Step 4 已写 `Preeya: whole words, any case`、四脚本邻接），不重复返工。按本线既定「取 ready 章冷读缺口」，选 Ch.24 Step 3。
+- **缺口（冷读实测）**：Step 3 三行各在右边给一个计数 `0 s／1 s／0 s`，但舞台和 caption 都没说这个数是什么。用本地 `qwen3:4b-instruct-2507-q4_K_M`（temperature 0，只喂当前章 Steps 1–4 的 transcript）问「这个数测的是等待时间还是朝规则累计的秒数」，模型答**「elapsed wait」**，并把聊天行读成「不等待」，把 Teams 的 1 s 读成纯等待——即 newcomer 会把列义读成「等待计时」，而它实际是「朝各自阈值累计的秒数」（Zoom 0 即到、Teams 数到 1 s、聊天数麦克风秒到 120 s）。
+- **改法（最小、双语一致）**：Step 3 在标题与第一行之间加一行 `.detail`（regular fg，非脚注）——EN `right number: seconds counted toward its rule`／ZH「右边的数字：朝各自规则累计的秒数」，桌面与手机同一条（居中，手机 300 宽下约 247 px 不溢出）。
+- **冷读 A/B（同 4b、同问题、同一喂法）**：改前答 `elapsed wait`；改后答**「seconds counted toward that row's rule」**并引用了新行。Q3（聊天行 0→30→120→0 的来去）仍答不完整：静态定格只显示 `off ≥ 120 s → reset 0 s`，升到 120 的过程靠相位动画与 caption「need two minutes」，如实记为残余动画依赖，不声称已修。
+- **硬门（dev 4329，收尾已停）**：`npm run build` **123 页**；`BOOK=voxt ONLY=24 npm run transcript -- http://localhost:4329/learning-sglang` **4 steps** 无 flag；`BOOK=voxt ONLY=24 npm run mobile -- …` 三宽 `no layout breaks`；`BOOK=voxt ONLY=24 STEP=3 LANG=zh npm run mobile` 三宽 `no layout breaks`；`BOOK=voxt ONLY=24 STEP=3 npm run readability` **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 24` **4 steps ok**；`BOOK=voxt ONLY=24 node scripts/zh-check.mjs` **all clear**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **边界与计数**：scoped 易读修正，不是台账某项的修复，新增／关闭 **0／0**；不报整步 12/12；冷读是模型代理，人眼 R6／#4／#5 归复审与主人。
+- **环境说明（供协调人）**：本树 `node_modules` 原为指向 `~/code/learning-sglang/node_modules` 的软链，避免写协调人 checkout，已换成工作树内本地拷贝（194M，git 忽略）后 build／transcript 正常；未改任何 build 配置。
+- **提交**：`[d] Say what the right-hand count measures in Voxt meeting detection`（组件、生成 transcript、本节）；推 `origin/tutorials`。
+- **下一步（本线）**：不等复审；下一单元继续取 ready 章冷读缺口（Ch.23／26 或其它附录），或在 review.md 出现新 finding 时优先修；Ch.24 Step 1 的 `aomhost` 未解释仍是候选（冷读答 NONE）。

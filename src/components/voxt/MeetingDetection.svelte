@@ -268,6 +268,7 @@
       {:else if step === 2}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('WAITING BY APP', '按 app 决定等多久')}</text>
         <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t(`Zoom at once · 1 s · ${VOXT_DETECT_CHAT_HOLD_SEC / 60} min of mic`, `Zoom 马上 · 1 秒 · 麦克风 ${VOXT_DETECT_CHAT_HOLD_SEC / 60} 分钟`)}</text>
+        <text x={W / 2} y={phone ? 74 : 80} text-anchor="middle" class="detail">{t('right number: seconds counted toward its rule', '右边的数字：朝各自规则累计的秒数')}</text>
         {#if !phone}
           {#each lanes as lane, i}
             <rect x="20" y={100 + i * 90} width="680" height="74" rx="10" fill="var(--bg)" stroke="var(--line)" />
