@@ -2,13 +2,15 @@
 // Mirrors pinned write.go:162-167 (typed-only text becomes the instruction),
 // write.go:48-59 (source = selection, else typed; Answer = no source + no turn),
 // and compose.go:271 (a Rewrite with no instruction is rejected, so it has no
-// answer shape). Run: node scripts/voxt17-step45-answer-shape-audit.mjs
-// NEGATIVE=1 swaps in the old "typed is always the source" rule; it must fail.
+// answer shape). The prose checks are scoped to each exact caption, ARIA and
+// desktop/phone string so a view-specific regression cannot pass.
+// Run: node scripts/voxt17-step45-answer-shape-audit.mjs
+// NEGATIVE=1 uses the old "typed is always the source" rule; NEGATIVE=2 drops
+// the Step 4 ARIA qualifier; NEGATIVE=3 drops the phone summary qualifier.
 import { readFileSync } from 'node:fs';
 
-const NEGATIVE = process.env.NEGATIVE === '1';
+const NEGATIVE = process.env.NEGATIVE || '';
 
-// What the code does after normalization.
 function codeShape({ selection, typed, speech, earlier }) {
   if (!speech && !typed) return 'rejected'; // compose.go:271: no instruction
   let raw = speech, t = typed;
@@ -17,8 +19,7 @@ function codeShape({ selection, typed, speech, earlier }) {
   return !source && !earlier ? 'titled' : 'plain';
 }
 
-// What the stage/deep/MDX tell the reader: the source is the selection, or
-// typed text with speech and no selection.
+// The source is the selection, or typed text with speech and no selection.
 function documentedShape({ selection, typed, speech, earlier }) {
   if (!speech && !typed) return 'rejected';
   const source = selection || (typed && speech);
@@ -43,7 +44,7 @@ const failures = [];
 const rejected = rows.filter((r) => r.code === 'rejected');
 if (rejected.length !== 4) failures.push(`expected 4 no-instruction rows, got ${rejected.length}`);
 for (const r of rows) {
-  const doc = (NEGATIVE ? oldShape : documentedShape)(r);
+  const doc = (NEGATIVE === '1' ? oldShape : documentedShape)(r);
   if (doc !== r.code) {
     failures.push(`selection=${+r.selection} typed=${+r.typed} speech=${+r.speech} earlier=${+r.earlier}: code=${r.code} documented=${doc}`);
   }
@@ -64,56 +65,93 @@ for (const [label, row, want] of cases) {
 }
 if (oldShape(pick(false, true, false, false)) !== 'plain') failures.push('negative control: the old rule should mislabel typed alone');
 
-// The prose must state both qualified paths; a logic table alone cannot prove
-// the stage says them.
 const component = readFileSync(new URL('../src/components/voxt/RewriteTranslate.svelte', import.meta.url), 'utf8');
 const mdx = readFileSync(new URL('../src/pages/voxt/ch/rewrite-and-translate.mdx', import.meta.url), 'utf8');
 const deepEn = readFileSync(new URL('../src/deep/voxt-rewrite-and-translate.en.md', import.meta.url), 'utf8');
 const deepZh = readFileSync(new URL('../src/deep/voxt-rewrite-and-translate.zh.md', import.meta.url), 'utf8');
+const slice = (text, from, to) => {
+  const a = text.indexOf(from);
+  if (a < 0) return '';
+  const b = to ? text.indexOf(to, a + from.length) : -1;
+  return text.slice(a, b < 0 ? undefined : b);
+};
+const branch = (block, part) => part === 'desktop' ? block.slice(0, block.indexOf('{:else}')) : block.slice(block.indexOf('{:else}'));
+const step4Block = slice(component, '{#if step === 3}', '{#if step === 4}');
+const step5Block = slice(component, '{#if step === 4}', '{#if step === 5}');
+const step4Aria = slice(component, "en: 'The picture builds in order: three tagged blocks", '\n  }, {');
+const step5Aria = slice(component, "en: 'The picture builds in order: a card whose answer grows", '\n  }, {');
+const step5Caption = slice(component, "caption: 'Typed alone, no selection or earlier turn", "\n  }, {");
+const step4Desktop = branch(step4Block, 'desktop');
+const step4Phone = branch(step4Block, 'phone');
+const step5Desktop = branch(step5Block, 'desktop');
+let step5Phone = branch(step5Block, 'phone');
+let step4AriaScoped = step4Aria;
+if (NEGATIVE === '2') step4AriaScoped = step4AriaScoped.replace('when nothing is selected, ', '');
+if (NEGATIVE === '3') step5Phone = step5Phone.replace('titled = no source and no earlier turn', 'titled = no source');
+
 for (const [name, text] of [['mdx', mdx], ['deep en', deepEn], ['deep zh', deepZh]]) {
   if (!text.includes('162-167')) failures.push(`${name}: missing write.go:162-167`);
+  if (!text.includes('compose.go:271')) failures.push(`${name}: missing compose.go:271 rejection`);
 }
+
 const required = [
-  ['component caption', component, 'no selection or earlier turn'],
-  ['component aria', component, 'Typed text with speech and no selection is the source'],
-  ['component aria', component, 'typed text without speech, with no selection and no earlier turn'],
-  ['component desktop', component, 'typed and spoke, no selection → source'],
-  ['component desktop', component, 'typed, no speech, no selection, no earlier turn'],
-  ['component phone', component, 'typed and spoke, no selection → plain'],
-  ['component phone', component, 'no earlier turn → titled'],
-  ['component zh caption', component, '没选区也没上一轮'],
-  ['component zh aria', component, '补打的字和说话一起、且没选区时'],
-  ['component zh aria', component, '只补打、没选区也没上一轮时'],
-  ['component zh desktop', component, '补打又说话、没选区 → 是来源'],
-  ['component zh desktop', component, '只补打、没选区、没上一轮'],
-  ['component zh phone', component, '补打又说话、没选区 → 纯文本'],
-  ['deep en', deepEn, 'with no selection and no earlier turn'],
-  ['deep en', deepEn, 'typed text with speech and no selection'],
-  ['deep zh', deepZh, '没选区也没上一轮'],
-  ['deep zh', deepZh, '补打又说话、没选区'],
-  ['mdx', mdx, 'Typed text with no speech and no selection'],
-  ['mdx', mdx, 'typed text with speech and no selection'],
-  ['mdx zh', mdx, '只补打、没选区时'],
-  ['mdx zh', mdx, '补打又说话、没选区时'],
+  ['step5 caption', step5Caption, 'no selection or earlier turn'],
+  ['step5 caption', step5Caption, 'Typed with speech, a selection, or an earlier turn, gets plain text'],
+  ['step5 caption zh', step5Caption, '没选区也没上一轮'],
+  ['step5 caption zh', step5Caption, '补打又说话、有选区或有上一轮'],
+  ['step4 aria', step4AriaScoped, 'when nothing is selected, typed text with speech is the source'],
+  ['step4 aria', step4AriaScoped, 'nothing is sent'],
+  ['step4 aria zh', step4AriaScoped, '没选中时，补打和说话一起才是来源'],
+  ['step4 aria zh', step4AriaScoped, '什么也不发'],
+  ['step4 desktop', step4Desktop, 'typed and spoke → the typed text is the source'],
+  ['step4 desktop', step4Desktop, 'typed and did not speak → it becomes the instruction'],
+  ['step4 desktop', step4Desktop, 'no speech → nothing sent'],
+  ['step4 phone', step4Phone, '→ source; did not speak → instruction'],
+  ['step4 phone', step4Phone, 'no speech → nothing sent'],
+  ['step5 aria', step5Aria, 'Typed text with speech and no selection is the source'],
+  ['step5 aria', step5Aria, 'typed text without speech, with no selection and no earlier turn'],
+  ['step5 aria zh', step5Aria, '补打的字和说话一起、且没选区时'],
+  ['step5 aria zh', step5Aria, '只补打、没选区也没上一轮时'],
+  ['step5 desktop', step5Desktop, 'typed and spoke, no selection → source → plain'],
+  ['step5 desktop', step5Desktop, 'with a selection, the selection is the source → plain'],
+  ['step5 desktop', step5Desktop, 'typed, no speech, no selection, no earlier turn → titled'],
+  ['step5 desktop', step5Desktop, 'an earlier turn → plain text'],
+  ['step5 desktop', step5Desktop, 'titled = no source and no earlier turn'],
+  ['step5 desktop zh', step5Desktop, '补打又说话、没选区 → 是来源 → 纯文本'],
+  ['step5 desktop zh', step5Desktop, '有选区时，选区是来源 → 纯文本'],
+  ['step5 desktop zh', step5Desktop, '只补打、没选区、没上一轮 → 带标题'],
+  ['step5 desktop zh', step5Desktop, '有上一轮 → 纯文本'],
+  ['step5 desktop zh', step5Desktop, '带标题 = 没来源、没上一轮'],
+  ['step5 phone', step5Phone, 'typed and spoke, no selection'],
+  ['step5 phone', step5Phone, '→ source → plain'],
+  ['step5 phone', step5Phone, 'with a selection → its source → plain'],
+  ['step5 phone', step5Phone, 'typed, no speech, no selection,'],
+  ['step5 phone', step5Phone, 'no earlier turn → titled'],
+  ['step5 phone', step5Phone, 'an earlier turn → plain'],
+  ['step5 phone', step5Phone, 'titled = no source and no earlier turn'],
+  ['step5 phone zh', step5Phone, '补打又说话、没选区'],
+  ['step5 phone zh', step5Phone, '→ 是来源 → 纯文本'],
+  ['step5 phone zh', step5Phone, '有选区 → 选区是来源 → 纯文本'],
+  ['step5 phone zh', step5Phone, '只补打、没选区、没上一轮'],
+  ['step5 phone zh', step5Phone, '有上一轮 → 纯文本'],
+  ['step5 phone zh', step5Phone, '带标题 = 没来源、没上一轮'],
 ];
 for (const [name, text, needle] of required) {
   if (!text.includes(needle)) failures.push(`${name}: missing "${needle}"`);
 }
 const forbidden = [
-  ['component', component, 'typed, did not speak → titled JSON'],
-  ['component', component, 'typed and spoke → plain text'],
-  ['component', component, '补打但没说话 → 带标题 JSON'],
-  ['component', component, '补打又说了话 → 纯文本'],
-  ['component', component, 'Typed text alone, no speech, becomes'],
-  ['component', component, 'Typed text with speech is the source'],
-  ['mdx', mdx, 'typed text with no speech moves into the instruction'],
-  ['deep en', deepEn, 'which covers typed text alone'],
+  ['step4 aria', step4AriaScoped, 'with speech it is the source'],
+  ['step5 desktop', step5Desktop, 'typed, did not speak → titled JSON'],
+  ['step5 desktop', step5Desktop, 'typed and spoke → plain text'],
+  ['step5 phone', step5Phone, 'titled = no source, no earlier turn'],
+  ['step5 phone', step5Phone, 'with a selection → selection is source'],
+  ['step5 phone', step5Phone, 'earlier turn → plain; titled = no source'],
 ];
 for (const [name, text, needle] of forbidden) {
   if (text.includes(needle)) failures.push(`${name}: outdated unqualified "${needle}"`);
 }
 
-console.log(`truth table: ${rows.length} combinations (${rejected.length} rejected), ${failures.length} failure(s)${NEGATIVE ? ' (NEGATIVE)' : ''}`);
+console.log(`truth table: ${rows.length} combinations (${rejected.length} rejected), ${failures.length} failure(s)${NEGATIVE ? ` (NEGATIVE=${NEGATIVE})` : ''}`);
 for (const r of rows) console.log(`sel=${+r.selection} typed=${+r.typed} speech=${+r.speech} earlier=${+r.earlier} -> ${r.code}`);
 if (failures.length) {
   for (const f of failures) console.error(`FAIL ${f}`);

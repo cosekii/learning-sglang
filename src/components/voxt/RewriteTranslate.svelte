@@ -56,8 +56,8 @@
     en: 'The picture builds in order: a pill for the Rewrite shortcut, a box saying the microphone starts, and a card panel. The selection lands in the card as a block, a typed line grows from add to add the time and a row of up to four picture slots appears, a send strip says the shortcut again or Enter sends and Esc closes without sending, and a failure strip says a failed send comes back with everything kept and Enter sends again.',
     zh: '画面按顺序形成：一个改写快捷键的牌子、一个写着麦克风启动的框和一个卡片面板。选中的文字落成卡片里的一个块，补打的那行字从 add 长成 add the time，出现一排最多四张图的格子，发送条说再按快捷键或回车发送、Esc 不发送就关闭，失败条说发送失败会带着错误回来、所有内容保留、回车再发。',
   }, {
-    en: 'The picture builds in order: three tagged blocks, selected text, typed text and the spoken instruction, merge into one request box whose second line changes from to the language model to selection + typed to selection + typed + instruction and finally to sent in that order. A formula line fixes the order, two strips give the typed-text cases (with speech it is the source, alone it becomes the instruction) and the speech-alone request, and two lines say the card\'s latest text and pictures are read at send and win over the clipboard picture.',
-    zh: '画面按顺序形成：三个带标签的块——选中的文字、补打的字和口述的指令——汇入一个请求框，框里的第二行从发给语言模型变成选中 + 补打、再变成选中 + 补打 + 指令，最后变成按这个顺序发出。一行算式固定顺序，两条带子分别给出补打的字在有说话时成为来源、只补打时变成指令，以及只有语音的情况，最后两行说发送时才读卡片上最新的文字和图片，并且它们盖过剪贴板里的图。',
+    en: 'The picture builds in order: three tagged blocks, selected text, typed text and the spoken instruction, merge into one request box whose second line changes from to the language model to selection + typed to selection + typed + instruction and finally to sent in that order. A formula line fixes the order, two strips give the typed-text cases (when nothing is selected, typed text with speech is the source; typed text alone becomes the instruction) and the speech-alone request; with no speech and no typed text, nothing is sent, because the request would have no instruction. Two lines say the card\'s latest text and pictures are read at send and win over the clipboard picture.',
+    zh: '画面按顺序形成：三个带标签的块——选中的文字、补打的字和口述的指令——汇入一个请求框，框里的第二行从发给语言模型变成选中 + 补打、再变成选中 + 补打 + 指令，最后变成按这个顺序发出。一行算式固定顺序，两条带子分别给出补打的字的情况（没选中时，补打和说话一起才是来源；只补打时变成指令）和只有语音的情况；连话也没说、也没补打时，什么也不发，因为请求会没有指令。最后两行说发送时才读卡片上最新的文字和图片，并且它们盖过剪贴板里的图。',
   }, {
     en: 'The picture builds in order: a card whose answer grows word by word from I to I can come Friday, at 3 pm. and is complete before the insert panel appears. A panel states when the answer is a titled card: a titled card needs no source and no earlier turn. Typed text with speech and no selection is the source, so it gets plain text; typed text without speech, with no selection and no earlier turn, becomes the instruction, so it leaves no source and gets a titled card. A selection or an earlier turn also gets plain text. A strip shows a follow-up replaying the earlier turns, an insert strip says the original app is activated first and the answer pasted there, and three lines add the full-screen panel, the repeated checks and a failure staying in the card.',
     zh: '画面按顺序形成：一张卡片里答案一段一段长出来，从 I 长到 I can come Friday, at 3 pm.，长完整之后才出现插入面板。一个面板说清什么时候答案才是一张带标题的卡：带标题要没有来源、也没有上一轮。补打的字和说话一起、且没选区时，它就是来源，所以是纯文本；只补打、没选区也没上一轮时，补打的字变成指令，没有来源，所以得到带标题的卡。有选区或有上一轮，也都是纯文本。一条带子展示追问会重放之前的轮次，插入条说先激活原来的 app 再把答案粘贴进去，最后三行补充全屏时的面板、插入前再跑一遍检查和失败留在卡片里。',
@@ -89,8 +89,8 @@
   };
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [706, 886, 766, 746, 786, 806] : [560, 560, 560, 560, 560, 560])[step]);
-  const LP_PHONE = [602, 842, 722, 702, 742, 762];
+  const H = $derived((phone ? [706, 886, 766, 746, 846, 806] : [560, 560, 560, 560, 560, 560])[step]);
+  const LP_PHONE = [602, 842, 722, 702, 802, 762];
 
   const PHASE_COUNTS = [5, 9, 5, 5, 5, 5];
   const PHASE_MS = 900;
@@ -118,7 +118,7 @@
     [{ x: 15, y: 58, w: 270, h: 364 }, { x: 15, y: 58, w: 270, h: 176 }, { x: 15, y: 246, w: 270, h: 176 }, { x: 15, y: 436, w: 270, h: 48 }, { x: 30, y: 534, w: 240, h: 40 }, { x: 30, y: 586, w: 240, h: 40 }, { x: 30, y: 638, w: 240, h: 40 }, { x: 30, y: 690, w: 240, h: 40 }, { x: 15, y: 782, w: 270, h: 40 }],
     [{ x: 15, y: 58, w: 270, h: 104 }, { x: 30, y: 204, w: 240, h: 60 }, { x: 30, y: 268, w: 240, h: 128 }, { x: 30, y: 408, w: 240, h: 88 }, { x: 15, y: 528, w: 270, h: 76 }],
     [{ x: 15, y: 58, w: 270, h: 204 }, { x: 15, y: 272, w: 270, h: 64 }, { x: 15, y: 392, w: 270, h: 64 }, { x: 15, y: 468, w: 270, h: 64 }, { x: 15, y: 548, w: 270, h: 64 }],
-    [{ x: 15, y: 58, w: 270, h: 150 }, { x: 15, y: 218, w: 270, h: 150 }, { x: 15, y: 384, w: 270, h: 90 }, { x: 15, y: 58, w: 270, h: 150 }, { x: 15, y: 490, w: 270, h: 80 }],
+    [{ x: 15, y: 58, w: 270, h: 150 }, { x: 15, y: 218, w: 270, h: 200 }, { x: 15, y: 432, w: 270, h: 90 }, { x: 15, y: 58, w: 270, h: 150 }, { x: 15, y: 538, w: 270, h: 80 }],
     [{ x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 572, w: 270, h: 64 }],
   ] : [
     [{ x: 20, y: 70, w: 320, h: 200 }, { x: 380, y: 70, w: 320, h: 200 }, { x: 160, y: 306, w: 400, h: 52 }, { x: 130, y: 384, w: 460, h: 46 }, { x: 20, y: 456, w: 680, h: 44 }],
@@ -590,31 +590,33 @@
           <text x="42" y="117" class="mono">{answerShown}</text>
           <text x="30" y="186" class="detail">{t('arrives piece by piece', '一段一段出现')}</text>
           {#if phase >= 1}
-            <rect x="15" y="218" width="270" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <rect x="15" y="218" width="270" height="200" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="30" y="242" class="label">{t('WHEN A TITLED CARD?', '什么时候带标题？')}</text>
-            <text x="30" y="264" class="detail">{t('typed and spoke, no selection → plain', '补打又说话、没选区 → 纯文本')}</text>
-            <text x="30" y="286" class="detail">{t('with a selection → selection is source', '有选区 → 选区是来源')}</text>
-            <text x="30" y="308" class="detail">{t('typed, no speech, no selection,', '只补打、没选区、没上一轮')}</text>
-            <text x="30" y="328" class="detail">{t('no earlier turn → titled', '→ 带标题')}</text>
-            <text x="30" y="350" class="detail">{t('earlier turn → plain; titled = no source', '有上一轮 → 纯文本；带标题 = 没来源')}</text>
+            <text x="30" y="268" class="detail">{t('typed and spoke, no selection', '补打又说话、没选区')}</text>
+            <text x="30" y="288" class="detail">{t('→ source → plain', '→ 是来源 → 纯文本')}</text>
+            <text x="30" y="312" class="detail">{t('with a selection → its source → plain', '有选区 → 选区是来源 → 纯文本')}</text>
+            <text x="30" y="338" class="detail">{t('typed, no speech, no selection,', '只补打、没选区、没上一轮')}</text>
+            <text x="30" y="356" class="detail">{t('no earlier turn → titled', '→ 带标题')}</text>
+            <text x="30" y="380" class="detail">{t('an earlier turn → plain', '有上一轮 → 纯文本')}</text>
+            <text x="30" y="402" class="detail">{t('titled = no source and no earlier turn', '带标题 = 没来源、没上一轮')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="15" y="384" width="270" height="90" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="408" class="label">{t('a follow-up replays', '追问会重放')}</text>
-            <text x="30" y="432" class="label">{t('the earlier turns', '之前的轮次')}</text>
-            <text x="30" y="460" class="mono">{t('user → assistant → user', '用户 → 助手 → 用户')}</text>
+            <rect x="15" y="432" width="270" height="90" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="456" class="label">{t('a follow-up replays', '追问会重放')}</text>
+            <text x="30" y="480" class="label">{t('the earlier turns', '之前的轮次')}</text>
+            <text x="30" y="508" class="mono">{t('user → assistant → user', '用户 → 助手 → 用户')}</text>
           {/if}
           {#if phase >= 4}
-            <rect x="15" y="490" width="270" height="80" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="30" y="514" class="label blue">{t('INSERT · answer complete', '插入 · 答案已完整')}</text>
-            <text x="30" y="538" class="detail">{t('activate the app first (Ch. 7)', '先激活原 app（第 7 章）')}</text>
-            <text x="30" y="560" class="detail">{t('then paste the answer there', '再把答案粘贴进去')}</text>
-            <text x="22" y="602" class="pt">·</text>
-            <text x="32" y="602" class="detail">{t('full-screen app → the card is a panel', '全屏 app → 卡片变成面板')}</text>
-            <text x="22" y="624" class="pt">·</text>
-            <text x="32" y="624" class="detail">{t('checks run again before inserting', '插入前再跑一遍检查')}</text>
-            <text x="22" y="646" class="pt">·</text>
-            <text x="32" y="646" class="detail">{t('a failure stays in the card', '失败留在卡片里')}</text>
+            <rect x="15" y="538" width="270" height="80" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="30" y="562" class="label blue">{t('INSERT · answer complete', '插入 · 答案已完整')}</text>
+            <text x="30" y="586" class="detail">{t('activate the app first (Ch. 7)', '先激活原 app（第 7 章）')}</text>
+            <text x="30" y="608" class="detail">{t('then paste the answer there', '再把答案粘贴进去')}</text>
+            <text x="22" y="650" class="pt">·</text>
+            <text x="32" y="650" class="detail">{t('full-screen app → the card is a panel', '全屏 app → 卡片变成面板')}</text>
+            <text x="22" y="672" class="pt">·</text>
+            <text x="32" y="672" class="detail">{t('checks run again before inserting', '插入前再跑一遍检查')}</text>
+            <text x="22" y="694" class="pt">·</text>
+            <text x="32" y="694" class="detail">{t('a failure stays in the card', '失败留在卡片里')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: write.go; session_answer.go.', '出处：write.go；session_answer.go。')}</text>
         {/if}

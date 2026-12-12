@@ -60,18 +60,18 @@ Step 4 packs what the card holds into one request.
 
 ## Step 4 · One request, a fixed order
 
-> **In one line:** The selection, the typed text and the spoken instruction travel in one request, always in that order; typed text with speech takes the source's place when nothing is selected, typed text alone becomes the instruction, and with neither, the request is the speech alone.
+> **In one line:** The selection, the typed text and the spoken instruction travel in one request, always in that order; typed text with speech takes the source's place when nothing is selected, typed text alone becomes the instruction, and with neither, the request is the speech alone; with no speech either, there is no instruction and the request is rejected (`compose.go:271`).
 
 ### On the stage
 
 - Three tagged blocks: `<selected_text>` (the sentence), `<typed_text>` (what you added), `<instruction>` (what you said).
 - They merge into **ONE REQUEST** to the language model; the formula fixes the order: selection → typed → instruction. The request's second line is filled in the same order: to the language model, selection + typed, selection + typed + instruction, sent in that order.
-- Two cases: nothing selected — with speech the typed text is the source, alone it becomes the instruction, and the order stays; nothing selected or typed — the request is the speech alone.
+- Two cases: nothing selected — with speech the typed text is the source, alone it becomes the instruction, and the order stays; nothing selected or typed — the request is the speech alone, and with no speech either it has no instruction and is rejected (`compose.go:271`).
 - Two lines: the card's latest text and pictures are read when the answer is asked for, and they win over the clipboard's picture; a window that will not be sent is never shot.
 
 ### In code
 
-Rewrite's compose input keeps the fixed order — the source, the typed text, the spoken instruction. Before it, a Rewrite with no speech and typed text moves the typed text into the instruction and clears the typed field (`internal/session/write.go:162-167`), so typed text alone is not a source. With speech, `writeInput` keeps the selection as the source and, when it is empty, lets the typed text take its place (`write.go:48-53`). The user message wraps the parts in that order: `<selected_text>`, then `<typed_text>`, then `<instruction>` (`internal/compose/compose.go:419-436`, `RewriteMessage`). The box's own text and pictures are read when the answer is asked for, as they are at that moment, and win over the clipboard's picture and the window's; the window is shot only now, so one that will not be sent is never taken (`write.go:71-140`). With nothing selected or typed, the request is the speech alone (`rewrite_box.go:12-15`).
+Rewrite's compose input keeps the fixed order — the source, the typed text, the spoken instruction. Before it, a Rewrite with no speech and typed text moves the typed text into the instruction and clears the typed field (`internal/session/write.go:162-167`), so typed text alone is not a source. With speech, `writeInput` keeps the selection as the source and, when it is empty, lets the typed text take its place (`write.go:48-53`). The user message wraps the parts in that order: `<selected_text>`, then `<typed_text>`, then `<instruction>` (`internal/compose/compose.go:419-436`, `RewriteMessage`). The box's own text and pictures are read when the answer is asked for, as they are at that moment, and win over the clipboard's picture and the window's; the window is shot only now, so one that will not be sent is never taken (`write.go:71-140`). With nothing selected or typed, the request is the speech alone (`rewrite_box.go:12-15`); with no speech either, it has no instruction and is rejected (`compose.go:271`).
 
 ### Next
 
