@@ -86,8 +86,8 @@ The app is sealed. Step 5 gets macOS to trust the sealed app.
 - The scan returns a ticket. This is notarization: Apple has looked at the sealed app and found nothing wrong (`docs/release.md:19,252`).
 - The ticket is stapled onto the app, so it travels with the app even offline (`docs/release.md:252`).
 - Gatekeeper, the macOS gate, reads the ticket before the app opens (`docs/release.md:252`).
-- A script re-checks the signature, the permissions the app asks for (its entitlements), that the runtime starts from inside the app, hardened runtime, the team, Gatekeeper after notarization, the staple and the update file list (the manifest) (`docs/release.md:20-21,252`).
-- The footnote is the other path: a run without a tag builds the same app with `release-verify.sh ad-hoc`, with no signature and no ticket, and the dmg opens only through 系统设置 → 隐私与安全性 → 仍要打开 (`docs/release.md:63`).
+- A script re-checks the app before release; the full list of checks is in the sources (`docs/release.md:20-21,252`).
+- The footnote is the other path: a run without a tag builds the same app with `release-verify.sh ad-hoc`, with no signature and no ticket, and the dmg opens only through System Settings → Privacy & Security → Open Anyway (`docs/release.md:63`).
 
 ### In the sources
 

@@ -86,7 +86,7 @@ app 封好了。第 5 步让 macOS 相信这个封好的 app。
 - 检查回来一张凭据。这一步叫公证：Apple 看过封好的 app，没发现问题（`docs/release.md:19,252`）。
 - 凭据被 staple 到 app 上，所以离线时也跟着 app 走（`docs/release.md:252`）。
 - Gatekeeper 是 macOS 的门，app 打开前它先读这张凭据（`docs/release.md:252`）。
-- 脚本再核对签名、app 申请的权限（entitlement）、运行时能否从 app 里启动、hardened runtime、Team、公证后的 Gatekeeper、staple 和更新文件清单（manifest）（`docs/release.md:20-21,252`）。
+- 发布前脚本会把 app 再核对一遍；完整的检查项在「代码和文档里」（`docs/release.md:20-21,252`）。
 - 页脚是另一条路：不带 tag 的运行照样构建，但用 `release-verify.sh ad-hoc`，不签名、没有凭据，dmg 只能在 系统设置 → 隐私与安全性 → 仍要打开 里打开（`docs/release.md:63`）。
 
 ### 代码和文档里

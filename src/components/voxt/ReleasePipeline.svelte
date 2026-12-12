@@ -35,8 +35,8 @@
     caption: 'Every program inside the app gets a seal naming its maker. A timestamp records when, and a locked runtime refuses swapped code.',
     captionZh: 'app 里每个程序都盖一个写明制作者的章。时间戳记下何时，锁住的运行时拒绝被换过的代码。',
   }, {
-    caption: "Apple scans the sealed app and attaches a ticket. macOS's gate opens it only with that ticket.",
-    captionZh: 'Apple 先检查封好的 app，再附上一张凭据。macOS 的门见到凭据才放行。',
+    caption: "Apple scans the sealed app and attaches a ticket. macOS's gate checks that ticket before opening it.",
+    captionZh: 'Apple 先检查封好的 app，再附上一张凭据。macOS 的门看过这张凭据才打开。',
   }, {
     caption: 'Files wait in a private draft. Publish makes them public; the check runs after, and withdrawing returns the previous stable.',
     captionZh: '文件先在私有草稿里等着。发布让它公开；之后才跑检查，撤回则退回上一个正式版。',
@@ -58,8 +58,8 @@
     en: 'The app shows its three programs, then each gets a seal naming its maker, then a timestamp, and last a locked runtime note; a footer defines the seal as a Developer ID, the lock as refusing swapped code, and the timestamp as when it was signed.',
     zh: 'app 先列出三个程序，然后每个盖上一个写明制作者的章，再记下时间戳，最后写清锁住的运行时；页脚把章解释为 Developer ID、把锁解释为拒绝换过的代码、把时间戳解释为签名的时间。',
   }, {
-    en: 'The sealed app goes to Apple for a scan, a ticket comes back, the ticket is stapled onto the app, and the macOS gate opens it; a checklist shows the script re-checking the signature, permissions, that the runtime starts, the hardened runtime, the team, the staple and the update file list, while a footer shows a test build with no ticket opening only through 仍要打开.',
-    zh: '封好的 app 先交给 Apple 检查，然后回来一张凭据，凭据被 staple 到 app 上，macOS 的门才打开；一张清单显示脚本再核对签名、权限、运行时能否启动、hardened runtime、Team、staple 和更新文件清单，页脚则画没有凭据的测试构建只能在「仍要打开」里打开。',
+    en: 'The sealed app goes to Apple for a scan, a ticket comes back, the ticket is stapled onto the app, the macOS gate checks that ticket before opening it, and a script re-checks the app before release; a footer shows a test build with no ticket opening only through Open Anyway.',
+    zh: '封好的 app 先交给 Apple 检查，然后回来一张凭据，凭据被 staple 到 app 上，macOS 的门看过这张凭据才打开，发布前脚本还会把 app 再核对一遍；页脚则画没有凭据的测试构建只能在「仍要打开」里打开。',
   }, {
     en: 'One Release object changes state in order: private draft, public after Publish, checked after the post-publish update check, and withdrawn; withdrawal returns the feed to the previous stable while an installed 2.1.3 stays, and the note limits who sees it to apps running this update address.',
     zh: '同一个 Release 对象按顺序换状态：私有草稿、点发布后公开、发布后的更新检查跑完、最后撤回；撤回让更新源退回上一个正式版，已装的 2.1.3 留着，并注明只有带着这个更新地址的 app 才看得到。',
@@ -403,18 +403,16 @@
             <text x="24" y="350" class="detail" fill="var(--muted)">{t('even offline it is there', '离线时也还在')}</text>
           {/if}
 
-          <rect x="12" y="388" width="276" height="140" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
+          <rect x="12" y="388" width="276" height="120" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="410" class="boxtitle">{t('4 · THE GATE OPENS', '4 · 门打开')}</text>
           {#if phase >= 3}
             <text x="24" y="436" class="detail">{t('Gatekeeper = the macOS gate', 'Gatekeeper = macOS 的门')}</text>
             <text x="24" y="458" class="detail">{t('it checks the ticket', '它检查凭据')}</text>
-            <text x="24" y="480" class="detail">{t('the script also re-checks:', '脚本还会再核对：')}</text>
-            <text x="24" y="500" class="detail">{t('signature · permissions · runtime', '签名 · 权限 · 运行时')}</text>
-            <text x="24" y="520" class="detail">{t('hardened · team · staple · update list', 'hardened · Team · staple · 更新清单')}</text>
+            <text x="24" y="480" class="detail">{t('a script re-checks the app before release', '发布前脚本会把 app 再核对一遍')}</text>
           {/if}
 
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('a test build has no ticket', '测试构建没有凭据')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('open it with 仍要打开', '只能在「仍要打开」里打开')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('open it with Open Anyway', '只能在「仍要打开」里打开')}</text>
         {:else}
           <rect x="22" y="90" width="200" height="120" rx="9" fill="var(--bg)" stroke={phase >= 0 ? 'var(--accent)' : 'var(--line)'} />
           <text x="38" y="114" class="boxtitle">{t('1 · APPLE SCANS', '1 · APPLE 检查')}</text>
@@ -442,9 +440,8 @@
           <text x="136" y="262" class="boxtitle">{t('4 · THE GATE OPENS', '4 · 门打开')}</text>
           {#if phase >= 3}
           <text x="136" y="290" class="detail">{t('Gatekeeper is the macOS gate: it reads the ticket before the app opens', 'Gatekeeper 是 macOS 的门：app 打开前它先看凭据')}</text>
-          <text x="136" y="316" class="detail">{t('a script also re-checks the signature, the permissions the app asks for, and that the runtime starts', '脚本还会再核对签名、app 申请的权限，以及运行时能不能启动')}</text>
-          <text x="136" y="342" class="detail">{t('then the hardened runtime, the team, the staple, and the update file list', '再核对 hardened runtime、Team、staple 和更新文件清单')}</text>
-          <text x="136" y="366" class="detail" fill="var(--muted)">{t('a test build has no ticket: it opens only through 仍要打开', '测试构建没有凭据：只能在「仍要打开」里打开')}</text>
+          <text x="136" y="316" class="detail">{t('a script re-checks the app before release', '发布前脚本会把 app 再核对一遍')}</text>
+          <text x="136" y="342" class="detail" fill="var(--muted)">{t('a test build has no ticket: it opens only through Open Anyway', '测试构建没有凭据：只能在「仍要打开」里打开')}</text>
           {/if}
 
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('notarize = Apple scans the sealed app and issues a ticket; staple = attach that ticket; Gatekeeper = the macOS gate that checks it', '公证 = Apple 检查封好的 app 并发一张凭据；staple = 把凭据贴上去；Gatekeeper = 检查凭据的 macOS 门')}</text>
