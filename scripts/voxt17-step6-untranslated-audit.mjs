@@ -40,14 +40,14 @@ const required = [
   ['deep zh', text.deepZh, '不会被「文字不对」这一条判没译'],
   ['mdx', text.mdx, '(a name kept in brackets is fine)'],
   ['mdx', text.mdx, '像 谷歌（Google）这样带括号留下的名字不算'],
-  ['component', text.component, 'tags are stripped; a real translation inside is accepted'],
-  ['component', text.component, '先去掉〈指令〉标签，标签里是真译文就接受'],
-  ['component', text.component, 'tags stripped · real translation OK'],
-  ['component', text.component, '先去掉标签 · 真译文就接受'],
-  ['deep en', text.deepEn, 'a real translation inside them is accepted'],
-  ['deep zh', text.deepZh, '标签里是真译文就接受'],
-  ['mdx', text.mdx, 'a real translation inside is accepted'],
-  ['mdx', text.mdx, '标签里是真译文就接受'],
+  ['component', text.component, 'tags are not a sign · normal translation accepted, an echo still retries'],
+  ['component', text.component, '〈指令〉标签不是迹象 · 正常译文接受，重复原文再问'],
+  ['component', text.component, 'tags not a sign · normal OK, echo retry'],
+  ['component', text.component, '标签不是迹象 · 正常接受，重复再问'],
+  ['deep en', text.deepEn, 'tags are not a sign: a normal translation inside is accepted, while an echo still retries'],
+  ['deep zh', text.deepZh, '标签不是迹象：里面的正常译文接受，重复原文仍会再问'],
+  ['mdx', text.mdx, 'a normal translation inside is accepted, while an echo still retries'],
+  ['mdx', text.mdx, '里面的正常译文接受，重复原文仍会再问'],
 ];
 for (const [name, body, needle] of required) {
   if (!body.includes(needle)) failures.push(`${name}: missing "${needle}"`);
@@ -66,6 +66,38 @@ const forbidden = [
   ['deep zh', text.deepZh, '真译文外的〈指令〉标签不算数'],
   ['mdx', text.mdx, 'tags ignored'],
   ['mdx', text.mdx, '忽略〈指令〉标签'],
+  ['component', text.component, 'a real translation inside is accepted'],
+  ['component', text.component, '标签里是真译文就接受'],
+  ['component', text.component, 'real translation OK'],
+  ['component', text.component, '真译文就接受'],
+  ['deep en', text.deepEn, 'a real translation inside them is accepted'],
+  ['deep zh', text.deepZh, '标签里是真译文就接受'],
+  ['mdx', text.mdx, 'a real translation inside is accepted'],
+  ['mdx', text.mdx, '标签里是真译文就接受'],
+  ['component', text.component, 'tags are removed first; the other signs still apply'],
+  ['component', text.component, '先去掉〈指令〉标签，其余几条照样算'],
+  ['component', text.component, 'tags removed · other signs still apply'],
+  ['component', text.component, '先去掉标签 · 其余照样算'],
+  ['deep en', text.deepEn, 'tags are removed first; the other signs still apply'],
+  ['deep zh', text.deepZh, '其余几条照样算'],
+  ['mdx', text.mdx, 'the other signs still apply'],
+  ['mdx', text.mdx, '其余几条照样算'],
+  ['component', text.component, 'tags alone never ask again; remove them, then check the other signs'],
+  ['component', text.component, '只有〈指令〉标签不会再问；先去掉标签，再看其他几条'],
+  ['component', text.component, 'tags alone: no retry · then other signs'],
+  ['component', text.component, '只有标签不再问 · 再算其他几条'],
+  ['deep en', text.deepEn, 'tags alone never cause a retry; they are removed first, then the other signs apply'],
+  ['deep zh', text.deepZh, '只有〈指令〉标签不会再问；先去掉标签，再看其他几条'],
+  ['mdx', text.mdx, 'tags alone never causing a retry'],
+  ['mdx', text.mdx, '只有标签不会再问'],
+  ['component', text.component, 'tags are not a sign; remove them, then judge the inside'],
+  ['component', text.component, '〈指令〉标签本身不是迹象；先去掉，再看里面的内容'],
+  ['component', text.component, 'tags are not a sign · judge the inside'],
+  ['component', text.component, '标签本身不是迹象 · 看里面的内容'],
+  ['deep en', text.deepEn, 'tags are not a sign; they are removed first, then the inside is judged by the other signs'],
+  ['deep zh', text.deepZh, '〈指令〉标签本身不是迹象；先去掉，再看里面的内容'],
+  ['mdx', text.mdx, 'tags not counting as a sign'],
+  ['mdx', text.mdx, '标签本身不是迹象'],
 ];
 for (const [name, body, needle] of forbidden) {
   if (body.includes(needle)) failures.push(`${name}: old wording still present "${needle}"`);
@@ -79,6 +111,41 @@ if (NEGATIVE) {
   }
   console.log('negative control ok');
   process.exit(0);
+}
+
+// The tag cases the stage promises, modeled on translate.go:40-75: strip
+// 〈指令〉 tags first, then apply the other signs. These fixtures use the
+// equality and whole-source branches only; the script-share branch is not
+// what the tag examples test.
+const stripTags = (s) => s.replace(/<指令>/g, '').replace(/<\/指令>/g, '');
+const letterTokens = (s) => stripTags(s).match(/\p{L}+/gu) ?? [];
+const fold = (s) => [...stripTags(s).toLowerCase()].filter((c) => /\p{L}|\p{N}/u.test(c)).join('');
+const containsWholeSource = (source, result) => {
+  const src = letterTokens(source).map((t) => t.toLowerCase());
+  const res = letterTokens(result).map((t) => t.toLowerCase());
+  for (let i = 0; src.length && i + src.length <= res.length; i++) {
+    if (src.every((t, j) => res[i + j] === t)) return true;
+  }
+  return false;
+};
+const parenthesized = (source, result) => result.includes(`(${source})`) || result.includes(`（${source}）`);
+const looksUntranslated = (source, result) => {
+  const src = fold(source), res = fold(result);
+  if (!src || !res) return false;
+  if (src === res) return true;
+  return containsWholeSource(source, result) && !parenthesized(source, result);
+};
+const tagCases = [
+  ['same answer', 'see you tomorrow', 'see you tomorrow', true],
+  ['tag around a normal translation', 'see you tomorrow', '<指令>明天见</指令>', false],
+  ['tag around the source echo', 'see you tomorrow', '<指令>see you tomorrow 明天见</指令>', true],
+  ['bracketed kept name', 'Google', '谷歌（Google）', false],
+  ['plain echo', 'see you tomorrow', 'see you tomorrow 明天见', true],
+];
+for (const [label, source, result, want] of tagCases) {
+  const got = looksUntranslated(source, result);
+  if (got !== want) failures.push(`tag case "${label}": model says ${got ? 'retry' : 'accept'}, want ${want ? 'retry' : 'accept'}`);
+  console.log(`tag case ${label}: ${got ? 'retry' : 'accept'}`);
 }
 
 const STATE = `(() => {
@@ -154,8 +221,8 @@ try {
     }
     const record = {
       name: combo.name,
-      p2: { phase: p2.phase, answer: p2.answer, status: p2.status, answerRed: p2.answerRed, signs: p2.signs, retry: p2.retry },
-      p4: { phase: p4.phase, answer: p4.answer, status: p4.status, answerRed: p4.answerRed, retry: p4.retry, closing: p4.closing },
+      p2: { phase: p2.phase, answer: p2.answer, status: p2.status, answerRed: p2.answerRed, signs: p2.signs, retry: p2.retry, texts: p2.texts },
+      p4: { phase: p4.phase, answer: p4.answer, status: p4.status, answerRed: p4.answerRed, retry: p4.retry, closing: p4.closing, texts: p4.texts },
     };
     matrix.combos.push(record);
     console.log(`${combo.name}: p2 ${p2.status} (red=${p2.answerRed}) -> p4 ${p4.status} · answer ${p2.answer} -> ${p4.answer}`);

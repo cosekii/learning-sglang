@@ -13942,18 +13942,32 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **截图**：`/tmp/ls-voxt-step6/s6-en-desktop.png`、`s6-zh-desktop.png`、`s6-en-phone.png`、`s6-zh-phone.png`（wait 2600 ms）；本机无图像输入端，未目检，不写视觉通过。
 - **分数与 finding**：Step 6 仍标未完成：当前没有已知内容洞，舞台／ARIA／deep／MDX 与 `translate.go` 的括号例外一致，机械门与 DOM 审计通过；R6／#4／#5 的人眼实图与真实儿童冷读未运行，不报 12/12。新增／关闭 finding **0／0**；已推未审的 135～143、115 和暂缓的 116～125 保持原状。
 - **提交**：`[d] Say the unbracketed-source rule on Voxt Step 6`，含组件、双语 deep、MDX、生成 transcript、审计脚本和本节；推 `origin/tutorials`。
-- **下一步（本线）**：不等复审；下一单元回到 Ch.17 的收尾人眼／儿童冷读留在开放项，或本书下一章 Ch.18 `snippets-and-triggers`／下一处「deep 有、台上没有」的可读性缺口。
+- **下一步（本线）**：不等复审；下一单元先完成本步的人眼实图与真实儿童冷读，不离开本单元。
 
 ## lane d · 2026-12-11 23:55 · Step 6 复审补齐：负控钉到旧提交、动画矩阵与冷读／视觉代理记录（更正 23:45 段）
 
 - **更正负控**：23:45 段说「已提交正控」是错的——脚本用 `HEAD:`，提交后 HEAD 已含修复，`NEGATIVE=1` 会报「unexpectedly pass」。现改为 `NEG_PIN`（默认 `268c76ea`，修复前一提交），`git show 268c76ea:<file>` 读旧文件。复跑：`NEGATIVE=1` 在旧文件上 **32 failure(s)**，按预期报 `negative control ok` 并 `exit 0`；正跑 **6 combos、0 failure**，`exit 0`。审计同时覆盖旧文案的禁止项（`tags are ignored`、`永远不判没译`、`beside its translation` 等）。
 - **动画两态矩阵（EVAL §6）**：`scripts/voxt17-step6-untranslated-audit.mjs` 在英 desktop、中 desktop、中 390 px × direct／preview 六组入口，各采 phase 2 与 phase 4 两态，读同一 answer 元素的文字、红色 class、状态文字、面板可见性。矩阵在 `.bot/out/voxt17-step6-matrix.json`：六组都是 `see you tomorrow` + `same as the source → rejected`（红）→ `明天见` + `translated ✓`（不红），signs 面板在 phase 2 出现，retry 面板与收尾问题在 phase 4 出现；`counter=06 / 06`，`data-animation-step=5`。无 failure。
-- **冷读第一轮（改前）**：`scripts/voxt17-step6-coldread.mjs`，两个本地读者各两轮，只喂 Step 6 caption＋舞台文字。`qwen3:4b` 两轮 A–F 全对；`qwen3:30b` 两轮都把 E（〈指令〉标签里是正常译文）答成 retry，期望 accept。原文在 `.bot/out/voxt17-step6-coldread-results.json`。判定为真实歧义：舞台只写 `〈指令〉tags around a real translation are ignored`／「真译文外的〈指令〉标签不算数」。
-- **修法（标签语义）**：舞台桌面／手机、英中 ARIA、双语 deep、MDX 改为「判断前先去掉〈指令〉标签；标签里是真译文就接受」／`tags are stripped; a real translation inside is accepted`，手机压成 `tags stripped · real translation OK`／「先去掉标签 · 真译文就接受」。审计新增这组必需串和旧文案禁止串。
-- **冷读第二轮（改后）**：同脚本重跑，`qwen3:4b` **6/6、6/6**，`qwen3:30b` **6/6、6/6**，合计 24/24 探针。R1 可复述为「翻译走同一条路；答案看着没译就更坚决地再问一次；带括号保留的名字不算」；R3 未发现新词（30b 唯一提到的 `Rewrite` 是 Ch.17 前几步已讲的）；R5 两读者都答「没有需要比较的数字」。原文仍在同一 JSON。
+- **冷读第一轮（改前；记录不合规，见 00:20 段）**：当时的脚本只喂 settled Step 6 transcript、只判 A–F，没有两态输入，也没有审 Q1／Q4；`qwen3:30b` 两轮把 E 答成 retry 是真歧义，但那轮的 PASS 计数不能采用。
+- **修法（标签语义，后在 00:20 段收紧）**：先写成「标签里是真译文就接受」；复审指出这比 `Untranslated` 宽（去掉标签后仍会因重复原文而再问），00:20 段改成「标签不是迹象：正常译文接受，重复原文再问」，并加组合例。
+- **冷读第二轮（改后；证据随后被覆盖，不采用）**：那轮 `qwen3:4b`、`qwen3:30b` 的 A–F 各两轮看似全对，但它仍只喂 settled transcript、只判 A–F，Q1／Q4 未审，且 `coldread.mjs` 每次重跑覆盖同一 JSON；原文现只剩四个通过轮次。按 00:20 段改用 pinned before／after 两份文件重跑。
 - **视觉代理（EVAL §2 #4／#5、§6；不是人眼）**：`scripts/voxt17-step6-visual.mjs` 采英 desktop、中 desktop、中 390 × p2／p4 共 6 张图，`qwen2.5vl:7b` 读三问，原文 `.bot/out/voxt17-step6-visual/read.json`。中 desktop 与中 390 正确读出第二条迹象和「括号里的名字不算」；英 desktop 先读出正确规则，随后又自相矛盾答「brackets count as untranslated」；三组都把 p4 的橙色 Strict 框笼统叫红色。判定为代理噪声，没有据此改图；**人眼实图与真实儿童冷读仍未运行**，R6／#4／#5 维持 unresolved，Step 6 不写 12/12、不标完成。
-- **分数（本步，代理记录，不是协调 verdict）**：R1–R5 各 2（**10/10**），R6 的机械矩阵 2、人眼节奏与高亮未跑，所以**不报 12/12**；十二项 #1 2（整章第 1 步负责）、#2 2、#3 2（本步无数字）、#4／#5 **unrun（人眼）**、#6 2、#7 2、#8 2、#9 1（deep 未写本步省略了什么，如拉丁语言互判的细节）、#10 2、#11 2、#12 2；已评分 **19/20**，#4／#5 待视觉复审。冷读洞：改前 1 个（标签语义），改后 0。
+- **分数（本步，代理记录，不是协调 verdict）**：R1–R5 各 2（**10/10**），R6 的机械矩阵 2、人眼节奏与高亮未跑，所以**不报 12/12**；十二项 #1 2（整章第 1 步负责）、#2 2、#3 2（本步无数字）、#4／#5 **unrun（人眼）**、#6 2、#7 2、#8 2、#9 1（deep 未写本步省略了什么，如拉丁语言互判的细节）、#10 2、#11 2、#12 2；已评分 **19/20**，#4／#5 待视觉复审。冷读洞（后按 00:20 段复评）：改前 C／E 两类，改后 A–G 28/28、Q1 4/4、Q4 4/4。
 - **硬门（dev 4329，收尾已停）**：`npm run build` **122 页**；`BOOK=voxt ONLY=17 npm run transcript -- …` **6 steps** 无 flag；`BOOK=voxt ONLY=17 npm run mobile -- …` 与 `BOOK=voxt ONLY=17 STEP=6 LANG=zh npm run mobile -- …` 三宽均 `no layout breaks`；`deep-check 17` **6 steps ok**；`zh-check` **all clear**；`ONLY=17 STEP=6 npm run readability` **0 mechanical**；`git diff --check` 通过；第 1 本受保护路径零 diff。
 - **截图**：`.bot/out/voxt17-step6-visual/{en-1440,zh-1440,zh-390}-p{2,4}.png` 六张；本模型无图像输入端，未目检。
 - **提交**：`[d] Fix Step 6's negative control and record the cold-read review`，含负控／矩阵审计、冷读与视觉脚本、标签语义修正、transcript 和本节；推 `origin/tutorials`。
-- **下一步（本线）**：Step 6 仍未完成，只差人眼实图与真实儿童冷读；下一单元按 owner rule 转到 Ch.18 或本书下一处可读性缺口，不重复返工本步。
+- **下一步（本线）**：Step 6 仍未完成，只差人眼实图与真实儿童冷读；留在本单元完成这两项，不转 Ch.18，也不报本轮完成。
+
+## lane d · 2026-12-12 00:20 · Step 6 复审第三次：标签规则收紧、pinned before／after 冷读与两态审阅（更正 23:55 段）
+
+- **负控状态**：`NEG_PIN=268c76ea` 不变；`NEGATIVE=1` 在旧文件上 **32 failure(s)**、`negative control ok`、`exit 0`；正跑 **6 combos、0 failure**、`exit 0`。负控不再依赖 `HEAD:`。
+- **标签规则收紧（第三次）**：`Untranslated` 先去〈指令〉标签，再走其余判断；所以「标签里是正常译文」接受，但「标签里又重复原文」（source `see you tomorrow`，result `<指令>see you tomorrow 明天见</指令>`，target `zh-Hans`）仍走未括号整段原文分支而 retry。舞台桌面／手机、英中 ARIA、双语 deep、MDX 改成「标签不是迹象：正常译文接受，重复原文再问」／`tags are not a sign · normal translation accepted, an echo still retries`；手机压成 `tags not a sign · normal OK, echo retry`。
+- **审计（`scripts/voxt17-step6-untranslated-audit.mjs`）**：新增 5 个文案模型例（同文、标签包正常译文、标签包原文回声、括号保留名、未括号回声），结果依次 retry／accept／retry／accept／retry，与 `translate.go:40-75` 的分支一致；组合例 `标签包原文回声` 明确 retry。静态必需／禁止串同步收紧。矩阵仍为六组 `phase 2 → phase 4`，`see you tomorrow`（红）→ `明天见`，0 failure。
+- **冷读（pinned before／after，两份文件，不再覆盖）**：`scripts/voxt17-step6-coldread.mjs` 现在按 `COLDREAD=before|after` 写 `.bot/out/voxt17-step6-coldread-{before,after}.json`；scope 写进 JSON：before 是 `pinned 268c76ea` 的 settled stage（单态），after 是选定入口的 selection 面板 phase 2＋phase 4 两态。两个读者各两轮，A–G 七题含组合例 G；Q1 复述、Q4 动画顺序都判，且不再用整轮 PASS 盖住错答。
+- **before（改前证据，exit 1）**：`qwen3:4b` 第一轮 **6/7**（C 答 retry）、第二轮 **7/7**；`qwen3:30b` 两轮 **5/7**（C、E 都答 retry）。C 是当时还没有「括号保留名」例外，E 是旧「标签不算数」的歧义；原文保存在 `.bot/out/voxt17-step6-coldread-before.json`，未再覆盖。
+- **after（改后，exit 0）**：`qwen3:4b` 与 `qwen3:30b` 各两轮 **7/7**，Q1 **4/4**、Q4 **4/4**（按「答案从…变成…，状态从…变成…」复述，四次都写 `see you tomorrow → 明天见`、拒绝 → 接受），合计 **28/28 探针**。原文在 `.bot/out/voxt17-step6-coldread-after.json`。
+- **视觉代理（不是人眼）**：`scripts/voxt17-step6-visual.mjs` 重采六张 p2／p4 图，`qwen2.5vl:7b` 原文 `.bot/out/voxt17-step6-visual/read.json`。中 desktop 与中 390 读出三条迹象（含「标签不是迹象，正常接受，重复再问」）和答案 `see you tomorrow → 明天见`；英 desktop 读出括号例外和 change，但第三条只读到「大部分不是目标文字」，漏了标签那半句；retell 仍把红框笼统说成确认步骤。属代理噪声，没有据此改图。**人眼实图与真实儿童冷读仍未运行**，R6／#4／#5 维持 unresolved。
+- **分数（本步，代理记录；不报完成）**：R1–R5 各 2（**10/10**），R6 机械矩阵 2、人眼节奏与高亮未跑，**不报 12/12**；十二项 #1 2、#2 2、#3 2（本步无数字）、#4／#5 **unrun（人眼）**、#6 2、#7 2、#8 2、#9 1（deep 未写本步省略了什么）、#10 2、#11 2、#12 2；已评分 **19/20**。#4／#5 和人眼 R6 是本步仅剩的未跑项。
+- **硬门（dev 4329，收尾已停）**：`npm run build` **122 页**；`BOOK=voxt ONLY=17 npm run transcript -- …` **6 steps** 无 flag；英中 mobile 三宽均 `no layout breaks`；`deep-check 17` **6 steps ok**；`zh-check` **all clear**；`ONLY=17 STEP=6 npm run readability` **0 mechanical**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **提交**：`[d] Tighten Step 6's tag rule and pin before/after cold reads`，含组件、双语 deep、MDX、transcript、审计／冷读脚本与本节；推 `origin/tutorials`。
+- **下一步（本线）**：留在本步，先做人眼实图与真实儿童冷读；这两项没跑完就不报 12/12、不转 Ch.18。
