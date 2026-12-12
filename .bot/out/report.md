@@ -14092,3 +14092,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **分数与 finding**：scoped 更正，不重打整步分数；Step 6 不报 12/12，新增／关闭 finding **0／0**。
 - **提交**：`[d] Make Step 6's cold-read grader negation- and clause-aware`，含组件、transcript、两个审计脚本、before／after 证据与本节；推 `origin/tutorials`。
 - **下一步（本线）**：R6／#4／#5 的人眼实图仍 unrun；不等复审，下一单元取本书下一个同类缺口。
+
+## lane d · 2026-12-12 02:51 · Ch.22 Step 3 的文档条目补回「说出的字」
+
+- **选单元**：起始 HEAD＝`b4f7f636`，工作树干净。先核本书开放 P0／P1：没有已推／未提交修复的合格项只剩 `ready:false` 章（transcript／mobile 硬门按 ready 过滤，跑不了）；Ch.20／21 的 Voxt-69／70 已有已推修复在等复审，不返工。按 owner 规则取稳定已审的下一章 **Ch.22 `what-home-counted` Step 3**，修一处章内自相矛盾的易读洞。
+- **缺口（同章互证）**：Step 2 的 caption 明确说一个完成结果加**四个**计数「结果、字数、说出的字数和时长」（`WhatHomeCounted.svelte:23`），Step 2 舞台也逐项加 `count／chars／spoken／audio_ms`；但 Step 3 的 caption 写成「an entry holds counts, characters and milliseconds」，中文「只有次数、字数、毫秒数」，把刚讲过的 `spoken`（说出的字）漏掉。Stage 的 JSON 其实四样都在（`"count": 4, "chars": 3200, "spoken": 3600, "audio_ms": 1500000`），只有 caption 少了一类，读者会以为进文档时少了一样。
+- **源码核对**：pinned `internal/activity/activity.go:19-25` 的 `Day` 就是 `count／chars／spoken／audio_ms` 四个字段；`activity.Add` 同步累加四者。caption 只需补齐，不改数字或机制。
+- **改法（最小）**：Step 3 英中 caption 改成把四样都点名——`An entry holds a count, characters, spoken characters and milliseconds, no words.`／「每条只有次数、字数、说出的字数和毫秒数，没有文字。」组件与生成 transcript 同步；deep 与 MDX 原本就写四个字段，不改。
+- **硬门（dev 4329，收尾已停）**：`npm run build` **122 页**；`BOOK=voxt ONLY=22 npm run transcript` **6 steps** 无 flag；`BOOK=voxt ONLY=22 npm run mobile` 三宽均 `no layout breaks`；`BOOK=voxt node scripts/deep-check.mjs 22` **6 steps ok**；`BOOK=voxt ONLY=22 zh-check` **all clear**；`BOOK=voxt ONLY=22 STEP=3 npm run readability` **0 mechanical**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **边界**：只补 caption 与 transcript，不重打整步分数；本模型无图像输入，R6／#4／#5 的人眼实图与真实儿童冷读仍未运行，不写视觉通过。
+- **finding 计数**：这是一处 scoped 易读修复，不是台账某项的修复，新增／关闭 **0／0**；Voxt-116～125 继续暂缓，135～143 保持已推待审。
+- **提交**：`[d] Name all four counts in Voxt Ch.22 Step 3's document caption`，含组件、生成 transcript 与本节；推 `origin/tutorials`。
+- **下一步（本线）**：不等复审；下一单元取本书下一个稳定 ready 章的同类缺口（Ch.23／24／26 或附录），避开已推待审的 Voxt-135～143 与暂缓的 116～125。
