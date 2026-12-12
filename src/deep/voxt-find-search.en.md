@@ -7,14 +7,14 @@
 - `FIND EVERY MATCH` is the search field with the word `march` in it. It is one box, the same one the Dictionary, History, Meetings, Settings and Logs use.
 - The three `TERMS` rows are a dictionary. Two of them hold `march`; both matches turn red and bold, on a faint red tint.
 - The current match, the one Return has stopped on, is drawn white on a solid red block. A fresh search marks the matches and has no current one until Return is pressed.
-- Beside the field the count reads `2 matches`, then `1 of 2` and `2 of 2` as Return steps between the two.
+- Beside the field the count reads `2 matches`, then `match 1 of 2` and `match 2 of 2` as Return steps between the two.
 
 ### The numbers on the stage
 
 | Value | Meaning |
 |---|---|
 | 2 matches | every place the query appears, across the rows |
-| 1 of 2 → 2 of 2 | the current match and the total, once Return has moved to one |
+| match 1 of 2 → match 2 of 2 | the current match and the total, once Return has moved to one |
 | 2 matches (no white block) | once typed, every match is marked; none is current until Return |
 
 ### In code
@@ -84,9 +84,9 @@ Once the matches are known, how does Return move between them?
 ### On the stage
 
 - After typing, the box says `3 matches` and no match is current.
-- The first `Shift+Return` on a fresh search jumps to the last match, `3 of 3`; the list scrolls up so the third row is visible.
-- `Shift+Return` again walks back: `3 of 3` → `2 of 3` → `1 of 3`.
-- `Return` walks forward: `1 of 3` → `2 of 3` → `3 of 3` (scrolling again), and one more `Return` wraps to `1 of 3`.
+- The first `Shift+Return` on a fresh search jumps to the last match, `match 3 of 3`; the list scrolls up so the third row is visible.
+- `Shift+Return` again walks back: `match 3 of 3` → `match 2 of 3` → `match 1 of 3`.
+- `Return` walks forward: `match 1 of 3` → `match 2 of 3` → `match 3 of 3` (scrolling again), and one more `Return` wraps to `match 1 of 3`.
 - A line reads `key:` with the key pressed on this phase; the final state adds `rows: 1 budget · 2 meeting · 3 review` and `0 → 3 → 2 → 1 (Shift+Return)`.
 
 ### The numbers on the stage
@@ -113,18 +113,18 @@ The same box sits on more than one page. What does each page search?
 ### On the stage
 
 - One shared search field holds the query `meeting`; it is the field of whichever page is current, not one field filling the others.
-- `Dictionary` marks a term's text, aliases and note; `meeting · weekly sync` holds one match, `1 of 1`.
-- `History` marks the matching record line; `meeting transcript · 12:03` holds one match, `1 of 1`.
-- `Meetings` marks and counts the row's title and snippet; `meeting weekly · ends at meeting time` holds two, `1 of 2`. It also shows the first transcript or translation line that has the query; that line is not counted.
-- `Settings` marks and counts only the setting names it shows; `Meetings` holds one match, `1 of 1`. A row found only through its description or English name still shows, but adds no count.
-- `Find in the prompt` searches the whole rules text; the drawn line holds three matches, `1 of 3`, and every match is red, the current one heavier and selected.
+- `Dictionary` marks a term's text, aliases and note; `meeting · weekly sync` holds one match, `match 1 of 1`.
+- `History` marks the matching record line; `meeting transcript · 12:03` holds one match, `match 1 of 1`.
+- `Meetings` marks and counts the row's title and snippet; `meeting weekly · ends at meeting time` holds two, `match 1 of 2`. It also shows the first transcript or translation line that has the query; that line is not counted.
+- `Settings` marks and counts only the setting names it shows; `Meetings` holds one match, `match 1 of 1`. A row found only through its description or English name still shows, but adds no count.
+- `Find in the prompt` searches the whole rules text; the drawn line holds three matches, `match 1 of 3`, and every match is red, the current one heavier and selected.
 - Snippets use a plain filter with no marks, count or Return, so they are not this box.
 
 ### The numbers on the stage
 
 | Value | Meaning |
 |---|---|
-| 1 of 1 / 1 of 2 / 1 of 3 | the count is the number of matches in the text drawn for that page |
+| match 1 of 1 / match 1 of 2 / match 1 of 3 | the current match's position, out of the total matches on that page |
 | 2 (Meetings) | the row's title and snippet hold two `meeting` |
 | 3 (prompt) | the drawn rules line holds three `meeting` |
 | uncounted | a transcript line, or a row found by description or English, shows but adds no count |
