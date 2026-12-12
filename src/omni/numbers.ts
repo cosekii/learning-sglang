@@ -1212,3 +1212,5 @@ export const BARGE_IN_REPLY_CHUNK_COUNT = BARGE_IN_REPLY_CHUNKS.length;
 export const BARGE_IN_HEARD_CHUNK_COUNT = 1;
 export const BARGE_IN_MISSED_CHUNK_COUNT = BARGE_IN_REPLY_CHUNK_COUNT - BARGE_IN_HEARD_CHUNK_COUNT;
 export const BARGE_IN_GROUP_SPEECH_IDS = ['S1', 'S2'] as const;
+// Constructed HTTP error for the ASR-failure path; raise_for_status emits no final.
+export const BARGE_IN_ASR_ERROR_STATUS = 500;

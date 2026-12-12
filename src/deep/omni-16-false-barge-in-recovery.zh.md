@@ -109,7 +109,7 @@ Dialog 是把 final transcript 变成模型对话记录的组件，只拼接非�
 
 ### 接下来
 
-下一步给 S1 非空 final「停止」。它在 S2 完成前删除暂存的回答，再由 Dialog 取消旧工作。ASR 失败仍是另一个未写的步骤。
+下一步给 S1 非空 final「停止」。它在 S2 完成前删除暂存的回答，再由 Dialog 取消旧工作。第 5 步讲 ASR 失败。
 
 来源：`sglang_omni/pipeline/tentative_barge_in.py:39-149`；`sglang_omni/pipeline/session_graph.py:205-230,299-319`；`sglang_omni/models/streaming_cascade/dialog.py:583-644`；`docs/developer_reference/full_duplex_guide.md:303-305`。
 
@@ -155,6 +155,53 @@ Dialog 的 `handle_automatic_final` 看到合并后的非空文本，调用 `int
 
 ### 接下来
 
-还未写的是 ASR 失败路径。失败或缺少 final 不能复用空 final 的恢复例，也不能复用本步的非空 final 例。
+下一步让 S2 的 ASR 请求出错，不再产生 final。失败请求留下未解决的 S2，随后关闭 session，回答 A 不恢复。
 
 来源：`sglang_omni/pipeline/tentative_barge_in.py:74-149`；`sglang_omni/pipeline/session_graph.py:205-230,256-305`；`sglang_omni/models/streaming_cascade/dialog.py:583-644,943-976`；`docs/developer_reference/full_duplex_guide.md:299-305`。
+
+## 第 5 步 · ASR 失败没有 final，随后关闭 session
+
+> **一句话：** S1 成功得到空 final，S2 的 ASR 请求却失败而没有 final，所以 session 关闭，回答 A 不恢复。
+
+### 图上是什么
+
+- 构造例沿用同一个暂存回答 A。S1 成功得到空 final；S2 遇到构造的 HTTP 500 ASR 错误。A1 已经播给听者。
+- S1 的空 final 把等待集合从 `{S1, S2}` 变为 `{S2}`。整组尚未完成，所以 A2、A3 继续暂存。
+- S2 返回 HTTP 500，未能产生 final。出错瞬间等待集合仍是 `{S2}`，没有 `resume_output` 或 `INTERRUPT` 决定，Dialog 也收不到 S2 final。
+- 组件错误开始 session 清理。工作记录先变为 session 已关闭，A2、A3 再逐个从暂存变为没听到，最后 `held_turn` 从回答 A 变为 `None`。这个构造拆分让每个变化各占一相，不代表耗时测量。
+- 末相卡记录不恢复、无 Dialog `INTERRUPT`、没有用户消息和 session 出错。「关闭前 · 等待 final：`{S2}`」标明关闭前最后的 policy 状态，不是关闭后仍活动的组。手机把同一组记录合到一条可见行：`关闭前：{S2} · held_turn = reply A`，随后变为 `None`。
+- 脚注限定本例范围：不展示重试，也不展示恢复超时。
+
+### 公式
+
+$$P_{\mathrm{after}}=P_{\mathrm{before}}\setminus F$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $P_{\mathrm{before}}$ | 一份 ASR 结果到来前仍在等待的 speech ID | 图上的等待集合 |
+| $F$ | 这次结果成功发出的 final 所携带的 speech ID | `OpenUtterance.pump` 和 `TentativeBargeInPolicy.transcript_final` |
+| $P_{\mathrm{after}}$ | 这次结果之后仍在等待的 speech ID | 本步 |
+
+成功的空 final 也有 $F=\{S1\}$，空文本不影响它是一份 final。ASR 错误则令 $F=\varnothing$，因为没有发出 final。第 3 步的恢复规则仍要求 $P_{\mathrm{after}}=\varnothing$。
+
+### 代入图上的数
+
+| 动画时点 | $P_{\mathrm{before}}$ | $F$ | $P_{\mathrm{after}}$ | 回答决定 |
+|---|---|---|---|---|
+| S1 final 到来前 | `{S1, S2}` | 尚未产生 | `{S1, S2}` | 继续暂存 |
+| S1 成功得到空文本 | `{S1, S2}` | `{S1}` | `{S2}` | 继续暂存 |
+| S2 返回 HTTP 500 | `{S2}` | $\varnothing$ | `{S2}` | 不作恢复或打断决定 |
+
+session 关闭不是另一次 `transcript_final` 调用。它在最后一行之后清除保留输出和 `held_turn`。
+
+### 源码背景
+
+`OpenAITranscriptionRecognizer` 先调用 `response.raise_for_status()`，再验证并发出 final transcript。因此 HTTP 500 不能把 S2 附到一份 final 上。recognizer 正常结束却没有任何 final 时也会抛出 `RuntimeError`，不会合成空文本。
+
+`ComponentSession.finished` 调用组件失败处理器。scheduler 发出这个输出错误，session 读取随后失败。`route_graph_outputs` 消费该错误，其任务回调开始关闭 graph（`models/streaming_cascade/session.py:81-91`；`scheduling/session.py:637-645,683-688`；`pipeline/sessions.py:576-632,782-807`；`pipeline/session_graph.py:1019-1030,727-750`）。graph 关闭会停止节点工作、清除保留输出、把 `held_turn` 设为 `None` 并移除 graph。舞台不指定具体的 client 错误 payload。这条顺序由 recognizer、policy、组件失败和关闭路径共同推出；固定源码的测试没有在一个双 ID tentative 组里端到端注入这次 ASR 失败。
+
+### 接下来
+
+本草稿的恢复路径在这里收束。成功的空 final 可以恢复，非空 final 可以打断，ASR 失败则关闭 session，不虚构回退路径。
+
+来源：`sglang_omni/models/streaming_cascade/recognizers.py:63-97,280-312`；`sglang_omni/models/streaming_cascade/session.py:81-91,208-215`；`sglang_omni/scheduling/session.py:637-645,683-688`；`sglang_omni/pipeline/sessions.py:576-632,782-807`；`sglang_omni/pipeline/tentative_barge_in.py:74-149`；`sglang_omni/pipeline/session_graph.py:205-231,727-750,1019-1030,1429-1488,1555-1594`；`sglang_omni/models/streaming_cascade/dialog.py:583-644`；`tests/unit_test/models/test_streaming_cascade.py:1730-1740`；`tests/unit_test/pipeline/test_session_graph.py:2695-2729`；`docs/developer_reference/full_duplex_guide.md:297-305`。

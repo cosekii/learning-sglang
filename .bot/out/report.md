@@ -10,6 +10,21 @@
 **本轮总结（≤5 行）**：lane k2 将 Step 1 的 caption 和 deep 一句话限定到这一层，并给 Q/K/V 颜色卡补上直接标签。
 独立 newcomer 冷读记录 24 问：21 个有出处，剩余 fused 理由、行映射、forward 消费者分别留给后续步。
 build、双跑 transcript、readability、deep-check、zh-check、mobile 和 67-state 审计全过；PNG 与真实儿童检查未运行，不声称视觉通过。
+---
+
+## 2026-12-12 08:16 PST · lane k1 · Omni Ch.16 Step 5：ASR 失败没有 final，随后关闭 session
+
+- **范围与选单**：开始 HEAD＝`32017b7b`，工作树干净。Direction 指定的 Omni-114 已由 `f7b5a249` 推送；逐项核对后，开放 Omni P0／P1 均已有已推修复材料，本轮不重复返工。续写当前草稿的 **Step 5**，只改本步、Step 4→5 接缝、共享状态常量、双语 deep／MDX、计划、生成 transcript、定向审计和本报告，不改其他书或 `.bot/memory/`。本轮修复既有 review finding **0**，新增／关闭 finding **0／0**；Chapter 16 最终保持 `ready:false`。
+- **机制与来源**：固定 `sglang-omni@0a5603ffffb2dca534ddde0faf3f223319af0c9b`。S1 成功得到空 final，等待集合由 `{S1,S2}` 变为 `{S2}`。S2 的构造 HTTP 500 在 `raise_for_status()` 处失败，没有 final，等待集合不变，也没有 resume、INTERRUPT 或用户消息。`ComponentSession.finished`→scheduler→session read→`route_graph_outputs` 把错误送到 graph close；节点工作停止后，A2、A3 不再交付，`held_turn=None`，graph 移除。依据 `recognizers.py:63-97,280-312`、`tentative_barge_in.py:74-149`、`models/streaming_cascade/session.py:81-91`、`scheduling/session.py:637-645,683-688`、`pipeline/sessions.py:576-632,782-807`、`session_graph.py:727-750,1019-1030,1429-1488,1555-1594`。这条失败序列由多个源码单元共同推出，不冒充一个现成的端到端测试。
+- **动画与接缝**：11 相先演 S1 空 final，再演 S2 错误和 close 开始，随后每次只改变一个对象：工作停止、A2 删除、A3 删除、`held_turn=None`，最后出现总结。桌面把等待集合标为 `before close`，避免把关闭后的历史状态读成仍活动的组。手机把同一关闭前集合和 `held_turn` 合并到一条可见行，保留完整失败记录和无重试／恢复超时脚注。Step 4 的旧手机 `cancel／取消` 标签不变，Step 4→5 的身份与状态有回归断言。
+- **独立复审与整改**：`pstack-reviewer` 和 `pstack-synthesizer` 因配置模型不存在未运行，general fallback 完成来源、实现和 live-DOM 复审。首轮 NO-GO 指出临时 ready、旧手机标签变化、held 被写成 playing、四个对象同相变化、手机记录缺失、纵向预算缺测量和失败桥引用不足；逐项整改并加严断言后，复审只指出 transcript 未重生成。双跑更新后，同一 reviewer 终审 **GO，无剩余 scoped must-fix**。R1：「S1 识别完但没有文字，S2 识别出错，所以回答 A 不会继续，session 会清理并关闭。」作者评分 **R1–R6＝12/12，原十二项＝24/24**，模拟儿童冷读 **0 内容洞**，DOM 证据 **0 最终显示洞**，scoped M/S/F/X＝**1/0/0/0**。以上是作者侧材料，不是协调 verdict 或真实儿童冷读。
+- **最终硬门**：最终 `ready:false` 树上 `npm run build` **124 页**通过。Chapter 16 transcript 连续两次 SHA-256 均为 `e8037d8527cd7fe4305b69c34e18eb61435cb59ebacd0f8a4119519c9c685122`，**5 步、0 flags**；Step 5 readability **0 机械问题**；deep-check **ok（5 steps）**；zh-check **all clear**；英文整章及中文 Step 5 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。临时启用的 roster 和 `transcript/README.md` 生成索引均已还原，最终两者零 diff。
+- **逐相、reduced-motion、接缝与 drawer 证据**：`.bot/out/omni16-step5-audit/report.json` 记录 **12 stage entries、112 stage states、2 seam entries、8 deep entries，`failures=[]`、`negativeControlDetected=true`**。覆盖英中桌面、中文 360／390／430 px、direct／previous、reduced-motion 和英中四宽 drawer。探针逐相限定允许变化的对象，核对关闭前集合、可见 `held_turn`、A2→A3、caption／ARIA、SVG 出界／重叠、颜色变量、手机纵向预算和旧 Step 4 手机标签；另验 drawer 焦点、Tab、Escape、KaTeX／表格容纳。最低可见 SVG **10.999963 CSS px**，手机 controls 最大底边 **842.96875 px**，低于 844 px。复跑：`BASE=http://localhost:4969/learning-sglang node .bot/out/omni16-step5-audit.mjs`。
+- **图像、环境与剩余**：代表图 `.bot/out/omni16-step5-audit/s5-en-1440-direct-final.png` 和 `.bot/out/omni16-step5-audit/s5-zh-390-direct-final.png` 已生成；当前模型和 fallback reviewer 均不能读取 PNG，**PNG 视觉检查和真实儿童冷读继续 unrun**，不声称通过。未运行真实 SGLang-Omni、公开 Python 测试、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4969** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4969`，打开 `http://localhost:4969/learning-sglang/omni/ch/16-false-barge-in-recovery/?step=5`。下一单元先重读 direction，再取最老且无已推修复的合格 k1 项。
+
+**本轮总结（≤5 行）**：lane k1 给 Omni Chapter 16 新增 Step 5：S1 空 final 后只剩 S2；S2 的 ASR 失败没有 final，session 随后关闭，回答 A 不恢复。
+general reviewer 整改后 GO：12/12、24/24、0＋0 洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 12 entries、112 stage states＋2 seam＋8 deep states 零失败，含 reduced-motion 和三宽纵向预算。代表图未目检；Chapter 16 保持 `ready:false`。
 
 ---
 
