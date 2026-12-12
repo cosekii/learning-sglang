@@ -13,7 +13,7 @@ export const deep = await deepFor('voxt-find-search');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-This appendix follows the one search box that the Dictionary, History, Meetings, Settings and Logs share, and the separate Find in the prompt. Type a query and every match is marked; Return and Shift+Return move between them, wrapping around; the count beside the box says "2 matches" or "2 of 5". The source is `Voxt/find_marks.go` (#3869), each caller, and the behaviour notes for the dictionary (7.10), the logs (8.12) and the settings search (6.15).
+This appendix follows the one search box that the Dictionary, History, Meetings, Settings and Logs share, and the separate Find in the prompt. Type a query and every match is marked; Return and Shift+Return move between them, wrapping around; the count beside the box says "2 matches" or, once Return moves to one, "match 2 of 5". The source is `Voxt/find_marks.go` (#3869), each caller, and the behaviour notes for the dictionary (7.10), the logs (8.12) and the settings search (6.15).
 
 Step 1 is the box. `findFolded` returns every place the query appears in a text; `markSpans` marks each one in the theme's danger red, bold on a 16% red tint, and the current one white on solid red. `count` writes "Not found", "N matches", or "2 of N" once Return has moved to one. The dictionary searches a term's text, aliases and note (`dictionary_page.go:248-304`); history shows the line of the entry that holds your search (`history_page.go:33-40`, chosen in `history_view_state.go:197-202`). The words and three terms are a constructed example.
 
