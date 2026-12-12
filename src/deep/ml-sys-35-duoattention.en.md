@@ -117,6 +117,77 @@ The source does not give an exact retrieval-head fraction here. This step does n
 
 ### Next
 
-This is the current last step. A later Step 4 will show how chunked prefill fills the retained set and prunes the streaming head's KV; that step is not yet in the chapter.
+Step 4 splits the same nine positions into three query chunks, applies the causal streaming mask, and prunes the cache after each whole chunk.
 
 Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/light-duoattention/light-duoattention.md:11,27,57-67`. The source describes attention sinks as early tokens that keep receiving attention, and a streaming cache that keeps sinks plus recent tokens. The 7→8 transition is a constructed continuation of Step 2.
+
+## Step 4 · Compute three chunks, then prune each cache
+
+**One sentence.** One streaming head processes three query chunks in order, masks ten past pairs, and keeps five logical KV positions after the last chunk.
+
+### On the stage
+
+- This is one streaming head, not the whole model. The constructed prompt has positions 0 through 8 and three chunks of three queries. `position_ids` gives each query its absolute position, so a new chunk does not restart the recent window at local row 0.
+- The grid has queries down the rows and keys across the columns. A query never reads a future key. Blue cells are allowed by both full causal attention and this streaming mask; grey cells are past pairs allowed only by full causal attention. Outlined cells wait for their chunk, and hatched cells are future pairs. Desktop shows all nine query rows. Phone shows q5 through q8, where all ten masked pairs occur, while the cards retain every chunk's counts.
+- Each chunk card identifies its query positions, allowed pairs against full causal pairs, and the logical cache during or after that chunk. Desktop spells out `position_ids`; phone gives the same positions as ranges. Orange cells are cached positions at the named time.
+- Pruning happens after the whole chunk, not between its queries. Position 2 remains available to q3 and q4 even though q5 masks it. Positions 4 and 5 remain available to q6 and q7.
+- The first after-chunk cache has three positions because sinks and recent positions overlap. The next two caches each have five. Desktop's final grid gives `45 causal = 35 allowed + 10 masked`. Phone writes `q0–4:15+q5–8:20=35 · 45−35=10`, so the total includes the earlier rows as well as the four visible rows. The closing line keeps the chain `one prompt → 3 chunk masks → 3 after-chunk cache sets`.
+
+### Formula and symbols
+
+$$A_q=\{k\mid k\le q\ \text{and}\ (k\in S\ \text{or}\ q-r+1\le k\le q)\}$$
+$$C_j=S\cup R_{q_j},\qquad R_q=\{q-r+1,\ldots,q\}$$
+$$F=\sum_{q=0}^{8}(q+1),\qquad A=\sum_{q=0}^{8}|A_q|,\qquad M=F-A$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $q$ | Absolute query position | `position_ids` on the chunk cards |
+| $k$ | Candidate key position | Grid columns, 0 through 8 |
+| $S$ | Sink positions | $\{0,1\}$ from Step 2 |
+| $r$ | Recent-window size, including the current query | 3 from Step 2 |
+| $A_q$ | Keys allowed for query $q$ by the causal streaming mask | `light-duoattention.md:71-77,91-105` |
+| $R_q$ | Latest $r$ positions at query $q$ | Step 3's sliding window |
+| $q_j$ | Last query in chunk $j$ | 2, 5 and 8 in this example |
+| $C_j$ | Logical cache after all queries in chunk $j$ | $S\cup R_{q_j}$; the union avoids double-counting overlap |
+| $F$ | Full-causal pair count | Every $k\le q$ cell |
+| $A$ | Allowed pair count | Blue cells |
+| $M$ | Masked past-pair count | Grey cells, $F-A$ |
+
+### The numbers on the stage
+
+| Chunk | `position_ids` | Allowed / full causal | Cache during the chunk | Cache after the chunk | Pruned after the chunk |
+|---|---|---:|---|---|---|
+| A | 0, 1, 2 | 6 / 6 | 0, 1, 2 | 0, 1, 2 | none |
+| B | 3, 4, 5 | 14 / 15 | 0, 1, 2, 3, 4, 5 | 0, 1, 3, 4, 5 | 2 |
+| C | 6, 7, 8 | 15 / 24 | 0, 1, 3, 4, 5, 6, 7, 8 | 0, 1, 6, 7, 8 | 3, 4, 5 |
+
+The complete per-query substitution is:
+
+| Query $q$ | Allowed keys $A_q$ | Allowed | Masked past keys |
+|---|---|---:|---|
+| 0 | 0 | 1 | none |
+| 1 | 0, 1 | 2 | none |
+| 2 | 0, 1, 2 | 3 | none |
+| 3 | 0, 1, 2, 3 | 4 | none |
+| 4 | 0, 1, 2, 3, 4 | 5 | none |
+| 5 | 0, 1, 3, 4, 5 | 5 | 2 |
+| 6 | 0, 1, 4, 5, 6 | 5 | 2, 3 |
+| 7 | 0, 1, 5, 6, 7 | 5 | 2, 3, 4 |
+| 8 | 0, 1, 6, 7, 8 | 5 | 2, 3, 4, 5 |
+
+$$F=1+2+\cdots+9=\frac{9\times10}{2}=45$$
+$$A=6+14+15=35,\qquad M=45-35=10$$
+
+The hatched future region has $9+8+\cdots+1=36$ cells, so the complete $9\times9$ grid checks as $45+36=81$. The ten masked pairs are not ten removed tokens, and the four pruned positions are not four masked pairs.
+
+For the `position_ids` example, local row 0 in chunk C is absolute q6. Its recent set is $\{4,5,6\}$, not $\{0,1,2\}$. Sink membership is tested on the key position, while the query position drives causality and the recent boundary.
+
+### Not expanded in this deep dive
+
+These are logical positions under the stated mask with after-chunk pruning. They are not physical cache addresses, exact kernel tile reads, FLOPs, elapsed time, bytes, or a whole-model memory total. Retrieval heads still use full attention. This step does not cover trained head assignments, weight reordering, kernel workspace, or a performance claim. Learning SGLang Ch. 6 Step 6 covers the scheduler's chunk boundaries; this step covers the streaming mask and cache sets inside one head.
+
+### Next
+
+This is the current last step. The chapter closes by distinguishing query chunks, masked pairs, and after-chunk cache sets. Q, K, V and output-projection reordering remain outside this chapter; no later step is presented as already written.
+
+Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/light-duoattention/light-duoattention.md:37,71-77,91-105,120-122`. The source gives chunked prefill, the causal sink-or-recent mask, and absolute `position_ids`. The nine positions, three chunks, exact pair counts and after-chunk cache sets are a constructed teaching example.

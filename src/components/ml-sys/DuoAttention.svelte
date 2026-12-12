@@ -8,6 +8,7 @@
   import { DUO_SHORT_PROMPT_K, DUO_LONG_PROMPT_K, DUO_SHORT_TOKENS, DUO_LONG_TOKENS, DUO_SHORT_SCORE_PAIRS, DUO_LONG_SCORE_PAIRS, DUO_LENGTH_RATIO, DUO_SCORE_PAIR_RATIO } from '../../ml-sys/numbers';
   import { DUO_CONTEXT_POSITIONS, DUO_STREAM_FIRST_COUNT, DUO_STREAM_RECENT_COUNT, DUO_RETRIEVAL_READ_POSITIONS, DUO_STREAM_READ_POSITIONS, DUO_RETRIEVAL_READ_COUNT, DUO_STREAM_READ_COUNT, DUO_STREAM_SKIPPED_COUNT } from '../../ml-sys/numbers';
   import { DUO_SINK_POSITIONS, DUO_QUERY_BEFORE, DUO_QUERY_AFTER, DUO_STEP3_POSITIONS, DUO_RECENT_BEFORE, DUO_RECENT_AFTER, DUO_STEP3_KEPT_COUNT } from '../../ml-sys/numbers';
+  import { DUO_STEP4_POSITIONS, DUO_STEP4_QUERY_CELLS, DUO_STEP4_CHUNKS, DUO_STEP4_CHUNK_PHASES, DUO_STEP4_FULL_PAIRS, DUO_STEP4_ALLOWED_PAIRS, DUO_STEP4_SKIPPED_PAIRS, DUO_STEP4_FINAL_CACHE, DUO_STEP4_PHONE_SUMMARY } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -54,6 +55,20 @@
     mobileFootScope: 'Retrieval = a small fraction · exact share not reported',
     mobileFootScopeZh: 'retrieval 只占一小部分 · 未给具体比例',
     phaseCount: 5, desktopH: 540, phoneH: 310,
+  }, {
+    caption: `Three chunks use one streaming mask, keeping ${DUO_STEP4_ALLOWED_PAIRS} of ${DUO_STEP4_FULL_PAIRS} causal pairs. Pruning after each chunk leaves ${DUO_STEP4_FINAL_CACHE.length} KV positions at the end.`,
+    captionZh: `三块共用 streaming mask，${DUO_STEP4_FULL_PAIRS} 个因果对保留 ${DUO_STEP4_ALLOWED_PAIRS} 个。每块结束再裁剪，最后 KV 留 ${DUO_STEP4_FINAL_CACHE.length} 格。`,
+    title: 'Chunk, compute, then prune the cache', titleZh: '分块计算，再裁剪 KV cache',
+    mobileTitle: `${DUO_STEP4_CHUNKS.length} chunks · ${DUO_STEP4_ALLOWED_PAIRS}/${DUO_STEP4_FULL_PAIRS} pairs · ${DUO_STEP4_FINAL_CACHE.length} KV`, mobileTitleZh: `${DUO_STEP4_CHUNKS.length} 块 · ${DUO_STEP4_ALLOWED_PAIRS}/${DUO_STEP4_FULL_PAIRS} 对 · ${DUO_STEP4_FINAL_CACHE.length} 格 KV`,
+    footSource: 'Source: light-duoattention.md:37,71-77,91-105,120-122 · constructed 9-position example.',
+    footSourceZh: '来源：light-duoattention.md 第 37、71–77、91–105、120–122 行 · 9 位置构造例。',
+    footScope: 'Logical mask + after-chunk cache sets · not physical addresses, FLOPs, time or bytes.',
+    footScopeZh: '逻辑 mask 与块后 cache 集合 · 不代表物理地址、FLOP、耗时或字节数。',
+    mobileFootSource: 'Source: light-duoattention.md:37,71-77,120-122 · toy example',
+    mobileFootSourceZh: '来源：light-duoattention.md:37,71-77,120-122 · 构造例',
+    mobileFootScope: 'Logical positions only · no time or byte claim',
+    mobileFootScopeZh: '只讲逻辑位置 · 不推断耗时或字节数',
+    phaseCount: 6, desktopH: 620, phoneH: 290,
   }];
   const panels = [
     { k: DUO_SHORT_PROMPT_K, tokens: DUO_SHORT_TOKENS, pairs: DUO_SHORT_SCORE_PAIRS },
@@ -126,6 +141,22 @@
     return 'skipped';
   };
   const step3Fill = (state: string) => state === 'sink' ? 'var(--accent)' : state === 'recent' ? 'var(--gen)' : state === 'skipped' ? 'var(--muted)' : 'var(--bg)';
+  const step4CellState = (query: number, key: number) => {
+    const cell = DUO_STEP4_QUERY_CELLS[query];
+    if (cell.future.includes(key)) return 'future';
+    if (phase < DUO_STEP4_CHUNK_PHASES[Math.floor(query / 3)]) return 'waiting';
+    return cell.allowed.includes(key) ? 'allowed' : 'skipped';
+  };
+  const step4ChunkState = (index: number) => {
+    if (phase < DUO_STEP4_CHUNK_PHASES[index]) return 'waiting';
+    if (index === 0 || phase > DUO_STEP4_CHUNK_PHASES[index]) return 'after';
+    return 'during';
+  };
+  const step4Cache = (index: number) => {
+    const state = step4ChunkState(index);
+    if (state === 'waiting') return [];
+    return state === 'during' ? DUO_STEP4_CHUNKS[index].duringCache : DUO_STEP4_CHUNKS[index].afterCache;
+  };
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -241,6 +272,84 @@
         {/if}
         <text x={W / 2} y={phone ? 262 : 480} text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">{phone ? t(`How does chunked prefill fill these ${DUO_STEP3_KEPT_COUNT} slots?`, `chunked prefill 怎样填入这 ${DUO_STEP3_KEPT_COUNT} 格？`) : t(`How does chunked prefill fill these ${DUO_STEP3_KEPT_COUNT} slots without a memory spike?`, `chunked prefill 怎样填入这 ${DUO_STEP3_KEPT_COUNT} 格而不抬高显存峰值？`)}</text>
       {/if}
+
+      {#if step === 3}
+        <defs>
+          <pattern id="duo-step4-future" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6" stroke="var(--muted)" stroke-width="2" opacity="0.35" />
+          </pattern>
+        </defs>
+        {@const gridX = phone ? 44 : 66}
+        {@const gridY = phone ? 130 : 174}
+        {@const cell = phone ? 14 : 24}
+        <text x={phone ? 18 : 30} y={phone ? 48 : 58} class="label" opacity={phone && phase >= 5 ? 0 : 1}>{t('chunked prefill = process 3 queries at a time', 'chunked prefill = 每次处理 3 个 query')}</text>
+        {#if phone}<text x="18" y="48" class="small strong" opacity={phase >= 5 ? 1 : 0} style="transition: opacity 300ms">{t('3 chunk masks · 3 after-chunk cache sets', '3 个 chunk mask · 3 组块后 cache')}</text>{/if}
+        <text x={phone ? 18 : 30} y={phone ? 66 : 80} class="small">{phone ? t('position_ids = q (absolute query position)', 'position_ids = q（query 的绝对位置）') : t('position_ids = absolute query positions · recent 3 includes the query', 'position_ids = query 的绝对位置 · 最近 3 格包含当前 query')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 84 : 102} class="tiny">{phone ? t('recent 3 = q−2…q · key≤q · sink OR recent', 'recent 3 = q−2…q · key≤q · sink 或 recent') : t('causal rule: key ≤ query; then sink OR latest 3', '因果规则：key ≤ query，再取 sink 或最近 3 格')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 96 : 124} class="tiny">
+          {#if phase >= 1}<tspan fill="var(--accent)">■</tspan> {t('causal+stream', '因果+stream')} {/if}
+          {#if phase >= 2}<tspan fill="var(--muted)">■</tspan> {t('causal only', '仅因果')} {/if}
+          {#if phase < 5}<tspan>□</tspan> {t('wait', '待算')} {/if}
+          <tspan>░</tspan> {t('future', '未来')}
+          {#if phase >= 1}<tspan fill="var(--gen)">■</tspan> KV{/if}
+        </text>
+        <text x={gridX + cell * 4.5} y={gridY - (phone ? 20 : 30)} text-anchor="middle" class="tiny strong">{t('keys →', 'key →')}</text>
+        {#if !phone}<text x={gridX - 48} y={gridY - 30} class="tiny strong">{t('queries ↓', 'query ↓')}</text>{/if}
+        {#each DUO_STEP4_POSITIONS as key}
+          <text x={gridX + key * cell + cell / 2} y={gridY - (phone ? 7 : 10)} text-anchor="middle" class="celltext">{key}</text>
+        {/each}
+        {#each (phone ? DUO_STEP4_QUERY_CELLS.slice(5) : DUO_STEP4_QUERY_CELLS) as row, rowIndex}
+          <text x={gridX - 10} y={gridY + (phone ? rowIndex : row.query) * cell + cell * 0.72} text-anchor="end" class="celltext">{phone ? `q${row.query}` : row.query}</text>
+          {#each DUO_STEP4_POSITIONS as key}
+            {@const state = step4CellState(row.query, key)}
+            <rect data-step4-cell={`${row.query}-${key}`} data-step4-state={state}
+              x={gridX + key * cell} y={gridY + (phone ? rowIndex : row.query) * cell} width={cell - 1} height={cell - 1} rx="1.5"
+              fill={state === 'allowed' ? 'var(--accent)' : state === 'skipped' ? 'var(--muted)' : state === 'future' ? 'url(#duo-step4-future)' : 'var(--bg)'}
+              fill-opacity={state === 'allowed' ? 0.32 : state === 'skipped' ? 0.22 : 1}
+              stroke={state === 'allowed' ? 'var(--accent)' : state === 'skipped' ? 'var(--muted)' : 'var(--line)'}
+              stroke-dasharray={state === 'future' ? '2 2' : undefined} />
+          {/each}
+        {/each}
+        {#each DUO_STEP4_CHUNKS as chunk, index}
+          {#if !phone}<text x={gridX - 36} y={gridY + (index * 3 + 1.5) * cell} text-anchor="middle" class="tiny strong">{chunk.id}</text>{/if}
+          {@const state = step4ChunkState(index)}
+          {@const cache = step4Cache(index)}
+          {@const cardX = phone ? 12 + index * 92 : 330}
+          {@const cardY = phone ? 194 : 150 + index * 125}
+          <rect data-step4-chunk={chunk.id} data-step4-chunk-state={state}
+            x={cardX} y={cardY} width={phone ? 86 : 360} height={phone ? 40 : 110} rx="8"
+            fill="var(--bg)" stroke={state === 'waiting' ? 'var(--line)' : 'var(--fg)'} stroke-width={state === 'waiting' ? 1 : 1.5} />
+          {#if phone}
+            <text x={cardX + 6} y={cardY + 12} class="tiny strong">{chunk.id} {chunk.queries[0]}–{chunk.queries[chunk.queries.length - 1]}{state === 'waiting' ? '' : ` · ${chunk.allowedPairs}/${chunk.fullPairs}`}</text>
+            {#each DUO_STEP4_POSITIONS as position}
+              <rect data-step4-cache={chunk.id} data-position={position} data-cached={cache.includes(position)}
+                x={cardX + 6 + position * 7} y={cardY + 18} width="6" height="6" rx="1"
+                fill={cache.includes(position) ? 'var(--gen)' : 'var(--bg)'} fill-opacity={cache.includes(position) ? 0.35 : 1}
+                stroke={cache.includes(position) ? 'var(--gen)' : 'var(--line)'} />
+            {/each}
+            <text x={cardX + 6} y={cardY + 36} class="tiny">{state === 'waiting' ? t('waiting', '待算') : t(state === 'during' ? 'during' : 'after', state === 'during' ? '块中' : '块后')} · {cache.length} KV</text>
+          {:else}
+            <text x={cardX + 16} y={cardY + 23} class="small strong">CHUNK {chunk.id} · position_ids {chunk.queries.join(', ')}</text>
+            <text data-step4-pairs={chunk.id} x={cardX + 16} y={cardY + 45} class="tiny">{state === 'waiting' ? t('waiting for its queries', '等待本块 query') : t(`allowed / full causal = ${chunk.allowedPairs} / ${chunk.fullPairs}`, `保留 / 全因果 = ${chunk.allowedPairs} / ${chunk.fullPairs}`)}</text>
+            {#each DUO_STEP4_POSITIONS as position}
+              <rect data-step4-cache={chunk.id} data-position={position} data-cached={cache.includes(position)}
+                x={cardX + 16 + position * 24} y={cardY + 56} width="18" height="18" rx="3"
+                fill={cache.includes(position) ? 'var(--gen)' : 'var(--bg)'} fill-opacity={cache.includes(position) ? 0.35 : 1}
+                stroke={cache.includes(position) ? 'var(--gen)' : 'var(--line)'} />
+              <text x={cardX + 25 + position * 24} y={cardY + 69} text-anchor="middle" class="celltext">{position}</text>
+            {/each}
+            <text x={cardX + 16} y={cardY + 96} class="tiny">
+              {state === 'waiting' ? t('cache not computed yet', '尚未计算 cache') : index === 0 ? t(`after · ${cache.length} KV · sink and recent overlap`, `块后 · ${cache.length} 格 KV · sink 与 recent 重叠`) : state === 'during' && index === 1 ? t(`during · ${cache.length} KV · q3,q4 read 2; q5 masks it`, `块中 · ${cache.length} 格 KV · q3、q4 读 2；q5 不读`) : state === 'during' ? t(`during · ${cache.length} KV · 4 and 5 stay for q6 and q7`, `块中 · ${cache.length} 格 KV · q6、q7 仍需 4、5`) : t(`after · ${cache.length} KV · ${chunk.pruned.join(', ')} pruned`, `块后 · ${cache.length} 格 KV · 裁掉 ${chunk.pruned.join('、')}`)}
+            </text>
+          {/if}
+        {/each}
+        <text data-step4-summary x={W / 2} y={phone ? 246 : 540} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0} style="transition: opacity 300ms">
+          {phone ? DUO_STEP4_PHONE_SUMMARY : $lang === 'zh' ? `${DUO_STEP4_FULL_PAIRS} 因果 = ${DUO_STEP4_ALLOWED_PAIRS} 保留 + ${DUO_STEP4_SKIPPED_PAIRS} 遮住` : `${DUO_STEP4_FULL_PAIRS} causal = ${DUO_STEP4_ALLOWED_PAIRS} allowed + ${DUO_STEP4_SKIPPED_PAIRS} masked`}
+        </text>
+        {#if !phone}<text x={W / 2} y="568" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0} style="transition: opacity 300ms">
+          {t('One prompt → 3 chunk masks → 3 after-chunk cache sets.', '一份 prompt → 3 个 chunk mask → 3 组块后 cache。')}
+        </text>{/if}
+      {/if}
       <text x={W / 2} y={H - (step >= 1 && !phone ? 32 : 26)} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFootSource, cur.mobileFootSourceZh) : t(cur.footSource, cur.footSourceZh)}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFootScope, cur.mobileFootScopeZh) : t(cur.footScope, cur.footScopeZh)}</text>
     </svg>
@@ -266,5 +375,6 @@
     .tiny { font-size: 11px; }
     .result { font-size: 13px; }
     .celltext { font-size: 11px; }
+    figure[data-animation-step="3"] .tiny, figure[data-animation-step="3"] .celltext { font-size: 10px; }
   }
 </style>

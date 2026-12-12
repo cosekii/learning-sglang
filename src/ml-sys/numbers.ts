@@ -1731,6 +1731,55 @@ if (DUO_SINK_POSITIONS.join(',') !== '0,1' || DUO_RECENT_BEFORE.join(',') !== '5
   throw new Error('DuoAttention sink-window arithmetic drifted');
 }
 
+// Chapter 35 Step 4: a logical causal mask and after-chunk cache sets, not physical addresses.
+export const DUO_STEP4_POSITIONS = Array.from({ length: DUO_QUERY_AFTER + 1 }, (_, position) => position);
+export const DUO_STEP4_CHUNK_SIZE = 3;
+export const DUO_STEP4_QUERY_CELLS = DUO_STEP4_POSITIONS.map((query) => {
+  const causal = DUO_STEP4_POSITIONS.filter((key) => key <= query);
+  const allowed = causal.filter((key) => DUO_SINK_POSITIONS.includes(key) || key >= query - DUO_STREAM_RECENT_COUNT + 1);
+  return {
+    query,
+    allowed,
+    skipped: causal.filter((key) => !allowed.includes(key)),
+    future: DUO_STEP4_POSITIONS.filter((key) => key > query),
+  };
+});
+export const DUO_STEP4_CHUNK_PHASES = [1, 2, 4];
+let duoStep4Cache: number[] = [];
+export const DUO_STEP4_CHUNKS = Array.from({ length: DUO_STEP4_POSITIONS.length / DUO_STEP4_CHUNK_SIZE }, (_, index) => {
+  const queries = DUO_STEP4_POSITIONS.slice(index * DUO_STEP4_CHUNK_SIZE, (index + 1) * DUO_STEP4_CHUNK_SIZE);
+  const duringCache = DUO_STEP4_POSITIONS.filter((position) => [...duoStep4Cache, ...queries].includes(position));
+  const lastQuery = queries[queries.length - 1];
+  const afterCache = DUO_STEP4_POSITIONS.filter((position) => position <= lastQuery && (DUO_SINK_POSITIONS.includes(position) || position > lastQuery - DUO_STREAM_RECENT_COUNT));
+  const cells = queries.map((query) => DUO_STEP4_QUERY_CELLS[query]);
+  const allowedPairs = cells.reduce((sum, cell) => sum + cell.allowed.length, 0);
+  const skippedPairs = cells.reduce((sum, cell) => sum + cell.skipped.length, 0);
+  const fullPairs = cells.reduce((sum, cell) => sum + cell.allowed.length + cell.skipped.length, 0);
+  const pruned = duringCache.filter((position) => !afterCache.includes(position));
+  duoStep4Cache = afterCache;
+  return { id: String.fromCharCode(65 + index), queries, duringCache, afterCache, pruned, allowedPairs, skippedPairs, fullPairs };
+});
+export const DUO_STEP4_FULL_PAIRS = DUO_STEP4_CHUNKS.reduce((sum, chunk) => sum + chunk.fullPairs, 0);
+export const DUO_STEP4_ALLOWED_PAIRS = DUO_STEP4_CHUNKS.reduce((sum, chunk) => sum + chunk.allowedPairs, 0);
+export const DUO_STEP4_SKIPPED_PAIRS = DUO_STEP4_CHUNKS.reduce((sum, chunk) => sum + chunk.skippedPairs, 0);
+export const DUO_STEP4_FUTURE_PAIRS = DUO_STEP4_QUERY_CELLS.reduce((sum, cell) => sum + cell.future.length, 0);
+export const DUO_STEP4_FINAL_CACHE = DUO_STEP4_CHUNKS[DUO_STEP4_CHUNKS.length - 1].afterCache;
+export const DUO_STEP4_EARLY_ALLOWED_PAIRS = DUO_STEP4_QUERY_CELLS.slice(0, 5).reduce((sum, cell) => sum + cell.allowed.length, 0);
+export const DUO_STEP4_LATE_ALLOWED_PAIRS = DUO_STEP4_QUERY_CELLS.slice(5).reduce((sum, cell) => sum + cell.allowed.length, 0);
+export const DUO_STEP4_PHONE_SUMMARY = `q0–4:${DUO_STEP4_EARLY_ALLOWED_PAIRS}+q5–8:${DUO_STEP4_LATE_ALLOWED_PAIRS}=${DUO_STEP4_ALLOWED_PAIRS} · ${DUO_STEP4_FULL_PAIRS}−${DUO_STEP4_ALLOWED_PAIRS}=${DUO_STEP4_SKIPPED_PAIRS}`;
+if (DUO_STEP4_CHUNKS.map((chunk) => `${chunk.allowedPairs}/${chunk.fullPairs}`).join(',') !== '6/6,14/15,15/24'
+  || DUO_STEP4_CHUNKS[0].afterCache.join(',') !== '0,1,2'
+  || DUO_STEP4_CHUNKS[1].afterCache.join(',') !== '0,1,3,4,5'
+  || DUO_STEP4_CHUNKS[1].pruned.join(',') !== '2'
+  || DUO_STEP4_CHUNKS[2].duringCache.join(',') !== '0,1,3,4,5,6,7,8'
+  || DUO_STEP4_FINAL_CACHE.join(',') !== '0,1,6,7,8'
+  || DUO_STEP4_CHUNKS[2].pruned.join(',') !== '3,4,5'
+  || DUO_STEP4_FULL_PAIRS !== 45 || DUO_STEP4_ALLOWED_PAIRS !== 35 || DUO_STEP4_SKIPPED_PAIRS !== 10 || DUO_STEP4_FUTURE_PAIRS !== 36
+  || DUO_STEP4_EARLY_ALLOWED_PAIRS !== 15 || DUO_STEP4_LATE_ALLOWED_PAIRS !== 20
+  || DUO_STEP4_FULL_PAIRS + DUO_STEP4_FUTURE_PAIRS !== DUO_STEP4_POSITIONS.length ** 2) {
+  throw new Error('DuoAttention chunked-prefill arithmetic drifted');
+}
+
 // Chapter 36: one manager's constructed admission example, pinned to AReaL 62d41759.
 export const STALENESS_BATCH_SIZE = 4;
 export const STALENESS_MAX_CONCURRENT = 10;

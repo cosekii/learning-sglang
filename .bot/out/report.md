@@ -12,6 +12,20 @@
 general reviewer 修后 GO：12/12、无剩余 scoped must-fix；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
 矩阵 42 ordinary＋2 reduced states＋8 drawer states 零失败，手机保留 MiniCPM-o 名称和独立决策句。PNG 视觉检查与真实儿童冷读未运行；Omni-122 不自行关闭。
 
+## 2026-12-11 21:23 PST · lane k2 · ML Systems Ch.35 Step 4：三块计算后逐块裁剪 KV
+
+- **范围与选单**：开始 HEAD＝`80880810`，工作树干净。Direction 中的 Ch.40 Step 4／TPOT 已由 `09bee2c4` 推送，Step 5 也已由 `a81c97f7` 推送，均不返工；开放 ML P0／P1 均已有已推修复材料。本轮续写尚未完成的 **Ch.35 Step 4**，只改本步组件、共享数字、双语 deep／MDX、生成 transcript、定向审计和本报告，不碰其他步、其他书或 `.bot/memory/`。本轮修复既有 review finding **0**，新增／关闭 finding **0／0**；Ch.35 保持 `ready:false`。
+- **机制与来源**：固定 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `light-duoattention.md:37,71-77,91-105,120-122`。同一 streaming head 以 `position_ids=[0,1,2]、[3,4,5]、[6,7,8]` 分三块，按 `k≤q AND (sink OR latest 3)` 计算。全因果 45 对，保留 35 对，遮住 10 对。三块后的逻辑 cache 依次为 `{0,1,2}`、`{0,1,3,4,5}`、`{0,1,6,7,8}`。裁剪只在整块结束后进行：q3、q4 仍读位置 2，q5 不读它但要等 B 块结束才裁掉；C 块同理。首块的 sink 与 recent 重叠，所以是 3 格而不是 5 格。所有位置、分数对、cache 集合与手机汇总均由 `numbers.ts` 推导并加 drift guard。
+- **动画、手机与接缝**：六相依次演 A 块、B 块计算、B 块后裁剪、C 块计算、C 块后裁剪和总结。桌面画完整 9×9 mask；手机聚焦出现全部 10 个遮住分数对的 q5–q8，并用 `q0–4:15+q5–8:20=35 · 45−35=10` 保留前 5 行的贡献，三张卡保留每块范围和 cache。Caption 与图例分开 mask 选择和 cache 裁剪，避免把 35 误读成裁剪产生的结果。末相以 `one prompt → 3 chunk masks → 3 after-chunk cache sets` 收尾，不提出尚未写入的 Step 5。
+- **独立冷读与复审**：模拟儿童冷读首轮 **NO-GO，3 洞**：图例含义、mask／cache 时序和手机总数不明；修正后同一读者 **GO，0 洞**。R1：「一个 streaming head 依次算三块，45 个因果对保留 35 个；每块算完才裁剪 KV，最后留 5 格。」`pstack-reviewer` 因配置模型不存在未运行。general fallback 首轮 **NO-GO**，指出末相虚构下一步、drawer 缺 Tab／Shift+Tab 与背景 inert 证据、章界控制行缺几何；逐项补齐后同一 reviewer 终审 **GO，无剩余 scoped must-fix**。作者记分 R1–R6＝12/12、非视觉原项 20/20，#4／#5 视觉项未评；以上是作者侧材料，不是协调 verdict 或真实儿童冷读。scoped M/S/F/X＝**1/0/0/0**。
+- **最终硬门**：`npm run build` 在最终 `ready:false` 树上通过 **122 页**。Ch.35 transcript 连续两次 SHA-256 均为 `ef1e95b4becae5b93a2853ea46285fb216f864a0461de0d588ed7f5e7d19f9d5`，**4 步、0 flags**；Step 4 readability **0 机械问题**；deep-check **ok（4 steps）**；zh-check **all clear**；英文整章和中文 Step 4 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。`src/ml-sys/chapters.ts` 与 `transcript/README.md` 的临时启用及生成器 churn 均已还原，最终零 diff。
+- **逐相、drawer 与控件证据**：`.bot/out/ml35-audit/report.json` 记录 **12 stage entries／62 states（60 ordinary＋2 reduced）＋8 deep entries，`failures=[]`**。覆盖英中桌面、中文 360／390／430 px、direct／previous 的全部六相、英文桌面和中文 390 px reduced-motion，以及英中四宽 drawer。逐相核对 mask 数量、块中／块后 cache、首块重叠、手机 `15+20=35`、caption／ARIA、文字出界与重叠、颜色变量和手机纵向预算。最低可见 SVG **10.760237 CSS px**，手机 controls 底边最大 **841.71875 px**。第一行控件宽 **206.540625 px**，最宽视觉行 **270.765625 px**，均低于三宽预算；drawer 的 native modal、Shift+Tab／Tab 环绕、背景焦点阻挡、Escape 焦点返回、KaTeX／表格／正文横溢均通过。复跑：`BASE=http://localhost:4962/learning-sglang/ml-sys/ch/35-duoattention/ node scripts/ml35-audit.mjs`。
+- **图像与环境边界**：代表图 `.bot/out/ml35-audit/s4-en-1440-direct-p5.png` 与 `.bot/out/ml35-audit/s4-zh-390-direct-p5.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检，视觉 #4／#5 和真实儿童冷读继续 **unrun**，不写成 24/24 或视觉 GO。未运行真实 Light-DuoAttention、模型、GPU、CI、全站回归或辅助技术。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4962** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4962`，打开 `http://localhost:4962/learning-sglang/ml-sys/ch/35-duoattention/?step=4`。下一单元先重读 direction，再取最老且无已推修复的合格 ML 项。
+
+**本轮总结（≤5 行）**：lane k2 给 ML Systems Ch.35 新增 Step 4，三块依次计算并在块后裁剪 cache；45 个因果对保留 35 个，末块留下 5 格 KV。
+模拟儿童冷读从 3 洞修到 0 洞，general fallback 修后 GO；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 12 entries、62 stage states＋8 deep states 零失败，含焦点环绕、背景焦点阻挡和控制行几何。代表图未目检；Ch.35 保持 `ready:false`。
+
 ---
 
 ## 2026-12-11 19:52 PST · lane k1 · Omni-121：Ch.10 Step 7 分开执行状态与 Fish 保留输入
