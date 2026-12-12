@@ -41,8 +41,8 @@
   }];
 
   const ariaLabels = [{
-    en: "Without the switch, the speakers' video reaches the microphone and the recognizer writes the video's words too. With the switch, Voxt mutes the Mac's default output while a recording runs, so the recognizer writes only the voice. A line under the panels defines the default output as the device the Mac plays sound through now. Only the mute property of the default device changes; no sound is read, and no permission is needed.",
-    zh: '不开开关时，扬声器里的视频会进到麦克风，识别把视频里的话也写下来。开了开关，Voxt 在录音时把 Mac 默认输出静音，识别只写人声。两个面板下的一行说明默认输出就是 Mac 现在用来出声的设备。只改默认设备的静音属性，不读取任何声音，也不需要权限。',
+    en: "Without the switch, the speakers' video reaches the microphone and the recognizer writes the video's words too. With the switch, Voxt mutes the Mac's default output while a recording runs, so the recognizer writes only the voice. The stage defines the default output as the device the Mac plays sound through now. Only the mute property of the default device changes; no sound is read, and no permission is needed.",
+    zh: '不开开关时，扬声器里的视频会进到麦克风，识别把视频里的话也写下来。开了开关，Voxt 在录音时把 Mac 默认输出静音，识别只写人声。舞台把默认输出说明成 Mac 现在用来出声的设备。只改默认设备的静音属性，不读取任何声音，也不需要权限。',
   }, {
     en: 'The start sound plays first so you can hear it. The mute waits for its audible part plus 150 milliseconds, at most one second, then mutes. The microphone is already recording while the cue plays; a 48-dictation test that mixed in the cue left the recognized words unchanged, and the cue is a short tone, not speech. When the recording stops, the output comes back and the stop sound plays when it returns, or when the 300 ms timer fires, whichever comes first.',
     zh: '开始音先播出来，让你听得见。静音会等它的可听部分加上 150 毫秒再动手，最多等 1 秒。提示音播放期间麦克风已经在录音；把提示音混进去的 48 段口述测试里，识别结果没有变，提示音是短促的音、不是说话。录音停止时恢复输出，结束音等输出回来就播，最多等 300 毫秒，谁先到就按谁。',
@@ -75,7 +75,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [340, 296, 296, 296, 296, 296] : [390, 420, 440, 430, 360, 390])[step]);
+  const H = $derived((phone ? [290, 296, 296, 296, 296, 258] : [390, 420, 440, 430, 360, 390])[step]);
 
   const PHASE_COUNTS = [3, 4, 8, 4, 5, 5];
   const PHASE_MS = 1500;
@@ -191,32 +191,32 @@
           <text x={W / 2} y="344" text-anchor="middle" class="detail">{t('default output = the device the Mac plays sound through now', '默认输出 = Mac 现在用来出声的设备')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t("only the default output's mute changes · no sound is read · no permission needed", '只改默认输出的静音 · 不读声音 · 不需要权限')}</text>
         {:else}
-          <rect x="16" y="62" width="268" height="44" rx="7" fill="var(--bg)" stroke="var(--line)" />
-          <text x="28" y="80" class="boxtitle">{t('SPEAKER · A VIDEO PLAYS', '扬声器 · 放着视频')}</text>
-          <text x="28" y="98" class="mono">{t('the video has sound', '视频有声音')}</text>
+          <rect x="16" y="50" width="268" height="40" rx="7" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="66" class="boxtitle">{t('SPEAKER · A VIDEO PLAYS', '扬声器 · 放着视频')}</text>
+          <text x="28" y="82" class="mono">{t('the video has sound', '视频有声音')}</text>
           {#if phase >= 1 && phase < 2}
-            <path d="M 150,106 L 150,124" stroke="var(--gen)" stroke-width="1.5" marker-end="url(#smArrowLine)" />
-            <path d="M 160,108 A 8,8 0 0 1 160,122" fill="none" stroke="var(--gen)" stroke-width="1.5" />
+            <path d="M 150,90 L 150,106" stroke="var(--gen)" stroke-width="1.5" marker-end="url(#smArrowLine)" />
+            <path d="M 160,92 A 8,8 0 0 1 160,104" fill="none" stroke="var(--gen)" stroke-width="1.5" />
           {:else if phase >= 2}
-            <text x="150" y="114" text-anchor="middle" class="mono" fill="var(--muted)" data-mute-marker="1">{t('muted', '静音')}</text>
+            <text x="150" y="100" text-anchor="middle" class="mono" fill="var(--muted)" data-mute-marker="1">{t('muted', '静音')}</text>
           {:else}
-            <line x1="150" y1="106" x2="150" y2="124" stroke="var(--line)" stroke-width="1.5" marker-end="url(#smArrowLine)" />
+            <line x1="150" y1="90" x2="150" y2="106" stroke="var(--line)" stroke-width="1.5" marker-end="url(#smArrowLine)" />
           {/if}
-          <rect x="16" y="128" width="268" height="44" rx="7" fill="var(--bg)" stroke="var(--line)" />
-          <text x="28" y="146" class="boxtitle">{t('MICROPHONE', '麦克风')}</text>
-          <text x="28" y="164" class="mono">{phase >= 2 ? t('your voice only', '只有你的声音') : t('hears the room', '收进房间的声音')}</text>
-          <rect x="16" y="180" width="268" height="26" rx="6" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="28" y="197" class="mono">{t('mute system audio: ', '录音时静音系统声音：')}{phase >= 2 ? t('ON', '开') : t('OFF', '关')}</text>
-          <rect x="16" y="212" width="268" height="60" rx="7" fill="var(--bg)" stroke="var(--line)" />
-          <text x="28" y="230" class="boxtitle">{t('RECOGNIZER WRITES', '识别写成文字')}</text>
+          <rect x="16" y="106" width="268" height="40" rx="7" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="122" class="boxtitle">{t('MICROPHONE', '麦克风')}</text>
+          <text x="28" y="138" class="mono">{phase >= 2 ? t('your voice only', '只有你的声音') : t('hears the room', '收进房间的声音')}</text>
+          <rect x="16" y="152" width="268" height="24" rx="6" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="28" y="168" class="mono">{t('mute system audio: ', '录音时静音系统声音：')}{phase >= 2 ? t('ON', '开') : t('OFF', '关')}</text>
+          <rect x="16" y="182" width="268" height="58" rx="7" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="200" class="boxtitle">{t('RECOGNIZER WRITES', '识别写成文字')}</text>
           {#if phase >= 2}
-            <text x="28" y="250" class="mono" fill="var(--accent)">{t('only your voice', '只有你的声音')}</text>
+            <text x="28" y="222" class="mono" fill="var(--accent)">{t('only your voice', '只有你的声音')}</text>
           {:else if phase >= 1}
-            <text x="28" y="250" class="mono" fill="var(--gen)">{t('video words too', '视频里的话也在')}</text>
+            <text x="28" y="222" class="mono" fill="var(--gen)">{t('video words too', '视频里的话也在')}</text>
           {:else}
-            <text x="28" y="250" class="mono" fill="var(--muted)">…</text>
+            <text x="28" y="222" class="mono" fill="var(--muted)">…</text>
           {/if}
-          <text x={W / 2} y="306" text-anchor="middle" class="detail">{t('default output = where the Mac plays sound', '默认输出 = Mac 现在出声的设备')}</text>
+          <text x={W / 2} y="258" text-anchor="middle" class="detail">{t('default output = where the Mac plays sound', '默认输出 = Mac 现在出声的设备')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('only the mute changes; no sound is read', '只改静音属性，不读声音')}</text>
         {/if}
       {/if}
@@ -527,8 +527,8 @@
       {/if}
 
       {#if step === 5}
-        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('HOW THE RECORDING ENDS', '录音怎样结束')}</text>
-        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('four endings; all give the output back', '四种结束；都立即恢复输出')}</text>
+        <text x={W / 2} y={phone ? 20 : 30} text-anchor="middle" class="title">{t('HOW THE RECORDING ENDS', '录音怎样结束')}</text>
+        <text x={W / 2} y={phone ? 36 : 52} text-anchor="middle" class="subtitle">{t('four endings; all give the output back', '四种结束；都立即恢复输出')}</text>
 
         {#if !phone}
           {#each ['Stop', 'Cancel', 'Failure', 'Switch off'] as label, i}
@@ -542,17 +542,17 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('a new session also releases the old one at once', '开了下一个会话，也立即释放旧的')}</text>
         {:else}
           {#each ['STOP', 'CANCEL', 'FAIL', 'SWITCH OFF'] as label, i}
-            <rect x="12" y={62 + i * 54} width="276" height="42" rx="8" fill="var(--bg)" stroke={phase === i + 1 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="24" y={62 + i * 54 + 17} class="boxtitle">{label === 'SWITCH OFF' ? t('SWITCH OFF', '关掉开关') : t(label, ['停止', '取消', '出错', '关掉开关'][i])}</text>
-            <rect x="130" y={62 + i * 54 + 17} width="86" height="18" rx="9" fill={phase >= i + 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= i + 1 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="173" y={62 + i * 54 + 30} text-anchor="middle" class="tag" data-end-row={i} data-end-state={phase >= i + 1 ? 'back' : 'muted'}>{phase >= i + 1 ? t('back', '恢复') : t('muted', '静音')}</text>
-            <text x="226" y={62 + i * 54 + 30} class="tag">{i === 0 ? t('stop sound', '结束音') : t('no stop', '不播')}</text>
+            <rect x="12" y={48 + i * 42} width="276" height="40" rx="8" fill="var(--bg)" stroke={phase === i + 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="24" y={48 + i * 42 + 16} class="boxtitle">{label === 'SWITCH OFF' ? t('SWITCH OFF', '关掉开关') : t(label, ['停止', '取消', '出错', '关掉开关'][i])}</text>
+            <rect x="130" y={48 + i * 42 + 12} width="86" height="18" rx="9" fill={phase >= i + 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= i + 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="173" y={48 + i * 42 + 25} text-anchor="middle" class="tag" data-end-row={i} data-end-state={phase >= i + 1 ? 'back' : 'muted'}>{phase >= i + 1 ? t('back', '恢复') : t('muted', '静音')}</text>
+            <text x="226" y={48 + i * 42 + 25} class="tag">{i === 0 ? t('stop sound', '结束音') : t('no stop', '不播')}</text>
           {/each}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('all four release the output at once', '四种都立即恢复输出')}</text>
         {/if}
       {/if}
 
-      <LoopProgress ms={lapMs} {lap} x={phone ? W - 80 : 640} y={phone ? 56 : 20} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? W - 64 : 640} y={phone ? 6 : 20} />
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
