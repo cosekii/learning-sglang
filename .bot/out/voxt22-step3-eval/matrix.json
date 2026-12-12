@@ -10,7 +10,7 @@
       "hasMin": false,
       "hasSkip": false,
       "keyRight": null,
-      "sha": "4d8b63c02f242313"
+      "sha": "935543e6d597d4f7"
     },
     "pf": {
       "counter": "03 / 06",
@@ -22,7 +22,7 @@
       "hasMin": true,
       "hasSkip": true,
       "keyRight": 669.2550659179688,
-      "sha": "23400ce09f7aa958"
+      "sha": "bf855514503106fe"
     }
   },
   "en1440_prev": {
@@ -36,7 +36,7 @@
       "hasMin": false,
       "hasSkip": false,
       "keyRight": null,
-      "sha": "731af031dc7dd464"
+      "sha": "25e3e18edd5cab05"
     },
     "pf": {
       "counter": "03 / 06",
@@ -48,7 +48,7 @@
       "hasMin": true,
       "hasSkip": true,
       "keyRight": 669.2550659179688,
-      "sha": "a8c912dd4a62217f"
+      "sha": "49d31b682796d537"
     }
   },
   "zh1440_direct": {
@@ -62,7 +62,7 @@
       "hasMin": false,
       "hasSkip": false,
       "keyRight": null,
-      "sha": "356182f5a65a6be1"
+      "sha": "4363fd03ae480b94"
     },
     "pf": {
       "counter": "03 / 06",
@@ -74,7 +74,7 @@
       "hasMin": true,
       "hasSkip": true,
       "keyRight": 646.2480163574219,
-      "sha": "95e8651738518b66"
+      "sha": "a62c2e44161bbf5b"
     }
   },
   "zh1440_prev": {
@@ -88,7 +88,7 @@
       "hasMin": false,
       "hasSkip": false,
       "keyRight": null,
-      "sha": "f916905b6a6dec78"
+      "sha": "d42990b592898fee"
     },
     "pf": {
       "counter": "03 / 06",
@@ -100,7 +100,7 @@
       "hasMin": true,
       "hasSkip": true,
       "keyRight": 646.2480163574219,
-      "sha": "17fc35464472f0a5"
+      "sha": "2c32f46611cb8008"
     }
   },
   "zh390_direct": {
@@ -114,7 +114,7 @@
       "hasMin": false,
       "hasSkip": false,
       "keyRight": null,
-      "sha": "b0f49a6e89d79487"
+      "sha": "2b0f63e46ecf8282"
     },
     "pf": {
       "counter": "03 / 06",
@@ -126,7 +126,7 @@
       "hasMin": true,
       "hasSkip": true,
       "keyRight": null,
-      "sha": "121f98717b98cac1"
+      "sha": "04193d7b9275606d"
     }
   },
   "zh390_prev": {
@@ -140,7 +140,7 @@
       "hasMin": false,
       "hasSkip": false,
       "keyRight": null,
-      "sha": "76bafd84a23b660c"
+      "sha": "fa492fbe0ab03a68"
     },
     "pf": {
       "counter": "03 / 06",
@@ -152,7 +152,7 @@
       "hasMin": true,
       "hasSkip": true,
       "keyRight": null,
-      "sha": "c7edb5d755619359"
+      "sha": "dacee5a887143e40"
     }
   }
 }

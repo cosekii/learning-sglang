@@ -14143,5 +14143,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **冷读（重跑 after，顺序 scope 不变）**：两读者 Q1／Q2／Q3 正确、Q4／Q6 均 NONE；4b 给出 `4／3200／3600／1500000（=25 minutes）`，30b 只给字段含义。重跑后 `coldread.json` 与上轮内容一致（答案未变）。
 - **硬门（dev 4332，收尾已停）**：`npm run build` **122 页**；`BOOK=voxt ONLY=22 npm run transcript` **6 steps** 无 flag；英中 mobile 三宽与 `STEP=3 LANG=zh` 三宽均 `no layout breaks`；`STEP=3 npm run readability` **0 mechanical**；`deep-check 22` **6 steps ok**；`zh-check` **all clear**；`git diff --check` 通过；第 1 本受保护路径零 diff。
 - **one statement**：这里仍**不报 12/12**；R6 人眼节奏与 #4／#5 由复审或主人看 `matrix-*.png` 后定。
-- **提交**：`[d] Fit Ch.22 Step 3's Chinese key line and derive its minutes`，含组件、生成 transcript、矩阵／冷读结果与本节；推 `origin/tutorials`。
+- **提交清单（更正）**：`c228e577 [d] Fit Ch.22 Step 3's Chinese key line and derive its minutes` 只含组件与本节报告；`30c979de [d] Refresh Ch.22 Step 3's two-phase evidence` 只含矩阵脚本、`matrix.json` 与 12 张刷新 PNG。两次都没有 transcript 或 coldread 文件改动——这两项只重跑且内容未变。
 - **下一步（本线）**：等复审或主人的人眼视觉；下一单元取 Ch.23／24／26 或附录的同类缺口。
+
+## lane d · 2026-12-12 03:55 · Ch.22 Step 3 收口：caption 只数有结果的日子、入图复审、提交清单更正
+
+- **① caption 与舞台对齐**：两条 caption 都改成只数有结果的日子——`one entry per day with results on your Mac`／「你 Mac 上有结果的日子才各有一条」，与桌面 `one entry per day on your Mac that has results`、手机 `per day with results` 一致；先写成 `each day with results` 时 readability 报 **16 词**，改成 `per day` 后 **0 mechanical**。transcript 里中文 caption 随之更新（英文 stage 行未变）。
+- **② 入图复审（本地 VLM 两个，非人眼）**：`.bot/out/voxt22-step3-visual.mjs` 读本轮提交的 p0／pf 帧（含改过的中文帧），原始回答 `.bot/out/voxt22-step3-eval/visual.json`。`qwen2.5vl:7b` 在英／中桌面与中文 390 都读出 **p0→pf 出现 `ACTIVITY:DAYS` 的 JSON 结构**（`days／count／chars／spoken／audio_ms`），并按「忽略 caption」读成「某天的活动计数以结构化形式存放、history 放文字」，据此 **#4 记 2（代理证据）**。颜色：同一模型三组给三套映射（红指向 ACTIVITY／红=highlight 蓝=fields／红=rule 蓝=JSON），`minicpm-v` 更差（把 loops、count 读错），**#5 仍 unrun**，不写视觉通过；**R6 机械 2（JSON 框出现），人眼节奏与高亮 unrun**。
+- **③ 评分如实**：R1–R5 **各 2**（R5 由 4b 读出 `1500000 ms = 25 min` 支持）、R6 **机械 2／人眼 unrun**、#4 **2（VLM 代理）**、#5 **unrun**；顺序 scope 洞 **0**。**仍不报 12/12**：缺 #5 与 R6 的人眼节奏，留给主人/复审看 `matrix-*.png`。
+- **矩阵与冷读（重跑）**：六入口仍 counter `03 / 06`、`step="2"`、phase `0→3`、JSON `false→true`、p0/pf SHA 不同；`keyRight` English **669.26**、中文 **646.25**（≤704）。冷读顺序 scope 不变，Q1／Q2／Q3 正确、Q4／Q6 均 NONE；4b 给四个数字，30b 只给字段含义。`matrix.json` 与 12 张 PNG 已刷新。
+- **提交清单**：`c228e577` 只含组件与报告；`30c979de` 只含矩阵脚本与刷新证据；两者都没有 transcript／coldread 文件改动。本轮的 caption 改动会进 transcript，故本轮提交包含 **组件、生成 transcript、visual／matrix 证据与本节**。
+- **硬门（dev 4332，收尾已停）**：`npm run build` **122 页**；`BOOK=voxt ONLY=22 npm run transcript` **6 steps** 无 flag；英中 mobile 三宽与 `STEP=3 LANG=zh` 三宽均 `no layout breaks`；`STEP=3 npm run readability` **0 mechanical**；`deep-check 22` **6 steps ok**；`zh-check` **all clear**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **提交**：`[d] Scope Ch.22 Step 3's caption to days with results and record the visual read`，含组件、生成 transcript、visual／matrix 证据与本节；推 `origin/tutorials`。
+- **下一步（本线）**：等主人对着 `http://localhost:4321/learning-sglang/voxt/ch/what-home-counted/?step=3` 看 #5 与 R6 节奏；下一单元取 Ch.23／24／26 或附录的同类缺口。

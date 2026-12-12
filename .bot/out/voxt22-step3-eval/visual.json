@@ -1,0 +1,32 @@
+{
+  "en1440-direct": {
+    "qwen2.5vl:7b": {
+      "changed": "The object or value that appeared or changed from the first to the last frame is the addition of a JSON-like structure under the \"ACTIVITY-DAYS (NO WORDS)\" section, which includes details such as \"count,\" \"chars,\" \"spoken,\" and \"audio_ms.\"",
+      "read": "The JSON field names visible in the frame are \"days,\" \"count,\" \"chars,\" \"spoken,\" and \"audio_ms.\" The picture shows a detailed breakdown of activity data for a specific day, including counts, characters, spoken characters, and milliseconds, stored in a structured format on a Mac. The red box highlights the \"ACTIVITY-DAYS (NO WORDS)\" section, which contains these fields. The blue box highlights the \"HISTORY (WORDS)\" section, which contains text entries. The text \"ITS OWN DOCUMENT\" and \"activity:days\" are marked in blue, indicating the document and field name, respectively. The red box is used to draw attention to the \"ACTIVITY-DAYS (NO WORDS)\" section, and the blue box is used to highlight the \"HISTORY (WORDS)\" section."
+    },
+    "minicpm-v:latest": {
+      "changed": "The \"loops\" value changed from 1 to 0.",
+      "read": "The JSON field names visible in this frame are \"history\", \"words\", \"activity:days\", and \"activity:do_words\". The picture shows a screenshot of a webpage with a list of activities and their corresponding results. The colours marked are red, black, blue, and grey."
+    }
+  },
+  "zh1440-direct": {
+    "qwen2.5vl:7b": {
+      "changed": "The object or value that appeared or changed from the first to the last frame is the addition of a JSON-like structure under the \"ACTIVITY: DAYS\" heading, which includes details such as \"days\", \"count\", \"chars\", \"spoken\", and \"audio_ms\".",
+      "read": "The JSON field names visible in the frame are \"days,\" \"count,\" \"chars,\" \"spoken,\" and \"audio_ms.\" The picture shows a detailed view of a document with a JSON structure and annotations, highlighting the \"ACTIVITY: DAYS\" section. The colors in the image are red, marking the highlighted area, and blue, marking the JSON field names."
+    },
+    "minicpm-v:latest": {
+      "changed": "The value of \"count\" changed from 4 to 3200.",
+      "read": "The JSON field names visible in this frame are \"count\": 4, \"chars\": 3200, \"spoken\": 3600, \"ms\": 1500000, \"ms\": 25 minutes. The picture shows a screenshot of a webpage with a list of activities and their corresponding days."
+    }
+  },
+  "zh390-direct": {
+    "qwen2.5vl:7b": {
+      "changed": "The text \"文字一定存\" (Text must be saved) was added to the first frame, and the section \"ACTIVITY:DAYS (没有文字)\" (ACTIVITY:DAYS (No text)) was introduced in the last frame.",
+      "read": "The JSON field names visible in the frame are \"days\", \"count\", \"chars\", \"spoken\", and \"audio_ms\". The picture shows a detailed log of activities and their corresponding counts, characters, spoken words, and audio milliseconds for a specific day. The red box highlights the rule that only days with results are logged, and the blue box shows the JSON structure for the day's activity.\n\nThe colors and their marks are:\n- Red: Highlights the rule about logging only days with results.\n- Blue: Highlights the JSON structure for the day's activity.\n- Black: Used for text and background elements.\n- White: Used for the main content area."
+    },
+    "minicpm-v:latest": {
+      "changed": "The value of the activity_days object changed from 1500000 to 0.",
+      "read": "The picture shows a screenshot of a webpage. The colours visible are white, blue, red, black, and grey."
+    }
+  }
+}

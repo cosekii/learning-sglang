@@ -23,8 +23,8 @@
     caption: 'A finished result adds four counts to its start day. The counts are results, characters, spoken characters and speech time.',
     captionZh: '一个完成的结果往开始那天加四个数。四个数是结果条数、字数、说出的字数和说话时长。',
   }, {
-    caption: 'The counts live in activity:days, one entry for the day your Mac shows. An entry holds a count, characters, spoken characters and milliseconds, no words.',
-    captionZh: '计数放在 activity:days 里，按你 Mac 上显示的日期一天一条。每条只有次数、字数、说出的字数和毫秒数，没有文字。',
+    caption: 'The counts live in activity:days, one entry per day with results on your Mac. An entry holds a count, characters, spoken characters and milliseconds, no words.',
+    captionZh: '计数放在 activity:days 里，你 Mac 上有结果的日子才各有一条。每条只有次数、字数、说出的字数和毫秒数，没有文字。',
   }, {
     caption: 'With no document yet, Voxt counts the finished history it has. A result that lands during that read waits, so it is counted once.',
     captionZh: '还没有这个文档时，Voxt 先把已有的完成历史数一遍。读数时新来的结果先等着，不会数两遍。',
