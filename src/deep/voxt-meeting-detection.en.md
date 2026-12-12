@@ -72,7 +72,7 @@ A meeting app or a browser is a candidate, but not every candidate asks at once.
 | 2 min | `Quiet`: time off the microphone that resets a chat app |
 | 30 s | constructed: chat time on the microphone in the sample |
 | 45 s | constructed: shorter than `Quiet`, so the 30 s is held |
-| 120 s | constructed: chat time reaches `ChatHold` |
+| 120 s | `ChatHold` is a real threshold; the constructed sample reaches it |
 
 ### In code
 

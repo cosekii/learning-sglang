@@ -14239,3 +14239,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **断言未变**：`md24-s3-chain-audit.mjs` 仍按 `30 s／45 s／120 s／on again`（ZH `30 秒／45 秒／120 秒／再开`）在 12 个入口断言终相，**12/12 过、`failures=[]`**；transcript 终态行仍为 `chat lane counts only mic time: 30 s on → 45 s off (holds at 30 s) → on again to 120 s`。
 - **硬门（dev 4329，收尾已停）**：`npm run build` **123 页**；`ONLY=24 transcript` **4 steps** 无 flag；EN 与 `STEP=3 LANG=zh` 三宽 mobile `no layout breaks`；`STEP=3 readability` **0 mechanical**；`deep-check 24` ok；`zh-check` all clear；`git diff --check` 通过；第 1 本零 diff。
 - **提交**：`[d] Derive Voxt meeting detection's chat sample from numbers.ts`（`numbers.ts`、组件、生成 transcript、本节）；推 `origin/tutorials`。上一轮 `1a46752d` 的终态链路与冷读证据不变。
+
+## lane d · 2026-12-12 05:52 · Voxt Ch.24 审计加严（有序/去重/负控）、deep 120 s 正名、清理本线资源（回应复审）
+
+- **① 审计加严**：`md24-s3-chain-audit.mjs` 不再做无序子串搜索。现在从「chat lane counts only mic time／聊天行只算麦克风时间」锚点起到脚注之间切出**聊天行专属**文本，用一条有序正则一次性要求 `样本 30 s on → 45 s off → holds at 30 s → on again to 120 s → resets it to 0 s`（ZH 对应 `30 秒开 → 停 45 秒 → 保持 30 秒 → 再开累计到 120 秒 → 清零回 0 秒`）；期望值 `ON/OFF/HOLD` 直接从 `src/voxt/numbers.ts` 读取，硬编码一旦漂移即失败。另拒绝矛盾重复：所有 `on again to N` 的去重值必须恰为 `[ChatHold]`，`on`／`off`／`hold` 的样本值也必须各等于常量。
+- **负控（证明退出非零）**：`--inject` 模式对 EN 与 ZH 各跑四个合成串：`good` → `ok=true, exit 0`；`reversed`（顺序倒置）、`missing-reset`（无 reset）、`stale120`（`on again to 180 s` 与旧 `120 s` 并存）→ 三者 `ok=false, exit 1`。实跑记录：reversed `["ordered sequence ... not matched"]`、missing-reset 另有 `"missing reset to 0 s"`、stale120 `["on-again values [180,120] are not exactly [120]"]`。
+- **实入口**：EN/ZH × 桌面/手机 × {direct、previous-step、reduced-motion} 12 入口，均在 phase 7/7 通过有序＋去重断言，`12/12`、`failures=[]`；`chain-audit.json` 现含每个入口切出的 `region` 与 `reasons`，可复核。
+- **② deep 正名**：`src/deep/voxt-meeting-detection.en.md:75`／`zh.md:75` 的 `120 s` 行由「constructed」改为「`ChatHold` 是真实门槛；构造的样本刚好攒到它」（EN `ChatHold is a real threshold; the constructed sample reaches it`）。`30 s`／`45 s` 两行仍标构造，未改。
+- **③ 清理**：本线自己的浏览器 profile 目录只在 `hmz-fence-jln1_np9/cdp-*`，已删除全部 **10** 个；删除后该 fence 下无 `cdp-*`、无 `headless=new` Chrome，且无任何进程引用本工作树 `ls-d-1212-051516`；dev 4329 已停。其余 `cdp-*` 分属其他 fence／lane，与本线无关，**未触碰**；后台 `.orca/bots/learning-sglang/state/regress` 的预览属协调人后台回归，也非本线启动，未停。
+- **硬门（dev 4329，收尾已停）**：`npm run build` **123 页**；`ONLY=24 transcript` **4 steps** 无 flag；EN 与 `STEP=3 LANG=zh` 三宽 mobile `no layout breaks`；`STEP=3 readability` **0 mechanical**；`deep-check 24` ok；`zh-check` all clear；`git diff --check` 通过；第 1 本零 diff。
+- **提交**：`[d] Tighten Voxt meeting detection's chain audit and mark 120 s real`（英中 deep、本节）；推 `origin/tutorials`。舞台／numbers／transcript 无改动（审计是 `.bot` 本地证据）。
+- **边界**：PNG 人眼视觉仍 unrun（本模型无图像输入），不报视觉通过。下一单元继续 ready 章冷读缺口，`aomhost` 仍是候选。
