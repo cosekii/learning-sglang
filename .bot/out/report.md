@@ -1,3 +1,20 @@
+## 2026-12-11 17:02 PST · lane k2 · ML-156：Ch.15 Steps 5–6 分开存活块与跨快照对应
+
+- **范围与选单**：开始 HEAD＝`d7cd6408`，工作树干净。ML-155 已推送；本轮按指定顺序只修 **ML-156** 的 Ch.15 Steps 5–6 及相邻接缝，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 ML-156 修复材料**，finding 新增／关闭 **0／0**，ML-156 保持开放，不自行关闭。
+- **快照身份与数字**：固定 `Awesome-ML-SYS-Tutorial/torch/mem-snapshot/readme.md:352-358`（`d1f309b46f81a23e8b6ca0718c05bc897fafacf7`）。A 的记录在三份快照中都位于 7.2 GB，B 的同用途记录从 7.6 → 8.6 → 9.6 GB 以上。第 2→3 步严格为 `8.6−7.6=+1.0 GB`；第 3→4 步因终点是 `>9.6`，变化严格为 `>1.0 GB`。舞台把 A／B 写成跨快照对应记录，不再声称同一个存活块、每步重建或碎片迫使 B 上移；只画 B 升高时碎片也增多。
+- **Step 6 持有者与单位**：caption 改为本例检查的碎片，避免与 Step 3 的晚开录像漏栈反例冲突。phase 3 先给 fast tokenizer 图像处理的主人和 PR 3183 修复，phase 4 再给 A／B 地址对照与一条 `adam.py` 合法持有记录。`numbers.ts` 从 `543,956,992 bytes` 推导 `543.956992 MB`，舞台显示 `518.8 MiB ≈ 544.0 MB · safe to keep`；双语 deep 明确原文的 512 MB 标签不是 518.8 MiB 的单位换算。
+- **双语、手机与 reduced-motion**：双语 deep 和 MDX 同步跨快照边界、两段严格算式、非因果措辞、单一合法持有者和精确字节数。手机 Step 5 把三份快照排成一行，Step 6 把 allocator 与完整三层调用栈并排；两处 viewBox 高都降为 340。Step 6 手机保留 `白洞：无大连续块 → OOM` 和拆分显示的完整 `image_processing_qwen2_vl_fast.py` 路径。reduced-motion 末相只少 loops 徽标，机制不变。
+- **独立复审与整改**：general reviewer 首轮 **NO-GO**，指出第二段仍写精确 `+1.0 GB`、碎片因果过强、caption 全称栈、章首摘要和 phone 缺机制；次轮 **NO-GO**，指出误写 `518.8 MiB ≈ 512 MB`。逐项修正后，同一 reviewer 终审 **GO：Steps 5、6 均易读 12/12、十项非视觉原项 20/20，0 内容洞、0 个 DOM 证据显示洞、must-fix 0**。R1：Step 5「三张照片对应 A 7.2 和 B 7.6、8.6、9.6 以上，碎片增多，但不证明同一块移动或重建。」Step 6「检查的碎片指向图片代码，Adam 记录应该保留，A 地址重复而 B 改变。」以上是作者侧材料，不是协调 verdict 或真实儿童冷读。两步 scoped M/S/F/X＝**2/0/0/0**。
+- **最终硬门**：`npm run build` **122 页**通过。Ch.15 transcript 连续两次 SHA-256 均为 `acb04cdcba5175f17e90ebafeb6d4d5a0e2ca5c5947305873849197cc6fe97c0`，**9 步、0 flags**；Steps 5、6 readability 均 **0 机械问题**；deep-check **ok（9 steps）**；zh-check **all clear**；英文整章和中文 Steps 5、6 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。`transcript/README.md` 的生成器无关 churn 已还原，最终零 diff。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/ml156-audit/report.json` 记录 **16 stage entries／58 states（54 ordinary＋4 reduced-motion）＋16 deep entries，`failures=[]`**。覆盖英中桌面、中文 390 px、direct／previous 的全部相位，英文桌面和中文 390 px reduced-motion，以及英中四宽 drawer。探针核对跨快照身份、两段变化量、合法持有者、精确换算、完整栈、caption／ARIA、文字出界／重叠、手机纵向预算、drawer 焦点与 KaTeX 容纳。reviewer 实测最低可见 SVG **10.76 CSS px**；中文 390 px controls 底边 **814.65625 px**，低于 844 px。复跑：`STEPS=5,6 BASE=http://localhost:4950/learning-sglang/ml-sys/ch/15-memory-snapshot-debugging/ OUT=.bot/out/ml156-audit node .bot/out/ml15-audit.mjs`。
+- **图像与环境边界**：代表图 `.bot/out/ml156-audit/en-desktop-s5-final.png` 与 `.bot/out/ml156-audit/zh-390-s6-final.png` 已生成；当前模型不能读取 PNG，未目检，视觉 #4／#5 和真实儿童冷读继续 **unrun**，不写成 24/24 或视觉 GO。未运行真实 memory snapshot、训练、模型、GPU、CI、全站回归或辅助技术。自起 **4950** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4950`，打开 `http://localhost:4950/learning-sglang/ml-sys/ch/15-memory-snapshot-debugging/?step=5`。下一单元先重读 direction，再取最老且无已推修复的合格 ML 项。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-156，把 Ch.15 Steps 5–6 改为跨快照记录：A 地址不变、B 两段分别为 +1.0 和 >1.0 GB，不再声称同一存活块或每步重建；Step 6 同步单一合法持有者与 544.0 MB 换算。
+general reviewer 两轮整改后 GO：两步均 12/12、非视觉 20/20，0＋0 洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 16 entries、58 stage states＋16 deep states 零失败，含 reduced-motion。代表图未目检；ML-156 不自行关闭。
+
+---
+
 ## 2026-12-11 16:03 PST · lane k2 · ML-155：Ch.18 Step 4 让同一 G／W 演完梯度累积
 
 - **范围与选单**：开始 HEAD＝`d85630cf`，工作树干净。Ch.40 Steps 1–5、ML-147～154 已有已推材料；本轮按开放 P1 顺序只修 **ML-155** 的 Ch.18 Step 4 及相邻接缝，不改其他步、其他书或 `.bot/memory/`。本轮形成 **1 项 ML-155 修复材料**，finding 新增／关闭 **0／0**，ML-155 保持开放，不自行关闭。

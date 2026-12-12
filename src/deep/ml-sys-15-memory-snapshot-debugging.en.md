@@ -133,50 +133,55 @@ Only the approximate 25 GB peak is a reported number. The timeline's shape and t
 
 ### Next
 
-One stack explains one temporary rise. The next step compares three training-step-end snapshots and follows one 512 MB block whose address keeps moving.
+One stack explains one temporary rise. The next step compares three training-step-end snapshots and matches 512 MB optimizer-state records whose reported addresses move.
 
 Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `torch/mem-snapshot/readme.md:337-351`.
 
-## Step 5 · One block climbs at every step
+## Step 5 · One optimizer-state record climbs
 
-**One sentence.** Across snapshots taken at the end of training steps 2, 3 and 4, the same 512 MB optimizer-state block sits 1 GB higher each time, because leaked fragments pile up below it.
+**One sentence.** Three step-end snapshots match a 512 MB optimizer-state record at 7.6, 8.6 and above 9.6 GB, while unfreed fragments accumulate below it.
 
 ### On the stage
 
-- Each panel is one snapshot of the same address range, 7.0 to 10.0 GB, taken at a training step's end.
-- Block A is the 512 MB piece at 7.2 GB; it keeps the same colour, size and position in all three panels. Block B is the same-purpose 512 MB piece: 7.6 GB at step 2's end, 8.6 GB at step 3's, above 9.6 GB at step 4's.
-- Same-purpose blocks keep one colour and size across snapshots, so A and B are recognizable as the optimizer state from Ch. 8, rebuilt every step.
-- The grey specks are small fragments. They grow denser from panel to panel, and B climbs by 1.0 GB per step to make room above them. Fragments that are never freed are the leak.
+- Each panel is one snapshot of the same address range, 7.0 to 10.0 GB, taken at a training step's end. It is not a continuous view of one allocation's lifetime.
+- Record A is the 512 MB optimizer-state record at 7.2 GB in every panel. Record B is the matching record at 7.6 GB at step 2's end, 8.6 GB at step 3's and above 9.6 GB at step 4's.
+- Purpose, stack evidence and the reported 512 MB size let us match A and B across snapshots. This correspondence does not prove one surviving allocation, a fresh allocation each step, or any particular rebuild sequence.
+- The grey specks are small fragments. They grow denser from panel to panel, and B's reported address is higher in each later snapshot. The article identifies unfreed fragments as leaked content; the snapshots alone do not prove that those fragments forced B upward.
 
 ### Formula and symbols
 
-$$p_B(k+1)-p_B(k)=+1.0\ \text{GB},\quad |A|=|B|=512\ \text{MB}$$
+$$p_B(3)-p_B(2)=+1.0\ \text{GB},\qquad p_B(4)-p_B(3)>1.0\ \text{GB}$$
+
+$$|A|=|B|=512\ \text{MB}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $p_B(k)$ | Block B's address at the end of step $k$ | The three panels |
-| $\lvert A\rvert,\lvert B\rvert$ | Block sizes, constant across snapshots | The legend |
+| $p_B(k)$ | Address of the optimizer-state record matched to B in snapshot $k$ | The three panels |
+| $\lvert A\rvert,\lvert B\rvert$ | Reported sizes of the matched records in each snapshot | The legend and the article |
 
 ### The numbers on the stage
 
-Training step 2's snapshot held three 512 MB blocks, at 7.2, 7.6 and 7.8 GB; the third is not drawn. By step 3's end the 7.2 GB block had not moved while the 7.6 GB block appeared at 8.6 GB; by step 4's end it sat above 9.6 GB. The drift is $8.6-7.6=1.0$ GB per step.
+Training step 2's snapshot held three 512 MB blocks, at 7.2, 7.6 and 7.8 GB; the third is not drawn. Step 3's snapshot again has a record at 7.2 GB, while the record matched to the earlier 7.6 GB position appears at 8.6 GB. Step 4's matching record is above 9.6 GB. Step 2 to 3 changes by $8.6-7.6=1.0$ GB. Since step 4 is strictly above 9.6 GB, step 3 to 4 changes by more than $9.6-8.6=1.0$ GB.
+
+These are cross-snapshot address comparisons. They do not show that the 7.6 GB allocation survived, that it was freed and recreated, or that every replacement had the same lifetime. The stage therefore does not claim “rebuilt each step.”
 
 ### Next
 
-The drift says fragments leak, not who leaks them. The next step reads one fragment's call stack, and the allocator view that shows the damage.
+The drift says fragments leak, not who leaks them. The next step reads one fragment's call stack and compares those addresses with one legitimate optimizer-state record.
 
 Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `torch/mem-snapshot/readme.md:352-358`.
 
 ## Step 6 · The stack names the owner
 
-**One sentence.** The Allocator State History shows reserved holes between allocated pieces, and each fragment's recorded stack points to the fast tokenizer's image processing.
+**One sentence.** The Allocator State History shows reserved holes between allocated pieces, and the inspected fragments' recorded stacks point to the fast tokenizer's image processing.
 
 ### On the stage
 
 - The left card is one reserved segment in the Allocator State History. Coloured pieces are allocated bytes; the dashed white holes are reserved but not allocated — freed bytes the pool keeps.
 - More and smaller holes mean fragmentation: free memory exists in total, but no continuous piece is large enough for a big new tensor, and the allocation fails with OOM.
 - The right card opens one fragment's recorded stack, shortened to three frames: `preprocess` in `image_processing_qwen2_vl_fast.py`, through `process_mm_data` in SGLang's `base_processor.py`, down to `generate_request` in `tokenizer_manager.py`. The image processor — the code turning pictures into tensors — inside the fast tokenizer is the owner.
-- The verdict card holds the fix and the contrast. Bumping SGLang removed this leak (verl PR 3183). The 512 MB blocks' own stacks lead to `adam.py`: known owners holding 518.8 MiB each, sitting still — the stack tells a legitimate holder from a leak.
+- The verdict card holds the fix and the address contrast. Bumping SGLang removed this leak (verl PR 3183). A stays at 7.2 GB in all three snapshots; B moves from 7.6 to 8.6 to above 9.6 GB. Those comparisons do not prove that an allocation sat still between snapshots.
+- A separate line identifies one legitimate holder that is safe to keep: one optimizer-state record of 518.8 MiB leads to `adam.py`. The source gives this record, not plural “known owners” and not evidence that the optimizer state is rebuilt every step.
 
 ### Formula and symbols
 
@@ -189,7 +194,9 @@ $$M_{\text{res}}=M_{\text{alloc}}+M_{\text{holes}}$$
 
 ### The numbers on the stage
 
-The known holder's record is real: 518.8 MiB (543,956,992 bytes), allocated by `zeros_like` inside `adam.py`'s `step`, which matches the 512 MB blocks of Step 5. The fragment stack is the reported one, shortened from about a dozen frames to three; every kept frame is on the reported path.
+The legitimate holder's record is real: 518.8 MiB (543,956,992 bytes), about 544.0 MB in decimal units, allocated by `zeros_like` inside `adam.py`'s `step`. The article labels the matched Step 5 blocks as 512 MB; that label is not a unit conversion of 518.8 MiB. The fragment stack is the reported one, shortened from about a dozen frames to three; every kept frame is on the reported path.
+
+Step 5's unchanged 7.2 GB address and changing B addresses describe separate snapshots. Neither observation proves allocation identity between those snapshots. The 518.8 MiB record identifies a legitimate holder rather than a leaked fragment.
 
 ### Next
 

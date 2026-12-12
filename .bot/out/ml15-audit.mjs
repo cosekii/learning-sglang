@@ -57,6 +57,9 @@ const probe = `(() => {
     out,
     scopes: [...svg.querySelectorAll('[data-tool]')].map((el) => ({ tool: el.dataset.tool, scope: el.dataset.scope })),
     reclaim: [...svg.querySelectorAll('[data-reclaim]')].map((el) => el.dataset.reclaim),
+    snapshotMatches: [...svg.querySelectorAll('[data-snapshot-match]')].map((el) => el.dataset.snapshotMatch),
+    optimizerHolders: [...svg.querySelectorAll('[data-optimizer-holder]')].map((el) => el.dataset.optimizerHolder),
+    caption: document.querySelector('.caption')?.textContent?.trim() ?? '',
     retries: [...svg.querySelectorAll('[data-reclaim-attempt]')].map((el) => ({
       attempt: Number(el.dataset.reclaimAttempt),
       reserved: Number(el.dataset.reserved),
@@ -167,9 +170,16 @@ for (const step of steps) {
       }
       await sleep(earlyMs);
       const early = await page.evaluate(probe);
+      if (entry === 'direct' && [5, 6].includes(step) && (vp.name === 'en-desktop' || vp.name === 'zh-390')) {
+        writeFileSync(`${outDir}${vp.name}-s${step}-early.png`, await page.screenshot());
+      }
       const trace = [early];
       for (let phase = 1; phase <= early.finalPhase; phase++) {
-        await sleep(1000);
+        for (let poll = 0; poll < 200; poll++) {
+          const current = await page.evaluate(`document.querySelector('figure.viz')?.dataset.animationPhase`);
+          if (current === String(phase)) break;
+          await sleep(50);
+        }
         trace.push(await page.evaluate(probe));
       }
       const final = trace.at(-1);
@@ -272,6 +282,48 @@ for (const step of steps) {
         if (!final.texts.includes('FSDP forward') || !final.aria.includes('25 GB')) failures.push(`${key}: missing final producer or current-step ARIA`);
         if (vp.name === 'zh-390' && (final.controlsBottom === null || final.controlsBottom > 844)) failures.push(`${key}: phone controls bottom ${final.controlsBottom}`);
       }
+      if (step === 5) {
+        trace.forEach((state, phase) => {
+          const expected = phase >= 3 ? ['cross-snapshot-records'] : [];
+          if (JSON.stringify(state.snapshotMatches) !== JSON.stringify(expected)) failures.push(`${key}: phase ${phase} snapshot-match hooks ${JSON.stringify(state.snapshotMatches)}`);
+          if (state.overlap || state.out || state.minFont < 10) failures.push(`${key}: phase ${phase} geometry ${JSON.stringify({ overlap: state.overlap, overlapPairs: state.overlapPairs, out: state.out, minFont: state.minFont })}`);
+        });
+        const required = vp.name === 'zh-390'
+          ? ['A / B = 512 MB 优化器状态', '训练保存的更新数值 · 对应记录', '不能证明同一块活着或每步重建', 'B 升高时，碎片也在增多 = 泄露', 'B >9.6 · >1.0', 'A 7.2']
+          : vp.name.startsWith('zh')
+            ? ['A / B = 优化器状态 · 训练保存的更新数值 · 第 8 章', '对应 512 MB 记录，不证明同一块活着或每步重建', 'B 升高时，下面未释放的碎片也在增多 = 泄露', 'B 比上一步又高了超过 1.0 GB', 'B 比上一步又高了 1.0 GB', 'B · 512 MB @ >9.6', 'A · 512 MB @ 7.2']
+            : ['A / B = optimizer state · saved update numbers · Ch. 8', 'matched 512 MB records, not proof one block survived or rebuilt', 'B rises as unfreed fragments pile up below = the leak', 'B climbed >1.0 GB since last step', 'B climbed +1.0 GB since last step', 'B · 512 MB @ >9.6', 'A · 512 MB @ 7.2'];
+        for (const text of required) if (!final.texts.includes(text)) failures.push(`${key}: missing ${text}`);
+        for (const text of ['One block climbs', 'same-purpose blocks keep', 'optimizer state, rebuilt each step', 'The same 512 MB block sits higher', '同一块显存', '每步重建 · 第 8 章']) {
+          if (final.texts.includes(text) || final.aria.includes(text)) failures.push(`${key}: stale live-identity wording ${text}`);
+        }
+        if (final.aria !== final.caption) failures.push(`${key}: current-step ARIA differs from caption`);
+        if (vp.name === 'zh-390' && (final.captionY === null || final.captionY > 844 || final.controlsBottom === null || final.controlsBottom > 844)) {
+          failures.push(`${key}: phone vertical budget ${JSON.stringify({ captionY: final.captionY, controlsBottom: final.controlsBottom })}`);
+        }
+      }
+      if (step === 6) {
+        trace.forEach((state, phase) => {
+          const expected = phase >= 3 ? ['adam-single-record'] : [];
+          if (JSON.stringify(state.optimizerHolders) !== JSON.stringify(expected)) failures.push(`${key}: phase ${phase} optimizer-holder hooks ${JSON.stringify(state.optimizerHolders)}`);
+          if (state.overlap || state.out || state.minFont < 10) failures.push(`${key}: phase ${phase} geometry ${JSON.stringify({ overlap: state.overlap, overlapPairs: state.overlapPairs, out: state.out, minFont: state.minFont })}`);
+        });
+        const required = vp.name === 'zh-390'
+          ? ['A 三份都在 7.2 · B：7.6→8.6→>9.6', 'adam.py：518.8 MiB ≈ 544.0 MB · 应该保留', '白洞：无大连续块', 'preprocess', 'image_processing_qwen2_', 'vl_fast.py', 'process_mm_data', 'base_processor.py', 'generate_request', 'tokenizer_manager.py']
+          : vp.name.startsWith('zh')
+            ? ['A 三份快照都在 7.2 · B：7.6 → 8.6 → >9.6', 'adam.py：518.8 MiB ≈ 544.0 MB · 应该保留', 'preprocess', 'image_processing_qwen2_vl_fast.py', 'process_mm_data', 'base_processor.py', 'generate_request', 'tokenizer_manager.py']
+            : vp.name === 'en-desktop'
+              ? ['A @7.2 across snapshots · B: 7.6 → 8.6 → >9.6', 'adam.py: 518.8 MiB ≈ 544.0 MB · safe to keep', 'preprocess', 'image_processing_qwen2_vl_fast.py', 'process_mm_data', 'base_processor.py', 'generate_request', 'tokenizer_manager.py']
+              : ['A @7.2 ×3 · B: 7.6→8.6→>9.6', 'adam.py: 518.8 MiB ≈ 544.0 MB · safe to keep', 'holes: no big piece', 'preprocess', 'image_processing_qwen2_', 'vl_fast.py', 'process_mm_data', 'base_processor.py', 'generate_request', 'tokenizer_manager.py'];
+        for (const text of required) if (!final.texts.includes(text)) failures.push(`${key}: missing ${text}`);
+        for (const text of ['known owners', 'known owners, 518.8', 'sitting still', '已知主人', '原地不动', '512 MB blocks’ stack', '512 MB blocks → adam.py']) {
+          if (final.texts.includes(text)) failures.push(`${key}: unsupported owner wording ${text}`);
+        }
+        if (final.aria !== final.caption) failures.push(`${key}: current-step ARIA differs from caption`);
+        if (vp.name === 'zh-390' && (final.captionY === null || final.captionY > 844 || final.controlsBottom === null || final.controlsBottom > 844)) {
+          failures.push(`${key}: phone vertical budget ${JSON.stringify({ captionY: final.captionY, controlsBottom: final.controlsBottom })}`);
+        }
+      }
       if (step === 7) {
         trace.forEach((state, phase) => {
           const segmentCount = phase === 0 ? 0 : 2;
@@ -368,6 +420,24 @@ for (const step of steps) {
       await page.close();
     }
   }
+  if ([5, 6].includes(step)) for (const vp of viewports.filter((item) => item.name === 'en-desktop' || item.name === 'zh-390')) {
+      const page = await browser.tab({ ...vp.tab, reducedMotion: true });
+      const url = `${base}?step=${step}${vp.lang}`;
+      await page.goto(url);
+      await page.evaluate(`localStorage.setItem('lang', '${vp.name.startsWith('zh') ? 'zh' : 'en'}'); localStorage.setItem('deep', '0')`);
+      await page.goto(url);
+      await sleep(earlyMs);
+      const final = await page.evaluate(probe);
+      const key = `s${step}/${vp.name}/reduced-motion`;
+      report.push({ key, trace: [final] });
+      if (final.step !== String(step - 1) || final.phase !== final.finalPhase || !final.counter.startsWith(`0${step} / 09`)) failures.push(`${key}: wrong reduced-motion identity`);
+      if (final.texts.replace(/^(loops|循环)\|/, '') !== finals[vp.name].replace(/^(loops|循环)\|/, '')) failures.push(`${key}: reduced-motion final mechanism differs from the ordinary final state`);
+      if (final.aria !== final.caption) failures.push(`${key}: current-step ARIA differs from caption`);
+      if (final.overlap || final.out || final.minFont < 10) failures.push(`${key}: geometry ${JSON.stringify({ overlap: final.overlap, overlapPairs: final.overlapPairs, out: final.out, minFont: final.minFont })}`);
+      if (vp.name === 'zh-390' && (final.captionY === null || final.captionY > 844 || final.controlsBottom === null || final.controlsBottom > 844)) failures.push(`${key}: phone vertical budget ${JSON.stringify({ captionY: final.captionY, controlsBottom: final.controlsBottom })}`);
+      writeFileSync(`${outDir}${vp.name}-s${step}-reduced.png`, await page.screenshot());
+      await page.close();
+  }
 }
 for (const step of steps) {
   for (const lang of ['en', 'zh']) {
@@ -438,6 +508,10 @@ for (const step of steps) {
             ? (lang === 'zh' ? ['先做完本进程当前设备上排队的 GPU 工作', '不代表各 rank 在同一时刻存盘', '图外推导', 'TODO', '200 份各含 1,000 条', '32 个函数名', '覆盖最旧的保留事件'] : ['finishes queued GPU work', 'shared directory does not prove', 'Derived · not drawn', 'TODO', '200 lists of 1,000', '32 function names', 'overwrites the oldest retained event'])
             : step === 4
               ? (lang === 'zh' ? ['约 25 GB', '选中的尖峰不是 25 GB 全图最高点', 'FSDP forward', '本深入讲解不展开'] : ['approximate 25 GB', 'selected spike is not the 25 GB global peak', 'FSDP forward', 'Not expanded in this deep dive'])
+            : step === 5
+              ? (lang === 'zh' ? ['不是同一块分配在整个存活期里的连续画面', '不能证明碎片迫使 B 向上移动', '第 3 步到第 4 步的变化大于'] : ['not a continuous view of one allocation', 'do not prove that those fragments forced B upward', 'step 3 to 4 changes by more than'])
+            : step === 6
+              ? (lang === 'zh' ? ['本例检查的碎片', '一个应该保留的合法持有者', '约 544.0 MB', '不是 518.8 MiB 的单位换算'] : ['inspected fragments', 'one legitimate holder that is safe to keep', 'about 544.0 MB in decimal units', 'not a unit conversion of 518.8 MiB'])
             : step === 7
               ? (lang === 'zh' ? ['没有公开', 'PR 3020', '不代表每次申请新段都会失败', '构造布局', '下一步回到空闲池块'] : ['no byte sizes', 'PR 3020', 'not a claim that every new-segment request fails', 'constructed layout', 'next step returns to unused pool blocks'])
               : step === 8

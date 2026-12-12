@@ -585,6 +585,8 @@ export const SNAP_DRIFT_PER_STEP_GB = Number((SNAP_BLOCK_STEP3_GB - SNAP_BLOCK_S
 
 // One known holder's allocator record from the same article.
 export const SNAP_OPT_ALLOC_MIB = 518.8;
+export const SNAP_OPT_ALLOC_BYTES = 543_956_992;
+export const SNAP_OPT_ALLOC_MB = SNAP_OPT_ALLOC_BYTES / 1_000_000;
 
 // verl PR 3136's cleanup helper retries below its attempt cap only while reserved_freed >= 1 GiB.
 // The two before/after pairs are a constructed teaching example, not a measured run.

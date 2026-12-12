@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { SNAP_BENCH_REQUESTS, SNAP_SPIKE_GB, SNAP_BASELINE_GB, SNAP_GPU_NAME, SNAP_TIMELINE_PEAK_GB, SNAP_DUMP_PATH, SNAP_DUMP_DIRECTORY, SNAP_DUMP_FILENAME, SNAP_DUMP_RANK, SNAP_DUMP_PID, SNAP_OPT_BLOCK_MB, SNAP_BLOCK_STAY_GB, SNAP_BLOCK_START_GB, SNAP_BLOCK_THIRD_GB, SNAP_BLOCK_STEP3_GB, SNAP_BLOCK_STEP4_GB, SNAP_DRIFT_PER_STEP_GB, SNAP_OPT_ALLOC_MIB, SNAP_FSDP2_EXPANDABLE_PR, SNAP_FSDP2_EXPANDABLE_SETTING, SNAP_RECLAIM_MAX_RETRIES, SNAP_RECLAIM_RETRY_GIB, SNAP_RECLAIM_ATTEMPTS, SNAP_RECLAIM_SCALE_GIB, SNAP_RECLAIM_EVERY_S, SNAP_RECLAIM_EVERY_REQUESTS, SNAP_MEM_FRAC_LLM, SNAP_MEM_FRAC_VLM, SNAP_MEM_FRAC_LOW, SNAP_REQS_PER_WORKER_RULE } from '../../ml-sys/numbers';
+  import { SNAP_BENCH_REQUESTS, SNAP_SPIKE_GB, SNAP_BASELINE_GB, SNAP_GPU_NAME, SNAP_TIMELINE_PEAK_GB, SNAP_DUMP_PATH, SNAP_DUMP_DIRECTORY, SNAP_DUMP_FILENAME, SNAP_DUMP_RANK, SNAP_DUMP_PID, SNAP_OPT_BLOCK_MB, SNAP_BLOCK_STAY_GB, SNAP_BLOCK_START_GB, SNAP_BLOCK_THIRD_GB, SNAP_BLOCK_STEP3_GB, SNAP_BLOCK_STEP4_GB, SNAP_DRIFT_PER_STEP_GB, SNAP_OPT_ALLOC_MIB, SNAP_OPT_ALLOC_MB, SNAP_FSDP2_EXPANDABLE_PR, SNAP_FSDP2_EXPANDABLE_SETTING, SNAP_RECLAIM_MAX_RETRIES, SNAP_RECLAIM_RETRY_GIB, SNAP_RECLAIM_ATTEMPTS, SNAP_RECLAIM_SCALE_GIB, SNAP_RECLAIM_EVERY_S, SNAP_RECLAIM_EVERY_REQUESTS, SNAP_MEM_FRAC_LLM, SNAP_MEM_FRAC_VLM, SNAP_MEM_FRAC_LOW, SNAP_REQS_PER_WORKER_RULE } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -22,11 +22,11 @@
     caption: `The timeline peaks near ${SNAP_TIMELINE_PEAK_GB} GB. One spike's stack names FSDP forward.`,
     captionZh: `时间线最高约 ${SNAP_TIMELINE_PEAK_GB} GB。一个尖峰的调用栈指向 FSDP forward。`,
   }, {
-    caption: `The same ${SNAP_OPT_BLOCK_MB} MB block sits higher at every training step's end. The piling fragments are the leak.`,
-    captionZh: `同一个 ${SNAP_OPT_BLOCK_MB} MB 块，每个训练步结束都更高。堆起来的碎片就是泄露。`,
+    caption: `A ${SNAP_OPT_BLOCK_MB} MB optimizer-state record climbs across three snapshots. The piling fragments are the leak.`,
+    captionZh: `${SNAP_OPT_BLOCK_MB} MB 优化器状态记录在快照里升高。下面的碎片就是泄露。`,
   }, {
-    caption: 'Every fragment carries the stack that created it. These stacks point to the fast image processor.',
-    captionZh: '每块碎片都带着创建它的调用栈。这些栈指向 fast tokenizer 的图像处理。',
+    caption: "This case's inspected fragments carry creation stacks. They point to the fast image processor.",
+    captionZh: '本例检查的碎片留有创建调用栈，指向 fast tokenizer 的图像处理。',
   }, {
     caption: 'FSDP2 all-gather needs a large temporary block. Expandable segments grow an existing segment when scattered holes cannot fit it.',
     captionZh: 'FSDP2 要一整块临时空间，零散白洞放不下。expandable segments 把已有段接长。',
@@ -58,7 +58,7 @@
       motion.removeEventListener('change', updateMotion);
     };
   });
-  const PHASE_COUNTS = [5, 5, 5, 5, 4, 4, 5, 6, 7];
+  const PHASE_COUNTS = [5, 5, 5, 5, 4, 5, 5, 6, 7];
   const PHASE_MS = 1000, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -81,7 +81,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [590, 670, 360, 340, 730, 700, 360, 720, 730][step] : [460, 430, 450, 460, 480, 470, 500, 480, 480][step]);
+  const H = $derived(phone ? [590, 670, 360, 340, 340, 340, 360, 720, 730][step] : [460, 430, 450, 460, 480, 470, 500, 480, 480][step]);
   // Step 1 chart: GB on the rank, 120..190 GB over y 90..300 (desktop) or a vertical-scale phone chart.
   const gy = (gb: number) => 300 - ((gb - 120) / 70) * 210;
   const gyp = (gb: number) => 430 - ((gb - 120) / 70) * 330;
@@ -408,8 +408,8 @@
         {#if !phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('The selected spike is illustrative; the article does not publish the deeper frames.', '选中的尖峰是示意；原文未公开更深的调用栈。')}</text>{/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? '25 GB reported; shape schematic; deeper frames withheld.' : `Reported peak ≈${SNAP_TIMELINE_PEAK_GB} GB; the timeline shape is a schematic summary.`, phone ? '25 GB 有报告；形状为示意；更深调用栈未公开。' : `最高点约 ${SNAP_TIMELINE_PEAK_GB} GB 来自报告；曲线形状是示意。`)}</text>
       {:else if step === 4}
-        <text x={phone ? 18 : 36} y="30" class="title">{t('One block climbs at every step', '同一块显存，每步都在往上挪')}</text>
-        <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'same purpose = same colour and size' : 'same-purpose blocks keep one colour and size across snapshots', '用途相同的块，在各快照里颜色、大小一致')}</text>
+        <text x={phone ? 18 : 36} y="30" class="title">{t('One optimizer-state record climbs', '同用途记录，每步位置更高')}</text>
+        <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'matched records ≠ the same block' : 'same purpose + size match records, not one surviving block', phone ? '对应记录 ≠ 同一块' : '颜色、大小帮助对应记录，不证明是不是同一块')}</text>
         {#if !phone}
           {#each [
             { tag: 'TRAINING STEP 2 END', tagZh: '训练第 2 步结束', b: SNAP_BLOCK_START_GB, frag: 1 },
@@ -429,48 +429,50 @@
               <text x={aX + blockW + 5} y="157" class="tiny">A · {SNAP_OPT_BLOCK_MB} MB @ {SNAP_BLOCK_STAY_GB}</text>
               <rect x={bX} y="168" width={blockW} height="20" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
               {#if bX + blockW + 90 < x + 203}
-                <text x={bX + blockW + 5} y="183" class="tiny">B · {SNAP_OPT_BLOCK_MB} MB @ {panel.b}</text>
-              {:else}
-                <text x={bX - 5} y="183" text-anchor="end" class="tiny">B · {SNAP_OPT_BLOCK_MB} MB @ {panel.b}</text>
+                 <text x={bX + blockW + 5} y="183" class="tiny">B · {SNAP_OPT_BLOCK_MB} MB @ {i === 2 ? `>${panel.b}` : panel.b}</text>
+               {:else}
+                 <text x={bX - 5} y="183" text-anchor="end" class="tiny">B · {SNAP_OPT_BLOCK_MB} MB @ {i === 2 ? `>${panel.b}` : panel.b}</text>
               {/if}
               {#each Array(panel.frag * 3) as _, f}
                 <rect x={x + 20 + f * 18} y={196 + (f % 2) * 10} width="9" height="8" rx="2" fill="var(--muted)" opacity="0.55" />
               {/each}
-              <text x={x + 107} y="246" text-anchor="middle" class="tiny strong">{i === 0 ? t('two known blocks among fragments', '碎片中间有两块认得出的块') : t(`B climbed +${SNAP_DRIFT_PER_STEP_GB.toFixed(1)} GB since last step`, `B 比上一步又高了 ${SNAP_DRIFT_PER_STEP_GB.toFixed(1)} GB`)}</text>
+              <text x={x + 107} y="246" text-anchor="middle" class="tiny strong">{i === 0 ? t('two matched records among fragments', '碎片中间有两条对应记录') : t(i === 1 ? `B climbed +${SNAP_DRIFT_PER_STEP_GB.toFixed(1)} GB since last step` : `B climbed >${SNAP_DRIFT_PER_STEP_GB.toFixed(1)} GB since last step`, i === 1 ? `B 比上一步又高了 ${SNAP_DRIFT_PER_STEP_GB.toFixed(1)} GB` : `B 比上一步又高了超过 ${SNAP_DRIFT_PER_STEP_GB.toFixed(1)} GB`)}</text>
             {/if}
           {/each}
           {#if phase >= 3}
-            <rect x="30" y="284" width="685" height="100" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="372" y="317" text-anchor="middle" class="result">A · B = {t('optimizer state, rebuilt each step · Ch. 8', '优化器状态，每步重建 · 第 8 章')}</text>
-            <text x="372" y="346" text-anchor="middle" class="small">{t('B climbs because grey fragments below are never freed', 'B 往上挪，因为下面的灰碎片一直没被释放')}</text>
-            <text x="372" y="370" text-anchor="middle" class="small strong">{t('the piling fragments are the leak', '越堆越多的碎片 = 泄露')}</text>
+            <rect x="30" y="284" width="685" height="100" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" data-snapshot-match="cross-snapshot-records" />
+            <text x="372" y="317" text-anchor="middle" class="result">A / B = {t('optimizer state · saved update numbers · Ch. 8', '优化器状态 · 训练保存的更新数值 · 第 8 章')}</text>
+            <text x="372" y="346" text-anchor="middle" class="small">{t('matched 512 MB records, not proof one block survived or rebuilt', '对应 512 MB 记录，不证明同一块活着或每步重建')}</text>
+            <text x="372" y="370" text-anchor="middle" class="small strong">{t('B rises as unfreed fragments pile up below = the leak', 'B 升高时，下面未释放的碎片也在增多 = 泄露')}</text>
           {/if}
         {:else}
           {#each [
-            { tag: 'TRAIN STEP 2 END', tagZh: '训练第 2 步结束', b: SNAP_BLOCK_START_GB, frag: 1 },
-            { tag: 'TRAIN STEP 3 END', tagZh: '训练第 3 步结束', b: SNAP_BLOCK_STEP3_GB, frag: 2 },
-            { tag: 'TRAIN STEP 4 END', tagZh: '训练第 4 步结束', b: SNAP_BLOCK_STEP4_GB, frag: 3 },
+            { tag: 'STEP 2 END', tagZh: '第 2 步末', b: SNAP_BLOCK_START_GB, frag: 1 },
+            { tag: 'STEP 3 END', tagZh: '第 3 步末', b: SNAP_BLOCK_STEP3_GB, frag: 2 },
+            { tag: 'STEP 4 END', tagZh: '第 4 步末', b: SNAP_BLOCK_STEP4_GB, frag: 3 },
           ] as panel, i}
-            {@const y = 76 + i * 138}
+            {@const x = 10 + i * 95}
             {#if phase > i}
-              <rect x="20" y={y} width="260" height="118" rx="11" fill="var(--bg)" stroke="var(--line)" />
-              <text x="150" y={y + 22} text-anchor="middle" class="small strong">{t(panel.tag, panel.tagZh)}</text>
-              <text x="32" y={y + 44} class="tiny">7.0</text>
-              <text x="268" y={y + 44} text-anchor="end" class="tiny">10.0 GB</text>
-              <rect x="32" y={y + 50} width="236" height="40" rx="5" fill="var(--panel)" stroke="var(--line)" />
-              <rect x={32 + ((SNAP_BLOCK_STAY_GB - 7.0) / 3.0) * 236} y={y + 55} width="30" height="30" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <rect x={x} y="76" width="85" height="120" rx="10" fill="var(--bg)" stroke="var(--line)" />
+              <text x={x + 42} y="94" text-anchor="middle" class="tiny strong">{t(panel.tag, panel.tagZh)}</text>
+              <text x={x + 8} y="109" class="tiny">7.0</text>
+              <text x={x + 77} y="109" text-anchor="end" class="tiny">10.0</text>
+              <rect x={x + 8} y="116" width="69" height="34" rx="4" fill="var(--panel)" stroke="var(--line)" />
+              <rect x={x + 8 + ((SNAP_BLOCK_STAY_GB - 7.0) / 3.0) * 69} y="121" width="12" height="24" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
               {#each Array(panel.frag * 4) as _, f}
-                <rect x={60 + f * 12} y={y + 59 + (f % 2) * 13} width="8" height="9" rx="2" fill="var(--muted)" opacity="0.55" />
+                <rect x={x + 20 + f * 5} y={125 + (f % 2) * 10} width="4" height="5" rx="1" fill="var(--muted)" opacity="0.55" />
               {/each}
-              <rect x={32 + ((panel.b - 7.0) / 3.0) * 236} y={y + 55} width="30" height="30" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
-              <text x="150" y={y + 106} text-anchor="middle" class="tiny">A @ {SNAP_BLOCK_STAY_GB} ✓ · B @ {panel.b}{i > 0 ? ` · +${SNAP_DRIFT_PER_STEP_GB.toFixed(1)} ↑` : ''}</text>
+              <rect x={x + 8 + ((panel.b - 7.0) / 3.0) * 69} y="121" width="12" height="24" rx="3" fill="var(--gen-soft)" stroke="var(--gen)" />
+              <text x={x + 42} y="166" text-anchor="middle" class="tiny">A {SNAP_BLOCK_STAY_GB}</text>
+              <text x={x + 42} y="183" text-anchor="middle" class="tiny">B {i === 2 ? `>${panel.b}` : panel.b}{i === 1 ? ` · +${SNAP_DRIFT_PER_STEP_GB.toFixed(1)}` : i === 2 ? ` · >${SNAP_DRIFT_PER_STEP_GB.toFixed(1)}` : ''}</text>
             {/if}
           {/each}
           {#if phase >= 3}
-            <rect x="20" y="500" width="260" height="106" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="528" text-anchor="middle" class="small strong">A · B = {t('optimizer state · Ch. 8', '优化器状态 · 第 8 章')}</text>
-            <text x="150" y="554" text-anchor="middle" class="tiny">{t('B climbs: grey fragments below are never freed', 'B 往上挪：下面的灰碎片没被释放')}</text>
-            <text x="150" y="580" text-anchor="middle" class="small strong">{t('the piling fragments are the leak', '越堆越多的碎片 = 泄露')}</text>
+            <rect x="20" y="208" width="260" height="88" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" data-snapshot-match="cross-snapshot-records" />
+            <text x="150" y="224" text-anchor="middle" class="small strong">A / B = {t('512 MB optimizer state', '512 MB 优化器状态')}</text>
+            <text x="150" y="246" text-anchor="middle" class="tiny">{t('saved update numbers · matched records', '训练保存的更新数值 · 对应记录')}</text>
+            <text x="150" y="268" text-anchor="middle" class="tiny">{t('not proof one block survived or rebuilt', '不能证明同一块活着或每步重建')}</text>
+            <text x="150" y="290" text-anchor="middle" class="small strong">{t('B rises as fragments pile up = the leak', 'B 升高时，碎片也在增多 = 泄露')}</text>
           {/if}
         {/if}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? `Training step 2: third ${SNAP_OPT_BLOCK_MB} MB @ ${SNAP_BLOCK_THIRD_GB} GB, omitted` : `Training step 2 held a third ${SNAP_OPT_BLOCK_MB} MB block at ${SNAP_BLOCK_THIRD_GB} GB, not drawn.`, phone ? `训练第 2 步：第三块 ${SNAP_OPT_BLOCK_MB} MB @ ${SNAP_BLOCK_THIRD_GB} GB，未画出` : `训练第 2 步还有第三个 ${SNAP_OPT_BLOCK_MB} MB 块在 ${SNAP_BLOCK_THIRD_GB} GB，未画出。`)}</text>
@@ -515,10 +517,13 @@
             {/each}
           {/if}
           {#if phase >= 3}
-            <rect x="360" y="284" width="330" height="100" rx="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <rect x="360" y="284" width="330" height="100" rx="12" fill="var(--gen-soft)" stroke="var(--gen)" data-optimizer-holder="adam-single-record" />
             <text x="525" y="314" text-anchor="middle" class="small strong">{t('owner: the fast tokenizer’s image processor', '主人：fast tokenizer 的图像处理')}</text>
-            <text x="525" y="342" text-anchor="middle" class="small">{t('fix: upgrade SGLang · leak gone (verl PR 3183)', '修复：升级 SGLang 就不再漏（verl PR 3183）')}</text>
-            <text x="525" y="368" text-anchor="middle" class="tiny">{t(`the 512 MB blocks’ stack → adam.py: known owners, ${SNAP_OPT_ALLOC_MIB} MiB each`, `512 MB 块的栈 → adam.py：已知主人，各 ${SNAP_OPT_ALLOC_MIB} MiB`)}</text>
+            <text x="525" y="340" text-anchor="middle" class="small">{t('fix: upgrade SGLang · leak gone (verl PR 3183)', '修复：升级 SGLang 就不再漏（verl PR 3183）')}</text>
+            {#if phase >= 4}
+              <text x="525" y="361" text-anchor="middle" class="tiny">{t(`A @${SNAP_BLOCK_STAY_GB} across snapshots · B: ${SNAP_BLOCK_START_GB} → ${SNAP_BLOCK_STEP3_GB} → >${SNAP_BLOCK_STEP4_GB}`, `A 三份快照都在 ${SNAP_BLOCK_STAY_GB} · B：${SNAP_BLOCK_START_GB} → ${SNAP_BLOCK_STEP3_GB} → >${SNAP_BLOCK_STEP4_GB}`)}</text>
+              <text x="525" y="378" text-anchor="middle" class="tiny">{t(`adam.py: ${SNAP_OPT_ALLOC_MIB} MiB ≈ ${SNAP_OPT_ALLOC_MB.toFixed(1)} MB · safe to keep`, `adam.py：${SNAP_OPT_ALLOC_MIB} MiB ≈ ${SNAP_OPT_ALLOC_MB.toFixed(1)} MB · 应该保留`)}</text>
+            {/if}
           {/if}
           {#if phase >= 3}
             <text x="185" y="330" text-anchor="middle" class="small strong">{t('holes scattered = fragmentation → OOM', '白洞碎一地 = 碎片化 → OOM')}</text>
@@ -526,41 +531,44 @@
           {/if}
         {:else}
           {#if phase >= 1}
-            <rect x="20" y="76" width="260" height="150" rx="11" fill="var(--bg)" stroke="var(--line)" />
-            <text x="150" y="102" text-anchor="middle" class="small strong">ALLOCATOR STATE</text>
-            <rect x="34" y="114" width="232" height="34" rx="5" fill="var(--panel)" stroke="var(--line)" />
-            {#each [{ x: 38, w: 44, c: 'var(--accent)' }, { x: 96, w: 30, c: 'var(--gen)' }, { x: 158, w: 50, c: 'var(--accent)' }, { x: 230, w: 20, c: 'var(--gen)' }] as b}
-              <rect x={b.x} y="118" width={b.w} height="26" rx="4" fill={b.c} opacity="0.75" />
+            <rect x="20" y="70" width="125" height="130" rx="11" fill="var(--bg)" stroke="var(--line)" />
+            <text x="82" y="88" text-anchor="middle" class="tiny strong">ALLOCATOR STATE</text>
+            <rect x="30" y="98" width="105" height="24" rx="4" fill="var(--panel)" stroke="var(--line)" />
+            {#each [{ x: 34, w: 18, c: 'var(--accent)' }, { x: 58, w: 14, c: 'var(--gen)' }, { x: 82, w: 18, c: 'var(--accent)' }, { x: 106, w: 8, c: 'var(--gen)' }] as b}
+              <rect x={b.x} y="102" width={b.w} height="16" rx="3" fill={b.c} opacity="0.75" />
             {/each}
-            <rect x="86" y="118" width="8" height="26" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
-            <rect x="130" y="118" width="24" height="26" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
-            <rect x="212" y="118" width="14" height="26" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
-            <rect x="34" y="160" width="11" height="11" rx="3" fill="var(--accent)" opacity="0.75" />
-            <text x="51" y="170" class="tiny">allocated</text>
-            <rect x="130" y="160" width="11" height="11" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
-            <text x="147" y="170" class="tiny">reserved, {t('not allocated', '没占用')}</text>
-            <text x="150" y="202" text-anchor="middle" class="tiny">{t('scattered holes = fragmentation → OOM', '白洞碎一地 = 碎片化 → OOM')}</text>
+            <rect x="53" y="102" width="4" height="16" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
+            <rect x="74" y="102" width="6" height="16" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
+            <rect x="101" y="102" width="4" height="16" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
+            <rect x="30" y="132" width="10" height="10" rx="2" fill="var(--accent)" opacity="0.75" />
+            <text x="46" y="141" class="tiny">allocated</text>
+            <rect x="30" y="152" width="10" height="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
+            <text x="46" y="161" class="tiny">reserved · {t('free', '空闲')}</text>
+            <text x="82" y="178" text-anchor="middle" class="tiny">{t('holes: no big piece', '白洞：无大连续块')}</text>
+            <text x="82" y="194" text-anchor="middle" class="tiny">→ OOM</text>
           {/if}
           {#if phase >= 2}
-            <rect x="20" y="242" width="260" height="168" rx="11" fill="var(--bg)" stroke="var(--line)" />
-            <text x="150" y="268" text-anchor="middle" class="small strong">{t('ONE FRAGMENT’S STACK', '一块碎片的调用栈')}</text>
+            <rect x="155" y="70" width="125" height="136" rx="11" fill="var(--bg)" stroke="var(--line)" />
+            <text x="217" y="88" text-anchor="middle" class="tiny strong">{t('FRAGMENT STACK', '碎片调用栈')}</text>
             {#each [
-              { fn: 'preprocess', file: 'image_processing_qwen2_vl_fast.py' },
-              { fn: 'process_mm_data', file: 'base_processor.py' },
-              { fn: 'generate_request', file: 'tokenizer_manager.py' },
+              { fn: 'preprocess', fnY: 104, files: [{ text: 'image_processing_qwen2_', y: 120 }, { text: 'vl_fast.py', y: 136 }] },
+              { fn: 'process_mm_data', fnY: 152, files: [{ text: 'base_processor.py', y: 168 }] },
+              { fn: 'generate_request', fnY: 184, files: [{ text: 'tokenizer_manager.py', y: 200 }] },
             ] as frame, i}
               {#if phase >= 3 || i < phase - 1}
-                <rect x="34" y={282 + i * 40} width="232" height="36" rx="7" fill="var(--panel)" stroke="var(--line)" />
-                <text x="44" y={296 + i * 40} class="tiny code">{frame.fn}</text>
-                <text x="44" y={312 + i * 40} class="tiny">{frame.file}</text>
+                <text x="165" y={frame.fnY} class="tiny code">{frame.fn}</text>
+                {#each frame.files as file}<text x="165" y={file.y} class="tiny">{file.text}</text>{/each}
               {/if}
             {/each}
           {/if}
           {#if phase >= 3}
-            <rect x="20" y="428" width="260" height="118" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="456" text-anchor="middle" class="small strong">{t('owner: fast tokenizer image processor', '主人：fast tokenizer 的图像处理')}</text>
-            <text x="150" y="484" text-anchor="middle" class="small">{t('fix: upgrade SGLang (PR 3183)', '修复：升级 SGLang（verl PR 3183）')}</text>
-            <text x="150" y="510" text-anchor="middle" class="tiny">{t(`512 MB blocks → adam.py: known owners`, `512 MB 块 → adam.py：已知主人`)}</text>
+            <rect x="20" y="216" width="260" height="88" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" data-optimizer-holder="adam-single-record" />
+            <text x="150" y="234" text-anchor="middle" class="small strong">{t('owner: fast tokenizer image processor', '主人：fast tokenizer 的图像处理')}</text>
+            <text x="150" y="254" text-anchor="middle" class="small">{t('fix: upgrade SGLang (PR 3183)', '修复：升级 SGLang（verl PR 3183）')}</text>
+            {#if phase >= 4}
+              <text x="150" y="273" text-anchor="middle" class="tiny">{t(`A @${SNAP_BLOCK_STAY_GB} ×3 · B: ${SNAP_BLOCK_START_GB}→${SNAP_BLOCK_STEP3_GB}→>${SNAP_BLOCK_STEP4_GB}`, `A 三份都在 ${SNAP_BLOCK_STAY_GB} · B：${SNAP_BLOCK_START_GB}→${SNAP_BLOCK_STEP3_GB}→>${SNAP_BLOCK_STEP4_GB}`)}</text>
+              <text x="150" y="292" text-anchor="middle" class="tiny">{t(`adam.py: ${SNAP_OPT_ALLOC_MIB} MiB ≈ ${SNAP_OPT_ALLOC_MB.toFixed(1)} MB · safe to keep`, `adam.py：${SNAP_OPT_ALLOC_MIB} MiB ≈ ${SNAP_OPT_ALLOC_MB.toFixed(1)} MB · 应该保留`)}</text>
+            {/if}
           {/if}
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Stacks shortened; sizes stay exact.' : 'Stack frames shortened to three; the reported sizes stay exact.', '调用栈精简到三层；报告的尺寸照原样。')}</text>
