@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
-const BASE = 'http://localhost:4329/learning-sglang/voxt/ch/what-home-counted/';
+const BASE = process.env.BASE || 'http://localhost:4329/learning-sglang/voxt/ch/what-home-counted/';
 const OUT = '.bot/out/voxt22-step3-eval';
 const browser = await launch({ port: 9331 });
 
@@ -10,6 +10,7 @@ const state = (page) => page.evaluate(`(() => {
   const fig = document.querySelector('figure.viz');
   const texts = [...document.querySelectorAll('svg text')].map(t => t.textContent).filter(Boolean);
   const c = document.querySelector('.counter');
+  const keyEl = [...document.querySelectorAll('svg text')].find(n => n.textContent.includes('named slot') || n.textContent.includes('命名格子'));
   return {
     counter: c ? c.textContent.replace(/\\s+/g, ' ').trim() : null,
     step: fig && fig.getAttribute('data-animation-step'),
@@ -19,6 +20,7 @@ const state = (page) => page.evaluate(`(() => {
     hasActivity: texts.some(t => t.includes('activity:days')),
     hasMin: texts.some(t => t.includes('25 min') || t.includes('25 分钟')),
     hasSkip: texts.some(t => t.includes('that has results') || t.includes('有结果的日子')),
+    keyRight: keyEl ? (() => { const b = keyEl.getBBox(); return b.x + b.width; })() : null,
   };
 })()`);
 
@@ -57,6 +59,7 @@ async function run(name, { width = 1440, height = 900, mobile = false, lang = 'e
   if (!(p0.phase === '0' && pf.phase === '3')) throw new Error(name + ' phase ' + p0.phase + '->' + pf.phase);
   if (p0.hasJson !== false || pf.hasJson !== true) throw new Error(name + ' json ' + p0.hasJson + '->' + pf.hasJson);
   if (!pf.hasMin || !pf.hasSkip) throw new Error(name + ' missing 25min/skip');
+  if (width === 1440 && !(pf.keyRight != null && pf.keyRight <= 704)) throw new Error(name + ' key line right ' + pf.keyRight + ' > 704');
   if (p0sha === pfsha) throw new Error(name + ' identical frames');
   return { p0: { ...p0, sha: p0sha }, pf: { ...pf, sha: pfsha } };
 }
