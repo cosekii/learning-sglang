@@ -14187,12 +14187,24 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 
 ## lane d · 2026-12-12 · Voxt Ch.40 `find-search` 计数「第几处／共几处」在英文舞台上说清
 
+> **更正（同日，见下一节）**：本节把舞台计数改成 `match N of M` 是对源码的误改——Voxt 实际显示 `i18n.T("%d of %d")`（即 `1 of 3`），舞台不该加 `match` 前缀。已在下一节撤销该改法、恢复真实字符串、改用独立 gloss，并补保留冷读证据。本节的「改法／冷读／提交」只作历史记录。
+
 - **选单元**：起始 HEAD＝`9a207542`（干净、已推）。direction.md 的 d 队列 Voxt-135→143 全部已有推送修复在等复审，不重复返工；review.md 台账里本书 `有效` 的 finding 在 ready 章也都能找到已推修复（抽查 Voxt-60/64/71/81/82/84~88/117 及 116~125 暂缓项）。按 owner 规则与本线 04:15「取 Ch.23／24／26 或附录同类缺口」，选附录 ready 章 **Ch.40 `find-search`**。
 - **缺口（冷读实测）**：英文舞台只写裸计数 `2 of 2` / `1 of 3` / `1 of 1`，旁边图例只解释颜色，没解释「N of M」是「当前停在第几处、共几处」；中文舞台早已写「第 2 处，共 2 处」，英文没有对应白话。用本地 `qwen3:4b` 做 newcomer 冷读（只喂当前章 Steps 1–5 的 transcript），它把 `1 of 3` 误读成「1 个匹配、共 3 个」（即「找到 1 个／共 3 个」），Q5 答错；`qwen3:30b` 靠折叠的 prose 才答对，说明舞台/caption 不能自证。
 - **改法（最小、双语一致）**：四步舞台的英文计数统一改成 `match N of M`（Step 1 的 `match 1/2 of 2`；Step 3 的 `✓ match 1 of 1`；Step 4 的 `match N of 3`；Step 5 的 `match 1 of N`），中文不变（本就清楚）；同步英文 ARIA 与 `src/deep/voxt-find-search.en.md` 的 On the stage／Numbers 表里的字面；顺带把英文与中文 deep 的 Numbers 表里那句「计数就是这一页有几处匹配」更正为「当前停在这页匹配中的第几处、一共几处」（原文把位置说成总数）。prose 里 `count` 写 `"2 of N"` 属源码真实字符串，保留并已有「once Return has moved to one」解释。
 - **冷读 A/B（同一 4b、同一问题，问题改问新舞台字串）**：改前 Q5＝「how many matches are found out of a total of 3」；改后 Q5＝「Match 1 of 3 means there are three total matches, and the current one is the first」。Q4 两次 NONE，Q6 两次无矛盾。
-- **硬门（dev 4343，收尾已停）**：`npm run build` **122 页**；`BOOK=voxt ONLY=40 npm run transcript` **5 steps** 无 flag；`BOOK=voxt ONLY=40 npm run mobile` 三宽 `no layout breaks`；`BOOK=voxt node scripts/deep-check.mjs 40` **5 steps ok**；`BOOK=voxt ONLY=40 node scripts/zh-check.mjs` **all clear**；`STEP=1/3/4/5 readability` 各 **0 mechanical**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **硬门（dev 4343，收尾已停）**：`npm run build` **122 页**；`BOOK=voxt ONLY=40 npm run transcript -- http://localhost:4343/learning-sglang` **5 steps** 无 flag；`BOOK=voxt ONLY=40 npm run mobile -- http://localhost:4343/learning-sglang` 三宽 `no layout breaks`；`BOOK=voxt node scripts/deep-check.mjs 40` **5 steps ok**；`BOOK=voxt ONLY=40 node scripts/zh-check.mjs` **all clear**；`STEP=1/3/4/5 readability` 各 **0 mechanical**；`git diff --check` 通过；第 1 本受保护路径零 diff。
 - **边界**：scoped 易读修正，不是台账某项的修复，新增／关闭 **0／0**；不报整步 12/12。本模型无图像输入，R6 人眼节奏与 #4／#5 实图仍归复审与主人；本轮冷读证据是模型代理，不冒充人眼。
 - **环境说明（供协调人）**：本树的 `node_modules` 是指向 `~/code/learning-sglang/node_modules` 的软链，沙箱禁止写该外部路径，`npm run build` 会因 `.vite` 缓存 EPERM 失败。已把软链换成工作树内的本地拷贝（`cp -a` 194M，git 忽略）后 build/transcript 正常；未改任何 build 配置。
 - **提交**：`[d] Say which match the count is on in Voxt find-search`，含组件、英中 deep、生成 transcript；已推 `origin/tutorials`（`9a207542..0f3a08f2`）。
 - **下一步（本线）**：不等复审；下一单元继续取 ready 章（Ch.23／24／26／其它附录）的冷读缺口，或在 review.md 出现新 finding 时优先修。
+
+## lane d · 2026-12-12 · 更正 Voxt Ch.40 `find-search`：恢复真实计数串、独立 gloss、保留冷读证据
+
+- **复审指出的问题**：`0f3a08f2` 把舞台计数写成 `match N of M`，而 Voxt `Voxt/find_marks.go:49-58` 用 `i18n.T("%d of %d", f.cur, n)`，UI 从不加 `match`；这等于把源码行为改成迁就措辞，且 `src/pages/voxt/ch/find-search.mdx:16` 与 `:18`、`src/deep/voxt-find-search.en.md` 的 `"2 of N"`／`"%d of %d"` 自相矛盾。另：上一节记的 `npm run transcript` 漏了 URL，跑的是 4321 而非 dev 的 4343，counter 为 null 也会退出 0。
+- **改法（恢复 + 独立 gloss）**：组件六处计数（`:87,:93,:163,:168,:267` 及英文 ARIA）全部恢复真实 `N of M`／`2 matches`；`mdx:16`、`deep en` 的 `N of M` 字面一并恢复（保留 `deep` Numbers 表把「总数」更正为「当前第几处、共几处」的那处修正）。可读性问题改用独立 gloss、不动计数串：Step 1 在 `H-46` 加一行、Step 4／5 在计数右侧各加一行 `= the Nth of M matches`／`= M 处里的第 N 处`，由当前值 `cur1/cur3/n` 经 `ord()` 派生，随相位与字段值一致，`1 of 3` 与 gloss 分别可见。
+- **冷读证据（A/B，脚本与原始输出都保留）**：脚本 `.bot/out/voxt-findsearch-count-coldread.mjs`，scope 写死 `newcomer: current chapter Voxt Ch.40 find-search Steps 1-5 only`，temperature 0，模型 `qwen3:4b-instruct-2507-q4_K_M`，prompt 与完整 response 全存。`before.json`＝恢复真实 `N of M`、无 gloss：Q5 误读「one match found out of a total of three」。`after.json`＝加独立 gloss 后：Q5 正确答「three total matches … the current one … the first one」。Q4 两次 NONE、Q6 两次无矛盾。原始文件在 `.bot/out/voxt-findsearch-count-coldread/{before,after}.json`。
+- **硬门（dev 4347，收尾已停）**：`npm run build` **122 页**；`BOOK=voxt ONLY=40 npm run transcript -- http://localhost:4347/learning-sglang` **5 steps** 无 flag；`BOOK=voxt ONLY=40 npm run mobile -- http://localhost:4347/learning-sglang` 三宽 `no layout breaks`；`deep-check 40` **5 steps ok**；`zh-check` **all clear**；`STEP=1/3/4/5 readability` 各 **0 mechanical**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **边界与计数**：scoped 易读修正 + 撤销误改，不是台账某项的修复，新增／关闭 **0／0**；不报整步 12/12；冷读仍是模型代理，人眼 R6／#4／#5 归复审与主人。
+- **提交**：`[d] Restore Voxt's real count string and gloss it separately`，含组件、`mdx`、英中 deep、生成 transcript、冷读脚本与 before/after 证据、本节；推 `origin/tutorials`。
+- **下一步（本线）**：不等复审；下一单元继续取 ready 章冷读缺口，或在 review.md 出现新 finding 时优先修。

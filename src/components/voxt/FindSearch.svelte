@@ -27,7 +27,7 @@
   }];
 
   const ariaLabels = [{
-    en: 'A dictionary search box with the word march. Two terms hold march. Both turn red; the one you are on is white on a red block, and the count beside the box reads 2 matches, then match 1 of 2, then match 2 of 2 as Return is pressed.',
+    en: 'A dictionary search box with the word march. Two terms hold march. Both turn red; the one you are on is white on a red block, and the count beside the box reads 2 matches, then 1 of 2, then 2 of 2 as Return is pressed.',
     zh: '词典页的搜索框里打着 march。有两条词条带 march。两处都变红；当前一处在红块上是白字，旁边的计数先是「2 处」，按回车后变「第 1 处，共 2 处」，再按变「第 2 处，共 2 处」。',
   }, {
     en: 'The query march matches March with a capital M, so case is ignored. The query arch matches inside the word March, so the whole query is found anywhere. The query zzz matches nothing and the box says Not found.',
@@ -36,7 +36,7 @@
     en: 'The query 会 matches the first character of 会议记录. The query 记录 matches its last two characters. Chinese is matched one character at a time, not one byte at a time.',
     zh: '搜索词 会 匹配 会议记录 的第一个字。搜索词 记录 匹配最后两个字。中文按一个字一个字匹配，不按字节。',
   }, {
-    en: 'A list with three matches. A fresh search has no current one; the first Shift+Return jumps to the last match, match 3 of 3, and the list scrolls to show it. Shift+Return then walks back 3, 2, 1; Return walks forward 1, 2, 3 and scrolls again, then wraps to match 1 of 3.',
+    en: 'A list with three matches. A fresh search has no current one; the first Shift+Return jumps to the last match, 3 of 3, and the list scrolls to show it. Shift+Return then walks back 3, 2, 1; Return walks forward 1, 2, 3 and scrolls again, then wraps to 1 of 3.',
     zh: '一个有三处匹配的列表。刚打词时还没有当前一处；第一次 Shift+回车直接跳到最后那处「第 3 处，共 3 处」，列表滚上去把它露出来。接着 Shift+回车往回走 3、2、1；回车往前走 1、2、3 并再次滚动，再按一次绕回第 1 处。',
   }, {
     en: 'One search box is shared by these pages. The Dictionary searches terms, aliases and notes; History searches each record; Meetings searches the transcript; Settings filters by title, description and English name and marks only the setting names; the Logs search each line. Find in the prompt marks every match of the whole rules text in red, the current one heavier and selected. Snippets use a plain filter with no marks or Return, so they are not part of this.',
@@ -84,16 +84,17 @@
 
   // Step 1: the current match, 0 = none, 1 or 2.
   const cur1 = $derived(step === 0 ? (phase >= 3 ? 2 : phase >= 2 ? 1 : 0) : 0);
-  const count1 = $derived(phase >= 3 ? t('match 2 of 2', '第 2 处，共 2 处') : phase >= 2 ? t('match 1 of 2', '第 1 处，共 2 处') : phase >= 1 ? t('2 matches', '2 处') : '');
+  const count1 = $derived(phase >= 3 ? t('2 of 2', '第 2 处，共 2 处') : phase >= 2 ? t('1 of 2', '第 1 处，共 2 处') : phase >= 1 ? t('2 matches', '2 处') : '');
 
   // Step 4: current match index (0..3), the key pressed, and scroll.
   const cur3 = $derived(step === 3 ? ([0, 3, 2, 1, 2, 3, 1][phase] ?? 0) : 0);
   const scrolled = $derived(step === 3 && cur3 === 3);
   const key3 = $derived(step === 3 ? (phase === 0 ? t('type the word', '打下搜索词') : phase <= 3 ? 'Shift+Return' : 'Return') : '');
-  const count3 = $derived(cur3 === 0 ? t('3 matches', '3 处') : t(`match ${cur3} of 3`, `第 ${cur3} 处，共 3 处`));
+  const count3 = $derived(cur3 === 0 ? t('3 matches', '3 处') : t(`${cur3} of 3`, `第 ${cur3} 处，共 3 处`));
   const msg3 = $derived(step === 3 ? (phase === 0 ? t('no current yet', '还没有当前一处') : phase === 6 ? t('wrapped to the top', '绕回最上面') : phase <= 3 ? t('backward', '往回走') : t('forward', '往前走')) : '');
 
   const CHARW = 6.6;
+  const ord = (n: number) => (n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`);
   const query = 'march';
   const segX = (segs: string[]) => { let x = 0; return segs.map((seg) => { const at = x; x += seg.length * CHARW; return at; }); };
 </script>
@@ -132,6 +133,7 @@
         <rect x={phone ? 14 : 34} y={phone ? 196 : 214} width={phone ? 272 : 650} height="24" rx="5" fill="var(--bg)" stroke="var(--line)" />
         <text x={phone ? 20 : 40} y={phone ? 213 : 231} class="mono">{t('April review · notes', '四月复盘 · 笔记')}</text>
 
+        {#if cur1 > 0}<text x={W / 2} y={H - 46} text-anchor="middle" class="detail">{t(`= the ${ord(cur1)} of 2 matches`, `= 2 处里的第 ${cur1} 处`)}</text>{/if}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="detail">{t('red = a match · white on red = the one Return is on', '红字 = 匹配 · 红底白字 = 回车停的那一处')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: find_marks.go (markSpans, count).', '出处：find_marks.go（markSpans、count）。')}</text>
       {:else if step === 1}
@@ -160,12 +162,12 @@
         <rect x={phone ? 14 : 34} y="72" width={phone ? 272 : 320} height="78" rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
         <text x={phone ? 26 : 48} y="96" class="label">{t('ONE CHARACTER', '一个字')}</text>
         <text x={phone ? 26 : 48} y="122" class="mono">{t('query ', '查找 ')}<tspan fill="var(--muted)">会</tspan>{t(' → ', ' → ')}<tspan fill={phase >= 1 ? 'var(--eos)' : 'var(--fg)'} font-weight={phase >= 1 ? 700 : 400}>会</tspan>议记录</text>
-        {#if phase >= 1}<text x={phone ? 26 : 48} y="142" class="detail" fill="var(--accent)">{t('✓ match 1 of 1', '✓ 第 1 处，共 1 处')}</text>{/if}
+        {#if phase >= 1}<text x={phone ? 26 : 48} y="142" class="detail" fill="var(--accent)">{t('✓ 1 of 1', '✓ 第 1 处，共 1 处')}</text>{/if}
 
         <rect x={phone ? 14 : 366} y={phone ? 160 : 72} width={phone ? 272 : 320} height="78" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
         <text x={phone ? 26 : 382} y={phone ? 184 : 96} class="label">{t('TWO CHARACTERS', '两个字')}</text>
         <text x={phone ? 26 : 382} y={phone ? 210 : 122} class="mono">{t('query ', '查找 ')}<tspan fill="var(--muted)">记录</tspan>{t(' → 会议', ' → 会议')}<tspan fill={phase >= 2 ? 'var(--eos)' : 'var(--fg)'} font-weight={phase >= 2 ? 700 : 400}>记录</tspan></text>
-        {#if phase >= 2}<text x={phone ? 26 : 382} y={phone ? 230 : 142} class="detail" fill="var(--accent)">{t('✓ match 1 of 1', '✓ 第 1 处，共 1 处')}</text>{/if}
+        {#if phase >= 2}<text x={phone ? 26 : 382} y={phone ? 230 : 142} class="detail" fill="var(--accent)">{t('✓ 1 of 1', '✓ 第 1 处，共 1 处')}</text>{/if}
 
         <text x={W / 2} y={H - 26} text-anchor="middle" class="detail">{phone ? t('“会” = 3 bytes (3 storage cells), but 1 unit.', '「会」占 3 字节（3 个存储小格），但只算 1 格。') : t('“会” takes 3 bytes (3 storage cells), but it is 1 match unit.', '「会」占 3 个字节（3 个存储小格），但只算 1 格。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Source: find_marks.go (findFolded).', '出处：find_marks.go（findFolded）。') : t('Source: find_marks.go (findFolded: rune offsets).', '出处：find_marks.go（findFolded：按 rune 给偏移）。')}</text>
@@ -196,6 +198,7 @@
         {@const msgX = phone ? 14 : 470}
         {@const msgY0 = phone ? 190 : 100}
         <text data-count x={msgX} y={msgY0} class="count">{count3}</text>
+        {#if cur3 > 0}<text x={phone ? 62 : 520} y={msgY0} class="detail">{t(`= the ${ord(cur3)} of 3 matches`, `= 3 处里的第 ${cur3} 处`)}</text>{/if}
         <text data-key x={msgX} y={msgY0 + 24} class="detail" fill="var(--accent)">{t('key: ', '按键：')}{key3}</text>
         <text x={msgX} y={msgY0 + 48} class="detail">{msg3}</text>
         {#if phase === 6}
@@ -264,7 +267,8 @@
             <tspan fill={i < 4 && k === 1 ? '#ffffff' : (k % 2 === 1 ? 'var(--eos)' : 'var(--fg)')} font-weight={k % 2 === 1 ? (i === 4 && k === 1 ? 900 : 700) : 400}>{seg}</tspan>
           {/each}
         </text>
-        <text data-count x={phone ? 26 : 48} y={phone ? 190 : 240} class="count">{t(`match 1 of ${n}`, `第 1 处，共 ${n} 处`)}</text>
+        <text data-count x={phone ? 26 : 48} y={phone ? 190 : 240} class="count">{t(`1 of ${n}`, `第 1 处，共 ${n} 处`)}</text>
+        <text x={phone ? 76 : 120} y={phone ? 190 : 240} class="detail">{t(`= the 1st of ${n} matches`, `= ${n} 处里的第 1 处`)}</text>
         <text data-scope x={phone ? 26 : 48} y={phone ? 216 : 262} class="detail">{pageMarks[i]}</text>
         <text data-shows x={phone ? 26 : 48} y={phone ? 240 : 284} class="detail">{pageShows[i]}</text>
 
