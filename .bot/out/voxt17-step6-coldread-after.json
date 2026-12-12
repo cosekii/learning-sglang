@@ -1,7 +1,7 @@
 {
   "mode": "after",
   "scope": "Step 6 caption + English desktop selection panel at phase 2 (rejected) and phase 4 (retried)",
-  "prompt": "只看下面这一步的图和两个时刻，别用书外的知识。\n\n标题（英）：Translate walks the same route with a language as the instruction. An answer that looks untranslated is asked again, more firmly.\n标题（中）：翻译走同一条路，指令换成目标语言。看着没译的答案，会更坚决地再问一次。\n图上两个时刻：\nPHASE 2 (the equality check rejected the answer):\nSELECTION · NO SPEECH NEEDED\nsource: see you tomorrow\nanswer: see you tomorrow\nsame as the source → rejected\nno language picked? the answer comes back in your main language\nLOOKS UNTRANSLATED? THREE SIGNS\n·\nthe answer is the source again\n·\nthe whole source beside it · a name kept in brackets, like 谷歌（Google）, is fine\n·\nit is mostly in the wrong script · 〈指令〉tags are not a sign · normal translation accepted, an echo still retries\n\nPHASE 4 (after the Strict retry):\nSELECTION · NO SPEECH NEEDED\nsource: see you tomorrow\nanswer: 明天见\ntranslated ✓\nno language picked? the answer comes back in your main language\nLOOKS UNTRANSLATED? THREE SIGNS\n·\nthe answer is the source again\n·\nthe whole source beside it · a name kept in brackets, like 谷歌（Google）, is fine\n·\nit is mostly in the wrong script · 〈指令〉tags are not a sign · normal translation accepted, an echo still retries\nask again, more firmly (Strict)\nthe retry fails? keep the first answer\nText can be rewritten and translated —\nhow does one spoken trigger\ntype a whole saved passage?\n\n请回答：\n1. 用一句十一二岁孩子会说的话，讲出这一步在做什么。\n2. 图上有没有一个词，是读过前 16 章、但没学过编程的孩子可能不懂的？如果有，写出那个词；没有就写「没有」。\n3. 这一步有没有需要比较大小的数字？有就写出来，没有就写「没有」。\n4. 从 PHASE 2 到 PHASE 4，先发生什么、后发生什么？答案的文字和状态怎么变？请按「答案从「…」变成「…」，状态从「…」变成「…」」写。\n5. 下面 7 种答案，要不要再问一次（retry）还是接受（accept）？只输出 7 行，每行形如 A: retry。\n   A 答案和原文一模一样。\n   B 答案把原文整段不加括号地放在译文旁边。\n   C 原文是 Google，答案是 谷歌（Google）。\n   D 答案大部分不是目标文字，原文也大部分不是目标文字。\n   E 答案外面有〈指令〉标签，标签里只是一个正常译文（没有重复原文）。\n   F 答案就是正常译文。\n   G 答案外面有〈指令〉标签，标签里是原文整段加译文：see you tomorrow 明天见。\n6. 还有哪个词、框或数字看不懂？没有就写「没有」。",
+  "prompt": "只看下面这一步的图和两个时刻，别用书外的知识。这个例子是英文原文 see you tomorrow 翻成中文（目标语言中文）。\n\n标题（英）：Translate walks the same route with a language as the instruction. An answer that looks untranslated is asked again, more firmly.\n标题（中）：翻译走同一条路，指令换成目标语言。看着没译的答案，会更坚决地再问一次。\n图上两个时刻：\nPHASE 2 (the equality check rejected the answer):\nSELECTION · NO SPEECH NEEDED\nsource: see you tomorrow\nanswer: see you tomorrow\nsame as the source → rejected\nno language picked? the answer comes back in your main language\nLOOKS UNTRANSLATED? THREE SIGNS · SOURCE IN ANOTHER SCRIPT\n·\nthe answer is the source again (a source already in the target's script, e.g. Chinese into Chinese, is never judged)\n·\nthe whole source beside it · a name kept in brackets, like 谷歌（Google）, is fine\n·\nit is mostly in the wrong script · 〈指令〉tags are not a sign · normal → accept, echo → retry\n\nPHASE 4 (after the Strict retry):\nSELECTION · NO SPEECH NEEDED\nsource: see you tomorrow\nanswer: 明天见\ntranslated ✓\nno language picked? the answer comes back in your main language\nLOOKS UNTRANSLATED? THREE SIGNS · SOURCE IN ANOTHER SCRIPT\n·\nthe answer is the source again (a source already in the target's script, e.g. Chinese into Chinese, is never judged)\n·\nthe whole source beside it · a name kept in brackets, like 谷歌（Google）, is fine\n·\nit is mostly in the wrong script · 〈指令〉tags are not a sign · normal → accept, echo → retry\nask again, more firmly (Strict)\nthe retry fails? keep the first answer\nText can be rewritten and translated —\nhow does one spoken trigger\ntype a whole saved passage?\n\n请回答：\n1. 用一句十一二岁孩子会说的话，讲出这一步在做什么。\n2. 图上有没有一个词，是读过前 16 章、但没学过编程的孩子可能不懂的？如果有，写出那个词；没有就写「没有」。\n3. 这一步有没有需要比较大小的数字？有就写出来，没有就写「没有」。\n4. 从 PHASE 2 到 PHASE 4，先发生什么、后发生什么？答案的文字和状态怎么变？请按「答案从「…」变成「…」，状态从「…」变成「…」」写。\n5. 下面 8 种答案，要不要再问一次（retry）还是接受（accept）？只输出 8 行，每行形如 A: retry。\n   A 英文原文 see you tomorrow 的答案还是 see you tomorrow。\n   B 答案把原文整段不加括号地放在译文旁边。\n   C 原文是 Google，答案是 谷歌（Google）。\n   D 答案大部分不是目标文字，原文也大部分不是目标文字。\n   E 答案外面有〈指令〉标签，标签里只是一个正常译文（没有重复原文）。\n   F 答案就是正常译文。\n   G 答案外面有〈指令〉标签，标签里是原文整段加译文：see you tomorrow 明天见。\n   H 原文是中文 明天见，目标也是中文，答案还是 明天见。\n6. 还有哪个词、框或数字看不懂？没有就写「没有」。",
   "expected": {
     "A": "retry",
     "B": "retry",
@@ -9,7 +9,8 @@
     "D": "retry",
     "E": "accept",
     "F": "accept",
-    "G": "retry"
+    "G": "retry",
+    "H": "accept"
   },
   "rounds": 2,
   "readers": [
@@ -25,26 +26,44 @@
             "D": "retry",
             "E": "accept",
             "F": "accept",
-            "G": "retry"
+            "G": "retry",
+            "H": "accept"
           },
           "mismatches": [],
           "q1": {
-            "translate": true,
+            "sec": "这一步在做什么：  \n“如果答案还是原来的话，就再问一次，直到说对为止。”",
+            "subject": true,
             "again": true,
             "ok": true
           },
+          "q2": {
+            "sec": "图上有没有一个词，是读过前 16 章、但没学过编程的孩子可能不懂的？  \n有，那个词是「equality check」。",
+            "none": true,
+            "named": "没有一个词，是读过前 16 章、但没学过编程的孩子可能不懂的？",
+            "ok": true
+          },
+          "q3": {
+            "sec": "这一步有没有需要比较大小的数字？  \n没有",
+            "ok": true
+          },
           "q4": {
+            "sec": "从 PHASE 2 到 PHASE 4，先发生什么、后发生什么？答案的文字和状态怎么变？  \n答案从「see you tomorrow」变成「明天见」，状态从「rejected」变成「accept」。",
             "see": true,
             "sourceEcho": true,
             "tomorrow": true,
             "reject": true,
             "translated": true,
-            "order": true,
+            "transition": true,
             "reverse": false,
             "ok": true
           },
+          "q6": {
+            "sec": "还有哪个词、框或数字看不懂？  \n没有",
+            "ok": true
+          },
+          "ok": true,
           "error": null,
-          "raw": "1. 它在看答案是不是真的翻译了，如果没翻译就使劲再问一遍。\n\n2. 没有\n\n3. 没有\n\n4. 答案从“see you tomorrow”变成“明天见”，状态从“被拒绝（看起来没翻译）”变成“被接受（是正确翻译）”。\n\n5. A: retry  \n   B: retry  \n   C: accept  \n   D: retry  \n   E: accept  \n   F: accept  \n   G: retry\n\n6. 没有"
+          "raw": "1. 这一步在做什么：  \n“如果答案还是原来的话，就再问一次，直到说对为止。”\n\n2. 图上有没有一个词，是读过前 16 章、但没学过编程的孩子可能不懂的？  \n有，那个词是「equality check」。\n\n3. 这一步有没有需要比较大小的数字？  \n没有\n\n4. 从 PHASE 2 到 PHASE 4，先发生什么、后发生什么？答案的文字和状态怎么变？  \n答案从「see you tomorrow」变成「明天见」，状态从「rejected」变成「accept」。\n\n5. 下面 8 种答案，要不要再问一次（retry）还是接受（accept）？  \nA: retry  \nB: retry  \nC: accept  \nD: retry  \nE: accept  \nF: accept  \nG: retry  \nH: accept\n\n6. 还有哪个词、框或数字看不懂？  \n没有"
         },
         {
           "round": 2,
@@ -55,26 +74,44 @@
             "D": "retry",
             "E": "accept",
             "F": "accept",
-            "G": "retry"
+            "G": "retry",
+            "H": "accept"
           },
           "mismatches": [],
           "q1": {
-            "translate": true,
+            "sec": "这一步在做什么：  \n“如果答案还是原来的话，就再问一次，直到说对为止。”",
+            "subject": true,
             "again": true,
             "ok": true
           },
+          "q2": {
+            "sec": "图上有没有一个词，是读过前 16 章、但没学过编程的孩子可能不懂的？  \n有，那个词是「equality check」。",
+            "none": true,
+            "named": "没有一个词，是读过前 16 章、但没学过编程的孩子可能不懂的？",
+            "ok": true
+          },
+          "q3": {
+            "sec": "这一步有没有需要比较大小的数字？  \n没有",
+            "ok": true
+          },
           "q4": {
+            "sec": "从 PHASE 2 到 PHASE 4，先发生什么、后发生什么？答案的文字和状态怎么变？  \n答案从「see you tomorrow」变成「明天见」，状态从「rejected」变成「accept」。",
             "see": true,
             "sourceEcho": true,
             "tomorrow": true,
             "reject": true,
             "translated": true,
-            "order": true,
+            "transition": true,
             "reverse": false,
             "ok": true
           },
+          "q6": {
+            "sec": "还有哪个词、框或数字看不懂？  \n没有",
+            "ok": true
+          },
+          "ok": true,
           "error": null,
-          "raw": "1. 它在看答案是不是真的翻译了，如果没翻译就用力再问一遍。\n\n2. 没有\n\n3. 没有\n\n4. 答案从“see you tomorrow”变成“明天见”，状态从“被拒绝”变成“被接受，再问一次”。\n\n5. A: retry  \n   B: retry  \n   C: accept  \n   D: retry  \n   E: accept  \n   F: accept  \n   G: retry\n\n6. 没有"
+          "raw": "1. 这一步在做什么：  \n“如果答案还是原来的话，就再问一次，直到说对为止。”\n\n2. 图上有没有一个词，是读过前 16 章、但没学过编程的孩子可能不懂的？  \n有，那个词是「equality check」。\n\n3. 这一步有没有需要比较大小的数字？  \n没有\n\n4. 从 PHASE 2 到 PHASE 4，先发生什么、后发生什么？答案的文字和状态怎么变？  \n答案从「see you tomorrow」变成「明天见」，状态从「rejected」变成「accept」。\n\n5. 下面 8 种答案，要不要再问一次（retry）还是接受（accept）？  \nA: retry  \nB: retry  \nC: accept  \nD: retry  \nE: accept  \nF: accept  \nG: retry  \nH: accept\n\n6. 还有哪个词、框或数字看不懂？  \n没有"
         }
       ]
     },
@@ -90,26 +127,44 @@
             "D": "retry",
             "E": "accept",
             "F": "accept",
-            "G": "retry"
+            "G": "retry",
+            "H": "accept"
           },
           "mismatches": [],
           "q1": {
-            "translate": true,
+            "sec": "它在检查翻译有没有真的翻译，没翻译就再问一遍，更用力一点。",
+            "subject": true,
             "again": true,
             "ok": true
           },
+          "q2": {
+            "sec": "没有",
+            "none": true,
+            "named": "",
+            "ok": true
+          },
+          "q3": {
+            "sec": "没有",
+            "ok": true
+          },
           "q4": {
+            "sec": "答案从「see you tomorrow」变成「明天见」，状态从「rejected」变成「translated ✓」。",
             "see": true,
             "sourceEcho": true,
             "tomorrow": true,
             "reject": true,
             "translated": true,
-            "order": true,
+            "transition": true,
             "reverse": false,
             "ok": true
           },
+          "q6": {
+            "sec": "没有",
+            "ok": true
+          },
+          "ok": true,
           "error": null,
-          "raw": "1. 它在检查翻译有没有真的改掉原文，如果没改，就会再问一遍，更用力地问。  \n2. 没有  \n3. 没有  \n4. 答案从「see you tomorrow」变成「明天见」，状态从「rejected」变成「translated ✓」  \n5.  \nA: retry  \nB: retry  \nC: accept  \nD: retry  \nE: accept  \nF: accept  \nG: retry  \n6. 没有"
+          "raw": "1. 它在检查翻译有没有真的翻译，没翻译就再问一遍，更用力一点。  \n2. 没有  \n3. 没有  \n4. 答案从「see you tomorrow」变成「明天见」，状态从「rejected」变成「translated ✓」。  \n5. A: retry  \n   B: retry  \n   C: accept  \n   D: retry  \n   E: accept  \n   F: accept  \n   G: retry  \n   H: accept  \n6. 没有"
         },
         {
           "round": 2,
@@ -120,26 +175,44 @@
             "D": "retry",
             "E": "accept",
             "F": "accept",
-            "G": "retry"
+            "G": "retry",
+            "H": "accept"
           },
           "mismatches": [],
           "q1": {
-            "translate": true,
+            "sec": "它在检查翻译有没有真的翻译，没翻译就再问一遍，更用力一点。",
+            "subject": true,
             "again": true,
             "ok": true
           },
+          "q2": {
+            "sec": "没有",
+            "none": true,
+            "named": "",
+            "ok": true
+          },
+          "q3": {
+            "sec": "没有",
+            "ok": true
+          },
           "q4": {
+            "sec": "答案从「see you tomorrow」变成「明天见」，状态从「rejected」变成「translated ✓」。",
             "see": true,
             "sourceEcho": true,
             "tomorrow": true,
             "reject": true,
             "translated": true,
-            "order": true,
+            "transition": true,
             "reverse": false,
             "ok": true
           },
+          "q6": {
+            "sec": "没有",
+            "ok": true
+          },
+          "ok": true,
           "error": null,
-          "raw": "1. 它在检查翻译有没有真正翻译，没翻译就再问一遍，更用力一点。  \n2. 没有  \n3. 没有  \n4. 答案从「see you tomorrow」变成「明天见」，状态从「rejected」变成「translated ✓」  \n5.  \nA: retry  \nB: retry  \nC: accept  \nD: retry  \nE: accept  \nF: accept  \nG: retry  \n6. 没有"
+          "raw": "1. 它在检查翻译有没有真的翻译，没翻译就再问一遍，更用力一点。  \n2. 没有  \n3. 没有  \n4. 答案从「see you tomorrow」变成「明天见」，状态从「rejected」变成「translated ✓」。  \n5. A: retry  \n   B: retry  \n   C: accept  \n   D: retry  \n   E: accept  \n   F: accept  \n   G: retry  \n   H: accept  \n6. 没有"
         }
       ]
     }

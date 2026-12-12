@@ -40,14 +40,22 @@ const required = [
   ['deep zh', text.deepZh, '不会被「文字不对」这一条判没译'],
   ['mdx', text.mdx, '(a name kept in brackets is fine)'],
   ['mdx', text.mdx, '像 谷歌（Google）这样带括号留下的名字不算'],
-  ['component', text.component, 'tags are not a sign · normal translation accepted, an echo still retries'],
-  ['component', text.component, '〈指令〉标签不是迹象 · 正常译文接受，重复原文再问'],
-  ['component', text.component, 'tags not a sign · normal OK, echo retry'],
-  ['component', text.component, '标签不是迹象 · 正常接受，重复再问'],
-  ['deep en', text.deepEn, 'tags are not a sign: a normal translation inside is accepted, while an echo still retries'],
-  ['deep zh', text.deepZh, '标签不是迹象：里面的正常译文接受，重复原文仍会再问'],
-  ['mdx', text.mdx, 'a normal translation inside is accepted, while an echo still retries'],
-  ['mdx', text.mdx, '里面的正常译文接受，重复原文仍会再问'],
+  ['component', text.component, 'tags are not a sign · normal → accept, echo → retry'],
+  ['component', text.component, '〈指令〉标签不是迹象 · 正常 → 接受，重复 → 再问'],
+  ['component', text.component, 'tags: normal → accept, echo → retry'],
+  ['component', text.component, '标签：正常 → 接受，重复 → 再问'],
+  ['deep en', text.deepEn, 'a normal translation inside is accepted, an echo still retries'],
+  ['deep zh', text.deepZh, '正常 → 接受，重复 → 再问'],
+  ['mdx', text.mdx, 'normal → accept, echo → retry'],
+  ['mdx', text.mdx, '正常 → 接受，重复 → 再问'],
+  ['component', text.component, 'THREE SIGNS · SOURCE IN ANOTHER SCRIPT'],
+  ['component', text.component, '原文是另一种文字时的三种迹象'],
+  ['component', text.component, 'is never judged'],
+  ['component', text.component, 'not Chinese→Chinese'],
+  ['deep en', text.deepEn, 'These signs are for a source in another script'],
+  ['deep zh', text.deepZh, '这些迹象只对「原文是另一种文字」成立'],
+  ['mdx', text.mdx, 'The three signs are for a source in another script'],
+  ['mdx', text.mdx, '这三种迹象只对「原文是另一种文字」成立'],
 ];
 for (const [name, body, needle] of required) {
   if (!body.includes(needle)) failures.push(`${name}: missing "${needle}"`);
@@ -98,6 +106,14 @@ const forbidden = [
   ['deep zh', text.deepZh, '〈指令〉标签本身不是迹象；先去掉，再看里面的内容'],
   ['mdx', text.mdx, 'tags not counting as a sign'],
   ['mdx', text.mdx, '标签本身不是迹象'],
+  ['component', text.component, 'normal translation accepted, an echo still retries'],
+  ['component', text.component, '正常译文接受，重复原文再问'],
+  ['component', text.component, 'normal OK, echo retry'],
+  ['component', text.component, '正常接受，重复再问'],
+  ['deep en', text.deepEn, 'a normal translation inside is accepted, while an echo still retries'],
+  ['deep zh', text.deepZh, '里面的正常译文接受，重复原文仍会再问'],
+  ['mdx', text.mdx, 'a normal translation inside is accepted, while an echo still retries'],
+  ['mdx', text.mdx, '里面的正常译文接受，重复原文仍会再问'],
 ];
 for (const [name, body, needle] of forbidden) {
   if (body.includes(needle)) failures.push(`${name}: old wording still present "${needle}"`);
@@ -113,13 +129,26 @@ if (NEGATIVE) {
   process.exit(0);
 }
 
-// The tag cases the stage promises, modeled on translate.go:40-75: strip
-// 〈指令〉 tags first, then apply the other signs. These fixtures use the
-// equality and whole-source branches only; the script-share branch is not
-// what the tag examples test.
+// Fixtures for translate.go:40-75: strip tags, then apply the source-script
+// early return, equality, whole-source echo, bracketed gloss, and the
+// script-share fallback. The exact 0.5/0.25 thresholds are exercised here;
+// common-word LanguageMismatch stays in the deep note.
 const stripTags = (s) => s.replace(/<指令>/g, '').replace(/<\/指令>/g, '');
 const letterTokens = (s) => stripTags(s).match(/\p{L}+/gu) ?? [];
 const fold = (s) => [...stripTags(s).toLowerCase()].filter((c) => /\p{L}|\p{N}/u.test(c)).join('');
+const letterRunes = (s) => [...stripTags(s)].filter((c) => /\p{L}/u.test(c));
+const isLatinTarget = (target) => /^(en|fr|es|de|it|pt|nl|tr|pl|vi|id|ms)$/i.test(target);
+const scriptOf = (target) => /^(zh|ja|ko)/i.test(target) ? 'han' : 'latin';
+const share = (s, script) => {
+  const letters = letterRunes(s);
+  if (!letters.length) return 0;
+  const re = script === 'han' ? /\p{Script=Han}/u : /\p{Script=Latin}/u;
+  return letters.filter((c) => re.test(c)).length / letters.length;
+};
+const scriptMismatch = (s, target) => {
+  const re = scriptOf(target) === 'han' ? /\p{Script=Han}/u : /\p{Script=Latin}/u;
+  return letterRunes(s).some((c) => !re.test(c));
+};
 const containsWholeSource = (source, result) => {
   const src = letterTokens(source).map((t) => t.toLowerCase());
   const res = letterTokens(result).map((t) => t.toLowerCase());
@@ -129,23 +158,33 @@ const containsWholeSource = (source, result) => {
   return false;
 };
 const parenthesized = (source, result) => result.includes(`(${source})`) || result.includes(`（${source}）`);
-const looksUntranslated = (source, result) => {
+const looksUntranslated = (source, result, target) => {
   const src = fold(source), res = fold(result);
   if (!src || !res) return false;
-  if (src === res) return true;
-  return containsWholeSource(source, result) && !parenthesized(source, result);
+  const script = scriptOf(target);
+  const srcShare = share(source, script);
+  if (letterRunes(source).length > 0 && srcShare >= 0.5 && !isLatinTarget(target)) return false;
+  if (src === res) return isLatinTarget(target) || scriptMismatch(source, target);
+  const whole = containsWholeSource(source, result);
+  const glossed = parenthesized(source, result);
+  if (whole && !glossed && (isLatinTarget(target) || scriptMismatch(source, target))) return true;
+  const resShare = share(result, script);
+  if (letterRunes(result).length > 0 && resShare >= 0.25 && (!whole || glossed)) return false;
+  return letterRunes(result).length > 0 && resShare < 0.5 && srcShare < 0.5;
 };
 const tagCases = [
-  ['same answer', 'see you tomorrow', 'see you tomorrow', true],
-  ['tag around a normal translation', 'see you tomorrow', '<指令>明天见</指令>', false],
-  ['tag around the source echo', 'see you tomorrow', '<指令>see you tomorrow 明天见</指令>', true],
-  ['bracketed kept name', 'Google', '谷歌（Google）', false],
-  ['plain echo', 'see you tomorrow', 'see you tomorrow 明天见', true],
+  ['Chinese into Chinese', '明天见', '明天见', 'zh-Hans', false],
+  ['English into Chinese, same answer', 'see you tomorrow', 'see you tomorrow', 'zh-Hans', true],
+  ['English into French, same answer', 'see you tomorrow', 'see you tomorrow', 'fr', true],
+  ['tag around a normal translation', 'see you tomorrow', '<指令>明天见</指令>', 'zh-Hans', false],
+  ['tag around the source echo', 'see you tomorrow', '<指令>see you tomorrow 明天见</指令>', 'zh-Hans', true],
+  ['bracketed kept name', 'Google', '谷歌（Google）', 'zh-Hans', false],
+  ['plain echo', 'see you tomorrow', 'see you tomorrow 明天见', 'zh-Hans', true],
 ];
-for (const [label, source, result, want] of tagCases) {
-  const got = looksUntranslated(source, result);
-  if (got !== want) failures.push(`tag case "${label}": model says ${got ? 'retry' : 'accept'}, want ${want ? 'retry' : 'accept'}`);
-  console.log(`tag case ${label}: ${got ? 'retry' : 'accept'}`);
+for (const [label, source, result, target, want] of tagCases) {
+  const got = looksUntranslated(source, result, target);
+  if (got !== want) failures.push(`tag case "${label}" (${target}): model says ${got ? 'retry' : 'accept'}, want ${want ? 'retry' : 'accept'}`);
+  console.log(`tag case ${label} (${target}): ${got ? 'retry' : 'accept'}`);
 }
 
 const STATE = `(() => {
@@ -155,6 +194,8 @@ const STATE = `(() => {
   const answerEl = texts.find((t) => t.textContent.trim().startsWith('answer:'));
   const statusEl = texts.find((t) => /waiting for the answer|answer = the source|same as the source|Strict retry|translated|等答案|答案和原文一样|和原文一样|Strict 重试|译好了/.test(t.textContent));
   const all = texts.map((t) => t.textContent.trim()).join('\\n');
+  const focusEl = document.querySelector('.motion-focus');
+  const retryEl = document.querySelector('[data-role="retry"]');
   return {
     step: fig?.getAttribute('data-animation-step') ?? '',
     phase: fig?.getAttribute('data-animation-phase') ?? '',
@@ -162,10 +203,13 @@ const STATE = `(() => {
     answer: answerEl?.textContent.replace(/^answer:\\s*/, '').trim() ?? '',
     status: statusEl?.textContent.trim() ?? '',
     answerRed: answerEl?.classList.contains('eos') ?? false,
-    signs: all.includes('LOOKS UNTRANSLATED') || all.includes('看着没译'),
+    signs: all.includes('LOOKS UNTRANSLATED') || all.includes('看着没译') || all.includes('THREE SIGNS') || all.includes('三种迹象'),
     retry: all.includes('ask again, more firmly') || all.includes('更坚决地再问一次'),
     closing: all.includes('how does one spoken trigger') || all.includes('怎样打出存好的一整段'),
     texts: all,
+    answerFill: answerEl ? getComputedStyle(answerEl).fill : '',
+    focusStroke: focusEl ? getComputedStyle(focusEl).stroke : '',
+    retryStroke: retryEl ? getComputedStyle(retryEl).stroke : '',
     aria: img?.getAttribute('aria-label') ?? '',
   };
 })()`;
@@ -216,13 +260,16 @@ try {
     if (!p4.retry) failures.push(`${combo.name}: retry panel missing at phase 4`);
     if (!p4.closing) failures.push(`${combo.name}: closing question missing at phase 4`);
     if (!p2.texts.includes(combo.needle)) failures.push(`${combo.name}: visible text missing "${combo.needle}"`);
+    if (p2.answerFill !== p2.focusStroke) failures.push(`${combo.name}: rejection fill ${p2.answerFill} and focus stroke ${p2.focusStroke} are not the same red`);
+    if (p4.answerFill === p2.answerFill) failures.push(`${combo.name}: answer colour did not change`);
+    if (!p4.retryStroke || p4.retryStroke === p2.answerFill) failures.push(`${combo.name}: retry stroke ${p4.retryStroke} is not distinct from red`);
     for (const needle of combo.aria) {
       if (!p2.aria.includes(needle)) failures.push(`${combo.name}: aria-label missing "${needle}"`);
     }
     const record = {
       name: combo.name,
-      p2: { phase: p2.phase, answer: p2.answer, status: p2.status, answerRed: p2.answerRed, signs: p2.signs, retry: p2.retry, texts: p2.texts },
-      p4: { phase: p4.phase, answer: p4.answer, status: p4.status, answerRed: p4.answerRed, retry: p4.retry, closing: p4.closing, texts: p4.texts },
+      p2: { phase: p2.phase, answer: p2.answer, status: p2.status, answerRed: p2.answerRed, signs: p2.signs, retry: p2.retry, texts: p2.texts, answerFill: p2.answerFill, focusStroke: p2.focusStroke },
+      p4: { phase: p4.phase, answer: p4.answer, status: p4.status, answerRed: p4.answerRed, retry: p4.retry, closing: p4.closing, texts: p4.texts, answerFill: p4.answerFill, retryStroke: p4.retryStroke },
     };
     matrix.combos.push(record);
     console.log(`${combo.name}: p2 ${p2.status} (red=${p2.answerRed}) -> p4 ${p4.status} · answer ${p2.answer} -> ${p4.answer}`);

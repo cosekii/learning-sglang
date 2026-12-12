@@ -9,7 +9,9 @@
         "answerRed": true,
         "signs": true,
         "retry": false,
-        "texts": "TRANSLATE · A LANGUAGE AS THE INSTRUCTION\nthe same route as Rewrite, one word changed\nyou speak → translate what you said\n明天见 → See you tomorrow.\nSELECTION · NO SPEECH NEEDED\nsource: see you tomorrow\nanswer: see you tomorrow\nsame as the source → rejected\nno language picked? the answer comes back in your main language\nLOOKS UNTRANSLATED? THREE SIGNS\n·\nthe answer is the source again\n·\nthe whole source beside it · a name kept in brackets, like 谷歌（Google）, is fine\n·\nit is mostly in the wrong script · 〈指令〉tags are not a sign · normal translation accepted, an echo still retries\nSources: internal/session/write.go; internal/compose/translate.go.\nloops"
+        "texts": "TRANSLATE · A LANGUAGE AS THE INSTRUCTION\nthe same route as Rewrite, one word changed\nyou speak → translate what you said\n明天见 → See you tomorrow.\nSELECTION · NO SPEECH NEEDED\nsource: see you tomorrow\nanswer: see you tomorrow\nsame as the source → rejected\nno language picked? the answer comes back in your main language\nLOOKS UNTRANSLATED? THREE SIGNS · SOURCE IN ANOTHER SCRIPT\n·\nthe answer is the source again (a source already in the target's script, e.g. Chinese into Chinese, is never judged)\n·\nthe whole source beside it · a name kept in brackets, like 谷歌（Google）, is fine\n·\nit is mostly in the wrong script · 〈指令〉tags are not a sign · normal → accept, echo → retry\nSources: internal/session/write.go; internal/compose/translate.go.\nloops",
+        "answerFill": "rgb(220, 38, 38)",
+        "focusStroke": "rgb(220, 38, 38)"
       },
       "p4": {
         "phase": "4",
@@ -18,7 +20,9 @@
         "answerRed": false,
         "retry": true,
         "closing": true,
-        "texts": "TRANSLATE · A LANGUAGE AS THE INSTRUCTION\nthe same route as Rewrite, one word changed\nyou speak → translate what you said\n明天见 → See you tomorrow.\nSELECTION · NO SPEECH NEEDED\nsource: see you tomorrow\nanswer: 明天见\ntranslated ✓\nno language picked? the answer comes back in your main language\nLOOKS UNTRANSLATED? THREE SIGNS\n·\nthe answer is the source again\n·\nthe whole source beside it · a name kept in brackets, like 谷歌（Google）, is fine\n·\nit is mostly in the wrong script · 〈指令〉tags are not a sign · normal translation accepted, an echo still retries\nask again, more firmly (Strict)\nthe retry fails? keep the first answer\nText can be rewritten and translated —\nhow does one spoken trigger\ntype a whole saved passage?\nSources: internal/session/write.go; internal/compose/translate.go.\nloops"
+        "texts": "TRANSLATE · A LANGUAGE AS THE INSTRUCTION\nthe same route as Rewrite, one word changed\nyou speak → translate what you said\n明天见 → See you tomorrow.\nSELECTION · NO SPEECH NEEDED\nsource: see you tomorrow\nanswer: 明天见\ntranslated ✓\nno language picked? the answer comes back in your main language\nLOOKS UNTRANSLATED? THREE SIGNS · SOURCE IN ANOTHER SCRIPT\n·\nthe answer is the source again (a source already in the target's script, e.g. Chinese into Chinese, is never judged)\n·\nthe whole source beside it · a name kept in brackets, like 谷歌（Google）, is fine\n·\nit is mostly in the wrong script · 〈指令〉tags are not a sign · normal → accept, echo → retry\nask again, more firmly (Strict)\nthe retry fails? keep the first answer\nText can be rewritten and translated —\nhow does one spoken trigger\ntype a whole saved passage?\nSources: internal/session/write.go; internal/compose/translate.go.\nloops",
+        "answerFill": "rgb(28, 27, 25)",
+        "retryStroke": "rgb(47, 91, 234)"
       }
     },
     {
@@ -30,7 +34,9 @@
         "answerRed": true,
         "signs": true,
         "retry": false,
-        "texts": "TRANSLATE · A LANGUAGE AS THE INSTRUCTION\nthe same route as Rewrite, one word changed\nyou speak → translate what you said\n明天见 → See you tomorrow.\nSELECTION · NO SPEECH NEEDED\nsource: see you tomorrow\nanswer: see you tomorrow\nsame as the source → rejected\nno language picked? the answer comes back in your main language\nLOOKS UNTRANSLATED? THREE SIGNS\n·\nthe answer is the source again\n·\nthe whole source beside it · a name kept in brackets, like 谷歌（Google）, is fine\n·\nit is mostly in the wrong script · 〈指令〉tags are not a sign · normal translation accepted, an echo still retries\nSources: internal/session/write.go; internal/compose/translate.go.\nloops"
+        "texts": "TRANSLATE · A LANGUAGE AS THE INSTRUCTION\nthe same route as Rewrite, one word changed\nyou speak → translate what you said\n明天见 → See you tomorrow.\nSELECTION · NO SPEECH NEEDED\nsource: see you tomorrow\nanswer: see you tomorrow\nsame as the source → rejected\nno language picked? the answer comes back in your main language\nLOOKS UNTRANSLATED? THREE SIGNS · SOURCE IN ANOTHER SCRIPT\n·\nthe answer is the source again (a source already in the target's script, e.g. Chinese into Chinese, is never judged)\n·\nthe whole source beside it · a name kept in brackets, like 谷歌（Google）, is fine\n·\nit is mostly in the wrong script · 〈指令〉tags are not a sign · normal → accept, echo → retry\nSources: internal/session/write.go; internal/compose/translate.go.\nloops",
+        "answerFill": "rgb(220, 38, 38)",
+        "focusStroke": "rgb(220, 38, 38)"
       },
       "p4": {
         "phase": "4",
@@ -39,7 +45,9 @@
         "answerRed": false,
         "retry": true,
         "closing": true,
-        "texts": "TRANSLATE · A LANGUAGE AS THE INSTRUCTION\nthe same route as Rewrite, one word changed\nyou speak → translate what you said\n明天见 → See you tomorrow.\nSELECTION · NO SPEECH NEEDED\nsource: see you tomorrow\nanswer: 明天见\ntranslated ✓\nno language picked? the answer comes back in your main language\nLOOKS UNTRANSLATED? THREE SIGNS\n·\nthe answer is the source again\n·\nthe whole source beside it · a name kept in brackets, like 谷歌（Google）, is fine\n·\nit is mostly in the wrong script · 〈指令〉tags are not a sign · normal translation accepted, an echo still retries\nask again, more firmly (Strict)\nthe retry fails? keep the first answer\nText can be rewritten and translated —\nhow does one spoken trigger\ntype a whole saved passage?\nSources: internal/session/write.go; internal/compose/translate.go.\nloops"
+        "texts": "TRANSLATE · A LANGUAGE AS THE INSTRUCTION\nthe same route as Rewrite, one word changed\nyou speak → translate what you said\n明天见 → See you tomorrow.\nSELECTION · NO SPEECH NEEDED\nsource: see you tomorrow\nanswer: 明天见\ntranslated ✓\nno language picked? the answer comes back in your main language\nLOOKS UNTRANSLATED? THREE SIGNS · SOURCE IN ANOTHER SCRIPT\n·\nthe answer is the source again (a source already in the target's script, e.g. Chinese into Chinese, is never judged)\n·\nthe whole source beside it · a name kept in brackets, like 谷歌（Google）, is fine\n·\nit is mostly in the wrong script · 〈指令〉tags are not a sign · normal → accept, echo → retry\nask again, more firmly (Strict)\nthe retry fails? keep the first answer\nText can be rewritten and translated —\nhow does one spoken trigger\ntype a whole saved passage?\nSources: internal/session/write.go; internal/compose/translate.go.\nloops",
+        "answerFill": "rgb(28, 27, 25)",
+        "retryStroke": "rgb(47, 91, 234)"
       }
     },
     {
@@ -51,7 +59,9 @@
         "answerRed": true,
         "signs": true,
         "retry": false,
-        "texts": "翻译 · 指令换成一种语言\n和改写同一条路，只换了一个词\n你说话 → 翻译你说的\n明天见 → See you tomorrow.\n选中 · 不需要说话\nsource: see you tomorrow\nanswer: see you tomorrow\n和原文一样 → 拒绝\n没挑语言？答案译回你的主要语言\n看着没译？三种迹象\n·\n答案和原文一模一样\n·\n原文整段在旁边 · 像 谷歌（Google）这样带括号留下的名字不算\n·\n大部分不是目标文字 · 〈指令〉标签不是迹象 · 正常译文接受，重复原文再问\n出处：internal/session/write.go；internal/compose/translate.go。\n循环"
+        "texts": "翻译 · 指令换成一种语言\n和改写同一条路，只换了一个词\n你说话 → 翻译你说的\n明天见 → See you tomorrow.\n选中 · 不需要说话\nsource: see you tomorrow\nanswer: see you tomorrow\n和原文一样 → 拒绝\n没挑语言？答案译回你的主要语言\n看着没译？原文是另一种文字时的三种迹象\n·\n答案和原文一模一样（原文已经是目标文字，如中文译中文，就不判）\n·\n原文整段在旁边 · 像 谷歌（Google）这样带括号留下的名字不算\n·\n大部分不是目标文字 · 〈指令〉标签不是迹象 · 正常 → 接受，重复 → 再问\n出处：internal/session/write.go；internal/compose/translate.go。\n循环",
+        "answerFill": "rgb(220, 38, 38)",
+        "focusStroke": "rgb(220, 38, 38)"
       },
       "p4": {
         "phase": "4",
@@ -60,7 +70,9 @@
         "answerRed": false,
         "retry": true,
         "closing": true,
-        "texts": "翻译 · 指令换成一种语言\n和改写同一条路，只换了一个词\n你说话 → 翻译你说的\n明天见 → See you tomorrow.\n选中 · 不需要说话\nsource: see you tomorrow\nanswer: 明天见\n译好了 ✓\n没挑语言？答案译回你的主要语言\n看着没译？三种迹象\n·\n答案和原文一模一样\n·\n原文整段在旁边 · 像 谷歌（Google）这样带括号留下的名字不算\n·\n大部分不是目标文字 · 〈指令〉标签不是迹象 · 正常译文接受，重复原文再问\n更坚决地再问一次（Strict）\n再问也失败？保留第一个答案\n文字能改、能译 ——\n说一句暗号，\n怎样打出存好的一整段？\n出处：internal/session/write.go；internal/compose/translate.go。\n循环"
+        "texts": "翻译 · 指令换成一种语言\n和改写同一条路，只换了一个词\n你说话 → 翻译你说的\n明天见 → See you tomorrow.\n选中 · 不需要说话\nsource: see you tomorrow\nanswer: 明天见\n译好了 ✓\n没挑语言？答案译回你的主要语言\n看着没译？原文是另一种文字时的三种迹象\n·\n答案和原文一模一样（原文已经是目标文字，如中文译中文，就不判）\n·\n原文整段在旁边 · 像 谷歌（Google）这样带括号留下的名字不算\n·\n大部分不是目标文字 · 〈指令〉标签不是迹象 · 正常 → 接受，重复 → 再问\n更坚决地再问一次（Strict）\n再问也失败？保留第一个答案\n文字能改、能译 ——\n说一句暗号，\n怎样打出存好的一整段？\n出处：internal/session/write.go；internal/compose/translate.go。\n循环",
+        "answerFill": "rgb(28, 27, 25)",
+        "retryStroke": "rgb(47, 91, 234)"
       }
     },
     {
@@ -72,7 +84,9 @@
         "answerRed": true,
         "signs": true,
         "retry": false,
-        "texts": "翻译 · 指令换成一种语言\n和改写同一条路，只换了一个词\n你说话 → 翻译你说的\n明天见 → See you tomorrow.\n选中 · 不需要说话\nsource: see you tomorrow\nanswer: see you tomorrow\n和原文一样 → 拒绝\n没挑语言？答案译回你的主要语言\n看着没译？三种迹象\n·\n答案和原文一模一样\n·\n原文整段在旁边 · 像 谷歌（Google）这样带括号留下的名字不算\n·\n大部分不是目标文字 · 〈指令〉标签不是迹象 · 正常译文接受，重复原文再问\n出处：internal/session/write.go；internal/compose/translate.go。\n循环"
+        "texts": "翻译 · 指令换成一种语言\n和改写同一条路，只换了一个词\n你说话 → 翻译你说的\n明天见 → See you tomorrow.\n选中 · 不需要说话\nsource: see you tomorrow\nanswer: see you tomorrow\n和原文一样 → 拒绝\n没挑语言？答案译回你的主要语言\n看着没译？原文是另一种文字时的三种迹象\n·\n答案和原文一模一样（原文已经是目标文字，如中文译中文，就不判）\n·\n原文整段在旁边 · 像 谷歌（Google）这样带括号留下的名字不算\n·\n大部分不是目标文字 · 〈指令〉标签不是迹象 · 正常 → 接受，重复 → 再问\n出处：internal/session/write.go；internal/compose/translate.go。\n循环",
+        "answerFill": "rgb(220, 38, 38)",
+        "focusStroke": "rgb(220, 38, 38)"
       },
       "p4": {
         "phase": "4",
@@ -81,7 +95,9 @@
         "answerRed": false,
         "retry": true,
         "closing": true,
-        "texts": "翻译 · 指令换成一种语言\n和改写同一条路，只换了一个词\n你说话 → 翻译你说的\n明天见 → See you tomorrow.\n选中 · 不需要说话\nsource: see you tomorrow\nanswer: 明天见\n译好了 ✓\n没挑语言？答案译回你的主要语言\n看着没译？三种迹象\n·\n答案和原文一模一样\n·\n原文整段在旁边 · 像 谷歌（Google）这样带括号留下的名字不算\n·\n大部分不是目标文字 · 〈指令〉标签不是迹象 · 正常译文接受，重复原文再问\n更坚决地再问一次（Strict）\n再问也失败？保留第一个答案\n文字能改、能译 ——\n说一句暗号，\n怎样打出存好的一整段？\n出处：internal/session/write.go；internal/compose/translate.go。\n循环"
+        "texts": "翻译 · 指令换成一种语言\n和改写同一条路，只换了一个词\n你说话 → 翻译你说的\n明天见 → See you tomorrow.\n选中 · 不需要说话\nsource: see you tomorrow\nanswer: 明天见\n译好了 ✓\n没挑语言？答案译回你的主要语言\n看着没译？原文是另一种文字时的三种迹象\n·\n答案和原文一模一样（原文已经是目标文字，如中文译中文，就不判）\n·\n原文整段在旁边 · 像 谷歌（Google）这样带括号留下的名字不算\n·\n大部分不是目标文字 · 〈指令〉标签不是迹象 · 正常 → 接受，重复 → 再问\n更坚决地再问一次（Strict）\n再问也失败？保留第一个答案\n文字能改、能译 ——\n说一句暗号，\n怎样打出存好的一整段？\n出处：internal/session/write.go；internal/compose/translate.go。\n循环",
+        "answerFill": "rgb(28, 27, 25)",
+        "retryStroke": "rgb(47, 91, 234)"
       }
     },
     {
@@ -93,7 +109,9 @@
         "answerRed": true,
         "signs": true,
         "retry": false,
-        "texts": "翻译 · 指令换成一种语言\n和改写同一条路，只换了一个词\n你说话 → 翻译它\n明天见 → See you…\n选中 · 不需要说话\nsource: see you tomorrow\nanswer: see you tomorrow\n和原文一样 → 拒绝\n没挑语言？译回你的\n主要语言\n看着没译？\n·\n和原文一样\n·\n原文整段在旁，\n括号里的名字不算\n·\n大多不是目标文字\n标签不是迹象 · 正常接受，重复再问\n出处：write.go；translate.go。\n循环"
+        "texts": "翻译 · 指令换成一种语言\n和改写同一条路，只换了一个词\n你说话 → 翻译它\n明天见 → See you…\n选中 · 不需要说话\nsource: see you tomorrow\nanswer: see you tomorrow\n和原文一样 → 拒绝\n没挑语言？译回你的\n主要语言\n三种迹象 · 原文另一种文字\n·\n和原文一样（中文译中文不算）\n·\n原文整段在旁，\n括号里的名字不算\n·\n大多不是目标文字\n标签：正常 → 接受，重复 → 再问\n出处：write.go；translate.go。\n循环",
+        "answerFill": "rgb(220, 38, 38)",
+        "focusStroke": "rgb(220, 38, 38)"
       },
       "p4": {
         "phase": "4",
@@ -102,7 +120,9 @@
         "answerRed": false,
         "retry": true,
         "closing": true,
-        "texts": "翻译 · 指令换成一种语言\n和改写同一条路，只换了一个词\n你说话 → 翻译它\n明天见 → See you…\n选中 · 不需要说话\nsource: see you tomorrow\nanswer: 明天见\n译好了 ✓\n没挑语言？译回你的\n主要语言\n看着没译？\n·\n和原文一样\n·\n原文整段在旁，\n括号里的名字不算\n·\n大多不是目标文字\n标签不是迹象 · 正常接受，重复再问\n更坚决地再问一次\n再失败 → 保留第一个\n文字能改、能译 ——\n说一句暗号，\n怎样打出存好的一整段？\n出处：write.go；translate.go。\n循环"
+        "texts": "翻译 · 指令换成一种语言\n和改写同一条路，只换了一个词\n你说话 → 翻译它\n明天见 → See you…\n选中 · 不需要说话\nsource: see you tomorrow\nanswer: 明天见\n译好了 ✓\n没挑语言？译回你的\n主要语言\n三种迹象 · 原文另一种文字\n·\n和原文一样（中文译中文不算）\n·\n原文整段在旁，\n括号里的名字不算\n·\n大多不是目标文字\n标签：正常 → 接受，重复 → 再问\n更坚决地再问一次\n再失败 → 保留第一个\n文字能改、能译 ——\n说一句暗号，\n怎样打出存好的一整段？\n出处：write.go；translate.go。\n循环",
+        "answerFill": "rgb(28, 27, 25)",
+        "retryStroke": "rgb(47, 91, 234)"
       }
     },
     {
@@ -114,7 +134,9 @@
         "answerRed": true,
         "signs": true,
         "retry": false,
-        "texts": "翻译 · 指令换成一种语言\n和改写同一条路，只换了一个词\n你说话 → 翻译它\n明天见 → See you…\n选中 · 不需要说话\nsource: see you tomorrow\nanswer: see you tomorrow\n和原文一样 → 拒绝\n没挑语言？译回你的\n主要语言\n看着没译？\n·\n和原文一样\n·\n原文整段在旁，\n括号里的名字不算\n·\n大多不是目标文字\n标签不是迹象 · 正常接受，重复再问\n出处：write.go；translate.go。\n循环"
+        "texts": "翻译 · 指令换成一种语言\n和改写同一条路，只换了一个词\n你说话 → 翻译它\n明天见 → See you…\n选中 · 不需要说话\nsource: see you tomorrow\nanswer: see you tomorrow\n和原文一样 → 拒绝\n没挑语言？译回你的\n主要语言\n三种迹象 · 原文另一种文字\n·\n和原文一样（中文译中文不算）\n·\n原文整段在旁，\n括号里的名字不算\n·\n大多不是目标文字\n标签：正常 → 接受，重复 → 再问\n出处：write.go；translate.go。\n循环",
+        "answerFill": "rgb(220, 38, 38)",
+        "focusStroke": "rgb(220, 38, 38)"
       },
       "p4": {
         "phase": "4",
@@ -123,7 +145,9 @@
         "answerRed": false,
         "retry": true,
         "closing": true,
-        "texts": "翻译 · 指令换成一种语言\n和改写同一条路，只换了一个词\n你说话 → 翻译它\n明天见 → See you…\n选中 · 不需要说话\nsource: see you tomorrow\nanswer: 明天见\n译好了 ✓\n没挑语言？译回你的\n主要语言\n看着没译？\n·\n和原文一样\n·\n原文整段在旁，\n括号里的名字不算\n·\n大多不是目标文字\n标签不是迹象 · 正常接受，重复再问\n更坚决地再问一次\n再失败 → 保留第一个\n文字能改、能译 ——\n说一句暗号，\n怎样打出存好的一整段？\n出处：write.go；translate.go。\n循环"
+        "texts": "翻译 · 指令换成一种语言\n和改写同一条路，只换了一个词\n你说话 → 翻译它\n明天见 → See you…\n选中 · 不需要说话\nsource: see you tomorrow\nanswer: 明天见\n译好了 ✓\n没挑语言？译回你的\n主要语言\n三种迹象 · 原文另一种文字\n·\n和原文一样（中文译中文不算）\n·\n原文整段在旁，\n括号里的名字不算\n·\n大多不是目标文字\n标签：正常 → 接受，重复 → 再问\n更坚决地再问一次\n再失败 → 保留第一个\n文字能改、能译 ——\n说一句暗号，\n怎样打出存好的一整段？\n出处：write.go；translate.go。\n循环",
+        "answerFill": "rgb(28, 27, 25)",
+        "retryStroke": "rgb(47, 91, 234)"
       }
     }
   ]

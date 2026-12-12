@@ -13981,3 +13981,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **分数与完成状态**：R1–R5 **10/10**；R6 机械矩阵 2、人眼节奏与高亮 unrun；十二项可判 **20/20**，#4／#5 unrun。**Step 6 仍未完成，不报 12/12，不转 Ch.18**；下一步只做人工视觉与真实儿童冷读，填 `human-review.md` 后再定分。
 - **提交**：`[d] Note what Step 6's deep dive omits`，含双语 deep、报告与上述 `.bot/out` 证据；推 `origin/tutorials`。
 - **下一步（本线）**：留在此步；人工填完 R6／#4／#5 与孩子六问前，不移动、不报完成。
+
+## lane d · 2026-12-12 01:05 · Step 6 第四次复审：按目标语言收窄规则、分题评分、颜色与抽屉门（更正 00:45 段）
+
+- **规则收窄（源码早退）**：`Untranslated` 在非拉丁目标、原文已大部分在目标文字里时先返回 false，然后才看三条迹象；所以文本改成「三种迹象 · 原文是另一种文字」／`THREE SIGNS · SOURCE IN ANOTHER SCRIPT`，sign 1 带「原文已经是目标文字（如中文译中文）就不判」；手机压成 `= source again (not Chinese→Chinese)`。舞台、英中 ARIA、双语 deep 的 On the stage、MDX 与 transcript 同步；deep 的 In code 仍保留 `translate.go:46-50` 的完整条件。示例固定为英文 `see you tomorrow` 译中文。
+- **审计模型按 target 分支（`scripts/voxt17-step6-untranslated-audit.mjs`）**：`looksUntranslated(source, result, target)` 先做 `srcShare >= 0.5 && !isLatin(target)` 早退，再比相等、未括号整段原文、括号保留名、`resShare ≥ 0.25` 与 `resShare/srcShare < 0.5`。七例全过：中文译中文 accept、英译中同文 retry、英译法同文 retry、标签包正常译文 accept、标签包原文回声 retry、括号保留名 accept、未括号回声 retry。负控仍在 `268c76ea` 上 **40 failure(s)**、`negative control ok`；正跑六组 **0 failure**。
+- **冷读分题评分（`scripts/voxt17-step6-coldread.mjs`）**：改成按 1–6 编号切段，Q1 只读第 1 段，Q4 只读第 4 段；Q2 要求「没有」或写出一个已在前章解释的词，Q3／Q6 必须是「没有」；A–H 只从第 5 段解析。新增 `COLDREAD=selftest`：A–H 全对但 Q1 空、Q4 反序的合成答案必须失败，脚本通过 selftest。调用改为 Ollama API `temperature: 0`，可复跑。
+- **冷读结果（最终）**：after（selection 面板 phase 2＋phase 4，英文→中文）两个读者各两轮 **A–H 8/8**，Q1／Q2／Q3／Q4／Q6 全 ok，合计 **32/32 探针**，exit 0；H（中文译中文同文）accept 通过。before（pinned `268c76ea` 单态）4b 两轮 **7/8**（C 失败），30b 两轮 **5/8**（C、E、H；Q2 只答「有」未写词），exit 1；证据分别在 `.bot/out/voxt17-step6-coldread-after.json` 与 `-before.json`。
+- **颜色断言与 #5**：审计读计算样式，六组 p2 的 answer fill 与 focus stroke 都是 `rgb(220, 38, 38)`（`--eos`），p4 的 retry stroke 是 `rgb(47, 91, 234)`（`--accent`）。红色在 p2 同时表示「拒绝」和「当前焦点」，所以十二项 **#5 记 1**，不记 2；人眼视觉通过前也不能提到 2。人眼 R6 与 #4 仍 unrun。
+- **抽屉门（`scripts/voxt17-step6-drawer-audit.mjs`）**：en／zh × 360／390／430 六组加 en／zh 1440 桌面，共 **8 组、0 failure**：drawer 打开、`aria-expanded=true`、焦点进入、Esc 关闭、`aria-expanded=false`、焦点回 launcher、页面与 `.deep-body` 溢出都为 0；抽屉里含 `Not expanded in this deep dive`／「本步深入讲解不展开」。桌面开抽屉时 caption en 3 行、zh 2 行，可见 SVG 最低 **10.5 CSS px**。矩阵 `.bot/out/voxt17-step6-drawer/matrix.json`，截图同目录。
+- **截图与代理**：六张 p2／p4 图已重采并在本次提交；`qwen2.5vl:7b` 原文 `.bot/out/voxt17-step6-visual/read.json`：中文两组读出「原文另一种文字」和括号例外，英文读出 sign 1 的范围但仍在括号问题上自相矛盾，且漏读标签半句。仍是代理，**不写视觉通过**；`human-review.md` 已把颜色改成红 focus／红拒绝／蓝 retry，并写清重采命令。
+- **硬门（dev 4329，收尾已停）**：build **122 页**；transcript **6 steps** 无 flag；英中 mobile 360/390/430 均 `no layout breaks`；readability Step 6 **0 mechanical**；deep-check **6 steps ok**；zh-check **all clear**；audit 6 组 0 failure；drawer 8 组 0 failure；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **分数（本步，代理记录）**：R1–R5 **10/10**；R6 机械矩阵 2、人眼节奏／高亮 unrun，**不报 12/12**。十二项 #1 2、#2 2、#3 2、#4 **unrun（人眼）**、#5 **1**（红兼作焦点与拒绝）、#6 2、#7 2、#8 2、#9 2、#10 2、#11 2、#12 2；已评分 **21/22**，#4 与人眼 R6 待人工。
+- **提交**：`[d] Scope Step 6's signs to the example and grade each cold-read answer`，含组件、双语 deep、MDX、transcript、审计／冷读／抽屉脚本、六张图与全部 `.bot/out` 证据；推 `origin/tutorials`。
+- **下一步（本线）**：Step 6 只剩人眼 R6／#4 与真实儿童冷读，明确留 unrun；按 owner rule 不再等待，下一轮取本书下一个合格单元（Ch.18 `snippets-and-triggers` 的可读性缺口），不报本步完成。

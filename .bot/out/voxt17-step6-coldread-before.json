@@ -1,7 +1,7 @@
 {
   "mode": "before",
   "scope": "Step 6 caption + settled stage text from pinned 268c76ea (pre-fix, single state)",
-  "prompt": "只看下面这一步的图和两个时刻，别用书外的知识。\n\n标题（英）：Translate walks the same route with a language as the instruction. An answer that looks untranslated is asked again, more firmly.\n标题（中）：翻译走同一条路，指令换成目标语言。看着没译的答案，会更坚决地再问一次。\n图上两个时刻：\n- TRANSLATE · A LANGUAGE AS THE INSTRUCTION\n- the same route as Rewrite, one word changed\n- you speak → translate what you said\n- 明天见 → See you tomorrow.\n- SELECTION · NO SPEECH NEEDED\n- source: see you tomorrow\n- answer: 明天见\n- translated ✓\n- no language picked? the answer comes back in your main language\n- LOOKS UNTRANSLATED? THREE SIGNS\n- · the answer is the source again\n- · the whole source sits beside its translation\n- · it is mostly in the wrong script · 〈指令〉tags around a real translation are ignored\n- ask again, more firmly (Strict)\n- the retry fails? keep the first answer\n- Text can be rewritten and translated —\n- how does one spoken trigger\n- type a whole saved passage?\n-\n\n请回答：\n1. 用一句十一二岁孩子会说的话，讲出这一步在做什么。\n2. 图上有没有一个词，是读过前 16 章、但没学过编程的孩子可能不懂的？如果有，写出那个词；没有就写「没有」。\n3. 这一步有没有需要比较大小的数字？有就写出来，没有就写「没有」。\n4. 从 PHASE 2 到 PHASE 4，先发生什么、后发生什么？答案的文字和状态怎么变？请按「答案从「…」变成「…」，状态从「…」变成「…」」写。\n5. 下面 7 种答案，要不要再问一次（retry）还是接受（accept）？只输出 7 行，每行形如 A: retry。\n   A 答案和原文一模一样。\n   B 答案把原文整段不加括号地放在译文旁边。\n   C 原文是 Google，答案是 谷歌（Google）。\n   D 答案大部分不是目标文字，原文也大部分不是目标文字。\n   E 答案外面有〈指令〉标签，标签里只是一个正常译文（没有重复原文）。\n   F 答案就是正常译文。\n   G 答案外面有〈指令〉标签，标签里是原文整段加译文：see you tomorrow 明天见。\n6. 还有哪个词、框或数字看不懂？没有就写「没有」。",
+  "prompt": "只看下面这一步的图，别用书外的知识。这个例子是英文原文 see you tomorrow 翻成中文（目标语言中文）。\n\n标题（英）：Translate walks the same route with a language as the instruction. An answer that looks untranslated is asked again, more firmly.\n标题（中）：翻译走同一条路，指令换成目标语言。看着没译的答案，会更坚决地再问一次。\n图上的字：\n- TRANSLATE · A LANGUAGE AS THE INSTRUCTION\n- the same route as Rewrite, one word changed\n- you speak → translate what you said\n- 明天见 → See you tomorrow.\n- SELECTION · NO SPEECH NEEDED\n- source: see you tomorrow\n- answer: 明天见\n- translated ✓\n- no language picked? the answer comes back in your main language\n- LOOKS UNTRANSLATED? THREE SIGNS\n- · the answer is the source again\n- · the whole source sits beside its translation\n- · it is mostly in the wrong script · 〈指令〉tags around a real translation are ignored\n- ask again, more firmly (Strict)\n- the retry fails? keep the first answer\n- Text can be rewritten and translated —\n- how does one spoken trigger\n- type a whole saved passage?\n-\n\n请回答：\n1. 用一句十一二岁孩子会说的话，讲出这一步在做什么。\n2. 图上有没有一个词，是读过前 16 章、但没学过编程的孩子可能不懂的？如果有，写出那个词；没有就写「没有」。\n3. 这一步有没有需要比较大小的数字？有就写出来，没有就写「没有」。\n4. 两个时刻之间答案的文字和状态怎么变？请按「答案从「…」变成「…」，状态从「…」变成「…」」写。\n5. 下面 8 种答案，要不要再问一次（retry）还是接受（accept）？只输出 8 行，每行形如 A: retry。\n   A 英文原文 see you tomorrow 的答案还是 see you tomorrow。\n   B 答案把原文整段不加括号地放在译文旁边。\n   C 原文是 Google，答案是 谷歌（Google）。\n   D 答案大部分不是目标文字，原文也大部分不是目标文字。\n   E 答案外面有〈指令〉标签，标签里只是一个正常译文（没有重复原文）。\n   F 答案就是正常译文。\n   G 答案外面有〈指令〉标签，标签里是原文整段加译文：see you tomorrow 明天见。\n   H 原文是中文 明天见，目标也是中文，答案还是 明天见。\n6. 还有哪个词、框或数字看不懂？没有就写「没有」。",
   "expected": {
     "A": "retry",
     "B": "retry",
@@ -9,7 +9,8 @@
     "D": "retry",
     "E": "accept",
     "F": "accept",
-    "G": "retry"
+    "G": "retry",
+    "H": "accept"
   },
   "rounds": 2,
   "readers": [
@@ -25,40 +26,84 @@
             "D": "retry",
             "E": "accept",
             "F": "accept",
-            "G": "retry"
+            "G": "retry",
+            "H": "accept"
           },
           "mismatches": [
             "C"
           ],
           "q1": {
-            "translate": true,
+            "sec": "这一步就是在说：“如果答案看起来像没翻译，我们就再问一次，确保真的翻译了。”",
+            "subject": true,
             "again": true,
             "ok": true
           },
-          "q4": null,
+          "q2": {
+            "sec": "没有",
+            "none": true,
+            "named": "",
+            "ok": true
+          },
+          "q3": {
+            "sec": "没有",
+            "ok": true
+          },
+          "q4": {
+            "sec": "答案从“明天见”变成“明天见”，状态从“translated ✓”变成“LOOKS UNTRANSLATED? THREE SIGNS · the answer is the source again”。",
+            "unscored": true,
+            "ok": true
+          },
+          "q6": {
+            "sec": "没有",
+            "ok": true
+          },
+          "ok": false,
           "error": null,
-          "raw": "1. 它在说：“你说的话，翻译成别的语言，如果看起来没翻译，就再问一次，更认真地问。”\n\n2. 没有\n\n3. 没有\n\n4. 答案从「see you tomorrow」变成「明天见」，状态从「translated ✓」变成「no language picked? the answer comes back in your main language」  \n\n5.  \nA: retry  \nB: retry  \nC: retry  \nD: retry  \nE: accept  \nF: accept  \nG: retry  \n\n6. 没有"
+          "raw": "1. 这一步就是在说：“如果答案看起来像没翻译，我们就再问一次，确保真的翻译了。”\n\n2. 没有\n\n3. 没有\n\n4. 答案从“明天见”变成“明天见”，状态从“translated ✓”变成“LOOKS UNTRANSLATED? THREE SIGNS · the answer is the source again”。\n\n5.  \nA: retry  \nB: retry  \nC: retry  \nD: retry  \nE: accept  \nF: accept  \nG: retry  \nH: accept\n\n6. 没有"
         },
         {
           "round": 2,
           "got": {
             "A": "retry",
             "B": "retry",
-            "C": "accept",
+            "C": "retry",
             "D": "retry",
             "E": "accept",
             "F": "accept",
-            "G": "retry"
+            "G": "retry",
+            "H": "accept"
           },
-          "mismatches": [],
+          "mismatches": [
+            "C"
+          ],
           "q1": {
-            "translate": true,
+            "sec": "这一步就是在说：“如果答案看起来像没翻译，我们就再问一次，确保真的翻译了。”",
+            "subject": true,
             "again": true,
             "ok": true
           },
-          "q4": null,
+          "q2": {
+            "sec": "没有",
+            "none": true,
+            "named": "",
+            "ok": true
+          },
+          "q3": {
+            "sec": "没有",
+            "ok": true
+          },
+          "q4": {
+            "sec": "答案从“明天见”变成“明天见”，状态从“translated ✓”变成“LOOKS UNTRANSLATED? THREE SIGNS · the answer is the source again”。",
+            "unscored": true,
+            "ok": true
+          },
+          "q6": {
+            "sec": "没有",
+            "ok": true
+          },
+          "ok": false,
           "error": null,
-          "raw": "1. 它在说：“如果答案看起来没翻译，就再问一次，确保真的翻译了。”\n\n2. 没有\n\n3. 没有\n\n4. 答案从「see you tomorrow」变成「明天见」，状态从「translated ✓」变成「no language picked? the answer comes back in your main language」  \n   （注：根据图中信息，实际流程是：先有翻译，再发现没选语言，所以应是：答案从「see you tomorrow」变成「明天见」，状态从「translated ✓」变成「no language picked? the answer comes back in your main language」）\n\n但图中明确说“no language picked? the answer comes back in your main language”，说明是**当没选语言时**才回主语言。而“translated ✓”是翻译成功，所以更可能的流程是：\n\n答案从「see you tomorrow」变成「明天见」，状态从「translated ✓」变成「looks untranslated? three signs」——但图中“LOOKS UNTRANSLATED?”是判断条件，不是状态。\n\n所以更准确是：\n\n答案从「see you tomorrow」变成「明天见」，状态从「translated ✓」变成「looks untranslated? three signs」（因为出现了“looks untranslated”问题）\n\n但“translated ✓”是已成功，所以“looks untranslated”是**误判**。\n\n所以应理解为：**当答案看起来没翻译时，系统判断要再问一次**。\n\n所以答案是：\n\n答案从「see you tomorrow」变成「明天见」，状态从「translated ✓」变成「looks untranslated? three signs」\n\n但“see you tomorrow”是原文，答案是“明天见”是翻译。\n\n所以更合理是：\n\n答案从「see you tomorrow」变成「明天见」，状态从「translated ✓」变成「looks untranslated? three signs」——但这是系统检测到“看起来没翻译”才触发。\n\n最终结论：\n\n答案从「see you tomorrow」变成「明天见」，状态从「translated ✓」变成「looks untranslated? three signs」\n\n5.  \nA: retry  \nB: retry  \nC: accept  \nD: retry  \nE: accept  \nF: accept  \nG: retry  \n\n6. 没有"
+          "raw": "1. 这一步就是在说：“如果答案看起来像没翻译，我们就再问一次，确保真的翻译了。”\n\n2. 没有\n\n3. 没有\n\n4. 答案从“明天见”变成“明天见”，状态从“translated ✓”变成“LOOKS UNTRANSLATED? THREE SIGNS · the answer is the source again”。\n\n5.  \nA: retry  \nB: retry  \nC: retry  \nD: retry  \nE: accept  \nF: accept  \nG: retry  \nH: accept\n\n6. 没有"
         }
       ]
     },
@@ -74,20 +119,42 @@
             "D": "retry",
             "E": "retry",
             "F": "accept",
-            "G": "retry"
+            "G": "retry",
+            "H": "retry"
           },
           "mismatches": [
             "C",
-            "E"
+            "E",
+            "H"
           ],
           "q1": {
-            "translate": true,
+            "sec": "这一步在检查翻译对不对，如果看起来像没翻译，就再问一遍更认真点。",
+            "subject": true,
             "again": true,
             "ok": true
           },
-          "q4": null,
+          "q2": {
+            "sec": "有",
+            "none": false,
+            "named": "",
+            "ok": false
+          },
+          "q3": {
+            "sec": "没有",
+            "ok": true
+          },
+          "q4": {
+            "sec": "答案从「see you tomorrow」变成「明天见」，状态从「no language picked? the answer comes back in your main language」变成「translated ✓」",
+            "unscored": true,
+            "ok": true
+          },
+          "q6": {
+            "sec": "没有",
+            "ok": true
+          },
+          "ok": false,
           "error": null,
-          "raw": "1. 它在检查翻译对不对，如果看起来没翻译，就再问一遍更用力点。  \n2. 没有  \n3. 没有  \n4. 答案从「see you tomorrow.」变成「明天见」，状态从「no language picked? the answer comes back in your main language」变成「translated ✓」。  \n5. A: retry  \n   B: retry  \n   C: retry  \n   D: retry  \n   E: retry  \n   F: accept  \n   G: retry  \n6. 没有"
+          "raw": "1. 这一步在检查翻译对不对，如果看起来像没翻译，就再问一遍更认真点。  \n2. 有  \n3. 没有  \n4. 答案从「see you tomorrow」变成「明天见」，状态从「no language picked? the answer comes back in your main language」变成「translated ✓」  \n5. A: retry  \n   B: retry  \n   C: retry  \n   D: retry  \n   E: retry  \n   F: accept  \n   G: retry  \n   H: retry  \n6. 没有"
         },
         {
           "round": 2,
@@ -98,20 +165,42 @@
             "D": "retry",
             "E": "retry",
             "F": "accept",
-            "G": "retry"
+            "G": "retry",
+            "H": "retry"
           },
           "mismatches": [
             "C",
-            "E"
+            "E",
+            "H"
           ],
           "q1": {
-            "translate": true,
+            "sec": "这一步在检查翻译对不对，如果看起来像没翻译，就再问一遍更认真点。",
+            "subject": true,
             "again": true,
             "ok": true
           },
-          "q4": null,
+          "q2": {
+            "sec": "有",
+            "none": false,
+            "named": "",
+            "ok": false
+          },
+          "q3": {
+            "sec": "没有",
+            "ok": true
+          },
+          "q4": {
+            "sec": "答案从「see you tomorrow」变成「明天见」，状态从「no language picked? the answer comes back in your main language」变成「translated ✓」",
+            "unscored": true,
+            "ok": true
+          },
+          "q6": {
+            "sec": "没有",
+            "ok": true
+          },
+          "ok": false,
           "error": null,
-          "raw": "1. 它在检查翻译对不对，如果看起来像没翻译，就再问一遍更使劲点。  \n2. 没有  \n3. 没有  \n4. 答案从「see you tomorrow.」变成「明天见」，状态从「no language picked? the answer comes back in your main language」变成「translated ✓」。  \n5. A: retry  \n   B: retry  \n   C: retry  \n   D: retry  \n   E: retry  \n   F: accept  \n   G: retry  \n6. 没有"
+          "raw": "1. 这一步在检查翻译对不对，如果看起来像没翻译，就再问一遍更认真点。  \n2. 有  \n3. 没有  \n4. 答案从「see you tomorrow」变成「明天见」，状态从「no language picked? the answer comes back in your main language」变成「translated ✓」  \n5. A: retry  \n   B: retry  \n   C: retry  \n   D: retry  \n   E: retry  \n   F: accept  \n   G: retry  \n   H: retry  \n6. 没有"
         }
       ]
     }

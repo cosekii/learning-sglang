@@ -11,16 +11,19 @@ human fills this sheet.
 - `.bot/out/voxt17-step6-visual/zh-1440-p2.png` / `-p4.png`
 - `.bot/out/voxt17-step6-visual/zh-390-p2.png` / `-p4.png`
 
-Phase 2 = the answer is rejected; phase 4 = after the Strict retry. Each phase
+Phase 2 = the answer is rejected; phase 4 = after the Strict retry. The six
+PNGs are committed here. To regenerate them after a wording change, run a dev
+server and `BASE=http://localhost:4329/learning-sglang node scripts/voxt17-step6-visual.mjs`
+(the screenshots and `read.json` land under `.bot/out/voxt17-step6-visual/`). Each phase
 lasts 900 ms, then a 2200 ms rest and restart.
 
 ## R6 / visual items #4 and #5
 
 For each viewport, compare p2 and p4 and answer:
 
-- [ ] R6: only the mechanism object changes per phase; the orange focus frame
-      sits on the answer card at p2 and on the retry strip at p4; the change is
-      slow enough to follow; nothing clips.
+- [ ] R6: only the mechanism object changes per phase; the red focus frame
+      (`--eos`) sits on the answer card at p2 and on the retry strip at p4; the
+      change is slow enough to follow; nothing clips.
 - [ ] #4: with the caption covered, the picture alone says (a) the answer came
       back equal to the source, (b) that is rejected, (c) Strict asks again,
       (d) the retry answer is `明天见` and is accepted.
@@ -28,9 +31,10 @@ For each viewport, compare p2 and p4 and answer:
       with a bracketed name like 谷歌（Google） exempt.
 - [ ] #4 tags: the third area says tags are not a sign; a normal translation
       inside is accepted, while an echo inside still retries.
-- [ ] #5: red marks only the rejected answer/status at p2; the orange accent
-      marks the focus/current panel and retry at p4; grey stays footnote. No
-      colour carries two meanings in one state.
+- [ ] #5: at p2 the rejected answer/status and the moving focus both use red
+      (`--eos`); the retry strip at p4 uses blue (`--accent`); grey stays
+      footnote. Because red carries two meanings at p2, #5 is at most 1 until
+      the focus colour is separated from rejection.
 
 Record per viewport: `R6 / #4 / #5` = 0, 1, 2, or unrun, with the reason.
 
