@@ -85,16 +85,10 @@ batching 让多个请求共享一次调用。下一种机制保留单个请求�
 
 ### 图上是什么
 
-- `codec-state slot` 是保存一个请求解码工作的存储位置。里面有之前注意力的 K/V，也就是 Learning SGLang 第 2 章的 keys 和 values，还有连接相邻窗口的小块卷积缓冲。环和重叠布局故意不展开。
+- `codec-state slot` 是保存一个请求解码工作的存储位置。
 - 左图重复第 1 步：25 帧旧内容和 10 帧新内容进入 vocoder。右图的同一个 slot 在首窗口写入后，从「空 slot」变成「已存工作」。后续窗口再把它变成「后续窗口读取」，只给 vocoder 输入 10 帧新内容。
 - 右侧 vocoder 从「等待」变成「10 帧入」和「10 帧出」，输出计数从 0 变成 10。两图输出的新帧数相同。橙色是已存工作，灰色是再次解码的旧输入，蓝色是新输入和输出。
-- 首份 codes 到达时流领取 slot。只有后续窗口才能复用首窗口写入的状态。
-- slot 数量有限。没有空 slot 时，这个请求始终走读取之前帧的无状态路径。首个完整窗口之前就结束的流也不用 slot 状态。
-- 帧数对照之后，第二幅图让同一个构造请求 A 在最后一个窗口排队后中止。橙色表示已存工作或暂未释放的资源，红色表示不安全的立即复用。桌面上五张卡都完成后，图例去掉橙色。手机保留看得见的已存工作面板和橙色图例。
-- 两种 slot 不是同一个东西。`codec-state slot` 保存解码状态，`D2H slot` 是从 GPU 到 CPU 复制时使用的 pinned 缓冲。
-- 在 `state_lock` 下，使用 codec-state slot 的 decode 都已排进同一条 stream，也就是有顺序的 GPU 工作队列。下一个领取者的 decode 会排在上一个领取者之后，所以中止时可以立即归还状态 slot。这里只把 slot 还给 codec pool，不会释放输入 chunks。
-- `pinned_retired` 是复制仍占用的 D2H slot。`pinned_free` 是复制完成后可再次分配的 D2H slot，不表示里面没有旧字节，也不表示内存已经释放。
-- 卡片使用构造的相位顺序，不保证多次 `reap_retired` 也按这个顺序完成。CUDA event 确认最后一次排队读取结束后才释放 chunks。D2H 复制另有自己的完成查询，查询通过后才能再次分配它的 slot。红卡否定立即复用 chunks，因为排队窗口可能仍在读取。
+- 手机先播放 slot 面板，再播放 35 帧的无状态基线，末相保留紧凑的「不用 SLOT」和「使用 SLOT」记录：输入分别为 35 和 10 帧，两边都输出 10 帧新内容。
 
 ### 公式与符号
 
@@ -113,21 +107,60 @@ $$I_{\mathrm{stateless}}=25+10=35,\qquad I_{\mathrm{slot}}=10$$
 
 slot 让这个后续窗口少读 25 帧输入。这是帧数对照，不是 3.5 倍延迟收益。slot 也占显存，首次写入状态还会增加工作。
 
-### 最后一个窗口排队后中止
+### 实现边界 · 本步不画
 
-`release_stream_resources` 先把 pending D2H slot 移入 `pinned_retired`，再设 `state.pending = None`。随后归还 codec slot 0，并设 `codec_slot = None`。codec slot 可以立即归还，因为它的 decode 都在 `state_lock` 下排进同一条 stream。下一个领取者的 decode 也排在这条 stream 上，位于上一个领取者的工作之后。归还 slot 只改变 pool 的领取记录，不会释放或覆盖输入 chunks。
+slot 里有之前注意力的 K/V，也就是 Learning SGLang 第 2 章的 keys 和 values，还有连接相邻窗口的小块卷积缓冲。环和重叠布局故意不展开。首份 codes 到达时流领取 slot，只有后续窗口才能复用首窗口写入的状态。slot 数量有限：没有空 slot 时，这个请求始终走读取之前帧的无状态路径；首个完整窗口之前就结束的流也不用 slot 状态。
 
-清理接着在最后一次排队读取之后记录 CUDA event，并把 A 的 chunks 移入 `retired_chunks`。`state.chunks = []` 只是移除请求持有的列表，`retired_chunks` 仍持有这些 tensor。`event.query()` 为 false 时，`reap_retired` 保留这条记录。event 完成后，后续 `reap_retired` 删除记录并释放 tensor。
+### 接下来
 
-pending D2H 复制另有自己的完成查询。`slot.query()` 为 false 时，`reap_retired` 把它的 slot 留在 `pinned_retired`。复制完成后，scheduler 才能把 slot 移入 `pinned_free`，让 `acquire_slot()` 再次分配。相位顺序只是为讲解而构造，多次 `reap_retired` 可能按另一顺序看到 chunks 和复制完成。红色的立即复用卡是反例，不是请求 A 实际走过的路径。
+下一步跟随同一个请求的中止清理，分开 codec-state slot 与复制缓冲，并分别命名 chunk 读取和复制的完成事件。
+
+来源：`components/codec_state_pool.py:13-24,63-130`；<code>components/<wbr>code2wav_scheduler.py:197-205,296-327,867-928,999-1011,1185-1227,1230-1246,1283-1300</code>；`components/code2wav.py:380-402,419-462`。
+
+## 第 4 步 · 中止后，每种资源等自己的完成事件
+
+**一句话。** 中止后，codec-state slot 按有序 GPU 队列的顺序归还，chunks 等最后一次 GPU 读取完成，复制缓冲等复制完成后才能复用。
+
+### 图上是什么
+
+- 这是另一个构造的中止例，从请求 A 的最后一个窗口排队后开始。`codec-state slot` 保存解码状态，图上的「复制缓冲」是从 GPU 到 CPU 复制时使用的 pinned 内存。橙色表示暂未释放的资源，红色表示不安全的立即复用。
+- `state_lock` 是 decode 顺序锁。下一个 decode 在同一有序 GPU 队列里排旧工作之后，所以中止时可以立即归还状态 slot。这里只把 slot 还给 codec pool，不会释放输入 chunks。
+- 复制缓冲从「复制中」变成「复制 → 已退役」。最后的 `query = true` 是 **复制完成事件**，`pinned_free` 表示此后可再次分配这个缓冲，不表示里面没有旧字节，也不表示内存已经释放。
+- 「读取完成标记」在最后一次排队读取后出现。它从 false 变为 true 是 **chunk 读取完成事件**。随后保留的 chunks 才从 `[A]` 变为 `[]`，释放 tensor。
+- 卡片用八个构造相位依次展示复制缓冲退役、codec slot 归还、读取标记记录、chunks 退役、读取完成、chunks 释放和复制完成。清理检查可能按另一顺序看到 chunks 和复制完成。红卡否定立即复用 chunks，因为排队窗口可能仍在读取。
+
+### 公式与符号
+
+$$R_{\mathrm{chunks}}=(q_{\mathrm{read}}=\mathrm{true}),\qquad F_{\mathrm{copy}}=(q_{\mathrm{copy}}=\mathrm{true})$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $q_{\mathrm{read}}$ | 最后一次排队 chunk 读取是否完成 | 图上的读取完成标记 |
+| $R_{\mathrm{chunks}}$ | 清理检查能否删除保留的 chunks 并释放 tensor | 本步 |
+| $q_{\mathrm{copy}}$ | 等待中的复制是否完成 | 图上的复制完成检查 |
+| $F_{\mathrm{copy}}$ | 复制缓冲能否进入 `pinned_free`，供下一次分配 | 本步 |
+
+### 代入图上的数
+
+| 构造事件 | $q_{\mathrm{read}}$ | $q_{\mathrm{copy}}$ | 图上结果 |
+|---|---|---|---|
+| 退役开始后 | false | false | codec slot 归还；chunks 和复制缓冲继续保留 |
+| 最后一次排队读取完成 | true | false | chunks 释放；复制缓冲继续退役 |
+| 复制完成 | true | true | 复制缓冲进入 `pinned_free` |
+
+中间一行只是构造顺序，不保证读取完成一定先到。codec-state slot 不使用这两个查询：下一个领取者的 decode 在同一有序 GPU 队列上排队。
+
+### 实现边界 · 本步不画
+
+源码把有序 GPU 队列叫作 stream，把复制缓冲叫作 `D2H slot`，把退役列表叫作 `pinned_retired`，把保留的 chunks 叫作 `retired_chunks`。D2H 复制退役时设置 `state.pending = None`。`event.query()` 是读取完成标记，`slot.query()` 是复制完成检查，`reap_retired` 执行清理检查。`state.chunks = []` 只是移除请求持有的列表，`retired_chunks` 仍持有这些 tensor。D2H slot 进入 `pinned_free` 后，`acquire_slot()` 可以再次分配它。
 
 ### 接下来
 
 下一步把公开的首窗口和后续窗口耗时放到同一比例，包含首窗口写入状态的额外成本。
 
-来源：`components/codec_state_pool.py:13-24,63-130`；<code>components/<wbr>code2wav_scheduler.py:197-205,296-327,867-928,999-1011,1185-1227,1230-1246,1283-1300</code>；`components/code2wav.py:380-402,419-462`；<code>tests/unit_test/<wbr>qwen3_omni/<wbr>test_code2wav_overlap.py:1272-1378</code>。
+来源：`components/codec_state_pool.py:120-130`；<code>components/<wbr>code2wav_scheduler.py:296-327,867-928,1185-1227</code>；<code>tests/unit_test/<wbr>qwen3_omni/<wbr>test_code2wav_overlap.py:1272-1378</code>。
 
-## 第 4 步 · 测量首个窗口和后续窗口
+## 第 5 步 · 测量首个窗口和后续窗口
 
 **一句话。** PR #2909 的 8 行 H200 测试里，保留状态让后续窗口耗时减少 60.5%，首个窗口耗时增加 9.2%；另一个 c64 全语料实验的 QPS 提升 2.8%，平均首音时间下降 2.9%。
 
@@ -168,7 +201,7 @@ c64 面板的整个请求 QPS 为 `（16.130 ÷ 15.687 − 1）× 100 ≈ 2.8%`�
 
 来源：[公开 PR #2909 的机制与结果](https://github.com/sgl-project/sglang-omni/pull/2909)；`components/code2wav_scheduler.py:999-1011`。
 
-## 第 5 步 · 先录制和重放，再匹配 graph key
+## 第 6 步 · 先录制和重放，再匹配 graph key
 
 **一句话。** 先录一次 launches，`(B,T,kind)` 完全匹配时重放记录；目录没有匹配 key 时走 eager。
 
@@ -205,7 +238,7 @@ $$K_A=(3,10,\mathrm{first}),\qquad K_B=(2,10,\mathrm{first})$$
 
 来源：Learning SGLang 第 11 章第 6–7 步；`components/code2wav_cuda_graph.py:85-117,264-282,673-723,804-888`；`components/code2wav_scheduler.py:112-143,1307-1345`。
 
-## 第 6 步 · 测量 c16 的 graph replay
+## 第 7 步 · 测量 c16 的 graph replay
 
 **一句话。** PR #1101 的历史 H200 c16 对照中，eager 的平均吞吐是 0.575 requests/s，graph replay 是 0.635 requests/s，由两个均值算出的提升约为 10.4%。
 
@@ -245,7 +278,7 @@ Qwen 示例已经覆盖三种机制。下一步对照 MiniCPM-o 和 Fish S2 Pro�
 
 来源：[公开 PR #1101 及 H200 实验协议](https://github.com/sgl-project/sglang-omni/pull/1101#issuecomment-5040716545)。
 
-## 第 7 步 · 对照模型路径
+## 第 8 步 · 对照模型路径
 
 **一句话。** Qwen3-Omni 和 MiniCPM-o 保留执行状态来省去重算，Fish S2 Pro 的流式路径重算旧 codes，并 crossfade 保留的声音尾巴。
 
@@ -295,13 +328,13 @@ Fish 的 vocoder 每个音频帧收到十行 codebook。最后一步跟着这份
 
 来源：<code>models/minicpm_o/components/<wbr>tts_runtime.py:47-76,92-121,240-260</code>；<code>models/minicpm_o/components/<wbr>token2wav/<wbr>flow.py:408-448,737-800</code>；<code>models/fishaudio_s2_pro/<wbr>streaming_vocoder.py:43-66</code>；`scheduling/audio_vocoder.py:80-114,116-224`；`scheduling/audio_stream.py:187-239,242-333`；<code>models/fishaudio_s2_pro/<wbr>stages.py:522-552</code>。
 
-## 第 8 步 · 回答播放问题，再跟随 Fish 的输入
+## 第 9 步 · 回答播放问题，再跟随 Fish 的输入
 
 **一句话。** 本章引用的公开耗时不报告 chunk 停顿；Fish S2 Pro 的 vocoder 每个音频帧读取十个 codebook 条目，下一章追溯它们的生产者。
 
 ### 图上是什么
 
-- 第 1 步的播放轴再次出现，第 1 段已经填满，第 2 段标着「准时了吗？」。红线仍是 800 ms 的 deadline。第 4 步的窗口 GPU 耗时和第 6 步的整个请求 QPS，都不能说明下一段是否在红线前就绪。这些公开结果没有报告 chunk 停顿，所以图上写「未报告」，不推断播放流畅。
+- 第 1 步的播放轴再次出现，第 1 段已经填满，第 2 段标着「准时了吗？」。红线仍是 800 ms 的 deadline。第 5 步的窗口 GPU 耗时和第 7 步的整个请求 QPS，都不能说明下一段是否在红线前就绪。这些公开结果没有报告 chunk 停顿，所以图上写「未报告」，不推断播放流畅。
 - `codebook` 是构造声音的选项表。对于一个音频帧，Fish 的十个 codebook 各贡献一个选中的条目，组成 vocoder 输入。
 - 桌面上，十行都从「等待」开始。第 1–5 行先变成 `e1 ready · ?` 到 `e5 ready · ?`，第 6–10 行随后变化。手机把同样的记录排成两行五列，从 `··` 变成 `eᵢ?`。每个 `eᵢ` 是一个选中的条目，橙色 `?` 表示生产者仍未知，因为本章还没有展示生成循环。
 - 计数从 0 个就绪变成 5 个就绪，再变成 10 个输入。十行都到达后，vocoder 从「等待」变成「10 条入」，再变成「1 帧出」。桌面上的输出计数从 0 个音频帧变成 1 个，不是 10 个。手机把同样的变化合进 vocoder 条，最后显示「1 音频帧」。

@@ -14,6 +14,21 @@ general reviewer 修后 GO：12/12、24/24，Step 3 特有冷读洞 0；build、
 
 ---
 
+## 2026-12-12 10:39 PST · lane k1 · Omni-86：Ch.10 状态复用与中止清理拆步
+
+- **范围与选单**：开始 HEAD＝`8edbafc4`，工作树干净。Direction 指定的 Omni-114 已由 `f7b5a249` 推送；逐项复核开放 P0／P1 后，取最老且仍有未修证据的 **Omni-86**。只改 Chapter 10 Step 3、拆分出的 Step 4、后续步号与 Ch.11 回指，配套双语 deep／MDX、生成 transcript、定向审计和本报告；不改其他书或 `.bot/memory/`。本轮形成 **1 项 Omni-86 修复材料**，新增／关闭 finding **0／0**，不自行关闭 finding。
+- **机制与来源**：固定 `sglang-omni@3a31bd72e034db37ce5115a03dd4827b449683be`。Step 3 只讲 codec-state slot 复用：首窗口写入，后续窗口读取，输入由 `25+10=35` 降为 `10`，两边都输出 10 帧新内容。Step 4 单独演 abort：`state_lock` 让下一个 decode 在同一有序 GPU 队列排旧工作之后，状态 slot 可先归还；chunk 读取完成才释放 chunks；复制完成的 `query = true` 才让复制缓冲进入 `pinned_free`。依据 `codec_state_pool.py:120-130`、`code2wav_scheduler.py:296-327,867-928,1185-1227` 和 `test_code2wav_overlap.py:1272-1378`。
+- **呈现与接缝**：Step 3 用七相，手机先演 slot，再演 35 帧无状态基线，末相保留两张紧凑记录。Step 4 用八相，复制缓冲与 slot 共用一张卡，保证每次只改变一个资源；另三张卡分别是 codec-state slot、read-done flag、chunks held。每次变化都有描边高亮，活动及未释放资源为橙色，末相四张卡完成且不再需要橙色图例。原 Steps 4–8 顺延为 5–9，Ch.11 组件、双语 deep／MDX 与 transcript 的回指改到 Step 9。
+- **独立复审与整改**：general reviewer 多轮指出手机缺完成条件、图例与资源状态不符、基线未上演、deep 图外字段未标记、同相多变化和术语过载。逐项改为可见完成条件、四卡单资源变化、plain labels 和明确图外实现边界后，同一 reviewer 终审 **GO，无剩余 scoped must-fix**。两步均 **R1–R6＝12/12**；作者按原十二项核对均 **24/24**，模拟儿童冷读 **0 内容洞**，DOM 证据 **0 最终显示洞**，scoped M/S/F/X＝**2/0/0/0**。以上是作者侧材料，不是协调 verdict 或真实儿童冷读。
+- **最终硬门**：`npm run build` **124 页**通过。Chapter 10 transcript 连续两次 SHA-256 均为 `478ffddb8374b5e3f0822e613affb171540221bd192def7b9e28d767c0602070`，**9 步、0 flags**；Steps 3／4 readability 均 **0 机械问题**；Ch.10／11 deep-check 均 ok；两章 zh-check 均 all clear；英文整章及中文 Steps 3／4 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/omni86-split-audit.json` 记录 **96 stage states、16 deep entries、`failures=[]`、`negativeControlDetected=true`**。覆盖英中桌面、中文 390 px、direct／previous、reduced-motion 和英中四宽 drawer。探针逐相核对状态复用顺序、四张资源卡、两种完成事件、橙色对象、caption／ARIA、SVG 出界／重叠、实际字号、手机纵向预算、drawer 焦点与 KaTeX／表格容纳。最低可见 SVG **10.975 CSS px**；手机 controls 最大底边 **842.625 px**，低于 844 px。负控把末相 chunks 改回 held，审计会拒绝。复跑：`BASE=http://localhost:4974/learning-sglang node .bot/out/omni86-split-audit.mjs`。
+- **图像、环境与剩余**：代表图 `.bot/out/omni86-final/s3-en-final.png`、`.bot/out/omni86-final/s4-en-final.png` 及中文手机图已生成；当前模型不支持图像输入，**PNG 视觉检查和真实儿童冷读继续 unrun**，不声称通过。未运行真实 SGLang-Omni、公开 Python 测试、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4974** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4974`，打开 `http://localhost:4974/learning-sglang/omni/ch/10-vocoder-optimization/?step=3` 和 `?step=4`。下一单元先重读 direction，再取最老且无已推修复的合格 k1 项。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-86，把 Ch.10 Step 3 的状态复用与 Step 4 的中止清理拆成两步，分别讲清 35→10、状态 slot 先归还、读取完成与复制完成。
+general reviewer 终审 GO：两步均 12/12；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 96 stage states＋16 deep states 零失败，含 reduced-motion、负控与手机纵向预算。代表图未目检；Omni-86 不自行关闭。
+---
+
 ## 2026-12-12 08:56 PST · lane k2 · Ch.41 Step 2 来源修正与浏览器清理
 
 - 按复核把双语 deep 与 MDX 的行段出处改为 `linear.py:1179-1195` 的 `_get_shard_offset_mapping`／`_get_shard_size_mapping`。`weight_loader_v2` 在 `1307-1308` 读取这些 helper；本章未量化路径的 `weight_loader` 从 `1329` 开始，并在 `1451-1460` 计算相同的 Q/K/V offset 和 size。`llama.py:818-826` 的 `get_weights_by_name` 只保留为单元测试读回交叉核对，不再当作加载复制出处。Step 3 将引用 `1496`、`1520-1523`、`1539-1542` 的实际 narrow、形状检查与 `copy_`。

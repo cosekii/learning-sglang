@@ -5,7 +5,7 @@
 ### On the stage
 
 - The request route is `preprocessing → tts_engine → vocoder`. This chapter is inside `tts_engine`; the vocoder turns the resulting codes into sound.
-- Ch. 10 Step 8 supplied the frame's ten codebook entries, `c0` through `c9`.
+- Ch. 10 Step 9 supplied the frame's ten codebook entries, `c0` through `c9`.
 - Phase 1 makes Slow AR's one sampling choice for this frame. Sampling means choosing.
 - Phase 2 resets Fast AR's saved inner work and runs Fast call 0. It adds no code.
 - Phase 3 derives `sem_id = c0` from Slow's choice. Phase 4 runs Fast calls 1–9 to fill `c1–c9`.
@@ -19,7 +19,7 @@ $$
 
 | Symbol | What it is | Value | Where it comes from |
 |---|---|---:|---|
-| $N_{\text{frame}}$ | Codebook entries in one frame | 10 | Ch. 10 Step 8 |
+| $N_{\text{frame}}$ | Codebook entries in one frame | 10 | Ch. 10 Step 9 |
 | $N_{\text{Slow}}$ | Entries derived from Slow AR's raw sample: `c0` | 1 | This step |
 | $N_{\text{Fast}}$ | Entries chosen by Fast AR: `c1–c9` | 9 | This step |
 

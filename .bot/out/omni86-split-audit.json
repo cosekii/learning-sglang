@@ -1,0 +1,3382 @@
+{
+  "stageEntries": [
+    {
+      "step": 2,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-direct-s3",
+      "state": {
+        "step": 2,
+        "phase": 0,
+        "counter": "03 / 09",
+        "text": "loops Keep decoder work between windows · 2 of 3 · reuse codec-state slot = one request’s saved decoder work blue = new frames · orange = saved decoder work · grey = old frames decoded again WITHOUT A SLOT the same later window WITH A SLOT one request · first → later empty slot no saved work 10 new waiting vocoder · waiting 0 new frames out input = 10 frames the slot supplies earlier context Constructed input-frame counts, not latency.",
+        "retire": {},
+        "retireFills": {},
+        "aria": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "caption": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.97509765625,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-direct-s3",
+      "state": {
+        "step": 2,
+        "phase": 1,
+        "counter": "03 / 09",
+        "text": "loops Keep decoder work between windows · 2 of 3 · reuse codec-state slot = one request’s saved decoder work blue = new frames · orange = saved decoder work · grey = old frames decoded again WITHOUT A SLOT the same later window WITH A SLOT one request · first → later saved work first window writes 10 new waiting vocoder · waiting 0 new frames out input = 10 frames the slot supplies earlier context Constructed input-frame counts, not latency.",
+        "retire": {},
+        "retireFills": {},
+        "aria": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "caption": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.97509765625,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-direct-s3",
+      "state": {
+        "step": 2,
+        "phase": 2,
+        "counter": "03 / 09",
+        "text": "loops Keep decoder work between windows · 2 of 3 · reuse codec-state slot = one request’s saved decoder work blue = new frames · orange = saved decoder work · grey = old frames decoded again WITHOUT A SLOT the same later window WITH A SLOT one request · first → later saved work saved in the slot 10 new waiting vocoder · waiting 0 new frames out input = 10 frames the slot supplies earlier context Constructed input-frame counts, not latency.",
+        "retire": {},
+        "retireFills": {},
+        "aria": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "caption": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.97509765625,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-direct-s3",
+      "state": {
+        "step": 2,
+        "phase": 3,
+        "counter": "03 / 09",
+        "text": "loops Keep decoder work between windows · 2 of 3 · reuse codec-state slot = one request’s saved decoder work blue = new frames · orange = saved decoder work · grey = old frames decoded again WITHOUT A SLOT the same later window WITH A SLOT one request · first → later saved work later window reads 10 new decode vocoder · 10 in 0 new frames out input = 10 frames the slot supplies earlier context Constructed input-frame counts, not latency.",
+        "retire": {},
+        "retireFills": {},
+        "aria": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "caption": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.97509765625,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-direct-s3",
+      "state": {
+        "step": 2,
+        "phase": 4,
+        "counter": "03 / 09",
+        "text": "loops Keep decoder work between windows · 2 of 3 · reuse codec-state slot = one request’s saved decoder work blue = new frames · orange = saved decoder work · grey = old frames decoded again WITHOUT A SLOT the same later window WITH A SLOT one request · first → later saved work later window reads 10 new decode + emit vocoder · 10 out 10 new frames out input = 10 frames the slot supplies earlier context Constructed input-frame counts, not latency.",
+        "retire": {},
+        "retireFills": {},
+        "aria": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "caption": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.97509765625,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-direct-s3",
+      "state": {
+        "step": 2,
+        "phase": 5,
+        "counter": "03 / 09",
+        "text": "loops Keep decoder work between windows · 2 of 3 · reuse codec-state slot = one request’s saved decoder work blue = new frames · orange = saved decoder work · grey = old frames decoded again WITHOUT A SLOT the same later window 25 old frames decode again 10 new decode + emit vocoder 10 new frames out input = 35 frames 25 + 10 = 35 WITH A SLOT one request · first → later saved work later window reads 10 new decode + emit vocoder · 10 out 10 new frames out input = 10 frames the slot supplies earlier context Constructed input-frame counts, not latency.",
+        "retire": {},
+        "retireFills": {},
+        "aria": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "caption": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.97509765625,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-direct-s3",
+      "state": {
+        "step": 2,
+        "phase": 6,
+        "counter": "03 / 09",
+        "text": "loops Keep decoder work between windows · 2 of 3 · reuse codec-state slot = one request’s saved decoder work blue = new frames · orange = saved decoder work · grey = old frames decoded again WITHOUT A SLOT the same later window 25 old frames decode again 10 new decode + emit vocoder 10 new frames out input = 35 frames 25 + 10 = 35 WITH A SLOT one request · first → later saved work later window reads 10 new decode + emit vocoder · 10 out 10 new frames out input = 10 frames the slot supplies earlier context 35 input frames → 10 input frames · 10 emitted in both The slot replaces repeated decoding with saved decoder work. Constructed input-frame counts, not latency.",
+        "retire": {},
+        "retireFills": {},
+        "aria": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "caption": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.97509765625,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-previous-s3",
+      "state": {
+        "step": 2,
+        "phase": 0,
+        "counter": "03 / 09",
+        "text": "loops Keep decoder work between windows · 2 of 3 · reuse codec-state slot = one request’s saved decoder work blue = new frames · orange = saved decoder work · grey = old frames decoded again WITHOUT A SLOT the same later window 25 old frames decode again 10 new decode + emit vocoder 10 new frames out input = 35 frames 25 + 10 = 35 WITH A SLOT one request · first → later empty slot no saved work 10 new waiting vocoder · waiting 0 new frames out input = 10 frames the slot supplies earlier context 35 input frames → 10 input frames · 10 emitted in both The slot replaces repeated decoding with saved decoder work. Constructed input-frame counts, not latency.",
+        "retire": {},
+        "retireFills": {},
+        "aria": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "caption": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.97509765625,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-previous-s3",
+      "state": {
+        "step": 2,
+        "phase": 1,
+        "counter": "03 / 09",
+        "text": "loops Keep decoder work between windows · 2 of 3 · reuse codec-state slot = one request’s saved decoder work blue = new frames · orange = saved decoder work · grey = old frames decoded again WITHOUT A SLOT the same later window WITH A SLOT one request · first → later saved work first window writes 10 new waiting vocoder · waiting 0 new frames out input = 10 frames the slot supplies earlier context Constructed input-frame counts, not latency.",
+        "retire": {},
+        "retireFills": {},
+        "aria": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "caption": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.97509765625,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-previous-s3",
+      "state": {
+        "step": 2,
+        "phase": 2,
+        "counter": "03 / 09",
+        "text": "loops Keep decoder work between windows · 2 of 3 · reuse codec-state slot = one request’s saved decoder work blue = new frames · orange = saved decoder work · grey = old frames decoded again WITHOUT A SLOT the same later window WITH A SLOT one request · first → later saved work saved in the slot 10 new waiting vocoder · waiting 0 new frames out input = 10 frames the slot supplies earlier context Constructed input-frame counts, not latency.",
+        "retire": {},
+        "retireFills": {},
+        "aria": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "caption": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.97509765625,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-previous-s3",
+      "state": {
+        "step": 2,
+        "phase": 3,
+        "counter": "03 / 09",
+        "text": "loops Keep decoder work between windows · 2 of 3 · reuse codec-state slot = one request’s saved decoder work blue = new frames · orange = saved decoder work · grey = old frames decoded again WITHOUT A SLOT the same later window WITH A SLOT one request · first → later saved work later window reads 10 new decode vocoder · 10 in 0 new frames out input = 10 frames the slot supplies earlier context Constructed input-frame counts, not latency.",
+        "retire": {},
+        "retireFills": {},
+        "aria": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "caption": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.97509765625,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-previous-s3",
+      "state": {
+        "step": 2,
+        "phase": 4,
+        "counter": "03 / 09",
+        "text": "loops Keep decoder work between windows · 2 of 3 · reuse codec-state slot = one request’s saved decoder work blue = new frames · orange = saved decoder work · grey = old frames decoded again WITHOUT A SLOT the same later window WITH A SLOT one request · first → later saved work later window reads 10 new decode + emit vocoder · 10 out 10 new frames out input = 10 frames the slot supplies earlier context Constructed input-frame counts, not latency.",
+        "retire": {},
+        "retireFills": {},
+        "aria": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "caption": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.97509765625,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-previous-s3",
+      "state": {
+        "step": 2,
+        "phase": 5,
+        "counter": "03 / 09",
+        "text": "loops Keep decoder work between windows · 2 of 3 · reuse codec-state slot = one request’s saved decoder work blue = new frames · orange = saved decoder work · grey = old frames decoded again WITHOUT A SLOT the same later window 25 old frames decode again 10 new decode + emit vocoder 10 new frames out input = 35 frames 25 + 10 = 35 WITH A SLOT one request · first → later saved work later window reads 10 new decode + emit vocoder · 10 out 10 new frames out input = 10 frames the slot supplies earlier context Constructed input-frame counts, not latency.",
+        "retire": {},
+        "retireFills": {},
+        "aria": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "caption": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.97509765625,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-previous-s3",
+      "state": {
+        "step": 2,
+        "phase": 6,
+        "counter": "03 / 09",
+        "text": "loops Keep decoder work between windows · 2 of 3 · reuse codec-state slot = one request’s saved decoder work blue = new frames · orange = saved decoder work · grey = old frames decoded again WITHOUT A SLOT the same later window 25 old frames decode again 10 new decode + emit vocoder 10 new frames out input = 35 frames 25 + 10 = 35 WITH A SLOT one request · first → later saved work later window reads 10 new decode + emit vocoder · 10 out 10 new frames out input = 10 frames the slot supplies earlier context 35 input frames → 10 input frames · 10 emitted in both The slot replaces repeated decoding with saved decoder work. Constructed input-frame counts, not latency.",
+        "retire": {},
+        "retireFills": {},
+        "aria": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "caption": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.97509765625,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-direct-s3",
+      "state": {
+        "step": 2,
+        "phase": 0,
+        "counter": "03 / 09",
+        "text": "循环 在窗口之间保留解码工作 · 2 / 3 · 复用 codec-state slot = 一个请求已存的解码工作 蓝 = 新帧 · 橙 = 已存解码工作 · 灰 = 再次解码的旧帧 不用 SLOT 同一个后续窗口 使用 SLOT 同一个请求 · 首窗口 → 后续 空 slot 没有已存工作 10 帧新内容 等待 vocoder · 等待 0 帧新内容输出 输入 = 10 帧 slot 提供旧上下文 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999970915527344,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-direct-s3",
+      "state": {
+        "step": 2,
+        "phase": 1,
+        "counter": "03 / 09",
+        "text": "循环 在窗口之间保留解码工作 · 2 / 3 · 复用 codec-state slot = 一个请求已存的解码工作 蓝 = 新帧 · 橙 = 已存解码工作 · 灰 = 再次解码的旧帧 不用 SLOT 同一个后续窗口 使用 SLOT 同一个请求 · 首窗口 → 后续 已存工作 首窗口写入 10 帧新内容 等待 vocoder · 等待 0 帧新内容输出 输入 = 10 帧 slot 提供旧上下文 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999970915527344,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-direct-s3",
+      "state": {
+        "step": 2,
+        "phase": 2,
+        "counter": "03 / 09",
+        "text": "循环 在窗口之间保留解码工作 · 2 / 3 · 复用 codec-state slot = 一个请求已存的解码工作 蓝 = 新帧 · 橙 = 已存解码工作 · 灰 = 再次解码的旧帧 不用 SLOT 同一个后续窗口 使用 SLOT 同一个请求 · 首窗口 → 后续 已存工作 已存入 slot 10 帧新内容 等待 vocoder · 等待 0 帧新内容输出 输入 = 10 帧 slot 提供旧上下文 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999970915527344,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-direct-s3",
+      "state": {
+        "step": 2,
+        "phase": 3,
+        "counter": "03 / 09",
+        "text": "循环 在窗口之间保留解码工作 · 2 / 3 · 复用 codec-state slot = 一个请求已存的解码工作 蓝 = 新帧 · 橙 = 已存解码工作 · 灰 = 再次解码的旧帧 不用 SLOT 同一个后续窗口 使用 SLOT 同一个请求 · 首窗口 → 后续 已存工作 后续窗口读取 10 帧新内容 解码 vocoder · 10 帧入 0 帧新内容输出 输入 = 10 帧 slot 提供旧上下文 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999970915527344,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-direct-s3",
+      "state": {
+        "step": 2,
+        "phase": 4,
+        "counter": "03 / 09",
+        "text": "循环 在窗口之间保留解码工作 · 2 / 3 · 复用 codec-state slot = 一个请求已存的解码工作 蓝 = 新帧 · 橙 = 已存解码工作 · 灰 = 再次解码的旧帧 不用 SLOT 同一个后续窗口 使用 SLOT 同一个请求 · 首窗口 → 后续 已存工作 后续窗口读取 10 帧新内容 解码并输出 vocoder · 10 帧出 10 帧新内容输出 输入 = 10 帧 slot 提供旧上下文 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999970915527344,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-direct-s3",
+      "state": {
+        "step": 2,
+        "phase": 5,
+        "counter": "03 / 09",
+        "text": "循环 在窗口之间保留解码工作 · 2 / 3 · 复用 codec-state slot = 一个请求已存的解码工作 蓝 = 新帧 · 橙 = 已存解码工作 · 灰 = 再次解码的旧帧 不用 SLOT 同一个后续窗口 25 帧旧内容 再次解码 10 帧新内容 解码并输出 vocoder 10 帧新内容输出 输入 = 35 帧 25 + 10 = 35 使用 SLOT 同一个请求 · 首窗口 → 后续 已存工作 后续窗口读取 10 帧新内容 解码并输出 vocoder · 10 帧出 10 帧新内容输出 输入 = 10 帧 slot 提供旧上下文 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999970915527344,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-direct-s3",
+      "state": {
+        "step": 2,
+        "phase": 6,
+        "counter": "03 / 09",
+        "text": "循环 在窗口之间保留解码工作 · 2 / 3 · 复用 codec-state slot = 一个请求已存的解码工作 蓝 = 新帧 · 橙 = 已存解码工作 · 灰 = 再次解码的旧帧 不用 SLOT 同一个后续窗口 25 帧旧内容 再次解码 10 帧新内容 解码并输出 vocoder 10 帧新内容输出 输入 = 35 帧 25 + 10 = 35 使用 SLOT 同一个请求 · 首窗口 → 后续 已存工作 后续窗口读取 10 帧新内容 解码并输出 vocoder · 10 帧出 10 帧新内容输出 输入 = 10 帧 slot 提供旧上下文 35 帧输入 → 10 帧输入 · 两种都输出 10 帧 slot 用已存解码工作替代重复解码。 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999970915527344,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-previous-s3",
+      "state": {
+        "step": 2,
+        "phase": 0,
+        "counter": "03 / 09",
+        "text": "循环 在窗口之间保留解码工作 · 2 / 3 · 复用 codec-state slot = 一个请求已存的解码工作 蓝 = 新帧 · 橙 = 已存解码工作 · 灰 = 再次解码的旧帧 不用 SLOT 同一个后续窗口 使用 SLOT 同一个请求 · 首窗口 → 后续 空 slot 没有已存工作 10 帧新内容 等待 vocoder · 等待 0 帧新内容输出 输入 = 10 帧 slot 提供旧上下文 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999970915527344,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-previous-s3",
+      "state": {
+        "step": 2,
+        "phase": 1,
+        "counter": "03 / 09",
+        "text": "循环 在窗口之间保留解码工作 · 2 / 3 · 复用 codec-state slot = 一个请求已存的解码工作 蓝 = 新帧 · 橙 = 已存解码工作 · 灰 = 再次解码的旧帧 不用 SLOT 同一个后续窗口 使用 SLOT 同一个请求 · 首窗口 → 后续 已存工作 首窗口写入 10 帧新内容 等待 vocoder · 等待 0 帧新内容输出 输入 = 10 帧 slot 提供旧上下文 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999970915527344,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-previous-s3",
+      "state": {
+        "step": 2,
+        "phase": 2,
+        "counter": "03 / 09",
+        "text": "循环 在窗口之间保留解码工作 · 2 / 3 · 复用 codec-state slot = 一个请求已存的解码工作 蓝 = 新帧 · 橙 = 已存解码工作 · 灰 = 再次解码的旧帧 不用 SLOT 同一个后续窗口 使用 SLOT 同一个请求 · 首窗口 → 后续 已存工作 已存入 slot 10 帧新内容 等待 vocoder · 等待 0 帧新内容输出 输入 = 10 帧 slot 提供旧上下文 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999970915527344,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-previous-s3",
+      "state": {
+        "step": 2,
+        "phase": 3,
+        "counter": "03 / 09",
+        "text": "循环 在窗口之间保留解码工作 · 2 / 3 · 复用 codec-state slot = 一个请求已存的解码工作 蓝 = 新帧 · 橙 = 已存解码工作 · 灰 = 再次解码的旧帧 不用 SLOT 同一个后续窗口 使用 SLOT 同一个请求 · 首窗口 → 后续 已存工作 后续窗口读取 10 帧新内容 解码 vocoder · 10 帧入 0 帧新内容输出 输入 = 10 帧 slot 提供旧上下文 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999970915527344,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-previous-s3",
+      "state": {
+        "step": 2,
+        "phase": 4,
+        "counter": "03 / 09",
+        "text": "循环 在窗口之间保留解码工作 · 2 / 3 · 复用 codec-state slot = 一个请求已存的解码工作 蓝 = 新帧 · 橙 = 已存解码工作 · 灰 = 再次解码的旧帧 不用 SLOT 同一个后续窗口 使用 SLOT 同一个请求 · 首窗口 → 后续 已存工作 后续窗口读取 10 帧新内容 解码并输出 vocoder · 10 帧出 10 帧新内容输出 输入 = 10 帧 slot 提供旧上下文 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999970915527344,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-previous-s3",
+      "state": {
+        "step": 2,
+        "phase": 5,
+        "counter": "03 / 09",
+        "text": "循环 在窗口之间保留解码工作 · 2 / 3 · 复用 codec-state slot = 一个请求已存的解码工作 蓝 = 新帧 · 橙 = 已存解码工作 · 灰 = 再次解码的旧帧 不用 SLOT 同一个后续窗口 25 帧旧内容 再次解码 10 帧新内容 解码并输出 vocoder 10 帧新内容输出 输入 = 35 帧 25 + 10 = 35 使用 SLOT 同一个请求 · 首窗口 → 后续 已存工作 后续窗口读取 10 帧新内容 解码并输出 vocoder · 10 帧出 10 帧新内容输出 输入 = 10 帧 slot 提供旧上下文 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999970915527344,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-previous-s3",
+      "state": {
+        "step": 2,
+        "phase": 6,
+        "counter": "03 / 09",
+        "text": "循环 在窗口之间保留解码工作 · 2 / 3 · 复用 codec-state slot = 一个请求已存的解码工作 蓝 = 新帧 · 橙 = 已存解码工作 · 灰 = 再次解码的旧帧 不用 SLOT 同一个后续窗口 25 帧旧内容 再次解码 10 帧新内容 解码并输出 vocoder 10 帧新内容输出 输入 = 35 帧 25 + 10 = 35 使用 SLOT 同一个请求 · 首窗口 → 后续 已存工作 后续窗口读取 10 帧新内容 解码并输出 vocoder · 10 帧出 10 帧新内容输出 输入 = 10 帧 slot 提供旧上下文 35 帧输入 → 10 帧输入 · 两种都输出 10 帧 slot 用已存解码工作替代重复解码。 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999970915527344,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-direct-s3",
+      "state": {
+        "step": 2,
+        "phase": 0,
+        "counter": "03 / 09",
+        "text": "循环 保留解码工作 · 2/3 · 复用 slot = 一个请求已存的解码工作 蓝新帧 · 橙保留 · 灰重算 使用 SLOT 同一个请求 · 首窗口 → 后续 空 slot 没有已存工作 10 帧新内容 等待 vocoder · 等待 0 帧新内容输出 输入 = 10 帧 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999995565257352,
+        "svgHeight": 399.84375,
+        "captionY": 638.5625,
+        "controlsBottom": 836.734375,
+        "documentHeight": 888
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-direct-s3",
+      "state": {
+        "step": 2,
+        "phase": 1,
+        "counter": "03 / 09",
+        "text": "循环 保留解码工作 · 2/3 · 复用 slot = 一个请求已存的解码工作 蓝新帧 · 橙保留 · 灰重算 使用 SLOT 同一个请求 · 首窗口 → 后续 已存工作 首窗口写入 10 帧新内容 等待 vocoder · 等待 0 帧新内容输出 输入 = 10 帧 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999995565257352,
+        "svgHeight": 399.84375,
+        "captionY": 638.5625,
+        "controlsBottom": 836.734375,
+        "documentHeight": 888
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-direct-s3",
+      "state": {
+        "step": 2,
+        "phase": 2,
+        "counter": "03 / 09",
+        "text": "循环 保留解码工作 · 2/3 · 复用 slot = 一个请求已存的解码工作 蓝新帧 · 橙保留 · 灰重算 使用 SLOT 同一个请求 · 首窗口 → 后续 已存工作 已存入 slot 10 帧新内容 等待 vocoder · 等待 0 帧新内容输出 输入 = 10 帧 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999995565257352,
+        "svgHeight": 399.84375,
+        "captionY": 638.5625,
+        "controlsBottom": 836.734375,
+        "documentHeight": 888
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-direct-s3",
+      "state": {
+        "step": 2,
+        "phase": 3,
+        "counter": "03 / 09",
+        "text": "循环 保留解码工作 · 2/3 · 复用 slot = 一个请求已存的解码工作 蓝新帧 · 橙保留 · 灰重算 使用 SLOT 同一个请求 · 首窗口 → 后续 已存工作 后续窗口读取 10 帧新内容 解码 vocoder · 10 帧入 0 帧新内容输出 输入 = 10 帧 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999995565257352,
+        "svgHeight": 399.84375,
+        "captionY": 638.5625,
+        "controlsBottom": 836.734375,
+        "documentHeight": 888
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-direct-s3",
+      "state": {
+        "step": 2,
+        "phase": 4,
+        "counter": "03 / 09",
+        "text": "循环 保留解码工作 · 2/3 · 复用 slot = 一个请求已存的解码工作 蓝新帧 · 橙保留 · 灰重算 使用 SLOT 同一个请求 · 首窗口 → 后续 已存工作 后续窗口读取 10 帧新内容 解码并输出 vocoder · 10 帧出 10 帧新内容输出 输入 = 10 帧 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999995565257352,
+        "svgHeight": 399.84375,
+        "captionY": 638.5625,
+        "controlsBottom": 836.734375,
+        "documentHeight": 888
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-direct-s3",
+      "state": {
+        "step": 2,
+        "phase": 5,
+        "counter": "03 / 09",
+        "text": "循环 保留解码工作 · 2/3 · 复用 slot = 一个请求已存的解码工作 蓝新帧 · 橙保留 · 灰重算 不用 SLOT 同一个后续窗口 25 帧旧内容 再次解码 10 帧新内容 解码并输出 vocoder 10 帧新内容输出 输入 = 35 帧 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999995565257352,
+        "svgHeight": 399.84375,
+        "captionY": 638.5625,
+        "controlsBottom": 836.734375,
+        "documentHeight": 888
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-direct-s3",
+      "state": {
+        "step": 2,
+        "phase": 6,
+        "counter": "03 / 09",
+        "text": "循环 保留解码工作 · 2/3 · 复用 slot = 一个请求已存的解码工作 蓝新帧 · 橙保留 · 灰重算 不用 SLOT 35 帧入 25 + 10 10 帧新输出 使用 SLOT 10 帧入 已存上下文 10 帧新输出 35 → 10 帧输入 两种都输出 10 帧新内容。 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999995565257352,
+        "svgHeight": 399.84375,
+        "captionY": 638.5625,
+        "controlsBottom": 836.734375,
+        "documentHeight": 888
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-previous-s3",
+      "state": {
+        "step": 2,
+        "phase": 0,
+        "counter": "03 / 09",
+        "text": "循环 保留解码工作 · 2/3 · 复用 slot = 一个请求已存的解码工作 蓝新帧 · 橙保留 · 灰重算 使用 SLOT 同一个请求 · 首窗口 → 后续 空 slot 没有已存工作 10 帧新内容 等待 vocoder · 等待 0 帧新内容输出 输入 = 10 帧 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999995565257352,
+        "svgHeight": 399.84375,
+        "captionY": 638.5625,
+        "controlsBottom": 836.734375,
+        "documentHeight": 888
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-previous-s3",
+      "state": {
+        "step": 2,
+        "phase": 1,
+        "counter": "03 / 09",
+        "text": "循环 保留解码工作 · 2/3 · 复用 slot = 一个请求已存的解码工作 蓝新帧 · 橙保留 · 灰重算 使用 SLOT 同一个请求 · 首窗口 → 后续 已存工作 首窗口写入 10 帧新内容 等待 vocoder · 等待 0 帧新内容输出 输入 = 10 帧 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999995565257352,
+        "svgHeight": 399.84375,
+        "captionY": 638.5625,
+        "controlsBottom": 836.734375,
+        "documentHeight": 888
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-previous-s3",
+      "state": {
+        "step": 2,
+        "phase": 2,
+        "counter": "03 / 09",
+        "text": "循环 保留解码工作 · 2/3 · 复用 slot = 一个请求已存的解码工作 蓝新帧 · 橙保留 · 灰重算 使用 SLOT 同一个请求 · 首窗口 → 后续 已存工作 已存入 slot 10 帧新内容 等待 vocoder · 等待 0 帧新内容输出 输入 = 10 帧 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999995565257352,
+        "svgHeight": 399.84375,
+        "captionY": 638.5625,
+        "controlsBottom": 836.734375,
+        "documentHeight": 888
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-previous-s3",
+      "state": {
+        "step": 2,
+        "phase": 3,
+        "counter": "03 / 09",
+        "text": "循环 保留解码工作 · 2/3 · 复用 slot = 一个请求已存的解码工作 蓝新帧 · 橙保留 · 灰重算 使用 SLOT 同一个请求 · 首窗口 → 后续 已存工作 后续窗口读取 10 帧新内容 解码 vocoder · 10 帧入 0 帧新内容输出 输入 = 10 帧 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999995565257352,
+        "svgHeight": 399.84375,
+        "captionY": 638.5625,
+        "controlsBottom": 836.734375,
+        "documentHeight": 888
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-previous-s3",
+      "state": {
+        "step": 2,
+        "phase": 4,
+        "counter": "03 / 09",
+        "text": "循环 保留解码工作 · 2/3 · 复用 slot = 一个请求已存的解码工作 蓝新帧 · 橙保留 · 灰重算 使用 SLOT 同一个请求 · 首窗口 → 后续 已存工作 后续窗口读取 10 帧新内容 解码并输出 vocoder · 10 帧出 10 帧新内容输出 输入 = 10 帧 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999995565257352,
+        "svgHeight": 399.84375,
+        "captionY": 638.5625,
+        "controlsBottom": 836.734375,
+        "documentHeight": 888
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-previous-s3",
+      "state": {
+        "step": 2,
+        "phase": 5,
+        "counter": "03 / 09",
+        "text": "循环 保留解码工作 · 2/3 · 复用 slot = 一个请求已存的解码工作 蓝新帧 · 橙保留 · 灰重算 不用 SLOT 同一个后续窗口 25 帧旧内容 再次解码 10 帧新内容 解码并输出 vocoder 10 帧新内容输出 输入 = 35 帧 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999995565257352,
+        "svgHeight": 399.84375,
+        "captionY": 638.5625,
+        "controlsBottom": 836.734375,
+        "documentHeight": 888
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-previous-s3",
+      "state": {
+        "step": 2,
+        "phase": 6,
+        "counter": "03 / 09",
+        "text": "循环 保留解码工作 · 2/3 · 复用 slot = 一个请求已存的解码工作 蓝新帧 · 橙保留 · 灰重算 不用 SLOT 35 帧入 25 + 10 10 帧新输出 使用 SLOT 10 帧入 已存上下文 10 帧新输出 35 → 10 帧输入 两种都输出 10 帧新内容。 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999995565257352,
+        "svgHeight": 399.84375,
+        "captionY": 638.5625,
+        "controlsBottom": 836.734375,
+        "documentHeight": 888
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-reduced-s3",
+      "state": {
+        "step": 2,
+        "phase": 6,
+        "counter": "03 / 09",
+        "text": "loops Keep decoder work between windows · 2 of 3 · reuse codec-state slot = one request’s saved decoder work blue = new frames · orange = saved decoder work · grey = old frames decoded again WITHOUT A SLOT the same later window 25 old frames decode again 10 new decode + emit vocoder 10 new frames out input = 35 frames 25 + 10 = 35 WITH A SLOT one request · first → later saved work later window reads 10 new decode + emit vocoder · 10 out 10 new frames out input = 10 frames the slot supplies earlier context 35 input frames → 10 input frames · 10 emitted in both The slot replaces repeated decoding with saved decoder work. Constructed input-frame counts, not latency.",
+        "retire": {},
+        "retireFills": {},
+        "aria": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "caption": "A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.97509765625,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-reduced-s3",
+      "state": {
+        "step": 2,
+        "phase": 6,
+        "counter": "03 / 09",
+        "text": "循环 在窗口之间保留解码工作 · 2 / 3 · 复用 codec-state slot = 一个请求已存的解码工作 蓝 = 新帧 · 橙 = 已存解码工作 · 灰 = 再次解码的旧帧 不用 SLOT 同一个后续窗口 25 帧旧内容 再次解码 10 帧新内容 解码并输出 vocoder 10 帧新内容输出 输入 = 35 帧 25 + 10 = 35 使用 SLOT 同一个请求 · 首窗口 → 后续 已存工作 后续窗口读取 10 帧新内容 解码并输出 vocoder · 10 帧出 10 帧新内容输出 输入 = 10 帧 slot 提供旧上下文 35 帧输入 → 10 帧输入 · 两种都输出 10 帧 slot 用已存解码工作替代重复解码。 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999970915527344,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 2,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-reduced-s3",
+      "state": {
+        "step": 2,
+        "phase": 6,
+        "counter": "03 / 09",
+        "text": "循环 保留解码工作 · 2/3 · 复用 slot = 一个请求已存的解码工作 蓝新帧 · 橙保留 · 灰重算 不用 SLOT 35 帧入 25 + 10 10 帧新输出 使用 SLOT 10 帧入 已存上下文 10 帧新输出 35 → 10 帧输入 两种都输出 10 帧新内容。 构造的输入帧数，不是耗时。",
+        "retire": {},
+        "retireFills": {},
+        "aria": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "caption": "codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999995565257352,
+        "svgHeight": 399.84375,
+        "captionY": 638.5625,
+        "controlsBottom": 836.734375,
+        "documentHeight": 888
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 0,
+        "counter": "04 / 09",
+        "text": "loops Release resources after abort · 2 of 3 · cleanup orange = saved or not yet released · red = unsafe immediate reuse codec-state slot = saved decoder state · copy buffer = pinned GPU → CPU memory state_lock = decode order lock · next decode follows old on one ordered GPU queue read-done flag = last queued read complete · copy-done check = copy complete pinned_free = copy buffer reusable after its copy completes copy buffer copy running copy active → codec-state slot codec slot 0 state slot only → read-done flag not recorded checks last read → chunks held not retired chunks owned by A ✗ immediate reuse → a queued window reads freed chunks The read event and the copy event finish independently. constructed phase order · cleanup checks may complete in another order Constructed abort · cleanup checks may differ",
+        "retire": {
+          "slots": "active",
+          "codec": "held",
+          "event": "not-recorded",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "var(--gen-soft)",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "caption": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000006062499999,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 1,
+        "counter": "04 / 09",
+        "text": "loops Release resources after abort · 2 of 3 · cleanup orange = saved or not yet released · red = unsafe immediate reuse codec-state slot = saved decoder state · copy buffer = pinned GPU → CPU memory state_lock = decode order lock · next decode follows old on one ordered GPU queue read-done flag = last queued read complete · copy-done check = copy complete pinned_free = copy buffer reusable after its copy completes copy buffer copy → retired copy retired → codec-state slot codec slot 0 state slot only → read-done flag not recorded checks last read → chunks held not retired chunks owned by A ✗ immediate reuse → a queued window reads freed chunks The read event and the copy event finish independently. constructed phase order · cleanup checks may complete in another order Constructed abort · cleanup checks may differ",
+        "retire": {
+          "slots": "retired",
+          "codec": "held",
+          "event": "not-recorded",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "var(--gen-soft)",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "caption": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000006062499999,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 2,
+        "counter": "04 / 09",
+        "text": "loops Release resources after abort · 2 of 3 · cleanup orange = saved or not yet released · red = unsafe immediate reuse codec-state slot = saved decoder state · copy buffer = pinned GPU → CPU memory state_lock = decode order lock · next decode follows old on one ordered GPU queue read-done flag = last queued read complete · copy-done check = copy complete pinned_free = copy buffer reusable after its copy completes copy buffer copy → retired copy retired → codec-state slot 0 → None state slot only → read-done flag not recorded checks last read → chunks held not retired chunks owned by A ✗ immediate reuse → a queued window reads freed chunks The read event and the copy event finish independently. constructed phase order · cleanup checks may complete in another order Constructed abort · cleanup checks may differ",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "not-recorded",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "caption": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000006062499999,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 3,
+        "counter": "04 / 09",
+        "text": "loops Release resources after abort · 2 of 3 · cleanup orange = saved or not yet released · red = unsafe immediate reuse codec-state slot = saved decoder state · copy buffer = pinned GPU → CPU memory state_lock = decode order lock · next decode follows old on one ordered GPU queue read-done flag = last queued read complete · copy-done check = copy complete pinned_free = copy buffer reusable after its copy completes copy buffer copy → retired copy retired → codec-state slot 0 → None state slot only → read-done flag false checks last read → chunks held not retired chunks owned by A ✗ immediate reuse → a queued window reads freed chunks The read event and the copy event finish independently. constructed phase order · cleanup checks may complete in another order Constructed abort · cleanup checks may differ",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "waiting",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "caption": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000006062499999,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 4,
+        "counter": "04 / 09",
+        "text": "loops Release resources after abort · 2 of 3 · cleanup orange = saved or not yet released · red = unsafe immediate reuse codec-state slot = saved decoder state · copy buffer = pinned GPU → CPU memory state_lock = decode order lock · next decode follows old on one ordered GPU queue read-done flag = last queued read complete · copy-done check = copy complete pinned_free = copy buffer reusable after its copy completes copy buffer copy → retired copy retired → codec-state slot 0 → None state slot only → read-done flag false checks last read → chunks held [A] → held reader active ✗ immediate reuse → a queued window reads freed chunks The read event and the copy event finish independently. constructed phase order · cleanup checks may complete in another order Constructed abort · cleanup checks may differ",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "waiting",
+          "chunks": "held"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "caption": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000006062499999,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 5,
+        "counter": "04 / 09",
+        "text": "loops Release resources after abort · 2 of 3 · cleanup orange = saved or not yet released · red = unsafe immediate reuse codec-state slot = saved decoder state · copy buffer = pinned GPU → CPU memory state_lock = decode order lock · next decode follows old on one ordered GPU queue read-done flag = last queued read complete · copy-done check = copy complete pinned_free = copy buffer reusable after its copy completes copy buffer copy → retired copy retired → codec-state slot 0 → None state slot only → read-done flag false → true last read complete → chunks held [A] → held reader active ✗ immediate reuse → a queued window reads freed chunks The read event and the copy event finish independently. constructed phase order · cleanup checks may complete in another order Constructed abort · cleanup checks may differ",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "done",
+          "chunks": "held"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "caption": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000006062499999,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 6,
+        "counter": "04 / 09",
+        "text": "loops Release resources after abort · 2 of 3 · cleanup orange = saved or not yet released · red = unsafe immediate reuse codec-state slot = saved decoder state · copy buffer = pinned GPU → CPU memory state_lock = decode order lock · next decode follows old on one ordered GPU queue read-done flag = last queued read complete · copy-done check = copy complete pinned_free = copy buffer reusable after its copy completes copy buffer copy → retired copy retired → codec-state slot 0 → None state slot only → read-done flag false → true last read complete → chunks held [A] → [] memory released ✗ immediate reuse → a queued window reads freed chunks The read event and the copy event finish independently. constructed phase order · cleanup checks may complete in another order Constructed abort · cleanup checks may differ",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "done",
+          "chunks": "released"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "white"
+        },
+        "aria": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "caption": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000006062499999,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 7,
+        "counter": "04 / 09",
+        "text": "loops Release resources after abort · 2 of 3 · cleanup all four cards finished · red = unsafe immediate reuse codec-state slot = saved decoder state · copy buffer = pinned GPU → CPU memory state_lock = decode order lock · next decode follows old on one ordered GPU queue read-done flag = last queued read complete · copy-done check = copy complete pinned_free = copy buffer reusable after its copy completes copy buffer query = true copy complete · reusable → codec-state slot 0 → None state slot only → read-done flag false → true last read complete → chunks held [A] → [] memory released ✗ immediate reuse → a queued window reads freed chunks ✓ read done → chunks released · copy done → pinned_free The read event and the copy event finish independently. constructed phase order · cleanup checks may complete in another order codec slot returned · chunks released · copy buffer reusable Constructed abort · cleanup checks may differ",
+        "retire": {
+          "slots": "free",
+          "codec": "released",
+          "event": "done",
+          "chunks": "released"
+        },
+        "retireFills": {
+          "slots": "white",
+          "codec": "white",
+          "event": "white",
+          "chunks": "white"
+        },
+        "aria": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "caption": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000006062499999,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 0,
+        "counter": "04 / 09",
+        "text": "loops Release resources after abort · 2 of 3 · cleanup orange = saved or not yet released · red = unsafe immediate reuse codec-state slot = saved decoder state · copy buffer = pinned GPU → CPU memory state_lock = decode order lock · next decode follows old on one ordered GPU queue read-done flag = last queued read complete · copy-done check = copy complete pinned_free = copy buffer reusable after its copy completes copy buffer copy running copy active → codec-state slot codec slot 0 state slot only → read-done flag not recorded checks last read → chunks held not retired chunks owned by A ✗ immediate reuse → a queued window reads freed chunks The read event and the copy event finish independently. constructed phase order · cleanup checks may complete in another order Constructed abort · cleanup checks may differ",
+        "retire": {
+          "slots": "active",
+          "codec": "held",
+          "event": "not-recorded",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "var(--gen-soft)",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "caption": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000006062499999,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 1,
+        "counter": "04 / 09",
+        "text": "loops Release resources after abort · 2 of 3 · cleanup orange = saved or not yet released · red = unsafe immediate reuse codec-state slot = saved decoder state · copy buffer = pinned GPU → CPU memory state_lock = decode order lock · next decode follows old on one ordered GPU queue read-done flag = last queued read complete · copy-done check = copy complete pinned_free = copy buffer reusable after its copy completes copy buffer copy → retired copy retired → codec-state slot codec slot 0 state slot only → read-done flag not recorded checks last read → chunks held not retired chunks owned by A ✗ immediate reuse → a queued window reads freed chunks The read event and the copy event finish independently. constructed phase order · cleanup checks may complete in another order Constructed abort · cleanup checks may differ",
+        "retire": {
+          "slots": "retired",
+          "codec": "held",
+          "event": "not-recorded",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "var(--gen-soft)",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "caption": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000006062499999,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 2,
+        "counter": "04 / 09",
+        "text": "loops Release resources after abort · 2 of 3 · cleanup orange = saved or not yet released · red = unsafe immediate reuse codec-state slot = saved decoder state · copy buffer = pinned GPU → CPU memory state_lock = decode order lock · next decode follows old on one ordered GPU queue read-done flag = last queued read complete · copy-done check = copy complete pinned_free = copy buffer reusable after its copy completes copy buffer copy → retired copy retired → codec-state slot 0 → None state slot only → read-done flag not recorded checks last read → chunks held not retired chunks owned by A ✗ immediate reuse → a queued window reads freed chunks The read event and the copy event finish independently. constructed phase order · cleanup checks may complete in another order Constructed abort · cleanup checks may differ",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "not-recorded",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "caption": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000006062499999,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 3,
+        "counter": "04 / 09",
+        "text": "loops Release resources after abort · 2 of 3 · cleanup orange = saved or not yet released · red = unsafe immediate reuse codec-state slot = saved decoder state · copy buffer = pinned GPU → CPU memory state_lock = decode order lock · next decode follows old on one ordered GPU queue read-done flag = last queued read complete · copy-done check = copy complete pinned_free = copy buffer reusable after its copy completes copy buffer copy → retired copy retired → codec-state slot 0 → None state slot only → read-done flag false checks last read → chunks held not retired chunks owned by A ✗ immediate reuse → a queued window reads freed chunks The read event and the copy event finish independently. constructed phase order · cleanup checks may complete in another order Constructed abort · cleanup checks may differ",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "waiting",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "caption": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000006062499999,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 4,
+        "counter": "04 / 09",
+        "text": "loops Release resources after abort · 2 of 3 · cleanup orange = saved or not yet released · red = unsafe immediate reuse codec-state slot = saved decoder state · copy buffer = pinned GPU → CPU memory state_lock = decode order lock · next decode follows old on one ordered GPU queue read-done flag = last queued read complete · copy-done check = copy complete pinned_free = copy buffer reusable after its copy completes copy buffer copy → retired copy retired → codec-state slot 0 → None state slot only → read-done flag false checks last read → chunks held [A] → held reader active ✗ immediate reuse → a queued window reads freed chunks The read event and the copy event finish independently. constructed phase order · cleanup checks may complete in another order Constructed abort · cleanup checks may differ",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "waiting",
+          "chunks": "held"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "caption": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000006062499999,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 5,
+        "counter": "04 / 09",
+        "text": "loops Release resources after abort · 2 of 3 · cleanup orange = saved or not yet released · red = unsafe immediate reuse codec-state slot = saved decoder state · copy buffer = pinned GPU → CPU memory state_lock = decode order lock · next decode follows old on one ordered GPU queue read-done flag = last queued read complete · copy-done check = copy complete pinned_free = copy buffer reusable after its copy completes copy buffer copy → retired copy retired → codec-state slot 0 → None state slot only → read-done flag false → true last read complete → chunks held [A] → held reader active ✗ immediate reuse → a queued window reads freed chunks The read event and the copy event finish independently. constructed phase order · cleanup checks may complete in another order Constructed abort · cleanup checks may differ",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "done",
+          "chunks": "held"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "caption": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000006062499999,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 6,
+        "counter": "04 / 09",
+        "text": "loops Release resources after abort · 2 of 3 · cleanup orange = saved or not yet released · red = unsafe immediate reuse codec-state slot = saved decoder state · copy buffer = pinned GPU → CPU memory state_lock = decode order lock · next decode follows old on one ordered GPU queue read-done flag = last queued read complete · copy-done check = copy complete pinned_free = copy buffer reusable after its copy completes copy buffer copy → retired copy retired → codec-state slot 0 → None state slot only → read-done flag false → true last read complete → chunks held [A] → [] memory released ✗ immediate reuse → a queued window reads freed chunks The read event and the copy event finish independently. constructed phase order · cleanup checks may complete in another order Constructed abort · cleanup checks may differ",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "done",
+          "chunks": "released"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "white"
+        },
+        "aria": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "caption": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000006062499999,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 7,
+        "counter": "04 / 09",
+        "text": "loops Release resources after abort · 2 of 3 · cleanup all four cards finished · red = unsafe immediate reuse codec-state slot = saved decoder state · copy buffer = pinned GPU → CPU memory state_lock = decode order lock · next decode follows old on one ordered GPU queue read-done flag = last queued read complete · copy-done check = copy complete pinned_free = copy buffer reusable after its copy completes copy buffer query = true copy complete · reusable → codec-state slot 0 → None state slot only → read-done flag false → true last read complete → chunks held [A] → [] memory released ✗ immediate reuse → a queued window reads freed chunks ✓ read done → chunks released · copy done → pinned_free The read event and the copy event finish independently. constructed phase order · cleanup checks may complete in another order codec slot returned · chunks released · copy buffer reusable Constructed abort · cleanup checks may differ",
+        "retire": {
+          "slots": "free",
+          "codec": "released",
+          "event": "done",
+          "chunks": "released"
+        },
+        "retireFills": {
+          "slots": "white",
+          "codec": "white",
+          "event": "white",
+          "chunks": "white"
+        },
+        "aria": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "caption": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000006062499999,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 0,
+        "counter": "04 / 09",
+        "text": "循环 中止后释放资源 · 2 / 3 · 清理 橙 = 已存或暂未释放 · 红 = 立即复用不安全 codec-state slot = 已存解码状态 · 复制缓冲 = GPU → CPU 的 pinned 内存 state_lock = decode 顺序锁 · 下一个 decode 在同一有序 GPU 队列排旧工作之后 读取完成标记 = 最后一次排队读取完成 · 复制完成检查 = 复制完成 pinned_free = 复制完成后可再次分配的复制缓冲 copy buffer 复制中 复制进行中 → codec-state slot codec slot 0 只还状态 slot → read-done flag 尚未记录 检查最后读取 → chunks held 尚未退役 chunks 仍属 A ✗ 中止就复用 → 排队窗口读到已释放的 chunks 读取事件和复制事件各自独立完成。 构造相位顺序 · 清理检查可能按另一顺序完成 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "active",
+          "codec": "held",
+          "event": "not-recorded",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "var(--gen-soft)",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000000574062499,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 1,
+        "counter": "04 / 09",
+        "text": "循环 中止后释放资源 · 2 / 3 · 清理 橙 = 已存或暂未释放 · 红 = 立即复用不安全 codec-state slot = 已存解码状态 · 复制缓冲 = GPU → CPU 的 pinned 内存 state_lock = decode 顺序锁 · 下一个 decode 在同一有序 GPU 队列排旧工作之后 读取完成标记 = 最后一次排队读取完成 · 复制完成检查 = 复制完成 pinned_free = 复制完成后可再次分配的复制缓冲 copy buffer 复制 → 已退役 复制已退役 → codec-state slot codec slot 0 只还状态 slot → read-done flag 尚未记录 检查最后读取 → chunks held 尚未退役 chunks 仍属 A ✗ 中止就复用 → 排队窗口读到已释放的 chunks 读取事件和复制事件各自独立完成。 构造相位顺序 · 清理检查可能按另一顺序完成 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "held",
+          "event": "not-recorded",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "var(--gen-soft)",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000000574062499,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 2,
+        "counter": "04 / 09",
+        "text": "循环 中止后释放资源 · 2 / 3 · 清理 橙 = 已存或暂未释放 · 红 = 立即复用不安全 codec-state slot = 已存解码状态 · 复制缓冲 = GPU → CPU 的 pinned 内存 state_lock = decode 顺序锁 · 下一个 decode 在同一有序 GPU 队列排旧工作之后 读取完成标记 = 最后一次排队读取完成 · 复制完成检查 = 复制完成 pinned_free = 复制完成后可再次分配的复制缓冲 copy buffer 复制 → 已退役 复制已退役 → codec-state slot 0 → None 只还状态 slot → read-done flag 尚未记录 检查最后读取 → chunks held 尚未退役 chunks 仍属 A ✗ 中止就复用 → 排队窗口读到已释放的 chunks 读取事件和复制事件各自独立完成。 构造相位顺序 · 清理检查可能按另一顺序完成 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "not-recorded",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000000574062499,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 3,
+        "counter": "04 / 09",
+        "text": "循环 中止后释放资源 · 2 / 3 · 清理 橙 = 已存或暂未释放 · 红 = 立即复用不安全 codec-state slot = 已存解码状态 · 复制缓冲 = GPU → CPU 的 pinned 内存 state_lock = decode 顺序锁 · 下一个 decode 在同一有序 GPU 队列排旧工作之后 读取完成标记 = 最后一次排队读取完成 · 复制完成检查 = 复制完成 pinned_free = 复制完成后可再次分配的复制缓冲 copy buffer 复制 → 已退役 复制已退役 → codec-state slot 0 → None 只还状态 slot → read-done flag false 检查最后读取 → chunks held 尚未退役 chunks 仍属 A ✗ 中止就复用 → 排队窗口读到已释放的 chunks 读取事件和复制事件各自独立完成。 构造相位顺序 · 清理检查可能按另一顺序完成 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "waiting",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000000574062499,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 4,
+        "counter": "04 / 09",
+        "text": "循环 中止后释放资源 · 2 / 3 · 清理 橙 = 已存或暂未释放 · 红 = 立即复用不安全 codec-state slot = 已存解码状态 · 复制缓冲 = GPU → CPU 的 pinned 内存 state_lock = decode 顺序锁 · 下一个 decode 在同一有序 GPU 队列排旧工作之后 读取完成标记 = 最后一次排队读取完成 · 复制完成检查 = 复制完成 pinned_free = 复制完成后可再次分配的复制缓冲 copy buffer 复制 → 已退役 复制已退役 → codec-state slot 0 → None 只还状态 slot → read-done flag false 检查最后读取 → chunks held [A] → 保留 旧读者未停 ✗ 中止就复用 → 排队窗口读到已释放的 chunks 读取事件和复制事件各自独立完成。 构造相位顺序 · 清理检查可能按另一顺序完成 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "waiting",
+          "chunks": "held"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000000574062499,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 5,
+        "counter": "04 / 09",
+        "text": "循环 中止后释放资源 · 2 / 3 · 清理 橙 = 已存或暂未释放 · 红 = 立即复用不安全 codec-state slot = 已存解码状态 · 复制缓冲 = GPU → CPU 的 pinned 内存 state_lock = decode 顺序锁 · 下一个 decode 在同一有序 GPU 队列排旧工作之后 读取完成标记 = 最后一次排队读取完成 · 复制完成检查 = 复制完成 pinned_free = 复制完成后可再次分配的复制缓冲 copy buffer 复制 → 已退役 复制已退役 → codec-state slot 0 → None 只还状态 slot → read-done flag false → true 最后读取完成 → chunks held [A] → 保留 旧读者未停 ✗ 中止就复用 → 排队窗口读到已释放的 chunks 读取事件和复制事件各自独立完成。 构造相位顺序 · 清理检查可能按另一顺序完成 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "done",
+          "chunks": "held"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000000574062499,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 6,
+        "counter": "04 / 09",
+        "text": "循环 中止后释放资源 · 2 / 3 · 清理 橙 = 已存或暂未释放 · 红 = 立即复用不安全 codec-state slot = 已存解码状态 · 复制缓冲 = GPU → CPU 的 pinned 内存 state_lock = decode 顺序锁 · 下一个 decode 在同一有序 GPU 队列排旧工作之后 读取完成标记 = 最后一次排队读取完成 · 复制完成检查 = 复制完成 pinned_free = 复制完成后可再次分配的复制缓冲 copy buffer 复制 → 已退役 复制已退役 → codec-state slot 0 → None 只还状态 slot → read-done flag false → true 最后读取完成 → chunks held [A] → [] 内存真正释放 ✗ 中止就复用 → 排队窗口读到已释放的 chunks 读取事件和复制事件各自独立完成。 构造相位顺序 · 清理检查可能按另一顺序完成 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "done",
+          "chunks": "released"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "white"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000000574062499,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 7,
+        "counter": "04 / 09",
+        "text": "循环 中止后释放资源 · 2 / 3 · 清理 四张卡都完成 · 红 = 立即复用不安全 codec-state slot = 已存解码状态 · 复制缓冲 = GPU → CPU 的 pinned 内存 state_lock = decode 顺序锁 · 下一个 decode 在同一有序 GPU 队列排旧工作之后 读取完成标记 = 最后一次排队读取完成 · 复制完成检查 = 复制完成 pinned_free = 复制完成后可再次分配的复制缓冲 copy buffer query = true 复制完成 · 可复用 → codec-state slot 0 → None 只还状态 slot → read-done flag false → true 最后读取完成 → chunks held [A] → [] 内存真正释放 ✗ 中止就复用 → 排队窗口读到已释放的 chunks ✓ 读取完成 → chunks 释放 · 复制完成 → pinned_free 读取事件和复制事件各自独立完成。 构造相位顺序 · 清理检查可能按另一顺序完成 codec slot 已归还 · chunks 已释放 · 复制缓冲可复用 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "free",
+          "codec": "released",
+          "event": "done",
+          "chunks": "released"
+        },
+        "retireFills": {
+          "slots": "white",
+          "codec": "white",
+          "event": "white",
+          "chunks": "white"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000000574062499,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 0,
+        "counter": "04 / 09",
+        "text": "循环 中止后释放资源 · 2 / 3 · 清理 橙 = 已存或暂未释放 · 红 = 立即复用不安全 codec-state slot = 已存解码状态 · 复制缓冲 = GPU → CPU 的 pinned 内存 state_lock = decode 顺序锁 · 下一个 decode 在同一有序 GPU 队列排旧工作之后 读取完成标记 = 最后一次排队读取完成 · 复制完成检查 = 复制完成 pinned_free = 复制完成后可再次分配的复制缓冲 copy buffer 复制中 复制进行中 → codec-state slot codec slot 0 只还状态 slot → read-done flag 尚未记录 检查最后读取 → chunks held 尚未退役 chunks 仍属 A ✗ 中止就复用 → 排队窗口读到已释放的 chunks 读取事件和复制事件各自独立完成。 构造相位顺序 · 清理检查可能按另一顺序完成 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "active",
+          "codec": "held",
+          "event": "not-recorded",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "var(--gen-soft)",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000000574062499,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 1,
+        "counter": "04 / 09",
+        "text": "循环 中止后释放资源 · 2 / 3 · 清理 橙 = 已存或暂未释放 · 红 = 立即复用不安全 codec-state slot = 已存解码状态 · 复制缓冲 = GPU → CPU 的 pinned 内存 state_lock = decode 顺序锁 · 下一个 decode 在同一有序 GPU 队列排旧工作之后 读取完成标记 = 最后一次排队读取完成 · 复制完成检查 = 复制完成 pinned_free = 复制完成后可再次分配的复制缓冲 copy buffer 复制 → 已退役 复制已退役 → codec-state slot codec slot 0 只还状态 slot → read-done flag 尚未记录 检查最后读取 → chunks held 尚未退役 chunks 仍属 A ✗ 中止就复用 → 排队窗口读到已释放的 chunks 读取事件和复制事件各自独立完成。 构造相位顺序 · 清理检查可能按另一顺序完成 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "held",
+          "event": "not-recorded",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "var(--gen-soft)",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000000574062499,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 2,
+        "counter": "04 / 09",
+        "text": "循环 中止后释放资源 · 2 / 3 · 清理 橙 = 已存或暂未释放 · 红 = 立即复用不安全 codec-state slot = 已存解码状态 · 复制缓冲 = GPU → CPU 的 pinned 内存 state_lock = decode 顺序锁 · 下一个 decode 在同一有序 GPU 队列排旧工作之后 读取完成标记 = 最后一次排队读取完成 · 复制完成检查 = 复制完成 pinned_free = 复制完成后可再次分配的复制缓冲 copy buffer 复制 → 已退役 复制已退役 → codec-state slot 0 → None 只还状态 slot → read-done flag 尚未记录 检查最后读取 → chunks held 尚未退役 chunks 仍属 A ✗ 中止就复用 → 排队窗口读到已释放的 chunks 读取事件和复制事件各自独立完成。 构造相位顺序 · 清理检查可能按另一顺序完成 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "not-recorded",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000000574062499,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 3,
+        "counter": "04 / 09",
+        "text": "循环 中止后释放资源 · 2 / 3 · 清理 橙 = 已存或暂未释放 · 红 = 立即复用不安全 codec-state slot = 已存解码状态 · 复制缓冲 = GPU → CPU 的 pinned 内存 state_lock = decode 顺序锁 · 下一个 decode 在同一有序 GPU 队列排旧工作之后 读取完成标记 = 最后一次排队读取完成 · 复制完成检查 = 复制完成 pinned_free = 复制完成后可再次分配的复制缓冲 copy buffer 复制 → 已退役 复制已退役 → codec-state slot 0 → None 只还状态 slot → read-done flag false 检查最后读取 → chunks held 尚未退役 chunks 仍属 A ✗ 中止就复用 → 排队窗口读到已释放的 chunks 读取事件和复制事件各自独立完成。 构造相位顺序 · 清理检查可能按另一顺序完成 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "waiting",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000000574062499,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 4,
+        "counter": "04 / 09",
+        "text": "循环 中止后释放资源 · 2 / 3 · 清理 橙 = 已存或暂未释放 · 红 = 立即复用不安全 codec-state slot = 已存解码状态 · 复制缓冲 = GPU → CPU 的 pinned 内存 state_lock = decode 顺序锁 · 下一个 decode 在同一有序 GPU 队列排旧工作之后 读取完成标记 = 最后一次排队读取完成 · 复制完成检查 = 复制完成 pinned_free = 复制完成后可再次分配的复制缓冲 copy buffer 复制 → 已退役 复制已退役 → codec-state slot 0 → None 只还状态 slot → read-done flag false 检查最后读取 → chunks held [A] → 保留 旧读者未停 ✗ 中止就复用 → 排队窗口读到已释放的 chunks 读取事件和复制事件各自独立完成。 构造相位顺序 · 清理检查可能按另一顺序完成 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "waiting",
+          "chunks": "held"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000000574062499,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 5,
+        "counter": "04 / 09",
+        "text": "循环 中止后释放资源 · 2 / 3 · 清理 橙 = 已存或暂未释放 · 红 = 立即复用不安全 codec-state slot = 已存解码状态 · 复制缓冲 = GPU → CPU 的 pinned 内存 state_lock = decode 顺序锁 · 下一个 decode 在同一有序 GPU 队列排旧工作之后 读取完成标记 = 最后一次排队读取完成 · 复制完成检查 = 复制完成 pinned_free = 复制完成后可再次分配的复制缓冲 copy buffer 复制 → 已退役 复制已退役 → codec-state slot 0 → None 只还状态 slot → read-done flag false → true 最后读取完成 → chunks held [A] → 保留 旧读者未停 ✗ 中止就复用 → 排队窗口读到已释放的 chunks 读取事件和复制事件各自独立完成。 构造相位顺序 · 清理检查可能按另一顺序完成 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "done",
+          "chunks": "held"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000000574062499,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 6,
+        "counter": "04 / 09",
+        "text": "循环 中止后释放资源 · 2 / 3 · 清理 橙 = 已存或暂未释放 · 红 = 立即复用不安全 codec-state slot = 已存解码状态 · 复制缓冲 = GPU → CPU 的 pinned 内存 state_lock = decode 顺序锁 · 下一个 decode 在同一有序 GPU 队列排旧工作之后 读取完成标记 = 最后一次排队读取完成 · 复制完成检查 = 复制完成 pinned_free = 复制完成后可再次分配的复制缓冲 copy buffer 复制 → 已退役 复制已退役 → codec-state slot 0 → None 只还状态 slot → read-done flag false → true 最后读取完成 → chunks held [A] → [] 内存真正释放 ✗ 中止就复用 → 排队窗口读到已释放的 chunks 读取事件和复制事件各自独立完成。 构造相位顺序 · 清理检查可能按另一顺序完成 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "done",
+          "chunks": "released"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "white"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000000574062499,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 7,
+        "counter": "04 / 09",
+        "text": "循环 中止后释放资源 · 2 / 3 · 清理 四张卡都完成 · 红 = 立即复用不安全 codec-state slot = 已存解码状态 · 复制缓冲 = GPU → CPU 的 pinned 内存 state_lock = decode 顺序锁 · 下一个 decode 在同一有序 GPU 队列排旧工作之后 读取完成标记 = 最后一次排队读取完成 · 复制完成检查 = 复制完成 pinned_free = 复制完成后可再次分配的复制缓冲 copy buffer query = true 复制完成 · 可复用 → codec-state slot 0 → None 只还状态 slot → read-done flag false → true 最后读取完成 → chunks held [A] → [] 内存真正释放 ✗ 中止就复用 → 排队窗口读到已释放的 chunks ✓ 读取完成 → chunks 释放 · 复制完成 → pinned_free 读取事件和复制事件各自独立完成。 构造相位顺序 · 清理检查可能按另一顺序完成 codec slot 已归还 · chunks 已释放 · 复制缓冲可复用 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "free",
+          "codec": "released",
+          "event": "done",
+          "chunks": "released"
+        },
+        "retireFills": {
+          "slots": "white",
+          "codec": "white",
+          "event": "white",
+          "chunks": "white"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000000574062499,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 0,
+        "counter": "04 / 09",
+        "text": "循环 中止后的清理 · 2/3 橙 = 保留 · 红 = 危险复用 codec-state slot = 已存解码状态 复制缓冲 = GPU → CPU 内存 有序 GPU 队列 = 旧 decode → 下一个 decode state_lock = decode 顺序锁 读完 ≠ 复制完 copy buffer 复制中 codec-state slot codec slot 0 read-done flag 尚未记录 chunks held 尚未退役 ✗ 立即复用 旧窗口读到已释放 chunks 读取与复制独立完成 · 清理顺序可不同 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "active",
+          "codec": "held",
+          "event": "not-recorded",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "var(--gen-soft)",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999999885416667,
+        "svgHeight": 405.734375,
+        "captionY": 644.453125,
+        "controlsBottom": 842.625,
+        "documentHeight": 894
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 1,
+        "counter": "04 / 09",
+        "text": "循环 中止后的清理 · 2/3 橙 = 保留 · 红 = 危险复用 codec-state slot = 已存解码状态 复制缓冲 = GPU → CPU 内存 有序 GPU 队列 = 旧 decode → 下一个 decode state_lock = decode 顺序锁 读完 ≠ 复制完 copy buffer 复制 → 已退役 codec-state slot codec slot 0 read-done flag 尚未记录 chunks held 尚未退役 ✗ 立即复用 旧窗口读到已释放 chunks 读取与复制独立完成 · 清理顺序可不同 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "held",
+          "event": "not-recorded",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "var(--gen-soft)",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999999885416667,
+        "svgHeight": 405.734375,
+        "captionY": 644.453125,
+        "controlsBottom": 842.625,
+        "documentHeight": 894
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 2,
+        "counter": "04 / 09",
+        "text": "循环 中止后的清理 · 2/3 橙 = 保留 · 红 = 危险复用 codec-state slot = 已存解码状态 复制缓冲 = GPU → CPU 内存 有序 GPU 队列 = 旧 decode → 下一个 decode state_lock = decode 顺序锁 读完 ≠ 复制完 copy buffer 复制 → 已退役 codec-state slot 0 → None read-done flag 尚未记录 chunks held 尚未退役 ✗ 立即复用 旧窗口读到已释放 chunks 读取与复制独立完成 · 清理顺序可不同 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "not-recorded",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999999885416667,
+        "svgHeight": 405.734375,
+        "captionY": 644.453125,
+        "controlsBottom": 842.625,
+        "documentHeight": 894
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 3,
+        "counter": "04 / 09",
+        "text": "循环 中止后的清理 · 2/3 橙 = 保留 · 红 = 危险复用 codec-state slot = 已存解码状态 复制缓冲 = GPU → CPU 内存 有序 GPU 队列 = 旧 decode → 下一个 decode state_lock = decode 顺序锁 读完 ≠ 复制完 copy buffer 复制 → 已退役 codec-state slot 0 → None read-done flag false chunks held 尚未退役 ✗ 立即复用 旧窗口读到已释放 chunks 读取与复制独立完成 · 清理顺序可不同 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "waiting",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999999885416667,
+        "svgHeight": 405.734375,
+        "captionY": 644.453125,
+        "controlsBottom": 842.625,
+        "documentHeight": 894
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 4,
+        "counter": "04 / 09",
+        "text": "循环 中止后的清理 · 2/3 橙 = 保留 · 红 = 危险复用 codec-state slot = 已存解码状态 复制缓冲 = GPU → CPU 内存 有序 GPU 队列 = 旧 decode → 下一个 decode state_lock = decode 顺序锁 读完 ≠ 复制完 copy buffer 复制 → 已退役 codec-state slot 0 → None read-done flag false chunks held [A] → 保留 ✗ 立即复用 旧窗口读到已释放 chunks 读取与复制独立完成 · 清理顺序可不同 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "waiting",
+          "chunks": "held"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999999885416667,
+        "svgHeight": 405.734375,
+        "captionY": 644.453125,
+        "controlsBottom": 842.625,
+        "documentHeight": 894
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 5,
+        "counter": "04 / 09",
+        "text": "循环 中止后的清理 · 2/3 橙 = 保留 · 红 = 危险复用 codec-state slot = 已存解码状态 复制缓冲 = GPU → CPU 内存 有序 GPU 队列 = 旧 decode → 下一个 decode state_lock = decode 顺序锁 读完 ≠ 复制完 copy buffer 复制 → 已退役 codec-state slot 0 → None read-done flag false → true chunks held [A] → 保留 ✗ 立即复用 旧窗口读到已释放 chunks 读取与复制独立完成 · 清理顺序可不同 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "done",
+          "chunks": "held"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999999885416667,
+        "svgHeight": 405.734375,
+        "captionY": 644.453125,
+        "controlsBottom": 842.625,
+        "documentHeight": 894
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 6,
+        "counter": "04 / 09",
+        "text": "循环 中止后的清理 · 2/3 橙 = 保留 · 红 = 危险复用 codec-state slot = 已存解码状态 复制缓冲 = GPU → CPU 内存 有序 GPU 队列 = 旧 decode → 下一个 decode state_lock = decode 顺序锁 读完 ≠ 复制完 copy buffer 复制 → 已退役 codec-state slot 0 → None read-done flag false → true chunks held [A] → [] ✗ 立即复用 旧窗口读到已释放 chunks 读取与复制独立完成 · 清理顺序可不同 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "done",
+          "chunks": "released"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "white"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999999885416667,
+        "svgHeight": 405.734375,
+        "captionY": 644.453125,
+        "controlsBottom": 842.625,
+        "documentHeight": 894
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-direct-s4",
+      "state": {
+        "step": 3,
+        "phase": 7,
+        "counter": "04 / 09",
+        "text": "循环 中止后的清理 · 2/3 四张卡都完成 · 红 = 立即复用不安全 codec-state slot = 已存解码状态 复制缓冲 = GPU → CPU 内存 有序 GPU 队列 = 旧 decode → 下一个 decode state_lock = decode 顺序锁 读完 ≠ 复制完 copy buffer query = true codec-state slot 0 → None read-done flag false → true chunks held [A] → [] ✗ 立即复用 旧窗口读到已释放 chunks ✓ 读完 → chunks 释放 · 复制完 → pinned_free 读取与复制独立完成 · 清理顺序可不同 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "free",
+          "codec": "released",
+          "event": "done",
+          "chunks": "released"
+        },
+        "retireFills": {
+          "slots": "white",
+          "codec": "white",
+          "event": "white",
+          "chunks": "white"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999999885416667,
+        "svgHeight": 405.734375,
+        "captionY": 644.453125,
+        "controlsBottom": 842.625,
+        "documentHeight": 894
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 0,
+        "counter": "04 / 09",
+        "text": "循环 中止后的清理 · 2/3 橙 = 保留 · 红 = 危险复用 codec-state slot = 已存解码状态 复制缓冲 = GPU → CPU 内存 有序 GPU 队列 = 旧 decode → 下一个 decode state_lock = decode 顺序锁 读完 ≠ 复制完 copy buffer 复制中 codec-state slot codec slot 0 read-done flag 尚未记录 chunks held 尚未退役 ✗ 立即复用 旧窗口读到已释放 chunks 读取与复制独立完成 · 清理顺序可不同 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "active",
+          "codec": "held",
+          "event": "not-recorded",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "var(--gen-soft)",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999999885416667,
+        "svgHeight": 405.734375,
+        "captionY": 644.453125,
+        "controlsBottom": 842.625,
+        "documentHeight": 894
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 1,
+        "counter": "04 / 09",
+        "text": "循环 中止后的清理 · 2/3 橙 = 保留 · 红 = 危险复用 codec-state slot = 已存解码状态 复制缓冲 = GPU → CPU 内存 有序 GPU 队列 = 旧 decode → 下一个 decode state_lock = decode 顺序锁 读完 ≠ 复制完 copy buffer 复制 → 已退役 codec-state slot codec slot 0 read-done flag 尚未记录 chunks held 尚未退役 ✗ 立即复用 旧窗口读到已释放 chunks 读取与复制独立完成 · 清理顺序可不同 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "held",
+          "event": "not-recorded",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "var(--gen-soft)",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999999885416667,
+        "svgHeight": 405.734375,
+        "captionY": 644.453125,
+        "controlsBottom": 842.625,
+        "documentHeight": 894
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 2,
+        "counter": "04 / 09",
+        "text": "循环 中止后的清理 · 2/3 橙 = 保留 · 红 = 危险复用 codec-state slot = 已存解码状态 复制缓冲 = GPU → CPU 内存 有序 GPU 队列 = 旧 decode → 下一个 decode state_lock = decode 顺序锁 读完 ≠ 复制完 copy buffer 复制 → 已退役 codec-state slot 0 → None read-done flag 尚未记录 chunks held 尚未退役 ✗ 立即复用 旧窗口读到已释放 chunks 读取与复制独立完成 · 清理顺序可不同 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "not-recorded",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999999885416667,
+        "svgHeight": 405.734375,
+        "captionY": 644.453125,
+        "controlsBottom": 842.625,
+        "documentHeight": 894
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 3,
+        "counter": "04 / 09",
+        "text": "循环 中止后的清理 · 2/3 橙 = 保留 · 红 = 危险复用 codec-state slot = 已存解码状态 复制缓冲 = GPU → CPU 内存 有序 GPU 队列 = 旧 decode → 下一个 decode state_lock = decode 顺序锁 读完 ≠ 复制完 copy buffer 复制 → 已退役 codec-state slot 0 → None read-done flag false chunks held 尚未退役 ✗ 立即复用 旧窗口读到已释放 chunks 读取与复制独立完成 · 清理顺序可不同 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "waiting",
+          "chunks": "not-retired"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999999885416667,
+        "svgHeight": 405.734375,
+        "captionY": 644.453125,
+        "controlsBottom": 842.625,
+        "documentHeight": 894
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 4,
+        "counter": "04 / 09",
+        "text": "循环 中止后的清理 · 2/3 橙 = 保留 · 红 = 危险复用 codec-state slot = 已存解码状态 复制缓冲 = GPU → CPU 内存 有序 GPU 队列 = 旧 decode → 下一个 decode state_lock = decode 顺序锁 读完 ≠ 复制完 copy buffer 复制 → 已退役 codec-state slot 0 → None read-done flag false chunks held [A] → 保留 ✗ 立即复用 旧窗口读到已释放 chunks 读取与复制独立完成 · 清理顺序可不同 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "waiting",
+          "chunks": "held"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999999885416667,
+        "svgHeight": 405.734375,
+        "captionY": 644.453125,
+        "controlsBottom": 842.625,
+        "documentHeight": 894
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 5,
+        "counter": "04 / 09",
+        "text": "循环 中止后的清理 · 2/3 橙 = 保留 · 红 = 危险复用 codec-state slot = 已存解码状态 复制缓冲 = GPU → CPU 内存 有序 GPU 队列 = 旧 decode → 下一个 decode state_lock = decode 顺序锁 读完 ≠ 复制完 copy buffer 复制 → 已退役 codec-state slot 0 → None read-done flag false → true chunks held [A] → 保留 ✗ 立即复用 旧窗口读到已释放 chunks 读取与复制独立完成 · 清理顺序可不同 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "done",
+          "chunks": "held"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "var(--gen-soft)"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999999885416667,
+        "svgHeight": 405.734375,
+        "captionY": 644.453125,
+        "controlsBottom": 842.625,
+        "documentHeight": 894
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 6,
+        "counter": "04 / 09",
+        "text": "循环 中止后的清理 · 2/3 橙 = 保留 · 红 = 危险复用 codec-state slot = 已存解码状态 复制缓冲 = GPU → CPU 内存 有序 GPU 队列 = 旧 decode → 下一个 decode state_lock = decode 顺序锁 读完 ≠ 复制完 copy buffer 复制 → 已退役 codec-state slot 0 → None read-done flag false → true chunks held [A] → [] ✗ 立即复用 旧窗口读到已释放 chunks 读取与复制独立完成 · 清理顺序可不同 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "retired",
+          "codec": "released",
+          "event": "done",
+          "chunks": "released"
+        },
+        "retireFills": {
+          "slots": "var(--gen-soft)",
+          "codec": "white",
+          "event": "white",
+          "chunks": "white"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999999885416667,
+        "svgHeight": 405.734375,
+        "captionY": 644.453125,
+        "controlsBottom": 842.625,
+        "documentHeight": 894
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-previous-s4",
+      "state": {
+        "step": 3,
+        "phase": 7,
+        "counter": "04 / 09",
+        "text": "循环 中止后的清理 · 2/3 四张卡都完成 · 红 = 立即复用不安全 codec-state slot = 已存解码状态 复制缓冲 = GPU → CPU 内存 有序 GPU 队列 = 旧 decode → 下一个 decode state_lock = decode 顺序锁 读完 ≠ 复制完 copy buffer query = true codec-state slot 0 → None read-done flag false → true chunks held [A] → [] ✗ 立即复用 旧窗口读到已释放 chunks ✓ 读完 → chunks 释放 · 复制完 → pinned_free 读取与复制独立完成 · 清理顺序可不同 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "free",
+          "codec": "released",
+          "event": "done",
+          "chunks": "released"
+        },
+        "retireFills": {
+          "slots": "white",
+          "codec": "white",
+          "event": "white",
+          "chunks": "white"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999999885416667,
+        "svgHeight": 405.734375,
+        "captionY": 644.453125,
+        "controlsBottom": 842.625,
+        "documentHeight": 894
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "en-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "en"
+      },
+      "tag": "en-desktop-reduced-s4",
+      "state": {
+        "step": 3,
+        "phase": 7,
+        "counter": "04 / 09",
+        "text": "loops Release resources after abort · 2 of 3 · cleanup all four cards finished · red = unsafe immediate reuse codec-state slot = saved decoder state · copy buffer = pinned GPU → CPU memory state_lock = decode order lock · next decode follows old on one ordered GPU queue read-done flag = last queued read complete · copy-done check = copy complete pinned_free = copy buffer reusable after its copy completes copy buffer query = true copy complete · reusable → codec-state slot 0 → None state slot only → read-done flag false → true last read complete → chunks held [A] → [] memory released ✗ immediate reuse → a queued window reads freed chunks ✓ read done → chunks released · copy done → pinned_free The read event and the copy event finish independently. constructed phase order · cleanup checks may complete in another order codec slot returned · chunks released · copy buffer reusable Constructed abort · cleanup checks may differ",
+        "retire": {
+          "slots": "free",
+          "codec": "released",
+          "event": "done",
+          "chunks": "released"
+        },
+        "retireFills": {
+          "slots": "white",
+          "codec": "white",
+          "event": "white",
+          "chunks": "white"
+        },
+        "aria": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "caption": "After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000006062499999,
+        "svgHeight": 540.3125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-desktop",
+        "width": 1440,
+        "height": 900,
+        "lang": "zh"
+      },
+      "tag": "zh-desktop-reduced-s4",
+      "state": {
+        "step": 3,
+        "phase": 7,
+        "counter": "04 / 09",
+        "text": "循环 中止后释放资源 · 2 / 3 · 清理 四张卡都完成 · 红 = 立即复用不安全 codec-state slot = 已存解码状态 · 复制缓冲 = GPU → CPU 的 pinned 内存 state_lock = decode 顺序锁 · 下一个 decode 在同一有序 GPU 队列排旧工作之后 读取完成标记 = 最后一次排队读取完成 · 复制完成检查 = 复制完成 pinned_free = 复制完成后可再次分配的复制缓冲 copy buffer query = true 复制完成 · 可复用 → codec-state slot 0 → None 只还状态 slot → read-done flag false → true 最后读取完成 → chunks held [A] → [] 内存真正释放 ✗ 中止就复用 → 排队窗口读到已释放的 chunks ✓ 读取完成 → chunks 释放 · 复制完成 → pinned_free 读取事件和复制事件各自独立完成。 构造相位顺序 · 清理检查可能按另一顺序完成 codec slot 已归还 · chunks 已释放 · 复制缓冲可复用 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "free",
+          "codec": "released",
+          "event": "done",
+          "chunks": "released"
+        },
+        "retireFills": {
+          "slots": "white",
+          "codec": "white",
+          "event": "white",
+          "chunks": "white"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 1,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 11.000000574062499,
+        "svgHeight": 578.703125,
+        "captionY": 708.34375,
+        "controlsBottom": 848.40625,
+        "documentHeight": 900
+      }
+    },
+    {
+      "step": 3,
+      "config": {
+        "name": "zh-390",
+        "width": 390,
+        "height": 844,
+        "lang": "zh"
+      },
+      "tag": "zh-390-reduced-s4",
+      "state": {
+        "step": 3,
+        "phase": 7,
+        "counter": "04 / 09",
+        "text": "循环 中止后的清理 · 2/3 四张卡都完成 · 红 = 立即复用不安全 codec-state slot = 已存解码状态 复制缓冲 = GPU → CPU 内存 有序 GPU 队列 = 旧 decode → 下一个 decode state_lock = decode 顺序锁 读完 ≠ 复制完 copy buffer query = true codec-state slot 0 → None read-done flag false → true chunks held [A] → [] ✗ 立即复用 旧窗口读到已释放 chunks ✓ 读完 → chunks 释放 · 复制完 → pinned_free 读取与复制独立完成 · 清理顺序可不同 构造中止例 · 清理检查顺序可不同",
+        "retire": {
+          "slots": "free",
+          "codec": "released",
+          "event": "done",
+          "chunks": "released"
+        },
+        "retireFills": {
+          "slots": "white",
+          "codec": "white",
+          "event": "white",
+          "chunks": "white"
+        },
+        "aria": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "caption": "中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。",
+        "capLines": 2,
+        "clipped": [],
+        "overlaps": [],
+        "minFont": 10.999999885416667,
+        "svgHeight": 405.734375,
+        "captionY": 644.453125,
+        "controlsBottom": 842.625,
+        "documentHeight": 894
+      }
+    }
+  ],
+  "deepEntries": [
+    {
+      "tag": "en-1440-s3",
+      "open": true,
+      "expanded": "true",
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "overflows": [],
+      "minFont": 10.97509765625,
+      "text": "Step 3 · Keep decoder work between windows One sentence. A codec-state slot retains one stream’s decoder state, so its later window decodes only 10 new frames instead of reading 25 old frames again. On the stage A codec-state slot is storage for one request’s saved decoder work. The left panel repeats Step 1: 25 old frames and 10 new frames enter the vocoder. On the right, one slot changes from empty slot to saved work when the first window writes it. The later window then changes the same slot to later window reads and gives the vocoder only 10 new frames. The right vocoder changes from waiting to 10 in and 10 out; its output counter changes from 0 to 10. Both panels emit the same number of new frames. Orange is saved work, grey is old input decoded again, and blue is new input and output. Phones play the slot-backed panel first, then the 35-frame baseline, then compact WITHOUT and WITH records: 35 inputs against 10, with 10 new outputs on both sides. Formula and symbols Istateless=c+n,Islot=nI_{\\mathrm{stateless}}=c+n,\\qquad I_{\\mathrm{slot}}=nIstateless​=c+n,Islot​=n SymbolMeaningSourcecccOld frames decoded again without a slotStep 1, 25nnnNew frames in the later windowStep 1, 10IstatelessI_{\\mathrm{stateless}}Istateless​Input frames without retained stateCalculated here, 35IslotI_{\\mathrm{slot}}Islot​Input frames with retained stateCalculated here, 10 The numbers on the stage Istateless=25+10=35,Islot=10I_{\\mathrm{stateless}}=25+10=35,\\qquad I_{\\mathrm{slot}}=10Istateless​=25+10=35,Islot​=10 The slot avoids 25 input frames in this later window. This is a frame-count comparison, not a 3.5× latency claim. The slot also consumes memory, and writing the first state adds work. Implementation boundaries · not drawn The slot holds earlier attention K/V, meaning the keys and values from Learning SGLang Ch. 2, plus small convolution buffers that join one window to the next. Their ring and overlap layouts are deliberately not covered. A stream claims its slot when its first codes arrive, and only later windows can reuse that first state. Slots are finite: if none is free, that request keeps the stateless left-context path for its lifetime. A stream ending before its first full window also decodes without slot state. Next The next step follows abort cleanup for the same request. It separates the codec-state slot from the copy buffer and gives chunk reads and the copy their own completion events. Sources: components/codec_state_pool.py:13-24,63-130; components/code2wav_scheduler.py:197-205,296-327,867-928,999-1011,1185-1227,1230-1246,1283-1300; components/code2wav.py:380-402,419-462."
+    },
+    {
+      "tag": "en-360-s3",
+      "open": true,
+      "expanded": "true",
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "overflows": [],
+      "minFont": 10.999953152573529,
+      "text": "Step 3 · Keep decoder work between windows One sentence. A codec-state slot retains one stream’s decoder state, so its later window decodes only 10 new frames instead of reading 25 old frames again. On the stage A codec-state slot is storage for one request’s saved decoder work. The left panel repeats Step 1: 25 old frames and 10 new frames enter the vocoder. On the right, one slot changes from empty slot to saved work when the first window writes it. The later window then changes the same slot to later window reads and gives the vocoder only 10 new frames. The right vocoder changes from waiting to 10 in and 10 out; its output counter changes from 0 to 10. Both panels emit the same number of new frames. Orange is saved work, grey is old input decoded again, and blue is new input and output. Phones play the slot-backed panel first, then the 35-frame baseline, then compact WITHOUT and WITH records: 35 inputs against 10, with 10 new outputs on both sides. Formula and symbols Istateless=c+n,Islot=nI_{\\mathrm{stateless}}=c+n,\\qquad I_{\\mathrm{slot}}=nIstateless​=c+n,Islot​=n SymbolMeaningSourcecccOld frames decoded again without a slotStep 1, 25nnnNew frames in the later windowStep 1, 10IstatelessI_{\\mathrm{stateless}}Istateless​Input frames without retained stateCalculated here, 35IslotI_{\\mathrm{slot}}Islot​Input frames with retained stateCalculated here, 10 The numbers on the stage Istateless=25+10=35,Islot=10I_{\\mathrm{stateless}}=25+10=35,\\qquad I_{\\mathrm{slot}}=10Istateless​=25+10=35,Islot​=10 The slot avoids 25 input frames in this later window. This is a frame-count comparison, not a 3.5× latency claim. The slot also consumes memory, and writing the first state adds work. Implementation boundaries · not drawn The slot holds earlier attention K/V, meaning the keys and values from Learning SGLang Ch. 2, plus small convolution buffers that join one window to the next. Their ring and overlap layouts are deliberately not covered. A stream claims its slot when its first codes arrive, and only later windows can reuse that first state. Slots are finite: if none is free, that request keeps the stateless left-context path for its lifetime. A stream ending before its first full window also decodes without slot state. Next The next step follows abort cleanup for the same request. It separates the codec-state slot from the copy buffer and gives chunk reads and the copy their own completion events. Sources: components/codec_state_pool.py:13-24,63-130; components/code2wav_scheduler.py:197-205,296-327,867-928,999-1011,1185-1227,1230-1246,1283-1300; components/code2wav.py:380-402,419-462."
+    },
+    {
+      "tag": "en-390-s3",
+      "open": true,
+      "expanded": "true",
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "overflows": [],
+      "minFont": 10.999995565257352,
+      "text": "Step 3 · Keep decoder work between windows One sentence. A codec-state slot retains one stream’s decoder state, so its later window decodes only 10 new frames instead of reading 25 old frames again. On the stage A codec-state slot is storage for one request’s saved decoder work. The left panel repeats Step 1: 25 old frames and 10 new frames enter the vocoder. On the right, one slot changes from empty slot to saved work when the first window writes it. The later window then changes the same slot to later window reads and gives the vocoder only 10 new frames. The right vocoder changes from waiting to 10 in and 10 out; its output counter changes from 0 to 10. Both panels emit the same number of new frames. Orange is saved work, grey is old input decoded again, and blue is new input and output. Phones play the slot-backed panel first, then the 35-frame baseline, then compact WITHOUT and WITH records: 35 inputs against 10, with 10 new outputs on both sides. Formula and symbols Istateless=c+n,Islot=nI_{\\mathrm{stateless}}=c+n,\\qquad I_{\\mathrm{slot}}=nIstateless​=c+n,Islot​=n SymbolMeaningSourcecccOld frames decoded again without a slotStep 1, 25nnnNew frames in the later windowStep 1, 10IstatelessI_{\\mathrm{stateless}}Istateless​Input frames without retained stateCalculated here, 35IslotI_{\\mathrm{slot}}Islot​Input frames with retained stateCalculated here, 10 The numbers on the stage Istateless=25+10=35,Islot=10I_{\\mathrm{stateless}}=25+10=35,\\qquad I_{\\mathrm{slot}}=10Istateless​=25+10=35,Islot​=10 The slot avoids 25 input frames in this later window. This is a frame-count comparison, not a 3.5× latency claim. The slot also consumes memory, and writing the first state adds work. Implementation boundaries · not drawn The slot holds earlier attention K/V, meaning the keys and values from Learning SGLang Ch. 2, plus small convolution buffers that join one window to the next. Their ring and overlap layouts are deliberately not covered. A stream claims its slot when its first codes arrive, and only later windows can reuse that first state. Slots are finite: if none is free, that request keeps the stateless left-context path for its lifetime. A stream ending before its first full window also decodes without slot state. Next The next step follows abort cleanup for the same request. It separates the codec-state slot from the copy buffer and gives chunk reads and the copy their own completion events. Sources: components/codec_state_pool.py:13-24,63-130; components/code2wav_scheduler.py:197-205,296-327,867-928,999-1011,1185-1227,1230-1246,1283-1300; components/code2wav.py:380-402,419-462."
+    },
+    {
+      "tag": "en-430-s3",
+      "open": true,
+      "expanded": "true",
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "overflows": [],
+      "minFont": 10.99999390625,
+      "text": "Step 3 · Keep decoder work between windows One sentence. A codec-state slot retains one stream’s decoder state, so its later window decodes only 10 new frames instead of reading 25 old frames again. On the stage A codec-state slot is storage for one request’s saved decoder work. The left panel repeats Step 1: 25 old frames and 10 new frames enter the vocoder. On the right, one slot changes from empty slot to saved work when the first window writes it. The later window then changes the same slot to later window reads and gives the vocoder only 10 new frames. The right vocoder changes from waiting to 10 in and 10 out; its output counter changes from 0 to 10. Both panels emit the same number of new frames. Orange is saved work, grey is old input decoded again, and blue is new input and output. Phones play the slot-backed panel first, then the 35-frame baseline, then compact WITHOUT and WITH records: 35 inputs against 10, with 10 new outputs on both sides. Formula and symbols Istateless=c+n,Islot=nI_{\\mathrm{stateless}}=c+n,\\qquad I_{\\mathrm{slot}}=nIstateless​=c+n,Islot​=n SymbolMeaningSourcecccOld frames decoded again without a slotStep 1, 25nnnNew frames in the later windowStep 1, 10IstatelessI_{\\mathrm{stateless}}Istateless​Input frames without retained stateCalculated here, 35IslotI_{\\mathrm{slot}}Islot​Input frames with retained stateCalculated here, 10 The numbers on the stage Istateless=25+10=35,Islot=10I_{\\mathrm{stateless}}=25+10=35,\\qquad I_{\\mathrm{slot}}=10Istateless​=25+10=35,Islot​=10 The slot avoids 25 input frames in this later window. This is a frame-count comparison, not a 3.5× latency claim. The slot also consumes memory, and writing the first state adds work. Implementation boundaries · not drawn The slot holds earlier attention K/V, meaning the keys and values from Learning SGLang Ch. 2, plus small convolution buffers that join one window to the next. Their ring and overlap layouts are deliberately not covered. A stream claims its slot when its first codes arrive, and only later windows can reuse that first state. Slots are finite: if none is free, that request keeps the stateless left-context path for its lifetime. A stream ending before its first full window also decodes without slot state. Next The next step follows abort cleanup for the same request. It separates the codec-state slot from the copy buffer and gives chunk reads and the copy their own completion events. Sources: components/codec_state_pool.py:13-24,63-130; components/code2wav_scheduler.py:197-205,296-327,867-928,999-1011,1185-1227,1230-1246,1283-1300; components/code2wav.py:380-402,419-462."
+    },
+    {
+      "tag": "zh-1440-s3",
+      "open": true,
+      "expanded": "true",
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "overflows": [],
+      "minFont": 10.999970915527344,
+      "text": "第 3 步 · 在窗口之间保留解码工作 一句话。 codec-state slot 保留一条流的解码状态，后续窗口只解码 10 帧新内容，不再读取 25 帧旧内容。 图上是什么 codec-state slot 是保存一个请求解码工作的存储位置。 左图重复第 1 步：25 帧旧内容和 10 帧新内容进入 vocoder。右图的同一个 slot 在首窗口写入后，从「空 slot」变成「已存工作」。后续窗口再把它变成「后续窗口读取」，只给 vocoder 输入 10 帧新内容。 右侧 vocoder 从「等待」变成「10 帧入」和「10 帧出」，输出计数从 0 变成 10。两图输出的新帧数相同。橙色是已存工作，灰色是再次解码的旧输入，蓝色是新输入和输出。 手机先播放 slot 面板，再播放 35 帧的无状态基线，末相保留紧凑的「不用 SLOT」和「使用 SLOT」记录：输入分别为 35 和 10 帧，两边都输出 10 帧新内容。 公式与符号 Istateless=c+n,Islot=nI_{\\mathrm{stateless}}=c+n,\\qquad I_{\\mathrm{slot}}=nIstateless​=c+n,Islot​=n 符号是什么从哪来ccc没有 slot 时再次解码的旧帧数第 1 步，25nnn后续窗口里的新帧数第 1 步，10IstatelessI_{\\mathrm{stateless}}Istateless​不保留状态时的输入帧数本步计算，35IslotI_{\\mathrm{slot}}Islot​保留状态时的输入帧数本步计算，10 代入图上的数 Istateless=25+10=35,Islot=10I_{\\mathrm{stateless}}=25+10=35,\\qquad I_{\\mathrm{slot}}=10Istateless​=25+10=35,Islot​=10 slot 让这个后续窗口少读 25 帧输入。这是帧数对照，不是 3.5 倍延迟收益。slot 也占显存，首次写入状态还会增加工作。 实现边界 · 本步不画 slot 里有之前注意力的 K/V，也就是 Learning SGLang 第 2 章的 keys 和 values，还有连接相邻窗口的小块卷积缓冲。环和重叠布局故意不展开。首份 codes 到达时流领取 slot，只有后续窗口才能复用首窗口写入的状态。slot 数量有限：没有空 slot 时，这个请求始终走读取之前帧的无状态路径；首个完整窗口之前就结束的流也不用 slot 状态。 接下来 下一步跟随同一个请求的中止清理，分开 codec-state slot 与复制缓冲，并分别命名 chunk 读取和复制的完成事件。 来源：components/codec_state_pool.py:13-24,63-130；components/code2wav_scheduler.py:197-205,296-327,867-928,999-1011,1185-1227,1230-1246,1283-1300；components/code2wav.py:380-402,419-462。"
+    },
+    {
+      "tag": "zh-360-s3",
+      "open": true,
+      "expanded": "true",
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "overflows": [],
+      "minFont": 10.999953152573529,
+      "text": "第 3 步 · 在窗口之间保留解码工作 一句话。 codec-state slot 保留一条流的解码状态，后续窗口只解码 10 帧新内容，不再读取 25 帧旧内容。 图上是什么 codec-state slot 是保存一个请求解码工作的存储位置。 左图重复第 1 步：25 帧旧内容和 10 帧新内容进入 vocoder。右图的同一个 slot 在首窗口写入后，从「空 slot」变成「已存工作」。后续窗口再把它变成「后续窗口读取」，只给 vocoder 输入 10 帧新内容。 右侧 vocoder 从「等待」变成「10 帧入」和「10 帧出」，输出计数从 0 变成 10。两图输出的新帧数相同。橙色是已存工作，灰色是再次解码的旧输入，蓝色是新输入和输出。 手机先播放 slot 面板，再播放 35 帧的无状态基线，末相保留紧凑的「不用 SLOT」和「使用 SLOT」记录：输入分别为 35 和 10 帧，两边都输出 10 帧新内容。 公式与符号 Istateless=c+n,Islot=nI_{\\mathrm{stateless}}=c+n,\\qquad I_{\\mathrm{slot}}=nIstateless​=c+n,Islot​=n 符号是什么从哪来ccc没有 slot 时再次解码的旧帧数第 1 步，25nnn后续窗口里的新帧数第 1 步，10IstatelessI_{\\mathrm{stateless}}Istateless​不保留状态时的输入帧数本步计算，35IslotI_{\\mathrm{slot}}Islot​保留状态时的输入帧数本步计算，10 代入图上的数 Istateless=25+10=35,Islot=10I_{\\mathrm{stateless}}=25+10=35,\\qquad I_{\\mathrm{slot}}=10Istateless​=25+10=35,Islot​=10 slot 让这个后续窗口少读 25 帧输入。这是帧数对照，不是 3.5 倍延迟收益。slot 也占显存，首次写入状态还会增加工作。 实现边界 · 本步不画 slot 里有之前注意力的 K/V，也就是 Learning SGLang 第 2 章的 keys 和 values，还有连接相邻窗口的小块卷积缓冲。环和重叠布局故意不展开。首份 codes 到达时流领取 slot，只有后续窗口才能复用首窗口写入的状态。slot 数量有限：没有空 slot 时，这个请求始终走读取之前帧的无状态路径；首个完整窗口之前就结束的流也不用 slot 状态。 接下来 下一步跟随同一个请求的中止清理，分开 codec-state slot 与复制缓冲，并分别命名 chunk 读取和复制的完成事件。 来源：components/codec_state_pool.py:13-24,63-130；components/code2wav_scheduler.py:197-205,296-327,867-928,999-1011,1185-1227,1230-1246,1283-1300；components/code2wav.py:380-402,419-462。"
+    },
+    {
+      "tag": "zh-390-s3",
+      "open": true,
+      "expanded": "true",
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "overflows": [],
+      "minFont": 10.999995565257352,
+      "text": "第 3 步 · 在窗口之间保留解码工作 一句话。 codec-state slot 保留一条流的解码状态，后续窗口只解码 10 帧新内容，不再读取 25 帧旧内容。 图上是什么 codec-state slot 是保存一个请求解码工作的存储位置。 左图重复第 1 步：25 帧旧内容和 10 帧新内容进入 vocoder。右图的同一个 slot 在首窗口写入后，从「空 slot」变成「已存工作」。后续窗口再把它变成「后续窗口读取」，只给 vocoder 输入 10 帧新内容。 右侧 vocoder 从「等待」变成「10 帧入」和「10 帧出」，输出计数从 0 变成 10。两图输出的新帧数相同。橙色是已存工作，灰色是再次解码的旧输入，蓝色是新输入和输出。 手机先播放 slot 面板，再播放 35 帧的无状态基线，末相保留紧凑的「不用 SLOT」和「使用 SLOT」记录：输入分别为 35 和 10 帧，两边都输出 10 帧新内容。 公式与符号 Istateless=c+n,Islot=nI_{\\mathrm{stateless}}=c+n,\\qquad I_{\\mathrm{slot}}=nIstateless​=c+n,Islot​=n 符号是什么从哪来ccc没有 slot 时再次解码的旧帧数第 1 步，25nnn后续窗口里的新帧数第 1 步，10IstatelessI_{\\mathrm{stateless}}Istateless​不保留状态时的输入帧数本步计算，35IslotI_{\\mathrm{slot}}Islot​保留状态时的输入帧数本步计算，10 代入图上的数 Istateless=25+10=35,Islot=10I_{\\mathrm{stateless}}=25+10=35,\\qquad I_{\\mathrm{slot}}=10Istateless​=25+10=35,Islot​=10 slot 让这个后续窗口少读 25 帧输入。这是帧数对照，不是 3.5 倍延迟收益。slot 也占显存，首次写入状态还会增加工作。 实现边界 · 本步不画 slot 里有之前注意力的 K/V，也就是 Learning SGLang 第 2 章的 keys 和 values，还有连接相邻窗口的小块卷积缓冲。环和重叠布局故意不展开。首份 codes 到达时流领取 slot，只有后续窗口才能复用首窗口写入的状态。slot 数量有限：没有空 slot 时，这个请求始终走读取之前帧的无状态路径；首个完整窗口之前就结束的流也不用 slot 状态。 接下来 下一步跟随同一个请求的中止清理，分开 codec-state slot 与复制缓冲，并分别命名 chunk 读取和复制的完成事件。 来源：components/codec_state_pool.py:13-24,63-130；components/code2wav_scheduler.py:197-205,296-327,867-928,999-1011,1185-1227,1230-1246,1283-1300；components/code2wav.py:380-402,419-462。"
+    },
+    {
+      "tag": "zh-430-s3",
+      "open": true,
+      "expanded": "true",
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "overflows": [],
+      "minFont": 10.99999390625,
+      "text": "第 3 步 · 在窗口之间保留解码工作 一句话。 codec-state slot 保留一条流的解码状态，后续窗口只解码 10 帧新内容，不再读取 25 帧旧内容。 图上是什么 codec-state slot 是保存一个请求解码工作的存储位置。 左图重复第 1 步：25 帧旧内容和 10 帧新内容进入 vocoder。右图的同一个 slot 在首窗口写入后，从「空 slot」变成「已存工作」。后续窗口再把它变成「后续窗口读取」，只给 vocoder 输入 10 帧新内容。 右侧 vocoder 从「等待」变成「10 帧入」和「10 帧出」，输出计数从 0 变成 10。两图输出的新帧数相同。橙色是已存工作，灰色是再次解码的旧输入，蓝色是新输入和输出。 手机先播放 slot 面板，再播放 35 帧的无状态基线，末相保留紧凑的「不用 SLOT」和「使用 SLOT」记录：输入分别为 35 和 10 帧，两边都输出 10 帧新内容。 公式与符号 Istateless=c+n,Islot=nI_{\\mathrm{stateless}}=c+n,\\qquad I_{\\mathrm{slot}}=nIstateless​=c+n,Islot​=n 符号是什么从哪来ccc没有 slot 时再次解码的旧帧数第 1 步，25nnn后续窗口里的新帧数第 1 步，10IstatelessI_{\\mathrm{stateless}}Istateless​不保留状态时的输入帧数本步计算，35IslotI_{\\mathrm{slot}}Islot​保留状态时的输入帧数本步计算，10 代入图上的数 Istateless=25+10=35,Islot=10I_{\\mathrm{stateless}}=25+10=35,\\qquad I_{\\mathrm{slot}}=10Istateless​=25+10=35,Islot​=10 slot 让这个后续窗口少读 25 帧输入。这是帧数对照，不是 3.5 倍延迟收益。slot 也占显存，首次写入状态还会增加工作。 实现边界 · 本步不画 slot 里有之前注意力的 K/V，也就是 Learning SGLang 第 2 章的 keys 和 values，还有连接相邻窗口的小块卷积缓冲。环和重叠布局故意不展开。首份 codes 到达时流领取 slot，只有后续窗口才能复用首窗口写入的状态。slot 数量有限：没有空 slot 时，这个请求始终走读取之前帧的无状态路径；首个完整窗口之前就结束的流也不用 slot 状态。 接下来 下一步跟随同一个请求的中止清理，分开 codec-state slot 与复制缓冲，并分别命名 chunk 读取和复制的完成事件。 来源：components/codec_state_pool.py:13-24,63-130；components/code2wav_scheduler.py:197-205,296-327,867-928,999-1011,1185-1227,1230-1246,1283-1300；components/code2wav.py:380-402,419-462。"
+    },
+    {
+      "tag": "en-1440-s4",
+      "open": true,
+      "expanded": "true",
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "overflows": [],
+      "minFont": 11.000006062499999,
+      "text": "Step 4 · Abort returns each resource at its own completion event One sentence. Abort returns the codec-state slot under the ordered GPU queue, releases chunks after the last GPU read, and makes the copy buffer reusable after its copy. On the stage This is a separate constructed abort after request A’s last window is queued. A codec-state slot holds decoder state. The stage’s copy buffer is pinned memory for a GPU → CPU copy. Orange marks resources not yet released; red marks unsafe immediate reuse. state_lock is the decode order lock. The next decode follows the old decode on one ordered GPU queue, so abort can return the state slot immediately. This returns only the slot to the codec pool; it does not free the input chunks. The copy buffer changes from copy running to copy → retired. Its final query = true is the copy-completion event, and pinned_free means the buffer can be allocated again after that event, not that its bytes are empty or its memory has been released. The read-done flag appears after the last queued read. Its change from false to true is the chunk-read completion event. Only then do the held chunks change from [A] to [] and release their tensors. The cards use eight constructed phases: copy-buffer retirement, codec-slot return, read-flag recording, chunk retirement, read completion, chunk release, then copy completion. Cleanup checks may observe chunk and copy completion in another order. The red card rejects immediate chunk reuse because a queued window can still read those chunks. Formula and symbols Rchunks=(qread=true),Fcopy=(qcopy=true)R_{\\mathrm{chunks}}=(q_{\\mathrm{read}}=\\mathrm{true}),\\qquad F_{\\mathrm{copy}}=(q_{\\mathrm{copy}}=\\mathrm{true})Rchunks​=(qread​=true),Fcopy​=(qcopy​=true) SymbolMeaningSourceqreadq_{\\mathrm{read}}qread​Whether the last queued chunk read has completedThe read-done flag on stageRchunksR_{\\mathrm{chunks}}Rchunks​Whether cleanup may drop the held chunks and release their tensorsThis stepqcopyq_{\\mathrm{copy}}qcopy​Whether the pending copy has completedThe copy-done check on stageFcopyF_{\\mathrm{copy}}Fcopy​Whether the copy buffer may enter pinned_free for another allocationThis step The numbers on the stage Constructed eventqreadq_{\\mathrm{read}}qread​qcopyq_{\\mathrm{copy}}qcopy​Visible resultAfter retirement startsfalsefalseCodec slot returns; chunks and copy buffer stay heldLast queued read completestruefalseChunks release; copy buffer stays retiredCopy completestruetrueCopy buffer enters pinned_free The middle row is one constructed order, not a guarantee that read completion arrives first. The codec-state slot does not use either query: its next owner’s decode follows the old decode on the same ordered GPU queue. Implementation boundaries · not drawn The source calls the ordered GPU queue a stream, the copy buffer a D2H slot, its retired list pinned_retired, and the held chunks retired_chunks. It sets state.pending = None when the D2H copy retires. event.query() is the read-done flag, and slot.query() is the copy-done check. reap_retired performs the cleanup checks. Setting state.chunks = [] detaches the request’s list, but retired_chunks still owns the tensors. Once the D2H slot enters pinned_free, acquire_slot() can allocate it again. Next The next step puts public first-window and later-window timings on one scale, including the first window’s extra state-writing cost. Sources: components/codec_state_pool.py:120-130; components/code2wav_scheduler.py:296-327,867-928,1185-1227; tests/unit_test/qwen3_omni/test_code2wav_overlap.py:1272-1378."
+    },
+    {
+      "tag": "en-360-s4",
+      "open": true,
+      "expanded": "true",
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "overflows": [],
+      "minFont": 11.000051145833332,
+      "text": "Step 4 · Abort returns each resource at its own completion event One sentence. Abort returns the codec-state slot under the ordered GPU queue, releases chunks after the last GPU read, and makes the copy buffer reusable after its copy. On the stage This is a separate constructed abort after request A’s last window is queued. A codec-state slot holds decoder state. The stage’s copy buffer is pinned memory for a GPU → CPU copy. Orange marks resources not yet released; red marks unsafe immediate reuse. state_lock is the decode order lock. The next decode follows the old decode on one ordered GPU queue, so abort can return the state slot immediately. This returns only the slot to the codec pool; it does not free the input chunks. The copy buffer changes from copy running to copy → retired. Its final query = true is the copy-completion event, and pinned_free means the buffer can be allocated again after that event, not that its bytes are empty or its memory has been released. The read-done flag appears after the last queued read. Its change from false to true is the chunk-read completion event. Only then do the held chunks change from [A] to [] and release their tensors. The cards use eight constructed phases: copy-buffer retirement, codec-slot return, read-flag recording, chunk retirement, read completion, chunk release, then copy completion. Cleanup checks may observe chunk and copy completion in another order. The red card rejects immediate chunk reuse because a queued window can still read those chunks. Formula and symbols Rchunks=(qread=true),Fcopy=(qcopy=true)R_{\\mathrm{chunks}}=(q_{\\mathrm{read}}=\\mathrm{true}),\\qquad F_{\\mathrm{copy}}=(q_{\\mathrm{copy}}=\\mathrm{true})Rchunks​=(qread​=true),Fcopy​=(qcopy​=true) SymbolMeaningSourceqreadq_{\\mathrm{read}}qread​Whether the last queued chunk read has completedThe read-done flag on stageRchunksR_{\\mathrm{chunks}}Rchunks​Whether cleanup may drop the held chunks and release their tensorsThis stepqcopyq_{\\mathrm{copy}}qcopy​Whether the pending copy has completedThe copy-done check on stageFcopyF_{\\mathrm{copy}}Fcopy​Whether the copy buffer may enter pinned_free for another allocationThis step The numbers on the stage Constructed eventqreadq_{\\mathrm{read}}qread​qcopyq_{\\mathrm{copy}}qcopy​Visible resultAfter retirement startsfalsefalseCodec slot returns; chunks and copy buffer stay heldLast queued read completestruefalseChunks release; copy buffer stays retiredCopy completestruetrueCopy buffer enters pinned_free The middle row is one constructed order, not a guarantee that read completion arrives first. The codec-state slot does not use either query: its next owner’s decode follows the old decode on the same ordered GPU queue. Implementation boundaries · not drawn The source calls the ordered GPU queue a stream, the copy buffer a D2H slot, its retired list pinned_retired, and the held chunks retired_chunks. It sets state.pending = None when the D2H copy retires. event.query() is the read-done flag, and slot.query() is the copy-done check. reap_retired performs the cleanup checks. Setting state.chunks = [] detaches the request’s list, but retired_chunks still owns the tensors. Once the D2H slot enters pinned_free, acquire_slot() can allocate it again. Next The next step puts public first-window and later-window timings on one scale, including the first window’s extra state-writing cost. Sources: components/codec_state_pool.py:120-130; components/code2wav_scheduler.py:296-327,867-928,1185-1227; tests/unit_test/qwen3_omni/test_code2wav_overlap.py:1272-1378."
+    },
+    {
+      "tag": "en-390-s4",
+      "open": true,
+      "expanded": "true",
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "overflows": [],
+      "minFont": 10.999999885416667,
+      "text": "Step 4 · Abort returns each resource at its own completion event One sentence. Abort returns the codec-state slot under the ordered GPU queue, releases chunks after the last GPU read, and makes the copy buffer reusable after its copy. On the stage This is a separate constructed abort after request A’s last window is queued. A codec-state slot holds decoder state. The stage’s copy buffer is pinned memory for a GPU → CPU copy. Orange marks resources not yet released; red marks unsafe immediate reuse. state_lock is the decode order lock. The next decode follows the old decode on one ordered GPU queue, so abort can return the state slot immediately. This returns only the slot to the codec pool; it does not free the input chunks. The copy buffer changes from copy running to copy → retired. Its final query = true is the copy-completion event, and pinned_free means the buffer can be allocated again after that event, not that its bytes are empty or its memory has been released. The read-done flag appears after the last queued read. Its change from false to true is the chunk-read completion event. Only then do the held chunks change from [A] to [] and release their tensors. The cards use eight constructed phases: copy-buffer retirement, codec-slot return, read-flag recording, chunk retirement, read completion, chunk release, then copy completion. Cleanup checks may observe chunk and copy completion in another order. The red card rejects immediate chunk reuse because a queued window can still read those chunks. Formula and symbols Rchunks=(qread=true),Fcopy=(qcopy=true)R_{\\mathrm{chunks}}=(q_{\\mathrm{read}}=\\mathrm{true}),\\qquad F_{\\mathrm{copy}}=(q_{\\mathrm{copy}}=\\mathrm{true})Rchunks​=(qread​=true),Fcopy​=(qcopy​=true) SymbolMeaningSourceqreadq_{\\mathrm{read}}qread​Whether the last queued chunk read has completedThe read-done flag on stageRchunksR_{\\mathrm{chunks}}Rchunks​Whether cleanup may drop the held chunks and release their tensorsThis stepqcopyq_{\\mathrm{copy}}qcopy​Whether the pending copy has completedThe copy-done check on stageFcopyF_{\\mathrm{copy}}Fcopy​Whether the copy buffer may enter pinned_free for another allocationThis step The numbers on the stage Constructed eventqreadq_{\\mathrm{read}}qread​qcopyq_{\\mathrm{copy}}qcopy​Visible resultAfter retirement startsfalsefalseCodec slot returns; chunks and copy buffer stay heldLast queued read completestruefalseChunks release; copy buffer stays retiredCopy completestruetrueCopy buffer enters pinned_free The middle row is one constructed order, not a guarantee that read completion arrives first. The codec-state slot does not use either query: its next owner’s decode follows the old decode on the same ordered GPU queue. Implementation boundaries · not drawn The source calls the ordered GPU queue a stream, the copy buffer a D2H slot, its retired list pinned_retired, and the held chunks retired_chunks. It sets state.pending = None when the D2H copy retires. event.query() is the read-done flag, and slot.query() is the copy-done check. reap_retired performs the cleanup checks. Setting state.chunks = [] detaches the request’s list, but retired_chunks still owns the tensors. Once the D2H slot enters pinned_free, acquire_slot() can allocate it again. Next The next step puts public first-window and later-window timings on one scale, including the first window’s extra state-writing cost. Sources: components/codec_state_pool.py:120-130; components/code2wav_scheduler.py:296-327,867-928,1185-1227; tests/unit_test/qwen3_omni/test_code2wav_overlap.py:1272-1378."
+    },
+    {
+      "tag": "en-430-s4",
+      "open": true,
+      "expanded": "true",
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "overflows": [],
+      "minFont": 10.99999390625,
+      "text": "Step 4 · Abort returns each resource at its own completion event One sentence. Abort returns the codec-state slot under the ordered GPU queue, releases chunks after the last GPU read, and makes the copy buffer reusable after its copy. On the stage This is a separate constructed abort after request A’s last window is queued. A codec-state slot holds decoder state. The stage’s copy buffer is pinned memory for a GPU → CPU copy. Orange marks resources not yet released; red marks unsafe immediate reuse. state_lock is the decode order lock. The next decode follows the old decode on one ordered GPU queue, so abort can return the state slot immediately. This returns only the slot to the codec pool; it does not free the input chunks. The copy buffer changes from copy running to copy → retired. Its final query = true is the copy-completion event, and pinned_free means the buffer can be allocated again after that event, not that its bytes are empty or its memory has been released. The read-done flag appears after the last queued read. Its change from false to true is the chunk-read completion event. Only then do the held chunks change from [A] to [] and release their tensors. The cards use eight constructed phases: copy-buffer retirement, codec-slot return, read-flag recording, chunk retirement, read completion, chunk release, then copy completion. Cleanup checks may observe chunk and copy completion in another order. The red card rejects immediate chunk reuse because a queued window can still read those chunks. Formula and symbols Rchunks=(qread=true),Fcopy=(qcopy=true)R_{\\mathrm{chunks}}=(q_{\\mathrm{read}}=\\mathrm{true}),\\qquad F_{\\mathrm{copy}}=(q_{\\mathrm{copy}}=\\mathrm{true})Rchunks​=(qread​=true),Fcopy​=(qcopy​=true) SymbolMeaningSourceqreadq_{\\mathrm{read}}qread​Whether the last queued chunk read has completedThe read-done flag on stageRchunksR_{\\mathrm{chunks}}Rchunks​Whether cleanup may drop the held chunks and release their tensorsThis stepqcopyq_{\\mathrm{copy}}qcopy​Whether the pending copy has completedThe copy-done check on stageFcopyF_{\\mathrm{copy}}Fcopy​Whether the copy buffer may enter pinned_free for another allocationThis step The numbers on the stage Constructed eventqreadq_{\\mathrm{read}}qread​qcopyq_{\\mathrm{copy}}qcopy​Visible resultAfter retirement startsfalsefalseCodec slot returns; chunks and copy buffer stay heldLast queued read completestruefalseChunks release; copy buffer stays retiredCopy completestruetrueCopy buffer enters pinned_free The middle row is one constructed order, not a guarantee that read completion arrives first. The codec-state slot does not use either query: its next owner’s decode follows the old decode on the same ordered GPU queue. Implementation boundaries · not drawn The source calls the ordered GPU queue a stream, the copy buffer a D2H slot, its retired list pinned_retired, and the held chunks retired_chunks. It sets state.pending = None when the D2H copy retires. event.query() is the read-done flag, and slot.query() is the copy-done check. reap_retired performs the cleanup checks. Setting state.chunks = [] detaches the request’s list, but retired_chunks still owns the tensors. Once the D2H slot enters pinned_free, acquire_slot() can allocate it again. Next The next step puts public first-window and later-window timings on one scale, including the first window’s extra state-writing cost. Sources: components/codec_state_pool.py:120-130; components/code2wav_scheduler.py:296-327,867-928,1185-1227; tests/unit_test/qwen3_omni/test_code2wav_overlap.py:1272-1378."
+    },
+    {
+      "tag": "zh-1440-s4",
+      "open": true,
+      "expanded": "true",
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "overflows": [],
+      "minFont": 11.000000574062499,
+      "text": "第 4 步 · 中止后，每种资源等自己的完成事件 一句话。 中止后，codec-state slot 按有序 GPU 队列的顺序归还，chunks 等最后一次 GPU 读取完成，复制缓冲等复制完成后才能复用。 图上是什么 这是另一个构造的中止例，从请求 A 的最后一个窗口排队后开始。codec-state slot 保存解码状态，图上的「复制缓冲」是从 GPU 到 CPU 复制时使用的 pinned 内存。橙色表示暂未释放的资源，红色表示不安全的立即复用。 state_lock 是 decode 顺序锁。下一个 decode 在同一有序 GPU 队列里排旧工作之后，所以中止时可以立即归还状态 slot。这里只把 slot 还给 codec pool，不会释放输入 chunks。 复制缓冲从「复制中」变成「复制 → 已退役」。最后的 query = true 是 复制完成事件，pinned_free 表示此后可再次分配这个缓冲，不表示里面没有旧字节，也不表示内存已经释放。 「读取完成标记」在最后一次排队读取后出现。它从 false 变为 true 是 chunk 读取完成事件。随后保留的 chunks 才从 [A] 变为 []，释放 tensor。 卡片用八个构造相位依次展示复制缓冲退役、codec slot 归还、读取标记记录、chunks 退役、读取完成、chunks 释放和复制完成。清理检查可能按另一顺序看到 chunks 和复制完成。红卡否定立即复用 chunks，因为排队窗口可能仍在读取。 公式与符号 Rchunks=(qread=true),Fcopy=(qcopy=true)R_{\\mathrm{chunks}}=(q_{\\mathrm{read}}=\\mathrm{true}),\\qquad F_{\\mathrm{copy}}=(q_{\\mathrm{copy}}=\\mathrm{true})Rchunks​=(qread​=true),Fcopy​=(qcopy​=true) 符号是什么从哪来qreadq_{\\mathrm{read}}qread​最后一次排队 chunk 读取是否完成图上的读取完成标记RchunksR_{\\mathrm{chunks}}Rchunks​清理检查能否删除保留的 chunks 并释放 tensor本步qcopyq_{\\mathrm{copy}}qcopy​等待中的复制是否完成图上的复制完成检查FcopyF_{\\mathrm{copy}}Fcopy​复制缓冲能否进入 pinned_free，供下一次分配本步 代入图上的数 构造事件qreadq_{\\mathrm{read}}qread​qcopyq_{\\mathrm{copy}}qcopy​图上结果退役开始后falsefalsecodec slot 归还；chunks 和复制缓冲继续保留最后一次排队读取完成truefalsechunks 释放；复制缓冲继续退役复制完成truetrue复制缓冲进入 pinned_free 中间一行只是构造顺序，不保证读取完成一定先到。codec-state slot 不使用这两个查询：下一个领取者的 decode 在同一有序 GPU 队列上排队。 实现边界 · 本步不画 源码把有序 GPU 队列叫作 stream，把复制缓冲叫作 D2H slot，把退役列表叫作 pinned_retired，把保留的 chunks 叫作 retired_chunks。D2H 复制退役时设置 state.pending = None。event.query() 是读取完成标记，slot.query() 是复制完成检查，reap_retired 执行清理检查。state.chunks = [] 只是移除请求持有的列表，retired_chunks 仍持有这些 tensor。D2H slot 进入 pinned_free 后，acquire_slot() 可以再次分配它。 接下来 下一步把公开的首窗口和后续窗口耗时放到同一比例，包含首窗口写入状态的额外成本。 来源：components/codec_state_pool.py:120-130；components/code2wav_scheduler.py:296-327,867-928,1185-1227；tests/unit_test/qwen3_omni/test_code2wav_overlap.py:1272-1378。"
+    },
+    {
+      "tag": "zh-360-s4",
+      "open": true,
+      "expanded": "true",
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "overflows": [],
+      "minFont": 11.000051145833332,
+      "text": "第 4 步 · 中止后，每种资源等自己的完成事件 一句话。 中止后，codec-state slot 按有序 GPU 队列的顺序归还，chunks 等最后一次 GPU 读取完成，复制缓冲等复制完成后才能复用。 图上是什么 这是另一个构造的中止例，从请求 A 的最后一个窗口排队后开始。codec-state slot 保存解码状态，图上的「复制缓冲」是从 GPU 到 CPU 复制时使用的 pinned 内存。橙色表示暂未释放的资源，红色表示不安全的立即复用。 state_lock 是 decode 顺序锁。下一个 decode 在同一有序 GPU 队列里排旧工作之后，所以中止时可以立即归还状态 slot。这里只把 slot 还给 codec pool，不会释放输入 chunks。 复制缓冲从「复制中」变成「复制 → 已退役」。最后的 query = true 是 复制完成事件，pinned_free 表示此后可再次分配这个缓冲，不表示里面没有旧字节，也不表示内存已经释放。 「读取完成标记」在最后一次排队读取后出现。它从 false 变为 true 是 chunk 读取完成事件。随后保留的 chunks 才从 [A] 变为 []，释放 tensor。 卡片用八个构造相位依次展示复制缓冲退役、codec slot 归还、读取标记记录、chunks 退役、读取完成、chunks 释放和复制完成。清理检查可能按另一顺序看到 chunks 和复制完成。红卡否定立即复用 chunks，因为排队窗口可能仍在读取。 公式与符号 Rchunks=(qread=true),Fcopy=(qcopy=true)R_{\\mathrm{chunks}}=(q_{\\mathrm{read}}=\\mathrm{true}),\\qquad F_{\\mathrm{copy}}=(q_{\\mathrm{copy}}=\\mathrm{true})Rchunks​=(qread​=true),Fcopy​=(qcopy​=true) 符号是什么从哪来qreadq_{\\mathrm{read}}qread​最后一次排队 chunk 读取是否完成图上的读取完成标记RchunksR_{\\mathrm{chunks}}Rchunks​清理检查能否删除保留的 chunks 并释放 tensor本步qcopyq_{\\mathrm{copy}}qcopy​等待中的复制是否完成图上的复制完成检查FcopyF_{\\mathrm{copy}}Fcopy​复制缓冲能否进入 pinned_free，供下一次分配本步 代入图上的数 构造事件qreadq_{\\mathrm{read}}qread​qcopyq_{\\mathrm{copy}}qcopy​图上结果退役开始后falsefalsecodec slot 归还；chunks 和复制缓冲继续保留最后一次排队读取完成truefalsechunks 释放；复制缓冲继续退役复制完成truetrue复制缓冲进入 pinned_free 中间一行只是构造顺序，不保证读取完成一定先到。codec-state slot 不使用这两个查询：下一个领取者的 decode 在同一有序 GPU 队列上排队。 实现边界 · 本步不画 源码把有序 GPU 队列叫作 stream，把复制缓冲叫作 D2H slot，把退役列表叫作 pinned_retired，把保留的 chunks 叫作 retired_chunks。D2H 复制退役时设置 state.pending = None。event.query() 是读取完成标记，slot.query() 是复制完成检查，reap_retired 执行清理检查。state.chunks = [] 只是移除请求持有的列表，retired_chunks 仍持有这些 tensor。D2H slot 进入 pinned_free 后，acquire_slot() 可以再次分配它。 接下来 下一步把公开的首窗口和后续窗口耗时放到同一比例，包含首窗口写入状态的额外成本。 来源：components/codec_state_pool.py:120-130；components/code2wav_scheduler.py:296-327,867-928,1185-1227；tests/unit_test/qwen3_omni/test_code2wav_overlap.py:1272-1378。"
+    },
+    {
+      "tag": "zh-390-s4",
+      "open": true,
+      "expanded": "true",
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "overflows": [],
+      "minFont": 10.999999885416667,
+      "text": "第 4 步 · 中止后，每种资源等自己的完成事件 一句话。 中止后，codec-state slot 按有序 GPU 队列的顺序归还，chunks 等最后一次 GPU 读取完成，复制缓冲等复制完成后才能复用。 图上是什么 这是另一个构造的中止例，从请求 A 的最后一个窗口排队后开始。codec-state slot 保存解码状态，图上的「复制缓冲」是从 GPU 到 CPU 复制时使用的 pinned 内存。橙色表示暂未释放的资源，红色表示不安全的立即复用。 state_lock 是 decode 顺序锁。下一个 decode 在同一有序 GPU 队列里排旧工作之后，所以中止时可以立即归还状态 slot。这里只把 slot 还给 codec pool，不会释放输入 chunks。 复制缓冲从「复制中」变成「复制 → 已退役」。最后的 query = true 是 复制完成事件，pinned_free 表示此后可再次分配这个缓冲，不表示里面没有旧字节，也不表示内存已经释放。 「读取完成标记」在最后一次排队读取后出现。它从 false 变为 true 是 chunk 读取完成事件。随后保留的 chunks 才从 [A] 变为 []，释放 tensor。 卡片用八个构造相位依次展示复制缓冲退役、codec slot 归还、读取标记记录、chunks 退役、读取完成、chunks 释放和复制完成。清理检查可能按另一顺序看到 chunks 和复制完成。红卡否定立即复用 chunks，因为排队窗口可能仍在读取。 公式与符号 Rchunks=(qread=true),Fcopy=(qcopy=true)R_{\\mathrm{chunks}}=(q_{\\mathrm{read}}=\\mathrm{true}),\\qquad F_{\\mathrm{copy}}=(q_{\\mathrm{copy}}=\\mathrm{true})Rchunks​=(qread​=true),Fcopy​=(qcopy​=true) 符号是什么从哪来qreadq_{\\mathrm{read}}qread​最后一次排队 chunk 读取是否完成图上的读取完成标记RchunksR_{\\mathrm{chunks}}Rchunks​清理检查能否删除保留的 chunks 并释放 tensor本步qcopyq_{\\mathrm{copy}}qcopy​等待中的复制是否完成图上的复制完成检查FcopyF_{\\mathrm{copy}}Fcopy​复制缓冲能否进入 pinned_free，供下一次分配本步 代入图上的数 构造事件qreadq_{\\mathrm{read}}qread​qcopyq_{\\mathrm{copy}}qcopy​图上结果退役开始后falsefalsecodec slot 归还；chunks 和复制缓冲继续保留最后一次排队读取完成truefalsechunks 释放；复制缓冲继续退役复制完成truetrue复制缓冲进入 pinned_free 中间一行只是构造顺序，不保证读取完成一定先到。codec-state slot 不使用这两个查询：下一个领取者的 decode 在同一有序 GPU 队列上排队。 实现边界 · 本步不画 源码把有序 GPU 队列叫作 stream，把复制缓冲叫作 D2H slot，把退役列表叫作 pinned_retired，把保留的 chunks 叫作 retired_chunks。D2H 复制退役时设置 state.pending = None。event.query() 是读取完成标记，slot.query() 是复制完成检查，reap_retired 执行清理检查。state.chunks = [] 只是移除请求持有的列表，retired_chunks 仍持有这些 tensor。D2H slot 进入 pinned_free 后，acquire_slot() 可以再次分配它。 接下来 下一步把公开的首窗口和后续窗口耗时放到同一比例，包含首窗口写入状态的额外成本。 来源：components/codec_state_pool.py:120-130；components/code2wav_scheduler.py:296-327,867-928,1185-1227；tests/unit_test/qwen3_omni/test_code2wav_overlap.py:1272-1378。"
+    },
+    {
+      "tag": "zh-430-s4",
+      "open": true,
+      "expanded": "true",
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "documentOverflow": 0,
+      "overflows": [],
+      "minFont": 10.99999390625,
+      "text": "第 4 步 · 中止后，每种资源等自己的完成事件 一句话。 中止后，codec-state slot 按有序 GPU 队列的顺序归还，chunks 等最后一次 GPU 读取完成，复制缓冲等复制完成后才能复用。 图上是什么 这是另一个构造的中止例，从请求 A 的最后一个窗口排队后开始。codec-state slot 保存解码状态，图上的「复制缓冲」是从 GPU 到 CPU 复制时使用的 pinned 内存。橙色表示暂未释放的资源，红色表示不安全的立即复用。 state_lock 是 decode 顺序锁。下一个 decode 在同一有序 GPU 队列里排旧工作之后，所以中止时可以立即归还状态 slot。这里只把 slot 还给 codec pool，不会释放输入 chunks。 复制缓冲从「复制中」变成「复制 → 已退役」。最后的 query = true 是 复制完成事件，pinned_free 表示此后可再次分配这个缓冲，不表示里面没有旧字节，也不表示内存已经释放。 「读取完成标记」在最后一次排队读取后出现。它从 false 变为 true 是 chunk 读取完成事件。随后保留的 chunks 才从 [A] 变为 []，释放 tensor。 卡片用八个构造相位依次展示复制缓冲退役、codec slot 归还、读取标记记录、chunks 退役、读取完成、chunks 释放和复制完成。清理检查可能按另一顺序看到 chunks 和复制完成。红卡否定立即复用 chunks，因为排队窗口可能仍在读取。 公式与符号 Rchunks=(qread=true),Fcopy=(qcopy=true)R_{\\mathrm{chunks}}=(q_{\\mathrm{read}}=\\mathrm{true}),\\qquad F_{\\mathrm{copy}}=(q_{\\mathrm{copy}}=\\mathrm{true})Rchunks​=(qread​=true),Fcopy​=(qcopy​=true) 符号是什么从哪来qreadq_{\\mathrm{read}}qread​最后一次排队 chunk 读取是否完成图上的读取完成标记RchunksR_{\\mathrm{chunks}}Rchunks​清理检查能否删除保留的 chunks 并释放 tensor本步qcopyq_{\\mathrm{copy}}qcopy​等待中的复制是否完成图上的复制完成检查FcopyF_{\\mathrm{copy}}Fcopy​复制缓冲能否进入 pinned_free，供下一次分配本步 代入图上的数 构造事件qreadq_{\\mathrm{read}}qread​qcopyq_{\\mathrm{copy}}qcopy​图上结果退役开始后falsefalsecodec slot 归还；chunks 和复制缓冲继续保留最后一次排队读取完成truefalsechunks 释放；复制缓冲继续退役复制完成truetrue复制缓冲进入 pinned_free 中间一行只是构造顺序，不保证读取完成一定先到。codec-state slot 不使用这两个查询：下一个领取者的 decode 在同一有序 GPU 队列上排队。 实现边界 · 本步不画 源码把有序 GPU 队列叫作 stream，把复制缓冲叫作 D2H slot，把退役列表叫作 pinned_retired，把保留的 chunks 叫作 retired_chunks。D2H 复制退役时设置 state.pending = None。event.query() 是读取完成标记，slot.query() 是复制完成检查，reap_retired 执行清理检查。state.chunks = [] 只是移除请求持有的列表，retired_chunks 仍持有这些 tensor。D2H slot 进入 pinned_free 后，acquire_slot() 可以再次分配它。 接下来 下一步把公开的首窗口和后续窗口耗时放到同一比例，包含首窗口写入状态的额外成本。 来源：components/codec_state_pool.py:120-130；components/code2wav_scheduler.py:296-327,867-928,1185-1227；tests/unit_test/qwen3_omni/test_code2wav_overlap.py:1272-1378。"
+    }
+  ],
+  "negativeControlDetected": true,
+  "failures": []
+}

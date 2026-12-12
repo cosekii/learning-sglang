@@ -85,16 +85,10 @@ Sources: `scheduling/streaming_vocoder.py:819-842`; `components/code2wav_schedul
 
 ### On the stage
 
-- A `codec-state slot` is storage for one request's saved decoder work. It holds earlier attention K/V, meaning the keys and values from Learning SGLang Ch. 2, plus small convolution buffers that join one window to the next. Their ring and overlap layouts are deliberately not covered.
+- A `codec-state slot` is storage for one request's saved decoder work.
 - The left panel repeats Step 1: 25 old frames and 10 new frames enter the vocoder. On the right, one slot changes from `empty slot` to `saved work` when the first window writes it. The later window then changes the same slot to `later window reads` and gives the vocoder only 10 new frames.
 - The right vocoder changes from `waiting` to `10 in` and `10 out`; its output counter changes from 0 to 10. Both panels emit the same number of new frames. Orange is saved work, grey is old input decoded again, and blue is new input and output.
-- A stream claims its slot when its first codes arrive. Only later windows can reuse the state that the first window wrote.
-- Slots are finite. If none is free, that request keeps the stateless left-context path for its lifetime. A stream ending before its first full window also decodes without slot state.
-- After the frame comparison, a second scene aborts the same constructed request A after its last window is queued. Orange marks saved work or resources not yet released; red marks unsafe immediate reuse. The desktop's final legend removes orange after all five cards finish. The phone keeps its visible saved-work panel and orange legend.
-- The two slots are different. A `codec-state slot` holds decoder state. A `D2H slot` is a pinned buffer for a GPU → CPU copy.
-- Under `state_lock`, every decode using the codec-state slot is already queued on one stream, an ordered GPU work queue. A later owner's decode therefore runs after the previous owner's decode, so abort can return the state slot immediately. This returns only the slot to the codec pool; it does not free the input chunks.
-- `pinned_retired` is a D2H slot still owned by its copy. `pinned_free` is a D2H slot that can be allocated again after that copy completes. It does not mean the bytes are empty or the memory has already been released.
-- The cards use a constructed phase order, not a guarantee that separate `reap_retired` calls complete in that order. A CUDA event checks the last queued read before chunks are released. The D2H copy has its own query before its slot becomes reusable. The red card rejects immediate chunk reuse because the queued window can still read those chunks.
+- Phones play the slot-backed panel first, then the 35-frame baseline, then compact `WITHOUT` and `WITH` records: 35 inputs against 10, with 10 new outputs on both sides.
 
 ### Formula and symbols
 
@@ -113,21 +107,60 @@ $$I_{\mathrm{stateless}}=25+10=35,\qquad I_{\mathrm{slot}}=10$$
 
 The slot avoids 25 input frames in this later window. This is a frame-count comparison, not a 3.5× latency claim. The slot also consumes memory, and writing the first state adds work.
 
-### Abort after the last queued window
+### Implementation boundaries · not drawn
 
-`release_stream_resources` first moves the pending D2H slot into `pinned_retired` and sets `state.pending = None`. It releases codec slot 0 and sets `codec_slot = None`. The codec slot can return immediately because all of its decodes were queued under `state_lock` on one stream. The next owner's decode joins that same stream after the previous owner's work. Returning the slot changes pool bookkeeping; it does not release or overwrite the input chunks.
+The slot holds earlier attention K/V, meaning the keys and values from Learning SGLang Ch. 2, plus small convolution buffers that join one window to the next. Their ring and overlap layouts are deliberately not covered. A stream claims its slot when its first codes arrive, and only later windows can reuse that first state. Slots are finite: if none is free, that request keeps the stateless left-context path for its lifetime. A stream ending before its first full window also decodes without slot state.
 
-The cleanup then records a CUDA event after the last queued window read and moves A's chunks into `retired_chunks`. Setting `state.chunks = []` detaches the request's list, but `retired_chunks` still owns the tensors. While `event.query()` is false, `reap_retired` keeps that entry. After the event completes, a later `reap_retired` drops the entry and releases the tensors.
+### Next
 
-The pending D2H copy has its own completion query. `reap_retired` leaves its slot in `pinned_retired` while `slot.query()` is false. Only a completed copy lets the scheduler move that slot into `pinned_free`, where `acquire_slot()` can allocate it again. The phase order is constructed for this explanation; separate `reap_retired` calls can observe chunk and copy completion in a different order. The red immediate-reuse card is a counterexample, not another path taken by request A.
+The next step follows abort cleanup for the same request. It separates the codec-state slot from the copy buffer and gives chunk reads and the copy their own completion events.
+
+Sources: `components/codec_state_pool.py:13-24,63-130`; <code>components/<wbr>code2wav_scheduler.py:197-205,296-327,867-928,999-1011,1185-1227,1230-1246,1283-1300</code>; `components/code2wav.py:380-402,419-462`.
+
+## Step 4 · Abort returns each resource at its own completion event
+
+**One sentence.** Abort returns the codec-state slot under the ordered GPU queue, releases chunks after the last GPU read, and makes the copy buffer reusable after its copy.
+
+### On the stage
+
+- This is a separate constructed abort after request A's last window is queued. A `codec-state slot` holds decoder state. The stage's `copy buffer` is pinned memory for a GPU → CPU copy. Orange marks resources not yet released; red marks unsafe immediate reuse.
+- `state_lock` is the decode order lock. The next decode follows the old decode on one ordered GPU queue, so abort can return the state slot immediately. This returns only the slot to the codec pool; it does not free the input chunks.
+- The copy buffer changes from `copy running` to `copy → retired`. Its final `query = true` is the **copy-completion** event, and `pinned_free` means the buffer can be allocated again after that event, not that its bytes are empty or its memory has been released.
+- The `read-done flag` appears after the last queued read. Its change from false to true is the **chunk-read completion** event. Only then do the held chunks change from `[A]` to `[]` and release their tensors.
+- The cards use eight constructed phases: copy-buffer retirement, codec-slot return, read-flag recording, chunk retirement, read completion, chunk release, then copy completion. Cleanup checks may observe chunk and copy completion in another order. The red card rejects immediate chunk reuse because a queued window can still read those chunks.
+
+### Formula and symbols
+
+$$R_{\mathrm{chunks}}=(q_{\mathrm{read}}=\mathrm{true}),\qquad F_{\mathrm{copy}}=(q_{\mathrm{copy}}=\mathrm{true})$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $q_{\mathrm{read}}$ | Whether the last queued chunk read has completed | The read-done flag on stage |
+| $R_{\mathrm{chunks}}$ | Whether cleanup may drop the held chunks and release their tensors | This step |
+| $q_{\mathrm{copy}}$ | Whether the pending copy has completed | The copy-done check on stage |
+| $F_{\mathrm{copy}}$ | Whether the copy buffer may enter `pinned_free` for another allocation | This step |
+
+### The numbers on the stage
+
+| Constructed event | $q_{\mathrm{read}}$ | $q_{\mathrm{copy}}$ | Visible result |
+|---|---|---|---|
+| After retirement starts | false | false | Codec slot returns; chunks and copy buffer stay held |
+| Last queued read completes | true | false | Chunks release; copy buffer stays retired |
+| Copy completes | true | true | Copy buffer enters `pinned_free` |
+
+The middle row is one constructed order, not a guarantee that read completion arrives first. The codec-state slot does not use either query: its next owner's decode follows the old decode on the same ordered GPU queue.
+
+### Implementation boundaries · not drawn
+
+The source calls the ordered GPU queue a stream, the copy buffer a `D2H slot`, its retired list `pinned_retired`, and the held chunks `retired_chunks`. It sets `state.pending = None` when the D2H copy retires. `event.query()` is the read-done flag, and `slot.query()` is the copy-done check. `reap_retired` performs the cleanup checks. Setting `state.chunks = []` detaches the request's list, but `retired_chunks` still owns the tensors. Once the D2H slot enters `pinned_free`, `acquire_slot()` can allocate it again.
 
 ### Next
 
 The next step puts public first-window and later-window timings on one scale, including the first window's extra state-writing cost.
 
-Sources: `components/codec_state_pool.py:13-24,63-130`; <code>components/<wbr>code2wav_scheduler.py:197-205,296-327,867-928,999-1011,1185-1227,1230-1246,1283-1300</code>; `components/code2wav.py:380-402,419-462`; <code>tests/unit_test/<wbr>qwen3_omni/<wbr>test_code2wav_overlap.py:1272-1378</code>.
+Sources: `components/codec_state_pool.py:120-130`; <code>components/<wbr>code2wav_scheduler.py:296-327,867-928,1185-1227</code>; <code>tests/unit_test/<wbr>qwen3_omni/<wbr>test_code2wav_overlap.py:1272-1378</code>.
 
-## Step 4 · Measure the first and later windows
+## Step 5 · Measure the first and later windows
 
 **One sentence.** In PR #2909's eight-row H200 test, retained state cut later-window time by 60.5% and raised first-window time by 9.2%; its separate c64 corpus reports 2.8% higher QPS and 2.9% lower mean first-audio time.
 
@@ -168,7 +201,7 @@ Retained state changes how many frames a window reads. The next mechanism record
 
 Sources: [public PR #2909, mechanism and results](https://github.com/sgl-project/sglang-omni/pull/2909); `components/code2wav_scheduler.py:999-1011`.
 
-## Step 5 · Record, replay, then match an exact graph key
+## Step 6 · Record, replay, then match an exact graph key
 
 **One sentence.** Record launches once, replay the recording for an exact `(B,T,kind)` match, and run eagerly when the catalogue has no matching key.
 
@@ -205,7 +238,7 @@ Exact keys make replay possible, but do not measure its value. The next step use
 
 Sources: Learning SGLang Ch. 11 Steps 6–7; `components/code2wav_cuda_graph.py:85-117,264-282,673-723,804-888`; `components/code2wav_scheduler.py:112-143,1307-1345`.
 
-## Step 6 · Measure graph replay at c16
+## Step 7 · Measure graph replay at c16
 
 **One sentence.** PR #1101's historical H200 c16 comparison reports mean throughput of 0.575 requests/s without graphs and 0.635 requests/s with graphs, a 10.4% ratio between the displayed means.
 
@@ -245,7 +278,7 @@ The Qwen examples now cover all three mechanisms. The next step compares them wi
 
 Sources: [public PR #1101 and its H200 protocol](https://github.com/sgl-project/sglang-omni/pull/1101#issuecomment-5040716545).
 
-## Step 7 · Compare the model paths
+## Step 8 · Compare the model paths
 
 **One sentence.** Qwen3-Omni and MiniCPM-o retain execution state to skip recomputation, while Fish S2 Pro's streaming path decodes old codes again and crossfades the retained sound tail.
 
@@ -295,13 +328,13 @@ Fish's vocoder receives ten codebook rows for each audio frame. The last step fo
 
 Sources: <code>models/minicpm_o/components/<wbr>tts_runtime.py:47-76,92-121,240-260</code>; <code>models/minicpm_o/components/<wbr>token2wav/<wbr>flow.py:408-448,737-800</code>; <code>models/fishaudio_s2_pro/<wbr>streaming_vocoder.py:43-66</code>; `scheduling/audio_vocoder.py:80-114,116-224`; `scheduling/audio_stream.py:187-239,242-333`; <code>models/fishaudio_s2_pro/<wbr>stages.py:522-552</code>.
 
-## Step 8 · Close the playback question, then follow Fish's inputs
+## Step 9 · Close the playback question, then follow Fish's inputs
 
 **One sentence.** The chapter's public timings do not report chunk stalls, and Fish S2 Pro's vocoder consumes ten codebook entries whose producers the next chapter traces.
 
 ### On the stage
 
-- The playback line from Step 1 returns with chunk 1 filled and chunk 2 marked `on time?`. The red line is still the 800 ms deadline. The window GPU times from Step 4 and whole-request QPS from Step 6 cannot show whether each next chunk was ready at this line. Those public results do not report chunk stalls, so the stage says `not reported` instead of inferring smooth playback.
+- The playback line from Step 1 returns with chunk 1 filled and chunk 2 marked `on time?`. The red line is still the 800 ms deadline. The window GPU times from Step 5 and whole-request QPS from Step 7 cannot show whether each next chunk was ready at this line. Those public results do not report chunk stalls, so the stage says `not reported` instead of inferring smooth playback.
 - A `codebook` is a table of sound-building choices. For one audio frame, each of Fish's ten codebooks contributes one selected entry to the vocoder input.
 - On desktop, all ten rows start at `waiting`. Rows 1–5 then change to `e1 ready · ?` through `e5 ready · ?`; rows 6–10 follow. Phones show the same records as two rows of five compact cells, changing from `··` to `eᵢ?`. Each `eᵢ` is one selected entry, and the orange `?` keeps its producer unknown because this chapter has not shown the generation loops.
 - The counter changes from 0 ready to 5 ready and then 10 inputs. After all ten arrive, the vocoder changes from `waiting` to `10 in`, then `1 frame out`. On desktop, the output counter changes from 0 audio frames to 1, not 10. Phones combine that transition in the vocoder strip, which ends at `1 audio frame`.

@@ -5,7 +5,7 @@
 ### 图上是什么
 
 - 请求路线是 `preprocessing → tts_engine → vocoder`。本章位于 `tts_engine`，vocoder 把生成的 codes 变成声音。
-- 第 10 章第 8 步已经给出这一帧的十个 codebook 条目，即 `c0` 到 `c9`。
+- 第 10 章第 9 步已经给出这一帧的十个 codebook 条目，即 `c0` 到 `c9`。
 - 第 1 相由 Slow AR 为这一帧采样，也就是做一个选择。
 - 第 2 相重置 Fast AR 存下的内层工作，并运行 Fast 第 0 次调用；它不新增 code。
 - 第 3 相由 Slow 的选择得到 `sem_id = c0`。第 4 相运行 Fast 第 1–9 次调用，补齐 `c1–c9`。
@@ -19,7 +19,7 @@ $$
 
 | 符号 | 是什么 | 大小 | 从哪来 |
 |---|---|---:|---|
-| $N_{\text{frame}}$ | 一帧的 codebook 条目数 | 10 | 第 10 章第 8 步 |
+| $N_{\text{frame}}$ | 一帧的 codebook 条目数 | 10 | 第 10 章第 9 步 |
 | $N_{\text{Slow}}$ | 由 Slow AR 原始采样得到的条目：`c0` | 1 | 本步 |
 | $N_{\text{Fast}}$ | Fast AR 选出的 `c1–c9` | 9 | 本步 |
 

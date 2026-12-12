@@ -193,7 +193,7 @@
       </defs>
       {#if step === 0}
         <text x={phone ? 18 : 30} y="30" class={phone ? 'small strong' : 'title'}>preprocessing → tts_engine → vocoder</text>
-        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'Ch. 10 Step 8 → tts_engine' : 'Ch. 10 Step 8 → this chapter: tts_engine · vocoder turns codes into sound', phone ? '第 10 章第 8 步 → tts_engine' : '第 10 章第 8 步 → 本章：tts_engine · vocoder 把 codes 变成声音')}</text>
+        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'Ch. 10 Step 9 → tts_engine' : 'Ch. 10 Step 9 → this chapter: tts_engine · vocoder turns codes into sound', phone ? '第 10 章第 9 步 → tts_engine' : '第 10 章第 9 步 → 本章：tts_engine · vocoder 把 codes 变成声音')}</text>
         {#each [
           { name: '1 · Slow AR', sub: 'one frame at a time', subZh: '一次一帧' },
           { name: '2 · Fast AR', sub: 'inside that same frame', subZh: '在同一帧内' },

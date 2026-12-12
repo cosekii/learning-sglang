@@ -51,8 +51,11 @@
     caption: 'Three matching windows share one model call. Each request still gets its own sound chunk.',
     captionZh: '三个匹配窗口共用一次模型调用。每个请求仍拿到自己的声音 chunk。',
   }, {
-    caption: 'The codec slot saves decoder work and returns first after abort. Chunks await GPU reads; the D2H slot awaits its copy.',
-    captionZh: 'codec slot 保存解码工作，中止后先归还。chunks 等 GPU 读完，D2H slot 等复制完。',
+    caption: 'A codec-state slot saves decoder work. Later windows read 10 new frames instead of 35.',
+    captionZh: 'codec-state slot 保存解码工作。后续窗口只读 10 帧新内容，不再读 35 帧。',
+  }, {
+    caption: 'After abort, the codec slot returns first. Chunks await GPU reads; the copy buffer awaits its copy.',
+    captionZh: '中止后，codec slot 先归还。chunks 等 GPU 读完，复制缓冲等复制完。',
   }, {
     caption: 'Later windows speed up; first windows slow down. The c64 corpus gains 2.8% QPS.',
     captionZh: '后续窗口更快，首窗口写状态更慢。c64 全语料的 QPS 提升 2.8%。',
@@ -75,13 +78,13 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [11, 8, 13, 7, 8, 5, 7, 5];
+  const PHASE_COUNTS = [11, 8, 7, 8, 7, 8, 5, 7, 5];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
     const count = PHASE_COUNTS[step];
-    const beat = step === 2 ? 1200 : 1400;
+    const beat = step === 2 || step === 3 ? 1200 : 1400;
     phase = 0;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -107,7 +110,7 @@
   });
   const fmt = (value: number) => value.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [305, viewportWidth >= 430 ? 310 : 320, 1460, 310, 320, 310, 340, 310][step] : [570, 630, 640, 570, 640, 650, 560, 600][step]);
+  const H = $derived(phone ? [305, viewportWidth >= 430 ? 310 : 320, 340, 345, 310, 320, 310, 340, 310][step] : [570, 630, 640, 500, 570, 640, 650, 560, 600][step]);
   const roadmap = $derived([
     { title: 'ready windows', body: 'decode them together', titleZh: '准备好的窗口', bodyZh: '放在一起解码' },
     { title: 'earlier decoder work', body: 'keep it for next time', titleZh: '之前算过的内容', bodyZh: '留给下个窗口' },
@@ -130,43 +133,35 @@
   const slotState = $derived(phase < 1 ? t('no saved work', '没有已存工作') : phase === 1 ? t('first window writes', '首窗口写入') : phase === 2 ? t('saved in the slot', '已存入 slot') : t('later window reads', '后续窗口读取'));
   const slotNewState = $derived(phase < 3 ? t('waiting', '等待') : phase === 3 ? t('decode', '解码') : t('decode + emit', '解码并输出'));
   const slotVocoder = $derived(phase < 3 ? `vocoder · ${t('waiting', '等待')}` : phase === 3 ? `vocoder · ${VOC_NEW_FRAMES} ${t('in', '帧入')}` : `vocoder · ${VOC_NEW_FRAMES} ${t('out', '帧出')}`);
-  const stageLegend = $derived(phase < 6
-    ? t(phone ? 'blue new · orange held · grey repeated' : 'blue = new frames · orange = saved or held work · grey = old frames decoded again', phone ? '蓝新帧 · 橙保留 · 灰重算' : '蓝 = 新帧 · 橙 = 已存或暂未释放的工作 · 灰 = 再次解码的旧帧')
-    : phone
-      ? t('blue new · grey old · orange held · red unsafe', '蓝新帧 · 灰旧帧 · 橙已存或待释放 · 红危险复用')
-      : phase < 12
-        ? t('orange = saved or not yet released · red = unsafe immediate reuse', '橙 = 已存或暂未释放 · 红 = 立即复用不安全')
-        : t('all five cards finished · red = unsafe immediate reuse', '五张卡都完成 · 红 = 立即复用不安全'));
+  const stageLegend = $derived(step === 2
+    ? t(phone ? 'blue new · orange held · grey repeated' : 'blue = new frames · orange = saved decoder work · grey = old frames decoded again', phone ? '蓝新帧 · 橙保留 · 灰重算' : '蓝 = 新帧 · 橙 = 已存解码工作 · 灰 = 再次解码的旧帧')
+    : phase < 7
+      ? t(phone ? 'orange = held · red = unsafe reuse' : 'orange = saved or not yet released · red = unsafe immediate reuse', phone ? '橙 = 保留 · 红 = 危险复用' : '橙 = 已存或暂未释放 · 红 = 立即复用不安全')
+      : t('all four cards finished · red = unsafe immediate reuse', '四张卡都完成 · 红 = 立即复用不安全'));
   const retirementCards = $derived([
     {
-      key: 'pending', label: 'D2H copy', at: 7,
-      value: phase >= 7 ? t('copy → retired', '复制 → 已退役') : t('copy → ?', '复制 → ?'),
-      note: phase >= 12 ? 'query = true' : phase >= 7 ? 'pending = None' : t('copy running', '复制中'),
-      tone: phase < 12 ? 'held' : 'done', state: phase >= 7 ? 'retired' : 'active',
+      key: 'slots', label: 'copy buffer', at: 1, doneAt: 7,
+      value: phase >= 7 ? 'query = true' : phase >= 1 ? t('copy → retired', '复制 → 已退役') : t('copy running', '复制中'),
+      note: phase >= 7 ? t('copy complete · reusable', '复制完成 · 可复用') : phase >= 1 ? t('copy retired', '复制已退役') : t('copy active', '复制进行中'),
+      tone: phase < 7 ? 'held' : 'done', state: phase >= 7 ? 'free' : phase >= 1 ? 'retired' : 'active',
     },
     {
-      key: 'codec', label: 'codec_slot', at: 8,
-      value: phase >= 8 ? '0 → None' : '0 → ?',
+      key: 'codec', label: 'codec-state slot', at: 2, doneAt: 2,
+      value: phase >= 2 ? '0 → None' : 'codec slot 0',
       note: t('state slot only', '只还状态 slot'),
-      tone: phase < 8 ? 'held' : 'done', state: phase >= 8 ? 'released' : 'held',
+      tone: phase < 2 ? 'held' : 'done', state: phase >= 2 ? 'released' : 'held',
     },
     {
-      key: 'event', label: 'event.query()', at: 10,
-      value: phase >= 10 ? 'false → true' : phase >= 9 ? 'false → ?' : t('not recorded', '尚未记录'),
-      note: t('checks last read', '检查最后读取'),
-      tone: 'neutral', state: phase >= 10 ? 'done' : phase >= 9 ? 'waiting' : 'not-recorded',
+      key: 'event', label: 'read-done flag', at: 3, doneAt: 5,
+      value: phase >= 5 ? 'false → true' : phase >= 3 ? 'false' : t('not recorded', '尚未记录'),
+      note: phase >= 5 ? t('last read complete', '最后读取完成') : t('checks last read', '检查最后读取'),
+      tone: 'neutral', state: phase >= 5 ? 'done' : phase >= 3 ? 'waiting' : 'not-recorded',
     },
     {
-      key: 'chunks', label: 'retired_chunks', at: 11,
-      value: phase >= 11 ? '[A] → []' : phase >= 9 ? t('[A] → held', '[A] → 保留') : t('not retired', '尚未退役'),
-      note: phase >= 11 ? t('memory released', '内存真正释放') : t('reader active', '旧读者未停'),
-      tone: phase >= 9 && phase < 11 ? 'held' : 'done', state: phase >= 11 ? 'released' : phase >= 9 ? 'held' : 'not-retired',
-    },
-    {
-      key: 'slots', label: 'pinned_retired', at: 12,
-      value: phase >= 12 ? '[slot] → []' : '[slot] → ?',
-      note: phase >= 12 ? '→ pinned_free' : t('copy owns slot', '复制占用 slot'),
-      tone: phase >= 7 && phase < 12 ? 'held' : 'done', state: phase >= 12 ? 'free' : phase >= 7 ? 'retired' : 'active',
+      key: 'chunks', label: 'chunks held', at: 4, doneAt: 6,
+      value: phase >= 6 ? '[A] → []' : phase >= 4 ? t('[A] → held', '[A] → 保留') : t('not retired', '尚未退役'),
+      note: phase >= 6 ? t('memory released', '内存真正释放') : phase >= 4 ? t('reader active', '旧读者未停') : t('chunks owned by A', 'chunks 仍属 A'),
+      tone: phase < 6 ? 'held' : 'done', state: phase >= 6 ? 'released' : phase >= 4 ? 'held' : 'not-retired',
     },
   ]);
   const retirementFill = (tone: string) => tone === 'held' ? 'var(--gen-soft)' : 'white';
@@ -175,14 +170,14 @@
   const playbackX = $derived(phone ? 18 : step === 0 ? 30 : 330);
   const playbackY = $derived(phone ? (step === 0 ? 206 : 198) : (step === 0 ? 426 : 325));
   const playbackW = $derived(phone ? 264 : step === 0 ? 660 : 360);
-  const playbackH = $derived(phone ? (step === 7 ? 90 : 82) : (step === 7 ? 120 : 110));
+  const playbackH = $derived(phone ? (step === 8 ? 90 : 82) : (step === 8 ? 120 : 110));
   const playbackChunkW = $derived((playbackW - 24) / 2);
-  const playbackProgress = $derived(step === 7 ? 1 : Math.max(0, Math.min(1, (phase - 7) / 3)));
+  const playbackProgress = $derived(step === 8 ? 1 : Math.max(0, Math.min(1, (phase - 7) / 3)));
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} class:small-text-13={[0, 1, 2, 3, 4, 5, 6, 7].includes(step)}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} class:small-text-13={[0, 1, 2, 3, 4, 5, 6, 7, 8].includes(step)}>
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       <defs>
         <marker id="voc-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
@@ -339,88 +334,109 @@
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Constructed stateless firsts · first ≠ later' : 'Constructed stateless first passes; first and later windows never share a group.', phone ? '构造的无状态首窗口 · 首个 ≠ 后续' : '构造的无状态首窗口；首个和后续窗口从不同组。')}</text>
       {:else if step === 2}
-        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Codec state · 2/3' : 'Keep decoder work between windows · 2 of 3 · 1/2', phone ? '保留解码工作 · 2/3·1/2' : '在窗口之间保留解码工作 · 2 / 3 · 1/2')}</text>
+        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Codec state · 2/3 · reuse' : 'Keep decoder work between windows · 2 of 3 · reuse', phone ? '保留解码工作 · 2/3 · 复用' : '在窗口之间保留解码工作 · 2 / 3 · 复用')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'slot = one request’s saved decoder work' : 'codec-state slot = one request’s saved decoder work', phone ? 'slot = 一个请求已存的解码工作' : 'codec-state slot = 一个请求已存的解码工作')}</text>
         <text x={phone ? 18 : 30} y="79" class="label" data-stage-legend>{stageLegend}</text>
         {#each [false, true] as slot}
           {@const x = phone ? 18 : slot ? 375 : 30}
-          {@const y = phone ? slot ? 465 : 102 : 102}
+          {@const y = 102}
           {@const pw = phone ? 264 : 315}
-          {@const ph = phone ? 340 : 405}
-          <g opacity={phone || phase < 6 ? 1 : 0}>
+          {@const ph = phone ? 208 : 405}
+          <g opacity={phone ? (((slot && phase < 5) || (!slot && phase === 5)) ? 1 : 0) : 1}>
           <rect x={x} y={y} width={pw} height={ph} rx="12" fill="var(--bg)" stroke={slot ? 'var(--gen)' : 'var(--line)'} />
-          <text x={x + 15} y={y + 28} class="small strong">{slot ? t('WITH A SLOT', '使用 SLOT') : t('WITHOUT A SLOT', '不用 SLOT')}</text>
-          <text x={x + 15} y={y + 52} class="small">{slot ? t('one request · first → later', '同一个请求 · 首窗口 → 后续') : t('the same later window', '同一个后续窗口')}</text>
-          <g opacity={slot ? 1 : show(1)} style="transition: opacity 300ms">
-            <rect x={x + 15} y={y + 76} width="132" height="80" rx="8" fill={slot && phase >= 1 ? 'var(--gen-soft)' : 'white'} stroke={slot && phase >= 1 ? 'var(--gen)' : 'var(--faint)'} />
-            <text x={x + 81} y={y + 107} text-anchor="middle" class="result">{slot ? slotTitle : `${VOC_LEFT_CONTEXT_FRAMES} ${t('old frames', '帧旧内容')}`}</text>
-            <text x={x + 81} y={y + 135} text-anchor="middle" class="small">{slot ? slotState : t('decode again', '再次解码')}</text>
-            <rect x={x + 155} y={y + 76} width={pw - 170} height="80" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x={x + 155 + (pw - 170) / 2} y={y + 107} text-anchor="middle" class="result">{VOC_NEW_FRAMES} {t('new', '帧新内容')}</text>
-            <text x={x + 155 + (pw - 170) / 2} y={y + 135} text-anchor="middle" class="small">{slot ? slotNewState : t('decode + emit', '解码并输出')}</text>
+          <text x={x + 15} y={y + (phone ? 24 : 28)} class="small strong">{slot ? t('WITH A SLOT', '使用 SLOT') : t('WITHOUT A SLOT', '不用 SLOT')}</text>
+          <text x={x + 15} y={y + (phone ? 44 : 52)} class="small">{slot ? t('one request · first → later', '同一个请求 · 首窗口 → 后续') : t('the same later window', '同一个后续窗口')}</text>
+          <g opacity={slot ? 1 : show(5)} style="transition: opacity 300ms">
+            <rect x={x + 15} y={y + (phone ? 58 : 76)} width="132" height={phone ? 50 : 80} rx="8" fill={slot && phase >= 1 ? 'var(--gen-soft)' : 'white'} stroke={slot && phase >= 1 ? 'var(--gen)' : 'var(--faint)'} />
+            <text x={x + 81} y={y + (phone ? 77 : 107)} text-anchor="middle" class="result">{slot ? slotTitle : `${VOC_LEFT_CONTEXT_FRAMES} ${t('old frames', '帧旧内容')}`}</text>
+            <text x={x + 81} y={y + (phone ? 95 : 135)} text-anchor="middle" class="small">{slot ? slotState : t('decode again', '再次解码')}</text>
+            <rect x={x + 155} y={y + (phone ? 58 : 76)} width={pw - 170} height={phone ? 50 : 80} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={x + 155 + (pw - 170) / 2} y={y + (phone ? 77 : 107)} text-anchor="middle" class="result">{VOC_NEW_FRAMES} {t('new', '帧新内容')}</text>
+            <text x={x + 155 + (pw - 170) / 2} y={y + (phone ? 95 : 135)} text-anchor="middle" class="small">{slot ? slotNewState : t('decode + emit', '解码并输出')}</text>
           </g>
-          <g opacity={slot ? 1 : show(2)} style="transition: opacity 300ms">
-            <line x1={x + pw / 2} y1={y + 158} x2={x + pw / 2} y2={y + 183} stroke={!slot || phase >= 3 ? 'var(--accent)' : 'var(--faint)'} stroke-width="2" marker-end="url(#voc-arrow)" />
-            <rect x={x + 45} y={y + 191} width={pw - 90} height="48" rx="8" fill={!slot || phase >= 3 ? 'var(--accent-soft)' : 'white'} stroke={!slot || phase >= 3 ? 'var(--accent)' : 'var(--faint)'} />
-            <text x={x + pw / 2} y={y + 221} text-anchor="middle" class="small strong">{slot ? slotVocoder : 'vocoder'}</text>
-            <rect x={x + 45} y={y + 255} width={pw - 90} height="44" rx="8" fill={!slot || phase >= 4 ? 'var(--accent-soft)' : 'white'} stroke={!slot || phase >= 4 ? 'var(--accent)' : 'var(--faint)'} />
-            <text x={x + pw / 2} y={y + 283} text-anchor="middle" class="small strong">{slot && phase < 4 ? 0 : VOC_NEW_FRAMES} {t('new frames out', '帧新内容输出')}</text>
+          <g opacity={slot ? 1 : show(5)} style="transition: opacity 300ms">
+            <line x1={x + pw / 2} y1={y + (phone ? 114 : 158)} x2={x + pw / 2} y2={y + (phone ? 124 : 183)} stroke={slot ? (phase >= 3 ? 'var(--accent)' : 'var(--faint)') : (phase >= 5 ? 'var(--accent)' : 'var(--faint)')} stroke-width="2" marker-end="url(#voc-arrow)" />
+            <rect x={x + 45} y={y + (phone ? 126 : 191)} width={pw - 90} height={phone ? 32 : 48} rx="8" fill={slot ? (phase >= 3 ? 'var(--accent-soft)' : 'white') : (phase >= 5 ? 'var(--accent-soft)' : 'white')} stroke={slot ? (phase >= 3 ? 'var(--accent)' : 'var(--faint)') : (phase >= 5 ? 'var(--accent)' : 'var(--faint)')} />
+            <text x={x + pw / 2} y={y + (phone ? 146 : 221)} text-anchor="middle" class="small strong">{slot ? slotVocoder : 'vocoder'}</text>
+            <rect x={x + 45} y={y + (phone ? 164 : 255)} width={pw - 90} height={phone ? 28 : 44} rx="8" fill={slot ? (phase >= 4 ? 'var(--accent-soft)' : 'white') : (phase >= 5 ? 'var(--accent-soft)' : 'white')} stroke={slot ? (phase >= 4 ? 'var(--accent)' : 'var(--faint)') : (phase >= 5 ? 'var(--accent)' : 'var(--faint)')} />
+            <text x={x + pw / 2} y={y + (phone ? 183 : 283)} text-anchor="middle" class="small strong">{slot && phase < 4 ? 0 : VOC_NEW_FRAMES} {t('new frames out', '帧新内容输出')}</text>
           </g>
-          <g opacity={slot ? 1 : show(2)} style="transition: opacity 300ms">
-            <text x={x + 15} y={y + 330} class="result">{t('input', '输入')} = {slot ? VOC_NEW_FRAMES : VOC_STATELESS_INPUT_FRAMES} {t('frames', '帧')}</text>
+          <g opacity={slot ? 1 : show(5)} style="transition: opacity 300ms">
+            <text x={x + 15} y={y + (phone ? 205 : 330)} class="result">{t('input', '输入')} = {slot ? VOC_NEW_FRAMES : VOC_STATELESS_INPUT_FRAMES} {t('frames', '帧')}</text>
             {#if !phone}
               <text x={x + 15} y={y + 370} class="small">{slot ? t('the slot supplies earlier context', 'slot 提供旧上下文') : `${VOC_LEFT_CONTEXT_FRAMES} + ${VOC_NEW_FRAMES} = ${VOC_STATELESS_INPUT_FRAMES}`}</text>
             {/if}
           </g>
           </g>
         {/each}
-        {#if phase < 6}
-          <g opacity={show(5)} style="transition: opacity 300ms">
-            <text x={W / 2} y={phone ? 840 : 548} text-anchor="middle" class="result">{VOC_STATELESS_INPUT_FRAMES} {t('input frames', '帧输入')} → {VOC_NEW_FRAMES} {t('input frames', '帧输入')} · {t(`${VOC_NEW_FRAMES} emitted in both`, `两种都输出 ${VOC_NEW_FRAMES} 帧`)}</text>
-            <text x={W / 2} y={phone ? 870 : 583} text-anchor="middle" class="small">{t('The slot replaces repeated decoding with saved decoder work.', 'slot 用已存解码工作替代重复解码。')}</text>
+        {#if phone && phase === 6}
+          <g data-state-comparison="final">
+            <rect x="18" y="102" width="126" height="142" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="30" y="126" class="small strong">{t('WITHOUT', '不用 SLOT')}</text>
+            <text x="30" y="153" class="result">35 {t('in', '帧入')}</text>
+            <text x="30" y="177" class="small">25 + 10</text>
+            <text x="30" y="207" class="small">{t('10 new out', '10 帧新输出')}</text>
+            <rect x="156" y="102" width="126" height="142" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="168" y="126" class="small strong">{t('WITH', '使用 SLOT')}</text>
+            <text x="168" y="153" class="result">10 {t('in', '帧入')}</text>
+            <text x="168" y="177" class="small">{t('saved context', '已存上下文')}</text>
+            <text x="168" y="207" class="small">{t('10 new out', '10 帧新输出')}</text>
+            <text x="150" y="282" text-anchor="middle" class="result">35 → 10 {t('input frames', '帧输入')}</text>
+            <text x="150" y="310" text-anchor="middle" class="small">{t('Both emit 10 new frames.', '两种都输出 10 帧新内容。')}</text>
           </g>
-        {:else}
-          <text x={W / 2} y={phone ? 820 : 105} text-anchor="middle" class="small strong">{t(phone ? 'REQUEST A · ABORT AFTER LAST WINDOW' : 'REQUEST A · ABORT AFTER THE LAST WINDOW IS QUEUED', '请求 A · 最后一个窗口排队后中止')}</text>
-          <text x={W / 2} y={phone ? 843 : 128} text-anchor="middle" class="small">{t(phone ? 'codec slot = decoder state · D2H slot = copy buffer' : 'codec-state slot = saved decoder state · D2H slot = pinned buffer for GPU → CPU copy', phone ? 'codec slot = 解码状态 · D2H slot = 复制缓冲' : 'codec-state slot = 已存解码状态 · D2H slot = GPU → CPU 复制缓冲')}</text>
-          <text x={W / 2} y={phone ? 866 : 151} text-anchor="middle" class="small">{t(phone ? "state_lock: next owner's decode follows the last" : "state_lock: next owner's decode follows the last decode on one stream → state slot returns; chunks wait", phone ? 'state_lock：下一个领取者的 decode 排在旧领取者之后' : 'state_lock：下一个领取者的 decode 在同一 stream 排上一领取者之后 → 归还状态 slot；chunks 等待')}</text>
-          <text x={W / 2} y={phone ? 889 : 174} text-anchor="middle" class="small">{t(phone ? 'same stream → state slot returns; chunks wait' : 'pinned_retired = copy owns D2H slot · pinned_free = reusable after copy completes', phone ? '同一 stream → 归还状态 slot；chunks 等待' : 'pinned_retired = 复制仍占用 D2H slot · pinned_free = 复制完成后可再次分配')}</text>
-          {#if phone}
-            <text x={W / 2} y="912" text-anchor="middle" class="small">pinned_retired = {t('copy owns D2H slot', '复制仍占用 D2H slot')}</text>
-            <text x={W / 2} y="935" text-anchor="middle" class="small">pinned_free = {t('reusable after copy completes', '复制完成后可再次分配')}</text>
-          {/if}
-          {#each retirementCards as card, i}
-            {@const x = phone ? 18 : 30 + i * 135}
-            {@const y = phone ? 960 + i * 72 : 196}
-            {@const w = phone ? 264 : 118}
-            <g data-retire-item={card.key} data-retire-state={card.state} data-retire-at={card.at}>
-              <rect x={x} y={y} width={w} height="66" rx="7" fill={retirementFill(card.tone)} stroke={retirementStroke(card.tone)} />
-              <text x={x + 8} y={y + 17} class="small strong">{card.label}</text>
-              <text x={x + 8} y={y + 39} class="retire-value">{card.value}</text>
-              <text x={x + 8} y={y + 57} class="retire-note">{card.note}</text>
-              {#if !phone && i < retirementCards.length - 1}
-                <text x={x + w + 8} y={y + 39} text-anchor="middle" class="small">→</text>
-              {/if}
-            </g>
-          {/each}
-          <g data-retire-counterexample="immediate-reuse">
-            <rect x={phone ? 18 : 30} y={phone ? 1330 : 278} width={phone ? 264 : 660} height="27" rx="6" fill="var(--eos-soft)" stroke="var(--eos)" />
-            <text x={W / 2} y={phone ? 1349 : 297} text-anchor="middle" class="small strong" style="fill:var(--eos)">{t(phone ? '✗ reuse now → old reads hit freed chunks' : '✗ immediate reuse → a queued window reads freed chunks', '✗ 中止就复用 → 排队窗口读到已释放的 chunks')}</text>
+        {:else if !phone}
+          <g opacity={show(6)} style="transition: opacity 300ms">
+            <text x="360" y="548" text-anchor="middle" class="result">{VOC_STATELESS_INPUT_FRAMES} {t('input frames', '帧输入')} → {VOC_NEW_FRAMES} {t('input frames', '帧输入')} · {t(`${VOC_NEW_FRAMES} emitted in both`, `两种都输出 ${VOC_NEW_FRAMES} 帧`)}</text>
+            <text x="360" y="583" text-anchor="middle" class="small">{t('The slot replaces repeated decoding with saved decoder work.', 'slot 用已存解码工作替代重复解码。')}</text>
           </g>
-          {#if phone}
-            <text x={W / 2} y="1380" text-anchor="middle" class="small strong" opacity={show(12)} style="transition: opacity 300ms">{t('✓ event done → chunks released', '✓ event 完成 → chunks 释放')}</text>
-            <text x={W / 2} y="1400" text-anchor="middle" class="small strong" opacity={show(12)} style="transition: opacity 300ms">{t('✓ copy done → D2H slot reusable', '✓ 复制完成 → D2H slot 可再次分配')}</text>
-            <text x={W / 2} y="1420" text-anchor="middle" class="small">{t('constructed order · reap_retired may reorder', '构造顺序 · reap_retired 完成顺序可不同')}</text>
-          {:else}
-            <text x={W / 2} y="322" text-anchor="middle" class="small strong" opacity={show(12)} style="transition: opacity 300ms">{t('✓ event done → chunks released · copy done → D2H slot reusable', '✓ event 完成 → chunks 释放 · 复制完成 → D2H slot 可再次分配')}</text>
-            <text x={W / 2} y="345" text-anchor="middle" class="small">{t('CUDA event = completion check for the last queued read · retire = wait for old readers', 'CUDA event = 检查最后一次排队读取是否完成 · 退役 = 等旧读者读完')}</text>
-            <text x={W / 2} y="368" text-anchor="middle" class="small">{t('constructed phase order · separate reap_retired calls may complete in another order', '构造相位顺序 · 多次 reap_retired 不保证按此顺序完成')}</text>
-            <text x={W / 2} y="405" text-anchor="middle" class="result">{VOC_STATELESS_INPUT_FRAMES} {t('input frames', '帧输入')} → {VOC_NEW_FRAMES} {t('input frames', '帧输入')} · {t(`${VOC_NEW_FRAMES} emitted in both`, `两种都输出 ${VOC_NEW_FRAMES} 帧`)}</text>
-            <text x={W / 2} y="440" text-anchor="middle" class="small">{t('The slot saves work during decoding; retirement waits for old readers.', 'slot 在解码时省去重复工作；退役要等旧读者读完。')}</text>
-          {/if}
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Frame counts, not latency · constructed abort' : 'Input-frame counts, not latency. Constructed abort follows the pinned CUDA cleanup path.', phone ? '帧数不是耗时 · 构造的中止例' : '输入帧数不是耗时。构造的中止例按 pinned CUDA 清理路径演出。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed input-frame counts, not latency.', '构造的输入帧数，不是耗时。')}</text>
       {:else if step === 3}
-        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Slot time · 2/3·2/2' : 'Measure the slot · 2 of 3 · 2/2', phone ? '测量 slot · 2/3·2/2' : '测量 slot · 2 / 3 · 2/2')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? 'Abort cleanup · 2/3' : 'Release resources after abort · 2 of 3 · cleanup', phone ? '中止后的清理 · 2/3' : '中止后释放资源 · 2 / 3 · 清理')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 37 : 79} class="label" data-stage-legend>{stageLegend}</text>
+        {#if phone}
+          <text x="18" y="52" class="label">{t('codec-state slot = saved decoder state', 'codec-state slot = 已存解码状态')}</text>
+          <text x="18" y="67" class="label">{t('copy buffer = GPU → CPU memory', '复制缓冲 = GPU → CPU 内存')}</text>
+          <text x="18" y="82" class="label">{t('ordered GPU queue = old decode → next decode', '有序 GPU 队列 = 旧 decode → 下一个 decode')}</text>
+          <text x="18" y="97" class="label">{t('state_lock = decode order lock', 'state_lock = decode 顺序锁')}</text>
+          <text x="18" y="112" class="label">{t('read done ≠ copy done', '读完 ≠ 复制完')}</text>
+        {:else}
+          <text x="30" y="105" class="small">{t('codec-state slot = saved decoder state · copy buffer = pinned GPU → CPU memory', 'codec-state slot = 已存解码状态 · 复制缓冲 = GPU → CPU 的 pinned 内存')}</text>
+          <text x="30" y="128" class="small">{t('state_lock = decode order lock · next decode follows old on one ordered GPU queue', 'state_lock = decode 顺序锁 · 下一个 decode 在同一有序 GPU 队列排旧工作之后')}</text>
+          <text x="30" y="151" class="small">{t('read-done flag = last queued read complete · copy-done check = copy complete', '读取完成标记 = 最后一次排队读取完成 · 复制完成检查 = 复制完成')}</text>
+          <text x="30" y="174" class="small">{t('pinned_free = copy buffer reusable after its copy completes', 'pinned_free = 复制完成后可再次分配的复制缓冲')}</text>
+        {/if}
+        {#each retirementCards as card, i}
+          {@const x = phone ? 18 + (i % 2) * 134 : 30 + i * 165}
+          {@const y = phone ? 127 + Math.floor(i / 2) * 54 : 196}
+          {@const w = phone ? 130 : 150}
+          <g data-retire-item={card.key} data-retire-state={card.state} data-retire-at={card.at}>
+            <rect x={x} y={y} width={w} height={phone ? 48 : 66} rx="7" fill={retirementFill(card.tone)} stroke={phase === card.at || phase === card.doneAt ? 'var(--fg)' : retirementStroke(card.tone)} stroke-width={phase === card.at || phase === card.doneAt ? 3 : 1} />
+            <text x={x + 8} y={y + (phone ? 13 : 17)} class="small strong">{card.label}</text>
+            <text x={x + 8} y={y + (phone ? 29 : 39)} class="retire-value">{card.value}</text>
+            {#if !phone}<text x={x + 8} y={y + 57} class="retire-note">{card.note}</text>{/if}
+            {#if !phone && i < retirementCards.length - 1}
+              <text x={x + w + 8} y={y + 39} text-anchor="middle" class="small">→</text>
+            {/if}
+          </g>
+        {/each}
+        <g data-retire-counterexample="immediate-reuse">
+          <rect x={phone ? 18 : 30} y={phone ? 235 : 278} width={phone ? 264 : 660} height={phone ? 48 : 27} rx="6" fill="var(--eos-soft)" stroke="var(--eos)" />
+          <text x={W / 2} y={phone ? 252 : 297} text-anchor="middle" class="small strong" style="fill:var(--eos)">{t(phone ? '✗ reuse now' : '✗ immediate reuse → a queued window reads freed chunks', phone ? '✗ 立即复用' : '✗ 中止就复用 → 排队窗口读到已释放的 chunks')}</text>
+          {#if phone}<text x={W / 2} y="269" text-anchor="middle" class="small strong" style="fill:var(--eos)">{t('old reads hit freed chunks', '旧窗口读到已释放 chunks')}</text>{/if}
+        </g>
+        {#if phone}
+          <text x={W / 2} y="302" text-anchor="middle" class="small strong" opacity={show(7)} style="transition: opacity 300ms">{t('✓ read done → chunks released · copy done → pinned_free', '✓ 读完 → chunks 释放 · 复制完 → pinned_free')}</text>
+          <text x={W / 2} y="322" text-anchor="middle" class="small">{t('independent read + copy · cleanup order may differ', '读取与复制独立完成 · 清理顺序可不同')}</text>
+        {:else}
+          <text x={W / 2} y="322" text-anchor="middle" class="small strong" opacity={show(7)} style="transition: opacity 300ms">{t('✓ read done → chunks released · copy done → pinned_free', '✓ 读取完成 → chunks 释放 · 复制完成 → pinned_free')}</text>
+          <text x={W / 2} y="345" text-anchor="middle" class="small">{t('The read event and the copy event finish independently.', '读取事件和复制事件各自独立完成。')}</text>
+          <text x={W / 2} y="368" text-anchor="middle" class="small">{t('constructed phase order · cleanup checks may complete in another order', '构造相位顺序 · 清理检查可能按另一顺序完成')}</text>
+          <text x={W / 2} y="405" text-anchor="middle" class="result" opacity={show(7)} style="transition: opacity 300ms">{t('codec slot returned · chunks released · copy buffer reusable', 'codec slot 已归还 · chunks 已释放 · 复制缓冲可复用')}</text>
+        {/if}
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed abort · cleanup checks may differ', '构造中止例 · 清理检查顺序可不同')}</text>
+      {:else if step === 4}
+        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Slot time · 2/3 · measure' : 'Measure the slot · 2 of 3 · timing', phone ? '测量 slot · 2/3 · 计时' : '测量 slot · 2 / 3 · 计时')}</text>
         <text x="18" y="55" class="pt">·</text>
         <text x="30" y="55" class="label">{t('8 requests per call', '每次调用 8 个请求')}</text>
         <text x="18" y="79" class="pt">·</text>
@@ -529,7 +545,7 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'PR #2909 · Qwen3-Omni BF16 · H200' : 'Public PR #2909 · Qwen3-Omni colocated BF16 on H200 · median of 20 timed runs.', phone ? 'PR #2909 · Qwen3-Omni BF16 · H200' : '公开 PR #2909 · Qwen3-Omni 同卡 BF16 · H200 · 20 次计时取中位数。')}</text>
-      {:else if step === 4}
+      {:else if step === 5}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Record, replay, match · 3/3·1/2' : 'Record, replay, then match a key · 3 of 3 · 1/2', phone ? '重放与匹配 · 3/3·1/2' : '先录制和重放，再匹配 key · 3 / 3 · 1/2')}</text>
         {#if phase < 3}
           <text x={phone ? 18 : 30} y="55" class="label">{t('Ch. 9 Step 5: launch → record → replay', '第 9 章第 5 步：launch → record → replay')}</text>
@@ -628,7 +644,7 @@
           {/if}
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phase < 3 ? t(phone ? 'constructed one kernel · real graph = launch sequence' : 'Constructed one-kernel chain; a real graph records a launch sequence.', phone ? '构造单 kernel · 真实 graph 录一串 launches' : '构造的单 kernel 链；真实 graph 录下一串 launches。') : t(phone ? 'Constructed one-key catalogue · other keys may exist' : 'Constructed one-key catalogue; other captured keys may exist. A missing key runs eagerly.', phone ? '构造的单 key 目录 · 其他 key 可能存在' : '构造的单 key 目录；其他已 capture key 可能存在，缺少匹配 key 时 eager 运行。')}</text>
-      {:else if step === 5}
+      {:else if step === 6}
         <text x={phone ? 18 : 30} y={phone ? 24 : 30} class="title">{t(phone ? 'Replay time · 3/3·2/2' : 'Measure graph replay · 3 of 3 · 2/2', phone ? '测量 replay · 3/3·2/2' : '测量 graph replay · 3 / 3 · 2/2')}</text>
         <text x={phone ? 18 : 30} y={phone ? 44 : 49} class="label">c{VOC_GRAPH_CONCURRENCY} = {VOC_GRAPH_CONCURRENCY} {t('at once', '个请求同时')} · c{VOC_GRAPH_H100_CONCURRENCY} = {VOC_GRAPH_H100_CONCURRENCY} {t('at once', '个请求同时')}</text>
         <text x={phone ? 18 : 30} y={phone ? 64 : 73} class="label">{t(phone ? 'blue eager · orange graph · one scale' : 'blue = eager control · orange = graph replay · one shared scale', phone ? '蓝 eager · 橙 graph · 同比例' : '蓝 = eager 对照 · 橙 = graph replay · 同一比例')}</text>
@@ -699,7 +715,7 @@
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">Historical PR #1101 · H200 BF16 · 128 measured requests per side · two paired rounds.</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Historical c16 result, not a current-source or universal speedup.', '历史 c16 结果，不是当前源码实测或通用加速比。')}</text>
         {/if}
-      {:else if step === 6}
+      {:else if step === 7}
         <text x={phone ? 18 : 30} y={phone ? 24 : 30} class="title">{t(phone ? 'Different vocoder paths' : 'Same goals, different implementations', phone ? '不同 vocoder 路径' : '目标相近，实现不同')}</text>
         {#if phone}
           <text data-full-duplex x="18" y="44" class="label">{t('full duplex = listens while speaking · Ch. 21 Step 1', 'full duplex = 边说边听 · 第 21 章第 1 步')}</text>
@@ -756,7 +772,7 @@
         {:else}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('MiniCPM-o’s full-duplex path and Fish S2 Pro’s streaming scheduler are distinct from their offline paths.', 'MiniCPM-o 全双工和 Fish S2 Pro 流式调度器都有别于各自的离线路径。')}</text>
         {/if}
-      {:else if step === 7}
+      {:else if step === 8}
         <text x={phone ? 18 : 30} y={phone ? 26 : 30} class="title">{t(phone ? 'Ten entries / frame' : 'One Fish audio frame needs ten codebook entries', phone ? '一个音频帧需要十个条目' : '一个 Fish 音频帧需要十个 codebook 条目')}</text>
         <text x={phone ? 18 : 30} y={phone ? 48 : 55} class="label">{t(phone ? 'codebook = sound-choice table' : 'codebook = a table of sound-building choices', phone ? 'codebook = 声音选项表' : 'codebook = 构造声音的选项表')}</text>
         <text x={phone ? 18 : 30} y={phone ? 70 : 79} class="label">{t(phone ? 'blue table rows · orange ? = earlier choices' : 'blue = codebook rows · orange ? = choices made before the vocoder', phone ? '蓝表行 · 橙 ? = 之前选出的条目' : '蓝 = codebook 行 · 橙 ? = vocoder 之前选出的条目')}</text>
@@ -800,8 +816,8 @@
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Fish S2 Pro · codebook rows 1–10 enter vocoder' : 'Fish S2 Pro sends codebook rows 1–10 for this frame to its vocoder.', phone ? 'Fish S2 Pro · codebook 第 1–10 行进入 vocoder' : 'Fish S2 Pro 把这个帧的 codebook 第 1–10 行送入 vocoder。')}</text>
       {/if}
-      {#if step === 0 || step === 7}
-        <g data-playback-line data-playback-progress={playbackProgress} data-playback-closing={step === 7}>
+      {#if step === 0 || step === 8}
+        <g data-playback-line data-playback-progress={playbackProgress} data-playback-closing={step === 8}>
           <rect x={playbackX} y={playbackY} width={playbackW} height={playbackH} rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x={playbackX + 12} y={playbackY + (phone ? 16 : 18)} class="small strong">{t(`PLAYBACK · ${VOC_NEW_FRAMES} frames × ${OPT_VOCODER_FRAME_MS} ms = ${OPT_VOCODER_CHUNK_MS} ms`, `播放轴 · ${VOC_NEW_FRAMES} 帧 × ${OPT_VOCODER_FRAME_MS} ms = ${OPT_VOCODER_CHUNK_MS} ms`)}</text>
           <text x={playbackX + 12 + playbackChunkW} y={playbackY + (phone ? 31 : 35)} text-anchor="middle" class="small strong" style="fill:var(--eos)">{t(`deadline · ${OPT_VOCODER_CHUNK_MS} ms`, `deadline · ${OPT_VOCODER_CHUNK_MS} ms`)}</text>
@@ -810,7 +826,7 @@
           <rect x={playbackX + 12 + playbackChunkW} y={playbackY + (phone ? 38 : 43)} width={playbackChunkW} height={phone ? 24 : 30} rx="4" fill="none" stroke="var(--line)" />
           <line x1={playbackX + 12 + playbackChunkW} y1={playbackY + (phone ? 35 : 40)} x2={playbackX + 12 + playbackChunkW} y2={playbackY + (phone ? 65 : 76)} stroke="var(--eos)" stroke-width="2" />
           <text x={playbackX + 12 + playbackChunkW / 2} y={playbackY + (phone ? 52 : 62)} text-anchor="middle" class="small">{step === 0 ? t(`chunk ${PLAYBACK_CHUNK} · plays now`, `第 ${PLAYBACK_CHUNK} 段 · 正在播放`) : t('chunk 1 · plays first', '第 1 段 · 先播放')}</text>
-          <text x={playbackX + 12 + playbackChunkW * 1.5} y={playbackY + (phone ? 52 : 62)} text-anchor="middle" class="small">{step === 7 ? t('chunk 2 · on time?', '第 2 段 · 准时了吗？') : step === 0 ? t(`chunk ${PLAYBACK_CHUNK + 1} · next up`, `第 ${PLAYBACK_CHUNK + 1} 段 · 下一段`) : t('chunk 2 · next up', '第 2 段 · 下一段')}</text>
+          <text x={playbackX + 12 + playbackChunkW * 1.5} y={playbackY + (phone ? 52 : 62)} text-anchor="middle" class="small">{step === 8 ? t('chunk 2 · on time?', '第 2 段 · 准时了吗？') : step === 0 ? t(`chunk ${PLAYBACK_CHUNK + 1} · next up`, `第 ${PLAYBACK_CHUNK + 1} 段 · 下一段`) : t('chunk 2 · next up', '第 2 段 · 下一段')}</text>
           {#if step === 0}
             <text x={playbackX + playbackW / 2} y={playbackY + (phone ? 74 : 96)} text-anchor="middle" class="small">{t('next chunk must be ready at the red line', '下一段必须在红线前就绪')}</text>
           {:else}
