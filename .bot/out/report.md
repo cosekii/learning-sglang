@@ -14704,3 +14704,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **边界与证据**：不是具名 finding，新增／关闭 **0／0**。截图、`matrix.json`（含 failures）、`coldread.json` 与脚本在 `.bot/out/release-pipeline-s7/`，该目录被 gitignore，不随提交。
 - **提交**：`[d] Fit Step 7 phones and separate PR from manual beta runs`（组件、英中 deep、MDX、生成 transcript 与本报告），推 `origin/tutorials`。截图 `.bot/out/release-pipeline-s7/en-390-direct-phase3.png`；本地 `http://localhost:4329/learning-sglang/voxt/ch/release-pipeline/?step=7`（dev server 已关）。
 - **下一步（本线）**：不等复审；下一单元取下一个 ready 章冷读缺口，或同章其它 deep／舞台不一致。
+
+## lane d · 2026-12-12 15:48 · Voxt Ch.38 `dictionary-import` Step 4：一万限制按「词条」算，并讲清 80 字与 10 别名怎么处理
+
+- **选单元**：起始 HEAD＝`e174876d`，工作树干净。direction 21:04 的 d 序列 **Voxt-135→141→142→143** 在 12-11 已全部推送并待复审，按 owner 规则不重复返工；review.md 里本书开放的 P0／P1 逐项都能对到已推修复（如 Voxt-63 已是新 Transcribe 例、Voxt-64 已画 1.6 s→时间跳、Voxt-133 已逐窗给分与并列），Voxt-116～125 仍暂缓。按上一节「取下一个 ready 章冷读缺口」，本轮取 **Ch.38 `dictionary-import` Step 4**。
+- **缺口与来源**：舞台和 ARIA 把上限写成 `10,000 rows`／「一万行」，pinned `Voxt/internal/dict/dict.go:165-175,189-191,223-224` 的 `MaxImportRows` 实际在跳过坏行后按**可用词条**计数，错误文本也是 `more than 10000 terms`；同章 deep 与 MDX 已写 terms，只有舞台／ARIA 与中文 deep 末尾的「一万行」没对齐。另，舞台有 `a term is at most 80 characters with 10 aliases`，但 deep 没解释超了会怎样；pinned `dict.go:26-28,41-58,64-75,165-175` 是：空词、含换行或超过 80 个字的词条过不了 `Check`，该行按跳过计数；`Clean` 只留前 10 个别名，多余的丢掉。
+- **改法（最小、四层同步）**：桌面与手机舞台的 `rows`／「行」改为 `terms`／「个词条」（EN／ZH）；桌面把 80／10 那行写成可直接判断的行为 `a term over 80 characters is skipped · only 10 aliases kept`／「词超过 80 个字就跳过 · 最多留 10 个别名」。英中 ARIA 同步 `10,000 terms`／「一万个词条」。英中 deep 第 4 步的台上清单补 80 字与 10 别名规则及出处，源码段注明一万计的是可用词条；中文 deep 末尾的「一万行」改为「一万个词条」。MDX 两段补同一句。重生成 `transcript/voxt/dictionary-import.md`。caption、其它四步、桌面 viewBox 与手机高度未改。
+- **布局实测（本地 dev 4337，收尾已停；`.bot/out/voxt38-s4/measure.mjs`）**：等到 `phase === finalPhase` 后量 SVG 文字。英文桌面 22 段可见文字，最小 **13.56 CSS px**，0 段出 viewBox、0 对重叠；新行长 **300.4** user units（x=40，右端 340.4＜卡片右界 712，底 358.5＜卡底 370）。英文 360 与中文 390 手机各 18 段，最小 **11 CSS px**，`outside=[]`、`overlaps=[]`；手机上这条 80／10 说明按原设计不出现。
+- **scoped 硬门（dev 4337，收尾已停）**：`npm run build` **126 页**；`BOOK=voxt ONLY=38 npm run transcript` **5 steps** 无 flag；`BOOK=voxt ONLY=38 STEP=4 npm run readability` **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 38` **5 steps ok**；`BOOK=voxt ONLY=38 node scripts/zh-check.mjs` **all clear**；EN 整章与 `STEP=4 LANG=zh` 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **边界与计数**：这是舞台／deep／来源的一致性修复，不是具名 finding，新增／关闭 **0／0**；本环境无图像输入、无真实儿童，**R6／#4／#5 与真实儿童冷读仍 unrun**，不报整步 12/12。
+- **提交**：`[d] Count dictionary import limits in terms and explain the per-term rules`（组件、英中 deep、MDX、生成 transcript），随后以单独 `[d]` 记录本节入库，推 `origin/tutorials`。
+- **下一步（本线）**：不等复审；下一单元取下一个 ready 章冷读缺口，或本章其它 deep／舞台不一致。
