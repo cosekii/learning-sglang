@@ -12,11 +12,65 @@
     BARGE_IN_MISSED_CHUNK_COUNT,
   } from '../../omni/numbers';
 
+  type FlowEvent = { at: number; title: string; titleZh: string; detail: string; detailZh: string };
+  type FlowScene = {
+    caption: string; captionZh: string; title: string; titleZh: string; phoneTitle: string; phoneTitleZh: string;
+    definition: string; definitionZh: string; definition2?: string; definition2Zh?: string;
+    phoneDefinition: string[]; phoneDefinitionZh: string[]; legend: string; legendZh: string; phoneLegend: string; phoneLegendZh: string;
+    events: FlowEvent[]; phoneEvents: { title: string; titleZh: string; detail: string; detailZh: string }[];
+    heardAt: number; outputAt: number; outputState: 'not-heard' | 'held'; outputLabel: string; outputLabelZh: string;
+    cancelAt: number | null; costLabel: string; costLabelZh: string; costDetail: string; costDetailZh: string;
+    footnote: string; footnoteZh: string; phoneFootnote: string; phoneFootnoteZh: string; desktopH: number;
+  };
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
-  const steps = [{
+  const steps: FlowScene[] = [{
     caption: 'One cough interrupts reply A. Two of its three audio chunks never reach the listener.',
     captionZh: '一声咳嗽打断回答 A。三段声音里，后两段再也播不到听者。',
+    title: 'A cough can throw away two sound chunks', titleZh: '一声咳嗽会丢掉两段声音',
+    phoneTitle: 'Cough: 2 chunks lost', phoneTitleZh: '咳嗽：丢掉两段声音',
+    definition: 'false barge-in = VAD starts, but ASR finishes with no words', definitionZh: '误打断 = VAD 检测到开始，ASR 完成时没有话语',
+    phoneDefinition: ['false barge-in = VAD starts,', 'but ASR finishes with no words'], phoneDefinitionZh: ['误打断 = VAD 检测到开始，', '但 ASR 完成时没有话语'],
+    legend: 'blue = playing or heard · orange = stopped output or work', legendZh: '蓝 = 播放中或已听 · 橙 = 停止的声音或工作',
+    phoneLegend: 'blue = playing or heard · orange = stopped', phoneLegendZh: '蓝 = 播放或已听 · 橙 = 停止',
+    events: [
+      { at: 1, title: '1 · speech.started · “cough”', titleZh: '1 · speech.started ·「咳嗽」', detail: 'VAD detects a speech start', detailZh: 'VAD 检测到语音开始' },
+      { at: 2, title: '2 · INTERRUPT → reply A', titleZh: '2 · INTERRUPT → 回答 A', detail: 'The old reply stops', detailZh: '旧回答停止' },
+      { at: 6, title: '3 · ASR finished = “”', titleZh: '3 · ASR 完成 =「空」', detail: 'No words; the old reply stays stopped', detailZh: '没有话语，旧回答仍停止' },
+    ],
+    phoneEvents: [
+      { title: '1 · cough', titleZh: '1 · 咳嗽', detail: 'speech.started', detailZh: 'speech.started' },
+      { title: '2 · INTERRUPT', titleZh: '2 · INTERRUPT', detail: 'old stops', detailZh: '旧回答停止' },
+      { title: '3 · ASR done', titleZh: '3 · ASR 完成', detail: 'no words', detailZh: '没有话语' },
+    ],
+    heardAt: 5, outputAt: 4, outputState: 'not-heard', outputLabel: 'not heard', outputLabelZh: '没听到', cancelAt: 3,
+    costLabel: 'chunks not heard', costLabelZh: '段声音没听到', costDetail: 'Empty ASR text does not restart reply A.', costDetailZh: '空转写不会让回答 A 重新播放。',
+    footnote: 'Constructed mechanism example · Ch. 12 Step 3 explains the ordinary fence', footnoteZh: '构造机制例 · 原删除边界见第 12 章第 3 步',
+    phoneFootnote: 'Constructed · Ch. 12 Step 3 fence', phoneFootnoteZh: '构造例 · 第 12 章第 3 步删除边界', desktopH: 560,
+  }, {
+    caption: 'The recovery option holds reply A instead. Its model work continues while the listener waits.',
+    captionZh: '恢复选项改为暂存回答 A。听者等待时，模型工作仍继续。',
+    title: 'Hold the reply before knowing the words', titleZh: '还不知道话语时，先暂存回答',
+    phoneTitle: 'Hold reply A', phoneTitleZh: '暂存回答 A',
+    definition: 'tentative_barge_in = an internal session-open option · off by default', definitionZh: 'tentative_barge_in = 内部 session-open 选项 · 默认关闭',
+    definition2: 'yield_output = pause delivery, not model work', definition2Zh: 'yield_output = 暂停交付，不取消模型工作',
+    phoneDefinition: ['tentative_barge_in = internal · default off', 'eligible cascade · yield_output = pause'], phoneDefinitionZh: ['tentative_barge_in = 内部 · 默认关闭', '合格 cascade · yield_output = 暂停'],
+    legend: 'blue = playing or heard · orange = held output', legendZh: '蓝 = 播放中或已听 · 橙 = 暂存的声音',
+    phoneLegend: 'blue = playing or heard · orange = held', phoneLegendZh: '蓝 = 播放或已听 · 橙 = 暂存',
+    events: [
+      { at: 1, title: '1 · speech.started · same cough', titleZh: '1 · speech.started · 同一声咳嗽', detail: 'The internal option is on for this eligible cascade', detailZh: '这条合格 cascade 已打开内部选项' },
+      { at: 2, title: '2 · yield_output → reply A', titleZh: '2 · yield_output → 回答 A', detail: 'Pause delivery; do not cancel model work', detailZh: '暂停交付，不取消模型工作' },
+      { at: 3, title: '3 · remaining audio = HELD', titleZh: '3 · 剩余声音 = 暂存', detail: 'A2 and A3 wait while model work runs', detailZh: 'A2、A3 等待，模型工作继续' },
+    ],
+    phoneEvents: [
+      { title: '1 · cough', titleZh: '1 · 咳嗽', detail: 'speech.started', detailZh: 'speech.started' },
+      { title: '2 · yield', titleZh: '2 · yield', detail: 'yield_output', detailZh: 'yield_output' },
+      { title: '3 · held', titleZh: '3 · 暂存', detail: 'work runs', detailZh: '工作继续' },
+    ],
+    heardAt: 4, outputAt: 3, outputState: 'held', outputLabel: 'held', outputLabelZh: '暂存', cancelAt: null,
+    costLabel: 'chunks held', costLabelZh: '段声音暂存', costDetail: 'Model work keeps running.', costDetailZh: '模型工作继续运行。',
+    footnote: 'Internal opt-in · graph requirements come in Step 6', footnoteZh: '内部选项 · 图要求见第 6 步',
+    phoneFootnote: 'Internal option · Step 6 graph', phoneFootnoteZh: '内部选项 · 第 6 步图要求', desktopH: 580,
   }];
   let step = $state(0);
   $effect(() => {
@@ -33,7 +87,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [8];
+  const PHASE_COUNTS = [8, 6];
   const PHASE_MS = 1400, REST_MS = 2200;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -55,87 +109,88 @@
   });
 
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? 304 : 560);
-  const events = [
-    { at: 1, title: '1 · speech.started · “cough”', titleZh: '1 · speech.started ·「咳嗽」', detail: 'VAD detects a speech start', detailZh: 'VAD 检测到语音开始' },
-    { at: 2, title: '2 · INTERRUPT → reply A', titleZh: '2 · INTERRUPT → 回答 A', detail: 'The old reply stops', detailZh: '旧回答停止' },
-    { at: 6, title: '3 · ASR finished = “”', titleZh: '3 · ASR 完成 =「空」', detail: 'No words; the old reply stays stopped', detailZh: '没有话语，旧回答仍停止' },
-  ];
+  const H = $derived(phone ? 304 : cur.desktopH);
+  const dy = $derived(cur.definition2 ? 20 : 0);
+  const finalPhase = $derived(PHASE_COUNTS[step] - 1);
+  const workState = () => cur.cancelAt !== null && phase >= cur.cancelAt ? 'cancel-requested' : 'running';
+  const chunkState = (heard: boolean) => heard ? (phase >= cur.heardAt ? 'heard' : 'playing') : (phase >= cur.outputAt ? cur.outputState : 'queued');
 </script>
 
-<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 6 : 20} label={t('loops', '循环')} />
       {#if !phone}
-        <text x="30" y="28" class="title">{t('A cough can throw away two sound chunks', '一声咳嗽会丢掉两段声音')}</text>
+        <text x="30" y="28" class="title">{t(cur.title, cur.titleZh)}</text>
         <text x="30" y="53" class="small">{t('NEW CONSTRUCTED EXAMPLE · reply A has 3 audio chunks', '新构造例 · 回答 A 有三段声音')}</text>
-        <text x="30" y="77" class="small">{t('false barge-in = VAD starts, but ASR finishes with no words', '误打断 = VAD 检测到开始，ASR 完成时没有话语')}</text>
-        <text x="30" y="101" class="small">{t('blue = playing or heard · orange = stopped output or work', '蓝 = 播放中或已听 · 橙 = 停止的声音或工作')}</text>
-        <rect x="30" y="125" width="400" height="58" rx="9" fill="var(--bg)" stroke="var(--line)" />
-        <text x="46" y="149" class="small strong">{t('VAD = detects speech starts · reply A is playing', 'VAD = 检测语音开始 · 回答 A 正在播放')}</text>
-        <text x="46" y="172" class="small">{t('ASR = turns the sound into text', 'ASR = 把声音转成文字')}</text>
-        {#each events as event, i}
-          {@const y = 205 + i * 80}
+        <text x="30" y="77" class="small">{t(cur.definition, cur.definitionZh)}</text>
+        {#if cur.definition2}<text x="30" y="97" class="small">{t(cur.definition2, cur.definition2Zh ?? '')}</text>{/if}
+        <text x="30" y={101 + dy} class="small">{t(cur.legend, cur.legendZh)}</text>
+        <rect x="30" y={125 + dy} width="400" height="58" rx="9" fill="var(--bg)" stroke="var(--line)" />
+        <text x="46" y={149 + dy} class="small strong">{t('VAD = detects speech starts · reply A is playing', 'VAD = 检测语音开始 · 回答 A 正在播放')}</text>
+        <text x="46" y={172 + dy} class="small">{t('ASR = turns the sound into text', 'ASR = 把声音转成文字')}</text>
+        {#each cur.events as event, i}
+          {@const y = 205 + dy + i * 80}
           <g data-recovery-event={i + 1} opacity={phase >= event.at ? 1 : 0.14} style="transition: opacity 350ms">
             <rect x="30" y={y} width="400" height="62" rx="9" fill="var(--bg)" stroke={phase === event.at ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === event.at ? 3 : 1} style="transition: stroke 250ms, stroke-width 250ms" />
             <text x="46" y={y + 23} class="small strong">{t(event.title, event.titleZh)}</text>
             <text x="46" y={y + 44} class="small">{t(event.detail, event.detailZh)}</text>
           </g>
         {/each}
-        <rect x="470" y="125" width="220" height="305" rx="11" fill="var(--bg)" stroke="var(--line)" />
-        <text x="488" y="153" class="small strong">REPLY A · {BARGE_IN_REPLY_CHUNK_COUNT} {t('CHUNKS', '段声音')}</text>
+        <rect x="470" y={125 + dy} width="220" height="305" rx="11" fill="var(--bg)" stroke="var(--line)" />
+        <text x="488" y={153 + dy} class="small strong">REPLY A · {BARGE_IN_REPLY_CHUNK_COUNT} {t('CHUNKS', '段声音')}</text>
         {#each BARGE_IN_REPLY_CHUNKS as chunk, i}
           {@const heard = i < BARGE_IN_HEARD_CHUNK_COUNT}
-          {@const stopped = phase >= 4 && !heard}
-          {@const y = 177 + i * 61}
-          <g data-reply-chunk={chunk} data-state={heard ? (phase >= 5 ? 'heard' : 'playing') : (stopped ? 'not-heard' : 'queued')}>
+          {@const state = chunkState(heard)}
+          {@const stopped = state === cur.outputState}
+          {@const y = 177 + dy + i * 61}
+          <g data-reply-chunk={chunk} data-state={state}>
             <rect x="490" y={y} width="180" height="48" rx="8" fill={stopped ? 'var(--gen-soft)' : heard ? 'var(--accent-soft)' : 'var(--bg)'} stroke={stopped ? 'var(--gen)' : heard ? 'var(--accent)' : 'var(--line)'} style="transition: fill 350ms, stroke 350ms" />
             <text x="580" y={y + 20} text-anchor="middle" class="code">{chunk}</text>
-            <text x="580" y={y + 39} text-anchor="middle" class="small">{heard ? t(phase >= 5 ? 'heard' : 'playing', phase >= 5 ? '已听完' : '播放中') : t(stopped ? 'not heard' : 'queued', stopped ? '没听到' : '排队中')}</text>
+            <text x="580" y={y + 39} text-anchor="middle" class="small">{heard ? t(state === 'heard' ? 'heard' : 'playing', state === 'heard' ? '已听完' : '播放中') : t(state === 'queued' ? 'queued' : cur.outputLabel, state === 'queued' ? '排队中' : cur.outputLabelZh)}</text>
           </g>
         {/each}
-        <text data-model-work={phase >= 3 ? 'cancel-requested' : 'running'} x="488" y="375" class="small" style={phase >= 3 ? 'fill:var(--gen)' : ''}>{t('LLM/TTS work:', 'LLM/TTS 工作：')} {t(phase >= 3 ? 'cancel requested' : 'running', phase >= 3 ? '已请求取消' : '运行中')}</text>
-        <text x="488" y="405" class="small">{t('A1 already reached the listener.', 'A1 已经播给听者。')}</text>
-        <g data-cost-visible={phase >= 7} opacity={phase >= 7 ? 1 : 0.12} style="transition: opacity 350ms">
-          <rect x="30" y="450" width="660" height="70" rx="10" fill="var(--gen-soft)" stroke={phase >= 7 ? 'var(--gen)' : 'var(--line)'} />
-          <text x="360" y="477" text-anchor="middle" class="result">{BARGE_IN_REPLY_CHUNK_COUNT} − {BARGE_IN_HEARD_CHUNK_COUNT} = {BARGE_IN_MISSED_CHUNK_COUNT} {t('chunks not heard', '段声音没听到')}</text>
-          <text x="360" y="502" text-anchor="middle" class="small">{t('Empty ASR text does not restart reply A.', '空转写不会让回答 A 重新播放。')}</text>
+        <text data-model-work={workState()} x="488" y={375 + dy} class="small" style={workState() === 'cancel-requested' ? 'fill:var(--gen)' : ''}>{t('LLM/TTS work:', 'LLM/TTS 工作：')} {t(workState() === 'cancel-requested' ? 'cancel requested' : 'running', workState() === 'cancel-requested' ? '已请求取消' : '运行中')}</text>
+        <text x="488" y={405 + dy} class="small">{t('A1 already reached the listener.', 'A1 已经播给听者。')}</text>
+        <g data-cost-visible={phase >= finalPhase} opacity={phase >= finalPhase ? 1 : 0.12} style="transition: opacity 350ms">
+          <rect x="30" y={450 + dy} width="660" height="70" rx="10" fill="var(--gen-soft)" stroke={phase >= finalPhase ? 'var(--gen)' : 'var(--line)'} />
+          <text x="360" y={477 + dy} text-anchor="middle" class="result">{BARGE_IN_REPLY_CHUNK_COUNT} − {BARGE_IN_HEARD_CHUNK_COUNT} = {BARGE_IN_MISSED_CHUNK_COUNT} {t(cur.costLabel, cur.costLabelZh)}</text>
+          <text x="360" y={502 + dy} text-anchor="middle" class="small">{t(cur.costDetail, cur.costDetailZh)}</text>
         </g>
-        <text x="360" y={H - 10} text-anchor="middle" class="footnote">{t('Constructed mechanism example · Ch. 12 Step 3 explains the ordinary fence', '构造机制例 · 原删除边界见第 12 章第 3 步')}</text>
+        <text x="360" y={H - 10} text-anchor="middle" class="footnote">{t(cur.footnote, cur.footnoteZh)}</text>
       {:else}
-        <text x="18" y="18" class="title">{t('Cough: 2 chunks lost', '咳嗽：丢掉两段声音')}</text>
+        <text x="18" y="18" class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
         <text x="18" y="35" class="small">{t('NEW EXAMPLE · reply A: 3 chunks', '新构造例 · 三段声音')}</text>
         <text x="18" y="51" class="small">{t('VAD detects starts · ASR makes text', 'VAD 检测开始 · ASR 转成文字')}</text>
-        <text x="18" y="68" class="small">{t('false barge-in = VAD starts,', '误打断 = VAD 检测到开始，')}</text>
-        <text x="18" y="85" class="small">{t('but ASR finishes with no words', '但 ASR 完成时没有话语')}</text>
-        <text x="18" y="101" class="small">{t('blue = playing or heard · orange = stopped', '蓝 = 播放或已听 · 橙 = 停止')}</text>
-        {#each events as event, i}
+        {#each cur.phoneDefinition as line, i}<text x="18" y={68 + i * 17} class="small">{t(line, cur.phoneDefinitionZh[i])}</text>{/each}
+        <text x="18" y={68 + cur.phoneDefinition.length * 17} class="small">{t(cur.phoneLegend, cur.phoneLegendZh)}</text>
+        {#each cur.events as event, i}
           {@const x = 18 + i * 90}
           <g data-recovery-event={i + 1} opacity={phase >= event.at ? 1 : 0.14} style="transition: opacity 350ms">
             <rect x={x} y="110" width="84" height="56" rx="7" fill="var(--bg)" stroke={phase === event.at ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === event.at ? 3 : 1} style="transition: stroke 250ms, stroke-width 250ms" />
-            <text x={x + 6} y="128" class="small strong">{i === 0 ? t('1 · cough', '1 · 咳嗽') : i === 1 ? '2 · INTERRUPT' : t('3 · ASR done', '3 · ASR 完成')}</text>
-            <text x={x + 6} y="153" class="small">{i === 0 ? 'speech.started' : i === 1 ? t('old stops', '旧回答停止') : t('no words', '没有话语')}</text>
+            <text x={x + 6} y="128" class="small strong">{t(cur.phoneEvents[i].title, cur.phoneEvents[i].titleZh)}</text>
+            <text x={x + 6} y="153" class="small">{t(cur.phoneEvents[i].detail, cur.phoneEvents[i].detailZh)}</text>
           </g>
         {/each}
         <rect x="18" y="174" width="264" height="56" rx="8" fill="var(--bg)" stroke="var(--line)" />
-        <text data-model-work={phase >= 3 ? 'cancel-requested' : 'running'} x="30" y="190" class="small strong" style={phase >= 3 ? 'fill:var(--gen)' : ''}>REPLY A · LLM/TTS: {t(phase >= 3 ? 'cancel' : 'running', phase >= 3 ? '取消' : '运行中')}</text>
+        <text data-model-work={workState()} x="30" y="190" class="small strong" style={workState() === 'cancel-requested' ? 'fill:var(--gen)' : ''}>REPLY A · LLM/TTS: {t(workState() === 'cancel-requested' ? 'cancel' : 'running', workState() === 'cancel-requested' ? '取消' : '运行中')}</text>
         {#each BARGE_IN_REPLY_CHUNKS as chunk, i}
           {@const heard = i < BARGE_IN_HEARD_CHUNK_COUNT}
-          {@const stopped = phase >= 4 && !heard}
+          {@const state = chunkState(heard)}
+          {@const stopped = state === cur.outputState}
           {@const x = 34 + i * 83}
-          <g data-reply-chunk={chunk} data-state={heard ? (phase >= 5 ? 'heard' : 'playing') : (stopped ? 'not-heard' : 'queued')}>
+          <g data-reply-chunk={chunk} data-state={state}>
             <rect x={x} y="198" width="72" height="28" rx="6" fill={stopped ? 'var(--gen-soft)' : heard ? 'var(--accent-soft)' : 'var(--bg)'} stroke={stopped ? 'var(--gen)' : heard ? 'var(--accent)' : 'var(--line)'} style="transition: fill 350ms, stroke 350ms" />
             <text x={x + 36} y="207" text-anchor="middle" class="code">{chunk}</text>
-            <text x={x + 36} y="223" text-anchor="middle" class="small">{heard ? t(phase >= 5 ? 'heard' : 'playing', phase >= 5 ? '已听完' : '播放中') : t(stopped ? 'not heard' : 'queued', stopped ? '没听到' : '排队中')}</text>
+            <text x={x + 36} y="223" text-anchor="middle" class="small">{heard ? t(state === 'heard' ? 'heard' : 'playing', state === 'heard' ? '已听完' : '播放中') : t(state === 'queued' ? 'queued' : cur.outputLabel, state === 'queued' ? '排队中' : cur.outputLabelZh)}</text>
           </g>
         {/each}
-        <g data-cost-visible={phase >= 7} opacity={phase >= 7 ? 1 : 0.12} style="transition: opacity 350ms">
-          <rect x="18" y="238" width="264" height="48" rx="8" fill="var(--gen-soft)" stroke={phase >= 7 ? 'var(--gen)' : 'var(--line)'} />
-          <text x="150" y="258" text-anchor="middle" class="result">{BARGE_IN_REPLY_CHUNK_COUNT} − {BARGE_IN_HEARD_CHUNK_COUNT} = {BARGE_IN_MISSED_CHUNK_COUNT} {t('chunks not heard', '段声音没听到')}</text>
-          <text x="150" y="279" text-anchor="middle" class="small">{t('Empty ASR text does not restart A.', '空转写不会重播 A。')}</text>
+        <g data-cost-visible={phase >= finalPhase} opacity={phase >= finalPhase ? 1 : 0.12} style="transition: opacity 350ms">
+          <rect x="18" y="238" width="264" height="48" rx="8" fill="var(--gen-soft)" stroke={phase >= finalPhase ? 'var(--gen)' : 'var(--line)'} />
+          <text x="150" y="258" text-anchor="middle" class="result">{BARGE_IN_REPLY_CHUNK_COUNT} − {BARGE_IN_HEARD_CHUNK_COUNT} = {BARGE_IN_MISSED_CHUNK_COUNT} {t(cur.costLabel, cur.costLabelZh)}</text>
+          <text x="150" y="279" text-anchor="middle" class="small">{t(cur.costDetail, cur.costDetailZh)}</text>
         </g>
-        <text x="150" y={H - 10} text-anchor="middle" class="footnote">{t('Constructed · Ch. 12 Step 3 fence', '构造例 · 删除边界见第 12 章第 3 步')}</text>
+        <text x="150" y={H - 10} text-anchor="middle" class="footnote">{t(cur.phoneFootnote, cur.phoneFootnoteZh)}</text>
       {/if}
     </svg>
   </div>
@@ -156,6 +211,6 @@
     .result { font-size: 11px; }
     .code { font-size: 10px; }
     .footnote { font-size: 10px; }
-    :global(.controls .buttons .chapter) { max-width: 60%; }
+    :global(.controls .buttons .chapter) { max-width: 50%; }
   }
 </style>

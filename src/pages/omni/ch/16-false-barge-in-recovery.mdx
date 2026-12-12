@@ -15,6 +15,8 @@ export const deep = await deepFor('omni-16-false-barge-in-recovery');
 
 Step 1 starts a new constructed example with three audio chunks. It does not continue Chapter 12's timestamps or reply text. Without tentative recovery, Dialog handles `speech.started` through the ordinary path and interrupts an open reply (`sglang_omni/models/streaming_cascade/dialog.py:545-560`). Chapter 12 Step 3 already explained the resulting fence. A false barge-in here means that speech started but the successful final transcript is empty. The ordinary path has no later resume decision, so the constructed count is `3 total − 1 heard = 2 not heard`. The example demonstrates state transitions, not a measured latency or recognition error rate.
 
+Step 2 uses the same constructed reply and cough. `tentative_barge_in` is an internal session-open option, disabled by default (`sglang_omni/client/client.py:134-147`). On an eligible cascade, `speech.started` opens recovery before ordinary routing and yields the exact older reply (`sglang_omni/pipeline/session_graph.py:176-204,256-305`). `yield_output` pauses presentation output; it does not cancel LLM/TTS work. A2 and A3 therefore change from queued to held while the work record stays running. This is not a public Realtime setting or a claim that every graph supports recovery.
+
 Code references in this chapter pin to `sglang-omni origin/main@0a5603ffffb2dca534ddde0faf3f223319af0c9b`. Examples are constructed from source rules; the chapter does not run a session or benchmark.
 
 </details>
@@ -23,6 +25,8 @@ Code references in this chapter pin to `sglang-omni origin/main@0a5603ffffb2dca5
 <summary>本章说法的出处</summary>
 
 第 1 步另构造一个有三段声音的例子，不延续第 12 章的时间戳或回答文本。没有 tentative recovery 时，Dialog 通过原路径处理 `speech.started`，立即打断正在回答的旧 turn（`sglang_omni/models/streaming_cascade/dialog.py:545-560`）。第 12 章第 3 步已经讲过由此产生的删除边界。这里的误打断指检测到了语音开始，但成功的 final transcript 为空。原路径没有之后的恢复决定，因此构造算式是 `3 段总数 − 1 段已听 = 2 段没听到`。本例演示状态变化，不测量延迟或识别错误率。
+
+第 2 步沿用同一个构造回答和咳嗽。`tentative_barge_in` 是内部 session-open 选项，默认关闭（`sglang_omni/client/client.py:134-147`）。在合格的 cascade 上，`speech.started` 先进入恢复逻辑，再进入普通路由，并暂存精确的旧回答（`sglang_omni/pipeline/session_graph.py:176-204,256-305`）。`yield_output` 暂停交付，不取消 LLM/TTS 工作。因此 A2、A3 从排队变为暂存，工作记录仍保持运行。这不是公开 Realtime 设置，也不表示所有图都支持恢复。
 
 本章代码出处固定到 `sglang-omni origin/main@0a5603ffffb2dca534ddde0faf3f223319af0c9b`。示例按源码规则构造，本章没有运行 session 或 benchmark。
 
