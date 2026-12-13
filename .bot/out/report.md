@@ -1,3 +1,19 @@
+## 2026-12-12 18:15 PST · lane k2 · ML Systems Ch.43 Step 1：shape 和 stride 找到存储格
+
+- **范围与选单**：开始 HEAD＝`26bf282d`，工作树干净。Direction 指定的 Ch.40 Steps 4／5 已推，Ch.41、Ch.42 已完成规划；逐项复核 **56 个开放 ML P0／P1**，均已有祖先提交中的修复材料，本轮不重复返工。按 SOUL 扩展 `data-layout` 规划并只制作 **Ch.43 `shape-stride-layout` Step 1**，同步 roster、numbers、双语 deep／MDX、z2s-map、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。最新回归只有 `Uncaught (exit 1)`，没有具体布局失败行，未据此另立修复项。
+- **机制与来源**：固定 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `kernels/data_layout.md:31-55`，并对照 `mlc-ai/modern-gpu-programming-for-mlsys@3a24144defa6da03d4ab8a1dfcf513b18007d15f` 的 `chapter_data_layout/index.md:28-59`。舞台保留来源顺序，使用构造的偶数 2–24，不声称它们是 `2 × torch.arange(12)`。`shape=(3,4)`、`strides=(4,1)`，行下标 +1 移 4 格，列下标 +1 移 1 格；`slot(2,1)=2×4+1×1=9`，第 9 格的值是 20。矩阵按行列选中，存储按计算地址选中，避免用值猜格号。stride 以元素格而非字节计，未运行模型或 GPU。
+- **图与动画**：七相分别演同一组值的两个视图、存储填值、shape、stride、通用 `slot(i,j)`、代入例和收尾回顾。每个相位高亮当前记录，通用公式与代入例分开。末相保留两个视图、shape、strides、公式和 `row 2, column 1 → slot 9 → value 20` 完整链，不承诺尚未制作的 Step 2。章 hook 只覆盖 row-major 查找。手机使用同一组值和简化拆行公式，reduced-motion 直接落在完整末相。
+- **独立复审与冷读**：`pstack-reviewer`／`pstack-explorer` 因配置模型不存在未运行，general fallback 完成三轮源码、实现和 live-DOM 复审。首轮指出概念过载、缺高亮、值与格号混淆、未定义 `t`、手机 deep 不一致和虚构后续；第二轮指出来源变换错误和 hook 未兑现；逐项整改后，同一 reviewer 终审 **GO：R1–R6＝12/12，原十二项＝24/24，0 内容洞、0 个最终显示洞、0 个剩余 scoped must-fix**。R1：「行号乘 4，再加列号，就得到存储格号；第 2 行第 1 列在第 9 格，值是 20。」独立 newcomer 以 `sequential: Ch.42 transcript + current Ch.43 transcript` 复读，终审 **GO，剩余内容洞 0**。以上为作者侧材料，不是协调 verdict 或真实儿童冷读。scoped M/S/F/X＝**1/0/0/0**。
+- **最终硬门**：最终 `ready:false` 树上 `npm run build` **127 页**通过。Ch.43 transcript 连续两次 SHA-256 均为 `31ec17c425a3cfd54721d9c97715645699e32cc569aa0c6728a4a072a84c66c6`，**1 步、0 flags**；Step 1 readability **0 机械问题**；deep-check **ok（1 step）**；zh-check **all clear**；英文整章及中文 Step 1 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 检查使用临时 `ready:true`，结束后已恢复 `ready:false` 并移除生成索引。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/ml43-audit/report-s1.json` 记录 **12 stage entries、70 ordinary＋2 reduced＝72 stage states、8 deep entries、`failures=[]`**。覆盖英中桌面、英中三宽手机、bare／direct、reduced-motion 和英中四宽 drawer。探针逐相核对存储填值、shape、strides、通用公式、按坐标和地址选中的记录、末相因果链、caption／ARIA、文字出界／重叠、颜色变量、字号、手机纵向预算、drawer 焦点和 KaTeX／表格容纳。最低可见 SVG 为桌面 **10.999962 CSS px**、手机 **10.999986 CSS px**；手机 controls 最大底边 **807.65625 px**，低于 844 px。复跑：`BASE=http://localhost:4983/learning-sglang/ml-sys/ch/43-shape-stride-layout/ node scripts/ml43-audit.mjs`。
+- **图像、环境与剩余**：代表图 `.bot/out/ml43-audit/s1-en-1440-direct-final.png`、`.bot/out/ml43-audit/s1-zh-390-direct-final.png` 及对应 early 图已生成；当前模型不能读取 PNG，**PNG 视觉检查和真实儿童冷读继续 unrun**，不声称通过。未运行真实模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接，首次 build 因目标 `.vite` 权限失败；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4983** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4983`，打开 `http://localhost:4983/learning-sglang/ml-sys/ch/43-shape-stride-layout/?step=1`。下一单元先重读 direction，再按规划处理转置视图，不自行把本章改为 ready。
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.43 Step 1，用 shape 和 stride 把 12 个逻辑格映射到存储格；`slot(2,1)=9`，值是 20。
+general reviewer 三轮整改后 GO：12/12、24/24、0＋0 洞；newcomer GO，build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 12 entries、72 stage states＋8 deep states 零失败，含 reduced-motion 和 drawer。代表图未目检；Ch.43 保持 `ready:false`。
+
+---
+
 ## 2026-12-12 17:18 PST · lane k1 · Omni Ch.17 五步草稿：来源、相位与手机整章复审
 
 - **范围与选单**：开始 HEAD＝`0765468c`，工作树干净。Direction 指定的 Omni-114 及后续开放 P0／P1 已有已推材料；Ch.17 的五个制作提交 `83857d90`～`6967a6d3` 尚无 transcript、报告或复审。本轮只收尾 **Chapter 17 全章五步**，改组件、共享构造常量、双语 deep／MDX、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/omni/chapters.ts` 和 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**；另修一个制作期 P2 措辞，不自行改台账。

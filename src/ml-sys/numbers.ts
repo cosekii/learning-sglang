@@ -2306,3 +2306,26 @@ if (STATE_DICT_DISTINCT_VALUES !== 1235814400 || STATE_DICT_DISTINCT_BYTES !== 2
 if (STATE_DICT_OFFICIAL_BF16_VALUES !== 1235814400 || STATE_DICT_OFFICIAL_TOTAL_VALUES !== STATE_DICT_OFFICIAL_BF16_VALUES || STATE_DICT_OFFICIAL_DIFFERENCE !== 0) {
   throw new Error('State-dict official metadata cross-check drifted');
 }
+
+// Shape-stride example from Awesome kernels/data_layout.md:31-55, checked against
+// mlc-ai/modern-gpu-programming-for-mlsys@3a24144d chapter_data_layout/index.md:28-59.
+export const DATA_LAYOUT_AWESOME_COMMIT = 'd1f309b46f81a23e8b6ca0718c05bc897fafacf7';
+export const DATA_LAYOUT_MLC_COMMIT = '3a24144defa6da03d4ab8a1dfcf513b18007d15f';
+export const DATA_LAYOUT_ROWS = 3;
+export const DATA_LAYOUT_COLUMNS = 4;
+export const DATA_LAYOUT_STRIDES = [DATA_LAYOUT_COLUMNS, 1];
+// Constructed even values keep the source order without matching any value to its storage slot.
+export const DATA_LAYOUT_VALUES = Array.from({ length: DATA_LAYOUT_ROWS * DATA_LAYOUT_COLUMNS }, (_, index) => (index + 1) * 2);
+export const DATA_LAYOUT_CELLS = DATA_LAYOUT_VALUES.map((value, index) => {
+  const row = Math.floor(index / DATA_LAYOUT_COLUMNS);
+  const column = index % DATA_LAYOUT_COLUMNS;
+  return { value, row, column, address: row * DATA_LAYOUT_STRIDES[0] + column * DATA_LAYOUT_STRIDES[1] };
+});
+export const DATA_LAYOUT_EXAMPLE_CELL = DATA_LAYOUT_CELLS[9];
+
+if (DATA_LAYOUT_CELLS.length !== 12 || DATA_LAYOUT_CELLS.some((cell, index) => cell.address !== index)) {
+  throw new Error('data-layout row-major address account drifted');
+}
+if (DATA_LAYOUT_EXAMPLE_CELL.row !== 2 || DATA_LAYOUT_EXAMPLE_CELL.column !== 1 || DATA_LAYOUT_EXAMPLE_CELL.address !== 9 || DATA_LAYOUT_EXAMPLE_CELL.value !== 20) {
+  throw new Error('data-layout worked address drifted');
+}
