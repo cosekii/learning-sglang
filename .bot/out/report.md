@@ -15696,3 +15696,20 @@ caption 保留存版规则并在两句内收口，双语 deep `Next` 与 `plan-v
 ready-roster 接缝**录 OPEN**（`notes` 仍 draft、next 链接隐藏），不据 build／transcript／mobile 等机械门声称语义通过。
 build 132、transcript 双 mobile、readability、deep-check、zh-check 均过；PNG 与真实儿童冷读仍 unrun。
 下一步：本章复审通过后再转 `setup-guide` 的陈旧接缝。
+
+## lane d · 2026-12-13 07:41 · Ch.43 `update-checks` Step 6：按 ready roster 收尾，不写前向目标
+
+- **起点**：HEAD＝`4a682dbb`，工作树干净。按复审只再改 Ch.43：双语 deep `Next`、`plan-voxt.md:67`、本报告；caption 与舞台不动，Ch.43 保持 `ready:false`。
+- **修法（照 ready roster，不写失败说明）**：Ch.43 之后 `notes`、`announcements` 都 `ready:false`，`StepControls` 不渲染下一章链接。故 Step 6 **不留前向目标或问题**：EN deep `Next` 改成「The update story ends here.」，ZH「更新这件事讲到这里。」；`plan-voxt.md:67` 章末引出改为「本章到此结束，不留下一章链接（`notes`、`announcements` 仍 draft）。」caption 保持原文（含 `Among the update reminders` 范围与存版规则）。等 Ch.44 ready 时再加可见交接。
+- **EVAL 132 三者一致（本轮实测全空）**：DOM 探针 `.bot/out/seam-probe43.mjs`：英中 caption 无笔记／键问题（`captionHasNoteKeyQuestion=false`）、舞台无笔记／键（`stageMentionsNoteOrKey=false`）、`nextChapterLink=null`、deep `Next`＝「The update story ends here.／更新这件事讲到这里。」。stage 无前向问题、deep 无前向目标、渲染 next 链接为 null，三者一致。
+- **机械门（临时 `ready:true` 跑，跑完恢复 `false`；最终 `git diff src/voxt/chapters.ts` 为零）**：`npm run build` **132 页**；`BOOK=voxt ONLY=43 node scripts/transcript.mjs` → `6 steps`（caption 未变，transcript 零 diff）；`BOOK=voxt ONLY=43 npm run mobile` 与 `STEP=6 LANG=zh` 均 `no layout breaks at 360, 390, 430 px`；`BOOK=voxt ONLY=43 STEP=6 npm run readability` → `ok, 0 mechanical problem(s)`；`BOOK=voxt node scripts/deep-check.mjs 43` → `ok (6 steps)`；`BOOK=voxt ONLY=43 node scripts/zh-check.mjs` → `all clear`。`transcript/README.md` 临时索引行已还原。
+- **证据边界**：机械门只证机械项；语义上本轮让「stage 问题／deep 目标／next 链接」全空而一致，不再声称 Ch.43→Ch.44 有可见接缝。PNG 视觉与真实儿童冷读仍 unrun。
+- **环境**：dev server 4329 收尾已停；本轮 mobile／探针遗留的 `cdp-QB1YRe`、`cdp-lXNaNT` 已 `pkill -9` 并删目录；`cdp-mEuwmM`（07:16）、`cdp-xL77XC`（07:12）及其他线 07:40 后新建的目录非本轮，保留。
+- **提交**：本次把 deep、plan 与本报告放进同一个 `[d]` 提交（不再单独提交报告），推 `origin/tutorials`。
+- **不等待验收（owner rule）**：本单元提交后直接转下一 scoped 单元 `setup-guide` 的陈旧章末（其后 `find-search` 已 ready）。PNG 与真实儿童冷读仍待人工。
+
+**本轮总结（≤5 行）**：lane d 按 ready roster 收尾 Ch.43 Step 6：其后无 ready 章，故双语 deep `Next` 只写「The update story ends here.／更新这件事讲到这里。」
+`plan-voxt.md:67` 同步为「本章到此结束，不留下一章链接」；caption 与舞台不动。
+DOM 实测 stage 无前向问题、deep 无目标、next 链接 null，三者一致（EVAL 132）；build 132、双 mobile、transcript、readability、deep-check、zh-check 均过。
+报告与教程改动同一提交；Ch.43 保持 `ready:false`；PNG 与真实儿童冷读未跑。
+不等验收，直接转下一单元 `setup-guide`。

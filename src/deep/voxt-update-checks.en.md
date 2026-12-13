@@ -166,4 +166,4 @@ When does the app stop reminding you?
 
 ### Next
 
-The update story ends here. Ch. 44 saves words as a note instead of typing them, but this stage draws no note or key, so the seam into it stays open.
+The update story ends here.
