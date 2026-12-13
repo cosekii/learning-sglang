@@ -1,3 +1,19 @@
+## 2026-12-13 12:31 PST · lane k2 · ML-151：解释 Ch.25 Step 7 的 reward 与日志指标键
+
+- **范围与选单**：开始 HEAD＝`20f5bd6e`，工作树干净。ML-115／116、ML-147～150、ML-152～156 已有已推待审修复，不重复返工；最老且尚无已推修复的 P1 是 **ML-151**。本轮只改 ML Systems Ch.25 Step 7 的舞台、双语 deep／MDX、生成 transcript、定向审计和本报告，不改其他步、其他书或 `.bot/memory/`。Ch.46 Step 2 留到后续单元。新增／关闭协调 finding **0／0**，ML-151 作为未审修复材料保持开放。
+- **修复与来源**：桌面和手机都写明 `reward 1/0 = 构造的回答质量分`，用 `answer + label → reward` 回指第 6 章第 4 步的回答与标准答案核对关系，并说明本步直接给教学值、没有运行检查器。`critic/rewards/mean` 旁新增「日志指标键 · 不是 critic 输出或 loss」。双语 deep 和 MDX 同步这些定义。固定 `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `metric_utils.py:104-139` 将该值放进返回的 metrics 字典；它不是 critic 模型输出或 training loss。原有 `1+0+1+0=2`、`2÷4=0.50`、空 response 排除、`2÷6≈0.33` 反事实和 Step 8 的选择偏差边界均未改。
+- **读者与评分**：`sequential: Ch.25 Steps 1–6 + current Step 7 transcript` 的文本／DOM 冷读为 **0 内容洞**。R1 复述：「1 和 0 是构造的回答质量分；报告只平均 4 个非空回答，所以 2÷4=0.5，这个名字只是日志标签。」fallback reviewer 终审 **GO，剩余 scoped 内容／机制洞 0**；`pstack-reviewer` 因配置模型不存在未运行。作者侧 source／DOM 评分为 **R1–R6 12/12、原十二项 24/24**，不转成协调 verdict 或真实儿童验收。
+- **最终机械门**：`npm run build` **135 页**通过；Ch.25 transcript 连跑两次 SHA-256 均为 `7e070dbcab0dbd08a0ff92aa561d73bdf4c97302468d2d0c3d5a06bbf453b1e7`，**8 步、0 flags**；Step 7 readability **0 机械问题**；deep-check **ok（8 steps）**；zh-check **all clear**；英文整章及中文 Step 7 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **逐相与 drawer 证据**：`.bot/out/ml25-audit/ml25-s7-all-audit.json` 记录 **6 stage entries、30 stage states、8 deep entries、`failures=[]`**，覆盖英文桌面、中文桌面、中文 390 px 的 direct／previous 入口，以及英中 1440／360／390／430 px drawer。探针逐相核对 response token 计数、E／F 排除、reward 求和、均值和反事实，所有相位都断言新定义；最低可见 SVG **10.169792 CSS px**。复跑：`STEPS=7 TAG=all BASE=http://localhost:4329/learning-sglang/ml-sys/ch/25-over-sampling-rollout/ node scripts/ml25-audit.mjs`。
+- **图像、环境与剩余**：代表图 `.bot/out/ml25-audit/s7-en-1440-direct-p4.png` 与 `s7-zh-390-direct-p4.png` 已生成并验明 `07 / 08` 和终相；当前模型不支持 PNG 输入，**PNG 目检、最终显示洞和真实儿童冷读 unrun**。未运行真实训练、rollout、模型、GPU、CI 或全站回归。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm install` 本地安装，package 文件未变。自起 server pid 64831（端口 4329）已停，本轮浏览器均由脚本关闭，无 PPID-1 headless Chrome。复看前运行 `npx astro dev --background --port 4329`，打开 `http://localhost:4329/learning-sglang/ml-sys/ch/25-over-sampling-rollout/?step=7`。下一单元接 Ch.46 Step 2 的 descriptor，不自行关闭 finding 或改 ready。
+
+**本轮总结（≤5 行）**：lane k2 修复 ML-151／Ch.25 Step 7，讲清 1／0 是构造回答质量分，`critic/rewards/mean` 只是日志指标键。
+fallback reviewer GO，source／DOM 自评 12/12、24/24、0 内容洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 30 stage states＋8 deep states 零失败，最低字号 10.169792 CSS px。
+PNG 目检与真实儿童冷读 unrun；ML-151 保持开放待协调复审。
+
+---
+
 ## lane d · 2026-12-13 12:06 · Ch.43 `update-checks` Step 4：把没讲清的 tick 换成「定时器叫醒」，并修掉中文 caption 里的英文词
 
 - **起点与选单元**：HEAD＝`93d39f93`，工作树干净。direction 的 Voxt-135→141→142→143 都已在 12-10／12-11 推送待审，review.md 里开放 Voxt P0／P1 也都能对到已推修复，按 owner rule 不重复返工；接 06:56 记录指定的下一章 **Ch.43 `update-checks`**（`ready:false`），一次一个 scoped 单元，本轮只做 **Step 4**。

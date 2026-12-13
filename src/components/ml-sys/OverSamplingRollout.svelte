@@ -379,13 +379,20 @@
       {/if}
       {#if step === 6}
         <text x={phone ? 18 : 30} y="48" class="label">{t('FAILURE-FREE RUN · B is real again', '无失败主例 · B 恢复为真实结果')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 70 : 76} class="tiny">{phone ? t('response tokens > 0 → keep the row', '有 response token → 保留该行') : t('response_attention_mask sum > 0 → the row has response tokens', 'response_attention_mask 之和 > 0 → 该行有 response token')}</text>
-        {#if phone}<text x="18" y="90" class="tiny">{t('0 response tokens → leave it out of the mean', '没有 response token → 不计入均值')}</text>{/if}
+        {#if phone}
+          <text x="18" y="70" class="tiny">{t('reward 1/0 = constructed answer quality', 'reward 1/0 = 构造的回答质量分')}</text>
+          <text x="18" y="90" class="tiny">{t('answer + label → reward · Ch. 6 Step 4', 'answer + label → reward · 第 6 章第 4 步')}</text>
+          <text x="18" y="110" class="tiny">{t('response tokens > 0 → keep the row', '有 response token → 保留该行')}</text>
+          <text x="18" y="130" class="tiny">{t('0 response tokens → leave it out of the mean', '没有 response token → 不计入均值')}</text>
+        {:else}
+          <text x="30" y="70" class="tiny">{t('reward 1/0 = constructed answer quality · answer + label → reward (Ch. 6 Step 4)', 'reward 1/0 = 构造的回答质量分 · answer + label → reward（第 6 章第 4 步）')}</text>
+          <text x="30" y="90" class="tiny">{t('response_attention_mask sum > 0 → the row has response tokens', 'response_attention_mask 之和 > 0 → 该行有 response token')}</text>
+        {/if}
         {#each T.requestIds as id, i}
           {@const real = i < T.realRows}
           {@const excluded = !real && phase >= 2}
           {@const x = phone ? 20 : 30}
-          {@const y = phone ? 110 + i * 68 : 100 + i * 62}
+          {@const y = phone ? 146 + i * 68 : 100 + i * 62}
           <rect data-reward-row={id} {x} {y} width={phone ? 260 : 400} height={phone ? 54 : 48} rx="8" fill={real ? 'var(--accent-soft)' : 'var(--bg)'} stroke={real ? 'var(--accent)' : excluded ? 'var(--muted)' : 'var(--line)'} stroke-dasharray={real ? '0' : '5 3'} />
           {#if i === 0}<rect x={x + 14} y={y + 11} width="13" height="13" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />{/if}
           {#if i === 4}<rect x={x + 14} y={y + 11} width="13" height="13" rx="3" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="3 2" />{/if}
@@ -394,15 +401,16 @@
           <text x={x + 14} y={y + (phone ? 43 : 40)} class="tiny">{real ? `reward ${T.rewards[i]}` : t('reward not used', '奖励不参与')}</text>
           <text data-response-tokens={id} x={x + (phone ? 246 : 386)} y={y + (phone ? 43 : 40)} text-anchor="end" class="tiny">{phase >= 1 ? `${real ? T.responseLength : 0} ${t('response tokens', 'response token')}` : t('response tokens ?', 'response token ?')}</text>
         {/each}
-        <rect x={phone ? 20 : 470} y={phone ? 550 : 100} width={phone ? 260 : 220} height={phone ? 210 : 330} rx="11" fill="var(--panel)" stroke="var(--line)" />
-        <text x={phone ? 34 : 484} y={phone ? 578 : 128} class="small strong">critic/rewards/mean</text>
+        <rect x={phone ? 20 : 440} y={phone ? 550 : 100} width={phone ? 260 : 250} height={phone ? 210 : 330} rx="11" fill="var(--panel)" stroke="var(--line)" />
+        <text x={phone ? 34 : 454} y={phone ? 578 : 128} class="small strong">critic/rewards/mean</text>
+        <text x={phone ? 34 : 454} y={phone ? 600 : 150} class="tiny">{t('log label · not critic output or loss', '日志指标键 · 不是 critic 输出或 loss')}</text>
         <g opacity={phase >= 2 ? 1 : 0} class="reveal">
-          <text x={phone ? 34 : 484} y={phone ? 616 : 174} class="tiny">{t('non-empty rows', '非空行')} = {T.realRows}</text>
-          <text data-reward-sum x={phone ? 34 : 484} y={phone ? 654 : 224} class="tiny">reward sum = {T.rewards.join(' + ')} = {T.rewardSum}</text>
+          <text x={phone ? 34 : 454} y={phone ? 624 : 174} class="tiny">{t('non-empty rows', '非空行')} = {T.realRows}</text>
+          <text data-reward-sum x={phone ? 34 : 454} y={phone ? 660 : 224} class="tiny">reward sum = {T.rewards.join(' + ')} = {T.rewardSum}</text>
         </g>
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-          <text data-reward-mean x={phone ? 34 : 484} y={phone ? 700 : 286} class="result">{T.rewardSum} ÷ {T.realRows} = {T.completedRewardMean.toFixed(2)}</text>
-          <text x={phone ? 34 : 484} y={phone ? 736 : 330} class="tiny">{t('only these 4 rows enter', '只有这 4 行进入均值')}</text>
+          <text data-reward-mean x={phone ? 34 : 454} y={phone ? 700 : 286} class="result">{T.rewardSum} ÷ {T.realRows} = {T.completedRewardMean.toFixed(2)}</text>
+          <text x={phone ? 34 : 454} y={phone ? 736 : 330} class="tiny">{t('only these 4 rows enter', '只有这 4 行进入均值')}</text>
         </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
           <rect x={phone ? 20 : 30} y={phone ? 790 : 480} width={phone ? 260 : 315} height={phone ? 90 : 120} rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -475,6 +483,7 @@
     .viz[data-animation-step="5"] :is(.label, .small, .tiny, .footnote) { font-size: 14px; }
     .viz[data-animation-step="4"] .tiny, .viz[data-animation-step="4"] .mono { font-size: 14px; }
     .viz[data-animation-step="5"] .tiny { font-size: 14px; }
+    .viz[data-animation-step="6"] .tiny { font-size: 13px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }

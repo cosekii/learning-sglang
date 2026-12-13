@@ -271,6 +271,8 @@ Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/w
 ### On the stage
 
 - This returns to the failure-free run: A, B, C and D have four constructed response tokens each, while padding rows E and F have none.
+- The 1 and 0 rewards are constructed answer-quality scores. They reuse Ch. 6 Step 4's `answer + label → reward` relationship: a checker compares the answer with its expected label. This step supplies the teaching values directly; it does not run that checker.
+- `critic/rewards/mean` is a logging metric key for the mean calculated here. It is not a critic model's output or a training loss.
 - The filter keeps a row when its `response_attention_mask` sum is positive. E and F change from padding to excluded; their rewards do not enter this mean.
 - The pinned metric sums the four real rewards, $1+0+1+0=2$, and divides by four non-empty rows to get $0.50$.
 - The separate $2\div6\approx0.33$ card is a counterfactual: it would apply only if the two padding rows contributed zero rewards to the same denominator. It is **not the pinned metric**.
@@ -287,8 +289,8 @@ $$\bar r_K=\frac{\sum_{i\in K}r_i}{|K|}$$
 | $a_{ij}$ | Response attention at token $j$ of row $i$ | `attention_mask`, sliced by `_compute_response_info` |
 | $\ell_i$ | Number of response tokens in row $i$ | Sum of that row's response attention |
 | $K$ | Rows included in the score and reward statistics | `non_aborted_mask` |
-| $r_i$ | Sum of `token_level_rewards` over row $i$ | `sequence_reward` |
-| $\bar r_K$ | Mean reward over non-empty rows | `critic/rewards/mean` |
+| $r_i$ | Constructed answer-quality reward for row $i$; the implementation sums `token_level_rewards` | This step's 1/0 teaching values; Ch. 6 Step 4's answer-plus-label relationship; `sequence_reward` |
+| $\bar r_K$ | Mean reward over non-empty rows | Logging key `critic/rewards/mean`, not critic output or loss |
 
 ### The numbers on the stage
 

@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4321/learning-sglang/ml-sys/ch/25-over-sampling-rollout/';
-const STEPS = (process.env.STEPS || '1,2,3,4,5,6').split(',').map(Number);
+const STEPS = (process.env.STEPS || '1,2,3,4,5,6,7').split(',').map(Number);
 const TAG = process.env.TAG || 'all';
 const OUT_DIR = fileURLToPath(new URL('../.bot/out/ml25-audit/', import.meta.url));
 mkdirSync(OUT_DIR, { recursive: true });
@@ -116,6 +116,11 @@ const stateExpression = `(() => {
     countRuleVisible: shown(svg.querySelector('[data-count-rule]')),
     completedCount: svg.querySelector('[data-completed-count]')?.textContent.trim(),
     failureSummaryVisible: shown(svg.querySelector('[data-failure-summary]')),
+    rewardFilters: [...svg.querySelectorAll('[data-reward-filter]')].map((el) => ({ id: el.getAttribute('data-reward-filter'), text: el.textContent.trim() })),
+    responseTokens: [...svg.querySelectorAll('[data-response-tokens]')].map((el) => ({ id: el.getAttribute('data-response-tokens'), text: el.textContent.trim() })),
+    rewardSumVisible: shown(svg.querySelector('[data-reward-sum]')),
+    rewardMeanVisible: shown(svg.querySelector('[data-reward-mean]')),
+    zeroFilledMeanVisible: shown(svg.querySelector('[data-zero-filled-mean]')),
     purposeVisible: shown(purpose),
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsTop: controls?.top,
@@ -227,6 +232,25 @@ async function stageEntry(step, lang, width, height, entry) {
           requireText(scope, state, 'ordinary exception', '普通异常', 'ordinary exception rule');
           if (state.phase === 0 && (state.completedCount !== 'completed_count = 0 / 4' || state.failureSummaryVisible)) fail(scope, 'failure counter or summary advanced too early');
         }
+        if (step === 7) {
+          requireText(scope, state, 'reward 1/0 = constructed answer quality', 'reward 1/0 = 构造的回答质量分', 'constructed answer-quality rewards');
+          requireText(scope, state, 'answer + label → reward', 'answer + label → reward', 'answer-plus-label reward source');
+          requireText(scope, state, 'Ch. 6 Step 4', '第 6 章第 4 步', 'reward source step');
+          requireText(scope, state, 'log label · not critic output or loss', '日志指标键 · 不是 critic 输出或 loss', 'logging-key boundary');
+          if (state.phase < 2 && (state.rewardSumVisible || state.rewardMeanVisible || state.zeroFilledMeanVisible)) fail(scope, 'reward calculation revealed too early');
+          if (state.phase === 1 && state.responseTokens.some((row) => row.text.includes('?'))) fail(scope, 'response-token counts did not form');
+          if (state.phase >= 2) {
+            if (!state.rewardSumVisible) fail(scope, 'reward sum did not form');
+            for (const id of ['E', 'F']) {
+              const row = state.rewardFilters.find((item) => item.id === id);
+              if (row?.text !== 'excluded' && row?.text !== '排除') fail(scope, `${id} was not excluded at phase ${state.phase}`);
+            }
+          }
+          if (state.phase < 3 && state.rewardMeanVisible) fail(scope, 'reward mean revealed before its sum');
+          if (state.phase >= 3 && !state.rewardMeanVisible) fail(scope, 'reward mean did not form');
+          if (state.phase < 4 && state.zeroFilledMeanVisible) fail(scope, 'counterfactual mean revealed too early');
+          if (state.phase === 4 && !state.zeroFilledMeanVisible) fail(scope, 'counterfactual mean did not form');
+        }
         if (seen.size === 1 || state.phase === state.finalPhase) writeFileSync(`${OUT_DIR}${scope}-p${state.phase}.png`, await page.screenshot());
       }
       if (state.phase === state.finalPhase) break;
@@ -234,7 +258,7 @@ async function stageEntry(step, lang, width, height, entry) {
     }
     const first = states[0], last = states.at(-1);
     if (!first || !last || seen.size !== (last?.finalPhase ?? 0) + 1) fail(scope, `phase coverage ${seen.size}/${(last?.finalPhase ?? 0) + 1}`);
-    const signature = (s) => JSON.stringify({ bars: s?.bars, tasks: s?.tasks, failures: s?.failures, results: s?.results, cancellations: s?.cancellations, resultCount: s?.resultCount, lateRace: s?.lateRaceState, mainSummary: s?.mainSummaryVisible, gather: s?.gatherCompleteVisible, paddingAttention: s?.paddingAttentionVisible, paddingLoss: s?.paddingLossVisible, attentionConsumer: s?.attentionConsumerVisible, lossConsumer: s?.lossConsumerVisible, maskReference: s?.maskReferenceVisible, monitor: s?.monitorVisible, rule: s?.countRuleVisible, count: s?.completedCount, summary: s?.failureSummaryVisible, purpose: s?.purposeVisible });
+    const signature = (s) => JSON.stringify({ bars: s?.bars, tasks: s?.tasks, failures: s?.failures, results: s?.results, cancellations: s?.cancellations, resultCount: s?.resultCount, lateRace: s?.lateRaceState, mainSummary: s?.mainSummaryVisible, gather: s?.gatherCompleteVisible, paddingAttention: s?.paddingAttentionVisible, paddingLoss: s?.paddingLossVisible, attentionConsumer: s?.attentionConsumerVisible, lossConsumer: s?.lossConsumerVisible, maskReference: s?.maskReferenceVisible, monitor: s?.monitorVisible, rule: s?.countRuleVisible, count: s?.completedCount, summary: s?.failureSummaryVisible, rewardFilters: s?.rewardFilters, responseTokens: s?.responseTokens, rewardSum: s?.rewardSumVisible, rewardMean: s?.rewardMeanVisible, zeroFilledMean: s?.zeroFilledMeanVisible, purpose: s?.purposeVisible });
     if (first && last && signature(first) === signature(last)) fail(scope, 'static mechanism');
     if (last && step === 1) {
       if (!last.purposeVisible || !last.purposeInViewport || last.bars.some((bar) => bar.width <= 0)) fail(scope, 'purpose or bars did not complete');
@@ -288,6 +312,14 @@ async function stageEntry(step, lang, width, height, entry) {
       if (b?.text !== 'exception → padding') fail(scope, `B outcome ${b?.text}`);
       requireText(scope, last, '3 real + 3 padding', '3 real + 3 padding', 'real and padding totals');
       requireText(scope, last, '4 task ends = 3 real + 1 exception', '4 task ends = 3 real + 1 exception', 'terminal-event versus real-result account');
+    }
+    if (last && step === 7) {
+      if (!last.rewardSumVisible || !last.rewardMeanVisible || !last.zeroFilledMeanVisible) fail(scope, 'reward calculations did not complete');
+      requireText(scope, last, '2 ÷ 4 = 0.50', '2 ÷ 4 = 0.50', 'implemented reward mean');
+      requireText(scope, last, '2 ÷ 6 ≈ 0.33', '2 ÷ 6 ≈ 0.33', 'zero-filled counterfactual');
+      requireText(scope, last, 'reward 1/0 = constructed answer quality', 'reward 1/0 = 构造的回答质量分', 'final constructed-reward definition');
+      requireText(scope, last, 'answer + label → reward', 'answer + label → reward', 'final reward source');
+      requireText(scope, last, 'log label · not critic output or loss', '日志指标键 · 不是 critic 输出或 loss', 'final logging-key boundary');
     }
     if (last) {
       const key = `${step}/${lang}/${width}`;
@@ -379,6 +411,14 @@ async function deepEntry(step, lang, width, height) {
       requireText(scope, textState, 'not evidence', '不证明', 'article-intent boundary');
       requireText(scope, textState, '4 terminal events, not 4 real results', '4 次结束事件，不是 4 份真实结果', 'counter versus real-result explanation');
     }
+    if (step === 7) {
+      requireText(scope, textState, 'constructed answer-quality scores', '构造的回答质量分', 'deep constructed-reward definition');
+      requireText(scope, textState, 'answer + label → reward', 'answer + label → reward', 'deep answer-plus-label source');
+      requireText(scope, textState, 'Ch. 6 Step 4', '第 6 章第 4 步', 'deep reward source step');
+      requireText(scope, textState, 'logging metric key', '日志指标键', 'deep logging-key definition');
+      requireText(scope, textState, 'not critic output or loss', '不是 critic 输出或 loss', 'deep critic-output and loss boundary');
+      requireText(scope, textState, 'does not run that checker', '没有运行这个检查器', 'constructed-value boundary');
+    }
     writeFileSync(`${OUT_DIR}${scope}.png`, await page.screenshot());
     await page.press('Escape');
     await waitFor(page, `!document.querySelector('#deep-panel')?.open && document.activeElement?.classList.contains('deep')`);
@@ -415,7 +455,7 @@ const tutorialSources = [
   readFileSync(fileURLToPath(new URL('../src/deep/ml-sys-25-over-sampling-rollout.zh.md', import.meta.url)), 'utf8'),
 ].join('\n');
 checkForbiddenClaims('tutorial-sources', tutorialSources);
-for (const value of ['TARGET 4 ENDINGS → REWARD → TRAINER', 'SEPARATE RACE · L', 'padding = placeholder', 'The fourth task ending arrives', 'response_attention_mask', '→ attention_mask → model', 'response_loss_mask', '→ final response_mask', '→ training loss', 'Ch. 21 Step 6', 'Zero masks exclude pads from attention and per-token loss terms.', '两种 0 mask 让补格不参与 model attention 和逐 token loss。']) {
+for (const value of ['TARGET 4 ENDINGS → REWARD → TRAINER', 'SEPARATE RACE · L', 'padding = placeholder', 'The fourth task ending arrives', 'response_attention_mask', '→ attention_mask → model', 'response_loss_mask', '→ final response_mask', '→ training loss', 'Ch. 21 Step 6', 'Zero masks exclude pads from attention and per-token loss terms.', '两种 0 mask 让补格不参与 model attention 和逐 token loss。', 'reward 1/0 = constructed answer quality', 'answer + label → reward', 'Ch. 6 Step 4', 'log label · not critic output or loss']) {
   if (!transcript.includes(value)) fail('transcript', `stale or missing ${value}`);
 }
 for (const value of ['TARGET 4 REAL', 'SEPARATE RACE · late L = padding', 'The fourth result arrives']) {

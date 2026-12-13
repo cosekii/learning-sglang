@@ -271,6 +271,8 @@ $$c<T,\quad \text{exception}\implies(c\leftarrow c+1,\ \text{padding})$$
 ### 图上是什么
 
 - 本步回到无失败主例：A、B、C、D 各有 4 个构造的 response token，padding 行 E、F 一个也没有。
+- 1 和 0 是构造的回答质量分。它们沿用第 6 章第 4 步的 `answer + label → reward` 关系：检查器把回答和标准答案核对。本步直接给出教学值，没有运行这个检查器。
+- `critic/rewards/mean` 是这里计算的均值的日志指标键，不是 critic 模型的输出，也不是 training loss。
 - 过滤规则保留 `response_attention_mask` 之和大于 0 的行。E、F 从 padding 变为已排除，它们的奖励不进入这个均值。
 - 固定实现把 4 份真实奖励相加，$1+0+1+0=2$，再除以 4 个非空行，得到 $0.50$。
 - 单独的 $2\div6\approx0.33$ 卡片是反事实：只有让两行 padding 以零奖励进入同一个分母，才会这样算。它**不是固定实现的指标**。
@@ -287,8 +289,8 @@ $$\bar r_K=\frac{\sum_{i\in K}r_i}{|K|}$$
 | $a_{ij}$ | 第 $i$ 行第 $j$ 个 token 的 response attention | `_compute_response_info` 切出的 `attention_mask` |
 | $\ell_i$ | 第 $i$ 行的 response token 数 | 该行 response attention 之和 |
 | $K$ | 进入 score 和 reward 统计的行 | `non_aborted_mask` |
-| $r_i$ | 第 $i$ 行 `token_level_rewards` 之和 | `sequence_reward` |
-| $\bar r_K$ | 非空行的平均奖励 | `critic/rewards/mean` |
+| $r_i$ | 第 $i$ 行构造的回答质量分；实现中对 `token_level_rewards` 求和 | 本步的 1/0 教学值；第 6 章第 4 步的回答与标准答案关系；`sequence_reward` |
+| $\bar r_K$ | 非空行的平均奖励 | 日志指标键 `critic/rewards/mean`，不是 critic 输出或 loss |
 
 ### 代入图上的数
 
