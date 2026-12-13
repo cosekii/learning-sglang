@@ -15645,3 +15645,18 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **几何不变**（`.bot/out/app-notices-s4-geometry.json`）：controls 底 ≤ **811.5**、最小可见字号 **11.0 CSS px**、文字重叠 **0**，六组宽度语种一并记录。
 - **单元选择（复审第三项）**：`af791253` 在没有 Step 4 finding 的情况下改了待审批次，属违规；本轮只按复审明示完成 Step 4 修正，不自行扩大。Step 4 已经过两轮复审，按 EVAL 两轮规则把「真实儿童冷读／人工视觉未跑」这一项记入 progress，下一单元转 **Ch.43 `update-checks`**，不等待复审。
 - **提交**：`[d] Remove the decoy × glyphs from app-notices Step 4 and rerun its picture reads`（组件、生成 transcript、本报告），推 `origin/tutorials`，不改写 `af791253`／`6af6418c`。
+
+## lane d · 2026-12-13 07:22 · Ch.43 `update-checks` 收尾交接：附录只在真正的末章结束
+
+- **选单元**：起始 HEAD＝`15613e5c`，工作树干净。direction.md（2026-12-08 21:04）给 lane d 的 Voxt-135→143 已在 origin 祖先里全部推完；上一段 d 报告（12-13 06:56）写明「下一单元转 Ch.43 `update-checks`」，故本轮做 Ch.43。Voxt-116～125 仍暂缓派发，不碰。open 的 Voxt-120（update-checks Step 6）属该暂缓组，不返工。
+- **事实复核**：逐项对照 pinned `sglang-omni origin/main@4aa4086b` 的 `Voxt/updates_github.go`（`releaseEvery=24h`、`releaseTick=1h`、`releaseFirstWait=1min`、`maxReleases=8<<20`、`maxNotes=8000`、`releaseTimeout=10s`、`version=[6]int`、`newestRelease` 跳 draft 与关闭 Beta 时跳 beta、`clearAvailable`／`keepReleaseCard`／`releaseCardGone`）、`updates.go`、`updates_view_state.go` 与 `internal/settings/settings.go`。Steps 1–6 的机制与数字与源码一致，无需改动舞台或 caption。
+- **真因与修复**：Ch.43 Step 6 的 deep `Next` 原写「This closes the appendix / 附录到这里结束」，但 roster 与 plan 里 Ch.43 之后还有 Ch.44 `notes`、Ch.45 `announcements`，且 `voxtNeighbors('update-checks').next` 就是 `notes`。读者在最后一相打开抽屉会被告知附录已结束，与实际的「下一章」按钮矛盾。改为把屏幕上的 `Update 2.0.4` 按钮和存下的版本交给 Ch.44：单按一个键把说的话送进一页纸、不插光标，问「笔记留下什么、又去掉什么」。中英同步，只改 `src/deep/voxt-update-checks.{en,zh}.md` 的 `Next` 一段。
+- **验证（临时 `ready:true` 跑 Ch.43 定向门，跑完恢复 `ready:false`）**：`npm run build` **132 页**通过；`BOOK=voxt node scripts/deep-check.mjs 43` → `ok voxt update-checks (6 steps)`；`BOOK=voxt node scripts/zh-check.mjs 43` → `all clear`；`BOOK=voxt ONLY=43 node scripts/transcript.mjs` → `update-checks: 6 steps`、无 flag（deep 不进 transcript，文件零 diff）。舞台／组件／MDX 未改，故 transcript／mobile／readability 的布局门不受影响。`43/` 截图临时目录和 `transcript/README.md` 的临时索引churn已还原。
+- **环境**：原 `node_modules` 是指向协调 checkout 的符号链接；只删当前目录链接，用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 dev server 4329（cwd 为本 lane）收尾已停；只清掉本轮 07:21 起、`cdp-W73uFb` 的无主 headless Chrome 与其临时目录；07:16 的 `cdp-mEuwmM` 先于本轮、非本轮创建，保留。
+- **提交**：`e4b82527 [d] Hand update-checks' closing to the notes chapter`，推 `origin/tutorials`（`15613e5c..e4b82527`）。新增／关闭协调 finding **0／0**，Ch.43 保持 `ready:false`。
+- **剩余（留后续单元，不在本轮扩大）**：同样「书到此结束」的过时收尾还出现在 Ch.39 `setup-guide`（其后 Ch.40 `find-search` 已 ready）、Ch.42 `app-notices`（其后 Ch.43）、Ch.44 `notes`（其后 Ch.45）；只有 Ch.45 `announcements` 应宣告收尾。Ch.40 `find-search` Step 5 的 deep 没有 `Next`，缺一个进入 Ch.41 `thinking-level` 的交接问题。PNG 视觉、R6、真实儿童冷读本轮均 **unrun**。
+
+**本轮总结（≤5 行）**：lane d 核对 Ch.43 `update-checks` 六步与 pinned `4aa4086b` 源码一致，只改一处真实矛盾：末相 `Next` 误称附录到此结束。
+改为把 `Update 2.0.4` 按钮与存下的版本交给真正的下一章 Ch.44 `notes`，中英同步；deep-check／zh-check／build／transcript 全过。
+舞台、MDX、组件未动，Ch.43 保持 `ready:false`；新增／关闭 finding 0／0。
+其余过时「book ends here」（setup-guide／app-notices／notes）和 find-search 缺失的 `Next` 留后续单元；PNG、R6、儿童冷读 unrun。
