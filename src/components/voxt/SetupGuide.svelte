@@ -9,8 +9,6 @@
     VOXT_SETUP_STEPS,
     VOXT_SETUP_DIALOG_MAX_W,
     VOXT_SETUP_DIALOG_MAX_H,
-    VOXT_SETUP_WINDOW_W,
-    VOXT_SETUP_WINDOW_H,
     VOXT_SETUP_ASR_NAME,
     VOXT_SETUP_DRAFT_NAME,
     VOXT_SETUP_VAD_NAME,
@@ -156,7 +154,7 @@
             <text x="26" y="348" class="detail">{t('opens because the "finished" flag is still no', '打开是因为「已完成」开关还是「否」')}</text>
             <text x="26" y="374" class="detail" fill="var(--muted)">{t('closing it sets it to yes', '关掉它就把「已完成」写成「是」')}</text>
             <text x="26" y="400" class="detail">{t('it is a yes/no switch saved in Settings', '它就是一个存在设置里的是/否开关')}</text>
-            <text x="26" y="424" class="detail" fill="var(--muted)">{t('the guide is at most 600 wide, 440 tall', '引导最大宽 600、高 440')}</text>
+            <text x="26" y="424" class="detail" fill="var(--muted)">{t(`the guide is at most ${VOXT_SETUP_DIALOG_MAX_W} wide, ${VOXT_SETUP_DIALOG_MAX_H} tall`, `引导最大宽 ${VOXT_SETUP_DIALOG_MAX_W}、高 ${VOXT_SETUP_DIALOG_MAX_H}`)}</text>
           {:else}
             <text x="26" y="322" class="detail" fill="var(--muted)">{t('not open yet', '还没打开')}</text>
           {/if}
@@ -164,7 +162,7 @@
           <text x="12" y="480" class="detail">{t('Welcome promises: audio and history stay here', '欢迎页承诺：声音和历史留在这里')}</text>
           <text x="12" y="500" class="detail">{t('web addresses only pick rules', '网址只用来选规则')}</text>
           <text x="12" y="520" class="detail" fill="var(--muted)">{t('the model never sees it', '模型看不到它')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('the guide is at most 600 wide, 440 tall', '引导最大宽 600、高 440')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`the guide is at most ${VOXT_SETUP_DIALOG_MAX_W} wide, ${VOXT_SETUP_DIALOG_MAX_H} tall`, `引导最大宽 ${VOXT_SETUP_DIALOG_MAX_W}、高 ${VOXT_SETUP_DIALOG_MAX_H}`)}</text>
         {:else}
           <rect x="24" y="76" width="300" height="270" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="42" y="102" class="boxtitle">{t('THIS MAC · NOT SET UP YET', '这台 Mac · 还没设置')}</text>
@@ -195,7 +193,7 @@
 
           <text x="24" y="368" class="detail">{t('Welcome also promises: audio and history stay on this Mac', '欢迎页也承诺：声音和历史留在这台 Mac')}</text>
           <text x="24" y="388" class="detail" fill="var(--muted)">{t('a web address only picks the rules; the model never sees it', '网址只用来选规则；模型看不到它')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('the guide is at most 600 wide, 440 tall', '引导最大宽 600、高 440')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`the guide is at most ${VOXT_SETUP_DIALOG_MAX_W} wide, ${VOXT_SETUP_DIALOG_MAX_H} tall`, `引导最大宽 ${VOXT_SETUP_DIALOG_MAX_W}、高 ${VOXT_SETUP_DIALOG_MAX_H}`)}</text>
         {/if}
       {/if}
 
@@ -373,7 +371,7 @@
 
       {#if step === 4}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('CLOSED OR FINISHED', '关掉还是走完')}</text>
-        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('both mean done; closing early keeps your place', '都算完成；早关也记住走到哪')}</text>
+        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{phone ? t('Next start: no guide. Finish clears; close keeps', '下次不出引导。走完清掉；早关留下') : t('Next start: no guide. Finish clears the try list and pass checks; close keeps them', '下次启动不出引导。走完清掉试用清单和通过的勾；早关留下')}</text>
 
         {#if phone}
           <rect x="10" y="44" width="280" height="52" rx="9" fill="var(--bg)" stroke="var(--line)" />

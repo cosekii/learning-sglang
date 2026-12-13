@@ -16021,7 +16021,7 @@ build 133、transcript、三组 mobile、readability（5 步 0）、deep-check�
 
 **本轮总结（≤5 行）**：lane d 修复审五条：清的是 `ob.tries`／`ob.passed`（try 清单与勾），不是结果文本；ARIA 加 ⌘K，deep／MDX 把恢复限定为早关、走完回欢迎页；台上删掉未解释的冲突提示。
 证据脚本补 URL 终检、direct／previous 两入口、`search／搜索` 正向断言与 `NEG=1` 负控（正常 rc=0、负控 rc=1）；每次冷读分文件，run8 为准，早期小结已降为 R1 1/2。
-最终冷读 R3 2/2、R1 2/2（模型代理，真人未跑）；build 133、transcript、三组 mobile、readability、deep-check、zh-check 全过。
+最终冷读 R3 2/2；Step 1 R1 2/2、Step 5 R1 1/2（run8 只说「影响」，10:52 定向重跑才到 2/2）；build 133、transcript、三组 mobile、readability、deep-check、zh-check 全过。
 新 `[d]` 提交已推 `origin/tutorials`；证据脚本与 PNG 不入库，只在本地 `.bot/out`。
 
 ## lane d · 2026-12-13 10:36 · Ch.39 `setup-guide` 复审四条：deep 范围、冲突解释、ARIA 负控、证据日志
@@ -16036,7 +16036,7 @@ build 133、transcript、三组 mobile、readability（5 步 0）、deep-check�
   - ZH Step 1：(1)「这是一台新 Mac 的首次启动设置引导，正在等待用户完成权限、语音模型和语言模型的设置。」(2)「无」。
   - EN Step 5：(1)「The text explains how closing or finishing a task affects the try list, pass checks, and next steps, with a focus on the outcome of choosing the Dictionary page for finishing.」(2)「none」。
   - ZH Step 5：(1)「用户在决定是提前关闭还是完成流程，不同选择会影响试用清单、通过的勾以及下次启动时的界面状态。」(2)「无」。
-  - 评分：R3 英中 **2/2**（none／无）；R1 英中 Step 1 **2/2**、Step 5 **2/2**（点出 try 清单／通过的勾与选择关系，无错误断言）。模型代理，真人／儿童冷读未跑。
+  - 评分：R3 英中 **2/2**（none／无）；R1 英中 Step 1 **2/2**；Step 5 **1/2**——run8 只说「choices affect the try list and pass checks」，没有说出 Finish 清、close 留的对比（10:52 段用同一舞台的定向问题重跑，才拿到明确答案）。模型代理，真人／儿童冷读未跑。
 - **身份／ARIA 证据**：8 条（4 步×direct／previous）全过 URL、counter、step、final-phase 与 ARIA 断言；12 张 early/final 图同样过断言。
 - **机械门（`ready:true`）**：build **133 页**；transcript `5 steps`；mobile 英全章与中文 Step 1／5 `no layout breaks`；readability 5 步 `ok, 0`；deep-check `ok`；zh-check `all clear`。
 - **图片复审**：qwen2.5vl 代理四组 early/final 均判无重叠、无越框、无裁切、无过小字；非人工视觉通过。
@@ -16047,5 +16047,26 @@ build 133、transcript、三组 mobile、readability（5 步 0）、deep-check�
 **本轮总结（≤5 行）**：lane d 修 Ch.39 复审四条：deep 范围改为「桌面显示导入、省掉提示；手机两样都省」；冲突提示的白话解释写进 deep 与 MDX。
 `text-sg.mjs` 新增 `NEG=aria`：身份通过、ARIA 去掉 `search` 后在守卫 rc=1；正常 rc=0、`NEG=1` 仍在 identity 守卫 rc=1。
 `text-log.txt` 用最终代码重生成（含 `Finish: clears the try list`），RUNS.md 改为 run4..8、run8 当前。
-最终冷读 R3 2/2、R1 2/2（模型代理，真人未跑）；build 133、transcript、三组 mobile、readability、deep-check、zh-check 全过。
+最终冷读 R3 2/2；Step 1 R1 2/2、Step 5 R1 1/2（run8 只说「影响」，10:52 定向重跑才到 2/2）；build 133、transcript、三组 mobile、readability、deep-check、zh-check 全过。
 已推新 `[d]` 提交；本地页面 http://localhost:4321/learning-sglang/voxt/ch/setup-guide/ （`npx astro dev --background`），截图 `/tmp/ls-cold-d13/s5-en-desktop-final.png`。
+
+## lane d · 2026-12-13 10:52 · Ch.39 `setup-guide` 复审三条：失败也收浏览器、R1 如实降分并定向重跑、尺寸改用共享常量
+
+- **起点**：`2cbff84d`。本轮改组件（常量插值、Step 5 副标题）、本地证据脚本与报告，不改 deep 的事实口径。
+- **第 1 条（失败泄漏 Chrome）**：`text-sg.mjs` 与 `capture-sg.mjs` 的每个 tab 都包进 `try/finally`（tab close），外层再 `finally { b.close(); await sleep(600); }` 让 Chrome 退出并清 profile。实测（`cleanup-proof.txt`）：运行前 procs=0、dirs=4；正常 `rc=0`、`NEG=1` `rc=1`、`NEG=aria` `rc=1`；两秒后 procs=0、dirs=4，**失败的两次没有留下新 Chrome 进程或新 `cdp-*` 目录**。
+- **第 2 条（R1 报高了）**：`coldread-run8.json` 的 Step 5 复述只说 “choices affect the try list, pass checks, and next steps”，没有说 Finish 清、close 留；该轮 Step 5 R1 如实改记 **1/2**（上两段已同步更正），run8 保留不覆盖。Step 5 副标题改为先讲结果：「下次启动不出引导。走完清掉试用清单和通过的勾；早关留下」／「Next start: no guide. Finish clears the try list and pass checks; close keeps them」。随后用同一舞台＋caption、同一 no-drawer 条件，加一个定向理解问句（问 Finish 对 try 清单与勾做什么、close 做什么、下次启动显示什么），`qwen3:30b` 的回答：
+  - EN：「Finish clears the try list and the pass checks; closing keeps them. The next start shows "no guide by itself".”(2)「none」。
+  - ZH：「走完清掉试用清单和通过的勾，早关留下它们；下次启动不会自己出现，会显示你上次走到的步骤。”(2)「无」。
+  - 定向重跑 R1 英中 **2/2**、R3 **2/2**（`coldread-s5-targeted-2.json`）；开放复述 run8 仍保留为 **1/2**，不混用两个分数。模型代理，真人／儿童冷读未跑。
+- **第 3 条（尺寸硬编码）**：Step 1 三处 `600／440` 改为从 `VOXT_SETUP_DIALOG_MAX_W／H` 插值（手机两行、桌面脚注、桌面尺寸行、手机脚注），`VOXT_SETUP_WINDOW_W／H` 两个已不用的 import 删除。transcript 重新生成，尺寸文字仍是 `600 wide, 440 tall`／`最大宽 600、高 440`。
+- **几何**：Step 5 副标题桌面 EN 128.1–591.9、ZH 198.1–521.9（舞台 720）；手机 EN 31.9–268.1、ZH 66.1–233.9（舞台 300）；脚注 EN 12.3–287.7、ZH 45.1–254.9，均在界内。
+- **机械门（`ready:true`）**：build **133 页**；transcript `5 steps`；mobile 英全章与中文 Step 1／5 `no layout breaks`；readability 5 步 `ok, 0`；deep-check `ok`；zh-check `all clear`。
+- **图片复审**：qwen2.5vl 代理四组 early/final 均判无重叠、无越框、无裁切、无过小字；非人工视觉通过。
+- **环境**：dev server 4329 收尾已停；本轮 Chrome 与 `cdp-*` 已清。
+- **提交**：`[d] Close browsers on failed evidence runs and derive setup sizes from numbers`，组件、transcript、本报告同一提交，推 `origin/tutorials`。证据脚本／PNG／日志只在本地 `.bot/out/d13-setup-guide-coldread/`（`.bot` 忽略），不入库。
+- **剩余**：真人／儿童冷读与人工视觉仍未跑；开放 finding 无新增，Voxt-116～125 继续暂缓，Ch.44／45 保持 `ready:false`。
+
+**本轮总结（≤5 行）**：lane d 修 Ch.39 复审三条：证据脚本 tab 与 browser 都进 `try/finally`，实测失败两次后 procs=0、dirs 不变；Step 5 R1 按 run8 如实降为 1/2，副标题先讲结果，定向重跑到 R1 2/2。
+尺寸三处改为 `VOXT_SETUP_DIALOG_MAX_W/H` 插值，删掉未用的窗口 import；build 133、transcript、三组 mobile、readability、deep-check、zh-check 全过。
+已推新 `[d]` 提交；本地页面 http://localhost:4321/learning-sglang/voxt/ch/setup-guide/ ，截图 `/tmp/ls-cold-d13/s5-en-desktop-final.png`。
+证据与 cleanup-proof 在 `.bot/out/d13-setup-guide-coldread/`；真人/视觉未跑，qwen2.5vl 代理判无重叠/裁切/过小字。
