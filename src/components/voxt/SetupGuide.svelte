@@ -322,7 +322,7 @@
           <text x="24" y="78" class="mono">{VOXT_SETUP_ASR_NAME}</text>
           <text x="24" y="92" class="detail">{VOXT_SETUP_DRAFT_NAME} · {t('guesses words', '先猜词')}</text>
           <text x="24" y="106" class="detail">{VOXT_SETUP_VAD_NAME} · {t('finds speech', '找出说话声')}</text>
-          <text x="24" y="124" class="detail strong">{VOXT_SETUP_PACK_GB.toFixed(2)} GB · {VOXT_SETUP_PACK_FILE_COUNT} files</text>
+          <text x="24" y="124" class="detail strong">{VOXT_SETUP_PACK_GB.toFixed(2)} GB · {VOXT_SETUP_PACK_FILE_COUNT} files · {VOXT_SETUP_PACK_APP_RATIO.toFixed(1)}× {t('the 280 MB app', '280 MB 的 app')}</text>
           <rect x="24" y="130" width="252" height="9" rx="4.5" fill="var(--line)" />
           <rect x="24" y="130" width={phase === 2 ? 134 : phase >= 3 ? 252 : 0} height="9" rx="4.5" fill="var(--gen)" />
           <text x="24" y="152" class="detail" fill={phase === 2 ? 'var(--gen)' : phase >= 3 ? 'var(--accent)' : 'var(--muted)'}>{phase === 2 ? t('downloading in the background', '在后台下载') : phase >= 3 ? t('ready on this Mac', '这台 Mac 上已就绪') : t('not on this Mac yet', '这台 Mac 上还没有')}</text>
