@@ -1,3 +1,10 @@
+## 2026-12-13 02:47 PST · lane k1 · Omni Ch.20 Step 1 标签小修
+
+- 按复审只改读者标签，不重做机制或来源：成功例改为 `PUBLIC TEST EXAMPLE · SUCCESS／公开测试例 · 成功`，手机为 `SUCCESS EXAMPLE／成功例子`；`adapter text` 改为 `reply text`；`connection frame` 改为 WebSocket close message／WebSocket 关闭消息。双语 deep／MDX 同步使用 success example 和 public test example，Step 1 的公开输入、状态顺序与三组结果不变。
+- 已重生成 Ch.20 transcript、桌面／手机早晚相与 drawer 图。`report-s1.json` 重新得到 **13 stage entries、44 ordinary＋2 reduced＝46 states、8 deep entries、`failures=[]`**；桌面／手机最低可见 SVG 均约 **11 CSS px**，手机 controls 最大底边 **842.796875 px**。最终 roster 恢复 `ready:false`，transcript 索引零 diff。PNG 视觉检查和真实儿童冷读仍 **unrun**；同模型模拟读者不构成 R1／R6 或小学生门通过。
+
+---
+
 ## 2026-12-13 02:40 PST · lane k1 · Omni Ch.20 Step 1：关闭请求还没有三组结果
 
 - **范围与选单**：开始 HEAD＝`26842a96`，工作树干净。Direction 指定的 Omni-114 已由 `f7b5a249` 推送；最近作者报告中的开放 Omni P0／P1 均已有待审材料，本轮不重复返工。按规划续写第 20 章 `realtime-session-close`，本提交只完成 **Step 1** 和 Ch.19→20 接缝，同步 roster、numbers、双语 deep／MDX、计划、生成 transcript、定向审计和本报告，不改其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。

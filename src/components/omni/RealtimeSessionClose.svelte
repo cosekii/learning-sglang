@@ -79,9 +79,9 @@
       {#if !phone}
         <rect x="30" y="110" width="300" height="170" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
         <rect x="48" y="123" width="10" height="10" rx="2" fill="var(--accent)" />
-        <text x="64" y="137" class="small strong">{t('RUN C · PUBLIC CLOSE FIXTURE', 'RUN C · 公开关闭测试例')}</text>
+        <text x="64" y="137" class="small strong">{t('PUBLIC TEST EXAMPLE · SUCCESS', '公开测试例 · 成功')}</text>
         <text x="48" y="165" class="small strong">{t('REPLY CREATED · UNFINISHED', '回答已创建 · 未完成')}</text>
-        <text x="48" y="199" class="code">adapter text = "{CLOSE_VISIBLE_TEXT}"</text>
+        <text x="48" y="199" class="code">reply text = "{CLOSE_VISIBLE_TEXT}"</text>
         <text x="48" y="229" class="tag">{t('response.created reached the client = visible', '客户端收到 response.created = 可见')}</text>
         <text x="48" y="255" class="tag">{t('no final reply status yet', '还没有最终回答状态')}</text>
 
@@ -91,7 +91,7 @@
           <text x="424" y="137" class="small strong">{t('3 RESULT GROUPS · NO ANSWERS', '三组结果 · 尚无答案')}</text>
           <text x="408" y="174" class="result">1 · reply: text + status ?</text>
           <text x="408" y="211" class="result">2 · session.closed or cleanup error ?</text>
-          <text x="408" y="248" class="result">3 · WebSocket = connection frame ?</text>
+          <text x="408" y="248" class="result">3 · WebSocket close message ?</text>
         </g>
 
         <rect data-close-destination="realtime-runtime" data-runtime-state={phase >= 2 ? 'request-received' : 'waiting'} x="390" y="292" width="300" height="30" rx="7" fill="var(--bg)" stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 2 ? 3 : 1} />
@@ -110,8 +110,8 @@
       {:else}
         <rect x="18" y="68" width="264" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
         <rect x="256" y="76" width="9" height="9" rx="2" fill="var(--accent)" />
-        <text x="30" y="85" class="small strong">RUN C · {t('REPLY CREATED', '回答已创建')}</text>
-        <text x="30" y="103" class="code">adapter text = "{CLOSE_VISIBLE_TEXT}"</text>
+        <text x="30" y="85" class="small strong">{t('SUCCESS EXAMPLE · REPLY CREATED', '成功例子 · 回答已创建')}</text>
+        <text x="30" y="103" class="code">reply text = "{CLOSE_VISIBLE_TEXT}"</text>
         <text x="30" y="122" class="tag">{t('created received · unfinished', '已收到 created · 未完成')}</text>
 
         <rect data-close-destination="realtime-runtime" data-runtime-state={phase >= 2 ? 'request-received' : 'waiting'} x="18" y="130" width="264" height="20" rx="6" fill="var(--bg)" stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 2 ? 2 : 1} />
@@ -129,10 +129,10 @@
           <rect x="256" y="210" width="9" height="9" rx="2" fill="var(--bg)" stroke="var(--line)" />
           <text x="30" y="219" class="result">1 {t('reply', '回答')}: text + status ?</text>
           <text x="30" y="237" class="result">2 session.closed / {t('cleanup error', '清理错误')} ?</text>
-          <text x="30" y="255" class="result">3 WebSocket = {t('connection frame', '连接关闭帧')} ?</text>
+          <text x="30" y="255" class="result">3 WebSocket {t('close message', '关闭消息')} ?</text>
         </g>
         <text data-close-recap={phase >= 3} x="150" y="278" text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{t('3 groups · not order · success or failure', '三组结果 · 非顺序 · 成功或失败')}</text>
-        <text x="150" y="300" text-anchor="middle" class="footnote">{t('public fixture · test not run', '公开测试例 · 未运行测试')}</text>
+        <text x="150" y="300" text-anchor="middle" class="footnote">{t('public test example · not run', '公开测试例 · 未运行')}</text>
       {/if}
     </svg>
   </div>
