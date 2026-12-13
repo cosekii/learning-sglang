@@ -1,3 +1,26 @@
+## lane d · 2026-12-13 13:21 · Ch.43 Step 4 第二轮返工：状态回到胶囊上、去掉互斥超时、补 reduced-motion 与手机预算（更正 12:39 段）
+
+- **本段取代 12:39 段关于 Step 4 完成与评分的结论。** 复审四条都成立：reduced-motion 直接跳到末相、末态没有 23 h→跳过；相 6 把 `304` 成功和 `10 秒无回应` 两条互斥结果并排；`skip`／`look` 只写在旁卡、没写在承载对象的胶囊上；手机审计把 controls 在首屏下方记成「可接受」。本轮只改 Step 4，`ready` 保持 `false`。
+- **状态回到胶囊（EVAL #156）**：现在胶囊自己的第二行就是状态：`waiting` → `叫醒 · +1 分钟` → `跳过 · 不请求` → `叫醒 · +1 小时` → `去看 · 问 GitHub` → `同一张清单`。`SO FAR` 日志只记发生过的事，不再承担当前状态。探针读的是 `#schedPill` 的实际文字（英中各相逐字断言），不是 `data-anim-*`。
+- **末态与 reduced-motion（EVAL #170）**：相 5 的末态（也就是 `prefers-reduced-motion` 的终相）在 `SO FAR` 里保留 `first wake · 23 h: skip, no request` 与 `second wake · 24 h: look, then the same list`，再画 GitHub 的 `same list`／`nothing new`。reduced-motion 8 组入口（英中 × 桌面／390 × 直达／前步）都断言 phase=5、胶囊=`same list`／`同一张清单`、两行日志都在、几何通过。
+- **去掉互斥超时（EVAL #154／#165）**：舞台不再同时画 `304` 和 `10 秒无回应`；超时只留在 deep 的 `In code`，并写明「这个超时不画在图上」。末相只有成功看的一条结果 `same list`／`nothing new`，没有第二个请求身份。`304` 从主行移到脚注 `GitHub calls this 304 "not changed"`，主行不再要求读者先懂编号。
+- **ETag 对齐（EVAL #126）**：deep 的 `On the stage` 不再说 ETag 在图上；写「存下的 ETag 和这个编号在下面的代码行里，不画在图上」。
+- **手机纵向预算（EVAL #167）**：手机 Step 4 的 viewBox 从 300×276 压到 **300×250**（胶囊 34–74、面板 80–118、GitHub 124–174、SO FAR 180–228、脚注 240），状态卡与日志都收进同一屏。审计现在把手机几何当失败项：12 组普通入口（英中 × 1440／360／390／430 × 直达／前步）逐相断言 `controls.bottom ≤ 视口高`、`document height ≤ 视口高 + 2`、caption 不与舞台重叠；实测手机 controls 最大底边 **792**、document 最大 **844**。
+- **矩阵**：`.bot/out/uc43-audit/audit.mjs` 现为 **12 普通 ＋ 8 reduced-motion ＋ 4 deep drawer** 组，**0 failure**（`report.json`）；负控 `NEG=1` 把相 2 的期望改成 `look`，**rc=1**（`neg.log`）。普通组逐相断言状态 `waiting,awake,skip,awake,look,result`、槽位 `0,1,1,2,2,2`、`23h×3,24h×3`、请求 `none×4,look×2`、回复 `none×5,304×1`、胶囊文字逐字、SO FAR 在相 4 只有第一行／相 5 两行、胶囊在相 2／相 4 有横向位移；deep drawer 组断言 `aria-expanded=true`、焦点进面板、`.deep-body` 无横向溢出、可见字号 ≥10、表格不越界。
+- **冷读（声明范围；模型代理）**：`scope: newcomer, current chapter transcript (Steps 1–4) only`，脚本把本章 Step 1–4 的 caption＋舞台文字一起交给 `qwen3:30b-a3b-instruct-2507-q4_K_M`，再看先／后两刻的舞台；图片用 `qwen2.5vl:7b` 读早／末相。EN：第一次「没去问」，第二次「去问了」；ZH：第一次「跳过」，第二次「去看，回来同一张清单」。图片读者英中都答「变化是跳过→同一张清单、同一对象、无裁切／重叠／过小字」。原始答复 `.bot/out/uc43-audit/coldread.json`。
+- **评分（代理分，非真人）**：R1 **2**；R2 **2**；R3 **2**（本步自己的对象、23/24 h、跳过／去看、same list 都在同屏白话里，`304` 有同脚注解释；读者仍把第 1／2 步的 `update feed`、`Voxt tags`、`draft`、`beta` 和共享 `loops` 徽标列为陌生词——这是本章前两步的缺口，不在本步）；R4 **2**；R5 **2**；R6 **2**（胶囊位置与状态逐相改变，reduced-motion 终态保留因果链）。易读 **12/12**；原十二项 **24/24**。这些是作者侧代理自评，不是通过的儿童冷读。
+- **硬门（临时 `ready:true`，跑完恢复 `ready:false`；最终 `git diff src/voxt/chapters.ts` 为零）**：build **135 页**；transcript **6 steps、0 flag**；`ONLY=43 STEP=4 readability` **0**；`deep-check 43` **ok (6 steps)**；`zh-check 43` **all clear**；`ONLY=43 mobile` 与 `STEP=4 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；`git diff --check` 通过。
+- **剩余洞**：真实儿童冷读与人工目检未跑；第 1–2 步的 `update feed`／`Voxt tags`／`draft`／`beta` 仍缺白话（本章级，下一单元处理）；`loops` 是共享徽标；Ch.43 保持 `ready:false`。
+- **环境**：本轮自起 dev server pid 23602（端口 4343）已停；审计、冷读与截图的 Chrome 均由脚本关闭。
+- **提交**：`[d] Carry update-checks Step 4's state on the check and keep the wake log at rest`（组件、双语 deep、生成 transcript、本报告），推 `origin/tutorials`。
+- **下一步（本线）**：按 owner rule 不等协调复审，下一单元接 Ch.43 Step 1（`update feed` 等舞台术语）或 Ch.44 `notes`；Voxt-116～125 继续暂缓。
+
+**本轮总结（≤5 行）**：lane d 第二轮返工 Ch.43 Step 4：跳过／去看／同一张清单写在胶囊自己身上，`SO FAR` 在终相与 reduced-motion 保留 23 h 跳过、24 h 去看的因果。
+删掉与成功并排的 10 秒超时（只留 In code 并标「不画」），304 移到脚注；手机 viewBox 压到 300×250，controls 底 792、document 844。
+12 普通＋8 reduced-motion＋4 drawer 组 0 失败，负控 rc=1；手机几何现在按失败项检查。
+冷读声明 `newcomer: 本章 Step 1–4`，英中都答对两次叫醒；代理自评 12/12、24/24，真人未跑，前两步术语缺口另记。
+build 135、transcript 6 步 0 flag、readability 0、deep／zh、三宽 mobile、diff --check 全过；已推 `origin/tutorials`，按 owner rule 直接接下一单元。
+
 ## 2026-12-13 12:31 PST · lane k2 · ML-151：解释 Ch.25 Step 7 的 reward 与日志指标键
 
 - **范围与选单**：开始 HEAD＝`20f5bd6e`，工作树干净。ML-115／116、ML-147～150、ML-152～156 已有已推待审修复，不重复返工；最老且尚无已推修复的 P1 是 **ML-151**。本轮只改 ML Systems Ch.25 Step 7 的舞台、双语 deep／MDX、生成 transcript、定向审计和本报告，不改其他步、其他书或 `.bot/memory/`。Ch.46 Step 2 留到后续单元。新增／关闭协调 finding **0／0**，ML-151 作为未审修复材料保持开放。
@@ -25,13 +48,13 @@ PNG 目检与真实儿童冷读 unrun；ML-151 保持开放待协调复审。
 - **剩余洞**：真实儿童冷读与人工目检仍未运行（本模型不能读 PNG；上面的读者是本地模型代理）；手机 controls 在首屏之下（站点手机布局的自然高度，审计已记录坐标）；英文读者仍把 `304`／`loops` 标为陌生 token，`304` 有同屏脚注、`loops` 是共享徽标；本章保持 `ready:false`。
 - **环境**：本轮自起 dev server pid 39789（端口 4338）已停；`npm run shot`／审计／冷读的 Chrome 由脚本关闭，遗留 `cdp-*` 已清。
 - **提交**：`[d] Animate update-checks Step 4 as one check that wakes, skips or looks`（组件、双语 deep、MDX、生成 transcript），推 `origin/tutorials`。
-- **下一步（本线）**：Ch.43 Step 4 等复审，不因为本段自评 12/12 就接 Step 1／2 或 Ch.44；开放 Voxt P0／P1 仍都已有已推修复，Voxt-116～125 继续暂缓。
+- **下一步（本线）**：按 owner rule 不等复审，下一单元取 Ch.43 Step 1（舞台术语）或 Ch.44 `notes`；开放 Voxt P0／P1 仍都已有已推修复，Voxt-116～125 继续暂缓。
 
 **本轮总结（≤5 行）**：lane d 返工 Ch.43 `update-checks` Step 4：同一颗「app 自己跑的检查」在时间线上等待、被叫醒、读到 23 h 跳过、再叫醒读到 24 h 去看、GitHub 回同一张清单。
 8 组入口 × 7 相矩阵（英中 × 桌面／手机 × 直达／前步）0 失败，位置与状态逐相改变；负控 rc=1。
 文本与图片冷读（本地模型代理）都答对跳过／去看与同一对象；R1–R6＝12/12、原十二项 24/24，`304`／`loops` 与真人未跑记为剩余洞。
 build 135、transcript 6 步 0 flag、readability 0、deep-check／zh-check、英中三宽 mobile、diff --check 全过；Ch.43 仍 `ready:false`。
-已推 `origin/tutorials`，等复审后才接下一步。
+已推 `origin/tutorials`；按 owner rule 不等复审，下一单元继续本线。
 
 ## lane d · 2026-12-13 12:06 · Ch.43 `update-checks` Step 4：把没讲清的 tick 换成「定时器叫醒」，并修掉中文 caption 里的英文词
 
