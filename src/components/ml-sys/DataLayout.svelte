@@ -7,11 +7,12 @@
   import type { Deep } from '../../deep';
   import DataTranspose from './DataTranspose.svelte';
   import DataTile from './DataTile.svelte';
+  import DataSwizzle from './DataSwizzle.svelte';
   import { DATA_LAYOUT_CELLS, DATA_LAYOUT_COLUMNS, DATA_LAYOUT_EXAMPLE_CELL, DATA_LAYOUT_ROWS, DATA_LAYOUT_STRIDES, DATA_LAYOUT_TRANSPOSE_COLUMNS, DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL, DATA_LAYOUT_TRANSPOSE_ROWS, DATA_LAYOUT_TRANSPOSE_STRIDES } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
-  type Localized = { en: string; phoneEn?: string; zh: string };
+  type Localized = { en: string; phoneEn?: string; zh: string; phoneZh?: string };
   const rowMajorActions: Localized[] = [
     { en: 'Both views hold the same 12 values. Where is each one?', phoneEn: 'Same 12 values · where is each one?', zh: '两个视图都有同样 12 个值，每个值在哪？' },
     { en: 'The slot view fills positions 0–11 with those values.', phoneEn: 'Slots 0–11 hold the same values.', zh: '存储视图把同样的值放进 0–11 格。' },
@@ -35,12 +36,22 @@
     { en: 'Storage keeps each tile together: eight values per tile.', phoneEn: 'Each tile keeps its eight values together.', zh: '存储把每个 tile 的 8 个值放在一起。' },
     { en: 'Four coordinates locate the tile and the cell inside it.', phoneEn: 'Four coordinates locate the tile and cell.', zh: '四个坐标定位 tile 和其中的格子。' },
     { en: 'Logical 11 becomes (0,1,0,3), then physical 7.', phoneEn: 'x = 11 → (0,1,0,3) → physical 7', zh: 'x = 11 → (0,1,0,3) → 物理地址 7' },
-    { en: 'One tile is contiguous; one logical column is not. Why?', phoneEn: 'A tile is contiguous. A logical column is not. Why?', zh: '一个 tile 连续，一个逻辑列却不连续。为什么？' },
+    { en: 'Next: how can XOR spread one column’s reads in a new row-major example?', phoneEn: 'Next: can XOR spread one column’s reads?', zh: '下一步：新例中 XOR 怎样分散一列的读取？', phoneZh: '下一步：XOR 怎样分散一列？' },
+  ];
+  const swizzleActions: Localized[] = [
+    { en: 'New row-major example: read logical column 3 from every row.', phoneEn: 'New row-major example · read column 3', zh: '新例按行存储：读每一行的逻辑第 3 列。', phoneZh: '新例行存储：每行读第 3 列。' },
+    { en: 'Plain row-major storage puts all eight reads in bank 3.', phoneEn: 'Plain layout · all 8 reads use bank 3', zh: '普通行存储把 8 次读取都放进 bank 3。', phoneZh: '普通布局：8 次读取都用 bank 3。' },
+    { en: 'Eight different addresses share one bank, so they take eight cycles.', phoneEn: '8 different addresses · bank 3 · 8 cycles', zh: '8 个不同地址共用 bank 3，要 8 个周期。', phoneZh: '8 个地址同 bank，要 8 个周期。' },
+    { en: 'XOR means bitwise exclusive OR: row 1 maps column 3 to column 2.', phoneEn: 'XOR: row 1 moves column 3 to column 2', zh: 'XOR 按位异或：第 1 行把第 3 列换到第 2 列。', phoneZh: '第 1 行：第 3 列换到第 2 列。' },
+    { en: 'The selected column now lands on banks 3, 2, 1, 0, 7, 6, 5, 4.', phoneEn: 'Column 3 now uses 8 different banks', zh: '这一列落到 8 个不同 bank。', phoneZh: '这一列用上 8 个不同 bank。' },
+    { en: 'Eight different banks serve the eight reads together: one cycle.', phoneEn: '8 banks together · 1 cycle', zh: '8 个不同 bank 并行读取，只要 1 个周期。', phoneZh: '8 个 bank 并行读取，只要 1 个周期。' },
+    { en: 'Next: why does cell 43 need both lane ID 21 and fragment slot 1?', phoneEn: 'Next: cell 43 needs two coordinates', zh: '下一章：格子 43 为什么要两个坐标？', phoneZh: '下一章：格子 43 要两个坐标。' },
   ];
   const steps = [
     { caption: 'Twelve values sit in one line of slots. Row and column steps find each slot.', captionZh: '12 个值排成一行存储格。行、列步长找到每一格。', actions: rowMajorActions, desktopH: 540, phoneH: 332 },
     { caption: 'A transpose swaps shape and strides. The same twelve values stay in the same slots.', captionZh: '转置交换 shape 和 strides。同一批值留在原来的存储格。', actions: transposeActions, desktopH: 560, phoneH: 342 },
     { caption: 'Tiling splits each row and column index in two. Eight values of one tile stay together in storage.', captionZh: '分块把行、列下标各拆成两个坐标。一个 tile 的 8 个值在存储中连在一起。', actions: tileActions, desktopH: 570, phoneH: 374 },
+    { caption: 'XOR swizzle permutes each row. One logical column reaches eight banks, so eight reads finish together.', captionZh: 'XOR 重排每一行。同一逻辑列用上 8 个 bank，读取同时完成。', actions: swizzleActions, desktopH: 580, phoneH: 400 },
   ];
 
   let step = $state(0);
@@ -63,7 +74,7 @@
 
   const PHASE_MS = 1400, REST_MS = 3000;
   const cur = $derived(steps[step]);
-  const restMs = $derived(step === 2 ? 8000 : REST_MS);
+  const restMs = $derived(step === 2 ? 8000 : step === 3 ? 10000 : REST_MS);
   const FINAL_PHASE = $derived(cur.actions.length - 1);
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -88,7 +99,7 @@
   const caption = $derived(cur.caption);
   const captionZh = $derived(cur.captionZh);
   const current = $derived(cur.actions[Math.min(phase, FINAL_PHASE)]);
-  const actionText = $derived(phone && current.phoneEn ? t(current.phoneEn, current.zh) : t(current.en, current.zh));
+  const actionText = $derived(phone && (current.phoneEn || current.phoneZh) ? t(current.phoneEn ?? current.en, current.phoneZh ?? current.zh) : t(current.en, current.zh));
   const W = $derived(phone ? 300 : 720);
   const H = $derived(phone ? cur.phoneH : cur.desktopH);
   const matrixX = (column: number) => (phone ? 32 : 54) + column * (phone ? 60 : 72);
@@ -104,7 +115,7 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? captionZh : caption}>
-      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 6 : 10} />{/if}
+      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone && step === 3 ? 12 : phone ? 6 : 10} />{/if}
       {#if step === 0}
       <text x={phone ? 14 : 20} y="32" class="title">{phone ? t('12 values, 12 slots', '12 个值，12 个存储格') : t('One matrix, one line of storage slots', '一个矩阵，一行存储格')}</text>
       <text x={phone ? 14 : 20} y={phone ? 49 : 52} class="label">{phone ? t('shape=(rows,cols) · stride=move per index +1', 'shape=（行数，列数）· stride=下标 +1 移动格数') : t('shape = (row count, column count) · stride = slots moved per index +1', 'shape =（行数，列数）· stride = 下标 +1 时移动的格数')}</text>
@@ -186,8 +197,10 @@
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('constructed even values 2–24 · no GPU run', '构造的偶数 2–24 · 未运行 GPU') : t('constructed even values 2–24 · strides count elements, not bytes · no model or GPU run', '构造的偶数 2–24 · stride 以元素而非字节计 · 未运行模型或 GPU')}</text>
       {:else if step === 1}
         <DataTranspose {phone} {phase} action={actionText} />
-      {:else}
+      {:else if step === 2}
         <DataTile {phone} {phase} action={actionText} />
+      {:else}
+        <DataSwizzle {phone} {phase} action={actionText} />
       {/if}
     </svg>
   </div>
@@ -208,6 +221,7 @@
   @media (max-width: 600px) {
     .canvas > svg { max-height: 322px; }
     figure[data-animation-step="2"] .canvas > svg { max-height: 342px; }
+    figure[data-animation-step="3"] .canvas > svg { max-height: 336px; }
     .title { font-size: 18px; }
     .label { font-size: 12px; }
     .action { font-size: 12px; }

@@ -126,7 +126,7 @@ function expectedMechanism(step, phase, reduced) {
   };
   return {
     plain: reduced || phase >= 1 ? 64 : 0, conflict: reduced || phase >= 2 ? 1 : 0,
-    xor: reduced || phase >= 3 ? 1 : 0, parallel: reduced || phase >= 5 ? 1 : 0, next: phase === 6 ? 1 : 0,
+    xor: reduced || phase >= 3 ? 64 : 0, parallel: reduced || phase >= 5 ? 1 : 0, next: phase === 6 ? 1 : 0,
     matchedPlain: reduced || phase >= 1 ? 8 : 0, matchedXor: reduced || phase >= 4 ? 8 : 0,
   };
 }

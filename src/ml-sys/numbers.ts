@@ -2395,3 +2395,55 @@ if (DATA_LAYOUT_TILE_PHYSICAL_CELLS.some((cell, address) => cell.address !== add
 if (DATA_LAYOUT_TILE_EXAMPLE.logical !== 11 || DATA_LAYOUT_TILE_EXAMPLE.coordinates.join(',') !== '0,1,0,3' || DATA_LAYOUT_TILE_EXAMPLE.address !== 7) {
   throw new Error('data-layout tile worked example drifted');
 }
+
+// New row-major XOR-swizzle example from Awesome kernels/data_layout.md:365-390
+// and MLC chapter_data_layout/index.md:430-511. This is an eight-bank teaching model.
+export const DATA_LAYOUT_SWIZZLE_MATRIX_SIZE = DATA_LAYOUT_TILE_MATRIX_SIZE;
+export const DATA_LAYOUT_SWIZZLE_BANK_COUNT = DATA_LAYOUT_SWIZZLE_MATRIX_SIZE;
+export const DATA_LAYOUT_SWIZZLE_LOGICAL_COLUMN = 3;
+export const DATA_LAYOUT_SWIZZLE_PLAIN_CELLS = Array.from({ length: DATA_LAYOUT_SWIZZLE_MATRIX_SIZE ** 2 }, (_, id) => {
+  const row = Math.floor(id / DATA_LAYOUT_SWIZZLE_MATRIX_SIZE);
+  const logicalColumn = id % DATA_LAYOUT_SWIZZLE_MATRIX_SIZE;
+  return { id, row, logicalColumn, mappedColumn: logicalColumn, address: id, bank: logicalColumn };
+});
+export const DATA_LAYOUT_SWIZZLE_XOR_CELLS = DATA_LAYOUT_SWIZZLE_PLAIN_CELLS.map((cell) => {
+  const mappedColumn = cell.logicalColumn ^ cell.row;
+  const address = cell.row * DATA_LAYOUT_SWIZZLE_MATRIX_SIZE + mappedColumn;
+  return { ...cell, mappedColumn, address, bank: mappedColumn };
+}).sort((a, b) => a.address - b.address);
+export const DATA_LAYOUT_SWIZZLE_READ_SET = DATA_LAYOUT_SWIZZLE_PLAIN_CELLS.filter((cell) => cell.logicalColumn === DATA_LAYOUT_SWIZZLE_LOGICAL_COLUMN);
+export const DATA_LAYOUT_SWIZZLE_BANK_SEQUENCE = DATA_LAYOUT_SWIZZLE_XOR_CELLS
+  .filter((cell) => cell.logicalColumn === DATA_LAYOUT_SWIZZLE_LOGICAL_COLUMN)
+  .sort((a, b) => a.row - b.row)
+  .map((cell) => cell.bank);
+export const DATA_LAYOUT_SWIZZLE_PLAIN_CYCLES = 8;
+export const DATA_LAYOUT_SWIZZLE_XOR_CYCLES = 1;
+export const DATA_LAYOUT_SWIZZLE_ROW_ONE = DATA_LAYOUT_SWIZZLE_XOR_CELLS.filter((cell) => cell.row === 1);
+export const DATA_LAYOUT_SWIZZLE_ROW_ONE_EXAMPLE = DATA_LAYOUT_SWIZZLE_XOR_CELLS[10];
+export const DATA_LAYOUT_NAMED_AXES_EXAMPLE = {
+  logical: 43,
+  row: 5,
+  column: 3,
+  laneId: 5 * 4 + Math.floor(3 / 2),
+  fragmentSlot: 3 % 2,
+};
+
+if (DATA_LAYOUT_SWIZZLE_PLAIN_CELLS.length !== 64 || DATA_LAYOUT_SWIZZLE_XOR_CELLS.length !== 64 || DATA_LAYOUT_SWIZZLE_READ_SET.length !== 8) {
+  throw new Error('data-layout swizzle cell counts drifted');
+}
+if (DATA_LAYOUT_SWIZZLE_READ_SET.some((cell) => cell.bank !== 3) || new Set(DATA_LAYOUT_SWIZZLE_READ_SET.map((cell) => cell.address)).size !== 8) {
+  throw new Error('data-layout plain column must contain eight different addresses in bank 3');
+}
+if (DATA_LAYOUT_SWIZZLE_XOR_CELLS.some((cell, address) => cell.address !== address) || new Set(DATA_LAYOUT_SWIZZLE_XOR_CELLS.map((cell) => cell.address)).size !== 64) {
+  throw new Error('data-layout XOR physical addresses are not a permutation');
+}
+if (DATA_LAYOUT_SWIZZLE_BANK_SEQUENCE.join(',') !== '3,2,1,0,7,6,5,4' || new Set(DATA_LAYOUT_SWIZZLE_BANK_SEQUENCE).size !== 8) {
+  throw new Error('data-layout XOR selected column must span eight banks');
+}
+if (DATA_LAYOUT_SWIZZLE_ROW_ONE.map((cell) => cell.logicalColumn).join(',') !== '1,0,3,2,5,4,7,6'
+  || DATA_LAYOUT_SWIZZLE_ROW_ONE_EXAMPLE.mappedColumn !== 2 || DATA_LAYOUT_SWIZZLE_ROW_ONE_EXAMPLE.address !== 10 || (3 ^ 1) !== 2) {
+  throw new Error('data-layout XOR row-one worked example drifted');
+}
+if (DATA_LAYOUT_NAMED_AXES_EXAMPLE.logical !== 43 || DATA_LAYOUT_NAMED_AXES_EXAMPLE.laneId !== 21 || DATA_LAYOUT_NAMED_AXES_EXAMPLE.fragmentSlot !== 1) {
+  throw new Error('data-layout named-axes preview drifted');
+}

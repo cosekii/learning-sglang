@@ -98,7 +98,7 @@ Step 3 keeps `2 × 4` tiles together in storage and maps logical 11 to physical 
 - The orange physical grid then appears. Each of its eight rows holds one whole tile. Its first row contains logical 0, 1, 2, 3, 8, 9, 10, 11, so those eight values are consecutive in storage. The desktop heading says that the left labels are each tile's first slot: 0, 8, …, 56. Phones keep the same logical labels and physical order but omit those repeated row-base labels.
 - The formula panel derives `shape = (4, 2, 2, 4)` from four tile rows, two rows per tile, two tile columns and four columns per tile. It derives `strides = (16, 4, 8, 1)` from two tiles per tile row times eight values, one four-value inside row, one eight-value tile and one adjacent value. These coordinates replace the single row and column pair; they do not add another matrix.
 - The worked phase outlines logical 11 and physical slot 7. The stage splits row 1 into tile row 0 and inside row 1, then column 3 into tile column 0 and inside column 3. In the shape's coordinate order, that is `(0, 1, 0, 3)`. The calculation is `0×16 + 1×4 + 0×8 + 3×1 = 7`. Slot 7 therefore holds logical 11. The stage calls these element slots, not bytes. Phones show the same row and column splits on separate lines.
-- The final action asks why one tile is contiguous while one logical column is not. Outlines select logical column 3 and its eight physical positions. Seven cells in each grid have dashed outlines; the worked cell keeps a solid outline. The grids, shape, strides and worked mapping remain visible for at least eight seconds before the loop restarts.
+- The final action asks how XOR can spread one column's reads in a new row-major example. Outlines retain logical column 3 and its eight physical positions as the bridge into that question. Seven cells in each grid have dashed outlines; the worked cell keeps a solid outline. The grids, shape, strides and worked mapping remain visible for at least eight seconds before the loop restarts.
 
 ### Formula and symbols
 
@@ -140,4 +140,48 @@ The stride 16 is two tiles per tile row times eight values per tile. The stride 
 
 ### Next
 
-The stage leaves one question visible: why is one logical column split across physical addresses? Answering it requires following that column's reads.
+Step 4 follows one logical column through two storage layouts and compares the banks that serve its eight reads.
+
+## Step 4 · Spread one column across eight banks
+
+> **In one line:** XOR swizzling permutes each row so one logical column reaches eight different banks, changing the source example's eight cycles into one.
+
+### On the stage
+
+- This is another new constructed example: an `8 × 8` row-major matrix with eight toy banks. Whole rows are consecutive, and Step 3's tiles are explicitly absent. Cell labels are logical column numbers, not the global cell numbers used in Step 3. A bank is a storage channel, and a cycle is one bank's serving turn. Rows and columns start at 0. The first phase selects logical column 3 in every row, giving eight read requests `(r0,c3)` through `(r7,c3)`. Blue marks this read set.
+- The plain row-major grid then appears. Red outlines select its eight cells with logical label 3. Every selected cell has physical column and bank 3, so all eight reads use the same bank. The next phase adds the conflict account: these are eight different addresses in one bank. One bank serves one different address per cycle, so the pinned teaching example takes eight cycles. Red continues to mark the plain same-bank reads.
+- The XOR grid appears beside the plain grid with the same logical `8 × 8` shape. Its rule is `mapped column = logical column XOR row`, and its bank is the mapped column. A bit is one binary digit. A worked card teaches bitwise exclusive OR: different bits produce 1 and equal bits produce 0. The final comparison also writes `3=011`, `1=001` and `2=010`, so `011 XOR 001 = 010 = 2` needs no prior binary knowledge. In row 1, logical column 3 therefore maps to column 2; desktop also derives storage slot `1×8 + 2 = 10` in this intermediate card. The row's stored logical labels are `1, 0, 3, 2, 5, 4, 7, 6`. Phones show the same bit calculation and omit the repeated storage-slot line.
+- The next phase outlines the eight XOR cells whose logical label is 3. Orange marks these swizzled reads. Their banks in row order are `3, 2, 1, 0, 7, 6, 5, 4`, so every bank appears once. The logical requests have not changed; their physical positions have.
+- The parallel account then appears opposite the plain account: eight different banks serve the eight reads together in one cycle. It retains the binary worked result `r1: 011 XOR 001 = 010 = 2`, so the final state keeps the calculation as well as the outcome. Both layouts and both cycle counts remain visible at the same grid scale. The stage attributes these counts to the pinned teaching example, not to a hardware run. The selected bank sequence is also printed beneath the two accounts so phones retain the complete record.
+- The closing card previews the next chapter separately from the swizzle calculation. It names global cell 43 at row 5, column 3, distinguishing that cell number from the logical column labels in this step. Its location has lane ID 21 and fragment slot 1, prompting the question of why two coordinates are needed. This preview does not add another bank rule or claim that Chapter 44 is ready.
+
+### Formula and symbols
+
+$$\text{plain bank}=c,\qquad m=c\mathbin{\mathrm{XOR}}r,\qquad a=8r+m,\qquad \text{XOR bank}=m$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $r$ | Zero-based row, 0 through 7 | The two grids |
+| $c$ | Logical column, 3 for the selected reads | The initial read set |
+| $m$ | Mapped physical column after XOR | The XOR-grid heading |
+| $a$ | Linear element position in the new row-major example | `physical_addr = row·8 + mapped_col` in the pinned source |
+| $\mathbin{\mathrm{XOR}}$ | Bitwise exclusive OR | The phase-3 action |
+
+For example, $3\mathbin{\mathrm{XOR}}1=2$: binary `011` and `001` differ only in the middle bit, giving `010`. XOR permutes positions within each row; it does not change a logical label or add a second matrix.
+
+### The numbers on the stage
+
+- Plain addresses for the selected cells are $a=8r+3$. Rows 0–7 therefore produce eight different addresses, all with bank 3 and the source example's eight cycles.
+- Row 1 stores logical labels $1,0,3,2,5,4,7,6$. Its logical column 3 occupies mapped column 2 and physical position $1\times8+2=10$.
+- The selected banks in row order are $3,2,1,0,7,6,5,4$. This is a permutation of all eight banks, so the eight reads take one cycle in the same source example.
+- The closing preview is a different coordinate system: cell 43 has row 5 and column 3, hence lane ID $5\times4+\lfloor3/2\rfloor=21$ and fragment slot $3\bmod2=1$.
+
+### Source and scope
+
+`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:365-390` and `mlc-ai/modern-gpu-programming-for-mlsys/chapter_data_layout/index.md:430-511` define this eight-bank example, its XOR rule, the row-1 labels and the eight-versus-one cycle counts at the same pinned commits used above. The closing preview comes from `index.md:207-229` and the corresponding Awesome lines 194–207.
+
+Real NVIDIA shared memory has 32 banks in the cited implementation discussion; this step deliberately uses the source's reduced eight-bank model. A conflict requires different addresses in one processing batch; reading the same address can instead use broadcast. Access width, wavefronts, swizzle atoms and hardware descriptors are not expanded in this deep dive. Other element widths, alignments and access patterns can produce different results. No model or GPU ran.
+
+### Next
+
+Chapter 44 leaves linear bank addresses and gives cell 43 two named physical coordinates: a lane ID and a fragment slot.

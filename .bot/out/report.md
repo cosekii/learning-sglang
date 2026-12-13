@@ -1,3 +1,19 @@
+## 2026-12-12 23:03 PST · lane k2 · ML Systems Ch.43 Step 4：XOR 把一列分散到 8 个 bank
+
+- **范围与选单**：开始 HEAD＝`d3032d76`，工作树干净。Direction 指定的 Ch.40 Step 4 以及后续 Ch.41、Ch.42、Ch.43 Steps 1–3 均已推；最新回归只有 `Uncaught (exit 1)`，没有具体布局失败行。本轮只新增 **Ch.43 Step 4** 和调整 Step 3→4 接缝，同步 numbers、双语 deep／MDX、z2s-map、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本章最终恢复 `ready:false`，`transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
+- **机制与来源**：固定 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `kernels/data_layout.md:365-390,194-207` 和 `mlc-ai/modern-gpu-programming-for-mlsys@3a24144defa6da03d4ab8a1dfcf513b18007d15f` 的 `chapter_data_layout/index.md:430-511,207-229`，并读 zero-to-sglang Part I Chapter 3 §§3.3、4.2.3。Step 4 明确换用新的 row-major 例，不沿用 Step 3 tile。普通布局把逻辑第 3 列的 8 个不同地址都放进 bank 3；XOR 按 `mapped_col = logical_col XOR row` 把它们依次映射到 `3, 2, 1, 0, 7, 6, 5, 4`。第 1 行的 `011 XOR 001 = 010 = 2` 对应物理格 `1×8+2=10`。8 对 1 的周期数来自来源教学例，不是本章硬件实测。
+- **图与整改**：七相依次演读取集合、普通布局、同 bank 冲突、XOR 置换、选中 bank、并行读取和下一章预告。手机与桌面都解释 bank、cycle、bit、零基索引和来源计数；终态保留 `3=011, 1=001, 2=010`、逐位计算、两种布局、bank 序列和 8／1 周期对照。Step 3 的收尾问题改成 Step 4 实际回答的 XOR 分散读取。下一章只预览 `global cell 43 → lane ID 21 · fragment slot 1`，Ch.44 留作下一单元，本章不改为 ready。
+- **复审与冷读**：`pstack-reviewer` 因配置模型不存在未运行，general fallback 完成多轮复审。初审指出 XOR 计算、bank／cycle 定义、手机来源计数、Step 3 接缝和二进制基础不足；逐项整改后，reviewer 对 Step 4 内容给出 **R1–R6＝12/12、原十二项＝24/24、剩余 scoped must-fix 0**。R1：「第二种布局把 8 个格子错开，它们可以一起读，不用逐个等。」独立 newcomer 以 `newcomer: current transcript only` 复读，终审 **GO，剩余内容洞 0**。以上为作者侧模拟文本冷读，不是协调 verdict 或真实儿童冷读。scoped M/S/F/X＝**1/0/0/0**。
+- **最终硬门**：最终 `ready:false` 树上 `npm run build` **129 页**通过。Ch.43 transcript 连续两次 SHA-256 均为 `ad1f581f993d23f072b1ff79781562c948ddeeeab157a2513c1cb7f365c4125b`，**4 步、0 flags**；Steps 3／4 readability 均 **0 机械问题**；deep-check **ok（4 steps）**；zh-check **all clear**；英文整章及中文 Step 4 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 检查使用临时 `ready:true`，结束后已恢复 `ready:false` 并移除生成索引。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/ml43-audit/report-s4.json` 记录 **13 stage entries、77 ordinary＋2 reduced＝79 stage states、8 deep entries、`failures=[]`**，最低可见 SVG 为桌面 **10.682328 CSS px**、手机 **10.08 CSS px**，手机 controls 最大底边 **843.734375 px**。覆盖英中桌面、英中三宽手机、direct／previous、reduced-motion 和英中四宽 drawer；探针核对 64 格映射、选中读取、bank 序列、终态二进制算式、caption／ARIA、文字出界／重叠、颜色变量、字号、手机纵向预算、panel／cell containment 和 drawer 焦点／公式／表格。复跑：`STEP=4 BASE=http://localhost:4987/learning-sglang/ml-sys/ch/43-shape-stride-layout/ node scripts/ml43-step-audit.mjs`。
+- **图像、环境与剩余**：代表图 `.bot/out/ml43-audit/s4-en-1440-direct-final.png` 和 `.bot/out/ml43-audit/s4-zh-390-direct-final.png` 已生成并由探针验明 `04 / 04` 终相；当前模型不能读取 PNG，**PNG 视觉检查和真实儿童冷读继续 unrun**。未运行模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4987** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4987`，打开 `http://localhost:4987/learning-sglang/ml-sys/ch/43-shape-stride-layout/?step=4`。下一单元制作 Ch.44 `named-axes-layout`，不自行把 Ch.43 改为 ready。
+
+**本轮总结（≤5 行）**：lane k2 新增 Ch.43 Step 4，用 XOR 把逻辑第 3 列从同挤 bank 3 改为分散到 8 个 bank，来源教学例由 8 周期变 1 周期。
+general reviewer 对内容给出 12/12、24/24；newcomer 0 内容洞，build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 79 stage states＋8 deep states 零失败，含二进制终态、direct／previous、reduced-motion 和手机来源计数。代表图未目检；Ch.43 保持 `ready:false`。
+
+---
+
 ## 2026-12-12 22:22 PST · lane k1 · Omni Ch.19 Step 2 复审整改与开放 P1 队列核对
 
 - **范围**：开始 HEAD＝`d3032d76`，工作树干净。只修复审提出的三项 Step 2 问题并核对 lane 顺序，不改舞台文字、其他章、其他书或 `.bot/memory/`。Ch.19 最终保持 `ready:false`，`src/omni/chapters.ts` 与 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
