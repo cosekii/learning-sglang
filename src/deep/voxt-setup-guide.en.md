@@ -93,4 +93,4 @@ Step 5 shows the two ways out and what each writes.
 
 ### Next
 
-The book ends here. The reader can now say what opens on a first start, which step downloads, what makes a try pass, and what closing writes.
+The guide is done; you can reopen it from Settings or Home. The app's own pages have a search box too: when you type a word, what does it mark?

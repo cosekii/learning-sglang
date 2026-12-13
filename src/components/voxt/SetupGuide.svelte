@@ -41,8 +41,8 @@
     caption: 'A 3.19 GB pack holds the speech model, its draft and the VAD. Models another ActNow app put on this Mac are offered first.',
     captionZh: '引导在后台下载 3.19 GB 的语音包：语音模型、它的草稿和 VAD。别的 ActNow 应用已经下好的模型会先拿来用。',
   }, {
-    caption: 'Closing or finishing writes done, so the guide stays away next time. Closed early, it reopens where you left it this run.',
-    captionZh: '关掉或走完都会写下「已完成」，下次不再自己打开。中途关掉，这次运行里会回到你离开的那一步。',
+    caption: 'Closing or finishing writes done, so the guide stays away next time. Reopen it from Settings or Home; what does a search mark?',
+    captionZh: '关掉或走完都会写下「已完成」，下次不再自己打开。从设置或首页重新打开；搜索会标出什么？',
   }];
 
   const ariaLabels = [{

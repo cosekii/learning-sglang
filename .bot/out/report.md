@@ -15713,3 +15713,20 @@ build 132、transcript 双 mobile、readability、deep-check、zh-check 均过�
 DOM 实测 stage 无前向问题、deep 无目标、next 链接 null，三者一致（EVAL 132）；build 132、双 mobile、transcript、readability、deep-check、zh-check 均过。
 报告与教程改动同一提交；Ch.43 保持 `ready:false`；PNG 与真实儿童冷读未跑。
 不等验收，直接转下一单元 `setup-guide`。
+
+## lane d · 2026-12-13 07:44 · Ch.39 `setup-guide` Step 5：把「全书结束」改成接 `find-search` 的真交接
+
+- **起点与连续**：Ch.43 已在 `90e6f5af` 按 ready roster 收尾（其后无 ready 章，双语 deep `Next` 只留「The update story ends here.／更新这件事讲到这里。」，`plan-voxt.md:67` 写明本章到此结束、不留链接；caption 与舞台不动）。不等待验收，本轮接着做记录里的下一 scoped 单元 **Ch.39 `setup-guide`**。HEAD 起始＝`90e6f5af`，工作树干净。
+- **真因与改法（按 ready roster）**：`setup-guide` 是 `ready:true`，下一个 ready 章是 `find-search`（`voxtNeighbors` 实际下一章），DOM 实测 `Next: One search box, every match →`／`下一章：一个搜索框，标出每一处 →` 已渲染；但 Step 5 的 deep `Next` 却写「The book ends here／全书到这里结束」，与 ready-roster 导航矛盾。把末问接到 `find-search`：caption 第二句改成「Reopen it from Settings or Home; what does a search mark?」／「从设置或首页重新打开；搜索会标出什么？」——`Settings`／`Home` 在 Step 5 终相可见（DOM `stageHasSettingsHome=true`）。deep `Next` 同步为「The guide is done; you can reopen it from Settings or Home. The app's own pages have a search box too: when you type a word, what does it mark?」／「引导走完了，可以从设置或首页重新打开。应用自己的页面上也有一个搜索框：打一个词，它会标出什么？」`plan-voxt.md:63`（第 39 行）章末引出改为「从设置或首页重新打开；一个搜索框会标出什么？见第 40 章 `find-search`。」
+- **接缝实测（三者一致）**：DOM 探针 `.bot/out/probe-sg.mjs`（1440×900，英中）：caption 问「what does a search mark?／搜索会标出什么？」，deep `Next` 同一问，next 链接指向 `/voxt/ch/find-search/`；Ch.40 `find-search` Step 1 caption＝「Type a word: every match turns red. The current one is white on red; Return goes to the next.」／「打一个词：每一处都变红。当前这一处是红底白字；回车跳到下一处。」正面回答。stage 末问、deep `Next`、ready-roster 导航三者同一对象，下一章第一步作答（EVAL 132）。
+- **机械门（`ready:true` 正常跑）**：`npm run build` **132 页**；`BOOK=voxt ONLY=39 node scripts/transcript.mjs` → `setup-guide: 5 steps`（caption 改动反映到 transcript）；`BOOK=voxt ONLY=39 npm run mobile` 与 `STEP=5 LANG=zh` 均 `no layout breaks at 360, 390, 430 px`；`BOOK=voxt ONLY=39 STEP=5 npm run readability` → `ok, 0 mechanical problem(s)`；`BOOK=voxt node scripts/deep-check.mjs 39` → `ok (5 steps)`；`BOOK=voxt ONLY=39 node scripts/zh-check.mjs` → `all clear`。caption R4：EN 两句 12＋12 词、ZH 两句 21＋18 字。
+- **证据边界**：机械门只证机械项；语义接缝已用 DOM 实测，但 PNG 视觉与真实儿童冷读仍 unrun。
+- **环境**：dev server 4329 收尾已停；本轮 mobile 遗留的 `cdp-ngIlnm` 已 `pkill -9` 并删目录；`cdp-mEuwmM`、`cdp-nBo4P1`、`cdp-xL77XC` 非本轮或未确认，保留。
+- **提交**：`[d] Hand setup-guide Step 5 to the find-search chapter`，把组件、双语 deep、plan、生成 transcript 与本报告放进同一个提交，推 `origin/tutorials`。
+- **下一步（不等验收）**：记录里的下一单元 **`find-search` Step 5 缺 `Next`**（其下一章 `thinking-level` 仍 draft，按 Ch.43 方式收尾：无前向目标，或等 ready 再补可见交接）。
+
+**本轮总结（≤5 行）**：lane d 先把 Ch.43 Step 6 按 ready roster 收尾（无 ready 下章，deep 只留「update story ends here」）。
+接着做 Ch.39 `setup-guide`：把「全书结束」接到已 ready 的 `find-search`，末问「what does a search mark?／搜索会标出什么？」锚定舞台可见的 Settings／Home。
+DOM 实测 stage 末问、deep `Next`、next 链接（`Next: One search box, every match →`）三者一致，Ch.40 Step 1 作答；Ch.39 仍 `ready:true`。
+build 132、transcript、双 mobile、readability、deep-check、zh-check 均过；PNG 与儿童冷读未跑。
+提交包含教程与本报告；下一步 `find-search` Step 5 的缺失 `Next`（下章 draft）。
