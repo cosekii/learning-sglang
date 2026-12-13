@@ -138,7 +138,7 @@
 
       {#if step === 0}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('WHILE IT TIDIES · ONE MORE BUTTON', '整理中的浮窗 · 多一个按钮')}</text>
-        <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('a capsule names the thinking level', '一颗胶囊写出思考强度')}</text>
+        <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('the capsule (a small label) says how long it thinks', '胶囊（一个小牌子）写出模型先想多久')}</text>
 
         {#if phone}
           <rect x="12" y="64" width="276" height="96" rx="9" fill="var(--bg)" stroke="var(--line)" />
@@ -169,7 +169,7 @@
           <text x="76" y="160" class="detail" fill="var(--muted)">{t('used by every request', '每个请求默认都用它')}</text>
 
           <line x1="330" y1="150" x2="392" y2="312" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" stroke-dasharray="4 3" marker-end={phase >= 2 ? 'url(#tlArrow)' : 'url(#tlArrowMuted)'} />
-          {#if phase >= 2}<text x="346" y="250" class="detail" fill="var(--accent)">{t('the capsule reads this', '胶囊读这里')}</text>{/if}
+          {#if phase >= 2}<text x="384" y="250" class="detail" fill="var(--accent)">{t('the capsule reads this', '胶囊读这里')}</text>{/if}
 
           <rect x="90" y="288" width="540" height="76" rx="14" fill="var(--bg)" stroke="var(--fg)" />
           <rect x="106" y="310" width="20" height="32" rx="3" fill="var(--accent)" />
