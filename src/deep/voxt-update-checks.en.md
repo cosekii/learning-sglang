@@ -4,7 +4,7 @@
 
 ### On the stage
 
-- `THIS BUILD` is `Voxt 2.0.3` with `no update feed`. An update feed is the update manifest the updater reads: it lists the new versions with each archive's url and size, and a signature beside the archive. That signature covers the downloaded archive (the private key signs the tar.gz and delta packages), not the JSON list itself; with none, it `cannot install itself`, so it `can only tell you`, and you download its dmg or open the release page.
+- `THIS BUILD` is `Voxt 2.0.3` with `no update feed`. The stage defines the feed as the update list the app reads to install; with none, it `cannot install itself`, so it `can only tell you`, and you download its dmg or open the release page.
 - One arrow leaves the build for `GITHUB RELEASES`, the list of versions.
 - Two ways reach that list: `YOU ASK`, through `Check for Updates…`, which opens a dialog, and `ONCE A DAY`, a quiet background check that opens no window.
 - The closing strip says a newer version found is yours to install: you download its dmg.
@@ -19,7 +19,7 @@
 
 ### In code
 
-`releaseUpdates` is the update service of a release build without a feed (`Voxt/updates_github.go:214-224`). Its `Prefs` returns `Enabled: true, CheckOnly: true` (`:226-238`), and the view state turns `CheckOnly` into the sentence "Once a day. An Update button shows when a new version is out." (`Voxt/updates_view_state.go:53-58`). `CheckNow` opens the dialog (`updates_github.go:253`); `CheckBackground` runs the quiet one (`:255-259`). `downloadRelease` opens an address in the browser (`:393`). The `2.0.3` build is constructed; the no-feed limit is the code's.
+`releaseUpdates` is the update service of a release build without a feed (`Voxt/updates_github.go:214-224`). Its `Prefs` returns `Enabled: true, CheckOnly: true` (`:226-238`), and the view state turns `CheckOnly` into the sentence "Once a day. An Update button shows when a new version is out." (`Voxt/updates_view_state.go:53-58`). `CheckNow` opens the dialog (`updates_github.go:253`); `CheckBackground` runs the quiet one (`:255-259`). `downloadRelease` opens an address in the browser (`:393`). The `2.0.3` build is constructed; the no-feed limit is the code's. The feed itself is the update manifest `update-darwin-arm64.json`: each entry gives the new version's archive url and size with a signature beside the archive. That signature covers the downloaded archive, not the JSON list; the private key signs the tar.gz and delta packages (`Voxt/docs/release.md:61`, `:136`).
 
 ### Next
 

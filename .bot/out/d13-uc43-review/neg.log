@@ -1,0 +1,14 @@
+# negative control: NEG=1 flips the Step 2 winner expectation to the dropped colour; the probe must exit non-zero
+captured en-desktop step 1 [en]
+file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-142812/.bot/out/d13-uc43-review.mjs:23
+const assert = (c, m) => { assertCount++; if (!c) throw new Error('ASSERT ' + m); };
+                                                        ^
+
+Error: ASSERT s2 winner colour=rgb(47, 91, 234) en-desktop-s2
+    at assert (file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-142812/.bot/out/d13-uc43-review.mjs:23:57)
+    at checkStep (file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-142812/.bot/out/d13-uc43-review.mjs:44:5)
+    at file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-142812/.bot/out/d13-uc43-review.mjs:91:5
+
+Node.js v26.12.0
+
+exit=1

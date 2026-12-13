@@ -1,0 +1,143 @@
+// Ch.43 update-checks Steps 1-2 review: capture visible text + early/final PNGs in EN/ZH,
+// desktop/phone; then a text cold read (qwen3) and a two-frame visual review (qwen2.5vl).
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { launch, sleep } from '../../scripts/lib/browser.mjs';
+
+const base = 'http://localhost:4324/learning-sglang/voxt/ch/update-checks/';
+const out = '.bot/out/d13-uc43-review';
+mkdirSync(out, { recursive: true });
+
+const configs = [
+  { tag: 'en-desktop', lang: 'en', w: 1440, h: 900, mobile: false },
+  { tag: 'zh-desktop', lang: 'zh', w: 1440, h: 900, mobile: false },
+  { tag: 'en-phone', lang: 'en', w: 390, h: 844, mobile: true },
+  { tag: 'zh-phone', lang: 'zh', w: 390, h: 844, mobile: true },
+];
+const steps = [1, 2];
+const texts = {};
+const colors = {};
+
+const ACC = 'rgb(47, 91, 234)', EOS = 'rgb(220, 38, 38)', MUT = 'rgb(122, 119, 111)';
+let assertCount = 0;
+const assert = (c, m) => { assertCount++; if (!c) throw new Error('ASSERT ' + m); };
+const textsOf = (k) => colors[k].filter((e) => e.tag === 'text').map((e) => ({ t: e.text, f: e.fill }));
+const find = (list, re) => list.find((x) => re.test(x.t));
+// EVAL 100: final objects + EVAL 52/53 colour semantics; NEG flips one expected colour to prove non-zero exit.
+function checkStep(s, k) {
+  const list = textsOf(k);
+  if (s === 1) {
+    const reds = list.filter((x) => x.f === EOS);
+    assert(reds.some((x) => /no update feed|没有更新源/.test(x.t)), `s1 feed red ${k}`);
+    assert(reds.some((x) => /cannot install itself|装不了新版本/.test(x.t)), `s1 cannot-install red ${k}`);
+    assert(reds.length === 2, `s1 red count=${reds.length} ${k}`);
+    assert(list.filter((x) => x.f === ACC).length === 0, `s1 unexpected blue text ${k}`);
+    const sub = find(list, /no feed:|没有更新源：/);
+    assert(sub && sub.f !== EOS && sub.f !== ACC, `s1 subtitle neutral ${k}`);
+    const note = find(list, /feed = the update list|更新源＝/);
+    assert(note && note.f === MUT, `s1 explanatory note muted ${k}`);
+  } else {
+    const reds = list.filter((x) => x.f === EOS);
+    assert(reds.some((x) => /draft → dropped|草稿 → 丢掉/.test(x.t)), `s2 draft dropped red ${k}`);
+    assert(reds.some((x) => /beta → dropped|beta → 丢掉/.test(x.t)), `s2 beta dropped red ${k}`);
+    const win = find(list, /wins:? ?2\.0\.4|留下：2\.0\.4|最高者胜：2\.0\.4/);
+    assert(win && win.f === (process.env.NEG ? EOS : ACC), `s2 winner colour=${win && win.f} ${k}`);
+    const older = find(list, /voxt-v1\.16\.3 · (older|更旧)/);
+    assert(older && older.f !== EOS && older.f !== ACC, `s2 older neutral=${older && older.f} ${k}`);
+    const sub = find(list, /drafts drop|草稿丢掉/);
+    assert(sub && sub.f !== EOS && sub.f !== ACC, `s2 subtitle neutral ${k}`);
+    const note = find(list, /both beta forms|capped|回答最多|两种 beta 写法/);
+    assert(note && note.f === MUT, `s2 explanatory note muted ${k}`);
+  }
+}
+
+const browser = await launch({ port: 9333 });
+for (const c of configs) {
+  const page = await browser.tab({ width: c.w, height: c.h, mobile: c.mobile, scale: 1 });
+  // Set the language explicitly for every config so no earlier run leaks in, and reload so the
+  // page's first-paint lang script reads it.
+  await page.goto(base + '?step=1');
+  await page.evaluate(`localStorage.setItem('lang','${c.lang}')`);
+  for (const s of steps) {
+    const url = base + '?step=' + s;
+    await page.goto(url);
+    // EVAL: identity before capture — hydrated, counter == requested step, viz data-animation-step == s-1.
+    let onStep = false;
+    for (let i = 0; i < 120; i++) {
+      const id = await page.evaluate(`(()=>{const c=document.querySelector('.counter');const v=document.querySelector('.viz');return {counter:c?c.innerText.replace(/\\s+/g,' ').trim():'',step:v?+v.dataset.animationStep:null};})()`);
+      const counterNum = Number((id.counter.match(/\d+/) || [])[0]);
+      if (counterNum === s && id.step === s - 1) { onStep = true; break; }
+      await sleep(80);
+    }
+    if (!onStep) throw new Error(`hydration/step mismatch for ${c.tag} step ${s}`);
+    await sleep(140);
+    writeFileSync(`${out}/${c.tag}-s${s}-early.png`, await page.screenshot());
+    // EVAL: require the final phase; never accept a non-final capture.
+    let atFinal = false;
+    for (let i = 0; i < 120; i++) {
+      const ph = await page.evaluate(`(()=>{const v=document.querySelector('.viz');return v?[+v.dataset.animationPhase,+v.dataset.animationFinalPhase]:[-1,-1]})()`);
+      if (ph[0] === ph[1] && ph[1] >= 0) { atFinal = true; break; }
+      await sleep(120);
+    }
+    if (!atFinal) throw new Error(`never reached final phase for ${c.tag} step ${s}`);
+    await sleep(160);
+    writeFileSync(`${out}/${c.tag}-s${s}-final.png`, await page.screenshot());
+    texts[`${c.tag}-s${s}`] = await page.evaluate(`(()=>{const cap=document.querySelector('.caption');const svg=[...document.querySelectorAll('.viz svg text')].map(t=>t.textContent.trim()).filter(Boolean);return {caption:cap?cap.innerText.trim():'',stage:svg};})()`);
+    colors[`${c.tag}-s${s}`] = await page.evaluate(`(()=>[...document.querySelectorAll('.viz svg text, .viz svg rect')].map(e=>{const s=getComputedStyle(e);return {tag:e.tagName,text:(e.textContent||'').trim().slice(0,40),fill:s.fill,stroke:s.stroke};}))()`);
+    const capText = texts[`${c.tag}-s${s}`].caption;
+    const hasCJK = /[\u3400-\u9fff]/.test(capText);
+    if (c.lang === 'en' && hasCJK) throw new Error(`non-English caption for ${c.tag} step ${s}: ${capText}`);
+    if (c.lang === 'zh' && !hasCJK) throw new Error(`non-Chinese caption for ${c.tag} step ${s}: ${capText}`);
+    checkStep(s, `${c.tag}-s${s}`);
+    console.log(`captured ${c.tag} step ${s} [${c.lang}]`);
+  }
+  page.close();
+}
+browser.close();
+writeFileSync(`${out}/texts.json`, JSON.stringify(texts, null, 2));
+writeFileSync(`${out}/colors.json`, JSON.stringify(colors, null, 2));
+writeFileSync(`${out}/assertions.json`, JSON.stringify({ project: 'voxt update-checks steps 1-2', checks: assertCount, pass: true, neg: !!process.env.NEG }, null, 2));
+console.log(`assertions passed: ${assertCount}`);
+
+const ollama = (body) => JSON.parse(execFileSync('curl', ['-s', 'http://localhost:11434/api/generate', '-H', 'Content-Type: application/json', '--data-binary', '@-'],
+  { input: JSON.stringify(body), encoding: 'utf8', maxBuffer: 80 * 1024 * 1024, timeout: 400000 }).trim()).response || '';
+
+function cold(lang) {
+  const desk = lang === 'en' ? 'en-desktop' : 'zh-desktop';
+  const phone = lang === 'en' ? 'en-phone' : 'zh-phone';
+  const mk = (k) => { const t = texts[k]; return `STEP ${k}\nCAPTION: ${t.caption}\nSTAGE WORDS:\n- ${t.stage.join('\n- ')}`; };
+  const prompt = `You are a careful 11-year-old seeing these two steps of a tutorial for the first time. You see only the captions and the words on the stage; no deep dive, no later steps. Read them and answer short${lang === 'zh' ? ' in Chinese' : ''}:
+1. STEP 1: What does "no update feed" stop this build from doing, and what does the build do instead?
+2. STEP 2: Which GitHub release names does it keep? Are "voxt-vjunk" and "voxt-v2.0" kept? Say why for each.
+3. QUESTIONS: List any word or claim you still do not understand. If none, write NONE.
+
+${mk(desk + '-s1')}
+
+${mk(desk + '-s2')}
+
+Phone Step 2 (same step, phone words):
+${mk(phone + '-s2')}`;
+  return ollama({ model: 'qwen3:30b-a3b-instruct-2507-q4_K_M', prompt, stream: false, options: { temperature: 0, num_predict: 320 } }).trim();
+}
+
+const coldRead = { en: cold('en'), zh: cold('zh') };
+writeFileSync(`${out}/coldread.json`, JSON.stringify(coldRead, null, 2));
+console.log('== COLD EN\n' + coldRead.en + '\n== COLD ZH\n' + coldRead.zh);
+
+const vprompt = `You are an image reviewer for a step-by-step visual tutorial. Frame 1 is an earlier animation state, Frame 2 a later state of the SAME step. The caption is hidden. Answer five short lines:
+1. CHANGE: what object or value visibly changed between the frames?
+2. MECHANISM: does the change show a mechanism, or only new panels appearing?
+3. #4 FIGURE: from Frame 2 alone, can a reader tell the step's point without a caption? yes/no + why.
+4. #5 COLOR: does any colour carry more than one meaning in Frame 2? yes/no + which.
+5. LEGIBILITY: any overlap, clipping, or text under 10px?`;
+const vlm = {};
+for (const c of configs) {
+  for (const s of steps) {
+    const images = [`${out}/${c.tag}-s${s}-early.png`, `${out}/${c.tag}-s${s}-final.png`].map((p) => Buffer.from(readFileSync(p)).toString('base64'));
+    const text = ollama({ model: 'qwen2.5vl:7b', prompt: vprompt, images, stream: false, options: { temperature: 0, num_predict: 280 } }).trim();
+    vlm[`${c.tag}-s${s}`] = text;
+    console.log(`== VLM ${c.tag} step ${s}\n${text}`);
+  }
+}
+writeFileSync(`${out}/vlm.json`, JSON.stringify(vlm, null, 2));
+console.log('DONE');

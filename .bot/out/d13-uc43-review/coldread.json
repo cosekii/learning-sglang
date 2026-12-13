@@ -1,0 +1,4 @@
+{
+  "en": "1. **STEP 1**: \"No update feed\" stops this build from automatically installing new versions. Instead, it can only tell you when a new version is available, and you have to download it yourself.\n\n2. **STEP 2**:  \n- It keeps GitHub release names that are shaped like `voxt-v2.0.4` (e.g., `voxt-v2.0.4`, `voxt-v2.0.4-beta.1`).  \n- **\"voxt-vjunk\"** is **not kept** because it doesn’t follow the correct format (it’s not a real version number).  \n- **\"voxt-v2.0\"** is **not kept** because it’s missing the final number (like `.4`), so it doesn’t match the required shape.\n\n3. **QUESTIONS**: NONE",
+  "zh": "1. 它不能自动下载新版本，只能告诉你有新版本，要你自己去下载。  \n2. 它只保留像 `voxt-v2.0.4` 这样格式的名称。  \n   - `voxt-vjunk` 不保留，因为格式不对。  \n   - `voxt-v2.0` 不保留，因为版本号不完整（缺少最后一位数字）。  \n3. NONE"
+}

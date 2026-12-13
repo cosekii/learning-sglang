@@ -228,16 +228,16 @@
         {#if phone}
           <rect x="12" y="64" width="276" height="196" rx="9" style="fill:var(--bg)" stroke="var(--line)" />
           <text x="24" y="86" class="boxtitle">{t("GITHUB'S ANSWER", 'GITHUB 的回答')}</text>
-          <text x="24" y="114" class="mono" style="fill:{phase >= 1 ? 'var(--muted)' : 'var(--fg)'}">{t('voxt-v2.0.5 · draft', 'voxt-v2.0.5 · 草稿')}</text>
-          <text x="24" y="142" class="mono" style="fill:{phase >= 2 ? 'var(--muted)' : 'var(--fg)'}">{t('voxt-v2.0.4-beta.1 · beta', 'voxt-v2.0.4-beta.1 · beta')}</text>
+          <text x="24" y="114" class="mono" style="fill:{phase >= 1 ? 'var(--eos)' : 'var(--fg)'}">{t('voxt-v2.0.5 · draft', 'voxt-v2.0.5 · 草稿')}</text>
+          <text x="24" y="142" class="mono" style="fill:{phase >= 2 ? 'var(--eos)' : 'var(--fg)'}">{t('voxt-v2.0.4-beta.1 · beta', 'voxt-v2.0.4-beta.1 · beta')}</text>
           <text x="24" y="170" class="mono">{t('voxt-v2.0.4 · release', 'voxt-v2.0.4 · 正式')}</text>
           <text x="24" y="198" class="mono" style="fill:var(--muted)">{t('voxt-v1.16.3 · older', 'voxt-v1.16.3 · 更旧')}</text>
           <text x="24" y="230" class="detail" style="fill:var(--muted)">{t(`answer capped at ${VOXT_UPDATE_LIST_MAX_MB} MB`, `回答最多 ${VOXT_UPDATE_LIST_MAX_MB} MB`)}</text>
 
           <rect x="12" y="276" width="276" height="180" rx="9" style="fill:var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="298" class="boxtitle">{t('WHAT SURVIVES', '留下什么')}</text>
-          <text x="24" y="326" class="detail" style="fill:var(--muted)">{t('draft → dropped', '草稿 → 丢掉')}</text>
-          <text x="24" y="354" class="detail" style="fill:var(--muted)">{t('beta → dropped', 'beta → 丢掉')}</text>
+          <text x="24" y="326" class="detail" style="fill:{phase >= 1 ? 'var(--eos)' : 'var(--muted)'}">{phase >= 1 ? '✗ ' : '· '}{t('draft → dropped', '草稿 → 丢掉')}</text>
+          <text x="24" y="354" class="detail" style="fill:{phase >= 2 ? 'var(--eos)' : 'var(--muted)'}">{phase >= 2 ? '✗ ' : '· '}{t('beta → dropped', 'beta → 丢掉')}</text>
           <text x="24" y="378" class="detail" style="fill:var(--muted)">{t('both: -beta.N · -beta.YYYYMMDD.N', '两种：-beta.N · -beta.YYYYMMDD.N')}</text>
           <text x="24" y="402" class="detail" style="fill:var(--muted)">{t('only while Beta updates is off', '只在 Beta 更新关着时')}</text>
           {#if phase >= 3}
@@ -246,15 +246,15 @@
 
           <rect x="12" y="492" width="9" height="9" rx="1" style="fill:var(--accent)" />
           <text x="26" y="500" class="legend">{t('kept', '留下')}</text>
-          <rect x="110" y="492" width="9" height="9" rx="1" style="fill:var(--muted)" />
+          <rect x="110" y="492" width="9" height="9" rx="1" style="fill:var(--eos)" />
           <text x="124" y="500" class="legend">{t('dropped', '丢掉')}</text>
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('a draft is unpublished; a beta is an early build', '草稿是还没发布的版本；beta 是提前的测试版')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('only voxt-v2.0.4-shaped; voxt-vjunk, voxt-v2.0 drop', '只留 voxt-v2.0.4 的形状；voxt-vjunk、voxt-v2.0 丢掉')}</text>
         {:else}
           <rect x="26" y="84" width="300" height="250" rx="9" style="fill:var(--bg)" stroke="var(--line)" />
           <text x="42" y="108" class="boxtitle">{t("GITHUB'S ANSWER", 'GITHUB 的回答')}</text>
-          <text x="42" y="142" class="mono" style="fill:{phase >= 1 ? 'var(--muted)' : 'var(--fg)'}">{t('voxt-v2.0.5 · draft', 'voxt-v2.0.5 · 草稿')}</text>
-          <text x="42" y="174" class="mono" style="fill:{phase >= 2 ? 'var(--muted)' : 'var(--fg)'}">{t('voxt-v2.0.4-beta.1 · beta', 'voxt-v2.0.4-beta.1 · beta')}</text>
+          <text x="42" y="142" class="mono" style="fill:{phase >= 1 ? 'var(--eos)' : 'var(--fg)'}">{t('voxt-v2.0.5 · draft', 'voxt-v2.0.5 · 草稿')}</text>
+          <text x="42" y="174" class="mono" style="fill:{phase >= 2 ? 'var(--eos)' : 'var(--fg)'}">{t('voxt-v2.0.4-beta.1 · beta', 'voxt-v2.0.4-beta.1 · beta')}</text>
           <text x="42" y="206" class="mono">{t('voxt-v2.0.4 · release', 'voxt-v2.0.4 · 正式')}</text>
           <text x="42" y="238" class="mono" style="fill:var(--muted)">{t('voxt-v1.16.3 · older', 'voxt-v1.16.3 · 更旧')}</text>
           <text x="42" y="268" class="detail" style="fill:var(--muted)">{t('both beta forms count: -beta.N and -beta.YYYYMMDD.N', '两种 beta 写法都算：-beta.N 和 -beta.YYYYMMDD.N')}</text>
@@ -265,8 +265,8 @@
 
           <rect x="360" y="84" width="334" height="250" rx="9" style="fill:var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
           <text x="376" y="108" class="boxtitle">{t('WHAT SURVIVES', '留下什么')}</text>
-          <text x="376" y="144" class="detail" style="fill:var(--muted)">{phase >= 1 ? '✗ ' : '· '}{t('draft → dropped', '草稿 → 丢掉')}</text>
-          <text x="376" y="176" class="detail" style="fill:var(--muted)">{phase >= 2 ? '✗ ' : '· '}{t('beta → dropped', 'beta → 丢掉')}</text>
+          <text x="376" y="144" class="detail" style="fill:{phase >= 1 ? 'var(--eos)' : 'var(--muted)'}">{phase >= 1 ? '✗ ' : '· '}{t('draft → dropped', '草稿 → 丢掉')}</text>
+          <text x="376" y="176" class="detail" style="fill:{phase >= 2 ? 'var(--eos)' : 'var(--muted)'}">{phase >= 2 ? '✗ ' : '· '}{t('beta → dropped', 'beta → 丢掉')}</text>
           <text x="376" y="200" class="detail" style="fill:var(--muted)">{t('both beta forms; only while Beta updates is off', '两种 beta 写法；只在 Beta 更新关着时')}</text>
           {#if phase >= 3}
             <text x="376" y="240" class="detail" style="fill:var(--accent)">{t(`the highest version wins: ${VOXT_UPDATE_FOUND}`, `版本号最高的留下：${VOXT_UPDATE_FOUND}`)}</text>
@@ -275,7 +275,7 @@
 
           <rect x="26" y="402" width="9" height="9" rx="1" style="fill:var(--accent)" />
           <text x="40" y="410" class="legend">{t('kept', '留下')}</text>
-          <rect x="120" y="402" width="9" height="9" rx="1" style="fill:var(--muted)" />
+          <rect x="120" y="402" width="9" height="9" rx="1" style="fill:var(--eos)" />
           <text x="134" y="410" class="legend">{t('dropped', '丢掉')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('a draft is not published yet; a beta is an early test build. Only names shaped like voxt-v2.0.4 count; voxt-vjunk and voxt-v2.0 drop', '草稿是还没发布的版本；beta 是提前的测试版。只留像 voxt-v2.0.4 的名字；voxt-vjunk 和 voxt-v2.0 丢掉')}</text>
         {/if}
@@ -604,7 +604,7 @@
 <style>
   .viz { position: relative; }
   .title { font-size: 15px; font-weight: 650; fill: var(--fg); }
-  .subtitle { font-size: 12px; font-weight: 600; fill: var(--accent); }
+  .subtitle { font-size: 12px; font-weight: 600; fill: var(--fg); }
   .detail { font-size: 11px; fill: var(--fg); }
   .mono { font-family: var(--mono); font-size: 11px; fill: var(--fg); }
   .strong { font-weight: 650; }

@@ -1,3 +1,26 @@
+## lane d · 2026-12-13 15:22 · Ch.43 Steps 1–2 五修：颜色语义逐元素修好并加断言、deep 把压缩包签名移到 In code、把探针与证据入库
+
+- **本条更正 15:12 段的颜色结论**：15:12 说 computed 颜色已证伪 VLM，但漏了蓝副标题与灰的多用反例（review 指 report:10-11）。三处都修。
+- **颜色语义（逐元素修，Step 1 与 Step 2 都改）**：
+  - 副标题改为中性 fg（组件 `.subtitle` 由 `--accent` 改 `--fg`），蓝不再同时是「heading」和「路线／赢家」。
+  - Step 1：红 `rgb(220,38,38)` 只标 `no update feed`、`cannot install itself`；蓝 `rgb(47,91,234)` 只在路线卡 stroke、箭头、结果条与蓝图例；灰是中性说明文字；图例红＝缺的东西、蓝＝更新路线。
+  - Step 2：丢弃一律红加 `✗`（桌面原有、**手机补上**），左表 `voxt-v2.0.5 · draft` 与 beta 条目丢时也变红；赢家 `the highest version wins: 2.0.4` 与「WHAT SURVIVES」框是蓝；`voxt-v1.16.3 · older`、beta 说明、8 MB 注、脚注是中性灰，图例不再把灰称作 dropped；图例改红＝丢掉、蓝＝留下。
+  - computed 颜色（`colors.json`，终相）：Step 2 红只落在 `voxt-v2.0.5 · draft`、`voxt-v2.0.4-beta.1 · beta`、`✗ draft → dropped`、`✗ beta → dropped`；蓝只有 `the highest version wins: 2.0.4`；`voxt-v1.16.3 · older` 与说明／脚注是 `rgb(122,119,111)`。
+  - 断言（探针 **48 条**）：Step 1 红文本数＝2 且是 feed／cannot-install、无蓝文本、副标题中性、说明灰；Step 2 丢弃红、赢家蓝、older 非红非蓝、副标题中性、说明灰。负控 `NEG=1` 把赢家期望改红 → `ASSERT s2 winner colour=rgb(47,91,234)` 抛错、**exit=1**（`neg.log`）。
+- **deep（第 2 条）**：压缩包地址／大小／签名的解释从「On the stage／图上是什么」移到「In code／代码里」，写 pinned `Voxt/docs/release.md:61`、`:136`：私钥签 tar.gz 与增量包，签的是下载的压缩包、不是 JSON 清单；On the stage 只留台上看得见的 feed 定义。双语 deep、MDX、生成 transcript 同步。
+- **探针入库（第 3 条）**：`.bot` 被忽略，8273bfbe 不含探针。本轮 `git add -f` 了 `.bot/out/d13-uc43-review.mjs` 与最终 JSON 证据（`texts.json`、`colors.json`、`coldread.json`、`vlm.json`、`assertions.json`、`neg.log`）。探针加 EVAL 100 终态对象断言（feed 限制、丢弃行、`2.0.4` 赢家）与颜色断言，并保留「无图像输入、不称视觉通过」。
+- **冷读（qwen3:30b）**：EN/ZH 两步都答对、QUESTIONS NONE。**VLM 原始**：`.bot/out/d13-uc43-review/vlm.json`，八组 #5 全 Yes、#4 多为 No（desktop s2、zh phone s2 为 Yes）；工具与 computed 颜色不符，按颜色断言与 DOM 文字复核，不称通过。
+- **硬门（临时 `ready:true`，跑完恢复 `ready:false`；`git diff src/voxt/chapters.ts` 为零、`transcript/README.md` 已还原）**：build **135 页**；transcript **6 steps、0 flag**；`STEP=1`／`STEP=2 readability` **ok、0**；`deep-check 43` **ok**；`zh-check 43` **all clear**；`ONLY=43 mobile` 与 `STEP=1`／`STEP=2 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；`git diff --check` 通过。
+- **环境**：dev server（端口 4324，pid 77504）收尾已停；复审 Chrome 由脚本关闭。Ch.43 保持 `ready:false`。
+- **提交**：`[d] Repair update-checks Step 1-2 colour semantics and track the review probe`（组件、双语 deep、MDX、生成 transcript、探针与证据、本报告），推 `origin/tutorials`。
+- **下一步**：按复审要求接 **Ch.11 Step 5**（`ModelStorageUpdates.svelte:41,60,437,448,493` 与 `voxt-models-and-app-updates.en.md:279`／`.zh.md:280` 的 signed-list 说法）作下一 scoped 单元，不转 Ch.44。
+
+**本轮总结（≤5 行）**：lane d 五修 Ch.43 Steps 1–2：副标题改中性，Step 2 丢弃改红加 ✗（手机也补）、赢家蓝、older／说明保持中性灰，图例改成红＝丢掉、蓝＝留下。
+压缩包签名解释从 On the stage 移到 In code 并写 `release.md:61,136`；探针与最终 JSON 证据 force-add 入库，加终态对象与颜色断言 48 条、负控 NEG exit=1。
+冷读英中两步都答对 NONE；VLM 原始 #4/#5 保留，按 computed 颜色与 DOM 文字复核，不称视觉通过。
+build 135、transcript 6 步 0 flag、readability 两步 0、deep／zh、三宽 mobile、diff --check 全过；Ch.43 仍 `ready:false`。
+已推；下一 scoped 单元接 Ch.11 Step 5，不转 Ch.44。
+
 ## lane d · 2026-12-13 15:12 · Ch.43 Steps 1–2 复审三修（四）：签名只签压缩包、舞台补 feed 定义与色块图例并修好被 CSS 盖掉的颜色、采集补身份门
 
 - **本条更正 14:55 段并作废其两条结论**：14:55 说「清单带 Voxt 签名、能分清真假清单」是错的；14:55 只把 #4/#5 记成开放观察、等协调，也未按 owner rule 去做下一步 scoped fix。本条三条都处理，不转 Ch.44。
@@ -8,7 +31,7 @@
   - **Step 2**：丢弃行改为灰色（rgb(122,119,111)）加 `✗`，不再用 ✓＋accent；蓝只留给保留的赢家 `the highest version wins: 2.0.4` 和「WHAT SURVIVES」框；加色块图例（蓝＝留下，灰＝丢掉）。
   - **计算证据**（`.bot/out/d13-uc43-review/colors.json`，最终相位 computed fill）：
     - Step 1：`rgb(220,38,38)` 只出现在 `no update feed`、`cannot install itself`；`rgb(47,91,234)` 只在副标题、三张路线卡的 stroke、结果条与蓝图例；`rgb(122,119,111)` 是箱标题、`can only tell you`、脚注等说明文字。
-    - Step 2：`✗ draft → dropped`、`✗ beta → dropped`、更旧条目、脚注都是 `rgb(122,119,111)`；`rgb(47,91,234)` 只给 `the highest version wins: 2.0.4`、保留框 stroke 与蓝图例。VLM 说「蓝色同时表示留下和丢掉」与这些 computed 值不符，按此证伪。
+    - Step 2：`✗ draft → dropped`、`✗ beta → dropped`、更旧条目、脚注都是 `rgb(122,119,111)`；`rgb(47,91,234)` 只给 `the highest version wins: 2.0.4`、保留框 stroke 与蓝图例。VLM 说「蓝色同时表示留下和丢掉」与这些 computed 值不符，按此证伪。（此结论已作废：见 15:22 段；这段把 older 和说明灰一起算进「dropped」，漏了蓝副标题的反例。）
   - **#4（图自己说话）**：VLM 八组大多给 No，但工具解释前后不一致；改用 DOM 可视文字对照 EVAL #4。Step 1 终相光看台就能读到：`THIS BUILD / Voxt 2.0.3 / no update feed / cannot install itself / can only tell you`、`feed = the update list it reads to install`、`GITHUB RELEASES`、`YOU ASK / Check for Updates…`、`ONCE A DAY`、`a newer version found: you download its dmg`；Step 2 终相读到四个名字、两条 `✗ … dropped`、`the highest version wins: 2.0.4`、`WHAT SURVIVES` 与带反例的脚注。要点都在台上、不靠 legend 一行点题。**本模型无图像输入，只报 DOM／颜色／几何，不称视觉通过；真实目检仍 unrun。**
 - **第 3 条（采集身份门，EVAL 100）**：`.bot/out/d13-uc43-review.mjs` 原来早图固定等 350 ms，`?step=2` 可能拍到 Step 1；末相连轮询 80 次后继续。现在：截图前轮询 `.counter` 的数字等于请求步、`.viz[data-animation-step]` 等于 N−1，不等即抛错；末相要求 `data-animation-phase === data-animation-final-phase`，达不到就抛错，不再静默继续；仍然每视口显式设 leaf 语言并断言 caption 语种。八次采集都打印 `[en]`／`[zh]` 并通过断言。
 - **冷读（qwen3:30b，范围＝本章 Steps 1–4）**：EN「没有更新源就不能自动装、只告诉你要你自己下」；Step 2 只留 `voxt-v2.0.4` 形状，`voxt-vjunk`、`voxt-v2.0` 都不留；QUESTIONS NONE。ZH 同两条都对，`voxt-v2.0` 因「缺最后的版本号」不留；QUESTIONS NONE。
