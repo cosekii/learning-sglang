@@ -15808,3 +15808,21 @@ deep 双语、plan 与本报告同提交；PNG 与真实儿童冷读未跑。
 caption／deep 改问「词典页的搜索框会标出什么？」，并明写它不是 `⌘K` 命令搜索；`plan-voxt.md:63` 同步，transcript 重生成。
 强化探针断言预览与搜索框存在、next 指向 `find-search`、Ch.40 Step 1 作答；build 132、transcript、双 mobile、readability、deep-check、zh-check 均过。
 组件／deep／plan／transcript／报告同一提交；Ch.39 仍 `ready:true`；PNG 与真实儿童冷读未跑。
+
+## lane d · 2026-12-13 08:16 · Ch.39 `setup-guide` Step 5：手机回到原纵向预算，补断言、可视化复审与冷读
+
+- **起点**：HEAD＝`ba1a53fd`，工作树干净。针对复审三项只改 Ch.39：`SetupGuide.svelte`、双语 deep、生成 transcript 与本报告（plan 第 39 行已在上轮指到 `find-search`，本轮不变）。
+- **第 1 项（手机纵向预算已修）**：手机 Step 5 高度从 340 回 **236**，词典页预览压成 46 单位一行（面板 `data-role=dictionary-preview` + 字段 `data-role=dict-search-field`，标题「FINISH → DICTIONARY PAGE · preview」），并保留「closed early」行；桌面预览不变。**几何断言** `.bot/out/sg-geometry.mjs` 覆盖 360／390／430 × 英中 × direct／previous 共 12 组：preview 底 ≤ **559.8**、caption 底 ≤ **715.6**、next 底 ≤ **809.2**、progress 底 ≤ **832.9**、controls 底 ≤ **839.1**，全部 ≤ 844 首屏；preview 底 < caption 顶（阅读顺序）；最小**渲染**字号 **11 CSS px**（早前 8.401 是把 SVG user-unit 当 CSS px 的读法错误，已按 `getScreenCTM` 换算）；document 高最大 **891**（430 英，仅略滚动，控件仍在首屏）。断言失败会 `exit 1`，本轮 `PASS`。
+- **第 2 项（探针真断言 + 负控）**：重写 `.bot/out/probe-sg.mjs` 为硬断言：英中各查 `dictionary-preview`／`dict-search-field` 存在、舞台含 Dictionary page 与 search field（中文词典页／搜索框）、caption 问词典页搜索框、next href 含 `/voxt/ch/find-search/`、next 标签、deep Next 含词典页且区分 `⌘K command search`、Ch.40 Step 1 答「every match turns red／每一处都变红」。收集 `fails`，非空 `exit 1`。正常 **PASS exit 0**；负控 `NEG=1`（把期望 href 改成 `notes`）**FAIL 2 条、exit 1**。
+- **去掉歧义源**：Step 5 舞台不再写「⌘K search」，NEXT START 只写「从设置 → 通用或首页打开」／「Settings → General or Home」；`⌘K` 命令搜索只在 deep 里解释，并写明「不是 ⌘K 命令搜索」——舞台唯一的「search」就是词典页预览字段。deep 第 85 行同步为「⌘K 留在这段深讲里，不画在图上」。
+- **第 3 项（可视化复审与冷读，模型代理）**：`.bot/out/sg-visual-coldread.mjs` 生成英中桌面／360／390 六张终相截图（`.bot/out/sg-visual/`），交本机 **qwen2.5vl:7b** 读图：六视口均答「1) 有词典页预览与搜索框；3) 问题指的是预览里的搜索框；4) 无重叠、无出框、无过小字」；第 2 问「是否还有别的搜索框或命令入口」答「有」（原始记录，可能指预览自身的 search 标签；舞台上已无 ⌘K）。文本冷读用 **qwen3:30b**：英文读到「closing marks done、finishing opens Dictionary、问题问预览搜索框」；中文改用实际中文 DOM（避免混入英文舞台）后读到「关掉记住进度、下次不弹出；走完打开词典页；问题指词典页的搜索框」，未懂词只有 `setup.done` 与 `Voxt 1.x`。原始答案存 `.bot/out/sg-visual/coldread.json`。
+- **代理分与洞（诚实记录）**：R1 复述 **2/2**（英中均正确）；R3 术语 **1.5/2**（`setup.done`、`Voxt 1.x` 对十二岁读者偏高，非本步接缝核心）；#4／R6 视觉代理 **2/2**（VLM 认定问题指向可见预览搜索框、无重叠）；但这是**模型代理**，不是真实儿童/人眼。VLM 第 2 问的「有另一个搜索/命令入口」作为剩余洞记录，不当作通过。
+- **机械门（`ready:true` 正常跑）**：`npm run build` **132 页**；`BOOK=voxt ONLY=39 node scripts/transcript.mjs` → `5 steps`、无 flag；`BOOK=voxt ONLY=39 npm run mobile` 与 `STEP=5 LANG=zh` 均 `no layout breaks at 360, 390, 430 px`；`BOOK=voxt ONLY=39 STEP=5 npm run readability` → `ok, 0`；`BOOK=voxt node scripts/deep-check.mjs 39` → `ok`；`BOOK=voxt ONLY=39 node scripts/zh-check.mjs` → `all clear`。
+- **环境**：dev server 4329 收尾已停；本轮遗留的 `cdp-8FLzfw`／`cdp-Jf2egB` 已 `pkill -9` 并删目录；`cdp-xL77XC`（07:12）非本轮，保留。
+- **提交**：`[d] Rework setup-guide Step 5 phone budget and assert the Dictionary seam`，组件、双语 deep、transcript 与本报告同一提交，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane d 把 Ch.39 Step 5 手机高度从 340 收回 236，词典页预览压成 46 单位一行，控件回到 844 首屏内。
+几何断言 12 组（360／390／430×英中×direct／previous）：控件底 ≤839.1、最小渲染字号 11；探针加硬断言与 `NEG=1` 负控（正常 0、负控 1）。
+舞台去掉「⌘K search」，唯一 search 是词典页预览字段；deep 保留区分。
+VLM（qwen2.5vl）六视口认定问题指向预览搜索框、无重叠；英文＋中文 DOM 冷读复述正确，未懂词仅 `setup.done`／`Voxt 1.x`（模型代理，非真人儿童）。
+build 132、transcript、双 mobile、readability、deep-check、zh-check 全过。

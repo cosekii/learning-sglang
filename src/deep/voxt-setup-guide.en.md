@@ -82,11 +82,11 @@ Step 5 shows the two ways out and what each writes.
 ### On the stage
 
 - `× close` and `Finish` both write `setup { done: true }` into the settings document (`onboarding.go:220-230`; `internal/settings/settings.go:309-311`).
-- With `done` true, the next start shows no guide by itself. It can still be opened from `Settings → General`, the Home page, or `⌘K`, the command search (`onboarding.go:108-121`; `docs/behavior.md` §8.2). The phone card condenses this to `open it from Settings / Home / ⌘K search`.
+- With `done` true, the next start shows no guide by itself. It can still be opened from `Settings → General`, the Home page, or `⌘K`, the command search (`onboarding.go:108-121`; `docs/behavior.md` §8.2). The phone card condenses this to `open it from Settings / Home`; `⌘K` stays in this drawer, not on the picture.
 - A guide closed before the end reopens at the step it was left on, for the rest of this run: the in-memory try map and step survive until the app quits (`onboarding.go:110-118`). The phone stage keeps the text and omits the seven-dot strip.
 - The welcome step may offer data from `Voxt 1.x` for import (Ch. 21); the one-time shortcut-conflict prompt waits until the guide closes (`onboarding_steps.go:52-70`; `settings_shortcuts_family.go`; `docs/voxt-migration.md:85`). The phone stage omits both; they are here.
 - Finishing navigates to the page the reader chose and clears the tries and passed-step marks; closing simply leaves the window, so a passed try survives (`onboarding.go:127-132`). The phone footnote states this in one line.
-- The final phase adds a constructed preview `Finish → Dictionary page` with that page's own search field (`search: meeting`), so the handoff question has a visible object. The `⌘K` command search that reopens the guide is a different box; the preview shows the Dictionary page's search field, not the command search.
+- The final phase adds a preview (labelled as one) `Finish → Dictionary page` with that page's own search field (`search: meeting`), so the handoff question has a visible object. The `⌘K` command search that reopens the guide is a different box; the preview shows the Dictionary page's search field, not the command search.
 
 ### In the sources
 
