@@ -146,22 +146,22 @@
           <text x="24" y="112" class="detail">{t('this service: ', '这个服务：')}{settingName()}{t(' (default)', '（默认）')}</text>
           <text x="24" y="136" class="detail" fill="var(--muted)">{t('used by every request', '每个请求默认都用它')}</text>
 
-          <line x1="150" y1="160" x2="150" y2="204" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" stroke-dasharray="4 3" marker-end={phase >= 2 ? 'url(#tlArrow)' : 'url(#tlArrowMuted)'} />
-          {#if phase >= 2}<text x="162" y="184" class="detail" fill="var(--accent)">{t('shows the setting above', '显示上面的设置')}</text>{/if}
+          <line x1="256" y1="160" x2="256" y2="276" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" stroke-dasharray="4 3" marker-end={phase >= 2 ? 'url(#tlArrow)' : 'url(#tlArrowMuted)'} />
+          {#if phase >= 2}<circle cx="256" cy="160" r="3" fill="var(--accent)" /><circle cx="256" cy="276" r="3" fill="var(--accent)" /><text x="14" y="184" class="detail" fill="var(--accent)">{t('shows the setting above', '显示上面的设置')}</text>{/if}
 
           <rect x="12" y="204" width="276" height="96" rx="12" fill="var(--bg)" stroke="var(--fg)" />
           <rect x="24" y="226" width="18" height="30" rx="3" fill="var(--accent)" />
           <text x="52" y="240" class="detail">{t('tidying your words…', '正在整理你的文字…')}</text>
           <text x="52" y="260" class="detail" fill="var(--muted)">{t('the model is saying it another way', '模型把话换个说法')}</text>
           {#if phase >= 1}
-            <rect x="64" y="276" width="212" height="26" rx="13" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect data-think-label x="64" y="276" width="212" height="26" rx="13" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="170" y="294" text-anchor="middle" class="detail">{capsule('setting')}</text>
           {:else}
             <rect x="64" y="276" width="212" height="26" rx="13" fill="none" stroke="var(--line)" stroke-dasharray="4 3" />
             <text x="170" y="294" text-anchor="middle" class="detail" fill="var(--muted)">{t('the small label appears here', '小牌子在这里出现')}</text>
           {/if}
 
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('thinking level = how long the model thinks first', '思考强度 = 模型先想多久')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('no small label when the service offers no levels', '服务没有强度可选时，浮窗不显示小牌子')}</text>
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('default = used when you do not pick one', '默认 = 你没另选时用的那一档')}</text>
         {:else}
           <rect x="60" y="78" width="270" height="112" rx="9" fill="var(--bg)" stroke="var(--line)" />
@@ -170,14 +170,14 @@
           <text x="76" y="160" class="detail" fill="var(--muted)">{t('used by every request', '每个请求默认都用它')}</text>
 
           <line x1="195" y1="190" x2="392" y2="312" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" stroke-dasharray="4 3" marker-end={phase >= 2 ? 'url(#tlArrow)' : 'url(#tlArrowMuted)'} />
-          {#if phase >= 2}<text x="384" y="250" class="detail" fill="var(--accent)">{t('shows the setting above', '显示上面的设置')}</text>{/if}
+          {#if phase >= 2}<circle cx="195" cy="190" r="3" fill="var(--accent)" /><circle cx="392" cy="312" r="3" fill="var(--accent)" /><text x="384" y="250" class="detail" fill="var(--accent)">{t('shows the setting above', '显示上面的设置')}</text>{/if}
 
           <rect x="90" y="288" width="540" height="76" rx="14" fill="var(--bg)" stroke="var(--fg)" />
           <rect x="106" y="310" width="20" height="32" rx="3" fill="var(--accent)" />
           <text x="140" y="322" class="detail">{t('tidying your words…', '正在整理你的文字…')}</text>
           <text x="140" y="342" class="detail" fill="var(--muted)">{t('the model is saying your words another way', '模型把你说的话换个说法')}</text>
           {#if phase >= 1}
-            <rect x="392" y="306" width="222" height="34" rx="17" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect data-think-label x="392" y="306" width="222" height="34" rx="17" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="503" y="328" text-anchor="middle" class="detail">{capsule('setting')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('no small label when the service offers no levels', '服务没有强度可选时，浮窗不显示小牌子')}</text>
