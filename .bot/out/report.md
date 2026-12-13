@@ -15276,3 +15276,13 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **冷读重做**：重新生成 `coldread/material-dom-desktop-sources.txt`（桌面、逐相照 DOM，问题只问「靠名字还是说明准入」并把隐藏英文限定在中文界面），重跑两个读者（`coldread/review-dom-desktop-sources.json`）。**撤回上一段「30b Q4 答对」**：那次材料教了不存在的第三字段，不能作证据。本轮 30b 的 (a) 说明、(b) 显示名对，(c) 中文只靠英文原文准入是否计数答「材料没说清」，Q4 算部分；4b 的 (a)(b) 对，(c) 说这种行「不显示」，也错。30b／4b 的 Q2 都对（标题一处、摘要一处，转写不计）；Q1、Q3、Q5 仍部分。旧答案文件全部保留。
 - **复测（rebase 后 HEAD，含 Omni Ch.20；dev 4488，收尾已停）**：build **131 页**；transcript **5 steps**（MDX 出处已变，随提交）；deep-check **5 steps ok**；readability **5 步 0 mechanical**；zh-check **all clear**；mobile 英中 360／390／430 **no layout breaks**；20 张相位图 **0 出界／0 互撞／0 小于 10 CSS px**；`git diff --check` 通过；第 1 本零 diff。
 - **提交**：`[d] Drop the invented hidden-English field from find-search Step 5 and rerun the cold read`，推 `origin/tutorials`。**真人目检与真实小学生冷读仍未运行，Ch.40 不记完成。**
+
+## lane d · 2026-12-13 03:31 · Voxt Ch.41 `thinking-level` Step 1：连线标签改成「胶囊读这里」
+
+- **选单元**：direction lane d 的 Voxt-135→141→142→143 均已推送待审；开放 Voxt P0／P1 都能对到已推修复（Voxt-04 tie／8.7、115 六轮、94、116～125 暂缓），按「不重复返工」核对后取下一章 **Ch.41 `thinking-level`**（`ready:false` 草稿）的 Stage 与 deep 一致性问题，正是上一轮报告自留的「Ch.41 按 EVAL 逐步整理」。
+- **真实改动（教程文件）**：`src/components/voxt/ThinkingLevel.svelte` Step 1 画了一条从设置卡连到浮窗胶囊的虚线，标签却是 `the menu reads this`／「菜单读这里」。这一步没有菜单（菜单第 2 步才出现），而双语 deep、ARIA 和 `transcript` 的意图都写「虚线把胶囊连回设置卡，因为胶囊读的就是这个设置」。改成 `the capsule reads this`／「胶囊读这里」，手机与桌面两处同步；没有改 caption、数字、图形、源码版本或其他章。
+- **硬门（dev 4491，收尾已停；本机 `node_modules` 是工作区外符号链接，Vite 缓存和 `server.fs.allow` 需临时指向工作区，未提交任何配置改动）**：`astro build` **131 页**；`BOOK=voxt ONLY=41 npm run transcript -- http://localhost:4491/learning-sglang` **5 steps、0 flag**（Step 1 终相现在写 `the capsule reads this`）；`readability` **5 步 0 mechanical**；`deep-check 41` **5 steps ok**；`zh-check` **all clear**；`mobile` 英中整章与 `STEP=1 LANG=zh` 的 360／390／430 px 均 **no layout breaks**；`git diff --check` 通过。
+- **DOM 探针（无图像输入，不声明目检）**：`.bot/out/thinking-level-s1-label.mjs` 在 EN／ZH × 桌面 1440×900／390×844 手机四个组合的终相断言：可见文字含新标签、不含旧标签、新标签不出 SVG 边界、不与任何可见文字相交；**4/4 PASS**，终相 `phase=2`。截图 `.bot/out/thinking-level-s1-desktop.png`、`-phone.png` 只保存，未读。
+- **EVAL 与记录**：这是草稿章的呈现／措辞一致修复，R1–R5 文字项不变；**R6／#4／#5 与真实儿童冷读仍 unrun**，Ch.41 保持 `ready:false`，不报 12/12 或 24/24。不是具名 finding，新增／关闭 **0／0**。
+- **提交**：`[d] Name the capsule on the thinking-level Step 1 connector`（组件与生成的 draft transcript），推 `origin/tutorials`。
+- **下一步（本线）**：Ch.41 余下步骤可继续按 EVAL 整理（Step 2 菜单里 `Medium (default)` 与一次性 `Medium` 两行的区别、Step 5 章末接缝）；真人视觉与真实儿童冷读仍留待复审。
