@@ -30,8 +30,8 @@
     caption: 'A version is three numbers, read left to right. A beta is older than the same three numbers without it.',
     captionZh: '版本号是三个数字，从左往右比。同一个号的 beta 比正式版旧。',
   }, {
-    caption: `For scheduled background checks, the first tick is a minute after launch, then hourly. It looks only if the last successful check is a day old.`,
-    captionZh: `定时后台检查：启动 ${VOXT_UPDATE_FIRST_MIN} 分钟后 tick，之后每小时一次。上次成功检查满一天才真的看。`,
+    caption: 'A timer wakes it after launch, then hourly, but a wake is not a look. It looks at GitHub only when the last successful check is a day old.',
+    captionZh: '启动后定时器会叫醒它，之后每小时一次，但叫醒不是去看。上次成功检查满一天，它才真的去看 GitHub。',
   }, {
     caption: 'One check goes from checking to a newer version with Download. A separate up-to-date check shows no update, and a failed recheck keeps the Update button.',
     captionZh: '一次检查从「正在检查」走到「有新版本」并带下载。有的检查显示「已是最新」，失败的重查仍留更新按钮。',
@@ -50,8 +50,8 @@
     en: `Two version pills, you run ${VOXT_UPDATE_RUNNING} and GitHub has ${VOXT_UPDATE_FOUND}, are compared number by number: major equal, minor equal, patch three below four, so the found one is newer. A side note puts ${VOXT_UPDATE_BETA} before ${VOXT_UPDATE_FOUND} because it is the same three numbers as an early build.`,
     zh: `两个版本胶囊，你跑 ${VOXT_UPDATE_RUNNING}，GitHub 上是 ${VOXT_UPDATE_FOUND}，逐个数比：大号相等，中号相等，小号三小于四，所以 GitHub 上那个更新。旁边注明 ${VOXT_UPDATE_BETA} 排在 ${VOXT_UPDATE_FOUND} 前面，因为它是同一组三个数字的提前版。`,
   }, {
-    en: `Three cards in a row describe the scheduled background check only: a first tick a minute after launch, an hourly tick, then the rule that a scheduled look runs only when the last successful check is 24 hours old. Below, an ETag card says an unchanged list answers 304 and downloads nothing, and a timeout card says the check gives up after ${VOXT_UPDATE_TIMEOUT_S} seconds. A note says manual checks and a Beta change run at once, and their successes also reset the timer.`,
-    zh: `三张卡并排，只讲按计划跑的后台检查：启动一分钟后第一次 tick、每小时一次、以及「上次成功的检查已过 24 小时才看」的定时规则。下面一张 ETag 卡说清单没变就回 304、不重新下载，一张超时卡说 ${VOXT_UPDATE_TIMEOUT_S} 秒后放弃。页脚说手动检查和换 Beta 立刻跑，成功也会重置这条定时。`,
+    en: `A first card says a timer wakes the scheduled check one minute after the app starts, and a wake is not a look yet. An hourly card says each wake only asks whether the last successful check is a day old. A third card is the look itself: it runs only then. Below, an unchanged list answers 304 and downloads nothing, and a timeout card says a look gives up after ${VOXT_UPDATE_TIMEOUT_S} seconds. A note says a manual check or a Beta change looks at once, and a success resets the day.`,
+    zh: `第一张「启动」卡说定时检查在 app 启动一分钟后被定时器叫醒一次，叫醒还不等于去看。第二张「每小时」卡说每次叫醒只问「上次成功的检查是不是满一天了」。第三张卡才是那次看：只有满一天才跑。下面一张卡说清单没变就回 304、不重新下载，一张超时卡说 ${VOXT_UPDATE_TIMEOUT_S} 秒后放弃。页脚说手动检查和换 Beta 立刻就看，成功也会重置这一天。`,
   }, {
     en: 'One check goes from checking to a newer version with notes and a Download button, and only then does a background card show the sidebar Update button and one menu-bar item. A separate up-to-date check shows no update. A third check is a recheck that fails while the 2.0.4 update saved by an earlier check stays in the sidebar.',
     zh: '一次检查从「正在检查」走到「有新版本」并带说明和下载按钮，只有这时候旁边一张后台卡才显示侧边栏的更新按钮和菜单栏里的一项。另一次检查显示「已是最新」，没有更新。第三次是一次重查，它失败，但上次检查存下的 2.0.4 更新仍留在侧边栏。',
@@ -297,11 +297,11 @@
         {#if phone}
           <rect x="12" y="64" width="276" height="80" rx="9" fill="var(--bg)" stroke={phase >= 0 ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="86" class="boxtitle">{t('LAUNCH', '启动')}</text>
-          <text x="24" y="112" class="detail">{t(`+${VOXT_UPDATE_FIRST_MIN} minute, first tick`, `+${VOXT_UPDATE_FIRST_MIN} 分钟后第一次 tick`)}</text>
+          <text x="24" y="112" class="detail">{t(`+${VOXT_UPDATE_FIRST_MIN} minute, a timer wakes it`, `+${VOXT_UPDATE_FIRST_MIN} 分钟后定时器叫醒`)}</text>
 
           <rect x="12" y="152" width="276" height="80" rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="174" class="boxtitle">{t('EVERY HOUR', '每小时')}</text>
-          <text x="24" y="200" class="detail">{t(`a tick checks the clock`, `每小时看一次时钟`)}</text>
+          <text x="24" y="200" class="detail">{t('a wake only asks: is it time?', '叫醒只问：到时间了吗')}</text>
 
           <rect x="12" y="240" width="276" height="92" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="262" class="boxtitle">{t(`SCHEDULED EVERY ${VOXT_UPDATE_EVERY_HOURS} HOURS`, `定时每 ${VOXT_UPDATE_EVERY_HOURS} 小时`)}</text>
@@ -325,12 +325,12 @@
           <rect x="26" y="84" width="200" height="120" rx="9" fill="var(--bg)" stroke={phase >= 0 ? 'var(--accent)' : 'var(--line)'} />
           <text x="42" y="108" class="boxtitle">{t('LAUNCH', '启动')}</text>
           <text x="42" y="138" class="detail">{t(`+${VOXT_UPDATE_FIRST_MIN} minute`, `+${VOXT_UPDATE_FIRST_MIN} 分钟`)}</text>
-          <text x="42" y="162" class="detail">{t('first tick', '第一次 tick')}</text>
+          <text x="42" y="162" class="detail">{t('a timer wakes it', '定时器叫醒它')}</text>
 
           <rect x="250" y="84" width="200" height="120" rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
           <text x="266" y="108" class="boxtitle">{t('EVERY HOUR', '每小时')}</text>
-          <text x="266" y="138" class="detail">{t('a tick reads the clock', '每小时看一次时钟')}</text>
-          <text x="266" y="162" class="detail" fill="var(--muted)">{t('then decides to look', '再决定看不看')}</text>
+          <text x="266" y="138" class="detail">{t('a wake only asks', '叫醒只问')}</text>
+          <text x="266" y="162" class="detail" fill="var(--muted)">{t('is it time?', '到时间了吗')}</text>
 
           <rect x="474" y="84" width="220" height="120" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
           <text x="490" y="108" class="boxtitle">{t(`SCHEDULED EVERY ${VOXT_UPDATE_EVERY_HOURS} HOURS`, `定时每 ${VOXT_UPDATE_EVERY_HOURS} 小时`)}</text>
