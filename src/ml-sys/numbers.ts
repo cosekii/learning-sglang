@@ -2516,3 +2516,51 @@ if (NAMED_AXES_FRAGMENT_EXAMPLE.row !== DATA_LAYOUT_NAMED_AXES_EXAMPLE.row
   || NAMED_AXES_FRAGMENT_NEIGHBOUR.logical !== 42 || NAMED_AXES_FRAGMENT_NEIGHBOUR.fragmentSlot !== 0) {
   throw new Error('register fragment cell-43 worked example drifted');
 }
+
+// Chapter 44 Step 3: replication versus offset on the source's 2×2 GPU mesh.
+// Sources: Awesome kernels/data_layout.md:310-361 and MLC lines 355-420.
+export const NAMED_AXES_MESH = {
+  rows: 2,
+  columns: 2,
+  logicalY: 1,
+  logicalRow: 2,
+  logicalColumn: 3,
+  rowStride: 8,
+  columnStride: 1,
+  replicas: 2,
+  offset: 1,
+};
+export const NAMED_AXES_MESH_LOCAL_OFFSET = NAMED_AXES_MESH.logicalRow * NAMED_AXES_MESH.rowStride
+  + NAMED_AXES_MESH.logicalColumn * NAMED_AXES_MESH.columnStride;
+export const NAMED_AXES_MESH_CELLS = Array.from({ length: NAMED_AXES_MESH.rows * NAMED_AXES_MESH.columns }, (_, index) => ({
+  x: index % NAMED_AXES_MESH.columns,
+  y: Math.floor(index / NAMED_AXES_MESH.columns),
+}));
+export const NAMED_AXES_MESH_BASE = { x: 0, y: NAMED_AXES_MESH.logicalY, localOffset: NAMED_AXES_MESH_LOCAL_OFFSET };
+export const NAMED_AXES_MESH_REPLICAS = Array.from({ length: NAMED_AXES_MESH.replicas }, (_, replica) => ({
+  replica,
+  x: replica,
+  y: NAMED_AXES_MESH.logicalY,
+  localOffset: NAMED_AXES_MESH_LOCAL_OFFSET,
+}));
+export const NAMED_AXES_MESH_OFFSET = {
+  x: NAMED_AXES_MESH.offset,
+  y: NAMED_AXES_MESH.logicalY,
+  localOffset: NAMED_AXES_MESH_LOCAL_OFFSET,
+};
+
+if (NAMED_AXES_MESH_LOCAL_OFFSET !== 19 || NAMED_AXES_MESH_CELLS.length !== 4
+  || NAMED_AXES_MESH_REPLICAS.length !== 2 || NAMED_AXES_MESH_REPLICAS[0].x !== 0 || NAMED_AXES_MESH_REPLICAS[1].x !== 1
+  || NAMED_AXES_MESH_REPLICAS.some((device) => device.localOffset !== 19 || device.y !== 1)
+  || NAMED_AXES_MESH_OFFSET.x !== 1 || NAMED_AXES_MESH_OFFSET.y !== 1 || NAMED_AXES_MESH_OFFSET.localOffset !== 19) {
+  throw new Error('GPU-mesh replication and offset example drifted');
+}
+
+export const NAMED_AXES_TMEM_REPLICATION = { replicas: 4, stride: 32 };
+export const NAMED_AXES_TMEM_REPLICA_OFFSETS = Array.from({ length: NAMED_AXES_TMEM_REPLICATION.replicas }, (_, replica) => replica * NAMED_AXES_TMEM_REPLICATION.stride);
+export const NAMED_AXES_TMEM_REPLICA_IDS = NAMED_AXES_TMEM_REPLICA_OFFSETS.map((_, replica) => replica).join(',');
+export const NAMED_AXES_TMEM_REPLICA_OFFSETS_TEXT = NAMED_AXES_TMEM_REPLICA_OFFSETS.join(',');
+
+if (NAMED_AXES_TMEM_REPLICA_IDS !== '0,1,2,3' || NAMED_AXES_TMEM_REPLICA_OFFSETS_TEXT !== '0,32,64,96') {
+  throw new Error('TMEM replication offsets drifted');
+}

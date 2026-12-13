@@ -5,9 +5,10 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { DATA_LAYOUT_NAMED_AXES_EXAMPLE, NAMED_AXES_FRAGMENT } from '../../ml-sys/numbers';
+  import { DATA_LAYOUT_NAMED_AXES_EXAMPLE, NAMED_AXES_FRAGMENT, NAMED_AXES_MESH_LOCAL_OFFSET, NAMED_AXES_TMEM_REPLICATION } from '../../ml-sys/numbers';
   import NamedTmem from './NamedTmem.svelte';
   import NamedFragment from './NamedFragment.svelte';
+  import NamedReplication from './NamedReplication.svelte';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -30,9 +31,18 @@
     { en: `Column ${fragment.column} is second in that pair, so fragment slot=${fragment.fragmentSlot}.`, phoneEn: `second in pair → slot ${fragment.fragmentSlot} (count from 0)`, zh: `第 ${fragment.column} 列是这对的第 2 个，从 0 数就是 slot ${fragment.fragmentSlot}。`, phoneZh: `一对里的第 2 个 → slot ${fragment.fragmentSlot}` },
     { en: 'Lane ID chooses the owner; @reg chooses its local slot.', phoneEn: `owner = lane ${fragment.laneId} · local place = slot ${fragment.fragmentSlot}`, zh: 'lane ID 选拥有者，@reg 选这个 lane 里的 slot。', phoneZh: `lane ${fragment.laneId} 拥有，局部 slot ${fragment.fragmentSlot} 定位` },
   ];
+  const replicationActions: Localized[] = [
+    { en: `R[${NAMED_AXES_TMEM_REPLICATION.replicas}:${NAMED_AXES_TMEM_REPLICATION.stride}@TLane] makes ${NAMED_AXES_TMEM_REPLICATION.replicas} copies. The GPU mesh compares R and O independently.`, phoneEn: `R${NAMED_AXES_TMEM_REPLICATION.replicas} = ${NAMED_AXES_TMEM_REPLICATION.replicas} copies · independent R/O`, zh: `R[${NAMED_AXES_TMEM_REPLICATION.replicas}:${NAMED_AXES_TMEM_REPLICATION.stride}@TLane] 做出 ${NAMED_AXES_TMEM_REPLICATION.replicas} 个副本，GPU mesh 独立对照 R 和 O。`, phoneZh: `R${NAMED_AXES_TMEM_REPLICATION.replicas} = ${NAMED_AXES_TMEM_REPLICATION.replicas} 个副本 · 独立 R/O` },
+    { en: 'R assigns replica IDs 0 and 1 along gpuid_x, adding a second copy.', phoneEn: 'R: r=0 keeps · r=1 adds a copy', zh: 'R 沿 gpuid_x 给副本编号 0 和 1，新增第二个副本。', phoneZh: 'R：r=0 保留，r=1 新增副本' },
+    { en: `Replication keeps one logical value in two physical places, both at local m=${NAMED_AXES_MESH_LOCAL_OFFSET}.`, phoneEn: `R: 1 value → 2 copies · m=${NAMED_AXES_MESH_LOCAL_OFFSET} in both`, zh: `replication 让同一个值有两个物理副本，局部 m 都是 ${NAMED_AXES_MESH_LOCAL_OFFSET}。`, phoneZh: `R：一个值 → 两个副本，m 都是 ${NAMED_AXES_MESH_LOCAL_OFFSET}` },
+    { en: 'Offset shifts the base from (0,1) to (1,1); the old position is empty.', phoneEn: 'O: (0,1) → (1,1) · old empty', zh: 'offset 把位置从 (0,1) 挪到 (1,1)，原位置空了。', phoneZh: 'O：(0,1) → (1,1)，原位置空了' },
+    { en: `Offset leaves one physical copy at local m=${NAMED_AXES_MESH_LOCAL_OFFSET}; it creates no second copy.`, phoneEn: `O: 1 value · 1 copy · m=${NAMED_AXES_MESH_LOCAL_OFFSET}`, zh: `offset 只留下一个局部 m=${NAMED_AXES_MESH_LOCAL_OFFSET} 的副本，没有新增。`, phoneZh: `O：一个值 · 一个副本 · m=${NAMED_AXES_MESH_LOCAL_OFFSET}` },
+    { en: 'R means more places; O means one moved place.', phoneEn: 'R = more places · O = moved place', zh: 'R 是多处都有，O 是位置挪了。', phoneZh: 'R 多处都有，O 挪位置' },
+  ];
   const steps = [
     { caption: 'TMEM uses lane and column coordinates. One linear address cannot name both.', captionZh: 'TMEM 用 lane 和 column 两个坐标。一个整数不能同时表示它们。', actions: tmemActions, desktopH: 580, phoneH: 400 },
     { caption: `A fragment splits a tile across lanes. Cell ${fragment.logical} maps to lane ${fragment.laneId}, slot ${fragment.fragmentSlot}.`, captionZh: `fragment 把 tile 分给多个 lane。格子 ${fragment.logical} 在 lane ${fragment.laneId} 的 slot ${fragment.fragmentSlot}。`, actions: fragmentActions, desktopH: 580, phoneH: 400 },
+    { caption: 'In the GPU mesh, replication makes two copies; offset moves one without copying.', captionZh: 'GPU mesh 里，replication 做出两个副本，offset 只挪位置。', actions: replicationActions, desktopH: 580, phoneH: 400 },
   ];
 
   let step = $state(0);
@@ -87,11 +97,13 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? captionZh : caption}>
-      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 12 : 10} />{/if}
+      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone && step === 2 ? 260 : phone ? 230 : 640} y={phone ? 12 : 10} />{/if}
       {#if step === 0}
         <NamedTmem {phone} {phase} action={actionText} />
-      {:else}
+      {:else if step === 1}
         <NamedFragment {phone} {phase} action={actionText} />
+      {:else}
+        <NamedReplication {phone} {phase} action={actionText} />
       {/if}
     </svg>
   </div>

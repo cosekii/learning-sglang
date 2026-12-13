@@ -93,3 +93,56 @@ The source writes integer division as `col//2` and remainder as `col%2`. The sta
 ### Next
 
 Step 3 distinguishes replication, which records several physical copies, from offset, which shifts one position without creating a copy.
+
+## Step 3 · R adds places, O moves one place
+
+> **In one line:** In the GPU-mesh comparison, replication puts one logical value in two physical locations; offset moves its single location without making another copy.
+
+### On the stage
+
+- A 2 × 2 GPU mesh is four GPUs identified by `(@gpuid_x,@gpuid_y)`. The base gives each logical value one position. Blue marks that original position; orange marks a position added by replication or selected by the offset.
+- The opening answers Step 2’s four-copy question directly: `R[4:32@TLane]` gives replica indices `r=0,1,2,3`, TLane offsets `0,32,64,96`, and four physical copies. This general R rule is separate from the two-copy GPU-mesh comparison below.
+- The shared input is `(y=1,row=2,col=3)`. The base layout maps it to `gpuid_y=1` and local `m=2×8+3=19`, on device `(0,1)`. The same input feeds the R and O panels independently; they are alternative outcomes, not two events in one sequence.
+- The R panel shows `R[2:1@gpuid_x]`. Replica index `r=0` keeps device `(0,1)`, and `r=1` adds device `(1,1)`. The final count is one logical value and two physical copies, both at local offset 19.
+- The O panel independently applies `O[1@gpuid_x]`. It shifts the original value from `(0,1)` to `(1,1)`. The old device is empty, one physical copy remains, and its local offset is still 19.
+- The final lines retain the R4 offsets `0,32,64,96` and the comparison: R means more physical places; O means one moved place and no new copy. Phones keep the same records and place the R4 replica IDs and offsets below the two panels.
+
+### Formula and symbols
+
+$$base=S[(2,4,8):(1@gpuid_y,8@m,1@m)]$$
+
+$$m=2\cdot8+3=19$$
+
+$$R[2:1@gpuid_x]:\quad D_R=\{(0,1),(1,1)\},\qquad |D_R|=2$$
+
+$$O[1@gpuid_x]:\quad D_O=\{(1,1)\},\qquad |D_O|=1$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $m$ | Local linear offset inside a device | `row×8+col` in the base layout |
+| $@gpuid_x$ | Device axis shifted by this example’s R and O terms | The pinned GPU-mesh example |
+| $@gpuid_y$ | Device axis used by the base layout | The pinned base layout |
+| $r$ | Independent replica index, `0…n−1`; R4 uses `0,1,2,3`, and mesh R2 uses `0,1` | The pinned definition of `R[n:s@axis]` |
+| $D_R$ | Set of devices holding the value after replication | The R panel |
+| $D_O$ | Set holding the value after the fixed offset | The O panel |
+| $\lvert D_R\rvert$ | Number of physical copies after replication, 2 | Two device cards in the R panel |
+| $\lvert D_O\rvert$ | Number of physical copies after offset, 1 | One occupied device card in the O panel |
+
+In `R[4:32@TLane]`, 4 gives replica indices `r=0,1,2,3`, and 32 is the stride between their TLane positions, yielding `0,32,64,96`. In `R[2:1@gpuid_x]`, 2 is the number of replica indices and 1 is the per-index stride along `@gpuid_x`. Thus `r=0` and `r=1` produce x positions 0 and 1. In `O[1@gpuid_x]`, 1 is one fixed translation along that axis. R adds physical locations without adding logical data; O changes the location without adding a copy.
+
+### The numbers on the stage
+
+- General replication example: `R[4:32@TLane]`, replica indices `0,1,2,3`, TLane offsets `0,32,64,96`, four physical copies.
+- Mesh: `2 × 2 = 4` devices, each named by `(x,y)`.
+- Shared input: `(y,row,col)=(1,2,3)`, so `gpuid_y=1` and `m=2×8+3=19`.
+- Base: device `(0,1)`, local offset 19.
+- Replication: devices `(0,1)` and `(1,1)`, two physical copies, both at local offset 19.
+- Offset: device `(1,1)` only, one physical copy at local offset 19; `(0,1)` is empty.
+
+### Source and scope
+
+`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:310-361` and `mlc-ai/modern-gpu-programming-for-mlsys/chapter_data_layout/index.md:355-420` define the R notation and this exact GPU-mesh comparison at the pinned commits. This step uses that source example directly. The scale-factor values and broadcast instruction behind the R4 example are not expanded; only its replica indices and offsets are shown. Real multi-GPU execution, communication cost and performance are not expanded in this deep dive. No model or GPU ran.
+
+### Next
+
+This closes the data-layout part. Use R when one logical value has several physical copies; use O when one position shifts without a new copy. No later chapter is promised here.

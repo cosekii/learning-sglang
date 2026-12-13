@@ -3,7 +3,7 @@ import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4988/learning-sglang/ml-sys/ch/44-named-axes-layout/';
 const STEP = Number(process.env.STEP || 1);
-if (![1, 2].includes(STEP)) throw new Error('STEP must be 1 or 2');
+if (![1, 2, 3].includes(STEP)) throw new Error('STEP must be 1, 2 or 3');
 const TOTAL = Number(process.env.TOTAL || 1);
 const FINAL_PHASE = 5;
 const OUT = new URL('../.bot/out/ml44-audit/', import.meta.url).pathname;
@@ -114,7 +114,21 @@ const stateExpression = `(() => {
 })()`;
 new Function(stateExpression);
 
-function expectedMechanism(phase, reduced) {
+function expectedMechanism(phase, reduced, phone = false) {
+  if (STEP === 3) return {
+    'mesh-r': 4,
+    'mesh-o': 4,
+    'r-four': 1,
+    'r-four-detail': phone ? 1 : 0,
+    replica: reduced || phase >= 1 ? 1 : 0,
+    'r-count': reduced || phase >= 2 ? 1 : 0,
+    offset: reduced || phase >= 3 ? 1 : 0,
+    'o-count': reduced || phase >= 4 ? 1 : 0,
+    recap: phase === 5 ? 1 : 0,
+    addedR: reduced || phase >= 1 ? 1 : 0,
+    addedO: reduced || phase >= 3 ? 1 : 0,
+    emptyO: reduced || phase >= 3 ? 1 : 0,
+  };
   if (STEP === 2) return {
     logical: 64,
     lane: reduced || phase >= 1 ? 32 : 0,
@@ -180,20 +194,26 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         if (width < 600 && (state.controlsBottom > height + 1 || state.counterBottom > height + 1)) {
           fail(scope, `controls below viewport controls=${state.controlsBottom} counter=${state.counterBottom} height=${height}`);
         }
-        const expected = expectedMechanism(state.phase, reduced);
+        const expected = expectedMechanism(state.phase, reduced, width < 600);
         const count = (kind) => state.mechanism.filter((m) => m.kind === kind).length;
         const matched = (kind) => state.mechanism.filter((m) => m.kind === kind && m.state === 'matched').length;
         const owner = (kind) => state.mechanism.filter((m) => m.kind === kind && m.state === 'owner').length;
-        const kinds = STEP === 1 ? ['linear', 'tmem', 'dimensions', 'accumulator', 'mapping', 'next'] : ['logical', 'lane', 'slot', 'row-map', 'lane-map', 'slot-map', 'result', 'next'];
+        const added = (kind) => state.mechanism.filter((m) => m.kind === kind && m.state === 'added').length;
+        const empty = (kind) => state.mechanism.filter((m) => m.kind === kind && m.state === 'empty').length;
+        const kinds = STEP === 1 ? ['linear', 'tmem', 'dimensions', 'accumulator', 'mapping', 'next'] : STEP === 2 ? ['logical', 'lane', 'slot', 'row-map', 'lane-map', 'slot-map', 'result', 'next'] : ['mesh-r', 'mesh-o', 'r-four', 'r-four-detail', 'replica', 'r-count', 'offset', 'o-count', 'recap'];
         for (const kind of kinds) {
           if (count(kind) !== expected[kind]) fail(scope, `phase ${state.phase} ${kind}=${count(kind)}, expected ${expected[kind]}`);
         }
         if (STEP === 1 && (matched('linear') !== expected.matchedLinear || matched('tmem') !== expected.matchedTmem)) fail(scope, `phase ${state.phase} selected coordinate mismatch`);
         if (STEP === 2 && (matched('logical') !== expected.matchedLogical || owner('lane') !== expected.ownerLane || matched('slot') !== expected.matchedSlot)) fail(scope, `phase ${state.phase} fragment selection mismatch`);
-        const requiredFinal = STEP === 1 ? ['128', '512', '256', '35@m', '2@TLane', '3@TCol', 'cell 43', 'lane ID', 'fragment slot'] : ['64', '32', '43', '5×8+3', '8÷2=4', '0,1→0', '5×4+1', '21@laneid', '1@reg', '0–63', 'TMEM', 'slot'];
+        if (STEP === 3 && (added('mesh-r') !== expected.addedR || added('mesh-o') !== expected.addedO || empty('mesh-o') !== expected.emptyO)) fail(scope, `phase ${state.phase} replication/offset state mismatch`);
+        const requiredFinal = STEP === 1 ? ['128', '512', '256', '35@m', '2@TLane', '3@TCol', 'cell 43', 'lane ID', 'fragment slot'] : STEP === 2 ? ['64', '32', '43', '5×8+3', '8÷2=4', '0,1→0', '5×4+1', '21@laneid', '1@reg', '0–63', 'TMEM', 'slot'] : lang === 'zh' ? ['R[4:32@TLane]', 'r=0,1,2,3', '0,32,64,96', '4 个副本', 'R[2:1@gpuid_x]', 'O[1@gpuid_x]', '2×8+3=19', '(0,1)', '(1,1)', 'm=19', 'r=1', '副本', '为空', '不新增副本'] : ['R[4:32@TLane]', 'r=0,1,2,3', '0,32,64,96', '4 copies', 'R[2:1@gpuid_x]', 'O[1@gpuid_x]', '2×8+3=19', '(0,1)', '(1,1)', 'm=19', 'r=1', 'copies', 'copy', 'empty', 'no new copy'];
         if (state.phase === FINAL_PHASE) for (const required of requiredFinal) {
           if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
         }
+        if (state.phase === FINAL_PHASE && STEP === 3 && entry === 'previous' && (!state.visibleText.includes('R[4:32@TLane]') || !state.visibleText.includes('r=0,1,2,3') || !state.visibleText.includes('0,32,64,96'))) fail(scope, 'four-copy handoff missing');
+        if (state.phase === FINAL_PHASE && STEP === 3 && !state.captionText.includes('GPU mesh')) fail(scope, 'caption leaves the two-copy example unscoped');
+        if (state.phase === FINAL_PHASE && STEP === 3 && lang === 'zh' && state.visibleText.includes('same input')) fail(scope, 'English recap leaked into Chinese final');
         if (state.phase === FINAL_PHASE || (state.phase === (STEP === 1 ? 2 : 3) && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)))) {
           writeFileSync(`${OUT}s${STEP}-${scope}-${state.phase === FINAL_PHASE ? 'final' : 'mid'}.png`, await page.screenshot());
         }
