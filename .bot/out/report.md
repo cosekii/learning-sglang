@@ -51,6 +51,23 @@ PNG 未目检，真实儿童冷读与人工视觉未跑；Ch.43 仍 `ready:false
 已推 `667e569e` 到 `origin/tutorials`。
 ---
 
+## 2026-12-13 13:03 PST · lane k1 · Omni Ch.22 Step 3：三个强度值变成 12、6、23
+
+- **范围与选单**：开始 HEAD＝`a1469929`，工作树干净。按主人指定制作 **Ch.22 Step 3** 和 Step 2→3 接缝，同步共享数字、双语 deep／MDX、生成 transcript、定向审计、独立本地代理和本报告；不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/omni/chapters.ts` 与 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
+- **机制与来源**：固定 `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`。沿用同一流，seq=6 收 A6、答 A5，回指 **Ch. 21 Step 2** 的一帧延迟，A4 历史继续。公开默认强度值 style 1.4、audio 0.6、role 3.6 经 `(1.4+1)÷0.2=12`、`(0.6−0)÷0.1=6`、`(3.6+1)÷0.2=23` 变成三个 guidance tokens。`architecture.py:43-50,87-95,108-110` 给出关系、档距和默认值；`engine.py:126-136` 按序传入；`depthformer.py:407-474` 计算 guidance 与 style 分支，`:515-518` 读取 A4 tokens。12 个 style 值与 style guidance token 12 是不同对象。seq=6 是源码推演续例，不是公开测试输出；没有运行其他强度值、A/B 音频、Python 测试、模型或 GPU。
+- **易读整改与复审**：初稿并列 guidance scale、guidance token、strength bin，手机又写 `12 × value 3` 和 `12 + 6 + 23`，容易被读成乘法与求和。最终舞台用白话 `strength value` 与 `strength level`，只保留 `guidance token` 一个新术语；手机拆成 `12 values`／`all 3`，结果写成 `tokens 12, 6, 23 → model inputs`。双语 deep 的回指改为 Ch. 21 Step 2，中文改为 `conditioning 总和`，桌面标题改为 `STRENGTH VALUES BECOME GUIDANCE TOKENS`。general reviewer 逐项复审后 **scoped GO，剩余 must-fix 0、内容洞 0、DOM／几何显示洞 0**。R1：「三个强度值变成 12、6、23，与 A4 历史一起供 seq=6 回答 A5。」作者侧记 **R1–R5＝10/10、原十二项非视觉项＝20/20、文本洞 0、最终 DOM／几何洞 0**；R6、#4／#5、可靠 PNG 视觉检查与真实儿童冷读 unrun，不记整步总分。scoped M/S/F/X＝**1/0/0/0**。
+- **独立文字与图像代理**：本地 `qwen3:30b-a3b-instruct-2507-q4_K_M` 最终只读 Steps 1–3 caption＋stage，原答 `.bot/out/omni22-independent/coldread-s3-final2.json` 为 **PASS、0 unresolved content holes**，不是实际儿童冷读。`qwen2.5vl:7b` 最终 6 次请求均 HTTP 200，原答 `.bot/out/omni22-independent/visual-s3-final2.json`：英文布局 overlap/crop/sub10px 均 NO，中文 390 报「鼓声／role drums 轻微重叠」，同时 crop=0、sub10px=0，与 DOM `overlaps=[]` 不一致。当前写作模型不能读 PNG，不能把代理冲突写成视觉通过；**R6、#4／#5、可靠视觉检查仍 unrun，交主人目检**。
+- **最终机械门**：最终 `ready:false` 树上 `npm run build` **135 页**通过。scoped 检查临时使用 `ready:true`，结束后已恢复并移除 transcript 索引。Ch.22 transcript 连跑两次 SHA-256 均为 `ada999fad9dac57114e23829a785db899ec99983a8bc24991c5d5cfb0a00f20d`，**3 步、0 flags**；Step 3 readability **0 机械问题**；deep-check **ok（3 steps）**；zh-check **all clear**；英文整章及中文 Step 3 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **逐相、入口、drawer 与回归**：`.bot/out/omni22-audit/report-s3.json` 记录 **13 stage entries、55 ordinary＋2 reduced＝57 stage states、8 deep entries、`failures=[]`**，覆盖英中桌面、英中三宽手机、direct／previous、reduced-motion 和英中四宽 drawer。探针逐相核对 12、6、23 的出现顺序、A6→A5、A4 历史、caption／ARIA、出界／重叠、字号、手机控件和 drawer 焦点／公式／表格。最低可见 SVG 桌面 **10.999997 CSS px**、手机 **10.591974 CSS px**，手机 controls 最大底边 **841.96875 px**。Step 1 回归 **34 states**、Step 2 回归 **46 states**，均零失败。`NEGATIVE=1 SKIP_DEEP=1 STEP=3 TOTAL=3 OUT=.bot/out/omni22-negative-s3-final ...` 在五相均检出 `7,680 ≠ 7,681`，shell 断言退出码严格为 **1**。
+- **图像、环境与剩余**：代表图 `.bot/out/omni22-audit/s3-en-1440-direct-final.png` 与 `.bot/out/omni22-audit/s3-zh-390-direct-final.png` 已生成并验明 `03 / 03` 和终相；未把代理回答当成主人视觉验收。未运行真实 SGLang-Omni、公开 Python 测试、Realtime session、模型、GPU、CI、全站回归、辅助技术、真实儿童冷读或主人最终视觉验收。自起 **4966** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4966`，打开 `http://localhost:4966/learning-sglang/omni/ch/22-magenta-rt3-live-controls/?step=3`。本步收束现场音乐部分，当前没有下一章 roster；不自行把本章改为 ready。
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.22 Step 3：1.4、0.6、3.6 分别变成 12、6、23，与 A4 历史一起供 seq=6 回答 A5。
+本地 qwen3 文字代理 0 洞，general reviewer 终审 scoped GO；build、双跑 transcript、readability、deep-check、zh-check、mobile 通过。
+矩阵 57 stage states＋8 deep states 零失败，Steps 1／2 回归通过，负控退出码 1。
+中文 VLM 与 DOM 冲突，R6、#4／#5、可靠 PNG 视觉检查与真实儿童冷读 unrun；Ch.22 保持 `ready:false`。
+
+---
+
 ## 2026-12-13 12:25 PST · lane k1 · Omni Ch.22 Step 2 跟进：独立文字代理与图像边界
 
 - **声音出处**：双语 deep 的 A3 SOUND 说明补上实际输出链：`session_hooks.py:282-330` 把帧转成 PCM16，调用 `append.context.emit(TimedChunk(AUDIO, …))` 并推进 `emitted_samples`；`realtime.py:87-108` 把非空 payload 转成 `AudioDelta`。台上「发出」只指进入输出路径，不声称客户端已经播放。

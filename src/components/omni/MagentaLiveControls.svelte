@@ -11,6 +11,11 @@
     MRT3_CONTROL_SEQ5_ANSWERED_SAMPLE, MRT3_CONTROL_STYLE_TOKEN,
     MRT3_CONTROL_STYLE_TOKEN_COUNT, MRT3_CONTROL_DEFAULT_SEED, MRT3_CONTROL_SEED,
     MRT3_CONTROL_NEXT_FRAME_INDEX, MRT3_CONTROL_AFTER_FRAME_INDEX,
+    MRT3_GUIDANCE_ANSWER_SEQ, MRT3_GUIDANCE_ANSWER_INPUT,
+    MRT3_STYLE_GUIDANCE_SCALE, MRT3_AUDIO_GUIDANCE_SCALE, MRT3_ROLE_GUIDANCE_SCALE,
+    MRT3_STYLE_GUIDANCE_MIN, MRT3_AUDIO_GUIDANCE_MIN, MRT3_ROLE_GUIDANCE_MIN,
+    MRT3_STYLE_GUIDANCE_STEP, MRT3_AUDIO_GUIDANCE_STEP, MRT3_ROLE_GUIDANCE_STEP,
+    MRT3_STYLE_GUIDANCE_TOKEN, MRT3_AUDIO_GUIDANCE_TOKEN, MRT3_ROLE_GUIDANCE_TOKEN,
   } from '../../omni/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -21,6 +26,25 @@
   }, {
     caption: `The update replaces the controls, not the stream's history. A4 uses new controls, A3's saved model values, and next frame number ${MRT3_CONTROL_NEXT_FRAME_INDEX}.`,
     captionZh: `更新替换控制，不清空流的历史。A4 用新控制、A3 保存的模型值和帧号 ${MRT3_CONTROL_NEXT_FRAME_INDEX}。`,
+  }, {
+    caption: `Three strength values set each input's influence on A${MRT3_GUIDANCE_ANSWER_INPUT}. They become guidance tokens ${MRT3_STYLE_GUIDANCE_TOKEN}, ${MRT3_AUDIO_GUIDANCE_TOKEN}, and ${MRT3_ROLE_GUIDANCE_TOKEN}; A4's history continues.`,
+    captionZh: `三个强度值控制 A${MRT3_GUIDANCE_ANSWER_INPUT} 的输入。它们变成 ${MRT3_STYLE_GUIDANCE_TOKEN}、${MRT3_AUDIO_GUIDANCE_TOKEN}、${MRT3_ROLE_GUIDANCE_TOKEN}，A4 历史继续。`,
+  }];
+  const guidancePanels = [{
+    kind: 'style', name: 'STYLE', nameZh: '风格', scale: MRT3_STYLE_GUIDANCE_SCALE,
+    min: MRT3_STYLE_GUIDANCE_MIN, step: MRT3_STYLE_GUIDANCE_STEP,
+    token: MRT3_STYLE_GUIDANCE_TOKEN, reveal: 1,
+    source: `12 values, all ${MRT3_CONTROL_STYLE_TOKEN}`, sourceZh: `12 个值，都是 ${MRT3_CONTROL_STYLE_TOKEN}`,
+  }, {
+    kind: 'audio', name: 'INPUT AUDIO', nameZh: '输入音频', scale: MRT3_AUDIO_GUIDANCE_SCALE,
+    min: MRT3_AUDIO_GUIDANCE_MIN, step: MRT3_AUDIO_GUIDANCE_STEP,
+    token: MRT3_AUDIO_GUIDANCE_TOKEN, reveal: 2,
+    source: `input A${MRT3_GUIDANCE_ANSWER_SEQ}`, sourceZh: `输入 A${MRT3_GUIDANCE_ANSWER_SEQ}`,
+  }, {
+    kind: 'drums', name: 'DRUMS', nameZh: '鼓声', scale: MRT3_ROLE_GUIDANCE_SCALE,
+    min: MRT3_ROLE_GUIDANCE_MIN, step: MRT3_ROLE_GUIDANCE_STEP,
+    token: MRT3_ROLE_GUIDANCE_TOKEN, reveal: 3,
+    source: `role ${MRT3_CONTROL_ROLE}`, sourceZh: `role ${MRT3_CONTROL_ROLE}`,
   }];
   const panels = [{
     seq: MRT3_CONTROL_UPDATE_SEQ,
@@ -63,7 +87,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [4, 4], PHASE_MS = 1800, REST_MS = 2400;
+  const PHASE_COUNTS = [4, 4, 5], PHASE_MS = 1800, REST_MS = 2400;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -160,7 +184,7 @@
         {/if}
         <text x="160" y="326" text-anchor="middle" class="footnote">{t('public control test · source-derived · not run', '公开控制测试 · 按源码推演 · 未运行')}</text>
       {/if}
-      {:else}
+      {:else if step === 1}
       <text x={phone ? 14 : 30} y={phone ? 18 : 28} class="title">{t(phone ? 'NEW CONTROLS' : 'NEW CONTROLS, SAME STREAM HISTORY', phone ? '新控制 · 历史不变' : '新控制，流的历史不变')}</text>
       <text x={phone ? 14 : 30} y={phone ? 42 : 58} class="pt">·</text>
       <text x={phone ? 26 : 42} y={phone ? 42 : 58} class="small">{t('previous_tokens = saved model values · not sound', 'previous_tokens = 保存的模型值 · 不是声音')}</text>
@@ -243,6 +267,76 @@
           <text x="160" y="306" text-anchor="middle" class="small strong">{t('How much should role, style + input change A5?', 'role、style 和输入对 A5 的影响有多强？')}</text>
         {/if}
         <text x="160" y="326" text-anchor="middle" class="footnote">{t('source-derived state changes · not run', '按源码推演状态变化 · 未运行')}</text>
+      {/if}
+      {:else}
+      <text x={phone ? 14 : 30} y={phone ? 18 : 28} class="title">{t(phone ? 'GUIDANCE → TOKENS' : 'STRENGTH VALUES BECOME GUIDANCE TOKENS', phone ? '强度值 → 数字标签' : '三个强度值变成三个数字标签')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 42 : 58} class="pt">·</text>
+      <text x={phone ? 26 : 42} y={phone ? 42 : 58} class="small">{t(phone ? 'strength value = influence of one input' : 'strength value = how strongly one input guides the answer', phone ? '强度值 = 一个输入的影响强度' : '强度值 = 一个输入对回答的影响强度')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 62 : 80} class="pt">·</text>
+      <text x={phone ? 26 : 42} y={phone ? 62 : 80} class="small">{t(phone ? 'guidance token = whole-number strength level' : 'guidance token = whole-number label for one strength level', phone ? '数字标签 = 某一档强度的整数编号' : '数字标签 = 某一档强度的整数编号')}</text>
+
+      {#if !phone}
+        {#each guidancePanels as panel, i}
+          {@const x = 30 + i * 225}
+          {@const ready = phase >= panel.reveal}
+          <g data-guidance-kind={panel.kind} data-guidance-token={ready ? panel.token : 'waiting'}>
+            <rect x={x} y="104" width="210" height="170" rx="10" fill={ready ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === panel.reveal ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === panel.reveal ? 2 : 1} />
+            <text x={x + 12} y="126" class="small strong">{t(panel.name, panel.nameZh)}</text>
+            <text x={x + 12} y="152" class="tag">{t(panel.source, panel.sourceZh)}</text>
+            <text x={x + 12} y="178" class="small">strength value = {panel.scale.toFixed(1)}</text>
+            {#if ready}
+              <text x={x + 12} y="204" class="code">({panel.scale.toFixed(1)} {panel.min < 0 ? '+' : '−'} {Math.abs(panel.min)}) ÷ {panel.step.toFixed(1)} = {panel.token}</text>
+              <text x={x + 12} y="230" class="small strong">guidance token = {panel.token}</text>
+            {:else}
+              <text x={x + 12} y="204" class="code">level: waiting</text>
+              <text x={x + 12} y="230" class="small strong">guidance token: ?</text>
+            {/if}
+            <text x={x + 12} y="254" class="tag">level start {panel.min} · level step {panel.step.toFixed(1)}</text>
+          </g>
+        {/each}
+        {#if phase >= 4}
+          <g data-step3-result="a5">
+            <text x="360" y="302" text-anchor="middle" class="small strong">style values, role, A{MRT3_GUIDANCE_ANSWER_SEQ}, guidance tokens {MRT3_STYLE_GUIDANCE_TOKEN}, {MRT3_AUDIO_GUIDANCE_TOKEN}, {MRT3_ROLE_GUIDANCE_TOKEN} → model inputs</text>
+            <text x="360" y="330" text-anchor="middle" class="small strong">seq={MRT3_GUIDANCE_ANSWER_SEQ} · INPUT A{MRT3_GUIDANCE_ANSWER_SEQ} → answers A{MRT3_GUIDANCE_ANSWER_INPUT} · those inputs + A4 history</text>
+            <text x="360" y="360" text-anchor="middle" class="small strong">{t('New controls shape future answers.', '新控制影响未来的回答。')}</text>
+            <text x="360" y="388" text-anchor="middle" class="small strong">{t("Sent sound and each stream's own history stay with that stream.", '已发出的声音和每条流自己的历史仍属于各自的流。')}</text>
+          </g>
+        {/if}
+        <text x="360" y="454" text-anchor="middle" class="footnote">{t('Guidance tokens are not style values or audio codes · strength is not loudness or probability', 'guidance tokens 不是 style 值或 audio codes · 强度不是响度或概率')}</text>
+        <text x="360" y="470" text-anchor="middle" class="footnote">{t('Public defaults · source-derived continuation · no A/B model or GPU run', '公开默认值 · 按源码推演续例 · 未做 A/B 模型或 GPU 运行')}</text>
+      {:else}
+        {#each guidancePanels as panel, i}
+          {@const x = 8 + i * 105}
+          {@const ready = phase >= panel.reveal}
+          <g data-guidance-kind={panel.kind} data-guidance-token={ready ? panel.token : 'waiting'}>
+            <rect x={x} y="100" width="94" height="156" rx="7" fill={ready ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === panel.reveal ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === panel.reveal ? 2 : 1} />
+            <text x={x + 6} y="120" class="tag strong">{t(panel.name, panel.nameZh)}</text>
+            {#if panel.kind === 'style'}
+              <text x={x + 6} y="138" class="tag">{MRT3_CONTROL_STYLE_TOKEN_COUNT} values</text>
+              <text x={x + 6} y="152" class="tag">all {MRT3_CONTROL_STYLE_TOKEN}</text>
+            {:else}
+              <text x={x + 6} y="138" class="tag">{t(panel.source, panel.sourceZh)}</text>
+            {/if}
+            <text x={x + 6} y="166" class="tag">strength={panel.scale.toFixed(1)}</text>
+            {#if ready}
+              <text x={x + 6} y="184" class="tag">({panel.scale.toFixed(1)}{panel.min < 0 ? '+' : '−'}{Math.abs(panel.min)})÷{panel.step.toFixed(1).replace('0.', '.')}={panel.token}</text>
+              <text x={x + 6} y="202" class="tag strong">token={panel.token}</text>
+            {:else}
+              <text x={x + 6} y="184" class="tag">level: waiting</text>
+              <text x={x + 6} y="202" class="tag strong">token: ?</text>
+            {/if}
+            <text x={x + 6} y="220" class="tag">start {panel.min}</text>
+            <text x={x + 6} y="238" class="tag">level step {panel.step.toFixed(1).replace('0.', '.')}</text>
+          </g>
+        {/each}
+        {#if phase >= 4}
+          <g data-step3-result="a5">
+            <text x="160" y="270" text-anchor="middle" class="small strong">tokens {MRT3_STYLE_GUIDANCE_TOKEN}, {MRT3_AUDIO_GUIDANCE_TOKEN}, {MRT3_ROLE_GUIDANCE_TOKEN} → model inputs</text>
+            <text x="160" y="288" text-anchor="middle" class="small strong">seq={MRT3_GUIDANCE_ANSWER_SEQ} answers A{MRT3_GUIDANCE_ANSWER_INPUT} · A4 history continues</text>
+            <text x="160" y="306" text-anchor="middle" class="small strong">{t('future answers change · old sound + own history stay', '未来回答改变 · 旧声音和各自历史保留')}</text>
+          </g>
+        {/if}
+        <text x="160" y="326" text-anchor="middle" class="footnote">{t('guidance ≠ style/audio codes · not loudness · not run', 'guidance ≠ style/audio codes · 不是响度 · 未运行')}</text>
       {/if}
       {/if}
     </svg>

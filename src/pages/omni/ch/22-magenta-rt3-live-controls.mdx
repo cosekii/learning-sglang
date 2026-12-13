@@ -19,7 +19,9 @@ The update arrives before unit 4 with `apply_from_sample = 4 × 1,920 = 7,680`. 
 
 Step 2 follows the state around seq=5. Before configure, the public defaults have no role or style selected and seed 42 (`docs/cookbook/magenta_rt3.md:108-123`). The update writes role `drums`, style `[3] × 12` and seed `1,234`. `configure_streams` changes control and sampling fields without calling `reset_streams`, so `previous_tokens = A3` and `frame_index = 4` survive configure (`engine.py:114-149`; `depthformer.py:378-441`). Seq=5 reads input A5, the new controls and that history. Its frame step embeds the previous tokens, writes A4 tokens into `previous_tokens`, and increments `frame_index` to 5 (`depthformer.py:444-455,515-518,539-594`). The separate A3 audio chunk was already sent and is not rewritten. The stage follows only these two history fields and the sent audio; other state tensors stay outside its scope. This is a source-derived state trace, not output from the public test.
 
-Code references pin to `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`. The animation and arithmetic are source-derived. The next planned step asks how much role, style and input audio should change A5.
+Step 3 continues to seq=6, which receives A6 and answers A5. The update leaves the public default guidance scales unchanged: style 1.4, audio 0.6 and role 3.6. Their level starts and steps come from `architecture.py:87-95`, giving `(1.4 + 1) ÷ 0.2 = 12`, `(0.6 − 0) ÷ 0.1 = 6` and `(3.6 + 1) ÷ 0.2 = 23`. `configure_streams` rounds these values into guidance tokens, builds the conditioning sum from role and guidance embeddings, and computes the style branch separately (`engine.py:126-136`; `depthformer.py:407-474`). A guidance token labels a strength level; it is not one of the 12 style values or an audio code. The seq=6 continuation and the A4 history are source-derived, not public-test output. No alternative scale values, A/B audio, model or GPU were run.
+
+Code references pin to `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`. The animation and arithmetic are source-derived. Step 3 closes the live-music part: new controls shape future answers, while sent sound and each stream's own history stay with that stream.
 
 </details>
 
@@ -32,6 +34,8 @@ Code references pin to `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`. T
 
 第 2 步跟随 seq=5 前后的状态。configure 前，公开默认值未选 role 或 style，seed 为 42（`docs/cookbook/magenta_rt3.md:108-123`）。更新写入 role `drums`、style `[3] × 12` 和 seed `1,234`。`configure_streams` 改变控制和采样字段，但不调用 `reset_streams`，所以 `previous_tokens = A3` 和 `frame_index = 4` 在 configure 后保留（`engine.py:114-149`；`depthformer.py:378-441`）。seq=5 读取输入 A5、新控制和这份历史。帧步骤嵌入之前的 tokens，把 A4 tokens 写入 `previous_tokens`，并把 `frame_index` 增加到 5（`depthformer.py:444-455,515-518,539-594`）。单独的 A3 音频 chunk 已经发出，不会被改写。舞台只跟随这两个历史字段和已发出的音频，其他状态张量不在本步范围内。这是按源码推导的状态轨迹，不是公开测试的输出。
 
-代码出处固定到 `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`。动画和算式按源码推导。下一个规划步追问：role、style 和输入音频对 A5 的影响各有多强？
+第 3 步来到 seq=6：它收到 A6，回答 A5。更新保留公开默认强度值：style 1.4、audio 0.6、role 3.6。档位起点和档距来自 `architecture.py:87-95`，所以 `(1.4 + 1) ÷ 0.2 = 12`、`(0.6 − 0) ÷ 0.1 = 6`、`(3.6 + 1) ÷ 0.2 = 23`。`configure_streams` 把这些值换算成 guidance tokens，用 role 和 guidance embeddings 组成 conditioning 总和，并单独计算 style 分支（`engine.py:126-136`；`depthformer.py:407-474`）。guidance token 是强度档的编号，不是 12 个 style 值之一，也不是 audio code。seq=6 续例和 A4 历史按源码推导，不是公开测试输出。没有运行其他强度值、A/B 音频、模型或 GPU。
+
+代码出处固定到 `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`。动画和算式按源码推导。第 3 步收束现场音乐部分：新控制影响未来的回答，已发出的声音和每条流自己的历史仍属于各自的流。
 
 </details>

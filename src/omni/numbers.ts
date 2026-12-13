@@ -1356,6 +1356,24 @@ if (MRT3_CONTROL_UPDATE_SAMPLE <= MRT3_CONTROL_SEQ4_ANSWERED_SAMPLE || MRT3_CONT
 if (MRT3_CONTROL_UPDATE_SAMPLE !== MRT3_CONTROL_NEXT_FRAME_INDEX * MRT3_SAMPLES_PER_CHANNEL) {
   throw new Error('The seq=5 update must join the preserved history at frame 4');
 }
+// Public default guidance scales, binned to model-input tokens for the source-derived seq=6 continuation.
+export const MRT3_GUIDANCE_ANSWER_SEQ = MRT3_CONTROL_EFFECT_SEQ + 1;
+export const MRT3_GUIDANCE_ANSWER_INPUT = MRT3_GUIDANCE_ANSWER_SEQ - MRT3_ENCODER_LAG_FRAMES;
+export const MRT3_STYLE_GUIDANCE_SCALE = 1.4;
+export const MRT3_AUDIO_GUIDANCE_SCALE = 0.6;
+export const MRT3_ROLE_GUIDANCE_SCALE = 3.6;
+export const MRT3_STYLE_GUIDANCE_MIN = -1;
+export const MRT3_AUDIO_GUIDANCE_MIN = 0;
+export const MRT3_ROLE_GUIDANCE_MIN = -1;
+export const MRT3_STYLE_GUIDANCE_STEP = 0.2;
+export const MRT3_AUDIO_GUIDANCE_STEP = 0.1;
+export const MRT3_ROLE_GUIDANCE_STEP = 0.2;
+export const MRT3_STYLE_GUIDANCE_TOKEN = Math.round((MRT3_STYLE_GUIDANCE_SCALE - MRT3_STYLE_GUIDANCE_MIN) / MRT3_STYLE_GUIDANCE_STEP);
+export const MRT3_AUDIO_GUIDANCE_TOKEN = Math.round((MRT3_AUDIO_GUIDANCE_SCALE - MRT3_AUDIO_GUIDANCE_MIN) / MRT3_AUDIO_GUIDANCE_STEP);
+export const MRT3_ROLE_GUIDANCE_TOKEN = Math.round((MRT3_ROLE_GUIDANCE_SCALE - MRT3_ROLE_GUIDANCE_MIN) / MRT3_ROLE_GUIDANCE_STEP);
+if (MRT3_STYLE_GUIDANCE_TOKEN !== 12 || MRT3_AUDIO_GUIDANCE_TOKEN !== 6 || MRT3_ROLE_GUIDANCE_TOKEN !== 23 || MRT3_GUIDANCE_ANSWER_INPUT !== 5) {
+  throw new Error('The default guidance scales must map to tokens 12, 6 and 23 before seq=6 answers A5');
+}
 export const MRT3_MAX_STREAMS = 4;
 export const MRT3_STEP_ROWS = MRT3_MAX_STREAMS;
 export const MRT3_ONE_STREAM_LIVE = 1;

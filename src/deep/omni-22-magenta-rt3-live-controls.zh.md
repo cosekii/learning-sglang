@@ -99,6 +99,57 @@ $$\mathrm{A4}=\operatorname{step}(\mathrm{A5},C_1,H_4),\qquad H_5=(\mathrm{A4},5
 
 ### 接下来
 
-规划中的第 3 步沿用这条流，追问 role、style 和输入音频对 A5 的影响各有多强。它将介绍公开参数表里的三个 guidance scales。后续步尚未 ready。
+第 3 步沿用这条流，展示默认的 style、audio、role guidance scales 怎样变成 12、6、23 三个数字标签，再由 seq=6 回答 A5。它把新控制与本步保留的历史接起来，收束现场音乐部分。
 
 以下来源位于 `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`：`docs/cookbook/magenta_rt3.md:35-37,108-123`；`sglang_omni/models/magenta_rt3/engine.py:114-149`；`sglang_omni/models/magenta_rt3/session_hooks.py:282-330`；`sglang_omni/models/magenta_rt3/realtime.py:87-108`；`sglang_omni/models/magenta_rt3/components/depthformer.py:378-441,444-455,515-518,539-594`；`tests/unit_test/magenta_rt3/test_session_hooks.py:213-242`。
+
+## 第 3 步 · 强度值变成模型输入的数字标签
+
+> **一句话：** 公开默认强度 1.4、0.6、3.6 分别变成 12、6、23 三个 guidance tokens，与 style、role、输入音频和 A4 历史一起供 seq=6 回答 A5。
+
+### 图上是什么
+
+- 这是同一条流的源码推演续例。seq=6 收到输入 A6，却回答 A5，沿用第 21 章第 2 步的一帧延迟。A4 是第 2 步保留下来的历史。公开测试没有断言 A5 的 output codes。
+- 强度值在源码里叫 guidance scale，表示一个输入对回答的影响强度，不是响度，也不是概率。guidance token 是某一档强度的整数编号，不是 style 值，也不是 audio code。
+- 第 2 步的更新包没有改变三个公开默认值：style 1.4、输入音频 0.6、鼓声 role 3.6。三张卡依次展示它们变成 12、6、23 的换算。
+- style 仍是 12 个都是 3 的值，role 仍是 drums，新输入是 A6。舞台把这些输入和三个 guidance tokens 与 A4 历史接起来。收尾只说这套机制：新控制影响未来的回答；已发出的声音和每条流自己的历史仍属于各自的流。
+
+### 公式
+
+$$t_s=\operatorname{round}\left(\frac{1.4-(-1)}{0.2}\right)=12$$
+
+$$t_a=\operatorname{round}\left(\frac{0.6-0}{0.1}\right)=6$$
+
+$$t_r=\operatorname{round}\left(\frac{3.6-(-1)}{0.2}\right)=23$$
+
+| 符号 | 是什么 | 图上的值 |
+|---|---|---:|
+| $t_s$ | style guidance token | 12 |
+| $t_a$ | 输入音频 guidance token | 6 |
+| $t_r$ | 鼓声 role guidance token | 23 |
+| 强度档起点 | 一档强度序列的起始值 | style $-1$、audio $0$、role $-1$ |
+| 强度档距 | 相邻两个强度档之间的距离 | style $0.2$、audio $0.1$、role $0.2$ |
+
+源码把反向关系写成 `scale = minimum_scale + scale_step × token`（`architecture.py:43-50`）。台上减去强度档起点，再除以强度档距，得到 token。这三个默认值正好落在整数强度档上，所以四舍五入不改变结果。
+
+### 代入图上的数
+
+| 输入 | 强度值 | 强度档起点与档距 | 代入 | guidance token |
+|---|---:|---|---|---:|
+| style：12 个都是 3 的值 | 1.4 | 起始 $-1$、档距 $0.2$ | $(1.4+1)\div0.2$ | 12 |
+| 输入音频 A6 | 0.6 | 起始 $0$、档距 $0.1$ | $(0.6-0)\div0.1$ | 6 |
+| 鼓声 role | 3.6 | 起始 $-1$、档距 $0.2$ | $(3.6+1)\div0.2$ | 23 |
+
+数字 12 出现在两个地方：style 有 12 个值，style guidance token 也是 12。它们不是同一个对象。前者是 style 值的数量，后者是强度档的整数编号。另外两个 guidance tokens 是 6 和 23。
+
+### 控制怎样到达这一帧
+
+`MagentaRT3StreamEngine.configure` 按 style、audio、role 的顺序传入三个强度值（`engine.py:126-136`）。`configure_streams` 把强度值换算成 guidance tokens，再把 role 和 guidance embeddings 加进 `conditioning_embedding_sum`。style tokens 则单独计算 `style_embedding`（`depthformer.py:407-441`）。帧步骤的 regular 分支把输入音频 embeddings 与这份 conditioning 总和结合，再与 style 分支结合（`depthformer.py:463-474`）。temporal 路径仍读取这里的 A4 `previous_tokens`（`depthformer.py:515-518`）。
+
+**本次深入讲解不展开：** 没有运行其他强度值，也不声称有 A/B 音频或 output-code 对照。舞台证明的是源码里的强度值到 token 的换算，不证明数值越大就一定会产生某种特定声音变化。只有超出这些默认值时才需要 clamp，本步代入没有用到它。这里没有运行 Python 测试、服务器、模型或 GPU。
+
+### 接下来
+
+本步收束现场音乐部分，也回答本章的控制问题：更新作用于未来的回答，三个强度值变成模型输入的数字标签，configure 不会改写已发出的声音和每条流自己的历史。当前 Omni 书目里没有下一章。
+
+以下来源位于 `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`：`docs/cookbook/magenta_rt3.md:108-123`；`sglang_omni/models/magenta_rt3/architecture.py:43-50,87-95,108-110`；`sglang_omni/models/magenta_rt3/engine.py:114-149`；`sglang_omni/models/magenta_rt3/components/depthformer.py:407-441,463-474,515-518`。

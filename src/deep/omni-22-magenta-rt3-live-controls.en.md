@@ -99,6 +99,57 @@ During the frame step, the model reads `frame_index` and embeds `previous_tokens
 
 ### Next
 
-The planned Step 3 uses the same stream and asks how much role, style and input audio should change A5. It will introduce the three guidance scales shown in the public parameter table. That following step is not yet ready.
+Step 3 uses the same stream and shows how the default style, audio and role guidance scales become tokens 12, 6 and 23 before seq=6 answers A5. It closes the live-music part by joining those new controls to the history preserved in this step.
 
 Sources on `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`: `docs/cookbook/magenta_rt3.md:35-37,108-123`; `sglang_omni/models/magenta_rt3/engine.py:114-149`; `sglang_omni/models/magenta_rt3/session_hooks.py:282-330`; `sglang_omni/models/magenta_rt3/realtime.py:87-108`; `sglang_omni/models/magenta_rt3/components/depthformer.py:378-441,444-455,515-518,539-594`; `tests/unit_test/magenta_rt3/test_session_hooks.py:213-242`.
+
+## Step 3 · Guidance scales become model-input tokens
+
+> **In one line:** The public default strengths 1.4, 0.6 and 3.6 become guidance tokens 12, 6 and 23, which join style, role, input audio and A4 history for seq=6's A5 answer.
+
+### On the stage
+
+- This is a source-derived continuation of the same stream. Seq=6 receives input A6 but answers A5, following the encoder lag shown in Ch. 21 Step 2. A4 is the preserved history from Step 2. The public test does not assert A5's output codes.
+- A strength value, called a guidance scale in the source, says how strongly one input conditions the answer. It is not loudness or a probability. A guidance token is the whole-number label for one strength level. It is not a style value or an audio code.
+- The three public defaults did not change in Step 2's update bundle: style 1.4, input audio 0.6 and drums role 3.6. The cards reveal their token conversions one at a time: 12, 6 and 23.
+- Style still has 12 values, all 3. Role is still drums, and the new input is A6. The stage joins those inputs and the three guidance tokens with A4 history. Its closing rule is limited to this mechanism: new controls shape future answers; already-sent sound and each stream's own history stay with that stream.
+
+### Formula
+
+$$t_s=\operatorname{round}\left(\frac{1.4-(-1)}{0.2}\right)=12$$
+
+$$t_a=\operatorname{round}\left(\frac{0.6-0}{0.1}\right)=6$$
+
+$$t_r=\operatorname{round}\left(\frac{3.6-(-1)}{0.2}\right)=23$$
+
+| Symbol | Meaning | Value on stage |
+|---|---|---:|
+| $t_s$ | Style guidance token | 12 |
+| $t_a$ | Input-audio guidance token | 6 |
+| $t_r$ | Drums-role guidance token | 23 |
+| level start | First value in a strength-level sequence | style $-1$, audio $0$, role $-1$ |
+| level step | Distance between neighbouring strength levels | style $0.2$, audio $0.1$, role $0.2$ |
+
+The source writes the inverse relation as `scale = minimum_scale + scale_step × token` (`architecture.py:43-50`). The stage subtracts the level start and divides by the level step to get the token. These defaults land exactly on strength levels, so rounding changes nothing.
+
+### The numbers on the stage
+
+| Input | Strength value | Level start and step | Substitution | Guidance token |
+|---|---:|---|---|---:|
+| Style: 12 values, all 3 | 1.4 | start $-1$, size $0.2$ | $(1.4+1)\div0.2$ | 12 |
+| Input audio A6 | 0.6 | start $0$, size $0.1$ | $(0.6-0)\div0.1$ | 6 |
+| Drums role | 3.6 | start $-1$, size $0.2$ | $(3.6+1)\div0.2$ | 23 |
+
+The number 12 appears in two different places: there are 12 style values, and the style guidance token is also 12. These are not the same object. The first is the count of style values; the second is a whole-number strength label. The other two guidance tokens are 6 and 23.
+
+### How the controls reach the frame
+
+`MagentaRT3StreamEngine.configure` forwards the scales in style, audio and role order (`engine.py:126-136`). `configure_streams` rounds the scales into guidance tokens and sums the role and guidance embeddings into `conditioning_embedding_sum`. It computes `style_embedding` separately from the style tokens (`depthformer.py:407-441`). During the frame step, the regular branch combines the input-audio embeddings with that conditioning sum, then combines with the style branch (`depthformer.py:463-474`). The temporal path still reads `previous_tokens`, which is A4 here (`depthformer.py:515-518`).
+
+**Not expanded in this deep dive:** no alternative scale values were run, and no A/B audio or output-code comparison is claimed. The stage proves the scale-to-token conversion from source, not that a larger number must produce a particular audible change. Clamping matters only outside these exact defaults and is not used in the substitutions. No Python test, server, model or GPU was run.
+
+### Next
+
+This step closes the live-music part. It answers the chapter's control question: the update applies to a future answer, the three scales become model-input tokens, and sent sound and per-stream history are not rewritten by configure. No following chapter is currently in the Omni roster.
+
+Sources on `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`: `docs/cookbook/magenta_rt3.md:108-123`; `sglang_omni/models/magenta_rt3/architecture.py:43-50,87-95,108-110`; `sglang_omni/models/magenta_rt3/engine.py:114-149`; `sglang_omni/models/magenta_rt3/components/depthformer.py:407-441,463-474,515-518`.

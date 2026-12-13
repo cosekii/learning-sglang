@@ -6,9 +6,9 @@ const OUT = process.env.OUT || new URL('../.bot/out/omni22-audit/', import.meta.
 const NEGATIVE = process.env.NEGATIVE === '1';
 const SKIP_DEEP = process.env.SKIP_DEEP === '1';
 const STEP = Number(process.env.STEP || 1);
-const TOTAL = Number(process.env.TOTAL || 2);
+const TOTAL = Number(process.env.TOTAL || 3);
 const COUNTER = `${String(STEP).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
-const FINAL_PHASE = 3;
+const FINAL_PHASE = STEP === 3 ? 4 : 3;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [], stageEntries = [], deepEntries = [];
@@ -85,6 +85,8 @@ const stateExpression = `(() => {
     historyFrame: svg.querySelector('[data-step2-history]')?.getAttribute('data-frame') || 'none',
     soundDelivery: svg.querySelector('[data-step2-sound]')?.getAttribute('data-delivery') || 'none',
     step2Result: svg.querySelector('[data-step2-result]')?.getAttribute('data-step2-result') || 'none',
+    guidance: [...svg.querySelectorAll('[data-guidance-kind]')].map((el) => ({ kind: el.dataset.guidanceKind, token: el.dataset.guidanceToken })),
+    step3Result: svg.querySelector('[data-step3-result]')?.getAttribute('data-step3-result') || 'none',
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
     counterBottom: counter?.bottom,
@@ -94,6 +96,16 @@ const stateExpression = `(() => {
 
 function expectedMechanism(state, reduced) {
   const phase = reduced ? FINAL_PHASE : state.phase;
+  if (STEP === 3) return {
+    updateSample: expectedUpdateSample,
+    role: 'drums',
+    guidance: [
+      { kind: 'style', token: phase >= 1 ? '12' : 'waiting' },
+      { kind: 'audio', token: phase >= 2 ? '6' : 'waiting' },
+      { kind: 'drums', token: phase >= 3 ? '23' : 'waiting' },
+    ],
+    step3Result: phase >= 4 ? 'a5' : 'none',
+  };
   if (STEP === 2) return {
     updateSample: expectedUpdateSample,
     role: 'drums',
@@ -143,9 +155,11 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         state = await page.evaluate(stateExpression);
         seen.add(state.phase);
         states.push(state);
-        const actual = STEP === 2
-          ? { updateSample: state.updateSample, role: state.role, controlsApplied: state.controlsApplied, historyPrevious: state.historyPrevious, historyFrame: state.historyFrame, soundDelivery: state.soundDelivery, step2Result: state.step2Result }
-          : { updateSample: state.updateSample, role: state.role, panels: state.panels, result: state.result };
+        const actual = STEP === 3
+          ? { updateSample: state.updateSample, role: state.role, guidance: state.guidance, step3Result: state.step3Result }
+          : STEP === 2
+            ? { updateSample: state.updateSample, role: state.role, controlsApplied: state.controlsApplied, historyPrevious: state.historyPrevious, historyFrame: state.historyFrame, soundDelivery: state.soundDelivery, step2Result: state.step2Result }
+            : { updateSample: state.updateSample, role: state.role, panels: state.panels, result: state.result };
         const expected = expectedMechanism(state, reduced);
         signatures.add(JSON.stringify(actual));
         if (JSON.stringify(actual) !== JSON.stringify(expected)) fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ actual, expected })}`);
@@ -158,7 +172,11 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         if (width < 600 && (state.controlsBottom > height + 1 || state.counterBottom > height + 1)) fail(scope, `controls below viewport ${state.controlsBottom}/${state.counterBottom}>${height}`);
         if (width < 600 && state.firstRowWidth > width - 24 + 1) fail(scope, `first control row ${state.firstRowWidth}>${width - 24}`);
         if (state.phase === FINAL_PHASE) {
-          const required = STEP === 2
+          const required = STEP === 3
+            ? (width === 1440
+              ? [lang === 'zh' ? '强度值 = 一个输入对回答的影响强度' : 'strength value = how strongly one input guides the answer', lang === 'zh' ? '数字标签 = 某一档强度的整数编号' : 'guidance token = whole-number label for one strength level', lang === 'zh' ? '12 个值，都是 3' : '12 values, all 3', 'strength value = 1.4', 'strength value = 0.6', 'strength value = 3.6', '(1.4 + 1) ÷ 0.2 = 12', '(0.6 − 0) ÷ 0.1 = 6', '(3.6 + 1) ÷ 0.2 = 23', 'style values, role, A6, guidance tokens 12, 6, 23 → model inputs', 'seq=6 · INPUT A6 → answers A5 · those inputs + A4 history', lang === 'zh' ? 'guidance tokens 不是 style 值或 audio codes' : 'Guidance tokens are not style values or audio codes', lang === 'zh' ? '已发出的声音和每条流自己的历史仍属于各自的流' : "Sent sound and each stream's own history stay with that stream."]
+              : [lang === 'zh' ? '强度值 = 一个输入的影响强度' : 'strength value = influence of one input', lang === 'zh' ? '数字标签 = 某一档强度的整数编号' : 'guidance token = whole-number strength level', '12 values', 'all 3', 'strength=1.4', 'strength=0.6', 'strength=3.6', '(1.4+1)÷.2=12', '(0.6−0)÷.1=6', '(3.6+1)÷.2=23', 'tokens 12, 6, 23 → model inputs', 'seq=6 answers A5 · A4 history continues', lang === 'zh' ? 'guidance ≠ style/audio codes' : 'guidance ≠ style/audio codes', lang === 'zh' ? '未来回答改变 · 旧声音和各自历史保留' : 'future answers change · old sound + own history stay'])
+            : STEP === 2
             ? (width === 1440
               ? [lang === 'zh' ? 'previous_tokens = 保存的模型值 · 不是声音' : 'previous_tokens = saved model values · not sound', lang === 'zh' ? '前: role' : 'before: role', lang === 'zh' ? '后: role' : 'after: role', 'drums', lang === 'zh' ? 'style = 12 个值，都是 3' : 'style = 12 values, all 3', '1,234', 'after seq=4: previous_tokens = A3', lang === 'zh' ? 'frame_index = 4 · configure 保留两者' : 'frame_index = 4 · configure keeps both', lang === 'zh' ? 'seq=5：A4 读取 A3 和帧 4' : 'seq=5: A4 reads A3 + frame 4', 'after seq=5: tokens A4 · frame_index = 5', lang === 'zh' ? '不是 A3 保存的模型 tokens' : "not A3's saved model tokens", lang === 'zh' ? 'seq=5 · 输入 A5 + 新控制 + A3 历史 → A4' : 'seq=5 · INPUT A5 + new controls + A3 history → A4', lang === 'zh' ? 'A4 成为历史' : 'A4 becomes history', lang === 'zh' ? '影响各有多强' : 'How much should role']
               : [lang === 'zh' ? 'previous_tokens = 保存的模型值 · 不是声音' : 'previous_tokens = saved model values · not sound', lang === 'zh' ? '前: role' : 'before: role', lang === 'zh' ? '后: role' : 'after: role', 'drums', lang === 'zh' ? 'style = 12 个值，都是 3' : 'style = 12 values, all 3', '1,234', 'after seq=4: tokens=A3', lang === 'zh' ? 'frame_index=4 · 保留' : 'frame_index=4 · kept', lang === 'zh' ? 'seq=5：A4 读取两者' : 'seq=5: A4 reads both', 'after seq=5: A4 · 5', lang === 'zh' ? '不是模型 tokens' : 'not model tokens', lang === 'zh' ? 'A5 + 新控制 + A3 历史 → A4' : 'A5 + new controls + A3 history → A4', lang === 'zh' ? 'A4 → 历史' : 'A4 → history'])
@@ -234,9 +252,11 @@ async function deepEntry(lang, width, height) {
     if ([...record.formulaOverflow, ...record.mathOverflow, ...record.tableOverflow].some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
     if (record.minStageFont < 10 || record.captionOverflow > 1) fail(scope, `drawer-open stage font=${record.minStageFont} caption=${record.captionOverflow}`);
-    const requiredDeep = STEP === 2
-      ? ['ba4b275c828b6dfa2fce9baf418f82b2f67b18cf', 'previous_tokens', 'frame_index', 'depthformer.py:378-441', 'reset_streams', '1,234', lang === 'zh' ? '不展开' : 'Not expanded', lang === 'zh' ? '尚未 ready' : 'not yet ready']
-      : ['ba4b275c828b6dfa2fce9baf418f82b2f67b18cf', '7,680', '5,760', 'sglang.sampling.magenta_rt3.role', lang === 'zh' ? 'role 单独' : 'role alone', 'previous_tokens'];
+    const requiredDeep = STEP === 3
+      ? ['ba4b275c828b6dfa2fce9baf418f82b2f67b18cf', 'architecture.py:43-50', 'engine.py:126-136', 'depthformer.py:407-441', 'conditioning_embedding_sum', lang === 'zh' ? '不展开' : 'Not expanded', lang === 'zh' ? '没有下一章' : 'No following chapter']
+      : STEP === 2
+        ? ['ba4b275c828b6dfa2fce9baf418f82b2f67b18cf', 'previous_tokens', 'frame_index', 'depthformer.py:378-441', 'reset_streams', '1,234', lang === 'zh' ? '不展开' : 'Not expanded']
+        : ['ba4b275c828b6dfa2fce9baf418f82b2f67b18cf', '7,680', '5,760', 'sglang.sampling.magenta_rt3.role', lang === 'zh' ? 'role 单独' : 'role alone', 'previous_tokens'];
     for (const text of requiredDeep) if (!record.text.includes(text)) fail(scope, `deep missing ${text}`);
     await page.press('Tab');
     const tabInside = await page.evaluate(`document.querySelector('#deep-panel').contains(document.activeElement)`);
@@ -280,7 +300,7 @@ const report = {
   step: STEP, totalSteps: TOTAL, stageEntryCount: stageEntries.length, stageStateCount,
   reducedStates: stageEntries.filter((entry) => entry.reduced).reduce((sum, entry) => sum + entry.states.length, 0),
   deepEntryCount: deepEntries.length,
-  census: { M: stageEntries.every((entry) => entry.reduced || entry.mechanismChanges === 4) ? 1 : 0, S: 0, F: 0, X: stageEntries.some((entry) => !entry.reduced && entry.mechanismChanges !== 4) ? 1 : 0 },
+  census: { M: stageEntries.every((entry) => entry.reduced || entry.mechanismChanges === FINAL_PHASE + 1) ? 1 : 0, S: 0, F: 0, X: stageEntries.some((entry) => !entry.reduced && entry.mechanismChanges !== FINAL_PHASE + 1) ? 1 : 0 },
   minDesktopFont: Math.min(...stageEntries.filter((entry) => entry.width === 1440).flatMap((entry) => entry.states.map((state) => state.minFont))),
   minPhoneFont: Math.min(...stageEntries.filter((entry) => entry.width < 600).flatMap((entry) => entry.states.map((state) => state.minFont))),
   maxPhoneControlsBottom: Math.max(...stageEntries.filter((entry) => entry.width < 600).flatMap((entry) => entry.states.map((state) => state.controlsBottom))),
