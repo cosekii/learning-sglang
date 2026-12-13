@@ -15529,3 +15529,13 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **硬门（临时 `ready:true`；dev 4497，收尾已停）**：transcript **5 steps、0 flag**；Step 3／4 readability 各 **ok、0 mechanical**；`ONLY=41 mobile` 与 `STEP=3/4 LANG=zh mobile` 均 **no layout breaks**；`deep-check 41` → ok；`zh-check 41` → all clear；build **132 页**，恢复 `ready:false` 后再 build 仍 **132 页**；`git diff --check` 通过。
 - **提交**：`[d] Publish the level and the dropped answer together and keep the scores open`（组件、双语 deep、生成 transcript、本报告），推 `origin/tutorials`。
 - **下一步（本线）**：Step 5 评估；Step 1（R1=1）与 Step 3／4 的 #4 留开放，Voxt-116～125 继续暂缓、全部开放。
+
+## lane d · 2026-12-13 06:11 · Ch.41 Step 5：去掉无解释的 ✓、caption 拆句、探针与冷读通过
+
+- **Step 5（真实教程改动）**：菜单里第一行的 `✓` 改成 `current`／「当前」（相 0 和相 2 都成立，不再只在相 2 写 current）；caption 由 `Escape closes the menu first; … a service without levels has no button` 改成两句：`Escape closes the menu; the request keeps running. Picking the current level sends no new request; a service without levels has no button.`／「取消键只关菜单，请求继续跑。选当前这一档不发新请求；服务没有强度就没有这个按钮。」，去掉含糊的 `first`，保留 no-levels 规则。
+- **探针（`.bot/out/tl41-s5-probe.mjs`）**：EN／ZH × 桌面／手机 × 直接／前一步共 **8 runs**，采样相 0–4；断言相 0／2 菜单开、相 1／3／4 菜单关；相 1 的 `still running · unchanged`、相 3 的 `0 new requests · same level`；新本机模型例子只在相 4 出现；进度条 fill/track 每相都在 **0.4±0.02**；没有 `✓`、没有出界／重叠；`failures=0`、exit 0。
+- **冷读（`.bot/out/tl41-s5-read.json`）**：图片读者（EN／ZH 桌面终相）都答本机模型没有强度、浮窗没有小牌子、第一个例子请求条停在 40%、无裁切；文本 4b／30b 的 R1 都说「Esc 关菜单、请求继续」，Q2 Esc 不停止请求、Q3 选同一档不发新请求、Q4 没有小牌子、Q5 NONE。
+- **Step 5 评分（代理分）**：易读 **12/12**、原十二项 **24/24**；真实儿童冷读与人工视觉仍未运行，Step 5 不记严格完成。
+- **本章当前状态（代理分，`ready:false`）**：Step 1 **11/12（R1 开放）**；Step 2 **12/12、24/24**；Step 3 **12/12、23/24（#4 开放：ZH 手机文字卡两读者相反）**；Step 4 **11/12、23/24（4b 仍把一次性 Low 与服务设置混说；#4 开放）**；Step 5 **12/12、24/24**。本章整体不记完成，等 Step 1／3／4 的洞关闭或真实视觉复审。
+- **硬门（临时 `ready:true`；dev 4497，收尾已停）**：transcript **5 steps、0 flag**；Step 5 readability **ok、0 mechanical**；`ONLY=41 mobile` 与 `STEP=5 LANG=zh mobile` 均 **no layout breaks**；`deep-check 41` → ok；`zh-check 41` → all clear；build **132 页**，恢复 `ready:false` 后再 build 仍 **132 页**；`git diff --check` 通过。
+- **提交**：`[d] Mark the current level in words and split Step 5's caption`（组件、生成 transcript、本报告），推 `origin/tutorials`。

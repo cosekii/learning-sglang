@@ -29,8 +29,8 @@
     caption: `Only the new answer lands: ${VOXT_THINK_PASTES} paste, ${VOXT_THINK_HISTORY} history record. The service's setting still says Medium (default).`,
     captionZh: `只有新的回答落地：插入 ${VOXT_THINK_PASTES} 次，历史记 ${VOXT_THINK_HISTORY} 条。服务的设置仍是「中（默认）」。`,
   }, {
-    caption: 'Escape closes the menu first; picking the current level sends no new request. A service without levels has no button.',
-    captionZh: '取消键先关菜单；选当前这一档不发新请求。服务不支持强度时没有这个按钮。',
+    caption: 'Escape closes the menu; the request keeps running. Picking the current level sends no new request; a service without levels has no button.',
+    captionZh: '取消键只关菜单，请求继续跑。选当前这一档不发新请求；服务没有强度就没有这个按钮。',
   }];
 
   const ariaLabels = [{
@@ -430,7 +430,7 @@
               {@const label = i === 0 ? t(`${settingName()} (default)`, `${settingName()}（默认）`) : t(LEVELS[i - 1].en, LEVELS[i - 1].zh)}
               <rect x="48" y={y} width="204" height="28" rx="6" fill="var(--bg)" stroke={s5 === 2 && i === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={s5 === 2 && i === 0 ? 2 : 1} />
               <text x="60" y={y + 19} class={i === 0 ? 'detail strong' : 'detail'}>{label}</text>
-              {#if i === 0}<text x="240" y={y + 19} text-anchor="end" class="detail accent">{s5 === 2 ? t('current', '当前') : '✓'}</text>{/if}
+              {#if i === 0}<text x="240" y={y + 19} text-anchor="end" class="detail accent">{t('current', '当前')}</text>{/if}
             {/each}
           {/if}
 
@@ -482,7 +482,7 @@
               {@const label = i === 0 ? t(`${settingName()} (default)`, `${settingName()}（默认）`) : t(LEVELS[i - 1].en, LEVELS[i - 1].zh)}
               <rect x="352" y={y} width="226" height="28" rx="6" fill="var(--bg)" stroke={s5 === 2 && i === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={s5 === 2 && i === 0 ? 2 : 1} />
               <text x="364" y={y + 19} class={i === 0 ? 'detail strong' : 'detail'}>{label}</text>
-              {#if i === 0}<text x="566" y={y + 19} text-anchor="end" class="detail accent">{s5 === 2 ? t('current', '当前') : '✓'}</text>{/if}
+              {#if i === 0}<text x="566" y={y + 19} text-anchor="end" class="detail accent">{t('current', '当前')}</text>{/if}
             {/each}
           {/if}
 
