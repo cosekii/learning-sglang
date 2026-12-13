@@ -1,3 +1,20 @@
+## 2026-12-13 10:45 PST · lane k1 · Omni Ch.21 Step 3：空输入结束，放出最后回答
+
+- **范围与选单**：开始 HEAD＝`13721772`，工作树干净。direction 指定的 Omni-114 已由 `f7b5a249` 推送，后续 Ch.10 findings 也已有待审材料，不重复返工；上一报告明确接续 **Ch.21 Step 3** 和 Step 2→3 接缝。只改本步、共享数字、双语 deep／MDX、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/omni/chapters.ts` 与 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
+- **机制与来源**：固定 `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`。公开立体声测试提供四次真实输入和空 end：每次调用回答前一帧，输入结束时 generation hook 补一帧静音，让 encoder 放出最后回答；其他时候的空 payload 被拒绝。本步明确在公开四帧模式上添加一个**构造 A4**，所以 seq=2→A1／40 ms、seq=3→A2／80 ms、seq=4→A3／120 ms、空 seq=5→A4／160–200 ms。流开始时间是回答音频的位置，不是调用到达时间。五个输入对应五个 7,680 B／40 ms 的立体声 PCM16 回答。未运行公开 Python 测试、服务器、模型或 GPU。
+- **图、冷读与复审**：五相依次揭示 seq=2、3、4 和空 end seq=5；末相保留完整输入→回答表、输出时间轴和鼓声接缝。鼓声请求标为另一条指示而非音频帧，问题明确为「seq=4 前到达，改 A3、A4，还是都改？」，留给 Ch.22。模拟顺序冷读初审 2 洞（流时间／end 歧义、鼓声请求范围），补充 160–200 ms 与独立指示说明后终审 **PASS，内容洞 0**。R1：「每次调用回答前一帧；空 END 补一帧静音，让 A4 在回答音频的 160–200 ms 播放，然后结束。」作者侧记 **R1–R5＝10/10、原十二项非视觉项＝20/20、文本洞 0、最终 DOM／几何洞 0**；R6、#4／#5、PNG 与真实儿童冷读 unrun，不记整步总分。scoped M/S/F/X＝**1/0/0/0**。
+- **独立复审**：`pstack-reviewer` 因配置模型不存在未运行；general fallback 初审指出中文手机漏译和临时 `ready:true` 下的接缝两项 must-fix。手机改为 `A4 · 回答音频 160–200 ms · 随后结束` 并加进逐宽断言，本章恢复 `ready:false` 后，同一 reviewer 终审 **GO，剩余 scoped must-fix 0**。这不是协调 verdict 或真实儿童验收。
+- **最终机械门**：最终 `ready:false` 树上 `npm run build` **133 页**通过。scoped 检查临时使用 `ready:true`，结束后已恢复并移除 transcript 索引。Ch.21 transcript 连跑两次 SHA-256 均为 `bc6462d049626be53e67d7246d16b071ef58a4479420a67894e5091b0e827f5b`，**3 步、0 flags**；Step 3 readability **0 机械问题**；deep-check **ok（3 steps）**；zh-check **all clear**；英文整章及中文 Step 3 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **逐相、入口、drawer 与回归**：`.bot/out/omni21-audit/report-s3.json` 记录 **13 stage entries、55 ordinary＋2 reduced＝57 stage states、8 deep entries、`failures=[]`**，覆盖英中桌面、英中三宽手机、direct／previous、reduced-motion 和英中四宽 drawer。探针逐相核对六个调用、输入→回答身份、空 end、输出位置、caption／ARIA、出界／重叠、字号、手机控件和 drawer 焦点／公式／表格。最低可见 SVG 桌面 **10.999997 CSS px**、手机 **10.592285 CSS px**，手机 controls 最大底边 **843.875 px**。Step 1 回归 **34 states**、Step 2 回归 **46 states**，均零失败。复跑：`STEP=3 TOTAL=3 BASE=http://localhost:4966/learning-sglang/omni/ch/21-magenta-rt3-fixed-rows/ node scripts/omni21-step-audit.mjs`。
+- **负控、图像、环境与剩余**：`NEGATIVE=1 SKIP_DEEP=1 STEP=3 TOTAL=3 OUT=.bot/out/omni21-negative-s3 ...` 在五相均检出 `7,680 ≠ 7,681`，shell 断言退出码严格为 **1**。代表图 `.bot/out/omni21-audit/s3-en-1440-direct-final.png` 与 `s3-zh-390-direct-final.png` 及 early／drawer 图已生成并验明 `03 / 03` 和终相；读取工具报告当前模型不支持 PNG，**PNG 视觉检查、R6、#4／#5 与真实儿童冷读继续 unrun**。未运行真实 SGLang-Omni、公开 Python 测试、Realtime session、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4966** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4966`，打开 `http://localhost:4966/learning-sglang/omni/ch/21-magenta-rt3-fixed-rows/?step=3`。下一单元制作 Ch.22 Step 1，回答鼓声更新为何先等 seq=4 的 A3，再改变 seq=5 的 A4，不自行把任何章改为 ready。
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.21 Step 3：seq=2 回答 A1，空 end 补一帧静音，在 160–200 ms 放出构造续例 A4。
+模拟顺序冷读 0 洞；fallback reviewer 两项问题已修，终审 GO、must-fix 0。build、双跑 transcript、readability、deep-check、zh-check、mobile 通过。
+矩阵 57 stage states＋8 deep states 零失败，Steps 1–2 回归通过，负控退出码 1。
+R6、#4／#5、PNG 与真实儿童冷读 unrun；Ch.21 保持 `ready:false`。
+
+---
+
 ## 2026-12-13 09:12 PST · lane k1 · Omni Ch.21 Step 2：第二次调用回答第一帧
 
 - **范围与选单**：开始 HEAD＝`67e21869`，工作树干净。`3cef061d` 已完成并推送 Ch.21 Step 1；direction 指定的 Omni-114 和本书开放 P0／P1 已有待审材料，不重复返工。按上一报告只制作 **Step 2** 和 Step 1→2 接缝，同步共享数字、双语 deep／MDX、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/omni/chapters.ts` 与 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。

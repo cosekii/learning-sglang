@@ -89,6 +89,57 @@ The engine increments `frames_received` after each call and admits generation on
 
 ### Next
 
-This two-step draft ends on the question about A1. The planned continuation follows seq=2 to A1, then adds the empty end-of-input unit that flushes the last answer; that continuation is not yet a ready step.
+Step 3 follows seq=2 to A1. It then extends the public four-frame pattern with one constructed A4 and uses an empty end-of-input unit to flush A4.
 
 Sources on `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`: `docs/cookbook/magenta_rt3.md:33`; `sglang_omni/models/magenta_rt3/engine.py:159-185,204-232`; `sglang_omni/models/magenta_rt3/session_hooks.py:282-325`; `sglang_omni/models/magenta_rt3/realtime.py:95-105`; `tests/unit_test/magenta_rt3/test_session_hooks.py:134-162`.
+
+## Step 3 · An empty end releases the last answer
+
+> **In one line:** Call seq=2 answers A1; after A4, an empty end-of-input unit adds one silent input frame and releases the waiting A4 answer.
+
+### On the stage
+
+- The table keeps the same stream A and one-frame encoder lag from Step 2. Each call after seq=0 answers the previous input frame. Calls seq=0 and seq=1 repeat the established empty output and silent A0 answer.
+- Call seq=2 receives A2 and answers A1 at stream time 40 ms. Calls seq=3 and seq=4 continue with A2 at 80 ms and A3 at 120 ms. Each answer is one stereo PCM16 frame: 7,680 bytes and 40 ms. Stream start is a position in the answer audio, not the time when a call returns. A4 occupies 160–200 ms, and the response ends after that frame.
+- The constructed A4 continues the public test's four-frame pattern by one frame. It is marked as constructed on the stage and is not a value asserted by the public test.
+- End of input means no more music input. Its empty payload has 0 bytes. An empty payload at any other time is rejected.
+- The server adds one silent input frame on that end unit. Here flush means letting the encoder's waiting last answer out. Seq=5 therefore answers A4 at 160 ms and marks the response ended after A4. A drums request is a separate instruction, not an audio frame. The final question asks whether that request, arriving before seq=4, should change A3, A4 or both.
+
+### Formula
+
+$$a_n=n-1\quad(n\geq1)$$
+
+$$t_n=a_n\times40\ \mathrm{ms}\quad(n\geq1)$$
+
+| Symbol | Meaning | Value on stage |
+|---|---|---:|
+| $n$ | Input call number | 2, 3, 4, then 5 |
+| $a_n$ | Zero-based input frame answered by call $n$ | $a_2=1$, $a_5=4$ |
+| $t_n$ | Position of that answer in the output audio, not the call's arrival time | $t_2=40$ ms, $t_5=160$ ms |
+
+### The numbers on the stage
+
+| Call | Input from you | Answer | Stream start |
+|---|---|---|---:|
+| seq=2 | A2 | A1 | $2-1=1$ → 40 ms |
+| seq=3 | A3 | A2 | $3-1=2$ → 80 ms |
+| seq=4 | A4 | A3 | $4-1=3$ → 120 ms |
+| seq=5 · end | 0 B, then one server-added silent frame | A4 | $5-1=4$ → 160 ms |
+
+The five input frames A0–A4 have five answer frames A0–A4. Every answer uses the Step 1 frame size: 7,680 bytes and 40 ms. A4 starts at 160 ms and lasts 40 ms, so it ends at $160+40=200$ ms in the answer audio. The end unit adds no new music input; its server-added silence gives the encoder the extra position needed to release A4.
+
+### Derived · not drawn
+
+Step 1 derived $48{,}000\times0.040=1{,}920$ samples per channel and $1{,}920\times2\times2=7{,}680$ bytes. This slide shows only the resulting frame size. A4 and the 160 ms start are source-derived continuations, not public-test assertions.
+
+### Source background · public pattern plus one constructed frame · not a model run
+
+The public stereo test sends A0–A3, then an empty end unit. It checks chunk lengths, the silent first answer, non-zero sound somewhere across the later answers, and starts `[0.0, 0.0, 40.0, 80.0, 120.0]`. It does not assert that every later frame is non-silent. This chapter adds A4, so the corresponding constructed starts extend by 40 ms to 160 ms (`test_session_hooks.py:134-162`).
+
+The ingest hook rejects an empty non-end unit. On end of input, the generation hook appends one silent frame before stepping the engine. The same one-frame encoder lag then yields the last answer, and the realtime converter emits audio before its finished events (`session_hooks.py:164-172,282-325`; `realtime.py:95-105`). No Python test, server, model or GPU was run. Playback alignment and sound quality are not expanded in this deep dive.
+
+### Next
+
+The planned Chapter 22 starts from the question on this stage: a separate drums instruction arrives before seq=4, which answers A3. The next chapter must determine whether that instruction changes A3, A4 or both. That following chapter is still a draft, not a ready chapter.
+
+Sources on `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`: `docs/cookbook/magenta_rt3.md:33`; `sglang_omni/models/magenta_rt3/engine.py:159-185,204-232`; `sglang_omni/models/magenta_rt3/session_hooks.py:164-172,282-325`; `sglang_omni/models/magenta_rt3/realtime.py:95-105`; `tests/unit_test/magenta_rt3/test_session_hooks.py:134-162`.

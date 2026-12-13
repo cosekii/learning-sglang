@@ -4,7 +4,7 @@ import { launch, sleep } from './lib/browser.mjs';
 const BASE = process.env.BASE || 'http://localhost:4964/learning-sglang/omni/ch/21-magenta-rt3-fixed-rows/';
 const STEP = Number(process.env.STEP || 2);
 const TOTAL = Number(process.env.TOTAL || 2);
-const FINAL_PHASE = 3;
+const FINAL_PHASE = STEP === 3 ? 4 : 3;
 const PAGE_URL = `${BASE}?step=${STEP}`;
 const OUT = process.env.OUT || new URL('../.bot/out/omni21-audit/', import.meta.url).pathname;
 const NEGATIVE = process.env.NEGATIVE === '1';
@@ -104,6 +104,30 @@ function expectedMechanism(state, reduced) {
     frameBytes: expectedBytes,
     stepRows: 4,
   };
+  if (STEP === 3) {
+    const shown = (seq) => phase >= seq - 1;
+    const call = (seq) => ({
+      seq,
+      encoder: shown(seq) ? `a${seq - 1}` : 'waiting',
+      generation: shown(seq) ? 'generated' : 'waiting',
+      outputPath: shown(seq) ? 'emit' : 'waiting',
+      client: !shown(seq) ? 'waiting' : seq === 5 ? 'audio-eos' : 'audio',
+      received: shown(seq) ? `${seq}` : 'pending',
+      answer: shown(seq) ? `${seq - 1}` : 'pending',
+    });
+    return {
+      calls: [
+        { seq: 0, encoder: 'primed', generation: 'skipped', outputPath: 'drop-empty', client: 'empty', received: '1', answer: 'none' },
+        { seq: 1, encoder: 'a0', generation: 'generated', outputPath: 'emit', client: 'silence', received: '1', answer: '0' },
+        ...[2, 3, 4, 5].map(call),
+      ],
+      lag: phase >= 4 ? 40 : 0,
+      frameSamples: 1920,
+      frameBytes: expectedBytes,
+      stepRows: 4,
+      encoderLagMs: 40,
+    };
+  }
   return {
     calls: [{
       seq: 0,
@@ -170,12 +194,18 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         if (state.phase === FINAL_PHASE) {
           const required = STEP === 1
             ? ['1,920', '7,680', lang === 'zh' ? '伴奏' : 'accompaniment', lang === 'zh' ? '全零波形' : 'zero waveform', lang === 'zh' ? '客户端无音频' : 'client audio: empty', lang === 'zh' ? (width === 1440 ? '未进行生成' : '未生成') : 'generation skipped']
-            : width === 1440
-              ? ['7,680 B', '40 ms', lang === 'zh' ? 'seq = 调用编号，从 0 数' : 'seq = call number, starting at 0', lang === 'zh' ? 'frames_received：调用前 0 → 调用后 1' : 'frames_received: before 0 → after 1', lang === 'zh' ? 'encoder：A0 数据现在准备好了' : 'encoder: A0 data is ready now', lang === 'zh' ? 'model：做出 A0 的声音回答 · 40 ms 零声音' : "model: makes A0's sound answer · 40 ms of zero sound", lang === 'zh' ? '服务器：丢掉零声音 → 内部空消息 → 你的 app 没有音频' : 'server: zero sound dropped → empty note inside → your app gets no audio', lang === 'zh' ? '服务器：保留 A0 回答 → 你的 app：PCM16' : 'server: keeps A0 answer → your app: PCM16', lang === 'zh' ? '在流时间 0 ms 开始' : 'starts at stream 0 ms', lang === 'zh' ? 'A1 还在等。哪次调用回答它？' : 'A1 is still waiting. Which call answers it?']
-              : ['7,680 B', 'start 0 ms · 40 ms long', lang === 'zh' ? 'seq = 调用编号' : 'seq = call #', lang === 'zh' ? 'received：调用前 0 → 调用后 1' : 'received: before 0 → after 1', lang === 'zh' ? '调用前已收 1 帧 · A0 数据好了' : 'received before = 1 · A0 data ready', lang === 'zh' ? 'model：做出 A0 的零声音回答' : "model: makes A0's silent answer", lang === 'zh' ? '服务器：丢弃零声音 → 内部空 → app 无音频' : 'server: drop zeros → empty inside → app: no audio', lang === 'zh' ? '服务器：保留并发给 app：PCM16' : 'server: keep + send → app: PCM16', lang === 'zh' ? '哪次调用回答 A1？' : 'Which call answers A1?'];
-          const equations = STEP === 2 ? [] : width === 1440
-            ? ['1 live + 3 padding = 4', '4 live + 0 padding = 4', 'STEP_ROWS = MAX_STREAMS = 4']
-            : ['1 live + 3 pad = 4', '4 live + 0 pad = 4', 'STEP_ROWS = MAX_STREAMS = 4'];
+            : STEP === 2
+              ? width === 1440
+                ? ['7,680 B', '40 ms', lang === 'zh' ? 'seq = 调用编号，从 0 数' : 'seq = call number, starting at 0', lang === 'zh' ? 'frames_received：调用前 0 → 调用后 1' : 'frames_received: before 0 → after 1', lang === 'zh' ? 'encoder：A0 数据现在准备好了' : 'encoder: A0 data is ready now', lang === 'zh' ? 'model：做出 A0 的声音回答 · 40 ms 零声音' : "model: makes A0's sound answer · 40 ms of zero sound", lang === 'zh' ? '服务器：丢掉零声音 → 内部空消息 → 你的 app 没有音频' : 'server: zero sound dropped → empty note inside → your app gets no audio', lang === 'zh' ? '服务器：保留 A0 回答 → 你的 app：PCM16' : 'server: keeps A0 answer → your app: PCM16', lang === 'zh' ? '在流时间 0 ms 开始' : 'starts at stream 0 ms', lang === 'zh' ? 'A1 还在等。哪次调用回答它？' : 'A1 is still waiting. Which call answers it?']
+                : ['7,680 B', 'start 0 ms · 40 ms long', lang === 'zh' ? 'seq = 调用编号' : 'seq = call #', lang === 'zh' ? 'received：调用前 0 → 调用后 1' : 'received: before 0 → after 1', lang === 'zh' ? '调用前已收 1 帧 · A0 数据好了' : 'received before = 1 · A0 data ready', lang === 'zh' ? 'model：做出 A0 的零声音回答' : "model: makes A0's silent answer", lang === 'zh' ? '服务器：丢弃零声音 → 内部空 → app 无音频' : 'server: drop zeros → empty inside → app: no audio', lang === 'zh' ? '服务器：保留并发给 app：PCM16' : 'server: keep + send → app: PCM16', lang === 'zh' ? '哪次调用回答 A1？' : 'Which call answers A1?']
+              : width === 1440
+                ? ['7,680 B', '160–200 ms', '0 B → +1 silent frame', lang === 'zh' ? '输入结束：你发 0 B' : 'end of input: 0 B from you', lang === 'zh' ? '服务器补 1 帧静音' : 'server adds 1 silent frame', lang === 'zh' ? '流开始时间 = 回答音频里的位置' : 'stream start = position in the answer audio', lang === 'zh' ? '5 个输入 A0–A4 → 5 个回答 A0–A4' : '5 inputs A0–A4 → 5 answers A0–A4', lang === 'zh' ? '鼓声请求 = 另一条指示' : 'drums request = a separate instruction']
+                : ['7,680 B', '160–200 ms', '0 B → +1 silent', lang === 'zh' ? '回答音频 160–200 ms · 随后结束' : 'in answer audio · then end', lang === 'zh' ? '5 个输入 → 5 个回答' : '5 inputs → 5 answers', lang === 'zh' ? '鼓声请求 = 另一条指示' : 'drums request = separate instruction'];
+          const equations = STEP === 1
+            ? width === 1440
+              ? ['1 live + 3 padding = 4', '4 live + 0 padding = 4', 'STEP_ROWS = MAX_STREAMS = 4']
+              : ['1 live + 3 pad = 4', '4 live + 0 pad = 4', 'STEP_ROWS = MAX_STREAMS = 4']
+            : [];
           for (const text of [...required, ...equations]) if (!state.visibleText.includes(text)) fail(scope, `final missing ${text}`);
           if (state.visibleText.includes('{MRT3_STEP_ROWS}')) fail(scope, 'unrendered numeric placeholder');
           if (reduced && (state.visibleText.includes('loops') || state.visibleText.includes('循环'))) fail(scope, 'loop badge visible in reduced-motion final state');
@@ -248,7 +278,9 @@ async function deepEntry(lang, width, height) {
     if (record.minStageFont < 10 || record.captionOverflow > 1) fail(scope, `drawer-open stage font=${record.minStageFont} caption=${record.captionOverflow}`);
     const requiredDeep = STEP === 1
       ? ['ba4b275c828b6dfa2fce9baf418f82b2f67b18cf', '1,920', '7,680', lang === 'zh' ? '不是延迟测量' : 'not a latency measurement']
-      : ['ba4b275c828b6dfa2fce9baf418f82b2f67b18cf', '1,920', '7,680', '40 ms', 'seq=1', lang === 'zh' ? '未运行模型' : 'not a model run'];
+      : STEP === 2
+        ? ['ba4b275c828b6dfa2fce9baf418f82b2f67b18cf', '1,920', '7,680', '40 ms', 'seq=1', lang === 'zh' ? '未运行模型' : 'not a model run']
+        : ['ba4b275c828b6dfa2fce9baf418f82b2f67b18cf', '1,920', '7,680', '160 ms', 'seq=5', lang === 'zh' ? '构造的 A4' : 'constructed A4', lang === 'zh' ? '未运行模型' : 'not a model run'];
     for (const text of requiredDeep) {
       if (!record.text.includes(text)) fail(scope, `deep missing ${text}`);
     }
@@ -291,7 +323,7 @@ const report = {
   step: STEP, totalSteps: TOTAL, stageEntryCount: stageEntries.length, stageStateCount,
   reducedStates: stageEntries.filter((entry) => entry.reduced).reduce((sum, entry) => sum + entry.states.length, 0),
   deepEntryCount: deepEntries.length,
-  census: { M: stageEntries.every((entry) => entry.reduced || entry.mechanismChanges === 4) ? 1 : 0, S: 0, F: 0, X: stageEntries.some((entry) => !entry.reduced && entry.mechanismChanges !== 4) ? 1 : 0 },
+  census: { M: stageEntries.every((entry) => entry.reduced || entry.mechanismChanges === FINAL_PHASE + 1) ? 1 : 0, S: 0, F: 0, X: stageEntries.some((entry) => !entry.reduced && entry.mechanismChanges !== FINAL_PHASE + 1) ? 1 : 0 },
   minDesktopFont: Math.min(...stageEntries.filter((entry) => entry.width === 1440).flatMap((entry) => entry.states.map((state) => state.minFont))),
   minPhoneFont: Math.min(...stageEntries.filter((entry) => entry.width < 600).flatMap((entry) => entry.states.map((state) => state.minFont))),
   maxPhoneControlsBottom: Math.max(...stageEntries.filter((entry) => entry.width < 600).flatMap((entry) => entry.states.map((state) => state.controlsBottom))),

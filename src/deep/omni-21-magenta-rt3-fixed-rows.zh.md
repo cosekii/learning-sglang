@@ -89,6 +89,57 @@ engine 在每次调用后把 `frames_received` 加 1，只有计数大于 0 才�
 
 ### 接下来
 
-这份两步草稿停在 A1 的问题上。计划的后续跟随 seq=2 回答 A1，再加入空的输入结束单元，flush 最后一份回答；这部分尚不是 ready 步。
+第 3 步跟随 seq=2 回答 A1，再在公开四帧模式上添加一个构造的 A4，用空的输入结束单元 flush A4。
 
 以下来源位于 `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`：`docs/cookbook/magenta_rt3.md:33`；`sglang_omni/models/magenta_rt3/engine.py:159-185,204-232`；`sglang_omni/models/magenta_rt3/session_hooks.py:282-325`；`sglang_omni/models/magenta_rt3/realtime.py:95-105`；`tests/unit_test/magenta_rt3/test_session_hooks.py:134-162`。
+
+## 第 3 步 · 空输入结束，放出最后回答
+
+> **一句话：** seq=2 回答 A1；A4 之后，空的输入结束单元补一帧静音输入，让等待的 A4 回答出来。
+
+### 图上是什么
+
+- 表格沿用第 2 步的流 A 和一帧 encoder 延迟。seq=0 之后的每次调用都回答前一帧输入。seq=0 和 seq=1 重复已经讲过的空输出与 A0 静音回答。
+- seq=2 收到 A2，在流时间 40 ms 回答 A1。seq=3 和 seq=4 继续在 80 ms 回答 A2、在 120 ms 回答 A3。每个回答都是一帧立体声 PCM16：7,680 字节、40 ms。流开始时间是回答音频里的位置，不是调用返回的时间。A4 占 160–200 ms，回答在这帧之后结束。
+- 构造的 A4 把公开测试的四帧模式向后延续一帧。台上标明它是构造内容，不是公开测试断言的值。
+- 输入结束表示不再发音乐输入，空 payload 是 0 字节。其他时候的空 payload 会被拒绝。
+- 服务器在这个结束单元补一帧静音输入。这里的 flush 是让 encoder 里等待的最后回答出来。因此 seq=5 在 160 ms 回答 A4，并在 A4 之后标记回答结束。鼓声请求是另一条指示，不是音频帧。收尾问：这条指示在 seq=4 前到达，该改 A3、A4，还是两个都改？
+
+### 公式
+
+$$a_n=n-1\quad(n\geq1)$$
+
+$$t_n=a_n\times40\ \mathrm{ms}\quad(n\geq1)$$
+
+| 符号 | 是什么 | 图上的值 |
+|---|---|---:|
+| $n$ | 输入调用编号 | 2、3、4，然后 5 |
+| $a_n$ | 第 $n$ 次调用回答的输入帧编号，从 0 数 | $a_2=1$，$a_5=4$ |
+| $t_n$ | 该回答在输出音频里的位置，不是调用到达时间 | $t_2=40$ ms，$t_5=160$ ms |
+
+### 代入图上的数
+
+| 调用 | 你发的输入 | 回答 | 流开始时间 |
+|---|---|---|---:|
+| seq=2 | A2 | A1 | $2-1=1$ → 40 ms |
+| seq=3 | A3 | A2 | $3-1=2$ → 80 ms |
+| seq=4 | A4 | A3 | $4-1=3$ → 120 ms |
+| seq=5 · 结束 | 0 B，然后服务器补一帧静音 | A4 | $5-1=4$ → 160 ms |
+
+五个输入帧 A0–A4 有五个回答帧 A0–A4。每个回答沿用第 1 步的帧大小：7,680 字节、40 ms。A4 从 160 ms 开始，持续 40 ms，所以在回答音频的 $160+40=200$ ms 结束。结束单元没有加入新的音乐输入；服务器补的静音给 encoder 多一个位置，让 A4 回答出来。
+
+### 图外推导 · 没有画出
+
+第 1 步推出 $48{,}000\times0.040=1{,}920$ 个每声道样本，再算 $1{,}920\times2\times2=7{,}680$ 字节。本图只保留算出的帧大小。A4 和 160 ms 开始时间是按源码延续的构造值，不是公开测试断言。
+
+### 源码背景 · 公开模式加一个构造帧 · 未运行模型
+
+公开立体声测试发送 A0–A3，再发送一个空的结束单元。它检查 chunk 长度、第一份回答为静音、后续回答合起来有非零声音，以及开始时间 `[0.0, 0.0, 40.0, 80.0, 120.0]`。它没有断言后面的每一帧都非静音。本章加入 A4，所以对应的构造开始时间向后增加 40 ms，到 160 ms（`test_session_hooks.py:134-162`）。
+
+ingest hook 拒绝不是输入结束的空单元。输入结束时，generation hook 在调用 engine 前补一帧静音。同一个一帧 encoder 延迟随即放出最后回答，realtime converter 先发音频，再发结束事件（`session_hooks.py:164-172,282-325`；`realtime.py:95-105`）。这里没有运行 Python 测试、服务器、模型或 GPU。播放对齐和音质不在本段展开。
+
+### 接下来
+
+规划中的第 22 章从台上的问题开始：另一条鼓声指示在 seq=4 前到达，而 seq=4 回答 A3。下一章要判断这条指示改 A3、A4，还是两个都改。下一章仍是草稿，不是 ready 章。
+
+以下来源位于 `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`：`docs/cookbook/magenta_rt3.md:33`；`sglang_omni/models/magenta_rt3/engine.py:159-185,204-232`；`sglang_omni/models/magenta_rt3/session_hooks.py:164-172,282-325`；`sglang_omni/models/magenta_rt3/realtime.py:95-105`；`tests/unit_test/magenta_rt3/test_session_hooks.py:134-162`。

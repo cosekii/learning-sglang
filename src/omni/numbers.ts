@@ -1323,6 +1323,18 @@ export const MRT3_ENCODER_LAG_FRAMES = 1;
 export const MRT3_ENCODER_LAG_MS = MRT3_ENCODER_LAG_FRAMES * MRT3_FRAME_MS;
 export const MRT3_FIRST_ANSWER_SEQ = 1;
 export const MRT3_FIRST_ANSWER_INPUT = MRT3_FIRST_ANSWER_SEQ - MRT3_ENCODER_LAG_FRAMES;
+// The public four-frame flush pattern plus one constructed A4 continuation for Chapter 22.
+export const MRT3_CONTINUATION_INPUT_COUNT = 5;
+export const MRT3_END_SEQ = MRT3_CONTINUATION_INPUT_COUNT;
+export const MRT3_FINAL_ANSWER_INPUT = MRT3_END_SEQ - MRT3_ENCODER_LAG_FRAMES;
+export const MRT3_FINAL_ANSWER_START_MS = MRT3_FINAL_ANSWER_INPUT * MRT3_FRAME_MS;
+export const MRT3_FINAL_ANSWER_END_MS = MRT3_FINAL_ANSWER_START_MS + MRT3_FRAME_MS;
+export const MRT3_CONTINUATION_CALLS = Array.from({ length: MRT3_END_SEQ + 1 }, (_, seq) => ({
+  seq,
+  answerInput: seq === 0 ? null : seq - MRT3_ENCODER_LAG_FRAMES,
+  startMs: seq === 0 ? null : (seq - MRT3_ENCODER_LAG_FRAMES) * MRT3_FRAME_MS,
+  end: seq === MRT3_END_SEQ,
+}));
 export const MRT3_MAX_STREAMS = 4;
 export const MRT3_STEP_ROWS = MRT3_MAX_STREAMS;
 export const MRT3_ONE_STREAM_LIVE = 1;
