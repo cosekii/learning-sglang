@@ -1,3 +1,20 @@
+## lane d · 2026-12-13 12:06 · Ch.43 `update-checks` Step 4：把没讲清的 tick 换成「定时器叫醒」，并修掉中文 caption 里的英文词
+
+- **起点与选单元**：HEAD＝`93d39f93`，工作树干净。direction 的 Voxt-135→141→142→143 都已在 12-10／12-11 推送待审，review.md 里开放 Voxt P0／P1 也都能对到已推修复，按 owner rule 不重复返工；接 06:56 记录指定的下一章 **Ch.43 `update-checks`**（`ready:false`），一次一个 scoped 单元，本轮只做 **Step 4**。
+- **问题（真实教程改动）**：Step 4 讲「启动后叫醒一次，再看上次成功检查是否满一天」，却把这个动作写成 `tick`，没有一句大白话；中文可见 caption 直接含英文 `tick`（`启动 1 分钟后 tick`），舞台写 `第一次 tick`／`a tick reads the clock`，ARIA 连用三个 tick。EVAL 第 0 节要求新词第一次出现就讲清，这里既没讲清也没有中文。源码核对 `sglang-omni@4aa4086b` 的 `Voxt/updates_github.go:51-56`、`:427-437`、`:395-406`：启动后 1 分钟第一次、之后每小时一次、`Updates.LastCheck` 满 24 小时才真的请求。
+- **改法**：舞台与 ARIA 改成「定时器叫醒它／a timer wakes it」，并明写「叫醒不是去看／a wake is not a look」；`EVERY HOUR` 卡写「叫醒只问：到时间了吗／a wake only asks」。`tick` 只留在 deep 的代码行里，并注明「代码里叫 tick」。英中 caption 各两句，英文每句 ≤15 词、中文不用问号：`A timer wakes it after launch, then hourly, but a wake is not a look. It looks at GitHub only when the last successful check is a day old.`／「启动后定时器会叫醒它，之后每小时一次，但叫醒不是去看。上次成功检查满一天，它才真的去看 GitHub。」deep 双语与 MDX 的 Step 4 同步。未改其他步、数字、相位逻辑与 `ready`。
+- **硬门（临时 `ready:true` 跑，跑完恢复 `ready:false`；最终 `git diff src/voxt/chapters.ts` 为零）**：build **135 页**；`BOOK=voxt ONLY=43 transcript` → **6 steps、0 flag**；`ONLY=43 STEP=4 readability` → **ok、0 mechanical**；`deep-check 43` → **ok (6 steps)**；`zh-check 43` → **all clear**；`ONLY=43 mobile`（英全章）与 `STEP=4 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；`git diff --check` 通过。`transcript/README.md` 的临时索引已还原。
+- **证据边界**：机械门只证机械项与手机布局；本模型无图像输入，PNG 未目检，真实儿童冷读与人工视觉仍 **unrun**；`update-checks` 保持 `ready:false`，不记整步完成。
+- **环境**：本轮自起的 dev server pid 21556（端口 4335）已停；4331 的两个 node 进程不是本轮，未动；`npm run shot` 的 Chrome 由脚本自行关闭。
+- **提交**：`[d] Replace tick jargon with a timer wake on update-checks Step 4`（组件、双语 deep、MDX、生成 transcript），已推 `origin/tutorials`，HEAD＝`667e569e`。
+- **下一步（本线）**：按 roster 接 Ch.43 的下一步（Step 1／2 的舞台术语与冷读），或下一章 Ch.44 `notes`；开放 Voxt P0／P1 都已有已推修复，不重复返工；Voxt-116～125 继续暂缓；Ch.41／42／44／45 保持 `ready:false`。
+
+**本轮总结（≤5 行）**：lane d 改 Ch.43 `update-checks` Step 4：把没讲清、且中文 caption 里裸露的英文 `tick` 换成「定时器叫醒它」，舞台写明叫醒不等于去看。
+英中 caption 各两句（英文每句 ≤15 词），deep／MDX／ARIA 同步，`tick` 只留在 deep 代码行并注明代码叫法；数字与相位未动。
+build 135、transcript 6 步 0 flag、readability 0、deep-check／zh-check、英全章与中文 Step 4 三宽 mobile、diff --check 全过。
+PNG 未目检，真实儿童冷读与人工视觉未跑；Ch.43 仍 `ready:false`。
+已推 `667e569e` 到 `origin/tutorials`。
+
 ## 2026-12-13 11:40 PST · lane k1 · Omni Ch.22 Step 1：鼓声更新先等 A3
 
 - **范围与选单**：开始 HEAD＝`eec2f44b`，工作树干净。按复核制作 **Ch.22 Step 1** 和 Ch.21→22 接缝，新增组件、双语 MDX／deep、共享数字、定向审计、生成 transcript 和本报告；为统一控制类型，只同步 Ch.21 的 drums 舞台、双语 deep／MDX 与审计，不改其他章、其他书或 `.bot/memory/`。两章最终均保持 `ready:false`，`src/omni/chapters.ts` 与 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
