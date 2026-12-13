@@ -36,7 +36,7 @@ $$T_A=0.2,\qquad T_U=0.8,\qquad M_A=64,\qquad M_U=128$$
 
 $$S_{\mathrm{sessions}}:16\rightarrow32$$
 
-A 的 0.2 和请求的 0.8 是两条不同记录。地图不对它们取平均，也不改写 A 的开始值。profile 修改要先编辑，再由之后的服务器运行读取，不是同一个 `session.update` 的第三个字段。
+A 的 0.2 和请求的 0.8 是两条不同记录。地图不对它们取平均，也不改写 A 的开始值。A 的 `internal max_tokens=64` 是公开 `max_new_tokens_per_unit=64` 的内部写法，舞台在公开更新旁标出这层对应；只有 B 的内部请求正文使用 `max_tokens=128`。profile 修改要先编辑，再由之后的服务器运行读取，不是同一个 `session.update` 的第三个字段。
 
 ### 源码背景 · 未画出
 

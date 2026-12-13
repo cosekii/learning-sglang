@@ -36,7 +36,7 @@ $$T_A=0.2,\qquad T_U=0.8,\qquad M_A=64,\qquad M_U=128$$
 
 $$S_{\mathrm{sessions}}:16\rightarrow32$$
 
-Reply A's 0.2 and the requested 0.8 are different records. The map does not average them or rewrite A's starting value. The profile change is an edit plus a later server run, not a third field in the same `session.update`.
+Reply A's 0.2 and the requested 0.8 are different records. The map does not average them or rewrite A's starting value. Reply A's `internal max_tokens=64` is the internal form of the public `max_new_tokens_per_unit=64`; the stage labels this mapping beside the public update. Only reply B's internal request body uses `max_tokens=128`. The profile change is an edit plus a later server run, not a third field in the same `session.update`.
 
 ### Source background · not drawn
 

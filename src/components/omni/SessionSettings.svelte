@@ -129,7 +129,7 @@
       {#if cur.scene === 'scopes' && !phone}
         <rect x="30" y="100" width="660" height="82" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text x="48" y="126" class="small strong">{t('REPLY A · ALREADY RUNNING', '回答 A · 已在运行')}</text>
-        <text x="48" y="153" class="code">temperature={SETTINGS_INITIAL_TEMPERATURE} · max_tokens={SETTINGS_INITIAL_MAX_TOKENS}</text>
+        <text x="48" y="153" class="code">temperature={SETTINGS_INITIAL_TEMPERATURE} · internal max_tokens={SETTINGS_INITIAL_MAX_TOKENS}</text>
         <text x="48" y="173" class="tag">{t('token = a small piece of text · LLM = the AI language model', 'token = 一小段文本 · LLM = AI 语言模型')}</text>
 
         <rect x="30" y="198" width="660" height="76" rx="9" fill="var(--gen-soft)" stroke={stroke(1)} stroke-width={width(1)} />
@@ -162,12 +162,13 @@
         <text x="504" y="430" class="result">max_sessions</text>
         <text data-profile-max-sessions={phase >= 4 ? SETTINGS_UPDATED_MAX_SESSIONS : 'pending'} x="504" y="460" class="result">{phase >= 4 ? `${SETTINGS_INITIAL_MAX_SESSIONS} → ${SETTINGS_UPDATED_MAX_SESSIONS}` : `${SETTINGS_INITIAL_MAX_SESSIONS} → ?`}</text>
 
-        <text data-scope-map={phase >= 5} x="360" y="520" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('consumer first: next prompt · next reply · next server run', '先看消费者：下一 prompt · 下一回答 · 下次服务器运行')}</text>
+        <text data-scope-map={phase >= 5} x="360" y="510" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('consumer first: next prompt · next reply · next server run', '先看消费者：下一 prompt · 下一回答 · 下次服务器运行')}</text>
+        <text x="360" y="534" text-anchor="middle" class="footnote">{t('Reply A: public max_new_tokens_per_unit = internal max_tokens', '回答 A：公开 max_new_tokens_per_unit = 内部 max_tokens')}</text>
         <text x="360" y="550" text-anchor="middle" class="footnote">{t('Constructed settings; this chapter does not measure output quality.', '构造设置；本章不测量输出质量。')}</text>
       {:else if cur.scene === 'scopes'}
         <rect x="18" y="86" width="264" height="36" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text x="28" y="101" class="small strong">A · {t('constructed, running', '构造例，运行中')}</text>
-        <text x="28" y="117" class="code">T={SETTINGS_INITIAL_TEMPERATURE} · max={SETTINGS_INITIAL_MAX_TOKENS}</text>
+        <text x="28" y="117" class="tag">T={SETTINGS_INITIAL_TEMPERATURE} · {SETTINGS_INITIAL_MAX_TOKENS}: {t('public cap = internal max_tokens', '公开上限 = 内部 max_tokens')}</text>
         <text x="18" y="134" class="tag">{t('token = small text · LLM = language model', 'token = 一小段文本 · LLM = 语言模型')}</text>
         <text x="18" y="149" class="tag">{t('temperature = choice randomness', 'temperature = 选择随机程度')}</text>
         <g opacity={phase >= 1 ? 1 : 0.2}>
