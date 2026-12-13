@@ -1,3 +1,17 @@
+## lane d · 2026-12-13 15:26 · Ch.11 Step 5：更新源是「清单」，签名在压缩包上（按复审接的下一 scoped 单元）
+
+- **承接 15:22 段，同一事实错误在 Ch.11 `models-and-app-updates` Step 5**：复审指出 `ModelStorageUpdates.svelte:41,60,437,448,493` 与 `voxt-models-and-app-updates.en.md:279`／`.zh.md:280` 仍把更新源叫「signed list／签名清单」，并说清单的签名能分真假清单。本轮只改这一幕一步。
+- **改法**：把 feed 的称呼从「signed list／签名清单」改成「list of new versions／更新清单」——caption、aria、舞台副标题、两处 label、deep 一句话与左面板、表格 `source` 行、`In words`、MDX 全部同步。签名说明改成准确版：更新源是清单，清单列出的更新压缩包带 Voxt 的签名（私钥签 tar.gz 与增量包），不是 JSON 清单本身；deep 写 `Voxt/docs/release.md:61`、`:136`。
+- **硬门（Ch.11 是 `ready:true`，未改 ready）**：build **135 页**；transcript **6 steps、0 flag**；`ONLY=11 readability` **6 步 ok、0**；`deep-check 11` **ok**；`zh-check 11` **all clear**；`ONLY=11 mobile` 与 `STEP=5 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；`git diff --check` 通过。
+- **剩余**：Ch.11 的 kind 与符号表只改了 `source` 行措辞，未重排；真实儿童冷读与人工目检未跑。Ch.43 仍 `ready:false`。
+- **环境**：dev server（端口 4324，pid 90593）收尾已停。
+- **提交**：`[d] Correct Ch.11 update-feed signature wording`（组件、双语 deep、MDX、生成 transcript、本报告），推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane d 按复审接 Ch.11 `models-and-app-updates` Step 5：把更新源从「签名清单」改成「更新清单」，签名改为准确说法——清单列出的更新压缩包带 Voxt 签名（私钥签 tar.gz 与增量包），不是 JSON 清单。
+caption、aria、舞台副标题与两处 label、deep 一句话与左面板、表格 source 行、In words、MDX 同步；deep 写 `Voxt/docs/release.md:61,136`。
+build 135、transcript 6 步 0 flag、readability 6 步 0、deep-check／zh-check、三宽 mobile、diff --check 全过；Ch.11 仍 `ready:true`，Ch.43 仍 `ready:false`。
+真实儿童冷读与人工目检未跑；已推新 `[d]` 提交。
+
 ## lane d · 2026-12-13 15:22 · Ch.43 Steps 1–2 五修：颜色语义逐元素修好并加断言、deep 把压缩包签名移到 In code、把探针与证据入库
 
 - **本条更正 15:12 段的颜色结论**：15:12 说 computed 颜色已证伪 VLM，但漏了蓝副标题与灰的多用反例（review 指 report:10-11）。三处都修。
