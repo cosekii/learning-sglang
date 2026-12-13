@@ -40,8 +40,8 @@
     caption: 'A 3.19 GB pack holds the speech model, its draft and the VAD. Models another ActNow app put on this Mac are offered first.',
     captionZh: '引导在后台下载 3.19 GB 的语音包：语音模型、它的草稿和 VAD。别的 ActNow 应用已经下好的模型会先拿来用。',
   }, {
-    caption: 'Closing or finishing marks it done; Finish clears try results. What does the Dictionary page\'s search mark?',
-    captionZh: '关掉或走完都会记录「已完成」；走完清掉试用结果。词典页的搜索会标出什么？',
+    caption: 'Finish clears the try list and the pass checks; closing keeps them. What does the Dictionary page\'s search mark?',
+    captionZh: '走完清掉试用清单和通过的勾；早关留下它们。词典页的搜索会标出什么？',
   }];
 
   const ariaLabels = [{
@@ -57,8 +57,8 @@
     en: 'The models step offers models another ActNow app already downloaded, then the recommended pack of Qwen3-ASR 1.7B 8bit, its DFlash draft, a smaller model that guesses words ahead, and Silero VAD, which finds speech, 3.19 GB in 13 files, downloading in the background, and the remote language model set up in Settings.',
     zh: '模型这一步先提供别的 ActNow 应用已下好的模型，再是推荐的包：Qwen3-ASR 1.7B 8bit、它的 DFlash 草稿（更小的模型，先猜后面的词）和 Silero VAD（找出说话声），13 个文件共 3.19 GB，在后台下载；语言模型是远程的，在设置里配。',
   }, {
-    en: 'Closing the guide or finishing it sets the saved "finished" switch to yes; the next start shows no guide, it opens only from Settings or Home, and a guide closed early returns to the step it was on this run. The final phase adds an example of the branch where the reader chose Dictionary: Finish opens that page and clears the try results, and its own search is drawn here.',
-    zh: '关掉引导或走完都会把存着的「已完成」开关写成「是」；下次启动不再出现引导，只能从设置或首页打开；中途关掉的引导在这次运行里回到原来那一步。最后一相为「选了词典页」这一分支加一个示意：走完清掉试用结果、打开词典页；这一页自己的搜索画在这里。',
+    en: 'Closing the guide or finishing it sets the saved "finished" switch to yes; the next start shows no guide, it opens from Settings, Home or ⌘K, and a guide closed early returns to the step it was on this run. The final phase adds an example of the branch where the reader chose Dictionary: Finish opens that page and clears the try list and the pass checks, and its own search is drawn here.',
+    zh: '关掉引导或走完都会把存着的「已完成」开关写成「是」；下次启动不再出现引导，从设置、首页或 ⌘K 打开；中途关掉的引导在这次运行里回到原来那一步。最后一相为「选了词典页」这一分支加一个示意：走完清掉试用清单和通过的勾、打开词典页；这一页自己的搜索画在这里。',
   }];
 
   const labels = [
@@ -399,12 +399,12 @@
             <text x="34" y="201" class="mono">{t('search: meeting', '搜索：meeting')}</text>
           {/if}
 
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Finish clears try results; close keeps them', '走完清掉试用结果；关掉留下它们')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Finish clears try list and pass checks; close keeps them', '走完清掉试用清单和通过的勾；关掉留下它们')}</text>
         {:else}
           <rect x="24" y="76" width="330" height="250" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="42" y="102" class="boxtitle">{t('TWO WAYS OUT', '两种离开')}</text>
-          <text x="42" y="132" class="detail">{t('× close it', '× 关掉')}</text>
-          <text x="42" y="158" class="detail">{t('Finish', '走完')}</text>
+          <text x="42" y="132" class="detail">{t('× close it: keeps the try list and pass checks', '× 关掉：留下试用清单和通过的勾')}</text>
+          <text x="42" y="158" class="detail">{t('Finish: clears the try list and pass checks', '走完：清掉试用清单和通过的勾')}</text>
           <text x="42" y="190" class="detail">{t('both set it to yes', '都会把它写成「是」')}</text>
           <rect x="42" y="208" width="290" height="56" rx="8" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
           <text x="56" y="232" class="boxtitle">{t('SETTINGS', '设置文件')}</text>
@@ -425,8 +425,7 @@
             <circle cx={396 + i * 36} cy="222" r="5" fill={i < 3 ? 'var(--fg)' : i === 3 ? 'var(--accent)' : 'var(--line)'} />
           {/each}
           <text x="392" y="252" class="detail" fill="var(--muted)">{t("welcome may offer the previous Voxt's data to import", '欢迎那步可能提供上一版 Voxt 的数据来导入')}</text>
-          <text x="392" y="278" class="detail" fill="var(--muted)">{t('the shortcut-conflict prompt waits until the guide closes', '快捷键冲突提示等引导关掉再问')}</text>
-          <text x="392" y="304" class="detail" fill="var(--muted)">{t('closing early keeps a passed try', '早关留下已经通过的试用')}</text>
+          <text x="392" y="278" class="detail" fill="var(--muted)">{t('closing early keeps the pass checks', '早关留下通过的勾')}</text>
 
           {#if phase >= 3}
             <rect data-role="dictionary-preview" x="24" y="332" width="672" height="98" rx="9" fill="var(--bg)" stroke="var(--accent)" />
@@ -437,7 +436,7 @@
             <text x="42" y="414" class="detail" fill="var(--muted)">{t('this is what Finish opens: the page you chose', '这就是走完后打开的：你选的那一页')}</text>
           {/if}
 
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('finishing clears the try results and goes to your page; closing keeps them', '走完清掉试用结果，带你去选的那页；关掉留下它们')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('finishing clears the try list and the pass checks; closing keeps them', '走完清掉试用清单和通过的勾，带你去选的那页；关掉留下它们')}</text>
         {/if}
       {/if}
 

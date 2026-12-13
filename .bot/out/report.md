@@ -15950,7 +15950,7 @@ early/final 图由 qwen2.5vl 代理复审：无重叠/裁切、无过小字，�
 - **剩余**：真人／儿童冷读与人工视觉仍未跑；开放 finding 无新增，Voxt-116～125 继续暂缓，Ch.44／45 保持 `ready:false`。
 
 **本轮总结（≤5 行）**：lane d 把 Ch.39 Step 1／5 台上的 `setup.done`、`Voxt 1.x`、循环、窗口、对话框、浏览器地址、试用、预览、搜索框逐词改成白话或移入 deep。
-同一严格度的英中冷读重跑：两步都答「none／无」，R1／R3 均 2/2（模型代理，真人未跑）。
+同一严格度的英中冷读重跑：两步都答「none／无」；R3 英中 2/2，但 ZH Step 5 那次把 Finish 误说成「保留搜索结果」，该次 R1 记 **1/2**，不是 2/2（后一段按更准措辞重跑并取代）。
 截图与文本脚本补 hydration、counter、step、final-phase 断言，12 张 early/final 全过并记录 identity。
 build 133、transcript、三组 mobile、readability（5 步 0）、deep-check、zh-check 全过；qwen2.5vl 代理复审无重叠/裁切/过小字。
 证据与脚本在 `.bot/out/d13-setup-guide-coldread/`，新 `[d]` 提交已推 `origin/tutorials`。
@@ -15980,3 +15980,29 @@ build 133、transcript、三组 mobile、readability（5 步 0）、deep-check�
 最终冷读 EN/ZH 两步均 R1 2/2、R3 2/2（none／无）——模型代理，真人未跑。
 12 张 early/final 过 hydration/counter/step/final-phase 断言；build 133、transcript、三组 mobile、readability、deep-check、zh-check 全过。
 新 `[d]` 提交已推 `origin/tutorials`。
+
+## lane d · 2026-12-13 10:28 · Ch.39 `setup-guide` 复审五条：清的是 try 清单与勾、恢复规则分层、冲突提示下线、证据补断言与控
+
+- **起点**：`13721772`。本轮只改 Ch.39 的 Step 5 舞台／caption／ARIA、双语 deep、MDX 第 5 步、transcript，以及本地证据脚本。
+- **第 1 条（try results 事实错）**：pinned `onboarding.go:127-132` 清的是 `ob.tries`（试用会话链接）和 `ob.passed`（通过的勾），不是会话结果文本。台上、caption、ARIA、双语 deep、transcript 统一改成「Finish clears the try list and the pass checks／走完清掉试用清单和通过的勾」；deep 写出 `ob.tries`、`ob.passed`。桌面舞台还加了两行对照：`× close it: keeps the try list and pass checks`／`Finish: clears the try list and pass checks`。
+- **第 2 条（reopen 规则矛盾）**：ARIA 去掉 `only`，改成「从设置、首页或 ⌘K 打开／opens from Settings, Home or ⌘K」。deep、MDX 把恢复规则限定为「早关」：`openOnboarding` 只在本次运行已打开且 tries 还在时回到原步；走完会把 tries 置空，再打开从欢迎页开始（`onboarding.go:110-121`、`:127-132`）。
+- **第 3 条（shortcut-conflict prompt 没解释）**：桌面舞台删掉这一行（deep 仍写明「另一个 app 用了同样的键、按下会同时触发两边」，并注明台上两样都省掉）；不再留一个没有解释的术语。冷读按同一提示重跑。
+- **第 4 条（报告口径）**：上一段小结已改成「R3 2/2，但 ZH Step 5 那次 R1 记 1/2」，不再与更正段矛盾。`cold-sg3.mjs` 现在接受输出文件名；`RUNS.md` 记录每次运行：`coldread-run4..7.json` 分开保存，**run7 为当前证据**；早期被覆盖的 run3 原始 JSON 无法恢复，报告只用它的引文并已降分。
+- **第 5 条（ARIA 证据假通过）**：`text-sg.mjs` 的最终守卫加入 URL（`?step=N` 直入、`?step=N-1` 前一步进入），矩阵覆盖 direct 与 previous 两条入口；Step 5 正向断言舞台与 ARIA 都含 `search／搜索`，并仍断言含 `example／示意`、不含 `preview／搜索框`；`NEG=1` 负控把期望 counter 改成 `99 / 05`，实测 `rc=1`（identity assertion failed，见 `neg-log.txt`），正常跑 `rc=0`。
+- **最终冷读（同一提示与严格度、只看舞台＋caption、qwen3:30b；`coldread-run7.json`）**：
+  - EN Step 1：(1)「A new Mac is starting up for the first time, and the setup guide appears automatically because the "finished" flag is still off.」(2)「none」。
+  - ZH Step 1：(1)「这是一台新 Mac 的首次启动设置引导，正在等待用户完成权限、语音模型和语言模型的设置。」(2)「无」。
+  - EN Step 5：(1)「The text explains how closing or finishing a task affects the try list, pass checks, and next steps, with a focus on the outcome of choosing the Dictionary page for finishing.」(2)「none」。
+  - ZH Step 5：(1)「用户在决定是提前关闭还是完成流程，不同选择会影响试用清单、通过的勾以及下次启动时的界面状态。」(2)「无」。
+  - 评分：R3 英中两步 **2/2**（none／无）；R1 英中 Step 1 **2/2**；Step 5 两次复述都正确点出 try 清单／通过的勾与选择关系，**2/2**（比台上两行更概括，但没有错误断言）。模型代理，真人／儿童冷读未跑。
+- **ARIA／身份证据**：8 条（4 步×direct／previous）全部通过 hydration、`?step`、`.counter`、`data-animation-step`、final-phase 与 ARIA 断言；`text.json` 每条记录 identity 与原 ARIA。12 张 early/final 截图同样过断言。
+- **机械门（`ready:true`）**：build **133 页**；transcript `5 steps`；mobile 英全章与中文 Step 1／5 `no layout breaks`；readability 5 步 `ok, 0`；deep-check `ok`；zh-check `all clear`。
+- **图片复审**：qwen2.5vl 代理四组 early/final 均判无重叠、无越框、无裁切、无过小字；Step 5 设置卡 `finished: no→yes`，Step 1 出现 Welcome 卡。非人工视觉通过。
+- **环境**：dev server 4335 收尾已停；本轮 Chrome 与 `cdp-*` 已清。
+- **提交**：`[d] Correct setup-guide try clearing, reopen rules and evidence checks`，组件、双语 deep、MDX、transcript、本报告同一提交，推 `origin/tutorials`。证据脚本／PNG／日志只在本地 `.bot/out/d13-setup-guide-coldread/`（`.bot` 忽略），不入库。
+- **剩余**：真人／儿童冷读与人工视觉仍未跑；开放 finding 无新增，Voxt-116～125 继续暂缓，Ch.44／45 保持 `ready:false`。
+
+**本轮总结（≤5 行）**：lane d 修复审五条：清的是 `ob.tries`／`ob.passed`（try 清单与勾），不是结果文本；ARIA 加 ⌘K，deep／MDX 把恢复限定为早关、走完回欢迎页；台上删掉未解释的冲突提示。
+证据脚本补 URL 终检、direct／previous 两入口、`search／搜索` 正向断言与 `NEG=1` 负控（正常 rc=0、负控 rc=1）；每次冷读分文件，run7 为准，早期小结已降为 R1 1/2。
+最终冷读 R3 2/2、R1 2/2（模型代理，真人未跑）；build 133、transcript、三组 mobile、readability、deep-check、zh-check 全过。
+新 `[d]` 提交已推 `origin/tutorials`；证据脚本与 PNG 不入库，只在本地 `.bot/out`。

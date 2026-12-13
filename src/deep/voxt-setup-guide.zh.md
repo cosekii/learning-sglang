@@ -83,14 +83,14 @@
 
 - `× 关掉` 和 `走完` 都把存着的「已完成」开关写成「是」；台上在设置卡里显示 `已完成：是`（`onboarding.go:220-230`；`internal/settings/settings.go:309-311`）。
 - `done` 为真后，下次启动不会自己出现引导。仍然可以从 `设置 → 通用`、首页或 `⌘K`（命令搜索）打开（`onboarding.go:108-121`；`docs/behavior.md` §8.2）。手机卡压成「从设置 / 首页打开」；`⌘K` 留在这段深讲里，不画在图上。
-- 没走完就关掉的引导，在这次运行里会回到离开时的那一步：内存里的试用表和当前步一直留到 app 退出（`onboarding.go:110-118`）。手机版保留这句，省掉七个小圆点。
-- 欢迎那一步可能提供 `Voxt 1.x`（上一大版本）的数据来导入（第 21 章）；一次性的快捷键冲突提示会等引导关掉再问（`onboarding_steps.go:52-70`；`settings_shortcuts_family.go`；`docs/voxt-migration.md:85`）。手机版两样都省掉；它们在这里。
-- 走完会跳到读者在最后一步选的那页，并清掉试用和已过的步；关掉只是退出窗口，已过的试用还在（`onboarding.go:127-132`）。手机脚注把这条压成一行。
+- 没走完就关掉的引导，在这次运行里会回到离开时的那一步：内存里的试用表和当前步一直留到 app 退出（`onboarding.go:110-118`）。走完会把试用清掉，所以同一次运行里再次打开从欢迎页开始；手机版保留早关这句，省掉七个小圆点。
+- 欢迎那一步可能提供 `Voxt 1.x`（上一大版本）的数据来导入（第 21 章）；一次性的快捷键冲突提示会等引导关掉再问（`onboarding_steps.go:52-70`；`settings_shortcuts_family.go`；`docs/voxt-migration.md:85`）。台上两样都省掉；它们在这里。
+- 走完会跳到读者在最后一步选的那页，并清掉试用清单（会话链接，`ob.tries`）和通过的勾（`ob.passed`）；关掉只是退出窗口，已过的试用还在（`onboarding.go:127-132`）。手机脚注把这条压成一行。
 - 最后一相为「最后一步选了词典页」这一分支加一个示意：走完会打开词典页，画出这一页自己的搜索（`搜索：meeting`），并写明走完打开你选的那一页，让接缝问题有一个可见对象。用来重新打开引导的 `⌘K` 命令搜索是另一个框；这个示意画的是词典页的搜索，不是命令搜索。
 
 ### 出处
 
-`closeOnboarding` 先取消正在跑的试用，把 `ob.open = false`，在 `Setup.Done` 还没写时写成真，然后弹出等着的快捷键提示（`onboarding.go:220-231`）。`openOnboarding` 在本次运行已经打开过时保留 `a.ob.step` 和 `a.ob.tries`，否则重置回欢迎步（`:110-121`）。`finishOnboarding` 先关、清掉试用和已过的步，再跳到选的路径（`:127-132`）；`obMoreStep` 为 App enhancement 和 Dictionary 调它（`onboarding_steps.go:247-259`）。欢迎页的旧版导入卡和迁移边界在 `onboarding_steps.go:52-70` 与 `docs/voxt-migration.md:85`。引导关闭后的快捷键冲突提示在 `settings_shortcuts_family.go`。这里只补一句：挡住自动打开的是那个 `done` 标记，它不阻止读者手动再打开引导。
+`closeOnboarding` 先取消正在跑的试用，把 `ob.open = false`，在 `Setup.Done` 还没写时写成真，然后弹出等着的快捷键提示（`onboarding.go:220-231`）。`openOnboarding` 在本次运行已经打开过时保留 `a.ob.step` 和 `a.ob.tries`，否则重置回欢迎步（`:110-121`）；走完会把 tries 置空，所以走完后再打开从欢迎页开始。`finishOnboarding` 先关、清掉试用和通过的勾，再跳到选的路径（`:127-132`）；`obMoreStep` 为 App enhancement 和 Dictionary 调它（`onboarding_steps.go:247-259`）。欢迎页的旧版导入卡和迁移边界在 `onboarding_steps.go:52-70` 与 `docs/voxt-migration.md:85`。引导关闭后的快捷键冲突提示在 `settings_shortcuts_family.go`。这里只补一句：挡住自动打开的是那个 `done` 标记，它不阻止读者手动再打开引导。
 
 ### 接下来
 
