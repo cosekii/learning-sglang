@@ -15176,3 +15176,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **发现记账**：新增／关闭 finding **0／0**；Voxt-135～143 仍是协调人台账里的「有效」，只算已推未审修复材料，本轮不重开、不改 ready。Voxt-116～125 继续暂缓。
 - **提交**：`[d] Make find-search's Step 5 ARIA match the stage and hand off to the next chapter`，推 `origin/tutorials`。本地 `http://localhost:4488/learning-sglang/voxt/ch/find-search/?step=5`（dev server 已关，4321 上别人的 Python server 未动）。
 - **下一步（本线）**：Ch.40 还缺真人视觉与真实儿童冷读；代码侧可取 Ch.41 `thinking-level`（ready:false）按 EVAL 逐步整理，或下一个有已修未审材料的章。
+
+## lane d · 2026-12-13 02:07 · Voxt Ch.40 `find-search` Step 5 复审整改：History 口径、plan 同步、撤掉未 ready 的 Next、补代理证据
+
+- **整改 1（History 口径）**：按 pinned `history_page.go:34`（`findHits` 只收 `state.Rows[index].Title`）与 `history_view_state.go:178-190,195-207`（`buildHistoryRowViewState` 把 `historyLineFor` 选出的显示行写进 `Rows[].Title`，可选标题或结果／原文／来源里含词的第一行）改写英中 ARIA、deep Step 1／Step 5 的「图上是什么」「代码里」、MDX 两处出处：历史给每条记录选一行显示，并在这行里数匹配。不再写「统计每条记录」。
+- **整改 2（plan）**：`docs/plan-voxt.md:64` 的「会议搜转写」改为「会议只在标题和摘要里数匹配，另显示含词转写或翻译第一行但不计数」，历史同步为「选一行显示并在这行里数匹配」；该行末列「全书结束；不再留问题」改为「本页结束；下一章（思考强度）还没 ready，不链接。」，与页面实际末链接一致。
+- **整改 3（接缝）**：撤掉上一提交新加的 Step 5 `### Next`／`### 接下来`（`thinking-level` 仍是 `ready:false`，StepControls 不显示下一章链接）；Ch.40 以本页结束，没有下一章 hand-off，也没有为消 finding 翻 `ready`。
+- **整改 4（视觉与冷读代理证据，均非人眼／真实儿童）**：`.bot/out/ch40-s5-consistency/`
+  - 几何审计：桌面 1440 与手机 390 各英中，Step 5 五相全拍（20 张），**0 出界、0 文字互撞、0 可见 SVG 字号 <10 CSS px**；每相只有当前页高亮，桌面 `data-page` 0→1→2→3→4、手机当前名 `Dictionary／History／Meetings／Settings／Find in the prompt`（中文对应）逐相唯一。终相内容断言：`1 of 3`、`meeting one; meeting two; meeting three`、`marks: the whole rules text`；会议相 `1 of 2`、设置相 `1 of 1`；`audit.json`。
+  - 图像代理 `qwen2.5vl:7b` 读 6 张实图（英中桌面 p4／p2、英中手机 p4／p2）：英中桌面答「无重叠、无裁切、count 正确」。它对中文手机报「这一页的搜索框与 meeting 重叠」「脚注被裁」，DOM 复核否定：标签 x=[250.2,340.5]、meeting x=[49.5,103.7]（相距 146.5 px）；脚注 x=[56.9,333.1]、y=[556.8,571.8]，SVG x=[19,371]、y=[251.2,581.3]。英手机 p4 把当前页读成 meeting，DOM 是 Find in the prompt。原答存 `vlm/review.json`，误报与反驳写进 `summary.json`。
+  - 文本冷读代理：`qwen3:4b`／`qwen3:30b` 只喂本章 transcript；4b 对会议、历史、设置三问答「材料没说清」，30b 答对。再喂 transcript＋Step 5 deep（读者可点开的抽屉）后 4b 五问全对：会议数标题与摘要、转写行不计；历史选一行并在这行里数；设置靠说明／英文名命中的行显示但不计数。原答在 `coldread/`。**没有真人目检，也没有真实小学生冷读**；不据此报 R6／#4／#5 通过或 12/12。
+- **硬门（dev 4488，收尾已停）**：`npm run build` **130 页**；`BOOK=voxt ONLY=40 npm run transcript` **5 steps**；`BOOK=voxt node scripts/deep-check.mjs 40` **5 steps ok**；`BOOK=voxt ONLY=40 npm run readability` **5 步 0 mechanical**；`BOOK=voxt ONLY=40 BASE=... node scripts/zh-check.mjs` **all clear**；`BOOK=voxt ONLY=40 npm run mobile` 与 `STEP=5 LANG=zh` 均 360／390／430 **no layout breaks**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **提交**：`[d] Correct find-search's History rule, plan row and chapter ending; record proxy evidence`，推 `origin/tutorials`。本地 `http://localhost:4488/learning-sglang/voxt/ch/find-search/?step=5`。
+- **剩下的**：真人目检与真实小学生冷读仍 unrun；Ch.40 不记完成。finding 新增／关闭 **0／0**。

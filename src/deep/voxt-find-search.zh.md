@@ -19,7 +19,7 @@
 
 ### 代码里
 
-`findFolded` 返回搜索词在文字里的位置，按字（rune）给偏移（`Voxt/find_marks.go:81-99`）。`markSpans` 把一段文字切成几块，每一处匹配都涂成主题的警示红、加粗、垫 16% 的红底；序号等于当前处的，涂成红底白字（`find_marks.go:125-154`）。`count` 写「没有找到」「N 处」，或者 `cur` 大于零时写「第几处，共几处」（`find_marks.go:45-58`）。词典在词条正文、别名和备注上标，并按词条计数（`dictionary_page.go:248-304`）；历史显示那条记录里含有你搜索词的那一行（`history_page.go:33-40`，选行在 `history_view_state.go:197-202`）。图上画的词和词条是构造的例子；标法和计数是代码的。
+`findFolded` 返回搜索词在文字里的位置，按字（rune）给偏移（`Voxt/find_marks.go:81-99`）。`markSpans` 把一段文字切成几块，每一处匹配都涂成主题的警示红、加粗、垫 16% 的红底；序号等于当前处的，涂成红底白字（`find_marks.go:125-154`）。`count` 写「没有找到」「N 处」，或者 `cur` 大于零时写「第几处，共几处」（`find_marks.go:45-58`）。词典在词条正文、别名和备注上标，并按词条计数（`dictionary_page.go:248-304`）；历史用 `historyLineFor` 给每条记录选一行显示——标题，或结果、原文、来源里含词的第一行——再在这一行里数匹配（`history_page.go:34`；`history_view_state.go:195-207`）。图上画的词和词条是构造的例子；标法和计数是代码的。
 
 ### 接下来
 
@@ -114,7 +114,7 @@
 
 - 一个共用的搜索框里打着 `meeting`；它是当前这一页自己的框，不是一个框去填满别的页。
 - `词典` 标词条的正文、别名和备注；`meeting · weekly sync` 里一处匹配，`第 1 处，共 1 处`。
-- `历史` 标记录里含词的那一行；`meeting transcript · 12:03` 里一处，`第 1 处，共 1 处`。
+- `历史` 给这条记录显示一行，并在这一行里标出匹配；`meeting transcript · 12:03` 里一处，`第 1 处，共 1 处`。
 - `会议` 标并计数记录的标题和摘要；`meeting weekly · ends at meeting time` 里两处，`第 1 处，共 2 处`。它还显示含词的转写或翻译第一行，但那一行不计数。
 - `设置` 只标并计数它显示出来的设置名；`Meetings` 里一处，`第 1 处，共 1 处`。只因说明或英文名命中的行仍会显示，但不计数。
 - `规则里的查找` 搜整段规则文字；画出来的这行有三处，`第 1 处，共 3 处`，每一处都红，当前一处更粗并选中。
@@ -132,8 +132,4 @@
 
 ### 代码里
 
-每一页的过滤范围与标记/计数范围并不相同。词典统计并标记一个词条的正文、别名和备注（`dictionary_page.go:248-304`）。历史统计每条记录的各行并显示含词的那行（`history_page.go:33-40`，选行在 `history_view_state.go:197-202`）。日志统计每一行的来源和消息（`shell_logs.go:36`）。会议只用 `findHits` 统计 `row.Title` 和 `row.Snippet`（`meetings_page.go:35-40`）；另外控制器会显示含词的转写或翻译第一行（`meetings_controller.go:121-122`），那一行不属于这个计数。设置用 `settingsTextMatches` 读标题、说明和英文原文来过滤行（`settings_filter.go:55-80`），但 `settingsName` 只统计并标记它构建出来的名字，所以靠隐藏提示或英文名命中的行没有计数（`shell_settings.go:178`；`behavior.md` 6.15）。规则里的查找用 `findFolded` 搜整段规则文字，加 `finder.advance`/`finder.count`，再把每一处涂成警示红 `TextRange`、粗细 700，当前一处粗细 900 并用 `SetTextSelection` 选中；它不用 `markSpans`（`feature_prompts.go:99-120`）。片段调用普通 `searchField`，没有 finder、标记、计数或回车（`snippets_page.go:133`）。图上这五行是构造的例子；过滤范围、标记范围和计数是代码的。
-
-### 接下来
-
-下一章讲浮窗在整理你的文字时显示的那颗思考强度胶囊。
+每一页的过滤范围与标记/计数范围并不相同。词典统计并标记一个词条的正文、别名和备注（`dictionary_page.go:248-304`）。历史用 `historyLineFor` 给每条记录选一行显示——标题，或结果、原文、来源里含词的第一行——再在这一行里数匹配（`history_page.go:34`；`history_view_state.go:195-207`）。日志统计每一行的来源和消息（`shell_logs.go:36`）。会议只用 `findHits` 统计 `row.Title` 和 `row.Snippet`（`meetings_page.go:35-40`）；另外控制器会显示含词的转写或翻译第一行（`meetings_controller.go:121-122`），那一行不属于这个计数。设置用 `settingsTextMatches` 读标题、说明和英文原文来过滤行（`settings_filter.go:55-80`），但 `settingsName` 只统计并标记它构建出来的名字，所以靠隐藏提示或英文名命中的行没有计数（`shell_settings.go:178`；`behavior.md` 6.15）。规则里的查找用 `findFolded` 搜整段规则文字，加 `finder.advance`/`finder.count`，再把每一处涂成警示红 `TextRange`、粗细 700，当前一处粗细 900 并用 `SetTextSelection` 选中；它不用 `markSpans`（`feature_prompts.go:99-120`）。片段调用普通 `searchField`，没有 finder、标记、计数或回车（`snippets_page.go:133`）。图上这五行是构造的例子；过滤范围、标记范围和计数是代码的。
