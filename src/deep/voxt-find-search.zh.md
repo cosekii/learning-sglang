@@ -133,3 +133,7 @@
 ### 代码里
 
 每一页的过滤范围与标记/计数范围并不相同。词典统计并标记一个词条的正文、别名和备注（`dictionary_page.go:248-304`）。历史用 `historyLineFor` 给每条记录选一行显示——标题，或结果、原文、来源里含词的第一行——再在这一行里数匹配（`history_page.go:34`；`history_view_state.go:195-207`）。日志统计每一行的来源和消息（`shell_logs.go:36`）。会议只用 `findHits` 统计 `row.Title` 和 `row.Snippet`（`meetings_page.go:35-40`）；另外控制器会显示含词的转写或翻译第一行（`meetings_controller.go:121-122`），那一行不属于这个计数。设置用 `settingsTextMatches` 读标题、说明和英文原文来过滤行（`settings_filter.go:55-80`），但 `settingsName` 只统计并标记它构建出来的名字，所以靠隐藏提示或英文名命中的行没有计数（`shell_settings.go:178`；`behavior.md` 6.15）。图上两行是会议页真实的 `Detect meetings` 和 `Start recording automatically`，且「检测会议」开着（`settings_meeting.go:30-42`；`ui_rows.go:15,30`）；图上保留英文原名。规则里的查找用 `findFolded` 搜整段规则文字，加 `finder.advance`/`finder.count`，再把每一处涂成警示红 `TextRange`、粗细 700，当前一处粗细 900 并用 `SetTextSelection` 选中；它不用 `markSpans`（`feature_prompts.go:99-120`）。片段调用普通 `searchField`，没有 finder、标记、计数或回车（`snippets_page.go:133`）。图上这五行是构造的例子；过滤范围、标记范围和计数是代码的。
+
+### 下一步
+
+搜索这件事讲到这里。

@@ -15730,3 +15730,20 @@ DOM 实测 stage 无前向问题、deep 无目标、next 链接 null，三者一
 DOM 实测 stage 末问、deep `Next`、next 链接（`Next: One search box, every match →`）三者一致，Ch.40 Step 1 作答；Ch.39 仍 `ready:true`。
 build 132、transcript、双 mobile、readability、deep-check、zh-check 均过；PNG 与儿童冷读未跑。
 提交包含教程与本报告；下一步 `find-search` Step 5 的缺失 `Next`（下章 draft）。
+
+## lane d · 2026-12-13 07:46 · Ch.40 `find-search` Step 5：补上收尾 `Next`（其后无 ready 章，不带前向目标）
+
+- **起点**：HEAD＝`9e8d4dc7`，工作树干净。接上一单元（`setup-guide` 已接 `find-search`）做记录里的下一 scoped 单元 **`find-search` Step 5 缺 `Next`**。只改 `src/deep/voxt-find-search.{en,zh}.md` 与本报告，不动组件、caption、transcript 或 plan。
+- **真因与改法（按 ready roster）**：`find-search` 是 `ready:true`，实际下一章 `thinking-level` 仍 `ready:false`，`StepControls` 不渲染 next 链接（DOM `nextLabel=null`）。但 Step 5 的 deep 没有 `### Next`，收尾只剩「In code」。补一个不带前向目标的收尾：EN「The search story ends here.」ZH「搜索这件事讲到这里。」——这是 topic 收口，不是「全书结束」（书后仍有 draft）。`plan-voxt.md:64`（第 40 行）章末引出已是「本页结束；下一章（思考强度）还没 ready，不链接」，与之一致，未改。
+- **接缝实测（三者一致，均为空／收口）**：DOM 探针 `.bot/out/probe-fs.mjs`（1440×900，英中，Step 5，打开 deep）：caption 无前向问题（EN 止于「the prompt marks matches red as well.」），deep `Next`＝「The search story ends here.／搜索这件事讲到这里。」，next 链接 `null`。stage 无前向问题、deep 无前向目标、渲染 next 为 null，三者一致（EVAL 132）；`find-search` 是最后一个 ready 章，未留未答问题。
+- **机械门（`ready:true` 正常跑）**：`npm run build` **132 页**；`BOOK=voxt ONLY=40 node scripts/transcript.mjs` → `find-search: 5 steps`（deep 不进 transcript，文件零 diff）；`BOOK=voxt ONLY=40 npm run mobile` 与 `STEP=5 LANG=zh` 均 `no layout breaks at 360, 390, 430 px`；`BOOK=voxt ONLY=40 STEP=5 npm run readability` → `ok, 0 mechanical problem(s)`；`BOOK=voxt node scripts/deep-check.mjs 40` → `ok (5 steps)`；`BOOK=voxt ONLY=40 node scripts/zh-check.mjs` → `all clear`。
+- **证据边界**：机械门只证机械项；语义接缝已 DOM 实测。PNG 视觉与真实儿童冷读仍 unrun。
+- **环境**：dev server 4329 收尾已停；本轮探针自带 `close()`，未见本轮新建的 `cdp-*` 残留；`cdp-mEuwmM`（07:16 起）、`cdp-xL77XC`（07:12）非本轮，保留。
+- **提交**：`[d] Close find-search Step 5 without a forward target`，deep 双语与本报告同一提交，推 `origin/tutorials`。
+- **下一步（不等验收）**：记录里的下一单元 **`app-notices`** 的章末（`ready:false`，其后 `update-checks`、`notes`、`announcements` 均 draft，按 Ch.43 方式收尾）。
+
+**本轮总结（≤5 行）**：lane d 补 Ch.40 `find-search` Step 5 缺失的收尾 `Next`：「The search story ends here.／搜索这件事讲到这里。」
+其后 `thinking-level` 仍 draft，next 链接为 null，故收口不带前向目标；DOM 实测 stage 无前向问题、deep 无目标、next 为 null，三者一致。
+build 132、transcript、双 mobile、readability、deep-check、zh-check 均过；组件／caption／transcript 未改。
+deep 双语与本报告同提交；PNG 与真实儿童冷读未跑。
+不等验收，下一步 `app-notices` 的章末收口。
