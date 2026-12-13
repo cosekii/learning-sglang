@@ -1,3 +1,30 @@
+## lane d · 2026-12-13 15:12 · Ch.43 Steps 1–2 复审三修（四）：签名只签压缩包、舞台补 feed 定义与色块图例并修好被 CSS 盖掉的颜色、采集补身份门
+
+- **本条更正 14:55 段并作废其两条结论**：14:55 说「清单带 Voxt 签名、能分清真假清单」是错的；14:55 只把 #4/#5 记成开放观察、等协调，也未按 owner rule 去做下一步 scoped fix。本条三条都处理，不转 Ch.44。
+- **第 1 条（签名解释）**：pinned `Voxt/docs/release.md:61`、`:136` 说私钥签的是 tar.gz 与增量包；`update-darwin-arm64.json` 只是每个压缩包旁一条签名，JSON 清单本身不签名。改法：caption 去掉 `signed`，改成「An update feed is the list of new versions…」；deep 双语 line 7 改成「更新清单列出新版本、每个压缩包的地址和大小，以及压缩包旁的一条签名；这条签名盖的是下载下来的压缩包（私钥签 tar.gz 和增量包），不是 JSON 清单本身」；MDX 同步。组件、双语 deep、MDX、生成 transcript 都在本提交。
+- **第 2 条（#4/#5 对照 EVAL 52–53，改舞台）**：
+  - **根因**：组件自己的 `.detail { fill: var(--fg) }`、`.mono { fill: var(--fg) }` 和 stage.css 的 `.mono` 规则一直盖掉元素上的 `fill` 属性，所以本步想用的灰／红／蓝其实从未渲染，全部是 fg。把 Steps 1–2 的颜色关键行改成内联 `style="fill:…"`（内联样式优先于类），颜色才真正生效。
+  - **Step 1**：在台上加一句 `feed = the update list it reads to install`／「更新源＝它读来装更新的清单」（desktop 与 phone 都加，phone H 由 520→600、desktop 380→400）；红（`--eos` rgb(220,38,38)）只标「no update feed」「cannot install itself」这两条缺失能力；蓝只标更新路线（箭头、三张路线卡、结果条）；每一步加**色块图例**（红＝缺的东西，蓝＝更新路线）。
+  - **Step 2**：丢弃行改为灰色（rgb(122,119,111)）加 `✗`，不再用 ✓＋accent；蓝只留给保留的赢家 `the highest version wins: 2.0.4` 和「WHAT SURVIVES」框；加色块图例（蓝＝留下，灰＝丢掉）。
+  - **计算证据**（`.bot/out/d13-uc43-review/colors.json`，最终相位 computed fill）：
+    - Step 1：`rgb(220,38,38)` 只出现在 `no update feed`、`cannot install itself`；`rgb(47,91,234)` 只在副标题、三张路线卡的 stroke、结果条与蓝图例；`rgb(122,119,111)` 是箱标题、`can only tell you`、脚注等说明文字。
+    - Step 2：`✗ draft → dropped`、`✗ beta → dropped`、更旧条目、脚注都是 `rgb(122,119,111)`；`rgb(47,91,234)` 只给 `the highest version wins: 2.0.4`、保留框 stroke 与蓝图例。VLM 说「蓝色同时表示留下和丢掉」与这些 computed 值不符，按此证伪。
+  - **#4（图自己说话）**：VLM 八组大多给 No，但工具解释前后不一致；改用 DOM 可视文字对照 EVAL #4。Step 1 终相光看台就能读到：`THIS BUILD / Voxt 2.0.3 / no update feed / cannot install itself / can only tell you`、`feed = the update list it reads to install`、`GITHUB RELEASES`、`YOU ASK / Check for Updates…`、`ONCE A DAY`、`a newer version found: you download its dmg`；Step 2 终相读到四个名字、两条 `✗ … dropped`、`the highest version wins: 2.0.4`、`WHAT SURVIVES` 与带反例的脚注。要点都在台上、不靠 legend 一行点题。**本模型无图像输入，只报 DOM／颜色／几何，不称视觉通过；真实目检仍 unrun。**
+- **第 3 条（采集身份门，EVAL 100）**：`.bot/out/d13-uc43-review.mjs` 原来早图固定等 350 ms，`?step=2` 可能拍到 Step 1；末相连轮询 80 次后继续。现在：截图前轮询 `.counter` 的数字等于请求步、`.viz[data-animation-step]` 等于 N−1，不等即抛错；末相要求 `data-animation-phase === data-animation-final-phase`，达不到就抛错，不再静默继续；仍然每视口显式设 leaf 语言并断言 caption 语种。八次采集都打印 `[en]`／`[zh]` 并通过断言。
+- **冷读（qwen3:30b，范围＝本章 Steps 1–4）**：EN「没有更新源就不能自动装、只告诉你要你自己下」；Step 2 只留 `voxt-v2.0.4` 形状，`voxt-vjunk`、`voxt-v2.0` 都不留；QUESTIONS NONE。ZH 同两条都对，`voxt-v2.0` 因「缺最后的版本号」不留；QUESTIONS NONE。
+- **VLM 原始结果（保留，不称通过）**：`.bot/out/d13-uc43-review/vlm.json`。#4：desktop s1 No、s2 Yes，zh s1 No、s2 Yes，en phone s1 No、s2 No，zh phone s1 No、s2 Yes；#5：八组全 Yes（工具把「蓝＝路线／赢家」也读成「新信息」，与 computed 颜色不符，按第 2 条证据证伪）。八组 LEGIBILITY 均报无重叠／裁切／10px 以下字。
+- **硬门（临时 `ready:true` 跑，跑完恢复 `ready:false`；`git diff src/voxt/chapters.ts` 为零、`transcript/README.md` 已还原）**：build **135 页**；transcript **6 steps、0 flag**；`STEP=1`／`STEP=2 readability` **ok、0**；`deep-check 43` **ok**；`zh-check 43` **all clear**；`ONLY=43 mobile` 与 `STEP=1`／`STEP=2 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；`git diff --check` 通过。
+- **剩余**：真实儿童冷读与人工目检未跑（本模型无图像输入）；#4 以 DOM 文字证；Ch.43 保持 `ready:false`。
+- **环境**：dev server（端口 4324，pid 42490）收尾已停；复审 Chrome 由脚本关闭。
+- **提交**：`[d] Sign only the archives, fix stage colours and add capture identity asserts`（组件、双语 deep、MDX、生成 transcript、本报告），推 `origin/tutorials`。
+- **下一步**：按 owner rule 继续本线下一 scoped 修（仍以 Ch.43 Steps 1–2 的 #4 真实目检为准入门的余项，或协调复审新项），不转 Ch.44。
+
+**本轮总结（≤5 行）**：lane d 三修：feed 签名改成「只签下载的压缩包（tar.gz／增量包），JSON 清单不签」，caption 去掉 signed，双语 deep／MDX／transcript 同步。
+舞台补 feed 定义与色块图例；查出 `.detail`/`.mono` 的 CSS 一直盖掉 fill 属性，Steps 1–2 改用内联 style：红只标缺失、灰标丢弃、蓝标路线/赢家，Step 2 丢弃行改灰加 ✗，computed 颜色与 VLM 的「蓝多义」不符。
+采集加 EVAL 身份门：先验 counter 与 data-animation-step、末相必须等于 final phase 否则抛错、每视口设语言并断言；八视口重采通过。
+冷读英中都答对 NONE；VLM 原始 #4/#5 结果保留并按 DOM/颜色证据复核，不称视觉通过；build 135、transcript 6 步 0 flag、readability 两步 0、deep／zh、三宽 mobile、diff --check 全过；Ch.43 仍 `ready:false`。
+已推新 `[d]` 提交；真实目检未跑，按 owner rule 继续本线 scoped 修，不转 Ch.44。
+
 ## lane d · 2026-12-13 14:55 · Ch.43 Steps 1–2 复审三修：feed 按本书改回「签名的新版本清单」、证据脚本按视口显式设语言并断言、如实记录 VLM 的 #4/#5 负面结果
 
 - **本条更正 14:48 段，并作废它的三条结论**：(a) Step 1 把 feed 定义成「会替它装更新的部分／自更新服务」是错的；(b) 14:48 的「四视口通过」「Step 2 自解释」不成立；(c) 14:48 的 en-phone 证据因语言泄漏无效。三条都按本条处理，不转 Ch.44。

@@ -1,10 +1,10 @@
 ## Step 1 · 两条检查，一个只会说
 
-> **一句话：** 没有更新源（也就是更新器要读的那份签名的新版本清单）的版本装不了新版本；它只能读 GitHub 告诉你，再由你打开 dmg 或发布页。
+> **一句话：** 没有更新源（也就是更新器要读的那份更新清单）的版本装不了新版本；它只能读 GitHub 告诉你，再由你打开 dmg 或发布页。
 
 ### 图上是什么
 
-- `THIS BUILD` 是 `Voxt 2.0.3`，写着 `no update feed`。更新源是更新器要读的一份签名的新版本清单（签名就是带 Voxt 的签名，好分清真的清单和改过的清单）；没有它，app 就 `cannot install itself`，只能 `can only tell you`，再让你下载 dmg 或打开发布页。
+- `THIS BUILD` 是 `Voxt 2.0.3`，写着 `no update feed`。更新源是更新器要读的一份更新清单：列出新版本、每个压缩包的地址和大小，以及压缩包旁的一条签名。这条签名盖的是下载下来的压缩包（私钥签的是 tar.gz 和增量包），不是 JSON 清单本身；没有它，app 就 `cannot install itself`，只能 `can only tell you`，再让你下载 dmg 或打开发布页。
 - 一支箭头从它指向 `GITHUB RELEASES`，也就是版本清单。
 - 两条路都走到这张清单：`YOU ASK`，点 `Check for Updates…` 打开对话框；`ONCE A DAY`，安静的后台检查，不开窗口。
 - 末条写着：发现新版本后由你自己装，下载它的 dmg。

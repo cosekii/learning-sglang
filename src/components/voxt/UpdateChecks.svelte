@@ -21,8 +21,8 @@
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
 
   const steps = [{
-    caption: 'An update feed is the signed list of new versions, and this build has none. So it cannot install new versions itself; it tells you, and you download it.',
-    captionZh: '更新源是一份签名的新版本清单，这个版本没有。所以它没法自己装新版本；它只会告诉你，由你来下载。',
+    caption: 'An update feed is the list of new versions, and this build has none. So it cannot install new versions itself; it tells you, and you download it.',
+    captionZh: '更新源是一份新版本清单，这个版本没有。所以它没法自己装新版本；它只会告诉你，由你来下载。',
   }, {
     caption: "A tag is a release's name; Voxt keeps only voxt-v2.0.4-shaped names, not voxt-vjunk. Drafts drop, and betas while the Beta updates setting is off; the newest wins.",
     captionZh: 'tag 就是 Release 的名字；Voxt 只留形状像 voxt-v2.0.4 的名字，不要 voxt-vjunk。草稿丢掉，Beta 更新开关关着时 beta 也丢掉；号码最高的留下。',
@@ -75,7 +75,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [520, 560, 500, 250, 600, 700] : [380, 460, 400, 460, 500, 520])[step]);
+  const H = $derived((phone ? [600, 560, 500, 250, 600, 700] : [400, 460, 400, 460, 500, 520])[step]);
 
   const PHASE_COUNTS = [4, 4, 4, 6, 4, 5];
   const PHASE_MS = 1150;
@@ -145,68 +145,78 @@
         <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('no feed: it cannot install itself', '没有更新源：它装不了自己')}</text>
 
         {#if phone}
-          <rect x="12" y="64" width="276" height="96" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+          <rect x="12" y="64" width="276" height="96" rx="9" style="fill:var(--bg)" stroke="var(--line)" />
           <text x="24" y="86" class="boxtitle">{t('THIS BUILD', '这个版本')}</text>
           <text x="24" y="110" class="mono strong">Voxt {VOXT_UPDATE_RUNNING}</text>
-          <text x="24" y="132" class="detail" fill={phase >= 1 ? 'var(--accent)' : 'var(--muted)'}>{t('no update feed', '没有更新源')}</text>
-          <text x="24" y="152" class="detail" fill={phase >= 1 ? 'var(--accent)' : 'var(--muted)'}>{t('cannot install itself', '装不了新版本')}</text>
+          <text x="24" y="132" class="detail" style={phase >= 1 ? 'fill:var(--eos)' : 'fill:var(--muted)'}>{t('no update feed', '没有更新源')}</text>
+          <text x="24" y="152" class="detail" style={phase >= 1 ? 'fill:var(--eos)' : 'fill:var(--muted)'}>{t('cannot install itself', '装不了新版本')}</text>
 
           <line x1="150" y1="160" x2="150" y2="176" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#ucArrow)" />
 
-          <rect x="12" y="182" width="276" height="66" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <rect x="12" y="182" width="276" height="66" rx="9" style="fill:var(--bg)" stroke="var(--accent)" />
           <text x="24" y="204" class="boxtitle">{t('GITHUB RELEASES', 'GITHUB 的发布清单')}</text>
           <text x="24" y="228" class="detail">{t('the list of versions', '一页版本清单')}</text>
 
           {#if phase >= 2}
-            <rect x="12" y="262" width="276" height="70" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+            <rect x="12" y="262" width="276" height="70" rx="9" style="fill:var(--bg)" stroke="var(--accent)" />
             <text x="24" y="284" class="boxtitle">{t('YOU ASK', '你点的时候')}</text>
             <text x="24" y="308" class="detail">{t('Check for Updates…', '检查更新…')}</text>
-            <text x="24" y="326" class="detail" fill="var(--muted)">{t('opens a dialog', '打开对话框')}</text>
+            <text x="24" y="326" class="detail" style="fill:var(--muted)">{t('opens a dialog', '打开对话框')}</text>
 
-            <rect x="12" y="344" width="276" height="70" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+            <rect x="12" y="344" width="276" height="70" rx="9" style="fill:var(--bg)" stroke="var(--accent)" />
             <text x="24" y="366" class="boxtitle">{t('ONCE A DAY', '每天一次')}</text>
             <text x="24" y="390" class="detail">{t('quiet background', '安静的后台')}</text>
-            <text x="24" y="408" class="detail" fill="var(--muted)">{t('no window', '不开窗口')}</text>
+            <text x="24" y="408" class="detail" style="fill:var(--muted)">{t('no window', '不开窗口')}</text>
           {/if}
 
           {#if phase >= 3}
-            <rect x="12" y="426" width="276" height="64" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="12" y="426" width="276" height="64" rx="9" style="fill:var(--accent-soft)" stroke="var(--accent)" />
             <text x="24" y="448" class="detail">{t('newer version found', '发现有新版本')}</text>
             <text x="24" y="470" class="detail">{t('you download its dmg', '你自己下载它的 dmg')}</text>
           {/if}
 
+          <text x="12" y="512" class="detail" style="fill:var(--muted)">{t('feed = the update list it reads to install', '更新源＝它读来装更新的清单')}</text>
+          <rect x="12" y="528" width="9" height="9" rx="1" style="fill:var(--eos)" />
+          <text x="26" y="536" class="legend">{t("what's missing", '缺的东西')}</text>
+          <rect x="150" y="528" width="9" height="9" rx="1" style="fill:var(--accent)" />
+          <text x="164" y="536" class="legend">{t('the update route', '更新路线')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('it can only tell you; installing is yours', '它只会告诉你；装不装、怎么装是你的事')}</text>
         {:else}
-          <rect x="26" y="84" width="214" height="150" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+          <rect x="26" y="84" width="214" height="150" rx="9" style="fill:var(--bg)" stroke="var(--line)" />
           <text x="42" y="108" class="boxtitle">{t('THIS BUILD', '这个版本')}</text>
           <text x="42" y="140" class="mono strong">Voxt {VOXT_UPDATE_RUNNING}</text>
-          <text x="42" y="166" class="detail" fill={phase >= 1 ? 'var(--accent)' : 'var(--muted)'}>{t('no update feed', '没有更新源')}</text>
-          <text x="42" y="186" class="detail" fill={phase >= 1 ? 'var(--accent)' : 'var(--muted)'}>{t('cannot install itself', '装不了新版本')}</text>
-          <text x="42" y="210" class="detail" fill="var(--muted)">{t('can only tell you', '只能告诉你')}</text>
+          <text x="42" y="166" class="detail" style={phase >= 1 ? 'fill:var(--eos)' : 'fill:var(--muted)'}>{t('no update feed', '没有更新源')}</text>
+          <text x="42" y="186" class="detail" style={phase >= 1 ? 'fill:var(--eos)' : 'fill:var(--muted)'}>{t('cannot install itself', '装不了新版本')}</text>
+          <text x="42" y="210" class="detail" style="fill:var(--muted)">{t('can only tell you', '只能告诉你')}</text>
 
           <line x1="240" y1="159" x2="292" y2="159" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#ucArrow)" />
 
-          <rect x="296" y="84" width="190" height="150" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <rect x="296" y="84" width="190" height="150" rx="9" style="fill:var(--bg)" stroke="var(--accent)" />
           <text x="312" y="108" class="boxtitle">{t('GITHUB RELEASES', 'GITHUB 的发布清单')}</text>
           <text x="312" y="138" class="detail">{t('the list of versions', '一页版本清单')}</text>
-          <text x="312" y="160" class="detail" fill="var(--muted)">{t('newest first', '最新的排在前面')}</text>
+          <text x="312" y="160" class="detail" style="fill:var(--muted)">{t('newest first', '最新的排在前面')}</text>
 
           {#if phase >= 2}
-            <rect x="512" y="84" width="182" height="70" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+            <rect x="512" y="84" width="182" height="70" rx="9" style="fill:var(--bg)" stroke="var(--accent)" />
             <text x="528" y="106" class="boxtitle">{t('YOU ASK', '你点的时候')}</text>
             <text x="528" y="130" class="detail">{t('Check for Updates…', '检查更新…')}</text>
 
-            <rect x="512" y="166" width="182" height="68" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+            <rect x="512" y="166" width="182" height="68" rx="9" style="fill:var(--bg)" stroke="var(--accent)" />
             <text x="528" y="188" class="boxtitle">{t('ONCE A DAY', '每天一次')}</text>
             <text x="528" y="212" class="detail">{t('quiet background', '安静的后台')}</text>
           {/if}
 
           {#if phase >= 3}
-            <rect x="26" y="268" width="668" height="72" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="26" y="268" width="668" height="72" rx="9" style="fill:var(--accent-soft)" stroke="var(--accent)" />
             <text x="42" y="296" class="detail">{t('a newer version found: you download its dmg', '发现有新版本：你自己下载它的 dmg')}</text>
-            <text x="42" y="320" class="detail" fill="var(--muted)">{t('Download opens the dmg, else the release page', '下载打开 dmg；没有就打开发布页')}</text>
+            <text x="42" y="320" class="detail" style="fill:var(--muted)">{t('Download opens the dmg, else the release page', '下载打开 dmg；没有就打开发布页')}</text>
           {/if}
 
+          <text x="26" y="252" class="detail" style="fill:var(--muted)">{t('feed = the update list it reads to install', '更新源＝它读来装更新的清单')}</text>
+          <rect x="26" y="364" width="9" height="9" rx="1" style="fill:var(--eos)" />
+          <text x="40" y="372" class="legend">{t("what's missing", '缺的东西')}</text>
+          <rect x="150" y="364" width="9" height="9" rx="1" style="fill:var(--accent)" />
+          <text x="164" y="372" class="legend">{t('the update route', '更新路线')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('a build without an update feed can only tell you; installing is yours', '没有更新源的版本只会告诉你；装不装、怎么装是你的事')}</text>
         {/if}
       {/if}
@@ -216,49 +226,57 @@
         <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('drafts drop; betas drop while Beta updates is off', '草稿丢掉；Beta 更新关着时 beta 也丢掉')}</text>
 
         {#if phone}
-          <rect x="12" y="64" width="276" height="196" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <rect x="12" y="64" width="276" height="196" rx="9" style="fill:var(--bg)" stroke="var(--line)" />
           <text x="24" y="86" class="boxtitle">{t("GITHUB'S ANSWER", 'GITHUB 的回答')}</text>
-          <text x="24" y="114" class="mono" fill={phase >= 1 ? 'var(--muted)' : 'var(--fg)'}>{t('voxt-v2.0.5 · draft', 'voxt-v2.0.5 · 草稿')}</text>
-          <text x="24" y="142" class="mono" fill={phase >= 2 ? 'var(--muted)' : 'var(--fg)'}>{t('voxt-v2.0.4-beta.1 · beta', 'voxt-v2.0.4-beta.1 · beta')}</text>
+          <text x="24" y="114" class="mono" style="fill:{phase >= 1 ? 'var(--muted)' : 'var(--fg)'}">{t('voxt-v2.0.5 · draft', 'voxt-v2.0.5 · 草稿')}</text>
+          <text x="24" y="142" class="mono" style="fill:{phase >= 2 ? 'var(--muted)' : 'var(--fg)'}">{t('voxt-v2.0.4-beta.1 · beta', 'voxt-v2.0.4-beta.1 · beta')}</text>
           <text x="24" y="170" class="mono">{t('voxt-v2.0.4 · release', 'voxt-v2.0.4 · 正式')}</text>
-          <text x="24" y="198" class="mono" fill="var(--muted)">{t('voxt-v1.16.3 · older', 'voxt-v1.16.3 · 更旧')}</text>
-          <text x="24" y="230" class="detail" fill="var(--muted)">{t(`answer capped at ${VOXT_UPDATE_LIST_MAX_MB} MB`, `回答最多 ${VOXT_UPDATE_LIST_MAX_MB} MB`)}</text>
+          <text x="24" y="198" class="mono" style="fill:var(--muted)">{t('voxt-v1.16.3 · older', 'voxt-v1.16.3 · 更旧')}</text>
+          <text x="24" y="230" class="detail" style="fill:var(--muted)">{t(`answer capped at ${VOXT_UPDATE_LIST_MAX_MB} MB`, `回答最多 ${VOXT_UPDATE_LIST_MAX_MB} MB`)}</text>
 
-          <rect x="12" y="276" width="276" height="180" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
+          <rect x="12" y="276" width="276" height="180" rx="9" style="fill:var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="298" class="boxtitle">{t('WHAT SURVIVES', '留下什么')}</text>
-          <text x="24" y="326" class="detail" fill={phase >= 1 ? 'var(--accent)' : 'var(--muted)'}>{t('draft → dropped', '草稿 → 丢掉')}</text>
-          <text x="24" y="354" class="detail" fill={phase >= 2 ? 'var(--accent)' : 'var(--muted)'}>{t('beta → dropped', 'beta → 丢掉')}</text>
-          <text x="24" y="378" class="detail" fill="var(--muted)">{t('both: -beta.N · -beta.YYYYMMDD.N', '两种：-beta.N · -beta.YYYYMMDD.N')}</text>
-          <text x="24" y="402" class="detail" fill="var(--muted)">{t('only while Beta updates is off', '只在 Beta 更新关着时')}</text>
+          <text x="24" y="326" class="detail" style="fill:var(--muted)">{t('draft → dropped', '草稿 → 丢掉')}</text>
+          <text x="24" y="354" class="detail" style="fill:var(--muted)">{t('beta → dropped', 'beta → 丢掉')}</text>
+          <text x="24" y="378" class="detail" style="fill:var(--muted)">{t('both: -beta.N · -beta.YYYYMMDD.N', '两种：-beta.N · -beta.YYYYMMDD.N')}</text>
+          <text x="24" y="402" class="detail" style="fill:var(--muted)">{t('only while Beta updates is off', '只在 Beta 更新关着时')}</text>
           {#if phase >= 3}
-            <text x="24" y="430" class="detail" fill="var(--accent)">{t(`highest wins: ${VOXT_UPDATE_FOUND}`, `最高者胜：${VOXT_UPDATE_FOUND}`)}</text>
+            <text x="24" y="430" class="detail" style="fill:var(--accent)">{t(`highest wins: ${VOXT_UPDATE_FOUND}`, `最高者胜：${VOXT_UPDATE_FOUND}`)}</text>
           {/if}
 
+          <rect x="12" y="492" width="9" height="9" rx="1" style="fill:var(--accent)" />
+          <text x="26" y="500" class="legend">{t('kept', '留下')}</text>
+          <rect x="110" y="492" width="9" height="9" rx="1" style="fill:var(--muted)" />
+          <text x="124" y="500" class="legend">{t('dropped', '丢掉')}</text>
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('a draft is unpublished; a beta is an early build', '草稿是还没发布的版本；beta 是提前的测试版')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('only voxt-v2.0.4-shaped; voxt-vjunk, voxt-v2.0 drop', '只留 voxt-v2.0.4 的形状；voxt-vjunk、voxt-v2.0 丢掉')}</text>
         {:else}
-          <rect x="26" y="84" width="300" height="250" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <rect x="26" y="84" width="300" height="250" rx="9" style="fill:var(--bg)" stroke="var(--line)" />
           <text x="42" y="108" class="boxtitle">{t("GITHUB'S ANSWER", 'GITHUB 的回答')}</text>
-          <text x="42" y="142" class="mono" fill={phase >= 1 ? 'var(--muted)' : 'var(--fg)'}>{t('voxt-v2.0.5 · draft', 'voxt-v2.0.5 · 草稿')}</text>
-          <text x="42" y="174" class="mono" fill={phase >= 2 ? 'var(--muted)' : 'var(--fg)'}>{t('voxt-v2.0.4-beta.1 · beta', 'voxt-v2.0.4-beta.1 · beta')}</text>
+          <text x="42" y="142" class="mono" style="fill:{phase >= 1 ? 'var(--muted)' : 'var(--fg)'}">{t('voxt-v2.0.5 · draft', 'voxt-v2.0.5 · 草稿')}</text>
+          <text x="42" y="174" class="mono" style="fill:{phase >= 2 ? 'var(--muted)' : 'var(--fg)'}">{t('voxt-v2.0.4-beta.1 · beta', 'voxt-v2.0.4-beta.1 · beta')}</text>
           <text x="42" y="206" class="mono">{t('voxt-v2.0.4 · release', 'voxt-v2.0.4 · 正式')}</text>
-          <text x="42" y="238" class="mono" fill="var(--muted)">{t('voxt-v1.16.3 · older', 'voxt-v1.16.3 · 更旧')}</text>
-          <text x="42" y="268" class="detail" fill="var(--muted)">{t('both beta forms count: -beta.N and -beta.YYYYMMDD.N', '两种 beta 写法都算：-beta.N 和 -beta.YYYYMMDD.N')}</text>
-          <text x="42" y="292" class="detail" fill="var(--muted)">{t(`the answer is capped at ${VOXT_UPDATE_LIST_MAX_MB} MB`, `回答最多 ${VOXT_UPDATE_LIST_MAX_MB} MB`)}</text>
-          <text x="42" y="314" class="detail" fill="var(--muted)">{t('an empty answer is still an answer', '空回答也算一个回答')}</text>
+          <text x="42" y="238" class="mono" style="fill:var(--muted)">{t('voxt-v1.16.3 · older', 'voxt-v1.16.3 · 更旧')}</text>
+          <text x="42" y="268" class="detail" style="fill:var(--muted)">{t('both beta forms count: -beta.N and -beta.YYYYMMDD.N', '两种 beta 写法都算：-beta.N 和 -beta.YYYYMMDD.N')}</text>
+          <text x="42" y="292" class="detail" style="fill:var(--muted)">{t(`the answer is capped at ${VOXT_UPDATE_LIST_MAX_MB} MB`, `回答最多 ${VOXT_UPDATE_LIST_MAX_MB} MB`)}</text>
+          <text x="42" y="314" class="detail" style="fill:var(--muted)">{t('an empty answer is still an answer', '空回答也算一个回答')}</text>
 
           <line x1="326" y1="205" x2="356" y2="205" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#ucArrow)" />
 
-          <rect x="360" y="84" width="334" height="250" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
+          <rect x="360" y="84" width="334" height="250" rx="9" style="fill:var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
           <text x="376" y="108" class="boxtitle">{t('WHAT SURVIVES', '留下什么')}</text>
-          <text x="376" y="144" class="detail" fill={phase >= 1 ? 'var(--accent)' : 'var(--muted)'}>{phase >= 1 ? '✓ ' : '· '}{t('draft → dropped', '草稿 → 丢掉')}</text>
-          <text x="376" y="176" class="detail" fill={phase >= 2 ? 'var(--accent)' : 'var(--muted)'}>{phase >= 2 ? '✓ ' : '· '}{t('beta → dropped', 'beta → 丢掉')}</text>
-          <text x="376" y="200" class="detail" fill="var(--muted)">{t('both beta forms; only while Beta updates is off', '两种 beta 写法；只在 Beta 更新关着时')}</text>
+          <text x="376" y="144" class="detail" style="fill:var(--muted)">{phase >= 1 ? '✗ ' : '· '}{t('draft → dropped', '草稿 → 丢掉')}</text>
+          <text x="376" y="176" class="detail" style="fill:var(--muted)">{phase >= 2 ? '✗ ' : '· '}{t('beta → dropped', 'beta → 丢掉')}</text>
+          <text x="376" y="200" class="detail" style="fill:var(--muted)">{t('both beta forms; only while Beta updates is off', '两种 beta 写法；只在 Beta 更新关着时')}</text>
           {#if phase >= 3}
-            <text x="376" y="240" class="detail" fill="var(--accent)">{t(`the highest version wins: ${VOXT_UPDATE_FOUND}`, `版本号最高的留下：${VOXT_UPDATE_FOUND}`)}</text>
-            <text x="376" y="266" class="detail" fill="var(--muted)">{t('older releases stay in the list, unused', '更旧的版本还留在清单里，不用')}</text>
+            <text x="376" y="240" class="detail" style="fill:var(--accent)">{t(`the highest version wins: ${VOXT_UPDATE_FOUND}`, `版本号最高的留下：${VOXT_UPDATE_FOUND}`)}</text>
+            <text x="376" y="266" class="detail" style="fill:var(--muted)">{t('older releases stay in the list, unused', '更旧的版本还留在清单里，不用')}</text>
           {/if}
 
+          <rect x="26" y="402" width="9" height="9" rx="1" style="fill:var(--accent)" />
+          <text x="40" y="410" class="legend">{t('kept', '留下')}</text>
+          <rect x="120" y="402" width="9" height="9" rx="1" style="fill:var(--muted)" />
+          <text x="134" y="410" class="legend">{t('dropped', '丢掉')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('a draft is not published yet; a beta is an early test build. Only names shaped like voxt-v2.0.4 count; voxt-vjunk and voxt-v2.0 drop', '草稿是还没发布的版本；beta 是提前的测试版。只留像 voxt-v2.0.4 的名字；voxt-vjunk 和 voxt-v2.0 丢掉')}</text>
         {/if}
       {/if}
