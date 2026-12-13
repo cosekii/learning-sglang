@@ -331,7 +331,7 @@
         {/if}
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('saved: info/success/warning · not saved: error', '存：信息／成功／警告 · 不存：出错')}</text>
       {:else}
-        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('THE DOT · × · CLEAR ALL', '圆点 · × · 全部清除')}</text>
+        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('THE DOT · DISMISS · CLEAR ALL', '圆点 · 关闭 · 全部清除')}</text>
         <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('how notices come and go', '通知怎么来、怎么走')}</text>
 
         {#if phone}
@@ -351,7 +351,7 @@
               <text x="40" y={160 + i * 36} class="detail">{t('notice', '通知')} {c}</text>
               {#if i === 0}<text x="260" y={160 + i * 36} text-anchor="end" class="detail muted">×</text>{/if}
             {/each}
-            {#if phase >= 2 && phase < 3}<text x="28" y="234" class="detail">{t('× removed newest A; B and C remain', '× 移走最新的 A；B、C 还在')}</text>{/if}
+            {#if phase >= 2 && phase < 3}<text x="28" y="234" class="detail">{t('Dismiss removed newest A; B and C remain', '关掉最新的 A；B、C 还在')}</text>{/if}
           {:else if phase >= 3}
             <rect x="14" y="116" width="272" height="96" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="6 5" />
             <text x="28" y="146" class="detail">{t('Clear all closed the popover', '全部清除关掉了弹层')}</text>
@@ -377,7 +377,7 @@
               <text x="284" y={156 + i * 62} class="detail">{t('notice', '通知')} {c}</text>
               {#if i === 0}<text x="644" y={156 + i * 62} text-anchor="end" class="detail muted">×</text>{/if}
             {/each}
-            {#if phase >= 2 && phase < 3}<text x="268" y="332" class="detail">{t('× removed newest A; B and C remain', '× 移走最新的 A；B、C 还在')}</text>{/if}
+            {#if phase >= 2 && phase < 3}<text x="268" y="332" class="detail">{t('Dismiss removed newest A; B and C remain', '关掉最新的 A；B、C 还在')}</text>{/if}
           {:else if phase >= 3}
             <rect x="248" y="80" width="432" height="380" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="6 5" />
             <text x="268" y="120" class="detail">{t('Clear all closed the popover', '全部清除关掉了弹层')}</text>

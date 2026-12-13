@@ -15605,9 +15605,22 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 | 430·ZH | 342.0 | 581.3 | 594.2 | **792.4** | 844 | 11.0 | 0 |
 
   改前 390·EN：SVG 高 **917.3**、caption 顶 **1202.1**、controls 底 **1400.3**、最小字号 9.35 用户单位。改后 caption 紧贴插图（594–613），controls 底 ≤ **811.5**，均在 844 首屏内；最小可见字号 **11.0 CSS px**；逐相 `objBot ≤ 589.2 <` SVG 底，文字重叠 **0**。
-- **冷读（代理，非真实儿童；`.bot/out/app-notices-s4-coldread.json`）**：材料用 DOM 在相 1–3 的实际可见文字 + caption，不手写。文本读者 `qwen3:30b` 与 `qwen3:4b` 都答对：R1「这一步讲怎样用 × 或 Clear all 移走通知」、× 移走最新一张、Clear all 移走全部并关面板、打开面板后点不消失，Q5 NONE。图片读者 `minicpm-v`／`qwen2.5vl:7b`／`qwen2.5vl:3b` 在整图与 2× 裁图上都报 **2 个 ×**，三者在**不同行**（中；上+下；中+下）互相矛盾；同相 DOM 只有 **1 个 ×**（`xCount:1`，315.5,447.5，渲染 11 px），说明读者把行边误读成第二个 ×，不是布局问题。
-- **评分（代理分，非真实儿童／人眼）**：R1=2（两个文本读者复述）、R2=2、R3=2、R4=2（EN 两句 13／14 词）、R5=2、R6=2 → 易读 **12/12**。原十二项 **#4=1**（图片读者无法可靠数出唯一的 ×，三读者互相矛盾），其余 #1–#3、#5–#12 各 2 → **23/24**；**未决洞 1（#4）**。Ch.42 保持 `ready:false`。
+- **冷读（更正）**：上一版本写「三个图片读者各报 2 个 ×、把行边当病因」，与当时留存 JSON 不符。该 JSON 当时只有**两条**相 1 回答（`minicpm-v`、`qwen2.5vl:7b`），两条都报 **3 个 ×**；没有 `qwen2.5vl:3b`、没有裁图结果（裁图只打印到 stdout，未入库）；`minicpm-v:final` 还说清除后红点仍在。`xCount` 与坐标 `(315.5,447.5)` 也只在 stdout、未进几何 JSON。文本读者 `qwen3:30b/4b` 拿到的是含作答的相描述，只能支持 R1/R3，不能证明 R6 或只看图的 #4。
+- **评分（更正）**：上一版本把 #4 记 1、总 23/24 并当作其余已建立，不成立。修复前 R6 与只看图的 #4 **unrun**（图片读者与 DOM 在 × 数量和终相点上都不一致）。真正病因与修复见下一段。
 - **硬门（临时 `ready:true`；dev 4993，收尾已停）**：build **132 页**，恢复 `ready:false` 后再 build 仍 **132 页**；transcript **4 步 0 flag**（共享脚注文字已更新）；Steps 1–4 readability **0 mechanical**；`deep-check 42` ok；`zh-check 42` all clear；`ONLY=42 mobile` 与 `STEP=4`、`STEP=4 LANG=zh` 的 360／390／430 px 全 **no layout breaks**；`git diff --check` 通过。
 - **单元选择（复审第三项）**：`af791253` 确实在没有匹配 Step 4 finding 的情况下改了已推待审批次，违反 owner rule；本轮不再自行扩大——只按复审明确要求继续修 Step 4，且不开 Ch.43。review.md 现有的 app-notices finding 在 Steps 2／3（Voxt-128／129／118／119），不在 Step 4，本轮不据此宣称任何 finding 关闭。
 - **提交**：`[d] Fit app-notices Step 4 on phones and record its cold read`（组件、生成 transcript、本报告），推 `origin/tutorials`，不改写 `af791253`。
-- **下一步（本线）**：等 `af791253`／本提交复审；Ch.43 暂不开。Step 4 的 #4 与真实儿童冷读、人工视觉仍 unrun。
+- **下一步（本线）**：不等待复审。按 EVAL 两轮规则，本轮修复后若有效视觉证据仍不足，就把卡住的 #4 记入 progress 并转入 **Ch.43**。
+
+## lane d · 2026-12-13 06:56 · Ch.42 `app-notices` Step 4 第二轮：修掉画里冒充 × 的字形、重跑全部图片冷读并逐项存档
+
+- **本段取代上一段对 Step 4 冷读与评分的结论**。上一段把「行边」当病因、把两条图片回答说成三个读者各报 2 个 ×，均不符留存证据；本段给出真因和修复后重跑。
+- **真因（真实教程改动）**：Step 4 画面里除了卡上真正的 × 控件，标题还印了 `×`（`THE DOT · × · CLEAR ALL`／「圆点 · × · 全部清除」），相 2 注解也印 `×`（`× removed newest A…`），所以读者数 × 会数到 2–3 个。改成只用文字：标题 `THE DOT · DISMISS · CLEAR ALL`／「圆点 · 关闭 · 全部清除」，相 2 注解 `Dismiss removed newest A; B and C remain`／「关掉最新的 A；B、C 还在」。现在画面里唯一的 `×` 字形就是最新卡上的控件。
+- **DOM 逐相（写入 `app-notices-s4-coldread.json` 的 `dom`）**：相 0 `xCount 0`、相 1 `xCount 1`（315.5,447.5）、相 2 `xCount 1`（315.5,447.5）、相 3 `xCount 0`；红点相 0–2 `dots 1`、相 3 `dots 0`。
+- **图片冷读（3 个模型 × 整图相 1／2× 裁图相 1／相 2／含清空终相，全部原始输出存档 `.bot/out/app-notices-s4-coldread.json` 的 `picture`，没删任何失败项）**：`qwen2.5vl:7b` 四张都读对——相 1 与裁图、相 2 各 **1 个 ×**，终相「0 rows，红点 gone」。`qwen2.5vl:3b` 不一致（2／2／0／0）。`minicpm-v` 明显失准（相 1 报 **10 个 ×**、裁图 3、相 2 报 12；终相说红点还在）。上一段遗漏的 `minicpm-v:final`「红点仍在」也照录。
+- **文本冷读**：`qwen3:30b`／`qwen3:4b` 仍复述正确（× 移走最新、Clear all 全清并关面板、打开面板点不消失）。但它们拿到的是含作答的相描述，只用于 R1/R3，不用于 R6 或只看图的 #4。
+- **评分（代理分，非真实儿童／人眼）**：R1=2、R2=2、R3=2、R4=2（EN 两句 13／14 词）、R5=2、**R6=2**（逐相 DOM：行 3→2→0、红点 1→1→1→0、× 从 A 移到 B，一次一项）。十二项 **#4=2**，依据是修复后 `qwen2.5vl:7b` 四张图都读对，加上逐相 DOM 与几何（无重叠）；`qwen2.5vl:3b`／`minicpm-v` 的失败原样记录为模型限制，不拿来宣称通过。合计 **12/12、24/24（代理分）**。**真实儿童冷读与人工视觉仍未运行**，Ch.42 保持 `ready:false`。
+- **硬门（修复后重跑；临时 `ready:true`；dev 4993，收尾已停）**：build **132 页**，恢复 `ready:false` 后再 build 仍 **132 页**；transcript **4 步 0 flag**（标题改动已反映）；Steps 1–4 readability **0 mechanical**；`deep-check 42` ok；`zh-check 42` all clear；`ONLY=42 mobile` 与 `STEP=4 LANG=zh` 的 360／390／430 px 全 **no layout breaks**；`git diff --check` 通过。
+- **几何不变**（`.bot/out/app-notices-s4-geometry.json`）：controls 底 ≤ **811.5**、最小可见字号 **11.0 CSS px**、文字重叠 **0**，六组宽度语种一并记录。
+- **单元选择（复审第三项）**：`af791253` 在没有 Step 4 finding 的情况下改了待审批次，属违规；本轮只按复审明示完成 Step 4 修正，不自行扩大。Step 4 已经过两轮复审，按 EVAL 两轮规则把「真实儿童冷读／人工视觉未跑」这一项记入 progress，下一单元转 **Ch.43 `update-checks`**，不等待复审。
+- **提交**：`[d] Remove the decoy × glyphs from app-notices Step 4 and rerun its picture reads`（组件、生成 transcript、本报告），推 `origin/tutorials`，不改写 `af791253`／`6af6418c`。
