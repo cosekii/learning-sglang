@@ -4,7 +4,7 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 const BASE = process.env.BASE || 'http://localhost:4986/learning-sglang/omni/ch/19-session-node-replacement/';
 const STEP = Number(process.env.STEP || 2);
 const TOTAL = Number(process.env.TOTAL || 2);
-const FINAL_PHASE = STEP === 3 ? 5 : 4;
+const FINAL_PHASE = STEP === 3 || STEP === 4 ? 5 : 4;
 const OUT = new URL('./omni19-audit/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -90,6 +90,10 @@ const stateExpression = `(() => {
     oldState: value('[data-node-old-state]', 'data-node-old-state'),
     nextState: value('[data-node-next-state]', 'data-node-next-state'),
     operation: value('[data-node-operation]', 'data-node-operation'),
+    adoptOperation: value('[data-node-adopt-operation]', 'data-node-adopt-operation'),
+    sessionLanguage: value('[data-node-session-language]', 'data-node-session-language'),
+    languageState: value('[data-node-language-state]', 'data-node-language-state'),
+    sentenceLanguage: value('[data-node-sentence-language]', 'data-node-sentence-language'),
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
     counterBottom: counter?.bottom,
@@ -128,7 +132,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         state = await page.evaluate(stateExpression);
         seen.add(state.phase);
         states.push(state);
-        signatures.add([state.request, state.active, state.pending, state.configured, state.reply, state.replaceRequest, state.oldState, state.nextState, state.operation].join('|'));
+        signatures.add([state.request, state.active, state.pending, state.configured, state.reply, state.replaceRequest, state.oldState, state.nextState, state.operation, state.adoptOperation, state.sessionLanguage, state.languageState, state.sentenceLanguage].join('|'));
         if (state.counter !== counterText) fail(scope, `counter ${state.counter}, expected ${counterText}`);
         if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${state.phase}`);
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
@@ -139,7 +143,15 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         if (state.documentOverflow > 1 || state.captionOverflow > 1) fail(scope, `page=${state.documentOverflow} caption=${state.captionOverflow}`);
         if (state.minFont < 10) fail(scope, `phase ${state.phase} font ${state.minFont}`);
         if (width < 600 && (state.controlsBottom > height + 1 || state.counterBottom > height + 1)) fail(scope, `controls below viewport ${state.controlsBottom}/${state.counterBottom}>${height}`);
-        if (STEP === 3) {
+        if (STEP === 4) {
+          const expectedOperation = reduced ? 'recap' : ['before', 'copying', 'copied', 'started', 'used', 'recap'][state.phase];
+          const expectedSessionLanguage = reduced || state.phase >= 2 ? 'Chinese' : 'None';
+          const expectedLanguageState = reduced ? 'recap' : ['before', 'copying', 'copied', 'started', 'used', 'recap'][state.phase];
+          const expectedSentenceLanguage = reduced || state.phase >= 4 ? 'Chinese' : 'not-checked';
+          if (state.adoptOperation !== expectedOperation || state.sessionLanguage !== expectedSessionLanguage || state.languageState !== expectedLanguageState || state.sentenceLanguage !== expectedSentenceLanguage) {
+            fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ operation: state.adoptOperation, sessionLanguage: state.sessionLanguage, languageState: state.languageState, sentenceLanguage: state.sentenceLanguage })}`);
+          }
+        } else if (STEP === 3) {
           const expectedRequest = reduced || state.phase >= 1 ? 'shown' : 'hidden';
           const expectedOldState = reduced || state.phase >= 3 ? 'closed' : 'reply-done';
           const expectedNextState = reduced || state.phase >= 4 ? 'active' : state.phase === 3 ? 'not-started' : state.phase === 2 ? 'built' : state.phase === 1 ? 'taken' : 'pending';
@@ -158,9 +170,11 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
             fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ request: state.request, active: state.active, pending: state.pending, configured: state.configured, reply: state.reply })}`);
           }
         }
-        const finalRequired = STEP === 3
-          ? (lang === 'zh' ? ['400 ms', '600 ms', '复制', '取消', '关闭旧节点', '启动新节点', 'pending'] : ['400 ms', '600 ms', 'copy', 'cancel', 'close old', 'start new', 'pending'])
-          : ['400 ms', '600 ms', '200 ms', 'configured', 'pending'];
+        const finalRequired = STEP === 4
+          ? (lang === 'zh' ? ['中文', 'session_language', '600 ms', '复制', 'profile 200', 'open 400', 'pending 600', 'active 600'] : ['Chinese', 'session_language', '600 ms', 'copied', 'profile 200', 'open 400', 'pending 600', 'active 600'])
+          : STEP === 3
+            ? (lang === 'zh' ? ['400 ms', '600 ms', '复制', '取消', '关闭旧节点', '启动新节点', 'pending'] : ['400 ms', '600 ms', 'copy', 'cancel', 'close old', 'start new', 'pending'])
+            : ['400 ms', '600 ms', '200 ms', 'configured', 'pending'];
         if (state.phase === FINAL_PHASE) for (const required of finalRequired) {
           if (!state.visibleText.toLowerCase().includes(required.toLowerCase())) fail(scope, `final missing ${required}`);
         }

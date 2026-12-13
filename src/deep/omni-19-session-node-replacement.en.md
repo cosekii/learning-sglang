@@ -140,6 +140,58 @@ When the component configuration changed, `apply_pending` builds and places the 
 
 ### Next
 
-Step 4 will inspect `OpenAISpeechSynthesizer.adopt`: it copies the old node's `session_language` into the replacement. This step does not claim that the language has already been shown.
+Step 4 uses the public replacement test's value `session_language="Chinese"`. It shows `OpenAISpeechSynthesizer.adopt` copying that field into the new node, then evaluates `sentence_language("1, 2, 3.")` as Chinese under `language="auto"`.
 
 Sources: `sglang_omni/models/streaming_cascade/session.py:75-79,125-148,176-206`; `sglang_omni/models/streaming_cascade/base.py:54-79,340-347`; `sglang_omni/models/streaming_cascade/synthesizers.py:303-315,449-457,527-528`.
+
+## Step 4 · The new node remembers Chinese
+
+> **In one line:** `adopt` copies only the old TTS node's `session_language`, so the new 600 ms node still selects Chinese for the next sentence.
+
+### On the stage
+
+- The old TTS node starts this replay still open, with reply A done. Its `session_language` is `"Chinese"`, the user's language remembered by this node, and its pause was 400 ms.
+- The new TTS node is created but not started. It already has the 600 ms configuration from Step 3. Before `adopt`, its `session_language` is `None`. The pause does not come from `adopt`.
+- `adopt(previous)` performs one visible assignment: `new.session_language = previous.session_language`. The new value becomes `"Chinese"`. No reply A work is copied or resumed. Only after this copy does the old node close and the new node start, matching Step 3's order.
+- A separate public-test probe then checks `sentence_language("1, 2, 3.")`. This sentence is not another part of reply B. Under the launch profile's `language: auto`, the result is `"Chinese"`.
+- The final recap keeps the whole chapter's state chain: profile 200, open 400, pending 600, active 600, with Chinese preserved. Only this session's TTS changed.
+
+### Formula
+
+$$L_0=\mathrm{None},\qquad L_1=L_{\mathrm{old}}=\text{Chinese}$$
+
+$$P_{\mathrm{new}}=600\ \mathrm{ms}$$
+
+$$\mathrm{sentence\_language}("1, 2, 3.")=L_1=\text{Chinese}\qquad(\mathrm{language=auto})$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $L_0$ | New node's `session_language` before `adopt` | `None` | `OpenAISpeechSynthesizer.__init__` |
+| $L_{\mathrm{old}}$ | Old node's `session_language` | `"Chinese"` | Public replacement test |
+| $L_1$ | New node's `session_language` after `adopt` | `"Chinese"` | `synthesizers.py:311-313` |
+| $P_{\mathrm{new}}$ | New node's pause from Step 3 | 600 ms | Step 3 configuration |
+
+### The numbers on the stage
+
+| Record | `session_language` | `sentence_pause_ms` | What happens |
+|---|---|---:|---|
+| Old TTS | `"Chinese"` | 400 ms | Reply A is finished; node is closed |
+| New TTS before `adopt` | `None` | 600 ms | Configuration exists without the remembered language |
+| New TTS after `adopt` | `"Chinese"` | 600 ms | Only the language field is copied |
+| Separate public-test sentence `"1, 2, 3."` | `"Chinese"` | 600 ms | `language: auto` selects the remembered language; this is not reply B |
+
+The 400 ms and 600 ms values come from earlier steps. The language value and the test sentence come from the public `test_openai_speech_keeps_the_user_language_across_a_replacement` test. No speech request was sent.
+
+### Source background · not drawn
+
+`OpenAISpeechSynthesizer.__init__` initializes `session_language` to `None`. `follow_deltas` later records each text chunk's language. This example uses the public test's direct assignment `first.session_language = "Chinese"` rather than claiming a reply A chunk was drawn.
+
+`adopt` copies only `previous.session_language` when the previous node is also an `OpenAISpeechSynthesizer`. It does not copy the reply task, input queue, audio, or launch profile.
+
+The public Vivian profile sets `language: auto`. `sentence_language` can select a contradictory sentence script instead, so this is not a claim that every sentence must be Chinese. The shown numeric sentence has no script that forces another language, so the auto branch returns the remembered `session_language`.
+
+### Next
+
+This closes the chapter's constructed example. The example proves preservation of `session_language` only; it does not prove preservation of other execution state.
+
+Sources: `sglang_omni/models/streaming_cascade/session.py:193-198`; `sglang_omni/models/streaming_cascade/synthesizers.py:303-371`; `examples/streaming_cascade/profiles/qwen3-asr-qwen3-tts-vivian/launch.yaml:54-66`; `tests/unit_test/models/test_streaming_cascade.py:4486-4498`.

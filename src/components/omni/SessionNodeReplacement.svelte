@@ -12,7 +12,7 @@
     NODE_OPEN_PAUSE_OVER_PROFILE,
   } from '../../omni/numbers';
 
-  type Scene = 'overlay' | 'configure' | 'replace';
+  type Scene = 'overlay' | 'configure' | 'replace' | 'adopt';
   type Step = {
     scene: Scene;
     caption: string;
@@ -49,6 +49,14 @@
     titleZh: '下一次输入启用 600 ms',
     phoneTitle: '600 ms activates',
     phoneTitleZh: '启用 600 ms',
+  }, {
+    scene: 'adopt',
+    caption: 'The new TTS keeps Chinese for a test sentence. adopt copies only that language field; the pause stays 600 ms.',
+    captionZh: '新 TTS 处理测试句时仍记得中文。adopt 只复制这个语言字段，停顿保持 600 ms。',
+    title: 'The new node remembers Chinese',
+    titleZh: '新节点记得中文',
+    phoneTitle: 'Chinese kept',
+    phoneTitleZh: '中文保留',
   }];
 
   let step = $state(0);
@@ -66,7 +74,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [5, 5, 6];
+  const PHASE_COUNTS = [5, 5, 6, 6];
   const PHASE_MS = 1400, REST_MS = 2200;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -108,10 +116,14 @@
         <text x={phone ? 18 : 30} y={phone ? 38 : 57} class="small">{t(phone ? 'pending = later · active = in use' : 'pending = saved for later · active = used by reply A now', phone ? 'pending = 以后用 · active = 正在用' : 'pending = 先存下 · active = 回答 A 正在使用')}</text>
         <text x={phone ? 18 : 30} y={phone ? 54 : 77} class="small">{t('configure = ask to change this node’s settings', 'configure = 请求修改这个节点的设置')}</text>
         {#if phone}<text x="18" y="70" class="small">{t('reply A is speaking · user is not speaking', '回答 A 正在发声 · 用户没有说话')}</text>{:else}<text x="30" y="97" class="small">{t('reply A is active · the user is not speaking · ms = 0.001 s', '回答 A 正在发声 · 用户没有说话 · ms = 0.001 秒')}</text>{/if}
-      {:else}
+      {:else if cur.scene === 'replace'}
         <text x={phone ? 18 : 30} y={phone ? 38 : 57} class="small">{t(phone ? 'replace = new node takes next input' : 'replace = a new node handles later input', phone ? 'replace = 新节点处理下一输入' : 'replace = 新节点接手后面的输入')}</text>
         <text x={phone ? 18 : 30} y={phone ? 54 : 77} class="small">{t('apply_pending = use the saved pause when safe', 'apply_pending = 安全时使用存下的停顿')}</text>
         {#if phone}<text x="18" y="70" class="small">{t('your next input calls it · not reply end', '你的下一项输入会调用 · 非回答结束')}</text>{:else}<text x="30" y="97" class="small">{t('the next input you send calls it · reply end alone does not', '你发送的下一项输入会调用它 · 回答结束本身不调用')}</text>{/if}
+      {:else}
+        <text x={phone ? 18 : 30} y={phone ? 38 : 57} class="small">{t(phone ? 'session_language = remembered language' : 'session_language = language remembered by this TTS', 'session_language = 这个 TTS 记住的用户语言')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 54 : 77} class="small">{t('adopt = copy that field from old to new', 'adopt = 把这个字段从旧节点复制到新节点')}</text>
+        {#if phone}<text x="18" y="70" class="small">{t('language: auto = use the remembered language here', 'language: auto = 这里使用记住的语言')}</text>{:else}<text x="30" y="97" class="small">{t('language: auto = use the remembered language when the sentence does not force another', 'language: auto = 句子没有指定另一种语言时，使用记住的语言')}</text>{/if}
       {/if}
       {#if cur.scene === 'overlay'}
       {#if !phone}
@@ -238,7 +250,7 @@
         <text data-node-configure-recap={phase >= 4} x="150" y="274" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{t(`${NODE_CONFIGURE_PAUSE_MS} − ${NODE_OPEN_PAUSE_MS} = ${configureDelta} ms · when replace?`, `${NODE_CONFIGURE_PAUSE_MS} − ${NODE_OPEN_PAUSE_MS} = ${configureDelta} ms · 何时替换？`)}</text>
         <text x="150" y="290" text-anchor="middle" class="footnote">{t('constructed · no server run', '构造例 · 未运行服务器')}</text>
       {/if}
-      {:else}
+      {:else if cur.scene === 'replace'}
       {#if !phone}
         <rect x="30" y="122" width="300" height="166" rx="10" fill={phase >= 3 ? 'var(--bg)' : 'var(--accent-soft)'} stroke={phase === 3 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 3 ? 3 : 1} />
         <rect x="48" y="138" width="10" height="10" rx="2" fill={phase >= 3 ? 'var(--muted)' : 'var(--accent)'} />
@@ -316,6 +328,93 @@
         </g>
         <text data-node-replace-recap={phase >= 5} x="150" y={phase >= 5 ? 293 : 284} text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('adopt copies which session state?', 'adopt 复制哪份 session 状态？')}</text>
         <text x="150" y={phase >= 5 ? 307 : 300} text-anchor="middle" class="footnote">{t('constructed · no server run', '构造例 · 未运行服务器')}</text>
+      {/if}
+      {:else}
+      {#if !phone}
+        <rect x="30" y="122" width="300" height="166" rx="10" fill={phase >= 3 ? 'var(--bg)' : 'var(--accent-soft)'} stroke="var(--line)" />
+        <rect x="48" y="138" width="10" height="10" rx="2" fill={phase >= 3 ? 'var(--muted)' : 'var(--accent)'} />
+        <text x="64" y="148" class="small strong">{t(phase >= 3 ? 'OLD TTS · CLOSED' : 'OLD TTS · CURRENT', phase >= 3 ? '旧 TTS · 已关闭' : '旧 TTS · 尚未关闭')}</text>
+        <text x="48" y="180" class="small">session_language</text>
+        <text x="48" y="216" class="result">"Chinese"</text>
+        <text x="48" y="245" class="tag">sentence_pause_ms = {NODE_OPEN_PAUSE_MS} ms</text>
+        <text x="48" y="273" class="tag">{t(phase >= 3 ? 'closed after adopt · reply A stays finished' : 'not closed yet · reply A is done', phase >= 3 ? 'adopt 后关闭 · 回答 A 保持结束' : '尚未关闭 · 回答 A 已结束')}</text>
+
+        <rect x="390" y="122" width="300" height="166" rx="10" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={phase === 1 || phase === 3 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 1 || phase === 3 ? 3 : 1} />
+        <rect x="408" y="138" width="10" height="10" rx="2" fill={phase >= 3 ? 'var(--accent)' : 'var(--gen)'} />
+        <text x="424" y="148" class="small strong">{t(phase >= 3 ? 'NEW TTS · ACTIVE' : 'NEW TTS · NOT STARTED', phase >= 3 ? '新 TTS · 当前使用' : '新 TTS · 未启动')}</text>
+        <text x="408" y="180" class="small">session_language</text>
+        <text data-node-session-language={phase >= 2 ? 'Chinese' : 'None'} data-node-language-state={phase >= 5 ? 'recap' : phase >= 4 ? 'used' : phase >= 3 ? 'started' : phase >= 2 ? 'copied' : phase >= 1 ? 'copying' : 'before'} x="408" y="216" class="result">{phase >= 2 ? '"Chinese"' : 'None'}</text>
+        <text x="408" y="245" class="tag">sentence_pause_ms = {NODE_CONFIGURE_PAUSE_MS} ms</text>
+        <text x="408" y="273" class="tag">{t(phase >= 2 ? 'language copied · pause was already 600' : 'config exists · no remembered language yet', phase >= 2 ? '语言已复制 · 停顿原本就是 600' : '配置已存在 · 还没有记住语言')}</text>
+
+        <g data-node-adopt-operation={phase === 0 ? 'before' : phase === 1 ? 'copying' : phase === 2 ? 'copied' : phase === 3 ? 'started' : phase === 4 ? 'used' : 'recap'} data-node-sentence-language={phase >= 4 ? 'Chinese' : 'not-checked'}>
+          <rect x="30" y="324" width="660" height="88" rx="9" fill="var(--gen-soft)" stroke={phase === 1 ? 'var(--fg)' : 'var(--gen)'} stroke-width={phase === 1 ? 3 : 1} />
+          {#if phase === 0}
+            <text x="48" y="351" class="small strong">{t('BEFORE ADOPT', 'ADOPT 前')}</text>
+            <text x="48" y="379" class="code">new.session_language = None</text>
+            <text x="48" y="401" class="tag">{t('config exists, but the remembered language is absent', '配置已存在，但还没有记住的语言')}</text>
+          {:else if phase === 1}
+            <text x="48" y="351" class="small strong">ADOPT(PREVIOUS)</text>
+            <text x="48" y="379" class="code">new.session_language = previous.session_language</text>
+            <text x="48" y="401" class="tag">{t('copy only this field · the 600 ms pause is not copied', '只复制这个字段 · 600 ms 停顿不是复制来的')}</text>
+          {:else if phase === 2}
+            <text x="48" y="351" class="small strong">{t('FIELD COPIED · BEFORE CLOSE + START', '字段已复制 · 关闭和启动前')}</text>
+            <text x="48" y="379" class="code">new.session_language = "Chinese"</text>
+            <text x="48" y="401" class="tag">{t('old is not closed · new is not started · pause remains 600', '旧节点未关闭 · 新节点未启动 · 停顿保持 600')}</text>
+          {:else if phase === 3}
+            <text x="48" y="351" class="small strong">{t('CLOSE + START AFTER ADOPT', 'ADOPT 后关闭并启动')}</text>
+            <text x="48" y="379" class="code">previous.close() → start()</text>
+            <text x="48" y="401" class="tag">{t('old closes, then new starts · the pause remains 600 ms', '旧节点关闭，然后新节点启动 · 停顿保持 600 ms')}</text>
+          {:else if phase === 4}
+            <text x="48" y="351" class="small strong">{t('PUBLIC TEST PROBE · language: auto', '公开测试探针 · language: auto')}</text>
+            <text x="48" y="379" class="code">sentence_language("1, 2, 3.") = "Chinese"</text>
+            <text x="48" y="401" class="tag">{t('separate from reply B · this probe checks the language tag', '独立于回答 B · 这个探针检查语言标签')}</text>
+          {:else}
+            <text x="48" y="351" class="small strong">{t('CHAPTER RECAP', '本章回顾')}</text>
+            <text x="48" y="379" class="code">profile 200 → open 400 → pending 600 → active 600</text>
+            <text x="48" y="401" class="tag">{t('Chinese preserved · only this session’s TTS changed', '中文保留 · 只修改了这个 session 的 TTS')}</text>
+          {/if}
+        </g>
+        <text x="360" y="502" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('adopt copied session_language only · pause 600 came from Step 3', 'adopt 只复制 session_language · 600 ms 来自第 3 步')}</text>
+        <text x="360" y="526" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('Reply A stays finished; the launch profile stays 200 ms.', '回答 A 保持结束；启动 profile 保持 200 ms。')}</text>
+        <text x="360" y="544" text-anchor="middle" class="footnote">{t('Public test: first.session_language = "Chinese"; replacement.adopt(first).', '公开测试：first.session_language = "Chinese"；replacement.adopt(first)。')}</text>
+        <text x="360" y="560" text-anchor="middle" class="footnote">{t('synthesizers.py:311-313,348-351 · no server or model run', 'synthesizers.py:311-313,348-351 · 未运行服务器或模型')}</text>
+      {:else}
+        <rect x="18" y="86" width="264" height="64" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="30" y="104" class="small strong">{t(phase >= 3 ? 'OLD TTS · CLOSED' : 'OLD TTS · CURRENT', phase >= 3 ? '旧 TTS · 已关闭' : '旧 TTS · 未关闭')}</text>
+        <text x="30" y="125" class="result">session_language="Chinese"</text>
+        <text x="30" y="143" class="tag">pause={NODE_OPEN_PAUSE_MS} ms · {t('reply A done', '回答 A 结束')}</text>
+
+        <g data-node-adopt-operation={phase === 0 ? 'before' : phase === 1 ? 'copying' : phase === 2 ? 'copied' : phase === 3 ? 'started' : phase === 4 ? 'used' : 'recap'} data-node-sentence-language={phase >= 4 ? 'Chinese' : 'not-checked'}>
+          <rect x="18" y="154" width="264" height="44" rx="8" fill="var(--gen-soft)" stroke={phase === 1 ? 'var(--fg)' : 'var(--gen)'} stroke-width={phase === 1 ? 3 : 1} />
+          {#if phase === 0}
+            <text x="30" y="171" class="small strong">{t('BEFORE ADOPT', 'ADOPT 前')}</text>
+            <text x="30" y="188" class="code">new language = None</text>
+          {:else if phase === 1}
+            <text x="30" y="171" class="small strong">ADOPT(PREVIOUS)</text>
+            <text x="30" y="188" class="code">{t('copy session_language only', '只复制 session_language')}</text>
+          {:else if phase === 2}
+            <text x="30" y="171" class="small strong">{t('FIELD COPIED', '字段已复制')}</text>
+            <text x="30" y="188" class="code">{t('old open · new not started', '旧未关闭 · 新未启动')}</text>
+          {:else if phase === 3}
+            <text x="30" y="171" class="small strong">{t('CLOSE + START', '关闭并启动')}</text>
+            <text x="30" y="188" class="code">previous.close() → start()</text>
+          {:else if phase === 4}
+            <text x="30" y="171" class="small strong">{t('PUBLIC TEST PROBE', '公开测试探针')}</text>
+            <text x="30" y="188" class="code">"1, 2, 3." → "Chinese"</text>
+          {:else}
+            <text x="30" y="171" class="small strong">{t('CHAPTER RECAP', '本章回顾')}</text>
+            <text x="30" y="188" class="code">200 → 400 → 600 ms</text>
+          {/if}
+        </g>
+
+        <rect x="18" y="204" width="264" height="56" rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={phase === 1 || phase === 3 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 1 || phase === 3 ? 3 : 1} />
+        <text x="30" y="219" class="small strong">{t(phase >= 3 ? 'NEW TTS · ACTIVE' : 'NEW TTS · NOT STARTED', phase >= 3 ? '新 TTS · 当前使用' : '新 TTS · 未启动')}</text>
+        <text data-node-session-language={phase >= 2 ? 'Chinese' : 'None'} data-node-language-state={phase >= 5 ? 'recap' : phase >= 4 ? 'used' : phase >= 3 ? 'started' : phase >= 2 ? 'copied' : phase >= 1 ? 'copying' : 'before'} x="30" y="238" class="result">session_language={phase >= 2 ? '"Chinese"' : 'None'}</text>
+        <text x="30" y="252" class="tag">pause={NODE_CONFIGURE_PAUSE_MS} ms</text>
+        <text x="150" y="274" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>profile 200 → open 400</text>
+        <text x="150" y="290" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>pending 600 → active 600 · {t('Chinese', '中文')}</text>
+        <text x="150" y="306" text-anchor="middle" class="footnote">{t('adopt copied language only · no run', 'adopt 只复制语言 · 未运行')}</text>
       {/if}
       {/if}
     </svg>

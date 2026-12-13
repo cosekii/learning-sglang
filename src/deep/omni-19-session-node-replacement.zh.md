@@ -140,6 +140,58 @@ $$400\ \mathrm{ms}\xrightarrow{\text{next append}}600\ \mathrm{ms}$$
 
 ### 接下来
 
-第 4 步将检查 `OpenAISpeechSynthesizer.adopt`：它把旧节点的 `session_language` 复制给替换节点。本步没有声称已经展示了这份语言状态。
+第 4 步使用公开替换测试中的 `session_language="Chinese"`，展示 `OpenAISpeechSynthesizer.adopt` 把这个字段复制给新节点，再在 `language="auto"` 下求出 `sentence_language("1, 2, 3.")` 为中文。
 
 来源：`sglang_omni/models/streaming_cascade/session.py:75-79,125-148,176-206`；`sglang_omni/models/streaming_cascade/base.py:54-79,340-347`；`sglang_omni/models/streaming_cascade/synthesizers.py:303-315,449-457,527-528`。
+
+## 第 4 步 · 新节点记得中文
+
+> **一句话：** `adopt` 只复制旧 TTS 节点的 `session_language`，所以带 600 ms 停顿的新节点仍会为下一句话选择中文。
+
+### 图上是什么
+
+- 这段回放起初，旧 TTS 节点尚未关闭，回答 A 已结束。它的 `session_language` 是 `"Chinese"`，表示这个节点记住的用户语言；它的停顿曾是 400 ms。
+- 新 TTS 节点已创建但未启动，已经从第 3 步得到 600 ms 配置。`adopt` 前，它的 `session_language` 是 `None`。600 ms 停顿不是 `adopt` 复制来的。
+- `adopt(previous)` 只执行一项可见赋值：`new.session_language = previous.session_language`。新值变成 `"Chinese"`。回答 A 的工作没有被复制或恢复。复制完成后，旧节点才关闭，新节点才启动，与第 3 步的顺序一致。
+- 随后用一个独立的公开测试探针检查 `sentence_language("1, 2, 3.")`。这句话不属于回答 B。在启动 profile 的 `language: auto` 下，结果是 `"Chinese"`。
+- 末相保留全章状态链：profile 200、open 400、pending 600、active 600，中文仍保留。只有这个 session 的 TTS 被修改。
+
+### 公式
+
+$$L_0=\mathrm{None},\qquad L_1=L_{\mathrm{old}}=\text{Chinese}$$
+
+$$P_{\mathrm{new}}=600\ \mathrm{ms}$$
+
+$$\mathrm{sentence\_language}("1, 2, 3.")=L_1=\text{Chinese}\qquad(\mathrm{language=auto})$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---|---|
+| $L_0$ | 新节点在 `adopt` 前的 `session_language` | `None` | `OpenAISpeechSynthesizer.__init__` |
+| $L_{\mathrm{old}}$ | 旧节点的 `session_language` | `"Chinese"` | 公开替换测试 |
+| $L_1$ | 新节点在 `adopt` 后的 `session_language` | `"Chinese"` | `synthesizers.py:311-313` |
+| $P_{\mathrm{new}}$ | 新节点从第 3 步得到的停顿 | 600 ms | 第 3 步配置 |
+
+### 代入图上的数
+
+| 记录 | `session_language` | `sentence_pause_ms` | 发生了什么 |
+|---|---|---:|---|
+| 旧 TTS | `"Chinese"` | 400 ms | 回答 A 已结束，节点已关闭 |
+| 新 TTS，`adopt` 前 | `None` | 600 ms | 有配置，但还没有记住的语言 |
+| 新 TTS，`adopt` 后 | `"Chinese"` | 600 ms | 只复制语言字段 |
+| 独立的公开测试句 `"1, 2, 3."` | `"Chinese"` | 600 ms | `language: auto` 选择记住的语言；这句话不属于回答 B |
+
+400 ms 和 600 ms 来自前几步。语言值和测试句子来自公开的 `test_openai_speech_keeps_the_user_language_across_a_replacement` 测试。本章没有发送语音请求。
+
+### 源码背景 · 未画出
+
+`OpenAISpeechSynthesizer.__init__` 把 `session_language` 初始化为 `None`，`follow_deltas` 随后记录每个文本 chunk 的语言。本例使用公开测试中的直接赋值 `first.session_language = "Chinese"`，没有声称台上画过回答 A 的 chunk。
+
+`adopt` 只在旧节点也是 `OpenAISpeechSynthesizer` 时复制 `previous.session_language`，不复制回答 task、输入队列、声音或启动 profile。
+
+公开 Vivian profile 设置 `language: auto`。如果句子文字与 session 语言冲突，`sentence_language` 可以改用句子的文字语言，因此不能声称每句话都必须是中文。展示的数字句子没有指定另一种语言，所以 auto 分支返回记住的 `session_language`。
+
+### 接下来
+
+本章构造例到这里结束。它只证明 `session_language` 被保留，不证明其他执行状态也被保留。
+
+来源：`sglang_omni/models/streaming_cascade/session.py:193-198`；`sglang_omni/models/streaming_cascade/synthesizers.py:303-371`；`examples/streaming_cascade/profiles/qwen3-asr-qwen3-tts-vivian/launch.yaml:54-66`；`tests/unit_test/models/test_streaming_cascade.py:4486-4498`。
