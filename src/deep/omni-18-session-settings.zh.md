@@ -178,6 +178,6 @@ $$\mathrm{unit\_ms}:200\rightarrow200,\qquad\mathrm{max\_output\_lead\_ms}:1000\
 
 ### 接下来
 
-本章的设置地图到此收束。先看消费者：instructions 到下一 prompt，sampling 到下一回答，profile 上限到下一次服务器运行。这里不声称还有下一章。
+本章的设置地图到此收束。Ch. 19 Step 1 通过 `/v1/session` 打开一个只修改节点选项的 session，因此这次修改不用再重启服务器。
 
 来源：`docs/developer_reference/full_duplex_guide.md:1685-1688,1755-1767`；`sglang_omni/models/streaming_cascade/session.py:150-201`。

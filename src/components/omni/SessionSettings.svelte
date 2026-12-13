@@ -329,7 +329,7 @@
         <text x="504" y="441" class="tag">profile limits</text>
         <text data-restart-recap={phase >= 5} x="360" y="505" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('16 → edit profile → restart → 32 sessions at once', '16 → 修改 profile → 重启 → 同时 32 个 session')}</text>
         <text x="360" y="554" text-anchor="middle" class="footnote">{t('Guide defaults: 16 sessions · 200 ms unit · 1,000 ms lead', '文档默认值：16 session · 200 ms 单元 · 1,000 ms 提前量')}</text>
-        <text x="360" y="570" text-anchor="middle" class="footnote">{t('32 is the guide’s override example · node configure not expanded', '32 是文档覆盖示例 · 不展开逐节点 configure')}</text>
+        <text x="360" y="570" text-anchor="middle" class="footnote">{t('32 is the guide’s override example · open node options: Ch. 19 Step 1', '32 是文档覆盖示例 · open 节点选项：Ch. 19 Step 1')}</text>
       {:else if cur.scene === 'restart'}
         <rect x="18" y="86" width="264" height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text x="28" y="100" class="small strong">profile · launch.yaml {t('file', '文件')}</text>
@@ -347,7 +347,7 @@
         <text x="28" y="270" class="small">server run: profile limits</text>
         <text data-restart-recap={phase >= 5} x="150" y="286" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{SETTINGS_INITIAL_MAX_SESSIONS} → restart → {SETTINGS_UPDATED_MAX_SESSIONS} at once</text>
         <text x="150" y="304" text-anchor="middle" class="footnote">{t('guide defaults: 16 · 200 ms · 1,000 ms', '文档默认值：16 · 200 ms · 1,000 ms')}</text>
-        <text x="150" y="320" text-anchor="middle" class="footnote">{t('32 = guide override · node configure not expanded', '32 = 文档覆盖例 · 不展开节点 configure')}</text>
+        <text x="150" y="320" text-anchor="middle" class="footnote">{t('32 = guide override · open node options: Ch. 19 Step 1', '32 = 文档覆盖例 · open 节点选项：Ch. 19 Step 1')}</text>
       {/if}
     </svg>
   </div>

@@ -1,0 +1,176 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import {
+    NODE_PROFILE_PAUSE_MS,
+    NODE_OPEN_PAUSE_MS,
+    NODE_OPEN_PAUSE_OVER_PROFILE,
+  } from '../../omni/numbers';
+
+  type Scene = 'overlay';
+  type Step = {
+    scene: Scene;
+    caption: string;
+    captionZh: string;
+    title: string;
+    titleZh: string;
+    phoneTitle: string;
+    phoneTitleZh: string;
+  };
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const steps: Step[] = [{
+    scene: 'overlay',
+    caption: 'This constructed session asks for more silence between sentences. It opens at 400 ms; the profile keeps 200 ms.',
+    captionZh: '这个构造 session 想要更长的句间静音。它以 400 ms 打开；profile 保持 200 ms。',
+    title: 'One session changes its own pause',
+    titleZh: '一个 session 只改自己的停顿',
+    phoneTitle: '400 ms pause',
+    phoneTitleZh: '停顿 400 ms',
+  }];
+
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  const cur = $derived(steps[step]);
+  let phone = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 900px)');
+    const update = () => (phone = query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  });
+
+  const PHASE_COUNTS = [5];
+  const PHASE_MS = 1400, REST_MS = 2200;
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  $effect(() => {
+    const count = PHASE_COUNTS[step];
+    phase = 0;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
+      timers.push(setTimeout(run, ms));
+      nextLap(ms);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+
+  const finalPhase = $derived(PHASE_COUNTS[step] - 1);
+  const W = $derived(phone ? 300 : 720);
+  const H = $derived(phone ? 310 : 570);
+  const activePause = $derived(phase >= 3 ? NODE_OPEN_PAUSE_MS : 'not-created');
+</script>
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 6 : 20} label={t('loops', '循环')} />
+      <text x={phone ? 18 : 30} y={phone ? 16 : 32} class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
+      <text x={phone ? 18 : 30} y={phone ? 38 : 57} class="small">{t(phone ? 'node = conversation part · TTS = speech' : 'node = one conversation component · TTS turns text into speech', phone ? 'node = 对话组件 · TTS = 发声' : 'node = 对话中的一个组件 · TTS 把文字变成声音')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 54 : 77} class="small">{t('pause = silence before a later sentence', '停顿 = 后一句话发声前的静音')}</text>
+      {#if phone}<text x="18" y="70" class="small">{t('ms = 0.001 s · values for this session only', 'ms = 0.001 秒 · 这些值只用于本 session')}</text>{:else}<text x="30" y="97" class="small">{t('ms = 0.001 s · session-only values leave the launch profile unchanged', 'ms = 0.001 秒 · 本 session 的值不改变启动 profile')}</text>{/if}
+      {#if !phone}
+        {#if phase >= 3}
+          <rect x="30" y="111" width="10" height="10" rx="2" fill="var(--accent)" />
+          <text x="46" y="121" class="tag">{t('created session record', '新建的 session 记录')}</text>
+        {/if}
+        <rect x="190" y="111" width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--line)" />
+        <text x="206" y="121" class="tag">{t('launch profile', '启动 profile')}</text>
+      {/if}
+
+      {#if !phone}
+        <rect x="30" y="122" width="300" height="236" rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text x="48" y="150" class="small strong">LAUNCH PROFILE · VIVIAN</text>
+        <text x="48" y="178" class="code">tts</text>
+        <text x="48" y="205" class="tag">{t('the speech node in this conversation', '这场对话里的发声节点')}</text>
+        <text x="48" y="236" class="small">sentence_pause_ms</text>
+        <text data-node-profile-pause={NODE_PROFILE_PAUSE_MS} x="48" y="275" class="result">{NODE_PROFILE_PAUSE_MS} ms</text>
+        <text x="48" y="303" class="tag">{t('the server’s starting value', '服务器启动时的值')}</text>
+        <text x="48" y="337" class="tag" opacity={phase >= 4 ? 1 : 0.45}>{t('unchanged after the session opens', 'session 打开后仍不改变')}</text>
+
+        <rect x="390" y="122" width="300" height="236" rx="10" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--faint)'} stroke-width={phase >= 3 ? 3 : 1} stroke-dasharray={phase >= 3 ? 'none' : '5 4'} style="transition: fill 300ms, stroke-width 300ms" />
+        <text x="408" y="150" class="small strong">{phase >= 3 ? 'SESSION S · CREATED NODE' : 'SESSION S · NOT OPEN YET'}</text>
+        {#if phase >= 3}
+          <text x="408" y="178" class="code">tts</text>
+          <text x="408" y="205" class="tag">{t('created with the open parameters', '由 open 参数直接创建')}</text>
+          <text x="408" y="236" class="small">sentence_pause_ms</text>
+          <text data-node-active-pause={activePause} x="408" y="275" class="result">{activePause} ms</text>
+          <text x="408" y="303" class="tag">{t('the open parameters supply 400', 'open 参数提供 400')}</text>
+          <text x="408" y="337" class="tag">{t('same server · no restart', '同一服务器 · 没有重启')}</text>
+        {:else}
+          <text data-node-active-pause={activePause} x="408" y="205" class="result">not created</text>
+          <text x="408" y="236" class="tag">{t('there is no 200 ms session state', '不存在 200 ms 的 session 状态')}</text>
+          <text x="408" y="303" class="tag">{t('open will create this record', 'open 才会创建这条记录')}</text>
+        {/if}
+
+        <g data-node-open-patch={phase >= 1 ? 'shown' : 'hidden'} opacity={phase >= 1 ? 1 : 0.12} style="transition: opacity 300ms">
+          <rect x="30" y="390" width="660" height="88" rx="9" fill="var(--gen-soft)" stroke={phase === 1 ? 'var(--fg)' : 'var(--gen)'} stroke-width={phase === 1 ? 3 : 1} />
+          <rect x="48" y="406" width="10" height="10" rx="2" fill="var(--gen)" />
+          <text x="64" y="416" class="small strong">OPEN · /v1/session</text>
+          <text x="48" y="445" class="code">params.nodes.tts.sentence_pause_ms = {NODE_OPEN_PAUSE_MS}</text>
+          <text x="48" y="467" class="tag">{t('the client asks for twice the profile’s sentence pause', '客户端请求两倍的 profile 句间停顿')}</text>
+        </g>
+        <path data-node-overlay={phase >= 2 ? 'applied' : 'waiting'} d="M 555 390 V 365" fill="none" stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-width="3" opacity={phase >= 1 ? 1 : 0} style="transition: stroke 300ms" />
+        <text data-node-recap={phase >= 4} x="360" y="510" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>profile {NODE_PROFILE_PAUSE_MS} · open sets {NODE_OPEN_PAUSE_MS} → session {NODE_OPEN_PAUSE_MS} · {NODE_OPEN_PAUSE_MS} ÷ {NODE_PROFILE_PAUSE_MS} = {NODE_OPEN_PAUSE_OVER_PROFILE}</text>
+        <text x="360" y="544" text-anchor="middle" class="footnote">{t('Vivian launch.yaml gives 200 ms; 400 ms is a constructed open parameter.', 'Vivian launch.yaml 给出 200 ms；400 ms 是构造的 open 参数。')}</text>
+        <text x="360" y="560" text-anchor="middle" class="footnote">{t('Source-derived state change; no server or model was run.', '按源码推演状态变化；没有运行服务器或模型。')}</text>
+      {:else}
+        <rect x="18" y="86" width="264" height="54" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <rect x="256" y="96" width="9" height="9" rx="2" fill="var(--bg)" stroke="var(--line)" />
+        <text x="30" y="104" class="small strong">PROFILE · {t('launch default', '启动默认')}</text>
+        <text data-node-profile-pause={NODE_PROFILE_PAUSE_MS} x="30" y="125" class="result">pause={NODE_PROFILE_PAUSE_MS} ms</text>
+
+        <rect x="18" y="150" width="264" height="56" rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--faint)'} stroke-width={phase >= 3 ? 3 : 1} stroke-dasharray={phase >= 3 ? 'none' : '5 4'} />
+        {#if phase >= 3}<rect x="256" y="160" width="9" height="9" rx="2" fill="var(--accent)" />{/if}
+        <text x="30" y="168" class="small strong">{phase >= 3 ? 'SESSION S · CREATED' : 'SESSION S · NOT OPEN'}</text>
+        <text data-node-active-pause={activePause} x="30" y="190" class="result">{phase >= 3 ? `pause=${activePause} ms` : 'not created'}</text>
+
+        <text data-node-overlay={phase >= 2 ? 'applied' : 'waiting'} x="150" y="204" text-anchor="middle" class="tag" opacity={phase >= 1 ? 1 : 0}>↑ {t('open creates S', 'open 创建 S')}</text>
+        <g data-node-open-patch={phase >= 1 ? 'shown' : 'hidden'} opacity={phase >= 1 ? 1 : 0.12}>
+          <rect x="18" y="210" width="264" height="58" rx="8" fill="var(--gen-soft)" stroke={phase === 1 ? 'var(--fg)' : 'var(--gen)'} stroke-width={phase === 1 ? 3 : 1} />
+          <text x="30" y="227" class="code">params.nodes.tts</text>
+          <text x="30" y="243" class="code">sentence_pause_ms={NODE_OPEN_PAUSE_MS}</text>
+          <text x="30" y="259" class="tag">{t('only this session · no restart', '只改这个 session · 没有重启')}</text>
+        </g>
+        <text data-node-recap={phase >= 4} x="150" y="280" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{NODE_PROFILE_PAUSE_MS}→{NODE_OPEN_PAUSE_MS} · {NODE_OPEN_PAUSE_MS} ÷ {NODE_PROFILE_PAUSE_MS} = {NODE_OPEN_PAUSE_OVER_PROFILE}</text>
+        <text x="150" y="300" text-anchor="middle" class="footnote">{t('200=profile · 400=constructed · no run', '200=profile · 400=构造 · 未运行')}</text>
+      {/if}
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 18px; font-weight: 650; fill: var(--fg); }
+  .small { font-size: 13px; fill: var(--fg); }
+  .result { font-family: var(--mono); font-size: 15px; font-weight: 650; fill: var(--fg); }
+  .code { font-family: var(--mono); font-size: 13px; fill: var(--fg); }
+  .strong { font-weight: 650; }
+  .tag { font-size: 13px; fill: var(--fg); }
+  .footnote { font-size: 13px; }
+  @media (max-width: 900px) {
+    .title { font-size: 16px; }
+    .small { font-size: 11px; }
+    .result { font-size: 11px; }
+    .code { font-size: 11px; }
+    .tag { font-size: 11px; }
+    .footnote { font-size: 11px; }
+    :global(.controls .buttons .chapter) { max-width: 50%; }
+  }
+</style>

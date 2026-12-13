@@ -178,6 +178,6 @@ The restart list also includes `services`, the node set, `inputs`, `session_publ
 
 ### Next
 
-This closes the chapter's setting map. Choose the consumer first: next prompt for instructions, next reply for sampling, or next server run for profile limits. No following chapter is claimed here.
+This closes the chapter's setting map. Ch. 19 Step 1 opens a `/v1/session` session with one node option changed, so this session does not need another server restart.
 
 Sources: `docs/developer_reference/full_duplex_guide.md:1685-1688,1755-1767`; `sglang_omni/models/streaming_cascade/session.py:150-201`.

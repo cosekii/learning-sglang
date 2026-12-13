@@ -1284,3 +1284,18 @@ export const SETTINGS_INITIAL_MAX_SESSIONS = 16;
 export const SETTINGS_UPDATED_MAX_SESSIONS = 32;
 export const SETTINGS_UNIT_MS = 200;
 export const SETTINGS_MAX_OUTPUT_LEAD_MS = 1000;
+
+// Public Vivian profile and constructed per-session updates for Ch. 19.
+export const NODE_PROFILE_PATH = 'examples/streaming_cascade/profiles/qwen3-asr-qwen3-tts-vivian';
+export const NODE_TTS_KIND = 'openai_speech';
+export const NODE_TTS_LANGUAGE = 'auto';
+export const NODE_TTS_REFERENCE = 'examples/streaming_cascade/voices/vivian.wav';
+export const NODE_TTS_INPUTS = ['llm', 'input:session'] as const;
+export const NODE_PROFILE_PAUSE_MS = 200;
+export const NODE_OPEN_PAUSE_MS = 400;
+export const NODE_CONFIGURE_PAUSE_MS = 600;
+export const NODE_OPEN_PAUSE_OVER_PROFILE = NODE_OPEN_PAUSE_MS / NODE_PROFILE_PAUSE_MS;
+export const NODE_CONFIGURE_PAUSE_OVER_PROFILE = NODE_CONFIGURE_PAUSE_MS / NODE_PROFILE_PAUSE_MS;
+export const NODE_SESSION_LANGUAGE = 'Chinese';
+export const NODE_DIGITS_SENTENCE = '1, 2, 3.';
+export const NODE_PROFILE_LLM_MAX_TOKENS = 512;

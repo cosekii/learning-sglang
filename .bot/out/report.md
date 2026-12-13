@@ -1,3 +1,18 @@
+## 2026-12-12 20:20 PST · lane k1 · Omni Ch.19 Step 1：open 直接创建 400 ms 的 session
+
+- **范围与选单**：开始 HEAD＝`d984cedb`，工作树干净。逐项复核确认 Omni 没有开放 P0，所有开放 P1 均已有已推待审材料；Omni-114 已由 `f7b5a249` 修复，不重复返工。按 SOUL 扩展 `plan-omni`，选择 Ch.19 `session-node-replacement`。两个设计方案经同模型交叉评审后采用逐节点替换主线，并借入空 patch 不变式和 requested／pending／active 账本；本提交只完成 **Step 1** 及 Ch.18→19 接缝。Ch.18、Ch.19 均保持 `ready:false`，`transcript/README.md` 零 diff。新增／关闭协调 finding **0／0**。
+- **机制与来源**：固定 `sglang-omni@ef7d3106e0aa0d900faf9151c34276e487d5becf`。公开 Vivian profile 的 TTS `sentence_pause_ms=200`；构造听者需要清楚的句间间隔，`/v1/session` open 参数提供 400。`session_wire.py:66-81` 把 params 交给 `OmniRequest`，`session.py:248-257` 在创建组件 session 时应用参数，因此不存在先以 200 创建、再改成 400 的历史；新记录直接以 400 创建，profile 不变且无需重启。`400 ÷ 200 = 2` 只比较停顿长度，不测量延迟或声音质量。
+- **制作整改**：首轮源码／冷读指出虚构的 pre-open 200 状态、加法观感公式、手机字段缩写、未解释术语和 hook 提前承诺。已改为 `NOT OPEN → open creates 400`，用 `open sets` 和除法收尾；手机保留完整 `params.nodes.tts.sentence_pause_ms`、相同记录与相位，删除本步不需要的 language／kind 和 overlay 术语，补充 node、TTS、pause、ms 的白话及听者动机。Ch.18 只改为准确的 open-node-options 接缝。
+- **复审与冷读**：general reviewer 首轮 NO-GO 后逐项整改，终审 **GO：R1–R6＝12/12，原十二项＝24/24，剩余 must-fix 0**。R1：「open 创建 session S 时，它的句间停顿是 400 ms，启动 profile 仍是 200 ms。」独立 newcomer 以 `sequential: Ch.18 transcript + current Ch.19 transcript` 复读，**剩余内容洞 0**；其 R2／R6 仍对术语密度和无法看图保留扣分，不写成真实儿童或视觉通过。scoped M/S/F/X＝**1/0/0/0**。
+- **硬门与证据**：最终 `ready:false` 树上 `npm run build` **129 页**通过。Ch.19 transcript 为 **1 步、0 flags**，SHA-256 `90c2a627c99b6ac8ae9487136bac6f74247a6903424fc527a9e7a61b94d32ff7`；Step 1 readability **0 机械问题**；deep-check **ok（1 step）**；zh-check **all clear**；英文整章及中文 Step 1 的 360／390／430 px mobile 均 **no layout breaks**；Ch.18 transcript 已随接缝重生成；`git diff --check` 通过。`.bot/out/omni19-audit/report-s1.json` 记录 **10 stage entries、40 ordinary＋2 reduced＝42 stage states、8 deep entries、`failures=[]`**。覆盖英中桌面、英中三宽手机、direct、reduced-motion 和英中四宽 drawer；单步草稿无 previous in-chapter 入口。探针核对 pre-open 缺席、open 创建、字段、caption／ARIA、文字出界／重叠、颜色变量、实际字号、手机纵向预算、每个可见控件宽度／flex gap／首行总宽和 drawer 焦点。最低可见 SVG 约 **11 CSS px**，手机 controls 最大底边 **842.796875 px**，360／390 首行宽均通过 336／366 预算。复跑：`STEP=1 TOTAL=1 BASE=http://localhost:4984/learning-sglang/omni/ch/19-session-node-replacement/ node .bot/out/omni19-audit.mjs`。
+- **图像与剩余**：代表图 `.bot/out/omni19-audit/s1-en-1440-direct-final.png` 与 `.bot/out/omni19-audit/s1-zh-390-direct-final.png` 已生成；当前模型不能读取 PNG，**PNG 视觉检查和真实儿童冷读继续 unrun**。未运行真实 SGLang-Omni、公开 Python 测试、Realtime session、服务器、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4984** dev server 暂留后续步使用，收尾关闭；复看 `http://localhost:4984/learning-sglang/omni/ch/19-session-node-replacement/?step=1`。下一单元加入 600 ms configure patch。
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.19 Step 1，`/v1/session` open 直接创建 400 ms 的 session，公开 profile 保持 200 ms，无需重启。
+general reviewer 修后 GO：12/12、24/24、must-fix 0；newcomer 内容洞 0，build、transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 42 stage states＋8 deep states 零失败，含控件宽度和 reduced-motion；Ch.19 保持 draft，PNG 与真实儿童冷读未运行。
+
+---
+
 ## 2026-12-12 18:51 PST · lane k2 · ML Systems Ch.43 Step 2：零复制转置
 
 - **范围与选单**：开始 HEAD＝`3341a900`，工作树干净。按主人指定只续 **Ch.43 Step 2 的零复制转置**，不重开旧 findings，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
