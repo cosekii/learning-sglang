@@ -45,4 +45,44 @@ The source sequence is 0 through 11. The stage uses the constructed even values 
 
 ### Next
 
-This draft closes after the row-major account. The planned transpose, tile and swizzle material is not included in this unit.
+Step 2 transposes the logical matrix and checks whether it can read the same storage with new strides.
+
+## Step 2 · Transpose without copying
+
+> **In one line:** The transposed view swaps shape and strides to `(4, 3)` and `(1, 4)`, so it reads the same twelve storage slots without copying any values.
+
+### On the stage
+
+- The original blue matrix retains Step 1's 3 × 4 arrangement and values 2 through 24. The orange transposed view appears beside it with four rows and three columns. On phones, compact panels sit side by side and keep every value in the same position as the desktop record.
+- `transpose` is defined as rows becoming columns; a view is another way to read the same storage. `shape = (4, 3)` and `strides = (1, 4)` appear after the transposed grid. The stride pair has swapped, but the storage slots have not moved.
+- The worked example selects transposed row 1, column 2. The formula is `slot(1, 2) = 1 × 1 + 2 × 4 = 9`. The same storage slot still contains 20, matching original row 2, column 1. Both the transposed cell and the storage slot receive thicker outlines.
+- The copy account then states `same storage · 0 copied`. Desktop adds that no second buffer exists: the transposed view reads the same slots. The final action recaps the completed transpose without promising another step.
+
+### Formula and symbols
+
+$$S[(4,3):(1,4)],\qquad \operatorname{slot}(i,j)=i+4j$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $S[(4,3):(1,4)]$ | Shape–stride notation for the transposed view | `permute(1, 0)` in the pinned source |
+| $i$ | Zero-based row index in the transposed view | The transposed grid |
+| $j$ | Zero-based column index in the transposed view | The transposed grid |
+| $\operatorname{slot}(i,j)$ | Element position at transposed row $i$, column $j$ | The worked formula |
+
+This is the same `slot` notation as Step 1, evaluated with the new strides. It is an element position, not a byte address.
+
+### The numbers on the stage
+
+- Transposed shape: $4\times3=12$ cells.
+- New strides: row $+1$ moves 1 slot; column $+1$ moves 4 slots.
+- Worked cell: $\operatorname{slot}(1,2)=1+2\times4=9$.
+- Original coordinate identity: transposed $(1,2)$ corresponds to original $(2,1)$, so both reach slot 9 and value 20.
+- Values copied into a second buffer: 0.
+
+### Source and scope
+
+`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:55-65` and `mlc-ai/modern-gpu-programming-for-mlsys/chapter_data_layout/index.md:59-75` define `permute(1, 0)` as `t.T`, give shape `(4, 3)` and strides `(1, 4)`, and compare the storage pointers. The source's `data_ptr` equality means both views use the same underlying storage. The stage says “same storage” instead of adding another code term. NumPy's byte strides and other reshape cases are not expanded. No model or GPU ran.
+
+### Next
+
+This step closes with the zero-copy transpose account. The tile account is not included in this step.

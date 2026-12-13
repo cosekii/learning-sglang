@@ -2329,3 +2329,26 @@ if (DATA_LAYOUT_CELLS.length !== 12 || DATA_LAYOUT_CELLS.some((cell, index) => c
 if (DATA_LAYOUT_EXAMPLE_CELL.row !== 2 || DATA_LAYOUT_EXAMPLE_CELL.column !== 1 || DATA_LAYOUT_EXAMPLE_CELL.address !== 9 || DATA_LAYOUT_EXAMPLE_CELL.value !== 20) {
   throw new Error('data-layout worked address drifted');
 }
+
+// Zero-copy transpose from Awesome kernels/data_layout.md:55-65 and MLC lines 59-75.
+export const DATA_LAYOUT_TRANSPOSE_ROWS = DATA_LAYOUT_COLUMNS;
+export const DATA_LAYOUT_TRANSPOSE_COLUMNS = DATA_LAYOUT_ROWS;
+export const DATA_LAYOUT_TRANSPOSE_STRIDES = [1, DATA_LAYOUT_COLUMNS];
+export const DATA_LAYOUT_TRANSPOSE_CELLS = Array.from({ length: DATA_LAYOUT_CELLS.length }, (_, index) => {
+  const row = Math.floor(index / DATA_LAYOUT_TRANSPOSE_COLUMNS);
+  const column = index % DATA_LAYOUT_TRANSPOSE_COLUMNS;
+  const address = row * DATA_LAYOUT_TRANSPOSE_STRIDES[0] + column * DATA_LAYOUT_TRANSPOSE_STRIDES[1];
+  return { row, column, address, value: DATA_LAYOUT_CELLS[address].value, sourceRow: column, sourceColumn: row };
+});
+export const DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL = DATA_LAYOUT_TRANSPOSE_CELLS[5];
+export const DATA_LAYOUT_TRANSPOSE_COPIED_VALUES = 0;
+
+if (DATA_LAYOUT_TRANSPOSE_CELLS.length !== 12 || DATA_LAYOUT_TRANSPOSE_CELLS.some((cell) => cell.address !== cell.sourceRow * 4 + cell.sourceColumn)) {
+  throw new Error('data-layout transpose address account drifted');
+}
+if (DATA_LAYOUT_TRANSPOSE_CELLS.some((cell) => cell.value !== DATA_LAYOUT_CELLS[cell.address].value)) {
+  throw new Error('data-layout transpose changed a value');
+}
+if (DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.row !== 1 || DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.column !== 2 || DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.address !== 9 || DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.value !== 20) {
+  throw new Error('data-layout transpose worked example drifted');
+}

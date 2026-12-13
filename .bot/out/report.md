@@ -1,3 +1,19 @@
+## 2026-12-12 18:51 PST · lane k2 · ML Systems Ch.43 Step 2：零复制转置
+
+- **范围与选单**：开始 HEAD＝`3341a900`，工作树干净。按主人指定只续 **Ch.43 Step 2 的零复制转置**，不重开旧 findings，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
+- **机制与来源**：固定 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `kernels/data_layout.md:55-65` 和 `mlc-ai/modern-gpu-programming-for-mlsys@3a24144defa6da03d4ab8a1dfcf513b18007d15f` 的 `chapter_data_layout/index.md:59-75`。`permute(1,0)` 把 shape 换为 `(4,3)`、strides 换为 `(1,4)`，两个视图共用存储。`slot(1,2)=1×1+2×4=9`，值仍是 20，第二个缓冲区不存在，复制值为 0。所有 shape、stride、action 和代入例都由 `numbers.ts` 推导。
+- **图与动画**：原矩阵和转置网格并排，依次演转置出现、shape／strides 交换、坐标与存储对应、零复制账和收尾。蓝色表示原矩阵，橙色表示转置，红色表示共享存储；橙色 swatch 只在转置网格出现后显示。末相保留完整因果链，不提前承诺尚未制作的 tile 步。手机保留同一组记录，reduced-motion 直接落在末相。
+- **独立复审与冷读**：general fallback 初审 NO-GO，指出下一步不存在、橙色兼作转置与存储、手机 panel／cell 越界和 action 绕过共享常量。逐项整改后，同一 reviewer 终审 **GO：R1–R6＝12/12，原十二项＝24/24，0 内容洞、0 个最终显示洞、0 个剩余 scoped must-fix**。R1：「行列互换改变计数规则，值仍在同一份存储里，没有复制。」独立 newcomer 复读 **GO，剩余内容洞 0**。以上为作者侧材料，不是协调 verdict 或真实儿童冷读。scoped M/S/F/X＝**1/0/0/0**。
+- **最终硬门**：最终 `ready:false` 树上 `npm run build` **127 页**通过。Ch.43 transcript 连续两次 SHA-256 均为 `39ccdd783f50f6b8a6812ba3573b101ec5c7e7bcca116354057529ad728e84a6`，**2 步、0 flags**；Step 2 readability **0 机械问题**；deep-check **ok（2 steps）**；zh-check **all clear**；英文整章及中文 Step 2 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 检查使用临时 `ready:true`，结束后已恢复 `ready:false` 并移除生成索引。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/ml43-audit/report-s2.json` 记录 **13 stage entries、66 ordinary＋2 reduced＝68 stage states、8 deep entries、`failures=[]`**。覆盖英中桌面、英中三宽手机、direct／previous、reduced-motion 和英中四宽 drawer。探针逐相核对转置网格、交换后的 strides、选中映射、零复制、caption／ARIA、文字出界／重叠、颜色变量、字号、手机纵向预算、panel／cell containment 和 drawer 焦点。最低可见 SVG 为桌面 **10.613281 CSS px**、手机 **10.999972 CSS px**；手机 controls 最大底边 **807.65625 px**，低于 844 px。复跑：`STEP=2 BASE=http://localhost:4983/learning-sglang/ml-sys/ch/43-shape-stride-layout/ node scripts/ml43-step-audit.mjs`。
+- **图像与剩余**：代表图 `.bot/out/ml43-audit/s2-en-1440-direct-final.png` 和 `.bot/out/ml43-audit/s2-zh-390-direct-final.png` 已生成；当前模型不能读取 PNG，**PNG 视觉检查和真实儿童冷读继续 unrun**。未运行模型、GPU、CI、全站回归或主人最终视觉验收。自起 **4983** dev server 将继续用于 Step 3；复看 Step 2 可运行 `npx astro dev --background --port 4983`，打开 `http://localhost:4983/learning-sglang/ml-sys/ch/43-shape-stride-layout/?step=2`。下一单元制作 `2 × 4` tile 的物理映射，并恢复与 Step 3 的实际接缝。
+
+**本轮总结（≤5 行）**：lane k2 新增 Ch.43 Step 2，转置把 shape 换为 `(4,3)`、strides 换为 `(1,4)`，同一存储复制 0 个值。
+general reviewer 修后 GO：12/12、24/24、0＋0 洞；newcomer GO，build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 13 entries、68 stage states＋8 deep states 零失败，含 containment、direct／previous 和 reduced-motion。代表图未目检；Ch.43 保持 `ready:false`。
+
+---
+
 ## 2026-12-12 18:15 PST · lane k2 · ML Systems Ch.43 Step 1：shape 和 stride 找到存储格
 
 - **范围与选单**：开始 HEAD＝`26bf282d`，工作树干净。Direction 指定的 Ch.40 Steps 4／5 已推，Ch.41、Ch.42 已完成规划；逐项复核 **56 个开放 ML P0／P1**，均已有祖先提交中的修复材料，本轮不重复返工。按 SOUL 扩展 `data-layout` 规划并只制作 **Ch.43 `shape-stride-layout` Step 1**，同步 roster、numbers、双语 deep／MDX、z2s-map、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。最新回归只有 `Uncaught (exit 1)`，没有具体布局失败行，未据此另立修复项。

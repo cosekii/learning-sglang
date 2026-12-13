@@ -5,14 +5,13 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { DATA_LAYOUT_CELLS, DATA_LAYOUT_COLUMNS, DATA_LAYOUT_EXAMPLE_CELL, DATA_LAYOUT_ROWS, DATA_LAYOUT_STRIDES } from '../../ml-sys/numbers';
+  import DataTranspose from './DataTranspose.svelte';
+  import { DATA_LAYOUT_CELLS, DATA_LAYOUT_COLUMNS, DATA_LAYOUT_EXAMPLE_CELL, DATA_LAYOUT_ROWS, DATA_LAYOUT_STRIDES, DATA_LAYOUT_TRANSPOSE_COLUMNS, DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL, DATA_LAYOUT_TRANSPOSE_ROWS, DATA_LAYOUT_TRANSPOSE_STRIDES } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   type Localized = { en: string; phoneEn?: string; zh: string };
-  const captions = ['Twelve values sit in one line of slots. Row and column steps find each slot.'];
-  const captionsZh = ['12 个值排成一行存储格。行、列步长找到每一格。'];
-  const actions: Localized[] = [
+  const rowMajorActions: Localized[] = [
     { en: 'Both views hold the same 12 values. Where is each one?', phoneEn: 'Same 12 values · where is each one?', zh: '两个视图都有同样 12 个值，每个值在哪？' },
     { en: 'The slot view fills positions 0–11 with those values.', phoneEn: 'Slots 0–11 hold the same values.', zh: '存储视图把同样的值放进 0–11 格。' },
     { en: 'shape = 3 rows × 4 columns: twelve cells.', phoneEn: 'shape = 3 rows × 4 columns', zh: 'shape = 3 行 × 4 列，共 12 格。' },
@@ -21,11 +20,23 @@
     { en: 'slot(2, 1) = 2×4 + 1×1 = 9; that slot holds 20.', phoneEn: 'slot(2,1)=9 · value 20', zh: 'slot(2, 1) = 9，这一格的值是 20。' },
     { en: 'The rule locates every value: four slots per row, one per column.', phoneEn: '4 slots per row · 1 per column', zh: '每个值都这样找：每行 4 格，每列 1 格。' },
   ];
+  const transposeActions: Localized[] = [
+    { en: 'Start with the same 12 values in slots 0–11.', phoneEn: 'The same 12 values start in slots 0–11.', zh: '同一批值仍在第 0–11 格。' },
+    { en: 'The transposed view turns rows into columns.', phoneEn: 'Transpose turns rows into columns.', zh: '转置视图把行变成列。' },
+    { en: `shape becomes (${DATA_LAYOUT_TRANSPOSE_ROWS}, ${DATA_LAYOUT_TRANSPOSE_COLUMNS}); the strides swap to (${DATA_LAYOUT_TRANSPOSE_STRIDES[0]}, ${DATA_LAYOUT_TRANSPOSE_STRIDES[1]}).`, phoneEn: `shape = (${DATA_LAYOUT_TRANSPOSE_ROWS},${DATA_LAYOUT_TRANSPOSE_COLUMNS}) · strides = (${DATA_LAYOUT_TRANSPOSE_STRIDES[0]},${DATA_LAYOUT_TRANSPOSE_STRIDES[1]})`, zh: `shape 变为 (${DATA_LAYOUT_TRANSPOSE_ROWS}, ${DATA_LAYOUT_TRANSPOSE_COLUMNS})，strides 交换为 (${DATA_LAYOUT_TRANSPOSE_STRIDES[0]}, ${DATA_LAYOUT_TRANSPOSE_STRIDES[1]})。` },
+    { en: `slot(${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.row}, ${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.column}) = ${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.row * DATA_LAYOUT_TRANSPOSE_STRIDES[0]} + ${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.column}×${DATA_LAYOUT_TRANSPOSE_STRIDES[1]} = ${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.address}, still holding ${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.value}.`, phoneEn: `slot(${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.row},${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.column})=${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.address} · value ${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.value}`, zh: `slot(${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.row}, ${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.column}) = ${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.address}，值仍是 ${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.value}。` },
+    { en: 'The storage is unchanged: zero values copied.', phoneEn: 'Same storage · 0 values copied', zh: '存储不变，复制的值是 0 个。' },
+    { en: 'New strides read the same storage: the transpose is complete.', phoneEn: 'New strides, same storage · transpose complete', zh: '新的 strides 读取同一存储，转置完成。' },
+  ];
+  const steps = [
+    { caption: 'Twelve values sit in one line of slots. Row and column steps find each slot.', captionZh: '12 个值排成一行存储格。行、列步长找到每一格。', actions: rowMajorActions, desktopH: 540, phoneH: 332 },
+    { caption: 'A transpose swaps shape and strides. The same twelve values stay in the same slots.', captionZh: '转置交换 shape 和 strides。同一批值留在原来的存储格。', actions: transposeActions, desktopH: 560, phoneH: 342 },
+  ];
 
   let step = $state(0);
   $effect(() => {
     const q = Number(new URLSearchParams(window.location.search).get('step'));
-    if (q === 1) step = 0;
+    if (q >= 1 && q <= steps.length) step = q - 1;
   });
   let phone = $state(false);
   let reduceMotion = $state(false);
@@ -40,19 +51,22 @@
     return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
   });
 
-  const PHASE_MS = 1400, REST_MS = 3000, FINAL_PHASE = actions.length - 1;
+  const PHASE_MS = 1400, REST_MS = 3000;
+  const cur = $derived(steps[step]);
+  const FINAL_PHASE = $derived(cur.actions.length - 1);
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
+    const count = cur.actions.length;
     phase = 0;
-    if (reduceMotion) { phase = FINAL_PHASE; return; }
+    if (reduceMotion) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
       timers.length = 0;
       phase = 0;
-      for (let i = 1; i < actions.length; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
-      const ms = actions.length * PHASE_MS + REST_MS;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
       timers.push(setTimeout(run, ms));
       nextLap(ms);
     };
@@ -60,12 +74,12 @@
     return () => timers.forEach(clearTimeout);
   });
 
-  const caption = $derived(captions[step]);
-  const captionZh = $derived(captionsZh[step]);
-  const current = $derived(actions[Math.min(phase, FINAL_PHASE)]);
+  const caption = $derived(cur.caption);
+  const captionZh = $derived(cur.captionZh);
+  const current = $derived(cur.actions[Math.min(phase, FINAL_PHASE)]);
   const actionText = $derived(phone && current.phoneEn ? t(current.phoneEn, current.zh) : t(current.en, current.zh));
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? 332 : 540);
+  const H = $derived(phone ? cur.phoneH : cur.desktopH);
   const matrixX = (column: number) => (phone ? 32 : 54) + column * (phone ? 60 : 72);
   const matrixY = (row: number) => (phone ? 128 : 158) + row * (phone ? 22 : 58);
   const cellW = $derived(phone ? 52 : 62);
@@ -80,6 +94,7 @@
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? captionZh : caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 6 : 10} />{/if}
+      {#if step === 0}
       <text x={phone ? 14 : 20} y="32" class="title">{phone ? t('12 values, 12 slots', '12 个值，12 个存储格') : t('One matrix, one line of storage slots', '一个矩阵，一行存储格')}</text>
       <text x={phone ? 14 : 20} y={phone ? 49 : 52} class="label">{phone ? t('shape=(rows,cols) · stride=move per index +1', 'shape=（行数，列数）· stride=下标 +1 移动格数') : t('shape = (row count, column count) · stride = slots moved per index +1', 'shape =（行数，列数）· stride = 下标 +1 时移动的格数')}</text>
       <rect x={phone ? 20 : 26} y={phone ? 59 : 62} width="9" height="9" rx="2" fill="var(--accent)" />
@@ -158,9 +173,12 @@
 
       {#if !phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">Awesome d1f309 + MLC 3a24144 · {t('source order · constructed even values', '来源顺序 · 构造的偶数')}</text>{/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('constructed even values 2–24 · no GPU run', '构造的偶数 2–24 · 未运行 GPU') : t('constructed even values 2–24 · strides count elements, not bytes · no model or GPU run', '构造的偶数 2–24 · stride 以元素而非字节计 · 未运行模型或 GPU')}</text>
+      {:else}
+        <DataTranspose {phone} {phase} action={actionText} />
+      {/if}
     </svg>
   </div>
-  <StepControls {step} total={captions.length} {caption} {captionZh}
+  <StepControls {step} total={steps.length} {caption} {captionZh}
     deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
 </figure>
 
