@@ -15900,3 +15900,27 @@ build 133、transcript、双 mobile、readability、deep-check、zh-check、几�
 给 `setup.done` 和 `Voxt 1.x` 各补一句大白话（桌面／手机／双语 deep 同步），几何实测四组均在卡内、行距 ≥24。
 build 133、transcript、双 mobile、readability（5 步 0 问题）、deep-check、zh-check 全过；R3 由 1.5 升 2/2（模型代理）。
 真人／儿童冷读与人工视觉仍未跑；组件、双语 deep、transcript、报告同一提交推 origin/tutorials。
+
+## lane d · 2026-12-13 09:52 · Ch.39 `setup-guide` 两处复审必改：术语落到台上、中文「否」不再写成「空的」
+
+- **起点**：`b86ea805`（上一提交），本轮在其上修正复审的两条 must-fix，不改其他步骤。
+- **必改 1（`Voxt 1.x` 定义不在读者看到的台上）**：Step 5 桌面舞台原文是 `welcome may offer Voxt 1.x data`，定义只在抽屉。改成 `welcome may offer Voxt 1.x (previous version) data`／`欢迎那步可能提供 Voxt 1.x（上一版）数据来导入`，定义与词同在台上；手机分支本来就没有这个词，不加行。实测桌面右边界 **EN 657.1／ZH 636.1**，都在右卡右边界 **696** 内；transcript 已重生成，`transcript/voxt/setup-guide.md:150` 为英文新句。
+- **必改 2（中文把布尔 false 写成「空的」）**：`setup.done` 是存着的是/否开关，false 是「否／还没走完」，不是空值。桌面、手机、Step 1 ARIA、双语 deep 统一改：台上第一行改成白话 `打开是因为「已完成」开关还是「否」`／`opens because the "finished" flag is still no`，下一行再把代码名说清 `设置里的 setup.done 就是这个开关`／`the settings key setup.done is that flag`；ARIA 改「因为引导还没走完（「已完成」为否）」；deep 改「『已完成』开关（设置里的 `setup.done`）还是『否』（还没走完）」。这样代码名第一次出现就带着定义，读者不必先猜。
+- **几何与机械门（`ready:true`）**：手机 Step 1 新两行右边界 **204.4／217.6**（右卡 302），Step 5 EN **657.1**；`npm run build` **133 页**；`BOOK=voxt ONLY=39 node scripts/transcript.mjs http://localhost:4329/learning-sglang` → `5 steps` 无 flag；`BOOK=voxt ONLY=39 npm run mobile` 与 `STEP=1／STEP=5 LANG=zh` 三组均 `no layout breaks at 360, 390, 430 px`；`BOOK=voxt ONLY=39 npm run readability` → 5 步全 `ok, 0`；`BOOK=voxt node scripts/deep-check.mjs 39` → `ok (5 steps)`；`zh-check 39` → `all clear`。
+- **冷读（只看当前舞台与 caption，不开抽屉；本机 qwen3:30b 文本代理，原始答复见 `.bot/out/d13-setup-guide-coldread/coldread-results-2.json`）**：
+  - **EN Step 1**：(1)「On first start, a fresh Mac opens the setup guide because it has no permissions, speech model, or language model.」(2)「none」。
+  - **ZH Step 1**：(1)「这是一台新 Mac 的第一次启动，Voxt 正在运行设置引导，但因缺少权限、语音模型和语言模型，听写和整理功能无法使用。」(2) 仍列 `setup.done`、`循环`、`窗口 800 × 520`、`窗口 600 × 440`、`对话框`、`浏览器地址`。
+  - **EN Step 5**：(1)「The guide is being closed or finished, marking the setup as done and potentially opening a dictionary page with a search field.」(2)「none」。
+  - **ZH Step 5**：(1)「用户在完成设置流程时，可以选择中途关闭或走完流程，两种方式都会标记为完成，但走完会跳转到所选页面并清除试用状态，而关闭则保留试用状态并记录进度。」(2) 仍列 `Voxt 1.x`、`CAPTION`、`setup.done`、`setup { done: true }`、`试用`、`预览`、`搜索框`。
+  - **诚实评分（模型代理，非真人儿童）**：R1 英中两读都正确复述，**2/2**；R3 英文 **2/2**（none），中文 **1.5/2**——台上已有相邻白话与定义，但代理仍把两个代码名连同若干普通词列为不懂，说明中文这一版的白话还不够让代理（可能也包括真人）放过代码名；不冒称 R3=2。
+- **图片复审（early／final 两相，qwen2.5vl:7b 代理，原始答复 `.bot/out/d13-setup-guide-coldread/vlm-results.json`，图在同一目录）**：四组（EN 桌面 Step 1、中文手机 Step 1、EN 桌面 Step 5、中文手机 Step 5）均答「(b) 无文字互相重叠、不越框、不裁切；(c) 没有小到看不清的字」；变化项与台上机制一致（Step 1：`not open yet` → `Step 1 of 7 · Welcome` 并出现引导卡；Step 5：`done: false` → `done: true`，Finish 分支出现词典页预览与 `search: meeting`）。这只是模型代理，**真人视觉与真实儿童冷读仍未跑**，R6／#4／#5 不转成人工通过。
+- **证据**：`.bot/out/d13-setup-guide-coldread/`（12 张 early/final PNG、`text.json`、`coldread-results-2.json`、`vlm-results.json`、四个采集脚本）。
+- **环境**：dev server 4329 收尾已停；本轮 Chrome 与 `cdp-*` 目录已清。
+- **提交**：`[d] Put the setup flag and Voxt 1.x definitions on the setup-guide stage`，组件、双语 deep、生成 transcript 与本报告同一提交，推 `origin/tutorials`。
+- **剩余**：中文代理仍把 `setup.done`／`Voxt 1.x` 列为陌生词；真人/儿童冷读未跑。开放 finding 无新增，Voxt-116～125 继续暂缓，Ch.44／45 保持 `ready:false`。
+
+**本轮总结（≤5 行）**：lane d 修复审两条：`Voxt 1.x (previous version)` 定义移到 Step 5 桌面台上；中文 false 从「空的」改为「否」，`setup.done` 代码名移到带定义的下一行。
+几何实测 EN 657.1／ZH 636.1（卡右 696）、手机 217.6（卡右 302）；build 133、transcript、三组 mobile、readability、deep-check、zh-check 全过。
+只看舞台＋caption 的冷读已记原始答：EN 两步 none，ZH 两步仍列 `setup.done`／`Voxt 1.x`；R1 2/2，R3 英 2/2、中 1.5/2，不冒称满分。
+early/final 图由 qwen2.5vl 代理复审：无重叠/裁切、无过小字，变化与机制一致；真人视觉与儿童冷读仍未跑。
+证据与脚本在 `.bot/out/d13-setup-guide-coldread/`，新 `[d]` 提交已推 `origin/tutorials`。

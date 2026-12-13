@@ -47,7 +47,7 @@
 
   const ariaLabels = [{
     en: 'A fresh Mac shows three missing pieces, permissions, a speech model and a language model, and the setup guide opens on the first start because setup done is false.',
-    zh: '刚装好的 Mac 上缺三样东西：权限、语音模型和语言模型；因为「已完成」还是空的，设置引导在第一次启动时打开。',
+    zh: '刚装好的 Mac 上缺三样东西：权限、语音模型和语言模型；因为引导还没走完（「已完成」为否），设置引导在第一次启动时打开。',
   }, {
     en: 'The guide\'s seven steps appear in order, welcome, permissions, models, transcribe, translate, rewrite and more; every step can be skipped, and no step has a check yet because no try has passed.',
     zh: '引导的七个步骤依次出现：欢迎、权限、模型、转写、翻译、改写和更多；每步都能跳过，因为还没有试用通过，所以还没有勾。',
@@ -154,9 +154,9 @@
           <text x="26" y="294" class="boxtitle">{t('SETUP GUIDE', '设置引导')}</text>
           {#if phase >= 1}
             <text x="26" y="322" class="detail strong">{t('Step 1 of 7 · Welcome', '第 1 / 7 步 · 欢迎')}</text>
-            <text x="26" y="348" class="detail">{t('opens because setup.done is false', '打开是因为 setup.done 还是空的')}</text>
+            <text x="26" y="348" class="detail">{t('opens because the "finished" flag is still no', '打开是因为「已完成」开关还是「否」')}</text>
             <text x="26" y="374" class="detail" fill="var(--muted)">{t('closing it will set done true', '关掉它就会把「已完成」写成真')}</text>
-            <text x="26" y="400" class="detail">{t('setup.done = saved yes/no: finished?', 'setup.done = 存着的开关：走完了吗')}</text>
+            <text x="26" y="400" class="detail">{t('the settings key setup.done is that flag', '设置里的 setup.done 就是这个开关')}</text>
             <text x="26" y="424" class="detail" fill="var(--muted)">{t('at most 600 × 440 in the window', '在窗口里最多 600 × 440')}</text>
           {:else}
             <text x="26" y="322" class="detail" fill="var(--muted)">{t('not open yet', '还没打开')}</text>
@@ -186,9 +186,9 @@
             {#each labels as _, i}
               <circle cx={386 + i * 18} cy="160" r="4" fill={i === 0 ? 'var(--accent)' : 'var(--line)'} />
             {/each}
-            <text x="378" y="196" class="detail">{t('opens because setup.done is false', '打开是因为 setup.done 还是空的')}</text>
+            <text x="378" y="196" class="detail">{t('opens because the "finished" flag is still no', '打开是因为「已完成」开关还是「否」')}</text>
             <text x="378" y="222" class="detail" fill="var(--muted)">{t('closing it writes done = true', '关掉它会把「已完成」写成真')}</text>
-            <text x="378" y="248" class="detail">{t('setup.done = saved yes/no: finished?', 'setup.done = 存着的开关：走完了吗')}</text>
+            <text x="378" y="248" class="detail">{t('the settings key setup.done is that flag', '设置里的 setup.done 就是这个开关')}</text>
             <text x="378" y="274" class="detail" fill="var(--muted)">{t('the same window, a dialog on top', '同一个窗口，上面盖一层对话框')}</text>
           {:else}
             <text x="378" y="136" class="detail" fill="var(--muted)">{t('not open yet', '还没打开')}</text>
@@ -425,7 +425,7 @@
           {#each labels as _, i}
             <circle cx={396 + i * 36} cy="222" r="5" fill={i < 3 ? 'var(--fg)' : i === 3 ? 'var(--accent)' : 'var(--line)'} />
           {/each}
-          <text x="392" y="252" class="detail" fill="var(--muted)">{t('the welcome step may offer', '欢迎那步可能提供')} {VOXT_SETUP_LEGACY} {t('data to import', '数据来导入')}</text>
+          <text x="392" y="252" class="detail" fill="var(--muted)">{t('welcome may offer', '欢迎那步可能提供')} {VOXT_SETUP_LEGACY} {t('(previous version) data', '（上一版）数据来导入')}</text>
           <text x="392" y="278" class="detail" fill="var(--muted)">{t('the shortcut-conflict prompt waits until the guide closes', '快捷键冲突提示等引导关掉再问')}</text>
           <text x="392" y="304" class="detail" fill="var(--muted)">{t('closing early does not lose a passed try', '早关不会丢掉已过的试用')}</text>
 
