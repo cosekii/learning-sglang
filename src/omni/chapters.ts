@@ -9,6 +9,7 @@ export const omniParts: Part[] = [
   { id: 'history', title: 'Remember interrupted replies', blurb: 'Cut history to heard audio, then repair it before the next prompt.', titleZh: '记住被打断的回答', blurbZh: '按听过的声音裁切历史，在下一次 prompt 前修复。' },
   { id: 'settings', title: 'Change a live session', blurb: 'Separate setting scopes, then replace one node between replies.', titleZh: '修改运行中的会话', blurbZh: '分清设置生效范围，再在回答之间替换一个节点。' },
   { id: 'sessionEnd', title: 'Close a realtime session', blurb: 'Wait for cleanup, then read a normal close receipt or a fatal cleanup error.', titleZh: '关闭 realtime session', blurbZh: '等待清理，再读取正常关闭回执或 fatal 清理错误。' },
+  { id: 'liveMusic', title: 'Live music, frame by frame', blurb: 'Follow fixed-row generation, then change a future frame’s style.', titleZh: '逐帧做现场音乐', blurbZh: '先看固定行数生成，再改变未来帧的风格。' },
 ];
 
 export const omniChapters: Chapter[] = [
@@ -32,6 +33,8 @@ export const omniChapters: Chapter[] = [
   { part: 'settings', slug: '18-session-settings', title: 'Change a live session', hook: 'Separate updates for the next prompt, the next reply and the next server run.', titleZh: '分清会话设置的生效范围', hookZh: '分清下一次 prompt、下一次回答和服务器重启后的设置。', ready: false },
   { part: 'settings', slug: '19-session-node-replacement', title: 'Change one session’s node', hook: 'Open one session with a longer sentence pause, then update only that session.', titleZh: '修改一个 session 的节点', hookZh: '让一个 session 使用更长的句间停顿，再只修改这个 session。', ready: false },
   { part: 'sessionEnd', slug: '20-realtime-session-close', title: 'Close a realtime session', hook: 'Wait for cleanup, then read either session.closed or a fatal cleanup error.', titleZh: '关闭 realtime session', hookZh: '等待清理，再读取 session.closed 或 fatal 清理错误。', ready: false },
+  { part: 'liveMusic', slug: '21-magenta-rt3-fixed-rows', title: 'Magenta RT3: four rows', hook: 'One stream still encodes four rows.', titleZh: 'Magenta RT3：每步四行', hookZh: '一条流也 encode 四行。', ready: false },
+  { part: 'liveMusic', slug: '22-magenta-rt3-live-controls', title: 'Magenta RT3: change the next frame', hook: 'A drums update waits for the answer already due, then changes a future frame.', titleZh: 'Magenta RT3：改变下一帧', hookZh: 'drums 更新先等已经到期的回答，再改变未来的一帧。', ready: false },
 ];
 
 export const omniHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/omni/ch/${slug}/`;

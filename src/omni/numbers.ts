@@ -1310,3 +1310,17 @@ export const CLOSE_SUCCESS_WS = 1000;
 export const CLOSE_FAILURE_WS = 1011;
 export const CLOSE_FAILURE_REASON = 'cleanup_timeout';
 export const CLOSE_TEST_ERROR = 'release failed';
+
+// Magenta RT3's public 40 ms stereo frame and fixed-row engine on sglang-omni@ba4b275c.
+export const MRT3_SAMPLE_RATE = 48000;
+export const MRT3_FRAME_SECONDS = 0.04;
+export const MRT3_SAMPLES_PER_CHANNEL = MRT3_SAMPLE_RATE * MRT3_FRAME_SECONDS;
+export const MRT3_STEREO_CHANNELS = 2;
+export const MRT3_BYTES_PER_SAMPLE = 2;
+export const MRT3_FRAME_BYTES = MRT3_SAMPLES_PER_CHANNEL * MRT3_STEREO_CHANNELS * MRT3_BYTES_PER_SAMPLE;
+export const MRT3_MAX_STREAMS = 4;
+export const MRT3_STEP_ROWS = MRT3_MAX_STREAMS;
+export const MRT3_ONE_STREAM_LIVE = 1;
+export const MRT3_ONE_STREAM_PADDING = MRT3_STEP_ROWS - MRT3_ONE_STREAM_LIVE;
+export const MRT3_FOUR_STREAMS_LIVE = 4;
+export const MRT3_FOUR_STREAMS_PADDING = MRT3_STEP_ROWS - MRT3_FOUR_STREAMS_LIVE;

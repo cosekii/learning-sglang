@@ -1,0 +1,33 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: omni
+slug: 21-magenta-rt3-fixed-rows
+---
+import MagentaFixedRows from '../../../components/omni/MagentaFixedRows.svelte';
+import { omniNeighbors } from '../../../omni/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('omni-21-magenta-rt3-fixed-rows');
+
+<MagentaFixedRows client:load {...omniNeighbors('21-magenta-rt3-fixed-rows')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This opens a new part with Magenta RealTime 3, a live audio-to-audio music accompaniment model. It listens to a 48 kHz input track and adds stereo music in 40 ms frames (`docs/cookbook/magenta_rt3.md:3`). This chapter follows the model's rows, not audio playback or a measured service deadline.
+
+Step 1 uses one stereo PCM16 frame as the concrete input. A stream is one input music track, a row is its slot, and A0 is stream A's first frame, counted from zero. A sample is one sound value, stereo has left and right channels, PCM16 stores two bytes per sample, and bytes count data size. The arithmetic is `48,000 × 0.040 = 1,920`, then `1,920 × 2 channels × 2 bytes = 7,680` (`docs/cookbook/magenta_rt3.md:33`). `MAX_STREAMS = 4` is this serving configuration's stream limit, not a universal model limit (`models/magenta_rt3/config.py:28-29`). The engine sets `STEP_ROWS = MAX_STREAMS` and every encoder call uses four input rows. Separate reserved rows fill unused slots; unselected streams stay untouched (`models/magenta_rt3/engine.py:39-40,56-63,159-176`). The panels compare `1 + 3 = 4` with `4 + 0 = 4`, not a 4× time cost. The source's nearly-equal-cost note means computation time and was not benchmarked here. On frame 0, `frames_received == 0`, so generation is skipped even though encoding runs. The engine returns a zero waveform, but the session hook drops that first output and emits an empty chunk; the realtime converter creates no `AudioDelta` for it. The next emitted frame is the silent 7,680-byte PCM16 payload, not frame 0's output (`engine.py:174-176`; `session_hooks.py:282-325`; `realtime.py:95-105`; `test_session_hooks.py:153-155`). This step's 7,680-byte arithmetic describes the input frame. The next planned step explains that encoder-priming delay.
+
+Code references pin to `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`. The comparison and frame numbers are source-derived. No server, public test, model or GPU was run.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+本部分另起 Magenta RealTime 3：一个实时音频到音频的伴奏模型。它听 48 kHz 输入音轨，以 40 ms 一帧加入立体声音乐（`docs/cookbook/magenta_rt3.md:3`）。本章跟随模型的行，不讲音频播放，也不声称测得服务 deadline。
+
+第 1 步用一帧立体声 PCM16 作具体输入。stream 是一条输入音乐，row 是它的位置，A0 是流 A 的第一帧，从 0 开始数。sample 是一个声音数值，立体声有左右两个声道，PCM16 每样本存 2 字节，byte 用来数数据大小。算式是 `48,000 × 0.040 = 1,920`，再算 `1,920 × 2 声道 × 2 字节 = 7,680`（`docs/cookbook/magenta_rt3.md:33`）。`MAX_STREAMS = 4` 是这套 serving 配置的流上限，不是通用模型上限（`models/magenta_rt3/config.py:28-29`）。engine 设 `STEP_ROWS = MAX_STREAMS`，每次 encode 都处理 4 个输入行。独立预留行给空位补位，未选中的流保持不动（`models/magenta_rt3/engine.py:39-40,56-63,159-176`）。两个面板比较 `1 + 3 = 4` 与 `4 + 0 = 4`，不比较 4 倍耗时。源码里「成本几乎相同」指计算时间，本章没有测。帧 0 时 `frames_received == 0`，所以 encode 运行了，生成却跳过。engine 返回全零波形，但 session hook 丢掉这第一份输出并发出空 chunk，realtime converter 不为它产生 `AudioDelta`。下一份发出的帧才是静音的 7,680 字节 PCM16 payload，不是帧 0 的输出（`engine.py:174-176`；`session_hooks.py:282-325`；`realtime.py:95-105`；`test_session_hooks.py:153-155`）。本步的 7,680 字节算式描述输入帧。下一计划步解释这段 encoder 准备延迟。
+
+代码出处固定到 `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`。对照和帧数字按源码推导。本章没有运行服务器、公开测试、模型或 GPU。
+
+</details>
