@@ -15459,3 +15459,20 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **评分（代理分，非真实儿童／人眼）**：R1=2（四个读者都能复述）、R2=2、R3=2（`Draft` 只在代码段出现并有白话；舞台用「写了一半的回答」）、R4=2（readability 0；9／13 词）、R5=2（两次请求有数字表）、R6=2（相 1 换牌、相 2 停下并丢回答、相 3 第二次跑，一次一项）；易读 **12/12**。原十二项 #1–#12 各 2，合计 **24/24**（#4 由读者在截图上答出停下／丢回答／整段重发支持；#5 的 accent 只表示「在跑／这一档」，muted 只表示「停下」，两种状态都在对象旁用文字写明）。**真实儿童冷读与人工视觉仍未运行**，Step 3 不记严格完成，Ch.41 保持 `ready:false`。
 - **提交**：`[d] Say the re-ask drops half an answer and keeps the whole text`（组件、双语 deep、生成 transcript、本报告），推 `origin/tutorials`。
 - **下一步（本线）**：Ch.41 Step 4；Voxt-116～125 继续暂缓、全部开放。
+
+## lane d · 2026-12-13 05:32 · Ch.41 Step 2／3 第三轮复审：第一行真的可读、图片冷读与文本冷读分开、回答先出现再清空、停止不倒退
+
+- **本段取代 05:13 与 05:22 两段的分数**。那两段把「读者说对了组标题」当成说对了第一行，并把带 caption／transcript 的 VLM 当成遮住 caption 的图片证据；两处都不成立。Ch.41 保持 `ready:false`。
+- **Step 2 视觉层级（真实教程改动）**：删掉两个组标题（`USE THE SERVICE DEFAULT`／`OVERRIDE FOR THIS REQUEST`），因此不再有灰色组标签（AGENTS 只允许脚注用灰）。可选的第一行现在紧接菜单标题：`Medium (default)` 第一行、第二行 `use the service default`／「这次请求用服务默认」、右侧 `current`／「当前」；分隔线下面才是低／中／高，线下一行 `another level for this request`／「这些是给这次请求换的档」。桌面面板 320,104 250×214，手机 12,62 276×224，浮窗下移到 296；相 2 仍只给第一行加框。
+- **Step 2 图片冷读（`.bot/out/tl41-pic-read.json`，舞台 SVG 裁图，无 caption、无 transcript）**：EN／ZH × 桌面／手机四个读者都答第一行 `Medium (default)`／「中（默认）」、右侧 `current`／「当前」、下面几行是给这次请求换档；没有再把标题当第一行。EN 桌面与 ZH 桌面／手机把某行小字报成「被裁切」，但 Phase 探针的 bbox 显示四组都没有出 SVG、没有文字相交（小字裁切是代理误读，记录不采用为布局失败）。**#4 现在有真正的图片证据。**
+- **Step 2 文本冷读（caption 可见，只用于 R1／R3）**：`qwen3:30b` 复述菜单换档、第一行 `Medium (default)` + `current`、其余给这次请求；`qwen3:4b` 复述「第一行让这次请求用服务默认」，第一行答成 `use the service default`（第二行白话）而不是标题——四个图片读者与两个文本读者都指到同一行或它的说明。
+- **Step 3 回答先出现再清空（真实教程改动）**：浮窗在相 0–1 写 `pill: writing “Send the report to”`／「浮窗：正在写「把报告发给」」，相 2 改成 `pill: “Send the report to” dropped`／「浮窗：「把报告发给」丢掉」；`running · no answer yet` 改成 `running · no finished answer yet`／「在跑 · 还没写完」；脚注和 deep 的 `never shown or pasted` 改成 `cleared and never pasted or kept`／「已清空，不会再插入或保留」，与 `Draft` 的定义不再冲突。`PHASE_COUNTS[2]` 由 4 改为 **5**：相 1 只换小牌子，相 2 只清回答，相 3 只停请求，相 4 才启动请求 2。
+- **Step 3 停止不倒退（真实教程改动）**：请求 1 的进度条两个状态同宽（桌面 212、手机 176），停下时只变色（accent → muted）并加划线，不再从 212→132／176→100 回退。
+- **探针修复（`.bot/out/tl41-s2-probe.mjs`、`tl41-s3-probe.mjs`）**：计数器改用 `.counter`（`src/components/StepControls.svelte:91`），每章两组入口（`?step=N` 直接进入、前一步按 ArrowRight），EN／ZH × 桌面／手机共 **8 runs**；失败时 `process.exitCode = 1`。Step 2 八组都断言第一行文字、`current`、`current` 与同行文字的间距（72／125 px）、相 2 第一行 1px→2px、无组标题在第一行上方；Step 3 八组断言相 0–1 有半截回答、相 2 第一行仍在跑且有 `dropped`、相 3 才 stopped 且 `data-s3-bar1` 宽度与相 2 相同、相 4 请求 2 才 running。两次均 `failures=0`、exit 0；负控注入一条失败后 exit 1。
+- **Step 3 图片冷读（同上，无 caption／transcript）**：EN／ZH × 桌面／手机四个读者都答：被划掉的请求停下了、浮窗丢掉「Send the report to」／「把报告发给」、第二次发整段。ZH 桌面与手机先前把「丢掉」答成思考强度，改成 `pill: … dropped` 后答对。**Step 3 文本冷读**：4b／30b 都复述「写了一半的回答丢掉、请求停下、整段按新档重问」。
+- **MDX 的 `Rethink` 条件（真实教程改动）**：`src/pages/voxt/ch/thinking-level.mdx` 中英都补上 `!sameThinking(level, a.sess.Thinking)`：只有选的档和会话当前档不同才调 `Rethink`，选同一档不发新请求（第 5 步），与 deep `:51` 一致。
+- **硬门（临时 `ready:true`；dev 4497，收尾已停）**：transcript **5 steps、0 flag**；Step 2／Step 3 readability 各 **ok、0 mechanical**；`ONLY=41 mobile` 英中整章与两步 `STEP=… LANG=zh mobile` 均 **no layout breaks**；`deep-check 41` → ok；`zh-check 41` → all clear；build **132 页**，恢复 `ready:false` 后再 build 仍 **132 页**；`git diff --check` 通过。
+- **评分（代理分，非真实儿童／人眼）**：Step 2 与 Step 3 都记 **R1–R6 各 2、原十二项各 2（12/12、24/24）**，其中 #4 只由上面的舞台裁图图片冷读支持，不再用注入 transcript 的 VLM；Step 3 的 R6 由 5 相拆分和「停请求」单独一相支持。**真实儿童冷读与人工视觉仍未运行**，两步都不记严格完成。
+- **复审记录更正**：05:05 段关于 review.md 的措辞已在原段更正为「仍有 2975／3189 等开放 Voxt 项，属其他章，无 Ch.41 finding」。
+- **提交**：`[d] Make the menu readable as a menu and show the answer before dropping it`（组件、双语 deep、MDX、生成 transcript、本报告），推 `origin/tutorials`。
+- **下一步（本线）**：Ch.41 Step 4；Step 1 按 owner rule 不动，Voxt-116～125 继续暂缓、全部开放。
