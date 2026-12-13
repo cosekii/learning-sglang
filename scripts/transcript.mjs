@@ -193,10 +193,12 @@ const transcribe = async (ch) => {
 
 // a small pool: `jobs` chapters at a time, each in its own tab
 const queue = [...chapters];
+let failures = 0;
 const workers = Array.from({ length: Math.min(jobs, queue.length) }, async () => {
-  while (queue.length) { const ch = queue.shift(); try { await transcribe(ch); } catch (e) { console.error(`${ch.slug}: ${e.message}`); } }
+  while (queue.length) { const ch = queue.shift(); try { await transcribe(ch); } catch (e) { failures++; console.error(`${ch.slug}: ${e.message}`); } }
 });
 await Promise.all(workers);
+if (failures) { console.error(`${failures} chapter(s) failed; their transcript files were not written`); process.exitCode = 1; }
 
 // the index: one line per chapter
 const index = ['# Transcript', '',
