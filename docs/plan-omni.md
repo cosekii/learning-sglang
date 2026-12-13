@@ -16,6 +16,7 @@
 - `conversation`（第 16 章）：把一次误打断跟到最终转写，决定旧回答继续播放还是停止。
 - `history`（第 17 章）：另起构造例，把播放报告路由到旧回答，按词尾裁切历史，再让下一次 prompt 读取修复结果。
 - `settings`（第 18–19 章）：分清下一次 prompt、下一次回答和服务器重启三种设置生效范围，再跟随一次逐节点修改等过正在运行的回答。
+- `session-end`（第 20 章）：关闭整条 realtime session，先等 adapter 和本地 task 清理，再读正常回执或 fatal 清理错误。
 
 ## 章节表
 
@@ -39,8 +40,9 @@
 | 16（制作中，`ready:false`） | `conversation` | `false-barge-in-recovery` | 误打断后的恢复 | 等最终转写到来，再决定旧回答继续播放还是停止。 | tentative barge-in 怎样分开暂停交付、恢复播放和取消模型工作？ | 第 12 章第 3、5 步 | `Omni/docs/developer_reference/full_duplex_guide.md`；`Omni/sglang_omni/pipeline/{session_graph,tentative_barge_in}.py`；`Omni/sglang_omni/models/streaming_cascade/{dialog,recognizers,base}.py` | 收束本部分：hold 等 final；空组 resume，非空 final 先 fence 再由 Dialog 取消旧工作；ASR 失败没有 final，session 随后关闭。 |
 | 17（制作中，`ready:false`） | `history` | `interrupted-reply-history` | 修复被打断回答的历史 | 把客户端播放位置路由到同一回答，按词尾裁切，迟到报告再修复，下一次 prompt 读取最新前缀。 | 一次打断后，下一次 LLM prompt 应该记住旧回答的哪些文字？ | 第 12 章第 1、5 步；第 16 章第 4 步 | `Omni/sglang_omni/serve/realtime/{schema,protocol,runtime,session_bridge,projection}.py`；`Omni/sglang_omni/pipeline/{session_delivery,session_graph}.py`；`Omni/sglang_omni/models/streaming_cascade/{dialog,alignment}.py`；`Omni/docs/developer_reference/full_duplex_guide.md` | 下一次 prompt 前，哪些设置能改，改动从哪一份输入开始生效？ |
 | 18（制作中，`ready:false`） | `settings` | `session-settings` | 分清会话设置的生效范围 | 同一正在运行的回答保持原采样，下一次 prompt 读取新说明；冻结字段拒绝整次更新，服务器字段走重启。 | `session.update` 的改动从下一次 prompt、下一次回答还是重启后生效？ | 第 12 章第 1 步；不依赖未 ready 章 | `Omni/docs/developer_reference/full_duplex_guide.md`；`Omni/sglang_omni/serve/realtime/{negotiation,runtime,session_bridge,schema}.py`；`Omni/sglang_omni/models/streaming_cascade/{config,dialog,generators,session}.py` | 收束：instructions 到下一 prompt，sampling 到下一回答；冻结字段拒绝整次更新且不覆盖旧配置；profile 的拓扑和上限需要重启，服务器默认节点字段可重启或按 session 配置。`/v1/session` 的逐节点 configure 交给下一章。 |
-| 19（制作中，`ready:false`） | `settings` | `session-node-replacement` | 修改一个 session 的节点 | 一个 session 先把句间停顿从 200 改为 400 ms，再请求 600 ms；运行中的回答继续使用旧节点，安全替换后仍记得用户语言。 | `/v1/session` 的逐节点修改何时生效，替换时保留什么？ | 第 18 章第 4 步 | `Omni/sglang_omni/models/streaming_cascade/{session,config,base,synthesizers}.py`；`Omni/sglang_omni/serve/session_wire.py`；`Omni/examples/streaming_cascade/profiles/qwen3-asr-qwen3-tts-vivian/launch.yaml`；`Omni/tests/unit_test/models/test_streaming_cascade.py` | 收束全书：profile 提供启动默认，session patch 只覆盖本节点；`configured` 不等于已激活；`adopt()` 把 session language 交给新节点。 |
+| 19（制作中，`ready:false`） | `settings` | `session-node-replacement` | 修改一个 session 的节点 | 一个 session 先把句间停顿从 200 改为 400 ms，再请求 600 ms；运行中的回答继续使用旧节点，安全替换后仍记得用户语言。 | `/v1/session` 的逐节点修改何时生效，替换时保留什么？ | 第 18 章第 4 步 | `Omni/sglang_omni/models/streaming_cascade/{session,config,base,synthesizers}.py`；`Omni/sglang_omni/serve/session_wire.py`；`Omni/examples/streaming_cascade/profiles/qwen3-asr-qwen3-tts-vivian/launch.yaml`；`Omni/tests/unit_test/models/test_streaming_cascade.py` | 新 TTS 保留 session language；关闭整条 realtime session 时，客户端拿到什么回执？ |
+| 20（制作中，`ready:false`） | `session-end` | `realtime-session-close` | 关闭 realtime session | 一个可见回答还是 `partial` 时，客户端请求关闭；正常清理先结束回答再关闭 session，清理失败改发 fatal error。 | `session.close` 何时产生正常关闭回执，清理失败又怎样改变回执？ | 第 3 章第 9 步只回指反向清理；第 19 章第 4 步 | `Omni/sglang_omni/serve/realtime/{protocol,runtime,output_buffer,session_bridge,projection,task_cleanup,types}.py`；`Omni/tests/unit_test/serve/test_realtime_duplex_session.py` | 收束本部分：`session.closed`＋WebSocket 1000 表示正常协议关闭；fatal `cleanup_timeout`＋WebSocket 1011 后不再等待 `session.closed`。 |
 
 ## 制作顺序
 
-按 01 → 19 做，每轮一整章。第 1 章先画「配置字段 → 运行对象 → 请求路线」的总图，再拆每一步；后续章都回指这张图。具体模型章只使用已讲过的概念，新术语首次出现仍须按 `~/.orca/bots/learning-sglang/EVAL.md` 第 0 节解释。
+按 01 → 20 做，每轮一整章。第 1 章先画「配置字段 → 运行对象 → 请求路线」的总图，再拆每一步；后续章都回指这张图。具体模型章只使用已讲过的概念，新术语首次出现仍须按 `~/.orca/bots/learning-sglang/EVAL.md` 第 0 节解释。

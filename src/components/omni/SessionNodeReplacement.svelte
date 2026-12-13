@@ -376,7 +376,7 @@
           {/if}
         </g>
         <text x="360" y="502" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('adopt copied session_language only · pause 600 came from Step 3', 'adopt 只复制 session_language · 600 ms 来自第 3 步')}</text>
-        <text x="360" y="526" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('Reply A stays finished; the launch profile stays 200 ms.', '回答 A 保持结束；启动 profile 保持 200 ms。')}</text>
+        <text x="360" y="526" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('Replacement keeps session S alive. What does a realtime close return?', '替换后 session S 仍在。realtime 关闭会返回什么？')}</text>
         <text x="360" y="544" text-anchor="middle" class="footnote">{t('Source-only test input: first.session_language = "Chinese"; replacement.adopt(first).', '仅作源码输入：first.session_language = "Chinese"；replacement.adopt(first)。')}</text>
         <text x="360" y="560" text-anchor="middle" class="footnote">{t('synthesizers.py:311-313,348-351 · Python test not run', 'synthesizers.py:311-313,348-351 · 未运行 Python 测试')}</text>
       {:else}
@@ -412,8 +412,8 @@
         <text x="30" y="219" class="small strong">{t(phase >= 3 ? 'NEW TTS · ACTIVE' : 'NEW TTS · NOT STARTED', phase >= 3 ? '新 TTS · 当前使用' : '新 TTS · 未启动')}</text>
         <text data-node-session-language={phase >= 2 ? 'Chinese' : 'None'} data-node-language-state={phase >= 5 ? 'recap' : phase >= 4 ? 'used' : phase >= 3 ? 'started' : phase >= 2 ? 'copied' : phase >= 1 ? 'copying' : 'before'} x="30" y="238" class="result">session_language={phase >= 2 ? '"Chinese"' : 'None'}</text>
         <text x="30" y="252" class="tag">pause={NODE_CONFIGURE_PAUSE_MS} ms</text>
-        <text x="150" y="274" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>profile 200 → open 400</text>
-        <text x="150" y="290" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>pending 600 → active 600 · {t('Chinese', '中文')}</text>
+        <text x="150" y="274" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>profile 200 → open 400 · {t('Chinese', '中文')}</text>
+        <text x="150" y="290" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>pending 600 → active 600 · {t('realtime close returns what?', 'realtime 关闭返回什么？')}</text>
         <text x="150" y="306" text-anchor="middle" class="footnote">{t('adopt copied language only · no run', 'adopt 只复制语言 · 未运行')}</text>
       {/if}
       {/if}

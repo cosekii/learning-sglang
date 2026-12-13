@@ -1299,3 +1299,14 @@ export const NODE_CONFIGURE_PAUSE_OVER_PROFILE = NODE_CONFIGURE_PAUSE_MS / NODE_
 export const NODE_SESSION_LANGUAGE = 'Chinese';
 export const NODE_DIGITS_SENTENCE = '1, 2, 3.';
 export const NODE_PROFILE_LLM_MAX_TOKENS = 512;
+
+// Public realtime close fixtures on sglang-omni origin/main@5a31940561da.
+export const CLOSE_VISIBLE_TEXT = 'partial';
+export const CLOSE_CLIENT_EVENT_ID = 'client_session.close';
+export const CLOSE_CLIENT_REASON = 'client_closed';
+export const CLOSE_ADAPTER_WAIT_S = 30;
+export const CLOSE_TEST_WAIT_S = 0.05;
+export const CLOSE_SUCCESS_WS = 1000;
+export const CLOSE_FAILURE_WS = 1011;
+export const CLOSE_FAILURE_REASON = 'cleanup_timeout';
+export const CLOSE_TEST_ERROR = 'release failed';

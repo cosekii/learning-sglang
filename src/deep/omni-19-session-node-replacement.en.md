@@ -192,6 +192,6 @@ The public Vivian profile sets `language: auto`. `sentence_language` can select 
 
 ### Next
 
-This closes the chapter's constructed example. The example proves preservation of `session_language` only; it does not prove preservation of other execution state.
+This closes the replacement example. It proves preservation of `session_language` only, not other execution state. Ch. 20 starts a new `/v1/realtime` example and asks which receipts a whole-session close returns.
 
 Sources: `sglang_omni/models/streaming_cascade/session.py:193-198`; `sglang_omni/models/streaming_cascade/synthesizers.py:303-371`; `examples/streaming_cascade/profiles/qwen3-asr-qwen3-tts-vivian/launch.yaml:54-66`; `tests/unit_test/models/test_streaming_cascade.py:4486-4498`.

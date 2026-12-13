@@ -192,6 +192,6 @@ $$\mathrm{sentence\_language}("1, 2, 3.")=L_1=\text{Chinese}\qquad(\mathrm{langu
 
 ### 接下来
 
-本章构造例到这里结束。它只证明 `session_language` 被保留，不证明其他执行状态也被保留。
+替换例到这里结束。它只证明 `session_language` 被保留，不证明其他执行状态也被保留。第 20 章另起 `/v1/realtime` 示例，追问关闭整个 session 会返回哪些回执。
 
 来源：`sglang_omni/models/streaming_cascade/session.py:193-198`；`sglang_omni/models/streaming_cascade/synthesizers.py:303-371`；`examples/streaming_cascade/profiles/qwen3-asr-qwen3-tts-vivian/launch.yaml:54-66`；`tests/unit_test/models/test_streaming_cascade.py:4486-4498`。

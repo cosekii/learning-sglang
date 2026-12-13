@@ -8,6 +8,7 @@ export const omniParts: Part[] = [
   { id: 'conversation', title: 'Recover interrupted replies', blurb: 'Wait for the final transcript before resuming or stopping a reply.', titleZh: '恢复被打断的回答', blurbZh: '等最终转写到来，再决定回答继续播放还是停止。' },
   { id: 'history', title: 'Remember interrupted replies', blurb: 'Cut history to heard audio, then repair it before the next prompt.', titleZh: '记住被打断的回答', blurbZh: '按听过的声音裁切历史，在下一次 prompt 前修复。' },
   { id: 'settings', title: 'Change a live session', blurb: 'Separate setting scopes, then replace one node between replies.', titleZh: '修改运行中的会话', blurbZh: '分清设置生效范围，再在回答之间替换一个节点。' },
+  { id: 'sessionEnd', title: 'Close a realtime session', blurb: 'Wait for cleanup, then read a normal close receipt or a fatal cleanup error.', titleZh: '关闭 realtime session', blurbZh: '等待清理，再读取正常关闭回执或 fatal 清理错误。' },
 ];
 
 export const omniChapters: Chapter[] = [
@@ -30,6 +31,7 @@ export const omniChapters: Chapter[] = [
   { part: 'history', slug: '17-interrupted-reply-history', title: 'Repair interrupted reply history', hook: 'Route playback reports, cut at word boundaries, and build the next prompt.', titleZh: '修复被打断回答的历史', hookZh: '路由播放报告，按词尾裁切，再生成下一次 prompt。', ready: false },
   { part: 'settings', slug: '18-session-settings', title: 'Change a live session', hook: 'Separate updates for the next prompt, the next reply and the next server run.', titleZh: '分清会话设置的生效范围', hookZh: '分清下一次 prompt、下一次回答和服务器重启后的设置。', ready: false },
   { part: 'settings', slug: '19-session-node-replacement', title: 'Change one session’s node', hook: 'Open one session with a longer sentence pause, then update only that session.', titleZh: '修改一个 session 的节点', hookZh: '让一个 session 使用更长的句间停顿，再只修改这个 session。', ready: false },
+  { part: 'sessionEnd', slug: '20-realtime-session-close', title: 'Close a realtime session', hook: 'Wait for cleanup, then read either session.closed or a fatal cleanup error.', titleZh: '关闭 realtime session', hookZh: '等待清理，再读取 session.closed 或 fatal 清理错误。', ready: false },
 ];
 
 export const omniHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/omni/ch/${slug}/`;
