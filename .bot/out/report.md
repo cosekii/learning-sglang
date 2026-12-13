@@ -15201,8 +15201,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 
 ## lane d · 2026-12-13 02:27 · Voxt Ch.40 Step 5 复审三轮：DOM 逐相冷读、Settings 第二行与记录更正
 
-- **冷读材料改为逐相照 DOM 抄写**：上一轮的 `coldread/review-phases-final.json` 由脚本生成，给历史相位凭空加了一行 `meeting transcript · 12:03`（`12:03` 匹配到了历史主行），不能作证据。本轮从每相 DOM 按出现顺序抄下全部可见文字，页名用图上实际标签（`audit.json` 的 `currentTabLabel`／`phoneCurrent`），不含 deep、不含出处附录；材料存 `coldread/material-dom.txt`，原答 `coldread/review-dom.json`。结论重写：`qwen3:30b` 的 Q2–Q5 都读对（会议只数标题摘要、转写不计；历史选一行并在该行数；设置只数名字；规则页整段逐处标红）；`qwen3:4b` 的 Q1／Q2／Q5 对，Q3 只读了标题那一半，Q4 说「名字和说明都算」并把第二行当说明，仍错。上一轮据此说 30b「Q3–Q5 对、Q4 错」和上一段说 30b「答对」的记录都已就地更正。
+- **冷读材料改为逐相照 DOM 抄写**：上一轮的 `coldread/review-phases-final.json` 由脚本生成，给历史相位凭空加了一行 `meeting transcript · 12:03`（`12:03` 匹配到了历史主行），不能作证据。本轮从每相 DOM 按出现顺序抄下全部可见文字，页名用图上实际标签（`audit.json` 的 `currentTabLabel`），不含 deep、不含出处附录；材料只抄桌面版，存 `coldread/material-dom-desktop.txt`，原答 `coldread/review-dom-desktop.json`。**上一段的「30b Q2–Q5 都读对」是过度评分，已更正**：那次回答的 Q4 只说「只数名字，其他内容只显示不计数」，没有说说明或英文名会把行放进来；Q3 也漏了原文／来源。带「(a) 什么让它显示、(b) 哪一部分被计数」的评分口径重跑后，30b 的 Q2–Q5 才读全，Q1 只说最后一页；4b 的 Q2、Q4 读对，Q3 只读标题／结果，Q1 把设置当成标题和说明都计数，Q5 答「材料没说清」。
 - **Settings 第二行（真实教程改动）**：设置相从一行 `Meetings (a setting)` 改为两行真实设置行：`Detect meetings`（名字含 `meeting`，标红，计数 `1 of 1`）与 `Start recording automatically`（名字不含，说明「A detected meeting is recorded without asking…」含，按 pinned `settings_meeting.go:30-42`、`ui_rows.go:15,30`、`settingsTextMatches`／`settingsName` 只显示、不标不计）。规则行改为「按标题 · 说明 · 英文名筛选」＋「只数名字；第 2 行靠说明显示」。桌面面板 160→170，会议／设置两相把计数和三行规则下移（桌面 +22、手机 +14）；英中 deep、MDX 出处和 transcript 同步。几何审计 20 张仍 **0 出界／0 互撞／0 小于 10 CSS px**，手机英文无横溢。
 - **图像代理更正**：`qwen2.5vl:7b` 读本轮五张相位图只有 Q1 大意、Q2「灰色转写不计」、Q5 部分对；Q2 把两处 `meeting` 读成 `weekly`／`time`，Q3 只读标题，Q4 只说「计数的是标题行」，没有说出说明／英文名会把行放进来、只有显示名计数。`coldread/review-vision-dom.json`。**不算设置题通过。**
 - **硬门（dev 4488，收尾已停）**：build **130 页**；transcript **5 steps**（prose 已变，随提交）；deep-check **5 steps ok**；readability **5 步 0 mechanical**；zh-check **all clear**；mobile 英中 360／390／430 **no layout breaks**；`git diff --check` 通过；第 1 本零 diff。
 - **提交**：`[d] Add the real no-count settings row to find-search Step 5 and rerun the DOM cold read`，推 `origin/tutorials`。**真人目检与真实小学生冷读仍未运行，Ch.40 不记完成。**
+
+## lane d · 2026-12-13 02:36 · Voxt Ch.40 Step 5 复审四轮：中文舞台改用英文原名单行、冷读按准入／计数分项重评
+
+- **范围**：按复审只修本轮点出的两个缺陷，不再做 Ch.40 的泛化打磨；Ch.40 没有开放 finding，后续等协调人新 finding。
+- **中文舞台（真实教程改动）**：删掉自造的「自动开始录音」；设置相第二行始终画英文原名 `Start recording automatically`，第一行 `Detect meetings` 也保持英文，与本章其它英文搜索例子一致。桌面底注加「设置两行用英文原名；检测会议开着」，手机底注只保留「设置两行用英文原名」（再长会出界）。依据 pinned `settings.json:290`「Detect meetings = 检测会议」、`common.json:459`「Start recording automatically = 自动开始记录」：真实中文界面两个显示名都没有 `meeting`，`settingsName` 不标不计数，所以舞台保留英文原名才能让 `第 1 处，共 1 处` 成立；`settings_meeting.go:36` 说明第二行只在「检测会议」开着时出现，构造视图按开着画。英中 deep、MDX 同步写明这两点。
+- **冷读材料与评分更正**：材料只抄桌面版（`coldread/material-dom-desktop.txt`，开头写明「材料只有桌面版；手机版措辞不同，未提供给读者」），删掉 `material-dom.txt` 里「手机相同」的错误说法；按「(a) 什么让它显示、(b) 哪一部分被计数」重跑两个读者（`coldread/review-dom-desktop.json`）。**撤回上一段「30b Q2–Q5 都读对」**：那次 Q4 没说明说明／英文名会把行放进来，Q3 漏了原文／来源。本轮 30b 的 Q2–Q5 在分项口径下答全、Q1 只说最后一页；4b 的 Q2／Q4 对、Q3 只读标题／结果、Q1 把设置当成标题和说明都计数、Q5 答「材料没说清」。都不算真实儿童冷读。
+- **图像代理**：`qwen2.5vl:7b` 对五张相位图仍只有 Q1 大意、Q2「灰色转写不计」、Q5 部分对；Q4 只说「计数的是标题行」，没有说明说明／英文名的准入规则，不算通过（`coldread/review-vision-dom.json`）。
+- **几何与硬门（dev 4488，收尾已停）**：20 张相位图 **0 出界／0 互撞／0 小于 10 CSS px**；build **130 页**；transcript **5 steps**；deep-check **5 steps ok**；readability **5 步 0 mechanical**；zh-check **all clear**；mobile 英中 360／390／430 **no layout breaks**；`git diff --check` 通过；第 1 本零 diff。
+- **提交**：`[d] Keep the real English settings labels on find-search Step 5 and regrade the cold read`，推 `origin/tutorials`。**真人目检与真实小学生冷读仍未运行，Ch.40 不记完成，本轮不评分。**

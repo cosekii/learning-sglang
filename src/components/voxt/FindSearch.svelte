@@ -288,14 +288,14 @@
           <text x={lineX} y={rowBY} class="mono" fill="var(--muted)">{t('12:03 meeting starts', '12:03 会议开始')}</text>
           <text x={lineX + (phone ? 138 : 170)} y={rowBY} class="tag">{t('shown, not counted', '只显示，不计数')}</text>
         {:else if i === 3}
-          <text x={lineX} y={rowBY} class="mono" fill="var(--muted)">{t('Start recording automatically', '自动开始录音')}</text>
+          <text x={lineX} y={rowBY} class="mono" fill="var(--muted)">Start recording automatically</text>
         {/if}
         <text data-count x={phone ? 26 : 48} y={(phone ? 178 : 240) + extra} class="count">{t(`1 of ${n}`, `第 1 处，共 ${n} 处`)}</text>
         {#if $lang === 'en'}<text x={phone ? 76 : 120} y={(phone ? 178 : 240) + extra} class="detail">{t(`= the 1st of ${n} matches`, '')}</text>{/if}
         <text data-scope x={phone ? 26 : 48} y={(phone ? 198 : 262) + extra} class="detail">{pageMarks[i]}</text>
         <text data-shows x={phone ? 26 : 48} y={(phone ? 218 : 284) + extra} class="detail">{pageShows[i]}</text>
 
-        <text x={W / 2} y={H - 26} text-anchor="middle" class="detail">{phone ? t('Logs share it; snippets do not.', '日志共用；片段不算。') : t('Meetings and logs share the box; snippets use a plain filter.', '会议和日志共用这个框；片段用普通过滤。')}</text>
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="detail">{phone ? t('Logs share; snippets don’t; settings use English.', '日志共用；片段不算；设置两行用英文原名。') : t('Meetings and logs share the box; snippets use a plain filter. Settings rows use their English source labels; Detect meetings is on.', '会议和日志共用这个框；片段用普通过滤；设置两行用英文原名；检测会议开着。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Source: find_marks.go; CHANGELOG #3869.', '出处：find_marks.go；CHANGELOG #3869。') : t('Source: find_marks.go; feature_prompts.go:99-120; settings_filter.go; meetings_page.go:35-40; CHANGELOG #3869.', '出处：find_marks.go；feature_prompts.go:99-120；settings_filter.go；meetings_page.go:35-40；CHANGELOG #3869。')}</text>
       {/if}
       <LoopProgress ms={lapMs} {lap} x={phone ? 64 : 640} y={phone ? 6 : 20} />
