@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
+  import { fly } from 'svelte/transition';
   import StepControls from '../StepControls.svelte';
   import LoopProgress from '../LoopProgress.svelte';
   import type { NavLink } from '../../chapters';
@@ -55,7 +56,7 @@
     note: L('Original assistant length does not set output_len.', '原 assistant 长度不会决定 output_len。'),
     desktopH: 550, phoneH: 550,
     actions: [
-      L(`One shuffled record starts with three constructed user IDs.`, `一条洗牌后的记录以 3 个构造 user ID 开始。`),
+      L(`One record starts with three constructed user IDs.`, `一条记录以 3 个构造 user ID 开始。`),
       L(`Repeat ⌈${BENCH_PROMPT_TARGET_LEN} ÷ ${BENCH_USER_TOKEN_IDS.length}⌉ = ${BENCH_PROMPT_REPEAT_COUNT} times to reach nine IDs.`, `重复 ⌈${BENCH_PROMPT_TARGET_LEN} ÷ ${BENCH_USER_TOKEN_IDS.length}⌉ = ${BENCH_PROMPT_REPEAT_COUNT} 次，得到 9 个 ID。`),
       L(`Keep only the first ${BENCH_PROMPT_TARGET_LEN}; the ninth ID is removed.`, `只保留前 ${BENCH_PROMPT_TARGET_LEN} 个，第 9 个 ID 被截掉。`),
       L(`The requested output remains ${BENCH_X_OUTPUT_LENS[0]}, independently sampled.`, `申请输出仍是独立抽取的 ${BENCH_X_OUTPUT_LENS[0]}。`),
@@ -70,7 +71,7 @@
     note: L('Stop at two kept rows; later rows stay unchecked.', '保留两行后停止，后面的候选不再检查。'),
     desktopH: 590, phoneH: 850,
     actions: [
-      L('The shuffled order fixes which record is checked first.', '洗牌顺序决定先检查哪条记录。'),
+      L('Shuffle order fixes which record is checked first.', '洗牌顺序决定先检查哪条记录。'),
       L('Natural output lengths keep B and E: 15 tokens.', '保留原输出长度时，B、E 入选：共 15 个 token。'),
       L('Overriding every examined output to 4 keeps B and D.', '把检查到的输出都覆盖为 4 后，B、D 入选。'),
       L('The selected rows and token bill both changed.', '入选数据行和 token 账都改变了。'),
@@ -82,7 +83,7 @@
     mobileTitle: '96 becomes 88 tokens', mobileTitleZh: '96 变成 88 个 token',
     subtitle: L('reported output · 4 of 4 in the dataset map', '返回输出 · 数据地图的第 4 项'),
     footnote: L('constructed native sglang responses · --disable-ignore-eos', '构造原生 sglang 响应 · --disable-ignore-eos'),
-    note: L('Native completion_tokens replaces requested output here.', '本例用原生 completion_tokens 替换申请值。'),
+    note: L('Native completion_tokens replaces requested output.', '本例用原生 completion_tokens 替换申请值。'),
     desktopH: 630, phoneH: 740,
     actions: [
       L(`Every Y row asks for at most ${BENCH_RANDOM_OUTPUT_LEN} new tokens.`, `Y 的每行都申请最多 ${BENCH_RANDOM_OUTPUT_LEN} 个新 token。`),
@@ -266,21 +267,21 @@
         {/each}
       {:else if step === 4}
         <rect x="20" y="98" width={W - 40} height="80" rx="12" fill="var(--panel)" stroke="var(--line)" />
-        <text x="34" y="124" class="boxtitle">Y · 4 / 4 {t('successful native responses', '个原生响应成功')}</text>
+        <text x="34" y="124" class="boxtitle">Y · 4 / 4 {t('responses succeeded', '个响应成功')}</text>
         <text x="34" y="151" class="mono">max_new_tokens = {BENCH_RANDOM_OUTPUT_LEN} · ignore_eos = false</text>
         <rect x="20" y="198" width={W - 40} height="210" rx="12" fill="var(--panel)" stroke="var(--line)" />
         <text x="42" y="225" class="boxtitle">{t('REQUEST', '请求')}</text>
         <text x={phone ? 160 : 360} y="225" text-anchor="middle" class="boxtitle">max_new</text>
-        <text x={phone ? 240 : 590} y="225" text-anchor="middle" class="boxtitle">completion_tokens</text>
+        <text x={phone ? 230 : 590} y="225" text-anchor="middle" class="boxtitle">completion_tokens</text>
         {#each BENCH_REQUEST_IDS as id, i}
           {@const y = 240 + i * 39}
           <rect x="30" y={y} width={W - 60} height="33" rx="5" fill="var(--bg)" stroke="var(--line)" />
           <text x="42" y={y + 22} class="mono">{id}</text>
           <text x={phone ? 160 : 360} y={y + 22} text-anchor="middle" class="mono">{BENCH_Y_OUTPUT_LENS[i]}</text>
           {#if phase >= 1}
-            <text x={phone ? 240 : 590} y={y + 22} text-anchor="middle" class="total" data-reported={BENCH_REPORTED_OUTPUT_LENS[i]} in:fly={{ y: 5, duration: 300 }}>{BENCH_REPORTED_OUTPUT_LENS[i]}</text>
+            <text x={phone ? 230 : 590} y={y + 22} text-anchor="middle" class="total" data-reported={BENCH_REPORTED_OUTPUT_LENS[i]} in:fly={{ y: 5, duration: 300 }}>{BENCH_REPORTED_OUTPUT_LENS[i]}</text>
           {:else}
-            <text x={phone ? 240 : 590} y={y + 22} text-anchor="middle" class="mono">?</text>
+            <text x={phone ? 230 : 590} y={y + 22} text-anchor="middle" class="mono">?</text>
           {/if}
         {/each}
         {#if phase >= 2}
@@ -300,7 +301,7 @@
         {/if}
       {/if}
       <text x={W / 2} y={H - 34} text-anchor="middle" class="note">{t(cur.note.en, cur.note.zh)}</text>
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">SGLang {BENCH_SGLANG_COMMIT.slice(0, 7)} · {t(cur.footnote.en, cur.footnote.zh)}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">SGLang {BENCH_SGLANG_COMMIT.slice(0, 7)} · {phone ? t('constructed · no server run', '构造例 · 未运行服务器') : t(cur.footnote.en, cur.footnote.zh)}</text>
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

@@ -1,3 +1,15 @@
+## 2026-12-12 16:53 PST · lane k2 · ML Systems Ch.39：补齐五步 transcript
+
+- **范围与选单**：开始 HEAD＝`a5c60019`，工作树干净。Direction 没有把 ML Ch.39 分给其他线，且明确由 k2 接续既有材料。按主人本轮指定，只补 `39-benchmark-inputs` 的生成 transcript 及硬门暴露的最小阻断，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/ml-sys/chapters.ts` 和 `transcript/README.md` 最终零 diff。新增／关闭 review finding **0／0**。
+- **最小修复**：组件两处使用 `in:fly`，但缺少 `svelte/transition` 的 `fly` 导入；生成前补齐。手机硬门随后报出长脚注、两个 action、Step 5 表头／说明和 `completion_tokens` 列越界。保留桌面文字，手机改用短脚注 `constructed · no server run／构造例 · 未运行服务器`；缩短 Step 3／4 action 与 Step 5 标题／note，并把手机 completion 列从 x=240 移到 x=230。没有改写机制、token 账或 deep。
+- **最终硬门**：最终 `ready:false` 树上 `npm run build` **126 页**通过。Ch.39 transcript 连续两次 SHA-256 均为 `0b0a33c3577d60831b0e698d7de8f1737f411ef83f446e2c6a3f22fbd704a54a`，**5 步、0 flags**。Steps 1–5 readability 均 **0 机械问题**；deep-check **ok（5 steps）**；zh-check **all clear**；英文整章及中文每一步的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 检查使用临时 `ready:true`，结束后已恢复并移除生成索引。
+- **证据边界**：本单元是 transcript 补齐和现有页面的硬门验收，不重打整章内容分，不声称 reviewer GO、PNG 视觉通过或真实儿童冷读。未运行真实 SGLang、tokenizer、服务器、GPU、CI、全站回归或主人最终视觉验收。自起 dev server 使用 **4982**，将在收尾停止；复看前运行 `npx astro dev --background --port 4982`，打开 `http://localhost:4982/learning-sglang/ml-sys/ch/39-benchmark-inputs/`。下一单元先重读 direction，再取最老且无已推修复的合格 ML 项。
+
+**本轮总结（≤5 行）**：lane k2 补齐 ML Systems Ch.39 五步 transcript，并修复缺失的 fly 导入和手机越界文本。
+五步 readability、deep-check、zh-check、英中三宽 mobile、双跑 transcript 和 126 页 build 全过；Ch.39 保持 `ready:false`，未声称视觉或真实儿童检查通过。
+
+---
+
 ## 2026-12-12 16:48 PST · lane k2 · ML Systems Ch.37：补齐六步 transcript
 
 - **范围与选单**：开始 HEAD＝`4f4a7abe`，工作树干净；保留该提交且不返工 Ch.42。Direction 没有把 ML Ch.37 分给其他线，旧方向中的 Ch.37 工作本就属于 k2。按主人本轮指定，只补 `37-off-policy-loss` 的生成 transcript 及硬门暴露的最小阻断，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/ml-sys/chapters.ts` 和 `transcript/README.md` 最终零 diff。新增／关闭 review finding **0／0**。
