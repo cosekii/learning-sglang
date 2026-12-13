@@ -8,10 +8,11 @@
   import {
     NODE_PROFILE_PAUSE_MS,
     NODE_OPEN_PAUSE_MS,
+    NODE_CONFIGURE_PAUSE_MS,
     NODE_OPEN_PAUSE_OVER_PROFILE,
   } from '../../omni/numbers';
 
-  type Scene = 'overlay';
+  type Scene = 'overlay' | 'configure';
   type Step = {
     scene: Scene;
     caption: string;
@@ -32,6 +33,14 @@
     titleZh: '一个 session 只改自己的停顿',
     phoneTitle: '400 ms pause',
     phoneTitleZh: '停顿 400 ms',
+  }, {
+    scene: 'configure',
+    caption: 'Reply A is still speaking. The session saves 600 ms for later; its active TTS keeps 400 ms.',
+    captionZh: '回答 A 还在发声。600 ms 先存下；当前 TTS 仍用 400 ms。',
+    title: 'The new pause waits',
+    titleZh: '新停顿先等待',
+    phoneTitle: '600 ms waits',
+    phoneTitleZh: '600 ms 先等待',
   }];
 
   let step = $state(0);
@@ -49,7 +58,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [5];
+  const PHASE_COUNTS = [5, 5];
   const PHASE_MS = 1400, REST_MS = 2200;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -74,6 +83,7 @@
   const W = $derived(phone ? 300 : 720);
   const H = $derived(phone ? 310 : 570);
   const activePause = $derived(phase >= 3 ? NODE_OPEN_PAUSE_MS : 'not-created');
+  const configureDelta = NODE_CONFIGURE_PAUSE_MS - NODE_OPEN_PAUSE_MS;
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -81,9 +91,16 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 6 : 20} label={t('loops', '循环')} />
       <text x={phone ? 18 : 30} y={phone ? 16 : 32} class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
-      <text x={phone ? 18 : 30} y={phone ? 38 : 57} class="small">{t(phone ? 'node = conversation part · TTS = speech' : 'node = one conversation component · TTS turns text into speech', phone ? 'node = 对话组件 · TTS = 发声' : 'node = 对话中的一个组件 · TTS 把文字变成声音')}</text>
-      <text x={phone ? 18 : 30} y={phone ? 54 : 77} class="small">{t('pause = silence before a later sentence', '停顿 = 后一句话发声前的静音')}</text>
-      {#if phone}<text x="18" y="70" class="small">{t('ms = 0.001 s · values for this session only', 'ms = 0.001 秒 · 这些值只用于本 session')}</text>{:else}<text x="30" y="97" class="small">{t('ms = 0.001 s · session-only values leave the launch profile unchanged', 'ms = 0.001 秒 · 本 session 的值不改变启动 profile')}</text>{/if}
+      {#if cur.scene === 'overlay'}
+        <text x={phone ? 18 : 30} y={phone ? 38 : 57} class="small">{t(phone ? 'node = conversation part · TTS = speech' : 'node = one conversation component · TTS turns text into speech', phone ? 'node = 对话组件 · TTS = 发声' : 'node = 对话中的一个组件 · TTS 把文字变成声音')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 54 : 77} class="small">{t('pause = silence before a later sentence', '停顿 = 后一句话发声前的静音')}</text>
+        {#if phone}<text x="18" y="70" class="small">{t('ms = 0.001 s · values for this session only', 'ms = 0.001 秒 · 这些值只用于本 session')}</text>{:else}<text x="30" y="97" class="small">{t('ms = 0.001 s · session-only values leave the launch profile unchanged', 'ms = 0.001 秒 · 本 session 的值不改变启动 profile')}</text>{/if}
+      {:else}
+        <text x={phone ? 18 : 30} y={phone ? 38 : 57} class="small">{t(phone ? 'pending = later · active = in use' : 'pending = saved for later · active = used by reply A now', phone ? 'pending = 以后用 · active = 正在用' : 'pending = 先存下 · active = 回答 A 正在使用')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 54 : 77} class="small">{t('configure = ask to change this node’s settings', 'configure = 请求修改这个节点的设置')}</text>
+        {#if phone}<text x="18" y="70" class="small">{t('reply A is speaking · user is not speaking', '回答 A 正在发声 · 用户没有说话')}</text>{:else}<text x="30" y="97" class="small">{t('reply A is active · the user is not speaking · ms = 0.001 s', '回答 A 正在发声 · 用户没有说话 · ms = 0.001 秒')}</text>{/if}
+      {/if}
+      {#if cur.scene === 'overlay'}
       {#if !phone}
         {#if phase >= 3}
           <rect x="30" y="111" width="10" height="10" rx="2" fill="var(--accent)" />
@@ -149,6 +166,65 @@
         </g>
         <text data-node-recap={phase >= 4} x="150" y="280" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{NODE_PROFILE_PAUSE_MS}→{NODE_OPEN_PAUSE_MS} · {NODE_OPEN_PAUSE_MS} ÷ {NODE_PROFILE_PAUSE_MS} = {NODE_OPEN_PAUSE_OVER_PROFILE}</text>
         <text x="150" y="300" text-anchor="middle" class="footnote">{t('200=profile · 400=constructed · no run', '200=profile · 400=构造 · 未运行')}</text>
+      {/if}
+      {:else}
+      {#if !phone}
+        <rect x="30" y="122" width="300" height="166" rx="10" fill="var(--accent-soft)" stroke={phase === 4 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 4 ? 3 : 1} />
+        <rect x="48" y="138" width="10" height="10" rx="2" fill="var(--accent)" />
+        <text x="64" y="148" class="small strong">ACTIVE TTS · REPLY A</text>
+        <text x="48" y="180" class="small">sentence_pause_ms</text>
+        <text data-node-active-config={NODE_OPEN_PAUSE_MS} x="48" y="216" class="result">{NODE_OPEN_PAUSE_MS} ms</text>
+        <text data-node-reply-state={phase >= 4 ? 'continues-400' : 'playing-400'} x="48" y="245" class="tag">{t(phase >= 4 ? 'reply A continues with this value' : 'reply A is playing with this value', phase >= 4 ? '回答 A 继续用这个值发声' : '回答 A 正在用这个值发声')}</text>
+        <text x="48" y="273" class="tag">{t('user speaking: no', '用户说话：否')}</text>
+
+        <rect x="390" y="122" width="300" height="166" rx="10" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--fg)' : phase >= 2 ? 'var(--gen)' : 'var(--faint)'} stroke-width={phase === 2 ? 3 : 1} stroke-dasharray={phase >= 2 ? 'none' : '5 4'} />
+        <rect x="408" y="138" width="10" height="10" rx="2" fill={phase >= 2 ? 'var(--gen)' : 'var(--bg)'} stroke="var(--line)" />
+        <text x="424" y="148" class="small strong">{phase >= 2 ? 'PENDING SETTINGS · SAVED' : 'PENDING SETTINGS · NONE'}</text>
+        {#if phase >= 2}
+          <text x="408" y="180" class="small">sentence_pause_ms</text>
+          <text data-node-pending-config={NODE_CONFIGURE_PAUSE_MS} x="408" y="216" class="result">{NODE_CONFIGURE_PAUSE_MS} ms</text>
+          <text x="408" y="245" class="tag">{t('stored for later · not active', '先存下 · 尚未启用')}</text>
+          <text x="408" y="273" class="tag">{t('reply A does not use this value', '回答 A 不使用这个值')}</text>
+        {:else}
+          <text data-node-pending-config="none" x="408" y="205" class="result">none</text>
+          <text x="408" y="245" class="tag">{t('no later value is stored yet', '还没有存下后续值')}</text>
+        {/if}
+
+        <g data-node-configure-request={phase >= 1 ? 'shown' : 'hidden'} opacity={phase >= 1 ? 1 : 0.12}>
+          <rect x="30" y="324" width="660" height="88" rx="9" fill="var(--gen-soft)" stroke={phase === 1 ? 'var(--fg)' : 'var(--gen)'} stroke-width={phase === 1 ? 3 : 1} />
+          <text x="48" y="351" class="small strong">/v1/session · CONFIGURE</text>
+          <text x="48" y="379" class="code">nodes.tts.sentence_pause_ms = {NODE_CONFIGURE_PAUSE_MS}</text>
+          <text x="48" y="401" class="tag">{t('the client asks this session for a longer pause', '客户端请求这个 session 使用更长停顿')}</text>
+        </g>
+        <g data-node-configured={phase >= 3 ? 'processed' : 'hidden'} opacity={phase >= 3 ? 1 : 0}>
+          <rect x="30" y="432" width="660" height="42" rx="8" fill="var(--bg)" stroke={phase === 3 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 3 ? 3 : 1} />
+          <text x="48" y="459" class="small strong">configured · tts = {t('request processed, not activation', '请求已处理，不是已启用')}</text>
+        </g>
+        <text data-node-configure-recap={phase >= 4} x="360" y="502" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>reply A {NODE_OPEN_PAUSE_MS} · pending {NODE_CONFIGURE_PAUSE_MS} · {NODE_CONFIGURE_PAUSE_MS} − {NODE_OPEN_PAUSE_MS} = {configureDelta} ms</text>
+        <text x="360" y="526" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{t('When can pending 600 replace active 400?', 'pending 600 何时能替换 active 400？')}</text>
+        <text x="360" y="544" text-anchor="middle" class="footnote">{t('Constructed active reply · 400 ms from Step 1 · 600 ms requested here.', '构造的运行中回答 · 400 ms 来自第 1 步 · 本步请求 600 ms。')}</text>
+        <text x="360" y="560" text-anchor="middle" class="footnote">{t('Source-derived pending path; no replacement, server or model run.', '按源码推演 pending 路径；未执行替换、服务器或模型。')}</text>
+      {:else}
+        <rect x="18" y="86" width="264" height="50" rx="8" fill="var(--accent-soft)" stroke={phase === 4 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 4 ? 3 : 1} />
+        <rect x="256" y="96" width="9" height="9" rx="2" fill="var(--accent)" />
+        <text x="30" y="104" class="small strong">ACTIVE TTS → REPLY A</text>
+        <text data-node-active-config={NODE_OPEN_PAUSE_MS} data-node-reply-state={phase >= 4 ? 'continues-400' : 'playing-400'} x="30" y="125" class="result">{NODE_OPEN_PAUSE_MS} ms · {t('playing now', '正在发声')}</text>
+
+        <g data-node-configure-request={phase >= 1 ? 'shown' : 'hidden'} opacity={phase >= 1 ? 1 : 0.12}>
+          <rect x="18" y="142" width="264" height="58" rx="8" fill="var(--gen-soft)" stroke={phase === 1 ? 'var(--fg)' : 'var(--gen)'} stroke-width={phase === 1 ? 3 : 1} />
+          <text x="30" y="159" class="small strong">/v1/session · configure</text>
+          <text x="30" y="175" class="code">nodes.tts.sentence_pause_ms={NODE_CONFIGURE_PAUSE_MS}</text>
+          <text x="30" y="192" class="tag">{t('ask for a longer pause', '请求更长停顿')}</text>
+        </g>
+
+        <rect x="18" y="206" width="264" height="46" rx="8" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--fg)' : phase >= 2 ? 'var(--gen)' : 'var(--faint)'} stroke-width={phase === 2 ? 3 : 1} stroke-dasharray={phase >= 2 ? 'none' : '5 4'} />
+        {#if phase >= 2}<rect x="256" y="215" width="9" height="9" rx="2" fill="var(--gen)" />{/if}
+        <text x="30" y="223" class="small strong">{phase >= 2 ? 'PENDING = SAVED FOR LATER' : 'PENDING · NONE'}</text>
+        <text data-node-pending-config={phase >= 2 ? NODE_CONFIGURE_PAUSE_MS : 'none'} x="30" y="242" class="result">{phase >= 2 ? `${NODE_CONFIGURE_PAUSE_MS} ms · ${t('not active', '尚未启用')}` : t('nothing stored yet', '尚未存下新值')}</text>
+        <text data-node-configured={phase >= 3 ? 'processed' : 'hidden'} x="150" y="266" text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>configured = {t('processed · not active', '已处理 · 尚未启用')}</text>
+        <text data-node-configure-recap={phase >= 4} x="150" y="283" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{t(`${NODE_CONFIGURE_PAUSE_MS} − ${NODE_OPEN_PAUSE_MS} = ${configureDelta} ms · when replace?`, `${NODE_CONFIGURE_PAUSE_MS} − ${NODE_OPEN_PAUSE_MS} = ${configureDelta} ms · 何时替换？`)}</text>
+        <text x="150" y="300" text-anchor="middle" class="footnote">{t('constructed · no server run', '构造例 · 未运行服务器')}</text>
+      {/if}
       {/if}
     </svg>
   </div>

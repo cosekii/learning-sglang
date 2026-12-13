@@ -1,3 +1,18 @@
+## 2026-12-12 22:04 PST · lane k1 · Omni Ch.19 Step 2：600 ms 先存进 pending，回答继续使用 400 ms
+
+- **范围与选单**：开始 HEAD＝`b3c357ff`，工作树干净。接续 `f0cebec5` 的 Ch.19 Step 1，只新增 **Step 2** 及 Step 1→2 接缝，同步双语 deep／MDX、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/omni/chapters.ts` 与 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
+- **机制与来源**：固定 `sglang-omni@ef7d3106e0aa0d900faf9151c34276e487d5becf`。已有 `/v1/session` WebSocket 上的 `append` 携带 `payload.type=configure` 和 `nodes.tts.sentence_pause_ms=600`。`session.py:150-202` 合并、验证并保存完整候选到 `pending_settings`；回答 A 未完成时 `base.py:340-347` 的 `can_replace()` 为 false，因此不创建 replacement、不调用 `adopt()`，active TTS 和回答 A 继续使用 Step 1 的 400 ms。`accepted` 只确认 append，`configured` 只表示节点处理了请求，两者都不证明激活。用户在本例保持沉默，避开 `session.py:167-170` 的用户说话中拒绝分支。
+- **图与整改**：五相依次演 active 400、configure 请求、pending 600、`configured` 响应和回答 A 继续 400。蓝色标 active，橙色标 pending；末相保留两条记录和 `600−400=200 ms`，并追问 pending 何时可以替换 active。独立 reviewer 首轮发现手机缺少 deep 已声明的减法，改为手机末相同屏显示 `600−400=200 ms · when replace?`，并给审计加 `200 ms` 终相断言。没有提前上演 replacement、language 继承或下一步机制。
+- **复审与冷读**：general fallback reviewer 修后 **GO：R1–R6＝12/12，原十二项＝24/24，剩余 scoped must-fix 0**。R1：「回答 A 继续用 400 ms；新请求的 600 ms 先存下，`configured` 不表示已经启用。」独立 newcomer 以 `sequential: Ch.18 transcript + Ch.19 Step 1 + current Step 2` 复读，**GO，剩余内容洞 0**；它把「何时替换」识别为有意交棒。以上是作者侧模拟文本冷读，不是协调 verdict、真实儿童或 PNG 视觉验收。scoped M/S/F/X＝**1/0/0/0**。
+- **硬门与证据**：最终 `ready:false` 树上 `npm run build` **129 页**通过。Ch.19 transcript 最近两次生成同 SHA-256 `09b8c67582dec851a07776afc324ce5f33a1b546b0d7d776889aa45900921164`，**2 步、0 flags**；Steps 1／2 readability 均 **0 机械问题**；deep-check **ok（2 steps）**；zh-check **all clear**；英文整章及中文 Step 2 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。`.bot/out/omni19-audit/report-s2.json` 记录 **13 stage entries、55 ordinary＋2 reduced＝57 stage states、8 deep entries、`failures=[]`**，覆盖英中桌面、英中三宽手机、direct／previous、reduced-motion 和英中四宽 drawer。探针逐相核对 request→pending→configured→reply continues、active=400、终相减法、caption／ARIA、文字出界／重叠、颜色变量、实际字号、手机纵向预算和 drawer 焦点／公式／表格。最低可见 SVG 为桌面 **11.000004 CSS px**、手机 **10.999994 CSS px**，手机 controls 最大底边 **842.796875 px**。复跑：先启动本 lane server，再运行 `BASE=http://localhost:4986/learning-sglang/omni/ch/19-session-node-replacement/ node .bot/out/omni19-audit.mjs`。
+- **图像、环境与剩余**：代表图 `.bot/out/omni19-audit/s2-en-1440-direct-final.png`、`.bot/out/omni19-audit/s2-zh-390-direct-final.png` 及对应 early 图已生成并由探针验明 `02 / 02` 和终相；当前模型不支持图像输入，**PNG 视觉检查和真实儿童冷读继续 unrun**。未运行真实 SGLang-Omni、公开 Python 测试、Realtime session、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4986** dev server 已停止，PPID-1 headless Chrome 已清理。复看前运行 `npx astro dev --background --port 4986`，打开 `http://localhost:4986/learning-sglang/omni/ch/19-session-node-replacement/?step=2`。下一单元须演回答结束后的后续 append／control 路径调用 `apply_pending()`；回答结束本身不会自动激活 pending，仍需 `can_replace()` 为 true。
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.19 Step 2，600 ms 存进 pending，回答 A 和 active TTS 继续使用 400 ms；`configured` 不等于已激活。
+general reviewer 修后 GO：12/12、24/24、must-fix 0；newcomer 0 内容洞，build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 57 stage states＋8 deep states 零失败，含 direct／previous、reduced-motion 和手机减法。代表图未目检；Ch.19 保持 `ready:false`。
+
+---
+
 ## 2026-12-12 20:20 PST · lane k1 · Omni Ch.19 Step 1：open 直接创建 400 ms 的 session
 
 - **范围与选单**：开始 HEAD＝`d984cedb`，工作树干净。逐项复核确认 Omni 没有开放 P0，所有开放 P1 均已有已推待审材料；Omni-114 已由 `f7b5a249` 修复，不重复返工。按 SOUL 扩展 `plan-omni`，选择 Ch.19 `session-node-replacement`。两个设计方案经同模型交叉评审后采用逐节点替换主线，并借入空 patch 不变式和 requested／pending／active 账本；本提交只完成 **Step 1** 及 Ch.18→19 接缝。Ch.18、Ch.19 均保持 `ready:false`，`transcript/README.md` 零 diff。新增／关闭协调 finding **0／0**。
