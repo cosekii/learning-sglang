@@ -42,6 +42,53 @@ engine 的设计说明写，一行和固定行数的单步成本几乎相同。�
 
 ### 接下来
 
-下一计划步继续跟流 A 的前两次调用：帧 0 为什么让 encoder 准备并跳过生成，下一次调用为什么能生成伴奏。
+第 2 步继续跟流 A 的前两次调用：帧 0 为什么让 encoder 准备并跳过生成，下一次调用为什么用一帧静音回答 A0。
 
 以下来源位于 `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`：`docs/cookbook/magenta_rt3.md:3,33`；`sglang_omni/models/magenta_rt3/config.py:26-29`；`sglang_omni/models/magenta_rt3/engine.py:39-40,56-63,159-176,229-238`；`sglang_omni/models/magenta_rt3/session_hooks.py:282-325`；`sglang_omni/models/magenta_rt3/realtime.py:95-105`；`tests/unit_test/magenta_rt3/test_session_hooks.py:153-155`。
+
+## 第 2 步 · 第二次调用回答第一帧
+
+> **一句话：** seq=0 让 encoder 做首次准备并跳过生成；seq=1 回答 A0，在 A0 到达一帧后发出一帧静音 PCM16。
+
+### 图上是什么
+
+- 本步跟随公开测试的立体声 session，在台上改称 A。`seq` 是输入调用编号，从 0 开始数。encoder 把输入声音变成模型读取的数据，第一次输出还没有声音数据。第一次回答是 40 ms 零声音，和没有声音数据不同。
+- `frames_received` 记录本次调用前已经处理的输入帧数，从 0 开始。seq=0 结束后，它从 0 变成 1，所以 seq=1 开始前已有一帧输入。
+- seq=0 收到 A0，让 encoder 做首次准备。此前没有输入帧，因此 model 跳过生成。服务器丢掉零声音，留下内部空消息，app 没有音频。这条可见路径背后，session hook 丢掉第一份 engine 输出并发出内部空 chunk；realtime converter 不为它产生 `AudioDelta`。
+- seq=1 收到 A1。encoder 现在准备好了 A0 的数据。台上的「model 做出声音回答」就是生成和 decode。服务器保留这份 A0 回答并发给 app：一帧立体声静音 PCM16，共 7,680 字节，在流时间 0 ms 开始，持续 40 ms。
+- 收尾用 `seq=1 → A0` 对应输入和回答，并算出一帧延迟是 40 ms。A1 仍等下一次调用。本步不说非静音伴奏已经开始。
+
+### 公式
+
+$$f_0=0,\qquad f_{n+1}=f_n+1$$
+
+$$a_n=n-1\quad(n\geq1),\qquad a_1=1-1=0$$
+
+$$L=1\ \mathrm{frame}\times40\ \mathrm{ms/frame}=40\ \mathrm{ms}$$
+
+| 符号 | 是什么 | 图上的值 |
+|---|---|---:|
+| $f_n$ | seq=$n$ 开始前已收到的输入帧数 | $f_0=0$，$f_1=1$ |
+| $n$ | 输入调用编号 | 先 0，再 1 |
+| $a_n$ | 第 $n$ 次调用回答的输入帧编号，从 0 数 | $a_1=0$ |
+| $L$ | 输入帧与回答之间的延迟 | 40 ms |
+
+### 代入图上的数
+
+seq=0 开始前 $f_0=0$。engine 在这次调用后把计数加 1，所以 $f_1=0+1=1$，seq=1 可以生成。晚一帧回答意味着 $a_1=1-1=0$，也就是 A0。一帧是 40 ms，所以延迟为 $1\times40=40$ ms。seq=1 发出的 chunk 从 0 ms 开始，持续 40 ms。图上的 7,680 字节沿用第 1 步的立体声 PCM16 帧大小。
+
+### 图外推导 · 没有画出
+
+第 1 步给出了完整字节算式 $1{,}920\times2\times2=7{,}680$ 字节，也用 $48{,}000\times0.040$ 推出每声道 1,920 个样本。这些输入不画在本步，台上只保留 7,680 字节的结果和 40 ms 的时长。
+
+### 源码背景 · 未运行模型
+
+公开测试提供立体声 session，并检查第一段为空、第二段为静音、后续段有非零声音。它检查的开始时间是 `[0.0, 0.0, 40.0, 80.0, 120.0]`：第一段为空，不增加样本数，所以第二段静音也从 0 ms 开始。本图只跟随前两次调用，不展开后续非静音段或输入结束时的 flush（`test_session_hooks.py:134-162`）。
+
+engine 在每次调用后把 `frames_received` 加 1，只有计数大于 0 才进行生成（`engine.py:180-185,225-232`）。session hook 丢掉第一次调用的输出，保留后续输出，把立体声样本转成 PCM16，再按已发样本数计算 chunk 的开始和时长（`session_hooks.py:282-325`）。这些顺序和数值来自源码与公开测试；这里没有运行 Python 测试、服务器、模型或 GPU。播放对齐和音质不在本段展开。
+
+### 接下来
+
+这份两步草稿停在 A1 的问题上。计划的后续跟随 seq=2 回答 A1，再加入空的输入结束单元，flush 最后一份回答；这部分尚不是 ready 步。
+
+以下来源位于 `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`：`docs/cookbook/magenta_rt3.md:33`；`sglang_omni/models/magenta_rt3/engine.py:159-185,204-232`；`sglang_omni/models/magenta_rt3/session_hooks.py:282-325`；`sglang_omni/models/magenta_rt3/realtime.py:95-105`；`tests/unit_test/magenta_rt3/test_session_hooks.py:134-162`。

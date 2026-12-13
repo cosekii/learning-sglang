@@ -42,6 +42,53 @@ On the first call, `frames_received == 0`, so the language-model runner does not
 
 ### Next
 
-The next planned step follows stream A through its first two calls. It shows why frame 0 primes the encoder and skips generation, and why the following call can generate accompaniment.
+Step 2 follows stream A through its first two calls. It shows why frame 0 primes the encoder and skips generation, and why the following call answers A0 with a silent frame.
 
 Sources on `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`: `docs/cookbook/magenta_rt3.md:3,33`; `sglang_omni/models/magenta_rt3/config.py:26-29`; `sglang_omni/models/magenta_rt3/engine.py:39-40,56-63,159-176,229-238`; `sglang_omni/models/magenta_rt3/session_hooks.py:282-325`; `sglang_omni/models/magenta_rt3/realtime.py:95-105`; `tests/unit_test/magenta_rt3/test_session_hooks.py:153-155`.
+
+## Step 2 · The second call answers the first frame
+
+> **In one line:** Call seq=0 sets up the encoder and skips generation; call seq=1 answers A0 and emits one silent PCM16 frame, one frame after A0 arrived.
+
+### On the stage
+
+- This follows the public test's stereo session, renamed A on the stage. `seq` is the input call number, counted from zero. The encoder turns input sound into data the model reads. Its first output has no audio data yet. The first answer is 40 ms of zero sound, which is different from missing audio data.
+- `frames_received` counts input frames already processed before the current call. It starts at 0. After call seq=0, it changes from 0 to 1, so call seq=1 starts with one received frame.
+- Call seq=0 receives A0 for the encoder's first setup. Because no earlier input frame exists, the model skips generation. The server drops the zero sound, leaves an empty note inside, and sends no audio to the app. Behind that visible path, the session hook drops the first engine output and emits an empty internal chunk; the realtime converter creates no `AudioDelta` for it.
+- Call seq=1 receives A1. The encoder now has A0's data ready. The stage's “model makes the sound answer” is generation plus decoding. The server keeps that A0 answer and sends it to the app as a silent stereo PCM16 frame: 7,680 bytes, starting at stream time 0 ms and lasting 40 ms.
+- The closing line maps `seq=1 → A0` and computes the one-frame lag as 40 ms. A1 still waits for the following call. The stage does not claim that non-silent accompaniment has started.
+
+### Formula
+
+$$f_0=0,\qquad f_{n+1}=f_n+1$$
+
+$$a_n=n-1\quad(n\geq1),\qquad a_1=1-1=0$$
+
+$$L=1\ \mathrm{frame}\times40\ \mathrm{ms/frame}=40\ \mathrm{ms}$$
+
+| Symbol | Meaning | Value on stage |
+|---|---|---:|
+| $f_n$ | Input frames received before call seq=$n$ | $f_0=0$, $f_1=1$ |
+| $n$ | Input call number | 0, then 1 |
+| $a_n$ | Zero-based input frame answered by call $n$ | $a_1=0$ |
+| $L$ | Lag between an input frame and its answer | 40 ms |
+
+### The numbers on the stage
+
+Before seq=0, $f_0=0$. The engine increments the counter after that call, so $f_1=0+1=1$. Generation can therefore run on seq=1. With one frame of lag, $a_1=1-1=0$, which is A0. One frame lasts 40 ms, so the lag is $1\times40=40$ ms. The emitted seq=1 chunk starts at 0 ms and lasts 40 ms. Its displayed size is 7,680 bytes, the stereo PCM16 frame size established in Step 1.
+
+### Derived · not drawn
+
+Step 1 supplied the full byte arithmetic: $1{,}920\times2\times2=7{,}680$ bytes. It also derived 1,920 samples per channel from $48{,}000\times0.040$. Those inputs stay off this slide; only their 7,680-byte result and 40 ms duration appear.
+
+### Source background · not a model run
+
+The public test supplies the stereo session and checks an empty first chunk, a silent second chunk, and non-silent later chunks. Its start times are `[0.0, 0.0, 40.0, 80.0, 120.0]`: the first empty chunk adds no samples, so the silent second chunk also starts at 0 ms. This slide follows only the first two calls, not the later non-silent chunks or the end-of-input flush (`test_session_hooks.py:134-162`).
+
+The engine increments `frames_received` after each call and admits generation only when that counter is positive (`engine.py:180-185,225-232`). The session hook drops the first step's output, keeps later outputs, converts stereo samples to PCM16, and computes each chunk's start and duration from emitted samples (`session_hooks.py:282-325`). The source and public test establish the ordering and values; no Python test, server, model or GPU was run here. Playback alignment and sound quality are not expanded in this deep dive.
+
+### Next
+
+This two-step draft ends on the question about A1. The planned continuation follows seq=2 to A1, then adds the empty end-of-input unit that flushes the last answer; that continuation is not yet a ready step.
+
+Sources on `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`: `docs/cookbook/magenta_rt3.md:33`; `sglang_omni/models/magenta_rt3/engine.py:159-185,204-232`; `sglang_omni/models/magenta_rt3/session_hooks.py:282-325`; `sglang_omni/models/magenta_rt3/realtime.py:95-105`; `tests/unit_test/magenta_rt3/test_session_hooks.py:134-162`.

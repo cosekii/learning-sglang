@@ -9,6 +9,8 @@
     MRT3_SAMPLES_PER_CHANNEL, MRT3_FRAME_BYTES,
     MRT3_STEP_ROWS, MRT3_ONE_STREAM_LIVE, MRT3_ONE_STREAM_PADDING,
     MRT3_FOUR_STREAMS_LIVE, MRT3_FOUR_STREAMS_PADDING,
+    MRT3_FRAME_MS, MRT3_ENCODER_LAG_FRAMES, MRT3_ENCODER_LAG_MS,
+    MRT3_FIRST_ANSWER_SEQ, MRT3_FIRST_ANSWER_INPUT,
   } from '../../omni/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -16,6 +18,9 @@
   const steps = [{
     caption: 'Every encode call runs four input rows. Frame 0 encodes too, so why does no accompaniment come out?',
     captionZh: '每次 encode 都跑 4 个输入行。帧 0 也 encode 了，为什么没有伴奏出来？',
+  }, {
+    caption: 'Call seq=0 only gets the encoder ready. Call seq=1 answers A0 with one silent frame.',
+    captionZh: 'seq=0 只让 encoder 做准备。seq=1 回答 A0，发一帧静音。',
   }];
   const leftRows = ['A', 'pad', 'pad', 'pad'];
   const rightRows = ['A', 'B', 'C', 'D'];
@@ -24,8 +29,9 @@
   let step = $state(0);
   $effect(() => {
     const q = Number(new URLSearchParams(window.location.search).get('step'));
-    if (q === 1) step = 0;
+    if (q >= 1 && q <= steps.length) step = q - 1;
   });
+  const cur = $derived(steps[step]);
   let phone = $state(false);
   let reducedMotion = $state(false);
   onMount(() => {
@@ -43,18 +49,19 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNT = 4, PHASE_MS = 1600, REST_MS = 2400;
+  const PHASE_COUNTS = [4, 4], PHASE_MS = 1600, REST_MS = 2400;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
+    const count = PHASE_COUNTS[step];
     phase = 0;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = PHASE_COUNT - 1; return; }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
       phase = 0;
-      for (let i = 1; i < PHASE_COUNT; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
-      const ms = PHASE_COUNT * PHASE_MS + REST_MS;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
       timers.push(setTimeout(run, ms));
       nextLap(ms);
     };
@@ -65,11 +72,12 @@
   const H = $derived(phone ? 330 : 480);
 </script>
 
-<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNT - 1}>
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? steps[0].captionZh : steps[0].caption}
-      data-frame-samples={MRT3_SAMPLES_PER_CHANNEL} data-frame-bytes={MRT3_FRAME_BYTES} data-step-rows={MRT3_STEP_ROWS}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}
+      data-frame-samples={MRT3_SAMPLES_PER_CHANNEL} data-frame-bytes={MRT3_FRAME_BYTES} data-step-rows={MRT3_STEP_ROWS} data-encoder-lag-ms={step === 1 ? MRT3_ENCODER_LAG_MS : undefined}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 238 : 640} y={phone ? 14 : 16} label={t('loops', '循环')} />{/if}
+      {#if step === 0}
       <text x={phone ? 14 : 30} y={phone ? 18 : 28} class="title">{phone ? t('4 ROWS PER ENCODE', '每次 encode 4 行') : t('4 INPUT ROWS EVERY ENCODE', '每次 encode 都跑 4 行')}</text>
 
       {#if !phone}
@@ -154,9 +162,67 @@
         {/if}
         <text x="160" y="323" text-anchor="middle" class="footnote">{t(`STEP_ROWS = MAX_STREAMS = ${MRT3_STEP_ROWS} · no 4× time claim`, `STEP_ROWS = MAX_STREAMS = ${MRT3_STEP_ROWS} · 不是 4 倍耗时`)}</text>
       {/if}
+      {:else}
+      <text x={phone ? 14 : 30} y={phone ? 18 : 28} class="title">{t(phone ? '1-FRAME LAG' : 'THE ENCODER ADDS ONE FRAME OF LAG', phone ? '回答晚一帧' : 'encoder 让回答晚一帧')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 42 : 58} class="pt">·</text>
+      <text x={phone ? 26 : 42} y={phone ? 42 : 58} class="small">{t(phone ? 'seq = call # · encoder = sound → model data' : 'seq = call number, starting at 0 · encoder = turns sound into model data', phone ? 'seq = 调用编号 · encoder = 声音 → 模型数据' : 'seq = 调用编号，从 0 数 · encoder = 把声音变成模型数据')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 62 : 80} class="pt">·</text>
+      <text x={phone ? 26 : 42} y={phone ? 62 : 80} class="small">{t(phone ? 'first output: no data · first answer: zero sound' : 'first encoder output: no audio data yet · first answer: zero sound', phone ? '首次输出无数据 · 首次回答零声音' : '第一次 encoder 输出没有声音数据 · 第一次回答是零声音')}</text>
+
+      {#if !phone}
+        <g data-call="0" data-encoder={phase >= 1 ? 'primed' : 'waiting'} data-generation={phase >= 1 ? 'skipped' : 'waiting'} data-output-path={phase >= 1 ? 'drop-empty' : 'waiting'} data-client={phase >= 1 ? 'empty' : 'waiting'} data-received={phase >= 1 ? '1' : '0'} data-answer-input="none">
+          <rect x="30" y="96" width="660" height="118" rx="10" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2 : 1} stroke-dasharray={phase >= 1 ? 'none' : '5 4'} />
+          <text x="48" y="118" class="small strong">CALL seq=0 · INPUT A0</text>
+          <text x="672" y="118" text-anchor="end" class="code">{t(`frames_received${phase >= 1 ? ': before 0 → after 1' : ' before = 0'}`, `frames_received${phase >= 1 ? '：调用前 0 → 调用后 1' : '：调用前 = 0'}`)}</text>
+          <text x="48" y="144" class="small">{phase >= 1 ? t('encoder: first setup · A0 data is not ready yet', 'encoder：首次准备 · A0 数据还没好') : t('encoder: waiting', 'encoder：等待')}</text>
+          <text x="48" y="170" class="small">{phase >= 1 ? t('model: skipped · no earlier input frame', 'model：跳过 · 此前没有输入帧') : t('model: waiting', 'model：等待')}</text>
+          <text x="48" y="196" class="small strong">{phase >= 1 ? t('server: zero sound dropped → empty note inside → your app gets no audio', '服务器：丢掉零声音 → 内部空消息 → 你的 app 没有音频') : t('server and output: waiting', '服务器和输出：等待')}</text>
+        </g>
+        <g data-call="1" data-encoder={phase >= 2 ? 'a0' : 'waiting'} data-generation={phase >= 2 ? 'generated' : 'waiting'} data-output-path={phase >= 2 ? 'emit' : 'waiting'} data-client={phase >= 2 ? 'silence' : 'waiting'} data-received={phase >= 2 ? '1' : 'pending'} data-answer-input={phase >= 2 ? MRT3_FIRST_ANSWER_INPUT : 'pending'}>
+          <rect x="30" y="228" width="660" height="118" rx="10" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2 : 1} stroke-dasharray={phase >= 2 ? 'none' : '5 4'} />
+          <text x="48" y="250" class="small strong">CALL seq={MRT3_FIRST_ANSWER_SEQ} · INPUT A1</text>
+          <text x="672" y="250" text-anchor="end" class="code">{t(`frames_received before = ${phase >= 2 ? '1' : '?'}`, `frames_received 调用前 = ${phase >= 2 ? '1' : '?'}`)}</text>
+          <text x="48" y="276" class="small">{phase >= 2 ? t('encoder: A0 data is ready now', 'encoder：A0 数据现在准备好了') : t('encoder: waiting', 'encoder：等待')}</text>
+          <text x="48" y="302" class="small">{phase >= 2 ? t(`model: makes A0's sound answer · ${MRT3_FRAME_MS} ms of zero sound`, `model：做出 A0 的声音回答 · ${MRT3_FRAME_MS} ms 零声音`) : t('model: waiting', 'model：等待')}</text>
+          <text x="48" y="328" class="small strong">{phase >= 2 ? t(`server: keeps A0 answer → your app: PCM16 · ${fmt(MRT3_FRAME_BYTES)} B · starts at stream 0 ms`, `服务器：保留 A0 回答 → 你的 app：PCM16 · ${fmt(MRT3_FRAME_BYTES)} B · 在流时间 0 ms 开始`) : t('server and output: waiting', '服务器和输出：等待')}</text>
+        </g>
+        {#if phase >= 3}
+          <g data-lag={MRT3_ENCODER_LAG_MS}>
+            <text x="360" y="382" text-anchor="middle" class="small strong">{t(`seq=${MRT3_FIRST_ANSWER_SEQ} answers A${MRT3_FIRST_ANSWER_INPUT} · ${MRT3_ENCODER_LAG_FRAMES} frame × ${MRT3_FRAME_MS} ms = ${MRT3_ENCODER_LAG_MS} ms lag`, `seq=${MRT3_FIRST_ANSWER_SEQ} 回答 A${MRT3_FIRST_ANSWER_INPUT} · ${MRT3_ENCODER_LAG_FRAMES} 帧 × ${MRT3_FRAME_MS} ms = ${MRT3_ENCODER_LAG_MS} ms 延迟`)}</text>
+            <text x="360" y="412" text-anchor="middle" class="small strong">{t('A1 is still waiting. Which call answers it?', 'A1 还在等。哪次调用回答它？')}</text>
+          </g>
+        {/if}
+        <text x="360" y="454" text-anchor="middle" class="footnote">{t('Public stereo test values · session renamed A · Python test not run', '公开立体声测试值 · session 改称 A · 未运行 Python 测试')}</text>
+        <text x="360" y="470" text-anchor="middle" class="footnote">{t('Source-derived animation · the first emitted frame is silent', '按源码推演动画 · 第一份发出的帧是静音')}</text>
+      {:else}
+        <g data-call="0" data-encoder={phase >= 1 ? 'primed' : 'waiting'} data-generation={phase >= 1 ? 'skipped' : 'waiting'} data-output-path={phase >= 1 ? 'drop-empty' : 'waiting'} data-client={phase >= 1 ? 'empty' : 'waiting'} data-received={phase >= 1 ? '1' : '0'} data-answer-input="none">
+          <rect x="8" y="74" width="304" height="84" rx="8" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2 : 1} stroke-dasharray={phase >= 1 ? 'none' : '5 4'} />
+          <text x="16" y="91" class="small strong">seq=0 · input A0</text>
+          <text x="304" y="91" text-anchor="end" class="tag">{t(`received${phase >= 1 ? ': before 0 → after 1' : ' before = 0'}`, `received${phase >= 1 ? '：调用前 0 → 调用后 1' : '：调用前 = 0'}`)}</text>
+          <text x="16" y="110" class="tag">{phase >= 1 ? t('encoder: first setup · A0 data not ready', 'encoder：首次准备 · A0 数据没好') : t('encoder: waiting', 'encoder：等待')}</text>
+          <text x="16" y="129" class="tag">{phase >= 1 ? t('model: skipped · no earlier input', 'model：跳过 · 此前没有输入') : t('model: waiting', 'model：等待')}</text>
+          <text x="16" y="148" class="tag strong">{phase >= 1 ? t('server: drop zeros → empty inside → app: no audio', '服务器：丢弃零声音 → 内部空 → app 无音频') : t('server and output: waiting', '服务器和输出：等待')}</text>
+        </g>
+        <g data-call="1" data-encoder={phase >= 2 ? 'a0' : 'waiting'} data-generation={phase >= 2 ? 'generated' : 'waiting'} data-output-path={phase >= 2 ? 'emit' : 'waiting'} data-client={phase >= 2 ? 'silence' : 'waiting'} data-received={phase >= 2 ? '1' : 'pending'} data-answer-input={phase >= 2 ? MRT3_FIRST_ANSWER_INPUT : 'pending'}>
+          <rect x="8" y="166" width="304" height="84" rx="8" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2 : 1} stroke-dasharray={phase >= 2 ? 'none' : '5 4'} />
+          <text x="16" y="183" class="small strong">seq={MRT3_FIRST_ANSWER_SEQ} · input A1</text>
+          <text x="304" y="183" text-anchor="end" class="tag">{phase >= 2 ? `start 0 ms · ${MRT3_FRAME_MS} ms long` : 'received = ?'}</text>
+          <text x="16" y="202" class="tag">{phase >= 2 ? t('received before = 1 · A0 data ready', '调用前已收 1 帧 · A0 数据好了') : t('encoder: waiting', 'encoder：等待')}</text>
+          <text x="16" y="221" class="tag">{phase >= 2 ? t(`model: makes A0's silent answer`, `model：做出 A0 的零声音回答`) : t('model: waiting', 'model：等待')}</text>
+          <text x="16" y="240" class="tag strong">{phase >= 2 ? t(`server: keep + send → app: PCM16 · ${fmt(MRT3_FRAME_BYTES)} B`, `服务器：保留并发给 app：PCM16 · ${fmt(MRT3_FRAME_BYTES)} B`) : t('server and output: waiting', '服务器和输出：等待')}</text>
+        </g>
+        {#if phase >= 3}
+          <g data-lag={MRT3_ENCODER_LAG_MS}>
+            <text x="160" y="270" text-anchor="middle" class="small strong">seq={MRT3_FIRST_ANSWER_SEQ} → A{MRT3_FIRST_ANSWER_INPUT} · {MRT3_ENCODER_LAG_FRAMES} × {MRT3_FRAME_MS} ms = {MRT3_ENCODER_LAG_MS} ms</text>
+            <text x="160" y="292" text-anchor="middle" class="small strong">{t('Which call answers A1?', '哪次调用回答 A1？')}</text>
+          </g>
+        {/if}
+        <text x="160" y="323" text-anchor="middle" class="footnote">{t('public stereo test · renamed A · not run', '公开立体声测试 · 改称 A · 未运行')}</text>
+      {/if}
+      {/if}
     </svg>
   </div>
-  <StepControls {step} total={steps.length} caption={steps[0].caption} captionZh={steps[0].captionZh}
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
     deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
 </figure>
 
