@@ -40,8 +40,8 @@
     en: 'The pill at the bottom of the screen carries a small label reading Thinking level: Medium (default). A click opens a menu above the pill, right-aligned with it. The first row is Medium (default), marked current, and the line under it reads use the service default. A divider separates it from Low, Medium and High, which override it for this request; the line under them reads another level for this request.',
     zh: '屏幕下方的浮窗上有一个「思考强度：中（默认）」小牌子。点一下，浮窗上面弹出一个和它右边对齐的菜单。第一行是「中（默认）」，标着「当前」，下面一行写「这次请求用服务默认」。一条分隔线把它和低、中、高分开，这几行是给这次请求换的档；它们下面一行写「这些是给这次请求换的档」。',
   }, {
-    en: 'One whole dictation text waits on the left. Two request cards follow. Request one runs at the service default; the pill is writing a partial answer. Picking Low drops that partial answer and stops request one: its bar keeps its width, turns grey and is crossed out. The pill line now reads pill: “Send the report to” dropped, and its small label reads Thinking level: Low. Request two starts from the beginning with the same whole text, at Low.',
-    zh: '左边是同一整段听写文字。右边跟着两张请求卡。请求 1 用服务默认在跑，浮窗正在写一半的回答。选「低」以后，半截回答丢掉，请求 1 停下：进度条保持原长度，变灰并被划掉。浮窗那一行改成「把报告发给」丢掉，小牌子是「思考强度：低」。请求 2 带着同一整段文字和「低」，从头开始跑。',
+    en: 'One whole dictation text waits on the left. Two request cards follow. Request one runs at the service default; the pill is writing a partial answer. Picking Low drops the partial answer and sets the small label to Thinking level: Low. Then request one stops: its bar keeps its width, turns grey and is crossed out, while the pill line reads pill: “Send the report to” dropped. Request two starts from the beginning with the same whole text, at Low.',
+    zh: '左边是同一整段听写文字。右边跟着两张请求卡。请求 1 用服务默认在跑，浮窗正在写一半的回答。选「低」以后，半截回答丢掉，小牌子改成「思考强度：低」；随后请求 1 停下：进度条保持原长度，变灰并被划掉，浮窗那一行是「把报告发给」丢掉。请求 2 带着同一整段文字和「低」，从头开始跑。',
   }, {
     en: 'The pill starts by writing the answer and still holds the small label reading Low. When the answer finishes, it shows the tidied text. Then one arrow leads to the cursor box and the same answer appears there, labelled one paste. After that the history card gets one successful record holding that answer, and finally the settings card is marked unchanged at Medium (default).',
     zh: '浮窗先在写回答，上面仍是「低」小牌子。回答写完后，浮窗显示整理好的文字。然后一支箭头指向光标处，同样的回答出现在那里，标着插入一次。接着历史卡多出一条成功记录，内容就是这份回答；最后设置卡标着仍是「中（默认）」没变。',
@@ -67,7 +67,7 @@
   const W = $derived(phone ? 300 : 720);
   const H = $derived((phone ? [380, 420, 470, 520, 680] : [420, 460, 470, 470, 640])[step]);
 
-  const PHASE_COUNTS = [3, 3, 5, 5, 5];
+  const PHASE_COUNTS = [3, 3, 4, 5, 5];
   const PHASE_MS = 1100;
   const REST_MS = 2400;
   let phase = $state(0);
@@ -117,8 +117,8 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}
   data-step1-capsule={step === 0 ? (phase >= 1 ? 'shown' : 'absent') : 'n/a'}
   data-step2-menu={step === 1 ? (phase >= 1 ? 'open' : 'closed') : 'n/a'}
-  data-step3-request1={step === 2 ? (phase >= 3 ? 'stopped' : 'running') : 'n/a'}
-  data-step3-request2={step === 2 ? (phase >= 4 ? 'running' : 'waiting') : 'n/a'}
+  data-step3-request1={step === 2 ? (phase >= 2 ? 'stopped' : 'running') : 'n/a'}
+  data-step3-request2={step === 2 ? (phase >= 3 ? 'running' : 'waiting') : 'n/a'}
   data-step4-answer={step === 3 ? (phase >= 1 ? 'complete' : 'writing') : 'n/a'}
   data-step4-pastes={step === 3 ? (phase >= 2 ? '1' : '0') : 'n/a'}
   data-step4-history={step === 3 ? (phase >= 3 ? '1' : '0') : 'n/a'}
@@ -249,26 +249,26 @@
           <text x="24" y="130" class="detail">{t('on Thursday.', '周四。')}</text>
           <text x="24" y="148" class="detail">{t('the whole text · not just the rest', '整段，不是只从半路接')}</text>
 
-          <rect x="12" y="164" width="276" height="72" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--muted)' : 'var(--accent)'} />
+          <rect x="12" y="164" width="276" height="72" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--muted)' : 'var(--accent)'} />
           <text x="24" y="186" class="label">{t('REQUEST 1 · SERVICE DEFAULT', '请求 1 · 服务默认')}</text>
           <rect x="24" y="194" width="252" height="8" rx="4" fill="var(--accent-soft)" />
-          <rect data-s3-bar1 x="24" y="194" width="176" height="8" rx="4" fill={phase >= 3 ? 'var(--muted)' : 'var(--accent)'} />
-          {#if phase >= 3}<line data-s3-strike x1="24" y1="198" x2="276" y2="198" stroke="var(--muted)" stroke-width="1.5" />{/if}
-          {#if phase >= 3}
+          <rect data-s3-bar1 x="24" y="194" width="176" height="8" rx="4" fill={phase >= 2 ? 'var(--muted)' : 'var(--accent)'} />
+          {#if phase >= 2}<line data-s3-strike x1="24" y1="198" x2="276" y2="198" stroke="var(--muted)" stroke-width="1.5" />{/if}
+          {#if phase >= 2}
             <text x="24" y="222" class="detail" fill="var(--muted)">{t('stopped · its answer is thrown away', '已停下 · 它的回答丢掉')}</text>
           {:else}
             <text x="24" y="222" class="detail" fill="var(--accent)">{t('running · no finished answer yet', '在跑 · 还没写完')}</text>
           {/if}
 
-          <rect x="12" y="248" width="276" height="72" rx="9" fill="var(--bg)" stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} />
+          <rect x="12" y="248" width="276" height="72" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="270" class="label">{t('REQUEST 2 · LOW', '请求 2 · 低')}</text>
           <rect x="24" y="282" width="252" height="10" rx="5" fill="var(--accent-soft)" />
-          {#if phase >= 4}<rect x="24" y="282" width="132" height="10" rx="5" fill="var(--accent)" />{/if}
+          {#if phase >= 3}<rect x="24" y="282" width="132" height="10" rx="5" fill="var(--accent)" />{/if}
           <text x="24" y="310" class="detail">{t('whole text again · chosen level', '整段再发 · 选的这一档')}</text>
 
           <rect x="12" y="344" width="276" height="76" rx="12" fill="var(--bg)" stroke="var(--fg)" />
           <rect x="24" y="364" width="18" height="30" rx="3" fill="var(--accent)" />
-          <text x="52" y="378" class="detail">{phase >= 2 ? t('pill: “Send the report to” dropped', '浮窗：「把报告发给」丢掉') : t('pill: writing “Send the report to”', '浮窗：正在写「把报告发给」')}</text>
+          <text x="52" y="378" class="detail">{phase >= 1 ? t('pill: “Send the report to” dropped', '浮窗：「把报告发给」丢掉') : t('pill: writing “Send the report to”', '浮窗：正在写「把报告发给」')}</text>
           <rect x="64" y="386" width="212" height="26" rx="13" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="170" y="404" text-anchor="middle" class="detail">{capsule(phase >= 1 ? 'low' : 'setting')}</text>
 
@@ -284,26 +284,26 @@
           <line x1="290" y1="130" x2="330" y2="130" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#tlArrowMuted)" />
           <line x1="290" y1="176" x2="330" y2="232" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#tlArrow)" />
 
-          <rect x="330" y="92" width="350" height="82" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--muted)' : 'var(--accent)'} />
+          <rect x="330" y="92" width="350" height="82" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--muted)' : 'var(--accent)'} />
           <text x="346" y="116" class="label">{t('REQUEST 1 · SERVICE DEFAULT', '请求 1 · 服务默认')}</text>
           <rect x="346" y="130" width="318" height="12" rx="6" fill="var(--accent-soft)" />
-          <rect data-s3-bar1 x="346" y="130" width="212" height="12" rx="6" fill={phase >= 3 ? 'var(--muted)' : 'var(--accent)'} />
-          {#if phase >= 3}
+          <rect data-s3-bar1 x="346" y="130" width="212" height="12" rx="6" fill={phase >= 2 ? 'var(--muted)' : 'var(--accent)'} />
+          {#if phase >= 2}
             <line data-s3-strike x1="346" y1="137" x2="618" y2="137" stroke="var(--muted)" stroke-width="1.5" />
             <text x="346" y="164" class="detail" fill="var(--muted)">{t('stopped · answer thrown away', '已停下 · 回答丢掉')}</text>
           {:else}
             <text x="664" y="120" text-anchor="end" class="detail" fill="var(--accent)">{t('running', '在跑')}</text>
           {/if}
 
-          <rect x="330" y="196" width="350" height="82" rx="9" fill="var(--bg)" stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} />
+          <rect x="330" y="196" width="350" height="82" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
           <text x="346" y="220" class="label">{t('REQUEST 2 · LOW', '请求 2 · 低')}</text>
           <rect x="346" y="234" width="318" height="12" rx="6" fill="var(--accent-soft)" />
-          {#if phase >= 4}<rect x="346" y="234" width="166" height="12" rx="6" fill="var(--accent)" />{/if}
+          {#if phase >= 3}<rect x="346" y="234" width="166" height="12" rx="6" fill="var(--accent)" />{/if}
           <text x="664" y="220" text-anchor="end" class="detail">{t('whole text again · chosen level', '整段再发 · 选的这一档')}</text>
 
           <rect x="150" y="368" width="420" height="64" rx="14" fill="var(--bg)" stroke="var(--fg)" />
           <rect x="166" y="384" width="18" height="32" rx="3" fill="var(--accent)" />
-          <text x="198" y="400" class="detail">{phase >= 2 ? t('pill: “Send the report to” dropped', '浮窗：「把报告发给」丢掉') : t('pill: writing “Send the report to”', '浮窗：正在写「把报告发给」')}</text>
+          <text x="198" y="400" class="detail">{phase >= 1 ? t('pill: “Send the report to” dropped', '浮窗：「把报告发给」丢掉') : t('pill: writing “Send the report to”', '浮窗：正在写「把报告发给」')}</text>
           <rect x="392" y="384" width="162" height="30" rx="15" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="473" y="404" text-anchor="middle" class="detail">{capsule(phase >= 1 ? 'low' : 'setting')}</text>
 

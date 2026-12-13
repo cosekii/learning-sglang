@@ -60,7 +60,7 @@ What happens to the request that is already running?
 
 ### On the stage
 
-- The left card holds the same whole dictation text: `send the report to Priya on Thursday, and the…`. It is sent in full, not just the rest of it.
+- The left card holds the same whole dictation text: `send the report to Priya on Thursday.` It is sent in full, not just the rest of it.
 - Request 1 runs at the service default. Its bar stops part way, turns grey, and a line crosses it: `stopped · answer thrown away`.
 - The pill first writes a partial answer (`Send the report to…`); picking Low drops it, the pill line now reads `“Send the report to” dropped`, and the small label reads `Thinking level: Low`.
 - Request 2 starts from the beginning with the same whole text, at `Low`.
@@ -83,7 +83,7 @@ Which of the two answers reaches your app?
 
 ## Step 4 · Only the new answer lands
 
-> **In one line:** The second answer is pasted once and kept as one history record; the service's setting still holds the old level.
+> **In one line:** The second answer is pasted once and kept as one history record; the service's setting still holds Medium (default).
 
 ### On the stage
 

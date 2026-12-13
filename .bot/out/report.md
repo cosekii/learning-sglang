@@ -15507,7 +15507,7 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 
 - **选单元**：按复审要求在做完 Step 2／3 收尾后继续 **Ch.41 Step 4**（不等待复审）。起始 HEAD＝`53e5e5b4`，工作树干净。
 - **相序（真实教程改动）**：Step 4 由 3 相改成 **5 相**：相 0 正在写答案；相 1 浮窗显示整理好的回答；相 2 才出现 `paste 1 ×` 箭头、app 收到同样的回答；相 3 历史卡出现 `1 record · done`；相 4 语言模型卡标 `unchanged`。原来相 2 同时改历史与设置两处，现在一处一相。新增 `data-step4-setting`，并把 `data-step4-answer/pastes/history` 改成对应相的门槛。
-- **caption 写具体（真实教程改动）**：Step 4 第二句由 `The service's setting still says the old level` 改成 `The service's setting still says Medium (default.)`／「服务的设置仍是「中（默认）」」，不再用「old level」让弱读者把它读成「换成了 Low」。
+- **caption 写具体（真实教程改动）**：Step 4 第二句由 `The service's setting still says the old level` 改成 `The service's setting still says Medium (default).`／「服务的设置仍是「中（默认）」」，不再用「old level」让弱读者把它读成「换成了 Low」。
 - **历史白话（真实教程改动）**：双语 deep 的历史卡条目改成「历史卡（过去回答的列表）」，第一次出现就给白话；ARIA 改成 5 个时刻（回答完成 → 插入 → 历史 → 设置不变）。
 - **探针（`.bot/out/tl41-s4-probe.mjs`，clean JSON）**：EN／ZH × 桌面／手机 × 直接进入／前一步 ArrowRight 共 **8 runs**，采样相 0–4；逐相断言 answer（writing→complete）、pastes（0→1）、history（0→1）、setting（still-default→unchanged）的门槛与顺序，以及 `paste 1 ×`、`1 record · done`、`unchanged` 不能提前出现；无出界／重叠；`failures=0`、exit 0，另存 `tl41-s4-probe-clean.json`。
 - **图片冷读（舞台裁图、无 caption／transcript，`tl41-s4-pic.json`）**：四个读者都答出回答内容、`1 paste`＋`1 record`、设置仍是 `Medium (default)`；EN 桌面／EN 手机／ZH 桌面 Q4 无裁切，ZH 手机 Q4 报「有」但没说哪一行。独立读者 `minicpm-v` 对同一张 ZH 手机舞台图答「没有文字被裁掉或重叠」并答出同样的内容与 `1 paste/1 history`（`tl41-s4-recheck.json`），因此以独立读者＋探针几何为准，#4 记 2。
@@ -15516,3 +15516,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **评分（代理分，非真实儿童／人眼）**：Step 4 易读 **12/12**（R1 两读者复述、R6 五相一处一相）、原十二项 **24/24**；真实儿童冷读与人工视觉仍未运行，Step 4 不记严格完成，Ch.41 保持 `ready:false`。
 - **提交**：`[d] Split the last answer into five phases and name the unchanged setting`（组件、双语 deep、生成 transcript、本报告），推 `origin/tutorials`。
 - **下一步（本线）**：Ch.41 Step 5；Step 1 按 owner rule 不动，Voxt-116～125 继续暂缓、全部开放。
+
+## lane d · 2026-12-13 06:08 · Ch.41 Step 3 相序纠错、deep 例子同步、裁图原始输出分开、按保留证据重评
+
+- **Step 3 不再发明中间态（真实教程改动）**：pinned `internal/session/manager.go:356-367` 在同一个 `m.update` 里改 `s.Thinking`、清 `s.Draft`，`updateIf` 在回调结束后才 publish（`:373-416`）。组件由 5 相改回 **4 相**：相 1 同时把小牌子换成 `Thinking level: Low` 并显示 `pill: “Send the report to” dropped`；相 2 才停请求（同宽、变灰、划线）；相 3 请求 2 才开跑。探针新增「相 1 不许同时出现 `Low` 与旧草稿 `pill: writing …`」的断言，并保留相 1↔2 进度条同宽（桌面 212／手机 176）；8 runs、`failures=0`。
+- **deep 与舞台对齐（真实教程改动）**：双语 Step 3 的例子改成舞台上的完整句 `send the report to Priya on Thursday.`／「把报告发给 Priya，周四。」（去掉了 `and the…` 与双重句号）；中文 Step 2 标题从「菜单第一组是默认」改成「菜单第一行是默认」；双语 Step 4「一句话」的 `old level`／「原来那一档」改成 `Medium (default)`／「中（默认）」。
+- **报告更正**：15510 行的 `Medium (default.)` 改成 `Medium (default)`。
+- **裁图原始输出分开（`.bot/out/tl41-crops.mjs`）**：`READER=…` 分别写 `tl41-crops-geometry.json`、`tl41-crops-minicpm-v-latest.json`、`tl41-crops-qwen2-5vl-3b.json`、`tl41-crops-qwen2-5vl-7b.json`；`geometry` 不再运行读者，读者运行也不覆盖几何文件。五张 4× 裁图的容器边距（最小左 14.1／右 135.1／上 22.2／下 6.4 px，同行最近文字 95.1 px）全部在容器内。
+- **按保留证据重评 #4**：`minicpm-v` 五张都答完整、无重叠；`qwen2.5vl:7b` 四张完整，只有 ZH 手机 Step 3 文字卡答「不完整、缺右边」。因此 **Step 2 #4=2（其点名的三行两张读者都答完整）**；**Step 3 #4=1**（手机文字卡两读者相反，保持开放），十二项 **23/24**。
+- **Step 4 按复读重评**：deep 同步后重跑 4b／30b。30b 的 Q3 正确；4b 仍答「service setting changed to Low for this request… still shows Medium (default)」，把一次性的 Low 与服务设置混在一起。按复审要求记录这个洞并减分：Step 4 **R1=1（易读 11/12）**、#4 因 ZH 手机图片读者仍报一个未指名的裁切而记 **1**（十二项 23/24）。Step 4 不记完成。
+- **Step 1**：仍是上一轮的 **R1=1、11/12 开放**，不因本章其他步的变化关闭；本章整体保持 `ready:false`。
+- **硬门（临时 `ready:true`；dev 4497，收尾已停）**：transcript **5 steps、0 flag**；Step 3／4 readability 各 **ok、0 mechanical**；`ONLY=41 mobile` 与 `STEP=3/4 LANG=zh mobile` 均 **no layout breaks**；`deep-check 41` → ok；`zh-check 41` → all clear；build **132 页**，恢复 `ready:false` 后再 build 仍 **132 页**；`git diff --check` 通过。
+- **提交**：`[d] Publish the level and the dropped answer together and keep the scores open`（组件、双语 deep、生成 transcript、本报告），推 `origin/tutorials`。
+- **下一步（本线）**：Step 5 评估；Step 1（R1=1）与 Step 3／4 的 #4 留开放，Voxt-116～125 继续暂缓、全部开放。
