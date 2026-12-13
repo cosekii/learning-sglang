@@ -5,7 +5,7 @@
 ### On the stage
 
 - Left card: a fresh Mac is missing three things. Permissions are **not asked yet**, the speech model is **not downloaded**, and the language model has **none chosen**. Without them neither a dictated sentence nor a clean-up can run.
-- Right card: the setup guide opens on `Welcome`, step 1 of 7. The reason on the stage is `setup.done` being false, not a missing file (`onboarding.go:144-147`; `internal/settings/settings.go:309-311`).
+- Right card: the setup guide opens on `Welcome`, step 1 of 7. The reason on the stage is `setup.done`, a saved yes/no setting for whether the guide was finished, still being false, not a missing file (`onboarding.go:144-147`; `internal/settings/settings.go:309-311`).
 - The dialog sits on the same window. The footnote gives its size: at most `600 × 440` in an `800 × 520` window (`onboarding_view.go:88-102`; `docs/behavior.md` §8.2).
 - The welcome step also carries the privacy promise: audio and history stay on this Mac, a browser address only picks the rules, and the model never sees it (`onboarding_steps.go:33-45`).
 
@@ -84,7 +84,7 @@ Step 5 shows the two ways out and what each writes.
 - `× close` and `Finish` both write `setup { done: true }` into the settings document (`onboarding.go:220-230`; `internal/settings/settings.go:309-311`).
 - With `done` true, the next start shows no guide by itself. It can still be opened from `Settings → General`, the Home page, or `⌘K`, the command search (`onboarding.go:108-121`; `docs/behavior.md` §8.2). The phone card condenses this to `open it from Settings / Home`; `⌘K` stays in this drawer, not on the picture.
 - A guide closed before the end reopens at the step it was left on, for the rest of this run: the in-memory try map and step survive until the app quits (`onboarding.go:110-118`). The phone stage keeps the text and omits the seven-dot strip.
-- The welcome step may offer data from `Voxt 1.x` for import (Ch. 21); the one-time shortcut-conflict prompt waits until the guide closes (`onboarding_steps.go:52-70`; `settings_shortcuts_family.go`; `docs/voxt-migration.md:85`). The phone stage omits both; they are here.
+- The welcome step may offer data from `Voxt 1.x`, the previous major version of the app, for import (Ch. 21); the one-time shortcut-conflict prompt waits until the guide closes (`onboarding_steps.go:52-70`; `settings_shortcuts_family.go`; `docs/voxt-migration.md:85`). The phone stage omits both; they are here.
 - Finishing navigates to the page the reader chose and clears the tries and passed-step marks; closing simply leaves the window, so a passed try survives (`onboarding.go:127-132`). The phone footnote states this in one line.
 - The final phase adds a preview (labelled as one) `Finish → Dictionary page`, the branch where the reader chose Dictionary on the last step; it shows that page's own search field (`search: meeting`), so the handoff question has a visible object. The `⌘K` command search that reopens the guide is a different box; the preview shows the Dictionary page's search field, not the command search.
 

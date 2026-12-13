@@ -15883,3 +15883,20 @@ build 133、transcript、双 mobile、readability、deep-check、zh-check 全过
 撤回 08:25 的「另一个搜索＝Next 链接」断言：逐字定位显示 SVG-only 只有一个搜索框，整页 ZH 报的是 `setup { done: true }` 设置行。
 **本单元仍判 INCOMPLETE**：真人/儿童冷读与人工视觉复审未跑；模型代理结果已记录但不计完成。
 build 133、transcript、双 mobile、readability、deep-check、zh-check、几何 12 组、探针（含负控）均过。
+
+## lane d · 2026-12-13 09:40 · Ch.39 `setup-guide` Step 1：给 `setup.done` 和 `Voxt 1.x` 各补一句大白话
+
+- **起点**：HEAD＝`9e5ccb03`，工作树干净。direction.md 的最新 lane d 指令（21:04）要求续 **Voxt-135→141→142→143**；逐项核对后这 9 项都已有已推修复（`55128712／0917a13a` 135、`4c3beae7／0f4ff0cb／e3207d48` 136、`44c6b590／a740dd54／a888b630／1b8ae975` 137、`0256bbd3／7e6cc2f1／c41eacbe` 138、`ff5cf00d／cb98b16b` 139、`e511fd01／2f42833d／99ec8bf3` 140、`3ee8c620／19b5b2b4` 141、`a0e13217` 142、`243d6c4f／6519e648／899d6483／e734c242` 143），按「已推未审的修改保持原样」不重复返工。继续核对开放 P0（Voxt-04／63／64／65／66）与 P1（96～115／126～134）也都已有已推修复；于是按 SOUL 的「上一轮没做完的单元」收尾 Ch.39 Step 5 的余项。
+- **改法（只碰 Ch.39 Step 1 的两个首次术语）**：上次模型代理冷读里读者唯一不懂的两个词是 `setup.done` 和 `Voxt 1.x`。Step 1 舞台在桌面／手机两版都加一行大白话 `setup.done = saved yes/no: finished?`／`setup.done = 存着的开关：走完了吗`，并把原来的窗口说明下移一行；双语 deep 第 1 节把 `setup.done` 写成「存着的是/否开关：引导走完了吗」，第 5 节把 `Voxt 1.x` 写成「上一大版本」。caption、步骤数、ready 状态未动。
+- **几何实测**：新增行实测（1440×900 与 390 手机，英中）：桌面 EN right **572.4**、ZH right **559.9**，均在右卡右边界 **696** 内；手机 EN right **211.5**、ZH right **199.6**，均在右卡右边界 **302** 内；与上下行纵向间距 ≥24 SVG 单位，不碰边框、不碰脚注。
+- **机械门（`ready:true` 正常跑）**：`npm run build` **133 页**；`BOOK=voxt ONLY=39 node scripts/transcript.mjs http://localhost:4338/learning-sglang` → `5 steps`、无 flag；`BOOK=voxt ONLY=39 npm run mobile` 与 `STEP=1 LANG=zh` 均 `no layout breaks at 360, 390, 430 px`；`BOOK=voxt ONLY=39 npm run readability` → 5 步全 `ok, 0`；`BOOK=voxt node scripts/deep-check.mjs 39` → `ok (5 steps)`；`BASE=… BOOK=voxt ONLY=39 node scripts/zh-check.mjs` → `all clear`。
+- **评分变化（本步）**：R3 由 1.5/2（`setup.done`、`Voxt 1.x` 无白话）升为 **2/2**；R1／R2／R4／R5／R6 不变。这是模型代理判断；真人／儿童冷读仍未跑，不作完成声明。
+- **证据边界**：机械门只证机械项与几何；PNG 未人眼复核（本模型无图像输入），人工视觉与真实儿童冷读仍 **unrun**。
+- **环境**：本轮 `node_modules` 原为指向协调人 checkout 的软链，写 `.vite` 被拒；已删软链、在本树复制一份本地 `node_modules`（未改协调人目录）。dev server 4338 收尾已停；本轮 Chrome 进程与 `cdp-*` 目录已清。
+- **提交**：`[d] Gloss setup.done and Voxt 1.x in the setup-guide first step`，组件、双语 deep、生成 transcript 与本报告同一提交，推 `origin/tutorials`。
+- **接下来**：开放 finding 若都已推修复，下一单元取下一章；Voxt-116～125 继续暂缓派发；Ch.44／45 保持 `ready:false`。
+
+**本轮总结（≤5 行）**：lane d 核对后确认 Voxt-135～143 与其余开放 P0／P1 都已有已推修复，不重复返工；收尾 Ch.39 Step 1 的上轮冷读余项。
+给 `setup.done` 和 `Voxt 1.x` 各补一句大白话（桌面／手机／双语 deep 同步），几何实测四组均在卡内、行距 ≥24。
+build 133、transcript、双 mobile、readability（5 步 0 问题）、deep-check、zh-check 全过；R3 由 1.5 升 2/2（模型代理）。
+真人／儿童冷读与人工视觉仍未跑；组件、双语 deep、transcript、报告同一提交推 origin/tutorials。

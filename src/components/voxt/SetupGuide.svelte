@@ -156,7 +156,8 @@
             <text x="26" y="322" class="detail strong">{t('Step 1 of 7 · Welcome', '第 1 / 7 步 · 欢迎')}</text>
             <text x="26" y="348" class="detail">{t('opens because setup.done is false', '打开是因为 setup.done 还是空的')}</text>
             <text x="26" y="374" class="detail" fill="var(--muted)">{t('closing it will set done true', '关掉它就会把「已完成」写成真')}</text>
-            <text x="26" y="404" class="detail" fill="var(--muted)">{t('at most 600 × 440 in the window', '在窗口里最多 600 × 440')}</text>
+            <text x="26" y="400" class="detail">{t('setup.done = saved yes/no: finished?', 'setup.done = 存着的开关：走完了吗')}</text>
+            <text x="26" y="424" class="detail" fill="var(--muted)">{t('at most 600 × 440 in the window', '在窗口里最多 600 × 440')}</text>
           {:else}
             <text x="26" y="322" class="detail" fill="var(--muted)">{t('not open yet', '还没打开')}</text>
           {/if}
@@ -187,7 +188,8 @@
             {/each}
             <text x="378" y="196" class="detail">{t('opens because setup.done is false', '打开是因为 setup.done 还是空的')}</text>
             <text x="378" y="222" class="detail" fill="var(--muted)">{t('closing it writes done = true', '关掉它会把「已完成」写成真')}</text>
-            <text x="378" y="248" class="detail" fill="var(--muted)">{t('the same window, a dialog on top', '同一个窗口，上面盖一层对话框')}</text>
+            <text x="378" y="248" class="detail">{t('setup.done = saved yes/no: finished?', 'setup.done = 存着的开关：走完了吗')}</text>
+            <text x="378" y="274" class="detail" fill="var(--muted)">{t('the same window, a dialog on top', '同一个窗口，上面盖一层对话框')}</text>
           {:else}
             <text x="378" y="136" class="detail" fill="var(--muted)">{t('not open yet', '还没打开')}</text>
           {/if}
