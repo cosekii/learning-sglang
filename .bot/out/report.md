@@ -1,3 +1,20 @@
+## lane d · 2026-12-13 14:35 · Ch.43 `update-checks` Steps 1–2：把「更新源」「tag」「Beta 更新开关」讲成白话（修 13:21 段记下的本章级术语缺口）
+
+- **起点与选单元**：HEAD＝`d44261c1`。按 13:21 段「下一步：下一单元接 Ch.43 Step 1（舞台术语）或 Ch.44 notes」；direction 的 Voxt-135→143 都已在 12-10／12-11 推送待审，按 owner rule 不重复返工；Ch.44 `notes` 另章留后。本轮只修 **Ch.43 Steps 1–2 的本章级术语缺口**（13:21 段冷读把 `update feed`／`Voxt tags`／`draft`／`beta` 列为陌生词），`ready` 保持 `false`。
+- **真实教程改动（组件 caption）**：Step 1 把「没有更新源」补成能推出后果的一句——EN `no update feed, so it has nowhere to download a new version`，ZH「没有更新源，没地方下载新版本」。Step 2 去掉没解释的 `real Voxt tags`，改成 `keeps only names that start with voxt-v`（把 tag 换成孩子能懂的名字），并把 `Beta updates` 写成 `the Beta updates setting`／「Beta 更新开关」。仍是两句、英文每句 ≤15 词（第二句报过 16 词，改成 `the newest wins` 后 15 词）。
+- **deep 双语 Step 1／2**：「In one line／一句话」与「On the stage／图上是什么」各补一句白话：更新源就是 app 该去下载新版本的地方；tag 是 GitHub 给 Release 的名字，只有以 `voxt-v` 开头才算 Voxt 的。`draft`／`beta` 原有的同一步脚注定义保留、不删。
+- **MDX 出处**：Step 1／2 各补一句括号白话（feed＝下载更新的服务器；tag＝Release 的名字），事实与行号不变。
+- **硬门（临时 `ready:true` 跑，跑完恢复 `ready:false`；最终 `git diff src/voxt/chapters.ts` 为零、`transcript/README.md` 已还原）**：build **135 页**；transcript **6 steps、0 flag**；`ONLY=43 STEP=1` 与 `STEP=2 readability` 均 **ok、0 mechanical**；`deep-check 43` **ok (6 steps)**；`zh-check 43` **all clear**；`ONLY=43 mobile`（英全章）与 `STEP=1／2 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；`git diff --check` 通过。
+- **剩余洞**：真实儿童冷读与人工目检本轮未跑（本模型无图像输入，未读 PNG）；`draft`／`beta` 仍靠同一步脚注定义、未再展开；`loops` 是共享徽标；Ch.43 保持 `ready:false`。
+- **环境**：本轮自起 dev server（`astro dev --background`，端口 4324，pid 94716）收尾已停；截图 Chrome 由 `npm run shot` 自起自关。`node_modules` 原是指向协调 checkout 的符号链接，build 写共享 `.vite` 报 EPERM；按前例只删本目录链接、本目录 `npm install`，未动协调 checkout，package 文件未变。
+- **提交**：`[d] Gloss update feed and GitHub tags in update-checks Steps 1-2`（组件、双语 deep、MDX、生成 transcript、本报告），推 `origin/tutorials`。
+- **下一步（本线）**：按 owner rule 不等协调复审，下一单元取 **Ch.44 `notes`**（`ready:false`），Voxt-116～125 继续暂缓。
+
+**本轮总结（≤5 行）**：lane d 修 Ch.43 `update-checks` Steps 1–2 的本章级术语缺口：把「更新源」讲成「没地方下载新版本」，把「Voxt tag」换成「以 voxt-v 开头的名字」，把 Beta updates 写成「Beta 更新开关」。
+组件两句 caption、双语 deep 与 MDX 同步；英文句每句 ≤15 词（第二句由 16 改到 15）。
+build 135 页、transcript 6 步 0 flag、readability 两步 0、deep-check／zh-check、英中三宽 mobile、diff --check 全过；Ch.43 仍 `ready:false`。
+真人冷读与 PNG 目检未跑；已推新 `[d]` 提交，按 owner rule 直接接下一单元 Ch.44 `notes`。
+
 ## lane d · 2026-12-13 13:21 · Ch.43 Step 4 第二轮返工：状态回到胶囊上、去掉互斥超时、补 reduced-motion 与手机预算（更正 12:39 段）
 
 - **本段取代 12:39 段关于 Step 4 完成与评分的结论。** 复审四条都成立：reduced-motion 直接跳到末相、末态没有 23 h→跳过；相 6 把 `304` 成功和 `10 秒无回应` 两条互斥结果并排；`skip`／`look` 只写在旁卡、没写在承载对象的胶囊上；手机审计把 controls 在首屏下方记成「可接受」。本轮只改 Step 4，`ready` 保持 `false`。

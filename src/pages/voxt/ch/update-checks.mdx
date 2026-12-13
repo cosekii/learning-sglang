@@ -15,9 +15,9 @@ export const deep = await deepFor('voxt-update-checks');
 
 This appendix follows a release build that has no update feed. It cannot install a newer version; it can only read GitHub's releases and tell you. The sources are the public code `Voxt/updates_github.go`, `Voxt/updates_view_state.go`, `Voxt/updates.go` and `Voxt/internal/settings/settings.go`, plus the public note in `Voxt/docs/release.md`. The builds that do update in place are Ch. 11 Step 6 and Ch. 37; this chapter is only the tell-only path.
 
-Step 1 is the limit. `releaseUpdates` is the update service of a release build without a feed; it reports `CheckOnly: true`, so nothing installs (`updates_github.go:226-238`; `updates_view_state.go:56-58`). Two checks reach it: the user's `Check for Updates…` (`CheckNow`, `:253`) and a background check (`CheckBackground`, `:255-259`). The constructed build is `2.0.3`.
+Step 1 is the limit. `releaseUpdates` is the update service of a release build without a feed (a feed is where the app would download updates from); it reports `CheckOnly: true`, so nothing installs (`updates_github.go:226-238`; `updates_view_state.go:56-58`). Two checks reach it: the user's `Check for Updates…` (`CheckNow`, `:253`) and a background check (`CheckBackground`, `:255-259`). The constructed build is `2.0.3`.
 
-Step 2 is the list. The app GETs GitHub's releases list (`:45`, `:134-165`), keeps a release only if its tag matches `voxt-vX.Y.Z`, `voxt-vX.Y.Z-beta.N`, or the merge beta `voxt-vX.Y.Z-beta.YYYYMMDD.N`, and it is not a draft (`:79-105`, `:169-195`; `updates_github_test.go:195-235`). Betas (a prerelease or a beta version) are skipped while Beta updates is off (`:178-181`). The highest version wins (`:182-193`); the answer is read up to 8 MiB (`:59-62`, `:158`). The listed versions are constructed.
+Step 2 is the list. The app GETs GitHub's releases list (`:45`, `:134-165`), keeps a release only if its tag (the release's name) matches `voxt-vX.Y.Z`, `voxt-vX.Y.Z-beta.N`, or the merge beta `voxt-vX.Y.Z-beta.YYYYMMDD.N`, and it is not a draft (`:79-105`, `:169-195`; `updates_github_test.go:195-235`). Betas (a prerelease or a beta version) are skipped while Beta updates is off (`:178-181`). The highest version wins (`:182-193`); the answer is read up to 8 MiB (`:59-62`, `:158`). The listed versions are constructed.
 
 Step 3 is the comparison. A version is six numbers: major, minor, patch, 1 for a release or 0 for a beta, then the beta's numbers (`:84-105`); a beta therefore sorts before its release. `newer` compares the tuples (`:328-331`). The running `2.0.3` and found `2.0.4` are constructed.
 
@@ -36,9 +36,9 @@ Source revision: `sglang-omni origin/main@4aa4086b`. No release check, network r
 
 本章附录跟一个没有更新源的发布版本。它装不了新版本，只能读 GitHub 的 Release 再告诉你。出处是公开代码 `Voxt/updates_github.go`、`Voxt/updates_view_state.go`、`Voxt/updates.go`、`Voxt/internal/settings/settings.go`，以及 `Voxt/docs/release.md` 里的公开说明。能原地更新的版本在第 11 章第 6 步和第 37 章；本章只讲只会告诉你的那条路。
 
-第 1 步是限制。`releaseUpdates` 是没有更新源的发布版本的更新服务；它报 `CheckOnly: true`，所以什么都不装（`updates_github.go:226-238`；`updates_view_state.go:56-58`）。两条检查都走到它：用户点的 `Check for Updates…`（`CheckNow`，`:253`）和后台检查（`CheckBackground`，`:255-259`）。构造的版本是 `2.0.3`。
+第 1 步是限制。`releaseUpdates` 是没有更新源的发布版本的更新服务（更新源就是 app 该去下载新版本的服务器）；它报 `CheckOnly: true`，所以什么都不装（`updates_github.go:226-238`；`updates_view_state.go:56-58`）。两条检查都走到它：用户点的 `Check for Updates…`（`CheckNow`，`:253`）和后台检查（`CheckBackground`，`:255-259`）。构造的版本是 `2.0.3`。
 
-第 2 步是清单。app 用 GET 读 GitHub 的发布清单（`:45`，`:134-165`），只留 tag 匹配 `voxt-vX.Y.Z`、`voxt-vX.Y.Z-beta.N`、或合并 beta `voxt-vX.Y.Z-beta.YYYYMMDD.N`，且不是草稿的版本（`:79-105`，`:169-195`；`updates_github_test.go:195-235`）。beta（prerelease 或 beta 版本）在 Beta 更新关着时跳过（`:178-181`）。版本号最高的胜出（`:182-193`）；回答最多读 8 MiB（`:59-62`，`:158`）。列出的版本是构造的。
+第 2 步是清单。app 用 GET 读 GitHub 的发布清单（`:45`，`:134-165`），只留 tag（Release 的名字）匹配 `voxt-vX.Y.Z`、`voxt-vX.Y.Z-beta.N`、或合并 beta `voxt-vX.Y.Z-beta.YYYYMMDD.N`，且不是草稿的版本（`:79-105`，`:169-195`；`updates_github_test.go:195-235`）。beta（prerelease 或 beta 版本）在 Beta 更新关着时跳过（`:178-181`）。版本号最高的胜出（`:182-193`）；回答最多读 8 MiB（`:59-62`，`:158`）。列出的版本是构造的。
 
 第 3 步是比大小。一个版本是六个数：大号、中号、小号，正式版记 1、beta 记 0，再是 beta 的数字（`:84-105`）；所以 beta 排在同号的正式版前面。`newer` 逐项比较这个元组（`:328-331`）。你跑的 `2.0.3` 和找到的 `2.0.4` 是构造的。
 
