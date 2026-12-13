@@ -1,0 +1,25 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 44-named-axes-layout
+---
+import NamedAxes from '../../../components/ml-sys/NamedAxes.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-44-named-axes-layout');
+
+<NamedAxes client:load {...mlSysNeighbors('44-named-axes-layout')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 uses `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `kernels/data_layout.md:166-192`, and `mlc-ai/modern-gpu-programming-for-mlsys@3a24144defa6da03d4ab8a1dfcf513b18007d15f`, `chapter_data_layout/index.md:173-205`. TMEM has 128 lane rows and up to 512 32-bit columns. The source's accumulator occupies 128 × 256. Its layout is `S[(128,256):(1@TLane,1@TCol)]`, so a position returns both `TLane=row` and `TCol=col`, not one integer. The ordinary `8 × 16` row-major comparison is `S[(8,16):(16@m,1@m)]`; the constructed row-2, column-3 selection maps to `2 × 16 + 3 = 35@m`. The TMEM selection returns the constructed coordinate pair `2@TLane + 3@TCol`. The 8 × 8 grid is a schematic axis diagram, not a cell-count or scale drawing. No model or GPU ran.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步使用 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `kernels/data_layout.md:166-192`，以及 `mlc-ai/modern-gpu-programming-for-mlsys@3a24144defa6da03d4ab8a1dfcf513b18007d15f` 的 `chapter_data_layout/index.md:173-205`。TMEM 有 128 个 lane 行和最多 512 个 32-bit 列。来源中的 accumulator 占 128 × 256。它的布局是 `S[(128,256):(1@TLane,1@TCol)]`，所以一个位置同时返回 `TLane=row` 和 `TCol=col`，而不是一个整数。普通的 `8 × 16` row-major 对照是 `S[(8,16):(16@m,1@m)]`；构造的第 2 行、第 3 列选择映射到 `2 × 16 + 3 = 35@m`。TMEM 选择返回构造的坐标对 `2@TLane + 3@TCol`。8 × 8 网格只是轴的示意图，不代表格子数量或比例。本例没有运行模型或 GPU。
+
+</details>

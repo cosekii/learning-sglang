@@ -23,7 +23,7 @@ export const mlSysParts: Part[] = [
   { id: 'asynchronousRl', title: 'Asynchronous RL', blurb: 'Bound rollout work by version, then train on the oldest results.', titleZh: '异步 RL', blurbZh: '按版本限制 rollout 工作量，再把最早创建的结果交给 trainer。' },
   { id: 'benchmarkDrivers', title: 'Benchmark workloads', blurb: 'Choose when requests arrive, what each row contains and which returned tokens count.', titleZh: 'Benchmark 负载', blurbZh: '决定请求何时到达、每行包含什么，以及哪些返回 token 进入指标。' },
   { id: 'modelLoading', title: 'Load model weights', blurb: 'Map checkpoint tensors into the parameters the model actually runs.', titleZh: '装入模型权重', blurbZh: '把 checkpoint 中的张量装进模型实际运行的参数。' },
-  { id: 'dataLayout', title: 'Map values to storage', blurb: 'Locate values with strides, transpose views, keep each tile together, then spread column reads across banks.', titleZh: '把值映射到存储', blurbZh: '用 stride 找到值、转置视图、连续存放 tile，再把一列读取分散到不同 bank。' },
+  { id: 'dataLayout', title: 'Map values to storage', blurb: 'Locate values with strides, transpose views, spread bank reads, then name coordinates and physical copies.', titleZh: '把值映射到存储', blurbZh: '用 stride 找到值、转置视图、分散 bank 读取，再写出具名坐标和物理副本。' },
 ];
 
 export const mlSysChapters: Chapter[] = [
@@ -70,6 +70,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'modelLoading', slug: '41-weight-loading', title: 'From checkpoint tensors to attention inputs', hook: 'Pack Q, K and V into qkv_proj, then split one projection back into three attention inputs.', titleZh: '从 checkpoint 张量到 attention 输入', hookZh: '把 Q、K、V 装进 qkv_proj，再把一次投影拆回三个 attention 输入。', ready: false },
   { part: 'modelLoading', slug: '42-state-dict', title: 'From state_dict names to stored weights', hook: 'Sum every state_dict name, then ask which names share storage.', titleZh: '从 state_dict 名字到实际权重', hookZh: '先按 state_dict 的名字求和，再问哪些名字共享存储。', ready: false },
   { part: 'dataLayout', slug: '43-shape-stride-layout', title: 'From matrix cells to storage addresses', hook: 'Use strides to locate values, transpose views, map each tile, then spread one column across eight banks.', titleZh: '从矩阵格到存储地址', hookZh: '用 stride 找到值、转置视图、映射 tile，再把一列读取分散到 8 个 bank。', ready: false },
+  { part: 'dataLayout', slug: '44-named-axes-layout', title: 'Named coordinates beyond linear addresses', hook: 'Use lane and column for TMEM, then ask why one fragment needs both lane ID and slot.', titleZh: '线性地址之外的具名坐标', hookZh: '用 lane 和 column 定位 TMEM，再看一个 fragment 为什么还需要 lane ID 和 slot。', ready: false },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

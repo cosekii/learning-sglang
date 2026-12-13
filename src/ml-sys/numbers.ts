@@ -2447,3 +2447,34 @@ if (DATA_LAYOUT_SWIZZLE_ROW_ONE.map((cell) => cell.logicalColumn).join(',') !== 
 if (DATA_LAYOUT_NAMED_AXES_EXAMPLE.logical !== 43 || DATA_LAYOUT_NAMED_AXES_EXAMPLE.laneId !== 21 || DATA_LAYOUT_NAMED_AXES_EXAMPLE.fragmentSlot !== 1) {
   throw new Error('data-layout named-axes preview drifted');
 }
+
+// Chapter 44 Step 1: linear @m addressing versus TMEM's two named axes.
+// Sources: Awesome kernels/data_layout.md:166-192 and MLC lines 173-205.
+export const NAMED_AXES_TMEM = {
+  laneRows: 128,
+  maxColumns: 512,
+  accumulatorRows: 128,
+  accumulatorColumns: 256,
+  columnBits: 32,
+  exampleRow: 2,
+  exampleColumn: 3,
+  linearRows: 8,
+  linearColumns: 16,
+  get linearAddress() { return this.exampleRow * this.linearColumns + this.exampleColumn; },
+};
+export const NAMED_AXES_TMEM_SCHEMATIC_CELLS = Array.from({ length: 64 }, (_, index) => ({
+  row: Math.floor(index / 8),
+  column: index % 8,
+}));
+export const NAMED_AXES_LINEAR_CELLS = Array.from({ length: NAMED_AXES_TMEM.linearRows * NAMED_AXES_TMEM.linearColumns }, (_, index) => ({
+  row: Math.floor(index / NAMED_AXES_TMEM.linearColumns),
+  column: index % NAMED_AXES_TMEM.linearColumns,
+  address: index,
+}));
+
+if (NAMED_AXES_TMEM.linearAddress !== 35 || NAMED_AXES_LINEAR_CELLS.length !== 128 || NAMED_AXES_TMEM_SCHEMATIC_CELLS.length !== 64) {
+  throw new Error('named-axes TMEM example drifted');
+}
+if (NAMED_AXES_TMEM.accumulatorRows !== NAMED_AXES_TMEM.laneRows || NAMED_AXES_TMEM.accumulatorColumns * 2 !== NAMED_AXES_TMEM.maxColumns) {
+  throw new Error('named-axes TMEM extents drifted');
+}

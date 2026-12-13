@@ -1,3 +1,19 @@
+## 2026-12-12 23:33 PST · lane k2 · ML Systems Ch.44 Step 1：TMEM 的两个坐标
+
+- **范围与选单**：开始 HEAD＝`3041dd94`，工作树干净。按主人指定续作 **Ch.44 `named-axes-layout` Step 1**，把 slug／编号接入 roster，不改第 1 本受保护英文、其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。最新回归仍只有 `Uncaught (exit 1)`，没有具体布局失败行。
+- **机制与来源**：固定 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `kernels/data_layout.md:166-192` 和 `mlc-ai/modern-gpu-programming-for-mlsys@3a24144defa6da03d4ab8a1dfcf513b18007d15f` 的 `chapter_data_layout/index.md:173-205`。TMEM 有 128 个 lane 行、最多 512 个 32-bit 列，accumulator 占 128 × 256。普通 `8 × 16` row-major 把构造的 `(2,3)` 映射为 `2×16+3=35@m`；TMEM 对同一选择返回 `2@TLane + 3@TCol`，不是一个整数。`8 × 8` 网格只示意两个轴，不代表实际格数或比例。
+- **图与整改**：六相依次演线性地址、TMEM 实际尺寸、accumulator、线性代入、TMEM 两坐标代入和下一问题。初审发现手机漏掉 32-bit 列宽、预览提前给未推导数值、脚本转义误删 caption 的字母 s 及父子画布高度不一致；已逐项修复。终态保留 `35@m` 与 `2@TLane + 3@TCol` 的对照，收尾只问 cell 43 为什么需要 lane ID 和 fragment slot，把推导留给 Step 2。
+- **文本复审边界**：general reviewer 复核后剩余 scoped must-fix **0**；独立 newcomer 以 `newcomer: current transcript only` 复读，剩余内容洞 **0**。这些是作者侧文本与 DOM 证据，不是协调 verdict、真实儿童冷读或整步完成结论。**EVAL 第 0 节 R6 与十二项 #4／#5 不评分，不记 12/12。** scoped M/S/F/X＝**1/0/0/0**，仅表示 DOM 机制变化。
+- **最终硬门**：最终 `ready:false` 树上 `npm run build` **130 页**通过。Ch.44 transcript 连续两次 SHA-256 均为 `d8828d9de02746d92e689da46dc5ca956983d9b3755a87178c1eb4a9d5a17f48`，**1 步、0 flags**；Step 1 readability **0 机械问题**；deep-check **ok（1 step）**；zh-check **all clear**；英文整章及中文 Step 1 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 检查使用临时 `ready:true`，结束后已恢复 `ready:false` 并移除生成索引。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/ml44-audit/report-s1.json` 记录 **10 stage entries、48 ordinary＋2 reduced＝50 stage states、8 deep entries、`failures=[]`**，最低可见 SVG 为桌面 **11.000017 CSS px**、手机 **10.08 CSS px**，手机 controls 最大底边 **821.65625 px**。单步草稿只覆盖 direct 入口，不伪造章内 previous；另含英中三宽手机、reduced-motion 和英中四宽 drawer。探针核对 128 个线性格、64 个示意格、真实 TMEM 尺寸、两组映射、caption／ARIA、文字出界／重叠、颜色变量、字号、手机纵向预算和 drawer 焦点／公式／表格。复跑：`STEP=1 BASE=http://localhost:4988/learning-sglang/ml-sys/ch/44-named-axes-layout/ node scripts/ml44-step-audit.mjs`。
+- **图像、环境与剩余**：代表图 `.bot/out/ml44-audit/s1-en-1440-direct-final.png` 和 `.bot/out/ml44-audit/s1-zh-390-direct-final.png` 已生成并由探针验明 `01 / 01` 终相；当前模型不能读取 PNG，**PNG 视觉检查和真实儿童冷读继续 unrun**。未运行模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。自起 **4988** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4988`，打开 `http://localhost:4988/learning-sglang/ml-sys/ch/44-named-axes-layout/?step=1`。下一单元制作 Step 2，从 `row=5,column=3` 推出 cell 43 的 lane ID 21 和 fragment slot 1，不自行把本章改为 ready。
+
+**本轮总结（≤5 行）**：lane k2 新增 Ch.44 Step 1，用 `(2,3)` 对照线性 `35@m` 与 TMEM 的 `2@TLane + 3@TCol`。
+文本 reviewer 和 newcomer 均无剩余内容洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 50 stage states＋8 deep states 零失败，含 32-bit 手机记录和 reduced-motion。R6／#4／#5、PNG 与真实儿童冷读未评分；Ch.44 保持 `ready:false`。
+
+---
+
 ## 2026-12-12 23:03 PST · lane k2 · ML Systems Ch.43 Step 4：XOR 把一列分散到 8 个 bank
 
 - **范围与选单**：开始 HEAD＝`d3032d76`，工作树干净。Direction 指定的 Ch.40 Step 4 以及后续 Ch.41、Ch.42、Ch.43 Steps 1–3 均已推；最新回归只有 `Uncaught (exit 1)`，没有具体布局失败行。本轮只新增 **Ch.43 Step 4** 和调整 Step 3→4 接缝，同步 numbers、双语 deep／MDX、z2s-map、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本章最终恢复 `ready:false`，`transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
