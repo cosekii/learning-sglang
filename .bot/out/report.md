@@ -14,6 +14,24 @@
 build 135、transcript 6 步 0 flag、readability 0、deep-check／zh-check、英全章与中文 Step 4 三宽 mobile、diff --check 全过。
 PNG 未目检，真实儿童冷读与人工视觉未跑；Ch.43 仍 `ready:false`。
 已推 `667e569e` 到 `origin/tutorials`。
+---
+
+## 2026-12-13 12:17 PST · lane k1 · Omni Ch.22 Step 2：新控制接着旧历史生成 A4
+
+- **范围与选单**：开始 HEAD＝`93d39f93`，工作树干净。direction 指定的 Omni-114 已有已推材料，上一报告明确接续 **Ch.22 Step 2**，因此不返工待审批次。本单元只制作 Step 2 和 Step 1→2 接缝，同步共享数字、双语 deep／MDX、规划状态、定向审计、生成 transcript 和本报告；不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/omni/chapters.ts` 与 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
+- **机制与来源**：固定 `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`。seq=4 回答 A3 后，`previous_tokens = A3`、`frame_index = 4`。configure 把 role 从空值改为 `drums`、style 从空值改为 12 个 3、seed 从 42 改为 1,234，但不调用 `reset_streams`，所以这两项历史在 A4 前不变。seq=5 读取输入 A5、新控制和 A3 历史，生成 A4；随后 `previous_tokens` 写入 A4，`frame_index` 增加到 5。已经发给 app 的 A3 音频是另一份声音数据，不是模型 tokens，也不会被改写。依据 `engine.py:114-149`、`depthformer.py:378-441,444-455,515-518,539-594` 和公开测试 `test_session_hooks.py:213-242`；未运行 Python 测试、服务器、模型或 GPU。
+- **易读整改与复审**：初稿把 `previous_tokens = A3 → A4` 与「configure 保留」并排，容易被读成 configure 直接把 A3 改成 A4，也没有解释 style、seed 或 tokens 与声音的区别。顺序文字冷读初报 **6 洞**。最终舞台明确 `previous_tokens = 保存的模型值 · 不是声音`，依次写出 seq=4 后、configure、seq=5 读取、seq=5 后；style 写成「12 个值，都是 3」，seed 解释为随机选择的起点，A3 音频与模型 tokens 分开。模拟顺序冷读终审 **PASS，内容洞 0**。R1：「seq=5 用新控制、A3 保存的模型值和帧 4 生成 A4，再把 A4 留给下一次回答；A3 已发出的声音不变。」作者侧记 **R1–R5＝10/10、原十二项非视觉项＝20/20、文本洞 0、最终 DOM／几何洞 0**；R6、#4／#5、PNG 与真实儿童冷读 unrun，不记整步总分。scoped M/S/F/X＝**1/0/0/0**。
+- **独立复审**：`pstack-reviewer` 因配置模型不存在未运行；general fallback 核对来源、时间顺序、双语 deep、接缝和 DOM 证据，初审只指出中文「其他流行」误写。改成「其他流的数据行」后，最终 **scoped GO，剩余 must-fix 0、内容洞 0、DOM／几何显示洞 0**。这不是协调 verdict、PNG 验收或真实儿童验收。
+- **最终机械门**：最终 `ready:false` 树上 `npm run build` **135 页**通过。scoped 检查临时使用 `ready:true`，结束后已恢复并移除 transcript 索引。Ch.22 transcript 连跑两次 SHA-256 均为 `89badcb5377550977281a69cf763506c1c453799ae9610a6bd2d5a18c3a381e8`，**2 步、0 flags**；Step 2 readability **0 机械问题**；deep-check **ok（2 steps）**；zh-check **all clear**；英文整章及中文 Step 2 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **逐相、入口、drawer 与回归**：`.bot/out/omni22-audit/report-s2.json` 记录 **13 stage entries、44 ordinary＋2 reduced＝46 stage states、8 deep entries、`failures=[]`**，覆盖英中桌面、英中三宽手机、direct／previous、reduced-motion 和英中四宽 drawer。探针逐相核对控制写入、历史保留、A4 读取、生成后推进、A3 音频身份、caption／ARIA、出界／重叠、字号、手机控件和 drawer 焦点／公式／表格。最低可见 SVG 桌面 **10.999997 CSS px**、手机 **10.591974 CSS px**，手机 controls 最大底边 **841.96875 px**。Step 1 回归为 **10 entries、32 ordinary＋2 reduced＝34 states、8 deep entries、`failures=[]`**。复跑：`STEP=2 TOTAL=2 BASE=http://localhost:4966/learning-sglang/omni/ch/22-magenta-rt3-live-controls/ node scripts/omni22-step-audit.mjs`。
+- **负控、图像、环境与剩余**：最终 `NEGATIVE=1 SKIP_DEEP=1 STEP=2 TOTAL=2 OUT=.bot/out/omni22-negative-s2-final ...` 在四相均检出 `7,680 ≠ 7,681`，shell 断言进程退出码严格为 **1**。代表图 `.bot/out/omni22-audit/s2-en-1440-direct-final.png`、`.bot/out/omni22-audit/s2-zh-390-direct-final.png` 和 `.bot/out/omni22-audit/s2-deep-zh-390.png` 已生成并由探针验明 `02 / 02`、终相和 drawer 状态；当前模型不支持 PNG 输入，**PNG 视觉检查、R6、#4／#5 与真实儿童冷读继续 unrun**。未运行真实 SGLang-Omni、公开 Python 测试、Realtime session、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4966** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4966`，打开 `http://localhost:4966/learning-sglang/omni/ch/22-magenta-rt3-live-controls/?step=2`。下一单元制作 Step 3，沿用 A5 介绍 role、style、audio 三个 guidance scales 怎样改变下一帧，不自行把本章改为 ready。
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.22 Step 2：configure 改控制但保留 A3 tokens 与帧 4，seq=5 用它们生成 A4，再把历史推进到 A4／5。
+模拟顺序冷读 0 洞，fallback reviewer 终审 scoped GO、must-fix 0；build、双跑 transcript、readability、deep-check、zh-check、mobile 通过。
+矩阵 46 stage states＋8 deep states 零失败，Step 1 回归 34 states 零失败，负控退出码 1。
+R6、#4／#5、PNG 与真实儿童冷读 unrun；Ch.22 保持 `ready:false`，下一单元制作 guidance scales。
+
+---
 
 ## 2026-12-13 11:40 PST · lane k1 · Omni Ch.22 Step 1：鼓声更新先等 A3
 

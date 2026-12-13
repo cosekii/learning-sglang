@@ -8,7 +8,9 @@
   import {
     MRT3_SAMPLES_PER_CHANNEL, MRT3_CONTROL_UPDATE_SEQ, MRT3_CONTROL_EFFECT_SEQ,
     MRT3_CONTROL_ROLE, MRT3_CONTROL_UPDATE_SAMPLE, MRT3_CONTROL_SEQ4_ANSWERED_SAMPLE,
-    MRT3_CONTROL_SEQ5_ANSWERED_SAMPLE,
+    MRT3_CONTROL_SEQ5_ANSWERED_SAMPLE, MRT3_CONTROL_STYLE_TOKEN,
+    MRT3_CONTROL_STYLE_TOKEN_COUNT, MRT3_CONTROL_DEFAULT_SEED, MRT3_CONTROL_SEED,
+    MRT3_CONTROL_NEXT_FRAME_INDEX, MRT3_CONTROL_AFTER_FRAME_INDEX,
   } from '../../omni/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -16,6 +18,9 @@
   const steps = [{
     caption: "The drums update waits for A3's answer. It takes effect on the next answer, A4.",
     captionZh: '鼓声更新先等 A3 的回答。它在下一次回答 A4 时生效。',
+  }, {
+    caption: `The update replaces the controls, not the stream's history. A4 uses new controls, A3's saved model values, and next frame number ${MRT3_CONTROL_NEXT_FRAME_INDEX}.`,
+    captionZh: `更新替换控制，不清空流的历史。A4 用新控制、A3 保存的模型值和帧号 ${MRT3_CONTROL_NEXT_FRAME_INDEX}。`,
   }];
   const panels = [{
     seq: MRT3_CONTROL_UPDATE_SEQ,
@@ -58,18 +63,19 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNT = 4, PHASE_MS = 1800, REST_MS = 2400;
+  const PHASE_COUNTS = [4, 4], PHASE_MS = 1800, REST_MS = 2400;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
+    const count = PHASE_COUNTS[step];
     phase = 0;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = PHASE_COUNT - 1; return; }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
       phase = 0;
-      for (let i = 1; i < PHASE_COUNT; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
-      const ms = PHASE_COUNT * PHASE_MS + REST_MS;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
       timers.push(setTimeout(run, ms));
       nextLap(ms);
     };
@@ -83,11 +89,12 @@
   const current = (seq: number) => phase === panelPhase(seq);
 </script>
 
-<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNT - 1}>
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}
       data-update-sample={MRT3_CONTROL_UPDATE_SAMPLE} data-role={MRT3_CONTROL_ROLE}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 238 : 640} y={phone ? 14 : 16} label={t('loops', '循环')} />{/if}
+      {#if step === 0}
       <text x={phone ? 14 : 30} y={phone ? 18 : 28} class="title">{t(phone ? 'DRUMS WAIT FOR A3' : 'THE DRUMS UPDATE WAITS FOR A3', phone ? '鼓声更新先等 A3' : '鼓声更新先等 A3 的回答')}</text>
       <text x={phone ? 14 : 30} y={phone ? 42 : 58} class="pt">·</text>
       <text x={phone ? 26 : 42} y={phone ? 42 : 58} class="small">{t(phone ? 'control update = new role setting · not audio' : 'control update = a new role setting, not an audio frame', phone ? '控制更新 = 新 role 设置 · 不是音频' : '控制更新 = 新的 role 设置，不是音频帧')}</text>
@@ -152,6 +159,91 @@
           </g>
         {/if}
         <text x="160" y="326" text-anchor="middle" class="footnote">{t('public control test · source-derived · not run', '公开控制测试 · 按源码推演 · 未运行')}</text>
+      {/if}
+      {:else}
+      <text x={phone ? 14 : 30} y={phone ? 18 : 28} class="title">{t(phone ? 'NEW CONTROLS' : 'NEW CONTROLS, SAME STREAM HISTORY', phone ? '新控制 · 历史不变' : '新控制，流的历史不变')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 42 : 58} class="pt">·</text>
+      <text x={phone ? 26 : 42} y={phone ? 42 : 58} class="small">{t('previous_tokens = saved model values · not sound', 'previous_tokens = 保存的模型值 · 不是声音')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 62 : 80} class="pt">·</text>
+      <text x={phone ? 26 : 42} y={phone ? 62 : 80} class="small">{t(phone ? 'frame_index = next frame # · from 0' : 'frame_index = next frame number · count from 0', phone ? 'frame_index = 下一帧编号 · 从 0 数' : 'frame_index = 下一帧的编号 · 从 0 开始数')}</text>
+
+      {#if !phone}
+        <g data-step2-controls data-applied={phase >= 1 ? 'yes' : 'no'}>
+          <rect x="30" y="96" width="660" height="96" rx="10" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2 : 1} />
+          <text x="48" y="116" class="small strong">{t('STREAM A · CONTROLS', '流 A · 控制')}</text>
+          <text x="672" y="116" text-anchor="end" class="tag">{t('configure = write controls into this stream', 'configure = 把控制写入这条流')}</text>
+          <text x="48" y="140" class="code">{t('before', '前')}: role — · style — · seed {MRT3_CONTROL_DEFAULT_SEED}</text>
+          {#if phase >= 1}
+            <text x="48" y="164" class="code">{t('after', '后')}: role {MRT3_CONTROL_ROLE} · {t(`style = ${MRT3_CONTROL_STYLE_TOKEN_COUNT} values, all ${MRT3_CONTROL_STYLE_TOKEN}`, `style = ${MRT3_CONTROL_STYLE_TOKEN_COUNT} 个值，都是 ${MRT3_CONTROL_STYLE_TOKEN}`)} · seed {fmt(MRT3_CONTROL_SEED)}</text>
+          {:else}
+            <text x="48" y="164" class="code">{t('after', '后')}: {t('waiting for seq=5', '等待 seq=5')}</text>
+          {/if}
+          <text x="48" y="184" class="tag">{t('— = none · style = music-guiding numbers · seed = random-choice start', '— = 未选 · style = 引导音乐的数字 · seed = 随机选择的起点')}</text>
+        </g>
+        <g data-step2-history data-previous={phase >= 3 ? 'A4' : 'A3'} data-frame={phase >= 3 ? MRT3_CONTROL_AFTER_FRAME_INDEX : MRT3_CONTROL_NEXT_FRAME_INDEX}>
+          <rect x="30" y="206" width="320" height="136" rx="10" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 ? 2 : 1} />
+          <text x="48" y="228" class="small strong">{t('HISTORY = earlier work the next answer reads', '历史 = 下一份回答读取的早前工作')}</text>
+          <text x="48" y="252" class="code">after seq=4: previous_tokens = A3</text>
+          <text x="48" y="276" class="code">frame_index = {MRT3_CONTROL_NEXT_FRAME_INDEX} · {t('configure keeps both', 'configure 保留两者')}</text>
+          {#if phase >= 2}<text x="48" y="300" class="small strong">{t(`seq=5: A4 reads A3 + frame ${MRT3_CONTROL_NEXT_FRAME_INDEX}`, `seq=5：A4 读取 A3 和帧 ${MRT3_CONTROL_NEXT_FRAME_INDEX}`)}</text>{/if}
+          {#if phase >= 3}<text x="48" y="324" class="code">after seq=5: tokens A4 · frame_index = {MRT3_CONTROL_AFTER_FRAME_INDEX}</text>{/if}
+        </g>
+        <g data-step2-sound data-delivery="sent">
+          <rect x="370" y="206" width="320" height="136" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="388" y="228" class="small strong">{t('ALREADY SENT · A3 SOUND', 'A3 声音 · 已发出')}</text>
+          <text x="388" y="252" class="small">{t('A3 answer audio = sound values with the app', 'A3 回答音频 = 已发给 app 的声音值')}</text>
+          <text x="388" y="276" class="small">{t("not A3's saved model tokens", '不是 A3 保存的模型 tokens')}</text>
+          <text x="388" y="300" class="tag">{t('sent before seq=5 · not rewritten', 'seq=5 前已发出 · 不会被改写')}</text>
+        </g>
+        {#if phase >= 2}
+          <g data-step2-result="a4">
+            <text x="360" y="370" text-anchor="middle" class="small strong">{t('seq=5 · INPUT A5 + new controls + A3 history → A4', 'seq=5 · 输入 A5 + 新控制 + A3 历史 → A4')}</text>
+          </g>
+        {/if}
+        {#if phase >= 3}
+          <text x="360" y="398" text-anchor="middle" class="small strong">{t('A4 becomes history · A3 sound stays sent', 'A4 成为历史 · A3 声音保持已发出')}</text>
+          <text x="360" y="426" text-anchor="middle" class="small strong">{t('How much should role, style, and input audio change A5?', 'role、style 和输入音频对 A5 的影响各有多强？')}</text>
+        {/if}
+        <text x="360" y="454" text-anchor="middle" class="footnote">{t('Public control example · configure preserves A3 history before A4', '公开控制示例 · configure 在 A4 前保留 A3 历史')}</text>
+        <text x="360" y="470" text-anchor="middle" class="footnote">{t('Source-derived state changes · no Python test, model or GPU run', '按源码推演状态变化 · 未运行 Python 测试、模型或 GPU')}</text>
+      {:else}
+        <g data-step2-controls data-applied={phase >= 1 ? 'yes' : 'no'}>
+          <rect x="8" y="74" width="304" height="82" rx="8" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2 : 1} />
+          <text x="16" y="91" class="tag strong">{t('STREAM A · configure = write controls', '流 A · configure = 写入控制')}</text>
+          <text x="16" y="109" class="tag">{t('before', '前')}: role — · style — · seed {MRT3_CONTROL_DEFAULT_SEED}</text>
+          {#if phase >= 1}
+            <text x="16" y="127" class="tag">{t('after', '后')}: role {MRT3_CONTROL_ROLE} · {t(`style = ${MRT3_CONTROL_STYLE_TOKEN_COUNT} values, all ${MRT3_CONTROL_STYLE_TOKEN}`, `style = ${MRT3_CONTROL_STYLE_TOKEN_COUNT} 个值，都是 ${MRT3_CONTROL_STYLE_TOKEN}`)} · seed {fmt(MRT3_CONTROL_SEED)}</text>
+          {:else}
+            <text x="16" y="127" class="tag">{t('after', '后')}: {t('waiting for seq=5', '等待 seq=5')}</text>
+          {/if}
+          <text x="16" y="145" class="tag">{t('— = none · style = music data · seed = random start', '— = 未选 · style = 音乐数据 · seed = 随机起点')}</text>
+        </g>
+        <g data-step2-history data-previous={phase >= 3 ? 'A4' : 'A3'} data-frame={phase >= 3 ? MRT3_CONTROL_AFTER_FRAME_INDEX : MRT3_CONTROL_NEXT_FRAME_INDEX}>
+          <rect x="8" y="164" width="148" height="88" rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 ? 2 : 1} />
+          <text x="16" y="181" class="tag strong">{t('HISTORY = old model work', '历史 = 早前模型工作')}</text>
+          <text x="16" y="199" class="tag">after seq=4: tokens=A3</text>
+          <text x="16" y="216" class="tag">frame_index={MRT3_CONTROL_NEXT_FRAME_INDEX} · {t('kept', '保留')}</text>
+          {#if phase >= 2}<text x="16" y="233" class="tag strong">{t('seq=5: A4 reads both', 'seq=5：A4 读取两者')}</text>{/if}
+          {#if phase >= 3}<text x="16" y="248" class="tag">after seq=5: A4 · {MRT3_CONTROL_AFTER_FRAME_INDEX}</text>{/if}
+        </g>
+        <g data-step2-sound data-delivery="sent">
+          <rect x="164" y="164" width="148" height="88" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="172" y="181" class="tag strong">{t('A3 SOUND · SENT', 'A3 声音 · 已发出')}</text>
+          <text x="172" y="199" class="tag">{t('sound values with app', '已发给 app 的声音值')}</text>
+          <text x="172" y="216" class="tag">{t('not model tokens', '不是模型 tokens')}</text>
+          <text x="172" y="233" class="tag">{t('sent · not rewritten', '已发出 · 不改写')}</text>
+        </g>
+        {#if phase >= 2}
+          <g data-step2-result="a4">
+            <text x="160" y="270" text-anchor="middle" class="small strong">{t('A5 + new controls + A3 history → A4', 'A5 + 新控制 + A3 历史 → A4')}</text>
+          </g>
+        {/if}
+        {#if phase >= 3}
+          <text x="160" y="288" text-anchor="middle" class="small strong">{t('A4 → history · A3 sound stays sent', 'A4 → 历史 · A3 声音保持已发出')}</text>
+          <text x="160" y="306" text-anchor="middle" class="small strong">{t('How much should role, style + input change A5?', 'role、style 和输入对 A5 的影响有多强？')}</text>
+        {/if}
+        <text x="160" y="326" text-anchor="middle" class="footnote">{t('source-derived state changes · not run', '按源码推演状态变化 · 未运行')}</text>
+      {/if}
       {/if}
     </svg>
   </div>

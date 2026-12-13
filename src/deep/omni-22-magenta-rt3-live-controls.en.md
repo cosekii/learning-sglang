@@ -44,6 +44,61 @@ The public test updates `seed = 1234`, `magenta_rt3.role = drums` and `magenta_r
 
 ### Next
 
-The planned Step 2 keeps the same update and asks which old stream state remains unchanged when the new role, style tokens and seed reach the model. That following step is not yet ready.
+Step 2 keeps the same update and follows `previous_tokens`, `frame_index` and the A3 sound already sent. It shows which old stream state remains unchanged when the new role, style tokens and seed reach the model.
 
 Sources on `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`: `docs/cookbook/magenta_rt3.md:33-35`; `sglang_omni/models/magenta_rt3/realtime.py:57-69,159-190`; `sglang_omni/models/magenta_rt3/session_hooks.py:121-135,173-190,255-263`; `sglang_omni/models/magenta_rt3/engine.py:115-149`; `tests/unit_test/magenta_rt3/test_session_hooks.py:213-242`.
+
+## Step 2 · New controls, preserved history
+
+> **In one line:** Configure replaces the control values without resetting the stream's A3 tokens or next-frame position, so seq=5 uses both the new controls and that history to answer A4.
+
+### On the stage
+
+- History means earlier model work that the next answer reads. This slide follows two history fields. `previous_tokens = A3` is shorthand for the model tokens produced while answering input A3; tokens are numerical model values, not the PCM sound. `frame_index = 4` is the next frame number, counted from zero.
+- The same A3 answer also has an audio representation. The separate `A3 SOUND` card is the sound already sent to the app. It is not the `previous_tokens` record, and the control update does not rewrite that sent audio.
+- Before configure, role and style are `—`, meaning no role or style was chosen; the source calls these values masked. The default seed is 42. Configure writes the public update: role `drums`, 12 style values that are all 3, and seed `1,234`. The source writes that style record as `[3] × 12`. On the stage, style means numbers that guide the music, and seed is the starting number for the model's random choices.
+- The history panel keeps the seq=4 state visible: `previous_tokens = A3` and `frame_index = 4`. Configure keeps both. Seq=5 then reads input A5, the new controls and this A3 history to produce A4. A separate line records the state after seq=5: A4 tokens and `frame_index = 5`. Preserved history does not mean frozen history: configure preserves it before A4, then the A4 step advances it.
+
+### Formula
+
+$$f_n=n-1,\qquad f_5=5-1=4$$
+
+$$H_4=(p_4,f_4)=(\mathrm{A3},4)$$
+
+$$C_0=(\text{role }-,\ \text{style }-,\ \text{seed }42)$$
+
+$$C_1=(\text{role drums},\ \text{style }[3]\times12,\ \text{seed }1{,}234)$$
+
+$$\mathrm{A4}=\operatorname{step}(\mathrm{A5},C_1,H_4),\qquad H_5=(\mathrm{A4},5)$$
+
+| Symbol | Meaning | Value on stage |
+|---|---|---:|
+| $n$ | Input call's sequence number | 5 |
+| $f_n$ | Zero-based frame position used to answer call $n$ | $f_5=4$ |
+| $p_4$ | `previous_tokens` before the A4 step | A3 tokens |
+| $H_4$ | The two followed history fields before A4 | $(\mathrm{A3},4)$ |
+| $C_0,C_1$ | Controls before and after configure | $(-,-,42)$ and $(\mathrm{drums},[3]\times12,1{,}234)$ |
+
+### The numbers on the stage
+
+| Moment | Controls | `previous_tokens` | `frame_index` | A3 sound |
+|---|---|---|---:|---|
+| Before configure | role `—`, style `—`, seed `42` | A3 | 4 | Already sent |
+| After configure, before A4 | role `drums`, 12 style values all equal to 3 (source `[3] × 12`), seed `1,234` | A3, unchanged | 4, unchanged | Still sent |
+| After the A4 step | The new controls remain | A4 | 5 | Still sent |
+
+The frame position comes from Chapter 21's one-frame lag: seq=5 answers input frame 4. The public control test checks equal output codes through seq=4 and different codes at seq=5. This slide follows the state around that transition; it does not claim that the public test prints these two history fields.
+
+### How the source preserves and advances history
+
+`MagentaRT3StreamEngine.configure` passes role, style tokens, guidance and sampling values into `configure_streams`, then updates the row's control record. `configure_streams` replaces the style and conditioning embeddings and sampling fields. It does not call `reset_streams`, so it does not reset `previous_tokens` or `frame_index` (`engine.py:114-149`; `depthformer.py:378-441`).
+
+During the frame step, the model reads `frame_index` and embeds `previous_tokens`. After sampling the new output, it writes the new tokens into `previous_tokens` and increments `frame_index` by one (`depthformer.py:444-455,515-518,539-594`). That is why the stage shows A3 and 4 before A4, then A4 and 5 afterwards.
+
+**Not expanded in this deep dive:** the attention caches, audio codes, forced codes, output codes, logits, style embeddings and conditioning embeddings are outside this slide. Configure also leaves the other stream rows untouched. This step follows only `previous_tokens`, `frame_index` and the already-sent A3 audio; it does not claim that every state tensor stays unchanged after A4 runs. No Python test, server, model or GPU was run.
+
+### Next
+
+The planned Step 3 uses the same stream and asks how much role, style and input audio should change A5. It will introduce the three guidance scales shown in the public parameter table. That following step is not yet ready.
+
+Sources on `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`: `docs/cookbook/magenta_rt3.md:35,108-123`; `sglang_omni/models/magenta_rt3/engine.py:114-149`; `sglang_omni/models/magenta_rt3/components/depthformer.py:378-441,444-455,515-518,539-594`; `tests/unit_test/magenta_rt3/test_session_hooks.py:213-242`.
