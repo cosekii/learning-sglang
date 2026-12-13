@@ -227,7 +227,7 @@
           phone ? t('Dictionary counts text · aliases · note', '词典：数正文 · 别名 · 备注') : t('Dictionary counts matches in term text · aliases · note', '词典：数词条正文 · 别名 · 备注里的匹配'),
           phone ? t('History counts the line it shows', '历史：数它显示的那一行') : t('History counts the matches in the one line it shows', '历史：数它显示的那一行里的匹配'),
           phone ? t('Meetings counts title · snippet', '会议：只数标题 · 摘要') : t('Meetings counts only the title · snippet', '会议：只数标题 · 摘要里的匹配'),
-          phone ? t('admits: name · desc · English source', '筛：名字 · 说明 · 英文原名') : t('Settings admits a row by name · description · English source', '设置按名字 · 说明 · 英文原名决定是否显示'),
+          phone ? t('admits: name · desc (row 2) · hidden English', '筛：名字 · 说明（第 2 行）· 隐藏英文') : t('Settings admits a row by name · description (row 2) · hidden English source', '设置按名字 · 说明（第 2 行）· 隐藏的英文原文决定显示'),
           phone ? t('Find in the prompt counts every match', '规则里的查找：数每一处匹配') : t('Find in the prompt counts every match in the whole rules text', '规则里的查找：数整段规则文字里的每一处'),
         ]}
         {@const pageShows = [
@@ -289,14 +289,14 @@
           <text x={lineX + (phone ? 138 : 170)} y={rowBY} class="tag">{t('shown, not counted', '只显示，不计数')}</text>
         {:else if i === 3}
           <text x={lineX} y={rowBY} class="mono" fill="var(--muted)">Start recording automatically</text>
-          <text x={lineX + (phone ? 200 : 212)} y={rowBY} class="tag">{t('by description', '靠说明')}</text>
+          <text x={lineX + (phone ? 200 : 212)} y={rowBY} class="tag">{phone ? t('desc: match', '说明有 meeting') : t('its description holds “meeting”', '说明里有 meeting')}</text>
         {/if}
         <text data-count x={phone ? 26 : 48} y={(phone ? 178 : 240) + extra} class="count">{t(`1 of ${n}`, `第 1 处，共 ${n} 处`)}</text>
         {#if $lang === 'en'}<text x={phone ? 76 : 120} y={(phone ? 178 : 240) + extra} class="detail">{t(`= the 1st of ${n} matches`, '')}</text>{/if}
         <text data-scope x={phone ? 26 : 48} y={(phone ? 198 : 262) + extra} class="detail">{pageMarks[i]}</text>
         <text data-shows x={phone ? 26 : 48} y={(phone ? 218 : 284) + extra} class="detail">{pageShows[i]}</text>
 
-        <text x={W / 2} y={H - 26} text-anchor="middle" class="detail">{phone ? t('Logs share; snippets don’t; settings use English.', '日志共用；片段不算；设置两行用英文原名。') : t('Meetings and logs share the box; snippets use a plain filter. Settings rows use their English source labels; Detect meetings is on.', '会议和日志共用这个框；片段用普通过滤；设置两行用英文原名；检测会议开着。')}</text>
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="detail">{phone ? t('Logs share; snippets don’t; settings in English.', '日志共用；片段不算；设置按英文画。') : t('Meetings and logs share the box; snippets use a plain filter. Settings rows are drawn in English; Detect meetings is on.', '会议和日志共用这个框；片段用普通过滤；设置两行按英文画；检测会议开着。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Source: find_marks.go; CHANGELOG #3869.', '出处：find_marks.go；CHANGELOG #3869。') : t('Source: find_marks.go; feature_prompts.go:99-120; settings_filter.go; meetings_page.go:35-40; CHANGELOG #3869.', '出处：find_marks.go；feature_prompts.go:99-120；settings_filter.go；meetings_page.go:35-40；CHANGELOG #3869。')}</text>
       {/if}
       <LoopProgress ms={lapMs} {lap} x={phone ? 64 : 640} y={phone ? 6 : 20} />
