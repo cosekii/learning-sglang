@@ -141,4 +141,4 @@ The stage does not draw the empty state, the shortcut editor, the source app ico
 
 ### Next
 
-This is the last appendix; the book ends here.
+The notes story ends here.
