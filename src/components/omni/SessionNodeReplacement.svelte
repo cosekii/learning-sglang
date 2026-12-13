@@ -366,9 +366,9 @@
             <text x="48" y="379" class="code">previous.close() → start()</text>
             <text x="48" y="401" class="tag">{t('old closes, then new starts · the pause remains 600 ms', '旧节点关闭，然后新节点启动 · 停顿保持 600 ms')}</text>
           {:else if phase === 4}
-            <text x="48" y="351" class="small strong">{t('PUBLIC TEST PROBE · language: auto', '公开测试探针 · language: auto')}</text>
+            <text x="48" y="351" class="small strong">{t('SOURCE-DERIVED · NOT RUN · language: auto', '源码推导 · 未运行 · language: auto')}</text>
             <text x="48" y="379" class="code">sentence_language("1, 2, 3.") = "Chinese"</text>
-            <text x="48" y="401" class="tag">{t('separate from reply B · this probe checks the language tag', '独立于回答 B · 这个探针检查语言标签')}</text>
+            <text x="48" y="401" class="tag">{t('source rule, not an executed probe · separate from reply B', '按源码推导，未执行测试 · 独立于回答 B')}</text>
           {:else}
             <text x="48" y="351" class="small strong">{t('CHAPTER RECAP', '本章回顾')}</text>
             <text x="48" y="379" class="code">profile 200 → open 400 → pending 600 → active 600</text>
@@ -377,8 +377,8 @@
         </g>
         <text x="360" y="502" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('adopt copied session_language only · pause 600 came from Step 3', 'adopt 只复制 session_language · 600 ms 来自第 3 步')}</text>
         <text x="360" y="526" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('Reply A stays finished; the launch profile stays 200 ms.', '回答 A 保持结束；启动 profile 保持 200 ms。')}</text>
-        <text x="360" y="544" text-anchor="middle" class="footnote">{t('Public test: first.session_language = "Chinese"; replacement.adopt(first).', '公开测试：first.session_language = "Chinese"；replacement.adopt(first)。')}</text>
-        <text x="360" y="560" text-anchor="middle" class="footnote">{t('synthesizers.py:311-313,348-351 · no server or model run', 'synthesizers.py:311-313,348-351 · 未运行服务器或模型')}</text>
+        <text x="360" y="544" text-anchor="middle" class="footnote">{t('Source-only test input: first.session_language = "Chinese"; replacement.adopt(first).', '仅作源码输入：first.session_language = "Chinese"；replacement.adopt(first)。')}</text>
+        <text x="360" y="560" text-anchor="middle" class="footnote">{t('synthesizers.py:311-313,348-351 · Python test not run', 'synthesizers.py:311-313,348-351 · 未运行 Python 测试')}</text>
       {:else}
         <rect x="18" y="86" width="264" height="64" rx="8" fill="var(--bg)" stroke="var(--line)" />
         <text x="30" y="104" class="small strong">{t(phase >= 3 ? 'OLD TTS · CLOSED' : 'OLD TTS · CURRENT', phase >= 3 ? '旧 TTS · 已关闭' : '旧 TTS · 未关闭')}</text>
@@ -400,7 +400,7 @@
             <text x="30" y="171" class="small strong">{t('CLOSE + START', '关闭并启动')}</text>
             <text x="30" y="188" class="code">previous.close() → start()</text>
           {:else if phase === 4}
-            <text x="30" y="171" class="small strong">{t('PUBLIC TEST PROBE', '公开测试探针')}</text>
+            <text x="30" y="171" class="small strong">{t('SOURCE-DERIVED · NOT RUN', '源码推导 · 未运行')}</text>
             <text x="30" y="188" class="code">"1, 2, 3." → "Chinese"</text>
           {:else}
             <text x="30" y="171" class="small strong">{t('CHAPTER RECAP', '本章回顾')}</text>

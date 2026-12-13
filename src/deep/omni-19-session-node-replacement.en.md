@@ -153,7 +153,7 @@ Sources: `sglang_omni/models/streaming_cascade/session.py:75-79,125-148,176-206`
 - The old TTS node starts this replay still open, with reply A done. Its `session_language` is `"Chinese"`, the user's language remembered by this node, and its pause was 400 ms.
 - The new TTS node is created but not started. It already has the 600 ms configuration from Step 3. Before `adopt`, its `session_language` is `None`. The pause does not come from `adopt`.
 - `adopt(previous)` performs one visible assignment: `new.session_language = previous.session_language`. The new value becomes `"Chinese"`. No reply A work is copied or resumed. Only after this copy does the old node close and the new node start, matching Step 3's order.
-- A separate public-test probe then checks `sentence_language("1, 2, 3.")`. This sentence is not another part of reply B. Under the launch profile's `language: auto`, the result is `"Chinese"`.
+- A source-derived check, not an executed probe, evaluates `sentence_language("1, 2, 3.")`. This sentence is not another part of reply B. Under the launch profile's `language: auto`, the source rule gives `"Chinese"`. The public Python test was not run.
 - The final recap keeps the whole chapter's state chain: profile 200, open 400, pending 600, active 600, with Chinese preserved. Only this session's TTS changed.
 
 ### Formula
@@ -178,9 +178,9 @@ $$\mathrm{sentence\_language}("1, 2, 3.")=L_1=\text{Chinese}\qquad(\mathrm{langu
 | Old TTS | `"Chinese"` | 400 ms | Reply A is finished; node is closed |
 | New TTS before `adopt` | `None` | 600 ms | Configuration exists without the remembered language |
 | New TTS after `adopt` | `"Chinese"` | 600 ms | Only the language field is copied |
-| Separate public-test sentence `"1, 2, 3."` | `"Chinese"` | 600 ms | `language: auto` selects the remembered language; this is not reply B |
+| Source-derived test sentence `"1, 2, 3."` | `"Chinese"` | 600 ms | `language: auto` selects the remembered language; this is not reply B or an executed test |
 
-The 400 ms and 600 ms values come from earlier steps. The language value and the test sentence come from the public `test_openai_speech_keeps_the_user_language_across_a_replacement` test. No speech request was sent.
+The 400 ms and 600 ms values come from earlier steps. The language value and the test sentence come from the public `test_openai_speech_keeps_the_user_language_across_a_replacement` test. That Python test was not run; this slide derives the result from the pinned implementation. No speech request was sent.
 
 ### Source background · not drawn
 

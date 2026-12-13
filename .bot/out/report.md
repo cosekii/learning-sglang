@@ -1,10 +1,18 @@
+## 2026-12-13 01:02 PST · lane k1 · Omni Ch.19 证据边界与全章机械检查
+
+- **边界修正**：开始 HEAD＝`bd7302ad`，工作树干净。Step 4 的 `PUBLIC TEST PROBE` 改为 **SOURCE-DERIVED · NOT RUN／源码推导 · 未运行**，双语 deep／MDX 和脚注明示公开 Python 测试未执行，结果只按 pinned 实现与公开测试输入推导。旧报告中的 reviewer `must-fix 0` 已改为无独立 reviewer artifact、不得作为完成证据。本章保持 `ready:false`，没有修改 `docs/plan-omni.md`，没有启用 Ch.20。
+- **全章机械门**：临时 `ready:true` 下运行 `BOOK=omni ONLY=19 npm run transcript -- http://localhost:4987/learning-sglang`，连续两次 SHA-256 均为 `71a06e000763efe349daed664bd8a510286ea55ed5cba1eddcd4cfa41ff9737b`，**4 步、0 flags**；`BOOK=omni node scripts/deep-check.mjs 19` **ok（4 steps）**；`BOOK=omni ONLY=19 npm run readability` **4 步、0 机械问题**；英中全章 `BOOK=omni ONLY=19 [LANG=zh] npm run mobile -- http://localhost:4987/learning-sglang` 在 360／390／430 px 均 **no layout breaks**；`BASE=http://localhost:4987/learning-sglang BOOK=omni ONLY=19 node scripts/zh-check.mjs` **all clear**。随后恢复 `ready:false` 并移除 transcript 索引，最终 `npm run build` **130 页**通过，`git diff --check` 通过。
+- **审计与待主人视觉验收**：`.bot/out/omni19-audit/report-s4.json` 为 **13 entries、68 stage states、8 deep states、`failures=[]`、M=1**。已重新生成 `.bot/out/omni19-audit/s4-zh-390-direct-final.png` 和 `s4-en-1440-direct-final.png`，但当前模型不能读取 PNG，未做视觉判断。R6／#4／#5、真实儿童冷读和主人视觉验收仍 **unrun**。只有主人明确视觉通过后，才能把 roster 改为 `ready:true`、生成索引并更新规划；本轮不做这些操作。
+
+---
+
 ## 2026-12-13 00:53 PST · lane k1 · Omni Ch.19 Step 4：adopt 只复制 session_language
 
 - **范围与来源**：开始 HEAD＝`b3969b11`，工作树干净。按主人指定继续 Step 4，同步组件、双语 deep／MDX、transcript、审计和本报告，不改其他章、其他书或 `.bot/memory/`；本章保持 `ready:false`。固定 `sglang-omni@ef7d3106e0aa0d900faf9151c34276e487d5becf` 的 `synthesizers.py:303-371`、`session.py:193-198`、Vivian `launch.yaml:54-66` 和公开测试 `test_streaming_cascade.py:4486-4498`。
-- **机制与图**：旧节点在回放开始时仍未关闭，`session_language="Chinese"`；新节点已创建但未启动，字段为 `None`，600 ms 来自 Step 3。`adopt(previous)` 只复制这个语言字段，随后才关闭旧节点并启动新节点。最后用独立的公开测试探针检查 `sentence_language("1, 2, 3.")="Chinese"`，不再把它误当成 Step 3 的回答 B。`language:auto` 在句子没有指定另一种语言时使用记住的语言，舞台和 deep 都保留脚本冲突的边界。
-- **复审整改**：初审发现回答 B 身份被替换、`BEFORE ADOPT` 同时画出旧节点已关闭／新节点已 active，以及临时 `ready:true` 未恢复。前两步分别改成独立 public-test probe 和六相生命周期回放；临时 ready 已在检查后恢复为 `ready:false`，`src/omni/chapters.ts` 与 `transcript/README.md` 最终零 diff。复审剩余事实／内容 must-fix **0**，不转换成 EVAL 分数或协调 verdict。
+- **机制与图**：旧节点在回放开始时仍未关闭，`session_language="Chinese"`；新节点已创建但未启动，字段为 `None`，600 ms 来自 Step 3。`adopt(previous)` 只复制这个语言字段，随后才关闭旧节点并启动新节点。最后按公开测试输入与固定源码推导 `sentence_language("1, 2, 3.")="Chinese"`，不再把它误当成 Step 3 的回答 B，也不把这段推导写成已执行的探针。`language:auto` 在句子没有指定另一种语言时使用记住的语言，舞台和 deep 都保留脚本冲突的边界。
+- **复审整改**：初审发现回答 B 身份被替换、`BEFORE ADOPT` 同时画出旧节点已关闭／新节点已 active，以及临时 `ready:true` 未恢复。前两步分别改成独立的源码推导例和六相生命周期回放；临时 ready 已在检查后恢复为 `ready:false`，`src/omni/chapters.ts` 与 `transcript/README.md` 最终零 diff。文本复审只作作者自检，**没有独立 reviewer artifact 留在仓库，不作为完成证据**。
 - **机械门**：最终 `ready:false` 树上 `npm run build` **130 页**通过。Ch.19 transcript 连跑两次 SHA-256 均为 `1685e6aedbfc88c1916944e217f17cb8fc0a37ba0abf085173254f629e800665`，**4 步、0 flags**；Step 4 readability **0 机械问题**；deep-check **ok（4 steps）**；zh-check **all clear**；英文整章及中文 Step 4 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。
-- **审计与未运行项**：`.bot/out/omni19-audit/report-s4.json` 记录 **13 entries、66 ordinary＋2 reduced＝68 stage states、8 deep states、`failures=[]`、M=1**。逐相核对 `None→Chinese`、adopt 后 close/start、独立探针、中文终相、caption／ARIA、direct／previous、reduced-motion、手机布局和 drawer。最低可见 SVG 桌面 **11.000004 CSS px**、手机 **10.999994 CSS px**，手机 controls 最大底边 **842.796875 px**。复跑：`STEP=4 TOTAL=4 BASE=http://localhost:4987/learning-sglang/omni/ch/19-session-node-replacement/ node .bot/out/omni19-audit.mjs`。代表图已生成，但 PNG 检查、R6／#4／#5、真实儿童冷读、真实 SGLang-Omni／模型／GPU、全站回归和主人视觉验收仍 **unrun**；本步只有机械门与源码／DOM 证据，不声称 EVAL 完成。
+- **审计与未运行项**：`.bot/out/omni19-audit/report-s4.json` 记录 **13 entries、66 ordinary＋2 reduced＝68 stage states、8 deep states、`failures=[]`、M=1**。逐相核对 `None→Chinese`、adopt 后 close/start、独立的源码推导例、中文终相、caption／ARIA、direct／previous、reduced-motion、手机布局和 drawer。最低可见 SVG 桌面 **11.000004 CSS px**、手机 **10.999994 CSS px**，手机 controls 最大底边 **842.796875 px**。复跑：`STEP=4 TOTAL=4 BASE=http://localhost:4987/learning-sglang/omni/ch/19-session-node-replacement/ node .bot/out/omni19-audit.mjs`。代表图已生成，但 PNG 检查、R6／#4／#5、真实儿童冷读、真实 SGLang-Omni／模型／GPU、全站回归和主人视觉验收仍 **unrun**；本步只有机械门与源码／DOM 证据，不声称 EVAL 完成。
 
 ---
 
