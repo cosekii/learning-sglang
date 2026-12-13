@@ -220,21 +220,21 @@
           ['', 'meeting', ' · weekly sync'],
           ['', 'meeting', ' transcript · 12:03'],
           ['', 'meeting', ' weekly · ends at ', 'meeting', ' time'],
-          ['', 'Meetings', ' (a setting)'],
+          ['Detect ', 'meeting', 's'],
           ['', 'meeting', ' one; ', 'meeting', ' two; ', 'meeting', ' three'],
         ]}
         {@const pageMarks = [
           phone ? t('Dictionary counts text · aliases · note', '词典：数正文 · 别名 · 备注') : t('Dictionary counts matches in term text · aliases · note', '词典：数词条正文 · 别名 · 备注里的匹配'),
           phone ? t('History counts the line it shows', '历史：数它显示的那一行') : t('History counts the matches in the one line it shows', '历史：数它显示的那一行里的匹配'),
           phone ? t('Meetings counts title · snippet', '会议：只数标题 · 摘要') : t('Meetings counts only the title · snippet', '会议：只数标题 · 摘要里的匹配'),
-          phone ? t('Settings filters title · description · English', '设置：按标题 · 说明 · 英文名筛') : t('Settings filters by title · description · English name', '设置：按标题 · 说明 · 英文名筛选'),
+          phone ? t('filters: title · desc · English', '筛：标题 · 说明 · 英文名') : t('Settings filters by title · description · English name', '设置：按标题 · 说明 · 英文名筛选'),
           phone ? t('Find in the prompt counts every match', '规则里的查找：数每一处匹配') : t('Find in the prompt counts every match in the whole rules text', '规则里的查找：数整段规则文字里的每一处'),
         ]}
         {@const pageShows = [
           t('shows terms whose text · aliases · note hold it', '正文/别名/备注含词才显示'),
           phone ? t('line: title, or first result line', '那一行：标题，或结果里第一处') : t('that line: the title, or the first of result / raw / source that holds it', '那一行：标题，或结果 / 原文 / 来源里含词的第一行'),
           phone ? t('transcript line: shown, not counted', '转写那行：只显示，不计数') : t('the transcript or translation line is shown, not counted', '含词的转写或翻译第一行：只显示，不计数'),
-          t('counts only the setting names shown', '只数显示出来的设置名'),
+          phone ? t('counts names; row 2 by description', '只数名字；第 2 行靠说明显示') : t('it counts only the names; row 2 is shown by its description', '只数名字；第 2 行靠说明显示'),
           t('every match red; current heavier + selected', '每处都红；当前更粗并选中'),
         ]}
         {@const i = phase}
@@ -247,7 +247,7 @@
             <text x={34 + j * 130 + 61} y="133" text-anchor="middle" class="detail" fill={j === i ? 'var(--accent)' : 'var(--fg)'}>{nm}</text>
           {/each}
         {/if}
-        <rect data-panel x={phone ? 14 : 34} y={phone ? 104 : 154} width={phone ? 272 : 652} height={phone ? 140 : 160} rx="9" fill="var(--bg)" stroke="var(--line)" />
+        <rect data-panel x={phone ? 14 : 34} y={phone ? 104 : 154} width={phone ? 272 : 652} height={phone ? 140 : 170} rx="9" fill="var(--bg)" stroke="var(--line)" />
         {#if phone}
           <text x="26" y="124" class="detail">
             <tspan fill={i === 0 ? 'var(--accent)' : 'var(--fg)'} font-weight={i === 0 ? 700 : 400}>{pageNames[0]}</tspan>
@@ -266,7 +266,8 @@
         {/if}
         {@const lineX = phone ? 26 : 48}
         {@const lineY = phone ? 158 : 214}
-        {@const extra = i === 2 ? (phone ? 14 : 20) : 0}
+        {@const extra = phone ? (i === 2 || i === 3 ? 14 : 0) : (i === 2 || i === 3 ? 22 : 0)}
+        {@const rowBY = lineY + (phone ? 16 : 22)}
         {#each segs as seg, k}
           {#if k % 2 === 1}
             {#if i === 4 && k === 1}
@@ -284,8 +285,10 @@
           {/each}
         </text>
         {#if i === 2}
-          <text x={lineX} y={lineY + (phone ? 17 : 22)} class="mono" fill="var(--muted)">{t('12:03 meeting starts', '12:03 会议开始')}</text>
-          <text x={lineX + (phone ? 138 : 170)} y={lineY + (phone ? 17 : 22)} class="tag">{t('shown, not counted', '只显示，不计数')}</text>
+          <text x={lineX} y={rowBY} class="mono" fill="var(--muted)">{t('12:03 meeting starts', '12:03 会议开始')}</text>
+          <text x={lineX + (phone ? 138 : 170)} y={rowBY} class="tag">{t('shown, not counted', '只显示，不计数')}</text>
+        {:else if i === 3}
+          <text x={lineX} y={rowBY} class="mono" fill="var(--muted)">{t('Start recording automatically', '自动开始录音')}</text>
         {/if}
         <text data-count x={phone ? 26 : 48} y={(phone ? 178 : 240) + extra} class="count">{t(`1 of ${n}`, `第 1 处，共 ${n} 处`)}</text>
         {#if $lang === 'en'}<text x={phone ? 76 : 120} y={(phone ? 178 : 240) + extra} class="detail">{t(`= the 1st of ${n} matches`, '')}</text>{/if}
