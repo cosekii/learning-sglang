@@ -118,6 +118,7 @@ The same box sits on more than one page. What does each page search?
 - `Meetings` marks and counts the row's title and snippet; `meeting weekly · ends at meeting time` holds two, `1 of 2`. It also shows the first transcript or translation line that has the query; that line is not counted.
 - `Settings` marks and counts only the setting names it shows; `Meetings` holds one match, `1 of 1`. A row found only through its description or English name still shows, but adds no count.
 - `Find in the prompt` searches the whole rules text; the drawn line holds three matches, `1 of 3`, and every match is red, the current one heavier and selected.
+- The phone stage lists the same five page names in two rows above the line, with the current page highlighted; it draws no separate tabs.
 - Snippets use a plain filter with no marks, count or Return, so they are not this box.
 
 ### The numbers on the stage

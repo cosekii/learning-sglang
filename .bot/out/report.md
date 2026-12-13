@@ -15104,3 +15104,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **EVAL 与边界**：只改手机几何，R1–R5 与文字分数不变；**R6／#4／#5 与真实儿童冷读仍 unrun**，不报 12/12 或 24/24。不是具名 finding，新增／关闭 **0／0**。脚本、`matrix.log` 与截图都在 `.bot/out/voxt40-phone/`，该目录被 gitignore，不随提交。
 - **提交**：`[d] Fit every find-search phone step in the first screen`（组件），推 `origin/tutorials`。截图 `.bot/out/voxt40-phone/shots/en-390-s1.png`、`.bot/out/voxt40-phone/shots/zh-390-s5.png`；本地 `http://localhost:4349/learning-sglang/voxt/ch/find-search/?step=5`（dev server 已关）。
 - **下一步（本线）**：不等复审；Ch.40 下一步可取 Step 5 逐页计数与 phone 省略的一致性，或下一个 ready 章；Ch.39 Steps 4／5 的人眼与真实儿童冷读继续留在开放项。
+
+## lane d · 2026-12-13 00:55 · Ch.40 复审整改：终相审计改为强制 final、手机 Step 5 补回五页名单、build 更正为 130
+
+- **审计错误与修法**：上一节 `measure.mjs` 只轮询 80×50 ms（4 s），Step 4 的 final phase 6 在 7.2 s 才到，Step 5 的 final phase 4 在 4.8 s 才到；循环结束后只检查 `r.step`，不检查 `r.phase`，所以 `matrix.log:8-9`、`:53-54` 的 `Settings` 中间相被当成终相通过。现在轮询 **200×100 ms（20 s，覆盖 11 s 的整圈）**，退出后强制 `r.phase === PHASE_COUNTS[step-1]-1`，失败分支写明实际 phase；每行输出 `phase=N`；并新增终相内容断言：Step 1 `2 of 2`、Step 2 `Not found`、Step 3 `✓ 1 of 1`、Step 4 `0 → 3 → 2 → 1`、Step 5 `Find in the prompt`（中文各自对应），缺一即非零退出。
+- **重跑矩阵**：`.bot/out/voxt40-phone/matrix.log` 现 **54 states、0 failure**；逐行检查 phase 分布为 Step 1→3（6 行）、Step 2→3（12）、Step 3→2（12）、Step 4→6（12）、Step 5→4（12），没有中间相。最差 caption top **603**、controls 底 **837**、最小实际字号 **11.84 CSS px**。
+- **真实教程改动（不是 report-only）**：手机 Step 5 原来省掉整个页签行，caption 说「这些页」但手机上看不到页名；现在面板顶部用两行列出全部五页（`Dictionary · History · Meetings` / `Settings · Find in the prompt`），当前页用 accent 加粗，线、计数、范围、显示行整体下移到 158／178／198／218，仍在 140 高的面板内。英中 deep 的 Step 5 `On the stage` 各加一句，说明手机用两行页名代替五个独立标签。桌面分支未改；ARIA 原本已列全部页名，不需改。
+- **build 更正**：上一节写 129 页是旧 HEAD 的读数；本次在同一树实测 `npm run build` **130 页**，以本行为准。
+- **scoped 硬门（dev 4349，收尾已停）**：`npm run build` **130 页**；`BOOK=voxt ONLY=40 npm run transcript -- http://localhost:4349/learning-sglang` 连跑两次均 **5 steps**、同 SHA-256 `70cdcf2ae1abb2c7188ee7656e496ecc8b7ea0f10f811ee40208321743075f1a`；Steps 1–5 readability 各 **0 mechanical**；`deep-check 40` **5 steps ok**；`zh-check` **all clear**；EN／ZH 整章与 ZH Steps 1–5 逐 Step 的 360／390／430 mobile 均 **no layout breaks**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **图像代理（不是人眼）**：`qwen2.5vl:7b` 读 10 张手机终相图（`.bot/out/voxt40-phone/vlm/review.json`），10/10 对「文字重叠、被裁、出框」答 NONE；但 Q3／Q5 自相矛盾（把红字与白底红字说成两种含义、把搜索框或进度条当成当前高亮），不能作为 #5／R6 通过证据。`qwen2.5vl` 的 `Q2` 在 Step 1 还漏掉白底红字的当前匹配。**没有人类目检**。
+- **冷读代理（不是真实儿童）**：`qwen3:4b` 与 `qwen3:30b` 只喂本章 transcript（`newcomer: current chapter only`，`.bot/out/voxt40-phone/coldread/*.json`）。两模型都答对「每处变红、当前白底红字、Return 下一处」「中文按字不按字节」「到头绕回」「Settings 只标名字、Find in the prompt 标整段规则」；30b 列全五页，4b 的 Q5 漏掉 Settings 作为共用页（文本本身列了 Settings，属代理漏读）。真实儿童冷读仍未运行。
+- **EVAL 状态**：R1–R5 文字项维持；**R6／#4／#5 与真实儿童冷读仍 unrun**，本单元明确未完成，不报 12/12 或 24/24。新增／关闭 finding **0／0**。脚本、`matrix.log`、VLM 与冷读 JSON、终相截图都在 `.bot/out/voxt40-phone/`，该目录被 gitignore，不随提交。
+- **提交**：`[d] List find-search's pages on the phone stage`（组件、英中 deep 与本报告），推 `origin/tutorials`。截图 `.bot/out/voxt40-phone/shots/zh-390-s5.png`、`.bot/out/voxt40-phone/phases/en-390-s5-p0.png`／`-pf.png`；本地 `http://localhost:4349/learning-sglang/voxt/ch/find-search/?step=5`（dev server 已关）。
+- **下一步（本线）**：先补人类视觉与真实儿童冷读；在此之前不把 Ch.40 当完成。代码侧下一单元可取 Step 4／5 的 deep 与舞台一致性或下一个 ready 章。

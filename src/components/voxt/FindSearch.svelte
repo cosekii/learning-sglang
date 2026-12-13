@@ -248,9 +248,24 @@
           {/each}
         {/if}
         <rect data-panel x={phone ? 14 : 34} y={phone ? 104 : 154} width={phone ? 272 : 652} height={phone ? 140 : 150} rx="9" fill="var(--bg)" stroke="var(--line)" />
-        <text x={phone ? 26 : 48} y={phone ? 124 : 180} class="label">{pageNames[i]}</text>
+        {#if phone}
+          <text x="26" y="124" class="detail">
+            <tspan fill={i === 0 ? 'var(--accent)' : 'var(--fg)'} font-weight={i === 0 ? 700 : 400}>{pageNames[0]}</tspan>
+            <tspan fill="var(--muted)"> · </tspan>
+            <tspan fill={i === 1 ? 'var(--accent)' : 'var(--fg)'} font-weight={i === 1 ? 700 : 400}>{pageNames[1]}</tspan>
+            <tspan fill="var(--muted)"> · </tspan>
+            <tspan fill={i === 2 ? 'var(--accent)' : 'var(--fg)'} font-weight={i === 2 ? 700 : 400}>{pageNames[2]}</tspan>
+          </text>
+          <text x="26" y="140" class="detail">
+            <tspan fill={i === 3 ? 'var(--accent)' : 'var(--fg)'} font-weight={i === 3 ? 700 : 400}>{pageNames[3]}</tspan>
+            <tspan fill="var(--muted)"> · </tspan>
+            <tspan fill={i === 4 ? 'var(--accent)' : 'var(--fg)'} font-weight={i === 4 ? 700 : 400}>{pageNames[4]}</tspan>
+          </text>
+        {:else}
+          <text x="48" y="180" class="label">{pageNames[i]}</text>
+        {/if}
         {@const lineX = phone ? 26 : 48}
-        {@const lineY = phone ? 146 : 214}
+        {@const lineY = phone ? 158 : 214}
         {#each segs as seg, k}
           {#if k % 2 === 1}
             {#if i === 4 && k === 1}
@@ -267,10 +282,10 @@
             <tspan fill={i < 4 && k === 1 ? '#ffffff' : (k % 2 === 1 ? 'var(--eos)' : 'var(--fg)')} font-weight={k % 2 === 1 ? (i === 4 && k === 1 ? 900 : 700) : 400}>{seg}</tspan>
           {/each}
         </text>
-        <text data-count x={phone ? 26 : 48} y={phone ? 168 : 240} class="count">{t(`1 of ${n}`, `第 1 处，共 ${n} 处`)}</text>
-        {#if $lang === 'en'}<text x={phone ? 76 : 120} y={phone ? 168 : 240} class="detail">{t(`= the 1st of ${n} matches`, '')}</text>{/if}
-        <text data-scope x={phone ? 26 : 48} y={phone ? 190 : 262} class="detail">{pageMarks[i]}</text>
-        <text data-shows x={phone ? 26 : 48} y={phone ? 212 : 284} class="detail">{pageShows[i]}</text>
+        <text data-count x={phone ? 26 : 48} y={phone ? 178 : 240} class="count">{t(`1 of ${n}`, `第 1 处，共 ${n} 处`)}</text>
+        {#if $lang === 'en'}<text x={phone ? 76 : 120} y={phone ? 178 : 240} class="detail">{t(`= the 1st of ${n} matches`, '')}</text>{/if}
+        <text data-scope x={phone ? 26 : 48} y={phone ? 198 : 262} class="detail">{pageMarks[i]}</text>
+        <text data-shows x={phone ? 26 : 48} y={phone ? 218 : 284} class="detail">{pageShows[i]}</text>
 
         <text x={W / 2} y={H - 26} text-anchor="middle" class="detail">{phone ? t('Logs share it; snippets do not.', '日志共用；片段不算。') : t('Meetings and logs share the box; snippets use a plain filter.', '会议和日志共用这个框；片段用普通过滤。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Source: find_marks.go; CHANGELOG #3869.', '出处：find_marks.go；CHANGELOG #3869。') : t('Source: find_marks.go; feature_prompts.go:99-120; settings_filter.go; meetings_page.go:35-40; CHANGELOG #3869.', '出处：find_marks.go；feature_prompts.go:99-120；settings_filter.go；meetings_page.go:35-40；CHANGELOG #3869。')}</text>
