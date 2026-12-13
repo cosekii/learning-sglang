@@ -1,3 +1,19 @@
+## 2026-12-12 17:18 PST · lane k1 · Omni Ch.17 五步草稿：来源、相位与手机整章复审
+
+- **范围与选单**：开始 HEAD＝`0765468c`，工作树干净。Direction 指定的 Omni-114 及后续开放 P0／P1 已有已推材料；Ch.17 的五个制作提交 `83857d90`～`6967a6d3` 尚无 transcript、报告或复审。本轮只收尾 **Chapter 17 全章五步**，改组件、共享构造常量、双语 deep／MDX、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/omni/chapters.ts` 和 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**；另修一个制作期 P2 措辞，不自行改台账。
+- **来源与运行修复**：固定 `sglang-omni@0a5603ffffb2dca534ddde0faf3f223319af0c9b`。补上 Step 3 漏掉的 `HISTORY_REPLY_WORDS` import，修复直接打开 Step 3 时回退到 Step 1 且动画无法终态的运行错误。Step 1 建立 `reply A audio → D/H cut → next LLM prompt` 路线与未裁切代价；bridge 分配 `item_1`、内部 turn 和累计 `(text_end,audio_ms)` 都有白话。Step 2 说明 `content_index=0` 是必填的第一部分内容，但不参与路由。Step 3 区分文本已写完与声音未完成，解释空集、重复 `(19,2000)` 和同毫秒并列规则；`uncertain` 属于存储条目，`reply.heard` 只报 `text_end`，省略号和说明来自 `is_cut`。Step 4 保留初次事件再追加 19。Step 5 改成 `response.cancel` 构造控制，因此没有用户 `stop` 行；queued→turn started→prompt 的相位与 `ended_response` 关闭一致。
+- **相位与呈现整改**：手机不再提前显示 Step 3 的 100 ms 或 Step 4 的 `reply.heard(19)`；Step 3 分开「历史未写／历史已写但事件未发／事件已发」，Step 5 保留 phase 1 用户排队。五步手机压缩重复卡片但保留同一记录、当前路径、caption 与控件，cut 的脚注让开历史卡。桌面标签和脚注字号提高后最低可见 SVG 为 **10.80625 CSS px**。Step 3 的 C 标签移位消除重叠，tspan 之间补回空格。
+- **独立复审与冷读**：`pstack-reviewer` 因配置模型不存在未运行，general fallback 先做源码与工作树复审，指出 9 项 P1 和 1 项 P2；随后两轮又指出手机相位、`content_index` 和脚注问题。逐项整改后，同一 reviewer 终审 **无剩余 P0/P1 或 must-fix**。独立 newcomer 以 `sequential: earlier ready Omni transcripts + current transcript` 冷读，首轮六项洞全部补齐，复跑 **Steps 1–5 各 0 内容洞**。作者按 EVAL 记五步 **R1–R6＝12/12、原十二项＝24/24、0 内容洞、0 个 DOM 最终显示洞**，scoped M/S/F/X＝**5/0/0/0**。以上是作者侧材料，不是协调 verdict 或真实儿童冷读。
+- **最终硬门**：临时 `ready:true` 仅用于 scoped 检查，结束后已恢复 `ready:false`。最终 `npm run build` **126 页**通过。Chapter 17 transcript 连续两次 SHA-256 均为 `a2ffc859a9176882ff27998b36ae5d73e82ed0b1e30cdfd4cf406028db14acc3`，**5 步、0 flags**；Steps 1–5 readability 均 **0 机械问题**；deep-check **ok（5 steps）**；zh-check **all clear**；英文整章、中文整章及中文每一步的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/omni17-audit/report.json` 记录 **30 ordinary entries、60 ordinary＋5 reduced＝65 stage states、40 deep entries、`failures=[]`**。覆盖英中桌面、中文 390 px、direct／previous、reduced-motion 和英中四宽 drawer；探针核对两态机制变化、手机不提前揭示、Step 5 发布边界、caption／ARIA、SVG 出界／重叠、实际字号、手机纵向预算、drawer 焦点与 KaTeX／表格容纳。手机 controls 最大底边 **838.1875 px**，低于 844 px。复跑：`BASE=http://localhost:4981/learning-sglang node .bot/out/omni17-audit.mjs`。
+- **图像、环境与剩余**：代表图 `.bot/out/omni17-audit/s3-zh-390-direct-final.png` 和 `.bot/out/omni17-audit/s5-zh-390-direct-final.png` 及对应 early 图已生成；当前模型不能读取 PNG，**PNG 视觉检查和真实儿童冷读继续 unrun**，不声称通过。未运行真实 SGLang-Omni、公开 Python 测试、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4981** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4981`，打开 `http://localhost:4981/learning-sglang/omni/ch/17-interrupted-reply-history/?step=3`。Ch.17 保持 draft，下一单元先重读 direction，再取最老且无已推修复的合格 k1 项。
+
+**本轮总结（≤5 行）**：lane k1 收尾 Omni Chapter 17 五步，修复 Step 3 运行错误、九项初审 P1 和手机相位／纵向布局，讲清 item 路由、词尾裁切、迟到重算与下一次 prompt。
+general reviewer 终审无剩余 P0/P1；newcomer 五步均 0 洞，build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 30 entries、65 stage states＋40 deep states 零失败，最低 10.806 CSS px，手机 controls 最大 838.1875 px。代表图未目检；Ch.17 保持 `ready:false`。
+
+---
+
 ## 2026-12-12 16:53 PST · lane k2 · ML Systems Ch.39：补齐五步 transcript
 
 - **范围与选单**：开始 HEAD＝`a5c60019`，工作树干净。Direction 没有把 ML Ch.39 分给其他线，且明确由 k2 接续既有材料。按主人本轮指定，只补 `39-benchmark-inputs` 的生成 transcript 及硬门暴露的最小阻断，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/ml-sys/chapters.ts` 和 `transcript/README.md` 最终零 diff。新增／关闭 review finding **0／0**。

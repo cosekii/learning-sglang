@@ -17,6 +17,7 @@
     HISTORY_REPLY_FIRST_SENTENCE,
     HISTORY_REPLY_UNFINISHED_SENTENCE,
     HISTORY_REPLY_FULL_TEXT,
+    HISTORY_REPLY_WORDS,
     HISTORY_REPLY_CHAR_COUNT,
     HISTORY_DELIVERED_MS,
     HISTORY_INITIAL_HEARD_MS,
@@ -129,15 +130,15 @@
 
   const finalPhase = $derived(PHASE_COUNTS[step] - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'route' || cur.scene === 'cut' ? 470 : cur.scene === 'recut' || cur.scene === 'prompt' ? 500 : 430) : cur.scene === 'prompt' ? 650 : cur.scene === 'cut' || cur.scene === 'recut' ? 610 : 570);
+  const H = $derived(phone ? (cur.scene === 'position' || cur.scene === 'cut' ? 360 : 350) : cur.scene === 'prompt' ? 650 : cur.scene === 'cut' || cur.scene === 'recut' ? 610 : 570);
   const delivered = $derived(cur.scene === 'position' && phase < 3 ? null : HISTORY_DELIVERED_MS);
   const heard = $derived(cur.scene === 'prompt' ? HISTORY_LATE_HEARD_MS : cur.scene === 'recut' ? (phase >= 1 ? HISTORY_LATE_HEARD_MS : HISTORY_INITIAL_HEARD_MS) : cur.scene === 'cut' || (cur.scene === 'route' && phase >= 4) ? HISTORY_INITIAL_HEARD_MS : null);
   const positionReady = $derived(delivered !== null || heard !== null);
   const cutPosition = $derived(cur.scene === 'prompt' ? HISTORY_LATE_CUT.cMs : cur.scene === 'recut' ? (phase >= 2 ? HISTORY_LATE_CUT.cMs : HISTORY_INITIAL_CUT.cMs) : cur.scene === 'cut' && phase >= 1 ? HISTORY_INITIAL_CUT.cMs : null);
   const activeCut = $derived(cur.scene === 'prompt' || (cur.scene === 'recut' && phase >= 4) ? HISTORY_LATE_CUT : HISTORY_INITIAL_CUT);
-  const noteLines = $derived(wrapWords(HISTORY_CUT_REPLY_NOTE, phone ? 40 : 46));
+  const noteLines = $derived(wrapWords(HISTORY_CUT_REPLY_NOTE, phone ? 50 : 46));
   const nextUserArrived = $derived(cur.scene === 'prompt' && phase >= 1);
-  const oldPublicationOpen = $derived(cur.scene !== 'prompt' || phase < 1);
+  const oldPublicationOpen = $derived(cur.scene !== 'prompt' || phase < 2);
   const boundaryState = (index: number) => {
     if (phase < index + 2) return 'waiting';
     if (index === 3) return 'rejected';
@@ -153,28 +154,28 @@
       <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 6 : 20} label={t('loops', '循环')} />
       {#if cur.scene === 'position' && !phone}
         <text x="30" y="28" class="title">{t(cur.title, cur.titleZh)}</text>
-        <text x="30" y="52" class="small">{t('NEW CONSTRUCTED EXAMPLE · ordinary cascade reply · “stop” interrupts A', '新构造例 · 普通 cascade 回答 ·「停止」打断 A')}</text>
-        <text x="30" y="77" class="small">{t('cut position = an audio time that bounds which old text history keeps', '切点 = 决定旧回答保留到哪里的一段声音时间')}</text>
-        <text x="30" y="98" class="small">{t('D = handed to the connection · H = reported played by the client', 'D = 交给连接的声音 · H = 客户端报告已经播放的声音')}</text>
+        <text x="30" y="52" class="small">{t('NEW CONSTRUCTED EXAMPLE · bridge named A item_1 / turn 1 · response.cancel interrupts A', '新构造例 · bridge 把 A 命名为 item_1 / turn 1 · response.cancel 打断 A')}</text>
+        <text x="30" y="77" class="small">{t('REPLY A AUDIO → D/H CUT → NEXT LLM PROMPT · without a cut, unheard words look spoken', '回答 A 声音 → D/H 切点 → 下一次 LLM prompt · 不裁切会把没播的文字当成已说过')}</text>
+        <text x="30" y="98" class="small">{t('cut = audio time for old text · D = connection handoff · H = client played', '切点 = 旧文本的声音边界 · D = 交给连接 · H = 客户端已播')}</text>
 
         <g data-reply-item={HISTORY_ITEM_ID} data-reply-turn={HISTORY_REPLY_TURN}>
           <rect x="30" y="126" width="330" height="278" rx="11" fill="var(--bg)" stroke={phase === 2 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 2 ? 3 : 1} style="transition:stroke 250ms,stroke-width 250ms" />
-          <text x="48" y="153" class="small strong">REPLY A · {HISTORY_ITEM_ID} · turn={HISTORY_REPLY_TURN}</text>
+          <text x="48" y="153" class="small strong">A · {HISTORY_ITEM_ID} = {t('public name', '公开名字')} · turn {HISTORY_REPLY_TURN} = {t('reply #', '回答编号')}</text>
           <text x="48" y="184" class="small">user: {HISTORY_EARLIER_USER_TEXT}</text>
           <text x="48" y="214" class="small">assistant:</text>
           <text x="48" y="240" class="code">{HISTORY_REPLY_FIRST_SENTENCE}</text>
           <text x="48" y="263" class="code">{HISTORY_REPLY_UNFINISHED_SENTENCE}</text>
           <text x="48" y="296" class="result">{HISTORY_REPLY_CHAR_COUNT} {t('characters generated', '个字符已生成')}</text>
-          <text x="48" y="326" class="small">{phase >= 2 ? t('full text + progress saved for repair', '全文和进度已保存，等待修复') : t('reply A is playing', '回答 A 正在播放')}</text>
+          <text x="48" y="326" class="small">{phase >= 2 ? t('full text + (prefix chars, audio-end ms) pairs saved', '全文和（前缀字符数，声音终点）记录已保存') : t('reply A is playing', '回答 A 正在播放')}</text>
           <text data-heard-ms="unknown" x="48" y="354" class="small">H = ? · {t('no client playback report yet', '客户端还未报告播放位置')}</text>
           <text x="48" y="383" class="small">{t('later user:', '稍后的用户消息：')} {HISTORY_NEXT_USER_TEXT}</text>
         </g>
 
         <rect x="390" y="126" width="300" height="278" rx="11" fill="var(--bg)" stroke="var(--line)" />
-        <text x="408" y="153" class="small strong">{t('WHAT CHANGES AFTER “STOP”', '「停止」之后发生什么')}</text>
+        <text x="408" y="153" class="small strong">{t('WHAT CHANGES AFTER CANCEL', '取消之后发生什么')}</text>
         <g opacity={phase >= 1 ? 1 : 0.18} style="transition:opacity 300ms">
           <rect x="408" y="174" width="264" height="52" rx="8" fill="var(--gen-soft)" stroke={phase === 1 ? 'var(--fg)' : 'var(--gen)'} stroke-width={phase === 1 ? 3 : 1} />
-          <text x="422" y="195" class="small strong">1 · “{HISTORY_INTERRUPT_TEXT}” → INTERRUPT</text>
+          <text x="422" y="195" class="small strong">1 · {HISTORY_INTERRUPT_TEXT} → INTERRUPT</text>
           <text x="422" y="216" class="small">{t('the old reply stops', '旧回答停止')}</text>
         </g>
         <g data-delivered-ms={delivered ?? 'unknown'} opacity={phase >= 3 ? 1 : 0.18} style="transition:opacity 300ms">
@@ -199,7 +200,7 @@
         <text x="30" y="28" class="title">{t(cur.title, cur.titleZh)}</text>
         <text x="30" y="52" class="small">{t('SAME REPLY A · D = 2,300 ms · H is still unknown', '同一回答 A · D = 2,300 ms · H 仍未知')}</text>
         <text x="30" y="77" class="small">{t('item_id = public response name · audio_end_ms = client playback end', 'item_id = 公开 response 名字 · audio_end_ms = 客户端播放终点')}</text>
-        <text x="30" y="98" class="small">{t('content_index is required by Realtime; it is not this cascade’s routing key', 'content_index 是 Realtime 必填字段，不是这条 cascade 的路由键')}</text>
+        <text x="30" y="98" class="small">{t('content_index = required first content part; it is not this cascade’s routing key', 'content_index = 必填的第一部分内容，不是这条 cascade 的路由键')}</text>
 
         <g data-public-truncate opacity={phase >= 1 ? 1 : 0.18} style="transition:opacity 300ms">
           <rect x="30" y="126" width="300" height="220" rx="11" fill="var(--bg)" stroke={phase === 1 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 1 ? 3 : 1} />
@@ -236,7 +237,7 @@
         <text x="30" y="28" class="title">{t(cur.title, cur.titleZh)}</text>
         <text x="30" y="52" class="small">D = {HISTORY_DELIVERED_MS} ms · H = {HISTORY_INITIAL_HEARD_MS} ms · {t('same reply A', '同一回答 A')}</text>
         <text x="30" y="77" class="small">{t('forced alignment = optional worker reporting word ends for completed sentences', 'forced 对齐 = 可选 worker，报告已完成句子的词尾')}</text>
-        <text x="30" y="98" class="small">{t('the unfinished second sentence has no forced word points', '未完成的第二句没有 forced 词尾点')}</text>
+        <text x="30" y="98" class="small">{t('the second sentence’s text is complete; its unfinished audio has no boundary here', '第二句文本已完整；本例未完成的声音没有边界点')}</text>
 
         <rect x="30" y="122" width="405" height="322" rx="11" fill="var(--bg)" stroke="var(--line)" />
         <text x="48" y="148" class="small strong">{t('WORD-END CANDIDATES · ONE AUDIO SCALE', '词尾候选 · 同一时间尺')}</text>
@@ -246,8 +247,8 @@
           <text x={timeX(point.audioMs, 60, 345)} y="198" text-anchor="middle" class="tag">{point.audioMs}</text>
         {/each}
         {#if cutPosition !== null}
-          <line data-cut-position-ms={cutPosition} x1={timeX(cutPosition, 60, 345)} y1="161" x2={timeX(cutPosition, 60, 345)} y2="187" stroke="var(--gen)" stroke-width="3" />
-          <text x={timeX(cutPosition, 60, 345)} y="159" text-anchor="middle" class="tag strong">C = {cutPosition}</text>
+          <line data-cut-position-ms={cutPosition} x1={timeX(cutPosition, 60, 345)} y1="174" x2={timeX(cutPosition, 60, 345)} y2="187" stroke="var(--gen)" stroke-width="3" />
+          <text x={timeX(cutPosition, 60, 345)} y="168" text-anchor="middle" class="tag strong">C = {cutPosition}</text>
         {/if}
         {#each HISTORY_WORD_ENDS as point, i}
           {@const state = boundaryState(i)}
@@ -277,7 +278,7 @@
         <g data-history-cut={phase >= 6 ? HISTORY_INITIAL_CUT.textEnd : 'not-written'}>
           <rect x="30" y="466" width="660" height="104" rx="11" fill="var(--bg)" stroke={phase === 6 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 6 ? 3 : 1} />
           <text x="48" y="491" class="code">
-            {#if phase >= 6}<tspan fill="var(--accent)">One two three</tspan><tspan fill="var(--gen)"> four.</tspan><tspan fill="var(--muted)"> Five six.</tspan>{:else}{HISTORY_REPLY_FULL_TEXT}{/if}
+            {#if phase >= 6}<tspan fill="var(--accent)">One two three</tspan><tspan fill="var(--gen)">{' four.'}</tspan><tspan fill="var(--muted)">{' Five six.'}</tspan>{:else}{HISTORY_REPLY_FULL_TEXT}{/if}
           </text>
           <text x="48" y="519" class="small">slice(0, {HISTORY_INITIAL_CUT.textEnd}).trimEnd() = “{phase >= 6 ? HISTORY_INITIAL_CUT.keptText : '?'}”</text>
           <text x="48" y="546" class="small">{phase >= 6 ? `${HISTORY_INITIAL_HEARD_MS} − ${HISTORY_INITIAL_CUT.boundaryMs} = ${HISTORY_INITIAL_UNCERTAIN_MS} ms ${t('into “four.” · uncertain = true', '进入「four.」· uncertain = true')}` : t('cut and uncertainty are not written yet', '切点和不确定标记尚未写入')}</text>
@@ -285,7 +286,7 @@
         <text x="360" y={H - 10} text-anchor="middle" class="footnote">{t('Blue = kept · orange = heard fragment without a completed word end · grey = dropped', '蓝 = 保留 · 橙 = 听过但没有完整词尾的片段 · 灰 = 删除')}</text>
       {:else if cur.scene === 'recut' && !phone}
         <text x="30" y="28" class="title">{t(cur.title, cur.titleZh)}</text>
-        <text x="30" y="52" class="small">{t('SAME item_1 / turn=1 · full text and progress survived the first cut', '同一 item_1 / turn=1 · 第一次裁切后全文和进度仍在')}</text>
+        <text x="30" y="52" class="small">{t('SAME item_1 / turn=1 · full text + timing pairs survived the Step 3 client cut', '同一 item_1 / turn=1 · 全文和时间记录在第 3 步客户端裁切后仍保留')}</text>
         <text x="30" y="77" class="small">{t('A later client position can grow the prefix, but never beyond D', '迟到的客户端位置可以增长前缀，但不能超过 D')}</text>
         <text x="30" y="98" class="small">ended_response = {HISTORY_ITEM_ID} · {t('public heard updates are still open', '公开 heard 更新仍开放')}</text>
 
@@ -318,13 +319,13 @@
           <text x="490" y="344" class="code">H = {phase >= 1 ? HISTORY_LATE_HEARD_MS : '?'}</text>
           <text x="490" y="370" class="code">text_end = {phase >= 4 ? HISTORY_LATE_CUT.textEnd : '?'}</text>
           <text x="490" y="397" class="code">reply.heard({phase >= 5 ? HISTORY_LATE_CUT.textEnd : '?'})</text>
-          <text x="490" y="422" class="tag">{t('event 13 stays; event 19 is added', '事件 13 保留，新增事件 19')}</text>
+          <text x="490" y="422" class="tag">{phase >= 5 ? t('event 13 stays; event 19 is added', '事件 13 保留，新增事件 19') : t('event 19 is not emitted yet', '事件 19 尚未发出')}</text>
         </g>
 
         <g data-late-prefix={phase >= 4 ? HISTORY_LATE_CUT.textEnd : HISTORY_INITIAL_CUT.textEnd}>
           <rect x="30" y="486" width="660" height="84" rx="11" fill="var(--bg)" stroke={phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 4 ? 3 : 1} />
           <text x="48" y="513" class="code">
-            {#if phase >= 4}<tspan fill="var(--accent)">One two three four.</tspan><tspan fill="var(--gen)"> Five</tspan><tspan fill="var(--muted)"> six.</tspan>{:else}<tspan fill="var(--accent)">One two three</tspan><tspan fill="var(--gen)"> four.</tspan><tspan fill="var(--muted)"> Five six.</tspan>{/if}
+            {#if phase >= 4}<tspan fill="var(--accent)">One two three four.</tspan><tspan fill="var(--gen)">{' Five'}</tspan><tspan fill="var(--muted)">{' six.'}</tspan>{:else}<tspan fill="var(--accent)">One two three</tspan><tspan fill="var(--gen)">{' four.'}</tspan><tspan fill="var(--muted)">{' Five six.'}</tspan>{/if}
           </text>
           <text x="48" y="543" class="small">{phase >= 4 ? `${HISTORY_LATE_HEARD_MS} − ${HISTORY_LATE_CUT.boundaryMs} = ${HISTORY_LATE_UNCERTAIN_MS} ms ${t('into unfinished “Five”', '进入未完成的「Five」')}` : t('initial cut: 100 ms into “four.”', '第一次裁切：进入「four.」100 ms')}</text>
         </g>
@@ -346,7 +347,7 @@
         <g data-position-ready={phase >= 2}>
           <rect x="48" y="353" width="219" height="62" rx="8" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 2 ? 3 : 1} />
           <text x="60" y="377" class="small strong">{phase >= 2 ? t('position known: next audio ready', '位置已知：下一语音回答就绪') : t('check known(D) OR known(H)', '检查 known(D) 或 known(H)')}</text>
-          <text x="60" y="400" class="small">{phase >= 2 ? t('both positions are known', '两个位置都已知') : t('waiting for the check', '等待检查')}</text>
+          <text x="60" y="400" class="small">{phase >= 2 ? t('position check passes; turn starts', '位置检查通过；turn 开始') : t('waiting for the check', '等待检查')}</text>
         </g>
         <text data-old-publication-open={oldPublicationOpen} x="48" y="448" class="small">{t('old public heard updates:', '旧回答公开 heard 更新：')} {oldPublicationOpen ? t('open', '开放') : t('closed', '关闭')}</text>
         <text x="48" y="480" class="small">{t('history stays stored', '历史继续保存')}</text>
@@ -386,169 +387,148 @@
         <text x="360" y={H - 10} text-anchor="middle" class="footnote">{t('Constructed prompt · the exact cut note comes from dialog.py:95', '构造 prompt · 裁切说明原文来自 dialog.py:95')}</text>
       {:else if cur.scene === 'position'}
         <text x="18" y="20" class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
-        <text x="18" y="42" class="small">{t('NEW EXAMPLE · “stop” interrupts A', '新构造例 ·「停止」打断 A')}</text>
-        <text x="18" y="64" class="small">{t('cut position = audio time for the old-text prefix', '切点 = 选择旧文本前缀的声音时间')}</text>
+        <text x="18" y="42" class="small">{t('CONSTRUCTED · A audio → D/H cut → LLM prompt', '构造例 · A 声音 → D/H 切点 → LLM prompt')}</text>
+        <text x="18" y="64" class="small">{t('cut = audio time that drops unheard text', '切点 = 按声音时间去掉没播的文字')}</text>
         <text x="18" y="85" class="small">D = {t('connection handoff', '交给连接')} · H = {t('client played', '客户端已播')}</text>
 
         <g data-reply-item={HISTORY_ITEM_ID} data-reply-turn={HISTORY_REPLY_TURN}>
-          <rect x="18" y="105" width="264" height="158" rx="9" fill="var(--bg)" stroke={phase === 2 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 2 ? 3 : 1} />
-          <text x="30" y="126" class="small strong">A · {HISTORY_ITEM_ID} · turn={HISTORY_REPLY_TURN}</text>
-          <text x="30" y="148" class="small">user: {HISTORY_EARLIER_USER_TEXT}</text>
-          <text x="30" y="170" class="code">{HISTORY_REPLY_FIRST_SENTENCE}</text>
-          <text x="30" y="190" class="code">{HISTORY_REPLY_UNFINISHED_SENTENCE}</text>
-          <text x="30" y="214" class="result">{HISTORY_REPLY_CHAR_COUNT} {t('characters generated', '个字符已生成')}</text>
-          <text x="30" y="237" class="small">{phase >= 2 ? t('full text + progress saved', '全文和进度已保存') : t('reply A is playing', '回答 A 正在播放')}</text>
-          <text data-heard-ms="unknown" x="30" y="255" class="small">H = ? · {t('later:', '稍后：')} {HISTORY_NEXT_USER_TEXT}</text>
+          <rect x="18" y="96" width="264" height="138" rx="9" fill="var(--bg)" stroke={phase === 2 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 2 ? 3 : 1} />
+          <text x="30" y="116" class="small strong">A · {HISTORY_ITEM_ID} = {t('public name', '公开名字')} · turn {HISTORY_REPLY_TURN} = {t('reply #', '回答编号')}</text>
+          <text x="30" y="136" class="small">user: {HISTORY_EARLIER_USER_TEXT}</text>
+          <text x="30" y="156" class="code">{HISTORY_REPLY_FULL_TEXT}</text>
+          <text x="30" y="178" class="result">{HISTORY_REPLY_CHAR_COUNT} {t('characters generated', '个字符已生成')}</text>
+          <text x="30" y="200" class="small">{phase >= 2 ? t('full text + (prefix chars, audio-end ms) pairs saved', '全文和（前缀字符数，声音终点）记录已保存') : t('reply A is playing', '回答 A 正在播放')}</text>
+          <text data-heard-ms="unknown" x="30" y="220" class="small">H = ? · {t('later:', '稍后：')} {HISTORY_NEXT_USER_TEXT}</text>
         </g>
 
         <g data-delivered-ms={delivered ?? 'unknown'}>
-          <rect x="18" y="278" width="264" height="58" rx="8" fill="var(--accent-soft)" stroke={phase === 3 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 3 ? 3 : 1} />
-          <text x="30" y="299" class="small strong">“{HISTORY_INTERRUPT_TEXT}” → INTERRUPT · reply.delivered</text>
-          <text x="30" y="323" class="result">D = {delivered ?? '?'} ms</text>
+          <rect x="18" y="244" width="264" height="52" rx="8" fill="var(--accent-soft)" stroke={phase === 3 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 3 ? 3 : 1} />
+          <text x="30" y="265" class="small strong">{HISTORY_INTERRUPT_TEXT} → INTERRUPT</text>
+          <text x="30" y="287" class="result">reply.delivered · D = {delivered ?? '?'} ms</text>
         </g>
         <g data-position-ready={positionReady}>
-          <rect x="18" y="349" width="264" height="55" rx="8" fill="var(--accent-soft)" stroke={phase === 4 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 4 ? 3 : 1} />
-          <text x="30" y="371" class="small strong">{positionReady ? t('future answer: position ready', '以后的回答：已有切点') : t('future answer: needs D or H', '以后的回答：需要 D 或 H')}</text>
-          <text x="30" y="392" class="small">{t('no next user queued yet', '下一次用户消息尚未排队')}</text>
+          <rect x="18" y="306" width="264" height="34" rx="8" fill="var(--accent-soft)" stroke={phase === 4 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 4 ? 3 : 1} />
+          <text x="30" y="328" class="small strong">{positionReady ? t('position ready · no next user', '已有切点 · 下一用户未排队') : t('needs D or H · no next user', '需要 D 或 H · 下一用户未排队')}</text>
         </g>
         <text x="150" y={H - 10} text-anchor="middle" class="footnote">{t('Constructed · no session or timing measured', '构造例 · 未运行 session 或计时')}</text>
       {:else if cur.scene === 'route'}
         <text x="18" y="20" class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
         <text x="18" y="42" class="small">D = {HISTORY_DELIVERED_MS} ms · H = ? · {t('same reply A', '同一回答 A')}</text>
         <text x="18" y="64" class="small">item_id = {t('public name', '公开名字')} · audio_end_ms = {t('played end', '播放终点')}</text>
-        <text x="18" y="85" class="small">content_index = {t('required, not the route key', '必填，不是路由键')}</text>
 
         <g data-public-truncate opacity={phase >= 1 ? 1 : 0.18} style="transition:opacity 300ms">
-          <rect x="18" y="103" width="264" height="115" rx="9" fill="var(--bg)" stroke={phase === 1 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 1 ? 3 : 1} />
-          <text x="30" y="124" class="small strong">conversation.item.truncate</text>
-          <text x="30" y="147" class="code">item_id: “{HISTORY_ITEM_ID}”</text>
-          <text x="30" y="169" class="code">content_index: {HISTORY_CONTENT_INDEX}</text>
-          <text x="30" y="191" class="code">audio_end_ms: {HISTORY_INITIAL_HEARD_MS}</text>
-          <text x="30" y="210" class="small">{t('client playback report', '客户端播放报告')}</text>
+          <rect x="18" y="80" width="264" height="90" rx="9" fill="var(--bg)" stroke={phase === 1 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 1 ? 3 : 1} />
+          <text x="30" y="100" class="small strong">conversation.item.truncate</text>
+          <text x="30" y="122" class="code">item_id: “{HISTORY_ITEM_ID}”</text>
+          <text x="30" y="144" class="tag">content_index: {HISTORY_CONTENT_INDEX} · {t('first part, required · not routed', '第一部分，必填 · 不用于路由')}</text>
+          <text x="30" y="166" class="code">audio_end_ms: {HISTORY_INITIAL_HEARD_MS}</text>
         </g>
 
         <g data-route-map>
-          <rect x="18" y="231" width="264" height="105" rx="9" fill="var(--bg)" stroke={phase === 2 || phase === 3 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 2 || phase === 3 ? 3 : 1} />
-          <text x="30" y="252" class="code">item_turns[“{HISTORY_ITEM_ID}”] = {HISTORY_REPLY_TURN}</text>
+          <rect x="18" y="180" width="264" height="82" rx="9" fill="var(--bg)" stroke={phase === 2 || phase === 3 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 2 || phase === 3 ? 3 : 1} />
+          <text x="30" y="202" class="code">item_turns[“{HISTORY_ITEM_ID}”] = {HISTORY_REPLY_TURN}</text>
           <g data-internal-truncate opacity={phase >= 3 ? 1 : 0.12} style="transition:opacity 300ms">
-            <text x="30" y="278" class="code">{`{ type: “truncate”, turn: ${HISTORY_REPLY_TURN},`}</text>
-            <text x="30" y="300" class="code">{`t_ms: ${HISTORY_INITIAL_HEARD_MS} }`}</text>
-            <text x="30" y="323" class="small">{t('internal record · no content_index', '内部记录 · 无 content_index')}</text>
+            <text x="30" y="224" class="code">{`{ type: “truncate”, turn: ${HISTORY_REPLY_TURN},`}</text>
+            <text x="30" y="246" class="code">{`t_ms: ${HISTORY_INITIAL_HEARD_MS} }`}</text>
+            <text x="30" y="260" class="tag">{t('internal · no content_index', '内部 · 无 content_index')}</text>
           </g>
         </g>
 
         <g data-heard-ms={heard ?? 'unknown'}>
-          <rect x="18" y="350" width="264" height="62" rx="9" fill="var(--accent-soft)" stroke={phase === 4 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 4 ? 3 : 1} />
-          <text x="30" y="373" class="result">D = {HISTORY_DELIVERED_MS} · H = {heard ?? '?'} ms</text>
-          <text x="30" y="397" class="small">{HISTORY_ITEM_ID} → turn={HISTORY_REPLY_TURN} → {t('same reply A', '同一回答 A')}</text>
+          <rect x="18" y="272" width="264" height="54" rx="9" fill="var(--accent-soft)" stroke={phase === 4 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 4 ? 3 : 1} />
+          <text x="30" y="294" class="result">D = {HISTORY_DELIVERED_MS} · H = {heard ?? '?'} ms</text>
+          <text x="30" y="316" class="small">{HISTORY_ITEM_ID} → turn={HISTORY_REPLY_TURN} → {t('same reply A', '同一回答 A')}</text>
         </g>
-        <text x="150" y="438" text-anchor="middle" class="small strong">{t('item name routes the playback report', 'item 名字路由播放报告')}</text>
         <text x="150" y={H - 10} text-anchor="middle" class="footnote">{t('Unknown items fail; no newest-reply fallback', '未知 item 报错，不改选最新回答')}</text>
       {:else if cur.scene === 'cut'}
         <text x="18" y="20" class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
         <text x="18" y="42" class="small">D = {HISTORY_DELIVERED_MS} · H = {HISTORY_INITIAL_HEARD_MS} ms</text>
         <text x="18" y="64" class="small">{t('forced alignment = optional word-end worker', 'forced 对齐 = 可选词尾 worker')}</text>
-        <text x="18" y="85" class="small">{t('completed sentences only; sentence 2 has no points', '只报已完成句子；第二句没有词尾点')}</text>
-        <text data-cut-position-ms={cutPosition ?? 'unknown'} x="18" y="110" class="result">C = min(D,H) = {cutPosition ?? '?'} ms</text>
+        <text data-cut-position-ms={cutPosition ?? 'unknown'} x="18" y="88" class="result">C = min(D,H) = {cutPosition ?? '?'} ms</text>
 
         {#each HISTORY_WORD_ENDS as point, i}
           {@const state = boundaryState(i)}
-          {@const y = 126 + i * 42}
+          {@const y = 104 + i * 36}
           <g data-boundary-index={i} data-state={state}>
-            <rect x="18" y={y} width="264" height="34" rx="6" fill={state === 'selected' ? 'var(--accent-soft)' : state === 'rejected' ? 'var(--gen-soft)' : 'var(--bg)'} stroke={state === 'waiting' ? 'var(--line)' : state === 'rejected' ? 'var(--gen)' : 'var(--accent)'} stroke-width={state === 'selected' || phase === i + 2 ? 2 : 1} />
-            <text x="28" y={y + 14} class="code">{HISTORY_REPLY_WORDS.slice(0, i + 1).join(' ')}</text>
-            <text x="28" y={y + 29} class="tag">{point.textEnd} chars · {point.audioMs} ms</text>
-            <text x="272" y={y + 15} text-anchor="end" class="tag strong">{state === 'selected' ? t('KEEP', '选中') : state === 'eligible' ? '≤ C' : state === 'rejected' ? '> C' : '…'}</text>
+            <rect x="18" y={y} width="264" height="30" rx="6" fill={state === 'selected' ? 'var(--accent-soft)' : state === 'rejected' ? 'var(--gen-soft)' : 'var(--bg)'} stroke={state === 'waiting' ? 'var(--line)' : state === 'rejected' ? 'var(--gen)' : 'var(--accent)'} stroke-width={state === 'selected' || phase === i + 2 ? 2 : 1} />
+            <text x="28" y={y + 11} class="code">{HISTORY_REPLY_WORDS.slice(0, i + 1).join(' ')}</text>
+            <text x="28" y={y + 27} class="tag">{point.textEnd} chars · {point.audioMs} ms</text>
+            <text x="272" y={y + 14} text-anchor="end" class="tag strong">{state === 'selected' ? t('KEEP', '选中') : state === 'eligible' ? '≤ C' : state === 'rejected' ? '> C' : '…'}</text>
           </g>
         {/each}
 
         <g data-history-cut={phase >= 6 ? HISTORY_INITIAL_CUT.textEnd : 'not-written'}>
-          <rect x="18" y="303" width="264" height="104" rx="8" fill="var(--bg)" stroke={phase === 6 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 6 ? 3 : 1} />
-          <text x="28" y="327" class="code">
-            {#if phase >= 6}<tspan fill="var(--accent)">One two three</tspan><tspan fill="var(--gen)"> four.</tspan>{:else}{HISTORY_REPLY_FIRST_SENTENCE}{/if}
+          <rect x="18" y="252" width="264" height="82" rx="8" fill="var(--bg)" stroke={phase === 6 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 6 ? 3 : 1} />
+          <text x="28" y="272" class="code">
+            {#if phase >= 6}<tspan fill="var(--accent)">One two three</tspan><tspan fill="var(--gen)">{' four.'}</tspan>{:else}{HISTORY_REPLY_FIRST_SENTENCE}{/if}
           </text>
-          <text x="28" y="350" class="code" fill={phase >= 6 ? 'var(--muted)' : 'var(--fg)'}>{HISTORY_REPLY_UNFINISHED_SENTENCE}</text>
-          <text x="28" y="374" class="small">text_end = {phase >= 6 ? HISTORY_INITIAL_CUT.textEnd : '?'} · {HISTORY_INITIAL_UNCERTAIN_MS} ms {t('into “four.”', '进入「four.」')}</text>
-          <text x="28" y="395" class="small">{phase >= 6 ? t('kept: One two three · uncertain = true', '保留：One two three · uncertain = true') : t('cut not written yet', '切点尚未写入')}</text>
+          <text x="28" y="292" class="code" fill={phase >= 6 ? 'var(--muted)' : 'var(--fg)'}>{HISTORY_REPLY_UNFINISHED_SENTENCE}</text>
+          <text x="28" y="308" class="small">{phase >= 6 ? `text_end = ${HISTORY_INITIAL_CUT.textEnd} · ${HISTORY_INITIAL_UNCERTAIN_MS} ms ${t('into “four.” · uncertain = true', '进入「four.」· uncertain = true')}` : t('cut and uncertainty not written', '切点和不确定标记尚未写入')}</text>
+          <text x="28" y="324" class="small">{phase >= 7 ? t('kept: One two three · reply.heard(13)', '保留：One two three · reply.heard(13)') : phase === 6 ? t('history written · reply.heard not emitted', '历史已写入 · reply.heard 尚未发出') : t('history and reply.heard not written', '历史和 reply.heard 尚未写入')}</text>
         </g>
-        <g data-reply-heard={phase >= 7 ? HISTORY_INITIAL_CUT.textEnd : 'not-emitted'} opacity={phase >= 7 ? 1 : 0.14}>
-          <text x="150" y="433" text-anchor="middle" class="small strong">reply.heard(text_end = {phase >= 7 ? HISTORY_INITIAL_CUT.textEnd : '?'})</text>
-        </g>
+        <g data-reply-heard={phase >= 7 ? HISTORY_INITIAL_CUT.textEnd : 'not-emitted'} />
         <text x="150" y={H - 10} text-anchor="middle" class="footnote">{t('Blue kept · orange fragment · grey dropped', '蓝保留 · 橙片段 · 灰删除')}</text>
       {:else if cur.scene === 'recut'}
         <text x="18" y="20" class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
-        <text x="18" y="42" class="small">{t('same item_1 / turn=1 · full text survives', '同一 item_1 / turn=1 · 全文仍在')}</text>
+        <text x="18" y="42" class="small">{t('item_1 / turn=1 · full text + timings kept', 'item_1 / turn=1 · 全文和时间记录仍在')}</text>
         <text x="18" y="64" class="small">{t('late H can grow the prefix, capped by D', '迟到的 H 可增长前缀，上限为 D')}</text>
         <text x="18" y="85" class="small">ended_response = {HISTORY_ITEM_ID} · {t('updates open', '更新开放')}</text>
 
-        <rect x="18" y="103" width="264" height="153" rx="9" fill="var(--bg)" stroke="var(--line)" />
-        <text x="28" y="126" class="small">D = {HISTORY_DELIVERED_MS} ms</text>
-        <text data-heard-ms={heard} x="28" y="151" class="result">H: {HISTORY_INITIAL_HEARD_MS} → {phase >= 1 ? HISTORY_LATE_HEARD_MS : '?'}</text>
-        <text data-cut-position-ms={cutPosition} x="28" y="178" class="result">C: {HISTORY_INITIAL_CUT.cMs} → {phase >= 2 ? HISTORY_LATE_CUT.cMs : '?'}</text>
-        <text data-history-cut={activeCut.textEnd} x="28" y="205" class="result">text_end: {HISTORY_INITIAL_CUT.textEnd} → {phase >= 4 ? HISTORY_LATE_CUT.textEnd : '?'}</text>
-        <text x="28" y="232" class="small">{phase >= 4 ? `${HISTORY_INITIAL_CUT.textEnd} + ${HISTORY_LATE_ADDED_CHAR_COUNT} = ${HISTORY_LATE_CUT.textEnd}` : t('waiting for the new prefix', '等待新前缀')}</text>
-        <text x="28" y="250" class="tag">{t('selected end:', '选中词尾：')} {phase >= 3 ? HISTORY_LATE_CUT.boundaryMs : HISTORY_INITIAL_CUT.boundaryMs} ms</text>
-
+        <rect x="18" y="96" width="264" height="128" rx="9" fill="var(--bg)" stroke="var(--line)" />
+        <text x="28" y="116" class="small">D = {HISTORY_DELIVERED_MS} ms</text>
+        <text data-heard-ms={heard} x="28" y="136" class="result">H: {HISTORY_INITIAL_HEARD_MS} → {phase >= 1 ? HISTORY_LATE_HEARD_MS : '?'}</text>
+        <text data-cut-position-ms={cutPosition} x="28" y="156" class="result">C: {HISTORY_INITIAL_CUT.cMs} → {phase >= 2 ? HISTORY_LATE_CUT.cMs : '?'}</text>
+        <text data-history-cut={activeCut.textEnd} x="28" y="176" class="result">text_end: {HISTORY_INITIAL_CUT.textEnd} → {phase >= 4 ? HISTORY_LATE_CUT.textEnd : '?'}</text>
+        <text x="28" y="196" class="small">{phase >= 4 ? `${HISTORY_INITIAL_CUT.textEnd} + ${HISTORY_LATE_ADDED_CHAR_COUNT} = ${HISTORY_LATE_CUT.textEnd}` : t('waiting for the new prefix', '等待新前缀')}</text>
         <g data-selected-boundary={phase >= 3 ? HISTORY_LATE_CUT.textEnd : HISTORY_INITIAL_CUT.textEnd}>
-          <rect x="18" y="270" width="126" height="38" rx="6" fill={phase < 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase < 3 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="81" y="294" text-anchor="middle" class="code">13 / 1,500</text>
-          <rect x="156" y="270" width="126" height="38" rx="6" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="219" y="294" text-anchor="middle" class="code">19 / 2,000</text>
+          <text x="28" y="216" class="tag">{t('selected end:', '选中词尾：')} {phase >= 3 ? HISTORY_LATE_CUT.boundaryMs : HISTORY_INITIAL_CUT.boundaryMs} ms</text>
         </g>
 
         <g data-late-prefix={phase >= 4 ? HISTORY_LATE_CUT.textEnd : HISTORY_INITIAL_CUT.textEnd}>
-          <rect x="18" y="322" width="264" height="91" rx="8" fill="var(--bg)" stroke={phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 4 ? 3 : 1} />
-          <text x="28" y="346" class="code">
-            {#if phase >= 4}<tspan fill="var(--accent)">One two three four.</tspan>{:else}<tspan fill="var(--accent)">One two three</tspan><tspan fill="var(--gen)"> four.</tspan>{/if}
+          <rect x="18" y="234" width="264" height="66" rx="8" fill="var(--bg)" stroke={phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 4 ? 3 : 1} />
+          <text x="28" y="254" class="code">
+            {#if phase >= 4}<tspan fill="var(--accent)">One two three four.</tspan>{:else}<tspan fill="var(--accent)">One two three</tspan><tspan fill="var(--gen)">{' four.'}</tspan>{/if}
           </text>
-          <text x="28" y="369" class="code">
-            {#if phase >= 4}<tspan fill="var(--gen)">Five</tspan><tspan fill="var(--muted)"> six.</tspan>{:else}<tspan fill="var(--muted)">Five six.</tspan>{/if}
+          <text x="28" y="274" class="code">
+            {#if phase >= 4}<tspan fill="var(--gen)">Five</tspan><tspan fill="var(--muted)">{' six.'}</tspan>{:else}<tspan fill="var(--muted)">Five six.</tspan>{/if}
           </text>
-          <text x="28" y="394" class="small">{phase >= 4 ? `${HISTORY_LATE_UNCERTAIN_MS} ms ${t('into unfinished “Five”', '进入未完成「Five」')}` : `${HISTORY_INITIAL_UNCERTAIN_MS} ms ${t('into “four.”', '进入「four.」')}`}</text>
+          <text x="28" y="294" class="small">{phase >= 4 ? `${HISTORY_LATE_UNCERTAIN_MS} ms ${t('into unfinished “Five”', '进入未完成「Five」')}` : `${HISTORY_INITIAL_UNCERTAIN_MS} ms ${t('into “four.”', '进入「four.」')}`}</text>
         </g>
         <g data-reply-heard={phase >= 5 ? HISTORY_LATE_CUT.textEnd : 'not-emitted'}>
-          <text x="150" y="438" text-anchor="middle" class="small strong">reply.heard({HISTORY_INITIAL_CUT.textEnd}) → reply.heard({phase >= 5 ? HISTORY_LATE_CUT.textEnd : '?'})</text>
-          <text x="150" y="462" text-anchor="middle" class="small">{t('event 13 stays; event 19 is added', '事件 13 保留，新增事件 19')}</text>
+          <text x="150" y="322" text-anchor="middle" class="small">{phase >= 5 ? t('reply.heard(13) kept · reply.heard(19) added', 'reply.heard(13) 保留 · reply.heard(19) 新增') : t('reply.heard(13) kept · 19 not emitted', 'reply.heard(13) 保留 · 19 尚未发出')}</text>
         </g>
         <text x="150" y={H - 10} text-anchor="middle" class="footnote">{t('Blue kept · orange entered dropped region · grey dropped', '蓝保留 · 橙进入删除区 · 灰删除')}</text>
       {:else if cur.scene === 'prompt'}
         <text x="18" y="20" class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
-        <text x="18" y="42" class="small">{t('same 19-character history · next user arrives', '同一 19 字符历史 · 下一用户到来')}</text>
-        <text x="18" y="64" class="small">{t('cut note joins the first system row', '裁切说明并入第一条 system 行')}</text>
-
-        <rect x="18" y="75" width="264" height="95" rx="8" fill="var(--bg)" stroke="var(--line)" />
-        <text x="28" y="97" class="code">D = {HISTORY_DELIVERED_MS} · H = {HISTORY_LATE_HEARD_MS} ms</text>
-        <text data-cut-position-ms={cutPosition} data-history-cut={activeCut.textEnd} x="28" y="121" class="code">C = {HISTORY_LATE_CUT.cMs} · text_end = {HISTORY_LATE_CUT.textEnd}</text>
-        <text x="28" y="145" class="small">{nextUserArrived ? `user: ${HISTORY_NEXT_USER_TEXT}` : t('next user: pending', '下一用户：等待')}</text>
-        <text data-old-publication-open={oldPublicationOpen} x="28" y="163" class="tag">{t('old heard updates:', '旧 heard 更新：')} {oldPublicationOpen ? t('open', '开放') : t('closed; history kept', '关闭；历史保留')}</text>
+        <text x="18" y="42" class="small">{nextUserArrived ? t('next user: queued · same 19-character history', '下一用户已排队 · 同一 19 字符历史') : t('next user: waiting · same 19-character history', '下一用户未到 · 同一 19 字符历史')}</text>
+        <text x="18" y="64" class="small">{t('cut note joins system · stored history keeps text', '说明并入 system · 存储历史保留原文')}</text>
+        <text x="18" y="86" class="code">D={HISTORY_DELIVERED_MS} H={HISTORY_LATE_HEARD_MS} C={HISTORY_LATE_CUT.cMs} text_end={HISTORY_LATE_CUT.textEnd}</text>
+        <g data-cut-position-ms={cutPosition} data-history-cut={activeCut.textEnd} />
 
         <g data-prompt-role="system">
-          <rect x="18" y="180" width="264" height="112" rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 3 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 3 ? 3 : 1} />
-          <text x="28" y="202" class="small">system: {HISTORY_SYSTEM_PROMPT}</text>
+          <rect x="18" y="96" width="264" height="96" rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 3 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 3 ? 3 : 1} />
+          <text x="28" y="116" class="small">system: {HISTORY_SYSTEM_PROMPT}</text>
           {#if phase >= 3}
-            {#each noteLines as line, i}<text x="28" y={226 + i * 20} class="tag">{line}</text>{/each}
-            <text x="28" y="282" class="tag strong">{t('note joined this row', '说明并入此行')}</text>
+            {#each noteLines as line, i}<text x="28" y={136 + i * 20} class="tag">{line}</text>{/each}
           {:else}
-            <text x="28" y="232" class="tag">{t('cut note not added yet', '裁切说明尚未加入')}</text>
+            <text x="28" y="146" class="tag">{t('cut note not added yet', '裁切说明尚未加入')}</text>
           {/if}
         </g>
         <g data-prompt-role="user-earlier">
-          <rect x="18" y="302" width="264" height="28" rx="6" fill="var(--bg)" stroke="var(--line)" />
-          <text x="28" y="321" class="small">user: {HISTORY_EARLIER_USER_TEXT}</text>
+          <rect x="18" y="200" width="264" height="24" rx="6" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="217" class="small">user: {HISTORY_EARLIER_USER_TEXT}</text>
         </g>
         <g data-prompt-role="assistant" data-ellipsis={phase >= 4}>
-          <rect x="18" y="336" width="264" height="28" rx="6" fill="var(--bg)" stroke={phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 4 ? 3 : 1} />
-          <text x="28" y="355" class="small">assistant: {HISTORY_LATE_CUT.keptText}{phase >= 4 ? '…' : ''}</text>
+          <rect x="18" y="230" width="264" height="24" rx="6" fill="var(--bg)" stroke={phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 4 ? 3 : 1} />
+          <text x="28" y="247" class="small">assistant: {HISTORY_LATE_CUT.keptText}{phase >= 4 ? '…' : ''}</text>
         </g>
         <g data-prompt-role="user-latest" data-arrived={phase >= 5}>
-          <rect x="18" y="370" width="264" height="28" rx="6" fill="var(--bg)" stroke={phase === 5 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 5 ? 3 : 1} />
-          <text x="28" y="389" class="small">user: {phase >= 5 ? HISTORY_NEXT_USER_TEXT : t('pending', '等待')}</text>
+          <rect x="18" y="260" width="264" height="24" rx="6" fill="var(--bg)" stroke={phase === 5 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 5 ? 3 : 1} />
+          <text x="28" y="277" class="small">user: {phase >= 5 ? HISTORY_NEXT_USER_TEXT : t('pending', '等待')}</text>
         </g>
-        <text data-position-ready={phase >= 2} x="150" y="416" text-anchor="middle" class="small">{phase >= 2 ? t('position known: next audio ready', '位置已知：下一语音回答就绪') : t('check: known(D) OR known(H)', '检查：known(D) 或 known(H)')}</text>
-        <text x="150" y="437" text-anchor="middle" class="tag">{t('stored history keeps its text; prompt adds …', '存储历史保留原文，prompt 添加 …')}</text>
+        <text data-position-ready={phase >= 2} data-old-publication-open={oldPublicationOpen} x="150" y="306" text-anchor="middle" class="small">{phase >= 2 ? t('check passes · turn starts · updates closed', '检查通过 · turn 开始 · heard 更新关闭') : t('known(D) OR known(H) · updates open', '检查 D/H · heard 更新开放')}</text>
         <g data-final-recap={phase >= 6} opacity={phase >= 6 ? 1 : 0} visibility={phase >= 6 ? 'visible' : 'hidden'}>
-          <text x="150" y="460" text-anchor="middle" class="small strong">{t('LLM reads the repaired prompt', 'LLM 读取修复后的 prompt')}</text>
-          <text x="150" y="479" text-anchor="middle" class="tag">13 → 19 · {t('assistant + note + new question', 'assistant + 说明 + 新问题')}</text>
+          <text x="150" y="324" text-anchor="middle" class="small strong">{t('LLM reads', 'LLM 读取')} · item_1 → turn 1 · 13 → 19</text>
         </g>
         <text x="150" y={H - 10} text-anchor="middle" class="footnote">{t('Exact cut note: dialog.py:95', '裁切说明原文：dialog.py:95')}</text>
       {/if}
@@ -564,12 +544,14 @@
   .result { font-family: var(--mono); font-size: 15px; font-weight: 650; fill: var(--fg); }
   .code { font-family: var(--mono); font-size: 13px; fill: var(--fg); }
   .strong { font-weight: 650; }
-  .footnote { font-size: 12px; }
+  .tag { font-size: 13px; }
+  .footnote { font-size: 13px; }
   @media (max-width: 900px) {
     .title { font-size: 16px; }
     .small { font-size: 11px; }
     .result { font-size: 11px; }
     .code { font-size: 11px; }
+    .tag { font-size: 11px; }
     .footnote { font-size: 11px; }
     :global(.controls .buttons .chapter) { max-width: 50%; }
   }

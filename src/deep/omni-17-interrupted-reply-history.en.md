@@ -4,10 +4,11 @@
 
 ### On the stage
 
-- This is a new constructed ordinary cascade reply. The earlier user says `Count for me.` Reply A generates `One two three four. Five six.`, then the confirmed word `stop` interrupts it. The later user text `wait, what?` is visible but not queued.
-- `item_1` names the response item and `turn=1` is its internal reply number. Step 2 uses both to route the client's report.
+- This is a new constructed ordinary cascade reply. The earlier user says `Count for me.` Reply A generates `One two three four. Five six.`, then the client's `response.cancel` control interrupts it. The later user text `wait, what?` is visible but not queued. A cancel control creates no user message.
+- The locator reads `reply A audio → D/H cut → next LLM prompt`. Without a cut, the next LLM could read unheard text as if the listener had heard it.
+- The session bridge allocated `item_1` for reply A and saved `turn=1`. The item is the public response name; the turn is the internal reply number. Step 2 uses both to route the client's report.
 - A cut position is an audio time that bounds the old text prefix. `D` counts audio handed to the connection. `H` is the position the client reports played. Ch. 12 Step 1 introduced this distinction.
-- The animation stops the reply, saves its full text and progress, then changes `D` from unknown to `2,300 ms`. The final card says that a future answer has a position, but no next user has started it.
+- The animation stops the reply, saves its full text and progress, then changes `D` from unknown to `2,300 ms`. Here `progress` means `(text_end, audio_ms)` pairs. `text_end` is the cumulative character count through a boundary, and `audio_ms` is where that boundary's audio ends. The final card says that a future answer has a position, but no next user has started it.
 
 ### Formula
 
@@ -46,7 +47,7 @@ The delivery update also recuts history with $C=\min(2{,}300,H_{\text{missing}})
 
 The client reports `H=1,600 ms` for `item_1`. The next step follows that report to the same internal turn.
 
-Sources: `sglang_omni/pipeline/session_delivery.py:161-177`; `sglang_omni/pipeline/session_graph.py:383-392,583-608`; `sglang_omni/models/streaming_cascade/dialog.py:561-579,943-1002,1036-1072`; `tests/unit_test/pipeline/test_session_graph.py:2860-2889`.
+Sources: `sglang_omni/pipeline/session_delivery.py:161-177`; `sglang_omni/pipeline/session_graph.py:383-392,583-608`; `sglang_omni/models/streaming_cascade/dialog.py:561-579,943-1002,1036-1072`; `docs/developer_reference/full_duplex_guide.md:1463`; `tests/unit_test/pipeline/test_session_graph.py:2860-2889`.
 
 ## Step 2 · Route the client report by item name
 
@@ -55,7 +56,7 @@ Sources: `sglang_omni/pipeline/session_delivery.py:161-177`; `sglang_omni/pipeli
 ### On the stage
 
 - Reply A keeps `D=2,300 ms` and starts with `H` unknown. The public request contains `item_id`, `content_index` and `audio_end_ms` together.
-- `item_id` is the public response-item name. `audio_end_ms` is the client's playback end within that reply. `content_index` is required by the Realtime schema, but this cascade does not use it as the routing key.
+- `item_id` is the public response-item name. `audio_end_ms` is the client's playback end within that reply. `content_index=0` identifies the first content part in `item_1`. The Realtime schema requires the field, but this cascade does not forward it or use it as the routing key.
 - The bridge already has `item_turns["item_1"] = 1`, saved when it allocated the response item. The animation performs that lookup, creates `{type:"truncate", turn:1, t_ms:1600}`, then changes only reply A's `H` from unknown to `1,600 ms`.
 - The internal record has no `content_index`. The final chain is `item_1 + 1,600 ms → turn 1 → H=1,600 ms`.
 
@@ -100,10 +101,10 @@ Sources: `sglang_omni/serve/realtime/schema.py:310-314`; `sglang_omni/serve/real
 
 ### On the stage
 
-- Forced alignment is an optional worker that reports word ends for completed sentences. This constructed first sentence has four points. The unfinished second sentence has none.
-- The ruler and candidate rows share one millisecond scale. The animation first computes `C=1,600`, accepts the 3, 7 and 13 character candidates, then rejects the 19 character candidate because `2,000 > 1,600`.
+- Forced alignment is an optional worker that reports word ends for completed sentences. This constructed first sentence has four points. The second sentence's text is complete, but its audio is unfinished. This fixture has no heard-ASR boundary for that audio.
+- On desktop, the ruler and candidate rows share one millisecond scale. Phone keeps the same boundary values in the candidate rows and omits the ruler. The animation first computes `C=1,600`, accepts the 3, 7 and 13 character candidates, then rejects the 19 character candidate because `2,000 > 1,600`.
 - The same full-text record changes at character 13. Blue marks the retained prefix, orange marks the heard fragment inside `four.` without a completed word end, and grey marks dropped text.
-- `uncertain=true` means the cut position is later than the retained boundary while non-whitespace text remains. It is not a model-confidence score. The final event is `reply.heard(text_end=13)` after the client report.
+- `uncertain=true` means the cut position is later than the retained boundary while non-whitespace text remains. It is a flag on the stored assistant entry, not a model-confidence score. The separate `reply.heard(text_end=13)` event reports only the kept-prefix length. Step 5's ellipsis and cut note come from `is_cut`, not this uncertainty flag.
 
 ### Formula
 
@@ -124,6 +125,8 @@ $$K=T[:b_t].\mathrm{rstrip}()\qquad U=(C>b_{\mathrm{ms}})\land(T[b_t:].\mathrm{s
 
 The $(0,0)$ default defines the empty candidate set. It prevents `max` from being undefined when no boundary qualifies.
 
+The fixture contains a sentence end and a forced word end that are both `(19,2000)`. Identical duplicates do not change the result. Python compares the `(text_end, audio_ms)` tuples in order, so if two different candidates share `audio_ms`, the one with the larger `text_end` wins.
+
 ### The numbers on the stage
 
 $$C=\min(2{,}300,1{,}600)=1{,}600\text{ ms}$$
@@ -140,15 +143,15 @@ $$1{,}600-1{,}500=100\text{ ms into “four.”}\qquad U=\mathrm{true}$$
 
 ### Empty-input and scope checks
 
-With no known positions, $C=0$. No positive constructed boundary qualifies, so the default gives `text_end=0` and an empty prefix. Ch. 12 Step 5 already showed the resulting empty-assistant removal and user-message join; this chapter does not stage that alternative again.
+With no known positions, the cut rule evaluates $C=0$ and the default gives `text_end=0`. The position gate still blocks the next prompt, so no messages join yet. After a known zero opens the gate, `respond` appends the user, removes the empty assistant entry and joins the surrounding user messages. Ch. 12 Step 5 showed that later result; this chapter does not stage it again.
 
-Forced mode supplies word points only for completed sentences. Transport failure, a non-200 worker response, malformed output or invalid boundaries leaves the existing sentence boundaries; it does not invent word points. Other alignment modes are outside this step.
+In this fixture, forced mode supplies word points for the completed first sentence and no heard-ASR boundary for the unfinished second. Forced mode can optionally transcribe the cut sentence and add such a boundary, but this example does not use that path. Transport failure, a non-200 worker response, malformed output or invalid boundaries leaves the existing sentence boundaries; it does not invent word points. Other alignment modes are outside this step.
 
 ### Next
 
 A later client report raises `H` to `2,100 ms`. Because the full text and progress survived, the same reply can be recut instead of staying at 13 characters.
 
-Sources: `sglang_omni/models/streaming_cascade/dialog.py:74-86,1036-1086`; `sglang_omni/models/streaming_cascade/alignment.py:98-138,479-522`; `docs/developer_reference/full_duplex_guide.md:1895-1899`; `tests/unit_test/models/test_streaming_cascade.py:3130-3147,3158-3210`.
+Sources: `sglang_omni/models/streaming_cascade/dialog.py:74-86,982-1002,1036-1086,1126-1130`; `sglang_omni/models/streaming_cascade/alignment.py:98-138,479-522`; `docs/developer_reference/full_duplex_guide.md:1895-1899`; `tests/unit_test/models/test_streaming_cascade.py:3130-3147,3158-3210,3562-3580`.
 
 ## Step 4 · A late report recuts the same reply
 
@@ -156,7 +159,7 @@ Sources: `sglang_omni/models/streaming_cascade/dialog.py:74-86,1036-1086`; `sgla
 
 ### On the stage
 
-- The record still names `item_1` and `turn=1`. Its full text and progress survived the first cut. `D=2,300 ms` remains the upper bound.
+- The record still names `item_1` and `turn=1`. Its full text and `(text_end, audio_ms)` progress survived the Step 3 client cut. `D=2,300 ms` remains the upper bound.
 - The animation updates `H`, recomputes `C`, moves the selected word end from `13 / 1,500` to `19 / 2,000`, then changes `text_end` and the retained prefix in place.
 - The first receipt and `reply.heard(13)` stay visible. The late receipt adds `reply.heard(19)` instead of replacing the old event.
 - The late cut retains the completed first sentence. It is `100 ms` into the unfinished word `Five`, which still has no forced word end. Blue, orange and grey keep the same meanings as Step 3.
@@ -211,7 +214,7 @@ Sources: `sglang_omni/models/streaming_cascade/dialog.py:462-480,568-579,943-969
 
 - The repaired record keeps `D=2,300`, `H=2,100`, `C=2,100` and `text_end=19`. The next user now arrives. The known-position check permits the next audio reply because both positions are known.
 - Starting the new turn closes the old response's public heard-update slot. The repaired history remains stored. This is the publication boundary from Step 4, not history deletion.
-- The prompt preserves message order: system, earlier user `Count for me.`, assistant `One two three four.…`, latest user `wait, what?`.
+- The prompt preserves message order: system, earlier user `Count for me.`, assistant `One two three four.…`, latest user `wait, what?`. The interruption was the `response.cancel` control, so there is no user `stop` row.
 - The assistant's ellipsis belongs to the LLM-facing prompt, not the stored history text. The exact cut note joins the existing first system message. It is not a separate system row.
 - The final frame names the LLM as the consumer and recaps the route, both positions, the 13-to-19 recut and the completed prompt. No model-generated answer or latency is claimed.
 
@@ -248,7 +251,7 @@ The 19 characters belong to the original reply. The ellipsis is a cut marker add
 
 ### Empty-input and lifetime checks
 
-If both positions are missing, $G$ is false and the next audio reply waits. Step 3's rule gives `text_end=0`; the empty assistant entry is removed and the surrounding user messages join. No client-`H` recut means no client-driven `reply.heard`. This alternative is a source rule, not part of the successful main flow.
+If both positions are missing, $G$ is false. The user waits, no prompt is built and no messages join. When a known zero later opens the gate, Step 3's rule gives `text_end=0`; `respond` appends the user, removes the empty assistant entry and joins the surrounding user messages. No client-`H` recut means no client-driven `reply.heard`. These are source rules, not part of the successful main flow.
 
 A known item whose reply is no longer truncatable is ignored without changing history. A normally completed reply can also be truncated while its audio is still playing; that case uses `D=∞` until a later reply ends and is outside this stage. Speech-tool history uses a tool result with `heard_prefix` and a different note. None of these alternatives changes the ordinary cascade example above.
 
