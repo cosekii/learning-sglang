@@ -1,0 +1,25 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 46-tensor-memory-transfer
+---
+import TensorMemoryTransfer from '../../../components/ml-sys/TensorMemoryTransfer.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-46-tensor-memory-transfer');
+
+<TensorMemoryTransfer client:load {...mlSysNeighbors('46-tensor-memory-transfer')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 continues Ch. 45’s question about A0 reaching C0: C0 needs A0 from memory. It explicitly switches to a larger constructed tile to isolate the shared addressing problem. It uses the strided-tile example in `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `kernels/data_layout.md:489-501`. The source supplies a row-major `128 × 64` fp16 tile with `K = 4,096`. This chapter explicitly constructs the full matrix as `128 × 4,096`; the source does not specify its row count. The tile selects only the first 64 of the 4,096 numbers in each full row. Each selected row contains `64 × 2 = 128` bytes, and consecutive selected rows start `4,096 × 2 = 8,192` bytes apart. The tile therefore contains `128 × 128 = 16,384` bytes, or 16 KiB. Its address span is `127 × 8,192 + 128 = 1,040,512` bytes, approximately 0.992 MiB. The span includes unselected columns and is not the tile's payload. These are logical addresses and byte counts, not memory-transaction, bandwidth or timing measurements. No model, kernel or GPU ran. The planned descriptor step pins NVIDIA PTX ISA 9.5 from the CUDA 13.5 archive.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步接着第 45 章「A0 怎样到达 C0」的问题：C0 需要从内存取 A0。本章明确换用一个更大的构造 tile，先单独讲清共同的寻址问题，并依据 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `kernels/data_layout.md:489-501`。来源给出 row-major、`K = 4,096` 的 `128 × 64` fp16 tile。本章明确把完整矩阵构造为 `128 × 4,096`；来源没有指定它的行数。完整矩阵每行有 4,096 个数，tile 只选前 64 个。每个选中行段有 `64 × 2 = 128` bytes，相邻行段的起点相隔 `4,096 × 2 = 8,192` bytes。tile 因而包含 `128 × 128 = 16,384` bytes，即 16 KiB。它的地址跨度是 `127 × 8,192 + 128 = 1,040,512` bytes，约为 0.992 MiB。跨度包含未选中的列，不是 tile 的数据量。这些只是逻辑地址和字节计数，不是 memory transaction、带宽或耗时测量。本例没有运行模型、kernel 或 GPU。规划的 descriptor 步固定使用 CUDA 13.5 存档中的 NVIDIA PTX ISA 9.5。
+
+</details>

@@ -2677,3 +2677,32 @@ if (TILE_REUSE_OUTPUTS.map((output) => output.value).join(',') !== '19,22,43,50'
   || TILE_REUSE_SHAPE_ARITHMETIC_INTENSITY !== TILE_REUSE_ARITHMETIC_INTENSITY) {
   throw new Error('tile-reuse input-read account drifted');
 }
+
+// Chapter 46 Step 1: the source's 128×64 fp16 tile in a constructed 128×4,096 row-major matrix.
+// Source mechanism: Awesome kernels/data_layout.md:489-501. Logical addresses, not hardware measurements.
+export const TMA_TILE_ROWS = 128;
+export const TMA_TILE_COLUMNS = 64;
+export const TMA_GLOBAL_ROWS = 128;
+export const TMA_GLOBAL_COLUMNS = 4096;
+export const TMA_BYTES_PER_VALUE = 2;
+export const TMA_SEGMENT_BYTES = TMA_TILE_COLUMNS * TMA_BYTES_PER_VALUE;
+export const TMA_ROW_STRIDE_BYTES = TMA_GLOBAL_COLUMNS * TMA_BYTES_PER_VALUE;
+export const TMA_UNSELECTED_GAP_BYTES = TMA_ROW_STRIDE_BYTES - TMA_SEGMENT_BYTES;
+export const TMA_PAYLOAD_BYTES = TMA_TILE_ROWS * TMA_SEGMENT_BYTES;
+export const TMA_PAYLOAD_KIB = TMA_PAYLOAD_BYTES / 1024;
+export const TMA_SAMPLE_ROWS = [0, 1, 2, TMA_TILE_ROWS - 1].map((row) => ({
+  row,
+  offset: row * TMA_ROW_STRIDE_BYTES,
+}));
+export const TMA_LAST_ROW_OFFSET = (TMA_TILE_ROWS - 1) * TMA_ROW_STRIDE_BYTES;
+export const TMA_ADDRESS_SPAN_BYTES = TMA_LAST_ROW_OFFSET + TMA_SEGMENT_BYTES;
+export const TMA_ADDRESS_SPAN_MIB_TEXT = (TMA_ADDRESS_SPAN_BYTES / (1024 * 1024)).toFixed(3);
+export const TMA_FULL_MATRIX_BYTES = TMA_GLOBAL_ROWS * TMA_GLOBAL_COLUMNS * TMA_BYTES_PER_VALUE;
+
+if (TMA_SEGMENT_BYTES !== 128 || TMA_ROW_STRIDE_BYTES !== 8192
+  || TMA_UNSELECTED_GAP_BYTES !== 8064 || TMA_PAYLOAD_BYTES !== 16384 || TMA_PAYLOAD_KIB !== 16
+  || TMA_SAMPLE_ROWS.map((item) => item.offset).join(',') !== '0,8192,16384,1040384'
+  || TMA_LAST_ROW_OFFSET !== 1040384 || TMA_ADDRESS_SPAN_BYTES !== 1040512
+  || TMA_ADDRESS_SPAN_MIB_TEXT !== '0.992' || TMA_FULL_MATRIX_BYTES !== 1048576) {
+  throw new Error('TMA strided-tile address account drifted');
+}

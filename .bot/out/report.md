@@ -27,6 +27,22 @@ R6、视觉 #4／#5、PNG 与真实儿童冷读 unrun；Ch.21 保持 `ready:fals
 模拟顺序冷读 0 洞；fallback reviewer 两项问题已修，终审 GO、must-fix 0。build、双跑 transcript、readability、deep-check、zh-check、mobile 通过。
 矩阵 57 stage states＋8 deep states 零失败，Steps 1–2 回归通过，负控退出码 1。
 R6、#4／#5、PNG 与真实儿童冷读 unrun；Ch.21 保持 `ready:false`。
+---
+
+## 2026-12-13 11:02 PST · lane k2 · ML Systems Ch.46 Step 1：tile 在 global memory 中分成 128 段
+
+- **范围与选单**：开始 HEAD＝`2789b4ab`，工作树干净。Direction 指定的 Ch.40 Step 4／TPOT 已由 `09bee2c4` 推送，后续章节和最近报告中的开放 P0／P1 已有待审材料，不重复返工。按上一轮 k2 报告只制作 **Ch.46 `tensor-memory-transfer` Step 1** 和 Ch.45 Step 4→Ch.46 Step 1 接缝，同步共享数字、双语 deep／MDX、z2s-map、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`transcript/README.md` 最终零 diff；`src/ml-sys/chapters.ts` 只新增 draft 行。新增／关闭协调 finding **0／0**。
+- **机制与来源**：固定 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `kernels/data_layout.md:489-501`；后续 descriptor 讨论固定 NVIDIA PTX ISA 9.5（CUDA 13.5 存档）。来源给出 row-major、`K = 4,096` 的 `128 × 64` fp16 tile；本章明确另起一个更大的构造例，完整 A 为 `128 × 4,096`，不把旧的 16-byte A0 改写成新 tile。每段 `64 × 2 B = 128 B`，起点距离 `4,096 × 2 B = 8,192 B`，未选列间隔 `8,192 − 128 = 8,064 B`。tile 字节为 `128 × 128 B = 16,384 B = 16 KiB`；首尾地址范围为 `127 × 8,192 + 128 = 1,040,512 B ≈ 0.992 MiB`，包含未选列，不是 payload 或实测搬运量。数字由 `src/ml-sys/numbers.ts` 派生并有漂移断言；未运行模型、kernel 或 GPU。
+- **图、冷读与复审整改**：六相依次展示 tile、完整 A、row 0、row 1、其余行段和两笔地址账。台上用 `start`、起点距离、tile 字节和「首→尾（含间隔）」代替成组术语；英中桌面与手机都保留完整输入、偏移和算式，手机跨度用相同输入直接给约数 MiB。caption 明确写 `a larger tile shows the same addressing problem`，舞台标 `new constructed example`，保留 Ch.45 的 A0→C0 问题且不让新旧 A0 身份相撞。初审指出基础术语、base／stride 混义、payload／span 不分、手机缺算式和蓝色图例、中文未本地化、两个 current 高亮、末相无蓝色对象、章间接缝换对象和 caption／deep／report 版本漂移；均逐项修正。最终英文和中文 `sequential: Ch.45 Steps 1–4 + current Step 1 transcript` 冷读均 **PASS、内容洞 0**；general fallback 终审 **scoped nonvisual GO、剩余 must-fix 0**。R1：「一个更大的构造 tile 有 16 KiB，分成 128 个行段，未选列让首尾地址范围约达 0.992 MiB。」作者侧记 **R1–R5＝10/10、原十二项非视觉项＝20/20、文本洞 0、最终 DOM／几何洞 0**；R6、#4／#5、PNG 和真实儿童冷读 unrun，不记整步总分。scoped M/S/F/X＝**1/0/0/0**。
+- **最终机械门**：最终 `ready:false` 树上 `npm run build` **134 页**通过。Ch.46 transcript 连跑两次 SHA-256 均为 `ff5629289abdcaf9a6c7cd968c21faa2a11d59f688a172f3ffb347d6aedb858a`，**1 步、0 flags**；Step 1 readability **0 机械问题**；deep-check **ok（1 step）**；zh-check **all clear**；英文整章及中文 Step 1 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 检查临时使用 `ready:true`，结束后已恢复并移除生成索引。
+- **逐相、接缝、drawer 与负控**：`.bot/out/ml46-audit/report-s1.json` 记录 **10 stage entries、48 ordinary＋2 reduced＝50 stage states、2 seam entries、8 deep entries、`failures=[]`**。单步草稿只有 direct `?step=1` 入口，不伪造章内 previous；另跑双语 Ch.45 Step 4→Ch.46 Step 1 接缝。探针逐相核对行段状态与偏移、全部算式、每相唯一蓝色对象和图例、caption／ARIA、出界／重叠、颜色变量、字号、手机控件及 drawer 焦点／公式／表格。最低可见 SVG 桌面 **10.186219 CSS px**、手机 **10 CSS px**，手机 controls 最大底边 **843.34375 px**。复跑：`STEP=1 TOTAL=1 BASE=http://localhost:4994/learning-sglang/ml-sys/ch/46-tensor-memory-transfer/ node scripts/ml46-step-audit.mjs`。最终 `NEGATIVE=1 SKIP_DEEP=1 STEP=1 TOTAL=1 OUT=.bot/out/ml46-negative ...` 在 10 个入口均检出 `16,384 ≠ 16,385`，shell 断言进程退出码严格为 **1**。
+- **图像、环境与剩余**：代表图 `.bot/out/ml46-audit/s1-en-1440-direct-final.png` 与 `s1-zh-390-direct-final.png` 及 early／drawer 图已生成并由探针验明 `01 / 01` 和终相；读取工具报告当前模型不支持 PNG 输入，**PNG 视觉检查、R6、#4／#5 和真实儿童冷读继续 unrun**。未运行真实模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4994** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4994`，打开 `http://localhost:4994/learning-sglang/ml-sys/ch/46-tensor-memory-transfer/?step=1`。下一单元制作 Step 2，沿用这些行起点讲 descriptor 的 base、global shape、stride 和 tile shape，不自行把本章改为 ready。
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.46 Step 1，用更大的构造 tile 展示 16 KiB 怎样分成 128 个行段，以及首尾地址为何约跨 0.992 MiB。
+英中顺序冷读均 0 洞，fallback reviewer 终审 nonvisual GO、must-fix 0；build、双跑 transcript、readability、deep-check、zh-check、mobile 通过。
+矩阵 50 stage states＋2 seam＋8 deep states 零失败，负控退出码 1。
+R6、#4／#5、PNG 与真实儿童冷读 unrun；Ch.46 保持 `ready:false`，下一单元制作 descriptor 步。
+
 
 ---
 

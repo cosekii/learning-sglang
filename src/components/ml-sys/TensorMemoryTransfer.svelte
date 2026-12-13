@@ -1,0 +1,270 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import StepControls from '../StepControls.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import {
+    TMA_ADDRESS_SPAN_BYTES, TMA_ADDRESS_SPAN_MIB_TEXT, TMA_BYTES_PER_VALUE,
+    TMA_GLOBAL_COLUMNS, TMA_GLOBAL_ROWS, TMA_PAYLOAD_BYTES, TMA_PAYLOAD_KIB,
+    TMA_ROW_STRIDE_BYTES, TMA_SAMPLE_ROWS, TMA_SEGMENT_BYTES,
+    TMA_TILE_COLUMNS, TMA_TILE_ROWS, TMA_UNSELECTED_GAP_BYTES,
+  } from '../../ml-sys/numbers';
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const fmt = (value: number) => value.toLocaleString('en-US');
+  type Localized = { en: string; phoneEn: string; zh: string; phoneZh: string };
+  const actions: Localized[] = [
+    {
+      en: 'A tile is a small number block; each number uses 2 bytes.',
+      phoneEn: 'tile = number block · each number = 2 bytes',
+      zh: 'tile 是一小块数；每个数占 2 bytes。',
+      phoneZh: 'tile = 一小块数 · 每个数 = 2 bytes',
+    },
+    {
+      en: 'Full A has 4,096 numbers per row; this tile uses only the first 64.',
+      phoneEn: 'tile uses first 64 of 4,096 numbers per row',
+      zh: '完整 A 每行有 4,096 个数，这个 tile 只选前 64 个。',
+      phoneZh: '每行 4,096 个数，tile 只选前 64 个',
+    },
+    {
+      en: 'Row 0 contributes 64 values: 64 × 2 B = 128 B.',
+      phoneEn: 'row 0 = 64 × 2 B = 128 B',
+      zh: '第 0 行有 64 个值：64 × 2 B = 128 B。',
+      phoneZh: '第 0 行 = 64 × 2 B = 128 B',
+    },
+    {
+      en: 'Row 1 starts 8,192 B later; the other columns fill the gap.',
+      phoneEn: 'other columns leave an 8,064 B gap',
+      zh: '第 1 行从 8,192 B 后开始，其他列填满间隔。',
+      phoneZh: '其他列留下 8,064 B 间隔',
+    },
+    {
+      en: 'Rows 2 through 127 repeat that pattern: 128 separate segments.',
+      phoneEn: 'rows 2…127 repeat: 128 segments',
+      zh: '第 2 到 127 行重复这个规则，共 128 段。',
+      phoneZh: '第 2…127 行重复，共 128 段',
+    },
+    {
+      en: 'Next: what saved rule finds every row’s starting address?',
+      phoneEn: 'Next: what saved rule finds every row start?',
+      zh: '下一步：哪份保存的规则能找到每行的起点？',
+      phoneZh: '下一步：哪份保存的规则找到每行起点？',
+    },
+  ];
+  const steps = [{
+    caption: `A0 → C0 (Ch. 45 Step 4): a larger tile shows the same addressing problem.`,
+    captionZh: `A0 → C0（第 45 章第 4 步）：更大的 tile 展示同样的寻址问题。`,
+    actions, desktopH: 610, phoneH: 368,
+  }];
+
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  let phone = $state(false);
+  let reduceMotion = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 600px)');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => (phone = query.matches);
+    const updateMotion = () => (reduceMotion = motion.matches);
+    update(); updateMotion();
+    query.addEventListener('change', update);
+    motion.addEventListener('change', updateMotion);
+    return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
+  });
+
+  const PHASE_MS = 1700, REST_MS = 6000;
+  const cur = $derived(steps[step]);
+  const FINAL_PHASE = $derived(cur.actions.length - 1);
+  const caption = $derived(cur.caption);
+  const captionZh = $derived(cur.captionZh);
+  const W = $derived(phone ? 300 : 720);
+  const H = $derived(phone ? cur.phoneH : cur.desktopH);
+  let phase = $state(0);
+  $effect(() => {
+    const count = cur.actions.length;
+    phase = 0;
+    if (reduceMotion) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      timers.length = 0;
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
+      timers.push(setTimeout(run, ms));
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+
+  const current = $derived(cur.actions[Math.min(phase, FINAL_PHASE)]);
+  const actionText = $derived(phone ? t(current.phoneEn, current.phoneZh) : t(current.en, current.zh));
+  const tileState = $derived(phase === 0 ? 'current' : 'located');
+  const matrixState = $derived(phase === 0 ? 'waiting' : phase === 1 ? 'current' : 'located');
+  function revealPhase(row: number) {
+    return row === 0 ? 2 : row === 1 ? 3 : 4;
+  }
+  function rowState(row: number) {
+    if (phase < revealPhase(row)) return 'hidden';
+    return phase === revealPhase(row) && row !== TMA_TILE_ROWS - 1 ? 'current' : 'located';
+  }
+  function desktopRowY(row: number) {
+    return row === 0 ? 208 : row === 1 ? 258 : row === 2 ? 308 : 414;
+  }
+  function phoneRowY(row: number) {
+    return row === 0 ? 198 : row === 1 ? 216 : row === 2 ? 234 : 264;
+  }
+</script>
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? captionZh : caption}>
+
+      {#if !phone}
+        <text x="20" y="32" class="title">{t('One number block, 128 row segments', '一小块数，128 个行段')}</text>
+        <text x="20" y="56" class="label">{t('tile = a small number block · each number = 2 bytes', 'tile = 一小块数 · 每个数 = 2 bytes')}</text>
+        <text x="20" y="82" class="action">{actionText}</text>
+
+        <rect x="20" y="106" width="250" height="350" rx="12" fill="var(--panel)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2.5 : 1} />
+        <g data-mech="tile-shape" data-state={tileState} data-values={`${TMA_TILE_ROWS}x${TMA_TILE_COLUMNS}`}>
+          <text x="36" y="132" class="boxtitle">{t('LOGICAL TILE', '逻辑 tile')}</text>
+          <text x="36" y="156" class="mono">{TMA_TILE_ROWS} {t('rows, numbered 0…127', '行，编号 0…127')}</text>
+          <rect x="48" y="180" width="194" height="164" rx="8" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2.5 : 1} />
+          <text x="145" y="218" class="total" text-anchor="middle">{TMA_TILE_ROWS} × {TMA_TILE_COLUMNS}</text>
+          <text x="145" y="242" class="tag" text-anchor="middle">{t('2-byte numbers', '每个数 2 bytes')}</text>
+          <line x1="60" y1="262" x2="230" y2="262" stroke="var(--line)" />
+          <line x1="60" y1="288" x2="230" y2="288" stroke="var(--line)" />
+          <line x1="60" y1="314" x2="230" y2="314" stroke="var(--line)" />
+          <text x="64" y="280" class="tiny">{t('row 0', '行 0')}</text>
+          <text x="64" y="306" class="tiny">{t('row 1', '行 1')}</text>
+          <text x="64" y="334" class="tiny">… {t('row 127', '行 127')}</text>
+          <text x="145" y="374" class="mono" text-anchor="middle">{TMA_TILE_COLUMNS} {t('values in every row', '个值 · 每一行')}</text>
+          <text x="145" y="394" class="small" text-anchor="middle">{t('only the first 64 columns', '每个完整行')}</text>
+          <text x="145" y="416" class="small" text-anchor="middle">{t('of each full row', '只选前 64 列')}</text>
+        </g>
+
+        <rect x="290" y="106" width="410" height="350" rx="12" fill="var(--panel)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2.5 : 1} />
+        <text x="306" y="132" class="boxtitle">{t('GLOBAL MEMORY = THE CALCULATING CHIP’S LARGE STORAGE', 'GLOBAL MEMORY = 计算芯片的大存储')}</text>
+        <text x="306" y="154" class="small">{t('store one full row, then the next', '存完一整行，再存下一行')}</text>
+        <g data-mech="matrix-shape" data-state={matrixState} data-values={`${TMA_GLOBAL_ROWS}x${TMA_GLOBAL_COLUMNS}`}>
+          <text x="306" y="176" class="mono">{phase >= 1 ? t(`A: ${TMA_GLOBAL_ROWS} × ${fmt(TMA_GLOBAL_COLUMNS)} · start = first number’s address`, `A：${TMA_GLOBAL_ROWS} × ${fmt(TMA_GLOBAL_COLUMNS)} · start = 第一个数的地址`) : t('full A lives here', '完整 A 存在这里')}</text>
+        </g>
+        {#each TMA_SAMPLE_ROWS as item}
+          {@const state = rowState(item.row)}
+          {@const y = desktopRowY(item.row)}
+          <g data-mech="segment" data-id={`row-${item.row}`} data-state={state} data-values={item.offset}>
+            {#if state !== 'hidden'}
+              <text x="306" y={y} class="mono">{t('row', '行')} {item.row}</text>
+              <rect x="360" y={y - 15} width="160" height="20" rx="4" fill={state === 'current' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'current' ? 'var(--accent)' : 'var(--line)'} stroke-width={state === 'current' ? 2.5 : 1} />
+              <text x="440" y={y + 4} class="mono" text-anchor="middle">{TMA_SEGMENT_BYTES} B</text>
+              <text x="536" y={y + 4} class="mono">{t('start', '起点')} +{fmt(item.offset)} B</text>
+            {/if}
+          </g>
+        {/each}
+        {#if phase >= 3}
+          <text x="360" y="234" class="tiny">{t(`unselected columns: ${fmt(TMA_ROW_STRIDE_BYTES)} − ${TMA_SEGMENT_BYTES} = ${fmt(TMA_UNSELECTED_GAP_BYTES)} B`, `未选列：${fmt(TMA_ROW_STRIDE_BYTES)} − ${TMA_SEGMENT_BYTES} = ${fmt(TMA_UNSELECTED_GAP_BYTES)} B`)}</text>
+        {/if}
+        {#if phase >= 4}
+          <text x="360" y="284" class="tiny">{t(`next row = previous start + ${fmt(TMA_ROW_STRIDE_BYTES)} B`, `下一行 = 上一行起点 + ${fmt(TMA_ROW_STRIDE_BYTES)} B`)}</text>
+          <text x="360" y="362" class="mono">⋮ {t('rows 3…126 = 124 more segments', '第 3…126 行 = 另外 124 段')}</text>
+        {/if}
+        <g data-mech="blue-key">
+          <rect x="306" y="432" width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="326" y="443" class="legend">{t('blue = the part being calculated now', '蓝色 = 现在正在算的部分')}</text>
+        </g>
+
+        {#if phase >= 2}
+          <text x="20" y="482" class="mono">{t('row segment', '行段')} = {TMA_TILE_COLUMNS} × {TMA_BYTES_PER_VALUE} B = {TMA_SEGMENT_BYTES} B</text>
+        {/if}
+        {#if phase >= 3}
+          <text x="20" y="503" class="mono">{t('row-start distance = next start − this start', '行起点距离 = 下一行起点 − 这一行起点')} = {fmt(TMA_GLOBAL_COLUMNS)} × {TMA_BYTES_PER_VALUE} B = {fmt(TMA_ROW_STRIDE_BYTES)} B</text>
+        {/if}
+        {#if phase === FINAL_PHASE}
+          <g data-mech="tile-account" data-state="located" data-values={TMA_PAYLOAD_BYTES}>
+            <text x="20" y="524" class="mono">{t('tile bytes = selected numbers only', 'tile 字节 = 只数选中的数')} = {TMA_TILE_ROWS} × {TMA_SEGMENT_BYTES} B = {fmt(TMA_PAYLOAD_BYTES)} B = {TMA_PAYLOAD_KIB} KiB</text>
+          </g>
+          <text x="20" y="545" class="mono">{t('first selected byte through last, gaps included', '第一个选中字节到最后一个，包含间隔')}</text>
+          <g data-mech="span-account" data-state="current" data-values={TMA_ADDRESS_SPAN_BYTES}>
+            <text x="20" y="566" class="mono" style="fill:var(--accent)">= {TMA_TILE_ROWS - 1} × {fmt(TMA_ROW_STRIDE_BYTES)} + {TMA_SEGMENT_BYTES} = {fmt(TMA_ADDRESS_SPAN_BYTES)} B ≈ {TMA_ADDRESS_SPAN_MIB_TEXT} MiB</text>
+          </g>
+        {/if}
+        <text x="360" y={H - 26} class="footnote" text-anchor="middle">{t('KiB = 1,024 B · MiB = 1,048,576 B', 'KiB = 1,024 B · MiB = 1,048,576 B')}</text>
+        <text x="360" y={H - 10} class="footnote" text-anchor="middle">{t('new constructed example · full A · logical addresses · no hardware ran', '新构造例 · 完整 A · 逻辑地址 · 未运行硬件')}</text>
+      {:else}
+        <text x="8" y="24" class="title">{t('128 row segments', '128 个行段')}</text>
+        <text x="8" y="44" class="label">{t('tile = number block · each number = 2 B', 'tile = 一小块数 · 每个数 = 2 B')}</text>
+        <text x="8" y="64" class="action">{actionText}</text>
+
+        <rect x="6" y="76" width="288" height="50" rx="8" fill="var(--panel)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2 : 1} />
+        <g data-mech="tile-shape" data-state={tileState} data-values={`${TMA_TILE_ROWS}x${TMA_TILE_COLUMNS}`}>
+          <text x="14" y="93" class="boxtitle">{t('LOGICAL TILE', '逻辑 tile')} · {TMA_TILE_ROWS} × {TMA_TILE_COLUMNS}</text>
+          <text x="14" y="115" class="mono">{phase >= 2 ? t(`rows 0…127 · ${TMA_TILE_COLUMNS}×${TMA_BYTES_PER_VALUE} B=${TMA_SEGMENT_BYTES} B`, `行 0…127 · ${TMA_TILE_COLUMNS}×${TMA_BYTES_PER_VALUE} B=${TMA_SEGMENT_BYTES} B`) : t(`${TMA_TILE_ROWS} rows, numbered 0…127`, `${TMA_TILE_ROWS} 行，编号 0…127`)}</text>
+        </g>
+        <g data-mech="blue-key">
+          <rect x="206" y="106" width="8" height="8" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="219" y="115" class="tiny">{t('blue = now', '蓝色 = 当前')}</text>
+        </g>
+
+        <rect x="6" y="134" width="288" height="134" rx="8" fill="var(--panel)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2 : 1} />
+        <text x="14" y="151" class="boxtitle">{t('GLOBAL MEMORY = CALCULATING CHIP’S STORAGE', 'GLOBAL MEMORY = 计算芯片的存储')}</text>
+        <text x="14" y="167" class="tiny">{t('store one full row, then the next', '存完一整行，再存下一行')}</text>
+        <g data-mech="matrix-shape" data-state={matrixState} data-values={`${TMA_GLOBAL_ROWS}x${TMA_GLOBAL_COLUMNS}`}>
+          {#if phase >= 1}
+            <text x="14" y="181" class="tiny">A {TMA_GLOBAL_ROWS}×{fmt(TMA_GLOBAL_COLUMNS)} · {t('start = first number’s address', 'start = 第一个数的地址')}</text>
+          {/if}
+        </g>
+        {#each TMA_SAMPLE_ROWS as item}
+          {@const state = rowState(item.row)}
+          {@const y = phoneRowY(item.row)}
+          <g data-mech="segment" data-id={`row-${item.row}`} data-state={state} data-values={item.offset}>
+            {#if state !== 'hidden'}
+              <text x="14" y={y} class="mono">r{item.row}</text>
+              <text x="42" y={y} class="mono">{t('start', '起点')} +{fmt(item.offset)} B</text>
+              <rect x="174" y={y - 11} width="104" height="14" rx="3" fill={state === 'current' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'current' ? 'var(--accent)' : 'var(--line)'} stroke-width={state === 'current' ? 2 : 1} />
+              <text x="226" y={y} class="mono" text-anchor="middle">{TMA_SEGMENT_BYTES} B</text>
+            {/if}
+          </g>
+        {/each}
+        {#if phase >= 4}
+          <text x="82" y="250" class="tiny">⋮ r3…r126 = 124 {t('more', '更多段')}</text>
+        {/if}
+
+        {#if phase >= 2}
+          <text x="8" y="278" class="mono">{t('row', '行')} = {TMA_TILE_COLUMNS} × {TMA_BYTES_PER_VALUE} B = {TMA_SEGMENT_BYTES} B</text>
+        {/if}
+        {#if phase >= 3}
+          <text x="8" y="290" class="mono">{t('next start − this start', '下一起点 − 这一起点')} = {fmt(TMA_GLOBAL_COLUMNS)} × {TMA_BYTES_PER_VALUE} B = {fmt(TMA_ROW_STRIDE_BYTES)} B</text>
+          <text x="8" y="302" class="mono">{t('other columns', '其他列')} = {fmt(TMA_ROW_STRIDE_BYTES)} − {TMA_SEGMENT_BYTES} = {fmt(TMA_UNSELECTED_GAP_BYTES)} B</text>
+        {/if}
+        {#if phase === FINAL_PHASE}
+          <g data-mech="tile-account" data-state="located" data-values={TMA_PAYLOAD_BYTES}>
+            <text x="8" y="314" class="mono">{t('tile bytes', 'tile 字节')} = {TMA_TILE_ROWS} × {TMA_SEGMENT_BYTES} B = {fmt(TMA_PAYLOAD_BYTES)} B = {TMA_PAYLOAD_KIB} KiB</text>
+          </g>
+          <g data-mech="span-account" data-state="current" data-values={TMA_ADDRESS_SPAN_BYTES}>
+            <text x="8" y="326" class="mono" style="fill:var(--accent)">{t('first→last+gaps', '首→尾（含间隔）')} = {TMA_TILE_ROWS - 1}×{fmt(TMA_ROW_STRIDE_BYTES)}+{TMA_SEGMENT_BYTES} ≈ {TMA_ADDRESS_SPAN_MIB_TEXT} MiB</text>
+          </g>
+        {/if}
+        <text x="150" y={H - 26} class="footnote" text-anchor="middle">{t('KiB = 1,024 B · MiB = 1,048,576 B', 'KiB = 1,024 B · MiB = 1,048,576 B')}</text>
+        <text x="150" y={H - 10} class="footnote" text-anchor="middle">{t('new constructed example · full A · logical addresses', '新构造例 · 完整 A · 逻辑地址')}</text>
+      {/if}
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} {caption} {captionZh}
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+</figure>
+
+<style>
+  @media (min-width: 601px) {
+    .mono, .boxtitle, .tag, .footnote, .tiny { font-size: 12px; }
+  }
+  @media (max-width: 600px) {
+    .canvas > svg { max-height: 368px; }
+    .title, .label, .action { font-size: 12px; }
+    .mono, .boxtitle, .tag, .footnote, .tiny { font-size: 10px; }
+    :global(.controls .buttons > .chapter) { max-width: 132px; }
+  }
+</style>
