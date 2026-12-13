@@ -34,8 +34,8 @@
   }];
 
   const ariaLabels = [{
-    en: 'A language-model settings card says the service thinks at Medium by default. Below it, the composing pill shows cleaning up your words and, at the end of its row, a small label reading Thinking level: Medium (default). A dashed line joins the small label to the settings card, because the small label shows that same setting.',
-    zh: '一张语言模型设置卡写着这个服务默认用「中」思考。下面，整理中的浮窗写着正在整理你的文字，一行末尾多一个小牌子「思考强度：中（默认）」。一条虚线把小牌子连回设置卡，因为小牌子显示的就是这个设置。',
+    en: 'A language-model settings card says the service thinks at Medium by default. Below it, the composing pill has a small label at the end of its row reading Thinking level: Medium (default). A dashed line joins the small label to the settings card, because the small label shows that same setting.',
+    zh: '一张语言模型设置卡写着这个服务默认用「中」思考。下面，整理中的浮窗一行末尾多一个小牌子「思考强度：中（默认）」。一条虚线把小牌子连回设置卡，因为小牌子显示的就是这个设置。',
   }, {
     en: 'The pill at the bottom of the screen carries a small label reading Thinking level: Medium (default). A click opens a menu above the pill, right-aligned with it. The first row is Medium (default), ticked; below it are Low, Medium and High. The cursor moves to Low and highlights it.',
     zh: '屏幕下方的浮窗上有一个「思考强度：中（默认）」小牌子。点一下，浮窗上面弹出一个和它右边对齐的菜单。第一行是打勾的「中（默认）」，下面是低、中、高。光标移到「低」并选中它。',
@@ -138,7 +138,7 @@
 
       {#if step === 0}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('WHILE IT TIDIES · ONE MORE BUTTON', '整理中的浮窗 · 多一个按钮')}</text>
-        <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('a small label says how long it thinks', '一个小牌子写出模型先想多久')}</text>
+        <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('how long the model thinks; Medium is the default', '模型先想多久；默认是中')}</text>
 
         {#if phone}
           <rect x="12" y="64" width="276" height="96" rx="9" fill="var(--bg)" stroke="var(--line)" />
@@ -149,23 +149,19 @@
           {#if phase >= 2}
             <line x1="284" y1="160" x2="266" y2="289" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#tlArrow)" />
             <circle cx="284" cy="160" r="3" fill="var(--accent)" /><circle cx="266" cy="289" r="3" fill="var(--accent)" />
+            <text x="14" y="184" class="detail" fill="var(--accent)">{t('same setting', '同一个设置')}</text>
           {/if}
 
           <rect x="12" y="204" width="276" height="96" rx="12" fill="var(--bg)" stroke="var(--fg)" />
           <rect x="24" y="226" width="18" height="30" rx="3" fill="var(--accent)" />
-          <text x="52" y="240" class="detail">{t('tidying your words…', '正在整理你的文字…')}</text>
-          <text x="52" y="260" class="detail" fill="var(--muted)">{t('the model is saying it another way', '模型把话换个说法')}</text>
           {#if phase >= 1}
             <rect data-think-label x="64" y="276" width="212" height="26" rx="13" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="170" y="294" text-anchor="middle" class="detail">{capsule('setting')}</text>
+            <text x="170" y="294" text-anchor="middle" class="detail strong">{capsule('setting')}</text>
           {:else}
             <rect x="64" y="276" width="212" height="26" rx="13" fill="none" stroke="var(--line)" stroke-dasharray="4 3" />
             <text x="170" y="294" text-anchor="middle" class="detail" fill="var(--muted)">{t('the small label appears here', '小牌子在这里出现')}</text>
           {/if}
-          {#if phase >= 2}<text x="80" y="273" class="detail" fill="var(--accent)">{t('→ Thinking level: Medium (default)', '→ 思考强度：中（默认）')}</text>{/if}
 
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('no small label when the service offers no levels', '服务没有强度可选时，浮窗不显示小牌子')}</text>
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('default = used when you do not pick one', '默认 = 你没另选时用的那一档')}</text>
         {:else}
           <rect x="60" y="78" width="270" height="112" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x="76" y="102" class="label">{t('LANGUAGE MODELS · THINKING', '语言模型 · 思考')}</text>
@@ -175,19 +171,15 @@
           {#if phase >= 2}
             <line x1="195" y1="190" x2="392" y2="312" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#tlArrow)" />
             <circle cx="195" cy="190" r="3" fill="var(--accent)" /><circle cx="392" cy="312" r="3" fill="var(--accent)" />
+            <text x="384" y="250" class="detail" fill="var(--accent)">{t('same setting', '同一个设置')}</text>
           {/if}
 
           <rect x="90" y="288" width="540" height="76" rx="14" fill="var(--bg)" stroke="var(--fg)" />
           <rect x="106" y="310" width="20" height="32" rx="3" fill="var(--accent)" />
-          <text x="140" y="322" class="detail">{t('tidying your words…', '正在整理你的文字…')}</text>
-          <text x="140" y="342" class="detail" fill="var(--muted)">{t('the model is saying your words another way', '模型把你说的话换个说法')}</text>
           {#if phase >= 1}
             <rect data-think-label x="392" y="306" width="222" height="34" rx="17" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="503" y="328" text-anchor="middle" class="detail">{capsule('setting')}</text>
+            <text x="503" y="328" text-anchor="middle" class="detail strong">{capsule('setting')}</text>
           {/if}
-          {#if phase >= 2}<text x="384" y="298" class="detail" fill="var(--accent)">{t('→ Thinking level: Medium (default)', '→ 思考强度：中（默认）')}</text>{/if}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('no small label when the service offers no levels', '服务没有强度可选时，浮窗不显示小牌子')}</text>
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('default = used when you do not pick one', '默认 = 你没另选时用的那一档')}</text>
         {/if}
       {:else if step === 1}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('OPEN THE LEVEL MENU', '打开强度菜单')}</text>

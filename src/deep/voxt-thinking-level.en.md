@@ -5,9 +5,9 @@
 ### On the stage
 
 - `LANGUAGE MODELS · THINKING` is the service's own setting. This example's service is set to `Medium (default)`.
-- The pill below it is `Composing`: the status reads `tidying your words…` and the model is saying your words another way.
+- The pill below it is `Composing`; its only text is the small label.
 - At the end of the pill's row a small label appears: `Thinking level: Medium (default)`. It repeats the setting; it is not a separate place to store a level.
-- A dashed line joins the small label to the settings card, because the small label shows that same value. A service with no levels shows no small label.
+- A dashed line joins the small label to the settings card, because the small label shows that same value.
 
 ### The numbers on the stage
 
