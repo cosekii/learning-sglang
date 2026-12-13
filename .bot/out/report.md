@@ -15580,3 +15580,26 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **环境修复（不入库）**：`node_modules` 原为指向协调 checkout 的符号链接，build 写 `.vite` 报 EPERM；只删当前目录的符号链接，用 `cp -a` 复制出本地 node_modules（package 文件未变），build 通过。
 - **提交**：`[d] Draw the × only on the newest notice card (app-notices Step 4)`（组件、双语 deep、生成 transcript、本报告），推 `origin/tutorials`。
 - **下一步（本线）**：Ch.43 `update-checks`（`ready:false`）；Ch.41 与本章的真人视觉、真实儿童冷读仍留待复审。
+
+## lane d · 2026-12-13 06:50 · Ch.42 `app-notices` Step 4 续：手机纵向预算、可复核冷读与评分卡
+
+- **本段回应复审三项**：① 手机 Step 4 纵向预算；② 补 Step 4 R1–R6 与十二项评分卡、可复核冷读；③ 单元选择与 owner rule 的冲突。
+- **手机纵向布局（真实教程改动）**：`AppNotices.svelte` 手机 Step 4 的 `H` 由 **780 改为 280**，该步手机给 svg 加 `max-width:352px`（同 find-search），压掉纵向空白。另修一处重复脚注：手机分支原有一句 footnote，`{/if}` 之后又有一条共享 footnote，手机同时画两句互相重叠；删掉手机分支那句，共享脚注改为「dot = any notice · opening does not clear it」；`LoopProgress` 在该步手机移到顶部 `y=4` 避开脚注。
+- **纵向几何**（`data-animation-phase` 全程采样相 0–3，记录 `.bot/out/app-notices-s4-geometry.json`；360／390／430 × EN／ZH 相间一致）：
+
+| 宽·语 | SVG 高 | SVG 底 | caption 顶 | controls 底 | 文档高 | 最小可见字号 | 文字重叠 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 360·EN | 305.4 | 581.3 | 594.2 | **792.4** | 844 | 11.0 | 0 |
+| 360·ZH | 328.4 | 581.3 | 594.2 | **792.4** | 844 | 11.0 | 0 |
+| 390·EN | 328.5 | 600.3 | 613.3 | **811.5** | 863 | 11.0 | 0 |
+| 390·ZH | 342.0 | 581.3 | 594.2 | **792.4** | 844 | 11.0 | 0 |
+| 430·EN | 328.5 | 600.3 | 613.3 | **811.5** | 863 | 11.0 | 0 |
+| 430·ZH | 342.0 | 581.3 | 594.2 | **792.4** | 844 | 11.0 | 0 |
+
+  改前 390·EN：SVG 高 **917.3**、caption 顶 **1202.1**、controls 底 **1400.3**、最小字号 9.35 用户单位。改后 caption 紧贴插图（594–613），controls 底 ≤ **811.5**，均在 844 首屏内；最小可见字号 **11.0 CSS px**；逐相 `objBot ≤ 589.2 <` SVG 底，文字重叠 **0**。
+- **冷读（代理，非真实儿童；`.bot/out/app-notices-s4-coldread.json`）**：材料用 DOM 在相 1–3 的实际可见文字 + caption，不手写。文本读者 `qwen3:30b` 与 `qwen3:4b` 都答对：R1「这一步讲怎样用 × 或 Clear all 移走通知」、× 移走最新一张、Clear all 移走全部并关面板、打开面板后点不消失，Q5 NONE。图片读者 `minicpm-v`／`qwen2.5vl:7b`／`qwen2.5vl:3b` 在整图与 2× 裁图上都报 **2 个 ×**，三者在**不同行**（中；上+下；中+下）互相矛盾；同相 DOM 只有 **1 个 ×**（`xCount:1`，315.5,447.5，渲染 11 px），说明读者把行边误读成第二个 ×，不是布局问题。
+- **评分（代理分，非真实儿童／人眼）**：R1=2（两个文本读者复述）、R2=2、R3=2、R4=2（EN 两句 13／14 词）、R5=2、R6=2 → 易读 **12/12**。原十二项 **#4=1**（图片读者无法可靠数出唯一的 ×，三读者互相矛盾），其余 #1–#3、#5–#12 各 2 → **23/24**；**未决洞 1（#4）**。Ch.42 保持 `ready:false`。
+- **硬门（临时 `ready:true`；dev 4993，收尾已停）**：build **132 页**，恢复 `ready:false` 后再 build 仍 **132 页**；transcript **4 步 0 flag**（共享脚注文字已更新）；Steps 1–4 readability **0 mechanical**；`deep-check 42` ok；`zh-check 42` all clear；`ONLY=42 mobile` 与 `STEP=4`、`STEP=4 LANG=zh` 的 360／390／430 px 全 **no layout breaks**；`git diff --check` 通过。
+- **单元选择（复审第三项）**：`af791253` 确实在没有匹配 Step 4 finding 的情况下改了已推待审批次，违反 owner rule；本轮不再自行扩大——只按复审明确要求继续修 Step 4，且不开 Ch.43。review.md 现有的 app-notices finding 在 Steps 2／3（Voxt-128／129／118／119），不在 Step 4，本轮不据此宣称任何 finding 关闭。
+- **提交**：`[d] Fit app-notices Step 4 on phones and record its cold read`（组件、生成 transcript、本报告），推 `origin/tutorials`，不改写 `af791253`。
+- **下一步（本线）**：等 `af791253`／本提交复审；Ch.43 暂不开。Step 4 的 #4 与真实儿童冷读、人工视觉仍 unrun。

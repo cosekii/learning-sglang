@@ -53,7 +53,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [760, 540, 720, 780] : [560, 560, 560, 560])[step]);
+  const H = $derived((phone ? [760, 540, 720, 280] : [560, 560, 560, 560])[step]);
 
   const PHASE_COUNTS = [5, 6, 6, 4];
   const PHASE_MS = 900;
@@ -130,7 +130,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" style={phone && step === 3 ? 'max-width: 352px; margin-inline: auto;' : ''} aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)}>
       {#if step === 0}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('A NOTICE IS A CARD', '通知是一张卡')}</text>
         <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('what happened · how serious · a fix', '出了什么事 · 多要紧 · 一个处理')}</text>
@@ -335,31 +335,30 @@
         <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('how notices come and go', '通知怎么来、怎么走')}</text>
 
         {#if phone}
-          <rect x="24" y="72" width="252" height="74" rx="10" fill="var(--panel)" stroke="var(--line)" />
-          <text x="40" y="98" class="label">{t('RAIL · SETTINGS', '侧栏 · 设置')}</text>
-          <circle cx="42" cy="124" r="12" fill="none" stroke="var(--fg)" stroke-width="2" />
-          <text x="42" y="129" text-anchor="middle" class="glyph-mono">⚙</text>
-          {#if s4Dot}<circle data-dot cx="53" cy="113" r="4" fill="var(--eos)" />{/if}
-          <text x="66" y="129" class="detail">{`${s4Count} ${t('notifications', '条通知')}`}</text>
+          <rect x="14" y="56" width="272" height="52" rx="10" fill="var(--panel)" stroke="var(--line)" />
+          <text x="28" y="74" class="label">{t('RAIL · SETTINGS', '侧栏 · 设置')}</text>
+          <circle cx="38" cy="92" r="10" fill="none" stroke="var(--fg)" stroke-width="2" />
+          <text x="38" y="96" text-anchor="middle" class="glyph-mono">⚙</text>
+          {#if s4Dot}<circle data-dot cx="47" cy="84" r="4" fill="var(--eos)" />{/if}
+          <text x="58" y="96" class="detail">{`${s4Count} ${t('notifications', '条通知')}`}</text>
 
           {#if s4Open}
-            <rect x="24" y="160" width="252" height="300" rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="38" y="184" class="label">{t('NOTICES', '通知')} <tspan class="detail muted">· {t('newest on top', '最新的在上')}</tspan></text>
-            {#if s4Count > 1}<text x="262" y="184" text-anchor="end" class="tag strong" fill="var(--accent)">{t('Clear all', '全部清除')}</text>{/if}
+            <rect x="14" y="116" width="272" height="136" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="28" y="134" class="label">{t('NOTICES', '通知')} <tspan class="detail muted">· {t('newest on top', '最新的在上')}</tspan></text>
+            {#if s4Count > 1}<text x="272" y="134" text-anchor="end" class="tag strong" fill="var(--accent)">{t('Clear all', '全部清除')}</text>{/if}
             {#each s4Cards as c, i}
-              <rect x="38" y={196 + i * 62} width="224" height="52" rx="8" fill="var(--bg)" stroke="var(--line)" />
-              <text x="52" y={226 + i * 62} class="detail">{t('notice', '通知')} {c}</text>
-              {#if i === 0}<text x="248" y={226 + i * 62} text-anchor="end" class="detail muted">×</text>{/if}
+              <rect x="28" y={142 + i * 36} width="244" height="30" rx="6" fill="var(--bg)" stroke="var(--line)" />
+              <text x="40" y={160 + i * 36} class="detail">{t('notice', '通知')} {c}</text>
+              {#if i === 0}<text x="260" y={160 + i * 36} text-anchor="end" class="detail muted">×</text>{/if}
             {/each}
-            {#if phase >= 2 && phase < 3}<text x="38" y="404" class="detail">{t('× removed newest A', '× 移走最新的 A')}</text>{/if}
+            {#if phase >= 2 && phase < 3}<text x="28" y="234" class="detail">{t('× removed newest A; B and C remain', '× 移走最新的 A；B、C 还在')}</text>{/if}
           {:else if phase >= 3}
-            <rect x="24" y="160" width="252" height="120" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="6 5" />
-            <text x="38" y="192" class="detail">{t('Clear all closed the popover', '全部清除关掉了弹层')}</text>
-            <text x="38" y="222" class="detail muted">{t('0 notifications · dot gone', '0 条通知 · 点也没了')}</text>
+            <rect x="14" y="116" width="272" height="96" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="6 5" />
+            <text x="28" y="146" class="detail">{t('Clear all closed the popover', '全部清除关掉了弹层')}</text>
+            <text x="28" y="176" class="detail muted">{t('0 notifications · dot gone', '0 条通知 · 点也没了')}</text>
           {:else}
-            <text x="24" y="170" class="detail">{t('click the dot to open the stack', '点圆点打开这一叠')}</text>
+            <text x="28" y="150" class="detail">{t('click the dot to open the stack', '点圆点打开这一叠')}</text>
           {/if}
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('dot = notices exist; opening does not clear it', '有点=有通知；打开不会清掉')}</text>
         {:else}
           <rect x="40" y="80" width="180" height="380" rx="10" fill="var(--panel)" stroke="var(--line)" />
           <text x="60" y="108" class="label">{t('RAIL', '侧栏')}</text>
@@ -387,9 +386,9 @@
             <text x="268" y="120" class="detail">{t('click the dot to open the stack', '点圆点打开这一叠')}</text>
           {/if}
         {/if}
-        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('dot = any notice · Clear all closes', '有点=有通知 · 全部清除关弹层')}</text>
+        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('dot = any notice · opening does not clear it', '有点=有通知 · 打开不会清掉')}</text>
       {/if}
-      {#if !reduced}<LoopProgress ms={lapMs} {lap} x={W - 64} y={H - 44} />{/if}
+      {#if !reduced}<LoopProgress ms={lapMs} {lap} x={W - 64} y={phone && step === 3 ? 4 : H - 44} />{/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
