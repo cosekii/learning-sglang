@@ -1,3 +1,21 @@
+## 2026-12-13 04:42 PST · lane k2 · ML Systems Ch.45 Step 2：每个输入字节做多少计算
+
+- **范围与选单**：开始 HEAD＝`7d4df37c`，工作树干净。Direction 指定的 Ch.40 Step 4／TPOT 已由 `09bee2c4` 推送，Ch.40 Step 5、Ch.41–44 和 Ch.45 Step 1 也已完成；按上一轮 k2 报告续写 **Ch.45 Step 2**，只改本步、Step 1→2 接缝、共享数字、双语 deep／MDX、z2s-map、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。最新回归只有 `Uncaught (exit 1)`，没有可定位布局失败行。本章最终保持 `ready:false`，`src/ml-sys/chapters.ts` 与 `transcript/README.md` 最终零 diff。本轮修复既有协调 finding **0**，新增／关闭 finding **0／0**。
+- **机制与来源**：固定 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `kernels/data_layout.md:464-487`，并对照 zero-to-sglang Part I Chapter 3 §§3.3.3、4.2.3。算术强度定义为 `I=F/D`；`F=2MtNtK`，`D=b(Mt+Nt)K`，非零 `K` 约掉。代入 `Mt=Nt=K=b=2`，得到 `F=16` FLOPs、`D=16` bytes、`I=1` FLOP/byte；每次重读的反事实为 `16÷32=0.5` FLOP/byte。用 `D` 表示输入字节，避免和矩阵 B 混淆。deep 另以图外 `K=4` 验算两者同翻倍、比值不变。数字是构造逻辑账，不是带宽、硬件 transaction 或耗时测量；未运行模型或 GPU。
+- **图与整改**：六相依次呈现定义、计算量、输入字节、相除、约分和两种读取账对照；末相保留通用公式、`K ÷ K = 1`、形状公式、代入与 `0.5／1` 对照，并问哪种 `Mt × Nt` 形状提高比值。手机保留同一组公式和数字。首轮浏览器检查发现英文手机长行出界及中英文本行相碰，已重排为短行并增大行距。fallback reviewer 随后指出手机漏掉约分后的形状公式与代入，已补进现有卡片；同一 reviewer 终审 **scoped nonvisual GO，剩余 must-fix 0**。该结论只覆盖源码、文本与 DOM，不是协调 verdict、PNG 或真实儿童验收。
+- **作者冷读边界**：按 `newcomer: current transcript only` 复读，R1 为「同样做 16 FLOPs，复用只装 16 bytes，所以每个 byte 做 1 FLOP；K 同时改变计算和输入，约掉后比值不变。」作者侧只记 **R1–R5＝10/10、原十二项的非视觉项＝20/20、文字内容洞 0、最终 DOM／几何洞 0**。**R6、#4／#5、PNG 视觉检查与真实儿童冷读 unrun**，不记整步总分。当前模型不支持 PNG 输入，已明确告知主人；scoped M/S/F/X＝**1/0/0/0**。
+- **最终机械门**：最终 `ready:false` 树上 `npm run build` **132 页**通过。Ch.45 transcript 连续两次 SHA-256 均为 `9a9080025cdbbf0cf1b5ebedda041f19d5224116f6025d964313629acca2fbcf`，**2 步、0 flags**；Step 2 readability **0 机械问题**；deep-check **ok（2 steps）**；zh-check **all clear**；英文整章及中文 Step 2 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 检查临时使用 `ready:true`，结束后已恢复并移除生成索引。
+- **逐相、入口与 drawer 证据**：`.bot/out/ml45-audit/report-s2.json` 记录 **13 stage entries、66 ordinary＋2 reduced＝68 stage states、8 deep entries、`failures=[]`**，覆盖英中桌面、英中三宽手机、direct／previous、reduced-motion 和英中四宽 drawer。探针逐相核对 work／bytes／ratio 状态、约分、结果出现时机、caption／ARIA、文字出界／重叠、颜色变量、字号、手机纵向预算和 drawer 焦点／公式／表格。最低可见 SVG 为桌面 **10.355990 CSS px**、手机 **10 CSS px**，手机 controls 最大底边 **843.265625 px**。复跑：`STEP=2 TOTAL=2 BASE=http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/ node scripts/ml45-step-audit.mjs`。
+- **回归与负控**：Step 1 在当前两步章中复跑得到 **10 stage entries、50 states、8 deep entries、`failures=[]`**。`NEGATIVE=1 SKIP_DEEP=1 STEP=1 TOTAL=2 OUT=.bot/out/ml45-negative ...` 检出 **10 个错误字节总额**；另以 shell 断言进程退出码严格为 **1**，证明负控会失败。两次完整审计曾各遇到一次 Chromium `unsettled top-level await`，原命令立即重跑通过，未把基础设施告警记成教程通过或 finding。
+- **图像、环境与剩余**：代表图 `.bot/out/ml45-audit/s2-en-1440-direct-final.png`、`.bot/out/ml45-audit/s2-zh-390-direct-final.png` 及 early／drawer 图已生成，探针验明 `02 / 02` 和终相；**PNG 视觉检查和真实儿童冷读继续 unrun**。未运行真实模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4991** dev server 将在收尾停止；复看前运行 `npx astro dev --background --port 4991`，打开 `http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/?step=2`。下一单元制作 Step 3，比较 `Mt × Nt` 形状并说明固定 `Mt+Nt` 时方形让乘积最大，不自行把本章改为 ready。
+
+**本轮总结（≤5 行）**：lane k2 新增 Ch.45 Step 2，用 `I=F/D` 推出复用的 1 FLOP/byte 与重读的 0.5 FLOP/byte，并证明 `K` 约掉。
+fallback reviewer 初审发现手机漏形状公式，补齐后 nonvisual GO、must-fix 0；build、双跑 transcript、readability、deep-check、zh-check、mobile 通过。
+矩阵 68 stage states＋8 deep states 零失败，Step 1 回归 50 states 零失败，负控退出码 1。
+R6、#4／#5、PNG 与真实儿童冷读 unrun；Ch.45 保持 `ready:false`。
+
+---
+
 ## 2026-12-13 03:25 PST · lane k1 · Omni Ch.20 Step 3：成功清理后的四类回执
 
 - **范围与来源**：开始 HEAD＝`c679710a`，只新增 **Step 3** 和 Step 2→3 接缝，同步双语 deep／MDX、生成 transcript、审计和本报告；本章保持 `ready:false`，`transcript/README.md` 最终零 diff。固定同一 pin。成功例清理完成后，`response.output_text.done.text="partial"` → `response.done.status="cancelled"`／`client_closed` → `session.closed.client_event_id="client_session.close"` → WebSocket `1000/client_closed`。runtime 在 session 事件排队后变为 `CLOSED`，sender 再按序 drain。公开测试提供并检查 payload、`session.closed` 和 socket 关闭；完整顺序与无 audio-done 的变化例来自 `output_buffer.py:336-386`，CLOSED-before-drain 来自 `runtime.py:968-972` 和 `protocol.py:113-160`，不把未断言内容归给公开测试。

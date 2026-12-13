@@ -55,3 +55,51 @@ The two accounts describe logical input reads. They do not measure global-memory
 ### Next
 
 Step 2 replaces the `2 × 2` values with `M_t`, `N_t` and `K`, then derives arithmetic intensity: FLOPs divided by input bytes.
+
+## Step 2 · Divide the work by the input bytes
+
+> **In one line:** Arithmetic intensity counts FLOPs for each input byte; this reused tile does 16 FLOPs over 16 bytes, so its intensity is 1 FLOP/byte.
+
+### On the stage
+
+- Arithmetic intensity $I$ is the only new term. The opening defines it as FLOPs divided by input bytes. This is a ratio between the two accounts from Step 1, not a time or speed measurement.
+- The same `2 × 2` output tile supplies the inputs. $M_t$ and $N_t$ are its row and column counts, and $K$ is the inner length: all three are 2. C has $M_tN_t=4$ outputs, while loading A and B once brings $(M_t+N_t)K=8$ distinct input values. Each value still uses $b=2$ bytes.
+- The work card derives $F=2M_tN_tK=16$ FLOPs. The factor 2 counts one multiply and one add for each product, as in Step 1. The input card derives $D=b(M_t+N_t)K=16$ bytes. $D$ names input bytes, so it cannot be confused with matrix B.
+- The ratio card first divides the two general expressions. The next phase shows $K\div K=1$, leaving $I=2M_tN_t/[b(M_t+N_t)]$. The inner length changes work and input by the same factor, so it does not change this ratio.
+- The final substitution gives $I=2\cdot2\cdot2/[2(2+2)]=1$ FLOP/byte. Two matching cards compare the accounts: rereading gives $16\div32=0.5$ FLOP/byte, while loading once gives $16\div16=1$ FLOP/byte. Phones keep the same dimensions, formulas, cancellation and results in a stacked layout.
+- A blue outline marks the current calculation. The closing question asks which $M_t\times N_t$ shape raises the shape-dependent ratio, setting up the next step.
+
+### Formula and symbols
+
+$$I=\frac{F}{D},\qquad F=2M_tN_tK,\qquad D=b(M_t+N_t)K$$
+
+$$I=\frac{2M_tN_tK}{b(M_t+N_t)K}=\frac{2M_tN_t}{b(M_t+N_t)}$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $I$ | Arithmetic intensity, in FLOP/byte | The definition at the top of the stage |
+| $F$ | Work in FLOPs; one multiply or one add counts as one FLOP | The work card and Step 1 |
+| $D$ | Input bytes when each distinct A and B value is loaded once | The input card; $D$ is not matrix B |
+| $M_t,N_t$ | Output-tile rows and columns | C's `2 × 2` shape |
+| $K$ | Inner length, meaning the number of products per output | The dimension card; 2 here |
+| $b$ | Bytes per input value | Step 1's constructed 2-byte account |
+
+### The numbers on the stage
+
+- Work: $F=2\times2\times2\times2=16$ FLOPs.
+- Input: $D=2(2+2)\times2=16$ bytes.
+- Divide: $I=16\div16=1$ FLOP/byte.
+- Cancel $K$: $I=2M_tN_t/[b(M_t+N_t)]=2\cdot2\cdot2/[2(2+2)]=1$ FLOP/byte.
+- Read again: $I_{\mathrm{again}}=16\div32=0.5$ FLOP/byte. Load once: $I_{\mathrm{tile}}=16\div16=1$ FLOP/byte.
+
+Derived · not drawn: holding $M_t=N_t=b=2$ but changing $K$ from 2 to 4 gives $F=32$ FLOPs and $D=32$ bytes. Both double, so $I=32\div32=1$ FLOP/byte stays unchanged. This is an arithmetic check of the cancellation, not another measured tile.
+
+### Source and scope
+
+`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:464-487` derives the tile's multiply-accumulate count, input-element count and cancellation of $K$. Its per-element multiply-accumulate ratio becomes this step's FLOP/byte ratio by counting two FLOPs per multiply-accumulate and $b$ bytes per value. Zero-to-sglang Part I Chapter 3 §3.3.3 supplies the shared-memory reuse context; §4.2.3 places tiling inside matrix multiplication.
+
+The value is a constructed logical account. It does not assign the reads to a particular memory level, measure bandwidth, predict elapsed time or prove that a larger ratio makes a kernel faster. No model or GPU ran.
+
+### Next
+
+Step 3 changes $M_t$ and $N_t$ in $2M_tN_t/[b(M_t+N_t)]$, compares tile shapes and shows why a square tile maximizes the product for a fixed perimeter.

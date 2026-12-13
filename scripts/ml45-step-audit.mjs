@@ -3,6 +3,8 @@ import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/';
 const OUT = process.env.OUT || new URL('../.bot/out/ml45-audit/', import.meta.url).pathname;
+const STEP = Number(process.env.STEP || 2);
+const TOTAL = Number(process.env.TOTAL || 2);
 const FINAL_PHASE = 5;
 const NEGATIVE = process.env.NEGATIVE === '1';
 mkdirSync(OUT, { recursive: true });
@@ -96,16 +98,21 @@ new Function(stateExpression);
 const NAIVE = [0, 4, 8, 12, 16, 16];
 const LOADED = [0, 4, 6, 8, 8, 8];
 
-async function stageEntry(lang, width, height, reduced = false) {
-  const scope = `${lang}-${width}-direct${reduced ? '-reduced' : ''}`;
+async function stageEntry(lang, width, height, reduced = false, entry = 'direct') {
+  const scope = `${lang}-${width}-${entry}${reduced ? '-reduced' : ''}`;
   const page = await browser.tab({ width, height, mobile: width < 600, reducedMotion: reduced });
   const states = [];
   const signatures = new Set();
   try {
-    await page.goto(`${BASE}?step=1`);
+    const initialStep = entry === 'previous' ? STEP - 1 : STEP;
+    await page.goto(`${BASE}?step=${initialStep}`);
     await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
-    await page.goto(`${BASE}?step=1`);
-    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '0'`);
+    await page.goto(`${BASE}?step=${initialStep}`);
+    if (entry === 'previous') {
+      await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '${STEP - 2}' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
+      await page.press('ArrowRight');
+    }
+    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${STEP - 1}'`);
     const seen = new Set();
     const started = Date.now();
     while (Date.now() - started < 18000) {
@@ -117,7 +124,8 @@ async function stageEntry(lang, width, height, reduced = false) {
         seen.add(state.phase);
         states.push(state);
         signatures.add(state.mechanism.map((m) => `${m.kind}:${m.id}:${m.state}:${m.value}:${m.text}`).join('|'));
-        if (state.counter !== '01 / 01') fail(scope, `counter ${state.counter}`);
+        const expectedCounter = `${String(STEP).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
+        if (state.counter !== expectedCounter) fail(scope, `counter ${state.counter}, expected ${expectedCounter}`);
         if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${state.phase}`);
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
         for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
@@ -130,29 +138,41 @@ async function stageEntry(lang, width, height, reduced = false) {
           fail(scope, `controls below viewport controls=${state.controlsBottom} counter=${state.counterBottom} height=${height}`);
         }
         const phase = state.phase;
-        const expectedNaive = NEGATIVE && phase === FINAL_PHASE ? 31 : NAIVE[phase] * 2;
-        const expectedLoaded = LOADED[phase] * 2;
         const count = (kind) => state.mechanism.filter((m) => m.kind === kind).length;
-        const counterValue = (kind) => state.mechanism.find((m) => m.kind === kind)?.value;
-        if (count('output') !== phase * 2 && phase < FINAL_PHASE) fail(scope, `phase ${phase} outputs=${count('output')}, expected ${phase * 2}`);
-        if (phase === FINAL_PHASE && count('output') !== 8) fail(scope, `final outputs=${count('output')}, expected 8`);
-        if (count('loaded-cell') !== LOADED[phase]) fail(scope, `phase ${phase} loaded cells=${count('loaded-cell')}, expected ${LOADED[phase]}`);
-        if (counterValue('naive-counter') !== String(NAIVE[phase])) fail(scope, `phase ${phase} naive counter=${counterValue('naive-counter')}, expected ${NAIVE[phase]}`);
-        if (counterValue('reuse-counter') !== String(LOADED[phase])) fail(scope, `phase ${phase} reuse counter=${counterValue('reuse-counter')}, expected ${LOADED[phase]}`);
-        const bars = state.mechanism.filter((m) => m.kind === 'byte-bar');
-        const naiveBytes = bars.filter((bar) => bar.id === 'naive').reduce((sum, bar) => sum + Number(bar.value) * 2, 0);
-        const reuseBytes = bars.filter((bar) => bar.id === 'reuse').reduce((sum, bar) => sum + Number(bar.value) * 2, 0);
-        if (naiveBytes !== expectedNaive || reuseBytes !== expectedLoaded) fail(scope, `phase ${phase} byte totals naive=${naiveBytes}/${expectedNaive} reuse=${reuseBytes}/${expectedLoaded}`);
-        for (const bar of bars) {
-          const maxWidth = width < 600 ? 124 : 280;
-          const expectedWidth = maxWidth * Number(bar.value) * 2 / 32;
-          if (Math.abs(Number(bar.width) - expectedWidth) > 0.01) fail(scope, `phase ${phase} ${bar.id} bar width=${bar.width}, expected ${expectedWidth}`);
-        }
-        if (phase === FINAL_PHASE) for (const required of ['16 FLOPs', '19', '22', '43', '50', '32 bytes', '16 bytes']) {
-          if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
+        if (STEP === 1) {
+          const expectedNaive = NEGATIVE && phase === FINAL_PHASE ? 31 : NAIVE[phase] * 2;
+          const expectedLoaded = LOADED[phase] * 2;
+          const counterValue = (kind) => state.mechanism.find((m) => m.kind === kind)?.value;
+          if (count('output') !== phase * 2 && phase < FINAL_PHASE) fail(scope, `phase ${phase} outputs=${count('output')}, expected ${phase * 2}`);
+          if (phase === FINAL_PHASE && count('output') !== 8) fail(scope, `final outputs=${count('output')}, expected 8`);
+          if (count('loaded-cell') !== LOADED[phase]) fail(scope, `phase ${phase} loaded cells=${count('loaded-cell')}, expected ${LOADED[phase]}`);
+          if (counterValue('naive-counter') !== String(NAIVE[phase])) fail(scope, `phase ${phase} naive counter=${counterValue('naive-counter')}, expected ${NAIVE[phase]}`);
+          if (counterValue('reuse-counter') !== String(LOADED[phase])) fail(scope, `phase ${phase} reuse counter=${counterValue('reuse-counter')}, expected ${LOADED[phase]}`);
+          const bars = state.mechanism.filter((m) => m.kind === 'byte-bar');
+          const naiveBytes = bars.filter((bar) => bar.id === 'naive').reduce((sum, bar) => sum + Number(bar.value) * 2, 0);
+          const reuseBytes = bars.filter((bar) => bar.id === 'reuse').reduce((sum, bar) => sum + Number(bar.value) * 2, 0);
+          if (naiveBytes !== expectedNaive || reuseBytes !== expectedLoaded) fail(scope, `phase ${phase} byte totals naive=${naiveBytes}/${expectedNaive} reuse=${reuseBytes}/${expectedLoaded}`);
+          for (const bar of bars) {
+            const maxWidth = width < 600 ? 124 : 280;
+            const expectedWidth = maxWidth * Number(bar.value) * 2 / 32;
+            if (Math.abs(Number(bar.width) - expectedWidth) > 0.01) fail(scope, `phase ${phase} ${bar.id} bar width=${bar.width}, expected ${expectedWidth}`);
+          }
+          if (phase === FINAL_PHASE) for (const required of ['16 FLOPs', '19', '22', '43', '50', '32 bytes', '16 bytes']) {
+            if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
+          }
+        } else {
+          const mechState = (kind) => state.mechanism.find((m) => m.kind === kind)?.state;
+          if (mechState('intensity-work') !== (phase >= 1 ? 'derived' : 'pending')) fail(scope, `phase ${phase} work state=${mechState('intensity-work')}`);
+          if (mechState('intensity-bytes') !== (phase >= 2 ? 'derived' : 'pending')) fail(scope, `phase ${phase} bytes state=${mechState('intensity-bytes')}`);
+          if (mechState('intensity-ratio') !== (phase >= 3 ? 'derived' : 'pending')) fail(scope, `phase ${phase} ratio state=${mechState('intensity-ratio')}`);
+          if (count('intensity-cancel') !== (phase >= 4 ? 1 : 0)) fail(scope, `phase ${phase} cancellation count=${count('intensity-cancel')}`);
+          if (count('intensity-result') !== (phase >= 3 ? 1 : 0)) fail(scope, `phase ${phase} result count=${count('intensity-result')}`);
+          if (phase === FINAL_PHASE) for (const required of ['16 FLOPs', '16 bytes', '1 FLOP/byte', '0.5 FLOP/byte', 'K ÷ K = 1', 'Mt', 'Nt']) {
+            if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
+          }
         }
         if (phase === FINAL_PHASE || (phase === 1 && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)))) {
-          writeFileSync(`${OUT}s1-${scope}-${phase === FINAL_PHASE ? 'final' : 'early'}.png`, await page.screenshot());
+          writeFileSync(`${OUT}s${STEP}-${scope}-${phase === FINAL_PHASE ? 'final' : 'early'}.png`, await page.screenshot());
         }
       }
       if (seen.has(FINAL_PHASE) || (reduced && seen.size)) break;
@@ -173,9 +193,9 @@ async function deepEntry(lang, width, height) {
   const scope = `deep-${lang}-${width}`;
   const page = await browser.tab({ width, height, mobile: width < 600 });
   try {
-    await page.goto(`${BASE}?step=1`);
+    await page.goto(`${BASE}?step=${STEP}`);
     await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
-    await page.goto(`${BASE}?step=1`);
+    await page.goto(`${BASE}?step=${STEP}`);
     await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
     await page.press('D');
     await waitFor(page, `document.querySelector('#deep-panel')?.open === true`);
@@ -216,7 +236,9 @@ async function deepEntry(lang, width, height) {
       };
     })()`);
     if (record.expanded !== 'true' || !record.open || !record.focusInside) fail(scope, 'drawer identity or focus failed');
-    if (record.counter !== '01 / 01' || !record.heading?.includes(lang === 'zh' ? '第 1 步' : 'Step 1')) fail(scope, `wrong drawer step: ${record.counter} ${record.heading}`);
+    const expectedCounter = `${String(STEP).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
+    const expectedHeading = lang === 'zh' ? `第 ${STEP} 步` : `Step ${STEP}`;
+    if (record.counter !== expectedCounter || !record.heading?.includes(expectedHeading)) fail(scope, `wrong drawer step: ${record.counter} ${record.heading}`);
     if (record.bodyOverflow > 1 || record.documentOverflow > 1 || record.captionOverflow > 1) fail(scope, `drawer overflow body=${record.bodyOverflow} page=${record.documentOverflow} caption=${record.captionOverflow}`);
     if (!record.mathCount || record.formulaOverflow.some((n) => n > 1) || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
@@ -224,7 +246,7 @@ async function deepEntry(lang, width, height) {
     await page.press('Tab');
     const tabInside = await page.evaluate(`document.querySelector('#deep-panel').contains(document.activeElement)`);
     if (!tabInside) fail(scope, 'Tab escaped drawer');
-    if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) writeFileSync(`${OUT}s1-${scope}.png`, await page.screenshot());
+    if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) writeFileSync(`${OUT}s${STEP}-${scope}.png`, await page.screenshot());
     await page.press('Escape');
     await waitFor(page, `!document.querySelector('#deep-panel')?.open && document.activeElement?.classList.contains('deep')`);
     const closed = await page.evaluate(`(() => ({ open: document.querySelector('#deep-panel')?.open, focusReturned: document.activeElement?.classList.contains('deep') }))()`);
@@ -250,7 +272,12 @@ try {
     { lang: 'en', width: 1440, height: 900, reduced: true },
     { lang: 'zh', width: 390, height: 844, reduced: true },
   ];
-  for (const config of configs) await stageEntry(config.lang, config.width, config.height, !!config.reduced);
+  if (STEP > 1) configs.push(
+    { lang: 'en', width: 1440, height: 900, entry: 'previous' },
+    { lang: 'zh', width: 1440, height: 900, entry: 'previous' },
+    { lang: 'zh', width: 390, height: 844, entry: 'previous' },
+  );
+  for (const config of configs) await stageEntry(config.lang, config.width, config.height, !!config.reduced, config.entry || 'direct');
   if (!process.env.SKIP_DEEP) for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) await deepEntry(lang, width, width === 1440 ? 900 : 844);
 } finally {
   await browser.close();
@@ -258,9 +285,9 @@ try {
 
 const stageStateCount = stageEntries.reduce((sum, entry) => sum + entry.states.length, 0);
 const report = {
-  step: 1,
-  totalSteps: 1,
-  entryMatrixNote: 'Single-step draft: direct ?step=1 entries only; no in-chapter previous entry exists.',
+  step: STEP,
+  totalSteps: TOTAL,
+  entryMatrixNote: STEP === 1 ? 'Single-step draft: direct ?step=1 entries only; no in-chapter previous entry exists.' : 'Direct entries at every language and viewport, plus previous-step entries on English desktop, Chinese desktop and Chinese 390px.',
   stageEntryCount: stageEntries.length,
   stageStateCount,
   reducedStates: stageEntries.filter((entry) => entry.reduced).reduce((sum, entry) => sum + entry.states.length, 0),
@@ -271,6 +298,6 @@ const report = {
   maxPhoneControlsBottom: Math.max(...stageEntries.filter((entry) => entry.width < 600).flatMap((entry) => entry.states.map((state) => state.controlsBottom))),
   stageEntries, deepEntries, failures,
 };
-writeFileSync(`${OUT}report-s1.json`, JSON.stringify(report, null, 2));
+writeFileSync(`${OUT}report-s${STEP}.json`, JSON.stringify(report, null, 2));
 console.log(JSON.stringify({ stageEntries: stageEntries.length, stageStateCount, reducedStates: report.reducedStates, deepEntries: deepEntries.length, census: report.census, minDesktopFont: report.minDesktopFont, minPhoneFont: report.minPhoneFont, maxPhoneControlsBottom: report.maxPhoneControlsBottom, failures }, null, 2));
 if (failures.length) process.exitCode = 1;

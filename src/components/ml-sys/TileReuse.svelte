@@ -5,12 +5,12 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { TILE_REUSE_A, TILE_REUSE_B, TILE_REUSE_BYTES_PER_VALUE, TILE_REUSE_FLOPS, TILE_REUSE_INPUT_BYTES, TILE_REUSE_NAIVE_BYTES, TILE_REUSE_PHASES } from '../../ml-sys/numbers';
+  import { TILE_REUSE_A, TILE_REUSE_ARITHMETIC_INTENSITY, TILE_REUSE_B, TILE_REUSE_BYTES_PER_VALUE, TILE_REUSE_FLOPS, TILE_REUSE_INPUT_BYTES, TILE_REUSE_NAIVE_ARITHMETIC_INTENSITY, TILE_REUSE_NAIVE_BYTES, TILE_REUSE_PHASES } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   type Localized = { en: string; phoneEn?: string; zh: string; phoneZh?: string };
-  const actions: Localized[] = [
+  const reuseActions: Localized[] = [
     { en: 'C’s 2×2 output tile uses A and B. One byte is a storage unit; each value uses 2 bytes.', phoneEn: 'C tile = 2×2 · FLOP = × or +', zh: 'C 的 2×2 输出 tile 使用 A 和 B。byte 是存储单位，每个值占 2 bytes。', phoneZh: 'C tile = 2×2 · FLOP = 乘或加' },
     { en: 'C00 = 0 + 1×5 + 2×7 = 19: two multiplies and two adds.', phoneEn: 'C00 = 19 · 4 FLOPs', zh: 'C00 = 0 + 1×5 + 2×7 = 19，两次乘法加两次加法。', phoneZh: 'C00 = 19 · 4 FLOPs' },
     { en: 'C01 reuses A’s first row. Only B’s second column is new.', phoneEn: 'C01: A row 0 is used again', zh: 'C01 复用 A 的第一行，只有 B 的第二列是新值。', phoneZh: 'C01：A 第 0 行再次使用' },
@@ -18,9 +18,26 @@
     { en: 'C11 needs no new values in the load-once panel.', phoneEn: 'C11: no new input values', zh: '在只装一次的图里，C11 不需要新值。', phoneZh: 'C11：不需要新输入值' },
     { en: 'Same 16 FLOPs: 16 values read again, or 8 values loaded once.', phoneEn: 'same 16 FLOPs · half the input bytes', zh: '同样 16 FLOPs：重复读 16 个值，或只装入 8 个值。', phoneZh: '同样 16 FLOPs · 输入字节减半' },
   ];
-  const caption = `Both paths do ${TILE_REUSE_FLOPS} FLOPs. Tile reuse halves input bytes: ${TILE_REUSE_NAIVE_BYTES} bytes → ${TILE_REUSE_INPUT_BYTES} bytes.`;
-  const captionZh = `同样 ${TILE_REUSE_FLOPS} FLOPs。tile 复用让输入字节减半：${TILE_REUSE_NAIVE_BYTES} bytes → ${TILE_REUSE_INPUT_BYTES} bytes。`;
-  const steps = [{ caption, captionZh, actions }];
+  const intensityActions: Localized[] = [
+    { en: 'Arithmetic intensity I counts FLOPs for each input byte.', phoneEn: 'I = FLOPs for each input byte', zh: '算术强度 I 表示每个输入字节做多少 FLOPs。', phoneZh: 'I = 每字节的 FLOPs' },
+    { en: 'Work: 2·Mt·Nt·K FLOPs; this tile does 16.', phoneEn: 'work = 16 FLOPs', zh: '计算量：2·Mt·Nt·K FLOPs，这个 tile 是 16。', phoneZh: '计算量 = 16 FLOPs' },
+    { en: 'Input: b·(Mt+Nt)·K bytes; this tile loads 16 bytes.', phoneEn: 'input = 16 bytes', zh: '输入：b·(Mt+Nt)·K bytes，这个 tile 装入 16 bytes。', phoneZh: '输入 = 16 bytes' },
+    { en: 'Divide the work by the input bytes.', phoneEn: 'I = 16 ÷ 16', zh: '用计算量除以输入字节。', phoneZh: 'I = 16 ÷ 16' },
+    { en: 'K ÷ K = 1, so the inner length cancels.', phoneEn: 'K cancels', zh: 'K ÷ K = 1，所以内层长度约掉。', phoneZh: 'K 约掉' },
+    { en: 'This reused tile gives 1 FLOP/byte; rereading gives 0.5.', phoneEn: 'reuse = 1 · again = 0.5 FLOP/byte', zh: '复用时是 1 FLOP/byte，重读时是 0.5。', phoneZh: '复用 = 1 · 重读 = 0.5 FLOP/byte' },
+  ];
+  const steps = [
+    {
+      caption: `Both paths do ${TILE_REUSE_FLOPS} FLOPs. Tile reuse halves input bytes: ${TILE_REUSE_NAIVE_BYTES} bytes → ${TILE_REUSE_INPUT_BYTES} bytes.`,
+      captionZh: `同样 ${TILE_REUSE_FLOPS} FLOPs。tile 复用让输入字节减半：${TILE_REUSE_NAIVE_BYTES} bytes → ${TILE_REUSE_INPUT_BYTES} bytes。`,
+      actions: reuseActions, desktopH: 600, phoneH: 390,
+    },
+    {
+      caption: `Arithmetic intensity is FLOPs divided by input bytes. This reused tile gets ${TILE_REUSE_FLOPS} ÷ ${TILE_REUSE_INPUT_BYTES} = ${TILE_REUSE_ARITHMETIC_INTENSITY} FLOP/byte.`,
+      captionZh: `算术强度是 FLOPs 除以输入字节。这个复用 tile 是 ${TILE_REUSE_FLOPS} ÷ ${TILE_REUSE_INPUT_BYTES} = ${TILE_REUSE_ARITHMETIC_INTENSITY} FLOP/byte。`,
+      actions: intensityActions, desktopH: 600, phoneH: 390,
+    },
+  ];
 
   let step = $state(0);
   $effect(() => {
@@ -40,19 +57,26 @@
     return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
   });
 
-  const PHASE_MS = 1600, REST_MS = 6000, FINAL_PHASE = actions.length - 1;
+  const PHASE_MS = 1600, REST_MS = 6000;
+  const cur = $derived(steps[step]);
+  const FINAL_PHASE = $derived(cur.actions.length - 1);
+  const caption = $derived(cur.caption);
+  const captionZh = $derived(cur.captionZh);
+  const W = $derived(phone ? 300 : 720);
+  const H = $derived(phone ? cur.phoneH : cur.desktopH);
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
+    const count = cur.actions.length;
     phase = 0;
-    if (reduceMotion) { phase = FINAL_PHASE; return; }
+    if (reduceMotion) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
       timers.length = 0;
       phase = 0;
-      for (let i = 1; i <= FINAL_PHASE; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
-      const ms = (FINAL_PHASE + 1) * PHASE_MS + REST_MS;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
       timers.push(setTimeout(run, ms));
       nextLap(ms);
     };
@@ -60,7 +84,7 @@
     return () => timers.forEach(clearTimeout);
   });
 
-  const current = $derived(actions[Math.min(phase, FINAL_PHASE)]);
+  const current = $derived(cur.actions[Math.min(phase, FINAL_PHASE)]);
   const actionText = $derived(phone && (current.phoneEn || current.phoneZh) ? t(current.phoneEn ?? current.en, current.phoneZh ?? current.zh) : t(current.en, current.zh));
   const activeIndex = $derived(phase === 0 ? -1 : Math.min(phase - 1, TILE_REUSE_PHASES.length - 1));
   const active = $derived(activeIndex >= 0 ? TILE_REUSE_PHASES[activeIndex] : null);
@@ -92,8 +116,9 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
   <div class="canvas">
-    <svg viewBox="0 0 {phone ? 300 : 720} {phone ? 390 : 600}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? captionZh : caption}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? captionZh : caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={10} />{/if}
+      {#if step === 0}
       <text x={phone ? 8 : 20} y="32" class="title">{phone ? t('Load once, use twice', '装入一次，用两次') : t('Load once, use each value twice', '装入一次，每个值用两次')}</text>
       <text x={phone ? 8 : 20} y="56" class="label">{phone ? t('tile = matrix block · byte = storage unit', 'tile = 矩阵块 · byte = 存储单位') : t('tile = one small matrix block · FLOP = one multiply or one add', 'tile = 一个小矩阵块 · FLOP = 一次乘法或一次加法')}</text>
       <text x={phone ? 8 : 20} y="82" class="action">{actionText}</text>
@@ -185,6 +210,114 @@
       <text x={phone ? 203 : 350} y={phone ? 282 : 559} class="legend">{phone ? t('kept', '已留') : t('loaded earlier for reuse', '早先装入，留待复用')}</text>
       <text x={phone ? 150 : 360} y={phone ? 364 : 578} class="footnote" text-anchor="middle">{phone ? t('constructed · logical reads, not hardware transactions', '构造例 · 逻辑读取，不是硬件 transaction') : t('constructed matrices · read counts, not hardware transactions', '构造矩阵 · 读取计数，不是硬件 transaction')}</text>
       <text x={phone ? 150 : 360} y={phone ? 380 : 594} class="footnote" text-anchor="middle">{phone ? t('Awesome d1f309 · no GPU run', 'Awesome d1f309 · 未运行 GPU') : t('Awesome d1f309 · no model or GPU run', 'Awesome d1f309 · 未运行模型或 GPU')}</text>
+      {:else if !phone}
+        <text x="20" y="32" class="title">{t('Arithmetic intensity: math per input byte', '算术强度：每个输入字节的计算量')}</text>
+        <text x="20" y="56" class="label">{t('I = FLOPs ÷ input bytes · one FLOP = one multiply or one add', 'I = FLOPs ÷ 输入字节 · 一次乘法或一次加法各算 1 FLOP')}</text>
+        <text x="20" y="82" class="action">{actionText}</text>
+
+        <rect x="20" y="106" width="250" height="340" rx="12" fill="var(--panel)" stroke="var(--line)" />
+        <text x="36" y="132" class="boxtitle">{t('SAME 2×2 TILE', '同一个 2×2 tile')}</text>
+        <rect x="36" y="154" width="218" height="62" rx="8" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2.5 : 1} />
+        <text x="48" y="178" class="boxtitle">{t('C · output tile', 'C · 输出 tile')}</text>
+        <text x="48" y="202" class="mono">Mt × Nt = 2 × 2 = 4 {t('outputs', '个输出')}</text>
+        <rect x="36" y="228" width="218" height="62" rx="8" fill="var(--bg)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2.5 : 1} />
+        <text x="48" y="252" class="boxtitle">{t('A + B · loaded once', 'A + B · 只装一次')}</text>
+        <text x="48" y="276" class="mono">(Mt + Nt) × K = (2+2)×2 = 8 {t('values', '个值')}</text>
+        <rect x="36" y="302" width="218" height="70" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="48" y="328" class="mono">K = {t('inner length', '内层长度')} = 2</text>
+        <text x="48" y="354" class="mono">b = 2 {t('bytes per input value', 'bytes / 输入值')}</text>
+        <rect x="36" y="390" width="12" height="12" rx="2" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
+        <text x="56" y="401" class="legend">{t('current calculation', '当前计算')}</text>
+        <text x="36" y="430" class="small">{t('The numbers come from Step 1.', '这些数字来自第 1 步。')}</text>
+
+        <rect x="290" y="106" width="410" height="340" rx="12" fill="var(--panel)" stroke="var(--line)" />
+        <text x="306" y="132" class="boxtitle">{t('DERIVE I = F ÷ D', '推导 I = F ÷ D')}</text>
+        <rect x="306" y="146" width="378" height="78" rx="8" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2.5 : 1} />
+        <g data-mech="intensity-work" data-state={phase >= 1 ? 'derived' : 'pending'}>
+          <text x="320" y="170" class="boxtitle">{t('WORK · FLOPs', '计算量 · FLOPs')}</text>
+          <text x="320" y="194" class="mono">F = 2·Mt·Nt·K</text>
+          <text x="520" y="194" class="mono">{phase >= 1 ? '= 2·2·2·2 = 16 FLOPs' : 'Mt = Nt = K = 2'}</text>
+        </g>
+        <rect x="306" y="234" width="378" height="78" rx="8" fill="var(--bg)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2.5 : 1} />
+        <g data-mech="intensity-bytes" data-state={phase >= 2 ? 'derived' : 'pending'}>
+          <text x="320" y="258" class="boxtitle">{t('INPUT · bytes', '输入 · bytes')}</text>
+          <text x="320" y="282" class="mono">D = b·(Mt+Nt)·K</text>
+          <text x="510" y="282" class="mono">{phase >= 2 ? '= 2·(2+2)·2 = 16 bytes' : 'b = 2 bytes/value'}</text>
+        </g>
+        <rect x="306" y="322" width="378" height="112" rx="8" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 3 && phase < FINAL_PHASE ? 2.5 : 1} />
+        <g data-mech="intensity-ratio" data-state={phase >= 3 ? 'derived' : 'pending'}>
+          <text x="320" y="346" class="boxtitle">{t('ARITHMETIC INTENSITY', '算术强度')}</text>
+          <text x="320" y="372" class="mono">{phase >= 3 ? 'I = [2·Mt·Nt·K] ÷ [b·(Mt+Nt)·K]' : 'I = F ÷ D'}</text>
+          {#if phase < 3}<text x="320" y="400" class="small">{t('FLOPs for each input byte', '每个输入字节对应的 FLOPs')}</text>{/if}
+          {#if phase >= 4}
+            <text data-mech="intensity-cancel" x="320" y="400" class="mono">K ÷ K = 1 → I = 2·Mt·Nt ÷ [b·(Mt+Nt)]</text>
+          {/if}
+          {#if phase === FINAL_PHASE}
+            <text data-mech="intensity-substitution" x="320" y="424" class="mono">= 2·2·2 ÷ [2·(2+2)] = {TILE_REUSE_ARITHMETIC_INTENSITY} FLOP/byte</text>
+          {/if}
+        </g>
+
+        <rect x="20" y="466" width="330" height="66" rx="10" fill="var(--panel)" stroke="var(--line)" />
+        <text x="36" y="490" class="boxtitle">{t('READ AGAIN', '每次重读')}</text>
+        <text x="36" y="516" class="mono">{phase >= 3 ? `${TILE_REUSE_FLOPS} FLOPs ÷ ${TILE_REUSE_NAIVE_BYTES} bytes = ${TILE_REUSE_NAIVE_ARITHMETIC_INTENSITY} FLOP/byte` : t('waiting for F and D', '等待 F 和 D')}</text>
+        <rect x="370" y="466" width="330" height="66" rx="10" fill="var(--panel)" stroke={phase === FINAL_PHASE ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === FINAL_PHASE ? 2.5 : 1} />
+        <text x="386" y="490" class="boxtitle">{t('LOAD ONCE', '只装一次')}</text>
+        {#if phase >= 3}
+          <text data-mech="intensity-result" data-state="derived" x="386" y="516" class="mono">{TILE_REUSE_FLOPS} FLOPs ÷ {TILE_REUSE_INPUT_BYTES} bytes = {TILE_REUSE_ARITHMETIC_INTENSITY} FLOP/byte</text>
+        {:else}
+          <text x="386" y="516" class="mono">{t('waiting for F and D', '等待 F 和 D')}</text>
+        {/if}
+        <text x="360" y="558" class="tag" text-anchor="middle">{t('Next: which Mt × Nt shape gives more FLOPs per byte?', '下一步：哪种 Mt × Nt 形状给出更多 FLOPs/byte？')}</text>
+        <text x="360" y="578" class="footnote" text-anchor="middle">{t('constructed account · arithmetic intensity is not a timing measurement', '构造账 · 算术强度不是耗时测量')}</text>
+        <text x="360" y="594" class="footnote" text-anchor="middle">{t('Awesome d1f309 · no model or GPU run', 'Awesome d1f309 · 未运行模型或 GPU')}</text>
+      {:else}
+        <text x="8" y="28" class="title">{t('Arithmetic intensity', '算术强度')}</text>
+        <text x="8" y="48" class="label">I = FLOPs ÷ {t('input bytes', '输入字节')}</text>
+        <rect x="210" y="38" width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
+        <text x="226" y="48" class="legend">{t('current', '当前')}</text>
+        <text x="8" y="72" class="action">{actionText}</text>
+
+        <rect x="6" y="84" width="288" height="76" rx="9" fill="var(--panel)" stroke="var(--line)" />
+        <text x="14" y="100" class="mono">Mt=Nt=2 · K={t('inner length', '内层长度')}=2</text>
+        <text x="14" y="124" class="mono">b=2 {t('bytes/value', 'bytes/值')} · A=Mt×K · B=K×Nt</text>
+        <text x="14" y="148" class="small">C=Mt×Nt · C=4 {t('outputs', '个输出')} · A+B=8 {t('values', '个值')}</text>
+
+        <rect x="6" y="168" width="140" height="44" rx="8" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2.5 : 1} />
+        <g data-mech="intensity-work" data-state={phase >= 1 ? 'derived' : 'pending'}>
+          <text x="14" y="184" class="mono">F=2·Mt·Nt·K</text>
+          <text x="14" y="202" class="mono">{phase >= 1 ? '= 16 FLOPs' : 'Mt=Nt=K=2'}</text>
+        </g>
+        <rect x="154" y="168" width="140" height="44" rx="8" fill="var(--bg)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2.5 : 1} />
+        <g data-mech="intensity-bytes" data-state={phase >= 2 ? 'derived' : 'pending'}>
+          <text x="162" y="184" class="mono">D=b·(Mt+Nt)·K</text>
+          <text x="162" y="202" class="mono">{phase >= 2 ? '= 16 bytes' : 'b=2 bytes/value'}</text>
+        </g>
+
+        <rect x="6" y="220" width="288" height="66" rx="8" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 3 && phase < FINAL_PHASE ? 2.5 : 1} />
+        <g data-mech="intensity-ratio" data-state={phase >= 3 ? 'derived' : 'pending'}>
+          <text x="14" y="238" class="mono">{phase >= 3 ? 'I=2·Mt·Nt·K ÷ [b·(Mt+Nt)·K]' : 'I = F ÷ D'}</text>
+          {#if phase < 3}<text x="14" y="258" class="small">{t('FLOPs for each input byte', '每个输入字节的 FLOPs')}</text>{/if}
+          {#if phase >= 4}
+            <text data-mech="intensity-cancel" x="14" y="258" class="mono">K ÷ K = 1 → I=2·Mt·Nt/[b·(Mt+Nt)]</text>
+          {:else if phase >= 3}
+            <text x="14" y="258" class="mono">= 16÷16={TILE_REUSE_ARITHMETIC_INTENSITY} FLOP/byte</text>
+          {/if}
+          {#if phase === FINAL_PHASE}
+            <text data-mech="intensity-substitution" x="14" y="278" class="mono">= 2·2·2 ÷ [2·(2+2)] = {TILE_REUSE_ARITHMETIC_INTENSITY} FLOP/byte</text>
+          {/if}
+        </g>
+
+        <rect x="6" y="294" width="288" height="22" rx="6" fill="var(--panel)" stroke="var(--line)" />
+        <text x="14" y="309" class="mono">{phase >= 3 ? `again: 16÷32=${TILE_REUSE_NAIVE_ARITHMETIC_INTENSITY} FLOP/byte` : t('again: waiting for F and D', '重读：等待 F 和 D')}</text>
+        <rect x="6" y="320" width="288" height="22" rx="6" fill="var(--panel)" stroke={phase === FINAL_PHASE ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === FINAL_PHASE ? 2.5 : 1} />
+        {#if phase >= 3}
+          <text data-mech="intensity-result" data-state="derived" x="14" y="335" class="mono">reuse: 16÷16={TILE_REUSE_ARITHMETIC_INTENSITY} FLOP/byte</text>
+        {:else}
+          <text x="14" y="335" class="mono">{t('reuse: waiting for F and D', '复用：等待 F 和 D')}</text>
+        {/if}
+        <text x="150" y="360" class="tag" text-anchor="middle">{t('Next: which Mt × Nt shape raises I?', '下一步：哪种 Mt × Nt 形状提高 I？')}</text>
+        <text x="150" y="380" class="footnote" text-anchor="middle">{t('Awesome d1f309 · constructed account · no GPU run', 'Awesome d1f309 · 构造账 · 未运行 GPU')}</text>
+      {/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} {caption} {captionZh}
