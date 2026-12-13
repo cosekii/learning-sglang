@@ -1,3 +1,27 @@
+## lane d · 2026-12-13 14:55 · Ch.43 Steps 1–2 复审三修：feed 按本书改回「签名的新版本清单」、证据脚本按视口显式设语言并断言、如实记录 VLM 的 #4/#5 负面结果
+
+- **本条更正 14:48 段，并作废它的三条结论**：(a) Step 1 把 feed 定义成「会替它装更新的部分／自更新服务」是错的；(b) 14:48 的「四视口通过」「Step 2 自解释」不成立；(c) 14:48 的 en-phone 证据因语言泄漏无效。三条都按本条处理，不转 Ch.44。
+- **第 1 条（feed 定义，按本书自身）**：`ModelStorageUpdates.svelte:41-42` 与 `deep/voxt-models-and-app-updates.en.md:275-280`、pinned 发布文档都定义更新源是**一份签名的新版本清单，更新器读它**，不是安装器。Step 1 caption 改为「An update feed is the signed list of new versions, and this build has none. So it cannot install new versions itself; it tells you, and you download it.」／「更新源是一份签名的新版本清单，这个版本没有；所以它没法自己装新版本，它只会告诉你，由你下载」。保留正确后果：不能自装、会告诉你、可打开 dmg 或发布页（舞台已有 `you download its dmg` 与 `Download opens the dmg, else the release page`）。组件、双语 deep 的「一句话／In one line」和「图上是什么／On the stage」、MDX、生成 transcript 同步；deep 写清 `signed`＝带 Voxt 签名，能分清真假清单。
+- **第 2 条（证据脚本语言泄漏）**：`.bot/out/d13-uc43-review.mjs` 原来只给 zh 设 `localStorage.lang`，zh 桌面把随后的 en 手机污染成中文。改为**每个配置都显式 `setItem('lang', <lang>)` 后重载**，采到 caption 后断言 en 不含 CJK、zh 含 CJK，不符即抛错；八次采集都打印 `[en]`／`[zh]`。14:48 的 en-phone 结论作废，本条结果是替换后的。
+- **第 3 条（如实记录 VLM，不称「四视口通过」）**：原始 `.bot/out/d13-uc43-review/vlm.json`，逐视口（#4=图能否自解释，#5=颜色是否多义，legibility=重叠/裁切/过小字）：
+  - en-desktop s1：#4 No，#5 Yes，legibility 清楚；s2：#4 Yes，#5 No，清楚。
+  - zh-desktop s1：#4 No，#5 Yes，清楚；s2：#4 Yes，#5 No，清楚。
+  - en-phone s1：#4 No，#5 No，清楚；s2：#4 No，#5 Yes，清楚。
+  - zh-phone s1：#4 No，#5 Yes，清楚；s2：#4 No，#5 Yes，清楚。
+  - 归纳：Step 1 四视口 **#4 全 No**；Step 2 手机（英中）**#4 No**、桌面（英中）**#4 Yes**。#5 Yes 出现在 Step 1 桌面、en/zh 手机 Step 2、zh 手机 Step 1。八组 legibility 均无重叠/裁切/过小字。文本冷读 EN/ZH 两步都答对、QUESTIONS NONE。
+  - 这些 #4/#5 是**开放观察**，不在本轮宣布解析；不用它们支撑「通过」，也不据此转 Ch.44。
+- **硬门（临时 `ready:true` 跑，跑完恢复 `ready:false`；最终 `git diff src/voxt/chapters.ts` 为零、`transcript/README.md` 已还原）**：build **135 页**；transcript **6 steps、0 flag**；`STEP=1`／`STEP=2 readability` **ok、0 mechanical**；`deep-check 43` **ok (6 steps)**；`zh-check 43` **all clear**；`ONLY=43 mobile` 与 `STEP=1`／`STEP=2 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；`git diff --check` 通过。
+- **剩余**：Steps 1–2 的 #4 图自解释与 #5 颜色一义仍待解决，或需要真正的视觉复审；真实儿童冷读与人工目检未跑（上面是本地模型代理，非真人）。Ch.43 保持 `ready:false`。
+- **环境**：本轮 dev server（端口 4324，pid 27590）收尾已停；复审 Chrome 由脚本关闭。
+- **提交**：`[d] Define update feed as the signed version list and correct the review evidence`（组件、双语 deep、MDX、生成 transcript、本报告），推 `origin/tutorials`。
+- **下一步**：不转 Ch.44；先处理本条记下的 #4/#5 观察，或等协调复审。
+
+**本轮总结（≤5 行）**：lane d 按复审第三次修 Ch.43 Steps 1–2：feed 按本书改成「一份签名的新版本清单（更新器读它）」，保留「不能自装、会告诉你、可开 dmg／发布页」的后果。
+证据脚本每个视口显式设语言并断言 caption 语种，作废被污染的双 en-phone 证据；重跑英中桌面/手机冷读与图片复审。
+如实记录 VLM：Step 1 四视口 #4 全 No，Step 2 手机 #4 No、桌面 Yes，#5 Yes 出现在 Step 1 桌面与多组手机；八组 legibility 均无重叠/裁切/过小字，不称通过。
+build 135、transcript 6 步 0 flag、readability 两步 0、deep／zh、三宽 mobile、diff --check 全过；Ch.43 仍 `ready:false`。
+已推送；#4/#5 记为开放观察，本轮不转 Ch.44。
+
 ## lane d · 2026-12-13 14:48 · Ch.43 Steps 1–2 复审四条：收回错误的「没地方下载」、按正则保留完整 tag 形状、手机补 beta 定义、补跑双语音中冷读与图片复审
 
 - **本条修正 14:35 段。** 复审四条都成立；本条取代 14:35 段关于 Step 1 caption、Step 2 过滤范围、手机脚注和「冷读未跑」的结论。单元来自这次复审，不是又起一个未派修的 Ch.43 修订。
@@ -7,7 +31,7 @@
 - **第 4 条（缺读者复审）**：补跑 `.bot/out/d13-uc43-review.mjs`。英中 × 桌面/390 手机 × Step 1/2，采终相文字与早/末两张 PNG；文本冷读 `qwen3:30b-a3b-instruct-2507-q4_K_M`、图片复审 `qwen2.5vl:7b`，原始答复在 `.bot/out/d13-uc43-review/`。
   - 文本冷读 EN：Step 1「没有更新源就不能自动装，只告诉你要你自己下」；Step 2 只留 `voxt-v2.0.4` 形状，`voxt-vjunk`、`voxt-v2.0` 都不留；QUESTIONS NONE。
   - 文本冷读 ZH：同两条都对，`voxt-v2.0` 因「版本号不完整」不留；QUESTIONS NONE。第一版 ZH 读者把 `voxt-v2.0` 当成会留，补两个反例后复跑才改对。
-  - 图片复审四个视口：均报无重叠、裁切、10px 以下字；Step 2 判可自解释（#4 yes）；Step 1 被判成 reveal 式新增面板、#4 仍需 caption，记为遗留观察，不在本轮扩做动画。
+  - 图片复审四个视口：均报无重叠、裁切、10px 以下字；Step 2 判可自解释（#4 yes）；Step 1 被判成 reveal 式新增面板、#4 仍需 caption，记为遗留观察，不在本轮扩做动画。（此结论作废：见上方 14:55 段；en-phone 证据因语言泄漏无效，#4/#5 原始结果以 14:55 段为准。）
 - **硬门（临时 `ready:true` 跑，跑完恢复 `ready:false`；最终 `git diff src/voxt/chapters.ts` 为零、`transcript/README.md` 已还原）**：build **135 页**；transcript **6 steps、0 flag**；`STEP=1`／`STEP=2 readability` **ok、0 mechanical**；`deep-check 43` **ok (6 steps)**；`zh-check 43` **all clear**；`ONLY=43 mobile` 与 `STEP=1`／`STEP=2 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；`git diff --check` 通过。
 - **剩余洞**：Step 1 仍是 reveal 式（VLM 记 #4 需 caption）；真实儿童冷读与人工目检仍未跑（上面是本地模型代理，非真人）；Ch.43 保持 `ready:false`。
 - **环境**：本轮 dev server（`astro dev --background`，端口 4324，pid 9275）收尾已停；截图与复审的 Chrome 由脚本关闭。
@@ -16,7 +40,7 @@
 
 **本轮总结（≤5 行）**：lane d 按复审修 Ch.43 Steps 1–2 四条：收回「没地方下载」的错误说法，改回「不能自己装、只会告诉你、你来下」。
 Step 2 按 `releaseTag` 只留完整 `voxt-vX.Y.Z` 形状，桌面/手机脚注都列出 `voxt-vjunk`、`voxt-v2.0` 反例；手机补上 beta 定义。
-补跑英中 × 桌面/手机冷读与图片复审：EN/ZH 两条都答对、QUESTIONS NONE，四视口无重叠/裁切/过小字；Step 1 reveal 的 #4 记为遗留。
+补跑英中 × 桌面/手机冷读与图片复审：EN/ZH 两条都答对、QUESTIONS NONE，四视口无重叠/裁切/过小字；Step 1 reveal 的 #4 记为遗留。（此结论作废：见上方 14:55 段。）
 build 135、transcript 6 步 0 flag、readability 两步 0、deep／zh、三宽 mobile、diff --check 全过；Ch.43 仍 `ready:false`。
 已推新 `[d]` 提交；下一单元接 Ch.44 `notes`。
 

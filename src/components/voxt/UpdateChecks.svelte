@@ -21,8 +21,8 @@
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
 
   const steps = [{
-    caption: 'An update feed is the part that would install updates, and this build has none. So it cannot install new versions itself; it tells you, and you download it.',
-    captionZh: '更新源就是会替它装更新的那一部分，这个版本没有。所以它没法自己装新版本；它只会告诉你，由你来下载。',
+    caption: 'An update feed is the signed list of new versions, and this build has none. So it cannot install new versions itself; it tells you, and you download it.',
+    captionZh: '更新源是一份签名的新版本清单，这个版本没有。所以它没法自己装新版本；它只会告诉你，由你来下载。',
   }, {
     caption: "A tag is a release's name; Voxt keeps only voxt-v2.0.4-shaped names, not voxt-vjunk. Drafts drop, and betas while the Beta updates setting is off; the newest wins.",
     captionZh: 'tag 就是 Release 的名字；Voxt 只留形状像 voxt-v2.0.4 的名字，不要 voxt-vjunk。草稿丢掉，Beta 更新开关关着时 beta 也丢掉；号码最高的留下。',

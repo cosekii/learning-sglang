@@ -1,10 +1,10 @@
 ## Step 1 · Two checks, one can only tell
 
-> **In one line:** A build without an update feed (the self-updater that would download and install a newer version) cannot install one itself; it can only read GitHub and tell you, and you download it.
+> **In one line:** A build without an update feed (the signed list of new versions that the updater reads) cannot install a newer version itself; it can only read GitHub and tell you, and you download the dmg or open the release page.
 
 ### On the stage
 
-- `THIS BUILD` is `Voxt 2.0.3` with `no update feed`. An update feed is the self-update service that would download and install a new version for the app; with none, it `cannot install itself`, so it `can only tell you`, and you download its dmg.
+- `THIS BUILD` is `Voxt 2.0.3` with `no update feed`. An update feed is the signed list of new versions the updater reads (signed means it carries Voxt's signature, so the updater can tell a genuine list from an edited one); with none, it `cannot install itself`, so it `can only tell you`, and you download its dmg or open the release page.
 - One arrow leaves the build for `GITHUB RELEASES`, the list of versions.
 - Two ways reach that list: `YOU ASK`, through `Check for Updates…`, which opens a dialog, and `ONCE A DAY`, a quiet background check that opens no window.
 - The closing strip says a newer version found is yours to install: you download its dmg.
