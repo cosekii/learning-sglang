@@ -151,4 +151,62 @@ These counts do not measure shared-memory capacity, cache hits, bandwidth or ela
 
 ### Next
 
-This three-step draft ends by asking what happens when two tiles need the same A values. Cross-tile L2 reuse is a stated boundary, not a promised existing step. The planned Ch.46 moves to TMA transfers; no ready successor covers the L2 question yet.
+Step 4 gives two output tiles the same A0 block and different B blocks. It compares an L2 hit with a separate miss case and counts the HBM reads in each.
+
+## Step 4 · Reuse A0 through L2
+
+> **In one line:** Two 4×4 tiles do 128 FLOPs over the same A0 and different B blocks; when A0 stays in L2, HBM supplies 48 bytes instead of 64, a 25% reduction.
+
+### On the stage
+
+- C0 and C1 are different `4 × 4` output tiles with the same shape and the same 64-FLOP count, not the same output. Both need A0, a `4 × 2` input block. C0 uses B0 and C1 uses the different B1; each B block is `2 × 4`. Every input value uses 2 bytes, so A0, B0 and B1 each occupy 16 bytes. The two tiles do 128 FLOPs together.
+- HBM is the memory L2 copies from. L2 is a shared cache, and a cache keeps copies for later reads. Blue marks A0, the input both tiles share. `I(HBM)` means FLOPs divided by HBM bytes only; bytes supplied by L2 do not enter that denominator.
+- First C0 reads A0 and B0 from HBM, adding `16 + 16 = 32` bytes. In the constructed hit case, L2 retains A0. C1 then needs A0 and B1. The final L2 line retains the sequence `C0 read → kept → C1 hit`: C1 finds A0's copy in L2, while only B1 adds another 16 HBM bytes. HBM supplies 48 bytes and L2 supplies 16 bytes.
+- The final comparison uses two separate cases. `MISS · NO A0 COPY` means C1 has no copy to use, so it reads A0 from HBM again: A0 twice plus B0 and B1 gives `2×16 + 2×16 = 64` bytes. `HIT · C1 FINDS A0 IN L2` reads A0 from HBM once: A0 once plus B0 and B1 gives `16 + 2×16 = 48` bytes. They are alternative cache outcomes for the same arithmetic, not two sequential fates of one run. The hit avoids 16 of 64 HBM bytes, or 25%.
+- The closing question asks how A0 reaches the computation of C0. The current slide explains reuse after the first read; it does not explain the transfer machinery that delivered the tile.
+
+### Formula and symbols
+
+$$D_{A0}=4\times2\times b=16\ \text{bytes},\qquad D_{B0}=D_{B1}=2\times4\times b=16\ \text{bytes}$$
+
+$$F=2\times(2M_tN_tK)=128\ \text{FLOPs}$$
+
+$$D_{\mathrm{miss}}=2D_{A0}+D_{B0}+D_{B1}=64\ \text{bytes}$$
+
+$$D_{\mathrm{hit}}=D_{A0}+D_{B0}+D_{B1}=48\ \text{bytes},\qquad H=D_{A0}=16\ \text{bytes}$$
+
+$$s=\frac{D_{\mathrm{miss}}-D_{\mathrm{hit}}}{D_{\mathrm{miss}}}=\frac{16}{64}=25\%$$
+
+$$I_{\mathrm{HBM,miss}}=\frac{F}{D_{\mathrm{miss}}}=\frac{128}{64}=2,\qquad I_{\mathrm{HBM,hit}}=\frac{F}{D_{\mathrm{hit}}}=\frac{128}{48}\approx2.67$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $D_{A0}$ | Bytes in the A0 block shared by C0 and C1 | The input card: 4 rows × 2 values × 2 bytes |
+| $D_{B0},D_{B1}$ | Bytes in the two different B blocks | The input card: 2 rows × 4 values × 2 bytes |
+| $b$ | Bytes per input value; 2 | Step 1's constructed account |
+| $M_t,N_t$ | Output-tile rows and columns; both are 4 | Step 3's square |
+| $K$ | Inner length; 2 | Step 2's dimension card |
+| $F$ | Work across both output tiles | The two 64-FLOP output cards |
+| $D_{\mathrm{miss}},D_{\mathrm{hit}}$ | HBM bytes when A0 is read twice or once | The two final case cards |
+| $H$ | Bytes supplied by L2 for C1's A0 read | The `from L2` counter; this is a byte count, not an event count |
+| $s$ | Share of HBM reads avoided by the hit | The final savings line |
+| $I_{\mathrm{HBM,miss}},I_{\mathrm{HBM,hit}}$ | Work divided by the selected case's HBM bytes, excluding bytes supplied by L2 | The `I(HBM)` definition and case cards; this differs from Step 2's all-input denominator and is not a timing measurement |
+
+### The numbers on the stage
+
+| Case | A0 from HBM | B0 from HBM | B1 from HBM | L2 hit | Work | HBM intensity |
+|---|---:|---:|---:|---:|---:|---:|
+| Miss: no A0 copy | 32 bytes | 16 bytes | 16 bytes | 0 bytes | 128 FLOPs | $128\div64=2$ FLOP/HBM byte |
+| Hit: C1 finds A0 in L2 | 16 bytes | 16 bytes | 16 bytes | 16 bytes | 128 FLOPs | $128\div48=2.666\ldots\approx2.67$ FLOP/HBM byte |
+
+The HBM saving is $64-48=16$ bytes. Relative to the miss case's 64 bytes, that is $16\div64=0.25=25\%$. Both cases perform the same 128 FLOPs; only the read path changes.
+
+### Source and scope
+
+`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:483-487` says that multiple CTAs in one row share the same A block through L2. A CTA is the work group assigned an output tile; this example uses two output tiles, C0 and C1. Zero-to-sglang Part I Chapter 3 §3.3.2 describes L2 as GPU-chip storage shared by all SMs, the GPU compute units that run work groups, and managed by hardware. Its §3.3.3 distinguishes that shared L2 from a block's shared memory.
+
+The `4 × 4` tiles and all byte counts are a new constructed example. The hit case assumes A0 remains in L2 until C1 reads it. The miss case is a separate counterfactual in which A0 is not retained. Hardware may evict data, so neither the hit nor the 25% reduction is a guarantee. These are logical byte accounts, not cache-hit, bandwidth or elapsed-time measurements. No model or GPU ran.
+
+### Next
+
+The planned Ch.46 asks how a TMA descriptor moves a strided tile such as A0 from global memory into a work group's shared memory. That chapter is not ready, and this chapter remains a draft; no ready successor is claimed.

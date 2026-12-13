@@ -3,8 +3,8 @@ import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/';
 const OUT = process.env.OUT || new URL('../.bot/out/ml45-audit/', import.meta.url).pathname;
-const STEP = Number(process.env.STEP || 3);
-const TOTAL = Number(process.env.TOTAL || 3);
+const STEP = Number(process.env.STEP || 4);
+const TOTAL = Number(process.env.TOTAL || 4);
 const FINAL_PHASE = 5;
 const NEGATIVE = process.env.NEGATIVE === '1';
 mkdirSync(OUT, { recursive: true });
@@ -101,6 +101,9 @@ const LOADED = [0, 4, 6, 8, 8, 8];
 const SHAPE_IDS = ['1x7', '2x6', '3x5', '4x4'];
 const SHAPE_FLOPS = [28, 48, 60, 64];
 const SHAPE_INTENSITIES = ['0.875', '1.5', '1.875', '2'];
+const L2_HBM = [0, 32, 32, 48, 48, 48];
+const L2_HITS = [0, 0, 0, 16, 16, 16];
+const L2_A0_STATES = ['shared', 'retained', 'retained', 'reused', 'reused', 'reused'];
 
 async function stageEntry(lang, width, height, reduced = false, entry = 'direct') {
   const scope = `${lang}-${width}-${entry}${reduced ? '-reduced' : ''}`;
@@ -174,7 +177,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (phase === FINAL_PHASE) for (const required of ['16 FLOPs', '16 bytes', '1 FLOP/byte', '0.5 FLOP/byte', 'K ÷ K = 1', 'Mt', 'Nt']) {
             if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
           }
-        } else {
+        } else if (STEP === 3) {
           const expectedLegendCount = phase === 0 ? 0 : 1;
           if (count('shape-legend') !== expectedLegendCount) fail(scope, `phase ${phase} legend count=${count('shape-legend')}, expected ${expectedLegendCount}`);
           if (width < 600 && !state.visibleText.includes('I: FLOP/byte')) fail(scope, `phase ${phase} missing shared intensity unit`);
@@ -217,6 +220,41 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             }
             const symbolParts = lang === 'zh' ? ['² = 自乘', '≤ = 最多', '≥ = 至少'] : width < 600 ? ['² = self×self', '≤ = at most', '≥ = at least'] : ['² = times itself', '≤ = at most', '≥ = at least'];
             for (const required of symbolParts) if (!state.visibleText.includes(required)) fail(scope, `final missing symbol explanation ${required}`);
+          }
+        } else {
+          const counterValue = (kind) => state.mechanism.find((m) => m.kind === kind)?.value;
+          const mechState = (kind, id) => state.mechanism.find((m) => m.kind === kind && m.id === id)?.state;
+          const expectedHbm = L2_HBM[phase] + (NEGATIVE && phase === FINAL_PHASE ? 1 : 0);
+          if (counterValue('l2-hbm') !== String(expectedHbm)) fail(scope, `phase ${phase} HBM=${counterValue('l2-hbm')}, expected ${expectedHbm}`);
+          if (counterValue('l2-hit') !== String(L2_HITS[phase])) fail(scope, `phase ${phase} L2 hits=${counterValue('l2-hit')}, expected ${L2_HITS[phase]}`);
+          if (mechState('l2-input', 'A0') !== L2_A0_STATES[phase]) fail(scope, `phase ${phase} A0=${mechState('l2-input', 'A0')}, expected ${L2_A0_STATES[phase]}`);
+          if (count('l2-cache-copy') !== (phase >= 1 ? 1 : 0)) fail(scope, `phase ${phase} L2 copies=${count('l2-cache-copy')}, expected ${phase >= 1 ? 1 : 0}`);
+          if (mechState('l2-tile', 'C0') !== (phase >= 1 ? 'done' : 'waiting')) fail(scope, `phase ${phase} C0=${mechState('l2-tile', 'C0')}`);
+          const expectedC1 = phase >= 3 ? 'done' : phase === 2 ? 'needs-input' : 'waiting';
+          if (mechState('l2-tile', 'C1') !== expectedC1) fail(scope, `phase ${phase} C1=${mechState('l2-tile', 'C1')}, expected ${expectedC1}`);
+          const cases = state.mechanism.filter((m) => m.kind === 'l2-case');
+          if (cases.length !== (phase >= 4 ? 2 : 0)) fail(scope, `phase ${phase} cases=${cases.length}`);
+          if (phase >= 4) {
+            for (const testCase of cases) {
+              const expectedBytes = testCase.id === 'miss' ? '64' : '48';
+              if (testCase.value !== expectedBytes) fail(scope, `phase ${phase} ${testCase.id} bytes=${testCase.value}, expected ${expectedBytes}`);
+            }
+          }
+          if (count('l2-savings') !== (phase === FINAL_PHASE ? 1 : 0)) fail(scope, `phase ${phase} savings count=${count('l2-savings')}`);
+          if (count('l2-next') !== (phase === FINAL_PHASE ? 1 : 0)) fail(scope, `phase ${phase} next count=${count('l2-next')}`);
+          if (phase === FINAL_PHASE) {
+            for (const required of ['A0', '128', '64', '48', '16', '25', '2.67']) {
+              if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+            if (width === 1440) for (const required of [
+              '64 bytes', '48 bytes',
+              lang === 'zh' ? '64 中少 16 = HBM 减少 25%' : '16 fewer of 64 = 25% less HBM',
+              'I(HBM) = 128÷64 = 2', 'I(HBM) = 128÷48 ≈ 2.67',
+              lang === 'zh' ? 'L2 提供 = 16 bytes' : 'from L2 = 16 bytes',
+              lang === 'zh' ? 'C0 读取 → 留下 → C1 命中' : 'C0 read → kept → C1 hit',
+            ]) {
+              if (!state.visibleText.includes(required)) fail(scope, `final desktop missing ${required}`);
+            }
           }
         }
         if (phase === FINAL_PHASE || ((phase === 0 || phase === 1) && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)))) {

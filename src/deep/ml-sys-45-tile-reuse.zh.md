@@ -151,4 +151,62 @@ $$N_t=8-M_t\quad\Rightarrow\quad M_tN_t=8M_t-M_t^2=16-(M_t-4)^2\le16$$
 
 ### 接下来
 
-这份三步草稿以「两个 tile 需要同一组 A 值时会发生什么」收尾。跨 tile 的 L2 复用是明确留下的边界，不冒充已有步骤。规划中的第 46 章改讲 TMA 搬运；当前还没有 ready 的后续章回答这个 L2 问题。
+第 4 步让两个输出 tile 共用 A0 块、使用不同的 B 块，再对照一次 L2 命中和一个独立的未命中例，分别计算 HBM 读取量。
+
+## 第 4 步 · 通过 L2 复用 A0
+
+> **一句话：** 两个 `4 × 4` tile 共用 A0、使用不同的 B 块，共做 128 FLOPs；A0 留在 L2 时，HBM 只需提供 48 bytes，而不是 64 bytes，减少 25%。
+
+### 图上是什么
+
+- C0 和 C1 是不同的 `4 × 4` 输出 tile，只是形状和 64-FLOP 计算量相同，不是同一个输出。两者都需要 `4 × 2` 的 A0 输入块。C0 使用 B0，C1 使用不同的 B1；两个 B 块都是 `2 × 4`。每个输入值占 2 bytes，所以 A0、B0、B1 各占 16 bytes。两个 tile 合计 128 FLOPs。
+- HBM 是 L2 复制的来源。L2 是共享 cache，cache 为之后的读取留下副本。蓝色标出两个 tile 共用的 A0。`I(HBM)` 表示 FLOPs 只除以 HBM bytes；由 L2 提供的字节不进这个分母。
+- C0 先从 HBM 读取 A0 和 B0，增加 `16 + 16 = 32` bytes。在构造的命中例里，L2 留下 A0。随后 C1 需要 A0 和 B1。最后的 L2 文字保留「C0 读取 → 留下 → C1 命中」这条顺序：C1 在 L2 找到 A0 的副本，只有 B1 再增加 16 个 HBM bytes。HBM 提供 48 bytes，L2 提供 16 bytes。
+- 最后的对照使用两个独立例子。「未命中 · 没有 A0 副本」表示 C1 没有副本可用，再从 HBM 读取 A0：A0 两次加 B0、B1，得到 `2×16 + 2×16 = 64` bytes。「命中 · C1 在 L2 找到 A0」只从 HBM 读一次 A0：A0 一次加 B0、B1，得到 `16 + 2×16 = 48` bytes。它们是同一组计算的两种 cache 结果，不是同一次运行先后发生的两种命运。命中少读 64 中的 16 个 HBM bytes，即 25%。
+- 收尾问 A0 怎样到达 C0 的计算。本步解释第一次读取之后怎样复用，不展开最初搬运 tile 的机制。
+
+### 公式和符号
+
+$$D_{A0}=4\times2\times b=16\ \text{bytes},\qquad D_{B0}=D_{B1}=2\times4\times b=16\ \text{bytes}$$
+
+$$F=2\times(2M_tN_tK)=128\ \text{FLOPs}$$
+
+$$D_{\mathrm{miss}}=2D_{A0}+D_{B0}+D_{B1}=64\ \text{bytes}$$
+
+$$D_{\mathrm{hit}}=D_{A0}+D_{B0}+D_{B1}=48\ \text{bytes},\qquad H=D_{A0}=16\ \text{bytes}$$
+
+$$s=\frac{D_{\mathrm{miss}}-D_{\mathrm{hit}}}{D_{\mathrm{miss}}}=\frac{16}{64}=25\%$$
+
+$$I_{\mathrm{HBM,miss}}=\frac{F}{D_{\mathrm{miss}}}=\frac{128}{64}=2,\qquad I_{\mathrm{HBM,hit}}=\frac{F}{D_{\mathrm{hit}}}=\frac{128}{48}\approx2.67$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $D_{A0}$ | C0、C1 共用的 A0 块的字节数 | 输入卡片：4 行 × 2 个值 × 2 bytes |
+| $D_{B0},D_{B1}$ | 两个不同 B 块的字节数 | 输入卡片：2 行 × 4 个值 × 2 bytes |
+| $b$ | 每个输入值的字节数，2 bytes | 第 1 步的构造账 |
+| $M_t,N_t$ | 输出 tile 的行数和列数，都是 4 | 第 3 步的方形 |
+| $K$ | 内层长度，2 | 第 2 步的形状卡片 |
+| $F$ | 两个输出 tile 的总计算量 | 两张输出卡的 64 FLOPs |
+| $D_{\mathrm{miss}},D_{\mathrm{hit}}$ | A0 从 HBM 读两次或一次时的 HBM 字节数 | 最后的两张对照卡片 |
+| $H$ | C1 从 L2 读取 A0 时提供的字节数 | `L2 提供` 计数器；这是字节数，不是事件数 |
+| $s$ | 命中后少读的 HBM 比例 | 最后的节省行 |
+| $I_{\mathrm{HBM,miss}},I_{\mathrm{HBM,hit}}$ | 计算量除以所选例子的 HBM 字节数，不算 L2 提供的字节 | `I(HBM)` 定义和对照卡片；与第 2 步除以全部输入不同，也不是耗时测量 |
+
+### 代入图上的数
+
+| 例子 | A0 来自 HBM | B0 来自 HBM | B1 来自 HBM | L2 命中 | 计算量 | HBM 算术强度 |
+|---|---:|---:|---:|---:|---:|---:|
+| 未命中：没有 A0 副本 | 32 bytes | 16 bytes | 16 bytes | 0 bytes | 128 FLOPs | $128\div64=2$ FLOP/HBM byte |
+| 命中：C1 在 L2 找到 A0 | 16 bytes | 16 bytes | 16 bytes | 16 bytes | 128 FLOPs | $128\div48=2.666\ldots\approx2.67$ FLOP/HBM byte |
+
+HBM 少读 $64-48=16$ bytes。相对未命中例的 64 bytes，这是 $16\div64=0.25=25\%$。两例都做同样的 128 FLOPs，只有读取路径不同。
+
+### 来源和边界
+
+`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:483-487` 说明同一行的多个 CTA 通过 L2 共享 A 的同一块。CTA 是分配到一个输出 tile 的工作组；本例使用两个输出 tile，C0 和 C1。zero-to-sglang 第 1 部分第 3 章 §3.3.2 说明 L2 位于 GPU 芯片内，由所有 SM 共享，并由硬件管理；SM 是运行工作组的 GPU 计算单元。§3.3.3 区分了共享的 L2 与一个 block 自己的 shared memory。
+
+这些 `4 × 4` tile 和所有字节数都是新的构造例。命中例假设 A0 一直留在 L2，直到 C1 读取。未命中例是独立的反事实，A0 没有留下。硬件可能驱逐数据，因此命中和 25% 的减少都不是保证。这些只是逻辑字节账，不是 cache 命中率、带宽或耗时测量。本例没有运行模型或 GPU。
+
+### 接下来
+
+规划中的第 46 章回答 TMA descriptor 怎样把 A0 这样的跨步 tile 从 global memory 搬进工作组的 shared memory。该章尚未 ready，本章仍是草稿；不声称已有 ready 的后续章。
