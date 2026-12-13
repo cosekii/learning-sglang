@@ -1,0 +1,33 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: omni
+slug: 23-magenta-rt3-output-alignment
+---
+import MagentaOutputAlignment from '../../../components/omni/MagentaOutputAlignment.svelte';
+import { omniNeighbors } from '../../../omni/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('omni-23-magenta-rt3-output-alignment');
+
+<MagentaOutputAlignment client:load {...omniNeighbors('23-magenta-rt3-output-alignment')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 opens a separate offline-file part. Magenta RT3 turns one music recording into an accompaniment file. On the stage, request 1 selects `output_alignment = "stream"`; request 2 leaves it unchosen and receives the default `"content"`. The music and other settings stay the same. Each `POST /v1/chat/completions` request returns one file. The public offline test constructs two `StagePayload` inputs with those same two settings; it does not send HTTP requests (`test_offline_alignment.py:30-44,66-81`; `offline.py:38-44`; `docs/cookbook/magenta_rt3.md:75-103`). Content's default six-frame shift aligns the music with the input. On the stage, At names the accompaniment computed from input frame t; these labels explain the test's frame relationships and are not extra test output.
+
+A frame is 40 ms of sound. Both responses contain nine frames, so both last `9 × 40 = 360 ms`. Stream mode keeps A0 through A8 in their own slots. Content mode returns six all-zero frames, then A0, A1 and A2 in slots 6, 7 and 8. A0 is the first, silent answer while the model gets ready; the documentation calls this priming (`docs/cookbook/magenta_rt3.md:37`; `test_session_hooks.py:134-162`). The content response therefore starts with `(6 + 1) × 40 = 280 ms` of silence. The additional shift is only `6 × 40 = 240 ms`; 280 ms includes the existing silent A0. Start the input and CONTENT together at 0 ms: CONTENT's accompaniment starts at 240 ms. At names which input produced an answer, not the input position beside which that answer plays. A3 through A8 have no destination in the nine output slots and are not appended later (`offline.py:158-169`; `docs/cookbook/magenta_rt3.md:75-103`). The closing question asks why the fixed output shape causes that omission.
+
+Code references pin to `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`. The animation and At labels are source-derived. This chapter did not run the Python test, server, model or GPU.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步开启独立的离线文件部分。Magenta RT3 把一段音乐变成一个伴奏文件。台上的请求 1 选择 `output_alignment = "stream"`；请求 2 不选，得到默认的 `"content"`。音乐和其他设置相同。每次 `POST /v1/chat/completions` 请求返回一个文件。公开离线测试构造两个带这两种设置的 `StagePayload` 输入，没有发送 HTTP 请求（`test_offline_alignment.py:30-44,66-81`；`offline.py:38-44`；`docs/cookbook/magenta_rt3.md:75-103`）。content 默认移六帧，让音乐与输入对齐。台上用 At 标记由输入帧 t 算出的伴奏；这些标记解释测试里的帧对应关系，不是额外的测试输出。
+
+一帧是 40 ms 声音。两份响应都有九帧，所以时长都是 `9 × 40 = 360 ms`。stream 模式把 A0 到 A8 留在各自格子。content 模式先返回六个全零帧，再把 A0、A1、A2 放在第 6、7、8 格。公开文档和 session 测试确立 A0 是模型准备时的第一份静音回答，文档把这段准备叫作 priming（`docs/cookbook/magenta_rt3.md:37`；`test_session_hooks.py:134-162`）。因此 content 响应的开头静音为 `(6 + 1) × 40 = 280 ms`。额外移位只有 `6 × 40 = 240 ms`；280 ms 还包括原有的静音 A0。输入和 CONTENT 同时从 0 ms 播放时，CONTENT 的伴奏从 240 ms 开始。At 标记回答由哪一帧输入算出，不表示回答会在那一帧输入旁边播放。A3 到 A8 在这九个输出格里没有位置，也不会追加到文件后面（`offline.py:158-169`；`docs/cookbook/magenta_rt3.md:75-103`）。收尾问题追问固定输出形状为什么会造成这个省略。
+
+代码出处固定到 `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`。动画和 At 标记按源码推导。本章没有运行 Python 测试、服务器、模型或 GPU。
+
+</details>

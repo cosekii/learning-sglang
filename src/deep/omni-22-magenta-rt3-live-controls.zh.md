@@ -150,6 +150,6 @@ $$t_r=\operatorname{round}\left(\frac{3.6-(-1)}{0.2}\right)=23$$
 
 ### 接下来
 
-本步收束现场音乐部分，也回答本章的控制问题：更新作用于未来的回答，三个强度值变成模型输入的数字标签，configure 不会改写已发出的声音和每条流自己的历史。当前 Omni 书目里没有下一章。
+本步收束现场音乐部分，也回答本章的控制问题：更新作用于未来的回答，三个强度值变成模型输入的数字标签，configure 不会改写已发出的声音和每条流自己的历史。第 23 章另开离线文件部分，讲 output 对齐，不继续这个 session。
 
 以下来源位于 `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`：`docs/cookbook/magenta_rt3.md:108-123`；`sglang_omni/models/magenta_rt3/architecture.py:43-50,87-95,108-110`；`sglang_omni/models/magenta_rt3/engine.py:114-149`；`sglang_omni/models/magenta_rt3/components/depthformer.py:407-441,463-474,515-518`。

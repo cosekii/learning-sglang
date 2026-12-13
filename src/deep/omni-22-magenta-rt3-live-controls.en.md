@@ -150,6 +150,6 @@ The number 12 appears in two different places: there are 12 style values, and th
 
 ### Next
 
-This step closes the live-music part. It answers the chapter's control question: the update applies to a future answer, the three scales become model-input tokens, and sent sound and per-stream history are not rewritten by configure. No following chapter is currently in the Omni roster.
+This step closes the live-music part. It answers the chapter's control question: the update applies to a future answer, the three scales become model-input tokens, and sent sound and per-stream history are not rewritten by configure. Chapter 23 starts a separate offline-file part with output alignment; it does not continue this session.
 
 Sources on `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`: `docs/cookbook/magenta_rt3.md:108-123`; `sglang_omni/models/magenta_rt3/architecture.py:43-50,87-95,108-110`; `sglang_omni/models/magenta_rt3/engine.py:114-149`; `sglang_omni/models/magenta_rt3/components/depthformer.py:407-441,463-474,515-518`.

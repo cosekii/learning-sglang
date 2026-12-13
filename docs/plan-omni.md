@@ -18,6 +18,7 @@
 - `settings`（第 18–19 章）：分清下一次 prompt、下一次回答和服务器重启三种设置生效范围，再跟随一次逐节点修改等过正在运行的回答。
 - `session-end`（第 20 章）：关闭整条 realtime session，先等 adapter 和本地 task 清理，再读正常回执或 fatal 清理错误。
 - `live-music`（第 21–22 章）：另起 Magenta RT3 音乐 session，先看 40 ms 输入帧怎样进入固定四行计算，再改变未来帧的风格，不改写已经生成的声音。
+- `offline-music`（第 23 章）：改用 `/v1/chat/completions` 的整段文件路线，先看两种 output alignment 怎样安排同样数量的输出帧，再跟不同长度的请求和 WAV 响应。
 
 ## 章节表
 
@@ -45,7 +46,8 @@
 | 20（制作中，`ready:false`） | `session-end` | `realtime-session-close` | 关闭 realtime session | 一个可见回答还是 `partial` 时，客户端请求关闭；正常清理先结束回答再关闭 session，清理失败改发 fatal error。 | `session.close` 何时产生正常关闭回执，清理失败又怎样改变回执？ | 第 3 章第 9 步只回指反向清理；第 19 章第 4 步 | `Omni/sglang_omni/serve/realtime/{protocol,runtime,output_buffer,session_bridge,projection,task_cleanup,types}.py`；`Omni/tests/unit_test/serve/test_realtime_duplex_session.py` | 收束本部分：`session.closed`＋WebSocket 1000 表示正常协议关闭；fatal `cleanup_timeout`＋WebSocket 1011 后不再等待 `session.closed`。 |
 | 21（制作中，`ready:false`） | `live-music` | `magenta-rt3-fixed-rows` | Magenta RT3：每步四行 | 一条 40 ms 输入帧到来后，engine 仍用 padding 补足四行；四条流也用同样四行。 | 为什么一条实时音乐流也执行固定四行，第一帧为什么只有静音？ | 新部分独立开场；第 6 章只回指通用 batching | `Omni/docs/cookbook/magenta_rt3.md`；`Omni/sglang_omni/models/magenta_rt3/{config,engine,realtime,session_hooks}.py`；`Omni/tests/unit_test/magenta_rt3/{test_engine_rows,test_session_hooks}.py` | `seq=4` 仍回答输入帧 3，`seq=5` 才回答输入帧 4；`role: drums` 应在哪一帧生效？ |
 | 22（制作中，`ready:false`） | `live-music` | `magenta-rt3-live-controls` | Magenta RT3：改变下一帧 | `role: drums` 在输入 `seq=4` 前到达，等已到期回答完成后再改变模型输入。 | 风格、role 和 guidance 怎样变成下一帧的模型输入，哪些旧状态必须保留？ | 第 21 章 | `Omni/docs/cookbook/magenta_rt3.md`；`Omni/sglang_omni/models/magenta_rt3/{controls,realtime,session_hooks,engine}.py`；`Omni/tests/unit_test/magenta_rt3/test_session_hooks.py` | 收束本部分：新控制只作用于未来帧，已生成声音和每条流自己的旧状态不变。 |
+| 23（制作中，`ready:false`） | `offline-music` | `magenta-rt3-output-alignment` | Magenta RT3：对齐离线文件 | 九帧输入仍返回九帧；content 对齐先补六个静音帧，再只复制前三个回答到末尾。 | 两种 output alignment 怎样保持文件长度，不同长度的请求怎样合批，最后怎样变成 WAV？ | 新部分独立开场；40 ms 帧长与静音首回答直接读公开文档和测试 | `Omni/docs/cookbook/magenta_rt3.md:75-103`；`Omni/sglang_omni/models/magenta_rt3/{offline,engine,stages}.py`；`Omni/sglang_omni/utils/audio_payload.py`；`Omni/sglang_omni/client/{client,audio}.py`；`Omni/tests/unit_test/magenta_rt3/{test_offline_alignment,test_session_hooks}.py` | 对齐帧打包成 base64 WAV 后，下一章回答：新请求复用刚释放的数据行时，哪些状态必须 reset 或 mask？ |
 
 ## 制作顺序
 
-按 01 → 22 做，每轮一整章。第 1 章先画「配置字段 → 运行对象 → 请求路线」的总图，再拆每一步；后续章都回指这张图。具体模型章只使用已讲过的概念，新术语首次出现仍须按 `~/.orca/bots/learning-sglang/EVAL.md` 第 0 节解释。
+按 01 → 23 做，每轮一整章。第 1 章先画「配置字段 → 运行对象 → 请求路线」的总图，再拆每一步；后续章都回指这张图。具体模型章只使用已讲过的概念，新术语首次出现仍须按 `~/.orca/bots/learning-sglang/EVAL.md` 第 0 节解释。
