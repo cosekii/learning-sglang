@@ -166,4 +166,4 @@ When does the app stop reminding you?
 
 ### Next
 
-This chapter leaves an `Update 2.0.4` button and a saved version on screen. The next chapter turns one key into a note instead of typing. Which single key starts a note, and stops it?
+The update story ends here. Ch. 44 saves words as a note instead of typing them, but this stage draws no note or key, so the seam into it stays open.

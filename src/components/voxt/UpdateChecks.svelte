@@ -36,8 +36,8 @@
     caption: 'One check goes from checking to a newer version with Download. A separate up-to-date check shows no update, and a failed recheck keeps the Update button.',
     captionZh: '一次检查从「正在检查」走到「有新版本」并带下载。有的检查显示「已是最新」，失败的重查仍留更新按钮。',
   }, {
-    caption: 'Only the old notice card closes; a successful check writes or clears the saved version. Which single key starts a note, and stops it?',
-    captionZh: '只有旧通知卡能关掉；成功的检查会写或清存档。单按哪一个键能开始一条笔记，又把它停下？',
+    caption: 'Among the update reminders, only the old notice card closes. A successful check writes a newer version, or clears the saved one.',
+    captionZh: '更新提醒里，只有旧的通知卡能关掉。成功的检查会写下新版本，没有就清掉存档。',
   }];
 
   const ariaLabels = [{

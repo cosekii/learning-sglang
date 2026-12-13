@@ -15678,3 +15678,21 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 caption 保留存版规则并在两句内收口，双语 deep `Next` 与 `plan-voxt.md:67` 同步指向 `notes`；Ch.43 保持 `ready:false`。
 临时 ready 跑通 build 132、transcript、双 mobile、readability、deep-check、zh-check；DOM 冷读记录在 `.bot/out/seam-probe43.mjs`。
 残留 Svelte 进程与 Chrome 已清；PNG／真实儿童冷读仍待人工，下一步逐个修 setup-guide→find-search→app-notices→notes 的陈旧接缝。
+
+## lane d · 2026-12-13 07:37 · Ch.43 `update-checks` Step 6 复盘：恢复 caption 范围，接缝如实留开
+
+- **起点**：HEAD＝`afac18a3`，工作树干净。按复审三项只再改 Ch.43：caption、双语 deep `Next`、`plan-voxt.md:67`、生成 transcript、本报告；不改 Ch.44，其他章不动，Ch.43 保持 `ready:false`。
+- **第 1 项（已修，caption 范围）**：上一版为了塞下接缝问题删掉 `Among the update reminders`，把 `Only the old notice card closes` 写成了假绝对——deep `voxt-update-checks.en.md:147` 明说更新对话框也有自己的关闭。现在 caption 恢复带范围的原文：EN「Among the update reminders, only the old notice card closes. A successful check writes a newer version, or clears the saved one.」ZH「更新提醒里，只有旧的通知卡能关掉。成功的检查会写下新版本，没有就清掉存档。」两句，EN 各 10／12 词、ZH 各 16／18 字，R4 通过；存版规则保留。transcript Step 6 caption 随之回原文。
+- **第 2 项（未修，接缝留开）**：Ch.43 Step 6 的舞台只画 `Update 2.0.4`、旧卡、存档与离线 Beta 关，没有笔记也没有键（DOM 探针 `stageMentionsNoteOrKey=false`）。把「单按哪一个键能开始一条笔记」放在这里违反 `AGENTS.md:73,99`／`EVAL.md:54`「末问要点名本台可见对象」。本轮不伪造舞台交接，改为在 deep `Next` 如实写开：EN「The update story ends here. Ch. 44 saves words as a note instead of typing them, but this stage draws no note or key, so the seam into it stays open.」ZH 同步。caption 不再留这个无锚点的问题。
+- **第 3 项（未修，ready-roster 接缝录 OPEN）**：`src/voxt/chapters.ts:58` 的 `notes` 仍 `ready:false`，`src/components/StepControls.svelte:38` 因此隐藏 next-chapter 链接（DOM 探针 `nextChapterLink=null`）。`EVAL.md:132` 要求 stage 末问、双语 deep `Next`、ready-roster 导航三者一致；Ch.44 未 ready 前这一门 **open**，本轮不记为通过。要么做可见交接，要么等 Ch.44 ready 后断言真实 next 链接。
+- **机械门（仅机械，不据此声称语义通过）**：临时 `ready:true` 跑 Ch.43 定向门，跑完恢复 `ready:false`（最终 `git diff src/voxt/chapters.ts` 为零）：`npm run build` **132 页**；`BOOK=voxt ONLY=43 node scripts/transcript.mjs` → `6 steps`；`BOOK=voxt ONLY=43 npm run mobile` 与 `STEP=6 LANG=zh` 均 `no layout breaks at 360, 390, 430 px`；`BOOK=voxt ONLY=43 STEP=6 npm run readability` → `ok, 0 mechanical problem(s)`；`BOOK=voxt node scripts/deep-check.mjs 43` → `ok (6 steps)`；`BOOK=voxt ONLY=43 node scripts/zh-check.mjs` → `all clear`。`transcript/README.md` 临时索引行已还原。
+- **证据**：`.bot/out/seam-probe43.mjs` 读实际 DOM：英中 caption 无笔记／键问题、舞台无笔记／键、next 链接 null、deep `Next` 含 `stays open／缝先开着`。这只是「如实留开」的证据，不是接缝通过。
+- **环境**：dev server 4329 收尾已停；本轮浏览器未留新 `cdp-*`（探针 `finally close()`）；只剩 07:16 前的 `cdp-mEuwmM` 等非本轮目录。原 `node_modules` 为本 lane 本地安装。
+- **提交**：`[d] Restore update-checks Step 6 caption scope and leave the note seam open`，推 `origin/tutorials`。
+- **仍然 OPEN**：ready-roster 接缝（等 Ch.44 ready 或补可见交接）；PNG 视觉与真实儿童冷读 unrun。下一单元仍在本章待复审通过后再转 `setup-guide`。
+
+**本轮总结（≤5 行）**：lane d 按复审恢复 Ch.43 Step 6 caption 的「Among the update reminders」范围，存版规则保留，两句内过 R4。
+舞台没有笔记或键，故不伪造交接，deep `Next` 如实写开接缝；`plan-voxt.md:67` 同步为「缝暂开」。
+ready-roster 接缝**录 OPEN**（`notes` 仍 draft、next 链接隐藏），不据 build／transcript／mobile 等机械门声称语义通过。
+build 132、transcript 双 mobile、readability、deep-check、zh-check 均过；PNG 与真实儿童冷读仍 unrun。
+下一步：本章复审通过后再转 `setup-guide` 的陈旧接缝。
