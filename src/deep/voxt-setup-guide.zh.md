@@ -82,9 +82,9 @@
 ### 舞台上
 
 - `× 关掉` 和 `走完` 都会把 `setup { done: true }` 写进设置文档（`onboarding.go:220-230`；`internal/settings/settings.go:309-311`）。
-- `done` 为真后，下次启动不会自己出现引导。仍然可以从 `设置 → 通用`、首页或 `⌘K` 打开（`onboarding.go:108-121`；`docs/behavior.md` §8.2）。
-- 没走完就关掉的引导，在这次运行里会回到离开时的那一步：内存里的试用表和当前步一直留到 app 退出（`onboarding.go:110-118`）。
-- 欢迎那一步可能提供 `Voxt 1.x` 的数据来导入（第 21 章）；一次性的快捷键冲突提示会等引导关掉再问（`onboarding_steps.go:52-70`；`settings_shortcuts_family.go`；`docs/voxt-migration.md:85`）。
+- `done` 为真后，下次启动不会自己出现引导。仍然可以从 `设置 → 通用`、首页或 `⌘K`（命令搜索）打开（`onboarding.go:108-121`；`docs/behavior.md` §8.2）。手机卡压成「从设置 / 首页 / ⌘K 搜索打开」。
+- 没走完就关掉的引导，在这次运行里会回到离开时的那一步：内存里的试用表和当前步一直留到 app 退出（`onboarding.go:110-118`）。手机版保留这句，省掉七个小圆点。
+- 欢迎那一步可能提供 `Voxt 1.x` 的数据来导入（第 21 章）；一次性的快捷键冲突提示会等引导关掉再问（`onboarding_steps.go:52-70`；`settings_shortcuts_family.go`；`docs/voxt-migration.md:85`）。手机版两样都省掉；它们在这里。
 - 走完还会跳到读者在最后一步选的那页；关掉只是退出窗口（`onboarding.go:127-132`）。
 
 ### 出处

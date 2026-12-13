@@ -82,9 +82,9 @@ Step 5 shows the two ways out and what each writes.
 ### On the stage
 
 - `× close` and `Finish` both write `setup { done: true }` into the settings document (`onboarding.go:220-230`; `internal/settings/settings.go:309-311`).
-- With `done` true, the next start shows no guide by itself. It can still be opened from `Settings → General`, the Home page, or `⌘K` (`onboarding.go:108-121`; `docs/behavior.md` §8.2).
-- A guide closed before the end reopens at the step it was left on, for the rest of this run: the in-memory try map and step survive until the app quits (`onboarding.go:110-118`).
-- The welcome step may offer data from `Voxt 1.x` for import (Ch. 21); the one-time shortcut-conflict prompt waits until the guide closes (`onboarding_steps.go:52-70`; `settings_shortcuts_family.go`; `docs/voxt-migration.md:85`).
+- With `done` true, the next start shows no guide by itself. It can still be opened from `Settings → General`, the Home page, or `⌘K`, the command search (`onboarding.go:108-121`; `docs/behavior.md` §8.2). The phone card condenses this to `open it from Settings / Home / ⌘K search`.
+- A guide closed before the end reopens at the step it was left on, for the rest of this run: the in-memory try map and step survive until the app quits (`onboarding.go:110-118`). The phone stage keeps the text and omits the seven-dot strip.
+- The welcome step may offer data from `Voxt 1.x` for import (Ch. 21); the one-time shortcut-conflict prompt waits until the guide closes (`onboarding_steps.go:52-70`; `settings_shortcuts_family.go`; `docs/voxt-migration.md:85`). The phone stage omits both; they are here.
 - Finishing also navigates to the page the reader chose on the last step; closing simply leaves the window (`onboarding.go:127-132`).
 
 ### In the sources

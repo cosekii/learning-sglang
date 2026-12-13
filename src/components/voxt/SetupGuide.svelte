@@ -87,7 +87,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [560, 560, 275, 275, 600] : [420, 470, 470, 470, 460])[step]);
+  const H = $derived((phone ? [560, 560, 275, 275, 236] : [420, 470, 470, 470, 460])[step]);
 
   const PHASE_COUNTS = [2, 3, 4, 4, 4];
   const PHASE_MS = 1100;
@@ -123,7 +123,8 @@
   data-step2-checked={step === 2 ? (phase >= 3 ? 'yes' : 'no') : 'n/a'}
   data-step3-download={step === 3 ? ['idle', 'claimed', 'running', 'ready'][Math.min(phase, 3)] : 'n/a'}
   data-step3-bar={step === 3 ? (phase === 2 ? 'partial' : phase >= 3 ? 'full' : 'empty') : 'n/a'}
-  data-step4-done={step === 4 ? (phase >= 1 ? 'true' : 'false') : 'n/a'}>
+  data-step4-done={step === 4 ? (phase >= 1 ? 'true' : 'false') : 'n/a'}
+  data-step4-next={step === 4 ? (phase >= 2 ? 'hidden' : 'opens') : 'n/a'}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)}>
       <defs>
@@ -374,29 +375,22 @@
         <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('both mean done; closing early keeps your place', '都算完成；早关也记住走到哪')}</text>
 
         {#if phone}
-          <rect x="12" y="62" width="276" height="190" rx="9" fill="var(--bg)" stroke="var(--line)" />
-          <text x="26" y="84" class="boxtitle">{t('TWO WAYS OUT', '两种离开')}</text>
-          <text x="26" y="112" class="detail">{t('× close it', '× 关掉')}</text>
-          <text x="26" y="138" class="detail">{t('Finish', '走完')}</text>
-          <text x="26" y="168" class="detail" fill={phase >= 1 ? 'var(--accent)' : 'var(--muted)'}>{t('both write setup.done = true', '都会写下 setup.done = true')}</text>
-          <rect x="26" y="186" width="248" height="46" rx="8" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="38" y="206" class="boxtitle">{t('SETTINGS', '设置文件')}</text>
-          <text x="38" y="224" class="mono">setup {'{'} done: {phase >= 1 ? 'true' : 'false'} {'}'}</text>
+          <rect x="10" y="46" width="280" height="92" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="24" y="60" class="boxtitle">{t('TWO WAYS OUT', '两种离开')}</text>
+          <text x="24" y="78" class="detail">{t('× close it, or Finish', '× 关掉，或走完')}</text>
+          <text x="24" y="94" class="detail" fill={phase >= 1 ? 'var(--accent)' : 'var(--muted)'}>{t('both write setup.done = true', '都会写下 setup.done = true')}</text>
+          <rect x="20" y="100" width="260" height="30" rx="8" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="32" y="120" class="mono">setup {'{'} done: {phase >= 1 ? 'true' : 'false'} {'}'}</text>
 
-          <rect x="12" y="264" width="276" height="200" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="26" y="286" class="boxtitle">{t('NEXT START', '下次启动')}</text>
+          <rect x="10" y="144" width="280" height="64" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="24" y="158" class="boxtitle">{t('NEXT START', '下次启动')}</text>
           {#if phase >= 2}
-            <text x="26" y="314" class="detail strong">{t('no guide by itself', '不会自己出现')}</text>
-            <text x="26" y="340" class="detail" fill="var(--muted)">{t('open it from Settings → General, Home or ⌘K', '从设置 → 通用、首页或 ⌘K 打开')}</text>
+            <text x="24" y="174" class="detail strong">{t('no guide by itself', '不会自己出现')}</text>
+            <text x="24" y="188" class="detail" fill="var(--muted)">{t('open it from Settings / Home / ⌘K search', '从设置 / 首页 / ⌘K 搜索打开')}</text>
           {:else}
-            <text x="26" y="314" class="detail" fill="var(--muted)">{t('the guide would open again', '引导还会自己打开')}</text>
+            <text x="24" y="174" class="detail" fill="var(--muted)">{t('the guide would open again', '引导还会自己打开')}</text>
           {/if}
-          <text x="26" y="372" class="detail">{t('closed early: back at step 4 this run', '早关：这次回到第 4 步')}</text>
-          {#each labels as _, i}
-            <circle cx={30 + i * 36} cy="398" r="5" fill={i < 3 ? 'var(--fg)' : i === 3 ? 'var(--accent)' : 'var(--line)'} />
-          {/each}
-          <text x="26" y="426" class="detail" fill="var(--muted)">{t('the welcome step may offer', '欢迎那步可能提供')} {VOXT_SETUP_LEGACY} {t('data', '数据')}</text>
-          <text x="26" y="448" class="detail" fill="var(--muted)">{t('the shortcut prompt waits until it closes', '快捷键冲突提示等引导关掉再问')}</text>
+          <text x="24" y="202" class="detail">{t('closed early: back at step 4 this run', '早关：这次回到第 4 步')}</text>
 
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('finishing and closing differ only in where they take you next', '走完和关掉，只差在接下来带你去哪')}</text>
         {:else}
@@ -415,7 +409,7 @@
           <text x="392" y="102" class="boxtitle">{t('NEXT START', '下次启动')}</text>
           {#if phase >= 2}
             <text x="392" y="132" class="detail strong">{t('no guide by itself', '不会自己出现')}</text>
-            <text x="392" y="158" class="detail" fill="var(--muted)">{t('open it from Settings → General, Home or ⌘K', '从设置 → 通用、首页或 ⌘K 打开')}</text>
+            <text x="392" y="158" class="detail" fill="var(--muted)">{t('open it from Settings → General, Home or ⌘K search', '从设置 → 通用、首页或 ⌘K 搜索打开')}</text>
           {:else}
             <text x="392" y="132" class="detail" fill="var(--muted)">{t('the guide would open again on the first start', '第一次启动时引导还会自己打开')}</text>
           {/if}
