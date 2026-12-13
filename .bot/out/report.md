@@ -1,10 +1,33 @@
+## lane d · 2026-12-13 15:42 · Ch.43 Steps 1–2 读者复查：记录两个中文失败、改措辞后按同范围四问重跑（英中全对）；视觉 #4/#5 仍开
+
+- **更正 15:34 段**：该段只记了中文「不能下载」一个错，还写了「问题在代理而非措辞」的免责，两者都撤回。上一轮 ZH 代理其实有两处理解错（原始在 `.bot/out/d13-uc43-review/coldread.json`）：
+  1. `不能；不能`：否认用户能下载——实现是**能下载 dmg，只是不能自己装**。
+  2. `其他格式或测试版名都会被丢掉`：把所有 beta 名字都说成永远丢掉——与舞台「两种 beta 写法都算」、deep「Turn it on and betas count」不符（关着才丢，开着算）。
+- **教程改动（本轮，非只报分）**：Step 1 caption 把下载讲明——EN `it tells you, and you download the dmg`／ZH「它告诉你有了新版本，由你下载 dmg」；Step 2 舞台两处 qualifier 由「只在 Beta 更新关着时」改成 `off drops; on, betas count`／「关着丢；开着 beta 算」（桌面与手机都改）。生成 transcript 同步。
+- **读者复查（同范围，只跑一次，原始保留；中文代理用中文说明）** 四问：下载 vs 自装、草稿、Beta 关／开、最后留下哪个。
+  - EN：下载 **Yes**、自装 **No**；草稿**丢掉**；Beta 关**丢掉**、开**算**；留下号码最高 `2.0.4`；`NONE`。
+  - ZH：还能下载**能**、自装**不能**；草稿**丢掉**；关着**丢掉**、开着**算在内**；留下号码最高 `2.0.4`；「无」。
+  - 两语言四问全对。这是按四问的完整检查，不是把问题缩到能过为止。
+- **视觉仍开**：`vlm.json` 八组 #4 七组 No、#5 全 Yes。DOM 文字与 computed 颜色**不能**把 #4/#5 变成视觉通过。Ch.43 保持 `ready:false`，本 scoped 单元不称完成；需要可信视觉复审或继续修图／配色。
+- **硬门（临时 `ready:true`，跑完恢复 `ready:false`；`git diff src/voxt/chapters.ts` 为零、`transcript/README.md` 已还原）**：build **135 页**；transcript **6 steps、0 flag**；`STEP=1`／`STEP=2 readability` **ok、0**；`deep-check 43` **ok**；`zh-check 43` **all clear**；`ONLY=43 mobile` 与 `STEP=1`／`STEP=2 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；`git diff --check` 通过。
+- **探针**：48 条断言通过；`NEG=1` **exit=1**，Chrome 进程 **6→6** 无新增、无 `ppid=1` 残留。
+- **环境**：dev server（端口 4324，pid 31052）收尾已停；Chrome 由脚本关闭。
+- **提交**：`[d] Clarify download vs self-install and Beta on/off, rerun the scoped reader check`（组件、生成 transcript、探针与证据、本报告），推 `origin/tutorials`。
+- **剩余**：视觉 #4/#5 仍开；真实儿童冷读与人工目检未跑；Ch.43 `ready:false`。
+
+**本轮总结（≤5 行）**：记录上一轮 ZH 代理两个失败——否认能下载、把所有 beta 名字说成永远丢掉；撤回「问题在代理」的免责。
+改措辞：Step 1 caption 写明「由你下载 dmg」，Step 2 舞台改「关着丢；开着 beta 算」（桌面/手机）。
+按四问（下载 vs 自装、草稿、Beta 关/开、赢家）只跑一次复查：EN/ZH 四问全对，原始保留。
+视觉 #4/#5 仍开（VLM 七组 No、全部 Yes），DOM/颜色不算视觉通过，Ch.43 保持 `ready:false`、不称完成。
+build 135、transcript 6 步 0 flag、readability 两步 0、deep／zh、三宽 mobile、diff --check 全过、NEG exit=1 无残留；已推新 `[d]` 提交。
+
 ## lane d · 2026-12-13 15:34 · Ch.11 签名句移到 In code、冷读如实分「下载／自装」、探针负控加 try/finally 清理
 
 - **更正 15:22／15:26 段的冷读通过说法**：report 里「EN/ZH 两步都答对」不成立。ZH 代理本轮（改问「能下载吗／能自己装吗」）答「不能；不能」，把「不能自己装」误说成「不能下载」；实现是**能下载 DMG，只是不能自己装**。EN 代理这次能分开作答，ZH 不计为通过。
 - **第 1 条（Ch.11 deep 违规）**：`voxt-models-and-app-updates.en.md:279`／`.zh.md:280` 把压缩包签名与认证写在 On the stage／图上是什么，但舞台只有 `feed = list of new versions`。已把这段签名句移到新的 `### In code`／`### 代码里`（放在「更新的几部分」之后），写 `Voxt/docs/release.md:61`、`:136`；On the stage 只留台上看得见的 feed 定义。`deep-check 11` ok、`zh-check 11` all clear。
 - **第 2 条（冷读如实）**：
   - EN 代理（prompt 改成「能下载吗」「能自己装吗」两问）：下载 **Yes**、自己装 **No**；Step 2 只留 `voxt-v2.0.4` 形状，`voxt-vjunk`、`voxt-v2.0` 不留；QUESTIONS NONE。EN 可作理解检查。
-  - ZH 代理：答「不能；不能」——把下载也说成不能，与实现不符；**不计为通过**，只留原始结果。舞台与 caption 已写「由你来下载」，问题在代理而非措辞；不据此宣称中文理解通过。
+  - ZH 代理：答「不能；不能」——把下载也说成不能，与实现不符；**不计为通过**，只留原始结果。舞台与 caption 已写「由你来下载」，问题在代理而非措辞；不据此宣称中文理解通过。（此免责已撤回：见 15:42 段；上一轮 ZH 还有第二个失败，且改措辞后四问重跑通过。）
 - **第 3 条（负控泄漏 Chrome）**：探针改成 `try { 采集 } finally { browser.close() }`。`NEG=1` 仍 `ASSERT s2 winner colour…`、**exit=1**；跑前跑后 `headless=new.*cdp-` 进程数 **10→10**，没有新增、也没有 `ppid=1` 的残留。
 - **证据**：`.bot/out/d13-uc43-review/{texts,colors,coldread,vlm,assertions}.json`、`neg.log`；断言 **48 条**通过。
 - **硬门**：build **135 页**；Ch.11 `deep-check 11` ok、`zh-check 11` all clear（transcript／readability／mobile 已在 15:26 跑过，本轮只动 deep）；`git diff --check` 通过。

@@ -21,8 +21,8 @@
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
 
   const steps = [{
-    caption: 'An update feed is the list of new versions, and this build has none. So it cannot install new versions itself; it tells you, and you download it.',
-    captionZh: '更新源是一份新版本清单，这个版本没有。所以它没法自己装新版本；它只会告诉你，由你来下载。',
+    caption: 'An update feed is the list of new versions, and this build has none. So it cannot install new versions itself; it tells you, and you download the dmg.',
+    captionZh: '更新源是一份新版本清单，这个版本没有。所以它没法自己装；它告诉你有了新版本，由你下载 dmg。',
   }, {
     caption: "A tag is a release's name; Voxt keeps only voxt-v2.0.4-shaped names, not voxt-vjunk. Drafts drop, and betas while the Beta updates setting is off; the newest wins.",
     captionZh: 'tag 就是 Release 的名字；Voxt 只留形状像 voxt-v2.0.4 的名字，不要 voxt-vjunk。草稿丢掉，Beta 更新开关关着时 beta 也丢掉；号码最高的留下。',
@@ -239,7 +239,7 @@
           <text x="24" y="326" class="detail" style="fill:{phase >= 1 ? 'var(--eos)' : 'var(--muted)'}">{phase >= 1 ? '✗ ' : '· '}{t('draft → dropped', '草稿 → 丢掉')}</text>
           <text x="24" y="354" class="detail" style="fill:{phase >= 2 ? 'var(--eos)' : 'var(--muted)'}">{phase >= 2 ? '✗ ' : '· '}{t('beta → dropped', 'beta → 丢掉')}</text>
           <text x="24" y="378" class="detail" style="fill:var(--muted)">{t('both: -beta.N · -beta.YYYYMMDD.N', '两种：-beta.N · -beta.YYYYMMDD.N')}</text>
-          <text x="24" y="402" class="detail" style="fill:var(--muted)">{t('only while Beta updates is off', '只在 Beta 更新关着时')}</text>
+          <text x="24" y="402" class="detail" style="fill:var(--muted)">{t('off drops; on, betas count', '关着丢；开着 beta 算')}</text>
           {#if phase >= 3}
             <text x="24" y="430" class="detail" style="fill:var(--accent)">{t(`highest wins: ${VOXT_UPDATE_FOUND}`, `最高者胜：${VOXT_UPDATE_FOUND}`)}</text>
           {/if}
@@ -267,7 +267,7 @@
           <text x="376" y="108" class="boxtitle">{t('WHAT SURVIVES', '留下什么')}</text>
           <text x="376" y="144" class="detail" style="fill:{phase >= 1 ? 'var(--eos)' : 'var(--muted)'}">{phase >= 1 ? '✗ ' : '· '}{t('draft → dropped', '草稿 → 丢掉')}</text>
           <text x="376" y="176" class="detail" style="fill:{phase >= 2 ? 'var(--eos)' : 'var(--muted)'}">{phase >= 2 ? '✗ ' : '· '}{t('beta → dropped', 'beta → 丢掉')}</text>
-          <text x="376" y="200" class="detail" style="fill:var(--muted)">{t('both beta forms; only while Beta updates is off', '两种 beta 写法；只在 Beta 更新关着时')}</text>
+          <text x="376" y="200" class="detail" style="fill:var(--muted)">{t('both beta forms; off drops, on counts', '两种 beta 写法；关着丢，开着算')}</text>
           {#if phase >= 3}
             <text x="376" y="240" class="detail" style="fill:var(--accent)">{t(`the highest version wins: ${VOXT_UPDATE_FOUND}`, `版本号最高的留下：${VOXT_UPDATE_FOUND}`)}</text>
             <text x="376" y="266" class="detail" style="fill:var(--muted)">{t('older releases stay in the list, unused', '更旧的版本还留在清单里，不用')}</text>

@@ -1,6 +1,6 @@
 {
   "en-desktop-s1": {
-    "caption": "An update feed is the list of new versions, and this build has none. So it cannot install new versions itself; it tells you, and you download it.",
+    "caption": "An update feed is the list of new versions, and this build has none. So it cannot install new versions itself; it tells you, and you download the dmg.",
     "stage": [
       "TWO CHECKS, ONE CAN ONLY TELL",
       "no feed: it cannot install itself",
@@ -41,7 +41,7 @@
       "WHAT SURVIVES",
       "✗ draft → dropped",
       "✗ beta → dropped",
-      "both beta forms; only while Beta updates is off",
+      "both beta forms; off drops, on counts",
       "the highest version wins: 2.0.4",
       "older releases stay in the list, unused",
       "kept",
@@ -51,7 +51,7 @@
     ]
   },
   "zh-desktop-s1": {
-    "caption": "更新源是一份新版本清单，这个版本没有。所以它没法自己装新版本；它只会告诉你，由你来下载。",
+    "caption": "更新源是一份新版本清单，这个版本没有。所以它没法自己装；它告诉你有了新版本，由你下载 dmg。",
     "stage": [
       "两条检查，一个只会说",
       "没有更新源：它装不了自己",
@@ -92,7 +92,7 @@
       "留下什么",
       "✗ 草稿 → 丢掉",
       "✗ beta → 丢掉",
-      "两种 beta 写法；只在 Beta 更新关着时",
+      "两种 beta 写法；关着丢，开着算",
       "版本号最高的留下：2.0.4",
       "更旧的版本还留在清单里，不用",
       "留下",
@@ -102,7 +102,7 @@
     ]
   },
   "en-phone-s1": {
-    "caption": "An update feed is the list of new versions, and this build has none. So it cannot install new versions itself; it tells you, and you download it.",
+    "caption": "An update feed is the list of new versions, and this build has none. So it cannot install new versions itself; it tells you, and you download the dmg.",
     "stage": [
       "TWO CHECKS, ONE CAN ONLY TELL",
       "no feed: it cannot install itself",
@@ -142,7 +142,7 @@
       "✗ draft → dropped",
       "✗ beta → dropped",
       "both: -beta.N · -beta.YYYYMMDD.N",
-      "only while Beta updates is off",
+      "off drops; on, betas count",
       "highest wins: 2.0.4",
       "kept",
       "dropped",
@@ -152,7 +152,7 @@
     ]
   },
   "zh-phone-s1": {
-    "caption": "更新源是一份新版本清单，这个版本没有。所以它没法自己装新版本；它只会告诉你，由你来下载。",
+    "caption": "更新源是一份新版本清单，这个版本没有。所以它没法自己装；它告诉你有了新版本，由你下载 dmg。",
     "stage": [
       "两条检查，一个只会说",
       "没有更新源：它装不了自己",
@@ -192,7 +192,7 @@
       "✗ 草稿 → 丢掉",
       "✗ beta → 丢掉",
       "两种：-beta.N · -beta.YYYYMMDD.N",
-      "只在 Beta 更新关着时",
+      "关着丢；开着 beta 算",
       "最高者胜：2.0.4",
       "留下",
       "丢掉",

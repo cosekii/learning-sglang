@@ -109,18 +109,30 @@ function cold(lang) {
   const desk = lang === 'en' ? 'en-desktop' : 'zh-desktop';
   const phone = lang === 'en' ? 'en-phone' : 'zh-phone';
   const mk = (k) => { const t = texts[k]; return `STEP ${k}\nCAPTION: ${t.caption}\nSTAGE WORDS:\n- ${t.stage.join('\n- ')}`; };
-  const prompt = `You are a careful 11-year-old seeing these two steps of a tutorial for the first time. You see only the captions and the words on the stage; no deep dive, no later steps. Read them and answer short${lang === 'zh' ? ' in Chinese' : ''}:
-1. STEP 1: Can the user still download the new version? Can this build install it by itself? Answer the two separately.
-2. STEP 2: Which GitHub release names does it keep? Are "voxt-vjunk" and "voxt-v2.0" kept? Say why for each.
-3. QUESTIONS: List any word or claim you still do not understand. If none, write NONE.
-
-${mk(desk + '-s1')}
+  const body = `${mk(desk + '-s1')}
 
 ${mk(desk + '-s2')}
 
-Phone Step 2 (same step, phone words):
+${lang === 'zh' ? '手机上的第 2 步（同一步，手机文字）：' : 'Phone Step 2 (same step, phone words):'}
 ${mk(phone + '-s2')}`;
-  return ollama({ model: 'qwen3:30b-a3b-instruct-2507-q4_K_M', prompt, stream: false, options: { temperature: 0, num_predict: 320 } }).trim();
+  const prompt = lang === 'zh'
+    ? `你是一个认真读教程的 11 岁孩子，第一次看这两步。你只看得到 caption 和台上的字，看不到深入讲解，也看不到后面的步。请用中文简短回答四题：
+1. 第 1 步：用户还能下载新版本吗？这个版本能自己安装吗？两问分开答。
+2. 第 2 步：草稿会怎样？
+3. 第 2 步：Beta 更新关着时 beta 会怎样？打开（开着）时又怎样？
+4. 第 2 步：最后哪个版本会留下？
+最后：还有哪些词或说法你不懂？没有就写「无」。
+
+${body}`
+    : `You are a careful 11-year-old seeing these two steps of a tutorial for the first time. You see only the captions and the words on the stage; no deep dive, no later steps. Answer short:
+1. STEP 1: Can the user still download the new version? Can this build install it by itself? Answer the two separately.
+2. STEP 2: What happens to drafts?
+3. STEP 2: What happens to betas while Beta updates is off? And when it is on?
+4. STEP 2: Which version stays in the end?
+5. QUESTIONS: List any word or claim you still do not understand. If none, write NONE.
+
+${body}`;
+  return ollama({ model: 'qwen3:30b-a3b-instruct-2507-q4_K_M', prompt, stream: false, options: { temperature: 0, num_predict: 360 } }).trim();
 }
 
 const coldRead = { en: cold('en'), zh: cold('zh') };

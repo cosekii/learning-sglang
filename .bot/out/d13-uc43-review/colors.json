@@ -274,7 +274,7 @@
     },
     {
       "tag": "text",
-      "text": "both beta forms; only while Beta updates",
+      "text": "both beta forms; off drops, on counts",
       "fill": "rgb(122, 119, 111)",
       "stroke": "none"
     },
@@ -614,7 +614,7 @@
     },
     {
       "tag": "text",
-      "text": "两种 beta 写法；只在 Beta 更新关着时",
+      "text": "两种 beta 写法；关着丢，开着算",
       "fill": "rgb(122, 119, 111)",
       "stroke": "none"
     },
@@ -948,7 +948,7 @@
     },
     {
       "tag": "text",
-      "text": "only while Beta updates is off",
+      "text": "off drops; on, betas count",
       "fill": "rgb(122, 119, 111)",
       "stroke": "none"
     },
@@ -1282,7 +1282,7 @@
     },
     {
       "tag": "text",
-      "text": "只在 Beta 更新关着时",
+      "text": "关着丢；开着 beta 算",
       "fill": "rgb(122, 119, 111)",
       "stroke": "none"
     },
