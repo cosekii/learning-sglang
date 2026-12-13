@@ -2564,3 +2564,58 @@ export const NAMED_AXES_TMEM_REPLICA_OFFSETS_TEXT = NAMED_AXES_TMEM_REPLICA_OFFS
 if (NAMED_AXES_TMEM_REPLICA_IDS !== '0,1,2,3' || NAMED_AXES_TMEM_REPLICA_OFFSETS_TEXT !== '0,32,64,96') {
   throw new Error('TMEM replication offsets drifted');
 }
+
+// Chapter 45 Step 1: a constructed 2×2 matrix product with two input-read accounts.
+// Source mechanism: Awesome kernels/data_layout.md:464-483. No hardware measurement.
+export const TILE_REUSE_ROWS = 2;
+export const TILE_REUSE_COLUMNS = 2;
+export const TILE_REUSE_INNER = 2;
+export const TILE_REUSE_BYTES_PER_VALUE = 2;
+export const TILE_REUSE_A = [[1, 2], [3, 4]];
+export const TILE_REUSE_B = [[5, 6], [7, 8]];
+export const TILE_REUSE_OUTPUTS = Array.from({ length: TILE_REUSE_ROWS * TILE_REUSE_COLUMNS }, (_, index) => {
+  const row = Math.floor(index / TILE_REUSE_COLUMNS);
+  const column = index % TILE_REUSE_COLUMNS;
+  const products = Array.from({ length: TILE_REUSE_INNER }, (_, inner) => ({
+    aRow: row,
+    aColumn: inner,
+    bRow: inner,
+    bColumn: column,
+    aValue: TILE_REUSE_A[row][inner],
+    bValue: TILE_REUSE_B[inner][column],
+  }));
+  return {
+    row,
+    column,
+    products,
+    value: products.reduce((sum, product) => sum + product.aValue * product.bValue, 0),
+  };
+});
+export const TILE_REUSE_PHASES = TILE_REUSE_OUTPUTS.map((output, index) => {
+  const inputIds = (last: number) => new Set(TILE_REUSE_OUTPUTS.slice(0, last + 1).flatMap((item) => item.products.flatMap((product) => [
+    `a:${product.aRow}:${product.aColumn}`,
+    `b:${product.bRow}:${product.bColumn}`,
+  ])));
+  const loadedValues = inputIds(index).size;
+  const previousValues = index === 0 ? 0 : inputIds(index - 1).size;
+  return {
+    ...output,
+    naiveValues: (index + 1) * TILE_REUSE_INNER * 2,
+    newValues: loadedValues - previousValues,
+    loadedValues,
+  };
+});
+export const TILE_REUSE_INPUT_VALUES = (TILE_REUSE_ROWS + TILE_REUSE_COLUMNS) * TILE_REUSE_INNER;
+export const TILE_REUSE_NAIVE_VALUES = 2 * TILE_REUSE_ROWS * TILE_REUSE_COLUMNS * TILE_REUSE_INNER;
+export const TILE_REUSE_FLOPS = 2 * TILE_REUSE_ROWS * TILE_REUSE_COLUMNS * TILE_REUSE_INNER;
+export const TILE_REUSE_INPUT_BYTES = TILE_REUSE_INPUT_VALUES * TILE_REUSE_BYTES_PER_VALUE;
+export const TILE_REUSE_NAIVE_BYTES = TILE_REUSE_NAIVE_VALUES * TILE_REUSE_BYTES_PER_VALUE;
+
+if (TILE_REUSE_OUTPUTS.map((output) => output.value).join(',') !== '19,22,43,50'
+  || TILE_REUSE_PHASES.map((phase) => phase.naiveValues).join(',') !== '4,8,12,16'
+  || TILE_REUSE_PHASES.map((phase) => phase.newValues).join(',') !== '4,2,2,0'
+  || TILE_REUSE_PHASES.map((phase) => phase.loadedValues).join(',') !== '4,6,8,8'
+  || TILE_REUSE_INPUT_VALUES !== 8 || TILE_REUSE_NAIVE_VALUES !== 16
+  || TILE_REUSE_FLOPS !== 16 || TILE_REUSE_INPUT_BYTES !== 16 || TILE_REUSE_NAIVE_BYTES !== 32) {
+  throw new Error('tile-reuse input-read account drifted');
+}

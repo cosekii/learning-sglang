@@ -1,0 +1,25 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 45-tile-reuse
+---
+import TileReuse from '../../../components/ml-sys/TileReuse.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-45-tile-reuse');
+
+<TileReuse client:load {...mlSysNeighbors('45-tile-reuse')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 uses the tile-reuse mechanism in `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `kernels/data_layout.md:464-483`, and the shared-memory reuse path in zero-to-sglang Part I Chapter 3 §3.3.3. The `2 × 2` matrices are constructed: A is `[[1,2],[3,4]]`, B is `[[5,6],[7,8]]`, and C is `[[19,22],[43,50]]`. Each output uses two multiplies and two adds, so all four outputs do 16 FLOPs. Reading both inputs again for each multiply reads 16 values, or 32 bytes at 2 bytes per value. Loading each distinct A and B value once reads 8 values, or 16 bytes. The counters follow outputs C00, C01, C10 and C11: the load-once panel adds 4, 2, 2 and 0 new values. These are logical input-read counts, not hardware transactions, cache measurements or timings. No model or GPU ran.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步依据 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `kernels/data_layout.md:464-483` 所讲的 tile 复用机制，以及 zero-to-sglang 第 1 部分第 3 章 §3.3.3 的 shared memory 复用路径。`2 × 2` 矩阵是构造的：A 为 `[[1,2],[3,4]]`，B 为 `[[5,6],[7,8]]`，C 为 `[[19,22],[43,50]]`。每个输出有两次乘法和两次加法，四个输出共 16 FLOPs。每次乘法都重读两个输入，共读 16 个值；每个值占 2 bytes，因此是 32 bytes。A 和 B 的每个不同值只装入一次，共 8 个值、16 bytes。计数依次跟随 C00、C01、C10、C11；只装一次的图分别新增 4、2、2、0 个值。这些数字是逻辑输入读取计数，不是硬件 transaction、cache 测量或耗时。本例没有运行模型或 GPU。
+
+</details>

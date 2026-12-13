@@ -24,6 +24,7 @@ export const mlSysParts: Part[] = [
   { id: 'benchmarkDrivers', title: 'Benchmark workloads', blurb: 'Choose when requests arrive, what each row contains and which returned tokens count.', titleZh: 'Benchmark 负载', blurbZh: '决定请求何时到达、每行包含什么，以及哪些返回 token 进入指标。' },
   { id: 'modelLoading', title: 'Load model weights', blurb: 'Map checkpoint tensors into the parameters the model actually runs.', titleZh: '装入模型权重', blurbZh: '把 checkpoint 中的张量装进模型实际运行的参数。' },
   { id: 'dataLayout', title: 'Map values to storage', blurb: 'Locate values with strides, transpose views, spread bank reads, then name coordinates and physical copies.', titleZh: '把值映射到存储', blurbZh: '用 stride 找到值、转置视图、分散 bank 读取，再写出具名坐标和物理副本。' },
+  { id: 'tileDataMovement', title: 'Reuse and move tiles', blurb: 'Count input reuse, then follow a tiled transfer into shared memory.', titleZh: '复用并搬运 tile', blurbZh: '先算输入复用，再跟随分块数据进入 shared memory。' },
 ];
 
 export const mlSysChapters: Chapter[] = [
@@ -71,6 +72,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'modelLoading', slug: '42-state-dict', title: 'From state_dict names to stored weights', hook: 'Sum every state_dict name, then ask which names share storage.', titleZh: '从 state_dict 名字到实际权重', hookZh: '先按 state_dict 的名字求和，再问哪些名字共享存储。', ready: false },
   { part: 'dataLayout', slug: '43-shape-stride-layout', title: 'From matrix cells to storage addresses', hook: 'Use strides to locate values, transpose views, map each tile, then spread one column across eight banks.', titleZh: '从矩阵格到存储地址', hookZh: '用 stride 找到值、转置视图、映射 tile，再把一列读取分散到 8 个 bank。', ready: false },
   { part: 'dataLayout', slug: '44-named-axes-layout', title: 'Named coordinates beyond linear addresses', hook: 'Use named coordinates for TMEM and fragments, then separate physical copies from a fixed offset.', titleZh: '线性地址之外的具名坐标', hookZh: '用具名坐标定位 TMEM 和 fragment，再区分物理副本与固定平移。', ready: false },
+  { part: 'tileDataMovement', slug: '45-tile-reuse', title: 'Reuse values inside a tile', hook: 'Compare reading inputs again with loading one 2 × 2 tile once.', titleZh: '复用 tile 里的值', hookZh: '对照逐个输出重复读取与一次装入 2 × 2 tile。', ready: false },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;
