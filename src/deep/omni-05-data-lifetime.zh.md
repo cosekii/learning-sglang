@@ -117,7 +117,7 @@ SHM 使用 `put_chunks_async()`，其他 relay 使用 `put_async()`。两种 put
 ### 源码出处
 
 - `sglang_omni/comm/stage_io.py:496-534`：写入 payload、构造 DataRef、返回 operation。
-- `sglang_omni/comm/relay/base.py:91-145`：relay 的 put/get 接口和异步操作契约。
+- `sglang_omni/relay/base.py:91-153`：relay 的 put/get 接口和异步操作契约。
 - `sglang_omni/comm/engine.py:68-75`：`PendingTransfer` 字段；`222-270`：`send_payload()` 等待 `ready`；`1011-1038`：worker 写入；`1052-1061`：完成 `job.ready`；`1125-1208`：登记 pending、发送 DataReady、启动 watcher。
 
 行号对应 `origin/main@0e641996a0c2`。

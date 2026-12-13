@@ -259,6 +259,12 @@ thinker 的文字 chunk 进入 `pending_text_queue`。每次准备 decode 时，
 
 `ready_decode_rows()` 用同一检查挑出就绪行。未就绪请求会被排除在本次 decode 外并保留 KV，不就绪不等于请求失败，也不要求整个 batch 的其他请求一起等待。speech 配置默认打开 `feedback_enabled`，并在启用反馈时关闭 SGLang overlap schedule；这些调度细节不改变图里的数据依赖。
 
+### 与第 1 本的版本桥
+
+第 1 本 Ch. 17 Step 10 是教程快照 `5bcecc9f`。其中的整批等待规则使用 `is_batch_ready_to_run`：少一个输入，所有行都停。这个 commit 记录的是教程，不是实现版本，也不能说明规则何时改变。
+
+本步固定的实现是 `6d8ed2dc`。其中 `update_running_batch` 排除每个未就绪行，让就绪行继续 decode。两条规则属于不同快照，不要把旧教程当成这份固定实现的说明。
+
 ### 边界与出处
 
 本步只讲 Qwen3-Omni 默认 speech 路径里单个请求的逐步输入就绪，不讲 code predictor 内部 15 次选择、codec 如何转声音、完成、传输和内存释放。下一步讲 batch 排除行的完整实现。feedback 是 summed embeddings，不把它简化成 code id 或文本。第 1 本第 17 章第 5 步已经解释 code predictor 为何放在 talker 内，本步只复用这一结论。
@@ -270,7 +276,7 @@ thinker 的文字 chunk 进入 `pending_text_queue`。每次准备 decode 时，
 - [prefill 和 decode 后产生反馈：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>model_<wbr>runner.py:117-171</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_model_runner.py#L117-L171)。
 - [codes 发往 code2wav，反馈进入逐请求队列：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>model_<wbr>runner.py:173-229</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_model_runner.py#L173-L229)。
 - [就绪检查需要 feedback，以及文字或结束后的 pad：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>model_<wbr>runner.py:558-588,656-726</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_model_runner.py#L558-L588)。
-- [未就绪行被排除，其他行可继续：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:142-183,329-339</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L142-L183)。
+- [未就绪行被排除，其他行可继续：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:142-183</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L142-L183)。
 - [默认启用 feedback：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:454-464</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/config.py#L454-L464)。
 - [启用 feedback 时关闭 overlap schedule：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:35-52</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L35-L52)。
 - [文字、pad、缺文字和三种就绪状态测试：<code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>talker.py:144-168,203-249</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/qwen3_omni/test_talker.py#L144-L168)。

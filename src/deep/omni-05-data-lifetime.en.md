@@ -117,7 +117,7 @@ Fan-out gives each target its own send and Pending/ACK lifecycle. The figure fol
 ### Source references
 
 - `sglang_omni/comm/stage_io.py:496-534`: payload write, DataRef construction and returned operation.
-- `sglang_omni/comm/relay/base.py:91-145`: relay put/get interface and asynchronous operation contract.
+- `sglang_omni/relay/base.py:91-153`: relay put/get interface and asynchronous operation contract.
 - `sglang_omni/comm/engine.py:68-75`: `PendingTransfer` fields; `222-270`: `send_payload()` waiting for `ready`; `1011-1038`: worker write; `1052-1061`: `job.ready` completion; `1125-1208`: pending registration, DataReady send and watcher start.
 
 Line numbers refer to `origin/main@0e641996a0c2`.

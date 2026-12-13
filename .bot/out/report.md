@@ -1,3 +1,15 @@
+## 2026-12-13 07:00 PST · lane k1 · Omni-34／53：修正出处并补版本桥
+
+- **范围与选单**：开始 HEAD＝`2d796029`，工作树干净。Direction 指定的 Omni-114 已由 `f7b5a249` 推送；本书开放 P0 为 0，41 个开放 P1 均已有 origin 祖先中的待审材料，规划到 Ch.20 的四步草稿也已推完，不重复返工。本轮按规则处理两个最老且未修的 P2：**Omni-34** 与 **Omni-53**，只改 4 个双语 deep 文件和本报告，不改舞台、MDX、transcript、其他书或 `.bot/memory/`。新增／关闭协调 finding **0／0**，两项继续保持开放。
+- **Omni-34**：Ch.5 Step 3 的 relay 出处改为 `sglang_omni/relay/base.py:91-153`。公开 pin `0e641996a0c2` 下该文件存在，旧 `sglang_omni/comm/relay/base.py` 返回 404。`deep-check ok` 只记小节数和接线的机械结果；另用浏览器核对 transcript、实际步数、标题、字段、出处与早晚相位，不把它当作语义通过。
+- **Omni-53**：Ch.4 Step 4 双语新增版本桥：第 1 本 Ch.17 Step 10 在教程快照 `5bcecc9f` 中用 `is_batch_ready_to_run` 整批等待；本步固定实现 `6d8ed2dc` 用 `update_running_batch` 逐行排除，让就绪行继续 decode。旧 commit 只标教程快照，不推测实现何时改变。删除不存在的 `talker_scheduler.py:329-339`，保留有效的 `:142-183`。舞台与 MDX 原本已画 B 继续 decode，因此无需改动。
+- **复审与评分边界**：`pstack-reviewer` 因配置模型不存在未运行；general fallback 完成源码、历史、文本与 DOM 的 scoped nonvisual review，**GO，剩余 must-fix 0、内容洞 0**，双语事实等价。白话复述：「旧图让所有请求一起等；这份新代码只让没准备好的请求等，其他请求先算。」这不是协调 verdict 或真实儿童冷读。本轮只改 deep 出处和版本桥，**分数变化：无**；不重评舞台 R6、#4／#5、动画 census 或整步 EVAL 总分。
+- **机械门**：`npm run build` **132 页**通过；两章 transcript 连跑两次 SHA 不变，Ch.4 `43d216ae5b3d9097992e613b6f035850daf02679143fa8e7f7e2d3238c1a308b`（10 步），Ch.5 `53d1d26cb2d237e3d4851968cd1f9d456760adc40a3ac0ce91103dee509d5bc6`（7 步），生成文件零 diff。目标 Steps 4／3 readability 均 **0 机械问题**；两章 deep-check 均 **ok（10／7 steps）**，zh-check 均 **all clear**；英文整章及目标中文步 mobile 在 360／390／430 px 均 **no layout breaks**；`git diff --check` 通过。
+- **逐相与 drawer 证据**：`.bot/out/omni34-53-deep/report.json` 记录 **22 entries、44 stage states＋22 deep entries、failures=[]**。覆盖两步 × 英中 × 1440／360／390／430 的 direct 入口，以及英中桌面和中文 390 px 的 previous 入口。探针核对 counter、标题、字段、出处、早晚相位、当前对象 ARIA、drawer 打开与焦点、Tab 圈定、Esc 返回、公式／表格和文档溢出；最低可见 SVG **10.760268 CSS px**，body／document 最大 overflow 均 **0**。首轮探针把正则 `\s` 误写成模板字符串中的 `s`，错误删除小写 s，结果已全部丢弃；修正后完整重跑以上矩阵。复跑：`BASE=http://localhost:4964/learning-sglang node .bot/out/omni34-53-deep-audit.mjs`。
+- **图像、环境与剩余**：代表图 `.bot/out/omni34-53-deep/omni4-s4-en-1440-direct-deep.png` 与 `omni5-s3-zh-390-direct-deep.png` 已生成；当前模型不支持 PNG 输入，**PNG 视觉检查、R6、#4／#5 与真实儿童冷读 unrun**。未运行真实 SGLang-Omni、公开 Python 测试、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 server 经验证 cwd 为本 lane，实际地址 **http://localhost:4964/learning-sglang/**，收尾停止；既有 4963 服务不属于本轮，未触碰。下一单元先重读 direction／review，再取尚无已推材料的 Omni 项，不自行关闭 finding 或把 draft 章改 ready。
+
+---
+
 ## 2026-12-13 06:52 PST · lane k2 · ML Systems Ch.45 Step 3 复审四项修正
 
 - **范围**：按主人对 `5a57d038` 的实际树复审，只修 Step 3 的四个指定问题，不改其他章或 `.bot/memory/`。本章保持 `ready:false`；新增／关闭协调 finding **0／0**，四项作者修复材料留待协调复审。

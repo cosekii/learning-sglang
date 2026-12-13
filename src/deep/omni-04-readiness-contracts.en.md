@@ -259,6 +259,12 @@ Thinker text chunks enter `pending_text_queue`. Before each decode, `peek_next_d
 
 `ready_decode_rows()` applies the same check to select ready rows. An unready request is excluded from this decode while retaining its KV; it has not failed, and other requests in the batch need not wait with it. The speech configuration enables `feedback_enabled` by default and disables SGLang overlap scheduling when feedback is active. Those scheduling details do not change the pictured data dependency.
 
+### Version bridge with Book 1
+
+Book 1 Ch. 17 Step 10 is a tutorial snapshot at `5bcecc9f`. Its whole-batch rule uses `is_batch_ready_to_run`: one missing input stops every row. That commit records the tutorial, not the implementation or the date the rule changed.
+
+The implementation pinned for this step is `6d8ed2dc`. Its `update_running_batch` excludes each unready row and lets ready rows decode. The two rules belong to different snapshots. Do not read the older tutorial as a description of this pinned implementation.
+
 ### Scope and sources
 
 This step covers only per-request, per-step input readiness in Qwen3-Omni's default speech path. It omits the code predictor's 15 internal selections, audio conversion, completion, transport and memory release. The next step shows the batch-exclusion implementation. Feedback is summed embeddings, not a code id or text. Book 1, Chapter 17, Step 5 already explains why the predictor lives inside the talker; this step reuses that conclusion.
@@ -270,7 +276,7 @@ Sources on <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6
 - [Feedback is produced after prefill and decode: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>model_<wbr>runner.py:117-171</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_model_runner.py#L117-L171).
 - [Codes go to code2wav; feedback enters a per-request queue: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>model_<wbr>runner.py:173-229</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_model_runner.py#L173-L229).
 - [Readiness requires feedback and text or a final pad: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>model_<wbr>runner.py:558-588,656-726</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_model_runner.py#L558-L588).
-- [Unready rows are excluded while other rows can continue: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:142-183,329-339</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L142-L183).
+- [Unready rows are excluded while other rows can continue: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:142-183</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L142-L183).
 - [Feedback is enabled by default: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:454-464</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/config.py#L454-L464).
 - [Feedback disables overlap scheduling: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:35-52</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L35-L52).
 - [Tests for text, pad, missing text and the three readiness states: <code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>talker.py:144-168,203-249</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/qwen3_omni/test_talker.py#L144-L168).
