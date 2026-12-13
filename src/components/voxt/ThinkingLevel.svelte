@@ -146,8 +146,11 @@
           <text x="24" y="112" class="detail">{t('this service: ', '这个服务：')}{settingName()}{t(' (default)', '（默认）')}</text>
           <text x="24" y="136" class="detail" fill="var(--muted)">{t('used by every request', '每个请求默认都用它')}</text>
 
-          <line x1="256" y1="160" x2="256" y2="276" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" stroke-dasharray="4 3" marker-end={phase >= 2 ? 'url(#tlArrow)' : 'url(#tlArrowMuted)'} />
-          {#if phase >= 2}<circle cx="256" cy="160" r="3" fill="var(--accent)" /><circle cx="256" cy="276" r="3" fill="var(--accent)" /><text x="14" y="184" class="detail" fill="var(--accent)">{t('shows the setting above', '显示上面的设置')}</text>{/if}
+          {#if phase >= 2}
+            <line x1="256" y1="160" x2="256" y2="276" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#tlArrow)" />
+            <circle cx="256" cy="160" r="3" fill="var(--accent)" /><circle cx="256" cy="276" r="3" fill="var(--accent)" />
+            <text x="14" y="184" class="detail" fill="var(--accent)">{t('the setting card → the small label', '设置卡 → 小牌子')}</text>
+          {/if}
 
           <rect x="12" y="204" width="276" height="96" rx="12" fill="var(--bg)" stroke="var(--fg)" />
           <rect x="24" y="226" width="18" height="30" rx="3" fill="var(--accent)" />
@@ -169,8 +172,11 @@
           <text x="76" y="132" class="formula">{t('this service: ', '这个服务：')}{settingName()}{t(' (default)', '（默认）')}</text>
           <text x="76" y="160" class="detail" fill="var(--muted)">{t('used by every request', '每个请求默认都用它')}</text>
 
-          <line x1="195" y1="190" x2="392" y2="312" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" stroke-dasharray="4 3" marker-end={phase >= 2 ? 'url(#tlArrow)' : 'url(#tlArrowMuted)'} />
-          {#if phase >= 2}<circle cx="195" cy="190" r="3" fill="var(--accent)" /><circle cx="392" cy="312" r="3" fill="var(--accent)" /><text x="384" y="250" class="detail" fill="var(--accent)">{t('shows the setting above', '显示上面的设置')}</text>{/if}
+          {#if phase >= 2}
+            <line x1="195" y1="190" x2="392" y2="312" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#tlArrow)" />
+            <circle cx="195" cy="190" r="3" fill="var(--accent)" /><circle cx="392" cy="312" r="3" fill="var(--accent)" />
+            <text x="384" y="250" class="detail" fill="var(--accent)">{t('the setting card → the small label', '设置卡 → 小牌子')}</text>
+          {/if}
 
           <rect x="90" y="288" width="540" height="76" rx="14" fill="var(--bg)" stroke="var(--fg)" />
           <rect x="106" y="310" width="20" height="32" rx="3" fill="var(--accent)" />
