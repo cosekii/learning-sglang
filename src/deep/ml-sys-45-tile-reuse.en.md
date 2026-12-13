@@ -110,7 +110,7 @@ Step 3 changes $M_t$ and $N_t$ in $2M_tN_t/[b(M_t+N_t)]$, compares tile shapes a
 
 ### On the stage
 
-- Every candidate uses the same $K=2$ and $b=2$ bytes per input value. The top card fixes $M_t+N_t=8$, so every shape loads $D=b(M_t+N_t)K=32$ bytes. This changes the output-tile shape, not the input budget.
+- Step 2 used a `2 × 2` tile and 16 input bytes. These four tiles are larger, so their input is now 32 bytes. The sum 8 gives four whole-number shapes: `1 × 7`, `2 × 6`, `3 × 5` and `4 × 4`. Every candidate uses $K=2$ and $b=2$ bytes per input value, so all four hold one 32-byte input fixed: $D=b(M_t+N_t)K=2\times8\times2=32$ bytes.
 - The four cards show `1 × 7`, `2 × 6`, `3 × 5` and `4 × 4`. Each small cell is one output, so the grid area shows $M_tN_t$ directly. The counts are 7, 12, 15 and 16 outputs.
 - A candidate's work is $F=2M_tN_tK$. Its intensity divides that work by the shared 32-byte input. The cards reveal one shape at a time and retain their results. A blue outline and filled grid mark only the shape being examined; the final blue shape is the square.
 - The closing card substitutes $N_t=8-M_t$, expands the product to $8M_t-M_t^2$, and rewrites it as $16-(M_t-4)^2$. The stage defines `²` as multiplying a value by itself, `≤` as "at most," and `≥` as "at least." A squared term is never negative, so the subtraction is smallest at $M_t=4$, which also makes $N_t=4$. The square's desktop card keeps the full `64 FLOPs ÷ 32 bytes = 2 FLOP/byte` account visible. On phones, the shared budget card supplies `D = 32 bytes` and the square card shows `64 FLOPs` and `I = 2 FLOP/byte`; these are the same division, `64 ÷ 32 = 2`.

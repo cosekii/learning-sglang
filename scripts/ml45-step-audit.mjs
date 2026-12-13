@@ -175,6 +175,9 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
           }
         } else {
+          const expectedLegendCount = phase === 0 ? 0 : 1;
+          if (count('shape-legend') !== expectedLegendCount) fail(scope, `phase ${phase} legend count=${count('shape-legend')}, expected ${expectedLegendCount}`);
+          if (width < 600 && !state.visibleText.includes('I: FLOP/byte')) fail(scope, `phase ${phase} missing shared intensity unit`);
           const candidates = state.mechanism.filter((m) => m.kind === 'shape-candidate');
           if (candidates.length !== 4) fail(scope, `phase ${phase} shape candidates=${candidates.length}, expected 4`);
           const visibleCount = Math.min(phase, 4);
@@ -216,8 +219,8 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             for (const required of symbolParts) if (!state.visibleText.includes(required)) fail(scope, `final missing symbol explanation ${required}`);
           }
         }
-        if (phase === FINAL_PHASE || (phase === 1 && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)))) {
-          writeFileSync(`${OUT}s${STEP}-${scope}-${phase === FINAL_PHASE ? 'final' : 'early'}.png`, await page.screenshot());
+        if (phase === FINAL_PHASE || ((phase === 0 || phase === 1) && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)))) {
+          writeFileSync(`${OUT}s${STEP}-${scope}-${phase === FINAL_PHASE ? 'final' : phase === 0 ? 'start' : 'early'}.png`, await page.screenshot());
         }
       }
       if (seen.has(FINAL_PHASE) || (reduced && seen.size)) break;

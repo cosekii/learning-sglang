@@ -33,7 +33,7 @@
     phoneZh: `${candidate.mt}×${candidate.nt}：${candidate.outputs} 输出 · ${candidate.flops} FLOPs · I=${candidate.intensity}`,
   });
   const shapeActions: Localized[] = [
-    { en: `Four new shapes: Mt + Nt = ${TILE_REUSE_SHAPE_SUM}, K = ${TILE_REUSE_INNER}, ${TILE_REUSE_BYTES_PER_VALUE} bytes per value.`, phoneEn: `new shapes · sum=${TILE_REUSE_SHAPE_SUM} · K=${TILE_REUSE_INNER} · ${TILE_REUSE_BYTES_PER_VALUE} bytes/value`, zh: `四个新形状：Mt + Nt = ${TILE_REUSE_SHAPE_SUM}、K = ${TILE_REUSE_INNER}，每值 ${TILE_REUSE_BYTES_PER_VALUE} bytes。`, phoneZh: `新形状 · Mt+Nt=${TILE_REUSE_SHAPE_SUM} · K=${TILE_REUSE_INNER} · ${TILE_REUSE_BYTES_PER_VALUE} bytes/值` },
+    { en: 'Bigger than Step 2: 16 → 32 bytes; sum 8 gives four whole-number shapes.', phoneEn: 'Bigger than Step 2: 16 → 32 bytes', zh: '比第 2 步更大：16 → 32 bytes；和为 8 有四种整数形状。', phoneZh: '比第 2 步更大：16 → 32 bytes' },
     ...TILE_REUSE_SHAPE_CANDIDATES.map(shapeResultAction),
     { en: `(Mt − ${TILE_REUSE_SHAPE_SUM / 2})² ≥ 0; it is 0 at Mt = Nt = ${TILE_REUSE_SHAPE_SUM / 2}.`, phoneEn: `(Mt−${TILE_REUSE_SHAPE_SUM / 2})² ≥ 0 · zero at ${TILE_REUSE_SHAPE_SQUARE.mt}×${TILE_REUSE_SHAPE_SQUARE.nt}`, zh: `(Mt − ${TILE_REUSE_SHAPE_SUM / 2})² ≥ 0，在 Mt = Nt = ${TILE_REUSE_SHAPE_SUM / 2} 时为 0。`, phoneZh: `(Mt−${TILE_REUSE_SHAPE_SUM / 2})² ≥ 0 · ${TILE_REUSE_SHAPE_SQUARE.mt}×${TILE_REUSE_SHAPE_SQUARE.nt} 时为 0` },
   ];
@@ -49,8 +49,8 @@
       actions: intensityActions, desktopH: 600, phoneH: 390,
     },
     {
-      caption: `Four new shapes keep Mt + Nt = ${TILE_REUSE_SHAPE_SUM} and K = ${TILE_REUSE_INNER}. The ${TILE_REUSE_SHAPE_SQUARE.mt} × ${TILE_REUSE_SHAPE_SQUARE.nt} square does ${TILE_REUSE_SHAPE_SQUARE.flops} FLOPs over the same ${TILE_REUSE_SHAPE_SQUARE.inputBytes} bytes: ${TILE_REUSE_SHAPE_SQUARE.intensity} FLOP/byte.`,
-      captionZh: `四个新形状固定 Mt + Nt = ${TILE_REUSE_SHAPE_SUM} 和 K = ${TILE_REUSE_INNER}。${TILE_REUSE_SHAPE_SQUARE.mt} × ${TILE_REUSE_SHAPE_SQUARE.nt} 方形同样读 ${TILE_REUSE_SHAPE_SQUARE.inputBytes} bytes，做 ${TILE_REUSE_SHAPE_SQUARE.flops} FLOPs，I = ${TILE_REUSE_SHAPE_SQUARE.intensity}。`,
+      caption: `These larger tiles use ${TILE_REUSE_SHAPE_SQUARE.inputBytes} bytes, double Step 2's 16. Sum ${TILE_REUSE_SHAPE_SUM} gives four whole-number shapes; each keeps those ${TILE_REUSE_SHAPE_SQUARE.inputBytes} bytes.`,
+      captionZh: `这些 tile 比第 2 步大，输入从 16 增至 ${TILE_REUSE_SHAPE_SQUARE.inputBytes} bytes。和为 ${TILE_REUSE_SHAPE_SUM} 有四种整数形状，都固定这 ${TILE_REUSE_SHAPE_SQUARE.inputBytes} bytes。`,
       actions: shapeActions, desktopH: 600, phoneH: 390,
     },
   ];
@@ -350,10 +350,14 @@
         <text x="20" y="82" class="action">{actionText}</text>
 
         <rect x="20" y="100" width="680" height="58" rx="10" fill="var(--panel)" stroke="var(--line)" />
-        <text x="36" y="124" class="boxtitle">{t('FOUR NEW SHAPES · ONE FIXED SUM', '四个新形状 · 同一个固定和')}</text>
-        <text x="36" y="148" class="mono">Mt + Nt = {TILE_REUSE_SHAPE_SUM} · D = 2 × {TILE_REUSE_SHAPE_SUM} × 2 = 32 bytes</text>
-        <rect x="500" y="112" width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="520" y="123" class="legend">{t('selected shape', '当前选中的形状')}</text>
+        <text x="36" y="124" class="boxtitle">{t('BIGGER THAN STEP 2: 16 → 32 bytes', '比第 2 步更大：16 → 32 bytes')}</text>
+        <text x="36" y="148" class="mono">{t(`sum ${TILE_REUSE_SHAPE_SUM} → 4 whole-number shapes · all hold D = 2 × ${TILE_REUSE_SHAPE_SUM} × 2 = 32 bytes`, `和为 ${TILE_REUSE_SHAPE_SUM} → 4 个整数形状 · 都固定 D = 2 × ${TILE_REUSE_SHAPE_SUM} × 2 = 32 bytes`)}</text>
+        {#if phase >= 1}
+          <g data-mech="shape-legend">
+            <rect x="500" y="112" width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="520" y="123" class="legend">{t('selected shape', '当前选中的形状')}</text>
+          </g>
+        {/if}
 
         {#each TILE_REUSE_SHAPE_CANDIDATES as candidate, i}
           {@const x = 20 + i * 170}
@@ -401,14 +405,18 @@
         <text x="360" y="594" class="footnote" text-anchor="middle">{t('Awesome d1f309 · no model or GPU run', 'Awesome d1f309 · 未运行模型或 GPU')}</text>
       {:else}
         <text x="8" y="28" class="title">{t('Tile cells = outputs', 'tile 格子 = 输出')}</text>
-        <text x="8" y="48" class="label">{t('² = self×self · ≤ = at most · ≥ = at least', '² = 自乘 · ≤ = 最多 · ≥ = 至少')}</text>
+        <text x="8" y="48" class="label">{t(`Mt=rows · Nt=cols · K=${TILE_REUSE_INNER} · b=${TILE_REUSE_BYTES_PER_VALUE} bytes/value`, `Mt=行 · Nt=列 · K=${TILE_REUSE_INNER} · b=${TILE_REUSE_BYTES_PER_VALUE} bytes/值`)}</text>
         <text x="8" y="72" class="action">{actionText}</text>
 
         <rect x="6" y="84" width="288" height="40" rx="8" fill="var(--panel)" stroke="var(--line)" />
-        <text x="14" y="101" class="boxtitle">{t(`Mt=rows · Nt=columns · sum=${TILE_REUSE_SHAPE_SUM}`, `Mt=行 · Nt=列 · 和=${TILE_REUSE_SHAPE_SUM}`)}</text>
-        <text x="14" y="118" class="mono">D = 2 × {TILE_REUSE_SHAPE_SUM} × 2 = 32 bytes</text>
-        <rect x="196" y="90" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="212" y="99" class="legend">{t('selected', '选中')}</text>
+        <text x="14" y="101" class="boxtitle">{t(`sum ${TILE_REUSE_SHAPE_SUM} → 4 integer shapes`, `和为 ${TILE_REUSE_SHAPE_SUM} → 4 个整数形状`)}</text>
+        <text x="14" y="118" class="mono">D = 2 × {TILE_REUSE_SHAPE_SUM} × 2 = 32 bytes · I: FLOP/byte</text>
+        {#if phase >= 1}
+          <g data-mech="shape-legend">
+            <rect x="196" y="90" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="212" y="99" class="legend">{t('selected', '选中')}</text>
+          </g>
+        {/if}
 
         {#each TILE_REUSE_SHAPE_CANDIDATES as candidate, i}
           {@const x = 6 + (i % 2) * 148}
@@ -433,16 +441,17 @@
           </g>
         {/each}
 
-        <rect x="6" y="316" width="288" height="42" rx="8" fill="var(--panel)" stroke={phase === FINAL_PHASE ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === FINAL_PHASE ? 2.5 : 1} />
+        <rect x="6" y="312" width="288" height="52" rx="8" fill="var(--panel)" stroke={phase === FINAL_PHASE ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === FINAL_PHASE ? 2.5 : 1} />
         <g data-mech="shape-proof" data-state={phase === FINAL_PHASE ? 'proved' : 'waiting'}>
           {#if phase === FINAL_PHASE}
-            <text x="14" y="332" class="mono">Nt = {TILE_REUSE_SHAPE_SUM} − Mt → MtNt = {TILE_REUSE_SHAPE_SUM}Mt − Mt²</text>
-            <text x="14" y="352" class="total">= {TILE_REUSE_SHAPE_SQUARE.outputs} − (Mt − {TILE_REUSE_SHAPE_SUM / 2})² ≤ {TILE_REUSE_SHAPE_SQUARE.outputs}</text>
+            <text x="14" y="326" class="mono">Nt = {TILE_REUSE_SHAPE_SUM} − Mt → MtNt = {TILE_REUSE_SHAPE_SUM}Mt − Mt²</text>
+            <text x="14" y="344" class="mono">= {TILE_REUSE_SHAPE_SQUARE.outputs} − (Mt − {TILE_REUSE_SHAPE_SUM / 2})² ≤ {TILE_REUSE_SHAPE_SQUARE.outputs}</text>
+            <text x="14" y="362" class="mono">{t('² = self×self · ≤ = at most · ≥ = at least', '² = 自乘 · ≤ = 最多 · ≥ = 至少')}</text>
           {:else}
             <text x="14" y="341" class="small">{t('find the largest Mt × Nt', '找出最大的 Mt × Nt')}</text>
           {/if}
         </g>
-        <text x="150" y="372" class="tag" text-anchor="middle">{t('Next: reuse between tiles', '下一步：tile 之间的复用')}</text>
+        <text x="150" y="374" class="tag" text-anchor="middle">{t('Next: reuse between tiles', '下一步：tile 之间的复用')}</text>
         <text x="150" y="386" class="footnote" text-anchor="middle">{t('Awesome d1f309 · constructed · no GPU run', 'Awesome d1f309 · 构造例 · 未运行 GPU')}</text>
       {/if}
     </svg>

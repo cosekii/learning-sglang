@@ -1,3 +1,11 @@
+## 2026-12-13 06:52 PST · lane k2 · ML Systems Ch.45 Step 3 复审四项修正
+
+- **范围**：按主人对 `5a57d038` 的实际树复审，只修 Step 3 的四个指定问题，不改其他章或 `.bot/memory/`。本章保持 `ready:false`；新增／关闭协调 finding **0／0**，四项作者修复材料留待协调复审。
+- **修正**：caption、舞台、双语 deep／MDX 明示这些 tile 比 Step 2 大，输入由 16 变为 32 bytes；和为 8 是四个整数形状的选择条件，四个候选共用固定 32-byte 输入，不再说输入预算相对 Step 2 不变。phase 0 隐藏没有对象可对应的 selected 图例，phase ≥1 才显示；手机共用卡写出 `I: FLOP/byte`；中文的一般化结论改为「任意固定和的正数对」，与英文一致。
+- **验证**：build **132 页**通过；transcript 双跑 SHA-256 均为 `f65aa6d84b338eaff547b91e107e1ba3c5dbd6e54de7c0909360527ee6e27c14`，3 步、0 flags；readability、deep-check、zh-check、英中 mobile、`git diff --check` 全过。`report-s3.json` 为 **13 entries、68 stage states、8 deep entries、`failures=[]`**，逐相断言 phase 0 无图例、phase ≥1 有一个图例及手机共享单位。新增 phase-0 采集图 `.bot/out/ml45-audit/s3-en-1440-direct-start.png` 和 `s3-zh-390-direct-start.png`；已核对对应 DOM 的 caption、16→32-byte 说明及零图例状态，PNG 读取因当前模型不支持图像输入而 **unrun**。自起 4992 server 在本轮后续 Step 4 完成后停止。
+
+---
+
 ## 2026-12-13 06:37 PST · lane k1 · Omni-54／60：收窄名字检查与 Step 8→9 例型接缝
 
 - **范围与选单**：开始 HEAD＝`a0d06aec`，工作树干净。Direction 指定的 Omni-114 及本书开放 P0／P1 已有已推待审材料，不重复返工；Ch.16–20 保持 draft。本轮按规则最多处理两个 P2，只修 **Omni-54** 与 **Omni-60** 的双语 deep，共 4 个教程文件，不改舞台、MDX、transcript、其他书或 `.bot/memory/`。新增／关闭协调 finding **0／0**，两项均由协调台账保持开放。
