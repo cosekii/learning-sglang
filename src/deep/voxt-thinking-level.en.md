@@ -56,13 +56,13 @@ What happens to the request that is already running?
 
 ## Step 3 · Stop, clear, ask again
 
-> **In one line:** Picking a level cancels the running request, throws the draft away, and sends the same whole text again at the chosen level.
+> **In one line:** Picking a level cancels the running request, drops its partial answer, and sends the same whole text again at the chosen level.
 
 ### On the stage
 
-- The left card holds the same whole dictation text: `send the report to Priya on Thursday, and the…`. It is sent in full, not just the tail.
+- The left card holds the same whole dictation text: `send the report to Priya on Thursday, and the…`. It is sent in full, not just the rest of it.
 - Request 1 runs at the service default. Its bar stops part way, turns grey, and a line crosses it: `stopped · answer thrown away`.
-- The pill's draft is cleared, and its small label now reads `Thinking level: Low`.
+- The pill drops the partial answer it had been writing; its small label now reads `Thinking level: Low`.
 - Request 2 starts from the beginning with the same whole text, at `Low`.
 
 ### The numbers on the stage
@@ -75,7 +75,7 @@ What happens to the request that is already running?
 
 ### In code
 
-`chooseThinking` closes the menu, then calls `Manager.Rethink(sessionID, level)` when the menu came from the pill and the level differs from the current one (`Voxt/session_overlay_menu_state.go:271-291`). `Rethink` checks the kind and state (Transcribe, Translate or Rewrite, `Composing`), that the session was not skipped or stopped, and that the clean-up choice is still open; it then stores the level on the snapshot and the run, clears `Draft` and `Title`, cancels the current request, and wakes the clean-up loop (`internal/session/manager.go:343-371`). `takeRethink` hands the loop the new request with the same generation context, and `cleanTranscribe` asks again from the start of the whole text (`internal/session/cleanup.go:249-285,543-565`). A segmented long text also starts again at the first piece (`Voxt/docs/behavior.md` §5.27b). The two bars are constructed; the stop and the restart-from-the-start are the code's.
+`chooseThinking` closes the menu, then calls `Manager.Rethink(sessionID, level)` when the menu came from the pill and the level differs from the current one (`Voxt/session_overlay_menu_state.go:271-291`). `Rethink` checks the kind and state (Transcribe, Translate or Rewrite, `Composing`), that the session was not skipped or stopped, and that the clean-up choice is still open; it then stores the level on the snapshot and the run, clears `Draft` and `Title`, cancels the current request, and wakes the clean-up loop (`internal/session/manager.go:343-371`). `Draft` is the text the pill had written so far; `Title` is its first line. `takeRethink` hands the loop the new request with the same generation context, and `cleanTranscribe` asks again from the start of the whole text (`internal/session/cleanup.go:249-285,543-565`). A segmented long text also starts again at the first piece (`Voxt/docs/behavior.md` §5.27b). The two bars are constructed; the stop and the restart-from-the-start are the code's.
 
 ### Next
 

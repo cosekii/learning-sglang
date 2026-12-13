@@ -56,13 +56,13 @@
 
 ## 第 3 步 · 停掉，清空，再问一次
 
-> **一句话：** 选一档就取消正在跑的请求，丢掉草稿，把同样整段文字按这一档重发一次。
+> **一句话：** 选一档就取消正在跑的请求，丢掉它写了一半的回答，把同样整段文字按这一档重发一次。
 
 ### 台上有什么
 
 - 左边那张卡是同样的整段听写文字：「把报告发给 Priya，周四，还有……」。整段重发，不是只补后半段。
 - 请求 1 用服务默认在跑。进度条走到一半就变灰，一条线划过去：「已停下 · 回答丢掉」。
-- 浮窗的草稿被清空，小牌子改写成「思考强度：低」。
+- 浮窗丢掉已经写了一半的回答，小牌子改写成「思考强度：低」。
 - 请求 2 带着同一整段文字和「低」，从头开始跑。
 
 ### 台上的数字
@@ -75,7 +75,7 @@
 
 ### 在代码里
 
-`chooseThinking` 先关菜单，再在菜单来自浮窗、且选的档和当前不同时调 `Manager.Rethink(sessionID, level)`（`Voxt/session_overlay_menu_state.go:271-291`）。`Rethink` 检查类型和状态（Transcribe、Translate 或 Rewrite，且 `Composing`），确认没按过「用识别原文」或「停止」，整理的选择也还没定；然后把档记进快照和这次运行，清空 `Draft` 与 `Title`，取消当前请求，再唤醒整理循环（`internal/session/manager.go:343-371`）。`takeRethink` 把带同一代上下文的新请求交给循环，`cleanTranscribe` 从整段文字的头再问一次（`internal/session/cleanup.go:249-285,543-565`）。分段的长文字也从第一段重来（`Voxt/docs/behavior.md` §5.27b）。两根进度条是构造的；停掉和从头重问是代码的。
+`chooseThinking` 先关菜单，再在菜单来自浮窗、且选的档和当前不同时调 `Manager.Rethink(sessionID, level)`（`Voxt/session_overlay_menu_state.go:271-291`）。`Rethink` 检查类型和状态（Transcribe、Translate 或 Rewrite，且 `Composing`），确认没按过「用识别原文」或「停止」，整理的选择也还没定；然后把档记进快照和这次运行，清空 `Draft` 与 `Title`，取消当前请求，再唤醒整理循环（`internal/session/manager.go:343-371`）。`Draft` 就是浮窗已经写出来的文字，`Title` 是它的第一行。`takeRethink` 把带同一代上下文的新请求交给循环，`cleanTranscribe` 从整段文字的头再问一次（`internal/session/cleanup.go:249-285,543-565`）。分段的长文字也从第一段重来（`Voxt/docs/behavior.md` §5.27b）。两根进度条是构造的；停掉和从头重问是代码的。
 
 ### 下一步
 

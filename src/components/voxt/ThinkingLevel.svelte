@@ -23,8 +23,8 @@
     caption: 'Tap the level and a menu opens beside the pill. Its first row uses the service default for this request; the other rows override it.',
     captionZh: '点一下这档，浮窗旁弹出菜单。第一行让这次请求用服务默认；其余几行换成别的档。',
   }, {
-    caption: 'Pick a level and the running request stops. The draft clears, and the same whole text is asked again at that level.',
-    captionZh: '选一档，正在跑的请求就停下。草稿清空，同样整段文字按这一档重问一次。',
+    caption: 'Pick a level and the running request stops. Its answer is thrown away; the whole text is asked again at the new level.',
+    captionZh: '选一档，正在跑的请求就停下。它的回答丢掉；整段文字按新档重问一次。',
   }, {
     caption: `Only the new answer lands: ${VOXT_THINK_PASTES} paste, ${VOXT_THINK_HISTORY} history record. The service's setting still says the old level.`,
     captionZh: `只有新的回答落地：插入 ${VOXT_THINK_PASTES} 次，历史记 ${VOXT_THINK_HISTORY} 条。服务的设置仍是原来那一档。`,
@@ -40,8 +40,8 @@
     en: 'The pill at the bottom of the screen carries a small label reading Thinking level: Medium (default). A click opens a menu above the pill, right-aligned with it, in two labelled groups. The first group is one row, Medium (default), marked current: it puts this request back on the service default. The second group, Low, Medium and High, overrides it for this request.',
     zh: '屏幕下方的浮窗上有一个「思考强度：中（默认）」小牌子。点一下，浮窗上面弹出一个和它右边对齐的菜单，分成两组，各有小标题。第一组只有一行「中（默认）」，标着「当前」：让这次请求用服务默认。第二组是低、中、高，给这次请求换一档。',
   }, {
-    en: 'One whole dictation text waits on the left. Two request cards follow. Request one runs at the service default and its bar stops part way, greyed and crossed out. The pill clears its draft and its small label now reads Thinking level: Low. Request two starts from the beginning with the same whole text, at Low.',
-    zh: '左边是同一整段听写文字。右边跟着两张请求卡。请求 1 用服务默认在跑，进度条走到一半就变灰并被划掉。浮窗清空草稿，小牌子改写成「思考强度：低」。请求 2 带着同一整段文字和「低」，从头开始跑。',
+    en: 'One whole dictation text waits on the left. Two request cards follow. Request one runs at the service default and its bar stops part way, greyed and crossed out. The pill drops the partial answer it had written; its small label now reads Thinking level: Low. Request two starts from the beginning with the same whole text, at Low.',
+    zh: '左边是同一整段听写文字。右边跟着两张请求卡。请求 1 用服务默认在跑，进度条走到一半就变灰并被划掉。浮窗丢掉已经写了一半的回答，小牌子改写成「思考强度：低」。请求 2 带着同一整段文字和「低」，从头开始跑。',
   }, {
     en: 'The pill starts by writing the answer and still holds the small label reading Low. When the answer finishes, one arrow leads to the cursor box and the same answer appears there, labelled one paste. Then the history card gets one successful record holding that answer, and the settings card is marked unchanged at Medium (default).',
     zh: '浮窗先在写回答，上面仍是「低」小牌子。回答写完后，一支箭头指向光标处，同样的回答出现在那里，标着插入一次。然后历史卡多出一条成功记录，内容就是这份回答，设置卡标着仍是「中（默认）」没变。',
@@ -248,7 +248,7 @@
           <text x="24" y="86" class="label">{t('THE SAME WHOLE TEXT', '同样的整段文字')}</text>
           <text x="24" y="110" class="detail">{t('send the report to Priya', '把报告发给 Priya')}</text>
           <text x="24" y="130" class="detail">{t('on Thursday, and…', '周四，还有……')}</text>
-          <text x="24" y="148" class="detail" fill="var(--muted)">{t('not just the tail', '不是只从半路接')}</text>
+          <text x="24" y="148" class="detail" fill="var(--muted)">{t('not just the rest', '不是只从半路接')}</text>
 
           <rect x="12" y="164" width="276" height="72" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--muted)' : 'var(--accent)'} />
           <text x="24" y="186" class="label">{t('REQUEST 1 · SERVICE DEFAULT', '请求 1 · 服务默认')}</text>
@@ -268,7 +268,7 @@
 
           <rect x="12" y="344" width="276" height="76" rx="12" fill="var(--bg)" stroke="var(--fg)" />
           <rect x="24" y="364" width="18" height="30" rx="3" fill="var(--accent)" />
-          <text x="52" y="378" class="detail">{phase >= 2 ? t('draft cleared', '草稿已清空') : t('tidying your words…', '正在整理你的文字…')}</text>
+          <text x="52" y="378" class="detail">{phase >= 2 ? t('partial answer dropped', '半截回答丢掉') : t('tidying your words…', '正在整理你的文字…')}</text>
           <rect x="64" y="386" width="212" height="26" rx="13" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="170" y="404" text-anchor="middle" class="detail">{capsule(phase >= 1 ? 'low' : 'setting')}</text>
 
@@ -279,7 +279,7 @@
           <text x="56" y="120" class="label">{t('THE SAME WHOLE TEXT', '同样的整段文字')}</text>
           <text x="56" y="146" class="detail">{t('send the report to Priya', '把报告发给 Priya')}</text>
           <text x="56" y="166" class="detail">{t('on Thursday, and the…', '周四，还有……')}</text>
-          <text x="56" y="190" class="detail" fill="var(--muted)">{t('not just the tail', '不是只从半路接')}</text>
+          <text x="56" y="190" class="detail" fill="var(--muted)">{t('not just the rest', '不是只从半路接')}</text>
 
           <line x1="290" y1="130" x2="330" y2="130" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#tlArrowMuted)" />
           <line x1="290" y1="176" x2="330" y2="232" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#tlArrow)" />
@@ -303,7 +303,7 @@
 
           <rect x="150" y="368" width="420" height="64" rx="14" fill="var(--bg)" stroke="var(--fg)" />
           <rect x="166" y="384" width="18" height="32" rx="3" fill="var(--accent)" />
-          <text x="198" y="400" class="detail">{phase >= 2 ? t('draft cleared', '草稿已清空') : t('tidying your words…', '正在整理你的文字…')}</text>
+          <text x="198" y="400" class="detail">{phase >= 2 ? t('partial answer dropped', '半截回答丢掉') : t('tidying your words…', '正在整理你的文字…')}</text>
           <rect x="392" y="384" width="162" height="30" rx="15" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="473" y="404" text-anchor="middle" class="detail">{capsule(phase >= 1 ? 'low' : 'setting')}</text>
 

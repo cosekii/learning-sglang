@@ -15447,3 +15447,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **复审记录更正**：05:05 段「review.md 没有 Ch.41 或 Voxt 的开放 finding」已改为「review.md 仍有开放的 Voxt `- [ ]` 项（如 2975／3189 行），属于其他章且已有已推复审材料，没有针对 Ch.41 的 finding」，与原记录同段原位更正。
 - **提交**：`[d] Group the thinking menu by default and override and record the rerun reads`（组件、双语 deep、MDX、生成 transcript、本报告），推 `origin/tutorials`。
 - **下一步（本线）**：Ch.41 Step 3；Step 1 按 owner rule 不动，Voxt-116～125 继续暂缓、全部开放。
+
+## lane d · 2026-12-13 05:22 · Ch.41 `thinking-level` Step 3：丢掉的是「写了一半的回答」、整段重发用白话、四读者都答对
+
+- **选单元**：起始 HEAD＝`99495055`（Step 2 复审修复已推，工作树干净）。按 05:13 段「下一步 Ch.41 Step 3」取本步；Step 1 按 owner rule 不动，review.md 没有针对 Ch.41 的开放 finding。
+- **含混词（真实教程改动）**：Step 3 原来写「The draft clears／草稿清空」和 `not just the tail`。`draft` 在 Step 1–3 没有出现过，读者容易把它想成左边那张整段文字，而这个 step 要丢的其实是浮窗写了一半的回答；`tail` 也是行话。caption 改为 `Pick a level and the running request stops. Its answer is thrown away; the whole text is asked again at the new level.`（9／13 词）／「选一档，正在跑的请求就停下。它的回答丢掉；整段文字按新档重问一次。」；舞台浮窗由 `draft cleared`／「草稿已清空」改成 `partial answer dropped`／「半截回答丢掉」；文字卡 `not just the tail` 改成 `not just the rest`／中文保持「不是只补后半段」。ARIA 同步为「浮窗丢掉已经写出的一半回答」。
+- **deep 对齐（真实教程改动）**：双语 Step 3 的「一句话」、`On the stage` 第三条改成「丢掉写了一半的回答」；`In code` 补一句 `Draft` 是浮窗已经写出来的文字、`Title` 是第一行，并保留 `manager.go:343-371` 的顺序（先记档、清 `Draft`／`Title`、取消请求、唤醒循环）和 `cleanup.go:249-285,543-565` 的从头重问。MDX 的 `clears the draft and title` 是代码字段名，保持不变。
+- **相位与相序（`.bot/out/tl41-s3-probe.mjs`，`tl41-s3-probe.json`）**：EN／ZH × 桌面 1440×900／手机 390×844 各采样相 0–3，**failures=0**。相 0 请求 1 在跑、请求 2 等待；相 1 小牌子先变 `Low`，请求 1 仍在跑（与 `Rethink` 先记档再取消同序）；相 2 请求 1 停下、浮窗出现 `partial answer dropped`／「半截回答丢掉」；相 3 请求 2 在跑，提示仍在。各相文字不出 SVG、互不重叠。
+- **硬门（临时 `ready:true`；dev 4497，收尾已停）**：transcript **5 steps、0 flag**；`ONLY=41 STEP=3 readability` → ok、0 mechanical；`ONLY=41 mobile` 英中整章 360／390／430 px 与 `STEP=3 LANG=zh mobile` 均 **no layout breaks**；`deep-check 41` → ok；`zh-check 41` → all clear；build **132 页**，恢复 `ready:false` 后再 build 仍 **132 页**；`git diff --check` 通过。
+- **冷读（代理，不是真实儿童；材料 `newcomer: current chapter Steps 1–3`）**：视觉 `qwen2.5vl:7b`（`tl41-s3-vlm.json`，桌面＋手机图）EN：Q2 请求停下、回答丢掉，Q3 整段听写，Q4 无裁切／重叠／难懂；ZH：Q2 停下并丢掉回答，Q3 整段，Q4 无。文本 `qwen3:4b`／`qwen3:30b`（`tl41-s3-textread.json`）：4b 复述「回答丢掉、整段按新档重问」、Q2／Q3 对；30b 同。四个读者都答对停掉、丢回答和整段重发。
+- **评分（代理分，非真实儿童／人眼）**：R1=2（四个读者都能复述）、R2=2、R3=2（`Draft` 只在代码段出现并有白话；舞台用「写了一半的回答」）、R4=2（readability 0；9／13 词）、R5=2（两次请求有数字表）、R6=2（相 1 换牌、相 2 停下并丢回答、相 3 第二次跑，一次一项）；易读 **12/12**。原十二项 #1–#12 各 2，合计 **24/24**（#4 由读者在截图上答出停下／丢回答／整段重发支持；#5 的 accent 只表示「在跑／这一档」，muted 只表示「停下」，两种状态都在对象旁用文字写明）。**真实儿童冷读与人工视觉仍未运行**，Step 3 不记严格完成，Ch.41 保持 `ready:false`。
+- **提交**：`[d] Say the re-ask drops half an answer and keeps the whole text`（组件、双语 deep、生成 transcript、本报告），推 `origin/tutorials`。
+- **下一步（本线）**：Ch.41 Step 4；Voxt-116～125 继续暂缓、全部开放。
