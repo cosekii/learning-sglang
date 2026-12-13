@@ -6,6 +6,7 @@
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
   import DataTranspose from './DataTranspose.svelte';
+  import DataTile from './DataTile.svelte';
   import { DATA_LAYOUT_CELLS, DATA_LAYOUT_COLUMNS, DATA_LAYOUT_EXAMPLE_CELL, DATA_LAYOUT_ROWS, DATA_LAYOUT_STRIDES, DATA_LAYOUT_TRANSPOSE_COLUMNS, DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL, DATA_LAYOUT_TRANSPOSE_ROWS, DATA_LAYOUT_TRANSPOSE_STRIDES } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -26,11 +27,20 @@
     { en: `shape becomes (${DATA_LAYOUT_TRANSPOSE_ROWS}, ${DATA_LAYOUT_TRANSPOSE_COLUMNS}); the strides swap to (${DATA_LAYOUT_TRANSPOSE_STRIDES[0]}, ${DATA_LAYOUT_TRANSPOSE_STRIDES[1]}).`, phoneEn: `shape = (${DATA_LAYOUT_TRANSPOSE_ROWS},${DATA_LAYOUT_TRANSPOSE_COLUMNS}) · strides = (${DATA_LAYOUT_TRANSPOSE_STRIDES[0]},${DATA_LAYOUT_TRANSPOSE_STRIDES[1]})`, zh: `shape 变为 (${DATA_LAYOUT_TRANSPOSE_ROWS}, ${DATA_LAYOUT_TRANSPOSE_COLUMNS})，strides 交换为 (${DATA_LAYOUT_TRANSPOSE_STRIDES[0]}, ${DATA_LAYOUT_TRANSPOSE_STRIDES[1]})。` },
     { en: `slot(${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.row}, ${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.column}) = ${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.row * DATA_LAYOUT_TRANSPOSE_STRIDES[0]} + ${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.column}×${DATA_LAYOUT_TRANSPOSE_STRIDES[1]} = ${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.address}, still holding ${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.value}.`, phoneEn: `slot(${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.row},${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.column})=${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.address} · value ${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.value}`, zh: `slot(${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.row}, ${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.column}) = ${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.address}，值仍是 ${DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.value}。` },
     { en: 'The storage is unchanged: zero values copied.', phoneEn: 'Same storage · 0 values copied', zh: '存储不变，复制的值是 0 个。' },
-    { en: 'New strides read the same storage: the transpose is complete.', phoneEn: 'New strides, same storage · transpose complete', zh: '新的 strides 读取同一存储，转置完成。' },
+    { en: 'These slots read row by row. What changes when each 2 × 4 tile stays together?', phoneEn: 'What changes when each 2 × 4 tile stays together?', zh: '每个 2 × 4 tile 连续存放时，顺序怎样变？' },
+  ];
+  const tileActions: Localized[] = [
+    { en: 'A new example: an 8 × 8 matrix becomes eight 2 × 4 tiles.', phoneEn: 'New example: eight 2 × 4 tiles in an 8 × 8 matrix.', zh: '换一个新例：8 × 8 矩阵分成八个 2 × 4 tile。' },
+    { en: 'The first tile holds logical 0–3 and 8–11.', phoneEn: 'Tile 0 holds logical 0–3 and 8–11.', zh: '第一个 tile 装着逻辑编号 0–3 和 8–11。' },
+    { en: 'Storage keeps each tile together: eight values per tile.', phoneEn: 'Each tile keeps its eight values together.', zh: '存储把每个 tile 的 8 个值放在一起。' },
+    { en: 'Four coordinates locate the tile and the cell inside it.', phoneEn: 'Four coordinates locate the tile and cell.', zh: '四个坐标定位 tile 和其中的格子。' },
+    { en: 'Logical 11 becomes (0,1,0,3), then physical 7.', phoneEn: 'x = 11 → (0,1,0,3) → physical 7', zh: 'x = 11 → (0,1,0,3) → 物理地址 7' },
+    { en: 'One tile is contiguous; one logical column is not. Why?', phoneEn: 'A tile is contiguous. A logical column is not. Why?', zh: '一个 tile 连续，一个逻辑列却不连续。为什么？' },
   ];
   const steps = [
     { caption: 'Twelve values sit in one line of slots. Row and column steps find each slot.', captionZh: '12 个值排成一行存储格。行、列步长找到每一格。', actions: rowMajorActions, desktopH: 540, phoneH: 332 },
     { caption: 'A transpose swaps shape and strides. The same twelve values stay in the same slots.', captionZh: '转置交换 shape 和 strides。同一批值留在原来的存储格。', actions: transposeActions, desktopH: 560, phoneH: 342 },
+    { caption: 'Tiling splits each row and column index in two. Eight values of one tile stay together in storage.', captionZh: '分块把行、列下标各拆成两个坐标。一个 tile 的 8 个值在存储中连在一起。', actions: tileActions, desktopH: 570, phoneH: 374 },
   ];
 
   let step = $state(0);
@@ -53,6 +63,7 @@
 
   const PHASE_MS = 1400, REST_MS = 3000;
   const cur = $derived(steps[step]);
+  const restMs = $derived(step === 2 ? 8000 : REST_MS);
   const FINAL_PHASE = $derived(cur.actions.length - 1);
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -66,7 +77,7 @@
       timers.length = 0;
       phase = 0;
       for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
-      const ms = count * PHASE_MS + REST_MS;
+      const ms = count * PHASE_MS + restMs;
       timers.push(setTimeout(run, ms));
       nextLap(ms);
     };
@@ -173,8 +184,10 @@
 
       {#if !phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">Awesome d1f309 + MLC 3a24144 · {t('source order · constructed even values', '来源顺序 · 构造的偶数')}</text>{/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('constructed even values 2–24 · no GPU run', '构造的偶数 2–24 · 未运行 GPU') : t('constructed even values 2–24 · strides count elements, not bytes · no model or GPU run', '构造的偶数 2–24 · stride 以元素而非字节计 · 未运行模型或 GPU')}</text>
-      {:else}
+      {:else if step === 1}
         <DataTranspose {phone} {phase} action={actionText} />
+      {:else}
+        <DataTile {phone} {phase} action={actionText} />
       {/if}
     </svg>
   </div>
@@ -194,6 +207,7 @@
   .footnote { font-size: 11px; }
   @media (max-width: 600px) {
     .canvas > svg { max-height: 322px; }
+    figure[data-animation-step="2"] .canvas > svg { max-height: 342px; }
     .title { font-size: 18px; }
     .label { font-size: 12px; }
     .action { font-size: 12px; }

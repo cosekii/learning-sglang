@@ -11,6 +11,21 @@
 general reviewer 修后 GO：12/12、24/24、must-fix 0；newcomer 内容洞 0，build、transcript、readability、deep-check、zh-check、mobile 全过。
 矩阵 42 stage states＋8 deep states 零失败，含控件宽度和 reduced-motion；Ch.19 保持 draft，PNG 与真实儿童冷读未运行。
 
+## 2026-12-12 20:48 PST · lane k2 · ML Systems Ch.43 Step 3：2 × 4 tile 的物理映射
+
+- **范围与选单**：开始 HEAD＝`fd223d68`，工作树干净。Direction 指定的 Ch.40 Step 4 及后续 Ch.41、Ch.42、Ch.43 Steps 1／2 均已推；最新回归只有 `Uncaught (exit 1)`，没有具体布局失败行。本轮只新增 **Ch.43 Step 3** 和 Step 2→3 接缝，同步 numbers、双语 deep／MDX、z2s-map、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
+- **机制与来源**：固定 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `kernels/data_layout.md:67-164` 和 `mlc-ai/modern-gpu-programming-for-mlsys@3a24144defa6da03d4ab8a1dfcf513b18007d15f` 的 `chapter_data_layout/index.md:76-157`，并读 zero-to-sglang Part I Chapter 3 §§3.3、4.2.3。新构造例把 `8 × 8` 矩阵分成八个 `2 × 4` tile，shape 为 `(4,2,2,4)`，strides 为 `(16,4,8,1)`。逻辑编号 11 在第 1 行、第 3 列，直接拆成 tile 行 0、块内行 1、tile 列 0、块内列 3，得到 `0×16 + 1×4 + 0×8 + 3×1 = 7`。所有单元、坐标和地址由 `numbers.ts` 推导并验为 64 格置换。
+- **图与动画**：六相依次演新例、首个 tile、逐 tile 连续存储、shape／stride 推导、行列拆分与代入、逻辑列问题。末相以七个虚线框加一个实线代入格标出逻辑第 3 列及物理地址 `3,7,19,23,35,39,51,55`，停留至少 8 秒。舞台不使用未解释的 `//` 或 `%`；deep 单独定义来源运算符。手机保留同一记录和 `x = row×8+column`，reduced-motion 直接落在完整末相。
+- **独立复审与冷读**：`pstack-reviewer` 因配置模型不存在未运行，general fallback 完成两轮源码、实现和 live-DOM 复审。首轮指出新例接缝、坐标拆分、shape／stride 推导、行起点标记和终相高亮不足；第二轮指出 `//`／`%` 未解释、中文说明未翻译、行起点碰格和手机公式缺失。逐项整改并给审计补 row-start/cell 碰撞与列地址断言后，同一 reviewer 终审 **GO：R1–R6＝12/12，原十二项＝24/24，0 内容洞、0 个最终显示洞、0 个剩余 scoped finding**。独立 newcomer 两轮冷读终审 **GO，剩余内容洞 0**。R1：「8 × 8 网格分成 2 × 4 小块，每块 8 个值相邻存放，所以 11 到第 7 格，而一整列会分散。」以上为作者侧材料，不是协调 verdict 或真实儿童冷读。scoped M/S/F/X＝**1/0/0/0**。
+- **最终硬门**：最终 `ready:false` 树上 `npm run build` **128 页**通过。Ch.43 transcript 连续两次 SHA-256 均为 `c19a20d85435e9bc4eabef0dd3cdb77191937c8c819d83df16b4d2742a8d2738`，**3 步、0 flags**；Steps 2／3 readability 均 **0 机械问题**；deep-check **ok（3 steps）**；zh-check **all clear**；英文整章及中文 Steps 2／3 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 检查使用临时 `ready:true`，结束后已恢复 `ready:false` 并移除生成索引。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/ml43-audit/report-s3.json` 记录 **13 stage entries、66 ordinary＋2 reduced＝68 stage states、8 deep entries、`failures=[]`**，最低可见 SVG 为桌面 **10.427083 CSS px**、手机 **10.058824 CSS px**，手机 controls 最大底边 **827.65625 px**。`.bot/out/ml43-audit/report-s2.json` 同样 **13 entries、68 states、8 deep entries、`failures=[]`**，最低桌面 **10.613281 CSS px**、手机 **10.999972 CSS px**。覆盖英中桌面、英中三宽手机、direct／previous、reduced-motion 和英中四宽 drawer；探针核对 64 格映射、列高亮、行起点碰撞、caption／ARIA、文字出界／重叠、颜色变量、字号、手机纵向预算、panel／cell containment 和 drawer 焦点。复跑：`STEP=3 BASE=http://localhost:4985/learning-sglang/ml-sys/ch/43-shape-stride-layout/ node scripts/ml43-step-audit.mjs`；Step 2 改 `STEP=2 TOTAL=3`。
+- **图像、环境与剩余**：代表图 `.bot/out/ml43-audit/s3-en-1440-direct-final.png` 和 `.bot/out/ml43-audit/s3-zh-390-direct-final.png` 已生成并由探针验明 `03 / 03` 终相；当前模型不能读取 PNG，**PNG 视觉检查和真实儿童冷读继续 unrun**。未运行模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 dev server PID `62952` 实际监听 **4985**，将在收尾停止；复看前运行 `npx astro dev --background --port 4985`，打开 `http://localhost:4985/learning-sglang/ml-sys/ch/43-shape-stride-layout/?step=3`。下一单元制作 8-bank 教学例的 XOR swizzle，并恢复与 Step 4 的实际接缝，不自行把本章改为 ready。
+
+**本轮总结（≤5 行）**：lane k2 新增 Ch.43 Step 3，用 `(4,2,2,4):(16,4,8,1)` 把逻辑编号 11 映射到物理第 7 格；舞台直接拆行、列，不依赖未解释运算符。
+general reviewer 与 newcomer 终审均 GO：12/12、24/24、0＋0 洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+Step 3／2 各 13 entries、68 stage states＋8 deep states 零失败，含 reduced-motion、行起点碰撞和列地址断言。代表图未目检；Ch.43 保持 `ready:false`。
+
+
 ---
 
 ## 2026-12-12 18:51 PST · lane k2 · ML Systems Ch.43 Step 2：零复制转置

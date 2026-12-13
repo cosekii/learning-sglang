@@ -56,7 +56,7 @@ Step 2 transposes the logical matrix and checks whether it can read the same sto
 - The original blue matrix retains Step 1's 3 × 4 arrangement and values 2 through 24. The orange transposed view appears beside it with four rows and three columns. On phones, compact panels sit side by side and keep every value in the same position as the desktop record.
 - `transpose` is defined as rows becoming columns; a view is another way to read the same storage. `shape = (4, 3)` and `strides = (1, 4)` appear after the transposed grid. The stride pair has swapped, but the storage slots have not moved.
 - The worked example selects transposed row 1, column 2. The formula is `slot(1, 2) = 1 × 1 + 2 × 4 = 9`. The same storage slot still contains 20, matching original row 2, column 1. Both the transposed cell and the storage slot receive thicker outlines.
-- The copy account then states `same storage · 0 copied`. Desktop adds that no second buffer exists: the transposed view reads the same slots. The final action recaps the completed transpose without promising another step.
+- The copy account then states `same storage · 0 copied`. Desktop adds that no second buffer exists: the transposed view reads the same slots. The final action keeps those slots visible and asks what changes when each `2 × 4` tile stays together.
 
 ### Formula and symbols
 
@@ -85,4 +85,59 @@ This is the same `slot` notation as Step 1, evaluated with the new strides. It i
 
 ### Next
 
-This step closes with the zero-copy transpose account. The tile account is not included in this step.
+Step 3 keeps `2 × 4` tiles together in storage and maps logical 11 to physical 7.
+
+## Step 3 · Store one tile at a time
+
+> **In one line:** Splitting an `8 × 8` matrix into `2 × 4` tiles changes the storage order, so logical 11 moves to physical 7.
+
+### On the stage
+
+- Step 3 starts a new constructed example, leaving Step 2's `3 × 4` matrix and values 2–24. The blue logical grid numbers cells from 0 through 63. Its heading defines `x = row × 8 + column`. A tile is one `2 × 4` rectangular block: two rows and four columns. The matrix contains eight such tiles.
+- The first tile receives a blue outline. It contains logical 0, 1, 2, 3 on its first row and 8, 9, 10, 11 on its second row. The logical grid does not move.
+- The orange physical grid then appears. Each of its eight rows holds one whole tile. Its first row contains logical 0, 1, 2, 3, 8, 9, 10, 11, so those eight values are consecutive in storage. The desktop heading says that the left labels are each tile's first slot: 0, 8, …, 56. Phones keep the same logical labels and physical order but omit those repeated row-base labels.
+- The formula panel derives `shape = (4, 2, 2, 4)` from four tile rows, two rows per tile, two tile columns and four columns per tile. It derives `strides = (16, 4, 8, 1)` from two tiles per tile row times eight values, one four-value inside row, one eight-value tile and one adjacent value. These coordinates replace the single row and column pair; they do not add another matrix.
+- The worked phase outlines logical 11 and physical slot 7. The stage splits row 1 into tile row 0 and inside row 1, then column 3 into tile column 0 and inside column 3. In the shape's coordinate order, that is `(0, 1, 0, 3)`. The calculation is `0×16 + 1×4 + 0×8 + 3×1 = 7`. Slot 7 therefore holds logical 11. The stage calls these element slots, not bytes. Phones show the same row and column splits on separate lines.
+- The final action asks why one tile is contiguous while one logical column is not. Outlines select logical column 3 and its eight physical positions. Seven cells in each grid have dashed outlines; the worked cell keeps a solid outline. The grids, shape, strides and worked mapping remain visible for at least eight seconds before the loop restarts.
+
+### Formula and symbols
+
+$$x=8i+j,\qquad (c_0,c_1,c_2,c_3)=(i//2,\ i\bmod2,\ j//4,\ j\bmod4)$$
+
+$$
+\begin{aligned}
+f_D(x)&=c_0\cdot16+c_1\cdot4\\
+&\quad+c_2\cdot8+c_3\cdot1 .
+\end{aligned}
+$$
+
+In the source notation, `//` divides and drops the remainder, while `%` gives the remainder. The stage uses direct row and column splits instead of these operators.
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $i,j$ | Zero-based row and column in the logical matrix | The logical grid |
+| $x$ | Logical cell number, $8i+j$ | The logical-grid heading |
+| $c_0$ | Which tile row | `shape = (4, 2, 2, 4)` |
+| $c_1$ | Row inside that tile | The coordinate list |
+| $c_2$ | Which tile column | The coordinate list |
+| $c_3$ | Column inside that tile | The coordinate list |
+| $f_D(x)$ | Physical element position for logical $x$ | The worked formula |
+
+The stride 16 is two tiles per tile row times eight values per tile. The stride 4 skips one four-value row inside a tile. The stride 8 moves to the next tile, and the stride 1 moves to the adjacent value inside a tile row.
+
+### The numbers on the stage
+
+- Matrix: $8\times8=64$ logical cells.
+- Tile: $2\times4=8$ values; tile grid: $4\times2=8$ tiles.
+- First tile: logical 0–3 and 8–11, stored at physical 0–7.
+- Logical 11 is row 1, column 3, so its coordinates are $(1//2,1\%2,3//4,3\%4)=(0,1,0,3)$.
+- Its physical slot is $0\times16+1\times4+0\times8+3\times1=7$.
+- Logical 3 sits at physical 3, while logical 11 sits at physical 7. They are one logical row apart but four physical positions apart.
+
+### Source and scope
+
+`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:67-164` and `mlc-ai/modern-gpu-programming-for-mlsys/chapter_data_layout/index.md:76-157` define this `8 × 8` example at the same pinned commits used above. Tiles go left to right and then down, and values go across each row inside a tile; the source calls both choices row-major order. The stage uses the source's logical labels 0–63; these labels are cell numbers, not measured tensor values. Hardware-specific tile sizing, copies to shared memory and performance are not expanded in this deep dive. No model or GPU ran.
+
+### Next
+
+The stage leaves one question visible: why is one logical column split across physical addresses? Answering it requires following that column's reads.

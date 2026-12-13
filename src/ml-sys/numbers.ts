@@ -2352,3 +2352,46 @@ if (DATA_LAYOUT_TRANSPOSE_CELLS.some((cell) => cell.value !== DATA_LAYOUT_CELLS[
 if (DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.row !== 1 || DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.column !== 2 || DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.address !== 9 || DATA_LAYOUT_TRANSPOSE_EXAMPLE_CELL.value !== 20) {
   throw new Error('data-layout transpose worked example drifted');
 }
+
+// Tile layout from Awesome kernels/data_layout.md:67-164 and MLC lines 76-157.
+export const DATA_LAYOUT_TILE_MATRIX_SIZE = 8;
+export const DATA_LAYOUT_TILE_ROWS = 2;
+export const DATA_LAYOUT_TILE_COLUMNS = 4;
+export const DATA_LAYOUT_TILE_GRID_ROWS = DATA_LAYOUT_TILE_MATRIX_SIZE / DATA_LAYOUT_TILE_ROWS;
+export const DATA_LAYOUT_TILE_GRID_COLUMNS = DATA_LAYOUT_TILE_MATRIX_SIZE / DATA_LAYOUT_TILE_COLUMNS;
+export const DATA_LAYOUT_TILE_ELEMENT_COUNT = DATA_LAYOUT_TILE_ROWS * DATA_LAYOUT_TILE_COLUMNS;
+export const DATA_LAYOUT_TILE_COUNT = DATA_LAYOUT_TILE_GRID_ROWS * DATA_LAYOUT_TILE_GRID_COLUMNS;
+export const DATA_LAYOUT_TILE_SHAPE = [DATA_LAYOUT_TILE_GRID_ROWS, DATA_LAYOUT_TILE_ROWS, DATA_LAYOUT_TILE_GRID_COLUMNS, DATA_LAYOUT_TILE_COLUMNS];
+export const DATA_LAYOUT_TILE_STRIDES = [
+  DATA_LAYOUT_TILE_GRID_COLUMNS * DATA_LAYOUT_TILE_ELEMENT_COUNT,
+  DATA_LAYOUT_TILE_COLUMNS,
+  DATA_LAYOUT_TILE_ELEMENT_COUNT,
+  1,
+];
+export const DATA_LAYOUT_TILE_LOGICAL_CELLS = Array.from({ length: DATA_LAYOUT_TILE_MATRIX_SIZE ** 2 }, (_, logical) => {
+  const row = Math.floor(logical / DATA_LAYOUT_TILE_MATRIX_SIZE);
+  const column = logical % DATA_LAYOUT_TILE_MATRIX_SIZE;
+  const coordinates = [
+    Math.floor(row / DATA_LAYOUT_TILE_ROWS),
+    row % DATA_LAYOUT_TILE_ROWS,
+    Math.floor(column / DATA_LAYOUT_TILE_COLUMNS),
+    column % DATA_LAYOUT_TILE_COLUMNS,
+  ];
+  const address = coordinates.reduce((sum, coordinate, index) => sum + coordinate * DATA_LAYOUT_TILE_STRIDES[index], 0);
+  return { logical, row, column, coordinates, address };
+});
+export const DATA_LAYOUT_TILE_PHYSICAL_CELLS = [...DATA_LAYOUT_TILE_LOGICAL_CELLS].sort((a, b) => a.address - b.address);
+export const DATA_LAYOUT_TILE_EXAMPLE = DATA_LAYOUT_TILE_LOGICAL_CELLS[11];
+
+if (DATA_LAYOUT_TILE_COUNT !== 8 || DATA_LAYOUT_TILE_ELEMENT_COUNT !== 8 || DATA_LAYOUT_TILE_LOGICAL_CELLS.length !== 64) {
+  throw new Error('data-layout tile counts drifted');
+}
+if (DATA_LAYOUT_TILE_SHAPE.join(',') !== '4,2,2,4' || DATA_LAYOUT_TILE_STRIDES.join(',') !== '16,4,8,1') {
+  throw new Error('data-layout tile shape or strides drifted');
+}
+if (DATA_LAYOUT_TILE_PHYSICAL_CELLS.some((cell, address) => cell.address !== address) || new Set(DATA_LAYOUT_TILE_LOGICAL_CELLS.map((cell) => cell.address)).size !== 64) {
+  throw new Error('data-layout tile physical addresses are not a permutation');
+}
+if (DATA_LAYOUT_TILE_EXAMPLE.logical !== 11 || DATA_LAYOUT_TILE_EXAMPLE.coordinates.join(',') !== '0,1,0,3' || DATA_LAYOUT_TILE_EXAMPLE.address !== 7) {
+  throw new Error('data-layout tile worked example drifted');
+}

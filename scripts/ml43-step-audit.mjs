@@ -69,6 +69,16 @@ const stateExpression = `(() => {
     const amount = Math.max(c.left - r.left, r.right - c.right, c.top - r.top, r.bottom - c.bottom, 0);
     if (amount > 0.1) containment.push({ text: el.textContent.trim(), amount });
   }
+  const rowStartCollisions = [];
+  for (const el of [...svg.querySelectorAll('[data-row-start]')].filter(shown)) {
+    const a = el.getBoundingClientRect();
+    for (const cell of [...svg.querySelectorAll('[data-container^="physical-"]')].filter(shown)) {
+      const b = cell.getBoundingClientRect();
+      const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+      const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      if (x > 0.1 && y > 0.1) rowStartCollisions.push({ text: el.textContent.trim(), cell: cell.dataset.container, x, y });
+    }
+  }
   const mechanism = [...fig.querySelectorAll('[data-mech]')].map((el) => ({
     kind: el.getAttribute('data-mech'), id: el.getAttribute('data-id') || el.getAttribute('data-mech'),
     state: el.getAttribute('data-state'), text: el.textContent.replace(/\\s+/g, ' ').trim(),
@@ -92,7 +102,7 @@ const stateExpression = `(() => {
     captionOverflow: captionEl ? captionEl.scrollHeight - captionEl.clientHeight : null,
     visibleText: texts.map((r) => r.text).join(' | '),
     minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
-    overflow, overlaps, footnoteCollisions, containment, undefinedVars, firstFill, mechanism,
+    overflow, overlaps, footnoteCollisions, containment, rowStartCollisions, undefinedVars, firstFill, mechanism,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
     counterBottom: counter?.bottom,
@@ -154,6 +164,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
         for (const item of state.footnoteCollisions) fail(scope, `phase ${state.phase} footnote collision ${JSON.stringify(item)}`);
         for (const item of state.containment) fail(scope, `phase ${state.phase} containment ${JSON.stringify(item)}`);
+        for (const item of state.rowStartCollisions) fail(scope, `phase ${state.phase} row-start/cell collision ${JSON.stringify(item)}`);
         for (const name of state.undefinedVars) fail(scope, `undefined colour ${name}`);
         if (state.firstFill === 'rgb(0, 0, 0)') fail(scope, 'shape fell back to black');
         if (state.documentOverflow > 1 || state.captionOverflow > 1) fail(scope, `page=${state.documentOverflow} caption=${state.captionOverflow}`);
@@ -174,8 +185,16 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         } else if (STEP === 3) {
           for (const kind of ['logical', 'physical', 'tile', 'strides', 'worked', 'next']) if (count(kind) !== expected[kind]) fail(scope, `phase ${state.phase} ${kind}=${count(kind)}, expected ${expected[kind]}`);
           if (matched('logical') !== expected.matchedLogical || matched('physical') !== expected.matchedPhysical) fail(scope, `phase ${state.phase} matched pair`);
-          if (state.phase === FINAL_PHASE) for (const required of ['(4, 2, 2, 4)', '(16, 4, 8, 1)', '11', '7', '0×16 + 1×4 + 0×8 + 3×1 = 7']) {
-            if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+          if (state.phase === FINAL_PHASE) {
+            for (const required of ['(4, 2, 2, 4)', '(16, 4, 8, 1)', '11', '7', '0×16 + 1×4 + 0×8 + 3×1 = 7']) {
+              if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+            for (const kind of ['logical', 'physical']) {
+              const dashed = state.mechanism.filter((m) => m.kind === kind && m.state === 'column-read');
+              if (dashed.length !== 7) fail(scope, `final ${kind} dashed column count ${dashed.length}, expected 7`);
+            }
+            const physicalColumn = state.mechanism.filter((m) => m.kind === 'physical' && (m.state === 'column-read' || m.state === 'matched')).map((m) => Number(m.id)).sort((a, b) => a - b).join(',');
+            if (physicalColumn !== '3,7,19,23,35,39,51,55') fail(scope, `final physical column ${physicalColumn}`);
           }
         } else {
           for (const kind of ['plain', 'conflict', 'xor', 'parallel', 'next']) if (count(kind) !== expected[kind]) fail(scope, `phase ${state.phase} ${kind}=${count(kind)}, expected ${expected[kind]}`);

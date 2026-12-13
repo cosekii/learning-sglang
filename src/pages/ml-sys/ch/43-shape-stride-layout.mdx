@@ -19,7 +19,9 @@ A stride counts element slots, not bytes. For this row-major layout, increasing 
 
 zero-to-sglang Part I Chapter 3 §§3.3 and 4.2.3 supplies the surrounding memory hierarchy and tiling path but does not derive this shape–stride rule. Step 2 transposes that account.
 
-Step 2 uses `Awesome-ML-SYS-Tutorial/kernels/data_layout.md:55-65` and `mlc-ai/modern-gpu-programming-for-mlsys/chapter_data_layout/index.md:59-75` at the same pinned commits. `permute(1, 0)` is equivalent to `t.T`: shape becomes `(4, 3)` and strides become `(1, 4)`. The source also compares `data_ptr`, showing that both views share the underlying storage. The worked transposed coordinate `(1, 2)` maps to original `(2, 1)`, giving `1 × 1 + 2 × 4 = 9` and value 20. No second buffer is created and zero values are copied. Other reshape cases and NumPy's byte strides are outside this step. Step 2 closes by confirming that zero values were copied.
+Step 2 uses `Awesome-ML-SYS-Tutorial/kernels/data_layout.md:55-65` and `mlc-ai/modern-gpu-programming-for-mlsys/chapter_data_layout/index.md:59-75` at the same pinned commits. `permute(1, 0)` is equivalent to `t.T`: shape becomes `(4, 3)` and strides become `(1, 4)`. The source also compares `data_ptr`, showing that both views share the underlying storage. The worked transposed coordinate `(1, 2)` maps to original `(2, 1)`, giving `1 × 1 + 2 × 4 = 9` and value 20. No second buffer is created and zero values are copied. Other reshape cases and NumPy's byte strides are outside this step. Step 2 closes by asking what changes when each `2 × 4` tile stays together.
+
+Step 3 opens a new constructed example. It uses `Awesome-ML-SYS-Tutorial/kernels/data_layout.md:67-164` and `mlc-ai/modern-gpu-programming-for-mlsys/chapter_data_layout/index.md:76-157` at those commits. The source divides an `8 × 8` matrix into eight `2 × 4` tiles. Tiles go left to right and then down, and values go across each row inside a tile. The four coordinates are tile row, row inside the tile, tile column and column inside the tile, giving shape `(4, 2, 2, 4)` and strides `(16, 4, 8, 1)`. Logical 11 decomposes to `(0, 1, 0, 3)`, so its physical position is `0 × 16 + 1 × 4 + 0 × 8 + 3 × 1 = 7`. The labels 0–63 are logical cell numbers, not measured values. Hardware tile sizing and performance are outside this step; no model or GPU ran.
 
 </details>
 
@@ -32,5 +34,7 @@ stride 以元素格计，不是字节。在这个 row-major 布局中，行下�
 
 zero-to-sglang 第 1 部分第 3 章 §§3.3、4.2.3 给出外围的内存层次和 tiling 路径，但没有推导这条 shape–stride 规则。第 2 步接着转置这份账。
 
-第 2 步使用同一固定提交的 `Awesome-ML-SYS-Tutorial/kernels/data_layout.md:55-65` 和 `mlc-ai/modern-gpu-programming-for-mlsys/chapter_data_layout/index.md:59-75`。`permute(1, 0)` 等同于 `t.T`：shape 变为 `(4, 3)`，strides 变为 `(1, 4)`。来源还比较 `data_ptr`，说明两个视图共用底层存储。转置后的坐标 `(1, 2)` 对应原来的 `(2, 1)`，所以 `1 × 1 + 2 × 4 = 9`，值是 20。没有创建第二个缓冲区，复制的值是 0 个。其他 reshape 情况和 NumPy 按字节计算的 strides 不在本步范围内。第 2 步以复制 0 个值的结论结束。
+第 2 步使用同一固定提交的 `Awesome-ML-SYS-Tutorial/kernels/data_layout.md:55-65` 和 `mlc-ai/modern-gpu-programming-for-mlsys/chapter_data_layout/index.md:59-75`。`permute(1, 0)` 等同于 `t.T`：shape 变为 `(4, 3)`，strides 变为 `(1, 4)`。来源还比较 `data_ptr`，说明两个视图共用底层存储。转置后的坐标 `(1, 2)` 对应原来的 `(2, 1)`，所以 `1 × 1 + 2 × 4 = 9`，值是 20。没有创建第二个缓冲区，复制的值是 0 个。其他 reshape 情况和 NumPy 按字节计算的 strides 不在本步范围内。第 2 步最后追问每个 `2 × 4` tile 连在一起时会发生什么。
+
+第 3 步换一个新的构造例，使用同一组固定提交的 `Awesome-ML-SYS-Tutorial/kernels/data_layout.md:67-164` 和 `mlc-ai/modern-gpu-programming-for-mlsys/chapter_data_layout/index.md:76-157`。来源把 `8 × 8` 矩阵分成八个 `2 × 4` tile，tile 先从左到右、再向下排列，tile 内的值也按行排列。四个坐标依次是 tile 行、tile 内行、tile 列、tile 内列，因此 shape 是 `(4, 2, 2, 4)`，strides 是 `(16, 4, 8, 1)`。逻辑编号 11 拆成 `(0, 1, 0, 3)`，物理位置为 `0 × 16 + 1 × 4 + 0 × 8 + 3 × 1 = 7`。0–63 是逻辑格号，不是实测值。硬件怎样选 tile 大小和性能测量不在本步范围内；本例没有运行模型或 GPU。
 </details>
