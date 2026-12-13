@@ -108,6 +108,23 @@ Step 2 按 `releaseTag` 只留完整 `voxt-vX.Y.Z` 形状，桌面/手机脚注�
 build 135、transcript 6 步 0 flag、readability 两步 0、deep／zh、三宽 mobile、diff --check 全过；Ch.43 仍 `ready:false`。
 已推新 `[d]` 提交；下一单元接 Ch.44 `notes`。
 
+---
+
+## 2026-12-13 15:32 PST · lane k2 · ML Systems Ch.46 Step 3：一条指令收拢整个 tile
+
+- **范围与选单**：开始 HEAD＝`08b44b2e`，工作树干净。上一报告的 Ch.46 Step 2 已完成，direction 中更旧的 Ch.40 Step 4／TPOT 也已由 `09bee2c4` 推送，因此接续 **Ch.46 Step 3** 和 Step 2→3 接缝，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/ml-sys/chapters.ts` 与 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
+- **机制与来源**：固定 NVIDIA PTX ISA 9.5 `cp.async.bulk.tensor` 和 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `kernels/data_layout.md:501,503-509`。TMA 按第 2 步 descriptor 和 `(0,0)` 发出一次整个 tile 的拷贝，同一个数据包从 global memory 搬到芯片内小存储，128 个分开的行段收拢为 `128 × 128 B = 16,384 B = 16 KiB`，行列标签不变。没有声称一条指令等于一次物理 transaction，也没有运行指令、kernel、模型或 GPU。
+- **易读整改与复审**：初稿把整块收拢、异步完成和读取等待塞进同一步。fallback reviewer 两次 NO-GO 后，本步只保留 **TMA** 一个新术语和 descriptor 驱动的收拢机制；`cp.async.bulk.tensor` 只留在图外 deep／MDX 出处，可见舞台写「一条拷贝指令」。删去 `box`、`map`、`strided`、`issuer`、`storage order comes next`，统一用 tile、descriptor 和 separated rows，并缩短标题消除面板越界。异步完成与何时能读明确留给下一单元。终审 **GO，R1–R6 12/12，原第 2–12 项无扣分，scoped 内容洞 0、DOM 显示洞 0**。R1：「TMA 按保存的规则，把散开的 128 条数收成一个 16 KiB 小块。」这些不是协调 verdict、真人儿童冷读或人工视觉验收。
+- **最终机械门**：最终 `ready:false` 树上 `npm run build` **135 页**通过。Ch.46 transcript 连跑两次 SHA-256 均为 `949fae45cb7c14f5265f87342790e9d499e2bf0f560f3d4e96f920b397e3a6b8`，**3 步、0 flags**；Step 3 readability **0 机械问题**；deep-check **ok（3 steps）**；zh-check **all clear**；英文整章及中文 Step 3 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 检查临时使用 `ready:true`，结束后已恢复并移除生成索引。
+- **逐相、接缝、drawer 与回归**：`.bot/out/ml46-audit/report-s3.json` 记录 **13 stage entries、44 ordinary＋2 reduced＝46 stage states、2 seam entries、8 deep entries、`failures=[]`**。覆盖英中桌面、英中三宽手机、direct／previous、reduced-motion 和英中四宽 drawer；探针逐相核对 saved rule→instruction→packet→16 KiB tile、数据包位置、caption／ARIA、出界／重叠、颜色变量、字号、手机控件和 drawer 焦点／公式／表格。最低可见 SVG 桌面 **10.457661 CSS px**、手机 **10 CSS px**，手机 controls 最大底边 **843.34375 px**。Step 1 回归 **50 states**、Step 2 回归 **57 states**，均零失败。`NEGATIVE=1 ENTRY=previous SKIP_DEEP=1 STEP=3 TOTAL=3 OUT=.bot/out/ml46-negative-s3-final/ ...` 在 3 个入口均检出 `16,384 ≠ 16,385`，shell 断言退出码严格为 **1**。
+- **图像、环境与剩余**：代表图 `.bot/out/ml46-audit/s3-en-1440-direct-final.png` 与 `s3-zh-390-direct-final.png` 已生成并验明 `03 / 03` 和终相；当前模型不支持 PNG 输入，**人工 PNG 目检与真实儿童冷读 unrun**。早期本地文字／图像代理的陌生词和裁切报告促成返工；最终 fallback reviewer 用 live DOM 判定无剩余 scoped 显示洞，未把代理回答当成视觉通过。未运行真实模型、GPU、CI、全站回归或辅助技术。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。复看前运行 `npx astro dev --background --port 4329`，打开 `http://localhost:4329/learning-sglang/ml-sys/ch/46-tensor-memory-transfer/?step=3`。下一单元制作 Step 4，讲异步完成与后续计算何时能读，不自行把本章改为 ready。
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.46 Step 3，用 TMA、descriptor 和一个移动的数据包演示 128 个行段收拢为 16 KiB tile。
+fallback reviewer 终审 GO，R1–R6 12/12、原第 2–12 项无扣分；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 46 stage states＋2 seam＋8 deep states 零失败，Steps 1／2 回归通过，负控退出码 1。
+人工 PNG 目检与真实儿童冷读 unrun；Ch.46 保持 `ready:false`。
+
+---
 ## lane d · 2026-12-13 14:35 · Ch.43 `update-checks` Steps 1–2：把「更新源」「tag」「Beta 更新开关」讲成白话（修 13:21 段记下的本章级术语缺口）
 
 - **起点与选单元**：HEAD＝`d44261c1`。按 13:21 段「下一步：下一单元接 Ch.43 Step 1（舞台术语）或 Ch.44 notes」；direction 的 Voxt-135→143 都已在 12-10／12-11 推送待审，按 owner rule 不重复返工；Ch.44 `notes` 另章留后。本轮只修 **Ch.43 Steps 1–2 的本章级术语缺口**（13:21 段冷读把 `update feed`／`Voxt tags`／`draft`／`beta` 列为陌生词），`ready` 保持 `false`。

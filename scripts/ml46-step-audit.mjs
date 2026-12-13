@@ -5,7 +5,7 @@ const BASE = process.env.BASE || 'http://localhost:4994/learning-sglang/ml-sys/c
 const OUT = process.env.OUT || new URL('../.bot/out/ml46-audit/', import.meta.url).pathname;
 const STEP = Number(process.env.STEP || 1);
 const TOTAL = Number(process.env.TOTAL || 1);
-const FINAL_PHASE = STEP === 1 ? 5 : 4;
+const FINAL_PHASE = STEP === 1 ? 5 : STEP === 2 ? 4 : 3;
 const NEGATIVE = process.env.NEGATIVE === '1';
 const ENTRY = process.env.ENTRY || 'all';
 mkdirSync(OUT, { recursive: true });
@@ -68,6 +68,8 @@ const stateExpression = `(() => {
     state: el.getAttribute('data-state'), value: el.getAttribute('data-values'),
     highlighted: el.classList.contains('current-field'),
     textFill: el.querySelector('text') ? getComputedStyle(el.querySelector('text')).fill : null,
+    x: el.getBoundingClientRect().x,
+    y: el.getBoundingClientRect().y,
     text: el.textContent.replace(/\\s+/g, ' ').trim(),
   }));
   const vars = new Set();
@@ -135,7 +137,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         state = await page.evaluate(stateExpression);
         seen.add(state.phase);
         states.push(state);
-        signatures.add(state.mechanism.map((m) => `${m.kind}:${m.id}:${m.state}:${m.value}:${m.highlighted}:${m.textFill}:${m.text}`).join('|'));
+        signatures.add(state.mechanism.map((m) => `${m.kind}:${m.id}:${m.state}:${m.value}:${m.highlighted}:${m.textFill}:${m.x}:${m.y}:${m.text}`).join('|'));
         const expectedCounter = `${String(STEP).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
         if (state.counter !== expectedCounter) fail(scope, `counter ${state.counter}, expected ${expectedCounter}`);
         if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${state.phase}`);
@@ -184,7 +186,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           }
           if (width === 1440 && !state.visibleText.includes('1,040,512 B')) fail(scope, 'desktop missing exact span bytes');
         }
-        } else {
+        } else if (STEP === 2) {
           const expected = {
             'address-pattern': phase === 0 ? 'current' : 'located',
             'descriptor-origin': phase < 1 ? 'hidden' : phase === 1 ? 'current' : 'located',
@@ -232,6 +234,47 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
               if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
             }
           }
+        } else {
+          const expected = {
+            'saved-rule': phase === 0 ? 'current' : 'located',
+            'copy-instruction': phase === 0 ? 'waiting' : phase === 1 ? 'current' : 'issued',
+            'smem-tile': phase < 3 ? 'waiting' : 'current',
+          };
+          for (const [kind, expectedState] of Object.entries(expected)) {
+            if (mechState(kind) !== expectedState) fail(scope, `phase ${phase} ${kind}=${mechState(kind)}, expected ${expectedState}`);
+          }
+          const saved = state.mechanism.find((m) => m.kind === 'saved-rule');
+          const instruction = state.mechanism.find((m) => m.kind === 'copy-instruction');
+          const smem = state.mechanism.find((m) => m.kind === 'smem-tile');
+          if (saved?.value !== '4096x128|64x128|0,0') fail(scope, `saved rule=${saved?.value}`);
+          if (instruction?.value !== '2d|0,0|1') fail(scope, `instruction=${instruction?.value}`);
+          const expectedPayload = phase < 3 ? 0 : NEGATIVE ? 16385 : 16384;
+          if (smem?.value !== String(expectedPayload)) fail(scope, `tile bytes=${smem?.value}, expected ${expectedPayload}`);
+          const packets = state.mechanism.filter((m) => m.kind === 'copy-packet');
+          if (packets.length !== (phase >= 2 ? 1 : 0)) fail(scope, `phase ${phase} packets=${packets.length}`);
+          if (packets[0] && (packets[0].state !== (phase === 2 ? 'current' : 'gathered') || packets[0].value !== '128x64|16384')) {
+            fail(scope, `phase ${phase} packet state/value=${packets[0].state}/${packets[0].value}`);
+          }
+          const segments = state.mechanism.filter((m) => m.kind === 'global-segment');
+          if (segments.length !== 4) fail(scope, `phase ${phase} global segments=${segments.length}`);
+          for (let i = 0; i < ROWS.length; i++) {
+            const segment = segments.find((m) => m.id === `row-${ROWS[i]}`);
+            if (!segment || segment.state !== 'located' || segment.value !== String(OFFSETS[i])) fail(scope, `phase ${phase} source row ${ROWS[i]} changed`);
+          }
+          const currentTargets = state.mechanism.filter((m) => m.state === 'current' && ['saved-rule', 'copy-instruction', 'copy-packet', 'smem-tile'].includes(m.kind));
+          const expectedCurrent = ['saved-rule', 'copy-instruction', 'copy-packet', 'smem-tile'][phase];
+          if (currentTargets.length !== 1 || currentTargets[0]?.kind !== expectedCurrent) fail(scope, `phase ${phase} current=${currentTargets.map((m) => m.kind)}, expected ${expectedCurrent}`);
+          const highlighted = state.mechanism.filter((m) => m.highlighted);
+          const expectedHighlightCount = phase === 2 ? 0 : 1;
+          if (highlighted.length !== expectedHighlightCount || (phase !== 2 && highlighted[0]?.kind !== expectedCurrent)) fail(scope, `phase ${phase} visible highlight=${highlighted.map((m) => m.kind)}, expected ${expectedCurrent}`);
+          if (phase !== 2 && highlighted.some((m) => !state.accentStroke || m.textFill !== state.accentStroke)) fail(scope, `phase ${phase} highlight colour=${highlighted.map((m) => m.textFill)}, accent=${state.accentStroke}`);
+          if (state.mechanism.filter((m) => m.kind === 'blue-key').length !== 1) fail(scope, `phase ${phase} blue key missing`);
+          for (const forbidden of ['done-signal', 'reader']) if (state.mechanism.some((m) => m.kind === forbidden)) fail(scope, `phase ${phase} completion mechanism leaked into gather step`);
+          if (phase === FINAL_PHASE) {
+            for (const required of ['TMA', lang === 'zh' ? '一条拷贝指令' : 'one copy instruction', width < 600 ? '(0,0)' : '(0, 0)', '16 KiB', '16,384 B', lang === 'zh' ? '小存储' : width < 600 ? 'SMALL' : 'small', lang === 'zh' ? '分开' : 'separated', lang === 'zh' ? '同样' : 'same']) {
+              if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+          }
         }
         if (phase === FINAL_PHASE || ((phase === 0 || phase === 1) && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)))) {
           writeFileSync(`${OUT}s${STEP}-${scope}-${phase === FINAL_PHASE ? 'final' : phase === 0 ? 'start' : 'early'}.png`, await page.screenshot());
@@ -240,9 +283,16 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
       if (seen.has(FINAL_PHASE) || (reduced && seen.size)) break;
       await sleep(80);
     }
-    if (!reduced && seen.size !== FINAL_PHASE + 1) fail(scope, `expected ${FINAL_PHASE + 1} phases, got ${[...seen]}`);
-    if (reduced && (!seen.has(FINAL_PHASE) || states.length !== 1)) fail(scope, 'reduced motion did not land directly on final phase');
-    if (signatures.size < (reduced ? 1 : FINAL_PHASE + 1)) fail(scope, 'mechanism evidence did not change');
+      if (!reduced && seen.size !== FINAL_PHASE + 1) fail(scope, `expected ${FINAL_PHASE + 1} phases, got ${[...seen]}`);
+      if (reduced && (!seen.has(FINAL_PHASE) || states.length !== 1)) fail(scope, 'reduced motion did not land directly on final phase');
+      if (signatures.size < (reduced ? 1 : FINAL_PHASE + 1)) fail(scope, 'mechanism evidence did not change');
+      if (STEP === 3 && !reduced) {
+        const packets = states.map((state) => state.mechanism.find((m) => m.kind === 'copy-packet')).filter(Boolean);
+        if (packets.length !== 2 || packets[0].x === packets[packets.length - 1].x && packets[0].y === packets[packets.length - 1].y) {
+          fail(scope, `copy packet did not move through TMA to small storage: ${packets.map((p) => `${p.x},${p.y}`).join(' → ')}`);
+        }
+      }
+
     stageEntries.push({ scope, lang, width, height, reduced, mechanismChanges: signatures.size, states });
   } catch (error) {
     let context = '';
@@ -272,7 +322,7 @@ async function seamEntry(lang) {
       const constructedMarker = lang === 'zh' ? '新构造例' : 'new constructed example';
       if (!current.visibleText.includes(constructedMarker)) fail(scope, `stage missing ${constructedMarker}`);
       seamEntries.push({ scope, lang, previousCaption: previous.captionText, currentCaption: current.captionText, constructedMarker, handoff: true });
-    } else {
+    } else if (STEP === 2) {
       await page.goto(`${BASE}?step=1`);
       await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
       await page.goto(`${BASE}?step=1`);
@@ -284,6 +334,20 @@ async function seamEntry(lang) {
       const current = await page.evaluate(stateExpression);
       for (const required of ['DESCRIPTOR', lang === 'zh' ? '首地址' : 'first address', lang === 'zh' ? '整行跨距' : 'full-row jump', 'TILE START']) if (!current.visibleText.includes(required)) fail(scope, `Step 2 missing ${required}`);
       const constructedMarker = lang === 'zh' ? '构造字段' : 'constructed fields';
+      if (!current.visibleText.includes(constructedMarker)) fail(scope, `stage missing ${constructedMarker}`);
+      seamEntries.push({ scope, lang, previousCaption: previous.captionText, currentCaption: current.captionText, constructedMarker, handoff: true });
+    } else {
+      await page.goto(`${BASE}?step=2`);
+      await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
+      await page.goto(`${BASE}?step=2`);
+      await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '1' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
+      const previous = await page.evaluate(stateExpression);
+      if (!previous.visibleText.includes(lang === 'zh' ? '下一步：谁使用这条规则' : 'Next: what consumes the rule')) fail(scope, 'Step 2 lost the copy-consumer question');
+      await page.goto(`${BASE}?step=3`);
+      await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '2' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
+      const current = await page.evaluate(stateExpression);
+      for (const required of ['TMA', lang === 'zh' ? '一条拷贝指令' : 'one copy instruction', '16,384 B', '16 KiB']) if (!current.visibleText.includes(required)) fail(scope, `Step 3 missing ${required}`);
+      const constructedMarker = lang === 'zh' ? '教学例' : 'teaching example';
       if (!current.visibleText.includes(constructedMarker)) fail(scope, `stage missing ${constructedMarker}`);
       seamEntries.push({ scope, lang, previousCaption: previous.captionText, currentCaption: current.captionText, constructedMarker, handoff: true });
     }
@@ -353,6 +417,13 @@ async function deepEntry(lang, width, height) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }
     if (STEP === 2 && !record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');
+    if (STEP === 3) {
+      for (const required of ['cp.async.bulk.tensor', 'descriptor', '16,384', '16 KiB', '(0,0)']) {
+        if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
+      }
+      if (!record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');
+      if (record.text.includes('complete_tx') || record.text.includes('expect-tx')) fail(scope, 'completion details leaked into gather-only deep dive');
+    }
     await page.press('Tab');
     const tabInside = await page.evaluate(`document.querySelector('#deep-panel').contains(document.activeElement)`);
     if (!tabInside) fail(scope, 'Tab escaped drawer');
@@ -398,7 +469,7 @@ const report = {
   totalSteps: TOTAL,
   entryMatrixNote: STEP === 1
     ? 'Single-step draft: direct ?step=1 entries only; no in-chapter previous entry exists. Two additional bilingual entries check the Ch.45 Step 4 to Ch.46 Step 1 hand-off.'
-    : 'Direct entries cover desktop, phone and reduced motion. English desktop, Chinese desktop and Chinese 390px also enter from the previous step. Two bilingual entries check the Step 1 to Step 2 hand-off.',
+    : `Direct entries cover desktop, phone and reduced motion. English desktop, Chinese desktop and Chinese 390px also enter from the previous step. Two bilingual entries check the Step ${STEP - 1} to Step ${STEP} hand-off.`,
   stageEntryCount: stageEntries.length,
   seamEntryCount: seamEntries.length,
   stageStateCount,

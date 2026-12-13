@@ -6,6 +6,7 @@
   import type { Deep } from '../../deep';
   import {
     TMA_ADDRESS_SPAN_BYTES, TMA_ADDRESS_SPAN_MIB_TEXT, TMA_BASE_ALIGNMENT_BYTES, TMA_BYTES_PER_VALUE,
+    TMA_COPY_INSTRUCTION_COUNT,
     TMA_DESCRIPTOR_BOX_DIM, TMA_DESCRIPTOR_BOX_START, TMA_DESCRIPTOR_GLOBAL_DIM,
     TMA_GLOBAL_COLUMNS, TMA_GLOBAL_ROWS, TMA_PAYLOAD_BYTES, TMA_PAYLOAD_KIB,
     TMA_ROW_STRIDE_BYTES, TMA_SAMPLE_ROWS, TMA_SEGMENT_BYTES,
@@ -86,6 +87,32 @@
       phoneZh: '到第 127 行要跳 127 次 · 谁使用这条规则？',
     },
   ];
+  const copyActions: Localized[] = [
+    {
+      en: 'The saved rule and tile start wait beside one copy instruction.',
+      phoneEn: 'rule + start (0,0) wait beside one instruction',
+      zh: '保存的规则和起点 (0,0) 等待一条拷贝指令。',
+      phoneZh: '规则和起点 (0,0) 等待一条指令',
+    },
+    {
+      en: 'The instruction reads the rule and (0,0), then starts the whole-tile copy.',
+      phoneEn: 'one instruction starts the whole-tile copy',
+      zh: '指令读取规则和 (0,0)，启动整个 tile 的拷贝。',
+      phoneZh: '一条指令启动整个 tile 的拷贝',
+    },
+    {
+      en: 'The tile packet follows that rule from global memory to small on-chip storage.',
+      phoneEn: 'packet: global memory → small on-chip storage',
+      zh: 'tile 小包按规则从大存储搬进芯片内的小存储。',
+      phoneZh: '小包：大存储 → 芯片内小存储',
+    },
+    {
+      en: 'All 128 separated row segments gather into one 16 KiB tile.',
+      phoneEn: '128 separated rows → one 16 KiB tile',
+      zh: '128 个分开的行段收进一个 16 KiB tile。',
+      phoneZh: '128 个分开行段 → 一个 16 KiB tile',
+    },
+  ];
   const steps = [{
     caption: `A0 → C0 (Ch. 45 Step 4): a larger tile shows the same addressing problem.`,
     captionZh: `A0 → C0（第 45 章第 4 步）：更大的 tile 展示同样的寻址问题。`,
@@ -94,6 +121,10 @@
     caption: `A descriptor saves the address rule; coordinates place the tile.`,
     captionZh: `descriptor 保存寻址规则，坐标决定 tile 放在哪里。`,
     actions: descriptorActions, desktopH: 650, phoneH: 368,
+  }, {
+    caption: `One TMA instruction gathers the separated tile into small on-chip storage.`,
+    captionZh: `一条 TMA 指令把分开的 tile 收进芯片内的小存储。`,
+    actions: copyActions, desktopH: 620, phoneH: 368,
   }];
 
   let step = $state(0);
@@ -160,6 +191,10 @@
     if (kind !== 'pattern' && phase < target) return 'hidden';
     return phase === target ? 'current' : 'located';
   }
+  const savedRuleState = $derived(phase === 0 ? 'current' : 'located');
+  const copyInstructionState = $derived(phase === 0 ? 'waiting' : phase === 1 ? 'current' : 'issued');
+  const copyPacketState = $derived(phase === 2 ? 'current' : 'gathered');
+  const smemTileState = $derived(phase < 3 ? 'waiting' : 'current');
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
@@ -436,6 +471,127 @@
         </g>
         <text x="150" y={H - 10} class="footnote" text-anchor="middle">{t(`simplified · first address = multiple of ${TMA_BASE_ALIGNMENT_BYTES} B · no GPU ran`, `简化 · 首地址 = ${TMA_BASE_ALIGNMENT_BYTES} B 的整数倍 · 未运行 GPU`)}</text>
       {/if}
+
+      {#if step === 2 && !phone}
+        <text x="20" y="32" class="title">{t('One instruction gathers the whole tile', '一条指令收拢整个 tile')}</text>
+        <text x="20" y="56" class="label">{t('TMA = hardware that copies a whole tile by following a saved rule', 'TMA = 按保存的规则拷贝整个 tile 的硬件')}</text>
+        <text x="20" y="82" class="action">{actionText}</text>
+
+        <rect x="20" y="106" width="220" height="330" rx="12" fill="var(--panel)" stroke="var(--line)" />
+        <text x="36" y="132" class="boxtitle">{t('GLOBAL MEMORY', 'GLOBAL MEMORY')}</text>
+        <text x="36" y="154" class="small">{t('128 separated segments · same A', '128 个分开的行段 · 同一个 A')}</text>
+        {#each TMA_SAMPLE_ROWS as item, i}
+          {@const y = [196, 246, 296, 386][i]}
+          <g data-mech="global-segment" data-id={`row-${item.row}`} data-state="located" data-values={item.offset}>
+            <text x="36" {y} class="mono">r{item.row} +{fmt(item.offset)} B</text>
+            <rect x="142" y={y - 15} width="78" height="20" rx="4" fill="var(--bg)" stroke="var(--line)" />
+            <text x="181" y={y + 4} class="mono" text-anchor="middle">{TMA_SEGMENT_BYTES} B</text>
+          </g>
+        {/each}
+
+        <rect x="260" y="106" width="200" height="330" rx="12" fill="var(--panel)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2.5 : 1} />
+        <text x="276" y="132" class="boxtitle">{t('TMA = TILE COPIER', 'TMA = tile 搬运硬件')}</text>
+        <text x="276" y="154" class="small">{t('follows a saved rule', '按保存的规则工作')}</text>
+        <g class:current-field={savedRuleState === 'current'} data-mech="saved-rule" data-state={savedRuleState} data-values={`${TMA_DESCRIPTOR_GLOBAL_DIM.join('x')}|${TMA_DESCRIPTOR_BOX_DIM.join('x')}|${TMA_DESCRIPTOR_BOX_START.join(',')}`}>
+          <text x="276" y="178" class="mono">{t('Step 2 descriptor', '第 2 步的 descriptor')}</text>
+          <text x="276" y="222" class="mono">{t('tile start', 'tile 起点')} = (0, 0)</text>
+        </g>
+        <g class:current-field={copyInstructionState === 'current'} data-mech="copy-instruction" data-state={copyInstructionState} data-values={`2d|0,0|${TMA_COPY_INSTRUCTION_COUNT}`}>
+          <text x="276" y="256" class="mono">{t('one copy instruction', '一条拷贝指令')}</text>
+          <text x="276" y="278" class="mono">[{t('descriptor', 'descriptor')}, {'{0, 0}'}]</text>
+          <text x="276" y="300" class="mono">→ [{t('small storage', '小存储')}]</text>
+          <text x="276" y="328" class="small strong">{TMA_COPY_INSTRUCTION_COUNT} {t('copy · whole tile', '次拷贝 · 整个 tile')}</text>
+        </g>
+        <text x="250" y="340" class="total" text-anchor="middle" style={`fill:${phase === 2 ? 'var(--accent)' : 'var(--muted)'}`}>→</text>
+        <text x="470" y="340" class="total" text-anchor="middle" style={`fill:${phase === 2 ? 'var(--accent)' : 'var(--muted)'}`}>→</text>
+
+        <rect x="480" y="106" width="220" height="330" rx="12" fill="var(--panel)" stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 ? 2.5 : 1} />
+        <text x="496" y="132" class="boxtitle">{t('SMALL ON-CHIP STORAGE', '芯片内的小存储')}</text>
+        <text x="496" y="154" class="small">{t('for later tile calculations', '供后续 tile 计算读取')}</text>
+        <g class:current-field={smemTileState === 'current'} data-mech="smem-tile" data-state={smemTileState} data-values={phase >= 3 ? TMA_PAYLOAD_BYTES : 0}>
+          {#if phase < 3}
+            <text x="496" y="196" class="mono">{t('waiting for the copy', '等待拷贝')}</text>
+            <text x="496" y="220" class="small">{t('do not read yet', '现在不要读取')}</text>
+          {:else}
+            {#each TMA_SAMPLE_ROWS as item, i}
+              {@const y = [196, 222, 248, 320][i]}
+              <text x="496" {y} class="mono">r{item.row}</text>
+              <rect x="552" y={y - 15} width="128" height="20" rx="4" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 ? 2 : 1} />
+              <text x="616" y={y + 4} class="mono" text-anchor="middle">{TMA_SEGMENT_BYTES} B</text>
+            {/each}
+            <text x="552" y="274" class="mono">⋮</text>
+            <text x="496" y="356" class="small strong">{t('128 rows · same r,c labels', '128 行 · 同样的行列标签')}</text>
+            <text x="496" y="380" class="small">{t('same values, same labels', '同样的值，同样的标签')}</text>
+          {/if}
+        </g>
+        {#if phase >= 2}
+          <g data-mech="copy-packet" data-state={copyPacketState} data-values={`${TMA_TILE_ROWS}x${TMA_TILE_COLUMNS}|${TMA_PAYLOAD_BYTES}`}>
+            <rect x={phase === 2 ? 410 : 590} y="404" width="20" height="14" rx="3" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2 : 1} />
+          </g>
+        {/if}
+
+        <g data-mech="blue-key">
+          <rect x="20" y="446" width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="38" y="457" class="legend">{t('blue = the current copy object', '蓝色 = 当前拷贝对象')}</text>
+        </g>
+        {#if phase >= 3}
+          <text x="20" y="482" class="mono">128 {t('segments', '段')} × {TMA_SEGMENT_BYTES} B = {fmt(TMA_PAYLOAD_BYTES)} B = {TMA_PAYLOAD_KIB} KiB</text>
+        {/if}
+        {#if phase === FINAL_PHASE}
+          <text x="20" y="508" class="small strong">{t('The separated rows now form one 16 KiB tile.', '分开的行段现在组成一个 16 KiB tile。')}</text>
+        {/if}
+        <text x="360" y={H - 26} class="footnote" text-anchor="middle">{t('one instruction describes the tile; the hardware transfer count is not shown', '一条指令描述整个 tile；图上未显示硬件搬运次数')}</text>
+        <text x="360" y={H - 10} class="footnote" text-anchor="middle">{t('teaching example · no hardware, kernel or model ran', '教学例 · 未运行硬件、kernel 或模型')}</text>
+      {:else if step === 2}
+        <text x="8" y="24" class="title">{t('One instruction gathers a tile', '一条指令收拢 tile')}</text>
+        <text x="8" y="44" class="label">{t('TMA = tile-copy hardware', 'TMA = tile 拷贝硬件')}</text>
+        <text x="8" y="64" class="action">{actionText}</text>
+        <g data-mech="blue-key">
+          <rect x="244" y="16" width="8" height="8" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="257" y="23" class="tiny">{t('blue=now', '蓝=当前')}</text>
+        </g>
+
+        <rect x="6" y="76" width="288" height="82" rx="8" fill="var(--panel)" stroke="var(--line)" />
+        <text x="14" y="93" class="boxtitle">{t('GLOBAL MEMORY', 'GLOBAL MEMORY')}</text>
+        <text x="14" y="108" class="tiny">128 {t('segments', '段')} · {TMA_SEGMENT_BYTES} B {t('each', '每段')}</text>
+        {#each TMA_SAMPLE_ROWS as item, i}
+          {@const x = i % 2 === 0 ? 14 : 162}
+          {@const y = i < 2 ? 127 : 146}
+          <g data-mech="global-segment" data-id={`row-${item.row}`} data-state="located" data-values={item.offset}>
+            <text {x} {y} class="tiny">r{item.row} +{fmt(item.offset)} B</text>
+          </g>
+        {/each}
+
+        <rect x="6" y="166" width="288" height="84" rx="8" fill="var(--panel)" stroke={phase === 0 || phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 || phase === 1 ? 2 : 1} />
+        <text x="14" y="183" class="boxtitle">{t('TMA = TILE COPIER', 'TMA = tile 搬运硬件')}</text>
+        <g class:current-field={savedRuleState === 'current'} data-mech="saved-rule" data-state={savedRuleState} data-values={`${TMA_DESCRIPTOR_GLOBAL_DIM.join('x')}|${TMA_DESCRIPTOR_BOX_DIM.join('x')}|${TMA_DESCRIPTOR_BOX_START.join(',')}`}>
+          <text x="14" y="201" class="tiny">descriptor · {t('start', '起点')} (0,0)</text>
+        </g>
+        <g class:current-field={copyInstructionState === 'current'} data-mech="copy-instruction" data-state={copyInstructionState} data-values={`2d|0,0|${TMA_COPY_INSTRUCTION_COUNT}`}>
+          <text x="14" y="219" class="mono">{t('one copy instruction', '一条拷贝指令')}</text>
+        </g>
+        <text x="14" y="237" class="tiny">{TMA_COPY_INSTRUCTION_COUNT} {t('copy · whole tile', '次拷贝 · 整个 tile')}</text>
+
+        <rect x="6" y="258" width="288" height="82" rx="8" fill="var(--panel)" stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 ? 2 : 1} />
+        <text x="14" y="275" class="boxtitle">{t('SMALL ON-CHIP STORAGE', '芯片内的小存储')}</text>
+        <g class:current-field={smemTileState === 'current'} data-mech="smem-tile" data-state={smemTileState} data-values={phase >= 3 ? TMA_PAYLOAD_BYTES : 0}>
+          {#if phase < 3}
+            <text x="14" y="296" class="tiny">{t('waiting · do not read', '等待 · 不要读取')}</text>
+          {:else}
+            <text x="14" y="293" class="mono">128 × {TMA_SEGMENT_BYTES} B = {TMA_PAYLOAD_KIB} KiB</text>
+            <text x="14" y="311" class="tiny">r0 r1 r2 … r127 · {t('same labels', '同样的行列标签')}</text>
+          {/if}
+        </g>
+        {#if phase === FINAL_PHASE}
+          <text x="14" y="329" class="tiny">128 {t('separated rows are together', '个分开行段已收拢')}</text>
+        {/if}
+        {#if phase >= 2}
+          <g data-mech="copy-packet" data-state={copyPacketState} data-values={`${TMA_TILE_ROWS}x${TMA_TILE_COLUMNS}|${TMA_PAYLOAD_BYTES}`}>
+            <rect x="270" y={phase === 2 ? 214 : 289} width="14" height="10" rx="2" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2 : 1} />
+          </g>
+        {/if}
+        <text x="150" y={H - 10} class="footnote" text-anchor="middle">{t('teaching example · transfer count not shown · no GPU ran', '教学例 · 未显示搬运次数 · 未运行 GPU')}</text>
+      {/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} {caption} {captionZh}
@@ -444,15 +600,21 @@
 
 <style>
   .current-field, .current-field text { fill: var(--accent); }
+  .viz[data-animation-step="2"] .title { font-size: 19px; font-weight: 650; fill: var(--fg); }
+  .viz[data-animation-step="2"] .action { font-weight: 650; }
   @media (min-width: 601px) {
     .mono, .boxtitle, .tag, .footnote, .tiny { font-size: 12px; }
     .viz[data-animation-step="1"] :is(.mono, .boxtitle, .tag, .footnote, .tiny, .legend, .small, .label, .action) { font-size: 14px; }
+    .viz[data-animation-step="2"] :is(.small, .label, .action) { font-size: 14px; }
+    .viz[data-animation-step="2"] .legend { font-size: 12px; }
   }
   @media (max-width: 600px) {
     .canvas > svg { max-height: 368px; }
-    .viz[data-animation-step="1"] .canvas > svg { max-height: 368px; }
+    .viz[data-animation-step="1"] .canvas > svg,
+    .viz[data-animation-step="2"] .canvas > svg { max-height: 368px; }
     .title, .label, .action { font-size: 12px; }
     .mono, .boxtitle, .tag, .footnote, .tiny { font-size: 10px; }
+    .viz[data-animation-step="2"] .title { font-size: 14px; }
     :global(.controls .buttons > .chapter) { max-width: 132px; }
   }
 </style>

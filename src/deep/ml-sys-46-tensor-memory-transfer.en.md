@@ -129,4 +129,52 @@ The CUDA Driver API calls these fields `globalAddress`, `globalDim`, `globalStri
 
 ### Next
 
-A later step must introduce the consumer: `cp.async.bulk.tensor` takes a tensor map and `tensorCoords` to initiate an asynchronous copy. That instruction and its completion machinery do not exist in this draft yet, so this step ends on the visible question of what consumes the saved rule.
+Step 3 introduces the consumer: `cp.async.bulk.tensor` applies the saved descriptor at `tensorCoords = {0, 0}` and gathers all 128 separated row segments into one 16 KiB tile in small on-chip storage.
+
+## Step 3 · One instruction gathers the whole tile
+
+> **In one line:** `cp.async.bulk.tensor` applies Step 2's descriptor at `(0,0)`, moving all 128 separated row segments into one 16 KiB tile in small on-chip storage.
+
+### On the stage
+
+- **TMA** is the tile copier: hardware that copies a whole tile by following a saved rule. The stage reuses Step 2's name, **descriptor**, rather than adding a second name for it. The separate tile start remains `(0,0)`. The slide says only **one copy instruction**. The implementation name `cp.async.bulk.tensor` stays in the off-stage source note so TMA is the slide's only new technical name.
+- The first blue object is the saved rule. The instruction then becomes blue and issues **one copy for the whole tile**. It does not issue one instruction per row or per value. One instruction describes the tile; the footnote says that the hardware transfer count is not shown.
+- The same tile packet then moves from global memory, through the TMA panel, into small on-chip storage. Global memory is the chip's large storage from Step 1. Small on-chip storage is the destination for later tile calculations. The packet's movement shows direction and location, not a measured hardware timeline.
+- After the gather, the destination holds 128 rows of 128 B, or 16,384 B = 16 KiB. It keeps the same row and column labels. This logical view does not claim a particular physical storage order or an unswizzled layout. It also does not copy the unselected columns inside the 0.992 MiB source address span.
+- The closing line only recaps the result: the separated rows now form one 16 KiB tile. This slide does not introduce asynchronous completion, a done signal or permission to read.
+
+### Formula and symbols
+
+$$Q=(64,128),\qquad q=(0,0),\qquad C=1$$
+
+$$P=128\times(64\times2)=16{,}384\ \text{B}=16\ \text{KiB}$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $Q$ | The tile shape: 64 columns and 128 rows | Step 2's `boxDim`, reused by this instruction |
+| $q$ | The tile's starting column and row | The stage's tile start `(0,0)` |
+| $C$ | Number of copy instructions issued | The stage's `1 copy · whole tile` |
+| $P$ | Selected payload bytes, excluding unselected source columns | 128 rows × 128 B on the stage |
+
+The source address span, `127 × 8,192 + 128 = 1,040,512 B`, is not $P$. The copy selects the same 16 KiB tile rather than every unselected column inside that span.
+
+### The numbers on the stage
+
+| Animation phase | Copy object | Small on-chip storage |
+|---|---|---|
+| Saved rule | Waiting beside the instruction | Waiting for the copy; do not read |
+| Instruction issued | One whole-tile copy at `(0,0)` | Not gathered |
+| Packet moving | Packet follows the descriptor from global memory | Not gathered |
+| Gathered | Packet is in small on-chip storage | 128 × 128 B = 16,384 B = 16 KiB |
+
+Every phase keeps the same four global rows and offsets: 0, 8,192, 16,384 and 1,040,384 B. The animation changes the copy's state and location, not the source matrix or tile coordinates.
+
+### Source and scope
+
+[NVIDIA PTX ISA 9.5 `cp.async.bulk.tensor`](https://docs.nvidia.com/cuda/archive/13.5.0/parallel-thread-execution/index.html#data-movement-and-conversion-instructions-cp-async-bulk-tensor) defines the tensor-map and coordinate operands and the bounding-box copy. `Awesome-ML-SYS-Tutorial/kernels/data_layout.md:501,503-509` at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` describes one coordinate-driven tile copy and the global → gather/swizzle → SMEM chain. NVIDIA names the destination shared memory; the stage uses the plain description **small on-chip storage**.
+
+**Not expanded in this deep dive:** exact PTX qualifiers and operands, asynchronous completion, mbarrier operations, read visibility, descriptor encoding, physical swizzle, out-of-bounds fill, cache hints, multicast, cluster destinations, actual memory-transfer counts, bandwidth and elapsed time. The animation is a constructed semantic trace. No instruction, kernel, model or GPU ran.
+
+### Next
+
+A later step must explain asynchronous completion and when a later calculation may read the gathered tile. That mechanism is deliberately absent from this step and no later step exists in this draft yet. This chapter remains unready; the slide itself ends on the completed gather rather than an unanswered question.

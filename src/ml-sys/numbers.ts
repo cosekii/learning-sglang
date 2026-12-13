@@ -2705,6 +2705,9 @@ export const TMA_DESCRIPTOR_BOX_DIM = [TMA_TILE_COLUMNS, TMA_TILE_ROWS] as const
 export const TMA_DESCRIPTOR_BOX_START = [0, 0] as const;
 export const TMA_BASE_ALIGNMENT_BYTES = 16;
 
+// Chapter 46 Step 3: one tensor-copy instruction covers the whole tile.
+export const TMA_COPY_INSTRUCTION_COUNT = 1;
+
 if (TMA_SEGMENT_BYTES !== 128 || TMA_ROW_STRIDE_BYTES !== 8192
   || TMA_UNSELECTED_GAP_BYTES !== 8064 || TMA_PAYLOAD_BYTES !== 16384 || TMA_PAYLOAD_KIB !== 16
   || TMA_SAMPLE_ROWS.map((item) => item.offset).join(',') !== '0,8192,16384,1040384'
@@ -2718,4 +2721,8 @@ if (TMA_DESCRIPTOR_GLOBAL_DIM.join(',') !== '4096,128' || TMA_DESCRIPTOR_BOX_DIM
   || TMA_SEGMENT_BYTES % TMA_BASE_ALIGNMENT_BYTES !== 0
   || TMA_DESCRIPTOR_BOX_DIM.some((size) => size < 1 || size > 256)) {
   throw new Error('TMA descriptor field account drifted');
+}
+
+if (TMA_COPY_INSTRUCTION_COUNT !== 1) {
+  throw new Error('TMA copy instruction account drifted');
 }

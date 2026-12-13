@@ -129,4 +129,52 @@ CUDA Driver API 把这些信息称为 `globalAddress`、`globalDim`、`globalStr
 
 ### 接下来
 
-后续步需要引入消费者：`cp.async.bulk.tensor` 接收 tensor map 和 `tensorCoords`，发起一次异步拷贝。这条指令和完成机制尚未出现在当前草稿中，所以本步停在图上「谁使用这份保存的规则」这一问题。
+第 3 步引入消费者：`cp.async.bulk.tensor` 在 `tensorCoords = {0, 0}` 使用保存的 descriptor，把 128 个分开的行段收进芯片内小存储中的一个 16 KiB tile。
+
+## 第 3 步 · 一条指令收拢整个 tile
+
+> **一句话：** `cp.async.bulk.tensor` 在 `(0,0)` 使用第 2 步的 descriptor，把全部 128 个分开的行段搬进芯片内小存储，组成一个 16 KiB tile。
+
+### 图上是什么
+
+- **TMA** 是 tile 搬运硬件，按保存的规则拷贝整个 tile。舞台沿用第 2 步的 **descriptor**，不为同一份规则再起一个名字。独立的 tile 起点仍是 `(0,0)`。舞台只写「一条拷贝指令」。实现名 `cp.async.bulk.tensor` 留在图外出处里，让 TMA 成为本步唯一的新术语。
+- 首先标蓝的是保存的规则，随后指令标蓝，发起**一次整个 tile 的拷贝**。它不是每行或每个数都执行一条指令。一条指令描述整个 tile；脚注说明图上没有显示硬件搬运次数。
+- 随后，同一个 tile 小包从 global memory 经过 TMA 面板，搬进芯片内的小存储。global memory 是第 1 步的大存储，小存储供后续 tile 计算读取。小包移动展示方向和位置，不是实测硬件时间线。
+- 收拢后，目的地有 128 行，每行 128 B，共 16,384 B = 16 KiB，并保留同样的行列标签。这个逻辑视图没有指定物理存储顺序，也没有声称未经 swizzle。源地址跨度里未选中的列不会被搬进 tile。
+- 收尾只总结结果：分开的行段现在组成一个 16 KiB tile。本步不引入异步完成、完成信号或何时允许读取。
+
+### 公式和符号
+
+$$Q=(64,128),\qquad q=(0,0),\qquad C=1$$
+
+$$P=128\times(64\times2)=16{,}384\ \text{B}=16\ \text{KiB}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $Q$ | tile 的形状：64 列、128 行 | 第 2 步的 `boxDim`，由这条指令继续使用 |
+| $q$ | tile 的起始列和行 | 图上的 tile 起点 `(0,0)` |
+| $C$ | 发出的拷贝指令数 | 图上的 `1 次拷贝 · 整个 tile` |
+| $P$ | 选中的数据字节，不含未选源列 | 图上 128 行 × 128 B |
+
+源地址跨度 `127 × 8,192 + 128 = 1,040,512 B` 不是 $P$。拷贝仍只选同一个 16 KiB tile，不选跨度里的所有未选列。
+
+### 代入图上的数
+
+| 动画相位 | 拷贝对象 | 芯片内的小存储 |
+|---|---|---|
+| 保存规则 | 在指令旁等待 | 等待拷贝，不要读取 |
+| 发出指令 | 在 `(0,0)` 发起一次整块拷贝 | 尚未收拢 |
+| 小包移动 | 小包按 descriptor 从 global memory 搬出 | 尚未收拢 |
+| 收拢完成 | 小包进入芯片内的小存储 | 128 × 128 B = 16,384 B = 16 KiB |
+
+每个相位都保留相同四个全局行和偏移：0、8,192、16,384 和 1,040,384 B。动画改变的是拷贝的状态和位置，不改源矩阵或 tile 坐标。
+
+### 来源和边界
+
+[NVIDIA PTX ISA 9.5 `cp.async.bulk.tensor`](https://docs.nvidia.com/cuda/archive/13.5.0/parallel-thread-execution/index.html#data-movement-and-conversion-instructions-cp-async-bulk-tensor) 定义 tensor-map、坐标操作数和 bounding-box 拷贝。`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:501,503-509` 在 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 描述了给一个坐标就拷贝整个 tile，以及 global → gather/swizzle → SMEM 的链。NVIDIA 把目的地叫 shared memory，舞台使用白话「芯片内的小存储」。
+
+**不在本步深入展开：** 准确 PTX 限定词和操作数、异步完成、mbarrier 操作、读取可见性、descriptor 编码、物理 swizzle、越界填充、cache hint、multicast、cluster 目的地、实际搬运次数、带宽和耗时。动画是构造的语义过程。本例没有运行指令、kernel、模型或 GPU。
+
+### 接下来
+
+后续步需要解释异步完成，以及后续计算何时能读取收拢的 tile。本步有意不讲这项机制，当前草稿也还没有后续步。本章保持未 ready；舞台以收拢结果收尾，不留下未回答的问题。
