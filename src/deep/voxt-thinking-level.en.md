@@ -4,10 +4,11 @@
 
 ### On the stage
 
-- `LANGUAGE MODELS · THINKING` is the service's own setting. This example's service is set to `Medium (default)`.
+- `LANGUAGE MODELS · THINKING` is the service's own setting. This example's service is set to `Medium (default)`, used unless a request picks another level.
 - The pill below it holds a small label at the end of its row: `Thinking level: Medium (default)`. Before phase 1 the phone draws a dashed outline reading `the small label appears here`; in the final phase the capsule is the only text in the pill.
 - At the end of the pill's row a small label appears: `Thinking level: Medium (default)`. It repeats the setting; it is not a separate place to store a level.
 - A dashed line joins the small label to the settings card, because the small label shows that same value.
+- At the bottom, an accent square and the words `the level and its line` are the legend: the accent marks the level and the line that links it.
 
 ### The numbers on the stage
 

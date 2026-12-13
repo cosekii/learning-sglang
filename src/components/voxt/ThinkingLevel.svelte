@@ -17,8 +17,8 @@
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
 
   const steps = [{
-    caption: 'Some models think longer before answering. On a service that offers levels, the pill names the level your setting picked.',
-    captionZh: '有些模型回答前会多想一会儿。服务支持强度时，浮窗写出设置里选的那一档。',
+    caption: 'Some models think longer before answering. The level is fixed; changing it costs two requests and throws one answer away.',
+    captionZh: '有些模型回答前会多想一会儿。这一档是固定的；要换就得发两次请求，丢掉一个回答。',
   }, {
     caption: 'Tap the level and a menu opens beside the pill. The first row is your service setting; the rest are one-off levels for this request.',
     captionZh: '点一下这档，浮窗旁边弹出菜单。第一行是服务的设置；其余几行是这一次请求的一次性档。',
@@ -34,7 +34,7 @@
   }];
 
   const ariaLabels = [{
-    en: 'A language-model settings card says the service thinks at Medium by default. Below it, the pill has a small label at the end of its row reading Thinking level: Medium (default). A dashed line joins the small label to the settings card, because the small label shows that same setting.',
+    en: 'A language-model settings card says the service thinks at Medium by default, used unless a request picks another level. Below it, the pill has a small label at the end of its row reading Thinking level: Medium (default). A dashed line joins the small label to the settings card, because the small label shows that same setting.',
     zh: '一张语言模型设置卡写着这个服务默认用「中」思考。下面，整理中的浮窗一行末尾多一个小牌子「思考强度：中（默认）」。一条虚线把小牌子连回设置卡，因为小牌子显示的就是这个设置。',
   }, {
     en: 'The pill at the bottom of the screen carries a small label reading Thinking level: Medium (default). A click opens a menu above the pill, right-aligned with it. The first row is Medium (default), ticked; below it are Low, Medium and High. The cursor moves to Low and highlights it.',
@@ -137,14 +137,14 @@
       </defs>
 
       {#if step === 0}
-        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('WHILE IT TIDIES · ONE MORE BUTTON', '整理中的浮窗 · 多一个按钮')}</text>
+        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('WHILE IT TIDIES · THE THINKING LEVEL', '整理中的浮窗 · 思考强度')}</text>
         <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('how long the model thinks; Medium is the default', '模型先想多久；默认是中')}</text>
 
         {#if phone}
           <rect x="12" y="64" width="276" height="96" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x="24" y="86" class="label">{t('LANGUAGE MODELS · THINKING', '语言模型 · 思考')}</text>
           <text x="24" y="112" class="detail">{t('this service: ', '这个服务：')}{settingName()}{t(' (default)', '（默认）')}</text>
-          <text x="24" y="136" class="detail" fill="var(--muted)">{t('used by every request', '每个请求默认都用它')}</text>
+          <text x="24" y="136" class="detail" fill="var(--muted)">{t('used unless a request picks another level', '除非某次请求另选一档')}</text>
 
           {#if phase >= 2}
             <line x1="284" y1="160" x2="266" y2="289" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#tlArrow)" />
@@ -166,7 +166,7 @@
           <rect x="60" y="78" width="270" height="112" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x="76" y="102" class="label">{t('LANGUAGE MODELS · THINKING', '语言模型 · 思考')}</text>
           <text x="76" y="132" class="formula">{t('this service: ', '这个服务：')}{settingName()}{t(' (default)', '（默认）')}</text>
-          <text x="76" y="160" class="detail" fill="var(--muted)">{t('used by every request', '每个请求默认都用它')}</text>
+          <text x="76" y="160" class="detail" fill="var(--muted)">{t('used unless a request picks another level', '除非某次请求另选一档')}</text>
 
           {#if phase >= 2}
             <line x1="195" y1="190" x2="392" y2="312" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#tlArrow)" />
@@ -181,6 +181,8 @@
             <text x="503" y="328" text-anchor="middle" class="detail strong">{capsule('setting')}</text>
           {/if}
         {/if}
+        <rect x={phone ? 96 : 310} y={H - 18} width="8" height="8" rx="1" fill="var(--accent)" />
+        <text x={phone ? 110 : 324} y={H - 10} class="detail">{t('the level and its line', '这一档和连它的线')}</text>
       {:else if step === 1}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('OPEN THE LEVEL MENU', '打开强度菜单')}</text>
         <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('first row = the service setting', '第一行 = 服务自己的设置')}</text>
