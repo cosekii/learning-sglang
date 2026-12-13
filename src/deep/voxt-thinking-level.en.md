@@ -1,28 +1,28 @@
-## Step 1 · The capsule on the pill
+## Step 1 · The small label on the pill
 
 > **In one line:** While the model tidies your words, the pill shows how hard it is thinking, and that level comes from the service setting.
 
 ### On the stage
 
 - `LANGUAGE MODELS · THINKING` is the service's own setting. This example's service is set to `Medium (default)`.
-- The pill below it is `Composing`: the status reads `tidying your words…` and the model is rephrasing what you said.
-- At the end of the pill's row a capsule appears: `Thinking level: Medium (default)`. It repeats the setting; it is not a separate place to store a level.
-- A dashed line joins the capsule to the settings card, because the capsule reads that same value. A service with no levels shows no capsule.
+- The pill below it is `Composing`: the status reads `tidying your words…` and the model is saying your words another way.
+- At the end of the pill's row a small label appears: `Thinking level: Medium (default)`. It repeats the setting; it is not a separate place to store a level.
+- A dashed line joins the small label to the settings card, because the small label shows that same value. A service with no levels shows no small label.
 
 ### The numbers on the stage
 
 | Value | Meaning |
 |---|---|
 | Medium (default) | the service's setting, used by every request until one picks another |
-| one capsule | the composing pill has one labelled level at the end of its row |
+| one small label | the composing pill has one labelled level at the end of its row |
 
 ### In code
 
-`pillThinks` returns true only while the session is `Composing`, its kind is Transcribe, Translate or Rewrite, and `llmThinkLevels` returns more than one level (`Voxt/session_overlay_menu_state.go:141-145`). `thinkButtonText` writes `Thinking level: %s (default)` when the request has no level of its own, reading the name from the provider's `Generation` (`:212-223`); that is why the Language models page and the capsule cannot disagree. `thinkLevels` builds the rows from `providers.Capabilities(provider).ThinkModes` and returns nil when the service offers none (`:97-118`). The Medium example is constructed; the source of the name and the visibility rule are the code's.
+`pillThinks` returns true only while the session is `Composing`, its kind is Transcribe, Translate or Rewrite, and `llmThinkLevels` returns more than one level (`Voxt/session_overlay_menu_state.go:141-145`). `thinkButtonText` writes `Thinking level: %s (default)` when the request has no level of its own, reading the name from the provider's `Generation` (`:212-223`); that is why the Language models page and the small label cannot disagree. `thinkLevels` builds the rows from `providers.Capabilities(provider).ThinkModes` and returns nil when the service offers none (`:97-118`). The Medium example is constructed; the source of the name and the visibility rule are the code's.
 
 ### Next
 
-What is in the menu that the capsule opens?
+What is in the menu that the small label opens?
 
 ## Step 2 · The menu, setting first
 
@@ -59,7 +59,7 @@ What happens to the request that is already running?
 
 - The left card holds the same whole dictation text: `send the report to Priya on Thursday, and the…`. It is sent in full, not just the tail.
 - Request 1 runs at the service default. Its bar stops part way, turns grey, and a line crosses it: `stopped · answer thrown away`.
-- The pill's draft is cleared, and its capsule now reads `Thinking level: Low`.
+- The pill's draft is cleared, and its small label now reads `Thinking level: Low`.
 - Request 2 starts from the beginning with the same whole text, at `Low`.
 
 ### The numbers on the stage
@@ -84,7 +84,7 @@ Which of the two answers reaches your app?
 
 ### On the stage
 
-- The pill shows the tidied text: `“Send the report to Priya on Thursday.”`, with the `Thinking level: Low` capsule still on it.
+- The pill shows the tidied text: `“Send the report to Priya on Thursday.”`, with the small label reading `Thinking level: Low` still on it.
 - One arrow points to the app at the cursor and says `paste 1 ×`: one insert, from the second request.
 - The history card shows `1 record · done` holding this answer. The stopped request's answer never arrives.
 - The Language models card still reads `Medium (default)`, marked `unchanged`. The level chosen for this request is not saved back.
@@ -103,19 +103,19 @@ The end-to-end test shows the first request with no `thinking` field and the sec
 
 ### Next
 
-When does the capsule appear at all, and what closes the menu?
+When does the small label appear at all, and what closes the menu?
 
 ## Step 5 · One menu, one request, one pill
 
-> **In one line:** Escape closes the open menu without touching the request, a same-level pick sends no new request, and a local model has no capsule.
+> **In one line:** Escape closes the open menu without touching the request, a same-level pick sends no new request, and a local model has no small label.
 
 ### On the stage
 
-- Phase 0: the first example's menu is open above its pill. Its request runs at Medium, with the bar filled to 40 percent of its track, and its pill carries the Medium capsule.
+- Phase 0: the first example's menu is open above its pill. Its request runs at Medium, with the bar filled to 40 percent of its track, and its pill carries the small label reading Medium.
 - Phase 1: Escape. The menu frame and its rows leave; the same request stays at 40 percent and says `still running · unchanged`.
-- Phase 2: the capsule is clicked again and the menu returns, with the current `Medium (default)` row ringed and marked `current`.
+- Phase 2: the small label is clicked again and the menu returns, with the current `Medium (default)` row ringed and marked `current`.
 - Phase 3: that row is picked. The menu closes, the request bar has not moved, and the note says `0 new requests`.
-- Phase 4: a separately labelled new constructed example appears below. It has its own request on a local model; that model offers no levels, so its pill has no capsule. The first example is not changed into it.
+- Phase 4: a separately labelled new constructed example appears below. It has its own request on a local model; that model offers no levels, so its pill has no small label. The first example is not changed into it.
 
 ### The numbers on the stage
 
@@ -127,4 +127,4 @@ When does the capsule appear at all, and what closes the menu?
 
 ### In code
 
-`pillThinks` lists Transcribe, Translate and Rewrite and requires `len(llmThinkLevels) > 1`, so a local model with no levels draws no capsule (`session_overlay_menu_state.go:141-145`). In the end-to-end test, Escape on the open menu leaves the session composing and sends no new request (`session_e2e_pill_think_test.go:94-149`). `chooseThinking` closes the menu and returns without calling `Rethink` when `sameThinking` is true, so the request is not restarted (`session_overlay_menu_state.go:225-231,271-291`). Rewrite and translation answer cards use their own thinking button and menu (`Voxt/docs/behavior.md` §5.27a). The phases are constructed from these behaviours; the example service and the separate local-model example are constructed too.
+`pillThinks` lists Transcribe, Translate and Rewrite and requires `len(llmThinkLevels) > 1`, so a local model with no levels draws no small label (`session_overlay_menu_state.go:141-145`). In the end-to-end test, Escape on the open menu leaves the session composing and sends no new request (`session_e2e_pill_think_test.go:94-149`). `chooseThinking` closes the menu and returns without calling `Rethink` when `sameThinking` is true, so the request is not restarted (`session_overlay_menu_state.go:225-231,271-291`). Rewrite and translation answer cards use their own thinking button and menu (`Voxt/docs/behavior.md` §5.27a). The phases are constructed from these behaviours; the example service and the separate local-model example are constructed too.

@@ -34,20 +34,20 @@
   }];
 
   const ariaLabels = [{
-    en: 'A language-model settings card says the service thinks at Medium by default. Below it, the composing pill shows cleaning up your words and, at the end of its row, a capsule reading Thinking level: Medium (default). A dashed line joins the capsule to the settings card, because the capsule reads that same setting.',
-    zh: '一张语言模型设置卡写着这个服务默认用「中」思考。下面，整理中的浮窗写着正在整理你的文字，一行末尾多一个胶囊「思考强度：中（默认）」。一条虚线把胶囊连回设置卡，因为胶囊读的就是这个设置。',
+    en: 'A language-model settings card says the service thinks at Medium by default. Below it, the composing pill shows cleaning up your words and, at the end of its row, a small label reading Thinking level: Medium (default). A dashed line joins the small label to the settings card, because the small label shows that same setting.',
+    zh: '一张语言模型设置卡写着这个服务默认用「中」思考。下面，整理中的浮窗写着正在整理你的文字，一行末尾多一个小牌子「思考强度：中（默认）」。一条虚线把小牌子连回设置卡，因为小牌子显示的就是这个设置。',
   }, {
-    en: 'The pill at the bottom of the screen carries a Thinking level: Medium (default) capsule. A click opens a menu above the pill, right-aligned with it. The first row is Medium (default), ticked; below it are Low, Medium and High. The cursor moves to Low and highlights it.',
-    zh: '屏幕下方的浮窗上有一个「思考强度：中（默认）」胶囊。点一下，浮窗上面弹出一个和它右边对齐的菜单。第一行是打勾的「中（默认）」，下面是低、中、高。光标移到「低」并选中它。',
+    en: 'The pill at the bottom of the screen carries a small label reading Thinking level: Medium (default). A click opens a menu above the pill, right-aligned with it. The first row is Medium (default), ticked; below it are Low, Medium and High. The cursor moves to Low and highlights it.',
+    zh: '屏幕下方的浮窗上有一个「思考强度：中（默认）」小牌子。点一下，浮窗上面弹出一个和它右边对齐的菜单。第一行是打勾的「中（默认）」，下面是低、中、高。光标移到「低」并选中它。',
   }, {
-    en: 'One whole dictation text waits on the left. Two request cards follow. Request one runs at the service default and its bar stops part way, greyed and crossed out. The pill clears its draft and its capsule now reads Thinking level: Low. Request two starts from the beginning with the same whole text, at Low.',
-    zh: '左边是同一整段听写文字。右边跟着两张请求卡。请求 1 用服务默认在跑，进度条走到一半就变灰并被划掉。浮窗清空草稿，胶囊改写成「思考强度：低」。请求 2 带着同一整段文字和「低」，从头开始跑。',
+    en: 'One whole dictation text waits on the left. Two request cards follow. Request one runs at the service default and its bar stops part way, greyed and crossed out. The pill clears its draft and its small label now reads Thinking level: Low. Request two starts from the beginning with the same whole text, at Low.',
+    zh: '左边是同一整段听写文字。右边跟着两张请求卡。请求 1 用服务默认在跑，进度条走到一半就变灰并被划掉。浮窗清空草稿，小牌子改写成「思考强度：低」。请求 2 带着同一整段文字和「低」，从头开始跑。',
   }, {
-    en: 'The pill starts by writing the answer and still holds the Low capsule. When the answer finishes, one arrow leads to the cursor box and the same answer appears there, labelled one paste. Then the history card gets one successful record holding that answer, and the settings card is marked unchanged at Medium (default).',
-    zh: '浮窗先在写回答，上面仍是「低」胶囊。回答写完后，一支箭头指向光标处，同样的回答出现在那里，标着插入一次。然后历史卡多出一条成功记录，内容就是这份回答，设置卡标着仍是「中（默认）」没变。',
+    en: 'The pill starts by writing the answer and still holds the small label reading Low. When the answer finishes, one arrow leads to the cursor box and the same answer appears there, labelled one paste. Then the history card gets one successful record holding that answer, and the settings card is marked unchanged at Medium (default).',
+    zh: '浮窗先在写回答，上面仍是「低」小牌子。回答写完后，一支箭头指向光标处，同样的回答出现在那里，标着插入一次。然后历史卡多出一条成功记录，内容就是这份回答，设置卡标着仍是「中（默认）」没变。',
   }, {
-    en: 'One open menu above a composing pill whose request is running at Medium, with a bar filled to 40 percent of its track. Escape closes the menu and the same request keeps running. The menu opens again; picking the level already in force, Medium, closes it and sends no new request. Then a separately labelled new constructed example appears: its own request runs on a local model, which offers no levels, so its pill has no capsule.',
-    zh: '浮窗上的菜单开着，同一张请求卡正用「中」在跑，请求条填到它轨道的 40%。按取消键把菜单关上，同一张请求继续跑。再次打开菜单，选当前已经在用的「中」，菜单关上，没有新请求。然后出现一个单独标注的新构造例子：它自己的请求跑在本机模型上，本机模型没有强度，所以它的浮窗没有胶囊。',
+    en: 'One open menu above a composing pill whose request is running at Medium, with a bar filled to 40 percent of its track. Escape closes the menu and the same request keeps running. The menu opens again; picking the level already in force, Medium, closes it and sends no new request. Then a separately labelled new constructed example appears: its own request runs on a local model, which offers no levels, so its pill has no small label.',
+    zh: '浮窗上的菜单开着，同一张请求卡正用「中」在跑，请求条填到它轨道的 40%。按取消键把菜单关上，同一张请求继续跑。再次打开菜单，选当前已经在用的「中」，菜单关上，没有新请求。然后出现一个单独标注的新构造例子：它自己的请求跑在本机模型上，本机模型没有强度，所以它的浮窗没有小牌子。',
   }];
 
   let step = $state(0);
@@ -138,7 +138,7 @@
 
       {#if step === 0}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('WHILE IT TIDIES · ONE MORE BUTTON', '整理中的浮窗 · 多一个按钮')}</text>
-        <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('the capsule (a small label) says how long it thinks', '胶囊（一个小牌子）写出模型先想多久')}</text>
+        <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('a small label says how long it thinks', '一个小牌子写出模型先想多久')}</text>
 
         {#if phone}
           <rect x="12" y="64" width="276" height="96" rx="9" fill="var(--bg)" stroke="var(--line)" />
@@ -146,40 +146,42 @@
           <text x="24" y="112" class="detail">{t('this service: ', '这个服务：')}{settingName()}{t(' (default)', '（默认）')}</text>
           <text x="24" y="136" class="detail" fill="var(--muted)">{t('used by every request', '每个请求默认都用它')}</text>
 
-          <line x1="150" y1="160" x2="150" y2="196" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" stroke-dasharray="4 3" marker-end={phase >= 2 ? 'url(#tlArrow)' : 'url(#tlArrowMuted)'} />
-          {#if phase >= 2}<text x="162" y="184" class="detail" fill="var(--accent)">{t('the capsule reads this', '胶囊读这里')}</text>{/if}
+          <line x1="150" y1="160" x2="150" y2="204" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" stroke-dasharray="4 3" marker-end={phase >= 2 ? 'url(#tlArrow)' : 'url(#tlArrowMuted)'} />
+          {#if phase >= 2}<text x="162" y="184" class="detail" fill="var(--accent)">{t('shows the setting above', '显示上面的设置')}</text>{/if}
 
           <rect x="12" y="204" width="276" height="96" rx="12" fill="var(--bg)" stroke="var(--fg)" />
           <rect x="24" y="226" width="18" height="30" rx="3" fill="var(--accent)" />
           <text x="52" y="240" class="detail">{t('tidying your words…', '正在整理你的文字…')}</text>
-          <text x="52" y="260" class="detail" fill="var(--muted)">{t('the model is rephrasing', '模型正在改写')}</text>
+          <text x="52" y="260" class="detail" fill="var(--muted)">{t('the model is saying it another way', '模型把话换个说法')}</text>
           {#if phase >= 1}
             <rect x="64" y="276" width="212" height="26" rx="13" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="170" y="294" text-anchor="middle" class="detail">{capsule('setting')}</text>
           {:else}
             <rect x="64" y="276" width="212" height="26" rx="13" fill="none" stroke="var(--line)" stroke-dasharray="4 3" />
-            <text x="170" y="294" text-anchor="middle" class="detail" fill="var(--muted)">{t('the capsule appears here', '胶囊在这里出现')}</text>
+            <text x="170" y="294" text-anchor="middle" class="detail" fill="var(--muted)">{t('the small label appears here', '小牌子在这里出现')}</text>
           {/if}
 
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('thinking level = how long the model thinks first', '思考强度 = 模型先想多久')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('default = used when you do not pick one', '默认 = 你没另选时用的那一档')}</text>
         {:else}
           <rect x="60" y="78" width="270" height="112" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x="76" y="102" class="label">{t('LANGUAGE MODELS · THINKING', '语言模型 · 思考')}</text>
           <text x="76" y="132" class="formula">{t('this service: ', '这个服务：')}{settingName()}{t(' (default)', '（默认）')}</text>
           <text x="76" y="160" class="detail" fill="var(--muted)">{t('used by every request', '每个请求默认都用它')}</text>
 
-          <line x1="330" y1="150" x2="392" y2="312" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" stroke-dasharray="4 3" marker-end={phase >= 2 ? 'url(#tlArrow)' : 'url(#tlArrowMuted)'} />
-          {#if phase >= 2}<text x="384" y="250" class="detail" fill="var(--accent)">{t('the capsule reads this', '胶囊读这里')}</text>{/if}
+          <line x1="195" y1="190" x2="392" y2="312" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" stroke-dasharray="4 3" marker-end={phase >= 2 ? 'url(#tlArrow)' : 'url(#tlArrowMuted)'} />
+          {#if phase >= 2}<text x="384" y="250" class="detail" fill="var(--accent)">{t('shows the setting above', '显示上面的设置')}</text>{/if}
 
           <rect x="90" y="288" width="540" height="76" rx="14" fill="var(--bg)" stroke="var(--fg)" />
           <rect x="106" y="310" width="20" height="32" rx="3" fill="var(--accent)" />
           <text x="140" y="322" class="detail">{t('tidying your words…', '正在整理你的文字…')}</text>
-          <text x="140" y="342" class="detail" fill="var(--muted)">{t('the model is rephrasing what you said', '模型正在改写你说的话')}</text>
+          <text x="140" y="342" class="detail" fill="var(--muted)">{t('the model is saying your words another way', '模型把你说的话换个说法')}</text>
           {#if phase >= 1}
             <rect x="392" y="306" width="222" height="34" rx="17" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="503" y="328" text-anchor="middle" class="detail">{capsule('setting')}</text>
           {/if}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('no capsule when the service offers no levels', '服务没有强度可选时，浮窗不显示胶囊')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('no small label when the service offers no levels', '服务没有强度可选时，浮窗不显示小牌子')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('default = used when you do not pick one', '默认 = 你没另选时用的那一档')}</text>
         {/if}
       {:else if step === 1}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('OPEN THE LEVEL MENU', '打开强度菜单')}</text>
@@ -446,12 +448,12 @@
               <text x="24" y="504" class="label amber">{t('NEW CONSTRUCTED EXAMPLE', '新的构造例子')}</text>
               <text x="24" y="528" class="detail">{t('its own request · a local model', '它自己的请求 · 本机模型')}</text>
               <text x="24" y="552" class="detail" fill="var(--muted)">{t('that model has no levels', '这个模型没有强度')}</text>
-              <text x="24" y="576" class="detail" fill="var(--muted)">{t('so its pill has no capsule', '所以它的浮窗没有胶囊')}</text>
+              <text x="24" y="576" class="detail" fill="var(--muted)">{t('so its pill has no small label', '所以它的浮窗没有小牌子')}</text>
             </g>
           {/if}
 
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Esc = the cancel shortcut', 'Esc = 取消快捷键')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('answer cards have their own thinking button', '答案卡上另有一颗思考强度按钮')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('answer cards have their own thinking button', '答案卡上另有一个思考强度按钮')}</text>
         {:else}
           <rect x="60" y="80" width="260" height="110" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x="76" y="104" class="label">{t('FIRST EXAMPLE · MEDIUM', '第一个例子 · 中')}</text>
@@ -501,12 +503,12 @@
               <rect x="60" y="470" width="600" height="112" rx="9" fill="var(--bg)" stroke="var(--gen)" stroke-dasharray="4 3" />
               <text x="76" y="494" class="label amber">{t('NEW CONSTRUCTED EXAMPLE · LOCAL MODEL', '新的构造例子 · 本机模型')}</text>
               <text x="76" y="520" class="detail">{t('it has its own request, separate from the first example', '它有自己的请求，和第一个例子分开')}</text>
-              <text x="76" y="544" class="detail" fill="var(--muted)">{t('that model offers no levels, so its pill has no capsule', '这个模型没有强度，所以它的浮窗没有胶囊')}</text>
+              <text x="76" y="544" class="detail" fill="var(--muted)">{t('that model offers no levels, so its pill has no small label', '这个模型没有强度，所以它的浮窗没有小牌子')}</text>
             </g>
           {/if}
 
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Esc = the cancel shortcut', 'Esc = 取消快捷键')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('answer cards have their own thinking button', '答案卡上另有一颗思考强度按钮')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('answer cards have their own thinking button', '答案卡上另有一个思考强度按钮')}</text>
         {/if}
       {/if}
 
