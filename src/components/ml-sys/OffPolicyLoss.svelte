@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
+  import { fade, fly } from 'svelte/transition';
   import StepControls from '../StepControls.svelte';
   import LoopProgress from '../LoopProgress.svelte';
   import type { NavLink } from '../../chapters';
@@ -26,7 +27,7 @@
     L(`p_behave(x) = ${first.behaviorProb.toFixed(2)}`, `p_behave(x) = ${first.behaviorProb.toFixed(2)}`),
     L('the token came from these weights', 'token 由这版权重生成'),
   ], ['x']);
-  const v1 = card('v1', L('v1 proximal · previous trainer', 'v1 proximal · 上一版训练权重'), 'orange', [
+  const v1 = card('v1', L('v1 previous trainer', 'v1 · 上一版训练权重'), 'orange', [
     L('last broadcast weights', '最近广播的权重'),
     L(`p_prox(x) = ${first.proximalProb.toFixed(2)}`, `p_prox(x) = ${first.proximalProb.toFixed(2)}`),
     L('the loss compares against these', 'loss 以这版权重为参照'),
@@ -120,8 +121,8 @@
   const logLinearProxDone = { ...logLinearProx, chips: ['r, w → loss'] };
 
   const steps: StepSpec[] = [{
-    caption: 'Ch. 36 trains a v0 token at v2. Three policy versions score it differently.',
-    captionZh: '第 36 章用 v2 训练 v0 生成的 token。三个权重版本给出不同分数。',
+    caption: 'Ch. 36 Step 7 hands training a v0 token, which three policy versions score differently.',
+    captionZh: '第 36 章第 7 步把 v0 token 交给训练，三版权重给它不同的分数。',
     title: 'One token, three weight versions', titleZh: '一个 token，三版权重',
     mobileTitle: 'Three scores for token x', mobileTitleZh: 'token x 的三份分数',
     subtitle: L('policy = the weights that assign a token’s probability', 'policy = 给 token 概率的那版权重'),
@@ -194,7 +195,7 @@
     footnote: L('new v0→v2 token · default recompute against optional log-linear', '新 v0→v2 token · 默认 recompute 对照可选 log-linear'),
     kind: 'compare', desktopH: 510, phoneH: 720, cardH: 320, phoneCardH: 270,
     frames: [
-      { action: L('Default recompute gets the v1 score with a forward pass.', '默认 recompute 通过一次前向得到 v1 分数。'), cards: [recomputeProx] },
+      { action: L('Default recomputes v1 with one forward pass.', '默认 recompute 通过一次前向得到 v1 分数。'), cards: [recomputeProx] },
       { action: L('Log-linear mode estimates v1 between v0 and v2.', 'log-linear 在 v0 与 v2 之间估计 v1。'), cards: [recomputeProx, logLinearProx] },
       { action: L('Both paths hand r and w to the same loss.', '两条路径都把 r 和 w 交给同一个 loss。'), cards: [recomputeProxDone, logLinearProxDone], note: L('Constructed ground truth = −1.25; zero error here is not a guarantee.', '构造真值为 −1.25；本例零误差不代表普遍保证。') },
     ],
@@ -297,7 +298,7 @@
         {/if}
       {/each}
       {#if current.note}<text x={W / 2} y={H - 38} text-anchor="middle" class="small">{t(current.note.en, current.note.zh)}</text>{/if}
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">AReaL {STALENESS_AREAL_COMMIT.slice(0, 7)} · {t(cur.footnote.en, cur.footnote.zh)}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">AReaL {STALENESS_AREAL_COMMIT.slice(0, 7)} · {phone ? t('constructed · no training run', '构造例 · 未运行训练') : t(cur.footnote.en, cur.footnote.zh)}</text>
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

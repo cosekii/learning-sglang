@@ -1,3 +1,15 @@
+## 2026-12-12 16:48 PST · lane k2 · ML Systems Ch.37：补齐六步 transcript
+
+- **范围与选单**：开始 HEAD＝`4f4a7abe`，工作树干净；保留该提交且不返工 Ch.42。Direction 没有把 ML Ch.37 分给其他线，旧方向中的 Ch.37 工作本就属于 k2。按主人本轮指定，只补 `37-off-policy-loss` 的生成 transcript 及硬门暴露的最小阻断，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/ml-sys/chapters.ts` 和 `transcript/README.md` 最终零 diff。新增／关闭 review finding **0／0**。
+- **根因与最小修复**：首次生成暴露 `fade is not defined`，使相位数据停在 0、旧 action 文本叠加。组件补入已有的 `svelte/transition` 的 `fade`／`fly` 导入后，Step 1 实测到 final phase 2，仅保留当前 action，v0/v1/v2 三卡齐全且 `errors=[]`。随后把三张卡中相撞的 `v1 proximal · previous trainer` 缩为 `v1 previous trainer`，把 Step 1 caption 改成一句带 `Ch. 36 Step 7` 的回指，缩短 Step 6 手机 action，并给手机使用短脚注 `constructed · no training run／构造例 · 未运行训练`。没有改写章节机制、数字或 deep。
+- **最终硬门**：最终 `ready:false` 树上 `npm run build` **126 页**通过。Ch.37 transcript 连续两次 SHA-256 均为 `8813d7dacd78923cc0b61b84e6202bbc029cb15d5e5bfdf58b7a00ea3ff9ffd8`，**6 步、0 flags**。Steps 1–6 readability 均 **0 机械问题**；deep-check **ok（6 steps）**；zh-check **all clear**；英文整章及中文每一步的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 检查使用临时 `ready:true`，结束后已恢复并移除生成索引。
+- **证据边界**：本单元是 transcript 补齐和现有页面的硬门验收，不重打整章内容分，不声称 reviewer GO、PNG 视觉通过或真实儿童冷读。未运行真实 AReaL、训练、GPU、CI、全站回归或主人最终视觉验收。自起 dev server 使用 **4982**，将在本轮全部结束后停止；复看前运行 `npx astro dev --background --port 4982`，打开 `http://localhost:4982/learning-sglang/ml-sys/ch/37-off-policy-loss/`。下一单元按同一方法补 Ch.39 transcript。
+
+**本轮总结（≤5 行）**：lane k2 补齐 ML Systems Ch.37 六步 transcript，并修复阻断生成的 transition 导入、Step 1 卡片碰撞和手机长文本。
+六步 readability、deep-check、zh-check、英中三宽 mobile、双跑 transcript 和 126 页 build 全过；Ch.37 保持 `ready:false`，未声称视觉或真实儿童检查通过。
+
+---
+
 ## 2026-12-12 16:24 PST · lane k2 · ML Systems Ch.42 Step 3：官方 BF16 值数交叉核对
 
 - **范围与选单**：开始 HEAD＝`e174876d`，工作树干净。Direction 指定的 Ch.40 Step 4 及后续 Ch.41、Ch.42 Steps 1／2 均已推；上一轮报告与开放 ML P0／P1 复核一致，已有修复材料不重复返工。本轮只新增 **Ch.42 `state-dict` Step 3** 和 Step 2→3 接缝，同步 numbers、双语 deep／MDX、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本轮修复既有 review finding **0**，新增／关闭 finding **0／0**；Ch.42 最终保持 `ready:false`，`src/ml-sys/chapters.ts` 与 `transcript/README.md` 最终零 diff。
