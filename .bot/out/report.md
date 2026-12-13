@@ -15245,6 +15245,13 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 
 - **舞台再澄清（真实教程改动）**：设置规则行改为「`Settings admits a row by name · description (row 2) · hidden English source`」（中文「设置按名字 · 说明（第 2 行）· 隐藏的英文原文决定显示」），第二行标签保留「`its description holds “meeting”`」（手机 `desc: match`／「说明有 meeting」），底注改成「设置两行按英文画」；deep 与 MDX 明写「说明」和「隐藏的英文原文」是两个字段，后者只准入、不画不计数。
 - **Q4 改判**：上一段把 30b 的 Q4 记成对是错的——它在 `coldread/review-dom-desktop.json` 里答「靠隐藏的英文原文被放进来」，和 4b 一样漏了「说明」这个准入字段，只能算部分（(b) 对、(a) 错）。已就地改正报告与 `summary.json`。
-- **中性口径重跑**（桌面材料、逐相照 DOM，问题改成「靠名字、说明，还是隐藏的英文原文准入」）：`coldread/review-dom-desktop-neutral.json`。30b 的 Q4 这次答对——说明准入、只数显示名、只靠隐藏英文原文的行不计数；Q2 也对（标题一处、摘要一处，转写不计）；Q1 只说最后一页、Q3 漏结果、Q5 泛化别的页，算部分。4b 从这个问法起对 Q2–Q5 都答「材料没说清」，算失败。两个旧答案文件都保留，没有升级。
+- **中性口径重跑**（桌面材料、逐相照 DOM，问题改成「靠名字、说明，还是隐藏的英文原文准入」）：`coldread/review-dom-desktop-neutral.json`。**这次材料本身带着「第三个隐藏英文字段」的错误模型，30b 的 Q4 即使答对也不能算有效证据，已撤回。** 30b 的 Q2 对（标题一处、摘要一处，转写不计）；Q1 只说最后一页、Q3 漏结果、Q5 泛化别的页，算部分。4b 从这个问法起对 Q2–Q5 都答「材料没说清」，算失败。两个旧答案文件都保留，没有升级。
 - **复测（rebase 后 HEAD，含 Omni Ch.20；dev 4488，收尾已停）**：build **131 页**（上一段的 130 是 rebase 前旧读数）；transcript **5 steps**（MDX 出处已变，随提交）；deep-check **5 steps ok**；readability **5 步 0 mechanical**；zh-check **all clear**；mobile 英中 360／390／430 **no layout breaks**；20 张相位图 **0 出界／0 互撞／0 小于 10 CSS px**；`git diff --check` 通过；第 1 本零 diff。
 - **提交**：`[d] Name the settings admission fields on find-search Step 5 and regrade Q4`，推 `origin/tutorials`。**真人目检与真实小学生冷读仍未运行，Ch.40 不记完成。**
+
+## lane d · 2026-12-13 03:06 · Voxt Ch.40 Step 5 复审七轮：删掉「第三个隐藏英文字段」，按 title／desc 重写准入说明并重跑冷读
+
+- **更正实现口径（真实教程改动）**：pinned `settings_filter.go:55-80` 的 `settingsTextMatches` 只把每个传入项和 `i18n.Source(part)` 拼起来；`ui_rows.go:15` 对这一行只传 `title, desc`，没有第三字段，英文界面里 `i18n.Source` 返回空。舞台规则行去掉「hidden English source」，改为「`Settings admits a row by name · description (row 2)`」（中文「设置按名字 · 说明（第 2 行）决定显示」）。英中 deep 与 MDX 改为：这一行只有标题和说明两个输入，本地化界面才把每项的英文原文接上去；只标、只数显示出来的标题；「隐藏的英文原文只准入、不画不计数」只限定在中文界面，不再写成通用字段。
+- **冷读重做**：重新生成 `coldread/material-dom-desktop-sources.txt`（桌面、逐相照 DOM，问题只问「靠名字还是说明准入」并把隐藏英文限定在中文界面），重跑两个读者（`coldread/review-dom-desktop-sources.json`）。**撤回上一段「30b Q4 答对」**：那次材料教了不存在的第三字段，不能作证据。本轮 30b 的 (a) 说明、(b) 显示名对，(c) 中文只靠英文原文准入是否计数答「材料没说清」，Q4 算部分；4b 的 (a)(b) 对，(c) 说这种行「不显示」，也错。30b／4b 的 Q2 都对（标题一处、摘要一处，转写不计）；Q1、Q3、Q5 仍部分。旧答案文件全部保留。
+- **复测（rebase 后 HEAD，含 Omni Ch.20；dev 4488，收尾已停）**：build **131 页**；transcript **5 steps**（MDX 出处已变，随提交）；deep-check **5 steps ok**；readability **5 步 0 mechanical**；zh-check **all clear**；mobile 英中 360／390／430 **no layout breaks**；20 张相位图 **0 出界／0 互撞／0 小于 10 CSS px**；`git diff --check` 通过；第 1 本零 diff。
+- **提交**：`[d] Drop the invented hidden-English field from find-search Step 5 and rerun the cold read`，推 `origin/tutorials`。**真人目检与真实小学生冷读仍未运行，Ch.40 不记完成。**

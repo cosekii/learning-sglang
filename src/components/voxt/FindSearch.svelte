@@ -227,7 +227,7 @@
           phone ? t('Dictionary counts text · aliases · note', '词典：数正文 · 别名 · 备注') : t('Dictionary counts matches in term text · aliases · note', '词典：数词条正文 · 别名 · 备注里的匹配'),
           phone ? t('History counts the line it shows', '历史：数它显示的那一行') : t('History counts the matches in the one line it shows', '历史：数它显示的那一行里的匹配'),
           phone ? t('Meetings counts title · snippet', '会议：只数标题 · 摘要') : t('Meetings counts only the title · snippet', '会议：只数标题 · 摘要里的匹配'),
-          phone ? t('admits: name · desc (row 2) · hidden English', '筛：名字 · 说明（第 2 行）· 隐藏英文') : t('Settings admits a row by name · description (row 2) · hidden English source', '设置按名字 · 说明（第 2 行）· 隐藏的英文原文决定显示'),
+          phone ? t('admits: name · desc (row 2)', '筛：名字 · 说明（第 2 行）') : t('Settings admits a row by name · description (row 2)', '设置按名字 · 说明（第 2 行）决定显示'),
           phone ? t('Find in the prompt counts every match', '规则里的查找：数每一处匹配') : t('Find in the prompt counts every match in the whole rules text', '规则里的查找：数整段规则文字里的每一处'),
         ]}
         {@const pageShows = [
