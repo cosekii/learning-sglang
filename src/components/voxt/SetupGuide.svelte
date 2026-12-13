@@ -268,13 +268,14 @@
           <text x="26" y="276" class="detail" fill="var(--muted)">{t('a try keeps nothing', '试用什么都不留下')}</text>
           <text x="26" y="300" class="detail" fill="var(--muted)">{t('nothing inserted, no history', '不插入，也不写历史')}</text>
 
-          <rect x="12" y="342" width="276" height="170" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
+          <rect x="12" y="342" width="276" height="198" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
           <text x="26" y="364" class="boxtitle">{t('THE GUIDE · STEP 4 OF 7', '引导 · 第 4 / 7 步')}</text>
           <text x="26" y="392" class="detail">{t('Transcribe', '转写')} {phase >= 3 ? '✓' : ''}</text>
           <text x="26" y="422" class="detail" fill="var(--muted)">{t('does not count:', '不算数：')}</text>
           <text x="26" y="446" class="detail" fill="var(--eos)">{t('× a key press', '× 按一下键')}</text>
           <text x="26" y="470" class="detail" fill="var(--eos)">{t('× another feature', '× 别的功能')}</text>
           <text x="26" y="494" class="detail" fill="var(--eos)">{t('× an older session', '× 更早的会话')}</text>
+          <text x="26" y="518" class="detail" fill="var(--muted)">{t('only the session Start began counts', '只认「开始」开出的那次会话')}</text>
 
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('the step controls wait while a try runs', '试用跑着时，步骤按钮按不动')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('closing the guide cancels the try', '关掉引导会取消试用')}</text>
@@ -309,7 +310,7 @@
           <text x="486" y="222" class="detail" fill="var(--eos)">{t('× a key press', '× 按一下键')}</text>
           <text x="486" y="248" class="detail" fill="var(--eos)">{t('× another feature\'s shortcut', '× 别的功能的快捷键')}</text>
           <text x="486" y="274" class="detail" fill="var(--eos)">{t('× an older session\'s late result', '× 更早会话迟到的结果')}</text>
-          <text x="486" y="316" class="detail" fill="var(--muted)">{t('only this try\'s id counts', '只认这次试用的 id')}</text>
+          <text x="486" y="316" class="detail" fill="var(--muted)">{t('only the session Start began counts', '只认「开始」开出的那次会话')}</text>
           <text x="486" y="342" class="detail" fill="var(--muted)">{t('closing cancels the try', '关掉就取消试用')}</text>
 
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('the step controls wait while a try runs', '试用跑着时，步骤按钮按不动')}</text>
