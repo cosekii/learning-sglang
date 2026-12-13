@@ -1269,3 +1269,18 @@ export const HISTORY_LATE_CUT = historyCut(HISTORY_LATE_HEARD_MS);
 export const HISTORY_INITIAL_UNCERTAIN_MS = HISTORY_INITIAL_CUT.cMs - HISTORY_INITIAL_CUT.boundaryMs;
 export const HISTORY_LATE_UNCERTAIN_MS = HISTORY_LATE_CUT.cMs - HISTORY_LATE_CUT.boundaryMs;
 export const HISTORY_LATE_ADDED_CHAR_COUNT = HISTORY_LATE_CUT.textEnd - HISTORY_INITIAL_CUT.textEnd;
+
+// Chapter 18's constructed realtime session and server-profile updates.
+export const SETTINGS_MODEL = 'cascade-demo';
+export const SETTINGS_OTHER_MODEL = 'other-model';
+export const SETTINGS_INITIAL_INSTRUCTIONS = 'Answer in English.';
+export const SETTINGS_UPDATED_INSTRUCTIONS = 'Answer in Chinese.';
+export const SETTINGS_INITIAL_TEMPERATURE = 0.2;
+export const SETTINGS_UPDATED_TEMPERATURE = 0.8;
+export const SETTINGS_RETRY_TEMPERATURE = 0.9;
+export const SETTINGS_INITIAL_MAX_TOKENS = 64;
+export const SETTINGS_UPDATED_MAX_TOKENS = 128;
+export const SETTINGS_INITIAL_MAX_SESSIONS = 16;
+export const SETTINGS_UPDATED_MAX_SESSIONS = 32;
+export const SETTINGS_UNIT_MS = 200;
+export const SETTINGS_MAX_OUTPUT_LEAD_MS = 1000;

@@ -12,6 +12,20 @@
 general reviewer 三轮整改后 GO：12/12、24/24、0＋0 洞；newcomer GO，build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
 矩阵 12 entries、72 stage states＋8 deep states 零失败，含 reduced-motion 和 drawer。代表图未目检；Ch.43 保持 `ready:false`。
 
+## 2026-12-12 18:42 PST · lane k1 · Omni Ch.18 四步新章：会话设置的生效范围
+
+- **范围与选单**：开始 HEAD＝`26bf282d`，工作树干净。最新回归只有 `Uncaught (exit 1)`，没有具体布局失败行；中文 Ch.1 Step 1、Voxt dictionary-import Step 4 和 release-pipeline Step 7 均未复现，未据此另立教程修复。Direction 指定的 Omni-114 及后续 P0／P1 已有已推材料，Ch.17 五步也已完成；Omni-75 的双语 deep 已有「未重画」背景标和第 21 章第 1 步回指，因此不做无改动提交。本轮续写 **Chapter 18 `session-settings` 全章四步**，改本书 roster／numbers／规划、组件、双语 deep／MDX、生成 transcript、定向审计和本报告，不改其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
+- **机制与来源**：固定 `sglang-omni@ef7d3106e0aa0d900faf9151c34276e487d5becf`。Step 1 用正在运行的回答 A 建立 next prompt／next reply／next server run 三种范围；Step 2 让常驻记录先接受新值，再发 `session.updated`，A 保持 0.2／64，下一 prompt 和 B 读取新说明及 0.8／128。公开 `max_new_tokens_per_unit=128` 只在客户端更新层出现，B 的内部 chat 请求才写 `max_tokens=128`。Step 3 的 model patch 整体拒绝且不保存其中的 0.9，合法重试才保存并确认 0.9；末相保留 `before 0.8 → rejected 0.8 → retry 0.9`。Step 4 把服务器 profile 的 `max_sessions` 从 16 改为 32，重启后允许最多 32 个 session 同时存在，不把它画成单个 session 的属性。
+- **制作整改**：独立 reviewer 首轮指出 5 项 P1 和 3 项 P2，涵盖公开字段名、temperature 白话、两步 focus tour、patch 2 确认顺序、未 ready 章依赖、数字出处、默认节点设置和色块。改为真实记录变值、保留拒绝历史、去掉 Ch.17 依赖后，又修掉手机字段缺失、脚注坐标和提前揭示。独立 newcomer 首轮 15 个内容洞，补 session、prompt、token、采样、patch、profile 等白话后复跑 **四步均 0 洞**。同一 reviewer 最终 **GO，无剩余 P0/P1/P2，scoped M/S/F/X＝4/0/0/0**。以上为作者侧材料，不是协调 verdict 或真实儿童冷读。
+- **作者评分**：四步均 **R1–R6＝12/12**；原十二项的非视觉十项均 **20/20**，#4／#5 的 PNG 视觉项未评。模拟儿童冷读 **0 内容洞**，DOM 证据 **0 最终显示洞**。R1 分别为：「正在运行的回答保持原值，新设置分别等下一次 prompt、下一次回答或下次服务器运行」「A 保持 0.2，常驻记录接受新值后，下一 prompt 和 B 才使用 0.8 和 128」「改 model 让整个 patch 被拒绝，合法重试才保存 0.9」「修改启动文件并重启后，服务器才允许 32 个 session 同时存在」。
+- **最终硬门**：临时 `ready:true` 仅用于 scoped 检查，结束后已恢复 `ready:false`。最终 `npm run build` **127 页**通过。Chapter 18 transcript 连续两次 SHA-256 均为 `71ad428a310d110970a2bf38197b8e1120d793129573da5ab1c09a1b0057a2f4`，**4 步、0 flags**；Steps 1–4 readability 均 **0 机械问题**；deep-check **ok（4 steps）**；zh-check **all clear**；英文整章及中文每一步的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/omni18-audit.json` 记录 **64 stage states、32 deep entries、`failures=[]`**。覆盖英中桌面、英中 390 px、direct／previous、reduced-motion，以及英中 1440／360／390／430 px drawer。探针核对消费者记录的 pending→实际值、公开／内部字段映射、patch 2 先保存后确认、手机 instructions 不提前出现、caption／ARIA、SVG 出界／重叠、实际字号、手机纵向预算、drawer 焦点与 KaTeX／表格容纳。最低可见 SVG **10.975 CSS px**，手机 controls 最大底边 **832.03125 px**，低于 844 px。复跑：`BASE=http://localhost:4329/learning-sglang/omni/ch/18-session-settings/ node .bot/out/omni18-audit.mjs`。
+- **图像、环境与剩余**：代表图 `.bot/out/omni18-desktop/s2-final.png`、`.bot/out/omni18-desktop/s2-early.png`、`.bot/out/omni18-phone/s2-final.png` 和 `.bot/out/omni18-phone/s2-early.png` 已生成；当前模型不能读取 PNG，**PNG 视觉检查和真实儿童冷读继续 unrun**，不声称通过。未运行真实 SGLang-Omni、公开 Python 测试、Realtime session、服务器重启、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4329** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4329`，打开 `http://localhost:4329/learning-sglang/omni/ch/18-session-settings/?step=2`。Ch.18 保持 draft，下一单元先重读 direction，再取最老且无已推修复的合格 k1 项。
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Chapter 18 四步，讲清 instructions 到下一 prompt、sampling 到下一回答、服务器 profile 到下次运行；公开 token 上限与内部 `max_tokens` 分层。
+general reviewer 终审 GO，newcomer 四步 0 洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 64 stage states＋32 deep states 零失败，最低 10.975 CSS px，手机 controls 最大 832.031 px。代表图未目检；Ch.18 保持 `ready:false`。
+
 ---
 
 ## 2026-12-12 17:18 PST · lane k1 · Omni Ch.17 五步草稿：来源、相位与手机整章复审

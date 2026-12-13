@@ -7,6 +7,7 @@ export const omniParts: Part[] = [
   { id: 'serving', title: 'Serve and route', blurb: 'Bound delivery, then choose a worker.', titleZh: '服务与路由', blurbZh: '限制交付积压，再选择 worker。' },
   { id: 'conversation', title: 'Recover interrupted replies', blurb: 'Wait for the final transcript before resuming or stopping a reply.', titleZh: '恢复被打断的回答', blurbZh: '等最终转写到来，再决定回答继续播放还是停止。' },
   { id: 'history', title: 'Remember interrupted replies', blurb: 'Cut history to heard audio, then repair it before the next prompt.', titleZh: '记住被打断的回答', blurbZh: '按听过的声音裁切历史，在下一次 prompt 前修复。' },
+  { id: 'settings', title: 'Change a live session', blurb: 'Separate updates for the next prompt, the next reply and the next server run.', titleZh: '修改运行中的会话', blurbZh: '分清下一次 prompt、下一次回答和下次服务器运行的设置。' },
 ];
 
 export const omniChapters: Chapter[] = [
@@ -27,6 +28,7 @@ export const omniChapters: Chapter[] = [
   { part: 'serving', slug: '15-router-worker-selection', title: 'Choose a compatible worker', hook: 'Filter capabilities and health, then choose a worker for the next request.', titleZh: '给请求选 worker', hookZh: '先看能力和健康，再为下一个请求选择 worker。', ready: true },
   { part: 'conversation', slug: '16-false-barge-in-recovery', title: 'Recover a false barge-in', hook: 'Hold a reply until the final transcript proves whether to resume or stop.', titleZh: '误打断后的恢复', hookZh: '等最终转写到来，再决定旧回答继续播放还是停止。', ready: false },
   { part: 'history', slug: '17-interrupted-reply-history', title: 'Repair interrupted reply history', hook: 'Route playback reports, cut at word boundaries, and build the next prompt.', titleZh: '修复被打断回答的历史', hookZh: '路由播放报告，按词尾裁切，再生成下一次 prompt。', ready: false },
+  { part: 'settings', slug: '18-session-settings', title: 'Change a live session', hook: 'Separate updates for the next prompt, the next reply and the next server run.', titleZh: '分清会话设置的生效范围', hookZh: '分清下一次 prompt、下一次回答和服务器重启后的设置。', ready: false },
 ];
 
 export const omniHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/omni/ch/${slug}/`;

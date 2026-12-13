@@ -15,6 +15,7 @@
 - `serving`（第 14–15 章）：部署开始服务后，限制交付积压，再选择 worker；分清一次响应的清理和后续健康资格。
 - `conversation`（第 16 章）：把一次误打断跟到最终转写，决定旧回答继续播放还是停止。
 - `history`（第 17 章）：另起构造例，把播放报告路由到旧回答，按词尾裁切历史，再让下一次 prompt 读取修复结果。
+- `settings`（第 18 章）：分清下一次 prompt、下一次回答和服务器重启三种设置生效范围。
 
 ## 章节表
 
@@ -36,8 +37,9 @@
 | 14 | `serving` | `slow-reader-backpressure` | 客户端读得太慢 | 生成结束后，声音仍可能排在 API 进程里；共享字节上限决定哪些流失败。 | 为什么完成的请求仍占内存，慢读者攒满共享积压后谁先失败？ | 第 3 章第 4 步、第 6 章第 8–9 步、第 8 章第 3 步、第 13 章第 8 步 | `Omni/docs/cookbook/qwen3_tts/tuning.md`；`Omni/sglang_omni/pipeline/coordinator.py`；`Omni/sglang_omni/serve/speech_streaming.py`；`Omni/tests/unit_test/pipeline/test_coordinator.py` | 一个 API 进程能管自己的积压；两个 worker 共用一个网址时，下一个请求给谁？ |
 | 15 | `serving` | `router-worker-selection` | 给请求选 worker | 把 worker 能力、健康检查、服务类别和当前请求数画成路由地图。 | router 怎样过滤不兼容或不健康的 worker，再按服务类别和容量选择？ | 第 2、6、14 章 | `Omni/docs/basic_usage/omni_router.md`；`Omni/sglang_omni_router/src/worker_pool/{mod,profile,health}.rs` | 一声咳嗽没有实际话语，被打断的回答还能接着播放吗？ |
 | 16（制作中，`ready:false`） | `conversation` | `false-barge-in-recovery` | 误打断后的恢复 | 等最终转写到来，再决定旧回答继续播放还是停止。 | tentative barge-in 怎样分开暂停交付、恢复播放和取消模型工作？ | 第 12 章第 3、5 步 | `Omni/docs/developer_reference/full_duplex_guide.md`；`Omni/sglang_omni/pipeline/{session_graph,tentative_barge_in}.py`；`Omni/sglang_omni/models/streaming_cascade/{dialog,recognizers,base}.py` | 收束本部分：hold 等 final；空组 resume，非空 final 先 fence 再由 Dialog 取消旧工作；ASR 失败没有 final，session 随后关闭。 |
-| 17（制作中，`ready:false`） | `history` | `interrupted-reply-history` | 修复被打断回答的历史 | 把客户端播放位置路由到同一回答，按词尾裁切，迟到报告再修复，下一次 prompt 读取最新前缀。 | 一次打断后，下一次 LLM prompt 应该记住旧回答的哪些文字？ | 第 12 章第 1、5 步；第 16 章第 4 步 | `Omni/sglang_omni/serve/realtime/{schema,protocol,runtime,session_bridge,projection}.py`；`Omni/sglang_omni/pipeline/{session_delivery,session_graph}.py`；`Omni/sglang_omni/models/streaming_cascade/{dialog,alignment}.py`；`Omni/docs/developer_reference/full_duplex_guide.md` | 收束：D/H 提供切点，`item_id` 路由到 turn，forced word end 选前缀，迟到报告可增长但不超过 D，下一 prompt 加省略号和裁切说明。 |
+| 17（制作中，`ready:false`） | `history` | `interrupted-reply-history` | 修复被打断回答的历史 | 把客户端播放位置路由到同一回答，按词尾裁切，迟到报告再修复，下一次 prompt 读取最新前缀。 | 一次打断后，下一次 LLM prompt 应该记住旧回答的哪些文字？ | 第 12 章第 1、5 步；第 16 章第 4 步 | `Omni/sglang_omni/serve/realtime/{schema,protocol,runtime,session_bridge,projection}.py`；`Omni/sglang_omni/pipeline/{session_delivery,session_graph}.py`；`Omni/sglang_omni/models/streaming_cascade/{dialog,alignment}.py`；`Omni/docs/developer_reference/full_duplex_guide.md` | 下一次 prompt 前，哪些设置能改，改动从哪一份输入开始生效？ |
+| 18（制作中，`ready:false`） | `settings` | `session-settings` | 分清会话设置的生效范围 | 同一正在运行的回答保持原采样，下一次 prompt 读取新说明；冻结字段拒绝整次更新，服务器字段走重启。 | `session.update` 的改动从下一次 prompt、下一次回答还是重启后生效？ | 第 12 章第 1 步；不依赖未 ready 章 | `Omni/docs/developer_reference/full_duplex_guide.md`；`Omni/sglang_omni/serve/realtime/{negotiation,runtime,session_bridge,schema}.py`；`Omni/sglang_omni/models/streaming_cascade/{config,dialog,generators,session}.py` | 收束：instructions 到下一 prompt，sampling 到下一回答；冻结字段拒绝整次更新且不覆盖旧配置；profile 的拓扑和上限需要重启，服务器默认节点字段可重启或按 session 配置。`/v1/session` 的逐节点 configure 只作来源背景。 |
 
 ## 制作顺序
 
-按 01 → 17 做，每轮一整章。第 1 章先画「配置字段 → 运行对象 → 请求路线」的总图，再拆每一步；后续章都回指这张图。具体模型章只使用已讲过的概念，新术语首次出现仍须按 `~/.orca/bots/learning-sglang/EVAL.md` 第 0 节解释。
+按 01 → 18 做，每轮一整章。第 1 章先画「配置字段 → 运行对象 → 请求路线」的总图，再拆每一步；后续章都回指这张图。具体模型章只使用已讲过的概念，新术语首次出现仍须按 `~/.orca/bots/learning-sglang/EVAL.md` 第 0 节解释。

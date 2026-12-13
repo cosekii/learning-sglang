@@ -1,0 +1,374 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import {
+    SETTINGS_MODEL,
+    SETTINGS_OTHER_MODEL,
+    SETTINGS_INITIAL_INSTRUCTIONS,
+    SETTINGS_UPDATED_INSTRUCTIONS,
+    SETTINGS_INITIAL_TEMPERATURE,
+    SETTINGS_UPDATED_TEMPERATURE,
+    SETTINGS_RETRY_TEMPERATURE,
+    SETTINGS_INITIAL_MAX_TOKENS,
+    SETTINGS_UPDATED_MAX_TOKENS,
+    SETTINGS_INITIAL_MAX_SESSIONS,
+    SETTINGS_UPDATED_MAX_SESSIONS,
+    SETTINGS_UNIT_MS,
+    SETTINGS_MAX_OUTPUT_LEAD_MS,
+  } from '../../omni/numbers';
+
+  type Scene = 'scopes' | 'hot' | 'frozen' | 'restart';
+  type Step = {
+    scene: Scene;
+    caption: string;
+    captionZh: string;
+    title: string;
+    titleZh: string;
+    phoneTitle: string;
+    phoneTitleZh: string;
+  };
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const steps: Step[] = [{
+    scene: 'scopes',
+    caption: 'Reply A is already running at 0.2. Three scopes decide where the 0.8 update lands.',
+    captionZh: '回答 A 已按 0.2 开始运行。三种范围决定 0.8 更新落到哪里。',
+    title: 'One live reply, three setting scopes',
+    titleZh: '一个运行中的回答，三种设置范围',
+    phoneTitle: 'Three setting scopes',
+    phoneTitleZh: '三种设置范围',
+  }, {
+    scene: 'hot',
+    caption: 'Reply A keeps 0.2. The next prompt and reply B use the new settings.',
+    captionZh: '回答 A 保持 0.2。下一 prompt 和回答 B 使用新设置。',
+    title: 'Hot updates wait for their consumer',
+    titleZh: '热更新等待各自的消费者',
+    phoneTitle: 'A 0.2 → B 0.8',
+    phoneTitleZh: 'A 0.2 → B 0.8',
+  }, {
+    scene: 'frozen',
+    caption: 'Changing the model rejects the whole update. A valid retry can still change settings.',
+    captionZh: '修改 model 会拒绝整次更新。合法重试仍能修改设置。',
+    title: 'A frozen field rejects the whole patch',
+    titleZh: '冻结字段让整次更新被拒绝',
+    phoneTitle: 'Patch rejected',
+    phoneTitleZh: '更新被拒绝',
+  }, {
+    scene: 'restart',
+    caption: 'Profile limits change through a server restart. The next run allows 32 sessions at once.',
+    captionZh: 'profile 上限要重启服务器才改。下次运行最多同时有 32 个 session。',
+    title: 'Server-profile changes need a restart',
+    titleZh: '服务器 profile 的修改需要重启',
+    phoneTitle: 'Restart: 32 sessions',
+    phoneTitleZh: '重启：32 个 session',
+  }];
+
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  const cur = $derived(steps[step]);
+  let phone = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 900px)');
+    const update = () => (phone = query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  });
+
+  const PHASE_COUNTS = [6, 7, 7, 6];
+  const PHASE_MS = 1400, REST_MS = 2200;
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  $effect(() => {
+    const count = PHASE_COUNTS[step];
+    phase = 0;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
+      timers.push(setTimeout(run, ms));
+      nextLap(ms);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+
+  const finalPhase = $derived(PHASE_COUNTS[step] - 1);
+  const W = $derived(phone ? 300 : 720);
+  const H = $derived(phone ? (cur.scene === 'scopes' ? 336 : 330) : cur.scene === 'hot' ? 640 : cur.scene === 'restart' ? 580 : 560);
+  const stroke = (at: number) => phase === at ? 'var(--fg)' : 'var(--line)';
+  const width = (at: number) => phase === at ? 3 : 1;
+</script>
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 6 : 20} label={t('loops', '循环')} />
+      <text x={phone ? 18 : 30} y={phone ? 24 : 32} class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
+      <text x={phone ? 18 : 30} y={phone ? 47 : 57} class="small">{t(phone ? 'session = live conversation · scope = change timing' : 'session = this live conversation · scope = when a change applies', 'session = 这场对话 · 范围 = 何时生效')}</text>
+      <rect x={phone ? 18 : 30} y={phone ? 57 : 69} width="10" height="10" rx="2" fill="var(--accent)" />
+      <text x={phone ? 33 : 46} y={phone ? 67 : 79} class="tag">{t('accepted', '已接受')}</text>
+      <rect x={phone ? 98 : 130} y={phone ? 57 : 69} width="10" height="10" rx="2" fill="var(--gen)" />
+      <text x={phone ? 113 : 146} y={phone ? 67 : 79} class="tag">{t('client asks', '客户端请求')}</text>
+      {#if cur.scene === 'frozen'}
+        <rect x={phone ? 202 : 254} y={phone ? 57 : 69} width="10" height="10" rx="2" fill="var(--eos)" />
+        <text x={phone ? 217 : 270} y={phone ? 67 : 79} class="tag">{t('rejected', '被拒绝')}</text>
+      {/if}
+
+      {#if cur.scene === 'scopes' && !phone}
+        <rect x="30" y="100" width="660" height="82" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="48" y="126" class="small strong">{t('REPLY A · ALREADY RUNNING', '回答 A · 已在运行')}</text>
+        <text x="48" y="153" class="code">temperature={SETTINGS_INITIAL_TEMPERATURE} · max_tokens={SETTINGS_INITIAL_MAX_TOKENS}</text>
+        <text x="48" y="173" class="tag">{t('token = a small piece of text · LLM = the AI language model', 'token = 一小段文本 · LLM = AI 语言模型')}</text>
+
+        <rect x="30" y="198" width="660" height="76" rx="9" fill="var(--gen-soft)" stroke={stroke(1)} stroke-width={width(1)} />
+        <text x="48" y="222" class="small strong">session.update</text>
+        <text x="48" y="244" class="code">instructions + T {SETTINGS_INITIAL_TEMPERATURE}→{SETTINGS_UPDATED_TEMPERATURE}</text>
+        <text x="48" y="265" class="code">max_new_tokens_per_unit {SETTINGS_INITIAL_MAX_TOKENS}→{SETTINGS_UPDATED_MAX_TOKENS}</text>
+
+        <rect x="30" y="298" width="204" height="190" rx="10" fill="var(--bg)" stroke={stroke(2)} stroke-width={width(2)} />
+        <text x="48" y="325" class="small strong">1 · NEXT PROMPT</text>
+        <text x="48" y="352" class="small">instructions</text>
+        <text x="48" y="376" class="tag">{t('prompt = ordered messages', 'prompt = 按顺序排列的消息')}</text>
+        <text x="48" y="396" class="tag">{t('the LLM reads', '由 LLM 读取')}</text>
+        <text data-prompt-instructions={phase >= 2 ? SETTINGS_UPDATED_INSTRUCTIONS : 'pending'} x="48" y="430" class="result">{phase >= 2 ? SETTINGS_UPDATED_INSTRUCTIONS : t('pending', '等待')}</text>
+        <text x="48" y="460" class="tag">{t('reply A does not rewind', '回答 A 不回头重读')}</text>
+
+        <rect x="258" y="298" width="204" height="190" rx="10" fill="var(--bg)" stroke={stroke(3)} stroke-width={width(3)} />
+        <text x="276" y="325" class="small strong">2 · NEXT REPLY</text>
+        <text x="276" y="352" class="tag">{t('sampling = choosing tokens', 'sampling = 选择 token')}</text>
+        <text x="276" y="376" class="tag">{t('temperature = randomness', 'temperature = 随机程度')}</text>
+        <text x="276" y="396" class="tag">{t('higher = more random choices', '越高 = 选择越随机')}</text>
+        <text data-reply-temperature={phase >= 3 ? SETTINGS_UPDATED_TEMPERATURE : 'pending'} x="276" y="430" class="result">{phase >= 3 ? `${SETTINGS_INITIAL_TEMPERATURE} → ${SETTINGS_UPDATED_TEMPERATURE}` : t('pending', '等待')}</text>
+        <text x="276" y="454" class="tag">{t('public cap = new-token limit', '公开上限 = 新 token 数限制')}</text>
+        <text data-reply-token-cap={phase >= 3 ? SETTINGS_UPDATED_MAX_TOKENS : 'pending'} x="276" y="476" class="tag">{phase >= 3 ? `${SETTINGS_INITIAL_MAX_TOKENS} → ${SETTINGS_UPDATED_MAX_TOKENS} tokens` : t('pending', '等待')}</text>
+
+        <rect x="486" y="298" width="204" height="190" rx="10" fill="var(--bg)" stroke={stroke(4)} stroke-width={width(4)} />
+        <text x="504" y="325" class="small strong">3 · NEXT SERVER RUN</text>
+        <text x="504" y="352" class="tag">{t('server = session program', 'server = 运行 session 的程序')}</text>
+        <text x="504" y="376" class="tag">{t('profile = launch settings', 'profile = 启动设置')}</text>
+        <text x="504" y="396" class="tag">{t('not a client update', '不是客户端更新')}</text>
+        <text x="504" y="430" class="result">max_sessions</text>
+        <text data-profile-max-sessions={phase >= 4 ? SETTINGS_UPDATED_MAX_SESSIONS : 'pending'} x="504" y="460" class="result">{phase >= 4 ? `${SETTINGS_INITIAL_MAX_SESSIONS} → ${SETTINGS_UPDATED_MAX_SESSIONS}` : `${SETTINGS_INITIAL_MAX_SESSIONS} → ?`}</text>
+
+        <text data-scope-map={phase >= 5} x="360" y="520" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('consumer first: next prompt · next reply · next server run', '先看消费者：下一 prompt · 下一回答 · 下次服务器运行')}</text>
+        <text x="360" y="550" text-anchor="middle" class="footnote">{t('Constructed settings; this chapter does not measure output quality.', '构造设置；本章不测量输出质量。')}</text>
+      {:else if cur.scene === 'scopes'}
+        <rect x="18" y="86" width="264" height="36" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="28" y="101" class="small strong">A · {t('constructed, running', '构造例，运行中')}</text>
+        <text x="28" y="117" class="code">T={SETTINGS_INITIAL_TEMPERATURE} · max={SETTINGS_INITIAL_MAX_TOKENS}</text>
+        <text x="18" y="134" class="tag">{t('token = small text · LLM = language model', 'token = 一小段文本 · LLM = 语言模型')}</text>
+        <text x="18" y="149" class="tag">{t('temperature = choice randomness', 'temperature = 选择随机程度')}</text>
+        <g opacity={phase >= 1 ? 1 : 0.2}>
+          <text x="18" y="164" class="code">update · T {SETTINGS_INITIAL_TEMPERATURE}→{SETTINGS_UPDATED_TEMPERATURE}</text>
+          <text x="18" y="179" class="code">max_new_tokens_per_unit {SETTINGS_INITIAL_MAX_TOKENS}→{SETTINGS_UPDATED_MAX_TOKENS}</text>
+        </g>
+        <rect x="18" y="188" width="264" height="38" rx="7" fill="var(--bg)" stroke={stroke(2)} stroke-width={width(2)} />
+        <text x="28" y="203" class="small strong">1 · {t('next prompt = ordered LLM messages', '下一 prompt = 有序 LLM 消息')}</text>
+        <text data-prompt-instructions={phase >= 2 ? SETTINGS_UPDATED_INSTRUCTIONS : 'pending'} x="28" y="219" class="small">system: {phase >= 2 ? SETTINGS_UPDATED_INSTRUCTIONS : t('pending', '等待')}</text>
+        <rect x="18" y="232" width="264" height="50" rx="7" fill="var(--bg)" stroke={stroke(3)} stroke-width={width(3)} />
+        <text x="28" y="247" class="small strong">2 · {t('next reply = new token choices', '下一回答 = 新 token 选择')}</text>
+        <text data-reply-temperature={phase >= 3 ? SETTINGS_UPDATED_TEMPERATURE : 'pending'} x="28" y="263" class="code">T {phase >= 3 ? `${SETTINGS_INITIAL_TEMPERATURE}→${SETTINGS_UPDATED_TEMPERATURE}` : t('pending', '等待')}</text>
+        <text data-reply-token-cap={phase >= 3 ? SETTINGS_UPDATED_MAX_TOKENS : 'pending'} x="28" y="278" class="tag">{phase >= 3 ? `cap ${SETTINGS_INITIAL_MAX_TOKENS}→${SETTINGS_UPDATED_MAX_TOKENS} tokens` : t('pending', '等待')}</text>
+        <rect x="18" y="288" width="264" height="32" rx="7" fill="var(--bg)" stroke={stroke(4)} stroke-width={width(4)} />
+        <text x="28" y="300" class="small strong">3 · server · {t('profile = launch settings', 'profile = 启动设置')}</text>
+        <text data-profile-max-sessions={phase >= 4 ? SETTINGS_UPDATED_MAX_SESSIONS : 'pending'} x="28" y="316" class="code">max_sessions {phase >= 4 ? `${SETTINGS_INITIAL_MAX_SESSIONS}→${SETTINGS_UPDATED_MAX_SESSIONS}` : `${SETTINGS_INITIAL_MAX_SESSIONS}→?`}</text>
+        <text data-scope-map={phase >= 5} x="150" y="332" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('prompt · reply · server run', 'prompt · 回答 · 服务器运行')}</text>
+      {/if}
+
+      {#if cur.scene === 'hot' && !phone}
+        <rect x="30" y="96" width="660" height="76" rx="10" fill="var(--gen-soft)" stroke={stroke(3)} stroke-width={width(3)} />
+        <text x="48" y="121" class="small strong">{phase >= 3 ? 'session.updated' : phase >= 1 ? 'session.update' : t('waiting for an update', '等待更新')}</text>
+        <text x="48" y="147" class="code">T {SETTINGS_INITIAL_TEMPERATURE}→{SETTINGS_UPDATED_TEMPERATURE}</text>
+        <text x="48" y="166" class="code">max_new_tokens_per_unit {SETTINGS_INITIAL_MAX_TOKENS}→{SETTINGS_UPDATED_MAX_TOKENS}</text>
+
+        <rect x="30" y="184" width="660" height="56" rx="9" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={stroke(2)} stroke-width={width(2)} />
+        <text x="48" y="207" class="small strong">{t('PERSISTENT SESSION RECORD', '常驻 SESSION 记录')}</text>
+        <text data-accepted-record={phase >= 2 ? 'updated' : 'pending'} data-accepted-instructions={phase >= 2 ? SETTINGS_UPDATED_INSTRUCTIONS : 'pending'} x="48" y="229" class="code">{phase >= 2 ? `${SETTINGS_UPDATED_INSTRUCTIONS} · T=${SETTINGS_UPDATED_TEMPERATURE} · cap=${SETTINGS_UPDATED_MAX_TOKENS}` : t('pending new values', '等待新值')}</text>
+
+        <rect x="30" y="252" width="315" height="174" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="48" y="280" class="small strong">REPLY A · KEEPS START VALUES</text>
+        <text x="48" y="308" class="code">instructions: {SETTINGS_INITIAL_INSTRUCTIONS}</text>
+        <text x="48" y="339" class="code">temperature: {SETTINGS_INITIAL_TEMPERATURE}</text>
+        <text x="48" y="370" class="code">max_tokens: {SETTINGS_INITIAL_MAX_TOKENS}</text>
+        <text x="48" y="401" class="tag">{t('already running · no restart inside A', '已在运行 · A 内部不重开')}</text>
+
+        <rect x="30" y="450" width="660" height="74" rx="9" fill="var(--bg)" stroke={stroke(4)} stroke-width={width(4)} />
+        <text x="48" y="476" class="small strong">{t('NEXT PROMPT = ORDERED MESSAGES THE LLM READS', '下一 prompt = LLM 按顺序读取的消息')}</text>
+        <text data-next-prompt={phase >= 4 ? SETTINGS_UPDATED_INSTRUCTIONS : 'pending'} x="48" y="505" class="code">system: {phase >= 4 ? SETTINGS_UPDATED_INSTRUCTIONS : t('pending', '等待')}</text>
+
+        <rect x="375" y="252" width="315" height="174" rx="10" fill="var(--bg)" stroke={stroke(5)} stroke-width={width(5)} />
+        <text x="393" y="280" class="small strong">REPLY B · NEW REQUEST</text>
+        <text data-reply-b-instructions={phase >= 5 ? SETTINGS_UPDATED_INSTRUCTIONS : 'pending'} x="393" y="308" class="code">instructions: {phase >= 5 ? SETTINGS_UPDATED_INSTRUCTIONS : t('pending', '等待')}</text>
+        <text data-reply-b-temperature={phase >= 5 ? SETTINGS_UPDATED_TEMPERATURE : 'pending'} x="393" y="339" class="code">temperature: {phase >= 5 ? SETTINGS_UPDATED_TEMPERATURE : t('pending', '等待')}</text>
+        <text data-reply-b-max-tokens={phase >= 5 ? SETTINGS_UPDATED_MAX_TOKENS : 'pending'} x="393" y="370" class="code">max_tokens: {phase >= 5 ? SETTINGS_UPDATED_MAX_TOKENS : t('pending', '等待')}</text>
+        <text x="393" y="401" class="tag">{t('B request carries these values', 'B 的请求携带这些值')}</text>
+
+        <text data-hot-recap={phase >= 6} x="360" y="555" text-anchor="middle" class="small strong" opacity={phase >= 6 ? 1 : 0}>{t('A 0.2 → accepted record → next prompt Chinese → B 0.8 / 128', 'A 0.2 → 已接受记录 → 下一 prompt 中文说明 → B 0.8 / 128')}</text>
+        <text x="360" y="614" text-anchor="middle" class="footnote">{t('hot = allowed after the session opens; values are constructed', '热更新 = session 打开后仍可修改；数值为构造例')}</text>
+        <text x="360" y="630" text-anchor="middle" class="footnote">{t('public max_new_tokens_per_unit=128 → internal max_tokens=128', '公开 max_new_tokens_per_unit=128 → 内部 max_tokens=128')}</text>
+      {:else if cur.scene === 'hot'}
+        <rect x="18" y="86" width="264" height="44" rx="7" fill="var(--gen-soft)" stroke={stroke(3)} stroke-width={width(3)} />
+        <text x="28" y="99" class="small strong">{phase >= 3 ? 'session.updated' : phase >= 1 ? 'session.update' : t('waiting', '等待')}</text>
+        <text x="28" y="115" class="code">T {SETTINGS_INITIAL_TEMPERATURE}→{SETTINGS_UPDATED_TEMPERATURE}</text>
+        <text x="28" y="131" class="code">max_new_tokens_per_unit {SETTINGS_INITIAL_MAX_TOKENS}→{SETTINGS_UPDATED_MAX_TOKENS}</text>
+        <rect x="18" y="136" width="264" height="34" rx="7" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={stroke(2)} stroke-width={width(2)} />
+        <text data-accepted-instructions={phase >= 2 ? SETTINGS_UPDATED_INSTRUCTIONS : 'pending'} x="28" y="150" class="small strong">{t('persistent record', '常驻记录')} · {phase >= 2 ? SETTINGS_UPDATED_INSTRUCTIONS : t('pending', '等待')}</text>
+        <text data-accepted-record={phase >= 2 ? 'updated' : 'pending'} x="28" y="164" class="code">{phase >= 2 ? `T=${SETTINGS_UPDATED_TEMPERATURE} · cap=${SETTINGS_UPDATED_MAX_TOKENS}` : t('pending', '等待')}</text>
+        <rect x="18" y="176" width="264" height="42" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="28" y="190" class="small strong">A · {t('keeps start values', '保持开始值')}</text>
+        <text x="28" y="209" class="code">T={SETTINGS_INITIAL_TEMPERATURE} · max={SETTINGS_INITIAL_MAX_TOKENS} · {SETTINGS_INITIAL_INSTRUCTIONS}</text>
+        <rect x="18" y="224" width="264" height="34" rx="7" fill="var(--bg)" stroke={stroke(4)} stroke-width={width(4)} />
+        <text x="28" y="238" class="small strong">{t('next prompt = ordered LLM messages', '下一 prompt = 有序 LLM 消息')}</text>
+        <text data-next-prompt={phase >= 4 ? SETTINGS_UPDATED_INSTRUCTIONS : 'pending'} x="28" y="252" class="code">system: {phase >= 4 ? SETTINGS_UPDATED_INSTRUCTIONS : t('pending', '等待')}</text>
+        <rect x="18" y="264" width="264" height="48" rx="7" fill="var(--bg)" stroke={stroke(5)} stroke-width={width(5)} />
+        <text data-reply-b-instructions={phase >= 5 ? SETTINGS_UPDATED_INSTRUCTIONS : 'pending'} x="28" y="278" class="small strong">B · {t('new request', '新请求')} · {phase >= 5 ? SETTINGS_UPDATED_INSTRUCTIONS : t('pending', '等待')}</text>
+        <text data-reply-b-temperature={phase >= 5 ? SETTINGS_UPDATED_TEMPERATURE : 'pending'} x="28" y="292" class="code">T={phase >= 5 ? SETTINGS_UPDATED_TEMPERATURE : t('pending', '等待')}</text>
+        <text data-reply-b-max-tokens={phase >= 5 ? SETTINGS_UPDATED_MAX_TOKENS : 'pending'} x="28" y="306" class="code">internal max_tokens={phase >= 5 ? SETTINGS_UPDATED_MAX_TOKENS : t('pending', '等待')}</text>
+        <text data-hot-recap={phase >= 6} x="150" y="326" text-anchor="middle" class="small strong" opacity={phase >= 6 ? 1 : 0}>A {SETTINGS_INITIAL_TEMPERATURE} → accepted → B {SETTINGS_UPDATED_TEMPERATURE}</text>
+      {/if}
+
+      {#if cur.scene === 'frozen' && !phone}
+        <text x="30" y="94" class="tag">{t('model = this session’s language model · patch = one requested set of changes', 'model = 本 session 的语言模型 · patch = 一组请求修改')}</text>
+        <rect x="30" y="108" width="300" height="222" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="48" y="135" class="small strong">SAVED SESSION</text>
+        <text x="48" y="166" class="code">model: {SETTINGS_MODEL}</text>
+        <text data-saved-temperature={phase >= 5 ? SETTINGS_RETRY_TEMPERATURE : SETTINGS_UPDATED_TEMPERATURE} x="48" y="196" class="code">T: {phase >= 5 ? SETTINGS_RETRY_TEMPERATURE : SETTINGS_UPDATED_TEMPERATURE}</text>
+        <text x="48" y="226" class="code">instructions:</text>
+        <text x="48" y="250" class="code">{SETTINGS_UPDATED_INSTRUCTIONS}</text>
+        <g opacity={phase >= 3 ? 1 : 0.18}>
+          <text data-rejection-history={`before=${SETTINGS_UPDATED_TEMPERATURE},rejected=${SETTINGS_UPDATED_TEMPERATURE},retry=${SETTINGS_RETRY_TEMPERATURE}`} x="48" y="283" class="tag">before {SETTINGS_UPDATED_TEMPERATURE} → rejected {SETTINGS_UPDATED_TEMPERATURE}</text>
+          <text x="48" y="307" class="tag">→ retry {phase >= 5 ? SETTINGS_RETRY_TEMPERATURE : t('pending', '等待')}</text>
+        </g>
+
+        <rect x="390" y="108" width="300" height="134" rx="10" fill="var(--gen-soft)" stroke={stroke(1)} stroke-width={width(1)} />
+        <text x="408" y="135" class="small strong">PATCH 1</text>
+        <text x="408" y="166" class="code">model: {SETTINGS_OTHER_MODEL}</text>
+        <text x="408" y="196" class="code">T: {SETTINGS_RETRY_TEMPERATURE}</text>
+        <text x="408" y="224" class="tag">{t('two requested changes', '两项请求修改')}</text>
+        <g opacity={phase >= 2 ? 1 : 0.12} style="transition:opacity 300ms">
+          <rect x="390" y="260" width="300" height="94" rx="10" fill="var(--eos-soft)" stroke={stroke(2)} stroke-width={width(2)} />
+          <text x="408" y="287" class="small strong">ERROR · invalid_state</text>
+          <text x="408" y="314" class="code">session field is frozen</text>
+          <text x="408" y="338" class="tag">{SETTINGS_MODEL} ≠ {SETTINGS_OTHER_MODEL}</text>
+        </g>
+        <text data-no-update={phase < 5} x="180" y="360" text-anchor="middle" class="small">{phase >= 3 && phase < 5 ? t('no session.updated · saved record kept', '没有 session.updated · 保留已存记录') : ''}</text>
+        <rect x="390" y="380" width="300" height="96" rx="10" fill="var(--bg)" stroke={stroke(5)} stroke-width={width(5)} />
+        <text x="408" y="408" class="small strong">PATCH 2 · VALID RETRY</text>
+        <text x="408" y="436" class="code">T: {SETTINGS_RETRY_TEMPERATURE}</text>
+        <text data-patch2-acknowledged={phase >= 5} x="408" y="461" class="tag">{phase >= 5 ? `session.updated · model ${SETTINGS_MODEL}` : t('requested · no acknowledgment yet', '已请求 · 尚未确认')}</text>
+        <text data-frozen-recap={phase >= 6} x="360" y="508" text-anchor="middle" class="small strong" opacity={phase >= 6 ? 1 : 0}>{t('patch 1 rejected as a whole · patch 2 accepted alone', 'patch 1 整体被拒绝 · patch 2 单独被接受')}</text>
+        <text x="360" y="550" text-anchor="middle" class="footnote">{t('frozen = fixed after OPEN; rejection does not save part of patch 1', '冻结 = OPEN 后固定；拒绝不会保存 patch 1 的一部分')}</text>
+      {:else if cur.scene === 'frozen'}
+        <text x="18" y="86" class="tag">{t('model = language model · patch = one change set', 'model = 语言模型 · patch = 一组请求修改')}</text>
+        <rect x="18" y="94" width="264" height="62" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="28" y="108" class="small strong">{t('saved session', '已存 session')}</text>
+        <text data-saved-temperature={phase >= 5 ? SETTINGS_RETRY_TEMPERATURE : SETTINGS_UPDATED_TEMPERATURE} x="28" y="123" class="code">{SETTINGS_MODEL} · T={phase >= 5 ? SETTINGS_RETRY_TEMPERATURE : SETTINGS_UPDATED_TEMPERATURE}</text>
+        <text x="28" y="137" class="tag">{SETTINGS_UPDATED_INSTRUCTIONS}</text>
+        <text data-rejection-history={`before=${SETTINGS_UPDATED_TEMPERATURE},rejected=${SETTINGS_UPDATED_TEMPERATURE},retry=${SETTINGS_RETRY_TEMPERATURE}`} x="28" y="151" class="tag" opacity={phase >= 3 ? 1 : 0.18}>{SETTINGS_UPDATED_TEMPERATURE} → rejected {SETTINGS_UPDATED_TEMPERATURE} → retry {phase >= 5 ? SETTINGS_RETRY_TEMPERATURE : '?'}</text>
+        <text x="28" y="170" class="small strong">patch 1 · {SETTINGS_OTHER_MODEL} + T={SETTINGS_RETRY_TEMPERATURE}</text>
+        <g opacity={phase >= 2 ? 1 : 0.12}>
+          <rect x="18" y="178" width="264" height="38" rx="7" fill="var(--eos-soft)" stroke={stroke(2)} stroke-width={width(2)} />
+          <text x="28" y="192" class="small strong">invalid_state</text>
+          <text x="28" y="208" class="code">session field is frozen</text>
+        </g>
+        <text data-no-update={phase < 5} x="28" y="229" class="tag">{phase >= 3 && phase < 5 ? t('no update saved · old record kept', '没有保存更新 · 旧记录保留') : ''}</text>
+        <rect x="18" y="238" width="264" height="44" rx="7" fill="var(--bg)" stroke={stroke(5)} stroke-width={width(5)} />
+        <text x="28" y="252" class="small strong">patch 2 · T={SETTINGS_RETRY_TEMPERATURE}</text>
+        <text data-patch2-acknowledged={phase >= 5} x="28" y="274" class="tag">{phase >= 5 ? `session.updated · ${SETTINGS_MODEL}` : t('requested · not acknowledged', '已请求 · 尚未确认')}</text>
+        <text data-frozen-recap={phase >= 6} x="150" y="298" text-anchor="middle" class="small strong" opacity={phase >= 6 ? 1 : 0}>{t('patch 1 rejected · patch 2 accepted', 'patch 1 被拒绝 · patch 2 被接受')}</text>
+        <text x="150" y="320" text-anchor="middle" class="footnote">{t('frozen = fixed after OPEN', '冻结 = OPEN 后固定')}</text>
+      {/if}
+
+      {#if cur.scene === 'restart' && !phone}
+        <rect x="30" y="100" width="300" height="250" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="48" y="128" class="small strong">SERVER PROFILE</text>
+        <text x="48" y="151" class="tag">{t('launch.yaml = launch-settings file', 'launch.yaml = 启动设置文件')}</text>
+        <text x="48" y="180" class="code">max_sessions:</text>
+        <text data-profile-max-sessions={phase >= 1 ? SETTINGS_UPDATED_MAX_SESSIONS : 'pending'} x="48" y="210" class="result">{phase >= 1 ? `${SETTINGS_INITIAL_MAX_SESSIONS} → ${SETTINGS_UPDATED_MAX_SESSIONS}` : `${SETTINGS_INITIAL_MAX_SESSIONS} → ?`}</text>
+        <text x="48" y="238" class="code">unit_ms={SETTINGS_UNIT_MS} · input audio unit</text>
+        <text x="48" y="264" class="code">max_output_lead_ms={SETTINGS_MAX_OUTPUT_LEAD_MS}</text>
+        <text x="48" y="287" class="tag">{t('audio may lead real time by 1,000 ms', '声音最多比实时提前 1,000 ms')}</text>
+        <text x="48" y="315" class="tag">{t('other launch settings', '其他启动设置')}</text>
+        <text x="48" y="337" class="tag">{t('not session.update fields', '不是 session.update 字段')}</text>
+
+        <g opacity={phase >= 2 ? 1 : 0.14} style="transition:opacity 300ms">
+          <path d="M 350 218 H 402" fill="none" stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-width="3" />
+          <path d="M 394 209 L 404 218 L 394 227" fill="none" stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-width="3" />
+          <text x="377" y="197" text-anchor="middle" class="small strong">{t('restart', '重启')}</text>
+        </g>
+        <rect x="426" y="100" width="264" height="250" rx="10" fill="var(--bg)" stroke={stroke(3)} stroke-width={width(3)} />
+        <text x="444" y="128" class="small strong">NEXT SERVER RUN</text>
+        <text data-next-run-cap={phase >= 3 ? SETTINGS_UPDATED_MAX_SESSIONS : 'pending'} x="444" y="160" class="code">max_sessions = {phase >= 3 ? SETTINGS_UPDATED_MAX_SESSIONS : t('pending', '等待')}</text>
+        <text x="444" y="190" class="tag">{t('up to 32 sessions at once', '最多同时有 32 个 session')}</text>
+        <text x="444" y="224" class="code">unit_ms={SETTINGS_UNIT_MS} · input unit</text>
+        <text x="444" y="252" class="code">output lead={SETTINGS_MAX_OUTPUT_LEAD_MS} ms</text>
+        <text x="444" y="286" class="tag">{t('unchanged fields keep their values', '未修改字段保持原值')}</text>
+        <text x="444" y="315" class="tag">{t('the new run reads the profile', '新运行读取 profile')}</text>
+
+        <rect x="30" y="382" width="204" height="86" rx="9" fill="var(--bg)" stroke="var(--line)" />
+        <text x="48" y="410" class="small strong">NEXT PROMPT</text>
+        <text x="48" y="441" class="tag">instructions</text>
+        <rect x="258" y="382" width="204" height="86" rx="9" fill="var(--bg)" stroke="var(--line)" />
+        <text x="276" y="410" class="small strong">NEXT REPLY</text>
+        <text x="276" y="441" class="tag">sampling</text>
+        <rect x="486" y="382" width="204" height="86" rx="9" fill="var(--bg)" stroke={stroke(4)} stroke-width={width(4)} />
+        <text x="504" y="410" class="small strong">NEXT SERVER RUN</text>
+        <text x="504" y="441" class="tag">profile limits</text>
+        <text data-restart-recap={phase >= 5} x="360" y="505" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('16 → edit profile → restart → 32 sessions at once', '16 → 修改 profile → 重启 → 同时 32 个 session')}</text>
+        <text x="360" y="554" text-anchor="middle" class="footnote">{t('Guide defaults: 16 sessions · 200 ms unit · 1,000 ms lead', '文档默认值：16 session · 200 ms 单元 · 1,000 ms 提前量')}</text>
+        <text x="360" y="570" text-anchor="middle" class="footnote">{t('32 is the guide’s override example · node configure not expanded', '32 是文档覆盖示例 · 不展开逐节点 configure')}</text>
+      {:else if cur.scene === 'restart'}
+        <rect x="18" y="86" width="264" height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="28" y="100" class="small strong">profile · launch.yaml {t('file', '文件')}</text>
+        <text data-profile-max-sessions={phase >= 1 ? SETTINGS_UPDATED_MAX_SESSIONS : 'pending'} x="28" y="115" class="code">max_sessions {phase >= 1 ? `${SETTINGS_INITIAL_MAX_SESSIONS}→${SETTINGS_UPDATED_MAX_SESSIONS}` : `${SETTINGS_INITIAL_MAX_SESSIONS}→?`}</text>
+        <text x="28" y="130" class="tag">unit_ms={SETTINGS_UNIT_MS} · {t('input audio unit', '输入声音单元')}</text>
+        <text x="28" y="146" class="tag">lead={SETTINGS_MAX_OUTPUT_LEAD_MS} ms · {t('early audio limit', '声音提前量上限')}</text>
+        <g opacity={phase >= 2 ? 1 : 0.14}><text x="150" y="160" text-anchor="middle" class="small strong">↓ {t('restart server', '重启服务器')}</text></g>
+        <rect x="18" y="168" width="264" height="46" rx="7" fill="var(--bg)" stroke={stroke(3)} stroke-width={width(3)} />
+        <text x="28" y="182" class="small strong">{t('next server run', '下次服务器运行')}</text>
+        <text data-next-run-cap={phase >= 3 ? SETTINGS_UPDATED_MAX_SESSIONS : 'pending'} x="28" y="196" class="code">max_sessions = {phase >= 3 ? SETTINGS_UPDATED_MAX_SESSIONS : t('pending', '等待')}</text>
+        <text x="28" y="212" class="tag">{SETTINGS_UNIT_MS} ms input · {SETTINGS_MAX_OUTPUT_LEAD_MS} ms lead</text>
+        <text x="28" y="228" class="tag">{t('other launch settings · unchanged', '其他启动设置 · 不变')}</text>
+        <text x="28" y="242" class="small">prompt: instructions</text>
+        <text x="28" y="256" class="small">reply: sampling</text>
+        <text x="28" y="270" class="small">server run: profile limits</text>
+        <text data-restart-recap={phase >= 5} x="150" y="286" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{SETTINGS_INITIAL_MAX_SESSIONS} → restart → {SETTINGS_UPDATED_MAX_SESSIONS} at once</text>
+        <text x="150" y="304" text-anchor="middle" class="footnote">{t('guide defaults: 16 · 200 ms · 1,000 ms', '文档默认值：16 · 200 ms · 1,000 ms')}</text>
+        <text x="150" y="320" text-anchor="middle" class="footnote">{t('32 = guide override · node configure not expanded', '32 = 文档覆盖例 · 不展开节点 configure')}</text>
+      {/if}
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 18px; font-weight: 650; fill: var(--fg); }
+  .small { font-size: 13px; fill: var(--fg); }
+  .result { font-family: var(--mono); font-size: 15px; font-weight: 650; fill: var(--fg); }
+  .code { font-family: var(--mono); font-size: 13px; fill: var(--fg); }
+  .strong { font-weight: 650; }
+  .tag { font-size: 13px; fill: var(--fg); }
+  .footnote { font-size: 13px; }
+  @media (max-width: 900px) {
+    .title { font-size: 16px; }
+    .small { font-size: 11px; }
+    .result { font-size: 11px; }
+    .code { font-size: 11px; }
+    .tag { font-size: 11px; }
+    .footnote { font-size: 11px; }
+    :global(.controls .buttons .chapter) { max-width: 50%; }
+  }
+</style>

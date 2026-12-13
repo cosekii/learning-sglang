@@ -1,0 +1,45 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: omni
+slug: 18-session-settings
+---
+import SessionSettings from '../../../components/omni/SessionSettings.svelte';
+import { omniNeighbors } from '../../../omni/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('omni-18-session-settings');
+
+<SessionSettings client:load {...omniNeighbors('18-session-settings')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This chapter starts a new constructed streaming-cascade session. Reply A has already started with `temperature=0.2`, `max_tokens=64` and the instruction `Answer in English.` The client then asks for `temperature=0.8`, `sglang.sampling.max_new_tokens_per_unit=128` and `Answer in Chinese.` These values demonstrate setting ownership; they are not benchmark inputs or output-quality measurements. A scope means when a setting takes effect.
+
+Step 1 maps three consumers. Realtime `instructions` reach the next prompt, sampling reaches the next reply, and server-profile fields reach the next server run (`docs/developer_reference/full_duplex_guide.md:1744-1767`). The profile's `max_sessions` default is 16, `unit_ms` is 200 ms and `max_output_lead_ms` is 1,000 ms (`full_duplex_guide.md:1685-1688`). The constructed 16→32 change follows the guide's own `--max_sessions 32` example, but the chapter does not claim that 32 sessions fit a particular GPU.
+
+Step 2 accepts the hot update. The first `session.update` opens a session; later updates may change only hot fields. Instructions apply to the next prompt. Temperature and `max_new_tokens_per_unit` apply to the next reply, while a reply in progress keeps its starting values (`full_duplex_guide.md:1519,1744-1753`). The runtime calls the adapter's update before saving the accepted candidate (`sglang_omni/serve/realtime/runtime.py:250-303`). The session bridge sends a `configure` control only for changed fields declared in `ports.hot_settings` (`session_bridge.py:369-380`). A dialog replacement preserves prior messages behind its new system message (`models/streaming_cascade/dialog.py:392-423`). The chat request body reads the node's current `max_tokens` and `temperature` (`generators.py:316-326`). The stage defines a prompt as the ordered messages the language model reads, so this consumer does not depend on an unready chapter.
+
+Step 3 sends a second constructed patch containing `model=other-model` and `temperature=0.9`. Negotiation merges the patch into a candidate, then compares the admission-fixed fields before accepting it. Because the session is already OPEN and the model changed, it raises `ProtocolError("invalid_state", "session field is frozen")` (`serve/realtime/negotiation.py:15-28,33-59,69-86`). The runtime assigns `self.config` only after the adapter accepts an update, so this rejection saves neither the model nor the temperature from patch 1 (`runtime.py:250-303`). A later patch containing only `temperature=0.9` is valid for this constructed profile and produces `session.updated`. This is a protocol example, not a claim that every profile supports hot sampling. Capabilities report `supports_sampling_updates` from the published hot settings (`session_bridge.py:126-137`).
+
+Step 4 changes the server profile rather than the live Realtime session. The guide lists topology, timeout, session-limit, delivery-lead and pending-output fields as restart-level settings (`full_duplex_guide.md:1762-1767`). The stage edits `max_sessions` from 16 to 32, restarts the server and lets the next run allow up to 32 sessions at once. Other shown fields stay at 200 ms and 1,000 ms. The realtime endpoint does not accept per-node options. `/v1/session` node replacement, including its wait for a component that can be replaced, is deliberately source background rather than another step (`full_duplex_guide.md:1755-1760`; `models/streaming_cascade/session.py:150-201`).
+
+Code references in this chapter pin to `sglang-omni origin/main@ef7d3106e0aa0d900faf9151c34276e487d5becf`. Examples are constructed from source rules; the chapter does not open a realtime session, restart a server or run a model.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+本章另构造一个 streaming-cascade session。回答 A 已按 `temperature=0.2`、`max_tokens=64` 和说明 `Answer in English.` 开始运行。客户端随后请求 `temperature=0.8`、`sglang.sampling.max_new_tokens_per_unit=128` 和 `Answer in Chinese.`。这些数值只演示设置归谁读取，不是 benchmark 输入，也不测量输出质量。范围指设置从什么时候开始生效。
+
+第 1 步画出三个消费者。Realtime 的 `instructions` 到下一次 prompt，sampling 到下一次回答，服务器 profile 字段到下一次服务器运行（`docs/developer_reference/full_duplex_guide.md:1744-1767`）。profile 的 `max_sessions` 默认是 16，`unit_ms` 是 200 ms，`max_output_lead_ms` 是 1,000 ms（`full_duplex_guide.md:1685-1688`）。构造的 16→32 沿用文档的 `--max_sessions 32` 示例，不表示某张 GPU 一定容纳 32 个 session。
+
+第 2 步接受这次热更新。第一条 `session.update` 打开 session，之后的更新只能改热字段。instructions 到下一次 prompt；temperature 和 `max_new_tokens_per_unit` 到下一次回答，正在运行的回答保持开始值（`full_duplex_guide.md:1519,1744-1753`）。runtime 先让 adapter 接受更新，再保存候选配置（`sglang_omni/serve/realtime/runtime.py:250-303`）。session bridge 只为 `ports.hot_settings` 中实际变化的字段发出 `configure` 控制（`session_bridge.py:369-380`）。dialog 替换时在新 system 消息后保留之前的消息（`models/streaming_cascade/dialog.py:392-423`）。chat 请求正文读取节点当前的 `max_tokens` 和 `temperature`（`generators.py:316-326`）。舞台把 prompt 定义为语言模型按顺序读取的消息，因此这个消费者不依赖未 ready 章。
+
+第 3 步发送第二个构造 patch，同时含 `model=other-model` 和 `temperature=0.9`。negotiation 先把 patch 合并成候选，再比较打开后固定的字段。session 已经 OPEN 且 model 改变，因此抛出 `ProtocolError("invalid_state", "session field is frozen")`（`serve/realtime/negotiation.py:15-28,33-59,69-86`）。runtime 只有在 adapter 接受更新后才给 `self.config` 赋值，所以这次拒绝既不保存新 model，也不保存 patch 1 的 temperature（`runtime.py:250-303`）。随后只含 `temperature=0.9` 的 patch 在这个构造 profile 中合法，产生 `session.updated`。这是协议例，不表示所有 profile 都支持热 sampling。capabilities 根据发布的 hot settings 报告 `supports_sampling_updates`（`session_bridge.py:126-137`）。
+
+第 4 步修改服务器 profile，而不是正在运行的 Realtime session。文档把拓扑、超时、session 上限、交付提前量和待输出字段列为重启级设置（`full_duplex_guide.md:1762-1767`）。舞台把 `max_sessions` 从 16 改为 32，重启服务器，让下次运行最多同时有 32 个 session。其他台上字段保持 200 ms 和 1,000 ms。Realtime endpoint 不接收逐节点选项。`/v1/session` 的节点替换，包括等待组件可以替换，只放在源码背景中，不另设一步（`full_duplex_guide.md:1755-1760`；`models/streaming_cascade/session.py:150-201`）。
+
+本章代码出处固定到 `sglang-omni origin/main@ef7d3106e0aa0d900faf9151c34276e487d5becf`。示例按源码规则构造，本章没有打开 realtime session、重启服务器或运行模型。
+
+</details>
