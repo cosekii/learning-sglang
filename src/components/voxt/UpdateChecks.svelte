@@ -30,8 +30,8 @@
     caption: 'A version is three numbers, read left to right. A beta is older than the same three numbers without it.',
     captionZh: '版本号是三个数字，从左往右比。同一个号的 beta 比正式版旧。',
   }, {
-    caption: 'A timer wakes it after launch, then hourly, but a wake is not a look. It looks at GitHub only when the last successful check is a day old.',
-    captionZh: '启动后定时器会叫醒它，之后每小时一次，但叫醒不是去看。上次成功检查满一天，它才真的去看 GitHub。',
+    caption: "A timer wakes the app's own check; too soon, so it skips. An hour later it wakes again and looks at GitHub.",
+    captionZh: '定时器叫醒 app 自己跑的检查；还不到一天，就先跳过。过一小时再叫醒，满一天了，才去看 GitHub。',
   }, {
     caption: 'One check goes from checking to a newer version with Download. A separate up-to-date check shows no update, and a failed recheck keeps the Update button.',
     captionZh: '一次检查从「正在检查」走到「有新版本」并带下载。有的检查显示「已是最新」，失败的重查仍留更新按钮。',
@@ -50,8 +50,8 @@
     en: `Two version pills, you run ${VOXT_UPDATE_RUNNING} and GitHub has ${VOXT_UPDATE_FOUND}, are compared number by number: major equal, minor equal, patch three below four, so the found one is newer. A side note puts ${VOXT_UPDATE_BETA} before ${VOXT_UPDATE_FOUND} because it is the same three numbers as an early build.`,
     zh: `两个版本胶囊，你跑 ${VOXT_UPDATE_RUNNING}，GitHub 上是 ${VOXT_UPDATE_FOUND}，逐个数比：大号相等，中号相等，小号三小于四，所以 GitHub 上那个更新。旁边注明 ${VOXT_UPDATE_BETA} 排在 ${VOXT_UPDATE_FOUND} 前面，因为它是同一组三个数字的提前版。`,
   }, {
-    en: `A first card says a timer wakes the scheduled check one minute after the app starts, and a wake is not a look yet. An hourly card says each wake only asks whether the last successful check is a day old. A third card is the look itself: it runs only then. Below, an unchanged list answers 304 and downloads nothing, and a timeout card says a look gives up after ${VOXT_UPDATE_TIMEOUT_S} seconds. A note says a manual check or a Beta change looks at once, and a success resets the day.`,
-    zh: `第一张「启动」卡说定时检查在 app 启动一分钟后被定时器叫醒一次，叫醒还不等于去看。第二张「每小时」卡说每次叫醒只问「上次成功的检查是不是满一天了」。第三张卡才是那次看：只有满一天才跑。下面一张卡说清单没变就回 304、不重新下载，一张超时卡说 ${VOXT_UPDATE_TIMEOUT_S} 秒后放弃。页脚说手动检查和换 Beta 立刻就看，成功也会重置这一天。`,
+    en: `A pill named the app's own check moves along a timeline. At launch a timer wakes it; 23 hours have passed since the last good check, so it asks whether it is time, gets no, and skips without a request. An hour later it wakes again; now 24 hours have passed, so it looks: an arrow points to GitHub, which answers 304 Not Modified and downloads nothing. A second card says a look with no answer gives up quietly after ${VOXT_UPDATE_TIMEOUT_S} seconds. A note says a check you ask for, or a Beta change, looks at once and resets the day.`,
+    zh: `一颗「app 自己跑的检查」胶囊沿时间线移动。启动后定时器叫醒它；离上次成功只过了 23 小时，它问「到时间了吗」，答案是还没有，于是跳过、不发请求。一小时后又叫醒一次；这次满 24 小时了，它就去看：一支箭头指向 GitHub，GitHub 回 304 没改，什么也不重新下载。另一张卡说没回应时，${VOXT_UPDATE_TIMEOUT_S} 秒后就安静地放弃。页脚说你自己点检查、或切换 Beta 更新，会立刻看，成功也会重置这一天。`,
   }, {
     en: 'One check goes from checking to a newer version with notes and a Download button, and only then does a background card show the sidebar Update button and one menu-bar item. A separate up-to-date check shows no update. A third check is a recheck that fails while the 2.0.4 update saved by an earlier check stays in the sidebar.',
     zh: '一次检查从「正在检查」走到「有新版本」并带说明和下载按钮，只有这时候旁边一张后台卡才显示侧边栏的更新按钮和菜单栏里的一项。另一次检查显示「已是最新」，没有更新。第三次是一次重查，它失败，但上次检查存下的 2.0.4 更新仍留在侧边栏。',
@@ -75,9 +75,9 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [520, 560, 500, 540, 600, 700] : [380, 460, 400, 440, 500, 520])[step]);
+  const H = $derived((phone ? [520, 560, 500, 560, 600, 700] : [380, 460, 400, 480, 500, 520])[step]);
 
-  const PHASE_COUNTS = [4, 4, 4, 4, 4, 5];
+  const PHASE_COUNTS = [4, 4, 4, 7, 4, 5];
   const PHASE_MS = 1150;
   const REST_MS = 2400;
   let phase = $state(0);
@@ -104,6 +104,19 @@
   // The saved available version each constructed check starts (or ends) with, independent of the
   // dialog state: check 3 is a failed recheck that keeps the 2.0.4 saved by an earlier check.
   const savedAvailable = $derived(['none', VOXT_UPDATE_FOUND, 'none', VOXT_UPDATE_FOUND][Math.min(phase, 3)]);
+  // Step 4's one scheduled check: it sits on a slot, wakes, asks, and then skips or looks.
+  const schedSlot = $derived(phase === 0 ? 0 : phase <= 2 ? 1 : 2);
+  const schedElapsed = $derived(phase >= 3 ? `${VOXT_UPDATE_EVERY_HOURS} h` : `${VOXT_UPDATE_EVERY_HOURS - 1} h`);
+  const schedStateText = $derived(phase === 0 ? t('waiting', '等待')
+    : phase === 1 ? t(`awake · +${VOXT_UPDATE_FIRST_MIN} min`, `叫醒 · +${VOXT_UPDATE_FIRST_MIN} 分钟`)
+    : phase === 2 ? t(`asks · ${VOXT_UPDATE_EVERY_HOURS - 1} < ${VOXT_UPDATE_EVERY_HOURS}`, `问 · ${VOXT_UPDATE_EVERY_HOURS - 1} < ${VOXT_UPDATE_EVERY_HOURS}`)
+    : phase === 3 ? t(`awake · +${VOXT_UPDATE_TICK_MIN / 60} h`, `叫醒 · +${VOXT_UPDATE_TICK_MIN / 60} 小时`)
+    : t(`asks · ${VOXT_UPDATE_EVERY_HOURS} ≥ ${VOXT_UPDATE_EVERY_HOURS}`, `问 · ${VOXT_UPDATE_EVERY_HOURS} ≥ ${VOXT_UPDATE_EVERY_HOURS}`));
+  const schedWakeText = $derived(phase === 0 ? t('nothing yet', '还没有动作')
+    : phase === 1 || phase === 3 ? t('a wake, not a look', '只是叫醒，还没去看')
+    : phase === 2 ? t('skip · no request', '跳过 · 不请求')
+    : phase === 4 ? t('look · ask GitHub', '去看 · 问 GitHub')
+    : t('looked', '看过了'));
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}
@@ -112,7 +125,13 @@
   data-step2-newer={step === 2 ? (phase >= 3 ? 'yes' : 'unknown') : 'n/a'}
   data-step4-dialog={step === 4 ? ['checking', 'newer', 'current', 'error'][Math.min(phase, 3)] : 'n/a'}
   data-step4-saved={step === 4 ? savedAvailable : 'n/a'}
-  data-step4-background={step === 4 ? (savedAvailable !== 'none' ? 'update-available' : 'none') : 'n/a'}>
+  data-step4-background={step === 4 ? (savedAvailable !== 'none' ? 'update-available' : 'none') : 'n/a'}
+  data-anim-state={step === 3 ? ['waiting', 'awake', 'skip', 'awake', 'look', 'look', 'look'][Math.min(phase, 6)] : 'n/a'}
+  data-sched-slot={step === 3 ? schedSlot : 'n/a'}
+  data-sched-elapsed={step === 3 ? (phase >= 3 ? '24h' : '23h') : 'n/a'}
+  data-sched-request={step === 3 ? (phase >= 4 ? 'look' : 'none') : 'n/a'}
+  data-sched-reply={step === 3 ? (phase >= 5 ? '304' : 'none') : 'n/a'}
+  data-sched-timeout={step === 3 ? (phase >= 6 ? 'yes' : 'no') : 'n/a'}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)}>
       <defs>
@@ -292,65 +311,92 @@
 
       {#if step === 3}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('WHEN IT LOOKS', '什么时候去看')}</text>
-        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('the scheduled background check only', '只讲按计划跑的后台检查')}</text>
+        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('the check the app runs on its own', 'app 自己按时跑的检查')}</text>
 
         {#if phone}
-          <rect x="12" y="64" width="276" height="80" rx="9" fill="var(--bg)" stroke={phase >= 0 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="24" y="86" class="boxtitle">{t('LAUNCH', '启动')}</text>
-          <text x="24" y="112" class="detail">{t(`+${VOXT_UPDATE_FIRST_MIN} minute, a timer wakes it`, `+${VOXT_UPDATE_FIRST_MIN} 分钟后定时器叫醒`)}</text>
+          <line x1="28" y1="76" x2="28" y2="204" stroke="var(--line)" stroke-width="1.5" />
+          <circle cx="28" cy="76" r="3.5" fill="var(--accent)" />
+          <circle cx="28" cy="140" r="3.5" fill={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <circle cx="28" cy="204" r="3.5" fill={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
 
-          <rect x="12" y="152" width="276" height="80" rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="24" y="174" class="boxtitle">{t('EVERY HOUR', '每小时')}</text>
-          <text x="24" y="200" class="detail">{t('a wake only asks: is it time?', '叫醒只问：到时间了吗')}</text>
+          <g id="schedPill" style="transform: translate(48px, {[56, 120, 184][schedSlot]}px); transition: transform 0.5s ease;">
+            <rect width="240" height="40" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+            <text x="16" y="17" class="boxtitle">{t("APP'S OWN CHECK", 'app 自己跑的检查')}</text>
+            <text x="16" y="33" class="mono" fill={phase >= 2 ? 'var(--accent)' : 'var(--muted)'}>{schedStateText}</text>
+          </g>
 
-          <rect x="12" y="240" width="276" height="92" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="24" y="262" class="boxtitle">{t(`SCHEDULED EVERY ${VOXT_UPDATE_EVERY_HOURS} HOURS`, `定时每 ${VOXT_UPDATE_EVERY_HOURS} 小时`)}</text>
-          <text x="24" y="288" class="detail">{t('only when the last successful check is a day old', '上次成功检查满一天才看')}</text>
-          <text x="24" y="310" class="detail" fill="var(--muted)">{t('otherwise it waits', '不然就等')}</text>
+          <rect x="12" y="240" width="276" height="88" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="24" y="264" class="detail" fill="var(--muted)">{t('since last good check', '离上次成功')}</text>
+          <text x="276" y="264" text-anchor="end" class="mono strong" fill={phase >= 3 ? 'var(--accent)' : 'var(--fg)'}>{schedElapsed}</text>
+          <text x="24" y="288" class="detail" fill="var(--muted)">{t(`look only when ${VOXT_UPDATE_EVERY_HOURS} h have passed`, `满 ${VOXT_UPDATE_EVERY_HOURS} 小时才看`)}</text>
+          <text x="24" y="314" class="detail">{t('this wake:', '这次：')} <tspan class="mono" fill={phase >= 4 ? 'var(--accent)' : phase >= 2 ? 'var(--fg)' : 'var(--muted)'}>{schedWakeText}</tspan></text>
 
-          {#if phase >= 3}
-            <rect x="12" y="340" width="276" height="90" rx="9" fill="var(--bg)" stroke="var(--accent)" />
-            <text x="24" y="362" class="boxtitle">{t('THE SAME LIST', '同一张清单')}</text>
-            <text x="24" y="388" class="detail">{t('GitHub answers 304: not changed', 'GitHub 回 304：没变')}</text>
-            <text x="24" y="410" class="detail" fill="var(--muted)">{t('nothing downloaded again', '不重新下载')}</text>
-
-            <rect x="12" y="440" width="276" height="66" rx="9" fill="var(--bg)" stroke="var(--line)" />
-            <text x="24" y="462" class="boxtitle">{t('GIVE UP', '放弃')}</text>
-            <text x="24" y="486" class="detail">{t(`after ${VOXT_UPDATE_TIMEOUT_S} s`, `${VOXT_UPDATE_TIMEOUT_S} 秒后`)}</text>
+          <rect x="12" y="342" width="276" height="76" rx="9" fill="var(--bg)" stroke={phase >= 5 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="24" y="366" class="boxtitle">{t('GITHUB', 'GITHUB')}</text>
+          {#if phase >= 5}
+            <text x="24" y="390" class="detail" fill="var(--accent)">{t('same list', '同一张清单')}</text>
+            <text x="24" y="410" class="detail" fill="var(--muted)">{t('304 · nothing downloaded', '304 · 不重新下载')}</text>
+          {:else if phase >= 4}
+            <text x="24" y="390" class="detail" fill="var(--accent)">{t('asks for the list', '去问清单')}</text>
+          {:else}
+            <text x="24" y="390" class="detail" fill="var(--muted)">{t('not asked yet', '还没去问')}</text>
           {/if}
 
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('manual/Beta checks run at once; a success resets it', '手动/Beta 检查立刻跑，成功也重置时钟')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('304 means Not Modified: the list is unchanged', '304 就是「没改」：清单没变')}</text>
+          {#if phase >= 6}
+            <rect x="12" y="432" width="276" height="60" rx="9" fill="var(--bg)" stroke="var(--line)" />
+            <text x="24" y="456" class="detail">{t(`no answer in ${VOXT_UPDATE_TIMEOUT_S} s`, `${VOXT_UPDATE_TIMEOUT_S} 秒没回应`)}</text>
+            <text x="24" y="478" class="detail" fill="var(--muted)">{t('give up quietly', '安静地放弃')}</text>
+          {/if}
+
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('you ask, or switch Beta: looks now, resets the day', '自己点检查或换 Beta：立刻看，成功重置这一天')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('304 means "not changed": the same list', '304 就是「没改」：同一张清单')}</text>
         {:else}
-          <rect x="26" y="84" width="200" height="120" rx="9" fill="var(--bg)" stroke={phase >= 0 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="42" y="108" class="boxtitle">{t('LAUNCH', '启动')}</text>
-          <text x="42" y="138" class="detail">{t(`+${VOXT_UPDATE_FIRST_MIN} minute`, `+${VOXT_UPDATE_FIRST_MIN} 分钟`)}</text>
-          <text x="42" y="162" class="detail">{t('a timer wakes it', '定时器叫醒它')}</text>
+          <text x="105" y="82" text-anchor="middle" class="detail" fill="var(--muted)">{t('LAUNCH', '启动')}</text>
+          <text x="250" y="82" text-anchor="middle" class="detail" fill="var(--muted)">{t(`WAKE 1 · +${VOXT_UPDATE_FIRST_MIN} MIN`, `叫醒 1 · +${VOXT_UPDATE_FIRST_MIN} 分钟`)}</text>
+          <text x="395" y="82" text-anchor="middle" class="detail" fill="var(--muted)">{t(`WAKE 2 · +${VOXT_UPDATE_TICK_MIN / 60} H`, `叫醒 2 · +${VOXT_UPDATE_TICK_MIN / 60} 小时`)}</text>
+          <line x1="60" y1="100" x2="430" y2="100" stroke="var(--line)" stroke-width="1.5" />
+          <circle cx="105" cy="100" r="3.5" fill="var(--accent)" />
+          <circle cx="250" cy="100" r="3.5" fill={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <circle cx="395" cy="100" r="3.5" fill={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
 
-          <rect x="250" y="84" width="200" height="120" rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="266" y="108" class="boxtitle">{t('EVERY HOUR', '每小时')}</text>
-          <text x="266" y="138" class="detail">{t('a wake only asks', '叫醒只问')}</text>
-          <text x="266" y="162" class="detail" fill="var(--muted)">{t('is it time?', '到时间了吗')}</text>
+          <g id="schedPill" style="transform: translate({[20, 165, 310][schedSlot]}px, 0); transition: transform 0.5s ease;">
+            <rect y="116" width="170" height="46" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+            <text x="85" y="136" text-anchor="middle" class="boxtitle">{t("APP'S OWN CHECK", 'app 自己跑的检查')}</text>
+            <text x="85" y="153" text-anchor="middle" class="mono" fill={phase >= 2 ? 'var(--accent)' : 'var(--muted)'}>{schedStateText}</text>
+          </g>
 
-          <rect x="474" y="84" width="220" height="120" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="490" y="108" class="boxtitle">{t(`SCHEDULED EVERY ${VOXT_UPDATE_EVERY_HOURS} HOURS`, `定时每 ${VOXT_UPDATE_EVERY_HOURS} 小时`)}</text>
-          <text x="490" y="138" class="detail">{t('only when the last', '要等上次')}</text>
-          <text x="490" y="160" class="detail">{t('successful check is a day old', '成功检查满一天')}</text>
+          <rect x="26" y="196" width="450" height="130" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="42" y="222" class="detail" fill="var(--muted)">{t('since last good check', '离上次成功')}</text>
+          <text x="460" y="222" text-anchor="end" class="mono strong" fill={phase >= 3 ? 'var(--accent)' : 'var(--fg)'}>{schedElapsed}</text>
+          <text x="42" y="250" class="detail" fill="var(--muted)">{t(`look only when ${VOXT_UPDATE_EVERY_HOURS} h have passed`, `满 ${VOXT_UPDATE_EVERY_HOURS} 小时才看`)}</text>
+          <line x1="42" y1="264" x2="460" y2="264" stroke="var(--line)" />
+          <text x="42" y="294" class="detail">{t('this wake:', '这次：')}</text>
+          <text x="140" y="294" class="mono" fill={phase >= 4 ? 'var(--accent)' : phase >= 2 ? 'var(--fg)' : 'var(--muted)'}>{schedWakeText}</text>
 
-          {#if phase >= 3}
-            <rect x="26" y="240" width="420" height="120" rx="9" fill="var(--bg)" stroke="var(--accent)" />
-            <text x="42" y="264" class="boxtitle">{t('THE SAME LIST', '同一张清单')}</text>
-            <text x="42" y="294" class="detail">{t('GitHub answers 304 Not Modified: the list did not change', 'GitHub 回 304 没改：清单没变')}</text>
-            <text x="42" y="318" class="detail" fill="var(--muted)">{t('so nothing is downloaded again; this look is cheap', '所以不重新下载；这一次几乎不花什么')}</text>
-
-            <rect x="474" y="240" width="220" height="120" rx="9" fill="var(--bg)" stroke="var(--line)" />
-            <text x="490" y="264" class="boxtitle">{t('GIVE UP', '放弃')}</text>
-            <text x="490" y="294" class="detail">{t(`after ${VOXT_UPDATE_TIMEOUT_S} seconds`, `${VOXT_UPDATE_TIMEOUT_S} 秒后`)}</text>
-            <text x="490" y="318" class="detail" fill="var(--muted)">{t('a missed look stays quiet', '错过一次就安静地算了')}</text>
+          <rect x="500" y="196" width="194" height="130" rx="9" fill="var(--bg)" stroke={phase >= 5 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="516" y="222" class="boxtitle">{t('GITHUB', 'GITHUB')}</text>
+          <text x="516" y="248" class="detail" fill="var(--muted)">{t('the list of versions', '一页版本清单')}</text>
+          {#if phase >= 5}
+            <text x="516" y="278" class="detail" fill="var(--accent)">{t('same list', '同一张清单')}</text>
+            <text x="516" y="300" class="detail" fill="var(--muted)">{t('304 · nothing downloaded', '304 · 不重新下载')}</text>
+          {:else if phase >= 4}
+            <text x="516" y="278" class="detail" fill="var(--accent)">{t('asks for the list', '去问清单')}</text>
+          {:else}
+            <text x="516" y="278" class="detail" fill="var(--muted)">{t('not asked yet', '还没去问')}</text>
           {/if}
 
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('manual/Beta checks run at once; a success resets it', '手动/Beta 检查立刻跑，成功也重置时钟')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('304 means Not Modified: the same list, so nothing is downloaded again', '304 就是「没改」：还是那张清单，所以不重新下载')}</text>
+          {#if phase >= 4}
+            <line x1="478" y1="261" x2="496" y2="261" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#ucArrow)" />
+          {/if}
+
+          {#if phase >= 6}
+            <rect x="500" y="340" width="194" height="66" rx="9" fill="var(--bg)" stroke="var(--line)" />
+            <text x="516" y="364" class="detail">{t(`no answer in ${VOXT_UPDATE_TIMEOUT_S} s`, `${VOXT_UPDATE_TIMEOUT_S} 秒没回应`)}</text>
+            <text x="516" y="386" class="detail" fill="var(--muted)">{t('give up quietly', '安静地放弃')}</text>
+          {/if}
+
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('you ask, or switch Beta: looks now, resets the day', '自己点检查或换 Beta：立刻看，成功重置这一天')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('304 means "not changed": the same list', '304 就是「没改」：同一张清单')}</text>
         {/if}
       {/if}
 

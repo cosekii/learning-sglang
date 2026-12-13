@@ -82,29 +82,29 @@ app 到底什么时候去看？
 
 ## Step 4 · 什么时候去看
 
-> **一句话：** 只讲按计划跑的后台检查：启动一分钟后定时器叫醒它一次，之后每小时一次；叫醒只问上次成功的检查是不是满一天了，满一天才真的去看。
+> **一句话：** 只讲这个 app 自己按时跑的检查：启动一分钟后定时器叫醒它一次，之后每小时一次；叫醒只问上次成功的检查是不是满一天了，满一天才真的去看。
 
 ### 图上是什么
 
-- `LAUNCH`：启动一分钟后定时器叫醒按计划的后台检查。叫醒不等于去看。
-- `EVERY HOUR`：每小时再叫醒一次；每次叫醒只问「上次成功的检查是不是满一天了」。
-- `SCHEDULED EVERY 24 HOURS`：这是那次定时检查的规则，上次成功的检查满一天才看，否则就等。24 小时内重启会被叫醒，但不发请求。
-- 这条时钟不是所有检查的规则：手动点 `Check for Updates…`、以及切换 Beta 更新时的那次重查，都立刻就跑，成功也会重置这条定时。
-- `THE SAME LIST`：清单没变时，靠存下的 ETag，GitHub 回 304 没改，所以不重新下载，这一次几乎不花什么。
-- `GIVE UP`：10 秒超时；错过一次就安静地算了。
+- 一颗 `app 自己跑的检查`（app 按计划跑的后台检查）胶囊画在时间线上；只有定时器叫醒它时，它才移动。
+- 启动一分钟后定时器叫醒它。`离上次成功` 写着 `23 h`，所以这次叫醒问「满一天了吗」，答案是没有，于是 `跳过`、`不发请求`。
+- 过一小时又把它叫醒。这时 `离上次成功` 写着 `24 h`，所以这次叫醒 `去看`：一支箭头指向 `GITHUB`。
+- GitHub 靠存下的 ETag 回 `304` 没改：`同一张清单`，`304 · 不重新下载`。
+- 另一张卡画失败的看：`10 秒没回应`，就 `安静地放弃`。
+- 页脚说你自己点 `Check for Updates…`、或切换 Beta 更新，会立刻看；成功就重置这一天。
 
 ### 图上的数字
 
 | 值 | 意思 |
 |---|---|
 | 1 分钟 | 定时器第一次叫醒这次定时检查，不是一次看 |
-| 1 小时 | 定时器多久再叫醒一次 |
-| 24 小时 | 距上一次任意一种成功检查至少这么久 |
+| 1 小时 | 两次叫醒之间隔的时间 |
+| 23 h → 24 h | 再叫醒一次就满一天（23 = 24 − 1），所以这次去看 |
 | 10 秒 | 一次看的超时 |
 
 ### 代码里
 
-`releaseFirstWait = time.Minute`、`releaseTick = time.Hour`、`releaseEvery = 24 * time.Hour`（`Voxt/updates_github.go:51-56`）。`watchReleases` 先等第一次，再每小时发一次叫醒（代码里叫 tick）（`:427-437`）。叫醒只走到 `autoCheckReleases`：检查关着、或 `time.Since(Updates.LastCheck) < releaseEvery` 时它直接返回、不看（`:395-406`）。每次成功的手动或后台 `check` 都写 `LastCheck`（`:297-326`），所以 24 小时内重启会被叫醒但不请求（`TestReleaseAutoCheck`，`Voxt/updates_github_test.go:367-383`）。`CheckNow` 是手动检查，立刻就跑（`:253`）；切换 Beta 更新时，`setBeta` 也立刻起一次后台检查（`Voxt/updates.go:238-250`）；它们的成功同样重置这条定时。`releaseTimeout = 10 * time.Second` 限住一次看（`:48-49`）。`fetchReleases` 带上存下的 ETag 作 `If-None-Match`，把 304 当成「没有新清单」（`:134-165`）。节奏来自代码；时钟这张图是本章画的。
+`releaseFirstWait = time.Minute`、`releaseTick = time.Hour`、`releaseEvery = 24 * time.Hour`（`Voxt/updates_github.go:51-56`）。`watchReleases` 先等第一次，再每小时发一次叫醒（代码里叫 tick）（`:427-437`）。叫醒只走到 `autoCheckReleases`：检查关着、或 `time.Since(Updates.LastCheck) < releaseEvery` 时它直接返回、不发请求；台上的 23 h 叫醒跳过，24 h 叫醒才去看（`:395-406`）。每次成功的手动或后台 `check` 都写 `LastCheck`（`:297-326`），所以 24 小时内重启会被叫醒但不请求（`TestReleaseAutoCheck`，`Voxt/updates_github_test.go:367-383`）。`CheckNow` 是手动检查，立刻就跑（`:253`）；切换 Beta 更新时，`setBeta` 也立刻起一次后台检查（`Voxt/updates.go:238-250`）；它们的成功同样重置这条定时。`releaseTimeout = 10 * time.Second` 限住一次看（`:48-49`）。`fetchReleases` 带上存下的 ETag 作 `If-None-Match`，把 304 当成「没有新清单」（`:134-165`）。节奏来自代码；时钟这张图是本章画的。
 
 ### 下一步
 
