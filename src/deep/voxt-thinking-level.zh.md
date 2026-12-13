@@ -34,21 +34,21 @@
 ### 台上有什么
 
 - 浮窗在屏幕下方，所以菜单开在它上面，右边和浮窗对齐。
-- 第一行是打勾的「中（默认）」：服务本来就会用这一档。
-- 下面是临时可选的档：低、中、高。光标移到「低」，那一行被选中。
+- 第一行是「中（默认）」，标着「当前」：服务本来就会用这一档。
+- 一条分隔线下面才是只给这次请求选的档：低、中、高。设置这一行加框，表示它就是现在生效的那一档。
 - 服务按 token 计的话，这里会是预算行；按 effort 计的话，会是它支持的档名。
 
 ### 台上的数字
 
 | 值 | 含义 |
 |---|---|
-| 1 行设置 | 服务自己的档，写出名字并打勾 |
+| 1 行设置 | 服务自己的档，写出名字，标着「当前」 |
 | 3 个可选档 | 这个构造的服务有低、中、高 |
 | 4 行 | 设置一行加三个可选档 |
 
 ### 在代码里
 
-`thinkLevels` 先放一个 nil 档，渲染成服务的设置并加 `(default)`（`session_overlay_menu_state.go:97-118,164-189`）；再按 `capabilities.Efforts` 加上关闭、开启、每一档 effort，或 1,024／4,096／16,384 token 的预算档。`thinkLevelTitle` 用 `settingLevel(generation)` 给 nil 档起名，所以第一行写「高（默认）」，不写「按设置」（`:164-189`）。`togglePillThinkMenu` 打开菜单，浮窗在屏幕下方时画在它上面，在上方时画在下面（`session_e2e_pill_think_test.go:16-93`）。三个可选档和第一行的勾与代码一致；低、中、高这个组合是本章的构造例子。
+`thinkLevels` 先放一个 nil 档，渲染成服务的设置并加 `(default)`（`session_overlay_menu_state.go:97-118,164-189`）；再按 `capabilities.Efforts` 加上关闭、开启、每一档 effort，或 1,024／4,096／16,384 token 的预算档。`buildSessionMenuViewState` 把档位等于这次请求当前档的那一行标成选中（`:64-77`）；还没另选时，选中的就是 nil 的设置行。`thinkLevelTitle` 用 `settingLevel(generation)` 给 nil 档起名，所以第一行写「高（默认）」，不写「按设置」（`:164-189`）。`togglePillThinkMenu` 打开菜单，浮窗在屏幕下方时画在它上面，在上方时画在下面（`session_e2e_pill_think_test.go:16-93`）。设置第一行和三个可选档与代码一致；低、中、高这个组合是本章的构造例子。
 
 ### 下一步
 

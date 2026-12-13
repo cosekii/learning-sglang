@@ -34,21 +34,21 @@ What is in the menu that the small label opens?
 ### On the stage
 
 - The pill sits at the bottom of the screen, so the menu opens above it, right edges lined up.
-- The first row is `Medium (default)`, ticked: it is the setting the service would use anyway.
-- Below it are the one-off levels: `Low`, `Medium`, `High`. The cursor moves to `Low`, and that row is highlighted.
+- The first row is `Medium (default)`, marked `current`: it is the setting the service would use anyway.
+- A divider separates it from the levels for this request only: `Low`, `Medium`, `High`. The setting row is outlined to show it is the level in force.
 - A service that takes tokens instead would show budget rows; a service that takes efforts would show its effort names.
 
 ### The numbers on the stage
 
 | Value | Meaning |
 |---|---|
-| 1 setting row | the service's own level, named, ticked |
+| 1 setting row | the service's own level, named, marked `current` |
 | 3 offered levels | Low, Medium, High in this constructed service |
 | 4 rows | the setting plus the three one-off levels |
 
 ### In code
 
-`thinkLevels` prepends a nil level, rendered as the service's setting with `(default)` (`session_overlay_menu_state.go:97-118,164-189`). It then adds `Off` and `On`, each effort in `capabilities.Efforts`, or the budget steps 1,024 / 4,096 / 16,384 tokens. `thinkLevelTitle` names a nil level from `settingLevel(generation)`, so the first row is `High (default)` rather than `As in settings` (`:164-189`). `togglePillThinkMenu` opens the menu, and the overlay lays it out above the pill when the pill is at the bottom and below it when the pill is at the top (`session_e2e_pill_think_test.go:16-93`). The three offered levels and the tick on the first row match the code; the choice of Low, Medium and High is this example's.
+`thinkLevels` prepends a nil level, rendered as the service's setting with `(default)` (`session_overlay_menu_state.go:97-118,164-189`). It then adds `Off` and `On`, each effort in `capabilities.Efforts`, or the budget steps 1,024 / 4,096 / 16,384 tokens. `buildSessionMenuViewState` marks the row whose level equals the request's current level as selected (`:64-77`); with no override that is the nil setting row. `thinkLevelTitle` names a nil level from `settingLevel(generation)`, so the first row is `High (default)` rather than `As in settings` (`:164-189`). `togglePillThinkMenu` opens the menu, and the overlay lays it out above the pill when the pill is at the bottom and below it when the pill is at the top (`session_e2e_pill_think_test.go:16-93`). The setting-first row and the three offered levels match the code; the choice of Low, Medium and High is this example's.
 
 ### Next
 

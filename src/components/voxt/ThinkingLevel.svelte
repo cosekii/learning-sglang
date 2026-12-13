@@ -20,8 +20,8 @@
     caption: `Some models think longer before answering. Changing a running request’s level costs ${VOXT_THINK_REQUESTS} requests and throws ${VOXT_THINK_REQUESTS - VOXT_THINK_PASTES} answer away.`,
     captionZh: `有些模型回答前会多想一会儿。把正在跑的请求换一档，要发 ${VOXT_THINK_REQUESTS} 次请求，丢掉 ${VOXT_THINK_REQUESTS - VOXT_THINK_PASTES} 个回答。`,
   }, {
-    caption: 'Tap the level and a menu opens beside the pill. The first row is your service setting; the rest are one-off levels for this request.',
-    captionZh: '点一下这档，浮窗旁边弹出菜单。第一行是服务的设置；其余几行是这一次请求的一次性档。',
+    caption: 'Tap the level and a menu opens beside the pill. The first row is the service’s setting; the rest are levels for this request only.',
+    captionZh: '点一下这档，浮窗旁弹出菜单。第一行是服务的设置；其余几行只给这次请求选。',
   }, {
     caption: 'Pick a level and the running request stops. The draft clears, and the same whole text is asked again at that level.',
     captionZh: '选一档，正在跑的请求就停下。草稿清空，同样整段文字按这一档重问一次。',
@@ -37,8 +37,8 @@
     en: 'A language-model settings card says the service thinks at Medium by default, used unless a request picks another level. Below it, the pill has a small label at the end of its row reading Thinking level: Medium (default). A dashed line joins the small label to the settings card, because the small label shows that same setting. At the bottom, a level chip and a dashed line sample are the legend: accent marks the level and the line that shows the same setting.',
     zh: '一张语言模型设置卡写着这个服务默认用「中」思考。下面，整理中的浮窗一行末尾多一个小牌子「思考强度：中（默认）」。一条虚线把小牌子连回设置卡，因为小牌子显示的就是这个设置。',
   }, {
-    en: 'The pill at the bottom of the screen carries a small label reading Thinking level: Medium (default). A click opens a menu above the pill, right-aligned with it. The first row is Medium (default), ticked; below it are Low, Medium and High. The cursor moves to Low and highlights it.',
-    zh: '屏幕下方的浮窗上有一个「思考强度：中（默认）」小牌子。点一下，浮窗上面弹出一个和它右边对齐的菜单。第一行是打勾的「中（默认）」，下面是低、中、高。光标移到「低」并选中它。',
+    en: 'The pill at the bottom of the screen carries a small label reading Thinking level: Medium (default). A click opens a menu above the pill, right-aligned with it. The first row is Medium (default), marked current. Below it are the levels Low, Medium and High, for this request only.',
+    zh: '屏幕下方的浮窗上有一个「思考强度：中（默认）」小牌子。点一下，浮窗上面弹出一个和它右边对齐的菜单。第一行是「中（默认）」，标着「当前」。下面是低、中、高三档，只给这次请求选。',
   }, {
     en: 'One whole dictation text waits on the left. Two request cards follow. Request one runs at the service default and its bar stops part way, greyed and crossed out. The pill clears its draft and its small label now reads Thinking level: Low. Request two starts from the beginning with the same whole text, at Low.',
     zh: '左边是同一整段听写文字。右边跟着两张请求卡。请求 1 用服务默认在跑，进度条走到一半就变灰并被划掉。浮窗清空草稿，小牌子改写成「思考强度：低」。请求 2 带着同一整段文字和「低」，从头开始跑。',
@@ -185,7 +185,7 @@
         <text x={phone ? 156 : 442} y={H - 10} class="detail">{t('same setting', '同一个设置')}</text>
       {:else if step === 1}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('OPEN THE LEVEL MENU', '打开强度菜单')}</text>
-        <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('first row = the service setting', '第一行 = 服务自己的设置')}</text>
+        <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('first row = the setting; the rest = this request', '第一行 = 服务的设置；其余只对这次请求')}</text>
 
         {#if phone}
           {#if phase >= 1}
@@ -194,10 +194,11 @@
             {#each Array.from({ length: VOXT_THINK_DEMO_MENU_ROWS }, (_, n) => n) as i}
               {@const y = 96 + i * 38}
               {@const label = i === 0 ? t(`${settingName()} (default)`, `${settingName()}（默认）`) : t(LEVELS[i - 1].en, LEVELS[i - 1].zh)}
-              <rect x="24" y={y} width="252" height="32" rx="6" fill={phase >= 2 && i === 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 && i === 1 ? 'var(--accent)' : 'var(--line)'} />
+              <rect x="24" y={y} width="252" height="32" rx="6" fill={phase >= 2 && i === 0 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 && i === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 2 && i === 0 ? 2 : 1} />
               <text x="38" y={y + 21} class={i === 0 ? 'detail strong' : 'detail'}>{label}</text>
-              {#if i === 0}<text x="262" y={y + 21} text-anchor="end" class="detail accent">✓</text>{/if}
+              {#if i === 0}<text data-step2-current={phase >= 2 ? 'outlined' : 'plain'} x="262" y={y + 21} text-anchor="end" class="detail accent">{t('current', '当前')}</text>{/if}
             {/each}
+            <line x1="26" y1="131" x2="274" y2="131" stroke="var(--line)" />
           {/if}
 
           <rect x="12" y="278" width="276" height="76" rx="12" fill="var(--bg)" stroke="var(--fg)" />
@@ -214,11 +215,11 @@
             {#each Array.from({ length: VOXT_THINK_DEMO_MENU_ROWS }, (_, n) => n) as i}
               {@const y = 160 + i * 32}
               {@const label = i === 0 ? t(`${settingName()} (default)`, `${settingName()}（默认）`) : t(LEVELS[i - 1].en, LEVELS[i - 1].zh)}
-              <rect x="332" y={y} width="226" height="28" rx="6" fill={phase >= 2 && i === 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 && i === 1 ? 'var(--accent)' : 'var(--line)'} />
+              <rect x="332" y={y} width="226" height="28" rx="6" fill={phase >= 2 && i === 0 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 && i === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 2 && i === 0 ? 2 : 1} />
               <text x="344" y={y + 19} class={i === 0 ? 'detail strong' : 'detail'}>{label}</text>
-              {#if i === 0}<text x="546" y={y + 19} text-anchor="end" class="detail accent">✓</text>{/if}
+              {#if i === 0}<text data-step2-current={phase >= 2 ? 'outlined' : 'plain'} x="546" y={y + 19} text-anchor="end" class="detail accent">{t('current', '当前')}</text>{/if}
             {/each}
-            <text x="320" y="320" class="detail" fill="var(--muted)">{t('right edge lined up with the pill', '右边和浮窗对齐')}</text>
+            <line x1="334" y1="190" x2="556" y2="190" stroke="var(--line)" />
           {/if}
 
           <rect x="150" y="352" width="420" height="64" rx="14" fill="var(--bg)" stroke="var(--fg)" />
@@ -230,7 +231,7 @@
             <circle cx="473" cy="383" r="12" fill="none" stroke="var(--accent)" stroke-width="2" />
           {/if}
 
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('the menu opens above the pill at the bottom of the screen', '浮窗在屏幕下方时，菜单开在它上面')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('the menu opens above the pill at the bottom; right edges line up', '浮窗在屏幕下方时，菜单开在它上面，右边对齐')}</text>
         {/if}
       {:else if step === 2}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('ASK AGAIN FROM THE START', '从头再问一次')}</text>
