@@ -87,7 +87,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [560, 560, 266, 660, 600] : [420, 470, 470, 470, 460])[step]);
+  const H = $derived((phone ? [560, 560, 275, 660, 600] : [420, 470, 470, 470, 460])[step]);
 
   const PHASE_COUNTS = [2, 3, 4, 4, 4];
   const PHASE_MS = 1100;
@@ -272,7 +272,7 @@
           <text x="24" y="226" class="detail" fill="var(--eos)">{t('× older session\'s late result', '× 更早会话迟到的结果')}</text>
           <text x="24" y="242" class="detail" fill="var(--muted)">{t('only this try\'s session counts', '只认这次试用启动的那次会话')}</text>
 
-          <text x={W / 2} y={H - 8} text-anchor="middle" class="footnote">{t('controls wait · closing cancels the try', '试用时按钮按不动 · 关掉会取消试用')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('controls wait · closing cancels the try', '试用时按钮按不动 · 关掉会取消试用')}</text>
         {:else}
           <rect x="24" y="76" width="430" height="280" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="42" y="102" class="boxtitle">{t('TRY · TRANSCRIBE', '试用 · 转写')}</text>
