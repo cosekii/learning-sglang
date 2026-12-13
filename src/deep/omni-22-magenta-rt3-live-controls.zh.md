@@ -55,7 +55,7 @@ $$\text{apply when }u\leq a_n$$
 ### 图上是什么
 
 - 历史是下一份回答要读取的早前模型工作。本步跟随两个历史字段。`previous_tokens = A3` 是回答输入 A3 时产生的模型 tokens 的简写；tokens 是模型数值，不是 PCM 声音。`frame_index = 4` 是下一帧的编号，从 0 开始数。
-- 同一份 A3 回答还有音频形式。单独的 `A3 SOUND` 卡是已经发给 app 的声音。它不是 `previous_tokens` 记录，控制更新也不会改写这份已发出的音频。
+- 同一份 A3 回答还有音频形式。单独的 `A3 SOUND` 卡是已经发给 app 的声音。它不是 `previous_tokens` 记录，控制更新也不会改写这份已发出的音频。这里的「发出」是交给输出路径，不是已经从客户端喇叭播出来。`MagentaRT3Hooks.append_batch` 把这一帧转成 PCM16，调用 `append.context.emit(TimedChunk(AUDIO, …))`，再推进 `emitted_samples`；`MagentaRT3OutputConverter` 把非空 payload 转成 `AudioDelta`（`session_hooks.py:282-330`；`realtime.py:87-108`；`docs/cookbook/magenta_rt3.md:37`）。
 - configure 前，role 和 style 是 `—`，表示没有选择 role 或 style；源码把这些值叫作 masked。默认 seed 是 42。configure 写入公开更新包：role `drums`、12 个都是 3 的 style 值、seed `1,234`。源码把这份 style 记录写成 `[3] × 12`。台上，style 是引导音乐的数字，seed 是模型随机选择的起始数字。
 - 历史面板保留 seq=4 的状态：`previous_tokens = A3` 和 `frame_index = 4`。configure 保留两者。随后 seq=5 读取输入 A5、新控制和这份 A3 历史，生成 A4。另一行记录 seq=5 后的状态：A4 tokens 和 `frame_index = 5`。保留历史不是冻结历史：configure 在 A4 前保留它，A4 这一步再让它前进。
 
@@ -101,4 +101,4 @@ $$\mathrm{A4}=\operatorname{step}(\mathrm{A5},C_1,H_4),\qquad H_5=(\mathrm{A4},5
 
 规划中的第 3 步沿用这条流，追问 role、style 和输入音频对 A5 的影响各有多强。它将介绍公开参数表里的三个 guidance scales。后续步尚未 ready。
 
-以下来源位于 `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`：`docs/cookbook/magenta_rt3.md:35,108-123`；`sglang_omni/models/magenta_rt3/engine.py:114-149`；`sglang_omni/models/magenta_rt3/components/depthformer.py:378-441,444-455,515-518,539-594`；`tests/unit_test/magenta_rt3/test_session_hooks.py:213-242`。
+以下来源位于 `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`：`docs/cookbook/magenta_rt3.md:35-37,108-123`；`sglang_omni/models/magenta_rt3/engine.py:114-149`；`sglang_omni/models/magenta_rt3/session_hooks.py:282-330`；`sglang_omni/models/magenta_rt3/realtime.py:87-108`；`sglang_omni/models/magenta_rt3/components/depthformer.py:378-441,444-455,515-518,539-594`；`tests/unit_test/magenta_rt3/test_session_hooks.py:213-242`。

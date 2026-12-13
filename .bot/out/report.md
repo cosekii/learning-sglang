@@ -16,6 +16,15 @@ PNG 未目检，真实儿童冷读与人工视觉未跑；Ch.43 仍 `ready:false
 已推 `667e569e` 到 `origin/tutorials`。
 ---
 
+## 2026-12-13 12:25 PST · lane k1 · Omni Ch.22 Step 2 跟进：独立文字代理与图像边界
+
+- **声音出处**：双语 deep 的 A3 SOUND 说明补上实际输出链：`session_hooks.py:282-330` 把帧转成 PCM16，调用 `append.context.emit(TimedChunk(AUDIO, …))` 并推进 `emitted_samples`；`realtime.py:87-108` 把非空 payload 转成 `AudioDelta`。台上「发出」只指进入输出路径，不声称客户端已经播放。
+- **独立文字代理**：本地 `qwen3:30b-a3b-instruct-2507-q4_K_M` 只读 Step 1→2 的 caption＋stage，未给 drawer、prose、源码或作者解释。原始 HTTP／API JSON 保存在 `.bot/out/omni22-independent/coldread-s2.json`；模型回答 `UNKNOWN TERMS: NONE`、`UNCHECKABLE NUMBERS: NONE`、`MECHANISM HOLES: NONE`、`CONTRADICTIONS: NONE`、`PASS, 0 unresolved content holes`。这是本地代理证据，不是实际儿童冷读。
+- **图像代理未形成通过结论**：本地 `qwen2.5vl:7b` 对指定英文桌面与中文 390 px 终相及早晚相共 6 次请求均 HTTP 200，原始 JSON 在 `.bot/out/omni22-independent/visual-s2.json`。英文布局回答 overlap/crop/sub10px 均 NO；中文 390 px 却报 1 处标题重叠、按钮裁切与不明小字，并对控制变化给出错误的字段对应。2 倍图复查原答保存在 `.bot/out/omni22-independent/visual-recheck-s2-zh390.json`，仍重复与 DOM 几何不一致的裁切／重叠判断。当前写作模型不能读 PNG，DOM 探针为 0 overlap／0 overflow、最低手机 **10.591974 CSS px**，但不能用这些机械结果冒充人眼结论。故 **R6、#4／#5、可靠视觉检查和真实儿童冷读仍 unrun，交主人目检**，不声称 Step 2 完整通过。
+- **复查与状态**：`npm run build` **135 页**、deep-check 2 步、zh-check all clear、Step 2 定向审计 **46 states＋8 deep、failures=[]**；`src/omni/chapters.ts` 最终保持 `ready:false`，`transcript/README.md` 零 diff。下一单元按主人指定制作 Step 3，视觉与真实儿童门保持未决。
+
+---
+
 ## 2026-12-13 12:17 PST · lane k1 · Omni Ch.22 Step 2：新控制接着旧历史生成 A4
 
 - **范围与选单**：开始 HEAD＝`93d39f93`，工作树干净。direction 指定的 Omni-114 已有已推材料，上一报告明确接续 **Ch.22 Step 2**，因此不返工待审批次。本单元只制作 Step 2 和 Step 1→2 接缝，同步共享数字、双语 deep／MDX、规划状态、定向审计、生成 transcript 和本报告；不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/omni/chapters.ts` 与 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
