@@ -87,7 +87,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [560, 560, 600, 660, 600] : [420, 470, 470, 470, 460])[step]);
+  const H = $derived((phone ? [560, 560, 266, 660, 600] : [420, 470, 470, 470, 460])[step]);
 
   const PHASE_COUNTS = [2, 3, 4, 4, 4];
   const PHASE_MS = 1100;
@@ -247,44 +247,38 @@
         <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('its own session, ended with a result', '它自己那次会话带着结果结束')}</text>
 
         {#if phone}
-          <rect x="12" y="62" width="276" height="268" rx="9" fill="var(--bg)" stroke="var(--line)" />
-          <text x="26" y="84" class="boxtitle">{t('TRY · TRANSCRIBE', '试用 · 转写')}</text>
+          <rect x="10" y="50" width="280" height="200" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="24" y="66" class="boxtitle">{t('TRY · TRANSCRIBE', '试用 · 转写')}</text>
           {#each [{ en: 'Start', zh: '开始' }, { en: 'Record', zh: '录音' }, { en: 'Work', zh: '处理' }, { en: 'Done', zh: '完成' }] as st, i}
-            <rect x={24 + i * 66} y="98" width="58" height="30" rx="15" fill={i === Math.min(phase, 3) ? 'var(--accent)' : 'var(--bg)'} stroke={i <= Math.min(phase, 3) ? 'var(--accent)' : 'var(--line)'} />
-            <text x={53 + i * 66} y="117" text-anchor="middle" class="tag" fill={i === Math.min(phase, 3) ? 'white' : 'var(--muted)'}>{t(st.en, st.zh)}</text>
+            <rect x={16 + i * 66} y="74" width="58" height="22" rx="11" fill={i === Math.min(phase, 3) ? 'var(--accent)' : 'var(--bg)'} stroke={i <= Math.min(phase, 3) ? 'var(--accent)' : 'var(--line)'} />
+            <text x={45 + i * 66} y="89" text-anchor="middle" class={i === Math.min(phase, 3) ? 'tag onbox' : 'tag'}>{t(st.en, st.zh)}</text>
           {/each}
           {#if phase === 0}
-            <text x="26" y="166" class="detail">{t('press Start, or the shortcut', '按「开始」，或按快捷键')}</text>
+            <text x="24" y="112" class="detail">{t('press Start, or the shortcut', '按「开始」，或按快捷键')}</text>
           {:else if phase === 1}
-            <text x="26" y="166" class="detail" fill="var(--gen)">{t('recording: listening', '录音：在听')}</text>
+            <text x="24" y="112" class="detail" fill="var(--gen)">{t('recording: listening', '录音：在听')}</text>
           {:else if phase === 2}
-            <text x="26" y="166" class="detail" fill="var(--gen)">{t('working: the model runs', '处理：模型在跑')}</text>
+            <text x="24" y="112" class="detail" fill="var(--gen)">{t('working: the model runs', '处理：模型在跑')}</text>
           {:else}
-            <text x="26" y="166" class="detail" fill="var(--accent)">{t('done: it has a result', '完成：有结果了')}</text>
+            <text x="24" y="112" class="detail" fill="var(--accent)">{t('done: it has a result', '完成：有结果了')}</text>
           {/if}
-          <rect x="26" y="186" width="248" height="58" rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="38" y="208" class="boxtitle">{t('RESULT', '结果')}</text>
-          <text x="38" y="230" class="mono">{phase >= 3 ? 'hello world' : '—'}</text>
-          <text x="26" y="276" class="detail" fill="var(--muted)">{t('a try keeps nothing', '试用什么都不留下')}</text>
-          <text x="26" y="300" class="detail" fill="var(--muted)">{t('nothing inserted, no history', '不插入，也不写历史')}</text>
+          <rect x="16" y="120" width="268" height="22" rx="6" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="26" y="135" class="detail strong">{t('RESULT ', '结果 ')}{phase >= 3 ? 'hello world' : '—'}</text>
+          <text x="24" y="156" class="detail" fill="var(--muted)">{t('a try keeps nothing: nothing inserted, no history', '试用什么都不留下：不插入，也不写历史')}</text>
+          <line x1="16" y1="164" x2="284" y2="164" stroke="var(--line)" />
+          <text x="24" y="178" class="boxtitle">{t('GUIDE · STEP 4 OF 7 · ', '引导 · 第 4 / 7 步 · ')}{t('Transcribe', '转写')} {phase >= 3 ? '✓' : ''}</text>
+          <text x="24" y="194" class="detail" fill="var(--muted)">{t('not counted:', '不算数：')}</text>
+          <text x="24" y="210" class="detail" fill="var(--eos)">{t('× key press · other feature', '× 按键 · 别的功能')}</text>
+          <text x="24" y="226" class="detail" fill="var(--eos)">{t('× older session\'s late result', '× 更早会话迟到的结果')}</text>
+          <text x="24" y="242" class="detail" fill="var(--muted)">{t('only the session started with Start counts', '只认「开始」开出的那次会话')}</text>
 
-          <rect x="12" y="342" width="276" height="198" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="26" y="364" class="boxtitle">{t('THE GUIDE · STEP 4 OF 7', '引导 · 第 4 / 7 步')}</text>
-          <text x="26" y="392" class="detail">{t('Transcribe', '转写')} {phase >= 3 ? '✓' : ''}</text>
-          <text x="26" y="422" class="detail" fill="var(--muted)">{t('does not count:', '不算数：')}</text>
-          <text x="26" y="446" class="detail" fill="var(--eos)">{t('× a key press', '× 按一下键')}</text>
-          <text x="26" y="470" class="detail" fill="var(--eos)">{t('× another feature', '× 别的功能')}</text>
-          <text x="26" y="494" class="detail" fill="var(--eos)">{t('× an older session', '× 更早的会话')}</text>
-          <text x="26" y="518" class="detail" fill="var(--muted)">{t('only the session Start began counts', '只认「开始」开出的那次会话')}</text>
-
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('the step controls wait while a try runs', '试用跑着时，步骤按钮按不动')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('closing the guide cancels the try', '关掉引导会取消试用')}</text>
+          <text x={W / 2} y={H - 8} text-anchor="middle" class="footnote">{t('controls wait · closing cancels the try', '试用时按钮按不动 · 关掉会取消试用')}</text>
         {:else}
           <rect x="24" y="76" width="430" height="280" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="42" y="102" class="boxtitle">{t('TRY · TRANSCRIBE', '试用 · 转写')}</text>
           {#each [{ en: 'Start', zh: '开始' }, { en: 'Recording', zh: '录音' }, { en: 'Working', zh: '处理' }, { en: 'Done', zh: '完成' }] as st, i}
             <rect x={42 + i * 100} y="120" width="86" height="34" rx="17" fill={i === Math.min(phase, 3) ? 'var(--accent)' : 'var(--bg)'} stroke={i <= Math.min(phase, 3) ? 'var(--accent)' : 'var(--line)'} />
-            <text x={85 + i * 100} y="141" text-anchor="middle" class="tag" fill={i === Math.min(phase, 3) ? 'white' : 'var(--muted)'}>{t(st.en, st.zh)}</text>
+            <text x={85 + i * 100} y="141" text-anchor="middle" class={i === Math.min(phase, 3) ? 'tag onbox' : 'tag'}>{t(st.en, st.zh)}</text>
           {/each}
           {#if phase === 0}
             <text x="42" y="190" class="detail">{t('press Start, or the feature\'s own shortcut', '按「开始」，或这个功能自己的快捷键')}</text>
@@ -310,7 +304,7 @@
           <text x="486" y="222" class="detail" fill="var(--eos)">{t('× a key press', '× 按一下键')}</text>
           <text x="486" y="248" class="detail" fill="var(--eos)">{t('× another feature\'s shortcut', '× 别的功能的快捷键')}</text>
           <text x="486" y="274" class="detail" fill="var(--eos)">{t('× an older session\'s late result', '× 更早会话迟到的结果')}</text>
-          <text x="486" y="316" class="detail" fill="var(--muted)">{t('only the session Start began counts', '只认「开始」开出的那次会话')}</text>
+          <text x="486" y="316" class="detail" fill="var(--muted)">{t('only the session started with Start counts', '只认「开始」开出的那次会话')}</text>
           <text x="486" y="342" class="detail" fill="var(--muted)">{t('closing cancels the try', '关掉就取消试用')}</text>
 
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('the step controls wait while a try runs', '试用跑着时，步骤按钮按不动')}</text>

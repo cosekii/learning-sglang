@@ -44,7 +44,7 @@ Step 3 shows a try and the check it earns.
 
 - One try runs as a real `Transcribe` session: `Start`, then recording, then the model working, then done with the result `hello world` (`onboarding.go:168-182`; the result is the constructed sample from Ch. 1).
 - The try keeps nothing: it is started with `Try: true`, so nothing is inserted and no history entry is written (`onboarding.go:168-177`; `session.StartRequest.Try`).
-- Only when the session `Start` began reaches `Done` with a non-empty result does the guide mark the step. The stage names three things that do not count: a key press, another feature's shortcut, and an older session's late result (`onboarding.go:207-217`).
+- Only when the session started with `Start` reaches `Done` with a non-empty result does the guide mark the step. The stage names three things that do not count: a key press, another feature's shortcut, and an older session's late result (`onboarding.go:207-217`).
 - While a try runs, the step controls cannot move to another step; closing the guide cancels the running try (`onboarding.go:220-240`; the stage says both).
 
 ### In the sources
