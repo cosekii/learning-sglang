@@ -205,7 +205,7 @@ $$\mathrm{reject}(id)\iff id\in\mathrm{aborted}$$
 
 ### 代入图上的数
 
-取消后，$A\in\mathrm{aborted}$，所以 $\mathrm{reject}(A)$ 成立。$D\notin\mathrm{aborted}$，所以 D 不会被这项检查拒绝；本例的其他准入检查也通过。
+取消后，$A\in\mathrm{aborted}$，所以 $\mathrm{reject}(A)$ 成立。$D\notin\mathrm{aborted}$，所以 D 不会被这项 stage 名字检查拒绝。本例不说明 D 是否通过队列准入、`max_in_flight` 或注册，也不说明它是否会执行。
 
 ### 源码里的广播与清理
 

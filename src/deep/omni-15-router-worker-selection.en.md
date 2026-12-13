@@ -245,7 +245,7 @@ B's lease owns both its ordinary active +1 and the additional session permit. Dr
 
 ### Next
 
-The map ends with the worker chosen for one ordinary HTTP response. The last step follows that worker through a post-commit reset.
+This example selects WebSocket worker B. B's lease holds active +1 and the second session permit. The last step starts a separate ordinary HTTP example: it selects C, then follows C through a post-commit reset.
 
 Sources: `sglang_omni_router/src/worker_pool/profile.rs:15-82,133-139`; `sglang_omni_router/src/worker_pool/mod.rs:338-463,499-541,635-644,792-801,942-977`; `sglang_omni_router/src/worker_pool/admission.rs:66-87`.
 

@@ -205,7 +205,7 @@ $$\mathrm{reject}(id)\iff id\in\mathrm{aborted}$$
 
 ### The numbers on the stage
 
-After abort, $A\in\mathrm{aborted}$, so $\mathrm{reject}(A)$ is true. $D\notin\mathrm{aborted}$, so this check does not reject D; the example's other admission checks also pass.
+After abort, $A\in\mathrm{aborted}$, so $\mathrm{reject}(A)$ is true. $D\notin\mathrm{aborted}$, so this stage-side name check does not reject D. This example says nothing about queue admission, `max_in_flight`, registration, or whether D executes.
 
 ### Broadcast and cleanup in the source
 

@@ -1,3 +1,15 @@
+## 2026-12-13 06:37 PST · lane k1 · Omni-54／60：收窄名字检查与 Step 8→9 例型接缝
+
+- **范围与选单**：开始 HEAD＝`a0d06aec`，工作树干净。Direction 指定的 Omni-114 及本书开放 P0／P1 已有已推待审材料，不重复返工；Ch.16–20 保持 draft。本轮按规则最多处理两个 P2，只修 **Omni-54** 与 **Omni-60** 的双语 deep，共 4 个教程文件，不改舞台、MDX、transcript、其他书或 `.bot/memory/`。新增／关闭协调 finding **0／0**，两项均由协调台账保持开放。
+- **Omni-54**：Ch.3 Step 4 现在只说 D 通过 stage 的取消名字检查，不再声称其他准入检查也通过；双语明确本例不证明队列准入、`max_in_flight`、注册或执行结果。组件、MDX 与 pinned `stage/runtime.py:732-743@91d06c70` 原本就只支持这项名字检查，因此未改舞台。
+- **Omni-60**：Ch.15 Step 8 的 `Next` 先收束当前 WebSocket worker B：凭证持有活跃数 +1 与第二个 session permit；再明确 Step 9 另起普通 HTTP 例子，选择 C 并跟随 C 的 post-commit reset，不再把 B 偷换成 C 或混写协议。双语与 Step 9、组件及 MDX 一致。
+- **复审与评分边界**：`pstack-reviewer` 因配置模型不存在未运行；general fallback 完成 scoped nonvisual review，**两项均 GO，剩余 must-fix 0、内容洞 0**，双语事实等价。这不是协调 verdict、真实儿童冷读或完整 EVAL 分数；本轮只改 deep，未重评舞台 R6、#4／#5 或动画 census。
+- **机械门**：`npm run build` **132 页**通过；两章 deep-check 均 **ok（9 steps）**，目标 Steps 4／8 readability 均 **0 机械问题**，英中整章及目标中文步 mobile 在 360／390／430 px 均 **no layout breaks**，两章 zh-check 均 **all clear**，`git diff --check` 通过。正确 server 下两章 transcript 连跑 SHA 不变：Ch.3 `4040d504b5e524b7f91f824740cbd6296a93f555da79fe8ab4a31366d33935a5`，Ch.15 `de3b0975adb0120c5860f197f58f850d809ddf2092e9bf848e3a566231e00586`，生成文件零 diff。
+- **drawer 证据**：`.bot/out/omni-p2-deep/report.json` 记录 **16 entries、failures=[]**，覆盖两步 × 英中 × 1440／360／390／430；逐步断言新文案、旧句移除、counter／标题、drawer 打开与焦点、Tab 圈定、Esc 焦点返回及 body／document／caption overflow。三类最大 overflow 均为 **0**。代表图 `.bot/out/omni-p2-deep/03-request-binding-s4-en-1440.png` 与 `15-router-worker-selection-s8-en-1440.png` 已生成；当前模型不支持 PNG 输入，**PNG 视觉检查与真实儿童冷读 unrun**。
+- **环境与剩余**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 server 经验证 cwd 为本 lane，实际地址 **http://localhost:4962/learning-sglang/**，收尾停止。早前 4993 探针混入另一 lane server，且首条探针正则误删小写 `s`，这些结果全部丢弃，不作证据。下一单元继续按 direction／review 选尚无已推材料的 Omni 项，不自行关闭 finding 或把 draft 章改 ready。
+
+---
+
 ## 2026-12-13 04:42 PST · lane k2 · ML Systems Ch.45 Step 2：每个输入字节做多少计算
 
 - **范围与选单**：开始 HEAD＝`7d4df37c`，工作树干净。Direction 指定的 Ch.40 Step 4／TPOT 已由 `09bee2c4` 推送，Ch.40 Step 5、Ch.41–44 和 Ch.45 Step 1 也已完成；按上一轮 k2 报告续写 **Ch.45 Step 2**，只改本步、Step 1→2 接缝、共享数字、双语 deep／MDX、z2s-map、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。最新回归只有 `Uncaught (exit 1)`，没有可定位布局失败行。本章最终保持 `ready:false`，`src/ml-sys/chapters.ts` 与 `transcript/README.md` 最终零 diff。本轮修复既有协调 finding **0**，新增／关闭 finding **0／0**。

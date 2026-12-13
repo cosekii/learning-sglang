@@ -245,7 +245,7 @@ B 的凭证同时持有普通活跃数 +1 和额外的 session permit。凭证�
 
 ### 接下来
 
-这张地图最后回到一次普通 HTTP 响应选中的 worker。最后一步跟随这个 worker 经历提交后的 reset。
+本例选中 WebSocket worker B。B 的凭证同时持有活跃数 +1 和第二个 session permit。最后一步另起普通 HTTP 例子：选中 C，再跟随 C 经历提交后的 reset。
 
 来源：`sglang_omni_router/src/worker_pool/profile.rs:15-82,133-139`；`sglang_omni_router/src/worker_pool/mod.rs:338-463,499-541,635-644,792-801,942-977`；`sglang_omni_router/src/worker_pool/admission.rs:66-87`。
 
