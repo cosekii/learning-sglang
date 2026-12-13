@@ -15489,3 +15489,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **评分（代理分，非真实儿童／人眼）**：Step 2／3 易读 **R1–R6 各 2（12/12）**；原十二项 **23/24**，只缺 #4（读者在图上仍报裁切，且没有人工视觉）。两步都不记完成；真实儿童冷读与人工视觉仍未运行。
 - **提交**：`[d] Match the menu prose to its rows and keep the picture scores open`（组件、双语 deep、MDX、生成 transcript、本报告），推 `origin/tutorials`。
 - **下一步（本线）**：仍停在 Ch.41 Step 2／3，不开 Step 4；等 #4 的视觉证据或下一轮复审。Step 1 按 owner rule 不动，Voxt-116～125 继续暂缓、全部开放。
+
+## lane d · 2026-12-13 05:49 · Ch.41 Step 2／3 收尾：点名行放大复查、去掉省略号与灰字、恢复 #4
+
+- **本段取代 05:39 段的 23/24**：点名行有 4× 放大裁图、容器边距和独立图片读者的干净回答，两步 #4 恢复 2，代理分回到 **12/12、24/24**；真实儿童冷读与人工视觉仍未运行，Ch.41 保持 `ready:false`。
+- **省略号（真实教程改动）**：`ThinkingLevel.svelte` 文字卡的 `on Thursday, and…`／「周四，还有……」改成完整句 `on Thursday.`／「周四。」，不再暗示 Step 3 把整段截成最后一段；`whole text` 关系现在由 `the whole text · not just the rest`／「整段，不是只从半路接」和请求 2 的 `whole text again · chosen level`／「整段再发 · 选的这一档」写明。
+- **灰字（真实教程改动）**：`the whole text · not just the rest` 与 `whole text again · chosen level` 四条机制说明行去掉 `fill="var(--muted)"`，改用正常文字色；灰色只留给脚注（`the stopped answer is cleared…`、`2 requests…`、`segmented text…`、`rows follow…` 等）。
+- **放大裁图与独立读者（`.bot/out/tl41-crops.mjs`、`tl41-crops.json`、`tl41-crops-7b.json`）**：把读者点名的五行各裁一张 4× 图（四周 18 px 上下文）：`en-s2-subtitle`、`zh-s2-gloss`、`zh-s2-phone-footnote`、`zh-s3-textcard`、`zh-s3-phone-textcard`。同一 DOM 记录文字框相对所属容器（行卡／文字卡／SVG）的边距和同行最近文字间距：左／右／上／下最小 **14.1／135.1／22.2／6.4 px**，同行最近文字最小 **95.1 px**，全部在容器内且不相交。独立图片读者 `minicpm-v` 五张都答「完整显示、没有重叠」（手机脚注那张的第三问自相矛盾地说右边被裁，第一问仍答完整）；`qwen2.5vl:3b` 与 `qwen2.5vl:7b` 在去掉上下文的紧裁图上给出互相矛盾的答案（同一张既说完整又说缺左边／上边）。以容器几何＋独立读者为准，玩家点名的裁切报告按紧裁图假报处理。
+- **图片矩阵重跑（`.bot/out/tl41-pic-read.json`）**：Step 2 四组仍答对第一行 `Medium (default)`／「中（默认）」、`current`／「当前」、下面换档；Step 3 四组仍答「整段」。Step 2 的三处与 Step 3 ZH 桌面的 Q4 仍重复点名上面已复查的行；这些行的裁图证据见上，不再作为布局失败。
+- **探针**：`tl41-s2-probe-clean.json`／`tl41-s3-probe-clean.json` 各 **8 runs、failures=0、exit 0**；`tl41-s2-probe-negative.json` 仍单独保存负控（exit 1）。主 JSON 保持干净。
+- **硬门（临时 `ready:true`；dev 4497，收尾已停）**：transcript **5 steps、0 flag**；Step 2／3 readability 各 **ok、0 mechanical**；`ONLY=41 mobile` 与两步 `STEP=… LANG=zh mobile` 均 **no layout breaks**；`deep-check 41` → ok；`zh-check 41` → all clear；build **132 页**，恢复 `ready:false` 后再 build 仍 **132 页**；`git diff --check` 通过。
+- **评分（代理分，非真实儿童／人眼）**：Step 2／3 易读 **12/12**、原十二项 **24/24**；#4 的证据是上面五张裁图的容器几何与独立图片读者。真实儿童冷读与人工视觉仍未运行，两步不记严格完成。
+- **提交**：`[d] Show the whole text without ellipses and cite the crop review`（组件、生成 transcript、本报告），推 `origin/tutorials`。
+- **下一步（本线）**：按复审要求继续 **Ch.41 Step 4**，不再等复审；Step 1 按 owner rule 不动，Voxt-116～125 继续暂缓、全部开放。

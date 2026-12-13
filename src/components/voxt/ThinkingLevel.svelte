@@ -247,8 +247,8 @@
           <rect x="12" y="64" width="276" height="88" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x="24" y="86" class="label">{t('THE SAME WHOLE TEXT', '同样的整段文字')}</text>
           <text x="24" y="110" class="detail">{t('send the report to Priya', '把报告发给 Priya')}</text>
-          <text x="24" y="130" class="detail">{t('on Thursday, and…', '周四，还有……')}</text>
-          <text x="24" y="148" class="detail" fill="var(--muted)">{t('the whole text · not just the rest', '整段，不是只从半路接')}</text>
+          <text x="24" y="130" class="detail">{t('on Thursday.', '周四。')}</text>
+          <text x="24" y="148" class="detail">{t('the whole text · not just the rest', '整段，不是只从半路接')}</text>
 
           <rect x="12" y="164" width="276" height="72" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--muted)' : 'var(--accent)'} />
           <text x="24" y="186" class="label">{t('REQUEST 1 · SERVICE DEFAULT', '请求 1 · 服务默认')}</text>
@@ -265,7 +265,7 @@
           <text x="24" y="270" class="label">{t('REQUEST 2 · LOW', '请求 2 · 低')}</text>
           <rect x="24" y="282" width="252" height="10" rx="5" fill="var(--accent-soft)" />
           {#if phase >= 4}<rect x="24" y="282" width="132" height="10" rx="5" fill="var(--accent)" />{/if}
-          <text x="24" y="310" class="detail" fill="var(--muted)">{t('whole text again · chosen level', '整段再发 · 选的这一档')}</text>
+          <text x="24" y="310" class="detail">{t('whole text again · chosen level', '整段再发 · 选的这一档')}</text>
 
           <rect x="12" y="344" width="276" height="76" rx="12" fill="var(--bg)" stroke="var(--fg)" />
           <rect x="24" y="364" width="18" height="30" rx="3" fill="var(--accent)" />
@@ -279,8 +279,8 @@
           <rect x="40" y="96" width="250" height="108" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x="56" y="120" class="label">{t('THE SAME WHOLE TEXT', '同样的整段文字')}</text>
           <text x="56" y="146" class="detail">{t('send the report to Priya', '把报告发给 Priya')}</text>
-          <text x="56" y="166" class="detail">{t('on Thursday, and the…', '周四，还有……')}</text>
-          <text x="56" y="190" class="detail" fill="var(--muted)">{t('the whole text · not just the rest', '整段，不是只从半路接')}</text>
+          <text x="56" y="166" class="detail">{t('on Thursday.', '周四。')}</text>
+          <text x="56" y="190" class="detail">{t('the whole text · not just the rest', '整段，不是只从半路接')}</text>
 
           <line x1="290" y1="130" x2="330" y2="130" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#tlArrowMuted)" />
           <line x1="290" y1="176" x2="330" y2="232" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#tlArrow)" />
@@ -300,7 +300,7 @@
           <text x="346" y="220" class="label">{t('REQUEST 2 · LOW', '请求 2 · 低')}</text>
           <rect x="346" y="234" width="318" height="12" rx="6" fill="var(--accent-soft)" />
           {#if phase >= 4}<rect x="346" y="234" width="166" height="12" rx="6" fill="var(--accent)" />{/if}
-          <text x="664" y="220" text-anchor="end" class="detail" fill="var(--muted)">{t('whole text again · chosen level', '整段再发 · 选的这一档')}</text>
+          <text x="664" y="220" text-anchor="end" class="detail">{t('whole text again · chosen level', '整段再发 · 选的这一档')}</text>
 
           <rect x="150" y="368" width="420" height="64" rx="14" fill="var(--bg)" stroke="var(--fg)" />
           <rect x="166" y="384" width="18" height="32" rx="3" fill="var(--accent)" />
