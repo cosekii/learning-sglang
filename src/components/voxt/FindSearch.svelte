@@ -58,7 +58,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [560, 540, 470, 560, 620] : [360, 340, 300, 360, 380])[step]);
+  const H = $derived((phone ? [280, 280, 280, 290, 280] : [360, 340, 300, 360, 380])[step]);
 
   const PHASE_COUNTS = [4, 4, 3, 7, 5];
   const PHASE_MS = 1200;
@@ -101,7 +101,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)} data-cur={step === 0 ? cur1 : step === 3 ? cur3 : 0} data-count={step === 0 ? count1 : ''} data-scrolled={scrolled ? 'yes' : 'no'}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" style={phone ? 'max-width: 352px; margin-inline: auto;' : ''} aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)} data-cur={step === 0 ? cur1 : step === 3 ? cur3 : 0} data-count={step === 0 ? count1 : ''} data-scrolled={scrolled ? 'yes' : 'no'}>
       {#if step === 0}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('FIND EVERY MATCH', '标出每一处')}</text>
         <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('type a word, every hit turns red', '打一个词，每一处都变红')}</text>
@@ -140,19 +140,19 @@
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('WHERE A MATCH IS FOUND', '在哪里算匹配')}</text>
         <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('case-blind, and found anywhere', '不分大小写，哪里都算')}</text>
 
-        <rect x={phone ? 14 : 34} y="72" width={phone ? 272 : 320} height="78" rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
-        <text x={phone ? 26 : 48} y="96" class="label">{t('CASE IS IGNORED', '不分大小写')}</text>
-        <text x={phone ? 26 : 48} y="122" class="mono">{t('query ', '查找 ')}<tspan fill="var(--muted)">march</tspan>{t(' → ', ' → ')}<tspan fill={phase >= 1 ? 'var(--eos)' : 'var(--fg)'} font-weight={phase >= 1 ? 700 : 400}>March</tspan></text>
-        {#if phase >= 1}<text x={phone ? 26 : 48} y="142" class="detail" fill="var(--accent)">{t('✓ matched', '✓ 匹配')}</text>{/if}
+        <rect x={phone ? 14 : 34} y={phone ? 62 : 72} width={phone ? 272 : 320} height={phone ? 68 : 78} rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 26 : 48} y={phone ? 82 : 96} class="label">{t('CASE IS IGNORED', '不分大小写')}</text>
+        <text x={phone ? 26 : 48} y={phone ? 106 : 122} class="mono">{t('query ', '查找 ')}<tspan fill="var(--muted)">march</tspan>{t(' → ', ' → ')}<tspan fill={phase >= 1 ? 'var(--eos)' : 'var(--fg)'} font-weight={phase >= 1 ? 700 : 400}>March</tspan></text>
+        {#if phase >= 1}<text x={phone ? 26 : 48} y={phone ? 122 : 142} class="detail" fill="var(--accent)">{t('✓ matched', '✓ 匹配')}</text>{/if}
 
-        <rect x={phone ? 14 : 366} y={phone ? 160 : 72} width={phone ? 272 : 320} height="78" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
-        <text x={phone ? 26 : 382} y={phone ? 184 : 96} class="label">{t('INSIDE A WORD', '词的中间')}</text>
-        <text x={phone ? 26 : 382} y={phone ? 210 : 122} class="mono">{t('query ', '查找 ')}<tspan fill="var(--muted)">arch</tspan>{t(' → ', ' → ')}M<tspan fill={phase >= 2 ? 'var(--eos)' : 'var(--fg)'} font-weight={phase >= 2 ? 700 : 400}>arch</tspan></text>
-        {#if phase >= 2}<text x={phone ? 26 : 382} y={phone ? 230 : 142} class="detail" fill="var(--accent)">{t('✓ the whole query, anywhere', '✓ 整个搜索词，哪里都算')}</text>{/if}
+        <rect x={phone ? 14 : 366} y={phone ? 136 : 72} width={phone ? 272 : 320} height={phone ? 68 : 78} rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 26 : 382} y={phone ? 156 : 96} class="label">{t('INSIDE A WORD', '词的中间')}</text>
+        <text x={phone ? 26 : 382} y={phone ? 180 : 122} class="mono">{t('query ', '查找 ')}<tspan fill="var(--muted)">arch</tspan>{t(' → ', ' → ')}M<tspan fill={phase >= 2 ? 'var(--eos)' : 'var(--fg)'} font-weight={phase >= 2 ? 700 : 400}>arch</tspan></text>
+        {#if phase >= 2}<text x={phone ? 26 : 382} y={phone ? 196 : 142} class="detail" fill="var(--accent)">{t('✓ the whole query, anywhere', '✓ 整个搜索词，哪里都算')}</text>{/if}
 
-        <rect x={phone ? 14 : 34} y={phone ? 248 : 168} width={phone ? 272 : 320} height="70" rx="9" fill="var(--bg)" stroke="var(--line)" />
-        <text x={phone ? 26 : 48} y={phone ? 272 : 192} class="label">{t('NO MATCH', '没有匹配')}</text>
-        <text x={phone ? 26 : 48} y={phone ? 298 : 218} class="mono">{t('query ', '查找 ')}<tspan fill="var(--muted)">zzz</tspan>{t(' → ', ' → ')}{phase >= 3 ? t('Not found', '没有找到') : ''}</text>
+        <rect x={phone ? 14 : 34} y={phone ? 208 : 168} width={phone ? 272 : 320} height={phone ? 46 : 70} rx="9" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 26 : 48} y={phone ? 228 : 192} class="label">{t('NO MATCH', '没有匹配')}</text>
+        <text x={phone ? 26 : 48} y={phone ? 248 : 218} class="mono">{t('query ', '查找 ')}<tspan fill="var(--muted)">zzz</tspan>{t(' → ', ' → ')}{phase >= 3 ? t('Not found', '没有找到') : ''}</text>
 
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Source: find_marks.go (findFolded).', '出处：find_marks.go（findFolded）。') : t('Source: find_marks.go (findFolded: case folded, whole query anywhere).', '出处：find_marks.go（findFolded：折大小写、整个搜索词哪里都算）。')}</text>
       {:else if step === 2}
@@ -175,13 +175,13 @@
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('STEP AND WRAP', '一处一处跳')}</text>
         <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('Return forward, Shift+Return back, around the ends', '回车往前、Shift+回车往后、到头绕回')}</text>
 
-        <text x={phone ? 14 : 34} y={phone ? 78 : 82} class="detail" fill="var(--accent)">{t('visible part of the list', '列表露出来的部分')}</text>
-        <rect data-window x={phone ? 14 : 34} y={phone ? 86 : 90} width={phone ? 220 : 420} height={phone ? 80 : 84} rx="8" fill="none" stroke="var(--accent)" stroke-dasharray="5 4" />
-        <rect x={phone ? 224 : 446} y={phone ? 88 : 92} width="4" height={phone ? 76 : 80} rx="2" fill="var(--line)" />
-        <rect data-thumb x={phone ? 224 : 446} y={scrolled ? (phone ? 128 : 134) : (phone ? 88 : 92)} width="4" height={phone ? 34 : 36} rx="2" fill="var(--accent)" />
+        <text x={phone ? 14 : 34} y={phone ? 72 : 82} class="detail" fill="var(--accent)">{t('visible part of the list', '列表露出来的部分')}</text>
+        <rect data-window x={phone ? 14 : 34} y={phone ? 80 : 90} width={phone ? 220 : 420} height={phone ? 72 : 84} rx="8" fill="none" stroke="var(--accent)" stroke-dasharray="5 4" />
+        <rect x={phone ? 224 : 446} y={phone ? 82 : 92} width="4" height={phone ? 68 : 80} rx="2" fill="var(--line)" />
+        <rect data-thumb x={phone ? 224 : 446} y={scrolled ? (phone ? 116 : 134) : (phone ? 82 : 92)} width="4" height={phone ? 30 : 36} rx="2" fill="var(--accent)" />
 
-        {@const gap = phone ? 38 : 40}
-        {@const row0y = phone ? 92 : 98}
+        {@const gap = phone ? 34 : 40}
+        {@const row0y = phone ? 86 : 98}
         {@const scrollOff = cur3 === 3 ? 1 : 0}
         {@const labels = [t(' budget', ' 预算'), t(' meeting', ' 会议'), t(' review', ' 复盘')]}
         {#each [0, 1] as slot}
@@ -196,7 +196,7 @@
           </text>
         {/each}
         {@const msgX = phone ? 14 : 470}
-        {@const msgY0 = phone ? 190 : 100}
+        {@const msgY0 = phone ? 168 : 100}
         <text data-count x={msgX} y={msgY0} class="count">{count3}</text>
         {#if $lang === 'en' && cur3 > 0}<text x={phone ? 62 : 520} y={msgY0} class="detail">{t(`= the ${ord(cur3)} of 3 matches`, '')}</text>{/if}
         <text data-key x={msgX} y={msgY0 + 24} class="detail" fill="var(--accent)">{t('key: ', '按键：')}{key3}</text>
@@ -247,10 +247,10 @@
             <text x={34 + j * 130 + 61} y="133" text-anchor="middle" class="detail" fill={j === i ? 'var(--accent)' : 'var(--fg)'}>{nm}</text>
           {/each}
         {/if}
-        <rect data-panel x={phone ? 14 : 34} y={phone ? 104 : 154} width={phone ? 272 : 652} height={phone ? 190 : 150} rx="9" fill="var(--bg)" stroke="var(--line)" />
-        <text x={phone ? 26 : 48} y={phone ? 128 : 180} class="label">{pageNames[i]}</text>
+        <rect data-panel x={phone ? 14 : 34} y={phone ? 104 : 154} width={phone ? 272 : 652} height={phone ? 140 : 150} rx="9" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 26 : 48} y={phone ? 124 : 180} class="label">{pageNames[i]}</text>
         {@const lineX = phone ? 26 : 48}
-        {@const lineY = phone ? 162 : 214}
+        {@const lineY = phone ? 146 : 214}
         {#each segs as seg, k}
           {#if k % 2 === 1}
             {#if i === 4 && k === 1}
@@ -267,15 +267,15 @@
             <tspan fill={i < 4 && k === 1 ? '#ffffff' : (k % 2 === 1 ? 'var(--eos)' : 'var(--fg)')} font-weight={k % 2 === 1 ? (i === 4 && k === 1 ? 900 : 700) : 400}>{seg}</tspan>
           {/each}
         </text>
-        <text data-count x={phone ? 26 : 48} y={phone ? 190 : 240} class="count">{t(`1 of ${n}`, `第 1 处，共 ${n} 处`)}</text>
-        {#if $lang === 'en'}<text x={phone ? 76 : 120} y={phone ? 190 : 240} class="detail">{t(`= the 1st of ${n} matches`, '')}</text>{/if}
-        <text data-scope x={phone ? 26 : 48} y={phone ? 216 : 262} class="detail">{pageMarks[i]}</text>
-        <text data-shows x={phone ? 26 : 48} y={phone ? 240 : 284} class="detail">{pageShows[i]}</text>
+        <text data-count x={phone ? 26 : 48} y={phone ? 168 : 240} class="count">{t(`1 of ${n}`, `第 1 处，共 ${n} 处`)}</text>
+        {#if $lang === 'en'}<text x={phone ? 76 : 120} y={phone ? 168 : 240} class="detail">{t(`= the 1st of ${n} matches`, '')}</text>{/if}
+        <text data-scope x={phone ? 26 : 48} y={phone ? 190 : 262} class="detail">{pageMarks[i]}</text>
+        <text data-shows x={phone ? 26 : 48} y={phone ? 212 : 284} class="detail">{pageShows[i]}</text>
 
         <text x={W / 2} y={H - 26} text-anchor="middle" class="detail">{phone ? t('Logs share it; snippets do not.', '日志共用；片段不算。') : t('Meetings and logs share the box; snippets use a plain filter.', '会议和日志共用这个框；片段用普通过滤。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Source: find_marks.go; CHANGELOG #3869.', '出处：find_marks.go；CHANGELOG #3869。') : t('Source: find_marks.go; feature_prompts.go:99-120; settings_filter.go; meetings_page.go:35-40; CHANGELOG #3869.', '出处：find_marks.go；feature_prompts.go:99-120；settings_filter.go；meetings_page.go:35-40；CHANGELOG #3869。')}</text>
       {/if}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? H - 70 : 20} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? 64 : 640} y={phone ? 6 : 20} />
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

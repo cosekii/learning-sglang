@@ -15068,3 +15068,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **EVAL 仍未完成**：Step 4 与 Step 5 的 **R6／#4／#5 和人眼实图仍 unrun**（本环境无图像输入，复审模型也无），机械门、矩阵和代理冷读不能替代。Step 4／5 保持未完成，不报 12/12 或 24/24；本单元不算完成。
 - **提交**：`[d] State the Finish and close difference on both footnotes`（组件、英中 deep、生成 transcript 与本报告），推 `origin/tutorials`。
 - **下一步（本线）**：先补 Step 4／5 的 R6／#4／#5 与真实儿童冷读，再取下一个 ready 章；不先开 `find-search`。
+
+## lane d · 2026-12-13 00:07 · Voxt Ch.40 `find-search`：五个手机步进 844 首屏、430 宽度封顶与循环徽标挪开
+
+- **选单元**：起始 HEAD=`3041dd94`，工作树干净。direction 21:04 的 d 序列 **Voxt-135→141→142→143** 已在 12-11 推送待复审；review.md 台账里 135～143 仍标「有效」是入库状态，按 owner rule 不重复返工。Voxt-116～125 仍暂缓。Ch.39 `setup-guide` Steps 4／5 只剩 R6／#4／#5 与真实儿童冷读 unrun，本环境无图像输入、也不能代替主人目检，故不把只改报告的轮次算完成。按「下一章」取 **Ch.40 `find-search`** 的手机纵向预算，五个步一起收。
+- **缺口与实测（改前，dev 4349）**：手机 `H` 为 **560／540／470／560／620**，390 px 下 caption top **815–992**、controls 底 **1014–1190**，五步都超出 844 首屏；桌面 viewBox 与文字不受影响。`find-search` 的循环徽标原在 `y=H-70`，压缩后会落进正文，必须换位。
+- **改法（只动布局）**：手机 `H` 改为 **280／280／280／290／280**；Step 2 三张卡压到 68／68／46 高并上移，Step 4 的列表窗、滚动条、状态行和末相两行一起上移，Step 5 面板由 190 压到 140 高、四行仍在面板内；手机 SVG 加 `max-width: 352px` 并以 `margin-inline:auto` 居中，避免 430 px 把同一张图放大到 controls 底 875；`LoopProgress` 从右下移到左上 `x=64, y=6`，与居中标题留出水平间隔。桌面 `phone` 三元分支之外的分支、全部 caption、ARIA、英中 deep、MDX 一字未改；transcript 重生成后 SHA-256 `70cdcf2ae1abb2c7188ee7656e496ecc8b7ea0f10f811ee40208321743075f1a`。
+- **手机矩阵（`.bot/out/voxt40-phone/measure.mjs`，`matrix.log`）**：EN／ZH × 360／390／430 × Steps 1–5 × `?step=N` 直开与前一步进入 = **54 个 DOM 状态**，终相断言 caption top ≤844、controls 底 ≤844、无横向滚动、可见正文 SVG 字号 ≥10 CSS px、0 对文字重叠；**failures=0**。最差 **caption top 603、controls 底 837**，最小实际字号 **11.84 CSS px**（「loops」徽标 11 CSS px，属 `aria-hidden` chrome）。`shots.mjs` 在终相保存英中桌面与 390 手机共 **20 张**整页图到 `.bot/out/voxt40-phone/shots/`；本模型无图像输入，**人眼实图未运行**。
+- **scoped 硬门（dev 4349，收尾已停）**：`npm run build` **129 页**；`BOOK=voxt ONLY=40 npm run transcript -- http://localhost:4349/learning-sglang` 连跑两次均 **5 steps**、同 SHA-256；Steps 1–5 的 `readability` 各 **0 mechanical**；`deep-check 40` **5 steps ok**；显式 base 的 `zh-check` **all clear**；EN 与 ZH 整章 mobile 三宽均 **no layout breaks**；ZH Steps 1–5 逐 Step 的 `STEP=N LANG=zh mobile` 三宽均 **no layout breaks**（字号门过）；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **EVAL 与边界**：只改手机几何，R1–R5 与文字分数不变；**R6／#4／#5 与真实儿童冷读仍 unrun**，不报 12/12 或 24/24。不是具名 finding，新增／关闭 **0／0**。脚本、`matrix.log` 与截图都在 `.bot/out/voxt40-phone/`，该目录被 gitignore，不随提交。
+- **提交**：`[d] Fit every find-search phone step in the first screen`（组件），推 `origin/tutorials`。截图 `.bot/out/voxt40-phone/shots/en-390-s1.png`、`.bot/out/voxt40-phone/shots/zh-390-s5.png`；本地 `http://localhost:4349/learning-sglang/voxt/ch/find-search/?step=5`（dev server 已关）。
+- **下一步（本线）**：不等复审；Ch.40 下一步可取 Step 5 逐页计数与 phone 省略的一致性，或下一个 ready 章；Ch.39 Steps 4／5 的人眼与真实儿童冷读继续留在开放项。
