@@ -62,9 +62,9 @@ The list is merged. Step 4 shows the path it travelled to get there.
 ### On the stage
 
 - The command opens the file itself, so the app needs no access to the user's folders (`docs/dictionary-import.md:53-55`; `dictionary_cli.go:33-37`).
-- The socket is `dictionary.sock` in `~/Library/Application Support/VoxtNew`, mode 0600, with no network port (`dictapi.go:20-21`; `historyapi/server.go:98-111`).
+- The socket is a private pipe between two programs on the same Mac: `dictionary.sock` in `~/Library/Application Support/VoxtNew`, mode 0600, with no network port (`dictapi.go:20-21`; `historyapi/server.go:98-111`).
 - The app merges on the socket's goroutine with `importData`, the same function the page import uses (`dictionary_socket.go:48-61`; `dictionary_import.go:106-126`).
-- Limits: a file over 8 MB is refused on both sides (`dictapi.go:26-28,131-134`), more than 10,000 accepted terms is a format error (`dict.go:26-28,189-191,223-224`), and one connection is answered at a time (`dictapi.go:62-89`). A term over 80 characters is skipped and counted like the blank row, and only the first 10 aliases survive (`dict.go:41-58,64-75,165-175`).
+- Limits: a file over 8 MB is refused on both sides (`dictapi.go:26-28,131-134`), more than 10,000 accepted terms is a format error (`dict.go:26-28,189-191,223-224`), and one connection is answered at a time (`dictapi.go:62-89`). A term over 80 characters is skipped and counted like the blank row, and at most 10 cleaned aliases are kept: blanks, duplicates and the term itself are removed before the cap (`dict.go:41-58,64-75,165-175`). This per-term rule is desktop only; the phone layout omits it, so on a phone read it here.
 - The log keeps the counts, and on failure only "failed": never the file name, the terms or the error (`dictionary_socket.go:64-83`).
 
 ### In the sources

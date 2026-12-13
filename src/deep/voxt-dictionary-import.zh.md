@@ -62,9 +62,9 @@
 ### 台上是什么
 
 - 命令自己打开文件，所以 app 不需要访问用户的文件夹（`docs/dictionary-import.md:53-55`；`dictionary_cli.go:33-37`）。
-- socket 是 `~/Library/Application Support/VoxtNew` 里的 `dictionary.sock`，权限 0600，没有网络端口（`dictapi.go:20-21`；`historyapi/server.go:98-111`）。
+- socket 是同一台 Mac 上两个程序之间的私有管道：`~/Library/Application Support/VoxtNew` 里的 `dictionary.sock`，权限 0600，没有网络端口（`dictapi.go:20-21`；`historyapi/server.go:98-111`）。
 - app 在这条 socket 的 goroutine 上用 `importData` 合并，也就是词典页导入用的同一个函数（`dictionary_socket.go:48-61`；`dictionary_import.go:106-126`）。
-- 上限：超过 8 MB 的文件两边都拒绝（`dictapi.go:26-28,131-134`），超过一万个可用词条按格式错误处理（`dict.go:26-28,189-191,223-224`），同一时间只回答一个连接（`dictapi.go:62-89`）。词超过 80 个字会像空行一样跳过并计数，别名只留前 10 个（`dict.go:41-58,64-75,165-175`）。
+- 上限：超过 8 MB 的文件两边都拒绝（`dictapi.go:26-28,131-134`），超过一万个可用词条按格式错误处理（`dict.go:26-28,189-191,223-224`），同一时间只回答一个连接（`dictapi.go:62-89`）。词超过 80 个字会像空行一样跳过并计数；别名先去掉空白、重复和与词条相同的项，清理后最多保留 10 个（`dict.go:41-58,64-75,165-175`）。这条按词上限只画在桌面；手机版省掉这一行，手机读者在这里读它。
 - 日志只留计数，失败时只有一句「failed」：从不写文件名、词条或错误（`dictionary_socket.go:64-83`）。
 
 ### 源码里
