@@ -8,7 +8,7 @@
 - The pill below it holds a small label at the end of its row: `Thinking level: Medium (default)`. Before phase 1 the phone draws a dashed outline reading `the small label appears here`; in the final phase the capsule is the only text in the pill.
 - At the end of the pill's row a small label appears: `Thinking level: Medium (default)`. It repeats the setting; it is not a separate place to store a level.
 - A dashed line joins the small label to the settings card, because the small label shows that same value.
-- At the bottom, an accent square and the words `the level and its line` are the legend: the accent marks the level and the line that links it.
+- At the bottom, a small level chip labelled `the level` and a dashed line sample labelled `same setting` are the legend: accent marks the level and the line that shows the same setting.
 
 ### The numbers on the stage
 
@@ -16,6 +16,8 @@
 |---|---|
 | Medium (default) | the service's setting, used by every request until one picks another |
 | one small label | the pill has one labelled level at the end of its row |
+
+**Changing a running request (not drawn here):** the caption's count uses the same constants as Steps 3–4: `VOXT_THINK_REQUESTS = 2` and `VOXT_THINK_PASTES = 1` (`numbers.ts:1199-1201`). A level change stops the running request (its answer is discarded) and sends the whole text again: 2 requests − 1 pasted answer = 1 discarded answer.
 
 ### In code
 
