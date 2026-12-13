@@ -103,7 +103,7 @@
       {/each}
 
       <rect x={phone ? 8 : 30} y={phone ? 136 : 200} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x={phone ? 24 : 46} y={phone ? 144 : 210} class="small strong">{t(phone ? 'STREAM · own slots · A0 silent as model gets ready' : 'STREAM · answers keep their own slots · A0 is silent while the model gets ready', phone ? 'STREAM · 原位回答 · A0 在模型准备时静音' : 'STREAM · 回答留在自己的格子里 · A0 在模型准备时静音')}</text>
+      <text x={phone ? 24 : 46} y={phone ? 144 : 210} class="small strong">{t(phone ? 'STREAM · own slots · A0 = first real answer' : 'STREAM · answers keep their own slots · A0 is the first real answer', phone ? 'STREAM · 原位回答 · A0 是首份真实回答' : 'STREAM · 回答留在自己的格子里 · A0 是首份真实回答')}</text>
       {#each frames as i (i)}
         <g data-stream-slot={i} data-value={streamValue(i, phase)} data-state={streamState(i, phase)}>
           <rect x={slotX(i)} y={phone ? 150 : 218} width={slotW} height={phone ? 26 : 44} rx="5"
@@ -135,11 +135,11 @@
         <g data-offline-summary>
           {#if !phone}
             <text x="360" y="388" text-anchor="middle" class="small strong">{t(`both outputs: 9 × ${MRT3_FRAME_MS} ms = ${MRT3_OFFLINE_DURATION_MS} ms`, `两个输出：9 × ${MRT3_FRAME_MS} ms = ${MRT3_OFFLINE_DURATION_MS} ms`)}</text>
-            <text x="360" y="412" text-anchor="middle" class="small strong">{t(`initial silence: (6 zero frames + A0) × ${MRT3_FRAME_MS} ms = ${MRT3_CONTENT_SILENCE_MS} ms`, `开头静音：(6 个零帧 + A0) × ${MRT3_FRAME_MS} ms = ${MRT3_CONTENT_SILENCE_MS} ms`)}</text>
+            <text x="360" y="412" text-anchor="middle" class="small strong">{t(`initial silence: 6 zero frames × ${MRT3_FRAME_MS} ms = ${MRT3_CONTENT_SILENCE_MS} ms`, `开头静音：6 个零帧 × ${MRT3_FRAME_MS} ms = ${MRT3_CONTENT_SILENCE_MS} ms`)}</text>
             <text x="360" y="436" text-anchor="middle" class="small strong">{t(`both start at 0 ms · CONTENT music at 6 × ${MRT3_FRAME_MS} = ${MRT3_CONTENT_SHIFT_MS} ms · answers 9 − 6 = ${MRT3_CONTENT_KEPT_ANSWERS}`, `同时从 0 ms 播放 · CONTENT 伴奏 6 × ${MRT3_FRAME_MS} = ${MRT3_CONTENT_SHIFT_MS} ms · 回答 9 − 6 = ${MRT3_CONTENT_KEPT_ANSWERS}`)}</text>
             <text x="360" y="464" text-anchor="middle" class="small strong">{t('Why does CONTENT have no slot for A3–A8 instead of making the file longer?', '为什么 CONTENT 没有 A3–A8 的位置，而不是把文件变长？')}</text>
           {:else}
-            <text x="160" y="250" text-anchor="middle" class="small strong">{t(`9 × ${MRT3_FRAME_MS} = ${MRT3_OFFLINE_DURATION_MS} ms · silence = (6 + A0) × ${MRT3_FRAME_MS} = ${MRT3_CONTENT_SILENCE_MS} ms`, `9 × ${MRT3_FRAME_MS} = ${MRT3_OFFLINE_DURATION_MS} ms · 静音 = (6 + A0) × ${MRT3_FRAME_MS} = ${MRT3_CONTENT_SILENCE_MS} ms`)}</text>
+            <text x="160" y="250" text-anchor="middle" class="small strong">{t(`9 × ${MRT3_FRAME_MS} = ${MRT3_OFFLINE_DURATION_MS} ms · silence = 6 × ${MRT3_FRAME_MS} = ${MRT3_CONTENT_SILENCE_MS} ms`, `9 × ${MRT3_FRAME_MS} = ${MRT3_OFFLINE_DURATION_MS} ms · 静音 = 6 × ${MRT3_FRAME_MS} = ${MRT3_CONTENT_SILENCE_MS} ms`)}</text>
             <text x="160" y="270" text-anchor="middle" class="small strong">{t(`both start 0 ms · CONTENT at 6 × ${MRT3_FRAME_MS} = ${MRT3_CONTENT_SHIFT_MS} ms · answers ${MRT3_CONTENT_KEPT_ANSWERS}`, `同时从 0 ms 播放 · CONTENT 伴奏 6 × ${MRT3_FRAME_MS} = ${MRT3_CONTENT_SHIFT_MS} ms · 回答 ${MRT3_CONTENT_KEPT_ANSWERS}`)}</text>
             <text x="160" y="294" text-anchor="middle" class="small strong">{t('Why does CONTENT have no slot for A3–A8?', '为什么 CONTENT 没有 A3–A8 的位置？')}</text>
           {/if}

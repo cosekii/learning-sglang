@@ -19,6 +19,21 @@ EN 下载说成「不能自动下载」、voxt-v2.0 前后矛盾；ZH 只答自�
 本轮教程改动：Step 1 结果条改中性，蓝只留路线（一个意思），探针加断言到 52 条。
 更正 VLM #4 六 No 两 Yes、#5 全 Yes，build 实际 136 页；视觉仍开、Ch.43 保持 `ready:false`、不转 Ch.44。
 build 136、transcript 6 步 0 flag、readability 两步 0、deep／zh、三宽 mobile、diff --check 全过、NEG exit=1 无残留；已推新 `[d]` 提交。
+---
+
+## 2026-12-13 15:54 PST · lane k1 · Omni Ch.23 Step 1 更正：content 开头只有 240 ms 静音
+
+- **撤回 15:35 段的 280 ms 与静音 A0**：`offline.py:217` 在对齐前执行 `output[1:]`，丢弃 engine 的静音 priming `outputs[0]`（`engine.py:159-165`）。A0 是 `live[1]`，即首份真实回答，不是 priming。固定离线测试证明 content 第 0–5 格为零，第 6–8 格是 `live[1:4]`，所以返回文件是 **6 个静音帧＝240 ms，然后真实回答 A0–A2**。cookbook 的「7 个静音帧」说法属于 realtime 播放延迟，且与固定离线测试不一致；本章以测试为准。
+- **同步修正**：`MRT3_CONTENT_SILENT_FRAMES` 改为 6，caption、舞台、双语 MDX／deep、规划与上一段报告统一为 240；删除 `S=(L+1)×F=280` 和「A0 已静音」。MDX／deep 明确 `outputs[0]` 被丢弃，留给 Step 2 解释。Ch.23 最终保持 `ready:false`，`transcript/README.md` 最终零 diff。
+- **新增回归断言**：`scripts/omni23-step-audit.mjs` 在每个终相同时要求 caption 含 `240 ms`、caption 不含 `280 ms`、舞台含 `240 ms`、舞台不含 `280 ms`。完整矩阵 **10 stage entries、218 stage states、8 deep entries、`failures=[]`**；最低桌面／手机字号 **11.000006／10.592221 CSS px**，手机 controls 最大底边 **832.5625 px**。帧数负控退出码仍为 **1**。
+- **最终机械门**：`npm run build` **136 页**通过；transcript 连跑两次 SHA-256 均为 `b36b4048d05ea48ca2bfcec676fc949c999dbc43d587bfb014ae377b204575d8`，**1 步、0 flags**；readability **0 机械问题**；deep-check **ok**；zh-check **all clear**；英文整章及中文 Step 1 三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 检查临时置 `ready:true`，结束后恢复 `ready:false`。
+- **证据边界与收尾**：本轮以 pinned 源码与测试纠正事实，不把此前 newcomer／reviewer GO 当作反证。真实儿童冷读、PNG 目检、公开 Python 测试、服务器、模型和 GPU 未运行。自起 **4967** dev server pid 46420 将于收尾停止，审计浏览器由脚本关闭。提交 `[k1] Correct Magenta's offline silence duration`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k1 更正 Omni Ch.23 Step 1：content 只有六个静音帧＝240 ms，A0–A2 是真实回答；priming 在 `output[1:]` 被丢弃。
+新增 caption／舞台「240 在、280 不在」断言；矩阵 218＋8 状态零失败，build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+真实儿童冷读、PNG 目检和公开测试未运行；Ch.23 保持 `ready:false`。
+
+---
 
 ## lane d · 2026-12-13 15:42 · Ch.43 Steps 1–2 读者复查：记录两个中文失败、改措辞后按同范围四问重跑（英中全对）；视觉 #4/#5 仍开
 
@@ -229,14 +244,14 @@ build 135 页、transcript 6 步 0 flag、readability 两步 0、deep-check／zh
 ## 2026-12-13 15:35 PST · lane k1 · Omni Ch.23 Step 1：九帧输入，两种 360 ms 输出
 
 - **范围与选单**：开始 HEAD＝`d44261c1`，工作树干净。direction 指定的 Omni-114 及当前开放 Omni P1 均已有已推材料，Ch.22 已收束现场音乐部分。按 owner order 续写下一章，新增独立 `offline-music` 部分和 **Ch.23 `magenta-rt3-output-alignment` Step 1**，同步规划、roster、共享数字、双语 deep／MDX、生成 transcript、定向审计和本报告。Ch.22 双语 deep 只更新新部分指向，不重写已推批次。最终 Ch.23 保持 `ready:false`，`transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
-- **机制与来源**：固定 `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`。公开离线测试构造两个 `StagePayload` 输入，舞台把它们映射到 `/v1/chat/completions` 的两个请求：请求 1 选 `stream`，请求 2 不选并得到默认 `content`，音乐和其他设置相同。`At` 表示由输入帧 t 算出的伴奏；一帧是 40 ms 声音。两种输出都含九帧，`9 × 40 = 360 ms`。stream 保留 A0–A8；content 先放六个零帧，再把 A0–A2 放进第 6–8 格，A3–A8 没有目标格。输入和 content 同时从 0 ms 播放时，伴奏从 `6 × 40 = 240 ms` 开始；开头静音为 `(6 + 静音 A0) × 40 = 280 ms`。依据 `docs/cookbook/magenta_rt3.md:3,33,37,75-103`、`offline.py:38-44,145-169,172-226`、`test_offline_alignment.py:30-44,66-87` 和 `test_session_hooks.py:134-162`。没有运行 Python 测试、服务器、模型或 GPU。
-- **易读整改与复审**：初稿未说清离线请求、两种设置及六帧用途，顺序冷读先报 3 洞，独立 newcomer 又指出 40 ms、At、A0 和播放对齐的来源不清。最终舞台直接定义音乐→伴奏、40 ms 帧／格、At、两个请求、A0 的准备期静音和同时播放的 240 ms 关系；六帧是公开默认值，不由九帧推导。当前 `newcomer: current transcript only` 冷读 **PASS，0 内容洞**。fallback reviewer 初审指出短输入公式、StagePayload／HTTP 归属、临时 ready、前章依赖、逐相多卡同变、CONTENT 范围和第二概念七项；逐项整改后终审 **GO，剩余 scoped must-fix 0**。
-- **动画与评分**：27 相逐张形成 A0–A8、六个零帧、A0–A2 的目标格和 A3–A8 的无位置状态；审计额外拒绝任何一次改变超过一张卡。末相与 reduced-motion 保留输入→stream→content、两种时长和播放关系。R1：「同样九帧得到两个 360 ms 文件；content 先静音 280 ms，只放下 A0–A2。」作者侧 source／DOM 记 **R1–R5＝10/10、原十二项非视觉项＝20/20、文本洞 0、最终 DOM／几何洞 0**，scoped M/S/F/X＝**1/0/0/0**。R6 节奏、#4／#5、可靠 PNG 视觉检查与真实儿童冷读仍 unrun，不记整步总分或协调 verdict。
-- **最终机械门**：scoped 检查临时使用 `ready:true`，结束后恢复 `ready:false`。最终树上 `npm run build` **136 页**通过。Ch.23 transcript 连跑两次 SHA-256 均为 `dfacb434570f46ecf692fcaed9b623231af6dd30c71910c02d641e5d8432e339`，**1 步、0 flags**；Step 1 readability **0 机械问题**；deep-check **ok（1 step）**；zh-check **all clear**；英文整章及中文 Step 1 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **机制与来源**：固定 `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`。公开离线测试构造两个 `StagePayload` 输入，舞台把它们映射到 `/v1/chat/completions` 的两个请求：请求 1 选 `stream`，请求 2 不选并得到默认 `content`，音乐和其他设置相同。`At` 表示由输入帧 t 算出的伴奏；一帧是 40 ms 声音。两种输出都含九帧，`9 × 40 = 360 ms`。engine 的 `outputs[0]` 是静音 priming，`align_output(output[1:], …)` 把它丢弃；A0 是 `live[1]`，即首份真实回答。stream 保留 A0–A8；content 先放六个零帧，再把真实回答 A0–A2 放进第 6–8 格，A3–A8 没有目标格。输入和 content 同时从 0 ms 播放时，A0 从 `6 × 40 = 240 ms` 开始；开头静音就是六个零帧，共 240 ms。依据 `docs/cookbook/magenta_rt3.md:3,33,75-103`、`engine.py:159-165`、`offline.py:38-44,145-169,172-226` 和 `test_offline_alignment.py:30-44,66-87`。没有运行 Python 测试、服务器、模型或 GPU。
+- **易读整改与复审**：初稿未说清离线请求、两种设置及六帧用途，顺序冷读先报 3 洞，独立 newcomer 又指出 40 ms、At、A0 和播放对齐的来源不清。最终舞台直接定义音乐→伴奏、40 ms 帧／格、At、两个请求、A0 是首份真实回答和同时播放的 240 ms 关系；六帧是公开默认值，不由九帧推导。当前 `newcomer: current transcript only` 冷读 **PASS，0 内容洞**。fallback reviewer 初审指出短输入公式、StagePayload／HTTP 归属、临时 ready、前章依赖、逐相多卡同变、CONTENT 范围和第二概念七项；逐项整改后终审 **GO，剩余 scoped must-fix 0**。
+- **动画与评分**：27 相逐张形成 A0–A8、六个零帧、A0–A2 的目标格和 A3–A8 的无位置状态；审计额外拒绝任何一次改变超过一张卡。末相与 reduced-motion 保留输入→stream→content、两种时长和播放关系。R1：「同样九帧得到两个 360 ms 文件；content 先静音 240 ms，只放下真实回答 A0–A2。」作者侧 source／DOM 记 **R1–R5＝10/10、原十二项非视觉项＝20/20、文本洞 0、最终 DOM／几何洞 0**，scoped M/S/F/X＝**1/0/0/0**。R6 节奏、#4／#5、可靠 PNG 视觉检查与真实儿童冷读仍 unrun，不记整步总分或协调 verdict。
+- **最终机械门**：scoped 检查临时使用 `ready:true`，结束后恢复 `ready:false`。最终树上 `npm run build` **136 页**通过。Ch.23 transcript 连跑两次 SHA-256 均为 `b36b4048d05ea48ca2bfcec676fc949c999dbc43d587bfb014ae377b204575d8`，**1 步、0 flags**；Step 1 readability **0 机械问题**；deep-check **ok（1 step）**；zh-check **all clear**；英文整章及中文 Step 1 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。
 - **逐相、drawer 与负控**：`.bot/out/omni23-audit/report-s1.json` 记录 **10 stage entries、216 ordinary＋2 reduced＝218 stage states、8 deep entries、`failures=[]`**，覆盖英中桌面、英中三宽手机、direct、reduced-motion 和英中四宽 drawer。最低可见 SVG 桌面 **11.000006 CSS px**、手机 **10.592221 CSS px**，手机 controls 最大底边 **832.5625 px**。最终 `NEGATIVE=1 SKIP_DEEP=1 OUT=.bot/out/omni23-negative-s1-final ...` 把九帧预期改成十帧，shell 断言进程退出码严格为 **1**，日志 `.bot/out/omni23-negative-s1-final.log`。复跑：`BASE=http://localhost:4967/learning-sglang/omni/ch/23-magenta-rt3-output-alignment/ node scripts/omni23-step-audit.mjs`。
 - **图像、环境与剩余**：代表图 `.bot/out/omni23-audit/s1-en-1440-direct-final.png` 与 `.bot/out/omni23-audit/s1-zh-390-direct-final.png` 已生成并验明 `01 / 01` 和终相；当前模型不支持 PNG 输入，**PNG 目检、R6 人眼节奏、#4／#5 与真实儿童冷读继续 unrun**。未运行真实 SGLang-Omni、公开 Python 测试、Realtime session、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4967** dev server pid 99612 将于收尾停止；复看前运行 `npx astro dev --background --port 4967`，打开 `http://localhost:4967/learning-sglang/omni/ch/23-magenta-rt3-output-alignment/?step=1`。下一单元制作 Step 2，展开原始 primer、`output[1:]` 与固定九格的复制边界，不自行把本章改为 ready。
 
-**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.23 Step 1：同样九帧得到两个 360 ms 文件，content 先静音 280 ms，只保留 A0–A2。
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.23 Step 1：同样九帧得到两个 360 ms 文件，content 先静音 240 ms，只保留真实回答 A0–A2。
 newcomer 当前稿冷读 0 洞，fallback reviewer 终审 GO；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
 矩阵 218 stage states＋8 deep states 零失败，逐相最多一张卡变化，负控退出码 1。
 PNG 目检、R6 人眼节奏、#4／#5 与真实儿童冷读 unrun；Ch.23 保持 `ready:false`。
