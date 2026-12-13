@@ -35,8 +35,8 @@
     caption: 'Seven steps: welcome, permissions, models, three tries and more. Each can be skipped, from Welcome to More.',
     captionZh: '七个步骤：欢迎、权限、模型、三次试用和更多。从欢迎到更多，每步都能跳过。',
   }, {
-    caption: 'A try is a real session that saves nothing. Only its own session ending with a result checks the step.',
-    captionZh: '试用会真跑一次会话，但不保存。只有这一次会话带着结果结束，才给这一步打勾。',
+    caption: 'A try is a real session that saves nothing. Start or this feature\'s shortcut begins it; only that session\'s result checks the step.',
+    captionZh: '试用会真跑一次会话，但不保存。「开始」或本功能的快捷键启动；带结果结束才算过。',
   }, {
     caption: 'A 3.19 GB pack holds the speech model, its draft and the VAD. Models another ActNow app put on this Mac are offered first.',
     captionZh: '引导在后台下载 3.19 GB 的语音包：语音模型、它的草稿和 VAD。别的 ActNow 应用已经下好的模型会先拿来用。',
@@ -52,8 +52,8 @@
     en: 'The guide\'s seven steps appear in order, welcome, permissions, models, transcribe, translate, rewrite and more; every step can be skipped, and no step has a check yet because no try has passed.',
     zh: '引导的七个步骤依次出现：欢迎、权限、模型、转写、翻译、改写和更多；每步都能跳过，因为还没有试用通过，所以还没有勾。',
   }, {
-    en: 'One try runs as a real transcribe session, from Start through recording and working to done with the result hello world; when that same session ends with a result the guide step gets a check, while a key press, another feature and an older session do not count.',
-    zh: '一次试用就是一个真的转写会话，从开始、录音、处理到带着结果 hello world 结束；同一个会话带着结果结束时，引导那一步才打勾，按键、别的功能或更早的会话都不算。',
+    en: 'One try runs as a real transcribe session, from Start or this feature\'s own shortcut through recording and working to done with the result hello world; when that same session ends with a result the guide step gets a check, while a key press, another feature and an older session do not count.',
+    zh: '一次试用就是一个真的转写会话，由「开始」或这个功能自己的快捷键启动，从录音、处理到带着结果 hello world 结束；同一个会话带着结果结束时，引导那一步才打勾，按键、别的功能或更早的会话都不算。',
   }, {
     en: 'The models step offers models another ActNow app already downloaded, then the recommended pack of Qwen3-ASR 1.7B 8bit, its DFlash draft and Silero VAD, 3.19 GB in 13 files, downloading in the background, and the remote language model set up in Settings.',
     zh: '模型这一步先提供别的 ActNow 应用已下好的模型，再是推荐的包：Qwen3-ASR 1.7B 8bit、它的 DFlash 草稿和 Silero VAD，13 个文件共 3.19 GB，在后台下载；语言模型是远程的，在设置里配。',
@@ -270,7 +270,7 @@
           <text x="24" y="194" class="detail" fill="var(--muted)">{t('not counted:', '不算数：')}</text>
           <text x="24" y="210" class="detail" fill="var(--eos)">{t('× key press · other feature', '× 按键 · 别的功能')}</text>
           <text x="24" y="226" class="detail" fill="var(--eos)">{t('× older session\'s late result', '× 更早会话迟到的结果')}</text>
-          <text x="24" y="242" class="detail" fill="var(--muted)">{t('only the session started with Start counts', '只认「开始」开出的那次会话')}</text>
+          <text x="24" y="242" class="detail" fill="var(--muted)">{t('only this try\'s session counts', '只认这次试用启动的那次会话')}</text>
 
           <text x={W / 2} y={H - 8} text-anchor="middle" class="footnote">{t('controls wait · closing cancels the try', '试用时按钮按不动 · 关掉会取消试用')}</text>
         {:else}
@@ -304,7 +304,7 @@
           <text x="486" y="222" class="detail" fill="var(--eos)">{t('× a key press', '× 按一下键')}</text>
           <text x="486" y="248" class="detail" fill="var(--eos)">{t('× another feature\'s shortcut', '× 别的功能的快捷键')}</text>
           <text x="486" y="274" class="detail" fill="var(--eos)">{t('× an older session\'s late result', '× 更早会话迟到的结果')}</text>
-          <text x="486" y="316" class="detail" fill="var(--muted)">{t('only the session started with Start counts', '只认「开始」开出的那次会话')}</text>
+          <text x="486" y="316" class="detail" fill="var(--muted)">{t('only this try\'s session counts', '只认这次试用启动的那次会话')}</text>
           <text x="486" y="342" class="detail" fill="var(--muted)">{t('closing cancels the try', '关掉就取消试用')}</text>
 
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('the step controls wait while a try runs', '试用跑着时，步骤按钮按不动')}</text>
