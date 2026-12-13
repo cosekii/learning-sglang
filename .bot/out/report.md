@@ -14812,3 +14812,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **边界与计数**：仍不是具名 finding，新增／关闭 **0／0**。组件新增 `data-step3-active`／`data-step3-term` 只给验收脚本读。dev server 已停；收尾用 `pgrep -P 1 -fl 'headless=new.*cdp-'` 复查，本目录启动的浏览器均已关闭。`lsof` 显示残留的 PPID-1 Chrome 的 cwd 属于 quality／k2／k1 的树，未再动；清理早期误停了 quality fence 下三个无连接 Chrome，quality 已重新拉起。
 - **提交**：`[d] Compact the phone Step 4 layout and fix the audit matrix`（组件、英中 deep、MDX、生成 transcript），随后以单独 `[d]` 记录本节入库，推 `origin/tutorials`。
 - **下一步（本线）**：不等复审；取下一个 ready 章冷读缺口，或本章其它 deep／舞台不一致。
+
+## lane d · 2026-12-12 18:20 · Voxt Ch.39 `setup-guide` Step 3：把「只认这次试用的 id」换成舞台上能直接看懂的一句话
+
+- **选单元**：起始 HEAD＝`26bf282d`，工作树干净。direction 21:04 的 d 序列 **Voxt-135→141→142→143** 已在 12-11 推送待复审，按 owner 规则不重复返工；Ch.38 Step 4 的返工也已收尾。review.md 中本书开放 P0／P1 逐项都能对到已推修复，Voxt-116～125 仍因来源坐标冲突暂缓。按上一节「取下一个 ready 章冷读缺口」，本轮取 **Ch.39 `setup-guide` Step 3**。
+- **缺口与来源**：舞台写 `only this try's id counts`／「只认这次试用的 id」，`id` 在本步第一次出现且没有白话；手机版整条规则都没有。pinned `Voxt/onboarding.go:159-165,168-190,207-217` 的机制是 `obTryStarted` 把这次 Start 开出的 session id 记在当前步，`obSessionChanged` 只认这个 id，更早会话的迟到结果对不上。把它写成「只认『开始』开出的那次会话」就能直接由舞台上的 Start 推出，R3 不再需要先认识 `id`。
+- **改法（最小、双语）**：桌面引导卡第 316 行改成 `only the session Start began counts`／「只认「开始」开出的那次会话」；手机引导卡高度由 **170 改为 198**，在末行下补同一句（y=518）；英中 deep 的 `On the stage` 同步为「`Start` 开出的那次会话」，`In the sources` 仍保留 `id` 的机制。`transcript/voxt/setup-guide.md` 重新生成，caption、其余四步、桌面 viewBox 与手机高度其余步未改。
+- **布局实测（本地 dev 4333，收尾已停）**：`.bot/out/voxt39-s3/measure.mjs` 覆盖 en／zh × 360／390／430，共 6 组。新行都在引导卡内，`inside=true`、`overlaps=0`，可见字号 **11.3／12.35／13.75 CSS px**；手机卡片底最多 **906.9** CSS px。`controls.mjs` 另记 controls 底 **1082.5～1268.6** CSS px，属于本章 Step 3 原有 `H=640` 的手机高布局，本轮只加一行文字没有改变该高度；`npm run mobile` 仍无 layout break，但这个纵向预算没有在本次修。整页截图在 `.bot/out/voxt39-s3/`（en／zh desktop、en／zh 390），本环境无图像输入，未目检。
+- **scoped 硬门（dev 4333，收尾已停）**：`npm run build` **126 页**；`BOOK=voxt ONLY=39` transcript **5 steps** 无 flag；`BOOK=voxt ONLY=39 STEP=3` readability **0 mechanical**；`BOOK=voxt node scripts/deep-check.mjs 39` **5 steps ok**；`BOOK=voxt ONLY=39` zh-check **all clear**；EN 整章与 `STEP=3 LANG=zh` 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **边界与计数**：这是舞台／deep 的可读性修复，不是具名 finding，新增／关闭 **0／0**；本环境无图像输入、无真实儿童，**R6／#4／#5 与真实儿童冷读仍 unrun**，不报整步 12/12。
+- **提交**：`[d] Say only the session Start began counts on the setup try step`（组件、英中 deep、生成 transcript），随后以单独 `[d]` 记录本节入库，推 `origin/tutorials`。
+- **下一步（本线）**：不等复审；下一单元取下一个 ready 章冷读缺口，或本章其它 deep／舞台不一致。
