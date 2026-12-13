@@ -42,3 +42,54 @@ $$S[(128,256):(1@TLane,1@TCol)],\qquad f_T(2,3)=2@TLane+3@TCol$$
 ### 接下来
 
 第 2 步回到全局 cell 43，从它的行、列推出 lane ID 21 和 fragment slot 1。
+
+## 第 2 步 · 格子 43 有拥有者和局部位置
+
+> **一句话：** register fragment 把 8 × 8 tile 分给 32 个 lane，所以格子 43 同时需要 lane ID 21 和局部 slot 1。
+
+### 图上是什么
+
+- 本步换用不同于第 1 步 TMEM 的存储例子。register fragment 是分散给一个 warp 的 8 × 8 tile，warp 是 32 个一起工作的处理者，称为 lane；这些 warp lane ID 不是 TMEM 的 lane 行坐标。蓝色表示逻辑 tile，64 个格子按行从 0 到 63 编号。桌面标出每个格子。手机保留同样的格子和数据，网格内只给选中的格子 43 标号；warp 标题写出选中的 lane 21，两个 slot 矩形不被文字遮住。
+- 橙色表示物理 lane 和 slot 坐标。warp 面板有 32 张 lane 卡，每张分成两个空 slot 格。数量是 `32 个 lane × 2 个 slot = 64 个值`；slot 是值在一个 lane 里的位置，不是另一个全局内存地址。
+- 第一笔计算还原逻辑坐标：`43 = 5×8+3`，所以是第 5 行、第 3 列。格子 43 出现蓝色选择框。
+- 每行有 `8÷2=4` 个列对。列对也从 0 开始数：第 0、1 列是第 0 对，所以第 2、3 列是第 1 对。lane 计算是 `5×4+1=21`，所以 lane 21 出现橙色拥有者外框。手机把列对和 lane 计算分成两行，warp 标题写出 lane 21。
+- 在第 1 对里，第 3 列的局部位置是 `3−2×1=1`。位置从 0 开始数。lane 21 的 slot 1 出现更粗的橙色外框，结果写作 `43 → 21@laneid + 1@reg`。
+- 收尾问一个值怎样能有四个物理副本，预告 replication，不改变本步的一对一映射。
+
+### 公式与符号
+
+$$S[(8,4,2):(4@laneid,1@laneid,1@reg)]$$
+
+$$(c_0,c_1,c_2)=(5,\lfloor3/2\rfloor,3\bmod2)=(5,1,1)$$
+
+$$f_D(43)=(c_0\cdot4+c_1)@laneid+c_2@reg=21@laneid+1@reg$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $c_0$ | 逻辑行号，5 | 图上的 `43 = 5×8+3` |
+| $c_1$ | 列对编号，1 | 第 2、3 列组成第 1 对 |
+| $4$ | 每个逻辑行贡献的 lane ID 步长 | `每行 8 列 ÷ 每对 2 列 = 4 对` |
+| $c_2$ | 该 lane 内的 fragment slot，1 | `3 mod 2`，图上也写成 `3−2×1` |
+| $@laneid$ | 标记 warp 内拥有者 lane 的轴 | 固定来源的 register-fragment 布局 |
+| $@reg$ | 标记该 lane 局部 slot 的轴 | 固定来源的 register-fragment 布局 |
+| $f_D(43)$ | 逻辑格子 43 的两个物理坐标 | 代入布局函数 |
+
+来源用 `col//2` 表示整除，用 `col%2` 表示余数。图上改用等价的减法 `3−2×1`，不用再学运算符。布局记号中的加号组合不同坐标，不把 lane ID 和 slot 加成一个整数。
+
+### 代入图上的数
+
+- 逻辑 tile：`8 × 8 = 64` 个值。
+- 物理存储：`32 个 lane × 2 个 slot = 64` 个值。
+- 逻辑选择：`43 = 5×8+3`，所以是 `(第 5 行, 第 3 列)`。
+- 每行有 `8 列 ÷ 每对 2 列 = 4 对`。列对从 0 开始数：第 0、1 列是第 0 对，第 2、3 列是第 1 对。
+- 拥有者：`lane ID = 5×4+1 = 21`。
+- 局部位置：`slot = 3−2×1 = 1`，从 0 开始数。
+- 最终位置：`43 → 21@laneid + 1@reg`。
+
+### 来源与范围
+
+`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:194-224` 和 `mlc-ai/modern-gpu-programming-for-mlsys/chapter_data_layout/index.md:207-245` 在固定提交中定义 m8n8 风格 fragment、32 个 lane、每 lane 两个 slot、布局函数和格子 43 的例子。`@reg` 是 lane 局部坐标。具体指令可能把多个低精度值装进一个 32-bit 硬件 register；这种 packing、Tensor Core 指令执行和性能不在本步展开。本例没有运行模型或 GPU。
+
+### 接下来
+
+第 3 步区分 replication 和 offset：replication 记录多个物理副本，offset 只移动一个位置，不创建副本。

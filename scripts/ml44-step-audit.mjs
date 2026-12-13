@@ -3,7 +3,7 @@ import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4988/learning-sglang/ml-sys/ch/44-named-axes-layout/';
 const STEP = Number(process.env.STEP || 1);
-if (STEP !== 1) throw new Error('STEP must be 1');
+if (![1, 2].includes(STEP)) throw new Error('STEP must be 1 or 2');
 const TOTAL = Number(process.env.TOTAL || 1);
 const FINAL_PHASE = 5;
 const OUT = new URL('../.bot/out/ml44-audit/', import.meta.url).pathname;
@@ -69,6 +69,17 @@ const stateExpression = `(() => {
     const amount = Math.max(c.left - r.left, r.right - c.right, c.top - r.top, r.bottom - c.bottom, 0);
     if (amount > 0.1) containment.push({ text: el.textContent.trim(), amount });
   }
+  const slotTextCollisions = [];
+  const slotShapes = [...svg.querySelectorAll('rect[data-mech="slot"]')].filter(shown);
+  for (const el of [...svg.querySelectorAll('text')].filter(shown)) {
+    const a = el.getBoundingClientRect();
+    for (const shape of slotShapes) {
+      const b = shape.getBoundingClientRect();
+      const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+      const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      if (x > 1 && y > 1) slotTextCollisions.push({ text: el.textContent.trim(), slot: shape.dataset.id, x, y });
+    }
+  }
   const mechanism = [...fig.querySelectorAll('[data-mech]')].map((el) => ({
     kind: el.getAttribute('data-mech'), id: el.getAttribute('data-id') || el.getAttribute('data-mech'),
     state: el.getAttribute('data-state'), text: el.textContent.replace(/\\s+/g, ' ').trim(),
@@ -92,7 +103,7 @@ const stateExpression = `(() => {
     captionOverflow: captionEl ? captionEl.scrollHeight - captionEl.clientHeight : null,
     visibleText: texts.map((r) => r.text).join(' | '),
     minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
-    overflow, overlaps, footnoteCollisions, containment, undefinedVars, firstFill, mechanism,
+    overflow, overlaps, footnoteCollisions, containment, slotTextCollisions, undefinedVars, firstFill, mechanism,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
     counterBottom: counter?.bottom,
@@ -104,6 +115,19 @@ const stateExpression = `(() => {
 new Function(stateExpression);
 
 function expectedMechanism(phase, reduced) {
+  if (STEP === 2) return {
+    logical: 64,
+    lane: reduced || phase >= 1 ? 32 : 0,
+    slot: reduced || phase >= 1 ? 64 : 0,
+    'row-map': reduced || phase >= 2 ? 1 : 0,
+    'lane-map': reduced || phase >= 3 ? 1 : 0,
+    'slot-map': reduced || phase >= 4 ? 1 : 0,
+    result: reduced || phase >= 4 ? 1 : 0,
+    next: phase === 5 ? 1 : 0,
+    matchedLogical: reduced || phase >= 2 ? 1 : 0,
+    ownerLane: reduced || phase >= 3 ? 1 : 0,
+    matchedSlot: reduced || phase >= 4 ? 1 : 0,
+  };
   return {
     linear: 128,
     tmem: reduced || phase >= 1 ? 64 : 0,
@@ -116,16 +140,20 @@ function expectedMechanism(phase, reduced) {
   };
 }
 
-async function stageEntry(lang, width, height, reduced = false) {
-  const scope = `${lang}-${width}-direct${reduced ? '-reduced' : ''}`;
+async function stageEntry(lang, width, height, reduced = false, entry = 'direct') {
+  const scope = `${lang}-${width}-${entry}${reduced ? '-reduced' : ''}`;
   const page = await browser.tab({ width, height, mobile: width < 600, reducedMotion: reduced });
   const states = [];
   const signatures = new Set();
   try {
-    const url = `${BASE}?step=${STEP}`;
+    const url = `${BASE}?step=${entry === 'previous' ? STEP - 1 : STEP}`;
     await page.goto(url);
     await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
     await page.goto(url);
+    if (entry === 'previous') {
+      await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '${STEP - 2}' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
+      await page.press('ArrowRight');
+    }
     await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${STEP - 1}'`);
     const seen = new Set();
     const started = Date.now();
@@ -144,6 +172,7 @@ async function stageEntry(lang, width, height, reduced = false) {
         for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
         for (const item of state.footnoteCollisions) fail(scope, `phase ${state.phase} footnote collision ${JSON.stringify(item)}`);
         for (const item of state.containment) fail(scope, `phase ${state.phase} containment ${JSON.stringify(item)}`);
+        for (const item of state.slotTextCollisions) fail(scope, `phase ${state.phase} text-slot collision ${JSON.stringify(item)}`);
         for (const name of state.undefinedVars) fail(scope, `undefined colour ${name}`);
         if (state.firstFill === 'rgb(0, 0, 0)') fail(scope, 'shape fell back to black');
         if (state.documentOverflow > 1 || state.captionOverflow > 1) fail(scope, `page=${state.documentOverflow} caption=${state.captionOverflow}`);
@@ -154,14 +183,18 @@ async function stageEntry(lang, width, height, reduced = false) {
         const expected = expectedMechanism(state.phase, reduced);
         const count = (kind) => state.mechanism.filter((m) => m.kind === kind).length;
         const matched = (kind) => state.mechanism.filter((m) => m.kind === kind && m.state === 'matched').length;
-        for (const kind of ['linear', 'tmem', 'dimensions', 'accumulator', 'mapping', 'next']) {
+        const owner = (kind) => state.mechanism.filter((m) => m.kind === kind && m.state === 'owner').length;
+        const kinds = STEP === 1 ? ['linear', 'tmem', 'dimensions', 'accumulator', 'mapping', 'next'] : ['logical', 'lane', 'slot', 'row-map', 'lane-map', 'slot-map', 'result', 'next'];
+        for (const kind of kinds) {
           if (count(kind) !== expected[kind]) fail(scope, `phase ${state.phase} ${kind}=${count(kind)}, expected ${expected[kind]}`);
         }
-        if (matched('linear') !== expected.matchedLinear || matched('tmem') !== expected.matchedTmem) fail(scope, `phase ${state.phase} selected coordinate mismatch`);
-        if (state.phase === FINAL_PHASE) for (const required of ['128', '512', '256', '35@m', '2@TLane', '3@TCol', 'cell 43', 'lane ID', 'fragment slot']) {
+        if (STEP === 1 && (matched('linear') !== expected.matchedLinear || matched('tmem') !== expected.matchedTmem)) fail(scope, `phase ${state.phase} selected coordinate mismatch`);
+        if (STEP === 2 && (matched('logical') !== expected.matchedLogical || owner('lane') !== expected.ownerLane || matched('slot') !== expected.matchedSlot)) fail(scope, `phase ${state.phase} fragment selection mismatch`);
+        const requiredFinal = STEP === 1 ? ['128', '512', '256', '35@m', '2@TLane', '3@TCol', 'cell 43', 'lane ID', 'fragment slot'] : ['64', '32', '43', '5×8+3', '8÷2=4', '0,1→0', '5×4+1', '21@laneid', '1@reg', '0–63', 'TMEM', 'slot'];
+        if (state.phase === FINAL_PHASE) for (const required of requiredFinal) {
           if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
         }
-        if (state.phase === FINAL_PHASE || (state.phase === 2 && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)))) {
+        if (state.phase === FINAL_PHASE || (state.phase === (STEP === 1 ? 2 : 3) && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)))) {
           writeFileSync(`${OUT}s${STEP}-${scope}-${state.phase === FINAL_PHASE ? 'final' : 'mid'}.png`, await page.screenshot());
         }
       }
@@ -171,7 +204,7 @@ async function stageEntry(lang, width, height, reduced = false) {
     if (!reduced && seen.size !== FINAL_PHASE + 1) fail(scope, `expected ${FINAL_PHASE + 1} phases, got ${[...seen]}`);
     if (reduced && (!seen.has(FINAL_PHASE) || states.length !== 1)) fail(scope, 'reduced motion did not land directly on final phase');
     if (signatures.size < (reduced ? 1 : FINAL_PHASE + 1)) fail(scope, 'mechanism evidence did not change');
-    stageEntries.push({ scope, lang, width, height, reduced, mechanismChanges: signatures.size, states });
+    stageEntries.push({ scope, lang, width, height, reduced, entry, mechanismChanges: signatures.size, states });
   } catch (error) {
     fail(scope, error.stack || error.message);
   } finally {
@@ -263,6 +296,7 @@ try {
     { lang: 'zh', width: 390, height: 844, reduced: true },
   ];
   for (const config of configs) await stageEntry(config.lang, config.width, config.height, !!config.reduced);
+  if (STEP > 1) for (const config of [configs[0], configs[1], configs[3]]) await stageEntry(config.lang, config.width, config.height, false, 'previous');
   for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) await deepEntry(lang, width, width === 1440 ? 900 : 844);
 } finally {
   await browser.close();
@@ -272,7 +306,7 @@ const stageStateCount = stageEntries.reduce((sum, entry) => sum + entry.states.l
 const report = {
   step: STEP,
   totalSteps: TOTAL,
-  entryMatrixNote: 'Single-step draft: direct ?step=1 entries only; no in-chapter previous entry exists.',
+  entryMatrixNote: STEP === 1 ? 'Single-step draft: direct ?step=1 entries only; no in-chapter previous entry exists.' : 'Direct entries cover every language, viewport and reduced-motion case; previous-step entries also cover English desktop, Chinese desktop and Chinese 390px.',
   stageEntryCount: stageEntries.length,
   stageStateCount,
   reducedStates: stageEntries.filter((entry) => entry.reduced).reduce((sum, entry) => sum + entry.states.length, 0),

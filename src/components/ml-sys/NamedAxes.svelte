@@ -5,7 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
+  import { DATA_LAYOUT_NAMED_AXES_EXAMPLE, NAMED_AXES_FRAGMENT } from '../../ml-sys/numbers';
   import NamedTmem from './NamedTmem.svelte';
+  import NamedFragment from './NamedFragment.svelte';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -18,8 +20,19 @@
     { en: 'TMEM returns two coordinates: 2@TLane and 3@TCol, not integer 35.', phoneEn: 'TMEM: 2@TLane + 3@TCol, not 35', zh: 'TMEM 返回两个坐标：2@TLane 和 3@TCol，不是整数 35。', phoneZh: 'TMEM：2@TLane＋3@TCol，不是 35。' },
     { en: 'Next: why does cell 43 need lane ID and fragment slot?', phoneEn: 'Next: why does cell 43 need both?', zh: '下一步：格子 43 为什么需要 lane ID 和 fragment slot？', phoneZh: '下一步：格子 43 为什么要两个坐标？' },
   ];
+  const fragment = DATA_LAYOUT_NAMED_AXES_EXAMPLE;
+  const fragmentValueCount = NAMED_AXES_FRAGMENT.lanes * NAMED_AXES_FRAGMENT.slotsPerLane;
+  const fragmentActions: Localized[] = [
+    { en: `New storage: a register fragment, not TMEM, spreads an ${NAMED_AXES_FRAGMENT.rows}×${NAMED_AXES_FRAGMENT.columns} tile across a warp.`, phoneEn: 'new storage · register fragment ≠ TMEM', zh: `换种存储：register fragment 不是 TMEM，它把 ${NAMED_AXES_FRAGMENT.rows}×${NAMED_AXES_FRAGMENT.columns} tile 分给一个 warp。`, phoneZh: '新存储 · fragment ≠ TMEM' },
+    { en: `The warp’s ${NAMED_AXES_FRAGMENT.lanes} lanes hold two slots each: ${NAMED_AXES_FRAGMENT.lanes}×${NAMED_AXES_FRAGMENT.slotsPerLane}=${fragmentValueCount}.`, phoneEn: `${NAMED_AXES_FRAGMENT.lanes} lanes × ${NAMED_AXES_FRAGMENT.slotsPerLane} slots = ${fragmentValueCount} values`, zh: `warp 的 ${NAMED_AXES_FRAGMENT.lanes} 个 lane 各有 ${NAMED_AXES_FRAGMENT.slotsPerLane} 个 slot，共 ${fragmentValueCount} 格。`, phoneZh: `${NAMED_AXES_FRAGMENT.lanes} 个 lane × ${NAMED_AXES_FRAGMENT.slotsPerLane} 个 slot = ${fragmentValueCount} 格` },
+    { en: `Cell ${fragment.logical} is row ${fragment.row}, column ${fragment.column}: ${fragment.logical}=${fragment.row}×${NAMED_AXES_FRAGMENT.columns}+${fragment.column}.`, phoneEn: `${fragment.logical} = ${fragment.row}×${NAMED_AXES_FRAGMENT.columns}+${fragment.column} → row ${fragment.row}, column ${fragment.column}`, zh: `格子 ${fragment.logical} 在第 ${fragment.row} 行第 ${fragment.column} 列：${fragment.logical}=${fragment.row}×${NAMED_AXES_FRAGMENT.columns}+${fragment.column}。`, phoneZh: `${fragment.logical}=${fragment.row}×${NAMED_AXES_FRAGMENT.columns}+${fragment.column} → 第 ${fragment.row} 行第 ${fragment.column} 列` },
+    { en: `Columns ${fragment.columnPair * 2} and ${fragment.columnPair * 2 + 1} form pair ${fragment.columnPair}, so lane ID=${fragment.row}×${NAMED_AXES_FRAGMENT.lanesPerRow}+${fragment.columnPair}=${fragment.laneId}.`, phoneEn: `pair ${fragment.columnPair} = columns ${fragment.columnPair * 2},${fragment.columnPair * 2 + 1} · lane ${fragment.laneId}`, zh: `第 ${fragment.columnPair * 2}、${fragment.columnPair * 2 + 1} 列组成第 ${fragment.columnPair} 对，lane ID=${fragment.row}×${NAMED_AXES_FRAGMENT.lanesPerRow}+${fragment.columnPair}=${fragment.laneId}。`, phoneZh: `第 ${fragment.columnPair * 2}、${fragment.columnPair * 2 + 1} 列是第 ${fragment.columnPair} 对 → lane ${fragment.laneId}` },
+    { en: `Column ${fragment.column} is second in that pair, so fragment slot=${fragment.fragmentSlot}.`, phoneEn: `second in pair → slot ${fragment.fragmentSlot} (count from 0)`, zh: `第 ${fragment.column} 列是这对的第 2 个，从 0 数就是 slot ${fragment.fragmentSlot}。`, phoneZh: `一对里的第 2 个 → slot ${fragment.fragmentSlot}` },
+    { en: 'Lane ID chooses the owner; @reg chooses its local slot.', phoneEn: `owner = lane ${fragment.laneId} · local place = slot ${fragment.fragmentSlot}`, zh: 'lane ID 选拥有者，@reg 选这个 lane 里的 slot。', phoneZh: `lane ${fragment.laneId} 拥有，局部 slot ${fragment.fragmentSlot} 定位` },
+  ];
   const steps = [
     { caption: 'TMEM uses lane and column coordinates. One linear address cannot name both.', captionZh: 'TMEM 用 lane 和 column 两个坐标。一个整数不能同时表示它们。', actions: tmemActions, desktopH: 580, phoneH: 400 },
+    { caption: `A fragment splits a tile across lanes. Cell ${fragment.logical} maps to lane ${fragment.laneId}, slot ${fragment.fragmentSlot}.`, captionZh: `fragment 把 tile 分给多个 lane。格子 ${fragment.logical} 在 lane ${fragment.laneId} 的 slot ${fragment.fragmentSlot}。`, actions: fragmentActions, desktopH: 580, phoneH: 400 },
   ];
 
   let step = $state(0);
@@ -75,7 +88,11 @@
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? captionZh : caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 12 : 10} />{/if}
-      <NamedTmem {phone} {phase} action={actionText} />
+      {#if step === 0}
+        <NamedTmem {phone} {phase} action={actionText} />
+      {:else}
+        <NamedFragment {phone} {phase} action={actionText} />
+      {/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} {caption} {captionZh}

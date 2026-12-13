@@ -2424,6 +2424,7 @@ export const DATA_LAYOUT_NAMED_AXES_EXAMPLE = {
   logical: 43,
   row: 5,
   column: 3,
+  columnPair: Math.floor(3 / 2),
   laneId: 5 * 4 + Math.floor(3 / 2),
   fragmentSlot: 3 % 2,
 };
@@ -2477,4 +2478,41 @@ if (NAMED_AXES_TMEM.linearAddress !== 35 || NAMED_AXES_LINEAR_CELLS.length !== 1
 }
 if (NAMED_AXES_TMEM.accumulatorRows !== NAMED_AXES_TMEM.laneRows || NAMED_AXES_TMEM.accumulatorColumns * 2 !== NAMED_AXES_TMEM.maxColumns) {
   throw new Error('named-axes TMEM extents drifted');
+}
+
+// Chapter 44 Step 2: an m8n8-style register fragment across one warp.
+// Sources: Awesome kernels/data_layout.md:194-224 and MLC lines 207-245.
+export const NAMED_AXES_FRAGMENT = {
+  rows: 8,
+  columns: 8,
+  lanes: 32,
+  slotsPerLane: 2,
+  lanesPerRow: 4,
+};
+export const NAMED_AXES_FRAGMENT_CELLS = Array.from({ length: NAMED_AXES_FRAGMENT.rows * NAMED_AXES_FRAGMENT.columns }, (_, logical) => {
+  const row = Math.floor(logical / NAMED_AXES_FRAGMENT.columns);
+  const column = logical % NAMED_AXES_FRAGMENT.columns;
+  const columnPair = Math.floor(column / NAMED_AXES_FRAGMENT.slotsPerLane);
+  const fragmentSlot = column % NAMED_AXES_FRAGMENT.slotsPerLane;
+  const laneId = row * NAMED_AXES_FRAGMENT.lanesPerRow + columnPair;
+  return { logical, row, column, columnPair, laneId, fragmentSlot };
+});
+export const NAMED_AXES_FRAGMENT_LANES = Array.from({ length: NAMED_AXES_FRAGMENT.lanes }, (_, laneId) => ({
+  laneId,
+  cells: NAMED_AXES_FRAGMENT_CELLS.filter((cell) => cell.laneId === laneId).sort((a, b) => a.fragmentSlot - b.fragmentSlot),
+}));
+export const NAMED_AXES_FRAGMENT_EXAMPLE = NAMED_AXES_FRAGMENT_CELLS[DATA_LAYOUT_NAMED_AXES_EXAMPLE.logical];
+export const NAMED_AXES_FRAGMENT_NEIGHBOUR = NAMED_AXES_FRAGMENT_LANES[DATA_LAYOUT_NAMED_AXES_EXAMPLE.laneId].cells[0];
+
+if (NAMED_AXES_FRAGMENT_CELLS.length !== 64 || NAMED_AXES_FRAGMENT_LANES.length !== 32
+  || NAMED_AXES_FRAGMENT_LANES.some((lane) => lane.cells.length !== 2)
+  || new Set(NAMED_AXES_FRAGMENT_CELLS.map((cell) => `${cell.laneId}:${cell.fragmentSlot}`)).size !== 64) {
+  throw new Error('register fragment must place 64 values in 32 lanes × 2 slots');
+}
+if (NAMED_AXES_FRAGMENT_EXAMPLE.row !== DATA_LAYOUT_NAMED_AXES_EXAMPLE.row
+  || NAMED_AXES_FRAGMENT_EXAMPLE.column !== DATA_LAYOUT_NAMED_AXES_EXAMPLE.column
+  || NAMED_AXES_FRAGMENT_EXAMPLE.columnPair !== DATA_LAYOUT_NAMED_AXES_EXAMPLE.columnPair
+  || NAMED_AXES_FRAGMENT_EXAMPLE.laneId !== 21 || NAMED_AXES_FRAGMENT_EXAMPLE.fragmentSlot !== 1
+  || NAMED_AXES_FRAGMENT_NEIGHBOUR.logical !== 42 || NAMED_AXES_FRAGMENT_NEIGHBOUR.fragmentSlot !== 0) {
+  throw new Error('register fragment cell-43 worked example drifted');
 }
