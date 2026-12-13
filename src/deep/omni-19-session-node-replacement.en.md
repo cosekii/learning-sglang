@@ -85,7 +85,7 @@ The configure request arrives while reply A is running. Its acceptance creates t
 
 The client sends an `append` operation in a MessagePack binary frame over the existing `/v1/session` WebSocket. Its session-control chunk has `payload.type=configure` and the shown TTS node patch. `accepted` acknowledges the append; the TTS node separately emits `configured` with `nodes.tts=openai_speech`. Neither response carries a pending/active flag.
 
-`ComponentSession.configure` merges and validates the new configuration. Because reply A is unfinished, `Replier.can_replace()` is false. The method stores the full candidate in `pending_settings` and emits `configured` without building a replacement. The existing synthesizer calculated reply A's pause samples from 400 ms when that reply began, so it continues with that value. A separate guard rejects node replacement while the user is speaking; this example keeps the user silent.
+`ComponentSession.configure` merges and validates the new configuration. Because reply A is unfinished, `Replier.can_replace()` is false. The method stores the full candidate in `pending_settings` and emits `configured` without building a replacement. The existing synthesizer calculated reply A's pause samples from 400 ms when that reply began, so it continues with that value. A separate guard belongs to the ComponentSession that receives user speech: PCM16 or `SPEECH_STARTED` sets `is_speaking` there, and `session.py:167-170` rejects a changed node while that session is speaking. The delay shown for this TTS node comes from `can_replace()`, not from the user-speech guard.
 
 ### Next
 

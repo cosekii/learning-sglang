@@ -81,7 +81,7 @@
 
   const finalPhase = $derived(PHASE_COUNTS[step] - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? 310 : 570);
+  const H = $derived(phone ? (cur.scene === 'configure' ? 300 : 310) : 570);
   const activePause = $derived(phase >= 3 ? NODE_OPEN_PAUSE_MS : 'not-created');
   const configureDelta = NODE_CONFIGURE_PAUSE_MS - NODE_OPEN_PAUSE_MS;
 </script>
@@ -217,13 +217,13 @@
           <text x="30" y="192" class="tag">{t('ask for a longer pause', '请求更长停顿')}</text>
         </g>
 
-        <rect x="18" y="206" width="264" height="46" rx="8" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--fg)' : phase >= 2 ? 'var(--gen)' : 'var(--faint)'} stroke-width={phase === 2 ? 3 : 1} stroke-dasharray={phase >= 2 ? 'none' : '5 4'} />
-        {#if phase >= 2}<rect x="256" y="215" width="9" height="9" rx="2" fill="var(--gen)" />{/if}
-        <text x="30" y="223" class="small strong">{phase >= 2 ? 'PENDING = SAVED FOR LATER' : 'PENDING · NONE'}</text>
-        <text data-node-pending-config={phase >= 2 ? NODE_CONFIGURE_PAUSE_MS : 'none'} x="30" y="242" class="result">{phase >= 2 ? `${NODE_CONFIGURE_PAUSE_MS} ms · ${t('not active', '尚未启用')}` : t('nothing stored yet', '尚未存下新值')}</text>
-        <text data-node-configured={phase >= 3 ? 'processed' : 'hidden'} x="150" y="266" text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>configured = {t('processed · not active', '已处理 · 尚未启用')}</text>
-        <text data-node-configure-recap={phase >= 4} x="150" y="283" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{t(`${NODE_CONFIGURE_PAUSE_MS} − ${NODE_OPEN_PAUSE_MS} = ${configureDelta} ms · when replace?`, `${NODE_CONFIGURE_PAUSE_MS} − ${NODE_OPEN_PAUSE_MS} = ${configureDelta} ms · 何时替换？`)}</text>
-        <text x="150" y="300" text-anchor="middle" class="footnote">{t('constructed · no server run', '构造例 · 未运行服务器')}</text>
+        <rect x="18" y="204" width="264" height="42" rx="8" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--fg)' : phase >= 2 ? 'var(--gen)' : 'var(--faint)'} stroke-width={phase === 2 ? 3 : 1} stroke-dasharray={phase >= 2 ? 'none' : '5 4'} />
+        {#if phase >= 2}<rect x="256" y="212" width="9" height="9" rx="2" fill="var(--gen)" />{/if}
+        <text x="30" y="219" class="small strong">{phase >= 2 ? 'PENDING = SAVED FOR LATER' : 'PENDING · NONE'}</text>
+        <text data-node-pending-config={phase >= 2 ? NODE_CONFIGURE_PAUSE_MS : 'none'} x="30" y="238" class="result">{phase >= 2 ? `${NODE_CONFIGURE_PAUSE_MS} ms · ${t('not active', '尚未启用')}` : t('nothing stored yet', '尚未存下新值')}</text>
+        <text data-node-configured={phase >= 3 ? 'processed' : 'hidden'} x="150" y="260" text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>configured = {t('processed · not active', '已处理 · 尚未启用')}</text>
+        <text data-node-configure-recap={phase >= 4} x="150" y="274" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{t(`${NODE_CONFIGURE_PAUSE_MS} − ${NODE_OPEN_PAUSE_MS} = ${configureDelta} ms · when replace?`, `${NODE_CONFIGURE_PAUSE_MS} − ${NODE_OPEN_PAUSE_MS} = ${configureDelta} ms · 何时替换？`)}</text>
+        <text x="150" y="290" text-anchor="middle" class="footnote">{t('constructed · no server run', '构造例 · 未运行服务器')}</text>
       {/if}
       {/if}
     </svg>

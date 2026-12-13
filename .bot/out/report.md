@@ -1,3 +1,79 @@
+## 2026-12-12 22:22 PST · lane k1 · Omni Ch.19 Step 2 复审整改与开放 P1 队列核对
+
+- **范围**：开始 HEAD＝`d3032d76`，工作树干净。只修复审提出的三项 Step 2 问题并核对 lane 顺序，不改舞台文字、其他章、其他书或 `.bot/memory/`。Ch.19 最终保持 `ready:false`，`src/omni/chapters.ts` 与 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
+- **可复现硬门**：`scripts/lib/roster.mjs:25` 只选择 `ready:true`，所以先在 `src/omni/chapters.ts:32` 临时把 Ch.19 改为 true，完成检查后恢复 false，并移除生成的 Ch.19 transcript README 行。**SHA-256 `09b8c67582dec851a07776afc324ce5f33a1b546b0d7d776889aa45900921164` 的 transcript 是在这个临时 ready:true 树上生成的。** `transcript.mjs` 与 `mobile.mjs` 从 `process.argv[2]` 读取 base；`zh-check.mjs` 读取 `BASE`，不能给它传截图路径以外的位置参数。`deep-check.mjs` 不访问 server。
+- **精确复跑序列**：
+
+```sh
+# 1. Temporarily set src/omni/chapters.ts:32 to ready:true.
+npx astro dev --background --port 4986
+npm run build
+ONLY=19 BOOK=omni node scripts/transcript.mjs http://localhost:4986/learning-sglang
+BOOK=omni node scripts/deep-check.mjs 19
+BOOK=omni ONLY=19 STEP=2 npm run readability
+BOOK=omni ONLY=19 node scripts/mobile.mjs http://localhost:4986/learning-sglang
+BOOK=omni ONLY=19 STEP=2 LANG=zh node scripts/mobile.mjs http://localhost:4986/learning-sglang
+BASE=http://localhost:4986/learning-sglang BOOK=omni ONLY=19 node scripts/zh-check.mjs
+BASE=http://localhost:4986/learning-sglang/omni/ch/19-session-node-replacement/ node .bot/out/omni19-audit.mjs
+# 2. Restore ready:false and remove the generated Ch.19 row from transcript/README.md.
+# 3. Run npm run build again on the final tree, then npx astro dev stop.
+```
+
+本轮按该序列得到 build **129 页**、transcript **2 步且逐字不变**、deep-check **ok（2 steps）**、readability **0 机械问题**、英中三宽 mobile **no layout breaks**、zh-check **all clear**。审计脚本这次也随修复提交，避免 fresh clone 只有命令却没有脚本。最终 ready:false 树再跑一次 build。
+- **事实与手机预算**：双语 deep 改为用户语音 guard 属于接收 PCM16 或 `SPEECH_STARTED` 的 ComponentSession（`session.py:131-133,167-170`）；本步 TTS 等待只归因于 `can_replace()`，不让读者误连两条 guard。Step 2 手机图高从 310 缩为 300，压缩 pending 卡和底部行距但不删文字。复跑 `.bot/out/omni19-audit.mjs` 得 **13 entries、57 stage states、8 deep entries、`failures=[]`**；手机 controls 最大底边由 **842.796875** 降为 **829.703125 px**，844 px 首屏余量由 **1.203125** 增为 **14.296875 px**。
+- **lane 顺序核对**：direction 的 Omni-114 已由 `f7b5a249` 推送。当前表开放 **P0 0**；Omni-41／42 已是 P0 关闭，Omni-43／44 已是 P1 关闭。对其余 **41 个开放 Omni P1**，逐行在 `origin/tutorials` 找作者材料并用 `git merge-base --is-ancestor` 验证，全部通过；不重复返工，也不把材料写成协调关闭。对应如下：
+
+| finding | 已推材料（均为 origin 祖先） |
+|---|---|
+| Omni-28 | `71243eef` |
+| Omni-31 | `bcb99a51`, `bd8480c8` |
+| Omni-32 | `4d6d0392` |
+| Omni-51 | `844c5545` |
+| Omni-73 | `2eecf817`, `74813ff8`, `0883f886` 及表中此前 runtime 系列提交 |
+| Omni-77 | `469b3e89` |
+| Omni-82 | `df62dd09` |
+| Omni-83 | `53707fc4` |
+| Omni-84 | `f5ee1f4b` |
+| Omni-86 | `cbdbb163`, `4690f0c1`, `787301b4` |
+| Omni-87 | `ea41da0e` |
+| Omni-88 | `df62dd09`（同批长路径断行材料） |
+| Omni-89 | `a1c54f8c`, `6503f836`, `732ccaeb` |
+| Omni-91 | `268c76ea` |
+| Omni-92 | `e7e4be77` |
+| Omni-94 | `03857fde` |
+| Omni-95 | `dc06d26a` |
+| Omni-97 | `0fec63a9` |
+| Omni-98 | `ba78b619`, `d8b5723b`, `cac647de` |
+| Omni-99 | `35944210` |
+| Omni-100 | `e7e4be77` |
+| Omni-101 | `6d61c5b7` |
+| Omni-102 | `8a399129` |
+| Omni-103 | `52aff0b1` |
+| Omni-104 | `123fedd0` |
+| Omni-105 | `acb9828c` |
+| Omni-107 | `a9452a13` |
+| Omni-108 | `91abb82b` |
+| Omni-109 | `6b8d275f` |
+| Omni-110 | `e1e630a8` |
+| Omni-112 | `3dc5ce68` |
+| Omni-113 | `b9a823e0` |
+| Omni-114 | `f7b5a249` |
+| Omni-115 | `7af680e5` |
+| Omni-116 | `fc475980` |
+| Omni-117 | `9fdc0685` |
+| Omni-118 | `d8156b69` |
+| Omni-119 | `202dbf2f` |
+| Omni-120 | `acdaa3de` |
+| Omni-121 | `01b42e89` |
+| Omni-122 | `32d61838` |
+
+- **评分边界与下一步**：Step 2 的 **12/12、24/24** 只保留为作者侧 reviewer 分数，**真实儿童冷读与 PNG 视觉验收仍 unrun**，不是协调 verdict。下一单元是 Ch.19 Step 3：回答 A 结束后，由后续 append／control 再进入 `session.py:176-202` 的 `apply_pending()`；`can_replace()` 为 true 时才构建 replacement，随后执行 `adopt(previous)`、取消旧 task、`previous.close()`、`start()`，active pause 才变成 600。
+
+**本轮总结（≤5 行）**：补齐 ready:true 临时树的精确复跑序列和 transcript SHA 来源，修正用户语音 guard 归属，手机首屏余量增至 14.296875 px。
+41 个开放 Omni P1 均核到 origin 祖先材料；Omni-41～44 已关闭，不重复返工。build、transcript、readability、deep-check、zh-check、mobile 和 57＋8 状态审计全过；真实儿童与 PNG 验收仍 unrun。
+
+---
+
 ## 2026-12-12 22:04 PST · lane k1 · Omni Ch.19 Step 2：600 ms 先存进 pending，回答继续使用 400 ms
 
 - **范围与选单**：开始 HEAD＝`b3c357ff`，工作树干净。接续 `f0cebec5` 的 Ch.19 Step 1，只新增 **Step 2** 及 Step 1→2 接缝，同步双语 deep／MDX、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/omni/chapters.ts` 与 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
