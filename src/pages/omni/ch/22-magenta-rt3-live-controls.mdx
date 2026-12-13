@@ -1,0 +1,33 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: omni
+slug: 22-magenta-rt3-live-controls
+---
+import MagentaLiveControls from '../../../components/omni/MagentaLiveControls.svelte';
+import { omniNeighbors } from '../../../omni/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('omni-22-magenta-rt3-live-controls');
+
+<MagentaLiveControls client:load {...omniNeighbors('22-magenta-rt3-live-controls')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 opens a new public control-update example, separate from Chapter 21's end-of-input continuation. Chapter 21 made seq=5 an empty end unit; this example gives seq=5 a new input A5. It answers Chapter 21's drums question with the public control-update test. The update is a control record, not an audio frame and not an `instructions` text prompt. Its role field is nested at `sglang.sampling.magenta_rt3.role = drums`; the public bundle also sets `style_tokens = [3] × 12` and `seed = 1234` (`docs/cookbook/magenta_rt3.md:33-35`; `realtime.py:57-69`; `test_session_hooks.py:213-226`). Role, style tokens and seed change together, so the different codes do not isolate role as the cause.
+
+The update arrives before unit 4 with `apply_from_sample = 4 × 1,920 = 7,680`. A unit answers the previous frame, so unit 4 computes `answered_sample = 4 × 1,920 − 1,920 = 5,760`. The pending update's `7,680 ≤ 5,760` check is false, and unit 4 answers A3 with unchanged codes. Unit 5 computes `answered_sample = 7,680`; the check is true, so the update reaches the model before unit 5 answers A4 (`session_hooks.py:121-135,173-190`). The public test asserts equal output codes for units 1–4 and different codes for unit 5 (`test_session_hooks.py:213-243`). The realtime adapter names the update position from accepted input samples (`realtime.py:159-190`). This chapter did not run the Python test, server, model or GPU.
+
+Code references pin to `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`. The animation and arithmetic are source-derived. The next planned step asks which old stream state remains unchanged when the new controls apply.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步另起一个公开控制更新示例，与第 21 章的输入结束续例分开。第 21 章让 seq=5 成为空 end；本例给 seq=5 新的输入 A5。随后用公开控制更新测试回答第 21 章的鼓声问题。更新是一条控制记录，不是音频帧，也不是 `instructions` 文字 prompt。role 字段位于 `sglang.sampling.magenta_rt3.role = drums`；公开更新包还设置 `style_tokens = [3] × 12` 和 `seed = 1234`（`docs/cookbook/magenta_rt3.md:33-35`；`realtime.py:57-69`；`test_session_hooks.py:213-226`）。role、style tokens 和 seed 一起改变，所以不同的 codes 不能把原因单独归给 role。
+
+更新在第 4 单元前到达，`apply_from_sample = 4 × 1,920 = 7,680`。每个单元回答前一帧，因此第 4 单元计算 `answered_sample = 4 × 1,920 − 1,920 = 5,760`。待应用更新的 `7,680 ≤ 5,760` 检查为假，第 4 单元用不变的 codes 回答 A3。第 5 单元计算 `answered_sample = 7,680`；检查为真，所以更新在回答 A4 前到达模型（`session_hooks.py:121-135,173-190`）。公开测试断言第 1–4 单元的 output codes 相同，第 5 单元不同（`test_session_hooks.py:213-243`）。realtime adapter 按已接受的输入样本数命名更新位置（`realtime.py:159-190`）。本章没有运行 Python 测试、服务器、模型或 GPU。
+
+代码出处固定到 `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`。动画和算式按源码推导。下一个规划步追问：新控制生效时，哪些旧流状态保持不变？
+
+</details>

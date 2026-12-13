@@ -1,3 +1,20 @@
+## 2026-12-13 11:40 PST · lane k1 · Omni Ch.22 Step 1：鼓声更新先等 A3
+
+- **范围与选单**：开始 HEAD＝`eec2f44b`，工作树干净。按复核制作 **Ch.22 Step 1** 和 Ch.21→22 接缝，新增组件、双语 MDX／deep、共享数字、定向审计、生成 transcript 和本报告；为统一控制类型，只同步 Ch.21 的 drums 舞台、双语 deep／MDX 与审计，不改其他章、其他书或 `.bot/memory/`。两章最终均保持 `ready:false`，`src/omni/chapters.ts` 与 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
+- **机制与来源**：固定 `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`。准确字段是 `sglang.sampling.magenta_rt3.role = drums`，不是顶层 `sglang.sampling.role`，也不是 `instructions` 文字 prompt。公开包还同时改变 `style_tokens = [3] × 12` 和 `seed = 1234`，所以 seq=5 的 output codes 不同只证明整个包生效，不能归因于 role 单字段。`session_hooks.py:121-135,173-190,255-263`、`engine.py:115-149`、`realtime.py:57-69,159-190`、`test_session_hooks.py:213-242` 支持这些边界。
+- **新例与算式**：台上明确 **NEW PUBLIC CONTROL EXAMPLE**，不再沿用 Ch.21 的空 end seq=5；本例给 seq=5 新输入 A5。更新在 seq=4 前到达，起点为 `4 × 1,920 = 7,680`。seq=4 收 A4 答 A3，回答起点 `4 × 1,920 − 1,920 = 5,760`，所以 `7,680 ≤ 5,760` 为假，更新等待且两份 output 相同；seq=5 收 A5 答 A4，回答起点为 7,680，所以检查为真，更新生效且 output 不同。公开测试对应 seq 1–4 相同、seq 5 不同。
+- **易读整改与复审**：初稿把 role、style_tokens、seed、apply_from_sample、answered_sample 和 output codes 一起搬上舞台。 reviewer 指出控制类型、seq=5 身份、R2 词汇量和临时 ready 四项问题；模拟冷读另指出 style/seed 及 steady/changed 比较对象不清。最终舞台只讲一个生效时机规则：role、update start、answer start、output 和无更新／有更新；其余字段移到 deep 源码背景。Ch.21 同步为同一种 role 控制。最终 reviewer **GO，剩余 scoped must-fix 0**；模拟顺序冷读 **PASS，内容洞 0**。R1：「鼓声更新在 seq=4 前到达时先等 A3 答完，到 seq=5 才改变 A4；seq=4 两份输出相同，seq=5 不同。」作者侧记 **R1–R5＝10/10、原十二项非视觉项＝20/20、文本洞 0、最终 DOM／几何洞 0**；R6、#4／#5、PNG 与真实儿童冷读 unrun，不记整步总分。scoped M/S/F/X＝**1/0/0/0**。
+- **最终机械门**：最终两章 `ready:false` 树上 `npm run build` **134 页**通过。scoped 检查临时逐章使用 `ready:true`，结束后均恢复并移除 transcript 索引。Ch.21 transcript 连跑两次 SHA-256 均为 `0dddcf5c949a77bb2e8cff73bc9bc5059c4cb3212ae8294f97ff4013500efbe8`；Ch.22 连跑两次均为 `ecb9620e8009df2c3498eb598ab7459999c842cc8c75338618f1dfbf4b03440f`，分别 **3 步／1 步、0 flags**。Ch.22 Step 1 readability **0 机械问题**；两章 deep-check 均 **ok**；zh-check 均 **all clear**；英中目标步在 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **逐相、drawer 与回归**：`.bot/out/omni22-audit/report-s1.json` 为 **10 stage entries、32 ordinary＋2 reduced＝34 stage states、8 deep entries、`failures=[]`**，逐相证明更新等待、seq=4 相同、seq=5 生效和末相交接；最低可见 SVG 桌面 **10.999997 CSS px**、手机 **10.591974 CSS px**，手机 controls 最大底边 **841.96875 px**。Ch.21 回归为 **13 entries、57 states、8 deep entries、`failures=[]`**，手机 controls 最大底边 **843.875 px**。`NEGATIVE=1 SKIP_DEEP=1 OUT=.bot/out/omni22-negative-s1-final ...` 在四相均检出 `7,680 ≠ 7,681`，退出码严格为 **1**。
+- **图像、环境与剩余**：代表图 `.bot/out/omni22-audit/s1-en-1440-direct-final.png` 与 `s1-zh-390-direct-final.png` 及 early／drawer 图已生成并验明 `01 / 01` 和终相；当前模型不支持 PNG 输入，**R6、视觉 #4／#5、PNG 目检和真实儿童冷读继续 unrun**。未运行公开 Python 测试、Realtime session、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。自起 **4966** dev server 将于收尾停止；复看前运行 `npx astro dev --background --port 4966`，打开 `http://localhost:4966/learning-sglang/omni/ch/22-magenta-rt3-live-controls/?step=1`。下一单元制作 Step 2，跟随同一控制包，说明哪些旧流状态在新 role、style tokens 和 seed 写入时保留，不自行把任何章改为 ready。
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.22 Step 1：公开新例证明鼓声 role 更新先等 seq=4 的 A3，再在 seq=5 改变 A4。
+模拟顺序冷读 0 洞，reviewer 终审 GO、must-fix 0；build、双跑 transcript、readability、deep-check、zh-check、mobile 通过。
+矩阵 34 stage states＋8 deep states 零失败，Ch.21 回归 57 states 零失败，负控退出码 1。
+R6、#4／#5、PNG 与真实儿童冷读 unrun；Ch.21／22 均保持 `ready:false`。
+
+---
+
 ## 2026-12-13 11:00 PST · lane k1 · Omni Ch.21 Step 3：修正来源行号与 drums 定义
 
 - **定点范围**：开始 HEAD＝`a88ac88e`，工作树干净。按复核只改 Step 3 的来源 pin、MDX 的公开测试→构造续例顺序、drums 的 R3 定义及对应审计、生成 transcript 和本报告；不改其他步、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/omni/chapters.ts` 与 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。

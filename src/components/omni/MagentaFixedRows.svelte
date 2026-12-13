@@ -254,7 +254,7 @@
           <g data-lag={MRT3_ENCODER_LAG_MS}>
             <text x="360" y="346" text-anchor="middle" class="small strong">{t(`${MRT3_CONTINUATION_INPUT_COUNT} inputs A0–A${MRT3_FINAL_ANSWER_INPUT} → ${MRT3_CONTINUATION_INPUT_COUNT} answers A0–A${MRT3_FINAL_ANSWER_INPUT} · each ${fmt(MRT3_FRAME_BYTES)} B / ${MRT3_FRAME_MS} ms`, `${MRT3_CONTINUATION_INPUT_COUNT} 个输入 A0–A${MRT3_FINAL_ANSWER_INPUT} → ${MRT3_CONTINUATION_INPUT_COUNT} 个回答 A0–A${MRT3_FINAL_ANSWER_INPUT} · 每个 ${fmt(MRT3_FRAME_BYTES)} B / ${MRT3_FRAME_MS} ms`)}</text>
             <text x="360" y="372" text-anchor="middle" class="small strong">{t(`A${MRT3_FINAL_ANSWER_INPUT} plays ${MRT3_FINAL_ANSWER_START_MS}–${MRT3_FINAL_ANSWER_END_MS} ms in the answer audio · end comes after it`, `A${MRT3_FINAL_ANSWER_INPUT} 在回答音频的 ${MRT3_FINAL_ANSWER_START_MS}–${MRT3_FINAL_ANSWER_END_MS} ms 播放 · 结束在它之后`)}</text>
-            <text x="360" y="402" text-anchor="middle" class="small strong">{t('drums = text setting the accompaniment role or style to drums · not audio', 'drums = 把伴奏设为鼓声的 role 或 style 文字 · 不是音频帧')}</text>
+            <text x="360" y="402" text-anchor="middle" class="small strong">{t('drums update = control setting role: drums · not audio', 'drums 更新 = 把 role 设为鼓声的控制 · 不是音频')}</text>
             <text x="360" y="426" text-anchor="middle" class="small strong">{t(`It arrives before seq=${MRT3_END_SEQ - 1}. Should it change A${MRT3_FINAL_ANSWER_INPUT - 1}, A${MRT3_FINAL_ANSWER_INPUT}, or both?`, `它在 seq=${MRT3_END_SEQ - 1} 前到达。该改 A${MRT3_FINAL_ANSWER_INPUT - 1}、A${MRT3_FINAL_ANSWER_INPUT}，还是两个都改？`)}</text>
           </g>
         {/if}
@@ -280,7 +280,7 @@
           <g data-lag={MRT3_ENCODER_LAG_MS}>
             <text x="160" y="258" text-anchor="middle" class="small strong">{t(`${MRT3_CONTINUATION_INPUT_COUNT} inputs → ${MRT3_CONTINUATION_INPUT_COUNT} answers · ${fmt(MRT3_FRAME_BYTES)} B each`, `${MRT3_CONTINUATION_INPUT_COUNT} 个输入 → ${MRT3_CONTINUATION_INPUT_COUNT} 个回答 · 每个 ${fmt(MRT3_FRAME_BYTES)} B`)}</text>
             <text x="160" y="275" text-anchor="middle" class="small strong">{t(`A${MRT3_FINAL_ANSWER_INPUT} · ${MRT3_FINAL_ANSWER_START_MS}–${MRT3_FINAL_ANSWER_END_MS} ms in answer audio · then end`, `A${MRT3_FINAL_ANSWER_INPUT} · 回答音频 ${MRT3_FINAL_ANSWER_START_MS}–${MRT3_FINAL_ANSWER_END_MS} ms · 随后结束`)}</text>
-            <text x="160" y="292" text-anchor="middle" class="small strong">{t('drums = text asking for drum accompaniment · not audio', 'drums = 要鼓声伴奏的文字 · 不是音频')}</text>
+            <text x="160" y="292" text-anchor="middle" class="small strong">{t('drums = role control for drum accompaniment · not audio', 'drums = 鼓声 role 控制 · 不是音频')}</text>
             <text x="160" y="308" text-anchor="middle" class="small strong">{t(`before seq=${MRT3_END_SEQ - 1}: change A${MRT3_FINAL_ANSWER_INPUT - 1}, A${MRT3_FINAL_ANSWER_INPUT}, or both?`, `seq=${MRT3_END_SEQ - 1} 前到达：改 A${MRT3_FINAL_ANSWER_INPUT - 1}、A${MRT3_FINAL_ANSWER_INPUT}，还是都改？`)}</text>
           </g>
         {/if}

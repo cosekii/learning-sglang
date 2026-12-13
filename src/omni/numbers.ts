@@ -1335,6 +1335,20 @@ export const MRT3_CONTINUATION_CALLS = Array.from({ length: MRT3_END_SEQ + 1 }, 
   startMs: seq === 0 ? null : (seq - MRT3_ENCODER_LAG_FRAMES) * MRT3_FRAME_MS,
   end: seq === MRT3_END_SEQ,
 }));
+// Public control-update test: update before unit 4, equal codes through unit 4, different codes at unit 5.
+export const MRT3_CONTROL_UPDATE_SEQ = 4;
+export const MRT3_CONTROL_EFFECT_SEQ = MRT3_CONTROL_UPDATE_SEQ + 1;
+export const MRT3_CONTROL_ROLE = 'drums';
+export const MRT3_CONTROL_STYLE_TOKEN_COUNT = 12;
+export const MRT3_CONTROL_SEED = 1234;
+export const MRT3_CONTROL_UPDATE_SAMPLE = MRT3_CONTROL_UPDATE_SEQ * MRT3_SAMPLES_PER_CHANNEL;
+export const MRT3_CONTROL_SEQ4_ANSWERED_SAMPLE = MRT3_CONTROL_UPDATE_SAMPLE - MRT3_SAMPLES_PER_CHANNEL;
+export const MRT3_CONTROL_SEQ5_ANSWERED_SAMPLE = MRT3_CONTROL_EFFECT_SEQ * MRT3_SAMPLES_PER_CHANNEL - MRT3_SAMPLES_PER_CHANNEL;
+export const MRT3_CONTROL_EQUAL_SEQS = [1, 2, 3, 4] as const;
+export const MRT3_CONTROL_DIFFER_SEQ = MRT3_CONTROL_EFFECT_SEQ;
+if (MRT3_CONTROL_UPDATE_SAMPLE <= MRT3_CONTROL_SEQ4_ANSWERED_SAMPLE || MRT3_CONTROL_UPDATE_SAMPLE !== MRT3_CONTROL_SEQ5_ANSWERED_SAMPLE) {
+  throw new Error('The public control update must wait at seq=4 and apply at seq=5');
+}
 export const MRT3_MAX_STREAMS = 4;
 export const MRT3_STEP_ROWS = MRT3_MAX_STREAMS;
 export const MRT3_ONE_STREAM_LIVE = 1;

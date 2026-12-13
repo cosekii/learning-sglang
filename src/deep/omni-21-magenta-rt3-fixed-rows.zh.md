@@ -103,7 +103,7 @@ engine 在每次调用后把 `frames_received` 加 1，只有计数大于 0 才�
 - seq=2 收到 A2，在流时间 40 ms 回答 A1。seq=3 和 seq=4 继续在 80 ms 回答 A2、在 120 ms 回答 A3。每个回答都是一帧立体声 PCM16：7,680 字节、40 ms。流开始时间是回答音频里的位置，不是调用返回的时间。A4 占 160–200 ms，回答在这帧之后结束。
 - 构造的 A4 把公开测试的四帧模式向后延续一帧。台上标明它是构造内容，不是公开测试断言的值。
 - 输入结束表示不再发音乐输入，空 payload 是 0 字节。其他时候的空 payload 会被拒绝。
-- 服务器在这个结束单元补一帧静音输入。这里的 flush 是让 encoder 里等待的最后回答出来。因此 seq=5 在 160 ms 回答 A4，并在 A4 之后标记回答结束。鼓声请求是把伴奏 role 或 style 设为鼓声的文字指示，不是音频帧。收尾问：这条指示在 seq=4 前到达，该改 A3、A4，还是两个都改？
+- 服务器在这个结束单元补一帧静音输入。这里的 flush 是让 encoder 里等待的最后回答出来。因此 seq=5 在 160 ms 回答 A4，并在 A4 之后标记回答结束。鼓声更新是把 `sglang.sampling.magenta_rt3.role` 设为 `drums` 的控制更新，不是 `instructions` 文字 prompt，也不是音频帧。收尾问：这条指示在 seq=4 前到达，该改 A3、A4，还是两个都改？
 
 ### 公式
 
@@ -140,6 +140,6 @@ ingest hook 拒绝不是输入结束的空单元。输入结束时，generation 
 
 ### 接下来
 
-规划中的第 22 章从台上的问题开始：把伴奏 role 或 style 设为鼓声的文字指示在 seq=4 前到达，而 seq=4 回答 A3。下一章要判断这条指示改 A3、A4，还是两个都改。下一章仍是草稿，不是 ready 章。
+规划中的第 22 章从台上的问题开始：把 `sglang.sampling.magenta_rt3.role` 设为 `drums` 的控制更新在 seq=4 前到达，而 seq=4 回答 A3。下一章要判断这条指示改 A3、A4，还是两个都改。下一章仍是草稿，不是 ready 章。
 
 以下来源位于 `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`：`docs/cookbook/magenta_rt3.md:33`；`sglang_omni/models/magenta_rt3/engine.py:159-185,204-232`；`sglang_omni/models/magenta_rt3/session_hooks.py:151-157,241-252,282-329`；`sglang_omni/models/magenta_rt3/realtime.py:95-105`；`tests/unit_test/magenta_rt3/test_session_hooks.py:134-162`。
