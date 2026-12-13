@@ -15924,3 +15924,33 @@ build 133、transcript、双 mobile、readability（5 步 0 问题）、deep-che
 只看舞台＋caption 的冷读已记原始答：EN 两步 none，ZH 两步仍列 `setup.done`／`Voxt 1.x`；R1 2/2，R3 英 2/2、中 1.5/2，不冒称满分。
 early/final 图由 qwen2.5vl 代理复审：无重叠/裁切、无过小字，变化与机制一致；真人视觉与儿童冷读仍未跑。
 证据与脚本在 `.bot/out/d13-setup-guide-coldread/`，新 `[d]` 提交已推 `origin/tutorials`。
+
+## lane d · 2026-12-13 10:02 · Ch.39 `setup-guide` 补齐易读硬门：去掉台上代码名与陌生 UI 词，冷读中英均 none
+
+- **起点**：`2789b4ab`。复审指出易读硬门仍差：中文 R3 1.5/2，冷读还列 `setup.done`、`Voxt 1.x` 及若干未解释词；截图脚本也没有 hydration／counter／final-phase 断言。本轮只改 Ch.39 的 Step 1 与 Step 5（含手机、ARIA、双语 deep、transcript）与两份证据脚本。
+- **逐词处理（不只原来两个）**：
+  - Step 1：`setup.done` 从台上移走，只在 deep 写；台上第一行改白话「打开是因为『已完成』开关还是『否』／opens because the "finished" flag is still no」，下一行给定义「它就是一个存在设置里的是/否开关／it is a yes/no switch saved in Settings」。
+  - `循环`：`LoopProgress` 的本章标签改成 `会重播／replays`。
+  - `窗口／对话框`：改成「一块卡片盖在当前画面上／a card drawn over the current page」；尺寸写「引导最大宽 600、高 440／the guide is at most 600 wide, 440 tall」，不再出现 `800 × 520` 与 `×` 尺寸式。
+  - `浏览器地址`：改「网址／web address」。
+  - Step 5：`Voxt 1.x` 台上改「上一版 Voxt／the previous Voxt」，版本号只留 deep；`setup.done = true` 与 `setup { done: true }` 改「已完成：是／finished: yes」；`试用` 改「走过的步／the steps you passed」「试过的步／the steps you tried」；`预览` 删除；`搜索框` 改「搜索／search」。
+  - `CAPTION` 不是台上文字，是上一版冷读输入里的标签；本轮把输入标题改成「Text on the picture／The line under it」，问题与严格度不变（仍不开抽屉、仍问「哪些词没解释」）。
+- **冷读重跑（同一严格度、只看舞台＋caption、本机 qwen3:30b，原始答 `.bot/out/d13-setup-guide-coldread/coldread-results-3.json`）**：
+  - **EN Step 1**：(1)「A new Mac is starting up for the first time, and the setup guide appears automatically because the "finished" flag is still off.」(2)「none」。
+  - **ZH Step 1**：(1)「这是一台新 Mac 的首次启动设置引导，正在等待用户完成权限、语音模型和语言模型的设置。」(2)「无」。
+  - **EN Step 5**：(1)「The guide is being closed or finished, marking it as done so it won't appear again, and finishing opens the Dictionary page where a search is performed.」(2)「none」。
+  - **ZH Step 5**：(1)「无论关掉还是走完，都会记录『已完成』，下次不再自动打开；走完可进入词典页并保留搜索结果，关掉则保留已走过的步骤。」(2)「无」。
+  - 结论：英中两读的 R3 都达到 **2/2**（本轮实际输出为 none），R1 **2/2**；仍是模型代理，真人／儿童冷读未跑。
+- **截图身份断言（修复审第 2 条）**：`capture-sg.mjs` 与 `text-sg.mjs` 现在先断言 hydration（`text.loops` 已有 `onMount` 写入的 inline `font-size`）、`?step=N`、`.counter` 精确等于 `0N / 05`、`data-animation-step === N-1`；截图前再断言 early 为 phase 0、final 为 `data-animation-phase === data-animation-final-phase`。12 张 early/final 全过，原始行如 `s1-en-desktop-final.png ok step=0 phase=1/1 counter="01 / 05" hydrated=true`、`s5-zh-phone-final.png ok step=4 phase=3/3 counter="05 / 05" hydrated=true`；`text.json` 每条的 `identity` 也记录同一组值。
+- **图片复审（qwen2.5vl:7b 代理，原始答 `.bot/out/d13-setup-guide-coldread/vlm-results.json`）**：四组 early/final 均答「(b) 无文字重叠、不越框、不裁切；(c) 没有小到看不清的字」；变化项与机制一致（Step 1：`not open yet` → `Step 1 of 7 · Welcome`；Step 5：`finished: no`→`yes`，Finish 分支出现词典页与 `search: meeting`）。仍是代理证据，不是人工视觉通过。
+- **几何**：Step 1 新增行桌面右边界 602.9／572（卡右 696），手机 204.4／183.4（卡右 302）；Step 5 桌面 669.6／608.4（卡右 696），手机设置卡 84.5（卡右 280），均在界内。
+- **机械门（`ready:true`）**：`npm run build` **133 页**；`BOOK=voxt ONLY=39 transcript` → `5 steps` 无 flag；`mobile` 英全章与中文 Step 1／5 三组均 `no layout breaks at 360, 390, 430 px`；`readability` 5 步 `ok, 0`；`deep-check 39` → `ok (5 steps)`；`zh-check 39` → `all clear`。
+- **环境**：dev server 4329 收尾已停；本轮 Chrome 与 `cdp-*` 已清。
+- **提交**：`[d] Remove unexplained stage terms from setup-guide Steps 1 and 5`，组件、双语 deep、transcript、两份证据脚本与本报告同一提交，推 `origin/tutorials`。
+- **剩余**：真人／儿童冷读与人工视觉仍未跑；开放 finding 无新增，Voxt-116～125 继续暂缓，Ch.44／45 保持 `ready:false`。
+
+**本轮总结（≤5 行）**：lane d 把 Ch.39 Step 1／5 台上的 `setup.done`、`Voxt 1.x`、循环、窗口、对话框、浏览器地址、试用、预览、搜索框逐词改成白话或移入 deep。
+同一严格度的英中冷读重跑：两步都答「none／无」，R1／R3 均 2/2（模型代理，真人未跑）。
+截图与文本脚本补 hydration、counter、step、final-phase 断言，12 张 early/final 全过并记录 identity。
+build 133、transcript、三组 mobile、readability（5 步 0）、deep-check、zh-check 全过；qwen2.5vl 代理复审无重叠/裁切/过小字。
+证据与脚本在 `.bot/out/d13-setup-guide-coldread/`，新 `[d]` 提交已推 `origin/tutorials`。

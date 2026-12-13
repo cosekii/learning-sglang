@@ -19,7 +19,6 @@
     VOXT_SETUP_PACK_GB,
     VOXT_SETUP_PACK_APP_RATIO,
     VOXT_SETUP_PACK_FILE_COUNT,
-    VOXT_SETUP_LEGACY,
     VOXT_MODEL_TOTAL_BYTES,
     VOXT_MODEL_VAD_BYTES,
   } from '../../voxt/numbers';
@@ -41,8 +40,8 @@
     caption: 'A 3.19 GB pack holds the speech model, its draft and the VAD. Models another ActNow app put on this Mac are offered first.',
     captionZh: '引导在后台下载 3.19 GB 的语音包：语音模型、它的草稿和 VAD。别的 ActNow 应用已经下好的模型会先拿来用。',
   }, {
-    caption: 'Closing or finishing writes done, so the guide stays away next time. Finish can open the Dictionary page; what does its search field mark?',
-    captionZh: '关掉或走完都会写下「已完成」，下次不再自己打开。走完可以打开词典页；那里的搜索框会标出什么？',
+    caption: 'Closing or finishing marks it done, so the guide stays away next time. Finish can open the Dictionary page; what does the search there mark?',
+    captionZh: '关掉或走完都会写下「已完成」，下次不再自己打开。走完可以打开词典页；那一页的搜索会标出什么？',
   }];
 
   const ariaLabels = [{
@@ -155,17 +154,17 @@
           {#if phase >= 1}
             <text x="26" y="322" class="detail strong">{t('Step 1 of 7 · Welcome', '第 1 / 7 步 · 欢迎')}</text>
             <text x="26" y="348" class="detail">{t('opens because the "finished" flag is still no', '打开是因为「已完成」开关还是「否」')}</text>
-            <text x="26" y="374" class="detail" fill="var(--muted)">{t('closing it will set done true', '关掉它就会把「已完成」写成真')}</text>
-            <text x="26" y="400" class="detail">{t('the settings key setup.done is that flag', '设置里的 setup.done 就是这个开关')}</text>
-            <text x="26" y="424" class="detail" fill="var(--muted)">{t('at most 600 × 440 in the window', '在窗口里最多 600 × 440')}</text>
+            <text x="26" y="374" class="detail" fill="var(--muted)">{t('closing it sets it to yes', '关掉它就把「已完成」写成「是」')}</text>
+            <text x="26" y="400" class="detail">{t('it is a yes/no switch saved in Settings', '它就是一个存在设置里的是/否开关')}</text>
+            <text x="26" y="424" class="detail" fill="var(--muted)">{t('the guide is at most 600 wide, 440 tall', '引导最大宽 600、高 440')}</text>
           {:else}
             <text x="26" y="322" class="detail" fill="var(--muted)">{t('not open yet', '还没打开')}</text>
           {/if}
 
           <text x="12" y="480" class="detail">{t('Welcome promises: audio and history stay here', '欢迎页承诺：声音和历史留在这里')}</text>
-          <text x="12" y="500" class="detail">{t('addresses only pick rules', '地址只用来选规则')}</text>
-          <text x="12" y="520" class="detail" fill="var(--muted)">{t('the model never sees the address', '模型看不到这个地址')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('800 × 520 window, guide at most 600 × 440', '窗口 800 × 520，引导最多 600 × 440')}</text>
+          <text x="12" y="500" class="detail">{t('web addresses only pick rules', '网址只用来选规则')}</text>
+          <text x="12" y="520" class="detail" fill="var(--muted)">{t('the model never sees it', '模型看不到它')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('the guide is at most 600 wide, 440 tall', '引导最大宽 600、高 440')}</text>
         {:else}
           <rect x="24" y="76" width="300" height="270" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="42" y="102" class="boxtitle">{t('THIS MAC · NOT SET UP YET', '这台 Mac · 还没设置')}</text>
@@ -187,16 +186,16 @@
               <circle cx={386 + i * 18} cy="160" r="4" fill={i === 0 ? 'var(--accent)' : 'var(--line)'} />
             {/each}
             <text x="378" y="196" class="detail">{t('opens because the "finished" flag is still no', '打开是因为「已完成」开关还是「否」')}</text>
-            <text x="378" y="222" class="detail" fill="var(--muted)">{t('closing it writes done = true', '关掉它会把「已完成」写成真')}</text>
-            <text x="378" y="248" class="detail">{t('the settings key setup.done is that flag', '设置里的 setup.done 就是这个开关')}</text>
-            <text x="378" y="274" class="detail" fill="var(--muted)">{t('the same window, a dialog on top', '同一个窗口，上面盖一层对话框')}</text>
+            <text x="378" y="222" class="detail" fill="var(--muted)">{t('closing it sets it to yes', '关掉它就把「已完成」写成「是」')}</text>
+            <text x="378" y="248" class="detail">{t('it is a yes/no switch saved in Settings', '它就是一个存在设置里的是/否开关')}</text>
+            <text x="378" y="274" class="detail" fill="var(--muted)">{t('a card drawn over the current page', '一块卡片盖在当前画面上')}</text>
           {:else}
             <text x="378" y="136" class="detail" fill="var(--muted)">{t('not open yet', '还没打开')}</text>
           {/if}
 
           <text x="24" y="368" class="detail">{t('Welcome also promises: audio and history stay on this Mac', '欢迎页也承诺：声音和历史留在这台 Mac')}</text>
-          <text x="24" y="388" class="detail" fill="var(--muted)">{t('a browser address only picks the rules; the model never sees it', '浏览器地址只用来选规则；模型看不到它')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('800 × 520 window; the guide is at most 600 × 440', '窗口 800 × 520；引导最多 600 × 440')}</text>
+          <text x="24" y="388" class="detail" fill="var(--muted)">{t('a web address only picks the rules; the model never sees it', '网址只用来选规则；模型看不到它')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('the guide is at most 600 wide, 440 tall', '引导最大宽 600、高 440')}</text>
         {/if}
       {/if}
 
@@ -381,7 +380,7 @@
           <text x="24" y="60" class="boxtitle">{t('TWO WAYS OUT', '两种离开')}</text>
           <text x="24" y="76" class="detail">{t('× close it, or Finish', '× 关掉，或走完')}</text>
           <rect x="20" y="80" width="260" height="14" rx="6" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="32" y="91" class="mono">setup {'{'} done: {phase >= 1 ? 'true' : 'false'} {'}'}</text>
+          <text x="32" y="91" class="mono">{t('finished: ', '已完成：')}{phase >= 1 ? t('yes', '是') : t('no', '否')}</text>
 
           <rect x="10" y="100" width="280" height="64" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="116" class="boxtitle">{t('NEXT START', '下次启动')}</text>
@@ -395,21 +394,21 @@
 
           {#if phase >= 3}
             <rect data-role="dictionary-preview" x="10" y="168" width="280" height="42" rx="9" fill="var(--bg)" stroke="var(--accent)" />
-            <text x="24" y="184" class="boxtitle">{t('FINISH → DICTIONARY (chosen) · preview', '走完 → 词典页（选了它）· 预览')}</text>
+            <text x="24" y="184" class="boxtitle">{t('FINISH → DICTIONARY (chosen)', '走完 → 词典页（选了它）')}</text>
             <rect data-role="dict-search-field" x="24" y="190" width="252" height="14" rx="6" fill="var(--bg)" stroke="var(--line)" />
             <text x="34" y="201" class="mono">{t('search: meeting', '搜索：meeting')}</text>
           {/if}
 
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Finish clears tries, then goes on; close keeps them', '走完清掉试用并继续；关掉留下试用')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Finish clears the steps you tried; close keeps them', '走完清掉试过的步；关掉留下它们')}</text>
         {:else}
           <rect x="24" y="76" width="330" height="250" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="42" y="102" class="boxtitle">{t('TWO WAYS OUT', '两种离开')}</text>
           <text x="42" y="132" class="detail">{t('× close it', '× 关掉')}</text>
           <text x="42" y="158" class="detail">{t('Finish', '走完')}</text>
-          <text x="42" y="190" class="detail">{t('both write', '都会写下')} <tspan class="mono">setup.done = true</tspan></text>
+          <text x="42" y="190" class="detail">{t('both set it to yes', '都会把它写成「是」')}</text>
           <rect x="42" y="208" width="290" height="56" rx="8" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
           <text x="56" y="232" class="boxtitle">{t('SETTINGS', '设置文件')}</text>
-          <text x="56" y="252" class="mono">setup {'{'} done: {phase >= 1 ? 'true' : 'false'} {'}'}</text>
+          <text x="56" y="252" class="mono">{t('finished: ', '已完成：')}{phase >= 1 ? t('yes', '是') : t('no', '否')}</text>
           <text x="42" y="294" class="detail" fill="var(--muted)">{t('a first close before the end still marks it done for good', '第一次没走完就关，也算以后不再自己开')}</text>
           <text x="42" y="316" class="detail" fill="var(--muted)">{t('but this run keeps your step', '但这次运行还记得你走到哪')}</text>
 
@@ -425,24 +424,24 @@
           {#each labels as _, i}
             <circle cx={396 + i * 36} cy="222" r="5" fill={i < 3 ? 'var(--fg)' : i === 3 ? 'var(--accent)' : 'var(--line)'} />
           {/each}
-          <text x="392" y="252" class="detail" fill="var(--muted)">{t('welcome may offer', '欢迎那步可能提供')} {VOXT_SETUP_LEGACY} {t('(previous version) data', '（上一版）数据来导入')}</text>
+          <text x="392" y="252" class="detail" fill="var(--muted)">{t("welcome may offer the previous Voxt's data to import", '欢迎那步可能提供上一版 Voxt 的数据来导入')}</text>
           <text x="392" y="278" class="detail" fill="var(--muted)">{t('the shortcut-conflict prompt waits until the guide closes', '快捷键冲突提示等引导关掉再问')}</text>
-          <text x="392" y="304" class="detail" fill="var(--muted)">{t('closing early does not lose a passed try', '早关不会丢掉已过的试用')}</text>
+          <text x="392" y="304" class="detail" fill="var(--muted)">{t('closing early keeps the steps you passed', '早关不会丢掉已经走过的步')}</text>
 
           {#if phase >= 3}
             <rect data-role="dictionary-preview" x="24" y="332" width="672" height="98" rx="9" fill="var(--bg)" stroke="var(--accent)" />
-            <text x="42" y="354" class="boxtitle">{t('FINISH → DICTIONARY PAGE (chosen) · preview', '走完 → 词典页（选了它）· 预览')}</text>
+            <text x="42" y="354" class="boxtitle">{t('FINISH → DICTIONARY PAGE (chosen)', '走完 → 词典页（选了它）')}</text>
             <rect data-role="dict-search-field" x="42" y="362" width="300" height="28" rx="7" fill="var(--bg)" stroke="var(--line)" />
             <text x="54" y="381" class="mono">{t('search: meeting', '搜索：meeting')}</text>
-            <text x="360" y="381" class="detail">{t("this page's own search field", '这一页自己的搜索框')}</text>
-            <text x="42" y="414" class="detail" fill="var(--muted)">{t('preview · Finish opens the page you chose', '预览 · 走完打开你选的那一页')}</text>
+            <text x="360" y="381" class="detail">{t("this page's own search", '这一页自己的搜索')}</text>
+            <text x="42" y="414" class="detail" fill="var(--muted)">{t('this is what Finish opens: the page you chose', '这就是走完后打开的：你选的那一页')}</text>
           {/if}
 
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('finishing clears the tries and goes to your page; closing keeps them', '走完清掉试用并带你去选的那页；关掉留下试用')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('finishing clears the steps you tried and goes to your page; closing keeps them', '走完清掉试过的步，带你去选的那页；关掉留下它们')}</text>
         {/if}
       {/if}
 
-      <LoopProgress ms={lapMs} {lap} x={phone ? W - 76 : 640} y={phone ? 54 : 20} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? W - 76 : 640} y={phone ? 54 : 20} label={$lang === 'zh' ? '会重播' : 'replays'} />
     </svg>
   </div>
 
