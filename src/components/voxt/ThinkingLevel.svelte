@@ -34,7 +34,7 @@
   }];
 
   const ariaLabels = [{
-    en: 'A language-model settings card says the service thinks at Medium by default. Below it, the composing pill has a small label at the end of its row reading Thinking level: Medium (default). A dashed line joins the small label to the settings card, because the small label shows that same setting.',
+    en: 'A language-model settings card says the service thinks at Medium by default. Below it, the pill has a small label at the end of its row reading Thinking level: Medium (default). A dashed line joins the small label to the settings card, because the small label shows that same setting.',
     zh: '一张语言模型设置卡写着这个服务默认用「中」思考。下面，整理中的浮窗一行末尾多一个小牌子「思考强度：中（默认）」。一条虚线把小牌子连回设置卡，因为小牌子显示的就是这个设置。',
   }, {
     en: 'The pill at the bottom of the screen carries a small label reading Thinking level: Medium (default). A click opens a menu above the pill, right-aligned with it. The first row is Medium (default), ticked; below it are Low, Medium and High. The cursor moves to Low and highlights it.',
@@ -149,7 +149,7 @@
           {#if phase >= 2}
             <line x1="284" y1="160" x2="266" y2="289" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#tlArrow)" />
             <circle cx="284" cy="160" r="3" fill="var(--accent)" /><circle cx="266" cy="289" r="3" fill="var(--accent)" />
-            <text x="14" y="184" class="detail" fill="var(--accent)">{t('same setting', '同一个设置')}</text>
+            <text x="190" y="228" class="detail" fill="var(--accent)">{t('same setting', '同一个设置')}</text>
           {/if}
 
           <rect x="12" y="204" width="276" height="96" rx="12" fill="var(--bg)" stroke="var(--fg)" />
@@ -171,7 +171,7 @@
           {#if phase >= 2}
             <line x1="195" y1="190" x2="392" y2="312" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#tlArrow)" />
             <circle cx="195" cy="190" r="3" fill="var(--accent)" /><circle cx="392" cy="312" r="3" fill="var(--accent)" />
-            <text x="384" y="250" class="detail" fill="var(--accent)">{t('same setting', '同一个设置')}</text>
+            <text x="300" y="252" class="detail" fill="var(--accent)">{t('same setting', '同一个设置')}</text>
           {/if}
 
           <rect x="90" y="288" width="540" height="76" rx="14" fill="var(--bg)" stroke="var(--fg)" />
