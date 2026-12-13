@@ -21,6 +21,24 @@
 冷读声明 `newcomer: 本章 Step 1–4`，英中都答对两次叫醒；代理自评 12/12、24/24，真人未跑，前两步术语缺口另记。
 build 135、transcript 6 步 0 flag、readability 0、deep／zh、三宽 mobile、diff --check 全过；已推 `origin/tutorials`，按 owner rule 直接接下一单元。
 
+---
+
+## 2026-12-13 13:36 PST · lane k2 · ML Systems Ch.46 Step 2：descriptor 保存寻址规则
+
+- **范围与选单**：开始 HEAD＝`ba7d25f4`，工作树干净。ML-151 已由 `ba7d25f4` 推送，Ch.40 Step 4／TPOT 已由 `09bee2c4` 推送，不重复返工，也不把 12-03 旧材料当作本轮修复依据。按顺序只制作 **Ch.46 `tensor-memory-transfer` Step 2** 和 Step 1→2 接缝，同步共享数字、双语 deep／MDX、z2s-map、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/ml-sys/chapters.ts` 与 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
+- **机制与来源**：固定 NVIDIA PTX ISA 9.5 §§5.5.1、5.5.3.1、5.5.8 和 CUDA Driver API 13.5 `cuTensorMapEncodeTiled`，并沿用 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `kernels/data_layout.md:501`。实际 tensor map 是 128-byte 不透明对象；舞台只给四字段教学视图。首地址是 `A[0,0]` 的符号地址，须为 16 B 的整数倍；`globalDim={4,096,128}` 和 `boxDim={64,128}` 以元素计，`globalStrides={8,192 B}` 不是 8,064 B 未选间隔，独立 `tensorCoords={0,0}` 选择 tile 起点。`address(c,r)=first address+c×2 B+r×8,192 B` 重现 Step 1 的 0、8,192、16,384、1,040,384 B。未编码 descriptor，未发起拷贝、模型、kernel 或 GPU；swizzle、SMEM 布局、异步完成和性能不在本步。
+- **易读与复审整改**：初稿把 `tensorCoords` 放在 descriptor 内、只改 `data-state` 而没有真实蓝色高亮，并混入 base／global stride／dim0／dim1／box start 等新词。最终 `TILE START` 独立成卡，当前字段用 `.current-field` 实际变蓝，审计读取 computed fill 对照蓝色图例；舞台只引入 `descriptor` 一个新术语，其余改为首地址、完整形状、整行跨距、columns／rows、address 和 row start，deep 再映射实现字段。末相用「第 127 行隔着 127 个 8,192 B」给大数直觉，并保留独立输入、16 B 整数倍和未拷贝边界。fallback reviewer 初审 NO-GO，逐项返工后终审 **GO，剩余 scoped 内容／机制洞 0**。R1：「保存的纸条记住第一个数的位置和每行要跳多远，所以能找到每一行的起点。」作者侧 source／DOM 评分 **R1–R6 12/12、原十二项 24/24、文本洞 0**，不转成协调 verdict 或真实儿童验收。
+- **最终机械门**：最终 `ready:false` 树上 `npm run build` **135 页**通过。Ch.46 transcript 连跑两次 SHA-256 均为 `3d9723f016fe7aa1fc4878f932dc15975ec8b9f602a5b76e6aa5cf2955faf7ae`，**2 步、0 flags**；Step 2 readability **0 机械问题**；deep-check **ok（2 steps）**；zh-check **all clear**；英文整章及中文 Step 2 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 检查临时使用 `ready:true`，结束后已恢复并移除生成索引。
+- **逐相、接缝、drawer 与回归**：`.bot/out/ml46-audit/report-s2.json` 记录 **13 stage entries、55 ordinary＋2 reduced＝57 stage states、2 seam entries、8 deep entries、`failures=[]`**。覆盖英中桌面、英中三宽手机、direct／previous、reduced-motion 和英中四宽 drawer；探针逐相核对字段形成、独立 tile 起点、真实蓝色高亮、全部偏移、caption／ARIA、出界／重叠、颜色变量、字号、手机控件和 drawer 焦点／公式／表格。最低可见 SVG 桌面 **11.637500 CSS px**、手机 **10 CSS px**，手机 controls 最大底边 **843.34375 px**。Step 1 回归为 **10 entries、48 ordinary＋2 reduced＝50 states、2 seam、8 deep、`failures=[]`**。复跑：`STEP=2 TOTAL=2 BASE=http://localhost:4329/learning-sglang/ml-sys/ch/46-tensor-memory-transfer/ node scripts/ml46-step-audit.mjs`。
+- **负控、图像、环境与剩余**：`NEGATIVE=1 ENTRY=previous SKIP_DEEP=1 STEP=2 TOTAL=2 OUT=.bot/out/ml46-negative-s2/ ...` 在 3 个入口的 15 个状态均检出 `8,192 ≠ 8,193`，shell 断言进程退出码严格为 **1**，证据 `.bot/out/ml46-negative-s2/report-s2.json`。代表图 `.bot/out/ml46-audit/s2-en-1440-direct-final.png` 与 `s2-zh-390-direct-final.png` 已生成并由探针验明 `02 / 02` 和终相；当前模型不支持 PNG 输入，**PNG 视觉检查、最终显示洞和真实儿童冷读继续 unrun**。未运行真实模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。自起 **4329** dev server pid 16763 已停，本轮浏览器均由脚本关闭，无 PPID-1 headless Chrome。复看前运行 `npx astro dev --background --port 4329`，打开 `http://localhost:4329/learning-sglang/ml-sys/ch/46-tensor-memory-transfer/?step=2`。下一单元制作 Step 3，讲 `cp.async.bulk.tensor` 怎样消费 tensor map 与 `tensorCoords`，不自行把本章改为 ready。
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.46 Step 2，用首地址、完整形状、整行跨距和独立 tile 起点组成 descriptor 的寻址规则。
+fallback reviewer 终审 GO，source／DOM 自评 12/12、24/24、0 内容洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 57 stage states＋2 seam＋8 deep states 零失败，Step 1 回归 50 states 零失败，负控退出码 1。
+PNG 目检与真实儿童冷读 unrun；Ch.46 保持 `ready:false`。
+
+---
+
 ## 2026-12-13 12:31 PST · lane k2 · ML-151：解释 Ch.25 Step 7 的 reward 与日志指标键
 
 - **范围与选单**：开始 HEAD＝`20f5bd6e`，工作树干净。ML-115／116、ML-147～150、ML-152～156 已有已推待审修复，不重复返工；最老且尚无已推修复的 P1 是 **ML-151**。本轮只改 ML Systems Ch.25 Step 7 的舞台、双语 deep／MDX、生成 transcript、定向审计和本报告，不改其他步、其他书或 `.bot/memory/`。Ch.46 Step 2 留到后续单元。新增／关闭协调 finding **0／0**，ML-151 作为未审修复材料保持开放。

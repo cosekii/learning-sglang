@@ -2699,10 +2699,23 @@ export const TMA_ADDRESS_SPAN_BYTES = TMA_LAST_ROW_OFFSET + TMA_SEGMENT_BYTES;
 export const TMA_ADDRESS_SPAN_MIB_TEXT = (TMA_ADDRESS_SPAN_BYTES / (1024 * 1024)).toFixed(3);
 export const TMA_FULL_MATRIX_BYTES = TMA_GLOBAL_ROWS * TMA_GLOBAL_COLUMNS * TMA_BYTES_PER_VALUE;
 
+// Chapter 46 Step 2: a simplified descriptor view, in descriptor dimension order.
+export const TMA_DESCRIPTOR_GLOBAL_DIM = [TMA_GLOBAL_COLUMNS, TMA_GLOBAL_ROWS] as const;
+export const TMA_DESCRIPTOR_BOX_DIM = [TMA_TILE_COLUMNS, TMA_TILE_ROWS] as const;
+export const TMA_DESCRIPTOR_BOX_START = [0, 0] as const;
+export const TMA_BASE_ALIGNMENT_BYTES = 16;
+
 if (TMA_SEGMENT_BYTES !== 128 || TMA_ROW_STRIDE_BYTES !== 8192
   || TMA_UNSELECTED_GAP_BYTES !== 8064 || TMA_PAYLOAD_BYTES !== 16384 || TMA_PAYLOAD_KIB !== 16
   || TMA_SAMPLE_ROWS.map((item) => item.offset).join(',') !== '0,8192,16384,1040384'
   || TMA_LAST_ROW_OFFSET !== 1040384 || TMA_ADDRESS_SPAN_BYTES !== 1040512
   || TMA_ADDRESS_SPAN_MIB_TEXT !== '0.992' || TMA_FULL_MATRIX_BYTES !== 1048576) {
   throw new Error('TMA strided-tile address account drifted');
+}
+
+if (TMA_DESCRIPTOR_GLOBAL_DIM.join(',') !== '4096,128' || TMA_DESCRIPTOR_BOX_DIM.join(',') !== '64,128'
+  || TMA_DESCRIPTOR_BOX_START.join(',') !== '0,0' || TMA_ROW_STRIDE_BYTES % TMA_BASE_ALIGNMENT_BYTES !== 0
+  || TMA_SEGMENT_BYTES % TMA_BASE_ALIGNMENT_BYTES !== 0
+  || TMA_DESCRIPTOR_BOX_DIM.some((size) => size < 1 || size > 256)) {
+  throw new Error('TMA descriptor field account drifted');
 }

@@ -5,7 +5,8 @@
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
   import {
-    TMA_ADDRESS_SPAN_BYTES, TMA_ADDRESS_SPAN_MIB_TEXT, TMA_BYTES_PER_VALUE,
+    TMA_ADDRESS_SPAN_BYTES, TMA_ADDRESS_SPAN_MIB_TEXT, TMA_BASE_ALIGNMENT_BYTES, TMA_BYTES_PER_VALUE,
+    TMA_DESCRIPTOR_BOX_DIM, TMA_DESCRIPTOR_BOX_START, TMA_DESCRIPTOR_GLOBAL_DIM,
     TMA_GLOBAL_COLUMNS, TMA_GLOBAL_ROWS, TMA_PAYLOAD_BYTES, TMA_PAYLOAD_KIB,
     TMA_ROW_STRIDE_BYTES, TMA_SAMPLE_ROWS, TMA_SEGMENT_BYTES,
     TMA_TILE_COLUMNS, TMA_TILE_ROWS, TMA_UNSELECTED_GAP_BYTES,
@@ -53,10 +54,46 @@
       phoneZh: '下一步：哪份保存的规则找到每行起点？',
     },
   ];
+  const descriptorActions: Localized[] = [
+    {
+      en: 'Every row start repeats one rule. Save that rule once.',
+      phoneEn: 'one repeated rule finds every row start',
+      zh: '每行起点都重复同一条规则。把它保存一次。',
+      phoneZh: '一条重复规则找到每行起点',
+    },
+    {
+      en: 'The first address and full shape locate the whole matrix.',
+      phoneEn: 'first address + full shape locate A',
+      zh: '首地址和完整形状定位整个矩阵。',
+      phoneZh: '首地址 + 完整形状定位 A',
+    },
+    {
+      en: 'The full-row jump is the byte distance between row starts.',
+      phoneEn: 'full-row jump = distance between row starts',
+      zh: '整行跨距是相邻行起点的字节距离。',
+      phoneZh: '整行跨距 = 行起点距离',
+    },
+    {
+      en: 'Tile shape selects 64 columns per row; the tile starts at (0, 0).',
+      phoneEn: 'tile = 64 columns · tile start = (0, 0)',
+      zh: 'tile shape 每行选 64 列，tile 从坐标 (0, 0) 开始。',
+      phoneZh: 'tile = 64 列 · tile 起点 = (0, 0)',
+    },
+    {
+      en: 'Row 127 is 127 jumps of 8,192 B away. Next: what consumes the rule?',
+      phoneEn: '127 jumps to row 127 · what uses the rule?',
+      zh: '第 127 行隔着 127 个 8,192 B。下一步：谁使用这条规则？',
+      phoneZh: '到第 127 行要跳 127 次 · 谁使用这条规则？',
+    },
+  ];
   const steps = [{
     caption: `A0 → C0 (Ch. 45 Step 4): a larger tile shows the same addressing problem.`,
     captionZh: `A0 → C0（第 45 章第 4 步）：更大的 tile 展示同样的寻址问题。`,
     actions, desktopH: 610, phoneH: 368,
+  }, {
+    caption: `A descriptor saves the address rule; coordinates place the tile.`,
+    captionZh: `descriptor 保存寻址规则，坐标决定 tile 放在哪里。`,
+    actions: descriptorActions, desktopH: 650, phoneH: 368,
   }];
 
   let step = $state(0);
@@ -118,13 +155,18 @@
   function phoneRowY(row: number) {
     return row === 0 ? 198 : row === 1 ? 216 : row === 2 ? 234 : 264;
   }
+  function descriptorState(kind: 'pattern' | 'origin' | 'stride' | 'box' | 'rule') {
+    const target = { pattern: 0, origin: 1, stride: 2, box: 3, rule: 4 }[kind];
+    if (kind !== 'pattern' && phase < target) return 'hidden';
+    return phase === target ? 'current' : 'located';
+  }
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? captionZh : caption}>
 
-      {#if !phone}
+      {#if step === 0 && !phone}
         <text x="20" y="32" class="title">{t('One number block, 128 row segments', '一小块数，128 个行段')}</text>
         <text x="20" y="56" class="label">{t('tile = a small number block · each number = 2 bytes', 'tile = 一小块数 · 每个数 = 2 bytes')}</text>
         <text x="20" y="82" class="action">{actionText}</text>
@@ -194,7 +236,7 @@
         {/if}
         <text x="360" y={H - 26} class="footnote" text-anchor="middle">{t('KiB = 1,024 B · MiB = 1,048,576 B', 'KiB = 1,024 B · MiB = 1,048,576 B')}</text>
         <text x="360" y={H - 10} class="footnote" text-anchor="middle">{t('new constructed example · full A · logical addresses · no hardware ran', '新构造例 · 完整 A · 逻辑地址 · 未运行硬件')}</text>
-      {:else}
+      {:else if step === 0}
         <text x="8" y="24" class="title">{t('128 row segments', '128 个行段')}</text>
         <text x="8" y="44" class="label">{t('tile = number block · each number = 2 B', 'tile = 一小块数 · 每个数 = 2 B')}</text>
         <text x="8" y="64" class="action">{actionText}</text>
@@ -251,6 +293,149 @@
         <text x="150" y={H - 26} class="footnote" text-anchor="middle">{t('KiB = 1,024 B · MiB = 1,048,576 B', 'KiB = 1,024 B · MiB = 1,048,576 B')}</text>
         <text x="150" y={H - 10} class="footnote" text-anchor="middle">{t('new constructed example · full A · logical addresses', '新构造例 · 完整 A · 逻辑地址')}</text>
       {/if}
+
+      {#if step === 1 && !phone}
+        <text x="20" y="32" class="title">{t('One saved rule finds every row start', '一条保存的规则找到每行起点')}</text>
+        <text x="20" y="56" class="label">{t('descriptor = a saved addressing rule', 'descriptor = 保存的寻址规则')}</text>
+        <text x="20" y="82" class="action">{actionText}</text>
+
+        <rect x="20" y="106" width="300" height="340" rx="12" fill="var(--panel)" stroke="var(--line)" />
+        <text x="36" y="132" class="boxtitle">{t('DESCRIPTOR = SAVED RULE', 'DESCRIPTOR = 保存的规则')}</text>
+        <text x="36" y="154" class="small">{t('simplified four-field teaching view', '简化的四字段教学视图')}</text>
+        {@const origin = descriptorState('origin')}
+        <g class:current-field={origin === 'current'} data-mech="descriptor-origin" data-state={origin} data-values={TMA_DESCRIPTOR_GLOBAL_DIM.join('x')}>
+          {#if origin !== 'hidden'}
+            <text x="36" y="190" class="mono">{t('first address', '首地址')} = {t('address of A[0,0]', 'A[0,0] 的地址')}</text>
+            <text x="36" y="218" class="mono">{t('full shape (elements)', '完整形状（元素）')}</text>
+            <text x="52" y="242" class="mono">{t('columns', '列')} = {fmt(TMA_DESCRIPTOR_GLOBAL_DIM[0])}</text>
+            <text x="52" y="266" class="mono">{t('rows', '行')} = {TMA_DESCRIPTOR_GLOBAL_DIM[1]}</text>
+          {/if}
+        </g>
+        {@const stride = descriptorState('stride')}
+        <g class:current-field={stride === 'current'} data-mech="descriptor-stride" data-state={stride} data-values={TMA_ROW_STRIDE_BYTES}>
+          {#if stride !== 'hidden'}
+            <text x="36" y="290" class="mono">{t('full-row jump (bytes)', '整行跨距（bytes）')}</text>
+            <text x="52" y="314" class="mono">{t('row-start distance', '行起点距离')} = {fmt(TMA_ROW_STRIDE_BYTES)} B</text>
+            <text x="52" y="338" class="mono">= {fmt(TMA_GLOBAL_COLUMNS)} × {TMA_BYTES_PER_VALUE} B</text>
+            <text x="52" y="362" class="tiny">{t('not the 8,064 B unselected gap', '不是 8,064 B 的未选间隔')}</text>
+          {/if}
+        </g>
+        {@const box = descriptorState('box')}
+        <g class:current-field={box === 'current'} data-mech="descriptor-box" data-state={box} data-values={TMA_DESCRIPTOR_BOX_DIM.join('x')}>
+          {#if box !== 'hidden'}
+            <text x="36" y="386" class="mono">tile shape ({t('elements', '元素')})</text>
+            <text x="52" y="410" class="mono">{t('columns', '列')} = {TMA_DESCRIPTOR_BOX_DIM[0]}</text>
+            <text x="52" y="434" class="mono">{t('rows', '行')} = {TMA_DESCRIPTOR_BOX_DIM[1]}</text>
+          {/if}
+        </g>
+        <g data-mech="box-start" data-state={box === 'hidden' ? 'hidden' : 'located'} data-values={TMA_DESCRIPTOR_BOX_START.join(',')}>
+          {#if box !== 'hidden'}
+            <rect x="20" y="456" width="300" height="50" rx="10" fill="var(--panel)" stroke="var(--line)" />
+            <text x="36" y="477" class="small strong">{t('TILE START · separate input', 'TILE START · 独立输入')}</text>
+            <text x="36" y="497" class="mono">({t('column', '列')} 0, {t('row', '行')} 0)</text>
+          {/if}
+        </g>
+
+        <rect x="340" y="106" width="360" height="390" rx="12" fill="var(--panel)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2.5 : 1} />
+        <g data-mech="address-pattern" data-state={descriptorState('pattern')} data-values={TMA_TILE_ROWS}>
+          <text x="356" y="132" class="boxtitle">{t('GLOBAL MEMORY = LARGE STORAGE', 'GLOBAL MEMORY = 大存储')}</text>
+          <text x="356" y="154" class="small">{t('same full A and row segments as Step 1', '与第 1 步相同的完整 A 和行段')}</text>
+          <text x="356" y="176" class="mono">A: 128 × {fmt(TMA_GLOBAL_COLUMNS)}</text>
+          {#each TMA_SAMPLE_ROWS as item}
+            {@const y = desktopRowY(item.row)}
+            <g data-mech="segment" data-id={`row-${item.row}`} data-state="located" data-values={item.offset}>
+              <text x="356" y={y} class="mono">{t('row', '行')} {item.row}</text>
+              <rect x="404" y={y - 15} width="100" height="20" rx="4" fill="var(--bg)" stroke="var(--line)" />
+              <text x="454" y={y + 4} class="mono" text-anchor="middle">{TMA_SEGMENT_BYTES} B</text>
+              <text x="516" y={y + 4} class="mono">{t('start', '起点')} +{fmt(item.offset)} B</text>
+            </g>
+          {/each}
+          <text x="404" y="234" class="tiny">{t(`unselected gap = ${fmt(TMA_ROW_STRIDE_BYTES)} − ${TMA_SEGMENT_BYTES} = ${fmt(TMA_UNSELECTED_GAP_BYTES)} B`, `未选间隔 = ${fmt(TMA_ROW_STRIDE_BYTES)} − ${TMA_SEGMENT_BYTES} = ${fmt(TMA_UNSELECTED_GAP_BYTES)} B`)}</text>
+          <text x="404" y="284" class="tiny">{t(`next row = previous start + ${fmt(TMA_ROW_STRIDE_BYTES)} B`, `下一行 = 上一行起点 + ${fmt(TMA_ROW_STRIDE_BYTES)} B`)}</text>
+          <text x="404" y="362" class="mono">⋮ {t('rows 3…126 = 124 more segments', '第 3…126 行 = 另外 124 段')}</text>
+        </g>
+        <g data-mech="blue-key">
+          <rect x="356" y="432" width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="376" y="443" class="legend">{t('blue = the field being used now', '蓝色 = 现在使用的字段')}</text>
+        </g>
+
+        {@const rule = descriptorState('rule')}
+        <g class:current-field={rule === 'current'} data-mech="address-rule" data-state={rule} data-values={TMA_SAMPLE_ROWS.map((item) => item.offset).join(',')}>
+          {#if rule !== 'hidden'}
+            <text x="20" y="516" class="small">{t('address(c,r) = byte address at column c, row r · row start(r) = address(0,r)', 'address(c,r) = 第 r 行第 c 列的字节地址 · row start(r) = address(0,r)')}</text>
+            <text x="20" y="542" class="mono">address(c,r) = {t('first address', '首地址')} + c × {TMA_BYTES_PER_VALUE} B + r × {fmt(TMA_ROW_STRIDE_BYTES)} B</text>
+            <text x="20" y="568" class="mono">row start(r) = {t('first address', '首地址')} + r × {fmt(TMA_ROW_STRIDE_BYTES)} B</text>
+            <text x="20" y="594" class="mono">r = 0, 1, 2, 127 → 0, {fmt(TMA_SAMPLE_ROWS[1].offset)}, {fmt(TMA_SAMPLE_ROWS[2].offset)}, {fmt(TMA_SAMPLE_ROWS[3].offset)} B</text>
+          {/if}
+        </g>
+        <text x="360" y={H - 26} class="footnote" text-anchor="middle">{t(`simplified fields · first address must be a multiple of ${TMA_BASE_ALIGNMENT_BYTES} B`, `简化字段 · 首地址必须是 ${TMA_BASE_ALIGNMENT_BYTES} B 的整数倍`)}</text>
+        <text x="360" y={H - 10} class="footnote" text-anchor="middle">{t('constructed fields · no descriptor encoded · no copy or GPU ran', '构造字段 · 未编码 descriptor · 未发起拷贝或运行 GPU')}</text>
+      {:else if step === 1}
+        <text x="8" y="24" class="title">{t('One saved address rule', '一条保存的寻址规则')}</text>
+        <text x="8" y="44" class="label">{t('descriptor = saved addressing rule', 'descriptor = 保存的寻址规则')}</text>
+        <text x="8" y="64" class="action">{actionText}</text>
+
+        <rect x="6" y="76" width="288" height="156" rx="8" fill="var(--panel)" stroke="var(--line)" />
+        <text x="14" y="93" class="boxtitle">{t('DESCRIPTOR = SAVED RULE', 'DESCRIPTOR = 保存的规则')}</text>
+        {@const origin = descriptorState('origin')}
+        <g class:current-field={origin === 'current'} data-mech="descriptor-origin" data-state={origin} data-values={TMA_DESCRIPTOR_GLOBAL_DIM.join('x')}>
+          {#if origin !== 'hidden'}
+            <text x="14" y="110" class="tiny">{t('first address', '首地址')} = A[0,0]</text>
+            <text x="14" y="130" class="mono">{t('full shape', '完整形状')}</text>
+            <text x="22" y="148" class="mono">{t('columns', '列')} = {fmt(TMA_DESCRIPTOR_GLOBAL_DIM[0])}</text>
+            <text x="22" y="166" class="mono">{t('rows', '行')} = {TMA_DESCRIPTOR_GLOBAL_DIM[1]}</text>
+          {/if}
+        </g>
+        {@const stride = descriptorState('stride')}
+        <g class:current-field={stride === 'current'} data-mech="descriptor-stride" data-state={stride} data-values={TMA_ROW_STRIDE_BYTES}>
+          {#if stride !== 'hidden'}
+            <text x="14" y="190" class="mono">{t('full-row jump', '整行跨距')}</text>
+            <text x="22" y="208" class="mono">= {fmt(TMA_GLOBAL_COLUMNS)}×{TMA_BYTES_PER_VALUE} B = {fmt(TMA_ROW_STRIDE_BYTES)} B</text>
+            <text x="22" y="226" class="tiny">{t('not the 8,064 B gap', '不是 8,064 B 间隔')}</text>
+          {/if}
+        </g>
+        {@const box = descriptorState('box')}
+        <g class:current-field={box === 'current'} data-mech="descriptor-box" data-state={box} data-values={TMA_DESCRIPTOR_BOX_DIM.join('x')}>
+          {#if box !== 'hidden'}
+            <text x="162" y="110" class="mono">tile shape</text>
+            <text x="170" y="128" class="mono">{t('columns', '列')} = {TMA_DESCRIPTOR_BOX_DIM[0]}</text>
+            <text x="170" y="146" class="mono">{t('rows', '行')} = {TMA_DESCRIPTOR_BOX_DIM[1]}</text>
+          {/if}
+        </g>
+
+        <rect x="6" y="240" width="288" height="76" rx="8" fill="var(--panel)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2 : 1} />
+        <g data-mech="address-pattern" data-state={descriptorState('pattern')} data-values={TMA_TILE_ROWS}>
+          <text x="14" y="257" class="boxtitle">{t('GLOBAL MEMORY', 'GLOBAL MEMORY')}</text>
+          <text x="14" y="273" class="tiny">A 128×{fmt(TMA_GLOBAL_COLUMNS)}</text>
+          {#each TMA_SAMPLE_ROWS as item, i}
+            {@const x = i % 2 === 0 ? 14 : 162}
+            {@const y = i < 2 ? 291 : 309}
+            <g data-mech="segment" data-id={`row-${item.row}`} data-state="located" data-values={item.offset}>
+              <text {x} {y} class="tiny">r{item.row} +{fmt(item.offset)} B · {TMA_SEGMENT_BYTES} B</text>
+            </g>
+          {/each}
+        </g>
+        <g data-mech="box-start" data-state={box === 'hidden' ? 'hidden' : 'located'} data-values={TMA_DESCRIPTOR_BOX_START.join(',')}>
+          {#if box !== 'hidden'}
+            <rect x="162" y="240" width="132" height="40" rx="6" fill="var(--panel)" stroke="var(--line)" />
+            <text x="170" y="257" class="tiny strong">{t('TILE START · separate', 'TILE START · 独立')}</text>
+            <text x="170" y="273" class="mono">({t('col', '列')} 0, {t('row', '行')} 0)</text>
+          {/if}
+        </g>
+        <g data-mech="blue-key">
+          <rect x="238" y="85" width="8" height="8" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="251" y="93" class="tiny">{t('blue = now', '蓝色 = 当前')}</text>
+        </g>
+
+        {@const rule = descriptorState('rule')}
+        <g class:current-field={rule === 'current'} data-mech="address-rule" data-state={rule} data-values={TMA_SAMPLE_ROWS.map((item) => item.offset).join(',')}>
+          {#if rule !== 'hidden'}
+            <text x="8" y="324" class="tiny">{t('address(0,r) = row start(r) = row r’s first byte', 'address(0,r) = row start(r) = 第 r 行首字节')}</text>
+            <text x="8" y="344" class="mono">= {t('first address', '首地址')} + r × {fmt(TMA_ROW_STRIDE_BYTES)} B</text>
+          {/if}
+        </g>
+        <text x="150" y={H - 10} class="footnote" text-anchor="middle">{t(`simplified · first address = multiple of ${TMA_BASE_ALIGNMENT_BYTES} B · no GPU ran`, `简化 · 首地址 = ${TMA_BASE_ALIGNMENT_BYTES} B 的整数倍 · 未运行 GPU`)}</text>
+      {/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} {caption} {captionZh}
@@ -258,11 +443,14 @@
 </figure>
 
 <style>
+  .current-field, .current-field text { fill: var(--accent); }
   @media (min-width: 601px) {
     .mono, .boxtitle, .tag, .footnote, .tiny { font-size: 12px; }
+    .viz[data-animation-step="1"] :is(.mono, .boxtitle, .tag, .footnote, .tiny, .legend, .small, .label, .action) { font-size: 14px; }
   }
   @media (max-width: 600px) {
     .canvas > svg { max-height: 368px; }
+    .viz[data-animation-step="1"] .canvas > svg { max-height: 368px; }
     .title, .label, .action { font-size: 12px; }
     .mono, .boxtitle, .tag, .footnote, .tiny { font-size: 10px; }
     :global(.controls .buttons > .chapter) { max-width: 132px; }

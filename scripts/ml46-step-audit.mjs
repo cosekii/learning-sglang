@@ -5,8 +5,9 @@ const BASE = process.env.BASE || 'http://localhost:4994/learning-sglang/ml-sys/c
 const OUT = process.env.OUT || new URL('../.bot/out/ml46-audit/', import.meta.url).pathname;
 const STEP = Number(process.env.STEP || 1);
 const TOTAL = Number(process.env.TOTAL || 1);
-const FINAL_PHASE = 5;
+const FINAL_PHASE = STEP === 1 ? 5 : 4;
 const NEGATIVE = process.env.NEGATIVE === '1';
+const ENTRY = process.env.ENTRY || 'all';
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [];
@@ -65,6 +66,8 @@ const stateExpression = `(() => {
   const mechanism = [...fig.querySelectorAll('[data-mech]')].map((el) => ({
     kind: el.getAttribute('data-mech'), id: el.getAttribute('data-id') || el.getAttribute('data-mech'),
     state: el.getAttribute('data-state'), value: el.getAttribute('data-values'),
+    highlighted: el.classList.contains('current-field'),
+    textFill: el.querySelector('text') ? getComputedStyle(el.querySelector('text')).fill : null,
     text: el.textContent.replace(/\\s+/g, ' ').trim(),
   }));
   const vars = new Set();
@@ -75,6 +78,8 @@ const stateExpression = `(() => {
   const undefinedVars = [...vars].filter((name) => !getComputedStyle(svg).getPropertyValue(name).trim());
   const firstRect = fig.querySelector('rect');
   const firstFill = firstRect ? getComputedStyle(firstRect).fill : null;
+  const blueKeyRect = svg.querySelector('[data-mech="blue-key"] rect');
+  const accentStroke = blueKeyRect ? getComputedStyle(blueKeyRect).stroke : null;
   const controls = document.querySelector('.controls')?.getBoundingClientRect();
   const counter = document.querySelector('.counter')?.getBoundingClientRect();
   const captionEl = document.querySelector('.caption');
@@ -87,7 +92,7 @@ const stateExpression = `(() => {
     captionOverflow: captionEl ? captionEl.scrollHeight - captionEl.clientHeight : null,
     visibleText: texts.map((r) => r.text).join(' | '),
     minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
-    overflow, overlaps, footnoteCollisions, undefinedVars, firstFill, mechanism,
+    overflow, overlaps, footnoteCollisions, undefinedVars, firstFill, accentStroke, mechanism,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
     counterBottom: counter?.bottom,
@@ -104,16 +109,22 @@ const OFFSETS = [0, 8192, 16384, 1040384];
 const revealPhase = (row) => row === 0 ? 2 : row === 1 ? 3 : 4;
 const expectedRowState = (row, phase) => phase < revealPhase(row) ? 'hidden' : phase === revealPhase(row) && row !== 127 ? 'current' : 'located';
 
-async function stageEntry(lang, width, height, reduced = false) {
-  const scope = `${lang}-${width}-direct${reduced ? '-reduced' : ''}`;
+async function stageEntry(lang, width, height, reduced = false, entry = 'direct') {
+  const scope = `${lang}-${width}-${entry}${reduced ? '-reduced' : ''}`;
   const page = await browser.tab({ width, height, mobile: width < 600, reducedMotion: reduced });
   const states = [];
   const signatures = new Set();
   try {
-    await page.goto(`${BASE}?step=${STEP}`);
+    const startStep = entry === 'previous' ? STEP - 1 : STEP;
+    await page.goto(`${BASE}?step=${startStep}`);
     await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
-    await page.goto(`${BASE}?step=${STEP}`);
-    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${STEP - 1}'`);
+    await page.goto(`${BASE}?step=${startStep}`);
+    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${startStep - 1}'`);
+    if (entry === 'previous') {
+      await sleep(500);
+      await page.press('ArrowRight');
+      await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${STEP - 1}'`);
+    }
     const seen = new Set();
     const started = Date.now();
     while (Date.now() - started < 18000) {
@@ -124,7 +135,7 @@ async function stageEntry(lang, width, height, reduced = false) {
         state = await page.evaluate(stateExpression);
         seen.add(state.phase);
         states.push(state);
-        signatures.add(state.mechanism.map((m) => `${m.kind}:${m.id}:${m.state}:${m.value}:${m.text}`).join('|'));
+        signatures.add(state.mechanism.map((m) => `${m.kind}:${m.id}:${m.state}:${m.value}:${m.highlighted}:${m.textFill}:${m.text}`).join('|'));
         const expectedCounter = `${String(STEP).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
         if (state.counter !== expectedCounter) fail(scope, `counter ${state.counter}, expected ${expectedCounter}`);
         if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${state.phase}`);
@@ -140,6 +151,7 @@ async function stageEntry(lang, width, height, reduced = false) {
         }
         const phase = state.phase;
         const mechState = (kind, id) => state.mechanism.find((m) => m.kind === kind && (!id || m.id === id))?.state;
+        if (STEP === 1) {
         if (mechState('tile-shape') !== (phase === 0 ? 'current' : 'located')) fail(scope, `phase ${phase} tile state`);
         if (mechState('matrix-shape') !== (phase === 0 ? 'waiting' : phase === 1 ? 'current' : 'located')) fail(scope, `phase ${phase} matrix state`);
         const segments = state.mechanism.filter((m) => m.kind === 'segment');
@@ -172,6 +184,55 @@ async function stageEntry(lang, width, height, reduced = false) {
           }
           if (width === 1440 && !state.visibleText.includes('1,040,512 B')) fail(scope, 'desktop missing exact span bytes');
         }
+        } else {
+          const expected = {
+            'address-pattern': phase === 0 ? 'current' : 'located',
+            'descriptor-origin': phase < 1 ? 'hidden' : phase === 1 ? 'current' : 'located',
+            'descriptor-stride': phase < 2 ? 'hidden' : phase === 2 ? 'current' : 'located',
+            'descriptor-box': phase < 3 ? 'hidden' : phase === 3 ? 'current' : 'located',
+            'box-start': phase < 3 ? 'hidden' : 'located',
+            'address-rule': phase < 4 ? 'hidden' : 'current',
+          };
+          for (const [kind, expectedState] of Object.entries(expected)) {
+            if (mechState(kind) !== expectedState) fail(scope, `phase ${phase} ${kind}=${mechState(kind)}, expected ${expectedState}`);
+          }
+          const origin = state.mechanism.find((m) => m.kind === 'descriptor-origin');
+          const stride = state.mechanism.find((m) => m.kind === 'descriptor-stride');
+          const box = state.mechanism.find((m) => m.kind === 'descriptor-box');
+          const boxStart = state.mechanism.find((m) => m.kind === 'box-start');
+          const rule = state.mechanism.find((m) => m.kind === 'address-rule');
+          if (origin?.value !== '4096x128') fail(scope, `globalDim=${origin?.value}`);
+          const expectedStride = NEGATIVE ? 8193 : 8192;
+          if (stride?.value !== String(expectedStride)) fail(scope, `globalStride=${stride?.value}, expected ${expectedStride}`);
+          if (box?.value !== '64x128') fail(scope, `boxDim=${box?.value}`);
+          if (boxStart?.value !== '0,0') fail(scope, `box start=${boxStart?.value}`);
+          if (rule?.value !== OFFSETS.join(',')) fail(scope, `address-rule offsets=${rule?.value}`);
+          const segments = state.mechanism.filter((m) => m.kind === 'segment');
+          if (segments.length !== 4) fail(scope, `phase ${phase} segment records=${segments.length}`);
+          for (let i = 0; i < ROWS.length; i++) {
+            const segment = segments.find((m) => m.id === `row-${ROWS[i]}`);
+            if (!segment || segment.state !== 'located' || segment.value !== String(OFFSETS[i]) || !segment.text.includes('128 B')) {
+              fail(scope, `phase ${phase} row ${ROWS[i]} changed or missing`);
+            }
+          }
+          const blueTargets = state.mechanism.filter((m) => m.state === 'current' && ['address-pattern', 'descriptor-origin', 'descriptor-stride', 'descriptor-box', 'address-rule'].includes(m.kind));
+          if (blueTargets.length !== 1) fail(scope, `phase ${phase} blue targets=${blueTargets.map((m) => m.id)}`);
+          const highlighted = state.mechanism.filter((m) => m.highlighted);
+          const expectedHighlight = ['address-pattern', 'descriptor-origin', 'descriptor-stride', 'descriptor-box', 'address-rule'][phase];
+          if (highlighted.length !== (phase === 0 ? 0 : 1) || (phase > 0 && highlighted[0]?.kind !== expectedHighlight)) {
+            fail(scope, `phase ${phase} visible highlight=${highlighted.map((m) => m.kind)}, expected ${expectedHighlight}`);
+          }
+          if (highlighted.some((m) => !state.accentStroke || m.textFill !== state.accentStroke)) {
+            fail(scope, `phase ${phase} highlight colour=${highlighted.map((m) => m.textFill)}, accent=${state.accentStroke}`);
+          }
+          if (state.mechanism.filter((m) => m.kind === 'blue-key').length !== 1) fail(scope, `phase ${phase} blue key missing`);
+          if (phase < FINAL_PHASE && rule?.text) fail(scope, `phase ${phase} address rule revealed early`);
+          if (phase === FINAL_PHASE) {
+            for (const required of [lang === 'zh' ? '首地址' : 'first address', lang === 'zh' ? '完整形状' : 'full shape', lang === 'zh' ? '整行跨距' : 'full-row jump', 'tile shape', 'TILE START', width < 600 ? 'address(0,r)' : 'address(c,r)', 'row start(r)', '8,192 B', '1,040,384 B', lang === 'zh' ? '16 B 的整数倍' : 'multiple of 16 B']) {
+              if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+          }
+        }
         if (phase === FINAL_PHASE || ((phase === 0 || phase === 1) && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)))) {
           writeFileSync(`${OUT}s${STEP}-${scope}-${phase === FINAL_PHASE ? 'final' : phase === 0 ? 'start' : 'early'}.png`, await page.screenshot());
         }
@@ -179,12 +240,14 @@ async function stageEntry(lang, width, height, reduced = false) {
       if (seen.has(FINAL_PHASE) || (reduced && seen.size)) break;
       await sleep(80);
     }
-    if (!reduced && seen.size !== FINAL_PHASE + 1) fail(scope, `expected 6 phases, got ${[...seen]}`);
+    if (!reduced && seen.size !== FINAL_PHASE + 1) fail(scope, `expected ${FINAL_PHASE + 1} phases, got ${[...seen]}`);
     if (reduced && (!seen.has(FINAL_PHASE) || states.length !== 1)) fail(scope, 'reduced motion did not land directly on final phase');
     if (signatures.size < (reduced ? 1 : FINAL_PHASE + 1)) fail(scope, 'mechanism evidence did not change');
     stageEntries.push({ scope, lang, width, height, reduced, mechanismChanges: signatures.size, states });
   } catch (error) {
-    fail(scope, error.stack || error.message);
+    let context = '';
+    try { context = await page.evaluate('location.href + " | " + document.body.innerText.slice(0, 240)'); } catch { /* the page may already be gone */ }
+    fail(scope, `${error.stack || error.message}${context ? ` | ${context}` : ''}`);
   } finally {
     await page.close();
   }
@@ -194,20 +257,36 @@ async function seamEntry(lang) {
   const scope = `seam-${lang}`;
   const page = await browser.tab({ width: 1440, height: 900 });
   try {
-    const previousBase = BASE.replace('46-tensor-memory-transfer', '45-tile-reuse');
-    await page.goto(`${previousBase}?step=4`);
-    await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
-    await page.goto(`${previousBase}?step=4`);
-    await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '3' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
-    const previous = await page.evaluate(stateExpression);
-    if (!previous.visibleText.includes('A0') || !previous.visibleText.includes('C0')) fail(scope, 'Ch.45 final stage lost A0 or C0');
-    await page.goto(`${BASE}?step=${STEP}`);
-    await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '${STEP - 1}' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
-    const current = await page.evaluate(stateExpression);
-    if (!current.captionText.includes('A0') || !current.captionText.includes('C0')) fail(scope, 'Ch.46 opening caption does not continue A0/C0');
-    const constructedMarker = lang === 'zh' ? '新构造例' : 'new constructed example';
-    if (!current.visibleText.includes(constructedMarker)) fail(scope, `stage missing ${constructedMarker}`);
-    seamEntries.push({ scope, lang, previousCaption: previous.captionText, currentCaption: current.captionText, constructedMarker, handoff: true });
+    if (STEP === 1) {
+      const previousBase = BASE.replace('46-tensor-memory-transfer', '45-tile-reuse');
+      await page.goto(`${previousBase}?step=4`);
+      await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
+      await page.goto(`${previousBase}?step=4`);
+      await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '3' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
+      const previous = await page.evaluate(stateExpression);
+      if (!previous.visibleText.includes('A0') || !previous.visibleText.includes('C0')) fail(scope, 'Ch.45 final stage lost A0 or C0');
+      await page.goto(`${BASE}?step=1`);
+      await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '0' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
+      const current = await page.evaluate(stateExpression);
+      if (!current.captionText.includes('A0') || !current.captionText.includes('C0')) fail(scope, 'Ch.46 opening caption does not continue A0/C0');
+      const constructedMarker = lang === 'zh' ? '新构造例' : 'new constructed example';
+      if (!current.visibleText.includes(constructedMarker)) fail(scope, `stage missing ${constructedMarker}`);
+      seamEntries.push({ scope, lang, previousCaption: previous.captionText, currentCaption: current.captionText, constructedMarker, handoff: true });
+    } else {
+      await page.goto(`${BASE}?step=1`);
+      await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
+      await page.goto(`${BASE}?step=1`);
+      await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '0' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
+      const previous = await page.evaluate(stateExpression);
+      if (!previous.visibleText.includes(lang === 'zh' ? '下一步：哪份保存的规则' : 'Next: what saved rule')) fail(scope, 'Step 1 lost the descriptor question');
+      await page.goto(`${BASE}?step=2`);
+      await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '1' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
+      const current = await page.evaluate(stateExpression);
+      for (const required of ['DESCRIPTOR', lang === 'zh' ? '首地址' : 'first address', lang === 'zh' ? '整行跨距' : 'full-row jump', 'TILE START']) if (!current.visibleText.includes(required)) fail(scope, `Step 2 missing ${required}`);
+      const constructedMarker = lang === 'zh' ? '构造字段' : 'constructed fields';
+      if (!current.visibleText.includes(constructedMarker)) fail(scope, `stage missing ${constructedMarker}`);
+      seamEntries.push({ scope, lang, previousCaption: previous.captionText, currentCaption: current.captionText, constructedMarker, handoff: true });
+    }
   } catch (error) {
     fail(scope, error.stack || error.message);
   } finally {
@@ -259,6 +338,7 @@ async function deepEntry(lang, width, height) {
         captionOverflow: caption.scrollHeight - caption.clientHeight,
         heading: body.querySelector('h2')?.textContent,
         counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(),
+        text: visibleBody.textContent.replace(/\\s+/g, ' ').trim(),
       };
     })()`);
     if (record.expanded !== 'true' || !record.open || !record.focusInside) fail(scope, 'drawer identity or focus failed');
@@ -269,6 +349,10 @@ async function deepEntry(lang, width, height) {
     if (!record.mathCount || record.formulaOverflow.some((n) => n > 1) || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
+    if (STEP === 2) for (const required of ['globalDim', 'globalStrides', 'boxDim', 'tensorCoords', '128-byte', '16', '8,192', '1,040,384']) {
+      if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
+    }
+    if (STEP === 2 && !record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');
     await page.press('Tab');
     const tabInside = await page.evaluate(`document.querySelector('#deep-panel').contains(document.activeElement)`);
     if (!tabInside) fail(scope, 'Tab escaped drawer');
@@ -298,9 +382,12 @@ try {
     { lang: 'en', width: 1440, height: 900, reduced: true },
     { lang: 'zh', width: 390, height: 844, reduced: true },
   ];
-  for (const config of configs) await stageEntry(config.lang, config.width, config.height, !!config.reduced);
-  for (const lang of ['en', 'zh']) await seamEntry(lang);
-  if (!process.env.SKIP_DEEP) for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) await deepEntry(lang, width, width === 1440 ? 900 : 844);
+  if (ENTRY === 'all' || ENTRY === 'direct') for (const config of configs) await stageEntry(config.lang, config.width, config.height, !!config.reduced);
+  if (STEP > 1 && (ENTRY === 'all' || ENTRY === 'previous')) for (const config of configs.filter((item) => !item.reduced && ((item.lang === 'en' && item.width === 1440) || (item.lang === 'zh' && [1440, 390].includes(item.width))))) {
+    await stageEntry(config.lang, config.width, config.height, false, 'previous');
+  }
+  if (ENTRY === 'all' || ENTRY === 'seam') for (const lang of ['en', 'zh']) await seamEntry(lang);
+  if (!process.env.SKIP_DEEP && (ENTRY === 'all' || ENTRY === 'deep')) for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) await deepEntry(lang, width, width === 1440 ? 900 : 844);
 } finally {
   await browser.close();
 }
@@ -309,7 +396,9 @@ const stageStateCount = stageEntries.reduce((sum, entry) => sum + entry.states.l
 const report = {
   step: STEP,
   totalSteps: TOTAL,
-  entryMatrixNote: 'Single-step draft: direct ?step=1 entries only; no in-chapter previous entry exists. Two additional bilingual entries check the Ch.45 Step 4 to Ch.46 Step 1 hand-off.',
+  entryMatrixNote: STEP === 1
+    ? 'Single-step draft: direct ?step=1 entries only; no in-chapter previous entry exists. Two additional bilingual entries check the Ch.45 Step 4 to Ch.46 Step 1 hand-off.'
+    : 'Direct entries cover desktop, phone and reduced motion. English desktop, Chinese desktop and Chinese 390px also enter from the previous step. Two bilingual entries check the Step 1 to Step 2 hand-off.',
   stageEntryCount: stageEntries.length,
   seamEntryCount: seamEntries.length,
   stageStateCount,

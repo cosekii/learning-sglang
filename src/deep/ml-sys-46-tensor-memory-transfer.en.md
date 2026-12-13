@@ -56,4 +56,77 @@ The planned descriptor discussion pins [NVIDIA PTX ISA 9.5, CUDA 13.5 archive, t
 
 ### Next
 
-The planned Step 2 introduces a descriptor: a saved rule containing base, global shape, stride and tile shape. It will use these same row starts to show how that rule finds the tile and continue Ch. 45’s A0→C0 transfer question. That step does not exist yet, and this chapter remains a draft with no ready successor.
+Step 2 introduces the descriptor as a saved addressing rule with base, global shape, stride and tile shape. A separate box-start coordinate selects the same first-64-columns tile. The saved rule reproduces these row starts; no copy is issued, and this chapter remains a draft with no ready successor.
+
+## Step 2 · A descriptor saves the address rule
+
+> **In one line:** A descriptor saves the addressing information; a separate box-start coordinate chooses where to apply it, reproducing all 128 row starts without issuing a copy.
+
+### On the stage
+
+- The left panel introduces only one new technical name: a **descriptor** is a saved addressing rule. The stage uses plain labels for its parts. Its four-field view is a teaching simplification of a tensor map, not a claim that the encoded object contains only these four fields. NVIDIA defines the actual tensor map as a 128-byte opaque object.
+- **First address** is the byte address of `A[0,0]`; the implementation calls it `base` or `globalAddress`, and the formulas below write $B$. The example leaves it symbolic and requires it to be 16-byte aligned. **Full shape** counts elements in descriptor order: `columns = 4,096`, `rows = 128`. The corresponding CUDA field is `globalDim = {4,096, 128}`; this is not the display-order shape `128 × 4,096`.
+- **Full-row jump** is the byte distance from one full-row start to the next. The implementation calls this `globalStrides`. This rank-2 example has one entry, `globalStrides = {8,192 B}`, derived from `4,096 × 2 B`. It is not the `8,064 B` unselected gap after a selected 128-byte row segment.
+- **Tile shape** also uses descriptor order: `boxDim = {64, 128}`, meaning 64 columns and 128 rows. **Tile start** is the separate coordinate `(column 0, row 0)`, or `tensorCoords = {0, 0}`. It has its own card outside the descriptor panel, selects where the tile begins and is not another saved global-stride entry.
+- The right panel keeps Step 1's full A and all four sample row segments with the same offsets. The final formula uses the saved fields to reproduce them. Phones use the row-start specialization `address(0,r) = row start(r) = first address + r × 8,192 B`; desktop also shows the column term. Blue marks one field being used at a time: the repeated pattern, first address and full shape, full-row jump, tile shape, then the address rule.
+- The closing action asks what consumes this saved rule. There is no copy arrow, shared-memory tile or completion marker. The stage constructs fields only; it does not encode a descriptor, issue `cp.async.bulk.tensor` or run a GPU.
+
+### Formula and symbols
+
+$$e=2\ \text{B},\qquad S=4{,}096e=8{,}192\ \text{B}$$
+
+$$G=(4{,}096,128),\qquad Q=(64,128),\qquad q=(0,0)$$
+
+$$\operatorname{addr}(c,r)=B+ce+rS$$
+
+$$\operatorname{rowStart}(r)=\operatorname{addr}(0,r)=B+rS$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $B$ | Base byte address of `A[0,0]`; symbolic and 16-byte aligned | `first address` on the stage |
+| $e$ | Bytes per fp16 value | Step 1: 2 B |
+| $S$ | Byte stride between adjacent full-row starts | $4{,}096e$ on the stage |
+| $G$ | `globalDim`, the full shape in descriptor order | Stage: 4,096 columns, then 128 rows |
+| $Q$ | `boxDim`, the tile shape in descriptor order | Stage: 64 columns, then 128 rows |
+| $q$ | `tensorCoords`, the box's starting column and row | Stage: $(0,0)$ |
+| $c,r$ | Zero-based column and row inside the selected box | $0\le c<64$, $0\le r<128$ |
+| $\operatorname{addr}(c,r)$ | Byte address of one selected value; `address(c,r)` on the stage | This example's non-interleaved, unit-traversal layout |
+| $\operatorname{rowStart}(r)$ | Byte address where selected row $r$ begins; `row start(r)` on the stage | Set $c=0$ in the address rule |
+
+This is the reduction for this 2D, non-interleaved, unit-traversal example. It is not a universal formula for interleaving, non-unit traversal strides or other modes.
+
+### The numbers on the stage
+
+| Selected start | Substitution in $B+rS$ | Offset from $B$ |
+|---|---|---:|
+| Row 0, column 0 | $B+0\times8{,}192$ | 0 B |
+| Row 1, column 0 | $B+1\times8{,}192$ | 8,192 B |
+| Row 2, column 0 | $B+2\times8{,}192$ | 16,384 B |
+| Row 127, column 0 | $B+127\times8{,}192$ | 1,040,384 B |
+
+The selected box covers columns 0–63 inside the global 0–4,095 and rows 0–127 inside the global 0–127. It is fully in bounds. Each selected row contains $64\times2=128$ B, matching Step 1.
+
+### Implementation mapping and limits
+
+The CUDA Driver API calls these fields `globalAddress`, `globalDim`, `globalStrides`, `boxDim` and `tensorCoords`. The constructed values satisfy these documented conditions:
+
+| Field or condition | This example |
+|---|---|
+| Rank | 2, within the supported 1–5 dimensions |
+| `globalAddress` | Symbolic $B$, required to be 16-byte aligned |
+| `globalDim` | 4,096 and 128 elements; both nonzero and at most $2^{31}$ |
+| `globalStrides` | One entry, 8,192 B; a multiple of 16 B and below $2^{40}$ B |
+| `boxDim` | 64 and 128 elements; both within 1–256 |
+| Inner box width | $64\times2=128$ B, a multiple of 16 B |
+
+`elementStrides = {1,1}` means no elements are skipped while traversing the box. This **Derived · not drawn** implementation detail is distinct from the 8,192 B global row stride. Interleaving, out-of-bounds fill and other traversal modes are outside this step.
+
+### Source and scope
+
+[NVIDIA PTX ISA 9.5 §5.5.1](https://docs.nvidia.com/cuda/archive/13.5.0/parallel-thread-execution/index.html#tensor-dimension-size-format) defines tensor dimensions and element sizes. [§5.5.3.1](https://docs.nvidia.com/cuda/archive/13.5.0/parallel-thread-execution/index.html#tensor-tiled-mode-bounding-box) defines the bounding box and its starting coordinates. [§5.5.8](https://docs.nvidia.com/cuda/archive/13.5.0/parallel-thread-execution/index.html#tensor-tensormap) defines the 128-byte opaque tensor map. [CUDA Driver API 13.5 `cuTensorMapEncodeTiled`](https://docs.nvidia.com/cuda/archive/13.5.0/cuda-driver-api/cuda_driver_api/group__CUDA__TENSOR__MEMORY.html#group__cuda__tensor__memory_1gaa7c7d2aaac9e49294304e755e6f341d7) gives the field order, units and limits used above. `Awesome-ML-SYS-Tutorial/kernels/data_layout.md:501` motivates the saved descriptor; its later copy and swizzle discussion is not covered here.
+
+**Not expanded in this deep dive:** descriptor encoding, swizzle selection, shared-memory layout, `cp.async.bulk.tensor`, asynchronous completion, cache lines, DRAM transactions, bandwidth and elapsed time. No descriptor was encoded and no copy, model, kernel or GPU ran.
+
+### Next
+
+A later step must introduce the consumer: `cp.async.bulk.tensor` takes a tensor map and `tensorCoords` to initiate an asynchronous copy. That instruction and its completion machinery do not exist in this draft yet, so this step ends on the visible question of what consumes the saved rule.
