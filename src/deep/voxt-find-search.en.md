@@ -115,7 +115,7 @@ The same box sits on more than one page. What does each page search?
 - One shared search field holds the query `meeting`; it is the field of whichever page is current, not one field filling the others.
 - `Dictionary` marks a term's text, aliases and note; `meeting · weekly sync` holds one match, `1 of 1`.
 - `History` shows one line for the record and marks the matches in it; `meeting transcript · 12:03` holds one match, `1 of 1`.
-- `Meetings` marks and counts the row's title and snippet; `meeting weekly · ends at meeting time` holds two, `1 of 2`. It also shows the first transcript or translation line that has the query; that line is not counted.
+- `Meetings` marks and counts the row's title and snippet; `meeting weekly · ends at meeting time` holds two, `1 of 2`. It also draws the first transcript or translation line that has the query in grey, tagged `shown, not counted`.
 - `Settings` marks and counts only the setting names it shows; `Meetings` holds one match, `1 of 1`. A row found only through its description or English name still shows, but adds no count.
 - `Find in the prompt` searches the whole rules text; the drawn line holds three matches, `1 of 3`, and every match is red, the current one heavier and selected.
 - The phone stage lists the same five page names in two rows above the line, with the current page highlighted; it draws no separate tabs.

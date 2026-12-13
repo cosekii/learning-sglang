@@ -15185,7 +15185,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **整改 4（视觉与冷读代理证据，均非人眼／真实儿童）**：`.bot/out/ch40-s5-consistency/`
   - 几何审计：桌面 1440 与手机 390 各英中，Step 5 五相全拍（20 张），**0 出界、0 文字互撞、0 可见 SVG 字号 <10 CSS px**；每相只有当前页高亮，桌面 `data-page` 0→1→2→3→4、手机当前名 `Dictionary／History／Meetings／Settings／Find in the prompt`（中文对应）逐相唯一。终相内容断言：`1 of 3`、`meeting one; meeting two; meeting three`、`marks: the whole rules text`；会议相 `1 of 2`、设置相 `1 of 1`；`audit.json`。
   - 图像代理 `qwen2.5vl:7b` 读 6 张实图（英中桌面 p4／p2、英中手机 p4／p2）：英中桌面答「无重叠、无裁切、count 正确」。它对中文手机报「这一页的搜索框与 meeting 重叠」「脚注被裁」，DOM 复核否定：标签 x=[250.2,340.5]、meeting x=[49.5,103.7]（相距 146.5 px）；脚注 x=[56.9,333.1]、y=[556.8,571.8]，SVG x=[19,371]、y=[251.2,581.3]。英手机 p4 把当前页读成 meeting，DOM 是 Find in the prompt。原答存 `vlm/review.json`，误报与反驳写进 `summary.json`。
-  - 文本冷读代理：`qwen3:4b`／`qwen3:30b` 只喂本章 transcript；4b 对会议、历史、设置三问答「材料没说清」，30b 答对。再喂 transcript＋Step 5 deep（读者可点开的抽屉）后 4b 五问全对：会议数标题与摘要、转写行不计；历史选一行并在这行里数；设置靠说明／英文名命中的行显示但不计数。原答在 `coldread/`。**没有真人目检，也没有真实小学生冷读**；不据此报 R6／#4／#5 通过或 12/12。
+  - 文本冷读代理：`qwen3:4b`／`qwen3:30b` 只喂本章 transcript；4b 对会议、历史、设置三问答「材料没说清」。**30b 并不「答对」全部**：Q2 把会议那页的 `1 of 2` 说成数 `会议记录` 那一行（实际只数标题与摘要），Q4 说设置「只按名字匹配」又承认行能靠别的文字命中（实际按标题、说明、英文名过滤、只数显示出来的设置名）。再喂 transcript＋Step 5 deep 后 4b 五问全对，但那次材料含 deep，不能算 R1 证据。原答在 `coldread/`。**没有真人目检，也没有真实小学生冷读**；不据此报 R6／#4／#5 通过或 12/12。
 - **硬门（dev 4488，收尾已停）**：`npm run build` **130 页**；`BOOK=voxt ONLY=40 npm run transcript` **5 steps**；`BOOK=voxt node scripts/deep-check.mjs 40` **5 steps ok**；`BOOK=voxt ONLY=40 npm run readability` **5 步 0 mechanical**；`BOOK=voxt ONLY=40 BASE=... node scripts/zh-check.mjs` **all clear**；`BOOK=voxt ONLY=40 npm run mobile` 与 `STEP=5 LANG=zh` 均 360／390／430 **no layout breaks**；`git diff --check` 通过；第 1 本受保护路径零 diff。
 - **提交**：`[d] Correct find-search's History rule, plan row and chapter ending; record proxy evidence`，推 `origin/tutorials`。本地 `http://localhost:4488/learning-sglang/voxt/ch/find-search/?step=5`。
 - **剩下的**：真人目检与真实小学生冷读仍 unrun；Ch.40 不记完成。finding 新增／关闭 **0／0**。
+
+## lane d · 2026-12-13 02:18 · Voxt Ch.40 `find-search` Step 5 复审二轮：把每页的「数什么」写进可见相位、画出不计数的转写行，并更正冷读记录
+
+- **可见相位（真实教程改动）**：`FindSearch.svelte` Step 5 两行规则改成以页名开头：词典「数词条正文 · 别名 · 备注里的匹配」，历史「数它显示的那一行里的匹配」＋「那一行：标题，或结果 / 原文 / 来源里含词的第一行」，会议「只数标题 · 摘要里的匹配」＋新画一行灰色 `12:03 meeting starts` 并标「只显示，不计数」，设置「按标题 · 说明 · 英文名筛选」＋「只数显示出来的设置名」，规则查找「数整段规则文字里的每一处」。会议相把计数/规则三行下移（手机 +14、桌面 +20），桌面面板高度 150→160；英中同步，deep 的会上描述改为「灰色、标只显示不计数」。
+- **几何审计（20 张：英中 × 桌面 1440／手机 390 × 五相）**：**0 出界、0 文字互撞、0 可见 SVG 字号 <10 CSS px**；每相只有当前页高亮（桌面 `data-page` 0→4；手机当前名 `词典／历史／会议／设置／规则里的查找`）。终相与各相文本见 `audit.json`：会议相 `第 1 处，共 2 处`、灰行 `12:03 会议开始`、规则「会议：只数标题 · 摘要」／「转写那行：只显示，不计数」。
+- **更正上一段报告**：原文写「30b 答对」不实。`coldread/review.json` 里 30b 的 Q2 把会议 `1 of 2` 说成数 `会议记录` 那行，Q4 又说设置「只按名字匹配」；已在该段就地更正并同步 `summary.json`。喂 deep 的那次五问全对不作为 R1 证据。
+- **冷读代理（仅代理，不是真实儿童）**：只给第 5 步旁白＋五相舞台文字（无 deep、无出处附录）时，`qwen3:4b` 对 Q2／Q3 仍答「材料没说清」，`qwen3:30b` 的 Q2 仍读错行、Q3–Q5 对；只给五张相位图时，`qwen2.5vl:7b` 答对第 5 步大意、设置与规则查找，并答对「灰色转写不计」，但把两处 `meeting` 读成 `weekly`／`time`，历史只读了标题那一半。原答在 `coldread/review-phases-final.json`、`coldread/review-vision-final.json`。**真人目检与真实小学生冷读仍未运行，Ch.40 不记完成。**
+- **硬门（dev 4488，收尾已停）**：build **130 页**；transcript **5 steps**（终相文本已变，文件随提交）；deep-check **5 steps ok**；readability **5 步 0 mechanical**；zh-check **all clear**；mobile 英中 360／390／430 **no layout breaks**；`git diff --check` 通过；第 1 本零 diff。
+- **提交**：`[d] State each page's count rule on find-search Step 5 and draw the uncounted transcript line`，推 `origin/tutorials`。
