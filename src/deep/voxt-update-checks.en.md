@@ -86,11 +86,11 @@ When does the app actually look?
 
 ### On the stage
 
-- The app's own check (its scheduled background check) is drawn as a pill on a timeline; it moves only when the timer wakes it.
-- At launch the timer wakes it one minute after the app starts. `since last good check` reads `23 h`, so the wake asks whether a day has passed, gets no, and `skips` with `no request`.
-- An hour later the timer wakes it again. `since last good check` now reads `24 h`, so this wake `looks`: an arrow points to `GITHUB`.
-- GitHub answers `304` Not Modified through the saved ETag: `same list`, and `304 · nothing downloaded`.
-- A second card shows a look with `no answer in 10 s`; it `gives up quietly`.
+- The app's own check (its scheduled background check) is a pill on a timeline; the pill itself changes from `waiting` to `awake` to `skip` or `look`, and a `SO FAR` log keeps both wakes.
+- At launch the timer wakes it one minute after the app starts. `since last good check` reads `23 h`, so the pill says `skip` and sends `no request`.
+- An hour later the timer wakes it again. `since last good check` now reads `24 h`, so the pill says `look`: an arrow points to `GITHUB`.
+- GitHub answers Not Modified (`304`): `same list`, `nothing new` (the saved ETag and the code are in the line below, not drawn).
+- The `SO FAR` log keeps both wakes: `first wake · 23 h: skip, no request`, then `second wake · 24 h: look, then the same list`.
 - The footnotes say a check you ask for through `Check for Updates…`, or a Beta change, looks at once, and a success resets the day.
 
 ### The numbers on the stage
@@ -99,12 +99,11 @@ When does the app actually look?
 |---|---|
 | 1 minute | when the timer first wakes the scheduled check, not a look |
 | 1 hour | the time between two wakes |
-| 23 h → 24 h | one more wake crosses a day (23 = 24 − 1), so this one looks |
-| 10 seconds | the timeout for one look |
+| 23 h → 24 h | one more wake crosses a day (23 = 24 − 1), so the second one looks |
 
 ### In code
 
-`releaseFirstWait = time.Minute`, `releaseTick = time.Hour`, `releaseEvery = 24 * time.Hour` (`Voxt/updates_github.go:51-56`). `watchReleases` sleeps the first wait, then posts a wake (the code calls it a tick) every hour (`:427-437`). A wake only reaches `autoCheckReleases`, which skips without a request while `time.Since(Updates.LastCheck) < releaseEvery`; the stage's 23 h wake skips and its 24 h wake looks (`:395-406`). Every successful manual or background `check` writes `LastCheck` (`:297-326`), so a restart within 24 hours gets woken but sends no request (`TestReleaseAutoCheck`, `Voxt/updates_github_test.go:367-383`). `CheckNow` runs a manual check at once (`:253`), and `setBeta` starts a background check immediately when Beta updates changes (`Voxt/updates.go:238-250`); their successes reset the same timer. `releaseTimeout = 10 * time.Second` bounds one look (`:48-49`). `fetchReleases` sends `If-None-Match` with the saved ETag and treats a 304 as "no new list" (`:134-165`). The cadence is the code's; the clock picture is this chapter's.
+`releaseFirstWait = time.Minute`, `releaseTick = time.Hour`, `releaseEvery = 24 * time.Hour` (`Voxt/updates_github.go:51-56`). `watchReleases` sleeps the first wait, then posts a wake (the code calls it a tick) every hour (`:427-437`). A wake only reaches `autoCheckReleases`, which skips without a request while `time.Since(Updates.LastCheck) < releaseEvery`; the stage's 23 h wake skips and its 24 h wake looks (`:395-406`). Every successful manual or background `check` writes `LastCheck` (`:297-326`), so a restart within 24 hours gets woken but sends no request (`TestReleaseAutoCheck`, `Voxt/updates_github_test.go:367-383`). `CheckNow` runs a manual check at once (`:253`), and `setBeta` starts a background check immediately when Beta updates changes (`Voxt/updates.go:238-250`); their successes reset the same timer. `releaseTimeout = 10 * time.Second` bounds one look (`:48-49`); this timeout is not drawn on the stage. `fetchReleases` sends `If-None-Match` with the saved ETag and treats a 304 as "no new list" (`:134-165`). The cadence is the code's; the clock picture is this chapter's.
 
 ### Next
 
