@@ -15747,3 +15747,20 @@ build 132、transcript、双 mobile、readability、deep-check、zh-check 均过
 build 132、transcript、双 mobile、readability、deep-check、zh-check 均过；组件／caption／transcript 未改。
 deep 双语与本报告同提交；PNG 与真实儿童冷读未跑。
 不等验收，下一步 `app-notices` 的章末收口。
+
+## lane d · 2026-12-13 07:47 · Ch.42 `app-notices` Step 4：把「全书结束」改成 topic 收口（其后无 ready 章）
+
+- **起点**：HEAD＝`87aee106`，工作树干净。接记录里的下一 scoped 单元 **`app-notices`**。只改 `src/deep/voxt-app-notices.{en,zh}.md` 与 `plan-voxt.md:66`（第 42 行）＋本报告，不动组件、caption、transcript。
+- **真因与改法（按 ready roster）**：`app-notices` 仍 `ready:false`，其后 `update-checks`、`notes`、`announcements` 都 draft，`StepControls` 不渲染 next 链接（DOM `nextLabel=null`）。但 deep 收尾写「This is the last appendix; the book ends here.／这是最后一个附录；全书到这里结束。」，是假的全书收口。改为 topic 收口：EN「The notices story ends here.」ZH「通知这件事讲到这里。」`plan-voxt.md:66` 章末引出改为「本章到此结束，不留下一章链接（`update-checks`、`notes`、`announcements` 仍 draft）。」caption 无前向问题，保持不动。
+- **接缝实测（三者一致，均空／收口）**：DOM 探针 `.bot/out/probe-an.mjs`（1440×900，英中，Step 4，打开 deep）：caption 无前向问题（EN 止于「closes the popover.」），deep `Next`＝「The notices story ends here.／通知这件事讲到这里。」，next 链接 `null`。stage 无前向问题、deep 无前向目标、渲染 next 为 null，三者一致（EVAL 132）。
+- **机械门（临时 `ready:true` 跑，跑完恢复 `false`；最终 `git diff src/voxt/chapters.ts` 为零）**：`npm run build` **132 页**；`BOOK=voxt ONLY=42 node scripts/transcript.mjs` → `app-notices: 4 steps`（deep 不进 transcript，零 diff）；`BOOK=voxt ONLY=42 npm run mobile` 与 `STEP=4 LANG=zh` 均 `no layout breaks at 360, 390, 430 px`；`BOOK=voxt ONLY=42 STEP=4 npm run readability` → `ok, 0 mechanical problem(s)`；`BOOK=voxt node scripts/deep-check.mjs 42` → `ok (4 steps)`；`BOOK=voxt ONLY=42 node scripts/zh-check.mjs` → `all clear`。`transcript/README.md` 临时索引行已还原。
+- **证据边界**：机械门只证机械项；语义接缝已 DOM 实测。PNG 视觉与真实儿童冷读仍 unrun。
+- **环境**：dev server 4329 收尾已停；本轮未留新建 `cdp-*` 目录；`cdp-mEuwmM`（07:16 起）、`cdp-xL77XC`（07:12）非本轮，保留。
+- **提交**：`[d] Close app-notices Step 4 with a topic-scoped ending`，deep 双语、plan 与本报告同一提交，推 `origin/tutorials`。
+- **下一步（不等验收）**：记录里的最后一个 **`notes`** 章末（其后 `announcements` 仍 draft，按同一方式收口）。
+
+**本轮总结（≤5 行）**：lane d 把 Ch.42 `app-notices` Step 4 deep 收尾从「全书到这里结束」改为 topic 收口「The notices story ends here.／通知这件事讲到这里。」
+其后三章仍 draft、next 链接为 null，故不带前向目标；DOM 实测 stage 无前向问题、deep 无目标、next 为 null，三者一致。
+build 132、transcript、双 mobile、readability、deep-check、zh-check 均过；组件／caption／transcript 未改。
+deep 双语、plan 与本报告同提交；PNG 与真实儿童冷读未跑。
+不等验收，下一步 `notes` 章末收口。

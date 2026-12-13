@@ -122,4 +122,4 @@ The stage does not draw the Settings page the popover's last row opens, nor the 
 
 ### Next
 
-This is the last appendix; the book ends here.
+The notices story ends here.
