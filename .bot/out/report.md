@@ -15660,3 +15660,21 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 改为把 `Update 2.0.4` 按钮与存下的版本交给真正的下一章 Ch.44 `notes`，中英同步；deep-check／zh-check／build／transcript 全过。
 舞台、MDX、组件未动，Ch.43 保持 `ready:false`；新增／关闭 finding 0／0。
 其余过时「book ends here」（setup-guide／app-notices／notes）和 find-search 缺失的 `Next` 留后续单元；PNG、R6、儿童冷读 unrun。
+
+## lane d · 2026-12-13 07:30 · Ch.43 `update-checks` Step 6 接缝返工：把问题改成 Ch.44 Step 1 能答的那一个
+
+- **起点与范围**：HEAD＝`979be951`，工作树干净。按复审三项只改 Ch.43：Step 6 的英中 caption、双语 deep `Next`、`docs/plan-voxt.md` 第 43 行、生成 transcript 和本报告；不改 Ch.44 `notes`，其他章不动，Ch.43 保持 `ready:false`。
+- **接缝修复（对齐 `.bot/EVAL.md:84,132`）**：上一版 `Next` 问「笔记留下什么、去掉什么」，Ch.44 Step 1 只讲「空闲时单按右 ⌘ 开始、同一下停止」（`transcript/voxt/notes.md:8-30`），答不上。现在把 Step 6 末问改成 **「单按哪一个键能开始一条笔记，又把它停下？」**（EN：`Which single key starts a note, and stops it?`），Ch.44 Step 1 的 caption 与舞台（`right ⌘`、`tap 2: stop`）正面回答。stage 最后问题、双语 deep `Next`、neighbors() 的下一章 `notes` 三者同一对象。
+- **caption 两句话上限**：保留 Step 6 存版规则于第一句——「Only the old notice card closes; a successful check writes or clears the saved version.」——第二句是接缝问题。机器门 `readability` 复跑前一轮首句 22 词被判 **R4**，缩短为 15 词后 `ok`。中文第一句 20 字、第二句 17 字。
+- **计划**：`docs/plan-voxt.md` 第 43 行「章末引出」从「全书结束；不再留问题。」改成「单按哪一个键能开始一条笔记，又把它停下？见第 44 章 `notes`。」只改这一行。
+- **临时 ready 程序**：把 `update-checks` 暂改 `ready:true` 跑 Ch.43 定向门，跑完用备份恢复 `false`；最终树 `git diff src/voxt/chapters.ts` 为零。direct `deep-check 43` 在 `ready:false` 会报 `no ready chapters matched`，故必须临时 ready。
+- **硬门（均通过）**：最终 `ready:false` 树 `npm run build` **132 页**；`BOOK=voxt ONLY=43 node scripts/transcript.mjs` → `update-checks: 6 steps`；`BOOK=voxt ONLY=43 npm run mobile` 与 `BOOK=voxt ONLY=43 STEP=6 LANG=zh npm run mobile` 均 `no layout breaks at 360, 390, 430 px`；`BOOK=voxt ONLY=43 STEP=6 npm run readability` → `ok, 0 mechanical problem(s)`；`BOOK=voxt node scripts/deep-check.mjs 43` → `ok voxt update-checks (6 steps)`；`BOOK=voxt ONLY=43 node scripts/zh-check.mjs` → `all clear`。`transcript/README.md` 的临时索引行已还原，生成 transcript 只改 Step 6 caption 两行。
+- **定向冷读（DOM，已做，不再记 unrun）**：`.bot/out/seam-probe43.mjs` 用共享无头浏览器在 1440×900 读实际 DOM（英中各一次，并打开 deep 抽屉）：EN caption＝「…a successful check writes or clears the saved version. Which single key starts a note, and stops it?」；ZH caption＝「…成功的检查会写或清存档。单按哪一个键能开始一条笔记，又把它停下？」；英中 deep `Next` 均含同一问题（`deepHasQuestion=true`）。Ch.44 `notes` Step 1 英中 caption 均以「single tap of right ⌘ / 单按右 ⌘」开头，舞台 `textContent` 含 `⌘`；`tap 2: stop` 在 Step 1 后续相位（transcript `notes.md:24`）。`Next:` 章链按钮因 `notes` 仍是 `ready:false` 不显示，这是 `StepControls` 的既有规则，不影响 caption／deep 的接缝指向。**PNG 视觉与真实儿童冷读仍未由人完成**，其余文本冷读结论如上。
+- **环境**：dev server 4329（cwd 为本 lane）收尾已停；mobile.mjs 遗留的无主 headless Chrome（`cdp-bhLNb2`，多个 renderer 标签）已 `pkill -9`，profile 目录已删，`pgrep` 归零；07:16 的 `cdp-mEuwmM`、06:24 `cdp-oe12Ps`、07:12 `cdp-xL77XC` 非本轮创建，保留。原 `node_modules` 已在本 lane 本地安装（前一轮），未再改协调 checkout。
+- **提交**：`[d] …` 见下一条提交；本段与代码、transcript、计划一并推送 `origin/tutorials`。
+- **下一步**：按复审次序逐个做陈旧接缝：`setup-guide`（其后 `find-search` 已 ready，却写「全书结束」）→ `find-search` Step 5 缺 `Next` → `app-notices` → `notes`。每轮一个 scoped 单元。
+
+**本轮总结（≤5 行）**：lane d 按 EVAL 接缝门返工 Ch.43 `update-checks` Step 6：末问改为 Ch.44 Step 1 能答的「单按哪一个键能开始一条笔记，又把它停下？」。
+caption 保留存版规则并在两句内收口，双语 deep `Next` 与 `plan-voxt.md:67` 同步指向 `notes`；Ch.43 保持 `ready:false`。
+临时 ready 跑通 build 132、transcript、双 mobile、readability、deep-check、zh-check；DOM 冷读记录在 `.bot/out/seam-probe43.mjs`。
+残留 Svelte 进程与 Chrome 已清；PNG／真实儿童冷读仍待人工，下一步逐个修 setup-guide→find-search→app-notices→notes 的陈旧接缝。

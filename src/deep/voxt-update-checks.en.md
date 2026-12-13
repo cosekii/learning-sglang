@@ -166,4 +166,4 @@ When does the app stop reminding you?
 
 ### Next
 
-This chapter leaves an `Update 2.0.4` button and a saved version on screen. A note ends a request elsewhere: one tap of a key sends what you say to a page, not the cursor. What does a note keep, and what does it leave out?
+This chapter leaves an `Update 2.0.4` button and a saved version on screen. The next chapter turns one key into a note instead of typing. Which single key starts a note, and stops it?
