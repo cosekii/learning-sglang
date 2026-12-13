@@ -199,6 +199,8 @@ $$B\iff d\lor\left(p\land u\ge m\right)$$
 
 > **一句话：** 文字流未结束时，下一步 decode 需要 feedback 和下一段 thinker 文字；文字流结束后，固定 pad 可以代替文字，但仍然需要 feedback。
 
+**版本桥：**[第 1 本 Ch. 17 Step 10 的 transcript](/learning-sglang/ch/17-stages-and-schedulers/?step=10) 写「缺一个输入，整批等待」。[它的教程源码](https://github.com/cosekii/learning-sglang/blob/5bcecc9f9d82b9bc916f872620d833494881b41e/src/deep/17-stages-and-schedulers.zh.md#L339-L346) 在本教程仓库 commit `5bcecc9f` 中把这条检查叫作 `is_batch_ready_to_run`；这不是 SGLang-Omni pin。旧 SGLang-Omni 实现 commit 无法从这份教程快照确定。[本步 transcript](/learning-sglang/omni/ch/04-readiness-contracts/?step=4) 则画 B 在 A 等待时继续 decode。[当前实现 `6d8ed2dc`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L142-L183) 里的 `update_running_batch` 排除每个未就绪行，让就绪行继续 decode。
+
 ### 图上是什么
 
 - 本步是地图的 `decode feedback · 3 of 3` 规则，接在 one-shot handoff 和两个 buffered-stream 阶段之后。
@@ -258,12 +260,6 @@ decode 时，talker 模型在自己的 forward 里调用 `code_predictor_forward
 thinker 的文字 chunk 进入 `pending_text_queue`。每次准备 decode 时，`peek_next_decode_inputs()` 先看 feedback 队首；没有 feedback 就返回空。有 feedback 但没有文字时，若文字流尚未结束也返回空；只有文字流已结束且有 `tts_pad_embed`，才用 pad 补上。`combine_feedback_with_next_text()` 将两份向量相加，取用时才弹出两队队首。
 
 `ready_decode_rows()` 用同一检查挑出就绪行。未就绪请求会被排除在本次 decode 外并保留 KV，不就绪不等于请求失败，也不要求整个 batch 的其他请求一起等待。speech 配置默认打开 `feedback_enabled`，并在启用反馈时关闭 SGLang overlap schedule；这些调度细节不改变图里的数据依赖。
-
-### 与第 1 本的版本桥
-
-第 1 本 Ch. 17 Step 10 是教程快照 `5bcecc9f`。其中的整批等待规则使用 `is_batch_ready_to_run`：少一个输入，所有行都停。这个 commit 记录的是教程，不是实现版本，也不能说明规则何时改变。
-
-本步固定的实现是 `6d8ed2dc`。其中 `update_running_batch` 排除每个未就绪行，让就绪行继续 decode。两条规则属于不同快照，不要把旧教程当成这份固定实现的说明。
 
 ### 边界与出处
 

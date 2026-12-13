@@ -199,6 +199,8 @@ Once a request can be constructed, each decode step still needs its own inputs. 
 
 > **In one sentence:** While the text stream is open, the next decode needs both feedback and the next thinker text; after the stream ends, a fixed pad can replace the text, but feedback is still required.
 
+**Version bridge:** [Book 1 Ch. 17 Step 10's transcript](/learning-sglang/ch/17-stages-and-schedulers/?step=10) says one missing input holds the whole batch. [Its tutorial source](https://github.com/cosekii/learning-sglang/blob/5bcecc9f9d82b9bc916f872620d833494881b41e/src/deep/17-stages-and-schedulers.en.md#L339-L346), at tutorial-repository commit `5bcecc9f`, names that rule `is_batch_ready_to_run`; this is not an SGLang-Omni pin. The old SGLang-Omni implementation commit cannot be pinned from the tutorial snapshot. [This step's transcript](/learning-sglang/omni/ch/04-readiness-contracts/?step=4) instead shows B decoding while A waits. The [current implementation at `6d8ed2dc`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L142-L183) excludes each unready row in `update_running_batch` and lets ready rows decode.
+
 ### What the picture shows
 
 - This is the map's `decode feedback · 3 of 3` rule, after one-shot handoff and the two buffered-stream stages.
@@ -258,12 +260,6 @@ During decode, the talker model calls `code_predictor_forward()` inside its own 
 Thinker text chunks enter `pending_text_queue`. Before each decode, `peek_next_decode_inputs()` examines the feedback queue first and returns null without feedback. With feedback but no text, it also returns null while the text stream is open. Only after stream completion can an available `tts_pad_embed` fill the text role. `combine_feedback_with_next_text()` adds the two vectors and pops both queue heads only when taking the input.
 
 `ready_decode_rows()` applies the same check to select ready rows. An unready request is excluded from this decode while retaining its KV; it has not failed, and other requests in the batch need not wait with it. The speech configuration enables `feedback_enabled` by default and disables SGLang overlap scheduling when feedback is active. Those scheduling details do not change the pictured data dependency.
-
-### Version bridge with Book 1
-
-Book 1 Ch. 17 Step 10 is a tutorial snapshot at `5bcecc9f`. Its whole-batch rule uses `is_batch_ready_to_run`: one missing input stops every row. That commit records the tutorial, not the implementation or the date the rule changed.
-
-The implementation pinned for this step is `6d8ed2dc`. Its `update_running_batch` excludes each unready row and lets ready rows decode. The two rules belong to different snapshots. Do not read the older tutorial as a description of this pinned implementation.
 
 ### Scope and sources
 

@@ -1,3 +1,12 @@
+## 2026-12-13 07:07 PST · lane k1 · Omni-53：把版本桥移到首段并补齐链接断言
+
+- **定点整改**：按复审只改 Ch.4 Step 4 双语 deep、定向审计和本报告，不处理第三个 P2，不改舞台、MDX、transcript、其他书或 `.bot/memory/`。版本桥现位于 Step 4 一句话之后、首个 `h3` 之前的首段，不再放在 `How the source produces and consumes feedback` 后。新增／关闭协调 finding **0／0**，Omni-53 保持开放。
+- **硬门内容**：首段并列旧整批等待与当前逐行排除，链接第 1 本 Ch.17 Step 10 transcript、本步 transcript、教程仓库 `5bcecc9f` 的旧规则源码和 `6d8ed2dc` 的 `update_running_batch:142-183`。明确 `5bcecc9f` 是本教程仓库 commit，不是 SGLang-Omni pin；旧实现 commit 无法从教程快照确定。四个链接均实测 HTTP 200。
+- **断言与检查**：`.bot/out/omni34-53-deep-audit.mjs` 新增首段位置、两个 transcript 链接、旧教程源码和当前实现链接断言，并纳入本次提交。完整重跑仍为 **22 entries、44 stage states＋22 deep entries、failures=[]**，bridge 为 `P`、`lastBeforeH3=true`、`laterHeading=false`；body／document overflow 均为 0。`npm run build` **132 页**、`BOOK=omni node scripts/deep-check.mjs 04` **ok（10 steps）**、Step 4 readability **0 机械问题**、`git diff --check` 全过。分数变化：无；不重评整步分，PNG 与真实儿童冷读 unrun。
+- **现场**：已删除本轮遗留的 `$TMPDIR/cdp-6ld8ZO` 与 `cdp-t8zgga`；保留另一线的 `cdp-xL77XC`／PID 34480。自起 **4964** server 将在提交前停止。
+
+---
+
 ## 2026-12-13 07:00 PST · lane k1 · Omni-34／53：修正出处并补版本桥
 
 - **范围与选单**：开始 HEAD＝`2d796029`，工作树干净。Direction 指定的 Omni-114 已由 `f7b5a249` 推送；本书开放 P0 为 0，41 个开放 P1 均已有 origin 祖先中的待审材料，规划到 Ch.20 的四步草稿也已推完，不重复返工。本轮按规则处理两个最老且未修的 P2：**Omni-34** 与 **Omni-53**，只改 4 个双语 deep 文件和本报告，不改舞台、MDX、transcript、其他书或 `.bot/memory/`。新增／关闭协调 finding **0／0**，两项继续保持开放。
