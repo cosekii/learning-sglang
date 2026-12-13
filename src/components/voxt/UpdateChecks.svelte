@@ -170,7 +170,7 @@
           {/if}
 
           {#if phase >= 3}
-            <rect x="12" y="426" width="276" height="64" rx="9" style="fill:var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="12" y="426" width="276" height="64" rx="9" style="fill:var(--bg)" stroke="var(--line)" />
             <text x="24" y="448" class="detail">{t('newer version found', '发现有新版本')}</text>
             <text x="24" y="470" class="detail">{t('you download its dmg', '你自己下载它的 dmg')}</text>
           {/if}
@@ -207,7 +207,7 @@
           {/if}
 
           {#if phase >= 3}
-            <rect x="26" y="268" width="668" height="72" rx="9" style="fill:var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="26" y="268" width="668" height="72" rx="9" style="fill:var(--bg)" stroke="var(--line)" />
             <text x="42" y="296" class="detail">{t('a newer version found: you download its dmg', '发现有新版本：你自己下载它的 dmg')}</text>
             <text x="42" y="320" class="detail" style="fill:var(--muted)">{t('Download opens the dmg, else the release page', '下载打开 dmg；没有就打开发布页')}</text>
           {/if}
