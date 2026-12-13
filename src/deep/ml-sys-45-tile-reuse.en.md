@@ -102,4 +102,53 @@ The value is a constructed logical account. It does not assign the reads to a pa
 
 ### Next
 
-Step 3 changes $M_t$ and $N_t$ in $2M_tN_t/[b(M_t+N_t)]$, compares tile shapes and shows why a square tile maximizes the product for a fixed perimeter.
+Step 3 changes $M_t$ and $N_t$ in $2M_tN_t/[b(M_t+N_t)]$, compares tile shapes and shows why a square tile maximizes the product for a fixed sum.
+
+## Step 3 · Compare shapes at one input budget
+
+> **In one line:** Holding $M_t+N_t=8$, $K=2$ and 2 bytes per value keeps input at 32 bytes; the square `4 × 4` tile does the most work, 64 FLOPs, so its intensity is 2 FLOP/byte.
+
+### On the stage
+
+- Every candidate uses the same $K=2$ and $b=2$ bytes per input value. The top card fixes $M_t+N_t=8$, so every shape loads $D=b(M_t+N_t)K=32$ bytes. This changes the output-tile shape, not the input budget.
+- The four cards show `1 × 7`, `2 × 6`, `3 × 5` and `4 × 4`. Each small cell is one output, so the grid area shows $M_tN_t$ directly. The counts are 7, 12, 15 and 16 outputs.
+- A candidate's work is $F=2M_tN_tK$. Its intensity divides that work by the shared 32-byte input. The cards reveal one shape at a time and retain their results. A blue outline and filled grid mark only the shape being examined; the final blue shape is the square.
+- The closing card substitutes $N_t=8-M_t$, expands the product to $8M_t-M_t^2$, and rewrites it as $16-(M_t-4)^2$. The stage defines `²` as multiplying a value by itself, `≤` as "at most," and `≥` as "at least." A squared term is never negative, so the subtraction is smallest at $M_t=4$, which also makes $N_t=4$. The square's desktop card keeps the full `64 FLOPs ÷ 32 bytes = 2 FLOP/byte` account visible. On phones, the shared budget card supplies `D = 32 bytes` and the square card shows `64 FLOPs` and `I = 2 FLOP/byte`; these are the same division, `64 ÷ 32 = 2`.
+
+### Formula and symbols
+
+$$I=\frac{2M_tN_t}{b(M_t+N_t)},\qquad D=b(M_t+N_t)K$$
+
+$$N_t=8-M_t\quad\Rightarrow\quad M_tN_t=8M_t-M_t^2=16-(M_t-4)^2\le16$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $M_t,N_t$ | Output-tile rows and columns, with their sum fixed at 8 | The four candidate shapes |
+| $K$ | Inner length; 2 for every candidate | Step 2's dimension card |
+| $b$ | Bytes per input value; 2 | Step 1's constructed account |
+| $D$ | Input bytes when every distinct A and B value loads once | The shared budget card |
+| $F$ | Work: two FLOPs for each of the $M_tN_tK$ products | Step 2's work formula |
+| $I$ | Arithmetic intensity in FLOP/byte | Step 2's definition |
+
+The inequality uses $(M_t-4)^2\ge0$. Equality holds only at $M_t=4$. Since $N_t=8-M_t$, that is the `4 × 4` square.
+
+### The numbers on the stage
+
+| Shape $M_t\times N_t$ | Output cells $M_tN_t$ | Work $F=2M_tN_tK$ | Input $D$ | Intensity $I=F/D$ |
+|---|---:|---:|---:|---:|
+| `1 × 7` | 7 | 28 FLOPs | 32 bytes | 0.875 FLOP/byte |
+| `2 × 6` | 12 | 48 FLOPs | 32 bytes | 1.5 FLOP/byte |
+| `3 × 5` | 15 | 60 FLOPs | 32 bytes | 1.875 FLOP/byte |
+| `4 × 4` | 16 | 64 FLOPs | 32 bytes | 2 FLOP/byte |
+
+For every row, $D=2\times8\times2=32$ bytes. The product grows from 7 to 16 while the denominator stays fixed. The square therefore has the highest intensity in this candidate set and in every positive pair with the same sum.
+
+### Source and scope
+
+`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:464-483` derives the shape ratio and states that a fixed $M_t+N_t$ makes the product largest for a square. The four shapes and their values are a new constructed example. The completing-the-square identity is direct arithmetic from that fixed sum.
+
+These counts do not measure shared-memory capacity, cache hits, bandwidth or elapsed time. They do not prove that `4 × 4` is a good hardware tile size. Cross-tile L2 reuse and hardware tile-size constraints are not expanded in this step. No model or GPU ran.
+
+### Next
+
+This three-step draft ends by asking what happens when two tiles need the same A values. Cross-tile L2 reuse is a stated boundary, not a promised existing step. The planned Ch.46 moves to TMA transfers; no ready successor covers the L2 question yet.

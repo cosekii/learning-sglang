@@ -2615,6 +2615,24 @@ export const TILE_REUSE_NAIVE_ARITHMETIC_INTENSITY = TILE_REUSE_FLOPS / TILE_REU
 export const TILE_REUSE_SHAPE_ARITHMETIC_INTENSITY = (2 * TILE_REUSE_ROWS * TILE_REUSE_COLUMNS)
   / (TILE_REUSE_BYTES_PER_VALUE * (TILE_REUSE_ROWS + TILE_REUSE_COLUMNS));
 
+// Chapter 45 Step 3: four constructed shapes share Mt + Nt, K and bytes per value.
+export const TILE_REUSE_SHAPE_SUM = 8;
+export const TILE_REUSE_SHAPE_CANDIDATES = [1, 2, 3, 4].map((mt) => {
+  const nt = TILE_REUSE_SHAPE_SUM - mt;
+  const outputs = mt * nt;
+  const inputValues = (mt + nt) * TILE_REUSE_INNER;
+  const inputBytes = inputValues * TILE_REUSE_BYTES_PER_VALUE;
+  const flops = 2 * outputs * TILE_REUSE_INNER;
+  return { mt, nt, outputs, inputValues, inputBytes, flops, intensity: flops / inputBytes };
+});
+export const TILE_REUSE_SHAPE_SQUARE = TILE_REUSE_SHAPE_CANDIDATES[TILE_REUSE_SHAPE_CANDIDATES.length - 1];
+
+if (TILE_REUSE_SHAPE_CANDIDATES.map((candidate) => candidate.intensity).join(',') !== '0.875,1.5,1.875,2'
+  || TILE_REUSE_SHAPE_CANDIDATES.some((candidate) => candidate.mt + candidate.nt !== TILE_REUSE_SHAPE_SUM || candidate.inputBytes !== 32)
+  || TILE_REUSE_SHAPE_SQUARE.outputs !== 16 || TILE_REUSE_SHAPE_SQUARE.flops !== 64) {
+  throw new Error('tile-shape arithmetic-intensity account drifted');
+}
+
 if (TILE_REUSE_OUTPUTS.map((output) => output.value).join(',') !== '19,22,43,50'
   || TILE_REUSE_PHASES.map((phase) => phase.naiveValues).join(',') !== '4,8,12,16'
   || TILE_REUSE_PHASES.map((phase) => phase.newValues).join(',') !== '4,2,2,0'

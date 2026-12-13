@@ -3,8 +3,8 @@ import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/';
 const OUT = process.env.OUT || new URL('../.bot/out/ml45-audit/', import.meta.url).pathname;
-const STEP = Number(process.env.STEP || 2);
-const TOTAL = Number(process.env.TOTAL || 2);
+const STEP = Number(process.env.STEP || 3);
+const TOTAL = Number(process.env.TOTAL || 3);
 const FINAL_PHASE = 5;
 const NEGATIVE = process.env.NEGATIVE === '1';
 mkdirSync(OUT, { recursive: true });
@@ -63,6 +63,7 @@ const stateExpression = `(() => {
   const mechanism = [...fig.querySelectorAll('[data-mech]')].map((el) => ({
     kind: el.getAttribute('data-mech'), id: el.getAttribute('data-id') || el.getAttribute('data-mech'),
     state: el.getAttribute('data-state'), value: el.getAttribute('data-values'),
+    flops: el.getAttribute('data-flops'), bytes: el.getAttribute('data-bytes'),
     width: el.getAttribute('width'), text: el.textContent.replace(/\\s+/g, ' ').trim(),
   }));
   const vars = new Set();
@@ -97,6 +98,9 @@ new Function(stateExpression);
 
 const NAIVE = [0, 4, 8, 12, 16, 16];
 const LOADED = [0, 4, 6, 8, 8, 8];
+const SHAPE_IDS = ['1x7', '2x6', '3x5', '4x4'];
+const SHAPE_FLOPS = [28, 48, 60, 64];
+const SHAPE_INTENSITIES = ['0.875', '1.5', '1.875', '2'];
 
 async function stageEntry(lang, width, height, reduced = false, entry = 'direct') {
   const scope = `${lang}-${width}-${entry}${reduced ? '-reduced' : ''}`;
@@ -160,7 +164,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (phase === FINAL_PHASE) for (const required of ['16 FLOPs', '19', '22', '43', '50', '32 bytes', '16 bytes']) {
             if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
           }
-        } else {
+        } else if (STEP === 2) {
           const mechState = (kind) => state.mechanism.find((m) => m.kind === kind)?.state;
           if (mechState('intensity-work') !== (phase >= 1 ? 'derived' : 'pending')) fail(scope, `phase ${phase} work state=${mechState('intensity-work')}`);
           if (mechState('intensity-bytes') !== (phase >= 2 ? 'derived' : 'pending')) fail(scope, `phase ${phase} bytes state=${mechState('intensity-bytes')}`);
@@ -169,6 +173,47 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (count('intensity-result') !== (phase >= 3 ? 1 : 0)) fail(scope, `phase ${phase} result count=${count('intensity-result')}`);
           if (phase === FINAL_PHASE) for (const required of ['16 FLOPs', '16 bytes', '1 FLOP/byte', '0.5 FLOP/byte', 'K ÷ K = 1', 'Mt', 'Nt']) {
             if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
+          }
+        } else {
+          const candidates = state.mechanism.filter((m) => m.kind === 'shape-candidate');
+          if (candidates.length !== 4) fail(scope, `phase ${phase} shape candidates=${candidates.length}, expected 4`);
+          const visibleCount = Math.min(phase, 4);
+          for (let i = 0; i < candidates.length; i++) {
+            const candidate = candidates[i];
+            const expectedFlops = i < visibleCount ? SHAPE_FLOPS[i] + (NEGATIVE && phase === FINAL_PHASE && i === 3 ? 1 : 0) : null;
+            const expectedIntensity = i < visibleCount ? SHAPE_INTENSITIES[i] : null;
+            const expectedState = phase === FINAL_PHASE ? (i === 3 ? 'best' : 'complete') : phase === i + 1 ? 'current' : i < visibleCount ? 'complete' : 'waiting';
+            if (candidate.id !== SHAPE_IDS[i]) fail(scope, `phase ${phase} candidate ${i} id=${candidate.id}`);
+            if (candidate.state !== expectedState) fail(scope, `phase ${phase} ${candidate.id} state=${candidate.state}, expected ${expectedState}`);
+            if (candidate.value !== expectedIntensity) fail(scope, `phase ${phase} ${candidate.id} intensity=${candidate.value}, expected ${expectedIntensity}`);
+            if (candidate.flops !== (expectedFlops === null ? null : String(expectedFlops))) fail(scope, `phase ${phase} ${candidate.id} FLOPs=${candidate.flops}, expected ${expectedFlops}`);
+            if (candidate.bytes !== '32') fail(scope, `phase ${phase} ${candidate.id} bytes=${candidate.bytes}, expected 32`);
+            const outputs = [7, 12, 15, 16][i];
+            const mt = i + 1, nt = 8 - mt;
+            const visibleParts = i >= visibleCount ? [] : width < 600 ? [
+              `${mt} × ${nt} = ${outputs}`,
+              `${SHAPE_FLOPS[i]} FLOPs`,
+              i === 3 ? 'I=2 FLOP/byte' : `I=${SHAPE_INTENSITIES[i]}`,
+            ] : [
+              `${mt} × ${nt}`,
+              lang === 'zh' ? `${outputs} 个输出格` : `${outputs} output cells`,
+              `F = ${SHAPE_FLOPS[i]} FLOPs`,
+              'D = 32 bytes',
+              `I = ${SHAPE_FLOPS[i]} ÷ 32`,
+              `= ${SHAPE_INTENSITIES[i]} FLOP/byte`,
+            ];
+            for (const required of visibleParts) if (!candidate.text.includes(required)) fail(scope, `phase ${phase} ${candidate.id} visible record missing ${required}: ${candidate.text}`);
+            if (i >= visibleCount && candidate.text.includes('FLOPs')) fail(scope, `phase ${phase} ${candidate.id} revealed work early: ${candidate.text}`);
+          }
+          if (!state.visibleText.includes('D = 2 × 8 × 2 = 32 bytes')) fail(scope, `phase ${phase} missing visible shared input account`);
+          const proof = state.mechanism.find((m) => m.kind === 'shape-proof');
+          if (proof?.state !== (phase === FINAL_PHASE ? 'proved' : 'waiting')) fail(scope, `phase ${phase} proof=${proof?.state}`);
+          if (phase === FINAL_PHASE) {
+            for (const required of ['1 × 7', '2 × 6', '3 × 5', '4 × 4', '64 FLOPs', '32 bytes', '2 FLOP/byte', '16 − (Mt − 4)²']) {
+              if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+            const symbolParts = lang === 'zh' ? ['² = 自乘', '≤ = 最多', '≥ = 至少'] : width < 600 ? ['² = self×self', '≤ = at most', '≥ = at least'] : ['² = times itself', '≤ = at most', '≥ = at least'];
+            for (const required of symbolParts) if (!state.visibleText.includes(required)) fail(scope, `final missing symbol explanation ${required}`);
           }
         }
         if (phase === FINAL_PHASE || (phase === 1 && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)))) {
