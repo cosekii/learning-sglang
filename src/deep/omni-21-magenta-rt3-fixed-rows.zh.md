@@ -103,7 +103,7 @@ engine 在每次调用后把 `frames_received` 加 1，只有计数大于 0 才�
 - seq=2 收到 A2，在流时间 40 ms 回答 A1。seq=3 和 seq=4 继续在 80 ms 回答 A2、在 120 ms 回答 A3。每个回答都是一帧立体声 PCM16：7,680 字节、40 ms。流开始时间是回答音频里的位置，不是调用返回的时间。A4 占 160–200 ms，回答在这帧之后结束。
 - 构造的 A4 把公开测试的四帧模式向后延续一帧。台上标明它是构造内容，不是公开测试断言的值。
 - 输入结束表示不再发音乐输入，空 payload 是 0 字节。其他时候的空 payload 会被拒绝。
-- 服务器在这个结束单元补一帧静音输入。这里的 flush 是让 encoder 里等待的最后回答出来。因此 seq=5 在 160 ms 回答 A4，并在 A4 之后标记回答结束。鼓声请求是另一条指示，不是音频帧。收尾问：这条指示在 seq=4 前到达，该改 A3、A4，还是两个都改？
+- 服务器在这个结束单元补一帧静音输入。这里的 flush 是让 encoder 里等待的最后回答出来。因此 seq=5 在 160 ms 回答 A4，并在 A4 之后标记回答结束。鼓声请求是把伴奏 role 或 style 设为鼓声的文字指示，不是音频帧。收尾问：这条指示在 seq=4 前到达，该改 A3、A4，还是两个都改？
 
 ### 公式
 
@@ -136,10 +136,10 @@ $$t_n=a_n\times40\ \mathrm{ms}\quad(n\geq1)$$
 
 公开立体声测试发送 A0–A3，再发送一个空的结束单元。它检查 chunk 长度、第一份回答为静音、后续回答合起来有非零声音，以及开始时间 `[0.0, 0.0, 40.0, 80.0, 120.0]`。它没有断言后面的每一帧都非静音。本章加入 A4，所以对应的构造开始时间向后增加 40 ms，到 160 ms（`test_session_hooks.py:134-162`）。
 
-ingest hook 拒绝不是输入结束的空单元。输入结束时，generation hook 在调用 engine 前补一帧静音。同一个一帧 encoder 延迟随即放出最后回答，realtime converter 先发音频，再发结束事件（`session_hooks.py:164-172,282-325`；`realtime.py:95-105`）。这里没有运行 Python 测试、服务器、模型或 GPU。播放对齐和音质不在本段展开。
+ingest hook 拒绝不是输入结束的空单元。输入结束时，generation hook 在调用 engine 前补一帧静音。同一个一帧 encoder 延迟随即放出最后回答，realtime converter 先发音频，再发结束事件（`session_hooks.py:151-157,241-252,282-329`；`realtime.py:95-105`）。这里没有运行 Python 测试、服务器、模型或 GPU。播放对齐和音质不在本段展开。
 
 ### 接下来
 
-规划中的第 22 章从台上的问题开始：另一条鼓声指示在 seq=4 前到达，而 seq=4 回答 A3。下一章要判断这条指示改 A3、A4，还是两个都改。下一章仍是草稿，不是 ready 章。
+规划中的第 22 章从台上的问题开始：把伴奏 role 或 style 设为鼓声的文字指示在 seq=4 前到达，而 seq=4 回答 A3。下一章要判断这条指示改 A3、A4，还是两个都改。下一章仍是草稿，不是 ready 章。
 
-以下来源位于 `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`：`docs/cookbook/magenta_rt3.md:33`；`sglang_omni/models/magenta_rt3/engine.py:159-185,204-232`；`sglang_omni/models/magenta_rt3/session_hooks.py:164-172,282-325`；`sglang_omni/models/magenta_rt3/realtime.py:95-105`；`tests/unit_test/magenta_rt3/test_session_hooks.py:134-162`。
+以下来源位于 `sglang-omni@ba4b275c828b6dfa2fce9baf418f82b2f67b18cf`：`docs/cookbook/magenta_rt3.md:33`；`sglang_omni/models/magenta_rt3/engine.py:159-185,204-232`；`sglang_omni/models/magenta_rt3/session_hooks.py:151-157,241-252,282-329`；`sglang_omni/models/magenta_rt3/realtime.py:95-105`；`tests/unit_test/magenta_rt3/test_session_hooks.py:134-162`。

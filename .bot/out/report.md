@@ -1,3 +1,18 @@
+## 2026-12-13 11:00 PST · lane k1 · Omni Ch.21 Step 3：修正来源行号与 drums 定义
+
+- **定点范围**：开始 HEAD＝`a88ac88e`，工作树干净。按复核只改 Step 3 的来源 pin、MDX 的公开测试→构造续例顺序、drums 的 R3 定义及对应审计、生成 transcript 和本报告；不改其他步、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/omni/chapters.ts` 与 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
+- **来源与顺序**：pin `ba4b275c828b6dfa2fce9baf418f82b2f67b18cf` 上，`session_hooks.py:151-157` 是空输入仅在 eos 接受的检查，`:241-252` 是 eos 补一帧静音，`:282-329` 是 step／emit；双语 deep 和英中 MDX 全部改为 `151-157,241-252,282-329`。MDX 现在先写公开测试 A0–A3 后的空 end 是公开 seq=4、回答 A3，再写本章在 end 前插入构造 A4，因此构造 seq=4 收 A4 答 A3，seq=5 才是空 end 并回答 A4。
+- **drums 与复审**：桌面改为「drums = 把伴奏 role 或 style 设为鼓声的文字，不是音频」，手机保留同义的短句「要鼓声伴奏的文字 · 不是音频」；双语 deep／MDX 同步。模拟顺序冷读确认 drums 和收尾 A3／A4／both 不再需要外部知识，公开 seq=4 与构造 seq=5 也分清，**PASS，内容洞 0**。general reviewer 逐项核对 pin、四份出处、MDX 顺序和双语舞台后 **GO，剩余 scoped must-fix 0**。
+- **机械门**：`npm run build` **133 页**通过。scoped 检查临时使用 `ready:true`，结束后已恢复并移除 transcript 索引。Ch.21 transcript 连跑两次 SHA-256 均为 `c91b6ac38a49e2e280c0d58fa00cf7fe6153e463f7138e06b61e522e48b7cf6f`，**3 步、0 flags**；Step 3 readability **0 机械问题**；deep-check **ok（3 steps）**；zh-check **all clear**；英文整章及中文 Step 3 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **定向矩阵与负控**：`.bot/out/omni21-audit/report-s3.json` 为 **13 stage entries、55 ordinary＋2 reduced＝57 stage states、8 deep entries、`failures=[]`**，新增 drums 断言覆盖英中桌面及三宽手机。最低可见 SVG 桌面 **10.999997 CSS px**、手机 **10.592285 CSS px**。`NEGATIVE=1 SKIP_DEEP=1 STEP=3 TOTAL=3 OUT=.bot/out/omni21-negative-s3-pin-fix ...` 在五相均检出 `7,680 ≠ 7,681`，退出码严格为 **1**。
+- **未跑与下一步**：代表图已重生成，当前模型不支持 PNG 输入，**R6、视觉 #4／#5、PNG 目检和真实儿童冷读仍 unrun**，本步不记 EVAL 第 0 节 12/12，Ch.21 继续 `ready:false`。未运行公开 Python 测试、Realtime session、模型、GPU、CI、全站回归或主人最终视觉验收。自起 **4966** server 将于收尾停止；复看地址为 `http://localhost:4966/learning-sglang/omni/ch/21-magenta-rt3-fixed-rows/?step=3`。下一单元制作 **Ch.22 Step 1**：鼓声控制先等 seq=4 已到期的 A3，再改变 seq=5 的 A4。
+
+**本轮总结（≤5 行）**：lane k1 修正 Ch.21 Step 3 的 `session_hooks.py` 行号，理顺公开 seq=4 end 与构造 seq=5 end，并补 drums 的文字 role／style 定义。
+模拟冷读 0 洞，reviewer GO；build、双跑 transcript、readability、deep-check、zh-check、mobile 与 57-state 矩阵通过。
+R6、视觉 #4／#5、PNG 与真实儿童冷读 unrun；Ch.21 保持 `ready:false`，下一单元做 Ch.22 Step 1。
+
+---
+
 ## 2026-12-13 10:45 PST · lane k1 · Omni Ch.21 Step 3：空输入结束，放出最后回答
 
 - **范围与选单**：开始 HEAD＝`13721772`，工作树干净。direction 指定的 Omni-114 已由 `f7b5a249` 推送，后续 Ch.10 findings 也已有待审材料，不重复返工；上一报告明确接续 **Ch.21 Step 3** 和 Step 2→3 接缝。只改本步、共享数字、双语 deep／MDX、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/omni/chapters.ts` 与 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
