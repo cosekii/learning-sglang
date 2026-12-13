@@ -2,11 +2,11 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4977/learning-sglang/ml-sys/ch/42-state-dict/';
-const STEP = Number(process.env.STEP || 2);
-if (STEP !== 1 && STEP !== 2) throw new Error('STEP must be 1 or 2');
+const STEP = Number(process.env.STEP || 3);
+if (![1, 2, 3].includes(STEP)) throw new Error('STEP must be 1, 2 or 3');
 const OUT = new URL('../.bot/out/ml42-audit/', import.meta.url).pathname;
-const FINAL_PHASE = STEP === 1 ? 5 : 6;
-const TOTAL_STEPS = 2;
+const FINAL_PHASE = STEP === 2 ? 6 : 5;
+const TOTAL_STEPS = 3;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [];
@@ -60,8 +60,8 @@ const stateExpression = `(() => {
       if (x > 1 && y > 1) footnoteCollisions.push({ text: el.textContent.trim(), x, y });
     }
   }
-  const mechanism = [...fig.querySelectorAll('[data-state-entry], [data-layer-breakdown], [data-entry-total], [data-storage-question], [data-tie-name], [data-shared-parameter], [data-name-account], [data-payload-account], [data-next-check]')].map((el) => ({
-    kind: el.hasAttribute('data-state-entry') ? 'entry' : el.hasAttribute('data-layer-breakdown') ? 'layer' : el.hasAttribute('data-entry-total') ? 'total' : el.hasAttribute('data-storage-question') ? 'question' : el.hasAttribute('data-tie-name') ? 'tie-name' : el.hasAttribute('data-shared-parameter') ? 'shared' : el.hasAttribute('data-name-account') ? 'account' : el.hasAttribute('data-payload-account') ? 'payload' : 'next',
+  const mechanism = [...fig.querySelectorAll('[data-state-entry], [data-layer-breakdown], [data-entry-total], [data-storage-question], [data-tie-name], [data-shared-parameter], [data-name-account], [data-payload-account], [data-next-check], [data-derived-account], [data-official-metadata], [data-count-comparison], [data-chapter-account]')].map((el) => ({
+    kind: el.hasAttribute('data-state-entry') ? 'entry' : el.hasAttribute('data-layer-breakdown') ? 'layer' : el.hasAttribute('data-entry-total') ? 'total' : el.hasAttribute('data-storage-question') ? 'question' : el.hasAttribute('data-tie-name') ? 'tie-name' : el.hasAttribute('data-shared-parameter') ? 'shared' : el.hasAttribute('data-name-account') ? 'account' : el.hasAttribute('data-payload-account') ? 'payload' : el.hasAttribute('data-next-check') ? 'next' : el.hasAttribute('data-derived-account') ? 'derived' : el.hasAttribute('data-official-metadata') ? 'official' : el.hasAttribute('data-count-comparison') ? 'comparison' : 'chapter',
     id: el.getAttribute('data-state-entry') || el.getAttribute('data-layer-breakdown') || el.getAttribute('data-entry-total') || el.getAttribute('data-tie-name') || 'storage',
     state: el.getAttribute('data-state'), text: el.textContent.replace(/\s+/g, ' ').trim(),
   }));
@@ -76,6 +76,7 @@ const stateExpression = `(() => {
   const captionEl = document.querySelector('.caption');
   const tieArrowCount = fig.querySelectorAll('path[marker-end="url(#tie-arrow)"]').length;
   const sharedSwatchFill = fig.querySelector('[data-shared-swatch]')?.getAttribute('fill') || null;
+  const officialSwatchFill = fig.querySelector('[data-official-swatch]')?.getAttribute('fill') || null;
   const bars = [...fig.querySelectorAll('rect[data-bar]')].map((el) => ({
     kind: el.getAttribute('data-bar'), x: el.x.baseVal.value, width: el.width.baseVal.value,
   }));
@@ -88,7 +89,7 @@ const stateExpression = `(() => {
     captionOverflow: captionEl ? captionEl.scrollHeight - captionEl.clientHeight : null,
     visibleText: texts.map((r) => r.text).join(' | '),
     minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
-    overflow, overlaps, footnoteCollisions, undefinedVars, mechanism, tieArrowCount, sharedSwatchFill, bars,
+    overflow, overlaps, footnoteCollisions, undefinedVars, mechanism, tieArrowCount, sharedSwatchFill, officialSwatchFill, bars,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
     counterBottom: counter?.bottom,
@@ -161,7 +162,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
             }
             if (state.visibleText.includes('2,357.12890625')) fail(scope, 'final jumped to the next step distinct-storage account');
           }
-        } else {
+        } else if (STEP === 2) {
           const names = state.mechanism.filter((m) => m.kind === 'tie-name' && m.state === 'listed').map((m) => m.id).sort();
           if (names.join(',') !== 'embedding,lm-head') fail(scope, `phase ${state.phase} tied names ${names}`);
           const shared = state.mechanism.find((m) => m.kind === 'shared');
@@ -206,6 +207,44 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
             if (state.visibleText.includes('measured VRAM =')) fail(scope, 'negative control: payload presented as measured VRAM');
             if (state.visibleText.includes('named_parameters') || state.visibleText.includes('remove_duplicate')) fail(scope, 'negative control: extra enumeration API remained in simplified step');
           }
+        } else {
+          const derived = state.mechanism.filter((m) => m.kind === 'derived' && m.state === 'carried');
+          if (derived.length !== 1 || !derived[0].text.includes('1,498,482,688') || !derived[0].text.includes('262,668,288') || !derived[0].text.includes('1,235,814,400')) {
+            fail(scope, `phase ${state.phase} derived account missing or incomplete`);
+          }
+          const official = state.mechanism.find((m) => m.kind === 'official');
+          const expectedOfficial = ['waiting', 'revision', 'bf16', 'total', 'total', 'total'][state.phase];
+          if (official?.state !== expectedOfficial) fail(scope, `phase ${state.phase} official=${official?.state}, expected ${expectedOfficial}`);
+          if (state.phase < 2 && official?.text.includes('1,235,814,400')) {
+            fail(scope, 'negative control: official BF16 value appeared before the metadata phase');
+          }
+          if (state.phase < 3 && (official?.text.includes('all values') || official?.text.includes('全部值'))) fail(scope, 'negative control: all-values total appeared early');
+          const comparison = state.mechanism.find((m) => m.kind === 'comparison');
+          const expectedComparison = state.phase >= 4 ? 'matched' : 'waiting';
+          if (comparison?.state !== expectedComparison) fail(scope, `phase ${state.phase} comparison=${comparison?.state}, expected ${expectedComparison}`);
+          if (state.phase < 4 && comparison?.text.includes('=0')) fail(scope, 'negative control: zero difference appeared before comparison');
+          const chapter = state.mechanism.filter((m) => m.kind === 'chapter' && m.state === 'closed');
+          if (chapter.length !== (state.phase === 5 ? 1 : 0)) fail(scope, `phase ${state.phase} chapter account count=${chapter.length}`);
+          const expectedOfficialSwatch = state.phase >= 2 ? 'var(--gen)' : 'var(--line)';
+          if (width >= 600 && state.officialSwatchFill !== expectedOfficialSwatch) fail(scope, `phase ${state.phase} official swatch=${state.officialSwatchFill}`);
+          if (state.phase === state.finalPhase) {
+            for (const required of ['1,498,482,688', '262,668,288', '1,235,814,400', '2,357.12890625', lang === 'zh' ? '保存版本' : 'saved version', lang === 'zh' ? '官方 BF16' : 'official BF16', '501 MiB']) {
+              if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+            if (width >= 600) {
+              for (const required of ['meta-llama/Llama-3.2-1B-Instruct', lang === 'zh' ? 'BF16 值数' : 'BF16 value count', lang === 'zh' ? '只比较总计值数' : 'exact value-count match', lang === 'zh' ? '全部值' : 'all values']) {
+                if (!state.visibleText.includes(required)) fail(scope, `desktop final missing ${required}`);
+              }
+            } else {
+              for (const required of ['BF16 =', lang === 'zh' ? '全部值' : 'all values', lang === 'zh' ? '只比值数' : 'counts only']) {
+                if (!state.visibleText.includes(required)) fail(scope, `phone final missing ${required}`);
+              }
+            }
+            if (chapter.length !== 1 || !chapter[0].text.includes('1,498,482,688') || !chapter[0].text.includes('262,668,288') || !chapter[0].text.includes('1,235,814,400')) {
+              fail(scope, 'final chapter account lost its causal chain');
+            }
+            if (state.visibleText.includes('measured VRAM =')) fail(scope, 'negative control: metadata presented as measured VRAM');
+          }
         }
         if (state.phase === state.finalPhase || (state.phase === 2 && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)))) {
           writeFileSync(`${OUT}s${STEP}-${scope}-${state.phase === state.finalPhase ? 'final' : 'mid'}.png`, await page.screenshot());
@@ -216,7 +255,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
     }
     if (!reduced && seen.size !== FINAL_PHASE + 1) fail(scope, `expected ${FINAL_PHASE + 1} phases, got ${[...seen]}`);
     if (reduced && (!seen.has(FINAL_PHASE) || states.length !== 1)) fail(scope, 'reduced motion did not land directly on final phase');
-    const reducedRecord = STEP === 1 ? '2,858.12890625 MiB' : '2,357.12890625 MiB';
+    const reducedRecord = STEP === 1 ? '2,858.12890625 MiB' : STEP === 2 ? '2,357.12890625 MiB' : '1,235,814,400';
     if (signatures.size < (reduced ? 1 : FINAL_PHASE + 1) || (reduced && !states[0].visibleText.includes(reducedRecord))) {
       fail(scope, 'mechanism evidence did not change or reduced final lost records');
     }
@@ -334,7 +373,7 @@ try {
 const stageStateCount = stageEntries.reduce((sum, entry) => sum + entry.states.length, 0);
 const report = {
   step: STEP,
-  entryMatrixNote: STEP === 1 ? 'Bare and ?step=1 URLs are covered. No previous in-chapter step exists.' : 'Direct ?step=2 and previous-step ArrowRight entries are covered for English desktop, Chinese desktop and Chinese 390px.',
+  entryMatrixNote: STEP === 1 ? 'Bare and ?step=1 URLs are covered. No previous in-chapter step exists.' : `Direct ?step=${STEP} and previous-step ArrowRight entries are covered for English desktop, Chinese desktop and Chinese 390px.`,
   stageEntryCount: stageEntries.length,
   stageStateCount,
   reducedStates: stageEntries.filter((entry) => entry.reduced).reduce((sum, entry) => sum + entry.states.length, 0),

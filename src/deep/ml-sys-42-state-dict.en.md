@@ -92,4 +92,44 @@ The 2,357.12890625 MiB result is a deduplicated bf16 parameter payload. It does 
 
 ### Next
 
-The planned Step 3 compares the derived 1,235,814,400 values with the official BF16 parameter count at the pinned model revision. It keeps the distinction between parameter payload and measured process VRAM.
+Step 3 compares the derived 1,235,814,400 values with the official BF16 parameter count at the pinned model revision. It keeps the distinction between parameter payload and measured process VRAM.
+
+## Step 3 · Check the official BF16 count
+
+> **In one line:** The official model metadata reports 1,235,814,400 BF16 values, exactly matching the deduplicated account from Step 2.
+
+### On the stage
+
+- A persistent line defines metadata as facts reported with the model file. Orange marks distinct BF16 values in both accounts. The left card carries over Step 2's subtraction: 1,498,482,688 values across 147 names minus the 262,668,288-value shared matrix leaves 1,235,814,400 values, or 2,357.12890625 MiB. It also recalls that this is 501 MiB less than the 147-name sum. Phones keep the same inputs, result and magnitude comparison in a shorter layout.
+- The right card reads the same saved model version. Desktop names `meta-llama/Llama-3.2-1B-Instruct`; phones shorten the saved-version identifier. Both views label the official BF16 value count, then show an all-values total of 1,235,814,400. The two counts are equal, so every value in this metadata total is BF16. The raw `safetensors` field names stay in the source note below.
+- The comparison subtracts our distinct count from the official BF16 count and gets zero. Both views say that this is an aggregate value-count check only. It does not compare tensor names, shapes or numeric contents. The final chapter account preserves the causal chain: the 147-name sum, removal of one shared 501 MiB matrix, and equality between the distinct count and official BF16 count. Phones retain the same numerical subtraction and final equality in two lines.
+
+### Formula and symbols
+
+$$D=N-vh,\qquad \Delta=O_{\mathrm{BF16}}-D$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $N$ | Values across all 147 names, 1,498,482,688 | Step 1 |
+| $v$ | Vocabulary rows, 128,256 | Step 1's model architecture |
+| $h$ | Hidden features, 2,048 | Step 1's model architecture |
+| $D$ | Deduplicated parameter values, 1,235,814,400 | Step 2's shared-matrix subtraction |
+| $O_{\mathrm{BF16}}$ | BF16 values in the official model metadata | The official-metadata card |
+| $\Delta$ | Official BF16 values minus our distinct values | The comparison panel |
+
+### The numbers on the stage
+
+- Our account: $D=1{,}498{,}482{,}688-128{,}256\times2{,}048=1{,}235{,}814{,}400$.
+- Official metadata: $O_{\mathrm{BF16}}=1{,}235{,}814{,}400$, and the all-values total is also 1,235,814,400.
+- Difference: $\Delta=1{,}235{,}814{,}400-1{,}235{,}814{,}400=0$.
+- Byte account carried from Step 2: $1{,}235{,}814{,}400\times2\div1{,}048{,}576=2{,}357.12890625\ \text{MiB}$.
+
+### Implementation boundary
+
+The official Hugging Face model-metadata endpoint for saved version `9213176726f574b556790deb65791e0c5aa438b6` reports the raw fields `safetensors.parameters.BF16 = 1235814400` and `safetensors.total = 1235814400`. Here `safetensors` is the model's parameter-file format: `parameters.BF16` counts BF16 values, while `total` counts values across all listed numeric formats. This separate repository record cross-checks the architecture-and-tying derivation. It is not a second model run or an independent runtime measurement.
+
+The zero difference supports the aggregate parameter-value count. It does not compare tensor names, shapes or numeric contents. It also does not measure the checkpoint file, temporary loading copies, allocator reserves, activations, KV cache, CUDA context or process VRAM, meaning the GPU memory a running model process occupies. No model or checkpoint ran for this step.
+
+### Next
+
+This closes the chapter's three-step account: sum the names, remove the repeated shared matrix, then check the distinct count against official metadata. Runtime memory remains a separate measurement question.

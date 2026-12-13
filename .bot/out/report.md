@@ -1,3 +1,19 @@
+## 2026-12-12 16:24 PST · lane k2 · ML Systems Ch.42 Step 3：官方 BF16 值数交叉核对
+
+- **范围与选单**：开始 HEAD＝`e174876d`，工作树干净。Direction 指定的 Ch.40 Step 4 及后续 Ch.41、Ch.42 Steps 1／2 均已推；上一轮报告与开放 ML P0／P1 复核一致，已有修复材料不重复返工。本轮只新增 **Ch.42 `state-dict` Step 3** 和 Step 2→3 接缝，同步 numbers、双语 deep／MDX、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本轮修复既有 review finding **0**，新增／关闭 finding **0／0**；Ch.42 最终保持 `ready:false`，`src/ml-sys/chapters.ts` 与 `transcript/README.md` 最终零 diff。
+- **机制与来源**：固定 Hugging Face 模型保存版本 `9213176726f574b556790deb65791e0c5aa438b6`。官方模型元数据返回同一版本，并报告 `safetensors.parameters.BF16 = 1235814400` 与 `safetensors.total = 1235814400`。Step 2 的去重账 `1,498,482,688 − 262,668,288 = 1,235,814,400` 因而与官方 BF16 值数完全相等，差值为 0。舞台和 deep 明确这里只比较总计值数，不比较张量名字、形状或数值内容，也不测 checkpoint、加载峰值或运行时内存。
+- **图与动画**：六相依次演接过 Step 2 总账、读取同一保存版本、官方 BF16 值数、全部值的总数、差值为 0 和本章总账闭合。左卡保留 `2,357.12890625 MiB` 及比 147 名总和少 `501 MiB` 的大小锚点；末相保留 147 名总和→去掉共享矩阵→去重值数＝官方 BF16 的完整链。手机保留同一记录和比较，reduced-motion 直接落在完整末相。原始 `revision`、`safetensors`、API 与 `sha` 术语不放在舞台；来源说明用白话定义必要字段。
+- **独立复审与冷读**：`pstack-reviewer`／`pstack-synthesizer` 因配置模型不存在未运行，general fallback 完成源码、实现与 live-DOM 复审。首轮 NO-GO 指出总计相等被放大成逐项无缺失、原始来源术语未解释、中文结论链残留英文和大数缺少比较；逐项修正后，同一 reviewer 终审 **GO：R1–R6＝12/12，原十二项＝24/24，0 内容洞、0 个 live-DOM 显示洞、0 个剩余 scoped must-fix**。R1：「共享的数字表只算一次后，我们的 1,235,814,400 个值和模型官方信息中的总数一样。」独立 newcomer 以 `sequential: Ch.41 transcript + current Ch.42 transcript` 复读，确认首轮四洞全部闭合，**GO，剩余内容洞 0**。以上为作者侧材料，不是协调 verdict 或真实儿童冷读。scoped M/S/F/X＝**1/0/0/0**。
+- **最终硬门**：最终 `ready:false` 树上 `npm run build` **126 页**通过。Ch.42 transcript 连续两次 SHA-256 均为 `268dd53ca035436f45a50759199eb0178c26dff2d846a29830011e3a10fca709`，**3 步、0 flags**；Step 3 readability **0 机械问题**；deep-check **ok（3 steps）**；zh-check **all clear**；英文整章及中文 Step 3 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 检查使用临时 `ready:true`，结束后已恢复并移除生成索引。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/ml42-audit/report-s3.json` 记录 **13 stage entries、66 ordinary＋2 reduced＝68 stage states、8 deep entries、`failures=[]`**。覆盖英中桌面、英中三宽手机、direct／previous、reduced-motion 和英中四宽 drawer。探针逐相核对保存版本、官方计数、全部值计数、零差、聚合计数边界、501 MiB 锚点、末相因果链、caption／ARIA、文字出界／重叠、颜色变量、字号、手机纵向预算、drawer 焦点和 KaTeX／表格容纳。Step 1／2 回归分别为 **12 entries／62 states** 和 **13 entries／79 states**，均 `failures=[]`。三步最低可见 SVG 均为桌面 **10.130859 CSS px**、手机 **10.214674 CSS px**；Step 3 手机 controls 最大底边 **843.65625 px**，低于 844 px。复跑：`STEP=3 BASE=http://localhost:4979/learning-sglang/ml-sys/ch/42-state-dict/ node scripts/ml42-audit.mjs`，Step 1／2 改 `STEP` 即可。
+- **图像、环境与剩余**：代表图 `.bot/out/ml42-audit/s3-en-1440-direct-final.png`、`.bot/out/ml42-audit/s3-zh-390-direct-final.png` 及对应 mid 图已生成；当前模型与 fallback reviewer 均不能读取 PNG，**PNG 视觉检查和真实儿童冷读继续 unrun**，不声称通过。未运行真实 Hugging Face 模型、checkpoint、tokenizer、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接，首次 build 因目标 `.vite` 权限失败；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 dev server PID `70988` 实际监听 **4979**，将在收尾停止；复看前运行 `npx astro dev --background --port 4979`，打开 `http://localhost:4979/learning-sglang/ml-sys/ch/42-state-dict/?step=3`。下一单元先重读 direction，再取最老且无已推修复的合格 k2 项，不自行把 Ch.42 改为 ready。
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.42 Step 3，官方 BF16 元数据与去重总账都为 1,235,814,400 个值，差值为 0；只比较总计值数。
+general reviewer 首轮四洞修后 GO：12/12、24/24、0＋0 洞；newcomer GO，build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 13 entries、68 stage states＋8 deep states 零失败，Step 1／2 回归也通过。代表图未目检；Ch.42 保持 `ready:false`，三步账已闭合。
+
+---
+
 ## 2026-12-12 15:16 PST · lane k2 · ML Systems Ch.42 Step 2：两个模块路径共享一份参数
 
 - **范围与选单**：开始 HEAD＝`43902722`，工作树干净。按上一轮记录，开放 ML P0／P1 均已有已推修复材料，本轮不重复返工；只续 **Ch.42 `state-dict` Step 2** 与 Step 1→2 接缝，同步 numbers、双语 deep／MDX、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本轮修复既有 review finding **0**，新增／关闭 finding **0／0**；Ch.42 最终保持 `ready:false`，`src/ml-sys/chapters.ts` 和 `transcript/README.md` 最终零 diff。
