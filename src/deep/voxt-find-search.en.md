@@ -83,7 +83,7 @@ Once the matches are known, how does Return move between them?
 
 ### On the stage
 
-- After typing, the box says `3 matches` and no match is current.
+- After typing, the count reads `3 matches` and no match is current.
 - The first `Shift+Return` on a fresh search jumps to the last match, `3 of 3`; the list scrolls up so the third row is visible.
 - `Shift+Return` again walks back: `3 of 3` → `2 of 3` → `1 of 3`.
 - `Return` walks forward: `1 of 3` → `2 of 3` → `3 of 3` (scrolling again), and one more `Return` wraps to `1 of 3`.
@@ -133,3 +133,7 @@ The same box sits on more than one page. What does each page search?
 ### In code
 
 The filter scope and the mark/count scope are not the same for every page. The Dictionary counts and marks a term's text, aliases and note (`dictionary_page.go:248-304`). History counts each record's lines and shows the matching line (`history_page.go:33-40`, chosen in `history_view_state.go:197-202`). The Logs count each line's source and message (`shell_logs.go:36`). Meetings count only `row.Title` and `row.Snippet` with `findHits` (`meetings_page.go:35-40`); separately the controller shows the first transcript or translation line that contains the query (`meetings_controller.go:121-122`), and that line is not part of the count. Settings filters rows with `settingsTextMatches`, which reads the title, description and English source (`settings_filter.go:55-80`), but `settingsName` counts and marks only the names it builds, so a row reached through a hidden tip or its English name has no count (`shell_settings.go:178`; `behavior.md` 6.15). Find in the prompt uses `findFolded` over the whole rules text and `finder.advance`/`finder.count`, then paints each match as a danger-red `TextRange` at weight 700, the current one weight 900 and selected with `SetTextSelection`; it does not use `markSpans` (`feature_prompts.go:99-120`). Snippets call a plain `searchField` with no finder, marks, count or Return (`snippets_page.go:133`). The five lines drawn here are a constructed example; the filter scopes, mark scopes and counts are the code's.
+
+### Next
+
+The next chapter is the thinking-level capsule the pill shows while it tidies your words.

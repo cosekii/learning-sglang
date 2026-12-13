@@ -83,7 +83,7 @@
 
 ### 图上是什么
 
-- 打完词以后，框里写 `3 处`，还没有当前这一处。
+- 打完词以后，计数写 `3 处`，还没有当前这一处。
 - 刚打词时第一次按 `Shift+回车`，直接跳到最后那一处 `第 3 处，共 3 处`；列表往上滚，把第三行露出来。
 - 再按 `Shift+回车` 往回走：`第 3 处，共 3 处` → `第 2 处，共 3 处` → `第 1 处，共 3 处`。
 - 按 `回车` 往前走：`第 1 处，共 3 处` → `第 2 处，共 3 处` → `第 3 处，共 3 处`（再次滚动），再按一次绕回 `第 1 处，共 3 处`。
@@ -133,3 +133,7 @@
 ### 代码里
 
 每一页的过滤范围与标记/计数范围并不相同。词典统计并标记一个词条的正文、别名和备注（`dictionary_page.go:248-304`）。历史统计每条记录的各行并显示含词的那行（`history_page.go:33-40`，选行在 `history_view_state.go:197-202`）。日志统计每一行的来源和消息（`shell_logs.go:36`）。会议只用 `findHits` 统计 `row.Title` 和 `row.Snippet`（`meetings_page.go:35-40`）；另外控制器会显示含词的转写或翻译第一行（`meetings_controller.go:121-122`），那一行不属于这个计数。设置用 `settingsTextMatches` 读标题、说明和英文原文来过滤行（`settings_filter.go:55-80`），但 `settingsName` 只统计并标记它构建出来的名字，所以靠隐藏提示或英文名命中的行没有计数（`shell_settings.go:178`；`behavior.md` 6.15）。规则里的查找用 `findFolded` 搜整段规则文字，加 `finder.advance`/`finder.count`，再把每一处涂成警示红 `TextRange`、粗细 700，当前一处粗细 900 并用 `SetTextSelection` 选中；它不用 `markSpans`（`feature_prompts.go:99-120`）。片段调用普通 `searchField`，没有 finder、标记、计数或回车（`snippets_page.go:133`）。图上这五行是构造的例子；过滤范围、标记范围和计数是代码的。
+
+### 接下来
+
+下一章讲浮窗在整理你的文字时显示的那颗思考强度胶囊。

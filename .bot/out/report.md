@@ -15165,3 +15165,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **EVAL 状态**：R1–R5 文字项维持；**R6／#4／#5 与真实儿童冷读仍 unrun**，本单元明确未完成，不报 12/12 或 24/24。新增／关闭 finding **0／0**。脚本、`matrix.log`、VLM 与冷读 JSON、终相截图都在 `.bot/out/voxt40-phone/`，该目录被 gitignore，不随提交。
 - **提交**：`[d] List find-search's pages on the phone stage`（组件、英中 deep 与本报告），推 `origin/tutorials`。截图 `.bot/out/voxt40-phone/shots/zh-390-s5.png`、`.bot/out/voxt40-phone/phases/en-390-s5-p0.png`／`-pf.png`；本地 `http://localhost:4349/learning-sglang/voxt/ch/find-search/?step=5`（dev server 已关）。
 - **下一步（本线）**：先补人类视觉与真实儿童冷读；在此之前不把 Ch.40 当完成。代码侧下一单元可取 Step 4／5 的 deep 与舞台一致性或下一个 ready 章。
+
+## lane d · 2026-12-13 01:54 · Voxt Ch.40 `find-search` Step 5：ARIA 与舞台、deep 对齐；补 Step 5 的「接下来」
+
+- **单元来源**：direction.md lane d 排的 Voxt-135→141→142→143 全部已在先前轮次修复并推送（提交带 finding 号，逐条核对当前组件仍保留修复）；随后按「最老且无已推或未提交修复」检查开放 P0／P1：Voxt-04（tie／8.7 证据已在舞台与 deep）、Voxt-57／58（Ch.9 成功／失败已拆）、Voxt-60（250 ms 已改）、Voxt-63／64／65／66／73（组件代码已改）、Voxt-74／75／80（舞台已补）均已修复，属未审材料，不重复返工。本轮取上一轮报告自留的下一步「Ch.40 Step 4／5 的 deep 与舞台一致性」，逐句对照 pinned 源码与舞台。
+- **真实改动（教程文件）**：`src/components/voxt/FindSearch.svelte` Step 5 的英中 ARIA 原来写 `Meetings searches the transcript`／「会议搜转写」，与舞台（`marks: row title · snippet`、`also shows the first transcript or translation line, uncounted`）和 deep 冲突。按 pinned `meetings_page.go:30-42`（只用 `findHits` 数 `row.Title`／`row.Snippet`）与 `meetings_controller.go:121-133`（另取第一条含词转写／翻译行，不计数）改为：History 统计每条记录并显示含词行；Meetings 只统计标题与摘要，另显示含词转写或翻译第一行但不计数。`src/deep/voxt-find-search.{en,zh}.md` Step 4 的「框里写」改为「计数写」（该步没有画搜索框），并补 Step 5 的 `### Next`／`### 接下来`（foating-pill 同款句式，指向下一章思考强度胶囊）。没有改 caption、舞台图形、数字或第 1 本受保护路径。
+- **源码核对**：`git -C ~/code/sglang-omni show b287191d2310:Voxt/meetings_page.go`、`meetings_controller.go`（本章 MDX 的 pinned 版本）与 deep 的 `findHits`／`meetingLine` 说法一致；未用本机数据、群或内部工具。
+- **硬门（dev 4488，收尾已停）**：`npm run build` **130 页**；`BOOK=voxt ONLY=40 npm run transcript -- http://localhost:4488/learning-sglang` **5 steps**（ARIA／deep 不进 transcript，产物无 diff）；`BOOK=voxt ONLY=40 npm run mobile` 360／390／430 px **no layout breaks**；`BOOK=voxt ONLY=40 STEP=5 LANG=zh npm run mobile` 同；`BOOK=voxt node scripts/deep-check.mjs 40` **5 steps ok**；`BOOK=voxt ONLY=40 BASE=... node scripts/zh-check.mjs` 连跑两次 **all clear**（首次在 mobile 并行后偶发 toggle 失败，单独重跑与手工探针均通过，未改代码）；`BOOK=voxt ONLY=40 npm run readability` **5 步 0 mechanical**；`git diff --check` 通过。
+- **EVAL 状态**：本轮是文本／无障碍一致性单元，R1–R5 文字项维持，机械门全过；**R6／#4／#5 的真人目检与真实儿童冷读仍 unrun**（图像代理和文本代理不作为通过证据）。不报 12/12 或 24/24，不把 Ch.40 记为完成。
+- **发现记账**：新增／关闭 finding **0／0**；Voxt-135～143 仍是协调人台账里的「有效」，只算已推未审修复材料，本轮不重开、不改 ready。Voxt-116～125 继续暂缓。
+- **提交**：`[d] Make find-search's Step 5 ARIA match the stage and hand off to the next chapter`，推 `origin/tutorials`。本地 `http://localhost:4488/learning-sglang/voxt/ch/find-search/?step=5`（dev server 已关，4321 上别人的 Python server 未动）。
+- **下一步（本线）**：Ch.40 还缺真人视觉与真实儿童冷读；代码侧可取 Ch.41 `thinking-level`（ready:false）按 EVAL 逐步整理，或下一个有已修未审材料的章。
