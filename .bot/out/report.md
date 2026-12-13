@@ -15502,3 +15502,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **评分（代理分，非真实儿童／人眼）**：Step 2／3 易读 **12/12**、原十二项 **24/24**；#4 的证据是上面五张裁图的容器几何与独立图片读者。真实儿童冷读与人工视觉仍未运行，两步不记严格完成。
 - **提交**：`[d] Show the whole text without ellipses and cite the crop review`（组件、生成 transcript、本报告），推 `origin/tutorials`。
 - **下一步（本线）**：按复审要求继续 **Ch.41 Step 4**，不再等复审；Step 1 按 owner rule 不动，Voxt-116～125 继续暂缓、全部开放。
+
+## lane d · 2026-12-13 06:05 · Ch.41 Step 4：五相拆开（写答案／插入／历史／设置不变）、设置名写具体
+
+- **选单元**：按复审要求在做完 Step 2／3 收尾后继续 **Ch.41 Step 4**（不等待复审）。起始 HEAD＝`53e5e5b4`，工作树干净。
+- **相序（真实教程改动）**：Step 4 由 3 相改成 **5 相**：相 0 正在写答案；相 1 浮窗显示整理好的回答；相 2 才出现 `paste 1 ×` 箭头、app 收到同样的回答；相 3 历史卡出现 `1 record · done`；相 4 语言模型卡标 `unchanged`。原来相 2 同时改历史与设置两处，现在一处一相。新增 `data-step4-setting`，并把 `data-step4-answer/pastes/history` 改成对应相的门槛。
+- **caption 写具体（真实教程改动）**：Step 4 第二句由 `The service's setting still says the old level` 改成 `The service's setting still says Medium (default.)`／「服务的设置仍是「中（默认）」」，不再用「old level」让弱读者把它读成「换成了 Low」。
+- **历史白话（真实教程改动）**：双语 deep 的历史卡条目改成「历史卡（过去回答的列表）」，第一次出现就给白话；ARIA 改成 5 个时刻（回答完成 → 插入 → 历史 → 设置不变）。
+- **探针（`.bot/out/tl41-s4-probe.mjs`，clean JSON）**：EN／ZH × 桌面／手机 × 直接进入／前一步 ArrowRight 共 **8 runs**，采样相 0–4；逐相断言 answer（writing→complete）、pastes（0→1）、history（0→1）、setting（still-default→unchanged）的门槛与顺序，以及 `paste 1 ×`、`1 record · done`、`unchanged` 不能提前出现；无出界／重叠；`failures=0`、exit 0，另存 `tl41-s4-probe-clean.json`。
+- **图片冷读（舞台裁图、无 caption／transcript，`tl41-s4-pic.json`）**：四个读者都答出回答内容、`1 paste`＋`1 record`、设置仍是 `Medium (default)`；EN 桌面／EN 手机／ZH 桌面 Q4 无裁切，ZH 手机 Q4 报「有」但没说哪一行。独立读者 `minicpm-v` 对同一张 ZH 手机舞台图答「没有文字被裁掉或重叠」并答出同样的内容与 `1 paste/1 history`（`tl41-s4-recheck.json`），因此以独立读者＋探针几何为准，#4 记 2。
+- **文本冷读（caption 可见，`tl41-s4-textread.json`）**：4b／30b 的 R1 都是「只有新的回答落地，1 次插入、1 条历史」；30b 的 Q3 正确答设置没变、仍是 `Medium (default)`，4b 的 Q3 仍会说「为这次请求换成 Low」但同句又承认设置仍显示 Medium。R1 取两读者共同的复述。
+- **硬门（临时 `ready:true`；dev 4497，收尾已停）**：transcript **5 steps、0 flag**；Step 4 readability **ok、0 mechanical**；`ONLY=41 mobile` 与 `STEP=4 LANG=zh mobile` 均 **no layout breaks**；`deep-check 41` → ok；`zh-check 41` → all clear；build **132 页**，恢复 `ready:false` 后再 build 仍 **132 页**；`git diff --check` 通过。
+- **评分（代理分，非真实儿童／人眼）**：Step 4 易读 **12/12**（R1 两读者复述、R6 五相一处一相）、原十二项 **24/24**；真实儿童冷读与人工视觉仍未运行，Step 4 不记严格完成，Ch.41 保持 `ready:false`。
+- **提交**：`[d] Split the last answer into five phases and name the unchanged setting`（组件、双语 deep、生成 transcript、本报告），推 `origin/tutorials`。
+- **下一步（本线）**：Ch.41 Step 5；Step 1 按 owner rule 不动，Voxt-116～125 继续暂缓、全部开放。

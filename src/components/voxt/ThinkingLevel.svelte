@@ -26,8 +26,8 @@
     caption: 'Pick a level: the half-written answer is dropped and the request stops. The whole text is asked again at the new level.',
     captionZh: '选一档：写了一半的回答丢掉，正在跑的请求停下。整段文字按新档重问一次。',
   }, {
-    caption: `Only the new answer lands: ${VOXT_THINK_PASTES} paste, ${VOXT_THINK_HISTORY} history record. The service's setting still says the old level.`,
-    captionZh: `只有新的回答落地：插入 ${VOXT_THINK_PASTES} 次，历史记 ${VOXT_THINK_HISTORY} 条。服务的设置仍是原来那一档。`,
+    caption: `Only the new answer lands: ${VOXT_THINK_PASTES} paste, ${VOXT_THINK_HISTORY} history record. The service's setting still says Medium (default).`,
+    captionZh: `只有新的回答落地：插入 ${VOXT_THINK_PASTES} 次，历史记 ${VOXT_THINK_HISTORY} 条。服务的设置仍是「中（默认）」。`,
   }, {
     caption: 'Escape closes the menu first; picking the current level sends no new request. A service without levels has no button.',
     captionZh: '取消键先关菜单；选当前这一档不发新请求。服务不支持强度时没有这个按钮。',
@@ -43,8 +43,8 @@
     en: 'One whole dictation text waits on the left. Two request cards follow. Request one runs at the service default; the pill is writing a partial answer. Picking Low drops that partial answer and stops request one: its bar keeps its width, turns grey and is crossed out. The pill line now reads pill: “Send the report to” dropped, and its small label reads Thinking level: Low. Request two starts from the beginning with the same whole text, at Low.',
     zh: '左边是同一整段听写文字。右边跟着两张请求卡。请求 1 用服务默认在跑，浮窗正在写一半的回答。选「低」以后，半截回答丢掉，请求 1 停下：进度条保持原长度，变灰并被划掉。浮窗那一行改成「把报告发给」丢掉，小牌子是「思考强度：低」。请求 2 带着同一整段文字和「低」，从头开始跑。',
   }, {
-    en: 'The pill starts by writing the answer and still holds the small label reading Low. When the answer finishes, one arrow leads to the cursor box and the same answer appears there, labelled one paste. Then the history card gets one successful record holding that answer, and the settings card is marked unchanged at Medium (default).',
-    zh: '浮窗先在写回答，上面仍是「低」小牌子。回答写完后，一支箭头指向光标处，同样的回答出现在那里，标着插入一次。然后历史卡多出一条成功记录，内容就是这份回答，设置卡标着仍是「中（默认）」没变。',
+    en: 'The pill starts by writing the answer and still holds the small label reading Low. When the answer finishes, it shows the tidied text. Then one arrow leads to the cursor box and the same answer appears there, labelled one paste. After that the history card gets one successful record holding that answer, and finally the settings card is marked unchanged at Medium (default).',
+    zh: '浮窗先在写回答，上面仍是「低」小牌子。回答写完后，浮窗显示整理好的文字。然后一支箭头指向光标处，同样的回答出现在那里，标着插入一次。接着历史卡多出一条成功记录，内容就是这份回答；最后设置卡标着仍是「中（默认）」没变。',
   }, {
     en: 'One open menu above a composing pill whose request is running at Medium, with a bar filled to 40 percent of its track. Escape closes the menu and the same request keeps running. The menu opens again; picking the level already in force, Medium, closes it and sends no new request. Then a separately labelled new constructed example appears: its own request runs on a local model, which offers no levels, so its pill has no small label.',
     zh: '浮窗上的菜单开着，同一张请求卡正用「中」在跑，请求条填到它轨道的 40%。按取消键把菜单关上，同一张请求继续跑。再次打开菜单，选当前已经在用的「中」，菜单关上，没有新请求。然后出现一个单独标注的新构造例子：它自己的请求跑在本机模型上，本机模型没有强度，所以它的浮窗没有小牌子。',
@@ -67,7 +67,7 @@
   const W = $derived(phone ? 300 : 720);
   const H = $derived((phone ? [380, 420, 470, 520, 680] : [420, 460, 470, 470, 640])[step]);
 
-  const PHASE_COUNTS = [3, 3, 5, 3, 5];
+  const PHASE_COUNTS = [3, 3, 5, 5, 5];
   const PHASE_MS = 1100;
   const REST_MS = 2400;
   let phase = $state(0);
@@ -109,8 +109,6 @@
     ? t(`Thinking level: ${settingName()} (default)`, `思考强度：${settingName()}（默认）`)
     : t('Thinking level: Low', '思考强度：低');
 
-  // One state per step-4 phase: 0 writing, 1 the paste, 2 the history record.
-  const s4 = $derived(step === 3 ? Math.min(phase, 2) : 0);
   // One state per step-5 phase, in the order the caption narrates.
   const s5 = $derived(step === 4 ? Math.min(phase, 4) : 0);
   const S5_STATES = ['menu-open', 'esc-closed', 'same-level-open', 'same-level-closed', 'no-levels'];
@@ -121,9 +119,10 @@
   data-step2-menu={step === 1 ? (phase >= 1 ? 'open' : 'closed') : 'n/a'}
   data-step3-request1={step === 2 ? (phase >= 3 ? 'stopped' : 'running') : 'n/a'}
   data-step3-request2={step === 2 ? (phase >= 4 ? 'running' : 'waiting') : 'n/a'}
-  data-step4-answer={step === 3 ? (s4 >= 1 ? 'complete' : 'writing') : 'n/a'}
-  data-step4-pastes={step === 3 ? (s4 >= 1 ? '1' : '0') : 'n/a'}
-  data-step4-history={step === 3 ? (s4 >= 2 ? '1' : '0') : 'n/a'}
+  data-step4-answer={step === 3 ? (phase >= 1 ? 'complete' : 'writing') : 'n/a'}
+  data-step4-pastes={step === 3 ? (phase >= 2 ? '1' : '0') : 'n/a'}
+  data-step4-history={step === 3 ? (phase >= 3 ? '1' : '0') : 'n/a'}
+  data-step4-setting={step === 3 ? (phase >= 4 ? 'unchanged' : 'still-default') : 'n/a'}
   data-step5-state={step === 4 ? S5_STATES[s5] : 'n/a'}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)}>
@@ -317,8 +316,8 @@
 
         {#if phone}
           <rect x="12" y="64" width="276" height="110" rx="12" fill="var(--bg)" stroke="var(--gen)" />
-          <text x="24" y="84" class="detail">{s4 >= 1 ? t('tidied:', '整理好了：') : t('tidying…', '正在整理…')}</text>
-          {#if s4 === 0}
+          <text x="24" y="84" class="detail">{phase >= 1 ? t('tidied:', '整理好了：') : t('tidying…', '正在整理…')}</text>
+          {#if phase === 0}
             <text data-s4-answer-text="writing" x="24" y="118" class="detail" fill="var(--muted)">{t('writing the answer…', '正在写回答…')}</text>
           {:else}
             {#each ANSWER_LINES() as line, i}
@@ -328,12 +327,12 @@
           <rect x="64" y="140" width="212" height="24" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="170" y="157" text-anchor="middle" class="detail">{capsule('low')}</text>
 
-          <line x1="150" y1="174" x2="150" y2="204" stroke={s4 >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" marker-end={s4 >= 1 ? 'url(#tlArrow)' : 'url(#tlArrowMuted)'} />
-          {#if s4 >= 1}<text x="162" y="194" class="detail" fill="var(--accent)">{t(`paste ${VOXT_THINK_PASTES} ×`, `插入 ${VOXT_THINK_PASTES} 次`)}</text>{/if}
+          <line x1="150" y1="174" x2="150" y2="204" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" marker-end={phase >= 2 ? 'url(#tlArrow)' : 'url(#tlArrowMuted)'} />
+          {#if phase >= 2}<text x="162" y="194" class="detail" fill="var(--accent)">{t(`paste ${VOXT_THINK_PASTES} ×`, `插入 ${VOXT_THINK_PASTES} 次`)}</text>{/if}
 
-          <rect x="12" y="212" width="276" height="70" rx="9" fill="var(--bg)" stroke={s4 >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <rect x="12" y="212" width="276" height="70" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="236" class="label">{t('THE APP AT THE CURSOR', '光标处的 app')}</text>
-          {#if s4 === 0}
+          {#if phase < 2}
             <text data-s4-app="waiting" x="24" y="260" class="detail" fill="var(--muted)">{t('waiting for the answer', '正在等回答')}</text>
           {:else}
             {#each ANSWER_LINES() as line, i}
@@ -341,9 +340,9 @@
             {/each}
           {/if}
 
-          <rect x="12" y="300" width="276" height="80" rx="9" fill="var(--bg)" stroke={s4 >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={s4 >= 2 ? '' : '4 3'} />
+          <rect x="12" y="300" width="276" height="80" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={phase >= 3 ? '' : '4 3'} />
           <text x="24" y="324" class="label">{t('HISTORY', '历史')}</text>
-          {#if s4 >= 2}
+          {#if phase >= 3}
             <text data-s4-history="done" x="24" y="348" class="detail">{`${VOXT_THINK_HISTORY} ${t('record · done', '条 · 成功')}`}</text>
             <text x="24" y="368" class="detail" fill="var(--muted)">{t('holds this answer', '记的是这版回答')}</text>
           {:else}
@@ -353,7 +352,7 @@
           <rect x="12" y="398" width="276" height="80" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x="24" y="422" class="label">{t('LANGUAGE MODELS · THINKING', '语言模型 · 思考')}</text>
           <text x="24" y="446" class="detail">{settingName()}{t(' (default)', '（默认）')}</text>
-          {#if s4 >= 2}
+          {#if phase >= 4}
             <text x="24" y="466" class="detail" fill="var(--muted)">{t('unchanged', '没变')}</text>
           {:else}
             <text x="24" y="466" class="detail" fill="var(--muted)">{t('used by the next request too', '下一次请求也用它')}</text>
@@ -364,8 +363,8 @@
         {:else}
           <rect x="90" y="88" width="540" height="82" rx="14" fill="var(--bg)" stroke="var(--gen)" />
           <rect x="106" y="112" width="18" height="30" rx="3" fill="var(--accent)" />
-          <text x="138" y="116" class="detail">{s4 >= 1 ? t('tidied:', '整理好了：') : t('tidying…', '正在整理…')}</text>
-          {#if s4 === 0}
+          <text x="138" y="116" class="detail">{phase >= 1 ? t('tidied:', '整理好了：') : t('tidying…', '正在整理…')}</text>
+          {#if phase === 0}
             <text data-s4-answer-text="writing" x="138" y="148" class="detail" fill="var(--muted)">{t('writing the answer…', '正在写回答…')}</text>
           {:else}
             {#each ANSWER_LINES() as line, i}
@@ -375,12 +374,12 @@
           <rect x="392" y="96" width="222" height="28" rx="14" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="503" y="115" text-anchor="middle" class="detail">{capsule('low')}</text>
 
-          <line x1="500" y1="170" x2="500" y2="214" stroke={s4 >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" marker-end={s4 >= 1 ? 'url(#tlArrow)' : 'url(#tlArrowMuted)'} />
-          {#if s4 >= 1}<text x="512" y="198" class="detail" fill="var(--accent)">{t(`paste ${VOXT_THINK_PASTES} ×`, `插入 ${VOXT_THINK_PASTES} 次`)}</text>{/if}
+          <line x1="500" y1="170" x2="500" y2="214" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" marker-end={phase >= 2 ? 'url(#tlArrow)' : 'url(#tlArrowMuted)'} />
+          {#if phase >= 2}<text x="512" y="198" class="detail" fill="var(--accent)">{t(`paste ${VOXT_THINK_PASTES} ×`, `插入 ${VOXT_THINK_PASTES} 次`)}</text>{/if}
 
-          <rect x="400" y="222" width="230" height="86" rx="9" fill="var(--bg)" stroke={s4 >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <rect x="400" y="222" width="230" height="86" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
           <text x="416" y="246" class="label">{t('THE APP AT THE CURSOR', '光标处的 app')}</text>
-          {#if s4 === 0}
+          {#if phase < 2}
             <text data-s4-app="waiting" x="416" y="272" class="detail" fill="var(--muted)">{t('waiting for the answer', '正在等回答')}</text>
           {:else}
             {#each ANSWER_LINES() as line, i}
@@ -388,9 +387,9 @@
             {/each}
           {/if}
 
-          <rect x="60" y="222" width="300" height="86" rx="9" fill="var(--bg)" stroke={s4 >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={s4 >= 2 ? '' : '4 3'} />
+          <rect x="60" y="222" width="300" height="86" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={phase >= 3 ? '' : '4 3'} />
           <text x="76" y="246" class="label">{t('HISTORY', '历史')}</text>
-          {#if s4 >= 2}
+          {#if phase >= 3}
             <text data-s4-history="done" x="76" y="272" class="detail">{`${VOXT_THINK_HISTORY} ${t('record · done', '条 · 成功')}`}</text>
             <text x="76" y="294" class="detail" fill="var(--muted)">{t('holds this answer', '记的是这版回答')}</text>
           {:else}
@@ -400,7 +399,7 @@
           <rect x="60" y="330" width="300" height="80" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x="76" y="354" class="label">{t('LANGUAGE MODELS · THINKING', '语言模型 · 思考')}</text>
           <text x="76" y="380" class="formula">{settingName()}{t(' (default)', '（默认）')}</text>
-          {#if s4 >= 2}
+          {#if phase >= 4}
             <text x="344" y="380" text-anchor="end" class="detail" fill="var(--muted)">{t('unchanged', '没变')}</text>
           {:else}
             <text x="344" y="380" text-anchor="end" class="detail" fill="var(--muted)">{t('next request too', '下次仍用它')}</text>

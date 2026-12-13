@@ -89,7 +89,7 @@ Which of the two answers reaches your app?
 
 - The pill shows the tidied text: `“Send the report to Priya on Thursday.”`, with the small label reading `Thinking level: Low` still on it.
 - One arrow points to the app at the cursor and says `paste 1 ×`: one insert, from the second request.
-- The history card shows `1 record · done` holding this answer. The stopped request's answer never arrives.
+- The history card (the list of past answers) shows `1 record · done` holding this answer. The stopped request's answer never arrives.
 - The Language models card still reads `Medium (default)`, marked `unchanged`. The level chosen for this request is not saved back.
 
 ### The numbers on the stage
