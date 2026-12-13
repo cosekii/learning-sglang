@@ -4,7 +4,7 @@ import { launch, sleep } from './lib/browser.mjs';
 const BASE = process.env.BASE || 'http://localhost:4990/learning-sglang/omni/ch/20-realtime-session-close/';
 const STEP = Number(process.env.STEP || 1);
 const TOTAL = Number(process.env.TOTAL || 1);
-const FINAL_PHASE = [3][STEP - 1];
+const FINAL_PHASE = [3, 5][STEP - 1];
 if (!Number.isInteger(FINAL_PHASE)) throw new Error(`No phase count for Step ${STEP}`);
 const OUT = new URL('../.bot/out/omni20-audit/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
@@ -95,6 +95,13 @@ const stateExpression = `(() => {
     receipts: value('[data-close-receipts]', 'data-close-receipts'),
     runtime: value('[data-runtime-state]', 'data-runtime-state'),
     destination: value('[data-close-destination]', 'data-close-destination'),
+    pending: value('[data-pending]', 'data-pending'),
+    adapter: value('[data-adapter]', 'data-adapter'),
+    localTasks: value('[data-local-tasks]', 'data-local-tasks'),
+    cleanup: value('[data-cleanup]', 'data-cleanup'),
+    adapterWaitS: value('[data-adapter-wait-s]', 'data-adapter-wait-s'),
+    replyText: value('[data-reply-text]', 'data-reply-text'),
+    closeEventId: value('[data-close-event-id]', 'data-close-event-id'),
     controlItems, controlGap, firstRowWidth,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
@@ -116,6 +123,17 @@ function expectedMechanism(state, reduced) {
     receipts: 'unanswered',
     runtime: reduced || state.phase >= 2 ? 'request-received' : 'waiting',
     destination: 'realtime-runtime',
+  };
+  if (STEP === 2) return {
+    runtime: reduced || state.phase >= 1 ? 'closing' : 'open',
+    pending: reduced || state.phase >= 2 ? 'cleared' : 'pending',
+    adapter: reduced || state.phase >= 4 ? 'returned' : state.phase === 3 ? 'waiting' : 'not-called',
+    localTasks: reduced || state.phase >= 5 ? 'done' : state.phase === 4 ? 'cancelling' : 'waiting',
+    cleanup: reduced || state.phase >= 5 ? 'done' : 'waiting',
+    receipts: 'held',
+    adapterWaitS: '30',
+    replyText: 'partial',
+    closeEventId: 'client_session.close',
   };
   throw new Error(`No mechanism expectations for Step ${STEP}`);
 }
@@ -151,7 +169,9 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         seen.add(state.phase);
         states.push(state);
         const expected = expectedMechanism(state, reduced);
-        const actual = { request: state.request, arrow: state.arrow, recap: state.recap, receipts: state.receipts, runtime: state.runtime, destination: state.destination };
+        const actual = STEP === 1
+          ? { request: state.request, arrow: state.arrow, recap: state.recap, receipts: state.receipts, runtime: state.runtime, destination: state.destination }
+          : { runtime: state.runtime, pending: state.pending, adapter: state.adapter, localTasks: state.localTasks, cleanup: state.cleanup, receipts: state.receipts, adapterWaitS: state.adapterWaitS, replyText: state.replyText, closeEventId: state.closeEventId };
         signatures.add(Object.values(actual).join('|'));
         if (JSON.stringify(actual) !== JSON.stringify(expected)) fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ actual, expected })}`);
         if (state.counter !== counterText) fail(scope, `counter ${state.counter}, expected ${counterText}`);
@@ -166,8 +186,10 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         if (width < 600 && (state.controlsBottom > height + 1 || state.counterBottom > height + 1)) fail(scope, `controls below viewport ${state.controlsBottom}/${state.counterBottom}>${height}`);
         if (width < 600 && state.firstRowWidth > width - 24 + 1) fail(scope, `first control row ${state.firstRowWidth}>${width - 24}`);
         if (state.phase === FINAL_PHASE) {
-          const required = lang === 'zh' ? ['partial', 'client_session.close', '三组结果'] : ['partial', 'client_session.close', 'groups'];
-          for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `final missing ${text}`);
+          const required = STEP === 1
+            ? (lang === 'zh' ? ['partial', 'client_session.close', '三组结果'] : ['partial', 'client_session.close', 'groups'])
+            : ['partial', 'client_session.close', 'CLOSING', 'pending_pcm', 'pending_frames', 'adapter.close', 'cancel_local_tasks', '30 s', lang === 'zh' ? '已允许' : 'granted', 'response.output_text.done', 'response.done', 'session.closed', 'WebSocket close', lang === 'zh' ? '构造' : 'constructed'];
+          for (const text of required) if (!state.visibleText.toLowerCase().includes(text.toLowerCase())) fail(scope, `final missing ${text}`);
         }
         if (states.length === 1 && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-early.png`, await page.screenshot());
         if (state.phase === FINAL_PHASE && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-final.png`, await page.screenshot());

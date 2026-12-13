@@ -32,3 +32,50 @@
 第 2 步跟随这个请求进入 `CLOSING`，看哪些 pending 输入被丢弃，以及正常回执出现前要等待哪些清理。
 
 来源：`sglang_omni/serve/realtime/protocol.py:113-121,275-278`；`sglang_omni/serve/realtime/runtime.py:915-932`；`sglang_omni/serve/realtime/output_buffer.py:388-392`；`tests/unit_test/serve/test_realtime_duplex_session.py:107-113,464-482`。
+
+## 第 2 步 · 清理挡住关闭结果
+
+> **一句话：** runtime 进入 `CLOSING`，丢弃 pending 输入，等待 adapter 和本地 task 清理，再给出正常关闭结果。
+
+### 图上是什么
+
+- 同一成功例子保留 `client_session.close` 和回答文字 `partial`。runtime 从 `OPEN` 变为 `CLOSING`，原因是 `client_closed`。
+- pending 输入指已经收到但尚未处理的声音或图像。这个按源码构造的变化例明确允许图像输入。构造的 `pending_pcm=[input]` 和 `pending_frames=[image]` 都变成空数组。两项被丢弃，没有被处理。
+- adapter 是 runtime 连接后端 session 的纽带。`await adapter.close()` 等待这条连接关闭，包括关闭后端 session 和取消输出读取。
+- `cleanup_timeout_s=30` 是出厂 adapter 等待上限，不是实测耗时，也不是整个关闭的期限。
+- `cancel_local_tasks` 另外取消并等待 runtime 的 `pump` 和 `watchdog` 两个 worker。pump 处理输入，watchdog 处理超时。
+- 关闭时生成的 `response.output_text.done`、`response.done`、`session.closed` 和 WebSocket 关闭消息在本步始终等待。较早的文字 delta 可能已经发出，清理不会收回它。两段清理都结束后，下一步才给出正常结果。
+
+### 公式
+
+$$l_A=l_L=30\ \mathrm{s}$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $l_A$ | `await adapter.close()` 的配置超时 | 30 s | `RuntimeLimits.cleanup_timeout_s` |
+| $l_L$ | 传给本地 task 取消的超时 | 每轮 `asyncio.wait` 30 s | `RuntimeLimits.cleanup_timeout_s` |
+
+这些是分开的等待上限。本地清理最多进行两轮取消，bridge 的输出读取也另外等待。公式不定义 30 s 的总关闭期限。
+
+### 代入图上的数
+
+| 记录 | 清理前 | 台上等待后 | 含义 |
+|---|---|---|---|
+| `pending_pcm` | `[input]` | `[]` | 构造的 pending 声音被丢弃 |
+| `pending_frames` | `[image]` | `[]` | 构造的 pending 图像被丢弃 |
+| adapter 等待上限 | 30 s | 源码推导例中返回 | 配置值，不是耗时 |
+| 关闭时生成的终态事件 | 发出 0 项 | 本步仍发出 0 项 | 第 3 步在清理后发出 |
+
+### 源码背景 · 未画出
+
+公开成功例子只允许声音输入。本步的 pending 图像项是另一个按源码构造的变化例，台上明确允许图像输入；没有这项允许，`append_image` 会拒绝图像。pending 项只演示清空，不声称公开 fixture 含有图像。
+
+`SessionBridge.close()` 先标记 closing，移除 playback-control sink，等待 `client.close_session(identity)`，再在 `finally` 取消输出读取。`cancel_local_tasks` 最多两轮取消未完成的 task，每轮分开等待。不能把这些等待加成一个声称的 30 s 总期限。
+
+第 3 章第 9 步已经讲过反向 owner 清理和未确认关闭后的容量保留。本步停在 realtime 清理边界，不推断 GPU 或原生资源已经释放。
+
+### 接下来
+
+第 3 步让这次清理成功，跟随 `partial` 经过回答文字和状态事件，再读取 `session.closed` 和 WebSocket 1000。
+
+来源：`sglang_omni/serve/realtime/runtime.py:444-446,922-973`；`sglang_omni/serve/realtime/session_bridge.py:618-627`；`sglang_omni/serve/realtime/task_cleanup.py:8-36`；`sglang_omni/serve/realtime/types.py:88-97,119`；`tests/unit_test/serve/test_realtime_duplex_session.py:71-75,464-482`。

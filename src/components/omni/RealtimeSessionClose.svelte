@@ -5,9 +5,11 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { CLOSE_VISIBLE_TEXT, CLOSE_CLIENT_EVENT_ID } from '../../omni/numbers';
+  import { CLOSE_VISIBLE_TEXT, CLOSE_CLIENT_EVENT_ID, CLOSE_ADAPTER_WAIT_S } from '../../omni/numbers';
 
+  type Scene = 'request' | 'cleanup' | 'success' | 'failure';
   type Step = {
+    scene: Scene;
     caption: string;
     captionZh: string;
     title: string;
@@ -19,12 +21,21 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps: Step[] = [{
+    scene: 'request',
     caption: 'One unfinished reply holds "partial". Three close-result groups still have no answers.',
     captionZh: '一个未完成的回答是“partial”。三组关闭结果仍没有答案。',
     title: 'A close request needs results',
     titleZh: '关闭请求需要结果',
     phoneTitle: '3 results missing',
     phoneTitleZh: '三组结果待回答',
+  }, {
+    scene: 'cleanup',
+    caption: 'The runtime enters CLOSING and discards pending input. Normal close results wait for two separate cleanup waits.',
+    captionZh: 'runtime 进入 CLOSING，丢弃 pending 输入。正常关闭结果等待两段独立清理。',
+    title: 'Cleanup holds the close results',
+    titleZh: '清理挡住关闭结果',
+    phoneTitle: 'Two cleanup waits',
+    phoneTitleZh: '两段清理等待',
   }];
 
   let step = $state(0);
@@ -42,7 +53,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [4];
+  const PHASE_COUNTS = [4, 6];
   const PHASE_MS = 1400, REST_MS = 2200;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -65,7 +76,7 @@
 
   const finalPhase = $derived(PHASE_COUNTS[step] - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? 310 : 520);
+  const H = $derived(phone ? 310 : cur.scene === 'cleanup' ? 570 : 520);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -73,6 +84,7 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 6 : 20} label={t('loops', '循环')} />
       <text x={phone ? 18 : 30} y={phone ? 18 : 32} class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
+      {#if cur.scene === 'request'}
       <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t('receipt = a client-visible close result', '回执 = 客户端可见的关闭结果')}</text>
       <text x={phone ? 18 : 30} y={phone ? 58 : 80} class="small">{t('event_id = your label for matching later events', 'event_id = 你用来对应后续事件的标签')}</text>
 
@@ -133,6 +145,70 @@
         </g>
         <text data-close-recap={phase >= 3} x="150" y="278" text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{t('3 groups · not order · success or failure', '三组结果 · 非顺序 · 成功或失败')}</text>
         <text x="150" y="300" text-anchor="middle" class="footnote">{t('public test example · not run', '公开测试例 · 未运行')}</text>
+      {/if}
+      {:else if cur.scene === 'cleanup'}
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t('pending input = audio or images not processed yet', 'pending 输入 = 尚未处理的声音或图像')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 58 : 80} class="small">{t('adapter = link to the backend session', 'adapter = 后端 session 的连接')}</text>
+      {#if !phone}
+        <rect data-runtime-state={phase >= 1 ? 'closing' : 'open'} data-close-event-id={CLOSE_CLIENT_EVENT_ID} x="30" y="110" width="300" height="190" rx="10" fill="var(--accent-soft)" stroke={phase === 1 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 1 ? 3 : 1} />
+        <rect x="48" y="123" width="10" height="10" rx="2" fill="var(--accent)" />
+        <text x="64" y="137" class="small strong">{t('SUCCESS', '成功')} · {CLOSE_CLIENT_EVENT_ID}</text>
+        <text x="48" y="166" class="code">{phase >= 1 ? t('CLOSING = cleanup begins · client_closed', 'CLOSING = 开始清理 · client_closed') : 'OPEN'}</text>
+        <text data-reply-text={CLOSE_VISIBLE_TEXT} x="48" y="193" class="code">reply text = "{CLOSE_VISIBLE_TEXT}"</text>
+        <text data-pending={phase >= 2 ? 'cleared' : 'pending'} x="48" y="222" class="code">pending_pcm = {phase >= 2 ? '[]' : '[input]'}</text>
+        <text x="48" y="249" class="code">pending_frames = {phase >= 2 ? '[]' : '[image]'} · {t('granted', '已允许')}</text>
+        <text x="48" y="279" class="tag">{t(phase >= 2 ? 'both discarded, not processed' : 'two constructed pending inputs', phase >= 2 ? '两项都被丢弃，没有处理' : '两个构造的 pending 输入')}</text>
+
+        <g data-close-receipts="held">
+          <rect x="390" y="110" width="300" height="190" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
+          <rect x="408" y="123" width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--line)" />
+          <text x="424" y="137" class="small strong">{t('CLOSE RESULTS · STILL HELD', '关闭结果 · 仍在等待')}</text>
+          <text x="408" y="177" class="result">response.output_text.done: not emitted</text>
+          <text x="408" y="207" class="result">response.done: not emitted</text>
+          <text x="408" y="237" class="result">session.closed: not emitted</text>
+          <text x="408" y="267" class="result">WebSocket close message: not emitted</text>
+        </g>
+
+        <rect data-adapter={phase >= 4 ? 'returned' : phase === 3 ? 'waiting' : 'not-called'} data-adapter-wait-s={CLOSE_ADAPTER_WAIT_S} x="30" y="330" width="300" height="112" rx="9" fill="var(--gen-soft)" stroke={phase === 3 ? 'var(--fg)' : 'var(--gen)'} stroke-width={phase === 3 ? 3 : 1} />
+        <rect x="48" y="343" width="10" height="10" rx="2" fill="var(--gen)" />
+        <text x="64" y="357" class="small strong">1 · ADAPTER CLEANUP</text>
+        <text x="48" y="384" class="code">await adapter.close() · {t(phase >= 4 ? 'returned' : phase === 3 ? 'waiting' : 'not called', phase >= 4 ? '已返回' : phase === 3 ? '等待中' : '尚未调用')}</text>
+        <text x="48" y="408" class="code">cleanup_timeout_s = {CLOSE_ADAPTER_WAIT_S} s</text>
+        <text x="48" y="430" class="tag">{t('close backend session → cancel output reader', '关闭后端 session → 取消输出读取')}</text>
+
+        <rect data-local-tasks={phase >= 5 ? 'done' : phase === 4 ? 'cancelling' : 'waiting'} x="390" y="330" width="300" height="112" rx="9" fill="var(--gen-soft)" stroke={phase === 4 ? 'var(--fg)' : 'var(--gen)'} stroke-width={phase === 4 ? 3 : 1} />
+        <rect x="408" y="343" width="10" height="10" rx="2" fill="var(--gen)" />
+        <text x="424" y="357" class="small strong">2 · LOCAL TASK CLEANUP</text>
+        <text x="408" y="384" class="code">cancel_local_tasks</text>
+        <text x="408" y="408" class="code">pump + watchdog · {t(phase >= 5 ? 'done' : phase === 4 ? 'cancel + wait' : 'waiting', phase >= 5 ? '已完成' : phase === 4 ? '取消并等待' : '等待中')}</text>
+        <text x="408" y="430" class="tag">{t('pump = input · watchdog = timeout', 'pump = 输入 · watchdog = 超时')}</text>
+
+        <text data-cleanup={phase >= 5 ? 'done' : 'waiting'} data-cleanup-recap={phase >= 5} x="360" y="476" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('pending empty → adapter returned → local tasks done', 'pending 已清空 → adapter 已返回 → 本地 task 已完成')}</text>
+        <text x="360" y="504" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('Cleanup succeeded; the close results come next.', '清理成功；下一步读取关闭结果。')}</text>
+        <text x="360" y="544" text-anchor="middle" class="footnote">{t('Constructed pending entries · 30 s is a wait limit, not a total deadline.', 'pending 项为构造 · 30 s 是等待上限，不是总期限。')}</text>
+        <text x="360" y="560" text-anchor="middle" class="footnote">{t('Source-derived cleanup · Python test not run', '按源码推演清理 · 未运行 Python 测试')}</text>
+      {:else}
+        <rect data-runtime-state={phase >= 1 ? 'closing' : 'open'} data-close-event-id={CLOSE_CLIENT_EVENT_ID} x="18" y="68" width="264" height="82" rx="8" fill="var(--accent-soft)" stroke={phase === 1 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 1 ? 3 : 1} />
+        <text x="30" y="85" class="small strong">{t('SUCCESS', '成功')} · "{CLOSE_VISIBLE_TEXT}"</text>
+        <text x="30" y="103" class="code">{phase >= 1 ? t('CLOSING = cleanup begins · client_closed', 'CLOSING = 开始清理 · client_closed') : 'OPEN'}</text>
+        <text data-pending={phase >= 2 ? 'cleared' : 'pending'} x="30" y="121" class="code">pending_pcm = {phase >= 2 ? '[]' : '[input]'}</text>
+        <text x="30" y="139" class="code">pending_frames = {phase >= 2 ? '[]' : '[image]'} · {t('granted', '已允许')}</text>
+
+        <rect data-adapter={phase >= 4 ? 'returned' : phase === 3 ? 'waiting' : 'not-called'} data-adapter-wait-s={CLOSE_ADAPTER_WAIT_S} x="18" y="156" width="264" height="40" rx="8" fill="var(--gen-soft)" stroke={phase === 3 ? 'var(--fg)' : 'var(--gen)'} stroke-width={phase === 3 ? 3 : 1} />
+        <text x="30" y="172" class="code">adapter.close() · {CLOSE_CLIENT_EVENT_ID}</text>
+        <text x="30" y="189" class="tag">{t(phase >= 4 ? 'returned' : phase === 3 ? 'waiting' : 'not called', phase >= 4 ? '已返回' : phase === 3 ? '等待中' : '尚未调用')} · {t('close session · cancel reader', '关闭 session · 取消读取')}</text>
+
+        <rect data-local-tasks={phase >= 5 ? 'done' : phase === 4 ? 'cancelling' : 'waiting'} x="18" y="202" width="264" height="36" rx="8" fill="var(--gen-soft)" stroke={phase === 4 ? 'var(--fg)' : 'var(--gen)'} stroke-width={phase === 4 ? 3 : 1} />
+        <text x="30" y="218" class="code">cancel_local_tasks · {t(phase >= 5 ? 'done' : phase === 4 ? 'cancel + wait' : 'waiting', phase >= 5 ? '已完成' : phase === 4 ? '取消并等待' : '等待中')}</text>
+        <text x="30" y="233" class="tag">{t('pump = input · watchdog = timeout', 'pump = 输入 · watchdog = 超时')}</text>
+
+        <g data-close-receipts="held" data-cleanup={phase >= 5 ? 'done' : 'waiting'}>
+          <rect x="18" y="244" width="264" height="44" rx="7" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
+          <text data-reply-text={CLOSE_VISIBLE_TEXT} x="30" y="260" class="result">response.output_text.done + response.done</text>
+          <text x="30" y="278" class="result">session.closed + WebSocket close: {t('held', '等待')}</text>
+        </g>
+        <text x="150" y="300" text-anchor="middle" class="footnote">{t('constructed', '构造')} · {CLOSE_ADAPTER_WAIT_S} s {t('adapter wait · no run', 'adapter 等待 · 未运行')}</text>
+      {/if}
       {/if}
     </svg>
   </div>

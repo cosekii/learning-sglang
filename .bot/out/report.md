@@ -1,3 +1,14 @@
+## 2026-12-13 02:57 PST · lane k1 · Omni Ch.20 Step 2：两段清理等待挡住关闭结果
+
+- **范围与来源**：开始 HEAD＝`d351da29`，标签小修已推。按 Next 只新增 **Step 2** 及 Step 1→2 接缝，同步双语 deep／MDX、生成 transcript、审计和本报告；本章保持 `ready:false`，`transcript/README.md` 最终零 diff。固定 `sglang-omni origin/main@5a31940561da1634de67d3bf60da6ce260ec2062` 的 `runtime.py:444-446,922-973`、`session_bridge.py:618-627`、`task_cleanup.py:8-36`、`types.py:88-97,119` 和公开测试 `test_realtime_duplex_session.py:71-75,464-482`。
+- **机制与构造边界**：同一成功例子进入 `CLOSING = cleanup begins · client_closed`，`pending_pcm=[input]→[]`、`pending_frames=[image]→[]`，随后分别等待 `adapter.close()` 和 `cancel_local_tasks(pump, watchdog)`。`cleanup_timeout_s=30` 来自 `src/omni/numbers.ts` 的 `CLOSE_ADAPTER_WAIT_S`；它是 adapter 等待上限和本地清理每次 `asyncio.wait` 的配置，不是整个关闭的 30 s 总期限。公开成功例只允许声音，pending 图像来自台上明确标注 `granted／已允许` 的构造变化例；没有声称公开 fixture 含图像。
+- **复审整改**：初审指出图像能力、早发文字 delta 和术语边界。现双语说明 `CLOSING`、pump 输入 worker、watchdog 超时 worker，台上只把 close-generated `response.output_text.done`、`response.done`、`session.closed` 和 WebSocket close 标为等待，不收回较早 delta。手机保留 `partial`、`client_session.close`、构造标记和完整事件名。general reviewer 最终 **GO**；这只覆盖源码、文本和 live DOM，不是 PNG 视觉或真实儿童 verdict。
+- **最终机械门**：最终 `ready:false` 树上 `npm run build` **131 页**通过。Ch.20 transcript **2 步、0 flags**；Step 2 readability **0 机械问题**；deep-check **ok（2 steps）**；zh-check **all clear**；英文整章及中文 Step 2 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 检查使用临时 `ready:true`，结束后恢复 `ready:false` 并移除索引。
+- **逐相与 drawer 证据**：`.bot/out/omni20-audit/report-s2.json` 记录 **13 stage entries、66 ordinary＋2 reduced＝68 stage states、8 deep entries、`failures=[]`**，覆盖 direct／previous、英中桌面、英中三宽手机、reduced-motion 和英中四宽 drawer。探针逐相核对 `OPEN→CLOSING`、pending 清空、adapter 返回、本地 task 完成、30 s 常量、`partial`、`client_session.close`、图像允许和关闭事件等待，另查 caption／ARIA、出界／重叠、颜色变量、字号、手机控件宽度和 drawer。最低可见 SVG 桌面 **11.000030 CSS px**、手机 **10.999994 CSS px**，手机 controls 最大底边 **842.796875 px**。复跑：`STEP=2 TOTAL=2 BASE=http://localhost:4990/learning-sglang/omni/ch/20-realtime-session-close/ node scripts/omni20-step-audit.mjs`。
+- **图像与剩余**：`.bot/out/omni20-audit/s2-en-1440-direct-final.png` 和 `s2-zh-390-direct-final.png` 已生成并由探针验明 `02 / 02` 终相；当前模型不能读取 PNG，**PNG 视觉检查、R1／R6 的小学生门和真实儿童冷读仍 unrun**。未运行公开 Python 测试、真实 Realtime session、服务器、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。下一单元制作 Step 3 的成功回执顺序，再制作独立失败例；本章不改为 ready。
+
+---
+
 ## 2026-12-13 02:47 PST · lane k1 · Omni Ch.20 Step 1 标签小修
 
 - 按复审只改读者标签，不重做机制或来源：成功例改为 `PUBLIC TEST EXAMPLE · SUCCESS／公开测试例 · 成功`，手机为 `SUCCESS EXAMPLE／成功例子`；`adapter text` 改为 `reply text`；`connection frame` 改为 WebSocket close message／WebSocket 关闭消息。双语 deep／MDX 同步使用 success example 和 public test example，Step 1 的公开输入、状态顺序与三组结果不变。
