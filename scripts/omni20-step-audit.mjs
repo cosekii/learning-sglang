@@ -4,7 +4,7 @@ import { launch, sleep } from './lib/browser.mjs';
 const BASE = process.env.BASE || 'http://localhost:4990/learning-sglang/omni/ch/20-realtime-session-close/';
 const STEP = Number(process.env.STEP || 1);
 const TOTAL = Number(process.env.TOTAL || 1);
-const FINAL_PHASE = [3, 5, 4][STEP - 1];
+const FINAL_PHASE = [3, 5, 4, 6][STEP - 1];
 if (!Number.isInteger(FINAL_PHASE)) throw new Error(`No phase count for Step ${STEP}`);
 const OUT = new URL('../.bot/out/omni20-audit/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
@@ -106,6 +106,14 @@ const stateExpression = `(() => {
     responseDone: value('[data-response-done]', 'data-response-done'),
     sessionClosed: value('[data-session-closed]', 'data-session-closed'),
     socketClose: value('[data-socket-close]', 'data-socket-close'),
+    failureError: value('[data-failure-error]', 'data-failure-error'),
+    errorCode: value('[data-failure-error]', 'data-error-code'),
+    errorMessage: value('[data-failure-error]', 'data-error-message'),
+    errorEventId: value('[data-failure-error]', 'data-error-event-id'),
+    errorFatal: value('[data-failure-error]', 'data-error-fatal'),
+    outputCleared: value('[data-output-cleared]', 'data-output-cleared'),
+    replyState: value('[data-reply-state]', 'data-reply-state'),
+    adapterClosed: value('[data-adapter-closed]', 'data-adapter-closed'),
     controlItems, controlGap, firstRowWidth,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
@@ -149,6 +157,26 @@ function expectedMechanism(state, reduced) {
     replyText: 'partial',
     closeEventId: 'client_session.close',
   };
+  if (STEP === 4) return {
+    adapter: reduced || state.phase >= 1 ? 'failed' : 'waiting',
+    adapterClosed: reduced || state.phase >= 1 ? 'true' : 'false',
+    localTasks: reduced || state.phase >= 2 ? 'done' : 'waiting',
+    outputCleared: reduced || state.phase >= 2 ? 'cleared' : 'pending',
+    sessionClosed: reduced || state.phase >= 3 ? 'absent' : 'waiting',
+    failureError: reduced || state.phase >= 5 ? 'sent' : state.phase >= 3 ? 'queued' : 'hidden',
+    errorCode: 'cleanup_timeout',
+    errorMessage: 'release failed',
+    errorEventId: 'client_session.close',
+    errorFatal: 'true',
+    socketClose: reduced || state.phase >= 6 ? 'closed' : 'hidden',
+    runtime: reduced || state.phase >= 4 ? 'closed' : 'closing',
+    receipts: reduced || state.phase >= 6 ? 'complete' : 'forming',
+    replyState: 'empty',
+    textDone: 'missing',
+    responseDone: 'missing',
+    closeEventId: 'client_session.close',
+    adapterWaitS: '0.05',
+  };
   throw new Error(`No mechanism expectations for Step ${STEP}`);
 }
 
@@ -187,7 +215,9 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
           ? { request: state.request, arrow: state.arrow, recap: state.recap, receipts: state.receipts, runtime: state.runtime, destination: state.destination }
           : STEP === 2
             ? { runtime: state.runtime, pending: state.pending, adapter: state.adapter, localTasks: state.localTasks, cleanup: state.cleanup, receipts: state.receipts, adapterWaitS: state.adapterWaitS, replyText: state.replyText, closeEventId: state.closeEventId }
-            : { textDone: state.textDone, responseDone: state.responseDone, sessionClosed: state.sessionClosed, socketClose: state.socketClose, runtime: state.runtime, receipts: state.receipts, replyText: state.replyText, closeEventId: state.closeEventId };
+            : STEP === 3
+              ? { textDone: state.textDone, responseDone: state.responseDone, sessionClosed: state.sessionClosed, socketClose: state.socketClose, runtime: state.runtime, receipts: state.receipts, replyText: state.replyText, closeEventId: state.closeEventId }
+              : { adapter: state.adapter, adapterClosed: state.adapterClosed, localTasks: state.localTasks, outputCleared: state.outputCleared, sessionClosed: state.sessionClosed, failureError: state.failureError, errorCode: state.errorCode, errorMessage: state.errorMessage, errorEventId: state.errorEventId, errorFatal: state.errorFatal, socketClose: state.socketClose, runtime: state.runtime, receipts: state.receipts, replyState: state.replyState, textDone: state.textDone, responseDone: state.responseDone, closeEventId: state.closeEventId, adapterWaitS: state.adapterWaitS };
         signatures.add(Object.values(actual).join('|'));
         if (JSON.stringify(actual) !== JSON.stringify(expected)) fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ actual, expected })}`);
         if (state.counter !== counterText) fail(scope, `counter ${state.counter}, expected ${counterText}`);
@@ -206,7 +236,9 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
             ? (lang === 'zh' ? ['partial', 'client_session.close', '三组结果'] : ['partial', 'client_session.close', 'groups'])
             : STEP === 2
               ? ['partial', 'client_session.close', 'CLOSING', 'pending_pcm', 'pending_frames', 'adapter.close', 'cancel_local_tasks', '30 s', lang === 'zh' ? '已允许' : 'granted', 'response.output_text.done', 'response.done', 'session.closed', 'WebSocket close', lang === 'zh' ? '构造' : 'constructed']
-              : ['partial', 'client_session.close', 'response.output_text.done', 'response.done', 'cancelled', 'client_closed', 'session.closed', '1000', 'CLOSED'];
+              : STEP === 3
+                ? ['partial', 'client_session.close', 'response.output_text.done', 'response.done', 'cancelled', 'client_closed', 'session.closed', '1000', 'CLOSED']
+                : ['release failed', '0.05 s', '30 s', '600', 'reply = []', 'adapter.is_closed = true', 'session.closed', lang === 'zh' ? '不会发出' : 'not emitted', 'fatal', 'cleanup_timeout', 'client_session.close', '1011', 'CLOSED'];
           for (const text of required) if (!state.visibleText.toLowerCase().includes(text.toLowerCase())) fail(scope, `final missing ${text}`);
         }
         if (states.length === 1 && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-early.png`, await page.screenshot());

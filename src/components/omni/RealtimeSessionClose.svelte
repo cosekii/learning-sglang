@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { CLOSE_VISIBLE_TEXT, CLOSE_CLIENT_EVENT_ID, CLOSE_CLIENT_REASON, CLOSE_ADAPTER_WAIT_S, CLOSE_SUCCESS_WS } from '../../omni/numbers';
+  import { CLOSE_VISIBLE_TEXT, CLOSE_CLIENT_EVENT_ID, CLOSE_CLIENT_REASON, CLOSE_ADAPTER_WAIT_S, CLOSE_TEST_WAIT_S, CLOSE_SUCCESS_WS, CLOSE_FAILURE_WS, CLOSE_FAILURE_REASON, CLOSE_TEST_ERROR } from '../../omni/numbers';
 
   type Scene = 'request' | 'cleanup' | 'success' | 'failure';
   type Step = {
@@ -44,6 +44,14 @@
     titleZh: '成功后的关闭顺序',
     phoneTitle: 'Close order',
     phoneTitleZh: '关闭顺序',
+  }, {
+    scene: 'failure',
+    caption: 'Another public test fails adapter.close. Fatal cleanup_timeout replaces session.closed; WebSocket closes 1011.',
+    captionZh: '另一个公开测试让 adapter.close 失败。fatal cleanup_timeout 取代 session.closed；WebSocket 以 1011 关闭。',
+    title: 'Failure replaces the success receipt',
+    titleZh: '失败回执取代正常回执',
+    phoneTitle: 'Failure receipt',
+    phoneTitleZh: '失败回执',
   }];
 
   let step = $state(0);
@@ -61,7 +69,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [4, 6, 5];
+  const PHASE_COUNTS = [4, 6, 5, 7];
   const PHASE_MS = 1400, REST_MS = 2200;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -84,7 +92,7 @@
 
   const finalPhase = $derived(PHASE_COUNTS[step] - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? 310 : cur.scene === 'cleanup' ? 570 : cur.scene === 'success' ? 540 : 520);
+  const H = $derived(phone ? 310 : cur.scene === 'cleanup' ? 570 : cur.scene === 'success' || cur.scene === 'failure' ? 540 : 520);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -266,6 +274,77 @@
         </g>
         <text data-success-recap={phase >= 4} x="150" y="278" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{t('reply → session → socket · cleanup done', '回答 → session → socket · 清理完成')}</text>
         <text x="150" y="300" text-anchor="middle" class="footnote">{t('public test example · not run', '公开测试例 · 未运行')}</text>
+      {/if}
+      {:else if cur.scene === 'failure'}
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{phone ? t('fatal = cleanup failed', 'fatal = 清理失败') : t('fatal = cleanup failed, not a normal session close', 'fatal = 清理失败，不是正常 session 关闭')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 58 : 80} class="small">{phone ? t('0.05 s test · 30 s shipped = 600×', '0.05 s 测试 · 30 s 出厂 = 600 倍') : t('test 0.05 s · shipped 30 s · 30 ÷ 0.05 = 600×', '测试 0.05 s · 出厂 30 s · 30 ÷ 0.05 = 600 倍')}</text>
+      {#if !phone}
+        <rect data-runtime-state={phase >= 4 ? 'closed' : 'closing'} data-close-event-id={CLOSE_CLIENT_EVENT_ID} data-reply-state="empty" data-adapter-closed={phase >= 1 ? 'true' : 'false'} data-adapter-wait-s={CLOSE_TEST_WAIT_S} x="30" y="110" width="220" height="282" rx="10" fill="var(--eos-soft)" stroke={phase === 2 || phase === 4 ? 'var(--fg)' : 'var(--eos)'} stroke-width={phase === 2 || phase === 4 ? 3 : 1} />
+        <rect x="48" y="123" width="10" height="10" rx="2" fill="var(--eos)" />
+        <text x="64" y="137" class="small strong">{t('PUBLIC TEST EXAMPLE · FAILURE', '公开测试例 · 失败')}</text>
+        <text x="48" y="172" class="code">close_error =</text>
+        <text x="48" y="197" class="code">"{CLOSE_TEST_ERROR}"</text>
+        <text x="48" y="230" class="code">reply = [] · {t('no response', '没有回答')}</text>
+        <text x="48" y="263" class="code">adapter.is_closed = {phase >= 1 ? 'true' : 'false'}</text>
+        <text x="48" y="302" class="code">runtime = {phase >= 4 ? 'CLOSED' : 'CLOSING'}</text>
+        <text data-local-tasks={phase >= 2 ? 'done' : 'waiting'} x="48" y="338" class="code">local cleanup = {phase >= 2 ? t('done', '完成') : t('waiting', '等待')}</text>
+        <text data-output-cleared={phase >= 2 ? 'cleared' : 'pending'} x="48" y="368" class="code">output queue = {phase >= 2 ? t('cleared', '已清空') : t('not cleared', '未清空')}</text>
+
+        <g data-close-receipts={phase >= 6 ? 'complete' : 'forming'}>
+          <g opacity={phase >= 1 ? 1 : 0}>
+            <rect data-adapter={phase >= 1 ? 'failed' : 'waiting'} x="280" y="100" width="410" height="64" rx="9" fill="var(--eos-soft)" stroke={phase === 1 ? 'var(--fg)' : 'var(--eos)'} stroke-width={phase === 1 ? 3 : 1} />
+            <text x="298" y="126" class="small strong">1 · adapter.close() {t('raises', '报错')}</text>
+            <text x="298" y="151" class="code">RuntimeError("{CLOSE_TEST_ERROR}")</text>
+          </g>
+          <g>
+            <rect data-session-closed={phase >= 3 ? 'absent' : 'waiting'} x="280" y="178" width="410" height="64" rx="9" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
+            <text x="298" y="204" class="small strong">2 · session.closed</text>
+            <text x="298" y="229" class="code">{phase >= 3 ? t('not emitted · replaced by fatal error', '不会发出 · 由 fatal error 取代') : t('waiting · no normal receipt yet', '等待中 · 正常回执尚未到来')}</text>
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0}>
+            <rect data-failure-error={phase >= 5 ? 'sent' : phase >= 3 ? 'queued' : 'hidden'} data-error-code={CLOSE_FAILURE_REASON} data-error-message={CLOSE_TEST_ERROR} data-error-event-id={CLOSE_CLIENT_EVENT_ID} data-error-fatal="true" x="280" y="256" width="410" height="76" rx="9" fill="var(--eos-soft)" stroke={phase === 3 || phase === 5 ? 'var(--fg)' : 'var(--eos)'} stroke-width={phase === 3 || phase === 5 ? 3 : 1} />
+            <text x="298" y="280" class="small strong">3 · error · "{CLOSE_TEST_ERROR}"</text>
+            <text x="298" y="305" class="code">fatal = true · code = {CLOSE_FAILURE_REASON}</text>
+            <text x="298" y="327" class="code">event_id = {CLOSE_CLIENT_EVENT_ID} · {t(phase >= 5 ? 'sent' : 'queued', phase >= 5 ? '已发送' : '已排队')}</text>
+          </g>
+          <g opacity={phase >= 6 ? 1 : 0}>
+            <rect data-socket-close={phase >= 6 ? 'closed' : 'hidden'} x="280" y="344" width="410" height="64" rx="9" fill="var(--eos-soft)" stroke={phase === 6 ? 'var(--fg)' : 'var(--eos)'} stroke-width={phase === 6 ? 3 : 1} />
+            <text x="298" y="370" class="small strong">4 · WebSocket close message</text>
+            <text x="298" y="395" class="code">code = {CLOSE_FAILURE_WS} · reason = {CLOSE_FAILURE_REASON}</text>
+          </g>
+        </g>
+        <text data-failure-recap={phase >= 6} x="360" y="442" text-anchor="middle" class="small strong" opacity={phase >= 6 ? 1 : 0}>adapter error → fatal {CLOSE_FAILURE_REASON} → WebSocket {CLOSE_FAILURE_WS}</text>
+        <text x="360" y="472" text-anchor="middle" class="small strong" opacity={phase >= 6 ? 1 : 0}>{t(`Success: session.closed + ${CLOSE_SUCCESS_WS}. Failure: fatal error + ${CLOSE_FAILURE_WS}.`, `成功：session.closed + ${CLOSE_SUCCESS_WS}。失败：fatal error + ${CLOSE_FAILURE_WS}。`)}</text>
+        <text x="360" y="514" text-anchor="middle" class="footnote">{t('Public failure test · reply = [] · Python test not run', '公开失败测试 · reply = [] · 未运行 Python 测试')}</text>
+        <text x="360" y="530" text-anchor="middle" class="footnote">{t('Client-exception branch · should_stall_close = false', 'client-exception 分支 · should_stall_close = false')}</text>
+      {:else}
+        <rect data-runtime-state={phase >= 4 ? 'closed' : 'closing'} data-close-event-id={CLOSE_CLIENT_EVENT_ID} data-reply-state="empty" data-adapter-closed={phase >= 1 ? 'true' : 'false'} data-adapter-wait-s={CLOSE_TEST_WAIT_S} x="18" y="68" width="264" height="62" rx="8" fill="var(--eos-soft)" stroke={phase === 2 || phase === 4 ? 'var(--fg)' : 'var(--eos)'} stroke-width={phase === 2 || phase === 4 ? 2 : 1} />
+        <text x="30" y="82" class="small strong">{t('FAILURE', '失败')} · "{CLOSE_TEST_ERROR}"</text>
+        <text x="30" y="96" class="code">reply = [] · {t('no response', '没有回答')}</text>
+        <text x="30" y="110" class="code">adapter.is_closed = {phase >= 1 ? 'true' : 'false'}</text>
+        <text x="30" y="124" class="code">runtime = {phase >= 4 ? 'CLOSED' : 'CLOSING'}</text>
+        <g data-close-receipts={phase >= 6 ? 'complete' : 'forming'}>
+          <g opacity={phase >= 1 ? 1 : 0}>
+            <rect data-adapter={phase >= 1 ? 'failed' : 'waiting'} x="18" y="136" width="264" height="22" rx="6" fill="var(--eos-soft)" stroke={phase === 1 ? 'var(--fg)' : 'var(--eos)'} stroke-width={phase === 1 ? 2 : 1} />
+            <text x="30" y="152" class="result">adapter.close · {CLOSE_TEST_ERROR}</text>
+          </g>
+          <g>
+            <rect data-session-closed={phase >= 3 ? 'absent' : 'waiting'} x="18" y="164" width="264" height="34" rx="6" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
+            <text x="30" y="179" class="result">session.closed · {phase >= 3 ? t('not emitted', '不会发出') : t('waiting', '等待中')}</text>
+            <text data-local-tasks={phase >= 2 ? 'done' : 'waiting'} data-output-cleared={phase >= 2 ? 'cleared' : 'pending'} x="30" y="194" class="tag">{phase >= 2 ? t('local tasks done · queue cleared', '本地 task 完成 · 队列清空') : t('local tasks waiting · queue not cleared', '本地 task 等待 · 队列未清空')}</text>
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0}>
+            <rect data-failure-error={phase >= 5 ? 'sent' : phase >= 3 ? 'queued' : 'hidden'} data-error-code={CLOSE_FAILURE_REASON} data-error-message={CLOSE_TEST_ERROR} data-error-event-id={CLOSE_CLIENT_EVENT_ID} data-error-fatal="true" x="18" y="204" width="264" height="38" rx="6" fill="var(--eos-soft)" stroke={phase === 3 || phase === 5 ? 'var(--fg)' : 'var(--eos)'} stroke-width={phase === 3 || phase === 5 ? 2 : 1} />
+            <text x="30" y="219" class="result">error · fatal · {CLOSE_FAILURE_REASON}</text>
+            <text x="30" y="237" class="code">event_id = {CLOSE_CLIENT_EVENT_ID} · {t(phase >= 5 ? 'sent' : 'queued', phase >= 5 ? '已发送' : '已排队')}</text>
+          </g>
+          <g opacity={phase >= 6 ? 1 : 0}>
+            <rect data-socket-close={phase >= 6 ? 'closed' : 'hidden'} x="18" y="248" width="264" height="22" rx="6" fill="var(--eos-soft)" stroke={phase === 6 ? 'var(--fg)' : 'var(--eos)'} stroke-width={phase === 6 ? 2 : 1} />
+            <text x="30" y="264" class="result">WebSocket {CLOSE_FAILURE_WS} · {CLOSE_FAILURE_REASON}</text>
+          </g>
+        </g>
+        <text data-failure-recap={phase >= 6} x="150" y="282" text-anchor="middle" class="small strong" opacity={phase >= 6 ? 1 : 0}>{t(`${CLOSE_SUCCESS_WS} normal · ${CLOSE_FAILURE_WS} cleanup failed`, `${CLOSE_SUCCESS_WS} 正常 · ${CLOSE_FAILURE_WS} 清理失败`)}</text>
+        <text x="150" y="300" text-anchor="middle" class="footnote">{t('public failure test · reply=[] · not run', '公开失败测试 · reply=[] · 未运行')}</text>
       {/if}
       {/if}
     </svg>

@@ -125,3 +125,52 @@ WebSocket 1000 confirms the clean protocol close in this example. It does not me
 Step 4 starts a separate failure example with `ScriptedAdapter(close_error="release failed")`. It never emits `session.closed`; fatal `cleanup_timeout` and WebSocket 1011 replace the success receipt.
 
 Sources: `sglang_omni/serve/realtime/runtime.py:950-973`; `sglang_omni/serve/realtime/output_buffer.py:336-386,388-429`; `sglang_omni/serve/realtime/projection.py:343-360`; `sglang_omni/serve/realtime/protocol.py:113-160`; `tests/unit_test/serve/test_realtime_duplex_session.py:464-482`.
+
+## Step 4 · Failure replaces the success receipt
+
+> **In one line:** A separate public test makes `adapter.close()` fail, so a fatal `cleanup_timeout` error replaces `session.closed` and WebSocket closes 1011.
+
+### On the stage
+
+- This is a new public failure example, not the success reply. Its `ScriptedAdapter` has `close_error="release failed"` and the default `reply=[]`, so this test has no response containing `partial`.
+- The configured test wait is `0.05 s`. Step 2's shipped default is 30 s. The stage compares the two configuration values; it does not report elapsed time.
+- `adapter.close()` first sets `adapter.is_closed=true`, then raises `RuntimeError("release failed")`. The runtime still cancels and waits for local tasks in `finally`. The stage then marks local cleanup done and the output queue cleared.
+- The runtime changes its close reason to `cleanup_timeout` and queues a fatal error instead of calling the success path. `session.closed` remains absent. The runtime becomes `CLOSED` after queueing the error.
+- The sender emits `error` with `sglang.fatal=true`, `error.code="cleanup_timeout"`, `error.message="release failed"`, and `error.event_id="client_session.close"`. WebSocket then closes with `1011/cleanup_timeout`. The client should not wait for `session.closed` on this failure path.
+
+### Formula
+
+$$\frac{30\ \mathrm{s}}{0.05\ \mathrm{s}}=600$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $30\ \mathrm{s}$ | Shipped `cleanup_timeout_s` default | 30 s | `RuntimeLimits` |
+| $0.05\ \mathrm{s}$ | Public failure test's configured wait limit | 0.05 s | `CLEANUP_TIMEOUT_SECONDS` |
+| $600$ | Ratio of the two configuration values | 600× | Division at left |
+
+The ratio compares timeout settings. It is not a speedup, a measured close duration, or a deadline for the whole close.
+
+### The numbers on the stage
+
+| Object | Exact result on this slide | Consumer |
+|---|---|---|
+| Adapter | `is_closed=true`, then `RuntimeError("release failed")` | Runtime catches the cleanup failure |
+| Reply fixture | `reply=[]` | No `partial` reply is carried over from Step 3 |
+| Normal session receipt | `session.closed` not emitted | Client does not receive the success receipt |
+| Error event | Fatal `cleanup_timeout`; message `release failed`; client id `client_session.close` | Client learns that cleanup failed |
+| Runtime | `CLOSED` after the error is queued | Sender can finish and close the connection |
+| WebSocket | `1011/cleanup_timeout` | Client sees an abnormal close, not WebSocket 1000 |
+
+### Source background · not drawn
+
+The public test's client-exception branch sends `session.close` with `should_stall_close=false`. Its adapter raises immediately after marking itself closed. The test asserts the fatal error code, no `session.closed`, `adapter.is_closed=true`, and WebSocket `1011/cleanup_timeout`. The error message and client event id come from the same fixture and the projection code; the test does not separately assert those two fields.
+
+`output_buffer.clear()` drops queued envelopes and priority controls. It does not retract events already sent. Because this public fixture has `reply=[]`, this step does not claim a final `response.output_text.done` or `response.done` for the earlier `partial` reply. The runtime's exact queue-then-CLOSED order and the sender's error-then-socket order come from the implementation, not from assertions in the public test.
+
+WebSocket 1011 reports the protocol outcome. It does not prove that GPU memory or every external resource has been released. `adapter.is_closed=true` is only the fake adapter's marker, set before its configured exception.
+
+### Book recap
+
+A successful client close ends the visible reply, emits `session.closed`, and closes WebSocket 1000. This cleanup failure emits a fatal `cleanup_timeout` error and closes WebSocket 1011 without `session.closed`. These two receipts answer the chapter's opening question; no later chapter is required for this comparison.
+
+Sources: `sglang_omni/serve/realtime/runtime.py:78,922-973`; `sglang_omni/serve/realtime/output_buffer.py:229-232,336-386`; `sglang_omni/serve/realtime/projection.py:343-360`; `sglang_omni/serve/realtime/protocol.py:113-160`; `sglang_omni/serve/realtime/types.py:88-97`; `tests/unit_test/fixtures/realtime_fakes.py:63-77,105-112`; `tests/unit_test/serve/test_realtime_duplex_session.py:44,107-113,743-784`.
