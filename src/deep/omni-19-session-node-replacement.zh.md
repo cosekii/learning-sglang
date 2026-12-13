@@ -100,12 +100,12 @@ configure 请求在回答 A 运行时到达。接受请求会创建 pending 记�
 ### 图上是什么
 
 - 蓝色 TTS 卡起初显示回答 A 已结束、停顿为 400 ms。回答 task 已完成，所以 `Replier.can_replace()` 现在为真。橙色卡仍存着 pending 600 ms；回答结束本身不会启用它。
-- 下一个构造输入是回答 B 的文本 `"Hello again."`。节点处理这个输入前，`append()` 先调用 `apply_pending()`，也就是检查能否安全替换，并启用存下的设置。
+- 下一个构造输入是回答 B 的文本 `"Hello again."`（“又见面了。”）。这里的 `append()` 表示在这个 session 上发送下一项输入。节点处理输入前，`append()` 先调用 `apply_pending()`，也就是检查能否安全替换，并启用存下的设置。
 - pending 卡变成带 600 ms 的新 TTS 节点。新节点已创建并接入图。`adopt(previous)` 表示复制旧节点的 session 状态；具体复制哪份状态是下一步的问题。
 - pending 记录在创建新节点前清空。active 停顿仍是 400 ms，直到替换节点启动。
-- 随后新节点取代旧节点。旧节点停止，`previous.close()` 关闭它，旧输入不再继续。
+- 随后新节点取代旧节点。旧输入先被取消并等待结束，再由 `previous.close()` 关闭旧节点；关闭节点不是停止输入的那一步。
 - `start()` 启动新节点。之后 active 停顿才变成 600 ms。同一次 append 再让回答 B 使用新的 active 节点。
-- 末相用白话保留顺序：`apply saved pause → copy session state → close old node → start new node → 600 ms`。两张卡与已清空的 pending 记录都留在台上。
+- 末相用白话保留顺序：`使用存下的停顿 → 复制 session 状态 → 取消并等待 → 关闭旧节点 → 启动新节点 → 600 ms`。两张卡与已清空的 pending 记录都留在台上。
 
 ### 公式
 

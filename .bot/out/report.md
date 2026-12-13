@@ -1,3 +1,12 @@
+## 2026-12-13 00:37 PST · lane k1 · Omni Ch.19 Step 3 中文层与取消顺序整改
+
+- **范围与边界**：开始 HEAD＝`a13e797c`，工作树干净。按主人复审只修 Step 3 的中文层、未解释操作名和取消顺序，并同步双语 deep、transcript、审计与本报告；本章保持 `ready:false`。前一条作者报告的 **12/12 与非视觉 20/20 结论撤回，不再沿用**。本轮只记录机械证据，不声称 EVAL 完成、真实儿童冷读或 PNG 视觉通过。
+- **整改**：桌面和手机所有说明性相位文本加入中文，保留 `apply_pending`、`adopt(previous)`、`previous.close()`、`start()` 等代码名及 `"Hello again."` 构造输入。末相中文链明确写出「使用存下的停顿 → 复制 session 状态 → 取消并等待 → 关闭旧节点 → 启动新节点」。caption 与舞台改用「下一项输入」，不再让未解释的 `append`／`control` 挡住中文读者；deep 保留两种源码路径的白话区别。第 3 相改为先取消旧输入并等待，再关闭旧节点，避免把 close 误画成停止输入的原因。
+- **语言感知审计**：`.bot/out/omni19-audit.mjs` 的 `finalRequired` 按语言分开。英文终相必须含 `copy/cancel/close old/start new`，中文终相必须含 `复制/取消/关闭旧节点/启动新节点`，不再用英文子串替中文页放行。`report-s3.json` 的中文桌面与手机终相实际保留完整中文链，13 entries、68 stage states、8 deep states、`failures=[]`、M=1。
+- **机械门**：`npm run build` **130 页**通过；临时 `ready:true` 下 Ch.19 transcript 连跑两次 SHA-256 均为 `80a1f9a0b1819b17a39965dabe2fafd9a824ecf7de896863572777e8c0333d0d`，**3 步、0 flags**，随后恢复 `ready:false` 并移除索引；Step 3 readability **0 机械问题**；deep-check **ok（3 steps）**；zh-check **all clear**；英文整章与中文 Step 3 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。PNG 检查、R6／#4／#5 和真实儿童冷读仍 **unrun**。
+
+---
+
 ## 2026-12-13 00:22 PST · lane k1 · Omni Ch.19 Step 3：下一次 append 启用 600 ms
 
 - **范围与选单**：开始 HEAD＝`169c81e2`，工作树干净。Direction 指定的 Omni-114 已推，最新 k1 报告指定本章 Step 3；最新回归只有 `Uncaught (exit 1)`，没有可定位的布局失败行。本轮只新增 **Step 3** 及 Step 2→3 接缝，同步双语 deep／MDX、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/omni/chapters.ts` 与 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。

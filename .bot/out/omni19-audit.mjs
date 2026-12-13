@@ -158,7 +158,9 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
             fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ request: state.request, active: state.active, pending: state.pending, configured: state.configured, reply: state.reply })}`);
           }
         }
-        const finalRequired = STEP === 3 ? ['400 ms', '600 ms', 'copy', 'close old', 'start new', 'pending'] : ['400 ms', '600 ms', '200 ms', 'configured', 'pending'];
+        const finalRequired = STEP === 3
+          ? (lang === 'zh' ? ['400 ms', '600 ms', '复制', '取消', '关闭旧节点', '启动新节点', 'pending'] : ['400 ms', '600 ms', 'copy', 'cancel', 'close old', 'start new', 'pending'])
+          : ['400 ms', '600 ms', '200 ms', 'configured', 'pending'];
         if (state.phase === FINAL_PHASE) for (const required of finalRequired) {
           if (!state.visibleText.toLowerCase().includes(required.toLowerCase())) fail(scope, `final missing ${required}`);
         }

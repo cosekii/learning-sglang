@@ -100,12 +100,12 @@ Sources: `sglang_omni/serve/session_wire.py:19-30,103-155,166-181`; `sglang_omni
 ### On the stage
 
 - The blue TTS card begins with reply A done and 400 ms. `Replier.can_replace()` is now true because the reply task has finished. The orange card still holds pending 600 ms; reply ending alone does not activate it.
-- The next constructed input is reply B's text, `"Hello again."` Before the node handles this input, `append()` calls `apply_pending()`, which means checking and activating saved settings when replacement is safe.
+- The next constructed input is reply B's text, `"Hello again."` Here `append()` means sending that next input on this session. Before the node handles the input, `append()` calls `apply_pending()`, which means checking and activating saved settings when replacement is safe.
 - The pending card becomes a new TTS node with 600 ms. The new node is created and connected to the graph. `adopt(previous)` means copying session state from the old node. The exact state it carries is the next step's question.
 - The pending record clears before the new node is created. The active pause remains 400 ms until the replacement has started.
-- The replacement then takes the old node's place. The old node stops, and `previous.close()` closes it. The old input no longer continues.
+- The replacement then takes the old node's place. The old input is cancelled and awaited, then `previous.close()` closes the old node. Closing the node is not what stops the input.
 - `start()` starts the new node. Only then does the active pause become 600 ms. The same append now lets reply B use the new active node.
-- The final line preserves the order in plain words: `apply saved pause → copy session state → close old node → start new node → 600 ms`. Both cards and the cleared pending record remain visible.
+- The final line preserves the order in plain words: `use saved pause → copy session state → cancel + wait → close old node → start new node → 600 ms`. Both cards and the cleared pending record remain visible.
 
 ### Formula
 
