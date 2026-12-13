@@ -29,13 +29,13 @@
 
 ## 第 2 步 · 菜单第一组是默认
 
-> **一句话：** 菜单第一组只有一行，让这次请求用服务默认；第二组用选的一档覆盖它，只对这次请求。
+> **一句话：** 菜单第一行让这次请求用服务默认；分隔线下面的几行用选的一档覆盖它，只对这次请求。
 
 ### 台上有什么
 
 - 浮窗在屏幕下方，所以菜单开在它上面，右边和浮窗对齐。
-- 菜单分两组，各有一个小标题。第一组只有一行「中（默认）」，标着「当前」：选它就让这次请求回到服务默认。
-- 一条分隔线，然后是第二组低、中、高：选哪一档，就用它覆盖服务默认，只对这次请求。
+- 第一行是「中（默认）」，标着「当前」，下面一行写「这次请求用服务默认」：选它就让这次请求回到服务默认。
+- 一条分隔线，下面是低、中、高；它们下面一行写「这些是给这次请求换的档」，选哪一档就用它覆盖服务默认，只对这次请求。
 - 服务按 token 计的话，这里会是预算行；按 effort 计的话，会是它支持的档名。
 
 ### 台上的数字
@@ -48,7 +48,7 @@
 
 ### 在代码里
 
-`thinkLevels` 先放一个 nil 档（`session_overlay_menu_state.go:97-118`）。`sessionThinkingValueOf(nil)` 是零值，`thinking()` 又把它变回 nil（`:84-92`），所以第一行表示「不覆盖」。选中的档和这次会话的档不同时，`chooseThinking` 把它交给 `Rethink`（`:271-291`）；第一行交给 `Rethink(id, nil)`，这次请求就回到服务默认。`buildSessionMenuViewState` 把档位等于当前档的行标成选中（`:64-77`），还没覆盖时就是第一行。`thinkLevelTitle` 用 `settingLevel(generation)` 给 nil 档起名，所以第一行写「高（默认）」，不写「按设置」（`:164-189`）。`togglePillThinkMenu` 在浮窗位于屏幕下方时把菜单开在它上面，在上方时开在下面（`session_e2e_pill_think_test.go:16-93`）。两个分组小标题是本章加的；平铺的行和名字是代码的。
+`thinkLevels` 先放一个 nil 档（`session_overlay_menu_state.go:97-118`）。`sessionThinkingValueOf(nil)` 是零值，`thinking()` 又把它变回 nil（`:84-92`），所以第一行表示「不覆盖」。选中的档和这次会话的档不同时，`chooseThinking` 把它交给 `Rethink`（`:271-291`）；第一行交给 `Rethink(id, nil)`，这次请求就回到服务默认。`buildSessionMenuViewState` 把档位等于当前档的行标成选中（`:64-77`），还没覆盖时就是第一行。`thinkLevelTitle` 用 `settingLevel(generation)` 给 nil 档起名，所以第一行写「高（默认）」，不写「按设置」（`:164-189`）。`togglePillThinkMenu` 在浮窗位于屏幕下方时把菜单开在它上面，在上方时开在下面（`session_e2e_pill_think_test.go:16-93`）。默认行的第二行和覆盖行下面的说明是本章加的；平铺的行和名字是代码的。
 
 ### 下一步
 

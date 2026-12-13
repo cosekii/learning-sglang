@@ -37,8 +37,8 @@
     en: 'A language-model settings card says the service thinks at Medium by default, used unless a request picks another level. Below it, the pill has a small label at the end of its row reading Thinking level: Medium (default). A dashed line joins the small label to the settings card, because the small label shows that same setting. At the bottom, a level chip and a dashed line sample are the legend: accent marks the level and the line that shows the same setting.',
     zh: '一张语言模型设置卡写着这个服务默认用「中」思考。下面，整理中的浮窗一行末尾多一个小牌子「思考强度：中（默认）」。一条虚线把小牌子连回设置卡，因为小牌子显示的就是这个设置。',
   }, {
-    en: 'The pill at the bottom of the screen carries a small label reading Thinking level: Medium (default). A click opens a menu above the pill, right-aligned with it, in two labelled groups. The first group is one row, Medium (default), marked current: it puts this request back on the service default. The second group, Low, Medium and High, overrides it for this request.',
-    zh: '屏幕下方的浮窗上有一个「思考强度：中（默认）」小牌子。点一下，浮窗上面弹出一个和它右边对齐的菜单，分成两组，各有小标题。第一组只有一行「中（默认）」，标着「当前」：让这次请求用服务默认。第二组是低、中、高，给这次请求换一档。',
+    en: 'The pill at the bottom of the screen carries a small label reading Thinking level: Medium (default). A click opens a menu above the pill, right-aligned with it. The first row is Medium (default), marked current, and the line under it reads use the service default. A divider separates it from Low, Medium and High, which override it for this request; the line under them reads another level for this request.',
+    zh: '屏幕下方的浮窗上有一个「思考强度：中（默认）」小牌子。点一下，浮窗上面弹出一个和它右边对齐的菜单。第一行是「中（默认）」，标着「当前」，下面一行写「这次请求用服务默认」。一条分隔线把它和低、中、高分开，这几行是给这次请求换的档；它们下面一行写「这些是给这次请求换的档」。',
   }, {
     en: 'One whole dictation text waits on the left. Two request cards follow. Request one runs at the service default; the pill is writing a partial answer. Picking Low drops that partial answer and stops request one: its bar keeps its width, turns grey and is crossed out. The pill line now reads pill: “Send the report to” dropped, and its small label reads Thinking level: Low. Request two starts from the beginning with the same whole text, at Low.',
     zh: '左边是同一整段听写文字。右边跟着两张请求卡。请求 1 用服务默认在跑，浮窗正在写一半的回答。选「低」以后，半截回答丢掉，请求 1 停下：进度条保持原长度，变灰并被划掉。浮窗那一行改成「把报告发给」丢掉，小牌子是「思考强度：低」。请求 2 带着同一整段文字和「低」，从头开始跑。',
@@ -248,12 +248,13 @@
           <text x="24" y="86" class="label">{t('THE SAME WHOLE TEXT', '同样的整段文字')}</text>
           <text x="24" y="110" class="detail">{t('send the report to Priya', '把报告发给 Priya')}</text>
           <text x="24" y="130" class="detail">{t('on Thursday, and…', '周四，还有……')}</text>
-          <text x="24" y="148" class="detail" fill="var(--muted)">{t('not just the rest', '不是只从半路接')}</text>
+          <text x="24" y="148" class="detail" fill="var(--muted)">{t('the whole text · not just the rest', '整段，不是只从半路接')}</text>
 
           <rect x="12" y="164" width="276" height="72" rx="9" fill="var(--bg)" stroke={phase >= 3 ? 'var(--muted)' : 'var(--accent)'} />
           <text x="24" y="186" class="label">{t('REQUEST 1 · SERVICE DEFAULT', '请求 1 · 服务默认')}</text>
           <rect x="24" y="194" width="252" height="8" rx="4" fill="var(--accent-soft)" />
           <rect data-s3-bar1 x="24" y="194" width="176" height="8" rx="4" fill={phase >= 3 ? 'var(--muted)' : 'var(--accent)'} />
+          {#if phase >= 3}<line data-s3-strike x1="24" y1="198" x2="276" y2="198" stroke="var(--muted)" stroke-width="1.5" />{/if}
           {#if phase >= 3}
             <text x="24" y="222" class="detail" fill="var(--muted)">{t('stopped · its answer is thrown away', '已停下 · 它的回答丢掉')}</text>
           {:else}
@@ -264,7 +265,7 @@
           <text x="24" y="270" class="label">{t('REQUEST 2 · LOW', '请求 2 · 低')}</text>
           <rect x="24" y="282" width="252" height="10" rx="5" fill="var(--accent-soft)" />
           {#if phase >= 4}<rect x="24" y="282" width="132" height="10" rx="5" fill="var(--accent)" />{/if}
-          <text x="24" y="310" class="detail" fill="var(--muted)">{t('same text · chosen level', '同一段 · 选的这一档')}</text>
+          <text x="24" y="310" class="detail" fill="var(--muted)">{t('whole text again · chosen level', '整段再发 · 选的这一档')}</text>
 
           <rect x="12" y="344" width="276" height="76" rx="12" fill="var(--bg)" stroke="var(--fg)" />
           <rect x="24" y="364" width="18" height="30" rx="3" fill="var(--accent)" />
@@ -279,7 +280,7 @@
           <text x="56" y="120" class="label">{t('THE SAME WHOLE TEXT', '同样的整段文字')}</text>
           <text x="56" y="146" class="detail">{t('send the report to Priya', '把报告发给 Priya')}</text>
           <text x="56" y="166" class="detail">{t('on Thursday, and the…', '周四，还有……')}</text>
-          <text x="56" y="190" class="detail" fill="var(--muted)">{t('not just the rest', '不是只从半路接')}</text>
+          <text x="56" y="190" class="detail" fill="var(--muted)">{t('the whole text · not just the rest', '整段，不是只从半路接')}</text>
 
           <line x1="290" y1="130" x2="330" y2="130" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#tlArrowMuted)" />
           <line x1="290" y1="176" x2="330" y2="232" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#tlArrow)" />
@@ -289,7 +290,7 @@
           <rect x="346" y="130" width="318" height="12" rx="6" fill="var(--accent-soft)" />
           <rect data-s3-bar1 x="346" y="130" width="212" height="12" rx="6" fill={phase >= 3 ? 'var(--muted)' : 'var(--accent)'} />
           {#if phase >= 3}
-            <line x1="346" y1="137" x2="618" y2="137" stroke="var(--muted)" stroke-width="1.5" />
+            <line data-s3-strike x1="346" y1="137" x2="618" y2="137" stroke="var(--muted)" stroke-width="1.5" />
             <text x="346" y="164" class="detail" fill="var(--muted)">{t('stopped · answer thrown away', '已停下 · 回答丢掉')}</text>
           {:else}
             <text x="664" y="120" text-anchor="end" class="detail" fill="var(--accent)">{t('running', '在跑')}</text>
@@ -299,7 +300,7 @@
           <text x="346" y="220" class="label">{t('REQUEST 2 · LOW', '请求 2 · 低')}</text>
           <rect x="346" y="234" width="318" height="12" rx="6" fill="var(--accent-soft)" />
           {#if phase >= 4}<rect x="346" y="234" width="166" height="12" rx="6" fill="var(--accent)" />{/if}
-          <text x="664" y="220" text-anchor="end" class="detail" fill="var(--muted)">{t('same text · chosen level', '同一段 · 选的这一档')}</text>
+          <text x="664" y="220" text-anchor="end" class="detail" fill="var(--muted)">{t('whole text again · chosen level', '整段再发 · 选的这一档')}</text>
 
           <rect x="150" y="368" width="420" height="64" rx="14" fill="var(--bg)" stroke="var(--fg)" />
           <rect x="166" y="384" width="18" height="32" rx="3" fill="var(--accent)" />
@@ -307,6 +308,7 @@
           <rect x="392" y="384" width="162" height="30" rx="15" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="473" y="404" text-anchor="middle" class="detail">{capsule(phase >= 1 ? 'low' : 'setting')}</text>
 
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('the stopped answer is cleared and never pasted or kept', '停下的回答已清空，不会再插入或保留')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`${VOXT_THINK_REQUESTS} requests · only the second one counts`, `${VOXT_THINK_REQUESTS} 次请求 · 只算第二次`)}</text>
         {/if}
       {:else if step === 3}

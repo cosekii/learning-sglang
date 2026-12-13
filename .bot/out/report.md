@@ -15476,3 +15476,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **复审记录更正**：05:05 段关于 review.md 的措辞已在原段更正为「仍有 2975／3189 等开放 Voxt 项，属其他章，无 Ch.41 finding」。
 - **提交**：`[d] Make the menu readable as a menu and show the answer before dropping it`（组件、双语 deep、MDX、生成 transcript、本报告），推 `origin/tutorials`。
 - **下一步（本线）**：Ch.41 Step 4；Step 1 按 owner rule 不动，Voxt-116～125 继续暂缓、全部开放。
+
+## lane d · 2026-12-13 05:39 · Ch.41 Step 2／3 第四轮：ARIA／deep／MDX 跟上无标题菜单、请求 2 写清整段、手机补划线、图片证据扣分
+
+- **本段取代 05:32 段对 Step 2／3 的 24/24**。现在两步都记 **原十二项 23/24（#4=1，开放）**，Ch.41 保持 `ready:false`。
+- **ARIA／deep／MDX 与无标题菜单对齐（真实教程改动）**：Step 2 的 ARIA 不再说「two labelled groups」，改成「第一行 `Medium (default)`、标着 `current`、下面一行 `use the service default`；分隔线下是低／中／高，行下一行 `another level for this request`」；中文同步。双语 deep 的「一句话」「台上有什么」「在代码里」把「第一组／第二组／两个分组小标题」全部改成默认行、它的第二行、分隔线与覆盖行；最后一句改成「默认行的第二行和覆盖行下面的说明是本章加的」。MDX 中英同样把「两个分组小标题」改成「默认行的第二行、覆盖行下面的说明」。
+- **请求 2 的整段关系写死（真实教程改动）**：请求 2 的状态由 `same text · chosen level` 改成 `whole text again · chosen level`／「整段再发 · 选的这一档」；文字卡的灰色行改成 `the whole text · not just the rest`／「整段，不是只从半路接」。
+- **手机补划线、桌面补脚注（真实教程改动）**：手机停止的请求 1 现在和桌面一样有 `data-s3-strike` 划线（y=198，整条轨道）；桌面 Step 3 补回 `the stopped answer is cleared and never pasted or kept`／「停下的回答已清空，不会再插入或保留」脚注（H-26），`2 requests · only the second one counts` 留在 H-10。探针在相 3–4 断言划线与 stopped 状态、相 0–2 断言没有。
+- **图片冷读矩阵重跑（`.bot/out/tl41-pic/` 舞台裁图、无 caption／transcript；`.bot/out/tl41-pic-read.json`）**：Step 2 四组都答第一行 `Medium (default)`／「中（默认）」、右侧 `current`／「当前」、下面给这次请求换档；Step 3 四组都答请求停下、浮窗丢掉「Send the report to」／「把报告发给」、**第二次发整段**（05:32 段 EN 桌面答成「只发最后一段」已不再出现）。但 Q4 仍有代理报告「文字被裁／重叠」：Step 2 的 EN 桌面（说 `override`）、ZH 桌面（说「这次请求用服务默认」）、ZH 手机（说脚注）共 **3/4**，Step 3 的 ZH 桌面（「周四，还有……」）与 ZH 手机共 **2/4**；同相 bbox 检查没有出界或相交。按复审要求，**这些负面读者输出不能当视觉通过**，所以两步 #4 都记 1 并保持开放，等人工视觉或更可靠的图片复审。
+- **探针与证据文件分开（工具修复）**：`.bot/out/tl41-s2-probe-clean.json` 与 `.bot/out/tl41-s3-probe-clean.json` 是干净结果（各 8 runs、`failures=0`、exit 0）；负控写进 `.bot/out/tl41-s2-probe-negative.json`（`failures=1`、exit 1），主文件名 `tl41-s2-probe.json`／`tl41-s3-probe.json` 保持干净，不再被负控覆盖。
+- **硬门（临时 `ready:true`；dev 4497，收尾已停）**：transcript **5 steps、0 flag**；Step 2／3 readability 各 **ok、0 mechanical**；`ONLY=41 mobile` 与两步 `STEP=… LANG=zh mobile` 均 **no layout breaks**；`deep-check 41` → ok；`zh-check 41` → all clear；build **132 页**，恢复 `ready:false` 后再 build 仍 **132 页**；`git diff --check` 通过。
+- **评分（代理分，非真实儿童／人眼）**：Step 2／3 易读 **R1–R6 各 2（12/12）**；原十二项 **23/24**，只缺 #4（读者在图上仍报裁切，且没有人工视觉）。两步都不记完成；真实儿童冷读与人工视觉仍未运行。
+- **提交**：`[d] Match the menu prose to its rows and keep the picture scores open`（组件、双语 deep、MDX、生成 transcript、本报告），推 `origin/tutorials`。
+- **下一步（本线）**：仍停在 Ch.41 Step 2／3，不开 Step 4；等 #4 的视觉证据或下一轮复审。Step 1 按 owner rule 不动，Voxt-116～125 继续暂缓、全部开放。

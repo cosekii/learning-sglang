@@ -29,13 +29,13 @@ What is in the menu that the small label opens?
 
 ## Step 2 · The menu, default first
 
-> **In one line:** The menu's first group puts this request on the service default; the second group overrides it with a level chosen for this request.
+> **In one line:** The menu's first row puts this request on the service default; the rows below the divider override it with a level chosen for this request.
 
 ### On the stage
 
 - The pill sits at the bottom of the screen, so the menu opens above it, right edges lined up.
-- The first group holds one row, `Medium (default)`, marked `current`: picking it puts this request back on the service default.
-- A divider, then the second group, `Low`, `Medium`, `High`: each overrides the default for this request only.
+- The first row is `Medium (default)`, marked `current`; its second line reads `use the service default`, so picking it puts this request back on the service default.
+- A divider, then `Low`, `Medium`, `High`; the note under them reads `another level for this request`, and each one overrides the default for this request only.
 - A service that takes tokens instead would show budget rows; a service that takes efforts would show its effort names.
 
 ### The numbers on the stage
@@ -48,7 +48,7 @@ What is in the menu that the small label opens?
 
 ### In code
 
-`thinkLevels` prepends a nil level (`session_overlay_menu_state.go:97-118`). `sessionThinkingValueOf(nil)` is the zero value and `thinking()` turns it back into nil (`:84-92`), so the first row means "no override". `chooseThinking` passes a row's level to `Rethink` when it differs from the session's thinking (`:271-291`); for the first row that call is `Rethink(id, nil)`, which returns this request to the service default. `buildSessionMenuViewState` marks the row equal to the request's current level as selected (`:64-77`), so with no override the first row is the marked one. `thinkLevelTitle` names the nil row from `settingLevel(generation)`, giving `High (default)` rather than `As in settings` (`:164-189`). `togglePillThinkMenu` opens the menu above the pill at the bottom and below it at the top (`session_e2e_pill_think_test.go:16-93`). The two group labels are this chapter's; the flat row list and its names are the code's.
+`thinkLevels` prepends a nil level (`session_overlay_menu_state.go:97-118`). `sessionThinkingValueOf(nil)` is the zero value and `thinking()` turns it back into nil (`:84-92`), so the first row means "no override". `chooseThinking` passes a row's level to `Rethink` when it differs from the session's thinking (`:271-291`); for the first row that call is `Rethink(id, nil)`, which returns this request to the service default. `buildSessionMenuViewState` marks the row equal to the request's current level as selected (`:64-77`), so with no override the first row is the marked one. `thinkLevelTitle` names the nil row from `settingLevel(generation)`, giving `High (default)` rather than `As in settings` (`:164-189`). `togglePillThinkMenu` opens the menu above the pill at the bottom and below it at the top (`session_e2e_pill_think_test.go:16-93`). The default row's second line and the note under the override rows are this chapter's; the flat row list and its names are the code's.
 
 ### Next
 
