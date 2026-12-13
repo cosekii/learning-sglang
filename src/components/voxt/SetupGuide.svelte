@@ -375,27 +375,27 @@
         <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('both mean done; closing early keeps your place', '都算完成；早关也记住走到哪')}</text>
 
         {#if phone}
-          <rect x="10" y="44" width="280" height="58" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <rect x="10" y="44" width="280" height="52" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x="24" y="60" class="boxtitle">{t('TWO WAYS OUT', '两种离开')}</text>
           <text x="24" y="76" class="detail">{t('× close it, or Finish', '× 关掉，或走完')}</text>
-          <rect x="20" y="82" width="260" height="16" rx="6" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="32" y="94" class="mono">setup {'{'} done: {phase >= 1 ? 'true' : 'false'} {'}'}</text>
+          <rect x="20" y="80" width="260" height="14" rx="6" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="32" y="91" class="mono">setup {'{'} done: {phase >= 1 ? 'true' : 'false'} {'}'}</text>
 
-          <rect x="10" y="106" width="280" height="66" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="24" y="122" class="boxtitle">{t('NEXT START', '下次启动')}</text>
+          <rect x="10" y="100" width="280" height="64" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="24" y="116" class="boxtitle">{t('NEXT START', '下次启动')}</text>
           {#if phase >= 2}
-            <text x="24" y="138" class="detail strong">{t('no guide by itself', '不会自己出现')}</text>
-            <text x="24" y="152" class="detail" fill="var(--muted)">{t('open it from Settings / Home', '从设置 / 首页打开')}</text>
+            <text x="24" y="132" class="detail strong">{t('no guide by itself', '不会自己出现')}</text>
+            <text x="24" y="146" class="detail" fill="var(--muted)">{t('open it from Settings / Home', '从设置 / 首页打开')}</text>
           {:else}
-            <text x="24" y="138" class="detail" fill="var(--muted)">{t('the guide would open again', '引导还会自己打开')}</text>
+            <text x="24" y="132" class="detail" fill="var(--muted)">{t('the guide would open again', '引导还会自己打开')}</text>
           {/if}
-          <text x="24" y="166" class="detail">{t('closed early: back at step 4 this run', '早关：这次回到第 4 步')}</text>
+          <text x="24" y="160" class="detail">{t('closed early: back at step 4 this run', '早关：这次回到第 4 步')}</text>
 
           {#if phase >= 2}
-            <rect data-role="dictionary-preview" x="10" y="174" width="280" height="46" rx="9" fill="var(--bg)" stroke="var(--accent)" />
-            <text x="24" y="190" class="boxtitle">{t('FINISH → DICTIONARY PAGE · preview', '走完 → 词典页 · 预览')}</text>
-            <rect data-role="dict-search-field" x="24" y="196" width="252" height="16" rx="6" fill="var(--bg)" stroke="var(--line)" />
-            <text x="34" y="208" class="mono">{t('search: meeting', '搜索：meeting')}</text>
+            <rect data-role="dictionary-preview" x="10" y="168" width="280" height="42" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+            <text x="24" y="184" class="boxtitle">{t('FINISH → DICTIONARY PAGE · preview', '走完 → 词典页 · 预览')}</text>
+            <rect data-role="dict-search-field" x="24" y="190" width="252" height="14" rx="6" fill="var(--bg)" stroke="var(--line)" />
+            <text x="34" y="201" class="mono">{t('search: meeting', '搜索：meeting')}</text>
           {/if}
 
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Finish clears tries, then goes on; close keeps them', '走完清掉试用并继续；关掉留下试用')}</text>

@@ -15826,3 +15826,18 @@ caption／deep 改问「词典页的搜索框会标出什么？」，并明写�
 舞台去掉「⌘K search」，唯一 search 是词典页预览字段；deep 保留区分。
 VLM（qwen2.5vl）六视口认定问题指向预览搜索框、无重叠；英文＋中文 DOM 冷读复述正确，未懂词仅 `setup.done`／`Voxt 1.x`（模型代理，非真人儿童）。
 build 132、transcript、双 mobile、readability、deep-check、zh-check 全过。
+
+## lane d · 2026-12-13 08:25 · Ch.39 `setup-guide` Step 5 更正：冷读改用本地化 DOM、修手机预览/脚注碰撞、把搜索歧义收窄到 SVG
+
+- **本段取代 08:16 段对冷读与得分结论**。上一段写「英中复述均正确、R1 2/2、只 `setup.done`／`Voxt 1.x` 不懂」，但 `sg-visual-coldread.mjs` 当时在文本冷读前就关了浏览器，且两种语言共用英文舞台文字；`coldread.json` 实际 ZH 答成「关掉引导会直接结束，但下次还会出现」（与机制相反），EN 又记了 `preview` 困惑。上一段的 2/2 和「只这两词不懂」不成立，作废。
+- **冷读脚本已修**：`sg-visual-coldread.mjs` 现在在关闭浏览器前先抓每个视口的本地化 `stageText` 与 `caption`，文本冷读按语言各喂自己的 DOM，不再共用英文稿。重跑（`coldread.json` 已覆盖）纯模型代理结果：EN「closing/finishing write done，下次不会自己出现；问题问 search field 标什么，指 `search: meeting` 框；没有不懂的词」；ZH「关掉记住进度、下次不自动出现；走完打开词典页；问题指『搜索：meeting』那个框；没有不懂的词」。**模型代理 R1 复述 2/2、锚点正确**；但**真人/儿童冷读仍未跑**，人工视觉未做，可读性的人工门保持 **OPEN**，不把模型代理当完成。
+- **手机预览/脚注碰撞已修**：Step 5 手机压缩为 A 框 44–96、B 框 100–164、预览 168–210，脚注基线 226。实测 360 EN：预览底 **504.004** vs 脚注顶 **510.220**（6.2px 间隙）；360 ZH：**492.488** vs **498.705**；430 EN：**546.755** vs **554.704**；12 组均无交叠。`sg-geometry.mjs` 新增 `preview-not-over-footnote` 断言（同时检查横向与纵向），并写入**回归上限**：preview ≤560、caption ≤716、next ≤810、progress ≤833、controls ≤840（观测最大值 +约 1px），另有 controls ≤844、最小**渲染**字号 ≥10。重跑 **PASS**：max preview 546.755、caption 715.578、next 809.156、progress 832.938、controls 839.141，最小字号 **11**，`any preview/footnote overlap: false`。
+- **搜索歧义收窄到 SVG（不是全局已解）**：`probe-sg.mjs` 新增断言——`svg[role=img]` 文本**不含** `⌘K`／`command search`／`命令搜索`，且 SVG 内 `[data-role=dict-search-field]` **恰好 1 个**；英中均过。VLM 第 2 问仍答「有另一个搜索/命令入口」，原因已定位：页面级 `Next: One search box, every match →`／`下一章：一个搜索框，标出每一处 →` 在 SVG 之外。因此只声明 **SVG 舞台内**唯一搜索对象是词典页字段、无 ⌘K；不再声称整页无歧义，也不把这洞计成通过。VLM 第 3 问六视口均「问题指预览里的搜索框」，第 4 问均无重叠/出框/过小字。
+- **机械门（`ready:true` 正常跑）**：rebase 后 `npm run build` **133 页**；`BOOK=voxt ONLY=39 node scripts/transcript.mjs` → `5 steps`、无 flag；`BOOK=voxt ONLY=39 npm run mobile` 与 `STEP=5 LANG=zh` 均 `no layout breaks`；`ONLY=39 STEP=5 readability` → `ok, 0`；`deep-check 39` → `ok`；`zh-check 39` → `all clear`。
+- **环境**：dev server 4329 收尾已停；本轮遗留的 `cdp-3FaH9A` 已清理；`cdp-Su7SUm` 等非本轮目录保留。
+- **提交**：`[d] Fix setup-guide Step 5 phone preview collision and localize the cold read`，组件与本报告同一提交，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane d 更正上一轮冷读：脚本改为关浏览器前抓英中各自 DOM，重跑后 EN/ZH 都正确复述并指到 `search: meeting` 框（模型代理；真人/儿童冷读仍 OPEN）。
+手机 Step 5 预览压到 168–210、脚注 226，12 组几何无交叠（360 EN 504.0 vs 510.2）；新增交叠与回归上限断言并 PASS。
+搜索歧义收窄到 SVG：探针断言 SVG 无 ⌘K、恰一个词典字段；VLM 说的「另一个搜索」是 SVG 外的下一章链接，不再声称整页无歧义。
+build 133、transcript、双 mobile、readability、deep-check、zh-check 全过；遗留 Chrome 已清。
