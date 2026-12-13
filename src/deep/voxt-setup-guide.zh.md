@@ -61,11 +61,11 @@
 
 ### 舞台上
 
-- 推荐的包是 `Qwen3-ASR 1.7B (8bit)`、它的 `Qwen3-ASR 1.7B DFlash draft` 和 `Silero VAD v6`。三个大小相加：`2,467,856,503 + 725,686,194 + 1,238,323 = 3,194,781,020 B`，显示成 `3.19 GB`、共 `13 files`，约是 `280 MB` 那个 app 的 `11.4×`（`onboarding.go:253-279`；`internal/models/catalog.go:200-203`、`:357-363`、`:349-354`；`release.md` 里 app 是 280 MB）。
+- 推荐的包是 `Qwen3-ASR 1.7B (8bit)`、它的 `Qwen3-ASR 1.7B DFlash draft` 和 `Silero VAD v6`。三个大小相加：`2,467,856,503 + 725,686,194 + 1,238,323 = 3,194,781,020 B`，显示成 `3.19 GB`、共 `13 files`，约是 `280 MB` 那个 app 的 `11.4×`（`onboarding.go:253-279`；`internal/models/catalog.go:200-203`、`:357-363`、`:349-354`；`release.md` 里 app 是 280 MB）。手机版保留三个名字、`3.19 GB · 13 files` 总数和每个模型的白话，省掉字节相加、app 倍数和位宽脚注；它们在这里。
 - 进度条在下载时只有一部分，就绪时才填满。文字从「这台 Mac 上还没有」变成「在后台下载」，再到「这台 Mac 上已就绪」；下载时点「继续」可以先走（`onboarding_models.go:37-46`；`docs/behavior.md` §8.2）。
-- 先出现的卡提供别的 ActNow 应用已经下在这台 Mac 上的模型。点 `Use them` 是给 Voxt 认领这些已有文件，不再下载一遍；被认领的模型仍缺的依赖，比如 VAD，这时才下载（`onboarding_models.go:3-9`；`onboarding.go:327-346`）。
-- 只有推荐的包不在、而某个替代模型在磁盘上时，才提供「先用它」；下载仍是默认，因为替代是降级。这行在桌面卡和手机卡上都有（`onboarding_models.go:139-165`）。
-- 语言模型是远程的：一个 API，或这台 Mac 上的服务器，比如 Ollama。引导把人送去 `设置 → 语言模型`，并留一条回来的路（`onboarding_models.go:48-77`；`onboarding_view.go` 的 `obBackBar`）。
+- 先出现的卡提供别的 ActNow 应用已经下在这台 Mac 上的模型。点 `Use them` 是给 Voxt 认领这些已有文件，不再下载一遍；被认领的模型仍缺的依赖，比如 VAD，这时才下载（`onboarding_models.go:3-9`；`onboarding.go:327-346`）。手机卡标题只写「已经在这台 Mac 上」；别的应用是谁由 caption 说。
+- 只有推荐的包不在、而某个替代模型在磁盘上时，才提供「先用它」；下载仍是默认，因为替代是降级。这行只在桌面卡上；手机版省掉它（`onboarding_models.go:139-165`）。
+- 语言模型是远程的：一个 API，或这台 Mac 上的服务器，比如 Ollama。引导把人送去 `设置 → 语言模型`，并留一条回来的路（`onboarding_models.go:48-77`；`onboarding_view.go` 的 `obBackBar`）。手机卡压成「远程，在设置 → 语言模型里配」；API／服务器和回来的路在这里。
 
 ### 出处
 

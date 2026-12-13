@@ -61,11 +61,11 @@ Step 4 opens the models step, the one step that downloads.
 
 ### On the stage
 
-- The recommended pack is `Qwen3-ASR 1.7B (8bit)`, its `Qwen3-ASR 1.7B DFlash draft`, and `Silero VAD v6`. Their sizes add up: `2,467,856,503 + 725,686,194 + 1,238,323 = 3,194,781,020 B`, shown as `3.19 GB` in `13 files`, about `11.4×` the `280 MB` app (`onboarding.go:253-279`; `internal/models/catalog.go:200-203`, `:357-363`, `:349-354`; `release.md` app size 280 MB).
+- The recommended pack is `Qwen3-ASR 1.7B (8bit)`, its `Qwen3-ASR 1.7B DFlash draft`, and `Silero VAD v6`. Their sizes add up: `2,467,856,503 + 725,686,194 + 1,238,323 = 3,194,781,020 B`, shown as `3.19 GB` in `13 files`, about `11.4×` the `280 MB` app (`onboarding.go:253-279`; `internal/models/catalog.go:200-203`, `:357-363`, `:349-354`; `release.md` app size 280 MB). The phone stage keeps the three names, the `3.19 GB · 13 files` total and the per-model glosses, but omits the byte sum, the app ratio and the bits footnote; they are here.
 - The bar is partial while the download runs and fills only at ready. The label changes from `not on this Mac yet` to `downloading in the background` to `ready on this Mac`; Continue can move on during the download (`onboarding_models.go:37-46`; `docs/behavior.md` §8.2).
-- A card first offers the models another ActNow app already put on this Mac. `Use them` claims those existing files for Voxt, so they are not downloaded again; a dependency the claimed model still lacks, such as the VAD, is downloaded then (`onboarding_models.go:3-9`; `onboarding.go:327-346`).
-- An alternative speech model on disk is offered only while the recommended pack is missing, and the download stays the default because the alternative is a downgrade. The line is on the desktop card and the phone card (`onboarding_models.go:139-165`).
-- The language model is remote: an API or a server such as Ollama on this Mac. The guide sends the reader to `Settings → Language models` and keeps a way back (`onboarding_models.go:48-77`; `onboarding_view.go` `obBackBar`).
+- A card first offers the models another ActNow app already put on this Mac. `Use them` claims those existing files for Voxt, so they are not downloaded again; a dependency the claimed model still lacks, such as the VAD, is downloaded then (`onboarding_models.go:3-9`; `onboarding.go:327-346`). The phone card says only `ALREADY ON THIS MAC`; the caption names the other app.
+- An alternative speech model on disk is offered only while the recommended pack is missing, and the download stays the default because the alternative is a downgrade. The line is on the desktop card; the phone stage omits it (`onboarding_models.go:139-165`).
+- The language model is remote: an API or a server such as Ollama on this Mac. The guide sends the reader to `Settings → Language models` and keeps a way back (`onboarding_models.go:48-77`; `onboarding_view.go` `obBackBar`). The phone card condenses this to `remote, set in Settings → Language models`; the API/server detail and the way back are here.
 
 ### In the sources
 
