@@ -89,6 +89,57 @@ The client sends an `append` operation in a MessagePack binary frame over the ex
 
 ### Next
 
-The next step will examine when `can_replace()` allows the pending 600 ms configuration to become active. This two-step draft does not perform replacement, call `adopt()`, or claim that a new node has inherited the session language.
+Step 3 ends reply A and sends the constructed reply B text `"Hello again."` The next append finds `can_replace()` true and activates the pending 600 ms configuration before the new TTS node handles that text.
 
 Sources: `sglang_omni/serve/session_wire.py:19-30,103-155,166-181`; `sglang_omni/proto/session.py:42-50,113-149`; `sglang_omni/proto/streams.py:15,39,48-49,85`; `sglang_omni/models/streaming_cascade/session.py:110-202`; `sglang_omni/models/streaming_cascade/config.py:587-629`; `sglang_omni/models/streaming_cascade/base.py:340-347`; `sglang_omni/models/streaming_cascade/synthesizers.py:133-146,449-457,482-503`.
+
+## Step 3 · The next input activates 600 ms
+
+> **In one line:** Reply A has ended, so the next append safely replaces the TTS node and reply B uses the pending 600 ms pause.
+
+### On the stage
+
+- The blue TTS card begins with reply A done and 400 ms. `Replier.can_replace()` is now true because the reply task has finished. The orange card still holds pending 600 ms; reply ending alone does not activate it.
+- The next constructed input is reply B's text, `"Hello again."` Before the node handles this input, `append()` calls `apply_pending()`, which means checking and activating saved settings when replacement is safe.
+- The pending card becomes a new TTS node with 600 ms. The new node is created and connected to the graph. `adopt(previous)` means copying session state from the old node. The exact state it carries is the next step's question.
+- The pending record clears before the new node is created. The active pause remains 400 ms until the replacement has started.
+- The replacement then takes the old node's place. The old node stops, and `previous.close()` closes it. The old input no longer continues.
+- `start()` starts the new node. Only then does the active pause become 600 ms. The same append now lets reply B use the new active node.
+- The final line preserves the order in plain words: `apply saved pause → copy session state → close old node → start new node → 600 ms`. Both cards and the cleared pending record remain visible.
+
+### Formula
+
+$$r=\mathrm{can\_replace}()=1$$
+
+$$S_{\mathrm{pending}}\xrightarrow{\mathrm{apply\_pending}}S_{\mathrm{active}},\qquad P_{\mathrm{after}}=\varnothing$$
+
+$$400\ \mathrm{ms}\xrightarrow{\text{next append}}600\ \mathrm{ms}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $r$ | Whether the old reply can be replaced safely | 1, because reply A is done | `Replier.can_replace` |
+| $S_{\mathrm{pending}}$ | Full configuration saved in Step 2 | TTS pause 600 ms | `ComponentSession.pending_settings` |
+| $S_{\mathrm{active}}$ | Configuration saved after replacement starts | TTS pause 600 ms | `ComponentSession.settings` |
+| $P_{\mathrm{after}}$ | Pending record after `apply_pending` takes it | Empty before the build | `session.py:180` |
+
+### The numbers on the stage
+
+| Point in the same append | Active pause | Pending record | Node that takes reply B |
+|---|---:|---:|---|
+| Before `apply_pending` | 400 ms | 600 ms | Not handled yet |
+| After create and `adopt` | 400 ms | None | New node created, not started |
+| After `start()` | 600 ms | None | Active new node at 600 ms |
+
+The values 400 ms and 600 ms come from Steps 1 and 2. This example changes configuration state only. It does not measure a reply's duration or prove audio quality.
+
+### Source background · not drawn
+
+`ComponentSession.append` calls `apply_pending` before classifying or queueing the input, then calls it again after the input is handled. `control` instead calls the current component's `control` method first and `apply_pending` second. This slide uses the append path; it does not run both paths as one request.
+
+When the component configuration changed, `apply_pending` builds and places the replacement, calls `adopt(previous)`, swaps the component, cancels and awaits the old ComponentSession input task, closes the previous node, starts the replacement, and saves the new settings. That input-reading task is not reply A's already-finished speech task. `StreamComponent.adopt` is the state-takeover hook. This step shows the hook's position in the sequence but does not expand the particular field copied by `OpenAISpeechSynthesizer`.
+
+### Next
+
+Step 4 will inspect `OpenAISpeechSynthesizer.adopt`: it copies the old node's `session_language` into the replacement. This step does not claim that the language has already been shown.
+
+Sources: `sglang_omni/models/streaming_cascade/session.py:75-79,125-148,176-206`; `sglang_omni/models/streaming_cascade/base.py:54-79,340-347`; `sglang_omni/models/streaming_cascade/synthesizers.py:303-315,449-457,527-528`.

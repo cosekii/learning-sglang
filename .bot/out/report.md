@@ -1,3 +1,19 @@
+## 2026-12-13 00:22 PST · lane k1 · Omni Ch.19 Step 3：下一次 append 启用 600 ms
+
+- **范围与选单**：开始 HEAD＝`169c81e2`，工作树干净。Direction 指定的 Omni-114 已推，最新 k1 报告指定本章 Step 3；最新回归只有 `Uncaught (exit 1)`，没有可定位的布局失败行。本轮只新增 **Step 3** 及 Step 2→3 接缝，同步双语 deep／MDX、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/omni/chapters.ts` 与 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
+- **机制与来源**：固定 `sglang-omni@ef7d3106e0aa0d900faf9151c34276e487d5becf`。回答 A 结束后，`Replier.can_replace()` 为 true，但 pending 不会在回答结束时自动启用。构造下一输入 `"Hello again."`；`append` 处理输入前先调用 `apply_pending`。`session.py:176-202` 的顺序是先取走并清空 pending，再 build／place／`adopt(previous)`、交换组件、取消并等待旧输入 task、`previous.close()`、`start()`，最后保存 600 ms；同一个 append 再把回答 B 交给新节点。台上用白话保留这条链，源码细节放在 deep 的背景节。`adopt` 具体复制的 `session_language` 留给 Step 4。
+- **制作整改**：初审指出 pending 清空晚了一相、台上术语过多、Step 4 前向引用和 `start()` 来源缺行。pending 改为第 1 相取走，第 2 相才创建新节点；`can_replace=safe`、`adopt=copy session state`、`previous.close=close old node`、`start=start new node` 都在相位内解释，末相与 reduced-motion 也保留白话链。Step 4 只作为 draft 的下一 scoped 单元，不据此把本章标 ready。双语来源补上 `session.py:75-79`。R1：「回答 A 结束后，下一次输入才启用存下的 600 ms；新 TTS 处理回答 B，旧节点关闭。」scoped M/S/F/X＝**1/0/0/0**。
+- **复审与冷读**：`pstack-synthesizer` 因配置模型不存在未运行，general reviewer 完成三轮复审，终审 **剩余 scoped must-fix 0，R1–R6＝12/12，原十二项非视觉 20/20，内容洞 0，最终 DOM 洞 0**；#4／#5 因未读 PNG 保持 unrun，不记完整 24 分。独立 newcomer 以 `sequential: Ch.18 transcript + Ch.19 Steps 1-3 + current deep files` 复读，**0 内容洞**。这些是作者侧模拟文本冷读，不是协调 verdict、真实儿童冷读或 PNG 视觉验收。
+- **最终硬门**：最终 `ready:false` 树上 `npm run build` **130 页**通过。Ch.19 transcript 连续两次 SHA-256 均为 `e14ea3aacb3a9ada89fe4c9b1b9a77f7e27a0b23247461e2815dec6569159512`，**3 步、0 flags**；Step 3 readability **0 机械问题**；deep-check **ok（3 steps）**；zh-check **all clear**；英文整章及中文 Step 3 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 检查使用临时 `ready:true`，结束后已恢复 `ready:false` 并移除生成索引。
+- **逐相、reduced-motion 与 drawer 证据**：`.bot/out/omni19-audit/report-s3.json` 记录 **13 stage entries、66 ordinary＋2 reduced＝68 stage states、8 deep entries、`failures=[]`**。覆盖英中桌面、英中三宽手机、direct／previous、reduced-motion 和英中四宽 drawer。探针逐相核对 pending 先清空、创建、复制状态、关闭旧节点、启动新节点、回答 B 使用 600 ms，另检查 caption／ARIA、文字出界／重叠、颜色变量、实际字号、手机纵向预算和 drawer 焦点／公式／表格。最低可见 SVG 为桌面 **11.000004 CSS px**、手机 **10.999994 CSS px**，手机 controls 最大底边 **842.796875 px**。复跑：`STEP=3 TOTAL=3 BASE=http://localhost:4987/learning-sglang/omni/ch/19-session-node-replacement/ node .bot/out/omni19-audit.mjs`。
+- **图像、环境与剩余**：代表图 `.bot/out/omni19-audit/s3-en-1440-direct-final.png`、`.bot/out/omni19-audit/s3-zh-390-direct-final.png` 及对应 early 图已生成并由探针验明 `03 / 03` 和终相；当前模型不能读取 PNG，**PNG 视觉检查和真实儿童冷读继续 unrun**。未运行真实 SGLang-Omni、公开 Python 测试、Realtime session、服务器、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 server 实际监听 **4987**，将在收尾停止；复看前运行 `npx astro dev --background --port 4987`，打开 `http://localhost:4987/learning-sglang/omni/ch/19-session-node-replacement/?step=3`。下一单元制作 Step 4，展示 `OpenAISpeechSynthesizer.adopt` 只复制旧节点的 `session_language`，不自行把本章改为 ready。
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.19 Step 3，下一次 append 先清空 pending，再复制状态、关闭旧节点并启动 600 ms 新 TTS。
+general reviewer 终审 12/12、非视觉 20/20、must-fix 0；newcomer 0 洞，build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 68 stage states＋8 deep states 零失败，含 direct／previous 和 reduced-motion。代表图未目检；Ch.19 保持 `ready:false`。
+
+---
+
 ## 2026-12-12 23:33 PST · lane k2 · ML Systems Ch.44 Step 1：TMEM 的两个坐标
 
 - **范围与选单**：开始 HEAD＝`3041dd94`，工作树干净。按主人指定续作 **Ch.44 `named-axes-layout` Step 1**，把 slug／编号接入 roster，不改第 1 本受保护英文、其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。最新回归仍只有 `Uncaught (exit 1)`，没有具体布局失败行。

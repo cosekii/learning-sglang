@@ -12,7 +12,7 @@
     NODE_OPEN_PAUSE_OVER_PROFILE,
   } from '../../omni/numbers';
 
-  type Scene = 'overlay' | 'configure';
+  type Scene = 'overlay' | 'configure' | 'replace';
   type Step = {
     scene: Scene;
     caption: string;
@@ -41,6 +41,14 @@
     titleZh: '新停顿先等待',
     phoneTitle: '600 ms waits',
     phoneTitleZh: '600 ms 先等待',
+  }, {
+    scene: 'replace',
+    caption: 'Reply A has ended. The next append replaces the TTS node; reply B gets 600 ms.',
+    captionZh: '回答 A 已结束。下一次 append 换上新 TTS，回答 B 使用 600 ms。',
+    title: 'The next input activates 600 ms',
+    titleZh: '下一次输入启用 600 ms',
+    phoneTitle: '600 ms activates',
+    phoneTitleZh: '启用 600 ms',
   }];
 
   let step = $state(0);
@@ -58,7 +66,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [5, 5];
+  const PHASE_COUNTS = [5, 5, 6];
   const PHASE_MS = 1400, REST_MS = 2200;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -82,6 +90,7 @@
   const finalPhase = $derived(PHASE_COUNTS[step] - 1);
   const W = $derived(phone ? 300 : 720);
   const H = $derived(phone ? (cur.scene === 'configure' ? 300 : 310) : 570);
+  const replaceOperation = $derived(['waiting', 'apply', 'adopt', 'close', 'start', 'done'][phase]);
   const activePause = $derived(phase >= 3 ? NODE_OPEN_PAUSE_MS : 'not-created');
   const configureDelta = NODE_CONFIGURE_PAUSE_MS - NODE_OPEN_PAUSE_MS;
 </script>
@@ -95,10 +104,14 @@
         <text x={phone ? 18 : 30} y={phone ? 38 : 57} class="small">{t(phone ? 'node = conversation part · TTS = speech' : 'node = one conversation component · TTS turns text into speech', phone ? 'node = 对话组件 · TTS = 发声' : 'node = 对话中的一个组件 · TTS 把文字变成声音')}</text>
         <text x={phone ? 18 : 30} y={phone ? 54 : 77} class="small">{t('pause = silence before a later sentence', '停顿 = 后一句话发声前的静音')}</text>
         {#if phone}<text x="18" y="70" class="small">{t('ms = 0.001 s · values for this session only', 'ms = 0.001 秒 · 这些值只用于本 session')}</text>{:else}<text x="30" y="97" class="small">{t('ms = 0.001 s · session-only values leave the launch profile unchanged', 'ms = 0.001 秒 · 本 session 的值不改变启动 profile')}</text>{/if}
-      {:else}
+      {:else if cur.scene === 'configure'}
         <text x={phone ? 18 : 30} y={phone ? 38 : 57} class="small">{t(phone ? 'pending = later · active = in use' : 'pending = saved for later · active = used by reply A now', phone ? 'pending = 以后用 · active = 正在用' : 'pending = 先存下 · active = 回答 A 正在使用')}</text>
         <text x={phone ? 18 : 30} y={phone ? 54 : 77} class="small">{t('configure = ask to change this node’s settings', 'configure = 请求修改这个节点的设置')}</text>
         {#if phone}<text x="18" y="70" class="small">{t('reply A is speaking · user is not speaking', '回答 A 正在发声 · 用户没有说话')}</text>{:else}<text x="30" y="97" class="small">{t('reply A is active · the user is not speaking · ms = 0.001 s', '回答 A 正在发声 · 用户没有说话 · ms = 0.001 秒')}</text>{/if}
+      {:else}
+        <text x={phone ? 18 : 30} y={phone ? 38 : 57} class="small">{t(phone ? 'replace = new node takes next input' : 'replace = a new node handles later input', phone ? 'replace = 新节点处理下一输入' : 'replace = 新节点接手后面的输入')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 54 : 77} class="small">{t('apply_pending = use the saved pause when safe', 'apply_pending = 安全时使用存下的停顿')}</text>
+        {#if phone}<text x="18" y="70" class="small">{t('next append/control calls it · not reply end', '下一次 append/control 调用 · 非回答结束')}</text>{:else}<text x="30" y="97" class="small">{t('the next append or control calls it · reply end alone does not', '下一次 append 或 control 调用它 · 回答结束本身不调用')}</text>{/if}
       {/if}
       {#if cur.scene === 'overlay'}
       {#if !phone}
@@ -167,7 +180,7 @@
         <text data-node-recap={phase >= 4} x="150" y="280" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{NODE_PROFILE_PAUSE_MS}→{NODE_OPEN_PAUSE_MS} · {NODE_OPEN_PAUSE_MS} ÷ {NODE_PROFILE_PAUSE_MS} = {NODE_OPEN_PAUSE_OVER_PROFILE}</text>
         <text x="150" y="300" text-anchor="middle" class="footnote">{t('200=profile · 400=constructed · no run', '200=profile · 400=构造 · 未运行')}</text>
       {/if}
-      {:else}
+      {:else if cur.scene === 'configure'}
       {#if !phone}
         <rect x="30" y="122" width="300" height="166" rx="10" fill="var(--accent-soft)" stroke={phase === 4 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 4 ? 3 : 1} />
         <rect x="48" y="138" width="10" height="10" rx="2" fill="var(--accent)" />
@@ -224,6 +237,82 @@
         <text data-node-configured={phase >= 3 ? 'processed' : 'hidden'} x="150" y="260" text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>configured = {t('processed · not active', '已处理 · 尚未启用')}</text>
         <text data-node-configure-recap={phase >= 4} x="150" y="274" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{t(`${NODE_CONFIGURE_PAUSE_MS} − ${NODE_OPEN_PAUSE_MS} = ${configureDelta} ms · when replace?`, `${NODE_CONFIGURE_PAUSE_MS} − ${NODE_OPEN_PAUSE_MS} = ${configureDelta} ms · 何时替换？`)}</text>
         <text x="150" y="290" text-anchor="middle" class="footnote">{t('constructed · no server run', '构造例 · 未运行服务器')}</text>
+      {/if}
+      {:else}
+      {#if !phone}
+        <rect x="30" y="122" width="300" height="166" rx="10" fill={phase >= 3 ? 'var(--bg)' : 'var(--accent-soft)'} stroke={phase === 3 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 3 ? 3 : 1} />
+        <rect x="48" y="138" width="10" height="10" rx="2" fill={phase >= 3 ? 'var(--muted)' : 'var(--accent)'} />
+        <text x="64" y="148" class="small strong">{phase >= 3 ? 'PREVIOUS TTS · CLOSED' : 'ACTIVE TTS · REPLY A DONE'}</text>
+        <text x="48" y="180" class="small">sentence_pause_ms</text>
+        <text data-node-old-pause={NODE_OPEN_PAUSE_MS} x="48" y="216" class="result">{NODE_OPEN_PAUSE_MS} ms</text>
+        <text data-node-old-state={phase >= 3 ? 'closed' : 'reply-done'} x="48" y="245" class="tag">{t(phase >= 3 ? 'old node stopped and closed' : 'reply A ended · replacement is safe', phase >= 3 ? '旧节点已停止并关闭' : '回答 A 已结束 · 可以安全替换')}</text>
+        <text x="48" y="273" class="tag">{t(phase >= 3 ? 'this node no longer takes input' : 'no later input has arrived yet', phase >= 3 ? '这个节点不再接收输入' : '后面的输入还没有到达')}</text>
+
+        <rect data-node-reply-state={phase >= 4 ? 'reply-b-600' : 'reply-a-done'} x="390" y="122" width="300" height="166" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={phase === 2 || phase === 4 ? 'var(--fg)' : phase >= 4 ? 'var(--accent)' : 'var(--gen)'} stroke-width={phase === 2 || phase === 4 ? 3 : 1} />
+        <rect x="408" y="138" width="10" height="10" rx="2" fill={phase >= 4 ? 'var(--accent)' : 'var(--gen)'} />
+        <text x="424" y="148" class="small strong">{phase >= 4 ? 'ACTIVE TTS · REPLY B' : phase === 3 ? 'NEW TTS · NOT STARTED' : phase === 2 ? 'NEW TTS · CREATED' : phase === 1 ? 'PENDING SETTINGS · TAKEN' : 'PENDING SETTINGS · SAVED'}</text>
+        <text x="408" y="180" class="small">sentence_pause_ms</text>
+        <text data-node-next-config={NODE_CONFIGURE_PAUSE_MS} data-node-next-state={phase >= 4 ? 'active' : phase === 3 ? 'not-started' : phase === 2 ? 'built' : phase === 1 ? 'taken' : 'pending'} x="408" y="216" class="result">{NODE_CONFIGURE_PAUSE_MS} ms</text>
+        {#if phase >= 4}
+          <text x="408" y="245" class="tag">{t('reply B uses this active node', '回答 B 使用这个 active 节点')}</text>
+          <text x="408" y="273" class="tag">pending = none · active pause = {NODE_CONFIGURE_PAUSE_MS}</text>
+        {:else if phase >= 2}
+          <text x="408" y="245" class="tag">{t(phase === 2 ? 'adopt(previous) = copy session state' : 'new node ready · old node closes first', phase === 2 ? 'adopt(previous) = 复制 session 状态' : '新节点就绪 · 先关闭旧节点')}</text>
+          <text x="408" y="273" class="tag">pending = none · active pause = {NODE_OPEN_PAUSE_MS}</text>
+        {:else if phase === 1}
+          <text x="408" y="245" class="tag">{t('600 taken from pending · not built yet', '从 pending 取出 600 · 尚未创建新节点')}</text>
+          <text x="408" y="273" class="tag">pending = none · active pause = {NODE_OPEN_PAUSE_MS}</text>
+        {:else}
+          <text x="408" y="245" class="tag">{t('stored from Step 2 · waiting for append/control', '第 2 步存下 · 等待 append/control')}</text>
+          <text x="408" y="273" class="tag">pending = {NODE_CONFIGURE_PAUSE_MS} · active pause = {NODE_OPEN_PAUSE_MS}</text>
+        {/if}
+
+        <g data-node-replace-request={phase >= 1 ? 'shown' : 'hidden'} opacity={phase >= 1 ? 1 : 0.12}>
+          <rect x="30" y="324" width="660" height="88" rx="9" fill="var(--gen-soft)" stroke={phase === 1 ? 'var(--fg)' : 'var(--gen)'} stroke-width={phase === 1 ? 3 : 1} />
+          <text x="48" y="351" class="small strong">APPEND · REPLY B TEXT</text>
+          <text x="48" y="379" class="code">"Hello again."</text>
+          <text x="48" y="401" class="tag">{t('before handling this input, append calls apply_pending', '处理这个输入前，append 先调用 apply_pending')}</text>
+        </g>
+        <g data-node-operation={replaceOperation} data-node-pending-config={phase >= 1 ? 'none' : NODE_CONFIGURE_PAUSE_MS}>
+          <rect x="30" y="432" width="660" height="42" rx="8" fill="var(--bg)" stroke={phase === 5 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 5 ? 3 : 1} />
+          {#if phase === 0}<text x="48" y="459" class="small strong">waiting: reply end does not call apply_pending</text>
+          {:else if phase === 1}<text x="48" y="459" class="small strong">can_replace = safe → take pending 600 · pending = none</text>
+          {:else if phase === 2}<text x="48" y="459" class="small strong">create new TTS · adopt(previous) = copy session state</text>
+          {:else if phase === 3}<text x="48" y="459" class="small strong">previous.close() = close old node · old input stopped</text>
+          {:else if phase === 4}<text x="48" y="459" class="small strong">start() = start new node · active pause 600 · reply B</text>
+          {:else}<text x="48" y="459" class="small strong">apply saved pause → copy session state → close old node → start new node → 600 ms</text>{/if}
+        </g>
+        <text data-node-replace-recap={phase >= 5} x="360" y="502" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>reply A {NODE_OPEN_PAUSE_MS} → pending {NODE_CONFIGURE_PAUSE_MS} → active {NODE_CONFIGURE_PAUSE_MS} · pending none</text>
+        <text x="360" y="526" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('Which session state does adopt(previous) copy?', 'adopt(previous) 复制哪份 session 状态？')}</text>
+        <text x="360" y="544" text-anchor="middle" class="footnote">{t('Constructed reply B text · replacement follows session.py:176-202.', '构造的回答 B 文本 · 替换顺序来自 session.py:176-202。')}</text>
+        <text x="360" y="560" text-anchor="middle" class="footnote">{t('Source-derived order; no replacement, server or model run.', '按源码推演顺序；未执行替换、服务器或模型。')}</text>
+      {:else}
+        <rect x="18" y="86" width="264" height="50" rx="8" fill={phase >= 3 ? 'var(--bg)' : 'var(--accent-soft)'} stroke={phase === 3 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 3 ? 3 : 1} />
+        <rect x="256" y="96" width="9" height="9" rx="2" fill={phase >= 3 ? 'var(--muted)' : 'var(--accent)'} />
+        <text x="30" y="104" class="small strong">{phase >= 3 ? 'PREVIOUS TTS · CLOSED' : 'ACTIVE TTS · A DONE'}</text>
+        <text data-node-old-pause={NODE_OPEN_PAUSE_MS} data-node-old-state={phase >= 3 ? 'closed' : 'reply-done'} x="30" y="125" class="result">{NODE_OPEN_PAUSE_MS} ms · {t(phase >= 3 ? 'closed' : 'reply A done', phase >= 3 ? '已关闭' : '回答 A 已结束')}</text>
+
+        <g data-node-replace-request={phase >= 1 ? 'shown' : 'hidden'} opacity={phase >= 1 ? 1 : 0.12}>
+          <rect x="18" y="142" width="264" height="58" rx="8" fill="var(--gen-soft)" stroke={phase === 1 ? 'var(--fg)' : 'var(--gen)'} stroke-width={phase === 1 ? 3 : 1} />
+          <text x="30" y="159" class="small strong">APPEND · NEXT INPUT</text>
+          <text x="30" y="175" class="code">reply B: "Hello again."</text>
+          <text x="30" y="192" class="tag">{t('apply_pending runs first', '先运行 apply_pending')}</text>
+        </g>
+
+        <rect data-node-reply-state={phase >= 4 ? 'reply-b-600' : 'reply-a-done'} x="18" y="204" width="264" height="50" rx="8" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={phase === 2 || phase === 4 ? 'var(--fg)' : phase >= 4 ? 'var(--accent)' : 'var(--gen)'} stroke-width={phase === 2 || phase === 4 ? 3 : 1} />
+        <rect x="256" y="212" width="9" height="9" rx="2" fill={phase >= 4 ? 'var(--accent)' : 'var(--gen)'} />
+        <text x="30" y="219" class="small strong">{phase >= 4 ? 'ACTIVE TTS · REPLY B' : phase === 3 ? 'NEW TTS · NOT STARTED' : phase === 2 ? 'NEW TTS · CREATED' : phase === 1 ? 'PENDING · TAKEN' : 'PENDING SETTINGS'}</text>
+        <text data-node-next-config={NODE_CONFIGURE_PAUSE_MS} data-node-next-state={phase >= 4 ? 'active' : phase === 3 ? 'not-started' : phase === 2 ? 'built' : phase === 1 ? 'taken' : 'pending'} x="30" y="238" class="result">{NODE_CONFIGURE_PAUSE_MS} ms · {t(phase >= 4 ? 'active' : phase >= 1 ? 'pending cleared' : 'saved', phase >= 4 ? '已启用' : phase >= 1 ? 'pending 已清空' : '已存下')}</text>
+        <g data-node-operation={replaceOperation} data-node-pending-config={phase >= 1 ? 'none' : NODE_CONFIGURE_PAUSE_MS}>
+          {#if phase === 0}<text x="150" y="268" text-anchor="middle" class="small strong">waiting for append/control</text>
+          {:else if phase === 1}<text x="150" y="268" text-anchor="middle" class="small strong">safe → take 600 · pending none</text>
+          {:else if phase === 2}<text x="150" y="268" text-anchor="middle" class="small strong">create new · adopt = copy state</text>
+          {:else if phase === 3}<text x="150" y="268" text-anchor="middle" class="small strong">previous.close = close old</text>
+          {:else if phase === 4}<text x="150" y="268" text-anchor="middle" class="small strong">start = start new · active 600</text>
+          {:else}<text x="150" y="268" text-anchor="middle" class="small strong">saved → copy state → close old → start new → 600</text>{/if}
+        </g>
+        <text data-node-replace-recap={phase >= 5} x="150" y="284" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('adopt copies which session state?', 'adopt 复制哪份 session 状态？')}</text>
+        <text x="150" y="300" text-anchor="middle" class="footnote">{t('constructed · no server run', '构造例 · 未运行服务器')}</text>
       {/if}
       {/if}
     </svg>

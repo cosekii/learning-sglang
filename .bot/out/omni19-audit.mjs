@@ -4,7 +4,7 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 const BASE = process.env.BASE || 'http://localhost:4986/learning-sglang/omni/ch/19-session-node-replacement/';
 const STEP = Number(process.env.STEP || 2);
 const TOTAL = Number(process.env.TOTAL || 2);
-const FINAL_PHASE = 4;
+const FINAL_PHASE = STEP === 3 ? 5 : 4;
 const OUT = new URL('./omni19-audit/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -86,6 +86,10 @@ const stateExpression = `(() => {
     pending: value('[data-node-pending-config]', 'data-node-pending-config'),
     configured: value('[data-node-configured]', 'data-node-configured'),
     reply: value('[data-node-reply-state]', 'data-node-reply-state'),
+    replaceRequest: value('[data-node-replace-request]', 'data-node-replace-request'),
+    oldState: value('[data-node-old-state]', 'data-node-old-state'),
+    nextState: value('[data-node-next-state]', 'data-node-next-state'),
+    operation: value('[data-node-operation]', 'data-node-operation'),
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
     counterBottom: counter?.bottom,
@@ -124,7 +128,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         state = await page.evaluate(stateExpression);
         seen.add(state.phase);
         states.push(state);
-        signatures.add([state.request, state.active, state.pending, state.configured, state.reply].join('|'));
+        signatures.add([state.request, state.active, state.pending, state.configured, state.reply, state.replaceRequest, state.oldState, state.nextState, state.operation].join('|'));
         if (state.counter !== counterText) fail(scope, `counter ${state.counter}, expected ${counterText}`);
         if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${state.phase}`);
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
@@ -135,14 +139,27 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         if (state.documentOverflow > 1 || state.captionOverflow > 1) fail(scope, `page=${state.documentOverflow} caption=${state.captionOverflow}`);
         if (state.minFont < 10) fail(scope, `phase ${state.phase} font ${state.minFont}`);
         if (width < 600 && (state.controlsBottom > height + 1 || state.counterBottom > height + 1)) fail(scope, `controls below viewport ${state.controlsBottom}/${state.counterBottom}>${height}`);
-        const expectedRequest = reduced || state.phase >= 1 ? 'shown' : 'hidden';
-        const expectedPending = reduced || state.phase >= 2 ? '600' : 'none';
-        const expectedConfigured = reduced || state.phase >= 3 ? 'processed' : 'hidden';
-        const expectedReply = reduced || state.phase >= 4 ? 'continues-400' : 'playing-400';
-        if (state.request !== expectedRequest || state.active !== '400' || state.pending !== expectedPending || state.configured !== expectedConfigured || state.reply !== expectedReply) {
-          fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ request: state.request, active: state.active, pending: state.pending, configured: state.configured, reply: state.reply })}`);
+        if (STEP === 3) {
+          const expectedRequest = reduced || state.phase >= 1 ? 'shown' : 'hidden';
+          const expectedOldState = reduced || state.phase >= 3 ? 'closed' : 'reply-done';
+          const expectedNextState = reduced || state.phase >= 4 ? 'active' : state.phase === 3 ? 'not-started' : state.phase === 2 ? 'built' : state.phase === 1 ? 'taken' : 'pending';
+          const expectedPending = reduced || state.phase >= 1 ? 'none' : '600';
+          const expectedOperation = reduced ? 'done' : ['waiting', 'apply', 'adopt', 'close', 'start', 'done'][state.phase];
+          const expectedReply = reduced || state.phase >= 4 ? 'reply-b-600' : 'reply-a-done';
+          if (state.replaceRequest !== expectedRequest || state.oldState !== expectedOldState || state.nextState !== expectedNextState || state.pending !== expectedPending || state.operation !== expectedOperation || state.reply !== expectedReply) {
+            fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ request: state.replaceRequest, old: state.oldState, next: state.nextState, pending: state.pending, operation: state.operation, reply: state.reply })}`);
+          }
+        } else {
+          const expectedRequest = reduced || state.phase >= 1 ? 'shown' : 'hidden';
+          const expectedPending = reduced || state.phase >= 2 ? '600' : 'none';
+          const expectedConfigured = reduced || state.phase >= 3 ? 'processed' : 'hidden';
+          const expectedReply = reduced || state.phase >= 4 ? 'continues-400' : 'playing-400';
+          if (state.request !== expectedRequest || state.active !== '400' || state.pending !== expectedPending || state.configured !== expectedConfigured || state.reply !== expectedReply) {
+            fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ request: state.request, active: state.active, pending: state.pending, configured: state.configured, reply: state.reply })}`);
+          }
         }
-        if (state.phase === FINAL_PHASE) for (const required of ['400 ms', '600 ms', '200 ms', 'configured', 'pending']) {
+        const finalRequired = STEP === 3 ? ['400 ms', '600 ms', 'copy', 'close old', 'start new', 'pending'] : ['400 ms', '600 ms', '200 ms', 'configured', 'pending'];
+        if (state.phase === FINAL_PHASE) for (const required of finalRequired) {
           if (!state.visibleText.toLowerCase().includes(required.toLowerCase())) fail(scope, `final missing ${required}`);
         }
         if (states.length === 1 && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-early.png`, await page.screenshot());
