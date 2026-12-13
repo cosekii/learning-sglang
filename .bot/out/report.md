@@ -15841,3 +15841,20 @@ build 132、transcript、双 mobile、readability、deep-check、zh-check 全过
 手机 Step 5 预览压到 168–210、脚注 226，12 组几何无交叠（360 EN 504.0 vs 510.2）；新增交叠与回归上限断言并 PASS。
 搜索歧义收窄到 SVG：探针断言 SVG 无 ⌘K、恰一个词典字段；VLM 说的「另一个搜索」是 SVG 外的下一章链接，不再声称整页无歧义。
 build 133、transcript、双 mobile、readability、deep-check、zh-check 全过；遗留 Chrome 已清。
+
+## lane d · 2026-12-13 08:36 · Ch.39 `setup-guide` Step 5：R6 一步一变、预览标明「选了词典页」、撤回未证实的 VLM 定位；本单元仍不完整
+
+- **本段取代 08:25 段关于 VLM 定位与本单元完成的结论。** 08:25 写「VLM 说的另一个搜索是页面级 Next 链接」，但 `coldread.json` 只有 `Yes/有`，没有文字或位置；本轮补充的逐字定位读数不支持该说法（见下）。故该因果断言**撤回**。
+- **第 1 项（R6 一步一变，已修）**：Step 5 现有 4 相、每相只变一件事：相 1 写 `setup.done=true`；相 2 NEXT START 变为「不会自己出现／从设置/首页打开」；相 3 才出现词典页预览。`dictionary-preview` 两分支都改为 `{#if phase >= 3}`（原为 `>= 2`，与 NEXT START 同相、相 3 无变化）。`probe-sg.mjs` 新增相位断言：英中均在 **phase 2 断言预览不存在、phase 3 断言存在**，外加终态存在；本轮 **PASS**（正常 exit 0，`NEG=1` exit 1）。
+- **第 2 项（Dictionary 是「选中的那一页」，已修）**：舞台与 ARIA 不再把 Dictionary 写成无条件终点。桌面标题「FINISH → DICTIONARY PAGE (chosen) · preview」、手机「FINISH → DICTIONARY (chosen) · preview」，底部「preview · Finish opens the page you chose／预览 · 走完打开你选的那一页」；ARIA 改为「the branch where the reader chose Dictionary／最后一步选了词典页这一分支」。deep 第 89 行同步。与 deep 第 88／93 行的「走完打开你选的那页（App enhancement 或 Dictionary）」一致。transcript 已重生成。
+- **第 3 项（VLM 定位：撤回，不转成通过）**：`sg-visual-coldread.mjs` 增补 SVG-only 与整页截图，并用要求「逐字文字 + 位置」的提问。结果：EN/ZH **SVG-only** 只报出「search: meeting」（ZH 明确「命令入口：没有」）；**整页** ZH 报的「命令入口」是 `setup { done: true }`（左上设置行），不是 Next 链接。也就是说 08:25 的「另一个搜索＝Next 链接」无证据且被逐字读数反驳。结论收窄为：**SVG 舞台内**只有 1 个搜索框、无 `⌘K`／命令搜索（`probe-sg.mjs` 断言 SVG 无 `⌘K`、恰 1 个 `dict-search-field`，英中均过）；VLM 第 2 问的「有」按模型误把设置行当命令入口记录，**不**计为通过。
+- **完成状态：本单元仍判 INCOMPLETE。** 真人/儿童冷读与人工视觉复审 **仍未运行**（模型代理不算），与 EVAL 完成门冲突；因此本轮不宣布 Ch.39 Step 5 完成，只交付上述可核修复。模型代理记录：冷读 EN/ZH 均正确复述并指向 `search: meeting` 框；VLM 六视口第 1／3／4 问正常、第 2 问为上述误标。
+- **机械门（`ready:true` 正常跑）**：`npm run build` **133 页**；`BOOK=voxt ONLY=39 node scripts/transcript.mjs` → `5 steps`、无 flag；`BOOK=voxt ONLY=39 npm run mobile` 与 `STEP=5 LANG=zh` 均 `no layout breaks`；`ONLY=39 STEP=5 readability` → `ok, 0`；`deep-check 39` → `ok`；`zh-check 39` → `all clear`。`sg-geometry.mjs` 12 组 PASS：preview≤546.755、caption≤715.578、next≤809.156、progress≤832.938、controls≤839.141，preview 与脚注无交叠，最小渲染字号 11。
+- **环境**：dev server 4329 收尾已停；本轮确认的遗留浏览器已清；`cdp-Su7SUm`（08:28）非本轮确认，保留。
+- **提交**：`[d] Show setup-guide Step 5 preview at phase 3 and label the chosen-page branch`，组件、双语 deep、生成 transcript 与本报告同一提交，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane d 修 Ch.39 Step 5：预览移到 phase 3，R6 四相各只变一件事，探针断言 phase 2 无预览、phase 3 有。
+预览与 ARIA 标为「选了词典页」分支，舞台写「走完打开你选的那一页」，transcript 已重生成。
+撤回 08:25 的「另一个搜索＝Next 链接」断言：逐字定位显示 SVG-only 只有一个搜索框，整页 ZH 报的是 `setup { done: true }` 设置行。
+**本单元仍判 INCOMPLETE**：真人/儿童冷读与人工视觉复审未跑；模型代理结果已记录但不计完成。
+build 133、transcript、双 mobile、readability、deep-check、zh-check、几何 12 组、探针（含负控）均过。
