@@ -98,15 +98,15 @@ Step 4 is the dot that tells you notices are waiting, and the two ways to clear 
 
 ## Step 4 · The dot, the × and Clear all
 
-> **In one line:** The Settings icon shows a dot while any notice exists; clicking it opens the same stack, × removes the newest card, and Clear all removes the rest, closes the popover and the dot goes.
+> **In one line:** The Settings icon shows a dot while any notice exists; clicking it opens the same stack, the newest card carries the × and removing it brings the next card up, and Clear all removes them all, closes the popover and the dot goes.
 
 - With three notices the Settings icon shows a dot; clicking it opens the stack in a popover, and opening does not clear the dot.
-- × removes the newest card, A; B and C remain and the dot stays while the count is above zero.
+- Only the newest card, A, carries the ×. Pressing it removes A, and B rises as the newest with its own ×; the count stays above zero, so the dot stays.
 - Clear all (shown when there is more than one card) removes them all, closes the popover, and the dot goes when the list is empty.
 
 ### The dot, the × and Clear all
 
-`railItem` gives the Settings icon a dot labelled `notices` while `state.NoticesCount > 0`, and clicking it opens `noticePopover` instead of navigating (`Voxt/shell_nav.go:169-197`); the popover is the stack plus a Settings row (`Voxt/shell_notices.go:116-133`). Opening the popover only sets `noticesOpen`; it does not change the count, so the dot stays. `dismissNotice` removes one card, the newest first as drawn (`Voxt/shell_notices_controller.go:66-77`); `clearNotices` removes them all, closes the popover (`a.noticesOpen = false`) and empties the list, so the dot goes (`:79-90`). Clear all shows only when there is more than one card (`shell_notices.go:30-45`).
+`railItem` gives the Settings icon a dot labelled `notices` while `state.NoticesCount > 0`, and clicking it opens `noticePopover` instead of navigating (`Voxt/shell_nav.go:169-197`); the popover is the stack plus a Settings row (`Voxt/shell_notices.go:116-133`). The stack draws only the newest card whole, with its ×, and the older cards as feet under it with no × (`noticeStack`, `shell_notices.go:23-49`; `noticeCard`, `:51-133`). Opening the popover only sets `noticesOpen`; it does not change the count, so the dot stays. Pressing the × calls `dismissNotice(n.ID)`, which removes that card by id (`Voxt/shell_notices_controller.go:66-77`); `clearNotices` removes them all, closes the popover (`a.noticesOpen = false`) and empties the list, so the dot goes (`:79-90`). Clear all shows only when there is more than one card (`shell_notices.go:30-45`).
 
 ### The numbers on the stage
 
@@ -118,7 +118,7 @@ Step 4 is the dot that tells you notices are waiting, and the two ways to clear 
 
 ### Not on the stage
 
-The stage does not draw the Settings page the popover's last row opens, nor the tooltip on the ×; the three cards A, B, C are one constructed example.
+The stage does not draw the Settings page the popover's last row opens, nor the tooltip on the ×. The app draws the older cards as feet under the newest, so they carry no ×; the stage draws A, B and C as labelled rows so the example stays readable, and only the newest row carries the ×. The three cards are one constructed example.
 
 ### Next
 

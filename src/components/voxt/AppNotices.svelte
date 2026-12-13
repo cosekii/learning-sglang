@@ -22,8 +22,8 @@
     caption: 'Info, success and warning cards are saved and come back after a restart. An error card stays only for its session.',
     captionZh: '信息、成功和警告的卡会保存，重启后还在。出错的卡只留这一次会话。',
   }, {
-    caption: 'A dot on Settings means notices exist; clicking it opens the same cards. × removes the newest and Clear all empties them and closes the popover.',
-    captionZh: '设置上的点表示有通知，点它打开同一叠卡。× 移走最新一张，全部清除清空其余并关掉弹层。',
+    caption: 'A dot on Settings means notices exist; clicking it opens the same cards. × removes the newest card; Clear all removes them all and closes the popover.',
+    captionZh: '设置上的点表示有通知，点它打开同一叠卡。× 移走最新一张；全部清除移走全部并关掉弹层。',
   }];
 
   const ariaLabels = [{
@@ -36,8 +36,8 @@
     en: 'Before a restart there are four cards: info, success, warning and error. Posting a notice whose severity is not error schedules a save; that save copies the list, filters errors from the copy, and writes that filtered copy to the notifications file. The in-memory list is not changed. At the next start the file is read back, so the three cards return and the error card is gone.',
     zh: '重启前有四张卡：信息、成功、警告、出错。发一张不是出错的通知会安排一次保存；这次保存先复制列表，在副本里滤掉出错项，再把过滤后的副本写进通知文件。内存里的列表不改。下次启动读回这个文件，所以三张回来，出错那张不在。',
   }, {
-    en: `The Settings icon shows a dot while at least one notice exists, and opening the popover does not clear it. × removes the newest card and the next rises; Clear all removes them all, closes the popover and the dot goes when the list is empty.`,
-    zh: `只要还有至少一条通知，设置图标上就有个点，打开弹层也不会清掉它。× 移走最新一张，下一张顶上来；全部清除移走全部、关掉弹层，列表空了点也没了。`,
+    en: `The Settings icon shows a dot while at least one notice exists, and opening the popover does not clear it. Only the newest card carries the ×; pressing it removes that card, and the next card below rises as the newest with its own ×. Clear all removes them all, closes the popover and the dot goes when the list is empty.`,
+    zh: `只要还有至少一条通知，设置图标上就有个点，打开弹层也不会清掉它。只有最新那张卡上有 ×；按它移走那张，下面那张顶上来成为最新，并带上自己的 ×。全部清除移走全部、关掉弹层，列表空了点也没了。`,
   }];
 
   let step = $state(0);
@@ -349,7 +349,7 @@
             {#each s4Cards as c, i}
               <rect x="38" y={196 + i * 62} width="224" height="52" rx="8" fill="var(--bg)" stroke="var(--line)" />
               <text x="52" y={226 + i * 62} class="detail">{t('notice', '通知')} {c}</text>
-              <text x="248" y={226 + i * 62} text-anchor="end" class="detail muted">×</text>
+              {#if i === 0}<text x="248" y={226 + i * 62} text-anchor="end" class="detail muted">×</text>{/if}
             {/each}
             {#if phase >= 2 && phase < 3}<text x="38" y="404" class="detail">{t('× removed newest A', '× 移走最新的 A')}</text>{/if}
           {:else if phase >= 3}
@@ -376,7 +376,7 @@
             {#each s4Cards as c, i}
               <rect x="268" y={126 + i * 62} width="392" height="52" rx="8" fill="var(--bg)" stroke="var(--line)" />
               <text x="284" y={156 + i * 62} class="detail">{t('notice', '通知')} {c}</text>
-              <text x="644" y={156 + i * 62} text-anchor="end" class="detail muted">×</text>
+              {#if i === 0}<text x="644" y={156 + i * 62} text-anchor="end" class="detail muted">×</text>{/if}
             {/each}
             {#if phase >= 2 && phase < 3}<text x="268" y="332" class="detail">{t('× removed newest A; B and C remain', '× 移走最新的 A；B、C 还在')}</text>{/if}
           {:else if phase >= 3}

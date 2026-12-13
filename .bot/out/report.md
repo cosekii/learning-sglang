@@ -15539,3 +15539,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **本章当前状态（代理分，`ready:false`）**：Step 1 **11/12（R1 开放）**；Step 2 **12/12、24/24**；Step 3 **12/12、23/24（#4 开放：ZH 手机文字卡两读者相反）**；Step 4 **11/12、23/24（4b 仍把一次性 Low 与服务设置混说；#4 开放）**；Step 5 **12/12、24/24**。本章整体不记完成，等 Step 1／3／4 的洞关闭或真实视觉复审。
 - **硬门（临时 `ready:true`；dev 4497，收尾已停）**：transcript **5 steps、0 flag**；Step 5 readability **ok、0 mechanical**；`ONLY=41 mobile` 与 `STEP=5 LANG=zh mobile` 均 **no layout breaks**；`deep-check 41` → ok；`zh-check 41` → all clear；build **132 页**，恢复 `ready:false` 后再 build 仍 **132 页**；`git diff --check` 通过。
 - **提交**：`[d] Mark the current level in words and split Step 5's caption`（组件、生成 transcript、本报告），推 `origin/tutorials`。
+
+## lane d · 2026-12-13 06:40 · Ch.42 `app-notices` Step 4：只有最新那张卡带 ×，与固定源码的 noticeStack 一致
+
+- **选单元**：上一轮（06:11）做完 Ch.41 `thinking-level` Step 5；Ch.41 五步已推、等复审，按 owner rule 不重复返工。按本书 roster 顺序取下一章 **Ch.42 `app-notices`**（`ready:false`）。review.md 无本章开放 finding。
+- **事实核对（pinned `sglang-omni@7996b9d835`）**：`Voxt/shell_notices.go` 的 `noticeStack` 只把 `notices[0]` 画成整张卡，`noticeCard` 在标题行右侧画 ×，后两条只露细边（`shell_notices.go:23-49,51-133`）；`shell_notices_controller.go:67` 的 `dismissNotice(id)` 按 id 删一张。真实界面里只有最新那张卡有 ×。
+- **真实教程改动（组件）**：Step 4 弹层原来给 A、B、C 三张卡都画 ×，与「× 移走最新一张」和源码都不符。改为只在最新一张（`i === 0`）画 ×：相 1 在 A，相 2 A 移走后到 B，手机与桌面同步。
+- **文案对齐（组件／双语 deep）**：caption 的「Clear all empties them」改为「Clear all removes them all」，去掉含糊；ARIA 与双语 deep 写清「只有最新那张带 ×，按它移走那张，下一张顶上来并带上自己的 ×」，代码段补 `noticeStack`／`noticeCard` 出处与 `dismissNotice(n.ID)`；「图上没画的」补一句——应用把旧卡画成细边、没有 ×，图把 A/B/C 画成带标签的行方便读例子。
+- **机制探针（DOM，临时目录）**：EN 桌面 1440×900 轮询 `data-animation-phase` 与可见 `×`：相 1 = 3 行卡／1 个 ×，相 2 = 2 行卡／1 个 ×，相 3 = 0 行卡／0 个 ×。
+- **硬门（临时 `ready:true`；dev 4993，收尾已停）**：`npm run build` **132 页**；恢复 `ready:false` 后再 build 仍 **132 页**；`BOOK=voxt ONLY=42 transcript` **4 步、0 flag**（caption 已更新）；Steps 1–4 readability 各 **ok、0 mechanical**；`deep-check 42` **ok（4 steps）**；`zh-check 42` **all clear**；`ONLY=42 mobile` 360／390／430 px 与 `STEP=4 LANG=zh mobile` 均 **no layout breaks**；`git diff --check` 通过。
+- **冷读／视觉**：qwen2.5vl:7b 对三张截图给出误读（说中间卡也有 ×），与同相 DOM 探针（只有 1 个 ×）矛盾，按代理不可靠、不采用为通过；真实儿童冷读与人工视觉仍未运行，Ch.42 保持 `ready:false`。
+- **环境修复（不入库）**：`node_modules` 原为指向协调 checkout 的符号链接，build 写 `.vite` 报 EPERM；只删当前目录的符号链接，用 `cp -a` 复制出本地 node_modules（package 文件未变），build 通过。
+- **提交**：`[d] Draw the × only on the newest notice card (app-notices Step 4)`（组件、双语 deep、生成 transcript、本报告），推 `origin/tutorials`。
+- **下一步（本线）**：Ch.43 `update-checks`（`ready:false`）；Ch.41 与本章的真人视觉、真实儿童冷读仍留待复审。
