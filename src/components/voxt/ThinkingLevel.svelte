@@ -147,9 +147,8 @@
           <text x="24" y="136" class="detail" fill="var(--muted)">{t('used by every request', '每个请求默认都用它')}</text>
 
           {#if phase >= 2}
-            <line x1="256" y1="160" x2="256" y2="276" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#tlArrow)" />
-            <circle cx="256" cy="160" r="3" fill="var(--accent)" /><circle cx="256" cy="276" r="3" fill="var(--accent)" />
-            <text x="14" y="184" class="detail" fill="var(--accent)">{t('the setting card → the small label', '设置卡 → 小牌子')}</text>
+            <line x1="284" y1="160" x2="266" y2="289" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#tlArrow)" />
+            <circle cx="284" cy="160" r="3" fill="var(--accent)" /><circle cx="266" cy="289" r="3" fill="var(--accent)" />
           {/if}
 
           <rect x="12" y="204" width="276" height="96" rx="12" fill="var(--bg)" stroke="var(--fg)" />
@@ -163,6 +162,7 @@
             <rect x="64" y="276" width="212" height="26" rx="13" fill="none" stroke="var(--line)" stroke-dasharray="4 3" />
             <text x="170" y="294" text-anchor="middle" class="detail" fill="var(--muted)">{t('the small label appears here', '小牌子在这里出现')}</text>
           {/if}
+          {#if phase >= 2}<text x="80" y="273" class="detail" fill="var(--accent)">{t('→ Thinking level: Medium (default)', '→ 思考强度：中（默认）')}</text>{/if}
 
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('no small label when the service offers no levels', '服务没有强度可选时，浮窗不显示小牌子')}</text>
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('default = used when you do not pick one', '默认 = 你没另选时用的那一档')}</text>
@@ -175,7 +175,6 @@
           {#if phase >= 2}
             <line x1="195" y1="190" x2="392" y2="312" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#tlArrow)" />
             <circle cx="195" cy="190" r="3" fill="var(--accent)" /><circle cx="392" cy="312" r="3" fill="var(--accent)" />
-            <text x="384" y="250" class="detail" fill="var(--accent)">{t('the setting card → the small label', '设置卡 → 小牌子')}</text>
           {/if}
 
           <rect x="90" y="288" width="540" height="76" rx="14" fill="var(--bg)" stroke="var(--fg)" />
@@ -186,6 +185,7 @@
             <rect data-think-label x="392" y="306" width="222" height="34" rx="17" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="503" y="328" text-anchor="middle" class="detail">{capsule('setting')}</text>
           {/if}
+          {#if phase >= 2}<text x="384" y="298" class="detail" fill="var(--accent)">{t('→ Thinking level: Medium (default)', '→ 思考强度：中（默认）')}</text>{/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('no small label when the service offers no levels', '服务没有强度可选时，浮窗不显示小牌子')}</text>
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('default = used when you do not pick one', '默认 = 你没另选时用的那一档')}</text>
         {/if}
