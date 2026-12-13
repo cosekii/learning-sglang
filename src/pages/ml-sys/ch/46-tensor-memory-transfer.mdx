@@ -19,6 +19,8 @@ Step 2 follows NVIDIA PTX ISA 9.5 §§5.5.1, 5.5.3.1 and 5.5.8 from the CUDA 13.
 
 Step 3 follows NVIDIA PTX ISA 9.5 `cp.async.bulk.tensor`, together with `Awesome-ML-SYS-Tutorial/kernels/data_layout.md:501,503-509`. The instruction applies Step 2's descriptor at `{0,0}` and issues one copy for the whole tile, not one instruction per row or one claimed physical transaction. The destination holds 128 × 128 B = 16,384 B = 16 KiB and keeps the same row and column labels. The stage calls the destination small on-chip storage and does not claim a particular physical layout. Exact PTX operands, asynchronous completion, read visibility, physical swizzle, transfer counts, bandwidth and elapsed time remain outside this step. No instruction, kernel, model or GPU ran.
 
+Step 4 follows the same PTX instruction's asynchronous-copy and mbarrier rules. The requesting program continues after issuing the copy. The program initializes the mbarrier and arranges expect-tx for 16,384 B; completion performs `complete_tx` with the copied-byte count. The later calculation uses `mbarrier.test_wait` or `mbarrier.try_wait` before reading. The stage calls this sequence `started → gathered → all bytes arrived → read` and keeps the exact PTX and wait instructions in the deep dive. Reading before completion is undefined behavior, shortened on stage to `do not read`. The instruction requires `sm_90` or newer. No instruction, kernel, model or GPU ran.
+
 </details>
 
 <details class="i18n-zh">
@@ -29,5 +31,7 @@ Step 3 follows NVIDIA PTX ISA 9.5 `cp.async.bulk.tensor`, together with `Awesome
 第 2 步依据 CUDA 13.5 存档中的 NVIDIA PTX ISA 9.5 §§5.5.1、5.5.3.1、5.5.8，以及 CUDA Driver API 13.5 的 `cuTensorMapEncodeTiled`。实际 tensor map 是 128-byte 不透明对象，舞台上的四字段卡只是简化的教学视图。base 是 `A[0,0]` 的符号地址，要求按 16 bytes 对齐。descriptor 的维度顺序是 `globalDim = {4,096, 128}` 和 `boxDim = {64, 128}`，单位都是元素。二维例的 global stride 是 `{8,192 B}`，不是 8,064 B 的未选间隔。`tensorCoords = {0, 0}` 是独立的 box 起点输入。在这个非交织、逐项遍历的例子中，`addr(c,r) = base + c × 2 B + r × 8,192 B`，重现第 1 步的每个行起点。这些字段满足文档中的维数、大小和对齐限制；`elementStrides = {1,1}` 只在深入讲解中说明。本例没有编码 descriptor，也没有发起拷贝、模型、kernel 或 GPU。swizzle、shared-memory 布局、异步完成和性能仍不在本步范围内。
 
 第 3 步依据 NVIDIA PTX ISA 9.5 的 `cp.async.bulk.tensor`，以及 `Awesome-ML-SYS-Tutorial/kernels/data_layout.md:501,503-509`。这条指令在 `{0,0}` 使用第 2 步的 descriptor，为整个 tile 发起一次拷贝，不是每行一条指令，也不声称只有一次物理 transaction。目的地有 128 × 128 B = 16,384 B = 16 KiB，并保留同样的行列标签。舞台把目的地称为芯片内的小存储，不指定物理布局。准确 PTX 操作数、异步完成、读取可见性、物理 swizzle、搬运次数、带宽和耗时都不在本步范围内。本例没有运行指令、kernel、模型或 GPU。
+
+第 4 步依据同一条 PTX 指令的异步拷贝和 mbarrier 规则。发起程序在发出拷贝后继续工作。程序先初始化 mbarrier 并设置 16,384 B 的 expect-tx；完成时按实际拷贝字节数执行 `complete_tx`。后续计算用 `mbarrier.test_wait` 或 `mbarrier.try_wait` 等待后才读取。舞台把顺序写成 `开始 → 收拢 → 全部字节到达 → 读取`，准确 PTX 和等待指令留在深入讲解。完成前读取是 undefined behavior，舞台简写为「不要读取」。这条指令要求 `sm_90` 或更新架构。本例没有运行指令、kernel、模型或 GPU。
 
 </details>

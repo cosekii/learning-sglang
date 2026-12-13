@@ -234,7 +234,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
               if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
             }
           }
-        } else {
+        } else if (STEP === 3) {
           const expected = {
             'saved-rule': phase === 0 ? 'current' : 'located',
             'copy-instruction': phase === 0 ? 'waiting' : phase === 1 ? 'current' : 'issued',
@@ -273,6 +273,46 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (phase === FINAL_PHASE) {
             for (const required of ['TMA', lang === 'zh' ? '一条拷贝指令' : 'one copy instruction', width < 600 ? '(0,0)' : '(0, 0)', '16 KiB', '16,384 B', lang === 'zh' ? '小存储' : width < 600 ? 'SMALL' : 'small', lang === 'zh' ? '分开' : 'separated', lang === 'zh' ? '同样' : 'same']) {
               if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+          }
+        } else {
+          const asyncCopy = state.mechanism.find((m) => m.kind === 'async-copy');
+          const smem = state.mechanism.find((m) => m.kind === 'smem-tile');
+          const done = state.mechanism.find((m) => m.kind === 'done-signal');
+          const reader = state.mechanism.find((m) => m.kind === 'reader');
+          const expected = {
+            'async-copy': phase === 0 ? 'current' : 'started',
+            'smem-tile': phase === 0 ? 'waiting' : phase === 1 ? 'current' : 'gathered',
+            'done-signal': phase === 2 ? 'current' : 'reported',
+            reader: phase < 3 ? 'waiting' : 'current',
+          };
+          for (const [kind, expectedState] of Object.entries(expected)) {
+            if (kind === 'done-signal' && phase < 2) {
+              if (done) fail(scope, `phase ${phase} done signal appeared early`);
+              continue;
+            }
+            const record = state.mechanism.find((m) => m.kind === kind);
+            if (record?.state !== expectedState) fail(scope, `phase ${phase} ${kind}=${record?.state}, expected ${expectedState}`);
+          }
+          if (asyncCopy?.value !== '1|whole-tile') fail(scope, `async copy=${asyncCopy?.value}`);
+          if (smem?.value !== String(phase >= 1 ? 16384 : 0)) fail(scope, `gathered bytes=${smem?.value}`);
+          if (phase >= 2) {
+            const expectedDone = NEGATIVE ? 16385 : 16384;
+            if (done?.value !== String(expectedDone)) fail(scope, `done bytes=${done?.value}, expected ${expectedDone}`);
+          }
+          if (reader?.value !== 'may-read') fail(scope, `reader=${reader?.value}`);
+          const currentTargets = state.mechanism.filter((m) => m.state === 'current' && ['async-copy', 'smem-tile', 'done-signal', 'reader'].includes(m.kind));
+          const expectedCurrent = ['async-copy', 'smem-tile', 'done-signal', 'reader'][phase];
+          if (currentTargets.length !== 1 || currentTargets[0]?.kind !== expectedCurrent) fail(scope, `phase ${phase} current=${currentTargets.map((m) => m.kind)}, expected ${expectedCurrent}`);
+          const highlighted = state.mechanism.filter((m) => m.highlighted);
+          if (highlighted.length !== 1 || highlighted[0]?.kind !== expectedCurrent) fail(scope, `phase ${phase} visible highlight=${highlighted.map((m) => m.kind)}, expected ${expectedCurrent}`);
+          if (highlighted.some((m) => !state.accentStroke || m.textFill !== state.accentStroke)) fail(scope, `phase ${phase} highlight colour=${highlighted.map((m) => m.textFill)}, accent=${state.accentStroke}`);
+          if (state.mechanism.filter((m) => m.kind === 'blue-key').length !== 1) fail(scope, `phase ${phase} blue key missing`);
+          if (state.visibleText.includes('cp.async.bulk.tensor')) fail(scope, 'PTX identifier leaked onto the single-term stage');
+          if (phase < FINAL_PHASE && state.visibleText.includes('may read the tile') && phase < 3) fail(scope, `phase ${phase} read allowed too early`);
+          if (phase === FINAL_PHASE) {
+            for (const required of [lang === 'zh' ? '异步' : 'asynchronous', '16,384 B', '16 KiB', lang === 'zh' ? '完成' : 'done', lang === 'zh' ? '后续计算' : 'later calculation', lang === 'zh' ? '已等待' : 'waited', lang === 'zh' ? '全部字节到达' : 'all bytes arrived']) {
+              if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
             }
           }
         }
@@ -336,7 +376,7 @@ async function seamEntry(lang) {
       const constructedMarker = lang === 'zh' ? '构造字段' : 'constructed fields';
       if (!current.visibleText.includes(constructedMarker)) fail(scope, `stage missing ${constructedMarker}`);
       seamEntries.push({ scope, lang, previousCaption: previous.captionText, currentCaption: current.captionText, constructedMarker, handoff: true });
-    } else {
+    } else if (STEP === 3) {
       await page.goto(`${BASE}?step=2`);
       await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
       await page.goto(`${BASE}?step=2`);
@@ -347,6 +387,20 @@ async function seamEntry(lang) {
       await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '2' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
       const current = await page.evaluate(stateExpression);
       for (const required of ['TMA', lang === 'zh' ? '一条拷贝指令' : 'one copy instruction', '16,384 B', '16 KiB']) if (!current.visibleText.includes(required)) fail(scope, `Step 3 missing ${required}`);
+      const constructedMarker = lang === 'zh' ? '教学例' : 'teaching example';
+      if (!current.visibleText.includes(constructedMarker)) fail(scope, `stage missing ${constructedMarker}`);
+      seamEntries.push({ scope, lang, previousCaption: previous.captionText, currentCaption: current.captionText, constructedMarker, handoff: true });
+    } else {
+      await page.goto(`${BASE}?step=3`);
+      await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
+      await page.goto(`${BASE}?step=3`);
+      await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '2' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
+      const previous = await page.evaluate(stateExpression);
+      if (!previous.visibleText.includes(lang === 'zh' ? '分开的行段现在组成一个 16 KiB tile' : 'The separated rows now form one 16 KiB tile')) fail(scope, 'Step 3 lost the gathered-tile recap');
+      await page.goto(`${BASE}?step=4`);
+      await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '3' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
+      const current = await page.evaluate(stateExpression);
+      for (const required of [lang === 'zh' ? '异步' : 'asynchronous', '16,384 B', '16 KiB', lang === 'zh' ? '后续计算' : 'later calculation']) if (!current.visibleText.includes(required) && !current.captionText.includes(required)) fail(scope, `Step 4 missing ${required}`);
       const constructedMarker = lang === 'zh' ? '教学例' : 'teaching example';
       if (!current.visibleText.includes(constructedMarker)) fail(scope, `stage missing ${constructedMarker}`);
       seamEntries.push({ scope, lang, previousCaption: previous.captionText, currentCaption: current.captionText, constructedMarker, handoff: true });
@@ -423,6 +477,13 @@ async function deepEntry(lang, width, height) {
       }
       if (!record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');
       if (record.text.includes('complete_tx') || record.text.includes('expect-tx')) fail(scope, 'completion details leaked into gather-only deep dive');
+    }
+    if (STEP === 4) {
+      for (const required of ['cp.async.bulk.tensor.2d', 'mbarrier', 'complete_tx', 'expect-tx', '16,384', 'sm_90']) {
+        if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
+      }
+      if (!record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');
+      if (!record.text.includes(lang === 'zh' ? '已等待' : 'waited')) fail(scope, 'deep completion outcome missing');
     }
     await page.press('Tab');
     const tabInside = await page.evaluate(`document.querySelector('#deep-panel').contains(document.activeElement)`);

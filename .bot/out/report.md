@@ -21,6 +21,24 @@
 视觉 #4/#5 仍开（VLM 七组 No、全部 Yes），DOM/颜色不算视觉通过，Ch.43 保持 `ready:false`、不称完成。
 build 135、transcript 6 步 0 flag、readability 两步 0、deep／zh、三宽 mobile、diff --check 全过、NEG exit=1 无残留；已推新 `[d]` 提交。
 
+---
+
+## 2026-12-13 15:48 PST · lane k2 · ML Systems Ch.46 Step 4：完成信号后才能读取
+
+- **范围与选单**：开始 HEAD＝`ed153c1f`，工作树干净；按本轮指定制作 **Ch.46 Step 4** 和 Step 3→4 接缝，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/ml-sys/chapters.ts` 与 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
+- **机制与来源**：固定 NVIDIA PTX ISA 9.5 `cp.async.bulk.tensor`、异步拷贝和 mbarrier 完成规则。可见舞台只引入 **asynchronous** 一个新术语：拷贝现在开始、稍后完成，发起程序继续；同一个 16 KiB tile 收拢后仍不能读；TMA 报告全部 16,384 B 到达；后续计算等待完成信号后才读取。终相保留 `started → gathered → all bytes arrived → read`，不提出下一章问题。
+- **图外实现**：双语 deep 给出准确 `cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes.tile` 形式，说明初始化、16,384 B expect-tx、complete_tx 和 `mbarrier.test_wait`／`try_wait`。这些字段以及 PTX、mbarrier、swizzle 不进可见舞台。完成前读取是 undefined behavior，舞台写「不要读取」。没有运行指令、kernel、模型或 GPU。
+- **复审与易读**：fallback reviewer **GO，无 scoped must-fix，R1–R6 12/12，原评分项无扣分**。R1：「程序发起拷贝后继续工作；后续计算等完成信号，再读 tile。」探针证明前 0–2 相不允许读取，第 2 相完成报告时仍在等待，第 3 相才变为可读取；reduced-motion 直接到完整终相。该分数来自 source／live-DOM 复审，不是协调 verdict、真人儿童冷读或人工视觉验收。
+- **最终机械门**：最终 `ready:false` 树上 `npm run build` **135 页**通过。Ch.46 transcript 连跑两次 SHA-256 均为 `674aff4e5de83073e064a306039ef12ad0993fc6a0e37e2e5bf927db91241558`，**4 步、0 flags**；Step 4 readability **0 机械问题**；deep-check **ok（4 steps）**；zh-check **all clear**；英文整章及中文 Step 4 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 检查临时使用 `ready:true`，结束后已恢复并移除生成索引。
+- **逐相、接缝、drawer 与回归**：`.bot/out/ml46-audit/report-s4.json` 记录 **13 stage entries、44 ordinary＋2 reduced＝46 stage states、2 seam entries、8 deep entries、`failures=[]`**。覆盖英中桌面、英中三宽手机、direct／previous、reduced-motion 和英中四宽 drawer；逐相核对 async copy→gather→done→read、计数值、caption／ARIA、出界／重叠、颜色变量、字号、手机控件和 drawer 焦点／公式／表格。最低可见 SVG 桌面 **11.578125 CSS px**、手机 **10 CSS px**，手机 controls 最大底边 **843.34375 px**。Step 3 回归 **46 states、2 seam、8 deep、`failures=[]`**。`NEGATIVE=1 ENTRY=previous SKIP_DEEP=1 STEP=4 TOTAL=4 OUT=.bot/out/ml46-negative-s4/ ...` 在 3 个入口均检出 `16,384 ≠ 16,385`，shell 断言退出码严格为 **1**。
+- **图像、环境与剩余**：代表图 `.bot/out/ml46-audit/s4-en-1440-direct-final.png` 与 `s4-zh-390-direct-final.png` 已生成并验明 `04 / 04` 和终相；当前模型不支持 PNG 输入，**人工 PNG 目检与真实儿童冷读 unrun**。未运行真实模型、GPU、CI、全站回归或辅助技术。复看前运行 `npx astro dev --background --port 4329`，打开 `http://localhost:4329/learning-sglang/ml-sys/ch/46-tensor-memory-transfer/?step=4`。下一单元可讲物理 swizzle；本章仍不自行改为 ready。
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.46 Step 4，演示发起程序继续、tile 收拢、16,384 B 完成报告、等待后读取的顺序。
+fallback reviewer GO，source／DOM 自评 12/12、无评分项扣分；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 46 stage states＋2 seam＋8 deep states 零失败，Step 3 回归通过，负控退出码 1。
+人工 PNG 目检与真实儿童冷读 unrun；Ch.46 保持 `ready:false`。
+
+---
 ## lane d · 2026-12-13 15:34 · Ch.11 签名句移到 In code、冷读如实分「下载／自装」、探针负控加 try/finally 清理
 
 - **更正 15:22／15:26 段的冷读通过说法**：report 里「EN/ZH 两步都答对」不成立。ZH 代理本轮（改问「能下载吗／能自己装吗」）答「不能；不能」，把「不能自己装」误说成「不能下载」；实现是**能下载 DMG，只是不能自己装**。EN 代理这次能分开作答，ZH 不计为通过。

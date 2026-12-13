@@ -6,7 +6,7 @@
   import type { Deep } from '../../deep';
   import {
     TMA_ADDRESS_SPAN_BYTES, TMA_ADDRESS_SPAN_MIB_TEXT, TMA_BASE_ALIGNMENT_BYTES, TMA_BYTES_PER_VALUE,
-    TMA_COPY_INSTRUCTION_COUNT,
+    TMA_COMPLETE_TX_BYTES, TMA_COPY_INSTRUCTION_COUNT,
     TMA_DESCRIPTOR_BOX_DIM, TMA_DESCRIPTOR_BOX_START, TMA_DESCRIPTOR_GLOBAL_DIM,
     TMA_GLOBAL_COLUMNS, TMA_GLOBAL_ROWS, TMA_PAYLOAD_BYTES, TMA_PAYLOAD_KIB,
     TMA_ROW_STRIDE_BYTES, TMA_SAMPLE_ROWS, TMA_SEGMENT_BYTES,
@@ -113,6 +113,32 @@
       phoneZh: '128 个分开行段 → 一个 16 KiB tile',
     },
   ];
+  const completionActions: Localized[] = [
+    {
+      en: 'Asynchronous means the copy starts now and finishes later; the requesting program continues.',
+      phoneEn: 'asynchronous = starts now, finishes later',
+      zh: '异步就是现在开始、稍后完成，发起程序可以继续。',
+      phoneZh: '异步 = 现在开始，稍后完成',
+    },
+    {
+      en: 'The 16 KiB tile is gathered, but the later calculation still cannot read it.',
+      phoneEn: '16 KiB gathered · later calculation cannot read',
+      zh: '16 KiB tile 已收拢，但后续计算仍不能读取。',
+      phoneZh: '16 KiB 已收拢 · 后续计算仍不能读',
+    },
+    {
+      en: 'TMA reports all 16,384 B arrived with a done signal.',
+      phoneEn: 'done signal = all 16,384 B arrived',
+      zh: 'TMA 用完成信号报告全部 16,384 B 到达。',
+      phoneZh: '完成信号 = 全部 16,384 B 到达',
+    },
+    {
+      en: 'After waiting for that signal, the later calculation may read the tile.',
+      phoneEn: 'later calculation waited → may read',
+      zh: '后续计算等到该信号后，才能读取 tile。',
+      phoneZh: '后续计算已等待 → 可以读取',
+    },
+  ];
   const steps = [{
     caption: `A0 → C0 (Ch. 45 Step 4): a larger tile shows the same addressing problem.`,
     captionZh: `A0 → C0（第 45 章第 4 步）：更大的 tile 展示同样的寻址问题。`,
@@ -125,6 +151,10 @@
     caption: `One TMA instruction gathers the separated tile into small on-chip storage.`,
     captionZh: `一条 TMA 指令把分开的 tile 收进芯片内的小存储。`,
     actions: copyActions, desktopH: 620, phoneH: 368,
+  }, {
+    caption: `An asynchronous copy finishes before the later calculation reads.`,
+    captionZh: `异步拷贝完成后，后续计算才能读取 tile。`,
+    actions: completionActions, desktopH: 560, phoneH: 368,
   }];
 
   let step = $state(0);
@@ -194,7 +224,12 @@
   const savedRuleState = $derived(phase === 0 ? 'current' : 'located');
   const copyInstructionState = $derived(phase === 0 ? 'waiting' : phase === 1 ? 'current' : 'issued');
   const copyPacketState = $derived(phase === 2 ? 'current' : 'gathered');
-  const smemTileState = $derived(phase < 3 ? 'waiting' : 'current');
+  const smemTileState = $derived(step === 3
+    ? phase === 0 ? 'waiting' : phase === 1 ? 'current' : 'gathered'
+    : phase < 3 ? 'waiting' : 'current');
+  const asyncCopyState = $derived(phase === 0 ? 'current' : 'started');
+  const doneSignalState = $derived(phase < 2 ? 'waiting' : phase === 2 ? 'current' : 'reported');
+  const readerState = $derived(phase < 3 ? 'waiting' : 'current');
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
@@ -592,6 +627,111 @@
         {/if}
         <text x="150" y={H - 10} class="footnote" text-anchor="middle">{t('teaching example · transfer count not shown · no GPU ran', '教学例 · 未显示搬运次数 · 未运行 GPU')}</text>
       {/if}
+
+      {#if step === 3 && !phone}
+        <text x="20" y="32" class="title">{t('When may the later calculation read?', '后续计算何时才能读取？')}</text>
+        <text x="20" y="56" class="label">{t('asynchronous = starts now, finishes later', '异步 = 现在开始，稍后完成')}</text>
+        <text x="20" y="82" class="action">{actionText}</text>
+
+        <rect x="20" y="106" width="220" height="250" rx="12" fill="var(--panel)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2.5 : 1} />
+        <text x="36" y="132" class="boxtitle">{t('TMA COPY', 'TMA 拷贝')}</text>
+        <text x="36" y="154" class="small">{t('same copy as Step 3', '与第 3 步同一次拷贝')}</text>
+        <g class:current-field={asyncCopyState === 'current'} data-mech="async-copy" data-state={asyncCopyState} data-values={`${TMA_COPY_INSTRUCTION_COUNT}|whole-tile`}>
+          <text x="36" y="196" class="mono">{t('copy started', '拷贝已开始')}</text>
+          <text x="36" y="222" class="small">{t('requesting program', '发起拷贝的程序')}</text>
+          <text x="36" y="246" class="small">{t('continues', '继续工作')}</text>
+          <text x="36" y="292" class="small strong">{TMA_COPY_INSTRUCTION_COUNT} {t('instruction · whole tile', '条指令 · 整个 tile')}</text>
+        </g>
+
+        <rect x="260" y="106" width="220" height="250" rx="12" fill="var(--panel)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2.5 : 1} />
+        <text x="276" y="132" class="boxtitle">{t('SMALL ON-CHIP STORAGE', '芯片内的小存储')}</text>
+        <text x="276" y="154" class="small">{t('for later tile calculations', '供后续 tile 计算读取')}</text>
+        <g class:current-field={smemTileState === 'current'} data-mech="smem-tile" data-state={smemTileState} data-values={phase >= 1 ? TMA_PAYLOAD_BYTES : 0}>
+          {#if phase === 0}
+            <text x="276" y="196" class="mono">{t('not gathered', '尚未收拢')}</text>
+            <text x="276" y="222" class="small">{t('do not read', '不要读取')}</text>
+          {:else}
+            <text x="276" y="196" class="mono">128 {t('rows gathered', '行已收拢')}</text>
+            <text x="276" y="226" class="mono">128 × {TMA_SEGMENT_BYTES} B</text>
+            <text x="276" y="250" class="mono">= {fmt(TMA_PAYLOAD_BYTES)} B = {TMA_PAYLOAD_KIB} KiB</text>
+            <rect x="292" y="276" width="156" height="32" rx="6" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2 : 1} />
+            <text x="370" y="298" class="small strong" text-anchor="middle">{TMA_PAYLOAD_KIB} KiB tile</text>
+            <text x="276" y="334" class="small">{t('same values, same labels', '同样的值，同样的标签')}</text>
+          {/if}
+        </g>
+
+        <rect x="500" y="106" width="200" height="250" rx="12" fill="var(--panel)" stroke="var(--line)" />
+        <text x="516" y="132" class="boxtitle">{t('LATER CALCULATION', '后续计算')}</text>
+        <text x="516" y="154" class="small">{t('uses this tile', '使用这个 tile')}</text>
+        {#if phase >= 2}
+          <g class:current-field={doneSignalState === 'current'} data-mech="done-signal" data-state={doneSignalState} data-values={TMA_COMPLETE_TX_BYTES}>
+            <text x="516" y="196" class="mono">{t('done signal', '完成信号')}</text>
+            <text x="516" y="222" class="small">{t('all bytes arrived', '全部字节到达')}</text>
+            <text x="516" y="246" class="mono">{fmt(TMA_COMPLETE_TX_BYTES)} B</text>
+          </g>
+        {/if}
+        <g class:current-field={readerState === 'current'} data-mech="reader" data-state={readerState} data-values="may-read">
+          <text x="516" y="292" class="mono">{phase >= 3 ? t('waited for done', '已等待完成信号') : t('waiting', '等待中')}</text>
+          <text x="516" y="318" class="small strong">{phase >= 3 ? t('may read the tile', '可以读取 tile') : t('do not read', '不要读取')}</text>
+        </g>
+        <text x="250" y="250" class="total" text-anchor="middle" style={`fill:${phase === 1 ? 'var(--accent)' : 'var(--muted)'}`}>→</text>
+        <text x="490" y="250" class="total" text-anchor="middle" style={`fill:${phase >= 2 ? 'var(--accent)' : 'var(--muted)'}`}>→</text>
+
+        <g data-mech="blue-key">
+          <rect x="20" y="382" width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="38" y="393" class="legend">{t('blue = the current completion object', '蓝色 = 当前完成对象')}</text>
+        </g>
+        {#if phase >= 1}
+          <text x="20" y="426" class="mono">128 {t('rows', '行')} × {TMA_SEGMENT_BYTES} B = {fmt(TMA_PAYLOAD_BYTES)} B = {TMA_PAYLOAD_KIB} KiB</text>
+        {/if}
+        {#if phase >= 2}
+          <text x="20" y="462" class="mono">{t('done = all bytes of this tile arrived', '完成 = 这个 tile 的全部字节到达')} · {fmt(TMA_COMPLETE_TX_BYTES)} B</text>
+        {/if}
+        {#if phase === FINAL_PHASE}
+          <text x="20" y="498" class="small strong">{t('started → gathered → all bytes arrived → read', '开始 → 收拢 → 全部字节到达 → 读取')}</text>
+        {/if}
+        <text x="360" y={H - 26} class="footnote" text-anchor="middle">{t('the done count matches the whole tile · reading before it is not allowed', '完成计数与整个 tile 相同 · 在此之前不能读取')}</text>
+        <text x="360" y={H - 10} class="footnote" text-anchor="middle">{t('teaching example · no hardware, kernel or model ran', '教学例 · 未运行硬件、kernel 或模型')}</text>
+      {:else if step === 3}
+        <text x="8" y="24" class="title">{t('When may calculation read?', '后续计算何时能读？')}</text>
+        <text x="8" y="44" class="label">{t('asynchronous = starts now, finishes later', '异步 = 现在开始，稍后完成')}</text>
+        <text x="8" y="64" class="action">{actionText}</text>
+        <g data-mech="blue-key">
+          <rect x="244" y="16" width="8" height="8" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="257" y="23" class="tiny">{t('blue=now', '蓝=当前')}</text>
+        </g>
+
+        <rect x="6" y="76" width="288" height="62" rx="8" fill="var(--panel)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2 : 1} />
+        <text x="14" y="93" class="boxtitle">{t('TMA COPY · STARTED', 'TMA 拷贝 · 已开始')}</text>
+        <g class:current-field={asyncCopyState === 'current'} data-mech="async-copy" data-state={asyncCopyState} data-values={`${TMA_COPY_INSTRUCTION_COUNT}|whole-tile`}>
+          <text x="14" y="113" class="tiny">{t('requesting program continues', '发起程序继续工作')}</text>
+          <text x="14" y="131" class="tiny">{TMA_COPY_INSTRUCTION_COUNT} {t('instruction · whole tile', '条指令 · 整个 tile')}</text>
+        </g>
+
+        <rect x="6" y="146" width="288" height="84" rx="8" fill="var(--panel)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2 : 1} />
+        <text x="14" y="163" class="boxtitle">{t('SMALL ON-CHIP STORAGE', '芯片内的小存储')}</text>
+        <g class:current-field={smemTileState === 'current'} data-mech="smem-tile" data-state={smemTileState} data-values={phase >= 1 ? TMA_PAYLOAD_BYTES : 0}>
+          {#if phase === 0}
+            <text x="14" y="188" class="tiny">{t('not gathered · do not read', '尚未收拢 · 不要读取')}</text>
+          {:else}
+            <text x="14" y="185" class="mono">128 × {TMA_SEGMENT_BYTES} B = {TMA_PAYLOAD_KIB} KiB</text>
+            <text x="14" y="205" class="tiny">{t('gathered · same labels', '已收拢 · 同样的标签')}</text>
+            <text x="14" y="223" class="tiny">{t('do not read before the wait', '等待完成前不要读取')}</text>
+          {/if}
+        </g>
+
+        <rect x="6" y="238" width="288" height="88" rx="8" fill="var(--panel)" stroke="var(--line)" />
+        <text x="14" y="255" class="boxtitle">{t('LATER CALCULATION', '后续计算')}</text>
+        {#if phase >= 2}
+          <g class:current-field={doneSignalState === 'current'} data-mech="done-signal" data-state={doneSignalState} data-values={TMA_COMPLETE_TX_BYTES}>
+            <text x="14" y="279" class="tiny">{t('done: all bytes arrived', '完成：全部字节到达')} · {fmt(TMA_COMPLETE_TX_BYTES)} B</text>
+          </g>
+        {/if}
+        <g class:current-field={readerState === 'current'} data-mech="reader" data-state={readerState} data-values="may-read">
+          <text x="14" y="305" class="tiny">{phase >= 3 ? t('waited → may read the tile', '已等待 → 可以读取 tile') : t('waiting · do not read', '等待中 · 不要读取')}</text>
+        </g>
+        <text x="150" y={H - 10} class="footnote" text-anchor="middle">{t('teaching example · read only after the done wait', '教学例 · 等完成信号后再读')}</text>
+      {/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} {caption} {captionZh}
@@ -600,21 +740,27 @@
 
 <style>
   .current-field, .current-field text { fill: var(--accent); }
-  .viz[data-animation-step="2"] .title { font-size: 19px; font-weight: 650; fill: var(--fg); }
-  .viz[data-animation-step="2"] .action { font-weight: 650; }
+  .viz[data-animation-step="2"] .title,
+  .viz[data-animation-step="3"] .title { font-size: 19px; font-weight: 650; fill: var(--fg); }
+  .viz[data-animation-step="2"] .action,
+  .viz[data-animation-step="3"] .action { font-weight: 650; }
   @media (min-width: 601px) {
     .mono, .boxtitle, .tag, .footnote, .tiny { font-size: 12px; }
     .viz[data-animation-step="1"] :is(.mono, .boxtitle, .tag, .footnote, .tiny, .legend, .small, .label, .action) { font-size: 14px; }
-    .viz[data-animation-step="2"] :is(.small, .label, .action) { font-size: 14px; }
-    .viz[data-animation-step="2"] .legend { font-size: 12px; }
+    .viz[data-animation-step="2"] :is(.small, .label, .action),
+    .viz[data-animation-step="3"] :is(.small, .label, .action) { font-size: 14px; }
+    .viz[data-animation-step="2"] .legend,
+    .viz[data-animation-step="3"] .legend { font-size: 12px; }
   }
   @media (max-width: 600px) {
     .canvas > svg { max-height: 368px; }
     .viz[data-animation-step="1"] .canvas > svg,
-    .viz[data-animation-step="2"] .canvas > svg { max-height: 368px; }
+    .viz[data-animation-step="2"] .canvas > svg,
+    .viz[data-animation-step="3"] .canvas > svg { max-height: 368px; }
     .title, .label, .action { font-size: 12px; }
     .mono, .boxtitle, .tag, .footnote, .tiny { font-size: 10px; }
-    .viz[data-animation-step="2"] .title { font-size: 14px; }
+    .viz[data-animation-step="2"] .title,
+    .viz[data-animation-step="3"] .title { font-size: 14px; }
     :global(.controls .buttons > .chapter) { max-width: 132px; }
   }
 </style>

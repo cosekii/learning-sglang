@@ -177,4 +177,67 @@ $$P=128\times(64\times2)=16{,}384\ \text{B}=16\ \text{KiB}$$
 
 ### 接下来
 
-后续步需要解释异步完成，以及后续计算何时能读取收拢的 tile。本步有意不讲这项机制，当前草稿也还没有后续步。本章保持未 ready；舞台以收拢结果收尾，不留下未回答的问题。
+第 4 步解释异步完成。发起程序在拷贝完成前继续工作，TMA 用完成信号报告全部 16,384 B 到达，后续计算等到该信号后才读取收拢的 tile。
+
+## 第 4 步 · 后续计算何时才能读取
+
+> **一句话：** 异步拷贝让发起程序继续工作；TMA 报告全部 16,384 B 到达后，后续计算结束等待，才能读取。
+
+### 图上是什么
+
+- 本步唯一的新术语是**异步**：拷贝现在开始、稍后完成。发起拷贝的程序可以继续工作，不必守在指令旁。拷贝、TMA、descriptor、tile 和芯片内的小存储都沿用第 3 步。
+- 下一相把同样 128 行收进同一个 16 KiB tile，后续计算仍看到「不要读取」。字节已经收进目的地，并不等于它可以直接使用这些字节。
+- 随后 TMA 报告**完成信号**：全部 16,384 B 到达。这个计数与整个 tile 相同，说明选中的字节全部到达，而不是一个不明数量的部分结果。此时后续计算仍在等待。
+- 最后一相，后续计算已经等到完成信号，可以读取 tile。终相保留完整链：`开始 → 收拢 → 全部字节到达 → 读取`。舞台不再提出新问题。
+
+### 公式和符号
+
+$$P=128\times(64\times2)=16{,}384\ \text{B}=16\ \text{KiB}$$
+
+$$\operatorname{completeCount}=P=16{,}384\ \text{B}$$
+
+$$\operatorname{readAfterWait}=\operatorname{wait}(\operatorname{completeCount}=P)$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $P$ | 整个 tile 中选中的字节 | 第 3 步的 128 行 × 128 B |
+| $\operatorname{completeCount}$ | 完成机制报告的已拷贝字节数 | 完成信号中的 16,384 B |
+| $\operatorname{readAfterWait}$ | 后续计算结束等待后的读取 | 终相：已等待，可以读取 |
+
+这个公式不测量耗时，也不表示发出拷贝和读取目的地可以任意排序：等待必须在读取之前。
+
+### 代入图上的数
+
+| 动画相位 | TMA 拷贝 | 芯片内的小存储 | 完成信号 | 后续计算 |
+|---|---|---|---|---|
+| 异步开始 | 一次整个 tile 的拷贝，发起程序继续 | 尚未收拢，不要读取 | 等待 | 等待 |
+| 收拢 | 拷贝继续 | 128 × 128 B = 16,384 B = 16 KiB | 等待 | 不要读取 |
+| 报告完成 | 拷贝已结束 | 16 KiB | 全部 16,384 B 到达 | 等待 |
+| 终态 | 开始状态仍在图上 | 16 KiB，同样的标签 | 16,384 B | 已等待，可以读取 |
+
+16,384 B 的完成计数来自第 3 步同一个 tile 数据量。本步不编造部分字节计数、搬运时长或硬件进度百分比。
+
+### 实现对应 · 图外内容
+
+这个二维 tile 从 global 到 shared::cta 的准确写法是：
+
+```ptx
+cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes.tile
+  [smemTile], [tensorMap, {0, 0}], [mbar];
+```
+
+`smemTile` 是 shared-memory 目的地。`tensorMap` 和 `{0,0}` 描述 global 源，没有单独的 `[srcMem]` 操作数。图上的白话「完成信号」对应 mbarrier 完成，不是另一个给用户看的消息对象。
+
+发出拷贝前，程序初始化 mbarrier，并设置 16,384 B 的 expect-tx transaction count。完成时以实际拷贝字节数执行 `complete_tx`。后续计算用 `mbarrier.test_wait` 或 `mbarrier.try_wait` 等待，然后才读取目的地。初始化、expect-tx 和等待指令**没有画在图上**。图上的「已等待」表示这些同步操作的可观察结果，不表示无需同步就能完成。
+
+这条指令要求 `sm_90` 或更新架构。本例使用 `.shared::cta.global`；反方向和其他 CTA-group 形式有不同操作数与完成规则。在完成前读取目的地是 undefined behavior，舞台简写为「不要读取」。
+
+### 来源和边界
+
+[NVIDIA PTX ISA 9.5 `cp.async.bulk.tensor`](https://docs.nvidia.com/cuda/archive/13.5.0/parallel-thread-execution/index.html#data-movement-and-conversion-instructions-cp-async-bulk-tensor) 给出异步指令、操作数和 mbarrier 完成机制。[异步拷贝规则](https://docs.nvidia.com/cuda/archive/13.5.0/parallel-thread-execution/index.html#data-movement-and-conversion-instructions-asynchronous-copy)禁止在完成前读取目的地。[mbarrier 完成规则](https://docs.nvidia.com/cuda/archive/13.5.0/parallel-thread-execution/index.html#data-movement-and-conversion-instructions-asynchronous-copy-completion-mechanisms-mbarrier)定义 expect-tx、complete-tx 和显式等待。
+
+**不在本步深入展开：** 物理 swizzle 映射、越界填充、cache hint、multicast、cluster 目的地、其他方向的 bulk-group 完成、实际搬运次数、带宽和耗时。动画是构造的语义过程。本例没有运行指令、kernel、模型或 GPU。
+
+### 接下来
+
+当前草稿在后续计算可以读取收拢的 tile 后结束。物理 swizzle 和后续 register／TMEM 消费者仍不在当前草稿内。舞台以完成读取收尾，不留下推迟回答的问题。
