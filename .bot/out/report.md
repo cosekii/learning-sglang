@@ -14932,4 +14932,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **scoped 硬门（dev 4346，收尾已停）**：`npm run build` **129 页**；`BOOK=voxt ONLY=39 npm run transcript -- http://localhost:4346/learning-sglang` **5 steps**，最终 SHA-256 `9558bf93df7edc712f90e3b51bca949342a6d44d021f4eacce5af2e8a06b0dc7`（Step 5 的 `⌘K search` 一行改变了文件；Step 4 内容未变）；Step 5 readability **0 mechanical**；deep-check **5 steps ok**；zh-check **all clear**；EN 整章与 `STEP=5 LANG=zh` 的 360／390／430 mobile 均 **no layout breaks**；`git diff --check` 通过；第 1 本受保护路径零 diff。
 - **边界与计数**：不是具名 finding，新增／关闭 **0／0**；没有图像输入、没有真实儿童或人眼实图，视觉通过不声明。脚本、矩阵与截图在 `.bot/out/voxt39-s4/`、`.bot/out/voxt39-s5/`（gitignore，不随提交）。
 - **提交**：`[d] Fit Step 5 phones and assert the setup audits`（组件、英中 deep、生成 transcript 与本报告），推 `origin/tutorials`。
-- **下一步（本线）**：不等复审；下一单元取下一个 ready 章 `find-search` 的冷读缺口。
+- **下一步（本线）**：不等复审；下一单元先补 Step 4／5 的 R6／#4／#5 与真实儿童冷读，再取下一个 ready 章 `find-search`。
+
+## lane d · 2026-12-12 21:45 · Step 5 脚注改回真实区别、显式 base 的 zh-check 与代理冷读
+
+- **复审指出的内容错误**：手机脚注原写「finishing and closing differ only in where they take you next」／「走完和关掉，只差在接下来带你去哪」，与 deep 的 `finishOnboarding`（清掉试用和已过的步）及桌面 `closing early does not lose a passed try` 矛盾，也踩了绝对词反例门。
+- **改法（桌面、手机、deep、断言同步）**：手机脚注改为 `Finish clears tries, then goes on; close keeps them`／「走完清掉试用并继续；关掉留下试用」；桌面脚注改为 `finishing clears the tries and goes to your page; closing keeps them`／「走完清掉试用并带你去选的那页；关掉留下试用」；英中 deep 的 `On the stage` 末条写明 finish 清掉 tries 和 passed 标记、close 保留，手机脚注一句话说同一区别。Step 5 矩阵新增 `footnote` 精确匹配（桌面／手机、英中四串）和桌面 `keepNote` 断言（`closing early does not lose a passed try`），64 states 复跑 **FAILURES=0**；负控仍 8/8 判 bad、**exit 1**。
+- **显式 base 的 zh-check**：上一节写的 `zh-check` 未带 `BASE`，脚本默认 4321；本轮按复审命令 `BASE=http://localhost:4346/learning-sglang BOOK=voxt ONLY=39 node scripts/zh-check.mjs` 重跑，输出 `ok setup-guide (5 steps)`、`all clear`。
+- **最终硬门（dev 4346，收尾已停）**：`npm run build` **129 页**；`BOOK=voxt ONLY=39 npm run transcript -- http://localhost:4346/learning-sglang` **5 steps**，SHA-256 `6bc8620143438488644406e43e2b8acbaed40852849cef89895810043b8de542`；Step 5 readability **0 mechanical**；deep-check **5 steps ok**；显式 base zh-check **all clear**；EN 整章与 `STEP=5 LANG=zh` 的 360／390／430 mobile 均 **no layout breaks**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **代理冷读（不是真实儿童）**：`.bot/out/voxt39-s5/coldread.mjs` 只喂 `newcomer: current transcript only` 的 Steps 1–5，问第 4 步下载什么、草稿／VAD 做什么，第 5 步 close／Finish 都写什么、两者区别、早关回到哪里。`qwen3:4b` 与 `qwen3:30b`、英中各一次共 **4 份**，四份都答出 `setup.done = true`、Finish 清掉试用并前进、close 保留试用、早关回到原步；4B 中文另把「已过的步」说得不够准，残留问题集中在 VAD／草稿机制、3.19 GB 大小和 try 与 session 的区别。原文在 `coldread.json`；R1 记 **2（代理）**，真实儿童仍 unrun。
+- **截图**：从最终工作树重拍 Step 4 与 Step 5 各 4 张，截图前断言 counter／phase（Step 4 `04 / 05`；Step 5 `05 / 05`、`done=true`、`next=hidden`）；`.bot/out/voxt39-s5/shots/en-390.png` SHA-256 `b86cbbb9…ddc`，中文 390 `8c3b0fcb…a304`；Step 4 目录同步刷新。没有图像输入，不声明视觉通过。
+- **EVAL 仍未完成**：Step 4 与 Step 5 的 **R6／#4／#5 和人眼实图仍 unrun**（本环境无图像输入，复审模型也无），机械门、矩阵和代理冷读不能替代。Step 4／5 保持未完成，不报 12/12 或 24/24；本单元不算完成。
+- **提交**：`[d] State the Finish and close difference on both footnotes`（组件、英中 deep、生成 transcript 与本报告），推 `origin/tutorials`。
+- **下一步（本线）**：先补 Step 4／5 的 R6／#4／#5 与真实儿童冷读，再取下一个 ready 章；不先开 `find-search`。

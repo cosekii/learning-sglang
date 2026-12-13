@@ -392,7 +392,7 @@
           {/if}
           <text x="24" y="202" class="detail">{t('closed early: back at step 4 this run', '早关：这次回到第 4 步')}</text>
 
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('finishing and closing differ only in where they take you next', '走完和关掉，只差在接下来带你去哪')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Finish clears tries, then goes on; close keeps them', '走完清掉试用并继续；关掉留下试用')}</text>
         {:else}
           <rect x="24" y="76" width="330" height="250" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="42" y="102" class="boxtitle">{t('TWO WAYS OUT', '两种离开')}</text>
@@ -421,7 +421,7 @@
           <text x="392" y="278" class="detail" fill="var(--muted)">{t('the shortcut-conflict prompt waits until the guide closes', '快捷键冲突提示等引导关掉再问')}</text>
           <text x="392" y="304" class="detail" fill="var(--muted)">{t('closing early does not lose a passed try', '早关不会丢掉已过的试用')}</text>
 
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('finishing takes you to the page you chose; closing just leaves', '走完带你去选的那页；关掉就只是退出')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('finishing clears the tries and goes to your page; closing keeps them', '走完清掉试用并带你去选的那页；关掉留下试用')}</text>
         {/if}
       {/if}
 
