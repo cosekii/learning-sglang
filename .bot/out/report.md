@@ -15781,3 +15781,19 @@ deep 双语、plan 与本报告同提交；PNG 与真实儿童冷读未跑。
 build 132、transcript、双 mobile、readability、deep-check、zh-check 均过；组件／caption／transcript 未改。
 deep 双语、plan 与本报告同提交；PNG 与真实儿童冷读未跑。
 至此 reviewer 列的五个陈旧接缝全部处理完（`update-checks`／`setup-guide`／`find-search`／`app-notices`／`notes`）。
+
+## lane d · 2026-12-13 07:58 · Ch.39 `setup-guide` Step 5：画出词典页自己的搜索框，接缝对象不再含糊
+
+- **起点**：HEAD＝`34a79503`，工作树干净。针对复审指出 Ch.39 的接缝仍把 `⌘K` 命令搜索误当 Ch.40 的页内搜索框，本轮只改 Ch.39：`SetupGuide.svelte`（Step 5 舞台、caption、ARIA、手机 H）、双语 deep、`plan-voxt.md:63`（第 39 行）、生成 transcript 与本报告。
+- **改法（用已有的 Finish → Dictionary 路径）**：`obMoreStep` 为 App enhancement 和 Dictionary 调 `finishOnboarding`（`onboarding_steps.go:247-259`），所以走完可以落到词典页。Step 5 终相（`phase >= 2`）新增构造预览面板：桌面上是「FINISH → DICTIONARY PAGE · preview」+ 一个 `search: meeting` 的搜索框；手机同款紧凑版。面板用 `data-role="dictionary-preview"`、搜索框用 `data-role="dict-search-field"`，并明写「构造预览：真正的词典页在走完后打开」。
+- **问答与对象区分**：caption EN「Closing or finishing writes done, so the guide stays away next time. Finish can open the Dictionary page; what does its search field mark?」ZH「关掉或走完都会写下「已完成」，下次不再自己打开。走完可以打开词典页；那里的搜索框会标出什么？」deep `Next` EN 明写「That page has its own search field, not the ⌘K command search.」ZH「那一页有自己的搜索框，不是 ⌘K 命令搜索。」——把 `⌘K` 命令搜索和 Ch.40 的页内搜索框分开。ARIA 第 5 条也补了这段预览说明。`plan-voxt.md:63` 改为「走完可以打开词典页；那里的搜索框会标出什么？见第 40 章 `find-search`。」
+- **接缝实测（三者一致 + 对象存在）**：强化后的 DOM 探针 `.bot/out/probe-sg.mjs`（1440×900，英中，Step 5 终相，打开 deep）：`dictionaryPreview=true`、`dictSearchField=true`、舞台含 `DICTIONARY PAGE／词典页` 与 `search field／搜索框`、next 链接指向 `/voxt/ch/find-search/`、deep `Next` 同时含「Dictionary page／词典页」和「command search／命令搜索」；Ch.40 Step 1 caption 作答「every match turns red／每一处都变红」。
+- **机械门（`ready:true` 正常跑）**：`npm run build` **132 页**；`BOOK=voxt ONLY=39 node scripts/transcript.mjs` → `setup-guide: 5 steps`、无 flag，Step 5 舞台含预览四行；`BOOK=voxt ONLY=39 npm run mobile` 与 `STEP=5 LANG=zh` 均 `no layout breaks at 360, 390, 430 px`（手机 H 由 236 增到 340 以容纳预览）；`BOOK=voxt ONLY=39 STEP=5 npm run readability` → `ok, 0 mechanical problem(s)`；`BOOK=voxt node scripts/deep-check.mjs 39` → `ok (5 steps)`；`BOOK=voxt ONLY=39 node scripts/zh-check.mjs` → `all clear`。
+- **证据边界**：机械门只证机械项；语义接缝与预览对象已 DOM 实测。PNG 视觉与真实儿童冷读仍 unrun。
+- **环境**：dev server 4329 收尾已停；本轮未留新建 `cdp-*` 目录；`cdp-mEuwmM`（07:16 起）、`cdp-xL77XC`（07:12）非本轮，保留。
+- **提交**：`[d] Show the Dictionary search field on setup-guide Step 5`，组件、双语 deep、plan、transcript 与本报告同一提交，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane d 修 Ch.39 `setup-guide` Step 5：用 Finish → Dictionary 路径在终相画出词典页自己的搜索框（`data-role=dict-search-field`，标为构造预览）。
+caption／deep 改问「词典页的搜索框会标出什么？」，并明写它不是 `⌘K` 命令搜索；`plan-voxt.md:63` 同步，transcript 重生成。
+强化探针断言预览与搜索框存在、next 指向 `find-search`、Ch.40 Step 1 作答；build 132、transcript、双 mobile、readability、deep-check、zh-check 均过。
+组件／deep／plan／transcript／报告同一提交；Ch.39 仍 `ready:true`；PNG 与真实儿童冷读未跑。

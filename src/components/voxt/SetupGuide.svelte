@@ -41,8 +41,8 @@
     caption: 'A 3.19 GB pack holds the speech model, its draft and the VAD. Models another ActNow app put on this Mac are offered first.',
     captionZh: '引导在后台下载 3.19 GB 的语音包：语音模型、它的草稿和 VAD。别的 ActNow 应用已经下好的模型会先拿来用。',
   }, {
-    caption: 'Closing or finishing writes done, so the guide stays away next time. Reopen it from Settings or Home; what does a search mark?',
-    captionZh: '关掉或走完都会写下「已完成」，下次不再自己打开。从设置或首页重新打开；搜索会标出什么？',
+    caption: 'Closing or finishing writes done, so the guide stays away next time. Finish can open the Dictionary page; what does its search field mark?',
+    captionZh: '关掉或走完都会写下「已完成」，下次不再自己打开。走完可以打开词典页；那里的搜索框会标出什么？',
   }];
 
   const ariaLabels = [{
@@ -58,8 +58,8 @@
     en: 'The models step offers models another ActNow app already downloaded, then the recommended pack of Qwen3-ASR 1.7B 8bit, its DFlash draft, a smaller model that guesses words ahead, and Silero VAD, which finds speech, 3.19 GB in 13 files, downloading in the background, and the remote language model set up in Settings.',
     zh: '模型这一步先提供别的 ActNow 应用已下好的模型，再是推荐的包：Qwen3-ASR 1.7B 8bit、它的 DFlash 草稿（更小的模型，先猜后面的词）和 Silero VAD（找出说话声），13 个文件共 3.19 GB，在后台下载；语言模型是远程的，在设置里配。',
   }, {
-    en: 'Closing the guide or finishing it writes setup done true; the next start shows no guide, it opens only from Settings, Home or the command palette, and a guide closed early returns to the step it was on this run.',
-    zh: '关掉引导或走完都会把「已完成」写成真；下次启动不再出现引导，只能从设置、首页或命令面板打开；中途关掉的引导在这次运行里回到原来那一步。',
+    en: 'Closing the guide or finishing it writes setup done true; the next start shows no guide, it opens only from Settings, Home or the command palette, and a guide closed early returns to the step it was on this run. The final phase adds a preview: Finish opens the Dictionary page, and that page\'s own search field is drawn here, different from the command palette.',
+    zh: '关掉引导或走完都会把「已完成」写成真；下次启动不再出现引导，只能从设置、首页或命令面板打开；中途关掉的引导在这次运行里回到原来那一步。最后一相加一个预览：走完会打开词典页，这一页自己的搜索框画在这里，和命令面板不是同一个。',
   }];
 
   const labels = [
@@ -87,7 +87,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [560, 560, 275, 275, 236] : [420, 470, 470, 470, 460])[step]);
+  const H = $derived((phone ? [560, 560, 275, 275, 340] : [420, 470, 470, 470, 460])[step]);
 
   const PHASE_COUNTS = [2, 3, 4, 4, 4];
   const PHASE_MS = 1100;
@@ -392,6 +392,14 @@
           {/if}
           <text x="24" y="202" class="detail">{t('closed early: back at step 4 this run', '早关：这次回到第 4 步')}</text>
 
+          {#if phase >= 2}
+            <rect data-role="dictionary-preview" x="10" y="212" width="280" height="92" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+            <text x="24" y="232" class="boxtitle">{t('FINISH → DICTIONARY PAGE', '走完 → 词典页')}</text>
+            <rect data-role="dict-search-field" x="24" y="240" width="252" height="26" rx="7" fill="var(--bg)" stroke="var(--line)" />
+            <text x="34" y="258" class="mono">{t('search: meeting', '搜索：meeting')}</text>
+            <text x="24" y="286" class="detail" fill="var(--muted)">{t('preview · the real page opens after Finish', '预览 · 真正的页在走完后打开')}</text>
+          {/if}
+
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Finish clears tries, then goes on; close keeps them', '走完清掉试用并继续；关掉留下试用')}</text>
         {:else}
           <rect x="24" y="76" width="330" height="250" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -420,6 +428,15 @@
           <text x="392" y="252" class="detail" fill="var(--muted)">{t('the welcome step may offer', '欢迎那步可能提供')} {VOXT_SETUP_LEGACY} {t('data to import', '数据来导入')}</text>
           <text x="392" y="278" class="detail" fill="var(--muted)">{t('the shortcut-conflict prompt waits until the guide closes', '快捷键冲突提示等引导关掉再问')}</text>
           <text x="392" y="304" class="detail" fill="var(--muted)">{t('closing early does not lose a passed try', '早关不会丢掉已过的试用')}</text>
+
+          {#if phase >= 2}
+            <rect data-role="dictionary-preview" x="24" y="332" width="672" height="98" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+            <text x="42" y="354" class="boxtitle">{t('FINISH → DICTIONARY PAGE · preview', '走完 → 词典页 · 预览')}</text>
+            <rect data-role="dict-search-field" x="42" y="362" width="300" height="28" rx="7" fill="var(--bg)" stroke="var(--line)" />
+            <text x="54" y="381" class="mono">{t('search: meeting', '搜索：meeting')}</text>
+            <text x="360" y="381" class="detail">{t("this page's own search field", '这一页自己的搜索框')}</text>
+            <text x="42" y="414" class="detail" fill="var(--muted)">{t('constructed preview: the real Dictionary page opens after Finish', '构造预览：真正的词典页在走完后打开')}</text>
+          {/if}
 
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('finishing clears the tries and goes to your page; closing keeps them', '走完清掉试用并带你去选的那页；关掉留下试用')}</text>
         {/if}

@@ -86,6 +86,7 @@ Step 5 shows the two ways out and what each writes.
 - A guide closed before the end reopens at the step it was left on, for the rest of this run: the in-memory try map and step survive until the app quits (`onboarding.go:110-118`). The phone stage keeps the text and omits the seven-dot strip.
 - The welcome step may offer data from `Voxt 1.x` for import (Ch. 21); the one-time shortcut-conflict prompt waits until the guide closes (`onboarding_steps.go:52-70`; `settings_shortcuts_family.go`; `docs/voxt-migration.md:85`). The phone stage omits both; they are here.
 - Finishing navigates to the page the reader chose and clears the tries and passed-step marks; closing simply leaves the window, so a passed try survives (`onboarding.go:127-132`). The phone footnote states this in one line.
+- The final phase adds a constructed preview `Finish → Dictionary page` with that page's own search field (`search: meeting`), so the handoff question has a visible object. The `⌘K` command search that reopens the guide is a different box; the preview shows the Dictionary page's search field, not the command search.
 
 ### In the sources
 
@@ -93,4 +94,4 @@ Step 5 shows the two ways out and what each writes.
 
 ### Next
 
-The guide is done; you can reopen it from Settings or Home. The app's own pages have a search box too: when you type a word, what does it mark?
+The guide is done; Finish can open the Dictionary page. That page has its own search field, not the ⌘K command search. When you type a word there, what does it mark?
