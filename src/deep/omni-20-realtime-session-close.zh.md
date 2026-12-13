@@ -79,3 +79,49 @@ $$l_A=l_L=30\ \mathrm{s}$$
 第 3 步让这次清理成功，跟随 `partial` 经过回答文字和状态事件，再读取 `session.closed` 和 WebSocket 1000。
 
 来源：`sglang_omni/serve/realtime/runtime.py:444-446,922-973`；`sglang_omni/serve/realtime/session_bridge.py:618-627`；`sglang_omni/serve/realtime/task_cleanup.py:8-36`；`sglang_omni/serve/realtime/types.py:88-97,119`；`tests/unit_test/serve/test_realtime_duplex_session.py:71-75,464-482`。
+
+## 第 3 步 · 成功后的关闭顺序
+
+> **一句话：** 清理成功后，回答以 `cancelled/client_closed` 结束，`session.closed` 带回客户端 id，随后 WebSocket 以 1000 关闭。
+
+### 图上是什么
+
+- 成功例子起初已经完成清理，回答文字是 `partial`，请求 id 是 `client_session.close`。runtime 仍在 `CLOSING`。
+- `response.output_text.done` 恰好携带 `text="partial"`。这是回答的最终文字事件，不是新生成的文字。
+- 随后 `response.done` 给出回答 `status="cancelled"` 和 `reason="client_closed"`。cancelled 表示客户端关闭了未完成回答。
+- `session.closed` 接着带回 `client_event_id="client_session.close"`。这个事件排队后，runtime 变为 `CLOSED`。
+- sender 按相同顺序发出这些终态事件，再发出 WebSocket `1000/client_closed`。这个纯文字例没有 `response.output_audio.done` 事件。
+
+### 公式
+
+$$T_{\mathrm{text}}<T_{\mathrm{response}}<T_{\mathrm{session}}<T_{\mathrm{socket}}$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---|---|
+| $T_{\mathrm{text}}$ | `response.output_text.done` | `text="partial"` | 公开成功测试 |
+| $T_{\mathrm{response}}$ | `response.done` | `cancelled/client_closed` | 公开成功测试 |
+| $T_{\mathrm{session}}$ | `session.closed` | `client_event_id="client_session.close"` | 公开成功测试 |
+| $T_{\mathrm{socket}}$ | WebSocket 关闭 | `1000/client_closed` | 公开成功测试 |
+
+这里的 $<$ 表示本例中客户端看到的顺序，不表示耗时。
+
+### 代入图上的数
+
+| 顺序 | 客户端看到的结果 | 精确 payload |
+|---:|---|---|
+| 1 | 回答文字终态 | `response.output_text.done.text="partial"` |
+| 2 | 回答状态终态 | `response.done.status="cancelled"`；reason 为 `client_closed` |
+| 3 | session 终态 | `session.closed.client_event_id="client_session.close"` |
+| 4 | 连接关闭 | WebSocket `1000/client_closed` |
+
+### 源码背景 · 未画出
+
+`finish_responses` 会跳过不可见或已有终态的回答。对这个可见的纯文字回答，它把 `TextFinished` 和 `ResponseFinished` 放入队列，不生成声音事件。`enqueue_terminal(Closed)` 保留 control 标记的回答终态，丢弃排队媒体。runtime 在 sender 发完队列前就变成 `CLOSED`，所以 runtime 状态和 socket 关闭是两个时点。
+
+WebSocket 1000 确认本例的正常协议关闭，不测量 GPU 显存，也不证明所有外部资源都已消失。
+
+### 接下来
+
+第 4 步另起失败例子，使用 `ScriptedAdapter(close_error="release failed")`。它不发出 `session.closed`，改由 fatal `cleanup_timeout` 和 WebSocket 1011 给出失败结果。
+
+来源：`sglang_omni/serve/realtime/runtime.py:950-973`；`sglang_omni/serve/realtime/output_buffer.py:336-386,388-429`；`sglang_omni/serve/realtime/projection.py:343-360`；`sglang_omni/serve/realtime/protocol.py:113-160`；`tests/unit_test/serve/test_realtime_duplex_session.py:464-482`。

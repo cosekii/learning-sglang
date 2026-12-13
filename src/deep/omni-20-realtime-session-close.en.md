@@ -79,3 +79,49 @@ Ch. 3 Step 9 covers reverse owner teardown and retained capacity after unconfirm
 Step 3 lets this cleanup succeed. It follows `partial` through the reply's text and status events, then `session.closed` and WebSocket 1000.
 
 Sources: `sglang_omni/serve/realtime/runtime.py:444-446,922-973`; `sglang_omni/serve/realtime/session_bridge.py:618-627`; `sglang_omni/serve/realtime/task_cleanup.py:8-36`; `sglang_omni/serve/realtime/types.py:88-97,119`; `tests/unit_test/serve/test_realtime_duplex_session.py:71-75,464-482`.
+
+## Step 3 · Success orders the close results
+
+> **In one line:** Successful cleanup finishes the reply with `cancelled/client_closed`, returns `session.closed` with the client's id, then closes WebSocket 1000.
+
+### On the stage
+
+- The success example begins with cleanup done, reply text `partial`, and request id `client_session.close`. The runtime is still `CLOSING`.
+- `response.output_text.done` carries exactly `text="partial"`. It is the reply's final text event, not newly generated text.
+- `response.done` then gives the reply `status="cancelled"` and `reason="client_closed"`. Cancelled means the client closed an unfinished reply.
+- `session.closed` follows with `client_event_id="client_session.close"`. The runtime becomes `CLOSED` after this event is queued.
+- The sender drains those terminal events in the same order, then emits WebSocket close `1000/client_closed`. This text-only example has no `response.output_audio.done` event.
+
+### Formula
+
+$$T_{\mathrm{text}}<T_{\mathrm{response}}<T_{\mathrm{session}}<T_{\mathrm{socket}}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $T_{\mathrm{text}}$ | `response.output_text.done` | `text="partial"` | Public success test |
+| $T_{\mathrm{response}}$ | `response.done` | `cancelled/client_closed` | Public success test |
+| $T_{\mathrm{session}}$ | `session.closed` | `client_event_id="client_session.close"` | Public success test |
+| $T_{\mathrm{socket}}$ | WebSocket close | `1000/client_closed` | Public success test |
+
+Here $<$ means client-visible order in this example, not a duration measurement.
+
+### The numbers on the stage
+
+| Order | Client-visible result | Exact payload |
+|---:|---|---|
+| 1 | Reply text terminal | `response.output_text.done.text="partial"` |
+| 2 | Reply status terminal | `response.done.status="cancelled"`; reason `client_closed` |
+| 3 | Session terminal | `session.closed.client_event_id="client_session.close"` |
+| 4 | Connection close | WebSocket `1000/client_closed` |
+
+### Source background · not drawn
+
+`finish_responses` skips invisible or already-terminal responses. For this visible text-only response it queues `TextFinished` and `ResponseFinished`, with no audio event. `enqueue_terminal(Closed)` keeps control-marked response terminals and drops queued media. The runtime becomes `CLOSED` before the sender finishes draining, so runtime state and socket closure are distinct moments.
+
+WebSocket 1000 confirms the clean protocol close in this example. It does not measure GPU memory or prove that every external resource is gone.
+
+### Next
+
+Step 4 starts a separate failure example with `ScriptedAdapter(close_error="release failed")`. It never emits `session.closed`; fatal `cleanup_timeout` and WebSocket 1011 replace the success receipt.
+
+Sources: `sglang_omni/serve/realtime/runtime.py:950-973`; `sglang_omni/serve/realtime/output_buffer.py:336-386,388-429`; `sglang_omni/serve/realtime/projection.py:343-360`; `sglang_omni/serve/realtime/protocol.py:113-160`; `tests/unit_test/serve/test_realtime_duplex_session.py:464-482`.

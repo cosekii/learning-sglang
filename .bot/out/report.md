@@ -1,3 +1,13 @@
+## 2026-12-13 03:25 PST · lane k1 · Omni Ch.20 Step 3：成功清理后的四类回执
+
+- **范围与来源**：开始 HEAD＝`c679710a`，只新增 **Step 3** 和 Step 2→3 接缝，同步双语 deep／MDX、生成 transcript、审计和本报告；本章保持 `ready:false`，`transcript/README.md` 最终零 diff。固定同一 pin。成功例清理完成后，`response.output_text.done.text="partial"` → `response.done.status="cancelled"`／`client_closed` → `session.closed.client_event_id="client_session.close"` → WebSocket `1000/client_closed`。runtime 在 session 事件排队后变为 `CLOSED`，sender 再按序 drain。公开测试提供并检查 payload、`session.closed` 和 socket 关闭；完整顺序与无 audio-done 的变化例来自 `output_buffer.py:336-386`，CLOSED-before-drain 来自 `runtime.py:968-972` 和 `protocol.py:113-160`，不把未断言内容归给公开测试。
+- **图与复审**：五相让四类回执从 hidden 到 queued，再按序 sent；桌面与手机都保留 `partial`、`client_session.close`、cancelled、`client_closed`、runtime CLOSED 和 WebSocket 1000。初审指出公开测试断言范围过宽，双语 MDX 已拆分来源并重新生成 transcript。general reviewer 最终 **GO**，仅限源码、文本和 DOM，不是 PNG 或真实儿童 verdict。
+- **最终机械门**：最终 `ready:false` 树上 `npm run build` **131 页**通过。Ch.20 transcript **3 步、0 flags**；Step 3 readability **0 机械问题**；deep-check **ok（3 steps）**；zh-check **all clear**；英文整章及中文 Step 3 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。临时 `ready:true` 已恢复并移除索引。
+- **逐相与 drawer 证据**：`.bot/out/omni20-audit/report-s3.json` 记录 **13 stage entries、55 ordinary＋2 reduced＝57 stage states、8 deep entries、`failures=[]`**。覆盖 direct／previous、英中桌面、英中三宽手机、reduced-motion 和英中四宽 drawer，逐相核对四类事件、runtime 状态、caption／ARIA、出界／重叠、颜色、字号、手机控件和 drawer。最低可见 SVG 桌面 **10.999968 CSS px**、手机 **10.999994 CSS px**，手机 controls 最大底边 **842.796875 px**。复跑：`STEP=3 TOTAL=3 BASE=http://localhost:4990/learning-sglang/omni/ch/20-realtime-session-close/ node scripts/omni20-step-audit.mjs`。
+- **图像与剩余**：`.bot/out/omni20-audit/s3-en-1440-direct-final.png` 和 `s3-zh-390-direct-final.png` 已生成并由探针验明 `03 / 03` 终相；PNG 视觉检查、R1／R6 小学生门和真实儿童冷读仍 **unrun**。未运行公开 Python 测试、真实 session、服务器、模型、GPU、CI、全站回归或主人最终视觉验收。下一单元制作 Step 4 的独立 `ScriptedAdapter(close_error="release failed")` 失败例并收束本书，不改 ready。
+
+---
+
 ## 2026-12-13 02:57 PST · lane k1 · Omni Ch.20 Step 2：两段清理等待挡住关闭结果
 
 - **范围与来源**：开始 HEAD＝`d351da29`，标签小修已推。按 Next 只新增 **Step 2** 及 Step 1→2 接缝，同步双语 deep／MDX、生成 transcript、审计和本报告；本章保持 `ready:false`，`transcript/README.md` 最终零 diff。固定 `sglang-omni origin/main@5a31940561da1634de67d3bf60da6ce260ec2062` 的 `runtime.py:444-446,922-973`、`session_bridge.py:618-627`、`task_cleanup.py:8-36`、`types.py:88-97,119` 和公开测试 `test_realtime_duplex_session.py:71-75,464-482`。
