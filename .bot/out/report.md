@@ -13,6 +13,25 @@ fallback reviewer GO，source／DOM 自评 12/12、24/24、0 内容洞；build�
 PNG 目检与真实儿童冷读 unrun；ML-151 保持开放待协调复审。
 
 ---
+## lane d · 2026-12-13 12:39 · Ch.43 `update-checks` Step 4 返工：一颗自动检查真的走「等待→叫醒→跳过／去看」（更正 12:06 段）
+
+- **本段取代 12:06 段关于本单元完成的结论。** 12:06 的推送只改了措辞，Step 4 仍是 held reveal：相 0–2 只给三张已出现的卡换边框色，相 3 才多出 ETag／超时卡，没有任何一个对象随相位改变位置或状态；reviewer 判 R6=0、本单元未过 EVAL。本轮不动 Step 1／2、不接 Ch.44，只返工 Step 4，`ready` 保持 `false`。
+- **机制（真实教程改动）**：Step 4 现在画成一条时间线和**同一颗** `app 自己跑的检查` 胶囊。相 0 它在起点等待；相 1 被定时器叫醒（第一次，+1 分钟）；相 2 问「满一天了吗」，读到 `23 h`，**跳过、不发请求**；相 3 一小时后再次叫醒；相 4 读到 `24 h`，**去看**，箭头指向 GitHub；相 5 GitHub 回同一张清单（`304 · 不重新下载`）；相 6 另一张卡演没回应时 `10 秒后安静放弃`。胶囊在相 1 与相 3 沿时间线移动，位置、状态、`离上次成功`、请求和回复都随相位改变；图上的 `data-anim-state`、`data-sched-slot`、`data-sched-elapsed`、`data-sched-request`、`data-sched-reply`、`data-sched-timeout` 暴露这六个量给探针。
+- **术语与数字**：舞台把检查叫 `app 自己跑的检查`，副标题写「app 自己按时跑的检查」；`304` 只作为结果旁注，主行写「同一张清单」，脚注写「304 就是「没改」」；页脚写「自己点检查或换 Beta：立刻看，成功重置这一天」。1 分钟、1 小时、24 小时、10 秒从 `src/voxt/numbers.ts` 的 `VOXT_UPDATE_FIRST_MIN／TICK_MIN／EVERY_HOURS／TIMEOUT_S` 插值；23 h 是构造值，deep 的数表写明 `23 = 24 − 1`。来源仍是 pinned `sglang-omni@4aa4086b` 的 `Voxt/updates_github.go:51-56`（1 分钟／1 小时／24 小时）、`:395-406`（`time.Since(LastCheck) < releaseEvery` 才跳过）、`:427-437`（每小时一次叫醒）、`:48-49`（10 秒）。deep 双语与 MDX 的 Step 4 同步成同一对象与状态。
+- **动画矩阵（`.bot/out/uc43-audit/audit.mjs`）**：8 组入口＝English／中文 × 1440 桌面／390 手机 × `?step=4` 直达／前一步 ArrowRight，每组采相 0–6。断言逐相：状态 `waiting,awake,skip,awake,look,look,look`、槽位 `0,1,1,2,2,2,2`、`23h,23h,23h,24h,24h,24h,24h`、请求 `none×4,look×3`、回复 `none×5,304×2`、超时只在末相；胶囊在相 2 与相 4 相比相 0 分别移动（桌面 x 约 +145／+145，手机 y 约 +64／+64）。结果 **8 entries、0 failure**（`report.json`）。同矩阵还断言 counter=`04 / 06`、caption 桌面 ≤3 行／手机 ≤5 行、文档横向 overflow=0、文字不出 SVG、字≥10 CSS px、SVG 文字互不重叠；手机自然高度下 controls 在首屏之下，按站点的手机布局记录不判失败。负控 `NEG=1` 把相 2 的期望改成 `look`，脚本 **rc=1**（`report-negative.json`、`neg.log`）并列出各入口失败。
+- **冷读（模型代理，非真人；原始答复 `.bot/out/uc43-audit/coldread.json`）**：文本读者 `qwen3:30b-a3b-instruct-2507-q4_K_M` 只看先／后两刻的舞台文字和 caption。EN：第一次叫醒「没有去问 GitHub」，第二次「去问了，304 是没改」；ZH：第一次「跳过、不请求」，第二次「24 ≥ 24，去问了」。两人 R1 复述都对，方向题都对。图片读者 `qwen2.5vl:7b` 读同一组早／末相截图：EN／ZH 都答「变化是 23<24 → 24≥24、没问 → 304 同一张清单；没有裁切／重叠／过小字；移动的是同一个对象」。
+- **评分（代理分）**：R1 **2**（两次复述与方向题正确）；R2 **2**（只引入一个机制：叫醒不等于看，满 24 小时才看）；R3 **2**（检查对象、叫醒、23/24 h、跳过／去看都在同屏白话或脚注里；读者仍把 `GitHub`、`Beta`、`304`、`loops` 列为陌生 token——前两个是第 1／2 步的名词和开关，`304` 同屏脚注解释，`loops` 是共享徽标）；R4 **2**（英文 12／10 词、两句；中文两句且 ≤25 字；readability 0）；R5 **2**（23 与 24 小时是同一时间尺上的比较，10 秒超时同时写出）；R6 **2**（矩阵逐相给出同一对象的位置与状态变化，不是 held reveal，也不是只动导读框）。易读 **12/12**。原十二项 **24/24**：动机、非假设、数字来源、图自说话、一色一义、同布局前后对比、步间承接、无修辞、深度边界、pinned 事实、中文口吻、deep 五段均按 EVAL 核过；`23 h` 的构造与 `24−1` 已写在数表。Step 4 的机制动画步数记 **M=1（本步）**；本次没有重新 census 本章其他步。
+- **硬门（临时 `ready:true` 跑，跑完恢复 `ready:false`；最终 `git diff src/voxt/chapters.ts` 为零）**：build **135 页**；transcript **6 steps、0 flag**；`ONLY=43 STEP=4 readability` **ok、0 mechanical**；`deep-check 43` **ok (6 steps)**；`zh-check 43` **all clear**；`ONLY=43 mobile`（英全章）与 `STEP=4 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；`git diff --check` 通过；`transcript/README.md` 的临时索引已还原。
+- **剩余洞**：真实儿童冷读与人工目检仍未运行（本模型不能读 PNG；上面的读者是本地模型代理）；手机 controls 在首屏之下（站点手机布局的自然高度，审计已记录坐标）；英文读者仍把 `304`／`loops` 标为陌生 token，`304` 有同屏脚注、`loops` 是共享徽标；本章保持 `ready:false`。
+- **环境**：本轮自起 dev server pid 39789（端口 4338）已停；`npm run shot`／审计／冷读的 Chrome 由脚本关闭，遗留 `cdp-*` 已清。
+- **提交**：`[d] Animate update-checks Step 4 as one check that wakes, skips or looks`（组件、双语 deep、MDX、生成 transcript），推 `origin/tutorials`。
+- **下一步（本线）**：Ch.43 Step 4 等复审，不因为本段自评 12/12 就接 Step 1／2 或 Ch.44；开放 Voxt P0／P1 仍都已有已推修复，Voxt-116～125 继续暂缓。
+
+**本轮总结（≤5 行）**：lane d 返工 Ch.43 `update-checks` Step 4：同一颗「app 自己跑的检查」在时间线上等待、被叫醒、读到 23 h 跳过、再叫醒读到 24 h 去看、GitHub 回同一张清单。
+8 组入口 × 7 相矩阵（英中 × 桌面／手机 × 直达／前步）0 失败，位置与状态逐相改变；负控 rc=1。
+文本与图片冷读（本地模型代理）都答对跳过／去看与同一对象；R1–R6＝12/12、原十二项 24/24，`304`／`loops` 与真人未跑记为剩余洞。
+build 135、transcript 6 步 0 flag、readability 0、deep-check／zh-check、英中三宽 mobile、diff --check 全过；Ch.43 仍 `ready:false`。
+已推 `origin/tutorials`，等复审后才接下一步。
 
 ## lane d · 2026-12-13 12:06 · Ch.43 `update-checks` Step 4：把没讲清的 tick 换成「定时器叫醒」，并修掉中文 caption 里的英文词
 
