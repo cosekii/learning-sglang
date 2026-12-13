@@ -21,11 +21,11 @@
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
 
   const steps = [{
-    caption: 'This build has no update feed, so it has nowhere to download a new version. It can only tell you that one exists.',
-    captionZh: '这个版本没有更新源，没地方下载新版本。它只能告诉你：有新版本了。',
+    caption: 'An update feed is the part that would install updates, and this build has none. So it cannot install new versions itself; it tells you, and you download it.',
+    captionZh: '更新源就是会替它装更新的那一部分，这个版本没有。所以它没法自己装新版本；它只会告诉你，由你来下载。',
   }, {
-    caption: "It reads GitHub's releases and keeps only names that start with voxt-v. Drafts drop, and betas too while the Beta updates setting is off; the newest wins.",
-    captionZh: '它读 GitHub 的发布清单，只留名字以 voxt-v 开头的版本。草稿丢掉，Beta 更新开关关着时 beta 也丢掉；号码最高的留下。',
+    caption: "A tag is a release's name; Voxt keeps only voxt-v2.0.4-shaped names, not voxt-vjunk. Drafts drop, and betas while the Beta updates setting is off; the newest wins.",
+    captionZh: 'tag 就是 Release 的名字；Voxt 只留形状像 voxt-v2.0.4 的名字，不要 voxt-vjunk。草稿丢掉，Beta 更新开关关着时 beta 也丢掉；号码最高的留下。',
   }, {
     caption: 'A version is three numbers, read left to right. A beta is older than the same three numbers without it.',
     captionZh: '版本号是三个数字，从左往右比。同一个号的 beta 比正式版旧。',
@@ -234,7 +234,8 @@
             <text x="24" y="430" class="detail" fill="var(--accent)">{t(`highest wins: ${VOXT_UPDATE_FOUND}`, `最高者胜：${VOXT_UPDATE_FOUND}`)}</text>
           {/if}
 
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('a draft is a release nobody published yet', '草稿是还没发布的版本')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('a draft is unpublished; a beta is an early build', '草稿是还没发布的版本；beta 是提前的测试版')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('only voxt-v2.0.4-shaped; voxt-vjunk, voxt-v2.0 drop', '只留 voxt-v2.0.4 的形状；voxt-vjunk、voxt-v2.0 丢掉')}</text>
         {:else}
           <rect x="26" y="84" width="300" height="250" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x="42" y="108" class="boxtitle">{t("GITHUB'S ANSWER", 'GITHUB 的回答')}</text>
@@ -258,7 +259,7 @@
             <text x="376" y="266" class="detail" fill="var(--muted)">{t('older releases stay in the list, unused', '更旧的版本还留在清单里，不用')}</text>
           {/if}
 
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('a draft is a release nobody published yet; a beta is an early test build', '草稿是还没发布的版本；beta 是提前的测试版')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('a draft is not published yet; a beta is an early test build. Only names shaped like voxt-v2.0.4 count; voxt-vjunk and voxt-v2.0 drop', '草稿是还没发布的版本；beta 是提前的测试版。只留像 voxt-v2.0.4 的名字；voxt-vjunk 和 voxt-v2.0 丢掉')}</text>
         {/if}
       {/if}
 

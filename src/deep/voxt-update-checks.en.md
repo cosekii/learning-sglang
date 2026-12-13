@@ -1,10 +1,10 @@
 ## Step 1 · Two checks, one can only tell
 
-> **In one line:** A build without an update feed (nowhere it can download updates from) cannot install a newer version; it can only read GitHub and tell you one exists.
+> **In one line:** A build without an update feed (the self-updater that would download and install a newer version) cannot install one itself; it can only read GitHub and tell you, and you download it.
 
 ### On the stage
 
-- `THIS BUILD` is `Voxt 2.0.3` with `no update feed`. An update feed is the place the app would download a new version from; with none, it `cannot install itself`, so the stage says it `can only tell you`.
+- `THIS BUILD` is `Voxt 2.0.3` with `no update feed`. An update feed is the self-update service that would download and install a new version for the app; with none, it `cannot install itself`, so it `can only tell you`, and you download its dmg.
 - One arrow leaves the build for `GITHUB RELEASES`, the list of versions.
 - Two ways reach that list: `YOU ASK`, through `Check for Updates…`, which opens a dialog, and `ONCE A DAY`, a quiet background check that opens no window.
 - The closing strip says a newer version found is yours to install: you download its dmg.
@@ -27,11 +27,11 @@ What does the app read on GitHub, and what does it keep?
 
 ## Step 2 · Reading the list
 
-> **In one line:** Each release has a name, its tag; from GitHub's releases it keeps only names starting `voxt-v`, drops drafts, drops betas while the Beta updates setting is off, and takes the highest version.
+> **In one line:** Each release has a name, its tag; from GitHub's releases it keeps only tags shaped like `voxt-vX.Y.Z` (with the optional `-beta.N` or `-beta.YYYYMMDD.N`), so `voxt-vjunk` and `voxt-v2.0` do not survive; it drops drafts, drops betas while the Beta updates setting is off, and takes the highest version.
 
 ### On the stage
 
-- `GITHUB'S ANSWER` holds four releases, each named by its tag: a draft `2.0.5`, a beta `2.0.4-beta.1`, a stable `2.0.4`, and an older `1.16.3`. A tag is the name GitHub gives a release, and only names starting `voxt-v` count as Voxt's.
+- `GITHUB'S ANSWER` holds four releases, each named by its tag: a draft `2.0.5`, a beta `2.0.4-beta.1`, a stable `2.0.4`, and an older `1.16.3`. A tag is the name GitHub gives a release; only a full `voxt-vX.Y.Z` shape counts (plus its two beta forms), so `voxt-vjunk` and `voxt-v2.0` start with `voxt-v` but still drop.
 - The draft is dropped first: a draft is a release nobody published yet.
 - The beta is dropped next, but only while the Beta updates setting is off. Turn it on and betas count. Both beta forms count: `-beta.N` and the merge beta `-beta.YYYYMMDD.N`.
 - `WHAT SURVIVES` keeps the stable entries and circles the highest number, `2.0.4`; an older release stays in the list, unused.

@@ -1,3 +1,25 @@
+## lane d · 2026-12-13 14:48 · Ch.43 Steps 1–2 复审四条：收回错误的「没地方下载」、按正则保留完整 tag 形状、手机补 beta 定义、补跑双语音中冷读与图片复审
+
+- **本条修正 14:35 段。** 复审四条都成立；本条取代 14:35 段关于 Step 1 caption、Step 2 过滤范围、手机脚注和「冷读未跑」的结论。单元来自这次复审，不是又起一个未派修的 Ch.43 修订。
+- **第 1 条（Step 1 说错）**：`no update feed` 不等于「没地方下载」——同一步就有 `you download its dmg`，pinned 代码的 `Download` 打开 dmg 或发布页。改为「更新源就是会替它装更新的那一部分，这个版本没有；所以它没法自己装新版本，只会告诉你，由你下载」；EN/ZH caption、双语 deep 的「一句话／In one line」与「图上是什么／On the stage」、MDX 同步。
+- **第 2 条（Step 2 过滤放宽）**：`releaseTag` 只认完整 `voxt-vX.Y.Z` 与两种 `-beta.N`／`-beta.YYYYMMDD.N`。caption 由「以 voxt-v 开头」改为「像 voxt-v2.0.4 的形状，不要 voxt-vjunk」；桌面与手机脚注都加 `voxt-vjunk`、`voxt-v2.0` 两个反例；deep「一句话」与首条写明完整形状与两个反例；MDX 补一句拒收说明。
+- **第 3 条（手机缺 beta）**：手机 Step 2 改双脚注——`a draft is unpublished; a beta is an early build` 加 `only voxt-v2.0.4-shaped; voxt-vjunk, voxt-v2.0 drop`；桌面脚注同步加两个反例。
+- **第 4 条（缺读者复审）**：补跑 `.bot/out/d13-uc43-review.mjs`。英中 × 桌面/390 手机 × Step 1/2，采终相文字与早/末两张 PNG；文本冷读 `qwen3:30b-a3b-instruct-2507-q4_K_M`、图片复审 `qwen2.5vl:7b`，原始答复在 `.bot/out/d13-uc43-review/`。
+  - 文本冷读 EN：Step 1「没有更新源就不能自动装，只告诉你要你自己下」；Step 2 只留 `voxt-v2.0.4` 形状，`voxt-vjunk`、`voxt-v2.0` 都不留；QUESTIONS NONE。
+  - 文本冷读 ZH：同两条都对，`voxt-v2.0` 因「版本号不完整」不留；QUESTIONS NONE。第一版 ZH 读者把 `voxt-v2.0` 当成会留，补两个反例后复跑才改对。
+  - 图片复审四个视口：均报无重叠、裁切、10px 以下字；Step 2 判可自解释（#4 yes）；Step 1 被判成 reveal 式新增面板、#4 仍需 caption，记为遗留观察，不在本轮扩做动画。
+- **硬门（临时 `ready:true` 跑，跑完恢复 `ready:false`；最终 `git diff src/voxt/chapters.ts` 为零、`transcript/README.md` 已还原）**：build **135 页**；transcript **6 steps、0 flag**；`STEP=1`／`STEP=2 readability` **ok、0 mechanical**；`deep-check 43` **ok (6 steps)**；`zh-check 43` **all clear**；`ONLY=43 mobile` 与 `STEP=1`／`STEP=2 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；`git diff --check` 通过。
+- **剩余洞**：Step 1 仍是 reveal 式（VLM 记 #4 需 caption）；真实儿童冷读与人工目检仍未跑（上面是本地模型代理，非真人）；Ch.43 保持 `ready:false`。
+- **环境**：本轮 dev server（`astro dev --background`，端口 4324，pid 9275）收尾已停；截图与复审的 Chrome 由脚本关闭。
+- **提交**：`[d] Correct update-checks Step 1-2 feed, tag shape and phone beta definitions`（组件、双语 deep、MDX、生成 transcript、本报告），推 `origin/tutorials`。
+- **下一步**：按 owner rule 不再起未派修的 Ch.43 修订；下一单元接 **Ch.44 `notes`**，Voxt-116～125 继续暂缓。
+
+**本轮总结（≤5 行）**：lane d 按复审修 Ch.43 Steps 1–2 四条：收回「没地方下载」的错误说法，改回「不能自己装、只会告诉你、你来下」。
+Step 2 按 `releaseTag` 只留完整 `voxt-vX.Y.Z` 形状，桌面/手机脚注都列出 `voxt-vjunk`、`voxt-v2.0` 反例；手机补上 beta 定义。
+补跑英中 × 桌面/手机冷读与图片复审：EN/ZH 两条都答对、QUESTIONS NONE，四视口无重叠/裁切/过小字；Step 1 reveal 的 #4 记为遗留。
+build 135、transcript 6 步 0 flag、readability 两步 0、deep／zh、三宽 mobile、diff --check 全过；Ch.43 仍 `ready:false`。
+已推新 `[d]` 提交；下一单元接 Ch.44 `notes`。
+
 ## lane d · 2026-12-13 14:35 · Ch.43 `update-checks` Steps 1–2：把「更新源」「tag」「Beta 更新开关」讲成白话（修 13:21 段记下的本章级术语缺口）
 
 - **起点与选单元**：HEAD＝`d44261c1`。按 13:21 段「下一步：下一单元接 Ch.43 Step 1（舞台术语）或 Ch.44 notes」；direction 的 Voxt-135→143 都已在 12-10／12-11 推送待审，按 owner rule 不重复返工；Ch.44 `notes` 另章留后。本轮只修 **Ch.43 Steps 1–2 的本章级术语缺口**（13:21 段冷读把 `update feed`／`Voxt tags`／`draft`／`beta` 列为陌生词），`ready` 保持 `false`。

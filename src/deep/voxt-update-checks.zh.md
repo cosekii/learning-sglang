@@ -1,10 +1,10 @@
 ## Step 1 · 两条检查，一个只会说
 
-> **一句话：** 没有更新源（没地方下载新版本）的版本装不了新版本；它只能读 GitHub，告诉你有一个。
+> **一句话：** 没有更新源（也就是能替它下载并安装新版本的自更新服务）的版本装不了新版本；它只能读 GitHub 告诉你，再由你自己下载。
 
 ### 图上是什么
 
-- `THIS BUILD` 是 `Voxt 2.0.3`，写着 `no update feed`。更新源就是 app 该去下载新版本的地方；没有它，就 `cannot install itself`，只能 `can only tell you`。
+- `THIS BUILD` 是 `Voxt 2.0.3`，写着 `no update feed`。更新源就是能替 app 下载并安装新版本的自更新服务；没有它，app 就 `cannot install itself`，只能 `can only tell you`，由你自己下载 dmg。
 - 一支箭头从它指向 `GITHUB RELEASES`，也就是版本清单。
 - 两条路都走到这张清单：`YOU ASK`，点 `Check for Updates…` 打开对话框；`ONCE A DAY`，安静的后台检查，不开窗口。
 - 末条写着：发现新版本后由你自己装，下载它的 dmg。
@@ -27,11 +27,11 @@ app 在 GitHub 上读什么，又留下什么？
 
 ## Step 2 · 读这张清单
 
-> **一句话：** 每条 Release 有一个名字，也就是它的 tag；从 GitHub 的 Release 里只留名字以 `voxt-v` 开头的，挑掉草稿，Beta 更新开关关着时挑掉 beta，取版本号最高的。
+> **一句话：** 每条 Release 有一个名字，也就是它的 tag；从 GitHub 的 Release 里只留形状像 `voxt-vX.Y.Z` 的 tag（可带 `-beta.N` 或 `-beta.YYYYMMDD.N`），所以 `voxt-vjunk`、`voxt-v2.0` 都活不下来；再挑掉草稿，Beta 更新开关关着时挑掉 beta，取版本号最高的。
 
 ### 图上是什么
 
-- `GITHUB'S ANSWER` 里有四条，每条用它的 tag 命名：草稿 `2.0.5`、beta `2.0.4-beta.1`、正式 `2.0.4`、更旧的 `1.16.3`。tag 就是 GitHub 给一条 Release 的名字，只有以 `voxt-v` 开头的才算 Voxt 的。
+- `GITHUB'S ANSWER` 里有四条，每条用它的 tag 命名：草稿 `2.0.5`、beta `2.0.4-beta.1`、正式 `2.0.4`、更旧的 `1.16.3`。tag 就是 GitHub 给一条 Release 的名字；只认完整的 `voxt-vX.Y.Z` 形状（以及两种 beta 写法），所以 `voxt-vjunk`、`voxt-v2.0` 虽然以 `voxt-v` 开头，照样丢掉。
 - 草稿先被丢掉：草稿是还没发布的版本。
 - beta 接着被丢掉，但只在 Beta 更新开关关着时。打开它，beta 也算。两种 beta 写法都算：`-beta.N` 和合并 beta `-beta.YYYYMMDD.N`。
 - `WHAT SURVIVES` 留下正式条目，圈出号码最高的 `2.0.4`；更旧的还留在清单里，只是不用。
