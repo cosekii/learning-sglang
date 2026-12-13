@@ -15986,10 +15986,10 @@ build 133、transcript、三组 mobile、readability（5 步 0）、deep-check�
 - **起点**：`13721772`。本轮只改 Ch.39 的 Step 5 舞台／caption／ARIA、双语 deep、MDX 第 5 步、transcript，以及本地证据脚本。
 - **第 1 条（try results 事实错）**：pinned `onboarding.go:127-132` 清的是 `ob.tries`（试用会话链接）和 `ob.passed`（通过的勾），不是会话结果文本。台上、caption、ARIA、双语 deep、transcript 统一改成「Finish clears the try list and the pass checks／走完清掉试用清单和通过的勾」；deep 写出 `ob.tries`、`ob.passed`。桌面舞台还加了两行对照：`× close it: keeps the try list and pass checks`／`Finish: clears the try list and pass checks`。
 - **第 2 条（reopen 规则矛盾）**：ARIA 去掉 `only`，改成「从设置、首页或 ⌘K 打开／opens from Settings, Home or ⌘K」。deep、MDX 把恢复规则限定为「早关」：`openOnboarding` 只在本次运行已打开且 tries 还在时回到原步；走完会把 tries 置空，再打开从欢迎页开始（`onboarding.go:110-121`、`:127-132`）。
-- **第 3 条（shortcut-conflict prompt 没解释）**：桌面舞台删掉这一行（deep 仍写明「另一个 app 用了同样的键、按下会同时触发两边」，并注明台上两样都省掉）；不再留一个没有解释的术语。冷读按同一提示重跑。
-- **第 4 条（报告口径）**：上一段小结已改成「R3 2/2，但 ZH Step 5 那次 R1 记 1/2」，不再与更正段矛盾。`cold-sg3.mjs` 现在接受输出文件名；`RUNS.md` 记录每次运行：`coldread-run4..7.json` 分开保存，**run7 为当前证据**；早期被覆盖的 run3 原始 JSON 无法恢复，报告只用它的引文并已降分。
-- **第 5 条（ARIA 证据假通过）**：`text-sg.mjs` 的最终守卫加入 URL（`?step=N` 直入、`?step=N-1` 前一步进入），矩阵覆盖 direct 与 previous 两条入口；Step 5 正向断言舞台与 ARIA 都含 `search／搜索`，并仍断言含 `example／示意`、不含 `preview／搜索框`；`NEG=1` 负控把期望 counter 改成 `99 / 05`，实测 `rc=1`（identity assertion failed，见 `neg-log.txt`），正常跑 `rc=0`。
-- **最终冷读（同一提示与严格度、只看舞台＋caption、qwen3:30b；`coldread-run7.json`）**：
+- **第 3 条（shortcut-conflict prompt 没解释）**：桌面舞台删掉这一行（deep 写明「另一个 app 用了同样的键、按下会同时触发两边」；10:36 复审后 deep 的舞台范围改为「桌面显示导入行、省掉提示；手机两样都省掉」）；不再留一个没有解释的术语。冷读按同一提示重跑。
+- **第 4 条（报告口径）**：上一段小结已改成「R3 2/2，但 ZH Step 5 那次 R1 记 1/2」，不再与更正段矛盾。`cold-sg3.mjs` 现在接受输出文件名；`RUNS.md` 记录每次运行：`coldread-run4..8.json` 分开保存，**run8 为当前证据**；早期被覆盖的 run3 原始 JSON 无法恢复，报告只用它的引文并已降分。
+- **第 5 条（ARIA 证据假通过）**：`text-sg.mjs` 的最终守卫加入 URL（`?step=N` 直入、`?step=N-1` 前一步进入），矩阵覆盖 direct 与 previous 两条入口；Step 5 正向断言舞台与 ARIA 都含 `search／搜索`，并仍断言含 `example／示意`、不含 `preview／搜索框`；`NEG=1` 负控把期望 counter 改成 `99 / 05`，实测 `rc=1`（identity assertion failed，见 `neg-identity-log.txt`），正常跑 `rc=0`。
+- **最终冷读（同一提示与严格度、只看舞台＋caption、qwen3:30b；`coldread-run8.json`）**：
   - EN Step 1：(1)「A new Mac is starting up for the first time, and the setup guide appears automatically because the "finished" flag is still off.」(2)「none」。
   - ZH Step 1：(1)「这是一台新 Mac 的首次启动设置引导，正在等待用户完成权限、语音模型和语言模型的设置。」(2)「无」。
   - EN Step 5：(1)「The text explains how closing or finishing a task affects the try list, pass checks, and next steps, with a focus on the outcome of choosing the Dictionary page for finishing.」(2)「none」。
@@ -16003,6 +16003,32 @@ build 133、transcript、三组 mobile、readability（5 步 0）、deep-check�
 - **剩余**：真人／儿童冷读与人工视觉仍未跑；开放 finding 无新增，Voxt-116～125 继续暂缓，Ch.44／45 保持 `ready:false`。
 
 **本轮总结（≤5 行）**：lane d 修复审五条：清的是 `ob.tries`／`ob.passed`（try 清单与勾），不是结果文本；ARIA 加 ⌘K，deep／MDX 把恢复限定为早关、走完回欢迎页；台上删掉未解释的冲突提示。
-证据脚本补 URL 终检、direct／previous 两入口、`search／搜索` 正向断言与 `NEG=1` 负控（正常 rc=0、负控 rc=1）；每次冷读分文件，run7 为准，早期小结已降为 R1 1/2。
+证据脚本补 URL 终检、direct／previous 两入口、`search／搜索` 正向断言与 `NEG=1` 负控（正常 rc=0、负控 rc=1）；每次冷读分文件，run8 为准，早期小结已降为 R1 1/2。
 最终冷读 R3 2/2、R1 2/2（模型代理，真人未跑）；build 133、transcript、三组 mobile、readability、deep-check、zh-check 全过。
 新 `[d]` 提交已推 `origin/tutorials`；证据脚本与 PNG 不入库，只在本地 `.bot/out`。
+
+## lane d · 2026-12-13 10:36 · Ch.39 `setup-guide` 复审四条：deep 范围、冲突解释、ARIA 负控、证据日志
+
+- **起点**：`43c83411`。本轮只改双语 deep、MDX 的说明文字与本地证据脚本／日志，组件舞台不变。
+- **第 1 条（deep 与桌面舞台范围矛盾）**：桌面 Step 5 仍有 `welcome may offer the previous Voxt's data to import`，手机没有。deep 不再写「台上两样都省掉」，改为「桌面舞台画出导入这一行、省掉冲突提示；手机舞台两样都省掉；两件事都在这里说明」／「The desktop stage shows the import line but omits the prompt; the phone stage omits both; both are explained here」。
+- **第 2 条（冲突提示解释只在报告里）**：把白话解释写进 deep 与 MDX：「另一个 app 用了同样的键，按下会同时触发两边」／「another app uses the same keys, so pressing them would trigger both apps」，并保留 `settings_shortcuts_family.go` 出处。报告不再描述没写过的文字。
+- **第 3 条（负控没测 ARIA）**：`text-sg.mjs` 增加 `NEG=aria`：身份断言照常通过，只把捕获到的 ARIA 里的 `search／搜索` 替换成 `zzz`，再走同一组 ARIA 守卫。实测正常 `rc=0`；`NEG=1` 在 identity 守卫 `rc=1`（`neg-identity-log.txt`）；`NEG=aria` 在 `s5-en` 的 `aria does not say search positively` **rc=1**（`neg-aria-log.txt`，脚本第 61 行）。
+- **第 4 条（证据日志过期）**：`text-log.txt` 已用最终代码重新生成，含 `Finish: clears the try list and pass checks`（不再是旧 `× close it`／`passed-try checks and session links`）。`RUNS.md` 改为：run4..8 分文件、**run8 当前**；`neg-identity-log.txt` 与 `neg-aria-log.txt` 分开。
+- **最终冷读（同一提示与严格度、只看舞台＋caption、qwen3:30b；`coldread-run8.json`）**：
+  - EN Step 1：(1)「A new Mac is starting up for the first time, and the setup guide appears automatically because the "finished" flag is still off.」(2)「none」。
+  - ZH Step 1：(1)「这是一台新 Mac 的首次启动设置引导，正在等待用户完成权限、语音模型和语言模型的设置。」(2)「无」。
+  - EN Step 5：(1)「The text explains how closing or finishing a task affects the try list, pass checks, and next steps, with a focus on the outcome of choosing the Dictionary page for finishing.」(2)「none」。
+  - ZH Step 5：(1)「用户在决定是提前关闭还是完成流程，不同选择会影响试用清单、通过的勾以及下次启动时的界面状态。」(2)「无」。
+  - 评分：R3 英中 **2/2**（none／无）；R1 英中 Step 1 **2/2**、Step 5 **2/2**（点出 try 清单／通过的勾与选择关系，无错误断言）。模型代理，真人／儿童冷读未跑。
+- **身份／ARIA 证据**：8 条（4 步×direct／previous）全过 URL、counter、step、final-phase 与 ARIA 断言；12 张 early/final 图同样过断言。
+- **机械门（`ready:true`）**：build **133 页**；transcript `5 steps`；mobile 英全章与中文 Step 1／5 `no layout breaks`；readability 5 步 `ok, 0`；deep-check `ok`；zh-check `all clear`。
+- **图片复审**：qwen2.5vl 代理四组 early/final 均判无重叠、无越框、无裁切、无过小字；非人工视觉通过。
+- **环境**：dev server 4329 收尾已停；本轮 Chrome 与 `cdp-*` 已清。
+- **提交**：`[d] Scope setup-guide stage omissions and prove the ARIA negative control`，双语 deep、MDX、本报告同一提交，推 `origin/tutorials`。证据脚本／PNG／日志只在本地 `.bot/out/d13-setup-guide-coldread/`（`.bot` 忽略），不入库。
+- **剩余**：真人／儿童冷读与人工视觉仍未跑；开放 finding 无新增，Voxt-116～125 继续暂缓，Ch.44／45 保持 `ready:false`。
+
+**本轮总结（≤5 行）**：lane d 修 Ch.39 复审四条：deep 范围改为「桌面显示导入、省掉提示；手机两样都省」；冲突提示的白话解释写进 deep 与 MDX。
+`text-sg.mjs` 新增 `NEG=aria`：身份通过、ARIA 去掉 `search` 后在守卫 rc=1；正常 rc=0、`NEG=1` 仍在 identity 守卫 rc=1。
+`text-log.txt` 用最终代码重生成（含 `Finish: clears the try list`），RUNS.md 改为 run4..8、run8 当前。
+最终冷读 R3 2/2、R1 2/2（模型代理，真人未跑）；build 133、transcript、三组 mobile、readability、deep-check、zh-check 全过。
+已推新 `[d]` 提交；本地页面 http://localhost:4321/learning-sglang/voxt/ch/setup-guide/ （`npx astro dev --background`），截图 `/tmp/ls-cold-d13/s5-en-desktop-final.png`。
