@@ -52,6 +52,7 @@ function checkStep(s, k) {
 }
 
 const browser = await launch({ port: 9333 });
+try {
 for (const c of configs) {
   const page = await browser.tab({ width: c.w, height: c.h, mobile: c.mobile, scale: 1 });
   // Set the language explicitly for every config so no earlier run leaks in, and reload so the
@@ -93,7 +94,9 @@ for (const c of configs) {
   }
   page.close();
 }
-browser.close();
+} finally {
+  browser.close();
+}
 writeFileSync(`${out}/texts.json`, JSON.stringify(texts, null, 2));
 writeFileSync(`${out}/colors.json`, JSON.stringify(colors, null, 2));
 writeFileSync(`${out}/assertions.json`, JSON.stringify({ project: 'voxt update-checks steps 1-2', checks: assertCount, pass: true, neg: !!process.env.NEG }, null, 2));
@@ -107,7 +110,7 @@ function cold(lang) {
   const phone = lang === 'en' ? 'en-phone' : 'zh-phone';
   const mk = (k) => { const t = texts[k]; return `STEP ${k}\nCAPTION: ${t.caption}\nSTAGE WORDS:\n- ${t.stage.join('\n- ')}`; };
   const prompt = `You are a careful 11-year-old seeing these two steps of a tutorial for the first time. You see only the captions and the words on the stage; no deep dive, no later steps. Read them and answer short${lang === 'zh' ? ' in Chinese' : ''}:
-1. STEP 1: What does "no update feed" stop this build from doing, and what does the build do instead?
+1. STEP 1: Can the user still download the new version? Can this build install it by itself? Answer the two separately.
 2. STEP 2: Which GitHub release names does it keep? Are "voxt-vjunk" and "voxt-v2.0" kept? Say why for each.
 3. QUESTIONS: List any word or claim you still do not understand. If none, write NONE.
 

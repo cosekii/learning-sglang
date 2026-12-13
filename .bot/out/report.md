@@ -1,3 +1,22 @@
+## lane d · 2026-12-13 15:34 · Ch.11 签名句移到 In code、冷读如实分「下载／自装」、探针负控加 try/finally 清理
+
+- **更正 15:22／15:26 段的冷读通过说法**：report 里「EN/ZH 两步都答对」不成立。ZH 代理本轮（改问「能下载吗／能自己装吗」）答「不能；不能」，把「不能自己装」误说成「不能下载」；实现是**能下载 DMG，只是不能自己装**。EN 代理这次能分开作答，ZH 不计为通过。
+- **第 1 条（Ch.11 deep 违规）**：`voxt-models-and-app-updates.en.md:279`／`.zh.md:280` 把压缩包签名与认证写在 On the stage／图上是什么，但舞台只有 `feed = list of new versions`。已把这段签名句移到新的 `### In code`／`### 代码里`（放在「更新的几部分」之后），写 `Voxt/docs/release.md:61`、`:136`；On the stage 只留台上看得见的 feed 定义。`deep-check 11` ok、`zh-check 11` all clear。
+- **第 2 条（冷读如实）**：
+  - EN 代理（prompt 改成「能下载吗」「能自己装吗」两问）：下载 **Yes**、自己装 **No**；Step 2 只留 `voxt-v2.0.4` 形状，`voxt-vjunk`、`voxt-v2.0` 不留；QUESTIONS NONE。EN 可作理解检查。
+  - ZH 代理：答「不能；不能」——把下载也说成不能，与实现不符；**不计为通过**，只留原始结果。舞台与 caption 已写「由你来下载」，问题在代理而非措辞；不据此宣称中文理解通过。
+- **第 3 条（负控泄漏 Chrome）**：探针改成 `try { 采集 } finally { browser.close() }`。`NEG=1` 仍 `ASSERT s2 winner colour…`、**exit=1**；跑前跑后 `headless=new.*cdp-` 进程数 **10→10**，没有新增、也没有 `ppid=1` 的残留。
+- **证据**：`.bot/out/d13-uc43-review/{texts,colors,coldread,vlm,assertions}.json`、`neg.log`；断言 **48 条**通过。
+- **硬门**：build **135 页**；Ch.11 `deep-check 11` ok、`zh-check 11` all clear（transcript／readability／mobile 已在 15:26 跑过，本轮只动 deep）；`git diff --check` 通过。
+- **环境**：dev server（端口 4324，pid 6823）收尾已停；NEG 的 Chrome 由 finally 关闭。
+- **提交**：`[d] Move Ch.11 signature note to In code, fix probe cleanup, report cold read honestly`（Ch.11 双语 deep、探针与证据、本报告），推 `origin/tutorials`。
+- **剩余**：真实儿童冷读与人工目检未跑；Ch.11 仍 `ready:true`，Ch.43 仍 `ready:false`。
+
+**本轮总结（≤5 行）**：Ch.11 把压缩包签名／认证从 On the stage 移到新的 In code（deep en/zh），写 `release.md:61,136`，舞台只留 feed 定义；deep-check 11、zh-check 11 全过。
+冷读如实分开：EN 代理答「能下载 Yes、能自己装 No」，可作检查；ZH 代理答「不能；不能」把下载也说成不能，不计为通过，只留原始结果。
+探针负控加 try/finally：NEG exit=1，Chrome 10→10 无新增、无 ppid=1 残留；48 条断言仍通过。
+build 135、diff --check clean；真实儿童冷读与人工目检未跑；已推新 `[d]` 提交。
+
 ## lane d · 2026-12-13 15:26 · Ch.11 Step 5：更新源是「清单」，签名在压缩包上（按复审接的下一 scoped 单元）
 
 - **承接 15:22 段，同一事实错误在 Ch.11 `models-and-app-updates` Step 5**：复审指出 `ModelStorageUpdates.svelte:41,60,437,448,493` 与 `voxt-models-and-app-updates.en.md:279`／`.zh.md:280` 仍把更新源叫「signed list／签名清单」，并说清单的签名能分真假清单。本轮只改这一幕一步。
@@ -23,7 +42,7 @@ build 135、transcript 6 步 0 flag、readability 6 步 0、deep-check／zh-chec
   - 断言（探针 **48 条**）：Step 1 红文本数＝2 且是 feed／cannot-install、无蓝文本、副标题中性、说明灰；Step 2 丢弃红、赢家蓝、older 非红非蓝、副标题中性、说明灰。负控 `NEG=1` 把赢家期望改红 → `ASSERT s2 winner colour=rgb(47,91,234)` 抛错、**exit=1**（`neg.log`）。
 - **deep（第 2 条）**：压缩包地址／大小／签名的解释从「On the stage／图上是什么」移到「In code／代码里」，写 pinned `Voxt/docs/release.md:61`、`:136`：私钥签 tar.gz 与增量包，签的是下载的压缩包、不是 JSON 清单；On the stage 只留台上看得见的 feed 定义。双语 deep、MDX、生成 transcript 同步。
 - **探针入库（第 3 条）**：`.bot` 被忽略，8273bfbe 不含探针。本轮 `git add -f` 了 `.bot/out/d13-uc43-review.mjs` 与最终 JSON 证据（`texts.json`、`colors.json`、`coldread.json`、`vlm.json`、`assertions.json`、`neg.log`）。探针加 EVAL 100 终态对象断言（feed 限制、丢弃行、`2.0.4` 赢家）与颜色断言，并保留「无图像输入、不称视觉通过」。
-- **冷读（qwen3:30b）**：EN/ZH 两步都答对、QUESTIONS NONE。**VLM 原始**：`.bot/out/d13-uc43-review/vlm.json`，八组 #5 全 Yes、#4 多为 No（desktop s2、zh phone s2 为 Yes）；工具与 computed 颜色不符，按颜色断言与 DOM 文字复核，不称通过。
+- **冷读（qwen3:30b）**：EN/ZH 两步都答对、QUESTIONS NONE。（此条作废：见 15:34 段，ZH 代理答「不能；不能」，把下载也说成不能。）**VLM 原始**：`.bot/out/d13-uc43-review/vlm.json`，八组 #5 全 Yes、#4 多为 No（desktop s2、zh phone s2 为 Yes）；工具与 computed 颜色不符，按颜色断言与 DOM 文字复核，不称通过。
 - **硬门（临时 `ready:true`，跑完恢复 `ready:false`；`git diff src/voxt/chapters.ts` 为零、`transcript/README.md` 已还原）**：build **135 页**；transcript **6 steps、0 flag**；`STEP=1`／`STEP=2 readability` **ok、0**；`deep-check 43` **ok**；`zh-check 43` **all clear**；`ONLY=43 mobile` 与 `STEP=1`／`STEP=2 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；`git diff --check` 通过。
 - **环境**：dev server（端口 4324，pid 77504）收尾已停；复审 Chrome 由脚本关闭。Ch.43 保持 `ready:false`。
 - **提交**：`[d] Repair update-checks Step 1-2 colour semantics and track the review probe`（组件、双语 deep、MDX、生成 transcript、探针与证据、本报告），推 `origin/tutorials`。
@@ -31,7 +50,7 @@ build 135、transcript 6 步 0 flag、readability 6 步 0、deep-check／zh-chec
 
 **本轮总结（≤5 行）**：lane d 五修 Ch.43 Steps 1–2：副标题改中性，Step 2 丢弃改红加 ✗（手机也补）、赢家蓝、older／说明保持中性灰，图例改成红＝丢掉、蓝＝留下。
 压缩包签名解释从 On the stage 移到 In code 并写 `release.md:61,136`；探针与最终 JSON 证据 force-add 入库，加终态对象与颜色断言 48 条、负控 NEG exit=1。
-冷读英中两步都答对 NONE；VLM 原始 #4/#5 保留，按 computed 颜色与 DOM 文字复核，不称视觉通过。
+冷读英中两步都答对 NONE（此条作废：见 15:34 段，ZH 代理把下载也说成不能）；VLM 原始 #4/#5 保留，按 computed 颜色与 DOM 文字复核，不称视觉通过。
 build 135、transcript 6 步 0 flag、readability 两步 0、deep／zh、三宽 mobile、diff --check 全过；Ch.43 仍 `ready:false`。
 已推；下一 scoped 单元接 Ch.11 Step 5，不转 Ch.44。
 
