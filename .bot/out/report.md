@@ -1,3 +1,23 @@
+## lane d · 2026-12-13 20:14 · Ch.44 `notes` Step 2：干净＝识别成功写上台，冷读改读真实中文 DOM 与 Steps 1–2
+
+- **起点**：HEAD＝`f20c2698`，工作树干净。复审指出两点：冷读证据没有读中文 DOM、没有限制在 Steps 1–2、没有儿童角色；`CLEAN NOTE` 在本步没有可见解释。另更正：上一轮把 History 关着的分支说成进了 caption／ARIA；caption 与 ARIA 只把听写限定在 History 开着，**History 关着不写记录只在 deep 与 MDX 说明**。
+- **CLEAN NOTE 的可见解释**：两视口在 `RUN 2 · CLEAN NOTE` 下都画出 `clean = recognition succeeded (no failure)`／`干净 = 识别成功（没有失败）`；caption 第二句改成 `A clean note (recognition succeeded) saves to its own list, with no History row.`／`干净的笔记（识别成功）把这句话存进自己的表，不留历史。`；ARIA 写 `clean means the recognition succeeded without failure`／`干净表示识别成功、没有失败`；双语 deep 的 `What the stage shows` 点名这条可见注释；探针与 transcript 同步。手机与桌面各把四字段下移一行，`ONLY=44` 与中文 Step 2 三宽 mobile 都仍 `no layout breaks`。
+- **冷读脚本改对（`.bot/out/d13-notes-coldread.mjs`）**：不再复用 transcript 的英文 stage。现在用无头浏览器按 `localStorage.lang` 分别打开 EN／ZH，只在 Step 1、Step 2 的终相抓真实 DOM（标题、hook、当前语言的 caption 与 `.canvas` 文本）；输入只有 Steps 1–2，声明 `newcomer: current chapter Steps 1–2 only; no drawer, no images, no Steps 3–4, no earlier chapters`，角色是「第一次看的五六年级学生」，JSON 保存完整输入与原始答。
+- **两轮新冷读（同一模型 `qwen3:30b`，原始答 `coldread-run1.json`、`coldread.json`）**：
+  - **Run 1（加 caption 括号前）**：EN Q1／Q2／Q3 都对；ZH Q1、Q3 对，**Q2 错**——把「干净」说成「没有多余的东西」，说明只有台上的 `干净 = 识别成功` 还不够。据此把「识别成功」也写进 caption，并把台上注释补成「（没有失败）」。
+  - **Run 2（当前文本）**：ZH Q1「听写…历史开着才写」、Q2「语音识别成功了，没有出错」、Q3「id 是唯一编号、from 是来源 app」都对；EN Q2／Q3 对，但 **EN Q1 错**，说「只有不是干净笔记（识别没成功）时听写才写历史」，与文本相反。两轮合看是模型代理不稳定，**不声称 EN Q1 或本章 R3 通过**；Q4 两轮都还列出 `History`／`Notes`／`⌘`／`loops`／`recognition` 等已声明范围外或图例词，R3 不记满分。
+- **图片（`qwen2.5vl:7b` 代理，四张终相；原始答 `.bot/out/d13-notes-step2/vlm.json`）**：四组都答「没有文字互相盖住、超出方框或小到看不清」，并读出 `History on (default) · 1 row` 与 `RUN 2 · CLEAN NOTE`。**真人目检仍未跑**，不写视觉通过；PNG 在 `.bot/out/d13-notes-step2/`。
+- **机械门（临时 `ready:true` 跑完恢复；最终 `git diff src/voxt/chapters.ts` 为零、`transcript/README.md` 已还原）**：`npm run build` **137 页**；transcript **4 steps** 无 flag；`node scripts/voxt-notes-matrix.mjs` **160 checks、32 sessions、failures=[]**；`ONLY=44 mobile` 与 `STEP=2 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；`STEP=2 readability` **0 机械问题**；`deep-check 44` **ok（4 steps）**；`zh-check 44` **all clear**；`git diff --check` 通过。
+- **环境**：dev server 4331 收尾已停；脚本收尾已 kill 残留 headless Chrome `28193／28358` 并删对应 `cdp-*`。
+- **提交**：`[d] Gloss the clean note and read the cold-read material from the live DOM`（组件、双语 deep、生成 transcript、探针／冷读／图审证据、本报告），推 `origin/tutorials`。新增／关闭协调 finding **0／0**。
+- **剩余**：真人目检与真实儿童冷读仍未跑；冷读代理两轮各有一次误读，EN Q1 与 R3 不记通过；Ch.44 保持 `ready:false`；Ch.43 视觉 #4、Voxt-116～125 不动。
+
+**本轮总结（≤5 行）**：lane d 把 `clean = recognition succeeded (no failure)`／`干净 = 识别成功（没有失败）`写到两视口，caption、ARIA、deep、探针、transcript 同步；并更正上一轮把 History 关着分支写进 caption／ARIA 的说法（实际只在 deep／MDX）。
+冷读脚本改为按语言抓真实 DOM、只读 Steps 1–2、声明 newcomer 范围、用五六年级角色；Run 1 中文 Q2 错，补进 caption 后 Run 2 中文 Q1/Q2/Q3 对，英文 Q1 仍被代理读反，故不称 EN Q1／R3 通过。
+build 137、transcript、matrix 160 checks failures=[]、EN 整章＋中文 Step 2 三宽 mobile、readability、deep-check、zh-check、diff --check 全过；qwen2.5vl 代理读四张终相无重叠／越框／过小字，真人视觉未跑。
+PNG：`.bot/out/d13-notes-step2/*-s2-final.png`；本地页：`npx astro dev --background` 后 http://localhost:4321/learning-sglang/voxt/ch/notes/?step=2 。
+已推新 `[d]` 提交；Ch.44 保持 `ready:false`。
+
 ## lane d · 2026-12-13 20:01 · Ch.44 `notes` Step 2 复审三条：条件写上台、相位拆开、id／from 落大白话
 
 - **起点**：HEAD＝`ce17df22`，工作树干净。上一段把听写改成写一条历史；复审指出条件没写、相位描述错、`id`／`from` 没解释。本轮只改 Ch.44 Step 2 的组件、双语 deep、MDX、transcript 与探针，`ready` 保持 `false`。

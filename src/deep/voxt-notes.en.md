@@ -47,7 +47,7 @@ The session is the same as a dictation. Step 2 is where the finished words go.
 
 ### What the stage shows
 
-The same sentence sits at the top. Phase 1 fills `RUN 1 · DICTATION`: the text appears at the cursor and `History on (default) · 1 row` appears. Phase 2 adds `RUN 2 · CLEAN NOTE`: the four-field row appears, with `id` glossed as the note's unique name and `from` as the source app. Phase 3 adds the ending lines `no History row · no recording kept` and `the note itself is the copy`. A footnote says the two runs are separate and each takes one path.
+The same sentence sits at the top. Phase 1 fills `RUN 1 · DICTATION`: the text appears at the cursor and `History on (default) · 1 row` appears. Phase 2 adds `RUN 2 · CLEAN NOTE`, with the visible gloss `clean = recognition succeeded (no failure)`: the four-field row appears, with `id` glossed as the note's unique name and `from` as the source app. Phase 3 adds the ending lines `no History row · no recording kept` and `the note itself is the copy`. A footnote says the two runs are separate and each takes one path.
 
 ### Where the code does it
 

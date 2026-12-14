@@ -13,8 +13,8 @@
     caption: 'A note starts with one key: a single tap of right ⌘ from idle. It uses the same microphone and cleanup as a dictation.',
     captionZh: '空闲时单按右 ⌘，就开始一条笔记。它用的麦克风和整理和听写一样。',
   }, {
-    caption: 'By default (History on), a dictation types at the cursor and keeps one History row. A clean note saves the sentence to its own list and keeps no History row.',
-    captionZh: '默认历史开着时，听写把文字打进光标，并留一条历史。干净的笔记把这句话存进自己的表，不留历史。',
+    caption: 'By default (History on), a dictation types at the cursor and keeps one History row. A clean note (recognition succeeded) saves to its own list, with no History row.',
+    captionZh: '默认历史开着时，听写把文字打进光标，并留一条历史。干净的笔记（识别成功）把这句话存进自己的表，不留历史。',
   }, {
     caption: 'A clean note writes no History row. A failed Final can save live text and keep a History row, which Retry updates.',
     captionZh: '干净识别时笔记不写历史。Final 失败时，笔记和历史都可能留下。',
@@ -27,8 +27,8 @@
     en: 'From idle, a tap of right Command opens a note session card with the same microphone and cleanup as a dictation and the flag note true; a second tap stops that same card. A footnote says an older settings document that already used right Command for another shortcut leaves the note key off.',
     zh: '空闲时单按右 Command，打开一张笔记会话卡，用同一支麦克风、同样的整理，并标着 note。再按一次同一个键，这张卡停下。页脚说，旧设置里别的快捷键已经单按右 Command 时，笔记键是关的。',
   }, {
-    en: 'The same sentence is used in two separate runs. With History on (the default), Run 1, a dictation, types it at the cursor and writes one History row. Run 2 is a clean note: it writes one row with id (the note\'s unique name), text, when and from (the source app), writes no History row, and keeps no recording. A footnote says each run takes one path.',
-    zh: '同一句话分两次单独的运行。历史默认开着，第 1 次是听写，把它打进光标，并写一条历史；第 2 次是干净的笔记，写成一行，带 id（这条笔记唯一的编号）、text、when 和 from（它来自哪个 app），不写历史，也不留录音。页脚说每次运行只走一条路。',
+    en: 'The same sentence is used in two separate runs. With History on (the default), Run 1, a dictation, types it at the cursor and writes one History row. Run 2 is a clean note, where clean means the recognition succeeded without failure: it writes one row with id (the note\'s unique name), text, when and from (the source app), writes no History row, and keeps no recording. A footnote says each run takes one path.',
+    zh: '同一句话分两次单独的运行。历史默认开着，第 1 次是听写，把它打进光标，并写一条历史；第 2 次是干净的笔记，干净表示识别成功、没有失败，写成一行，带 id（这条笔记唯一的编号）、text、when 和 from（它来自哪个 app），不写历史，也不留录音。页脚说每次运行只走一条路。',
   }, {
     en: 'Two labelled runs. Run 1 is a clean recognition: one note row, History empty, no recording, and the Saved to Notes notice. Run 2 is a Final that failed while live text was kept: the note is saved from that live text, and one History row keeps the recording; Retry updates that row while the note stays. Two footnotes say History off keeps no row or recording, and Retry can fail again.',
     zh: '两次标好的运行。第 1 次识别干净：一条笔记，历史空着，不留录音，并提示已存到笔记。第 2 次 Final 失败但保住了实时文字：笔记由这段文字存下，同时一条历史留着录音；重试更新这条历史，笔记不动。两个页脚说，历史关着时不留记录和录音；重试也可能再失败。',
@@ -174,13 +174,14 @@
           {#if phase >= 2}
             <rect x="20" y="232" width="260" height="164" rx="9" fill="var(--bg)" stroke="var(--accent)" />
             <text x="34" y="254" class="boxtitle">{t('RUN 2 · CLEAN NOTE', '第 2 次 · 干净的笔记')}</text>
-            <text x="34" y="276" class="mono">{t("id · note (this note's unique name)", 'id · note（这条笔记唯一的编号）')}</text>
-            <text x="34" y="296" class="mono">text · {noteBase[0].text}</text>
-            <text x="34" y="316" class="mono">when · now</text>
-            <text x="34" y="336" class="mono">{t('from · Notes (the app it came from)', 'from · Notes（它来自哪个 app）')}</text>
+            <text x="34" y="272" class="detail" fill="var(--muted)">{t('clean = recognition succeeded (no failure)', '干净 = 识别成功（没有失败）')}</text>
+            <text x="34" y="292" class="mono">{t("id · note (this note's unique name)", 'id · note（这条笔记唯一的编号）')}</text>
+            <text x="34" y="310" class="mono">text · {noteBase[0].text}</text>
+            <text x="34" y="328" class="mono">when · now</text>
+            <text x="34" y="346" class="mono">{t('from · Notes (the app it came from)', 'from · Notes（它来自哪个 app）')}</text>
             {#if phase >= 3}
-              <text x="34" y="364" class="detail" fill="var(--eos)">{t('no History row · no recording kept', '不写历史 · 不留录音')}</text>
-              <text x="34" y="384" class="detail" fill="var(--muted)">{t('the note itself is the copy', '笔记本身就是那份记录')}</text>
+              <text x="34" y="368" class="detail" fill="var(--eos)">{t('no History row · no recording kept', '不写历史 · 不留录音')}</text>
+              <text x="34" y="386" class="detail" fill="var(--muted)">{t('the note itself is the copy', '笔记本身就是那份记录')}</text>
             {/if}
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('two separate runs; each run takes one path', '两次单独的运行；每次只走一条路')}</text>
@@ -203,13 +204,14 @@
             <line x1="428" y1="126" x2="428" y2="170" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#ntArrow)" />
             <rect x="374" y="178" width="306" height="188" rx="9" fill="var(--bg)" stroke="var(--accent)" />
             <text x="390" y="202" class="boxtitle">{t('RUN 2 · CLEAN NOTE', '第 2 次 · 干净的笔记')}</text>
-            <text x="390" y="226" class="mono">{t("id · note (this note's unique name)", 'id · note（这条笔记唯一的编号）')}</text>
-            <text x="390" y="246" class="mono">text · {noteBase[0].text}</text>
-            <text x="390" y="266" class="mono">when · now</text>
-            <text x="390" y="286" class="mono">{t('from · Notes (the app it came from)', 'from · Notes（它来自哪个 app）')}</text>
+            <text x="390" y="220" class="detail" fill="var(--muted)">{t('clean = recognition succeeded (no failure)', '干净 = 识别成功（没有失败）')}</text>
+            <text x="390" y="242" class="mono">{t("id · note (this note's unique name)", 'id · note（这条笔记唯一的编号）')}</text>
+            <text x="390" y="260" class="mono">text · {noteBase[0].text}</text>
+            <text x="390" y="278" class="mono">when · now</text>
+            <text x="390" y="296" class="mono">{t('from · Notes (the app it came from)', 'from · Notes（它来自哪个 app）')}</text>
             {#if phase >= 3}
-              <text x="390" y="316" class="detail" fill="var(--eos)">{t('no History row · no recording kept', '不写历史 · 不留录音')}</text>
-              <text x="390" y="338" class="detail" fill="var(--muted)">{t('the note itself is the copy', '笔记本身就是那份记录')}</text>
+              <text x="390" y="320" class="detail" fill="var(--eos)">{t('no History row · no recording kept', '不写历史 · 不留录音')}</text>
+              <text x="390" y="340" class="detail" fill="var(--muted)">{t('the note itself is the copy', '笔记本身就是那份记录')}</text>
             {/if}
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('same sentence, two separate runs; each run takes one path', '同一句话，两次单独的运行；每次只走一条路')}</text>

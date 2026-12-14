@@ -10,19 +10,19 @@ mkdirSync(out, { recursive: true });
 
 const configs = [
   { tag: 'en-desktop', lang: 'en', w: 1440, h: 900, mobile: false,
-    row: 'History on (default) · 1 row', clean: 'RUN 2 · CLEAN NOTE', id: "id · note (this note's unique name)",
+    row: 'History on (default) · 1 row', clean: 'RUN 2 · CLEAN NOTE', gloss: 'clean = recognition succeeded (no failure)', id: "id · note (this note's unique name)",
     from: 'from · Notes (the app it came from)', ret: 'no History row · no recording kept', empty: /History · empty/,
     cap: /By default \(History on\)/, capNote: /A clean note/, aria: /With History on \(the default\)/ },
   { tag: 'zh-desktop', lang: 'zh', w: 1440, h: 900, mobile: false,
-    row: '历史默认开着 · 一条', clean: '第 2 次 · 干净的笔记', id: 'id · note（这条笔记唯一的编号）',
+    row: '历史默认开着 · 一条', clean: '第 2 次 · 干净的笔记', gloss: '干净 = 识别成功（没有失败）', id: 'id · note（这条笔记唯一的编号）',
     from: 'from · Notes（它来自哪个 app）', ret: '不写历史 · 不留录音', empty: /历史 · 空/,
     cap: /默认历史开着时/, capNote: /干净的笔记/, aria: /历史默认开着/ },
   { tag: 'en-phone', lang: 'en', w: 390, h: 844, mobile: true,
-    row: 'History on (default) · 1 row', clean: 'RUN 2 · CLEAN NOTE', id: "id · note (this note's unique name)",
+    row: 'History on (default) · 1 row', clean: 'RUN 2 · CLEAN NOTE', gloss: 'clean = recognition succeeded (no failure)', id: "id · note (this note's unique name)",
     from: 'from · Notes (the app it came from)', ret: 'no History row · no recording kept', empty: /History · empty/,
     cap: /By default \(History on\)/, capNote: /A clean note/, aria: /With History on \(the default\)/ },
   { tag: 'zh-phone', lang: 'zh', w: 390, h: 844, mobile: true,
-    row: '历史默认开着 · 一条', clean: '第 2 次 · 干净的笔记', id: 'id · note（这条笔记唯一的编号）',
+    row: '历史默认开着 · 一条', clean: '第 2 次 · 干净的笔记', gloss: '干净 = 识别成功（没有失败）', id: 'id · note（这条笔记唯一的编号）',
     from: 'from · Notes（它来自哪个 app）', ret: '不写历史 · 不留录音', empty: /历史 · 空/,
     cap: /默认历史开着时/, capNote: /干净的笔记/, aria: /历史默认开着/ },
 ];
@@ -76,7 +76,7 @@ try {
       if (!r2.hydrated) fails.push('not hydrated');
       if (r2.counter !== '02 / 04' || r3.counter !== '02 / 04') fails.push('wrong counter');
       for (const [label, r] of [['p2', r2], ['final', r3]]) {
-        for (const key of ['row', 'clean', 'id', 'from']) if (!r.stage.includes(c[key])) fails.push(`${label} missing ${key}`);
+        for (const key of ['row', 'clean', 'gloss', 'id', 'from']) if (!r.stage.includes(c[key])) fails.push(`${label} missing ${key}`);
         if (c.empty.test(r.stage)) fails.push(`${label} stale empty History`);
       }
       // The retention line is revealed in phase 3 only (Notes.svelte:181-184,210-213).
