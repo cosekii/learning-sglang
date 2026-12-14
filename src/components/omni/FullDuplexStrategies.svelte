@@ -57,8 +57,8 @@
     caption: 'The fence drops queued old work and blocks late chunks. Delivered audio stays outside its reach.',
     captionZh: '删除边界清掉排队的旧工作，并挡住迟到 chunks。已交付声音不在这条边界内。',
   }, {
-    caption: 'Qwen keeps the smaller of delivered and played positions. At 1.2 seconds, its history keeps 18 reply rows.',
-    captionZh: 'Qwen 取交付和播放位置的较小者。1.2 秒对应保留 18 行回答。',
+    caption: 'Qwen keeps the smaller of delivered and played positions. Those 18 rows and the London correction feed the next answer.',
+    captionZh: 'Qwen 取交付和播放位置的较小者。18 行旧回答和「伦敦」纠正一起生成下次回答。',
   }, {
     caption: 'Sentence alignment keeps every sentence whose audio ended by the cut. At 1.2 seconds, only sentence 1 remains.',
     captionZh: '句子对齐保留声音结束不晚于切点的所有句子。1.2 秒时只剩第 1 句。',
@@ -110,7 +110,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [650, 790, 885, 760, 830, 830, 760, 1170, 850][step] : [540, 590, 570, 610, 640, 640, 590, 700, 600][step]);
+  const H = $derived(phone ? [650, 790, 885, 360, 830, 830, 760, 1170, 850][step] : [540, 590, 570, 610, 640, 640, 590, 700, 600][step]);
   const seconds = (ms: number) => (ms / 1000).toFixed(1);
   const fdbSamples = [
     { id: 'A', outcome: 'response', stopMs: DUPLEX_STOP_WAIT_MS, responseMs: DUPLEX_RESPONSE_WAIT_MS, gloss: 'finite stop and reply', glossZh: '停答和回应都有限' },
@@ -362,10 +362,12 @@
       {:else if step === 3}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? '1 of 3 · Qwen3-Omni' : 'History repair · 1 of 3 · Qwen3-Omni', phone ? '1/3 · Qwen3-Omni' : '对话记录修复 · 1/3 · Qwen3-Omni')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'row = one saved token position' : 'row = one token position saved in thinker history', phone ? 'row = 记录里的一个 token 位置' : 'row = thinker 记录里保存的一个 token 位置')}</text>
-        <text x={phone ? 18 : 30} y="79" class="label">{t(phone ? 'one 80 ms codec frame = one sound row' : 'one 80 ms codec frame adds one reply-sound row; three text rows come first', phone ? '每个 80 ms codec 帧 = 一行声音' : '每个 80 ms codec 帧增加一行回答声音，前面先有三行文字')}</text>
-        <rect x={phone ? 18 : 170} y="105" width={phone ? 264 : 380} height="61" rx="10" fill="var(--bg)" stroke="var(--line)" />
-        <text x={W / 2} y="132" text-anchor="middle" class="small strong">min(D, H) = min({seconds(DUPLEX_DELIVERED_MS)}, {seconds(DUPLEX_HEARD_MS)}) = {seconds(Math.min(DUPLEX_DELIVERED_MS, DUPLEX_HEARD_MS))} s</text>
-        <text x={W / 2} y="155" text-anchor="middle" class="small">{t('a later client report can only move the cut back', '客户端后来的报告只能把切点往前挪')}</text>
+        <text x={phone ? 18 : 30} y="79" class="label">{t(phone ? '80 ms = 1 sound row · first 3 = text' : 'one 80 ms codec frame adds one reply-sound row; three text rows come first', phone ? '80 ms = 一行声音 · 前 3 行是文字' : '每个 80 ms codec 帧增加一行回答声音，前面先有三行文字')}</text>
+        {#if !phone}
+          <rect x="170" y="105" width="380" height="61" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x={W / 2} y="132" text-anchor="middle" class="small strong">min(D, H) = min({seconds(DUPLEX_DELIVERED_MS)}, {seconds(DUPLEX_HEARD_MS)}) = {seconds(Math.min(DUPLEX_DELIVERED_MS, DUPLEX_HEARD_MS))} s</text>
+          <text x={W / 2} y="155" text-anchor="middle" class="small">{t('a later client report can only move the cut back', '客户端后来的报告只能把切点往前挪')}</text>
+        {/if}
         {#if !phone}
           <g opacity={show(1)} style="transition: opacity 300ms">
             <text x="30" y="202" class="small strong">{t(`GENERATED REPLY · ${DUPLEX_QWEN_GENERATED_ROWS} ROWS`, `生成的回答 · ${DUPLEX_QWEN_GENERATED_ROWS} 行`)}</text>
@@ -391,36 +393,41 @@
             <text x="360" y="489" text-anchor="middle" class="result">{t(`KEEP ${DUPLEX_QWEN_HEARD_ROWS} ROWS · NOT ${DUPLEX_QWEN_HEARD_ROWS} WORDS`, `保留 ${DUPLEX_QWEN_HEARD_ROWS} 行 · 不是 ${DUPLEX_QWEN_HEARD_ROWS} 个词`)}</text>
           </g>
           <g opacity={show(5)} style="transition: opacity 300ms">
-            <text x="360" y="557" text-anchor="middle" class="small strong">{t('How does a cascade cut reply text instead?', 'cascade 又会怎样裁切回答文字？')}</text>
+            <rect x="30" y="516" width="660" height="70" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="360" y="537" text-anchor="middle" class="small strong">{t('NEXT MODEL INPUT · 3 prefill rows + 15 sound rows = 18', '下一次模型输入 · 3 行 prefill + 15 行声音 = 18 行')}</text>
+            <text x="360" y="560" text-anchor="middle" class="small">{t('+ user: “No, I meant London.” → thinker → next answer', '+ user：「不对，我说的是伦敦。」→ thinker → 下次回答')}</text>
+            <text x="360" y="582" text-anchor="middle" class="small">{t('800 ms delivered but unheard · not in this input', '800 ms 已交付但未播放 · 不进入这次输入')}</text>
           </g>
         {:else}
+          <rect x="18" y="82" width="264" height="43" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="150" y="100" text-anchor="middle" class="small">min(D, H) = min(2.0, 1.2) = 1.2 s</text>
+          <text x="18" y="119" class="small">{t('later cut: back only', '切点只能往前挪')}</text>
+          <text x="282" y="119" text-anchor="end" class="small">{t('blue keep · grey drop', '蓝留 · 灰删')}</text>
           <g opacity={show(1)} style="transition: opacity 300ms">
-            <text x="18" y="202" class="small strong">{t(`GENERATED · ${DUPLEX_QWEN_GENERATED_ROWS} ROWS`, `生成回答 · ${DUPLEX_QWEN_GENERATED_ROWS} 行`)}</text>
+            <text x="18" y="143" class="small strong">{t(`ROWS · 3 + floor(2500 ÷ 80) = ${DUPLEX_QWEN_GENERATED_ROWS}`, `行数 · 3 + floor(2500 ÷ 80) = ${DUPLEX_QWEN_GENERATED_ROWS}`)}</text>
             {#each Array(DUPLEX_QWEN_GENERATED_ROWS) as _, i}
-              <rect x={18 + (i % 17) * 15} y={222 + Math.floor(i / 17) * 57} width="12" height="43" rx="3" fill={i < qwenKept ? 'var(--accent-soft)' : 'var(--bg)'} stroke={i < qwenKept ? 'var(--accent)' : 'var(--faint)'} style="transition: fill 300ms, stroke 300ms" />
+              <rect x={18 + (i % 17) * 15} y={152 + Math.floor(i / 17) * 27} width="12" height="20" rx="3" fill={i < qwenKept ? 'var(--accent-soft)' : 'var(--bg)'} stroke={i < qwenKept ? 'var(--accent)' : 'var(--faint)'} style="transition: fill 300ms, stroke 300ms" />
             {/each}
-            <text x="18" y="344" class="small">{DUPLEX_QWEN_PREFILL_TEXT_ROWS} + floor({DUPLEX_GENERATED_MS} ÷ {DUPLEX_QWEN_CODEC_FRAME_MS}) = {DUPLEX_QWEN_GENERATED_ROWS} {t('rows', '行')}</text>
           </g>
           <g opacity={show(2)} style="transition: opacity 300ms">
-            <text x="18" y="368" class="small">{DUPLEX_QWEN_GENERATED_SOUND_ROWS} × {DUPLEX_QWEN_CODEC_FRAME_MS} = {DUPLEX_QWEN_COMPLETE_SOUND_MS} ms · {DUPLEX_QWEN_REMAINDER_MS} ms {t('tail', '尾巴')}</text>
-            <text x="18" y="392" class="small">{t('blue = kept · grey = removed', '蓝 = 保留 · 灰 = 删除')}</text>
-            <text x="150" y="424" text-anchor="middle" class="result">D: {DUPLEX_QWEN_PREFILL_TEXT_ROWS} + floor({DUPLEX_DELIVERED_MS} ÷ {DUPLEX_QWEN_CODEC_FRAME_MS})</text>
-            <text x="150" y="450" text-anchor="middle" class="result">= {DUPLEX_QWEN_DELIVERED_ROWS} {t('rows', '行')}</text>
+            <line x1={18 + (DUPLEX_QWEN_DELIVERED_ROWS - 17) * 15 - 3} y1="176" x2={18 + (DUPLEX_QWEN_DELIVERED_ROWS - 17) * 15 - 3} y2="202" stroke="var(--muted)" stroke-width="2" stroke-dasharray="3 2" />
+            <text x="150" y="220" text-anchor="middle" class="result">D: 3 + floor(2000 ÷ 80) = {DUPLEX_QWEN_DELIVERED_ROWS}</text>
           </g>
           <g opacity={show(3)} style="transition: opacity 300ms">
-            <text x="150" y="496" text-anchor="middle" class="result">H: {DUPLEX_QWEN_PREFILL_TEXT_ROWS} + floor({DUPLEX_HEARD_MS} ÷ {DUPLEX_QWEN_CODEC_FRAME_MS})</text>
-            <text x="150" y="522" text-anchor="middle" class="result">= {DUPLEX_QWEN_HEARD_ROWS} {t('rows', '行')}</text>
+            <line x1={18 + (DUPLEX_QWEN_HEARD_ROWS - 17) * 15 - 3} y1="176" x2={18 + (DUPLEX_QWEN_HEARD_ROWS - 17) * 15 - 3} y2="202" stroke="var(--eos)" stroke-width="2" />
+            <text x="150" y="241" text-anchor="middle" class="result">H: 3 + floor(1200 ÷ 80) = {DUPLEX_QWEN_HEARD_ROWS}</text>
           </g>
           <g opacity={show(4)} style="transition: opacity 300ms">
-            <rect x="18" y="550" width="264" height="62" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="576" text-anchor="middle" class="result">{t(`KEEP ${DUPLEX_QWEN_HEARD_ROWS} ROWS`, `保留 ${DUPLEX_QWEN_HEARD_ROWS} 行`)}</text>
-            <text x="150" y="599" text-anchor="middle" class="small">{t('rows, not words', '是行数，不是词数')}</text>
+            <text x="150" y="262" text-anchor="middle" class="small strong">{phase >= 5 ? t('NEXT · 3 prefill + 15 sound = 18 rows', '下次 · 3 行 prefill + 15 行声音 = 18 行') : t(`KEEP ${DUPLEX_QWEN_HEARD_ROWS} ROWS`, `保留 ${DUPLEX_QWEN_HEARD_ROWS} 行`)}</text>
           </g>
           <g opacity={show(5)} style="transition: opacity 300ms">
-            <text x="150" y="680" text-anchor="middle" class="small strong">{t('Next: cascade text history', '下一步：cascade 的文字记录')}</text>
+            <rect x="18" y="272" width="264" height="66" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="291" text-anchor="middle" class="small">{t('+ user: “No, I meant London.”', '+ user：「不对，我说的是伦敦。」')}</text>
+            <text x="150" y="312" text-anchor="middle" class="small">{t('→ thinker → next answer', '→ thinker → 下次回答')}</text>
+            <text x="150" y="332" text-anchor="middle" class="small">{t('800 ms delivered, unheard · dropped', '800 ms 已交付未播放 · 删除')}</text>
           </g>
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Complete 80 ms rows only' : 'Only complete 80 ms codec rows count; this is a token-history cut, not word alignment.', phone ? '只数完整的 80 ms 行' : '只数完整的 80 ms codec 行；这是 token 记录切点，不是逐词对齐。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? '31 × 80 = 2480 ms · 20 ms tail · full rows only' : 'Only complete 80 ms codec rows count; this is a token-history cut, not word alignment.', phone ? '31 × 80 = 2480 ms · 尾巴 20 ms · 只数完整行' : '只数完整的 80 ms codec 行；这是 token 记录切点，不是逐词对齐。')}</text>
       {:else if step === 4}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? '2 of 3 · streaming cascade' : 'History repair · 2 of 3 · streaming cascade', phone ? '2/3 · streaming cascade' : '对话记录修复 · 2/3 · streaming cascade')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'alignment = text matched to audio times' : 'alignment = matching reply text to audio end times', phone ? '对齐 = 文字对应声音结束时刻' : '对齐 = 把回答文字对应到声音结束时刻')}</text>

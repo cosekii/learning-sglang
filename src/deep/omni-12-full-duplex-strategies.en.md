@@ -93,7 +93,7 @@ Sources: `sglang_omni/pipeline/session_graph.py:108-232,581-619`; `sglang_omni/p
 
 ## Step 4 · Qwen cuts reply rows
 
-> **In one line:** Qwen keeps 18 reply rows at the client's 1.2-second playback report.
+> **In one line:** Qwen keeps 18 reply rows, then feeds them and the London correction to the thinker for the next answer.
 
 ### On the stage
 
@@ -102,6 +102,8 @@ Sources: `sglang_omni/pipeline/session_graph.py:108-232,581-619`; `sglang_omni/p
 - D would permit 28 rows. H moves the cut back to 18 rows.
 - Blue boxes are the rows that remain in thinker history. Grey boxes are removed.
 - The cut counts token positions, not words and not exact acoustic word boundaries.
+- The final panel decomposes the retained history into `3 prefill rows + 15 sound rows = 18 rows`. It appends `user: “No, I meant London.”`; the thinker consumes this input to produce the next answer.
+- The 800 ms delivered beyond H is not in that input. The next answer therefore cannot use audio the listener never heard.
 
 ### Formula
 
@@ -135,11 +137,11 @@ C_H &= 3 + \left\lfloor 1{,}200 \div 80 \right\rfloor \\
 \end{aligned}
 $$
 
-The normal graph sends `reply.delivered` as `qwen.truncate`. A later client truncate can only move the cut further back. If D is zero, Qwen does not retain an unheard answer: it carries the original utterance into the next unit and asks it again.
+The normal graph sends `reply.delivered` as `qwen.truncate`. A later client truncate can only move the cut further back. The final input contains `3 + 15 = 18` retained rows; Step 1 gives `D − H = 2,000 − 1,200 = 800 ms` delivered but unheard, and that interval stays out. If D is zero, Qwen does not retain an unheard answer: it carries the original utterance into the next unit and asks it again.
 
 ### Next
 
-The streaming cascade stores text messages rather than Qwen's codec-row history, so it needs a text-to-audio alignment rule.
+The thinker consumes the repaired rows and the London correction for its next answer. The next step switches to the streaming cascade, which stores text messages rather than Qwen's codec-row history and therefore needs a text-to-audio alignment rule.
 
 Sources: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>thinker_session.py:38-42,87-89,167-223</code>; <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>session_input.py:184-205,253-260</code>; <code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_session_input.py:87-138</code>.
 

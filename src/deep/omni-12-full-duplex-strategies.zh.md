@@ -93,7 +93,7 @@ Qwen 把交付位置和客户端播放位置换算成回答 token 记录里的�
 
 ## 第 4 步 · Qwen 裁切回答行
 
-> **一句话：** 客户端报告播放到 1.2 秒时，Qwen 保留 18 行回答。
+> **一句话：** Qwen 保留 18 行回答，再把这些行和「伦敦」纠正交给 thinker 生成下次回答。
 
 ### 图上是什么
 
@@ -102,6 +102,8 @@ Qwen 把交付位置和客户端播放位置换算成回答 token 记录里的�
 - D 允许保留 28 行，H 把切点往前挪到 18 行。
 - 蓝格是留在 thinker 记录里的行，灰格会被删除。
 - 切点数的是 token 位置，不是词数，也不是逐词的声音边界。
+- 最后的面板把保留记录拆成 `3 行 prefill + 15 行声音 = 18 行`，再加上 `user：「不对，我说的是伦敦。」`。thinker 读取这次输入，生成下次回答。
+- H 之后已交付的 800 ms 不进入这次输入，所以下次回答不能使用听者没听到的声音。
 
 ### 公式
 
@@ -135,11 +137,11 @@ C_H &= 3 + \left\lfloor 1{,}200 \div 80 \right\rfloor \\
 \end{aligned}
 $$
 
-正常 graph 会把 `reply.delivered` 转成 `qwen.truncate`。客户端之后发来的 truncate 只能把切点继续往前挪。如果 D 是零，Qwen 不保留没听过的回答，而把原来的说话内容带入下一单元重新提问。
+正常 graph 会把 `reply.delivered` 转成 `qwen.truncate`。客户端之后发来的 truncate 只能把切点继续往前挪。最后的输入有 `3 + 15 = 18` 行保留记录；第 1 步给出 `D − H = 2,000 − 1,200 = 800 ms` 已交付但未播放，这段声音留在外面。如果 D 是零，Qwen 不保留没听过的回答，而把原来的说话内容带入下一单元重新提问。
 
 ### 接下来
 
-streaming cascade 保存文字消息，不保存 Qwen 的 codec 行记录，因此需要一套文字与声音的对齐规则。
+thinker 读取修复后的 18 行和「伦敦」纠正，生成下次回答。下一步换成 streaming cascade：它保存文字消息，不保存 Qwen 的 codec 行记录，因此需要一套文字与声音的对齐规则。
 
 出处：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>thinker_session.py:38-42,87-89,167-223</code>；<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>session_input.py:184-205,253-260</code>；<code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_session_input.py:87-138</code>。
 
