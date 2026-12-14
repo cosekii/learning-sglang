@@ -17293,3 +17293,12 @@ build 137、transcript 8 steps、mobile、zh-check、deep-check、readability �
 - **build 环境**：本树 `node_modules` 是指向协调 checkout 的符号链接，直接 build 写共享 `.vite` 会 EPERM。本轮用**临时** `astro.config.mjs` 把 `vite.cacheDir` 指到预批准临时目录并加 `server.fs.allow`、跑完**已还原**，提交里没有 config 改动。
 - 证据：`.bot/out` 外临时目录 `/var/folders/.../hmz-fence-nedlt242/opencode/shots-d/{s1,s1phone}.png`；transcript 见 `transcript/voxt/meeting-summary-and-export.md`。
 - **Voxt-150 已推，finding 保持开放待协调复审**。下一单元：**Voxt-151**（同 Step 1 的 constructed 先用后解释）。
+
+### 2026-12-14 05:0x Voxt-150 复审跟进：手机触发条件补回 auto-summary
+
+- **复审缺陷**：手机触发行 `src/components/voxt/MeetingSummaryExport.svelte:316` 原来写成 `runs after the final pass if the switch is on`／`会后那一遍跑完、开关打开时才跑`，没点名 auto-summary 开关、英文丢了 `only`；桌面 `:278` 有完整条件。Voxt-150 要求手机也写同一触发。
+- **改动**：手机行改为 `only after final pass · auto-summary switch on`／`会后那一遍跑完、自动总结开关打开时才跑`，保留 `only`、`auto-summary` 和「打开才跑」。桌面与 aria／deep 不动。
+- **硬门（全部实跑，`BOOK=voxt ONLY=15`）**：`npm run build` 137 页；`transcript` 8 steps 无 flag；`mobile` 与 `STEP=1 LANG=zh mobile` 360/390/430 无 layout break；`readability STEP=1` 0 mechanical；`deep-check 15` ok（8 steps）；`zh-check` all clear；`git diff --check`；第 1 本零 diff。
+- **限制**：本模型无图像输入，未目检 PNG；真实儿童冷读未运行。复审开始时 `pgrep` 见本轮 `hmz-fence-nedlt242/cdp-e1a3vz` 的 Chrome 76495，收尾复查无残留；之后每轮结束前继续 `pgrep -P 1 -fl 'headless=new.*cdp-'` 并关闭自己起的浏览器。
+- 证据：临时 `astro.config.mjs` 覆盖跑完**已还原**，提交无 config 改动；transcript 见 `transcript/voxt/meeting-summary-and-export.md`。
+- **Voxt-150 跟进已推，finding 保持开放待协调复审**。下一单元：**Voxt-151**（同 Step 1 的 constructed 先用后解释）。

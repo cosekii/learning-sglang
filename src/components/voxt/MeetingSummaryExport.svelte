@@ -313,7 +313,7 @@
           {/if}
           {#if phase >= 5}
             <text x="20" y="648" class="pt">·</text>
-            <text x="30" y="648" class="detail">{t('runs after the final pass if the switch is on', '会后那一遍跑完、开关打开时才跑')}</text>
+            <text x="30" y="648" class="detail">{t('only after final pass · auto-summary switch on', '会后那一遍跑完、自动总结开关打开时才跑')}</text>
             <text x="20" y="674" class="pt">·</text>
             <text x="30" y="674" class="detail">{t('the chain (1) · correct (2) · summarize (3–5)', '链（1）· 纠正（2）· 总结（3–5）')}</text>
             <text x="30" y="694" class="detail">{t('ask (6) · export (7) · evidence (8)', '追问（6）· 导出（7）· 证据（8）')}</text>
