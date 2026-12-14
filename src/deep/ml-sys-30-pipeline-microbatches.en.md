@@ -238,18 +238,18 @@ The ideal formula in Step 5 assumes equal stage times. Unequal stages add waitin
 
 ### Next
 
-Step 7 repacks the same requests into twice as many groups and counts the boundary hand-offs.
+Step 7 repacks the same requests into twice as many microbatches and counts the boundary hand-offs.
 
 Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §5.3, `course-material/ch/part3/第4章_横向扩展.md:159-165`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
 
-## Step 7 · More groups, more hand-offs
+## Step 7 · More microbatches, more hand-offs
 
-**One sentence.** Splitting the same requests into eight groups doubles boundary deliveries and halves the work per delivery.
+**One sentence.** Splitting the same requests into eight microbatches doubles boundary deliveries and halves the work per delivery.
 
 ### On the stage
 
-- Blue boxes are request work, not individual compute cells in this step. The top row has groups A, B, C and D. The second row splits each into two, giving A1, A2 through D1, D2. Both rows have the same total width, which represents the same total request work.
-- One hand-off is one activation delivery across the S0→S1 boundary. Each group has one downward arrow, so four groups make four deliveries and eight groups make eight.
+- Each blue box is one microbatch of request work, not a time slot or an individual compute cell. The top row has request-group microbatches A, B, C and D. The second row splits each into two, so A1 + A2 holds A's original request work. Both rows have the same total width, which represents the same total request work.
+- One hand-off is one activation delivery across the S0→S1 boundary. Each microbatch has one downward arrow, so four microbatches make four deliveries and eight make eight.
 - The count changes from four to eight hand-offs, while work per hand-off becomes one half.
 - Smaller compute jobs may use the GPU less efficiently. The added scheduling and communication waits are not timed.
 
@@ -275,7 +275,7 @@ The delivery count doubles, but the total request work does not change. The figu
 
 ### Background
 
-Microbatches are not automatically better when they are smaller. More groups create more scheduling and communication events, and each compute job may become too small to use the GPU well. The best group size depends on the model, hardware and workload; this chapter does not choose one.
+Microbatches are not automatically better when they are smaller. More microbatches create more scheduling and communication events, and each compute job may become too small to use the GPU well. The best microbatch size depends on the model, hardware and workload; this chapter does not choose one.
 
 ### Next
 

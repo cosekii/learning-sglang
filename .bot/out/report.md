@@ -1,3 +1,17 @@
+## lane k2 · 2026-12-14 13:09 · ML-177 Ch.30 Step 7：同一批请求拆成更小的 microbatch
+
+- **范围**：本提交只修 **ML-177 / Ch.30 Steps 6→7**，不改其他书或 `.bot/memory/`。Step 6 的交棒改问更小 microbatch；Step 7 的四个请求组 microbatch 拆成八个更小 microbatch，明确 `A = A1 + A2`，每个蓝框都不是时间片。双语 deep 和 MDX 同步，交接仍从 4 次变 8 次，每次工作量减半。
+- **手机同一比较**：手机保留两行 4／8 个框、逐框箭头、等宽含义、两条代价和下一章问题。重复的两行交接计数合并到末相算式，等宽与未计时收进脚注。`.bot/out/ml177-step7-audit/report.json` 为 **12 entries、38 stage states（含 2 reduced）、24/24 机制相变、failures=[]**，覆盖英中桌面、英文 390、中文三宽、direct、前步进入和 reduced motion。最低可见非 loops SVG 字 **11.2984 CSS px**，手机 controls 最大底边 **842.796875 < 844**。
+- **独立冷审整改**：general reviewer 首轮 **NO-GO**，指出 deep 仍混用 group／组，且中文交接句丢了执行者。改为 microbatch size、明确「四个 microbatch 共交接四次，八个共交接八次」后，同一 reviewer 终审 **GO、must-fix 0**。作者记录易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终 DOM 显示洞 **0**；不转成协调 verdict，真人儿童冷读未运行。
+- **硬门**：build **137 页**；transcript **8 steps、0 flags**；Step 7 英中 360／390／430 px mobile 均 **no layout breaks**；readability **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **未跑项与下一步**：代表图 `.bot/out/ml177-step7-audit/s7-zh-390-direct-p3.png`。当前模型不能读取 PNG，未目检；真人目检、真实儿童冷读、真实模型／GPU 和全站回归未运行。检查使用本树 4873 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**，下一单元 Step 8。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-177 的 Ch.30 Step 7，统一请求组与 microbatch 的对象关系，明确 `A = A1 + A2`，蓝框不是时间片。
+独立冷审一项 deep 用词问题已修，终审 GO；作者记录 12/12、24/24、0＋0 洞。
+build 137、transcript、英中 mobile、readability、deep／zh-check 全过；38 组舞台状态与 24/24 相变零失败。
+截图 `.bot/out/ml177-step7-audit/s7-zh-390-direct-p3.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 Step 8；本地页 `http://localhost:4873/learning-sglang/ml-sys/ch/30-pipeline-microbatches/?step=7`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-14 12:25 · Omni-148 Ch.13 Step 10：手机逐相展示检查项，再保留决策与交棒
 
 - **起点与范围**：HEAD＝`df375799`，工作树干净；Steps 5–9 已推，本轮只修 **Omni-148 / Ch.13 Step 10**。改动仅限本章组件的手机分支和本报告；桌面数组、全部舞台文字、双语 deep、相位和共享 `loops` 均未改，也没有动其他书、Omni-149／150 或 `.bot/memory/`。Omni-148 保持开放，下一单元按最老顺序取 Omni-131～147。
