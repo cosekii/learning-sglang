@@ -11,8 +11,9 @@
 //   3. The mechanism objects are visible at their phase: RUN 1's caret gloss, RUN 2's clean
 //      definition, "words may still be wrong", the `id` unique-name gloss, the `from` source-app
 //      gloss, and the two retention lines. The four gloss lines are in the foreground colour.
-//   4. The note text comes from one source: the phone RUN 1 caret token, the phone RUN 2 field and
-//      the desktop RUN 1 caret token must all be the same string.
+//   4. The note record comes from one source: RUN 1's caret token, RUN 2's text field and the
+//      desktop RUN 1 caret token are one string; the desktop `when`, `id` and `from` fields match
+//      the phone's. A missing or empty desktop record fails every case.
 //
 // No stage text may run past the SVG, no two stage texts may overlap, and no stage text may render
 // below 10 CSS px. Results go to .bot/out/voxt-notes-step2-layout/report.json.
@@ -23,6 +24,7 @@
 //   NEG=gloss    negative control: expect a missing `id` gloss and require the gloss gate to fail
 //   NEG=caret    negative control: expect a missing caret gloss and require the caret gate to fail
 //   NEG=static   negative control: capture only the final phase and require the phase-set gate to fail
+//   NEG=desktop  negative control: delete the desktop RUN 1 record and require the record gate to fail
 // A normal run exits 0 only when every case passes; a NEG run exits 0 only when its gate fails.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from './lib/browser.mjs';
@@ -126,6 +128,11 @@ const fieldToken = (stage) => {
   const m = (stage || '').replace(/\s+/g, ' ').match(/text · (.+?) · when · now/);
   return m ? m[1].trim() : '';
 };
+const stageLine = (stage, re) => (stage || '').split('\n').map((s) => s.trim()).find((s) => re.test(s)) || '';
+const whenOf = (stage) => { const m = (stage || '').replace(/\s+/g, ' ').match(/when · (\w+)/); return m ? m[1] : ''; };
+const idOf = (stage) => stageLine(stage, /^id · /);
+const fromOf = (stage) => stageLine(stage, /^from · /);
+const recordOf = (stage) => ({ token: noteToken(stage), when: whenOf(stage), id: idOf(stage), from: fromOf(stage) });
 
 async function waitPhases(page) {
   if (NEG === 'static') {
@@ -148,7 +155,7 @@ async function waitPhases(page) {
   return seen;
 }
 
-function checkConfig(lang, w, seen, deskToken) {
+function checkConfig(lang, w, seen, desk) {
   const c = TEXT[lang];
   const tag = `${lang}-${w}`;
   const fails = [];
@@ -158,6 +165,12 @@ function checkConfig(lang, w, seen, deskToken) {
   const fin = seen.get('3');
   if (!fin) return { tag, phases, fails: [...fails, `${tag} no final phase 3 capture`] };
   if (String(fin.finalPhase) !== '3') fails.push(`${tag} finalPhase ${fin.finalPhase} != 3`);
+
+  // a missing desktop record is a failure even when every phone case is healthy
+  if (!desk.token) fails.push(`${tag} desktop RUN 1 caret token missing`);
+  if (!desk.when) fails.push(`${tag} desktop when missing`);
+  if (!desk.id) fails.push(`${tag} desktop id missing`);
+  if (!desk.from) fails.push(`${tag} desktop from missing`);
 
   // geometry on the final capture
   if (!(fin.svgBottom <= fin.capTop + 0.5)) fails.push(`${tag} figure bottom ${fin.svgBottom} not above caption top ${fin.capTop}`);
@@ -183,27 +196,37 @@ function checkConfig(lang, w, seen, deskToken) {
     if (!f) fails.push(`${tag} no node for ${k}`);
     else if (f !== FG) fails.push(`${tag} ${k} fill ${f} != ${FG}`);
   }
-  // the note text comes from one source across the run card and both viewports
-  const token = noteToken(fin.stage);
+  // the note record comes from one source across the run card and both viewports
+  const phone = recordOf(fin.stage);
   const field = fieldToken(fin.stage);
-  if (!token) fails.push(`${tag} no RUN 1 caret token`);
+  if (!phone.token) fails.push(`${tag} no RUN 1 caret token`);
   if (!field) fails.push(`${tag} no RUN 2 text field token`);
-  if (token && field && norm(token) !== norm(field)) fails.push(`${tag} RUN 2 field "${field}" != RUN 1 "${token}"`);
-  if (token && deskToken && norm(token) !== norm(deskToken)) fails.push(`${tag} phone note "${token}" != desktop "${deskToken}"`);
+  if (phone.token && field && norm(phone.token) !== norm(field)) fails.push(`${tag} RUN 2 field "${field}" != RUN 1 "${phone.token}"`);
+  if (!phone.when) fails.push(`${tag} no phone when field`);
+  if (phone.token && desk.token && norm(phone.token) !== norm(desk.token)) fails.push(`${tag} phone note "${phone.token}" != desktop "${desk.token}"`);
+  for (const k of ['when', 'id', 'from']) {
+    if (phone[k] && desk[k] && norm(phone[k]) !== norm(desk[k])) fails.push(`${tag} phone ${k} "${phone[k]}" != desktop "${desk[k]}"`);
+  }
 
-  return { tag, phases, geometry: { svgBottom: fin.svgBottom, capTop: fin.capTop, capBottom: fin.capBottom, ctlBottom: fin.ctlBottom, vh: fin.vh, docH: fin.docH }, note: { phone: token, desktop: deskToken, field }, fails };
+  return { tag, phases, geometry: { svgBottom: fin.svgBottom, capTop: fin.capTop, capBottom: fin.capBottom, ctlBottom: fin.ctlBottom, vh: fin.vh, docH: fin.docH }, record: { phone, desktop: desk, field }, fails };
 }
 
-async function readDesktopToken(page, lang) {
+async function readDesktopRecord(page, lang) {
   await page.goto(`${base}/voxt/ch/notes/`);
   await page.evaluate(`localStorage.setItem('lang', ${JSON.stringify(lang)})`);
   await page.goto(URL_STEP);
+  let stage = '';
   for (let i = 0; i < 200; i++) {
     const r = await page.evaluate(READ);
-    if (String(r.phase) === String(r.finalPhase)) return noteToken(r.stage);
+    if (String(r.phase) === String(r.finalPhase)) { stage = r.stage; break; }
     await sleep(80);
   }
-  return '';
+  // negative control: delete the desktop RUN 1 caret record from the live DOM
+  if (NEG === 'desktop') {
+    await page.evaluate(`(() => { for (const t of document.querySelectorAll('.viz .canvas svg text')) if (t.textContent.includes('▌')) t.remove(); })()`);
+    stage = await page.evaluate(`document.querySelector('.viz .canvas')?.innerText ?? ''`);
+  }
+  return recordOf(stage);
 }
 
 const heightFor = () => (NEG === 'height' ? 700 : VH);
@@ -212,8 +235,8 @@ const report = { base, neg: NEG || 'none', cases: [], failures: 0 };
 try {
   for (const lang of ['en', 'zh']) {
     const deskPage = await browser.tab({ width: 1440, height: 900, mobile: false });
-    let deskToken = '';
-    try { deskToken = await readDesktopToken(deskPage, lang); } finally { await deskPage.close(); }
+    let desk = { token: '', when: '', id: '', from: '' };
+    try { desk = await readDesktopRecord(deskPage, lang); } finally { await deskPage.close(); }
     for (const w of [360, 390, 430]) {
       const h = heightFor();
       const page = await browser.tab({ width: w, height: h, mobile: true });
@@ -223,10 +246,10 @@ try {
         await page.goto(URL_STEP);
         await sleep(300);
         const seen = await waitPhases(page);
-        const res = checkConfig(lang, w, seen, deskToken);
+        const res = checkConfig(lang, w, seen, desk);
         report.cases.push(res);
         report.failures += res.fails.length;
-        console.log(`${res.tag} ${w}×${h} phases[${res.phases.join(',')}] note=${JSON.stringify(res.note)}`, res.fails.length ? 'FAIL ' + res.fails.length : 'ok');
+        console.log(`${res.tag} ${w}×${h} phases[${res.phases.join(',')}] record=${JSON.stringify(res.record)}`, res.fails.length ? 'FAIL ' + res.fails.length : 'ok');
         for (const f of res.fails) console.log('   ' + f);
       } finally {
         await page.close();
@@ -259,6 +282,11 @@ if (NEG === 'caret') {
 if (NEG === 'static') {
   const ok = everyHas((f) => f.includes('missing phase(s)'));
   console.log(ok ? 'NEG=static: gate correctly rejected a final-only capture on every case' : 'NEG=static: gate did NOT reject everywhere');
+  process.exit(ok ? 0 : 1);
+}
+if (NEG === 'desktop') {
+  const ok = everyHas((f) => f.includes('desktop RUN 1 caret token missing'));
+  console.log(ok ? 'NEG=desktop: gate correctly failed when the desktop record was removed' : 'NEG=desktop: gate did NOT fail everywhere');
   process.exit(ok ? 0 : 1);
 }
 console.log(report.failures ? `${report.failures} failure(s)` : `all ${report.cases.length} phone cases pass`);

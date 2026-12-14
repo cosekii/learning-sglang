@@ -16909,3 +16909,25 @@ build 133、transcript、三组 mobile、readability（5 步 0）、deep-check�
 临时 ready:true 跑 build 137、transcript 4 步、英中 mobile 360/390/430、readability、deep-check 44、zh-check 44 全过，随后还原 ready:false；controls bottom EN 792/797/835、ZH 792/792/811。
 已推后续 `[d]` 提交；截图 `.astro/shots/round3/st2en.png`，页面 http://localhost:4321/learning-sglang/voxt/ch/notes/ 。
 Ch.44 保持 `ready:false`，Steps 3／4 留后续单元。
+
+## lane d · 2026-12-13 22:38 · Voxt-144 回归门加固 + 手机布局冷读与 R1–R6
+
+- **起点**：`d7c6002b`（＝origin/tutorials），工作树干净。本轮只改回归探针 `scripts/voxt-notes-step2-layout.mjs` 与本报告，不改教程 src／transcript。
+- **探针漏洞与修法**：原来 `readDesktopToken()` 返回空串、且比较处 `if (token && deskToken)` 会跳过桌面比较——删掉桌面 caret 记录（`Notes.svelte:193`）仍会六例全过。现在：
+  - 桌面记录缺失即失败：`desk.token`／`when`／`id`／`from` 任一为空，六例各报 `desktop … missing`。
+  - 跨视口比较整套记录字段：手机 token／`when`／`id`／`from` 与桌面逐项相等（不再只比 `text` token）。
+  - 新增 `NEG=desktop`：在桌面 DOM 删掉含 `▌` 的 `text` 后跑，六例均报 `desktop RUN 1 caret token missing`，exit 0，证明该回归会被抓到。
+- **探针结果（当前 build，1400×900 桌面参考 + 360/390/430 手机）**：默认 **6/6 过**，相位 `[0,1,2,3]`；记录字段手机＝桌面＝`{token:"buy oat milk", when:"now", id:"id · note (this note's unique name)", from:"from · Notes (the app it came from)"}`（中文对应中文）。负控 `height／gloss／caret／static／desktop` 五者均正确失败、`exit 0`。
+- **冷读（transcript＋实时 DOM；模型代理，非真人／儿童）**：`qwen3:30b`，`newcomer: 当前章 Steps 1–2，无图无抽屉无前章`，五六年级角色。EN：Q1「听写文字到正在打字处并写一条 History；干净笔记直接进 Notes、不写 History」；Q2「干净＝识别没失败，不等于文字对」；Q3「id 是唯一名字、from 是来源 app」。ZH：Q1／Q2／Q3 同向正确，明确说出 id、from。原文在 `.bot/out/d13-notes-step2/coldread.json`。
+- **R1–R6（Step 2，易读分 11/12，R3 未满）**：R1=2（英中都能用小学生话说出两跑去向，引语见上）；R2=2（这一步只讲「文字去哪里」这一个对照，字段随笔记行一起出现）；R3=**1**（`clean`／`id`／`from`／caret 白话已就位且两位读者都读懂，但 `speech-to-text`、`when · now` 仍无白话，加上第 1 步遗留 `⌘`／`card`／`note key off`／`loops`，与 21:36 段一致）；R4=2（readability 0 机械问题）；R5=2（本步无数字）；R6=2（相位 0→1→2→3 每次只添一组对象，`voxt-notes-matrix` M=4/X=0，DOM 探针证明状态不同）。
+- **洞（未在本单元修，交给后续）**：R3 的 `speech-to-text`、`when · now`；第 1 步词与 `loops` 图例；英语桌面早年遗留。布局本身未引入新的理解洞。
+- **图片（qwen2.5vl:7b 代理，早相 p2 与终相各四组，`vlm-r1.json`）**：EN 报无重叠／越框／过小字，并读出 RUN 1／RUN 2／History 行；中文代理报「历史/干净的笔记 重叠、字小」，但与 DOM 探针（6/6 无重叠、font≥10）和 mobile 硬门冲突，**不采纳为 finding**；该 7b 代理对早相与终相描述相同，帧间变化以 DOM／matrix 为准。真人目检与真实儿童冷读仍未跑。
+- **机械门**：本轮未改教程，沿用 `d7c6002b` 的 build 137、transcript 4 步、英中 mobile 360/390/430、readability、deep-check 44、zh-check 44 全过；本轮另跑新探针 6/6＋五负控。
+- **截图**：早相 `.bot/out/d13-notes-step2/en-phone-s2-p2.png`、终相 `…/en-phone-s2-final.png`（另有 zh 两张、桌面两张）。
+- **剩余**：Ch.44 保持 `ready:false`；Steps 3／4 留后续；R3 洞留后续单元。
+
+**本轮总结（≤5 行）**：lane d 堵回归门：桌面 token／when／id／from 缺失即失败，跨视口整套字段比对，新增 `NEG=desktop`（删桌面 caret 后六例均失败）。
+新探针默认 6/6、五负控全过；冷读 qwen3 EN/ZH Q1–Q3 全对，Step 2 易读分 11/12（R1/R2/R4/R5/R6=2，R3=1）。
+R3 洞：`speech-to-text`、`when · now`、第 1 步词与 `loops`；VLM 中文「重叠」与 DOM 几何冲突，不采纳；真人目检未跑。
+本轮只改探针与报告，未动教程 src；Ch.44 保持 `ready:false`。早/终相截图 `.bot/out/d13-notes-step2/en-phone-s2-{p2,final}.png`。
+已推后续 `[d]` 提交；本地 http://localhost:4321/learning-sglang/voxt/ch/notes/ 。
