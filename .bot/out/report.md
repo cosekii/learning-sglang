@@ -12,6 +12,21 @@ build 137、transcript、英中 mobile、readability、deep／zh-check 全过；
 截图 `.bot/out/omni148-s10-final/en-430-direct-p6.png`，PNG 目检和真人儿童冷读未跑。
 本提交推 `origin/tutorials`，下一单元最老开放 Omni-131～147；本地页 `http://localhost:4332/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=10`（server 轮末关闭）。
 
+## lane k2 · 2026-12-14 12:50 · ML-177 Ch.30 Step 1：先定义网格对象，再区分顺序与重叠
+
+- **起点与范围**：HEAD＝`a221b070`，工作树干净。ML-172 的请求卡执行者问题已由 `4d6bc10c` 修复，固定复审 Step 5 scoped GO；ML-174～176 已推未审，均不返工。本提交只修 **ML-177 / Ch.30 Step 1**，不改其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、书目英文标题与 hook、生成 transcript、定向审计和本报告。类型为「修旧」，ML-177 保持开放，下一单元 Step 7。
+- **首次定义与顺序**：台上先解释 A 是请求组、slot 是一列时间、stage-slot 是一段在一列的一格，再使用这些词。KV 展开为已存 token 历史，activation 仍是层输出。末相明确同一组必须 S0→S1，不同组可以在两张 GPU 上同时计算，并追问怎样利用空闲格。
+- **手机同一记录**：手机改为一屏内的两行网格，保留全部定义、四格状态、算式和收尾。英文书目改为 `Two stages, four microbatches` 与 `Overlap four microbatches on two GPUs.`，避免长头部把 controls 推下首屏。`.bot/out/ml177-step1-audit/report.json` 为 **6 entries、26 stage states（含 2 reduced）、18/18 机制相变、failures=[]**；最低可见非 loops SVG 字 **11.2984 CSS px**，手机 controls 最大底边 **838.796875 < 844**。
+- **独立冷审**：general reviewer 对 Step 1 终审 **GO、must-fix 0**，儿童式复述为「一组请求先用第一张 GPU，再用第二张，所以每张 GPU 各有一轮没有工作」。作者记录易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终 DOM 显示洞 **0**。该结果是作者材料，不转成协调 verdict；真人儿童冷读未运行。Step 1 没有章内前步，审计只覆盖直接打开和 reduced motion，未伪称前步入口。
+- **硬门**：build **137 页**；transcript **8 steps、0 flags**；Step 1 英中 360／390／430 px mobile 均 **no layout breaks**；readability **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/ml177-step1-audit/s1-zh-390-direct-p3.png`，同目录有英文桌面首末相。当前模型不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU 和全站回归未运行。`node_modules` 原指向协调 checkout，已只在本树移除符号链接并 `npm ci`，package 文件未变。检查使用本树 4873 dev server，轮末关闭。复看运行 `npx astro dev --background --config .bot/out/astro-k2.mjs --port 4873`，打开 `http://localhost:4873/learning-sglang/ml-sys/ch/30-pipeline-microbatches/?step=1`。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-177 的 Ch.30 Step 1，先定义请求组、slot、stage-slot 和 KV，再分清同组 S0→S1 与不同组重叠。
+独立冷审 GO；作者记录 12/12、24/24、0＋0 洞。
+build 137、transcript、英中 mobile、readability、deep／zh-check 全过；26 组舞台状态与 18/18 相变零失败。
+截图 `.bot/out/ml177-step1-audit/s1-zh-390-direct-p3.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 Step 7；本地页 `http://localhost:4873/learning-sglang/ml-sys/ch/30-pipeline-microbatches/?step=1`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-14 11:51 · ML-176 Ch.38 Step 5：用 END−START 推出每条 E2E
 
 - **起点与范围**：HEAD＝`8e5a845f`，工作树干净；ML-175 已被主人验收，ledger 没有新的 ML-172／187 返工标记，不重复返工。本轮只修 **ML-176 / Ch.38 Step 5**，不改其他章、其他书或 `.bot/memory/`。改动为共享数字、组件、双语 deep、双语出处、生成 transcript、定向审计和本报告。类型为「修旧」。Ch.38 保持 `ready:false`，下一单元 ML-177。

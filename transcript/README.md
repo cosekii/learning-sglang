@@ -71,7 +71,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | ml-sys | 27 | [DP attention and KV capacity](ml-sys/27-dp-attention.md) | 7 |
 | ml-sys | 28 | [DP attention request balancing](ml-sys/28-dp-attention-load-balancing.md) | 6 |
 | ml-sys | 29 | [The token round trip through MoE experts](ml-sys/29-expert-parallel-dispatch.md) | 6 |
-| ml-sys | 30 | [Four microbatches through two pipeline stages](ml-sys/30-pipeline-microbatches.md) | 8 |
+| ml-sys | 30 | [Two stages, four microbatches](ml-sys/30-pipeline-microbatches.md) | 8 |
 | ml-sys | 31 | [One deployment, several parallel layouts](ml-sys/31-combined-parallelism.md) | 7 |
 | ml-sys | 32 | [Copies and places for busy experts](ml-sys/32-expert-load-balancing.md) | 5 |
 | ml-sys | 33 | [A diffusion block through chunked prefill](ml-sys/33-block-diffusion.md) | 7 |

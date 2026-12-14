@@ -12,12 +12,12 @@
   const steps = [{
     caption: `Request group A makes ${C.singleGroupJobs} compute cells and ${C.singleGroupIdle} idle cells.`,
     captionZh: `请求组 A 有两格计算、两格空闲。`,
-    title: 'Two pipeline stages take turns', titleZh: '两段流水线轮流工作',
-    mobileTitle: 'Two stages take turns', mobileTitleZh: '两段轮流工作',
+    title: 'One group crosses two stages', titleZh: '一组请求依次经过两段',
+    mobileTitle: 'One group · two stages', mobileTitleZh: '一组请求 · 两段',
     foot: 'Constructed forward-only example · equal one-slot stages · communication excluded.',
     footZh: '构造的前向例 · 每段一格 · 不计通信。',
     mobileFoot: 'Constructed example · communication excluded.', mobileFootZh: '构造例 · 不计通信。',
-    phaseCount: 4, desktopH: 600, phoneH: 760,
+    phaseCount: 4, desktopH: 600, phoneH: 300,
   }, {
     caption: `Four request groups take ${C.serialSlots} slots without overlap.`,
     captionZh: `四组请求不重叠，要走 ${C.serialSlots} 个时间片。`,
@@ -185,28 +185,47 @@
       <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
 
       {#if step === 0}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('PP stage = consecutive model layers', 'PP stage = 连续几层模型') : t('Pipeline parallelism (PP) gives each stage consecutive layers of one model', 'Pipeline parallelism（PP）让每段负责模型的连续几层')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('A = request group · activation = layer output', 'A = 一组请求 · 激活 = 层输出') : t('A = one request group · activation = layer output passed onward', 'A = 一组请求 · 激活 = 传给下一段的层输出')}</text>
-        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle · no useful computation', '空闲 · 没有有效计算')}</text>
+        {#if phone}
+          <text x="18" y="48" class="label">{t('PP stage = consecutive model layers', 'PP stage = 连续几层模型')}</text>
+          <text x="18" y="66" class="small">{t('A = one request group · slot = one time column', 'A = 一组请求 · slot = 一列时间')}</text>
+          <text x="18" y="84" class="small">{t('stage-slot = one stage’s cell in that column', 'stage-slot = 一段在一列的一格')}</text>
+          <text x="18" y="102" class="tiny">{t('KV = saved token history · activation = layer output', 'KV = 已存 token 历史 · 激活 = 层输出')}</text>
+          <text x="18" y="120" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle', '空闲')}</text>
+        {:else}
+          <text x="30" y="58" class="label">{t('Pipeline parallelism (PP) gives each stage consecutive layers of one model', 'Pipeline parallelism（PP）让每段负责模型的连续几层')}</text>
+          <text x="30" y="86" class="small">{t('A = one request group · slot = one time column', 'A = 一组请求 · slot = 一列时间')}</text>
+          <text x="30" y="114" class="small">{t('stage-slot = one stage’s cell in that column', 'stage-slot = 一段在一列的一格')}</text>
+          <text x="30" y="142" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle · no useful computation', '空闲 · 没有有效计算')}</text>
+        {/if}
         {#each [0, 1] as stage}
-          {@const y = phone ? 140 + stage * 250 : 150 + stage * 175}
-          <rect x={phone ? 18 : 30} {y} width={phone ? 264 : 660} height={phone ? 190 : 135} rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x={phone ? 34 : 48} y={y + 30} class="small strong">GPU {stage} · PP stage {stage} · {t(`layers ${stage * D.layersPerStage + 1}–${(stage + 1) * D.layersPerStage}`, `第 ${stage * D.layersPerStage + 1}–${(stage + 1) * D.layersPerStage} 层`)}</text>
-          <text x={phone ? 34 : 48} y={y + 56} class="tiny">{t('weights and KV for these layers stay here', '这几层的权重和 KV 留在这里')}</text>
+          {@const y = phone ? 130 + stage * 45 : 180 + stage * 175}
+          <rect x={phone ? 18 : 30} {y} width={phone ? 264 : 660} height={phone ? 40 : 135} rx="7" fill="var(--bg)" stroke="var(--line)" />
+          {#if phone}
+            <text x="28" y={y + 16} class="tiny strong">GPU {stage} · S{stage}</text>
+            <text x="28" y={y + 31} class="tiny">L{stage * D.layersPerStage + 1}–{(stage + 1) * D.layersPerStage} · weights+KV</text>
+          {:else}
+            <text x="48" y={y + 30} class="small strong">GPU {stage} · PP stage {stage} · {t(`layers ${stage * D.layersPerStage + 1}–${(stage + 1) * D.layersPerStage}`, `第 ${stage * D.layersPerStage + 1}–${(stage + 1) * D.layersPerStage} 层`)}</text>
+            <text x="48" y={y + 56} class="tiny">{t('weights + saved token history (KV) stay here', '权重和已存 token 历史（KV）留在这里')}</text>
+          {/if}
           {#each [0, 1] as slot}
             {@const value = singleCell(stage, slot)}
             {@const state = singleState(stage, slot)}
-            {@const x = phone ? 34 + slot * 116 : 300 + slot * 185}
-            {@const cellY = y + (phone ? 78 : 72)}
-            <text x={x + (phone ? 52 : 80)} y={cellY - 8} text-anchor="middle" class="tiny">{t(`slot ${slot + 1}`, `时间片 ${slot + 1}`)}</text>
-            <rect data-single-cell={`${stage}-${slot}`} data-state={state} x={x} y={cellY} width={phone ? 104 : 160} height={phone ? 66 : 48} rx="7" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
-            <text x={x + (phone ? 52 : 80)} y={cellY + (phone ? 40 : 30)} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{value}</text>
+            {@const x = phone ? 140 + slot * 75 : 300 + slot * 185}
+            {@const cellY = y + (phone ? 13 : 72)}
+            <text x={x + (phone ? 27 : 80)} y={cellY - (phone ? 4 : 8)} text-anchor="middle" class="tiny">{t(`slot ${slot + 1}`, `时间片 ${slot + 1}`)}</text>
+            <rect data-single-cell={`${stage}-${slot}`} data-state={state} x={x} y={cellY} width={phone ? 55 : 160} height={phone ? 22 : 48} rx="5" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
+            <text x={x + (phone ? 27 : 80)} y={cellY + (phone ? 16 : 30)} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{value}</text>
           {/each}
         {/each}
-        <text x={W / 2} y={phone ? 365 : 305} text-anchor="middle" class="tiny">{t('boundary activation: A’s layer outputs →', '边界激活：A 的层输出 →')}</text>
+        {#if !phone}<text x={W / 2} y="335" text-anchor="middle" class="tiny">{t('activation = A’s layer output →', '激活 = A 的层输出 →')}</text>{/if}
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-          <text data-single-count x={W / 2} y={phone ? 680 : 535} text-anchor="middle" class="result">{C.singleGroupJobs} {t('compute', '格计算')} + {C.singleGroupIdle} {t('idle', '格空闲')} = {C.singleGroupCapacity} {t('stage-slots', '个 stage 格')}</text>
-          <text x={W / 2} y={phone ? 714 : 570} text-anchor="middle" class="small">{t('How can the other requests use the empty cells?', '其他请求怎样用上这些空格？')}</text>
+          <text data-single-count x={W / 2} y={phone ? 230 : 535} text-anchor="middle" class="result">{C.singleGroupJobs} {t('compute', '格计算')} + {C.singleGroupIdle} {t('idle', '格空闲')} = {C.singleGroupCapacity} {t('stage-slots', '个 stage 格')}</text>
+          {#if phone}
+            <text data-single-overlap x={W / 2} y="250" text-anchor="middle" class="small">{t('A goes S0 → S1; different groups can overlap.', 'A 先 S0 后 S1；不同组可以同时计算。')}</text>
+            <text x={W / 2} y="270" text-anchor="middle" class="small">{t('How can they use the empty cells?', '它们怎样用上空闲格？')}</text>
+          {:else}
+            <text data-single-overlap x={W / 2} y="570" text-anchor="middle" class="small">{t('A goes S0 → S1; different groups can overlap. How?', 'A 先 S0 后 S1；不同组可以同时计算，怎样重叠？')}</text>
+          {/if}
         </g>
       {/if}
 

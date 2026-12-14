@@ -13,7 +13,7 @@ export const deep = await deepFor('ml-sys-30-pipeline-microbatches');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-Step 1 constructs an eight-layer model on two GPUs. Pipeline parallelism (PP) assigns consecutive layers to a stage: GPU 0 owns layers 1–4 and GPU 1 owns layers 5–8. Each stage keeps the weights and KV for its layers and passes boundary activations onward. One request group, A, needs one compute cell on each stage, so its two compute cells sit beside two idle cells in the `2 × 2` grid. The stages have equal one-slot computation and communication is excluded. This is a forward-only teaching grid, not an SGLang trace or timing result. Sources: zero-to-sglang Part III Chapter 4 §5.1–5.2, `course-material/ch/part3/第4章_横向扩展.md:132-148`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+Step 1 constructs an eight-layer model on two GPUs. Pipeline parallelism (PP) assigns consecutive layers to a stage: GPU 0 owns layers 1–4 and GPU 1 owns layers 5–8. Each stage keeps the weights and saved token history (KV) for its layers and passes boundary activations onward. A is one request group, a slot is one time column, and a stage-slot is one stage's cell in that column. A needs one compute cell on each stage, so its two compute cells sit beside two idle cells in the `2 × 2` grid. A must go S0→S1, but different groups can overlap; the next steps show how. The stages have equal one-slot computation and communication is excluded. This is a forward-only teaching grid, not an SGLang trace or timing result. Sources: zero-to-sglang Part III Chapter 4 §5.1–5.2, `course-material/ch/part3/第4章_横向扩展.md:132-148`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
 
 Step 2 runs all four groups without overlap. The order is `A@S0 → A@S1 → B@S0 → B@S1 → C@S0 → C@S1 → D@S0 → D@S1`, so the schedule takes `4 × 2 = 8` slots. Its two rows contain `2 × 8 = 16` stage-slots: eight useful jobs and eight idle cells. This constructed baseline is not SGLang's normal PP schedule. Sources: the same course section, lines 142–150.
 
@@ -36,7 +36,7 @@ Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-t
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-第 1 步构造一个放在两张 GPU 上的八层模型。Pipeline parallelism（PP）把连续几层分给一个 stage：GPU 0 负责第 1–4 层，GPU 1 负责第 5–8 层。每段保存自己层的权重和 KV，并把边界激活传给下一段。请求组 A 在每段需要一格计算，所以 `2 × 2` 网格里有两格计算和两格空闲。每段计算都假设为一片，不计通信。这是只含前向的教学网格，不是 SGLang trace 或计时结果。来源：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 zero-to-sglang 第 3 部分第 4 章 §5.1–5.2，`course-material/ch/part3/第4章_横向扩展.md:132-148`。
+第 1 步构造一个放在两张 GPU 上的八层模型。Pipeline parallelism（PP）把连续几层分给一个 stage：GPU 0 负责第 1–4 层，GPU 1 负责第 5–8 层。每段保存自己层的权重和已存 token 历史（KV），并把边界激活传给下一段。A 是一组请求，slot 是一列时间，stage-slot 是一段在这一列里的一格。A 在每段需要一格计算，所以 `2 × 2` 网格里有两格计算和两格空闲。A 必须先走 S0、再走 S1，但不同组可以重叠；后面几步展示怎样重叠。每段计算都假设为一片，不计通信。这是只含前向的教学网格，不是 SGLang trace 或计时结果。来源：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 zero-to-sglang 第 3 部分第 4 章 §5.1–5.2，`course-material/ch/part3/第4章_横向扩展.md:132-148`。
 
 第 2 步让四组请求依次走完，不重叠计算。顺序是 `A@S0 → A@S1 → B@S0 → B@S1 → C@S0 → C@S1 → D@S0 → D@S1`，所以要 `4 × 2 = 8` 片。两行共有 `2 × 8 = 16` 个 stage 格，其中八格有效工作、八格空闲。这条构造基线不是 SGLang 的正常 PP 日程。来源：同一课程小节的第 142–150 行。
 

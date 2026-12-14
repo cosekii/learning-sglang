@@ -1,13 +1,13 @@
-## Step 1 · Two pipeline stages take turns
+## Step 1 · One group crosses two stages
 
-**One sentence.** One request group uses one stage at a time, leaving the other GPU idle.
+**One sentence.** One request group must cross S0 before S1, but different groups can overlap on the two GPUs.
 
 ### On the stage
 
-- The model has eight layers. GPU 0 holds PP stage 0, layers 1–4; GPU 1 holds PP stage 1, layers 5–8. Each stage keeps its own layers' weights and KV.
-- A is one group of requests. An activation is the layer output that crosses the boundary to the next stage.
+- The model has eight layers. GPU 0 holds PP stage 0, layers 1–4; GPU 1 holds PP stage 1, layers 5–8. Each stage keeps its own layers' weights and saved token history (KV).
+- A is one request group. A slot is one time column, and a stage-slot is one stage's cell in that column. An activation is the layer output that crosses the boundary to the next stage.
 - In slot 1, stage 0 computes A while stage 1 is idle. In slot 2, stage 1 computes A while stage 0 is idle. The animation replays this hand-off.
-- The final count is two compute cells plus two idle cells, four stage-slots in total. Blue marks computation and grey marks an idle cell.
+- The final count is two compute cells plus two idle cells, four stage-slots in total. The closing line separates A's required S0→S1 order from overlap between different groups, then asks how they can use the idle cells.
 
 ### Formula and symbols
 
