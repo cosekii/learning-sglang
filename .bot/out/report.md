@@ -17323,3 +17323,24 @@ build 137、transcript 8 steps、mobile、zh-check、deep-check、readability �
 - **限制**：本模型无图像输入，未目检 PNG；真实儿童冷读未运行。复审开始时 `pgrep` 见本轮 `hmz-fence-nedlt242/cdp-e1a3vz` 的 Chrome 76495，收尾复查无残留；之后每轮结束前继续 `pgrep -P 1 -fl 'headless=new.*cdp-'` 并关闭自己起的浏览器。
 - 证据：临时 `astro.config.mjs` 覆盖跑完**已还原**，提交无 config 改动；transcript 见 `transcript/voxt/meeting-summary-and-export.md`。
 - **Voxt-150 跟进已推，finding 保持开放待协调复审**。下一单元：**Voxt-151**（同 Step 1 的 constructed 先用后解释）。
+
+### 2026-12-14 05:2x Voxt-150 复审二：手机纵向预算、跨视口文案、DOM 冷读
+
+- **缺陷 1（手机纵向 EVAL:167）**：手机 Step 1 原 H=760，390×844 中文直开测得 doc 1360、controls bottom 1308.59。现把手机场景压成 H=**300**：终稿框从 190 高收到 106、5 行间距 26→14，纠正/总结两张卡各 32 高，ASK/EXPORT 并成一行 `ASK · EXPORT · you click`，`loops` 移到右上 y=2；为保持一屏，手机省掉「纠正失败」边界行与本章地图（`src/deep/…en.md`/`.zh.md` 第 1 步已按 EVAL:166 标注手机视口省略，原因/纠正/总结/触发仍在）。字号未缩小。
+- **几何（`.bot/out/voxt150-geometry/geom.mjs`，viewport 844，counter `01 / 08`，final phase 5，直接与「步 2→ArrowLeft」两条入口数值相同）**：
+
+| 宽/语言 | SVG 高 | caption top | controls bottom | doc | 终稿理由底 | 触发行底 |
+|---|---|---|---|---|---|---|
+| 360 en | 322.81 | 563.44 | **808.80** | 860 | 383.44 | 521.17 |
+| 360 zh | 350.20 | 594.23 | **792.41** | 844 | 400.54 | 538.27 |
+| 390 en | 352.81 | 593.44 | **838.80** | 890 | 397.64 | 548.17 |
+| 390 zh | 365.20 | 594.23 | **792.41** | 844 | 392.24 | 542.77 |
+| 430 en | 392.81 | 609.45 | **807.63** | 859 | 392.59 | 560.19 |
+| 430 zh | 403.44 | 594.23 | **792.41** | 844 | 372.06 | 539.66 |
+
+  所有 12 组 controls bottom ≤844，终稿理由与触发条件都在首屏；en 的 doc 860/890 是 caption 下方页脚，controls 仍在首屏。probe 退出 0：`all clear: 12 viewport/language/entry combinations`。
+- **缺陷 2（跨视口文案 EVAL:166）**：手机理由行从 `name may be misheard · no summary yet` 改为 `name may be misheard · no title or summary yet`（中 `可能听错名字 · 还没有标题和总结`），与桌面、deep、MDX 出处一致（都有 title 和 summary）。
+- **DOM 冷读（`.bot/out/voxt150-coldread/`）**：`coldread.mjs` 提取 en/zh × 桌面/390 的可见舞台+旁白（counter `01 / 08`、final phase 都先断言，四份 non-empty，stage 30/30/23/23 条），存 `coldread.json`。另用本地 `qwen3:4b-instruct` 对同一 DOM 做一次文字冷读（`ask.mjs` → `coldread-model.json`），结果**偏弱且多为例文内容好奇**（问预算细节、参会者、会后任务），或超出本步（总结失败、手动改标题；手动重跑按 finding 留在 deep），不作为缺陷依据。作者复核的问题/洞：`transcript`＝台上五行带时间和说话人、前几章讲过；`final pass`＝Ch.14 已定义；`auto-summary switch` 在哪＝deep 写会议设置，台上只给条件；**`constructed` 仍未解释＝已知 Voxt-151，下一单元修**。**本步范围内未发现新洞**；手机省掉的两行已由 deep 标注。
+- **硬门（全部实跑，`BOOK=voxt ONLY=15`）**：`npm run build` 137 页；`transcript` 8 steps 无 flag；`mobile` 与 `STEP=1 LANG=zh mobile` 360/390/430 无 layout break；几何 12 组；`readability STEP=1` 0；`deep-check 15` ok（8 steps）；`zh-check` all clear；`git diff --check`；第 1 本零 diff。
+- **限制**：本模型**无图像输入**，PNG 未目检；本地文字冷读是弱模型、已逐条判别；真实儿童冷读未运行。临时 `astro.config.mjs` 覆盖跑完**已还原**，提交无 config 改动。
+- **Voxt-150 复审二已推，finding 保持开放待协调复审**。下一单元：**Voxt-151**（同 Step 1 的 constructed 先用后解释）。
