@@ -169,39 +169,41 @@ Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/
 
 ## Step 5 · A named option that is not implemented
 
-**One sentence.** Selecting `SHORTEST_QUEUE` binds a function whose entire request-handling body raises `NotImplementedError`, so the first tokenized request is not sent to any worker.
+**One sentence.** The first tokenized request under `SHORTEST_QUEUE` raises `NotImplementedError` with zero worker deliveries, then the outer controller runner logs the exception and calls `kill_parent_process()`.
 
 ### On the stage
 
-- `LoadBalanceMethod` contains the name `SHORTEST_QUEUE`, and initialization selects `shortest_queue_scheduler` from the dispatch lookup. Those steps only choose a function.
-- The first `TokenizedGenerateReqInput` reaches `event_loop` and calls that selected function.
-- The function body is `raise NotImplementedError()`. All four workers remain at zero received requests; no queue-length comparison occurs.
-- The outer runner catches `Exception`, calls `logger.error(msg)` and then `kill_parent_process()`.
+- `LoadBalanceMethod.SHORTEST_QUEUE` selects `shortest_queue_scheduler` through `dispatching`. The lookup chooses a function; it does not implement one.
+- The first `TokenizedGenerateReqInput` enters `event_loop`, then calls the selected function. Its persistent status card changes to `NotImplementedError`, and the delivery record shows `r0=0`, `r1=0`, `r2=0` and `r3=0`. The zero-delivery result appears before the outer runner.
+- The second panel then names `run_data_parallel_controller_process`. A process is a running program. The process running `launch_engine` is the DP controller's actual parent, while the DP controller is the parent of the `run_scheduler_process` workers it launched.
+- The outer runner catches `Exception`, calls `logger.error(msg)`, then calls `kill_parent_process()`. These are calls made by the controller runner, not by a scheduler worker.
 
 ### Formula and symbols
 
-$$\operatorname{shortest\_queue\_scheduler}(req)\rightarrow \operatorname{NotImplementedError}$$
-
-$$\operatorname{received}_r=0\quad(r=0,1,2,3)$$
+$$\operatorname{shortest\_queue\_scheduler}(req)\rightarrow \operatorname{NotImplementedError},\qquad (d_0,d_1,d_2,d_3)=(0,0,0,0)$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $req$ | First tokenized generate request | Constructed trigger for the pinned branch |
-| $\operatorname{received}_r$ | Requests sent to rank $r$ by this call | Zero on every rank |
+| $d_r$ | Deliveries to rank $r$ from this dispatch | Zero because the selected function raises before any worker send |
+| `launch_engine process` | Process that launched the DP controller | `server.py` creates the controller with `mp.Process` |
+| `parent(DP controller)` | Actual parent resolved inside the kill helper | `current_process.parent()` in `utils.py` |
 
 ### The numbers on the stage
 
-There is no queue-length arithmetic to evaluate. The implementation contains no queue measurement, comparison or worker send in this function. The meaningful count is four workers with zero deliveries.
+$$d_0+d_1+d_2+d_3=0+0+0+0=0$$
+
+There is no queue-length arithmetic to evaluate. The function contains no queue measurement, comparison or worker send. All four delivery counts are zero before the slide introduces the outer catch.
 
 ### Scope
 
-The stage does not infer how shortest-queue routing might work. It also does not assign an exit code or claim that the parent has already exited. It shows only the pinned calls to `logger.error` and `kill_parent_process` after the exception escapes `event_loop`.
+The stage does not infer a shortest-queue policy, an exit code, or the final state of the launcher, controller or workers. It shows the pinned parent relationship and call order only. Calling `kill_parent_process()` is not evidence that any process has already exited.
 
 ### Next
 
 Step 6 closes by placing the implemented round-robin path, the padding arithmetic and this unimplemented alternative on one decision map.
 
-Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/data_parallel_controller.py:35-177`, especially `shortest_queue_scheduler`, `event_loop` and `run_data_parallel_controller_process`.
+Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/data_parallel_controller.py:35-214` for method selection, worker creation and the catch sequence; `python/sglang/srt/server.py:361-417` for `launch_engine` launching the controller; `python/sglang/srt/utils.py:354-394` for the controller's parent lookup and kill calls.
 
 ## Step 6 · Choose by implementation and batch shape
 

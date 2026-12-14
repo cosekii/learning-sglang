@@ -46,14 +46,14 @@
     mobileFoot: 'Unnamed control type · pinned branch only.', mobileFootZh: '不点名类型 · 只画固定分支。',
     phaseCount: 4, desktopH: 600, phoneH: 307,
   }, {
-    caption: 'SHORTEST_QUEUE exists in the enum, but its first request raises NotImplementedError.',
-    captionZh: 'SHORTEST_QUEUE 虽在枚举里，首个请求就抛出 NotImplementedError。',
+    caption: 'The first tokenized SHORTEST_QUEUE request raises, with zero deliveries. The controller logs the error, then calls kill_parent_process().',
+    captionZh: '首个 tokenized 请求报错，没有 worker 收到。controller 记录错误，再调用 kill_parent_process()。',
     title: 'A named option that is not implemented', titleZh: '有名字，但没有实现的选项',
     mobileTitle: 'Named · not implemented', mobileTitleZh: '有名字 · 未实现',
-    foot: 'Pinned source only · no shortest-queue behavior inferred.',
-    footZh: '只依据固定源码 · 不推测 shortest-queue 行为。',
-    mobileFoot: 'Pinned failure branch · no inferred queue behavior.', mobileFootZh: '固定失败分支 · 不推测队列行为。',
-    phaseCount: 6, desktopH: 650, phoneH: 1020,
+    foot: 'Pinned calls only · no queue policy, exit codes, or final process states inferred.',
+    footZh: '只画固定调用 · 不推测队列策略、退出码或进程终态。',
+    mobileFoot: 'Pinned calls · no exit codes or final states inferred.', mobileFootZh: '只画固定调用 · 不推测退出码或进程终态。',
+    phaseCount: 7, desktopH: 650, phoneH: 300,
   }, {
     caption: 'Round robin is implemented; shortest-queue routing is not. The separate E/F/G/H batch would remove sixteen padding rows here.',
     captionZh: 'round robin 已实现，shortest-queue 路由未实现。另一批 E/F/G/H 在本例会少 16 行补格。',
@@ -85,7 +85,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0, 1, 3].includes(index);
+  const repeats = (index: number) => [0, 1, 3, 4].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -134,16 +134,15 @@
   const messageWorkerPosition = (rank: number) => phone
     ? { x: 18 + (rank % 2) * 140, y: 490 + Math.floor(rank / 2) * 130, w: 124, h: 110 }
     : { x: 25 + rank * 172, y: 360, w: 150, h: 120 };
-  const failureCards = [
-    { title: 'CONFIG', titleZh: '配置', body: 'load_balance_method', bodyZh: 'load_balance_method', body2: '= SHORTEST_QUEUE', body2Zh: '= SHORTEST_QUEUE' },
-    { title: 'METHOD LOOKUP', titleZh: '方法查找', body: 'dispatching =', bodyZh: 'dispatching =', body2: 'shortest_queue_scheduler', body2Zh: 'shortest_queue_scheduler' },
-    { title: 'FIRST REQUEST', titleZh: '首个请求', body: 'TokenizedGenerateReqInput', bodyZh: 'TokenizedGenerateReqInput', body2: 'arrives at event_loop', body2Zh: '到达 event_loop' },
-    { title: 'FUNCTION BODY', titleZh: '函数体', body: 'raise NotImplementedError()', bodyZh: 'raise NotImplementedError()', body2: 'no worker send', body2Zh: '没有发送给 worker' },
-    { title: 'RUNNER CATCH', titleZh: 'runner 捕获', body: 'except Exception', bodyZh: 'except Exception', body2: 'logger.error → kill_parent_process', body2Zh: 'logger.error → kill_parent_process' },
+  const failureRequestStates = [
+    { en: 'waiting for event_loop', zh: '等待进入 event_loop' },
+    { en: 'event_loop → dispatching(req)', zh: 'event_loop → dispatching(req)' },
+    { en: 'raise NotImplementedError()', zh: 'raise NotImplementedError()' },
+    { en: 'NotImplementedError · 0 deliveries', zh: 'NotImplementedError · 0 次送达' },
+    { en: 'exception reached outer runner', zh: '异常到达外层 runner' },
+    { en: 'logger.error(msg) called', zh: '已调用 logger.error(msg)' },
+    { en: 'kill_parent_process() called', zh: '已调用 kill_parent_process()' },
   ];
-  const failureCardPosition = (i: number) => phone
-    ? { x: 18, y: 130 + i * 120, w: 264, h: 100 }
-    : { x: 35, y: 130 + i * 88, w: 440, h: 72 };
   const closePosition = (panel: 'batch' | 'dispatch' | 'message') => {
     if (phone) return {
       batch: { x: 18, y: 120, w: 264, h: 400 },
@@ -395,29 +394,74 @@
         {/if}
       {/if}
       {#if step === 4}
-        <text x={phone ? 18 : 30} y="58" class="label">{t('SHORTEST_QUEUE is a name in LoadBalanceMethod', 'SHORTEST_QUEUE 是 LoadBalanceMethod 里的名字')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('enum + lookup only select the function', '枚举和查找只选函数') : t('enum + lookup select a function; they do not implement it', '枚举和查找只选择函数，并不实现函数')}</text>
-        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--eos)">■</tspan> {t('error raised by the selected function', '选中函数抛出的错误')}</text>
-        {#each failureCards as card, i}
-          {@const p = failureCardPosition(i)}
-          <g opacity={phase >= i ? 1 : 0} class="reveal">
-            <rect data-failure-card={i} x={p.x} y={p.y} width={p.w} height={p.h} rx="10" fill={i === 3 ? 'var(--eos-soft)' : 'var(--bg)'} stroke={i === 3 ? 'var(--eos)' : 'var(--line)'} />
-            <text x={p.x + 14} y={p.y + 25} class="small strong">{t(card.title, card.titleZh)}</text>
-            <text x={p.x + 14} y={p.y + (phone ? 52 : 47)} class="tiny">{t(card.body, card.bodyZh)}</text>
-            <text x={p.x + 14} y={p.y + (phone ? 78 : 65)} class="tiny">{t(card.body2, card.body2Zh)}</text>
-          </g>
-        {/each}
-        <text x={phone ? 18 : 510} y={phone ? 730 : 150} class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('workers · requests received', 'worker · 已收到请求')}</text>
-        {#each D.unevenRows as _, rank}
-          {@const x = phone ? 18 + (rank % 2) * 140 : 510}
-          {@const y = phone ? 760 + Math.floor(rank / 2) * 100 : 180 + rank * 90}
-          <g opacity={phase >= 5 ? 1 : 0} class="reveal">
-            <rect data-shortest-worker={rank} {x} {y} width={phone ? 124 : 175} height={phone ? 80 : 70} rx="9" fill="var(--bg)" stroke="var(--line)" />
-            <text x={x + 12} y={y + 28} class="small strong">rank {rank}</text>
-            <text x={x + 12} y={y + 54} class="tiny">0 {t('received', '已收到')}</text>
-          </g>
-        {/each}
-        <text x={W / 2} y={phone ? 970 : 600} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('request not sent · no queue-length choice happened', '请求未发送 · 没有发生队长选择')}</text>
+        {#if phone}
+          <rect x="18" y="42" width="264" height="114" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="56" class="tiny strong">{t('1 · REQUEST FAILURE', '1 · 请求失败')}</text>
+          <text data-failure-config x="28" y="72" class="tiny">SHORTEST_QUEUE → dispatching</text>
+          <text x="28" y="86" class="tiny">= shortest_queue_scheduler</text>
+          {#if phase >= 1}
+            <text data-failure-request x="28" y="102" class="tiny strong">TokenizedGenerateReqInput</text>
+            <text data-failure-status x="28" y="118" class="tiny" fill={phase >= 2 ? 'var(--eos)' : 'var(--fg)'}>{phase === 1 ? t('event_loop → dispatching(req)', 'event_loop → dispatching(req)') : 'raise NotImplementedError()'}</text>
+          {/if}
+          {#if phase >= 3}
+            <text data-failure-deliveries x="28" y="134" class="tiny strong">{t('this dispatch · 0 deliveries', '这次 dispatch · 0 次送达')}</text>
+            <text x="28" y="150" class="tiny">r0=0 · r1=0 · r2=0 · r3=0 · {t('no queue choice', '没有队长选择')}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x="28" y="178" class="tiny strong">{t('2 · OUTER RUNNER', '2 · 外层 runner')}</text>
+            <text x="28" y="192" class="tiny">{t('process = a running program', 'process = 正在运行的程序')}</text>
+            <text data-controller-parent x="28" y="206" class="tiny">launch_engine = {t("DP controller's actual parent", 'DP controller 的实际 parent')}</text>
+            <text data-worker-parent x="28" y="220" class="tiny">DP controller = {t("scheduler workers' parent", 'scheduler worker 的 parent')}</text>
+            <text x="28" y="234" class="tiny">↓ {t('launches', '启动')} run_scheduler_process</text>
+            <text x="28" y="248" class="tiny">run_data_parallel_controller_process</text>
+            <text data-controller-catch x="28" y="262" class="tiny">except Exception{#if phase >= 5} → logger.error(msg){/if}</text>
+            {#if phase >= 6}<text data-controller-kill x="28" y="276" class="tiny" fill="var(--eos)">kill_parent_process()</text>{/if}
+          {/if}
+        {:else}
+          <rect x="30" y="100" width="350" height="480" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x="48" y="128" class="small strong">{t('1 · REQUEST FAILURE', '1 · 请求失败')}</text>
+          <rect x="48" y="150" width="314" height="90" rx="9" fill="var(--panel)" stroke="var(--line)" />
+          <text data-failure-config x="64" y="176" class="tiny">LoadBalanceMethod.SHORTEST_QUEUE</text>
+          <text x="64" y="202" class="tiny">dispatching = shortest_queue_scheduler</text>
+          <text x="64" y="224" class="tiny">{t('lookup selects a function; it does not implement it', '查找只选择函数，并不实现函数')}</text>
+          {#if phase >= 1}
+            <rect x="48" y="260" width="314" height="110" rx="9" fill={phase >= 2 ? 'var(--eos-soft)' : 'var(--panel)'} stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
+            <text data-failure-request x="64" y="286" class="tiny strong">TokenizedGenerateReqInput</text>
+            <text x="64" y="310" class="tiny">{t('first tokenized request', '首个 tokenized 请求')}</text>
+            <text data-failure-status x="64" y="342" class="tiny strong" fill={phase >= 2 ? 'var(--eos)' : 'var(--fg)'}>{t(failureRequestStates[phase].en, failureRequestStates[phase].zh)}</text>
+          {/if}
+          {#if phase >= 2}
+            <rect x="48" y="390" width="314" height="64" rx="9" fill="var(--eos-soft)" stroke="var(--eos)" />
+            <text x="64" y="416" class="tiny">shortest_queue_scheduler(req)</text>
+            <text x="64" y="438" class="tiny strong">raise NotImplementedError()</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="48" y="474" width="314" height="86" rx="9" fill="var(--panel)" stroke="var(--line)" />
+            <text data-failure-deliveries x="64" y="500" class="tiny strong">{t('deliveries from this dispatch = 0', '这次 dispatch 的送达数 = 0')}</text>
+            <text x="64" y="524" class="tiny">r0=0 · r1=0 · r2=0 · r3=0</text>
+            <text x="64" y="546" class="tiny">{t('no queue-length comparison or worker send', '没有队长比较，也没有发送给 worker')}</text>
+          {/if}
+          {#if phase >= 4}
+            <rect x="400" y="100" width="300" height="480" rx="11" fill="var(--bg)" stroke="var(--eos)" />
+            <text x="418" y="128" class="small strong">{t('2 · OUTER RUNNER', '2 · 外层 runner')}</text>
+            <text x="418" y="152" class="tiny">{t('process = a running program', 'process = 正在运行的程序')}</text>
+            <rect x="418" y="170" width="264" height="58" rx="8" fill="var(--panel)" stroke="var(--line)" />
+            <text x="434" y="194" class="tiny strong">launch_engine process</text>
+            <text data-controller-parent x="434" y="216" class="tiny">{t("= DP controller's actual parent", '= DP controller 的实际 parent')}</text>
+            <text x="550" y="244" text-anchor="middle" class="tiny">↓ {t('launches', '启动')}</text>
+            <rect x="418" y="250" width="264" height="160" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
+            <text x="434" y="274" class="tiny strong">DP controller process</text>
+            <text data-worker-parent x="434" y="296" class="tiny">{t("= scheduler workers' parent", '= scheduler worker 的 parent')}</text>
+            <text x="434" y="322" class="tiny">run_data_parallel_controller_process</text>
+            <text data-controller-catch x="434" y="350" class="tiny">except Exception</text>
+            {#if phase >= 5}<text data-controller-log x="434" y="376" class="tiny">logger.error(msg)</text>{/if}
+            {#if phase >= 6}<text data-controller-kill x="434" y="400" class="tiny strong" fill="var(--eos)">kill_parent_process()</text>{/if}
+            <text x="550" y="436" text-anchor="middle" class="tiny">↓ {t('launches', '启动')}</text>
+            <rect x="418" y="450" width="264" height="68" rx="8" fill="var(--panel)" stroke="var(--line)" />
+            <text x="434" y="476" class="tiny strong">scheduler workers</text>
+            <text x="434" y="500" class="tiny">run_scheduler_process</text>
+          {/if}
+        {/if}
       {/if}
       {#if step === 5}
         {@const batch = closePosition('batch')}

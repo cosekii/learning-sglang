@@ -32,8 +32,25 @@ build 137、双跑 transcript、英中 mobile、readability、deep／zh-check �
 已推 `origin/tutorials`，本地页 `http://localhost:4331/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=3`（server 已关，复看命令见上）。下一单元 Omni-130。
 
 
+## lane k2 · 2026-12-14 07:39 · ML-172 Ch.28 Step 5：先零送达，再追 controller 的异常处理
 
+- **起点与 P0 核对**：HEAD＝`33714470`，工作树干净。开放 P0 ML-115／116 已分别有本线修复 `a5a6bdff／7d7c6a08`，不重开；ML-171 已由 `8420ef29` 交付，本轮只修 **ML-172 / Ch.28 Step 5**，不改其他步、其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript、现有 Ch.28 审计脚本和本报告。ML-172 保持开放，下一单元 ML-173。
+- **失败先于外层处理**：七相依次显示 `SHORTEST_QUEUE → dispatching = shortest_queue_scheduler`、首个 `TokenizedGenerateReqInput`、`raise NotImplementedError()`、四个 rank 各 0 次送达，再显示 `run_data_parallel_controller_process` 的 `except Exception → logger.error(msg) → kill_parent_process()`。计数只限定这次 dispatch，没有队长比较或 worker 发送。
+- **进程执行者与 parent**：第二阶段定义 process 是正在运行的程序，明确运行 `launch_engine` 的进程是 DP controller 的实际 parent，DP controller 是自己启动的 `run_scheduler_process` worker 的 parent。catch、log 和 kill 都由 controller runner 执行。只画固定调用，不推测队列策略、退出码或 launcher／controller／worker 的进程终态。
+- **双语与手机同一记录**：桌面用请求失败和外层 runner 两个顺序面板；手机保留同一函数、错误、四个零、两个 parent 关系、`run_scheduler_process` 启动边和完整 catch 链。手机高从 1020 改为 300，最低可见 SVG 字 **10.9999939 CSS px**，手机 controls 最大底边 **835.765625 < 844**。
+- **来源**：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `data_parallel_controller.py:35-214` 给方法选择、worker 创建和异常顺序；`server.py:361-417` 给 `launch_engine` 启动 controller；`utils.py:354-394` 给 `current_process.parent()` 和 kill 调用。
+- **独立复审**：专用 reviewer 因配置模型不存在未运行，改用 explore 只读冷审。首轮指出手机缺 scheduler worker 身份和 footnote 覆盖卡片；修复后次轮指出负控没有调用新探针，改为直接检查 `footnoteShapeOverlap > 0`，终审 **no must-fix findings**。儿童式复述为「这个选项收到第一种请求就报错，所以四个 worker 都没收到；controller 记录错误，再调用清理函数」。作者记录 Step 5 为 **12/12、24/24、0 内容洞、0 最终显示洞**，不转成协调 verdict；真人儿童冷读未运行，finding 不自行关闭。
+- **机制矩阵（`.bot/out/ml172-audit/report.json`）**：**14 stage entries、56 states、8 deep entries、2 reduced states，M=1/S=0/F=0/X=0、failures=[]**。覆盖双语桌面、英文 390、中文 360／390／430、direct、Step 4→5 和 reduced motion；逐相核对失败先于 catch、两个 parent 关系、函数名、ARIA、文本几何、字号、caption、手机控件预算及 footnote 与卡片碰撞。八组 drawer 的公式、表格、焦点、Tab／Esc 和横溢检查全过，机制相变 **42／42**。
+- **负控（`.bot/out/ml172-negative/report.json`）**：`NEGATIVE=1 STATIC_MECHANISM=1` 产生 **68 个预期失败、mechanismTransitions=0／42**，进程以 **exit=1** 结束并由 shell 断言。正常和负控运行都用人造卡片越界让 `footnoteShapeOverlap > 0`，证明该探针会触发。
+- **硬门**：build **137 页**；transcript 连跑均 **6 steps、0 flags**，SHA-256 同为 `4df2e0fd4bfc60c455861ce1385c053fcc92dc0c33eae8024070882859388495`；英文整章与中文 Step 5 的 360／390／430 px mobile 均 **no layout breaks**；Step 5 readability **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像边界**：代表图 `.bot/out/ml172-audit/s5-zh-390-direct-p6.png`，同目录有各入口和全部七相图。当前模型不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU 和全站回归均未运行。
+- **环境与提交**：`node_modules` 原指向协调 checkout，已移除符号链接并在本树 `npm ci`，package 文件未变。自起 4872 dev server 和本轮 Chrome 均在收尾关闭。复看运行 `npx astro dev --background --port 4872`，打开 `http://localhost:4872/learning-sglang/ml-sys/ch/28-dp-attention-load-balancing/?step=5`。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
 
+**本轮总结（≤5 行）**：lane k2 修 ML-172 的 Ch.28 Step 5，先演 `SHORTEST_QUEUE` 抛错与四个零送达，再演 controller runner 的 catch、log、kill 和实际 parent 关系。
+独立复审两项问题已修，终审 no must-fix；作者记录 12/12、24/24、0＋0 洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；14 组矩阵、八组 drawer 和两组 reduced 零失败，机制相变 42／42。
+负控 68 个预期失败并 exit=1；截图 `.bot/out/ml172-audit/s5-zh-390-direct-p6.png`，PNG 目检和真实儿童冷读未跑。
+已推 `origin/tutorials`，本地页 `http://localhost:4872/learning-sglang/ml-sys/ch/28-dp-attention-load-balancing/?step=5`（server 已关，复看命令见上）。下一单元 ML-173。
 ## lane k2 · 2026-12-14 06:47 · ML-171 Ch.28 Step 4：按 message class 解释分支与 counter 不变
 
 - **起点与 P0 核对**：HEAD＝`df758b76`，工作树干净。direction 要求先清开放 P0，但 ML-115／116 已分别有本线修复 `a5a6bdff／7d7c6a08`，两者均为当前 `origin/tutorials` 祖先，且方向与历次归并明确要求不重复返工；本轮不重开它们，只修 **ML-171 / Ch.28 Step 4**，不改其他步、其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript、现有 Ch.28 审计脚本和本报告。ML-171 保持开放，下一单元 ML-172。

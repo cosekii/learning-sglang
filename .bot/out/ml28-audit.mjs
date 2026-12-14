@@ -4,12 +4,12 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 const base = process.env.BASE || 'http://localhost:4736/learning-sglang';
 const chapter = `${base}/ml-sys/ch/28-dp-attention-load-balancing/`;
 const out = process.env.OUT || '.bot/out/ml28-audit';
-const finalPhases = [9, 5, 3, 3, 5, 5];
+const finalPhases = [9, 5, 3, 3, 6, 5];
 const onlySteps = new Set((process.env.STEPS ?? '1,2,3,4,5,6').split(',').map(Number));
 const negative = process.env.NEGATIVE === '1';
-const mechanismSteps = new Set([2, 4]);
-const loopSteps = new Set([1, 2, 4]);
-const heldRevealSteps = new Set([1, 3, 5, 6]);
+const mechanismSteps = new Set([2, 4, 5]);
+const loopSteps = new Set([1, 2, 4, 5]);
+const heldRevealSteps = new Set([1, 3, 6]);
 const PHASE_MS = 1100, REST_MS = 2800;
 mkdirSync(out, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -46,6 +46,13 @@ const probe = `(() => {
       if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) overlap++;
     }
   });
+  const footnoteShapeOverlap = texts.filter((el) => el.classList.contains('footnote')).reduce((count, el) => {
+    const a = el.getBoundingClientRect();
+    return count + [...svg.querySelectorAll('rect')].filter(visible).filter((shape) => {
+      const b = shape.getBoundingClientRect();
+      return a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+    }).length;
+  }, 0);
   const width = (selector) => Number(document.querySelector(selector)?.getAttribute('width'));
   const caption = document.querySelector('.caption');
   return {
@@ -69,7 +76,7 @@ const probe = `(() => {
     evenValid: width('[data-compare-valid="even"]'),
     closeEvenTrack: width('[data-close-even-track]'),
     closeEvenValid: width('[data-close-even-valid]'),
-    minFont, overlap, outside,
+    minFont, overlap, outside, footnoteShapeOverlap,
     pageOverflow: document.documentElement.scrollWidth - innerWidth,
     texts: texts.map((el) => el.textContent).join('|'),
   };
@@ -104,6 +111,31 @@ function checkStage(state, step, wanted, combo, name) {
       check(state.texts.includes(combo.lang === 'zh' ? '遍历 worker' : 'for each worker'), `${name}: missing worker loop`);
       check(state.texts.includes('no round_robin_scheduler'), `${name}: missing counter cause`);
       check(/CTRL(?::|：)\s*(?:counter stays 0|c=0|counter 保持 0)/.test(state.texts), `${name}: missing CTRL-scoped counter result`);
+    }
+  }
+  if (step === 5) {
+    check(state.footnoteShapeOverlap === 0, `${name} p${wanted}: footnote crosses ${state.footnoteShapeOverlap} cards`);
+    check(state.texts.includes('SHORTEST_QUEUE') && state.texts.includes('shortest_queue_scheduler'), `${name} p${wanted}: missing selected failure function`);
+    if (wanted >= 1) check(state.texts.includes('TokenizedGenerateReqInput'), `${name} p${wanted}: missing first tokenized request`);
+    if (wanted >= 2) check(state.texts.includes('raise NotImplementedError()') || state.texts.includes('NotImplementedError ·'), `${name} p${wanted}: missing pinned raise`);
+    if (wanted >= 3) {
+      check(state.texts.includes('r0=0') && state.texts.includes('r1=0') && state.texts.includes('r2=0') && state.texts.includes('r3=0'), `${name} p${wanted}: missing zero deliveries`);
+      check(combo.lang === 'zh' ? (state.texts.includes('没有队长选择') || state.texts.includes('没有队长比较')) : state.texts.includes('no queue'), `${name} p${wanted}: missing no-queue-choice result`);
+    }
+    if (wanted < 4) {
+      check(!state.texts.includes('run_data_parallel_controller_process') && !state.texts.includes('kill_parent_process'), `${name} p${wanted}: outer runner appeared before zero deliveries`);
+    } else {
+      check(state.texts.includes('run_data_parallel_controller_process'), `${name} p${wanted}: missing outer runner identity`);
+      check(state.texts.includes('launch_engine') && state.texts.includes('DP controller'), `${name} p${wanted}: missing launcher/controller identities`);
+      check(state.texts.includes(combo.lang === 'zh' ? '实际 parent' : 'actual parent'), `${name} p${wanted}: missing actual controller parent`);
+      check(state.texts.includes(combo.lang === 'zh' ? 'worker 的 parent' : "workers' parent"), `${name} p${wanted}: missing worker parent relation`);
+      check(state.texts.includes('except Exception'), `${name} p${wanted}: missing outer catch`);
+      check(state.texts.includes('run_scheduler_process'), `${name} p${wanted}: missing scheduler worker identity`);
+    }
+    if (wanted === 5) check(state.texts.includes('logger.error(msg)') && !state.texts.includes('kill_parent_process() called'), `${name}: logger call missing or kill arrived early`);
+    if (wanted === 6) {
+      check(state.texts.includes('logger.error(msg)') && state.texts.includes('kill_parent_process()'), `${name}: missing final outer call sequence`);
+      if (negative) check(state.texts.includes('NOT_A_PARENT'), `${name}: negative control did not fire`);
     }
   }
   if (step === 3) {
@@ -159,7 +191,7 @@ try {
           states.push({ name, entry, ...state });
           checkStage(state, step, wanted, combo, name);
           signatures.push(process.env.STATIC_MECHANISM === '1' && mechanismSteps.has(step) ? 'static' : [state.texts, state.rrCounter, state.messageCounter].join('|'));
-          if (wanted === finalPhases[step - 1] || ([3, 4].includes(step) && entry === 'direct')) writeFileSync(`${out}/${name}-p${wanted}.png`, await page.screenshot());
+          if (wanted === finalPhases[step - 1] || ([3, 4, 5].includes(step) && entry === 'direct')) writeFileSync(`${out}/${name}-p${wanted}.png`, await page.screenshot());
         }
         for (let i = 1; i < signatures.length; i++) {
           const mechanism = mechanismSteps.has(step);
@@ -185,7 +217,7 @@ try {
     }
   }
 
-  for (const step of [3, 4].filter((candidate) => onlySteps.has(candidate))) {
+  for (const step of [3, 4, 5].filter((candidate) => onlySteps.has(candidate))) {
     for (const combo of [
       { name: 'en-desktop', lang: 'en', tab: {} },
       { name: 'zh-390', lang: 'zh', tab: { width: 390, height: 844, mobile: true } },
@@ -254,6 +286,11 @@ try {
         check(state.text.includes(lang === 'zh' ? `第 ${step} 步` : `Step ${step}`), `${name}: wrong deep section`);
         if (step === 3) check(state.text.includes('E/F/G/H') && state.text.includes(lang === 'zh' ? '另起的构造对照' : 'separate constructed comparison'), `${name}: missing separate-batch explanation`);
         if (step === 4) check(state.text.includes('TokenizedEmbeddingReqInput') && state.text.includes('round_robin_scheduler') && state.text.includes(lang === 'zh' ? '不调用' : 'calls neither'), `${name}: missing message-class counter cause`);
+        if (step === 5) {
+          check(state.text.includes('run_data_parallel_controller_process') && state.text.includes('launch_engine'), `${name}: missing controller runner and launcher`);
+          check(state.text.includes('current_process.parent()') && state.text.includes('kill_parent_process()'), `${name}: missing actual-parent evidence`);
+          check(state.text.includes(lang === 'zh' ? '进程终态' : 'final state'), `${name}: missing process-state scope`);
+        }
         if (step === 6) {
           check(state.text.includes(lang === 'zh' ? 'D 之前' : 'before D'), `${name}: missing time boundary`);
           check(state.text.includes(lang === 'zh' ? '另一配置 SHORTEST_QUEUE' : 'alternative SHORTEST_QUEUE configuration'), `${name}: missing alternative-config scope`);
@@ -288,6 +325,17 @@ try {
   check(negativeControlDetected, 'negative control did not break even-track geometry');
   await audit.close();
   states.push({ name: 'negative-control', negativeControlDetected });
+  if (onlySteps.has(5)) {
+    const phoneAudit = await browser.tab({ width: 390, height: 844, mobile: true });
+    await phoneAudit.goto(`${chapter}?step=5`);
+    await waitFor(phoneAudit, `document.querySelector('figure.viz')?.dataset.animationPhase === '6'`);
+    await phoneAudit.evaluate(`document.querySelector('figure.viz svg rect[y="42"]').setAttribute('height', '250')`);
+    const negativeState = await phoneAudit.evaluate(probe);
+    const footnoteNegativeDetected = negativeState.footnoteShapeOverlap > 0;
+    check(footnoteNegativeDetected, 'negative control did not make the probe detect a card over the footnote');
+    states.push({ name: 's5-footnote-negative-control', footnoteNegativeDetected });
+    await phoneAudit.close();
+  }
 } finally {
   await browser.close();
 }

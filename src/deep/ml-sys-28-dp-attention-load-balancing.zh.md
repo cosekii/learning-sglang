@@ -169,39 +169,41 @@ D 只把 rank 3 的本地行数从 0 改为 2。CTRL 有四个去处。它的 `e
 
 ## 第 5 步 · 有名字，但没有实现的选项
 
-**一句话。** 选择 `SHORTEST_QUEUE` 会绑定一个直接抛出 `NotImplementedError` 的函数，所以首个 tokenized 请求不会发给任何 worker。
+**一句话。** `SHORTEST_QUEUE` 下的首个 tokenized 请求抛出 `NotImplementedError`，没有 worker 收到；随后外层 controller runner 记录异常并调用 `kill_parent_process()`。
 
 ### 图上是什么
 
-- `LoadBalanceMethod` 有 `SHORTEST_QUEUE` 这个名字，初始化又从 dispatch 查找表选中 `shortest_queue_scheduler`。这些操作只选择函数。
-- 首个 `TokenizedGenerateReqInput` 到达 `event_loop`，调用选中的函数。
-- 函数体只有 `raise NotImplementedError()`。四个 worker 的收到请求数都为 0，没有发生队长比较。
-- 外层 runner 捕获 `Exception`，调用 `logger.error(msg)`，然后调用 `kill_parent_process()`。
+- `LoadBalanceMethod.SHORTEST_QUEUE` 通过 `dispatching` 选中 `shortest_queue_scheduler`。查找只选择函数，并不实现函数。
+- 首个 `TokenizedGenerateReqInput` 进入 `event_loop`，再调用选中的函数。同一张请求状态卡变为 `NotImplementedError`，送达记录显示 `r0=0`、`r1=0`、`r2=0`、`r3=0`。台上先给出零送达，再出现外层 runner。
+- 第二个面板随后写出 `run_data_parallel_controller_process`。process 是正在运行的程序。运行 `launch_engine` 的进程是 DP controller 的实际 parent；DP controller 则是自己启动的 `run_scheduler_process` worker 的 parent。
+- 外层 runner 捕获 `Exception`，调用 `logger.error(msg)`，再调用 `kill_parent_process()`。这些调用由 controller runner 执行，不是 scheduler worker 执行。
 
 ### 公式与符号
 
-$$\operatorname{shortest\_queue\_scheduler}(req)\rightarrow \operatorname{NotImplementedError}$$
-
-$$\operatorname{received}_r=0\quad(r=0,1,2,3)$$
+$$\operatorname{shortest\_queue\_scheduler}(req)\rightarrow \operatorname{NotImplementedError},\qquad (d_0,d_1,d_2,d_3)=(0,0,0,0)$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $req$ | 首个 tokenized generate 请求 | 触发固定分支的构造例 |
-| $\operatorname{received}_r$ | 这次调用发给 rank $r$ 的请求数 | 每卡都为 0 |
+| $d_r$ | 这次 dispatch 发给 rank $r$ 的请求数 | 选中函数在发送前抛错，所以为 0 |
+| `launch_engine process` | 启动 DP controller 的进程 | `server.py` 用 `mp.Process` 创建 controller |
+| `parent(DP controller)` | kill helper 查到的实际 parent | `utils.py` 的 `current_process.parent()` |
 
 ### 代入图上的数
 
-这里没有队长算式可代入。函数没有队列测量、比较或 worker 发送。图上的有效计数是四个 worker，四次送达均为 0。
+$$d_0+d_1+d_2+d_3=0+0+0+0=0$$
+
+这里没有队长算式可代入。函数没有队列测量、比较或 worker 发送。图上先列出四个 rank 的送达数都为 0，再展示外层 catch。
 
 ### 范围
 
-本步不推测 shortest-queue 应该怎样工作，也不虚构退出码或声称父进程已经退出。这里只展示异常离开 `event_loop` 后，固定源码依次调用 `logger.error` 和 `kill_parent_process`。
+本步不推测 shortest-queue 策略、退出码或 launcher、controller、worker 的进程终态，只展示固定源码中的 parent 关系和调用顺序。调用 `kill_parent_process()` 不证明任何进程已经退出。
 
 ### 接下来
 
 第 6 步把已实现的 round-robin 路径、补格算式与这个未实现选项放在同一张决策图上收尾。
 
-来源：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/data_parallel_controller.py:35-177`，重点是 `shortest_queue_scheduler`、`event_loop` 和 `run_data_parallel_controller_process`。
+来源：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/data_parallel_controller.py:35-214` 给方法选择、worker 创建和 catch 顺序；`python/sglang/srt/server.py:361-417` 给 `launch_engine` 启动 controller；`python/sglang/srt/utils.py:354-394` 给 controller 的 parent 查询和 kill 调用。
 
 ## 第 6 步 · 看实现状态，也看批次形状
 
