@@ -55,14 +55,14 @@
     mobileFoot: 'Pinned calls · no exit codes or final states inferred.', mobileFootZh: '只画固定调用 · 不推测退出码或进程终态。',
     phaseCount: 7, desktopH: 650, phoneH: 300,
   }, {
-    caption: 'Round robin is implemented; shortest-queue routing is not. The separate E/F/G/H batch would remove sixteen padding rows here.',
-    captionZh: 'round robin 已实现，shortest-queue 路由未实现。另一批 E/F/G/H 在本例会少 16 行补格。',
-    title: 'Choose by implementation and batch shape', titleZh: '看实现状态，也看批次形状',
-    mobileTitle: 'Implementation · batch shape', mobileTitleZh: '实现状态 · 批次形状',
-    foot: 'Constructed summary · no throughput or production recommendation.',
-    footZh: '构造总结 · 不测吞吐，也不给生产配置建议。',
-    mobileFoot: 'Pinned DeepSeek-V2 path · constructed · no speed', mobileFootZh: '固定 DeepSeek-V2 路径 · 构造 · 速度未测',
-    phaseCount: 6, desktopH: 650, phoneH: 256,
+    caption: 'Only ROUND_ROBIN delivers, ignoring load; SHORTEST_QUEUE raises. E/F/G/H compares shapes, not scheduling.',
+    captionZh: '只有 ROUND_ROBIN 送达且不看负载，SHORTEST_QUEUE 抛错。E/F/G/H 是形状对照，不是调度结果。',
+    title: 'Only ROUND_ROBIN delivers; input shape sets buffer rows', titleZh: '只有 ROUND_ROBIN 能送达；输入形状决定缓冲行数',
+    mobileTitle: 'Only ROUND_ROBIN delivers', mobileTitleZh: '只有 ROUND_ROBIN 能送达',
+    foot: 'Pinned source · constructed input-shape comparison · no throughput or production recommendation.',
+    footZh: '固定源码 · 构造输入形状对照 · 不测吞吐，也不给生产配置建议。',
+    mobileFoot: '2 pinned options · constructed shapes · speed unmeasured', mobileFootZh: '两个固定选项 · 构造形状 · 速度未测',
+    phaseCount: 4, desktopH: 650, phoneH: 264,
   }];
   let step = $state(0);
   $effect(() => {
@@ -143,18 +143,10 @@
     { en: 'logger.error(msg) called', zh: '已调用 logger.error(msg)' },
     { en: 'kill_parent_process() called', zh: '已调用 kill_parent_process()' },
   ];
-  const closePosition = (panel: 'batch' | 'dispatch' | 'message') => {
-    if (phone) return {
-      batch: { x: 18, y: 120, w: 264, h: 400 },
-      dispatch: { x: 18, y: 540, w: 264, h: 400 },
-      message: { x: 18, y: 960, w: 264, h: 400 },
-    }[panel];
-    return {
-      batch: { x: 25, y: 130, w: 210, h: 400 },
-      dispatch: { x: 255, y: 130, w: 210, h: 400 },
-      message: { x: 485, y: 130, w: 210, h: 400 },
-    }[panel];
-  };
+  const closePosition = (panel: 'batch' | 'dispatch') => ({
+    batch: { x: 30, y: 130, w: 320, h: 400 },
+    dispatch: { x: 370, y: 130, w: 320, h: 400 },
+  })[panel];
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -466,85 +458,74 @@
       {#if step === 5}
         {@const batch = closePosition('batch')}
         {@const dispatch = closePosition('dispatch')}
-        {@const message = closePosition('message')}
-        {#if !phone}<text x="30" y="58" class="label">{t('Pinned DeepSeek-V2 path · closing map · buffers before D', '固定 DeepSeek-V2 路径 · 收尾地图 · D 前缓冲区')}</text>{/if}
-        {#if !phone}<text x="30" y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('real rows or implemented delivery', '真数据或已送达')} <tspan fill="var(--eos)">■</tspan> {t('error', '错误')}</text>{/if}
+        {#if !phone}<text x="30" y="58" class="label">{t('Pinned DeepSeek-V2 path · tokenized-request dispatch', '固定 DeepSeek-V2 路径 · tokenized 请求分配')}</text>{/if}
+        {#if !phone}<text x="30" y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('real rows or delivered request', '真数据或已送达请求')} <tspan fill="var(--eos)">■</tspan> {t('error', '错误')}</text>{/if}
 
         {#if phone}
-          <text x="18" y="58" class="tiny strong">uneven [6,1,1,0] = 24</text>
-          <text x="160" y="58" class="tiny strong">E/F/G/H [2,2,2,2] = 8</text>
-          <rect x="18" y="68" width="120" height="12" rx="3" fill="var(--panel)" stroke="var(--line)" />
-          <rect data-close-uneven-valid x="18" y="68" width="40" height="12" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <rect data-close-uneven-pad x="58" y="68" width="80" height="12" fill="var(--panel)" stroke="var(--muted)" />
+          <text data-buffer-row-rule x="18" y="50" class="tiny strong">buffer rows/GPU = {D.worldSize}×max(local rows)</text>
+          <text x="18" y="70" class="tiny">A/B/C · [{D.unevenRows.join(',')}]</text>
+          <rect x="18" y="80" width="120" height="12" rx="3" fill="var(--panel)" stroke="var(--line)" />
+          <rect data-close-uneven-valid x="18" y="80" width="40" height="12" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <rect data-close-uneven-pad x="58" y="80" width="80" height="12" fill="var(--panel)" stroke="var(--muted)" />
+          <text x="18" y="104" class="tiny strong">{D.worldSize}×{D.unevenMax}={D.unevenBufferRows} · {D.unevenPaddingRows} {t('pad', '行补格')}</text>
           <g opacity={phase >= 1 ? 1 : 0}>
-            <rect data-close-even-track x="160" y="68" width="40" height="12" rx="3" fill="var(--panel)" stroke="var(--line)" />
-            <rect data-close-even-valid x="160" y="68" width="40" height="12" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="18" y="96" class="tiny">8 real + 16 pad</text>
-            <text x="160" y="96" class="tiny">8 real + 0 pad</text>
-            <text data-buffer-elements x="18" y="118" class="tiny">{t('elements/GPU = 4×max(n_r)×H = 24H', '每卡元素 = 4×max(n_r)×H = 24H')}</text>
-            <text data-slot-amplification x="18" y="138" class="tiny">24÷8=3× {t('slots', '槽位')} · {t('padding stays out of MLP', '补格不进入 MLP')}</text>
-            <text data-mlp-path x="18" y="158" class="tiny">{t('raw[24,H] → concat only real[8,H]', '原始[24,H] → 只拼接真数据[8,H]')}</text>
-            <text data-local-slice x="18" y="178" class="tiny">{t('→ MLP[8,H] → local slice[n_r,H]', '→ MLP[8,H] → local slice[n_r,H]')}</text>
+            <text x="160" y="70" class="tiny">E/F/G/H · [{D.evenRows.join(',')}]</text>
+            <rect data-close-even-track x="160" y="80" width="40" height="12" rx="3" fill="var(--panel)" stroke="var(--line)" />
+            <rect data-close-even-valid x="160" y="80" width="40" height="12" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="160" y="104" class="tiny strong">{D.worldSize}×{D.evenMax}={D.evenBufferRows} · {D.evenPaddingRows} {t('pad', '行补格')}</text>
+            <text x="18" y="126" class="tiny">{t('E/F/G/H = independent input shape', 'E/F/G/H = 独立输入形状对照')}</text>
+            <text data-independent-input x="18" y="142" class="tiny strong">{t('not a scheduler result', '不是调度结果')}</text>
+            <text data-mlp-path x="18" y="158" class="tiny">{t('raw[24,H] → concat real[8,H] → MLP[8,H]', '原始[24,H] → 拼接真数据[8,H] → MLP[8,H]')}</text>
+            <text data-local-slice x="18" y="174" class="tiny">{t('→ local slice[n_r,H] · padding stays out', '→ local slice[n_r,H] · 补格不进入')}</text>
+            <text data-buffer-elements data-slot-amplification x="18" y="190" class="tiny">{t(`elements/GPU = ${D.worldSize}×max(n_r)×H = ${D.unevenBufferRows}H = 3×${D.validRows}H`, `每卡元素 = ${D.worldSize}×max(n_r)×H = ${D.unevenBufferRows}H = 3×${D.validRows}H`)}</text>
           </g>
           <g opacity={phase >= 2 ? 1 : 0}>
-            <text x="18" y="202" class="tiny" fill="var(--accent)">ROUND_ROBIN ✓ · A→0 B→1 C→2 · D→3 · c=3→0</text>
-            <text x="18" y="216" class="tiny">CTRL→0,1,2,3</text>
+            <text data-round-robin-result x="18" y="206" class="tiny strong" fill="var(--accent)">ROUND_ROBIN</text>
+            <text x="18" y="222" class="tiny">A → rank 0 ✓</text>
+            <text x="18" y="238" class="tiny">{t('no load inspection', '不检查负载')}</text>
           </g>
-          <g opacity={phase >= 4 ? 1 : 0}>
-            <text data-close-shortest x="160" y="216" class="tiny" fill="var(--eos)">SHORTEST_QUEUE: 0 sent</text>
-            <text x="160" y="232" class="tiny" fill="var(--eos)">NotImplementedError</text>
+          <g opacity={phase >= 3 ? 1 : 0}>
+            <text x="160" y="206" class="tiny strong" fill="var(--eos)">SHORTEST_QUEUE</text>
+            <text data-close-shortest x="160" y="222" class="tiny" fill="var(--eos)">NotImplementedError</text>
+            <text x="160" y="238" class="tiny">0 {t('delivered', '次送达')}</text>
           </g>
         {:else}
         <rect x={batch.x} y={batch.y} width={batch.w} height={batch.h} rx="11" fill="var(--bg)" stroke="var(--line)" />
-        <text x={batch.x + 18} y={batch.y + 28} class="small strong">{t('BUFFER · BEFORE D', '缓冲区 · D 之前')}</text>
-        <g opacity={phase >= 0 ? 1 : 0}>
-          <text x={batch.x + 18} y={batch.y + 64} class="tiny">uneven · [6,1,1,0]</text>
-          <rect x={batch.x + 18} y={batch.y + 82} width={batch.w - 36} height="28" rx="5" fill="var(--panel)" stroke="var(--line)" />
-          <rect data-close-uneven-valid x={batch.x + 18} y={batch.y + 82} width={(batch.w - 36) * D.validRows / D.unevenBufferRows} height="28" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <rect data-close-uneven-pad x={batch.x + 18 + (batch.w - 36) * D.validRows / D.unevenBufferRows} y={batch.y + 82} width={(batch.w - 36) * D.unevenPaddingRows / D.unevenBufferRows} height="28" fill="var(--panel)" stroke="var(--muted)" />
-          <text x={batch.x + 18} y={batch.y + 140} class="result">24 rows · 16 pad</text>
-        </g>
+        <text x={batch.x + 18} y={batch.y + 28} class="small strong">{t('INPUT SHAPES → BUFFER ROWS', '输入形状 → 缓冲行数')}</text>
+        <text x={batch.x + 18} y={batch.y + 64} class="tiny">A/B/C · local [{D.unevenRows.join(',')}]</text>
+        <rect x={batch.x + 18} y={batch.y + 82} width={batch.w - 36} height="28" rx="5" fill="var(--panel)" stroke="var(--line)" />
+        <rect data-close-uneven-valid x={batch.x + 18} y={batch.y + 82} width={(batch.w - 36) * D.validRows / D.unevenBufferRows} height="28" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <rect data-close-uneven-pad x={batch.x + 18 + (batch.w - 36) * D.validRows / D.unevenBufferRows} y={batch.y + 82} width={(batch.w - 36) * D.unevenPaddingRows / D.unevenBufferRows} height="28" fill="var(--panel)" stroke="var(--muted)" />
+        <text x={batch.x + 18} y={batch.y + 140} class="result">{D.unevenBufferRows} rows · {D.unevenPaddingRows} pad</text>
+        <text x={batch.x + 18} y={batch.y + 168} class="tiny">A/B/C: {D.worldSize}×{D.unevenMax}={D.unevenBufferRows}</text>
         <g opacity={phase >= 1 ? 1 : 0} class="reveal">
-          <text x={batch.x + 18} y={batch.y + 194} class="tiny">{t('E/F/G/H batch · [2,2,2,2]', '另一批 E/F/G/H · [2,2,2,2]')}</text>
-          <rect data-close-even-track x={batch.x + 18} y={batch.y + 212} width={(batch.w - 36) * D.evenBufferRows / D.unevenBufferRows} height="28" rx="5" fill="var(--panel)" stroke="var(--line)" />
-          <rect data-close-even-valid x={batch.x + 18} y={batch.y + 212} width={(batch.w - 36) * D.validRows / D.unevenBufferRows} height="28" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={batch.x + 18} y={batch.y + 270} class="result">8 rows · 0 pad</text>
-          <text x={batch.x + 18} y={batch.y + 312} class="tiny">max = 6 → 24 · max = 2 → 8</text>
-          <text x={batch.x + 18} y={batch.y + 342} class="tiny">24 − 8 = 16 {t('less padding', '少补格')}</text>
+          <text x={batch.x + 18} y={batch.y + 208} class="tiny strong">{t('E/F/G/H = independent input shape', 'E/F/G/H = 独立输入形状对照')}</text>
+          <text data-independent-input x={batch.x + 18} y={batch.y + 230} class="tiny">{t('not a scheduler result · no request migration', '不是调度结果 · 没有请求迁移')}</text>
+          <text x={batch.x + 18} y={batch.y + 252} class="tiny">local [{D.evenRows.join(',')}]</text>
+          <rect data-close-even-track x={batch.x + 18} y={batch.y + 270} width={(batch.w - 36) * D.evenBufferRows / D.unevenBufferRows} height="28" rx="5" fill="var(--panel)" stroke="var(--line)" />
+          <rect data-close-even-valid x={batch.x + 18} y={batch.y + 270} width={(batch.w - 36) * D.validRows / D.unevenBufferRows} height="28" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={batch.x + 18} y={batch.y + 328} class="result">{D.evenBufferRows} rows · {D.evenPaddingRows} pad</text>
+          <text x={batch.x + 18} y={batch.y + 356} class="tiny">E/F/G/H: {D.worldSize}×{D.evenMax}={D.evenBufferRows}</text>
         </g>
+        <text data-buffer-row-rule x={batch.x + 18} y={batch.y + 384} class="tiny strong">buffer rows/GPU = {D.worldSize}×max(local rows)</text>
 
         <rect x={dispatch.x} y={dispatch.y} width={dispatch.w} height={dispatch.h} rx="11" fill="var(--bg)" stroke="var(--line)" />
-        <text x={dispatch.x + 18} y={dispatch.y + 28} class="small strong">DISPATCH</text>
-        <text x={dispatch.x + 18} y={dispatch.y + 64} class="tiny strong">ROUND_ROBIN</text>
+        <text x={dispatch.x + 18} y={dispatch.y + 28} class="small strong">{t('2 PINNED TOKENIZED OPTIONS', '两个固定 tokenized 选项')}</text>
         <g opacity={phase >= 2 ? 1 : 0} class="reveal">
-          <text x={dispatch.x + 18} y={dispatch.y + 98} class="tiny">A → 0 · B → 1 · C → 2</text>
-          <text x={dispatch.x + 18} y={dispatch.y + 128} class="tiny">counter = 3 · rank 3 idle</text>
-          <text x={dispatch.x + 18} y={dispatch.y + 164} class="tiny" fill="var(--accent)">implemented ✓</text>
+          <text x={dispatch.x + 18} y={dispatch.y + 64} class="tiny strong">ROUND_ROBIN</text>
+          <text x={dispatch.x + 18} y={dispatch.y + 98} class="tiny">A → rank 0 · {t('delivered', '已送达')} ✓</text>
+          <text data-round-robin-result x={dispatch.x + 18} y={dispatch.y + 128} class="tiny strong" fill="var(--accent)">{t('only option that delivers', '唯一能送达的选项')}</text>
+          <text x={dispatch.x + 18} y={dispatch.y + 156} class="tiny">{t('counter chooses rank · no load inspection', 'counter 选择 rank · 不检查负载')}</text>
         </g>
-        <text x={dispatch.x + 18} y={dispatch.y + 220} class="tiny strong">{t('ALT · SHORTEST_QUEUE', '另一配置 · SHORTEST_QUEUE')}</text>
-        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
-          <text data-close-shortest x={dispatch.x + 18} y={dispatch.y + 254} class="tiny" fill="var(--eos)">NotImplementedError</text>
-          <text x={dispatch.x + 18} y={dispatch.y + 284} class="tiny">4 workers · 0 received</text>
-          <text x={dispatch.x + 18} y={dispatch.y + 314} class="tiny">no queue-length choice</text>
-        </g>
-
-        <rect x={message.x} y={message.y} width={message.w} height={message.h} rx="11" fill="var(--bg)" stroke="var(--line)" />
-        <text x={message.x + 18} y={message.y + 28} class="small strong">{t('MESSAGE PATHS', '消息路径')}</text>
-        <text x={message.x + 18} y={message.y + 64} class="tiny strong">D · tokenized request</text>
-        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
-          <text x={message.x + 18} y={message.y + 98} class="tiny">D → rank 3 only</text>
-          <text x={message.x + 18} y={message.y + 128} class="tiny">counter: 3 → 0</text>
-        </g>
-        <text x={message.x + 18} y={message.y + 184} class="tiny strong">CTRL · other type</text>
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-          <text x={message.x + 18} y={message.y + 218} class="tiny">CTRL → ranks 0,1,2,3</text>
-          <text x={message.x + 18} y={message.y + 248} class="tiny">counter stays 0</text>
-          <text x={message.x + 18} y={message.y + 306} class="result">1 vs 4</text>
-          <text x={message.x + 18} y={message.y + 336} class="tiny">{t('destinations', '个去处')}</text>
+          <text x={dispatch.x + 18} y={dispatch.y + 226} class="tiny strong">SHORTEST_QUEUE</text>
+          <text data-close-shortest x={dispatch.x + 18} y={dispatch.y + 260} class="tiny" fill="var(--eos)">NotImplementedError</text>
+          <text x={dispatch.x + 18} y={dispatch.y + 290} class="tiny">0 {t('delivered · raises before any send', '次送达 · 发送前抛错')}</text>
+          <text x={dispatch.x + 18} y={dispatch.y + 370} class="tiny strong">2 options · 1 delivers · 1 raises</text>
         </g>
           <text data-mlp-path x={W / 2} y="556" text-anchor="middle" class="small" opacity={phase >= 1 ? 1 : 0}>{t('raw [24,H] → concat only real [8,H] → MLP [8,H] → local slice [n_r,H]', '原始 [24,H] → 只拼接真数据 [8,H] → MLP [8,H] → local slice [n_r,H]')}</text>
-          <text data-buffer-elements x={W / 2} y="586" text-anchor="middle" class="result" opacity={phase >= 1 ? 1 : 0}>{t('elements/GPU = 4×max(n_r)×H = 24H · 24÷8=3× slots', '每卡元素 = 4×max(n_r)×H = 24H · 24÷8=3× 槽位')}</text>
-          <text x={W / 2} y="620" text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('ROUND_ROBIN implemented · SHORTEST_QUEUE raises · speed unmeasured', 'round robin 已实现 · shortest-queue 报错 · 速度未测')}</text>
+          <text data-buffer-elements x={W / 2} y="586" text-anchor="middle" class="result" opacity={phase >= 1 ? 1 : 0}>{t(`elements/GPU = ${D.worldSize}×max(n_r)×H = ${D.unevenBufferRows}H · ${D.unevenBufferRows}÷${D.validRows}=3× slots`, `每卡元素 = ${D.worldSize}×max(n_r)×H = ${D.unevenBufferRows}H · ${D.unevenBufferRows}÷${D.validRows}=3× 槽位`)}</text>
+          <text x={W / 2} y="620" text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>{t('ROUND_ROBIN delivers · SHORTEST_QUEUE raises · speed unmeasured', 'ROUND_ROBIN 能送达 · SHORTEST_QUEUE 抛错 · 速度未测')}</text>
         {/if}
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

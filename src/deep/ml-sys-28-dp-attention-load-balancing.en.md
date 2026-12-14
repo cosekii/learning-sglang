@@ -201,49 +201,49 @@ The stage does not infer a shortest-queue policy, an exit code, or the final sta
 
 ### Next
 
-Step 6 closes by placing the implemented round-robin path, the padding arithmetic and this unimplemented alternative on one decision map.
+Step 6 closes with the two dispatch outcomes and the buffer-row rule, without replaying the earlier message branches.
 
 Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/data_parallel_controller.py:35-214` for method selection, worker creation and the catch sequence; `python/sglang/srt/server.py:361-417` for `launch_engine` launching the controller; `python/sglang/srt/utils.py:354-394` for the controller's parent lookup and kill calls.
 
-## Step 6 · Choose by implementation and batch shape
+## Step 6 · Only ROUND_ROBIN delivers; input shape sets buffer rows
 
-**One sentence.** On the pinned DeepSeek-V2 path, the maximum local row count sets a 24-row raw buffer, only eight real rows enter the MLP before local slicing, and the two dispatcher configurations have different outcomes.
+**One sentence.** Of the two pinned tokenized-request dispatch options, only `ROUND_ROBIN` delivers, using a counter without reading load; each GPU's buffer has `4×max(local rows)`, while `SHORTEST_QUEUE` raises.
 
 ### On the stage
 
-- This closing map is scoped to the pinned DeepSeek-V2 path. The buffer panel is labelled `before D`. It repeats Steps 1–3 on one 24-row scale: A, B and C produce 24 rows and 16 padding rows per GPU, while the separate E/F/G/H batch of two-row requests produces eight rows and no padding. Each constructed batch has eight real rows.
-- The full consumer chain is `raw [24,H] → concat only real [8,H] → MLP [8,H] → local slice [n_r,H]`. The raw buffer reserves `4×max(n_r)×H=24H` elements per GPU, or `24÷8=3×` the real element slots. Padding does not enter the MLP. Each rank slices the MLP output to its own rows.
-- The dispatch panel shows the round-robin deliveries A→0, B→1 and C→2 with counter 3. In the alternative `SHORTEST_QUEUE` configuration, the first request raises `NotImplementedError` with zero deliveries.
-- Returning to round robin, the message panel shows D going only to rank 3 and wrapping the counter to zero. CTRL then goes to all four workers and leaves that counter unchanged.
-- The final line marks round-robin delivery implemented and shortest-queue routing failing in this pinned source. Speed remains unmeasured.
+- The buffer panel compares two constructed input shapes on one 24-row scale. A/B/C have local rows `[6,1,1,0]`, so `4×6=24` rows per GPU with 16 padding rows. E/F/G/H have `[2,2,2,2]`, so `4×2=8` rows with no padding. Both have eight real rows. The persistent rule is `buffer rows/GPU = 4×max(local rows)`.
+- E/F/G/H is labelled an independent input shape, not a scheduler result. The consumer chain is `raw [24,H] → concat only real [8,H] → MLP [8,H] → local slice [n_r,H]`. The uneven raw buffer reserves `4×max(n_r)×H=24H` elements per GPU, or `24÷8=3×` the real element slots. Padding does not enter the MLP.
+- The dispatch panel is scoped to the two pinned tokenized-request options. `ROUND_ROBIN` delivers A to rank 0 and is the only option that delivers. Its counter chooses the rank; it does not inspect load. `SHORTEST_QUEUE` raises `NotImplementedError` before any send, with zero deliveries. The final record is two options, one that delivers and one that raises.
 
 ### Formula and symbols
 
-$$r_i=i\bmod4,\qquad B=4\max_r n_r,\qquad P=B-8$$
+$$B=4\max_r n_r,\qquad P=B-8$$
 
 $$E=4\max_r n_r\times H=24H,\qquad \frac{E}{8H}=3$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $r_i$ | Round-robin destination for request $i$ | Step 2 |
-| $B$ | Buffer rows per GPU | Steps 1 and 3 |
+| $n_r$ | Real local rows contributed by rank $r$ | Constructed input shapes: `[6,1,1,0]` and `[2,2,2,2]` |
+| $B$ | Buffer rows per GPU | $4\max_r n_r$ |
 | $P$ | Padding rows per GPU | Uneven 16, even 0 |
 | $E$ | Elements in each uneven raw receive buffer | $4\times6\times H=24H$ |
 
 ### The numbers on the stage
 
-$$r_A=0,\quad r_B=1,\quad r_C=2,\qquad B_u=24,\quad B_e=8$$
+$$B_u=4\max(6,1,1,0)=4\times6=24,\qquad B_e=4\max(2,2,2,2)=4\times2=8$$
+
+$$P_u=24-8=16,\qquad P_e=8-8=0$$
 
 $$E=4\times\max(6,1,1,0)\times H=24H,\qquad \frac{24H}{8H}=3\times$$
 
-The MLP consumes the concatenated `[8,H]` tensor. Local output slices are `[0:6]`, `[6:7]`, `[7:8]` and `[8:8]` for ranks 0, 1, 2 and 3. The message destinations are one for D and four for CTRL. The unimplemented alternative has zero successful deliveries. No timing result is derived.
+A has one recorded delivery to rank 0 under `ROUND_ROBIN`; `SHORTEST_QUEUE` has zero. The MLP consumes only the concatenated `[8,H]` real rows before local slicing. No timing result is derived.
 
 ### Scope
 
-This is a constructed summary of the pinned initial controller and DeepSeek-V2 decoder path, not a production configuration recommendation or a rule for other models. The E/F/G/H batch is separate; it is not produced by splitting or migrating A, B and C. The $3\times$ slot amplification is an element-count ratio, not a byte, traffic, time or throughput measurement. The chapter does not claim that round robin balances request cost or improves throughput.
+E/F/G/H is a separate constructed input-shape comparison, not output from the scheduler or a layout produced by splitting or migrating A/B/C. This is the pinned initial controller and DeepSeek-V2 decoder path, not a production recommendation or a rule for other models. The $3\times$ figure compares element slots, not bytes, traffic, time or throughput. `ROUND_ROBIN` does not inspect load, so this chapter does not claim that it balances request cost.
 
 ### Next
 
-The chapter closes by answering its opening questions: round robin sends and advances, the maximum local row count determines padding, and `SHORTEST_QUEUE` selects a function whose routing body is unimplemented in this source. No next-chapter question is left open.
+The chapter closes by answering its opening questions: only `ROUND_ROBIN` delivers without inspecting load, `4×max(local rows)` sets each GPU's buffer rows, and `SHORTEST_QUEUE` raises in this pinned source. No next-chapter question is left open.
 
-Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/data_parallel_controller.py:35-177`, `python/sglang/srt/models/deepseek_v2.py:535-563,650-678`, `python/sglang/srt/model_executor/forward_batch_info.py:226-232`.
+Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/data_parallel_controller.py:35-177`, `python/sglang/srt/managers/scheduler.py:405-443`, `python/sglang/srt/models/deepseek_v2.py:535-563,650-678`, `python/sglang/srt/model_executor/forward_batch_info.py:226-232`.

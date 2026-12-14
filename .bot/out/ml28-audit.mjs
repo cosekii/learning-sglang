@@ -4,7 +4,7 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 const base = process.env.BASE || 'http://localhost:4736/learning-sglang';
 const chapter = `${base}/ml-sys/ch/28-dp-attention-load-balancing/`;
 const out = process.env.OUT || '.bot/out/ml28-audit';
-const finalPhases = [9, 5, 3, 3, 6, 5];
+const finalPhases = [9, 5, 3, 3, 6, 3];
 const onlySteps = new Set((process.env.STEPS ?? '1,2,3,4,5,6').split(',').map(Number));
 const negative = process.env.NEGATIVE === '1';
 const mechanismSteps = new Set([2, 4, 5]);
@@ -153,9 +153,23 @@ function checkStage(state, step, wanted, combo, name) {
   }
   if (step === 6) {
     check(Math.abs(state.closeEvenTrack - state.closeEvenValid) < 0.01, `${name} p${wanted}: close track ${state.closeEvenTrack}, valid ${state.closeEvenValid}`);
-    if (wanted === 5) check(state.texts.includes(combo.tab.mobile ? 'SHORTEST_QUEUE' : combo.lang === 'zh' ? '另一配置 · SHORTEST_QUEUE' : 'ALT · SHORTEST_QUEUE'), `${name}: missing alternative-config label`);
-    if (combo.lang === 'en' && wanted === 5) check(state.caption.includes('shortest-queue routing is not') && state.caption.includes('separate E/F/G/H batch'), `${name}: wrong closing caption`);
-    if (wanted >= 1) check(state.texts.includes('E/F/G/H'), `${name}: lost E/F/G/H identity`);
+    check(state.texts.includes('buffer rows/GPU = 4×max(local rows)'), `${name} p${wanted}: missing buffer-row rule`);
+    if (wanted >= 1) {
+      check(state.texts.includes('E/F/G/H') && state.texts.includes('4×6=24') && state.texts.includes('4×2=8'), `${name} p${wanted}: missing input-shape substitutions`);
+      check(state.texts.includes(combo.lang === 'zh' ? '独立输入形状对照' : 'independent input shape'), `${name} p${wanted}: missing independent-input label`);
+      check(state.texts.includes(combo.lang === 'zh' ? '不是调度结果' : 'not a scheduler result'), `${name} p${wanted}: missing scheduler-result boundary`);
+      check((state.texts.includes('raw') || state.texts.includes('原始')) && state.texts.includes('MLP') && state.texts.includes('local slice'), `${name} p${wanted}: missing consumer chain`);
+    }
+    if (wanted >= 2) {
+      check(state.texts.includes('ROUND_ROBIN') && state.texts.includes(combo.lang === 'zh' ? (combo.tab.mobile ? '只有 ROUND_ROBIN 能送达' : '唯一能送达的选项') : combo.tab.mobile ? 'Only ROUND_ROBIN delivers' : 'only option that delivers'), `${name} p${wanted}: missing sole-delivery conclusion`);
+      check(state.texts.includes('A → rank 0') && state.texts.includes(combo.lang === 'zh' ? '不检查负载' : 'no load inspection'), `${name} p${wanted}: missing delivery or no-load rule`);
+    }
+    if (wanted === 3) {
+      check(state.texts.includes('SHORTEST_QUEUE') && state.texts.includes('NotImplementedError'), `${name}: missing pinned raise`);
+      check(state.texts.includes(combo.lang === 'zh' ? '0 次送达' : '0 delivered'), `${name}: missing zero-delivery result`);
+      if (combo.lang === 'en') check(state.caption.includes('Only ROUND_ROBIN delivers, ignoring load') && state.caption.includes('compares shapes, not scheduling'), `${name}: wrong closing caption`);
+      if (negative) check(state.texts.includes('NOT_A_CLOSURE'), `${name}: negative control did not fire`);
+    }
   }
 }
 
@@ -191,7 +205,7 @@ try {
           states.push({ name, entry, ...state });
           checkStage(state, step, wanted, combo, name);
           signatures.push(process.env.STATIC_MECHANISM === '1' && mechanismSteps.has(step) ? 'static' : [state.texts, state.rrCounter, state.messageCounter].join('|'));
-          if (wanted === finalPhases[step - 1] || ([3, 4, 5].includes(step) && entry === 'direct')) writeFileSync(`${out}/${name}-p${wanted}.png`, await page.screenshot());
+          if (wanted === finalPhases[step - 1] || ([3, 4, 5, 6].includes(step) && entry === 'direct')) writeFileSync(`${out}/${name}-p${wanted}.png`, await page.screenshot());
         }
         for (let i = 1; i < signatures.length; i++) {
           const mechanism = mechanismSteps.has(step);
@@ -217,7 +231,7 @@ try {
     }
   }
 
-  for (const step of [3, 4, 5].filter((candidate) => onlySteps.has(candidate))) {
+  for (const step of [3, 4, 5, 6].filter((candidate) => onlySteps.has(candidate))) {
     for (const combo of [
       { name: 'en-desktop', lang: 'en', tab: {} },
       { name: 'zh-390', lang: 'zh', tab: { width: 390, height: 844, mobile: true } },
@@ -292,8 +306,11 @@ try {
           check(state.text.includes(lang === 'zh' ? '进程终态' : 'final state'), `${name}: missing process-state scope`);
         }
         if (step === 6) {
-          check(state.text.includes(lang === 'zh' ? 'D 之前' : 'before D'), `${name}: missing time boundary`);
-          check(state.text.includes(lang === 'zh' ? '另一配置 SHORTEST_QUEUE' : 'alternative SHORTEST_QUEUE configuration'), `${name}: missing alternative-config scope`);
+          check(state.text.includes(lang === 'zh' ? '只有 ROUND_ROBIN 能送达' : 'only ROUND_ROBIN delivers'), `${name}: missing sole-delivery conclusion`);
+          check(state.text.includes(lang === 'zh' ? '不检查负载' : 'does not inspect load'), `${name}: missing no-load rule`);
+          check(state.text.includes(lang === 'zh' ? '每卡 buffer 行数 = 4×max(本地行数)' : 'buffer rows/GPU = 4×max(local rows)') && state.text.includes('4×6=24') && state.text.includes('4×2=8'), `${name}: missing buffer-row arithmetic`);
+          check(state.text.includes(lang === 'zh' ? '不是调度结果' : 'not a scheduler result'), `${name}: missing independent-input boundary`);
+          check(!state.text.includes('CTRL') && !state.text.includes('Choose'), `${name}: duplicate recap remains`);
         }
         for (let i = 0; i < 6; i++) {
           await page.press('Tab');

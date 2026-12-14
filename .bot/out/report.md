@@ -1,3 +1,23 @@
+## lane k2 · 2026-12-14 08:50 · ML-173 Ch.28 Step 6：收尾只保留可用判断
+
+- **起点与 P0 核对**：HEAD＝`a12dafcd`，工作树干净。开放 P0 ML-115／116 已分别有本线修复 `a5a6bdff／7d7c6a08`，不重开；ML-172 已由 `0bd5e1ce` 交付，本轮只修 **ML-173 / Ch.28 Step 6**，不改其他步、其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript、现有 Ch.28 审计脚本和本报告。ML-173 保持开放，下一单元 ML-174。
+- **四个收尾判断**：台上明确两个固定 tokenized 请求选项里只有 `ROUND_ROBIN` 能送达，counter 选择 rank 且不检查负载；`SHORTEST_QUEUE → NotImplementedError`，送达数为 0。常驻算式为 `buffer rows/GPU = 4×max(local rows)`，代入 A/B/C 得 `4×6=24`，代入独立 E/F/G/H 输入形状得 `4×2=8`。E/F/G/H 明标「独立输入形状对照，不是调度结果」。
+- **删除重复复习材料**：移除标题中的 `Choose`、桌面 `MESSAGE PATHS` 面板和手机 D／CTRL 复述，不再重复 A/B/C/D 的 counter 过程。保留 ML-168 要求的 `raw[24,H] → concat real[8,H] → MLP[8,H] → local slice[n_r,H]`、`24H` 元素账和 `3×` 槽位比。双语 deep 与 MDX 同步收束，Step 4／5 未改。
+- **手机同一记录**：手机保留行数规则、两批代入、独立输入边界、消费者链、元素账和两个选项结果；两个选项在末相分栏，避免长行。图高从初稿 320 收到 264，最低可见 SVG 字 **11.2984375 CSS px**，手机 controls 最大底边 **840.609375 < 844**。没有删字段或靠缩小字号压高。
+- **来源**：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `data_parallel_controller.py:35-177` 给两个选项、counter 发送与 `raise NotImplementedError()`；`scheduler.py:405-443`、`deepseek_v2.py:535-563,650-678` 和 `forward_batch_info.py:226-232` 给本地行数、最大行补格、每卡 `4×max(local rows)` 和消费者链。E/F/G/H 是本教程构造的独立输入，不冒充实装调度结果。
+- **独立复审**：专用 reviewer 因配置模型不存在未运行；explore 对当前组件、双语 deep、MDX、transcript 与审计 artifact 冷审，结论 **no must-fix findings**。儿童式复述为「两个选项里只有 round robin 会按计数器送达，它不检查负载；另一个直接报错。每卡缓冲行数是四乘最大的本地行数，均匀那批只是另一种输入」。作者记录 Step 6 为 **12/12、24/24、0 内容洞、0 最终 DOM 显示洞**，不转成协调 verdict；真人儿童冷读未运行，finding 不自行关闭。
+- **Step 6 矩阵（`.bot/out/ml173-audit/report.json`）**：**14 stage entries、39 stage states、8 deep entries、2 reduced states，failures=[]，held-reveal 相变 24／24**。覆盖双语桌面、英文 390、中文 360／390／430、direct、Step 5→6 和 reduced motion；逐相核对四个判断、函数名、ARIA、文本出界／重叠、字号、caption 和手机 controls。八组 drawer 的公式、表格、焦点、Tab／Esc 和横溢检查全过。
+- **负控（`.bot/out/ml173-audit-negative/report.json`）**：`NEGATIVE=1` 要求不存在的 `NOT_A_CLOSURE`，产生 **15 个预期失败**并以 **exit=1** 结束；15 条均为 `negative control did not fire`，覆盖 14 个入口和英文桌面 hold。
+- **硬门**：build **137 页**；transcript 连跑均 **6 steps、0 flags**，SHA-256 同为 `320a4b2a3286c5e737692d1ec4ec0a895e35472b5b1869298da422ab0b39d38b`；英文整章与中文 Step 6 的 360／390／430 px mobile 均 **no layout breaks**；Step 6 readability **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **未完成检查与图像边界**：额外全章审计两次分别在 5／10 分钟命令超时处停止，第二次已走到 `deep-s6-en-1440.png`，但没有最终 `report.json`，**不计为通过，也不据此报告全章失败**。代表图 `.bot/out/ml173-audit/s6-zh-390-direct-p3.png`，同目录有各相位、入口、中文手机和 drawer 图。当前模型不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU 和全站回归均未运行。
+- **环境与提交**：`node_modules` 原指向协调 checkout，已只在本树移除符号链接并 `npm ci`，package 文件未变。自起 4872 dev server 和本轮 Chrome 均在收尾关闭。复看运行 `npx astro dev --background --port 4872`，打开 `http://localhost:4872/learning-sglang/ml-sys/ch/28-dp-attention-load-balancing/?step=6`。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-173 的 Ch.28 Step 6，收尾明确只有 ROUND_ROBIN 送达且不看负载、`4×max(local rows)`、SHORTEST_QUEUE 抛错和 E/F/G/H 的独立输入边界。
+删除 Choose 与 D／CTRL 重复复习，保留消费者链和 24H／3× 账；独立冷审 no must-fix，作者记录 12/12、24/24、0＋0 洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；Step 6 十四组矩阵零失败，负控 15 个预期失败并 exit=1。
+截图 `.bot/out/ml173-audit/s6-zh-390-direct-p3.png`；PNG 目检、真人儿童冷读和全章额外审计未完成，全章审计两次超时不计通过。
+已推 `origin/tutorials`，本地页 `http://localhost:4872/learning-sglang/ml-sys/ch/28-dp-attention-load-balancing/?step=6`（server 已关，复看命令见上）。下一单元 ML-174。
+
 ## lane d · 2026-12-14 07:58 · Voxt-153 Ch.15：音轨重叠的 250 行构造例
 
 - **起点与范围**：HEAD＝`3d0170ee`，工作树干净；按 direction 续 **Voxt-153**，不返工未审的 Voxt-152。只改 Inside Voxt Ch.15 `meeting-summary-and-export` 的组件、双语 deep、双语出处、生成本章 transcript；Ch.16 的出处与回指已改到第 9 步，并补生成 `transcript/voxt/logs-tests-and-evaluation.md`。第 1 本受保护路径零 diff，`.bot/memory/` 未改。
