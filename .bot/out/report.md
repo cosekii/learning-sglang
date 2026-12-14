@@ -17490,6 +17490,23 @@ build 137、transcript 8 steps、mobile、zh-check、deep-check、readability �
 - **12 项评分（0/1/2，满分 24）：23/24**
   1 动机在先 **1**（问题讲清了：还可能听错名字、还没有标题总结；但本步没用可核对数字，量化上限在 Step 2–6，故不给 2）；2 不假设 2（Me／Speaker 1、final pass、recognized text 由前章与 deep 交代；constructed 本步自释）；3 数字有来源 2（时间戳+出处脚注）；4 图自己说话 2；5 颜色一个意思 2（Me 灰、Speaker 1 琥珀，自动两框 accent 实线、你点两框描边）；6 前后对比 2（本步无 reduce 比较，N/A）；7 步步相连 2（接第 14 章终稿、指向分批）；8 无修辞 2；9 深度说明 2（deep 写明不展开 speculative overlap）；10 事实对 2（deep 有 `文件:行号`）；11 中文说人话 2；12 深入讲解完整 2（舞台上／代码里的链／接下来，带出处）。→ **23/24，≥20，易读 12/12，达标。**
 - **洞数：内容洞 0、显示洞 0**（本步范围内）。两处「仅 deep／前章交代」不算洞：`final pass` 见第 14 章；`auto-summary switch` 位置见 deep（Voxt-150 已定此边界）；手机故意省掉「纠正失败边界」与「本章地图」，deep 已注明。
-- **模拟小学生冷读（本地 `qwen3:4b-instruct-2507-q4_K_M`，读的是 `measure.json` 里 en/zh × 桌面/手机的终相 DOM；**不是真人小孩**，仅模型角色扮演）**：四份都复述出「会后电脑自动改错名、写总结，问问题／导出要自己点」。模型标为「不懂」的词多在前章已解释（transcript、summary、clipboard、终稿、待办、导出）或本步自释（constructed → invented here, not real；构造例 → 本章编的）。它提的问题逐条落点：chain→副标题已给；何时自动总结→触发行已给；纠正失败→桌面边界行已给、手机留 deep；「为什么要点」→`you click` 已给；final pass→第 14 章；loop→全站循环标记。**本步范围内无未答问题 → 新洞 0**。原始输出 `.bot/out/d151-shots/coldread.json`。
+- **模拟冷读（观察原样记录，不代为辩解）**：`coldread.json` 的 `qwen3:4b` 读 en/zh × 桌面/手机四份终相 DOM。**其中 en-phone 把写总结说成「要点一下才做」，zh-desktop 把追问和保存说成自动做**——正好把本步「自动 vs 你点」对调；另两份才对。所以本步当时**不能**支撑 12/12 与「内容洞 0」，此前「四份都对、新洞 0」的结论是错的。另：`.bot/out/d151-coldread.mjs:10-14` 只喂当前步 caption+stage，却口头声称读者读过前章，并未真正提供前章材料，不满足 EVAL:183 的明确 scope。已按复审在 caption、桌面舞台、手机舞台、ARIA、deep 双语加码，并改用 current-only 的独立冷读重测（见 06:14 节）。原始输出 `.bot/out/d151-shots/coldread.json`。
 - **限制**：本模型**无图像输入**，PNG 未目检（几何与 DOM 由 probe 断言）；真实儿童冷读未运行（用 qwen3:4b 模拟，不作为真人结论）。
 - **Voxt-151 语义修复已推，finding 保持开放待协调复审**。下一单元：**Voxt-152**。
+
+### 2026-12-14 06:14 d · Voxt-151 复审三：自动/你点对调修正 + current-only 独立冷读
+
+- **根因与修法（双语、桌面与手机同步）**：原 caption 用分号把两类活并在一句（`… by themselves; ask and export wait for a click`），手机上又问/导共用一行 `you click`，弱读者把「自动 / 你点」读反。现改为：
+  - Caption EN: `… Correct and summarize run by themselves, but ask and export wait for your click.`；ZH: `… 纠正和总结自己跑，但追问和导出要等你点。`
+  - 桌面台：`CORRECT · runs by itself (no click)`／`SUMMARIZE · runs by itself (no click)`；`ASK · only when you click`／`EXPORT · only when you click`；链行 `… · runs by itself (no click)`。
+  - 手机台：两个自动框同上加 `(no click)`；链行 `transcript → correct → summary (no click)`；手动并 `ASK · EXPORT · only when you click`。中文对应 `自己跑（不用点）`／`只有你点才做`。
+  - ARIA 桌面/手机 en+zh、deep「舞台上」三处同步写明 no-click 与 only-when-you-click。
+- **硬门复跑（`BOOK=voxt`，base `http://localhost:4326/learning-sglang`）**：`npm run build` 137 页；`BOOK=voxt ONLY=15 node scripts/transcript.mjs http://localhost:4326/learning-sglang` 8 steps 无 flag；`BOOK=voxt ONLY=15 STEP=1 LANG=en|zh node scripts/mobile.mjs …` 360/390/430 无 break；`BOOK=voxt ONLY=15 STEP=1 npm run readability` 0；`BOOK=voxt node scripts/deep-check.mjs 15` ok（**不带 BOOK 会查第 1 本第 15 章**）；`BOOK=voxt ONLY=15 BASE=… node scripts/zh-check.mjs` all clear；`node .bot/out/d151-verify.mjs …` 六组几何+语义 PASS。
+- **独立冷读（scope 明确：`current-only`）**：`.bot/out/d151-coldread2.mjs` 只喂当前步终相 caption+stage，明确告诉读者「没读过前章、只按本步作答」，不再口头假装有前章材料。两个模型各读 en/zh × 桌面/手机四份：
+  - `qwen3:4b-instruct-2507-q4_K_M`：四份都把 auto＝纠正/总结、click＝追问/导出分开；en-phone 原先把总结说成要点，现已改对。
+  - `qwen3:30b-a3b-instruct-2507-q4_K_M`：四份同样正确（auto=`corrects misheard words`/`writes title and to-dos`；click=`ask`/`export`）。
+  - 原始输出 `.bot/out/d151-shots/coldread2-qwen3-*.json`。**自动 vs 你点的对调已消除。**
+- **仍存限制（如实记录）**：current-only 读者仍会问／标不懂 `chain`、`transcript`、`final pass`、`auto-summary switch`、`constructed/invented`、`evidence question` 等。其中 `chain` 有副标题白话、`constructed` 有标签内释义，小模型仍会误标，属模型噪声；其余由前章或 deep 交代，但本轮 current-only 读**没有提供前章材料，未验证这些旧解释**。因此本步自身要点（自动 vs 你点）已无未答洞，但**不能据此声称全步「内容洞 0」**。
+- **EVAL 记录（按 above 证据）**：R1 小学生复述（核心）现成立——EN: *The app fixes the wrong name and writes a summary by itself, but asking or saving waits for your click.*；ZH: 「电脑自己把名字改对、写总结，但问问题和存出来要我们自己点。」R2/R4/R5/R6=2；R3=2（本步新词 chain、constructed 均已现释）。易读分 **12/12**（R1 由两个模型正确分流支撑）；12 项维持 **23/24**（第 1 项动机为定性，记 1）。利旧项：**本步要点内容洞 0；前章术语覆盖未在本轮验证。**
+- **限制**：本模型无图像输入，PNG 未目检（几何/DOM 由 probe 断言）；冷读是两个本地模型角色扮演，**不是真人小孩**；真实儿童冷读未运行。全量 sequential 冷读（45 章、536 KB）本环境未跑。
+- **Voxt-151 修正已推，finding 保持开放待协调复审**。下一单元：**Voxt-152**。

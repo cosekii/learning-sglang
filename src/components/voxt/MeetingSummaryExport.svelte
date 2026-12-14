@@ -19,8 +19,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'The stored transcript can still mishear a name and has no summary yet. Correct and summarize run by themselves; ask and export wait for a click.',
-    captionZh: '存好的终稿还可能听错名字，也还没有总结。纠正和总结自己跑，追问和导出等你点。',
+    caption: 'The stored transcript can still mishear a name and has no summary yet. Correct and summarize run by themselves, but ask and export wait for your click.',
+    captionZh: '存好的终稿还可能听错名字，也还没有总结。纠正和总结自己跑，但追问和导出要等你点。',
   }, {
     caption: 'The lines go to the language model in batches. A line the answer skips keeps its recognized text.',
     captionZh: '这些行分批发给语言模型。答案里没提的行保留识别的原文。',
@@ -64,10 +64,10 @@
   const recordLineSum = recordLineRunes.join(' + ');
   const recordRunes = recordLineRunes.reduce((n, c) => n + c, 0) + recordNewlines;
   const ariaLabels: { en: string; zh: string; phoneEn?: string; phoneZh?: string }[] = [{
-    en: 'The picture builds in order: a constructed stored transcript of five lines — constructed meaning invented for this chapter, not a real recording — each with a speaker tag, noted as still able to mishear a name and having no title or summary yet. Two boxes appear one at a time, correct and summarize, then two more marked you click, ask and export. A chain line says transcript to correct to summary runs by itself; another says it starts after the final pass only if the auto-summary switch is on; a failed correction still leads to a summary, and two lines list the chapter\'s eight steps.',
-    zh: '画面按顺序形成：一份存好的五行终稿（构造例：本章编的，不是真实录音），每行带说话人标签，并标出还可能听错名字、还没有标题和总结。两个框逐个出现：纠正、总结；再出现两个写着你点的框：追问、导出。一行链说明终稿到纠正到总结自己跑，另一行说明会后那一遍跑完、自动总结开关打开时才跑；纠正失败也照常总结，最后两行列出本章八步。',
-    phoneEn: 'The picture builds in order: a constructed stored transcript of five lines — constructed meaning invented for this chapter, not a real recording — each with a speaker tag, noted as still able to mishear a name and having no title or summary yet. Two boxes appear one at a time, correct and summarize, then a line marks ask and export as you click. A chain line says transcript to correct to summary runs by itself; another says it starts after the final pass only if the auto-summary switch is on.',
-    phoneZh: '画面按顺序形成：一份存好的五行终稿（构造例：本章编的，不是真实录音），每行带说话人标签，并标出还可能听错名字、还没有标题和总结。两个框逐个出现：纠正、总结；再一行标出追问、导出要你点。一行链说明终稿到纠正到总结自己跑，另一行说明会后那一遍跑完、自动总结开关打开时才跑。',
+    en: 'The picture builds in order: a constructed stored transcript of five lines — constructed meaning invented for this chapter, not a real recording — each with a speaker tag, noted as still able to mishear a name and having no title or summary yet. Two boxes appear one at a time, correct and summarize, which run with no click, then two more that only act when you click, ask and export. A chain line says transcript to correct to summary runs by itself; another says it starts after the final pass only if the auto-summary switch is on; a failed correction still leads to a summary, and two lines list the chapter\'s eight steps.',
+    zh: '画面按顺序形成：一份存好的五行终稿（构造例：本章编的，不是真实录音），每行带说话人标签，并标出还可能听错名字、还没有标题和总结。两个框逐个出现：纠正、总结，自己跑、不用点；再出现两个只有你点才做的框：追问、导出。一行链说明终稿到纠正到总结自己跑，另一行说明会后那一遍跑完、自动总结开关打开时才跑；纠正失败也照常总结，最后两行列出本章八步。',
+    phoneEn: 'The picture builds in order: a constructed stored transcript of five lines — constructed meaning invented for this chapter, not a real recording — each with a speaker tag, noted as still able to mishear a name and having no title or summary yet. Two boxes appear one at a time, correct and summarize, which run with no click, then a line marks ask and export as only acting when you click. A chain line says transcript to correct to summary runs by itself; another says it starts after the final pass only if the auto-summary switch is on.',
+    phoneZh: '画面按顺序形成：一份存好的五行终稿（构造例：本章编的，不是真实录音），每行带说话人标签，并标出还可能听错名字、还没有标题和总结。两个框逐个出现：纠正、总结，自己跑、不用点；再一行标出追问、导出只有你点才做。一行链说明终稿到纠正到总结自己跑，另一行说明会后那一遍跑完、自动总结开关打开时才跑。',
   }, {
     en: 'The picture builds in order: the stored transcript before correction, five lines, line 1 with the misheard Preeya. The five lines pack into one batch: the LINES row reads 5 ≤ 250, and the RUNES row reads 24 + 28 + 21 + 12 + 21 = 106 ≤ 20,000, so one request. A rune is one character; a space or punctuation mark counts too, and the count is text only, with no speaker labels or times. The request goes out as one list of line number and text, with the dictionary riding along, Preeya to Priya. After correction the answer fixes Preeya to Priya but leaves line 4 out, and the stored transcript changes only that one word. A last line says a failed batch keeps its lines and the rest land in one save.',
     zh: '画面按顺序形成：纠正前存好的终稿，五行，第 1 行是听错的 Preeya。五行打进一批：行那行读作 5 ≤ 250，正文字数那行读作 24 + 28 + 21 + 12 + 21 = 106 ≤ 20,000，所以一个请求。一个 rune 是一个字符，空格和标点也各算一个，这个数只算正文、不算说话人标签和时间。请求以一张清单发出，每条是行号和文字，词典跟着走，Preeya 改成 Priya。纠正后答案把 Preeya 改成 Priya，但漏了第 4 行；存回的终稿只改了那一个词。最后一行说失败的一批保留原文，其余批次一次存回。',
@@ -261,24 +261,24 @@
           <text x="40" y="238" class="detail" data-role="stored-motiv">{t('still can mishear a name · no title or summary yet', '还可能听错名字 · 还没有标题和总结')}</text>
           {#if phase >= 1}
             <rect x="20" y="266" width="320" height="76" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
-            <text x="40" y="296" class="label blue">{t('CORRECT · runs by itself', '纠正 · 自己跑')}</text>
+            <text x="40" y="296" class="label blue">{t('CORRECT · runs by itself (no click)', '纠正 · 自己跑（不用点）')}</text>
             <text x="40" y="322" class="detail">{t('fixes misheard words', '修听错的词')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="380" y="266" width="320" height="76" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
-            <text x="400" y="296" class="label blue">{t('SUMMARIZE · runs by itself', '总结 · 自己跑')}</text>
+            <text x="400" y="296" class="label blue">{t('SUMMARIZE · runs by itself (no click)', '总结 · 自己跑（不用点）')}</text>
             <text x="400" y="322" class="detail">{t('writes a title and to-dos', '写标题和待办')}</text>
           {/if}
           {#if phase >= 3}
             <rect x="20" y="362" width="320" height="66" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="390" class="label">{t('ASK · you click', '追问 · 你点')}</text>
+            <text x="40" y="390" class="label">{t('ASK · only when you click', '追问 · 只有你点才做')}</text>
             <text x="40" y="412" class="detail">{t('questions about the meeting', '问这场会议的问题')}</text>
             <rect x="380" y="362" width="320" height="66" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="400" y="390" class="label">{t('EXPORT · you click', '导出 · 你点')}</text>
+            <text x="400" y="390" class="label">{t('EXPORT · only when you click', '导出 · 只有你点才做')}</text>
             <text x="400" y="412" class="detail">{t('clipboard or file', '剪贴板或文件')}</text>
           {/if}
           {#if phase >= 4}
-            <text x={W / 2} y="472" text-anchor="middle" class="formula">{t('transcript → correct → summary · runs by itself', '终稿 → 纠正 → 总结 · 自己跑')}</text>
+            <text x={W / 2} y="472" text-anchor="middle" class="formula">{t('transcript → correct → summary · runs by itself (no click)', '终稿 → 纠正 → 总结 · 自己跑（不用点）')}</text>
             <text x={W / 2} y="494" text-anchor="middle" class="detail">{t('a failed correction still leads to a summary — it reads the recognized text', '纠正失败也照常总结 —— 那时读的是识别的原文')}</text>
           {/if}
           {#if phase >= 5}
@@ -298,19 +298,19 @@
           <text x="30" y="146" class="detail" data-role="stored-motiv">{t('name may be misheard · no title or summary yet', '可能听错名字 · 还没有标题和总结')}</text>
           {#if phase >= 1}
             <rect x="15" y="160" width="270" height="32" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
-            <text x="30" y="174" class="label blue">{t('CORRECT · runs by itself', '纠正 · 自己跑')}</text>
+            <text x="30" y="174" class="label blue">{t('CORRECT · runs by itself (no click)', '纠正 · 自己跑（不用点）')}</text>
             <text x="30" y="189" class="detail">{t('fixes misheard words', '修听错的词')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="15" y="196" width="270" height="32" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
-            <text x="30" y="210" class="label blue">{t('SUMMARIZE · runs by itself', '总结 · 自己跑')}</text>
+            <text x="30" y="210" class="label blue">{t('SUMMARIZE · runs by itself (no click)', '总结 · 自己跑（不用点）')}</text>
             <text x="30" y="225" class="detail">{t('writes a title and to-dos', '写标题和待办')}</text>
           {/if}
           {#if phase >= 4}
-            <text x={W / 2} y="242" text-anchor="middle" class="formula">{t('transcript → correct → summary', '终稿 → 纠正 → 总结')}</text>
+            <text x={W / 2} y="242" text-anchor="middle" class="formula">{t('transcript → correct → summary (no click)', '终稿 → 纠正 → 总结（不用点）')}</text>
           {/if}
           {#if phase >= 3}
-            <text x={W / 2} y="256" text-anchor="middle" class="detail">{t('ASK · EXPORT · you click', '追问 · 导出 · 你点')}</text>
+            <text x={W / 2} y="256" text-anchor="middle" class="detail">{t('ASK · EXPORT · only when you click', '追问 · 导出 · 只有你点才做')}</text>
           {/if}
           {#if phase >= 5}
             <text x={W / 2} y="268" text-anchor="middle" class="detail" data-role="trigger">{t('only after final pass · auto-summary switch on', '会后那一遍跑完、自动总结开关打开时才跑')}</text>
