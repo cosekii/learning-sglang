@@ -1,5 +1,17 @@
 # 第 28 章评分卡 · DP Attention Load Balancing
 
+## 2026-12-14 协调固定复审 `936748a416fd` · Step 5 与 Step 4→5→6 接缝
+
+**ML-187 关闭，Step 5 定点 GO；不扩成其他步或全章 verdict。** 易读 **12/12**、原十二项 **24/24**、新增内容洞 **0**、最终显示洞 **0**。ML-172 保持开放。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 内容洞 / 显示洞 |
+|---|---:|---|---:|---:|
+| 5 | 12 | 请求对象遇到不支持的发送方式只会报错；外层 runner 接到错误后才记录并结束 parent，不是请求卡自己结束进程。 | 24 | 0 / 0 |
+
+- 请求卡保留 `raise NotImplementedError()`，只有 outer runner 显示 catch→log→kill；parent 关系、四个 worker 零送达和不推断退出码／终态的边界保留。
+- 审计 **95 stage＋16 deep＋1 hold＋4 reduced states、`failures=[]`**，**42/42** 机制与 **24/24** held-reveal 通过，最低 **10.99999390625 CSS px**。固定 build **137 页**、目标 readability／deep／zh／英中 mobile 通过；transcript 两次 SHA-256 同为 `4bb9cef591878e1b97b0e6711e426275cfd434c5b3f1a3363fe3337608694e79`。
+- 证据 `state/coord-1214-1011-review/fixed-review.md`、`ml-audit/`。独立冷读因 API key 未运行；真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。
+
 ## 2026-12-14 协调固定复审 `3068f02d213f` · Step 6 与 Step 5→6 接缝
 
 **ML-173 关闭，Step 6 定点 GO；不扩成其他步或全章 verdict。** 易读 **12/12**、原十二项 **24/24**、新增内容洞 **0**、最终显示洞 **0**。ML-172／187 保持开放；后续 `4d6bc10c` 只算未审修复材料。

@@ -1,5 +1,20 @@
 # 第 15 章评分卡 · Meeting Summary and Export
 
+## 2026-12-14 协调固定复审 `936748a416fd` · Steps 6／8／9 与相邻接缝
+
+**Voxt-154 的存储映射子项已修复，finding 保持开放；Steps 6／8／9 均定点 NO-GO；不扩成其他步或全章 verdict。** 新增 **Voxt-178／179／180（均 P2）**，分别跟踪各步的手机纵向断裂、英文桌面小字和 fallback 裁切。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 内容洞 / 显示洞 |
+|---|---:|---|---:|---:|
+| 6 | 12 | 会议总结存成标题、正文、待办和生成时间；时间用毫秒记下，导出时再变成人能读的日期。 | 23 | 0 / 1 |
+| 8 | 12 | 复制和导出拿的是已经存好的总结；剪贴板能不能用要单独处理，不能把复制失败说成总结没存上。 | 22 | 0 / 2 |
+| 9 | 12 | 没有纠正稿时就退回原稿，并明确告诉读者这次用的是退回内容；不能悄悄把原稿当纠正稿。 | 23 | 0 / 2 |
+
+- 公开 Voxt `origin/main=40f0524db92e` 确认 `meetings.summary` JSON 为 `{title,body,todos,generated_at}`，时间戳为毫秒。Voxt-154 的存储映射内容洞闭合。
+- 修正 stale-harness 后的固定审计 **30 rows、26 个失败行**。Step 6 中文 390 px controls bottom **1143.953125**；Step 8 为 **1285.078125**，英文桌面两处最低 **9.781519396551724 CSS px**；Step 9 为 **1285.21875**，六组 `corrected or not` fallback 裁切。
+- 固定 build **137 页**、目标 readability／deep／zh／mobile、存储／ARIA／机制门通过；transcript 两次 SHA-256 同为 `a200ca866074aa8ca19ec44bec5581ddebde64111d51ed5f56b2c34e69cf284d`。
+- 证据 `state/coord-1214-1011-review/fixed-review.md`、`voxt154-fixed-audit/`。后续 `880e5820` 材料留在 `voxt154-audit-880e-unreviewed/`，不继承本 verdict。独立冷读因 API key 未运行；真实儿童冷读、真实 Voxt／模型／GPU、辅助技术和全站回归未运行。
+
 ## 2026-12-14 协调固定复审 `a12dafcd36b1` · Step 3 与 Step 2→3→4 接缝
 
 **Voxt-153 关闭，Step 3 定点 NO-GO；不扩成其他步或全章 verdict。** 易读 **12/12**、原十二项 **23/24**、新增内容洞 **0**、最终显示洞 **1**；新增 **Voxt-177（P2）** 记录英中手机共享 `loops／循环` 标签与 Mac-local-model 说明碰撞。
