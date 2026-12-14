@@ -1,3 +1,23 @@
+## lane d · 2026-12-13 18:28 · Ch.43 Steps 1–2：手机补回 8 MB 上限与 voxt-vjunk、ARIA 写全 beta 形状并按 direct／previous 断言；七问冷读英中全过
+
+- **起点**：`f25af457`。本轮改 Ch.43 Steps 1–2 的 caption、桌面／手机舞台、ARIA、双语 deep，以及探针证据；Ch.43 仍 `ready:false`（视觉 #4 未闭合），不转 Ch.44。
+- **第 1 条（手机 8 MB 上限）**：手机 Step 2 的卡片标题改为 `GITHUB'S ANSWER · capped at 8 MB`／「GITHUB 的回答 · 最多 8 MB」，上限事实重新上台，没删其他机制；deep 第 39 行改为同时点名桌面注记与手机标题；ARIA 也保留 `answer is capped at 8 MB`。直接入口与 ArrowRight 入口都断言这一步出现 `capped at 8 MB`／`最多 8 MB`；`NEG=prevcap` 删 previous-entry 的上限 → **exit=1**（`neg-prevcap.log`）。
+- **第 2 条（voxt-vjunk、tag 定义与占位符）**：舞台重新写出 `tag = a release's name`（不依赖 caption），并在 `two parts: voxt-v2.0 ✗` 旁恢复 `voxt-vjunk ✗`；手机同一行写 `two parts: voxt-v2.0 ✗ · voxt-vjunk ✗`。占位符在行内解释：`N = 1 number`（手机亦同）、`YYYYMMDD (a date)`、`X.Y.Z` 由 `three numbers: voxt-v2.0.4 ✓` 说明。caption 恢复 `A tag is a release's name` 与 `not voxt-vjunk`，并压到 R4 上限内（EN 两句 12／15 词，ZH 两句在 25 字内，readability 0）。
+- **第 3 条（ARIA 同步与断言）**：Step 2 的 `role="img"` accessible name 现在同时含 `voxt-vX.Y.Z-beta.N`、`voxt-vX.Y.Z-beta.YYYYMMDD.N`、`voxt-vjunk` 与 `8 MB`；Step 1 的 aria 保留 download／install 两面。探针读取并断言 EN／ZH 的 `aria-label`，direct 与 previous 入口都查；`NEG=aria` 清空 aria → **exit=1**（`neg-aria.log`）。
+- **第 4 条（冷读与视觉）**：同一七问、同一 `qwen3:30b` 非引导 prompt 只跑一次，**EN 与 ZH 七问全部答对**：Q1 能下载／不能自装；Q2 EN 写出 `voxt-vX.Y.Z` 与两个 beta 后缀 `-beta.N`／`-beta.YYYYMMDD.N`，ZH 写出三种完整形状；Q3 vjunk 不留下；Q4 `voxt-v2.0` 因两个数字不留下；Q5 草稿丢掉；Q6 Beta 关掉／开着；Q7 留下 2.0.4；`NONE／无`。原文在 `coldread.json`。图片代理 `qwen2.5vl:7b` 的 #4 仍是 **2 Yes／6 No**，没有可信人工或图审；**#4 继续开放**，Ch.43 不判完成。
+- **第 5 条（证据口径）**：`phaseTexts.json`、`geometry.json`、`neg-*.log` 已入库；两态 PNG（如 `.bot/out/d13-uc43-review/en-phone-s2-final.png`、`prev-zh-phone-s2-final.png`）只在本地，`git ls-files` 不含 PNG。17:52 段的「截图入库」措辞已在上面更正。
+- **断言与负控**：探针 **192 条**断言（新增 cap、vjunk、aria、previous-entry cap）。11 个负控全部命中预期并 exit=1：`winner`、`download`、`shape`、`two`、`phasecards`、`phaseout`、`arrow`、`prevwinner`、`prevcap`、`aria`、几何 `NEG=1`。
+- **硬门（临时 `ready:true`，跑完恢复；`git diff src/voxt/chapters.ts` 为零、`transcript/README.md` 已还原）**：build **136 页**；transcript **6 steps、0 flag**；`STEP=1`／`STEP=2 readability` **ok、0**；`deep-check 43` **ok**；`zh-check 43` **all clear**；`ONLY=43 mobile` 与 `STEP=1`／`STEP=2 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；12 组几何 caption 顶 ≤ **645.75**、controls 底 ≤ **843.92**、最小字 **11.0000**、文档高 ≤ **896**；`git diff --check` 通过。
+- **环境（命令核实）**：停 dev server 81422 后，`lsof -nP -iTCP:4324` 0 行、本树 astro dev 0、本 fence Chrome 0。
+- **提交**：`[d] Restore update-checks' phone cap and tag rules, and assert the aria names`（组件、双语 deep、生成 transcript、探针／相位／几何证据、本报告），推 `origin/tutorials`。
+- **剩余**：视觉 #4 仍 2 Yes／6 No，可信人工／图像复审未获得；真人儿童冷读未跑（本轮是模型代理）；Ch.43 保持 `ready:false`，继续本单元。
+
+**本轮总结（≤5 行）**：lane d 在手机卡片标题补回 `capped at 8 MB`，舞台恢复 `tag = a release's name`、`voxt-vjunk ✗`，并解释 `N`／`YYYYMMDD`／`X.Y.Z`；caption 压进 R4，ARIA 写全两种 beta 形状。
+同一七问冷读 EN／ZH 全部答对（Q1–Q7 与 NONE），探针 192 条断言，含 direct／previous 的 cap、vjunk、aria；11 个负控全部 exit=1。
+build 136、transcript 6 步 0 flag、readability 两步 0、deep／zh、三宽 mobile、12 组几何全过；PNG 只在本地未入库，`phaseTexts.json`／`geometry.json`／日志入库。
+视觉 #4 仍 2 Yes／6 No，无可信图审或真人冷读，Ch.43 保持 `ready:false`；已推新 `[d]` 提交，代表图 `.bot/out/d13-uc43-review/en-phone-s2-final.png`。
+本地页 `http://localhost:4321/learning-sglang/voxt/ch/update-checks/`（需 `npx astro dev --background`）；证据 `.bot/out/d13-uc43-review/`。
+
 ## lane d · 2026-12-13 18:13 · Ch.43 Steps 1–2：完整 beta 形状进舞台与 caption、补 ArrowRight 入步矩阵、修正相数；Q2 两语言已含两种 beta 形式
 
 - **起点**：`b8661d1c`。本轮只改 Ch.43 Steps 1–2 的组件（caption／舞台／ARIA）、双语 deep、探针、几何与报告；Ch.43 保持 `ready:false`，不转 Ch.44。
@@ -13,7 +33,7 @@
 - **剩余**：EN Q1／Q4、ZH Q4 代理仍不稳；视觉 #4 六组 No、#5 不可作证；真人冷读与人工 PNG 目检未跑；Ch.43 保持 `ready:false`，继续本单元返工。
 
 **本轮总结（≤5 行）**：lane d 把 `voxt-vX.Y.Z-beta.N` 与 `voxt-vX.Y.Z-beta.YYYYMMDD.N` 写进桌面／手机舞台与 caption；同一七问冷读 EN 与 ZH 的 Q2 都答出两种 beta 形式，但 EN Q1／Q4、ZH Q4 仍不稳，完整理解门未闭。
-探针新增 English desktop、中文 desktop、中文 390 的 ArrowRight 入步：逐相 0–3、两态截图与 `phaseTexts.json` 入库；断言 151 条，9 个负控（含 prevwinner）均 exit=1。
+探针新增 English desktop、中文 desktop、中文 390 的 ArrowRight 入步：逐相 0–3，`phaseTexts.json` 入库；两态 PNG 只在本地 `.bot/out`，未入库（`git ls-files` 无 PNG）。断言 151 条，9 个负控（含 prevwinner）均 exit=1。
 更正相数：Step 2 是四相（phase 0–3），报告里的「七相／phase3–6」已改，组件未加相。
 build 136、transcript 6 步 0 flag、readability、deep／zh、三宽 mobile、12 组几何全过；VLM #4 仍 2 Yes／6 No，Ch.43 保持 `ready:false`；已推新 `[d]` 提交。
 

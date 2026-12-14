@@ -24,8 +24,8 @@
     caption: 'An update feed is the list of new versions, and this build has none. So it cannot install new versions itself; it tells you, and you download the dmg.',
     captionZh: '更新源是一份新版本清单，这个版本没有。所以它没法自己装；它告诉你有了新版本，由你下载 dmg。',
   }, {
-    caption: "Voxt keeps voxt-vX.Y.Z, voxt-vX.Y.Z-beta.N and voxt-vX.Y.Z-beta.YYYYMMDD.N. Betas count only while Beta updates is on; drafts drop, and the newest wins.",
-    captionZh: 'Voxt 只留 voxt-vX.Y.Z、voxt-vX.Y.Z-beta.N 和 voxt-vX.Y.Z-beta.YYYYMMDD.N。Beta 更新开着时 beta 才算；草稿丢掉，号码最高的留下。',
+    caption: "A tag is a release's name; Voxt rejects voxt-vjunk and voxt-v2.0. It keeps voxt-vX.Y.Z and its two beta forms while Beta updates is on.",
+    captionZh: 'tag 就是 Release 的名字；Voxt 不要 voxt-vjunk 和 voxt-v2.0。它留 voxt-vX.Y.Z 和两种 beta 形式，Beta 开着时才算。',
   }, {
     caption: 'A version is three numbers, read left to right. A beta is older than the same three numbers without it.',
     captionZh: '版本号是三个数字，从左往右比。同一个号的 beta 比正式版旧。',
@@ -44,8 +44,8 @@
     en: 'A card for this build reads no update feed, app installs: no, and you download: yes, joined by one arrow to a GitHub releases card. To the right two check cards appear: you ask, through Check for Updates, and once a day in the background. A footer says a newer version means you download its dmg.',
     zh: '一张卡写着这个版本没有更新源、app 自装：不行、你下载：可以，一支箭头把它连到 GitHub 的发布清单卡。右边出现两张检查卡：「你点」走检查更新，「每天一次」在后台。页脚说明有新版本时你自己下载它的 dmg。',
   }, {
-    en: "A list of GitHub releases holds a draft, a beta and two stable versions. The draft is dimmed, then the beta, but the beta is skipped only while Beta updates is off; the stable with the highest number is selected, and the answer is capped at 8 MB. A tag is voxt-vX.Y.Z, or one of its two beta forms while Beta updates is on; voxt-v2.0 has two numbers and does not count.",
-    zh: '一张 GitHub 发布清单里有草稿、beta 和两个正式版。草稿先被压暗，然后是 beta；但 beta 只在 Beta 更新关着时跳过。最后选出号码最高的正式版，并注明回答最多 8 MB。tag 是 voxt-vX.Y.Z，或 Beta 更新开着时的两种 beta 形式；voxt-v2.0 只有两个数字，不算。',
+    en: "A list of GitHub releases holds a draft, a beta and two stable versions. A tag is a release's name: the stage keeps voxt-vX.Y.Z, or voxt-vX.Y.Z-beta.N and voxt-vX.Y.Z-beta.YYYYMMDD.N while Beta updates is on; voxt-v2.0 has two parts and voxt-vjunk is rejected. The draft is dimmed, then the beta while Beta updates is off; the stable with the highest number wins, and the answer is capped at 8 MB.",
+    zh: '一张 GitHub 发布清单里有草稿、beta 和两个正式版。tag 就是 Release 的名字：台上留下 voxt-vX.Y.Z，Beta 更新开着时还留 voxt-vX.Y.Z-beta.N 和 voxt-vX.Y.Z-beta.YYYYMMDD.N；voxt-v2.0 只有两部分，voxt-vjunk 被拒绝。草稿先被压暗，然后是 beta；但 beta 只在 Beta 更新关着时跳过。最后选出号码最高的正式版，并注明回答最多 8 MB。',
   }, {
     en: `Two version pills, you run ${VOXT_UPDATE_RUNNING} and GitHub has ${VOXT_UPDATE_FOUND}, are compared number by number: major equal, minor equal, patch three below four, so the found one is newer. A side note puts ${VOXT_UPDATE_BETA} before ${VOXT_UPDATE_FOUND} because it is the same three numbers as an early build.`,
     zh: `两个版本胶囊，你跑 ${VOXT_UPDATE_RUNNING}，GitHub 上是 ${VOXT_UPDATE_FOUND}，逐个数比：大号相等，中号相等，小号三小于四，所以 GitHub 上那个更新。旁边注明 ${VOXT_UPDATE_BETA} 排在 ${VOXT_UPDATE_FOUND} 前面，因为它是同一组三个数字的提前版。`,
@@ -222,16 +222,16 @@
 
         {#if phone}
           <rect x="12" y="46" width="276" height="120" rx="9" style="fill:var(--bg)" stroke="var(--line)" />
-          <text x="24" y="64" class="boxtitle">{t("GITHUB'S ANSWER", 'GITHUB 的回答')}</text>
-          <text x="24" y="86" class="mono" style="fill:{phase >= 1 ? 'var(--eos)' : 'var(--muted)'}">{phase >= 1 ? '✗ ' : '· '}{t('voxt-v2.0.5 · draft', 'voxt-v2.0.5 · 草稿')}</text>
-          <text x="24" y="106" class="mono" style="fill:{phase >= 2 ? 'var(--eos)' : 'var(--muted)'}">{phase >= 2 ? '✗ ' : '· '}{t('voxt-v2.0.4-beta.1 · beta', 'voxt-v2.0.4-beta.1 · beta')}</text>
+          <text x="24" y="64" class="boxtitle">{t("GITHUB'S ANSWER · capped at 8 MB", 'GITHUB 的回答 · 最多 8 MB')}</text>
+          <text x="24" y="86" class="mono" style="fill:{phase >= 1 ? 'var(--eos)' : 'var(--muted)'}">{phase >= 1 ? '✗ ' : '· '}{t('voxt-v2.0.5 · draft (unpub.)', 'voxt-v2.0.5 · 草稿（没发布）')}</text>
+          <text x="24" y="106" class="mono" style="fill:{phase >= 2 ? 'var(--eos)' : 'var(--muted)'}">{phase >= 2 ? '✗ ' : '· '}{t('voxt-v2.0.4-beta.1 · beta (early)', 'voxt-v2.0.4-beta.1 · beta（提前）')}</text>
           <text x="24" y="126" class="mono" style="fill:var(--fg)">{t('voxt-v2.0.4 · release', 'voxt-v2.0.4 · 正式')}</text>
           <text x="24" y="146" class="mono" style="fill:var(--muted)">{t('voxt-v1.16.3 · older', 'voxt-v1.16.3 · 更旧')}</text>
-          <text x="12" y="184" class="detail">{t('keeps: voxt-vX.Y.Z', '留下：voxt-vX.Y.Z')}</text>
-          <text x="12" y="200" class="detail">{t('with Beta on: voxt-vX.Y.Z-beta.N', '开关开着：voxt-vX.Y.Z-beta.N')}</text>
-          <text x="12" y="216" class="detail">{t('or voxt-vX.Y.Z-beta.YYYYMMDD.N', '或 voxt-vX.Y.Z-beta.YYYYMMDD.N')}</text>
-          <text x="12" y="232" class="detail"><tspan>{t('three: voxt-v2.0.4 ✓', '三个：voxt-v2.0.4 ✓')}</tspan><tspan style="fill:var(--eos)">{t('   two parts: voxt-v2.0 ✗', '   两部分：voxt-v2.0 ✗')}</tspan></text>
-          <text x="12" y="248" class="detail" style="fill:var(--muted)">{t('draft = unpublished; beta = early build', '草稿＝没发布；beta＝提前版')}</text>
+          <text x="12" y="184" class="detail">{t("tag = a release's name · keeps: voxt-vX.Y.Z", 'tag＝Release 的名字 · 留下：voxt-vX.Y.Z')}</text>
+          <text x="12" y="200" class="detail">{t('Beta on: voxt-vX.Y.Z-beta.N (N = 1 number)', '开关开着：voxt-vX.Y.Z-beta.N（N 是一个数字）')}</text>
+          <text x="12" y="216" class="detail">{t('or voxt-vX.Y.Z-beta.YYYYMMDD.N (a date)', '或 voxt-vX.Y.Z-beta.YYYYMMDD.N（一个日期）')}</text>
+          <text x="12" y="232" class="detail">{t('three numbers: voxt-v2.0.4 ✓', '三个数字：voxt-v2.0.4 ✓')}</text>
+          <text x="12" y="248" class="detail"><tspan style="fill:var(--eos)">{t('two parts: voxt-v2.0 ✗ · voxt-vjunk ✗', '两部分：voxt-v2.0 ✗ · voxt-vjunk ✗')}</tspan></text>
           {#if phase >= 3}
             <text x="12" y="264" class="detail" style="fill:var(--accent)">{t(`highest wins: ${VOXT_UPDATE_FOUND}`, `最高者胜：${VOXT_UPDATE_FOUND}`)}</text>
           {/if}
@@ -262,9 +262,9 @@
             <text x="376" y="266" class="detail" style="fill:var(--muted)">{t('older releases stay in the list, unused', '更旧的版本还留在清单里，不用')}</text>
           {/if}
 
-          <text x="26" y="356" class="detail">{t('keeps: voxt-vX.Y.Z', '留下：voxt-vX.Y.Z')}</text>
-          <text x="26" y="378" class="detail">{t('also with Beta on: voxt-vX.Y.Z-beta.N or voxt-vX.Y.Z-beta.YYYYMMDD.N', '开关开着也留：voxt-vX.Y.Z-beta.N 或 voxt-vX.Y.Z-beta.YYYYMMDD.N')}</text>
-          <text x="26" y="400" class="detail"><tspan>{t('three numbers: voxt-v2.0.4 ✓', '三个数字：voxt-v2.0.4 ✓')}</tspan><tspan style="fill:var(--eos)">{t('   two parts: voxt-v2.0 ✗', '   两部分：voxt-v2.0 ✗')}</tspan></text>
+          <text x="26" y="356" class="detail">{t("tag = a release's name · keeps: voxt-vX.Y.Z", 'tag＝Release 的名字 · 留下：voxt-vX.Y.Z')}</text>
+          <text x="26" y="378" class="detail">{t('with Beta on: voxt-vX.Y.Z-beta.N (N = 1 number) or voxt-vX.Y.Z-beta.YYYYMMDD.N (a date)', '开关开着：voxt-vX.Y.Z-beta.N（N 是一个数字）或 voxt-vX.Y.Z-beta.YYYYMMDD.N（一个日期）')}</text>
+          <text x="26" y="400" class="detail"><tspan>{t('three numbers: voxt-v2.0.4 ✓', '三个数字：voxt-v2.0.4 ✓')}</tspan><tspan style="fill:var(--eos)">{t('   two parts: voxt-v2.0 ✗   junk: voxt-vjunk ✗', '   两部分：voxt-v2.0 ✗   垃圾名：voxt-vjunk ✗')}</tspan></text>
 
           <rect x="26" y="426" width="9" height="9" rx="1" style="fill:var(--accent)" />
           <text x="40" y="434" class="legend">{t('kept', '留下')}</text>

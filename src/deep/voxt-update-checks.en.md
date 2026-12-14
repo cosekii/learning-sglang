@@ -35,8 +35,8 @@ What does the app read on GitHub, and what does it keep?
 - The draft is dropped first: a draft is a release nobody published yet.
 - The beta is dropped next, but only while the Beta updates setting is off. Turn it on and betas count. Both beta forms count: `-beta.N` and the merge beta `-beta.YYYYMMDD.N`.
 - `WHAT SURVIVES` keeps the stable entries and circles the highest number, `2.0.4`; an older release stays in the list, unused.
-- Below the box, a line states the whole tag rule in the open: `keeps: voxt-vX.Y.Z`, then `also with Beta on: voxt-vX.Y.Z-beta.N or voxt-vX.Y.Z-beta.YYYYMMDD.N`, then `three numbers: voxt-v2.0.4 ✓` and `two parts: voxt-v2.0 ✗`. The two-number example, its count, and the two beta suffixes sit here, not only in a footnote, because they decide what survives.
-- A note sets the answer's size: at most 8 MB.
+- Below the box, the whole tag rule sits in the open: `tag = a release's name · keeps: voxt-vX.Y.Z`, then `with Beta on: voxt-vX.Y.Z-beta.N (N = 1 number) or voxt-vX.Y.Z-beta.YYYYMMDD.N (a date)`, then `three numbers: voxt-v2.0.4 ✓`, `two parts: voxt-v2.0 ✗   junk: voxt-vjunk ✗`. The placeholders are explained on the line itself: `X.Y.Z` is three numbers, `N` is one beta number, `YYYYMMDD` is a date. The rejected two-part and junk names sit beside the accepted ones because they decide what survives.
+- The answer's size is capped: desktop shows a note `at most 8 MB`; the phone card title reads `GITHUB'S ANSWER · capped at 8 MB`.
 
 ### The numbers on the stage
 

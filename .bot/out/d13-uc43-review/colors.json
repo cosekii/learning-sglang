@@ -292,13 +292,13 @@
     },
     {
       "tag": "text",
-      "text": "keeps: voxt-vX.Y.Z",
+      "text": "tag = a release's name · keeps: voxt-vX.",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "also with Beta on: voxt-vX.Y.Z-beta.N or",
+      "text": "with Beta on: voxt-vX.Y.Z-beta.N (N = 1 ",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
@@ -316,7 +316,7 @@
     },
     {
       "tag": "tspan",
-      "text": "two parts: voxt-v2.0 ✗",
+      "text": "two parts: voxt-v2.0 ✗   junk: voxt-vjun",
       "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
@@ -662,19 +662,19 @@
     },
     {
       "tag": "text",
-      "text": "留下：voxt-vX.Y.Z",
+      "text": "tag＝Release 的名字 · 留下：voxt-vX.Y.Z",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "开关开着也留：voxt-vX.Y.Z-beta.N 或 voxt-vX.Y.Z-",
+      "text": "开关开着：voxt-vX.Y.Z-beta.N（N 是一个数字）或 voxt-v",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "三个数字：voxt-v2.0.4 ✓   两部分：voxt-v2.0 ✗",
+      "text": "三个数字：voxt-v2.0.4 ✓   两部分：voxt-v2.0 ✗   垃",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
@@ -686,7 +686,7 @@
     },
     {
       "tag": "tspan",
-      "text": "两部分：voxt-v2.0 ✗",
+      "text": "两部分：voxt-v2.0 ✗   垃圾名：voxt-vjunk ✗",
       "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
@@ -918,19 +918,19 @@
     },
     {
       "tag": "text",
-      "text": "GITHUB'S ANSWER",
+      "text": "GITHUB'S ANSWER · capped at 8 MB",
       "fill": "rgb(122, 119, 111)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "✗ voxt-v2.0.5 · draft",
+      "text": "✗ voxt-v2.0.5 · draft (unpub.)",
       "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "✗ voxt-v2.0.4-beta.1 · beta",
+      "text": "✗ voxt-v2.0.4-beta.1 · beta (early)",
       "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
@@ -948,44 +948,38 @@
     },
     {
       "tag": "text",
-      "text": "keeps: voxt-vX.Y.Z",
+      "text": "tag = a release's name · keeps: voxt-vX.",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "with Beta on: voxt-vX.Y.Z-beta.N",
+      "text": "Beta on: voxt-vX.Y.Z-beta.N (N = 1 numbe",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "or voxt-vX.Y.Z-beta.YYYYMMDD.N",
+      "text": "or voxt-vX.Y.Z-beta.YYYYMMDD.N (a date)",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "three: voxt-v2.0.4 ✓   two parts: voxt-v",
+      "text": "three numbers: voxt-v2.0.4 ✓",
+      "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
+      "tag": "text",
+      "text": "two parts: voxt-v2.0 ✗ · voxt-vjunk ✗",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
       "tag": "tspan",
-      "text": "three: voxt-v2.0.4 ✓",
-      "fill": "rgb(28, 27, 25)",
-      "stroke": "none"
-    },
-    {
-      "tag": "tspan",
-      "text": "two parts: voxt-v2.0 ✗",
+      "text": "two parts: voxt-v2.0 ✗ · voxt-vjunk ✗",
       "fill": "rgb(220, 38, 38)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
-      "text": "draft = unpublished; beta = early build",
-      "fill": "rgb(122, 119, 111)",
       "stroke": "none"
     },
     {
@@ -1216,19 +1210,19 @@
     },
     {
       "tag": "text",
-      "text": "GITHUB 的回答",
+      "text": "GITHUB 的回答 · 最多 8 MB",
       "fill": "rgb(122, 119, 111)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "✗ voxt-v2.0.5 · 草稿",
+      "text": "✗ voxt-v2.0.5 · 草稿（没发布）",
       "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "✗ voxt-v2.0.4-beta.1 · beta",
+      "text": "✗ voxt-v2.0.4-beta.1 · beta（提前）",
       "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
@@ -1246,44 +1240,38 @@
     },
     {
       "tag": "text",
-      "text": "留下：voxt-vX.Y.Z",
+      "text": "tag＝Release 的名字 · 留下：voxt-vX.Y.Z",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "开关开着：voxt-vX.Y.Z-beta.N",
+      "text": "开关开着：voxt-vX.Y.Z-beta.N（N 是一个数字）",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "或 voxt-vX.Y.Z-beta.YYYYMMDD.N",
+      "text": "或 voxt-vX.Y.Z-beta.YYYYMMDD.N（一个日期）",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "三个：voxt-v2.0.4 ✓   两部分：voxt-v2.0 ✗",
+      "text": "三个数字：voxt-v2.0.4 ✓",
+      "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
+      "tag": "text",
+      "text": "两部分：voxt-v2.0 ✗ · voxt-vjunk ✗",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
       "tag": "tspan",
-      "text": "三个：voxt-v2.0.4 ✓",
-      "fill": "rgb(28, 27, 25)",
-      "stroke": "none"
-    },
-    {
-      "tag": "tspan",
-      "text": "两部分：voxt-v2.0 ✗",
+      "text": "两部分：voxt-v2.0 ✗ · voxt-vjunk ✗",
       "fill": "rgb(220, 38, 38)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
-      "text": "草稿＝没发布；beta＝提前版",
-      "fill": "rgb(122, 119, 111)",
       "stroke": "none"
     },
     {

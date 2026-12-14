@@ -57,8 +57,10 @@ function checkStep(s, k) {
     assert(older && older.f !== EOS && older.f !== ACC, `s2 older neutral=${older && older.f} ${k}`);
     const sub = find(list, /drafts drop|草稿丢掉/);
     assert(sub && sub.f !== EOS && sub.f !== ACC, `s2 subtitle neutral ${k}`);
-    const note = find(list, /both beta forms|capped|回答最多|两种 beta 写法|answer capped|draft = unpublished|草稿＝没发布/);
-    assert(note && note.f === MUT, `s2 explanatory note muted ${k}`);
+    if (k.includes('desktop')) {
+      const note = find(list, /both beta forms|capped|回答最多|两种 beta 写法|answer capped/);
+      assert(note && note.f === MUT, `s2 explanatory note muted ${k}`);
+    }
     // The full accepted shape and the two-number rejection must be visible on desktop and phone.
     const stage2 = texts[k].stage;
     assert(stage2.some((x) => /three( numbers)?: voxt-v2\.0\.4 ✓|三个(数字)?：voxt-v2\.0\.4 ✓/.test(x)), `s2 three-number rule ${k}`);
@@ -66,6 +68,21 @@ function checkStep(s, k) {
     assert(colors[k].some((e) => e.tag === 'tspan' && /two( parts)?: voxt-v2\.0 ✗|两部分：voxt-v2\.0 ✗/.test(e.text) && e.fill === EOS), `s2 two-number rejected red ${k}`);
     assert(stage2.some((x) => /voxt-vX\.Y\.Z-beta\.N|voxt-vX\.Y\.Z-beta\.N/.test(x)), `s2 beta N shape ${k}`);
     assert(stage2.some((x) => /voxt-vX\.Y\.Z-beta\.YYYYMMDD\.N/.test(x)), `s2 beta date shape ${k}`);
+    assert(stage2.some((x) => /voxt-vjunk ✗/.test(x)), `s2 junk rejected ${k}`);
+    assert(stage2.some((x) => /capped at 8 MB|最多 8 MB/.test(x)), `s2 cap visible ${k}`);
+  }
+}
+
+// The role="img" accessible name must match the visible stage in both languages and both entries.
+function checkAria(s, k, aria) {
+  const zh = /[\u3400-\u9fff]/.test(k) || /[\u3400-\u9fff]/.test(aria);
+  if (s === 1) {
+    assert(zh ? /下载/.test(aria) && /(自装|安装)/.test(aria) : /download/.test(aria) && /install/.test(aria), `aria download/install ${k}`);
+  } else {
+    assert(/voxt-vX\.Y\.Z-beta\.N/.test(aria), `aria beta N shape ${k}`);
+    assert(/voxt-vX\.Y\.Z-beta\.YYYYMMDD\.N/.test(aria), `aria beta date shape ${k}`);
+    assert(/voxt-vjunk/.test(aria), `aria junk rejected ${k}`);
+    assert(/8 MB/.test(aria), `aria cap ${k}`);
   }
 }
 
@@ -113,7 +130,7 @@ for (const c of configs) {
       await sleep(80);
     }
     if (!onStep) throw new Error(`hydration/step mismatch for ${c.tag} step ${s}`);
-    const readPhase = async () => page.evaluate(`(()=>{const cap=document.querySelector('.caption');const v=document.querySelector('.viz');const svg=[...document.querySelectorAll('.viz svg text')].map(t=>t.textContent.trim()).filter(Boolean);const marks=document.querySelectorAll('.viz svg line[marker-end]').length;return {caption:cap?cap.innerText.trim():'',stage:svg,marks,phase:v?+v.dataset.animationPhase:null,final:v?+v.dataset.animationFinalPhase:null};})()`);
+    const readPhase = async () => page.evaluate(`(()=>{const cap=document.querySelector('.caption');const v=document.querySelector('.viz');const img=document.querySelector('.viz svg[role="img"]');const svg=[...document.querySelectorAll('.viz svg text')].map(t=>t.textContent.trim()).filter(Boolean);const marks=document.querySelectorAll('.viz svg line[marker-end]').length;return {caption:cap?cap.innerText.trim():'',aria:img?img.getAttribute('aria-label'):'',stage:svg,marks,phase:v?+v.dataset.animationPhase:null,final:v?+v.dataset.animationFinalPhase:null};})()`);
     const first = await readPhase();
     const finalPhase = first.final;
     if (!(finalPhase >= 0)) throw new Error(`no final phase for ${c.tag} step ${s}`);
@@ -138,8 +155,8 @@ for (const c of configs) {
     await sleep(140);
     writeFileSync(`${out}/${c.tag}-s${s}-final.png`, await page.screenshot());
     const last = phaseData[finalPhase];
-    texts[`${c.tag}-s${s}`] = { caption: last.caption, stage: last.stage };
-    phaseTexts[`${c.tag}-s${s}`] = phaseData.map((d) => ({ phase: d.phase, marks: d.marks, stage: d.stage }));
+    texts[`${c.tag}-s${s}`] = { caption: last.caption, aria: last.aria, stage: last.stage };
+    phaseTexts[`${c.tag}-s${s}`] = phaseData.map((d) => ({ phase: d.phase, aria: d.aria, marks: d.marks, stage: d.stage }));
     colors[`${c.tag}-s${s}`] = await page.evaluate(`(()=>[...document.querySelectorAll('.viz svg text, .viz svg tspan, .viz svg rect')].map(e=>{const s=getComputedStyle(e);return {tag:e.tagName,text:(e.textContent||'').trim().slice(0,40),fill:s.fill,stroke:s.stroke};}))()`);
     const capText = texts[`${c.tag}-s${s}`].caption;
     const hasCJK = /[\u3400-\u9fff]/.test(capText);
@@ -158,7 +175,9 @@ for (const c of configs) {
         .replace(/(两部分：voxt-v2\.0 )✗/, '$1✓'));
       colors[key] = colors[key].map((e) => (e.tag === 'tspan' && /two|两个/.test(e.text) ? { ...e, fill: 'rgb(120, 119, 111)' } : e));
     }
+    if (process.env.NEG === 'aria') last.aria = '';
     checkStep(s, `${c.tag}-s${s}`);
+    checkAria(s, `${c.tag}-s${s}`, last.aria);
     checkPhases(s, `${c.tag}-s${s}`, phaseTexts[`${c.tag}-s${s}`]);
     console.log(`captured ${c.tag} step ${s} [${c.lang}]`);
   }
@@ -187,7 +206,7 @@ for (const c of prevConfigs) {
   }
   if (!onTwo) throw new Error(`ArrowRight did not reach step 2 for ${c.tag}`);
   const key = `prev-${c.tag}-s2`;
-  const read = async () => page.evaluate(`(()=>{const svg=[...document.querySelectorAll('.viz svg text')].map((t)=>t.textContent.trim()).filter(Boolean);const marks=document.querySelectorAll('.viz svg line[marker-end]').length;const v=document.querySelector('.viz');return {stage:svg,marks,phase:v?+v.dataset.animationPhase:null,final:v?+v.dataset.animationFinalPhase:null};})()`);
+  const read = async () => page.evaluate(`(()=>{const svg=[...document.querySelectorAll('.viz svg text')].map((t)=>t.textContent.trim()).filter(Boolean);const marks=document.querySelectorAll('.viz svg line[marker-end]').length;const v=document.querySelector('.viz');const img=document.querySelector('.viz svg[role="img"]');return {aria:img?img.getAttribute('aria-label'):'',stage:svg,marks,phase:v?+v.dataset.animationPhase:null,final:v?+v.dataset.animationFinalPhase:null};})()`);
   const head = await read();
   if (!(head.final >= 0)) throw new Error(`previous entry has no final phase for ${c.tag}`);
   const phaseData = [];
@@ -202,9 +221,12 @@ for (const c of prevConfigs) {
   }
   const last = phaseData[head.final];
   writeFileSync(`${out}/${key}-final.png`, await page.screenshot());
-  phaseTexts[key] = phaseData.map((d) => ({ phase: d.phase, marks: d.marks, stage: d.stage }));
-  texts[key] = { caption: '', stage: last.stage };
+  phaseTexts[key] = phaseData.map((d) => ({ phase: d.phase, aria: d.aria, marks: d.marks, stage: d.stage }));
+  texts[key] = { caption: '', aria: last.aria, stage: last.stage };
   if (process.env.NEG === 'prevwinner') phaseTexts[key].forEach((d) => { if (d.phase >= 3) d.stage = d.stage.filter((x) => !/wins:? ?2\.0\.4|最高者胜/.test(x)); });
+  if (process.env.NEG === 'prevcap') last.stage = last.stage.filter((x) => !/capped at 8 MB|最多 8 MB/.test(x));
+  assert(last.stage.some((x) => /capped at 8 MB|最多 8 MB/.test(x)), `previous entry cap visible ${key}`);
+  checkAria(2, key, last.aria);
   checkPhases(2, key, phaseTexts[key]);
   console.log(`captured previous entry ${c.tag} step 2 [${c.lang}]`);
   page.close();

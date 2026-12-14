@@ -1,0 +1,11 @@
+file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:24
+const assert = (c, m) => { assertCount++; if (!c) throw new Error('ASSERT ' + m); };
+                                                        ^
+
+Error: ASSERT aria download/install en-desktop-s1
+    at assert (file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:24:57)
+    at checkAria (file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:80:5)
+    at file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:180:5
+
+Node.js v26.12.0
+aria exit=1

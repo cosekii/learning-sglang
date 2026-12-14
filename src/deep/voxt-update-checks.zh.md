@@ -35,8 +35,8 @@ app 在 GitHub 上读什么，又留下什么？
 - 草稿先被丢掉：草稿是还没发布的版本。
 - beta 接着被丢掉，但只在 Beta 更新开关关着时。打开它，beta 也算。两种 beta 写法都算：`-beta.N` 和合并 beta `-beta.YYYYMMDD.N`。
 - `WHAT SURVIVES` 留下正式条目，圈出号码最高的 `2.0.4`；更旧的还留在清单里，只是不用。
-- 框下面把整套 tag 规则直接写出来：`留下：voxt-vX.Y.Z`，`开关开着也留：voxt-vX.Y.Z-beta.N 或 voxt-vX.Y.Z-beta.YYYYMMDD.N`，然后 `三个数字：voxt-v2.0.4 ✓`、`两部分：voxt-v2.0 ✗`。两个数字的例子、它的数字个数和两种 beta 后缀都放在正文，不只放在脚注里，因为它们决定什么能留下。
-- 旁边注明回答大小：最多 8 MB。
+- 框下面把整套 tag 规则直接写出来：`tag＝Release 的名字 · 留下：voxt-vX.Y.Z`，`开关开着：voxt-vX.Y.Z-beta.N（N 是一个数字）或 voxt-vX.Y.Z-beta.YYYYMMDD.N（一个日期）`，然后 `三个数字：voxt-v2.0.4 ✓`、`两部分：voxt-v2.0 ✗ · voxt-vjunk ✗`。占位符就在行内解释：`X.Y.Z` 是三个数字，`N` 是一个 beta 数字，`YYYYMMDD` 是一个日期。被拒的两部分名字和垃圾名字与被接受的名字并排，因为它们决定什么能留下。
+- 回答大小有上限：桌面注明「最多 8 MB」；手机卡片标题写 `GITHUB 的回答 · 最多 8 MB`。
 
 ### 图上的数字
 

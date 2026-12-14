@@ -1,0 +1,18 @@
+captured en-desktop step 1 [en]
+captured en-desktop step 2 [en]
+captured zh-desktop step 1 [zh]
+captured zh-desktop step 2 [zh]
+captured en-phone step 1 [en]
+captured en-phone step 2 [en]
+captured zh-phone step 1 [zh]
+captured zh-phone step 2 [zh]
+file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:24
+const assert = (c, m) => { assertCount++; if (!c) throw new Error('ASSERT ' + m); };
+                                                        ^
+
+Error: ASSERT previous entry cap visible prev-en-desktop-s2
+    at assert (file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:24:57)
+    at file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:228:3
+
+Node.js v26.12.0
+prevcap exit=1

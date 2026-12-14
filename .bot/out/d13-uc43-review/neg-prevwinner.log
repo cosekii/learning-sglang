@@ -12,8 +12,8 @@ const assert = (c, m) => { assertCount++; if (!c) throw new Error('ASSERT ' + m)
 
 Error: ASSERT phase3 winner stays prev-en-desktop-s2
     at assert (file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:24:57)
-    at checkPhases (file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:92:45)
-    at file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:208:3
+    at checkPhases (file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:109:45)
+    at file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:230:3
 
 Node.js v26.12.0
 prevwinner exit=1

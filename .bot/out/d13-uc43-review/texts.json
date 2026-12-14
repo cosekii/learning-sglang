@@ -1,6 +1,7 @@
 {
   "en-desktop-s1": {
     "caption": "An update feed is the list of new versions, and this build has none. So it cannot install new versions itself; it tells you, and you download the dmg.",
+    "aria": "A card for this build reads no update feed, app installs: no, and you download: yes, joined by one arrow to a GitHub releases card. To the right two check cards appear: you ask, through Check for Updates, and once a day in the background. A footer says a newer version means you download its dmg.",
     "stage": [
       "TWO CHECKS, ONE CAN ONLY TELL",
       "no feed: it can't install itself; you get the dmg",
@@ -26,7 +27,8 @@
     ]
   },
   "en-desktop-s2": {
-    "caption": "Voxt keeps voxt-vX.Y.Z, voxt-vX.Y.Z-beta.N and voxt-vX.Y.Z-beta.YYYYMMDD.N. Betas count only while Beta updates is on; drafts drop, and the newest wins.",
+    "caption": "A tag is a release's name; Voxt rejects voxt-vjunk and voxt-v2.0. It keeps voxt-vX.Y.Z and its two beta forms while Beta updates is on.",
+    "aria": "A list of GitHub releases holds a draft, a beta and two stable versions. A tag is a release's name: the stage keeps voxt-vX.Y.Z, or voxt-vX.Y.Z-beta.N and voxt-vX.Y.Z-beta.YYYYMMDD.N while Beta updates is on; voxt-v2.0 has two parts and voxt-vjunk is rejected. The draft is dimmed, then the beta while Beta updates is off; the stable with the highest number wins, and the answer is capped at 8 MB.",
     "stage": [
       "READING THE LIST",
       "drafts drop; betas drop while Beta updates is off",
@@ -44,9 +46,9 @@
       "both beta forms; off drops, on counts",
       "the highest version wins: 2.0.4",
       "older releases stay in the list, unused",
-      "keeps: voxt-vX.Y.Z",
-      "also with Beta on: voxt-vX.Y.Z-beta.N or voxt-vX.Y.Z-beta.YYYYMMDD.N",
-      "three numbers: voxt-v2.0.4 ✓   two parts: voxt-v2.0 ✗",
+      "tag = a release's name · keeps: voxt-vX.Y.Z",
+      "with Beta on: voxt-vX.Y.Z-beta.N (N = 1 number) or voxt-vX.Y.Z-beta.YYYYMMDD.N (a date)",
+      "three numbers: voxt-v2.0.4 ✓   two parts: voxt-v2.0 ✗   junk: voxt-vjunk ✗",
       "kept",
       "dropped",
       "a draft is not published yet; a beta is an early test build",
@@ -55,6 +57,7 @@
   },
   "zh-desktop-s1": {
     "caption": "更新源是一份新版本清单，这个版本没有。所以它没法自己装；它告诉你有了新版本，由你下载 dmg。",
+    "aria": "一张卡写着这个版本没有更新源、app 自装：不行、你下载：可以，一支箭头把它连到 GitHub 的发布清单卡。右边出现两张检查卡：「你点」走检查更新，「每天一次」在后台。页脚说明有新版本时你自己下载它的 dmg。",
     "stage": [
       "两条检查，一个只会说",
       "没有更新源：装不了自己；dmg 由你下载",
@@ -80,7 +83,8 @@
     ]
   },
   "zh-desktop-s2": {
-    "caption": "Voxt 只留 voxt-vX.Y.Z、voxt-vX.Y.Z-beta.N 和 voxt-vX.Y.Z-beta.YYYYMMDD.N。Beta 更新开着时 beta 才算；草稿丢掉，号码最高的留下。",
+    "caption": "tag 就是 Release 的名字；Voxt 不要 voxt-vjunk 和 voxt-v2.0。它留 voxt-vX.Y.Z 和两种 beta 形式，Beta 开着时才算。",
+    "aria": "一张 GitHub 发布清单里有草稿、beta 和两个正式版。tag 就是 Release 的名字：台上留下 voxt-vX.Y.Z，Beta 更新开着时还留 voxt-vX.Y.Z-beta.N 和 voxt-vX.Y.Z-beta.YYYYMMDD.N；voxt-v2.0 只有两部分，voxt-vjunk 被拒绝。草稿先被压暗，然后是 beta；但 beta 只在 Beta 更新关着时跳过。最后选出号码最高的正式版，并注明回答最多 8 MB。",
     "stage": [
       "读这张清单",
       "草稿丢掉；Beta 更新关着时 beta 也丢掉",
@@ -98,9 +102,9 @@
       "两种 beta 写法；关着丢，开着算",
       "版本号最高的留下：2.0.4",
       "更旧的版本还留在清单里，不用",
-      "留下：voxt-vX.Y.Z",
-      "开关开着也留：voxt-vX.Y.Z-beta.N 或 voxt-vX.Y.Z-beta.YYYYMMDD.N",
-      "三个数字：voxt-v2.0.4 ✓   两部分：voxt-v2.0 ✗",
+      "tag＝Release 的名字 · 留下：voxt-vX.Y.Z",
+      "开关开着：voxt-vX.Y.Z-beta.N（N 是一个数字）或 voxt-vX.Y.Z-beta.YYYYMMDD.N（一个日期）",
+      "三个数字：voxt-v2.0.4 ✓   两部分：voxt-v2.0 ✗   垃圾名：voxt-vjunk ✗",
       "留下",
       "丢掉",
       "草稿是还没发布的版本；beta 是提前的测试版",
@@ -109,6 +113,7 @@
   },
   "en-phone-s1": {
     "caption": "An update feed is the list of new versions, and this build has none. So it cannot install new versions itself; it tells you, and you download the dmg.",
+    "aria": "A card for this build reads no update feed, app installs: no, and you download: yes, joined by one arrow to a GitHub releases card. To the right two check cards appear: you ask, through Check for Updates, and once a day in the background. A footer says a newer version means you download its dmg.",
     "stage": [
       "TWO CHECKS, ONE CAN ONLY TELL",
       "no feed: it can't install itself; you get the dmg",
@@ -130,20 +135,21 @@
     ]
   },
   "en-phone-s2": {
-    "caption": "Voxt keeps voxt-vX.Y.Z, voxt-vX.Y.Z-beta.N and voxt-vX.Y.Z-beta.YYYYMMDD.N. Betas count only while Beta updates is on; drafts drop, and the newest wins.",
+    "caption": "A tag is a release's name; Voxt rejects voxt-vjunk and voxt-v2.0. It keeps voxt-vX.Y.Z and its two beta forms while Beta updates is on.",
+    "aria": "A list of GitHub releases holds a draft, a beta and two stable versions. A tag is a release's name: the stage keeps voxt-vX.Y.Z, or voxt-vX.Y.Z-beta.N and voxt-vX.Y.Z-beta.YYYYMMDD.N while Beta updates is on; voxt-v2.0 has two parts and voxt-vjunk is rejected. The draft is dimmed, then the beta while Beta updates is off; the stable with the highest number wins, and the answer is capped at 8 MB.",
     "stage": [
       "READING THE LIST",
       "drafts drop; betas drop while Beta updates is off",
-      "GITHUB'S ANSWER",
-      "✗ voxt-v2.0.5 · draft",
-      "✗ voxt-v2.0.4-beta.1 · beta",
+      "GITHUB'S ANSWER · capped at 8 MB",
+      "✗ voxt-v2.0.5 · draft (unpub.)",
+      "✗ voxt-v2.0.4-beta.1 · beta (early)",
       "voxt-v2.0.4 · release",
       "voxt-v1.16.3 · older",
-      "keeps: voxt-vX.Y.Z",
-      "with Beta on: voxt-vX.Y.Z-beta.N",
-      "or voxt-vX.Y.Z-beta.YYYYMMDD.N",
-      "three: voxt-v2.0.4 ✓   two parts: voxt-v2.0 ✗",
-      "draft = unpublished; beta = early build",
+      "tag = a release's name · keeps: voxt-vX.Y.Z",
+      "Beta on: voxt-vX.Y.Z-beta.N (N = 1 number)",
+      "or voxt-vX.Y.Z-beta.YYYYMMDD.N (a date)",
+      "three numbers: voxt-v2.0.4 ✓",
+      "two parts: voxt-v2.0 ✗ · voxt-vjunk ✗",
       "highest wins: 2.0.4",
       "kept",
       "dropped",
@@ -152,6 +158,7 @@
   },
   "zh-phone-s1": {
     "caption": "更新源是一份新版本清单，这个版本没有。所以它没法自己装；它告诉你有了新版本，由你下载 dmg。",
+    "aria": "一张卡写着这个版本没有更新源、app 自装：不行、你下载：可以，一支箭头把它连到 GitHub 的发布清单卡。右边出现两张检查卡：「你点」走检查更新，「每天一次」在后台。页脚说明有新版本时你自己下载它的 dmg。",
     "stage": [
       "两条检查，一个只会说",
       "没有更新源：装不了自己；dmg 由你下载",
@@ -173,20 +180,21 @@
     ]
   },
   "zh-phone-s2": {
-    "caption": "Voxt 只留 voxt-vX.Y.Z、voxt-vX.Y.Z-beta.N 和 voxt-vX.Y.Z-beta.YYYYMMDD.N。Beta 更新开着时 beta 才算；草稿丢掉，号码最高的留下。",
+    "caption": "tag 就是 Release 的名字；Voxt 不要 voxt-vjunk 和 voxt-v2.0。它留 voxt-vX.Y.Z 和两种 beta 形式，Beta 开着时才算。",
+    "aria": "一张 GitHub 发布清单里有草稿、beta 和两个正式版。tag 就是 Release 的名字：台上留下 voxt-vX.Y.Z，Beta 更新开着时还留 voxt-vX.Y.Z-beta.N 和 voxt-vX.Y.Z-beta.YYYYMMDD.N；voxt-v2.0 只有两部分，voxt-vjunk 被拒绝。草稿先被压暗，然后是 beta；但 beta 只在 Beta 更新关着时跳过。最后选出号码最高的正式版，并注明回答最多 8 MB。",
     "stage": [
       "读这张清单",
       "草稿丢掉；Beta 更新关着时 beta 也丢掉",
-      "GITHUB 的回答",
-      "✗ voxt-v2.0.5 · 草稿",
-      "✗ voxt-v2.0.4-beta.1 · beta",
+      "GITHUB 的回答 · 最多 8 MB",
+      "✗ voxt-v2.0.5 · 草稿（没发布）",
+      "✗ voxt-v2.0.4-beta.1 · beta（提前）",
       "voxt-v2.0.4 · 正式",
       "voxt-v1.16.3 · 更旧",
-      "留下：voxt-vX.Y.Z",
-      "开关开着：voxt-vX.Y.Z-beta.N",
-      "或 voxt-vX.Y.Z-beta.YYYYMMDD.N",
-      "三个：voxt-v2.0.4 ✓   两部分：voxt-v2.0 ✗",
-      "草稿＝没发布；beta＝提前版",
+      "tag＝Release 的名字 · 留下：voxt-vX.Y.Z",
+      "开关开着：voxt-vX.Y.Z-beta.N（N 是一个数字）",
+      "或 voxt-vX.Y.Z-beta.YYYYMMDD.N（一个日期）",
+      "三个数字：voxt-v2.0.4 ✓",
+      "两部分：voxt-v2.0 ✗ · voxt-vjunk ✗",
       "最高者胜：2.0.4",
       "留下",
       "丢掉",
@@ -195,6 +203,7 @@
   },
   "prev-en-desktop-s2": {
     "caption": "",
+    "aria": "A list of GitHub releases holds a draft, a beta and two stable versions. A tag is a release's name: the stage keeps voxt-vX.Y.Z, or voxt-vX.Y.Z-beta.N and voxt-vX.Y.Z-beta.YYYYMMDD.N while Beta updates is on; voxt-v2.0 has two parts and voxt-vjunk is rejected. The draft is dimmed, then the beta while Beta updates is off; the stable with the highest number wins, and the answer is capped at 8 MB.",
     "stage": [
       "READING THE LIST",
       "drafts drop; betas drop while Beta updates is off",
@@ -212,9 +221,9 @@
       "both beta forms; off drops, on counts",
       "the highest version wins: 2.0.4",
       "older releases stay in the list, unused",
-      "keeps: voxt-vX.Y.Z",
-      "also with Beta on: voxt-vX.Y.Z-beta.N or voxt-vX.Y.Z-beta.YYYYMMDD.N",
-      "three numbers: voxt-v2.0.4 ✓   two parts: voxt-v2.0 ✗",
+      "tag = a release's name · keeps: voxt-vX.Y.Z",
+      "with Beta on: voxt-vX.Y.Z-beta.N (N = 1 number) or voxt-vX.Y.Z-beta.YYYYMMDD.N (a date)",
+      "three numbers: voxt-v2.0.4 ✓   two parts: voxt-v2.0 ✗   junk: voxt-vjunk ✗",
       "kept",
       "dropped",
       "a draft is not published yet; a beta is an early test build",
@@ -223,6 +232,7 @@
   },
   "prev-zh-desktop-s2": {
     "caption": "",
+    "aria": "一张 GitHub 发布清单里有草稿、beta 和两个正式版。tag 就是 Release 的名字：台上留下 voxt-vX.Y.Z，Beta 更新开着时还留 voxt-vX.Y.Z-beta.N 和 voxt-vX.Y.Z-beta.YYYYMMDD.N；voxt-v2.0 只有两部分，voxt-vjunk 被拒绝。草稿先被压暗，然后是 beta；但 beta 只在 Beta 更新关着时跳过。最后选出号码最高的正式版，并注明回答最多 8 MB。",
     "stage": [
       "读这张清单",
       "草稿丢掉；Beta 更新关着时 beta 也丢掉",
@@ -240,9 +250,9 @@
       "两种 beta 写法；关着丢，开着算",
       "版本号最高的留下：2.0.4",
       "更旧的版本还留在清单里，不用",
-      "留下：voxt-vX.Y.Z",
-      "开关开着也留：voxt-vX.Y.Z-beta.N 或 voxt-vX.Y.Z-beta.YYYYMMDD.N",
-      "三个数字：voxt-v2.0.4 ✓   两部分：voxt-v2.0 ✗",
+      "tag＝Release 的名字 · 留下：voxt-vX.Y.Z",
+      "开关开着：voxt-vX.Y.Z-beta.N（N 是一个数字）或 voxt-vX.Y.Z-beta.YYYYMMDD.N（一个日期）",
+      "三个数字：voxt-v2.0.4 ✓   两部分：voxt-v2.0 ✗   垃圾名：voxt-vjunk ✗",
       "留下",
       "丢掉",
       "草稿是还没发布的版本；beta 是提前的测试版",
@@ -251,19 +261,20 @@
   },
   "prev-zh-phone-s2": {
     "caption": "",
+    "aria": "一张 GitHub 发布清单里有草稿、beta 和两个正式版。tag 就是 Release 的名字：台上留下 voxt-vX.Y.Z，Beta 更新开着时还留 voxt-vX.Y.Z-beta.N 和 voxt-vX.Y.Z-beta.YYYYMMDD.N；voxt-v2.0 只有两部分，voxt-vjunk 被拒绝。草稿先被压暗，然后是 beta；但 beta 只在 Beta 更新关着时跳过。最后选出号码最高的正式版，并注明回答最多 8 MB。",
     "stage": [
       "读这张清单",
       "草稿丢掉；Beta 更新关着时 beta 也丢掉",
-      "GITHUB 的回答",
-      "✗ voxt-v2.0.5 · 草稿",
-      "✗ voxt-v2.0.4-beta.1 · beta",
+      "GITHUB 的回答 · 最多 8 MB",
+      "✗ voxt-v2.0.5 · 草稿（没发布）",
+      "✗ voxt-v2.0.4-beta.1 · beta（提前）",
       "voxt-v2.0.4 · 正式",
       "voxt-v1.16.3 · 更旧",
-      "留下：voxt-vX.Y.Z",
-      "开关开着：voxt-vX.Y.Z-beta.N",
-      "或 voxt-vX.Y.Z-beta.YYYYMMDD.N",
-      "三个：voxt-v2.0.4 ✓   两部分：voxt-v2.0 ✗",
-      "草稿＝没发布；beta＝提前版",
+      "tag＝Release 的名字 · 留下：voxt-vX.Y.Z",
+      "开关开着：voxt-vX.Y.Z-beta.N（N 是一个数字）",
+      "或 voxt-vX.Y.Z-beta.YYYYMMDD.N（一个日期）",
+      "三个数字：voxt-v2.0.4 ✓",
+      "两部分：voxt-v2.0 ✗ · voxt-vjunk ✗",
       "最高者胜：2.0.4",
       "留下",
       "丢掉",
