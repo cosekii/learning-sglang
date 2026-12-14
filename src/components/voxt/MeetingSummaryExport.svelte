@@ -25,6 +25,9 @@
     caption: 'The lines go to the language model in batches. A line the answer skips keeps its recognized text.',
     captionZh: '这些行分批发给语言模型。答案里没提的行保留识别的原文。',
   }, {
+    caption: 'The mic track finishes first. Its correction runs while the system track still transcribes, and the result is reused later.',
+    captionZh: '麦克风音轨先转写完。它在系统音轨还在转写时先跑，结果留到后面复用。',
+  }, {
     caption: 'The summary reads the stored transcript in windows. One window holds 12,000 runes.',
     captionZh: '总结按窗读存好的终稿。一个窗装 12,000 字。',
   }, {
@@ -64,13 +67,16 @@
   const recordLineSum = recordLineRunes.join(' + ');
   const recordRunes = recordLineRunes.reduce((n, c) => n + c, 0) + recordNewlines;
   const ariaLabels: { en: string; zh: string; phoneEn?: string; phoneZh?: string }[] = [{
-    en: 'The picture builds in order: a constructed stored transcript of five lines — constructed meaning invented for this chapter, not a real recording — each with a speaker tag, noted as still able to mishear a name and having no title or summary yet. Two boxes appear one at a time, correct and summarize, which run with no click, then two more that only act when you click, ask and export. A chain line says transcript to correct to summary runs by itself; another says it starts after the final pass only if the auto-summary switch is on; a failed correction still leads to a summary, and two lines list the chapter\'s eight steps.',
-    zh: '画面按顺序形成：一份存好的五行终稿（构造例：本章编的，不是真实录音），每行带说话人标签，并标出还可能听错名字、还没有标题和总结。两个框逐个出现：纠正、总结，自己跑、不用点；再出现两个只有你点才做的框：追问、导出。一行链说明终稿到纠正到总结自己跑，另一行说明会后那一遍跑完、自动总结开关打开时才跑；纠正失败也照常总结，最后两行列出本章八步。',
+    en: 'The picture builds in order: a constructed stored transcript of five lines — constructed meaning invented for this chapter, not a real recording — each with a speaker tag, noted as still able to mishear a name and having no title or summary yet. Two boxes appear one at a time, correct and summarize, which run with no click, then two more that only act when you click, ask and export. A chain line says transcript to correct to summary runs by itself; another says it starts after the final pass only if the auto-summary switch is on; a failed correction still leads to a summary, and two lines list the chapter\'s nine steps.',
+    zh: '画面按顺序形成：一份存好的五行终稿（构造例：本章编的，不是真实录音），每行带说话人标签，并标出还可能听错名字、还没有标题和总结。两个框逐个出现：纠正、总结，自己跑、不用点；再出现两个只有你点才做的框：追问、导出。一行链说明终稿到纠正到总结自己跑，另一行说明会后那一遍跑完、自动总结开关打开时才跑；纠正失败也照常总结，最后两行列出本章九步。',
     phoneEn: 'The picture builds in order: a constructed stored transcript of five lines — constructed meaning invented for this chapter, not a real recording — each with a speaker tag, noted as still able to mishear a name and having no title or summary yet. Two boxes appear one at a time, correct and summarize, which run with no click, then a line marks ask and export as only acting when you click. A chain line says transcript to correct to summary runs by itself; another says it starts after the final pass only if the auto-summary switch is on.',
     phoneZh: '画面按顺序形成：一份存好的五行终稿（构造例：本章编的，不是真实录音），每行带说话人标签，并标出还可能听错名字、还没有标题和总结。两个框逐个出现：纠正、总结，自己跑、不用点；再一行标出追问、导出只有你点才做。一行链说明终稿到纠正到总结自己跑，另一行说明会后那一遍跑完、自动总结开关打开时才跑。',
   }, {
     en: 'The picture builds in order: the stored transcript before correction, five lines, line 1 with the misheard Preeya. The five lines pack into one batch: the LINES row reads 5 ≤ 250, and the RUNES row reads 24 + 28 + 21 + 12 + 21 = 106 ≤ 20,000, so one request. A rune is one character; a space or punctuation mark counts too, and the count is text only. The caps are app-set, not a model limit: a following line starts a new batch when the batch already holds 250 lines or adding it would pass 20,000 runes, and a single line longer than 20,000 goes alone. The request goes out as one list of line number and text, with the dictionary riding along, Preeya to Priya. After correction the answer fixes Preeya to Priya but leaves line 4 out, and the stored transcript changes only that one word. A last line says a failed batch keeps its lines and the rest land in one save.',
     zh: '画面按顺序形成：纠正前存好的终稿，五行，第 1 行是听错的 Preeya。五行打进一批：行那行读作 5 ≤ 250，正文字数那行读作 24 + 28 + 21 + 12 + 21 = 106 ≤ 20,000，所以一个请求。一个 rune 是一个字符，空格和标点也各算一个，这个数只算正文。上限是 app 自己定的，不是模型的上限：下一行在当前批已有 250 行、或加上它会超过 20,000 字时另起一批；单独一行超过 20,000 字就自己成一批。请求以一张清单发出，每条是行号和文字，词典跟着走，Preeya 改成 Priya。纠正后答案把 Preeya 改成 Priya，但漏了第 4 行；存回的终稿只改了那一个词。最后一行说失败的一批保留原文，其余批次一次存回。',
+  }, {
+    en: 'The picture builds in order: two tracks, each one audio source\'s recording — the mic track and the system track. The mic track finishes transcribing first; its one correction batch runs while the system track still transcribes, one request at a time, and the finished result is kept by recognised line text. Echo dropping removes whole mic lines only, so a kept line\'s correction stays valid. When the system track finishes, the correction reuses that finished batch instead of asking again; a batch that failed is left out and asked again. The summary then reads the stored transcript. A language model on this Mac does not overlap, because it shares the GPU and memory with recognition. Release 2.1.4 ships this; related proposals #4640 (closed, not merged) and #4644 (open) are not drawn as a shipped speedup.',
+    zh: '画面按顺序形成：两条音轨，每条是一个音源的录音——麦克风音轨和系统音轨。麦克风音轨先转写完，它的那一批纠正在系统音轨还在转写时就跑起来，一次只有一个请求，跑完的结果按识别出的行文字留着。回声剔除只删整行麦克风文字，所以留下的行，它的纠正仍然有效。系统音轨也转写完后，纠正直接复用这批跑完的结果，不再问一次；失败的那批会被跳过，之后再问。然后总结读存好的终稿。在 Mac 本机跑的语言模型不重叠，因为它和识别共用 GPU 和内存。2.1.4 发布里有这个机制；相关的 #4640（已关闭、未合并）和 #4644（开着）不画成已经发布的速度收益。',
   }, {
     en: `The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and the five lines plus the four line breaks between them are ${recordRunes} runes, which fit one 12,000-rune window (${recordLineSum} + ${recordNewlines} line breaks = ${recordRunes}). Then a constructed long call of 100,000 runes appears as one bar and splits into 9 windows, one per 12,000-rune chunk; this constructed input cuts at the cap, while real text also cuts at sentence boundaries. The 12,000-rune window is an app-set cap, not a model limit.`,
     zh: `画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 ${recordRunes} 字，装进一个 12,000 字的窗（${recordLineSum} + ${recordNewlines} = ${recordRunes}）。接着一场构造的长会议 100,000 字画成一根长条，再切成 9 个窗，每窗 12,000 字一块；这个构造输入按上限切，真实文字还会在句末切。12,000 字的窗是 app 自己定的上限，不是模型的上限。`,
@@ -105,11 +111,11 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [300, 780, 640, 620, 620, 560, 740, 700] : [560, 560, 560, 560, 560, 560, 580, 530])[step]);
-  const LP_PHONE = [6, 736, 596, 576, 576, 520, 696, 656];
+  const H = $derived((phone ? [300, 780, 560, 640, 620, 620, 560, 740, 700] : [560, 560, 560, 560, 560, 560, 560, 580, 530])[step]);
+  const LP_PHONE = [6, 736, 520, 596, 576, 576, 520, 696, 656];
 
-  const PHASE_COUNTS = [6, 5, 4, 4, 5, 13, 5, 5];
-  const PHASE_MS = [900, 900, 900, 900, 900, 600, 900, 900];
+  const PHASE_COUNTS = [6, 5, 5, 4, 4, 5, 13, 5, 5];
+  const PHASE_MS = [900, 900, 900, 900, 900, 900, 600, 900, 900];
   const REST_MS = 2200;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -133,6 +139,7 @@
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
     [{ x: 15, y: 50, w: 270, h: 106 }, { x: 15, y: 160, w: 270, h: 32 }, { x: 15, y: 196, w: 270, h: 32 }, { x: 15, y: 248, w: 270, h: 14 }, { x: 15, y: 234, w: 270, h: 14 }, { x: 15, y: 264, w: 270, h: 14 }],
     [{ x: 15, y: 64, w: 270, h: 180 }, { x: 15, y: 260, w: 270, h: 100 }, { x: 15, y: 372, w: 270, h: 100 }, { x: 15, y: 488, w: 270, h: 140 }, { x: 15, y: 644, w: 270, h: 76 }],
+    [{ x: 15, y: 64, w: 270, h: 116 }, { x: 15, y: 64, w: 270, h: 56 }, { x: 15, y: 190, w: 270, h: 84 }, { x: 15, y: 284, w: 270, h: 92 }, { x: 15, y: 386, w: 270, h: 64 }],
     [{ x: 15, y: 64, w: 270, h: 216 }, { x: 15, y: 282, w: 270, h: 52 }, { x: 15, y: 346, w: 270, h: 80 }, { x: 15, y: 440, w: 270, h: 100 }],
     [{ x: 15, y: 64, w: 270, h: 140 }, { x: 15, y: 64, w: 270, h: 140 }, { x: 15, y: 210, w: 270, h: 120 }, { x: 15, y: 350, w: 270, h: 100 }],
     [{ x: 15, y: 64, w: 270, h: 180 }, { x: 15, y: 64, w: 270, h: 220 }, { x: 15, y: 64, w: 270, h: 260 }, { x: 15, y: 64, w: 270, h: 300 }, { x: 15, y: 64, w: 270, h: 360 }],
@@ -142,6 +149,7 @@
   ] : [
     [{ x: 20, y: 70, w: 680, h: 176 }, { x: 20, y: 266, w: 320, h: 76 }, { x: 380, y: 266, w: 320, h: 76 }, { x: 20, y: 362, w: 680, h: 66 }, { x: 20, y: 448, w: 680, h: 50 }, { x: 20, y: 496, w: 680, h: 38 }],
     [{ x: 20, y: 70, w: 680, h: 150 }, { x: 20, y: 236, w: 680, h: 76 }, { x: 20, y: 328, w: 680, h: 72 }, { x: 20, y: 416, w: 680, h: 100 }, { x: 20, y: 416, w: 680, h: 118 }],
+    [{ x: 20, y: 70, w: 680, h: 130 }, { x: 20, y: 76, w: 680, h: 58 }, { x: 20, y: 210, w: 680, h: 84 }, { x: 20, y: 304, w: 680, h: 88 }, { x: 20, y: 402, w: 680, h: 60 }],
     [{ x: 20, y: 70, w: 680, h: 146 }, { x: 160, y: 222, w: 400, h: 30 }, { x: 20, y: 254, w: 680, h: 70 }, { x: 20, y: 338, w: 680, h: 100 }],
     [{ x: 20, y: 80, w: 680, h: 108 }, { x: 20, y: 80, w: 680, h: 108 }, { x: 20, y: 210, w: 680, h: 108 }, { x: 20, y: 350, w: 680, h: 108 }],
     [{ x: 20, y: 80, w: 680, h: 200 }, { x: 20, y: 80, w: 680, h: 200 }, { x: 20, y: 80, w: 680, h: 240 }, { x: 20, y: 80, w: 680, h: 280 }, { x: 20, y: 80, w: 680, h: 340 }],
@@ -285,7 +293,7 @@
             <text x="28" y="510" class="pt">·</text>
             <text x="38" y="510" class="detail" data-role="trigger">{t('runs after the final pass only if the auto-summary switch is on', '会后那一遍跑完、自动总结开关打开时才跑')}</text>
             <text x="28" y="530" class="pt">·</text>
-            <text x="38" y="530" class="detail">{t('this chapter: the chain (1) · correct (2) · summarize (3–5) · ask (6) · export (7) · the evidence question (8)', '本章：链（1）· 纠正（2）· 总结（3–5）· 追问（6）· 导出（7）· 证据之问（8）')}</text>
+            <text x="38" y="530" class="detail">{t('this chapter: the chain (1) · correct (2) · overlap (3) · summarize (4–6) · ask (7) · export (8) · the evidence question (9)', '本章：链（1）· 纠正（2）· 重叠（3）· 总结（4–6）· 追问（7）· 导出（8）· 证据之问（9）')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/meeting/manager_finalize.go; settings/meeting.go.', '出处：internal/meeting/manager_finalize.go；settings/meeting.go。')}</text>
         {:else}
@@ -387,6 +395,77 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: correct.go.', '出处：correct.go。')}</text>
         {/if}
       {:else if step === 2}
+        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('CORRECT · BOTH TRACKS', '纠正 · 两条音轨')}</text>
+        <text x={W / 2} y={phone ? 45 : 50} text-anchor="middle" class="subtitle">{t("track = one audio source's recording", '音轨 = 一个音源的录音')}</text>
+        <text x={W / 2} y={phone ? 59 : 64} text-anchor="middle" class="subtitle2">{t('overlap = correct track 1 while track 2 still transcribes', '重叠 = 音轨 2 还在转写时先纠正音轨 1')}</text>
+        {#if !phone}
+          <rect x="20" y="70" width="680" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="40" y="92" class="label">{t('TWO TRACKS · mic and system audio record as two tracks', '两条音轨 · 麦克风和系统声音各录一条')}</text>
+          <text x="40" y="118" class="mono">{t('TRACK 1 · mic · 5 lines', '音轨 1 · 麦克风 · 5 行')}</text>
+          <rect x="300" y="104" width="220" height="18" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="410" y="117" text-anchor="middle" class="detail">{phase >= 1 ? t('transcribed', '转写完了') : t('transcribing', '正在转写')}</text>
+          <text x="680" y="118" text-anchor="end" class="detail">{phase >= 1 ? t('done first', '先完成') : ''}</text>
+          <text x="40" y="150" class="mono">{t('TRACK 2 · system audio', '音轨 2 · 系统声音')}</text>
+          <rect x="300" y="136" width="220" height="18" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="410" y="149" text-anchor="middle" class="detail">{phase >= 3 ? t('transcribed', '转写完了') : t('transcribing', '正在转写')}</text>
+          <text x="680" y="150" text-anchor="end" class="detail">{phase >= 3 ? t('both done', '两条都完成') : t('still transcribing', '还在转写')}</text>
+          {#if phase >= 1}
+            <text x="40" y="184" class="detail">{t('track 1 finishes first, so its correction can start early', '音轨 1 先转完，所以它的纠正可以提前开始')}</text>
+          {/if}
+          {#if phase >= 2}
+            <rect x="20" y="210" width="680" height="84" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
+            <text x="40" y="232" class="label blue">{t('CORRECT TRACK 1 · one request in flight at a time', '纠正音轨 1 · 一次只有一个请求在跑')}</text>
+            <rect x="40" y="242" width="300" height="38" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="190" y="265" text-anchor="middle" class="mono">{t('batch 1 · all 5 lines', '第 1 批 · 全部 5 行')}</text>
+            <text x="360" y="265" class="detail">{phase >= 3 ? t('done · kept by recognised line text', '完成 · 按识别出的行文字留着') : t('runs while track 2 still transcribes', '在音轨 2 还在转写时跑')}</text>
+            <text x="40" y="286" class="detail">{t('a failed batch is left out and asked again after the final pass', '失败的那批先跳过，会后那一遍跑完再问一次')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="20" y="304" width="680" height="88" rx="10" fill="var(--bg)" stroke="var(--gen)" stroke-width="1.5" />
+            <text x="40" y="326" class="label">{t('TRACK 2 DONE · the correction runs', '音轨 2 也完成 · 正式纠正开跑')}</text>
+            <text x="40" y="350" class="mono" fill="var(--gen)">{t('batch 1 reused — not asked again', '第 1 批直接复用 —— 不再问一次')}</text>
+            <text x="40" y="372" class="detail">{t('echo dropping removes whole mic lines only, never rewrites them, so a kept line keeps its fix', '回声剔除只删整行麦克风文字、从不改写，所以留下的行保留它的纠正')}</text>
+          {/if}
+          {#if phase >= 4}
+            <rect x="20" y="402" width="680" height="60" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="424" class="label">{t('SUMMARY · re-reads the stored transcript', '总结 · 重读存好的终稿')}</text>
+            <text x="40" y="446" class="detail">{t('corrected text where it landed, recognised text where it failed', '纠正成功的读改好的，失败的读识别原文')}</text>
+          {/if}
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('A language model on this Mac does not overlap: it shares the GPU and memory with recognition.', '在 Mac 本机跑的语言模型不重叠：它和识别共用 GPU 和内存。')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Shipped in release 2.1.4 (#4649). Related proposals not drawn: #4640 closed-unmerged · #4644 open.', '2.1.4 发布里有这个机制（#4649）。相关提案不画： #4640 已关闭未合并 · #4644 开着。')}</text>
+        {:else}
+          <rect x="15" y="64" width="270" height="116" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="30" y="84" class="label">{t('TWO TRACKS · mic + system audio', '两条音轨 · 麦克风 + 系统声音')}</text>
+          <text x="30" y="108" class="mono">{t('TRACK 1 · mic · 5 lines', '音轨 1 · 麦克风 · 5 行')}</text>
+          <text x="270" y="108" text-anchor="end" class="detail">{phase >= 1 ? t('transcribed', '转写完了') : t('transcribing', '正在转写')}</text>
+          <text x="30" y="132" class="mono">{t('TRACK 2 · system audio', '音轨 2 · 系统声音')}</text>
+          <text x="270" y="132" text-anchor="end" class="detail">{phase >= 3 ? t('transcribed', '转写完了') : t('still transcribing', '还在转写')}</text>
+          {#if phase >= 1}
+            <text x="30" y="160" class="detail">{t('track 1 finishes first', '音轨 1 先转完')}</text>
+          {/if}
+          {#if phase >= 2}
+            <rect x="15" y="190" width="270" height="84" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
+            <text x="30" y="212" class="label blue">{t('CORRECT TRACK 1 · 1 request at a time', '纠正音轨 1 · 一次一个请求')}</text>
+            <rect x="30" y="222" width="240" height="30" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="150" y="242" text-anchor="middle" class="mono">{t('batch 1 · 5 lines', '第 1 批 · 5 行')}</text>
+            <text x="30" y="266" class="detail">{phase >= 3 ? t('done · left for reuse', '完成 · 留给后面复用') : t('runs during track 2', '在音轨 2 转写时跑')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="15" y="284" width="270" height="92" rx="10" fill="var(--bg)" stroke="var(--gen)" stroke-width="1.5" />
+            <text x="30" y="306" class="label">{t('TRACK 2 DONE', '音轨 2 也完成')}</text>
+            <text x="30" y="328" class="mono" fill="var(--gen)">{t('reuse batch 1', '复用第 1 批')}</text>
+            <text x="30" y="350" class="detail">{t('echo drop removes whole lines only', '回声剔除只删整行')}</text>
+            <text x="30" y="368" class="detail">{t('a kept line keeps its fix', '留下的行保留纠正')}</text>
+          {/if}
+          {#if phase >= 4}
+            <rect x="15" y="386" width="270" height="64" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="408" class="label">{t('SUMMARY reads the store', '总结读存好的终稿')}</text>
+            <text x="30" y="430" class="detail">{t('corrected if landed, recognised if failed', '成功读改好的，失败读原文')}</text>
+          {/if}
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Mac-local model: no overlap, shared GPU.', 'Mac 本机模型：不重叠，共用 GPU。')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('2.1.4 · #4640 closed-unmerged · #4644 open', '2.1.4 · #4640 关未合并 · #4644 开着')}</text>
+        {/if}
+      {:else if step === 3}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('SUMMARIZE · READ IN WINDOWS', '总结 · 按窗读')}</text>
         <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{phone ? t('window = a 12,000-rune chunk the app sends', '窗 = app 一次送出的一块，12,000 字') : t('window = a 12,000-rune chunk the app sends at a time', '窗 = app 一次送出的一块，12,000 字')}</text>
         <text x={W / 2} y={phone ? 59 : 64} text-anchor="middle" class="subtitle2">{t('12,000 = app-set cap, not a model limit', '12,000 = app-set 上限，不是模型上限')}</text>
@@ -454,7 +533,7 @@
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Constructed; real text also cuts at sentences.', '构造例；真实文字也按句末切。')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: manager_summary.go, summary.go.', '出处：manager_summary.go、summary.go。')}</text>
         {/if}
-      {:else if step === 3}
+      {:else if step === 4}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('SUMMARIZE · SUMMARIZE AGAIN', '总结 · 再总结一次')}</text>
         <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{phone ? t('answers trimmed to 4,000', '答案裁到 4,000 字') : t('nine answers trimmed to 4,000', '九段答案裁到 4,000 字')}</text>
         <text x={W / 2} y={phone ? 59 : 64} text-anchor="middle" class="subtitle2">{t('4,000 = app-set cap, not a model limit', '4,000 = app-set 上限，不是模型上限')}</text>
@@ -515,7 +594,7 @@
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: summary.go.', '出处：summary.go。')}</text>
         {/if}
-      {:else if step === 4}
+      {:else if step === 5}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('SUMMARIZE · THE ANSWER', '总结 · 交回的答案')}</text>
         <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('one JSON object stored on the meeting row', '一个 JSON 对象，存到会议行上')}</text>
         {#if !phone}
@@ -571,7 +650,7 @@
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('written in your main language', '用你的主要语言写')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: manager_summary.go, summary.go.', '出处: manager_summary.go、summary.go。')}</text>
         {/if}
-      {:else if step === 5}
+      {:else if step === 6}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('ASK · PICKING WINDOWS', '追问 · 挑窗')}</text>
         <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{phone
           ? t('score = how often the question\'s words appear', '得分 = 问题的词在窗里出现几次')
@@ -658,7 +737,7 @@
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Pre-cut windows, one per line; source followup.go.', '预先切好的窗，每行一个；出处 followup.go。')}</text>
         {/if}
-      {:else if step === 6}
+      {:else if step === 7}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('EXPORT · TXT OR MARKDOWN', '导出 · TXT 或 Markdown')}</text>
         <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('export = taking the transcript out of the app', '导出 = 把终稿拿出 app')}</text>
         {#if !phone}
@@ -731,7 +810,7 @@
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: export.go.', '出处：export.go。')}</text>
         {/if}
-      {:else if step === 7}
+      {:else if step === 8}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('ONE MEETING ROW · FOUR JOBS', '一行会议记录 · 四个活')}</text>
         <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('the meeting row = one meeting\'s stored record', '会议记录行 = 一场会议存下的那条记录')}</text>
         {#if !phone}

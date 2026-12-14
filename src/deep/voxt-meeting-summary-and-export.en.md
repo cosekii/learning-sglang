@@ -8,13 +8,13 @@
 - Two boxes appear one at a time, with no click: **CORRECT · runs by itself** (fixes misheard words) and **SUMMARIZE · runs by itself** (writes a title and to-dos).
 - Two more appear below, only when you click: **ASK** (questions about the meeting) and **EXPORT** (clipboard or file); on phones they share one line, `ASK · EXPORT · only when you click`.
 - The chain line: `transcript → correct → summary · runs by itself (no click)`, and the boundary: a failed correction still leads to a summary — it reads the recognised text. Phones omit this boundary line to keep the stage on one screen.
-- Two lines: the chain starts after the final pass only if the auto-summary switch is on; the chapter map — the chain (1), correct (2), summarize (3–5), ask (6), export (7), the evidence question (8). Phones omit the chapter map; the reason, the correct and summarize boxes and the trigger stay.
+- Two lines: the chain starts after the final pass only if the auto-summary switch is on; the chapter map — the chain (1), correct (2), overlap (3), summarize (4–6), ask (7), export (8), the evidence question (9). Phones omit the chapter map; the reason, the correct and summarize boxes and the trigger stay.
 
 ### The chain, in code
 
 When the final pass finishes and `NoAutoSummary` is off, `runFinalize` launches `correctAndSummarize` in the background (`manager_finalize.go:53-99`). That helper corrects the transcript first and summarizes second (`manager_finalize.go:121-133`). Each step only logs a warning on failure: a correction that fails leaves the summary to run on the text as recognised — the same per-part fallback dictation uses (behavior.md 5.31a, Ch. 6). The switch is a meeting setting (`settings/meeting.go:14`); both jobs can also be re-run by hand from the meeting page (`meeting_link.go:247`, `meetings_detail_controller.go:214`).
 
-Not expanded in this deep dive: the speculative overlap that corrects the first track while the second track is still transcribing (`manager_finalize.go:63-75`, `correct_overlap.go`). Its finished batches are reused by the correction in Step 2; it changes no outcome this chapter shows.
+A **track** is one audio source's recording: the microphone and the system audio are recorded as two tracks. **Speculative overlap** means correcting the first track while the second track is still transcribing (`manager_finalize.go:63-75`, `correct_overlap.go`). Step 3 draws it: the mic track's finished batches run under the system track's transcription and are reused by the correction that follows.
 
 ### Next
 
@@ -68,7 +68,7 @@ A rune is one character; a space or a punctuation mark is one rune too. The stag
 
 ### Code constants · not measured model limits
 
-The five caps in this chapter are app-set caps: sizes chosen in the app's code, not measured from the model. None is read from the model — not its context window, not a timeout, not a price. Only the first two are on this step's stage; the other three are shown on their own steps (3, 4 and 6) and named here so the whole set is in one place.
+The five caps in this chapter are app-set caps: sizes chosen in the app's code, not measured from the model. None is read from the model — not its context window, not a timeout, not a price. Only the first two are on this step's stage; the other three are shown on their own steps (4, 5 and 7) and named here so the whole set is in one place.
 
 <div style="overflow-x:auto">
 
@@ -76,13 +76,13 @@ The five caps in this chapter are app-set caps: sizes chosen in the app's code, 
 |---|---|---|---|
 | `correctBatchLines` | 250 lines | the most lines a batch carries before it splits | `correct.go:31-34` |
 | `correctBatchRunes` | 20,000 runes | the most text a batch carries before it splits; a single longer line goes alone | `correct.go:31-34` |
-| `summaryWindowMax` | 12,000 runes | one summary window (Step 3) | `summary.go:15-17` |
-| intermediate answer | 4,000 runes | each window answer is trimmed here before the next summary round (Step 4) | `summary.go` `GenerateSummary` |
-| `FollowUpWindowMax` | 6,000 runes | one follow-up window, and the joined context of the top three (Step 6) | `followup.go:11-14` |
+| `summaryWindowMax` | 12,000 runes | one summary window (Step 4) | `summary.go:15-17` |
+| intermediate answer | 4,000 runes | each window answer is trimmed here before the next summary round (Step 5) | `summary.go` `GenerateSummary` |
+| `FollowUpWindowMax` | 6,000 runes | one follow-up window, and the joined context of the top three (Step 7) | `followup.go:11-14` |
 
 </div>
 
-A following line starts a new batch when the current batch already holds 250 lines, or when adding it would pass 20,000 runes (`correct.go:131-153`). Because `correctionBatches` splits only when the batch is non-empty (`len(cur) > 0`), a first line longer than 20,000 runes is appended and sent alone in one over-cap request; the cap bounds a batch's text only when it has room to split. The code's own reason is round trips, not a model window: "every extra request is another full round trip of queueing on the language model" (`correct.go:27-34`). So read 250 and 20,000 as this app's batch size; 12,000 (Step 3), 4,000 (Step 4) and 6,000 (Step 6) are the same kind of app-set size, not the model's context, a time limit or a cost.
+A following line starts a new batch when the current batch already holds 250 lines, or when adding it would pass 20,000 runes (`correct.go:131-153`). Because `correctionBatches` splits only when the batch is non-empty (`len(cur) > 0`), a first line longer than 20,000 runes is appended and sent alone in one over-cap request; the cap bounds a batch's text only when it has room to split. The code's own reason is round trips, not a model window: "every extra request is another full round trip of queueing on the language model" (`correct.go:27-34`). So read 250 and 20,000 as this app's batch size; 12,000 (Step 4), 4,000 (Step 5) and 6,000 (Step 7) are the same kind of app-set size, not the model's context, a time limit or a cost.
 
 ### What lands and what stays
 
@@ -90,7 +90,7 @@ A following line starts a new batch when the current batch already holds 250 lin
 
 ### Next
 
-The corrected transcript is stored. Step 3 shows what the summary reads — and what it reads when correction failed.
+The corrected transcript is stored. Step 3 shows how one track's correction can run while the other track still transcribes.
 
 ### Public meeting-proofreading evidence
 
@@ -104,7 +104,33 @@ Proofreading once waited for the meeting to end, and each recognition chunk was 
 - [PR #4573](https://github.com/sgl-project/sglang-omni/pull/4573) (open): keeps the meeting tail wait, voiceless-piece skipping and detector scheduling; it has not been converted into a user-latency gain.
 - The closed-unmerged entries are kept as unlanded branches, not current paths; the open ones are not shipped results.
 
-## Step 3 · Summarize: read in windows
+## Step 3 · Correct: overlap with the other track
+
+> **In one line:** The mic track finishes transcribing first, so its correction batch runs while the system track still transcribes; one request is in flight at a time, and the correction after the final pass reuses the finished batch instead of asking again.
+
+### On the stage
+
+- **Two tracks**: the microphone and the system audio are each one **track**, one audio source's recording. That is the plain meaning the stage uses; a track is not a speaker and not a whole meeting.
+- **Speculative overlap** is correcting track 1 while track 2 still transcribes. It runs only when more than one track has to be finalized and a remote language model is configured.
+- Track 1 (**mic**, the five-line constructed meeting) finishes first. Its one correction batch (all five lines — the one batch Step 2 made) starts while track 2 still shows `transcribing`. One request is in flight at a time (`reqMu`), so a second batch would wait for the first.
+- The finished batch is kept by recognised line text. Echo dropping only removes whole mic lines and never rewrites a line, so a line that survives keeps its speculative fix; a dropped line's fix is dropped with it.
+- When track 2 is done, the correction runs. It reuses the finished batch (`speculativelyCorrected` returns true only when every line of that batch is in the map) and does not ask the language model again. A batch that failed during the overlap is left out and asked again here.
+- Then the summary re-reads the stored transcript, corrected where the correction landed and recognised where it failed — the same store read Step 4 shows.
+- A language model served on this Mac does not overlap: it shares the GPU and memory with recognition. The stage says so in a footnote.
+
+### The overlap, in code
+
+`runFinalize` arms the overlap before the final pass (`manager_finalize.go:60-75`). `startCorrectOverlap` returns nil when there is no language model, or when the model is local (`correct_overlap.go` `startCorrectOverlap`). `speculate` takes the first track's final segments and runs `correctionBatches` on them in the background; `correctBatch` holds `reqMu` so only one request is out at a time. A batch whose request fails is skipped. `take` waits for the background work and returns the corrected text keyed by recognised line text. After echo dropping, `CorrectTranscript` checks `speculativelyCorrected` per batch; a fully covered batch is reused, and any other batch is sent again (`correct.go` `CorrectTranscript`, `speculativelyCorrected`). `dropCorrectOverlap` cancels and clears the overlap when the final pass fails, so a later correction asks afresh (`manager_finalize.go` `dropCorrectOverlap`).
+
+### Not a measured speedup
+
+The release 2.1.4 changelog lists "Meetings are proofread sooner" and the code is in `correct_overlap.go` at this chapter's pin, so the stage draws that shipped path. Two related proposals stay outside the picture: **#4640** (closed, not merged) and **#4644** (open). Neither is drawn, and the stage reports no measured speedup — only that the work that would otherwise wait for the second track now runs beside it.
+
+### Next
+
+The corrected transcript is stored. Step 4 shows what the summary reads — and what it reads when correction failed.
+
+## Step 4 · Summarize: read in windows
 
 > **In one line:** The summary re-reads the stored transcript — corrected text if correction landed, recognised text if it failed — in windows of 12,000 runes, so a short meeting is one window and a long one is many.
 
@@ -151,9 +177,9 @@ What the answer holds, how each answer is capped and regrouped, and which langua
 
 ### Next
 
-Nine windows still have to become one answer. Step 4 shows how the window answers are summarized again.
+Nine windows still have to become one answer. Step 5 shows how the window answers are summarized again.
 
-## Step 4 · Summarize: summarize again
+## Step 5 · Summarize: summarize again
 
 > **In one line:** Each window answer is cut to 4,000 runes, and the answers are summarized again until one remains; `groupSummaryUnits` puts two line-break runes between units, so three cap-length answers do not fit one 12,000-rune window — the stage uses 3,998-rune answers to show 9 → 3 → 1.
 
@@ -202,9 +228,9 @@ A transcript longer than one window is summarised hierarchically: each window's 
 
 ### Next
 
-The one remaining answer is a JSON object. Step 5 shows its fields.
+The one remaining answer is a JSON object. Step 6 shows its fields.
 
-## Step 5 · Summarize: the answer
+## Step 6 · Summarize: the answer
 
 > **In one line:** The final answer is one JSON object with two top-level keys — `transcript_summary` (holding `title` and `content`) and `todo_list` — written on the meeting row in your main language.
 
@@ -246,9 +272,9 @@ $$
 
 ### Next
 
-The summary is one compressed reading of the transcript. Step 6 shows what a question about the meeting reads.
+The summary is one compressed reading of the transcript. Step 7 shows what a question about the meeting reads.
 
-## Step 6 · Ask: picking windows
+## Step 7 · Ask: picking windows
 
 > **In one line:** Three ways pick the windows: all of them when the transcript fits, the first and last for a whole-meeting question, otherwise the top three by how often the question's words appear (a tie goes to the earlier window), joined under 6,000 runes; the transcript outranks the summary.
 
@@ -311,10 +337,10 @@ The system prompt names the transcript the primary source and the summary and ch
 
 ### Next
 
-Everything so far stays inside the app. Step 7 takes the transcript out: copy and export.
+Everything so far stays inside the app. Step 8 takes the transcript out: copy and export.
 
 
-## Step 7 · Export: txt or Markdown
+## Step 8 · Export: txt or Markdown
 
 > **In one line:** Copy puts the plain-text version on the clipboard; Save… writes a .txt or .md file through a file dialog — both from the same stored lines.
 
@@ -352,9 +378,9 @@ Copy builds the plain-text export from the stored segments and writes it to the 
 
 ### Next
 
-Four jobs, one stored meeting. Step 8 lines them up: what each reads, what each writes.
+Four jobs, one stored meeting. Step 9 lines them up: what each reads, what each writes.
 
-## Step 8 · One meeting row, four jobs
+## Step 9 · One meeting row, four jobs
 
 > **In one line:** Correct, summarize, ask and export all read the same meeting row; the chain is done — which of these claims have tests or evaluation evidence?
 
