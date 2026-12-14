@@ -63,8 +63,8 @@
     caption: 'Sentence alignment keeps every sentence whose audio ended by the cut. Sentence 1 and the London correction feed the next answer.',
     captionZh: '句子对齐保留声音结束不晚于切点的所有句子。第 1 句和「伦敦」纠正一起生成下次回答。',
   }, {
-    caption: 'MiniCPM-o truncates at complete one-second units. At 1.2 seconds, only unit 0 enters repaired history.',
-    captionZh: 'MiniCPM-o 只按完整的一秒单元裁切。1.2 秒时只保留 unit 0。',
+    caption: 'MiniCPM-o truncates at complete one-second units. Unit 0 and the London correction feed the next answer.',
+    captionZh: 'MiniCPM-o 只按完整的一秒单元裁切。unit 0 和「伦敦」纠正一起生成下次回答。',
   }, {
     caption: 'The server timer adds 150 ms admission and 50 ms to first output. That 200 ms does not measure playback or interruption stop.',
     captionZh: '服务器计时把 150 ms 接纳等待与 50 ms 首输出等待相加。这 200 ms 不测量播放或停答。',
@@ -110,7 +110,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [650, 790, 885, 360, 360, 830, 760, 1170, 850][step] : [540, 590, 570, 610, 640, 640, 590, 700, 600][step]);
+  const H = $derived(phone ? [650, 790, 885, 330, 330, 330, 760, 1170, 850][step] : [540, 590, 570, 610, 640, 640, 590, 700, 600][step]);
   const seconds = (ms: number) => (ms / 1000).toFixed(1);
   const fdbSamples = [
     { id: 'A', outcome: 'response', stopMs: DUPLEX_STOP_WAIT_MS, responseMs: DUPLEX_RESPONSE_WAIT_MS, gloss: 'finite stop and reply', glossZh: '停答和回应都有限' },
@@ -163,7 +163,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} class:small-text-13={[1, 2, 3, 4, 5, 6, 7, 8].includes(step)}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} class:small-text-13={[1, 2, 3, 4, 5, 6, 7, 8].includes(step)} class:compact-history={phone && [3, 4, 5].includes(step)}>
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       {#if step === 0}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Delivered is not heard' : 'Old reply: delivered is not heard', '旧回答：交付不等于听过')}</text>
@@ -404,32 +404,32 @@
           <text x="18" y="119" class="small">{t('later cut: back only', '切点只能往前挪')}</text>
           <text x="282" y="119" text-anchor="end" class="small">{t('blue keep · grey drop', '蓝留 · 灰删')}</text>
           <g opacity={show(1)} style="transition: opacity 300ms">
-            <text x="18" y="143" class="small strong">{t(`ROWS · 3 + floor(2500 ÷ 80) = ${DUPLEX_QWEN_GENERATED_ROWS}`, `行数 · 3 + floor(2500 ÷ 80) = ${DUPLEX_QWEN_GENERATED_ROWS}`)}</text>
+            <text x="18" y="136" class="small strong">{t(`ROWS · 3 + floor(2500 ÷ 80) = ${DUPLEX_QWEN_GENERATED_ROWS}`, `行数 · 3 + floor(2500 ÷ 80) = ${DUPLEX_QWEN_GENERATED_ROWS}`)}</text>
             {#each Array(DUPLEX_QWEN_GENERATED_ROWS) as _, i}
-              <rect x={18 + (i % 17) * 15} y={152 + Math.floor(i / 17) * 27} width="12" height="20" rx="3" fill={i < qwenKept ? 'var(--accent-soft)' : 'var(--bg)'} stroke={i < qwenKept ? 'var(--accent)' : 'var(--faint)'} style="transition: fill 300ms, stroke 300ms" />
+              <rect x={18 + (i % 17) * 15} y={145 + Math.floor(i / 17) * 24} width="12" height="18" rx="3" fill={i < qwenKept ? 'var(--accent-soft)' : 'var(--bg)'} stroke={i < qwenKept ? 'var(--accent)' : 'var(--faint)'} style="transition: fill 300ms, stroke 300ms" />
             {/each}
           </g>
           <g opacity={show(2)} style="transition: opacity 300ms">
-            <line x1={18 + (DUPLEX_QWEN_DELIVERED_ROWS - 17) * 15 - 3} y1="176" x2={18 + (DUPLEX_QWEN_DELIVERED_ROWS - 17) * 15 - 3} y2="202" stroke="var(--muted)" stroke-width="2" stroke-dasharray="3 2" />
-            <text x="150" y="220" text-anchor="middle" class="result">D: 3 + floor(2000 ÷ 80) = {DUPLEX_QWEN_DELIVERED_ROWS}</text>
+            <line x1={18 + (DUPLEX_QWEN_DELIVERED_ROWS - 17) * 15 - 3} y1="142" x2={18 + (DUPLEX_QWEN_DELIVERED_ROWS - 17) * 15 - 3} y2="190" stroke="var(--muted)" stroke-width="2" stroke-dasharray="3 2" />
+            <text x="150" y="205" text-anchor="middle" class="result">D: 3 + floor(2000 ÷ 80) = {DUPLEX_QWEN_DELIVERED_ROWS}</text>
           </g>
           <g opacity={show(3)} style="transition: opacity 300ms">
-            <line x1={18 + (DUPLEX_QWEN_HEARD_ROWS - 17) * 15 - 3} y1="176" x2={18 + (DUPLEX_QWEN_HEARD_ROWS - 17) * 15 - 3} y2="202" stroke="var(--eos)" stroke-width="2" />
-            <text x="150" y="241" text-anchor="middle" class="result">H: 3 + floor(1200 ÷ 80) = {DUPLEX_QWEN_HEARD_ROWS}</text>
+            <line x1={18 + (DUPLEX_QWEN_HEARD_ROWS - 17) * 15 - 3} y1="142" x2={18 + (DUPLEX_QWEN_HEARD_ROWS - 17) * 15 - 3} y2="190" stroke="var(--eos)" stroke-width="2" />
+            <text x="150" y="225" text-anchor="middle" class="result">H: 3 + floor(1200 ÷ 80) = {DUPLEX_QWEN_HEARD_ROWS}</text>
           </g>
           <g opacity={show(4)} style="transition: opacity 300ms">
-            <text x="150" y="262" text-anchor="middle" class="small strong">{phase >= 5 ? t('NEXT · 3 prefill + 15 sound = 18 rows', '下次 · 3 行 prefill + 15 行声音 = 18 行') : t(`KEEP ${DUPLEX_QWEN_HEARD_ROWS} ROWS`, `保留 ${DUPLEX_QWEN_HEARD_ROWS} 行`)}</text>
+            <text x="150" y="244" text-anchor="middle" class="small strong">{phase >= 5 ? t('NEXT · 3 prefill + 15 sound = 18 rows', '下次 · 3 行 prefill + 15 行声音 = 18 行') : t(`KEEP ${DUPLEX_QWEN_HEARD_ROWS} ROWS`, `保留 ${DUPLEX_QWEN_HEARD_ROWS} 行`)}</text>
           </g>
           <g opacity={show(5)} style="transition: opacity 300ms">
-            <rect x="18" y="272" width="264" height="66" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="291" text-anchor="middle" class="small">{t('+ user: “No, I meant London.”', '+ user：「不对，我说的是伦敦。」')}</text>
-            <text x="150" y="312" text-anchor="middle" class="small">{t('→ thinker → next answer', '→ thinker → 下次回答')}</text>
-            <text x="150" y="332" text-anchor="middle" class="small">{t('800 ms delivered, unheard · dropped', '800 ms 已交付未播放 · 删除')}</text>
+            <rect x="18" y="252" width="264" height="54" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="269" text-anchor="middle" class="small">{t('+ user: “No, I meant London.”', '+ user：「不对，我说的是伦敦。」')}</text>
+            <text x="150" y="287" text-anchor="middle" class="small">{t('→ thinker → next answer', '→ thinker → 下次回答')}</text>
+            <text x="150" y="303" text-anchor="middle" class="small">{t('800 ms delivered, unheard · dropped', '800 ms 已交付未播放 · 删除')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? '31 × 80 = 2480 ms · 20 ms tail · full rows only' : 'Only complete 80 ms codec rows count; this is a token-history cut, not word alignment.', phone ? '31 × 80 = 2480 ms · 尾巴 20 ms · 只数完整行' : '只数完整的 80 ms codec 行；这是 token 记录切点，不是逐词对齐。')}</text>
       {:else if step === 4}
-        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? '2 of 3 · streaming cascade' : 'History repair · 2 of 3 · streaming cascade', phone ? '2/3 · streaming cascade' : '对话记录修复 · 2/3 · streaming cascade')}</text>
+        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? '2/3 · cascade' : 'History repair · 2 of 3 · streaming cascade', phone ? '2/3 · cascade' : '对话记录修复 · 2/3 · streaming cascade')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'alignment = text matched to audio times' : 'alignment = matching reply text to audio end times', phone ? '对齐 = 文字对应声音结束时刻' : '对齐 = 把回答文字对应到声音结束时刻')}</text>
         <text x={phone ? 18 : 30} y="79" class="label">{t(phone ? 'blue = kept · grey = removed' : 'blue = sentences kept · grey = sentences removed', phone ? '蓝 = 保留 · 灰 = 删除' : '蓝 = 保留的句子 · 灰 = 删除的句子')}</text>
         {#if !phone}
@@ -473,28 +473,28 @@
           <text x="264" y="96" text-anchor="middle" class="small strong" opacity={show(3)}>H = 1.2 s</text>
           {#each ['Paris is cold.', 'Bring a coat.', 'See you there.'] as sentence, i}
             <g opacity={show(1)} style="transition: opacity 300ms">
-              <rect x="18" y={108 + i * 35} width="264" height="30" rx="6" fill="var(--bg)" stroke="var(--line)" />
-              <text x="26" y={128 + i * 35} class="small">{i + 1} · {sentence} · {seconds(DUPLEX_CASCADE_SENTENCE_ENDS_MS[i])} s</text>
-              <text x="206" y={128 + i * 35} text-anchor="middle" class="small" fill={i < cascadeLeftKept ? 'var(--accent)' : 'var(--muted)'}>{i < cascadeLeftKept ? t('KEEP', '留') : t('DROP', '删')}</text>
-              <text x="264" y={128 + i * 35} text-anchor="middle" class="small" fill={i < cascadeRightKept ? 'var(--accent)' : 'var(--muted)'} opacity={show(3)}>{i < cascadeRightKept ? t('KEEP', '留') : t('DROP', '删')}</text>
+              <rect x="18" y={102 + i * 32} width="264" height="27" rx="6" fill="var(--bg)" stroke="var(--line)" />
+              <text x="26" y={121 + i * 32} class="small">{i + 1} · {sentence} · {seconds(DUPLEX_CASCADE_SENTENCE_ENDS_MS[i])} s</text>
+              <text x="206" y={121 + i * 32} text-anchor="middle" class="small" fill={i < cascadeLeftKept ? 'var(--accent)' : 'var(--muted)'}>{i < cascadeLeftKept ? t('KEEP', '留') : t('DROP', '删')}</text>
+              <text x="264" y={121 + i * 32} text-anchor="middle" class="small" fill={i < cascadeRightKept ? 'var(--accent)' : 'var(--muted)'} opacity={show(3)}>{i < cascadeRightKept ? t('KEEP', '留') : t('DROP', '删')}</text>
             </g>
           {/each}
           <g opacity={show(5)} style="transition: opacity 300ms">
-            <text x="150" y="226" text-anchor="middle" class="small">{t('min = 1,200 ms · sentence 2 = 1.0–2.0 s', '较小值 = 1,200 ms · 第 2 句 = 1.0–2.0 秒')}</text>
-            <text x="150" y="247" text-anchor="middle" class="result">1,200 − 1,000 = 200 ms {t('heard · DROP', '已听 · 删除')}</text>
-            <text x="150" y="268" text-anchor="middle" class="small">{t('800 ms delivered, unheard · DROP', '800 ms 已交付未播放 · 删除')}</text>
+            <text x="150" y="201" text-anchor="middle" class="small">{t('min = 1,200 ms · sentence 2 = 1.0–2.0 s', '较小值 = 1,200 ms · 第 2 句 = 1.0–2.0 秒')}</text>
+            <text x="150" y="221" text-anchor="middle" class="result">1,200 − 1,000 = 200 ms {t('heard · DROP', '已听 · 删除')}</text>
+            <text x="150" y="241" text-anchor="middle" class="small">{t('800 ms delivered, unheard · DROP', '800 ms 已交付未播放 · 删除')}</text>
           </g>
           <g opacity={show(6)} style="transition: opacity 300ms">
-            <rect x="18" y="276" width="264" height="64" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="295" text-anchor="middle" class="small strong">{t('NEXT · assistant: “Paris is cold.”', '下次 · assistant：「Paris is cold.」')}</text>
-            <text x="150" y="315" text-anchor="middle" class="small">{t('+ user: “No, I meant London.”', '+ user：「不对，我说的是伦敦。」')}</text>
-            <text x="150" y="334" text-anchor="middle" class="small">{t('→ LLM → next answer', '→ LLM → 下次回答')}</text>
+            <rect x="18" y="249" width="264" height="55" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="267" text-anchor="middle" class="small strong">{t('NEXT · assistant: “Paris is cold.”', '下次 · assistant：「Paris is cold.」')}</text>
+            <text x="150" y="285" text-anchor="middle" class="small">{t('+ user: “No, I meant London.”', '+ user：「不对，我说的是伦敦。」')}</text>
+            <text x="150" y="301" text-anchor="middle" class="small">{t('→ LLM → next answer', '→ LLM → 下次回答')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Default: sentence alignment' : 'Default method: sentence. Forced or ASR alignment can retain finer prefixes; not drawn here.', phone ? '默认使用句子对齐' : '默认 method: sentence。forced 或 ASR 对齐能保留更细前缀，本图不展开。')}</text>
       {:else if step === 5}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? '3 of 3 · MiniCPM-o 4.5' : 'History repair · 3 of 3 · MiniCPM-o 4.5', phone ? '3/3 · MiniCPM-o 4.5' : '对话记录修复 · 3/3 · MiniCPM-o 4.5')}</text>
-        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'client cut = complete units only' : 'client truncate = keep only complete one-second units', phone ? '客户端切点 = 只留完整单元' : '客户端 truncate = 只保留完整的一秒单元')}</text>
+        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'cancel D → truncate H · whole units only' : 'client truncate = keep only complete one-second units', phone ? 'cancel D → truncate H · 只留完整单元' : '客户端 truncate = 只保留完整的一秒单元')}</text>
         <text x={phone ? 18 : 30} y="79" class="label">{t(phone ? 'blue = kept · grey = dropped' : 'blue = units kept · grey = units dropped', phone ? '蓝 = 保留 · 灰 = 删除' : '蓝 = 保留的单元 · 灰 = 删除的单元')}</text>
         {#if !phone}
           <g opacity={show(1)} style="transition: opacity 300ms">
@@ -524,41 +524,35 @@
           <g opacity={show(5)} style="transition: opacity 300ms">
             <text x="360" y="486" text-anchor="middle" class="result">floor(min(D, H) ÷ {DUPLEX_NATIVE_UNIT_MS}) = {DUPLEX_NATIVE_HEARD_UNIT_COUNT} {t('complete unit', '个完整单元')}</text>
             <rect x="80" y="510" width="560" height="52" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="360" y="542" text-anchor="middle" class="small strong">{DUPLEX_HEARD_MS} − {DUPLEX_NATIVE_UNIT_MS} = {DUPLEX_NATIVE_PARTIAL_HEARD_MS} ms {t('heard inside unit 1 · whole-unit cut drops it', '在 unit 1 里被听过 · 整单元裁切删掉它')}</text>
+            <text x="360" y="542" text-anchor="middle" class="small strong">{t('1,200 − 1,000 = 200 ms heard + 800 ms delivered but unheard · both drop unit 1', '1,200 − 1,000 = 200 ms 已听 + 800 ms 已交付未播放 · unit 1 都删除')}</text>
           </g>
           <g opacity={show(6)} style="transition: opacity 300ms">
-            <text x="360" y="606" text-anchor="middle" class="result">{t('Which server timer still says nothing about playback?', '哪种服务器计时仍不能说明播放情况？')}</text>
+            <rect x="30" y="572" width="660" height="44" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="360" y="590" text-anchor="middle" class="small strong">{t('NEXT MODEL INPUT · unit 0 (0–1.0 s)', '下一次模型输入 · unit 0（0–1.0 秒）')}</text>
+            <text x="360" y="610" text-anchor="middle" class="small">{t('+ user: “No, I meant London.” → thinker → next answer', '+ user：「不对，我说的是伦敦。」→ thinker → 下次回答')}</text>
           </g>
         {:else}
-          <g opacity={show(1)} style="transition: opacity 300ms">
-            <rect x="18" y="108" width="264" height="217" rx="11" fill="var(--bg)" stroke="var(--line)" />
-            <text x="32" y="136" class="small strong">{t('cancel · D = 2.0 s', '取消 · D = 2.0 秒')}</text>
-            {#each [0, 1, 2] as unit}
-              <rect x="32" y={154 + unit * 43} width="236" height="35" rx="6" fill={unit < nativeLeftKept ? 'var(--accent-soft)' : 'var(--bg)'} stroke={unit < nativeLeftKept ? 'var(--accent)' : 'var(--faint)'} style="transition: fill 300ms, stroke 300ms" />
-              <text x="42" y={177 + unit * 43} class="small">unit {unit} · {unit < nativeLeftKept ? t('KEEP', '保留') : t('DROP', '删除')}</text>
-            {/each}
-          </g>
-          <g opacity={show(2)} style="transition: opacity 300ms">
-            <text x="150" y="307" text-anchor="middle" class="result">{t(`THROUGH UNIT ${DUPLEX_NATIVE_LAST_DELIVERED_UNIT}`, `到 unit ${DUPLEX_NATIVE_LAST_DELIVERED_UNIT}`)}</text>
-          </g>
-          <g opacity={show(3)} style="transition: opacity 300ms">
-            <rect x="18" y="347" width="264" height="217" rx="11" fill="var(--bg)" stroke="var(--line)" />
-            <text x="32" y="375" class="small strong">{t('truncate · H = 1.2 s', '截断 · H = 1.2 秒')}</text>
-            {#each [0, 1, 2] as unit}
-              <rect x="32" y={393 + unit * 43} width="236" height="35" rx="6" fill={unit < nativeRightKept ? 'var(--accent-soft)' : 'var(--bg)'} stroke={unit < nativeRightKept ? 'var(--accent)' : 'var(--faint)'} style="transition: fill 300ms, stroke 300ms" />
-              <text x="42" y={416 + unit * 43} class="small">unit {unit} · {unit < nativeRightKept ? t('KEEP', '保留') : t('DROP', '删除')}</text>
-            {/each}
-          </g>
-          <g opacity={show(4)} style="transition: opacity 300ms">
-            <text x="150" y="546" text-anchor="middle" class="result">{t(`THROUGH UNIT ${DUPLEX_NATIVE_LAST_HEARD_UNIT}`, `到 unit ${DUPLEX_NATIVE_LAST_HEARD_UNIT}`)}</text>
-          </g>
+          <text x="18" y="96" class="small strong">{t('unit · audio end', '单元 · 声音结束')}</text>
+          <text x="206" y="96" text-anchor="middle" class="small strong">D = 2.0 s</text>
+          <text x="264" y="96" text-anchor="middle" class="small strong" opacity={show(3)}>H = 1.2 s</text>
+          {#each [0, 1, 2] as unit}
+            <g opacity={show(1)} style="transition: opacity 300ms">
+              <rect x="18" y={102 + unit * 32} width="264" height="27" rx="6" fill="var(--bg)" stroke="var(--line)" />
+              <text x="26" y={121 + unit * 32} class="small">unit {unit} · {unit < 2 ? t(`ends ${unit + 1}.0 s`, `${unit + 1}.0 秒结束`) : t('not delivered', '尚未交付')}</text>
+              <text x="206" y={121 + unit * 32} text-anchor="middle" class="small" fill={unit < nativeLeftKept ? 'var(--accent)' : 'var(--muted)'}>{unit < nativeLeftKept ? t('KEEP', '留') : t('DROP', '删')}</text>
+              <text x="264" y={121 + unit * 32} text-anchor="middle" class="small" fill={unit < nativeRightKept ? 'var(--accent)' : 'var(--muted)'} opacity={show(3)}>{unit < nativeRightKept ? t('KEEP', '留') : t('DROP', '删')}</text>
+            </g>
+          {/each}
           <g opacity={show(5)} style="transition: opacity 300ms">
-            <text x="150" y="607" text-anchor="middle" class="result">floor(1,200 ÷ {DUPLEX_NATIVE_UNIT_MS}) = {DUPLEX_NATIVE_HEARD_UNIT_COUNT}</text>
-            <text x="150" y="638" text-anchor="middle" class="small">{DUPLEX_HEARD_MS} − {DUPLEX_NATIVE_UNIT_MS} = {DUPLEX_NATIVE_PARTIAL_HEARD_MS} ms</text>
+            <text x="150" y="201" text-anchor="middle" class="result">floor(min(D, H) ÷ 1000) = {DUPLEX_NATIVE_HEARD_UNIT_COUNT} {t('unit', '个单元')}</text>
+            <text x="150" y="221" text-anchor="middle" class="result">1,200 − 1,000 = 200 ms {t('heard · DROP', '已听 · 删除')}</text>
+            <text x="150" y="241" text-anchor="middle" class="small">{t('800 ms delivered, unheard · DROP', '800 ms 已交付未播放 · 删除')}</text>
           </g>
           <g opacity={show(6)} style="transition: opacity 300ms">
-            <text x="150" y="663" text-anchor="middle" class="small">{t('heard in unit 1 · whole-unit cut drops it', '在 unit 1 里被听过 · 整单元裁切删掉')}</text>
-            <text x="150" y="723" text-anchor="middle" class="small strong">{t('Next: server timing boundaries', '下一步：服务器计时边界')}</text>
+            <rect x="18" y="249" width="264" height="55" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="267" text-anchor="middle" class="small strong">{t('NEXT · unit 0 (0–1.0 s)', '下次 · unit 0（0–1.0 秒）')}</text>
+            <text x="150" y="285" text-anchor="middle" class="small">{t('+ user: “No, I meant London.”', '+ user：「不对，我说的是伦敦。」')}</text>
+            <text x="150" y="301" text-anchor="middle" class="small">{t('→ thinker → next answer', '→ thinker → 下次回答')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Unit indices start at 0' : 'Unit indices start at 0. Later user audio returns as forced-listen units; not drawn here.', phone ? 'unit 编号从 0 开始' : 'unit 编号从 0 开始。后续用户声音会作为强制 listening 单元补回，本图不展开。')}</text>
@@ -854,6 +848,7 @@
     .small-text-13 :global(.tag), .small-text-13 :global(.footnote) { font-size: 13px; }
   }
   @media (max-width: 900px) {
+    .compact-history { display: block; max-width: 300px; margin-inline: auto; }
     .title { font-size: 16px; }
     .label, .small { font-size: 12px; }
     .result { font-size: 12px; }

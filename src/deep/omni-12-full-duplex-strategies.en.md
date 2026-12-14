@@ -193,14 +193,15 @@ Sources: <code>sglang_omni/<wbr>models/<wbr>streaming_cascade/<wbr>dialog.py:66-
 
 ## Step 6 · MiniCPM-o keeps whole units
 
-> **In one line:** The 1.2-second client cut retains only unit 0 in MiniCPM-o's repaired history.
+> **In one line:** MiniCPM-o retains unit 0, then feeds it and the London correction to the thinker for the next answer.
 
 ### On the stage
 
 - `response.cancel` initially keeps delivered units 0 and 1 because D = 2.0 seconds.
 - Client truncate at H = 1.2 seconds moves the cut back to unit 0.
 - Unit 2 was generated but not delivered, so it is dropped.
-- The listener heard 200 ms inside unit 1, but this whole-unit cut cannot retain that fragment.
+- The listener heard 200 ms inside unit 1, and another 800 ms was delivered but unheard. This whole-unit cut drops unit 1, so neither interval enters repaired history. On a phone, one table places the D and H decisions beside the same three units.
+- The final panel shows the next input: unit 0 covering 0–1.0 seconds, followed by user `No, I meant London.`. The thinker consumes that repaired history and the new input to produce the next answer.
 
 ### Formula
 
@@ -227,11 +228,11 @@ $$
 K_H = \left\lfloor 1{,}200 \div 1{,}000 \right\rfloor - 1 = 0
 $$
 
-The heard fragment inside unit 1 is `1,200 − 1,000 = 200 ms`. The output converter remembers each delivered unit's reply-audio end. `played_through_unit` selects the last delivered unit whose end is at or before H. A position inside a unit rounds down. The thinker drops spoken units after the boundary, restores earlier generated history and refills later input as forced-listen units. It also holds listening until user speech arrives, so silence does not resume the cancelled answer.
+The heard fragment inside unit 1 is `1,200 − 1,000 = 200 ms`; Step 1 gives another `D − H = 800 ms` delivered but unheard. Both stay out because unit 1 is dropped. The output converter remembers each delivered unit's reply-audio end. `played_through_unit` selects the last delivered unit whose end is at or before H. A position inside a unit rounds down. The thinker drops spoken units after the boundary, restores earlier generated history and refills later input as forced-listen units. It also holds listening until user speech arrives, so silence does not resume the cancelled answer.
 
 ### Next
 
-The next step separates the server's Unit profiler clock from client playback and interruption measurements.
+The thinker consumes unit 0 and the London correction for its next answer. The next step separates the server's Unit profiler clock from client playback and interruption measurements.
 
 Sources: `sglang_omni/models/minicpm_o/session_adapters.py:118-179,219-236,469-516,553-640`.
 

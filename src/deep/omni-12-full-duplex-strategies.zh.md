@@ -193,14 +193,15 @@ LLM 读取保留的 assistant 句子和「伦敦」纠正，生成下次回答�
 
 ## 第 6 步 · MiniCPM-o 保留完整单元
 
-> **一句话：** 客户端在 1.2 秒裁切时，MiniCPM-o 的修复记录只保留 unit 0。
+> **一句话：** MiniCPM-o 保留 unit 0，再把它和「伦敦」纠正交给 thinker 生成下次回答。
 
 ### 图上是什么
 
 - D = 2.0 秒，所以 `response.cancel` 先保留已交付的 unit 0 和 unit 1。
 - 客户端在 H = 1.2 秒 truncate，把切点往前挪到 unit 0。
 - unit 2 已生成但未交付，因此会被删除。
-- 听者已经听到 unit 1 里的 200 ms，但整单元裁切无法保留这一小段。
+- 听者已经听到 unit 1 里的 200 ms，另有 800 ms 已交付但未播放。整单元裁切删除 unit 1，所以两段都不进入修复记录。手机用一张表把 D 和 H 的决定放在同样三个单元旁边。
+- 最后的面板写出下一次输入：覆盖 0–1.0 秒的 unit 0，加上 user「不对，我说的是伦敦。」。thinker 读取修复记录和新输入，生成下次回答。
 
 ### 公式
 
@@ -227,11 +228,11 @@ $$
 K_H = \left\lfloor 1{,}200 \div 1{,}000 \right\rfloor - 1 = 0
 $$
 
-unit 1 里被听过的片段是 `1,200 − 1,000 = 200 ms`。output converter 记录每个已交付单元的回答声音结束位置。`played_through_unit` 选择最后一个在 H 前已经全部结束的已交付单元。位于单元内部的位置会向下取整。thinker 删除边界后的 spoken units，恢复较早的生成记录，并把后续输入作为强制 listening 单元补回。它还会保持 listening，直到用户声音到达，避免静音让已取消回答继续。
+unit 1 里被听过的片段是 `1,200 − 1,000 = 200 ms`；第 1 步还给出 `D − H = 800 ms` 已交付但未播放。unit 1 被删除，所以两段都留在外面。output converter 记录每个已交付单元的回答声音结束位置。`played_through_unit` 选择最后一个在 H 前已经全部结束的已交付单元。位于单元内部的位置会向下取整。thinker 删除边界后的 spoken units，恢复较早的生成记录，并把后续输入作为强制 listening 单元补回。它还会保持 listening，直到用户声音到达，避免静音让已取消回答继续。
 
 ### 接下来
 
-下一步区分服务器的 Unit profiler 时钟、客户端播放和打断测量。
+thinker 读取 unit 0 和「伦敦」纠正，生成下次回答。下一步区分服务器的 Unit profiler 时钟、客户端播放和打断测量。
 
 出处：`sglang_omni/models/minicpm_o/session_adapters.py:118-179,219-236,469-516,553-640`。
 

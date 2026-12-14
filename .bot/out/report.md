@@ -11,6 +11,25 @@
 - **证据与剩余**：代表图 `.bot/out/ml47-audit-final-r2/s2-zh-390-direct-final.png`，VLM 原始答在 `.bot/out/ml47-audit-final/vlm.json`。本轮把指向协调 checkout 的 `node_modules` 符号链接换成本地 `npm ci`，package 文件未变。Ch.47 仍为草稿；下一单元只做 Step 3。
 - **提交**：`[k2] Map Ampere C/D values to their owner lanes`（本步组件、共享数字、双语 deep、MDX、transcript、审计和本报告），推 `origin/tutorials`。
 
+## lane k1 · 2026-12-13 22:38 · Omni-123 Ch.12 Steps 4–6：三种裁切都接到下一次模型输入
+
+- **范围**：从 `a1628a62` 的干净新树开始；本树没有 direction 所述旧树的 9 条 Ch.23 dirty，按用户边界未读取或搬写其他工作树。只改 Omni Ch.12 Steps 4–6 的组件、双语 deep、双语出处、生成 transcript 和本报告；第 1 本、其他书、Omni-75／83／124～127 与 `.bot/memory/` 未动。Step 4 推送时 rebase 到 d 的 `c3a56635`。
+- **Step 4 · Qwen**：保留的 18 行拆成 `3 prefill + 15 sound`，接上 `user: No, I meant London. → thinker → next answer`；H 后已交付未播放的 800 ms 不进入输入。提交 `fb434e98`。
+- **Step 5 · cascade**：下一次 messages 输入是 assistant「Paris is cold.」加同一句 user 纠正，消费者是 LLM；第 2 句已听的 200 ms 和已交付未播放的 800 ms 都被删除。提交 `e9ea539e`。
+- **Step 6 · MiniCPM-o**：下一次输入保留 `unit 0 (0–1.0 s)` 和同一句 user 纠正，消费者是 thinker；unit 1 的 200 ms 已听片段与 800 ms 未播放后半段都不进入整单元历史。组件与报告在本提交。
+- **手机布局**：三步改为紧凑记录图，保留同一输入、D/H 两次决定、200／800 ms 删除原因与下一消费者，不用隐藏机制换高度。三步在 360／390／430 px 的最大 controls bottom 都是 **839.640625 px**，最低可见 SVG 字 **10.5 CSS px**；桌面最低 **10.97509765625 CSS px**。
+- **定向动画矩阵（`.bot/out/omni123-audit/report-s{4,5,6}.json`）**：每步 **12 entries**，覆盖 EN desktop、ZH desktop、ZH 390 的 direct／previous，三宽双语手机与 reduced motion；分别 **62／72／72 states**，`failures=[]`，每步都有多组机制状态。JSON 逐步保存 `svgHeight`、`captionTop`、`controlsBottom`、`documentHeight` 与首屏文本。
+- **深入讲解矩阵（`deep-report.json`）**：Steps 4–6 × EN／ZH × 1440／360／390／430 共 **24 entries**，drawer 身份、焦点、Tab／Esc、公式／表格／页面溢出和打开时舞台字号全过，`failures=[]`。
+- **硬门**：build **137 页**；transcript **9 steps、0 flags**；英中整章 mobile 与三步中文定向 mobile 均过；Steps 4／5／6 readability 各 **0 mechanical problems**；deep-check、zh-check、`git diff --check` 全过。Step 4／5／6 的缺失文本负控均 **exit=1**，负控证据另存，不覆盖正常报告。
+- **独立文本冷读**：explore reviewer 只读 Steps 1–6 transcript 与 Steps 4–6 deep，结论 **no must-fix**。三步复述分别是「18 行和伦敦纠正交给 thinker」「Paris is cold. 和伦敦纠正交给 LLM」「unit 0 和伦敦纠正交给 thinker」；200／800 ms 的删除去向也读对。作者文本评分每步 **12/12、24/24、0 内容洞、0 最终 DOM 显示洞**，不转成协调 verdict，finding 不自行关闭。
+- **证据边界**：代表图在 `.bot/out/omni123-audit/s{4,5,6}-*-final.png`，deep 图在同目录；当前模型不能读取 PNG，故未目检、未声称视觉通过。真实儿童冷读、真实模型／GPU 与全站回归未跑。复看运行 `npx astro dev --background --port 4871`，打开 `http://localhost:4871/learning-sglang/omni/ch/12-full-duplex-strategies/?step=4`（可换 5、6）。下一单元按 direction 为 **Omni-124**。
+- **环境与提交**：`node_modules` 原为指向协调 checkout 的符号链接，已移除链接并在本树 `npm ci`，package 文件未变。自起 4871 dev server 与本轮 Chrome 已关闭，PPID-1 headless Chrome 检查为空。前三步分别提交并推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-123 的 Ch.12 Steps 4–6，让 Qwen 18 行、cascade 第 1 句、MiniCPM-o unit 0 都接上同一句伦敦纠正和下一回答消费者。
+200 ms 已听片段与 800 ms 已交付未播放部分的删除去向也画清；三步各提交并推 origin。
+build 137、transcript、英中 mobile、readability、deep／zh-check 全过；每步 12 组动画矩阵与 24 组 deep 矩阵均零失败。
+独立文本冷读 no must-fix，作者每步 12/12、24/24、0＋0 洞；PNG 目检与真实儿童冷读未跑。
+截图 `.bot/out/omni123-audit/s6-en-1440-direct-final.png`；本地页 `http://localhost:4871/learning-sglang/omni/ch/12-full-duplex-strategies/?step=6`（启动命令见上）。下一单元 Omni-124。
 
 ## lane d · 2026-12-13 21:36 · Ch.44 `notes` Step 2：把「听写不是笔记」写上台，补 History 与光标的大白话，冷读英文 Q1 读对
 
