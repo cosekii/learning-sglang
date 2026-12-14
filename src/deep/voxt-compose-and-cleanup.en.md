@@ -191,11 +191,11 @@ Public baseline: same as Step 1.
 
 - The stage builds in order: one constructed long dictation appears, it splits into three whole sentences, the three pieces share one system and are asked together, piece answers come back, and the ordered result joins them in speech order.
 - The long bar is a constructed dictation from Ch. 4 recognition: two Chinese sentences of 300 counted words each, then one English sentence of 20 words, 620 words in all.
-- One cut is the 300-word soft cap: the 600-word Chinese stretch splits into its two 300-word sentences. Text still over 300 words is cut at clauses, then spaces, then anywhere (`hardCut`), so a piece stays within 300 words.
+- One cut is the 300-word soft cap: the 600-word Chinese stretch splits into its two 300-word sentences. Text still over 300 words is cut at clauses, then spaces, then anywhere (`hardCut`), with one exception below.
 - The other cut is a whole-sentence language change: the English sentence starts its own piece, even though it is short. A foreign word inside a Chinese sentence does not split it.
 - The three pieces share one `system` prompt and are asked at once because a remote service runs at most `4` at a time. On this stage pieces 3 and 2 answer before piece 1.
 - The live text grows inside the first unfinished piece (a partial draft of it), so a later finished piece cannot appear before that one. After piece 1 finishes, every answer joins in speech order.
-- The two footnotes mark the example as constructed (no real model was called) and give the cut order above 300 words. Only `Transcribe` splits; `Translate` and `Rewrite` each use one request.
+- The total label marks the example as constructed; the two footnotes give the cut order above 300 words and the snippet-mark exception. Only `Transcribe` splits; `Translate` and `Rewrite` each use one request.
 
 ### Formula
 
@@ -222,7 +222,7 @@ The join skips empty answers and uses the original spaces, line breaks or paragr
 
 ### Splitting and draft boundaries
 
-Only `Transcribe` takes this route. A whole-sentence language change can create a piece at any length. A single sentence that keeps one language, even with a foreign word inside it, does not split there. Text over `LongWords = 300` also splits. A piece stays within `PieceWords = 300`: an over-long sentence is cut at clauses, then spaces, then anywhere (`hardCut`), and the test turns 700 `会` into three pieces.
+Only `Transcribe` takes this route. A whole-sentence language change can create a piece at any length. A single sentence that keeps one language, even with a foreign word inside it, does not split there. Text over `LongWords = 300` also splits. An over-long sentence is cut at clauses, then spaces, then anywhere (`hardCut`); the test turns 700 `会` into three pieces (`pieces_test.go:23-63`). One exception: `hardCut` keeps a snippet trigger's mark `⟦…⟧` whole, so a piece that would cut through a mark can exceed 300 words (`pieces.go:278-309`).
 
 An eligible remote path works on at most `partsTogether = 4` pieces concurrently. Drafts publish only through the first unfinished piece, at most once every `40ms`: the draft is the answered pieces before it plus a partial of that first unfinished piece. A later piece, even one already answered, cannot appear until that first unfinished piece finishes.
 
@@ -235,7 +235,7 @@ Splitting limits a failure to one piece. The next step shows how the other piece
 Public baseline: same as Step 1.
 
 - Only Transcribe splits, with a shared system prompt: <code>Voxt/<wbr>internal/<wbr>compose/<wbr>pieces.go:72-100</code>.
-- Thresholds, language boundaries, ordered joins and the over-long cut order: <code>Voxt/<wbr>internal/<wbr>compose/<wbr>pieces.go:18-27,<wbr>137-146,<wbr>218-302</code>.
+- Thresholds, language boundaries, ordered joins and the over-long cut order: <code>Voxt/<wbr>internal/<wbr>compose/<wbr>pieces.go:18-27,<wbr>137-146,<wbr>218-309</code>; the 700-word test at <code>pieces_test.go:23-63</code>.
 - Up to four concurrent remote pieces and ordered drafts: <code>Voxt/<wbr>internal/<wbr>session/<wbr>cleanup_together.go:14-21,<wbr>42-103</code>.
 - Streaming publication interval: <code>Voxt/<wbr>internal/<wbr>session/<wbr>write.go:17-18</code>; <code>Voxt/<wbr>internal/<wbr>session/<wbr>cleanup_together.go:67-74</code>.
 

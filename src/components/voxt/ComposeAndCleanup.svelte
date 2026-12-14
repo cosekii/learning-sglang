@@ -54,8 +54,8 @@
     en: 'The picture builds in order: three contract cards appear, then each task plays its cleaning on one answer slot. Transcribe’s slot changes from the tagged answer to only its inner text, with the tags removed. Translate’s slot keeps the same text because those tags belong to the text. Rewrite’s slot changes from its title and content fields to one joined value. Finally the count three tasks, three answer contracts appears.',
     zh: '画面按顺序形成：先出现三张约定卡，随后每种任务在同一个回答格里演自己的清理。整理听写的格子从带标签的回答变成标签内的文字，标签被去掉；翻译的格子保留同一段文字，因为这些标签属于正文；改写的格子从标题和正文字段变成一份拼好的值。最后出现 3 种任务、3 种输出约定。',
   }, {
-    en: 'The picture builds in order: one constructed long dictation appears, made of two Chinese sentences of 300 counted words each and then one English sentence of 20 words. It splits into those three whole sentences: the Chinese stretch is past the 300-word soft cap, and whole sentences change language at the English sentence. All three pieces share one system prompt and are asked together, because a remote service runs at most four at once. Piece 3 and then piece 2 finish, but the live text keeps changing only piece 1’s partial draft, which grows from “我” to “我们先把” to “我们先把这段讲完，”, while the finished later pieces stay out. Piece 1 finishes last, and then every answer joins in speech order into one result. The live text grows inside the first unfinished piece; it cannot show a later finished piece before that one. A single sentence over 300 words is cut at punctuation, then spaces, then anywhere, so a piece stays within 300 words.',
-    zh: '画面按顺序形成：先出现一段构造的长听写，由两句各 300 词的中文，再加一句 20 词的英文组成。它在这三整句处切开：中文那段超过 300 词软上限，而整句换语言发生在英文那句。三片共用同一个 system prompt，一起发出，因为远程服务最多同时处理四片。第 3 片、再第 2 片先答完，但实时文字只在第 1 片的部分草稿里变长，从「我」到「我们先把」到「我们先把这段讲完，」，完成的较晚分片不进来。第 1 片最后答完，所有答案再按原话顺序合成一段结果。实时文字只在第一个没做完的分片里长；在它完成前，不能显示较晚完成的分片。单句超过 300 词时，先按标点、再按空格、最后任意位置切开，所以每片仍在 300 词以内。',
+    en: 'The picture builds in order: one constructed long dictation appears, made of two Chinese sentences of 300 counted words each and then one English sentence of 20 words. It splits into those three whole sentences: the Chinese stretch is past the 300-word soft cap, and whole sentences change language at the English sentence. All three pieces share one system prompt and are asked together, because a remote service runs at most four at once. Piece 3 and then piece 2 finish, but the live text keeps changing only piece 1’s partial draft, which grows from “我” to “我们先把” to “我们先把这段讲完，”, while the finished later pieces stay out. Piece 1 finishes last, and then every answer joins in speech order into one result. The live text grows inside the first unfinished piece; it cannot show a later finished piece before that one. A single sentence over 300 words is cut at punctuation, then spaces, then anywhere; a snippet mark ⟦…⟧ is kept whole, so that piece can exceed 300 words.',
+    zh: '画面按顺序形成：先出现一段构造的长听写，由两句各 300 词的中文，再加一句 20 词的英文组成。它在这三整句处切开：中文那段超过 300 词软上限，而整句换语言发生在英文那句。三片共用同一个 system prompt，一起发出，因为远程服务最多同时处理四片。第 3 片、再第 2 片先答完，但实时文字只在第 1 片的部分草稿里变长，从「我」到「我们先把」到「我们先把这段讲完，」，完成的较晚分片不进来。第 1 片最后答完，所有答案再按原话顺序合成一段结果。实时文字只在第一个没做完的分片里长；在它完成前，不能显示较晚完成的分片。单句超过 300 词时，先按标点、再按空格、最后任意位置切开；但 ⟦…⟧ 标记整体保留，那一片可以超过 300 词。',
   }, {
     en: 'The picture builds in order: three neutral piece cards appear, then piece one turns cleaned and keeps cleaned one, piece two fails, turns orange and keeps its recognized words, piece three turns cleaned and keeps cleaned three. Then the count two cleaned plus one recognized joins into one ordered result, and the session ends Done with ProblemLLM and Degraded true.',
     zh: '画面按顺序形成：先出现三张中性的分片卡，第一片变为清理成功并保留清理结果 1，第二片失败、变为橙色并保留识别原话 2，第三片变为清理成功并保留清理结果 3。随后出现 2 片清理加 1 片原话合成 1 段有序结果，会话以 Done、ProblemLLM 和 Degraded 为 true 结束。',
@@ -96,8 +96,8 @@
     return () => query.removeEventListener('change', update);
   });
   const cur = $derived(steps[step]);
-  const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [680, 620, 700, 660, 760, 650, 710, 610, 420, 360] : [480, 410, 460, 420, 520, 430, 460, 440, 430, 440])[step]);
+  const W = $derived(phone ? (step === 4 ? 340 : 300) : 720);
+  const H = $derived((phone ? [680, 620, 700, 660, 360, 650, 710, 610, 420, 360] : [480, 410, 460, 420, 520, 430, 460, 440, 430, 440])[step]);
   const L = $derived(phone
     ? { u: 28, sw: 24, x0: 12, stop: 96, labA: 92, inA: 106, hA: 114, cA: 142, labB: 206, inB: 220, hB: 228, cB: 256, close: 312, question: 338 }
     : { u: 70, sw: 64, x0: 40, stop: 250, labA: 100, inA: 114, hA: 122, cA: 150, labB: 214, inB: 228, hB: 236, cB: 264, close: 330, question: 358 });
@@ -160,7 +160,7 @@
           <path d="M0,0 L8,4 L0,8 z" fill="var(--muted)" />
         </marker>
       </defs>
-      {#if !reduced && step !== 9}
+      {#if !reduced && step !== 9 && !(phone && step === 4)}
         {#if phone}<LoopProgress ms={lapMs} {lap} x={228} y={60} />{:else}<LoopProgress ms={lapMs} {lap} />{/if}
       {/if}
       {#if step === 0}
@@ -300,80 +300,125 @@
         <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Constructed answers · later Rewrite turns use plain text.', '构造的回答 · 后续改写轮次使用纯文本。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Only built-in Transcribe removes output tags.', '只有内置整理听写会去掉 output 标签。')}</text>
       {:else if step === 4}
-        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('WHY IT SPLITS · REJOIN IN ORDER', '为什么分片 · 按顺序合回')}</text>
-        <text x={W / 2} y={phone ? 44 : 50} text-anchor="middle" class="subtitle">{t('piece = one shorter request cut from the dictation', '分片 = 从长听写里切出的一份较短请求')}</text>
-        {#if phase < 1}
-          <rect x={phone ? 20 : 35} y={phone ? 88 : 112} width={phone ? 260 : 650} height={phone ? 56 : 64} rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
-          <text x={W / 2} y={phone ? 114 : 142} text-anchor="middle" class="label" fill="var(--accent)">1 {t('LONG DICTATION', '段长听写')} · {VOXT_COMPOSE_LONG_TOTAL_WORDS} {t('WORDS', '词')}</text>
-          <text x={W / 2} y={phone ? 134 : 162} text-anchor="middle" class="detail">{t('Chinese + English · constructed', '中文 + English · 构造示例')}</text>
-        {:else}
-          <text x={W / 2} y="80" text-anchor="middle" class="label">1 {t('LONG DICTATION', '段长听写')} · {VOXT_COMPOSE_LONG_TOTAL_WORDS} {t('WORDS', '词')}</text>
-          {#if phone}
-            <text x={W / 2} y="98" text-anchor="middle" class="detail">{t('2 Chinese sentences × 300 counted words', '2 句中文 × 300 词')}</text>
-            <text x={W / 2} y="114" text-anchor="middle" class="detail">{t('+ 1 English sentence × 20 = 620', '+ 1 句英文 × 20 = 620')}</text>
+        {#if phone}
+          <text x={W / 2} y="18" text-anchor="middle" class="title">{t('WHY IT SPLITS · REJOIN IN ORDER', '为什么分片 · 按顺序合回')}</text>
+          <text x={W / 2} y="34" text-anchor="middle" class="subtitle">{t('piece = one shorter request cut from the dictation', '分片 = 从长听写里切出的一份较短请求')}</text>
+          {#if phase < 1}
+            <rect x="15" y="58" width="310" height="54" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+            <text x={W / 2} y="86" text-anchor="middle" class="label" fill="var(--accent)">1 {t('LONG DICTATION', '段长听写')} · {VOXT_COMPOSE_LONG_TOTAL_WORDS} {t('WORDS', '词')}</text>
+            <text x={W / 2} y="106" text-anchor="middle" class="detail">{t('Chinese + English · constructed', '中文 + English · 构造示例')}</text>
           {:else}
-            <text x={W / 2} y="98" text-anchor="middle" class="detail">{t('2 Chinese sentences of 300 counted words each + 1 English sentence of 20 = 620', '2 句中文各 300 词 + 1 句英文 20 词 = 620')}</text>
-          {/if}
-          {#each [
-            { name: 'PIECE 1', nameZh: '分片 1', lang: 'Chinese', langZh: '中文', w: VOXT_COMPOSE_SPLIT_WORDS[0], answer: '我们先把这段讲完，', answerZh: '我们先把这段讲完，', done: 5 },
-            { name: 'PIECE 2', nameZh: '分片 2', lang: 'Chinese', langZh: '中文', w: VOXT_COMPOSE_SPLIT_WORDS[1], answer: '再把英文那句加上。', answerZh: '再把英文那句加上。', done: 4 },
-            { name: 'PIECE 3', nameZh: '分片 3', lang: 'English', langZh: 'English', w: VOXT_COMPOSE_SPLIT_WORDS[2], answer: 'Good morning.', answerZh: 'Good morning.', done: 3 },
-          ] as piece, i}
-            {@const x = phone ? 20 : 35 + i * 220}
-            {@const y = phone ? 126 + i * 116 : 112}
-            {@const w = phone ? 260 : 205}
-            {@const ready = phase >= piece.done}
-            <g in:fly={{ y: 20, duration: 450 }}>
-              <rect {x} {y} width={w} height={phone ? 104 : 118} rx="10" fill={ready ? 'var(--accent-soft)' : 'var(--bg)'} stroke={ready ? 'var(--accent)' : 'var(--line)'} stroke-width={ready ? 2 : 1.5} />
-              <text x={x + w / 2} y={y + 24} text-anchor="middle" class="label">{t(piece.name, piece.nameZh)} · {t(piece.lang, piece.langZh)}</text>
-              <text x={x + w / 2} y={y + 46} text-anchor="middle" class="detail">{t('one whole sentence · ' + piece.w + ' words', '整句 · ' + piece.w + ' 词')}</text>
-              {#if phase >= 2}
-                <text x={x + w / 2} y={y + 74} text-anchor="middle" class="detail">{t('ANSWER', '答案')}</text>
-                {#if ready}
-                  <text x={x + w / 2} y={y + 98} text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>✓ {t(piece.answer, piece.answerZh)}</text>
-                {:else}
-                  <text x={x + w / 2} y={y + 98} text-anchor="middle" class="detail" fill="var(--muted)" transition:fade>{t('writing…', '写…')}</text>
+            <text x={W / 2} y="52" text-anchor="middle" class="label">1 {t('LONG DICTATION', '段长听写')} · {VOXT_COMPOSE_LONG_TOTAL_WORDS} {t('WORDS · CONSTRUCTED', '词 · 构造')}</text>
+            <text x={W / 2} y="68" text-anchor="middle" class="detail">{VOXT_COMPOSE_LONG_TOTAL_WORDS} {t('words · 2 Chinese sentences ×300 + 1 English ×20', '词 · 2 句中文各 300 + 1 句英文 20')}</text>
+            {#each [
+              { lang: 'Chinese', langZh: '中文', w: VOXT_COMPOSE_SPLIT_WORDS[0], done: 5 },
+              { lang: 'Chinese', langZh: '中文', w: VOXT_COMPOSE_SPLIT_WORDS[1], done: 4 },
+              { lang: 'English', langZh: 'English', w: VOXT_COMPOSE_SPLIT_WORDS[2], done: 3 },
+            ] as piece, i}
+              {@const x = 8 + i * 110}
+              {@const y = 82}
+              {@const w = 104}
+              {@const ready = phase >= piece.done}
+              <g in:fly={{ y: 16, duration: 400 }}>
+                <rect {x} {y} width={w} height="76" rx="8" fill={ready ? 'var(--accent-soft)' : 'var(--bg)'} stroke={ready ? 'var(--accent)' : 'var(--line)'} stroke-width={ready ? 2 : 1.4} />
+                <text x={x + w / 2} y={y + 18} text-anchor="middle" class="label">P{i + 1} · {t(piece.lang, piece.langZh)}</text>
+                <text x={x + w / 2} y={y + 38} text-anchor="middle" class="detail">{piece.w} {t('words', '词')}</text>
+                {#if phase >= 2}
+                  {#if ready}
+                    <text x={x + w / 2} y={y + 62} text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>✓ {t('done', '完成')}</text>
+                  {:else}
+                    <text x={x + w / 2} y={y + 62} text-anchor="middle" class="detail" fill="var(--muted)" transition:fade>{t('writing…', '写…')}</text>
+                  {/if}
                 {/if}
-              {/if}
-            </g>
-          {/each}
-          <text x={phone ? 150 : 247} y={phone ? 480 : 250} text-anchor="middle" class="detail" transition:fade>① {t('past the 300-word soft cap → cut', '超过 300 词的软上限 → 切开')}</text>
-          <text x={phone ? 150 : 467} y={phone ? 498 : 268} text-anchor="middle" class="detail" transition:fade>② {t('whole sentences change language → new piece', '整句换了语言 → 新片')}</text>
-          {#if phone}
-            <text x={W / 2} y="520" text-anchor="middle" class="detail" transition:fade>{VOXT_COMPOSE_PIECE_COUNT} {t('REQUESTS · SAME SYSTEM', '个请求 · 同一个 system')}</text>
-            <text x={W / 2} y="536" text-anchor="middle" class="detail" transition:fade>{t('sent together · remote at most ' + VOXT_COMPOSE_PARTS_TOGETHER, '一起发出 · 远程最多 ' + VOXT_COMPOSE_PARTS_TOGETHER + ' 个')}</text>
-          {:else}
-            <text x={W / 2} y="288" text-anchor="middle" class="detail" transition:fade>{VOXT_COMPOSE_PIECE_COUNT} {t('REQUESTS · SAME SYSTEM · sent together · a remote service runs at most ' + VOXT_COMPOSE_PARTS_TOGETHER + ' at once', '个请求 · 同一个 system · 一起发出 · 远程最多同时 ' + VOXT_COMPOSE_PARTS_TOGETHER + ' 个')}</text>
-          {/if}
-          {#if phase >= 2}
-            <text x={W / 2} y={phone ? 560 : 314} text-anchor="middle" class="label" transition:fade>LIVE TEXT · {t('GROWS IN THE FIRST UNFINISHED PIECE', '只在第一个没做完的分片里长')}</text>
-            <rect x={phone ? 20 : 35} y={phone ? 570 : 324} width={phone ? 260 : 650} height={phone ? 56 : 38} rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
-            {#if phase >= 5}
-              {#if phone}
-                <text x={W / 2} y="590" text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>{t('我们先把这段讲完，', '我们先把这段讲完，')}</text>
-                <text x={W / 2} y="610" text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>{t('再把英文那句加上。Good morning.', '再把英文那句加上。Good morning.')}</text>
+              </g>
+            {/each}
+            <text x={W / 2} y="174" text-anchor="middle" class="detail" transition:fade>① {t('past the 300-word soft cap → cut', '超过 300 词的软上限 → 切开')}</text>
+            <text x={W / 2} y="190" text-anchor="middle" class="detail" transition:fade>② {t('whole sentences change language → new piece', '整句换了语言 → 新片')}</text>
+            <text x={W / 2} y="206" text-anchor="middle" class="detail" transition:fade>{VOXT_COMPOSE_PIECE_COUNT} {t('REQUESTS · SAME SYSTEM', '个请求 · 同一个 system')}</text>
+            <text x={W / 2} y="222" text-anchor="middle" class="detail" transition:fade>{t('sent together · remote at most ' + VOXT_COMPOSE_PARTS_TOGETHER, '一起发出 · 远程最多 ' + VOXT_COMPOSE_PARTS_TOGETHER + ' 个')}</text>
+            {#if phase >= 2}
+              <text x={W / 2} y="238" text-anchor="middle" class="label" transition:fade>LIVE TEXT · {t('GROWS IN THE FIRST UNFINISHED PIECE', '只在第一个没做完的分片里长')}</text>
+              <rect x="15" y="248" width="310" height="38" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
+              {#if phase >= 5}
+                <text x={W / 2} y="272" text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>{t('我们先把这段讲完，再把英文那句加上。Good morning.', '我们先把这段讲完，再把英文那句加上。Good morning.')}</text>
               {:else}
-                <text x={W / 2} y="348" text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>{t('我们先把这段讲完，再把英文那句加上。Good morning.', '我们先把这段讲完，再把英文那句加上。Good morning.')}</text>
+                <text x={W / 2} y="272" text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>{phase >= 4 ? t('我们先把这段讲完，', '我们先把这段讲完，') : phase >= 3 ? t('我们先把', '我们先把') : t('我', '我')}</text>
               {/if}
-            {:else}
-              <text x={W / 2} y={phone ? 602 : 348} text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>{phase >= 4 ? t('我们先把这段讲完，', '我们先把这段讲完，') : phase >= 3 ? t('我们先把', '我们先把') : t('我', '我')}</text>
+              {#if phase >= 5}
+                <text x={W / 2} y="302" text-anchor="middle" class="detail" transition:fade>{t('all done · joined in speech order', '全部完成 · 按原话顺序合回')}</text>
+              {:else if phase >= 4}
+                <text x={W / 2} y="302" text-anchor="middle" class="detail" transition:fade>{t('piece 2 done · live text still only piece 1', '第 2 片完成 · 实时文字仍只有第 1 片')}</text>
+              {:else if phase >= 3}
+                <text x={W / 2} y="302" text-anchor="middle" class="detail" transition:fade>{t('piece 3 done · live text still only piece 1', '第 3 片完成 · 实时文字仍只有第 1 片')}</text>
+              {:else}
+                <text x={W / 2} y="302" text-anchor="middle" class="detail" transition:fade>{t('live text shows piece 1’s partial only', '实时文字只显示第 1 片的部分')}</text>
+              {/if}
             {/if}
-            {#if phase >= 5}
-              <text x={W / 2} y={phone ? 640 : 378} text-anchor="middle" class="detail" transition:fade>{t('all done · joined in speech order', '全部完成 · 按原话顺序合回')}</text>
-            {:else if phase >= 4}
-              <text x={W / 2} y={phone ? 640 : 378} text-anchor="middle" class="detail" transition:fade>{t('piece 2 done · live text still only piece 1', '第 2 片完成 · 实时文字仍只有第 1 片')}</text>
-            {:else if phase >= 3}
-              <text x={W / 2} y={phone ? 640 : 378} text-anchor="middle" class="detail" transition:fade>{t('piece 3 done · live text still only piece 1', '第 3 片完成 · 实时文字仍只有第 1 片')}</text>
-            {:else}
-              <text x={W / 2} y={phone ? 640 : 378} text-anchor="middle" class="detail" transition:fade>{t('live text shows piece 1’s partial only', '实时文字只显示第 1 片的部分')}</text>
+            {#if phase >= 6}
+              <text x={W / 2} y="320" text-anchor="middle" class="cut" transition:fade>{VOXT_COMPOSE_PIECE_COUNT} {t('PIECES', '个分片')} → {VOXT_COMPOSE_ORDERED_RESULT_COUNT} {t('ORDERED RESULT', '段有序结果')}</text>
             {/if}
           {/if}
-          {#if phase >= 6}
-            <text x={W / 2} y={phone ? 664 : 402} text-anchor="middle" class="cut" transition:fade>{VOXT_COMPOSE_PIECE_COUNT} {t('PIECES', '个分片')} → {VOXT_COMPOSE_ORDERED_RESULT_COUNT} {t('ORDERED RESULT', '段有序结果')}</text>
+        {:else}
+          <text x={W / 2} y="27" text-anchor="middle" class="title">{t('WHY IT SPLITS · REJOIN IN ORDER', '为什么分片 · 按顺序合回')}</text>
+          <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('piece = one shorter request cut from the dictation', '分片 = 从长听写里切出的一份较短请求')}</text>
+          {#if phase < 1}
+            <rect x="35" y="112" width="650" height="64" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+            <text x={W / 2} y="142" text-anchor="middle" class="label" fill="var(--accent)">1 {t('LONG DICTATION', '段长听写')} · {VOXT_COMPOSE_LONG_TOTAL_WORDS} {t('WORDS', '词')}</text>
+            <text x={W / 2} y="162" text-anchor="middle" class="detail">{t('Chinese + English · constructed', '中文 + English · 构造示例')}</text>
+          {:else}
+            <text x={W / 2} y="80" text-anchor="middle" class="label">1 {t('LONG DICTATION', '段长听写')} · {VOXT_COMPOSE_LONG_TOTAL_WORDS} {t('WORDS · CONSTRUCTED', '词 · 构造')}</text>
+            <text x={W / 2} y="98" text-anchor="middle" class="detail">{t('2 Chinese sentences of 300 counted words each + 1 English sentence of 20 = 620', '2 句中文各 300 词 + 1 句英文 20 词 = 620')}</text>
+            {#each [
+              { name: 'PIECE 1', nameZh: '分片 1', lang: 'Chinese', langZh: '中文', w: VOXT_COMPOSE_SPLIT_WORDS[0], answer: '我们先把这段讲完，', answerZh: '我们先把这段讲完，', done: 5 },
+              { name: 'PIECE 2', nameZh: '分片 2', lang: 'Chinese', langZh: '中文', w: VOXT_COMPOSE_SPLIT_WORDS[1], answer: '再把英文那句加上。', answerZh: '再把英文那句加上。', done: 4 },
+              { name: 'PIECE 3', nameZh: '分片 3', lang: 'English', langZh: 'English', w: VOXT_COMPOSE_SPLIT_WORDS[2], answer: 'Good morning.', answerZh: 'Good morning.', done: 3 },
+            ] as piece, i}
+              {@const x = 35 + i * 220}
+              {@const y = 112}
+              {@const w = 205}
+              {@const ready = phase >= piece.done}
+              <g in:fly={{ y: 20, duration: 450 }}>
+                <rect {x} {y} width={w} height="118" rx="10" fill={ready ? 'var(--accent-soft)' : 'var(--bg)'} stroke={ready ? 'var(--accent)' : 'var(--line)'} stroke-width={ready ? 2 : 1.5} />
+                <text x={x + w / 2} y={y + 24} text-anchor="middle" class="label">{t(piece.name, piece.nameZh)} · {t(piece.lang, piece.langZh)}</text>
+                <text x={x + w / 2} y={y + 46} text-anchor="middle" class="detail">{t('one whole sentence · ' + piece.w + ' words', '整句 · ' + piece.w + ' 词')}</text>
+                {#if phase >= 2}
+                  <text x={x + w / 2} y={y + 74} text-anchor="middle" class="detail">{t('ANSWER', '答案')}</text>
+                  {#if ready}
+                    <text x={x + w / 2} y={y + 98} text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>✓ {t(piece.answer, piece.answerZh)}</text>
+                  {:else}
+                    <text x={x + w / 2} y={y + 98} text-anchor="middle" class="detail" fill="var(--muted)" transition:fade>{t('writing…', '写…')}</text>
+                  {/if}
+                {/if}
+              </g>
+            {/each}
+            <text x="247" y="250" text-anchor="middle" class="detail" transition:fade>① {t('past the 300-word soft cap → cut', '超过 300 词的软上限 → 切开')}</text>
+            <text x="467" y="268" text-anchor="middle" class="detail" transition:fade>② {t('whole sentences change language → new piece', '整句换了语言 → 新片')}</text>
+            <text x={W / 2} y="288" text-anchor="middle" class="detail" transition:fade>{VOXT_COMPOSE_PIECE_COUNT} {t('REQUESTS · SAME SYSTEM · sent together · a remote service runs at most ' + VOXT_COMPOSE_PARTS_TOGETHER + ' at once', '个请求 · 同一个 system · 一起发出 · 远程最多同时 ' + VOXT_COMPOSE_PARTS_TOGETHER + ' 个')}</text>
+            {#if phase >= 2}
+              <text x={W / 2} y="314" text-anchor="middle" class="label" transition:fade>LIVE TEXT · {t('GROWS IN THE FIRST UNFINISHED PIECE', '只在第一个没做完的分片里长')}</text>
+              <rect x="35" y="324" width="650" height="38" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
+              {#if phase >= 5}
+                <text x={W / 2} y="348" text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>{t('我们先把这段讲完，再把英文那句加上。Good morning.', '我们先把这段讲完，再把英文那句加上。Good morning.')}</text>
+              {:else}
+                <text x={W / 2} y="348" text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>{phase >= 4 ? t('我们先把这段讲完，', '我们先把这段讲完，') : phase >= 3 ? t('我们先把', '我们先把') : t('我', '我')}</text>
+              {/if}
+              {#if phase >= 5}
+                <text x={W / 2} y="378" text-anchor="middle" class="detail" transition:fade>{t('all done · joined in speech order', '全部完成 · 按原话顺序合回')}</text>
+              {:else if phase >= 4}
+                <text x={W / 2} y="378" text-anchor="middle" class="detail" transition:fade>{t('piece 2 done · live text still only piece 1', '第 2 片完成 · 实时文字仍只有第 1 片')}</text>
+              {:else if phase >= 3}
+                <text x={W / 2} y="378" text-anchor="middle" class="detail" transition:fade>{t('piece 3 done · live text still only piece 1', '第 3 片完成 · 实时文字仍只有第 1 片')}</text>
+              {:else}
+                <text x={W / 2} y="378" text-anchor="middle" class="detail" transition:fade>{t('live text shows piece 1’s partial only', '实时文字只显示第 1 片的部分')}</text>
+              {/if}
+            {/if}
+            {#if phase >= 6}
+              <text x={W / 2} y="402" text-anchor="middle" class="cut" transition:fade>{VOXT_COMPOSE_PIECE_COUNT} {t('PIECES', '个分片')} → {VOXT_COMPOSE_ORDERED_RESULT_COUNT} {t('ORDERED RESULT', '段有序结果')}</text>
+            {/if}
           {/if}
         {/if}
-        <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Constructed example · no real model was called.', '构造示例 · 没有调用真实模型。')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Over 300 words: punctuation → spaces → anywhere.', '超过 300 词：标点 → 空格 → 任意位置。')}</text>
+        <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Over 300 words: punctuation → spaces → anywhere.', '超过 300 词：标点 → 空格 → 任意位置。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('A ⟦…⟧ mark stays whole; its piece can pass 300.', '⟦…⟧ 标记整体保留，那一片可以超过 300 词。')}</text>
       {:else if step === 5}
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('TRANSCRIBE · ONE PIECE FAILS', '整理听写 · 一片失败')}</text>
         <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('degraded = finished with some recognized words left', 'degraded = 完成，但仍有原话分片')}</text>

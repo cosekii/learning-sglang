@@ -18148,3 +18148,18 @@ deep 第 5 步脚注描述改为实际两条脚注（构造示例 + 切法），
 补全评分（作者记录）：易读 R1–R6 = 12/12，十二项 = 24/24；冷读 9 问均有答案、内容洞 0；#4/#5 以 DOM/颜色变量判定，PNG 未人眼目检、真实儿童冷读未运行。
 硬门：build 137、transcript 10 步无 flag、readability step5 0 问题、deep-check ok、zh-check all clear、en/zh 三宽与中文字号门全过；截图 `.bot/out/voxt156/`，本地 `http://localhost:4328/learning-sglang/voxt/ch/compose-and-cleanup/?step=5`。
 Voxt-156 待复评；按指示下一单元转 Voxt-157。
+
+### 2026-12-14 15:42 d · Voxt-156 复审返工三（片段标记例外 + 手机纵向预算）
+
+- **复审来源**：协调两次硬失败均成立。①「每片都 ≤300 词」是错的：pinned `pieces.go:278-309` 的 `hardCut` 为不切断 snippet 标记 `⟦…⟧` 会把切点往后延，蚂蚁例 `Pieces("会"*290 + "⟦" + "我"*400 + "⟧")` 得 231／459 词，第 2 片超过 300。②Step 5 手机纵向超预算：390×844 实测旧版 SVG 高 893.78、caption top 1156、controls bottom 1354、doc 1438。
+- **① 片段标记例外（改写规则，不恢复「不再切」）**：舞台脚注二改 `A ⟦…⟧ mark stays whole; its piece can pass 300.`／「⟦…⟧ 标记整体保留，那一片可以超过 300 词。」；ARIA 末句同步「超过 300 词按标点→空格→任意位置切；但 ⟦…⟧ 整体保留，那一片可超 300」；deep en/zh 的 bullet 去掉「so a piece stays within 300 / 每片仍在 300 以内」，split 段改为「`hardCut` 保留 snippet 标记 `⟦…⟧` 整体，故那片可超 300（`pieces.go:278-309`）」，并补 700-`会` 测试出处 `pieces_test.go:23-63`；source 段改为 `pieces.go:18-27,137-146,218-309` + `pieces_test.go:23-63`。**层级更正**：700-`会` 例只在 deep，不在舞台脚注/ARIA；上轮回复说「舞台脚注、ARIA 也有 700-`会`」是错的，此条为准。
+- **② 手机纵向预算（`EVAL.md:167`）**：手机 Step 5 重排为 `W=340, H=360`，三片并排（`P1/P2/P3 · 语言 · 词数 · ✓完成/写…`），保留 `① 软上限`、`② 整句换语言`、`3 REQUESTS · SAME SYSTEM`、`一起发出 · 远程 ≤4`、LIVE TEXT 标签与条、逐相部分草稿（我→我们先把→我们先把这段讲完，）、`✓/写…` 完成态、note、`3 片→1 段`、两条脚注；最终合并文本同一条。手机为压高隐藏了 Step 5 的 `loops` 徽标（会撞标题/盒子），动画仍循环。新增探针 `.bot/out/voxt156-geometry.mjs`，en/zh × 360/390/430 × direct/prev × normal/reduced，**24 组 BAD=0**：counter 均 `05 / 10`、phase=final=6、SVG 高 341.8–415.91、caption top ≤ 636.27、controls bottom ≤ 834.44（≤844）、minFont ≥ **10.44**。证据 `.bot/out/voxt156/geometry.json`、`geometry-summary.txt`。旧数字（SVG 893、caption 1156、controls 1354）已消除。
+- **硬门重跑（dev `http://localhost:4328/learning-sglang`）**：build **137 页**；`BOOK=voxt ONLY=6 npm run transcript` **10 steps 无 flag**；`ONLY=6 STEP=5 npm run readability` **ok、0 问题**；`deep-check 6` **ok（10 steps）**；`zh-check ONLY=6` **all clear**；en/zh 三宽 mobile 与 `STEP=5 LANG=zh` 字号门 **全 no breaks**。
+- **更正声明**：`report.md:18120,18131` 的「每片都在 300 词以内」作废，以上述片段标记例外与 `pieces.go:278-309` 为准；`report.md` 早前「700-`会` 在舞台/ARIA」的说法也作废。
+- **保留证据**：`.bot/out/voxt156/{en-desktop-final,en-desktop-mid,en-phone-final}.png`（已按新版重拍；PNG 未人眼目检）；`geometry.json`；本地 `http://localhost:4328/learning-sglang/voxt/ch/compose-and-cleanup/?step=5`（dev 已关）。评分沿用上一节（作者记录，非人眼 PNG／非真实儿童冷读）。
+- **下一步**：按指示修完即推，下一单元 **Voxt-157**；实现只用 pinned 可核对的门（`earlyCleanAfter=60s`、`earlyclean.go:121-155`、`headstart.go:126-137`、25.6 s 反例），不写 pin 里不存在的「45 s head-start」，除非能先定位到公开出处。
+
+**本轮总结（≤5 行）**：修 Voxt-156 两处硬失败：分片规则改为「>300 词按标点→空格→任意位置切，但 `hardCut` 保留 snippet 标记 ⟦…⟧ 整体，那片可超 300」（`pieces.go:278-309`），舞台脚注/ARIA/deep en/zh 同步；700-`会`（`pieces_test.go:23-63`）只在 deep，更正上轮误称。
+手机 Step 5 压到 `W=340/H=360`：三片并排 + 状态，保留两切因、shared system、并发、LIVE TEXT 与部分草稿序列、note、收尾与两脚注；新探针 en/zh × 360/390/430 × direct/prev × normal/reduced 24 组 BAD=0（counter 05/10、phase=final、SVG ≤415.91、caption top ≤636、controls bottom ≤834、minFont ≥10.44）。
+硬门全过：build 137、transcript 10 步无 flag、readability 0、deep-check ok、zh-check all clear、en/zh 三宽与中文字号门 mobile no breaks。
+PNG 未人眼目检、真实儿童冷读未跑；Voxt-156 待复评，下一单元 Voxt-157（只用可核对的 pinned 门，不写未证实的 45 s）。

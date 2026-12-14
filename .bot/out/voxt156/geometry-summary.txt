@@ -1,0 +1,25 @@
+{"w":360,"lang":"en","entry":"direct","red":true,"cnt":"05 / 10","ph":"6","fin":"6","svgH":341.8,"svgW":322.81,"capTop":604.5,"ctlBot":802.67,"doc":886,"minFont":10.44,"vw":360}
+{"w":360,"lang":"en","entry":"direct","red":false,"cnt":"05 / 10","ph":"6","fin":"6","svgH":341.8,"svgW":322.81,"capTop":604.5,"ctlBot":802.67,"doc":886,"minFont":10.44,"vw":360}
+{"w":360,"lang":"en","entry":"prev","red":true,"cnt":"05 / 10","ph":"6","fin":"6","svgH":341.8,"svgW":322.81,"capTop":604.5,"ctlBot":802.67,"doc":886,"minFont":10.44,"vw":360}
+{"w":360,"lang":"en","entry":"prev","red":false,"cnt":"05 / 10","ph":"6","fin":"6","svgH":341.8,"svgW":322.81,"capTop":604.5,"ctlBot":802.67,"doc":886,"minFont":10.44,"vw":360}
+{"w":360,"lang":"zh","entry":"direct","red":true,"cnt":"05 / 10","ph":"6","fin":"6","svgH":343.91,"svgW":322.81,"capTop":562.64,"ctlBot":760.81,"doc":844,"minFont":10.44,"vw":360}
+{"w":360,"lang":"zh","entry":"direct","red":false,"cnt":"05 / 10","ph":"6","fin":"6","svgH":343.91,"svgW":322.81,"capTop":562.64,"ctlBot":760.81,"doc":844,"minFont":10.44,"vw":360}
+{"w":360,"lang":"zh","entry":"prev","red":true,"cnt":"05 / 10","ph":"6","fin":"6","svgH":343.91,"svgW":322.81,"capTop":562.64,"ctlBot":760.81,"doc":844,"minFont":10.44,"vw":360}
+{"w":360,"lang":"zh","entry":"prev","red":false,"cnt":"05 / 10","ph":"6","fin":"6","svgH":343.91,"svgW":322.81,"capTop":562.64,"ctlBot":760.81,"doc":844,"minFont":10.44,"vw":360}
+{"w":390,"lang":"en","entry":"direct","red":true,"cnt":"05 / 10","ph":"6","fin":"6","svgH":373.56,"svgW":352.81,"capTop":636.27,"ctlBot":834.44,"doc":918,"minFont":11.41,"vw":390}
+{"w":390,"lang":"en","entry":"direct","red":false,"cnt":"05 / 10","ph":"6","fin":"6","svgH":373.56,"svgW":352.81,"capTop":636.27,"ctlBot":834.44,"doc":918,"minFont":11.41,"vw":390}
+{"w":390,"lang":"en","entry":"prev","red":true,"cnt":"05 / 10","ph":"6","fin":"6","svgH":373.56,"svgW":352.81,"capTop":636.27,"ctlBot":834.44,"doc":918,"minFont":11.41,"vw":390}
+{"w":390,"lang":"en","entry":"prev","red":false,"cnt":"05 / 10","ph":"6","fin":"6","svgH":373.56,"svgW":352.81,"capTop":636.27,"ctlBot":834.44,"doc":918,"minFont":11.41,"vw":390}
+{"w":390,"lang":"zh","entry":"direct","red":true,"cnt":"05 / 10","ph":"6","fin":"6","svgH":373.56,"svgW":352.81,"capTop":590.2,"ctlBot":788.38,"doc":872,"minFont":11.41,"vw":390}
+{"w":390,"lang":"zh","entry":"direct","red":false,"cnt":"05 / 10","ph":"6","fin":"6","svgH":373.56,"svgW":352.81,"capTop":590.2,"ctlBot":788.38,"doc":872,"minFont":11.41,"vw":390}
+{"w":390,"lang":"zh","entry":"prev","red":true,"cnt":"05 / 10","ph":"6","fin":"6","svgH":373.56,"svgW":352.81,"capTop":590.2,"ctlBot":788.38,"doc":872,"minFont":11.41,"vw":390}
+{"w":390,"lang":"zh","entry":"prev","red":false,"cnt":"05 / 10","ph":"6","fin":"6","svgH":373.56,"svgW":352.81,"capTop":590.2,"ctlBot":788.38,"doc":872,"minFont":11.41,"vw":390}
+{"w":430,"lang":"en","entry":"direct","red":true,"cnt":"05 / 10","ph":"6","fin":"6","svgH":415.91,"svgW":392.81,"capTop":632.55,"ctlBot":830.72,"doc":914,"minFont":12.71,"vw":430}
+{"w":430,"lang":"en","entry":"direct","red":false,"cnt":"05 / 10","ph":"6","fin":"6","svgH":415.91,"svgW":392.81,"capTop":632.55,"ctlBot":830.72,"doc":914,"minFont":12.71,"vw":430}
+{"w":430,"lang":"en","entry":"prev","red":true,"cnt":"05 / 10","ph":"6","fin":"6","svgH":415.91,"svgW":392.81,"capTop":632.55,"ctlBot":830.72,"doc":914,"minFont":12.71,"vw":430}
+{"w":430,"lang":"en","entry":"prev","red":false,"cnt":"05 / 10","ph":"6","fin":"6","svgH":415.91,"svgW":392.81,"capTop":632.55,"ctlBot":830.72,"doc":914,"minFont":12.71,"vw":430}
+{"w":430,"lang":"zh","entry":"direct","red":true,"cnt":"05 / 10","ph":"6","fin":"6","svgH":415.91,"svgW":392.81,"capTop":596.08,"ctlBot":794.25,"doc":877,"minFont":12.71,"vw":430}
+{"w":430,"lang":"zh","entry":"direct","red":false,"cnt":"05 / 10","ph":"6","fin":"6","svgH":415.91,"svgW":392.81,"capTop":596.08,"ctlBot":794.25,"doc":877,"minFont":12.71,"vw":430}
+{"w":430,"lang":"zh","entry":"prev","red":true,"cnt":"05 / 10","ph":"6","fin":"6","svgH":415.91,"svgW":392.81,"capTop":596.08,"ctlBot":794.25,"doc":877,"minFont":12.71,"vw":430}
+{"w":430,"lang":"zh","entry":"prev","red":false,"cnt":"05 / 10","ph":"6","fin":"6","svgH":415.91,"svgW":392.81,"capTop":596.08,"ctlBot":794.25,"doc":877,"minFont":12.71,"vw":430}
+BAD: 0
