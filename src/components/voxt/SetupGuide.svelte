@@ -26,8 +26,8 @@
   const fmt = (n: number) => n.toLocaleString('en-US');
 
   const steps = [{
-    caption: 'A fresh Mac has no permission, no speech model and no language model. Voxt opens the setup guide once on that first start.',
-    captionZh: '新 Mac 上还没有权限、语音模型和语言模型。第一次启动时，Voxt 打开一次设置引导。',
+    caption: 'A fresh Mac lacks permission, a speech model and a language model. The guide opens once; Welcome keeps the promise local unless you choose remote.',
+    captionZh: '新 Mac 缺权限、语音模型和语言模型。引导只开一次；欢迎页说清默认留本机，选了远程服务才外发。',
   }, {
     caption: 'Seven steps: welcome, permissions, models, three tries and more. Each can be skipped, from Welcome to More.',
     captionZh: '七个步骤：欢迎、权限、模型、三次试用和更多。从欢迎到更多，每步都能跳过。',
@@ -43,8 +43,8 @@
   }];
 
   const ariaLabels = [{
-    en: 'A fresh Mac shows three missing pieces, permissions, a speech model and a language model, and the setup guide opens on the first start because the saved "finished" flag is still no.',
-    zh: '刚装好的 Mac 上缺三样东西：权限、语音模型和语言模型；因为引导还没走完（「已完成」为否），设置引导在第一次启动时打开。',
+    en: 'A fresh Mac shows three missing pieces, permissions, a speech model and a language model, and the setup guide opens on the first start because the saved "finished" flag is still no. The welcome step splits the privacy promise: audio to words, history and recordings stay on this Mac by default; only a remote speech service you choose receives the audio (Ch. 4 Step 1), only the language model you set up receives the text (Ch. 5 Step 1), and the browser address picks rules while the model never sees it.',
+    zh: '刚装好的 Mac 上缺三样东西：权限、语音模型和语言模型；因为引导还没走完（「已完成」为否），设置引导在第一次启动时打开。欢迎页把隐私承诺分成两边：声音变文字、历史和录音默认留在这台 Mac；只有你选的远程识别服务才收到声音（第 4 章第 1 步），只有你配好的语言模型才收到文字（第 5 章第 1 步），浏览器地址只用来选规则，语言模型看不到它。',
   }, {
     en: 'The guide\'s seven steps appear in order, welcome, permissions, models, transcribe, translate, rewrite and more; every step can be skipped, and no step has a check yet because no try has passed.',
     zh: '引导的七个步骤依次出现：欢迎、权限、模型、转写、翻译、改写和更多；每步都能跳过，因为还没有试用通过，所以还没有勾。',
@@ -84,7 +84,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [560, 560, 275, 275, 236] : [420, 470, 470, 470, 460])[step]);
+  const H = $derived((phone ? [670, 560, 275, 275, 236] : [490, 470, 470, 470, 460])[step]);
 
   const PHASE_COUNTS = [2, 3, 4, 4, 4];
   const PHASE_MS = 1100;
@@ -159,40 +159,54 @@
             <text x="26" y="322" class="detail" fill="var(--muted)">{t('not open yet', '还没打开')}</text>
           {/if}
 
-          <text x="12" y="480" class="detail">{t('Welcome promises: audio and history stay here', '欢迎页承诺：声音和历史留在这里')}</text>
-          <text x="12" y="500" class="detail">{t('web addresses only pick rules', '网址只用来选规则')}</text>
-          <text x="12" y="520" class="detail" fill="var(--muted)">{t('the model never sees it', '模型看不到它')}</text>
+          <text x="12" y="482" class="boxtitle">{t('ON THIS MAC', '留在这台 Mac')}</text>
+          <text x="12" y="502" class="detail">{t('audio → words, history, recordings', '声音 → 文字、历史、录音')}</text>
+          <text x="12" y="522" class="detail">{t('off in Settings → Privacy', '在设置 → 隐私里可关')}</text>
+          <text x="12" y="548" class="boxtitle">{t('REMOTE · ONLY IF YOU CHOOSE', '远程 · 只有你选了才走')}</text>
+          <text x="12" y="568" class="detail">{t('a speech service gets the audio (Ch. 4 Step 1)', '识别服务收到声音（第 4 章第 1 步）')}</text>
+          <text x="12" y="588" class="detail">{t('the language model gets the text (Ch. 5 Step 1)', '语言模型收到文字（第 5 章第 1 步）')}</text>
+          <text x="12" y="608" class="detail">{t('browser address picks rules; model never sees it', '浏览器地址只选规则，模型看不到它')}</text>
+          <text x="12" y="632" class="detail">{t('no server of our own · no account · no analytics', '没有我们自己的服务器 · 不要账号 · 不做统计')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`the guide is at most ${VOXT_SETUP_DIALOG_MAX_W} wide, ${VOXT_SETUP_DIALOG_MAX_H} tall`, `引导最大宽 ${VOXT_SETUP_DIALOG_MAX_W}、高 ${VOXT_SETUP_DIALOG_MAX_H}`)}</text>
         {:else}
-          <rect x="24" y="76" width="300" height="270" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <rect x="24" y="76" width="300" height="176" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="42" y="102" class="boxtitle">{t('THIS MAC · NOT SET UP YET', '这台 Mac · 还没设置')}</text>
-          <text x="42" y="140" class="detail strong">{t('permissions', '权限')}</text>
-          <text x="42" y="160" class="detail" fill="var(--eos)">{t('not asked yet', '还没问')}</text>
-          <text x="42" y="196" class="detail strong">{t('speech model', '语音模型')}</text>
-          <text x="42" y="216" class="detail" fill="var(--eos)">{t('not downloaded', '没下载')}</text>
-          <text x="42" y="252" class="detail strong">{t('language model', '语言模型')}</text>
-          <text x="42" y="272" class="detail" fill="var(--eos)">{t('none chosen', '还没选')}</text>
-          <text x="42" y="318" class="detail" fill="var(--muted)">{t('so neither a sentence nor a clean-up works yet', '所以听写和整理都还做不了')}</text>
+          <text x="42" y="132" class="detail strong">{t('permissions', '权限')}</text>
+          <text x="42" y="150" class="detail" fill="var(--eos)">{t('not asked yet', '还没问')}</text>
+          <text x="42" y="176" class="detail strong">{t('speech model', '语音模型')}</text>
+          <text x="42" y="194" class="detail" fill="var(--eos)">{t('not downloaded', '没下载')}</text>
+          <text x="42" y="220" class="detail strong">{t('language model', '语言模型')}</text>
+          <text x="42" y="238" class="detail" fill="var(--eos)">{t('none chosen', '还没选')}</text>
 
-          <line x1="328" y1="211" x2="356" y2="211" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" marker-end={phase >= 1 ? 'url(#sgArrow)' : 'url(#sgArrowMuted)'} />
+          <line x1="328" y1="164" x2="356" y2="164" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" marker-end={phase >= 1 ? 'url(#sgArrow)' : 'url(#sgArrowMuted)'} />
 
-          <rect x="360" y="76" width="336" height="270" rx="10" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <rect x="360" y="76" width="336" height="176" rx="10" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
           <text x="378" y="102" class="boxtitle">{t('SETUP GUIDE', '设置引导')}</text>
           {#if phase >= 1}
-            <text x="378" y="136" class="detail strong">{t('Step 1 of 7 · Welcome', '第 1 / 7 步 · 欢迎')}</text>
+            <text x="378" y="130" class="detail strong">{t('Step 1 of 7 · Welcome', '第 1 / 7 步 · 欢迎')}</text>
             {#each labels as _, i}
-              <circle cx={386 + i * 18} cy="160" r="4" fill={i === 0 ? 'var(--accent)' : 'var(--line)'} />
+              <circle cx={386 + i * 18} cy="152" r="4" fill={i === 0 ? 'var(--accent)' : 'var(--line)'} />
             {/each}
-            <text x="378" y="196" class="detail">{t('opens because the "finished" flag is still no', '打开是因为「已完成」开关还是「否」')}</text>
-            <text x="378" y="222" class="detail" fill="var(--muted)">{t('closing it sets it to yes', '关掉它就把「已完成」写成「是」')}</text>
-            <text x="378" y="248" class="detail">{t('it is a yes/no switch saved in Settings', '它就是一个存在设置里的是/否开关')}</text>
-            <text x="378" y="274" class="detail" fill="var(--muted)">{t('a card drawn over the current page', '一块卡片盖在当前画面上')}</text>
+            <text x="378" y="180" class="detail">{t('opens because the "finished" flag is still no', '打开是因为「已完成」开关还是「否」')}</text>
+            <text x="378" y="204" class="detail" fill="var(--muted)">{t('closing it sets it to yes', '关掉它就把「已完成」写成「是」')}</text>
+            <text x="378" y="228" class="detail">{t('it is a yes/no switch saved in Settings', '它就是一个存在设置里的是/否开关')}</text>
           {:else}
-            <text x="378" y="136" class="detail" fill="var(--muted)">{t('not open yet', '还没打开')}</text>
+            <text x="378" y="130" class="detail" fill="var(--muted)">{t('not open yet', '还没打开')}</text>
           {/if}
 
-          <text x="24" y="368" class="detail">{t('Welcome also promises: audio and history stay on this Mac', '欢迎页也承诺：声音和历史留在这台 Mac')}</text>
-          <text x="24" y="388" class="detail" fill="var(--muted)">{t('a web address only picks the rules; the model never sees it', '网址只用来选规则；模型看不到它')}</text>
+          <rect x="24" y="272" width="330" height="150" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="42" y="296" class="boxtitle">{t('ON THIS MAC', '留在这台 Mac')}</text>
+          <text x="42" y="324" class="detail">{t('audio → words, by default', '声音 → 文字：默认在本机')}</text>
+          <text x="42" y="348" class="detail">{t('history and recordings, if kept', '历史和录音：留着就只在这')}</text>
+          <text x="42" y="372" class="detail">{t('off in Settings → Privacy', '在设置 → 隐私里可关')}</text>
+
+          <rect x="366" y="272" width="330" height="150" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="384" y="296" class="boxtitle">{t('REMOTE · ONLY IF YOU CHOOSE', '远程 · 只有你选了才走')}</text>
+          <text x="384" y="324" class="detail">{t('a speech service gets the audio (Ch. 4 Step 1)', '识别服务收到声音（第 4 章第 1 步）')}</text>
+          <text x="384" y="348" class="detail">{t('the language model gets the text (Ch. 5 Step 1)', '语言模型收到文字（第 5 章第 1 步）')}</text>
+          <text x="384" y="372" class="detail">{t('browser address picks rules; model never sees it', '浏览器地址只选规则，模型看不到它')}</text>
+
+          <text x="24" y="454" class="detail">{t('no server of our own · no account · no analytics', '没有我们自己的服务器 · 不要账号 · 不做统计')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`the guide is at most ${VOXT_SETUP_DIALOG_MAX_W} wide, ${VOXT_SETUP_DIALOG_MAX_H} tall`, `引导最大宽 ${VOXT_SETUP_DIALOG_MAX_W}、高 ${VOXT_SETUP_DIALOG_MAX_H}`)}</text>
         {/if}
       {/if}

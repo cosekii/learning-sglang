@@ -17152,3 +17152,14 @@ build 137、transcript 8 steps、mobile、zh-check、deep-check、readability �
 - **24 项评分**：24/24。**内容洞 0 个**（冷读四问全对；`rune／JSON／CJK／i:1` 是前几步词，`constructed` 由 Voxt-151 跟踪，代码路径为脚注）；**最终显示洞 0 个**（桌面与 360/390/430 无重叠、无出框、无横滚；截图仍未经我目检）。
 - **证据**：`.bot/out/voxt147-probe.mjs`，普通跑 `voxt147-probe-normal/report.json` **10 views／0 failures**，负控 `voxt147-probe-negative/report.json` **10 views／40 failures（exit 1）**；两组分开保存。整改后 build 137 页、transcript 8 steps 无 flag、mobile 全章与 `STEP=7 LANG=zh`、readability、deep-check、zh-check、`git diff --check` 全过。
 - 真实儿童与真实导出仍未运行；Voxt-147 交协调复审。
+
+## 2026-12-14 03:0x lane d · Voxt-148（Ch.39 `setup-guide` Step 1）
+
+- 本轮单元：`Voxt-148（P1，setup-guide Step 1 隐私承诺漏掉远端语音例外）`。方向给的顺序里 Voxt-145／146／147 已有未审修复材料，按「不重复返工」跳过，取最老尚无修复的 Voxt-148。
+- 改动：Welcome（Step 1）的隐私承诺拆成并列两边。左栏 `ON THIS MAC`：声音→文字默认在本机，历史和录音留着就只在这，可在设置→隐私关掉；右栏 `REMOTE · ONLY IF YOU CHOOSE`：只有你选的远程识别服务收到声音（回指 Ch. 4 Step 1），只有你配好的语言模型收到文字（回指 Ch. 5 Step 1），浏览器地址只选规则、模型看不到它；底下一行写源码原话 `no server of our own · no account · no analytics`。手机同义分段（本地两行、远程三行、无服务器一行）。source `Voxt/onboarding_steps.go:34-39`（`origin/main@b287191d`，`Speech is recognised on this Mac unless you choose a remote speech service. Text goes only to the language model you set up.`）。同步改 caption（英文两句 ≤15 词、中文两句 ≤25 字）、aria、双语 deep 的 Step 1 舞台/出处两节、MDX 英中出处段。
+- 文件：`src/components/voxt/SetupGuide.svelte`、`src/deep/voxt-setup-guide.{en,zh}.md`、`src/pages/voxt/ch/setup-guide.mdx`、`transcript/voxt/setup-guide.md`（重新生成）。第 1 本受保护路径零 diff。
+- 布局：Step 1 高度桌面 420→490、手机 560→670；顶部两张卡压到同一高度，下面两栏隐私面板 330+330。`transcript` 无 flag（except 无），`mobile BOOK=voxt ONLY=39` 与 `STEP=1 LANG=zh` 三宽 `no layout breaks`，zh font floor 通过；桌面实测面板内最右文字 x2=638（面板 696），脚注 y2=483（H=490）；手机最右 x2=219（面板 288），最低正文 y=622（脚注 650、H=670）。
+- 硬门：build **137 页**；transcript **5 steps** 无 flag；mobile 全章与中文 Step 1 三宽通过；`readability STEP=1` **0 mechanical problems**（首版 caption 曾报 R4 英文 17 词、中文 28 字，已改短）；`deep-check 39` 5 步 ok；`zh-check 39` all clear；`git diff --check` 通过。
+- 限制：本模型不能读图，en／zh 桌面与 390 手机截图已生成在 `shots/setup-guide/`，**未由我目检**；R4 是机械通过，R1／R3／R5／R6 与真实儿童冷读未跑，不写「易读 12/12」。Voxt-148 保持开放交协调复审。
+- 环境记录：本树 `node_modules` 原本是指向协调树 `~/code/learning-sglang/node_modules` 的只读符号链接，vite 写入 `.vite` 缓存报 EPERM；已在本树删链并 `npm install`（协调树未动）。证据 `shots/setup-guide/{step1-en,step1-zh,step1-en-390,step1-zh-390}.png` 与本节命令输出。
+- 下一单元：Voxt-149（settings-page Step 7 三种恢复路径）。

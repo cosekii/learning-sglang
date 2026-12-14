@@ -7,11 +7,13 @@
 - 左边卡：新 Mac 缺三样东西。权限**还没问**，语音模型**没下载**，语言模型**还没选**。缺了它们，听写和整理都跑不起来。
 - 右边卡：设置引导打开在 `Welcome`，第 1 / 7 步。台上写的打开原因是存着的「已完成」开关还是「否」：设置里这一项叫 `setup.done`，关掉引导前它是 false，不是缺了某个文件（`onboarding.go:144-147`；`internal/settings/settings.go:309-311`）。
 - 对话框盖在同一个窗口上。脚注给出引导的大小：最大宽 600、高 440；它所在的 800 × 520 窗口写在出处里（`onboarding_view.go:88-102`；`docs/behavior.md` §8.2）。
-- 欢迎那一步还带着隐私承诺：声音和历史留在这台 Mac，浏览器地址只用来选规则，模型看不到它（`onboarding_steps.go:33-45`）。
+- 欢迎那一步还带着隐私承诺，分成两边。留在本机：声音变成文字，历史和录音（如果你留着）都只在这台 Mac；可以在设置 → 隐私里关掉。远程，只有你选了才走：远程识别服务会收到声音（第 4 章第 1 步在本地、API、系统三条识别路线里选一条），文字只发给你配好的语言模型（第 5 章第 1 步把文字发到那个服务的地址）。浏览器地址只用来选哪组规则，语言模型看不到它。Voxt 没有自己的服务器、不要账号、不做统计（`onboarding_steps.go:33-45`）。
 
 ### 出处
 
 主窗口打开时 `maybeOnboard` 会在 `prefs.Setup.Done` 为假时调用 `openOnboarding`（`onboarding.go:144-147`）。`Setup.Done` 是引导关闭时写下的那一个布尔值（`internal/settings/settings.go:309-311`）。`onboardingDialogSize` 把宽高限制在 `obMaxW = 600`、`obMaxH = 440`，四边至少留窗口宽的 5%（不少于 32 px）和高的 7.5%（不少于 24 px）；在 800×520 的窗口里就是 600×440（`onboarding_view.go:99-102`；`docs/behavior.md` §8.2）。内容可以滚动，步骤条和底部按钮一直看得见（`docs/behavior.md` §8.2）；台上只说大小，没有画滚动。缺的三样是引导自己的权限、语音模型和语言模型输入；这一步只点名，还不画怎么修。
+
+`obWelcomeStep` 第一行的承诺分两边：`Speech is recognised on this Mac unless you choose a remote speech service. Text goes only to the language model you set up. Voxt has no server of its own, no account and no analytics.`（`onboarding_steps.go:34-35`）。第二行说结果和录音留在本机，除非你在设置 → 隐私里关掉（`:36-37`）；第三行说浏览器地址不会交给语言模型（`:38-39`）。第 4 章第 1 步画出三条识别路线，其中一条是远程 API；第 5 章第 1 步画出文字发往你配置的那个语言模型服务的地址。
 
 ### 接下来
 
