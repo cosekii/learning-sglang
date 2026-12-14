@@ -290,7 +290,7 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/meeting/manager_finalize.go; settings/meeting.go.', '出处：internal/meeting/manager_finalize.go；settings/meeting.go。')}</text>
         {:else}
           <rect x="15" y="50" width="270" height="106" rx="10" fill="var(--bg)" stroke="var(--fg)" data-role="stored-panel" />
-          <text x="30" y="64" class="label">{t('STORED · CONSTRUCTED (INVENTED, NOT REAL)', '存好的终稿 · 构造例（本章编的，非真实录音）')}</text>
+          <text x="30" y="64" class="label">{t('STORED · CONSTRUCTED (INVENTED)', '存好的终稿 · 构造例（本章编的，非真实录音）')}</text>
           {#each meet as line, i}
             <text x="30" y={78 + i * 13} class="mono">{line.span} · {line.raw.length > 17 ? line.raw.slice(0, 16) + '…' : line.raw}</text>
             <text x="270" y={78 + i * 13} text-anchor="end" class="tagpill" fill={spColor(line.sp)}>{spName(line.sp)}</text>

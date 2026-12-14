@@ -17417,6 +17417,24 @@ build 137、transcript 8 steps、mobile、zh-check、deep-check、readability �
   - ARIA `ariaLabels[0]` 桌面/手机 en+zh 均在首句加「constructed meaning invented for this chapter, not a real recording」/「构造例：本章编的，不是真实录音」。
   - 深入讲解 en/zh 第 1 步「舞台上」首条：桌面与 deep 同时标出 constructed 的释义（EVAL:148 的 new constructed example 要求）。
 - **实跑硬门（`BOOK=voxt ONLY=15`，dev 4326）**：`npm run build` 137 页通过；`transcript` 8 steps，无 caption/overlap/边缘/脚注/圆点 flag，Step 1 舞台可见 `a constructed Thursday-plan meeting (invented, not a real recording)`；`mobile STEP=1` en 与 `LANG=zh` 在 360/390/430 均 `no layout breaks`；`readability STEP=1` ok（0 problem）；`git diff --check` 干净；仅 4 个文件改动（component、deep en/zh、transcript），第 1 本零 diff。
-- **截图**：`.bot/out/d151-shots/{en,zh}-{desktop,phone}.png`（step=1，1800ms 等转场）。本模型**无图像输入**，PNG 未目检，交主人做最终视觉判断；真实儿童冷读未运行。
+- **截图（已按复审更正）**：`.bot/out/d151-verify.mjs` 打开 `?step=1` 后轮询 `data-animation-step=0`、`data-animation-phase==data-animation-final-phase==5`、counter=`01 / 08`，断言通过再截图；`.bot/out/d151-shots/{en,zh}-{desktop,phone}.png` 加 `en-phone-360/430.png`，测量存 `measure.json`。本模型**无图像输入**，PNG 未目检；真实儿童冷读未运行。
 - **环境备注**：本 clone 原 `node_modules` 是指向协调树 `learning-sglang/node_modules` 的软链，落在沙箱可写区外，`astro build` 重优化 deps 时报 EPERM；已把 `node_modules` 复制成本工作区实目录（194M→204M，gitignore 不跟踪），未改协调树。
 - **Voxt-151 已修并推，finding 保持开放待协调复审**。下一单元：**Voxt-152**（同章 Steps 2–6 五个 cap 的性质与用途）。
+
+### 2026-12-14 05:56 d · Voxt-151 复审跟进：手机英标签越出面板边框
+
+- **复审缺陷**：`MeetingSummaryExport.svelte:293` 英文手机标签 `STORED · CONSTRUCTED (INVENTED, NOT REAL)` 越过终稿面板右边框：终相 5 / counter `01 / 08` 时 labelRight − panelRight = **−11.734 @360、−12.844 @390、−14.391 @430**（仍在本 SVG 内，故 transcript/mobile 未报）。
+- **修法**：手机英标签缩为 `STORED · CONSTRUCTED (INVENTED)`（保留 `constructed` 术语与 invented 白话，不降字号）；中文 `存好的终稿 · 构造例（本章编的，非真实录音）` 不动。桌面标签与深度释义不动。
+- **复审后测量（`.bot/out/d151-verify.mjs` 断言 `step=0`、`phase==final==5`、counter `01 / 08` 后再量）**：
+
+| 组 | label→panel | label→svg |
+|---|---|---|
+| en-phone-360 | **+53.06** | +69.20 |
+| en-phone-390 | **+57.98** | +75.63 |
+| en-phone-430 | **+64.48** | +84.13 |
+| zh-phone-390 | +30.84 | +48.48 |
+
+  三处由负转正，标签均在面板内且在本 SVG 内；probe 退出 0。
+- **重跑硬门（dev 4326）**：`npm run build` 137 页；`transcript` 8 steps 无 flag；`mobile STEP=1` en 与 `LANG=zh` 360/390/430 无 break；`readability STEP=1` 0；`deep-check 15` ok；`zh-check` all clear；`git diff --check`。
+- **截图**：改用断言式捕获（先确认 counter 与终相再拍），替换原 1800 ms 说法；6 张在 `.bot/out/d151-shots/`，`measure.json` 同目录。本模型无图像输入，未目检。
+- **Voxt-151 跟进已推，finding 保持开放待协调复审**。下一单元：**Voxt-152**。
