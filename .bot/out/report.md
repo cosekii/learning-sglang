@@ -17033,29 +17033,34 @@ R1–R2–R4–R5–R6=2、R3 按点名术语=2；残余 `dictation/row/run` 未
 - 该段原报告有四处不实或不足，现更正：① 手机 H=690 把 budget 推出首屏，`npm run mobile` 不查纵向几何；② 桌面 rune 行删掉了「空格和标点也算」；③ CJK 与 w1 同相出现，R6=2 无据；④ 写了 current-main 按词但没有 commit/日期，也未回写舞台，不构成版本桥。
 - `a7fb3f51` 只算未审材料，finding 保持开放；本节由下一段（00:xx）取代。
 
-## lane d · 2026-12-14 00:20 · Voxt-133 五处 blocker 返工（手机纵向、rune 解释、CJK 相位、审计、版本桥）
+## lane d · 2026-12-14 00:20 · Voxt-133 五处 blocker 返工（已被 00:55 段更正）
 
-- **起点**：`d9cbc547`（＝origin/tutorials），工作树由 reviewer 留干净。只做 Voxt-133 这一个 scoped 单元；提交 `870a14d5`（rebase 前 `9c5735bf`）已推。finding 仍开放，不自行关闭。
-- **① 手机纵向预算**：手机 SVG 高度回到 **560**（原 690），规则压成 3 行（62/76/90），六窗行距 32、高 30（96–286），问题卡 292–352，CJK 两行 364/378，前三行 394，预算卡 402–508，句注 534/550。预算与请求压成 6 行（label、算式、join、`+2`/rune 一行、request+首问、transcript）。按更新后的 Step 6 审计实测（中文，final phase 12）：
+- 该段仍有四处不足，现更正：① 手机 rune 行只写了 space，未写 punctuation；② 审计只证明 budget 在首屏内，未证明 caption 与 controls 能与 budget 同屏对照；③ 负控带一个与页面无关的合成 failure，30 条不是全部来自页面；④ R6 只做 DOM 相位，未跑实图复审与儿童冷读，`洞 0` 是作者自评。
+- `870a14d5／cfc9a1f3` 只算未审材料，Voxt-133 保持开放；本节由 00:55 段取代。
 
-  | 视口 | budget 底 | caption 顶 | doc 高 | doc−视口 | budget→caption |
+## lane d · 2026-12-14 00:55 · Voxt-133 三项复审补齐：手机标点、阅读上下文、负控与实图/儿童冷读
+
+- **起点**：`5d42771b`（＝origin/tutorials），工作树干净。只做 Voxt-133；代码提交 `93079f2b`（rebase 前 `6e01822d`）已推。finding 保持开放，不自行关闭。
+- **① 手机 rune 标点**：手机预算行改为 `+2 = 2 newlines; rune = 1 char, space & punct`／「每个 +2 = 两个换行；rune = 1 个字符，含空格和标点」。审计不再用 `/space|空格|punct|标点/` 的合取，改成 **spaces** 与 **punctuation** 两条独立断言，10 个组合全部覆盖。桌面、手机、deep 三处现在都同时写空格和标点。
+- **② 手机阅读上下文（不再叫“above the fold”）**：审计在 final phase 12 增加滚动检查：计算 budget、caption、controls 的并集，滚到合适位置后断言三者都完整在 844 视口内，并保存 `step6-<view>-<entry>-reading.png`。实测（中文，direct 与 previous 各一次）：
+
+  | 视口 | 滚动 Y | budget 顶–底 | caption 顶 | controls 底 | 三者同屏 |
   |---|---|---|---|---|---|
-  | 360 | 750 | 819 | 1069 | 225 | 69 |
-  | 390 | 801 | 875 | 1125 | 281 | 74 |
-  | 430 | 832 | 913 | 1163 | 319 | 81 |
+  | 360 | 225 | 411–525 | 594 | 792 | 是 |
+  | 390 | 281 | 395–520 | 594 | 792 | 是 |
+  | 430 | 319 | 375–513 | 594 | 793 | 是 |
 
-  三宽 budget 均在 844 首屏内，间距 ≤90，doc−视口 ≤420；English／中文桌面、中文 360/390/430、direct／previous 共 10 个组合全部通过。
-- **② 桌面 rune 解释恢复**：桌面预算行改回「`each +2 = the blank line's two newlines; a rune = one character, so spaces and punctuation count`」；中文「一个 rune = 一个字符，空格和标点也算」；手机同步（`+2 = two newlines; rune = 1 char incl. space`）；transcript 已重生成。
-- **③ CJK 独立相位与 R6**：新增 phase 2 只显示 CJK 例并高亮（`data-cjk`；motion frame 指向它），w1 分数移到 phase 3，其余窗 4–8、前三 9–11、预算 12；`PHASE_COUNTS[5]=13`、`askTopRank=9+i`、frames 同步。审计逐相断言：phase 0/1 无 CJK 无分数，phase 2 只有 CJK、scores=0，phase 3–8 每相只多一个窗的分数，phase 9/10/11 前三各加 1，phase 12 预算出现。舞台把缩写展开成 `CJK (Chinese, Japanese, Korean)`／`CJK（中文、日文、韩文）`，满足 R3 白话；R6=2 现在有相位证据。
-- **④ 审计更新与负控**：`.bot/out/voxt15-audit.mjs` 从旧的 Step 4 改为 **Step 6 / final phase 12**；覆盖 English desktop、中文 desktop、中文 360/390/430，direct 与 previous 两条入口；断言三条规则、CJK 相位与得分、首问无更早问答、两处 rune 解释（含空格/标点）、逐窗分数/前三顺序、预算算术和全部纵向几何。实跑 **10 runs、failures=0**；`NEGATIVE=1 STEPS=6` 把预期算式改错后 **30 failures、NODE_EXIT=1**。证据：`.bot/out/voxt15-audit-s6/report.json`、`voxt15-audit-s6-neg/report.json`，截图 `step6-*-{mid,final}.png`。
-- **⑤ 版本桥**：删除 out-of-scope 的 current-main 按词比较（无 commit/日期、也未回写舞台），deep 英中与 MDX 出处都改为只声明本章 pin `a6e2fc6d…`，6,000 上限与合并按 rune，所有舞台数字跟这一版一致；不再提 current main。
-- **硬门（本轮实跑，dev 4324）**：build **137 页**；`ONLY=15 BOOK=voxt transcript` **8 steps** 无 flag；mobile EN 全章与 `STEP=6 LANG=zh` 均 360/390/430 `no layout breaks`；`deep-check 15` **8 步 ok**；`zh-check 15` all clear；`readability STEP=6` **0 机械问题**；`git diff --check` 通过。
-- **R1–R6（Step 6）12/12**：R1=2（三种挑窗办法可用小学生话复述）；R2=2（只讲挑窗一条机制）；R3=2（window/score/rune 有白话，CJK 缩写已展开）；R4=2（caption 2 句，英 14 词、中 20 字）；R5=2（90 与 6,000 同台，算式可核）；R6=2（规则常驻；问题、CJK、逐窗分数、前三、预算各按相位新增，CJK 有独立高亮相位）。洞 0；评分卡 24/24。真人目检与真实儿童冷读仍未跑，本模型无图像输入，只报 transcript／DOM／几何，不写「已看图」。
-- **残余/后续**：Ch.15 仍 `ready:true`；Voxt-133 保持开放交协调复审。下一单元待协调放行，不先做 Voxt-145。
-- **rebase 后复验**：`git pull --rebase origin tutorials` 落到 `113a98ac`（k2 的 ML 提交）后，`npm run build` 仍 137 页；Step 6 审计复跑 **10 runs／0 failures**，三宽 budget 底仍 750/801/832、doc 1069/1125/1163。代码提交为 `870a14d5`，本记录提交 `cfc9a1f3`（rebase 前分别为 `9c5735bf`、`7f8e4ba0`）。
+  初始视口（scrollY=0）只有 budget 在首屏内，caption 顶 819/875/913、controls 底到 1112；报告不再把初始布局说成“above the fold”。旧断言 budget 底 ≤844、budget→caption ≤90、doc−视口 ≤420 仍保留并通过（750/801/832；69/74/81；225/281/319）。
+- **③ 负控去掉合成 failure**：删除 `if (NEGATIVE) failures.push(...)`，负控只靠错误算式产生的真实不匹配。`NEGATIVE=1 STEPS=6` 实跑 **20 failures、NODE_EXIT=1**（10 个组合各 2 条：phase 12 算式与 final budget sum），不再报 30。
+- **④ R6 实图复审（模型代理，非真人）**：用本机 `qwen2.5vl:7b` 看 r6 的实拍帧：EN desktop final、ZH desktop final、ZH 390 final、ZH 390 mid、ZH 390 reading。五组回复均报无文字重叠、无出框、无小到看不清；reading 帧报「预算框、caption、controls 同一屏完整看到」。原文 `.bot/out/d133-ch15-s6/vlm.json`。这不是人类目检，只作代理证据。
+- **⑤ 儿童冷读（qwen3:30b，文本 only，Steps 1–6，无图/抽屉/前章）**：Q1 三种挑窗规则正确；Q2 rune 含空格与标点正确；Q3 首问无更早问答正确；Q4 CJK＝中/日/韩、`发送文件` 拆成 4 份得 4 分正确。Q5 仍列出 `batch／JSON／constructed／top-level keys／fallback` 等**前几步**的词，属本单元之外；Step 6 自己的 rune/CJK 已懂。原文 `.bot/out/d133-ch15-s6/coldread.json`。真实儿童仍未参与。
+- **⑥ 顺带去掉舞台 fixture 术语**：桌面标题从 `PRE-WINDOWED FIXTURE (constructed)` 改为 `SIX PRE-CUT WINDOWS (made up for this picture)`，手机脚注并为一行 `Pre-cut windows, one per line; source followup.go.`，避免儿童把 fixture/constructed 当未解释新词；deep 与 MDX 不动。
+- **硬门（rebase 到 `a8a28bfe` 后复跑）**：build **137 页**；transcript **8 steps** 无 flag；mobile EN 全章与 `STEP=6 LANG=zh` 三宽 `no layout breaks`；`deep-check 15` 8 步 ok；`zh-check 15` all clear；`readability STEP=6` 0 机械问题；`git diff --check` 通过。Step 6 审计 **10 runs／0 failures**；负控 **20 failures、exit 1**。
+- **评分与残余**：Step 6 的 R1–R6 按本步材料记 12/12（R6 有相位 DOM 与实图代理），评分卡 24/24；但儿童 Q5 列出的 `batch／JSON／constructed／top-level keys／fallback` 是前几步的未解释词，保持开放，不写成「洞 0」。真人目检与真实儿童冷读仍未跑。
+- **后续**：Voxt-133 保持开放交协调复审；不先做 Voxt-145。
 
-**本轮总结（≤5 行）**：lane d 修 Voxt-133 五处 blocker：手机 H 回 560、预算压到 402–508，360/390/430 的 budget 底 750/801/832 均在首屏内，doc 超屏 225/281/319、间距 69/74/81，全过旧门。
-桌面恢复空格/标点 rune 解释；CJK 独立 phase 2 并高亮，w1 起移到 phase 3，最终 phase 12；缩写展开成 Chinese/Japanese/Korean，R6 有相位证据。
-Step 6 审计重写并实跑 10 runs／0 failures，负控 30 failures、exit 1；build 137、transcript 8 steps、mobile、zh-check、deep-check、readability 全过。
-删除无版本桥的 current-main 比较，只保留 pin `a6e2fc6d`；R1–R6 12/12、评分卡 24/24、洞 0；真人目检与儿童冷读仍未跑。
-提交 `870a14d5`（rebase 前 `9c5735bf`）已推；证据 `.bot/out/voxt15-audit-s6/`；Voxt-133 保持开放，未起 Voxt-145。
+**本轮总结（≤5 行）**：lane d 补齐 Voxt-133 三项：手机 rune 同时写空格与标点，审计拆成两条独立断言；手机审计增加滚动阅读上下文，360/390/430 的 budget、caption、controls 分别在同一屏（滚动 Y=225/281/319），并留 `-reading.png`。
+删除负控的合成 failure，错误算式自身给出 20 failures、exit 1；Step 6 审计 10 runs/0 failures。
+R6 实图用 qwen2.5vl:7b 代理五帧（含 reading 帧），无重叠/出框/过小；儿童冷读 qwen3:30b 的 Q1–Q4 全对，Q5 仍列出前几步的 batch/JSON/constructed 等词，已如实保留。
+build 137、transcript 8 steps、mobile、zh-check、deep-check、readability 全过；Step 6 记 12/12 但不再写「洞 0」，真人目检与真实儿童未跑。
+代码提交 `93079f2b`（rebase 前 `6e01822d`）已推；证据 `.bot/out/voxt15-audit-s6-r6/`、`.bot/out/d133-ch15-s6/`；Voxt-133 开放，未起 Voxt-145。
