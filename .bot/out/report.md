@@ -1,3 +1,17 @@
+## lane d · 2026-12-14 07:36 · Voxt-153 Ch.15：把音轨重叠讲成一条 worked step
+
+- **起点与范围**：HEAD＝`49961af7`，工作树干净；按 direction 续 **Voxt-153**，不返工未审的 Voxt-152。只改 Inside Voxt Ch.15 `meeting-summary-and-export`：组件、双语 deep、双语出处、生成本章 transcript；同时把 Ch.16 对「第 15 章第 8 步」的收尾问题回指改为第 9 步。第 1 本受保护路径零 diff，`.bot/memory/` 未改。
+- **首次出现就定义**：deep 第 1 步原「Not expanded」改成白话定义：`track = 一个音源的录音`（麦克风和系统声音各一条），`speculative overlap = 第二条音轨还在转写时先纠正第一条`；中英同义句同时写入，并指向新的第 3 步。MDX 出处第 1 步同步改掉「图上没画」，写明第 3 步会画。
+- **新 worked step（Step 3，原后八步顺延为 4–9）**：台上先分两条音轨；麦克风音轨先转完，它那一批矫正在系统音轨仍 `transcribing` 时跑，一次只有一个请求；结果按识别行文字留着。音轨 2 完成后，正式纠正复用跑完的批次、不再问；失败批次跳过并在此时重问。回声剔除只删整行，所以留下的行保留纠正。随后总结重读存好的终稿。Mac 本机模型不重叠（与识别共用 GPU／内存）。相关提案标 `#4640 closed-unmerged`、`#4644 open`，舞台不画成实测速度收益。
+- **来源与口径**：`manager_finalize.go:60-75` 的 `startCorrectOverlap`／`speculate`／`take`／`dropCorrectOverlap`，`correct_overlap.go` 的单请求锁 `reqMu` 与按行文字复用，`correct.go` 的 `speculativelyCorrected`／`CorrectTranscript`；发布口径来自 2.1.4 changelog 的「Meetings are proofread sooner」。未把两条未落地提案画成 shipped path，也没有实测加速数字。
+- **硬门（本树）**：`npm run build` **137 页**；本章 `transcript` **9 steps、0 flags**；`mobile` 本章 360／390／430 px **no layout breaks**；`ONLY=15 STEP=3 LANG=zh mobile` **no layout breaks**；`zh-check` **all clear（9 steps）**；`deep-check 15` **ok（9 steps）**；readability Step 3 **0 mechanical problems**；`git diff --check` 通过。build 需临时把 Vite cacheDir 指到 `/tmp`（本树 `node_modules` 是只读符号链接），检查完已还原 `astro.config.mjs`。
+- **截图与未跑项**：代表图 `/tmp/ls-d-shots/s3-en.png`、`s3-zh.png`、`s3-phone-en.png`、`s3-phone-zh.png`。当前模型不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU 和全站回归未运行。Voxt-153 保持开放，不自行关闭；下一单元 **Voxt-154**。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-153：第 1 步首次出现就定义 track 与 speculative overlap，并在第 2 步后新增 worked step 演「麦克风音轨先纠正、系统音轨还在转写、之后复用」。
+标了 #4640 closed-unmerged／#4644 open，不画成 shipped 加速；原 3–8 步顺延为 4–9，Ch.16 回指同步改第 9 步。
+build 137、transcript 9 steps、英中三宽 mobile、Step 3 zh 字号门、zh／deep-check、readability 全过；截图在 `/tmp/ls-d-shots/`。
+PNG 目检和真实儿童冷读未跑；已推 `origin/tutorials` `f7c5f250`，下一单元 Voxt-154。
+
 ## lane k2 · 2026-12-14 06:47 · ML-171 Ch.28 Step 4：按 message class 解释分支与 counter 不变
 
 - **起点与 P0 核对**：HEAD＝`df758b76`，工作树干净。direction 要求先清开放 P0，但 ML-115／116 已分别有本线修复 `a5a6bdff／7d7c6a08`，两者均为当前 `origin/tutorials` 祖先，且方向与历次归并明确要求不重复返工；本轮不重开它们，只修 **ML-171 / Ch.28 Step 4**，不改其他步、其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript、现有 Ch.28 审计脚本和本报告。ML-171 保持开放，下一单元 ML-172。

@@ -395,7 +395,7 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: correct.go.', '出处：correct.go。')}</text>
         {/if}
       {:else if step === 2}
-        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('CORRECT · BOTH TRACKS', '纠正 · 两条音轨')}</text>
+        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('CORRECT · OVERLAP WITH TRACK 2', '纠正 · 和音轨 2 重叠')}</text>
         <text x={W / 2} y={phone ? 45 : 50} text-anchor="middle" class="subtitle">{t("track = one audio source's recording", '音轨 = 一个音源的录音')}</text>
         <text x={W / 2} y={phone ? 59 : 64} text-anchor="middle" class="subtitle2">{t('overlap = correct track 1 while track 2 still transcribes', '重叠 = 音轨 2 还在转写时先纠正音轨 1')}</text>
         {#if !phone}
