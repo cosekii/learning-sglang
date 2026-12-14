@@ -66,6 +66,24 @@ A rune is one character; a space or a punctuation mark is one rune too. The stag
 
 </div>
 
+### Code constants · not measured model limits
+
+The five caps in this chapter are sizes the app sets to batch its own requests. None is read from the model — not its context window, not a timeout, not a price. Only the first two are on this step's stage; the other three are shown on their own steps (3, 4 and 6) and named here so the whole set is in one place.
+
+<div style="overflow-x:auto">
+
+| Constant | What one request or window holds | Its job | From |
+|---|---|---|---|
+| `correctBatchLines` | 250 lines | the most lines one correction request carries | `correct.go:31-34` |
+| `correctBatchRunes` | 20,000 runes | the most text one correction request carries | `correct.go:31-34` |
+| `summaryWindowMax` | 12,000 runes | one summary window (Step 3) | `summary.go:15-17` |
+| intermediate answer | 4,000 runes | each window answer is trimmed here before the next summary round (Step 4) | `summary.go` `GenerateSummary` |
+| `FollowUpWindowMax` | 6,000 runes | one follow-up window, and the joined context of the top three (Step 6) | `followup.go:11-14` |
+
+</div>
+
+A batch closes at whichever comes first: `correctionBatches` ends the current batch when it already holds 250 lines, or before the line that would take it past 20,000 runes (`correct.go:131-153`). The code's own reason is round trips, not a model window: "every extra request is another full round trip of queueing on the language model" (`correct.go:27-34`). So read 250 and 20,000 as this app's batch size; 12,000 (Step 3), 4,000 (Step 4) and 6,000 (Step 6) are the same kind of app-set size, not the model's context, a time limit or a cost.
+
 ### What lands and what stays
 
 `CorrectTranscript` walks the batches; the answer is a JSON array of `{"i", "text"}` pairs, parsed between its first `[` and last `]`, and a pair whose `i` was not asked or whose text is empty corrects nothing (`correct.go:160-183`). A line the answer leaves out stays as recognised; a batch whose request fails keeps all its lines, and the other batches still land — in one atomic `UpdateSegmentTexts` save, so a failed save lands nothing (`correct.go:60-105`). Times, speakers and order are not part of the request at all. The system prompt carries the rules (fix mishearings, drop stutters, change nothing else), the speech context, the dictionary terms that match this text and the dictionary notes (`correct.go:36-58`, `138-158`) — Ch. 8's `Preeya = Priya` pair is how the stage's fix is spelled right.
@@ -94,7 +112,7 @@ Proofreading once waited for the meeting to end, and each recognition chunk was 
 
 - **The summary re-reads the store**: the transcript as `Speaker：text` record lines — `Me：can Priya join Thursday`, `Speaker 1：she reviews the budget first`, and three more.
 - `26 + 38 + 31 + 15 + 31 + 4 line breaks = 145 ≤ 12,000 runes → 1 window`: the sum is the five record lines' characters plus the four line breaks between them, so the 145 is checkable on the stage.
-- **A window** is one chunk the model reads at a time. The same call at full length (constructed, about three hours) is `100,000 runes`; one bar draws it, then splits into `⌈100,000 / 12,000⌉ = 9` window boxes. This constructed input's cuts land at the 12,000-rune cap; `SummaryWindows` also cuts at sentence boundaries, so arbitrary text may not give exactly 9.
+- **A window** is one chunk the app sends at a time, set to 12,000 runes. The same call at full length (constructed, about three hours) is `100,000 runes`; one bar draws it, then splits into `⌈100,000 / 12,000⌉ = 9` window boxes. This constructed input's cuts land at the 12,000-rune cap; `SummaryWindows` also cuts at sentence boundaries, so arbitrary text may not give exactly 9.
 
 ### Formula
 
@@ -125,7 +143,7 @@ $$
 
 ### The re-read, in code
 
-`GenerateMeetingSummary` loads the meeting and its segments from the store *after* correction, so it sees whatever text is stored — corrected when correction landed, recognised when it failed (`manager_summary.go:23-31`). The record is one `Speaker：text` line per segment with a fullwidth colon (`summary.go:111-125`); labels come from `SpeakerLabel`: `me` is Me, `s1` is Speaker 1 or the name the user gave it (`summary.go:96-109`). A transcript is read in windows of `summaryWindowMax = 12,000` runes (`summary.go:15-17`).
+`GenerateMeetingSummary` loads the meeting and its segments from the store *after* correction, so it sees whatever text is stored — corrected when correction landed, recognised when it failed (`manager_summary.go:23-31`). The record is one `Speaker：text` line per segment with a fullwidth colon (`summary.go:111-125`); labels come from `SpeakerLabel`: `me` is Me, `s1` is Speaker 1 or the name the user gave it (`summary.go:96-109`). A transcript is read in windows of `summaryWindowMax = 12,000` runes (`summary.go:15-17`). It is a code constant, not the model's context, a timeout or a cost — see Step 2's constants table.
 
 ### Not expanded in this deep dive
 
@@ -180,7 +198,7 @@ $$
 
 ### The recursion, in code
 
-A transcript longer than one window is summarised hierarchically: each window's answer is trimmed to 4,000 runes and the answers are grouped and summarised again until one remains (`summary.go:15-17`, `GenerateSummary`). `groupSummaryUnits` joins units with two newline runes, so the grouping is by the joined rune count, not by the number of answers.
+A transcript longer than one window is summarised hierarchically: each window's answer is trimmed to 4,000 runes and the answers are grouped and summarised again until one remains (`summary.go:15-17`, `GenerateSummary`). `groupSummaryUnits` joins units with two newline runes, so the grouping is by the joined rune count, not by the number of answers. The 4,000 trim is a code constant in `GenerateSummary`, not the model's context, a timeout or a cost — see Step 2's constants table.
 
 ### Next
 
@@ -289,7 +307,7 @@ $$
 
 **Derived · not drawn (the over-budget path):** if the middle window in the fixture were a full 6,000 runes instead of w5's 26, the join would take w3 (35), then find 35 + 2 + 6,000 > 6,000, so it would append the 6,000-rune window's first `6,000 − 35 − 2 = 5,963` runes and stop; w6 would get no room. The stage fixture never overflows, so it only shows the fitting path.
 
-The system prompt names the transcript the primary source and the summary and chat only compressed context, and asks the model to say when the transcript does not answer (`followup.go:22-38`); the question and answer are appended to the meeting's stored chat (`manager_followup.go:38-63`). On the first question `ParseChatMessages` returns no history, so only the question is appended after the system message; later questions replay the stored chat (`followup.go:255-266`). The chapter pins `a6e2fc6d…`; the 6,000 cap and the join count runes at that revision, and every number on the stage follows it.
+The system prompt names the transcript the primary source and the summary and chat only compressed context, and asks the model to say when the transcript does not answer (`followup.go:22-38`); the question and answer are appended to the meeting's stored chat (`manager_followup.go:38-63`). On the first question `ParseChatMessages` returns no history, so only the question is appended after the system message; later questions replay the stored chat (`followup.go:255-266`). The chapter pins `a6e2fc6d…`; the 6,000 cap and the join count runes at that revision, and every number on the stage follows it. `FollowUpWindowMax` sets both the single window and the joined budget from one code constant, not the model's context, a timeout or a cost — see Step 2's constants table.
 
 ### Next
 

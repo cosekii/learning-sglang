@@ -319,7 +319,7 @@
         {/if}
       {:else if step === 1}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('CORRECT · IN BATCHES', '纠正 · 分批')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('batch = the lines one request carries', '一批 = 一个请求装的行')}</text>
+        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{phone ? t('code constant · 250 lines or 20,000 runes', '代码常量 · 250 行或 20,000 字') : t('batch = 250 lines or 20,000 runes — a code constant, not a model limit', '一批 = 250 行或 20,000 字 —— 代码常量，不是模型上限')}</text>
         {#if !phone}
           <rect x="20" y="70" width="680" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="40" y="94" class="label">{t('STORED · BEFORE CORRECTION (constructed)', '存好的终稿 · 纠正前（构造例）')}</text>
@@ -329,7 +329,7 @@
           <text x="680" y="210" text-anchor="end" class="detail">{t('the recognized text — correct reads exactly these lines', '识别原文 —— 纠正读的就是这几行')}</text>
           {#if phase >= 1}
             <rect x="20" y="236" width="680" height="76" rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="40" y="262" class="label">{t('ONE BATCH HOLDS', '一批的上限')}</text>
+            <text x="40" y="262" class="label">{t('ONE BATCH HOLDS · WHICHEVER FILLS FIRST STARTS A NEW BATCH', '一批的上限 · 谁先满谁就先分批')}</text>
             <text x="40" y="290" class="formula">{t('LINES', '行')} {VOXT_POST_MEETING_LINES} ≤ {VOXT_CORRECT_BATCH_LINES} · {t('RUNES', '正文字数')} {textSum} = {textRunes} ≤ {(VOXT_CORRECT_BATCH_RUNES / 1000).toFixed(0)},000 → 1 {t('request', '个请求')}</text>
             <text x="40" y="308" class="detail">{t('text only: no speaker labels or times; a space or punctuation mark counts too', '只算正文：不算说话人标签和时间；空格和标点也各算一个')}</text>
           {/if}
@@ -358,7 +358,7 @@
           {/each}
           {#if phase >= 1}
             <rect x="15" y="260" width="270" height="108" rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="30" y="284" class="label">{t('ONE BATCH HOLDS', '一批的上限')}</text>
+            <text x="30" y="284" class="label">{t('WHICHEVER FILLS FIRST SPLITS', '谁先满谁就分批')}</text>
             <text x="30" y="310" class="formula">{t('LINES', '行')} {VOXT_POST_MEETING_LINES} ≤ {VOXT_CORRECT_BATCH_LINES}</text>
             <text x="30" y="334" class="formula">{t('RUNES', '正文字数')} {textSum}</text>
             <text x="30" y="350" class="formula">= {textRunes} ≤ {(VOXT_CORRECT_BATCH_RUNES / 1000).toFixed(0)},000 → 1 {t('request', '个请求')}</text>
@@ -387,7 +387,7 @@
         {/if}
       {:else if step === 2}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('SUMMARIZE · READ IN WINDOWS', '总结 · 按窗读')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('window = one chunk the model reads at a time', '窗 = 模型一次读的一块')}</text>
+        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{phone ? t('window = a 12,000-rune chunk', '窗 = 12,000 字一块') : t('window = a 12,000-rune chunk the app sends at a time', '窗 = app 一次送出的一块，12,000 字')}</text>
         {#if !phone}
           <rect x="20" y="70" width="680" height="146" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="40" y="92" class="label">{t('THE SUMMARY RE-READS THE STORE', '总结重读存好的终稿')}</text>
@@ -401,7 +401,7 @@
               {#if phase < 3}
                 <rect x="20" y="254" width="680" height="70" rx="10" fill="var(--bg)" stroke="var(--gen)" stroke-width="1.5" />
                 <text x="40" y="278" class="label">{t('WINDOW 1 · 145 RUNES (FITS 12,000)', '窗 1 · 145 字（12,000 以内）')}</text>
-                <text x="40" y="302" class="detail">{t('one chunk the model can read at once', '模型一次能读的一块')}</text>
+                <text x="40" y="302" class="detail">{t('one chunk the app sends at once', 'app 一次送出的一块')}</text>
                 {#if phase >= 2}
                   <text x="40" y="352" class="label">{t('THE SAME CALL AT FULL LENGTH · 100,000 RUNES (CONSTRUCTED)', '同一场会议完整长度 · 100,000 字（构造例）')}</text>
                   <rect x="20" y="362" width="680" height="26" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -454,7 +454,7 @@
         {/if}
       {:else if step === 3}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('SUMMARIZE · SUMMARIZE AGAIN', '总结 · 再总结一次')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('nine constructed answers, just under 4,000', '九段构造答案，略低于 4,000 字')}</text>
+        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{phone ? t('answers trimmed to 4,000 · a code constant', '答案裁到 4,000 字 · 代码常量') : t('nine answers trimmed to 4,000 — a code constant, not a model limit', '九段答案裁到 4,000 字 —— 代码常量，不是模型上限')}</text>
         {#if !phone}
           <g data-answer-cards={phase >= 2 ? 1 : phase >= 1 ? 3 : longWindows}>
             {#if phase === 0}

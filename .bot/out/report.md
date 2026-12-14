@@ -17553,3 +17553,25 @@ build 137、transcript 8 steps、mobile、zh-check、deep-check、readability �
 - **硬门复跑（`BOOK=voxt`，base 4326）**：`npm run build` 137 页；`BOOK=voxt ONLY=15 node scripts/transcript.mjs http://localhost:4326/learning-sglang` 8 steps 无 flag；`BOOK=voxt ONLY=15 STEP=1 LANG=en|zh node scripts/mobile.mjs …` 360/390/430 无 break；`BOOK=voxt ONLY=15 STEP=1 npm run readability` 0；`BOOK=voxt node scripts/deep-check.mjs 15` ok（**不带 BOOK 会查第 1 本**）；`BOOK=voxt ONLY=15 BASE=… node scripts/zh-check.mjs` all clear。
 - **限制**：本模型无图像输入，PNG 未目检（几何/DOM 由 probe 断言）；冷读仍为两个本地模型角色扮演（非真人小孩），current-only 术语覆盖未验证。截图与本地地址见本轮 summary。
 - **Voxt-151 重叠修复已推，finding 保持开放待协调复审**。下一单元：**Voxt-152**。
+
+### 2026-12-14 06:34 d · Voxt-152（Ch.15 Steps 2–6：五个 cap 都是代码常量，不是模型上限）
+
+- **finding**：Voxt-152（P1 · meeting-summary-and-export Steps 2–6 五个 cap 的性质和用途不清 · 固定 `bdd7fa42` 与公开 `a6e2fc6d` 复核，开放）。`250 lines／20,000／12,000／4,000／6,000 runes` 作为既成数字出现，读者会猜成模型上下文、超时或成本上限。
+- **范围**：只修本章该 finding；没有动其他章、其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript 和本报告。
+- **源码核对（`sglang-omni origin/main@a6e2fc6d`）**：`correct.go:31-34` 的 `correctBatchLines=250`、`correctBatchRunes=20000`；`correctionBatches`（`correct.go:131-153`）在当前批已有 250 行、或下一行会让字数超过 20,000 之前切，**谁先到谁分批**。注释自陈理由为往返次数：「every extra request is another full round trip of queueing on the language model」（`correct.go:27-34`），没有模型上下文、超时或价格依据。`summary.go:15-17` 的 `summaryWindowMax=12000`；`GenerateSummary`（`summary.go:441-466`）把每段窗答案裁到 4,000 字再分组。`followup.go:11-14` 的 `FollowUpWindowMax=6000` 同时用于单窗（`SummaryWindows` 与 `trimFollowUpContext`）和前三窗合并上下文（`joinFollowUpSelectedWindows`）。
+- **舞台（R3／不假设）**：
+  - Step 2 副标题 → `batch = 250 lines or 20,000 runes — a code constant, not a model limit`（手机短版 `code constant · 250 lines or 20,000 runes`）；「一批的上限」标签 → `WHICHEVER FILLS FIRST STARTS A NEW BATCH`（手机 `WHICHEVER FILLS FIRST SPLITS`），中点名「谁先到谁分批」。
+  - Step 3 副标题 `window = one chunk the model reads at a time` → `window = a 12,000-rune chunk the app sends at a time`；窗内 detail `model can read at once` → `the app sends at once`，移除「模型读」的误导。
+  - Step 4 副标题 → `nine answers trimmed to 4,000 — a code constant, not a model limit`（手机 `answers trimmed to 4,000 · a code constant`）。
+- **双语 deep**：Step 2 新增小节 **`### Code constants · not measured model limits`**，含五常量表（`correctBatchLines` 250 行、`correctBatchRunes` 20,000、`summaryWindowMax` 12,000（Step 3）、中间答案 4,000（Step 4）、`FollowUpWindowMax` 6,000 单窗＋合并（Step 6）），并写明谁先到谁分批、代码自陈理由是往返、没有一个从模型读来、不是上下文／超时／成本；该表明确注「前三行在各自步的舞台，此步只名前两行」。Step 3／4／6 各加一句「是代码常量，不是模型上下文／超时／成本——见第 2 步常量表」。中文层同步。
+- **双语出处（MDX）**：第 2 步段落补「250 行和 20,000 字是代码常量……谁先到谁分批……代码给的理由是往返……第 3、4、6 步的 12,000、4,000、6,000 也是同一类 app 自定数」，附 `correct.go:27-34`、`131-153`。
+- **硬门（`BOOK=voxt`，base `http://localhost:4326/learning-sglang`）**：`npm run build` **137 页**；`BOOK=voxt ONLY=15 node scripts/transcript.mjs …` **8 steps 无 flag**；`BOOK=voxt ONLY=15 node scripts/mobile.mjs …` 360/390/430 **no layout breaks**；`BOOK=voxt ONLY=15 STEP=2|3|4 LANG=zh node scripts/mobile.mjs …` 3 步均 **no layout breaks**（含 SVG 字号门）；Steps 2/3/4 readability 各 **0 mechanical problems**；`BOOK=voxt node scripts/deep-check.mjs 15` **ok（8 steps）**；`BOOK=voxt ONLY=15 BASE=… node scripts/zh-check.mjs` **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **EVAL 记录**：Step 2 小学生复述——EN: *A batch holds 250 lines or 20,000 characters, whichever fills first; these are the app's own numbers, not the model's limit.* ZH：「一批最多 250 行或 20,000 字，谁先满就换下一批；这是 app 自己定的数，不是模型的上限。」Step 3 复述：「总结按 12,000 字一窗读，这 12,000 是 app 定的，不是模型的窗口。」Step 4 复述：「每段答案裁到 4,000 字再合并，这 4,000 也是 app 定的。」三处新数字均现释为代码常量。
+- **限制**：本模型无图像输入，截图（`/tmp/ls-152-shot/s2en.png`、`s3en.png`、`s4en.png`、`s2zh.png`）**未目检**，只靠 transcript 几何与 mobile 门；真人儿童冷读、本地模型冷读、真实模型／GPU 均未运行。dev server 在 4326，收尾已关。
+- **Voxt-152 已修并推，finding 保持开放待协调复审**。下一单元：**Voxt-153**（同章 Step 1 track 与 speculative overlap 未定义）。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-152，把 Ch.15 五个 cap（250 行／20,000 字纠正批、12,000 总结窗、4,000 中间答案、6,000 追问窗与合并）讲成代码常量、不是模型上限，纠正批「谁先到谁分批」。
+双语 deep 新增 `Code constants · not measured model limits` 表并回指源码；舞台与出处同步去掉「模型读」的误导。
+build 137、transcript 8 steps 无 flag、英中三宽 mobile 与三步字号门、readability、deep／zh-check 全过。
+截图 `/tmp/ls-152-shot/*.png` 未目检；真人冷读与真实模型未跑。
+已推 `origin/tutorials`；本地页 `http://localhost:4326/learning-sglang/voxt/ch/meeting-summary-and-export/?step=2`（server 已关）。下一单元 Voxt-153。
