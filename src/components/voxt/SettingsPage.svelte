@@ -20,8 +20,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'Every switch on these pages is one slot on one settings page. The page sits in the database as the row settings:app.',
-    captionZh: '设置页上的每个开关，都是同一张设置纸上的一格。这张纸放在数据库里，叫 settings:app。',
+    caption: 'Every switch is one slot on one settings page, and so is the copied prompt. The page sits in the database as the row settings:app.',
+    captionZh: '每个开关是同一张纸上的一格，抄进去的提示词也在。这张纸放在数据库里，叫 settings:app。',
   }, {
     caption: 'At start Voxt reads the page once and keeps it in memory. Every change writes the whole page back, so a database edit made meanwhile is overwritten.',
     captionZh: '启动时 Voxt 把这张纸读一遍，放进内存。每次改动都把整张纸写回去，直接改的数据库会被盖掉。',
@@ -42,8 +42,8 @@
     captionZh: '备份恢复整张纸和模型设置；恢复全部或删行会忘掉。三条路都保留钥匙串里的钥匙。',
   }];
   const ariaLabels = [{
-    en: 'The picture builds in order: a Settings window with five switches and a Shortcuts row. A second panel shows the same five values as one page, settings:app, and a database row labelled documents points at that page. The point: every switch is a slot on this one page, not a key of its own.',
-    zh: '画面按顺序形成：一个设置窗口，里面有五个开关和一行「快捷键」。第二块面板把同样的五个值画成一张纸 settings:app，一块数据库行「documents」指向这张纸。要点：每个开关都是这张纸上的格子，不是各自单独的键。',
+    en: 'The picture builds in order: a Settings window with five switches and a Shortcuts row. A second panel shows the same five values as one page, settings:app, and a database row labelled documents points at that page. The same page also holds the transcribe prompt that the zip copies. The point: every switch is a slot on this one page, not a key of its own.',
+    zh: '画面按顺序形成：一个设置窗口，里面有五个开关和一行「快捷键」。第二块面板把同样的五个值画成一张纸 settings:app，一块数据库行「documents」指向这张纸。同一张纸也装着 zip 抄走的 Transcribe 提示词。要点：每个开关都是这张纸上的格子，不是各自单独的键。',
   }, {
     en: 'The picture builds in order: the database page shows its five values and is read once into a memory copy. A switch changes in memory, then the whole page and every field are written back, not one field. Then someone edits the database mainLanguage to "en" while Voxt runs; Voxt does not see it, and the next save writes "zh" back over it.',
     zh: '画面按顺序形成：数据库那张纸显示五个值，被读一次变成内存里的副本。一个开关在内存里改动，然后把整张纸、所有格子都写回去，不是只写一个。接着有人在运行期间把数据库的 mainLanguage 改成 "en"；Voxt 看不到这个改动，下一次保存把 "zh" 写回去盖掉它。',
@@ -187,6 +187,7 @@
               <text x="360" y={128 + i * 30} class="mono">{k}: {v}</text>
             {/each}
             <text x="360" y="310" class="detail">{t('each switch is one slot here', '每个开关在这里是一个格子')}</text>
+            <text x="360" y="330" class="detail">{t('+ the copied prompt lives here too', '+ 抄进去的提示词也在')}</text>
           {/if}
           {#if phase >= 2}
             <line x1="326" y1="255" x2="342" y2="255" stroke="var(--muted)" stroke-width="2" marker-end="url(#sp-arrow)" />
@@ -212,6 +213,7 @@
             {#each pageLines as [k, v], i}
               <text x="28" y={356 + i * 28} class="mono">{k}: {v}</text>
             {/each}
+            <text x="28" y="488" class="detail">{t('+ the copied prompt lives here too', '+ 抄进去的提示词也在')}</text>
             <text x="28" y="508" class="tag">{t('every switch is a slot here', '每个开关都是这里的格子')}</text>
           {/if}
           {#if phase >= 3}

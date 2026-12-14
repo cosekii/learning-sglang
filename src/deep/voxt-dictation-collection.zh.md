@@ -89,11 +89,11 @@
 
 ### 图上是什么
 
-- 字幕从第一相位、勾同意之前就在：`你打的提示词「Preeya」→ 这个词也会进 zip`。提示词是你在设置里存的额外指令；设置快照会抄它，所以里面的一个词会出去，即使词条字段没进。`127.0.0.1` 是 Ch. 5 Step 2 讲的本机地址（请求留在本机）；`prompt` 是 Ch. 6 Step 3 定义的「完整的说明加输入」。
+- 字幕从第一相位、勾同意之前就在：`你打的提示词原样抄：「Preeya」、网址、钥匙都会进`。提示词是你在设置里存的额外指令；设置快照会逐字抄它，所以写进去的名字、网址或钥匙会进 zip，即使专门的字段不进。`127.0.0.1` 是 Ch. 5 Step 2 讲的本机地址（请求留在本机）；`prompt` 是 Ch. 6 Step 3 定义的「完整的说明加输入」。
 - 本机页面列出三个条目，先都勾上；取消勾选其中一个，这行的副标题写 `没选 · 不进 zip`。
 - 代号栏填上 `ljx`，同意框写 `我同意：录音 · 文字 · 应用信息`；Pack 按钮在取消前写 `打包 · 选 3 条`，取消后写 `打包 · 选 2 条`。
 - zip 里同时出现 `audio/<id>.wav`、`entries.jsonl` 和 `manifest.json`；manifest 那行写 `授权 · 计数 · 设置`，哈希行写 `SHA-256：录音 + entries.jsonl`，entries 行写 `entries：app · 标签 · 规则 · 模型 · 计时`，设置行写 `设置：开关 · 语言 · 模型`、`自定义提示词 · 场景提示词` 和 `提示词可能和旧条目不同`。
-- 最后一行列出 zip 里永远没有的东西：词条清单本身（词条、别名和备注这个字段）、选中的文字、翻译/改写、备注、会议、服务地址、API key、错误信息，并注明你打的提示词仍可能带着一个词。
+- 最后一行说 zip 不进这些专门的字段：选中的文字、翻译/改写、备注、会议、词条清单、服务地址、API key、错误信息；再问这些开关和抄进去的提示词放在哪里，由下一章第一步回答。
 
 ### 代入图上的数
 
@@ -106,7 +106,7 @@
 
 ### 代码里
 
-页面服务绑在 `127.0.0.1` 的随机端口上，只回应 `Host` 对得上的请求，所以被 DNS 重绑的名字读不到它（`Voxt/scripts/collect-dictations.py:368-430,531-532`）。`write_bundle` 用 `[A-Za-z0-9_-]{1,32}` 检查代号，把选中的录音写成 `audio/<id>.wav`（存储、不重新压缩），把它的 SHA-256 放进 `files`；把导出字段加上 `asr_status`、`llm_status` 和音频哈希写进 `entries.jsonl`，`entries.jsonl` 的 SHA-256 也放进 `files`。`manifest.json` 装 schema 和 collector 版本、Voxt 版本、代号、导出时间、授权原文、计数、`files` 映射和设置快照；`manifest.json` 自己不在 `files` 里，也没有哈希（`collect-dictations.py:322-365`）。导出字段是 `id`、`app_bundle`、`app_name`、`url_host`、`rule_id`、`rule_name`、`rule_source`、`raw_text`、`result`、语音和语言模型的 provider 与模型 id、`audio_ms`、`sent_ms`、`asr_ms`、`llm_ms`、`total_ms`、`dsp` 和 `gain_db`（`collect-dictations.py:71-100`）。`record()` 另外写 `created_at`（ISO 时间）、`delivery`、`audio` 里的归档路径和 `audio_sha256`（`collect-dictations.py:310-319`）。设置快照是现在取的，不是条目里的：Voxt 不按条存提示词或完整的整理设置快照，所以它可能和塑造旧条目的设置不同；历史本身仍保留 provider／模型 id、规则数据、`dsp` 和 `gain_db`（`collect-dictations.py:175-215`）。它装着 Transcribe 的开关（含自定义提示词）、语言、词典开关、app 增强的启用标记、每个 provider 的 id 和模型，以及命中组的场景 id、名字和提示词；服务地址、词典词条和备注不进（`collect-dictations.py:175-215`）。授权原文写明四样：录音、识别原文、交付文字和应用信息（`collect-dictations.py:33`）。文档列出 zip 永远不放的东西：选中的文字、翻译或改写条目、从 Voxt 1.x 导入的条目、备注、会议、词典词条、服务地址、API key、错误信息，以及结果被贴进去的那个 app（`Voxt/docs/dictation-collection.md`）。它的「词典词条」指结构化的词条字段：设置快照仍会抄自定义提示词和命中的场景提示词，所以写在这些提示词里的一个词照样会进 zip（`collect-dictations.py:175-215,70`）。
+页面服务绑在 `127.0.0.1` 的随机端口上，只回应 `Host` 对得上的请求，所以被 DNS 重绑的名字读不到它（`Voxt/scripts/collect-dictations.py:368-430,531-532`）。`write_bundle` 用 `[A-Za-z0-9_-]{1,32}` 检查代号，把选中的录音写成 `audio/<id>.wav`（存储、不重新压缩），把它的 SHA-256 放进 `files`；把导出字段加上 `asr_status`、`llm_status` 和音频哈希写进 `entries.jsonl`，`entries.jsonl` 的 SHA-256 也放进 `files`。`manifest.json` 装 schema 和 collector 版本、Voxt 版本、代号、导出时间、授权原文、计数、`files` 映射和设置快照；`manifest.json` 自己不在 `files` 里，也没有哈希（`collect-dictations.py:322-365`）。导出字段是 `id`、`app_bundle`、`app_name`、`url_host`、`rule_id`、`rule_name`、`rule_source`、`raw_text`、`result`、语音和语言模型的 provider 与模型 id、`audio_ms`、`sent_ms`、`asr_ms`、`llm_ms`、`total_ms`、`dsp` 和 `gain_db`（`collect-dictations.py:71-100`）。`record()` 另外写 `created_at`（ISO 时间）、`delivery`、`audio` 里的归档路径和 `audio_sha256`（`collect-dictations.py:310-319`）。设置快照是现在取的，不是条目里的：Voxt 不按条存提示词或完整的整理设置快照，所以它可能和塑造旧条目的设置不同；历史本身仍保留 provider／模型 id、规则数据、`dsp` 和 `gain_db`（`collect-dictations.py:175-215`）。它装着 Transcribe 的开关（含自定义提示词）、语言、词典开关、app 增强的启用标记、每个 provider 的 id 和模型，以及命中组的场景 id、名字和提示词；服务地址、词典词条和备注不进（`collect-dictations.py:175-215`）。授权原文写明四样：录音、识别原文、交付文字和应用信息（`collect-dictations.py:33`）。文档列出 zip 不放的字段：选中的文字、翻译或改写条目、从 Voxt 1.x 导入的条目、备注、会议、词典词条、服务地址、API key、错误信息，以及结果被贴进去的那个 app（`Voxt/docs/dictation-collection.md`）。这些名字指专门的结构化字段：设置快照仍会逐字抄自定义提示词和命中的场景提示词，所以写在这些提示词里的一个词、一个网址或一把钥匙照样会进 zip（`collect-dictations.py:175-215,70`）。例如自定义提示词 `Use https://api.example.com with key sk-demo` 原样被抄，那个网址和那把钥匙都会进 `manifest.json`，即使服务地址和 API key 字段不进。
 
 ### 接下来
 

@@ -17980,37 +17980,20 @@ build 137、transcript 无差异、mobile、三步中文字号门、zh-check、r
 build 137、transcript 无差异、mobile、中文三宽字号门、zh-check、readability 6/8/9、deep-check 全过；教程源码与本报告同一 `[d]` 提交推送。
 无图像输入，以上为 DOM 几何/属性断言，真实儿童冷读与终验收待协调/主人；Voxt-154 保持开放，下一单元 Voxt-155。
 
-### 2026-12-14 12:45 d · Voxt-155 二次复审修正（顺序冷读 + 探针锁死）
+### 2026-12-14 13:05 d · Voxt-155 三次复审修正（ZIP 字段边界 + 章末交接 + 评分口径）
 
-- **两项收尾**：① 按 `sequential: all previous ready chapters + current transcript`（EVAL.md:183）重做冷读，撤回无依据的两个洞与 R3 扣分；② 给 consent 框加稳定 `data-consent-box`／`data-ticked`，探针改为锁死本次 finding 的每个字段。本提交含 deep 回指与组件 hook，不是 score-only。
-- **源码复核（`sglang-omni origin/main`）**：`Voxt/scripts/collect-dictations.py:175-215` 的 `settings_snapshot` 抄 `transcribe` 设置（含 `prompt`，`:70`）与命中组 `scenes[].prompt`（`:209`），所以提示词里的词会进 `manifest.json`；`Voxt/docs/dictation-collection.md` 的 `dictionary terms` 只指结构化字段。结论不变。
-- **① 顺序冷读（覆盖此前 ready 章 + 本步 transcript）**：
-  - `127.0.0.1`：`transcript/voxt/language-model-connection.md:35-53`（Ch. 5 Step 2）已写「127.0.0.1 时请求留在本机」，不是本步新词。
-  - `prompt`：`transcript/voxt/compose-and-cleanup.md:63-75`（Ch. 6 Step 3）已写 `prompt = the complete instructions and input`，不是本步新词。
-  - `16 kHz mono PCM`：Ch. 3 `microphone-to-voice-frames` 已讲清采样与 PCM16 帧。
-  - `Preeya`：Ch. 8 `personal-dictionary` 的 `Preeya = Priya` 例子，读过前文可知。
-  - 逐问核答：zip 内容（本步三文件＋哈希）、为何词条不进而 Preeya 进（本步字幕与末行）、Preeya 是谁（前章）均在本步或已过 ready 章找到答案。**冷读洞 0**，舞台不重复补这些定义。
-- **① 评分更正（R3＝新词大白话，R5＝数字有感觉）**：
-  - R1 **2**：「打包送录音前先勾要送的；词条清单不送，但你打的提示词里有 Preeya，这个词会一起进 zip。」
-  - R2 **1**：本步只有一个动作问题「什么进 zip」，但同屏仍带 zip／manifest／SHA-256／entries.jsonl／alias／consent／custom prompt 多个新标签，超过 1 个新词。
-  - R3 **2**：`manifest／SHA-256／alias／consent` 由脚注当场解释，`entries.jsonl` 有 `one line per item`；`127.0.0.1`（Ch.5 Step2）、`prompt`（Ch.6 Step3）、`PCM`（Ch.3）在顺序范围内已解释。
-  - R4 **2**：英文两句（11／16 词）、中文两句（≤25 字），readability 0。
-  - R5 **2**：本步无需要「感觉」的大数；`1–32` 是代号上下界、`16 kHz` 是录音单位，来源在 deep。
-  - R6 **2**：相位逐组 reveal，焦点框跟随；六组早／末两态与文本差集为证。
-  - **易读分 11/12**，只剩 **R2=1**。按 EVAL.md:61 两轮（修复＋复评）仍卡住，记录阻塞、本章保持 `ready:false`，换下一单元；**不把 Step 4 写成已通过**。
-- **① 12 项评分卡（0–24）**：动机 2、无假设 **2**（顺序范围已覆盖 `127.0.0.1`／`prompt`／`PCM`／`Preeya`）、数字有源 2、图自己说话 2、颜色一义 2、前后对比 2、步步相连 **1**（末步停在 never 清单，没有把问题交给下一章）、无修辞 2、深度说明 2、事实对 2、中文说人话 2、深入讲解完整 2 → **23/24**。仍非完成分（EVAL.md:7,61）。
-- **② 探针锁死本次 finding（`.bot/out/voxt25-s4-probe.mjs`）**：
-  - 给桌面与手机的同意框加 `data-consent-box` 与 `data-ticked={phase>=2}`。
-  - early（phase 0）：断言 `data-ticked="false"`（同意尚未勾选），且可见文本含 `Preeya` 与后果词（`leaves`／`走`／`进 zip`）。
-  - final：断言 `the dictionary list`／`词条清单`、`custom prompt · scene prompts`／`自定义提示词 · 场景提示词`、含 `Preeya` 且带 `leaves in the zip`／`进 zip`、`entries.jsonl`、`manifest.json` 全部在；并断言旧错词 `dictionary terms`／`词典词条` 不在。
-  - 六组（英中桌面 1440×900 ＋ 中文手机 390×844 × direct／prev）**6/6 通过、0 failure**；每组的 `consentTicked=false`、`list/prompts/example/jsonl/manifest=true`、`noOld=true`，结果与新 PNG 存在 `.bot/out/voxt25-s4/`。
-- **② 动画证据矩阵**：六组 early phase＝0、final phase＝5；末态较 phase 0 新增 19 条文本（`left out · not packed`、`ljx`、`Pack · 2 selected`、`audio/<id>.wav`、`entries.jsonl`、`manifest.json`、`SHA-256…`、`settings…`、`custom prompt · scene prompts`、`NEVER IN THE ZIP`、never 两行等）。PNG 12 张供协调／主人查看；本模型无图像输入，未写「已看图」。
-- **deep 回指**：双语 Step 4 `On the stage／图上是什么` 补一句：`127.0.0.1` 见 Ch. 5 Step 2，`prompt` 见 Ch. 6 Step 3；不改舞台文字，不重复定义。
-- **硬门（dev `http://localhost:4328/learning-sglang`，临时 `astro.config` 覆盖 cacheDir 与 `server.fs.allow` 跑完已还原；`src/voxt/chapters.ts` 临时 `ready:true` 跑门后已还原 `ready:false`）**：build **137 页**；transcript **4 steps** 无 flag、`transcript/voxt/dictation-collection.md` 与生成一致；readability **0**；`deep-check 25` ok；`zh-check` all clear；三宽 mobile **no breaks**；`STEP=4 LANG=zh` 三宽字号门通过；`git diff --check` 通过；第 1 本受保护英文路径零 diff。
-- **范围与限制**：只改 Voxt Ch.25 Step 4 的 deep、组件测试 hook 与探针；`transcript/README.md` 因 `ready:false` 已还原。未跑真实 Voxt／collector／模型／音频评测。
-- **保持开放**：`Voxt-155` 隐私边界子项已修、待协调复评；Step 4 易读 11/12 仅剩 R2，按两轮规则记录阻塞，本章 `ready:false`。下一单元 **Voxt-156（compose-and-cleanup Step 5）**。
+- **三项 blocking 的回应**：① 把整个排除列表收窄到「专门字段」，并在 consent 前警告提示词逐字复制、可含名字／网址／钥匙；② 给 Step 4 补章末问题，并由下一章 Ch.26 `settings-page` Step 1 回答；③ #4／#5 因无图像输入保持 **unrun**，不再报 23/24；#7 因交接补上改为 2。本提交含组件、deep、MDX、transcript、探针，不是 score-only。
+- **① ZIP 字段边界（`DictationCollection.svelte`）**：字幕（桌面 `a prompt you typed is copied as-is: "Preeya", a URL, a key all go`；手机 `prompt copied as-is: "Preeya", a URL, a key go`；中文「你打的提示词原样抄：「Preeya」、网址、钥匙都会进」）从 phase 0、同意之前就在。排除块标题由 `NEVER IN THE ZIP` 改为 `THE ZIP LEAVES OUT THESE FIELDS`／`这些字段不进 zip`；桌面列出 selected text／Translate·Rewrite／notes／meetings、dictionary list／provider addresses／API keys／errors；手机分三行同列这些字段（含 `provider addresses · API keys`／`服务地址 · API key`）。不再声称地址或钥匙永不出现在 zip。
+- **① 源码依据**：`Voxt/scripts/collect-dictations.py:175-215` 的 `settings_snapshot` 逐字复制 `transcribe.prompt`（`TRANSCRIBE_SETTINGS` 含 `prompt`，`:70`）与命中组 `scenes[].prompt`（`:209`），不过滤 URL／key；因此 `Use https://api.example.com with key sk-demo` 会把地址和钥匙写进 `manifest.json`。双语 deep `In code／代码里` 与 MDX 正文加入这个构造例；MDX 两种语言都在 `.i18n-en`／`.i18n-zh` 内。
+- **① 探针锁死（`.bot/out/voxt25-s4-probe.mjs`）**：桌面与手机同意框加 `data-consent-box`／`data-ticked`。early（phase<2）断言 `data-ticked=false`、字幕含 `copied as-is／原样抄`、`Preeya`、`URL／网址`、`key／钥匙`。final 断言标题是 `LEAVES OUT THESE FIELDS／这些字段不进` 且不含 `NEVER`／`永远没有`，并断言 `provider addresses／服务地址`、`API keys／API key`、`dictionary list／词条清单`、`custom prompt · scene prompts／自定义提示词 · 场景提示词`、章末问题、`entries.jsonl`、`manifest.json` 全在；再读 `.i18n-en`／`.i18n-zh` 断言构造例 `api.example.com` 与 `sk-demo` 存在。六组（英中桌面 1440×900 ＋ 中文手机 390×844 × direct／prev）**6/6、0 failure**，结果与新 PNG 存 `.bot/out/voxt25-s4/`。
+- **② 章末交接**：Step 4 最后一行（桌面 y=522／手机 y=878）显示 `so where do those switches and copied prompts live?`／「这些开关和抄进去的提示词，到底放在哪里？」；caption 第二句改为同一问题（英文 11 词、中文 ≤25 字，readability 0），ARIA 与双语 deep `On the stage`、`Next` 同步。下一章 **Ch.26 `settings-page` Step 1** 回答：caption 写 `Every switch is one slot on one settings page, and so is the copied prompt.`，舞台在 settings:app 面板加 `+ the copied prompt lives here too`／`+ 抄进去的提示词也在`（桌面 y=330、手机 y=488），ARIA、双语 deep 与 MDX 补同一句，并指出 `features.transcribe.prompt` 在同一 `settings:app` 文档里。Ch.26 原为 `ready:true`，最终树保持 `true`。
+- **③ 评分口径更正（EVAL.md:44-45,100）**：本模型无图像输入，**#4（图自己说话）与 #5（颜色一个意思）标 unrun**，不报 23/24。非视觉十项（#1、#2、#3、#6、#7、#8、#9、#10、#11、#12）逐项：2、2、2、2、2、2、2、2、2、2 → **20/20（仅十项）**；#7 由 1 改 2 的依据是本轮补上的可见章末问题与下一章首步回答。整章仍不因这十项算完成。
+- **易读 R1–R6**：R1 2、R2 **1**、R3 2、R4 2、R5 2、R6 2 → **11/12**，只剩 R2（同屏新标签超过 1 个）。按 EVAL.md:61 两轮（修复＋复评）仍卡住，记录阻塞、本章保持 `ready:false`，换下一单元；不写成通过。顺序冷读按 `all previous ready chapters + current transcript` 复核：`127.0.0.1`（Ch.5 Step 2）、`prompt`（Ch.6 Step 3）、`PCM`（Ch.3）、`Preeya`（Ch.8）均已解释，冷读洞 0。
+- **硬门（build 用 `.bot/out/astro-k2.mjs`；dev 临时 `astro.config` 覆盖 cacheDir 与 `server.fs.allow`，跑完已还原；`dictation-collection` 临时 `ready:true` 跑门后还原 `false`，`settings-page` 保持原 `true`）**：`npx astro build --config .bot/out/astro-k2.mjs` **137 页**（普通 `npm run build` 在本线因 `node_modules` 指向协调 checkout 报 `EPERM`，不作为通过依据）；`BOOK=voxt ONLY=25/26 npm run transcript` 分别为 **4／7 steps** 无 flag；readability 两章 **0**；`deep-check 25/26` ok；`zh-check` 两章 all clear；三宽 mobile 两章 no breaks；`STEP=4 LANG=zh`（25）与 `STEP=1 LANG=zh`（26）字号门通过；`git diff --check` 通过；第 1 本受保护英文路径零 diff。
+- **范围与限制**：改 Voxt Ch.25 Step 4 与 Ch.26 Step 1（后者仅补交接回答）；`transcript/README.md` 已核对无本线误增。本模型无图像输入，PNG 未目检；未跑真实 Voxt／collector／模型／音频评测。
+- **保持开放**：`Voxt-155` 待协调复评；Step 4 易读 11/12 仅剩 R2，按两轮规则记录阻塞、本章 `ready:false`。下一单元 **Voxt-156（compose-and-cleanup Step 5）**。
 
-**本轮总结（≤5 行）**：按 sequential 范围重做冷读：`127.0.0.1`（Ch.5 Step2）、`prompt`（Ch.6 Step3）、`PCM`（Ch.3）、`Preeya`（Ch.8）均已在前文解释，撤回 2 洞与 R3 扣分；易读改 **11/12**（仅 R2=1）、12 项 **23/24**。
-R2 按 EVAL 两轮规则记录阻塞，本章保持 `ready:false`，不写成通过；双语 deep 补 Ch.5 Step2／Ch.6 Step3 回指。
-探针加 `data-consent-box`／`data-ticked`，early 断言未勾选，final 断言词条清单、custom／scene prompts、Preeya 反例、entries.jsonl、manifest.json 全在且旧错词不在；六组 6/6、0 failure，新 PNG 与 result 存 `.bot/out/voxt25-s4/`。
-build 137、transcript 4 步无 flag、readability 0、deep-check、zh-check、三宽 mobile 与中文字号门全过；教程源码、deep、探针与本报告同一 `[d]` 提交推送；下一单元 Voxt-156。
+**本轮总结（≤5 行）**：修三项：ZIP 排除列表收窄到专门字段，consent 前警告提示词逐字复制可带名字／网址／钥匙，桌面与手机都画出 provider addresses／API keys；探针 early 断言未勾选＋逐字警告，final 断言字段、prompts、章末问题、entries.jsonl／manifest.json 与构造例 `sk-demo`，六组 6/6。
+补章末问题「这些开关和抄进去的提示词放在哪里？」，由 Ch.26 `settings-page` Step 1 的 settings:app 面板与 `features.transcribe.prompt` 回答；#7 改 2，仍只有 R2=1，易读 11/12、本章 `ready:false`。
+评分口径更正：#4／#5 因无图像输入 unrun，不报 23/24；非视觉十项 20/20。
+build `npx astro build --config .bot/out/astro-k2.mjs` 137 页、两章 transcript（4／7 步）无 flag、readability 0、deep-check、zh-check、三宽 mobile 与中文字号门全过；教程源码、deep、MDX、transcript、探针与本报告同一 `[d]` 提交推送；下一单元 Voxt-156。

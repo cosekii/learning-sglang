@@ -13,7 +13,7 @@ export const deep = await deepFor('voxt-settings-page');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-Every switch on Voxt's settings pages is one field of one JSON document. It is stored in the database `voxtnew.db`, in the `documents` table, under the key `settings:app` (`Voxt/internal/settings/service.go:16`, `Voxt/docs/settings.md:9`). This chapter's page is a constructed document with `privacy.keepHistory`, `privacy.keepAudio`, `appearance.scale`, `appearance.windowTransparency` and `appearance.openingMillis`; the defaults are a fresh install's values (`Voxt/internal/settings/settings.go:379-384`).
+Every switch on Voxt's settings pages is one field of one JSON document. It is stored in the database `voxtnew.db`, in the `documents` table, under the key `settings:app` (`Voxt/internal/settings/service.go:16`, `Voxt/docs/settings.md:9`). This chapter's page is a constructed document with `privacy.keepHistory`, `privacy.keepAudio`, `appearance.scale`, `appearance.windowTransparency` and `appearance.openingMillis`; the defaults are a fresh install's values (`Voxt/internal/settings/settings.go:379-384`). The cleanup prompt (`features.transcribe.prompt`) is a field of the same document, so it lives in this row too, which is how the collection script copies it into `manifest.json` (Ch. 25 Step 4).
 
 Step 2 reads and writes. `Open` reads the document once at start and keeps it in memory (`service.go:78-97`); `Update` clones the current page, normalizes it, marshals the whole document and writes it back (`service.go:112-141`). So a change made directly in the database while Voxt runs is not seen, and the next change from the app overwrites it (`docs/settings.md:19`).
 
@@ -36,7 +36,7 @@ Source revision: `sglang-omni origin/main@3ca67c18c90233017d7f6aae9a1d6cd70e2319
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-Voxt 设置页上的每个开关，都是同一份 JSON 文档里的一个字段。它存在数据库 `voxtnew.db` 的 `documents` 表里，键是 `settings:app`（`Voxt/internal/settings/service.go:16`、`Voxt/docs/settings.md:9`）。本章的文档是构造的，用了 `privacy.keepHistory`、`privacy.keepAudio`、`appearance.scale`、`appearance.windowTransparency` 和 `appearance.openingMillis`；默认值是全新安装的值（`Voxt/internal/settings/settings.go:379-384`）。
+Voxt 设置页上的每个开关，都是同一份 JSON 文档里的一个字段。它存在数据库 `voxtnew.db` 的 `documents` 表里，键是 `settings:app`（`Voxt/internal/settings/service.go:16`、`Voxt/docs/settings.md:9`）。本章的文档是构造的，用了 `privacy.keepHistory`、`privacy.keepAudio`、`appearance.scale`、`appearance.windowTransparency` 和 `appearance.openingMillis`；默认值是全新安装的值（`Voxt/internal/settings/settings.go:379-384`）。整理提示词（`features.transcribe.prompt`）是同一份文档里的字段，所以也在这行里；收藏脚本就是因此把它抄进 `manifest.json`（Ch. 25 Step 4）。
 
 第 2 步讲读和写。`Open` 在启动时读一次文档，放进内存（`service.go:78-97`）；`Update` 复制当前页、规范化、把整份文档序列化后写回（`service.go:112-141`）。所以运行期间直接改数据库不会被看到，下一次从 app 改动会把它盖掉（`docs/settings.md:19`）。
 

@@ -1,17 +1,18 @@
 ## 第 1 步 · 一张纸，装着所有开关
 
-> **一句话：** Voxt 设置页上的每个开关，都是同一张设置纸上的一个格子；这张纸在数据库里，键是 `settings:app`。
+> **一句话：** Voxt 设置页上的每个开关，都是同一张设置纸上的一个格子；抄走的整理提示词也在这张纸上；这张纸在数据库里，键是 `settings:app`。
 
 ### 图上是什么
 
 - **设置窗口**列出五个开关：保留历史（关）、保留录音（开）、界面大小（110%）、开场动画（3 秒）、语言（中文），另有一行「快捷键」。这些选项是本章构造的。
 - **一张纸**把同样的选择写成带名字的格子：`keepHistory: false`、`keepAudio: true`、`scale: 1.1`、`openingMillis: 3000`、`mainLanguage: "zh"`。
 - **数据库**的 `documents` 表里有一行，键是 `settings:app`；这一行的内容就是那张纸。
+- **抄走的提示词**也在这张纸上：`+ 抄进去的提示词也在` 那行标出，评测 zip 抄的 Transcribe 提示词是这里的另一格，不另存一份。
 - 这一步的要点：开关是同一张纸上的格子，不是几百个各自独立的偏好。
 
 ### 代码里
 
-文档的键是 `settings:app`（`Voxt/internal/settings/service.go:16`），它是 store 的 `documents` 表里的一份 JSON 文档（`Voxt/docs/settings.md:9`）。文档的形状是 `Settings`（`Voxt/internal/settings/settings.go`），`Privacy.KeepHistory` 和 `Privacy.KeepAudio` 在 `:106-107`，外观字段在旁边。
+文档的键是 `settings:app`（`Voxt/internal/settings/service.go:16`），它是 store 的 `documents` 表里的一份 JSON 文档（`Voxt/docs/settings.md:9`）。文档的形状是 `Settings`（`Voxt/internal/settings/settings.go`），`Privacy.KeepHistory` 和 `Privacy.KeepAudio` 在 `:106-107`，外观字段在旁边。整理提示词是同一份文档里的字段（`Features.Transcribe.Prompt`），所以也在这行里，收藏脚本因此能把它读回 `manifest.json`（Ch. 25 Step 4）。
 
 ### 下一步
 

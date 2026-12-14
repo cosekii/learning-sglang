@@ -29,8 +29,8 @@
     caption: 'The export script reads the database without writing. It keeps finished Transcribe entries with text and a recording, and counts the rest.',
     captionZh: '导出脚本只读数据库，不写入。只留完成的识别条目：有文字、有录音；其他都计数。',
   }, {
-    caption: 'The page lists entries; untick what you do not share, set an alias and consent. Pack one zip: your dictionary list stays out, but a prompt can name a word.',
-    captionZh: '页面列出条目，取消不要分享的，填代号、勾同意。打包时词条清单不进，但你写的提示词可能带同一个词。',
+    caption: 'The page lists entries; untick what you do not share, set an alias and consent. Pack one zip: where do its switches and copied prompts live?',
+    captionZh: '页面列出条目，取消不要分享的，填代号、勾同意。打成一个 zip：这些开关和抄进去的提示词到底放在哪里？',
   }];
   const ariaLabels = [{
     en: 'The picture builds one benchmark item from three parts, each filling in place: the recording shows a waveform and 32,000 bytes, the recognised text fills, and the delivered text fills. A counter goes from zero to three parts, the outer card groups them into one item, and a dashed box marks that the item stays on this Mac until the person hands in a zip.',
@@ -42,8 +42,8 @@
     en: 'The picture builds in order: the database file with a read-only lock; rows queue up; each row moves to a verdict chip and a counter. One finished Transcribe row with text and a recording reads IN; four other rows read left out with reasons: not Transcribe, imported from Voxt 1.x, not done, and no saved recording. The counters show one in and four left out.',
     zh: '画面按顺序形成：带只读锁的数据库文件；一行行记录进入队列；每行走到一个判定小框并更新计数。一行完成、有文字、有录音的 Transcribe 判为「收」；另外四行判为「不收」并给出原因：不是 Transcribe、从旧版 Voxt 导入、没完成、没存录音。计数显示收 1 条、不收 4 条。',
   }, {
-    en: 'The picture builds in order. The subtitle stays up from the start, before the consent box: a prompt you typed with `Preeya` leaves that word in the zip. Then the local page lists three entries, each ticked; one entry is unticked; an alias is typed and the consent box is ticked, covering the recording, text and app info; Pack becomes enabled; the zip fills with audio/<id>.wav, entries.jsonl and manifest.json. The manifest holds hashes for the recordings and entries.jsonl, and the current settings, including the custom prompt and the matched scene prompts. A last line lists what is never in the zip: the dictionary list itself (not every use of a word, since a prompt you typed can still contain one), plus selected text, Translate/Rewrite, notes, meetings, provider addresses, API keys and errors.',
-    zh: '画面按顺序形成。字幕从一开始、勾同意之前就在：你打的提示词里有「Preeya」，这个词会进 zip。然后本机页面列出三个条目，先都勾上；取消勾选其中一个；填上代号、勾选同意，授权范围是录音、文字和应用信息；Pack 变成可点；zip 里同时出现 audio/<id>.wav、entries.jsonl 和 manifest.json。manifest 存的是录音和 entries.jsonl 的哈希，以及当前设置，包括自定义提示词和命中的场景提示词；最后一行列出 zip 里永远没有的东西：词条清单本身（不是每个词都不出现，因为打的提示词里仍可能带着一个），以及选中的文字、翻译/改写、备注、会议、服务地址、API key 和错误信息。',
+    en: 'The picture builds in order. The subtitle stays up from the start, before the consent box: a prompt you typed is copied as-is, so a name like `Preeya`, a web address or a key can all go. Then the local page lists three entries, each ticked; one entry is unticked; an alias is typed and the consent box is ticked, covering the recording, text and app info; Pack becomes enabled; the zip fills with audio/<id>.wav, entries.jsonl and manifest.json. The manifest holds hashes for the recordings and entries.jsonl, and the current settings, including the custom prompt and the matched scene prompts. A last line says the zip leaves out dedicated fields (selected text, Translate/Rewrite, notes, meetings, dictionary list, provider addresses, API keys and errors), then asks where those switches and the copied prompts live.',
+    zh: '画面按顺序形成。字幕从一开始、勾同意之前就在：你打的提示词原样抄，名字如「Preeya」、网址或钥匙都可能进。然后本机页面列出三个条目，先都勾上；取消勾选其中一个；填上代号、勾选同意，授权范围是录音、文字和应用信息；Pack 变成可点；zip 里同时出现 audio/<id>.wav、entries.jsonl 和 manifest.json。manifest 存的是录音和 entries.jsonl 的哈希，以及当前设置，包括自定义提示词和命中的场景提示词；最后一行说 zip 不进这些专门的字段（选中的文字、翻译/改写、备注、会议、词条清单、服务地址、API key、错误信息），再问这些开关和抄进去的提示词放在哪里。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -88,7 +88,7 @@
     [{ x: 15, y: 70, w: 270, h: 360 }, { x: 28, y: 110, w: 244, h: 100 }, { x: 28, y: 220, w: 244, h: 90 }, { x: 28, y: 320, w: 244, h: 90 }, { x: 15, y: 440, w: 270, h: 24 }, { x: 15, y: 470, w: 270, h: 150 }],
     [{ x: 15, y: 64, w: 270, h: 170 }, { x: 15, y: 64, w: 270, h: 170 }, { x: 15, y: 250, w: 270, h: 200 }, { x: 15, y: 466, w: 270, h: 170 }, { x: 15, y: 466, w: 270, h: 170 }, { x: 15, y: 640, w: 270, h: 40 }],
     [{ x: 15, y: 64, w: 270, h: 80 }, { x: 15, y: 156, w: 270, h: 84 }, { x: 15, y: 156, w: 270, h: 84 }, { x: 15, y: 244, w: 270, h: 84 }, { x: 15, y: 332, w: 270, h: 84 }, { x: 15, y: 504, w: 270, h: 84 }, { x: 15, y: 598, w: 270, h: 60 }],
-    [{ x: 15, y: 64, w: 270, h: 380 }, { x: 15, y: 92, w: 270, h: 80 }, { x: 15, y: 344, w: 270, h: 100 }, { x: 15, y: 344, w: 270, h: 100 }, { x: 15, y: 460, w: 270, h: 304 }, { x: 15, y: 764, w: 270, h: 112 }],
+    [{ x: 15, y: 64, w: 270, h: 380 }, { x: 15, y: 92, w: 270, h: 80 }, { x: 15, y: 344, w: 270, h: 100 }, { x: 15, y: 344, w: 270, h: 100 }, { x: 15, y: 460, w: 270, h: 304 }, { x: 15, y: 764, w: 270, h: 116 }],
   ] : [
     [{ x: 20, y: 84, w: 680, h: 230 }, { x: 36, y: 130, w: 200, h: 96 }, { x: 256, y: 130, w: 200, h: 96 }, { x: 476, y: 130, w: 200, h: 96 }, { x: 20, y: 320, w: 680, h: 26 }, { x: 20, y: 350, w: 680, h: 104 }],
     [{ x: 20, y: 84, w: 300, h: 180 }, { x: 20, y: 84, w: 300, h: 180 }, { x: 340, y: 84, w: 360, h: 180 }, { x: 20, y: 290, w: 680, h: 120 }, { x: 20, y: 290, w: 680, h: 120 }, { x: 20, y: 424, w: 680, h: 28 }],
@@ -326,7 +326,7 @@
         {/if}
       {:else if step === 3}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('PICK, PACK, SEND', '挑一挑，打包，送出')}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{phone ? t('a typed prompt: "Preeya" → word leaves in zip', '你打的提示词「Preeya」→ 这个词也会进 zip') : t('a prompt you typed: "Preeya" → that word leaves in the zip', '你打的提示词「Preeya」→ 这个词也会进 zip')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{phone ? t('prompt copied as-is: "Preeya", a URL, a key go', '提示词原样抄：「Preeya」、网址、钥匙都会进') : t('a prompt you typed is copied as-is: "Preeya", a URL, a key all go', '你打的提示词原样抄：「Preeya」、网址、钥匙都会进')}</text>
         {#if !phone}
           <rect x="20" y="80" width="380" height="380" rx="12" fill="var(--bg)" stroke="var(--line)" />
           <text x="36" y="106" class="label">{t('LOCAL PAGE · 127.0.0.1', '本机页面 · 127.0.0.1')}</text>
@@ -374,10 +374,10 @@
           {/if}
 
           {#if phase >= 5}
-            <text x={W / 2} y="466" text-anchor="middle" class="cut">{t('NEVER IN THE ZIP', 'ZIP 里永远没有')}</text>
+            <text x={W / 2} y="466" text-anchor="middle" class="cut">{t('THE ZIP LEAVES OUT THESE FIELDS', '这些字段不进 zip')}</text>
             <text x={W / 2} y="486" text-anchor="middle" class="detail">{t('selected text · Translate/Rewrite · notes · meetings', '选中的文字 · 翻译/改写 · 备注 · 会议')}</text>
-            <text x={W / 2} y="504" text-anchor="middle" class="detail">{t('the dictionary list · provider addresses · API keys · errors', '词条清单 · 服务地址 · API key · 错误信息')}</text>
-            <text x={W / 2} y="522" text-anchor="middle" class="detail">{t('but a prompt you typed can still name a word', '但你打的提示词仍可能带着一个词')}</text>
+            <text x={W / 2} y="504" text-anchor="middle" class="detail">{t('dictionary list · provider addresses · API keys · errors', '词条清单 · 服务地址 · API key · 错误信息')}</text>
+            <text x={W / 2} y="522" text-anchor="middle" class="detail">{t('so where do those switches and copied prompts live?', '这些开关和抄进去的提示词，到底放在哪里？')}</text>
           {/if}
           <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('manifest = contents list · SHA-256 = file fingerprint · alias = nickname · consent = agree to share', 'manifest = 清单 · SHA-256 = 文件指纹 · alias = 昵称 · consent = 同意分享')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: scripts/collect-dictations.py:322-532; docs/dictation-collection.md.', '出处：scripts/collect-dictations.py:322-532；docs/dictation-collection.md。')}</text>
@@ -427,10 +427,11 @@
             <text x="30" y="520" class="detail muted">{t('nothing packed yet', '还没打包')}</text>
           {/if}
           {#if phase >= 5}
-            <text x="150" y="790" text-anchor="middle" class="cut">{t('NEVER IN THE ZIP', 'ZIP 里永远没有')}</text>
-            <text x="150" y="812" text-anchor="middle" class="detail">{t('selected text · Translate/Rewrite', '选中的文字 · 翻译/改写')}</text>
-            <text x="150" y="834" text-anchor="middle" class="detail">{t('notes · meetings · the dictionary list · keys · errors', '备注 · 会议 · 词条清单 · 钥匙 · 错误')}</text>
-            <text x="150" y="856" text-anchor="middle" class="detail">{t('but a prompt you typed can still name a word', '但你打的提示词仍可能带着一个词')}</text>
+            <text x="150" y="790" text-anchor="middle" class="cut">{t('FIELDS THE ZIP LEAVES OUT', '这些字段不进 zip')}</text>
+            <text x="150" y="812" text-anchor="middle" class="detail">{t('selected text · Translate/Rewrite · notes', '选中的文字 · 翻译/改写 · 备注')}</text>
+            <text x="150" y="834" text-anchor="middle" class="detail">{t('meetings · dictionary list · errors', '会议 · 词条清单 · 错误')}</text>
+            <text x="150" y="856" text-anchor="middle" class="detail">{t('provider addresses · API keys', '服务地址 · API key')}</text>
+            <text x="150" y="878" text-anchor="middle" class="detail">{t('so where do those switches and copied prompts live?', '这些开关和抄进去的提示词，到底放在哪里？')}</text>
           {/if}
           <text x={W / 2} y={H - 40} text-anchor="middle" class="footnote">{t('manifest = zip contents · SHA-256 = fingerprint', 'manifest = zip 清单 · SHA-256 = 指纹')}</text>
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('alias = 1–32 letters/digits/-_ · consent = agree', 'alias = 1–32 字母/数字/-_ · consent = 同意')}</text>

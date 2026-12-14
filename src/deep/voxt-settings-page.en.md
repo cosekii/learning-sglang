@@ -1,17 +1,18 @@
 ## Step 1 · One page, every switch
 
-> **In one line:** Every switch on Voxt's settings pages is one slot on one settings page, and that page sits in the database as the row `settings:app`.
+> **In one line:** Every switch on Voxt's settings pages is one slot on one settings page, the copied cleanup prompt lives on the same page, and that page sits in the database as the row `settings:app`.
 
 ### On the stage
 
 - **The Settings window** lists five rows: Keep history (off), Keep audio (on), Interface size (110%), Opening (3 s) and Language (中文), plus a Shortcuts row. These are this chapter's constructed choices.
 - **One page** shows the same choices as named slots: `keepHistory: false`, `keepAudio: true`, `scale: 1.1`, `openingMillis: 3000`, `mainLanguage: "zh"`.
 - **The database** holds one row under `documents` with the key `settings:app`; that row's text is the page.
+- **The copied prompt** sits on the same page: the line `+ the copied prompt lives here too` marks that the transcribe prompt the benchmark zip copies is one more slot here, not a separate store.
 - The point of the step: the switches are slots on one page, not hundreds of separate preferences.
 
 ### In code
 
-The document's key is `settings:app` (`Voxt/internal/settings/service.go:16`), and it is one JSON document in the store's `documents` table (`Voxt/docs/settings.md:9`). The document shape is `Settings` (`Voxt/internal/settings/settings.go`), with `Privacy.KeepHistory` and `Privacy.KeepAudio` at `:106-107` and the appearance fields beside them.
+The document's key is `settings:app` (`Voxt/internal/settings/service.go:16`), and it is one JSON document in the store's `documents` table (`Voxt/docs/settings.md:9`). The document shape is `Settings` (`Voxt/internal/settings/settings.go`), with `Privacy.KeepHistory` and `Privacy.KeepAudio` at `:106-107` and the appearance fields beside them. The cleanup prompt is a field of the same document (`Features.Transcribe.Prompt`), so it lives in this row too, which is why the collection script can read it back into `manifest.json` (Ch. 25 Step 4).
 
 ### Next
 

@@ -39,6 +39,8 @@ const READ = `(() => {
     caption: norm(document.querySelector('.caption')?.textContent),
     consentFound: !!document.querySelector('[data-consent-box]'),
     consentTicked: document.querySelector('[data-consent-box]')?.getAttribute('data-ticked') ?? null,
+    proseEn: [...document.querySelectorAll('.i18n-en')].map((e) => e.textContent).join(' ').replace(/\\s+/g, ' '),
+    proseZh: [...document.querySelectorAll('.i18n-zh')].map((e) => e.textContent).join(' ').replace(/\\s+/g, ' '),
     texts,
     vizClip: vr ? { x: vr.x + window.scrollX, y: vr.y + window.scrollY, width: vr.width, height: vr.height, scale: 1 } : null,
   };
@@ -89,31 +91,38 @@ for (const c of COMBOS) {
     const earlyText = earlyState.texts.map((t) => t.text).join(' | ');
     const finalText = finalState.texts.map((t) => t.text).join(' | ');
     const isZh = c.lang === 'zh';
-    const hasPreeya = /Preeya/.test(earlyText);
-    const hasConsequence = /leaves|走|进 zip/.test(earlyText);
+    const earlyWarningVerbatim = isZh ? /原样抄/.test(earlyText) : /copied as-is/.test(earlyText);
+    const earlyWarningCovers = /Preeya/.test(earlyText) && (isZh ? /网址/.test(earlyText) && /钥匙/.test(earlyText) : /URL/.test(earlyText) && /key/.test(earlyText));
     const earlyConsentUnchecked = earlyState.consentFound && earlyState.consentTicked === 'false';
-    const finalHasDictionaryList = isZh ? /词条清单/.test(finalText) : /the dictionary list/.test(finalText);
+    const finalHasScopedHeader = isZh ? /这些字段不进/.test(finalText) : /LEAVES OUT THESE FIELDS/.test(finalText);
+    const finalHasNoAbsoluteClaim = !(isZh ? /永远没有/.test(finalText) : /NEVER IN THE ZIP|never in the zip/.test(finalText));
+    const finalHasAddresses = isZh ? /服务地址/.test(finalText) : /provider addresses/.test(finalText);
+    const finalHasApiKeys = isZh ? /API key/.test(finalText) : /API keys/.test(finalText);
+    const finalHasDictionaryList = isZh ? /词条清单/.test(finalText) : /dictionary list/.test(finalText);
     const finalHasPromptsLine = isZh ? /自定义提示词 · 场景提示词/.test(finalText) : /custom prompt · scene prompts/.test(finalText);
-    const finalHasCounterexample = /Preeya/.test(finalText) && (isZh ? /进 zip/.test(finalText) : /leaves in the zip|leaves in zip/.test(finalText));
+    const finalHasClosingQuestion = isZh ? /放在哪里/.test(finalText) : /where do those switches and copied prompts live/.test(finalText);
     const finalHasJsonl = /entries\.jsonl/.test(finalText);
     const finalHasManifest = /manifest\.json/.test(finalText);
-    const finalHasRejectedOldWording = !(isZh ? /词典词条/.test(finalText) : /dictionary terms/.test(finalText));
+    const prose = isZh ? earlyState.proseZh : earlyState.proseEn;
+    const proseHasConstructedPrompt = /api\.example\.com/.test(prose) && /sk-demo/.test(prose);
     const earlySet = new Set(earlyState.texts.map((t) => t.text));
     const added = [...new Set(finalState.texts.map((t) => t.text))].filter((t) => !earlySet.has(t));
-    const ok = Number(earlyState.phase) < 2 && earlyConsentUnchecked && hasPreeya && hasConsequence
-      && finalHasDictionaryList && finalHasPromptsLine && finalHasCounterexample && finalHasJsonl && finalHasManifest && finalHasRejectedOldWording;
+    const ok = Number(earlyState.phase) < 2 && earlyConsentUnchecked && earlyWarningVerbatim && earlyWarningCovers
+      && finalHasScopedHeader && finalHasNoAbsoluteClaim && finalHasAddresses && finalHasApiKeys && finalHasDictionaryList
+      && finalHasPromptsLine && finalHasClosingQuestion && finalHasJsonl && finalHasManifest && proseHasConstructedPrompt;
     if (!ok) failures++;
     results.push({
       combo: c.name, entry: c.entry, lang: c.lang, viewport: `${c.width}x${c.height}`,
       earlyPhase: earlyState.phase, finalPhase: finalState.phase,
       earlyConsentTicked: earlyState.consentTicked,
-      preConsentHasPreeya: hasPreeya, preConsentHasConsequence: hasConsequence,
-      finalHasDictionaryList, finalHasPromptsLine, finalHasCounterexample,
-      finalHasJsonl, finalHasManifest, finalHasRejectedOldWording,
+      earlyWarningVerbatim, earlyWarningCovers, proseHasConstructedPrompt,
+      finalHasScopedHeader, finalHasNoAbsoluteClaim, finalHasAddresses, finalHasApiKeys,
+      finalHasDictionaryList, finalHasPromptsLine, finalHasClosingQuestion,
+      finalHasJsonl, finalHasManifest,
       addedAtFinal: added, ok,
       screenshots: [`${outDir}/${c.name}-early.png`, `${outDir}/${c.name}-final.png`],
     });
-    console.log(`${ok ? 'ok  ' : 'FAIL'} ${c.name} · phase=${earlyState.phase} consentTicked=${earlyState.consentTicked} Preeya=${hasPreeya} cons=${hasConsequence} | list=${finalHasDictionaryList} prompts=${finalHasPromptsLine} example=${finalHasCounterexample} jsonl=${finalHasJsonl} manifest=${finalHasManifest} noOld=${finalHasRejectedOldWording} · +${added.length}`);
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${c.name} · phase=${earlyState.phase} consent=${earlyState.consentTicked} verbatim=${earlyWarningVerbatim} covers=${earlyWarningCovers} | scoped=${finalHasScopedHeader} noAbs=${finalHasNoAbsoluteClaim} addr=${finalHasAddresses} key=${finalHasApiKeys} list=${finalHasDictionaryList} prompts=${finalHasPromptsLine} question=${finalHasClosingQuestion} jsonl=${finalHasJsonl} manifest=${finalHasManifest} constructed=${proseHasConstructedPrompt} · +${added.length}`);
   } catch (e) {
     failures++;
     results.push({ combo: c.name, error: e.message, ok: false });
