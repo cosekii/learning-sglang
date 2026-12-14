@@ -174,9 +174,9 @@ D 只把 rank 3 的本地行数从 0 改为 2。CTRL 有四个去处。它的 `e
 ### 图上是什么
 
 - `LoadBalanceMethod.SHORTEST_QUEUE` 通过 `dispatching` 选中 `shortest_queue_scheduler`。查找只选择函数，并不实现函数。
-- 首个 `TokenizedGenerateReqInput` 进入 `event_loop`，再调用选中的函数。同一张请求状态卡变为 `NotImplementedError`，送达记录显示 `r0=0`、`r1=0`、`r2=0`、`r3=0`。台上先给出零送达，再出现外层 runner。
+- 首个 `TokenizedGenerateReqInput` 进入 `event_loop`，再调用选中的函数。同一张请求状态卡在外层 runner 出现后仍保持 `raise NotImplementedError()`，请求卡不含清理调用。台上先给出 `r0=0`、`r1=0`、`r2=0`、`r3=0`，再出现外层 runner。
 - 第二个面板随后写出 `run_data_parallel_controller_process`。process 是正在运行的程序。运行 `launch_engine` 的进程是 DP controller 的实际 parent；DP controller 则是自己启动的 `run_scheduler_process` worker 的 parent。
-- 外层 runner 捕获 `Exception`，调用 `logger.error(msg)`，再调用 `kill_parent_process()`。这些调用由 controller runner 执行，不是 scheduler worker 执行。
+- 只有外层 runner 展示 catch → log → kill：捕获 `Exception`，调用 `logger.error(msg)`，再调用 `kill_parent_process()`。scheduler worker 不执行这些调用。
 
 ### 公式与符号
 

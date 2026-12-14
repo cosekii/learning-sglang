@@ -15,6 +15,22 @@ build 137、transcript、英中 mobile、readability、deep／zh-check 全过；
 语义与文字—柱体负控分别 8／5 个预期失败并非零退出；截图 `.bot/out/omni148-s6-r5/s6-zh-390-direct-p2.png`，PNG 目检和真人儿童冷读未跑。
 本提交推 `origin/tutorials`，下一单元 Step 7；本地页 `http://localhost:4332/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=6`（server 轮末关闭）。
 
+## lane k2 · 2026-12-14 09:26 · ML-187 Ch.28 Step 5：请求只抛错，清理由外层 runner 执行
+
+- **起点与范围**：HEAD＝`28ba6b30`，工作树干净。09:00 固定复审新增 ML-187，本轮只修这一项及 Step 4→5→6 接缝，不改其他章、其他书或 `.bot/memory/`。P0 ML-115／116 的修复 `a5a6bdff／7d7c6a08`、ML-173 的 `7a610bec` 均已是 `origin/tutorials` 祖先，不重复返工。改动为组件、双语 deep、双语出处、生成 transcript、现有 Ch.28 审计脚本和本报告。ML-187／172 保持开放，等待协调复审。
+- **根因与修复**：`failureRequestStates` 曾把外层 runner 的 catch、log、kill 写进同一张 `TokenizedGenerateReqInput` 状态卡，末相因此把 raise 换成 `kill_parent_process() called`。现在第 4–6 相的请求卡始终保持 `raise NotImplementedError()`，不含清理调用；只有 `run_data_parallel_controller_process` 面板显示 `except Exception → logger.error(msg) → kill_parent_process()`。手机原本已保持 raise，机制现在与桌面一致。两个 parent 关系、四个零送达、不推测退出码或进程终态的边界均保留。
+- **双语同步**：英文和中文 deep 明确「请求卡不含清理调用，只有外层 runner 展示 catch → log → kill」，MDX 出处同步同一执行者边界。生成 transcript 的 Step 5 末相现在保留两处各自所属的 raise 与 kill，不再把 kill 放进请求卡。
+- **机制断言与真实负控**：审计直接读取 `[data-failure-status]`、`[data-controller-catch]` 和 `[data-controller-kill]`，断言请求卡不含 kill、外层 runner 必须含 catch → log → kill，并检查双语 deep 的执行者说明。先在旧组件上运行新断言，得到 **14 个预期失败**（`.bot/out/ml187-baseline/report.json`）；修复后同一检查为 **14 entries、56 stage states、8 deep entries、2 reduced states、42/42 机制相变、failures=[]**（`.bot/out/ml187-audit/report.json`）。
+- **接缝与独立冷审**：Steps 4–6 矩阵为 **42 entries、133 stage states、24 deep entries、6 reduced states、66/66 机制相变、24/24 held-reveal 相变、failures=[]**（`.bot/out/ml187-seam-audit/report.json`）。独立 explore 按 `newcomer: current transcript only` 冷审 ML-187 与接缝，结论 **GO、no must-fix**；儿童式复述为「这个选项还没实现，请求在四个 worker 收到前就报错；外层 controller 记录错误，再调用清理函数」。作者记录 **12/12、24/24、0 内容洞、0 最终 DOM 显示洞**，不转成协调 verdict，真实儿童冷读未运行。
+- **硬门**：build **137 页**；transcript 连跑均 **6 steps、0 flags**，SHA-256 同为 `4bb9cef591878e1b97b0e6711e426275cfd434c5b3f1a3363fe3337608694e79`；英文整章与中文 Step 5 的 360／390／430 px mobile 均 **no layout breaks**；Step 5 readability **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。最初两次 transcript 误用默认 4321，报 counter null 且未写文件；改用本轮 4872 后通过。
+- **截图与未跑项**：代表图 `.bot/out/ml187-audit/s5-en-desktop-direct-p6.png`、`.bot/out/ml187-audit/s5-zh-390-direct-p6.png`；另有 `npm run shot` 生成的 `.bot/out/ml187-shots-phone/s5-zh-390.png`。当前模型不能读取 PNG，未目检或声称视觉通过；DOM 探针已核对 counter、末相、文字几何和机制状态。真实儿童冷读、真实模型／GPU 和全站回归未运行。
+- **环境与提交**：`node_modules` 原指向协调 checkout，已只在本树移除符号链接并 `npm ci`，package 文件未变。自起 4872 dev server 已在收尾关闭，本轮浏览器脚本均关闭；PPID-1 headless Chrome 已清理。复看运行 `npx astro dev --background --port 4872`，打开 `http://localhost:4872/learning-sglang/ml-sys/ch/28-dp-attention-load-balancing/?step=5`。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**，下一单元 ML-174。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-187 的 Ch.28 Step 5，请求卡始终保持 `raise NotImplementedError()`，只有外层 controller runner 执行 catch → log → kill。
+真实旧稿负控 14 个失败，修复后 Step 5 与 Steps 4–6 矩阵均零失败；独立冷审 GO，作者记录 12/12、24/24、0＋0 洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；截图在 `.bot/out/ml187-audit/`，PNG 目检和真实儿童冷读未跑。
+已推 `origin/tutorials`，本地页 `http://localhost:4872/learning-sglang/ml-sys/ch/28-dp-attention-load-balancing/?step=5`（server 已关，复看命令见上）。下一单元 ML-174。
+
 ## lane k2 · 2026-12-14 08:50 · ML-173 Ch.28 Step 6：收尾只保留可用判断
 
 - **起点与 P0 核对**：HEAD＝`a12dafcd`，工作树干净。开放 P0 ML-115／116 已分别有本线修复 `a5a6bdff／7d7c6a08`，不重开；ML-172 已由 `0bd5e1ce` 交付，本轮只修 **ML-173 / Ch.28 Step 6**，不改其他步、其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript、现有 Ch.28 审计脚本和本报告。ML-173 保持开放，下一单元 ML-174。

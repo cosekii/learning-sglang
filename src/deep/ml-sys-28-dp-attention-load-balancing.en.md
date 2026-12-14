@@ -174,9 +174,9 @@ Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/
 ### On the stage
 
 - `LoadBalanceMethod.SHORTEST_QUEUE` selects `shortest_queue_scheduler` through `dispatching`. The lookup chooses a function; it does not implement one.
-- The first `TokenizedGenerateReqInput` enters `event_loop`, then calls the selected function. Its persistent status card changes to `NotImplementedError`, and the delivery record shows `r0=0`, `r1=0`, `r2=0` and `r3=0`. The zero-delivery result appears before the outer runner.
+- The first `TokenizedGenerateReqInput` enters `event_loop`, then calls the selected function. Its persistent status card keeps `raise NotImplementedError()` through the outer-runner phases. The request card contains no cleanup call. The delivery record shows `r0=0`, `r1=0`, `r2=0` and `r3=0` before the outer runner appears.
 - The second panel then names `run_data_parallel_controller_process`. A process is a running program. The process running `launch_engine` is the DP controller's actual parent, while the DP controller is the parent of the `run_scheduler_process` workers it launched.
-- The outer runner catches `Exception`, calls `logger.error(msg)`, then calls `kill_parent_process()`. These are calls made by the controller runner, not by a scheduler worker.
+- Only the outer runner shows the catch → log → kill sequence: it catches `Exception`, calls `logger.error(msg)`, then calls `kill_parent_process()`. A scheduler worker makes none of these calls.
 
 ### Formula and symbols
 

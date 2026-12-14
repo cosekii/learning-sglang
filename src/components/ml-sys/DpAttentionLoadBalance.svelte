@@ -139,9 +139,9 @@
     { en: 'event_loop → dispatching(req)', zh: 'event_loop → dispatching(req)' },
     { en: 'raise NotImplementedError()', zh: 'raise NotImplementedError()' },
     { en: 'NotImplementedError · 0 deliveries', zh: 'NotImplementedError · 0 次送达' },
-    { en: 'exception reached outer runner', zh: '异常到达外层 runner' },
-    { en: 'logger.error(msg) called', zh: '已调用 logger.error(msg)' },
-    { en: 'kill_parent_process() called', zh: '已调用 kill_parent_process()' },
+    { en: 'raise NotImplementedError()', zh: 'raise NotImplementedError()' },
+    { en: 'raise NotImplementedError()', zh: 'raise NotImplementedError()' },
+    { en: 'raise NotImplementedError()', zh: 'raise NotImplementedError()' },
   ];
   const closePosition = (panel: 'batch' | 'dispatch') => ({
     batch: { x: 30, y: 130, w: 320, h: 400 },

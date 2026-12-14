@@ -71,6 +71,9 @@ const probe = `(() => {
     loops: Boolean(svg.querySelector('text.loops')),
     rrCounter: document.querySelector('[data-rr-counter]')?.textContent,
     messageCounter: document.querySelector('[data-message-counter]')?.textContent,
+    failureStatus: document.querySelector('[data-failure-status]')?.textContent,
+    controllerCatch: document.querySelector('[data-controller-catch]')?.textContent,
+    controllerKill: document.querySelector('[data-controller-kill]')?.textContent,
     unevenTrack: width('[data-compare-track="uneven"]'),
     evenTrack: width('[data-compare-track="even"]'),
     evenValid: width('[data-compare-valid="even"]'),
@@ -117,7 +120,11 @@ function checkStage(state, step, wanted, combo, name) {
     check(state.footnoteShapeOverlap === 0, `${name} p${wanted}: footnote crosses ${state.footnoteShapeOverlap} cards`);
     check(state.texts.includes('SHORTEST_QUEUE') && state.texts.includes('shortest_queue_scheduler'), `${name} p${wanted}: missing selected failure function`);
     if (wanted >= 1) check(state.texts.includes('TokenizedGenerateReqInput'), `${name} p${wanted}: missing first tokenized request`);
-    if (wanted >= 2) check(state.texts.includes('raise NotImplementedError()') || state.texts.includes('NotImplementedError ·'), `${name} p${wanted}: missing pinned raise`);
+    if (wanted >= 2) {
+      check(state.texts.includes('raise NotImplementedError()') || state.texts.includes('NotImplementedError ·'), `${name} p${wanted}: missing pinned raise`);
+      check(state.failureStatus?.includes('raise NotImplementedError()') || state.failureStatus?.includes('NotImplementedError ·'), `${name} p${wanted}: request card must keep the pinned raise`);
+      check(!state.failureStatus?.includes('kill_parent_process'), `${name} p${wanted}: request card must not own cleanup`);
+    }
     if (wanted >= 3) {
       check(state.texts.includes('r0=0') && state.texts.includes('r1=0') && state.texts.includes('r2=0') && state.texts.includes('r3=0'), `${name} p${wanted}: missing zero deliveries`);
       check(combo.lang === 'zh' ? (state.texts.includes('没有队长选择') || state.texts.includes('没有队长比较')) : state.texts.includes('no queue'), `${name} p${wanted}: missing no-queue-choice result`);
@@ -132,9 +139,9 @@ function checkStage(state, step, wanted, combo, name) {
       check(state.texts.includes('except Exception'), `${name} p${wanted}: missing outer catch`);
       check(state.texts.includes('run_scheduler_process'), `${name} p${wanted}: missing scheduler worker identity`);
     }
-    if (wanted === 5) check(state.texts.includes('logger.error(msg)') && !state.texts.includes('kill_parent_process() called'), `${name}: logger call missing or kill arrived early`);
+    if (wanted === 5) check(state.texts.includes('logger.error(msg)') && !state.texts.includes('kill_parent_process'), `${name}: logger call missing or kill arrived early`);
     if (wanted === 6) {
-      check(state.texts.includes('logger.error(msg)') && state.texts.includes('kill_parent_process()'), `${name}: missing final outer call sequence`);
+      check(state.controllerCatch?.includes('except Exception') && state.texts.includes('logger.error(msg)') && state.controllerKill === 'kill_parent_process()', `${name}: outer runner must own catch → log → kill`);
       if (negative) check(state.texts.includes('NOT_A_PARENT'), `${name}: negative control did not fire`);
     }
   }
@@ -303,6 +310,8 @@ try {
         if (step === 5) {
           check(state.text.includes('run_data_parallel_controller_process') && state.text.includes('launch_engine'), `${name}: missing controller runner and launcher`);
           check(state.text.includes('current_process.parent()') && state.text.includes('kill_parent_process()'), `${name}: missing actual-parent evidence`);
+          check(state.text.includes(lang === 'zh' ? '请求卡不含清理调用' : 'request card contains no cleanup call'), `${name}: missing request-card cleanup boundary`);
+          check(state.text.includes(lang === 'zh' ? '只有外层 runner 展示 catch → log → kill' : 'Only the outer runner shows the catch → log → kill sequence'), `${name}: missing outer-runner actor boundary`);
           check(state.text.includes(lang === 'zh' ? '进程终态' : 'final state'), `${name}: missing process-state scope`);
         }
         if (step === 6) {
