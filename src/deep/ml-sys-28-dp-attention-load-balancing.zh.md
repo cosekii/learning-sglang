@@ -1,6 +1,6 @@
 ## 第 1 步 · 请求成行，再一起做 TP 计算
 
-**一句话。** A、B、C 带来 6、1、1 个 prompt 位置；本地补格让四张卡的原始接收缓冲区都装进 24 行，随后只有八行真数据进入共享 TP 计算。
+**一句话。** A、B、C 带来 6、1、1 个 prompt 位置；每卡的原始接收缓冲区预留 24 行，但只有八行真数据进入共享 TP MLP，随后各卡取回自己的 local slice。
 
 ### 图上是什么
 
@@ -8,13 +8,15 @@
 - `DP worker r = rank r = GPU r` 用三个名字指同一个 worker。请求卡接到形状为 `[6,H]`、`[1,H]`、`[1,H]`、`[0,H]` 的本地张量；$H$ 是每个激活行里的数值个数。
 - 蓝格是真激活行，灰格是补格。每份本地张量都在真数据格右侧补到 $L=6$ 行。四个 rank 的补格数分别为 0、5、5、6。
 - all-gather 把每份补格后的本地张量复制到每张 GPU。每张卡都有自己的原始 `[4L,H]=[24,H]` 接收缓冲区，里面保留四段本地数据：`AAAAAA | Bppppp | Cppppp | pppppp`。这里不是先合并 A、B、C，再统一补一条 16 格的尾巴。
-- concat 删除补格，按 rank 顺序只拼接真数据：`[6,H]+[1,H]+[1,H]=[8,H]`。这八行进入第 27 章第 2 步介绍的共享 TP 矩阵计算。本步停在本地切片之前。
+- concat 删除补格，按 rank 顺序只拼接真数据：`[6,H]+[1,H]+[1,H]=[8,H]`。第 27 章第 2 步的共享 TP MLP 读取完整的 `[8,H]`，不读那 16 行补格。随后每卡从 MLP 输出取回自己的 `[n_r,H]`：rank 0 取 `[0:6]`，rank 1 取 `[6:7]`，rank 2 取 `[7:8]`，rank 3 取空的 `[8:8]`。
 
 ### 公式与符号
 
 $$[n_r,H]\rightarrow[L,H],\qquad L=\max_r n_r$$
 
 $$B=L\times G,\qquad N=\sum_r n_r,\qquad P=B-N$$
+
+$$E=G\times\max_r n_r\times H,\qquad \frac{E}{N\times H}=\frac{24H}{8H}=3$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
@@ -25,6 +27,7 @@ $$B=L\times G,\qquad N=\sum_r n_r,\qquad P=B-N$$
 | $B$ | 每张 GPU 的原始接收缓冲区行数 | $L\times G=24$ |
 | $N$ | 整个服务的真数据行数 | $6+1+1+0=8$ |
 | $P$ | 每个原始接收缓冲区里的补格行数 | $B-N=16$ |
+| $E$ | 每个原始接收缓冲区预留的元素数 | $4\times\max_r n_r\times H=24H$ |
 
 ### 代入图上的数
 
@@ -32,17 +35,19 @@ $$L=\max(6,1,1,0)=6,\qquad B=4\times6=24$$
 
 $$N=6+1+1+0=8,\qquad P=24-8=16$$
 
-原始缓冲区里的补格为 $0+5+5+6=16$ 行。concat 留下 $6+1+1=8$ 行真数据，交给共享 TP 计算。
+$$E=4\times\max(6,1,1,0)\times H=24H,\qquad \frac{24H}{8H}=3\times$$
+
+原始缓冲区里的补格为 $0+5+5+6=16$ 行。每份真数据元素对应三个缓冲区元素槽位。concat 留下 $6+1+1=8$ 行真数据交给 MLP；MLP 输出再按 6、1、1、0 行切回 rank 0、1、2、3。
 
 ### 范围
 
-scheduler 对 prefill 位置和 decode 请求采用不同计数方式，图上分别定义了本例的两种对应关系。每行字节数、$H$ 的具体数值、网络流量和耗时都不测量。共享 TP 计算后的本地切片属于下一段机制，不在本图展开。
+scheduler 对 prefill 位置和 decode 请求采用不同计数方式，图上分别定义了本例的两种对应关系。每行字节数、$H$ 的具体数值、网络流量、耗时和吞吐都不测量。$3\times$ 只比较元素槽位，不表示字节或速度。缓冲区、MLP 和 local slice 这条路径属于固定 DeepSeek-V2 实现，不是所有模型的通则。
 
 ### 接下来
 
 第 2 步用已经实现的 round-robin 分配器得到同样的 A→0、B→1、C→2，再让这些本地行走过同样的补格、all-gather 和真行 concat 路径。
 
-来源：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/scheduler.py:405-443`、`python/sglang/srt/models/deepseek_v2.py:535-563,650-678`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:249-273,320-355`。
+来源：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/scheduler.py:405-443`、`python/sglang/srt/models/deepseek_v2.py:535-563,650-678`、`python/sglang/srt/model_executor/forward_batch_info.py:226-232`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:249-273,320-355`。
 
 ## 第 2 步 · round robin 先发一个，再前进一格
 
@@ -53,7 +58,7 @@ scheduler 对 prefill 位置和 decode 请求采用不同计数方式，图上�
 - round robin 把请求发给当前 rank，然后让计数器前进；越过最后一个 rank 后回绕到 0。
 - A、B、C 分别带有构造的 6、1、1 个 prompt 位置。请求卡从「等待」依次变成 `→ rank 0`、`→ rank 1`、`→ rank 2`。
 - 三次发送后，计数器从 0 变为 1、2、3。没有第四个请求，所以 rank 3 空闲。
-- 最后的 worker 行数与第 1 步相同：`[6,1,1,0]`。收尾路径把形状和计数连在一起：本地 `[n,H]` 张量补到六行，all-gather 让每卡得到 `[24,H]` 接收缓冲区，concat 只把八行真数据 `[8,H]` 交给共享 TP 计算。
+- 最后的 worker 行数与第 1 步相同：`[6,1,1,0]`。收尾路径把形状和计数连在一起：本地 `[n_r,H]` 张量补到六行，all-gather 让每卡得到 `[24,H]` 接收缓冲区，concat 只把八行真数据 `[8,H]` 交给共享 TP 计算。
 
 ### 公式与符号
 
@@ -199,11 +204,12 @@ $$\operatorname{received}_r=0\quad(r=0,1,2,3)$$
 
 ## 第 6 步 · 看实现状态，也看批次形状
 
-**一句话。** 已实现的 round robin 分配请求并广播控制消息，最大本地行数决定补格，具名 shortest-queue 选项则直接报错，不能分配请求。
+**一句话。** 在固定 DeepSeek-V2 路径上，最大本地行数决定 24 行原始缓冲区，只有八行真数据进入 MLP 再切回本卡；两种 dispatcher 配置则有不同结果。
 
 ### 图上是什么
 
-- 缓冲区图标明「D 之前」，沿用第 1–3 步的同一条 24 行刻度：A、B、C 每卡产生 24 行和 16 行补格，另一批四个 2 行请求产生八行且不用补格。两批各有八行真数据。
+- 这张收尾图只讲固定 DeepSeek-V2 路径。缓冲区图标明「D 之前」，沿用第 1–3 步的同一条 24 行刻度：A、B、C 每卡产生 24 行和 16 行补格，另一批四个 2 行请求产生八行且不用补格。两批各有八行真数据。
+- 完整的消费者链是 `原始 [24,H] → 只拼接真数据 [8,H] → MLP [8,H] → local slice [n_r,H]`。每卡原始缓冲区预留 `4×max(n_r)×H=24H` 个元素，是真数据元素槽位的 `24÷8=3×`。补格不进入 MLP，各卡从 MLP 输出取回自己的行。
 - dispatch 图显示 round-robin 路径的 A→0、B→1、C→2，计数器为 3。另一配置 `SHORTEST_QUEUE` 的首个请求抛出 `NotImplementedError`，没有请求送达。
 - 回到 round-robin 路径，消息图显示 D 只到 rank 3，计数器回绕到 0；随后 CTRL 到全部四个 worker，计数器不变。
 - 最后一行标明固定源码中 round-robin 送达已实现，shortest-queue 路由会报错。速度仍未测量。
@@ -212,24 +218,29 @@ $$\operatorname{received}_r=0\quad(r=0,1,2,3)$$
 
 $$r_i=i\bmod4,\qquad B=4\max_r n_r,\qquad P=B-8$$
 
+$$E=4\max_r n_r\times H=24H,\qquad \frac{E}{8H}=3$$
+
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $r_i$ | 请求 $i$ 的 round-robin 去处 | 第 2 步 |
 | $B$ | 每张 GPU 的缓冲区行数 | 第 1、3 步 |
 | $P$ | 每张 GPU 的补格行数 | 不均匀为 16，均匀为 0 |
+| $E$ | 不均匀批次中每卡原始接收缓冲区的元素数 | $4\times6\times H=24H$ |
 
 ### 代入图上的数
 
 $$r_A=0,\quad r_B=1,\quad r_C=2,\qquad B_u=24,\quad B_e=8$$
 
-D 有一个去处，CTRL 有四个去处。未实现选项成功送达数为 0。本步不推导耗时结果。
+$$E=4\times\max(6,1,1,0)\times H=24H,\qquad \frac{24H}{8H}=3\times$$
+
+MLP 读取拼接后的 `[8,H]`。rank 0、1、2、3 的本地输出切片依次是 `[0:6]`、`[6:7]`、`[7:8]`、`[8:8]`。D 有一个去处，CTRL 有四个去处。未实现选项成功送达数为 0。本步不推导耗时结果。
 
 ### 范围
 
-这是固定初版 controller 的构造总结，不是生产配置建议。均匀批次另起一批请求，不由拆分或迁移 A、B、C 得到。本章不声称 round robin 会衡量请求成本或提高吞吐。
+这是固定初版 controller 和 DeepSeek-V2 decoder 路径的构造总结，不是生产配置建议，也不是其他模型的通则。均匀批次另起一批请求，不由拆分或迁移 A、B、C 得到。$3\times$ 槽位放大只是元素数量之比，不是字节、流量、耗时或吞吐实测。本章不声称 round robin 会衡量请求成本或提高吞吐。
 
 ### 接下来
 
 本章回答开头的问题：round robin 先发送再前进，最大本地行数决定补格，`SHORTEST_QUEUE` 能选中函数，但这个函数在固定源码中只有 `raise`，没有路由实现。不留下下一章问题。
 
-来源：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/data_parallel_controller.py:35-177`、`python/sglang/srt/models/deepseek_v2.py:535-563`。
+来源：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/data_parallel_controller.py:35-177`、`python/sglang/srt/models/deepseek_v2.py:535-563,650-678`、`python/sglang/srt/model_executor/forward_batch_info.py:226-232`。

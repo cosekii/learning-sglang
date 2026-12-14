@@ -10,8 +10,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'A, B and C bring 6, 1 and 1 rows. Padding makes every receive buffer 24 rows.',
-    captionZh: 'A、B、C 带来 6、1、1 行。补格后，每卡接收缓冲区都是 24 行。',
+    caption: 'Padding makes 24 buffer rows per GPU, but MLP reads only the 8 real rows. Each rank then takes its local slice.',
+    captionZh: '每卡补成 24 行，MLP 只读八行真数据。随后各卡取回自己的行。',
     title: 'Requests become rows for shared TP work', titleZh: '请求成行，再一起做 TP 计算',
     mobileTitle: 'Requests → rows → shared TP', mobileTitleZh: '请求 → 行 → 共享 TP',
     foot: 'Pinned DeepSeek-V2 path · constructed rows, not network traffic or elapsed time.',
@@ -61,8 +61,8 @@
     mobileTitle: 'Implementation · batch shape', mobileTitleZh: '实现状态 · 批次形状',
     foot: 'Constructed summary · no throughput or production recommendation.',
     footZh: '构造总结 · 不测吞吐，也不给生产配置建议。',
-    mobileFoot: 'Constructed summary · no speed or production claim.', mobileFootZh: '构造总结 · 不断言速度或生产建议。',
-    phaseCount: 6, desktopH: 650, phoneH: 1450,
+    mobileFoot: 'Pinned DeepSeek-V2 path · constructed · no speed', mobileFootZh: '固定 DeepSeek-V2 路径 · 构造 · 速度未测',
+    phaseCount: 6, desktopH: 650, phoneH: 256,
   }];
   let step = $state(0);
   $effect(() => {
@@ -191,7 +191,7 @@
             {/if}
           {/each}
         {/each}
-        <text x={phone ? 18 : 30} y={phone ? 328 : 322} class="small" opacity={phase >= 5 ? 1 : 0}>{phone ? t('pad to L = max(6,1,1,0) = 6 rows', '补到 L = max(6,1,1,0) = 6 行') : t('pad each local tensor to L = max(6,1,1,0) = 6 rows', '每份本地张量补到 L = max(6,1,1,0) = 6 行')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 328 : 322} class="small" opacity={phase >= 5 ? 1 : 0}>{phone ? t('n_r = rank r\'s real rows · pad to L = max(n_r) = 6', 'n_r = rank r 的真数据行 · 补到 L = max(n_r) = 6') : t('n_r = real rows from rank r · pad each [n_r,H] to L = max(n_r) = 6', 'n_r = rank r 的真数据行数 · 每份 [n_r,H] 补到 L = max(n_r) = 6')}</text>
         <text x={phone ? 18 : 30} y={phone ? 350 : 344} class="small" opacity={phase >= 6 ? 1 : 0}>{phone ? t('all-gather = every GPU gets every local tensor', 'all-gather = 每卡收到所有本地张量') : t('all-gather = every GPU receives every padded local tensor', 'all-gather = 每张 GPU 都收到每份补格后的本地张量')}</text>
         {#each D.unevenRows as _, gpu}
           {@const p = receivePosition(gpu)}
@@ -203,9 +203,10 @@
             {/each}
           </g>
         {/each}
-        <text x={phone ? 18 : 30} y={phone ? 508 : 552} class="small" opacity={phase >= 7 ? 1 : 0}>{phone ? t('concat = join real rows → [8,H]', 'concat = 拼接真数据行 → [8,H]') : t('concat = join only real rows in rank order · [6,H] + [1,H] + [1,H] = [8,H]', 'concat = 按 rank 顺序只拼接真数据行 · [6,H] + [1,H] + [1,H] = [8,H]')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 532 : 580} class="result" opacity={phase >= 8 ? 1 : 0}>→ {phone ? t('shared TP work (Ch.27 Step 2)', '共享 TP 计算（第 27 章第 2 步）') : t('shared TP work (the next matrix work from Ch.27 Step 2)', '共享 TP 计算（接第 27 章第 2 步的矩阵工作）')}</text>
-        <text data-padding-total x={W / 2} y={phone ? 556 : 614} text-anchor="middle" class="result" opacity={phase >= 9 ? 1 : 0}>{phone ? `4×6=${D.unevenBufferRows} ${t('rows/GPU', '行/卡')} · 24−8=${D.unevenPaddingRows} ${t('pad', '补格')}` : `4 × 6 = ${D.unevenBufferRows} ${t('rows per GPU', '行 / 每卡')} · 24 − 8 = ${D.unevenPaddingRows} ${t('padding rows', '行补格')}`}</text>
+        <text x={phone ? 18 : 30} y={phone ? 508 : 540} class="small" opacity={phase >= 7 ? 1 : 0}>{phone ? t('concat = join real rows → [8,H]', 'concat = 拼接真数据行 → [8,H]') : t('concat = join only real rows in rank order · [6,H] + [1,H] + [1,H] = [8,H]', 'concat = 按 rank 顺序只拼接真数据行 · [6,H] + [1,H] + [1,H] = [8,H]')}</text>
+        <text data-mlp-path x={phone ? 18 : 30} y={phone ? 532 : 568} class="result" opacity={phase >= 8 ? 1 : 0}>{phone ? t('→ TP MLP [8,H] · real rows only', '→ TP MLP [8,H] · 只读真数据行') : t('→ TP MLP [8,H] → local slice = this rank\'s [n_r,H]', '→ TP MLP [8,H] → local slice = 本卡的 [n_r,H]')}</text>
+        <text data-padding-total x={phone ? 18 : 30} y={phone ? 556 : 594} class="small" opacity={phase >= 9 ? 1 : 0}>{phone ? t('→ local slice = this rank\'s [n_r,H]', '→ local slice = 本卡的 [n_r,H]') : t('24 − 8 = 16 padding rows per GPU · padding does not enter this MLP', '每卡 24 − 8 = 16 行补格 · 补格不进入这个 MLP')}</text>
+        <text data-buffer-elements x={W / 2} y={phone ? 580 : 620} text-anchor="middle" class="result" opacity={phase >= 9 ? 1 : 0}>{t('elements/GPU = 4×max(n_r)×H = 24H · 24÷8=3× slots', '每卡元素 = 4×max(n_r)×H = 24H · 24÷8=3× 槽位')}</text>
         {:else}
         {#if phase <= 5}
           <text x="18" y="52" class="small">{t('prefill: 1 position = 1 row = 1 cell', 'prefill：1 个 prompt 位置 = 1 行 = 1 格')}</text>
@@ -226,15 +227,17 @@
           {/each}
           <text x="18" y="228" class="small" opacity={phase >= 5 ? 1 : 0}>{t('pad to L = max(6,1,1,0) = 6 rows', '补到 L = max(6,1,1,0) = 6 行')}</text>
         {:else}
-          <text x="18" y="56" class="small">{t('local [n,H] → pad to L = 6 → all-gather', '本地 [n,H] → 补到 L = 6 → all-gather')}</text>
-          <text x="18" y="80" class="tiny">GPU 0,1,2,3 · {t('each raw receive', '各自原始接收')} [4L,H]=[24,H]</text>
+          <text x="18" y="56" class="small">{t('n_r = rank r\'s real rows · pad to L = 6', 'n_r = rank r 的真数据行 · 补到 L = 6')}</text>
+          <text x="18" y="80" class="tiny">{t('all-gather → GPU 0-3 · raw [4L,H]=[24,H]', 'all-gather → GPU 0-3 · 原始 [4L,H]=[24,H]')}</text>
           {#each receiveCells as cell, i}
             <rect data-receive-cell={`0-${i}`} x={18 + i * 11} y="90" width="10" height="12" fill={cell.real ? 'var(--accent-soft)' : 'var(--panel)'} stroke={cell.real ? 'var(--accent)' : 'var(--line)'} />
             <text x={18 + i * 11 + 5} y="100" class="tiny" text-anchor="middle">{cell.label}</text>
           {/each}
           <text x="18" y="126" class="small" opacity={phase >= 7 ? 1 : 0}>{t('concat real rows → [8,H]', '拼接真数据行 → [8,H]')}</text>
-          <text x="18" y="152" class="result" opacity={phase >= 8 ? 1 : 0}>→ {t('shared TP work (Ch.27 Step 2)', '共享 TP 计算（第 27 章第 2 步）')}</text>
-          <text data-padding-total x={W / 2} y="180" text-anchor="middle" class="result" opacity={phase >= 9 ? 1 : 0}>4×6={D.unevenBufferRows} {t('rows/GPU', '行/卡')} · 24−8={D.unevenPaddingRows} {t('pad', '补格')}</text>
+          <text data-mlp-path x="18" y="152" class="result" opacity={phase >= 8 ? 1 : 0}>{t('→ TP MLP [8,H] · real rows only', '→ TP MLP [8,H] · 只读真数据行')}</text>
+          <text data-local-slice x="18" y="176" class="small" opacity={phase >= 8 ? 1 : 0}>{t('→ local slice = this rank\'s [n_r,H]', '→ local slice = 本卡的 [n_r,H]')}</text>
+          <text data-buffer-elements x="18" y="202" class="tiny" opacity={phase >= 9 ? 1 : 0}>{t('elements/GPU = 4×max(n_r)×H = 24H', '每卡元素 = 4×max(n_r)×H = 24H')}</text>
+          <text data-padding-total x="18" y="226" class="tiny" opacity={phase >= 9 ? 1 : 0}>24÷8=3× {t('slots', '槽位')} · 24−8={D.unevenPaddingRows} {t('pad', '行补格')}</text>
         {/if}
         {/if}
       {/if}
@@ -257,11 +260,11 @@
           <text data-rr-worker={rank} x={p.x + 12} y={p.y + (phone ? 60 : 45)} class="tiny">{phase > rank ? `${count} ${count === 1 ? t('row', '行') : t('rows', '行')}${count === 0 ? t(' · idle', ' · 空闲') : ''}` : t('no assignment yet', '尚未分配')}</text>
         {/each}
         {#if phone}
-          <text x="18" y="730" class="tiny" opacity={phase >= 4 ? 1 : 0}>local [n,H] · {t('rows', '行数')} = [6,1,1,0]</text>
+          <text x="18" y="730" class="tiny" opacity={phase >= 4 ? 1 : 0}>local [n_r,H] · {t('rows', '行数')} = [6,1,1,0]</text>
           <text x="18" y="766" class="tiny" opacity={phase >= 4 ? 1 : 0}>{t('pad to 6', '补到 6 行')} → all-gather [24,H] / GPU</text>
           <text x="18" y="802" class="tiny" opacity={phase >= 4 ? 1 : 0}>{t('concat real', '拼接真数据')} [8,H] → {t('shared TP work', '共享 TP 计算')}</text>
         {:else}
-          <text x={W / 2} y="510" text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>local [n,H] · {t('rows', '行数')} = [6,1,1,0]</text>
+          <text x={W / 2} y="510" text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>local [n_r,H] · {t('rows', '行数')} = [6,1,1,0]</text>
           <text x={W / 2} y="550" text-anchor="middle" class="tiny" opacity={phase >= 4 ? 1 : 0}>{t('pad to 6', '补到 6 行')} → all-gather [24,H] / GPU → {t('concat real', '拼接真数据')} [8,H] → {t('shared TP work', '共享 TP 计算')}</text>
         {/if}
         {:else}
@@ -275,7 +278,7 @@
           <text x="26" y={y + 17} class="tiny strong">{rank < 3 ? `${requestAtRank[rank]} · ${count} ${count === 1 ? t('row', '行') : t('rows', '行')}` : t('no fourth request', '没有第四个请求')}</text>
           <text data-rr-worker={rank} x="154" y={y + 17} class="tiny">{phase > rank ? `rank ${rank} · ${count} ${count === 1 ? t('row', '行') : t('rows', '行')}${count === 0 ? t(' · idle', ' · 空闲') : ''}` : t('waiting', '等待')}</text>
         {/each}
-        <text x="18" y="244" class="tiny" opacity={phase >= 4 ? 1 : 0}>{t('local [n,H] → pad 6 → all-gather [24,H]/GPU', '本地 [n,H] → 补 6 行 → all-gather [24,H]/GPU')}</text>
+        <text x="18" y="244" class="tiny" opacity={phase >= 4 ? 1 : 0}>{t('local [n_r,H] → pad 6 → all-gather [24,H]/GPU', '本地 [n_r,H] → 补 6 行 → all-gather [24,H]/GPU')}</text>
         <text x="18" y="266" class="tiny" opacity={phase >= 4 ? 1 : 0}>{t('concat [8,H] → shared TP work · 16 pad', '拼接 [8,H] → 共享 TP 计算 · 16 行补格')}</text>
         {/if}
       {/if}
@@ -361,9 +364,34 @@
         {@const batch = closePosition('batch')}
         {@const dispatch = closePosition('dispatch')}
         {@const message = closePosition('message')}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('Two batches · buffers before D', '两批请求 · D 前缓冲区') : t('Closing map · two constructed batches · buffers before D', '收尾地图 · 两批构造请求 · 缓冲区在 D 之前')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('real rows or implemented delivery', '真数据或已送达')} <tspan fill="var(--eos)">■</tspan> {t('error', '错误')}</text>
+        {#if !phone}<text x="30" y="58" class="label">{t('Pinned DeepSeek-V2 path · closing map · buffers before D', '固定 DeepSeek-V2 路径 · 收尾地图 · D 前缓冲区')}</text>{/if}
+        {#if !phone}<text x="30" y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('real rows or implemented delivery', '真数据或已送达')} <tspan fill="var(--eos)">■</tspan> {t('error', '错误')}</text>{/if}
 
+        {#if phone}
+          <text x="18" y="58" class="tiny strong">uneven [6,1,1,0] = 24</text>
+          <text x="160" y="58" class="tiny strong">even [2,2,2,2] = 8</text>
+          <rect x="18" y="68" width="120" height="12" rx="3" fill="var(--panel)" stroke="var(--line)" />
+          <rect data-close-uneven-valid x="18" y="68" width="40" height="12" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <rect data-close-uneven-pad x="58" y="68" width="80" height="12" fill="var(--panel)" stroke="var(--muted)" />
+          <g opacity={phase >= 1 ? 1 : 0}>
+            <rect data-close-even-track x="160" y="68" width="40" height="12" rx="3" fill="var(--panel)" stroke="var(--line)" />
+            <rect data-close-even-valid x="160" y="68" width="40" height="12" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="18" y="96" class="tiny">8 real + 16 pad</text>
+            <text x="160" y="96" class="tiny">8 real + 0 pad</text>
+            <text data-buffer-elements x="18" y="118" class="tiny">{t('elements/GPU = 4×max(n_r)×H = 24H', '每卡元素 = 4×max(n_r)×H = 24H')}</text>
+            <text data-slot-amplification x="18" y="138" class="tiny">24÷8=3× {t('slots', '槽位')} · {t('padding stays out of MLP', '补格不进入 MLP')}</text>
+            <text data-mlp-path x="18" y="158" class="tiny">{t('raw[24,H] → concat only real[8,H]', '原始[24,H] → 只拼接真数据[8,H]')}</text>
+            <text data-local-slice x="18" y="178" class="tiny">{t('→ MLP[8,H] → local slice[n_r,H]', '→ MLP[8,H] → local slice[n_r,H]')}</text>
+          </g>
+          <g opacity={phase >= 2 ? 1 : 0}>
+            <text x="18" y="202" class="tiny" fill="var(--accent)">ROUND_ROBIN ✓ · A→0 B→1 C→2 · D→3 · c=3→0</text>
+            <text x="18" y="216" class="tiny">CTRL→0,1,2,3</text>
+          </g>
+          <g opacity={phase >= 4 ? 1 : 0}>
+            <text data-close-shortest x="160" y="216" class="tiny" fill="var(--eos)">SHORTEST_QUEUE: 0 sent</text>
+            <text x="160" y="232" class="tiny" fill="var(--eos)">NotImplementedError</text>
+          </g>
+        {:else}
         <rect x={batch.x} y={batch.y} width={batch.w} height={batch.h} rx="11" fill="var(--bg)" stroke="var(--line)" />
         <text x={batch.x + 18} y={batch.y + 28} class="small strong">{t('BUFFER · BEFORE D', '缓冲区 · D 之前')}</text>
         <g opacity={phase >= 0 ? 1 : 0}>
@@ -411,11 +439,9 @@
           <text x={message.x + 18} y={message.y + 306} class="result">1 vs 4</text>
           <text x={message.x + 18} y={message.y + 336} class="tiny">{t('destinations', '个去处')}</text>
         </g>
-        {#if phone}
-          <text x={W / 2} y="1380" text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('ROUND_ROBIN ✓ · SHORTEST_QUEUE ✗', 'round robin ✓ · shortest-queue 报错')}</text>
-          <text x={W / 2} y="1412" text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('speed unmeasured', '速度未测')}</text>
-        {:else}
-          <text x={W / 2} y="590" text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('ROUND_ROBIN implemented · SHORTEST_QUEUE raises · speed unmeasured', 'round robin 已实现 · shortest-queue 报错 · 速度未测')}</text>
+          <text data-mlp-path x={W / 2} y="556" text-anchor="middle" class="small" opacity={phase >= 1 ? 1 : 0}>{t('raw [24,H] → concat only real [8,H] → MLP [8,H] → local slice [n_r,H]', '原始 [24,H] → 只拼接真数据 [8,H] → MLP [8,H] → local slice [n_r,H]')}</text>
+          <text data-buffer-elements x={W / 2} y="586" text-anchor="middle" class="result" opacity={phase >= 1 ? 1 : 0}>{t('elements/GPU = 4×max(n_r)×H = 24H · 24÷8=3× slots', '每卡元素 = 4×max(n_r)×H = 24H · 24÷8=3× 槽位')}</text>
+          <text x={W / 2} y="620" text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('ROUND_ROBIN implemented · SHORTEST_QUEUE raises · speed unmeasured', 'round robin 已实现 · shortest-queue 报错 · 速度未测')}</text>
         {/if}
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

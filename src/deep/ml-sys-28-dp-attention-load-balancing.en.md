@@ -1,6 +1,6 @@
 ## Step 1 · Requests become rows for shared TP work
 
-**One sentence.** A, B and C bring 6, 1 and 1 prompt positions; local padding makes all four raw receive buffers hold 24 rows before only the eight real rows continue to shared TP work.
+**One sentence.** A, B and C bring 6, 1 and 1 prompt positions; each raw receive buffer reserves 24 rows, but only the eight real rows enter the shared TP MLP before each rank takes back its local slice.
 
 ### On the stage
 
@@ -8,13 +8,15 @@
 - `DP worker r = rank r = GPU r` names the same worker in three ways here. The request cards lead to local tensors with shapes `[6,H]`, `[1,H]`, `[1,H]` and `[0,H]`; $H$ is the number of values in each activation row.
 - Blue cells are real activation rows and grey cells are padding. Each local tensor pads on the right of its real cells to $L=6$ rows. The local counts become six cells for every rank, with per-rank padding of 0, 5, 5 and 6.
 - All-gather copies every padded local tensor to every GPU. Each GPU has its own raw `[4L,H]=[24,H]` receive buffer. The four buffers preserve the same four local segments: `AAAAAA | Bppppp | Cppppp | pppppp`. They do not merge A, B and C first and then add one shared padding tail.
-- Concat removes the padding and joins only real rows in rank order: `[6,H]+[1,H]+[1,H]=[8,H]`. Those eight rows feed the shared TP matrix work introduced in Ch. 27 Step 2. This step stops before the local slice.
+- Concat removes the padding and joins only real rows in rank order: `[6,H]+[1,H]+[1,H]=[8,H]`. The shared TP MLP from Ch. 27 Step 2 reads this whole `[8,H]` tensor, not the 16 padding rows. Each rank then slices the MLP output back to its own `[n_r,H]` rows: rank 0 takes `[0:6]`, rank 1 `[6:7]`, rank 2 `[7:8]`, and rank 3 the empty `[8:8]` slice.
 
 ### Formula and symbols
 
 $$[n_r,H]\rightarrow[L,H],\qquad L=\max_r n_r$$
 
 $$B=L\times G,\qquad N=\sum_r n_r,\qquad P=B-N$$
+
+$$E=G\times\max_r n_r\times H,\qquad \frac{E}{N\times H}=\frac{24H}{8H}=3$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
@@ -25,6 +27,7 @@ $$B=L\times G,\qquad N=\sum_r n_r,\qquad P=B-N$$
 | $B$ | Rows in each GPU's raw receive buffer | $L\times G=24$ |
 | $N$ | Real rows across the service | $6+1+1+0=8$ |
 | $P$ | Padding rows in each raw receive buffer | $B-N=16$ |
+| $E$ | Elements reserved in each raw receive buffer | $4\times\max_r n_r\times H=24H$ |
 
 ### The numbers on the stage
 
@@ -32,17 +35,19 @@ $$L=\max(6,1,1,0)=6,\qquad B=4\times6=24$$
 
 $$N=6+1+1+0=8,\qquad P=24-8=16$$
 
-The raw buffer contains $0+5+5+6=16$ padding rows. Concat keeps $6+1+1=8$ real rows for shared TP work.
+$$E=4\times\max(6,1,1,0)\times H=24H,\qquad \frac{24H}{8H}=3\times$$
+
+The raw buffer contains $0+5+5+6=16$ padding rows. It reserves three element slots for every real element slot. Concat keeps $6+1+1=8$ real rows for the MLP; slicing the MLP output returns 6, 1, 1 and 0 rows to ranks 0, 1, 2 and 3.
 
 ### Scope
 
-The scheduler counts prefill positions and decode requests differently; the stage defines both mappings for this constructed example. The byte size of a row, the numeric value of $H$, network traffic and elapsed time are not measured. The local slice after shared TP work belongs to the next mechanism, not this picture.
+The scheduler counts prefill positions and decode requests differently; the stage defines both mappings for this constructed example. The byte size of a row, the numeric value of $H$, network traffic, elapsed time and throughput are not measured. The $3\times$ figure compares element slots, not bytes or speed. This buffer, MLP and local-slice path is the pinned DeepSeek-V2 implementation, not a rule for every model.
 
 ### Next
 
 Step 2 uses the implemented round-robin dispatcher to produce the same A→0, B→1 and C→2 assignments, then follows those local rows through the same padding, all-gather and real-row concat path.
 
-Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/scheduler.py:405-443`, `python/sglang/srt/models/deepseek_v2.py:535-563,650-678`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:249-273,320-355`.
+Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/scheduler.py:405-443`, `python/sglang/srt/models/deepseek_v2.py:535-563,650-678`, `python/sglang/srt/model_executor/forward_batch_info.py:226-232`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:249-273,320-355`.
 
 ## Step 2 · Round robin sends, then advances
 
@@ -53,7 +58,7 @@ Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/
 - Round robin sends a request to the current rank and then advances the counter, wrapping to zero after the last rank.
 - A, B and C contain 6, 1 and 1 constructed prompt positions. The request cards change from `waiting` to `→ rank 0`, `→ rank 1` and `→ rank 2`.
 - The counter changes from 0 to 1, 2 and 3 after those sends. No fourth request arrives, so rank 3 remains idle.
-- The final worker counts reproduce Step 1: `[6,1,1,0]`. The closing path keeps the shapes attached to those counts: local `[n,H]` tensors pad to six rows, all-gather gives every GPU a `[24,H]` receive buffer, and concat sends only the real `[8,H]` rows to shared TP work.
+- The final worker counts reproduce Step 1: `[6,1,1,0]`. The closing path keeps the shapes attached to those counts: local `[n_r,H]` tensors pad to six rows, all-gather gives every GPU a `[24,H]` receive buffer, and concat sends only the real `[8,H]` rows to shared TP work.
 
 ### Formula and symbols
 
@@ -199,11 +204,12 @@ Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/
 
 ## Step 6 · Choose by implementation and batch shape
 
-**One sentence.** The implemented round-robin path assigns requests and broadcasts control messages, the maximum local row count sets padding, and the named shortest-queue alternative raises instead of routing.
+**One sentence.** On the pinned DeepSeek-V2 path, the maximum local row count sets a 24-row raw buffer, only eight real rows enter the MLP before local slicing, and the two dispatcher configurations have different outcomes.
 
 ### On the stage
 
-- The buffer panel is labelled `before D`. It repeats Steps 1–3 on one 24-row scale: A, B and C produce 24 rows and 16 padding rows per GPU, while a separate batch of four two-row requests produces eight rows and no padding. Each constructed batch has eight real rows.
+- This closing map is scoped to the pinned DeepSeek-V2 path. The buffer panel is labelled `before D`. It repeats Steps 1–3 on one 24-row scale: A, B and C produce 24 rows and 16 padding rows per GPU, while a separate batch of four two-row requests produces eight rows and no padding. Each constructed batch has eight real rows.
+- The full consumer chain is `raw [24,H] → concat only real [8,H] → MLP [8,H] → local slice [n_r,H]`. The raw buffer reserves `4×max(n_r)×H=24H` elements per GPU, or `24÷8=3×` the real element slots. Padding does not enter the MLP. Each rank slices the MLP output to its own rows.
 - The dispatch panel shows the round-robin deliveries A→0, B→1 and C→2 with counter 3. In the alternative `SHORTEST_QUEUE` configuration, the first request raises `NotImplementedError` with zero deliveries.
 - Returning to round robin, the message panel shows D going only to rank 3 and wrapping the counter to zero. CTRL then goes to all four workers and leaves that counter unchanged.
 - The final line marks round-robin delivery implemented and shortest-queue routing failing in this pinned source. Speed remains unmeasured.
@@ -212,24 +218,29 @@ Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/
 
 $$r_i=i\bmod4,\qquad B=4\max_r n_r,\qquad P=B-8$$
 
+$$E=4\max_r n_r\times H=24H,\qquad \frac{E}{8H}=3$$
+
 | Symbol | Meaning | Source |
 |---|---|---|
 | $r_i$ | Round-robin destination for request $i$ | Step 2 |
 | $B$ | Buffer rows per GPU | Steps 1 and 3 |
 | $P$ | Padding rows per GPU | Uneven 16, even 0 |
+| $E$ | Elements in each uneven raw receive buffer | $4\times6\times H=24H$ |
 
 ### The numbers on the stage
 
 $$r_A=0,\quad r_B=1,\quad r_C=2,\qquad B_u=24,\quad B_e=8$$
 
-The message destinations are one for D and four for CTRL. The unimplemented alternative has zero successful deliveries. No timing result is derived.
+$$E=4\times\max(6,1,1,0)\times H=24H,\qquad \frac{24H}{8H}=3\times$$
+
+The MLP consumes the concatenated `[8,H]` tensor. Local output slices are `[0:6]`, `[6:7]`, `[7:8]` and `[8:8]` for ranks 0, 1, 2 and 3. The message destinations are one for D and four for CTRL. The unimplemented alternative has zero successful deliveries. No timing result is derived.
 
 ### Scope
 
-This is a constructed summary of the pinned initial controller, not a production configuration recommendation. The even batch is separate; it is not produced by splitting or migrating A, B and C. The chapter does not claim that round robin balances request cost or improves throughput.
+This is a constructed summary of the pinned initial controller and DeepSeek-V2 decoder path, not a production configuration recommendation or a rule for other models. The even batch is separate; it is not produced by splitting or migrating A, B and C. The $3\times$ slot amplification is an element-count ratio, not a byte, traffic, time or throughput measurement. The chapter does not claim that round robin balances request cost or improves throughput.
 
 ### Next
 
 The chapter closes by answering its opening questions: round robin sends and advances, the maximum local row count determines padding, and `SHORTEST_QUEUE` selects a function whose routing body is unimplemented in this source. No next-chapter question is left open.
 
-Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/data_parallel_controller.py:35-177`, `python/sglang/srt/models/deepseek_v2.py:535-563`.
+Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/data_parallel_controller.py:35-177`, `python/sglang/srt/models/deepseek_v2.py:535-563,650-678`, `python/sglang/srt/model_executor/forward_batch_info.py:226-232`.

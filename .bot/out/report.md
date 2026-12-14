@@ -1,3 +1,24 @@
+## lane k2 · 2026-12-14 05:12 · ML-168 Ch.28 Steps 1／6：闭合缓冲区成本、MLP 消费者与本地切片
+
+- **起点与范围**：HEAD＝`a3a08dc9`，工作树干净。上一线已推 ML-167 `41ee387b`，本轮不重复；只修 **ML-168 / Ch.28 Steps 1、6**，不改其他 finding、其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript 和本报告。ML-168 保持开放，下一单元按 direction 取 ML-169。
+- **成本与完整消费者链**：Steps 1、6 都明示 pinned DeepSeek-V2 路径，给出 `buffer elements per GPU = 4×max(n_r)×H = 24H` 和 `24÷8=3×` 槽位放大。Stage 先定义 `n_r = rank r 的真数据行`，再保留原始 `[24,H]` 接收缓冲区、只拼接八行真数据、MLP 读取 `[8,H]`、各卡取回 `[n_r,H]`。deep 展开四个输出切片 `[0:6]`、`[6:7]`、`[7:8]`、`[8:8]`。补格不进入 MLP；字节、流量、耗时和吞吐均未测，路径不泛化到所有模型。
+- **手机同一阅读上下文**：Step 6 由 1450 高改为 256 高的紧凑记录图，保留两批请求、补格、元素账、完整消费者链、round-robin、CTRL、SHORTEST_QUEUE、NotImplementedError 和零送达。英中三宽矩阵的 controls 最大底边 **843.25 < 844**；最低可见 SVG 字桌面 **10.32625 CSS px**、手机 **10.99999390625 CSS px**。
+- **来源**：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `deepseek_v2.py:535-563,650-678` 给补格、all-gather、真行 concat、MLP 和 local slice；`forward_batch_info.py:226-232` 给原始接收缓冲区分配。zero-to-sglang Part III Chapter 4 §3.3 限定后续 FFN／MoE 仍需数据交换。
+- **独立复审**：专用 reviewer 因配置模型不存在未运行，改用 general 只读复审。首轮指出 Stage 未定义 `n/n_r`，以及 Step 6 手机缺少 concat-only-real 和 pinned-path 限定；逐项修复并把这三项加入审计断言后，复审 **no must-fix**，两步各 **12/12、24/24、0 内容洞、0 最终显示洞**。儿童式复述为「每卡预留 24 行槽位，只有八行真数据进入共享计算，再各取回自己的行」。真人儿童冷读未运行，finding 不自行关闭。
+- **动画与几何矩阵（`.bot/out/ml168-audit/report.json`）**：**22 stage entries、44 states、4 reduced states、16 deep entries，M=2/S=0/F=0/X=0、failures=[]**。覆盖双语桌面、双语 360／390／430 px、direct、前步或前章进入和 reduced motion；逐入口保存两个机制状态，核对原始接收格、MLP、local slice、元素公式、3×、pinned 路径、concat-only-real、ARIA、文本几何、字号、caption 和手机控件预算。16 组 drawer 的公式、表格、焦点、Esc 和横溢检查全过。
+- **负控**：`STEPS=6 NEGATIVE=1` 把 `3×` 的期望改成 `4×`，11 个入口报 **19 failures**，进程以 **exit=1** 结束；正常报告为 `failures=[]`。证据为同目录 `report-negative.json`。
+- **硬门**：build **137 页**；transcript 连跑均 **6 steps、0 flags**，SHA-256 同为 `36153bce7f594d725a955d1b4ce5d3070bab1a347c92c3cb8d1ac07e7b0c294c`；英文整章与中文 Steps 1／6 的 360／390／430 px mobile 均 **no layout breaks**；两步 readability 各 **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像边界**：代表图 `.bot/out/ml168-audit/s6-zh-390-direct-p5.png`，同目录有两步中间相、双语桌面、手机及 reduced-motion 图。当前模型不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU 和全站回归均未运行。动画矩阵每个入口抽两个相位，不声称覆盖全部中间相。
+- **环境与提交**：`node_modules` 原指向协调 checkout，已移除符号链接并在本树 `npm ci`，package 文件未变。自起 4872 dev server 和本轮 Chrome 均在收尾关闭。复看运行 `npx astro dev --background --port 4872`，打开 `http://localhost:4872/learning-sglang/ml-sys/ch/28-dp-attention-load-balancing/?step=6`。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-168 的 Ch.28 Steps 1／6，给出每卡 `24H` 元素与 `3×` 槽位账，并画通原始缓冲区→真行 concat→MLP→local slice。
+独立复审两项问题已修，终审 no must-fix；两步各 12/12、24/24、0＋0 洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；22 组动画矩阵、16 组 drawer 和 4 组 reduced 零失败，负控 exit=1。
+截图 `.bot/out/ml168-audit/s6-zh-390-direct-p5.png`；PNG 真人目检和真实儿童冷读未跑。
+已推 `origin/tutorials`，本地页 `http://localhost:4872/learning-sglang/ml-sys/ch/28-dp-attention-load-balancing/?step=6`（server 已关，复看命令见上）。下一单元 ML-169。
+
+
+
 ## lane k2 · 2026-12-14 04:16 · ML-167 Ch.28 Steps 1→2：先给请求，再走完补格与共享 TP 数据路
 
 - **起点与范围**：HEAD＝`d023bdd6`，工作树干净；只修 **ML-167 / Ch.28 Steps 1→2**，不重开 ML-157～160，不改其他步、其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript 和本报告。ML-167 保持开放，下一单元按 direction 取 ML-168。
