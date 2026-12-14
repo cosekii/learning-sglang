@@ -1,41 +1,47 @@
 ## Step 1 · The old reply: delivered is not heard
 
-> **In one line:** Ch. 11's old reply has 800 ms delivered but not played, separately from its queued old work.
+> **In one line:** Ch. 11's old reply leaves 500 ms in the server queue and another 800 ms delivered but unplayed in the client.
 
 ### On the stage
 
-- Ch. 11 Step 8 hands off this old reply and its queued old work. `D` and `H` keep the delivered and heard positions named there.
-- One constructed reply contains 2.5 seconds of generated audio.
-- Blue bars grow to three positions of that same reply on one scale: first generated, then delivered, then heard.
-- `D = 2.0 s` is the audio duration handed to the client connection.
-- `H = 1.2 s` is the position the client later reports as played.
-- The red outline grows over the interval that was delivered but not played, between the H and D positions on the same bar.
+- Ch. 11 Step 8 hands off this old reply and its queued old work. Three rows share one audio scale: `MODEL → SERVER CONNECTION → PLAYER`.
+- The model generated `G = 2.5 s`. The server connection took `D = 2.0 s`. The player reported `H = 1.2 s` heard.
+- The orange outline marks `G − D = 500 ms` that was generated but not handed to the connection. It remains in the server queue, called the pacer here.
+- The red outline marks `D − H = 800 ms` already delivered to the client but not played. It is outside the server queue.
+- `max_output_lead_ms = 1,000 ms` is the pacer's delivery lead after the first sound leaves. That scheduling horizon is not the `D − H` interval.
+- The closing line says the server can drop its 500 ms but cannot recall the client's 800 ms, then asks which three designs will repair this history.
 
 ### Formula
 
 $$
-U = D - H
+Q = G - D,\qquad U = D - H
 $$
 
 | Symbol | Meaning | Value | Source |
 |---|---|---:|---|
-| $U$ | Delivered audio not yet played | 800 ms | This step |
+| $Q$ | Generated audio still in the server queue | 500 ms | This step |
+| $G$ | Audio the model generated | 2,500 ms | Constructed example |
 | $D$ | Audio handed to the client connection | 2,000 ms | Constructed example |
+| $U$ | Delivered audio not yet played | 800 ms | This step |
 | $H$ | Audio the client reports as played | 1,200 ms | Constructed example |
 
 ### The numbers on the stage
 
 $$
+2{,}500 - 2{,}000 = 500\ \text{ms}
+$$
+
+$$
 2{,}000 - 1{,}200 = 800\ \text{ms}
 $$
 
-The default delivery lead is 1,000 ms. The constructed 800 ms interval therefore fits the default horizon, but it is not a measured run. Delivery means that the server connection took the audio. It does not prove that a speaker played it.
+`DeliveryPacer` starts the reply's real-time clock when it releases the first audio. Its horizon adds `lead_ms` to the elapsed delivery time, with a default lead of 1,000 ms. This controls when output may leave the server. It does not measure the client's unplayed `D − H` interval, and delivery does not prove acoustic playback.
 
 ### Next
 
 The next step maps the three designs that will repair their histories at these same positions.
 
-Sources: `sglang_omni/pipeline/session_delivery.py:112-128`; `sglang_omni/proto/session.py:19-28`.
+Sources: `sglang_omni/pipeline/session_delivery.py:48-75,106-148`; `sglang_omni/proto/session.py:19-28`.
 
 ## Step 2 · Three strategies
 

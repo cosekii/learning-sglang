@@ -9,6 +9,7 @@
     DUPLEX_GENERATED_MS,
     DUPLEX_DELIVERED_MS,
     DUPLEX_HEARD_MS,
+    DUPLEX_SERVER_QUEUED_MS,
     DUPLEX_DELIVERED_UNPLAYED_MS,
     DUPLEX_DEFAULT_MAX_OUTPUT_LEAD_MS,
     DUPLEX_NATIVE_UNIT_MS,
@@ -48,8 +49,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'An old reply has D = 2.0 seconds delivered and H = 1.2 seconds heard. The remaining 800 ms is beyond the server queues.',
-    captionZh: '旧回答已交付 D = 2.0 秒，已播放 H = 1.2 秒。其余 800 ms 已不在服务器队列里。',
+    caption: 'G, D and H are 2.5, 2.0 and 1.2 seconds. The server queue holds 500 ms, and the client has 800 ms unplayed.',
+    captionZh: 'G、D、H 分别是 2.5、2.0、1.2 秒。服务器队列留着 500 ms，客户端有 800 ms 未播放。',
   }, {
     caption: 'Three designs handle the same interruption. A streaming cascade separates recognition, language and speech services.',
     captionZh: '三种设计处理同一次打断。streaming cascade 让识别、语言模型和语音生成接力。',
@@ -81,7 +82,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [6, 8, 7, 6, 7, 7, 7, 8, 7];
+  const PHASE_COUNTS = [7, 8, 7, 6, 7, 7, 7, 8, 7];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -110,7 +111,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [650, 790, 885, 330, 330, 330, 760, 1170, 850][step] : [540, 590, 570, 610, 640, 640, 590, 700, 600][step]);
+  const H = $derived(phone ? [300, 790, 885, 330, 330, 330, 760, 1170, 850][step] : [540, 590, 570, 610, 640, 640, 590, 700, 600][step]);
   const seconds = (ms: number) => (ms / 1000).toFixed(1);
   const fdbSamples = [
     { id: 'A', outcome: 'response', stopMs: DUPLEX_STOP_WAIT_MS, responseMs: DUPLEX_RESPONSE_WAIT_MS, gloss: 'finite stop and reply', glossZh: '停答和回应都有限' },
@@ -163,17 +164,17 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} class:small-text-13={[1, 2, 3, 4, 5, 6, 7, 8].includes(step)} class:compact-history={phone && [3, 4, 5].includes(step)}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} class:small-text-13={[1, 2, 3, 4, 5, 6, 7, 8].includes(step)} class:compact-history={phone && [0, 3, 4, 5].includes(step)} class:compact-axis={phone && step === 0}>
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       {#if step === 0}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Delivered is not heard' : 'Old reply: delivered is not heard', '旧回答：交付不等于听过')}</text>
-        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'old work queued · blue = reply audio' : 'Ch. 11’s old reply · queued old work can be dropped · blue = reply audio', phone ? '旧工作可删 · 蓝 = 回答声音' : '第 11 章的旧回答 · 排队旧工作可删除 · 蓝 = 回答声音')}</text>
-        <text x={phone ? 18 : 30} y="79" class="label">{t('red outline = delivered but not played', '红框 = 已交付但还没播放')}</text>
+        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'model → server connection → player' : 'Ch. 11’s old reply · model → server connection → player · one time scale', phone ? 'model → server connection → player' : '第 11 章的旧回答 · model → server connection → player · 同一把时间尺')}</text>
+        <text x={phone ? 18 : 30} y="73" class="label">{t('orange = server queue · red = client unplayed', '橙 = 服务器队列（pacer） · 红 = 客户端未播放')}</text>
         {#if !phone}
           {#each [
-            { y: 120, ms: DUPLEX_GENERATED_MS, name: 'generated', sub: 'the model produced it', nameZh: '已生成', subZh: '模型已经算出', at: 1 },
-            { y: 205, ms: DUPLEX_DELIVERED_MS, name: 'delivered = D', sub: 'the server connection took it', nameZh: '已交付 = D', subZh: '服务器连接已经取走', at: 2 },
-            { y: 290, ms: DUPLEX_HEARD_MS, name: 'heard = H', sub: 'the client says it played', nameZh: '已播放 = H', subZh: '客户端报告已经播放', at: 3 },
+            { y: 120, ms: DUPLEX_GENERATED_MS, name: 'MODEL · G', sub: 'generated = 2.5 s', nameZh: 'MODEL · G', subZh: '已生成 = 2.5 秒', at: 1 },
+            { y: 205, ms: DUPLEX_DELIVERED_MS, name: 'SERVER CONNECTION · D', sub: 'delivered = 2.0 s', nameZh: 'SERVER CONNECTION · D', subZh: '已交付 = 2.0 秒', at: 2 },
+            { y: 290, ms: DUPLEX_HEARD_MS, name: 'PLAYER · H', sub: 'heard = 1.2 s', nameZh: 'PLAYER · H', subZh: '已播放 = 1.2 秒', at: 3 },
           ] as row}
             <g opacity={show(row.at)} style="transition: opacity 300ms">
               <text x="30" y={row.y + 20} class="small strong">{t(row.name, row.nameZh)}</text>
@@ -183,37 +184,49 @@
             </g>
           {/each}
           <g opacity={show(4)} style="transition: opacity 300ms">
-            <rect x={240 + (DUPLEX_HEARD_MS / DUPLEX_GENERATED_MS) * 410} y="205" width={replyBarWidth(DUPLEX_DELIVERED_UNPLAYED_MS, 4, 410)} height="50" rx="7" fill="none" stroke="var(--eos)" stroke-width="3" style="transition: width 900ms" />
-            <text x="360" y="393" text-anchor="middle" class="result">D − H = {seconds(DUPLEX_DELIVERED_MS)} − {seconds(DUPLEX_HEARD_MS)} = {seconds(DUPLEX_DELIVERED_UNPLAYED_MS)} s = {DUPLEX_DELIVERED_UNPLAYED_MS} ms</text>
+            <rect x={240 + (DUPLEX_DELIVERED_MS / DUPLEX_GENERATED_MS) * 410} y="120" width={replyBarWidth(DUPLEX_SERVER_QUEUED_MS, 4, 410)} height="50" rx="7" fill="none" stroke="var(--gen)" stroke-width="3" style="transition: width 900ms" />
+            <text x="360" y="393" text-anchor="middle" class="result">G − D = {seconds(DUPLEX_GENERATED_MS)} − {seconds(DUPLEX_DELIVERED_MS)} = {seconds(DUPLEX_SERVER_QUEUED_MS)} s = {DUPLEX_SERVER_QUEUED_MS} ms · {t('server queue', '服务器队列')}</text>
           </g>
           <g opacity={show(5)} style="transition: opacity 300ms">
-            <text x="360" y="433" text-anchor="middle" class="small strong">{t('The server can drop queued old reply work, not this delivered interval.', '服务器能删除排队的旧回答工作，删不掉这段已交付声音。')}</text>
-            <text x="360" y="477" text-anchor="middle" class="result">{t('What does each design keep in the next answer?', '三种设计会把多少旧回答留进下一次回答？')}</text>
+            <rect x={240 + (DUPLEX_HEARD_MS / DUPLEX_GENERATED_MS) * 410} y="205" width={replyBarWidth(DUPLEX_DELIVERED_UNPLAYED_MS, 5, 410)} height="50" rx="7" fill="none" stroke="var(--eos)" stroke-width="3" style="transition: width 900ms" />
+            <text x="360" y="425" text-anchor="middle" class="result">D − H = {seconds(DUPLEX_DELIVERED_MS)} − {seconds(DUPLEX_HEARD_MS)} = {seconds(DUPLEX_DELIVERED_UNPLAYED_MS)} s = {DUPLEX_DELIVERED_UNPLAYED_MS} ms · {t('client unplayed', '客户端未播放')}</text>
+          </g>
+          <g opacity={show(6)} style="transition: opacity 300ms">
+            <text x="360" y="442" text-anchor="middle" class="small strong">max_output_lead_ms = {DUPLEX_DEFAULT_MAX_OUTPUT_LEAD_MS} ms</text>
+            <text x="360" y="466" text-anchor="middle" class="small">{t('pacer lead after the first sound leaves · not D − H', 'pacer 在首个声音离开后允许的交付提前量 · 不是 D − H')}</text>
+            <text x="360" y="490" text-anchor="middle" class="result">{t('The server can drop 500 ms, not recall 800 ms.', '服务器可删 500 ms，收不回 800 ms。')}</text>
+            <text x="360" y="514" text-anchor="middle" class="result">{t('Which three designs repair history next?', '接下来哪三种设计修复记录？')}</text>
           </g>
         {:else}
           {#each [
-            { y: 125, ms: DUPLEX_GENERATED_MS, name: 'generated · model output', nameZh: '已生成 · 模型输出', at: 1 },
-            { y: 250, ms: DUPLEX_DELIVERED_MS, name: 'delivered = D · connection took it', nameZh: '已交付 = D · 连接取走', at: 2 },
-            { y: 375, ms: DUPLEX_HEARD_MS, name: 'heard = H · client played it', nameZh: '已播放 = H · 客户端播过', at: 3 },
+            { y: 98, ms: DUPLEX_GENERATED_MS, name: 'MODEL · generated = G', nameZh: 'MODEL · 已生成 = G', at: 1 },
+            { y: 133, ms: DUPLEX_DELIVERED_MS, name: 'SERVER CONNECTION · delivered = D', nameZh: 'SERVER CONNECTION · 已交付 = D', at: 2 },
+            { y: 168, ms: DUPLEX_HEARD_MS, name: 'PLAYER · heard = H', nameZh: 'PLAYER · 已播放 = H', at: 3 },
           ] as row}
             <g opacity={show(row.at)} style="transition: opacity 300ms">
-              <text x="18" y={row.y - 14} class="small strong">{t(row.name, row.nameZh)}</text>
-              <rect x="18" y={row.y} width={replyBarWidth(row.ms, row.at, 230)} height="48" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 900ms" />
-              <text x="278" y={row.y + 30} text-anchor="end" class="result">{seconds(row.ms)} s</text>
+              <text x="18" y={row.y - 8} class="small strong">{t(row.name, row.nameZh)}</text>
+              <rect x="18" y={row.y} width={replyBarWidth(row.ms, row.at, 230)} height="20" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 900ms" />
+              <text x="278" y={row.y + 17} text-anchor="end" class="result">{seconds(row.ms)} s</text>
             </g>
           {/each}
           <g opacity={show(4)} style="transition: opacity 300ms">
-            <rect x={18 + (DUPLEX_HEARD_MS / DUPLEX_GENERATED_MS) * 230} y="250" width={replyBarWidth(DUPLEX_DELIVERED_UNPLAYED_MS, 4, 230)} height="48" rx="7" fill="none" stroke="var(--eos)" stroke-width="3" style="transition: width 900ms" />
-            <text x="150" y="477" text-anchor="middle" class="result">D − H = {seconds(DUPLEX_DELIVERED_MS)} − {seconds(DUPLEX_HEARD_MS)}</text>
-            <text x="150" y="507" text-anchor="middle" class="result">= {DUPLEX_DELIVERED_UNPLAYED_MS} ms {t('not played', '还没播放')}</text>
+            <rect x={18 + (DUPLEX_DELIVERED_MS / DUPLEX_GENERATED_MS) * 230} y="98" width={replyBarWidth(DUPLEX_SERVER_QUEUED_MS, 4, 230)} height="20" rx="6" fill="none" stroke="var(--gen)" stroke-width="3" style="transition: width 900ms" />
+            <text x="150" y="201" text-anchor="middle" class="result">G − D = {DUPLEX_SERVER_QUEUED_MS} ms · {t('server queue', '服务器队列')}</text>
           </g>
           <g opacity={show(5)} style="transition: opacity 300ms">
-            <text x="150" y="551" text-anchor="middle" class="small">{t('Queued old reply work can be dropped.', '队列中的旧回答工作可删除。')}</text>
-            <text x="150" y="577" text-anchor="middle" class="small">{t('This delivered interval cannot.', '删不掉这段已交付声音。')}</text>
-            <text x="150" y="617" text-anchor="middle" class="small strong">{t('What enters the next answer?', '多少旧回答进入下次回答？')}</text>
+            <rect x={18 + (DUPLEX_HEARD_MS / DUPLEX_GENERATED_MS) * 230} y="133" width={replyBarWidth(DUPLEX_DELIVERED_UNPLAYED_MS, 5, 230)} height="20" rx="6" fill="none" stroke="var(--eos)" stroke-width="3" style="transition: width 900ms" />
+            <text x="150" y="221" text-anchor="middle" class="result">D − H = {DUPLEX_DELIVERED_UNPLAYED_MS} ms · {t('client unplayed', '客户端未播放')}</text>
+          </g>
+          <g opacity={show(6)} style="transition: opacity 300ms">
+            <text x="150" y="238" text-anchor="middle" class="small strong">max_output_lead_ms = {DUPLEX_DEFAULT_MAX_OUTPUT_LEAD_MS} ms</text>
+            <text x="150" y="257" text-anchor="middle" class="small">{t('pacer lead after first sound leaves · not D − H', 'pacer 在首个声音离开后的交付提前量 · 不是 D − H')}</text>
+            <text x="150" y="276" text-anchor="middle" class="small strong">{t('500 ms can drop · 800 ms cannot be recalled', '500 ms 可删 · 800 ms 收不回')}</text>
+            <text x="150" y="294" text-anchor="middle" class="small">{t('Which 3 designs repair history next?', '哪三种设计接着修复记录？')}</text>
           </g>
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? `Constructed times · default lead ≤ ${DUPLEX_DEFAULT_MAX_OUTPUT_LEAD_MS} ms` : `Constructed times. The default output lead is ${DUPLEX_DEFAULT_MAX_OUTPUT_LEAD_MS} ms; delivery is a server ledger, not acoustic proof.`, phone ? `构造时刻 · 默认提前交付 ≤ ${DUPLEX_DEFAULT_MAX_OUTPUT_LEAD_MS} ms` : `构造时刻。默认最多提前交付 ${DUPLEX_DEFAULT_MAX_OUTPUT_LEAD_MS} ms；交付记录不是播放证明。`)}</text>
+        {#if !phone}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed times · delivery is not playback', '构造时刻 · 交付记录不是播放证明')}</text>
+        {/if}
       {:else if step === 1}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? '3 designs, one interruption' : 'Three strategies, one interruption', '三种策略，同一次打断')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t('alternatives, not three stages in one pipeline', '三种替代方案，不是一条流水线里的三段')}</text>
@@ -849,6 +862,7 @@
   }
   @media (max-width: 900px) {
     .compact-history { display: block; max-width: 300px; margin-inline: auto; }
+    .compact-axis { max-width: 286px; }
     .title { font-size: 16px; }
     .label, .small { font-size: 12px; }
     .result { font-size: 12px; }

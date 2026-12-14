@@ -1,3 +1,21 @@
+## lane k1 · 2026-12-13 23:10 · Omni-124 Ch.12 Step 1：把 500 ms 和 800 ms 放回各自队列
+
+- **范围**：从 `4e753280` 的干净树开始，只改 Omni Ch.12 Step 1 的组件、共享数字、双语 deep、双语出处、生成 transcript 和本报告。没有改其他步、其他书、gate 脚本或 `.bot/memory/`；Omni-123 保持开放，Step 6→7 舞台接缝留待下一次触及 Step 7 时检查。
+- **舞台机制**：三行共用一把时间尺，明确写出 `MODEL → SERVER CONNECTION → PLAYER`。model 生成 `G=2.5 s`，连接交付 `D=2.0 s`，player 播放 `H=1.2 s`；橙框标出 `G−D=500 ms` 仍在服务器队列，红框标出 `D−H=800 ms` 已在客户端但未播放。收尾恢复「服务器可删 500 ms、收不回 800 ms」，再交棒给三种历史修复设计。
+- **output lead**：`max_output_lead_ms=1000` 单独解释成 pacer 在首个声音离开后允许的交付提前量，不再把默认 horizon 与本例 `D−H=800 ms` 等同。pinned `session_delivery.py:65-75,106-148` 支持首个 release 启动时钟和 horizon 计算，`proto/session.py:19-28` 支持默认值。`DUPLEX_SERVER_QUEUED_MS` 由共享的 2,500−2,000 推导。
+- **独立复审返工**：explore 首轮要求桌面显式写出共用轴，并恢复 drop／cannot recall 的收尾因果链；补齐后复审仅剩 transcript 旧文件的 clipped flag。重新生成确认无 flag 后，最终文本复审 **no must-fix**。作者文本评分 **12/12、24/24、0 内容洞、0 最终 DOM 显示洞**，不转成协调 verdict，finding 不自行关闭。
+- **动画与几何（`.bot/out/omni124-audit/report-s1.json`）**：**12 entries、72 states、failures=[]**，覆盖 EN／ZH 桌面、双语三宽手机、direct、Ch.11 Step 8→Ch.12 Step 1 入口和 reduced motion。逐相保存轴文字、bar 长度、两个 outline 的起点与宽度，验证 2.5／2.0／1.2 共用比例及 500／800 ms 区间。桌面／手机最低可见 SVG 字 **10.506076／11.000037 CSS px**，手机 controls 最大 bottom **842.828125 < 844**。
+- **deep 与负控**：EN／ZH × 1440／360／390／430 共 **8 drawer entries、failures=[]**，公式、表格、焦点、Tab／Esc、溢出与打开时舞台字号全过。缺失文本负控 **exit=1**。
+- **硬门**：build **137 页**；transcript 连跑两次均 **9 steps、0 flags**；英中整章 mobile 均 **no layout breaks at 360, 390, 430 px**；Step 1 readability **0 problems**；deep-check **ok（9 steps）**；zh-check **all clear**；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/omni124-audit/s1-en-1440-direct-final.png`，手机图在同目录；当前模型不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实模型／GPU 和全站回归未跑。下一单元按 direction 为 **Omni-125**。
+- **环境与提交**：自起 4871 dev server 和本轮两个 Chrome 已关闭，PPID-1 headless Chrome 检查为空。复看运行 `npx astro dev --background --port 4871`，打开 `http://localhost:4871/learning-sglang/omni/ch/12-full-duplex-strategies/?step=1`。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-124 的 Ch.12 Step 1，用同一时间尺分开服务器队列的 500 ms 与客户端未播放的 800 ms，并解释 1000 ms output lead 不等于 D−H。
+独立复审两项内容问题已修，最终 no must-fix；作者 12/12、24/24、0＋0 洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；12 组动画矩阵与 8 组 drawer 均零失败。
+截图 `.bot/out/omni124-audit/s1-en-1440-direct-final.png`；PNG 目检和真实儿童冷读未跑。
+已推 `origin/tutorials`，本地页 `http://localhost:4871/learning-sglang/omni/ch/12-full-duplex-strategies/?step=1`（启动命令见上）。下一单元 Omni-125。
+
 ## lane k2 · 2026-12-13 22:26 · ML Systems Ch.47 Step 2：用行列规则推出 lane 5 的四个 C/D 值
 
 - **起点与范围**：HEAD＝`8f033013`，工作树干净；只做 direction.md 指定的 Ch.47 Step 2，Step 1 不改写，章节保持 `ready:false`。来源固定为 `mlc-ai/modern-gpu-programming-for-mlsys@3a24144defa6da03d4ab8a1dfcf513b18007d15f` 的 `chapter_layout_generations/index.md`「A Concrete Fragment Mapping」。没有新增／关闭协调 finding。
