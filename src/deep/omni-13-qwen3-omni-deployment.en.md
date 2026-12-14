@@ -365,6 +365,7 @@ The next step checks a resolved configuration and then measures it with real tra
 - A/B sends the same requests to both choices and changes one deployment choice. The measurement plan holds inputs, sampling, hardware and warmup fixed. Choice A keeps the first choice; choice B changes one thing.
 - The benchmark client records first-audio and total-request wall time. The listener separately records playback stalls.
 - The bottom timeline explains a stall. Ten 80 ms frames make one 800 ms chunk. Chunk 2 is first pending, then ready before chunk 1 ends. A late chunk 2 would leave a gap in playback.
+- On phones, readiness, A/B and the listener clock take turns in one panel. Two lines below carry the chain forward; the last phase keeps `UP 2/2`, one changed choice, client first-audio and total time, and listener stalls.
 
 ### Formula
 

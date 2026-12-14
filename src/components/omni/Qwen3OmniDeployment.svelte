@@ -135,7 +135,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [256, 820, 325, 560, 290, 290, 290, 290, 1050, 980][step] : [560, 600, 700, 480, 560, 600, 580, 650, 650, 680][step]);
+  const H = $derived(phone ? [256, 820, 325, 560, 290, 290, 290, 290, 320, 980][step] : [560, 600, 700, 480, 560, 600, 580, 650, 650, 680][step]);
   const budgetSegments = [
     ...COLOCATED_STAGE_SHARES.flatMap((stage) => stage.name === 'thinker' ? [
       { name: 'thinker AR', percent: QWEN_THINKER_EFFECTIVE_AR_PERCENT, kind: 'stage' },
@@ -683,8 +683,54 @@
       {:else if step === 8}
         <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '5/5 · EVIDENCE · HEALTH BEFORE SPEED' : '5 of 5 · EVIDENCE · HEALTH BEFORE SPEED', phone ? '5/5 · 证据 · 先能跑，再测速' : '5/5 · 证据 · 先确认能跑，再测快慢')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">readiness = {t('a startup health check, not a speed result', '启动健康检查，不是速度结果')}</text>
-        <text x={phone ? 15 : 20} y="72" class="tag">{t('blue = startup request · orange = measurement plan', '蓝 = 启动请求 · 橙 = 测量计划')}</text>
+        <text x={phone ? 15 : 20} y="72" class="tag">{phone ? t(phase <= 3 ? 'blue = startup request' : 'orange = measurement plan', phase <= 3 ? '蓝 = 启动请求' : '橙 = 测量计划') : t('blue = startup request · orange = measurement plan', '蓝 = 启动请求 · 橙 = 测量计划')}</text>
         <text x={phone ? 15 : 20} y="95" class="tag strong">{phone ? t('Replica2: warmup 1 → warmup 2 → A/B', 'replica2：预热 1 → 预热 2 → A/B') : t('Replica2: finish two warmups in order; then compare one choice.', 'replica2：依次跑完两个预热请求，再比较一个选择。')}</text>
+        {#if phone}
+          {#if phase <= 3}
+            <g data-phone-readiness>
+              <rect x="15" y="105" width="270" height="160" rx="11" fill="var(--accent-soft)" fill-opacity="0.25" stroke="var(--accent)" />
+              <text x="27" y="124" class="rowlabel">{t('STARTUP READINESS · two in order', '启动就绪检查 · 依次两个')}</text>
+              <text x="27" y="143" class="tag">{t(`small image · ${QWEN_WARMUP_AUDIO_SECONDS} s audio + short instruction`, `一张小图 · ${QWEN_WARMUP_AUDIO_SECONDS} 秒声音 + 短指令`)}</text>
+              <text x="27" y="160" class="tag">≤ {QWEN_WARMUP_MAX_NEW_TOKENS} tokens / {t('generating stage', '生成 stage')}</text>
+              <text x="27" y="177" class="tag">{t('HTTP 200 = request finished', 'HTTP 200 = 请求跑完')}</text>
+              <text x="27" y="194" class="tag strong">max(process.num_replicas) = {QWEN_SPEECH_REPLICA2_COUNT} {t('warmups', '个预热请求')}</text>
+              {#each [0, 1] as replica}
+                {@const done = phase >= (replica === 0 ? 1 : 3)}
+                {@const sending = replica === 0 ? phase === 0 : phase === 2}
+                <rect data-phone-warmup={replica} x="27" y={202 + replica * 25} width="246" height="23" rx="6" fill={done ? 'var(--accent-soft)' : 'var(--bg)'} stroke="var(--accent)" />
+                <text x="150" y={218 + replica * 25} text-anchor="middle" class="tag strong">warmup {replica + 1} · {done ? 'HTTP 200 ✓' : sending ? t('sending…', '发送中…') : t('waiting', '等待')}</text>
+              {/each}
+              <text data-phone-server-status x="150" y="258" text-anchor="middle" class="tag strong">{phase >= 3 ? t(`UP · ${QWEN_SPEECH_REPLICA2_COUNT} / ${QWEN_SPEECH_REPLICA2_COUNT} HTTP 200`, `就绪 · ${QWEN_SPEECH_REPLICA2_COUNT} / ${QWEN_SPEECH_REPLICA2_COUNT} 个 HTTP 200`) : t(`STARTING · ${phase >= 1 ? 1 : 0} / ${QWEN_SPEECH_REPLICA2_COUNT} HTTP 200`, `启动中 · ${phase >= 1 ? 1 : 0} / ${QWEN_SPEECH_REPLICA2_COUNT} 个 HTTP 200`)}</text>
+            </g>
+          {:else if phase <= 5}
+            <g data-phone-ab>
+              <rect x="15" y="105" width="270" height="160" rx="11" fill="var(--gen-soft)" fill-opacity="0.25" stroke="var(--gen)" />
+              <text x="27" y="124" class="rowlabel">{t('A/B MEASUREMENT', 'A/B 测量')}</text>
+              <text x="27" y="143" class="tag strong">{t('same requests · one deployment choice changes', '同样请求 · 只改一个部署选择')}</text>
+              <text x="27" y="161" class="tag">{t('fixed: inputs · sampling · hardware · warmup', '固定：输入 · 采样 · 硬件 · 预热')}</text>
+              <text data-phone-ab-choice x="27" y="184" class="tag strong">{t('A first choice ↔ B one change', 'A 第一个选择 ↔ B 只改一项')}</text>
+              <g opacity={phase >= 5 ? 1 : 0} style="transition: opacity 450ms">
+                <text data-phone-client-record x="27" y="211" class="tag strong">{t('client: first audio · total request time', '客户端：首音 · 整个请求耗时')}</text>
+                <text data-phone-listener-record x="27" y="234" class="tag strong">{t('listener: playback stalls', '听者：播放卡顿')}</text>
+              </g>
+            </g>
+          {:else}
+            <g data-phone-listener-clock>
+              <rect x="15" y="105" width="270" height="160" rx="11" fill="var(--gen-soft)" fill-opacity="0.25" stroke="var(--gen)" />
+              <text x="27" y="124" class="rowlabel">{t(`LISTENER CLOCK · ${QWEN_STREAM_CHUNK_FRAMES} × ${QWEN_STREAM_FRAME_MS} ms = ${QWEN_STREAM_CHUNK_MS} ms`, `听者时钟 · ${QWEN_STREAM_CHUNK_FRAMES} × ${QWEN_STREAM_FRAME_MS} ms = ${QWEN_STREAM_CHUNK_MS} ms`)}</text>
+              <rect x="27" y="139" width="116" height="45" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
+              <text x="85" y="158" text-anchor="middle" class="tag strong">chunk 1</text>
+              <text x="85" y="177" text-anchor="middle" class="tag">{QWEN_STREAM_CHUNK_MS} ms {t('playing', '播放')}</text>
+              <rect data-phone-chunk2 x="157" y="139" width="116" height="45" rx="6" fill={phase >= 7 ? 'var(--gen-soft)' : 'var(--bg)'} stroke="var(--gen)" stroke-dasharray={phase >= 7 ? 'none' : '4 3'} />
+              <text x="215" y="158" text-anchor="middle" class="tag strong">chunk 2</text>
+              <text x="215" y="177" text-anchor="middle" class="tag">{t(phase >= 7 ? 'ready' : 'pending', phase >= 7 ? '就绪' : '未就绪')}</text>
+              <text x="150" y="209" text-anchor="middle" class="tag strong" fill="var(--eos)">{t('chunk 1 ends · late chunk 2 = stall', 'chunk 1 结束 · chunk 2 迟到就卡顿')}</text>
+            </g>
+          {/if}
+          <text data-phone-evidence-chain x="150" y="279" text-anchor="middle" class="tag strong">{phase < 3 ? t('warmup 1 → warmup 2 → then A/B', '预热 1 → 预热 2 → 再 A/B') : phase === 3 ? t('readiness UP 2/2 → next: A/B', '就绪 2/2 → 下一步 A/B') : t('readiness UP 2/2 → A/B one choice', '就绪 2/2 → A/B 只改一项')}</text>
+          <text data-phone-evidence-records x="150" y="295" text-anchor="middle" class="tag">{phase < 4 ? t('HTTP 200 = health, not speed', 'HTTP 200 = 健康，不是速度') : phase === 4 ? t('same requests · one choice', '同样请求 · 只改一项') : t('client: first audio + total · listener: stalls', '客户端：首音＋总耗时 · 听者：卡顿')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Readiness skips larger inputs and batches.', 'readiness 可能没有预热更大的输入和 batch。')}</text>
+        {:else}
         {#each phone ? [
           { x: 15, y: 105, w: 270, h: 340, measure: false },
           { x: 15, y: 465, w: 270, h: 400, measure: true },
@@ -752,6 +798,7 @@
           {/if}
         </g>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Readiness skips larger inputs and batches.', 'readiness 可能没有预热更大的输入和 batch。') : t('Readiness can leave video, large batches and other input sizes unwarmed.', 'readiness 可能没有预热视频、大 batch 和其他输入大小。')}</text>
+        {/if}
       {:else if step === 9}
         <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '5/5 · EVIDENCE · PRECISION A/B' : '5 of 5 · EVIDENCE · FIRST A/B CHANGES PRECISION ONLY', phone ? '5/5 · 证据 · 只比精度' : '5/5 · 证据 · 首轮 A/B 只改精度')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">{t('blue = fixed for this A/B · orange = evidence to collect', '蓝 = 本次 A/B 固定 · 橙 = 要收集的证据')}</text>

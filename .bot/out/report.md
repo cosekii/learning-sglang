@@ -1,3 +1,18 @@
+## lane k1 · 2026-12-14 11:24 · Omni-148 Ch.13 Step 9：手机依次展示 readiness、A/B 和听者时钟
+
+- **起点与范围**：HEAD＝`880e5820`，工作树干净；Steps 7–8 已推，本轮只修 **Omni-148 / Ch.13 Step 9**，不改其他步、其他书、Omni-149／150 或 `.bot/memory/`。改动为本章组件、双语 deep 和本报告。类型为「修旧」。Omni-148 保持开放，下一单元 Step 10。
+- **复现与紧凑布局**：改前中文 390×844 的 SVG 高 **1234.84375 CSS px**，caption 顶边 **1451.484375**，controls 底边 **1649.65625**，文档高 **1701**。手机高现改为 **320**。相位 0–3 在同一面板依次跑 warmup 1、warmup 2，再到 `UP 2/2`；相位 4–5 展开 A/B 固定项、单一变化和客户端／听者记录；相位 6–7 演示 chunk 2 未就绪→就绪。末相两行保留 `就绪 2/2 → A/B 只改一项`、客户端首音与总耗时、听者卡顿。桌面布局与生成 transcript 不变。
+- **独立复审整改**：专用 reviewer 因配置模型不存在未运行。explore 首轮 **NO-GO（23/24）**，指出手机图例在 readiness 相位仍写橙色、在 A/B／听者相位仍写蓝色，导致一种图例颜色没有可见对象。现仅让手机图例随相位切换，桌面双色图例不变。终审 **GO、no must-fix**。儿童式复述为「两个小请求都跑完，服务器才就绪；比较时只改一个设置，再看看声音等多久、下一段会不会来不及」。作者记录由固定复审的 **12/12、23/24、0 内容洞、1 显示洞** 改善为 **12/12、24/24、0＋0 洞**，不转成协调 verdict，真人儿童冷读未运行。
+- **最终矩阵**：`.bot/out/omni148-s9-final/report.json` 为 **7 entries、56 stage states、failures=[]**，覆盖英中桌面、英文 390、中文 360／390／430、direct、前步进入和全部八相。逐相核对机制身份、末相因果链、ARIA、文字出界／重叠、caption 和 controls 纵向预算。最低可见 SVG 字 **10.7604 CSS px**；手机 controls 最大底边 **837.203125 < 844**，中文 390 为 **792.40625**，文档高 **844**；桌面 controls 最大底边 **848.40625 < 900**。代表图 `.bot/out/omni148-s9-final/zh-390-p7.png`，同目录有各入口的首末相截图。
+- **硬门**：build **137 页**；transcript **10 steps、0 flags**，SHA-256 `f139403c56508394c5a4fd601282bdc9060c28752be77ed423b73192dc4a917f`；本章英文及 Step 9 中文 360／390／430 px mobile 均 **no layout breaks**；readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：当前模型不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU 和全站回归未运行。`node_modules` 原是指向协调 checkout 的符号链接，本树只删除该链接并运行 `npm ci`，未改目标目录或 package 文件。检查使用本树 4332 dev server，轮末关闭。复看运行 `npx astro dev --background --port 4332`，打开 `http://localhost:4332/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=9`。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-148 的 Ch.13 Step 9，手机依次展示两个预热请求、A/B 记录和听者时钟，末相保留完整证据链。
+独立冷审一项图例问题已修，scoped 终审 GO；作者记录 12/12、24/24、0＋0 洞。
+build 137、transcript、英中 mobile、readability、deep／zh-check 全过；7 组入口、56 组舞台状态零失败。
+截图 `.bot/out/omni148-s9-final/zh-390-p7.png`，PNG 目检和真人儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 Step 10；本地页 `http://localhost:4332/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=9`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-14 10:44 · Omni-148 Ch.13 Step 8：手机分别展示两个独立 codec 状态池
 
 - **起点与范围**：HEAD＝`eb5dea9b`，工作树干净；Step 7 已通过复核，本轮只修 **Omni-148 / Ch.13 Step 8**，不改其他步、其他书、Omni-149 或 `.bot/memory/`。改动为本章组件、双语 deep 和本报告。类型为「修旧」。Omni-148 保持开放，下一单元 Step 9。
