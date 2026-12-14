@@ -26,8 +26,8 @@
   const fmt = (n: number) => n.toLocaleString('en-US');
 
   const steps = [{
-    caption: 'A fresh Mac lacks permission, a speech model and a language model. The guide opens once; Welcome sends each piece to the address you set.',
-    captionZh: '新 Mac 缺权限、语音模型和语言模型。引导只开一次；欢迎页说清每样东西都送到你设的那个地址。',
+    caption: 'A fresh Mac lacks permission, a speech model and a language model. Welcome says where each piece goes.',
+    captionZh: '新 Mac 缺权限、语音模型和语言模型。欢迎页说清每样东西去哪。',
   }, {
     caption: 'Seven steps: welcome, permissions, models, three tries and more. Each can be skipped, from Welcome to More.',
     captionZh: '七个步骤：欢迎、权限、模型、三次试用和更多。从欢迎到更多，每步都能跳过。',
@@ -43,8 +43,8 @@
   }];
 
   const ariaLabels = [{
-    en: 'A fresh Mac shows three missing pieces, permissions, a speech model and a language model, and the setup guide opens on the first start because the saved "finished" flag is still no. The welcome step says where each piece goes by its address: audio to words stays on this Mac unless the reader picks a remote speech service (Ch. 4 Step 1), text goes to the address of the language model, so 127.0.0.1 keeps it here (Ch. 5 Step 1), history and recordings stay on this Mac, and the browser address only picks rules while the model never sees it.',
-    zh: '刚装好的 Mac 上缺三样东西：权限、语音模型和语言模型；因为引导还没走完（「已完成」为否），设置引导在第一次启动时打开。欢迎页按地址说清每样东西去哪：声音变文字留在这台 Mac，除非你选了远程识别服务（第 4 章第 1 步）；文字发到语言模型的地址，127.0.0.1 就留在这台 Mac（第 5 章第 1 步）；历史和录音留在这台 Mac；浏览器地址只用来选规则，语言模型看不到它。',
+    en: 'A fresh Mac shows three missing pieces, permissions, a speech model and a language model, and the setup guide opens on the first start because the saved "finished" flag is still no. The welcome step says where each piece goes by its address: audio to words stays on this Mac unless the reader picks a remote speech service (Ch. 4 Step 1), text goes to the address of the language model, so 127.0.0.1 keeps it here (Ch. 5 Steps 1 and 2), history and recordings stay on this Mac, and the browser address only picks rules while the model never sees it.',
+    zh: '刚装好的 Mac 上缺三样东西：权限、语音模型和语言模型；因为引导还没走完（「已完成」为否），设置引导在第一次启动时打开。欢迎页按地址说清每样东西去哪：声音变文字留在这台 Mac，除非你选了远程识别服务（第 4 章第 1 步）；文字发到语言模型的地址，127.0.0.1 就留在这台 Mac（第 5 章第 1、2 步）；历史和录音留在这台 Mac；浏览器地址只用来选规则，语言模型看不到它。',
   }, {
     en: 'The guide\'s seven steps appear in order, welcome, permissions, models, transcribe, translate, rewrite and more; every step can be skipped, and no step has a check yet because no try has passed.',
     zh: '引导的七个步骤依次出现：欢迎、权限、模型、转写、翻译、改写和更多；每步都能跳过，因为还没有试用通过，所以还没有勾。',
@@ -84,7 +84,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [420, 560, 275, 275, 236] : [490, 470, 470, 470, 460])[step]);
+  const H = $derived((phone ? [236, 560, 275, 275, 236] : [490, 470, 470, 470, 460])[step]);
 
   const PHASE_COUNTS = [2, 3, 4, 4, 4];
   const PHASE_MS = 1100;
@@ -134,33 +134,30 @@
       </defs>
 
       {#if step === 0}
-        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('FIRST START', '第一次启动')}</text>
-        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('the guide opens once, by itself', '引导只自己打开一次')}</text>
+        <text x={W / 2} y={phone ? 18 : 30} text-anchor="middle" class="title">{t('FIRST START', '第一次启动')}</text>
+        {#if !phone}
+          <text x={W / 2} y="52" text-anchor="middle" class="subtitle">{t('the guide opens once, by itself', '引导只自己打开一次')}</text>
+        {/if}
 
         {#if phone}
-          <rect x="12" y="58" width="276" height="96" rx="9" fill="var(--bg)" stroke="var(--line)" />
-          <text x="26" y="80" class="boxtitle">{t('THIS MAC · NOT SET UP', '这台 Mac · 还没设置')}</text>
-          <text x="26" y="104" class="detail">{t('permissions · not asked yet', '权限 · 还没问')}</text>
-          <text x="26" y="126" class="detail">{t('speech model · not downloaded', '语音模型 · 没下载')}</text>
-          <text x="26" y="148" class="detail">{t('language model · none chosen', '语言模型 · 还没选')}</text>
+          <rect x="12" y="30" width="276" height="46" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="26" y="48" class="boxtitle">{t('THIS MAC · NOT SET UP', '这台 Mac · 还没设置')}</text>
+          <text x="26" y="66" class="detail">{t('permissions · speech model · language model: no', '权限 · 语音模型 · 语言模型：都没有')}</text>
 
-          <rect x="12" y="166" width="276" height="80" rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="26" y="188" class="boxtitle">{t('SETUP GUIDE', '设置引导')}</text>
+          <rect x="12" y="84" width="276" height="46" rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="26" y="102" class="boxtitle">{t('SETUP GUIDE · STEP 1 OF 7 · WELCOME', '设置引导 · 第 1 / 7 步 · 欢迎')}</text>
           {#if phase >= 1}
-            <text x="26" y="210" class="detail strong">{t('Step 1 of 7 · Welcome', '第 1 / 7 步 · 欢迎')}</text>
-            <text x="26" y="232" class="detail">{t('opens because "finished" is still no', '打开是因为「已完成」还是「否」')}</text>
+            <text x="26" y="122" class="detail">{t('opens once; "finished" is still no', '只开一次；「已完成」还是「否」')}</text>
           {:else}
-            <text x="26" y="210" class="detail" fill="var(--muted)">{t('not open yet', '还没打开')}</text>
+            <text x="26" y="122" class="detail" fill="var(--muted)">{t('not open yet', '还没打开')}</text>
           {/if}
 
-          <rect x="12" y="258" width="276" height="132" rx="9" fill="var(--bg)" stroke="var(--line)" />
-          <text x="26" y="280" class="boxtitle">{t('WHERE EACH PIECE GOES', '每样东西去哪')}</text>
-          <text x="26" y="304" class="detail">{t('audio → words: this Mac unless remote', '声音 → 文字：默认留本机')}</text>
-          <text x="26" y="326" class="detail">{t('text: the address you set; 127.0.0.1 here', '文字：发到你设的地址；127.0.0.1 留本机')}</text>
-          <text x="26" y="348" class="detail">{t('history + recordings: only this Mac', '历史和录音：只在这台 Mac')}</text>
-          <text x="26" y="370" class="detail">{t('browser address: rules only, not to the model', '浏览器地址：只选规则，不发模型')}</text>
-
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('remote speech/text: Ch. 4 Step 1, Ch. 5 Step 1', '远程：第 4 章第 1 步、第 5 章第 1 步')}</text>
+          <rect x="12" y="138" width="276" height="94" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="26" y="156" class="boxtitle">{t('WHERE EACH PIECE GOES', '每样东西去哪')}</text>
+          <text x="26" y="174" class="detail">{t('audio: this Mac, unless you pick remote', '声音：默认留本机，选了远程才外发')}</text>
+          <text x="26" y="191" class="detail">{t('text: the address you set; 127.0.0.1 is here', '文字：发到你设的地址；127.0.0.1 留本机')}</text>
+          <text x="26" y="208" class="detail">{t('history + recordings: this Mac', '历史和录音：只在这台 Mac')}</text>
+          <text x="26" y="225" class="detail">{t('off in Settings → Privacy', '设置 → 隐私里可关')}</text>
         {:else}
           <rect x="24" y="76" width="300" height="176" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="42" y="102" class="boxtitle">{t('THIS MAC · NOT SET UP YET', '这台 Mac · 还没设置')}</text>
@@ -190,7 +187,7 @@
           <rect x="24" y="272" width="672" height="150" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="42" y="296" class="boxtitle">{t('WHERE EACH PIECE GOES · THE ADDRESS DECIDES', '每样东西去哪 · 由地址决定')}</text>
           <text x="42" y="322" class="detail">{t('audio → words: this Mac, unless you pick a remote speech service (Ch. 4 Step 1)', '声音 → 文字：留在这台 Mac；除非你选了远程识别服务（第 4 章第 1 步）')}</text>
-          <text x="42" y="346" class="detail">{t("text: the language model's address; 127.0.0.1 keeps it here (Ch. 5 Step 1)", '文字：发到语言模型的地址；127.0.0.1 就留在这台 Mac（第 5 章第 1 步）')}</text>
+          <text x="42" y="346" class="detail">{t("text: the language model's address; 127.0.0.1 keeps it here (Ch. 5 Steps 1 and 2)", '文字：发到语言模型的地址；127.0.0.1 就留在这台 Mac（第 5 章第 1、2 步）')}</text>
           <text x="42" y="370" class="detail">{t('history and recordings: kept only on this Mac; off in Settings → Privacy', '历史和录音：只留在这台 Mac；可在设置 → 隐私关掉')}</text>
           <text x="42" y="394" class="detail">{t('browser address: only picks rules; the model never sees it', '浏览器地址：只用来选规则，模型看不到它')}</text>
 
