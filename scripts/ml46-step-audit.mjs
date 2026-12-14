@@ -275,7 +275,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
               if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
             }
           }
-        } else {
+        } else if (STEP === 4) {
           const asyncCopy = state.mechanism.find((m) => m.kind === 'async-copy');
           const smem = state.mechanism.find((m) => m.kind === 'smem-tile');
           const done = state.mechanism.find((m) => m.kind === 'done-signal');
@@ -312,6 +312,40 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (phase < FINAL_PHASE && state.visibleText.includes('may read the tile') && phase < 3) fail(scope, `phase ${phase} read allowed too early`);
           if (phase === FINAL_PHASE) {
             for (const required of [lang === 'zh' ? '异步' : 'asynchronous', '16,384 B', '16 KiB', lang === 'zh' ? '完成' : 'done', lang === 'zh' ? '后续计算' : 'later calculation', lang === 'zh' ? '已等待' : 'waited', lang === 'zh' ? '全部字节到达' : 'all bytes arrived']) {
+              if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+          }
+        } else {
+          const rowChunks = state.mechanism.find((m) => m.kind === 'row-chunks');
+          const unswizzled = state.mechanism.find((m) => m.kind === 'unswizzled');
+          const swizzled = state.mechanism.find((m) => m.kind === 'swizzled');
+          const outcome = state.mechanism.find((m) => m.kind === 'swizzle-outcome');
+          const inputSlots = '3,3,3,3,3,3,3,3';
+          const outputSlots = NEGATIVE ? '3,2,1,0,7,6,5,5' : '3,2,1,0,7,6,5,4';
+          const expected = {
+            'row-chunks': phase === 0 ? 'current' : 'split',
+            unswizzled: phase === 1 ? 'current' : 'located',
+            swizzled: phase < 2 ? 'waiting' : phase === 2 ? 'current' : 'located',
+          };
+          for (const [kind, expectedState] of Object.entries(expected)) {
+            const record = state.mechanism.find((m) => m.kind === kind);
+            if (record?.state !== expectedState) fail(scope, `phase ${phase} ${kind}=${record?.state}, expected ${expectedState}`);
+          }
+          if (rowChunks?.value !== '128|8|16') fail(scope, `row chunks=${rowChunks?.value}`);
+          if (unswizzled?.value !== inputSlots) fail(scope, `counterfactual slots=${unswizzled?.value}`);
+          if (swizzled?.value !== (phase < 2 ? inputSlots : outputSlots)) fail(scope, `phase ${phase} swizzle slots=${swizzled?.value}, expected ${phase < 2 ? inputSlots : outputSlots}`);
+          if (phase < FINAL_PHASE && outcome) fail(scope, `phase ${phase} outcome appeared early`);
+          if (phase === FINAL_PHASE && outcome?.value !== '1024|16|16384') fail(scope, `outcome=${outcome?.value}`);
+          const currentTargets = state.mechanism.filter((m) => m.state === 'current' && ['row-chunks', 'unswizzled', 'swizzled', 'swizzle-outcome'].includes(m.kind));
+          const expectedCurrent = ['row-chunks', 'unswizzled', 'swizzled', 'swizzle-outcome'][phase];
+          if (currentTargets.length !== 1 || currentTargets[0]?.kind !== expectedCurrent) fail(scope, `phase ${phase} current=${currentTargets.map((m) => m.kind)}, expected ${expectedCurrent}`);
+          const highlighted = state.mechanism.filter((m) => m.highlighted);
+          if (highlighted.length !== 1 || highlighted[0]?.kind !== expectedCurrent) fail(scope, `phase ${phase} visible highlight=${highlighted.map((m) => m.kind)}, expected ${expectedCurrent}`);
+          if (highlighted.some((m) => !state.accentStroke || m.textFill !== state.accentStroke)) fail(scope, `phase ${phase} highlight colour=${highlighted.map((m) => m.textFill)}, accent=${state.accentStroke}`);
+          if (state.mechanism.filter((m) => m.kind === 'blue-key').length !== 1) fail(scope, `phase ${phase} blue key missing`);
+          if (state.visibleText.includes('CU_TENSOR_MAP')) fail(scope, 'CUDA enum leaked onto the single-term stage');
+          if (phase === FINAL_PHASE) {
+            for (const required of ['128 B SWIZZLE', '16 B', '3,2,1,0,7,6,5,4', '1,024 B', '16 KiB', '128 ÷ 8', lang === 'zh' ? '对照' : 'comparison', lang === 'zh' ? '完成' : 'done', 'register', width < 600 ? 'base = 0' : 'base offset = 0']) {
               if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
             }
           }
@@ -390,7 +424,7 @@ async function seamEntry(lang) {
       const constructedMarker = lang === 'zh' ? '教学例' : 'teaching example';
       if (!current.visibleText.includes(constructedMarker)) fail(scope, `stage missing ${constructedMarker}`);
       seamEntries.push({ scope, lang, previousCaption: previous.captionText, currentCaption: current.captionText, constructedMarker, handoff: true });
-    } else {
+    } else if (STEP === 4) {
       await page.goto(`${BASE}?step=3`);
       await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
       await page.goto(`${BASE}?step=3`);
@@ -401,6 +435,20 @@ async function seamEntry(lang) {
       await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '3' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
       const current = await page.evaluate(stateExpression);
       for (const required of [lang === 'zh' ? '异步' : 'asynchronous', '16,384 B', '16 KiB', lang === 'zh' ? '后续计算' : 'later calculation']) if (!current.visibleText.includes(required) && !current.captionText.includes(required)) fail(scope, `Step 4 missing ${required}`);
+      const constructedMarker = lang === 'zh' ? '教学例' : 'teaching example';
+      if (!current.visibleText.includes(constructedMarker)) fail(scope, `stage missing ${constructedMarker}`);
+      seamEntries.push({ scope, lang, previousCaption: previous.captionText, currentCaption: current.captionText, constructedMarker, handoff: true });
+    } else {
+      await page.goto(`${BASE}?step=4`);
+      await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
+      await page.goto(`${BASE}?step=4`);
+      await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '3' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
+      const previous = await page.evaluate(stateExpression);
+      if (!previous.visibleText.includes(lang === 'zh' ? '开始 → 收拢 → 全部字节到达 → 读取' : 'started → gathered → all bytes arrived → read')) fail(scope, 'Step 4 lost the completed-read chain');
+      await page.goto(`${BASE}?step=5`);
+      await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '4' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
+      const current = await page.evaluate(stateExpression);
+      for (const required of ['128 B SWIZZLE', '3,2,1,0,7,6,5,4', '16 KiB', 'register']) if (!current.visibleText.includes(required)) fail(scope, `Step 5 missing ${required}`);
       const constructedMarker = lang === 'zh' ? '教学例' : 'teaching example';
       if (!current.visibleText.includes(constructedMarker)) fail(scope, `stage missing ${constructedMarker}`);
       seamEntries.push({ scope, lang, previousCaption: previous.captionText, currentCaption: current.captionText, constructedMarker, handoff: true });
@@ -484,6 +532,13 @@ async function deepEntry(lang, width, height) {
       }
       if (!record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');
       if (!record.text.includes(lang === 'zh' ? '已等待' : 'waited')) fail(scope, 'deep completion outcome missing');
+    }
+    if (STEP === 5) {
+      for (const required of ['CU_TENSOR_MAP_SWIZZLE_128B', '1,024', '16,384', '3, 2, 1, 0, 7, 6, 5, 4', 'register', 'TMEM']) {
+        if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
+      }
+      if (!record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');
+      if (!record.text.includes(lang === 'zh' ? '图外推导' : 'Derived · not drawn')) fail(scope, 'deep off-stage bank mapping is not labelled');
     }
     await page.press('Tab');
     const tabInside = await page.evaluate(`document.querySelector('#deep-panel').contains(document.activeElement)`);

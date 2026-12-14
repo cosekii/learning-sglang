@@ -240,4 +240,77 @@ cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes.tile
 
 ### 接下来
 
-当前草稿在后续计算可以读取收拢的 tile 后结束。物理 swizzle 和后续 register／TMEM 消费者仍不在当前草稿内。舞台以完成读取收尾，不留下推迟回答的问题。
+第 5 步打开这个可读 tile 的物理布局。descriptor 的 128 B swizzle 模式重排每行的 16 B 小块，同时保留逻辑标签；每次读取仍先经过第 4 步的完成等待。
+
+## 第 5 步 · 一个逻辑小块，八个物理槽位
+
+> **一句话：** 128 B swizzle 模式把 16 B 小块移到不同物理槽位，不改变逻辑标签，让一个逻辑小块在八行一组的模式里遍历全部 8 组 bank。
+
+### 图上是什么
+
+- 本步唯一的新术语是 **swizzle**：把小块移到芯片内小存储的不同槽位，名字和值保持不变。槽是一个 16 B 存储位置，对应四个 bank 组成的一组：`16 B = 4 banks × 4 B`。global memory 不变。XOR 和 `row mod 8` 沿用第 43 章第 4 步；`row mod 8` 是行号在八行循环组里的位置。
+- 顶部面板写出 descriptor 保存的模式：**128 B swizzle**。一个选中行仍有 `64 × 2 B = 128 B`，现在分成 8 个 16 B 小块，标签从 0 号到 7 号。这是同一个可读 tile 的存储位置视图，不是再拷贝一次，也不是在第 4 步之后才重排。
+- 左面板明确标为**不做 swizzle 的对照**：逻辑 3 号块每行都在 3 号槽，因此每次使用同一组 bank。右面板先保留同样的输入顺序，再应用这个模式。记录从每行 3 号槽变为 `3 XOR 行号`，同一个逻辑小块因而改变存储位置。
+- 按行排列的最终槽号序列是 `3, 2, 1, 0, 7, 6, 5, 4`：8 个槽和 8 组 bank 各出现一次。桌面写出变化前后的两个序列，并给出第 1、4、7 行的二进制代入：`011 XOR 001 = 010`、`011 XOR 100 = 111`、`011 XOR 111 = 100`。手机保留相同记录和槽号，只改用紧凑写法。
+- 八行一组有 `8 × 128 B = 1,024 B`。桌面和手机都写出 `128 ÷ 8 = 16` 组和 `16 × 1,024 B = 16,384 B = 16 KiB`；手机第二项只写 16 KiB，不重复精确字节数。值和逻辑标签都没有改变。
+- 收尾交给 register fragment 或 TMEM 的位置，它们的具名坐标已在第 44 章介绍。caption 写明完成等待先于读入这些位置。舞台没有画出具体读取指令。每次读取仍先经过第 4 步的完成等待，包括使用这条 swizzle 规则的读取。
+- 脚注把构造的目的地固定为 **1,024-byte 对齐**，所以 NVIDIA 的 base offset 为 0。这个条件是上述 XOR 序列成立的前提。最后一相把蓝色高亮从右面板移到新出现的分组和数据量账。
+
+### 公式和符号
+
+构造的 `dstMem` 目的地按 1,024 bytes 对齐，所以文档中的 base offset 为 0，公式不需要再加基址项。
+
+$$p(r)=r\bmod8,\qquad s(c,r)=c\mathbin{\mathrm{XOR}}p(r)$$
+
+$$0\le c<8,\qquad0\le r<128$$
+
+$$A=8\times128=1{,}024\ \text{B},\qquad N=128\div8=16$$
+
+$$P=N\times A=16\times1{,}024=16{,}384\ \text{B}=16\ \text{KiB}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $r$ | 128 行 tile 中的逻辑行 | 第 1 步的行标签 |
+| $c$ | 一行内的逻辑 16 B 小块编号 | 图上的 0–7 号小块 |
+| $p(r)$ | 行号在八行循环组里的位置 | `row mod 8`，沿用第 43 章第 4 步 |
+| $s(c,r)$ | 第 $r$ 行上逻辑小块 $c$ 的存储槽号 | 图上的 `槽号 = 逻辑块号 XOR（行号 mod 8）` |
+| $A$ | 一组八行 swizzle 的字节数 | 图上 8 行 × 128 B |
+| $N$ | 完整 tile 的组数 | 图上 128 行 ÷ 每组 8 行 |
+| $P$ | 重排后的完整 tile 数据量 | 第 3 步不变的 16,384 B |
+
+XOR 逐位比较三位的块号和模式行号。它只置换位置，不改变值或逻辑块号。
+
+### 代入图上的数
+
+舞台跟随逻辑 3 号块，所以 $c=3$，在第一个八行组里 $s(3,r)=3\mathbin{\mathrm{XOR}}r$。
+
+| 行号 $r$ | 代入 | 物理槽号 $s(3,r)$ |
+|---:|---:|---:|
+| 0 | $3\mathbin{\mathrm{XOR}}0$ | 3 |
+| 1 | $3\mathbin{\mathrm{XOR}}1$ | 2 |
+| 2 | $3\mathbin{\mathrm{XOR}}2$ | 1 |
+| 3 | $3\mathbin{\mathrm{XOR}}3$ | 0 |
+| 4 | $3\mathbin{\mathrm{XOR}}4$ | 7 |
+| 5 | $3\mathbin{\mathrm{XOR}}5$ | 6 |
+| 6 | $3\mathbin{\mathrm{XOR}}6$ | 5 |
+| 7 | $3\mathbin{\mathrm{XOR}}7$ | 4 |
+
+结果是 0–7 号槽的一次排列，不是把同一个值复制八份。第 8–127 行重复同样的八行组。数据量仍是 $16\times(8\times128)=16{,}384$ B，与第 1、3、4 步一致。
+
+### 实现对应 · 图外推导
+
+CUDA 字段写作 `swizzle = CU_TENSOR_MAP_SWIZZLE_128B`。本例内层 box 宽度是 `64 × 2 B = 128 B`，满足文档规定的内层宽度不超过 128 B swizzle 大小。舞台还把 `dstMem` 固定为 1,024-byte 对齐地址，使上述映射的 base offset 为 0。
+
+按来源讨论的 4-byte bank 粒度，一个 16 B 小块覆盖四个 bank。**图外推导：**槽 $s$ 对应 banks $4s$ 到 $4s+3$，所以 8 个槽代表 8 组互不重叠的四 bank。舞台只写 bank 组，不列这些编号，也不声称周期数。
+
+每个读取这个 tile 的操作都必须使用相同的 swizzle 模式，才能取回想要的逻辑值。register fragment 和 TMEM 的交接使用第 44 章的坐标系统；具体读取指令和硬件布局要求没有画出。
+
+### 来源和边界
+
+[NVIDIA PTX ISA 9.5 §5.5.7，Swizzling Modes](https://docs.nvidia.com/cuda/archive/13.5.0/parallel-thread-execution/index.html#tensor-swizzling-modes) 定义 shared-memory swizzle 布局。[CUDA Driver API 13.5 `cuTensorMapEncodeTiled`](https://docs.nvidia.com/cuda/archive/13.5.0/cuda-driver-api/cuda_driver_api/group__CUDA__TENSOR__MEMORY.html#group__cuda__tensor__memory_1gaa7c7d2aaac9e49294304e755e6f341d7) 定义 `CU_TENSOR_MAP_SWIZZLE_128B` 和内层宽度限制。`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:503-513` 在 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 给出 gather + swizzle 链、八行 128 B 模式和 XOR 映射。
+
+**不在本步深入展开：**其他 swizzle 模式、bank conflict 周期数、物理 transaction、descriptor 编码、register 读取指令、带宽和耗时。动画是构造的地址映射过程。本例没有运行指令、kernel、模型或 GPU。
+
+### 接下来
+
+草稿至此闭合规划中的链路：descriptor 提供地址和 swizzle 规则，TMA 收拢并重排 tile，完成等待结束，后续计算可以把 16 KiB tile 读入 register fragment 或 TMEM。没有 ready 的后续章，舞台也不留下推迟回答的问题。

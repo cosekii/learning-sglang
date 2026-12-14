@@ -10,6 +10,10 @@
     TMA_DESCRIPTOR_BOX_DIM, TMA_DESCRIPTOR_BOX_START, TMA_DESCRIPTOR_GLOBAL_DIM,
     TMA_GLOBAL_COLUMNS, TMA_GLOBAL_ROWS, TMA_PAYLOAD_BYTES, TMA_PAYLOAD_KIB,
     TMA_ROW_STRIDE_BYTES, TMA_SAMPLE_ROWS, TMA_SEGMENT_BYTES,
+    TMA_SWIZZLE_BASE_OFFSET, TMA_SWIZZLE_CHUNK_BYTES, TMA_SWIZZLE_DST_ALIGNMENT_BYTES,
+    TMA_SWIZZLE_EXAMPLE_ROWS, TMA_SWIZZLE_LOGICAL_CHUNK,
+    TMA_SWIZZLE_PATTERN_BYTES, TMA_SWIZZLE_PATTERN_COUNT, TMA_SWIZZLE_PATTERN_ROWS,
+    TMA_SWIZZLE_SLOT_SEQUENCE, TMA_SWIZZLE_SLOTS_PER_ROW, TMA_SWIZZLE_UNSWIZZLED_SLOTS,
     TMA_TILE_COLUMNS, TMA_TILE_ROWS, TMA_UNSELECTED_GAP_BYTES,
   } from '../../ml-sys/numbers';
 
@@ -139,6 +143,32 @@
       phoneZh: '后续计算已等待 → 可以读取',
     },
   ];
+  const swizzleActions: Localized[] = [
+    {
+      en: 'A 128 B row splits into eight 16 B chunks. Each chunk keeps its logical number.',
+      phoneEn: '128 B row = 8 chunks × 16 B',
+      zh: '每个 128 B 行分成 8 个 16 B 小块，逻辑编号不变。',
+      phoneZh: '128 B 行 = 8 小块 × 16 B',
+    },
+    {
+      en: 'Without swizzle, logical chunk 3 uses slot 3 in every row: the same bank group every time.',
+      phoneEn: 'without: chunk 3 → slot 3 on every row',
+      zh: '不做 swizzle 时，逻辑 3 号块每行都在 3 号槽：总是同一组 bank。',
+      phoneZh: '不做：逻辑 3 号块 → 每行 3 号槽',
+    },
+    {
+      en: 'Every eight rows repeat: slot = logical chunk XOR (row mod 8), from Ch. 43 Step 4.',
+      phoneEn: '8-row repeat · slot = chunk XOR (row mod 8)',
+      zh: '每 8 行重复：槽号 = 逻辑块号 XOR（行号 mod 8），同第 43 章第 4 步。',
+      phoneZh: '每 8 行重复 · 槽号 = 逻辑块号 XOR（行号 mod 8）',
+    },
+    {
+      en: 'Rows 0–7 put chunk 3 in all eight slots; the rule repeats through row 127. Step 4’s wait still comes first.',
+      phoneEn: '8 slots · repeats to r127 · wait first',
+      zh: '第 0–7 行让 3 号块遍历 8 槽；规则重复到第 127 行。读取仍先等完成。',
+      phoneZh: '8 槽 · 重复到第 127 行 · 先等完成',
+    },
+  ];
   const steps = [{
     caption: `A0 → C0 (Ch. 45 Step 4): a larger tile shows the same addressing problem.`,
     captionZh: `A0 → C0（第 45 章第 4 步）：更大的 tile 展示同样的寻址问题。`,
@@ -155,6 +185,10 @@
     caption: `An asynchronous copy finishes before the later calculation reads.`,
     captionZh: `异步拷贝完成后，后续计算才能读取 tile。`,
     actions: completionActions, desktopH: 560, phoneH: 368,
+  }, {
+    caption: `TMA's 128 B swizzle mode moves 16 B chunks to new slots within each row. Names and values stay unchanged; done precedes reads into register fragment or TMEM locations.`,
+    captionZh: `TMA 的 128 B swizzle 模式把每行的 16 B 小块移到新槽位。名字和值不变；完成后才读入 register fragment 或 TMEM 的位置。`,
+    actions: swizzleActions, desktopH: 620, phoneH: 368,
   }];
 
   let step = $state(0);
@@ -230,6 +264,18 @@
   const asyncCopyState = $derived(phase === 0 ? 'current' : 'started');
   const doneSignalState = $derived(phase < 2 ? 'waiting' : phase === 2 ? 'current' : 'reported');
   const readerState = $derived(phase < 3 ? 'waiting' : 'current');
+  const rowChunkState = $derived(phase === 0 ? 'current' : 'split');
+  const unswizzledState = $derived(phase === 1 ? 'current' : 'located');
+  const swizzleState = $derived(phase < 2 ? 'waiting' : phase === 2 ? 'current' : 'located');
+  const visibleSwizzleSlots = $derived(phase >= 2 ? TMA_SWIZZLE_SLOT_SEQUENCE : TMA_SWIZZLE_UNSWIZZLED_SLOTS);
+  function swizzleEquation(row: number, slot: number) {
+    const examples: Record<number, string> = {
+      1: `011 XOR 001 = 010 = slot ${slot}`,
+      4: `011 XOR 100 = 111 = slot ${slot}`,
+      7: `011 XOR 111 = 100 = slot ${slot}`,
+    };
+    return examples[row] ?? `3 XOR ${row} = slot ${slot}`;
+  }
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
@@ -732,6 +778,84 @@
         </g>
         <text x="150" y={H - 10} class="footnote" text-anchor="middle">{t('teaching example · read only after the done wait', '教学例 · 等完成信号后再读')}</text>
       {/if}
+
+      {#if step === 4}
+        <text x={phone ? 8 : 20} y={phone ? 24 : 32} class="title">{phone ? t('One chunk, eight slots', '一个小块，八个槽位') : t('One numbered chunk, eight storage slots', '一个编号小块，八个存储槽位')}</text>
+        <text x={phone ? 8 : 20} y={phone ? 44 : 56} class="label">{phone ? t('swizzle = on-chip moves only; names stay', 'swizzle = 只改芯片内位置；名字不变') : t('swizzle = new slots in small on-chip storage; global memory and names stay', 'swizzle = 只改芯片内小存储的槽位；global memory 和名字不变')}</text>
+        <text x={phone ? 8 : 20} y={phone ? 64 : 82} class="action">{actionText}</text>
+        <g data-mech="blue-key">
+          <rect x={phone ? 210 : 600} y={phone ? 16 : 22} width={phone ? 8 : 12} height={phone ? 8 : 12} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 223 : 613} y={phone ? 23 : 33} class="tiny">{t('blue = changing', '蓝 = 变化对象')}</text>
+        </g>
+
+        <rect x={phone ? 6 : 20} y={phone ? 76 : 106} width={phone ? 288 : 680} height={phone ? 68 : 104} rx={phone ? 8 : 12} fill="var(--panel)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2 : 1} />
+        <text x={phone ? 14 : 36} y={phone ? 93 : 132} class="boxtitle">{phone ? t('DESCRIPTOR · 128 B SWIZZLE · 16 B = 4 × 4 B', 'DESCRIPTOR · 128 B SWIZZLE · 16 B = 4 × 4 B') : t('DESCRIPTOR’S SAVED MODE = 128 B SWIZZLE · ONE ROW · 1 SLOT = 4 BANKS', 'DESCRIPTOR 保存的模式 = 128 B SWIZZLE · 一行 · 1 槽 = 4 BANKS')}</text>
+        <g class:current-field={rowChunkState === 'current'} data-mech="row-chunks" data-state={rowChunkState} data-values={`${TMA_SEGMENT_BYTES}|${TMA_SWIZZLE_SLOTS_PER_ROW}|${TMA_SWIZZLE_CHUNK_BYTES}`}>
+          {#each TMA_SWIZZLE_EXAMPLE_ROWS as item}
+            {@const chunk = item.row}
+            {@const x = (phone ? 14 : 52) + chunk * (phone ? 34 : 78)}
+            <rect {x} y={phone ? 105 : 148} width={phone ? 32 : 72} height={phone ? 30 : 40} rx="4" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+            <text x={x + (phone ? 16 : 36)} y={phone ? 115 : 164} class="mono" text-anchor="middle">{phone ? chunk : `chunk ${chunk}`}</text>
+            <text x={x + (phone ? 16 : 36)} y={phone ? 130 : 182} class="tiny" text-anchor="middle">{TMA_SWIZZLE_CHUNK_BYTES} B</text>
+          {/each}
+          {#if !phone}
+            <text x="36" y="202" class="small">{TMA_TILE_COLUMNS} × {TMA_BYTES_PER_VALUE} B = {TMA_SEGMENT_BYTES} B = {TMA_SWIZZLE_SLOTS_PER_ROW} × {TMA_SWIZZLE_CHUNK_BYTES} B · {TMA_SWIZZLE_CHUNK_BYTES} B = 4 banks × 4 B</text>
+          {/if}
+        </g>
+
+        {@const panelY = phone ? 154 : 226}
+        {@const leftX = phone ? 6 : 20}
+        {@const rightX = phone ? 154 : 370}
+        {@const panelW = phone ? 140 : 330}
+        <rect x={leftX} y={panelY} width={panelW} height={phone ? 144 : 252} rx={phone ? 8 : 12} fill="var(--panel)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2 : 1} />
+        <text x={leftX + 10} y={panelY + 17} class="boxtitle">{t('WITHOUT SWIZZLE', '不做 SWIZZLE')}</text>
+        <text x={leftX + 10} y={panelY + 34} class="tiny">{t('logical chunk 3 · comparison', '逻辑 3 号块 · 对照')}</text>
+        <g class:current-field={unswizzledState === 'current'} data-mech="unswizzled" data-state={unswizzledState} data-values={TMA_SWIZZLE_UNSWIZZLED_SLOTS.join(',')}>
+          {#each TMA_SWIZZLE_EXAMPLE_ROWS as item}
+            {@const y = panelY + (phone ? 48 : 52) + item.row * (phone ? 12 : 21)}
+            <text x={leftX + 10} {y} class="mono">r{item.row}</text>
+            <rect x={leftX + (phone ? 34 : 52)} y={y - (phone ? 9 : 13)} width={phone ? 94 : 256} height={phone ? 11 : 17} rx="3" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x={leftX + (phone ? 81 : 180)} {y} class="mono" text-anchor="middle">{phone ? `→ ${TMA_SWIZZLE_LOGICAL_CHUNK}` : `slot ${TMA_SWIZZLE_LOGICAL_CHUNK} · same bank group`}</text>
+          {/each}
+        </g>
+
+        <rect x={rightX} y={panelY} width={panelW} height={phone ? 144 : 252} rx={phone ? 8 : 12} fill="var(--panel)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2 : 1} />
+        <text x={rightX + 10} y={panelY + 17} class="boxtitle">{t('128 B SWIZZLE', '128 B SWIZZLE')}</text>
+        <text x={rightX + 10} y={panelY + 34} class="tiny">{phase < 2 ? t('same input order', '同样的输入顺序') : t('slot = 3 XOR row', '槽号 = 3 XOR 行号')}</text>
+        <g class:current-field={swizzleState === 'current'} data-mech="swizzled" data-state={swizzleState} data-values={visibleSwizzleSlots.join(',')}>
+          {#each TMA_SWIZZLE_EXAMPLE_ROWS as item}
+            {@const y = panelY + (phone ? 48 : 52) + item.row * (phone ? 12 : 21)}
+            <text x={rightX + 10} {y} class="mono">r{item.row}</text>
+            <rect x={rightX + (phone ? 34 : 52)} y={y - (phone ? 9 : 13)} width={phone ? 94 : 256} height={phone ? 11 : 17} rx="3" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+            <text x={rightX + (phone ? 81 : 180)} {y} class="mono" text-anchor="middle">{phone ? `→ ${visibleSwizzleSlots[item.row]}` : phase < 2 ? `slot ${visibleSwizzleSlots[item.row]} · input` : swizzleEquation(item.row, visibleSwizzleSlots[item.row])}</text>
+          {/each}
+        </g>
+
+        {#if phase === FINAL_PHASE}
+          <g class:current-field={phase === FINAL_PHASE} data-mech="swizzle-outcome" data-state="current" data-values={`${TMA_SWIZZLE_PATTERN_BYTES}|${TMA_SWIZZLE_PATTERN_COUNT}|${TMA_PAYLOAD_BYTES}`}>
+            {#if phone}
+              <text x="6" y="310" class="pt">·</text>
+              <text x="14" y="310" class="mono">{TMA_SWIZZLE_SLOT_SEQUENCE.join(',')} = 8 {t('bank groups', 'bank 组')}</text>
+              <text x="6" y="326" class="pt">·</text>
+              <text x="14" y="326" class="mono">8 {t('rows', '行')} × {TMA_SEGMENT_BYTES} B = {fmt(TMA_SWIZZLE_PATTERN_BYTES)} B · 128 ÷ 8 = {TMA_SWIZZLE_PATTERN_COUNT} {t('groups', '组')}</text>
+              <text x="6" y="342" class="pt">·</text>
+              <text x="14" y="342" class="mono">{TMA_SWIZZLE_PATTERN_COUNT} × {fmt(TMA_SWIZZLE_PATTERN_BYTES)} B = {TMA_PAYLOAD_KIB} KiB → register/TMEM</text>
+            {:else}
+              <text x="20" y="504" class="pt">·</text>
+              <text x="30" y="504" class="mono">{t('without', '不做')} = {TMA_SWIZZLE_UNSWIZZLED_SLOTS.join(',')} → {t('same bank group on every row', '每行都是同一组 bank')}</text>
+              <text x="20" y="530" class="pt">·</text>
+              <text x="30" y="530" class="mono">{t('with', '做')} = {TMA_SWIZZLE_SLOT_SEQUENCE.join(',')} → {t('all eight bank groups', '遍历全部 8 组 bank')}</text>
+              <text x="20" y="556" class="pt">·</text>
+              <text x="30" y="556" class="mono">{TMA_SWIZZLE_PATTERN_ROWS} {t('rows', '行')} × {TMA_SEGMENT_BYTES} B = {fmt(TMA_SWIZZLE_PATTERN_BYTES)} B · 128 ÷ 8 = {TMA_SWIZZLE_PATTERN_COUNT} {t('groups', '组')}</text>
+              <text x="30" y="580" class="mono">{TMA_SWIZZLE_PATTERN_COUNT} {t('groups', '组')} × {fmt(TMA_SWIZZLE_PATTERN_BYTES)} B = {fmt(TMA_PAYLOAD_BYTES)} B = {TMA_PAYLOAD_KIB} KiB → register fragment / TMEM · {t('Step 4 done wait first', '先等第 4 步完成')}</text>
+            {/if}
+          </g>
+        {/if}
+        {#if !phone}
+          <text x="360" y={H - 26} class="footnote" text-anchor="middle">{t(`teaching example · dstMem aligned to ${fmt(TMA_SWIZZLE_DST_ALIGNMENT_BYTES)} B · base offset = ${TMA_SWIZZLE_BASE_OFFSET}`, `教学例 · dstMem 按 ${fmt(TMA_SWIZZLE_DST_ALIGNMENT_BYTES)} B 对齐 · base offset = ${TMA_SWIZZLE_BASE_OFFSET}`)}</text>
+        {/if}
+        <text x={phone ? 150 : 360} y={H - 10} class="footnote" text-anchor="middle">{phone ? t(`teaching example · dstMem ${fmt(TMA_SWIZZLE_DST_ALIGNMENT_BYTES)} B-aligned · base = ${TMA_SWIZZLE_BASE_OFFSET}`, `教学例 · dstMem 按 ${fmt(TMA_SWIZZLE_DST_ALIGNMENT_BYTES)} B 对齐 · base = ${TMA_SWIZZLE_BASE_OFFSET}`) : t('no GPU or timing measured · register / TMEM locations: Ch. 44', '未测 GPU 或耗时 · register／TMEM 位置见第 44 章')}</text>
+      {/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} {caption} {captionZh}
@@ -741,16 +865,20 @@
 <style>
   .current-field, .current-field text { fill: var(--accent); }
   .viz[data-animation-step="2"] .title,
-  .viz[data-animation-step="3"] .title { font-size: 19px; font-weight: 650; fill: var(--fg); }
+  .viz[data-animation-step="3"] .title,
+  .viz[data-animation-step="4"] .title { font-size: 19px; font-weight: 650; fill: var(--fg); }
   .viz[data-animation-step="2"] .action,
-  .viz[data-animation-step="3"] .action { font-weight: 650; }
+  .viz[data-animation-step="3"] .action,
+  .viz[data-animation-step="4"] .action { font-weight: 650; }
   @media (min-width: 601px) {
     .mono, .boxtitle, .tag, .footnote, .tiny { font-size: 12px; }
     .viz[data-animation-step="1"] :is(.mono, .boxtitle, .tag, .footnote, .tiny, .legend, .small, .label, .action) { font-size: 14px; }
     .viz[data-animation-step="2"] :is(.small, .label, .action),
-    .viz[data-animation-step="3"] :is(.small, .label, .action) { font-size: 14px; }
+    .viz[data-animation-step="3"] :is(.small, .label, .action),
+    .viz[data-animation-step="4"] :is(.small, .label, .action) { font-size: 14px; }
     .viz[data-animation-step="2"] .legend,
-    .viz[data-animation-step="3"] .legend { font-size: 12px; }
+    .viz[data-animation-step="3"] .legend,
+    .viz[data-animation-step="4"] .legend { font-size: 12px; }
   }
   @media (max-width: 600px) {
     .canvas > svg { max-height: 368px; }
@@ -760,7 +888,8 @@
     .title, .label, .action { font-size: 12px; }
     .mono, .boxtitle, .tag, .footnote, .tiny { font-size: 10px; }
     .viz[data-animation-step="2"] .title,
-    .viz[data-animation-step="3"] .title { font-size: 14px; }
+    .viz[data-animation-step="3"] .title,
+    .viz[data-animation-step="4"] .title { font-size: 14px; }
     :global(.controls .buttons > .chapter) { max-width: 132px; }
   }
 </style>

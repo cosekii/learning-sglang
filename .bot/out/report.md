@@ -1,5 +1,6 @@
 ## lane d · 2026-12-13 17:52 · Ch.43 Steps 1–2：手机恢复逐相揭示与路线箭头，Step 2 用待定点，探针按每一相断言；冷读 Q2 仍不完整
 
+
 - **起点**：`d26b6144`。本轮只改 Ch.43 Steps 1–2 的组件、双语 deep 的同步句、探针／几何测试与报告；Ch.43 保持 `ready:false`，不转 Ch.44。
 - **第 1 条（手机逐相揭示）**：手机 Step 1 的 `YOU ASK`／`ONCE A DAY` 恢复为 `{#if phase >= 2}`，与桌面同序；phase 0–1 不出现，phase 2 出现，phase 3 才出结果条。探针不再只拍早／末两相：现在按 `data-animation-phase` 顺序逐相采集（Step 1 四相、Step 2 七相），并断言 phase0／1 无卡片、phase2 有卡片、phase3 有结果；`NEG=phasecards` 删掉 phase2 卡片 → **exit=1**（`neg-phasecards.log`）。
 - **第 2 条（手机路线箭头）**：手机 Step 1 恢复 build → GitHub 的短箭头（`line` + `#ucArrow`，y132→144，始终可见）。探针在每一相断言存在带 `marker-end` 的线；`NEG=arrow` 清零该计数 → **exit=1**（`neg-arrow.log`）。aria 与双语 deep 的「一支箭头、两条路到清单」重新对两个视口都成立。
@@ -39,6 +40,22 @@ deep 改为桌面与手机同一句 `app installs: no`＋`you download: yes`；�
 同一七问冷读重跑并保留原文：ZH Q1／Q4 对；两语言 Q2 仍漏 beta 后缀，EN Q1／Q4 仍不稳——报告已改记 Q2 未完成，不再写全过。
 探针 76 条断言，download／shape／two／winner 四个负控与几何 NEG 均 exit=1；build 136、transcript 6 步 0 flag、readability 两步 0、deep／zh、整章与中文两步三宽 mobile 全过。
 视觉 #4 仍 5 组 No，真人／人工目检未跑，Ch.43 保持 `ready:false`；已推新 `[d]` 提交。
+
+## 2026-12-13 18:10 PST · lane k2 · ML Systems Ch.46 Step 5：同一逻辑小块遍历八组 bank
+
+- **范围与选单**：开始 HEAD＝`f9723433`，工作树干净。direction 中的 Ch.40 Step 4／TPOT 已由 `09bee2c4` 推送；上一报告已完成 Ch.46 Step 4，因此接续同一章的物理 swizzle，不重做旧单元，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/ml-sys/chapters.ts` 与 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
+- **机制与来源**：固定 NVIDIA PTX ISA 9.5 §5.5.7、CUDA Driver API 13.5 和 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `kernels/data_layout.md:503-513`。descriptor 的 `CU_TENSOR_MAP_SWIZZLE_128B` 把每个 128 B 行分成 8 个 16 B 小块；构造的 `dstMem` 按 1,024 B 对齐，所以 base offset 为 0，`slot = logical chunk XOR (row mod 8)`。逻辑 3 号块在前八行落入 `3, 2, 1, 0, 7, 6, 5, 4`，遍历 8 个槽和 8 组 bank；每槽是 `16 B = 4 banks × 4 B`。每 8 行重复到第 127 行，`8 × 128 B = 1,024 B`、`128 ÷ 8 = 16` 组，完整数据仍是 16 KiB。只改芯片内小存储的槽位，global memory、名字和值不变；完成后才读入 register fragment 或 TMEM 的位置。没有运行指令、kernel、模型或 GPU。
+- **复审整改与易读**：fallback reviewer 首轮 **NO-GO**，指出缺少 1,024 B 目的地对齐条件、手机缺分组算式、末相新结果未接管高亮；三项均已修复并加 DOM 断言。随后把 caption 的 `permutes` 改为 `moves`，把 `counterfactual` 改为 `comparison`，补二进制代入、global-memory 边界、读取消费者和「规则重复到第 127 行」。复审 **GO，R1–R6 12/12，原十二项 24/24，内容洞 0、显示洞 0、接缝洞 0**。sequential 冷读代理最终确认小学五六年级可复述，**无剩余 must-fix 理解洞**。这些不是协调 verdict、真人儿童冷读或人工视觉验收。
+- **最终机械门**：最终 `ready:false` 树上 `npm run build` **136 页**通过。Ch.46 transcript 连跑两次 SHA-256 均为 `c6e7fb5e46a426ffab10ab652208dd53ac8893bcb74175de26ee6c0537fd84fc`，**5 步、0 flags**；Step 5 readability **0 机械问题**；deep-check **ok（5 steps）**；zh-check **all clear**；英文整章及中文 Step 5 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 检查临时使用 `ready:true`，结束后已恢复并移除生成索引。
+- **逐相、接缝、drawer 与回归**：`.bot/out/ml46-audit/report-s5.json` 记录 **13 stage entries、44 ordinary＋2 reduced＝46 stage states、2 seam entries、8 deep entries、`failures=[]`**，census **M=1／S=0／F=0／X=0**。覆盖英中桌面、英中三宽手机、direct／previous、reduced-motion 和英中四宽 drawer；逐相核对分块→无 swizzle 对照→XOR 换槽→分组与数据量账，且末相高亮移到 `swizzle-outcome`。最低可见 SVG 桌面 **10.021925 CSS px**、手机 **10 CSS px**，手机 controls 最大底边 **843.34375 px**。Step 4 回归 **46 stage states＋2 seam＋8 deep、`failures=[]`**。`NEGATIVE=1 ENTRY=previous SKIP_DEEP=1 STEP=5 TOTAL=5 OUT=.bot/out/ml46-negative-s5/ ...` 在 3 个入口均检出末槽 `4 ≠ 5`，shell 断言退出码严格为 **1**。
+- **图像、环境与剩余**：代表图 `.bot/out/ml46-audit/s5-en-1440-direct-final.png` 与 `s5-zh-390-direct-final.png` 已生成并验明 `05 / 05` 和终相；当前模型不支持 PNG 输入，**人工 PNG 目检与真实儿童冷读 unrun**。未运行真实模型、GPU、CI、全站回归或辅助技术。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4994** dev server pid 59005 将于收尾停止；复看前运行 `npx astro dev --background --port 4994`，打开 `http://localhost:4994/learning-sglang/ml-sys/ch/46-tensor-memory-transfer/?step=5`。本草稿五步已闭合 descriptor→TMA gather＋swizzle→完成等待→读取；下一单元先重读 direction／review，不自行改为 ready。
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.46 Step 5，用逻辑 3 号块演示 16 B 小块按 XOR 换槽、遍历 8 组 bank，并核对 16 组仍合计 16 KiB。
+fallback reviewer GO，12/12、24/24、三类洞均 0；sequential 冷读代理无剩余 must-fix 洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 46 stage states＋2 seam＋8 deep states 零失败，Step 4 回归通过，负控退出码 1。
+人工 PNG 目检与真实儿童冷读 unrun；Ch.46 保持 `ready:false`。
+
+---
 
 ## lane d · 2026-12-13 17:07 · Ch.43 Steps 1–2：把下载与「两个数字」的 tag 写进舞台正文；完整七问冷读英中全过，视觉 #4 仍开
 

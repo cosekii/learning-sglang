@@ -240,4 +240,77 @@ The instruction requires `sm_90` or newer. This example uses `.shared::cta.globa
 
 ### Next
 
-This draft ends after the later calculation may read the gathered tile. Physical swizzle and the later register or TMEM consumers remain outside the current draft. The stage closes with the completed read rather than a deferred question.
+Step 5 opens the physical layout inside that readable tile. The descriptor's 128 B swizzle mode permutes 16 B chunks within each row while preserving their logical labels; Step 4's done wait still comes before every read.
+
+## Step 5 · One logical chunk, eight physical slots
+
+> **In one line:** The 128 B swizzle mode moves 16 B chunks to different physical slots without changing their logical labels, spreading one logical chunk across all eight bank groups in an eight-row pattern.
+
+### On the stage
+
+- The only new technical term is **swizzle**: moving chunks to different slots in small on-chip storage while their names and values stay unchanged. A slot is a 16 B storage position and corresponds to a four-bank group: `16 B = 4 banks × 4 B`. Global memory does not change. XOR and `row mod 8` reuse Ch. 43 Step 4; `row mod 8` is the row number inside the repeating eight-row group.
+- The top panel names the descriptor's saved mode, **128 B swizzle**. One selected row still contains `64 × 2 B = 128 B`, now divided into eight chunks of 16 B. Their labels run from chunk 0 through chunk 7. This is a storage-position view of the same readable tile, not another copy and not a later reordering after Step 4.
+- The left panel is an explicitly labelled **comparison without swizzle**: logical chunk 3 would occupy slot 3 on every row and therefore use the same bank group every time. The right panel starts with the same input order, then applies the mode. Its records change from slot 3 on every row to `3 XOR row`, so the same logical chunk changes storage position.
+- The final slot sequence in row order is `3, 2, 1, 0, 7, 6, 5, 4`: all eight slots and all eight bank groups appear once. Desktop writes both the before and after sequences and shows the binary substitutions for rows 1, 4 and 7: `011 XOR 001 = 010`, `011 XOR 100 = 111` and `011 XOR 111 = 100`. Phones keep the same records and slot values in compact form.
+- One eight-row group holds `8 × 128 B = 1,024 B`. Both desktop and phone show `128 ÷ 8 = 16` groups and `16 × 1,024 B = 16,384 B = 16 KiB`; phones abbreviate the second result as 16 KiB without repeating the exact byte count. The values and logical labels have not changed.
+- The closing hand-off names register fragment or TMEM locations, whose named coordinates Ch. 44 introduced. The caption says that the done wait precedes reads into those locations. The stage does not show the load instructions. Step 4's done wait still comes before every read, including reads that use this swizzle rule.
+- A footnote fixes the constructed destination as **1,024-byte aligned**, so NVIDIA's base offset is 0. This condition is required for the displayed XOR sequence. The final phase moves the blue highlight from the right panel to the newly revealed group and payload account.
+
+### Formula and symbols
+
+The constructed `dstMem` destination is 1,024-byte aligned, so the documented base offset is 0 and the formula needs no additional base term.
+
+$$p(r)=r\bmod8,\qquad s(c,r)=c\mathbin{\mathrm{XOR}}p(r)$$
+
+$$0\le c<8,\qquad0\le r<128$$
+
+$$A=8\times128=1{,}024\ \text{B},\qquad N=128\div8=16$$
+
+$$P=N\times A=16\times1{,}024=16{,}384\ \text{B}=16\ \text{KiB}$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $r$ | Logical row in the 128-row tile | Step 1's row labels |
+| $c$ | Logical 16 B chunk number within one row | The stage's chunks 0–7 |
+| $p(r)$ | Row number inside the repeating eight-row group | `row mod 8`, reused from Ch. 43 Step 4 |
+| $s(c,r)$ | Storage slot holding logical chunk $c$ on row $r$ | The stage's `slot = logical chunk XOR (row mod 8)` |
+| $A$ | Bytes in one eight-row swizzle group | 8 rows × 128 B on the stage |
+| $N$ | Number of groups in the full tile | 128 rows ÷ 8 rows per group on the stage |
+| $P$ | Full tile payload after permutation | Step 3's unchanged 16,384 B |
+
+XOR compares the three-bit chunk and pattern-row numbers bit by bit. It permutes positions; it does not change the values or their logical chunk labels.
+
+### The numbers on the stage
+
+The stage follows logical chunk 3, so $c=3$ and $s(3,r)=3\mathbin{\mathrm{XOR}}r$ inside the first eight-row group.
+
+| Row $r$ | Substitution | Physical slot $s(3,r)$ |
+|---:|---:|---:|
+| 0 | $3\mathbin{\mathrm{XOR}}0$ | 3 |
+| 1 | $3\mathbin{\mathrm{XOR}}1$ | 2 |
+| 2 | $3\mathbin{\mathrm{XOR}}2$ | 1 |
+| 3 | $3\mathbin{\mathrm{XOR}}3$ | 0 |
+| 4 | $3\mathbin{\mathrm{XOR}}4$ | 7 |
+| 5 | $3\mathbin{\mathrm{XOR}}5$ | 6 |
+| 6 | $3\mathbin{\mathrm{XOR}}6$ | 5 |
+| 7 | $3\mathbin{\mathrm{XOR}}7$ | 4 |
+
+The result is a permutation of slots 0–7, not eight copies of one value. Rows 8–127 repeat the same eight-row group. The payload account is $16\times(8\times128)=16{,}384$ B, matching Steps 1, 3 and 4.
+
+### Implementation mapping · derived, not drawn
+
+The CUDA field is `swizzle = CU_TENSOR_MAP_SWIZZLE_128B`. This example's inner box width is `64 × 2 B = 128 B`, which meets the documented requirement that the inner dimension not exceed the 128 B swizzle size. The stage also fixes `dstMem` to a 1,024-byte-aligned address, giving base offset 0 for the exact mapping above.
+
+With the source discussion's 4-byte bank granularity, one 16 B chunk covers four banks. **Derived · not drawn:** slot $s$ corresponds to banks $4s$ through $4s+3$. Thus the eight slots represent eight disjoint four-bank groups. The stage names the groups but does not print these bank numbers or claim a cycle count.
+
+Every operation that reads the tile must use the same swizzle mode to recover the intended logical value. The register-fragment and TMEM hand-off uses Ch. 44's coordinate systems; their load instructions and hardware-specific layout requirements are not drawn.
+
+### Source and scope
+
+[NVIDIA PTX ISA 9.5 §5.5.7, Swizzling Modes](https://docs.nvidia.com/cuda/archive/13.5.0/parallel-thread-execution/index.html#tensor-swizzling-modes) defines the shared-memory swizzle layouts. [CUDA Driver API 13.5 `cuTensorMapEncodeTiled`](https://docs.nvidia.com/cuda/archive/13.5.0/cuda-driver-api/cuda_driver_api/group__CUDA__TENSOR__MEMORY.html#group__cuda__tensor__memory_1gaa7c7d2aaac9e49294304e755e6f341d7) defines `CU_TENSOR_MAP_SWIZZLE_128B` and the inner-width constraint. `Awesome-ML-SYS-Tutorial/kernels/data_layout.md:503-513` at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` gives the gather-plus-swizzle chain, the eight-row 128 B pattern and the XOR mapping.
+
+**Not expanded in this deep dive:** other swizzle modes, bank-conflict cycle counts, physical transactions, descriptor encoding, register load instructions, bandwidth and elapsed time. The animation is a constructed address-mapping trace. No instruction, kernel, model or GPU ran.
+
+### Next
+
+The draft now closes the planned chain: the descriptor supplies the address and swizzle rules, TMA gathers and permutes the tile, the done wait completes, and a later calculation can read the 16 KiB tile into a register fragment or TMEM. There is no ready successor chapter and no deferred question on the stage.
