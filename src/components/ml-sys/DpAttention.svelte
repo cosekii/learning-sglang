@@ -10,14 +10,14 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'Four GPUs store the same four requests. Their KV cache uses 16 GB for 4 GB of history.',
-    captionZh: '四张 GPU 保存同样四个请求。16 GB 只装着 4 GB 不同历史。',
-    title: 'Four copies of the same history', titleZh: '同一段历史，保存四份',
-    mobileTitle: 'The same history · four copies', mobileTitleZh: '同一段历史 · 四份',
-    foot: 'Constructed 1 GB histories · enough independent history parts can be split instead.',
-    footZh: '每个请求的 KV 是构造的 1 GB · 独立历史部分足够时可拆开。',
-    mobileFoot: 'Enough history parts can split · constructed GB.', mobileFootZh: '历史部分足够时可拆开 · KV 为构造值。',
-    phaseCount: 5, desktopH: 570, phoneH: 830,
+    caption: 'Row-parallel TP sums four activation partials. Four copies per request turn 4 GB of history into 16 GB of KV.',
+    captionZh: 'row-parallel TP 把四个激活部分积求和。四路复制把 4 GB 历史变成 16 GB KV。',
+    title: 'TP partial sums and copied MLA history', titleZh: 'TP 部分积求和与 MLA 历史副本',
+    mobileTitle: 'Partial sums · copied history', mobileTitleZh: '部分积求和 · 历史副本',
+    foot: 'Constructed scalars and 1 GB request KV · replication belongs to this pinned head-sharded TP path.',
+    footZh: '标量与每请求 1 GB KV 均为构造值 · 复制只指固定的按 head 分片 TP 路径。',
+    mobileFoot: 'Constructed example · pinned head-sharded TP only.', mobileFootZh: '构造例 · 只指固定的按 head 分片 TP。',
+    phaseCount: 12, desktopH: 714, phoneH: 252,
   }, {
     caption: 'DP attention gives each GPU a different request. Its KV cache keeps only the history for that request.',
     captionZh: 'DP attention 让每卡负责不同请求。每卡只留自己请求的历史。',
@@ -111,11 +111,13 @@
     return () => timers.forEach(clearTimeout);
   });
   const cur = $derived(steps[step]);
+  const stepOneCopies = $derived(Math.min(Math.max(phase - 6, 0), D.worldSize));
+  const stepOnePhysicalGb = $derived(stepOneCopies * D.worldSize * D.requestKvGb);
   const W = $derived(phone ? 300 : 720);
   const H = $derived(phone ? cur.phoneH : cur.desktopH);
   const gpuPosition = (rank: number) => phone
-    ? { x: 18 + (rank % 2) * 140, y: 148 + Math.floor(rank / 2) * 244, w: 124, h: 216 }
-    : { x: 25 + rank * 172, y: 158, w: 150, h: 254 };
+    ? { x: 18 + (rank % 2) * 140, y: 338 + Math.floor(rank / 2) * 74, w: 124, h: 64 }
+    : { x: 25 + rank * 172, y: 420, w: 150, h: 166 };
   const dpPosition = (rank: number) => phone
     ? { x: 18 + (rank % 2) * 140, y: 148 + Math.floor(rank / 2) * 410, w: 124, h: 380 }
     : { x: 25 + rank * 172, y: 158, w: 150, h: 380 };
@@ -165,28 +167,107 @@
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
       <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       {#if step === 0}
-        <text x={phone ? 18 : 30} y={phone ? 54 : 58} class="label">{phone ? t('TP = split one layer · same batch on every GPU', 'TP = 分一层 · 同批请求到每卡') : t('TP = one layer split across GPUs · the same batch reaches every GPU', 'TP = 把同一层分给多张 GPU · 同一批请求到达每卡')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 78 : 82} class="small">{t('KV cache = saved attention history', 'KV cache = 保存的 attention 历史')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 102 : 106} class="small">{phone ? t('Shared compressed history · copied on every GPU', '一份共用压缩历史 · 复制到每卡') : t('This model has one shared compressed history per token · this TP setup copies it', '这个模型每个 token 共用一份压缩历史 · 这套 TP 设置把它复制')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 128 : 134} class="tiny"><tspan fill="var(--accent)">■</tspan> {t('stored KV copy', '保存的 KV 副本')}</text>
-        <text data-physical-total x={phone ? 282 : 690} y={phone ? 128 : 134} text-anchor="end" class="tiny">{t('total KV', '实际 KV')} = {phase * D.worldSize * D.requestKvGb} GB</text>
+        {@const column = phone ? { x: 18, y: 64, w: 126, h: 150 } : { x: 30, y: 82, w: 280, h: 180 }}
+        {@const row = phone ? { x: 156, y: 64, w: 126, h: 150 } : { x: 330, y: 82, w: 360, h: 180 }}
+        {@const mla = phone ? { x: 18, y: 64, w: 264, h: 100 } : { x: 30, y: 282, w: 660, h: 104 }}
+        {#if phone}
+          <text x="18" y="52" class="label" opacity={phase < 7 ? 1 : 0}>{t('TP = split matrix work across GPUs', 'TP = 把矩阵计算分给多卡')}</text>
+        {:else}
+          <text x="30" y="58" class="label">{t('TP = split matrix work across GPUs · the cut decides what happens next', 'TP = 把矩阵计算分给多卡 · 切法决定下一步')}</text>
+        {/if}
+
+        {#if !phone || phase <= 5}
+        <rect x={column.x} y={column.y} width={column.w} height={column.h} rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text x={column.x + 12} y={column.y + 25} class="tiny strong">{t('COLUMN CUT · 2 RANKS', '按输出列切 · 2 卡')}</text>
+        <text x={column.x + 12} y={column.y + 49} class="tiny">{t('split W output columns', '切 W 的输出列')}</text>
+        {#if !phone}<text x={column.x + 12} y={column.y + 73} class="tiny">{t('different output slices', '每卡得到不同切片')}</text>{/if}
+        <text x={column.x + 12} y={column.y + (phone ? 68 : 95)} class="tiny">{phone ? t('no rank sum', '跨卡不求和') : t('one per rank · no sum', '每卡一片 · 不相加')}</text>
+        {#each [0, 1] as rank}
+          <rect x={column.x + 12 + rank * (phone ? 56 : 126)} y={column.y + (phone ? 94 : 112)} width={phone ? 50 : 116} height={phone ? 22 : 40} rx="5" fill="var(--panel)" stroke="var(--line)" />
+          <text x={column.x + (phone ? 37 : 70) + rank * (phone ? 56 : 126)} y={column.y + (phone ? 110 : 137)} text-anchor="middle" class="tiny">r{rank} → y{rank}</text>
+        {/each}
+
+        <rect x={row.x} y={row.y} width={row.w} height={row.h} rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text x={row.x + 12} y={row.y + 25} class="tiny strong">{t('ROW CUT', '按输入行切')}</text>
+        <text x={row.x + 12} y={row.y + 49} class="tiny">{t('split W input rows', '切 W 的输入行')}</text>
+        {#if !phone}<text x={row.x + 12} y={row.y + 73} class="tiny">{t('one partial per rank', '每卡算一个部分积')}</text>{/if}
+        {#if phone}
+          <text x={row.x + 12} y={row.y + 68} class="tiny">{t('x = input numbers', 'x = 输入的数')}</text>
+          <text x={row.x + 12} y={row.y + 86} class="tiny">{t('w = toy weights', 'w = 教学权重')}</text>
+          <text x={row.x + 12} y={row.y + 104} class="tiny">x,w = [{D.tpInput.join(',')}]</text>
+        {:else}
+          <text x={row.x + 12} y={row.y + 98} class="tiny">x = {t('input numbers', '输入的数')} [{D.tpInput.join(',')}]</text>
+          <text x={row.x + 12} y={row.y + 123} class="tiny">w = {t('toy weights', '教学权重')} [{D.tpWeight.join(',')}]</text>
+        {/if}
+        {#each D.tpPartials as partial, rank}
+          {@const visible = phase >= rank + 1}
+          <rect data-row-partial={rank} x={row.x + (phone ? 6 + rank * 29 : 12 + rank * 84)} y={row.y + (phone ? 112 : 128)} width={phone ? 26 : 76} height={phone ? 20 : 26} rx="5" fill={visible ? 'var(--accent-soft)' : 'var(--panel)'} stroke={visible ? 'var(--accent)' : 'var(--line)'} />
+          <text x={row.x + (phone ? 19 + rank * 29 : 20 + rank * 84)} y={row.y + (phone ? 127 : 146)} text-anchor={phone ? 'middle' : undefined} class="tiny">{phone ? `r${rank}=${visible ? partial : '?'}` : `r${rank}:${D.tpInput[rank]}×${D.tpWeight[rank]}=${visible ? partial : '?'}`}</text>
+        {/each}
+        <text data-row-sum x={row.x + 12} y={row.y + (phone ? 146 : 174)} class="tiny strong">{phase >= 5 ? phone ? `1+4+9+16 = ${D.tpSum}` : `1 + 4 + 9 + 16 = ${D.tpSum}` : phone ? t('sum: need 4', '求和：需 4 个') : t('sum waits for four partials', '等四个部分积再求和')}</text>
+        {/if}
+
+        {#if !phone || phase === 6}
+        <rect x={mla.x} y={mla.y} width={mla.w} height={mla.h} rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text x={mla.x + 12} y={mla.y + (phone ? 20 : 23)} class="tiny strong">{phone ? 'DeepSeek-V2 MLA' : t('DeepSeek-V2 MLA · query heads = attention parts that read history', 'DeepSeek-V2 MLA · query heads = 读取历史的 attention 部分')}</text>
+        {#if phone}<text data-row-sum x={mla.x + mla.w - 12} y={mla.y + 20} text-anchor="end" class="tiny strong">sum = {D.tpSum}</text>{/if}
+        <g data-latent-chain opacity={phase >= 6 ? 1 : 0} class="reveal">
+          <rect x={mla.x + (phone ? 10 : 20)} y={mla.y + (phone ? 28 : 40)} width={phone ? 44 : 80} height={phone ? 26 : 34} rx="5" fill="var(--panel)" stroke="var(--line)" />
+          <text x={mla.x + (phone ? 32 : 60)} y={mla.y + (phone ? 46 : 62)} text-anchor="middle" class="tiny">token A</text>
+          <text x={mla.x + (phone ? 61 : 120)} y={mla.y + (phone ? 47 : 63)} class="tiny">→</text>
+          <rect x={mla.x + (phone ? 72 : 140)} y={mla.y + (phone ? 28 : 40)} width={phone ? 90 : 190} height={phone ? 26 : 34} rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={mla.x + (phone ? 117 : 235)} y={mla.y + (phone ? 46 : 62)} text-anchor="middle" class="tiny">{t('one latent K/V', '一个 latent K/V')}</text>
+          <text x={mla.x + (phone ? 169 : 350)} y={mla.y + (phone ? 47 : 63)} class="tiny">→</text>
+          <rect x={mla.x + (phone ? 182 : 380)} y={mla.y + (phone ? 28 : 40)} width={phone ? 72 : 240} height={phone ? 26 : 34} rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={mla.x + (phone ? 218 : 500)} y={mla.y + (phone ? 46 : 62)} text-anchor="middle" class="tiny">{phone ? t('4 TP copies ↓', '4 份 TP 副本 ↓') : t('4 rank copies ↓', '4 个 rank 副本 ↓')}</text>
+          {#if phone}
+            <text x={W / 2} y={mla.y + 70} text-anchor="middle" class="tiny">{t('query heads = history readers', 'query heads = 查历史的部分')}</text>
+            <text x={W / 2} y={mla.y + 88} text-anchor="middle" class="tiny">{t('latent = compressed history · head-sharded', 'latent = 压缩历史 · 按 head 分片')}</text>
+          {:else}
+            <text x={W / 2} y={mla.y + 94} text-anchor="middle" class="tiny">{t('latent K/V = compressed history per token · pinned head-sharded TP copies', 'latent K/V = 每 token 的压缩历史 · 固定的按 head 分片 TP 副本')}</text>
+          {/if}
+        </g>
+        {/if}
+
+        {#if !phone || phase >= 7}
+        {#if phone}
+          <text data-row-sum x="18" y="52" class="tiny strong">{t('row sum', '求和')}: 1+4+9+16 = {D.tpSum}</text>
+          <text data-latent-chain x="18" y="74" class="tiny">{t("token A → query heads' latent K/V → 4 rank copies", 'token A → query heads 的 latent K/V → 4 个 rank 副本')}</text>
+        {/if}
+        <text x={phone ? 18 : 30} y={phone ? 96 : 404} class="tiny">{t('1 GB = KV per request · whole model', '1 GB = 每请求全模型 KV')}</text>
+        <text data-physical-total x={phone ? 282 : 690} y={phone ? 96 : 404} text-anchor="end" class="tiny">{t('total', '总量')} = {stepOnePhysicalGb} GB</text>
+        {#if phone}
+          <text x="18" y="118" class="tiny strong">request</text>
+          {#each D.requests as _, rank}<text x={110 + rank * 46} y="118" text-anchor="middle" class="tiny strong">r{rank}</text>{/each}
+          {#each D.requests as request, i}
+            <text x="18" y={138 + i * 18} class="tiny">{request}</text>
+            {#each D.requests as _, rank}
+              {@const visible = phase >= i + 7}
+              <rect data-kv-cell={`${rank}-${request}`} x={90 + rank * 46} y={126 + i * 18} width="40" height="15" rx="4" fill={visible ? 'var(--accent-soft)' : 'var(--panel)'} stroke={visible ? 'var(--accent)' : 'var(--line)'} opacity={visible ? 1 : 0.45} />
+            {/each}
+          {/each}
+        {:else}
         {#each D.requests as _, rank}
           {@const p = gpuPosition(rank)}
           <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x={p.x + 12} y={p.y + 27} class="small strong">GPU {rank}</text>
-          <text data-gpu-count={rank} x={p.x + p.w - 12} y={p.y + 27} text-anchor="end" class="tiny">{phase} × 1 GB</text>
+          <text x={p.x + 10} y={p.y + (phone ? 18 : 23)} class="tiny strong">GPU {rank}</text>
+          <text x={p.x + p.w - 10} y={p.y + (phone ? 18 : 23)} text-anchor="end" class="tiny">{phone ? `r${rank} · ${stepOneCopies}×1GB` : `rank ${rank}`}</text>
           {#each D.requests as request, i}
-            {@const visible = phase >= i + 1}
-            <rect data-kv-cell={`${rank}-${request}`} x={p.x + 12} y={p.y + 44 + i * (phone ? 39 : 45)} width={p.w - 24} height={phone ? 31 : 36} rx="6" fill={visible ? 'var(--accent-soft)' : 'var(--panel)'} stroke={visible ? 'var(--accent)' : 'var(--line)'} opacity={visible ? 1 : 0.35} />
-            <text x={p.x + 22} y={p.y + (phone ? 66 : 68) + i * (phone ? 39 : 45)} class="tiny">{request} · {visible ? '1 GB' : '—'}</text>
+            {@const visible = phase >= i + 7}
+            {@const col = i % 2}
+            {@const line = Math.floor(i / 2)}
+            <rect data-kv-cell={`${rank}-${request}`} x={p.x + (phone ? 8 + i * 27 : 10 + col * 68)} y={p.y + (phone ? 27 : 38 + line * 43)} width={phone ? 24 : 60} height={phone ? 22 : 34} rx="5" fill={visible ? 'var(--accent-soft)' : 'var(--panel)'} stroke={visible ? 'var(--accent)' : 'var(--line)'} opacity={visible ? 1 : 0.45} />
+            <text x={p.x + (phone ? 20 + i * 27 : 40 + col * 68)} y={p.y + (phone ? 43 : 61 + line * 43)} text-anchor="middle" class="tiny">{phone ? request : `${request}·${visible ? '1GB' : '—'}`}</text>
           {/each}
+          {#if !phone}<text data-gpu-count={rank} x={p.x + p.w / 2} y={p.y + 154} text-anchor="middle" class="tiny">{stepOneCopies} × 1 GB</text>{/if}
         {/each}
-        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
-          <rect x={phone ? 18 : 50} y={phone ? 650 : 438} width={phone ? 264 : 620} height={phone ? 112 : 78} rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x={W / 2} y={phone ? 684 : 468} text-anchor="middle" class="result">4 × 1 GB × 4 = {D.baselinePhysicalKvGb} GB</text>
-          <text x={W / 2} y={phone ? 714 : 496} text-anchor="middle" class="small">{t('requests × KV per request × copies = physical KV', '请求数 × 每请求 KV × 副本数 = 实际 KV')}</text>
-          <text x={W / 2} y={phone ? 744 : 540} text-anchor="middle" class="result">{t(`only ${D.dpPhysicalKvGb} GB of different history`, `不同历史只有 ${D.dpPhysicalKvGb} GB`)}</text>
+        {/if}
+        <g opacity={phase >= 11 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 204 : 608} text-anchor="middle" class="result">4 × 1 GB × 4 = {D.baselinePhysicalKvGb} GB</text>
+          {#if !phone}<text x={W / 2} y="638" text-anchor="middle" class="small">{t('requests × KV per request × copies = physical KV', '请求数 × 每请求 KV × 副本数 = 实际 KV')}</text>{/if}
+          <text x={W / 2} y={phone ? 226 : 672} text-anchor="middle" class="result">{t(`only ${D.dpPhysicalKvGb} GB of different history`, `不同历史只有 ${D.dpPhysicalKvGb} GB`)}</text>
         </g>
+        {/if}
       {/if}
       {#if step === 1}
         <text x={phone ? 18 : 30} y={phone ? 54 : 58} class="label">{phone ? t('DP attention = each GPU handles its own request', 'DP attention = 每卡处理自己的请求') : t('DP attention = each GPU runs attention for its own requests', 'DP attention = 每张 GPU 处理自己请求的 attention')}</text>
@@ -424,6 +505,7 @@
   .reveal { transition: none; }
   @media (min-width: 601px) {
     .footnote { font-size: 12px; }
+    figure[data-animation-step="0"] :is(.label, .tiny, .small, .footnote) { font-size: 15px; }
     figure[data-animation-step="1"] :is(.label, .tiny, .small, .footnote) { font-size: 14px; }
     figure[data-animation-step="2"] :is(.label, .tiny, .small, .footnote),
     figure[data-animation-step="3"] :is(.label, .tiny, .small, .footnote),

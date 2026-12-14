@@ -1315,8 +1315,14 @@ const DP_HIDDEN_SIZE = 2;
 const DP_BF16_BYTES = 2;
 const DP_ROW_BYTES = DP_HIDDEN_SIZE * DP_BF16_BYTES;
 const DP_SLICE_STARTS = DP_LOCAL_ROWS.map((_, rank) => DP_LOCAL_ROWS.slice(0, rank).reduce((sum, count) => sum + count, 0));
+const DP_TP_INPUT = [1, 2, 3, 4];
+const DP_TP_WEIGHT = [1, 2, 3, 4];
 export const DP_ATTENTION = {
   worldSize: 4,
+  tpInput: DP_TP_INPUT,
+  tpWeight: DP_TP_WEIGHT,
+  tpPartials: DP_TP_INPUT.map((value, rank) => value * DP_TP_WEIGHT[rank]),
+  tpSum: DP_TP_INPUT.reduce((sum, value, rank) => sum + value * DP_TP_WEIGHT[rank], 0),
   requests: ['A', 'B', 'C', 'D'],
   requestKvGb: 1,
   kvBudgetPerGpuGb: 4,
@@ -1343,6 +1349,9 @@ export const DP_ATTENTION = {
   sliceStarts: DP_SLICE_STARTS,
   sliceEnds: DP_LOCAL_ROWS.map((count, rank) => DP_SLICE_STARTS[rank] + count),
 };
+if (DP_ATTENTION.tpPartials.join(',') !== '1,4,9,16' || DP_ATTENTION.tpSum !== 30) {
+  throw new Error('DP-attention row-parallel arithmetic drifted');
+}
 if (DP_ATTENTION.baselinePhysicalKvGb !== 16 || DP_ATTENTION.dpPhysicalKvGb !== 4 || DP_ATTENTION.savedPhysicalKvGb !== 12 || DP_ATTENTION.savedPhysicalKvPercent !== 75) {
   throw new Error('DP-attention KV arithmetic drifted');
 }

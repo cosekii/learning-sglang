@@ -1,4 +1,23 @@
-## lane k1 · 2026-12-13 23:10 · Omni-124 Ch.12 Step 1：把 500 ms 和 800 ms 放回各自队列
+## lane k2 · 2026-12-13 23:55 · ML-157 Ch.27 Step 1：先算 row-parallel 部分积，再看 MLA 的四份历史
+
+- **起点与范围**：HEAD＝`2b5bc570`，工作树干净；只修 direction.md 指定的 **ML-157 / Ch.27 Step 1**，不改其他步、其他书或 `.bot/memory/`，也不重写在制 Ch.47。改动为组件、共享数字、双语 deep、双语出处、生成 transcript 和本报告。ML-157 保持开放，下一单元是 ML-158。
+- **舞台机制**：先用两卡 column-cut 对照四卡 row-cut，明确 column 留不同输出切片、row 才把激活部分积求和。`x=w=[1,2,3,4]` 逐相产生 `1,4,9,16`，得到 `1+4+9+16=30`；相加的是激活，不是权重，也不泛化成所有 TP 子层都归约。随后画出 `token A → one latent K/V → four rank copies`，用白话解释 latent 是压缩历史、query heads 是读历史的 attention 部分，最后把四个 1 GB 请求复制到四卡，得到 16 GB 实际 KV 对 4 GB 不同历史。复制只限 pinned head-sharded TP 路径。
+- **来源**：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `layers/linear.py:252-389,1001-1146`、`models/deepseek_v2.py:325-465,502-515`；DeepSeek-V2 Technical Report §2.1.2 公式 9–11；zero-to-sglang Part III Chapter 4 §§2.2、3.1。构造标量和 1 GB 请求 KV 在 `src/ml-sys/numbers.ts` 推导并有自检。
+- **独立复审**：general reviewer 首轮指出五个问题：新词没有白话、caption 未限定 row-parallel 激活求和、column 两卡缺身份、desktop 的 MLA panel 相位写错、手机丢 K/V copies 且中文混入英文。逐项修正后，同一 reviewer **no must-fix**。儿童式复述为「四台电脑各做一次乘法并加成 30；同四个请求的压缩历史复制到每台电脑，所以 4 GB 不同历史用了 16 GB」。
+- **作者评分卡（非协调 verdict）**：R1–R6 **12/12**，原十二项 **24/24**，内容洞 **0**，最终 DOM 显示洞 **0**。真人儿童冷读未运行；评分不用于自行关闭 finding。
+- **动画与几何矩阵（`.bot/out/ml157-audit/report-s1.json`）**：**13 stage entries、134 states、8 deep entries、2 reduced states，M=1/S=0/F=0/X=0、failures=[]**。覆盖双语桌面、双语 360／390／430 px、direct、Ch.26 Step 8→Ch.27 入口和 reduced motion；逐相验证四个部分积、30、latent 链、16 个 KV 格和总量。桌面／手机最低可见 SVG 字 **10.846901／11.298177 CSS px**，手机 controls 最大 bottom **838.015625 < 844**。drawer 的公式、表格、焦点、Tab／Esc 和横溢检查全过。
+- **负控**：`NEGATIVE=1` 把期望和改为 31，13 个入口全部报错，共 **79 failures**，进程 **exit=1**；正常报告为 `failures=[]`。
+- **硬门**：build **137 页**；transcript 连跑两次均 **7 steps、0 flags**，SHA-256 同为 `9d8403dca2ba11da642675ee0b58ca63241572c933323c0d6198234ddf917132`；英文整章与中文 Step 1 的 360／390／430 px mobile 均 **no layout breaks**；Step 1 readability **0 mechanical problems**；deep-check **ok（7 steps）**；zh-check **all clear**；`git diff --check` 通过。
+- **图像边界**：代表图 `.bot/out/ml157-audit/s1-en-1440-direct-p11.png`，中间相和中文手机图在同目录，另有 canvas 裁切图。当前模型不能读取 PNG；`qwen2.5vl:7b` 的全页读数主要误读侧栏，canvas 读数仍报疑似裁切／重叠，与 **134 个实时 DOM 状态的几何零失败**冲突，故不采用其视觉结论。真人目检、真实儿童冷读、真实模型／GPU 和全站回归均未运行。
+- **环境与提交**：`node_modules` 原指向协调 checkout，已移除符号链接并在本树 `npm ci`，package 文件未变。复看运行 `npx astro dev --background --port 4872`，打开 `http://localhost:4872/learning-sglang/ml-sys/ch/27-dp-attention/?step=1`。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-157 的 Ch.27 Step 1，先演示 row-parallel 的 `1+4+9+16=30`，再画 `token→latent K/V→四个 rank 副本` 和 16 GB 对 4 GB 的 KV 账。
+独立复审五项问题已修，最终 no must-fix；作者 12/12、24/24、0＋0 洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；13 组动画矩阵与 8 组 drawer 均零失败，负控 exit=1。
+截图 `.bot/out/ml157-audit/s1-en-1440-direct-p11.png`；PNG 真人目检和真实儿童冷读未跑。
+已推 `origin/tutorials`，本地页 `http://localhost:4872/learning-sglang/ml-sys/ch/27-dp-attention/?step=1`（启动命令见上）。下一单元 ML-158。
+
+
 
 - **范围**：从 `4e753280` 的干净树开始，只改 Omni Ch.12 Step 1 的组件、共享数字、双语 deep、双语出处、生成 transcript 和本报告。没有改其他步、其他书、gate 脚本或 `.bot/memory/`；Omni-123 保持开放，Step 6→7 舞台接缝留待下一次触及 Step 7 时检查。
 - **舞台机制**：三行共用一把时间尺，明确写出 `MODEL → SERVER CONNECTION → PLAYER`。model 生成 `G=2.5 s`，连接交付 `D=2.0 s`，player 播放 `H=1.2 s`；橙框标出 `G−D=500 ms` 仍在服务器队列，红框标出 `D−H=800 ms` 已在客户端但未播放。收尾恢复「服务器可删 500 ms、收不回 800 ms」，再交棒给三种历史修复设计。

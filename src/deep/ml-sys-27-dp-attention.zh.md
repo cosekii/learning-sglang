@@ -1,43 +1,65 @@
-## 第 1 步 · 同一段历史，保存四份
+## 第 1 步 · TP 部分积求和与 MLA 历史副本
 
-**一句话。** 四张 GPU 各自保存全部四个请求，所以 4 GB 不同的 attention 历史占了 16 GB 实际 KV cache。
+**一句话。** row-parallel TP 把四个激活部分积求和；这条按 head 分片的 MLA 路径则把同一份 latent 历史存到每个 rank。
 
 ### 图上是什么
 
-- TP 把同一层的工作分给多张 GPU，同一批请求会到达每张 GPU。
-- KV cache 是留给后续 token 的 attention 历史。这个模型让每个 token 共用一份压缩历史，这套 TP 设置把它复制到每张 GPU。
-- 动画每相给每张 GPU 加入同一个请求，所以 A、B、C、D 最终都出现四次。
-- 每个请求在全模型的 KV 是构造的 1 GB。蓝格表示保存下来的副本，不是不同历史。
+- column-cut panel 是另一个两卡示意图。它切开权重矩阵的输出列。每个 rank 留下不同的符号输出切片 $y_0$ 或 $y_1$，所以这种切法没有部分积求和。
+- row-cut panel 切开权重矩阵的输入行和对应的输入特征。图上把 $x$ 写成输入的数，把 $w$ 写成教学权重。rank $r$ 把一个构造输入标量乘一个教学权重标量，得到 $p_r$。第 1–4 相依次显示 $1,4,9,16$，第 5 相加成 $30$。
+- 第 6 相显示 latent 链；手机上，MLA panel 替换 TP panel。DeepSeek-V2 每 token 产生一个 latent K/V 向量，也就是压缩的 attention 历史。query heads 是读取这段历史的 attention 部分，它们共用这份向量。链条是 `token A → 一个 latent K/V → 四个 rank 副本`，只指这条固定的按 head 分片 TP 路径。
+- 第 7–10 相把 A、B、C、D 复制到四张 GPU。蓝格是一个请求在全模型的构造 KV 总量，不是单 token latent 向量的大小。桌面每格写 `1 GB`。手机进入复制相时，把前面的 panel 换成请求 × rank 矩阵，并保留求和行、latent 链和同一行 1 GB 说明。末相是 16 GB 实际 KV，只装着 4 GB 不同历史。
 
 ### 公式与符号
 
-$$M_{physical}=R\times K\times G,\qquad M_{unique}=R\times K$$
+$$p_r=x_rw_r,\qquad y=\sum_{r=0}^{3}p_r$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $r$ | 一个 TP rank | 本例四个 rank |
+| $x_r$ | 切分输入特征后 rank $r$ 持有的输入标量 | 构造的 $x=[1,2,3,4]$ |
+| $w_r$ | rank $r$ 持有的教学权重标量 | 构造的 $w=[1,2,3,4]$，不是真实模型权重 |
+| $p_r$ | rank $r$ 产生的激活部分积 | $x_rw_r$ |
+| $y$ | 四个激活部分积求和后的标量输出 | $\sum_rp_r$ |
+
+$$M_{physical}=R\times K\times G$$
+
+$$M_{unique}=R\times K$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $R$ | 不同请求的数量 | 构造的 A–D 四个请求 |
 | $K$ | 一个请求在全模型的 KV 字节数 | 本例构造为 1 GB |
-| $G$ | 每个请求的实际副本数 | 初版例中的四张 GPU |
+| $G$ | 每个请求的实际副本数 | 固定例中的四个 rank |
 | $M_{physical}$ | 所有 GPU 加起来的 KV 占用 | $R\times K\times G$ |
 | $M_{unique}$ | 每个请求只算一次的 KV 占用 | $R\times K$ |
 
 ### 代入图上的数
 
+$$p_0=1\times1=1,\qquad p_1=2\times2=4$$
+
+$$p_2=3\times3=9,\qquad p_3=4\times4=16$$
+
+$$y=1+4+9+16=30$$
+
 $$M_{physical}=4\times1\ \mathrm{GB}\times4=16\ \mathrm{GB}$$
 
 $$M_{unique}=4\times1\ \mathrm{GB}=4\ \mathrm{GB}$$
 
-动画每相增加 4 GB 实际 KV，依次是 4、8、12、16 GB。末相的不同历史仍只有 4 GB。
+复制动画每相增加 4 GB 实际 KV，依次是 4、8、12、16 GB。row-cut 算例相加的是激活，不是权重。
 
-### 范围
+### 图外实现
 
-固定来源把这份共用压缩历史称为 MLA 的 latent entry。KV head 足够的模型可以分片保存这些 head，不必复制。16 GB 的账只针对这条初版 MLA 复制路径，不是所有模型或当前配置的通则。权重副本和临时缓冲区不在这笔只算 KV 的账里。
+`RowParallelLinear` 切开输入维度，可以对输出部分积做 all-reduce；`ColumnParallelLinear` 改为切开输出维度（`layers/linear.py:252-389,1001-1146`）。固定的 attention 模块中，`q_b_proj` 和 `kv_b_proj` 用 column parallelism，`o_proj` 用 row parallelism。不是所有 TP 子层都做同一种归约。
+
+MLA 的 `kv_a_proj_with_mqa` 产生 `latent_cache`，forward 把同一份 latent 作为 K、V 输入（`deepseek_v2.py:502-515`）。按 head 分片时 `num_local_heads = num_heads // tp_size`，attention cache 则设置 `num_kv_heads=1`（`:325-465`）。DeepSeek-V2 的公式从共享压缩 latent $\mathbf{c}_t^{KV}$ 生成各 head 的 key 和 value。四份副本的账只属于这个实现，不表示每种 MLA 或 TP 配置都必须复制 KV。
+
+不在本步深入展开：latent 的具体宽度、RoPE、up-projection 折叠、权重字节、临时缓冲区和耗时。
 
 ### 接下来
 
 第 2 步给每张 GPU 分配一个不同请求，并删除这个请求在另外三卡上的副本。
 
-来源：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)，`course-material/ch/part3/第4章_横向扩展.md:36-80`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:26-58`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/models/deepseek_v2.py:325-465`。
+来源：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)，`course-material/ch/part3/第4章_横向扩展.md:19-80`；[DeepSeek-V2 Technical Report §2.1.2](https://arxiv.org/html/2405.04434v5#S2.SS1.SSS2) 公式 9–11；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:26-58`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/layers/linear.py:252-389,641-700,1001-1146` 和 `python/sglang/srt/models/deepseek_v2.py:325-465,502-515`。
 
 ## 第 2 步 · 不同请求，分给不同 GPU
 

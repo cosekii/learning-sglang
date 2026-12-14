@@ -1,43 +1,65 @@
-## Step 1 · Four copies of the same history
+## Step 1 · TP partial sums and copied MLA history
 
-**One sentence.** Four GPUs each store all four requests, so 4 GB of unique attention history occupies 16 GB of physical KV cache.
+**One sentence.** Row-parallel TP adds four activation partials, while this head-sharded MLA path stores the same latent history on every rank.
 
 ### On the stage
 
-- TP splits one layer's work across GPUs while the same batch reaches every GPU.
-- KV cache is the attention history saved for later tokens. This model has one shared compressed history per token, and this TP setup copies it to every GPU.
-- Each phase adds the same request to every GPU. A, B, C and D therefore appear four times each.
-- Every request has a constructed 1 GB KV total across the whole model. Blue cells are stored copies, not different histories.
+- The column-cut panel is a separate two-rank schematic. It splits the weight matrix's output columns. Each rank keeps a different symbolic output slice, $y_0$ or $y_1$, so this cut has no partial sum.
+- The row-cut panel splits the weight matrix's input rows and the matching input features. The stage defines $x$ as input numbers and $w$ as toy weights. Rank $r$ multiplies one constructed input scalar by one toy weight scalar to form $p_r$. Phases 1–4 reveal $1,4,9,16$; phase 5 adds them into $30$.
+- Phase 6 reveals the latent chain; on phones, the MLA panel replaces the TP panels. DeepSeek-V2 produces one latent K/V vector, meaning compressed attention history, per token. Query heads are the attention parts that read that history, and they share the vector. The chain reads `token A → one latent K/V → four rank copies` for this pinned head-sharded TP path.
+- Phases 7–10 copy A, B, C and D onto all four GPUs. A blue cell means one request's constructed KV total across the whole model, not the size of one token's latent vector. Desktop labels each cell `1 GB`. On phones, the copy phase replaces the earlier panels with a request-by-rank matrix, a row-sum line, and the latent chain beside the same shared 1 GB line. The final account is 16 GB of physical KV for 4 GB of unique history.
 
 ### Formula and symbols
 
-$$M_{physical}=R\times K\times G,\qquad M_{unique}=R\times K$$
+$$p_r=x_rw_r,\qquad y=\sum_{r=0}^{3}p_r$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $r$ | One TP rank | Four ranks in this example |
+| $x_r$ | Input scalar owned by rank $r$ after splitting the input features | Constructed $x=[1,2,3,4]$ |
+| $w_r$ | Toy weight scalar owned by rank $r$ | Constructed $w=[1,2,3,4]$; not a real model weight |
+| $p_r$ | Activation partial produced by rank $r$ | $x_rw_r$ |
+| $y$ | Scalar output after summing the activation partials | $\sum_rp_r$ |
+
+$$M_{physical}=R\times K\times G$$
+
+$$M_{unique}=R\times K$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $R$ | Number of different requests | Four constructed requests A–D |
 | $K$ | KV bytes per request across the model | Constructed here: 1 GB |
-| $G$ | Number of physical copies per request | Four GPUs in this initial example |
+| $G$ | Number of physical copies per request | Four ranks in this pinned example |
 | $M_{physical}$ | KV storage summed across all GPUs | $R\times K\times G$ |
 | $M_{unique}$ | KV storage after counting each request once | $R\times K$ |
 
 ### The numbers on the stage
 
+$$p_0=1\times1=1,\qquad p_1=2\times2=4$$
+
+$$p_2=3\times3=9,\qquad p_3=4\times4=16$$
+
+$$y=1+4+9+16=30$$
+
 $$M_{physical}=4\times1\ \mathrm{GB}\times4=16\ \mathrm{GB}$$
 
 $$M_{unique}=4\times1\ \mathrm{GB}=4\ \mathrm{GB}$$
 
-The phases add 4 GB of physical KV each time: 4, 8, 12 and 16 GB. The final phase still has only 4 GB of unique history.
+The copy phases add 4 GB of physical KV each time: 4, 8, 12 and 16 GB. The row example sums activations, not weights.
 
-### Scope
+### Implementation behind the stage
 
-The pinned source calls the shared compressed history MLA's latent entry. A model with enough independent KV heads can shard those heads instead of replicating them. The 16 GB account assumes this initial replicated MLA path; it is not a rule for every model or every current configuration. Weight replicas and temporary buffers are outside this KV-only account.
+`RowParallelLinear` splits the input dimension and can all-reduce the output partials; `ColumnParallelLinear` splits the output dimension instead (`layers/linear.py:252-389,1001-1146`). In the pinned attention module, `q_b_proj` and `kv_b_proj` use column parallelism while `o_proj` uses row parallelism. Not every TP sublayer performs the same reduction.
+
+For MLA, `kv_a_proj_with_mqa` produces `latent_cache`; the forward path reads that same latent as K and V input (`deepseek_v2.py:502-515`). Head sharding sets `num_local_heads = num_heads // tp_size`, while the attention cache has `num_kv_heads=1` (`:325-465`). DeepSeek-V2's equations generate per-head keys and values from the shared compressed latent $\mathbf{c}_t^{KV}$. The four-copy account belongs to this implementation. It is not a rule that every MLA or TP configuration must replicate KV.
+
+Not expanded in this deep dive: the exact latent width, RoPE, up-projection folding, weight bytes, temporary buffers, and elapsed time.
 
 ### Next
 
 Step 2 assigns a different request to each GPU and removes the other three copies of that request.
 
-Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html), `course-material/ch/part3/第4章_横向扩展.md:36-80`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:26-58`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/models/deepseek_v2.py:325-465`.
+Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html), `course-material/ch/part3/第4章_横向扩展.md:19-80`; [DeepSeek-V2 Technical Report §2.1.2](https://arxiv.org/html/2405.04434v5#S2.SS1.SSS2), equations 9–11; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:26-58`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/layers/linear.py:252-389,641-700,1001-1146` and `python/sglang/srt/models/deepseek_v2.py:325-465,502-515`.
 
 ## Step 2 · Different requests, different GPUs
 
