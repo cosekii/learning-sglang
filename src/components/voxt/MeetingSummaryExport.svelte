@@ -34,8 +34,8 @@
     caption: 'Each window answer is short. The answers are summarized again until one is left.',
     captionZh: '每段窗答案都很短。把答案再总结，直到只剩一段。',
   }, {
-    caption: 'The answer is one JSON object: a title, a body and a to-do list.',
-    captionZh: '答案是一个 JSON 对象：标题、正文和待办。',
+    caption: 'The answer is one JSON object. The title gets its own column; a summary JSON holds the body and to-dos.',
+    captionZh: '答案是一个 JSON 对象。标题单独一列，正文、待办和时间装进一段总结 JSON。',
   }, {
     caption: 'Three rules pick the windows. Short takes all, a whole-meeting question takes the ends, the rest the top three.',
     captionZh: '挑窗有三条规则。短稿全取，整场取首尾，其余按重复词取前三。',
@@ -84,17 +84,17 @@
     en: 'The picture builds in order: nine constructed window answers of 3,998 runes each appear, just under the 4,000-rune cap. Three answers plus the two line breaks between them are 3 × 3,998 + 2 × 2 = 11,998, under the 12,000-rune window, so three answers go into one group; the nine answers merge into three, then into one. The 4,000 trim is an app-set cap, not a model limit.',
     zh: '画面按顺序形成：九段构造的窗答案出现，每段 3,998 字，略低于 4,000 字上限。三段答案加上它们之间的两个换行是 3 × 3,998 + 2 × 2 = 11,998，在 12,000 字的窗内，所以三段并成一组；九段答案并成三段，再并成一段。4,000 字的裁断是 app 自己定的上限，不是模型的上限。',
   }, {
-    en: 'The picture builds in order: one empty JSON object { } appears, then it fills into valid JSON — transcript_summary opens with quoted title and content, then quoted todo_list appears — two top-level keys and three leaf values, stored on the meeting row. The summary is written in your main language.',
-    zh: '画面按顺序形成：一个空的 JSON 对象 { } 出现，然后填成合法 JSON——transcript_summary 打开并带上带引号的 title 和 content，再出现带引号的 todo_list——两个顶层键、三个叶子值，存到会议行上。总结用你的主要语言写。',
+    en: 'The picture builds in order: one empty JSON object { } appears, then it fills into valid JSON — transcript_summary opens with quoted title and content, then quoted todo_list appears — two top-level keys and three leaf values, the model\'s answer. Then the answer is saved on the meeting row two ways: the title goes into its own title column, and one summary column holds a JSON with title, body, todos and generated_at. The title is stored in the column and again inside the summary; content becomes body, todo_list becomes todos, and the save time becomes generated_at. The summary is written in your main language.',
+    zh: '画面按顺序形成：一个空的 JSON 对象 { } 出现，然后填成合法 JSON——transcript_summary 打开并带上带引号的 title 和 content，再出现带引号的 todo_list——两个顶层键、三个叶子值，这是模型的答案。接着答案分两处存到会议行上：标题放进单独的 title 列，另有一个 summary 列装一段 JSON，带 title、body、todos、generated_at。标题既进那一列、又在总结里再存一次；content 变成 body，todo_list 变成 todos，存下的时刻变成 generated_at。总结用你的主要语言写。',
   }, {
     en: 'The picture builds in order: three rules for picking windows, then six pre-cut windows, one line each, made up for this picture. The 6,000 context cap is app-set, not a model limit. The question who will send the file splits into the words who, will, send, the and file; the first question has no earlier Q&A. The score appears one window at a time: window 1 is 0, then window 2 is 2, window 3 is 4, window 4 is 1, window 5 is 4, window 6 is 3. Then the top windows fill one at a time: window 3 at 4, then window 5 ties at 4 but the earlier window 3 wins, then window 6 at 3 gives the top three windows 3, 5 and 6. Their lines join in order: 35, then plus 2 and 26 gives 63, then plus 2 and 25 gives 90, so 35 + 26 + 25 + 2 + 2 = 90, under the 6,000-rune cap; each +2 is the blank line between two windows, two newline runes, and a rune is one character, with a space or a punctuation mark counting too. A CJK (Chinese, Japanese, Korean) example shows 发送文件 adding its whole word and the bigrams 发送, 送文 and 文件, so a window holding it once scores 4. The request carries the question, the summary and those windows; the transcript outranks the summary, and the answer Speaker 1 on Friday is read from window 3. The windows are already cut: cutting a raw transcript is not shown.',
     zh: '画面按顺序形成：三条挑窗规则，再是六个预先切好的窗，每窗一行，这张图编的例子。6,000 字的上下文上限是 app 自己定的，不是模型的上限。问题 who will send the file 拆成 who、will、send、the、file 这几个词；第一问没有更早的问答。得分一个窗一个窗出现：第 1 窗 0，接着第 2 窗 2、第 3 窗 4、第 4 窗 1、第 5 窗 4、第 6 窗 3。然后靠前的窗一个接一个亮起：第 3 窗是 4，接着第 5 窗也是 4 但靠前的第 3 窗胜出，第 6 窗是 3，前三名是第 3、5、6 窗。它们的行按顺序合并：35，加 2 和 26 得 63，再加 2 和 25 得 90，即 35 + 26 + 25 + 2 + 2 = 90，在 6,000 字上限内；每个 +2 是两个窗之间的空行，也就是两个换行 rune，而一个 rune 是一个字符，空格和标点也各算一个。CJK（中文、日文、韩文）例子：发送文件 整词加上二元组 发送、送文、文件，一个窗里出现一次就得分 4。请求带着问题、总结和这些窗，终稿比总结更算数，答案 Speaker 1 周五发从第 3 窗读出。这些窗是预先切好的：不画把原始终稿切成窗的过程。',
   }, {
-    en: 'The picture builds in order: the five stored lines with a Copy and a Save button. Copy fills the clipboard with plain lines, time, name, text, and a constructed translation rides on the next line after its line, marked with an arrow. Save writes Thursday plan dot txt through a file dialog. The Markdown variant appears with a title line and bold times, and the same translation rides on the next line after its line, marked with a greater-than sign. A last line gives the label rules.',
-    zh: '画面按顺序形成：五行存稿和复制、导出两个按钮。复制把纯文本行放进剪贴板：时间、名字、文字；一句构造的译文挂在原文下一行，前面带箭头。导出经文件对话框写出 Thursday plan.txt。Markdown 版出现：一行标题加粗体时间，同一句译文挂在原文下一行，前面带大于号。最后一行给出标签规则。',
+    en: 'The picture builds in order: the five stored lines with a Copy and a Save button. Copy fills the clipboard with plain lines, time, name, text, and a constructed translation rides on the next line after its line, marked with an arrow. Save writes Thursday plan dot txt through a file dialog, named from the meeting\'s title column. The Markdown variant appears with a title line and bold times, and the same translation rides on the next line after its line, marked with a greater-than sign. A last line gives the label rules.',
+    zh: '画面按顺序形成：五行存稿和复制、导出两个按钮。复制把纯文本行放进剪贴板：时间、名字、文字；一句构造的译文挂在原文下一行，前面带箭头。导出经文件对话框写出 Thursday plan.txt，文件名取自会议的标题列。Markdown 版出现：一行标题加粗体时间，同一句译文挂在原文下一行，前面带大于号。最后一行给出标签规则。',
   }, {
-    en: 'The picture builds four rows one at a time: correct reads the stored lines and the dictionary and rewrites words only, summarize reads the stored transcript and writes the title, summary and to-dos, ask reads picked windows, the summary and earlier answers and appends the answer, export reads the stored lines and writes the clipboard or a file. The closing question asks which of these claims have tests or evaluation evidence.',
-    zh: '画面逐行形成四行：纠正读存稿和词典、只改文字；总结读存好的终稿、写标题总结和待办；追问读挑出的窗、总结和历史问答、追加答案；导出读存稿、写剪贴板或文件。收尾问题问这些结论哪些有测试或评测证据。',
+    en: 'The picture builds four rows one at a time: correct reads the stored lines and the dictionary and rewrites words only, summarize reads the stored transcript (corrected or not) and writes two places on the meeting row, the title in its own title column and one summary JSON holding the title, body and to-dos, ask reads picked windows, the summary and earlier answers and appends the answer, export reads the stored lines and the title column for the file name and writes the clipboard or a file. The closing question asks which of these claims have tests or evaluation evidence.',
+    zh: '画面逐行形成四行：纠正读存稿和词典、只改文字；总结读存好的终稿（无论纠正成没成功），往会议行写两处——标题写进单独的 title 列，再写一段 summary JSON 装标题、正文和待办；追问读挑出的窗、总结和历史问答、追加答案；导出读存稿和标题列（拿文件名），写剪贴板或文件。收尾问题问这些结论哪些有测试或评测证据。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -142,7 +142,7 @@
     [{ x: 15, y: 64, w: 270, h: 116 }, { x: 15, y: 64, w: 270, h: 56 }, { x: 15, y: 190, w: 270, h: 84 }, { x: 15, y: 284, w: 270, h: 100 }, { x: 15, y: 390, w: 270, h: 64 }],
     [{ x: 15, y: 64, w: 270, h: 216 }, { x: 15, y: 282, w: 270, h: 52 }, { x: 15, y: 346, w: 270, h: 80 }, { x: 15, y: 440, w: 270, h: 100 }],
     [{ x: 15, y: 64, w: 270, h: 140 }, { x: 15, y: 64, w: 270, h: 140 }, { x: 15, y: 210, w: 270, h: 120 }, { x: 15, y: 350, w: 270, h: 100 }],
-    [{ x: 15, y: 64, w: 270, h: 180 }, { x: 15, y: 64, w: 270, h: 220 }, { x: 15, y: 64, w: 270, h: 260 }, { x: 15, y: 64, w: 270, h: 300 }, { x: 15, y: 64, w: 270, h: 360 }],
+    [{ x: 15, y: 64, w: 270, h: 186 }, { x: 15, y: 64, w: 270, h: 186 }, { x: 15, y: 64, w: 270, h: 186 }, { x: 15, y: 64, w: 270, h: 186 }, { x: 15, y: 272, w: 270, h: 210 }],
     askFramesPhone,
     [{ x: 15, y: 64, w: 270, h: 180 }, { x: 15, y: 260, w: 270, h: 160 }, { x: 15, y: 436, w: 270, h: 70 }, { x: 15, y: 522, w: 270, h: 110 }, { x: 15, y: 648, w: 270, h: 60 }],
     [{ x: 15, y: 64, w: 270, h: 120 }, { x: 15, y: 200, w: 270, h: 100 }, { x: 15, y: 316, w: 270, h: 100 }, { x: 15, y: 432, w: 270, h: 100 }, { x: 15, y: 556, w: 270, h: 80 }],
@@ -152,7 +152,7 @@
     [{ x: 20, y: 70, w: 680, h: 130 }, { x: 20, y: 76, w: 680, h: 58 }, { x: 20, y: 210, w: 680, h: 84 }, { x: 20, y: 304, w: 680, h: 92 }, { x: 20, y: 404, w: 680, h: 60 }],
     [{ x: 20, y: 70, w: 680, h: 146 }, { x: 160, y: 222, w: 400, h: 30 }, { x: 20, y: 254, w: 680, h: 70 }, { x: 20, y: 338, w: 680, h: 100 }],
     [{ x: 20, y: 80, w: 680, h: 108 }, { x: 20, y: 80, w: 680, h: 108 }, { x: 20, y: 210, w: 680, h: 108 }, { x: 20, y: 350, w: 680, h: 108 }],
-    [{ x: 20, y: 80, w: 680, h: 200 }, { x: 20, y: 80, w: 680, h: 200 }, { x: 20, y: 80, w: 680, h: 240 }, { x: 20, y: 80, w: 680, h: 280 }, { x: 20, y: 80, w: 680, h: 340 }],
+    [{ x: 20, y: 64, w: 680, h: 190 }, { x: 20, y: 64, w: 680, h: 190 }, { x: 20, y: 64, w: 680, h: 190 }, { x: 20, y: 64, w: 680, h: 190 }, { x: 20, y: 278, w: 680, h: 150 }],
     askFramesDesktop,
     [{ x: 20, y: 70, w: 680, h: 140 }, { x: 20, y: 222, w: 680, h: 136 }, { x: 20, y: 372, w: 680, h: 50 }, { x: 20, y: 436, w: 680, h: 80 }, { x: 20, y: 522, w: 680, h: 30 }],
     [{ x: 20, y: 70, w: 680, h: 84 }, { x: 20, y: 174, w: 680, h: 76 }, { x: 20, y: 270, w: 680, h: 76 }, { x: 20, y: 366, w: 680, h: 76 }, { x: 20, y: 462, w: 680, h: 40 }],
@@ -234,9 +234,9 @@
   ];
   const jobRows = [
     { job: t('correct', '纠正'), reads: t('stored lines + your dictionary', '存稿 + 你的词典'), writes: t('rewrites words only — times, speakers, order stay', '只改文字 —— 时间、说话人、顺序不动') },
-    { job: t('summarize', '总结'), reads: t('the stored transcript, corrected or not', '存好的终稿，无论纠正成没成功'), writes: t('title + summary + to-dos', '标题 + 总结 + 待办') },
+    { job: t('summarize', '总结'), reads: t('the stored transcript, corrected or not', '存好的终稿，无论纠正成没成功'), writes: t('title column + summary JSON', '标题列 + 总结 JSON') },
     { job: t('ask', '追问'), reads: t('picked windows + summary + earlier Q&A', '挑出的窗 + 总结 + 历史问答'), writes: t('appends the answer to the chat', '把答案追加进问答记录') },
-    { job: t('export', '导出'), reads: t('the stored lines', '存好的行'), writes: t('the clipboard or a file', '剪贴板或文件') },
+    { job: t('export', '导出'), reads: t('the stored lines + title', '存好的行 + 标题列'), writes: t('the clipboard or a file', '剪贴板或文件') },
   ];
   const ariaLabel = (i: number) => {
     const a = ariaLabels[i];
@@ -600,56 +600,74 @@
         <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('one JSON object stored on the meeting row', '一个 JSON 对象，存到会议行上')}</text>
         {#if !phone}
           <g data-fields={phase >= 3 ? 3 : phase >= 2 ? 2 : phase >= 1 ? 1 : 0}>
-            <rect x="20" y="90" width="680" height="230" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
-            <text x="40" y="116" class="label blue">{t('THE ANSWER · ONE VALID JSON OBJECT', '答案 · 一个合法 JSON 对象')}</text>
+            <rect x="20" y="64" width="680" height="190" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
+            <text x="40" y="88" class="label blue">{t("THE MODEL'S ANSWER · ONE VALID JSON OBJECT", '模型交回的答案 · 一个合法 JSON 对象')}</text>
             {#if phase === 0}
-              <text x={W / 2} y="200" text-anchor="middle" class="mono" data-json-line>{'{ }'}</text>
+              <text x={W / 2} y="176" text-anchor="middle" class="mono" data-json-line>{'{ }'}</text>
             {/if}
             {#if phase >= 1}
-              <text x="40" y="142" class="mono" data-json-line>{'{'}</text>
-              <text x="52" y="164" class="mono" data-json-line>{'"transcript_summary": {'}</text>
-              <text x="72" y="186" class="mono" data-json-line>{'"title": "Thursday plan",'}</text>
+              <text x="40" y="114" class="mono" data-json-line>{'{'}</text>
+              <text x="52" y="134" class="mono" data-json-line>{'"transcript_summary": {'}</text>
+              <text x="72" y="154" class="mono" data-json-line>{'"title": "Thursday plan",'}</text>
             {/if}
             {#if phase >= 2}
-              <text x="72" y="208" class="mono" data-json-line>{'"content": "Priya joins; budget first…"'}</text>
-              <text x="52" y="230" class="mono" data-json-line>{'},'}</text>
+              <text x="72" y="174" class="mono" data-json-line>{'"content": "Priya joins; budget first…"'}</text>
+              <text x="52" y="194" class="mono" data-json-line>{'},'}</text>
             {/if}
             {#if phase >= 3}
-              <text x="52" y="252" class="mono" data-json-line>{'"todo_list": ["send the file Friday"]'}</text>
-              <text x="40" y="274" class="mono" data-json-line>{'}'}</text>
+              <text x="52" y="214" class="mono" data-json-line>{'"todo_list": ["send the file Friday"]'}</text>
+              <text x="40" y="234" class="mono" data-json-line>{'}'}</text>
             {/if}
           </g>
-          {#if phase >= 3}
-            <text x={W / 2} y="350" text-anchor="middle" class="formula">{t('2 top-level keys · 3 leaf values · stored on the meeting row', '2 个顶层键 · 3 个叶子值 · 存到会议行上')}</text>
+          {#if phase >= 4}
+            <text x="40" y="282" class="label blue">{t('SAVED ON THE MEETING ROW · TITLE COLUMN + SUMMARY COLUMN', '存到会议行 · 标题列 + 总结列')}</text>
+            <rect x="20" y="292" width="196" height="70" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" data-store="title" />
+            <text x="32" y="316" class="label">{t('title column', '标题列')}</text>
+            <text x="32" y="342" class="mono">Thursday plan</text>
+            <rect x="228" y="292" width="472" height="70" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" data-store="summary" />
+            <text x="240" y="316" class="label">{t('summary column · one JSON', '总结列 · 一段 JSON')}</text>
+            <text x="240" y="342" class="mono">{'{ "title", "body", "todos", "generated_at" }'}</text>
+            <text x="40" y="392" class="formula">{t('title → its own column, and again inside the summary', '标题 → 单独一列，总结里再存一次')}</text>
+            <text x="40" y="412" class="formula">{t('content → body · todo_list → todos · the save time → generated_at', 'content → body · todo_list → todos · 存下的时刻 → generated_at')}</text>
           {/if}
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('written in your main language', '用你的主要语言写')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: manager_summary.go, summary.go.', '出处：manager_summary.go、summary.go。')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: manager_summary.go, summary.go, store.go.', '出处：manager_summary.go、summary.go、store.go。')}</text>
         {:else}
           <g data-fields={phase >= 3 ? 3 : phase >= 2 ? 2 : phase >= 1 ? 1 : 0}>
-            <rect x="15" y="64" width="270" height="300" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
-            <text x="30" y="90" class="label blue">{t('THE ANSWER · VALID JSON', '答案 · 合法 JSON')}</text>
+            <rect x="15" y="64" width="270" height="186" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
+            <text x="30" y="86" class="label blue">{t("THE MODEL'S ANSWER · VALID JSON", '模型交回的答案 · 合法 JSON')}</text>
             {#if phase === 0}
-              <text x="150" y="210" text-anchor="middle" class="mono" data-json-line>{'{ }'}</text>
+              <text x="150" y="160" text-anchor="middle" class="mono" data-json-line>{'{ }'}</text>
             {/if}
             {#if phase >= 1}
-              <text x="30" y="120" class="mono" data-json-line>{'{'}</text>
-              <text x="42" y="142" class="mono" data-json-line>{'"transcript_summary": {'}</text>
-              <text x="58" y="164" class="mono" data-json-line>{'"title": "Thursday plan",'}</text>
+              <text x="30" y="110" class="mono" data-json-line>{'{'}</text>
+              <text x="42" y="128" class="mono" data-json-line>{'"transcript_summary": {'}</text>
+              <text x="58" y="146" class="mono" data-json-line>{'"title": "Thursday plan",'}</text>
             {/if}
             {#if phase >= 2}
-              <text x="30" y="186" class="mono" data-json-line>"content": "Priya joins; budget first…"</text>
-              <text x="42" y="208" class="mono" data-json-line>{'},'}</text>
+              <text x="30" y="164" class="mono" data-json-line>"content": "Priya joins…"</text>
+              <text x="42" y="182" class="mono" data-json-line>{'},'}</text>
             {/if}
             {#if phase >= 3}
-              <text x="30" y="238" class="mono" data-json-line>"todo_list": ["send the file Friday"]</text>
-              <text x="30" y="260" class="mono" data-json-line>{'}'}</text>
+              <text x="30" y="204" class="mono" data-json-line>"todo_list": ["send the file Friday"]</text>
+              <text x="30" y="222" class="mono" data-json-line>{'}'}</text>
             {/if}
           </g>
-          {#if phase >= 3}
-            <text x={W / 2} y="404" text-anchor="middle" class="formula">{t('2 keys · 3 leaves · stored', '2 个键 · 3 个叶子 · 存回')}</text>
+          {#if phase >= 4}
+            <text x="30" y="276" class="label blue">{t('SAVED ON THE ROW', '存到会议行')}</text>
+            <rect x="15" y="286" width="270" height="56" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" data-store="title" />
+            <text x="30" y="306" class="label">{t('title column', '标题列')}</text>
+            <text x="30" y="328" class="mono">Thursday plan</text>
+            <rect x="15" y="350" width="270" height="72" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" data-store="summary" />
+            <text x="30" y="370" class="label">{t('summary column · JSON', '总结列 · JSON')}</text>
+            <text x="30" y="390" class="mono">{'{ "title", "body",'}</text>
+            <text x="30" y="408" class="mono">{'  "todos", "generated_at" }'}</text>
+            <text x="30" y="440" class="formula">{t('title → column + inside summary', '标题 → 一列 + 总结里')}</text>
+            <text x="30" y="458" class="detail">{t('content→body · todo_list→todos', 'content→body · todo_list→todos')}</text>
+            <text x="30" y="474" class="detail">{t('save time → generated_at', '存下的时刻 → generated_at')}</text>
           {/if}
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('written in your main language', '用你的主要语言写')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: manager_summary.go, summary.go.', '出处: manager_summary.go、summary.go。')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: manager_summary.go, summary.go, store.go.', '出处：manager_summary.go、summary.go、store.go。')}</text>
         {/if}
       {:else if step === 6}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('ASK · PICKING WINDOWS', '追问 · 挑窗')}</text>
@@ -761,7 +779,7 @@
           {/if}
           {#if phase >= 2}
             <rect x="20" y="372" width="680" height="50" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="402" class="detail">{t('SAVE… → a file dialog writes', '导出… → 文件对话框写出')}</text>
+            <text x="40" y="402" class="detail">{t('SAVE… → a file dialog writes a file named from the title column', '导出… → 文件对话框写一个文件，名字取自标题列')}</text>
             <text x="680" y="402" text-anchor="end" class="mono">Thursday plan.txt</text>
           {/if}
           {#if phase >= 3}
@@ -795,7 +813,7 @@
           {/if}
           {#if phase >= 2}
             <rect x="15" y="436" width="270" height="70" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="462" class="detail">{t('SAVE… writes', '导出… 写出')}</text>
+            <text x="30" y="462" class="detail">{t('SAVE… named from the title column', '导出… 名字取自标题列')}</text>
             <text x="30" y="488" class="mono">Thursday plan.txt</text>
           {/if}
           {#if phase >= 3}

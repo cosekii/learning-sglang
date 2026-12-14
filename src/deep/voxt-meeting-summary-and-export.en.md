@@ -247,12 +247,13 @@ The one remaining answer is a JSON object. Step 6 shows its fields.
 
 ## Step 6 · Summarize: the answer
 
-> **In one line:** The final answer is one JSON object with two top-level keys — `transcript_summary` (holding `title` and `content`) and `todo_list` — written on the meeting row in your main language.
+> **In one line:** The final answer is one JSON object with two top-level keys — `transcript_summary` (holding `title` and `content`) and `todo_list`; the row stores the title in its own column and the rest as one summary JSON `{title, body, todos, generated_at}`, in your main language.
 
 ### On the stage
 
 - **The answer · one valid JSON object**: the empty `{ }` fills in — first `"transcript_summary": {`, then its leaves `"title": "Thursday plan"` and `"content": "Priya joins; budget first…"`, then `"todo_list": ["send the file Friday"]` and the closing `}`. The final object is valid JSON.
-- The answer has **2 top-level keys** (`transcript_summary`, `todo_list`) and **3 leaf values** (`title`, `content`, the one to-do). It is stored on the meeting row. The summary is written in your main language.
+- The answer has **2 top-level keys** (`transcript_summary`, `todo_list`) and **3 leaf values** (`title`, `content`, the one to-do). That is the model's answer, not yet the stored form.
+- **Saved on the meeting row · title column + summary column**: the answer becomes two stored things. The title lands in `meetings.title`, its own column; one `meetings.summary` column holds a JSON object `{title, body, todos, generated_at}`. The title is stored in the column and repeated inside the summary; `content` becomes `body`, `todo_list` becomes `todos`, and the save time becomes `generated_at`. The summary is written in your main language.
 
 ### Formula
 
@@ -283,7 +284,7 @@ $$
 
 ### The answer, in code
 
-`DefaultSummaryPrompt` asks for one JSON object with two top-level keys, `transcript_summary` and `todo_list`, where `transcript_summary` nests `title` and `content`; the title and the encoded summary are written on the meeting row (`summary.go:20-90`, `manager_summary.go:55-66`). Everything is written in the user's main language, or the transcript's majority language when that is unset (`manager_summary.go:84-92`, `summary.go:148-152`).
+`DefaultSummaryPrompt` asks for one JSON object with two top-level keys, `transcript_summary` and `todo_list`, where `transcript_summary` nests `title` and `content` (`summary.go:20-90`). `GenerateMeetingSummary` then writes the answer back as `mt.Title = sum.Title` and `mt.Summary = sum.EncodeJSON()` (`manager_summary.go:55-66`). `EncodeJSON` marshals `{title, body, todos, generated_at}`, so the stored summary repeats the title and turns `content` into `body`, `todo_list` into `todos`, and the save time into `generated_at` (`summary.go:92-109`; `store.go:320-326`). Everything is written in the user's main language, or the transcript's majority language when that is unset (`manager_summary.go:84-92`, `summary.go:148-152`).
 
 ### Next
 
@@ -403,9 +404,9 @@ Four jobs, one stored meeting. Step 9 lines them up: what each reads, what each 
 
 - Four rows appear one at a time:
   - **correct** — reads: stored lines + your dictionary; writes: rewrites words only — times, speakers, order stay.
-  - **summarize** — reads: the stored transcript, corrected or not; writes: title + summary + to-dos.
+  - **summarize** — reads: the stored transcript, corrected or not; writes: the title in its own title column and one summary JSON holding the title, body and to-dos.
   - **ask** — reads: picked windows + summary + earlier Q&A; writes: appends the answer to the chat.
-  - **export** — reads: the stored lines; writes: the clipboard or a file.
+  - **export** — reads: the stored lines and the title column (for the file name); writes: the clipboard or a file.
 - The closing question: the chain is done — which of these claims have tests or evaluation evidence?
 
 ### The map, in code

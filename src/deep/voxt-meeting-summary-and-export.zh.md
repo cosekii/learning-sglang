@@ -246,12 +246,13 @@ $$
 
 ## 第 6 步 · 总结：交回的答案
 
-> **一句话：** 最终答案是一个 JSON 对象，有两个顶层键——`transcript_summary`（里面装 `title` 和 `content`）和 `todo_list`——用你的主要语言写到会议行上。
+> **一句话：** 最终答案是一个 JSON 对象，有两个顶层键——`transcript_summary`（里面装 `title` 和 `content`）和 `todo_list`；会议行把标题单独存一列，其余存成一段总结 JSON `{title, body, todos, generated_at}`，用你的主要语言写。
 
 ### 舞台上
 
 - **答案 · 一个合法 JSON 对象**：空的 `{ }` 逐层填上——先是 `"transcript_summary": {`，再填它的叶子 `"title": "Thursday plan"` 和 `"content": "Priya joins; budget first…"`，最后是 `"todo_list": ["send the file Friday"]` 和收尾的 `}`。最后这个对象是合法 JSON。
-- 答案有 **2 个顶层键**（`transcript_summary`、`todo_list`）和 **3 个叶子值**（`title`、`content`、一条待办）。它存到会议行上。总结用你的主要语言写。
+- 答案有 **2 个顶层键**（`transcript_summary`、`todo_list`）和 **3 个叶子值**（`title`、`content`、一条待办）。这是模型交回的答案，还不是存下的样子。
+- **存到会议行 · 标题列 + 总结列**：答案分成两处存下。标题落进 `meetings.title`，单独一列；另有一列 `meetings.summary` 装一个 JSON 对象 `{title, body, todos, generated_at}`。标题既进那一列、又在总结里再存一次；`content` 变成 `body`，`todo_list` 变成 `todos`，存下的时刻变成 `generated_at`。总结用你的主要语言写。
 
 ### 公式
 
@@ -282,7 +283,7 @@ $$
 
 ### 代码里的答案
 
-`DefaultSummaryPrompt` 要求一个 JSON 对象，两个顶层键 `transcript_summary` 和 `todo_list`，其中 `transcript_summary` 里嵌 `title` 和 `content`；标题和编码后的总结写到会议行上（`summary.go:20-90`、`manager_summary.go:55-66`）。全部用用户的主要语言写，没设置时用终稿里占多数的语言（`manager_summary.go:84-92`、`summary.go:148-152`）。
+`DefaultSummaryPrompt` 要求一个 JSON 对象，两个顶层键 `transcript_summary` 和 `todo_list`，其中 `transcript_summary` 里嵌 `title` 和 `content`（`summary.go:20-90`）。`GenerateMeetingSummary` 再把答案写回：`mt.Title = sum.Title`、`mt.Summary = sum.EncodeJSON()`（`manager_summary.go:55-66`）。`EncodeJSON` 编出 `{title, body, todos, generated_at}`，所以存下的总结里再存一次标题，并把 `content` 变成 `body`、`todo_list` 变成 `todos`、存下的时刻变成 `generated_at`（`summary.go:92-109`；`store.go:320-326`）。全部用用户的主要语言写，没设置时用终稿里占多数的语言（`manager_summary.go:84-92`、`summary.go:148-152`）。
 
 ### 接下来
 
@@ -401,9 +402,9 @@ $$
 
 - 四行逐个出现：
   - **纠正**——读：存稿 + 你的词典；写：只改文字——时间、说话人、顺序不动。
-  - **总结**——读：存好的终稿，无论纠正成没成功；写：标题 + 总结 + 待办。
+  - **总结**——读：存好的终稿，无论纠正成没成功；写：标题写进单独的 title 列，再写一段 summary JSON 装标题、正文和待办。
   - **追问**——读：挑出的窗 + 总结 + 历史问答；写：把答案追加进问答记录。
-  - **导出**——读：存好的行；写：剪贴板或文件。
+  - **导出**——读：存好的行 + 标题列（拿文件名）；写：剪贴板或文件。
 - 收尾问题：功能链走完了——哪些结论有测试或评测证据？
 
 ### 代码里的地图
