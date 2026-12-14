@@ -298,7 +298,7 @@
     },
     {
       "tag": "text",
-      "text": "also -beta.N / -beta.YYYYMMDD.N if Beta ",
+      "text": "also with Beta on: voxt-vX.Y.Z-beta.N or",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
@@ -668,7 +668,7 @@
     },
     {
       "tag": "text",
-      "text": "也留 -beta.N / -beta.YYYYMMDD.N（Beta 开着）",
+      "text": "开关开着也留：voxt-vX.Y.Z-beta.N 或 voxt-vX.Y.Z-",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
@@ -948,19 +948,19 @@
     },
     {
       "tag": "text",
-      "text": "answer capped at 8 MB",
-      "fill": "rgb(122, 119, 111)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
       "text": "keeps: voxt-vX.Y.Z",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "also -beta.N / -beta.YYYYMMDD.N if Beta ",
+      "text": "with Beta on: voxt-vX.Y.Z-beta.N",
+      "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
+      "tag": "text",
+      "text": "or voxt-vX.Y.Z-beta.YYYYMMDD.N",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
@@ -1246,19 +1246,19 @@
     },
     {
       "tag": "text",
-      "text": "回答最多 8 MB",
-      "fill": "rgb(122, 119, 111)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
       "text": "留下：voxt-vX.Y.Z",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "也留 -beta.N / -beta.YYYYMMDD.N（Beta 开着）",
+      "text": "开关开着：voxt-vX.Y.Z-beta.N",
+      "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
+      "tag": "text",
+      "text": "或 voxt-vX.Y.Z-beta.YYYYMMDD.N",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },

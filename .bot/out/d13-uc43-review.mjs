@@ -57,14 +57,15 @@ function checkStep(s, k) {
     assert(older && older.f !== EOS && older.f !== ACC, `s2 older neutral=${older && older.f} ${k}`);
     const sub = find(list, /drafts drop|草稿丢掉/);
     assert(sub && sub.f !== EOS && sub.f !== ACC, `s2 subtitle neutral ${k}`);
-    const note = find(list, /both beta forms|capped|回答最多|两种 beta 写法|answer capped/);
+    const note = find(list, /both beta forms|capped|回答最多|两种 beta 写法|answer capped|draft = unpublished|草稿＝没发布/);
     assert(note && note.f === MUT, `s2 explanatory note muted ${k}`);
     // The full accepted shape and the two-number rejection must be visible on desktop and phone.
     const stage2 = texts[k].stage;
     assert(stage2.some((x) => /three( numbers)?: voxt-v2\.0\.4 ✓|三个(数字)?：voxt-v2\.0\.4 ✓/.test(x)), `s2 three-number rule ${k}`);
     assert(stage2.some((x) => /two( parts)?: voxt-v2\.0 ✗|两部分：voxt-v2\.0 ✗/.test(x)), `s2 two-number rejected text ${k}`);
     assert(colors[k].some((e) => e.tag === 'tspan' && /two( parts)?: voxt-v2\.0 ✗|两部分：voxt-v2\.0 ✗/.test(e.text) && e.fill === EOS), `s2 two-number rejected red ${k}`);
-    assert(stage2.some((x) => /-beta\.N (or|\/) -beta\.YYYYMMDD\.N|-beta\.N (或|\/) -beta\.YYYYMMDD\.N/.test(x)), `s2 beta forms ${k}`);
+    assert(stage2.some((x) => /voxt-vX\.Y\.Z-beta\.N|voxt-vX\.Y\.Z-beta\.N/.test(x)), `s2 beta N shape ${k}`);
+    assert(stage2.some((x) => /voxt-vX\.Y\.Z-beta\.YYYYMMDD\.N/.test(x)), `s2 beta date shape ${k}`);
   }
 }
 
@@ -163,6 +164,51 @@ for (const c of configs) {
   }
   page.close();
 }
+
+// EVAL 90: Step 2 must also be reached from Step 1 with ArrowRight, not only by ?step=2.
+const prevConfigs = configs.filter((c) => c.tag === 'en-desktop' || c.tag === 'zh-desktop' || c.tag === 'zh-phone');
+for (const c of prevConfigs) {
+  const page = await browser.tab({ width: c.w, height: c.h, mobile: c.mobile, scale: 1 });
+  await page.goto(base + '?step=1');
+  await page.evaluate(`localStorage.setItem('lang','${c.lang}')`);
+  await page.goto(base + '?step=1');
+  const counterStep = async () => page.evaluate(`(()=>{const c=document.querySelector('.counter');const v=document.querySelector('.viz');return {n:Number(((c?c.innerText:'').match(/\\d+/)||[])[0]),step:v?+v.dataset.animationStep:null,phase:v?+v.dataset.animationPhase:null,final:v?+v.dataset.animationFinalPhase:null};})()`);
+  let onOne = false;
+  for (let i = 0; i < 240; i++) { const id = await counterStep(); if (id.n === 1 && id.step === 0) { onOne = true; break; } await sleep(60); }
+  if (!onOne) throw new Error(`previous-entry setup not on step 1 for ${c.tag}`);
+  // SSR renders counter 01 and step 0 too; wait for the hydrated phase to move before pressing a key.
+  let hydrated = false;
+  for (let i = 0; i < 240; i++) { const id = await counterStep(); if (id.phase > 0) { hydrated = true; break; } await sleep(60); }
+  if (!hydrated) throw new Error(`step 1 never hydrated for ${c.tag}`);
+  let onTwo = false;
+  for (let attempt = 0; attempt < 5 && !onTwo; attempt++) {
+    await page.press('ArrowRight');
+    for (let i = 0; i < 40; i++) { const id = await counterStep(); if (id.n === 2 && id.step === 1) { onTwo = true; break; } await sleep(60); }
+  }
+  if (!onTwo) throw new Error(`ArrowRight did not reach step 2 for ${c.tag}`);
+  const key = `prev-${c.tag}-s2`;
+  const read = async () => page.evaluate(`(()=>{const svg=[...document.querySelectorAll('.viz svg text')].map((t)=>t.textContent.trim()).filter(Boolean);const marks=document.querySelectorAll('.viz svg line[marker-end]').length;const v=document.querySelector('.viz');return {stage:svg,marks,phase:v?+v.dataset.animationPhase:null,final:v?+v.dataset.animationFinalPhase:null};})()`);
+  const head = await read();
+  if (!(head.final >= 0)) throw new Error(`previous entry has no final phase for ${c.tag}`);
+  const phaseData = [];
+  for (let p = 0; p <= head.final; p++) {
+    let hit = false;
+    for (let i = 0; i < 400; i++) {
+      const st = await read();
+      if (st.phase === p) { hit = true; phaseData.push(st); if (p === 0) writeFileSync(`${out}/${key}-p0.png`, await page.screenshot()); break; }
+      await sleep(40);
+    }
+    if (!hit) throw new Error(`previous entry missed phase ${p} for ${c.tag}`);
+  }
+  const last = phaseData[head.final];
+  writeFileSync(`${out}/${key}-final.png`, await page.screenshot());
+  phaseTexts[key] = phaseData.map((d) => ({ phase: d.phase, marks: d.marks, stage: d.stage }));
+  texts[key] = { caption: '', stage: last.stage };
+  if (process.env.NEG === 'prevwinner') phaseTexts[key].forEach((d) => { if (d.phase >= 3) d.stage = d.stage.filter((x) => !/wins:? ?2\.0\.4|最高者胜/.test(x)); });
+  checkPhases(2, key, phaseTexts[key]);
+  console.log(`captured previous entry ${c.tag} step 2 [${c.lang}]`);
+  page.close();
+}
 } finally {
   browser.close();
 }
@@ -170,6 +216,7 @@ if (!process.env.NEG) {
   writeFileSync(`${out}/texts.json`, JSON.stringify(texts, null, 2));
   writeFileSync(`${out}/colors.json`, JSON.stringify(colors, null, 2));
   writeFileSync(`${out}/assertions.json`, JSON.stringify({ project: 'voxt update-checks steps 1-2', checks: assertCount, pass: true, neg: false }, null, 2));
+  writeFileSync(`${out}/phaseTexts.json`, JSON.stringify(phaseTexts, null, 2));
 }
 console.log(`assertions passed: ${assertCount}`);
 

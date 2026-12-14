@@ -6,7 +6,7 @@ const assert = (c, m) => { assertCount++; if (!c) throw new Error('ASSERT ' + m)
 Error: ASSERT s2 three-number rule en-desktop-s2
     at assert (file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:24:57)
     at checkStep (file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:64:5)
-    at file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:160:5
+    at file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:161:5
 
 Node.js v26.12.0
 shape exit=1

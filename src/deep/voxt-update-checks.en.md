@@ -35,7 +35,7 @@ What does the app read on GitHub, and what does it keep?
 - The draft is dropped first: a draft is a release nobody published yet.
 - The beta is dropped next, but only while the Beta updates setting is off. Turn it on and betas count. Both beta forms count: `-beta.N` and the merge beta `-beta.YYYYMMDD.N`.
 - `WHAT SURVIVES` keeps the stable entries and circles the highest number, `2.0.4`; an older release stays in the list, unused.
-- Below the box, a line states the whole tag rule in the open: `keeps: voxt-vX.Y.Z`, then `also -beta.N / -beta.YYYYMMDD.N if Beta on`, then `three numbers: voxt-v2.0.4 ✓` and `two parts: voxt-v2.0 ✗`. The two-number example, its count, and the two beta suffixes sit here, not only in a footnote, because they decide what survives.
+- Below the box, a line states the whole tag rule in the open: `keeps: voxt-vX.Y.Z`, then `also with Beta on: voxt-vX.Y.Z-beta.N or voxt-vX.Y.Z-beta.YYYYMMDD.N`, then `three numbers: voxt-v2.0.4 ✓` and `two parts: voxt-v2.0 ✗`. The two-number example, its count, and the two beta suffixes sit here, not only in a footnote, because they decide what survives.
 - A note sets the answer's size: at most 8 MB.
 
 ### The numbers on the stage

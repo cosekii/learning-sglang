@@ -1,10 +1,29 @@
+## lane d · 2026-12-13 18:13 · Ch.43 Steps 1–2：完整 beta 形状进舞台与 caption、补 ArrowRight 入步矩阵、修正相数；Q2 两语言已含两种 beta 形式
+
+- **起点**：`b8661d1c`。本轮只改 Ch.43 Steps 1–2 的组件（caption／舞台／ARIA）、双语 deep、探针、几何与报告；Ch.43 保持 `ready:false`，不转 Ch.44。
+- **第 1 条（完整 beta 形状与冷读 Q2）**：桌面与手机舞台都写出完整形状：`keeps: voxt-vX.Y.Z`、`with Beta on: voxt-vX.Y.Z-beta.N`、`or voxt-vX.Y.Z-beta.YYYYMMDD.N`（桌面一行写全，手机分两行），`three numbers: voxt-v2.0.4 ✓` / `two parts: voxt-v2.0 ✗` 保留。caption 原来只写 `voxt-v2.0.4-shaped`，是 Q2 漏 beta 的根因；现改为「Voxt keeps voxt-vX.Y.Z, voxt-vX.Y.Z-beta.N and voxt-vX.Y.Z-beta.YYYYMMDD.N. Betas count only while Beta updates is on; drafts drop, and the newest wins.」中文同步，ARIA 同步，readability 仍 0。
+- **冷读（同一七问、同一 `qwen3:30b` 非引导 prompt，只跑一次，原文 `coldread.json`）**：EN Q2 现在写明 `voxt-vX.Y.Z`、`voxt-vX.Y.Z-beta.N`、`voxt-vX.Y.Z-beta.YYYYMMDD.N` 三种；ZH Q2 同样写出三种形状。其余仍有代理不稳：EN Q1 答「cannot download automatically」、Q4 前后矛盾；ZH Q4 把 `voxt-v2.0` 说成 `voxt-v2.0.0` 并说会留下。因此 Q2 的门过了，但完整儿童理解门仍未闭合，Ch.43 不判完成。
+- **第 2 条（入步矩阵）**：探针新增 **previous-step 入口**：English desktop、中文 desktop、中文 390 px 三组先从 Step 1 进入，等 hydration 的 phase 真的动起来，再按 `ArrowRight` 进 Step 2。每组逐相采集 0–3，保存 phase 0 与末相两张 PNG（`prev-<tag>-s2-p0.png`／`-final.png`），并跑同一组逐相断言。`phaseTexts.json` 现在保存 direct 与 previous 全部相位的文本与箭头计数，作为证据。
+- **第 3 条（相数更正）**：`PHASE_COUNTS[1]` 是 **4**，Step 2 只有 phase 0–3；17:52 报告里的「Step 2 七相」「phase3–6」已改为四相和 phase 3，未给组件加相。断言循环用 DOM 的 `data-animation-final-phase`，不写死相数。
+- **第 4 条（图审）**：tag 呈现改完后重跑 `qwen2.5vl:7b` 两帧复审，`vlm.json` 八组 **#4 两 Yes、六 No**（zh desktop s2、zh phone s2 为 Yes）；没有可信人工或图像复审，DOM／computed 颜色不算视觉通过。**#4 继续开放**。
+- **断言与负控**：探针 **151 条**断言（含 previous-entry 的逐相断言）；负控 9 个全部命中预期并 exit=1：`winner`、`download`、`shape`、`two`、`phasecards`、`phaseout`、`arrow`、`prevwinner`（删 previous-entry phase3 winner）、几何 `NEG=1`。日志在各 `neg-*.log`。
+- **硬门（临时 `ready:true`，跑完恢复；`git diff src/voxt/chapters.ts` 为零、`transcript/README.md` 已还原）**：build **136 页**；transcript **6 steps、0 flag**；`STEP=1`／`STEP=2 readability` **ok、0**；`deep-check 43` **ok**；`zh-check 43` **all clear**；`ONLY=43 mobile` 与 `STEP=1`／`STEP=2 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；12 组几何 caption 顶 ≤ **645.75**、controls 底 ≤ **843.92**、最小字 **11.0000**、文档高 ≤ **896**；`git diff --check` 通过。
+- **环境（用命令核实）**：本轮收尾停 dev server 48515 后，`lsof -nP -iTCP:4324` **0 行**、本树 astro dev **0**、本 fence Chrome **0**。
+- **提交**：`[d] Put the full beta tag shapes on update-checks' stage and probe ArrowRight entry`（组件、双语 deep、生成 transcript、探针／几何／相位证据、本报告），推 `origin/tutorials`。
+- **剩余**：EN Q1／Q4、ZH Q4 代理仍不稳；视觉 #4 六组 No、#5 不可作证；真人冷读与人工 PNG 目检未跑；Ch.43 保持 `ready:false`，继续本单元返工。
+
+**本轮总结（≤5 行）**：lane d 把 `voxt-vX.Y.Z-beta.N` 与 `voxt-vX.Y.Z-beta.YYYYMMDD.N` 写进桌面／手机舞台与 caption；同一七问冷读 EN 与 ZH 的 Q2 都答出两种 beta 形式，但 EN Q1／Q4、ZH Q4 仍不稳，完整理解门未闭。
+探针新增 English desktop、中文 desktop、中文 390 的 ArrowRight 入步：逐相 0–3、两态截图与 `phaseTexts.json` 入库；断言 151 条，9 个负控（含 prevwinner）均 exit=1。
+更正相数：Step 2 是四相（phase 0–3），报告里的「七相／phase3–6」已改，组件未加相。
+build 136、transcript 6 步 0 flag、readability、deep／zh、三宽 mobile、12 组几何全过；VLM #4 仍 2 Yes／6 No，Ch.43 保持 `ready:false`；已推新 `[d]` 提交。
+
 ## lane d · 2026-12-13 17:52 · Ch.43 Steps 1–2：手机恢复逐相揭示与路线箭头，Step 2 用待定点，探针按每一相断言；冷读 Q2 仍不完整
 
 
 - **起点**：`d26b6144`。本轮只改 Ch.43 Steps 1–2 的组件、双语 deep 的同步句、探针／几何测试与报告；Ch.43 保持 `ready:false`，不转 Ch.44。
-- **第 1 条（手机逐相揭示）**：手机 Step 1 的 `YOU ASK`／`ONCE A DAY` 恢复为 `{#if phase >= 2}`，与桌面同序；phase 0–1 不出现，phase 2 出现，phase 3 才出结果条。探针不再只拍早／末两相：现在按 `data-animation-phase` 顺序逐相采集（Step 1 四相、Step 2 七相），并断言 phase0／1 无卡片、phase2 有卡片、phase3 有结果；`NEG=phasecards` 删掉 phase2 卡片 → **exit=1**（`neg-phasecards.log`）。
+- **第 1 条（手机逐相揭示）**：手机 Step 1 的 `YOU ASK`／`ONCE A DAY` 恢复为 `{#if phase >= 2}`，与桌面同序；phase 0–1 不出现，phase 2 出现，phase 3 才出结果条。探针不再只拍早／末两相：现在按 `data-animation-phase` 顺序逐相采集（Step 1 四相、Step 2 四相），并断言 phase0／1 无卡片、phase2 有卡片、phase3 有结果；`NEG=phasecards` 删掉 phase2 卡片 → **exit=1**（`neg-phasecards.log`）。
 - **第 2 条（手机路线箭头）**：手机 Step 1 恢复 build → GitHub 的短箭头（`line` + `#ucArrow`，y132→144，始终可见）。探针在每一相断言存在带 `marker-end` 的线；`NEG=arrow` 清零该计数 → **exit=1**（`neg-arrow.log`）。aria 与双语 deep 的「一支箭头、两条路到清单」重新对两个视口都成立。
-- **第 3 条（手机 Step 2 待定与逐相结果）**：手机清单行改为 phase 0 显示 `· voxt-v2.0.5 · draft` / `· voxt-v2.0.4-beta.1 · beta`，draft 在 phase 1 变红打 `✗`，beta 在 phase 2 变红打 `✗`，release 行不预打勾；winner 行 phase 3 出现。逐相断言：phase0 无结果且有待定点、phase1 只有 draft 打叉、phase2 draft+beta 打叉、phase3–6（本章 7 相）winner 一直在；`NEG=phaseout` 往 phase0 塞一个 `✗` → **exit=1**（`neg-phaseout.log`）。
+- **第 3 条（手机 Step 2 待定与逐相结果）**：手机清单行改为 phase 0 显示 `· voxt-v2.0.5 · draft` / `· voxt-v2.0.4-beta.1 · beta`，draft 在 phase 1 变红打 `✗`，beta 在 phase 2 变红打 `✗`，release 行不预打勾；winner 行 phase 3 出现。逐相断言：phase0 无结果且有待定点、phase1 只有 draft 打叉、phase2 draft+beta 打叉、phase 3 winner 出现；`NEG=phaseout` 往 phase0 塞一个 `✗` → **exit=1**（`neg-phaseout.log`）。
 - **第 4 条（beta 形状与冷读）**：舞台把条件写全：`keeps: voxt-vX.Y.Z`、`also -beta.N / -beta.YYYYMMDD.N if Beta on`、`three numbers: voxt-v2.0.4 ✓`、`two parts: voxt-v2.0 ✗`。同一七问、同一 `qwen3:30b` 非引导 prompt 重跑并保留原文：EN 与 ZH 的 Q1、Q4 都答对；**Q2 两语言仍只答 `voxt-vX.Y.Z`，漏两种 beta 后缀**，如实记未完成。图片代理 `qwen2.5vl:7b` 的 #4 为 **2 Yes / 6 No**，没有可信人工或图像复审；#4 继续开放。
 - **第 5 条（证据与清理更正）**：17:40 段的 caption 最高值与清理说法已改：committed `geometry.json` 的 caption 顶最大 **645.75**、controls 底最大 **843.92**、文档高最大 **896**；正文不再暗示整页塞进 844。17:40 的 pid 92424 实际未停，由复审方停掉；本轮收尾后用 `lsof`／`pgrep` 核实无 4324 监听、无本树 astro dev、无本 fence Chrome worker，再写报告。
 - **断言与负控**：探针 **132 条**断言；负控 8 个逐一命中预期并 exit=1：`NEG=1`（winner 颜色）、`download`、`shape`、`two`、`phasecards`、`phaseout`、`arrow`，以及几何 `NEG=1`（caption 上限）。早／末截图仍保存，但结论不再依赖两相截图。
