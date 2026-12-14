@@ -19,8 +19,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'The transcript is stored. Correct and summarize run by themselves; ask and export wait for a click.',
-    captionZh: '终稿存好了。纠正和总结自己跑，追问和导出等你点。',
+    caption: 'The stored transcript can still mishear a name and has no summary yet. Correct and summarize run by themselves; ask and export wait for a click.',
+    captionZh: '存好的终稿还可能听错名字，也还没有总结。纠正和总结自己跑，追问和导出等你点。',
   }, {
     caption: 'The lines go to the language model in batches. A line the answer skips keeps its recognized text.',
     captionZh: '这些行分批发给语言模型。答案里没提的行保留识别的原文。',
@@ -64,8 +64,8 @@
   const recordLineSum = recordLineRunes.join(' + ');
   const recordRunes = recordLineRunes.reduce((n, c) => n + c, 0) + recordNewlines;
   const ariaLabels = [{
-    en: 'The picture builds in order: a stored transcript of five lines, each with a speaker tag. Two boxes appear one at a time, correct and summarize, then two more marked you click, ask and export. A chain line says transcript to correct to summary runs by itself, a failed correction still leads to a summary, and two lines list the chapter\'s eight steps.',
-    zh: '画面按顺序形成：一份存好的五行终稿，每行带说话人标签。两个框逐个出现：纠正、总结；再出现两个写着你点的框：追问、导出。一行链说明终稿到纠正到总结自己跑，纠正失败也照常总结，最后两行列出本章八步。',
+    en: 'The picture builds in order: a stored transcript of five lines, each with a speaker tag, noted as still able to mishear a name and having no summary yet. Two boxes appear one at a time, correct and summarize, then two more marked you click, ask and export. A chain line says transcript to correct to summary runs by itself; another says it starts after the final pass only if the auto-summary switch is on; a failed correction still leads to a summary, and two lines list the chapter\'s eight steps.',
+    zh: '画面按顺序形成：一份存好的五行终稿，每行带说话人标签，并标出还可能听错名字、还没有总结。两个框逐个出现：纠正、总结；再出现两个写着你点的框：追问、导出。一行链说明终稿到纠正到总结自己跑，另一行说明会后那一遍跑完、自动总结开关打开时才跑，纠正失败也照常总结，最后两行列出本章八步。',
   }, {
     en: 'The picture builds in order: the stored transcript before correction, five lines, line 1 with the misheard Preeya. The five lines pack into one batch: the LINES row reads 5 ≤ 250, and the RUNES row reads 24 + 28 + 21 + 12 + 21 = 106 ≤ 20,000, so one request. A rune is one character; a space or punctuation mark counts too, and the count is text only, with no speaker labels or times. The request goes out as one list of line number and text, with the dictionary riding along, Preeya to Priya. After correction the answer fixes Preeya to Priya but leaves line 4 out, and the stored transcript changes only that one word. A last line says a failed batch keeps its lines and the rest land in one save.',
     zh: '画面按顺序形成：纠正前存好的终稿，五行，第 1 行是听错的 Preeya。五行打进一批：行那行读作 5 ≤ 250，正文字数那行读作 24 + 28 + 21 + 12 + 21 = 106 ≤ 20,000，所以一个请求。一个 rune 是一个字符，空格和标点也各算一个，这个数只算正文、不算说话人标签和时间。请求以一张清单发出，每条是行号和文字，词典跟着走，Preeya 改成 Priya。纠正后答案把 Preeya 改成 Priya，但漏了第 4 行；存回的终稿只改了那一个词。最后一行说失败的一批保留原文，其余批次一次存回。',
@@ -250,6 +250,7 @@
             <rect x="596" y={111 + i * 23} width={line.sp === 'me' ? 40 : 84} height="19" rx="6" fill={spSoft(line.sp)} stroke={spColor(line.sp)} />
             <text x={line.sp === 'me' ? 616 : 638} y={125 + i * 23} text-anchor="middle" class="tagpill" fill={spColor(line.sp)}>{spName(line.sp)}</text>
           {/each}
+          <text x="40" y="238" class="detail">{t('still can mishear a name · no title or summary yet', '还可能听错名字 · 还没有标题和总结')}</text>
           {#if phase >= 1}
             <rect x="20" y="266" width="320" height="76" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
             <text x="40" y="296" class="label blue">{t('CORRECT · runs by itself', '纠正 · 自己跑')}</text>
@@ -274,7 +275,7 @@
           {/if}
           {#if phase >= 5}
             <text x="28" y="510" class="pt">·</text>
-            <text x="38" y="510" class="detail">{t('a switch in settings turns the auto chain off', '设置里有个开关能关掉这条自动链')}</text>
+            <text x="38" y="510" class="detail">{t('runs after the final pass only if the auto-summary switch is on', '会后那一遍跑完、自动总结开关打开时才跑')}</text>
             <text x="28" y="530" class="pt">·</text>
             <text x="38" y="530" class="detail">{t('this chapter: the chain (1) · correct (2) · summarize (3–5) · ask (6) · export (7) · the evidence question (8)', '本章：链（1）· 纠正（2）· 总结（3–5）· 追问（6）· 导出（7）· 证据之问（8）')}</text>
           {/if}
@@ -286,6 +287,7 @@
             <text x="30" y={114 + i * 26} class="mono">{line.span} · {line.raw.length > 17 ? line.raw.slice(0, 16) + '…' : line.raw}</text>
             <text x="270" y={114 + i * 26} text-anchor="end" class="tagpill" fill={spColor(line.sp)}>{spName(line.sp)}</text>
           {/each}
+          <text x="30" y="244" class="detail">{t('a name may be misheard · no summary yet', '可能听错名字 · 还没有总结')}</text>
           {#if phase >= 1}
             <rect x="15" y="270" width="270" height="76" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
             <text x="30" y="298" class="label blue">{t('CORRECT · runs by itself', '纠正 · 自己跑')}</text>
@@ -311,7 +313,7 @@
           {/if}
           {#if phase >= 5}
             <text x="20" y="648" class="pt">·</text>
-            <text x="30" y="648" class="detail">{t('a switch turns the auto chain off', '有个开关能关掉自动链')}</text>
+            <text x="30" y="648" class="detail">{t('runs after the final pass if the switch is on', '会后那一遍跑完、开关打开时才跑')}</text>
             <text x="20" y="674" class="pt">·</text>
             <text x="30" y="674" class="detail">{t('the chain (1) · correct (2) · summarize (3–5)', '链（1）· 纠正（2）· 总结（3–5）')}</text>
             <text x="30" y="694" class="detail">{t('ask (6) · export (7) · evidence (8)', '追问（6）· 导出（7）· 证据（8）')}</text>
