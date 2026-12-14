@@ -18044,3 +18044,23 @@ build 137、transcript 无差异、mobile、中文三宽字号门、zh-check、r
 补章末问题「这些开关和抄进去的提示词放在哪里？」，由 Ch.26 `settings-page` Step 1 的 settings:app 面板与 `features.transcribe.prompt` 回答；#7 改 2，仍只有 R2=1，易读 11/12、本章 `ready:false`。
 评分口径更正：#4／#5 因无图像输入 unrun，不报 23/24；非视觉十项 20/20。
 build `npx astro build --config .bot/out/astro-k2.mjs` 137 页、两章 transcript（4／7 步）无 flag、readability 0、deep-check、zh-check、三宽 mobile 与中文字号门全过；教程源码、deep、MDX、transcript、探针与本报告同一 `[d]` 提交推送；下一单元 Voxt-156。
+
+### 2026-12-14 14:50 d · Voxt-156（compose-and-cleanup Step 5）分片规则上舞台
+
+- **复审来源**：direction 14:30 指定 d 下一单元从 Voxt-156～174 取最老合格项；Voxt-156 是这组最老 P1（compose-and-cleanup Step 5）。原 finding：`Long dictation → 3 requests` 不能让读者复现语言切换、300-word soft cap、remote 最多四路并发和首个未完成片阻断草稿；deep 的规则被当作台上已讲。
+- **改法（只改 Step 5，机制按公开源码核对）**：`pieces.go` 的 `LongWords/PieceWords = 300`、`LanguagePiecesOf` 在整句语言改变处与超过 300 词处切；`llm/together.go` 的 `PartsTogether = 4`；`cleanup_together.go` 的草稿只发布到第一个未完成片。舞台改为同一段 **620 词双语听写**驱动：
+  - phase0 一条长条（`1 LONG DICTATION · 620 WORDS`）→ 切开成 3 片：`300 + 300 + 20 = 620`，两处切因标 `① 超过 300 词 → 再切`、`② 语言变了 → 新片`；
+  - 三片一起发出，标 `3 requests sent together · a remote service runs at most 4 at once`；
+  - 第 3 片先答、第 2 片再答，实时文字仍显示 `等第 1 片… 较晚完成的片不能先出`；第 1 片最后答；
+  - 合回条固定标 `LIVE TEXT · GROWS ONLY TO THE FIRST UNFINISHED PIECE`，末相叠加 `按原话顺序 · 第 2、3 片先完成，仍等第 1 片`，最终给出同序合回文本；
+  - 收尾 `3 PIECES → 1 ORDERED RESULT`。caption/ARIA/双语 deep 的「图上是什么」与数字表、MDX 出处段同步；新增 `numbers.ts` 常量 `VOXT_COMPOSE_LONG_WORDS=300`、`VOXT_COMPOSE_PARTS_TOGETHER=4`、构造分片 `[300,300,20]` 与其和 620，组件从常量推导。
+- **覆盖**：语言切换、300 词软上限（含可复算的 `300+300+20=620`）、remote 最多 4 路并发、首个未完成片阻断草稿，四条均成为台上可见文字（transcript 可核对）；不再是 deep-only。
+- **硬门（dev `http://localhost:4328/learning-sglang`）**：`npm run build` **137 页**（本线 `node_modules` 原为指向协调 checkout 的符号链接，构建写 `.vite` 报 `EPERM`；已把该链接换成工作区内本地副本，构建恢复，不改仓库跟踪文件）；`BOOK=voxt ONLY=6 npm run transcript` **10 steps 无 flag**（生成 `transcript/voxt/compose-and-cleanup.md`）；`BOOK=voxt ONLY=6` 三宽 mobile（en）**no breaks**；`ONLY=6 STEP=5 LANG=zh` 三宽 **no breaks（含 SVG 字号门）**；`ONLY=6 LANG=zh` 三宽 **no breaks**。
+- **限制**：本模型无图像输入，视觉仅靠 transcript 几何检查（越界/重叠/脚注）与 mobile 溢出/字号门；截图取过 mid/final 后已清理，未人眼目检；真实儿童冷读与真实 Voxt 运行未做。
+- **保持开放**：`Voxt-156` 交协调复评；本章其它步不动。下一单元 **Voxt-157（compose-and-cleanup Step 9 head-start 资格不完整，45 秒阈值与 earlyclean 60 秒区分）**。
+- **已推** `origin/tutorials` = `54bbf0c7`（rebase 到 `dbef7126` 后再 push）。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-156：Step 5 用同一段 620 词双语听写演分片——`300+300+20=620`、`① 超 300 词切`、`② 语言变切`、三片一起发（远程 ≤4）、第 3/2 片先答而实时文字仍等第 1 片、按原话顺序合回；四条规则都上了台。
+新增 `numbers.ts` 常量并从常量推导；caption/ARIA、双语 deep 的舞台与数字表、MDX 出处段同步；只改 Step 5。
+build 137、`ONLY=6` transcript 10 步无 flag、三宽 mobile（en/zh）与中文字号门全过；`node_modules` 改为工作区本地副本以解 `EPERM`（不改跟踪文件）。
+无图像输入，视觉仅机械门，真实儿童冷读/真实 Voxt 未跑；Voxt-156 待协调复评，下一单元 Voxt-157。
