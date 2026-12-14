@@ -17281,3 +17281,15 @@ build 137、transcript 8 steps、mobile、zh-check、deep-check、readability �
 - **结论**：Voxt-149 仍未完成，卡在真实儿童／真人冷读与视觉代理矛盾（第 4 项、R1/R3、内容洞 0 未确立）。机制、手机纵向、Delete 存在性、build 均已修正并可用普通命令复跑。
 - 证据：`.bot/out/voxt149-geometry/report.json`、`.bot/out/voxt149-probe/report.json`、`.bot/out/voxt149-coldread/{coldread.json,coldread.mjs,crop.mjs}`、`shots/voxt149/{s7-en-canvas,s7-zh-canvas,s7-zh-390-canvas,s7-en-desktop,s7-zh-desktop}.png`。
 - 下一单元：仍停在 Voxt-149；之后 Voxt-150。
+
+### 2026-12-14 04:5x Voxt-150：Ch.15 Step 1 补动机与自动触发（单单元）
+
+- **范围**：只修 **Voxt-150**（Inside Voxt Ch.15 `meeting-summary-and-export` Step 1）。Voxt-151（同一文件的 `constructed` 先用后解释）按方向留到下一单元，本轮没动它的语义。
+- **改动**（已推 `e0bc718b`）：Step 1 台上与 caption/deep 补上终稿为什么仍需加工——识别稿**还可能听错名字、还没有标题和总结**；自动链的触发条件写明为**会后那一遍跑完、自动总结开关打开时**才跑；追问/导出仍是「你点」。手动重跑边界**仍只在 deep**，未搬上台。桌面与手机各加一行动机，原「开关能关掉自动链」改为正面的触发条件；同步改了 `aria-label`、英中 deep 的 `一句话/On the stage/舞台上`。
+- **覆盖 finding**：动机（名字可能听错、没有总结）＝台上可见；触发（final pass 完成＋auto-summary on）＝台上可见；ask／export 点击＝原有卡片；手动重跑＝deep。三点都落在同一个 Step 1，没有扩到其他步。
+- **硬门（全部实跑）**：`npm run build` 137 页；`BOOK=voxt ONLY=15 transcript` 8 steps 无 flag；`readability STEP=1` 0 mechanical；`mobile ONLY=15` 360/390/430 无 layout break；`STEP=1 LANG=zh mobile` 三宽通过；`deep-check 15` ok（8 steps）；`zh-check` all clear。
+- **评分（诚实口径）**：R1 自评复述「终稿可能把名字听错、还没有总结，所以会后自动跑纠正和总结，问和导出等你点」；R2 本步只加一个新东西（为什么加工＋何时跑），readability 无 >1 新术语；R3 新词「final pass」来自 Ch.14、本步沿用未解释；R4 readability 0（en 13/13 词、zh 19/18 字，各 2 句）；R5 本步无大数字；**R6 机制动画未新增**（只改了已有相位里的文字，两态里链与卡片仍随 phase 出现）。12 项中 1、2、3、5、6、7、8、9、10、11、12 可给 2；**R1/R3 只到作者自评，真实儿童冷读未跑，按 EVAL 不写满分确立**。
+- **限制**：本模型**无图像输入**，只做了截图与 DOM/几何/机械检查，**未目检** PNG，不声称视觉通过；真实儿童冷读未运行。
+- **build 环境**：本树 `node_modules` 是指向协调 checkout 的符号链接，直接 build 写共享 `.vite` 会 EPERM。本轮用**临时** `astro.config.mjs` 把 `vite.cacheDir` 指到预批准临时目录并加 `server.fs.allow`、跑完**已还原**，提交里没有 config 改动。
+- 证据：`.bot/out` 外临时目录 `/var/folders/.../hmz-fence-nedlt242/opencode/shots-d/{s1,s1phone}.png`；transcript 见 `transcript/voxt/meeting-summary-and-export.md`。
+- **Voxt-150 已推，finding 保持开放待协调复审**。下一单元：**Voxt-151**（同 Step 1 的 constructed 先用后解释）。
