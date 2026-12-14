@@ -63,9 +63,11 @@
   const recordNewlines = recordLines.length - 1;
   const recordLineSum = recordLineRunes.join(' + ');
   const recordRunes = recordLineRunes.reduce((n, c) => n + c, 0) + recordNewlines;
-  const ariaLabels = [{
-    en: 'The picture builds in order: a stored transcript of five lines, each with a speaker tag, noted as still able to mishear a name and having no title or summary yet. Two boxes appear one at a time, correct and summarize, then a line marks ask and export as you click. A chain line says transcript to correct to summary runs by itself; another says it starts after the final pass only if the auto-summary switch is on.',
-    zh: '画面按顺序形成：一份存好的五行终稿，每行带说话人标签，并标出还可能听错名字、还没有标题和总结。两个框逐个出现：纠正、总结；再一行标出追问、导出要你点。一行链说明终稿到纠正到总结自己跑，另一行说明会后那一遍跑完、自动总结开关打开时才跑。',
+  const ariaLabels: { en: string; zh: string; phoneEn?: string; phoneZh?: string }[] = [{
+    en: 'The picture builds in order: a stored transcript of five lines, each with a speaker tag, noted as still able to mishear a name and having no title or summary yet. Two boxes appear one at a time, correct and summarize, then two more marked you click, ask and export. A chain line says transcript to correct to summary runs by itself; another says it starts after the final pass only if the auto-summary switch is on; a failed correction still leads to a summary, and two lines list the chapter\'s eight steps.',
+    zh: '画面按顺序形成：一份存好的五行终稿，每行带说话人标签，并标出还可能听错名字、还没有标题和总结。两个框逐个出现：纠正、总结；再出现两个写着你点的框：追问、导出。一行链说明终稿到纠正到总结自己跑，另一行说明会后那一遍跑完、自动总结开关打开时才跑；纠正失败也照常总结，最后两行列出本章八步。',
+    phoneEn: 'The picture builds in order: a stored transcript of five lines, each with a speaker tag, noted as still able to mishear a name and having no title or summary yet. Two boxes appear one at a time, correct and summarize, then a line marks ask and export as you click. A chain line says transcript to correct to summary runs by itself; another says it starts after the final pass only if the auto-summary switch is on.',
+    phoneZh: '画面按顺序形成：一份存好的五行终稿，每行带说话人标签，并标出还可能听错名字、还没有标题和总结。两个框逐个出现：纠正、总结；再一行标出追问、导出要你点。一行链说明终稿到纠正到总结自己跑，另一行说明会后那一遍跑完、自动总结开关打开时才跑。',
   }, {
     en: 'The picture builds in order: the stored transcript before correction, five lines, line 1 with the misheard Preeya. The five lines pack into one batch: the LINES row reads 5 ≤ 250, and the RUNES row reads 24 + 28 + 21 + 12 + 21 = 106 ≤ 20,000, so one request. A rune is one character; a space or punctuation mark counts too, and the count is text only, with no speaker labels or times. The request goes out as one list of line number and text, with the dictionary riding along, Preeya to Priya. After correction the answer fixes Preeya to Priya but leaves line 4 out, and the stored transcript changes only that one word. A last line says a failed batch keeps its lines and the rest land in one save.',
     zh: '画面按顺序形成：纠正前存好的终稿，五行，第 1 行是听错的 Preeya。五行打进一批：行那行读作 5 ≤ 250，正文字数那行读作 24 + 28 + 21 + 12 + 21 = 106 ≤ 20,000，所以一个请求。一个 rune 是一个字符，空格和标点也各算一个，这个数只算正文、不算说话人标签和时间。请求以一张清单发出，每条是行号和文字，词典跟着走，Preeya 改成 Priya。纠正后答案把 Preeya 改成 Priya，但漏了第 4 行；存回的终稿只改了那一个词。最后一行说失败的一批保留原文，其余批次一次存回。',
@@ -104,7 +106,7 @@
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
   const H = $derived((phone ? [300, 780, 640, 620, 620, 560, 740, 700] : [560, 560, 560, 560, 560, 560, 580, 530])[step]);
-  const LP_PHONE = [2, 736, 596, 576, 576, 520, 696, 656];
+  const LP_PHONE = [6, 736, 596, 576, 576, 520, 696, 656];
 
   const PHASE_COUNTS = [6, 5, 4, 4, 5, 13, 5, 5];
   const PHASE_MS = [900, 900, 900, 900, 900, 600, 900, 900];
@@ -129,7 +131,7 @@
     return () => timers.forEach(clearTimeout);
   });
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
-    [{ x: 15, y: 44, w: 270, h: 106 }, { x: 15, y: 154, w: 270, h: 32 }, { x: 15, y: 190, w: 270, h: 32 }, { x: 15, y: 246, w: 270, h: 18 }, { x: 15, y: 228, w: 270, h: 18 }, { x: 15, y: 262, w: 270, h: 18 }],
+    [{ x: 15, y: 50, w: 270, h: 106 }, { x: 15, y: 160, w: 270, h: 32 }, { x: 15, y: 196, w: 270, h: 32 }, { x: 15, y: 248, w: 270, h: 14 }, { x: 15, y: 234, w: 270, h: 14 }, { x: 15, y: 260, w: 270, h: 14 }],
     [{ x: 15, y: 64, w: 270, h: 180 }, { x: 15, y: 260, w: 270, h: 100 }, { x: 15, y: 372, w: 270, h: 100 }, { x: 15, y: 488, w: 270, h: 140 }, { x: 15, y: 644, w: 270, h: 76 }],
     [{ x: 15, y: 64, w: 270, h: 216 }, { x: 15, y: 282, w: 270, h: 52 }, { x: 15, y: 346, w: 270, h: 80 }, { x: 15, y: 440, w: 270, h: 100 }],
     [{ x: 15, y: 64, w: 270, h: 140 }, { x: 15, y: 64, w: 270, h: 140 }, { x: 15, y: 210, w: 270, h: 120 }, { x: 15, y: 350, w: 270, h: 100 }],
@@ -228,11 +230,17 @@
     { job: t('ask', '追问'), reads: t('picked windows + summary + earlier Q&A', '挑出的窗 + 总结 + 历史问答'), writes: t('appends the answer to the chat', '把答案追加进问答记录') },
     { job: t('export', '导出'), reads: t('the stored lines', '存好的行'), writes: t('the clipboard or a file', '剪贴板或文件') },
   ];
+  const ariaLabel = (i: number) => {
+    const a = ariaLabels[i];
+    const en = phone && a.phoneEn ? a.phoneEn : a.en;
+    const zh = phone && a.phoneZh ? a.phoneZh : a.zh;
+    return t(en, zh);
+  };
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={ariaLabel(step)}>
       <defs>
         <marker id="se-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
           <path d="M0,0 L8,4 L0,8 z" fill="var(--muted)" />
@@ -240,8 +248,8 @@
       </defs>
 
       {#if step === 0}
-        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('AFTER THE MEETING · THE CHAIN', '散会之后 · 一条链')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('chain = jobs that run one after another', '链 = 一个接一个跑的活')}</text>
+        <text x={phone ? 15 : W / 2} y={phone ? 20 : 27} text-anchor={phone ? 'start' : 'middle'} class="title">{phone ? t('AFTER THE MEETING', '散会之后') : t('AFTER THE MEETING · THE CHAIN', '散会之后 · 一条链')}</text>
+        <text x={phone ? 15 : W / 2} y={phone ? 36 : 50} text-anchor={phone ? 'start' : 'middle'} class="subtitle">{t('chain = jobs that run one after another', '链 = 一个接一个跑的活')}</text>
         {#if !phone}
           <rect x="20" y="70" width="680" height="176" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="40" y="96" class="label">{t('THE STORED TRANSCRIPT · a new constructed Thursday-plan meeting', '存好的终稿 · 本步新构造的周四计划会')}</text>
@@ -281,31 +289,31 @@
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/meeting/manager_finalize.go; settings/meeting.go.', '出处：internal/meeting/manager_finalize.go；settings/meeting.go。')}</text>
         {:else}
-          <rect x="15" y="44" width="270" height="106" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="30" y="58" class="label">{t('STORED · NEW CONSTRUCTED MEETING', '存好的终稿 · 新构造的会议')}</text>
+          <rect x="15" y="50" width="270" height="106" rx="10" fill="var(--bg)" stroke="var(--fg)" data-role="stored-panel" />
+          <text x="30" y="64" class="label">{t('STORED · NEW CONSTRUCTED MEETING', '存好的终稿 · 新构造的会议')}</text>
           {#each meet as line, i}
-            <text x="30" y={72 + i * 14} class="mono">{line.span} · {line.raw.length > 17 ? line.raw.slice(0, 16) + '…' : line.raw}</text>
-            <text x="270" y={72 + i * 14} text-anchor="end" class="tagpill" fill={spColor(line.sp)}>{spName(line.sp)}</text>
+            <text x="30" y={78 + i * 13} class="mono">{line.span} · {line.raw.length > 17 ? line.raw.slice(0, 16) + '…' : line.raw}</text>
+            <text x="270" y={78 + i * 13} text-anchor="end" class="tagpill" fill={spColor(line.sp)}>{spName(line.sp)}</text>
           {/each}
-          <text x="30" y="142" class="detail" data-role="stored-motiv">{t('name may be misheard · no title or summary yet', '可能听错名字 · 还没有标题和总结')}</text>
+          <text x="30" y="146" class="detail" data-role="stored-motiv">{t('name may be misheard · no title or summary yet', '可能听错名字 · 还没有标题和总结')}</text>
           {#if phase >= 1}
-            <rect x="15" y="154" width="270" height="32" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
-            <text x="30" y="168" class="label blue">{t('CORRECT · runs by itself', '纠正 · 自己跑')}</text>
-            <text x="30" y="183" class="detail">{t('fixes misheard words', '修听错的词')}</text>
+            <rect x="15" y="160" width="270" height="32" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+            <text x="30" y="174" class="label blue">{t('CORRECT · runs by itself', '纠正 · 自己跑')}</text>
+            <text x="30" y="189" class="detail">{t('fixes misheard words', '修听错的词')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="15" y="190" width="270" height="32" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
-            <text x="30" y="204" class="label blue">{t('SUMMARIZE · runs by itself', '总结 · 自己跑')}</text>
-            <text x="30" y="219" class="detail">{t('writes a title and to-dos', '写标题和待办')}</text>
+            <rect x="15" y="196" width="270" height="32" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+            <text x="30" y="210" class="label blue">{t('SUMMARIZE · runs by itself', '总结 · 自己跑')}</text>
+            <text x="30" y="225" class="detail">{t('writes a title and to-dos', '写标题和待办')}</text>
           {/if}
           {#if phase >= 4}
-            <text x={W / 2} y="238" text-anchor="middle" class="formula">{t('transcript → correct → summary', '终稿 → 纠正 → 总结')}</text>
+            <text x={W / 2} y="242" text-anchor="middle" class="formula">{t('transcript → correct → summary', '终稿 → 纠正 → 总结')}</text>
           {/if}
           {#if phase >= 3}
-            <text x={W / 2} y="254" text-anchor="middle" class="detail">{t('ASK · EXPORT · you click', '追问 · 导出 · 你点')}</text>
+            <text x={W / 2} y="256" text-anchor="middle" class="detail">{t('ASK · EXPORT · you click', '追问 · 导出 · 你点')}</text>
           {/if}
           {#if phase >= 5}
-            <text x={W / 2} y="270" text-anchor="middle" class="detail" data-role="trigger">{t('only after final pass · auto-summary switch on', '会后那一遍跑完、自动总结开关打开时才跑')}</text>
+            <text x={W / 2} y="268" text-anchor="middle" class="detail" data-role="trigger">{t('only after final pass · auto-summary switch on', '会后那一遍跑完、自动总结开关打开时才跑')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: manager_finalize.go.', '出处：manager_finalize.go。')}</text>
         {/if}

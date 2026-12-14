@@ -17365,3 +17365,24 @@ build 137、transcript 8 steps、mobile、zh-check、deep-check、readability �
 - **硬门（全部实跑，`BOOK=voxt ONLY=15`）**：`npm run build` 137 页；`transcript` 8 steps 无 flag；`mobile` 与 `STEP=1 LANG=zh mobile` 360/390/430 无 layout break；几何 12 组；`readability STEP=1` 0；`deep-check 15` ok（8 steps）；`zh-check` all clear；`git diff --check`；第 1 本零 diff。
 - **限制**：本模型**无图像输入**，PNG 未目检；本地文字冷读是弱模型、已逐条判别；真实儿童冷读未运行。临时 `astro.config.mjs` 覆盖跑完**已还原**，提交无 config 改动。
 - **Voxt-150 复审二已推，finding 保持开放待协调复审**。下一单元：**Voxt-151**（同 Step 1 的 constructed 先用后解释）。
+
+### 2026-12-14 05:3x Voxt-150 复审三：手机遮挡/裁切/焦点碰撞、视口 ARIA、截图代理冷读
+
+- **缺陷 1（手机遮挡与裁切）**：手机标题改左对齐 `AFTER THE MEETING`（y20），副标题 y36，终稿面板下移到 y50（h106），面板下沿 156；`loops` 从 y=2 移到 **y=6**；最终焦点框从 `y262 h18` 收到 **`y260 h14`**。probe 现断言：副标题底 < 面板顶、`elementFromPoint(副标题底)` 命中 `text.subtitle`、`text.loops` 的 `getBBox().y≥0`、`.motion-focus` 与 `text.footnote` 不相交。
+- **几何（`.bot/out/voxt150-geometry/geom.mjs`，14 组=12 手机 + 2 桌面 ARIA，counter `01 / 08`，final phase）**：
+
+| 宽/语言 | SVG 高 | caption top | controls bottom | doc | 副标题底 | 面板顶 | loops y | 焦点框 | 脚注 |
+|---|---|---|---|---|---|---|---|---|---|
+| 360 en | 322.81 | 563.44 | **808.80** | 860 | 269.38 | 281.44 | 0.78 | 503.11–526.78 | 528.69–542.69 |
+| 360 zh | 350.20 | 594.23 | **792.41** | 844 | 286.48 | 298.54 | 0.78 | 520.21–543.88 | 545.79–559.79 |
+| 390 en | 352.81 | 593.44 | **838.80** | 890 | 272.98 | 286.44 | 1.65 | 528.71–554.58 | 555.69–571.69 |
+| 390 zh | 365.20 | 594.23 | **792.41** | 844 | 267.58 | 281.04 | 1.65 | 523.31–549.18 | 550.29–566.29 |
+| 430 en | 392.81 | 609.45 | **807.63** | 859 | 253.79 | 269.13 | 2.60 | 538.86–567.66 | 569.38–586.48 |
+| 430 zh | 403.44 | 594.23 | **792.41** | 844 | 233.26 | 248.59 | 2.60 | 518.33–547.13 | 548.84–565.95 |
+
+  直接与「步 2→ArrowLeft」两条入口数值相同；所有 ctrlBot ≤844，副标题底 < 面板顶（≥12 px），loops 顶 ≥0，焦点框底 < 脚注顶；probe `all clear: 14 viewport/language/entry combinations`。
+- **缺陷 2（视口 ARIA）**：`ariaLabels[0]` 加 `phoneEn/phoneZh`，`aria-label` 走 `ariaLabel(step)` 选视口。桌面英中保留「two more marked you click / 两个写着你点的框」「failed correction / 纠正失败」「eight steps / 八步」；手机只写单行 `ask and export as you click`，不含八步与失败边界。probe 对 1440 en/zh 与 12 组手机逐一断言两种标签的关键词。
+- **截图与冷读**：`shots.mjs` 在 final phase 截 stage-only PNG（2×）：en/zh 桌面 1066×540/579，en/zh 390 为 353×353/365，均在 `.bot/out/voxt150-coldread/shots/`。本模型无图像输入，改由本地 `qwen2.5vl:7b` 代理读（`vl.mjs` → `vlm.json`）：en-desktop 与 zh-390 三点全对；zh-desktop 触发正确、另两点表述笼统；en-390 漏读「auto-summary switch on」（DOM 探针确认该文本在屏）。文字冷读与几何/DOM 给出一致结论，**本步范围内无新洞**；已知 `constructed` 留 Voxt-151。
+- **硬门（全部实跑，`BOOK=voxt ONLY=15`）**：`npm run build` 137 页；`transcript` 8 steps 无 flag；`mobile` 与 `STEP=1 LANG=zh mobile` 360/390/430 无 layout break；`readability STEP=1` 0；`deep-check 15` ok（8 steps）；`zh-check` all clear；14 组几何/ARIA；`git diff --check`；第 1 本零 diff。
+- **限制**：本模型**无图像输入**，PNG 由视觉代理读、未目检；**真实儿童冷读仍未运行**（EVAL §0/§3 未完全满足，交协调）。临时 `astro.config.mjs` 覆盖跑完**已还原**，提交无 config 改动。
+- **Voxt-150 复审三已推，finding 保持开放待协调复审**。下一单元：**Voxt-151**（同 Step 1 的 constructed 先用后解释）。
