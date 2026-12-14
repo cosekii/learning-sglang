@@ -1,54 +1,34 @@
 [
   {
     "tag": "en-desktop",
-    "neg": "gloss-color",
+    "neg": "none",
     "phase2": "2",
     "final": "3",
     "counter": "02 / 04",
-    "fails": [
-      "p2 gloss1 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
-      "p2 gloss2 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
-      "final gloss1 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
-      "final gloss2 fill rgb(122, 119, 111) != rgb(28, 27, 25)"
-    ]
+    "fails": []
   },
   {
     "tag": "zh-desktop",
-    "neg": "gloss-color",
+    "neg": "none",
     "phase2": "2",
     "final": "3",
     "counter": "02 / 04",
-    "fails": [
-      "p2 gloss1 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
-      "p2 gloss2 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
-      "final gloss1 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
-      "final gloss2 fill rgb(122, 119, 111) != rgb(28, 27, 25)"
-    ]
+    "fails": []
   },
   {
     "tag": "en-phone",
-    "neg": "gloss-color",
+    "neg": "none",
     "phase2": "2",
     "final": "3",
     "counter": "02 / 04",
-    "fails": [
-      "p2 gloss1 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
-      "p2 gloss2 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
-      "final gloss1 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
-      "final gloss2 fill rgb(122, 119, 111) != rgb(28, 27, 25)"
-    ]
+    "fails": []
   },
   {
     "tag": "zh-phone",
-    "neg": "gloss-color",
+    "neg": "none",
     "phase2": "2",
     "final": "3",
     "counter": "02 / 04",
-    "fails": [
-      "p2 gloss1 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
-      "p2 gloss2 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
-      "final gloss1 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
-      "final gloss2 fill rgb(122, 119, 111) != rgb(28, 27, 25)"
-    ]
+    "fails": []
   }
 ]

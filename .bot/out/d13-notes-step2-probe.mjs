@@ -14,25 +14,29 @@ const NEG = process.env.NEG || '';
 
 const configs = [
   { tag: 'en-desktop', lang: 'en', w: 1440, h: 900, mobile: false,
-    row: 'History on (default) · 1 row', clean: 'RUN 2 · CLEAN NOTE',
+    row: 'History (past dictations) · 1 row', clean: 'RUN 2 · CLEAN NOTE',
+    run1: 'RUN 1 · DICTATION (NOT A NOTE)', sub: 'History is on by default',
     gloss1: 'clean = speech-to-text did not fail', gloss2: 'the words may still be wrong',
     id: "id · note (this note's unique name)", from: 'from · Notes (the app it came from)',
-    ret: 'no History row · no recording kept', empty: /History · empty/,
+    ret: 'History · no row · no recording kept', empty: /History · empty/,
     capDef: '(speech-to-text did not fail)', ariaDef: 'speech-to-text did not fail' },
   { tag: 'zh-desktop', lang: 'zh', w: 1440, h: 900, mobile: false,
-    row: '历史默认开着 · 一条', clean: '第 2 次 · 干净的笔记',
+    row: '历史（过去的听写）· 一条', clean: '第 2 次 · 干净的笔记',
+    run1: '第 1 次 · 听写（不是笔记）', sub: '历史默认开着',
     gloss1: '干净 = 语音识别没有失败', gloss2: '文字仍可能不对',
     id: 'id · note（这条笔记唯一的编号）', from: 'from · Notes（它来自哪个 app）',
     ret: '不写历史 · 不留录音', empty: /历史 · 空/,
     capDef: '（语音识别没有失败）', ariaDef: '语音识别没有失败' },
   { tag: 'en-phone', lang: 'en', w: 390, h: 844, mobile: true,
-    row: 'History on (default) · 1 row', clean: 'RUN 2 · CLEAN NOTE',
+    row: 'History (past dictations) · 1 row', clean: 'RUN 2 · CLEAN NOTE',
+    run1: 'RUN 1 · DICTATION (NOT A NOTE)', sub: 'History is on by default',
     gloss1: 'clean = speech-to-text did not fail', gloss2: 'the words may still be wrong',
     id: "id · note (this note's unique name)", from: 'from · Notes (the app it came from)',
-    ret: 'no History row · no recording kept', empty: /History · empty/,
+    ret: 'History · no row · no recording kept', empty: /History · empty/,
     capDef: '(speech-to-text did not fail)', ariaDef: 'speech-to-text did not fail' },
   { tag: 'zh-phone', lang: 'zh', w: 390, h: 844, mobile: true,
-    row: '历史默认开着 · 一条', clean: '第 2 次 · 干净的笔记',
+    row: '历史（过去的听写）· 一条', clean: '第 2 次 · 干净的笔记',
+    run1: '第 1 次 · 听写（不是笔记）', sub: '历史默认开着',
     gloss1: '干净 = 语音识别没有失败', gloss2: '文字仍可能不对',
     id: 'id · note（这条笔记唯一的编号）', from: 'from · Notes（它来自哪个 app）',
     ret: '不写历史 · 不留录音', empty: /历史 · 空/,
@@ -77,7 +81,7 @@ function tamper(c, r) {
 
 function check(c, r, label) {
   const fails = [];
-  for (const key of ['row', 'clean', 'gloss1', 'gloss2', 'id', 'from']) if (!r.stage.includes(c[key])) fails.push(`${label} stage missing ${key}`);
+  for (const key of ['row', 'run1', 'sub', 'clean', 'gloss1', 'gloss2', 'id', 'from']) if (!r.stage.includes(c[key])) fails.push(`${label} stage missing ${key}`);
   if (c.empty.test(r.stage)) fails.push(`${label} stale empty History`);
   if (!r.caption.includes(c.capDef)) fails.push(`${label} caption missing definition`);
   if (!r.aria.includes(c.ariaDef)) fails.push(`${label} aria missing definition`);

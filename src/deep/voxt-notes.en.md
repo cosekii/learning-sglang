@@ -38,7 +38,7 @@ The session is the same as a dictation. Step 2 is where the finished words go.
 
 ## Step 2 · Saves instead of typing
 
-> **In one line:** One sentence is used in two separate runs; with History on (the default), a dictation types it at the cursor and writes a History row, while a clean note run (speech-to-text did not fail, though the text can still be wrong) saves it to the notes table and writes no History row and keeps no recording.
+> **In one line:** One sentence is used in two separate runs; with History on (the default), a dictation types it where the blinking line is and writes a History row, while a clean note run (speech-to-text did not fail, though the text can still be wrong) saves it to the notes table and writes no History row and keeps no recording.
 
 - The two runs are separate: one request is a Transcribe request that delivers, the other is a note request that saves. The same sentence is repeated only to compare the two destinations.
 - The note row carries `id`, `text`, `created_at` and `app_name`. The stage writes `when` and `from` for the last two, names `id` as the note's unique name and `from` as the source app, and marks this run `CLEAN NOTE`.
@@ -47,7 +47,7 @@ The session is the same as a dictation. Step 2 is where the finished words go.
 
 ### What the stage shows
 
-The same sentence sits at the top. Phase 1 fills `RUN 1 · DICTATION`: the text appears at the cursor and `History on (default) · 1 row` appears. Phase 2 adds `RUN 2 · CLEAN NOTE`, with the visible gloss `clean = speech-to-text did not fail` and `the words may still be wrong`: the four-field row appears, with `id` glossed as the note's unique name and `from` as the source app. Phase 3 adds the ending lines `no History row · no recording kept` and `the note itself is the copy`. A footnote says the two runs are separate and each takes one path.
+The same sentence sits at the top, and the subtitle carries the default: History is on. Phase 1 fills `RUN 1 · DICTATION (not a note)`: the text appears where the blinking line is and `History (past dictations) · 1 row` appears. Phase 2 adds `RUN 2 · CLEAN NOTE`, with the visible gloss `clean = speech-to-text did not fail` and `the words may still be wrong`: the four-field row appears, with `id` glossed as the note's unique name and `from` as the source app. Phase 3 adds the ending lines `History · no row · no recording kept` and `the note itself is the copy`. A footnote says the two runs are separate and each takes one path.
 
 ### Where the code does it
 

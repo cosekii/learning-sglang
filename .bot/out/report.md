@@ -1,3 +1,22 @@
+## lane d · 2026-12-13 21:36 · Ch.44 `notes` Step 2：把「听写不是笔记」写上台，补 History 与光标的大白话，冷读英文 Q1 读对
+
+- **起点**：HEAD＝`b6417c84`，工作树干净。上一单元剩余：EN 冷读把「听写什么时候写历史」读反，R3 未满；本轮只改 Ch.44 Step 2，`ready` 保持 `false`。
+- **修法（舞台与文案）**：两条规则并排写成一句话能对照的样子：`RUN 1 · DICTATION (NOT A NOTE)` 下 `History (past dictations) · 1 row`，`RUN 2 · CLEAN NOTE` 收尾 `History · no row · no recording kept`；副标题带条件 `same sentence, two runs; History is on by default`。caption 改为 `A dictation is not a note: it adds one History row. A clean note (speech-to-text did not fail) adds no History row.`／「听写不是笔记：多一条历史。干净的笔记（语音识别没有失败）不写历史。」，直接说出上一轮被读反的那条区别。
+- **R3 的两个短板**：`typed where the cursor is` 两视口都改成 `typed where the blinking line is`／「打在闪动的竖线处」；`History` 首次出现加括注「过去的听写」。ARIA、双语 deep 的 `In one line` 与 `What the stage shows` 同步，不把新文案留在报告里。
+- **新冷读（同一提示与严格度、只读真实 EN／ZH DOM 的 Steps 1–2、五六年级角色、不开抽屉；`coldread.json`）**：**EN Q1 这次读对**——「听写每次都会写一条历史，因为它仍然是听写，不是笔记；干净的笔记直接存进 Notes、不写历史」；Q2「没有失败、不等于文字对」、Q3「id 是唯一名字、from 是来源 app」都对。**ZH Q1「只要不是笔记就写历史、干净的笔记不写」、Q2「不是一定对」、Q3 都对**。Step 2 的 R1 英中记 **2/2**；**R3 仍不记满分**：Q4 还列 `⌘`、`card`、`note key off`（第 1 步）、`loops`（图例）、`speech-to-text`，留作下一单元。
+- **探针（`.bot/out/d13-notes-step2-probe.mjs`）**：四组（EN／ZH × 桌面／手机）在 phase 2 与末相都过；新加 `run1`／`sub` 断言，`row` 改成带 History 括注的字符串。五项负控 `caption／aria／gloss／history-color／gloss-color` 全部 **exit=1**；正常跑四组 **exit 0**。截图与 `report.json` 在 `.bot/out/d13-notes-step2/`。
+- **机械门（临时 `ready:true` 跑完恢复；最终 `git diff src/voxt/chapters.ts` 为零、`transcript/README.md` 已还原）**：`npm run build` **137 页**；transcript **4 steps** 无 flag；`node scripts/voxt-notes-matrix.mjs` **160 checks、32 sessions、failures=[]**；`ONLY=44 mobile` 与 `STEP=2 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；`STEP=2 readability` **0 机械问题**；`deep-check 44` **ok（4 steps）**；`zh-check 44` **all clear**；`git diff --check` 通过。
+- **图片（qwen2.5vl:7b 代理，四张终相）**：四组都答无文字重叠、越框、过小字，并读出 `RUN 1 · DICTATION (NOT A NOTE)`、`RUN 2 · CLEAN NOTE` 与 `History (past dictations) · 1 row`；**真人目检未跑**。
+- **环境**：dev server 4331 收尾已停；探针、冷读、图审脚本都 `finally` 关浏览器，已查无遗留 `cdp-*`。
+- **提交**：`[d] Say a dictation is not a note and gloss History and the caret`（组件、双语 deep、transcript、探针／冷读／图审证据、本报告），推 `origin/tutorials`。新增／关闭协调 finding **0／0**。
+- **剩余**：真人／儿童冷读与人工目检仍未跑；R3 的 Step 1 词（`⌘`、`card`、`note key off`）与 `loops` 图例、`speech-to-text` 留作下一单元；Ch.44 保持 `ready:false`；Voxt-116～125 继续暂缓。
+
+**本轮总结（≤5 行）**：lane d 把「听写不是笔记，每次写一条历史；干净的笔记不写」写到台上，`History (past dictations)` 与「闪动的竖线」各补一句大白话。
+新冷读 EN Q1 首次读对（前一版读反），Q2／Q3 与中文三问也都对，Step 2 R1 记 2/2；R3 仍因 Step 1 的词与图例未满，留作下一单元。
+探针四组通过、五项负控 exit=1；build 137、transcript、matrix 160 checks failures=[]、三宽 mobile、readability、deep-check、zh-check 全过。
+qwen2.5vl 代理读四张终相无重叠／越框／过小字，并读出两个新标签；真人目检未跑。
+已推新 `[d]` 提交；Ch.44 保持 `ready:false`，本地页 http://localhost:4331/learning-sglang/voxt/ch/notes/?step=2 。
+
 ## lane d · 2026-12-13 20:28 · Ch.44 `notes` Step 2：clean 写成「语音转文字没有失败」、灰字改回正文、冷读与探针补身份门和负控
 
 - **起点**：HEAD＝`9f4ec462`，工作树干净。复审四条：旧冷读撑不起易读结论；`clean` 定义与 History 条件用了脚注灰；探针用泛匹配、没测新定义；冷读脚本可接受未水合／错步。本轮只改 Ch.44 Step 2，`ready` 保持 `false`。
