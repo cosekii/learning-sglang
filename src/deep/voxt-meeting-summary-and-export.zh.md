@@ -304,7 +304,8 @@ $$
 - **复制 → 剪贴板 · 纯文本**：`00:05 Me can Priya join Thursday`、`00:40 Speaker 1 she reviews the budget first`、`01:10 Speaker 1 then we send the file`——时间 · 名字 · 文字，一行一条。
 - **导出… → 文件对话框写出** `Thursday plan.txt`。
 - **Markdown 版**：`# Thursday plan`，然后 `**00:05** Me can Priya join Thursday`。
-- 一行：标签——`me → Me`、`s1 → Speaker 1`；译文挂成 `-> `（txt）或 `> `（md）。
+- **一句构造的译文**紧跟原文下一行：txt 导出写 `-> Priya 周四能来吗`，md 导出写 `> Priya 周四能来吗`。
+- 一行：标签——`me → Me`、`s1 → Speaker 1`；同一句存下的译文占 `-> `（txt）或 `> `（md）那一行。
 
 ### 公式
 
@@ -327,7 +328,7 @@ $$
 
 ### 两个按钮，在代码里
 
-复制用存好的行生成纯文本导出，写进剪贴板（`meetings_detail_controller.go:246-254`、`export.go:17-31`）。导出…把同样的行生成 `.txt`，或生成 Markdown 版 `.md`，文件名按会议标题起、把 `/` 和 `:` 换掉，写到文件对话框选的位置（`meetings_detail_controller.go:256-289`、`export.go:33-42`）。两种格式都跳过空行（`export.go:17-52`）。导出读的和总结读的是同一批存好的行——纠正成功就是改好的文字——每行的标签来自存下的说话人（`summary.go:96-109`）。
+复制用存好的行生成纯文本导出，写进剪贴板（`meetings_detail_controller.go:246-254`、`export.go:17-31`）。导出…把同样的行生成 `.txt`，或生成 Markdown 版 `.md`，文件名按会议标题起、把 `/` 和 `:` 换掉，写到文件对话框选的位置（`meetings_detail_controller.go:256-289`、`export.go:33-42`）。有非空存下译文的行，会在原文下一行多写一句——txt 是 `-> `，md 是 `> `（`export.go:33-52`）；舞台上的中文译文是构造的，没有跑真实模型或导出。两种格式都跳过空行（`export.go:17-52`）。导出读的和总结读的是同一批存好的行——纠正成功就是改好的文字——每行的标签来自存下的说话人（`summary.go:96-109`）。
 
 ### 接下来
 

@@ -17142,3 +17142,13 @@ build 137、transcript 8 steps、mobile、zh-check、deep-check、readability �
 - **24 项评分**：23/24。唯一扣分 #2“不假设”=1：答案里的 `i:1`／`i:4` 行号记号没有台上白话（请求清单里能看到 `"i":1`，但儿童未必把它对上）。其余 11 项 2 分。**内容洞 1 个**（`i:1` 记号）；**最终显示洞 0 个**（桌面与 360/390/430 无重叠、无出框、无横滚；截图仍未经我目检）。`constructed`／`Ch. 6`／`Ch. 8` 属前步或前章材料与开放 Voxt-150／151，不重复计本步新洞；文件路径属脚注。
 - **整改后硬门**：build 137 页；transcript 8 steps 无 flag；mobile 全章与 `STEP=2 LANG=zh` 三宽通过；readability `STEP=2` 0 问题；deep-check 8 步 ok；zh-check all clear；`git diff --check` 通过；第 1 本零 diff。
 - 冷读没有要求再改其它舞台内容；按复审要求未把 Step 2 继续扩大到别项。Voxt-145／146 仍由协调复审关闭。
+
+## 2026-12-14 02:3x lane d · Voxt-147（Ch.15 `meeting-summary-and-export` Step 7）
+
+- 本轮单元：`Voxt-147（P1，Step 7 译文位置只有格式符）`。按 review.md 的固定范围补一组标为 constructed 的双语行：TXT 在原 segment 下一行写 `-> Priya 周四能来吗`，Markdown 在同一 segment 下一行写 `> Priya 周四能来吗`；桌面加 `->`／`>` 就地标记，手机把「译文在下一行，以 -> 开头」写进说明；deep／MDX 写明非空 stored translation 紧跟原 segment，且没有跑真实模型或导出。
+- 文件：`src/components/voxt/MeetingSummaryExport.svelte`、`src/deep/voxt-meeting-summary-and-export.{en,zh}.md`、`src/pages/voxt/ch/meeting-summary-and-export.mdx`、`transcript/voxt/meeting-summary-and-export.md`。桌面第 7 步高度 560→580 给 Markdown 的 `>` 行与标签留位，手机高度不变；第 1 本受保护路径零 diff。
+- **儿童冷读（模型代理，非真人）**：`.bot/out/voxt147-coldread/coldread.mjs`，同一 `qwen3:30b…`、temperature 0；范围＝当前章 Step 1–7，纯文字、无图、无抽屉、无前章；提示与原始回答在 `coldread.json`，第一次回答存 `coldread-pre-marker.json`。第一次中英文都说 TXT 译文「前面没有记号」，说明只写「下一行」不够；补了 `-> marks the translation`、`> marks the same translation` 与手机同义句后，最终冷读中英文都答出 `->`（txt）与 `>`（md）就在原句下一行、译文是构造的、Markdown 里紧挨译文的是 `**00:05** …` 行。
+- **评分（Step 7）**：R1=2（复述：“复制或导出终稿；有译文就紧跟原句下一行，txt 用 ->，md 用 >”）、R2=2（一个概念：把终稿拿出去，两种格式）、R3=2（TXT／Markdown／`#`／`**`／`->`／`>` 都在本步有白话或就地标记）、R4=2、R5=2、R6=2（H 型 held reveal：10 组入口各采 phase 1 与终相，终相 copy 与 md 两块齐全、译文行紧随原句）。**易读分 12/12**。
+- **24 项评分**：24/24。**内容洞 0 个**（冷读四问全对；`rune／JSON／CJK／i:1` 是前几步词，`constructed` 由 Voxt-151 跟踪，代码路径为脚注）；**最终显示洞 0 个**（桌面与 360/390/430 无重叠、无出框、无横滚；截图仍未经我目检）。
+- **证据**：`.bot/out/voxt147-probe.mjs`，普通跑 `voxt147-probe-normal/report.json` **10 views／0 failures**，负控 `voxt147-probe-negative/report.json` **10 views／40 failures（exit 1）**；两组分开保存。整改后 build 137 页、transcript 8 steps 无 flag、mobile 全章与 `STEP=7 LANG=zh`、readability、deep-check、zh-check、`git diff --check` 全过。
+- 真实儿童与真实导出仍未运行；Voxt-147 交协调复审。

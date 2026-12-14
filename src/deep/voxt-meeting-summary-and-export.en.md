@@ -306,7 +306,8 @@ Everything so far stays inside the app. Step 7 takes the transcript out: copy an
 - **Copy → the clipboard · plain text**: `00:05 Me can Priya join Thursday`, `00:40 Speaker 1 she reviews the budget first`, `01:10 Speaker 1 then we send the file` — time · name · text, one line each.
 - **Save… → a file dialog writes** `Thursday plan.txt`.
 - **The .md variant**: `# Thursday plan`, then `**00:05** Me can Priya join Thursday`.
-- One line: labels — `me → Me`, `s1 → Speaker 1`; a translated line rides as `-> ` (txt) or `> ` (md).
+- **A constructed translation** rides right after its line: the txt export writes `-> Priya 周四能来吗` on the next line, the md export writes `> Priya 周四能来吗` on the next line.
+- One line: labels — `me → Me`, `s1 → Speaker 1`; the same stored translation takes the `-> ` (txt) or `> ` (md) line.
 
 ### Formula
 
@@ -329,7 +330,7 @@ $$
 
 ### The two buttons, in code
 
-Copy builds the plain-text export from the stored segments and writes it to the clipboard (`meetings_detail_controller.go:246-254`, `export.go:17-31`). Save… builds the same lines as `.txt` or the Markdown variant as `.md`, names the file from the meeting's title with `/` and `:` replaced, and writes it where the file dialog says (`meetings_detail_controller.go:256-289`, `export.go:33-42`). Empty lines are skipped in both formats (`export.go:17-52`). The export reads the same stored rows the summary read — corrected text when correction landed — and labels each line from its stored speaker (`summary.go:96-109`).
+Copy builds the plain-text export from the stored segments and writes it to the clipboard (`meetings_detail_controller.go:246-254`, `export.go:17-31`). Save… builds the same lines as `.txt` or the Markdown variant as `.md`, names the file from the meeting's title with `/` and `:` replaced, and writes it where the file dialog says (`meetings_detail_controller.go:256-289`, `export.go:33-42`). A segment with a non-empty stored translation gets one extra line right after it — `-> ` in txt, `> ` in md (`export.go:33-52`); the stage's Chinese translation is constructed and no model or export was run. Empty lines are skipped in both formats (`export.go:17-52`). The export reads the same stored rows the summary read — corrected text when correction landed — and labels each line from its stored speaker (`summary.go:96-109`).
 
 ### Next
 

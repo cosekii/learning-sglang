@@ -82,8 +82,8 @@
     en: 'The picture builds in order: three rules for picking windows, then six pre-cut windows, one line each, made up for this picture. The question who will send the file splits into the words who, will, send, the and file; the first question has no earlier Q&A. The score appears one window at a time: window 1 is 0, then window 2 is 2, window 3 is 4, window 4 is 1, window 5 is 4, window 6 is 3. Then the top windows fill one at a time: window 3 at 4, then window 5 ties at 4 but the earlier window 3 wins, then window 6 at 3 gives the top three windows 3, 5 and 6. Their lines join in order: 35, then plus 2 and 26 gives 63, then plus 2 and 25 gives 90, so 35 + 26 + 25 + 2 + 2 = 90, under the 6,000-rune cap; each +2 is the blank line between two windows, two newline runes, and a rune is one character, with a space or a punctuation mark counting too. A CJK (Chinese, Japanese, Korean) example shows 发送文件 adding its whole word and the bigrams 发送, 送文 and 文件, so a window holding it once scores 4. The request carries the question, the summary and those windows; the transcript outranks the summary, and the answer Speaker 1 on Friday is read from window 3. The windows are already cut: cutting a raw transcript is not shown.',
     zh: '画面按顺序形成：三条挑窗规则，再是六个预先切好的窗，每窗一行，这张图编的例子。问题 who will send the file 拆成 who、will、send、the、file 这几个词；第一问没有更早的问答。得分一个窗一个窗出现：第 1 窗 0，接着第 2 窗 2、第 3 窗 4、第 4 窗 1、第 5 窗 4、第 6 窗 3。然后靠前的窗一个接一个亮起：第 3 窗是 4，接着第 5 窗也是 4 但靠前的第 3 窗胜出，第 6 窗是 3，前三名是第 3、5、6 窗。它们的行按顺序合并：35，加 2 和 26 得 63，再加 2 和 25 得 90，即 35 + 26 + 25 + 2 + 2 = 90，在 6,000 字上限内；每个 +2 是两个窗之间的空行，也就是两个换行 rune，而一个 rune 是一个字符，空格和标点也各算一个。CJK（中文、日文、韩文）例子：发送文件 整词加上二元组 发送、送文、文件，一个窗里出现一次就得分 4。请求带着问题、总结和这些窗，终稿比总结更算数，答案 Speaker 1 周五发从第 3 窗读出。这些窗是预先切好的：不画把原始终稿切成窗的过程。',
   }, {
-    en: 'The picture builds in order: the five stored lines with a Copy and a Save button. Copy fills the clipboard with plain lines, time, name, text. Save writes Thursday plan dot txt through a file dialog. The Markdown variant appears with a title line and bold times. A last line gives the label rules and where a translated line rides.',
-    zh: '画面按顺序形成：五行存稿和复制、导出两个按钮。复制把纯文本行放进剪贴板：时间、名字、文字。导出经文件对话框写出 Thursday plan.txt。Markdown 版出现：一行标题加粗体时间。最后一行给出标签规则和译文挂在哪里。',
+    en: 'The picture builds in order: the five stored lines with a Copy and a Save button. Copy fills the clipboard with plain lines, time, name, text, and a constructed translation rides on the next line after its line, marked with an arrow. Save writes Thursday plan dot txt through a file dialog. The Markdown variant appears with a title line and bold times, and the same translation rides on the next line after its line, marked with a greater-than sign. A last line gives the label rules.',
+    zh: '画面按顺序形成：五行存稿和复制、导出两个按钮。复制把纯文本行放进剪贴板：时间、名字、文字；一句构造的译文挂在原文下一行，前面带箭头。导出经文件对话框写出 Thursday plan.txt。Markdown 版出现：一行标题加粗体时间，同一句译文挂在原文下一行，前面带大于号。最后一行给出标签规则。',
   }, {
     en: 'The picture builds four rows one at a time: correct reads the stored lines and the dictionary and rewrites words only, summarize reads the stored transcript and writes the title, summary and to-dos, ask reads picked windows, the summary and earlier answers and appends the answer, export reads the stored lines and writes the clipboard or a file. The closing question asks which of these claims have tests or evaluation evidence.',
     zh: '画面逐行形成四行：纠正读存稿和词典、只改文字；总结读存好的终稿、写标题总结和待办；追问读挑出的窗、总结和历史问答、追加答案；导出读存稿、写剪贴板或文件。收尾问题问这些结论哪些有测试或评测证据。',
@@ -103,7 +103,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [760, 780, 640, 620, 620, 560, 740, 700] : [560, 560, 560, 560, 560, 560, 560, 530])[step]);
+  const H = $derived((phone ? [760, 780, 640, 620, 620, 560, 740, 700] : [560, 560, 560, 560, 560, 560, 580, 530])[step]);
   const LP_PHONE = [716, 736, 596, 576, 576, 520, 696, 656];
 
   const PHASE_COUNTS = [6, 5, 4, 4, 5, 13, 5, 5];
@@ -144,7 +144,7 @@
     [{ x: 20, y: 80, w: 680, h: 108 }, { x: 20, y: 80, w: 680, h: 108 }, { x: 20, y: 210, w: 680, h: 108 }, { x: 20, y: 350, w: 680, h: 108 }],
     [{ x: 20, y: 80, w: 680, h: 200 }, { x: 20, y: 80, w: 680, h: 200 }, { x: 20, y: 80, w: 680, h: 240 }, { x: 20, y: 80, w: 680, h: 280 }, { x: 20, y: 80, w: 680, h: 340 }],
     askFramesDesktop,
-    [{ x: 20, y: 70, w: 680, h: 140 }, { x: 20, y: 222, w: 680, h: 136 }, { x: 20, y: 372, w: 680, h: 50 }, { x: 20, y: 436, w: 680, h: 60 }, { x: 20, y: 502, w: 680, h: 26 }],
+    [{ x: 20, y: 70, w: 680, h: 140 }, { x: 20, y: 222, w: 680, h: 136 }, { x: 20, y: 372, w: 680, h: 50 }, { x: 20, y: 436, w: 680, h: 80 }, { x: 20, y: 522, w: 680, h: 30 }],
     [{ x: 20, y: 70, w: 680, h: 84 }, { x: 20, y: 174, w: 680, h: 76 }, { x: 20, y: 270, w: 680, h: 76 }, { x: 20, y: 366, w: 680, h: 76 }, { x: 20, y: 462, w: 680, h: 40 }],
   ])[s];
   const frames = $derived(motionFrames(phone, step));
@@ -673,9 +673,9 @@
             <rect x="20" y="222" width="680" height="136" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
             <text x="40" y="248" class="label blue">{t('COPY → THE CLIPBOARD · PLAIN TEXT', '复制 → 剪贴板 · 纯文本')}</text>
             <text x="40" y="274" class="mono">00:05 Me can Priya join Thursday</text>
-            <text x="40" y="296" class="mono">00:40 Speaker 1 she reviews the budget first</text>
-            <text x="40" y="318" class="mono">01:10 Speaker 1 then we send the file</text>
-            <text x="40" y="344" class="detail">{t('time · name · text, one line each', '时间 · 名字 · 文字，一行一条')}</text>
+            <text x="52" y="296" class="mono">{t('-> ', '-> ')}Priya 周四能来吗</text>
+            <text x="40" y="318" class="mono">00:40 Speaker 1 she reviews the budget first</text>
+            <text x="40" y="344" class="detail">{t('time · name · text; a stored translation takes the next line, started by -> (constructed)', '时间 · 名字 · 文字；译文在下一行，以 -> 开头（构造例）')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="20" y="372" width="680" height="50" rx="10" fill="var(--bg)" stroke="var(--fg)" />
@@ -686,9 +686,11 @@
             <rect x="20" y="436" width="680" height="60" rx="10" fill="var(--bg)" stroke="var(--line)" />
             <text x="40" y="462" class="label">{t('THE .md VARIANT · marks like # and **', 'Markdown 版 · 用 # 和 ** 做记号')}</text>
             <text x="40" y="486" class="mono"># Thursday plan · **00:05** Me can Priya join Thursday</text>
+            <text x="40" y="510" class="mono">&gt; Priya 周四能来吗</text>
+            <text x="680" y="510" text-anchor="end" class="detail">{t('> marks the same translation', '> 表示同一句译文')}</text>
           {/if}
           {#if phase >= 4}
-            <text x="38" y="516" class="detail">{t('labels: me → Me · s1 → Speaker 1 · a translated line rides as -> (txt) or > (md)', '标签：me → Me · s1 → Speaker 1 · 译文挂成 ->（txt）或 >（md）')}</text>
+            <text x="38" y="536" class="detail">{t('labels: me → Me · s1 → Speaker 1 · the same translation rides as -> (txt) or > (md)', '标签：me → Me · s1 → Speaker 1 · 同一句译文挂成 ->（txt）或 >（md）')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/meeting/export.go; Voxt/meetings_detail_controller.go.', '出处：internal/meeting/export.go；Voxt/meetings_detail_controller.go。')}</text>
         {:else}
@@ -705,9 +707,9 @@
             <rect x="15" y="260" width="270" height="160" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
             <text x="30" y="286" class="label blue">{t('COPY → CLIPBOARD', '复制 → 剪贴板')}</text>
             <text x="30" y="312" class="mono">00:05 Me can Priya…</text>
-            <text x="30" y="336" class="mono">00:40 Speaker 1 she…</text>
-            <text x="30" y="360" class="mono">01:10 Speaker 1 then…</text>
-            <text x="30" y="392" class="detail">{t('time · name · text', '时间 · 名字 · 文字')}</text>
+            <text x="42" y="336" class="mono">-> Priya 周四能来吗</text>
+            <text x="30" y="360" class="mono">00:40 Speaker 1 she…</text>
+            <text x="30" y="392" class="detail">{t('time · name · text; translation next line, started by ->', '时间 · 名字 · 文字；译文下一行，以 -> 开头')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="15" y="436" width="270" height="70" rx="10" fill="var(--bg)" stroke="var(--fg)" />
@@ -719,10 +721,11 @@
             <text x="30" y="548" class="label">{t('THE .md VARIANT', 'Markdown 版')}</text>
             <text x="30" y="574" class="mono"># Thursday plan</text>
             <text x="30" y="598" class="mono">**00:05** Me can Priya…</text>
+            <text x="30" y="620" class="mono">&gt; Priya 周四能来吗</text>
           {/if}
           {#if phase >= 4}
             <text x="30" y="672" class="detail">{t('me → Me · s1 → Speaker 1', 'me → Me · s1 → Speaker 1')}</text>
-            <text x="30" y="692" class="detail">{t('a translation rides as -> or >', '译文挂成 -> 或 >')}</text>
+            <text x="30" y="692" class="detail">{t('translation next line: -> or >', '译文在下一行：-> 或 >')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: export.go.', '出处：export.go。')}</text>
         {/if}
