@@ -135,7 +135,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [256, 820, 325, 560, 290, 290, 290, 980, 1050, 980][step] : [560, 600, 700, 480, 560, 600, 580, 650, 650, 680][step]);
+  const H = $derived(phone ? [256, 820, 325, 560, 290, 290, 290, 290, 1050, 980][step] : [560, 600, 700, 480, 560, 600, 580, 650, 650, 680][step]);
   const budgetSegments = [
     ...COLOCATED_STAGE_SHARES.flatMap((stage) => stage.name === 'thinker' ? [
       { name: 'thinker AR', percent: QWEN_THINKER_EFFECTIVE_AR_PERCENT, kind: 'stage' },
@@ -622,11 +622,29 @@
         <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '4/5 · CAPACITY · TWO CODEC POOLS' : '4 of 5 · CAPACITY · EACH CODE2WAV PROCESS OWNS A POOL', phone ? '4/5 · 容量 · 两个 CODEC 状态池' : '4/5 · 容量 · 每个 CODE2WAV 进程各有状态池')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">codec state slot = {t('saved decoder state for one stream', '一路声音保存的 decoder 状态')}</text>
         <text x={phone ? 15 : 20} y="72" class="tag">{t('Step 7: each talker can run at most 32 requests', '第 7 步：每个 talker 最多同时处理 32 个请求')}</text>
-        <text x={phone ? 15 : 20} y="95" class="tag">{t('blue = capacity inputs · orange = codec state slots', '蓝 = 容量计算输入 · 橙 = codec 状态位')}</text>
-        {#each phone ? [
-          { x: 15, y: 125, w: 270, h: 295, replica2: false },
-          { x: 15, y: 445, w: 270, h: 475, replica2: true },
-        ] : [
+        <text x={phone ? 15 : 20} y="95" class="tag">{t(phone && phase === 0 ? 'blue = capacity inputs' : 'blue = capacity inputs · orange = codec state slots', phone && phase === 0 ? '蓝 = 容量计算输入' : '蓝 = 容量计算输入 · 橙 = codec 状态位')}</text>
+        {#if phone}
+          <rect x="15" y="105" width="270" height="54" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="25" y="121" class="rowlabel">DEFAULT SPEECH</text>
+          <text x="25" y="138" class="tag" style="fill: var(--accent)">talker_ar × 1 · running cap = {QWEN_TALKER_MAX_RUNNING_REQUESTS}</text>
+          <g opacity={phase >= 1 ? 1 : 0} style="transition: opacity 450ms">
+            <rect data-pool-swatch="default" x="25" y="146" width="8" height="8" rx="2" fill="var(--gen)" />
+            <text x="39" y="154" class="tag" style="fill: var(--fg)">{t(`code2wav: 32 × 1 = ${QWEN_TALKER_MAX_RUNNING_REQUESTS} slots · one pool`, `code2wav：32 × 1 = ${QWEN_TALKER_MAX_RUNNING_REQUESTS} 位 · 独立池`)}</text>
+          </g>
+          <rect x="15" y="165" width="270" height="85" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="25" y="178" class="rowlabel">REPLICA2</text>
+          <text x="25" y="195" class="tag" style="fill: var(--accent)">{t(`each code2wav: 2 talkers × 32 = ${QWEN_REPLICA2_CODEC_STATE_SLOTS}`, `每个 code2wav：2 个 talker × 32 = ${QWEN_REPLICA2_CODEC_STATE_SLOTS}`)}</text>
+          <g opacity={phase >= 2 ? 1 : 0} style="transition: opacity 450ms">
+            <rect data-pool-swatch="r0" x="25" y="204" width="8" height="8" rx="2" fill="var(--gen)" />
+            <text x="39" y="212" class="tag" style="fill: var(--fg)">code2wav@r0 · {t(`own pool · ${QWEN_REPLICA2_CODEC_STATE_SLOTS} slots`, `独立池 · ${QWEN_REPLICA2_CODEC_STATE_SLOTS} 位`)}</text>
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 450ms">
+            <rect data-pool-swatch="r1" x="25" y="221" width="8" height="8" rx="2" fill="var(--gen)" />
+            <text x="39" y="229" class="tag" style="fill: var(--fg)">code2wav@r1 · {t(`own pool · ${QWEN_REPLICA2_CODEC_STATE_SLOTS} slots`, `独立池 · ${QWEN_REPLICA2_CODEC_STATE_SLOTS} 位`)}</text>
+          </g>
+          <text data-pool-summary x="25" y="246" class="tag strong" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 350ms">{t('two processes · two pools · slots ≠ throughput', '两个进程 · 两个独立池 · 状态位 ≠ 吞吐')}</text>
+        {:else}
+        {#each [
           { x: 20, y: 125, w: 320, h: 420, replica2: false },
           { x: 380, y: 125, w: 320, h: 420, replica2: true },
         ] as panel}
@@ -658,7 +676,8 @@
             <text x={panel.x + 25} y={panel.y + (phone ? 420 : 410)} class="tag strong" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 350ms">{t('two processes · two separate 64-slot pools', '两个进程 · 两个独立的 64 位状态池')}</text>
           {/if}
         {/each}
-        <text x={W / 2} y={phone ? 900 : 580} text-anchor="middle" class="tag strong" opacity={phase >= 3 ? 1 : 0.12} style="transition: opacity 350ms">{phone ? t('slots = room, not throughput', '状态位 = 容量，不是吞吐') : t('Slots configure room; they do not double throughput.', '状态位配置容量，不代表吞吐翻倍。')}</text>
+        {/if}
+        {#if !phone}<text data-pool-summary x={W / 2} y="580" text-anchor="middle" class="tag strong" opacity={phase >= 3 ? 1 : 0.12} style="transition: opacity 350ms">{t('Slots configure room; they do not double throughput.', '状态位配置容量，不代表吞吐翻倍。')}</text>{/if}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('Full pool: stateless left-context fallback', '状态池满：退回左侧上下文的无状态解码') : t('A full pool falls back to stateless left-context decoding; it does not reject the stream.', '状态池满时退回看左侧上下文的无状态解码，不会拒绝这路流。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Capacity covers both; pairing routes to one', '容量覆盖两个 talker；配对只选一路') : t('Capacity covers both talkers; default pairing routes each stream to one codec.', '容量按两个 talker 计算；默认配对把每路流交给一个 codec。')}</text>
       {:else if step === 8}

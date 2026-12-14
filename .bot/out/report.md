@@ -1,3 +1,19 @@
+## lane k1 · 2026-12-14 10:44 · Omni-148 Ch.13 Step 8：手机分别展示两个独立 codec 状态池
+
+- **起点与范围**：HEAD＝`eb5dea9b`，工作树干净；Step 7 已通过复核，本轮只修 **Omni-148 / Ch.13 Step 8**，不改其他步、其他书、Omni-149 或 `.bot/memory/`。改动为本章组件、双语 deep 和本报告。类型为「修旧」。Omni-148 保持开放，下一单元 Step 9。
+- **复现与紧凑布局**：改前中文 390×844 的 SVG 高 **1152.515625 CSS px**，caption 顶边 **1369.15625**，controls 底边 **1567.328125**，文档高 **1619**。手机高现改为 **290**。默认卡保留 talker 上限 32 和 `32 × 1 = 32` 独立池；replica2 卡保留每个 code2wav 都按 `2 × 32 = 64` 计算，依次揭示 `r0`、`r1` 两个 64 位独立池，末相说明两个进程各有状态池，容量不等于吞吐。桌面布局与生成 transcript 不变。
+- **独立复审整改**：explore 首轮 **NO-GO（22/24）**，指出 deep 把未画出的 `128` 放在「图上是什么」，橙色小字对比度只有 **3.0259:1**。删除 `128` 并改用独立橙色色块后，复审仍发现 `.tag` 默认灰色只有 **4.2476:1**。现三行核心算式使用 `var(--fg)`，实测 **16.3466:1**，色块继续表示状态池。终审 **GO、no must-fix**。儿童式复述为「两个声音转换器各有 64 个位置记住正在播放的声音，不共用一个大池，位置更多不代表速度翻倍」。作者记录 **12/12、24/24、0 内容洞、0 最终显示洞**，不转成协调 verdict，真人儿童冷读未运行。
+- **最终矩阵**：`.bot/out/omni148-s8-r4-full/report.json` 为 **72 stage states＋8 drawer states、failures=[]**，覆盖英中桌面、英中 360／390／430 px、direct、前步进入、四相、reduced motion 和 drawer。最低可见非 loops SVG 字 **10.7604 CSS px**；手机 controls 最大底边 **840.59375 < 844**，中文 390 为 **792.40625**，文档高 **844**；桌面 controls 最大底边 **848.40625 < 900**。
+- **负控**：`.bot/out/omni148-s8-negative-final/report.json` 检出人为加高控制区后的 **1255.859375 > 844**。`.bot/out/omni148-s8-style-negative-final/report.json` 恢复旧面板并改坏色块后，检出 **3** 个预期失败：脚注穿过 rect、默认池橙色图例没有对象、`r1` 池不是橙色。两个负控均非零退出。
+- **硬门**：build **137 页**；transcript **10 steps、0 flags**，SHA-256 `f139403c56508394c5a4fd601282bdc9060c28752be77ed423b73192dc4a917f`；本章英文及 Step 8 中文 360／390／430 px mobile 均 **no layout breaks**；readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/omni148-s8-r4-full/zh-390-direct-p3.png`，同目录有各入口、全部相位与宽度。当前模型不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU 和全站回归未运行。检查使用本树 4332 dev server，轮末关闭。复看运行 `npx astro dev --background --port 4332`，打开 `http://localhost:4332/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=8`。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-148 的 Ch.13 Step 8，手机讲清默认 32 位池和 replica2 两个独立 64 位池。
+独立冷审两项问题已修，scoped 终审 GO；作者记录 12/12、24/24、0＋0 洞。
+build 137、transcript、英中 mobile、readability、deep／zh-check 全过；72 组舞台与 8 组 drawer 状态零失败。
+负控检出纵向超高、脚注碰框和橙色图例失效；截图 `.bot/out/omni148-s8-r4-full/zh-390-direct-p3.png`，PNG 目检和真人儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 Step 9；本地页 `http://localhost:4332/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=8`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-14 10:05 · Omni-148 Ch.13 Step 7：手机用两张小卡保留两对语音副本
 
 - **起点与范围**：HEAD＝`c94f485c`，工作树干净；只修 **Omni-148 / Ch.13 Step 7**，不重做已推 Steps 5–6，不改其他书、Omni-149 或 `.bot/memory/`。改动为本章组件和本报告。类型为「修旧」。Omni-148 保持开放，下一单元 Step 8。

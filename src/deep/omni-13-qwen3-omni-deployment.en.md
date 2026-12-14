@@ -323,7 +323,7 @@ The next step uses these two talkers to derive each code2wav process's own codec
 - A codec-state slot holds decoder state for one stream. Step 7 supplied the 32-request cap per talker.
 - Default speech has one talker, so its code2wav process configures `32 × 1 = 32` slots in its own pool.
 - In Replica2, both talkers feed each code2wav process's capacity calculation. Process `r0` configures `32 × 2 = 64` slots in its own pool. Process `r1` does the same in a separate pool. This sizes capacity; default pairing still routes each stream to only one codec.
-- The two pools are not one deployment-wide pool of 128. They configure room, not twice the throughput.
+- The two pools are not one deployment-wide pool. They configure room, not twice the throughput.
 
 ### Formula
 
