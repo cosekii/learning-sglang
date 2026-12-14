@@ -12,6 +12,21 @@
 build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；18 组入口、50 组舞台与 8 组 drawer 状态零失败。
 截图 `.bot/out/omni133-step7/zh-390-direct-p2.png`；PNG 目检和真实儿童冷读未跑。
 本提交推 `origin/tutorials`，下一单元 Omni-134；本地页 `http://localhost:4923/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=7`（server 轮末关闭）。
+## lane k2 · 2026-12-14 15:35 · ML-198 Ch.30 Step 8：手机同屏读完两个构造例
+
+- **起点与范围**：HEAD＝`8822276b`，工作树干净。按 direction.md 优先修 **ML-198 / Ch.30 Step 8**，只改本步手机布局、审计脚本和本报告，不改其他步、其他书或 `.bot/memory/`。类型为「修旧」，ML-198 保持开放，下一单元 ML-179。
+- **复现与根因**：旧审计在本树重现协调记录的 **29 条手机几何失败**，controls 最大底边 **1714.890625**；另有 **160 条过期 exact-string 断言**，没有当作教程缺陷。根因是手机把 decode 的 300-unit 面板和 prefill 的 360-unit 面板纵向堆进 `phoneH=940`，通用 mobile 的横向与字号检查没有覆盖这个纵向预算。
+- **修复**：手机 viewBox 高收至 **273**，两个面板保留同一条因果链：t1 前进、t2 尚未生成、p1–p4 按 `S0: p1 p2 p3 p4 ·`、`S1: · p1 p2 p3 p4` 流动，填入／收尾气泡和收尾结论仍在。手机删去与网格重复的 four-chunk 卡，四个 chunk 仍由同一 `F` 和 `pipelineSlotIds` 数据出现在两行日程中；桌面分支、字号和相位顺序不变。
+- **独立冷审整改**：general reviewer 初审指出矩阵漏掉 English 430，实测该宽度 controls 底边 **844.75**，因此 NO-GO。补上英中三宽全部入口，并把高度从 274 收至 273 后，同一 reviewer 实测 English 430 direct／previous／reduced 均为 **843.4375**，终审 **GO**。R1 复述为「还没生成的 token 不能凑成一批；已有 prompt 可以分成四块，让两段同时处理不同块」。作者记录由协调固定稿的 **12/12、23/24、0＋1 洞**变为 **12/12、24/24、0＋0 洞**；不转成协调 verdict，真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/ml198-audit/report.json` 为 **18 entries、58 stage states（含 2 reduced）、40/40 机制相变、failures=[]**，覆盖英中桌面、英中 360／390／430、direct、前步进入和 reduced motion。所有相位检查 counter、ARIA、机制对象、文字出界／重叠、caption、首屏对象和 controls。全矩阵最低可见 SVG 字 **11.2984375 CSS px**，手机 controls 最大底边 **843.4375 < 844**。English 430 末相为 SVG 高 **357.453125**、caption `y=598.078125`、controls **843.4375**、文档高 **895**；中文 390 末相为 **321.046875／559.765625／805.125／857**，两例的 `mechanismBelowFold=[]`。
+- **硬门**：build **137 页**；transcript 连跑均 **8 steps、0 flags**，SHA-256 同为 `a28f743ad7e86e3f6bb052b554b34ea3f2a20cbd55336d65f7eb6f80448ac176`；本章英文及 Step 8 中文 360／390／430 px mobile 均 **no layout breaks**；Step 8 readability **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/ml198-audit/s8-zh-390-direct-p4.png`，同目录有英中各宽度全相位和 reduced 图。当前模型不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4875 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-198 的 Ch.30 Step 8，手机同屏保留 decode 反例、四块 prefill 日程和填入／收尾气泡。
+独立冷审补出 English 430 的 0.75 px 越界，已修；终审 GO，12/12、24/24、0＋0 洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；18 组入口、58 组舞台状态与 40/40 相变零失败。
+截图 `.bot/out/ml198-audit/s8-zh-390-direct-p4.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 ML-179；本地页 `http://localhost:4875/learning-sglang/ml-sys/ch/30-pipeline-microbatches/?step=8`（server 轮末关闭）。
 
 ## lane k1 · 2026-12-14 14:38 · Omni-132 Ch.13 Step 5：先解释常量，再代入同一张 80 GB 构造卡
 
