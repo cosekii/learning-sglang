@@ -9,6 +9,10 @@
     MRT3_FRAME_MS, MRT3_OFFLINE_INPUT_FRAMES, MRT3_CONTENT_LEAD_FRAMES,
     MRT3_OFFLINE_DURATION_MS, MRT3_CONTENT_SILENCE_MS, MRT3_CONTENT_SHIFT_MS,
     MRT3_CONTENT_KEPT_ANSWERS, MRT3_OFFLINE_ENGINE_FRAMES, MRT3_OFFLINE_TRIMMED_FRAMES,
+    MRT3_OFFLINE_FLUSH_FRAMES, MRT3_OFFLINE_PRIMING_FRAMES,
+    MRT3_BATCH_LONG_FRAMES, MRT3_BATCH_SHORT_FRAMES, MRT3_BATCH_LONG_CALLS, MRT3_BATCH_SHORT_CALLS,
+    MRT3_BATCH_SHARED_CALLS, MRT3_BATCH_ENGINE_CALLS, MRT3_BATCH_SEPARATE_CALLS, MRT3_BATCH_SAVED_CALLS,
+    MRT3_BATCH_LONG_OUTPUT_FRAMES, MRT3_BATCH_SHORT_OUTPUT_FRAMES,
   } from '../../omni/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -19,9 +23,18 @@
   }, {
     caption: '`output[1:]` drops the silent primer. Content copies only A0–A2 into the same nine slots.',
     captionZh: '`output[1:]` 丢掉静音 primer。content 只把 A0–A2 复制进同样的九格。',
+  }, {
+    caption: `A three-frame request joins calls 0–${MRT3_BATCH_SHARED_CALLS - 1}, then leaves. The nine-frame request finishes alone.`,
+    captionZh: `三帧请求加入第 0–${MRT3_BATCH_SHARED_CALLS - 1} 次调用，随后离开。九帧请求再独自完成。`,
   }];
   const frames = Array.from({ length: MRT3_OFFLINE_INPUT_FRAMES }, (_, i) => i);
   const rawFrames = Array.from({ length: MRT3_OFFLINE_ENGINE_FRAMES }, (_, i) => i);
+  const batchCalls = Array.from({ length: MRT3_BATCH_ENGINE_CALLS }, (_, i) => i);
+  const separateCalls = Array.from({ length: MRT3_BATCH_SEPARATE_CALLS }, (_, i) => i);
+  const batchShortOutputPhase = MRT3_BATCH_ENGINE_CALLS + 1;
+  const batchLongOutputPhase = MRT3_BATCH_ENGINE_CALLS + 2;
+  const batchSummaryPhase = MRT3_BATCH_ENGINE_CALLS + 3;
+  const batchFinalPhase = MRT3_BATCH_ENGINE_CALLS + 4;
   let step = $state(0);
   $effect(() => {
     const q = Number(new URLSearchParams(window.location.search).get('step'));
@@ -45,7 +58,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [27, 37], PHASE_MS = 900, REST_MS = 2400;
+  const PHASE_COUNTS = [27, 37, batchFinalPhase + 1], PHASE_MS = 900, REST_MS = 2400;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -106,6 +119,13 @@
     const answer = i - MRT3_CONTENT_LEAD_FRAMES;
     return p >= 27 + answer ? 'answer' : 'empty';
   };
+  const batchX = (i: number) => (phone ? 48 + i * 26 : 110 + i * 58);
+  const batchW = $derived(phone ? 23 : 52);
+  const comparisonX = $derived(phone ? 72 : 170);
+  const comparisonW = $derived(phone ? 10 : 16);
+  const comparisonStep = $derived(phone ? 12 : 19);
+  const batchLongState = (i: number, p: number) => p < i + 1 ? 'waiting' : i < MRT3_BATCH_SHARED_CALLS ? 'shared' : 'long-only';
+  const batchShortState = (i: number, p: number) => p < i + 1 ? 'waiting' : i < MRT3_BATCH_SHARED_CALLS ? 'shared' : 'ended';
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -113,7 +133,12 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}
       data-offline-frames={MRT3_OFFLINE_INPUT_FRAMES} data-content-lead={MRT3_CONTENT_LEAD_FRAMES}
       data-engine-frames={step === 1 ? MRT3_OFFLINE_ENGINE_FRAMES : undefined} data-trimmed-frames={step === 1 ? MRT3_OFFLINE_TRIMMED_FRAMES : undefined}
-      data-offline-result={phase === PHASE_COUNTS[step] - 1 ? 'ready' : 'waiting'} data-omission-note={phase >= (step === 0 ? 25 : 36) ? 'shown' : 'waiting'}>
+      data-offline-result={phase === PHASE_COUNTS[step] - 1 ? 'ready' : 'waiting'}
+      data-omission-note={step < 2 ? (phase >= (step === 0 ? 25 : 36) ? 'shown' : 'waiting') : undefined}
+      data-batch-engine-calls={step === 2 ? MRT3_BATCH_ENGINE_CALLS : undefined} data-batch-saved-calls={step === 2 ? MRT3_BATCH_SAVED_CALLS : undefined}
+      data-batch-short-output={step === 2 ? (phase >= batchShortOutputPhase ? 'shown' : 'waiting') : undefined}
+      data-batch-long-output={step === 2 ? (phase >= batchLongOutputPhase ? 'shown' : 'waiting') : undefined}
+      data-batch-summary={step === 2 ? (phase >= batchSummaryPhase ? 'shown' : 'waiting') : undefined}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 238 : 640} y={phone ? 14 : 16} label={t('loops', '循环')} />{/if}
       {#if step === 0}
       <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? 'MUSIC → BACKING' : 'MUSIC IN, ACCOMPANIMENT OUT', phone ? '音乐 → 伴奏' : '输入音乐，输出伴奏')}</text>
@@ -176,7 +201,7 @@
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'public: 9 × 40 ms · 6 = default, not derived · not run' : 'Public test: 9 frames × 40 ms · 6 is the default, not derived · no server, model or GPU run', phone ? '公开设置：9 × 40 ms · 6 是默认值，非推导 · 未运行' : '公开测试：9 帧 × 40 ms · 6 是默认值，不由 9 推导 · 未运行服务器、模型或 GPU')}</text>
-      {:else}
+      {:else if step === 1}
       <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? 'DROP P · COPY 3' : 'DROP THE PRIMER, THEN COPY WHAT FITS', phone ? '丢 P · 复制 3 个' : '先丢掉静音 primer，再复制放得下的回答')}</text>
       <text x={phone ? 14 : 30} y={phone ? 34 : 56} class="pt">·</text>
       <text x={phone ? 26 : 42} y={phone ? 34 : 56} class="small">{t(phone ? 'primer = first silent engine output · P marks it' : 'primer = the engine\'s first silent output · P marks that card', 'primer = engine 的第一份静音输出 · P 是这张卡')}</text>
@@ -241,6 +266,72 @@
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'public: output[1:] · zeros_like · bounded copy · not run' : 'Public code: output[1:] · zeros_like · bounded copy · no server, model or GPU run', phone ? '公开代码：切片、同形零张量、限长复制 · 未运行' : '公开代码：output[1:] · zeros_like · 限长复制 · 未运行服务器、模型或 GPU')}</text>
+      {:else}
+      <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? 'SHARED CALLS' : 'SHARE CALLS, KEEP SEPARATE OUTPUTS', phone ? '共享调用，分开输出' : '共享 engine 调用，保留各自输出')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 34 : 56} class="pt">·</text>
+      <text x={phone ? 26 : 42} y={phone ? 34 : 56} class="small">{t(phone ? 'batch = one engine call for all unfinished requests' : 'batch = one engine call for every request that still has this frame', phone ? 'batch = 未完成请求共享一次 engine 调用' : 'batch = 仍有这一帧的请求共享一次 engine 调用')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 52 : 78} class="pt">·</text>
+      <text x={phone ? 26 : 42} y={phone ? 52 : 78} class="small">{t(phone ? `L = ${MRT3_BATCH_LONG_FRAMES} music · S = ${MRT3_BATCH_SHORT_FRAMES} music · +${MRT3_OFFLINE_FLUSH_FRAMES} flush each` : `L = ${MRT3_BATCH_LONG_FRAMES} music frames · S = ${MRT3_BATCH_SHORT_FRAMES} music frames · +${MRT3_OFFLINE_FLUSH_FRAMES} empty flush each`, `L = ${MRT3_BATCH_LONG_FRAMES} 帧音乐 · S = ${MRT3_BATCH_SHORT_FRAMES} 帧音乐 · 各加 ${MRT3_OFFLINE_FLUSH_FRAMES} 个空 flush 帧`)}</text>
+      <text x={phone ? 8 : 30} y={phone ? 72 : 102} class="tag strong">{t(`L: ${MRT3_BATCH_LONG_FRAMES} + ${MRT3_OFFLINE_FLUSH_FRAMES} = ${MRT3_BATCH_LONG_CALLS} calls · S: ${MRT3_BATCH_SHORT_FRAMES} + ${MRT3_OFFLINE_FLUSH_FRAMES} = ${MRT3_BATCH_SHORT_CALLS} calls`, `L：${MRT3_BATCH_LONG_FRAMES} + ${MRT3_OFFLINE_FLUSH_FRAMES} = ${MRT3_BATCH_LONG_CALLS} 次调用 · S：${MRT3_BATCH_SHORT_FRAMES} + ${MRT3_OFFLINE_FLUSH_FRAMES} = ${MRT3_BATCH_SHORT_CALLS} 次调用`)}</text>
+
+      <rect x={phone ? 8 : 30} y={phone ? 84 : 118} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x={phone ? 24 : 46} y={phone ? 92 : 128} class="tag">{t('both requests', '两个请求')}</text>
+      <rect x={phone ? 100 : 190} y={phone ? 84 : 118} width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--gen)" />
+      <text x={phone ? 116 : 206} y={phone ? 92 : 128} class="tag" fill="var(--gen)">{t('L only', '只有 L')}</text>
+      <rect x={phone ? 190 : 330} y={phone ? 84 : 118} width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--line)" />
+      <text x={phone ? 206 : 346} y={phone ? 92 : 128} class="tag">{t('S finished', 'S 已结束')}</text>
+
+      {#each batchCalls as i (i)}
+        <g data-batch-call={i} data-long-state={batchLongState(i, phase)} data-short-state={batchShortState(i, phase)}>
+          <text x={batchX(i) + batchW / 2} y={phone ? 110 : 152} text-anchor="middle" class="tag">{i}</text>
+          <rect x={batchX(i)} y={phone ? 116 : 160} width={batchW} height={phone ? 26 : 42} rx="4"
+            fill={batchLongState(i, phase) === 'shared' ? 'var(--accent-soft)' : 'var(--bg)'}
+            stroke={batchLongState(i, phase) === 'shared' ? 'var(--accent)' : batchLongState(i, phase) === 'long-only' ? 'var(--gen)' : 'var(--line)'}
+            stroke-width={phase === i + 1 ? 2 : 1} />
+          <text x={batchX(i) + batchW / 2} y={phone ? 134 : 187} text-anchor="middle" class="tag strong"
+            fill={batchLongState(i, phase) === 'long-only' ? 'var(--gen)' : undefined}>{batchLongState(i, phase) === 'waiting' ? '·' : 'L'}</text>
+          <rect x={batchX(i)} y={phone ? 142 : 212} width={batchW} height={phone ? 26 : 44} rx="4"
+            fill={batchShortState(i, phase) === 'shared' ? 'var(--accent-soft)' : 'var(--bg)'}
+            stroke={batchShortState(i, phase) === 'shared' ? 'var(--accent)' : 'var(--line)'}
+            stroke-width={phase === i + 1 ? 2 : 1} stroke-dasharray={batchShortState(i, phase) === 'ended' ? '3 2' : undefined} />
+          <text x={batchX(i) + batchW / 2} y={phone ? 160 : 240} text-anchor="middle" class="tag strong"
+            fill={batchShortState(i, phase) === 'ended' ? 'var(--muted)' : undefined}>{batchShortState(i, phase) === 'waiting' ? '·' : batchShortState(i, phase) === 'ended' ? '—' : 'S'}</text>
+        </g>
+      {/each}
+      <text x={phone ? 8 : 30} y={phone ? 134 : 187} class="tag strong">{t('L', 'L')}</text>
+      <text x={phone ? 8 : 30} y={phone ? 160 : 240} class="tag strong">{t('S', 'S')}</text>
+
+      {#if phase >= batchShortOutputPhase}
+        <g data-batch-short-output-card>
+          <rect x={phone ? 8 : 30} y={phone ? 176 : 286} width={phone ? 304 : 660} height={phone ? 26 : 40} rx="5" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 16 : 42} y={phone ? 194 : 312} class="small strong">{t(`S output: ${MRT3_BATCH_SHORT_CALLS} raw − ${MRT3_OFFLINE_PRIMING_FRAMES} primer = ${MRT3_BATCH_SHORT_OUTPUT_FRAMES} aligned frames`, `S 输出：${MRT3_BATCH_SHORT_CALLS} 原始帧 − ${MRT3_OFFLINE_PRIMING_FRAMES} primer = ${MRT3_BATCH_SHORT_OUTPUT_FRAMES} 对齐帧`)}</text>
+        </g>
+      {/if}
+      {#if phase >= batchLongOutputPhase}
+        <g data-batch-long-output-card>
+          <rect x={phone ? 8 : 30} y={phone ? 206 : 338} width={phone ? 304 : 660} height={phone ? 26 : 40} rx="5" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 16 : 42} y={phone ? 224 : 364} class="small strong">{t(`L output: ${MRT3_BATCH_LONG_CALLS} raw − ${MRT3_OFFLINE_PRIMING_FRAMES} primer = ${MRT3_BATCH_LONG_OUTPUT_FRAMES} aligned frames`, `L 输出：${MRT3_BATCH_LONG_CALLS} 原始帧 − ${MRT3_OFFLINE_PRIMING_FRAMES} primer = ${MRT3_BATCH_LONG_OUTPUT_FRAMES} 对齐帧`)}</text>
+        </g>
+      {/if}
+      {#if phase >= batchSummaryPhase}
+        <g data-batch-summary-panel data-separate-calls={MRT3_BATCH_SEPARATE_CALLS} data-batched-calls={MRT3_BATCH_ENGINE_CALLS} data-segment-scale={comparisonStep}>
+          <text x={phone ? 8 : 30} y={phone ? 242 : 390} class="tag strong">{t(phone ? `SEPARATE · ${MRT3_BATCH_SEPARATE_CALLS}` : `SEPARATE · ${MRT3_BATCH_SEPARATE_CALLS} calls`, phone ? `分开 · ${MRT3_BATCH_SEPARATE_CALLS}` : `分开 · ${MRT3_BATCH_SEPARATE_CALLS} 次调用`)}</text>
+          {#each separateCalls as i (i)}
+            <rect data-comparison-segment="separate" x={comparisonX + i * comparisonStep} y={phone ? 234 : 380} width={comparisonW} height={phone ? 12 : 14} rx="2" fill="var(--bg)" stroke="var(--muted)" />
+          {/each}
+          <text x={phone ? 8 : 30} y={phone ? 264 : 416} class="tag strong">{t(phone ? `BATCHED · ${MRT3_BATCH_ENGINE_CALLS}` : `BATCHED · ${MRT3_BATCH_ENGINE_CALLS} calls`, phone ? `合批 · ${MRT3_BATCH_ENGINE_CALLS}` : `合批 · ${MRT3_BATCH_ENGINE_CALLS} 次调用`)}</text>
+          {#each batchCalls as i (i)}
+            <rect data-comparison-segment="batched" x={comparisonX + i * comparisonStep} y={phone ? 256 : 406} width={comparisonW} height={phone ? 12 : 14} rx="2"
+              fill={i < MRT3_BATCH_SHARED_CALLS ? 'var(--accent-soft)' : 'var(--bg)'} stroke={i < MRT3_BATCH_SHARED_CALLS ? 'var(--accent)' : 'var(--gen)'} />
+          {/each}
+          <text x={comparisonX + MRT3_BATCH_ENGINE_CALLS * comparisonStep + 8} y={phone ? 264 : 416} class="tag strong" fill="var(--gen)">{t(`−${MRT3_BATCH_SAVED_CALLS}`, `少 ${MRT3_BATCH_SAVED_CALLS}`)}</text>
+          <text x={W / 2} y={phone ? 282 : 442} text-anchor="middle" class="small strong">{t(phone ? `raw: ${MRT3_BATCH_LONG_CALLS} L + ${MRT3_BATCH_SHORT_CALLS} S = ${MRT3_BATCH_SEPARATE_CALLS} · aligned: ${MRT3_BATCH_LONG_OUTPUT_FRAMES} L + ${MRT3_BATCH_SHORT_OUTPUT_FRAMES} S` : `raw results stay: ${MRT3_BATCH_LONG_CALLS} L + ${MRT3_BATCH_SHORT_CALLS} S = ${MRT3_BATCH_SEPARATE_CALLS} · aligned outputs: ${MRT3_BATCH_LONG_OUTPUT_FRAMES} L + ${MRT3_BATCH_SHORT_OUTPUT_FRAMES} S`, phone ? `原始：${MRT3_BATCH_LONG_CALLS} L + ${MRT3_BATCH_SHORT_CALLS} S = ${MRT3_BATCH_SEPARATE_CALLS} · 对齐：${MRT3_BATCH_LONG_OUTPUT_FRAMES} L + ${MRT3_BATCH_SHORT_OUTPUT_FRAMES} S` : `原始结果仍是 ${MRT3_BATCH_LONG_CALLS} L + ${MRT3_BATCH_SHORT_CALLS} S = ${MRT3_BATCH_SEPARATE_CALLS} · 对齐输出：${MRT3_BATCH_LONG_OUTPUT_FRAMES} L + ${MRT3_BATCH_SHORT_OUTPUT_FRAMES} S`)}</text>
+        </g>
+      {/if}
+      {#if phase >= batchFinalPhase}
+        <text x={W / 2} y={phone ? 300 : 466} text-anchor="middle" class="small strong">{t('each aligned output returns to its own request', '两份对齐输出各自返回所属请求')}</text>
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed example · source-derived · no test or timing run' : 'Constructed 9-frame + 3-frame example from generate_batch · no Python test, server, model, GPU or timing run', phone ? '构造例 · 按源码推导 · 未运行测试或计时' : '九帧与三帧构造例按 generate_batch 推导 · 未运行 Python 测试、服务器、模型、GPU 或计时')}</text>
       {/if}
     </svg>
   </div>

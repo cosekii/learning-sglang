@@ -15,7 +15,25 @@
 探针两处断言同步到新措辞，`SKIP_READ` 跑 **192 条断言、exit 0**；computed fill 证明该行已非灰、手机不再有 `update list` 碎片。
 build 136、transcript 6 步、readability 两步 0、deep-check、zh-check、整章与中文两步三宽 mobile 全过；模型冷读／VLM 未重跑（11434 不可用）。
 已推新 `[d]` 提交；视觉 #4 与儿童冷读仍待人工，Ch.43 保持 `ready:false`。
+---
 
+## 2026-12-13 19:39 PST · lane k1 · Omni Ch.23 Step 3：三帧请求共享前四次调用
+
+- **范围与选单**：开始 HEAD＝`70a34570`，工作树干净。Direction 指定的 Omni-114 及本书开放 P0／P1 已有已推材料，不重复返工；最新回归只有 `Uncaught (exit 1)`，没有可定位的布局失败行。接续上一报告，只制作 **Ch.23 Step 3** 和 Step 2→3 接缝，同步共享数字、双语 deep／MDX、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`src/omni/chapters.ts` 与 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
+- **机制与来源**：固定公开 `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`。构造 L 九帧音乐、S 三帧音乐；`prepare_request` 各加一个全零 flush 帧，所以分别调用 10 次和 4 次。`generate_batch` 以最大长度循环，并用 `frame_count > frame` 过滤本次参与者：第 0–3 次调用同时有 L、S，第 4–9 次只有 L。两份输出按各自长度分配，随后各自丢一份 primer 并对齐，留下 9 帧和 3 帧。分开生成需 `10 + 4 = 14` 次 engine 调用，合批需 `max(10, 4) = 10` 次；14 份原始结果不变，不声称节省时间。依据 `offline.py:85-145,158-169,172-217`、`engine.py:159-165`；公开测试只有同长度合批，本例按源码推导，未运行公开 Python 测试、真实 SGLang-Omni 服务、模型、GPU 或计时。
+- **图与动画**：15 相逐列形成调用日程，再分别出现 S、L 输出和分开／合批对照。蓝卡表示两个请求共享调用，橙色表示只有 L，灰色虚线表示 S 已结束。末相同尺画出 14 个分开调用格与 10 个合批调用格，并用 `10 L + 4 S = 14` 区分原始结果和 `9 L + 3 S` 对齐输出。收尾只写两份输出各自返回所属请求，不留未接线的 WAV 问题；WAV 序列化明确不展开。
+- **复审整改**：fallback reviewer 初审 **NO-GO**，指出 WAV 交棒没有目标、14→10 只有算式没有同尺前后对照、`row results` 没有白话定义。逐项修正后，同一 reviewer 对三项 **全部关闭并给 scoped GO**。独立文本冷读复述为「S 与 L 共享第 0–3 次调用后离开，L 独自完成，两个请求保留各自输出」，对共享调用、离开位置、输出长度、颜色、flush、空列表边界及无速度承诺均无剩余理解洞。作者侧记录 **R1–R5＝10/10、R6＝2（仅 DOM 证据）、原十二项非视觉项＝20/20、文本内容洞 0、最终 DOM 洞 0**；这些不是协调 verdict、真实儿童冷读或人工视觉验收。
+- **最终机械门**：最终 `ready:false` 树上 `npm run build` **136 页**通过。scoped 检查临时使用 `ready:true`，结束后已恢复并移除生成索引。Ch.23 transcript 连跑两次 SHA-256 均为 `0d393b52cabe0bbe4fdd61ce10ee597ec68d2ecf92e01f30439bd8429f8bc5ff`，**3 步、0 flags**；Step 3 readability **0 机械问题**；deep-check **ok（3 steps）**；zh-check **all clear**；英文整章及中文 Step 3 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **逐相、接缝、drawer 与回归**：`.bot/out/omni23-audit/report-s3.json` 记录 **13 stage entries、165 ordinary＋2 reduced＝167 stage states、8 deep entries、`failures=[]`**，覆盖英中桌面、英中三宽手机、direct／previous、reduced-motion 和英中四宽 drawer。探针逐相核对参与者、输出顺序、同尺 14／10 段的 x／width、caption／ARIA、文字出界／重叠、颜色变量、字号、手机控件和 drawer 焦点／公式／表格。最低可见 SVG 桌面 **11.000006 CSS px**、手机 **10.592221 CSS px**，手机 controls 最大底边 **832.5625 px**。Step 1 回归 **218 stage states＋8 deep、`failures=[]`**；Step 2 回归 **409 stage states＋8 deep、`failures=[]`**。最终负控把预期 engine 调用数改为 11，在 15 相均检出实际的 10，shell 断言退出码严格为 **1**，日志 `.bot/out/omni23-negative-s3-final.log`。
+- **图像、环境与剩余**：代表图 `.bot/out/omni23-audit/s3-en-1440-direct-final.png` 与 `s3-zh-390-direct-final.png` 已生成并验明 `03 / 03` 和终相；当前模型不支持 PNG 输入，**PNG 目检、R6 人眼节奏、原 #4／#5 与真实儿童冷读 unrun**。未运行全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4967** dev server pid 15231 将于收尾停止；复看前运行 `npx astro dev --background --port 4967`，打开 `http://localhost:4967/learning-sglang/omni/ch/23-magenta-rt3-output-alignment/?step=3`。下一单元先重读 direction／review，不自行把本章改为 ready。
+- **提交信息**：`[k1] Share Magenta's offline engine calls`（组件、共享数字、双语 deep／MDX、生成 transcript、定向审计和本报告），推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.23 Step 3，三帧请求与九帧请求共享第 0–3 次调用，随后离开；分开 14 次调用与合批 10 次调用同尺对照，原始结果仍是 14 份。
+fallback reviewer 整改后 GO，文本冷读无剩余洞；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 167 stage states＋8 deep states 零失败，Step 1／2 回归通过，负控退出码 1。
+PNG 目检、R6 人眼节奏、#4／#5 与真实儿童冷读 unrun；Ch.23 保持 `ready:false`。
+
+---
 ## lane d · 2026-12-13 18:28 · Ch.43 Steps 1–2：手机补回 8 MB 上限与 voxt-vjunk、ARIA 写全 beta 形状并按 direct／previous 断言；七问冷读英中全过
 
 - **起点**：`f25af457`。本轮改 Ch.43 Steps 1–2 的 caption、桌面／手机舞台、ARIA、双语 deep，以及探针证据；Ch.43 仍 `ready:false`（视觉 #4 未闭合），不转 Ch.44。

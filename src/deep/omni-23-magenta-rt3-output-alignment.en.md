@@ -118,7 +118,82 @@ The separate three-frame `align_output` test uses $T=3$ and $L=6$, so $K=\max(3-
 
 `generate_batch` stores all ten raw outputs and calls `align_output(output[1:], …)`, which removes P before either alignment runs (`offline.py:172-217`). Stream alignment returns the nine-frame slice unchanged. Content alignment allocates `zeros_like(stream_output)` and assigns only the source frames that fit after slot 6 (`offline.py:158-169`). The public test confirms nine-frame shapes, six zero frames and content slots 6–8 equal to `live[1:4]` (`test_offline_alignment.py:66-81`).
 
-**Not expanded in this deep dive:** request batching for different lengths and WAV serialization. No Python test, server, model or GPU was run.
+**Not expanded in this deep dive:** WAV serialization. No Python test, server, model or GPU was run.
 
+### Next
+
+Step 3 gives one request nine music frames and another request three. It shows which engine calls they share, when the shorter request leaves, and why their aligned outputs keep different lengths.
 
 Sources on `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`: `sglang_omni/models/magenta_rt3/engine.py:159-165`; `sglang_omni/models/magenta_rt3/offline.py:85-145,158-169,172-226`; `tests/unit_test/magenta_rt3/test_offline_alignment.py:30-44,66-87`.
+
+## Step 3 · Share calls, keep separate outputs
+
+> **In one line:** The three-frame request shares calls 0–3 with the nine-frame request, then leaves; batching uses ten engine calls, and the two outputs still contain three and nine frames.
+
+### On the stage
+
+- This is a constructed example with two non-empty requests. L has nine music frames and S has three. Each request adds its own empty flush frame, an audio frame filled with zeros that collects its last answer. L therefore makes 10 calls and S makes 4.
+- Each column is one engine call for every request that still has that frame. Blue cards join both requests in one call. Calls 0–3 contain L and S. Calls 4–9 contain only L, marked orange. A grey dashed card means S has finished and supplies no input.
+- The outputs do not pad S to L's length. S has four raw outputs and L has ten. Each request drops its own primer and applies its own alignment, leaving three aligned frames for S and nine for L.
+- The final comparison draws 14 separate-call segments and 10 batched-call segments on one scale. Separate generation would use $10+4=14$ engine calls; the batch uses $\max(10,4)=10$. A raw result is one request's output from one call. All 14 raw results still exist, and the aligned outputs contain 9 L frames and 3 S frames. The slide makes no timing or speedup claim.
+- Each aligned output returns to its own request. WAV serialization stays outside this chapter.
+
+### Formula · two non-empty requests
+
+For request $i$, $N_i$ counts music frames. The flush adds $F=1$ input frame, and the slice later removes $P=1$ primer output.
+
+$$C_i=N_i+F=N_i+1$$
+
+$$B=\max(C_L,C_S)=\max(10,4)=10$$
+
+$$A=C_L+C_S=10+4=14$$
+
+$$G=A-B=14-10=4$$
+
+$$O_i=C_i-P=N_i$$
+
+A request participates in call $f$ exactly when $f<C_i$.
+
+| Symbol | Meaning | Value on stage | Source |
+|---|---|---:|---|
+| $N_i$ | Music frames in request $i$ | $N_L=9$, $N_S=3$ | Constructed example |
+| $F$ | Empty flush input frames per request | 1 | `offline.py:85-145` |
+| $P$ | Primer outputs dropped per request | 1 | `engine.py:159-165`; `offline.py:217` |
+| $C_i$ | Calls and raw outputs for request $i$ | $C_L=10$, $C_S=4$ | $N_i+F$ |
+| $B$ | Engine calls in the batch | 10 | $\max(C_L,C_S)$ |
+| $A$ | Engine calls for two separate batches | 14 | $C_L+C_S$ |
+| $G$ | Fewer engine calls after batching | 4 | $A-B$ |
+| $O_i$ | Aligned output frames for request $i$ | $O_L=9$, $O_S=3$ | $C_i-P$ |
+
+### The numbers on the stage
+
+| Quantity | Substitution | Result |
+|---|---|---:|
+| L calls | $9+1$ | 10 |
+| S calls | $3+1$ | 4 |
+| Shared calls | calls 0, 1, 2, 3 | 4 |
+| L-only calls | calls 4, 5, 6, 7, 8, 9 | 6 |
+| Separate engine calls | $10+4$ | 14 |
+| Batched engine calls | $\max(10,4)$ | 10 |
+| Fewer engine calls | $14-10$ | 4 |
+| Per-row results | $10+4$, before or after batching | 14 |
+| L aligned output | $10-1$ | 9 frames |
+| S aligned output | $4-1$ | 3 frames |
+
+### Public evidence and scope
+
+`prepare_request` appends one zero flush frame to each recording (`offline.py:85-145`). `generate_batch` allocates an output tensor with each request's own `frame_count`. Its loop stops at the largest count, and its `positions` filter includes only requests with `frame_count > frame`. `engine.step` receives only those rows. Each result returns to the output slot belonging to that request (`offline.py:172-214`).
+
+After all rows close, the code aligns each request separately with `align_output(output[1:], …)`. The slice removes one primer, and either alignment preserves the remaining frame count (`offline.py:158-169,215-217`). There is no padding to the longest request in the returned outputs.
+
+The public test batches two nine-frame requests, not a nine-frame request with a three-frame request (`test_offline_alignment.py:30-44,66-81`). This different-length schedule is source-derived from the loop and filter, not a public test result or a timing measurement.
+
+An empty payload list has no batch result here because `max(frame_counts)` would raise `ValueError`. A recording with zero audio frames is rejected before generation. The empty flush frame is a frame of audio zeros, not an empty payload list (`offline.py:121-145,194`).
+
+**Not expanded in this deep dive:** WAV serialization and the HTTP audio response. No Python test, server, model, GPU or timing measurement was run.
+
+### Chapter close
+
+You can now identify the calls two requests share, the call where the shorter request leaves, and the output length each request keeps. Each aligned output returns to its own request for an audio response. This draft closes there; WAV serialization is outside its scope.
+
+Sources on `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`: `sglang_omni/models/magenta_rt3/engine.py:159-165`; `sglang_omni/models/magenta_rt3/offline.py:85-145,158-169,172-226`; `tests/unit_test/magenta_rt3/test_offline_alignment.py:30-44,66-81`.
