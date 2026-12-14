@@ -145,17 +145,18 @@ PR #1235 说明每组在 8 路并发下测量 16 个请求，两组交错执行�
 
 下一步把五个 GPU stage 装进一张卡，并核算它们申报的显存份额。
 
-## 第 4 步 · thinker 的 78% 变成 73% AR
+## 第 4 步 · 同一个整卡分母与 73% AR 预算
 
-> **一句话：** 这份配置没有显式 thinker AR 比例，因此先留出整卡的 5 个百分点给 encoder 余量，再把 73% 给 AR。
+> **一句话：** AR 是 auto-regressive 生成；所有百分比都以整张 H100 为分母，thinker 的 78% 拆成 73% AR-stage 预算和 5 个百分点的 encoder 余量。
 
 ### 图上是什么
 
-- 堆叠条把一张 H100 分成各 stage 的申报比例、thinker 的 encoder 预留，以及比例之外的 6%。
-- `encoder_mem_reserve` 是 thinker AR engine 之外的 encoder 工作余量，不是 image 和 audio encoder stage 自己申报的 2% + 2%。
-- thinker 原来的 78% 拆成两段：73% 是有效 AR 预算，整卡的 5 个百分点是预留。
-- 显式 AR 比例是直接指定 AR 占整卡的份额。这份配置没有指定，所以由工厂推导。5 个百分点是整卡 100 等份中的 5 份，不是 78% 的 5%。
-- 其他 stage 份额仍是 2%、2%、10% 和 2%。
+- AR 是 auto-regressive：每个新 token 或 code 都利用前面的 token 或 code 计算。所有百分比的分母都是整张物理 H100，不是某个 stage 分到的份额。
+- thinker 为整个 stage 申报 78%。这份预算拆成 73% 的有效 AR-stage 预算和整卡 5 个百分点的 encoder 余量。AR-stage 预算覆盖权重、工作显存和 KV cache，但来源没有给出三者的实测拆分。
+- 显式 AR 比例是用 `thinker.engine.mem_fraction_static` 直接指定 AR-stage 预算。这份配置没有指定，所以由工厂推导 73%。显式写 0.78 会匹配 stage 申报，让 AR 保持 78% 并跳过预留；显式写 0.73 会与申报的 0.78 冲突并被拒绝。5 个百分点是整卡 100 等份中的 5 份，不是 78% 的 5%。
+- `image_encoder` 和 `audio_encoder` 各自申报 2%，用于自己的 encoder 权重和工作显存。`talker_ar` 申报 10%，用于声音 code 权重、工作显存和 KV。`code2wav` 申报 2%，用于 codec 权重和工作显存。
+- `encoder_mem_reserve` 是 thinker AR 之外的 encoder 工作余量，不同于两个 encoder stage 自己的 2% + 2%。其余 6% 没有 stage 申报内容，也不是实测空闲显存。
+- 手机上的行标签缩短后，仍保留同样的 stage、百分比和内容。表头说明这些是预算内容，不是实测占用。
 
 ### 公式
 
@@ -165,9 +166,9 @@ $$
 
 | 符号 | 是什么 | 大小 | 从哪来 |
 |---|---|---:|---|
-| $A$ | thinker 的有效 AR 比例 | 0.73 | 本步 |
-| $F$ | thinker 申报的 stage 比例 | 0.78 | H100 BF16 配置 |
-| $E$ | AR 定预算前减去的 encoder 预留 | 0.05 | thinker 工厂默认值 |
+| $A$ | thinker 权重、工作显存和 KV 的有效 AR-stage 预算 | 0.73 | 本步 |
+| $F$ | 整个 thinker stage 的申报预算 | 0.78 | H100 BF16 配置 |
+| $E$ | AR 定预算前减去的 encoder 余量 | 0.05 | thinker 工厂默认值 |
 
 ### 代入图上的数
 
@@ -179,7 +180,11 @@ $$
 
 ### 边界与出处
 
-配置数值来自 `examples/configs/qwen3_omni_colocated_h100_bf16.yaml:7-20`。预留机制见 `sglang_omni/models/qwen3_omni/stages.py:155-215,1230-1243,1358-1373`；encoder 余量说明见 `backend/server_args_builder.py:176-210`，其中 `backend/` 是 sglang_omni/scheduling/sglang_backend/ 的缩写。没有显式 `thinker.engine.mem_fraction_static` 时，工厂推导 73%；显式匹配时跳过预留，冲突时拒绝（`tests/unit_test/qwen3_omni/test_sglang_ar_budget.py:491-511,540-562`）。按字节申报 KV 会跳过比例调整（`stages.py:1384-1402`）。图外规则：这套同卡布局只能 TP 1。worker 是运行这套部署的一组进程，一个同卡 worker 不能给 stage 增加进程副本；更多副本要作为 router 后面的独立 workers 运行。每个 GPU stage 都要申报预算（`sglang_omni/models/qwen3_omni/placement.py:55-60,84-108,122-187`）。
+配置数值来自 `examples/configs/qwen3_omni_colocated_h100_bf16.yaml:7-20`。`gpu_memory_fraction` 是每个 stage rank 占总物理 GPU 显存的比例（`sglang_omni/config/schema.py:443-448`）。预留机制见 `sglang_omni/models/qwen3_omni/stages.py:155-215,1230-1243,1358-1373`；encoder 余量说明见 `backend/server_args_builder.py:176-210`，其中 `backend/` 是 sglang_omni/scheduling/sglang_backend/ 的缩写。没有显式 `thinker.engine.mem_fraction_static` 时，工厂推导 73%。显式写 0.78 会匹配 stage 申报，让 AR 保持 78% 并跳过预留；显式写 0.73 与申报的 0.78 不同，会被拒绝（`tests/unit_test/qwen3_omni/test_sglang_ar_budget.py:491-511,540-562`）。按字节申报 KV 会跳过比例调整（`stages.py:1384-1402`）。
+
+上游 SGLang 把 `mem_fraction_static` 定义为模型权重和 KV cache 池的静态分配比例（`python/sglang/srt/arg_groups/fields/schedule.py:27-30`，SGLang 0.5.23）。Omni 的同卡路径还把 0.73 作为有效 AR-stage 总预算；KV 配置器从这个总预算中减去实测的进程和 stage 占用（`sglang_omni/model_runner/sglang_model_runner.py:229-237`）。来源没有公布本步的权重／工作显存／KV 拆分，所以舞台只标预算覆盖的内容，不给三部分分别编 GB 数值。
+
+图外规则：这套同卡布局只能 TP 1。worker 是运行这套部署的一组进程，一个同卡 worker 不能给 stage 增加进程副本；更多副本要作为 router 后面的独立 workers 运行。每个 GPU stage 都要申报预算（`sglang_omni/models/qwen3_omni/placement.py:55-60,84-108,122-187`）。
 
 ### 接下来
 

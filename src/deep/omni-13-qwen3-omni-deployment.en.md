@@ -145,17 +145,18 @@ The two p50 end-to-end changes are −11.0% and −6.1%. Both directions agree, 
 
 The next step packs all five GPU stages onto one card and accounts for their declared memory shares.
 
-## Step 4 · The 78% thinker share becomes 73% AR
+## Step 4 · One whole-card denominator and the 73% AR budget
 
-> **In one line:** With no explicit thinker AR fraction, this shipped config subtracts five whole-card percentage points for encoder headroom, leaving 73% for AR.
+> **In one line:** AR means auto-regressive generation; every percentage uses the whole H100, and the thinker's 78% splits into 73% for its AR-stage budget and five points for encoder headroom.
 
 ### On the stage
 
-- The stacked bar splits one H100 into declared stage fractions, the thinker's encoder reserve and the 6% outside these fractions.
-- `encoder_mem_reserve` is headroom for encoder work outside the thinker AR engine. It is separate from the image and audio encoder stages' own 2% + 2% declarations.
-- The thinker's original 78% appears as two segments: 73% for its effective AR budget and five whole-card percentage points for the reserve.
-- `Explicit AR fraction` means setting AR's whole-card share directly. This config leaves it unset, so the factory derives it. Five percentage points means five of the card's 100 equal shares, not 5% of 78%.
-- The other stage shares stay at 2%, 2%, 10% and 2%.
+- AR means auto-regressive: each new token or code is computed using earlier ones. Every percentage has the same denominator, the whole physical H100, rather than one stage's allocation.
+- The thinker declares 78% for its whole stage. That declaration becomes a 73% effective AR-stage budget plus five whole-card percentage points of encoder headroom. The AR-stage budget covers weights, working memory and KV cache; the source supplies no measured split among them.
+- `Explicit AR fraction` means pinning the AR-stage budget directly with `thinker.engine.mem_fraction_static`. This config leaves it unset, so the factory derives 73%. An explicit 0.78 matches the declared stage budget, keeps AR at 78% and skips the reserve. An explicit 0.73 conflicts with the declared 0.78 and is rejected. Five percentage points means five of the card's 100 equal shares, not 5% of 78%.
+- `image_encoder` and `audio_encoder` each declare 2% for that encoder's own weights and working memory. `talker_ar` declares 10% for speech-code weights, working memory and KV. `code2wav` declares 2% for codec weights and working memory.
+- `encoder_mem_reserve` is headroom for encoder work outside thinker AR. It is separate from the two encoder stages' own 2% + 2% declarations. The remaining 6% has no declared stage content and is not measured free memory.
+- On phones, abbreviated row labels retain the same stages, percentages and contents. The table labels these as budget contents, not measured usage.
 
 ### Formula
 
@@ -165,9 +166,9 @@ $$
 
 | Symbol | Meaning | Size | Source |
 |---|---|---:|---|
-| $A$ | Effective thinker AR fraction | 0.73 | This step |
-| $F$ | Declared thinker stage fraction | 0.78 | H100 BF16 config |
-| $E$ | Encoder reserve subtracted before AR sizing | 0.05 | Thinker factory default |
+| $A$ | Effective AR-stage budget for thinker weights, working memory and KV | 0.73 | This step |
+| $F$ | Declared budget for the whole thinker stage | 0.78 | H100 BF16 config |
+| $E$ | Encoder headroom subtracted before AR sizing | 0.05 | Thinker factory default |
 
 ### The numbers on the stage
 
@@ -179,7 +180,11 @@ The subtraction uses fractions of the whole card, so it removes five percentage 
 
 ### Boundaries and sources
 
-The config values come from `examples/configs/qwen3_omni_colocated_h100_bf16.yaml:7-20`. The reserve mechanism is in `sglang_omni/models/qwen3_omni/stages.py:155-215,1230-1243,1358-1373`; encoder headroom is described in `backend/server_args_builder.py:176-210`, where `backend/` abbreviates sglang_omni/scheduling/sglang_backend/. With no explicit `thinker.engine.mem_fraction_static`, the factory derives 73%. A matching explicit fraction skips the reserve; a conflicting fraction is rejected (`tests/unit_test/qwen3_omni/test_sglang_ar_budget.py:491-511,540-562`). A byte-sized KV declaration skips the fraction adjustment (`stages.py:1384-1402`). Off the stage, this colocated layout permits only TP 1. A worker is the group of processes running this deployment. One colocated worker cannot add process replicas for a stage; extra copies must run as separate workers behind a router. Every GPU stage declares a budget (`sglang_omni/models/qwen3_omni/placement.py:55-60,84-108,122-187`).
+The config values come from `examples/configs/qwen3_omni_colocated_h100_bf16.yaml:7-20`. `gpu_memory_fraction` is a per-stage-rank fraction of total physical GPU memory (`sglang_omni/config/schema.py:443-448`). The reserve mechanism is in `sglang_omni/models/qwen3_omni/stages.py:155-215,1230-1243,1358-1373`; encoder headroom is described in `backend/server_args_builder.py:176-210`, where `backend/` abbreviates sglang_omni/scheduling/sglang_backend/. With no explicit `thinker.engine.mem_fraction_static`, the factory derives 73%. An explicit 0.78 matches the stage declaration, keeps AR at 78% and skips the reserve; an explicit 0.73 differs from the declared 0.78 and is rejected (`tests/unit_test/qwen3_omni/test_sglang_ar_budget.py:491-511,540-562`). A byte-sized KV declaration skips the fraction adjustment (`stages.py:1384-1402`).
+
+Upstream SGLang documents `mem_fraction_static` as the static-allocation fraction for model weights and the KV cache pool (`python/sglang/srt/arg_groups/fields/schedule.py:27-30`, SGLang 0.5.23). Omni's colocated path also passes 0.73 as the effective AR-stage total; its KV configurator subtracts measured process and stage allocations from that total (`sglang_omni/model_runner/sglang_model_runner.py:229-237`). The source does not publish a weights/working-memory/KV split for this slide, so the stage names the covered categories without assigning separate GB values to them.
+
+Off the stage, this colocated layout permits only TP 1. A worker is the group of processes running this deployment. One colocated worker cannot add process replicas for a stage; extra copies must run as separate workers behind a router. Every GPU stage declares a budget (`sglang_omni/models/qwen3_omni/placement.py:55-60,84-108,122-187`).
 
 ### Next
 

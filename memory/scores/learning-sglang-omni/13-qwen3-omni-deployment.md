@@ -15,6 +15,20 @@
 - 固定 build **137 页**，目标 readability 与整章静态检查通过；十步 transcript 两次 SHA-256 均为 `f139403c56508394c5a4fd601282bdc9060c28752be77ed423b73192dc4a917f`。
 - 独立冷读因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1214-1231-quality/fixed-review.md`、`omni-audit/`。
 
+## 2026-12-14 作者 scoped 复审 · Omni-131 Step 4
+
+**Scoped GO，不扩成其他步、全章或协调 verdict；Omni-131 保持开放。** 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 内容洞 / 显示洞 |
+|---|---:|---|---:|---:|
+| 4 | 12 | 把整张显卡分成 100 份：thinker 的 78 份里，73 份用来逐个生成新内容，5 份留给输入处理；表格还说明了其他每一份的用途。 | 24 | 0 / 0 |
+
+- AR 已解释为 auto-regressive，所有份额共用整张 H100 的分母。表格分别标出 thinker 权重／工作显存／KV、两个 encoder stage、5% encoder 预留、talker、code2wav 和未申报 6% 的内容；没有编造三者的 GB 拆分。显式 0.78 匹配 stage 申报并跳过预留，显式 0.73 与申报冲突并被拒绝。
+- 独立 reviewer 首轮指出显式匹配值不清，随后指出 stale transcript 和 reduced-motion 覆盖 normal audit entry；三项修正后终审 **GO**。报告同时修正了审计自身的文字归一化、CTM 尺度和 750 ms 末相采集。
+- `.bot/out/omni131-step4/report.json`：**18 entries、50 stage states（含 2 reduced）、8 drawer states、failures=[]**。英中 × 1440／360／390／430 × direct／previous 全相位一致；M=1/X=0；最低桌面字 **13.5078125 CSS px**，最低手机字 **10.760416666666666 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
+- build **137 页**；transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `838b629a76c2b4dbdbec5a35874054b3d6c86559c9feeb55fb994a75e6e39d2c`；Step 4 readability **0 mechanical problems**；英中目标 mobile、deep-check、zh-check 和 `git diff --check` 全过。第 1 本受保护路径零 diff。
+- 当前模型不能读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。
+
 ## 2026-12-14 协调固定复审 `9d625e9773e6` · Step 8 与 Step 7→8→9 接缝
 
 **Step 8 定点 GO；不扩成 Step 9、其他步或全章 verdict。** 易读 **12/12**、原十二项 **24/24**、新增内容洞 **0**、最终显示洞 **0**。Omni-148 的 Step 8 子项通过，但 Step 9 手机纵向断裂仍未修，finding 保持开放；Omni-149 也保持开放。

@@ -12,6 +12,23 @@ build 137、transcript、英中 mobile、readability、deep／zh-check 全过；
 截图 `.bot/out/ml177-step7-audit/s7-zh-390-direct-p3.png`；PNG 目检和真实儿童冷读未跑。
 本提交推 `origin/tutorials`，下一单元 Step 8；本地页 `http://localhost:4873/learning-sglang/ml-sys/ch/30-pipeline-microbatches/?step=7`（server 轮末关闭）。
 
+## lane k1 · 2026-12-14 13:46 · Omni-131 Ch.13 Step 4：同一整卡分母与预算内容
+
+- **起点与范围**：HEAD＝`5d333c45`，工作树干净；Omni-148 Steps 5–10 已推，本轮只修 **Omni-131 / Ch.13 Step 4**，不改其他步、其他书或 `.bot/memory/`。改动为本章组件、双语 deep、双语出处、生成 transcript、定向审计、评分卡和本报告。类型为「修旧」。Omni-131 保持开放，下一单元 Omni-132。
+- **内容修复**：AR 现在解释为 auto-regressive，每个新 token/code 使用前面的内容；所有百分比共用整张 H100 的分母。表格逐项说明 thinker 权重／工作显存／KV、两个 encoder stage、5% encoder 预留、talker、code2wav 和未申报 6% 的内容，并标明预算内容不是实测占用。上游 `mem_fraction_static` 的 weights+KV 静态分配语义与 Omni 有效 AR-stage 总预算并列说明，没有编造 GB 拆分。
+- **显式比例反例**：独立 reviewer 首轮 NO-GO，指出「matching」没有说匹配哪个值。现在舞台、双语 deep 和 MDX 都明确：显式 **0.78** 匹配 stage 申报，AR 保持 78% 并跳过预留；显式 **0.73** 与申报的 0.78 冲突并被拒绝。终审内容分为 **12/12、24/24、0＋0 洞**。
+- **手机同一记录**：改前 zh-390 reduced 的 SVG 高 **658.578125 CSS px**、caption `y=921.28125`、controls 底边 **1119.453125**。手机 viewBox 高由 560 收至 **290**，最终保留全部七项预算记录、百分比、内容、相位和同一数据源；没有缩小字号。最终全矩阵手机 controls 最大底边 **840.59375 < 844**，最低手机字 **10.760416666666666 CSS px**。
+- **动画与接缝矩阵**：`.bot/out/omni131-step4/report.json` 为 **18 entries、50 stage states（含 2 reduced）、8 drawer states、failures=[]**。覆盖英中 × 1440／360／390／430 × direct／previous 的全部三相、reduced motion 和抽屉；24 组 direct／previous 逐相文字与预算身份一致，末相逐段 CTM 宽度验算通过，M=1/X=0。采集等待 750 ms，覆盖最长 700 ms 过渡；`finalViews` 与 `phaseViews` 均分开 reduced 和 normal。
+- **审计整改**：初审还指出 stale transcript 与 reduced 覆盖 normal entry；已重生成并修键值。审计自身的 `\\s` 转义、SVG meet 的 CTM 尺度和 400 ms 过早采集也在本轮修正，未把这些问题记成教程 finding。共享 `loops` 属既有 Omni-149 P2，本 scoped 几何与字号检查排除该徽标，不宣称关闭 Omni-149／150。
+- **硬门**：build **137 页**；transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `838b629a76c2b4dbdbec5a35874054b3d6c86559c9feeb55fb994a75e6e39d2c`；本章英文及 Step 4 中文 360／390／430 px mobile 均 **no layout breaks**；Step 4 readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/omni131-step4/zh-390-direct-final.png`，同目录有各入口末相和 drawer 图。当前模型不能读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。`node_modules` 原是指向协调 checkout 的符号链接，本树只删除该链接并运行 `npm ci`，未改目标目录或 package 文件。检查使用本树 4921 dev server，轮末关闭。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-131 的 Ch.13 Step 4，用同一整卡分母和逐项预算内容解释 78%→73%，并补显式 0.78／0.73 反例。
+独立 reviewer 终审 GO；本步 12/12、24/24、0＋0 洞，finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；18 组入口、50 组舞台与 8 组 drawer 状态零失败。
+截图 `.bot/out/omni131-step4/zh-390-direct-final.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 Omni-132；本地页 `http://localhost:4921/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=4`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-14 12:25 · Omni-148 Ch.13 Step 10：手机逐相展示检查项，再保留决策与交棒
 
 - **起点与范围**：HEAD＝`df375799`，工作树干净；Steps 5–9 已推，本轮只修 **Omni-148 / Ch.13 Step 10**。改动仅限本章组件的手机分支和本报告；桌面数组、全部舞台文字、双语 deep、相位和共享 `loops` 均未改，也没有动其他书、Omni-149／150 或 `.bot/memory/`。Omni-148 保持开放，下一单元按最老顺序取 Omni-131～147。

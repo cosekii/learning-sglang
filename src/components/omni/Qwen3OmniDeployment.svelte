@@ -99,8 +99,8 @@
     caption: `${measuredTp}: two processes, one thinker on GPUs ${thinkerRank0Gpu} and ${thinkerRank1Gpu}; talker moves to GPU ${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID}. Each workload uses one labelled ruler; Step 10's TP1 start needs new measurements.`,
     captionZh: `${measuredTp}：两个进程在 GPU ${thinkerRank0Gpu}、${thinkerRank1Gpu} 跑一个 thinker；talker 移到 GPU ${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID}。两种负载各用一把尺；第 10 步 TP1 必须重测。`,
   }, {
-    caption: 'This config has no explicit AR fraction. Its thinker declares 78%, subtracts 5 percentage points, and keeps 73% for AR.',
-    captionZh: '这份配置没有显式 AR 比例。78% 减 5 个百分点，AR 得 73%。',
+    caption: 'AR means auto-regressive: each new token or code uses earlier ones. Every share uses the whole H100; thinker 78% minus 5 points leaves 73% for AR.',
+    captionZh: 'AR 是 auto-regressive：新 token 或 code 都读前面的，份额都按整张 H100 算。78% 减 5 个百分点，AR 得 73%。',
   }, {
     caption: `The default exceeds the ${QWEN_VIDEO_TEST_CARD_GB} GB card by ${(QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB - QWEN_VIDEO_TEST_CARD_GB).toFixed(1)} GB after the talker moves. Capping context at ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} leaves ${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} GB and ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB free.`,
     captionZh: `默认移走 talker 后仍超 ${(QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB - QWEN_VIDEO_TEST_CARD_GB).toFixed(1)} GB。context 降到 ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} 后剩 ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB 空余。`,
@@ -135,7 +135,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [256, 820, 325, 560, 290, 290, 290, 290, 290, 250][step] : [560, 600, 700, 480, 560, 600, 580, 650, 650, 680][step]);
+  const H = $derived(phone ? [256, 820, 325, 290, 290, 290, 290, 290, 290, 250][step] : [560, 600, 700, 480, 560, 600, 580, 650, 650, 680][step]);
   const budgetSegments = [
     ...COLOCATED_STAGE_SHARES.flatMap((stage) => stage.name === 'thinker' ? [
       { name: 'thinker AR', percent: QWEN_THINKER_EFFECTIVE_AR_PERCENT, kind: 'stage' },
@@ -147,6 +147,15 @@
     ...COLOCATED_STAGE_SHARES.map((stage) => ({ name: stage.name, percent: stage.percent, kind: 'stage' })),
     { name: 'outside fractions', percent: COLOCATED_FREE_PERCENT, kind: 'outside' },
   ];
+  const budgetDetails: Record<string, { en: string; zh: string; phoneName: string; phoneEn: string; phoneZh: string }> = {
+    image_encoder: { en: 'image weights + working memory', zh: '图像 encoder 权重 + 工作显存', phoneName: 'image', phoneEn: 'weights + work', phoneZh: '权重 + 工作显存' },
+    audio_encoder: { en: 'audio weights + working memory', zh: '声音 encoder 权重 + 工作显存', phoneName: 'audio', phoneEn: 'weights + work', phoneZh: '权重 + 工作显存' },
+    'thinker AR': { en: 'weights + working memory + KV · no measured split', zh: '权重 + 工作显存 + KV · 未实测拆分', phoneName: 'AR-stage', phoneEn: 'weights+work+KV · no GB split', phoneZh: '权重+工作显存+KV · 无 GB 拆分' },
+    'encoder reserve': { en: 'encoder work outside AR · separate from both 2% stages', zh: 'AR 之外的 encoder 工作 · 不同于两个 2% stage', phoneName: 'reserve', phoneEn: 'outside AR · not the 2% stages', phoneZh: 'AR 外工作 · 不同于两个 2%' },
+    talker_ar: { en: 'speech-code weights + working memory + KV', zh: '声音 code 权重 + 工作显存 + KV', phoneName: 'talker', phoneEn: 'code weights+work+KV', phoneZh: 'code 权重+工作显存+KV' },
+    code2wav: { en: 'codec weights + working memory', zh: 'codec 权重 + 工作显存', phoneName: 'codec', phoneEn: 'weights + work', phoneZh: '权重 + 工作显存' },
+    'outside fractions': { en: 'no declared stage content · not measured free memory', zh: '没有 stage 申报内容 · 不是实测空闲显存', phoneName: 'outside', phoneEn: 'undeclared · not measured free', phoneZh: '未申报 · 不是实测空闲' },
+  };
   const budgetX = (index: number, width: number, segments = budgetSegments) => segments.slice(0, index).reduce((sum, segment) => sum + segment.percent, 0) * width / 100;
   const precisionOptions = [
     { name: 'BF16', bits: QWEN_BF16_BITS_PER_WEIGHT, memory: QWEN_BF16_ESTIMATED_MEMORY_GB, ratio: 100 },
@@ -469,26 +478,32 @@
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('c=8:16/arm · c=1:count? · success/null/∞: unreported', 'c=8：16/组 · c=1：数量未知 · 成功/null/∞ 处理未报') : t('c=8: 16 requests/arm · c=1: sample count not reported · success and null/∞ handling not reported', 'c=8：每组 16 请求 · c=1：样本数未报 · 成功与 null/∞ 处理未报')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('p50: 10–30% noise · no finer split · Step 10 TP1: re-measure', 'p50：10–30% 噪声 · 无更细分解 · 第 10 步 TP1 重测') : t('PR #1235: p50 end deltas lie inside the 10–30% noise band · no finer split · Step 10 TP1 needs a new A/B', 'PR #1235：p50 结束差值在 10–30% 噪声带内 · 无更细分解 · 第 10 步 TP1 需重新 A/B')}</text>
       {:else if step === 3}
-        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '2/5 · PLACEMENT · SPLIT THE THINKER SHARE' : '2 of 5 · PLACEMENT · ONE H100 SPLITS THE THINKER SHARE', phone ? '2/5 · 摆卡 · 拆分 THINKER 份额' : '2/5 · 摆卡 · 一张 H100 拆分 THINKER 份额')}</text>
-        <text x={phone ? 15 : 20} y="49" class="tag">encoder reserve = {phone ? t('encoder headroom outside thinker AR', 'thinker AR 之外的 encoder 余量') : t('headroom for encoder work outside thinker AR', 'thinker AR 之外的 encoder 工作余量')}</text>
-        <text x={phone ? 15 : 20} y="72" class="tag">{phone ? t('explicit AR fraction = direct share · unset', '显式 AR 比例 = 直接份额 · 未指定') : t('explicit AR fraction = direct AR card share · unset in this config', '显式 AR 比例 = 直接指定 AR 整卡份额 · 这份配置未指定')}</text>
-        <text x={phone ? 15 : 20} y="95" class="tag">{t('5 percentage points = 5 whole-card points, not 5% of 78%', '5 个百分点 = 整卡 100 份中的 5 份，不是 78% 的 5%')}</text>
-        <text x={W / 2} y="126" text-anchor="middle" class="formula">{phase === 0 ? `2 + 2 + 78 + 10 + 2 = ${COLOCATED_USED_PERCENT}%` : phone ? `78%−5 points=${QWEN_THINKER_EFFECTIVE_AR_PERCENT}% AR · total=${COLOCATED_USED_PERCENT}%` : `78% − 5 percentage points = ${QWEN_THINKER_EFFECTIVE_AR_PERCENT}% AR · 2 + 2 + 78 + 10 + 2 = ${COLOCATED_USED_PERCENT}%`}</text>
-        <rect x={phone ? 15 : 20} y="148" width={phone ? 270 : 680} height="65" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 15 : 20} y={phone ? 16 : 24} class="rowlabel">{t(phone ? '2/5 · PLACEMENT · WHOLE H100 = 100%' : '2 of 5 · PLACEMENT · WHOLE H100 = 100%', phone ? '2/5 · 摆卡 · 整张 H100 = 100%' : '2/5 · 摆卡 · 整张 H100 = 100%')}</text>
+        <text x={phone ? 15 : 20} y={phone ? 32 : 49} class="tag">{t(phone ? 'AR = auto-regressive · token/code uses earlier ones' : 'AR = auto-regressive · each new token/code uses earlier ones', 'AR = auto-regressive · 每个新 token/code 都读前面的')}</text>
+        <text x={phone ? 15 : 20} y={phone ? 48 : 72} class="tag">{t(`thinker 78% = AR-stage ${QWEN_THINKER_EFFECTIVE_AR_PERCENT}% + encoder reserve 5 points`, `thinker 78% = AR-stage ${QWEN_THINKER_EFFECTIVE_AR_PERCENT}% + encoder 预留 5 个百分点`)}</text>
+        <text x={phone ? 15 : 20} y={phone ? 64 : 95} class="tag">{t(phone ? 'explicit AR fraction = match 78%, not 73% · unset' : 'explicit AR fraction = match declared 78%, skip reserve · unset', '显式 AR 比例 = 匹配申报 78%，跳过预留 · 未指定')}</text>
+        <text x={W / 2} y={phone ? 84 : 126} text-anchor="middle" class="formula">{phase === 0 ? `2 + 2 + 78 + 10 + 2 = ${COLOCATED_USED_PERCENT}%` : phone ? `78%−5 points=${QWEN_THINKER_EFFECTIVE_AR_PERCENT}% AR · total=${COLOCATED_USED_PERCENT}%` : `78% − 5 percentage points = ${QWEN_THINKER_EFFECTIVE_AR_PERCENT}% AR · 2 + 2 + 78 + 10 + 2 = ${COLOCATED_USED_PERCENT}%`}</text>
+        <rect x={phone ? 15 : 20} y={phone ? 96 : 148} width={phone ? 270 : 680} height={phone ? 20 : 65} rx="8" fill="var(--bg)" stroke="var(--line)" />
         {#each (phase === 0 ? declaredBudgetSegments : budgetSegments) as segment, i (segment.name)}
-          <rect x={(phone ? 15 : 20) + budgetX(i, phone ? 270 : 680, phase === 0 ? declaredBudgetSegments : budgetSegments)} y="148" width={segment.percent * (phone ? 270 : 680) / 100} height="65" fill={segment.kind === 'reserve' ? 'var(--gen)' : segment.kind === 'outside' ? 'var(--bg)' : 'var(--accent)'} stroke={segment.kind === 'outside' ? 'var(--faint)' : 'none'} stroke-dasharray={segment.kind === 'outside' ? '4 3' : 'none'} style="transition: x 700ms, width 700ms, fill 350ms" />
+          <rect data-budget-segment={segment.name} data-budget-kind={segment.kind} x={(phone ? 15 : 20) + budgetX(i, phone ? 270 : 680, phase === 0 ? declaredBudgetSegments : budgetSegments)} y={phone ? 96 : 148} width={segment.percent * (phone ? 270 : 680) / 100} height={phone ? 20 : 65} fill={segment.kind === 'reserve' ? 'var(--gen)' : segment.kind === 'outside' ? 'var(--bg)' : 'var(--accent)'} stroke={segment.kind === 'outside' ? 'var(--faint)' : 'none'} stroke-dasharray={segment.kind === 'outside' ? '4 3' : 'none'} style="transition: x 700ms, width 700ms, fill 350ms" />
         {/each}
         <g opacity={phase >= 2 ? 1 : 0} style="transition: opacity 450ms">
-          <text x={phone ? 15 : 20} y="245" class="tag strong">{t('SEGMENT', '分段')}</text>
-          <text x={phone ? 282 : 700} y="245" text-anchor="end" class="tag strong">{t('CARD SHARE', '整卡比例')}</text>
+          <text x={phone ? 15 : 20} y={phone ? 134 : 245} class="tag strong">{t('SEGMENT', '分段')}</text>
+          <text x={phone ? 82 : 250} y={phone ? 134 : 245} class="tag strong">{t(phone ? 'CONTENTS · NOT MEASURED USAGE' : 'BUDGET CONTENTS · NOT MEASURED USAGE', phone ? '预算内容 · 非实测占用' : '预算内容 · 不是实测占用')}</text>
+          {#if !phone}<text x="700" y="245" text-anchor="end" class="tag strong">{t('CARD SHARE', '整卡比例')}</text>{/if}
           {#each budgetSegments as segment, i}
-            {@const y = 275 + i * (phone ? 42 : 28)}
-            <rect x={phone ? 15 : 20} y={y - 12} width="12" height="12" rx="2" fill={segment.kind === 'reserve' ? 'var(--gen)' : segment.kind === 'outside' ? 'var(--bg)' : 'var(--accent)'} stroke={segment.kind === 'outside' ? 'var(--faint)' : 'none'} />
-            <text x={phone ? 36 : 41} y={y} class={segment.name.includes('thinker') || segment.name.includes('encoder') ? 'mono strong' : 'mono'}>{segment.name}</text>
-            <text x={phone ? 282 : 700} y={y} text-anchor="end" class="formula">{segment.percent}%</text>
+            {@const y = (phone ? 154 : 275) + i * (phone ? 20 : 28)}
+            <rect x={phone ? 15 : 20} y={y - (phone ? 9 : 12)} width={phone ? 9 : 12} height={phone ? 9 : 12} rx="2" fill={segment.kind === 'reserve' ? 'var(--gen)' : segment.kind === 'outside' ? 'var(--bg)' : 'var(--accent)'} stroke={segment.kind === 'outside' ? 'var(--faint)' : 'none'} />
+            {#if phone}
+              <text x="31" y={y} class="tag">{budgetDetails[segment.name].phoneName} {segment.percent}% · {t(budgetDetails[segment.name].phoneEn, budgetDetails[segment.name].phoneZh)}</text>
+            {:else}
+              <text x="41" y={y} class={segment.name.includes('thinker') || segment.name.includes('encoder') ? 'mono strong' : 'mono'}>{segment.name}</text>
+              <text x="250" y={y} class="tag">{t(budgetDetails[segment.name].en, budgetDetails[segment.name].zh)}</text>
+              <text x="700" y={y} text-anchor="end" class="formula">{segment.percent}%</text>
+            {/if}
           {/each}
         </g>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('6% is undeclared, not measured free memory.', '6% 在申报比例之外，不是实测空闲显存。') : t('The 6% grey segment is outside declarations, not measured free memory.', '灰色 6% 在申报比例之外，不是实测空闲显存。')}</text>
+        {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('The 6% grey segment is outside declarations, not measured free memory.', '灰色 6% 在申报比例之外，不是实测空闲显存。')}</text>{/if}
       {:else if step === 4}
         <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '2/5 · PLACEMENT · FIX THE OVERFLOW' : '2 of 5 · PLACEMENT · FIX THE OVERFLOW', phone ? '2/5 · 摆卡 · 修复超出' : '2/5 · 摆卡 · 修复显存超出')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">{t('context cap = the token limit used to size this KV example', 'context 上限 = 这份 KV 算例使用的 token 上限')}</text>
