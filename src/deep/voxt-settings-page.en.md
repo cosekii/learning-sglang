@@ -123,10 +123,11 @@ The page can be lost and restored. Step 7 shows the three ways back.
 
 ### On the stage
 
-- **Restore a backup:** quit Voxt, copy the backup files back, and the page returns as it was, with the model setups the backup held.
-- **Reset all settings** (Settings → Storage): the page becomes the defaults, so the model setups are forgotten.
-- **Delete the `settings:app` row:** the setup guide runs again from an empty page, so the model setups are gone too.
-- **In all three** the keys stay in the Keychain, because they were never on the page.
+- The stage shows one `settings:app` record per way, each a separate page, and the count of saved model setups (`modelSetups`) changes on that same record:
+  - **Restore a backup:** the page starts gone; the count goes `— → 2` because the backup held 2 setups. The count is constructed.
+  - **Reset all settings** (Settings → Storage): the count goes `2 → 0`, because the page becomes the defaults.
+  - **Delete the `settings:app` row:** the count goes `2 → 0` and the row goes `present → removed`; the setup guide then runs from empty.
+- **The Keychain record does not change:** `keys: 2` and `llm.openai · asr.whisper` stay the same in all three, because the keys were never on the page.
 - The closing line says this is the one page behind every switch the book met. No question is left open for another chapter.
 
 ### In code

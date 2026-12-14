@@ -79,7 +79,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const HEIGHTS = [620, 700, 680, 660, 700, 310, 560];
+  const HEIGHTS = [620, 700, 680, 660, 700, 310, 300];
   const H = $derived(phone ? HEIGHTS[step] : 560);
   const LP_PHONE = HEIGHTS.map((h) => h - 44);
 
@@ -563,81 +563,82 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: secrets.go; family.go; docs/settings.md:60-69.', '出处：secrets.go；family.go；docs/settings.md:60-69。')}</text>
         {/if}
       {:else if step === 6}
-        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('GETTING THE PAGE BACK', '把这张纸找回来')}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('backup, reset, or delete the row', '备份、恢复，或删掉那一行')}</text>
+        <text x={W / 2} y={phone ? 22 : 27} text-anchor="middle" class="title">{t('GETTING THE PAGE BACK', '把这张纸找回来')}</text>
+        <text x={W / 2} y={phone ? 40 : 50} text-anchor="middle" class="subtitle">{t('what each way does to the saved model setups', '每种办法对模型设置做了什么')}</text>
         {#if !phone}
+          <text x="16" y="66" class="tag">{t('THREE SEPARATE PAGES · ONE ROW EACH; “modelSetups” IS THE COUNT OF SAVED MODEL SETUPS', '三张各自独立的纸 · 每行一张；modelSetups 是保存的模型设置个数')}</text>
           {#if phase >= 0}
-            <rect x="16" y="70" width="220" height="300" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="32" y="94" class="label">{t('1 · RESTORE A BACKUP', '1 · 用备份恢复')}</text>
-            <text x="32" y="126" class="detail">{t('quit Voxt first', '先退出 Voxt')}</text>
-            <text x="32" y="150" class="detail">{t('copy the backup files back', '把备份文件复制回去')}</text>
-            <text x="32" y="182" class="detail">{t('the page comes back as it was', '这张纸原样回来')}</text>
-            {#if phase >= 3}
-              <rect x="16" y="380" width="220" height="60" rx="8" fill="var(--bg)" stroke="var(--accent)" />
-              <text x="32" y="404" class="label blue">{t('1 · MODEL SETUPS RETURN', '1 · 模型设置回来了')}</text>
-              <text x="32" y="428" class="detail">{t('the backup’s own setups come back', '备份里的设置原样回来')}</text>
+            <rect x="16" y="74" width="688" height="96" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="32" y="100" class="label">{t('1 · RESTORE A BACKUP', '1 · 用备份恢复')}</text>
+            <text x="32" y="124" class="detail">{t('page lost → quit Voxt, copy the backup back', '纸丢了 → 先退出 Voxt，把备份复制回去')}</text>
+            <text x="32" y="146" class="detail" fill="var(--muted)">{t('before: the page is gone', '之前：整张纸没了')}</text>
+            <rect x="430" y="84" width="258" height="76" rx="6" fill="var(--bg)" stroke="var(--line)" />
+            <text x="446" y="106" class="tag">settings:app</text>
+            <text x="446" y="130" class="mono">modelSetups: <tspan id="sp-r1" fill={phase >= 1 ? 'var(--accent)' : 'var(--muted)'}>{phase >= 1 ? '2' : '—'}</tspan></text>
+            {#if phase >= 1}
+              <text x="446" y="150" class="tag blue">{t('from the backup (it held 2)', '来自备份（备份里有 2 个）')}</text>
             {/if}
           {/if}
           {#if phase >= 1}
-            <rect x="250" y="70" width="218" height="300" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="266" y="94" class="label">{t('2 · RESET ALL', '2 · 恢复全部')}</text>
-            <text x="266" y="126" class="detail">{t('Settings → Storage', '设置 → 存储')}</text>
-            <text x="266" y="150" class="detail">{t('the page becomes defaults', '这张纸变回默认值')}</text>
-            {#if phase >= 3}
-              <rect x="250" y="380" width="218" height="60" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
-              <text x="266" y="404" class="label red">{t('2 · MODEL SETUPS FORGOTTEN', '2 · 模型设置忘掉了')}</text>
-              <text x="266" y="428" class="detail">{t('defaults replace the page', '默认值替换整张纸')}</text>
+            <rect x="16" y="182" width="688" height="96" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="32" y="208" class="label">{t('2 · RESET ALL', '2 · 恢复全部')}</text>
+            <text x="32" y="232" class="detail">{t('Settings → Storage → Reset all settings', '设置 → 存储 → 恢复全部设置')}</text>
+            <text x="32" y="254" class="detail" fill="var(--muted)">{t('before: the page as it is now', '之前：现在这张纸')}</text>
+            <rect x="430" y="192" width="258" height="76" rx="6" fill="var(--bg)" stroke="var(--line)" />
+            <text x="446" y="214" class="tag">settings:app</text>
+            <text x="446" y="238" class="mono">modelSetups: <tspan id="sp-r2" fill={phase >= 2 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 2 ? '0' : '2'}</tspan></text>
+            {#if phase >= 2}
+              <text x="446" y="258" class="tag red">{t('defaults replace the page', '默认值替换整张纸')}</text>
             {/if}
           {/if}
           {#if phase >= 2}
-            <rect x="484" y="70" width="220" height="300" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="500" y="94" class="label">{t('3 · DELETE THE ROW', '3 · 删掉那一行')}</text>
-            <text x="500" y="126" class="mono">DELETE FROM documents</text>
-            <text x="500" y="150" class="mono">WHERE key='settings:app'</text>
-            <text x="500" y="182" class="detail">{t('the setup guide runs again', '设置向导会重跑')}</text>
+            <rect x="16" y="290" width="688" height="96" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="32" y="316" class="label">{t('3 · DELETE THE ROW', '3 · 删掉那一行')}</text>
+            <text x="32" y="340" class="mono">DELETE FROM documents WHERE key='settings:app'</text>
+            <text x="32" y="362" class="detail" fill="var(--muted)">{t('before: the page as it is now', '之前：现在这张纸')}</text>
+            <rect x="430" y="300" width="258" height="76" rx="6" fill="var(--bg)" stroke="var(--line)" />
+            <text x="446" y="322" class="tag">settings:app</text>
+            <text x="446" y="346" class="mono">modelSetups: <tspan id="sp-r3" fill={phase >= 3 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 3 ? '0' : '2'}</tspan></text>
             {#if phase >= 3}
-              <rect x="484" y="380" width="220" height="60" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
-              <text x="500" y="404" class="label red">{t('3 · MODEL SETUPS FORGOTTEN', '3 · 模型设置忘掉了')}</text>
-              <text x="500" y="428" class="detail">{t('the guide starts from empty', '向导从空白开始')}</text>
+              <text x="446" y="366" class="tag red">{t('row removed · guide starts empty', '那一行删了 · 向导从空白开始')}</text>
             {/if}
           {/if}
+          <rect x="16" y="398" width="688" height="56" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="32" y="422" class="label">{t('KEYCHAIN · VoxtNew', '钥匙串 · VoxtNew')}</text>
+          <text x="32" y="444" class="mono">llm.openai · asr.whisper</text>
+          <text x="688" y="430" text-anchor="end" class="tag" fill="var(--accent)">{t('keys: 2 · unchanged by all three', 'keys: 2 · 三种办法都不变')}</text>
           {#if phase >= 4}
-            <text x={W / 2} y="466" text-anchor="middle" class="detail">{t('In all three, the keys stay in the Keychain.', '三条路都把钥匙留在钥匙串。')}</text>
-            <text x={W / 2} y="494" text-anchor="middle" class="detail">{t('That is the one page behind every switch this book met.', '这本书见过的每个开关，背后都是这一张纸。')}</text>
+            <text x={W / 2} y="486" text-anchor="middle" class="detail">{t('In all three, the keys stay in the Keychain.', '三条路都把钥匙留在钥匙串。')}</text>
+            <text x={W / 2} y="512" text-anchor="middle" class="detail">{t('That is the one page behind every switch this book met.', '这本书见过的每个开关，背后都是这一张纸。')}</text>
           {/if}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: docs/settings.md (Rolling back).', '出处：docs/settings.md（Rolling back）。')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: docs/settings.md (Rolling back). Values are constructed.', '出处：docs/settings.md（Rolling back）。数值是构造的。')}</text>
         {:else}
           {#if phase >= 0}
-            <rect x="12" y="58" width="276" height="112" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="28" y="82" class="label">{t('1 · RESTORE A BACKUP', '1 · 用备份恢复')}</text>
-            <text x="28" y="108" class="detail">{t('quit Voxt, then copy the backup back', '先退出 Voxt，再把备份复制回去')}</text>
-            <text x="28" y="134" class="detail">{t('the page comes back as it was', '这张纸原样回来')}</text>
-            <text x="28" y="158" class="detail blue">{t('model setups from the backup return', '备份里的模型设置原样回来')}</text>
+            <rect x="10" y="46" width="280" height="58" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="22" y="64" class="label">{t('1 · RESTORE A BACKUP', '1 · 用备份恢复')}</text>
+            <text x="22" y="82" class="mono">modelSetups: <tspan id="sp-r1" fill={phase >= 1 ? 'var(--accent)' : 'var(--muted)'}>{phase >= 1 ? '2' : '—'}</tspan></text>
+            <text x="22" y="98" class="tag" fill={phase >= 1 ? 'var(--accent)' : 'var(--muted)'}>{t('page lost → from the backup', '纸丢了 → 来自备份')}</text>
           {/if}
           {#if phase >= 1}
-            <rect x="12" y="180" width="276" height="112" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="28" y="206" class="label">{t('2 · RESET ALL', '2 · 恢复全部')}</text>
-            <text x="28" y="232" class="detail">{t('Settings → Storage', '设置 → 存储')}</text>
-            <text x="28" y="256" class="detail">{t('the page becomes defaults', '这张纸变回默认值')}</text>
-            <text x="28" y="280" class="detail red">{t('model setups forgotten', '模型设置忘掉了')}</text>
+            <rect x="10" y="108" width="280" height="58" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="22" y="126" class="label">{t('2 · RESET ALL', '2 · 恢复全部')}</text>
+            <text x="22" y="144" class="mono">modelSetups: <tspan id="sp-r2" fill={phase >= 2 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 2 ? '0' : '2'}</tspan></text>
+            <text x="22" y="160" class="tag">{t('Settings → Storage', '设置 → 存储')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="12" y="302" width="276" height="140" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="28" y="326" class="label">{t('3 · DELETE THE ROW', '3 · 删掉那一行')}</text>
-            <text x="28" y="352" class="mono">DELETE FROM documents</text>
-            <text x="28" y="374" class="mono">WHERE key='settings:app'</text>
-            <text x="28" y="398" class="detail">{t('the setup guide runs again', '设置向导会重跑')}</text>
-            <text x="28" y="422" class="detail red">{t('model setups forgotten', '模型设置忘掉了')}</text>
+            <rect x="10" y="170" width="280" height="64" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="22" y="188" class="label">{t('3 · DELETE THE ROW', '3 · 删掉那一行')}</text>
+            <text x="22" y="206" class="mono">modelSetups: <tspan id="sp-r3" fill={phase >= 3 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 3 ? '0' : '2'}</tspan></text>
+            <text x="22" y="222" class="tag">{t('row removed · guide runs empty', '那一行删了 · 向导从空白重跑')}</text>
           {/if}
-          {#if phase >= 4}
-            <text x={W / 2} y="464" text-anchor="middle" class="detail">{t('All three leave the keys in the Keychain.', '三条路都把钥匙留在钥匙串。')}</text>
-            <text x={W / 2} y="492" text-anchor="middle" class="detail">{t('One page holds every switch this book met.', '这本书的每个开关，都在这张纸上。')}</text>
-          {/if}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: docs/settings.md.', '出处：docs/settings.md。')}</text>
+          <rect x="10" y="240" width="280" height="42" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="22" y="258" class="label">{t('KEYCHAIN · VoxtNew · keys: 2', '钥匙串 · VoxtNew · keys: 2')}</text>
+          <text x="22" y="276" class="mono">{t('llm.openai · asr.whisper · unchanged', 'llm.openai · asr.whisper · 不变')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: docs/settings.md. Values constructed.', '出处：docs/settings.md。数值构造。')}</text>
         {/if}
       {/if}
       {#if !reduced}
-        <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? (step === 5 ? 8 : LP_PHONE[step]) : 20} />
+        <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? (step === 5 || step === 6 ? 8 : LP_PHONE[step]) : 20} />
       {/if}
     </svg>
   </div>

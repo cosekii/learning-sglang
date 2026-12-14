@@ -17232,3 +17232,18 @@ build 137、transcript 8 steps、mobile、zh-check、deep-check、readability �
 - **12 项 24/24**：1 动机=2（本节收「把纸找回来」）；2 不假设=2；3 数字来源=2（无派生数字，脚注 `docs/settings.md（Rolling back）`）；4 图自说话=2（图像代理遮掉 caption 仍答对三条结果）；5 颜色一义=2（accent=回来，eos=忘掉）；6 同布局对比=2（三条同尺寸栏＋同尺寸结果格）；7 相连=2（接第 6 步，末句收全书）；8 无修辞=2；9 深度说明=2（deep 写明 source 的 either-way 只指无备份两路）；10 事实=2（`Voxt/docs/settings.md:53-56`）；11 中文=2；12 deep 完整=2（一句话／图上／代码里／下一步齐全）。**内容洞 0，最终显示洞 0。**
 - **限制**：R1／R3／R6 与冷读用的是模型代理和机械探针，不是真实儿童；本模型无图像输入，四张 PNG 由 `qwen2.5vl:7b` 代理读，**未由我目检**；reviewer 也已说明 build 与 PNG 未由其独立完成。证据 `.bot/out/voxt149-probe/report.json`、`.bot/out/voxt149-coldread/coldread.json`、`shots/voxt149/{s7-en,s7-zh}-{desktop,phone}.png`。
 - 下一单元：Voxt-150（meeting-summary-and-export Step 1 自动链缺少动机和触发点）。
+
+### 2026-12-14 04:1x 复审整改二：手机纵向、R6 机制动画、冷读证据（仍 Voxt-149）
+
+- **① 手机纵向（EVAL:167）**：Step 7 手机重做成紧凑三行记录，手机 viewBox 高 680→**300**，`LoopProgress` 在手机第 7 步移到右上（`y=8`），不再压底部。实测（`.bot/out/voxt149-geometry/geom.mjs`，viewport 844，final phase）：
+  - 360 en：SVG top 254.078 / bottom 581.25 / height 327.172；caption top 594.234 / bottom 716.031；controls top 587.844 / **bottom 792.406**；doc 844；`modelSetups` 机制对象 top 332.493。
+  - 360 zh：SVG top 242.078 / bottom 581.25 / height 339.172；caption 594.234–716.031；controls 587.844–**792.406**；doc 844。
+  - 390 en／zh：SVG top 227.078 / bottom 581.25 / height 354.172；caption 594.234–716.031；controls 587.844–**792.406**；doc 844。
+  - 430 en／zh：SVG top 225.734 / bottom 618.547 / height 392.813；caption 631.531–753.328；controls 625.141–**829.703**；doc 881。
+  - 六组 caption top 与 controls bottom 全部 ≤844（430 最紧 829.703）。字号未缩小，手机正文仍 11px／mono 10.5px；`mobile` 360/390/430 无出界。430 的 doc 881 只是 caption 下方留白/脚注，caption+controls 均在首屏。
+- **② R6 机制动画**：报告里旧的「结果卡出现」不算机制。新版每行是同一张 `settings:app` 记录，`modelSetups` 字段在相位里真的变值——恢复 `— → 2`（备份有 2）、恢复全部 `2 → 0`、删行 `2 → 0` 且该行 `present → removed`；`KEYCHAIN` 记录恒定 `keys: 2`、`llm.openai · asr.whisper`。探针 `.bot/out/voxt149-probe/probe.mjs` 现断言每个组合：sp-r1 `—`→`2`、sp-r2 `2`→`0`、sp-r3 `2`→`0`，且 keys 行与 `keys: 2` 标签在各相完全相同。覆盖 EVAL:90 要求六组合（English desktop、中文 desktop、中文 390 × 直接 `?step=7` 与「前一步→本步」），**6/6 PASS**、exit 0；`report.json` 存各相数值。
+- **③ 冷读证据修复**：旧 `coldread.mjs` 用 `'\\n'` 字面量切分，`stage` 为空，纯文字读者只拿到 caption，所以之前 text-zh 的 Delete 结论不可用。现改为按 `**On stage.**` 后的 `- ` 行提取，**断言 stage 非空且含 `1 ·`／`2 ·`／`3 ·`**（当前 854 字符），并生成**只含 canvas 的裁剪图**（`shots/voxt149/s7-{en,zh}-canvas.png`，caption 已排除）供图像模型读。重跑（`qwen3:30b…` 文字、`qwen2.5vl:7b` 看裁剪图）：text-en、text-zh、vlm-en 三种都把三条路答对（恢复回来、恢复全部/删行忘掉、钥匙留钥匙串，HOLES NONE）；vlm-zh 的 MAP 也全对，但把钥匙说成「删行会弄丢」，与同图标签 `keys: 2 · 三种办法都不变` 冲突，属弱视觉模型对右对齐小字的误读，被两个文字代理和 R6 探针的恒定 keys 值反驳。**仍未跑真实儿童、未由真人复读**。
+- **④ 评分（诚实口径）**：机械项 R2=2（readability 无 >1 新术语）、R4=2（readability 0；en 13/7 词、zh 22/13 字、各 2 句）、R5=2（本步无大数字，脚注给来源）；R6=2（上条六组合二态）；R1、R3 仅有**模型代理**证据（text-en/text-zh/vlm-en 正确），**真实儿童冷读未跑，按 EVAL:20,63-65 不算已确立**，因此不写「易读 12/12」。12 项里 1、2、3、5、6、7、8、9、10、11、12 可给 2；**第 4 项（图自说话）只有 vlm-en 代理支持，真实读者未验，不确立**；**内容洞 0 也未确立**（取决于真实冷读）。最终显示洞 0（几何探针 + mobile + transcript + R6 探针机械通过）。
+- **⑤ 硬门（改后全部实跑）**：build 137 页；transcript 7 steps 无 flag；readability 0；mobile 英文全章与 `STEP=7 LANG=zh` 三宽通过；geometry 六组通过；R6 探针 6/6；deep-check 7 steps ok；zh-check all clear；`git diff --check`；第 1 本零 diff。deep／MDX 已补「每行一张独立记录、modelSetups 计数值、keys: 2 恒定、counts 为构造」。
+- 证据：`.bot/out/voxt149-geometry/report.json`、`.bot/out/voxt149-probe/report.json`、`.bot/out/voxt149-coldread/{coldread.json,coldread.mjs,crop.mjs}`、`shots/voxt149/{s7-en,s7-zh}-{desktop,phone,canvas}.png`。
+- **Voxt-149 保持开放**；下一单元仍 Voxt-150。
