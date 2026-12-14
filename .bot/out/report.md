@@ -17407,3 +17407,16 @@ build 137、transcript 8 steps、mobile、zh-check、deep-check、readability �
 - **硬门（全部实跑，`BOOK=voxt ONLY=15`）**：`npm run build` 137 页；`transcript` 8 steps 无 flag；`mobile` 与 `STEP=1 LANG=zh mobile` 360/390/430 无 layout break；`readability STEP=1` 0；`deep-check 15` ok（8 steps）；`zh-check` all clear；14 组几何/ARIA；`git diff --check`；第 1 本零 diff。
 - **限制**：本模型**无图像输入**，PNG 由视觉代理读、未目检；**真实儿童冷读仍未运行**（EVAL §0/§3 未完全满足，交协调）。临时 `astro.config.mjs` 覆盖跑完**已还原**，提交无 config 改动。
 - **Voxt-150 复审三已推，finding 保持开放待协调复审**。下一单元：**Voxt-151**（同 Step 1 的 constructed 先用后解释）。
+
+### 2026-12-14 05:46 d · Voxt-151（Ch.15 Step 1：constructed 首次出现即用大白话解释）
+
+- **finding**：Voxt-151（P1 · meeting-summary-and-export Step 1 constructed 先用后解释 · 固定 `bdd7fa42` 源码复核，开放）。原开场 `a new constructed Thursday-plan meeting` 直到章末「构造的部分」才说明是编的，首次读者可能当成真实录音。
+- **修法（最小改动，只动首次出现处，后文保留简写）**：
+  - 桌面舞台标签：`THE STORED TRANSCRIPT · a constructed Thursday-plan meeting (invented, not a real recording)`；中文 `存好的终稿 · 新构造的周四计划会（本章编的，不是真实录音）`，紧贴术语给同义大白话。
+  - 手机舞台标签：`STORED · CONSTRUCTED (INVENTED, NOT REAL)`；中文 `存好的终稿 · 构造例（本章编的，非真实录音）`。
+  - ARIA `ariaLabels[0]` 桌面/手机 en+zh 均在首句加「constructed meaning invented for this chapter, not a real recording」/「构造例：本章编的，不是真实录音」。
+  - 深入讲解 en/zh 第 1 步「舞台上」首条：桌面与 deep 同时标出 constructed 的释义（EVAL:148 的 new constructed example 要求）。
+- **实跑硬门（`BOOK=voxt ONLY=15`，dev 4326）**：`npm run build` 137 页通过；`transcript` 8 steps，无 caption/overlap/边缘/脚注/圆点 flag，Step 1 舞台可见 `a constructed Thursday-plan meeting (invented, not a real recording)`；`mobile STEP=1` en 与 `LANG=zh` 在 360/390/430 均 `no layout breaks`；`readability STEP=1` ok（0 problem）；`git diff --check` 干净；仅 4 个文件改动（component、deep en/zh、transcript），第 1 本零 diff。
+- **截图**：`.bot/out/d151-shots/{en,zh}-{desktop,phone}.png`（step=1，1800ms 等转场）。本模型**无图像输入**，PNG 未目检，交主人做最终视觉判断；真实儿童冷读未运行。
+- **环境备注**：本 clone 原 `node_modules` 是指向协调树 `learning-sglang/node_modules` 的软链，落在沙箱可写区外，`astro build` 重优化 deps 时报 EPERM；已把 `node_modules` 复制成本工作区实目录（194M→204M，gitignore 不跟踪），未改协调树。
+- **Voxt-151 已修并推，finding 保持开放待协调复审**。下一单元：**Voxt-152**（同章 Steps 2–6 五个 cap 的性质与用途）。

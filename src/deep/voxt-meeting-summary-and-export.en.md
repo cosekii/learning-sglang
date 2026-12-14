@@ -4,7 +4,7 @@
 
 ### On the stage
 
-- The top panel is **the stored transcript**. It is a new constructed Thursday-plan meeting, not Ch. 14's budget example: five lines, each with a time and a speaker tag — `Me` (grey, you on the mic) and `Speaker 1` (amber, the other side). A line under the rows says it can still mishear a name and has no title or summary yet, which is why the two jobs run.
+- The top panel is **the stored transcript**. It is a new constructed Thursday-plan meeting — constructed meaning invented for this chapter, not recorded from a real meeting — not Ch. 14's budget example: five lines, each with a time and a speaker tag — `Me` (grey, you on the mic) and `Speaker 1` (amber, the other side). A line under the rows says it can still mishear a name and has no title or summary yet, which is why the two jobs run.
 - Two boxes appear one at a time: **CORRECT · runs by itself** (fixes misheard words) and **SUMMARIZE · runs by itself** (writes a title and to-dos).
 - Two more appear below, marked **you click**: **ASK** (questions about the meeting) and **EXPORT** (clipboard or file); on phones they share one line, `ASK · EXPORT · you click`.
 - The chain line: `transcript → correct → summary · runs by itself`, and the boundary: a failed correction still leads to a summary — it reads the recognised text. Phones omit this boundary line to keep the stage on one screen.

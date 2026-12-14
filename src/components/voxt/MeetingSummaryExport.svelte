@@ -64,10 +64,10 @@
   const recordLineSum = recordLineRunes.join(' + ');
   const recordRunes = recordLineRunes.reduce((n, c) => n + c, 0) + recordNewlines;
   const ariaLabels: { en: string; zh: string; phoneEn?: string; phoneZh?: string }[] = [{
-    en: 'The picture builds in order: a stored transcript of five lines, each with a speaker tag, noted as still able to mishear a name and having no title or summary yet. Two boxes appear one at a time, correct and summarize, then two more marked you click, ask and export. A chain line says transcript to correct to summary runs by itself; another says it starts after the final pass only if the auto-summary switch is on; a failed correction still leads to a summary, and two lines list the chapter\'s eight steps.',
-    zh: '画面按顺序形成：一份存好的五行终稿，每行带说话人标签，并标出还可能听错名字、还没有标题和总结。两个框逐个出现：纠正、总结；再出现两个写着你点的框：追问、导出。一行链说明终稿到纠正到总结自己跑，另一行说明会后那一遍跑完、自动总结开关打开时才跑；纠正失败也照常总结，最后两行列出本章八步。',
-    phoneEn: 'The picture builds in order: a stored transcript of five lines, each with a speaker tag, noted as still able to mishear a name and having no title or summary yet. Two boxes appear one at a time, correct and summarize, then a line marks ask and export as you click. A chain line says transcript to correct to summary runs by itself; another says it starts after the final pass only if the auto-summary switch is on.',
-    phoneZh: '画面按顺序形成：一份存好的五行终稿，每行带说话人标签，并标出还可能听错名字、还没有标题和总结。两个框逐个出现：纠正、总结；再一行标出追问、导出要你点。一行链说明终稿到纠正到总结自己跑，另一行说明会后那一遍跑完、自动总结开关打开时才跑。',
+    en: 'The picture builds in order: a constructed stored transcript of five lines — constructed meaning invented for this chapter, not a real recording — each with a speaker tag, noted as still able to mishear a name and having no title or summary yet. Two boxes appear one at a time, correct and summarize, then two more marked you click, ask and export. A chain line says transcript to correct to summary runs by itself; another says it starts after the final pass only if the auto-summary switch is on; a failed correction still leads to a summary, and two lines list the chapter\'s eight steps.',
+    zh: '画面按顺序形成：一份存好的五行终稿（构造例：本章编的，不是真实录音），每行带说话人标签，并标出还可能听错名字、还没有标题和总结。两个框逐个出现：纠正、总结；再出现两个写着你点的框：追问、导出。一行链说明终稿到纠正到总结自己跑，另一行说明会后那一遍跑完、自动总结开关打开时才跑；纠正失败也照常总结，最后两行列出本章八步。',
+    phoneEn: 'The picture builds in order: a constructed stored transcript of five lines — constructed meaning invented for this chapter, not a real recording — each with a speaker tag, noted as still able to mishear a name and having no title or summary yet. Two boxes appear one at a time, correct and summarize, then a line marks ask and export as you click. A chain line says transcript to correct to summary runs by itself; another says it starts after the final pass only if the auto-summary switch is on.',
+    phoneZh: '画面按顺序形成：一份存好的五行终稿（构造例：本章编的，不是真实录音），每行带说话人标签，并标出还可能听错名字、还没有标题和总结。两个框逐个出现：纠正、总结；再一行标出追问、导出要你点。一行链说明终稿到纠正到总结自己跑，另一行说明会后那一遍跑完、自动总结开关打开时才跑。',
   }, {
     en: 'The picture builds in order: the stored transcript before correction, five lines, line 1 with the misheard Preeya. The five lines pack into one batch: the LINES row reads 5 ≤ 250, and the RUNES row reads 24 + 28 + 21 + 12 + 21 = 106 ≤ 20,000, so one request. A rune is one character; a space or punctuation mark counts too, and the count is text only, with no speaker labels or times. The request goes out as one list of line number and text, with the dictionary riding along, Preeya to Priya. After correction the answer fixes Preeya to Priya but leaves line 4 out, and the stored transcript changes only that one word. A last line says a failed batch keeps its lines and the rest land in one save.',
     zh: '画面按顺序形成：纠正前存好的终稿，五行，第 1 行是听错的 Preeya。五行打进一批：行那行读作 5 ≤ 250，正文字数那行读作 24 + 28 + 21 + 12 + 21 = 106 ≤ 20,000，所以一个请求。一个 rune 是一个字符，空格和标点也各算一个，这个数只算正文、不算说话人标签和时间。请求以一张清单发出，每条是行号和文字，词典跟着走，Preeya 改成 Priya。纠正后答案把 Preeya 改成 Priya，但漏了第 4 行；存回的终稿只改了那一个词。最后一行说失败的一批保留原文，其余批次一次存回。',
@@ -252,7 +252,7 @@
         <text x={phone ? 15 : W / 2} y={phone ? 36 : 50} text-anchor={phone ? 'start' : 'middle'} class="subtitle">{t('chain = jobs that run one after another', '链 = 一个接一个跑的活')}</text>
         {#if !phone}
           <rect x="20" y="70" width="680" height="176" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="40" y="96" class="label">{t('THE STORED TRANSCRIPT · a new constructed Thursday-plan meeting', '存好的终稿 · 本步新构造的周四计划会')}</text>
+          <text x="40" y="96" class="label">{t('THE STORED TRANSCRIPT · a constructed Thursday-plan meeting (invented, not a real recording)', '存好的终稿 · 新构造的周四计划会（本章编的，不是真实录音）')}</text>
           {#each meet as line, i}
             <text x="40" y={124 + i * 23} class="mono">{line.span} · {line.raw}</text>
             <rect x="596" y={111 + i * 23} width={line.sp === 'me' ? 40 : 84} height="19" rx="6" fill={spSoft(line.sp)} stroke={spColor(line.sp)} />
@@ -290,7 +290,7 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/meeting/manager_finalize.go; settings/meeting.go.', '出处：internal/meeting/manager_finalize.go；settings/meeting.go。')}</text>
         {:else}
           <rect x="15" y="50" width="270" height="106" rx="10" fill="var(--bg)" stroke="var(--fg)" data-role="stored-panel" />
-          <text x="30" y="64" class="label">{t('STORED · NEW CONSTRUCTED MEETING', '存好的终稿 · 新构造的会议')}</text>
+          <text x="30" y="64" class="label">{t('STORED · CONSTRUCTED (INVENTED, NOT REAL)', '存好的终稿 · 构造例（本章编的，非真实录音）')}</text>
           {#each meet as line, i}
             <text x="30" y={78 + i * 13} class="mono">{line.span} · {line.raw.length > 17 ? line.raw.slice(0, 16) + '…' : line.raw}</text>
             <text x="270" y={78 + i * 13} text-anchor="end" class="tagpill" fill={spColor(line.sp)}>{spName(line.sp)}</text>
