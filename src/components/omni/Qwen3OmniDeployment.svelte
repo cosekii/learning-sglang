@@ -135,7 +135,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [256, 820, 325, 560, 290, 290, 850, 980, 1050, 980][step] : [560, 600, 700, 480, 560, 600, 580, 650, 650, 680][step]);
+  const H = $derived(phone ? [256, 820, 325, 560, 290, 290, 290, 980, 1050, 980][step] : [560, 600, 700, 480, 560, 600, 580, 650, 650, 680][step]);
   const budgetSegments = [
     ...COLOCATED_STAGE_SHARES.flatMap((stage) => stage.name === 'thinker' ? [
       { name: 'thinker AR', percent: QWEN_THINKER_EFFECTIVE_AR_PERCENT, kind: 'stage' },
@@ -575,11 +575,22 @@
         <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '4/5 · CAPACITY · ADD ONE SPEECH PAIR' : '4 of 5 · CAPACITY · ADD ONE TALKER + CODE2WAV PAIR', phone ? '4/5 · 容量 · 增加一对语音副本' : '4/5 · 容量 · 增加一对 TALKER + CODE2WAV')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">running cap = {t('most requests one stage works on at once', '一个 stage 同时最多处理的请求数')}</text>
         <text x={phone ? 15 : 20} y="72" class="tag">replica = {t('another talker + code2wav pair', '另一对 talker + code2wav')}</text>
-        <text x={phone ? 15 : 20} y="95" class="tag">{t('blue = talker or speech pair · white box = GPU 0 stages', '蓝 = talker 或语音副本对 · 白框 = GPU 0 stages')}</text>
-        {#each phone ? [
-          { x: 15, y: 125, w: 270, h: 270, replica2: false },
-          { x: 15, y: 415, w: 270, h: 360, replica2: true },
-        ] : [
+        <text x={phone ? 15 : 20} y="95" class="tag">{t(phone ? 'blue = talker or speech pair' : 'blue = talker or speech pair · white box = GPU 0 stages', phone ? '蓝 = talker 或语音副本对' : '蓝 = talker 或语音副本对 · 白框 = GPU 0 stages')}</text>
+        {#if phone}
+          <rect x="15" y="105" width="270" height="54" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="25" y="121" class="rowlabel">DEFAULT SPEECH</text>
+          <text x="25" y="138" class="tag">GPU 0 · 2 encoders + thinker + code2wav</text>
+          <text x="25" y="154" class="tag strong" style="fill: var(--accent)">GPU 1 · talker_ar · cap = {QWEN_TALKER_MAX_RUNNING_REQUESTS}</text>
+          <rect x="15" y="165" width="270" height="85" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="25" y="178" class="rowlabel">REPLICA2</text>
+          <text x="25" y="195" class="tag">GPU 0 · 2 encoders + thinker</text>
+          <g opacity={phase >= 1 ? 1 : 0} style="transition: opacity 450ms">
+            <text x="25" y="212" class="tag" style="fill: var(--accent)">GPU 1 · talker_ar@r0 + code2wav@r0</text>
+            <text x="25" y="229" class="tag" style="fill: var(--accent)">GPU 2 · talker_ar@r1 + code2wav@r1</text>
+          </g>
+          <text data-cap-summary x="25" y="246" class="tag strong" opacity={phase >= 2 ? 1 : 0} style="transition: opacity 350ms">{t(`2 pairs · cap = ${QWEN_TALKER_MAX_RUNNING_REQUESTS} per talker · room ≠ requests/s`, `两对 · 每个 talker 上限 ${QWEN_TALKER_MAX_RUNNING_REQUESTS} · 容量 ≠ 每秒请求数`)}</text>
+        {:else}
+        {#each [
           { x: 20, y: 125, w: 320, h: 340, replica2: false },
           { x: 380, y: 125, w: 320, h: 340, replica2: true },
         ] as panel}
@@ -603,7 +614,8 @@
           {/if}
           <text x={panel.x + 25} y={panel.y + (phone ? (panel.replica2 ? 320 : 250) : 315)} class="tag strong" opacity={!panel.replica2 || phase >= 2 ? 1 : 0} style="transition: opacity 350ms">{panel.replica2 ? t('two pairs · same cap per talker', '两对副本 · 每个 talker 上限相同') : t('one talker · codec stays on GPU 0', '一个 talker · codec 留在 GPU 0')}</text>
         {/each}
-        <text x={W / 2} y={phone ? 790 : 520} text-anchor="middle" class="tag strong" opacity={phase >= 2 ? 1 : 0.12} style="transition: opacity 350ms">{phone ? t('caps = room, not requests / second', '上限 = 容量，不是每秒请求数') : t('Caps configure room; they do not measure completed requests per second.', '上限配置容量，不测量每秒完成多少请求。')}</text>
+        {/if}
+        {#if !phone}<text data-cap-summary x={W / 2} y="520" text-anchor="middle" class="tag strong" opacity={phase >= 2 ? 1 : 0.12} style="transition: opacity 350ms">{t('Caps configure room; they do not measure completed requests per second.', '上限配置容量，不测量每秒完成多少请求。')}</text>{/if}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('unchanged: preprocessing · 2 encoders · thinker · decode', '不变：preprocessing · 2 encoders · thinker · decode') : t('Unchanged: preprocessing · image_encoder · audio_encoder · thinker · decode', '不变：preprocessing · image_encoder · audio_encoder · thinker · decode')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Pairing keeps codec on one GPU; custom policies differ', '配对让 codec 留在一卡；自定义策略可能不同') : t('Default pairing keeps each codec stream on one GPU; a custom policy need not preserve it.', '默认配对让每路 codec 留在一卡；自定义策略不保证这种配对。')}</text>
       {:else if step === 7}
