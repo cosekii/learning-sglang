@@ -1,5 +1,18 @@
 # 第 13 章评分卡 · Deploy and tune Qwen3-Omni
 
+## 2026-12-14 协调固定复审 `9d625e9773e6` · Step 8 与 Step 7→8→9 接缝
+
+**Step 8 定点 GO；不扩成 Step 9、其他步或全章 verdict。** 易读 **12/12**、原十二项 **24/24**、新增内容洞 **0**、最终显示洞 **0**。Omni-148 的 Step 8 子项通过，但 Step 9 手机纵向断裂仍未修，finding 保持开放；Omni-149 也保持开放。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 内容洞 / 显示洞 |
+|---|---:|---|---:|---:|
+| 8 | 12 | 默认的一个 talker 让 code2wav 留 32 个状态位；replica2 的两个 talker 让每个 code2wav 各留 64 个，两个进程不共用状态池，也不代表速度翻倍。 | 24 | 0 / 0 |
+
+- 同一图保留 `32 × 1 = 32`、`2 talkers × 32 = 64`、两个独立进程／状态池、pool 满时退回 stateless left-context decoding，以及 slots 是容量而不是吞吐的边界。六条把上述对象混成 `32 × 2` 的探针断言属 stale-harness，已逐条驳回，不记内容洞。
+- 协调 Step 8 探针 **26 rows、0 个 scoped 失败行**，含英中 360／390／430 px、前步入口和 reduced motion；最低 **10.760416666666666 CSS px**，手机 controls 最大底边 **840.59375 < 844**。完整报告另有 Step 9 的既有 Omni-148 失败，不反向改变 Step 8 verdict。
+- 固定 build **137 页**、目标 readability／deep／zh／英中 mobile 通过；transcript 两次 SHA-256 同为 `f139403c56508394c5a4fd601282bdc9060c28752be77ed423b73192dc4a917f`。
+- 证据 `state/coord-1214-1121-review/fixed-review.md`、`omni-audit/`。独立冷读因 API key 未运行；真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。
+
 ## 2026-12-14 协调固定复审 `936748a416fd` · Step 6 与 Step 5→6→7 接缝
 
 **Omni-148 的 Step 6 子项已修复，finding 保持开放；Step 6 定点 GO；不扩成其他步或全章 verdict。** 易读 **12/12**、原十二项 **24/24**、新增内容洞 **0**、最终显示洞 **0**。Omni-149 保持开放。

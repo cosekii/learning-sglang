@@ -1,5 +1,18 @@
 # 第 2 章评分卡 · Memory for startup and runtime
 
+## 2026-12-14 协调固定复审 `53d3a7d1` · Step 6 与 Step 5→6 接缝
+
+**ML-174 关闭，Step 6 定点 GO；不扩成其他步或全章 verdict。** 易读 **12/12**、原十二项 **24/24**、新增内容洞 **0**、最终显示洞 **0**。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 内容洞 / 显示洞 |
+|---|---:|---|---:|---:|
+| 6 | 12 | 启动设置给 token 历史留了空间，但后面工作总共要 13 GB、只剩 11.7 GB 时，就有 1.3 GB 放不下；KV 尺寸通过不保证运行时一定够。 | 24 | 0 / 0 |
+
+- 构造例只给总需求 `G+A+D = 13 GB`，三个分项仍为未知；同一标尺保留 `R = 11.7 GB` 和红色短缺，推出 `13 − 11.7 = 1.3 GB`。caption、ARIA 与 deep 都把「可能不足」和「不是实测」说清，没有把构造例写成必然 OOM。
+- 审计 **14 entries、62 stage＋8 deep＋2 reduced states、48/48 机制检查、`failures=[]`**，最低 **10.99999390625 CSS px**，手机 controls 最大底边 **837.609375 < 844**。固定 build **137 页**、目标 readability／deep／zh／英中 mobile 通过。
+- 固定 transcript 文件与后续集成分支逐字相同，SHA-256 为 `29e74bc7908f0cd3f6b7e70ae7e436cdb165b7c9f3fb62662f5fd18718513b22`，与作者双跑值一致；协调另起的两次 dev-server 再生成均遇到通用 `animation did not reach the requested step's final phase`，不伪记为双跑通过。
+- 证据 `state/coord-1214-1121-review/fixed-review.md`、`ml174-audit/`、`ml02-transcript-1.log`、`ml02-transcript-2.log`。独立冷读因 API key 未运行；真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。
+
 ## 2026-11-26 协调复审 verdict
 
 固定 `c7d3d86` 的协调完整 EVAL 为 **GO**：R1–R5 **60/60**、机制 R6 **12/12**、R1–R6 **72/72**、原十个非视觉项 **120/120**、原 #4/#5 **24/24**、原十二项 **144/144**、未决内容洞 **0**。六步逐步均为 **10/10、2/2、12/12、24/24**。ML-03／28／30／39／40 全部关闭，不再修改本章内容、标题、replay、capture 或显存账范围；主人最终视觉与真实产品验收另计。
