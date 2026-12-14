@@ -37,6 +37,8 @@ const READ = `(() => {
     step: root?.getAttribute('data-animation-step'),
     finalPhase: root?.getAttribute('data-animation-final-phase'),
     caption: norm(document.querySelector('.caption')?.textContent),
+    consentFound: !!document.querySelector('[data-consent-box]'),
+    consentTicked: document.querySelector('[data-consent-box]')?.getAttribute('data-ticked') ?? null,
     texts,
     vizClip: vr ? { x: vr.x + window.scrollX, y: vr.y + window.scrollY, width: vr.width, height: vr.height, scale: 1 } : null,
   };
@@ -86,23 +88,32 @@ for (const c of COMBOS) {
 
     const earlyText = earlyState.texts.map((t) => t.text).join(' | ');
     const finalText = finalState.texts.map((t) => t.text).join(' | ');
+    const isZh = c.lang === 'zh';
     const hasPreeya = /Preeya/.test(earlyText);
     const hasConsequence = /leaves|走|进 zip/.test(earlyText);
-    const finalHasNever = /NEVER IN THE ZIP|永远没有/.test(finalText);
-    const finalHasAudio = /audio\/<id>\.wav|audio\/&lt;id&gt;\.wav/.test(finalText) || /audio\//.test(finalText);
+    const earlyConsentUnchecked = earlyState.consentFound && earlyState.consentTicked === 'false';
+    const finalHasDictionaryList = isZh ? /词条清单/.test(finalText) : /the dictionary list/.test(finalText);
+    const finalHasPromptsLine = isZh ? /自定义提示词 · 场景提示词/.test(finalText) : /custom prompt · scene prompts/.test(finalText);
+    const finalHasCounterexample = /Preeya/.test(finalText) && (isZh ? /进 zip/.test(finalText) : /leaves in the zip|leaves in zip/.test(finalText));
+    const finalHasJsonl = /entries\.jsonl/.test(finalText);
+    const finalHasManifest = /manifest\.json/.test(finalText);
+    const finalHasRejectedOldWording = !(isZh ? /词典词条/.test(finalText) : /dictionary terms/.test(finalText));
     const earlySet = new Set(earlyState.texts.map((t) => t.text));
     const added = [...new Set(finalState.texts.map((t) => t.text))].filter((t) => !earlySet.has(t));
-    const ok = hasPreeya && hasConsequence && finalHasNever && finalHasAudio && Number(earlyState.phase) < 2;
+    const ok = Number(earlyState.phase) < 2 && earlyConsentUnchecked && hasPreeya && hasConsequence
+      && finalHasDictionaryList && finalHasPromptsLine && finalHasCounterexample && finalHasJsonl && finalHasManifest && finalHasRejectedOldWording;
     if (!ok) failures++;
     results.push({
       combo: c.name, entry: c.entry, lang: c.lang, viewport: `${c.width}x${c.height}`,
       earlyPhase: earlyState.phase, finalPhase: finalState.phase,
+      earlyConsentTicked: earlyState.consentTicked,
       preConsentHasPreeya: hasPreeya, preConsentHasConsequence: hasConsequence,
-      finalHasNever, finalHasAudioZipRow: finalHasAudio,
+      finalHasDictionaryList, finalHasPromptsLine, finalHasCounterexample,
+      finalHasJsonl, finalHasManifest, finalHasRejectedOldWording,
       addedAtFinal: added, ok,
       screenshots: [`${outDir}/${c.name}-early.png`, `${outDir}/${c.name}-final.png`],
     });
-    console.log(`${ok ? 'ok  ' : 'FAIL'} ${c.name} · earlyPhase=${earlyState.phase} preConsentPreeya=${hasPreeya} consequence=${hasConsequence} finalNever=${finalHasNever} finalAudio=${finalHasAudio} · +${added.length} texts at final`);
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${c.name} · phase=${earlyState.phase} consentTicked=${earlyState.consentTicked} Preeya=${hasPreeya} cons=${hasConsequence} | list=${finalHasDictionaryList} prompts=${finalHasPromptsLine} example=${finalHasCounterexample} jsonl=${finalHasJsonl} manifest=${finalHasManifest} noOld=${finalHasRejectedOldWording} · +${added.length}`);
   } catch (e) {
     failures++;
     results.push({ combo: c.name, error: e.message, ok: false });

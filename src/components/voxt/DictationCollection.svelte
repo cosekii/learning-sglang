@@ -346,7 +346,7 @@
           <rect x="90" y="364" width="140" height="26" rx="6" fill="var(--bg)" stroke="var(--line)" />
           <text x="100" y="382" class="mono">{phase >= 2 ? VOXT_COLLECT_DEMO_ALIAS : ''}</text>
           <text x="250" y="382" class="detail muted">{t(`1–${VOXT_COLLECT_ALIAS_MAX} · A-Z a-z 0-9 - _`, `1–${VOXT_COLLECT_ALIAS_MAX} · A-Z a-z 0-9 - _`)}</text>
-          <rect x="36" y="400" width="18" height="18" rx="4" fill={phase >= 2 ? 'var(--accent)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--muted)'} />
+          <rect x="36" y="400" width="18" height="18" rx="4" data-consent-box data-ticked={phase >= 2 ? 'true' : 'false'} fill={phase >= 2 ? 'var(--accent)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--muted)'} />
           {#if phase >= 2}<text x="45" y="414" text-anchor="middle" class="tick">✓</text>{/if}
           <text x="64" y="414" class="detail">{t('I agree: recording · text · app info', '我同意：录音 · 文字 · 应用信息')}</text>
           <rect x="36" y="430" width="150" height="30" rx="8" fill={phase >= 3 ? 'var(--accent)' : 'var(--accent-soft)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
@@ -400,7 +400,7 @@
           <rect x="80" y="342" width="120" height="26" rx="6" fill="var(--bg)" stroke="var(--line)" />
           <text x="90" y="360" class="mono">{phase >= 2 ? VOXT_COLLECT_DEMO_ALIAS : ''}</text>
           <text x="210" y="360" class="detail muted">1–{VOXT_COLLECT_ALIAS_MAX}</text>
-          <rect x="28" y="378" width="18" height="18" rx="4" fill={phase >= 2 ? 'var(--accent)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--muted)'} />
+          <rect x="28" y="378" width="18" height="18" rx="4" data-consent-box data-ticked={phase >= 2 ? 'true' : 'false'} fill={phase >= 2 ? 'var(--accent)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--muted)'} />
           {#if phase >= 2}<text x="37" y="392" text-anchor="middle" class="tick">✓</text>{/if}
           <text x="56" y="392" class="detail">{t('I agree: recording · text · app info', '我同意：录音 · 文字 · 应用信息')}</text>
           <rect x="28" y="408" width="130" height="30" rx="8" fill={phase >= 3 ? 'var(--accent)' : 'var(--accent-soft)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />

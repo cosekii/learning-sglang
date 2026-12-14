@@ -89,7 +89,7 @@ The kept rows are shown on a page you review. Step 4 covers that page and the zi
 
 ### On the stage
 
-- The subtitle stays up from the first phase, before the consent box is ticked: `a prompt you typed: "Preeya" → that word leaves in the zip`. A prompt is the extra instruction saved in Settings; the settings snapshot copies it, so a word in it goes out even though the dictionary field does not.
+- The subtitle stays up from the first phase, before the consent box is ticked: `a prompt you typed: "Preeya" → that word leaves in the zip`. A prompt is the extra instruction saved in Settings; the settings snapshot copies it, so a word in it goes out even though the dictionary field does not. `127.0.0.1` is the local address from Ch. 5 Step 2 (the request stays on this Mac), and a `prompt` is the complete instructions and input defined in Ch. 6 Step 3.
 - A local page with three entries, each ticked; one is unticked and its row reads `left out · not packed`.
 - An alias field (`ljx`) and a consent box (`I agree: recording · text · app info`) are filled; the Pack button reads `Pack · 3 selected` before the untick and `Pack · 2 selected` after it.
 - The zip shows `audio/<id>.wav`, `entries.jsonl` and `manifest.json`; the manifest line reads `consent · counts · settings`, the hash line `SHA-256: recordings + entries.jsonl`, the entries line `entries: app · tab · rule · models · timings`, and the settings lines `settings: switches · languages · models`, `custom prompt · scene prompts` and `prompts may differ from an old entry`.

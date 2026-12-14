@@ -17965,46 +17965,37 @@ build 137、transcript 无差异、mobile、三步中文字号门、zh-check、r
 build 137、transcript 无差异、mobile、中文三宽字号门、zh-check、readability 6/8/9、deep-check 全过；教程源码与本报告同一 `[d]` 提交推送。
 无图像输入，以上为 DOM 几何/属性断言，真实儿童冷读与终验收待协调/主人；Voxt-154 保持开放，下一单元 Voxt-155。
 
-### 2026-12-14 12:30 d · Voxt-155 复审修正（Ch.25 `dictation-collection` Step 4 zip 隐私边界 + 完评）
+### 2026-12-14 12:45 d · Voxt-155 二次复审修正（顺序冷读 + 探针锁死）
 
-- **复审两项 blocking 的回应**：① 反例必须出现在 consent 之前；② 完整 R1–R6、冷读和动画矩阵未做，且旧报告把 R3/R5 写反。本提交把反例移到字幕（从 phase 0 起就在，早于 phase 2 的同意勾选），并补齐评估。`Voxt-155` 的隐私边界子项已修；本章其余易读缺口如实记录，`ready:false` 保持。
-- **选单元**：HEAD＝`398b2074` 修复后返工同一 scoped 单元，不换章、不重开 Voxt-154。
-- **源码复核（`sglang-omni origin/main`）**：`Voxt/scripts/collect-dictations.py:175-215` 的 `settings_snapshot` 注释写「Endpoints, dictionary terms and notes stay out」，但快照抄 `transcribe` 设置（`TRANSCRIBE_SETTINGS` 含 `prompt`，`:70`）和命中组的 `scenes[].prompt`（`:209`），写在提示词里的一个词照样进 `manifest.json`；`Voxt/docs/dictation-collection.md` 的「never holds · dictionary terms」只指结构化字段。
-- **① 反例移到 consent 之前（桌面与手机）**：Step 4 字幕由「local page · one zip」改为 `a prompt you typed: "Preeya" → that word leaves in the zip`（手机 `a typed prompt: "Preeya" → word leaves in zip`；中文「你打的提示词「Preeya」→ 这个词也会进 zip」），从 phase 0 起一直显示，早于 phase 2 的同意打勾。zip 面板的设置行改为 `settings: switches · languages · models`、`custom prompt · scene prompts`、`prompts may differ from an old entry`（去掉重复的 Preeya）；`NEVER IN THE ZIP` 第三行保持 `the dictionary list`，末行 `but a prompt you typed can still name a word`（去「like Preeya」，避免与字幕重复）。ARIA、双语 deep「图上是什么／On the stage」、「In code」、MDX 中英 Step 4 与生成的 transcript 同步：词条清单是结构化字段，设置快照里的提示词仍可写出一个词。
-- **① DOM 断言（新增 `.bot/out/voxt25-s4-probe.mjs`）**：每个组合等到 `data-animation-phase` 为 `0` 或 `1`，断言可见 SVG 文本同时含 `Preeya` 与后果词（`leaves`／`走`／`进 zip`）；再等到 `data-animation-phase == data-animation-final-phase`，断言出现 `NEVER IN THE ZIP` 与 `audio/<id>.wav`。结果 6 组全过（见矩阵）。
-- **② 完整易读评分（R3＝新词大白话，R5＝数字有感觉，已改正旧映射）**：
-  - R1 **2**：一句复述——「打包送录音前先勾要送的；词条清单不送，但你打的提示词里有 Preeya，这个词会一起进 zip。」
-  - R2 **1**：本步只有一个动作问题「什么进 zip」，但同屏新标签仍有 zip、manifest、SHA-256、entries.jsonl、alias、consent、custom prompt，超过 1 个新词。
-  - R3 **1**：`manifest`／`SHA-256`／`alias`／`consent` 由脚注当场解释，`entries.jsonl` 有 `one line per item`；但 `127.0.0.1`、`custom prompt`、`16 kHz mono PCM` 在本步舞台或 prose 没有大白话（只在 deep 抽屉或前章），算未解释的新词。
-  - R4 **2**：英文两句（11／16 词）、中文两句（≤25 字），`readability` 0 问题。
-  - R5 **2**：本步没有需要「感觉」的大数；`1–32` 是代号长度上下界、`16 kHz` 是录音采样单位，来源在 deep（`collect-dictations.py:322-532`）。不是把无关大数硬塞比较。
-  - R6 **2**：相位逐组出现（untick→alias／同意→Pack 计数→zip 文件与设置→NEVER 清单），焦点框跟随；早／末两态由 6 组 DOM 截图与文本差集证明（末态新增 19 条文本，含 `audio/<id>.wav`、`entries.jsonl`、`manifest.json`、`NEVER IN THE ZIP`）。
-  - **易读分 10/12**（R2、R3 各缺 1）。按 EVAL，Step 4 仍未达 12/12，故本章 `ready:false`，下一轮若要整步过关需做 R2／R3 收窄，不在本轮 Voxt-155 范围内冒充。
-- **② 冷读（只读前 3 步的读者，逐问核答）**：
-  - 「zip 里到底有什么？」→ 舞台三文件与哈希行回答，bootstrapped 自本步。
-  - 「为什么词条不进，Preeya 却会进？」→ 字幕与末行回答：词条清单是字段，提示词是另一份快照内容。
-  - 「Preeya 是谁？」→ 第 8 章词典例 `Preeya = Priya`，读过前文可知；本步不重复，不算新洞。
-  - **洞 1**：`LOCAL PAGE · 127.0.0.1` 没有白话解释「只有这台 Mac 能打开」。
-  - **洞 2**：舞臺说 `a prompt you typed`，但「prompt 是什么」只写在 deep 抽屉，transcript prose 没有给孩子一句白话。
-  - 共 **2 个冷读洞**，均非本轮隐私边界引入；记录在案，留给整步 R2／R3 收窄。
-- **② 动画证据矩阵（`.bot/out/voxt25-s4/` 12 张图 + `result.json`）**：
+- **两项收尾**：① 按 `sequential: all previous ready chapters + current transcript`（EVAL.md:183）重做冷读，撤回无依据的两个洞与 R3 扣分；② 给 consent 框加稳定 `data-consent-box`／`data-ticked`，探针改为锁死本次 finding 的每个字段。本提交含 deep 回指与组件 hook，不是 score-only。
+- **源码复核（`sglang-omni origin/main`）**：`Voxt/scripts/collect-dictations.py:175-215` 的 `settings_snapshot` 抄 `transcribe` 设置（含 `prompt`，`:70`）与命中组 `scenes[].prompt`（`:209`），所以提示词里的词会进 `manifest.json`；`Voxt/docs/dictation-collection.md` 的 `dictionary terms` 只指结构化字段。结论不变。
+- **① 顺序冷读（覆盖此前 ready 章 + 本步 transcript）**：
+  - `127.0.0.1`：`transcript/voxt/language-model-connection.md:35-53`（Ch. 5 Step 2）已写「127.0.0.1 时请求留在本机」，不是本步新词。
+  - `prompt`：`transcript/voxt/compose-and-cleanup.md:63-75`（Ch. 6 Step 3）已写 `prompt = the complete instructions and input`，不是本步新词。
+  - `16 kHz mono PCM`：Ch. 3 `microphone-to-voice-frames` 已讲清采样与 PCM16 帧。
+  - `Preeya`：Ch. 8 `personal-dictionary` 的 `Preeya = Priya` 例子，读过前文可知。
+  - 逐问核答：zip 内容（本步三文件＋哈希）、为何词条不进而 Preeya 进（本步字幕与末行）、Preeya 是谁（前章）均在本步或已过 ready 章找到答案。**冷读洞 0**，舞台不重复补这些定义。
+- **① 评分更正（R3＝新词大白话，R5＝数字有感觉）**：
+  - R1 **2**：「打包送录音前先勾要送的；词条清单不送，但你打的提示词里有 Preeya，这个词会一起进 zip。」
+  - R2 **1**：本步只有一个动作问题「什么进 zip」，但同屏仍带 zip／manifest／SHA-256／entries.jsonl／alias／consent／custom prompt 多个新标签，超过 1 个新词。
+  - R3 **2**：`manifest／SHA-256／alias／consent` 由脚注当场解释，`entries.jsonl` 有 `one line per item`；`127.0.0.1`（Ch.5 Step2）、`prompt`（Ch.6 Step3）、`PCM`（Ch.3）在顺序范围内已解释。
+  - R4 **2**：英文两句（11／16 词）、中文两句（≤25 字），readability 0。
+  - R5 **2**：本步无需要「感觉」的大数；`1–32` 是代号上下界、`16 kHz` 是录音单位，来源在 deep。
+  - R6 **2**：相位逐组 reveal，焦点框跟随；六组早／末两态与文本差集为证。
+  - **易读分 11/12**，只剩 **R2=1**。按 EVAL.md:61 两轮（修复＋复评）仍卡住，记录阻塞、本章保持 `ready:false`，换下一单元；**不把 Step 4 写成已通过**。
+- **① 12 项评分卡（0–24）**：动机 2、无假设 **2**（顺序范围已覆盖 `127.0.0.1`／`prompt`／`PCM`／`Preeya`）、数字有源 2、图自己说话 2、颜色一义 2、前后对比 2、步步相连 **1**（末步停在 never 清单，没有把问题交给下一章）、无修辞 2、深度说明 2、事实对 2、中文说人话 2、深入讲解完整 2 → **23/24**。仍非完成分（EVAL.md:7,61）。
+- **② 探针锁死本次 finding（`.bot/out/voxt25-s4-probe.mjs`）**：
+  - 给桌面与手机的同意框加 `data-consent-box` 与 `data-ticked={phase>=2}`。
+  - early（phase 0）：断言 `data-ticked="false"`（同意尚未勾选），且可见文本含 `Preeya` 与后果词（`leaves`／`走`／`进 zip`）。
+  - final：断言 `the dictionary list`／`词条清单`、`custom prompt · scene prompts`／`自定义提示词 · 场景提示词`、含 `Preeya` 且带 `leaves in the zip`／`进 zip`、`entries.jsonl`、`manifest.json` 全部在；并断言旧错词 `dictionary terms`／`词典词条` 不在。
+  - 六组（英中桌面 1440×900 ＋ 中文手机 390×844 × direct／prev）**6/6 通过、0 failure**；每组的 `consentTicked=false`、`list/prompts/example/jsonl/manifest=true`、`noOld=true`，结果与新 PNG 存在 `.bot/out/voxt25-s4/`。
+- **② 动画证据矩阵**：六组 early phase＝0、final phase＝5；末态较 phase 0 新增 19 条文本（`left out · not packed`、`ljx`、`Pack · 2 selected`、`audio/<id>.wav`、`entries.jsonl`、`manifest.json`、`SHA-256…`、`settings…`、`custom prompt · scene prompts`、`NEVER IN THE ZIP`、never 两行等）。PNG 12 张供协调／主人查看；本模型无图像输入，未写「已看图」。
+- **deep 回指**：双语 Step 4 `On the stage／图上是什么` 补一句：`127.0.0.1` 见 Ch. 5 Step 2，`prompt` 见 Ch. 6 Step 3；不改舞台文字，不重复定义。
+- **硬门（dev `http://localhost:4328/learning-sglang`，临时 `astro.config` 覆盖 cacheDir 与 `server.fs.allow` 跑完已还原；`src/voxt/chapters.ts` 临时 `ready:true` 跑门后已还原 `ready:false`）**：build **137 页**；transcript **4 steps** 无 flag、`transcript/voxt/dictation-collection.md` 与生成一致；readability **0**；`deep-check 25` ok；`zh-check` all clear；三宽 mobile **no breaks**；`STEP=4 LANG=zh` 三宽字号门通过；`git diff --check` 通过；第 1 本受保护英文路径零 diff。
+- **范围与限制**：只改 Voxt Ch.25 Step 4 的 deep、组件测试 hook 与探针；`transcript/README.md` 因 `ready:false` 已还原。未跑真实 Voxt／collector／模型／音频评测。
+- **保持开放**：`Voxt-155` 隐私边界子项已修、待协调复评；Step 4 易读 11/12 仅剩 R2，按两轮规则记录阻塞，本章 `ready:false`。下一单元 **Voxt-156（compose-and-cleanup Step 5）**。
 
-  | 组合 | 入口 | 早年相位 | 末相位 | 同意前有 Preeya＋后果 | 末态有 NEVER＋zip 文件 | 末态新增文本 |
-  |---|---|---|---|---|---|---|
-  | en desktop 1440×900 | `?step=4` | 0 | 5 | 是 | 是 | +19 |
-  | en desktop 1440×900 | step3→→ | 0 | 5 | 是 | 是 | +19 |
-  | 中文 desktop 1440×900 | `?step=4` | 0 | 5 | 是 | 是 | +19 |
-  | 中文 desktop 1440×900 | step3→→ | 0 | 5 | 是 | 是 | +19 |
-  | 中文手机 390×844 | `?step=4` | 0 | 5 | 是 | 是 | +19 |
-  | 中文手机 390×844 | step3→→ | 0 | 5 | 是 | 是 | +19 |
-
-  末态较 phase 0 新增的对象：`left out · not packed`、`ljx`、`Pack · 2 selected`、`audio/<id>.wav`、`16 kHz mono PCM`、`entries.jsonl`、`manifest.json`、`SHA-256…`、`entries…`、`settings…`、`custom prompt · scene prompts`、`prompts may differ…`、`NEVER IN THE ZIP`、两句 never 说明。机械门不替代观感，PNG 已存供协调／主人查看。
-- **② 12 项评分卡（0–24）**：动机 2、无假设 1（`127.0.0.1`／`prompt`／`PCM` 未全解释）、数字有源 2、图自己说话 2、颜色一义 2、前后对比 2（本步无 before/after，never／also 用同一布局并列）、步步相连 **1**（末步没有把问题交给下一章，停在 never 清单）、无修辞 2、深度说明 2、事实对 2、中文说人话 2、深入讲解完整 2 → **22/24**，加上易读 10/12 不构成整步通过。
-- **硬门（dev `http://localhost:4328/learning-sglang`，临时 `astro.config` 覆盖 cacheDir 与 `server.fs.allow` 跑完已还原；`src/voxt/chapters.ts` 临时 `ready:true` 跑门后已还原 `ready:false`）**：`npm run build` **137 页**；transcript **4 steps** 无 clipped／overlap／footnote-cross／超行，`transcript/voxt/dictation-collection.md` 已重生成；readability **0**；`deep-check 25` ok；`zh-check` all clear；三宽 mobile **no breaks**；`STEP=4 LANG=zh` 三宽字号门通过；`git diff --check` 通过；第 1 本受保护英文路径零 diff。
-- **范围与限制**：只改 Voxt Ch.25 Step 4；`transcript/README.md` 因 `ready:false` 已还原。本模型无图像输入，视觉观感仍以 PNG 交协调／主人；未跑真实 Voxt、collector、模型或音频评测。
-- **保持开放**：`Voxt-155` 隐私边界子项已修，finding 待协调复评；Step 4 易读 10/12（R2／R3）与 2 个冷读洞记录在案，本章因整章未达标准继续 `ready:false`。下一单元（最老无已推修复的开放 P1）为 **Voxt-156（compose-and-cleanup Step 5）**。
-
-**本轮总结（≤5 行）**：回应复审：把 `Preeya` 反例移到 Step 4 字幕、phase 0 起就在，早于同意勾选；zip 行与 never 行同步收窄，ARIA／双语 deep／MDX／transcript 一致，并加 DOM 断言（6 组全过）。
-完整 R1–R6（R3／R5 映射已改正）：易读 **10/12**（R2、R3 各缺 1），冷读 **2 洞**（`127.0.0.1`、`prompt`），12 项 **22/24**，原因写明；本章继续 `ready:false`。
-动画矩阵：英中桌面＋中文 390 px × direct／prev 六组，早相位 0、末相位 5，同意前均见 Preeya＋后果，末态均见 NEVER＋zip 文件，12 张 PNG 与 `result.json` 存 `.bot/out/voxt25-s4/`。
-硬门 build 137、transcript 4 步无 flag、readability 0、deep-check、zh-check、三宽 mobile 与中文字号门全过；教程源码、transcript、探针与本报告同一 `[d]` 提交推送；`Voxt-155` 待复评，下一单元 Voxt-156。
+**本轮总结（≤5 行）**：按 sequential 范围重做冷读：`127.0.0.1`（Ch.5 Step2）、`prompt`（Ch.6 Step3）、`PCM`（Ch.3）、`Preeya`（Ch.8）均已在前文解释，撤回 2 洞与 R3 扣分；易读改 **11/12**（仅 R2=1）、12 项 **23/24**。
+R2 按 EVAL 两轮规则记录阻塞，本章保持 `ready:false`，不写成通过；双语 deep 补 Ch.5 Step2／Ch.6 Step3 回指。
+探针加 `data-consent-box`／`data-ticked`，early 断言未勾选，final 断言词条清单、custom／scene prompts、Preeya 反例、entries.jsonl、manifest.json 全在且旧错词不在；六组 6/6、0 failure，新 PNG 与 result 存 `.bot/out/voxt25-s4/`。
+build 137、transcript 4 步无 flag、readability 0、deep-check、zh-check、三宽 mobile 与中文字号门全过；教程源码、deep、探针与本报告同一 `[d]` 提交推送；下一单元 Voxt-156。
