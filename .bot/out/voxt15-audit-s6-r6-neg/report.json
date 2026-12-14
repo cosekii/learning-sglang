@@ -1,0 +1,162 @@
+{
+  "rows": [
+    {
+      "name": "step6-en-desktop-direct",
+      "finalPhase": 12,
+      "budgetBottom": 647,
+      "captionTop": 708,
+      "docH": 900
+    },
+    {
+      "name": "step6-en-desktop-previous",
+      "finalPhase": 12,
+      "budgetBottom": 647,
+      "captionTop": 708,
+      "docH": 900
+    },
+    {
+      "name": "step6-zh-desktop-direct",
+      "finalPhase": 12,
+      "budgetBottom": 644,
+      "captionTop": 708,
+      "docH": 900
+    },
+    {
+      "name": "step6-zh-desktop-previous",
+      "finalPhase": 12,
+      "budgetBottom": 644,
+      "captionTop": 708,
+      "docH": 900
+    },
+    {
+      "name": "step6-zh-360-direct",
+      "finalPhase": 12,
+      "budgetBottom": 750,
+      "captionTop": 819,
+      "docH": 1069,
+      "reading": {
+        "budget": true,
+        "caption": true,
+        "controls": true,
+        "scrollY": 225,
+        "winH": 844,
+        "budgetTop": 411,
+        "budgetBottom": 525,
+        "captionTop": 594,
+        "controlsBottom": 792
+      }
+    },
+    {
+      "name": "step6-zh-360-previous",
+      "finalPhase": 12,
+      "budgetBottom": 750,
+      "captionTop": 819,
+      "docH": 1069,
+      "reading": {
+        "budget": true,
+        "caption": true,
+        "controls": true,
+        "scrollY": 225,
+        "winH": 844,
+        "budgetTop": 411,
+        "budgetBottom": 525,
+        "captionTop": 594,
+        "controlsBottom": 792
+      }
+    },
+    {
+      "name": "step6-zh-390-direct",
+      "finalPhase": 12,
+      "budgetBottom": 801,
+      "captionTop": 875,
+      "docH": 1125,
+      "reading": {
+        "budget": true,
+        "caption": true,
+        "controls": true,
+        "scrollY": 281,
+        "winH": 844,
+        "budgetTop": 395,
+        "budgetBottom": 520,
+        "captionTop": 594,
+        "controlsBottom": 792
+      }
+    },
+    {
+      "name": "step6-zh-390-previous",
+      "finalPhase": 12,
+      "budgetBottom": 801,
+      "captionTop": 875,
+      "docH": 1125,
+      "reading": {
+        "budget": true,
+        "caption": true,
+        "controls": true,
+        "scrollY": 281,
+        "winH": 844,
+        "budgetTop": 395,
+        "budgetBottom": 520,
+        "captionTop": 594,
+        "controlsBottom": 792
+      }
+    },
+    {
+      "name": "step6-zh-430-direct",
+      "finalPhase": 12,
+      "budgetBottom": 832,
+      "captionTop": 913,
+      "docH": 1163,
+      "reading": {
+        "budget": true,
+        "caption": true,
+        "controls": true,
+        "scrollY": 319,
+        "winH": 844,
+        "budgetTop": 375,
+        "budgetBottom": 513,
+        "captionTop": 594,
+        "controlsBottom": 793
+      }
+    },
+    {
+      "name": "step6-zh-430-previous",
+      "finalPhase": 12,
+      "budgetBottom": 832,
+      "captionTop": 913,
+      "docH": 1163,
+      "reading": {
+        "budget": true,
+        "caption": true,
+        "controls": true,
+        "scrollY": 319,
+        "winH": 844,
+        "budgetTop": 375,
+        "budgetBottom": 513,
+        "captionTop": 594,
+        "controlsBottom": 793
+      }
+    }
+  ],
+  "failures": [
+    "step6-en-desktop-direct: phase 12 budget arithmetic \"35 + 26 + 25 + 2 + 2 = 90 ≤ 6,000\" missing \"35 + 26 + 25 = 90\"",
+    "step6-en-desktop-direct: final budget sum \"35 + 26 + 25 + 2 + 2 = 90 ≤ 6,000\" missing \"35 + 26 + 25 = 90\"",
+    "step6-en-desktop-previous: phase 12 budget arithmetic \"35 + 26 + 25 + 2 + 2 = 90 ≤ 6,000\" missing \"35 + 26 + 25 = 90\"",
+    "step6-en-desktop-previous: final budget sum \"35 + 26 + 25 + 2 + 2 = 90 ≤ 6,000\" missing \"35 + 26 + 25 = 90\"",
+    "step6-zh-desktop-direct: phase 12 budget arithmetic \"35 + 26 + 25 + 2 + 2 = 90 ≤ 6,000\" missing \"35 + 26 + 25 = 90\"",
+    "step6-zh-desktop-direct: final budget sum \"35 + 26 + 25 + 2 + 2 = 90 ≤ 6,000\" missing \"35 + 26 + 25 = 90\"",
+    "step6-zh-desktop-previous: phase 12 budget arithmetic \"35 + 26 + 25 + 2 + 2 = 90 ≤ 6,000\" missing \"35 + 26 + 25 = 90\"",
+    "step6-zh-desktop-previous: final budget sum \"35 + 26 + 25 + 2 + 2 = 90 ≤ 6,000\" missing \"35 + 26 + 25 = 90\"",
+    "step6-zh-360-direct: phase 12 budget arithmetic \"35 + 26 + 25 + 2 + 2 = 90 ≤ 6,000\" missing \"35 + 26 + 25 = 90\"",
+    "step6-zh-360-direct: final budget sum \"35 + 26 + 25 + 2 + 2 = 90 ≤ 6,000\" missing \"35 + 26 + 25 = 90\"",
+    "step6-zh-360-previous: phase 12 budget arithmetic \"35 + 26 + 25 + 2 + 2 = 90 ≤ 6,000\" missing \"35 + 26 + 25 = 90\"",
+    "step6-zh-360-previous: final budget sum \"35 + 26 + 25 + 2 + 2 = 90 ≤ 6,000\" missing \"35 + 26 + 25 = 90\"",
+    "step6-zh-390-direct: phase 12 budget arithmetic \"35 + 26 + 25 + 2 + 2 = 90 ≤ 6,000\" missing \"35 + 26 + 25 = 90\"",
+    "step6-zh-390-direct: final budget sum \"35 + 26 + 25 + 2 + 2 = 90 ≤ 6,000\" missing \"35 + 26 + 25 = 90\"",
+    "step6-zh-390-previous: phase 12 budget arithmetic \"35 + 26 + 25 + 2 + 2 = 90 ≤ 6,000\" missing \"35 + 26 + 25 = 90\"",
+    "step6-zh-390-previous: final budget sum \"35 + 26 + 25 + 2 + 2 = 90 ≤ 6,000\" missing \"35 + 26 + 25 = 90\"",
+    "step6-zh-430-direct: phase 12 budget arithmetic \"35 + 26 + 25 + 2 + 2 = 90 ≤ 6,000\" missing \"35 + 26 + 25 = 90\"",
+    "step6-zh-430-direct: final budget sum \"35 + 26 + 25 + 2 + 2 = 90 ≤ 6,000\" missing \"35 + 26 + 25 = 90\"",
+    "step6-zh-430-previous: phase 12 budget arithmetic \"35 + 26 + 25 + 2 + 2 = 90 ≤ 6,000\" missing \"35 + 26 + 25 = 90\"",
+    "step6-zh-430-previous: final budget sum \"35 + 26 + 25 + 2 + 2 = 90 ≤ 6,000\" missing \"35 + 26 + 25 = 90\""
+  ]
+}

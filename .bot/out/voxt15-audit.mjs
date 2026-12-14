@@ -143,8 +143,9 @@ const openStep = async (page, view, entry, s) => {
     await page.goto(`${chapter}?step=${s}`);
   } else {
     await page.goto(`${chapter}?step=${s - 1}`);
-    await sleep(1200);
+    await waitFor(page, attrStep, String(s - 2), 14000);
     await page.press('ArrowRight');
+    await waitFor(page, attrStep, String(s - 1), 14000);
   }
 };
 
@@ -205,9 +206,8 @@ try {
       // A second mechanism state (mid-lap) so the R6 evidence has two visible snapshots.
       await waitFor(page, `(() => document.querySelector('.viz')?.getAttribute('data-animation-phase'))()`, '2', 18000);
       writeFileSync(join(out, `${name}-mid.png`), await page.screenshot());
-      await page.close();
 
-      if (seq.missing) { failures.push(`${name}: viz missing during sequence`); continue; }
+      if (seq.missing) { failures.push(`${name}: viz missing during sequence`); await page.close(); continue; }
       const seen = seq.seen || {};
       if (Number(seq.finalPhase) !== STEP6_FINAL) failures.push(`${name}: finalPhase ${seq.finalPhase} != ${STEP6_FINAL}`);
       for (let k = 0; k <= STEP6_FINAL; k++) if (!seen[k]) failures.push(`${name}: phase ${k} never observed`);
@@ -246,7 +246,8 @@ try {
       if (!(finalState.budgetSum || '').includes(EXPECTED_SUM)) failures.push(`${name}: final budget sum "${finalState.budgetSum}" missing "${EXPECTED_SUM}"`);
       if (!/newline|换行/.test(finalState.newlineText || '')) failures.push(`${name}: no +2 newline explanation ("${finalState.newlineText}")`);
       if (!/rune|字符/.test(finalState.runeText || '')) failures.push(`${name}: no rune gloss ("${finalState.runeText}")`);
-      if (!/space|空格|punct|标点/.test(finalState.runeText || '')) failures.push(`${name}: rune gloss omits spaces/punctuation ("${finalState.runeText}")`);
+      if (!/space|空格/.test(finalState.runeText || '')) failures.push(`${name}: rune gloss omits spaces ("${finalState.runeText}")`);
+      if (!/punct|标点/.test(finalState.runeText || '')) failures.push(`${name}: rune gloss omits punctuation ("${finalState.runeText}")`);
       if (finalState.rules?.length !== 3) failures.push(`${name}: three rules not on the stage (${finalState.rules?.length})`);
       else {
         const rules = finalState.rules.join(' ');
@@ -262,6 +263,8 @@ try {
 
       // Phone vertical budget: SVG, budget, caption, controls, document.
       if (view.phone) {
+        await waitFor(page, `(() => document.querySelector('.viz')?.getAttribute('data-animation-phase'))()`, String(STEP6_FINAL), 18000);
+        await sleep(150);
         const { budget, caption, controls, svg, docW, docH, winW, winH, head } = finalState;
         if (docW > winW + 1) failures.push(`${name}: horizontal scroll docW ${docW} > ${winW}`);
         if (!budget) failures.push(`${name}: budget rect missing`);
@@ -278,10 +281,44 @@ try {
         if (controls && controls.bottom > docH + 1) failures.push(`${name}: controls clipped (${controls.bottom} > doc ${docH})`);
         if (docH - winH > 420) failures.push(`${name}: document ${docH} is ${docH - winH}px past one screen (cap 420)`);
         if (caption && caption.h > 160) failures.push(`${name}: caption height ${caption.h} > 160`);
+
+        // One scroll position where the whole budget, caption and controls are visible together.
+        const ctxFirst = await page.evaluate(`(() => {
+          const r = (el) => (el ? el.getBoundingClientRect() : null);
+          const budget = r(document.querySelector('[data-budget]'));
+          const caption = r(document.querySelector('.caption'));
+          const controls = r(document.querySelector('.controls'));
+          if (!budget || !caption || !controls) return { missing: true };
+          const top = Math.min(budget.top, caption.top, controls.top);
+          const bottom = Math.max(budget.bottom, caption.bottom, controls.bottom);
+          const maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+          return { top, bottom, span: bottom - top, maxScroll, scroll: Math.min(Math.max(0, top - 40), maxScroll) };
+        })()`);
+        if (ctxFirst.missing) failures.push(`${name}: reading-context rects missing`);
+        else {
+          if (ctxFirst.span > winH) failures.push(`${name}: budget+caption+controls span ${Math.round(ctxFirst.span)} > ${winH}`);
+          await page.evaluate(`window.scrollTo(0, ${Math.round(ctxFirst.scroll)})`);
+          await sleep(180);
+          const ctx = await page.evaluate(`(() => {
+            const r = (el) => (el ? el.getBoundingClientRect() : null);
+            const budget = r(document.querySelector('[data-budget]'));
+            const caption = r(document.querySelector('.caption'));
+            const controls = r(document.querySelector('.controls'));
+            const fully = (x) => !!x && x.top >= -1 && x.bottom <= innerHeight + 1;
+            return { budget: fully(budget), caption: fully(caption), controls: fully(controls), scrollY: Math.round(scrollY), winH: innerHeight,
+              budgetTop: budget ? Math.round(budget.top) : null, budgetBottom: budget ? Math.round(budget.bottom) : null,
+              captionTop: caption ? Math.round(caption.top) : null, controlsBottom: controls ? Math.round(controls.bottom) : null };
+          })()`);
+          if (!ctx.budget) failures.push(`${name}: budget not fully visible at reading scroll (${JSON.stringify(ctx)})`);
+          if (!ctx.caption) failures.push(`${name}: caption not fully visible at reading scroll (${JSON.stringify(ctx)})`);
+          if (!ctx.controls) failures.push(`${name}: controls not fully visible at reading scroll (${JSON.stringify(ctx)})`);
+          writeFileSync(join(out, `${name}-reading.png`), await page.screenshot());
+          finalState.reading = ctx;
+        }
       }
 
-      if (NEGATIVE) failures.push(`${name}: NEGATIVE control expected (${EXPECTED_SUM})`);
-      rows.push({ name, finalPhase: seq.finalPhase, budgetBottom: finalState.budget?.bottom, captionTop: finalState.caption?.y, docH: finalState.docH });
+      await page.close();
+      rows.push({ name, finalPhase: seq.finalPhase, budgetBottom: finalState.budget?.bottom, captionTop: finalState.caption?.y, docH: finalState.docH, reading: finalState.reading });
     }
   }
 } finally {

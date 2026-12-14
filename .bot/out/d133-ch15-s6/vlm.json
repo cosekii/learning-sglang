@@ -1,0 +1,35 @@
+{
+  "model": "qwen2.5vl:7b",
+  "reviews": [
+    {
+      "tag": "en-desktop-final",
+      "file": "step6-en-desktop-direct-final.png",
+      "zh": false,
+      "answer": "The text in the \"ASK · PICKING WINDOWS\" section is clearly visible and does not overlap or leave its box. The budget and request details are legible, with the text \"BUDGET + REQUEST\" and the associated scores and calculations clearly displayed."
+    },
+    {
+      "tag": "zh-desktop-final",
+      "file": "step6-zh-desktop-direct-final.png",
+      "zh": true,
+      "answer": "根据图片，预算和请求那一段文字没有文字互相盖住、超出方框或小到看不清。这段文字位于图片的下方，内容清晰可见。"
+    },
+    {
+      "tag": "zh-390-final",
+      "file": "step6-zh-390-direct-final.png",
+      "zh": true,
+      "answer": "这张截图中没有文字互相盖住、超出边框或小到看不清的情况。所有文字都清晰可见，布局合理。"
+    },
+    {
+      "tag": "zh-390-mid",
+      "file": "step6-zh-390-direct-mid.png",
+      "zh": true,
+      "answer": "这一帧显示了一段中文教程，内容涉及会议终稿再加工的步骤。图片中没有文字互相盖住、超出边框或小到看不清的情况。"
+    },
+    {
+      "tag": "zh-390-reading",
+      "file": "step6-zh-390-direct-reading.png",
+      "zh": true,
+      "answer": "根据图片内容，整块预算框、caption 段落和底部步骤控件在同一屏里完整看到。没有文字互相盖住、被裁掉或小到看不清的情况。"
+    }
+  ]
+}
