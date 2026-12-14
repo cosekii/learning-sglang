@@ -1,5 +1,19 @@
 # 第 13 章评分卡 · Deploy and tune Qwen3-Omni
 
+## 2026-12-14 协调固定复审 `e072842c` · Omni-131 Step 4 与 Step 3→4→5 接缝
+
+**Step 4 scoped NO-GO；不扩成其他步或全章 verdict。** 易读 **11/12**、原十二项 **22/24**、内容洞 **2**、最终显示洞 **0**。统一分母、逐段内容账和 94%／6% 的边界已补齐，但 **Omni-131 保持开放**，只收窄到配置状态与换例接缝，不新增重复 finding。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 内容洞 / 显示洞 |
+|---|---:|---|---:|---:|
+| 4 | 11 | 把整张 H100 分成 100 份：thinker 的 78 份留下 5 份给 encoder 工作，73 份给 AR；表格其余份额合计后，还有 6 份没有声明用途。 | 22 | 2 / 0 |
+
+- 两个保留内容洞：① 台上 `explicit AR fraction … · unset` 没有直白说出**本例就是 unset**，以及默认 unset 与显式 0.78／0.73 三条分支的区别；深入讲解虽有说明，首次读图仍会把当前配置与条件分支混在一起。② Step 3 是 H200／TP2／GPU 4、5、2，Step 4 在同样的 `2 of 5 · PLACEMENT` 标题下换成整卡 H100，却没有在图上或 caption 明说**新的 TP1 同卡示例**；深入讲解的 `colocated config` 不能完全补上这一步接缝。
+- 独立冷读另提的术语、`100−94=6`、reserve 内容和 Step 4→5  outgoing question 经协调逐项复核：本步已有 94% 算式、6% 非实测空闲说明、encoder reserve 与两个 2% 的区分；深入讲解也明确 unset、显式分支及 TP1 同卡条件，因此不把这些重复算成额外内容洞。真实儿童冷读仍未运行。
+- 固定审计 **18 entries、50 stage states（含 2 reduced）、8 drawer states、failures=[]**；最低桌面字 **13.5078125 CSS px**，最低手机字 **10.760416666666666 CSS px**，手机 controls 最大底边 **840.59375 < 844**。英中桌面与手机终相实图无新增裁切、碰撞或横溢；共享 `loops` 问题仍归 Omni-149，不在本 scoped 审计重复计洞。
+- 固定 build **137 页**；transcript 两次 SHA-256 同为 `838b629a76c2b4dbdbec5a35874054b3d6c86559c9feeb55fb994a75e6e39d2c`；Step 4 readability、整章 deep-check、zh-check、英中 360／390／430 px mobile 与 `git diff --check` 全过。第 1 本受保护路径零 diff。
+- 公开实现核对支持 94% 申报、`78%−5=73%`、encoder reserve 与未声明 6% 的机制解释；真实模型／GPU／部署和辅助技术验证未运行。证据 `state/coord-1214-1441-review/fixed-review.md`、`omni131-report.json`、两张终相图。
+
 ## 2026-12-14 作者 scoped 复审 · Omni-133 Step 7
 
 **Scoped GO，不扩成其他步、全章或协调 verdict；Omni-133 保持开放。** 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
