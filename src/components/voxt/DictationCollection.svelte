@@ -42,8 +42,8 @@
     en: 'The picture builds in order: the database file with a read-only lock; rows queue up; each row moves to a verdict chip and a counter. One finished Transcribe row with text and a recording reads IN; four other rows read left out with reasons: not Transcribe, imported from Voxt 1.x, not done, and no saved recording. The counters show one in and four left out.',
     zh: '画面按顺序形成：带只读锁的数据库文件；一行行记录进入队列；每行走到一个判定小框并更新计数。一行完成、有文字、有录音的 Transcribe 判为「收」；另外四行判为「不收」并给出原因：不是 Transcribe、从旧版 Voxt 导入、没完成、没存录音。计数显示收 1 条、不收 4 条。',
   }, {
-    en: 'The picture builds in order: the local page lists three entries, each ticked; one entry is unticked; an alias is typed and the consent box is ticked, covering the recording, text and app info; Pack becomes enabled; the zip fills with audio/<id>.wav, entries.jsonl and manifest.json. The manifest holds hashes for the recordings and entries.jsonl, and the current settings, including any custom prompt you typed. A last line lists what is never in the zip: the dictionary list itself (not every use of a word, since a typed prompt can still contain one), plus selected text, Translate/Rewrite, notes, meetings, provider addresses, API keys and errors.',
-    zh: '画面按顺序形成：本机页面列出三个条目，先都勾上；取消勾选其中一个；填上代号、勾选同意，授权范围是录音、文字和应用信息；Pack 变成可点；zip 里同时出现 audio/<id>.wav、entries.jsonl 和 manifest.json。manifest 存的是录音和 entries.jsonl 的哈希，以及当前设置，包括你打的自定义提示词；最后一行列出 zip 里永远没有的东西：词条清单本身（不是每个词都不出现，因为提示词里仍可能带着一个），以及选中的文字、翻译/改写、备注、会议、服务地址、API key 和错误信息。',
+    en: 'The picture builds in order. The subtitle stays up from the start, before the consent box: a prompt you typed with `Preeya` leaves that word in the zip. Then the local page lists three entries, each ticked; one entry is unticked; an alias is typed and the consent box is ticked, covering the recording, text and app info; Pack becomes enabled; the zip fills with audio/<id>.wav, entries.jsonl and manifest.json. The manifest holds hashes for the recordings and entries.jsonl, and the current settings, including the custom prompt and the matched scene prompts. A last line lists what is never in the zip: the dictionary list itself (not every use of a word, since a prompt you typed can still contain one), plus selected text, Translate/Rewrite, notes, meetings, provider addresses, API keys and errors.',
+    zh: '画面按顺序形成。字幕从一开始、勾同意之前就在：你打的提示词里有「Preeya」，这个词会进 zip。然后本机页面列出三个条目，先都勾上；取消勾选其中一个；填上代号、勾选同意，授权范围是录音、文字和应用信息；Pack 变成可点；zip 里同时出现 audio/<id>.wav、entries.jsonl 和 manifest.json。manifest 存的是录音和 entries.jsonl 的哈希，以及当前设置，包括自定义提示词和命中的场景提示词；最后一行列出 zip 里永远没有的东西：词条清单本身（不是每个词都不出现，因为打的提示词里仍可能带着一个），以及选中的文字、翻译/改写、备注、会议、服务地址、API key 和错误信息。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -326,7 +326,7 @@
         {/if}
       {:else if step === 3}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('PICK, PACK, SEND', '挑一挑，打包，送出')}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('a local page · one zip in Downloads', '本机页面 · 一个 zip 进下载')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{phone ? t('a typed prompt: "Preeya" → word leaves in zip', '你打的提示词「Preeya」→ 这个词也会进 zip') : t('a prompt you typed: "Preeya" → that word leaves in the zip', '你打的提示词「Preeya」→ 这个词也会进 zip')}</text>
         {#if !phone}
           <rect x="20" y="80" width="380" height="380" rx="12" fill="var(--bg)" stroke="var(--line)" />
           <text x="36" y="106" class="label">{t('LOCAL PAGE · 127.0.0.1', '本机页面 · 127.0.0.1')}</text>
@@ -367,8 +367,8 @@
             <text x="436" y="300" class="detail">{t('SHA-256: recordings + entries.jsonl', 'SHA-256：录音 + entries.jsonl')}</text>
             <text x="436" y="320" class="detail muted">{t('entries: app · tab · rule · models · timings', 'entries：app · 标签 · 规则 · 模型 · 计时')}</text>
             <text x="436" y="340" class="detail">{t('settings: switches · languages · models', '设置：开关 · 语言 · 模型')}</text>
-            <text x="436" y="358" class="detail">{t('custom prompt: "Preeya"', '自定义提示词：「Preeya」')}</text>
-            <text x="436" y="376" class="detail muted">{t('scene prompts · may differ from an old entry', '场景提示词 · 可能和旧条目不同')}</text>
+            <text x="436" y="358" class="detail">{t('custom prompt · scene prompts', '自定义提示词 · 场景提示词')}</text>
+            <text x="436" y="376" class="detail muted">{t('prompts may differ from an old entry', '提示词可能和旧条目不同')}</text>
           {:else}
             <text x="436" y="150" class="detail muted">{t('nothing packed yet', '还没打包')}</text>
           {/if}
@@ -377,7 +377,7 @@
             <text x={W / 2} y="466" text-anchor="middle" class="cut">{t('NEVER IN THE ZIP', 'ZIP 里永远没有')}</text>
             <text x={W / 2} y="486" text-anchor="middle" class="detail">{t('selected text · Translate/Rewrite · notes · meetings', '选中的文字 · 翻译/改写 · 备注 · 会议')}</text>
             <text x={W / 2} y="504" text-anchor="middle" class="detail">{t('the dictionary list · provider addresses · API keys · errors', '词条清单 · 服务地址 · API key · 错误信息')}</text>
-            <text x={W / 2} y="522" text-anchor="middle" class="detail">{t('but a typed prompt can still name a word, like Preeya', '但你打的提示词仍可能带着一个词，比如 Preeya')}</text>
+            <text x={W / 2} y="522" text-anchor="middle" class="detail">{t('but a prompt you typed can still name a word', '但你打的提示词仍可能带着一个词')}</text>
           {/if}
           <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('manifest = contents list · SHA-256 = file fingerprint · alias = nickname · consent = agree to share', 'manifest = 清单 · SHA-256 = 文件指纹 · alias = 昵称 · consent = 同意分享')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: scripts/collect-dictations.py:322-532; docs/dictation-collection.md.', '出处：scripts/collect-dictations.py:322-532；docs/dictation-collection.md。')}</text>
@@ -421,8 +421,8 @@
             <text x="30" y="656" class="detail">{t('SHA-256: recordings + entries.jsonl', 'SHA-256：录音 + entries.jsonl')}</text>
             <text x="30" y="678" class="detail muted">{t('entries: app · tab · rule · models', 'entries：app · 标签 · 规则 · 模型')}</text>
             <text x="30" y="700" class="detail">{t('settings: switches · languages · models', '设置：开关 · 语言 · 模型')}</text>
-            <text x="30" y="722" class="detail">{t('custom prompt: "Preeya"', '自定义提示词：「Preeya」')}</text>
-            <text x="30" y="744" class="detail muted">{t('scene prompts · may differ', '场景提示词 · 可能不同')}</text>
+            <text x="30" y="722" class="detail">{t('custom prompt · scene prompts', '自定义提示词 · 场景提示词')}</text>
+            <text x="30" y="744" class="detail muted">{t('prompts may differ from an old entry', '提示词可能和旧条目不同')}</text>
           {:else}
             <text x="30" y="520" class="detail muted">{t('nothing packed yet', '还没打包')}</text>
           {/if}
@@ -430,7 +430,7 @@
             <text x="150" y="790" text-anchor="middle" class="cut">{t('NEVER IN THE ZIP', 'ZIP 里永远没有')}</text>
             <text x="150" y="812" text-anchor="middle" class="detail">{t('selected text · Translate/Rewrite', '选中的文字 · 翻译/改写')}</text>
             <text x="150" y="834" text-anchor="middle" class="detail">{t('notes · meetings · the dictionary list · keys · errors', '备注 · 会议 · 词条清单 · 钥匙 · 错误')}</text>
-            <text x="150" y="856" text-anchor="middle" class="detail">{t('but a typed prompt can still name a word, e.g. Preeya', '但你打的提示词仍可能带一个词，比如 Preeya')}</text>
+            <text x="150" y="856" text-anchor="middle" class="detail">{t('but a prompt you typed can still name a word', '但你打的提示词仍可能带着一个词')}</text>
           {/if}
           <text x={W / 2} y={H - 40} text-anchor="middle" class="footnote">{t('manifest = zip contents · SHA-256 = fingerprint', 'manifest = zip 清单 · SHA-256 = 指纹')}</text>
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('alias = 1–32 letters/digits/-_ · consent = agree', 'alias = 1–32 字母/数字/-_ · consent = 同意')}</text>

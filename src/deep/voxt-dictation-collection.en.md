@@ -89,11 +89,11 @@ The kept rows are shown on a page you review. Step 4 covers that page and the zi
 
 ### On the stage
 
+- The subtitle stays up from the first phase, before the consent box is ticked: `a prompt you typed: "Preeya" → that word leaves in the zip`. A prompt is the extra instruction saved in Settings; the settings snapshot copies it, so a word in it goes out even though the dictionary field does not.
 - A local page with three entries, each ticked; one is unticked and its row reads `left out · not packed`.
 - An alias field (`ljx`) and a consent box (`I agree: recording · text · app info`) are filled; the Pack button reads `Pack · 3 selected` before the untick and `Pack · 2 selected` after it.
-- The zip shows `audio/<id>.wav`, `entries.jsonl` and `manifest.json`; the manifest line reads `consent · counts · settings`, the hash line `SHA-256: recordings + entries.jsonl`, the entries line `entries: app · tab · rule · models · timings`, the settings lines `settings: switches · languages · models`, `custom prompt: "Preeya"` and `scene prompts · may differ from an old entry`.
-- The `Preeya` line shows that a prompt you typed is copied into the manifest and can name a term; that word is there even though the dictionary field is not.
-- A last line lists what is never in the zip: the dictionary list itself (the terms, aliases and notes field), selected text, Translate/Rewrite, notes, meetings, provider addresses, API keys and errors, plus a note that a typed prompt can still name a word.
+- The zip shows `audio/<id>.wav`, `entries.jsonl` and `manifest.json`; the manifest line reads `consent · counts · settings`, the hash line `SHA-256: recordings + entries.jsonl`, the entries line `entries: app · tab · rule · models · timings`, and the settings lines `settings: switches · languages · models`, `custom prompt · scene prompts` and `prompts may differ from an old entry`.
+- A last line lists what is never in the zip: the dictionary list itself (the terms, aliases and notes field), selected text, Translate/Rewrite, notes, meetings, provider addresses, API keys and errors, plus a note that a prompt you typed can still name a word.
 
 ### The numbers on the stage
 
