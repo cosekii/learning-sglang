@@ -16987,3 +16987,21 @@ R3 洞：`speech-to-text`、`when · now`、第 1 步词与 `loops`；VLM 中文
 最终 build 137、transcript 4 步、readability 1/2、mobile EN＋ZH、deep-check 44、zh-check 全过；冷读 EN/ZH Q1–Q3 全对。
 R1–R2–R4–R5–R6=2、R3 按点名术语=2；残余 `dictation/row/run` 未单独白话，严口径 11/12，已如实记录。
 已推 `[d]` 提交；截图 `.bot/out/d13-notes-step2/en-phone-s2-{p2,final}.png`；Ch.44 仍 `ready:false`。
+
+## lane d · 2026-12-13 23:55 · Voxt-133 返工：三条挑窗规则、CJK 例、首问无问答
+
+- **起点与单元**：`9e5d02d6`（＝origin/tutorials），工作树干净。按 direction.md 23:20 段回 **Voxt-133**（Ch.15 `meeting-summary-and-export` Step 6），只做这一个 scoped 单元。提交 `a7fb3f51` 已推 `origin/tutorials`。
+- **修的 finding**：Voxt-133（P1，开放）。2026-12-13 补充的三项全部落台：① 不再无条件写 top 3，改成三条规则并标出本步走 ③（装得下 → 全部；问整场 → 首尾；其余 → 按词频、同分靠前、取前三）；② 新增 CJK 例：问题 `发送文件` 贡献整词加 `发送／送文／文件` 三个二元组，一个窗里各出现一次得分 `1+1+1+1=4`，由 `cjkTerms` 从字符串推导，不是手写结果；③ 明写「第一问没有更早的问答」，请求行从无条件的 earlier Q&A 改为 `(none on the first question)`。
+- **改动文件**：`src/components/voxt/MeetingSummaryExport.svelte`（Step 6 桌面与手机两版：规则条、CJK 行、请求行、预算/合并保留、手机行距与 LoopProgress 重排；caption、ARIA、motion frames 同步）；`src/deep/voxt-meeting-summary-and-export.{en,zh}.md`（一句话、舞台、代码节；补 CJK 与首问，改正旧的「pin 与 current 行号相同」说法）；`src/pages/voxt/ch/meeting-summary-and-export.mdx`（英中出处段同步）；`transcript/voxt/meeting-summary-and-export.md` 重生成。
+- **版本桥**：舞台仍照本章 pin `a6e2fc6d`（6,000 上限与合并按 rune）；当前 main 已改成按词（`compose.Words`，`followup.go:87-98`），deep 明写这是 pin 的规则、不是当前的，避免旧账互相打架。
+- **硬门（本轮实跑，dev 4324）**：`npm run build` 137 页通过；`ONLY=15 BOOK=voxt transcript` → 8 steps，无 caption/越界/重叠/脚注/文本规则报错；`ONLY=15 BOOK=voxt mobile` 与 `ONLY=15 STEP=6 LANG=zh BOOK=voxt mobile` 均 `no layout breaks at 360, 390, 430 px`；`BOOK=voxt deep-check 15` ok（8 步）；`ONLY=15 BOOK=voxt zh-check` all clear；`ONLY=15 STEP=6 BOOK=voxt readability` 0 机械问题。
+- **几何/DOM 证据**（1440×900 桌面；手机 390/360；EN/ZH；`geometry.json`）：终相 `data-animation-phase=11` 等于 final；早相（约 0.8 s）phase 1、scores=0、budget=false，终相 scores=6、budget=true，证明本步分数逐窗出现、预算后现；桌面 0 文本重叠、0 越出舞台，最小可见字号 10.5 用户单位（stage 540.3/560 ≈ 0.965，折算 ≈10.1 CSS px）；手机 390/360 四组均 0 重叠、0 越界，CJK 行在台。
+- **易读分（Step 6）12/12**：R1=2，小学生复述「挑窗有三种办法：短的整段读，问整场的读头尾，其余挑重复你的词最多的三段」；R2=2（本步只讲挑窗一条机制）；R3=2（window、score、rune 均在前步或本步有白话；CJK 例说明整词与二元组）；R4=2（caption 2 句，英文第二句 14 词、中文第二句 20 字）；R5=2（90 与 6,000 同台，算式可核）；R6=2（逐窗分值、top 高亮、并列与预算按相位出现）。评分卡 24/24；洞 0。
+- **未跑/残余**：真实儿童冷读、真人目检未跑；本模型无图像输入，只能用 transcript、DOM、几何与截图文件，不声称「已看图/视觉通过」；截图 `.bot/out/d133-ch15-s6/{en,zh}-{desktop,phone390}.png`。Ch.15 原为 `ready:true`，本次不改变 ready 状态。
+- **后续**：按 direction.md 依次 Voxt-145→146→147→148→149→150→151→152→153→154，一次一个 scoped 单元；finding 不自行关闭。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-133（Ch.15 Step 6）：台上改成三条挑窗规则并标出 ③，补 CJK `发送文件` 整词＋三元组得分 4，明写首问无更早问答；caption/ARIA/deep 英中同步。
+硬门全过：build 137、transcript 8 steps、mobile EN 全章＋ZH Step 6、zh-check、deep-check 8、readability Step 6 零机械问题；桌面/手机 0 重叠 0 越界，桌面折算最小字 ≈10.1 CSS px。
+易读 12/12、评分卡 24/24、洞 0；真实儿童冷读与真人目检未跑，本模型无图像输入，不写「已看图」。
+提交 `a7fb3f51` 已推 origin/tutorials；截图与几何证据在 `.bot/out/d133-ch15-s6/`。
+下一单元按既定顺序 Voxt-145。
