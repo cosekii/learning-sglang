@@ -17872,3 +17872,19 @@ build 137、transcript 无差异、readability 6/8/9、deep-check、三宽手机
 重探针 en/zh × 360/390/430 × direct/prev 共 36 组全部 controlsBottom ≤844、无出界、无文字重叠；最紧 en 430 Step 9 = 843.0。
 build 137、transcript 无差异、mobile、三步中文字号门、zh-check、readability 6/8/9、deep-check 全过；教程源码与本报告同一 `[d]` 提交。
 无图像输入，纵向仅几何/DOM 探针，真实儿童冷读与终验收待协调/主人；Voxt-154 保持开放，下一单元 Voxt-155。
+
+### 2026-12-14 10:28 d · Voxt-154 手机 focus 框与 Step 8 剪贴板回归修复
+
+- **复审来源（两项 blocking，均来自 live DOM 几何）**：① 手机 focus 矩形 3 单位描边压到可见文字：Step 6 phase0 顶边 `y=32` 压副标题、末相顶边 `y=158` 压 `SAVED ON THE ROW`、底边 `y=316` 压来源脚注；Step 8 phase0 顶边压副标题；Step 9 phase0 顶边压副标题、末相底边 `y=268` 压第一条来源脚注。旧探针只查文本对文本，漏了「形状压文字」。② Step 8 手机剪贴板删掉了 `00:40 Speaker 1 she…` 那行，输入仍显示两行、`:803` 仍说「两个按钮读同样的行」，与前一句「没删记录」矛盾。
+- **① focus 框**：按复审允许的「repair or suppress」，手机分支对 Steps 6/8/9 不再画 `.motion-focus`（`{#if focus && !(phone && (step===5||step===7||step===8))}`），桌面保留；各相位的机制 reveal（`phase >= n` 逐块出现）不变。焦点高亮只在桌面出现，手机不压文字。
+- **② 剪贴板第二行**：Step 8 手机重排为 H 仍 326：存稿框 34–96、复制面板 100–176（含 `00:05 Me can Priya…`、`-> Priya 周四能来吗`、`00:40 Speaker 1 she…`、格式说明）、Save 180–214、Markdown 218–276、标签 290、脚注 310。存稿与剪贴板两行都在。
+- **DOM 断言（已加入探针）**：给桌面和手机的存稿行加 `data-stored-row`、剪贴板内容行加 `data-clip-row`；断言每一步的存稿时间前缀集合等于剪贴板时间前缀集合。Step 8：桌面 en/zh `stored=["00:05","00:40"] clip=["00:05","00:40"]`，手机 en/zh 三宽两入口同样两行一致。
+- **扩展探针（`scripts/lib/browser.mjs`）**：除纵向（controlsBottom ≤844、maxTextBottom ≤H）和文本重叠外，新增「focus 矩形 3 单位描边 vs 每个可见 text bbox」检查，遍历所有相位。en/zh × 360/390/430 × Steps 6/8/9 × direct/prev 共 **36** 组，加桌面 Step 8 断言 **2** 组 = **38 runs，FAILS 0**：所有组 `focusEver=false`（手机 6/8/9 无 focus 框，故无边框压字）、`edge=0`、`ov=0`、`controlsBottom ≤844`、Step 8 存稿=剪贴板。
+- **硬门重跑（dev `http://localhost:4328/learning-sglang`）**：build **137 页**；transcript **9 steps 无 flag、无生成差异**；mobile **no breaks**；Steps 6/8/9 中文三宽 **no breaks**；zh-check **all clear**；readability 6/8/9 **0 问题**；deep-check **ok**。
+- **限制**：无图像输入，focus/剪贴板均以 DOM 几何与属性断言为准（非人眼、非真人小孩）；本轮只动 Steps 6/8/9 手机分支；Steps 2–5、7 的手机 H 与焦点不在本次复审点名范围。
+- **保持开放**：`Voxt-154` 待协调复评；下一单元 Voxt-155。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-154 两项回归：手机 Steps 6/8/9 不再画 focus 框（桌面保留，机制 reveal 不变），避免描边压副标题/标签/脚注；Step 8 手机恢复 `00:40` 剪贴板行并给存稿/剪贴板行加 `data-stored-row`/`data-clip-row`，断言两处两行一致。
+扩展探针新增 focus 描边 vs 文本检查，en/zh × 360/390/430 × 6/8/9 × direct/prev + 桌面 Step 8 = 38 runs，FAILS 0（focusEver=false、edge=0、ov=0、controlsBottom ≤844、stored=clip）。
+build 137、transcript 无差异、mobile、中文三宽字号门、zh-check、readability 6/8/9、deep-check 全过；教程源码与本报告同一 `[d]` 提交推送。
+无图像输入，以上为 DOM 几何/属性断言，真实儿童冷读与终验收待协调/主人；Voxt-154 保持开放，下一单元 Voxt-155。

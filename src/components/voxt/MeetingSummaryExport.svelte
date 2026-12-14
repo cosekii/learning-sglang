@@ -760,8 +760,8 @@
         {#if !phone}
           <rect x="20" y="70" width="680" height="140" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="40" y="94" class="label">{t('THE STORED LINES · TWO BUTTONS', '存好的行 · 两个按钮')}</text>
-          <text x="40" y="120" class="mono">00:05 · Me · can Priya join Thursday</text>
-          <text x="40" y="142" class="mono">00:40 · Speaker 1 · she reviews the budget first · +3 {t('more', '行')}</text>
+          <text x="40" y="120" class="mono" data-stored-row="1">00:05 · Me · can Priya join Thursday</text>
+          <text x="40" y="142" class="mono" data-stored-row="2">00:40 · Speaker 1 · she reviews the budget first · +3 {t('more', '行')}</text>
           <rect x="480" y="108" width="90" height="30" rx="8" fill="var(--bg)" stroke="var(--fg)" />
           <text x="525" y="128" text-anchor="middle" class="detail">{t('Copy', '复制')}</text>
           <rect x="586" y="108" width="94" height="30" rx="8" fill="var(--bg)" stroke="var(--fg)" />
@@ -770,9 +770,9 @@
           {#if phase >= 1}
             <rect x="20" y="222" width="680" height="136" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
             <text x="40" y="248" class="label blue">{t('COPY → THE CLIPBOARD · PLAIN TEXT', '复制 → 剪贴板 · 纯文本')}</text>
-            <text x="40" y="274" class="mono">00:05 Me can Priya join Thursday</text>
+            <text x="40" y="274" class="mono" data-clip-row="1">00:05 Me can Priya join Thursday</text>
             <text x="52" y="296" class="mono">{t('-> ', '-> ')}Priya 周四能来吗</text>
-            <text x="40" y="318" class="mono">00:40 Speaker 1 she reviews the budget first</text>
+            <text x="40" y="318" class="mono" data-clip-row="2">00:40 Speaker 1 she reviews the budget first</text>
             <text x="40" y="344" class="detail">{t('time · name · text; a stored translation takes the next line, started by -> (constructed)', '时间 · 名字 · 文字；译文在下一行，以 -> 开头（构造例）')}</text>
           {/if}
           {#if phase >= 2}
@@ -792,38 +792,39 @@
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/meeting/export.go; Voxt/meetings_detail_controller.go.', '出处：internal/meeting/export.go；Voxt/meetings_detail_controller.go。')}</text>
         {:else}
-          <rect x="15" y="36" width="270" height="74" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="30" y="50" class="label">{t('THE STORED LINES', '存好的行')}</text>
-          <rect x="150" y="38" width="54" height="18" rx="6" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="177" y="51" text-anchor="middle" class="detail">{t('Copy', '复制')}</text>
-          <rect x="208" y="38" width="60" height="18" rx="6" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="238" y="51" text-anchor="middle" class="detail">{t('Save…', '导出…')}</text>
-          <text x="30" y="72" class="mono">00:05 · Me · can Priya…</text>
-          <text x="30" y="86" class="mono">00:40 · Speaker 1 · she…</text>
-          <text x="30" y="102" class="detail">{t('both read the same stored lines', '两个按钮读同样的行')}</text>
+          <rect x="15" y="34" width="270" height="62" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="30" y="48" class="label">{t('THE STORED LINES', '存好的行')}</text>
+          <rect x="150" y="36" width="54" height="18" rx="6" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="177" y="49" text-anchor="middle" class="detail">{t('Copy', '复制')}</text>
+          <rect x="208" y="36" width="60" height="18" rx="6" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="238" y="49" text-anchor="middle" class="detail">{t('Save…', '导出…')}</text>
+          <text x="30" y="64" class="mono" data-stored-row="1">00:05 · Me · can Priya…</text>
+          <text x="30" y="78" class="mono" data-stored-row="2">00:40 · Speaker 1 · she…</text>
+          <text x="30" y="92" class="detail">{t('both read the same stored lines', '两个按钮读同样的行')}</text>
           {#if phase >= 1}
-            <rect x="15" y="114" width="270" height="74" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
-            <text x="30" y="128" class="label blue">{t('COPY → CLIPBOARD · PLAIN TEXT', '复制 → 剪贴板 · 纯文本')}</text>
-            <text x="30" y="144" class="mono">00:05 Me can Priya…</text>
-            <text x="42" y="158" class="mono">-> Priya 周四能来吗</text>
-            <text x="30" y="176" class="detail">{t('time·name·text; -> next line (constructed)', '时间·名字·文字；译文下一行（构造）')}</text>
+            <rect x="15" y="100" width="270" height="76" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
+            <text x="30" y="114" class="label blue">{t('COPY → CLIPBOARD · PLAIN TEXT', '复制 → 剪贴板 · 纯文本')}</text>
+            <text x="30" y="128" class="mono" data-clip-row="1">00:05 Me can Priya…</text>
+            <text x="42" y="142" class="mono">-> Priya 周四能来吗</text>
+            <text x="30" y="156" class="mono" data-clip-row="2">00:40 Speaker 1 she…</text>
+            <text x="30" y="170" class="detail">{t('time·name·text; -> next line (constructed)', '时间·名字·文字；译文下一行（构造）')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="15" y="192" width="270" height="34" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="208" class="detail">{t('SAVE… named from the title column', '导出… 名字取自标题列')}</text>
-            <text x="30" y="222" class="mono">Thursday plan.txt</text>
+            <rect x="15" y="180" width="270" height="34" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="196" class="detail">{t('SAVE… named from the title column', '导出… 名字取自标题列')}</text>
+            <text x="30" y="210" class="mono">Thursday plan.txt</text>
           {/if}
           {#if phase >= 3}
-            <rect x="15" y="230" width="270" height="60" rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="30" y="244" class="label">{t('THE .md VARIANT · # and **', 'Markdown 版 · # 和 **')}</text>
-            <text x="30" y="258" class="mono"># Thursday plan</text>
-            <text x="30" y="272" class="mono">**00:05** Me can Priya…</text>
-            <text x="30" y="286" class="mono">&gt; Priya 周四能来吗</text>
+            <rect x="15" y="218" width="270" height="58" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="30" y="232" class="label">{t('THE .md VARIANT · # and **', 'Markdown 版 · # 和 **')}</text>
+            <text x="30" y="246" class="mono"># Thursday plan</text>
+            <text x="30" y="260" class="mono">**00:05** Me can Priya…</text>
+            <text x="30" y="274" class="mono">&gt; Priya 周四能来吗</text>
           {/if}
           {#if phase >= 4}
-            <text x="30" y="304" class="detail">{t('me → Me · s1 → Speaker 1 · -> txt, > md', 'me → Me · s1 → Speaker 1 · -> 是 txt，> 是 md')}</text>
+            <text x="30" y="290" class="detail">{t('me → Me · s1 → Speaker 1 · -> txt, > md', 'me → Me · s1 → Speaker 1 · -> 是 txt，> 是 md')}</text>
           {/if}
-          <text x={W / 2} y={H - 6} text-anchor="middle" class="footnote">{t('Sources: export.go.', '出处：export.go。')}</text>
+          <text x={W / 2} y={H - 8} text-anchor="middle" class="footnote">{t('Sources: export.go.', '出处：export.go。')}</text>
         {/if}
       {:else if step === 8}
         <text x={phone ? 15 : W / 2} y={phone ? 18 : 27} text-anchor={phone ? 'start' : 'middle'} class="title">{phone ? t('ONE ROW · FOUR JOBS', '一行 · 四个活') : t('ONE MEETING ROW · FOUR JOBS', '一行会议记录 · 四个活')}</text>
@@ -872,7 +873,7 @@
           <text x={W / 2} y="280" text-anchor="middle" class="footnote">{t('followup.go, export.go.', 'followup.go、export.go。')}</text>
         {/if}
       {/if}
-      {#if focus}
+      {#if focus && !(phone && (step === 5 || step === 7 || step === 8))}
         <rect class="motion-focus" x={focus.x - 4} y={focus.y - 4} width={focus.w + 8} height={focus.h + 8} rx="10" fill="none" stroke="var(--eos)" stroke-width="3" />
       {/if}
       <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? LP_PHONE[step] : 20} />
