@@ -135,7 +135,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [256, 820, 325, 560, 290, 290, 290, 290, 290, 980][step] : [560, 600, 700, 480, 560, 600, 580, 650, 650, 680][step]);
+  const H = $derived(phone ? [256, 820, 325, 560, 290, 290, 290, 290, 290, 250][step] : [560, 600, 700, 480, 560, 600, 580, 650, 650, 680][step]);
   const budgetSegments = [
     ...COLOCATED_STAGE_SHARES.flatMap((stage) => stage.name === 'thinker' ? [
       { name: 'thinker AR', percent: QWEN_THINKER_EFFECTIVE_AR_PERCENT, kind: 'stage' },
@@ -811,22 +811,34 @@
           { label: 'FIRST AUDIO', labelZh: '首音记录', a: 'median = middle wait · p90 from Step 3', aZh: '中位数 = 正中间的等待 · p90 见第 3 步', b: 'two summaries of the same first-audio waits', bZh: '两个数总结同一批首音等待', evidence: true },
           { label: 'OTHER RECORDS', labelZh: '其他记录', a: 'total time · stalls · failures · memory · raw results', aZh: '总耗时 · 卡顿 · 失败 · 显存 · 原始结果', b: 'quality checks run separately · Ch. 8 Step 8', bZh: '质量检查另做 · 第 8 章第 8 步', evidence: true },
         ] as row, i}
-          {@const y = phone ? 105 + i * 100 : 105 + i * 62}
-          <g opacity={phase >= i ? 1 : 0.12} style="transition: opacity 450ms">
-            <rect x={phone ? 15 : 20} {y} width={phone ? 270 : 680} height={phone ? 88 : 52} rx="8" fill={row.evidence ? 'var(--gen-soft)' : 'var(--accent-soft)'} fill-opacity="0.25" stroke={row.evidence ? 'var(--gen)' : 'var(--accent)'} />
+          {@const y = phone ? 95 : 105 + i * 62}
+          {#if !phone || phase === i}
+          <g data-phone-precision-row={phone ? i : null} opacity={phone ? 1 : phase >= i ? 1 : 0.12} style="transition: opacity 450ms">
+            <rect x={phone ? 5 : 20} {y} width={phone ? 290 : 680} height={phone ? 88 : 52} rx="8" fill={row.evidence ? 'var(--gen-soft)' : 'var(--accent-soft)'} fill-opacity="0.25" stroke={row.evidence ? 'var(--gen)' : 'var(--accent)'} />
             <text x={phone ? 29 : 34} y={y + (phone ? 24 : 22)} class="tag strong" fill={row.evidence ? 'var(--gen)' : 'var(--accent)'}>{t(row.label, row.labelZh)}</text>
             <text x={phone ? 29 : 170} y={y + (phone ? 49 : 22)} class="tag strong">{t(row.a, row.aZh)}</text>
             <text x={phone ? 29 : 170} y={y + (phone ? 73 : 42)} class="tag">{t(row.b, row.bZh)}</text>
           </g>
+          {/if}
         {/each}
-        <g opacity={phase >= 6 ? 1 : 0.12} style="transition: opacity 450ms">
-          <text x={W / 2} y={phone ? 725 : 498} text-anchor="middle" class="rowlabel">{t('DECISION RULE', '决策规则')}</text>
-          <text x={W / 2} y={phone ? 749 : 522} text-anchor="middle" class="tag">{t('compare records → keep BF16 or switch to FP8', '比较所有记录 → 保留 BF16 或改用 FP8')}</text>
-          <text x={W / 2} y={phone ? 773 : 546} text-anchor="middle" class="tag">{t('no measured winner yet · retest after any other change', '还没有实测优胜者 · 其他改动要另测')}</text>
+        {#if phone && phase === 6}
+          <g data-phone-final-map>
+            <text x="15" y="90" class="tag strong" fill="var(--accent)">{t('FIXED ROUTE', '固定路线')}</text>
+            <text x="90" y="90" class="tag strong" fill="var(--accent)">{t('FIXED PLACEMENT', '固定摆卡')}</text>
+            <text x="190" y="90" class="tag strong" fill="var(--accent)">{t('BF16 FIT + LIMITS', 'BF16 账目 + 上限')}</text>
+            <text x="15" y="106" class="tag strong" fill="var(--gen)">{t('A/B · PRECISION', 'A/B · 精度')}</text>
+            <text x="105" y="106" class="tag strong" fill="var(--gen)">{t('FIRST AUDIO', '首音记录')}</text>
+            <text x="180" y="106" class="tag strong" fill="var(--gen)">{t('OTHER RECORDS', '其他记录')}</text>
+          </g>
+        {/if}
+        <g data-phone-decision opacity={phone ? (phase >= 6 ? 1 : 0) : phase >= 6 ? 1 : 0.12} style="transition: opacity 450ms">
+          <text x={W / 2} y={phone ? 124 : 498} text-anchor="middle" class="rowlabel">{t('DECISION RULE', '决策规则')}</text>
+          <text x={W / 2} y={phone ? 142 : 522} text-anchor="middle" class="tag">{t('compare records → keep BF16 or switch to FP8', '比较所有记录 → 保留 BF16 或改用 FP8')}</text>
+          <text x={W / 2} y={phone ? 160 : 546} text-anchor="middle" class="tag">{t('no measured winner yet · retest after any other change', '还没有实测优胜者 · 其他改动要另测')}</text>
           {#if phone}
-            <text x={W / 2} y="820" text-anchor="middle" class="tag">{t('queued audio = unread sound in the API process', 'queued audio = API 进程里等客户端读取的声音')}</text>
-            <text x={W / 2} y="845" text-anchor="middle" class="tag strong">client ← queued audio (API process)</text>
-            <text x={W / 2} y="870" text-anchor="middle" class="tag strong">{t('What if the client reads too slowly?', '客户端读得太慢会怎样？')}</text>
+            <text x={W / 2} y="178" text-anchor="middle" class="tag">{t('queued audio = unread sound in the API process', 'queued audio = API 进程里等客户端读取的声音')}</text>
+            <text x={W / 2} y="194" text-anchor="middle" class="tag strong">client ← queued audio (API process)</text>
+            <text x={W / 2} y="210" text-anchor="middle" class="tag strong">{t('What if the client reads too slowly?', '客户端读得太慢会怎样？')}</text>
           {:else}
             <text x={W / 2} y="590" text-anchor="middle" class="tag">{t('queued audio = sound waiting in the API process for the client to read', 'queued audio = API 进程里等客户端读取的声音')}</text>
             <text x={W / 2} y="615" text-anchor="middle" class="tag strong">{t('client ← queued audio (API process) · What happens when the client reads too slowly?', 'client ← queued audio (API process) · 客户端读得太慢会怎样？')}</text>

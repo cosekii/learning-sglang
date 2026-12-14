@@ -1,3 +1,17 @@
+## lane k1 · 2026-12-14 12:25 · Omni-148 Ch.13 Step 10：手机逐相展示检查项，再保留决策与交棒
+
+- **起点与范围**：HEAD＝`df375799`，工作树干净；Steps 5–9 已推，本轮只修 **Omni-148 / Ch.13 Step 10**。改动仅限本章组件的手机分支和本报告；桌面数组、全部舞台文字、双语 deep、相位和共享 `loops` 均未改，也没有动其他书、Omni-149／150 或 `.bot/memory/`。Omni-148 保持开放，下一单元按最老顺序取 Omni-131～147。
+- **复现与手机布局**：改前 en-430 direct／previous 的 controls 底边均为 **1791.25**、文档高 **1843**。手机 viewBox 高由 980 收至 **250**。相位 0–5 每次只展示当前一行，保留原来的 label、a、b 全部文字；相位 6 收起行详情，保留同顺序六个原有标签、决策规则、queued audio 消费者和慢客户端问题。手机行面板宽由 270 增至 290，只为容纳既有中文 BF16 行，不缩短文字或降低字号。
+- **独立冷审与 R1**：explore 对组件、双语 deep、transcript、报告和 en-430 两入口全部七相复核，结论 **GO、no must-fix**，不转成协调 verdict。R1 复述为「先确认两种权重格式都装得下并通过启动检查，再用同样 8 路语音请求和两张 GPU，只把 BF16 换成 FP8，比较所有结果后再选择」。**内容洞 0**。真人儿童冷读未运行。
+- **全新矩阵**：`.bot/out/omni148-s10-final/report.json` 为 **14 entries、98 stage states、failures=[]**，不是 Step 9 矩阵复用。覆盖英中桌面 direct，以及英中 × 360／390／430 × direct／previous 的全部七相；逐相检查当前行身份、末相六标签与决策链、ARIA、caption、面板容纳、文字出界／重叠和 controls ≤844。en-360 两入口 controls 均为 **793.4375**、文档高 **845**；en-390 为 **802.0625／854**；en-430 为 **835.40625／887**。en-430 末相 SVG 高 **327.34375**，caption `y=590.046875`，controls 底边 **835.40625**。全矩阵最低可见 SVG 字 **10.3295 CSS px**，手机最低 **10.7600 CSS px**。代表图 `.bot/out/omni148-s10-final/en-430-direct-p6.png`。
+- **硬门与未跑项**：build **137 页**；`BOOK=omni ONLY=13 npm run transcript` **10 steps、0 flags**，SHA-256 `f139403c56508394c5a4fd601282bdc9060c28752be77ed423b73192dc4a917f`；`BOOK=omni ONLY=13 npm run mobile` 与 `BOOK=omni ONLY=13 STEP=10 LANG=zh npm run mobile` 均在 360／390／430 px **no layout breaks**；Step 10 readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。当前模型不能读取 PNG，未目检或声称视觉通过；真人儿童冷读、真实模型／GPU 和全站回归未运行。检查使用本树 4332 dev server，轮末关闭。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-148 的 Ch.13 Step 10，手机逐相展示检查项，末相保留六标签、决策与慢客户端交棒。
+独立冷审 GO；R1 已记录，内容洞 0，不写新的协调 verdict。
+build 137、transcript、英中 mobile、readability、deep／zh-check 全过；全新 14 组入口、98 组舞台状态零失败。
+截图 `.bot/out/omni148-s10-final/en-430-direct-p6.png`，PNG 目检和真人儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元最老开放 Omni-131～147；本地页 `http://localhost:4332/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=10`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-14 11:51 · ML-176 Ch.38 Step 5：用 END−START 推出每条 E2E
 
 - **起点与范围**：HEAD＝`8e5a845f`，工作树干净；ML-175 已被主人验收，ledger 没有新的 ML-172／187 返工标记，不重复返工。本轮只修 **ML-176 / Ch.38 Step 5**，不改其他章、其他书或 `.bot/memory/`。改动为共享数字、组件、双语 deep、双语出处、生成 transcript、定向审计和本报告。类型为「修旧」。Ch.38 保持 `ready:false`，下一单元 ML-177。
