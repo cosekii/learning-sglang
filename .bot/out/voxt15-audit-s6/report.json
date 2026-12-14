@@ -1,0 +1,75 @@
+{
+  "rows": [
+    {
+      "name": "step6-en-desktop-direct",
+      "finalPhase": 12,
+      "budgetBottom": 647,
+      "captionTop": 708,
+      "docH": 900
+    },
+    {
+      "name": "step6-en-desktop-previous",
+      "finalPhase": 12,
+      "budgetBottom": 647,
+      "captionTop": 708,
+      "docH": 900
+    },
+    {
+      "name": "step6-zh-desktop-direct",
+      "finalPhase": 12,
+      "budgetBottom": 644,
+      "captionTop": 708,
+      "docH": 900
+    },
+    {
+      "name": "step6-zh-desktop-previous",
+      "finalPhase": 12,
+      "budgetBottom": 644,
+      "captionTop": 708,
+      "docH": 900
+    },
+    {
+      "name": "step6-zh-360-direct",
+      "finalPhase": 12,
+      "budgetBottom": 750,
+      "captionTop": 819,
+      "docH": 1069
+    },
+    {
+      "name": "step6-zh-360-previous",
+      "finalPhase": 12,
+      "budgetBottom": 750,
+      "captionTop": 819,
+      "docH": 1069
+    },
+    {
+      "name": "step6-zh-390-direct",
+      "finalPhase": 12,
+      "budgetBottom": 801,
+      "captionTop": 875,
+      "docH": 1125
+    },
+    {
+      "name": "step6-zh-390-previous",
+      "finalPhase": 12,
+      "budgetBottom": 801,
+      "captionTop": 875,
+      "docH": 1125
+    },
+    {
+      "name": "step6-zh-430-direct",
+      "finalPhase": 12,
+      "budgetBottom": 832,
+      "captionTop": 913,
+      "docH": 1163
+    },
+    {
+      "name": "step6-zh-430-previous",
+      "finalPhase": 12,
+      "budgetBottom": 832,
+      "captionTop": 913,
+      "docH": 1163
+    }
+  ],
+  "failures": []
+}

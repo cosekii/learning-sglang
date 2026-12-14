@@ -1,16 +1,16 @@
 // Voxt 15 (meeting-summary-and-export) animation + phone-geometry audit.
 // Needs the dev server up (BASE defaults to the lane server on 4323).
 //   node .bot/out/voxt15-audit.mjs
-//   NEGATIVE=1 node .bot/out/voxt15-audit.mjs   # proves the gate exits nonzero on a failure
+//   NEGATIVE=1 STEPS=6 node .bot/out/voxt15-audit.mjs   # proves the gate exits nonzero on a failure
 //
 // Pass 1: generic matrix for steps 1,2,3,5,6 (en-desktop, zh-desktop, zh-390; direct entry;
 //         two states each). Guards the old static-at-final-phase regression.
-// Pass 2: Step 4, per-window sequence + phone vertical budget. Covers English desktop,
-//         Chinese desktop, and Chinese 360/390/430, each entered by ?step=4 and by
-//         step 3 -> ArrowRight. At the final phase it asserts: one score per window, the
-//         top-three fill order, the +2 newline explanation and rune gloss on the stage,
-//         and the phone geometry (SVG, budget, caption, controls, document) stays in one
-//         reading context with no horizontal scroll.
+// Pass 2: Step 6, per-window sequence + phone vertical budget. Covers English desktop,
+//         Chinese desktop, and Chinese 360/390/430, each entered by ?step=6 and by
+//         step 5 -> ArrowRight. It asserts: three pick rules, the CJK example in its own
+//         phase, one score per window, the top-three fill order, the first-question Q&A
+//         note, both rune glosses (space/punctuation included), and the phone geometry
+//         (SVG, budget, caption, controls, document) in one reading context.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
@@ -19,10 +19,10 @@ const base = (process.env.BASE || 'http://127.0.0.1:4323/learning-sglang').repla
 const out = process.env.OUT || '.bot/out/voxt15-audit';
 const chapter = `${base}/voxt/ch/meeting-summary-and-export/`;
 const NEGATIVE = process.env.NEGATIVE === '1';
-const GENERIC_STEPS = [1, 2, 3, 5, 6];
+const GENERIC_STEPS = [1, 2, 3, 4, 7, 8];
 const T1 = 2000;
 const T2 = 6200;
-const STEP4_FINAL = 11;
+const STEP6_FINAL = 12;
 const EXPECTED_SUM = NEGATIVE ? '35 + 26 + 25 = 90' : '35 + 26 + 25 + 2 + 2 = 90';
 const views = [
   { name: 'en-desktop', lang: 'en', width: 1440, height: 900, mobile: false, gateFont: true, generic: true },
@@ -82,6 +82,9 @@ const readState = `(() => {
     budgetSum: txt('[data-budget-sum]'),
     newlineText: txt('[data-newline]'),
     runeText: txt('[data-rune]'),
+    rules: [...document.querySelectorAll('[data-rule]')].map((e) => e.textContent.trim()),
+    cjk: [...document.querySelectorAll('[data-cjk]')].map((e) => e.textContent.trim()).join(' '),
+    firstq: txt('[data-firstq]'),
     caption: r(document.querySelector('.caption')),
     controls: r(document.querySelector('.controls')),
   };
@@ -106,6 +109,8 @@ const captureSequence = `(() => new Promise((resolve) => {
         scoreIds: ids('[data-score]', 'data-score'),
         topIds: ids('[data-top="1"]', 'data-win'),
         question: q('[data-question]') > 0,
+        cjk: q('[data-cjk]'),
+        rules: q('[data-rule]'),
         rank: q('[data-rank]') > 0,
         budget: q('[data-budget]') > 0,
         rankText: txt('[data-rank]'),
@@ -145,7 +150,7 @@ const openStep = async (page, view, entry, s) => {
 
 const only = process.env.STEPS ? process.env.STEPS.split(',').map(Number) : null;
 const genericSteps = only ? GENERIC_STEPS.filter((s) => only.includes(s)) : GENERIC_STEPS;
-const runStep4 = !only || only.includes(4);
+const runStep6 = !only || only.includes(6);
 
 const browser = await launch({ width: 1440, height: 900 });
 const keepAlive = setInterval(() => {}, 1000);
@@ -184,50 +189,56 @@ try {
     }
   }
 
-  // Pass 2: Step 4 per-window sequence + phone geometry, direct and previous entry.
-  if (runStep4) for (const view of views) {
+  // Pass 2: Step 6 per-window sequence + phone geometry, direct and previous entry.
+  if (runStep6) for (const view of views) {
     for (const entry of ['direct', 'previous']) {
-      const name = `step4-${view.name}-${entry}`;
+      const name = `step6-${view.name}-${entry}`;
       const page = await browser.tab({ width: view.width, height: view.height, mobile: view.mobile });
-      await openStep(page, view, entry, 4);
-      const ready = await waitFor(page, attrStep, '3', 12000);
-      if (!ready) failures.push(`${name}: not hydrated to step index 3`);
+      await openStep(page, view, entry, 6);
+      const ready = await waitFor(page, attrStep, '5', 12000);
+      if (!ready) failures.push(`${name}: not hydrated to step index 5`);
 
       const seq = await page.evaluate(captureSequence);
-      await waitFor(page, `(() => document.querySelector('.viz')?.getAttribute('data-animation-phase'))()`, String(STEP4_FINAL), 20000);
+      await waitFor(page, `(() => document.querySelector('.viz')?.getAttribute('data-animation-phase'))()`, String(STEP6_FINAL), 24000);
       const finalState = await page.evaluate(readState);
       writeFileSync(join(out, `${name}-final.png`), await page.screenshot());
       // A second mechanism state (mid-lap) so the R6 evidence has two visible snapshots.
-      await waitFor(page, `(() => document.querySelector('.viz')?.getAttribute('data-animation-phase'))()`, '3', 18000);
+      await waitFor(page, `(() => document.querySelector('.viz')?.getAttribute('data-animation-phase'))()`, '2', 18000);
       writeFileSync(join(out, `${name}-mid.png`), await page.screenshot());
       await page.close();
 
       if (seq.missing) { failures.push(`${name}: viz missing during sequence`); continue; }
       const seen = seq.seen || {};
-      if (Number(seq.finalPhase) !== STEP4_FINAL) failures.push(`${name}: finalPhase ${seq.finalPhase} != ${STEP4_FINAL}`);
-      for (let k = 0; k <= STEP4_FINAL; k++) if (!seen[k]) failures.push(`${name}: phase ${k} never observed`);
+      if (Number(seq.finalPhase) !== STEP6_FINAL) failures.push(`${name}: finalPhase ${seq.finalPhase} != ${STEP6_FINAL}`);
+      for (let k = 0; k <= STEP6_FINAL; k++) if (!seen[k]) failures.push(`${name}: phase ${k} never observed`);
 
       const at = (k) => seen[k] || {};
       const expectIdList = (n) => Array.from({ length: n }, (_, i) => i + 1).join(',');
       if (at(0).scores !== 0) failures.push(`${name}: phase 0 scores ${at(0).scores} != 0`);
       if (at(0).tops !== 0) failures.push(`${name}: phase 0 top fills ${at(0).tops} != 0`);
+      if (at(0).cjk !== 0) failures.push(`${name}: phase 0 shows the CJK example before its phase`);
+      if (at(0).rules !== 3) failures.push(`${name}: phase 0 rule count ${at(0).rules} != 3`);
+      if (at(0).question) failures.push(`${name}: phase 0 question already shown`);
       if (!at(1).question) failures.push(`${name}: phase 1 question not shown`);
-      for (let k = 2; k <= 7; k++) {
-        const want = k - 1;
+      if (at(1).cjk !== 0) failures.push(`${name}: phase 1 shows the CJK example early`);
+      if (!at(2).cjk) failures.push(`${name}: phase 2 CJK example not shown in its own phase`);
+      if (at(2).scores !== 0) failures.push(`${name}: phase 2 scores ${at(2).scores} != 0 (CJK appears alone)`);
+      for (let k = 3; k <= 8; k++) {
+        const want = k - 2;
         if (at(k).scores !== want) failures.push(`${name}: phase ${k} scores ${at(k).scores} != ${want} (one window at a time)`);
         if (at(k).scoreIds !== expectIdList(want)) failures.push(`${name}: phase ${k} scoreIds ${at(k).scoreIds} != ${expectIdList(want)}`);
       }
-      if (at(8).tops !== 1) failures.push(`${name}: REGRESSION three-fills-at-once — phase 8 top fills ${at(8).tops} must be 1`);
-      if (at(9).tops !== 2) failures.push(`${name}: phase 9 top fills ${at(9).tops} != 2`);
-      if (at(10).tops !== 3) failures.push(`${name}: phase 10 top fills ${at(10).tops} != 3`);
-      if (at(10).topIds !== '3,5,6') failures.push(`${name}: phase 10 topIds ${at(10).topIds} != 3,5,6`);
-      if (!at(11).budget) failures.push(`${name}: phase 11 budget not shown`);
-      if (!/top 3|前三/.test(at(11).rankText || '')) failures.push(`${name}: phase 11 rank text "${at(11).rankText}" lacks top 3`);
-      if (!(at(11).budgetText || '').includes(EXPECTED_SUM)) failures.push(`${name}: phase 11 budget arithmetic "${at(11).budgetText}" missing "${EXPECTED_SUM}"`);
+      if (at(9).tops !== 1) failures.push(`${name}: REGRESSION three-fills-at-once — phase 9 top fills ${at(9).tops} must be 1`);
+      if (at(10).tops !== 2) failures.push(`${name}: phase 10 top fills ${at(10).tops} != 2`);
+      if (at(11).tops !== 3) failures.push(`${name}: phase 11 top fills ${at(11).tops} != 3`);
+      if (at(11).topIds !== '3,5,6') failures.push(`${name}: phase 11 topIds ${at(11).topIds} != 3,5,6`);
+      if (!at(12).budget) failures.push(`${name}: phase 12 budget not shown`);
+      if (!/top 3|前三/.test(at(12).rankText || '')) failures.push(`${name}: phase 12 rank text "${at(12).rankText}" lacks top 3`);
+      if (!(at(12).budgetText || '').includes(EXPECTED_SUM)) failures.push(`${name}: phase 12 budget arithmetic "${at(12).budgetText}" missing "${EXPECTED_SUM}"`);
 
       if (finalState.missing) { failures.push(`${name}: final state missing`); continue; }
-      if (Number(finalState.step) !== 3) failures.push(`${name}: final step attr ${finalState.step} != 3`);
-      if (!finalState.counter?.startsWith('04 /')) failures.push(`${name}: final counter "${finalState.counter}"`);
+      if (Number(finalState.step) !== 5) failures.push(`${name}: final step attr ${finalState.step} != 5`);
+      if (!finalState.counter?.startsWith('06 /')) failures.push(`${name}: final counter "${finalState.counter}"`);
       if (finalState.lang !== view.lang) failures.push(`${name}: final lang ${finalState.lang}`);
       if (view.gateFont && finalState.minFont !== null && finalState.minFont < 10) failures.push(`${name}: final minFont ${finalState.minFont}`);
       if (finalState.overlaps.length) failures.push(`${name}: final overlaps ${JSON.stringify(finalState.overlaps.slice(0, 3))}`);
@@ -235,6 +246,19 @@ try {
       if (!(finalState.budgetSum || '').includes(EXPECTED_SUM)) failures.push(`${name}: final budget sum "${finalState.budgetSum}" missing "${EXPECTED_SUM}"`);
       if (!/newline|换行/.test(finalState.newlineText || '')) failures.push(`${name}: no +2 newline explanation ("${finalState.newlineText}")`);
       if (!/rune|字符/.test(finalState.runeText || '')) failures.push(`${name}: no rune gloss ("${finalState.runeText}")`);
+      if (!/space|空格|punct|标点/.test(finalState.runeText || '')) failures.push(`${name}: rune gloss omits spaces/punctuation ("${finalState.runeText}")`);
+      if (finalState.rules?.length !== 3) failures.push(`${name}: three rules not on the stage (${finalState.rules?.length})`);
+      else {
+        const rules = finalState.rules.join(' ');
+        if (!/①/.test(rules) || !/②/.test(rules) || !/③/.test(rules)) failures.push(`${name}: rule markers ①②③ missing ("${rules}")`);
+        if (!/6,000/.test(rules)) failures.push(`${name}: rule ① lacks the 6,000 cap ("${rules}")`);
+        if (!/first|首尾|whole|整场/.test(rules)) failures.push(`${name}: rule ② lacks first+last ("${rules}")`);
+        if (!/top 3|前三/.test(rules)) failures.push(`${name}: rule ③ lacks top 3 ("${rules}")`);
+      }
+      if (!/发送文件/.test(finalState.cjk || '')) failures.push(`${name}: CJK example missing 发送文件 ("${finalState.cjk}")`);
+      if (!/1\+1\+1\+1/.test(finalState.cjk || '') || !/4/.test(finalState.cjk || '')) failures.push(`${name}: CJK example lacks 1+1+1+1 = 4 ("${finalState.cjk}")`);
+      if (!/Chinese|中文/.test(finalState.cjk || '')) failures.push(`${name}: CJK acronym not glossed ("${finalState.cjk}")`);
+      if (!/first question|第一问|no earlier|没有更早/.test(finalState.firstq || '')) failures.push(`${name}: first-question Q&A note missing ("${finalState.firstq}")`);
 
       // Phone vertical budget: SVG, budget, caption, controls, document.
       if (view.phone) {
@@ -265,6 +289,6 @@ try {
   await browser.close();
 }
 writeFileSync(join(out, 'report.json'), JSON.stringify({ rows, failures }, null, 2));
-console.log(`step4 runs: ${rows.length}, failures: ${failures.length}${NEGATIVE ? ' (NEGATIVE control)' : ''}`);
+console.log(`step6 runs: ${rows.length}, failures: ${failures.length}${NEGATIVE ? ' (NEGATIVE control)' : ''}`);
 for (const f of failures) console.log(`FAIL ${f}`);
 process.exitCode = failures.length ? 1 : 0;
