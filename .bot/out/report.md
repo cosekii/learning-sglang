@@ -17132,3 +17132,13 @@ build 137、transcript 8 steps、mobile、zh-check、deep-check、readability �
 - 新增证据 `.bot/out/voxt145-probe.mjs`（新文件，`.bot/` 被 exclude，只留本地）：Step 2 在 en／zh 桌面与 zh 360／390／430、direct／previous 共 **10 views / 0 failures**，断言 before／after 标签、`= 106` 算式、Preeya 原文与 Priya 答案、无重叠／出框、手机无横滚；负控 `NEGATIVE=1` 报 **16 failures、exit 1**。报告 `.bot/out/voxt145-probe/report.json`，截图 `.bot/out/voxt145-shots/{en,zh}-s2.png`。
 - 既有 `voxt15-audit`：`STEPS=2` 为 **3 runs / 0 failures**；整轮 `STEPS=1,2,3` 会在第 3 步报 `not final phase at 6200ms`，那是该步 lap 5800 ms 在 T2 前已重启的旧计时口径，与本次 Step 2 无关，未改。
 - 限制：本模型不能读图，桌面／手机截图已生成但**未由我目检**；R1–R5 按 transcript、DOM 几何和算式判断，R6 只有相位与重叠断言，真人与真实儿童冷读仍未跑。Voxt-145／146 保持开放交协调复审。
+
+### 2026-12-14 02:2x 复审整改：Step 2 冷读评估与证据分离
+
+- **证据保留改正**：普通跑与负控分目录保存。`/.bot/out/voxt145-probe-normal/report.json`：`negative=false`、**10 views／0 failures**；`/.bot/out/voxt145-probe-negative/report.json`：`negative=true`、**10 views／10 failures**（错误总数 `= 105 ≤ 20,000` 触发，exit 1）。原混合文件已删除，脚本默认按 `NEGATIVE` 选目录，无法再互相覆盖。
+- **儿童冷读（模型代理，非真人）**：`.bot/out/voxt145-coldread/coldread.mjs`，模型 `qwen3:30b-a3b-instruct-2507-q4_K_M`、temperature 0；声明范围＝当前章 Step 1–2，纯文字，无图、无抽屉、无前章；提示与原始回答在 `coldread.json`，另有 `coldread-pre-fix.json`、`coldread-post-arith.json` 两个中间版本。角色是五六年级第一次读者，**不是真实儿童**。
+- **冷读暴露的真实缺陷（已修）**：修复前中英文都把 `24+28+21+12+21=106` 读成行数、无法把 106 对到字数。Step 2 批上限拆成两行标签 `LINES 5 ≤ 250` 与 `RUNES 24 + 28 + 21 + 12 + 21 = 106 ≤ 20,000`（中等屏），手机四行同义；舞台上的 `ONE JSON LIST` 改为 `ONE LIST`，JSON 只留在深入讲解。重新生成 transcript 后，最终冷读中英文都答出 106 是正文字数、空格与标点计入、失败批次保留原文。
+- **评分（Step 2）**：R1=2（复述：“终稿五行打成一批，模型把 Preeya 改成 Priya，漏掉的行保留原文，再把改好的存回”）、R2=2（一个新概念：一批及其字数上限；rune 是同一上限的单位）、R3=2（本步新词 batch／rune／text only／list 都有白话；`constructed` 属 Step 1 的开放项 Voxt-151）、R4=2、R5=2、R6=2（H 型 held reveal，10 组入口各采 phase 1 与终相两个 DOM 状态：早相只有批框、无请求与答案，终相三者齐全）。**易读分 12/12**。
+- **24 项评分**：23/24。唯一扣分 #2“不假设”=1：答案里的 `i:1`／`i:4` 行号记号没有台上白话（请求清单里能看到 `"i":1`，但儿童未必把它对上）。其余 11 项 2 分。**内容洞 1 个**（`i:1` 记号）；**最终显示洞 0 个**（桌面与 360/390/430 无重叠、无出框、无横滚；截图仍未经我目检）。`constructed`／`Ch. 6`／`Ch. 8` 属前步或前章材料与开放 Voxt-150／151，不重复计本步新洞；文件路径属脚注。
+- **整改后硬门**：build 137 页；transcript 8 steps 无 flag；mobile 全章与 `STEP=2 LANG=zh` 三宽通过；readability `STEP=2` 0 问题；deep-check 8 步 ok；zh-check all clear；`git diff --check` 通过；第 1 本零 diff。
+- 冷读没有要求再改其它舞台内容；按复审要求未把 Step 2 继续扩大到别项。Voxt-145／146 仍由协调复审关闭。

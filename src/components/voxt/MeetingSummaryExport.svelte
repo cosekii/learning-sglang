@@ -67,8 +67,8 @@
     en: 'The picture builds in order: a stored transcript of five lines, each with a speaker tag. Two boxes appear one at a time, correct and summarize, then two more marked you click, ask and export. A chain line says transcript to correct to summary runs by itself, a failed correction still leads to a summary, and two lines list the chapter\'s eight steps.',
     zh: '画面按顺序形成：一份存好的五行终稿，每行带说话人标签。两个框逐个出现：纠正、总结；再出现两个写着你点的框：追问、导出。一行链说明终稿到纠正到总结自己跑，纠正失败也照常总结，最后两行列出本章八步。',
   }, {
-    en: 'The picture builds in order: the stored transcript before correction, five lines, line 1 with the misheard Preeya. The five lines pack into one batch: 5 against 250 lines, and 24 + 28 + 21 + 12 + 21 = 106 text runes against 20,000, so one request. A rune is one character; a space or punctuation mark counts too, and the count is text only, with no speaker labels. The request goes out as a JSON list with the dictionary riding along, Preeya to Priya. After correction the answer fixes Preeya to Priya but leaves line 4 out, and the stored transcript changes only that one word. A last line says a failed batch keeps its lines and the rest land in one save.',
-    zh: '画面按顺序形成：纠正前存好的终稿，五行，第 1 行是听错的 Preeya。五行打进一批：5 行对照 250 行，24 + 28 + 21 + 12 + 21 = 106 字正文对照 20,000 字，所以一个请求。一个 rune 是一个字符，空格和标点也各算一个，这个数只算正文、不算说话人标签。请求以 JSON 清单发出，词典跟着走，Preeya 改成 Priya。纠正后答案把 Preeya 改成 Priya，但漏了第 4 行；存回的终稿只改了那一个词。最后一行说失败的一批保留原文，其余批次一次存回。',
+    en: 'The picture builds in order: the stored transcript before correction, five lines, line 1 with the misheard Preeya. The five lines pack into one batch: the LINES row reads 5 ≤ 250, and the RUNES row reads 24 + 28 + 21 + 12 + 21 = 106 ≤ 20,000, so one request. A rune is one character; a space or punctuation mark counts too, and the count is text only, with no speaker labels or times. The request goes out as one list of line number and text, with the dictionary riding along, Preeya to Priya. After correction the answer fixes Preeya to Priya but leaves line 4 out, and the stored transcript changes only that one word. A last line says a failed batch keeps its lines and the rest land in one save.',
+    zh: '画面按顺序形成：纠正前存好的终稿，五行，第 1 行是听错的 Preeya。五行打进一批：行那行读作 5 ≤ 250，正文字数那行读作 24 + 28 + 21 + 12 + 21 = 106 ≤ 20,000，所以一个请求。一个 rune 是一个字符，空格和标点也各算一个，这个数只算正文、不算说话人标签和时间。请求以一张清单发出，每条是行号和文字，词典跟着走，Preeya 改成 Priya。纠正后答案把 Preeya 改成 Priya，但漏了第 4 行；存回的终稿只改了那一个词。最后一行说失败的一批保留原文，其余批次一次存回。',
   }, {
     en: `The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and the five lines plus the four line breaks between them are ${recordRunes} runes, which fit one 12,000-rune window (${recordLineSum} + ${recordNewlines} line breaks = ${recordRunes}). Then a constructed long call of 100,000 runes appears as one bar and splits into 9 windows, one per 12,000-rune chunk; this constructed input cuts at the cap, while real text also cuts at sentence boundaries.`,
     zh: `画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 ${recordRunes} 字，装进一个 12,000 字的窗（${recordLineSum} + ${recordNewlines} = ${recordRunes}）。接着一场构造的长会议 100,000 字画成一根长条，再切成 9 个窗，每窗 12,000 字一块；这个构造输入按上限切，真实文字还会在句末切。`,
@@ -331,12 +331,12 @@
           {#if phase >= 1}
             <rect x="20" y="236" width="680" height="76" rx="10" fill="var(--bg)" stroke="var(--line)" />
             <text x="40" y="262" class="label">{t('ONE BATCH HOLDS', '一批的上限')}</text>
-            <text x="40" y="290" class="formula">{VOXT_POST_MEETING_LINES} ≤ {VOXT_CORRECT_BATCH_LINES} {t('lines', '行')} · {textSum} = {textRunes} ≤ {(VOXT_CORRECT_BATCH_RUNES / 1000).toFixed(0)},000 {t('runes', '字')} → 1 {t('request', '个请求')}</text>
-            <text x="40" y="308" class="detail">{t('text only, no speaker labels · a rune is one character; a space or punctuation mark counts too', '只算正文、不算说话人标签 · rune 是一个字符；空格和标点也各算一个')}</text>
+            <text x="40" y="290" class="formula">{t('LINES', '行')} {VOXT_POST_MEETING_LINES} ≤ {VOXT_CORRECT_BATCH_LINES} · {t('RUNES', '正文字数')} {textSum} = {textRunes} ≤ {(VOXT_CORRECT_BATCH_RUNES / 1000).toFixed(0)},000 → 1 {t('request', '个请求')}</text>
+            <text x="40" y="308" class="detail">{t('text only: no speaker labels or times; a space or punctuation mark counts too', '只算正文：不算说话人标签和时间；空格和标点也各算一个')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="20" y="328" width="680" height="72" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
-            <text x="40" y="352" class="label blue">{t('THE REQUEST · ONE JSON LIST', '请求 · 一串 JSON')}</text>
+            <text x="40" y="352" class="label blue">{t('THE REQUEST · ONE LIST', '请求 · 一张清单')}</text>
             <text x="40" y="376" class="mono">{'[{"i":1,"text":"can Preeya join Thursday"}, …]'}</text>
             <text x="680" y="394" text-anchor="end" class="detail">{t('your dictionary rides along (Ch. 8): Preeya → Priya', '你的词典跟着走（第 8 章）：Preeya → Priya')}</text>
           {/if}
@@ -360,14 +360,14 @@
           {#if phase >= 1}
             <rect x="15" y="260" width="270" height="108" rx="10" fill="var(--bg)" stroke="var(--line)" />
             <text x="30" y="284" class="label">{t('ONE BATCH HOLDS', '一批的上限')}</text>
-            <text x="30" y="310" class="formula">{VOXT_POST_MEETING_LINES} ≤ {VOXT_CORRECT_BATCH_LINES} {t('lines', '行')}</text>
-            <text x="30" y="334" class="formula">{textRunes} ≤ {(VOXT_CORRECT_BATCH_RUNES / 1000).toFixed(0)},000 {t('runes → 1 request', '字 → 1 个请求')}</text>
-            <text x="30" y="350" class="detail">{textSum} = {textRunes}</text>
-            <text x="30" y="364" class="detail">{t('text only · a space or punctuation counts', '只算正文 · 空格和标点也各算一个')}</text>
+            <text x="30" y="310" class="formula">{t('LINES', '行')} {VOXT_POST_MEETING_LINES} ≤ {VOXT_CORRECT_BATCH_LINES}</text>
+            <text x="30" y="334" class="formula">{t('RUNES', '正文字数')} {textSum}</text>
+            <text x="30" y="350" class="formula">= {textRunes} ≤ {(VOXT_CORRECT_BATCH_RUNES / 1000).toFixed(0)},000 → 1 {t('request', '个请求')}</text>
+            <text x="30" y="364" class="detail">{t('text only · space or punctuation counts too', '只算正文 · 空格和标点也各算一个')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="15" y="372" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
-            <text x="30" y="396" class="label blue">{t('THE REQUEST · JSON', '请求 · JSON')}</text>
+            <text x="30" y="396" class="label blue">{t('THE REQUEST · ONE LIST', '请求 · 一张清单')}</text>
             <text x="30" y="420" class="mono">{'[{"i":1,"text":"can Preeya…"}'}</text>
             <text x="30" y="446" class="detail">{t('dictionary rides along (Ch. 8):', '词典跟着走（第 8 章）：')}</text>
             <text x="30" y="464" class="detail">Preeya → Priya</text>
