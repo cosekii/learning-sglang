@@ -19,23 +19,23 @@
     mobileFoot: 'Constructed example · pinned head-sharded TP only.', mobileFootZh: '构造例 · 只指固定的按 head 分片 TP。',
     phaseCount: 12, desktopH: 714, phoneH: 252,
   }, {
-    caption: 'DP attention gives each GPU a different request. Its KV cache keeps only the history for that request.',
+    caption: 'DP attention gives each GPU a different request in this example. Its KV cache keeps only that request\'s history.',
     captionZh: 'DP attention 让每卡负责不同请求。每卡只留自己请求的历史。',
     title: 'Different requests, different GPUs', titleZh: '不同请求，分给不同 GPU',
     mobileTitle: 'One request per GPU', mobileTitleZh: '每张 GPU 一个请求',
     foot: 'Initial PR1970 example · requests stay with their attention worker.',
     footZh: '初版 PR1970 构造例 · 请求留在自己的 attention worker。',
-    mobileFoot: 'Initial example · no request migration.', mobileFootZh: '初版构造例 · 不迁移请求。',
-    phaseCount: 5, desktopH: 650, phoneH: 1080,
+    mobileFoot: '', mobileFootZh: '',
+    phaseCount: 5, desktopH: 650, phoneH: 290,
   }, {
-    caption: "Four 1 GB requests fill each GPU's 4 GB KV budget. Throughput still needs a separate measurement.",
+    caption: 'Each GPU holds four 1 GB requests, giving 4× capacity. Throughput still needs a separate measurement.',
     captionZh: '每卡 4 GB 预算能装四个 1 GB 请求。容量可到 4 倍，吞吐仍需另测。',
     title: 'Room for more requests, not a speed promise', titleZh: '能装更多请求，不代表更快',
     mobileTitle: 'More room · speed still unknown', mobileTitleZh: '空间更多 · 速度未知',
     foot: 'KV only · equal-size requests · weights, buffers and uneven load excluded.',
     footZh: '只算 KV · 请求等长 · 权重、缓冲区与负载不均另计。',
-    mobileFoot: 'KV only · weights and buffers excluded.', mobileFootZh: '只算 KV · 权重与缓冲区另计。',
-    phaseCount: 4, desktopH: 680, phoneH: 1010,
+    mobileFoot: '', mobileFootZh: '',
+    phaseCount: 4, desktopH: 680, phoneH: 290,
   }, {
     caption: 'One rank prefills E, two decode, one idles. Their activation rows are 3, 1, 0, and 2.',
     captionZh: '一卡 prefill E，两卡 decode，一卡空闲。激活行数是 3、1、0、2。',
@@ -43,8 +43,8 @@
     mobileTitle: 'Prefill · decode · idle', mobileTitleZh: 'prefill · decode · 空闲',
     foot: 'New constructed example · initial scheduler · no wall-clock timing.',
     footZh: '新构造例 · 初版 scheduler · 不表示实际耗时。',
-    mobileFoot: 'Constructed batch · no wall-clock timing.', mobileFootZh: '构造批次 · 不表示实际耗时。',
-    phaseCount: 6, desktopH: 680, phoneH: 940,
+    mobileFoot: '', mobileFootZh: '',
+    phaseCount: 6, desktopH: 680, phoneH: 290,
   }, {
     caption: 'Padding makes every local tensor three rows. All-gather collects six real rows and six padding rows.',
     captionZh: '每份本地张量都补到 3 行。all-gather 收到 6 行真数据和 6 行补格。',
@@ -119,8 +119,8 @@
     ? { x: 18 + (rank % 2) * 140, y: 338 + Math.floor(rank / 2) * 74, w: 124, h: 64 }
     : { x: 25 + rank * 172, y: 420, w: 150, h: 166 };
   const dpPosition = (rank: number) => phone
-    ? { x: 18 + (rank % 2) * 140, y: 148 + Math.floor(rank / 2) * 410, w: 124, h: 380 }
-    : { x: 25 + rank * 172, y: 158, w: 150, h: 380 };
+    ? { x: 18 + (rank % 2) * 140, y: 198 + Math.floor(rank / 2) * 410, w: 124, h: 380 }
+    : { x: 25 + rank * 172, y: 198, w: 150, h: 380 };
   const capacityPosition = (after: boolean) => phone
     ? { x: 20, y: after ? 500 : 140, w: 260, h: 330 }
     : { x: after ? 380 : 40, y: 150, w: 300, h: 340 };
@@ -270,10 +270,39 @@
         {/if}
       {/if}
       {#if step === 1}
-        <text x={phone ? 18 : 30} y={phone ? 54 : 58} class="label">{phone ? t('DP attention = each GPU handles its own request', 'DP attention = 每卡处理自己的请求') : t('DP attention = each GPU runs attention for its own requests', 'DP attention = 每张 GPU 处理自己请求的 attention')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 82 : 86} class="small">{phone ? t('Four GPUs · one request each', '四张 GPU · 每卡一个请求') : t('Same four GPUs · one request per GPU in this example', '仍是四张 GPU · 本例每卡负责一个请求')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 110 : 114} class="tiny"><tspan fill="var(--accent)">■</tspan> {t('stored KV copy', '保存的 KV 副本')}</text>
-        <text data-dp-total x={phone ? 282 : 690} y={phone ? 110 : 114} text-anchor="end" class="tiny">{t('DP total', 'DP 总量')} = {D.baselinePhysicalKvGb - phase * 3} GB</text>
+        {#if phone}
+          <text x="18" y="52" class="label">{t('decoder = attention + matrix · rank = worker #', 'decoder = attention + 矩阵 · rank = worker 编号')}</text>
+          <text x="18" y="74" class="tiny">{t('activation = current numbers · all GPUs get all', '激活 = 当前的数 · 每卡都收全')}</text>
+          <text x="18" y="96" class="tiny">{t('TP MLP/MoE = next matrix · local slice = own rows', 'TP MLP/MoE = 下一矩阵 · 本地 slice = 本卡行')}</text>
+          <text x="18" y="118" class="tiny"><tspan fill="var(--accent)">{t('local attention (DP)', '本地 attention (DP)')}</tspan>{t(' → activation all-gather', ' → 激活 all-gather')}</text>
+          <text x="18" y="140" class="tiny">{t('→ TP MLP/MoE → local slice → next local attention', '→ TP MLP/MoE → 本地 slice → 下一次本地 attention')}</text>
+        {:else}
+          <text x="30" y="58" class="label">{t('decoder layer = attention + the next matrix block', 'decoder layer = attention + 后面的矩阵块')}</text>
+          <text data-dp-total x="690" y="58" text-anchor="end" class="tiny">{t('DP total', 'DP 总量')} = {D.baselinePhysicalKvGb - phase * 3} GB</text>
+          <text x="30" y="82" class="small">{t(`rank = GPU worker number · the same ${D.worldSize} GPUs share the later TP work`, `rank = GPU worker 编号 · 同样 ${D.worldSize} 张 GPU 分担后面的 TP 工作`)}</text>
+          <text x="30" y="108" class="tiny"><tspan fill="var(--accent)">{t('local attention (DP)', '本地 attention (DP)')}</tspan>{t(' → activation all-gather', ' → 激活 all-gather')}</text>
+          <text x="30" y="132" class="tiny">{t('activation = current numbers · all-gather sends every local activation to every GPU', '激活 = 当前的数 · all-gather 把每份本地激活发到每卡')}</text>
+          <text x="30" y="156" class="tiny">{t('TP MLP/MoE = next matrix work after attention', 'TP MLP/MoE = attention 后的矩阵计算')}</text>
+          <text x="30" y="180" class="tiny">{t('local slice = own rows → next local attention', '本地 slice = 本卡行 → 下一次本地 attention')}</text>
+        {/if}
+        {#if phone}
+          {@const rank = Math.min(phase, 3)}
+          {@const assigned = phase >= rank + 1}
+          <rect x="18" y="164" width="264" height="104" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x="30" y="182" class="tiny strong">GPU {rank} of 4 · DP+TP</text>
+          <text data-dp-total x="270" y="182" text-anchor="end" class="tiny">= {D.baselinePhysicalKvGb - phase * 3} GB</text>
+          <text x="30" y="200" class="tiny strong">{t('TP · four copies', 'TP · 四份历史')}</text>
+          {#each D.requests as request, i}
+            <rect x={30 + i * 60} y="206" width="52" height="18" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={56 + i * 60} y="219" text-anchor="middle" class="tiny">{request}</text>
+          {/each}
+          <text x="30" y="242" class="tiny strong">{assigned ? t('DP · local owner', 'DP · 本地负责') : t('DP · not assigned yet', 'DP · 尚未分配')}</text>
+          {#each D.requests as request, i}
+            {@const own = i === rank}
+            <rect data-dp-cell={`${rank}-${request}`} x={30 + i * 60} y="248" width="52" height="18" rx="4" fill={assigned && own ? 'var(--accent-soft)' : 'var(--panel)'} stroke={assigned && own ? 'var(--accent)' : 'var(--line)'} opacity={assigned && !own ? 0.45 : 1} />
+            <text x={56 + i * 60} y="261" text-anchor="middle" class="tiny">{assigned ? own ? request : '×' : request}</text>
+          {/each}
+        {:else}
         {#each D.requests as _, rank}
           {@const p = dpPosition(rank)}
           {@const assigned = phase >= rank + 1}
@@ -291,15 +320,32 @@
             <text x={p.x + 21} y={p.y + 255 + i * 34} class="tiny">{request} · {assigned ? own ? '1 GB' : t('removed', '删除') : '1 GB'}</text>
           {/each}
         {/each}
+        {/if}
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
-          <text x={W / 2} y={phone ? 988 : 576} text-anchor="middle" class="result">16 − 4 × 3 = {D.dpPhysicalKvGb} GB</text>
-          <text x={W / 2} y={phone ? 1020 : 608} text-anchor="middle" class="small">{t('four requests × three extra copies removed', '四个请求 × 各删三份额外副本')}</text>
+          <text x={W / 2} y={phone ? 286 : 604} text-anchor="middle" class="result">{phone ? t(`PR1970 example · 16 − 4×3 = ${D.dpPhysicalKvGb} GB`, `PR1970 例 · 16 − 4×3 = ${D.dpPhysicalKvGb} GB`) : t(`16 − 4 requests × 3 extra copies = ${D.dpPhysicalKvGb} GB`, `16 − 4 个请求 × 3 份额外副本 = ${D.dpPhysicalKvGb} GB`)}</text>
         </g>
       {/if}
       {#if step === 2}
-        <text x={phone ? 18 : 30} y={phone ? 54 : 58} class="label">{t('KV budget on each GPU = 4 GB · each request = 1 GB', '每张 GPU 的 KV 预算 = 4 GB · 每个请求 = 1 GB')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 82 : 86} class="small"><tspan fill="var(--accent)">■</tspan> {t('stored KV · empty track = unused budget', '保存的 KV · 空轨道 = 未用预算')}</text>
-        <text data-capacity-count x={phone ? 282 : 690} y={phone ? 110 : 114} text-anchor="end" class="tiny">{t('DP different requests', 'DP 不同请求')} = {D.baselineUniqueRequests + phase * D.worldSize}</text>
+        <text x={phone ? 18 : 30} y={phone ? 52 : 58} class="label">{phone ? t('KV = 4 GB/GPU · 1 GB/request', '每卡 KV = 4 GB · 每请求 1 GB') : t('KV budget on each GPU = 4 GB · each request = 1 GB', '每张 GPU 的 KV 预算 = 4 GB · 每个请求 = 1 GB')}</text>
+        <text data-capacity-count x={phone ? 282 : 690} y={phone ? 52 : 58} text-anchor="end" class="tiny">{phone ? 'DP' : t('DP different requests', 'DP 不同请求')} = {D.baselineUniqueRequests + phase * D.worldSize}</text>
+        <text x={phone ? 18 : 30} y={phone ? 74 : 82} class="small">{t('KV saved locally · activations still cross GPUs', 'KV 留在本地 · 激活仍跨卡')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 96 : 108} class="tiny">{phone ? '' : 'decoder layer: '}{t('local attention (DP) → ', '本地 attention (DP) → ')}<tspan fill="var(--gen)">{t('activation all-gather', '激活 all-gather')}</tspan></text>
+        <text x={phone ? 18 : 30} y={phone ? 118 : 132} class="tiny">{t('→ TP MLP/MoE → local slice → next local attention', '→ TP MLP/MoE → 本地 slice → 下一次本地 attention')}</text>
+        {#if phone}
+          <rect x="18" y="140" width="264" height="112" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x="30" y="156" class="tiny strong">TP · 4 / 4 GB · unique = 4</text>
+          <rect data-capacity-bar="tp" x="30" y="166" width="220" height="10" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="30" y="192" class="tiny strong">DP · local requests on each rank</text>
+          {#each D.requests as _, rank}
+            {@const col = rank % 2}
+            {@const line = Math.floor(rank / 2)}
+            <text x={30 + col * 122} y={210 + line * 18} class="tiny">r{rank}</text>
+            <rect x={52 + col * 122} y={201 + line * 18} width="88" height="10" rx="4" fill="var(--panel)" stroke="var(--line)" />
+            <rect data-capacity-bar={`dp-${rank}`} x={52 + col * 122} y={201 + line * 18} width={88 * (phase + 1) / D.kvBudgetPerGpuGb} height="10" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={142 + col * 122} y={210 + line * 18} text-anchor="end" class="tiny">{phase + 1}</text>
+          {/each}
+          <text x="30" y="250" class="tiny strong">unique = {D.baselineUniqueRequests + phase * D.worldSize} · KV only</text>
+        {:else}
         {#each [false, true] as after}
           {@const p = capacityPosition(after)}
           <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
@@ -325,19 +371,38 @@
             <text x={p.x + 20} y={p.y + (phone ? 315 : 325)} class="tiny">{D.baselineUniqueRequests + phase * D.worldSize} / {D.dpUniqueRequests}</text>
           {/if}
         {/each}
+        {/if}
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-          <text x={W / 2} y={phone ? 870 : 538} text-anchor="middle" class="result">4 → {D.dpUniqueRequests} {t('different requests', '个不同请求')}</text>
-          <text x={W / 2} y={phone ? 906 : 578} text-anchor="middle" class="small">4 × (4 GB ÷ 1 GB) = {D.dpUniqueRequests}</text>
-          <text x={W / 2} y={phone ? 950 : 624} text-anchor="middle" class="result">{t('capacity ×4 · throughput = ?', '容量 ×4 · 吞吐 = ?')}</text>
+          <text x={W / 2} y={phone ? 266 : 538} text-anchor="middle" class="result">4 → {D.dpUniqueRequests} {t('different requests', '个不同请求')}</text>
+          {#if !phone}<text x={W / 2} y="578" text-anchor="middle" class="small">4 × (4 GB ÷ 1 GB) = {D.dpUniqueRequests}</text>{/if}
+          <text x={W / 2} y={phone ? 284 : 624} text-anchor="middle" class="result">{t('capacity ×4 · throughput = ?', '容量 ×4 · 吞吐 = ?')}</text>
         </g>
       {/if}
       {#if step === 3}
-        <text x={phone ? 18 : 30} y="54" class="label">{phone ? t('New example · activation = current numbers', '新构造例 · 激活 = 当前的数') : t('New constructed example · activation row = current numbers for one token position', '新构造例 · 激活行 = 一个 token 位置当前的数')}</text>
-        <text x={phone ? 18 : 30} y="82" class="small">E → 0 · F → 1 · G + H → 3 · rank 2 {t('idle', '空闲')}</text>
-        <text x={phone ? 18 : 30} y="110" class="small">{phone ? t('prefill = prompt · decode = 1 each · idle = none', 'prefill = 新位置 · decode = 每请求 1 · 空闲 = 无') : t('prefill = new prompt positions · decode = one per request · idle = no request', 'prefill = 新 prompt 位置 · decode = 每请求一个 · 空闲 = 没请求')}</text>
-        <text x={phone ? 18 : 30} y="138" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('new activation row · KV work is separate text', '新激活行 · KV 工作另用文字表示')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 52 : 54} class="label">{phone ? t('constructed · activation = current numbers', '构造例 · 激活 = 当前的数') : t('New constructed example · activation row = current numbers for one token position', '新构造例 · 激活行 = 一个 token 位置当前的数')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 74 : 78} class="small">E → 0 · F → 1 · G + H → 3 · rank 2 {t('idle', '空闲')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 96 : 102} class="small">{phone ? t(`rank = worker # · DP+TP on same ${D.worldSize}`, `rank = worker 编号 · 同 ${D.worldSize} 卡 DP+TP`) : t(`rank = GPU worker number · the same ${D.worldSize} GPUs use DP attention and TP MLP/MoE`, `rank = GPU worker 编号 · 同样 ${D.worldSize} 张 GPU 做 DP attention 和 TP MLP/MoE`)}</text>
+        <text x={phone ? 18 : 30} y={phone ? 118 : 126} class="tiny">{phone ? '' : 'decoder layer: '}{t('local attention (DP) → ', '本地 attention (DP) → ')}<tspan fill="var(--accent)">{t('activation all-gather', '激活 all-gather')}</tspan></text>
+        <text x={phone ? 18 : 30} y={phone ? 140 : 150} class="tiny">{phone ? t('→ TP MLP/MoE → local slice → next attention', '→ TP MLP/MoE → 本地 slice → 下一次 attention') : t('→ TP MLP/MoE → local slice → next local attention', '→ TP MLP/MoE → 本地 slice → 下一次本地 attention')}</text>
+        {#if phone}
+          {@const rank = Math.min(phase, 3)}
+          {@const batch = localBatches[rank]}
+          <g opacity={phase >= rank + 1 ? 1 : 0.3}>
+            <rect data-local-batch={rank} x="18" y="156" width="264" height="124" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="30" y="176" class="tiny strong">rank {rank} · {batch.mode}</text>
+            <text data-local-rows={rank} x="270" y="176" text-anchor="end" class="tiny strong">{D.localRows[rank]} {D.localRows[rank] === 1 ? t('row', '行') : t('rows', '行')}</text>
+            <text x="30" y="198" class="tiny">{t(batch.work, batch.workZh)}</text>
+            <text x="30" y="218" class="tiny">{t(batch.kv, batch.kvZh)}</text>
+            {#each D.localRows as _, receiver}
+              {@const col = receiver % 2}
+              {@const line = Math.floor(receiver / 2)}
+              <text data-count-gather={receiver} x={30 + col * 122} y={240 + line * 16} class="tiny">r{receiver}[{D.localRows.map((count, sender) => phase >= sender + 1 ? count : '?').join(',')}]</text>
+            {/each}
+            {#if phase >= 5}<text x="150" y="278" text-anchor="middle" class="tiny strong">global = [{D.localRows.join(',')}] · {D.validRows} {t('rows', '行')}</text>{/if}
+          </g>
+        {:else}
         {#each localBatches as batch, rank}
-          {@const y = phone ? 166 + rank * 125 : 166 + rank * 82}
+          {@const y = 166 + rank * 82}
           <g opacity={phase >= rank + 1 ? 1 : 0} class="reveal">
             <rect data-local-batch={rank} x={phone ? 18 : 40} {y} width={phone ? 264 : 640} height={phone ? 108 : 66} rx="10" fill="var(--bg)" stroke="var(--line)" />
             <text x={phone ? 32 : 58} y={y + 25} class="small strong">rank {rank} · {batch.mode}</text>
@@ -358,6 +423,7 @@
           <text x={W / 2} y={phone ? 850 : 620} text-anchor="middle" class="result">global_num_tokens = [{D.localRows.join(', ')}]</text>
           <text x={W / 2} y={phone ? 892 : 652} text-anchor="middle" class="small strong">{D.validRows} {t('valid rows · every rank has the complete list', '个有效行 · 每卡都有完整列表')}</text>
         </g>
+        {/if}
       {/if}
       {#if step === 4}
         <text x={phone ? 18 : 30} y="54" class="label">{phone ? t('all-gather = every GPU receives every local tensor', 'all-gather = 每卡都收到每份本地张量') : t('all-gather = every GPU receives every padded local tensor', 'all-gather = 每张 GPU 都收到每份补格后的本地张量')}</text>

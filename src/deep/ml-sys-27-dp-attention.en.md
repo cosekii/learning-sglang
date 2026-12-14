@@ -67,9 +67,9 @@ Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang
 
 ### On the stage
 
-- DP attention means that each GPU runs attention for its own requests. The example still uses the same four GPUs.
-- The upper half of every card keeps Step 1's four replicated histories. The lower half changes one GPU at a time.
-- When GPU $r$ receives its request, the other three rows become `removed`; only the local request remains blue.
+- DP attention means that each GPU runs attention for its own requests. Rank is the GPU worker number. The same four GPUs later use TP for MLP/MoE, the matrix block after attention and its expert-routed form.
+- The stage defines a decoder layer as attention plus the next matrix block. Beside the path, it defines activation as current numbers, all-gather as sending every local activation to every GPU, and local slice as the GPU's own rows. The path reads `local attention (DP) → activation all-gather → TP MLP/MoE → local slice → next local attention`.
+- Desktop shows every card's TP copies above its DP rows. Phones show one GPU card at a time to keep the path, caption and controls together. When GPU $r$ receives its request, the other three rows become `removed` or dim crosses; only the local request remains blue.
 - The aggregate counter starts at 16 GB and drops by 3 GB per assignment, ending at 4 GB.
 
 ### Formula and symbols
@@ -97,13 +97,13 @@ Finally, $M_{dp}=1+1+1+1=4$ GB. Each assignment removes three extra copies of on
 
 ### Scope
 
-This is the initial PR1970 arrangement with DP size equal to TP size. The four workers are the same four GPUs, not sixteen. Requests stay with their attention workers in this account. Request migration, shared prefixes and attention-weight memory are outside this step.
+This is the initial PR1970 arrangement with DP size equal to TP size. The controller sets `tp_rank = dp_rank`, so the four workers are the same four GPUs, not sixteen. In the decoder's DP branch, `all_gather` collects activations, `self.mlp` computes them, and `[start_idx:end_idx]` restores the local slice. Requests stay with their attention workers in this account. Request migration, shared prefixes and attention-weight memory are outside this step.
 
 ### Next
 
 Step 3 uses the same 1 GB requests and a 4 GB KV budget per GPU to compare request capacity, without inferring throughput.
 
-Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html), `course-material/ch/part3/第4章_横向扩展.md:52-72`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:58-95,139-192`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/data_parallel_controller.py:81-110,149-168`.
+Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html), `course-material/ch/part3/第4章_横向扩展.md:52-72`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:58-95,139-192`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/data_parallel_controller.py:81-110,149-168` and `python/sglang/srt/models/deepseek_v2.py:650-678`.
 
 ## Step 3 · Room for more requests, not a speed promise
 
@@ -111,9 +111,9 @@ Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang
 
 ### On the stage
 
-- Both panels use the same 4 GB track for one GPU's KV budget. TP uses all 4 GB. DP starts at 1 GB with Step 2's one local request per GPU.
-- The TP panel holds A, B, C and D on every GPU, so the service has four different requests.
-- Each phase adds one distinct local request on every GPU. DP KV use grows from 1 to 4 GB per GPU while the service count grows from 4 to 8, 12 and 16.
+- The decoder map stays visible before the capacity account. KV remains with the local attention owner, but current activations still cross GPUs for `activation all-gather → TP MLP/MoE → local slice → next local attention`.
+- Desktop's two panels use the same 4 GB track for one GPU's KV budget. TP uses all 4 GB. DP starts at 1 GB with Step 2's one local request per GPU. Phones use one compact panel with the same TP track and four DP tracks.
+- The TP panel holds A, B, C and D on every GPU, so the service has four different requests. Each phase adds one distinct local request on every GPU. DP KV use grows from 1 to 4 GB per GPU while the service count grows from 4 to 8, 12 and 16.
 - The final lines compare `4 → 16 different requests` with `capacity ×4 · throughput = ?`.
 
 ### Formula and symbols
@@ -135,13 +135,13 @@ The TP baseline has only four different requests because every GPU repeats the s
 
 ### Scope
 
-This is a KV-only capacity account with equal-size requests and an even assignment. Attention-weight replicas, temporary buffers, request-length variation, compute and communication can reduce capacity or change time. If the baseline already shards KV rather than replicating it, the fourfold removal does not apply. Throughput could be lower, unchanged, higher or even four times higher; this step supplies no measurement that distinguishes those outcomes.
+This is a KV-only capacity account with equal-size requests and an even assignment. Removing KV replicas does not remove the activation exchange shown in the decoder map; this step measures neither its bytes nor its time. Attention-weight replicas, temporary buffers, request-length variation and compute can also reduce capacity or change time. If the baseline already shards KV rather than replicating it, the fourfold removal does not apply. Throughput could be lower, unchanged, higher or even four times higher; this step supplies no measurement that distinguishes those outcomes.
 
 ### Next
 
 Step 4 constructs a mixed local batch and counts the activation rows that prefill, decode and idle workers contribute.
 
-Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html), `course-material/ch/part3/第4章_横向扩展.md:74-88`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:14-16,52`.
+Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html), `course-material/ch/part3/第4章_横向扩展.md:74-88`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:14-16,52,73-95`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/models/deepseek_v2.py:668-676`.
 
 ## Step 4 · Different local batches, different row counts
 
@@ -149,10 +149,10 @@ Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang
 
 ### On the stage
 
-- This is a new constructed example, independent of Steps 1–3. The stage names its ownership map: E→rank 0, F→rank 1, G+H→rank 3, and rank 2 idle.
-- An activation row holds the current numbers for one token position. Historical KV remains on the request's attention worker. Blue squares show individual activation rows; KV operations are separate text, not blue cards.
-- Rank is the GPU worker number. The phases reveal prefill E, decode F, idle and decode G+H. Prefill E writes three new histories; each decode request appends one.
-- Idle has zero rows and no local KV work, but its scalar still belongs in the shared count list. Each phase writes one rank's count into all four lists, including rank 2's zero. The completed list is `global_num_tokens = [3,1,0,2]`, totaling six rows.
+- This is a new constructed example, independent of Steps 1–3. The stage names its ownership map: E→rank 0, F→rank 1, G+H→rank 3, and rank 2 idle. Rank is the GPU worker number, and the same four GPUs perform DP attention and TP MLP/MoE.
+- The decoder map precedes the row counts. This step highlights `activation all-gather` between local attention and TP MLP/MoE; the local slice returns to the next local attention.
+- An activation row holds the current numbers for one token position. Historical KV remains on the request's attention worker. Desktop uses blue squares for individual activation rows; phones use one rank card with the same row count and KV operations in text.
+- The phases reveal prefill E, decode F, idle and decode G+H. Prefill E writes three new histories; each decode request appends one. Idle has zero rows and no local KV work, but its scalar still belongs in the shared count list. Each phase writes one rank's count into all four lists, including rank 2's zero. The completed list is `global_num_tokens = [3,1,0,2]`, totaling six rows.
 
 ### Formula and symbols
 
@@ -179,13 +179,13 @@ Thus $N=3+1+0+2=6$. The empty local-batch case maps to the same zero as the visi
 
 ### Scope
 
-This is the initial scheduler's non-speculative decode rule, not a wall-clock schedule or a universal rule for every later configuration. The stage covers only the scheduler's count all-gather. It does not describe activation padding or make a claim about an all-empty round.
+This is the initial scheduler's non-speculative decode rule, not a wall-clock schedule or a universal rule for every later configuration. The decoder map previews the activation all-gather and TP work that Steps 5–6 expand. This step itself covers only the scheduler's count all-gather. It does not describe activation padding or make a claim about an all-empty round.
 
 ### Next
 
 Step 5 uses the same counts to pad four local tensors, gather them into four 12-row buffers and keep the six valid rows in rank order.
 
-Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:196-257`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/scheduler.py:405-443`.
+Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:196-257`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/scheduler.py:405-443`, `python/sglang/srt/managers/data_parallel_controller.py:149-168` and `python/sglang/srt/models/deepseek_v2.py:668-676`.
 
 ## Step 5 · Pad, gather, then remove the padding
 

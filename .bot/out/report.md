@@ -1,4 +1,25 @@
-## lane k2 · 2026-12-13 23:55 · ML-157 Ch.27 Step 1：先算 row-parallel 部分积，再看 MLA 的四份历史
+## lane k2 · 2026-12-14 00:35 · ML-158 Ch.27 Steps 2–4：先搭 DP→TP decoder 桥，再算容量与激活
+
+- **起点与范围**：HEAD＝`113a98ac`，工作树干净；只修 **ML-158 / Ch.27 Steps 2–4**，不重开 ML-157 或其两个 P2 建议，不改其他步、其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript 和本报告。ML-158 保持开放，下一单元是 ML-159。
+- **decoder 桥与 rank 身份**：Step 2 在 KV 算术前定义 decoder layer 是 attention 加后面的矩阵块，给出 `local attention (DP) → activation all-gather → TP MLP/MoE → local slice → next local attention`。路径旁直接解释 activation 是当前的数、all-gather 把本地激活发到每卡、local slice 是本卡自己的行。`rank = GPU worker 编号`，同一四张 GPU 兼有 DP attention 和 TP MLP/MoE 两种工作，不是 16 张卡。
+- **代价先于新例**：Step 3 在容量账前明确 `KV saved locally · activations still cross GPUs`，所以删 KV 副本不删除激活交换，容量 ×4 仍不是吞吐结果。Step 4 才引入 E/F/G/H，先高亮 activation all-gather，再数 prefill、decode、idle 的 3、1、0、2 行；Step 2 的「本例每卡一个请求」与 Step 3 的「容量 ×4」在英中 caption 中都限定本例并保持一致。
+- **手机同一阅读上下文**：Step 2 逐卡显示 TP 与 DP 行；Step 3 用一个 panel 放同一条 TP 轨道和四条 DP 轨道；Step 4 逐 rank 显示工作、KV 和四份计数列表。三步 phoneH 均为 290，路径、caption 和 controls 不再相距一千多像素。桌面布局保持原机制。
+- **来源**：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `data_parallel_controller.py:149-168`（`tp_rank = dp_rank`）和 `deepseek_v2.py:650-678`（`all_gather → self.mlp → [start_idx:end_idx]`）；zero-to-sglang Part III Chapter 4 §§3.1–3.3；`Awesome-ML-SYS-Tutorial/sglang/dp-attention/readme.md:58-95`。
+- **独立复审**：general reviewer 首轮指出路径新词未解释、Step 2 caption 把一请求一例写成通则、英文漏掉容量 ×4；次轮要求把定义放在路径旁而不是收尾，并补 decoder layer 白话。逐项修正后，最终 **no must-fix**。儿童式复述为「四张卡各存不同请求的历史，合起来能装 16 个而不是 4 个，但当前数字仍要发给每张卡做下一步计算」。
+- **作者评分卡（非协调 verdict）**：Steps 2、3、4 各为 R1–R6 **12/12**、原十二项 **24/24**、内容洞 **0**、最终 DOM 显示洞 **0**。真人儿童冷读未运行；finding 不自行关闭。
+- **动画与几何矩阵（`.bot/out/ml158-audit/report-s{2,3,4}.json`）**：合计 **39 stage entries、171 states、24 deep entries、6 reduced states，逐步 M=1/S=0/F=0/X=0、failures=[]**。覆盖双语桌面、双语 360／390／430 px、direct、前步进入和 reduced motion；逐步核对 DP 总量、容量计数与轨道、每个 rank 的行数和计数列表。桌面最低字 **11.120577 CSS px**，手机最低字 **11.298437 CSS px**，手机 controls 最大 bottom **840.59375 < 844**。drawer 的公式、表格、焦点、Tab／Esc 和横溢检查全过。
+- **负控**：`NEGATIVE=1` 把 DP 总量和容量期望各加 1，并改变全局计数期望；Steps 2／3／4 分别报 **57／46／5 failures**，进程 **exit=1**。正常报告均为 `failures=[]`。
+- **硬门**：build **137 页**；transcript 连跑两次均 **7 steps、0 flags**，SHA-256 同为 `9f31ff7690ef3b84e32318eee6fdb5acee37b5becdccb567152a3e62a3fa10b9`；英文整章与中文 Steps 2–4 的 360／390／430 px mobile 均 **no layout breaks**；三步 readability 各 **0 mechanical problems**；deep-check **ok（7 steps）**；zh-check **all clear**；`git diff --check` 通过。
+- **图像边界**：代表图 `.bot/out/ml158-audit/s4-en-1440-direct-final.png`，另有六张 canvas 裁切图。当前模型不能读取 PNG；`qwen2.5vl:7b` 对 Steps 2 报疑似重叠，对中文 Step 4 只给泛化问题，和 **171 个实时 DOM 状态的几何零失败**不一致，故不采用其视觉结论。真人目检、真实儿童冷读、真实模型／GPU 和全站回归均未运行。
+- **环境与提交**：复看运行 `npx astro dev --background --port 4872`，打开 `http://localhost:4872/learning-sglang/ml-sys/ch/27-dp-attention/?step=2`。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-158 的 Ch.27 Steps 2–4，先给 DP attention→activation all-gather→TP MLP/MoE→local slice→next attention 的 decoder 桥，再算容量与激活。
+独立复审全部问题已修，最终 no must-fix；三步作者各 12/12、24/24、0＋0 洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；39 组动画矩阵与 24 组 drawer 均零失败，负控 exit=1。
+截图 `.bot/out/ml158-audit/s4-en-1440-direct-final.png`；PNG 真人目检和真实儿童冷读未跑。
+已推 `origin/tutorials`，本地页 `http://localhost:4872/learning-sglang/ml-sys/ch/27-dp-attention/?step=2`（启动命令见上）。下一单元 ML-159。
+
+
 
 - **起点与范围**：HEAD＝`2b5bc570`，工作树干净；只修 direction.md 指定的 **ML-157 / Ch.27 Step 1**，不改其他步、其他书或 `.bot/memory/`，也不重写在制 Ch.47。改动为组件、共享数字、双语 deep、双语出处、生成 transcript 和本报告。ML-157 保持开放，下一单元是 ML-158。
 - **舞台机制**：先用两卡 column-cut 对照四卡 row-cut，明确 column 留不同输出切片、row 才把激活部分积求和。`x=w=[1,2,3,4]` 逐相产生 `1,4,9,16`，得到 `1+4+9+16=30`；相加的是激活，不是权重，也不泛化成所有 TP 子层都归约。随后画出 `token A → one latent K/V → four rank copies`，用白话解释 latent 是压缩历史、query heads 是读历史的 attention 部分，最后把四个 1 GB 请求复制到四卡，得到 16 GB 实际 KV 对 4 GB 不同历史。复制只限 pinned head-sharded TP 路径。

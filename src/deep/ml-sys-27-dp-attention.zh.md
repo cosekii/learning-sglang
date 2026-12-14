@@ -67,9 +67,9 @@ MLA 的 `kv_a_proj_with_mqa` 产生 `latent_cache`，forward 把同一份 latent
 
 ### 图上是什么
 
-- DP attention 表示每张 GPU 处理自己请求的 attention。本例仍使用同样四张 GPU。
-- 每张卡上半部保留第 1 步的四份重复历史，下半部每次改变一张 GPU。
-- GPU $r$ 接到请求后，另外三行变成「删除」，只有本地请求留蓝。
+- DP attention 表示每张 GPU 处理自己请求的 attention。rank 是 GPU worker 编号。同样四张 GPU 随后用 TP 做 MLP/MoE，也就是 attention 后的矩阵块及其 expert 路由形式。
+- 舞台把 decoder layer 解释为 attention 加后面的矩阵块，并在路径旁把激活解释为当前的数，把 all-gather 解释为每份本地激活都发到每卡，把本地 slice 解释为本卡自己的行。路径是 `本地 attention (DP) → 激活 all-gather → TP MLP/MoE → 本地 slice → 下一次本地 attention`。
+- 桌面把每张卡的 TP 副本放在 DP 行上方；手机逐卡展示，让路径、caption 和控件留在同一屏。GPU $r$ 接到请求后，另外三行变成「删除」或暗叉，只有本地请求留蓝。
 - 总量从 16 GB 开始，每次分配减少 3 GB，末相为 4 GB。
 
 ### 公式与符号
@@ -97,13 +97,13 @@ $$M_p=16-3p,\qquad M_{dp}=\sum_{r=0}^{3}K_r$$
 
 ### 范围
 
-这是初版 PR1970 中 DP 数等于 TP 数的安排。四个 worker 仍是同样四张 GPU，不是十六张。本例的请求留在自己的 attention worker，不展开请求迁移、共享前缀和 attention 权重显存。
+这是初版 PR1970 中 DP 数等于 TP 数的安排。controller 设置 `tp_rank = dp_rank`，所以四个 worker 仍是同样四张 GPU，不是十六张。decoder 的 DP 分支用 `all_gather` 收集激活，用 `self.mlp` 计算，再用 `[start_idx:end_idx]` 切回本地。本例的请求留在自己的 attention worker，不展开请求迁移、共享前缀和 attention 权重显存。
 
 ### 接下来
 
 第 3 步沿用 1 GB 请求和每卡 4 GB 的 KV 预算比较请求容量，不据此推断吞吐。
 
-来源：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)，`course-material/ch/part3/第4章_横向扩展.md:52-72`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:58-95,139-192`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/data_parallel_controller.py:81-110,149-168`。
+来源：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)，`course-material/ch/part3/第4章_横向扩展.md:52-72`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:58-95,139-192`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/data_parallel_controller.py:81-110,149-168` 和 `python/sglang/srt/models/deepseek_v2.py:650-678`。
 
 ## 第 3 步 · 能装更多请求，不代表更快
 
@@ -111,9 +111,9 @@ $$M_p=16-3p,\qquad M_{dp}=\sum_{r=0}^{3}K_r$$
 
 ### 图上是什么
 
-- 两个 panel 用同一条 4 GB 轨道表示一卡的 KV 预算。TP 用满 4 GB。DP 从第 2 步每卡一个本地请求的 1 GB 开始。
-- TP panel 在每卡都保存 A、B、C、D，所以整个服务只有四个不同请求。
-- 每相给每张 GPU 增加一个不同本地请求。每卡 KV 从 1 增至 4 GB，服务请求数依次是 4、8、12、16。
+- decoder 地图在容量账之前保持可见。KV 留在本地 attention owner，当前激活仍要跨卡经过 `激活 all-gather → TP MLP/MoE → 本地 slice → 下一次本地 attention`。
+- 桌面的两个 panel 用同一条 4 GB 轨道表示一卡的 KV 预算。TP 用满 4 GB。DP 从第 2 步每卡一个本地请求的 1 GB 开始。手机用一个紧凑 panel 展示同一条 TP 轨道和四条 DP 轨道。
+- TP panel 在每卡都保存 A、B、C、D，所以整个服务只有四个不同请求。每相给每张 GPU 增加一个不同本地请求。每卡 KV 从 1 增至 4 GB，服务请求数依次是 4、8、12、16。
 - 末相并列 `4 → 16 个不同请求` 与 `容量 ×4 · 吞吐 = ?`。
 
 ### 公式与符号
@@ -135,13 +135,13 @@ TP 基线中每卡都重复 A–D，所以只有四个不同请求。DP 则能�
 
 ### 范围
 
-这是请求等长、分配均匀的 KV 容量账。attention 权重副本、临时缓冲区、请求长度差异、计算和通信会改变容量或时间。若基线本来就分片 KV 而非复制，也不能删除四倍副本。吞吐可能更低、不变、更高，甚至恰好是 4 倍；本步没有测量，不能区分这些结果。
+这是请求等长、分配均匀的 KV 容量账。删掉 KV 副本并不会删掉 decoder 地图中的激活交换，本步没有测量交换的字节或时间。attention 权重副本、临时缓冲区、请求长度差异和计算也会改变容量或时间。若基线本来就分片 KV 而非复制，也不能删除四倍副本。吞吐可能更低、不变、更高，甚至恰好是 4 倍；本步没有测量，不能区分这些结果。
 
 ### 接下来
 
 第 4 步构造一个混合批次，数出 prefill、decode 与空闲 worker 各自贡献的激活行数。
 
-来源：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)，`course-material/ch/part3/第4章_横向扩展.md:74-88`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:14-16,52`。
+来源：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)，`course-material/ch/part3/第4章_横向扩展.md:74-88`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:14-16,52,73-95`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/models/deepseek_v2.py:668-676`。
 
 ## 第 4 步 · 各卡批次不同，激活行数也不同
 
@@ -149,10 +149,10 @@ TP 基线中每卡都重复 A–D，所以只有四个不同请求。DP 则能�
 
 ### 图上是什么
 
-- 这是独立于第 1–3 步的新构造例。舞台写明归属：E→rank 0，F→rank 1，G+H→rank 3，rank 2 空闲。
-- 一行激活保存一个 token 位置当前的数。历史 KV 仍留在请求的 attention worker 上。蓝色小格逐行表示激活，KV 工作另用文字表示，不共用一张蓝卡。
-- rank 是 GPU worker 编号。动画依次出现 prefill E、decode F、空闲和 decode G+H。prefill E 写入三份新历史，每个 decode 请求追加一份。
-- 空闲卡有 0 行，没有本地 KV 工作，但它的 0 仍属于共享计数列表。每相把一个 rank 的计数写进四份列表，包括 rank 2 的 0。完整列表为 `global_num_tokens = [3,1,0,2]`，合计六行。
+- 这是独立于第 1–3 步的新构造例。舞台写明归属：E→rank 0，F→rank 1，G+H→rank 3，rank 2 空闲。rank 是 GPU worker 编号，同样四张 GPU 兼做 DP attention 和 TP MLP/MoE。
+- decoder 地图先于激活行数。本步高亮本地 attention 和 TP MLP/MoE 之间的 `激活 all-gather`，本地 slice 再交回下一次本地 attention。
+- 一行激活保存一个 token 位置当前的数。历史 KV 仍留在请求的 attention worker 上。桌面用蓝色小格逐行表示激活；手机逐卡显示同一行数，KV 工作写成文字。
+- 动画依次出现 prefill E、decode F、空闲和 decode G+H。prefill E 写入三份新历史，每个 decode 请求追加一份。空闲卡有 0 行，没有本地 KV 工作，但它的 0 仍属于共享计数列表。每相把一个 rank 的计数写进四份列表，包括 rank 2 的 0。完整列表为 `global_num_tokens = [3,1,0,2]`，合计六行。
 
 ### 公式与符号
 
@@ -179,13 +179,13 @@ $$n_r=\begin{cases}e_r,&\text{prefill}\\b_r,&\text{decode}\\0,&\text{idle 或无
 
 ### 范围
 
-这是初版 scheduler 的非投机 decode 计数规则，不是实际时间安排，也不代表所有后续配置。舞台只讲 scheduler 的计数 all-gather，不展开激活补格，也不对全空轮次作结论。
+这是初版 scheduler 的非投机 decode 计数规则，不是实际时间安排，也不代表所有后续配置。decoder 地图预览第 5–6 步展开的激活 all-gather 和 TP 工作，本步只讲 scheduler 的计数 all-gather，不展开激活补格，也不对全空轮次作结论。
 
 ### 接下来
 
 第 5 步沿用同一计数，把四份本地张量补格后收集到四个 12 行缓冲区，再按 rank 顺序留下六个有效行。
 
-来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:196-257`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/scheduler.py:405-443`。
+来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:196-257`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/scheduler.py:405-443`、`python/sglang/srt/managers/data_parallel_controller.py:149-168` 和 `python/sglang/srt/models/deepseek_v2.py:668-676`。
 
 ## 第 5 步 · 先补格，再收集，最后去掉补格
 
