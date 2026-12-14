@@ -625,8 +625,8 @@
             <text x="32" y="316" class="label">{t('title column', '标题列')}</text>
             <text x="32" y="342" class="mono">Thursday plan</text>
             <rect x="228" y="292" width="472" height="70" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" data-store="summary" />
-            <text x="240" y="316" class="label">{t('summary column · one JSON', '总结列 · 一段 JSON')}</text>
-            <text x="240" y="342" class="mono">{'{ "title", "body", "todos", "generated_at" }'}</text>
+            <text x="240" y="316" class="label">{t('summary column · JSON keys', '总结列 · JSON 键')}</text>
+            <text x="240" y="342" class="mono">{t('title · body · todos · generated_at', 'title · body · todos · generated_at')}</text>
             <text x="40" y="392" class="formula">{t('title → its own column, and again inside the summary', '标题 → 单独一列，总结里再存一次')}</text>
             <text x="40" y="412" class="formula">{t('content → body · todo_list → todos · the save time → generated_at', 'content → body · todo_list → todos · 存下的时刻 → generated_at')}</text>
           {/if}
@@ -645,12 +645,13 @@
               <text x="58" y="146" class="mono" data-json-line>{'"title": "Thursday plan",'}</text>
             {/if}
             {#if phase >= 2}
-              <text x="30" y="164" class="mono" data-json-line>"content": "Priya joins…"</text>
-              <text x="42" y="182" class="mono" data-json-line>{'},'}</text>
+              <text x="30" y="164" class="mono" data-json-line>"content":</text>
+              <text x="44" y="180" class="mono" data-json-line>"Priya joins; budget first…"</text>
+              <text x="42" y="196" class="mono" data-json-line>{'},'}</text>
             {/if}
             {#if phase >= 3}
-              <text x="30" y="204" class="mono" data-json-line>"todo_list": ["send the file Friday"]</text>
-              <text x="30" y="222" class="mono" data-json-line>{'}'}</text>
+              <text x="30" y="216" class="mono" data-json-line>"todo_list": ["send the file Friday"]</text>
+              <text x="30" y="232" class="mono" data-json-line>{'}'}</text>
             {/if}
           </g>
           {#if phase >= 4}
@@ -659,9 +660,8 @@
             <text x="30" y="306" class="label">{t('title column', '标题列')}</text>
             <text x="30" y="328" class="mono">Thursday plan</text>
             <rect x="15" y="350" width="270" height="72" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" data-store="summary" />
-            <text x="30" y="370" class="label">{t('summary column · JSON', '总结列 · JSON')}</text>
-            <text x="30" y="390" class="mono">{'{ "title", "body",'}</text>
-            <text x="30" y="408" class="mono">{'  "todos", "generated_at" }'}</text>
+            <text x="30" y="370" class="label">{t('summary column · JSON keys', '总结列 · JSON 键')}</text>
+            <text x="30" y="390" class="mono">title · body · todos · generated_at</text>
             <text x="30" y="440" class="formula">{t('title → column + inside summary', '标题 → 一列 + 总结里')}</text>
             <text x="30" y="458" class="detail">{t('content→body · todo_list→todos', 'content→body · todo_list→todos')}</text>
             <text x="30" y="474" class="detail">{t('save time → generated_at', '存下的时刻 → generated_at')}</text>

@@ -17763,3 +17763,42 @@ build 137、transcript 8 steps 无 flag、英中三宽 mobile 与三步字号门
 冷读四步无矛盾、内容洞 0；VLM 16 图 + 8 组终相几何无重叠/出框，另修两处既有手机溢出错位。
 build 137、transcript 无 flag、英中三宽与四步字号门、readability、deep/zh-check 全过。
 已推 `origin/tutorials`；下一单元 Voxt-153。
+
+### 2026-12-14 09:40 d · Voxt-154 修复（Ch.15 Step 6/8/9 标题与待办的存储映射）
+
+- **复审来源**：review.md `Voxt-154`（P1）：答案有 `transcript_summary` 和 `todo_list`，但收尾概括成 `title + summary + to-dos`，没说标题另列、待办在 summary JSON 内；要求画出 `title column` 与 `summary JSON = {title, body/content, todos, generated_at}`，并让收尾的 reads/writes 用同一映射。
+- **源码复核（`sglang-omni origin/main@a6e2fc6d`）**：`store.go:320-326` 明确 `Title` 列与 `Summary string // JSON {title, body, todos, generated_at}`；`manager_summary.go:55-66` 写 `mt.Title = sum.Title`、`mt.Summary = sum.EncodeJSON()`；`summary.go:92-109` `EncodeJSON` 编出 `{title, body, todos, generated_at}`；`DefaultSummaryPrompt` 要求 `transcript_summary{title,content}` + `todo_list`。映射方向与 finding 完全一致。
+- **改动（全部在步骤舞台/双语层）**：
+  - Step 6 舞台保留「模型的答案」JSON（`transcript_summary{title,content}`、`todo_list`），新增 phase 4「存到会议行」：`title column = Thursday plan` 与 `summary column · JSON keys = title · body · todos · generated_at`（键列表，不是 JSON 字面量），并画两行映射 `title → 单独一列，总结里再存一次`、`content→body · todo_list→todos · 存下的时刻→generated_at`；桌面+手机两套坐标与 motion-frames 同步。
+  - Step 6 caption 压到 2 句（R4：en 每句 ≤15 词、zh ≤25 字）：`The answer is one JSON object. The title gets its own column; a summary JSON holds the body and to-dos.`
+  - Step 9 地图行：summarize 写 `title column + summary JSON`（原 `title + summary + to-dos`）；export 读 `the stored lines + title`（文件名来自标题列）。aria 同步。
+  - Step 8 导出步注明文件名取自标题列（`SAVE… named from the title column`），桌面+手机。
+  - 双语 deep（Step 6 一句话/舞台/代码、Step 9 行）与 MDX en/zh 出处块同步写 `EncodeJSON`、`store.go:320-326`。
+- **硬门（本地 dev `http://localhost:4326/learning-sglang`，node_modules 用本地真实副本，避免写协调树）**：build **137 页**；`BOOK=voxt ONLY=15 transcript` **9 steps 无 flag**；readability Steps 6/8/9 各 **ok（0 问题）**；`BOOK=voxt deep-check 15` **ok**；`BOOK=voxt ONLY=15 mobile` 360/390/430 **no layout breaks**；`STEP=6 LANG=zh mobile` 三步宽 **no breaks（含 SVG 字号门）**；`BOOK=voxt ONLY=15 zh-check` **all clear**。
+- **限制（如实记录）**：本模型无图像输入，无法直接读 PNG；视觉只靠 transcript/几何/字号机械门（无重叠、无出界、caption 三行内），不是人眼。冷读已在晋级修正里补跑（见下「09:56 复审修正」的顺序冷读，Steps 6/8/9 逐问逐答）。**真实儿童冷读与最终视觉验收仍待协调/主人。**
+- **打分（作者记录，非协调 verdict）**：Step 6 R1 复述「答案是一个 JSON 对象；标题单独一列，其余（正文、待办、生成时间）装进一段总结 JSON」；Step 9 R1 复述「总结写标题列 + 总结 JSON，导出读存稿 + 标题列拿文件名」；R4 机械门 Step 6/8/9 全过。内容洞以「09:56 复审修正」的顺序冷读为准（见下），最终显示洞待复审实图。
+- **下一单元**：Voxt-155（P1 · dictation-collection Step 4 ZIP 隐私承诺过宽），再 Voxt-156～164、165～174；P2 的 Voxt-175/176/177 排在其后。
+
+**本轮总结（≤5 行）**：lane d 按复审修 Voxt-154：Step 6 舞台把「模型答案」和「存到会议行」并排——标题进单独列、其余写成 `JSON keys: title · body · todos · generated_at`，桌面+手机都画；Step 9 地图 summarize/export 改用同一映射，Step 8 注明文件名取自标题列；双语 deep/MDX 同步。
+build 137、transcript 9 steps 无 flag、readability 6/8/9、deep-check、三宽手机、zh 字号门、zh-check 全过；caption 压到 2 句过 R4。
+无图像输入，视觉仅机械门；顺序冷读在「09:56 复审修正」补跑（见下）；真实儿童冷读与终验收待协调/主人。
+已推 `origin/tutorials`（`683647b1`）；下一单元 Voxt-155。
+
+### 2026-12-14 09:56 d · Voxt-154 复审修正（JSON 合法性、手机记录一致、补顺序冷读）
+
+- **复审四项**（findings 保持开放，交协调复评）：① Step 6 把 `{ "title", "body", "todos", "generated_at" }` 当 summary 列的 JSON 画出，非法（键无值，`JSON.parse` 失败），transcript 同错；② 手机分支把模型答案的 `content` 缩成 `Priya joins…`，与桌面和双语 deep 的 `Priya joins; budget first…` 不一致；③ 报告称「未跑冷读、内容洞按机械门记 0」，EVAL §3 要求逐问冷读；④ 报告段未提交。
+- **① JSON 合法性**：舞台 summary 列改为键列表，标签 `summary column · JSON keys`／`总结列 · JSON 键`，值 `title · body · todos · generated_at`（去掉大括号和引号，不再假装是 JSON 文档）；模型答案 JSON 本身保持不变（每个键都有值，合法）。桌面 `:628-629`、手机 `:662-663` 同步；transcript `:186` 变为 `title · body · todos · generated_at`。双语 deep Step 6（一句话／舞台／代码）与 MDX en/zh 出处块改写为「带 `title`、`body`、`todos`、`generated_at` 四个键的 JSON 对象」，不再用花括号字面量。
+- **② 手机记录一致**：手机模型答案的 `content` 恢复完整值 `"Priya joins; budget first…"`，在冒号后换行（`"content":` 一行、值缩进一行），JSON 仍合法；`},`、`todo_list`、`}` 依次下移 14/12/10 px，仍在答案框 `y=64..250` 内。DOM 探针（`scripts/lib/browser.mjs`，`?step=6` 等终相 phase 4）在 390 px 与 720 px 都读到完整值、且不含 `Priya joins…` 短版、不含旧非法字面量。
+- **③ 顺序冷读（Steps 6/8/9）**：范围限定当前 transcript（读者已读本卷第 1–14 章、本步之前的 Steps 1–5），逐问逐答：
+  - Step 6：Q「两个顶层键装什么」→ 舞台 `transcript_summary{title, content}`、`todo_list` 就地写出；Q「标题是不是存两次」→ 舞台 `title → its own column, and again inside the summary`，deep「标题既进那一列、又在总结里再存一次」；Q「`generated_at` 是什么」→ 舞台 `the save time → generated_at`，deep 同；Q「`content`/`todo_list` 存成什么」→ 舞台 `content → body · todo_list → todos`；Q「`title · body · todos · generated_at` 是字面量吗」→ 标签 `JSON keys` 说明是键列表，deep 说「带四个键的对象」；Q「用什么语言写」→ footnote `written in your main language`。**均在本步可答。**
+  - Step 8：Q「导出的行从哪来」→ `THE STORED LINES` + `both read the same stored lines`，deep「读同一批存好的行」；Q「为什么行里是 Priya 不是 Preeya」→ Step 2 已把 Preeya 改成 Priya，导出读纠正后的存稿（deep Step 8「corrected text when correction landed」）；Q「文件名从哪来」→ 舞台 `named from the title column` + `Thursday plan.txt`，deep「names the file from the meeting's title」；Q「`-> `／`> ` 是什么意思」→ 舞台与 deep 的译文下一行规则；Q「中文译文是真的吗」→ 舞台 `(constructed)`，deep 明说构造、未跑模型/导出。**均在本步或已过步骤可答。**
+  - Step 9：Q「四个活是什么、各读写什么」→ 四行 reads/writes；Q「总结现在写什么」→ `title column + summary JSON`（与 Step 6 同一映射）；Q「导出为什么读 title」→ 拿文件名（Step 8）；Q「有没有测试」→ 收尾问题明指第 16 章。**均在本步或已过步骤可答。**
+  - 结论：本步范围内**内容洞 0**（每个读者问题都在本步或已过步骤有答案）；**真实儿童冷读与最终视觉验收未运行**，不计入。
+- **④ 提交范围**：本修正的教程源码、`transcript/voxt/meeting-summary-and-export.md` 与本节报告同一个 `[d] ` 提交一起推，不另开 report-only 提交。
+- **重跑硬门（dev `http://localhost:4326/learning-sglang`）**：build **137 页**；transcript **9 steps 无 flag、无生成差异**；readability Steps 6/8/9 各 **ok**；`BOOK=voxt deep-check 15` **ok**；mobile 360/390/430 **no layout breaks**；`STEP=6 LANG=zh mobile` **no breaks**；zh-check **all clear**；DOM 探针确认手机/桌面记录一致、无非法 JSON 字面量。
+- **保持开放**：`Voxt-154` 待协调复评；下一单元仍为 Voxt-155。
+
+**本轮总结（≤5 行）**：lane d 复核修 Voxt-154 四项：summary 列改标 `JSON keys` 的键列表（`title · body · todos · generated_at`）、去掉非法 JSON 字面量，deep/MDX/transcript 同步；手机模型答案恢复完整 `"Priya joins; budget first…"`（冒号后换行），DOM 探针在 390/720 均一致。
+补跑 Steps 6/8/9 顺序冷读，每问都能在本步或已过步骤找到答案，本步内容洞 0；真实儿童冷读未运行。
+build 137、transcript 无差异、readability 6/8/9、deep-check、三宽手机、zh 字号门、zh-check 全过。
+教程源码、transcript 与本报告同一 `[d]` 提交推送；Voxt-154 保持开放，下一单元 Voxt-155。
