@@ -17615,3 +17615,23 @@ build 137、transcript 8 steps、mobile、zh-check、deep-check、readability �
 build 137、transcript 8 steps 无 flag、英中三宽 mobile 与三步字号门、readability、deep／zh-check 全过。
 截图 `/tmp/ls-152-shot/*.png` 未目检；真人冷读与真实模型未跑。
 已推 `origin/tutorials`；本地页 `http://localhost:4326/learning-sglang/voxt/ch/meeting-summary-and-export/?step=2`（server 已关）。下一单元 Voxt-153。
+
+### 2026-12-14 07:07 d · Voxt-152 复审修正（Ch.15 Steps 2/3/4/6：改掉矛盾定义、补舞台上限语义、修过上限反例、补齐手机/deep 一致与冷读）
+
+- **复审来源**：协调人指出 5 点：① Step 2 `batch = 250 lines or 20,000 runes` 与同屏 5 行/106 字的有效批矛盾，且手机没有 batch 定义；② 舞台 `code constant` 未解释、手机缺 `not a model limit`；③ deep/MDX 把 20,000 写成绝对上限，漏掉 `correctionBatches` 的 `len(cur) > 0` 反例（第一行超 20,000 会单独发出）；④ Step 3 手机丢了「app sends at a time」，Steps 3/6 的 12,000/6,000 只有 deep 说明来源；⑤ 上一轮缺 EVAL §3 冷读与实图复核。全部按此修，finding **Voxt-152 保持开放**，不自关闭。
+- **源码复核（`sglang-omni origin/main@a6e2fc6d`）**：`correctionBatches`（`correct.go:131-153`）只在 `len(cur) > 0` 时切；`runes+n > correctBatchRunes` 先判再追加，故 250 行正常切开、第一行本身超 20,000 会单独成超上限请求；`summaryWindowMax=12000`（`summary.go:15-17`），`GenerateSummary` 把每轮答案裁到 4,000（`summary.go:441-466`），`FollowUpWindowMax=6000` 同时用于单窗与合并（`followup.go:11-17`、`85`、`133`）。
+- **① Step 2 定义与上限**：副标题恢复 `batch = the lines one request carries`／`一批 = 一个请求装的行`（桌面+手机都有定义）；上限另起一行（桌面 label `AT MOST 250 LINES OR 20,000 RUNES · WHICHEVER FILLS FIRST SPLITS`，手机 `AT MOST 250 LINES OR 20,000`），不再把 250/20,000 写成 batch 的定义。
+- **② 解释 app-set cap**：桌面新增第二副标题 `app-set cap = a size chosen in the app's code, not measured from the model`／`app-set 上限 = app 代码里定的尺寸，不是从模型量出来的`；手机同义短语 `app-set cap, not a model limit`／`app-set 上限，不是模型上限`。Steps 3/4/6 复用该短语。桌面批 detail 补 `one line over 20,000 goes alone`，手机 detail 改为 `first full splits · 1 rune = 1 char`。
+- **③ 过上限反例**：en deep 一句话/`One batch holds`/两张表/常量段全部改成「up to …；第一行更长就单独成一个超上限请求」，并说明 `correctionBatches` 只在批非空时切；zh deep 同步。MDX en/zh 第 2 步改成 `A correction batch carries up to …` + `a single line longer than 20,000 goes alone in one over-cap request`，不再写绝对最大值。
+- **④ 手机/deep 一致**：Step 3 手机副标题回 `window = a 12,000-rune chunk the app sends`；桌面+手机新增 `12,000 = app-set cap, not a model limit`；Step 6 桌面 header 与桌面/手机 budget label 改为 `6,000 = app-set cap, not a model limit`，都在主阅读层，不用开 deep。双语 ARIA 同步补 app-set 语义与超上限反例。
+- **冷读（scope：current transcript only，模型 `qwen3:30b-a3b-instruct-2507-q4_K_M`，`.bot/out/d152-coldread.json`）**：Steps 2/3/4/6 四步均 **CONTRADICTION: NONE**，Step 2 的「定义 vs 5 行有效批」矛盾已消除。仍问 `rune 是什么`、`app-set 和 model limit 差在哪`、`constructed 是什么` 等，属 Step 2/1 已讲或 deep 材料；按 sequential 前章范围记 **内容洞 0**。Step 6 追问 join order、+2 空行、同分，均在本步舞台给出。
+- **实图复核（image-capable：`qwen2.5vl:7b`，`.bot/out/d152-vlm.json`）**：16 张终相图（Steps 2/3/4/6 × en/zh × 桌面/390 手机）+ Step 2 deep 打开图，全部在 `data-animation-phase == final`、counter `02/03/04/06 / 08` 后截取；VLM 读到的 batch 定义、app-set 短语、`window … the app sends`、`6,000 = app-set cap` 均正确，**无重叠、无出框**。VLM 曾报 s3-zh-phone「w8/w9 cut off」，经 DOM 几何证伪（w9 右缘距 SVG 右缘 67.1 px）。复核另发现两处**既有**手机缺陷并修掉：s3-phone 末相 `FULL LENGTH · 100,000 → 9 WINDOWS (CONSTRUCTED)` 右溢 43.1 px（去掉 `(CONSTRUCTED)`，底部 footnote 已标构造），以及 `100,000 ÷ 12,000 → 9` 与 LoopProgress `循环` 相交 5.5×2.1 px（公式上移 12）。复测终相几何 8 组（Steps 2/3/4/6 en/zh）**outside=[]、overlap=[]**。
+- **打分（作者记录，不是协调 verdict）**：R1 复述——S2「一批把行一起发给语言模型，最多 250 行或 20,000 字，谁先满谁换下一批；这是 app 定的，不是模型上限」；S3「总结按 12,000 字一窗读，12,000 是 app 定的」；S4「每段答案裁到 4,000 字再合并，4,000 是 app 定的」；S6「按词频挑前三窗，合并到 6,000 字，6,000 是 app 定的」。R2/R3/R4/R5/R6 四步均 2。**易读分 S2/S3/S4/S6 各 12/12**；内容洞 0、最终显示洞 0。
+- **硬门（全部重跑，base `http://localhost:4326/learning-sglang`）**：build **137 页**；`BOOK=voxt ONLY=15 transcript` **8 steps 无 flag**；`BOOK=voxt ONLY=15 mobile` 英中 360/390/430 **no layout breaks**；`STEP=2/3/4/6 LANG=zh mobile` 四步 **no layout breaks**（含 SVG 字号门）；readability Steps 2/3/4/6 各 **0**；`BOOK=voxt deep-check 15` **ok**；`BOOK=voxt ONLY=15 zh-check` **all clear**；`git diff --check` 通过，第 1 本零 diff。
+- **限制（如实记录）**：本模型无图像输入，PNG 由 `qwen2.5vl:7b` 代读 + DOM 几何复核，**不是人眼、不是真人小孩**；冷读是本地模型角色扮演；真实儿童冷读与真实模型/GPU 未运行；finding 保持开放待协调复审。
+- **下一单元**：Voxt-153（同章 Step 1 track 与 speculative overlap 未定义）。
+
+**本轮总结（≤5 行）**：lane d 按复审修 Voxt-152：Step 2 恢复 batch 定义、另列 `at most` 上限、桌面+手机解释 app-set cap；deep/MDX 补「第一行超 20,000 单独发出」反例；Step 3 手机回 `app sends`、Steps 3/6 舞台加 12,000/6,000 的 app-set 标注。
+冷读四步无矛盾、内容洞 0；VLM 16 图 + 8 组终相几何无重叠/出框，另修两处既有手机溢出错位。
+build 137、transcript 无 flag、英中三宽与四步字号门、readability、deep/zh-check 全过。
+已推 `origin/tutorials`；下一单元 Voxt-153。

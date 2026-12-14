@@ -69,20 +69,20 @@
     phoneEn: 'The picture builds in order: a constructed stored transcript of five lines — constructed meaning invented for this chapter, not a real recording — each with a speaker tag, noted as still able to mishear a name and having no title or summary yet. Two boxes appear one at a time, correct and summarize, which run with no click, then a line marks ask and export as only acting when you click. A chain line says transcript to correct to summary runs by itself; another says it starts after the final pass only if the auto-summary switch is on.',
     phoneZh: '画面按顺序形成：一份存好的五行终稿（构造例：本章编的，不是真实录音），每行带说话人标签，并标出还可能听错名字、还没有标题和总结。两个框逐个出现：纠正、总结，自己跑、不用点；再一行标出追问、导出只有你点才做。一行链说明终稿到纠正到总结自己跑，另一行说明会后那一遍跑完、自动总结开关打开时才跑。',
   }, {
-    en: 'The picture builds in order: the stored transcript before correction, five lines, line 1 with the misheard Preeya. The five lines pack into one batch: the LINES row reads 5 ≤ 250, and the RUNES row reads 24 + 28 + 21 + 12 + 21 = 106 ≤ 20,000, so one request. A rune is one character; a space or punctuation mark counts too, and the count is text only, with no speaker labels or times. The request goes out as one list of line number and text, with the dictionary riding along, Preeya to Priya. After correction the answer fixes Preeya to Priya but leaves line 4 out, and the stored transcript changes only that one word. A last line says a failed batch keeps its lines and the rest land in one save.',
-    zh: '画面按顺序形成：纠正前存好的终稿，五行，第 1 行是听错的 Preeya。五行打进一批：行那行读作 5 ≤ 250，正文字数那行读作 24 + 28 + 21 + 12 + 21 = 106 ≤ 20,000，所以一个请求。一个 rune 是一个字符，空格和标点也各算一个，这个数只算正文、不算说话人标签和时间。请求以一张清单发出，每条是行号和文字，词典跟着走，Preeya 改成 Priya。纠正后答案把 Preeya 改成 Priya，但漏了第 4 行；存回的终稿只改了那一个词。最后一行说失败的一批保留原文，其余批次一次存回。',
+    en: 'The picture builds in order: the stored transcript before correction, five lines, line 1 with the misheard Preeya. The five lines pack into one batch: the LINES row reads 5 ≤ 250, and the RUNES row reads 24 + 28 + 21 + 12 + 21 = 106 ≤ 20,000, so one request. A rune is one character; a space or punctuation mark counts too, and the count is text only. The caps are app-set, not a model limit: a following line starts a new batch when the batch already holds 250 lines or adding it would pass 20,000 runes, and a single line longer than 20,000 goes alone. The request goes out as one list of line number and text, with the dictionary riding along, Preeya to Priya. After correction the answer fixes Preeya to Priya but leaves line 4 out, and the stored transcript changes only that one word. A last line says a failed batch keeps its lines and the rest land in one save.',
+    zh: '画面按顺序形成：纠正前存好的终稿，五行，第 1 行是听错的 Preeya。五行打进一批：行那行读作 5 ≤ 250，正文字数那行读作 24 + 28 + 21 + 12 + 21 = 106 ≤ 20,000，所以一个请求。一个 rune 是一个字符，空格和标点也各算一个，这个数只算正文。上限是 app 自己定的，不是模型的上限：下一行在当前批已有 250 行、或加上它会超过 20,000 字时另起一批；单独一行超过 20,000 字就自己成一批。请求以一张清单发出，每条是行号和文字，词典跟着走，Preeya 改成 Priya。纠正后答案把 Preeya 改成 Priya，但漏了第 4 行；存回的终稿只改了那一个词。最后一行说失败的一批保留原文，其余批次一次存回。',
   }, {
-    en: `The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and the five lines plus the four line breaks between them are ${recordRunes} runes, which fit one 12,000-rune window (${recordLineSum} + ${recordNewlines} line breaks = ${recordRunes}). Then a constructed long call of 100,000 runes appears as one bar and splits into 9 windows, one per 12,000-rune chunk; this constructed input cuts at the cap, while real text also cuts at sentence boundaries.`,
-    zh: `画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 ${recordRunes} 字，装进一个 12,000 字的窗（${recordLineSum} + ${recordNewlines} = ${recordRunes}）。接着一场构造的长会议 100,000 字画成一根长条，再切成 9 个窗，每窗 12,000 字一块；这个构造输入按上限切，真实文字还会在句末切。`,
+    en: `The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and the five lines plus the four line breaks between them are ${recordRunes} runes, which fit one 12,000-rune window (${recordLineSum} + ${recordNewlines} line breaks = ${recordRunes}). Then a constructed long call of 100,000 runes appears as one bar and splits into 9 windows, one per 12,000-rune chunk; this constructed input cuts at the cap, while real text also cuts at sentence boundaries. The 12,000-rune window is an app-set cap, not a model limit.`,
+    zh: `画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 ${recordRunes} 字，装进一个 12,000 字的窗（${recordLineSum} + ${recordNewlines} = ${recordRunes}）。接着一场构造的长会议 100,000 字画成一根长条，再切成 9 个窗，每窗 12,000 字一块；这个构造输入按上限切，真实文字还会在句末切。12,000 字的窗是 app 自己定的上限，不是模型的上限。`,
   }, {
-    en: 'The picture builds in order: nine constructed window answers of 3,998 runes each appear, just under the 4,000-rune cap. Three answers plus the two line breaks between them are 3 × 3,998 + 2 × 2 = 11,998, under the 12,000-rune window, so three answers go into one group; the nine answers merge into three, then into one.',
-    zh: '画面按顺序形成：九段构造的窗答案出现，每段 3,998 字，略低于 4,000 字上限。三段答案加上它们之间的两个换行是 3 × 3,998 + 2 × 2 = 11,998，在 12,000 字的窗内，所以三段并成一组；九段答案并成三段，再并成一段。',
+    en: 'The picture builds in order: nine constructed window answers of 3,998 runes each appear, just under the 4,000-rune cap. Three answers plus the two line breaks between them are 3 × 3,998 + 2 × 2 = 11,998, under the 12,000-rune window, so three answers go into one group; the nine answers merge into three, then into one. The 4,000 trim is an app-set cap, not a model limit.',
+    zh: '画面按顺序形成：九段构造的窗答案出现，每段 3,998 字，略低于 4,000 字上限。三段答案加上它们之间的两个换行是 3 × 3,998 + 2 × 2 = 11,998，在 12,000 字的窗内，所以三段并成一组；九段答案并成三段，再并成一段。4,000 字的裁断是 app 自己定的上限，不是模型的上限。',
   }, {
     en: 'The picture builds in order: one empty JSON object { } appears, then it fills into valid JSON — transcript_summary opens with quoted title and content, then quoted todo_list appears — two top-level keys and three leaf values, stored on the meeting row. The summary is written in your main language.',
     zh: '画面按顺序形成：一个空的 JSON 对象 { } 出现，然后填成合法 JSON——transcript_summary 打开并带上带引号的 title 和 content，再出现带引号的 todo_list——两个顶层键、三个叶子值，存到会议行上。总结用你的主要语言写。',
   }, {
-    en: 'The picture builds in order: three rules for picking windows, then six pre-cut windows, one line each, made up for this picture. The question who will send the file splits into the words who, will, send, the and file; the first question has no earlier Q&A. The score appears one window at a time: window 1 is 0, then window 2 is 2, window 3 is 4, window 4 is 1, window 5 is 4, window 6 is 3. Then the top windows fill one at a time: window 3 at 4, then window 5 ties at 4 but the earlier window 3 wins, then window 6 at 3 gives the top three windows 3, 5 and 6. Their lines join in order: 35, then plus 2 and 26 gives 63, then plus 2 and 25 gives 90, so 35 + 26 + 25 + 2 + 2 = 90, under the 6,000-rune cap; each +2 is the blank line between two windows, two newline runes, and a rune is one character, with a space or a punctuation mark counting too. A CJK (Chinese, Japanese, Korean) example shows 发送文件 adding its whole word and the bigrams 发送, 送文 and 文件, so a window holding it once scores 4. The request carries the question, the summary and those windows; the transcript outranks the summary, and the answer Speaker 1 on Friday is read from window 3. The windows are already cut: cutting a raw transcript is not shown.',
-    zh: '画面按顺序形成：三条挑窗规则，再是六个预先切好的窗，每窗一行，这张图编的例子。问题 who will send the file 拆成 who、will、send、the、file 这几个词；第一问没有更早的问答。得分一个窗一个窗出现：第 1 窗 0，接着第 2 窗 2、第 3 窗 4、第 4 窗 1、第 5 窗 4、第 6 窗 3。然后靠前的窗一个接一个亮起：第 3 窗是 4，接着第 5 窗也是 4 但靠前的第 3 窗胜出，第 6 窗是 3，前三名是第 3、5、6 窗。它们的行按顺序合并：35，加 2 和 26 得 63，再加 2 和 25 得 90，即 35 + 26 + 25 + 2 + 2 = 90，在 6,000 字上限内；每个 +2 是两个窗之间的空行，也就是两个换行 rune，而一个 rune 是一个字符，空格和标点也各算一个。CJK（中文、日文、韩文）例子：发送文件 整词加上二元组 发送、送文、文件，一个窗里出现一次就得分 4。请求带着问题、总结和这些窗，终稿比总结更算数，答案 Speaker 1 周五发从第 3 窗读出。这些窗是预先切好的：不画把原始终稿切成窗的过程。',
+    en: 'The picture builds in order: three rules for picking windows, then six pre-cut windows, one line each, made up for this picture. The 6,000 context cap is app-set, not a model limit. The question who will send the file splits into the words who, will, send, the and file; the first question has no earlier Q&A. The score appears one window at a time: window 1 is 0, then window 2 is 2, window 3 is 4, window 4 is 1, window 5 is 4, window 6 is 3. Then the top windows fill one at a time: window 3 at 4, then window 5 ties at 4 but the earlier window 3 wins, then window 6 at 3 gives the top three windows 3, 5 and 6. Their lines join in order: 35, then plus 2 and 26 gives 63, then plus 2 and 25 gives 90, so 35 + 26 + 25 + 2 + 2 = 90, under the 6,000-rune cap; each +2 is the blank line between two windows, two newline runes, and a rune is one character, with a space or a punctuation mark counting too. A CJK (Chinese, Japanese, Korean) example shows 发送文件 adding its whole word and the bigrams 发送, 送文 and 文件, so a window holding it once scores 4. The request carries the question, the summary and those windows; the transcript outranks the summary, and the answer Speaker 1 on Friday is read from window 3. The windows are already cut: cutting a raw transcript is not shown.',
+    zh: '画面按顺序形成：三条挑窗规则，再是六个预先切好的窗，每窗一行，这张图编的例子。6,000 字的上下文上限是 app 自己定的，不是模型的上限。问题 who will send the file 拆成 who、will、send、the、file 这几个词；第一问没有更早的问答。得分一个窗一个窗出现：第 1 窗 0，接着第 2 窗 2、第 3 窗 4、第 4 窗 1、第 5 窗 4、第 6 窗 3。然后靠前的窗一个接一个亮起：第 3 窗是 4，接着第 5 窗也是 4 但靠前的第 3 窗胜出，第 6 窗是 3，前三名是第 3、5、6 窗。它们的行按顺序合并：35，加 2 和 26 得 63，再加 2 和 25 得 90，即 35 + 26 + 25 + 2 + 2 = 90，在 6,000 字上限内；每个 +2 是两个窗之间的空行，也就是两个换行 rune，而一个 rune 是一个字符，空格和标点也各算一个。CJK（中文、日文、韩文）例子：发送文件 整词加上二元组 发送、送文、文件，一个窗里出现一次就得分 4。请求带着问题、总结和这些窗，终稿比总结更算数，答案 Speaker 1 周五发从第 3 窗读出。这些窗是预先切好的：不画把原始终稿切成窗的过程。',
   }, {
     en: 'The picture builds in order: the five stored lines with a Copy and a Save button. Copy fills the clipboard with plain lines, time, name, text, and a constructed translation rides on the next line after its line, marked with an arrow. Save writes Thursday plan dot txt through a file dialog. The Markdown variant appears with a title line and bold times, and the same translation rides on the next line after its line, marked with a greater-than sign. A last line gives the label rules.',
     zh: '画面按顺序形成：五行存稿和复制、导出两个按钮。复制把纯文本行放进剪贴板：时间、名字、文字；一句构造的译文挂在原文下一行，前面带箭头。导出经文件对话框写出 Thursday plan.txt。Markdown 版出现：一行标题加粗体时间，同一句译文挂在原文下一行，前面带大于号。最后一行给出标签规则。',
@@ -319,7 +319,8 @@
         {/if}
       {:else if step === 1}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('CORRECT · IN BATCHES', '纠正 · 分批')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{phone ? t('code constant · 250 lines or 20,000 runes', '代码常量 · 250 行或 20,000 字') : t('batch = 250 lines or 20,000 runes — a code constant, not a model limit', '一批 = 250 行或 20,000 字 —— 代码常量，不是模型上限')}</text>
+        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('batch = the lines one request carries', '一批 = 一个请求装的行')}</text>
+        <text x={W / 2} y={phone ? 59 : 64} text-anchor="middle" class="subtitle2">{phone ? t('app-set cap, not a model limit', 'app-set 上限，不是模型上限') : t("app-set cap = a size chosen in the app's code, not measured from the model", 'app-set 上限 = app 代码里定的尺寸，不是从模型量出来的')}</text>
         {#if !phone}
           <rect x="20" y="70" width="680" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="40" y="94" class="label">{t('STORED · BEFORE CORRECTION (constructed)', '存好的终稿 · 纠正前（构造例）')}</text>
@@ -329,9 +330,9 @@
           <text x="680" y="210" text-anchor="end" class="detail">{t('the recognized text — correct reads exactly these lines', '识别原文 —— 纠正读的就是这几行')}</text>
           {#if phase >= 1}
             <rect x="20" y="236" width="680" height="76" rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="40" y="262" class="label">{t('ONE BATCH HOLDS · WHICHEVER FILLS FIRST STARTS A NEW BATCH', '一批的上限 · 谁先满谁就先分批')}</text>
+            <text x="40" y="262" class="label">{t('AT MOST 250 LINES OR 20,000 RUNES · WHICHEVER FILLS FIRST SPLITS', '最多 250 行或 20,000 字 · 谁先满谁就先分批')}</text>
             <text x="40" y="290" class="formula">{t('LINES', '行')} {VOXT_POST_MEETING_LINES} ≤ {VOXT_CORRECT_BATCH_LINES} · {t('RUNES', '正文字数')} {textSum} = {textRunes} ≤ {(VOXT_CORRECT_BATCH_RUNES / 1000).toFixed(0)},000 → 1 {t('request', '个请求')}</text>
-            <text x="40" y="308" class="detail">{t('text only: no speaker labels or times; a space or punctuation mark counts too', '只算正文：不算说话人标签和时间；空格和标点也各算一个')}</text>
+            <text x="40" y="308" class="detail">{t('a rune = 1 character (space and punctuation count); one line over 20,000 goes alone', '一个 rune = 一个字符（空格和标点也算）；单独一行超过 20,000 字就自己成一批')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="20" y="328" width="680" height="72" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
@@ -358,11 +359,11 @@
           {/each}
           {#if phase >= 1}
             <rect x="15" y="260" width="270" height="108" rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="30" y="284" class="label">{t('WHICHEVER FILLS FIRST SPLITS', '谁先满谁就分批')}</text>
+            <text x="30" y="284" class="label">{t('AT MOST 250 LINES OR 20,000', '最多 250 行或 20,000 字')}</text>
             <text x="30" y="310" class="formula">{t('LINES', '行')} {VOXT_POST_MEETING_LINES} ≤ {VOXT_CORRECT_BATCH_LINES}</text>
             <text x="30" y="334" class="formula">{t('RUNES', '正文字数')} {textSum}</text>
             <text x="30" y="350" class="formula">= {textRunes} ≤ {(VOXT_CORRECT_BATCH_RUNES / 1000).toFixed(0)},000 → 1 {t('request', '个请求')}</text>
-            <text x="30" y="364" class="detail">{t('text only · space or punctuation counts too', '只算正文 · 空格和标点也各算一个')}</text>
+            <text x="30" y="364" class="detail">{t('first full splits · 1 rune = 1 char', '谁先满谁分批 · 1 个 rune = 1 字符')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="15" y="372" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
@@ -387,7 +388,8 @@
         {/if}
       {:else if step === 2}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('SUMMARIZE · READ IN WINDOWS', '总结 · 按窗读')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{phone ? t('window = a 12,000-rune chunk', '窗 = 12,000 字一块') : t('window = a 12,000-rune chunk the app sends at a time', '窗 = app 一次送出的一块，12,000 字')}</text>
+        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{phone ? t('window = a 12,000-rune chunk the app sends', '窗 = app 一次送出的一块，12,000 字') : t('window = a 12,000-rune chunk the app sends at a time', '窗 = app 一次送出的一块，12,000 字')}</text>
+        <text x={W / 2} y={phone ? 59 : 64} text-anchor="middle" class="subtitle2">{t('12,000 = app-set cap, not a model limit', '12,000 = app-set 上限，不是模型上限')}</text>
         {#if !phone}
           <rect x="20" y="70" width="680" height="146" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="40" y="92" class="label">{t('THE SUMMARY RE-READS THE STORE', '总结重读存好的终稿')}</text>
@@ -440,12 +442,12 @@
                   <rect x="15" y="466" width="270" height="22" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
                 {/if}
               {:else}
-                <text x="30" y="456" class="label">{t('FULL LENGTH · 100,000 → 9 WINDOWS (CONSTRUCTED)', '完整长度 · 100,000 → 9 个窗（构造例）')}</text>
+                <text x="30" y="456" class="label">{t('FULL LENGTH · 100,000 → 9 WINDOWS', '完整长度 · 100,000 → 9 个窗')}</text>
                 {#each Array.from({ length: longWindows }) as _, k}
                   <rect x={15 + (k % 3) * 90} y={470 + Math.floor(k / 3) * 28} width="80" height="22" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" data-window={k + 1} />
                   <text x={55 + (k % 3) * 90} y={485 + Math.floor(k / 3) * 28} text-anchor="middle" class="tag">w{k + 1}</text>
                 {/each}
-                <text x={W / 2} y="590" text-anchor="middle" class="formula">100,000 ÷ 12,000 → {longWindows}</text>
+                <text x={W / 2} y="578" text-anchor="middle" class="formula">100,000 ÷ 12,000 → {longWindows}</text>
               {/if}
             </g>
           {/if}
@@ -454,7 +456,8 @@
         {/if}
       {:else if step === 3}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('SUMMARIZE · SUMMARIZE AGAIN', '总结 · 再总结一次')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{phone ? t('answers trimmed to 4,000 · a code constant', '答案裁到 4,000 字 · 代码常量') : t('nine answers trimmed to 4,000 — a code constant, not a model limit', '九段答案裁到 4,000 字 —— 代码常量，不是模型上限')}</text>
+        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{phone ? t('answers trimmed to 4,000', '答案裁到 4,000 字') : t('nine answers trimmed to 4,000', '九段答案裁到 4,000 字')}</text>
+        <text x={W / 2} y={phone ? 59 : 64} text-anchor="middle" class="subtitle2">{t('4,000 = app-set cap, not a model limit', '4,000 = app-set 上限，不是模型上限')}</text>
         {#if !phone}
           <g data-answer-cards={phase >= 2 ? 1 : phase >= 1 ? 3 : longWindows}>
             {#if phase === 0}
@@ -574,7 +577,7 @@
           ? t('score = how often the question\'s words appear', '得分 = 问题的词在窗里出现几次')
           : t('score = how often the question\'s words appear in a window', '得分 = 问题的词在一个窗里出现几次')}</text>
         {#if !phone}
-          <text x={W / 2} y="68" text-anchor="middle" class="label">{t('PICK WINDOWS · three rules; this picture uses ③', '挑窗 · 三条规则；本图用 ③')}</text>
+          <text x={W / 2} y="68" text-anchor="middle" class="label">{t('PICK WINDOWS · 6,000 = app-set cap, not a model limit · uses ③', '挑窗 · 6,000 = app-set 上限，不是模型上限 · 用 ③')}</text>
           <text x={W / 2} y="85" text-anchor="middle" class="detail"><tspan data-rule="1">① {t('fits (≤ 3 windows, ≤ 6,000 runes) → all', '装得下（≤ 3 窗、≤ 6,000 字）→ 全部')}</tspan> · <tspan data-rule="2">② {t('whole meeting → first + last', '问整场 → 首尾')}</tspan> · <tspan class="blue" font-weight="700" data-rule="3">③ {t('else → score, tie → earlier, top 3', '其余 → 按词频，同分靠前，取前三')}</tspan></text>
           <text x="40" y="102" class="label">{t('SIX PRE-CUT WINDOWS · one line each (made up for this picture)', '六个预先切好的窗 · 每窗一行（这张图编的例子）')}</text>
           {#each askPicks as p, i}
@@ -605,7 +608,7 @@
           {/if}
           {#if phase >= 12}
             <rect x="20" y="398" width="680" height="122" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" data-budget="1" />
-            <text x="40" y="418" class="label blue">{t('BUDGET + REQUEST', '预算 + 请求')}</text>
+            <text x="40" y="418" class="label blue">{t('BUDGET + REQUEST · 6,000 = app-set cap, not a model limit', '预算 + 请求 · 6,000 = app-set 上限，不是模型上限')}</text>
             <text x="40" y="438" data-budget-sum="1" class="formula">{askArith} ≤ {(VOXT_FOLLOWUP_WINDOW_MAX_RUNES / 1000).toFixed(0)},000</text>
             <text x="40" y="456" class="detail">{t(`join order: ${askOrder}`, `合并顺序：${askOrder}`)}</text>
             <text x="40" y="474" data-newline="1" data-rune="1" class="detail">{t('each +2 = the blank line\'s two newlines; a rune = one character, so spaces and punctuation count', '每个 +2 = 两窗之间空行的两个换行 rune；一个 rune = 一个字符，空格和标点也算')}</text>
@@ -646,7 +649,7 @@
           {/if}
           {#if phase >= 12}
             <rect x="15" y="402" width="270" height="106" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" data-budget="1" />
-            <text x="28" y="418" class="label blue">{t('BUDGET + REQUEST', '预算 + 请求')}</text>
+            <text x="28" y="418" class="label blue">{t('6,000 = app-set cap, not a model limit', '6,000 = app-set 上限，不是模型上限')}</text>
             <text x="28" y="435" data-budget-sum="1" class="formula">{askArith} ≤ {(VOXT_FOLLOWUP_WINDOW_MAX_RUNES / 1000).toFixed(0)},000</text>
             <text x="28" y="452" class="detail">{t(`join: ${askOrder}`, `合并：${askOrder}`)}</text>
             <text x="28" y="469" data-newline="1" data-rune="1" class="detail">{t('+2 = 2 newlines; rune = 1 char, space & punct', '每个 +2 = 两个换行；rune = 1 个字符，含空格和标点')}</text>
@@ -775,6 +778,7 @@
 <style>
   .title { font-size: 16px; font-weight: 650; fill: var(--fg); }
   .subtitle { font-size: 13px; font-weight: 600; fill: var(--accent); }
+  .subtitle2 { font-size: 12px; font-weight: 600; fill: var(--accent); }
   .label { font-size: 12px; font-weight: 700; fill: var(--fg); }
   .detail { font-size: 11px; fill: var(--fg); }
   .cut { font-size: 12px; font-weight: 650; fill: var(--accent); }
@@ -790,6 +794,7 @@
   @media (max-width: 600px) {
     .title { font-size: 13px; }
     .subtitle, .label, .detail, .cut, .formula, .footnote { font-size: 11px; }
+    .subtitle2 { font-size: 10.5px; }
     .mono { font-size: 10.5px; }
     .tagpill { font-size: 10.5px; }
   }

@@ -22,12 +22,12 @@ Correction first: Step 2 shows how the lines reach the language model, and what 
 
 ## Step 2 · Correct: in batches
 
-> **In one line:** The lines go to the language model as a JSON list, at most 250 lines or 20,000 runes a request; a line the answer skips keeps its recognised text, and only words ever change.
+> **In one line:** The lines go to the language model as a JSON list, up to 250 lines or 20,000 runes a request (one longer line goes alone); a line the answer skips keeps its recognised text, and only words ever change.
 
 ### On the stage
 
 - **The stored transcript** (constructed): five lines, line 1 with the mishearing `can Preeya join Thursday`.
-- **One batch holds** at most 250 lines and 20,000 runes: the stage's `LINES` row reads `5 ≤ 250`, and its `RUNES` row reads `24 + 28 + 21 + 12 + 21 = 106 ≤ 20,000`, so one request.
+- **One batch holds** up to 250 lines and 20,000 runes: the stage's `LINES` row reads `5 ≤ 250`, and its `RUNES` row reads `24 + 28 + 21 + 12 + 21 = 106 ≤ 20,000`, so one request. A single line longer than 20,000 runes goes alone in one over-cap request, because `correctionBatches` only splits when the batch is non-empty.
 - **The request · one list** (JSON): `[{"i":1,"text":"can Preeya join Thursday"}, …]`, with the dictionary riding along (Ch. 8): Preeya → Priya.
 - **The answer → stored**: line 1 comes back as `can Priya join Thursday` (fixed); the top panel is labelled `STORED · BEFORE CORRECTION` and stays as recognised, the answer box is labelled `AFTER CORRECTION → STORED`, so the one changed word is visible on both sides; line 4 is missing from the answer and stays as recognised; times, speakers and order never change — only words.
 - One boundary line: a failed batch keeps its lines; the rest land in one save (Ch. 6's per-part fallback).
@@ -46,8 +46,8 @@ $$
 
 | Symbol | What it is | Size | From |
 |---|---|---|---|
-| 250 lines | the most lines one correction request carries | 250 | `correct.go:31-34` (`correctBatchLines`) |
-| 20,000 runes | the most text one request carries | 20,000 | `correct.go:31-34` (`correctBatchRunes`) |
+| 250 lines | the most lines a batch carries before it splits | 250 | `correct.go:31-34` (`correctBatchLines`) |
+| 20,000 runes | the most text a batch carries before it splits; a single longer line goes alone | 20,000 | `correct.go:31-34` (`correctBatchRunes`) |
 | 106 runes | the five lines' text, labels excluded | 24 + 28 + 21 + 12 + 21 | counted on the stage's lines, as `correctionBatches` counts |
 
 </div>
@@ -68,21 +68,21 @@ A rune is one character; a space or a punctuation mark is one rune too. The stag
 
 ### Code constants · not measured model limits
 
-The five caps in this chapter are sizes the app sets to batch its own requests. None is read from the model — not its context window, not a timeout, not a price. Only the first two are on this step's stage; the other three are shown on their own steps (3, 4 and 6) and named here so the whole set is in one place.
+The five caps in this chapter are app-set caps: sizes chosen in the app's code, not measured from the model. None is read from the model — not its context window, not a timeout, not a price. Only the first two are on this step's stage; the other three are shown on their own steps (3, 4 and 6) and named here so the whole set is in one place.
 
 <div style="overflow-x:auto">
 
 | Constant | What one request or window holds | Its job | From |
 |---|---|---|---|
-| `correctBatchLines` | 250 lines | the most lines one correction request carries | `correct.go:31-34` |
-| `correctBatchRunes` | 20,000 runes | the most text one correction request carries | `correct.go:31-34` |
+| `correctBatchLines` | 250 lines | the most lines a batch carries before it splits | `correct.go:31-34` |
+| `correctBatchRunes` | 20,000 runes | the most text a batch carries before it splits; a single longer line goes alone | `correct.go:31-34` |
 | `summaryWindowMax` | 12,000 runes | one summary window (Step 3) | `summary.go:15-17` |
 | intermediate answer | 4,000 runes | each window answer is trimmed here before the next summary round (Step 4) | `summary.go` `GenerateSummary` |
 | `FollowUpWindowMax` | 6,000 runes | one follow-up window, and the joined context of the top three (Step 6) | `followup.go:11-14` |
 
 </div>
 
-A batch closes at whichever comes first: `correctionBatches` ends the current batch when it already holds 250 lines, or before the line that would take it past 20,000 runes (`correct.go:131-153`). The code's own reason is round trips, not a model window: "every extra request is another full round trip of queueing on the language model" (`correct.go:27-34`). So read 250 and 20,000 as this app's batch size; 12,000 (Step 3), 4,000 (Step 4) and 6,000 (Step 6) are the same kind of app-set size, not the model's context, a time limit or a cost.
+A following line starts a new batch when the current batch already holds 250 lines, or when adding it would pass 20,000 runes (`correct.go:131-153`). Because `correctionBatches` splits only when the batch is non-empty (`len(cur) > 0`), a first line longer than 20,000 runes is appended and sent alone in one over-cap request; the cap bounds a batch's text only when it has room to split. The code's own reason is round trips, not a model window: "every extra request is another full round trip of queueing on the language model" (`correct.go:27-34`). So read 250 and 20,000 as this app's batch size; 12,000 (Step 3), 4,000 (Step 4) and 6,000 (Step 6) are the same kind of app-set size, not the model's context, a time limit or a cost.
 
 ### What lands and what stays
 
