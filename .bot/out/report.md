@@ -1,3 +1,25 @@
+## lane k2 · 2026-12-14 03:18 · ML-160 Ch.27 Step 7：闭合 TP→DP 的 KV 收益与机制代价账
+
+- **起点与范围**：HEAD＝`6bb6af21`，工作树干净；只修 **ML-160 / Ch.27 Step 7**，不重开 ML-157／158／159，不改其他步、其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript 和本报告。ML-160 保持开放，下一单元按 direction 取 ML-167～176 中最老合格项。
+- **同一本机制账**：KV 柱用同一 16 GB 刻度得到 `16 − 4 = 12 GB`。投影表给 `q_a+kv_a` 两种模式都复制，`q_b/q_proj`、`kv_b` 从 TP 分片到 DP 完整副本，`o_proj` 从分片加归约到完整副本且不归约，并用「输入／query／键和值／输出」解释各自角色。机制表给出计数与激活 all-gather `无→有`、每卡补格 `0→6 行 · 24 B`、FFN 归约 `有→有`。权重字节、流量、耗时和吞吐均未实测。
+- **动画与接缝**：11 个相位逐项揭示 KV、四个投影行、四个机制行，最后单独提出 `[6,1,1,0] → 每卡 24 行 · 补格 = ?`。第 28 章第 1 步以 `24 − 8 = 16` 回答同一问题。手机保留全部记录，用 256 高紧凑布局；两个 `o_proj` 标签间距都断言至少 8 CSS px，且文字不越出投影面板。
+- **来源**：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `models/deepseek_v2.py:325-442` 区分两种投影分支；`q_a_proj`（存在时）与 `kv_a_proj_with_mqa` 在两种模式都使用 `ReplicatedLinear`，另外三个只在 DP attention 分支复制。`scheduler.py:405-443` 给计数收集，`deepseek_v2.py:535-563,668-674` 给补格激活收集、TP MLP 与本地切片。zero-to-sglang Part III Chapter 4 §§3.2、3.3、6 限定容量不等于吞吐。
+- **独立复审**：专用 reviewer 因配置模型不存在未运行，改用 general 只读复审。首轮指出 stale transcript、手机面板边距、投影角色、相位分组和章间接缝五项；修复后又指出两处 `o_proj` 标签间距，补双间距与面板断言后，最终 **no must-fix**。儿童式复述为「每卡记不同请求可省 12 GB 历史，但要多复制权重、互报行数并分享当前的数，还要补六行空格」。真人儿童冷读未运行，finding 不自行关闭。
+- **作者评分卡（非协调 verdict）**：R1–R6 **12/12**、原十二项 **24/24**、内容洞 **0**、最终 DOM 显示洞 **0**。
+- **动画与几何矩阵（`.bot/out/ml160-audit/report.json`）**：**13 stage entries、123 states、8 deep entries、2 reduced states，M=1/S=0/F=0/X=0、failures=[]**。覆盖双语桌面、双语 360／390／430 px、direct、前步进入和 reduced motion；逐相核对所有 TP／DP 值、SVG 色变量、面板边距、两个 `o_proj` 间距、字幕与控件纵向预算。最低可见 SVG 字 **10.629963 CSS px**，手机 controls 最大 bottom **843.25 < 844**。drawer 的公式、表格、焦点、Tab／Esc 和横溢检查全过。
+- **负控**：`NEGATIVE=1` 把 DP 补格从 `6 · 24 B` 改成 `7 · 24 B`，探针报 `cost DP padding` 并以 **exit=1** 结束；正常报告的负控检测为 `passed=true`、`failures=[]`。
+- **硬门**：build **137 页**；transcript 连跑两次均 **7 steps、0 flags**，SHA-256 同为 `f50ad1eafae9d111221a0d035523caf8af8408b8922802be0a867f227456dd02`；英文整章与中文 Step 7 的 360／390／430 px mobile 均 **no layout breaks**；Step 7 readability **0 mechanical problems**；deep-check **ok（7 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像边界**：代表图 `.bot/out/ml160-audit/en-1440-direct-p10.png`，中间相与中文手机图在同目录。当前模型不能读取 PNG，未目检或声称视觉通过；真人儿童冷读、真实模型／GPU 和全站回归均未运行。
+- **环境与提交**：`node_modules` 原指向协调 checkout，已移除符号链接并在本树 `npm ci`，package 文件未变。复看运行 `npx astro dev --background --port 4872`，打开 `http://localhost:4872/learning-sglang/ml-sys/ch/27-dp-attention/?step=7`。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-160 的 Ch.27 Step 7，用同一 TP→DP 表闭合 12 GB KV 收益、投影副本、两种 all-gather、六行补格与 FFN 归约。
+独立复审全部问题已修，最终 no must-fix；作者 12/12、24/24、0＋0 洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；13 组动画矩阵与 8 组 drawer 零失败，负控 exit=1。
+截图 `.bot/out/ml160-audit/en-1440-direct-p10.png`；PNG 真人目检和真实儿童冷读未跑。
+已推 `origin/tutorials`，本地页 `http://localhost:4872/learning-sglang/ml-sys/ch/27-dp-attention/?step=7`（启动命令见上）。下一单元取 ML-167～176 最老合格项。
+
+
+
 ## lane k1 · 2026-12-14 02:21 · Omni-125 Ch.12 Step 3：补齐 Dialog 到 LLM/TTS 的控制边
 
 - **起点与范围**：HEAD＝`95146620`，工作树干净。只补 direction.md 指定的候选 24 控制边，不重写已有 graph routing、DROP、PREEMPTING-only ABORT 或 FENCE，不改其他步、其他书或 `.bot/memory/`。改动为 Step 3 组件、双语 deep、双语出处、生成 transcript 和本报告。Omni-125 保持开放，下一单元是 Omni-126。

@@ -292,47 +292,58 @@ $$y_j=(1+2+3+4)x_j=10x_j$$
 
 来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:73-95,320-355`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/models/deepseek_v2.py:57-88,91-158,668-674`、`python/sglang/srt/layers/linear.py:252-389,1001-1146`。
 
-## 第 7 步 · KV 少了，其他成本仍在
+## 第 7 步 · KV 收益与代价
 
-**一句话。** 这个构造例删除 12 GB 重复 KV，但每卡仍保存完整 attention 权重、接收补格，并等齐四个 TP 部分结果。
+**一句话。** 本例 DP attention 删除 12 GB 重复 KV，但增加 attention 权重副本，并新增两种 all-gather 和每卡六行补格。
 
 ### 图上是什么
 
-- 第一块沿用第 1–2 步。TP 和 DP 起初都是 16 GB，共用一把尺；随后 DP 降到 4 GB，得到 `16 − 4 = 省下 12 GB`。
-- attention 权重图给每个 DP rank 画一份完整副本。这里只指 attention 投影，FFN 权重仍按 TP 分片。
-- 收集图沿用第 4–5 步。先出现六行真数据，再出现六行补格。每张 GPU 收到 12 行：真数据 24 B，补格 24 B，合计 48 B。
-- 归约图沿用第 6 步的教学算例。rank $r$ 产生 $p_r=(r+1)x$。一个、两个、三个部分结果就绪时，输出仍是「等待」；四个都到齐才得到 $y=10x$。图里的集合等待就是这个依赖。
-- 最后一行保留第 3 步的边界：本例请求容量变为四倍，吞吐仍需实测。
+- 台上保留同样四张 GPU 和权重白话：分片是一块权重，完整副本是整个权重矩阵。
+- 两条 KV 柱共用 16 GB 刻度。DP 从 16 GB 降到 4 GB，得到 `16 − 4 = 省下 12 GB`。
+- 投影表逐项对照 TP 与 DP，并写清每个投影产出什么。`q_a+kv_a · 输入` 保持 `完整副本 → 完整副本`；`q_b/q_proj · query` 和 `kv_b · 键和值` 从 `分片 → 完整副本`；`o_proj · 输出` 从 `分片 + 归约 → 完整 · 不归约`。
+- 机制表把计数 all-gather 从 `无 → 有`，激活 all-gather 从 `无 → 有`，每卡补格从 `0 → 6 行 · 24 B`。FFN 归约保持 `有 · 4/4 → 有 · 4/4`，因为 FFN 权重仍按 TP 分片。
+- 收尾问题固定本地行数 `[6,1,1,0]` 和每卡收集到的 24 行，问其中多少行是补格。第 28 章第 1 步回答这个计数。
 
 ### 公式与符号
 
-$$\Delta M=M_{tp}-M_{dp},\qquad B_{buffer}=B_{valid}+B_{padding}$$
-
-$$y_j=\sum_{r=0}^{3}p_{r,j},\qquad p_{r,j}=(r+1)x_j$$
+$$\Delta M=M_{tp}-M_{dp}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $\Delta M$ | DP attention 删除的实际 KV | 第 2 步的 TP 与 DP 总量 |
-| $B_{valid}$ | 一个接收缓冲区里的真激活字节数 | 第 5 步：六行 × 4 B |
-| $B_{padding}$ | 同一缓冲区里的补格字节数 | 第 5 步：六行 × 4 B |
-| $B_{buffer}$ | 每张 GPU 收到的补格后字节数 | $B_{valid}+B_{padding}$ |
-| $p_{r,j}$ | rank $r$ 对第 $j$ 行的教学部分结果 | 第 6 步：$(r+1)x_j$ |
-| $y_j$ | 第 $j$ 行的归约输出 | 四个部分结果之和 |
+| $\Delta M$ | DP attention 删除的实际 KV | 台上两条 KV 柱 |
+| $M_{tp}$ | 重复保存 KV 的 TP 构造例总量 | 第 1 步：16 GB |
+| $M_{dp}$ | 请求分给本地 owner 后的 KV 总量 | 第 2 步：4 GB |
 
 ### 代入图上的数
 
 $$\Delta M=16\ \mathrm{GB}-4\ \mathrm{GB}=12\ \mathrm{GB}$$
 
-$$B_{buffer}=24\ \mathrm B+24\ \mathrm B=48\ \mathrm B\quad\text{每张 GPU}$$
+台上投影名使用缩写。有 `q_lora_rank` 时，`q_a_proj` 先压缩用于 query 的隐藏输入；`kv_a_proj_with_mqa` 产生共享的 latent K/V 输入。随后 `q_b_proj` 从压缩后的 query 输入产生每个 head 的 query。没有 `q_lora_rank` 时，`q_proj` 直接产生 query，所以这两个名字是两种配置中的替代项，不是同一配置里的两个投影。`kv_b_proj` 保存每个 head 的 key 和 value 投影权重。`o_proj` 把 attention 输出映射回这一层的隐藏宽度。
 
-就绪计数依次经过 $1/4$、$2/4$、$3/4$、$4/4$。只有最后才产生 $y=(1+2+3+4)x=10x$。图中没有给等待分配毫秒数。
+下表给出固定实现中的完整名字和机制变化。
+
+| 投影或机制 | TP attention | DP attention |
+|---|---|---|
+| `q_a_proj`（有 `q_lora_rank` 时） | `ReplicatedLinear` | `ReplicatedLinear` |
+| `kv_a_proj_with_mqa` | `ReplicatedLinear` | `ReplicatedLinear` |
+| `q_b_proj`；没有 `q_lora_rank` 时为 `q_proj` | `ColumnParallelLinear` | `ReplicatedLinear` |
+| `kv_b_proj` | `ColumnParallelLinear` | `ReplicatedLinear` |
+| `o_proj` | `RowParallelLinear`；输出归约 **有** | `ReplicatedLinear`；输出归约 **无** |
+| 计数 all-gather | **无** | **有** |
+| 激活 all-gather | **无** | **有** |
+| 每卡补格行数 | **0** | **6** |
+| FFN 归约 | **有**，等四个部分结果 | **有**，等四个部分结果 |
+
+### 图外验算
+
+第 5 步把每行 BF16 激活构造成 $2\times2=4$ 字节。因此 DP 的六行补格占每卡 $6\times4=24$ 字节，与末行表格一致。这是缓冲区大小，不是网络流量实测。
 
 ### 范围
 
-固定的 attention 实现对 Q、KV、O 投影使用 `ReplicatedLinear`。图中没有给这些副本估字节数。缓冲区大小不等于网络流量，依赖图也不等于延迟实测。负载不均、实际集合通信耗时和吞吐量都未测量。
+不能笼统说两种模式都使用 `ReplicatedLinear`。`q_a_proj` 和 `kv_a_proj_with_mqa` 在两种模式中都复制；`q_b_proj` 或 `q_proj`、`kv_b_proj` 和 `o_proj` 只在 DP attention 分支复制。TP 分支对前两者使用 `ColumnParallelLinear`，对 `o_proj` 使用 `RowParallelLinear`。权重字节、网络流量、耗时、集合通信时长和吞吐量均未实测。
 
 ### 接下来
 
-第 28 章先计算 DP 工作不均造成的补格成本，再跟随 A、B、C 经过 round-robin 分配，并比较另一批均匀请求。
+收尾问题问：本地行数为 `[6,1,1,0]`、每卡收集 24 行时，有多少行是补格？第 28 章第 1 步回答 `24 − 8 = 16`，随后跟随 A、B、C 经过 round-robin 分配，并比较另一批均匀请求。
 
-来源：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)，`course-material/ch/part3/第4章_横向扩展.md:74-88,167-188`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:73-95,275-355`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/models/deepseek_v2.py:325-350,535-563,668-674`。
+来源：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §§3.2、3.3、6；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:73-95,275-355`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/models/deepseek_v2.py:325-442,535-563,668-674`、`python/sglang/srt/managers/scheduler.py:405-443`。

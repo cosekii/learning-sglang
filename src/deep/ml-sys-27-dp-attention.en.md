@@ -292,47 +292,58 @@ Step 7 places the 12 GB KV saving beside the remaining attention-weight copies, 
 
 Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:73-95,320-355`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/models/deepseek_v2.py:57-88,91-158,668-674`, `python/sglang/srt/layers/linear.py:252-389,1001-1146`.
 
-## Step 7 · Less KV, other costs remain
+## Step 7 · The KV saving and its costs
 
-**One sentence.** This constructed example removes 12 GB of replicated KV, while each rank still holds full attention weights, receives padding and waits for all four TP partial results.
+**One sentence.** DP attention removes 12 GB of replicated KV in this example, but it copies more attention weights and adds two all-gathers plus six padding rows per GPU.
 
 ### On the stage
 
-- The first panel reuses Steps 1–2. TP and DP start at 16 GB on the same scale; DP then drops to 4 GB, leaving `16 − 4 = 12 GB saved`.
-- The attention-weight panel shows one full copy per DP rank. This refers to attention projections, not the FFN weights, which remain TP-sharded.
-- The gather panel reuses Steps 4–5. Six valid rows appear first, followed by six padding rows. Every GPU receives a 12-row buffer: 24 B of valid rows plus 24 B of padding, totalling 48 B.
-- The reduction panel reuses Step 6's toy arithmetic. Rank $r$ produces $p_r=(r+1)x$. The output stays `waiting` at one, two and three ready partials, then becomes $y=10x$ when all four are present. This dependency is the collective wait shown here.
-- The last line retains Step 3's boundary: request capacity rises fourfold in this account, but throughput still needs measurement.
+- The same four GPUs and weight vocabulary stay visible: a shard is one weight piece, while a full copy is the whole weight matrix.
+- The KV bars use one 16 GB scale. DP changes from 16 GB to 4 GB, leaving `16 − 4 = 12 GB saved`.
+- The projection table compares TP with DP and names what each projection makes. `q_a+kv_a · inputs` stays `full copy → full copy`; `q_b/q_proj · queries` and `kv_b · keys+values` change `shard → full copy`; `o_proj · output` changes `shard + reduce → full · no reduce`.
+- The mechanism table changes count all-gather `no → yes`, activation all-gather `no → yes`, and padding `0 → 6 rows · 24 B per GPU`. FFN reduction stays `yes · 4/4 → yes · 4/4` because the FFN weights remain TP-sharded.
+- The closing question fixes local rows `[6,1,1,0]` and 24 gathered rows per GPU, then asks how many are padding. Chapter 28 Step 1 answers that count.
 
 ### Formula and symbols
 
-$$\Delta M=M_{tp}-M_{dp},\qquad B_{buffer}=B_{valid}+B_{padding}$$
-
-$$y_j=\sum_{r=0}^{3}p_{r,j},\qquad p_{r,j}=(r+1)x_j$$
+$$\Delta M=M_{tp}-M_{dp}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $\Delta M$ | Physical KV removed by DP attention | Step 2's TP and DP totals |
-| $B_{valid}$ | Valid activation bytes in one received buffer | Step 5: six rows × 4 B |
-| $B_{padding}$ | Padding bytes in the same buffer | Step 5: six rows × 4 B |
-| $B_{buffer}$ | Padded bytes received by each GPU | $B_{valid}+B_{padding}$ |
-| $p_{r,j}$ | Rank $r$'s toy partial for row $j$ | Step 6: $(r+1)x_j$ |
-| $y_j$ | Reduced output for row $j$ | Sum of all four partials |
+| $\Delta M$ | Physical KV removed by DP attention | The two KV bars |
+| $M_{tp}$ | Physical KV under the replicated TP example | Step 1: 16 GB |
+| $M_{dp}$ | Physical KV after requests receive local owners | Step 2: 4 GB |
 
 ### The numbers on the stage
 
 $$\Delta M=16\ \mathrm{GB}-4\ \mathrm{GB}=12\ \mathrm{GB}$$
 
-$$B_{buffer}=24\ \mathrm B+24\ \mathrm B=48\ \mathrm B\quad\text{per GPU}$$
+The projection names on the stage are shortened. `q_a_proj` compresses the hidden input for queries when `q_lora_rank` is present; `kv_a_proj_with_mqa` produces the shared latent K/V input. `q_b_proj` then produces per-head queries from that compressed query input. Without `q_lora_rank`, `q_proj` produces the queries directly, so these two names are alternatives rather than two projections in one configuration. `kv_b_proj` holds the per-head key and value projection weights. `o_proj` maps attention output back to the layer's hidden width.
 
-The ready count advances through $1/4$, $2/4$, $3/4$ and $4/4$. Only the last state produces $y=(1+2+3+4)x=10x$. No elapsed milliseconds are assigned to the wait.
+This table gives their pinned implementations and the mechanism transitions.
+
+| Projection or mechanism | TP attention | DP attention |
+|---|---|---|
+| `q_a_proj`, when `q_lora_rank` is present | `ReplicatedLinear` | `ReplicatedLinear` |
+| `kv_a_proj_with_mqa` | `ReplicatedLinear` | `ReplicatedLinear` |
+| `q_b_proj`, or `q_proj` without `q_lora_rank` | `ColumnParallelLinear` | `ReplicatedLinear` |
+| `kv_b_proj` | `ColumnParallelLinear` | `ReplicatedLinear` |
+| `o_proj` | `RowParallelLinear`; output reduction **yes** | `ReplicatedLinear`; output reduction **no** |
+| Count all-gather | **no** | **yes** |
+| Activation all-gather | **no** | **yes** |
+| Padding rows per GPU | **0** | **6** |
+| FFN reduction | **yes**, all four partials | **yes**, all four partials |
+
+### Worked numbers behind the stage
+
+Step 5 constructed each BF16 activation row as $2\times2=4$ bytes. Its six DP padding rows therefore occupy $6\times4=24$ bytes per GPU, matching the final table. This is buffer size, not measured network traffic.
 
 ### Scope
 
-The pinned attention implementation uses `ReplicatedLinear` for its Q, KV and O projections. The figure does not assign bytes to those copies. Buffer size is not a network-traffic measurement, and the dependency diagram is not a latency measurement. Load imbalance, actual collective duration and throughput remain unmeasured.
+`ReplicatedLinear` does not describe both modes wholesale. It covers `q_a_proj` and `kv_a_proj_with_mqa` in both modes, but covers `q_b_proj` or `q_proj`, `kv_b_proj` and `o_proj` only in the DP-attention branch. The TP branch uses `ColumnParallelLinear` for the first two and `RowParallelLinear` for `o_proj`. Weight bytes, network traffic, elapsed time, collective duration and throughput were not measured.
 
 ### Next
 
-Chapter 28 starts with the padding cost of uneven DP work, then follows A, B and C through round-robin assignment and compares a separate even batch.
+The closing question asks for the padding count when local rows are `[6,1,1,0]` and each GPU gathers 24 rows. Chapter 28 Step 1 answers `24 − 8 = 16`, then follows A, B and C through round-robin assignment and compares a separate even batch.
 
-Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html), `course-material/ch/part3/第4章_横向扩展.md:74-88,167-188`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:73-95,275-355`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/models/deepseek_v2.py:325-350,535-563,668-674`.
+Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html), §§3.2, 3.3 and 6; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:73-95,275-355`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/models/deepseek_v2.py:325-442,535-563,668-674`, `python/sglang/srt/managers/scheduler.py:405-443`.
