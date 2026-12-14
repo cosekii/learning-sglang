@@ -112,9 +112,14 @@
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? captionZh : caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={8} />{/if}
-      <text x={phone ? 8 : 20} y={phone ? 20 : 32} class="title">{t(`1 equation, ${TENSOR_PATH_GENERATION_COUNT} data paths`, `1 个公式，${TENSOR_PATH_GENERATION_COUNT} 条数据路径`)}</text>
-      {#if !phone}<text x="20" y="56" class="label">{t('The math stays fixed; the required storage locations change.', '公式不变，指令要求的存储位置不同。')}</text>{/if}
-      <text x={phone ? 8 : 20} y={phone ? 44 : 82} class="action">{actionText}</text>
+      {#if phone}
+        <text x="8" y="20" class="title">{t('Wrong slot → another element', '放错位置 → 读成另一元素')}</text>
+        <text x="8" y="34" class="title">{t('→ wrong result', '→ 结果出错')}</text>
+      {:else}
+        <text x="20" y="32" class="title">{t(`1 equation, ${TENSOR_PATH_GENERATION_COUNT} data paths`, `1 个公式，${TENSOR_PATH_GENERATION_COUNT} 条数据路径`)}</text>
+        <text x="20" y="56" class="label">{t('One value in the wrong place is read as another matrix element and yields a wrong result.', '一个值放错位置，就会被读成另一个矩阵元素，结果也会算错。')}</text>
+      {/if}
+      <text x={phone ? 8 : 20} y={phone ? 52 : 82} class="action">{actionText}</text>
 
       <g data-mech="equation" data-state={phase === 0 ? 'current' : 'complete'} class:current-field={phase === 0}>
         <rect x={phone ? 6 : 20} y={phone ? 58 : 102} width={phone ? 288 : 680} height={phone ? 46 : 70} rx="10" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2 : 1} />
@@ -132,19 +137,18 @@
             <text x={x + 14} y="236" class="tag">{t(generation.subtitleEn, generation.subtitleZh)}</text>
             {#if state !== 'waiting'}
               {#if generation.id === 'ampere'}
-                <text x={x + 14} y="274" class="mono">A + B + C</text>
-                <text x={x + 14} y="298" class="total">→ registers</text>
-                <text x={x + 14} y="342" class="mono">D → registers</text>
+                <text x={x + 14} y="274" class="mono">{t('read A, B, C: registers', '读取 A、B、C：register')}</text>
+                <text x={x + 14} y="342" class="mono">{t('write D: registers', '写入 D：register')}</text>
               {:else if generation.id === 'hopper'}
-                <text x={x + 14} y="266" class="mono">{t('A → registers or SMEM', 'A → register 或 SMEM')}</text>
-                <text x={x + 14} y="290" class="mono">B → SMEM</text>
-                <text x={x + 14} y="314" class="mono">C → registers</text>
-                <text x={x + 14} y="342" class="mono">D → registers</text>
+                <text x={x + 14} y="266" class="mono">{t('read A: registers or SMEM', '读取 A：register 或 SMEM')}</text>
+                <text x={x + 14} y="290" class="mono">{t('read B: SMEM', '读取 B：SMEM')}</text>
+                <text x={x + 14} y="314" class="mono">{t('read C: registers', '读取 C：register')}</text>
+                <text x={x + 14} y="342" class="mono">{t('write D: registers', '写入 D：register')}</text>
               {:else}
-                <text x={x + 14} y="270" class="mono">A + B → SMEM</text>
-                <text x={x + 14} y="294" class="mono">C → TMEM</text>
-                <text x={x + 14} y="330" class="total">D → TMEM</text>
-                <text x={x + 14} y="358" class="mono">{t('D → registers for output', 'D → register 做输出处理')}</text>
+                <text x={x + 14} y="270" class="mono">{t('read A + B: SMEM', '读取 A + B：SMEM')}</text>
+                <text x={x + 14} y="294" class="mono">{t('read C: TMEM', '读取 C：TMEM')}</text>
+                <text x={x + 14} y="330" class="total">{t('write D: TMEM', '写入 D：TMEM')}</text>
+                <text x={x + 14} y="358" class="mono">{t('output: D → registers', '输出：D → register')}</text>
               {/if}
               <text x={x + 14} y="396" class="small">{generation.id === 'blackwell' ? 'TMEM = lane + column' : generation.id === 'hopper' ? t('SMEM = shared', 'SMEM = 芯片内') : t('registers = each lane’s', 'register = 每个 lane 的')}</text>
               <text x={x + 14} y="416" class="small">{generation.id === 'blackwell' ? t('storage', '存储') : generation.id === 'hopper' ? t('on-chip storage', '共享存储') : t('small storage', '小存储')}</text>
@@ -160,16 +164,16 @@
             <text x="14" y={y + 12} class="boxtitle">{generation.name} · {t(generation.subtitleEn, generation.subtitleZh)}</text>
             {#if state !== 'waiting'}
               {#if generation.id === 'ampere'}
-                <text x="14" y={y + 28} class="mono">A+B+C → registers</text>
-                <text x="14" y={y + 41} class="mono">D → registers</text>
+                <text x="14" y={y + 28} class="mono">{t('read A,B,C: registers', '读取 A、B、C：register')}</text>
+                <text x="14" y={y + 41} class="mono">{t('write D: registers', '写入 D：register')}</text>
                 <text x="14" y={y + 53} class="tag">{t('registers = each lane’s small storage', 'register = 每个 lane 的小存储')}</text>
               {:else if generation.id === 'hopper'}
-                <text x="14" y={y + 28} class="mono">{t('A → registers or SMEM · B → SMEM', 'A → register 或 SMEM · B → SMEM')}</text>
-                <text x="14" y={y + 41} class="mono">C + D → registers</text>
+                <text x="14" y={y + 28} class="mono">{t('read A: registers or SMEM · read B: SMEM', '读取 A：register 或 SMEM · 读取 B：SMEM')}</text>
+                <text x="14" y={y + 41} class="mono">{t('read C + write D: registers', '读取 C + 写入 D：register')}</text>
                 <text x="14" y={y + 53} class="tag">{t('SMEM = shared on-chip storage', 'SMEM = 芯片内共享存储')}</text>
               {:else}
-                <text x="14" y={y + 28} class="mono">A+B → SMEM · C+D → TMEM</text>
-                <text x="14" y={y + 41} class="mono">{t('D → registers for output', 'D → register 做输出处理')}</text>
+                <text x="14" y={y + 28} class="mono">{t('read A+B: SMEM · read C: TMEM', '读取 A+B：SMEM · 读取 C：TMEM')}</text>
+                <text x="14" y={y + 41} class="mono">{t('write D: TMEM · later: D → registers', '写入 D：TMEM · 随后 D → register')}</text>
                 <text x="14" y={y + 53} class="tag">{t('TMEM = lane + column storage', 'TMEM = lane + column 存储')}</text>
               {/if}
             {/if}
@@ -203,7 +207,7 @@
   @media (max-width: 600px) {
     .canvas > svg { max-height: 390px; }
     .boxtitle, .mono, .tag, .small, .footnote { font-size: 10px; }
-    .title { font-size: 15px; }
+    .title { font-size: 10.5px; }
     .action { font-size: 11px; }
     .total { font-size: 12px; }
     :global(.controls .buttons > .chapter) { max-width: 132px; }

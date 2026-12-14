@@ -155,6 +155,10 @@ async function stageEntry(lang, width, height, reduced = false) {
           const tmemDefinition = width === 1440 ? (lang === 'zh' ? 'TMEM = lane + column | 存储' : 'TMEM = lane + column | storage') : (lang === 'zh' ? 'lane + column 存储' : 'lane + column storage');
           const inputDefinition = width === 1440 ? (lang === 'zh' ? 'A、B = 输入的小块数' : 'A, B = input number blocks') : (lang === 'zh' ? 'A,B = 输入的小块数' : 'A,B = input blocks');
           const workerDefinition = lang === 'zh' ? '32 个计算单元' : '32 workers';
+          const readDirection = width === 1440 ? (lang === 'zh' ? '读取 A、B、C：register' : 'read A, B, C: registers') : (lang === 'zh' ? '读取 A、B、C：register' : 'read A,B,C: registers');
+          const motivation = lang === 'zh' ? (width === 1440 ? '结果也会算错' : '结果出错') : 'wrong result';
+          if (!state.visibleText.includes(readDirection)) fail(scope, 'explicit Ampere read direction missing');
+          if (!state.visibleText.includes(motivation)) fail(scope, 'wrong-element motivation missing');
           if (!state.visibleText.includes(inputDefinition)) fail(scope, 'A/B input definition missing');
           if (!state.visibleText.includes(workerDefinition)) fail(scope, 'lane worker definition missing');
           if (!state.visibleText.includes(registerDefinition)) fail(scope, `register definition missing: ${registerDefinition}`);

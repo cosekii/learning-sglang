@@ -4,8 +4,9 @@
 
 ### 图上是什么
 
+- 开场先给出放错位置的后果：一个值放错位置，就会被读成另一个矩阵元素，结果也会算错。手机标题用同一条「放错位置 → 读成另一元素 → 结果出错」链。
 - 开场卡片固定逻辑运算：`D = A × B + C`。A、B 是输入的小块数，它们的乘积产生新的结果值。C 是原累计结果，D 是更新后的累计结果。这张地图只改变存储位置，不改变公式和值。
-- 三个面板是本章的地图。**Ampere** 是较早的 GPU 代，矩阵指令从 register 读取 A、B、C，并把 D 写回 register。**Hopper** 是 H100 的 GPU 代，从 SMEM 读取 B，A 可以来自 register 或 SMEM，C、D 仍在 register。**Blackwell** 是较新的 GPU 代，常见路径从 SMEM 读取 A、B，把 C、D 放在 TMEM，随后再把 D 装入 register 做输出处理。
+- 三个面板是本章的地图。**Ampere** 是较早的 GPU 代，面板明确写「读取 A、B、C：register」和「写入 D：register」。**Hopper** 是 H100 的 GPU 代，从 register 或 SMEM 读取 A，从 SMEM 读取 B，从 register 读取 C 并写入 D。**Blackwell** 是较新的 GPU 代，常见路径从 SMEM 读取 A、B，从 TMEM 读取 C 并写入 D，随后再把 D 装入 register 做输出处理。
 - 存储标签沿用前章的含义。register 是每个 lane 自己的小存储。SMEM 是芯片内共享存储，也是第 46 章搬运 tile 的目的地。TMEM 用 lane 和 column 两个坐标定位，第 44 章第 1 步已经介绍。Blackwell 的脚注限定了地图范围：有些模式改从 TMEM 读取 A。
 - 动画每次加入一代 GPU 的记录。蓝色只标当前新增的记录，最后移到收尾算式。手机用较短的三行保留同样的记录和存储定义。减少动态效果时直接显示完整地图。
 - 收尾的 Ampere 例子把 `16 × 8` 的结果 tile 记为 128 个值，并把 32 个 lane 解释为 32 个计算单元，再算 `128 ÷ 32 = 每个 lane 4 个结果值`。收尾问题问每个结果值属于哪个 lane，准确坐标规则留给第 2 步。
