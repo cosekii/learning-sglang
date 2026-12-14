@@ -1,3 +1,24 @@
+## lane d · 2026-12-13 17:40 · Ch.43 Steps 1–2 复审五条：手机纵向预算进 844、deep 跨视口一致、tag 完整形状、断言与负控、冷读 Q2 如实记未完成
+
+- **起点**：`f9723433`。本轮只改 Ch.43 Steps 1–2 的组件、双语 deep、探针与本地几何测试；Ch.43 保持 `ready:false`，不转 Ch.44。
+- **第 1 条（手机纵向预算，EVAL 167）**：手机 Step 1 把两张检查卡并排、去掉重复脚注；Step 2 合成一张清单（每行带 `✗`／`✓` 状态），不再上下叠两个大框。两个手机场景从 `H=600／560` 收到 **294**。360／390／430 × EN／ZH × Steps 1–2 共 12 组终相实测（`.bot/out/d13-uc43-review/geometry.json`）：caption 顶最高 **660.0**、controls 底最高 **843.9**、可见最小 SVG 字号 **11.0 CSS px**；`uc43-geometry.mjs` 对 SVG 底、caption 顶、controls 底、字号逐组断言，`NEG=1` 把 caption 上限改成 400 → **exit=1**（`neg-geometry.log`）。
+- **第 2 条（deep 跨视口）**：原先 deep 只写桌面卡片的 `you download the dmg: yes`，手机没有这句。现在桌面与手机卡片都写 **`app installs: no` + `you download: yes`**，手机结果条仍写 `newer found: you download its dmg`；EN／ZH deep 的 On the stage 同时点名桌面与手机这两处，不再把桌面字段说成每个视口都有。
+- **第 3 条（tag 完整形状与冷读 Q2）**：舞台现在直接写 **`keeps: voxt-vX.Y.Z`**、**`also -beta.N / -beta.YYYYMMDD.N`**、`three numbers: voxt-v2.0.4 ✓` / `two parts: voxt-v2.0 ✗`（桌面与手机同口径）。按同一七问、同一 `qwen3:30b` 非引导 prompt 重跑一次并保留原文：
+  - EN：Q1「cannot download automatically / cannot install by itself」仍混；Q2 只答 `voxt-vX.Y.Z`，**漏 beta 后缀**；Q4「Yes…but only two parts, not kept」自相矛盾。
+  - ZH：Q1 答对（能下载、不能自装）；Q4 答对（两个数字不留下）；Q2 仍只答 `voxt-vX.Y.Z`，**漏 beta 后缀**。
+  - 结论：**Q2 两语言都不完整**，不称通过；其余仍有代理不稳项。raw 在 `coldread.json`，报告不再写「全过」。
+- **第 4 条（断言与负控）**：探针断言 **76 条**（原 52）。新增：四个视口都断言 `you download: yes`／`你下载：可以` 与结果条下载句；`keeps: voxt-vX.Y.Z`、`also -beta.N / -beta.YYYYMMDD.N`、`three numbers: voxt-v2.0.4 ✓`、`two parts: voxt-v2.0 ✗` 且两数字 tspan 为红（computed）。负控逐个破坏再跑：`NEG=download` → `ASSERT s1 download line`、`NEG=shape` → `ASSERT s2 three-number rule`、`NEG=two` → `ASSERT s2 two-number rejected text`、`NEG=1` → `ASSERT s2 winner colour`，**四次均 exit=1**（`neg-download.log`、`neg-shape.log`、`neg-two.log`、`neg.log`）。文本冷读仍只作文字理解代理，不当可见舞台或纵向布局的证据。
+- **第 5 条（图能否自解释）**：重跑 `qwen2.5vl:7b` 两帧复审，`vlm.json` 八组 **#4 三 Yes、五 No**（zh desktop s2、en／zh phone s2 为 Yes），#5 代理仍与 computed 颜色不一致。没有可信的人工或图像复审，**#4 继续开放**；Ch.43 不判完成、不转 Ch.44。
+- **硬门（临时 `ready:true`，跑完恢复；`git diff src/voxt/chapters.ts` 为零、`transcript/README.md` 已还原）**：build **136 页**；transcript **6 steps、0 flag**；`STEP=1`／`STEP=2 readability` **ok、0**；`deep-check 43` **ok**；`zh-check 43` **all clear**；`ONLY=43 mobile` 与 `STEP=1`／`STEP=2 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；`git diff --check` 通过。
+- **环境**：dev server 4324（pid 92424）收尾已停；探针与几何测试的 Chrome 均关闭。
+- **提交**：`[d] Fit update-checks Steps 1-2 on phones and assert the tag and download rules`（组件、双语 deep、生成 transcript、探针／几何证据、本报告），推 `origin/tutorials`。
+- **剩余**：冷读 Q2（beta 后缀）两语言仍不完整；EN Q1／Q4 代理不稳；视觉 #4 五组 No、#5 仍不可作证；真人冷读与人工 PNG 目检未跑；Ch.43 保持 `ready:false`，继续本单元返工。
+
+**本轮总结（≤5 行）**：lane d 把 Ch.43 手机 Steps 1–2 收到 H=294：Step 1 检查卡并排、Step 2 合成一张带 ✗／✓ 的清单；12 组终相 caption 顶 ≤660、controls 底 ≤843.9、最小字 11.0 CSS px。
+deep 改为桌面与手机同一句 `app installs: no`＋`you download: yes`；舞台写出 `keeps: voxt-vX.Y.Z`、`also -beta.N / -beta.YYYYMMDD.N`、三数字 vs 两部分。
+同一七问冷读重跑并保留原文：ZH Q1／Q4 对；两语言 Q2 仍漏 beta 后缀，EN Q1／Q4 仍不稳——报告已改记 Q2 未完成，不再写全过。
+探针 76 条断言，download／shape／two／winner 四个负控与几何 NEG 均 exit=1；build 136、transcript 6 步 0 flag、readability 两步 0、deep／zh、整章与中文两步三宽 mobile 全过。
+视觉 #4 仍 5 组 No，真人／人工目检未跑，Ch.43 保持 `ready:false`；已推新 `[d]` 提交。
 
 ## lane d · 2026-12-13 17:07 · Ch.43 Steps 1–2：把下载与「两个数字」的 tag 写进舞台正文；完整七问冷读英中全过，视觉 #4 仍开
 
@@ -6,7 +27,7 @@
   - Step 1 副标题改为 `no feed: it can't install itself; you get the dmg`／「没有更新源：装不了自己；dmg 由你下载」，把「不能自己装」和「仍能下载」分开写；桌面版本卡补 `you download the dmg: yes`／「dmg 由你下载：可以」。原来只有脚注式的「can only tell you」。
   - Step 2 把 tag 规则从脚注搬进正文：`a tag needs voxt-v and three numbers:` + `three numbers: voxt-v2.0.4 ✓  two numbers: voxt-v2.0 ✗`（桌面与手机各一行，红色只标丢掉的两数字例）。手机 `WHAT SURVIVES` 框下加同一规则，图例与脚注下移；脚注不再承担这一步的要点。
   - ARIA 第 2 步补同一句；双语 deep 的 On the stage 同步这两处；MDX 第 1 步补「下载照样可以」。
-- **完整冷读（七问，只跑一次，同 prompt／同范围，原始 `.bot/out/d13-uc43-review/coldread.json`）**：EN 全对——Q1 下载 **Yes**、自装 **No**；Q4 `voxt-v2.0` **不留下，因为只有两个数字**；Q2/Q3/Q5/Q6/Q7 正确、QUESTIONS NONE。ZH 全对——「能，但要自己下载 dmg」「不能，要手动打开 dmg 安装」；`voxt-v2.0` **不会留下，只有两个数字**；其余正确、「无」。两个语言都不再把「不能自己装」答成「不能下载」。
+- **完整冷读（七问，只跑一次，同 prompt／同范围，原始 `.bot/out/d13-uc43-review/coldread.json`）**：**此条 17:40 已更正**——当时写「英中全过」不成立：两语言的 Q2 都只答出 `voxt-vX.Y.Z`，漏掉舞台与 deep 明列的 `-beta.N`／`-beta.YYYYMMDD.N`；Q6 答对 Beta 关／开不能补 Q2。其余各问当时正确。
 - **视觉 #4／#5（代理，未称通过）**：`vlm.json` 八组 #4 **三组 Yes（桌面 Step 2 英中、中文手机 Step 2）、五组 No**；#5 代理多把「红＝丢掉、蓝＝留下」的图例读成多义，工具与 computed 不符，**DOM／computed 颜色不转成视觉通过**。视觉 #4 仍开，Ch.43 保持 `ready:false`。
 - **硬门（临时 `ready:true`，跑完恢复；`git diff src/voxt/chapters.ts` 为零、`transcript/README.md` 已还原）**：build **136 页**；transcript **6 steps、0 flag**；`STEP=1`／`STEP=2 readability` **ok、0**；`deep-check 43` **ok**；`zh-check 43` **all clear**；`ONLY=43 mobile` 与 `STEP=1`／`STEP=2 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；`git diff --check` 通过。
 - **探针**：`d13-uc43-review.mjs` 重跑，**52 条断言通过**（采集身份门、终相门、颜色与文本断言）；断言集合本轮未变，`NEG=1` 的非零退出沿用 15:50 的同一脚本证据，本轮未重跑负控。

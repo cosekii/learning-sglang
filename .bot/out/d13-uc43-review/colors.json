@@ -38,13 +38,13 @@
     },
     {
       "tag": "text",
-      "text": "cannot install itself",
+      "text": "app installs: no",
       "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "you download the dmg: yes",
+      "text": "you download: yes",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
@@ -292,14 +292,32 @@
     },
     {
       "tag": "text",
-      "text": "a tag needs voxt-v and three numbers:",
+      "text": "keeps: voxt-vX.Y.Z",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "three numbers: voxt-v2.0.4 ✓   two numbe",
+      "text": "also -beta.N / -beta.YYYYMMDD.N",
       "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
+      "tag": "text",
+      "text": "three numbers: voxt-v2.0.4 ✓   two parts",
+      "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
+      "tag": "tspan",
+      "text": "three numbers: voxt-v2.0.4 ✓",
+      "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
+      "tag": "tspan",
+      "text": "two parts: voxt-v2.0 ✗",
+      "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
     {
@@ -390,13 +408,13 @@
     },
     {
       "tag": "text",
-      "text": "装不了新版本",
+      "text": "app 自装：不行",
       "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "dmg 由你下载：可以",
+      "text": "你下载：可以",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
@@ -644,14 +662,32 @@
     },
     {
       "tag": "text",
-      "text": "tag 要有 voxt-v 加三个数字：",
+      "text": "留下：voxt-vX.Y.Z",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "三个数字：voxt-v2.0.4 ✓   两个数字：voxt-v2.0 ✗",
+      "text": "也留 -beta.N / -beta.YYYYMMDD.N",
       "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
+      "tag": "text",
+      "text": "三个数字：voxt-v2.0.4 ✓   两部分：voxt-v2.0 ✗",
+      "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
+      "tag": "tspan",
+      "text": "三个数字：voxt-v2.0.4 ✓",
+      "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
+      "tag": "tspan",
+      "text": "两部分：voxt-v2.0 ✗",
+      "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
     {
@@ -736,14 +772,20 @@
     },
     {
       "tag": "text",
-      "text": "no update feed",
+      "text": "no update feed: update list",
       "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "cannot install itself",
+      "text": "app installs: no",
       "fill": "rgb(220, 38, 38)",
+      "stroke": "none"
+    },
+    {
+      "tag": "text",
+      "text": "you download: yes",
+      "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
@@ -783,12 +825,6 @@
       "stroke": "none"
     },
     {
-      "tag": "text",
-      "text": "opens a dialog",
-      "fill": "rgb(122, 119, 111)",
-      "stroke": "none"
-    },
-    {
       "tag": "rect",
       "text": "",
       "fill": "rgb(250, 249, 246)",
@@ -802,14 +838,8 @@
     },
     {
       "tag": "text",
-      "text": "quiet background",
+      "text": "quiet, no window",
       "fill": "rgb(28, 27, 25)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
-      "text": "no window",
-      "fill": "rgb(122, 119, 111)",
       "stroke": "none"
     },
     {
@@ -820,20 +850,8 @@
     },
     {
       "tag": "text",
-      "text": "newer version found",
+      "text": "newer found: you download its dmg",
       "fill": "rgb(28, 27, 25)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
-      "text": "you download its dmg",
-      "fill": "rgb(28, 27, 25)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
-      "text": "feed = the update list it reads to insta",
-      "fill": "rgb(122, 119, 111)",
       "stroke": "none"
     },
     {
@@ -858,12 +876,6 @@
       "tag": "text",
       "text": "the update route",
       "fill": "rgb(28, 27, 25)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
-      "text": "it can only tell you; installing is your",
-      "fill": "rgb(122, 119, 111)",
       "stroke": "none"
     },
     {
@@ -912,20 +924,20 @@
     },
     {
       "tag": "text",
-      "text": "voxt-v2.0.5 · draft",
+      "text": "voxt-v2.0.5 · draft ✗",
       "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "voxt-v2.0.4-beta.1 · beta",
+      "text": "voxt-v2.0.4-beta.1 · beta ✗",
       "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "voxt-v2.0.4 · release",
-      "fill": "rgb(28, 27, 25)",
+      "text": "voxt-v2.0.4 · release ✓",
+      "fill": "rgb(47, 91, 234)",
       "stroke": "none"
     },
     {
@@ -941,38 +953,38 @@
       "stroke": "none"
     },
     {
-      "tag": "rect",
-      "text": "",
-      "fill": "rgb(250, 249, 246)",
-      "stroke": "rgb(47, 91, 234)"
-    },
-    {
       "tag": "text",
-      "text": "WHAT SURVIVES",
-      "fill": "rgb(122, 119, 111)",
+      "text": "keeps: voxt-vX.Y.Z",
+      "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "✗ draft → dropped",
+      "text": "also -beta.N / -beta.YYYYMMDD.N",
+      "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
+      "tag": "text",
+      "text": "three: voxt-v2.0.4 ✓   two parts: voxt-v",
+      "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
+      "tag": "tspan",
+      "text": "three: voxt-v2.0.4 ✓",
+      "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
+      "tag": "tspan",
+      "text": "two parts: voxt-v2.0 ✗",
       "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "✗ beta → dropped",
-      "fill": "rgb(220, 38, 38)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
-      "text": "both: -beta.N · -beta.YYYYMMDD.N",
-      "fill": "rgb(122, 119, 111)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
-      "text": "off drops; on, betas count",
+      "text": "draft = unpublished; beta = early build",
       "fill": "rgb(122, 119, 111)",
       "stroke": "none"
     },
@@ -980,18 +992,6 @@
       "tag": "text",
       "text": "highest wins: 2.0.4",
       "fill": "rgb(47, 91, 234)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
-      "text": "tag needs voxt-v + three numbers:",
-      "fill": "rgb(28, 27, 25)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
-      "text": "three: voxt-v2.0.4 ✓   two: voxt-v2.0 ✗",
-      "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
@@ -1016,12 +1016,6 @@
       "tag": "text",
       "text": "dropped",
       "fill": "rgb(28, 27, 25)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
-      "text": "a draft is unpublished; a beta is an ear",
-      "fill": "rgb(122, 119, 111)",
       "stroke": "none"
     },
     {
@@ -1076,14 +1070,20 @@
     },
     {
       "tag": "text",
-      "text": "没有更新源",
+      "text": "没有更新源：更新清单",
       "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "装不了新版本",
+      "text": "app 自装：不行",
       "fill": "rgb(220, 38, 38)",
+      "stroke": "none"
+    },
+    {
+      "tag": "text",
+      "text": "你下载：可以",
+      "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
@@ -1123,12 +1123,6 @@
       "stroke": "none"
     },
     {
-      "tag": "text",
-      "text": "打开对话框",
-      "fill": "rgb(122, 119, 111)",
-      "stroke": "none"
-    },
-    {
       "tag": "rect",
       "text": "",
       "fill": "rgb(250, 249, 246)",
@@ -1142,14 +1136,8 @@
     },
     {
       "tag": "text",
-      "text": "安静的后台",
+      "text": "安静，不开窗口",
       "fill": "rgb(28, 27, 25)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
-      "text": "不开窗口",
-      "fill": "rgb(122, 119, 111)",
       "stroke": "none"
     },
     {
@@ -1160,20 +1148,8 @@
     },
     {
       "tag": "text",
-      "text": "发现有新版本",
+      "text": "有新版本：你自己下载 dmg",
       "fill": "rgb(28, 27, 25)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
-      "text": "你自己下载它的 dmg",
-      "fill": "rgb(28, 27, 25)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
-      "text": "更新源＝它读来装更新的清单",
-      "fill": "rgb(122, 119, 111)",
       "stroke": "none"
     },
     {
@@ -1198,12 +1174,6 @@
       "tag": "text",
       "text": "更新路线",
       "fill": "rgb(28, 27, 25)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
-      "text": "它只会告诉你；装不装、怎么装是你的事",
-      "fill": "rgb(122, 119, 111)",
       "stroke": "none"
     },
     {
@@ -1252,20 +1222,20 @@
     },
     {
       "tag": "text",
-      "text": "voxt-v2.0.5 · 草稿",
+      "text": "voxt-v2.0.5 · 草稿 ✗",
       "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "voxt-v2.0.4-beta.1 · beta",
+      "text": "voxt-v2.0.4-beta.1 · beta ✗",
       "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "voxt-v2.0.4 · 正式",
-      "fill": "rgb(28, 27, 25)",
+      "text": "voxt-v2.0.4 · 正式 ✓",
+      "fill": "rgb(47, 91, 234)",
       "stroke": "none"
     },
     {
@@ -1281,38 +1251,38 @@
       "stroke": "none"
     },
     {
-      "tag": "rect",
-      "text": "",
-      "fill": "rgb(250, 249, 246)",
-      "stroke": "rgb(47, 91, 234)"
-    },
-    {
       "tag": "text",
-      "text": "留下什么",
-      "fill": "rgb(122, 119, 111)",
+      "text": "留下：voxt-vX.Y.Z",
+      "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "✗ 草稿 → 丢掉",
+      "text": "也留 -beta.N / -beta.YYYYMMDD.N",
+      "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
+      "tag": "text",
+      "text": "三个：voxt-v2.0.4 ✓   两部分：voxt-v2.0 ✗",
+      "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
+      "tag": "tspan",
+      "text": "三个：voxt-v2.0.4 ✓",
+      "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
+      "tag": "tspan",
+      "text": "两部分：voxt-v2.0 ✗",
       "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "✗ beta → 丢掉",
-      "fill": "rgb(220, 38, 38)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
-      "text": "两种：-beta.N · -beta.YYYYMMDD.N",
-      "fill": "rgb(122, 119, 111)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
-      "text": "关着丢；开着 beta 算",
+      "text": "草稿＝没发布；beta＝提前版",
       "fill": "rgb(122, 119, 111)",
       "stroke": "none"
     },
@@ -1320,18 +1290,6 @@
       "tag": "text",
       "text": "最高者胜：2.0.4",
       "fill": "rgb(47, 91, 234)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
-      "text": "tag 要 voxt-v 加三个数字：",
-      "fill": "rgb(28, 27, 25)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
-      "text": "三个：voxt-v2.0.4 ✓   两个：voxt-v2.0 ✗",
-      "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
@@ -1356,12 +1314,6 @@
       "tag": "text",
       "text": "丢掉",
       "fill": "rgb(28, 27, 25)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
-      "text": "草稿是还没发布的版本；beta 是提前的测试版",
-      "fill": "rgb(122, 119, 111)",
       "stroke": "none"
     },
     {

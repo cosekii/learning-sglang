@@ -1,0 +1,10 @@
+en 360 s1 {"svgTop":271.796875,"svgBottom":588.140625,"svgH":316.34375,"captionTop":601.125,"captionBottom":722.921875,"controlsTop":594.734375,"controlsBottom":799.296875,"docHeight":851,"viewport":844,"minFont":11.000046906887755}
+file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/uc43-geometry.mjs:50
+        if (m.captionTop > capLimit) throw new Error(`caption below ${capLimit}: ${lang} ${width} s${step} ${m.captionTop}`);
+                                           ^
+
+Error: caption below 400: en 360 s1 601.125
+    at file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/uc43-geometry.mjs:50:44
+
+Node.js v26.12.0
+geometry exit=1

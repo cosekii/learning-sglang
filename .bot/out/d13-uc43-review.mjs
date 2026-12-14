@@ -29,27 +29,41 @@ function checkStep(s, k) {
   if (s === 1) {
     const reds = list.filter((x) => x.f === EOS);
     assert(reds.some((x) => /no update feed|没有更新源/.test(x.t)), `s1 feed red ${k}`);
-    assert(reds.some((x) => /cannot install itself|装不了新版本/.test(x.t)), `s1 cannot-install red ${k}`);
+    assert(reds.some((x) => /app installs: no|app 自装：不行/.test(x.t)), `s1 cannot-install red ${k}`);
     assert(reds.length === 2, `s1 red count=${reds.length} ${k}`);
     assert(list.filter((x) => x.f === ACC).length === 0, `s1 unexpected blue text ${k}`);
     const sub = find(list, /no feed:|没有更新源：/);
     assert(sub && sub.f !== EOS && sub.f !== ACC, `s1 subtitle neutral ${k}`);
-    const note = find(list, /feed = the update list|更新源＝/);
-    assert(note && note.f === MUT, `s1 explanatory note muted ${k}`);
+    // The download distinction must be visible on desktop and phone: self-install missing, download still yes.
+    const stage1 = texts[k].stage;
+    assert(stage1.some((x) => /you download: yes|你下载：可以/.test(x)), `s1 download line ${k}`);
+    assert(stage1.some((x) => /newer( version)? found: you download its dmg|有新版本：你自己下载(它的 )? ?dmg/.test(x)), `s1 result download ${k}`);
+    if (k.includes('desktop')) {
+      const note = find(list, /feed = the update list|更新源＝/);
+      assert(note && note.f === MUT, `s1 explanatory note muted ${k}`);
+    } else {
+      assert(texts[k].stage.some((x) => /no update feed: update list|没有更新源：更新清单/.test(x)), `s1 feed defined ${k}`);
+    }
     const rects = colors[k].filter((e) => e.tag === 'rect');
     assert(!rects.some((r) => r.fill === 'rgb(227, 234, 255)'), `s1 outcome bar must be neutral (blue = route only) ${k}`);
   } else {
     const reds = list.filter((x) => x.f === EOS);
-    assert(reds.some((x) => /draft → dropped|草稿 → 丢掉/.test(x.t)), `s2 draft dropped red ${k}`);
-    assert(reds.some((x) => /beta → dropped|beta → 丢掉/.test(x.t)), `s2 beta dropped red ${k}`);
+    assert(reds.some((x) => /draft → dropped|草稿 → 丢掉|\bdraft ✗|草稿 ✗/.test(x.t)), `s2 draft dropped red ${k}`);
+    assert(reds.some((x) => /beta → dropped|beta → 丢掉|\bbeta ✗/.test(x.t)), `s2 beta dropped red ${k}`);
     const win = find(list, /wins:? ?2\.0\.4|留下：2\.0\.4|最高者胜：2\.0\.4/);
-    assert(win && win.f === (process.env.NEG ? EOS : ACC), `s2 winner colour=${win && win.f} ${k}`);
+    assert(win && win.f === (process.env.NEG === '1' ? EOS : ACC), `s2 winner colour=${win && win.f} ${k}`);
     const older = find(list, /voxt-v1\.16\.3 · (older|更旧)/);
     assert(older && older.f !== EOS && older.f !== ACC, `s2 older neutral=${older && older.f} ${k}`);
     const sub = find(list, /drafts drop|草稿丢掉/);
     assert(sub && sub.f !== EOS && sub.f !== ACC, `s2 subtitle neutral ${k}`);
-    const note = find(list, /both beta forms|capped|回答最多|两种 beta 写法/);
+    const note = find(list, /both beta forms|capped|回答最多|两种 beta 写法|answer capped/);
     assert(note && note.f === MUT, `s2 explanatory note muted ${k}`);
+    // The full accepted shape and the two-number rejection must be visible on desktop and phone.
+    const stage2 = texts[k].stage;
+    assert(stage2.some((x) => /three( numbers)?: voxt-v2\.0\.4 ✓|三个(数字)?：voxt-v2\.0\.4 ✓/.test(x)), `s2 three-number rule ${k}`);
+    assert(stage2.some((x) => /two( parts)?: voxt-v2\.0 ✗|两部分：voxt-v2\.0 ✗/.test(x)), `s2 two-number rejected text ${k}`);
+    assert(colors[k].some((e) => e.tag === 'tspan' && /two( parts)?: voxt-v2\.0 ✗|两部分：voxt-v2\.0 ✗/.test(e.text) && e.fill === EOS), `s2 two-number rejected red ${k}`);
+    assert(stage2.some((x) => /-beta\.N (or|\/) -beta\.YYYYMMDD\.N|-beta\.N (或|\/) -beta\.YYYYMMDD\.N/.test(x)), `s2 beta forms ${k}`);
   }
 }
 
@@ -86,11 +100,21 @@ for (const c of configs) {
     await sleep(160);
     writeFileSync(`${out}/${c.tag}-s${s}-final.png`, await page.screenshot());
     texts[`${c.tag}-s${s}`] = await page.evaluate(`(()=>{const cap=document.querySelector('.caption');const svg=[...document.querySelectorAll('.viz svg text')].map(t=>t.textContent.trim()).filter(Boolean);return {caption:cap?cap.innerText.trim():'',stage:svg};})()`);
-    colors[`${c.tag}-s${s}`] = await page.evaluate(`(()=>[...document.querySelectorAll('.viz svg text, .viz svg rect')].map(e=>{const s=getComputedStyle(e);return {tag:e.tagName,text:(e.textContent||'').trim().slice(0,40),fill:s.fill,stroke:s.stroke};}))()`);
+    colors[`${c.tag}-s${s}`] = await page.evaluate(`(()=>[...document.querySelectorAll('.viz svg text, .viz svg tspan, .viz svg rect')].map(e=>{const s=getComputedStyle(e);return {tag:e.tagName,text:(e.textContent||'').trim().slice(0,40),fill:s.fill,stroke:s.stroke};}))()`);
     const capText = texts[`${c.tag}-s${s}`].caption;
     const hasCJK = /[\u3400-\u9fff]/.test(capText);
     if (c.lang === 'en' && hasCJK) throw new Error(`non-English caption for ${c.tag} step ${s}: ${capText}`);
     if (c.lang === 'zh' && !hasCJK) throw new Error(`non-Chinese caption for ${c.tag} step ${s}: ${capText}`);
+    // Negative controls break one captured stage fact each; the matching assertion must then exit non-zero.
+    const key = `${c.tag}-s${s}`;
+    if (process.env.NEG === 'download') texts[key].stage = texts[key].stage.filter((x) => !/you download: yes|你下载：可以/.test(x));
+    if (process.env.NEG === 'shape') texts[key].stage = texts[key].stage.filter((x) => !/three( numbers)?: voxt-v2\.0\.4 ✓|三个(数字)?：voxt-v2\.0\.4 ✓/.test(x));
+    if (process.env.NEG === 'two') {
+      texts[key].stage = texts[key].stage.map((x) => x
+        .replace(/(two( parts)?: voxt-v2\.0 )✗/, '$1✓')
+        .replace(/(两部分：voxt-v2\.0 )✗/, '$1✓'));
+      colors[key] = colors[key].map((e) => (e.tag === 'tspan' && /two|两个/.test(e.text) ? { ...e, fill: 'rgb(120, 119, 111)' } : e));
+    }
     checkStep(s, `${c.tag}-s${s}`);
     console.log(`captured ${c.tag} step ${s} [${c.lang}]`);
   }
@@ -99,11 +123,15 @@ for (const c of configs) {
 } finally {
   browser.close();
 }
-writeFileSync(`${out}/texts.json`, JSON.stringify(texts, null, 2));
-writeFileSync(`${out}/colors.json`, JSON.stringify(colors, null, 2));
-writeFileSync(`${out}/assertions.json`, JSON.stringify({ project: 'voxt update-checks steps 1-2', checks: assertCount, pass: true, neg: !!process.env.NEG }, null, 2));
+if (!process.env.NEG) {
+  writeFileSync(`${out}/texts.json`, JSON.stringify(texts, null, 2));
+  writeFileSync(`${out}/colors.json`, JSON.stringify(colors, null, 2));
+  writeFileSync(`${out}/assertions.json`, JSON.stringify({ project: 'voxt update-checks steps 1-2', checks: assertCount, pass: true, neg: false }, null, 2));
+}
 console.log(`assertions passed: ${assertCount}`);
 
+const skipRead = !!(process.env.NEG || process.env.SKIP_READ);
+if (skipRead) console.log(`read review skipped (${process.env.NEG || 'SKIP_READ'})`);
 const ollama = (body) => JSON.parse(execFileSync('curl', ['-s', 'http://localhost:11434/api/generate', '-H', 'Content-Type: application/json', '--data-binary', '@-'],
   { input: JSON.stringify(body), encoding: 'utf8', maxBuffer: 80 * 1024 * 1024, timeout: 400000 }).trim()).response || '';
 
@@ -143,6 +171,7 @@ ${body}`;
   return ollama({ model: 'qwen3:30b-a3b-instruct-2507-q4_K_M', prompt, stream: false, options: { temperature: 0, num_predict: 480 } }).trim();
 }
 
+if (!skipRead) {
 const coldRead = { en: cold('en'), zh: cold('zh') };
 writeFileSync(`${out}/coldread.json`, JSON.stringify(coldRead, null, 2));
 console.log('== COLD EN\n' + coldRead.en + '\n== COLD ZH\n' + coldRead.zh);
@@ -154,7 +183,7 @@ const vprompt = `You are an image reviewer for a step-by-step visual tutorial. F
 4. #5 COLOR: does any colour carry more than one meaning in Frame 2? yes/no + which.
 5. LEGIBILITY: any overlap, clipping, or text under 10px?`;
 const vlm = {};
-for (const c of configs) {
+if (!process.env.SKIP_VLM) for (const c of configs) {
   for (const s of steps) {
     const images = [`${out}/${c.tag}-s${s}-early.png`, `${out}/${c.tag}-s${s}-final.png`].map((p) => Buffer.from(readFileSync(p)).toString('base64'));
     const text = ollama({ model: 'qwen2.5vl:7b', prompt: vprompt, images, stream: false, options: { temperature: 0, num_predict: 280 } }).trim();
@@ -162,5 +191,6 @@ for (const c of configs) {
     console.log(`== VLM ${c.tag} step ${s}\n${text}`);
   }
 }
-writeFileSync(`${out}/vlm.json`, JSON.stringify(vlm, null, 2));
+if (!process.env.SKIP_VLM) writeFileSync(`${out}/vlm.json`, JSON.stringify(vlm, null, 2));
+}
 console.log('DONE');
