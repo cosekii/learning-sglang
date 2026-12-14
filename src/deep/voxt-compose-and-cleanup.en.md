@@ -189,10 +189,11 @@ Public baseline: same as Step 1.
 
 ### On the stage
 
-- The stage builds in order: the three requests form one at a time, each returns its own answer fragment (`Good`, `morning,`, `all.`), and the ordered result then grows by one fragment at a time.
-- The first blue card holds one constructed long dictation from Ch. 4 recognition.
-- The dashed box contains three requests under one shared system label. Each piece carries its own `user` span and returns the answer fragment shown under it.
-- The last blue card joins the fragments in speech order, growing from `Good` to `Good morning,` to `Good morning, all.`. Three pieces are a teaching example, not a fixed product value.
+- The stage builds in order: one long bilingual dictation of 620 words appears, it splits into three pieces, the three pieces are asked together, piece answers come back, and the ordered result joins them in speech order.
+- The long bar is a constructed dictation from Ch. 4 recognition: 300 + 300 Chinese words + 20 English words, 620 words in all.
+- The first cut is the 300-word cap; the second is a whole-sentence language change, so the English tail starts its own piece.
+- The three pieces are asked at once because a remote service runs at most `4` at a time. On this stage pieces 3 and 2 answer before piece 1.
+- The live text grows only to the first unfinished piece, so a later finished piece cannot appear before it. Once every answer has arrived, they join in speech order.
 - The footnote limits the scope: `Translate` and `Rewrite` each use one request rather than this splitting route.
 
 ### Formula
@@ -211,7 +212,9 @@ $$
 
 | Quantity | Arithmetic | Result |
 |---|---|---:|
-| Piece requests | $1\\rightarrow3$ | 3 |
+| Piece words | $300 + 300 + 20$ | 620 |
+| Pieces | cut at the 300-word cap and the language change | 3 |
+| Asked at once | at most `PartsTogether = 4` | 3 |
 | Ordered results | $J(p_1,p_2,p_3)$ | 1 |
 
 The join skips empty answers and uses the original spaces, line breaks or paragraph boundaries. Parallel work can change completion order, but it cannot change delivery order.

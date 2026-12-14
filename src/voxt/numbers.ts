@@ -133,6 +133,15 @@ export const VOXT_COMPOSE_PROMPT_PART_COUNT = 5;
 export const VOXT_COMPOSE_PIECE_COUNT = 3;
 export const VOXT_COMPOSE_ORDERED_RESULT_COUNT = 1;
 
+// Public split rules (Voxt/internal/compose/pieces.go: LongWords and PieceWords are both 300).
+export const VOXT_COMPOSE_LONG_WORDS = 300;
+// A remote service is asked at most this many pieces at once (Voxt/internal/llm/together.go: PartsTogether).
+export const VOXT_COMPOSE_PARTS_TOGETHER = 4;
+// Constructed bilingual dictation: 300 + 300 Chinese words + 20 English words, cut where the
+// language changes and at the 300-word cap, so the total is 620 words.
+export const VOXT_COMPOSE_SPLIT_WORDS = [VOXT_COMPOSE_LONG_WORDS, VOXT_COMPOSE_LONG_WORDS, 20];
+export const VOXT_COMPOSE_LONG_TOTAL_WORDS = VOXT_COMPOSE_SPLIT_WORDS.reduce((a, b) => a + b, 0);
+
 // The same constructed dictation: one failed piece keeps its recognized text.
 export const VOXT_COMPOSE_FAILED_PIECE_COUNT = 1;
 export const VOXT_COMPOSE_CLEANED_PIECE_COUNT = VOXT_COMPOSE_PIECE_COUNT - VOXT_COMPOSE_FAILED_PIECE_COUNT;
