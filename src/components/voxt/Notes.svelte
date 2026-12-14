@@ -162,7 +162,7 @@
           {#if phase >= 1}
             <rect x="16" y="50" width="268" height="68" rx="9" fill="var(--bg)" stroke="var(--accent)" />
             <text x="32" y="68" class="boxtitle">{t('RUN 1 · DICTATION (not a note)', '第 1 次 · 听写（不是笔记）')}</text>
-            <text x="32" y="90" class="mono">{noteBase[0].text}▌</text>
+            <text x="32" y="90" class="mono">{noteBase[0].text}▌ <tspan class="detail" fill="var(--muted)">{t('typed at the blinking line', '打在闪动的竖线处')}</tspan></text>
             <text x="32" y="110" class="detail">{t('History (past dictations) · 1 row', '历史（过去的听写）· 一条')}</text>
           {/if}
 
@@ -171,7 +171,7 @@
             <text x="32" y="142" class="boxtitle">{t('RUN 2 · CLEAN NOTE', '第 2 次 · 干净的笔记')}</text>
             <text x="32" y="159" class="detail">{t('clean = speech-to-text did not fail', '干净 = 语音识别没有失败')}</text>
             <text x="32" y="175" class="detail">{t('the words may still be wrong', '文字仍可能不对')}</text>
-            <text x="32" y="193" class="mono">{t('text · buy oat milk · when · now', 'text · buy oat milk · when · now')}</text>
+            <text x="32" y="193" class="mono">text · {noteBase[0].text} · when · now</text>
             <text x="32" y="210" class="mono">{t("id · note (this note's unique name)", 'id · note（这条笔记唯一的编号）')}</text>
             <text x="32" y="226" class="mono">{t('from · Notes (the app it came from)', 'from · Notes（它来自哪个 app）')}</text>
             {#if phase >= 3}

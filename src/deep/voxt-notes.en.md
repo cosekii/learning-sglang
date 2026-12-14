@@ -47,7 +47,7 @@ The session is the same as a dictation. Step 2 is where the finished words go.
 
 ### What the stage shows
 
-The same sentence sits at the top, and the subtitle carries the default: History is on. Phase 1 fills `RUN 1 · DICTATION (not a note)`: the text appears where the blinking line is and `History (past dictations) · 1 row` appears. Phase 2 adds `RUN 2 · CLEAN NOTE`, with the visible gloss `clean = speech-to-text did not fail` and `the words may still be wrong`: the four-field row appears, with `id` glossed as the note's unique name and `from` as the source app. Phase 3 adds the ending lines `History · no row · no recording kept` and `the note itself is the copy`. A footnote says the two runs are separate and each takes one path.
+The same sentence appears in both runs, and the subtitle carries the default: History is on. Phase 1 fills `RUN 1 · DICTATION (not a note)`: the text appears where the blinking line is and `History (past dictations) · 1 row` appears. Phase 2 adds `RUN 2 · CLEAN NOTE`, with the visible gloss `clean = speech-to-text did not fail` and `the words may still be wrong`: the four-field row appears, with `id` glossed as the note's unique name and `from` as the source app. Phase 3 adds the ending lines `History · no row · no recording kept` and `the note itself is the copy`. A footnote says the two runs are separate and each takes one path.
 
 ### Where the code does it
 

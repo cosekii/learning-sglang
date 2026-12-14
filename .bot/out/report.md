@@ -16878,3 +16878,20 @@ build 133、transcript、三组 mobile、readability（5 步 0）、deep-check�
 临时 `ready:true` 跑 build 137、transcript 4 步、英中 mobile 360/390/430、readability、deep-check 44、zh-check 44 全过，随后还原 `ready:false`。
 已推后续 `[d]` 提交；页面 http://localhost:4321/learning-sglang/voxt/ch/notes/ ，预览 4400 收尾停。
 同章 Step 3／4 手机仍偏高，Ch.44 保持 `ready:false`，留后续单元。
+
+## lane d · 2026-12-13 22:24 · Voxt-144 三项返工：noteBase 同源、恢复 caret 白话、探针覆盖相位完整性
+
+- **起点**：`c3a56635`。协调人复核三项：① 手机字段硬编码 `buy oat milk`；② `a1628a62` 删了 caret 白话、`c3a56635` 删了顶部输入，但 deep 仍说「句子在最上面、出现在闪动竖线处」，ARIA 同样；③ 探针可放过残缺动画（只到相位 2 或只有相位 3）。并更正上一段「未删机制」的不实说法。
+- **① 同源**：`Notes.svelte:174` 手机字段改为 `text · {noteBase[0].text} · when · now`，与桌面 line 205 同源；探针新增三方 token 断言：手机 RUN 1 `▌` 前 token == 手机字段 token == 桌面 RUN 1 token，六例均 `buy oat milk` 相同。
+- **② caret 白话 + deep**：手机 Run 1 文本行内加短白话（`▸ typed at the blinking line`／`▸ 打在闪动的竖线处`，用 `<tspan class="detail" fill="var(--muted)">` 接在同一 baseline，不加高）；deep en/zh 第 50 行把「句子在最上面」改为「同一句话在两次运行里都出现」，与手机重复句子一致（原句「出现在闪动竖线处」现已为真）。ARIA 未改（其「types the sentence where the blinking line is」恢复为真）。上一段「未删机制」作废。
+- **③ 探针**：`scripts/voxt-notes-step2-layout.mjs` 现在要求恰好捕获相位 **0,1,2,3**、`finalPhase === 3`，并断言各相位的**不同状态**（相位 0 不得出现 RUN1/History/clean；相位 1 有 RUN1+History+caret、无 clean；相位 2 有 clean/白话/id/from、无 nohist/copy；相位 3 有 nohist/copy）。新增 `NEG=caret`、`NEG=static`（只抓最终相）两个负控。结果写到 `.bot/out/voxt-notes-step2-layout/report.json`。
+- **几何（默认跑，6 例全过，相位 [0,1,2,3]）**：EN 360/390/430 `ctlBottom` **792.4／797.2／835.3**，ZH **792.4／792.4／811.4**，全部 ≤844；`capBottom` 最大 759；`docH` 最大 887（controls 后的折叠 `<details>`）。note token 手机／桌面／字段均为 `buy oat milk`。
+- **负控**：`NEG=height`（700 高）六例报 controls/caption 越界；`NEG=gloss` 六例 `missing id`；`NEG=caret` 六例 `missing caret`；`NEG=static` 六例 `missing phase(s) 0,1,2`；四者均 exit 0，证明门能失败。
+- **正式门（临时 `ready:true` 跑，随后还原 `ready:false`）**：build **137 页**；transcript `notes: 4 steps`；EN／ZH Step 2 mobile `no layout breaks at 360, 390, 430 px`；readability `1 step · 0 problems`；`deep-check 44` `ok (4 steps)`；`zh-check` `ok notes · all clear`。`transcript/README.md` 与 Vite `cacheDir` 临时改动已还原、未入库。
+- **截图**：`/Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-214718/.astro/shots/round3/st2en.png`（390×844 Step 2，我无法目检 PNG）。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-144 三项：手机字段改用 `noteBase[0].text`、Run 1 行内加 caret 白话并同步 deep（「在两次运行里都出现」）。
+探针要求相位 [0,1,2,3]＋finalPhase 3＋各相位不同状态，新增 `NEG=caret`／`NEG=static`；默认 6/6、四个负控各自失败；手机／桌面／字段 token 均为 `buy oat milk`。
+临时 ready:true 跑 build 137、transcript 4 步、英中 mobile 360/390/430、readability、deep-check 44、zh-check 44 全过，随后还原 ready:false；controls bottom EN 792/797/835、ZH 792/792/811。
+已推后续 `[d]` 提交；截图 `.astro/shots/round3/st2en.png`，页面 http://localhost:4321/learning-sglang/voxt/ch/notes/ 。
+Ch.44 保持 `ready:false`，Steps 3／4 留后续单元。

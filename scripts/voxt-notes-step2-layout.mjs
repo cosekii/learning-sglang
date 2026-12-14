@@ -1,22 +1,29 @@
 // Ch.44 notes Step 2 phone layout probe. For each phone width (360/390/430) and language (en/zh)
-// it walks every animation phase of `?step=2` and asserts two things the reader needs:
+// it walks every animation phase of `?step=2` and asserts the things the reader needs:
 //
-//   1. Vertical reading order on the 844 px phone viewport: the figure sits above the caption,
-//      the caption is fully on screen, and the whole control bar (prev/next, progress, counter)
-//      ends at or above 844 px — so the figure, caption and controls share one screen.
-//   2. The mechanism objects are visible at the phase they belong to: RUN 1 and its History row
-//      from phase 1; RUN 2's clean definition, "words may still be wrong", the `id` unique-name
-//      gloss and the `from` source-app gloss from phase 2; the no-History/no-recording and
-//      "note is the copy" lines from phase 3. The gloss lines must be in the foreground colour.
+//   1. The capture covers the whole animation: phases 0,1,2,3 must all appear, the viz's
+//      finalPhase must be 3, and each phase must show its own distinct state (phase 0 title only;
+//      phase 1 RUN 1 and its History row; phase 2 RUN 2's clean note; phase 3 the retention lines).
+//      A final-only or truncated capture is rejected.
+//   2. Vertical reading order on the 844 px phone viewport: figure above caption, caption fully on
+//      screen, and the whole control bar ends at or above 844 px — figure, caption and controls on
+//      one screen. The document must not run more than 160 px past the viewport.
+//   3. The mechanism objects are visible at their phase: RUN 1's caret gloss, RUN 2's clean
+//      definition, "words may still be wrong", the `id` unique-name gloss, the `from` source-app
+//      gloss, and the two retention lines. The four gloss lines are in the foreground colour.
+//   4. The note text comes from one source: the phone RUN 1 caret token, the phone RUN 2 field and
+//      the desktop RUN 1 caret token must all be the same string.
 //
-// It also checks no stage text runs past the SVG, no two stage texts overlap, and no stage text
-// renders below 10 CSS px. Results go to .bot/out/voxt-notes-step2-layout/report.json.
+// No stage text may run past the SVG, no two stage texts may overlap, and no stage text may render
+// below 10 CSS px. Results go to .bot/out/voxt-notes-step2-layout/report.json.
 //
 // usage: node scripts/voxt-notes-step2-layout.mjs [baseUrl]
 //   BASE=http://localhost:4321/learning-sglang   server to probe (needs the site served)
-//   NEG=height   negative control: run at 700 px tall and require the controls-bottom gate to fail
+//   NEG=height   negative control: run at 700 px tall and require the controls/caption gate to fail
 //   NEG=gloss    negative control: expect a missing `id` gloss and require the gloss gate to fail
-// Default exit is 0 only when every case passes; a NEG run exits 0 only when the gate it targets fails.
+//   NEG=caret    negative control: expect a missing caret gloss and require the caret gate to fail
+//   NEG=static   negative control: capture only the final phase and require the phase-set gate to fail
+// A normal run exits 0 only when every case passes; a NEG run exits 0 only when its gate fails.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from './lib/browser.mjs';
 
@@ -27,11 +34,13 @@ mkdirSync(OUT, { recursive: true });
 const URL_STEP = `${base}/voxt/ch/notes/?step=2`;
 const FG = 'rgb(28, 27, 25)';
 const VH = 844;
+const PHASES = ['0', '1', '2', '3'];
 
 const TEXT = {
   en: {
     row: 'History (past dictations) · 1 row',
     run1: 'RUN 1 · DICTATION (not a note)',
+    caret: 'typed at the blinking line',
     clean: 'RUN 2 · CLEAN NOTE',
     gloss1: 'clean = speech-to-text did not fail',
     gloss2: 'the words may still be wrong',
@@ -43,6 +52,7 @@ const TEXT = {
   zh: {
     row: '历史（过去的听写）· 一条',
     run1: '第 1 次 · 听写（不是笔记）',
+    caret: '打在闪动的竖线处',
     clean: '第 2 次 · 干净的笔记',
     gloss1: '干净 = 语音识别没有失败',
     gloss2: '文字仍可能不对',
@@ -52,7 +62,10 @@ const TEXT = {
     copy: '笔记本身就是那份记录',
   },
 };
-if (NEG === 'gloss') for (const lang of Object.keys(TEXT)) TEXT[lang].id += ' NEG-SENTINEL';
+for (const lang of Object.keys(TEXT)) {
+  if (NEG === 'gloss') TEXT[lang].id += ' NEG-SENTINEL';
+  if (NEG === 'caret') TEXT[lang].caret += ' NEG-SENTINEL';
+}
 
 const READ = `(() => {
   const vh = window.innerHeight;
@@ -70,13 +83,11 @@ const READ = `(() => {
     }
     return true;
   };
-  const nodes = svg ? [...svg.querySelectorAll('text')].filter((e) => vis(e) && e.textContent.trim())
-    .map((e) => ({ t: e.textContent.trim().replace(/\\s+/g, ' '), f: getComputedStyle(e).fill, r: e.getBoundingClientRect() })) : [];
+  const els = svg ? [...svg.querySelectorAll('text')].filter((e) => vis(e) && e.textContent.trim()) : [];
+  const nodes = els.map((e) => ({ t: e.textContent.trim().replace(/\\s+/g, ' '), f: getComputedStyle(e).fill, r: e.getBoundingClientRect() }));
   const pOverflow = [], pOverlap = [], small = [];
-  for (const n of nodes) {
-    if (sr && (n.r.left < sr.left - 1 || n.r.right > sr.right + 1)) pOverflow.push(n.t);
-  }
-  for (const el of (svg ? [...svg.querySelectorAll('text')].filter((e) => vis(e) && e.textContent.trim()) : [])) {
+  for (const n of nodes) if (sr && (n.r.left < sr.left - 1 || n.r.right > sr.right + 1)) pOverflow.push(n.t);
+  for (const el of els) {
     const ctm = el.getScreenCTM();
     if (!ctm) continue;
     const size = parseFloat(getComputedStyle(el).fontSize) * Math.hypot(ctm.b, ctm.d);
@@ -95,9 +106,9 @@ const READ = `(() => {
     stage: document.querySelector('.viz .canvas')?.innerText ?? '',
     texts: nodes.map((n) => ({ t: n.t, f: n.f })),
     vh,
-    svgTop: sr && +sr.top.toFixed(1), svgBottom: sr && +sr.bottom.toFixed(1),
-    capTop: cr && +cr.top.toFixed(1), capBottom: cr && +cr.bottom.toFixed(1), capHeight: cr && +cr.height.toFixed(1),
-    ctlTop: tr && +tr.top.toFixed(1), ctlBottom: tr && +tr.bottom.toFixed(1),
+    svgBottom: sr && +sr.bottom.toFixed(1),
+    capTop: cr && +cr.top.toFixed(1), capBottom: cr && +cr.bottom.toFixed(1),
+    ctlBottom: tr && +tr.bottom.toFixed(1),
     docH: document.documentElement.scrollHeight,
     overflow: pOverflow, overlap: pOverlap, small,
   };
@@ -106,69 +117,116 @@ const READ = `(() => {
 const norm = (s) => (s || '').toLowerCase().replace(/\s+/g, ' ');
 const has = (stage, s) => norm(stage).includes(norm(s));
 const fillOf = (texts, s) => (texts.find((n) => norm(n.t) === norm(s)) || {}).f;
+// the note text is the token before the caret on the RUN 1 line
+const noteToken = (stage) => {
+  const line = (stage || '').split('\n').find((l) => l.includes('▌'));
+  return line ? line.split('▌')[0].replace(/\s+/g, ' ').trim() : '';
+};
+const fieldToken = (stage) => {
+  const m = (stage || '').replace(/\s+/g, ' ').match(/text · (.+?) · when · now/);
+  return m ? m[1].trim() : '';
+};
 
-async function waitPhases(page, finalPhase) {
+async function waitPhases(page) {
+  if (NEG === 'static') {
+    // capture only the final phase; the phase-set gate must reject it
+    for (let i = 0; i < 200; i++) {
+      const r = await page.evaluate(READ);
+      if (String(r.phase) === String(r.finalPhase)) return new Map([[String(r.phase), r]]);
+      await sleep(80);
+    }
+    return new Map();
+  }
   const seen = new Map();
   const deadline = Date.now() + 16000;
-  while (Date.now() < deadline && seen.size <= Number(finalPhase)) {
+  while (Date.now() < deadline) {
     const r = await page.evaluate(READ);
-    if (!seen.has(String(r.phase))) seen.set(String(r.phase), r);
-    if (seen.size > Number(finalPhase)) break;
-    await sleep(120);
+    seen.set(String(r.phase), r);
+    if (PHASES.every((p) => seen.has(p)) && String(r.phase) === String(r.finalPhase)) break;
+    await sleep(100);
   }
   return seen;
 }
 
-function checkConfig(lang, w, seen, h) {
+function checkConfig(lang, w, seen, deskToken) {
   const c = TEXT[lang];
+  const tag = `${lang}-${w}`;
   const fails = [];
   const phases = [...seen.keys()].map(Number).sort((a, b) => a - b);
-  const fin = seen.get('3') || seen.get(String(Math.max(...phases)));
-  if (!fin) return { tag: `${lang}-${w}`, fails: ['no phase captured'], phases };
+  const missing = PHASES.filter((p) => !seen.has(p));
+  if (missing.length) fails.push(`${tag} missing phase(s) ${missing.join(',')} (captured [${phases.join(',')}])`);
+  const fin = seen.get('3');
+  if (!fin) return { tag, phases, fails: [...fails, `${tag} no final phase 3 capture`] };
+  if (String(fin.finalPhase) !== '3') fails.push(`${tag} finalPhase ${fin.finalPhase} != 3`);
 
-  // geometry (constant across phases, asserted on the final capture)
-  if (!(fin.svgBottom <= fin.capTop + 0.5)) fails.push(`${lang}-${w} figure bottom ${fin.svgBottom} not above caption top ${fin.capTop}`);
-  if (!(fin.capTop >= -0.5)) fails.push(`${lang}-${w} caption starts above the viewport: ${fin.capTop}`);
-  if (!(fin.capBottom <= fin.vh + 0.5)) fails.push(`${lang}-${w} caption bottom ${fin.capBottom} below viewport ${fin.vh}`);
-  if (!(fin.ctlBottom <= fin.vh + 0.5)) fails.push(`${lang}-${w} controls bottom ${fin.ctlBottom} below viewport ${fin.vh}`);
-  if (!(fin.docH <= fin.vh + 160)) fails.push(`${lang}-${w} document ${fin.docH} more than 160 px past viewport ${fin.vh}`);
+  // geometry on the final capture
+  if (!(fin.svgBottom <= fin.capTop + 0.5)) fails.push(`${tag} figure bottom ${fin.svgBottom} not above caption top ${fin.capTop}`);
+  if (!(fin.capTop >= -0.5)) fails.push(`${tag} caption starts above the viewport: ${fin.capTop}`);
+  if (!(fin.capBottom <= fin.vh + 0.5)) fails.push(`${tag} caption bottom ${fin.capBottom} below viewport ${fin.vh}`);
+  if (!(fin.ctlBottom <= fin.vh + 0.5)) fails.push(`${tag} controls bottom ${fin.ctlBottom} below viewport ${fin.vh}`);
+  if (!(fin.docH <= fin.vh + 160)) fails.push(`${tag} document ${fin.docH} more than 160 px past viewport ${fin.vh}`);
 
-  // mechanism visibility by phase
+  // distinct mechanism states per phase
+  const need = { 1: ['row', 'run1', 'caret'], 2: ['clean', 'gloss1', 'gloss2', 'id', 'from'], 3: ['nohist', 'copy'] };
+  const forbid = { 0: ['row', 'run1', 'clean'], 1: ['clean', 'gloss1'], 2: ['nohist', 'copy'] };
   for (const p of phases) {
     const r = seen.get(String(p));
-    if (p >= 1 && !has(r.stage, c.row)) fails.push(`${lang}-${w} phase${p} missing History row`);
-    if (p >= 1 && !has(r.stage, c.run1)) fails.push(`${lang}-${w} phase${p} missing RUN 1 label`);
-    if (p >= 2) for (const k of ['clean', 'gloss1', 'gloss2', 'id', 'from']) if (!has(r.stage, c[k])) fails.push(`${lang}-${w} phase${p} missing ${k}`);
-    if (p >= 3) for (const k of ['nohist', 'copy']) if (!has(r.stage, c[k])) fails.push(`${lang}-${w} phase${p} missing ${k}`);
-    // overflow / overlap / small text
-    for (const t of r.overflow) fails.push(`${lang}-${w} phase${p} text past SVG: ${t}`);
-    for (const t of r.overlap) fails.push(`${lang}-${w} phase${p} text overlap: ${t}`);
-    for (const t of r.small) fails.push(`${lang}-${w} phase${p} font ${t.size}<10: ${t.t}`);
+    for (const k of need[p] || []) if (!has(r.stage, c[k])) fails.push(`${tag} phase${p} missing ${k}`);
+    for (const k of forbid[p] || []) if (has(r.stage, c[k])) fails.push(`${tag} phase${p} already shows ${k}`);
+    for (const t of r.overflow) fails.push(`${tag} phase${p} text past SVG: ${t}`);
+    for (const t of r.overlap) fails.push(`${tag} phase${p} text overlap: ${t}`);
+    for (const t of r.small) fails.push(`${tag} phase${p} font ${t.size}<10: ${t.t}`);
   }
   // glosses in the foreground colour
-  if (fin) for (const k of ['gloss1', 'gloss2', 'id', 'from']) if (fillOf(fin.texts, c[k]) && fillOf(fin.texts, c[k]) !== FG) fails.push(`${lang}-${w} ${k} fill ${fillOf(fin.texts, c[k])} != ${FG}`);
-  return { tag: `${lang}-${w}`, phases, geometry: { svgBottom: fin.svgBottom, capTop: fin.capTop, capBottom: fin.capBottom, ctlBottom: fin.ctlBottom, vh: fin.vh, docH: fin.docH }, fails };
+  for (const k of ['gloss1', 'gloss2', 'id', 'from']) {
+    const f = fillOf(fin.texts, c[k]);
+    if (!f) fails.push(`${tag} no node for ${k}`);
+    else if (f !== FG) fails.push(`${tag} ${k} fill ${f} != ${FG}`);
+  }
+  // the note text comes from one source across the run card and both viewports
+  const token = noteToken(fin.stage);
+  const field = fieldToken(fin.stage);
+  if (!token) fails.push(`${tag} no RUN 1 caret token`);
+  if (!field) fails.push(`${tag} no RUN 2 text field token`);
+  if (token && field && norm(token) !== norm(field)) fails.push(`${tag} RUN 2 field "${field}" != RUN 1 "${token}"`);
+  if (token && deskToken && norm(token) !== norm(deskToken)) fails.push(`${tag} phone note "${token}" != desktop "${deskToken}"`);
+
+  return { tag, phases, geometry: { svgBottom: fin.svgBottom, capTop: fin.capTop, capBottom: fin.capBottom, ctlBottom: fin.ctlBottom, vh: fin.vh, docH: fin.docH }, note: { phone: token, desktop: deskToken, field }, fails };
 }
 
-const heightFor = (w) => (NEG === 'height' ? 700 : VH);
+async function readDesktopToken(page, lang) {
+  await page.goto(`${base}/voxt/ch/notes/`);
+  await page.evaluate(`localStorage.setItem('lang', ${JSON.stringify(lang)})`);
+  await page.goto(URL_STEP);
+  for (let i = 0; i < 200; i++) {
+    const r = await page.evaluate(READ);
+    if (String(r.phase) === String(r.finalPhase)) return noteToken(r.stage);
+    await sleep(80);
+  }
+  return '';
+}
+
+const heightFor = () => (NEG === 'height' ? 700 : VH);
 const browser = await launch({ port: 9366 });
 const report = { base, neg: NEG || 'none', cases: [], failures: 0 };
 try {
   for (const lang of ['en', 'zh']) {
+    const deskPage = await browser.tab({ width: 1440, height: 900, mobile: false });
+    let deskToken = '';
+    try { deskToken = await readDesktopToken(deskPage, lang); } finally { await deskPage.close(); }
     for (const w of [360, 390, 430]) {
-      const h = heightFor(w);
+      const h = heightFor();
       const page = await browser.tab({ width: w, height: h, mobile: true });
       try {
         await page.goto(`${base}/voxt/ch/notes/`);
         await page.evaluate(`localStorage.setItem('lang', ${JSON.stringify(lang)})`);
         await page.goto(URL_STEP);
-        await sleep(400);
-        const finalPhase = await page.evaluate(`document.querySelector('.viz')?.dataset.animationFinalPhase`);
-        const seen = await waitPhases(page, finalPhase);
-        const res = checkConfig(lang, w, seen, h);
+        await sleep(300);
+        const seen = await waitPhases(page);
+        const res = checkConfig(lang, w, seen, deskToken);
         report.cases.push(res);
         report.failures += res.fails.length;
-        console.log(`${res.tag} ${lang === 'zh' ? 'zh' : 'en'} ${w}×${h} phases[${res.phases.join(',')}]`, res.fails.length ? 'FAIL ' + res.fails.length : 'ok');
+        console.log(`${res.tag} ${w}×${h} phases[${res.phases.join(',')}] note=${JSON.stringify(res.note)}`, res.fails.length ? 'FAIL ' + res.fails.length : 'ok');
         for (const f of res.fails) console.log('   ' + f);
       } finally {
         await page.close();
@@ -179,19 +237,29 @@ try {
   browser.close();
 }
 
-const json = JSON.stringify(report, null, 2) + '\n';
-writeFileSync(new URL('report.json', OUT), json);
+writeFileSync(new URL('report.json', OUT), JSON.stringify(report, null, 2) + '\n');
 writeFileSync(new URL('report.txt', OUT), report.cases.map((c) => `${c.tag} ${c.fails.length ? 'FAIL' : 'ok'} ${c.fails.join(' | ')}`).join('\n') + '\n');
 
+const everyHas = (test) => report.cases.length > 0 && report.cases.every((c) => c.fails.some(test));
 if (NEG === 'height') {
-  const allCaught = report.cases.length && report.cases.every((c) => c.fails.some((f) => f.includes('controls bottom') || f.includes('caption bottom')));
-  console.log(allCaught ? 'NEG=height: gate correctly failed on every case' : 'NEG=height: gate did NOT fail everywhere');
-  process.exit(allCaught ? 0 : 1);
+  const ok = everyHas((f) => f.includes('controls bottom') || f.includes('caption bottom'));
+  console.log(ok ? 'NEG=height: gate correctly failed on every case' : 'NEG=height: gate did NOT fail everywhere');
+  process.exit(ok ? 0 : 1);
 }
 if (NEG === 'gloss') {
-  const allCaught = report.cases.length && report.cases.every((c) => c.fails.some((f) => f.includes('missing id')));
-  console.log(allCaught ? 'NEG=gloss: gate correctly failed on every case' : 'NEG=gloss: gate did NOT fail everywhere');
-  process.exit(allCaught ? 0 : 1);
+  const ok = everyHas((f) => f.includes('missing id'));
+  console.log(ok ? 'NEG=gloss: gate correctly failed on every case' : 'NEG=gloss: gate did NOT fail everywhere');
+  process.exit(ok ? 0 : 1);
+}
+if (NEG === 'caret') {
+  const ok = everyHas((f) => f.includes('missing caret'));
+  console.log(ok ? 'NEG=caret: gate correctly failed on every case' : 'NEG=caret: gate did NOT fail everywhere');
+  process.exit(ok ? 0 : 1);
+}
+if (NEG === 'static') {
+  const ok = everyHas((f) => f.includes('missing phase(s)'));
+  console.log(ok ? 'NEG=static: gate correctly rejected a final-only capture on every case' : 'NEG=static: gate did NOT reject everywhere');
+  process.exit(ok ? 0 : 1);
 }
 console.log(report.failures ? `${report.failures} failure(s)` : `all ${report.cases.length} phone cases pass`);
 process.exit(report.failures ? 1 : 0);
