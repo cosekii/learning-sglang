@@ -1,6 +1,18 @@
 # 第 13 章评分卡 · Deploy and tune Qwen3-Omni
 
-日期：2026-11-27。当前状态：协调固定 `bd4aa5d` **GO**；本轮 **Omni-49 与 Omni-51 作者修复待固定复审**，不自行销项或改写整章 verdict。
+日期：2026-12-14。当前状态：协调固定 `b72d59a52db6041e45fa4a7bfb3accf93c32bc34` **scoped NO-GO**；**Omni-127／128 关闭**，新增 **Omni-148／149**。不扩为整章 verdict。
+
+## 协调固定复审：Omni-127／128
+
+- **Step 1 与 Step 1→2 接缝：易读 12/12、原十二项 23/24、0 内容洞、1 最终显示洞，scoped NO-GO。** 同一多模态请求先经过六个 stage，再数共享的一个 pipeline process；`text-only` 只限制输出。Omni-128 关闭。
+- **Steps 5–10 及相邻接缝：各步易读 12/12、原十二项 23/24、0 内容洞，共享 1 个最终显示根因，scoped NO-GO。** 32,768 context cap 的构造账为 `80.891456−3.145728=77.745728 GB`、余量 `2.254272 GB`；两种 checkpoint 各自通过显存与 readiness 后才比较精度。Omni-127 关闭。
+- **Omni-148（P1）**：中文 390×844 的 Step 5／10 SVG 高 **1093.7／1152.5 CSS px**，caption y **1310.4／1369.2**，controls bottom **1508.5／1614.5**；Steps 5–10 均需修复手机纵向阅读断裂。**Omni-149（P2）**：共享 `loops／循环` 在 24 个桌面行越出 SVG，并在英中手机 Step 1 与标题碰撞，手机最低约 **9.353 CSS px**。
+- 独立 build **137 页**、目标 readability／deep／zh／英中三宽 mobile 通过；transcript 两次 SHA-256 同为 `88ab6df4760c37a406712fef99cc5cd7d312a4b00af16086cd827c973834afd9`。修正探针的 reduced-motion API 后完整前台重跑 **66 rows、26 个失败行**，全部归属上述两个共享显示根因；8 个 deep 行均展开且无横向溢出。
+- 证据 `state/coord-1214-0711-review/fixed-review.md`、`probe/report.json`、`probe/zh-phone-s1-direct.png`、`probe/zh-phone-s10-controls.png`。独立冷读因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署验证未运行。
+
+## 历史作者材料与旧基线
+
+此前日期：2026-11-27。旧状态：协调固定 `bd4aa5d` **GO**；当时 **Omni-49 与 Omni-51 作者修复待固定复审**，不自行销项或改写整章 verdict。
 
 ## 本轮：Omni-51，Step 9 replica2 readiness
 
