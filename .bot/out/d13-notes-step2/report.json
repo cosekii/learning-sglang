@@ -1,54 +1,54 @@
 [
   {
     "tag": "en-desktop",
-    "r2": {
-      "phase": "2",
-      "counter": "02 / 04",
-      "hydrated": true
-    },
-    "r3": {
-      "phase": "3",
-      "counter": "02 / 04"
-    },
-    "fails": []
+    "neg": "gloss-color",
+    "phase2": "2",
+    "final": "3",
+    "counter": "02 / 04",
+    "fails": [
+      "p2 gloss1 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
+      "p2 gloss2 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
+      "final gloss1 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
+      "final gloss2 fill rgb(122, 119, 111) != rgb(28, 27, 25)"
+    ]
   },
   {
     "tag": "zh-desktop",
-    "r2": {
-      "phase": "2",
-      "counter": "02 / 04",
-      "hydrated": true
-    },
-    "r3": {
-      "phase": "3",
-      "counter": "02 / 04"
-    },
-    "fails": []
+    "neg": "gloss-color",
+    "phase2": "2",
+    "final": "3",
+    "counter": "02 / 04",
+    "fails": [
+      "p2 gloss1 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
+      "p2 gloss2 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
+      "final gloss1 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
+      "final gloss2 fill rgb(122, 119, 111) != rgb(28, 27, 25)"
+    ]
   },
   {
     "tag": "en-phone",
-    "r2": {
-      "phase": "2",
-      "counter": "02 / 04",
-      "hydrated": true
-    },
-    "r3": {
-      "phase": "3",
-      "counter": "02 / 04"
-    },
-    "fails": []
+    "neg": "gloss-color",
+    "phase2": "2",
+    "final": "3",
+    "counter": "02 / 04",
+    "fails": [
+      "p2 gloss1 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
+      "p2 gloss2 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
+      "final gloss1 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
+      "final gloss2 fill rgb(122, 119, 111) != rgb(28, 27, 25)"
+    ]
   },
   {
     "tag": "zh-phone",
-    "r2": {
-      "phase": "2",
-      "counter": "02 / 04",
-      "hydrated": true
-    },
-    "r3": {
-      "phase": "3",
-      "counter": "02 / 04"
-    },
-    "fails": []
+    "neg": "gloss-color",
+    "phase2": "2",
+    "final": "3",
+    "counter": "02 / 04",
+    "fails": [
+      "p2 gloss1 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
+      "p2 gloss2 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
+      "final gloss1 fill rgb(122, 119, 111) != rgb(28, 27, 25)",
+      "final gloss2 fill rgb(122, 119, 111) != rgb(28, 27, 25)"
+    ]
   }
 ]

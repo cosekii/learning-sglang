@@ -1,4 +1,27 @@
+## lane d · 2026-12-13 20:28 · Ch.44 `notes` Step 2：clean 写成「语音转文字没有失败」、灰字改回正文、冷读与探针补身份门和负控
+
+- **起点**：HEAD＝`9f4ec462`，工作树干净。复审四条：旧冷读撑不起易读结论；`clean` 定义与 History 条件用了脚注灰；探针用泛匹配、没测新定义；冷读脚本可接受未水合／错步。本轮只改 Ch.44 Step 2，`ready` 保持 `false`。
+- **第 1 条（措辞与报告订正）**：pinned `inHistory` 只查 `StatusDone && !recognitionFailed`（`run.go:577-596`），不保证文字准确。台上改成 `clean = speech-to-text did not fail`＋`the words may still be wrong`／`干净 = 语音识别没有失败`＋`文字仍可能不对`；caption 改成 `Run 2, a clean note (speech-to-text did not fail), goes to its list, not History.`／`第 2 次干净笔记（语音识别没有失败）存进笔记表，不留历史。`；ARIA、双语 deep、MDX 都写明「没有失败，不是保证文字对」。
+- **报告订正**：20:14 段把 EN／ZH Q2 记对、把 `History`／`Notes`／`recognition` 说成范围外，均不成立。旧 `coldread.json` 的 EN Q1 把 History 条件读反；EN Q2 的「worked perfectly／without mistakes」和 ZH Q2 的「没有听错」说的是准确率，不是 `inHistory` 验证的「没有失败」，不能算对。`History`、`recognition`、`cursor`、`recording` 都在冷读材料里，不能在报告里改称范围外。**R3 仍未通过。**
+- **第 2 条（灰字）**：两视口的 History 条件（`History on (default) · 1 row`／`历史默认开着 · 一条`）和 clean 定义都去掉 `fill="var(--muted)"`，用 `detail` 正文色；探针读取 computed fill，断言这些节点等于 `rgb(28, 27, 25)`，`NEG=history-color`、`NEG=gloss-color` 把 fill 改成 muted 后均 **exit=1**（日志 `neg-history-color.log`、`neg-gloss-color.log`）。
+- **第 3 条（探针精确断言）**：不再用 `/A clean note/` 这类泛匹配。caption 必须含 `(speech-to-text did not fail)`／`（语音识别没有失败）`，ARIA 必须含同一句，舞台必须含两条 gloss；`NEG=caption`、`NEG=aria`、`NEG=gloss` 删掉对应定义后均 **exit=1**（`neg-caption.log`、`neg-aria.log`、`neg-gloss.log`）。正常跑四组 **exit 0**。
+- **第 4 条（冷读身份门）**：`.bot/out/d13-notes-coldread.mjs` 现在要求 figure 存在、`phase` 与 `finalPhase` 都是已定义且相等、counter 精确为 `01 / 04`／`02 / 04`、caption 与 stage 非空且语言正确（中文含汉字、英文含字母），才向读者提问。`NEG=identity` 把 counter 改成 `01 / 04` → **exit=1**（`neg-cold-identity.log`）；`NEG=hydrate` 把 phase 置空 → **exit=1**（`neg-cold-hydrate.log`）。正常读取四组 identity 记录在 `coldread.json`。
+- **新冷读（当前文本，只读真实 EN／ZH DOM 的 Steps 1–2、声明 newcomer 范围、五六年级角色；`coldread.json`）**：ZH Q1「听写…历史开着才留，干净笔记不留」、Q2「语音识别没有失败，但文字仍可能不对」、Q3「id 唯一编号、from 来源 app」都对；EN Q2「didn't fail…words could still be wrong」、Q3 对，但 **EN Q1 仍把条件读反**（说听写只在失败时写历史）。Q4 两语言都列出 `History`、`cursor`、`recording` 等**材料里就有**的词。因此 **EN Q1 与 R3 不通过**，不声称易读全过。三轮原始答：`coldread-run1.json`（旧英文 stage，作废）、`coldread-run2.json`（前一轮措辞）、`coldread.json`（当前）。
+- **图片**：`qwen2.5vl:7b` 代理读四张终相，答无文字重叠、越框、过小字，并读出 `History on (default) · 1 row` 与 `RUN 2 · CLEAN NOTE`；**真人目检未跑**，不写视觉通过。PNG 在 `.bot/out/d13-notes-step2/`。
+- **机械门（临时 `ready:true` 跑完恢复；最终 `git diff src/voxt/chapters.ts` 为零、`transcript/README.md` 已还原）**：build **137 页**；transcript **4 steps** 无 flag；`node scripts/voxt-notes-matrix.mjs http://localhost:4331/learning-sglang` **160 checks、32 sessions、failures=[]**；`ONLY=44 mobile` 与 `STEP=2 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；`STEP=2 readability` **0 机械问题**；`deep-check 44` **ok（4 steps）**；`zh-check 44` **all clear**；`git diff --check` 通过。
+- **环境**：dev server 4331 收尾已停；已 kill 残留 headless Chrome `45852／51694／54898` 并删 `cdp-*`。
+- **提交**：`[d] Define clean as no-failure, not accuracy, and gate the evidence`（组件、双语 deep、MDX、transcript、探针／冷读／图审证据、本报告），推 `origin/tutorials`。新增／关闭协调 finding **0／0**。
+- **剩余**：EN Q1、R3、真人目检、真实儿童冷读都仍未通过／未跑；Ch.44 保持 `ready:false`；Ch.43 视觉 #4、Voxt-116～125 不动。
+
+**本轮总结（≤5 行）**：lane d 把 clean 改成「语音转文字没有失败，文字仍可能不对」，History 条件与定义改回正文色，双语 deep／MDX 同步。
+报告订正：旧冷读的 Q2 说的是准确率，不能算对；History／recognition／cursor／recording 都在材料里，R3 仍未过。
+探针加精确 caption／ARIA／gloss 断言与五项负控（全 exit=1）；冷读脚本加 figure／phase／counter／语言身份门与 identity、hydrate 两项负控（全 exit=1）。
+新冷读 ZH Q1/Q2/Q3 对，EN Q2/Q3 对、**EN Q1 仍读反**；build 137、transcript、matrix 160 checks failures=[]、三宽 mobile、readability、deep-check、zh-check 全过。
+PNG：`.bot/out/d13-notes-step2/*-s2-final.png`；本地页：`npx astro dev --background` 后 http://localhost:4321/learning-sglang/voxt/ch/notes/?step=2 ；Ch.44 仍 `ready:false`。
+
 ## lane d · 2026-12-13 20:14 · Ch.44 `notes` Step 2：干净＝识别成功写上台，冷读改读真实中文 DOM 与 Steps 1–2
+
+> **20:28 更正**：本段把 Q2 记对、把 `History`／`Notes`／`recognition` 当成范围外，均不成立；旧 `coldread.json` 的 EN Q1 把条件读反，Q2 的「without mistakes／没有听错」说的是准确率，不是 `inHistory` 验证的「没有失败」；Q4 还列出 `History`、`recognition`、`cursor`、`recording` 等**在读数材料里**的词。以 20:28 段为准。
 
 - **起点**：HEAD＝`f20c2698`，工作树干净。复审指出两点：冷读证据没有读中文 DOM、没有限制在 Steps 1–2、没有儿童角色；`CLEAN NOTE` 在本步没有可见解释。另更正：上一轮把 History 关着的分支说成进了 caption／ARIA；caption 与 ARIA 只把听写限定在 History 开着，**History 关着不写记录只在 deep 与 MDX 说明**。
 - **CLEAN NOTE 的可见解释**：两视口在 `RUN 2 · CLEAN NOTE` 下都画出 `clean = recognition succeeded (no failure)`／`干净 = 识别成功（没有失败）`；caption 第二句改成 `A clean note (recognition succeeded) saves to its own list, with no History row.`／`干净的笔记（识别成功）把这句话存进自己的表，不留历史。`；ARIA 写 `clean means the recognition succeeded without failure`／`干净表示识别成功、没有失败`；双语 deep 的 `What the stage shows` 点名这条可见注释；探针与 transcript 同步。手机与桌面各把四字段下移一行，`ONLY=44` 与中文 Step 2 三宽 mobile 都仍 `no layout breaks`。

@@ -1,0 +1,4 @@
+en-desktop FAIL p2 stage missing gloss1; p2 stage missing gloss2; final stage missing gloss1; final stage missing gloss2 p2=2 final=3/3 counter=02 / 04 neg=gloss
+zh-desktop FAIL p2 stage missing gloss1; p2 stage missing gloss2; final stage missing gloss1; final stage missing gloss2 p2=2 final=3/3 counter=02 / 04 neg=gloss
+en-phone FAIL p2 stage missing gloss1; p2 stage missing gloss2; final stage missing gloss1; final stage missing gloss2 p2=2 final=3/3 counter=02 / 04 neg=gloss
+zh-phone FAIL p2 stage missing gloss1; p2 stage missing gloss2; final stage missing gloss1; final stage missing gloss2 p2=2 final=3/3 counter=02 / 04 neg=gloss

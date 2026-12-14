@@ -1,0 +1,4 @@
+en-desktop FAIL p2 row fill rgb(122, 119, 111) != rgb(28, 27, 25); final row fill rgb(122, 119, 111) != rgb(28, 27, 25) p2=2 final=3/3 counter=02 / 04 neg=history-color
+zh-desktop FAIL p2 row fill rgb(122, 119, 111) != rgb(28, 27, 25); final row fill rgb(122, 119, 111) != rgb(28, 27, 25) p2=2 final=3/3 counter=02 / 04 neg=history-color
+en-phone FAIL p2 row fill rgb(122, 119, 111) != rgb(28, 27, 25); final row fill rgb(122, 119, 111) != rgb(28, 27, 25) p2=2 final=3/3 counter=02 / 04 neg=history-color
+zh-phone FAIL p2 row fill rgb(122, 119, 111) != rgb(28, 27, 25); final row fill rgb(122, 119, 111) != rgb(28, 27, 25) p2=2 final=3/3 counter=02 / 04 neg=history-color

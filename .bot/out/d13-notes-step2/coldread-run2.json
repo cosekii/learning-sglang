@@ -1,0 +1,51 @@
+{
+  "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+  "scope": {
+    "declaration": "newcomer: current chapter Steps 1–2 only; no drawer, no images, no Steps 3–4, no earlier chapters",
+    "readerRole": "grade 5–6 first-time child, text only",
+    "material": [
+      "chapter title and hook",
+      "Step 1 caption + stage",
+      "Step 2 caption + stage"
+    ],
+    "capturedFrom": "live DOM, honored localStorage lang per language"
+  },
+  "identity": {
+    "en-1": {
+      "phase": "3",
+      "finalPhase": "3",
+      "counter": "01 / 04",
+      "captionLen": 118,
+      "stageLen": 209
+    },
+    "en-2": {
+      "phase": "3",
+      "finalPhase": "3",
+      "counter": "02 / 04",
+      "captionLen": 163,
+      "stageLen": 470
+    },
+    "zh-1": {
+      "phase": "3",
+      "finalPhase": "3",
+      "counter": "01 / 04",
+      "captionLen": 32,
+      "stageLen": 93
+    },
+    "zh-2": {
+      "phase": "3",
+      "finalPhase": "3",
+      "counter": "02 / 04",
+      "captionLen": 54,
+      "stageLen": 239
+    }
+  },
+  "inputs": {
+    "en": "Chapter: Saving words as a note — One key records a note instead of typing it; the Notes page keeps its own copy.\n\nStep 1.\nCaption: A note starts with one key: a single tap of right ⌘ from idle. It uses the same microphone and cleanup as a dictation.\nOn the stage:\nONE KEY STARTS A NOTE\nfrom idle, a single tap, not a chord\nright ⌘\ntap 2: stop\nNOTE SESSION\nsame microphone and cleanup\nnote: true\nstopped; the same card ends\nolder settings: right ⌘ taken → note key off\nloops\n\nStep 2.\nCaption: By default (History on), a dictation types at the cursor and keeps one History row. A clean note (recognition did not fail) saves to its list, with no History row.\nOn the stage:\nWHERE THE WORDS GO\nsame sentence, two separate runs\nYOU SAY\nbuy oat milk\nRUN 1 · DICTATION\nbuy oat milk▌\ntyped where the cursor is\nHistory on (default) · 1 row\nRUN 2 · CLEAN NOTE\nclean = recognition did not fail\nthe words may still be wrong\nid · note (this note's unique name)\ntext · buy oat milk\nwhen · now\nfrom · Notes (the app it came from)\nno History row · no recording kept\nthe note itself is the copy\nsame sentence, two separate runs; each run takes one path\nloops",
+    "zh": "章节：把话存成笔记——单按一个键录一条笔记，不插到光标处；笔记页把它单独存着。\n\n第 1 步。\nCaption: 空闲时单按右 ⌘，就开始一条笔记。它用的麦克风和整理和听写一样。\nOn the stage:\n一个键开始一条笔记\n空闲时单按，不是组合键\n右 ⌘\n第 2 下：停\n笔记会话\n同一支麦克风、同样的整理\nnote：true\n停下；同一张卡结束\n旧设置里右 ⌘ 被占用：笔记键是关的\n循环\n\n第 2 步。\nCaption: 默认历史开着时，听写把文字打进光标，并留一条历史。干净的笔记（识别没有失败）把这句话存进自己的表，不留历史。\nOn the stage:\n文字去了哪里\n同一句话，两次单独的运行\n你说\nbuy oat milk\n第 1 次 · 听写\nbuy oat milk▌\n打在光标所在的地方\n历史默认开着 · 一条\n第 2 次 · 干净的笔记\n干净 = 识别没有失败\n文字仍可能不对\nid · note（这条笔记唯一的编号）\ntext · buy oat milk\nwhen · now\nfrom · Notes（它来自哪个 app）\n不写历史 · 不留录音\n笔记本身就是那份记录\n同一句话，两次单独的运行；每次只走一条路\n循环"
+  },
+  "answers": {
+    "en": "1. In Step 2, a dictation's words go right where the cursor is on the screen — like typing normally. A clean note's words go into the Notes app, and they are saved as a note with a name, time, and where it came from. The dictation writes a History row only when it’s not a clean note — meaning if the voice recognition failed or wasn’t perfect.\n\n2. \"Clean\" in \"clean note\" means the voice recognition worked well — it didn’t fail or get confused. It doesn’t mean the words are definitely correct, just that the system understood what you said without errors. The words could still be wrong, but the system didn’t have trouble recognizing them.\n\n3. \"id\" means the unique name or ID of the note — like a label so the app can find it later. \"from\" means where the note came from — in this case, the Notes app.\n\n4. Words, names, or numbers I don’t understand from this text alone:\n- ⌘ (the symbol for the command key on a Mac)\n- \"History on\" (I don’t know what “History” refers to here)\n- \"loop\" (I’m not sure what this means in this context)\n- \"note key off\" (I don’t know what this means)\n- \"recognition did not fail\" (I know it means it worked, but the phrase feels confusing)\n- \"the same card ends\" (I don’t know what “card” means here)\n- \"typed where the cursor is\" (I know what cursor is, but not sure what “card” means in this sentence)",
+    "zh": "当然可以！我是一个第一次看这套图的五六年级学生，只看到了这些文字，没看到图，也没读过别的章节。下面是我用自己的话来回答问题：\n\n---\n\n**1. 第 2 步里，听写的文字去了哪里、干净的笔记的文字去了哪里？听写在什么条件下才写一条历史？**\n\n- **听写的文字**：去到了你正在打字的地方（就是光标所在的位置），比如你在写作文，它就直接打在你写的那句话后面。\n- **干净的笔记的文字**：被存进一个专门的“笔记本”里，变成一条独立的笔记，不会出现在你正在写的文字里，也不会留下录音或历史记录。\n- **听写写历史的条件**：只有当你用“听写”功能的时候，而且“历史”这个功能是**打开的**（默认是开着的），它才会把这次听写的内容保存成一条“历史记录”。如果历史没开，或者你用的是“干净的笔记”，就不会留历史。\n\n---\n\n**2. 「干净的笔记」里的「干净」是什么意思？是说文字一定对吗？**\n\n- “干净”意思是：**语音识别没有失败**，比如你说话清楚，系统听懂了，没有听错或卡住。\n- 但“干净”**不等于文字一定对**。因为即使识别成功了，也可能听错了，比如你说“买燕麦奶”，系统听成“买奥特米”，那它还是“干净”的，但文字是错的。所以“干净”只是说系统没出问题，不是说内容一定正确。\n\n---\n\n**3. 第 2 步里的「id」和「from」是什么意思？**\n\n- **id**：是这条笔记的**唯一编号**，就像每条笔记都有一个身份证号，不会和其他笔记重复，方便以后找它。\n- **from**：是说这条笔记是从哪个**App（应用程序）**来的。比如“Notes”就是从“笔记”这个App里来的，告诉我们这条笔记是从哪里来的。\n\n---\n\n**4. 只靠这段文字，列出所有你看不懂的词、名字或数字。**\n\n我读完这段话后，觉得下面这些词、名字或符号我**看不懂**，或者**不知道是什么意思**：\n\n- ⌘（这个符号，像一个“尖尖的三角”）\n- 右 ⌘（不知道是哪个键，是电脑上的一个键吗？）\n- 光标（知道是“闪的竖线”，但不知道它在哪儿，也不懂“光标处”是什么意思）\n- 整理（不知道这个词在这里是啥意思，是整理语音？还是整理文字？）\n- 听写（知道是“说一句话，系统写下来”，但“听写”这个词有点陌生）\n- 历史（不知道是“记录”还是“以前的记录”）\n- 循环（不知道是什么，是不是“一直重复”？）\n- id（知道是“编号”，但不知道为什么叫“id”）\n- from（知道是“从……来”，但不知道为什么用“from”这个词）\n- now（知道是“现在”，但不知道为什么写“now”）\n- note（知道是“笔记”，但不知道为什么用“note”这个词）\n- 用的麦克风（不知道“麦克风”是啥，是不是“录音的嘴”？）\n- 空闲时（不知道“空闲”是啥意思，是不是“没在用电脑的时候”？）\n- 单按（不知道“单按”是“只按一下”还是“按一个键”）\n- 组合键（不知道是什么，是不是“按两个键”？）\n\n---\n\n这些词里，有些是英文，有些是专业术语，有些是电脑操作的词，我以前没听说过，所以看不懂。但我会慢慢学！"
+  }
+}
