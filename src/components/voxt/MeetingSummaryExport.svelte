@@ -111,8 +111,8 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [300, 780, 560, 640, 620, 620, 560, 740, 700] : [560, 560, 560, 560, 560, 560, 560, 580, 530])[step]);
-  const LP_PHONE = [6, 736, 520, 596, 576, 576, 520, 696, 656];
+  const H = $derived((phone ? [300, 780, 560, 640, 620, 326, 560, 326, 291] : [560, 560, 560, 560, 560, 560, 560, 580, 530])[step]);
+  const LP_PHONE = [6, 736, 520, 596, 576, 6, 520, 6, 6];
 
   const PHASE_COUNTS = [6, 5, 5, 4, 4, 5, 13, 5, 5];
   const PHASE_MS = [900, 900, 900, 900, 900, 900, 600, 900, 900];
@@ -142,10 +142,10 @@
     [{ x: 15, y: 64, w: 270, h: 116 }, { x: 15, y: 64, w: 270, h: 56 }, { x: 15, y: 190, w: 270, h: 84 }, { x: 15, y: 284, w: 270, h: 100 }, { x: 15, y: 390, w: 270, h: 64 }],
     [{ x: 15, y: 64, w: 270, h: 216 }, { x: 15, y: 282, w: 270, h: 52 }, { x: 15, y: 346, w: 270, h: 80 }, { x: 15, y: 440, w: 270, h: 100 }],
     [{ x: 15, y: 64, w: 270, h: 140 }, { x: 15, y: 64, w: 270, h: 140 }, { x: 15, y: 210, w: 270, h: 120 }, { x: 15, y: 350, w: 270, h: 100 }],
-    [{ x: 15, y: 64, w: 270, h: 186 }, { x: 15, y: 64, w: 270, h: 186 }, { x: 15, y: 64, w: 270, h: 186 }, { x: 15, y: 64, w: 270, h: 186 }, { x: 15, y: 272, w: 270, h: 210 }],
+    [{ x: 15, y: 36, w: 270, h: 116 }, { x: 15, y: 36, w: 270, h: 116 }, { x: 15, y: 36, w: 270, h: 116 }, { x: 15, y: 36, w: 270, h: 116 }, { x: 15, y: 162, w: 270, h: 150 }],
     askFramesPhone,
-    [{ x: 15, y: 64, w: 270, h: 180 }, { x: 15, y: 260, w: 270, h: 160 }, { x: 15, y: 436, w: 270, h: 70 }, { x: 15, y: 522, w: 270, h: 110 }, { x: 15, y: 648, w: 270, h: 60 }],
-    [{ x: 15, y: 64, w: 270, h: 120 }, { x: 15, y: 200, w: 270, h: 100 }, { x: 15, y: 316, w: 270, h: 100 }, { x: 15, y: 432, w: 270, h: 100 }, { x: 15, y: 556, w: 270, h: 80 }],
+    [{ x: 15, y: 36, w: 270, h: 78 }, { x: 15, y: 114, w: 270, h: 78 }, { x: 15, y: 192, w: 270, h: 38 }, { x: 15, y: 230, w: 270, h: 68 }, { x: 15, y: 296, w: 270, h: 26 }],
+    [{ x: 15, y: 34, w: 270, h: 58 }, { x: 15, y: 96, w: 270, h: 44 }, { x: 15, y: 144, w: 270, h: 44 }, { x: 15, y: 192, w: 270, h: 44 }, { x: 15, y: 242, w: 270, h: 22 }],
   ] : [
     [{ x: 20, y: 70, w: 680, h: 176 }, { x: 20, y: 266, w: 320, h: 76 }, { x: 380, y: 266, w: 320, h: 76 }, { x: 20, y: 362, w: 680, h: 66 }, { x: 20, y: 448, w: 680, h: 50 }, { x: 20, y: 496, w: 680, h: 38 }],
     [{ x: 20, y: 70, w: 680, h: 150 }, { x: 20, y: 236, w: 680, h: 76 }, { x: 20, y: 328, w: 680, h: 72 }, { x: 20, y: 416, w: 680, h: 100 }, { x: 20, y: 416, w: 680, h: 118 }],
@@ -596,8 +596,8 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: summary.go.', '出处：summary.go。')}</text>
         {/if}
       {:else if step === 5}
-        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('SUMMARIZE · THE ANSWER', '总结 · 交回的答案')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('one JSON object stored on the meeting row', '一个 JSON 对象，存到会议行上')}</text>
+        <text x={phone ? 15 : W / 2} y={phone ? 18 : 27} text-anchor={phone ? 'start' : 'middle'} class="title">{t('SUMMARIZE · THE ANSWER', '总结 · 交回的答案')}</text>
+        <text x={W / 2} y={phone ? 32 : 50} text-anchor="middle" class="subtitle">{phone ? t('one JSON object · written in your main language', '一个 JSON 对象 · 用你的主要语言写') : t('one JSON object stored on the meeting row', '一个 JSON 对象，存到会议行上')}</text>
         {#if !phone}
           <g data-fields={phase >= 3 ? 3 : phase >= 2 ? 2 : phase >= 1 ? 1 : 0}>
             <rect x="20" y="64" width="680" height="190" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
@@ -634,40 +634,38 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: manager_summary.go, summary.go, store.go.', '出处：manager_summary.go、summary.go、store.go。')}</text>
         {:else}
           <g data-fields={phase >= 3 ? 3 : phase >= 2 ? 2 : phase >= 1 ? 1 : 0}>
-            <rect x="15" y="64" width="270" height="186" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
-            <text x="30" y="86" class="label blue">{t("THE MODEL'S ANSWER · VALID JSON", '模型交回的答案 · 合法 JSON')}</text>
+            <rect x="15" y="36" width="270" height="116" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
+            <text x="30" y="50" class="label blue">{t("THE MODEL'S ANSWER · VALID JSON", '模型交回的答案 · 合法 JSON')}</text>
             {#if phase === 0}
-              <text x="150" y="160" text-anchor="middle" class="mono" data-json-line>{'{ }'}</text>
+              <text x="150" y="96" text-anchor="middle" class="mono" data-json-line>{'{ }'}</text>
             {/if}
             {#if phase >= 1}
-              <text x="30" y="110" class="mono" data-json-line>{'{'}</text>
-              <text x="42" y="128" class="mono" data-json-line>{'"transcript_summary": {'}</text>
-              <text x="58" y="146" class="mono" data-json-line>{'"title": "Thursday plan",'}</text>
+              <text x="30" y="66" class="mono" data-json-line>{'{ "transcript_summary": {'}</text>
+              <text x="58" y="80" class="mono" data-json-line>{'"title": "Thursday plan",'}</text>
             {/if}
             {#if phase >= 2}
-              <text x="30" y="164" class="mono" data-json-line>"content":</text>
-              <text x="44" y="180" class="mono" data-json-line>"Priya joins; budget first…"</text>
-              <text x="42" y="196" class="mono" data-json-line>{'},'}</text>
+              <text x="30" y="94" class="mono" data-json-line>"content":</text>
+              <text x="44" y="108" class="mono" data-json-line>"Priya joins; budget first…"</text>
+              <text x="42" y="122" class="mono" data-json-line>{'},'}</text>
             {/if}
             {#if phase >= 3}
-              <text x="30" y="216" class="mono" data-json-line>"todo_list": ["send the file Friday"]</text>
-              <text x="30" y="232" class="mono" data-json-line>{'}'}</text>
+              <text x="30" y="136" class="mono" data-json-line>"todo_list": ["send the file Friday"]</text>
+              <text x="30" y="150" class="mono" data-json-line>{'}'}</text>
             {/if}
           </g>
           {#if phase >= 4}
-            <text x="30" y="276" class="label blue">{t('SAVED ON THE ROW', '存到会议行')}</text>
-            <rect x="15" y="286" width="270" height="56" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" data-store="title" />
-            <text x="30" y="306" class="label">{t('title column', '标题列')}</text>
-            <text x="30" y="328" class="mono">Thursday plan</text>
-            <rect x="15" y="350" width="270" height="72" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" data-store="summary" />
-            <text x="30" y="370" class="label">{t('summary column · JSON keys', '总结列 · JSON 键')}</text>
-            <text x="30" y="390" class="mono">title · body · todos · generated_at</text>
-            <text x="30" y="440" class="formula">{t('title → column + inside summary', '标题 → 一列 + 总结里')}</text>
-            <text x="30" y="458" class="detail">{t('content→body · todo_list→todos', 'content→body · todo_list→todos')}</text>
-            <text x="30" y="474" class="detail">{t('save time → generated_at', '存下的时刻 → generated_at')}</text>
+            <text x="30" y="168" class="label blue">{t('SAVED ON THE ROW', '存到会议行')}</text>
+            <rect x="15" y="174" width="270" height="30" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" data-store="title" />
+            <text x="30" y="192" class="label">{t('title column', '标题列')}</text>
+            <text x="128" y="192" class="mono">Thursday plan</text>
+            <rect x="15" y="208" width="270" height="50" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" data-store="summary" />
+            <text x="30" y="224" class="label">{t('summary column · JSON keys', '总结列 · JSON 键')}</text>
+            <text x="30" y="246" class="mono">title · body · todos · generated_at</text>
+            <text x="30" y="274" class="formula">{t('title → column + inside summary', '标题 → 一列 + 总结里')}</text>
+            <text x="30" y="288" class="detail">{t('content→body · todo_list→todos', 'content→body · todo_list→todos')}</text>
+            <text x="30" y="302" class="detail">{t('save time → generated_at', '存下的时刻 → generated_at')}</text>
           {/if}
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('written in your main language', '用你的主要语言写')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: manager_summary.go, summary.go, store.go.', '出处：manager_summary.go、summary.go、store.go。')}</text>
+          <text x={W / 2} y={H - 8} text-anchor="middle" class="footnote">{t('Sources: manager_summary.go, summary.go, store.go.', '出处：manager_summary.go、summary.go、store.go。')}</text>
         {/if}
       {:else if step === 6}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('ASK · PICKING WINDOWS', '追问 · 挑窗')}</text>
@@ -757,8 +755,8 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Pre-cut windows, one per line; source followup.go.', '预先切好的窗，每行一个；出处 followup.go。')}</text>
         {/if}
       {:else if step === 7}
-        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('EXPORT · TXT OR MARKDOWN', '导出 · TXT 或 Markdown')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('export = taking the transcript out of the app', '导出 = 把终稿拿出 app')}</text>
+        <text x={phone ? 15 : W / 2} y={phone ? 18 : 27} text-anchor={phone ? 'start' : 'middle'} class="title">{phone ? t('EXPORT · TXT OR MD', '导出 · TXT 或 MD') : t('EXPORT · TXT OR MARKDOWN', '导出 · TXT 或 Markdown')}</text>
+        <text x={W / 2} y={phone ? 32 : 50} text-anchor="middle" class="subtitle">{t('export = taking the transcript out of the app', '导出 = 把终稿拿出 app')}</text>
         {#if !phone}
           <rect x="20" y="70" width="680" height="140" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="40" y="94" class="label">{t('THE STORED LINES · TWO BUTTONS', '存好的行 · 两个按钮')}</text>
@@ -794,44 +792,42 @@
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/meeting/export.go; Voxt/meetings_detail_controller.go.', '出处：internal/meeting/export.go；Voxt/meetings_detail_controller.go。')}</text>
         {:else}
-          <rect x="15" y="64" width="270" height="180" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="30" y="88" class="label">{t('THE STORED LINES', '存好的行')}</text>
-          <text x="30" y="114" class="mono">00:05 · Me · can Priya…</text>
-          <text x="30" y="138" class="mono">00:40 · Speaker 1 · she…</text>
-          <rect x="30" y="162" width="100" height="30" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="80" y="182" text-anchor="middle" class="detail">{t('Copy', '复制')}</text>
-          <rect x="170" y="162" width="100" height="30" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="220" y="182" text-anchor="middle" class="detail">{t('Save…', '导出…')}</text>
-          <text x="30" y="226" class="detail">{t('both read the same lines', '两个按钮读同样的行')}</text>
+          <rect x="15" y="36" width="270" height="74" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="30" y="50" class="label">{t('THE STORED LINES', '存好的行')}</text>
+          <rect x="150" y="38" width="54" height="18" rx="6" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="177" y="51" text-anchor="middle" class="detail">{t('Copy', '复制')}</text>
+          <rect x="208" y="38" width="60" height="18" rx="6" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="238" y="51" text-anchor="middle" class="detail">{t('Save…', '导出…')}</text>
+          <text x="30" y="72" class="mono">00:05 · Me · can Priya…</text>
+          <text x="30" y="86" class="mono">00:40 · Speaker 1 · she…</text>
+          <text x="30" y="102" class="detail">{t('both read the same stored lines', '两个按钮读同样的行')}</text>
           {#if phase >= 1}
-            <rect x="15" y="260" width="270" height="160" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
-            <text x="30" y="286" class="label blue">{t('COPY → CLIPBOARD', '复制 → 剪贴板')}</text>
-            <text x="30" y="312" class="mono">00:05 Me can Priya…</text>
-            <text x="42" y="336" class="mono">-> Priya 周四能来吗</text>
-            <text x="30" y="360" class="mono">00:40 Speaker 1 she…</text>
-            <text x="30" y="392" class="detail">{t('time · name · text; translation next line, started by ->', '时间 · 名字 · 文字；译文下一行，以 -> 开头')}</text>
+            <rect x="15" y="114" width="270" height="74" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
+            <text x="30" y="128" class="label blue">{t('COPY → CLIPBOARD · PLAIN TEXT', '复制 → 剪贴板 · 纯文本')}</text>
+            <text x="30" y="144" class="mono">00:05 Me can Priya…</text>
+            <text x="42" y="158" class="mono">-> Priya 周四能来吗</text>
+            <text x="30" y="176" class="detail">{t('time·name·text; -> next line (constructed)', '时间·名字·文字；译文下一行（构造）')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="15" y="436" width="270" height="70" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="462" class="detail">{t('SAVE… named from the title column', '导出… 名字取自标题列')}</text>
-            <text x="30" y="488" class="mono">Thursday plan.txt</text>
+            <rect x="15" y="192" width="270" height="34" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="208" class="detail">{t('SAVE… named from the title column', '导出… 名字取自标题列')}</text>
+            <text x="30" y="222" class="mono">Thursday plan.txt</text>
           {/if}
           {#if phase >= 3}
-            <rect x="15" y="522" width="270" height="110" rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="30" y="548" class="label">{t('THE .md VARIANT', 'Markdown 版')}</text>
-            <text x="30" y="574" class="mono"># Thursday plan</text>
-            <text x="30" y="598" class="mono">**00:05** Me can Priya…</text>
-            <text x="30" y="620" class="mono">&gt; Priya 周四能来吗</text>
+            <rect x="15" y="230" width="270" height="60" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="30" y="244" class="label">{t('THE .md VARIANT · # and **', 'Markdown 版 · # 和 **')}</text>
+            <text x="30" y="258" class="mono"># Thursday plan</text>
+            <text x="30" y="272" class="mono">**00:05** Me can Priya…</text>
+            <text x="30" y="286" class="mono">&gt; Priya 周四能来吗</text>
           {/if}
           {#if phase >= 4}
-            <text x="30" y="672" class="detail">{t('me → Me · s1 → Speaker 1', 'me → Me · s1 → Speaker 1')}</text>
-            <text x="30" y="692" class="detail">{t('translation next line: -> or >', '译文在下一行：-> 或 >')}</text>
+            <text x="30" y="304" class="detail">{t('me → Me · s1 → Speaker 1 · -> txt, > md', 'me → Me · s1 → Speaker 1 · -> 是 txt，> 是 md')}</text>
           {/if}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: export.go.', '出处：export.go。')}</text>
+          <text x={W / 2} y={H - 6} text-anchor="middle" class="footnote">{t('Sources: export.go.', '出处：export.go。')}</text>
         {/if}
       {:else if step === 8}
-        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('ONE MEETING ROW · FOUR JOBS', '一行会议记录 · 四个活')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('the meeting row = one meeting\'s stored record', '会议记录行 = 一场会议存下的那条记录')}</text>
+        <text x={phone ? 15 : W / 2} y={phone ? 18 : 27} text-anchor={phone ? 'start' : 'middle'} class="title">{phone ? t('ONE ROW · FOUR JOBS', '一行 · 四个活') : t('ONE MEETING ROW · FOUR JOBS', '一行会议记录 · 四个活')}</text>
+        <text x={W / 2} y={phone ? 32 : 50} text-anchor="middle" class="subtitle">{t('the meeting row = one meeting\'s stored record', '会议记录行 = 一场会议存下的那条记录')}</text>
         {#if !phone}
           {#each jobRows as row, i}
             {#if phase >= i}
@@ -846,21 +842,34 @@
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/meeting/correct.go, summary.go, followup.go, export.go.', '出处：internal/meeting/correct.go、summary.go、followup.go、export.go。')}</text>
         {:else}
-          {#each jobRows as row, i}
-            {#if phase >= i}
-              <rect x="15" y={64 + i * 116} width="270" height="100" rx="10" fill="var(--bg)" stroke={phase === i ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === i ? 1.5 : 1} />
-              <text x="30" y={92 + i * 116} class="label">{row.job}</text>
-              <text x="30" y={118 + i * 116} class="detail">{t('reads', '读')} · {row.reads.length > 30 ? row.reads.slice(0, 29) + '…' : row.reads}</text>
-              <text x="30" y={142 + i * 116} class="detail">{t('writes', '写')} · {row.writes.length > 28 ? row.writes.slice(0, 27) + '…' : row.writes}</text>
-            {/if}
-          {/each}
-          {#if phase >= 4}
-            <text x={W / 2} y="584" text-anchor="middle" class="cut">{t('The chain is done —', '功能链走完了 ——')}</text>
-            <text x={W / 2} y="608" text-anchor="middle" class="cut">{t('which claims have tests', '哪些结论有测试')}</text>
-            <text x={W / 2} y="632" text-anchor="middle" class="cut">{t('or evaluation evidence?', '或评测证据？')}</text>
+          <rect x="15" y="34" width="270" height="58" rx="10" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 1.5 : 1} />
+          <text x="30" y="48" class="label">{jobRows[0].job}</text>
+          <text x="30" y="62" class="detail">{t('reads', '读')} · {jobRows[0].reads}</text>
+          <text x="30" y="76" class="detail">{t('writes', '写')} · {t('rewrites words only —', '只改文字 ——')}</text>
+          <text x="30" y="90" class="detail">{t('times, speakers, order stay', '时间、说话人、顺序不动')}</text>
+          {#if phase >= 1}
+            <rect x="15" y="96" width="270" height="44" rx="10" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 1.5 : 1} />
+            <text x="30" y="110" class="label">{jobRows[1].job}</text>
+            <text x="30" y="124" class="detail">{t('reads', '读')} · {jobRows[1].reads}</text>
+            <text x="30" y="138" class="detail">{t('writes', '写')} · {jobRows[1].writes}</text>
           {/if}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: correct.go, summary.go,', '出处：correct.go、summary.go、')}</text>
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('followup.go, export.go.', 'followup.go、export.go。')}</text>
+          {#if phase >= 2}
+            <rect x="15" y="144" width="270" height="44" rx="10" fill="var(--bg)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 1.5 : 1} />
+            <text x="30" y="158" class="label">{jobRows[2].job}</text>
+            <text x="30" y="172" class="detail">{t('reads', '读')} · {t('picked windows + summary + chat', '挑出的窗 + 总结 + 历史问答')}</text>
+            <text x="30" y="186" class="detail">{t('writes', '写')} · {jobRows[2].writes}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="15" y="192" width="270" height="44" rx="10" fill="var(--bg)" stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 ? 1.5 : 1} />
+            <text x="30" y="206" class="label">{jobRows[3].job}</text>
+            <text x="30" y="220" class="detail">{t('reads', '读')} · {jobRows[3].reads}</text>
+            <text x="30" y="234" class="detail">{t('writes', '写')} · {jobRows[3].writes}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x={W / 2} y="250" text-anchor="middle" class="cut">{t('Which claims have tests or evaluation evidence?', '哪些结论有测试或评测证据？')}</text>
+          {/if}
+          <text x={W / 2} y="266" text-anchor="middle" class="footnote">{t('Sources: correct.go, summary.go,', '出处：correct.go、summary.go、')}</text>
+          <text x={W / 2} y="280" text-anchor="middle" class="footnote">{t('followup.go, export.go.', 'followup.go、export.go。')}</text>
         {/if}
       {/if}
       {#if focus}

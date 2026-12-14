@@ -17818,3 +17818,23 @@ build 137、transcript 9 steps 无 flag、readability 6/8/9、deep-check、三�
 补跑 Steps 6/8/9 顺序冷读，每问都能在本步或已过步骤找到答案，本步内容洞 0；真实儿童冷读未运行。
 build 137、transcript 无差异、readability 6/8/9、deep-check、三宽手机、zh 字号门、zh-check 全过。
 教程源码、transcript 与本报告同一 `[d]` 提交推送；Voxt-154 保持开放，下一单元 Voxt-155。
+
+### 2026-12-14 10:14 d · Voxt-154 手机纵向预算修复（Ch.15 Steps 6/8/9）
+
+- **复审来源**：EVAL.md:167 手机纵向预算。390×844 实测（修复前）Step 6 英文 svg 227.64→956.78（高 729.14）、caption 969.77、controls 1167.94、doc 1220；Step 8 英文 caption 1110.89、controls 1309.06；Step 9 英文 caption 1063.84、controls 1309.20——caption 与 controls 全落到首屏（844）以下，主图与旁白/控件不能同一阅读上下文。
+- **根因**：手机分支 `H` 过大（Step 6=620、Step 8=740、Step 9=700），且框内留白多、各块垂直堆叠；`npm run mobile` 只查横向和字号，不查纵向。
+- **修复（只改 `MeetingSummaryExport.svelte` 手机分支，桌面不动）**：
+  - Step 6 手机 H 620→326：答案 JSON 合行（`{ "transcript_summary": {` 一行）、存储块改为紧凑的 title 列 + `summary column · JSON keys`（值 `title · body · todos · generated_at`）与三行映射；标题左锚避免与右上 `loops` 重叠；「written in your main language」并入手机副标题，省掉一行脚注。
+  - Step 8（导出）手机 H 740→326：存稿框内联 Copy/Save，复制面板、Save 行、Markdown 面板压紧；标题左锚、英文手机标题缩短为 `EXPORT · TXT OR MD` 以免撞 `loops`。
+  - Step 9（地图）手机 H 700→291：四行 reads/writes 压到 3 行/组（correct 的 writes 保留 `times, speakers, order stay` 换行续写），收尾问题压成一行；该步是末步，`.controls` 还带「下一章」链接（比普通步多约 47 px 高），所以取更小的 H。
+  - 保留全部记录（title 列、`title/body/todos/generated_at` 键）、存储映射、机制字段（reads/writes、copy/save/md 格式）与字号（手机 `mono` 10.5、`detail` 11 用户单位；360 px 下仍 ≥11.3 CSS px）。不含缩小字号或删字段。
+- **重探针（`scripts/lib/browser.mjs`，最终 phase，`data-animation-phase==final`）**：en/zh × 360/390/430 × direct/prev 共 **36 组**，全部 `controlsBottom ≤ 844`、`edge=0`、`text overlap=0`、`maxTextBottom ≤ H`。代表值：en 390 Step 6 ctrlB **822.2**、Step 8 **822.2**、Step 9 **828.2**；en 430 最紧 Step 9 ctrlB **843.0**（≤844）。svgH Step 6/8=383.4、Step 9=342.2（390）；doc 874/874/880。
+- **机制场景分（作者记录）**：Step 6 R1「答案是一个 JSON 对象；标题单独一列，其余（正文、待办、存下的时间）进一段总结 JSON」；Step 8 R1「复制/导出读同一批存稿，导出文件名取自标题列」；Step 9 R1「四行各读写什么，总结写标题列+总结 JSON，导出读存稿+标题列」。顺序冷读仍按上一节的 Steps 6/8/9 记录，本步不改文字含义。
+- **硬门重跑（dev `http://localhost:4328/learning-sglang`）**：build **137 页**；transcript **9 steps 无 flag、无生成差异**（手机分支不进桌面 transcript）；mobile **no breaks**；`STEP=6/8/9 LANG=zh mobile` 三宽 **no breaks（含字号门）**；zh-check **all clear**；readability 6/8/9 **0 问题**；deep-check **ok**。
+- **限制**：本模型无图像输入，纵向只用几何/DOM 探针（非人眼、非真人小孩）；本轮范围仅 Steps 6/8/9；Steps 2–5、7 的手机高未改（不在本次复审点名范围），真实儿童冷读与最终视觉验收仍待协调/主人。
+- **保持开放**：`Voxt-154` 待协调复评；下一单元仍 Voxt-155。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-154 手机纵向断裂：Steps 6/8/9 手机 H 620/740/700→326/326/291，压紧框与行、标题左锚、末步因带「下一章」链接取更小 H；记录、存储映射、机制字段和字号都保留。
+重探针 en/zh × 360/390/430 × direct/prev 共 36 组全部 controlsBottom ≤844、无出界、无文字重叠；最紧 en 430 Step 9 = 843.0。
+build 137、transcript 无差异、mobile、三步中文字号门、zh-check、readability 6/8/9、deep-check 全过；教程源码与本报告同一 `[d]` 提交。
+无图像输入，纵向仅几何/DOM 探针，真实儿童冷读与终验收待协调/主人；Voxt-154 保持开放，下一单元 Voxt-155。
