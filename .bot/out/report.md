@@ -1,3 +1,21 @@
+## lane k1 · 2026-12-14 02:21 · Omni-125 Ch.12 Step 3：补齐 Dialog 到 LLM/TTS 的控制边
+
+- **起点与范围**：HEAD＝`95146620`，工作树干净。只补 direction.md 指定的候选 24 控制边，不重写已有 graph routing、DROP、PREEMPTING-only ABORT 或 FENCE，不改其他步、其他书或 `.bot/memory/`。改动为 Step 3 组件、双语 deep、双语出处、生成 transcript 和本报告。Omni-125 保持开放，下一单元是 Omni-126。
+- **舞台与来源**：桌面和手机都在 DROP 之前显示 `dialog ─INTERRUPT→ control hook → LLM + TTS`，并用 `control hook = stage control input` 解释新词。双语 deep 区分这条取消模型工作的控制路线和删除排队输出的路线。pinned `97252352` 的 `dialog.py:790-826` 发出 INTERRUPT，`config.py:456-465,717-725` 选择控制边，`session.py:248-250` 调用 hook，`base.py:315-327` 取消对应回答任务。
+- **独立复审与作者评分**：explore 只读复审返回 **no must-fix**。儿童式复述为「Dialog 发出打断，控制入口通知 LLM 和 TTS 停掉旧回答；排队输出再按位置删除、中止或拦截」。作者评分 R1–R6 **12/12**、原十二项 **24/24**、内容洞 **0**、最终 DOM 显示洞 **0**；这不是协调 verdict，真人儿童冷读未运行。
+- **硬门**：build **137 页**；transcript 连跑均 **9 steps、0 flags**，SHA-256 同为 `0bce7dae78b0a495de6bebca4bfb3d525bddca044dffca79a7b0213b09a2cb5d`；英文整章与中文 Step 3 的 360／390／430 px mobile 均 **no layout breaks**；Step 3 readability **0 mechanical problems**；deep-check **ok（9 steps）**；zh-check **all clear**；`git diff --check` 通过，改动只在 Omni 与本报告。
+- **动画与几何探针**：英文桌面和中文 390 px 均在 direct URL 核实 counter=`03 / 09`，保存 Phase 1、Phase 2、Phase 6 的 DOM；新增控制路线与既有文字 **0 重叠、0 出界**。桌面／中文手机最低可见 SVG 字分别约 **19.25／11 CSS px**；中文手机 SVG bottom=`581.25`、caption top=`594.234375`、controls bottom=`792.40625 < 844`。已保存 `.bot/out/omni125-control-audit/s3-en-p1.png`、`s3-en-p2.png`、`s3-en-final.png`、`s3-zh-phone-final.png`。
+- **证据边界**：当前模型不支持 PNG 输入，四张图未目检，不声称视觉通过。额外 drawer 探针两次因 CDP 返回错误未取到结果，不声称该项通过；deep-check 与 build 已通过。真实儿童冷读、真实模型／GPU 和全站回归未运行。
+- **环境与提交**：`node_modules` 原指向协调 checkout，已移除符号链接并在本树 `npm install`，package 文件未变。自起 4328 dev server 已关闭；PPID-1 headless Chrome 检查为空。复看运行 `npx astro dev --background --port 4328`，打开 `http://localhost:4328/learning-sglang/omni/ch/12-full-duplex-strategies/?step=3`。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 只补 Omni-125 候选 24，在 Ch.12 Step 3 的 DROP 前画出 `dialog → control hook → LLM + TTS`，保留既有 graph routing／DROP／ABORT／FENCE。
+独立复审 no must-fix；作者 12/12、24/24、0＋0 洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；桌面与中文手机相位 DOM 无新增重叠或出界。
+截图 `.bot/out/omni125-control-audit/s3-en-final.png`；当前模型不能读 PNG，真人目检、drawer 探针和真实儿童冷读未完成。
+已推 `origin/tutorials`，本地页 `http://localhost:4328/learning-sglang/omni/ch/12-full-duplex-strategies/?step=3`（server 已关，复看命令见上）。下一单元 Omni-126。
+
+
+
 ## lane k2 · 2026-12-14 01:27 · ML-159 Ch.27 Step 6：把教学部分积映射到真实 FFN 矩阵
 
 - **起点与范围**：HEAD＝`a8a28bfe`，工作树干净；只修 **ML-159 / Ch.27 Step 6**，不重开 ML-157／158，不改其他步、其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript 和本报告。ML-159 保持开放，下一单元是 ML-160。

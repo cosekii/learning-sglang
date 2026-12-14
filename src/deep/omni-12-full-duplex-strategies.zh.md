@@ -79,7 +79,8 @@ $$
 
 ### 图上是什么
 
-- 路线是 `客户端输入 → 目标 inbox → append → owners → pacer → 未读输出 → 连接 → 播放器`。append 是工作请求，owners 是运行请求的 stage 副本，pacer 控制输出发送节奏，未读输出还没有被连接取走。
+- 输出路线之前，先画 streaming cascade 的控制路线 `dialog ─INTERRUPT→ control hook → LLM + TTS`。Dialog 发出 interrupt。control hook 是 stage 的控制调用入口；graph 的控制边调用 LLM 和 TTS 的 hook，取消它们的回答任务。这条路线取消模型工作，和删除排队输出是两件事。
+- 输出路线是 `客户端输入 → 目标 inbox → append → owners → pacer → 未读输出 → 连接 → 播放器`。append 是工作请求，owners 是运行请求的 stage 副本，pacer 控制输出发送节奏，未读输出还没有被连接取走。
 - A、B、C 是同一个旧回答 chunk 的三个独立构造情况，不是一个 chunk 先后经历的三件事。情况后缀区分它们的身份。
 - 情况 A 中，旧 chunk 仍在队列。图从目标 inbox、未送出 append、pacer 或未读输出中删除匹配的 chunk，状态从 QUEUED 变成 DROP。
 - 情况 B 中，旧 chunk 已经提交，owners 正在运行它。只有带 PREEMPTING 的 interrupt 才会点名这些已提交 append，请每个 owner 执行 ABORT。
@@ -97,7 +98,7 @@ $$
 
 Qwen 把交付位置和客户端播放位置换算成回答 token 记录里的切点。
 
-出处：`sglang_omni/pipeline/session_graph.py:108-232,581-619`；`sglang_omni/pipeline/sessions.py:167-210`；`sglang_omni/pipeline/session_delivery.py:92-128`。
+出处：`sglang_omni/pipeline/session_graph.py:108-232,581-619`；`sglang_omni/pipeline/sessions.py:167-210`；`sglang_omni/pipeline/session_delivery.py:92-128`；`sglang_omni/models/streaming_cascade/dialog.py:487-495,790-826`；`sglang_omni/models/streaming_cascade/config.py:456-465,717-725`；`sglang_omni/models/streaming_cascade/session.py:248-250`；`sglang_omni/models/streaming_cascade/base.py:315-327`。
 
 ## 第 4 步 · Qwen 裁切回答行
 

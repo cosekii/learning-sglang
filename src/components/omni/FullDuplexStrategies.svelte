@@ -111,7 +111,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [300, 790, 315, 330, 330, 330, 760, 1170, 850][step] : [540, 590, 660, 610, 640, 640, 590, 700, 600][step]);
+  const H = $derived(phone ? [300, 790, 329, 330, 330, 330, 760, 1170, 850][step] : [540, 590, 688, 610, 640, 640, 590, 700, 600][step]);
   const sessionRoute = [
     { key: 'input', en: ['client', 'input'], zh: ['客户端', '输入'] },
     { key: 'inbox', en: ['target', 'inbox'], zh: ['目标', 'inbox'] },
@@ -307,6 +307,9 @@
           <text x="30" y="79" class="label">{t('blue = old reply · orange = client input · red = interrupt action or fence', '蓝 = 旧回答 · 橙 = 客户端输入 · 红 = 打断处理或边界')}</text>
         {/if}
         {#if !phone}
+          <text data-control-edge x="30" y="105" class="small strong">{t('dialog ─INTERRUPT→ control hook → LLM + TTS', 'dialog ─INTERRUPT→ control hook → LLM + TTS')}</text>
+          <text x="390" y="105" class="small">{t('control hook = stage control input', 'control hook = stage 的控制入口')}</text>
+          <g transform="translate(0 28)">
           {#each sessionRoute as node, i}
             {@const active = sessionNodeActive(node.key)}
             <rect x={23 + i * 86} y="105" width="72" height="64" rx="8" fill={node.key === 'input' ? 'var(--gen-soft)' : active ? 'var(--accent-soft)' : 'var(--bg)'} stroke={node.key === 'input' ? 'var(--gen)' : active ? 'var(--accent)' : 'var(--line)'} style="transition: fill 300ms, stroke 300ms" />
@@ -367,9 +370,12 @@
             <text x="360" y="570" text-anchor="middle" class="result">D − H = {DUPLEX_DELIVERED_UNPLAYED_MS} ms {t('outside the graph queues', '已在图的队列之外')}</text>
             <text x="360" y="604" text-anchor="middle" class="small strong">{t('How many reply rows does Qwen keep?', 'Qwen 会保留旧回答的多少行？')}</text>
           </g>
+          </g>
         {:else}
-          <text x="18" y="42" class="case-detail">{t('Session graph · separate A/B/C · Step 1 D/H', 'Session graph · 独立情况 A/B/C · D、H 来自第 1 步')}</text>
-          <text x="18" y="60" class="case-detail">{t('blue = old · orange = input · red = interrupt', '蓝 = 旧回答 · 橙 = 输入 · 红 = 打断')}</text>
+          <text data-control-edge x="18" y="42" class="case-detail">{t('dialog ─INTERRUPT→ control hook → LLM + TTS', 'dialog ─INTERRUPT→ control hook → LLM + TTS')}</text>
+          <text x="18" y="60" class="case-detail">{t('hook = stage control input · separate A/B/C', 'hook = stage 控制入口 · 独立 A/B/C')}</text>
+          <text x="18" y="77" class="case-detail">{t('blue = old · orange = input · red = interrupt', '蓝 = 旧回答 · 橙 = 输入 · 红 = 打断')}</text>
+          <g transform="translate(0 6)">
           <text x="18" y="85" class="route" fill="var(--gen)">{t('client input', '客户端输入')}</text>
           <text x="82" y="85" class="route">→</text>
           <text x="94" y="85" class="route" fill={sessionNodeActive('inbox') ? 'var(--accent)' : 'var(--fg)'}>{t('target inbox', '目标 inbox')}</text>
@@ -387,7 +393,8 @@
           <text x="255" y="109" class="route" fill={sessionNodeActive('player') ? 'var(--accent)' : 'var(--fg)'}>{t('player', '播放器')}</text>
           <text x="150" y="128" text-anchor="middle" class="case-detail">{t('append = work request · owners = stage copies', 'append = 工作请求 · owners = stage 副本')}</text>
           <text x="150" y="143" text-anchor="middle" class="case-detail">{t('pacer = send timer · unread output = not taken', 'pacer = 发送计时器 · 未读输出 = 还没取走')}</text>
-
+          </g>
+          <g transform="translate(0 14)">
           <g opacity={show(1)} style="transition: opacity 300ms">
             <rect x="18" y="149" width="264" height="34" rx="6" fill={phase >= 2 ? 'var(--bg)' : 'var(--accent-soft)'} stroke={phase >= 2 ? 'var(--eos)' : 'var(--accent)'} stroke-dasharray={phase >= 2 ? '5 3' : 'none'} />
             <text x="26" y="163" class="case-detail" fill={phase >= 2 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 2 ? t('old A · QUEUED → DROP', '旧 A · 排队 → 删除') : t('old A · QUEUED', '旧 A · 排队')}</text>
@@ -414,6 +421,7 @@
             <text x="150" y="272" text-anchor="middle" class="case-detail">{t('client input · KEEP', '客户端输入 · 保留')} · “No, I meant London.”</text>
             <text x="150" y="293" text-anchor="middle" class="case-detail">D {seconds(DUPLEX_DELIVERED_MS)} s: {t('no recall', '收不回')} · H {seconds(DUPLEX_HEARD_MS)} s · D−H {DUPLEX_DELIVERED_UNPLAYED_MS} ms {t('outside', '在队列外')}</text>
             <text x="150" y="307" text-anchor="middle" class="case-detail">{t('How many reply rows does Qwen keep?', 'Qwen 会保留旧回答的多少行？')}</text>
+          </g>
           </g>
         {/if}
         {#if !phone}

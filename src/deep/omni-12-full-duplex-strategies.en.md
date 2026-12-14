@@ -79,7 +79,8 @@ Sources: <code>docs/developer_reference/<wbr>full_duplex_guide.md:391-397,1582-1
 
 ### On the stage
 
-- The route is `client input → target inbox → append → owners → pacer → unread output → connection → player`. An append is a work request. Owners are the stage copies that run it. The pacer times output delivery, and unread output has not been taken by the connection.
+- Before the output route, the streaming-cascade control route is `dialog ─INTERRUPT→ control hook → LLM + TTS`. Dialog emits the interrupt. A control hook is a stage's control-call entry; the graph's control edges call the LLM and TTS hooks, whose reply tasks cancel. This route cancels model work separately from deleting queued output.
+- The output route is `client input → target inbox → append → owners → pacer → unread output → connection → player`. An append is a work request. Owners are the stage copies that run it. The pacer times output delivery, and unread output has not been taken by the connection.
 - A, B and C are separate constructed cases for the old reply's chunk, not three successive events in one chunk's life. The case suffix keeps their identities distinct.
 - In case A, the old chunk is still queued. The graph drops matching chunks from the target inbox, unsent appends, the pacer or unread output, so its state changes from QUEUED to DROP.
 - In case B, the old chunk was already submitted and its owners are running it. Only a PREEMPTING interrupt names those submitted appends and asks every owner to ABORT them.
@@ -97,7 +98,7 @@ The graph retains interrupted reply IDs so late tools cannot attach old work to 
 
 Qwen converts the delivered and client-played positions into a cut in its reply-token history.
 
-Sources: `sglang_omni/pipeline/session_graph.py:108-232,581-619`; `sglang_omni/pipeline/sessions.py:167-210`; `sglang_omni/pipeline/session_delivery.py:92-128`.
+Sources: `sglang_omni/pipeline/session_graph.py:108-232,581-619`; `sglang_omni/pipeline/sessions.py:167-210`; `sglang_omni/pipeline/session_delivery.py:92-128`; `sglang_omni/models/streaming_cascade/dialog.py:487-495,790-826`; `sglang_omni/models/streaming_cascade/config.py:456-465,717-725`; `sglang_omni/models/streaming_cascade/session.py:248-250`; `sglang_omni/models/streaming_cascade/base.py:315-327`.
 
 ## Step 4 · Qwen cuts reply rows
 
