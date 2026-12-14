@@ -1,3 +1,20 @@
+## lane d · 2026-12-13 19:55 · Ch.44 `notes` Step 2：听写写一条历史，不是「历史 · 空」
+
+- **起点**：HEAD＝`097582be`（k2 已推），工作树干净。Voxt-135→143 与 review.md 开放的 Voxt P0／P1 都已有已推修复，按 owner 规则不重复返工；Ch.43 剩下的视觉 #4 只能人工／真实儿童冷读闭合。按「下一章」取 **Ch.44 `notes` Step 2**，一次一个 scoped 单元，`ready` 保持 `false`。这不是 review.md 的新 finding，是本轮对照 pinned 源码发现的舞台事实错误。
+- **事实错误**：Step 2 的听写那一跑原来写 `History · empty`／`no recording kept`。固定源码 `sglang-omni origin/main@bfa16b7a76`：`inHistory` 只排除 try、History 关、以及干净 Done 的笔记（`Voxt/internal/session/run.go:577-586`），`Privacy{KeepHistory: true}` 是默认（`Voxt/internal/settings/settings.go:407`），所以交付出去的听写会写一条历史；`keepsRecording` 只在 KeepAudio、识别失败或取消时留 WAV（`run.go:588-596`）。旧舞台与本章第 3 步／deep 的「as a dictation does」自相矛盾。
+- **修法（最小改动）**：caption 改成「听写…并写一条历史」；`History · empty`→`History · 1 row`／`历史 · 一条`（桌面与手机）；删掉听写框里的 `no recording kept`（录音取决于 KeepAudio，本步不画，避免再给一个未解释的设置）；ARIA 同步为 `writes one History row`／`并写一条历史`。双语 deep 的一句话、要点、`What the stage shows` 和数字表补上「听写 1 条历史」并引 `run.go:577-586`；MDX 附录补「听写不是笔记，`inHistory` 留记录；录音只在保留录音设置下复制」，构造／真实项同步。
+- **机械门（临时 `ready:true` 跑完恢复；最终 `git diff src/voxt/chapters.ts` 为零、`transcript/README.md` 已还原）**：`npm run build` **137 页**；transcript **4 steps** 无 flag；`ONLY=44 mobile` 与 `STEP=2 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；`STEP=2 readability` **ok、0**；`deep-check 44` **ok（4 steps）**；`zh-check 44` **all clear**；`git diff --check` 通过。
+- **DOM 证据（`.bot/out/d13-notes-step2-probe.mjs`）**：EN／ZH × 桌面 1440／手机 390 四组，均在终相 `phase=3/3`、`.counter="02 / 04"`、hydration true 时断言舞台含 `History · 1 row`／`历史 · 一条`、不含 `History · empty`／`历史 · 空`，caption 与 `aria-label` 均含新句；四张 PNG 在 `.bot/out/d13-notes-step2/`。**本模型不能读 PNG**，图像重叠／可读性由复审和主人目检，本轮不记视觉通过。
+- **环境**：本轮自起 dev server 4331 收尾已停；探针 `finally { browser.close() }` 已关 Chrome。`node_modules` 原为指向协调 checkout 的符号链接，已删除并按 package-lock 本地 `npm ci`，package 文件未变。
+- **提交**：`[d] Correct the dictation's History row on the notes stage`（组件、双语 deep、MDX、生成 transcript、本报告），推 `origin/tutorials`。新增／关闭协调 finding **0／0**。
+- **剩余**：Ch.44 保持 `ready:false`（视觉 #4／原 #5 与真实儿童冷读仍人工）；Ch.43 的视觉 #4 同样待人工；Voxt-116～125 继续暂缓且全部开放。
+
+**本轮总结（≤5 行）**：lane d 修 Ch.44 `notes` Step 2 的舞台事实错误：pinned `inHistory`／默认 `KeepHistory` 表明交付的听写写一条历史，旧舞台却写 `History · empty`。
+改为 `History · 1 row`／`历史 · 一条`，删掉听写框里取决于 KeepAudio 的录音行，caption、ARIA、双语 deep、MDX 与 transcript 同步。
+build 137、transcript 4 步、EN 整章与中文 Step 2 三宽 mobile、readability、deep-check、zh-check、diff --check 全过。
+四组 DOM（EN/ZH × 桌面/390）终相断言通过，PNG 在 `.bot/out/d13-notes-step2/`；本模型不能读图，视觉与真实儿童冷读仍待人工。
+已推新 `[d]` 提交；Ch.44 保持 `ready:false`，Voxt-116～125 仍暂缓。
+
 ## lane d · 2026-12-13 19:50 · Ch.43 Steps 1–2 更正：GITHUB'S ANSWER 的 beta 规则也升为正文，探针改逐条断言（更正 19:40 段）
 
 - **起点**：HEAD＝`223388da`。复审指出 19:40 段只把 `WHAT SURVIVES` 那条升为正文（组件 259 行），`GITHUB'S ANSWER` 面板里的同一条规则仍在 249 行 `fill:var(--muted)`；而探针 60–63 行用宽 `/both beta forms|…/` 的 `find()` 选到较早的灰行并断言 `f === MUT`，等于把错误行为当通过，192 条断言没有证明所要求的去灰。

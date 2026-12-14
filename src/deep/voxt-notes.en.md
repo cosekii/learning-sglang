@@ -38,15 +38,15 @@ The session is the same as a dictation. Step 2 is where the finished words go.
 
 ## Step 2 · Saves instead of typing
 
-> **In one line:** One sentence is used in two separate runs; a dictation types it at the cursor, while a note run writes one row in the notes table and, on a clean recognition, leaves no History row and no recording.
+> **In one line:** One sentence is used in two separate runs; a dictation types it at the cursor and writes a History row, while a note run saves it to the notes table and, on a clean recognition, writes no History row and keeps no recording.
 
 - The two runs are separate: one request is a Transcribe request that delivers, the other is a note request that saves. The same sentence is repeated only to compare the two destinations.
 - The note row carries `id`, `text`, `created_at` and `app_name`; the stage writes `when` and `from` for the last two.
-- A note saved from a clean recognition writes no History row and keeps no WAV.
+- A delivered dictation is not a note, so `inHistory` keeps its entry and, with History on, writes one row. A note saved from a clean recognition writes no History row and keeps no WAV.
 
 ### What the stage shows
 
-The same sentence sits at the top. Phase 1 fills `RUN 1 · DICTATION`: the text appears at the cursor, with an empty History and no recording. Phase 2 fills `RUN 2 · NOTE`: one row appears with its four fields, and a line says no History row and no recording. A footnote says the two runs are separate and each takes one path.
+The same sentence sits at the top. Phase 1 fills `RUN 1 · DICTATION`: the text appears at the cursor and History shows one row. Phase 2 fills `RUN 2 · NOTE`: one row appears with its four fields, and a line says no History row and no recording. A footnote says the two runs are separate and each takes one path.
 
 ### Where the code does it
 
@@ -60,6 +60,7 @@ The same sentence sits at the top. Phase 1 fills `RUN 1 · DICTATION`: the text 
 | --- | --- | --- |
 | runs drawn | 2, separate | constructed example; `finish` chooses one branch, `run.go:348-362` |
 | fields in a note row | 4: `id`, `text`, `created_at`, `app_name` | `store.Note`, `sqlitestore/notes.go:17-31` |
+| History rows, dictation | 1 | `inHistory` (not a note, History on), `run.go:577-586` |
 | History rows, clean note | 0 | `inHistory`, `run.go:577-586` |
 | recordings, clean note | 0 | `keepsRecording`, `run.go:588-596` |
 

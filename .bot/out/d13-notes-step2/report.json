@@ -1,0 +1,46 @@
+[
+  {
+    "tag": "en-desktop",
+    "phase": "3",
+    "finalPhase": "3",
+    "counter": "02 / 04",
+    "hydrated": true,
+    "stage": "WHERE THE WORDS GO\nsame sentence, two separate runs\nYOU SAY\nbuy oat milk\nRUN 1 · DICTATION\nbuy oat milk▌\ntyped where the cursor is\nHistory · 1 row\nRUN 2 · NOTE\nid · note\ntext · buy oat milk\nwhen · now\nfrom · Notes\nno History row · no recording\nthe note itself is the copy\nsame sentence, two separate runs; each run takes one path\nloops\n\nA dictation types its words where the cursor is and writes a History row. A note run saves the same sentence to its own list instead.\n\n↺\n←\n→\nDeep dive\nD\n02 / 04",
+    "aria": "The same sentence is used in two separate runs. Run 1, a dictation, types it at the cursor and writes one History row. Run 2, a note, writes one row with id, text, when and from, and keeps no History row or recording. A footnote says each run takes one path.",
+    "caption": "A dictation types its words where the cursor is and writes a History row. A note run saves the same sentence to its own list instead.",
+    "fails": []
+  },
+  {
+    "tag": "zh-desktop",
+    "phase": "3",
+    "finalPhase": "3",
+    "counter": "02 / 04",
+    "hydrated": true,
+    "stage": "文字去了哪里\n同一句话，两次单独的运行\n你说\nbuy oat milk\n第 1 次 · 听写\nbuy oat milk▌\n打在光标所在的地方\n历史 · 一条\n第 2 次 · 笔记\nid · note\ntext · buy oat milk\nwhen · now\nfrom · Notes\n不写历史 · 不留录音\n笔记本身就是那份记录\n同一句话，两次单独的运行；每次只走一条路\n循环\n\n听写把文字打进光标，并写一条历史。笔记把同一句话存进自己的表。\n\n↺\n←\n→\n深入讲解\nD\n02 / 04",
+    "aria": "同一句话分两次单独的运行。第 1 次是听写，把它打进光标，并写一条历史。第 2 次是笔记，写成一行，带 id、text、when 和 from，不写历史也不留录音。页脚说每次运行只走一条路。",
+    "caption": "听写把文字打进光标，并写一条历史。笔记把同一句话存进自己的表。",
+    "fails": []
+  },
+  {
+    "tag": "en-phone",
+    "phase": "3",
+    "finalPhase": "3",
+    "counter": "02 / 04",
+    "hydrated": true,
+    "stage": "WHERE THE WORDS GO\nsame sentence, two separate runs\nYOU SAY\nbuy oat milk\nRUN 1 · DICTATION\nbuy oat milk▌\ntyped at the cursor\nHistory · 1 row\nRUN 2 · NOTE\nid · note\ntext · buy oat milk\nwhen · now\nfrom · Notes\nno History row · no recording\nthe note itself is the copy\ntwo separate runs; each run takes one path\nloops\n\nA dictation types its words where the cursor is and writes a History row. A note run saves the same sentence to its own list instead.\n\n↺\n←\n→\nDeep dive\nD\n02 / 04",
+    "aria": "The same sentence is used in two separate runs. Run 1, a dictation, types it at the cursor and writes one History row. Run 2, a note, writes one row with id, text, when and from, and keeps no History row or recording. A footnote says each run takes one path.",
+    "caption": "A dictation types its words where the cursor is and writes a History row. A note run saves the same sentence to its own list instead.",
+    "fails": []
+  },
+  {
+    "tag": "zh-phone",
+    "phase": "3",
+    "finalPhase": "3",
+    "counter": "02 / 04",
+    "hydrated": true,
+    "stage": "文字去了哪里\n同一句话，两次单独的运行\n你说\nbuy oat milk\n第 1 次 · 听写\nbuy oat milk▌\n打进光标处\n历史 · 一条\n第 2 次 · 笔记\nid · note\ntext · buy oat milk\nwhen · now\nfrom · Notes\n不写历史 · 不留录音\n笔记本身就是那份记录\n两次单独的运行；每次只走一条路\n循环\n\n听写把文字打进光标，并写一条历史。笔记把同一句话存进自己的表。\n\n↺\n←\n→\n深入讲解\nD\n02 / 04",
+    "aria": "同一句话分两次单独的运行。第 1 次是听写，把它打进光标，并写一条历史。第 2 次是笔记，写成一行，带 id、text、when 和 from，不写历史也不留录音。页脚说每次运行只走一条路。",
+    "caption": "听写把文字打进光标，并写一条历史。笔记把同一句话存进自己的表。",
+    "fails": []
+  }
+]
