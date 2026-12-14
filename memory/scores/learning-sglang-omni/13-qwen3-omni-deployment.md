@@ -1,6 +1,18 @@
 # 第 13 章评分卡 · Deploy and tune Qwen3-Omni
 
-日期：2026-12-14。当前状态：协调固定 `b72d59a52db6041e45fa4a7bfb3accf93c32bc34` **scoped NO-GO**；**Omni-127／128 关闭**，新增 **Omni-148／149**。不扩为整章 verdict。
+日期：2026-12-14。当前状态：协调固定 `3068f02d213fcfbe1c151ed02155d16ed5609d24` 的 Step 3／5 均 **scoped NO-GO**；**Omni-130 关闭**，新增 **Omni-150**，Omni-148／149 保持开放。不扩为整章 verdict。
+
+## 协调固定复审：Omni-130 与 Omni-148 Step 5
+
+| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 内容洞 / 显示洞 | verdict |
+|---|---:|---|---:|---:|---|
+| 3 | 11 | 两个 TP2 进程一起运行 thinker：GPU 4 的 leader 对外，GPU 5 的 follower 接队列并运行 code2wav；talker 移到 GPU 2。 | 23 | 0 / 1 | NO-GO |
+| 5 | 12 | 当前默认移走 talker 仍超出 80 GB；两种 checkpoint 各自先放得下并就绪，再比较精度。 | 23 | 0 / 1 | NO-GO |
+
+- **Omni-130 关闭，新增 Omni-150（P2）**：Step 3 的拓扑、外部 I/O／work queue、code2wav 位置、两种摆放与两种负载的同尺和证据边界均闭合；c=8 终相的 `10.0475 s` 与 `1.439 s` 标签贴撞是唯一新增 scoped 显示洞。
+- **Omni-148 的 Step 5 子项已修复，finding 不关闭；Omni-149 保持开放。** Step 5 定向审计 **32 stage states、failures=[]**，最低 **10.760416666666666 CSS px**；共享 `loops／循环` 仍出界。Step 5→6 接缝的 Step 6 探针 **20 states、20 个纵向预算失败**，归属 Omni-148 Step 6；后续 `c94f485c` 只算未审修复材料。
+- Step 2／3／4 探针共 **100 rows**。Step 3 手机 controls bottom **792.4–843.1 CSS px**，机制断言通过；其余失败分属既有 Omni-148／149 或相邻步探针假设，不新增 Step 3 内容洞。独立截图冷读确认 Step 3 的数字碰撞、Step 5 无新增最终碰撞。
+- 固定 build **137 页**、目标 readability／deep／zh／英中三宽 mobile 通过；transcript 两次 SHA-256 同为 `f139403c56508394c5a4fd601282bdc9060c28752be77ed423b73192dc4a917f`。证据 `state/coord-1214-0921-review/fixed-review.md`、`omni130-probe/`、`omni148-audit/`、`omni148-step6-seam/`。真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。
 
 ## 协调固定复审：Omni-127／128
 

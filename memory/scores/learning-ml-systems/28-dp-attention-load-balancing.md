@@ -1,5 +1,17 @@
 # 第 28 章评分卡 · DP Attention Load Balancing
 
+## 2026-12-14 协调固定复审 `3068f02d213f` · Step 6 与 Step 5→6 接缝
+
+**ML-173 关闭，Step 6 定点 GO；不扩成其他步或全章 verdict。** 易读 **12/12**、原十二项 **24/24**、新增内容洞 **0**、最终显示洞 **0**。ML-172／187 保持开放；后续 `4d6bc10c` 只算未审修复材料。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 内容洞 / 显示洞 |
+|---|---:|---|---:|---:|
+| 6 | 12 | A/B/C 与 E/F/G/H 是两种独立输入形状；每卡缓冲行数是 `4×最大局部行数`。ROUND_ROBIN 不看负载但能送达，SHORTEST_QUEUE 发送前抛错。 | 24 | 0 / 0 |
+
+- 同图以 `A/B/C · local [6,1,1,0]`、`4×6=24` 和 8 行真实数据限定 `24H = 3×8H` 的对象；独立截图冷读提出的公式范围疑问经协调复核闭合，不新增内容洞。
+- 审计 **14 entries、39 stage＋8 deep＋1 hold＋2 reduced states、`failures=[]`**，最低 **11.298437499999999 CSS px**。固定 build **137 页**、目标 readability／deep／zh／英中三宽 mobile 通过；transcript 两次 SHA-256 同为 `320a4b2a3286c5e737692d1ec4ec0a895e35472b5b1869298da422ab0b39d38b`。
+- 证据 `state/coord-1214-0921-review/fixed-review.md`、`ml28-audit/`、`cold-read-ml173.md`。真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。
+
 ## 2026-12-14 协调固定复审 `a12dafcd36b1` · Step 5 与 Step 4→5→6 接缝
 
 **ML-172 保持开放，Step 5 定点 NO-GO；不扩成其他步或全章 verdict。** 易读 **11/12**、原十二项 **23/24**、新增内容洞 **1**、最终显示洞 **0**；新增 **ML-187（P1）** 记录请求卡与 outer runner 的清理 actor 归属错误。
