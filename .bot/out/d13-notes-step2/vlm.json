@@ -1,0 +1,21 @@
+{
+  "model": "qwen2.5vl:7b",
+  "reviews": [
+    {
+      "tag": "en-desktop",
+      "answer": "The text does not overlap, leave its box, or get too small to read. The dictation is in the box labeled \"RUN 1 · DICTATION,\" and the clean note is in the box labeled \"RUN 2 · CLEAN NOTE.\" The History line says \"History on (default) · 1 row.\""
+    },
+    {
+      "tag": "zh-desktop",
+      "answer": "这张截图中没有文字互相盖住、超出方框或小到看不清的情况。听写部分在左侧的蓝色方框内，干净的笔记部分在右侧的蓝色方框内。历史这一行写的是“历史默认开着 · 一条”，位于听写部分下方。"
+    },
+    {
+      "tag": "en-phone",
+      "answer": "The text does not overlap, leave its box, or get too small to read. The dictation is in the blue box labeled \"RUN 1 - DICTATION,\" and the clean note is in the blue box labeled \"RUN 2 - CLEAN NOTE.\" The History line says \"History on (default) · 1 row.\""
+    },
+    {
+      "tag": "zh-phone",
+      "answer": "这张截图中没有文字互相盖住、超出方框或小到看不清的情况。听写部分在蓝色方框内，干净的笔记部分在蓝色方框下方。历史这一行写的是“历史默认开着 · 一条”。"
+    }
+  ]
+}

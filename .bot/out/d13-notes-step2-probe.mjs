@@ -1,5 +1,6 @@
-// Ch.44 notes Step 2: prove the dictation run shows one History row (pinned inHistory, run.go:577-586),
-// in EN/ZH at desktop and phone, and capture the settled stage.
+// Ch.44 notes Step 2: prove (a) History on (default) and CLEAN NOTE are scoped on the stage,
+// (b) id/from are glossed, and (c) the retention line appears only in phase 3 (Notes.svelte:181-184,210-213).
+// Pinned source: inHistory run.go:577-586, KeepHistory default settings.go:407, keepsRecording run.go:588-596.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
@@ -8,11 +9,49 @@ const out = '.bot/out/d13-notes-step2';
 mkdirSync(out, { recursive: true });
 
 const configs = [
-  { tag: 'en-desktop', lang: 'en', w: 1440, h: 900, mobile: false, row: /History · 1 row/, empty: /History · empty/, aria: /writes one History row/, cap: /and writes a History row/ },
-  { tag: 'zh-desktop', lang: 'zh', w: 1440, h: 900, mobile: false, row: /历史 · 一条/, empty: /历史 · 空/, aria: /并写一条历史/, cap: /并写一条历史/ },
-  { tag: 'en-phone', lang: 'en', w: 390, h: 844, mobile: true, row: /History · 1 row/, empty: /History · empty/, aria: /writes one History row/, cap: /and writes a History row/ },
-  { tag: 'zh-phone', lang: 'zh', w: 390, h: 844, mobile: true, row: /历史 · 一条/, empty: /历史 · 空/, aria: /并写一条历史/, cap: /并写一条历史/ },
+  { tag: 'en-desktop', lang: 'en', w: 1440, h: 900, mobile: false,
+    row: 'History on (default) · 1 row', clean: 'RUN 2 · CLEAN NOTE', id: "id · note (this note's unique name)",
+    from: 'from · Notes (the app it came from)', ret: 'no History row · no recording kept', empty: /History · empty/,
+    cap: /By default \(History on\)/, capNote: /A clean note/, aria: /With History on \(the default\)/ },
+  { tag: 'zh-desktop', lang: 'zh', w: 1440, h: 900, mobile: false,
+    row: '历史默认开着 · 一条', clean: '第 2 次 · 干净的笔记', id: 'id · note（这条笔记唯一的编号）',
+    from: 'from · Notes（它来自哪个 app）', ret: '不写历史 · 不留录音', empty: /历史 · 空/,
+    cap: /默认历史开着时/, capNote: /干净的笔记/, aria: /历史默认开着/ },
+  { tag: 'en-phone', lang: 'en', w: 390, h: 844, mobile: true,
+    row: 'History on (default) · 1 row', clean: 'RUN 2 · CLEAN NOTE', id: "id · note (this note's unique name)",
+    from: 'from · Notes (the app it came from)', ret: 'no History row · no recording kept', empty: /History · empty/,
+    cap: /By default \(History on\)/, capNote: /A clean note/, aria: /With History on \(the default\)/ },
+  { tag: 'zh-phone', lang: 'zh', w: 390, h: 844, mobile: true,
+    row: '历史默认开着 · 一条', clean: '第 2 次 · 干净的笔记', id: 'id · note（这条笔记唯一的编号）',
+    from: 'from · Notes（它来自哪个 app）', ret: '不写历史 · 不留录音', empty: /历史 · 空/,
+    cap: /默认历史开着时/, capNote: /干净的笔记/, aria: /历史默认开着/ },
 ];
+
+const read = `(() => {
+  const viz = document.querySelector('figure.viz');
+  const svg = viz && viz.querySelector('svg');
+  const caption = document.querySelector('.caption');
+  const loops = viz && viz.querySelector('.loops');
+  return {
+    phase: viz && viz.dataset.animationPhase,
+    finalPhase: viz && viz.dataset.animationFinalPhase,
+    counter: (document.querySelector('.counter') || {}).textContent,
+    hydrated: !!(loops && loops.style.fontSize),
+    stage: viz ? viz.innerText : '',
+    aria: svg ? svg.getAttribute('aria-label') : '',
+    caption: caption ? caption.innerText : '',
+  };
+})()`;
+
+async function waitPhase(tab, n, timeout = 12000) {
+  const start = Date.now();
+  while (Date.now() - start < timeout) {
+    const p = await tab.evaluate(`document.querySelector('figure.viz')?.dataset.animationPhase`);
+    if (String(p) === String(n)) return true;
+    await sleep(70);
+  }
+  return false;
+}
 
 const results = [];
 let browser;
@@ -24,35 +63,30 @@ try {
       await tab.goto(base);
       await tab.evaluate(`localStorage.setItem('lang', ${JSON.stringify(c.lang)})`);
       await tab.goto(base + '?step=2');
-      await sleep(4200);
-      const r = await tab.evaluate(`(() => {
-        const viz = document.querySelector('figure.viz');
-        const svg = viz && viz.querySelector('svg');
-        const caption = document.querySelector('.caption');
-        const loops = viz && viz.querySelector('.loops');
-        const stage = viz ? viz.innerText : '';
-        return {
-          phase: viz && viz.dataset.animationPhase,
-          finalPhase: viz && viz.dataset.animationFinalPhase,
-          counter: (document.querySelector('.counter') || {}).textContent,
-          hydrated: !!(loops && loops.style.fontSize),
-          stage,
-          aria: svg ? svg.getAttribute('aria-label') : '',
-          caption: caption ? caption.innerText : '',
-        };
-      })()`);
+      const phase2 = await waitPhase(tab, 2);
+      const r2 = await tab.evaluate(read);
+      writeFileSync(`${out}/${c.tag}-s2-p2.png`, await tab.screenshot());
+      const phase3 = await waitPhase(tab, 3);
+      const r3 = await tab.evaluate(read);
+      writeFileSync(`${out}/${c.tag}-s2-final.png`, await tab.screenshot());
+
       const fails = [];
-      if (!r.hydrated) fails.push('not hydrated');
-      if (r.phase !== r.finalPhase) fails.push(`phase ${r.phase} != final ${r.finalPhase}`);
-      if (!c.row.test(r.stage)) fails.push('no one-row line');
-      if (c.empty.test(r.stage)) fails.push('stale empty-history line');
-      if (!c.aria.test(r.aria)) fails.push('aria missing one-row claim');
-      if (c.row.test(r.aria) === false && !c.aria.test(r.aria)) fails.push('aria mismatch');
-      if (!c.cap.test(r.caption)) fails.push('caption missing History row');
-      const png = await tab.screenshot();
-      writeFileSync(`${out}/${c.tag}-s2-final.png`, png);
-      results.push({ tag: c.tag, ...r, fails });
-      console.log(`${c.tag} ${fails.length ? 'FAIL ' + fails.join('; ') : 'ok'} phase=${r.phase}/${r.finalPhase} counter=${JSON.stringify(r.counter)} hydrated=${r.hydrated}`);
+      if (!phase2 || r2.phase !== '2') fails.push('phase 2 not reached');
+      if (!phase3 || r3.phase !== r3.finalPhase) fails.push('final phase not reached');
+      if (!r2.hydrated) fails.push('not hydrated');
+      if (r2.counter !== '02 / 04' || r3.counter !== '02 / 04') fails.push('wrong counter');
+      for (const [label, r] of [['p2', r2], ['final', r3]]) {
+        for (const key of ['row', 'clean', 'id', 'from']) if (!r.stage.includes(c[key])) fails.push(`${label} missing ${key}`);
+        if (c.empty.test(r.stage)) fails.push(`${label} stale empty History`);
+      }
+      // The retention line is revealed in phase 3 only (Notes.svelte:181-184,210-213).
+      if (r2.stage.includes(c.ret)) fails.push('p2 shows retention too early');
+      if (!r3.stage.includes(c.ret)) fails.push('final missing retention');
+      if (!c.cap.test(r3.caption) || !c.capNote.test(r3.caption)) fails.push('caption not scoped');
+      if (!c.aria.test(r3.aria) || !/clean note|CLEAN NOTE|干净的笔记/i.test(r3.aria)) fails.push('aria not scoped');
+
+      results.push({ tag: c.tag, r2: { phase: r2.phase, counter: r2.counter, hydrated: r2.hydrated }, r3: { phase: r3.phase, counter: r3.counter }, fails });
+      console.log(`${c.tag} ${fails.length ? 'FAIL ' + fails.join('; ') : 'ok'} p2=${r2.phase} final=${r3.phase}/${r3.finalPhase} counter=${r3.counter} hydrated=${r3.hydrated}`);
     } finally {
       await tab.close();
     }

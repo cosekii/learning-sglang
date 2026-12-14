@@ -38,21 +38,22 @@ The session is the same as a dictation. Step 2 is where the finished words go.
 
 ## Step 2 · Saves instead of typing
 
-> **In one line:** One sentence is used in two separate runs; a dictation types it at the cursor and writes a History row, while a note run saves it to the notes table and, on a clean recognition, writes no History row and keeps no recording.
+> **In one line:** One sentence is used in two separate runs; with History on (the default), a dictation types it at the cursor and writes a History row, while a clean note run saves it to the notes table and writes no History row and keeps no recording.
 
 - The two runs are separate: one request is a Transcribe request that delivers, the other is a note request that saves. The same sentence is repeated only to compare the two destinations.
-- The note row carries `id`, `text`, `created_at` and `app_name`; the stage writes `when` and `from` for the last two.
-- A delivered dictation is not a note, so `inHistory` keeps its entry and, with History on, writes one row. A note saved from a clean recognition writes no History row and keeps no WAV.
+- The note row carries `id`, `text`, `created_at` and `app_name`. The stage writes `when` and `from` for the last two, names `id` as the note's unique name and `from` as the source app, and marks this run `CLEAN NOTE`.
+- History is on by default (`Privacy{KeepHistory: true}`, `settings.go:407`). A delivered dictation is not a note, so `inHistory` keeps its entry and writes one row; with History off, neither run writes a row.
+- A clean note writes no History row and keeps no WAV. Step 3 is the failed Final that does keep both.
 
 ### What the stage shows
 
-The same sentence sits at the top. Phase 1 fills `RUN 1 · DICTATION`: the text appears at the cursor and History shows one row. Phase 2 fills `RUN 2 · NOTE`: one row appears with its four fields, and a line says no History row and no recording. A footnote says the two runs are separate and each takes one path.
+The same sentence sits at the top. Phase 1 fills `RUN 1 · DICTATION`: the text appears at the cursor and `History on (default) · 1 row` appears. Phase 2 adds `RUN 2 · CLEAN NOTE`: the four-field row appears, with `id` glossed as the note's unique name and `from` as the source app. Phase 3 adds the ending lines `no History row · no recording kept` and `the note itself is the copy`. A footnote says the two runs are separate and each takes one path.
 
 ### Where the code does it
 
 `finish` branches on the request (`Voxt/internal/session/run.go:348-362`): an empty result or a Try ends; a note calls `saveNote`; everything else goes to delivery. `saveNote` writes `store.Note{ID: r.id, Text: result, CreatedAt: the session's start, AppName: the target app's name}` (`run.go:503-510`). The store trims the text and rejects an empty note (`Voxt/internal/store/sqlitestore/notes.go:17-31`).
 
-`inHistory` returns false for a note whose status is Done and whose recognition did not fail; `keepsRecording` then also says false, because it first needs an entry (`run.go:577-596`). That is the clean path on the stage. A note whose Final failed is Step 3.
+`inHistory` returns false for a note whose status is Done and whose recognition did not fail; `keepsRecording` then also says false, because it first needs an entry (`run.go:577-596`). That is the clean path on the stage. With `Privacy.KeepHistory` off, `inHistory` returns false for either run, so the dictation writes no row either (`run.go:581-584`). A note whose Final failed is Step 3.
 
 ### The numbers on the stage
 
@@ -61,6 +62,7 @@ The same sentence sits at the top. Phase 1 fills `RUN 1 · DICTATION`: the text 
 | runs drawn | 2, separate | constructed example; `finish` chooses one branch, `run.go:348-362` |
 | fields in a note row | 4: `id`, `text`, `created_at`, `app_name` | `store.Note`, `sqlitestore/notes.go:17-31` |
 | History rows, dictation | 1 | `inHistory` (not a note, History on), `run.go:577-586` |
+| History rows, either run with History off | 0 | `Privacy.KeepHistory` gate, `run.go:581-584` |
 | History rows, clean note | 0 | `inHistory`, `run.go:577-586` |
 | recordings, clean note | 0 | `keepsRecording`, `run.go:588-596` |
 
