@@ -20,6 +20,24 @@ build 137、双跑 transcript、英中 mobile、readability、deep／zh-check �
 已推 `origin/tutorials`，本地页 `http://localhost:4872/learning-sglang/ml-sys/ch/27-dp-attention/?step=2`（启动命令见上）。下一单元 ML-159。
 
 
+## lane k1 · 2026-12-14 01:04 · Omni-125 Ch.12 Step 3：先画 Session graph，再按旧 chunk 位置处理
+
+- **起点与范围**：HEAD＝`5d42771b`，工作树干净；只改 Omni Ch.12 Step 3 的组件、双语 deep、双语出处、生成 transcript 和本报告。没有改其他步、其他书、共享数字或 `.bot/memory/`；Omni-125 保持开放，下一单元是 Omni-126。
+- **舞台机制**：先画 `client input → target inbox → append → owners → pacer → unread output → connection → player`，再用独立情况 A/B/C 放旧 chunk。队列里的旧工作从 QUEUED 变成 DROP；已提交工作从 RUNNING 变成 ABORT 只发生在 PREEMPTING；迟到旧输出移向 FENCE 并 BLOCK。客户端纠正保留，连接已交付的 `D=2.0 s` 收不回，播放器 `H=1.2 s` 与图外 `D−H=800 ms` 沿用第 1 步。
+- **动画与手机**：七相依次展示 A、A 的删除、B、B 的中止、C、C 的阻挡和交付边界；末相保留完整路线与因果链。手机收成 300×315，保留 `QUEUED → DROP`、`RUNNING → ABORT`、`LATE → FENCE BLOCK`，reduced-motion 直接到末相也不丢前态。
+- **独立文本复审**：explore 首轮发现手机末相丢掉三个前态，评 **10/12、22/24、1 洞**；补齐后同一 reviewer 确认 **no must-fix、12/12、24/24、0 内容洞**。儿童式复述为「等待的旧回答删除，正在运行的只在 PREEMPTING 时中止，迟到的被边界挡住，已经交给设备的 2 秒收不回」。该结论不转成协调 verdict。
+- **机制与 drawer 矩阵**：`.bot/out/omni125-audit/report.json` 记录 **12 stage entries、64 states、8 deep entries、2 reduced states，`failures=[]`**，覆盖英中桌面、英中 360／390／430 px、direct／previous 和 reduced-motion。逐相核对路线、三个状态链、C 的位移、字号、出界、重叠和手机纵向预算；最低可见 SVG 字 **10.642519 CSS px**，手机 controls 最大底边 **824.640625 < 844**。drawer 的正文、公式、焦点、Tab／Escape 和横溢检查全过。负控把 A 的完整链换成旧断言，得到 **16 failures、exit=1**。
+- **硬门**：build **137 页**；transcript 连跑均 **9 steps、0 flags**，SHA-256 同为 `d80b310d798d356ba3f8d3ef53d9dd5cd047250dd5bdbcd4d293c6c8cdce8e7a`；英文整章与中文 Step 3 的 360／390／430 px mobile 均 **no layout breaks**；Step 3 readability **0 mechanical problems**；deep-check **ok（9 steps）**；zh-check **all clear**；`git diff --check` 与第 1 本受保护路径零 diff 通过。
+- **图像边界**：代表图 `.bot/out/omni125-audit/s3-en-1440-direct-p6.png`，中文手机和中间相在同目录。当前模型不支持 PNG 输入，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU 和全站回归未运行。
+- **环境与提交**：`node_modules` 原指向协调 checkout，已移除符号链接并在本树 `npm install`，package 文件未变。自起 4327 dev server 和本轮 Chrome 均在收尾关闭。复看运行 `npx astro dev --background`，打开 `http://localhost:4327/learning-sglang/omni/ch/12-full-duplex-strategies/?step=3`（端口以启动输出为准）。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-125 的 Ch.12 Step 3，先画完整 Session graph，再按旧 chunk 位置演示 DROP、PREEMPTING-only ABORT 和 FENCE BLOCK。
+独立复审首轮手机前态洞已修，最终 no must-fix；作者 12/12、24/24、0 内容洞、0 最终 DOM 显示洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；12 组动画矩阵、8 组 drawer、2 组 reduced 均零失败，负控 exit=1。
+截图 `.bot/out/omni125-audit/s3-en-1440-direct-p6.png`；当前模型不能读 PNG，真人目检和真实儿童冷读未跑。
+已推 `origin/tutorials`，本地页 `http://localhost:4327/learning-sglang/omni/ch/12-full-duplex-strategies/?step=3`（server 已关，复看命令见上）。下一单元 Omni-126。
+
+## lane k2 · 2026-12-13 23:55 · ML-157 Ch.27 Step 1：先算 row-parallel 部分积，再看 MLA 的四份历史
 
 - **起点与范围**：HEAD＝`2b5bc570`，工作树干净；只修 direction.md 指定的 **ML-157 / Ch.27 Step 1**，不改其他步、其他书或 `.bot/memory/`，也不重写在制 Ch.47。改动为组件、共享数字、双语 deep、双语出处、生成 transcript 和本报告。ML-157 保持开放，下一单元是 ML-158。
 - **舞台机制**：先用两卡 column-cut 对照四卡 row-cut，明确 column 留不同输出切片、row 才把激活部分积求和。`x=w=[1,2,3,4]` 逐相产生 `1,4,9,16`，得到 `1+4+9+16=30`；相加的是激活，不是权重，也不泛化成所有 TP 子层都归约。随后画出 `token A → one latent K/V → four rank copies`，用白话解释 latent 是压缩历史、query heads 是读历史的 attention 部分，最后把四个 1 GB 请求复制到四卡，得到 16 GB 实际 KV 对 4 GB 不同历史。复制只限 pinned head-sharded TP 路径。

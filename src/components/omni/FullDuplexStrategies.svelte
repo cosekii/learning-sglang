@@ -55,8 +55,8 @@
     caption: 'Three designs handle the same interruption. A streaming cascade separates recognition, language and speech services.',
     captionZh: '三种设计处理同一次打断。streaming cascade 让识别、语言模型和语音生成接力。',
   }, {
-    caption: 'The fence drops queued old work and blocks late chunks. Delivered audio stays outside its reach.',
-    captionZh: '删除边界清掉排队的旧工作，并挡住迟到 chunks。已交付声音不在这条边界内。',
+    caption: "The old chunk's position decides DROP, ABORT, or FENCE. Delivered audio cannot be recalled.",
+    captionZh: '旧 chunk 的位置决定删除、中止或拦截。已交付声音收不回。',
   }, {
     caption: 'Qwen keeps the smaller of delivered and played positions. Those 18 rows and the London correction feed the next answer.',
     captionZh: 'Qwen 取交付和播放位置的较小者。18 行旧回答和「伦敦」纠正一起生成下次回答。',
@@ -111,7 +111,21 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [300, 790, 885, 330, 330, 330, 760, 1170, 850][step] : [540, 590, 570, 610, 640, 640, 590, 700, 600][step]);
+  const H = $derived(phone ? [300, 790, 315, 330, 330, 330, 760, 1170, 850][step] : [540, 590, 660, 610, 640, 640, 590, 700, 600][step]);
+  const sessionRoute = [
+    { key: 'input', en: ['client', 'input'], zh: ['客户端', '输入'] },
+    { key: 'inbox', en: ['target', 'inbox'], zh: ['目标', 'inbox'] },
+    { key: 'append', en: ['append'], zh: ['append'] },
+    { key: 'owners', en: ['owners'], zh: ['owners'] },
+    { key: 'pacer', en: ['pacer'], zh: ['pacer'] },
+    { key: 'unread', en: ['unread', 'output'], zh: ['未读', '输出'] },
+    { key: 'connection', en: ['connection'], zh: ['连接'] },
+    { key: 'player', en: ['player'], zh: ['播放器'] },
+  ];
+  const sessionNodeActive = (key: string) =>
+    (phase >= 1 && ['inbox', 'append', 'pacer', 'unread'].includes(key)) ||
+    (phase >= 3 && key === 'owners') ||
+    (phase >= 6 && ['connection', 'player'].includes(key));
   const seconds = (ms: number) => (ms / 1000).toFixed(1);
   const fdbSamples = [
     { id: 'A', outcome: 'response', stopMs: DUPLEX_STOP_WAIT_MS, responseMs: DUPLEX_RESPONSE_WAIT_MS, gloss: 'finite stop and reply', glossZh: '停答和回应都有限' },
@@ -164,7 +178,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} class:small-text-13={[1, 2, 3, 4, 5, 6, 7, 8].includes(step)} class:compact-history={phone && [0, 3, 4, 5].includes(step)} class:compact-axis={phone && step === 0}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} class:small-text-13={[1, 2, 3, 4, 5, 6, 7, 8].includes(step)} class:compact-history={phone && [0, 2, 3, 4, 5].includes(step)} class:compact-axis={phone && step === 0}>
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       {#if step === 0}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Delivered is not heard' : 'Old reply: delivered is not heard', '旧回答：交付不等于听过')}</text>
@@ -287,91 +301,124 @@
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Different systems · not a benchmark' : 'Different models and services; this map does not compare their speed.', phone ? '不同系统 · 不比较速度' : '不同模型和服务；这张地图不比较速度。')}</text>
       {:else if step === 2}
-        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Fencing the old reply' : 'The graph fences the old reply', phone ? '图设一道删除边界' : '图给旧回答设一道删除边界')}</text>
-        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'fence = old work cannot pass' : 'interruption fence = a turn marker that old work cannot pass', phone ? '边界 = 旧工作不能越过' : '删除边界 = 标出旧回答，不让它的工作越过')}</text>
-        <text x={phone ? 18 : 30} y="79" class="label">{t(phone ? 'blue = old · orange = input · red = fence' : 'blue = old reply · orange = client input · red = fence', phone ? '蓝 = 旧回答 · 橙 = 输入 · 红 = 边界' : '蓝 = 旧回答 · 橙 = 客户端输入 · 红 = 删除边界')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 22 : 30} class="title">{t(phone ? 'Position → action' : 'Old reply: position decides the action', phone ? '位置决定怎么处理' : '旧回答：位置决定怎么处理')}</text>
         {#if !phone}
-          {#each [
-            { x: 30, w: 105, name: 'target inbox', name2: '', sub: 'waiting input', action: 'DROP', action2: '', pending: 'QUEUED', nameZh: '目标 inbox', name2Zh: '', subZh: '等待的输入', actionZh: '删除', action2Zh: '', pendingZh: '排队', at: 1 },
-            { x: 145, w: 105, name: 'unsent append', name2: '', sub: 'not submitted', action: 'DROP', action2: '', pending: 'QUEUED', nameZh: '未送出 append', name2Zh: '', subZh: '还没提交', actionZh: '删除', action2Zh: '', pendingZh: '排队', at: 2 },
-            { x: 260, w: 110, name: 'pacer', name2: 'unread queue', sub: 'output not sent', action: 'DROP', action2: '', pending: 'QUEUED', nameZh: 'pacer', name2Zh: '未读队列', subZh: '没送出的输出', actionZh: '删除', action2Zh: '', pendingZh: '排队', at: 3 },
-            { x: 380, w: 100, name: 'submitted', name2: '', sub: 'owners running', action: 'ABORT', action2: 'IF PREEMPTING', pending: 'RUNNING', nameZh: '已提交', name2Zh: '', subZh: 'owner 仍在运行', actionZh: '带 PREEMPT', action2Zh: '才中止', pendingZh: '运行中', at: 4 },
-          ] as box}
-            <g opacity={show(0)} style="transition: opacity 300ms">
-              <rect x={box.x} y="125" width={box.w} height="86" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text x={box.x + box.w / 2} y={box.name2 ? 148 : 156} text-anchor="middle" class="small strong">{t(box.name, box.nameZh)}</text>
-              {#if box.name2}
-                <text x={box.x + box.w / 2} y="170" text-anchor="middle" class="small strong">{t(box.name2, box.name2Zh)}</text>
-              {/if}
-              <text x={box.x + box.w / 2} y="196" text-anchor="middle" class="small">{t(box.sub, box.subZh)}</text>
-              {#if box.action2 && phase >= box.at}
-                <text x={box.x + box.w / 2} y="230" text-anchor="middle" class="result">{t(box.action, box.actionZh)}</text>
-                <text x={box.x + box.w / 2} y="250" text-anchor="middle" class="result">{t(box.action2, box.action2Zh)}</text>
-              {:else}
-                <text x={box.x + box.w / 2} y="239" text-anchor="middle" class="result">{phase >= box.at ? t(box.action, box.actionZh) : t(box.pending, box.pendingZh)}</text>
-              {/if}
-            </g>
+          <text x="30" y="55" class="label">{t('Session graph = the route between client input, stage owners and player', 'Session graph = 连接客户端输入、stage owner 和播放器的路线')}</text>
+          <text x="30" y="79" class="label">{t('blue = old reply · orange = client input · red = interrupt action or fence', '蓝 = 旧回答 · 橙 = 客户端输入 · 红 = 打断处理或边界')}</text>
+        {/if}
+        {#if !phone}
+          {#each sessionRoute as node, i}
+            {@const active = sessionNodeActive(node.key)}
+            <rect x={23 + i * 86} y="105" width="72" height="64" rx="8" fill={node.key === 'input' ? 'var(--gen-soft)' : active ? 'var(--accent-soft)' : 'var(--bg)'} stroke={node.key === 'input' ? 'var(--gen)' : active ? 'var(--accent)' : 'var(--line)'} style="transition: fill 300ms, stroke 300ms" />
+            <text x={59 + i * 86} y={node.en.length > 1 ? 132 : 143} text-anchor="middle" class="route">{t(node.en[0], node.zh[0])}</text>
+            {#if node.en.length > 1}
+              <text x={59 + i * 86} y="153" text-anchor="middle" class="route">{t(node.en[1], node.zh[1])}</text>
+            {/if}
+            {#if i < sessionRoute.length - 1}
+              <text x={102 + i * 86} y="143" text-anchor="middle" class="route">→</text>
+            {/if}
           {/each}
-          <g opacity={show(5)} style="transition: opacity 300ms">
-            <line x1="500" y1="105" x2="500" y2="370" stroke="var(--eos)" stroke-width="3" stroke-dasharray="7 5" />
-            <text x="500" y="101" text-anchor="middle" class="small strong">{t('FENCE', '边界')}</text>
-            <rect x="530" y="125" width="160" height="86" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="610" y="154" text-anchor="middle" class="small strong">{t('delivered = D', '已交付 = D')}</text>
-            <text x="610" y="181" text-anchor="middle" class="small">{t('connection took it', '连接已经取走')}</text>
-            <text x="610" y="239" text-anchor="middle" class="result">{t('CANNOT RECALL', '收不回来')}</text>
-            <rect x="530" y="292" width="160" height="65" rx="10" fill="var(--bg)" stroke="var(--eos)" />
-            <text x="610" y="319" text-anchor="middle" class="small strong">reply.delivered</text>
-            <text x="610" y="343" text-anchor="middle" class="result">D = {seconds(DUPLEX_DELIVERED_MS)} s</text>
-            <text x="360" y="415" text-anchor="middle" class="result">D − H = {DUPLEX_DELIVERED_UNPLAYED_MS} ms {t('outside the graph queues', '已在图的队列之外')}</text>
+          <text x="360" y="192" text-anchor="middle" class="small">{t('append = work request · owners = stage copies · pacer = send timer', 'append = 工作请求 · owners = stage 副本 · pacer = 发送计时器')}</text>
+          <text x="360" y="212" text-anchor="middle" class="small">{t('unread output = not taken by the connection', 'unread output = 连接还没有取走的输出')}</text>
+
+          <rect x="30" y="238" width="210" height="212" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="135" y="265" text-anchor="middle" class="small strong">{t('A · STILL QUEUED', 'A · 仍在队列')}</text>
+          <text x="135" y="287" text-anchor="middle" class="case-detail">{t('at the interrupt', '打断到来时')}</text>
+          <g opacity={show(1)} style="transition: opacity 300ms">
+            <rect x="50" y="306" width="170" height="42" rx="7" fill={phase >= 2 ? 'var(--bg)' : 'var(--accent-soft)'} stroke={phase >= 2 ? 'var(--eos)' : 'var(--accent)'} stroke-dasharray={phase >= 2 ? '5 3' : 'none'} style="transition: fill 300ms, stroke 300ms" />
+            <text x="135" y="332" text-anchor="middle" class="small">{t('old chunk · case A', '旧 chunk · 情况 A')}</text>
+            <text x="135" y="378" text-anchor="middle" class="result" fill={phase >= 2 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 2 ? t('DROP', '删除') : t('QUEUED', '排队')}</text>
+            <text x="135" y="406" text-anchor="middle" class="case-detail">{t('target inbox · unsent append', '目标 inbox · 未送出 append')}</text>
+            <text x="135" y="426" text-anchor="middle" class="case-detail">{t('pacer · unread output', 'pacer · 未读输出')}</text>
           </g>
+
+          <rect x="255" y="238" width="210" height="212" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="360" y="265" text-anchor="middle" class="small strong">{t('B · SUBMITTED TO OWNERS', 'B · 已提交给 owners')}</text>
+          <text x="360" y="287" text-anchor="middle" class="case-detail">{t('already running', '已经在运行')}</text>
+          <g opacity={show(3)} style="transition: opacity 300ms">
+            <rect x="275" y="306" width="170" height="42" rx="7" fill={phase >= 4 ? 'var(--bg)' : 'var(--accent-soft)'} stroke={phase >= 4 ? 'var(--eos)' : 'var(--accent)'} stroke-dasharray={phase >= 4 ? '5 3' : 'none'} style="transition: fill 300ms, stroke 300ms" />
+            <text x="360" y="332" text-anchor="middle" class="small">{t('old chunk · case B', '旧 chunk · 情况 B')}</text>
+            <text x="360" y="378" text-anchor="middle" class="result" fill={phase >= 4 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 4 ? t('ABORT', '中止') : t('RUNNING', '运行中')}</text>
+            <text x="360" y="406" text-anchor="middle" class="case-detail">PREEMPTING → ABORT</text>
+            <text x="360" y="426" text-anchor="middle" class="case-detail">{t('only PREEMPTING asks for abort', '只有 PREEMPTING 才请求中止')}</text>
+          </g>
+
+          <rect x="480" y="238" width="210" height="212" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="585" y="265" text-anchor="middle" class="small strong">{t('C · LATE OLD OUTPUT', 'C · 迟到的旧输出')}</text>
+          <text x="585" y="287" text-anchor="middle" class="case-detail">{t('after the interrupt', '打断之后')}</text>
           <g opacity={show(5)} style="transition: opacity 300ms">
-            <g transform={`translate(${phase >= 6 ? 60 : 0} 0)`} style="transition: transform 600ms">
-              <rect x="270" y="292" width="160" height="65" rx="10" fill="var(--accent-soft)" stroke={phase >= 6 ? 'var(--eos)' : 'var(--accent)'} style="transition: stroke 300ms" />
-              <text x="350" y="319" text-anchor="middle" class="small strong">{t('late old chunk', '迟到的旧 chunk')}</text>
-              <text x="350" y="343" text-anchor="middle" class="result">{phase >= 6 ? t('BLOCK', '挡住') : t('APPROACHING', '正在靠近')}</text>
+            <line x1="650" y1="304" x2="650" y2="354" stroke="var(--eos)" stroke-width="3" stroke-dasharray="6 4" />
+            <g transform={`translate(${phase >= 6 ? 25 : 0} 0)`} style="transition: transform 600ms">
+              <rect x="500" y="306" width="125" height="42" rx="7" fill="var(--accent-soft)" stroke={phase >= 6 ? 'var(--eos)' : 'var(--accent)'} style="transition: stroke 300ms" />
+              <text x="562" y="332" text-anchor="middle" class="small">{t('old chunk · C', '旧 chunk · C')}</text>
             </g>
+            <text x="585" y="378" text-anchor="middle" class="result" fill={phase >= 6 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 6 ? t('FENCE · BLOCK', '边界 · 挡住') : t('APPROACHING', '正在靠近')}</text>
+            <text x="585" y="406" text-anchor="middle" class="case-detail">{t('before unread output', '进入未读输出前')}</text>
+            <text x="585" y="426" text-anchor="middle" class="case-detail">{t('and the player', '和播放器')}</text>
           </g>
+
           <g opacity={show(6)} style="transition: opacity 300ms">
-            <rect x="30" y="292" width="205" height="65" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="132" y="319" text-anchor="middle" class="small strong">{t('client input · KEEP', '客户端输入 · 保留')}</text>
-            <text x="132" y="343" text-anchor="middle" class="small">“No, I meant London.”</text>
-            <text x="360" y="475" text-anchor="middle" class="small strong">{t('The graph also reports D so history can use the same cut.', '图还报告 D，让对话记录使用同一个切点。')}</text>
-            <text x="360" y="522" text-anchor="middle" class="result">{t('How many reply rows does Qwen keep?', 'Qwen 会保留旧回答的多少行？')}</text>
+            <rect x="30" y="474" width="330" height="66" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="195" y="500" text-anchor="middle" class="small strong">{t('client input · KEEP', '客户端输入 · 保留')}</text>
+            <text x="195" y="526" text-anchor="middle" class="small">“No, I meant London.”</text>
+            <rect x="380" y="474" width="310" height="66" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="535" y="500" text-anchor="middle" class="small strong">connection D = {seconds(DUPLEX_DELIVERED_MS)} s · {t('CANNOT RECALL', '收不回来')}</text>
+            <text x="535" y="526" text-anchor="middle" class="case-detail">player H = {seconds(DUPLEX_HEARD_MS)} s · {DUPLEX_DELIVERED_UNPLAYED_MS} ms {t('outside queues', '在队列之外')}</text>
+            <text x="360" y="570" text-anchor="middle" class="result">D − H = {DUPLEX_DELIVERED_UNPLAYED_MS} ms {t('outside the graph queues', '已在图的队列之外')}</text>
+            <text x="360" y="604" text-anchor="middle" class="small strong">{t('How many reply rows does Qwen keep?', 'Qwen 会保留旧回答的多少行？')}</text>
           </g>
         {:else}
-          {#each [
-            { y: 112, name: 'target inbox', sub: 'waiting old input', drop: true, nameZh: '目标 inbox', subZh: '等待的旧输入', at: 1 },
-            { y: 207, name: 'unsent append', sub: 'not submitted', drop: true, nameZh: '未送出 append', subZh: '还没提交', at: 2 },
-            { y: 302, name: 'pacer · unread queue', sub: 'output not sent', drop: true, nameZh: 'pacer · 未读队列', subZh: '没送出的输出', at: 3 },
-            { y: 397, name: 'submitted', sub: 'abort if preempting', drop: false, nameZh: '已提交', subZh: '带 preempt 才中止', at: 4 },
-          ] as box}
-            <g opacity={show(0)} style="transition: opacity 300ms">
-              <rect x="18" y={box.y} width="264" height="75" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text x="150" y={box.y + 30} text-anchor="middle" class="small strong">{t(box.name, box.nameZh)}{box.drop ? (phase >= box.at ? t(' · DROP', ' · 删除') : t(' · QUEUED', ' · 排队')) : ''}</text>
-              <text x="150" y={box.y + 56} text-anchor="middle" class="small">{!box.drop && phase < box.at ? t('running', '运行中') : t(box.sub, box.subZh)}</text>
-            </g>
-          {/each}
-          <g opacity={show(5)} style="transition: opacity 300ms">
-            <line x1="18" y1="520" x2="282" y2="520" stroke="var(--eos)" stroke-width="3" stroke-dasharray="7 5" />
-            <text x="150" y="544" text-anchor="middle" class="small strong">{phase >= 6 ? t('FENCE · late old chunks BLOCK', '边界 · 迟到旧 chunks 挡住') : t('FENCE · late old chunk APPROACHING', '边界 · 迟到旧 chunk 正在靠近')}</text>
-            <g transform={`translate(0 ${phase >= 6 ? 19 : 0})`} style="transition: transform 600ms">
-              <rect x="18" y="477" width="190" height="24" rx="6" fill="var(--accent-soft)" stroke={phase >= 6 ? 'var(--eos)' : 'var(--accent)'} style="transition: stroke 300ms" />
-              <text x="103" y="494" text-anchor="middle" class="small">{t('late old chunk', '迟到的旧 chunk')}</text>
-            </g>
-            <rect x="18" y="557" width="264" height="70" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="585" text-anchor="middle" class="small strong">{t('delivered = D · CANNOT RECALL', '已交付 = D · 收不回来')}</text>
-            <text x="150" y="611" text-anchor="middle" class="result">reply.delivered = {seconds(DUPLEX_DELIVERED_MS)} s</text>
+          <text x="18" y="42" class="case-detail">{t('Session graph · separate A/B/C · Step 1 D/H', 'Session graph · 独立情况 A/B/C · D、H 来自第 1 步')}</text>
+          <text x="18" y="60" class="case-detail">{t('blue = old · orange = input · red = interrupt', '蓝 = 旧回答 · 橙 = 输入 · 红 = 打断')}</text>
+          <text x="18" y="85" class="route" fill="var(--gen)">{t('client input', '客户端输入')}</text>
+          <text x="82" y="85" class="route">→</text>
+          <text x="94" y="85" class="route" fill={sessionNodeActive('inbox') ? 'var(--accent)' : 'var(--fg)'}>{t('target inbox', '目标 inbox')}</text>
+          <text x="166" y="85" class="route">→</text>
+          <text x="180" y="85" class="route" fill={sessionNodeActive('append') ? 'var(--accent)' : 'var(--fg)'}>append</text>
+          <text x="220" y="85" class="route">→</text>
+          <text x="240" y="85" class="route" fill={sessionNodeActive('owners') ? 'var(--accent)' : 'var(--fg)'}>owners</text>
+          <text x="18" y="109" class="route">↳</text>
+          <text x="34" y="109" class="route" fill={sessionNodeActive('pacer') ? 'var(--accent)' : 'var(--fg)'}>pacer</text>
+          <text x="66" y="109" class="route">→</text>
+          <text x="83" y="109" class="route" fill={sessionNodeActive('unread') ? 'var(--accent)' : 'var(--fg)'}>{t('unread output', '未读输出')}</text>
+          <text x="160" y="109" class="route">→</text>
+          <text x="175" y="109" class="route" fill={sessionNodeActive('connection') ? 'var(--accent)' : 'var(--fg)'}>{t('connection', '连接')}</text>
+          <text x="235" y="109" class="route">→</text>
+          <text x="255" y="109" class="route" fill={sessionNodeActive('player') ? 'var(--accent)' : 'var(--fg)'}>{t('player', '播放器')}</text>
+          <text x="150" y="128" text-anchor="middle" class="case-detail">{t('append = work request · owners = stage copies', 'append = 工作请求 · owners = stage 副本')}</text>
+          <text x="150" y="143" text-anchor="middle" class="case-detail">{t('pacer = send timer · unread output = not taken', 'pacer = 发送计时器 · 未读输出 = 还没取走')}</text>
+
+          <g opacity={show(1)} style="transition: opacity 300ms">
+            <rect x="18" y="149" width="264" height="34" rx="6" fill={phase >= 2 ? 'var(--bg)' : 'var(--accent-soft)'} stroke={phase >= 2 ? 'var(--eos)' : 'var(--accent)'} stroke-dasharray={phase >= 2 ? '5 3' : 'none'} />
+            <text x="26" y="163" class="case-detail" fill={phase >= 2 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 2 ? t('old A · QUEUED → DROP', '旧 A · 排队 → 删除') : t('old A · QUEUED', '旧 A · 排队')}</text>
+            <text x="26" y="177" class="case-detail">{t('inbox · append · pacer · unread', 'inbox · append · pacer · 未读')}</text>
           </g>
+          <g opacity={show(3)} style="transition: opacity 300ms">
+            <rect x="18" y="185" width="264" height="34" rx="6" fill={phase >= 4 ? 'var(--bg)' : 'var(--accent-soft)'} stroke={phase >= 4 ? 'var(--eos)' : 'var(--accent)'} stroke-dasharray={phase >= 4 ? '5 3' : 'none'} />
+            <text x="26" y="199" class="case-detail" fill={phase >= 4 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 4 ? t('old B · RUNNING → ABORT', '旧 B · 运行 → 中止') : t('old B · RUNNING', '旧 B · 运行')}</text>
+            <text x="26" y="213" class="case-detail">{t('owners · PREEMPTING only', 'owners · 仅 PREEMPTING')}</text>
+          </g>
+          <g opacity={show(5)} style="transition: opacity 300ms">
+            <rect x="18" y="221" width="264" height="34" rx="6" fill="var(--bg)" stroke="var(--line)" />
+            <line x1="165" y1="225" x2="165" y2="246" stroke="var(--eos)" stroke-width="2" stroke-dasharray="4 3" />
+            <g transform={`translate(${phase >= 6 ? 65 : 0} 0)`} style="transition: transform 600ms">
+              <rect x="24" y="225" width="68" height="18" rx="5" fill="var(--accent-soft)" stroke={phase >= 6 ? 'var(--eos)' : 'var(--accent)'} />
+              <text x="58" y="238" text-anchor="middle" class="case-detail">{t('old C', '旧 C')}</text>
+            </g>
+            <text x="178" y="238" class="case-detail" fill={phase >= 6 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 6 ? t('LATE → FENCE BLOCK', '迟到 → 边界挡住') : t('LATE', '迟到')}</text>
+            <text x="150" y="250" text-anchor="middle" class="case-detail">{t('before unread output + player', '进入未读输出和播放器前')}</text>
+          </g>
+
           <g opacity={show(6)} style="transition: opacity 300ms">
-            <rect x="18" y="647" width="264" height="62" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="673" text-anchor="middle" class="small strong">{t('client input · KEEP', '客户端输入 · 保留')}</text>
-            <text x="150" y="696" text-anchor="middle" class="small">“No, I meant London.”</text>
-            <text x="150" y="751" text-anchor="middle" class="result">D − H = {DUPLEX_DELIVERED_UNPLAYED_MS} ms</text>
-            <text x="150" y="781" text-anchor="middle" class="small">{t('outside the graph queues', '已在图的队列之外')}</text>
-            <text x="150" y="833" text-anchor="middle" class="small strong">{t('Next: Qwen history rows', '下一步：Qwen 保留多少行？')}</text>
+            <rect x="18" y="257" width="264" height="20" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="272" text-anchor="middle" class="case-detail">{t('client input · KEEP', '客户端输入 · 保留')} · “No, I meant London.”</text>
+            <text x="150" y="293" text-anchor="middle" class="case-detail">D {seconds(DUPLEX_DELIVERED_MS)} s: {t('no recall', '收不回')} · H {seconds(DUPLEX_HEARD_MS)} s · D−H {DUPLEX_DELIVERED_UNPLAYED_MS} ms {t('outside', '在队列外')}</text>
+            <text x="150" y="307" text-anchor="middle" class="case-detail">{t('How many reply rows does Qwen keep?', 'Qwen 会保留旧回答的多少行？')}</text>
           </g>
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'D uses Step 1 · no global undo' : 'D reuses Step 1. The graph fences old work; it does not undo client playback.', phone ? 'D 来自第 1 步 · 不是全局撤销' : 'D 沿用第 1 步。图隔离旧工作，不会撤销客户端已经播放的声音。')}</text>
+        {#if !phone}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed alternatives A/B/C · D and H reuse Step 1 · playback is not undone.', '构造的独立情况 A/B/C · D、H 沿用第 1 步 · 不撤销已播放声音。')}</text>
+        {/if}
       {:else if step === 3}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? '1 of 3 · Qwen3-Omni' : 'History repair · 1 of 3 · Qwen3-Omni', phone ? '1/3 · Qwen3-Omni' : '对话记录修复 · 1/3 · Qwen3-Omni')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'row = one saved token position' : 'row = one token position saved in thinker history', phone ? 'row = 记录里的一个 token 位置' : 'row = thinker 记录里保存的一个 token 位置')}</text>
@@ -856,6 +903,8 @@
   .small { font-size: 13px; fill: var(--fg); }
   .result { font-family: var(--mono); font-size: 15px; font-weight: 650; fill: var(--fg); }
   .code { font-family: var(--mono); font-size: 13px; fill: var(--fg); }
+  .route { font-size: 13px; fill: var(--fg); }
+  .case-detail { font-size: 13px; fill: var(--fg); }
   .strong { font-weight: 650; }
   @media (min-width: 901px) {
     .small-text-13 :global(.tag), .small-text-13 :global(.footnote) { font-size: 13px; }
@@ -867,5 +916,6 @@
     .label, .small { font-size: 12px; }
     .result { font-size: 12px; }
     .code { font-size: 12px; }
+    .route, .case-detail { font-size: 11px; }
   }
 </style>

@@ -73,17 +73,19 @@ Before any design changes its history, the Session graph removes old reply work 
 
 Sources: <code>docs/developer_reference/<wbr>full_duplex_guide.md:391-397,1582-1591,1622-1645</code>; Learning SGLang Ch. 21 Steps 1–2.
 
-## Step 3 · The interruption fence
+## Step 3 · Position decides the action
 
-> **In one line:** The Session graph deletes old work it still holds, blocks late old output and reports the delivered position.
+> **In one line:** The Session graph routes old work through known queues and owners, so the chunk's position at interruption determines its handling.
 
 ### On the stage
 
-- Blue boxes are copies of the interrupted reply at different positions. Their status changes from QUEUED or RUNNING to DROP or ABORT as the interrupt reaches them.
-- The target inbox and unsent appends lose matching old chunks. Already submitted appends are aborted when the interrupt preempts.
-- Output still in the pacer or unread client queue is dropped. A late old chunk moves up to the fence, then changes from APPROACHING to BLOCK so it cannot enter later output.
+- The route is `client input → target inbox → append → owners → pacer → unread output → connection → player`. An append is a work request. Owners are the stage copies that run it. The pacer times output delivery, and unread output has not been taken by the connection.
+- A, B and C are separate constructed cases for the old reply's chunk, not three successive events in one chunk's life. The case suffix keeps their identities distinct.
+- In case A, the old chunk is still queued. The graph drops matching chunks from the target inbox, unsent appends, the pacer or unread output, so its state changes from QUEUED to DROP.
+- In case B, the old chunk was already submitted and its owners are running it. Only a PREEMPTING interrupt names those submitted appends and asks every owner to ABORT them.
+- In case C, old output arrives after the interrupt. The retained interrupted-turn marker is the FENCE. The chunk moves toward it and changes from APPROACHING to BLOCK before it can enter unread output or reach the player.
 - The orange client correction stays. Interrupting a reply does not close the session or delete the new input.
-- `reply.delivered` reports `D = 2.0 s`. The 800 ms between D and H is already beyond the graph's queues.
+- `reply.delivered` reports `D = 2.0 s` at the connection. The player reports `H = 1.2 s`; the 800 ms between D and H is already beyond the graph's queues and cannot be recalled.
 
 ### What the fence does not mean
 

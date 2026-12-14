@@ -73,17 +73,19 @@ $$
 
 出处：<code>docs/developer_reference/<wbr>full_duplex_guide.md:391-397,1582-1591,1622-1645</code>；Learning SGLang 第 21 章第 1–2 步。
 
-## 第 3 步 · 删除边界
+## 第 3 步 · 位置决定怎么处理
 
-> **一句话：** Session graph 删掉仍由它保管的旧工作，挡住迟到的旧输出，并报告交付位置。
+> **一句话：** Session graph 让旧工作经过明确的队列和 owner，因此打断到来时 chunk 的位置决定处理方式。
 
 ### 图上是什么
 
-- 蓝框是被打断回答在不同位置的副本。interrupt 到达时，它们的状态从 QUEUED 或 RUNNING 变成 DROP 或 ABORT。
-- 目标 inbox 和未送出的 append 中，匹配的旧 chunk 会被删除。带 preempt 的 interrupt 还会中止已提交的 append。
-- 仍在 pacer 或未读客户端队列里的输出会被删除。迟到的旧 chunk 移到边界前，从 APPROACHING 变成 BLOCK，不能进入后续输出。
+- 路线是 `客户端输入 → 目标 inbox → append → owners → pacer → 未读输出 → 连接 → 播放器`。append 是工作请求，owners 是运行请求的 stage 副本，pacer 控制输出发送节奏，未读输出还没有被连接取走。
+- A、B、C 是同一个旧回答 chunk 的三个独立构造情况，不是一个 chunk 先后经历的三件事。情况后缀区分它们的身份。
+- 情况 A 中，旧 chunk 仍在队列。图从目标 inbox、未送出 append、pacer 或未读输出中删除匹配的 chunk，状态从 QUEUED 变成 DROP。
+- 情况 B 中，旧 chunk 已经提交，owners 正在运行它。只有带 PREEMPTING 的 interrupt 才会点名这些已提交 append，请每个 owner 执行 ABORT。
+- 情况 C 中，旧输出在打断后才到。图保留的被打断 turn 标记就是 FENCE。chunk 靠近它后从 APPROACHING 变成 BLOCK，不能进入未读输出或到达播放器。
 - 橙色的客户端纠正会保留。打断回答不会关闭 session，也不会删除新输入。
-- `reply.delivered` 报告 `D = 2.0 s`。D 与 H 之间的 800 ms 已经在图的队列之外。
+- 连接处的 `reply.delivered` 报告 `D = 2.0 s`，播放器报告 `H = 1.2 s`。D 与 H 之间的 800 ms 已经在图的队列之外，无法召回。
 
 ### 这条边界不代表什么
 
