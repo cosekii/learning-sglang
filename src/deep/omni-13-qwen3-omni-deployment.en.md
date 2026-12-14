@@ -308,8 +308,8 @@ After choosing a checkpoint and layout, more simultaneous speech requests may re
 
 - The running cap is the most requests a stage may process at once. It is a scheduler limit, not a measured completion rate.
 - Default speech keeps `image_encoder`, `audio_encoder`, thinker and code2wav on GPU 0. Its one talker uses GPU 1 and has a 32-request cap. Code2wav does not move to GPU 1 in this panel.
-- Replica2 keeps both encoders and the thinker on GPU 0, then runs a talker/code2wav pair on each of GPU 1 and GPU 2. GPU 1 holds pair `r0`; GPU 2 holds pair `r1`. Each talker still has a 32-request cap.
-- A replica means another talker/code2wav pair. The two pairs configure room for requests; they do not measure completed requests per second.
+- A replica pair is one `talker_ar + code2wav` working together. Replica2 keeps both encoders and the thinker on GPU 0, then runs two pairs: `r0` is the first pair on GPU 1, and `r1` is the second pair on GPU 2. Each talker still has a 32-request cap.
+- The two pairs configure room for requests; they do not measure completed requests per second.
 
 ### The numbers on the stage
 
@@ -322,7 +322,7 @@ After choosing a checkpoint and layout, more simultaneous speech requests may re
 
 Off the stage, the thinker default is 64 running requests. The process total is `5 unchanged + 2 talker_ar + 2 code2wav = 9`; the unchanged five are preprocessing, image encoder, audio encoder, thinker and decode. Each replica GPU declares `12.3% + 1.4% = 13.7%` for talker and code2wav. These facts do not appear on this slide.
 
-Caps come from `sglang_omni/models/qwen3_omni/stages.py:1276-1286` and `sglang_omni/models/qwen3_omni/config.py:37,454-496`. Placement, process counts and budgets come from `examples/configs/qwen3_omni_speech_replica2.yaml:1-42`. Default pairing keeps each request's codec stream on one GPU; a custom policy need not preserve `r0/r0` and `r1/r1` pairing.
+Caps come from `sglang_omni/models/qwen3_omni/stages.py:1276-1286` and `sglang_omni/models/qwen3_omni/config.py:37,454-496`. Placement, process counts and budgets come from `examples/configs/qwen3_omni_speech_replica2.yaml:1-42`. Default pairing keeps each request's code2wav stream on one GPU; a custom policy need not preserve `r0/r0` and `r1/r1` pairing.
 
 ### Next
 
@@ -336,7 +336,7 @@ The next step uses these two talkers to derive each code2wav process's own codec
 
 - A codec-state slot holds decoder state for one stream. Step 7 supplied the 32-request cap per talker.
 - Default speech has one talker, so its code2wav process configures `32 × 1 = 32` slots in its own pool.
-- In Replica2, both talkers feed each code2wav process's capacity calculation. Process `r0` configures `32 × 2 = 64` slots in its own pool. Process `r1` does the same in a separate pool. This sizes capacity; default pairing still routes each stream to only one codec.
+- In Replica2, both talkers feed each code2wav process's capacity calculation. Process `r0` configures `32 × 2 = 64` slots in its own pool. Process `r1` does the same in a separate pool. This sizes capacity; default pairing still routes each stream to only one code2wav process.
 - The two pools are not one deployment-wide pool. They configure room, not twice the throughput.
 
 ### Formula
@@ -361,7 +361,7 @@ A full pool does not reject a stream. That stream falls back to stateless decodi
 
 ### Boundaries and sources
 
-Slot computation: `sglang_omni/models/qwen3_omni/config.py:468-476` and `tests/unit_test/qwen3_omni/test_colocation_config.py:177-203`. Each expanded stage instance resolves factory arguments independently (`sglang_omni/pipeline/mp_runner.py:160-177`; `sglang_omni/config/runtime.py:44-61`), and each scheduler constructs its own pool (`components/code2wav_scheduler.py:1284-1299`). Default pairing keeps each request's codec stream on one GPU; a custom policy need not preserve `r0/r0` and `r1/r1` pairing.
+Slot computation: `sglang_omni/models/qwen3_omni/config.py:468-476` and `tests/unit_test/qwen3_omni/test_colocation_config.py:177-203`. Each expanded stage instance resolves factory arguments independently (`sglang_omni/pipeline/mp_runner.py:160-177`; `sglang_omni/config/runtime.py:44-61`), and each scheduler constructs its own pool (`components/code2wav_scheduler.py:1284-1299`). Default pairing keeps each request's code2wav stream on one GPU; a custom policy need not preserve `r0/r0` and `r1/r1` pairing.
 
 ### Next
 

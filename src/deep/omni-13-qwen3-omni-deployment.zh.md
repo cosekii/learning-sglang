@@ -309,8 +309,8 @@ BF16 是默认值。FP8 checkpoint 自带精度配置，`--dtype fp8` 不是选�
 
 - 运行上限是一个 stage 同时最多处理多少请求。它是 scheduler 限制，不是实测完成速度。
 - 默认语音把 `image_encoder`、`audio_encoder`、thinker 和 code2wav 留在 GPU 0。唯一的一个 talker 使用 GPU 1，上限为 32。这幅图里的 code2wav 没有移到 GPU 1。
-- replica2 把两个 encoder 和 thinker 留在 GPU 0，并在 GPU 1 和 GPU 2 各运行一对 talker 和 code2wav。GPU 1 放 `r0`，GPU 2 放 `r1`，每个 talker 的上限仍是 32。
-- 一个 replica 是另一对 talker 和 code2wav。两对副本配置的是请求容量，不是每秒完成多少请求。
+- 一个 replica pair 是共同工作的 `talker_ar + code2wav`。replica2 把两个 encoder 和 thinker 留在 GPU 0，再运行两对：`r0` 是 GPU 1 上的第一对，`r1` 是 GPU 2 上的第二对。每个 talker 的上限仍是 32。
+- 两对副本配置的是请求容量，不是每秒完成多少请求。
 
 ### 代入图上的数
 
@@ -323,7 +323,7 @@ BF16 是默认值。FP8 checkpoint 自带精度配置，`--dtype fp8` 不是选�
 
 图外事实：thinker 默认最多运行 64 个请求。进程总数是 `5 个不变 + 2 个 talker_ar + 2 个 code2wav = 9`，不变的五个是 preprocessing、image encoder、audio encoder、thinker 和 decode。每个副本 GPU 给 talker 和 code2wav 申报 `12.3% + 1.4% = 13.7%`。这些事实没有画在本步舞台上。
 
-上限来自 `sglang_omni/models/qwen3_omni/stages.py:1276-1286` 和 `sglang_omni/models/qwen3_omni/config.py:37,454-496`。位置、进程数和比例来自 `examples/configs/qwen3_omni_speech_replica2.yaml:1-42`。默认配对让每路 codec 留在一卡，自定义策略不保证 `r0/r0` 和 `r1/r1` 配对。
+上限来自 `sglang_omni/models/qwen3_omni/stages.py:1276-1286` 和 `sglang_omni/models/qwen3_omni/config.py:37,454-496`。位置、进程数和比例来自 `examples/configs/qwen3_omni_speech_replica2.yaml:1-42`。默认配对让每路 code2wav 流留在一卡，自定义策略不保证 `r0/r0` 和 `r1/r1` 配对。
 
 ### 接下来
 
@@ -337,7 +337,7 @@ BF16 是默认值。FP8 checkpoint 自带精度配置，`--dtype fp8` 不是选�
 
 - 一个 codec 状态位保存一路声音的 decoder 状态。第 7 步已经给出每个 talker 的 32 请求上限。
 - 默认语音只有一个 talker，所以它的 code2wav 进程配置 `32 × 1 = 32` 个状态位，自己独占这个状态池。
-- replica2 里，每个 code2wav 进程都按两个 talker 计算容量。`r0` 进程配置 `32 × 2 = 64` 个状态位，`r1` 进程也在另一个状态池里配置 64 位。这里说的是容量计算；默认配对仍把每路流交给一个 codec。
+- replica2 里，每个 code2wav 进程都按两个 talker 计算容量。`r0` 进程配置 `32 × 2 = 64` 个状态位，`r1` 进程也在另一个状态池里配置 64 位。这里说的是容量计算；默认配对仍把每路流交给一个 code2wav 进程。
 - 两个状态池不是全部署共享的大池。它们配置的是容量，不代表吞吐翻倍。
 
 ### 公式
@@ -362,7 +362,7 @@ $$
 
 ### 边界与出处
 
-状态位计算：`sglang_omni/models/qwen3_omni/config.py:468-476`；`tests/unit_test/qwen3_omni/test_colocation_config.py:177-203`。每个展开后的 stage 实例独立解析工厂参数（`sglang_omni/pipeline/mp_runner.py:160-177`；`sglang_omni/config/runtime.py:44-61`），每个 scheduler 各建一个状态池（`components/code2wav_scheduler.py:1284-1299`）。默认配对让每路 codec 留在一卡，自定义策略不保证 `r0/r0` 和 `r1/r1` 配对。
+状态位计算：`sglang_omni/models/qwen3_omni/config.py:468-476`；`tests/unit_test/qwen3_omni/test_colocation_config.py:177-203`。每个展开后的 stage 实例独立解析工厂参数（`sglang_omni/pipeline/mp_runner.py:160-177`；`sglang_omni/config/runtime.py:44-61`），每个 scheduler 各建一个状态池（`components/code2wav_scheduler.py:1284-1299`）。默认配对让每路 code2wav 流留在一卡，自定义策略不保证 `r0/r0` 和 `r1/r1` 配对。
 
 ### 接下来
 

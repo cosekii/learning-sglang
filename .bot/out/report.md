@@ -1,3 +1,18 @@
+## lane k1 · 2026-12-14 14:54 · Omni-133 Ch.13 Step 7：先解释 r0/r1，再展开两对语音副本
+
+- **起点与范围**：HEAD＝`dbef7126`，工作树干净；Omni-132 已推，本轮只修 **Omni-133 / Ch.13 Step 7** 及 Step 7→8 的同一 vocoder 名称接缝，不改其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript、定向审计、评分卡和本报告。类型为「修旧」。Omni-133 保持开放，下一单元 Omni-134。
+- **首次定义与统一名称**：台上在副本标签出现前写明 `r0 = first · r1 = second · replica pair = talker_ar + code2wav`；中文写明第一组和第二组。GPU 1 对应 r0，GPU 2 对应 r1，每个 talker 的 32 请求上限不变。vocoder 在 Step 7 与 Step 7→8 接缝统一称 `code2wav`，`codec_state_slots` 等技术字段不改；默认摆放、默认配对和容量不等于吞吐的含义保持原样。
+- **独立冷审**：general reviewer 对 Omni-133 范围终审 **GO、must-fix 0**。儿童式复述为「第二种部署增加一对 talker + code2wav：r0 是 GPU 1 的第一对，r1 是 GPU 2 的第二对；每个 talker 仍同时处理最多 32 个请求」。作者记录易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**；不转成协调 verdict，真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/omni133-step7/report.json` 为 **18 entries、50 stage states（含 2 reduced）、8 drawer states、failures=[]**，M=1/X=0。覆盖英中 × 1440／360／390／430 × direct／previous 的全部三相、reduced motion 和 drawer；逐相检查 r0/r1 身份、code2wav 名称、上限、文字几何、ARIA 和手机纵向预算。最低桌面字 **11.178879310344827 CSS px**，最低手机字 **10.760416666666666 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
+- **硬门**：build **137 页**；transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `988fc8b98bc90626f1d658884d1d1fd76bd378de899fbbe29c0b4ce86305e32e`；本章英文及 Step 7 中文 360／390／430 px mobile 均 **no layout breaks**；Step 7 readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/omni133-step7/zh-390-direct-p2.png`，同目录有英文桌面与中文手机全部相位、reduced motion 和 drawer 图。当前模型不能读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。检查使用本树 4923 dev server，轮末关闭。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-133 的 Ch.13 Step 7，首次解释 r0/r1 是两组 talker_ar + code2wav，并统一 vocoder 名称。
+独立 reviewer 终审 GO；本步 12/12、24/24、0＋0 洞，finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；18 组入口、50 组舞台与 8 组 drawer 状态零失败。
+截图 `.bot/out/omni133-step7/zh-390-direct-p2.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 Omni-134；本地页 `http://localhost:4923/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=7`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-14 14:38 · Omni-132 Ch.13 Step 5：先解释常量，再代入同一张 80 GB 构造卡
 
 - **起点与范围**：HEAD＝`e072842c`，工作树干净；Omni-131 已推，本轮只修 **Omni-132 / Ch.13 Step 5**，不改其他步、其他书或 `.bot/memory/`。改动为共享数字、组件、双语 deep、双语出处、生成 transcript、定向审计、评分卡和本报告。类型为「修旧」。Omni-132 保持开放，下一单元 Omni-133。

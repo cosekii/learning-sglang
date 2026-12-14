@@ -601,7 +601,7 @@
       {:else if step === 6}
         <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '4/5 · CAPACITY · ADD ONE SPEECH PAIR' : '4 of 5 · CAPACITY · ADD ONE TALKER + CODE2WAV PAIR', phone ? '4/5 · 容量 · 增加一对语音副本' : '4/5 · 容量 · 增加一对 TALKER + CODE2WAV')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">running cap = {t('most requests one stage works on at once', '一个 stage 同时最多处理的请求数')}</text>
-        <text x={phone ? 15 : 20} y="72" class="tag">replica = {t('another talker + code2wav pair', '另一对 talker + code2wav')}</text>
+        <text x={phone ? 15 : 20} y="72" class="tag">{t(phone ? 'r0=1st ·r1=2nd ·replica pair=talker_ar+code2wav' : 'r0 = first · r1 = second · replica pair = talker_ar + code2wav', 'r0=第一组 ·r1=第二组 ·replica pair=talker_ar+code2wav')}</text>
         <text x={phone ? 15 : 20} y="95" class="tag">{t(phone ? 'blue = talker or speech pair' : 'blue = talker or speech pair · white box = GPU 0 stages', phone ? '蓝 = talker 或语音副本对' : '蓝 = talker 或语音副本对 · 白框 = GPU 0 stages')}</text>
         {#if phone}
           <rect x="15" y="105" width="270" height="54" rx="9" fill="var(--bg)" stroke="var(--line)" />
@@ -639,12 +639,12 @@
               </g>
             {/each}
           {/if}
-          <text x={panel.x + 25} y={panel.y + (phone ? (panel.replica2 ? 320 : 250) : 315)} class="tag strong" opacity={!panel.replica2 || phase >= 2 ? 1 : 0} style="transition: opacity 350ms">{panel.replica2 ? t('two pairs · same cap per talker', '两对副本 · 每个 talker 上限相同') : t('one talker · codec stays on GPU 0', '一个 talker · codec 留在 GPU 0')}</text>
+          <text x={panel.x + 25} y={panel.y + (phone ? (panel.replica2 ? 320 : 250) : 315)} class="tag strong" opacity={!panel.replica2 || phase >= 2 ? 1 : 0} style="transition: opacity 350ms">{panel.replica2 ? t('two pairs · same cap per talker', '两对副本 · 每个 talker 上限相同') : t('one talker · code2wav stays on GPU 0', '一个 talker · code2wav 留在 GPU 0')}</text>
         {/each}
         {/if}
         {#if !phone}<text data-cap-summary x={W / 2} y="520" text-anchor="middle" class="tag strong" opacity={phase >= 2 ? 1 : 0.12} style="transition: opacity 350ms">{t('Caps configure room; they do not measure completed requests per second.', '上限配置容量，不测量每秒完成多少请求。')}</text>{/if}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('unchanged: preprocessing · 2 encoders · thinker · decode', '不变：preprocessing · 2 encoders · thinker · decode') : t('Unchanged: preprocessing · image_encoder · audio_encoder · thinker · decode', '不变：preprocessing · image_encoder · audio_encoder · thinker · decode')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Pairing keeps codec on one GPU; custom policies differ', '配对让 codec 留在一卡；自定义策略可能不同') : t('Default pairing keeps each codec stream on one GPU; a custom policy need not preserve it.', '默认配对让每路 codec 留在一卡；自定义策略不保证这种配对。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Pairing keeps code2wav on one GPU; custom policies differ', '配对让 code2wav 留在一卡；自定义策略可能不同') : t('Default pairing keeps each code2wav stream on one GPU; a custom policy need not preserve it.', '默认配对让每路 code2wav 流留在一卡；自定义策略不保证这种配对。')}</text>
       {:else if step === 7}
         <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '4/5 · CAPACITY · TWO CODEC POOLS' : '4 of 5 · CAPACITY · EACH CODE2WAV PROCESS OWNS A POOL', phone ? '4/5 · 容量 · 两个 CODEC 状态池' : '4/5 · 容量 · 每个 CODE2WAV 进程各有状态池')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">codec state slot = {t('saved decoder state for one stream', '一路声音保存的 decoder 状态')}</text>
@@ -706,7 +706,7 @@
         {/if}
         {#if !phone}<text data-pool-summary x={W / 2} y="580" text-anchor="middle" class="tag strong" opacity={phase >= 3 ? 1 : 0.12} style="transition: opacity 350ms">{t('Slots configure room; they do not double throughput.', '状态位配置容量，不代表吞吐翻倍。')}</text>{/if}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('Full pool: stateless left-context fallback', '状态池满：退回左侧上下文的无状态解码') : t('A full pool falls back to stateless left-context decoding; it does not reject the stream.', '状态池满时退回看左侧上下文的无状态解码，不会拒绝这路流。')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Capacity covers both; pairing routes to one', '容量覆盖两个 talker；配对只选一路') : t('Capacity covers both talkers; default pairing routes each stream to one codec.', '容量按两个 talker 计算；默认配对把每路流交给一个 codec。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Capacity covers both; pairing routes to one', '容量覆盖两个 talker；配对只选一路') : t('Capacity covers both talkers; default pairing routes each stream to one code2wav process.', '容量按两个 talker 计算；默认配对把每路流交给一个 code2wav 进程。')}</text>
       {:else if step === 8}
         <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '5/5 · EVIDENCE · HEALTH BEFORE SPEED' : '5 of 5 · EVIDENCE · HEALTH BEFORE SPEED', phone ? '5/5 · 证据 · 先能跑，再测速' : '5/5 · 证据 · 先确认能跑，再测快慢')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">readiness = {t('a startup health check, not a speed result', '启动健康检查，不是速度结果')}</text>

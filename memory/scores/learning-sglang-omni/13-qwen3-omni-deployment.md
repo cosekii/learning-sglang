@@ -1,5 +1,19 @@
 # 第 13 章评分卡 · Deploy and tune Qwen3-Omni
 
+## 2026-12-14 作者 scoped 复审 · Omni-133 Step 7
+
+**Scoped GO，不扩成其他步、全章或协调 verdict；Omni-133 保持开放。** 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 内容洞 / 显示洞 |
+|---|---:|---|---:|---:|
+| 7 | 12 | 第二种部署增加一对 talker + code2wav：r0 是 GPU 1 的第一对，r1 是 GPU 2 的第二对；每个 talker 仍同时处理最多 32 个请求。 | 24 | 0 / 0 |
+
+- 首次出现 `r0/r1` 前，台上就解释它们是第一、第二组 `talker_ar + code2wav` 副本对。vocoder 在 Step 7 与 Step 7→8 接缝统一称 `code2wav`，`codec_state_slots` 等技术字段不变。默认摆放、两对副本、32 请求上限、独立配对与容量非吞吐的含义均未改。
+- 独立 reviewer 终审 **GO、must-fix 0**，只按源码、transcript、DOM 与几何证据判断；不转成协调 verdict，真人儿童冷读未运行。
+- `.bot/out/omni133-step7/report.json`：**18 entries、50 stage states（含 2 reduced）、8 drawer states、failures=[]**，M=1/X=0。英中 × 1440／360／390／430 × direct／previous 全相位一致，r0/r1 身份、code2wav 名称和上限均通过。最低桌面字 **11.178879310344827 CSS px**，最低手机字 **10.760416666666666 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
+- build **137 页**；transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `988fc8b98bc90626f1d658884d1d1fd76bd378de899fbbe29c0b4ce86305e32e`；Step 7 readability **0 mechanical problems**；英中目标 mobile、deep-check、zh-check 和 `git diff --check` 全过。第 1 本受保护路径零 diff。
+- 当前模型不能读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。
+
 ## 2026-12-14 作者 scoped 复审 · Omni-132 Step 5
 
 **Scoped GO，不扩成其他步、全章或协调 verdict；Omni-132 保持开放。** 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
