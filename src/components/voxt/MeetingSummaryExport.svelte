@@ -131,7 +131,7 @@
     return () => timers.forEach(clearTimeout);
   });
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
-    [{ x: 15, y: 50, w: 270, h: 106 }, { x: 15, y: 160, w: 270, h: 32 }, { x: 15, y: 196, w: 270, h: 32 }, { x: 15, y: 248, w: 270, h: 14 }, { x: 15, y: 234, w: 270, h: 14 }, { x: 15, y: 260, w: 270, h: 14 }],
+    [{ x: 15, y: 50, w: 270, h: 106 }, { x: 15, y: 160, w: 270, h: 32 }, { x: 15, y: 196, w: 270, h: 32 }, { x: 15, y: 248, w: 270, h: 14 }, { x: 15, y: 234, w: 270, h: 14 }, { x: 15, y: 264, w: 270, h: 14 }],
     [{ x: 15, y: 64, w: 270, h: 180 }, { x: 15, y: 260, w: 270, h: 100 }, { x: 15, y: 372, w: 270, h: 100 }, { x: 15, y: 488, w: 270, h: 140 }, { x: 15, y: 644, w: 270, h: 76 }],
     [{ x: 15, y: 64, w: 270, h: 216 }, { x: 15, y: 282, w: 270, h: 52 }, { x: 15, y: 346, w: 270, h: 80 }, { x: 15, y: 440, w: 270, h: 100 }],
     [{ x: 15, y: 64, w: 270, h: 140 }, { x: 15, y: 64, w: 270, h: 140 }, { x: 15, y: 210, w: 270, h: 120 }, { x: 15, y: 350, w: 270, h: 100 }],
@@ -292,10 +292,10 @@
           <rect x="15" y="50" width="270" height="106" rx="10" fill="var(--bg)" stroke="var(--fg)" data-role="stored-panel" />
           <text x="30" y="64" class="label">{t('CONSTRUCTED = INVENTED HERE, NOT REAL', '存好的终稿 · 构造例（本章编的，非真实录音）')}</text>
           {#each meet as line, i}
-            <text x="30" y={78 + i * 13} class="mono">{line.span} · {line.raw.length > 17 ? line.raw.slice(0, 16) + '…' : line.raw}</text>
-            <text x="270" y={78 + i * 13} text-anchor="end" class="tagpill" fill={spColor(line.sp)}>{spName(line.sp)}</text>
+            <text x="30" y={78 + i * 14} class="mono">{line.span} · {line.raw.length > 17 ? line.raw.slice(0, 16) + '…' : line.raw}</text>
+            <text x="270" y={78 + i * 14} text-anchor="end" class="tagpill" fill={spColor(line.sp)}>{spName(line.sp)}</text>
           {/each}
-          <text x="30" y="146" class="detail" data-role="stored-motiv">{t('name may be misheard · no title or summary yet', '可能听错名字 · 还没有标题和总结')}</text>
+          <text x="30" y="150" class="detail" data-role="stored-motiv">{t('name may be misheard · no title or summary yet', '可能听错名字 · 还没有标题和总结')}</text>
           {#if phase >= 1}
             <rect x="15" y="160" width="270" height="32" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
             <text x="30" y="174" class="label blue">{t('CORRECT · runs by itself (no click)', '纠正 · 自己跑（不用点）')}</text>
@@ -313,7 +313,7 @@
             <text x={W / 2} y="256" text-anchor="middle" class="detail">{t('ASK · EXPORT · only when you click', '追问 · 导出 · 只有你点才做')}</text>
           {/if}
           {#if phase >= 5}
-            <text x={W / 2} y="268" text-anchor="middle" class="detail" data-role="trigger">{t('only after final pass · auto-summary switch on', '会后那一遍跑完、自动总结开关打开时才跑')}</text>
+            <text x={W / 2} y="272" text-anchor="middle" class="detail" data-role="trigger">{t('only after final pass · auto-summary switch on', '会后那一遍跑完、自动总结开关打开时才跑')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: manager_finalize.go.', '出处：manager_finalize.go。')}</text>
         {/if}

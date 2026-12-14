@@ -17530,3 +17530,26 @@ build 137、transcript 8 steps、mobile、zh-check、deep-check、readability �
 - **EVAL 记录（按 above 证据）**：R1 小学生复述（核心）现成立——EN: *The app fixes the wrong name and writes a summary by itself, but asking or saving waits for your click.*；ZH: 「电脑自己把名字改对、写总结，但问问题和存出来要我们自己点。」R2/R4/R5/R6=2；R3=2（本步新词 chain、constructed 均已现释）。易读分 **12/12**（R1 由两个模型正确分流支撑）；12 项维持 **23/24**（第 1 项动机为定性，记 1）。利旧项：**本步要点内容洞 0；前章术语覆盖未在本轮验证。**
 - **限制**：本模型无图像输入，PNG 未目检（几何/DOM 由 probe 断言）；冷读是两个本地模型角色扮演，**不是真人小孩**；真实儿童冷读未运行。全量 sequential 冷读（45 章、536 KB）本环境未跑。
 - **Voxt-151 修正已推，finding 保持开放待协调复审**。下一单元：**Voxt-152**。
+
+### 2026-12-14 06:24 d · Voxt-151 复审四：手机 Step 1 文字重叠
+
+- **复审缺陷**：终相 Step 1 手机 `ASK · EXPORT · only when you click`（y=256）与 `only after final pass · auto-summary switch on`（y=268）基线仅隔 12 SVG 单位，垂直相交 1.0875（360）、1.8875（390）、1.2875（430）CSS px；相邻 transcript 行（`:294-296`，y 间距 13）也相交 1.0114（360）、1.7115（390）。
+- **修法（不改字号、不加舞台高度）**：
+  - 手机 transcript 五行间距 `13 → 14` SVG 单位；motiv 行 `y=146 → 150`（面板仍 50–156）。
+  - 触发行 `y=268 → 272`，与 ASK 行间距 12 → 16 单位。
+  - Step 0 手机最后一个焦点帧 `y=260 → 264` 跟随触发行。
+  - 桌面、caption、H、字号均未变。
+- **probe 扩展**：`.bot/out/d151-verify.mjs` 现对 **8 组**（en/zh × 360/390/430 手机 + en/zh 桌面）在 `data-animation-step=0`、`phase==final==5`、counter `01 / 08` 后，取所有可见 SVG `<text>`（排除 foreignObject/defs/marker，按 display/visibility/opacity 过滤），两两用 `getBoundingClientRect()` 相交；按 `scripts/transcript.mjs:86-91` 的规则 `w>1 && h>1` 判失败，并记录 `maxH`，`maxH>1` 或任一对 `w>1&&h>1` 即退出非零。另保留标签语义（CONSTRUCTED/INVENTED/NOT (A) REAL；构造/本章编的/真实录音）与标签在面板/本 SVG 内的几何断言。
+- **复测（base `http://localhost:4326/learning-sglang`，直接 `?step=1` 终相）**：
+
+| 组 | 文本数 | overlaps | maxH | label→panel |
+|---|---|---|---|---|
+| en/zh-desktop | 30 | 0 | 0 | 桌面无 phone 面板，label→svg +292.02 / +518.86 |
+| en/zh-360 | 23 | 0 | 0 | +9.41 / +28.22 |
+| en/zh-390 | 23 | 0 | **0.54** | +10.27 / +30.84 |
+| en/zh-430 | 23 | 0 | 0 | +11.34 / +34.25 |
+
+  所有组 `w>1&&h>1` 的重叠为 0，最大垂直相交 0.54 px（<1）；原 1.0–1.9 px 的相交已消除，probe 退出 0。
+- **硬门复跑（`BOOK=voxt`，base 4326）**：`npm run build` 137 页；`BOOK=voxt ONLY=15 node scripts/transcript.mjs http://localhost:4326/learning-sglang` 8 steps 无 flag；`BOOK=voxt ONLY=15 STEP=1 LANG=en|zh node scripts/mobile.mjs …` 360/390/430 无 break；`BOOK=voxt ONLY=15 STEP=1 npm run readability` 0；`BOOK=voxt node scripts/deep-check.mjs 15` ok（**不带 BOOK 会查第 1 本**）；`BOOK=voxt ONLY=15 BASE=… node scripts/zh-check.mjs` all clear。
+- **限制**：本模型无图像输入，PNG 未目检（几何/DOM 由 probe 断言）；冷读仍为两个本地模型角色扮演（非真人小孩），current-only 术语覆盖未验证。截图与本地地址见本轮 summary。
+- **Voxt-151 重叠修复已推，finding 保持开放待协调复审**。下一单元：**Voxt-152**。
