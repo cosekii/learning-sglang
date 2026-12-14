@@ -119,19 +119,19 @@ The page can be lost and restored. Step 7 shows the three ways back.
 
 ## Step 7 · Getting the page back
 
-> **In one line:** A backup restores the page, a reset returns it to defaults, or deleting the row runs the setup guide again; every way forgets the model setups, and the keys stay in the Keychain.
+> **In one line:** A backup returns the page as it was, model setups and all; a reset or deleting the row start fresh and forget them; the keys stay in the Keychain in every case.
 
 ### On the stage
 
-- **Restore a backup:** quit Voxt, copy the backup files back, and the page returns as it was.
-- **Reset all settings** (Settings → Storage): the page becomes the defaults.
-- **Delete the `settings:app` row:** the setup guide runs again.
-- **Every way** forgets the language-model setups, and their keys stay in the Keychain.
+- **Restore a backup:** quit Voxt, copy the backup files back, and the page returns as it was, with the model setups the backup held.
+- **Reset all settings** (Settings → Storage): the page becomes the defaults, so the model setups are forgotten.
+- **Delete the `settings:app` row:** the setup guide runs again from an empty page, so the model setups are gone too.
+- **In all three** the keys stay in the Keychain, because they were never on the page.
 - The closing line says this is the one page behind every switch the book met. No question is left open for another chapter.
 
 ### In code
 
-The rollback paths are in `Voxt/docs/settings.md:53-56`: copy the backup back (quit first), use Settings → Storage → Reset all settings, or delete the row and let the setup guide run again; either way the language-model setups are forgotten and their keys stay in the Keychain. The finished-guide flag is `setup.done` in the same document (`docs/settings.md:343`).
+The rollback paths are in `Voxt/docs/settings.md:53-56`: copy the backup back (quit first), use Settings → Storage → Reset all settings, or delete the row and let the setup guide run again. The doc's "either way the language model setups are forgotten" covers the two no-backup paths, a reset or a deleted row; restoring a backup brings back whatever setups the backup held. In every case the keys stay in the Keychain. The finished-guide flag is `setup.done` in the same document (`docs/settings.md:343`).
 
 ### Next
 

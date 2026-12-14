@@ -38,8 +38,8 @@
     caption: 'Keys stay in the Keychain, not on the page. Four values can follow a shared file until Voxt is told to use its own.',
     captionZh: '钥匙放在钥匙串里，不在设置纸上。四个值可以跟着共享文件，直到 Voxt 改用自己的。',
   }, {
-    caption: 'A backup restores the page; deleting the row runs the setup guide again. Either way the model setups are forgotten, and their keys stay in the Keychain.',
-    captionZh: '有备份就整张纸恢复；删掉那一行，设置向导会重跑。两条路都会忘掉模型设置，钥匙仍留在钥匙串里。',
+    caption: 'A backup returns the page with its model setups; Reset all and Delete the row start fresh and forget them. All three leave the keys in the Keychain.',
+    captionZh: '有备份就把整张纸连同模型设置一起恢复；恢复全部设置和删掉那一行都从头开始，模型设置会忘掉。三条路都把钥匙留在钥匙串里。',
   }];
   const ariaLabels = [{
     en: 'The picture builds in order: a Settings window with five switches and a Shortcuts row. A second panel shows the same five values as one page, settings:app, and a database row labelled documents points at that page. The point: every switch is a slot on this one page, not a key of its own.',
@@ -60,8 +60,8 @@
     en: 'The picture builds in order: the page holds Voxt\'s own general.language "en" and its per-key switch family.follow["general.language"], true at first, so Voxt uses the shared value. Then the Keychain, holding the keys under llm.<id> and asr.<id>, never on the page. Then the shared ActNow settings.json, which the other apps on this Mac, not people, read; it holds general.language "zh-Hans". Last the switch on the page flips to false, so Voxt uses its own "en".',
     zh: '画面按顺序形成：这张纸上有 Voxt 自己的 general.language「en」，还有它自己的按每个键的开关 family.follow["general.language"]，先是 true，所以 Voxt 用共享值。然后是钥匙串，钥匙存在 llm.<id> 和 asr.<id> 下，从不写在纸上。然后是共享的 ActNow settings.json，同一台 Mac 上别的应用（不是人）也读它；里面有 general.language「zh-Hans」。最后纸上的开关翻成 false，Voxt 改用自己的「en」。',
   }, {
-    en: 'The picture builds in order: three ways back. A backup copied over the database restores the page. Reset all settings returns the page to defaults. Deleting the settings:app row makes the setup guide run again. Every way forgets the language-model setups, and every way leaves their keys in the Keychain. The chapter closes on the one page behind every switch the book met.',
-    zh: '画面按顺序形成：三条退路。把备份复制回数据库，整张纸恢复。恢复全部设置把纸变回默认。删掉 settings:app 那一行，设置向导会重跑。每条路都会忘掉语言模型设置，每条路都把钥匙留在钥匙串。本章收尾：这本书见过的每个开关，背后都是这一张纸。',
+    en: 'The picture builds in order: three ways back, each with its own result. A backup copied over the database returns the page as it was, including the model setups the backup held. Reset all settings returns the page to defaults, so the model setups are forgotten. Deleting the settings:app row makes the setup guide run again from empty, so the model setups are gone too. In all three the keys stay in the Keychain. The chapter closes on the one page behind every switch the book met.',
+    zh: '画面按顺序形成：三条退路，各有各的结果。把备份复制回数据库，整张纸连同备份里的模型设置原样回来。恢复全部设置把纸变回默认，模型设置就忘掉了。删掉 settings:app 那一行，设置向导从空白的纸重跑，模型设置也没了。三条路都把钥匙留在钥匙串。本章收尾：这本书见过的每个开关，背后都是这一张纸。',
   }];
 
   let step = $state(0);
@@ -79,7 +79,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const HEIGHTS = [620, 700, 680, 660, 700, 310, 680];
+  const HEIGHTS = [620, 700, 680, 660, 700, 310, 560];
   const H = $derived(phone ? HEIGHTS[step] : 560);
   const LP_PHONE = HEIGHTS.map((h) => h - 44);
 
@@ -587,41 +587,47 @@
             <text x="500" y="182" class="detail">{t('the setup guide runs again', '设置向导会重跑')}</text>
           {/if}
           {#if phase >= 3}
-            <rect x="16" y="380" width="688" height="68" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
-            <text x="34" y="406" class="label red">{t('EVERY WAY: MODEL SETUPS ARE FORGOTTEN', '每条路：模型设置都会忘掉')}</text>
-            <text x="34" y="432" class="detail">{t('their keys stay in the Keychain', '它们的钥匙仍留在钥匙串')}</text>
+            <rect x="16" y="380" width="220" height="60" rx="8" fill="var(--bg)" stroke="var(--accent)" />
+            <text x="32" y="404" class="label blue">{t('MODEL SETUPS RETURN', '模型设置回来了')}</text>
+            <text x="32" y="428" class="detail">{t('the backup’s own setups come back', '备份里的设置原样回来')}</text>
+            <rect x="250" y="380" width="218" height="60" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
+            <text x="266" y="404" class="label red">{t('MODEL SETUPS FORGOTTEN', '模型设置忘掉了')}</text>
+            <text x="266" y="428" class="detail">{t('defaults replace the page', '默认值替换整张纸')}</text>
+            <rect x="484" y="380" width="220" height="60" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
+            <text x="500" y="404" class="label red">{t('MODEL SETUPS FORGOTTEN', '模型设置忘掉了')}</text>
+            <text x="500" y="428" class="detail">{t('the guide starts from empty', '向导从空白开始')}</text>
           {/if}
           {#if phase >= 4}
-            <text x={W / 2} y="482" text-anchor="middle" class="detail">{t('That is the one page behind every switch this book met.', '这本书见过的每个开关，背后都是这一张纸。')}</text>
+            <text x={W / 2} y="466" text-anchor="middle" class="detail">{t('In all three, the keys stay in the Keychain.', '三条路都把钥匙留在钥匙串。')}</text>
+            <text x={W / 2} y="494" text-anchor="middle" class="detail">{t('That is the one page behind every switch this book met.', '这本书见过的每个开关，背后都是这一张纸。')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: docs/settings.md (Rolling back).', '出处：docs/settings.md（Rolling back）。')}</text>
         {:else}
           {#if phase >= 0}
-            <rect x="12" y="58" width="276" height="140" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <rect x="12" y="58" width="276" height="112" rx="8" fill="var(--bg)" stroke="var(--fg)" />
             <text x="28" y="82" class="label">{t('1 · RESTORE A BACKUP', '1 · 用备份恢复')}</text>
-            <text x="28" y="112" class="detail">{t('quit Voxt, then copy the backup back', '先退出 Voxt，再把备份复制回去')}</text>
-            <text x="28" y="140" class="detail">{t('the page comes back as it was', '这张纸原样回来')}</text>
+            <text x="28" y="108" class="detail">{t('quit Voxt, then copy the backup back', '先退出 Voxt，再把备份复制回去')}</text>
+            <text x="28" y="134" class="detail">{t('the page comes back as it was', '这张纸原样回来')}</text>
+            <text x="28" y="158" class="detail blue">{t('model setups from the backup return', '备份里的模型设置原样回来')}</text>
           {/if}
           {#if phase >= 1}
-            <rect x="12" y="208" width="276" height="110" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="28" y="232" class="label">{t('2 · RESET ALL', '2 · 恢复全部')}</text>
-            <text x="28" y="262" class="detail">{t('Settings → Storage', '设置 → 存储')}</text>
-            <text x="28" y="288" class="detail">{t('the page becomes defaults', '这张纸变回默认值')}</text>
+            <rect x="12" y="180" width="276" height="112" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="28" y="206" class="label">{t('2 · RESET ALL', '2 · 恢复全部')}</text>
+            <text x="28" y="232" class="detail">{t('Settings → Storage', '设置 → 存储')}</text>
+            <text x="28" y="256" class="detail">{t('the page becomes defaults', '这张纸变回默认值')}</text>
+            <text x="28" y="280" class="detail red">{t('model setups forgotten', '模型设置忘掉了')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="12" y="328" width="276" height="130" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="28" y="352" class="label">{t('3 · DELETE THE ROW', '3 · 删掉那一行')}</text>
-            <text x="28" y="382" class="mono">DELETE FROM documents</text>
-            <text x="28" y="404" class="mono">WHERE key='settings:app'</text>
-            <text x="28" y="432" class="detail">{t('the setup guide runs again', '设置向导会重跑')}</text>
-          {/if}
-          {#if phase >= 3}
-            <rect x="12" y="468" width="276" height="86" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
-            <text x="28" y="492" class="label red">{t('MODEL SETUPS ARE FORGOTTEN', '模型设置会忘掉')}</text>
-            <text x="28" y="520" class="detail">{t('their keys stay in the Keychain', '钥匙仍留在钥匙串')}</text>
+            <rect x="12" y="302" width="276" height="140" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="28" y="326" class="label">{t('3 · DELETE THE ROW', '3 · 删掉那一行')}</text>
+            <text x="28" y="352" class="mono">DELETE FROM documents</text>
+            <text x="28" y="374" class="mono">WHERE key='settings:app'</text>
+            <text x="28" y="398" class="detail">{t('the setup guide runs again', '设置向导会重跑')}</text>
+            <text x="28" y="422" class="detail red">{t('model setups forgotten', '模型设置忘掉了')}</text>
           {/if}
           {#if phase >= 4}
-            <text x="28" y="582" class="detail">{t('One page holds every switch this book met.', '这本书的每个开关，都在这张纸上。')}</text>
+            <text x={W / 2} y="464" text-anchor="middle" class="detail">{t('All three leave the keys in the Keychain.', '三条路都把钥匙留在钥匙串。')}</text>
+            <text x={W / 2} y="492" text-anchor="middle" class="detail">{t('One page holds every switch this book met.', '这本书的每个开关，都在这张纸上。')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: docs/settings.md.', '出处：docs/settings.md。')}</text>
         {/if}

@@ -17207,3 +17207,15 @@ build 137、transcript 8 steps、mobile、zh-check、deep-check、readability �
 - **洞与显示**：内容洞 0（四组冷读 Q1–Q4 正确、Q5 none）；最终显示洞 0（机械断言无重叠／出框／面板越界，字号 10.5 CSS px）。**四张 PNG 未经我目检**，真人与真实儿童冷读仍未跑。
 - **称谓修正**：第 5 章的 `127.0.0.1` 规则实际在第 5 章第 2 步，舞台与 deep／MDX 的引用改为「Ch. 5 Steps 1 and 2／第 5 章第 1、2 步」。
 - **硬门（改后复跑）**：build 137 页；transcript 5 steps 无 flag；mobile 英文全章与 `STEP=1 LANG=zh` 三宽 no layout breaks；zh-check all clear；deep-check 5 步 ok；readability 0；`git diff --check` 通过；第 1 本零 diff。证据 `.bot/out/voxt148-probe/{report,report-negative}.json`、`.bot/out/voxt148-coldread/{stage,coldread}.json`、`shots/setup-guide/`。
+
+## 2026-12-14 03:5x lane d · Voxt-149（Ch.26 `settings-page` Step 7 三种恢复路径被一句话覆盖）
+
+- 本轮单元：`Voxt-149（P1，settings-page Step 7 三种恢复路径被一句话覆盖）`。方向给的顺序里 Voxt-145～148 已有未审修复材料，按「不重复返工」跳过，取最老尚无修复的 Voxt-149。
+- 改动：桌面把原来一条 `EVERY WAY: MODEL SETUPS ARE FORGOTTEN` 换成三格结果，对齐三条路：`MODEL SETUPS RETURN · the backup's own setups come back`（accent 框，恢复备份把备份里的模型设置带回来）、`MODEL SETUPS FORGOTTEN · defaults replace the page`（恢复全部设置）、`MODEL SETUPS FORGOTTEN · the guide starts from empty`（删掉那一行从空白重跑）；下面一行 `In all three, the keys stay in the Keychain.` 收拢三条路的共同点，再保留原收尾句。手机把每条路的结果直接接在各自小卡里（恢复=accent「备份里的模型设置原样回来」，恢复全部/删行=red「模型设置忘掉了」），底部两行写「三条路都把钥匙留在钥匙串」「这本书的每个开关，都在这张纸上」。
+- caption 从「either way 忘掉模型设置」改成三条路各说各的：`A backup returns the page with its model setups; Reset all and Delete the row start fresh and forget them. All three leave the keys in the Keychain.`／「有备份就把整张纸连同模型设置一起恢复；恢复全部设置和删掉那一行都从头开始，模型设置会忘掉。三条路都把钥匙留在钥匙串里。」aria、双语 deep 第 7 步（一句话、图上、代码里）、MDX 英中出处段同步；代码里注明 source 文档的 “either way … forgotten” 只指没有备份的两条路（Reset／删行），备份恢复带回备份里原有的设置。
+- 依据：`Voxt/docs/settings.md:53-56`（`origin/main` 复核；原文 `Quit Voxt and copy the backup files back … Without a backup: … Reset all settings … delete the row …; the setup guide then runs again. Either way the language model setups are forgotten (their keys stay in the Keychain).`）。
+- 文件：`src/components/voxt/SettingsPage.svelte`、`src/deep/voxt-settings-page.{en,zh}.md`、`src/pages/voxt/ch/settings-page.mdx`、`transcript/voxt/settings-page.md`（重新生成）。第 1 本受保护路径零 diff。
+- 布局：桌面第 7 步 H 仍 560；手机第 7 步高度 680→560（三格结果并入各自小卡后不再需要旧底栏），`transcript` 7 steps 无 flag（无重叠、无出框、caption ≤3 行、脚注居中）、`mobile BOOK=voxt ONLY=26` 与 `STEP=7 LANG=zh` 三宽 `no layout breaks`、`git diff --check` 通过。
+- 硬门：`node scripts/transcript.mjs`（BOOK=voxt ONLY=26）**7 steps 无 flag**；`mobile` 全章与中文 Step 7 三宽通过；build **137 页**。R1／R3／R5／R6 与真实儿童冷读未跑，不写「易读 12/12」。**本模型不能读图**：en／zh 桌面与 390 手机四张 PNG 已生成在 `shots/voxt149/`，**未由我目检**。
+- 环境记录：本树 `node_modules` 是指向协调树 `~/code/learning-sglang/node_modules` 的只读符号链接，直接 `npm run build` 在写 `node_modules/.vite` 时报 EPERM，且 dev server 的 Vite `fs.allow` 拒绝真实路径下的 svelte client，页面不 hydrate。本轮未动符号链接、未在协调树操作：用一份临时未跟踪 `astro.config.lane.mjs`（只把 `vite.cacheDir` 指到本树）跑 build，然后用 `astro preview` 跑 transcript／mobile，收尾删除临时配置和缓存。下次仍会遇到同一 EPERM。
+- 下一单元：Voxt-150（meeting-summary-and-export Step 1 自动链缺少动机和触发点）。

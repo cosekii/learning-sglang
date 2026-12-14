@@ -25,7 +25,7 @@ Step 5 is normalization. `normalize` clamps window transparency to 5–15, snaps
 
 Step 6 is the other two stores. API keys and the ChatGPT sign-in live in the login Keychain, service `VoxtNew`, accounts `llm.<id>` and `asr.<id>`, never in the settings (`docs/settings.md:10`, `secrets.go:3-6`). Four values can follow the shared `ActNow/settings.json`, which the other apps on this Mac (not people) read: `general.language`, `network.proxy`, `network.hfEndpoints` and `models.root`; `family.follow` is a per-key switch stored in Voxt's own `settings:app` document, not in the shared file, and a missing key follows (`Voxt/internal/settings/family.go:21-50`, `docs/settings.md:60-69,354`). The stage's constructed key is `general.language`: own `"en"`, shared `"zh-Hans"`, so `follow: true` uses `"zh-Hans"` and flipping it to `false` switches the effective value to `"en"` (`docs/settings.md:64,69,78`). The shared file's own format is not covered here (`docs/settings.md:60`).
 
-Step 7 rolls back. A backup copied over the database restores the page; Settings → Storage → Reset all settings returns it to defaults; deleting the `settings:app` row makes the setup guide run again. Every way forgets the language-model setups, and their keys stay in the Keychain (`docs/settings.md:53-56`). The `setup.done` flag that runs the guide is part of the same document (`docs/settings.md:343`).
+Step 7 rolls back. A backup copied over the database restores the page, including the language-model setups it held; Settings → Storage → Reset all settings returns the page to defaults, and deleting the `settings:app` row makes the setup guide run again, both of which forget the language-model setups. The keys stay in the Keychain in every case (`docs/settings.md:53-56`). The `setup.done` flag that runs the guide is part of the same document (`docs/settings.md:343`).
 
 Constructed parts: the user's page, the bad edit, the clamp inputs and the three name examples. Real: the key `settings:app`, the read-once/write-whole rule, the type fallback, the unknown/missing/misspelled rules, the ranges, the two other stores and the rollback paths. Not drawn: the content of the settings tables beyond the five fields used here, and how the settings pages draw each row.
 
@@ -48,7 +48,7 @@ Voxt 设置页上的每个开关，都是同一份 JSON 文档里的一个字段
 
 第 6 步是另外两个存放处。API key 和 ChatGPT 登录在登录钥匙串里，service 是 `VoxtNew`，账号是 `llm.<id>` 和 `asr.<id>`，从不写进设置（`docs/settings.md:10`、`secrets.go:3-6`）。有四个值可以跟随共享的 `ActNow/settings.json`（同一台 Mac 上别的应用读它，不是人）：`general.language`、`network.proxy`、`network.hfEndpoints`、`models.root`；`family.follow` 是每个键各自的开关，存在 Voxt 自己的 `settings:app` 文档里，不在共享文件中；缺的键算跟随（`Voxt/internal/settings/family.go:21-50`、`docs/settings.md:60-69,354`）。舞台上的构造键是 `general.language`：自己的 `"en"`、共享的 `"zh-Hans"`，所以 `follow: true` 用 `"zh-Hans"`，翻成 `false` 后改用 `"en"`（`docs/settings.md:64,69,78`）。共享文件自己的格式这里不展开（`docs/settings.md:60`）。
 
-第 7 步是退路。把备份复制回数据库，整张纸恢复；设置 → 存储 → 恢复全部设置，纸变回默认；删掉 `settings:app` 那一行，设置向导会重跑。每条路都会忘掉语言模型设置，钥匙仍留在钥匙串（`docs/settings.md:53-56`）。让向导运行的 `setup.done` 也在同一份文档里（`docs/settings.md:343`）。
+第 7 步是退路。把备份复制回数据库，整张纸连同备份里的语言模型设置一起恢复；设置 → 存储 → 恢复全部设置，纸变回默认；删掉 `settings:app` 那一行，设置向导会重跑。后两条会忘掉语言模型设置；三条路都把钥匙留在钥匙串（`docs/settings.md:53-56`）。让向导运行的 `setup.done` 也在同一份文档里（`docs/settings.md:343`）。
 
 构造的部分：用户的纸、那个错误、夹紧的输入和三个名字例子。真的：`settings:app` 这个键、读一次／整份写回的规则、类型回退、不认识／缺／拼错的规则、范围、另外两个存放处和退路。没有画：这里五个字段以外的设置表内容，以及设置页怎样画每一行。
 
