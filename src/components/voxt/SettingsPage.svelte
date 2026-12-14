@@ -38,8 +38,8 @@
     caption: 'Keys stay in the Keychain, not on the page. Four values can follow a shared file until Voxt is told to use its own.',
     captionZh: '钥匙放在钥匙串里，不在设置纸上。四个值可以跟着共享文件，直到 Voxt 改用自己的。',
   }, {
-    caption: 'A backup returns the page with its model setups; Reset all and Delete the row start fresh and forget them. All three leave the keys in the Keychain.',
-    captionZh: '有备份就把整张纸连同模型设置一起恢复；恢复全部设置和删掉那一行都从头开始，模型设置会忘掉。三条路都把钥匙留在钥匙串里。',
+    caption: 'Restore returns the page and its model setups; Reset or Delete forget them. All three keep keys in the Keychain.',
+    captionZh: '备份恢复整张纸和模型设置；恢复全部或删行会忘掉。三条路都保留钥匙串里的钥匙。',
   }];
   const ariaLabels = [{
     en: 'The picture builds in order: a Settings window with five switches and a Shortcuts row. A second panel shows the same five values as one page, settings:app, and a database row labelled documents points at that page. The point: every switch is a slot on this one page, not a key of its own.',
@@ -572,12 +572,22 @@
             <text x="32" y="126" class="detail">{t('quit Voxt first', '先退出 Voxt')}</text>
             <text x="32" y="150" class="detail">{t('copy the backup files back', '把备份文件复制回去')}</text>
             <text x="32" y="182" class="detail">{t('the page comes back as it was', '这张纸原样回来')}</text>
+            {#if phase >= 3}
+              <rect x="16" y="380" width="220" height="60" rx="8" fill="var(--bg)" stroke="var(--accent)" />
+              <text x="32" y="404" class="label blue">{t('1 · MODEL SETUPS RETURN', '1 · 模型设置回来了')}</text>
+              <text x="32" y="428" class="detail">{t('the backup’s own setups come back', '备份里的设置原样回来')}</text>
+            {/if}
           {/if}
           {#if phase >= 1}
             <rect x="250" y="70" width="218" height="300" rx="8" fill="var(--bg)" stroke="var(--fg)" />
             <text x="266" y="94" class="label">{t('2 · RESET ALL', '2 · 恢复全部')}</text>
             <text x="266" y="126" class="detail">{t('Settings → Storage', '设置 → 存储')}</text>
             <text x="266" y="150" class="detail">{t('the page becomes defaults', '这张纸变回默认值')}</text>
+            {#if phase >= 3}
+              <rect x="250" y="380" width="218" height="60" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
+              <text x="266" y="404" class="label red">{t('2 · MODEL SETUPS FORGOTTEN', '2 · 模型设置忘掉了')}</text>
+              <text x="266" y="428" class="detail">{t('defaults replace the page', '默认值替换整张纸')}</text>
+            {/if}
           {/if}
           {#if phase >= 2}
             <rect x="484" y="70" width="220" height="300" rx="8" fill="var(--bg)" stroke="var(--fg)" />
@@ -585,17 +595,11 @@
             <text x="500" y="126" class="mono">DELETE FROM documents</text>
             <text x="500" y="150" class="mono">WHERE key='settings:app'</text>
             <text x="500" y="182" class="detail">{t('the setup guide runs again', '设置向导会重跑')}</text>
-          {/if}
-          {#if phase >= 3}
-            <rect x="16" y="380" width="220" height="60" rx="8" fill="var(--bg)" stroke="var(--accent)" />
-            <text x="32" y="404" class="label blue">{t('MODEL SETUPS RETURN', '模型设置回来了')}</text>
-            <text x="32" y="428" class="detail">{t('the backup’s own setups come back', '备份里的设置原样回来')}</text>
-            <rect x="250" y="380" width="218" height="60" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
-            <text x="266" y="404" class="label red">{t('MODEL SETUPS FORGOTTEN', '模型设置忘掉了')}</text>
-            <text x="266" y="428" class="detail">{t('defaults replace the page', '默认值替换整张纸')}</text>
-            <rect x="484" y="380" width="220" height="60" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
-            <text x="500" y="404" class="label red">{t('MODEL SETUPS FORGOTTEN', '模型设置忘掉了')}</text>
-            <text x="500" y="428" class="detail">{t('the guide starts from empty', '向导从空白开始')}</text>
+            {#if phase >= 3}
+              <rect x="484" y="380" width="220" height="60" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
+              <text x="500" y="404" class="label red">{t('3 · MODEL SETUPS FORGOTTEN', '3 · 模型设置忘掉了')}</text>
+              <text x="500" y="428" class="detail">{t('the guide starts from empty', '向导从空白开始')}</text>
+            {/if}
           {/if}
           {#if phase >= 4}
             <text x={W / 2} y="466" text-anchor="middle" class="detail">{t('In all three, the keys stay in the Keychain.', '三条路都把钥匙留在钥匙串。')}</text>

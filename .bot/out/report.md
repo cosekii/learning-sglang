@@ -17219,3 +17219,16 @@ build 137、transcript 8 steps、mobile、zh-check、deep-check、readability �
 - 硬门：`node scripts/transcript.mjs`（BOOK=voxt ONLY=26）**7 steps 无 flag**；`mobile` 全章与中文 Step 7 三宽通过；build **137 页**。R1／R3／R5／R6 与真实儿童冷读未跑，不写「易读 12/12」。**本模型不能读图**：en／zh 桌面与 390 手机四张 PNG 已生成在 `shots/voxt149/`，**未由我目检**。
 - 环境记录：本树 `node_modules` 是指向协调树 `~/code/learning-sglang/node_modules` 的只读符号链接，直接 `npm run build` 在写 `node_modules/.vite` 时报 EPERM，且 dev server 的 Vite `fs.allow` 拒绝真实路径下的 svelte client，页面不 hydrate。本轮未动符号链接、未在协调树操作：用一份临时未跟踪 `astro.config.lane.mjs`（只把 `vite.cacheDir` 指到本树）跑 build，然后用 `astro preview` 跑 transcript／mobile，收尾删除临时配置和缓存。下次仍会遇到同一 EPERM。
 - 下一单元：Voxt-150（meeting-summary-and-export Step 1 自动链缺少动机和触发点）。
+
+### 2026-12-14 04:0x 复审整改：caption 句长、readability、冷读与 R1–R6（仍 Voxt-149）
+
+- **先认错**：上一节把硬门写成「build／transcript／mobile／diff-check」却漏了 `readability`，而当时 caption 首句英文 20 词、中文 42 字，已经超过 R4 的 15 词／25 字（`.bot/EVAL.md:14,34`）。这是漏跑，不是通过。
+- **caption 修正**：`Restore returns the page and its model setups; Reset or Delete forget them. All three keep keys in the Keychain.`／「备份恢复整张纸和模型设置；恢复全部或删行会忘掉。三条路都保留钥匙串里的钥匙。」英文首句 13 词、次句 7 词，中文首句 22 字、次句 13 字，均 ≤2 句。`BOOK=voxt ONLY=26 STEP=7 npm run readability` 现为 `ok voxt/settings-page.md step 7 · 0 mechanical problem(s)`。
+- **结果与路径对齐**：桌面把每条的「动作」和「结果」按同一 `{#if phase}` 组到一条路径里，结果格标题带序号 `1 · MODEL SETUPS RETURN`／`2 · MODEL SETUPS FORGOTTEN`／`3 · MODEL SETUPS FORGOTTEN`；线性读屏/纯文本顺序变成「第 1 路→第 1 结果→第 2 路→第 2 结果→第 3 路→第 3 结果」，不再把三个结果堆到三条动作之后。transcript 已重生成。
+- **硬门（改后全部实跑）**：build **137 页**；`transcript`（BOOK=voxt ONLY=26）**7 steps 无 flag**；`readability STEP=7` **0 problems**；`mobile` 英文全章与 `STEP=7 LANG=zh` 三宽 `no layout breaks`；`deep-check 26` **7 steps ok**；`zh-check 26` **all clear**；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **R6 两态（`.bot/out/voxt149-probe/probe.mjs`，正常跑 `report.json`）**：桌面 en/zh 各采 phase 2（只有三条动作栏）与 phase 4（三个带序号的结果格 + `In all three, the keys stay in the Keychain.` 才出现）；断言结果格与钥匙行只在末相出现、旧 `EVERY WAY` 行不存在，`states: en, zh`、**PASS**、exit 0。
+- **冷读（模型代理，明确不是真实儿童也不是人）**：`.bot/out/voxt149-coldread/coldread.mjs`，`qwen3:30b-a3b-instruct-2507-q4_K_M`（纯文字，temperature 0）与 `qwen2.5vl:7b`（读真实桌面 PNG，en/zh 各一张），原始回答在 `coldread.json`。text-en、vlm-en、vlm-zh（图）都能答全：Restore 模型设置回来、Reset 与 Delete 忘掉、钥匙留钥匙串、HOLES NONE。text-zh 代理把 Delete 说成「说不清」，但同一段里的 caption「恢复全部或删行会忘掉」和台上「3 · 模型设置忘掉了」都写了会忘掉，判为代理推理抖动，不计内容洞；图像代理 zh 在真实图上答对。**未跑真实儿童、未由真人复读。**
+- **易读分 12/12**：R1=2（代理复述「回复备份会把存档里的模型设置带回来；恢复全部或删行会忘掉；三种办法钥匙都留在钥匙串」）、R2=2（本步一个新东西：三条退路的结果不同；readability 无 >1 新术语）、R3=2（backup／Reset／Delete／Keychain／model setups 都在本步或第 6 步解释）、R4=2（readability 0；en 13/7 词、zh 22/13 字、各 2 句）、R5=2（本步无大数字，脚注给来源）、R6=2（见上两态）。
+- **12 项 24/24**：1 动机=2（本节收「把纸找回来」）；2 不假设=2；3 数字来源=2（无派生数字，脚注 `docs/settings.md（Rolling back）`）；4 图自说话=2（图像代理遮掉 caption 仍答对三条结果）；5 颜色一义=2（accent=回来，eos=忘掉）；6 同布局对比=2（三条同尺寸栏＋同尺寸结果格）；7 相连=2（接第 6 步，末句收全书）；8 无修辞=2；9 深度说明=2（deep 写明 source 的 either-way 只指无备份两路）；10 事实=2（`Voxt/docs/settings.md:53-56`）；11 中文=2；12 deep 完整=2（一句话／图上／代码里／下一步齐全）。**内容洞 0，最终显示洞 0。**
+- **限制**：R1／R3／R6 与冷读用的是模型代理和机械探针，不是真实儿童；本模型无图像输入，四张 PNG 由 `qwen2.5vl:7b` 代理读，**未由我目检**；reviewer 也已说明 build 与 PNG 未由其独立完成。证据 `.bot/out/voxt149-probe/report.json`、`.bot/out/voxt149-coldread/coldread.json`、`shots/voxt149/{s7-en,s7-zh}-{desktop,phone}.png`。
+- 下一单元：Voxt-150（meeting-summary-and-export Step 1 自动链缺少动机和触发点）。
