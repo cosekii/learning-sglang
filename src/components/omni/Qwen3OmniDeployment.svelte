@@ -135,7 +135,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [256, 820, 325, 560, 930, 850, 850, 980, 1050, 980][step] : [560, 600, 700, 480, 560, 600, 580, 650, 650, 680][step]);
+  const H = $derived(phone ? [256, 820, 325, 560, 290, 850, 850, 980, 1050, 980][step] : [560, 600, 700, 480, 560, 600, 580, 650, 650, 680][step]);
   const budgetSegments = [
     ...COLOCATED_STAGE_SHARES.flatMap((stage) => stage.name === 'thinker' ? [
       { name: 'thinker AR', percent: QWEN_THINKER_EFFECTIVE_AR_PERCENT, kind: 'stage' },
@@ -493,54 +493,57 @@
         <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '2/5 · PLACEMENT · FIX THE OVERFLOW' : '2 of 5 · PLACEMENT · FIX THE OVERFLOW', phone ? '2/5 · 摆卡 · 修复超出' : '2/5 · 摆卡 · 修复显存超出')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">{t('context cap = the token limit used to size this KV example', 'context 上限 = 这份 KV 算例使用的 token 上限')}</text>
         <text x={phone ? 15 : 20} y="72" class="tag">{t('blue = stays on GPU 0 · orange = talker · red = overflow', '蓝 = 留在 GPU 0 · 橙 = talker · 红 = 超出显卡')}</text>
-        <text x={phone ? 15 : 20} y="95" class="tag">{t('all four bars: 0–90 GB · dashed line = 80 GB card', '四根柱共用 0–90 GB · 虚线 = 80 GB 显卡')}</text>
-        <text x={phone ? 15 : 20} y="126" class="tag">{t('thinker weights', 'thinker 权重')} = {QWEN_VIDEO_TEST_THINKER_PARAMS_B}B × 2 B = {QWEN_VIDEO_TEST_THINKER_WEIGHT_GB.toFixed(1)} GB</text>
+        <text x={phone ? 15 : 20} y="95" class="tag">{t(phone ? 'one bar at a time: 0–90 GB · dashed = 80 GB card' : 'all four bars: 0–90 GB · dashed line = 80 GB card', phone ? '一次一根柱：0–90 GB · 虚线 = 80 GB 显卡' : '四根柱共用 0–90 GB · 虚线 = 80 GB 显卡')}</text>
         {#if phone}
-          <text x="15" y="151" class="tag">{t('video reserve', '视频预留')} {QWEN_VIDEO_TEST_ENCODER_RESERVE_GB.toFixed(1)} + {t('other stages', '其他 stages')} {QWEN_VIDEO_TEST_OTHER_STAGES_GB.toFixed(1)} = {(QWEN_VIDEO_TEST_ENCODER_RESERVE_GB + QWEN_VIDEO_TEST_OTHER_STAGES_GB).toFixed(1)} GB</text>
-          <text x="15" y="176" class="tag">{t('held back', '比例外预留')} {QWEN_VIDEO_TEST_HELD_BACK_GB.toFixed(1)} + talker {QWEN_VIDEO_TEST_TALKER_GB.toFixed(1)} = {(QWEN_VIDEO_TEST_HELD_BACK_GB + QWEN_VIDEO_TEST_TALKER_GB).toFixed(1)} GB</text>
-          <text x="15" y="201" class="tag">{t('before KV', 'KV 前合计')} = {QWEN_VIDEO_TEST_THINKER_WEIGHT_GB.toFixed(1)} + {(QWEN_VIDEO_TEST_ENCODER_RESERVE_GB + QWEN_VIDEO_TEST_OTHER_STAGES_GB).toFixed(1)} + {(QWEN_VIDEO_TEST_HELD_BACK_GB + QWEN_VIDEO_TEST_TALKER_GB).toFixed(1)} = {QWEN_VIDEO_TEST_BEFORE_KV_GB.toFixed(1)} GB</text>
-          <text x="15" y="226" class="tag">{t(`each before total = ${QWEN_VIDEO_TEST_BEFORE_KV_GB.toFixed(1)} + panel KV`, `每个移卡前合计 = ${QWEN_VIDEO_TEST_BEFORE_KV_GB.toFixed(1)} + 本栏 KV`)}</text>
+          {@const example = videoMemoryExamples[phase >= 3 ? 1 : 0]}
+          {@const after = phase >= (phase >= 3 ? 4 : 2)}
+          <text x="15" y="118" class="tag">{QWEN_VIDEO_TEST_THINKER_PARAMS_B}B × 2 B = {QWEN_VIDEO_TEST_THINKER_WEIGHT_GB.toFixed(1)} · {t('fixed', '固定项')} = 4.0 + 4.8 + 4.8 + 8.0 = 21.6</text>
+          <text x="15" y="140" class="tag">{t('before KV', 'KV 前')} = 61.0 + 21.6 = 82.6 · {t('each total = 82.6 + KV', '每个合计 = 82.6 + KV')}</text>
+          <g opacity={phase >= 1 ? 1 : 0.12} style="transition: opacity 450ms">
+            <text x="15" y="164" class="tag strong">{example.kind === 'fix' ? t(`CHOSEN FIX → STEP 10 · ${example.tokens.toLocaleString('en-US')} tokens`, `选择的修复 → 第 10 步 · ${example.tokens.toLocaleString('en-US')} tokens`) : t(`${example.label} · ${example.tokens.toLocaleString('en-US')} tokens`, `${example.labelZh} · ${example.tokens.toLocaleString('en-US')} tokens`)}</text>
+            <text x="15" y="186" class="tag">KV = {example.tokens.toLocaleString('en-US')} × {QWEN_VIDEO_TEST_KV_KB_PER_TOKEN} KB = {example.kv.toFixed(6)} GB</text>
+            <rect x="15" y="198" width={example.remaining / 90 * 240} height="18" rx="5" fill="var(--accent)" style="transition: width 700ms" />
+            {#if !after}<rect x={15 + example.remaining / 90 * 240} y="198" width={QWEN_VIDEO_TEST_TALKER_GB / 90 * 240} height="18" rx="5" fill="var(--gen)" />{/if}
+            {#if (after ? example.remaining : example.total) > QWEN_VIDEO_TEST_CARD_GB}
+              <rect x={15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 240} y="198" width={(after ? example.remaining - QWEN_VIDEO_TEST_CARD_GB : example.overflow) / 90 * 240} height="18" fill="var(--eos)" fill-opacity="0.65" />
+            {/if}
+            <line data-phone-card-limit x1={15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 240} y1="192" x2={15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 240} y2="222" stroke="var(--text)" stroke-dasharray="4 3" />
+            <text x="15" y="228" class="tag strong">{after ? t('AFTER · TALKER → GPU 1', '移卡后 · TALKER → GPU 1') : t('BEFORE · ALL ON GPU 0', '移卡前 · 全部在 GPU 0')}{example.kind === 'fix' && after ? t(' · default over = 0.891456 GB', ' · 默认超出 0.891456 GB') : ''}</text>
+            <text x="15" y="246" class="tag">{after ? example.kind === 'fix' ? `${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(6)}−${QWEN_VIDEO_TEST_KV_REDUCTION_GB.toFixed(6)}=${example.remaining.toFixed(6)} GB` : `${example.total.toFixed(6)}−${QWEN_VIDEO_TEST_TALKER_GB.toFixed(1)}=${example.remaining.toFixed(6)} GB` : `${example.total.toFixed(6)}−${QWEN_VIDEO_TEST_CARD_GB}=${example.overflow.toFixed(6)} GB ${t('over', '超出')}`}</text>
+            {#if after}<text x="15" y="264" class="tag">{example.remaining <= QWEN_VIDEO_TEST_CARD_GB ? `${QWEN_VIDEO_TEST_CARD_GB}−${example.remaining.toFixed(6)}=${(QWEN_VIDEO_TEST_CARD_GB - example.remaining).toFixed(6)} GB ${t('free', '空余')}` : `${example.remaining.toFixed(6)}−${QWEN_VIDEO_TEST_CARD_GB}=${(example.remaining - QWEN_VIDEO_TEST_CARD_GB).toFixed(6)} GB ${t('over', '超出')}`}</text>{/if}
+          </g>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed bounds · not measured memory', '构造下限 · 不是实测显存')}</text>
         {:else}
+          <text x="20" y="126" class="tag">{t('thinker weights', 'thinker 权重')} = {QWEN_VIDEO_TEST_THINKER_PARAMS_B}B × 2 B = {QWEN_VIDEO_TEST_THINKER_WEIGHT_GB.toFixed(1)} GB</text>
           <text x="20" y="151" class="tag">{t('video reserve', '视频预留')} {QWEN_VIDEO_TEST_ENCODER_RESERVE_GB.toFixed(1)} + {t('other stages', '其他 stages')} {QWEN_VIDEO_TEST_OTHER_STAGES_GB.toFixed(1)} + {t('held back', '比例外预留')} {QWEN_VIDEO_TEST_HELD_BACK_GB.toFixed(1)} + talker {QWEN_VIDEO_TEST_TALKER_GB.toFixed(1)} = {(QWEN_VIDEO_TEST_BEFORE_KV_GB - QWEN_VIDEO_TEST_THINKER_WEIGHT_GB).toFixed(1)} GB</text>
           <text x="20" y="176" class="formula">{t('before KV', 'KV 前合计')} = {QWEN_VIDEO_TEST_THINKER_WEIGHT_GB.toFixed(1)} + {(QWEN_VIDEO_TEST_BEFORE_KV_GB - QWEN_VIDEO_TEST_THINKER_WEIGHT_GB).toFixed(1)} = {QWEN_VIDEO_TEST_BEFORE_KV_GB.toFixed(1)} GB</text>
           <text x="690" y="176" text-anchor="end" class="tag">{t(`each before total = ${QWEN_VIDEO_TEST_BEFORE_KV_GB.toFixed(1)} + panel KV`, `每个移卡前合计 = ${QWEN_VIDEO_TEST_BEFORE_KV_GB.toFixed(1)} + 本栏 KV`)}</text>
-        {/if}
-        {#each videoMemoryExamples as example, i}
-          {@const panelX = phone ? 15 : 20 + i * 360}
-          {@const panelY = phone ? 255 + i * 305 : 200}
-          {@const barWidth = phone ? 240 : 290}
-          {@const beforePhase = i === 0 ? 1 : 3}
-          {@const afterPhase = i === 0 ? 2 : 4}
-          <rect x={panelX} y={panelY} width={phone ? 270 : 320} height="280" rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x={panelX + 15} y={panelY + 28} class="tag strong">{t(`${example.label} · ${example.tokens.toLocaleString('en-US')} tokens`, `${example.labelZh} · ${example.tokens.toLocaleString('en-US')} tokens`)}</text>
-          <text x={panelX + 15} y={panelY + 54} class="tag">KV = {example.tokens.toLocaleString('en-US')} × {QWEN_VIDEO_TEST_KV_KB_PER_TOKEN} KB = {example.kv.toFixed(6)} GB</text>
-          <g opacity={phase >= beforePhase ? 1 : 0.08} style="transition: opacity 450ms">
-            <text x={panelX + 15} y={panelY + 84} class="tag strong">{t('BEFORE · ALL ON GPU 0', '移卡前 · 全部在 GPU 0')}</text>
-            <rect x={panelX + 15} y={panelY + 96} width={example.remaining / 90 * barWidth} height="24" rx="5" fill="var(--accent)" />
-            <rect x={panelX + 15 + example.remaining / 90 * barWidth} y={panelY + 96} width={QWEN_VIDEO_TEST_TALKER_GB / 90 * barWidth} height="24" rx="5" fill="var(--gen)" />
-            <rect x={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * barWidth} y={panelY + 96} width={example.overflow / 90 * barWidth} height="24" fill="var(--eos)" fill-opacity="0.65" />
-            <line x1={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * barWidth} y1={panelY + 90} x2={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * barWidth} y2={panelY + 126} stroke="var(--text)" stroke-dasharray="4 3" />
-            <text x={panelX + 15} y={panelY + 143} class={phone ? 'tag' : 'formula'}>{example.total.toFixed(6)} − {QWEN_VIDEO_TEST_CARD_GB} = {example.overflow.toFixed(6)} GB {t('over', '超出')}</text>
-          </g>
-          <g opacity={phase >= afterPhase ? 1 : 0.08} style="transition: opacity 450ms">
-            <text x={panelX + 15} y={panelY + 175} class="tag strong">{t('AFTER · TALKER → GPU 1', '移卡后 · TALKER → GPU 1')}</text>
-            <rect x={panelX + 15} y={panelY + 187} width={example.remaining / 90 * barWidth} height="24" rx="5" fill="var(--accent)" />
-            {#if example.remaining > QWEN_VIDEO_TEST_CARD_GB}
-              <rect x={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * barWidth} y={panelY + 187} width={(example.remaining - QWEN_VIDEO_TEST_CARD_GB) / 90 * barWidth} height="24" fill="var(--eos)" fill-opacity="0.65" />
-            {/if}
-            <line x1={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * barWidth} y1={panelY + 181} x2={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * barWidth} y2={panelY + 217} stroke="var(--text)" stroke-dasharray="4 3" />
-            <text x={panelX + 15} y={panelY + 234} class={phone ? 'tag' : 'formula'}>{example.kind === 'fix' ? `${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(6)} − ${QWEN_VIDEO_TEST_KV_REDUCTION_GB.toFixed(6)} = ${example.remaining.toFixed(6)} GB` : `${example.total.toFixed(6)} − ${QWEN_VIDEO_TEST_TALKER_GB.toFixed(1)} = ${example.remaining.toFixed(6)} GB`}</text>
-            <text x={panelX + 15} y={panelY + 257} class={phone ? 'tag' : 'formula'}>{example.remaining <= QWEN_VIDEO_TEST_CARD_GB ? `${QWEN_VIDEO_TEST_CARD_GB} − ${example.remaining.toFixed(6)} = ${(QWEN_VIDEO_TEST_CARD_GB - example.remaining).toFixed(6)} GB ${t('free', '空余')}` : `${example.remaining.toFixed(6)} − ${QWEN_VIDEO_TEST_CARD_GB} = ${(example.remaining - QWEN_VIDEO_TEST_CARD_GB).toFixed(6)} GB ${t('over', '超出')}`}</text>
-          </g>
-        {/each}
-        {#if phone}
-          <text x={W / 2} y={H - 70} text-anchor="middle" class="tag strong" opacity={phase >= 4 ? 1 : 0.12} style="transition: opacity 350ms">{t(`Step 10: context cap = ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')}`, `第 10 步：context 上限 = ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')}`)}</text>
-          <text x={W / 2} y={H - 48} text-anchor="middle" class="tag strong" opacity={phase >= 4 ? 1 : 0.12} style="transition: opacity 350ms">{t('each checkpoint: readiness required', '每种 checkpoint 仍须通过 readiness')}</text>
-        {:else}
+          {#each videoMemoryExamples as example, i}
+            {@const panelX = 20 + i * 360}
+            <rect x={panelX} y="200" width="320" height="280" rx="11" fill="var(--bg)" stroke="var(--line)" />
+            <text x={panelX + 15} y="228" class="tag strong">{t(`${example.label} · ${example.tokens.toLocaleString('en-US')} tokens`, `${example.labelZh} · ${example.tokens.toLocaleString('en-US')} tokens`)}</text>
+            <text x={panelX + 15} y="254" class="tag">KV = {example.tokens.toLocaleString('en-US')} × {QWEN_VIDEO_TEST_KV_KB_PER_TOKEN} KB = {example.kv.toFixed(6)} GB</text>
+            <g opacity={phase >= (i === 0 ? 1 : 3) ? 1 : 0.08} style="transition: opacity 450ms">
+              <text x={panelX + 15} y="284" class="tag strong">{t('BEFORE · ALL ON GPU 0', '移卡前 · 全部在 GPU 0')}</text>
+              <rect x={panelX + 15} y="296" width={example.remaining / 90 * 290} height="24" rx="5" fill="var(--accent)" />
+              <rect x={panelX + 15 + example.remaining / 90 * 290} y="296" width={QWEN_VIDEO_TEST_TALKER_GB / 90 * 290} height="24" rx="5" fill="var(--gen)" />
+              <rect x={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 290} y="296" width={example.overflow / 90 * 290} height="24" fill="var(--eos)" fill-opacity="0.65" />
+              <line x1={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 290} y1="290" x2={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 290} y2="326" stroke="var(--text)" stroke-dasharray="4 3" />
+              <text x={panelX + 15} y="343" class="formula">{example.total.toFixed(6)} − {QWEN_VIDEO_TEST_CARD_GB} = {example.overflow.toFixed(6)} GB {t('over', '超出')}</text>
+            </g>
+            <g opacity={phase >= (i === 0 ? 2 : 4) ? 1 : 0.08} style="transition: opacity 450ms">
+              <text x={panelX + 15} y="375" class="tag strong">{t('AFTER · TALKER → GPU 1', '移卡后 · TALKER → GPU 1')}</text>
+              <rect x={panelX + 15} y="387" width={example.remaining / 90 * 290} height="24" rx="5" fill="var(--accent)" />
+              {#if example.remaining > QWEN_VIDEO_TEST_CARD_GB}<rect x={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 290} y="387" width={(example.remaining - QWEN_VIDEO_TEST_CARD_GB) / 90 * 290} height="24" fill="var(--eos)" fill-opacity="0.65" />{/if}
+              <line x1={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 290} y1="381" x2={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 290} y2="417" stroke="var(--text)" stroke-dasharray="4 3" />
+              <text x={panelX + 15} y="434" class="formula">{example.kind === 'fix' ? `${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(6)} − ${QWEN_VIDEO_TEST_KV_REDUCTION_GB.toFixed(6)} = ${example.remaining.toFixed(6)} GB` : `${example.total.toFixed(6)} − ${QWEN_VIDEO_TEST_TALKER_GB.toFixed(1)} = ${example.remaining.toFixed(6)} GB`}</text>
+              <text x={panelX + 15} y="457" class="formula">{example.remaining <= QWEN_VIDEO_TEST_CARD_GB ? `${QWEN_VIDEO_TEST_CARD_GB} − ${example.remaining.toFixed(6)} = ${(QWEN_VIDEO_TEST_CARD_GB - example.remaining).toFixed(6)} GB ${t('free', '空余')}` : `${example.remaining.toFixed(6)} − ${QWEN_VIDEO_TEST_CARD_GB} = ${(example.remaining - QWEN_VIDEO_TEST_CARD_GB).toFixed(6)} GB ${t('over', '超出')}`}</text>
+            </g>
+          {/each}
           <text x={W / 2} y={H - 50} text-anchor="middle" class="tag strong" opacity={phase >= 4 ? 1 : 0.12} style="transition: opacity 350ms">{t(`Step 10 uses the ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')}-token cap; each checkpoint must still pass readiness.`, `第 10 步沿用 ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} token 上限；每种 checkpoint 仍须通过 readiness。`)}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Constructed lower bounds, not measured memory occupancy.', '构造下限，不是实测显存占用。')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`Ch. 19 Step 4: previous ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · PR #2735: current default ${QWEN_VIDEO_TEST_CURRENT_MAX_TOKENS.toLocaleString('en-US')}`, `第 19 章第 4 步：旧例 ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · PR #2735：当前默认 ${QWEN_VIDEO_TEST_CURRENT_MAX_TOKENS.toLocaleString('en-US')}`)}</text>
         {/if}
-        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('Constructed bounds · not measured memory', '构造下限 · 不是实测显存') : t('Constructed lower bounds, not measured memory occupancy.', '构造下限，不是实测显存占用。')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(`PR #2735 · current default = ${QWEN_VIDEO_TEST_CURRENT_MAX_TOKENS.toLocaleString('en-US')} tokens`, `PR #2735 · 当前默认 = ${QWEN_VIDEO_TEST_CURRENT_MAX_TOKENS.toLocaleString('en-US')} token`) : t(`Ch. 19 Step 4: previous ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · PR #2735: current default ${QWEN_VIDEO_TEST_CURRENT_MAX_TOKENS.toLocaleString('en-US')}`, `第 19 章第 4 步：旧例 ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · PR #2735：当前默认 ${QWEN_VIDEO_TEST_CURRENT_MAX_TOKENS.toLocaleString('en-US')}`)}</text>
       {:else if step === 5}
         <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '3/5 · PRECISION AND MEMORY' : '3 of 5 · PRECISION AND MEMORY', '3/5 · 精度与显存估计')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">precision = {t('bits used to store each weight', '保存每个权重所用的 bit 数')}</text>
