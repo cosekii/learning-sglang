@@ -18113,3 +18113,23 @@ build 137、`ONLY=6` transcript 10 步无 flag、三宽 mobile（en/zh）与中�
 源码引用改为 pinned 的未导出 `partsTogether`（`cleanup_together.go`），去掉不存在的 `llm/together.go`/`PartsTogether`。
 硬门：build 137、transcript 10 步无 flag、readability step5 ok（0 问题）、deep-check ok、zh-check all clear、en/zh 三宽与中文字号门 mobile 全过。
 R1/R3/R5/R6 与 #4/#5 因无图像输入 unrun，未做真实儿童冷读；截图 `.bot/out/voxt156/`，本地 `http://localhost:4328/learning-sglang/voxt/ch/compose-and-cleanup/?step=5`；Voxt-156 待协调复评，暂不启动 Voxt-157。
+
+### 2026-12-14 15:16 d · Voxt-156 复审返工二（长句切法纠正 + 脚注对齐 + 评分补全）
+
+- **复审来源**：协调 15:1x 又指两处必修，均成立。① 上一版说「单句超 300 词就不再切」与 pinned 实现矛盾；`pieces.go:281` 的 `hardCut` 会在最后「任意位置」切，`pieces_test.go:23,42` 明确测 700 个 `会` → 3 片、每片 ≤`PieceWords`。② deep 仍写「脚注限定 Translate/Rewrite 各一个请求」，但舞台脚注已换成软上限文字，属 deep-vs-stage 不符。
+- **① 长句切法纠正**：舞台脚注改为 `Over 300 words: punctuation → spaces → anywhere.`／「超过 300 词：标点 → 空格 → 任意位置。」；ARIA 末句改为「超过 300 词先按标点、再按空格、最后任意位置切开，所以每片仍在 300 词以内」；deep en/zh 的 bullet 删掉「not cut further」，split 段删掉「unavoidable long unit can exceed it」，改为「over-long sentence cut at clauses, then spaces, then anywhere (`hardCut`), so a piece stays within PieceWords；test turns 700 会 into three pieces」；source 行补 `pieces.go:18-27,137-146,218-302`（含 `boundaries`/`pack`/`hardCut`）。不再声称软上限可被超过。
+- **② 脚注对齐**：deep en/zh 第 5 步「图上是什么」末条改为描述实际两条脚注——`constructed (no real model call)` 与「超过 300 词的切法」，并另句保留「only Transcribe splits；Translate/Rewrite one request each」，不再指认不存在的范围脚注。
+- **复核读数（作者记录，非人眼 PNG／非真实儿童冷读）**：
+  - 易读 R1–R6：**2 / 2 / 2 / 2 / 2 / 2 = 12/12**。R1 复述句「长句子太长、或整句换了语言，就被剪成几片；几片一起整理，但屏幕上的字只从第一片一段段冒出来」；R2 本步只讲「长听写怎样切片并合回」；R3 `piece`/`whole sentence`/`soft cap`/`system` 都在字幕、副标题、脚注或第 2 步解释；R4 机械过（中文两句 19/11 字，英文两句 ≤15 词）；R5 620=300+300+20、远程=4 都有算式/来源；R6 七相每相只推进一步（切片→一起发→第 3 片→第 2 片→第 1 片→合回→计数），部分草稿逐相变长。
+  - 十二项：**24/24**（作者记录）。#1 长听写代价与切片理由；#2 新词均有出处；#3 数字带算式；#4 遮住 caption 仍能从 `PIECE/whole sentence/300 words/① ②/same system/live text` 读出要点（依据舞台文本与 DOM，非 PNG）；#5 accent=片/答案/实时文字，muted=写中/中性，无状态色复用（依据 CSS 变量与 DOM）；#6 非对比步；#7 接 Step 4 的 prompt、尾接 Step 6 失败保留原话；#8 caption 事实句；#9 deep 写明 only Transcribe、构造示例；#10 出处已改 `partsTogether`/`pieces.go`/`hardCut`；#11 中文白话；#12 一句话/图上/公式/数字/接下来齐全。
+  - 冷读（transcript + 舞台文本，读者只读过前面章节）：9 问均在「本步或已过步骤」有答案——为何切三片（① ② + 算式）、同时还是排队（same system · sent together · ≤4）、后两片好了为何屏幕只有第一片（live label + note）、屏幕字如何变（部分草稿逐相）、怎么合回（speech order）、超长单句（脚注切法）、翻译/改写是否也切（Step 1 三种任务 + deep 明写 only Transcribe）。**本步内容洞 0**（作者判断）。
+- **来源更正说明**：上一版报告里「单句超 300 不再切」的结论已作废，按本条正确切法取代（协调原话：前一轮说「长句保持完整」也是错的）。
+- **硬门重跑（dev `http://localhost:4328/learning-sglang`）**：build **137 页**；`BOOK=voxt ONLY=6 npm run transcript` **10 steps 无 flag**；`ONLY=6 STEP=5 npm run readability` **ok、0 问题**；`deep-check 6` **ok（10 steps）**；`zh-check ONLY=6` **all clear**；en/zh 三宽 mobile 与 `STEP=5 LANG=zh` 字号门 **全 no breaks**。
+- **保留证据**：`.bot/out/voxt156/en-desktop-final.png`、`en-desktop-mid.png`、`en-phone-final.png`（本条未重拍，上一版同 stage 结构；PNG 未人眼目检）；本地地址 `http://localhost:4328/learning-sglang/voxt/ch/compose-and-cleanup/?step=5`（dev 已关）。
+- **下一步**：按协调指示修完即推，不另等 verdict，下一单元转 **Voxt-157（compose-and-cleanup Step 9 head-start 资格：45 秒 head-start 阈值 vs earlyclean 60 秒）**。
+
+**本轮总结（≤5 行）**：按协调修 Voxt-156 两处必修：长句切法改为「超 300 词先按分句、再按空格、最后任意位置（`hardCut`），每片仍 ≤300」，舞台脚注/ARIA/deep en/zh 同步、删除「不再切」「可超过软上限」的错说，source 补 `hardCut` 行号。
+deep 第 5 步脚注描述改为实际两条脚注（构造示例 + 切法），并另句保留 only Transcribe／Translate·Rewrite 各一请求，消除 deep-vs-stage 不符。
+补全评分（作者记录）：易读 R1–R6 = 12/12，十二项 = 24/24；冷读 9 问均有答案、内容洞 0；#4/#5 以 DOM/颜色变量判定，PNG 未人眼目检、真实儿童冷读未运行。
+硬门：build 137、transcript 10 步无 flag、readability step5 0 问题、deep-check ok、zh-check all clear、en/zh 三宽与中文字号门全过；截图 `.bot/out/voxt156/`，本地 `http://localhost:4328/learning-sglang/voxt/ch/compose-and-cleanup/?step=5`。
+Voxt-156 待复评；按指示下一单元转 Voxt-157。
