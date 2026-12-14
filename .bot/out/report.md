@@ -16832,3 +16832,20 @@ build 133、transcript、三组 mobile、readability（5 步 0）、deep-check�
 尺寸三处改为 `VOXT_SETUP_DIALOG_MAX_W/H` 插值，删掉未用的窗口 import；build 133、transcript、三组 mobile、readability、deep-check、zh-check 全过。
 已推新 `[d]` 提交；本地页面 http://localhost:4321/learning-sglang/voxt/ch/setup-guide/ ，截图 `/tmp/ls-cold-d13/s5-en-desktop-final.png`。
 证据与 cleanup-proof 在 `.bot/out/d13-setup-guide-coldread/`；真人/视觉未跑，qwen2.5vl 代理判无重叠/裁切/过小字。
+
+## lane d · 2026-12-13 21:55 · Voxt-144／Ch.44 `notes` Step 2 手机纵向布局：压缩成整屏可见
+
+- **起点**：`8f033013`，干净树。只改 `src/components/voxt/Notes.svelte` 的手机 Step 2（`?step=2`，即 index 1「WHERE THE WORDS GO」）与手机 `H`，桌面分支与 MDX、deep 未动。
+- **问题复现（390×844）**：改前英文 fig 从 243.1 起，SVG 高 588，caption top 850.72、bottom 972.5，整段在 844 屏下；中文 caption 826.7 起。与协调人 `b6417c84`／`8f033013` 读数一致。
+- **改法**：把 YOU SAY 框收成 44 高；RUN 1／RUN 2 两个卡片压紧间距；四条字段行并成两条（`text · buy oat milk · when · now`、`from · Notes · id · note`），去掉与 `▌` 重复的「typed where the blinking line is」和与标题重复的说明，不缩字号、不删机制；手机 `H[1]` 500→388。手机 loop 徽标改成只画进度条、移到 `W-72`，避免与长英文标题相撞。
+- **保留的三条机制**：历史默认开着（副标题 + `History (past dictations) · 1 row`）；`clean = speech-to-text did not fail`；`the words may still be wrong`。caption 仍在，讲「听写多一条历史，干净笔记不写历史」。
+- **改后几何（390×844，取样 3 宽度 × 2 语言 × 全相位）**：英文 caption top **719.0**、bottom **840.8**（整段进屏，改前 850.7–972.5）；中文 **695.0–816.8**；fig 英文 249.7–706.0。360／390／430 英文与中文，phase 1/2/3 共 **18/18 ok**：无越栏、无 <10px、无文字重叠。
+- **机械门（`ready:false` 章，标准 mobile/transcript 的 `selectedChapters` 跳过，改用同源 headless 探针）**：`npm run build` **137 页** 通过；上面 18 组探针用 `scripts/lib/browser.mjs`。`transcript` 只记桌面，桌面分支未动故 `transcript/voxt/notes.md` 不变。
+- **环境**：预览 server 4400 收尾已停；本轮无残留 headless Chrome。注意：`node_modules` 是指向协调人 checkout 的只读软链，dev／build 需临时把 Vite `cacheDir` 指到可写目录；该临时改动已 revert，未入库。
+- **剩余**：Ch.44 仍 `ready:false`；同组件 Step 3／4 手机 H 仍 590／610（caption 仍在屏下），非本单元范围，留给后续 Voxt 项。Voxt-116～125 继续暂缓。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-144：Ch.44 `notes` Step 2 手机重排两卡片＋合并字段行，`H[1]` 500→388，不缩字号、不删机制。
+390×844 英文 caption 850.7→719.0（bottom 840.8 进屏），中文 826.7→695.0；360/390/430 × 英中 × 全相位 18/18 无越栏/重叠/小字；build 137 页。
+手机 loop 徽标只留进度条并右移，清掉与长英文标题的相撞；桌面未动，transcript 不变。
+已推 `[d]` 提交；本地页面 http://localhost:4321/learning-sglang/voxt/ch/notes/ （预览用 4400，已停）。
+同章 Step 3／4 手机仍偏高，Ch.44 保持 `ready:false`，留后续单元。

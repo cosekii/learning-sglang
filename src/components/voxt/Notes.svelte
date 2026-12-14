@@ -52,7 +52,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [470, 500, 590, 610] : [380, 420, 470, 460])[step]);
+  const H = $derived((phone ? [470, 388, 590, 610] : [380, 420, 470, 460])[step]);
 
   const PHASE_COUNTS = [4, 4, 4, 4];
   const PHASE_MS = 1150;
@@ -159,30 +159,27 @@
         <text x={W / 2} y={phone ? 44 : 50} text-anchor="middle" class="subtitle">{t('same sentence, two runs; History is on by default', '同一句话，两次运行；历史默认开着')}</text>
 
         {#if phone}
-          <rect x="20" y="64" width="260" height="46" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="34" y="84" class="boxtitle">{t('YOU SAY', '你说')}</text>
-          <text x="34" y="102" class="detail strong">{noteBase[0].text}</text>
+          <rect x="16" y="54" width="268" height="44" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="32" y="72" class="boxtitle">{t('YOU SAY', '你说')}</text>
+          <text x="32" y="90" class="detail strong">{noteBase[0].text}</text>
 
           {#if phase >= 1}
-            <rect x="20" y="124" width="260" height="96" rx="9" fill="var(--bg)" stroke="var(--accent)" />
-            <text x="34" y="146" class="boxtitle">{t('RUN 1 · DICTATION (not a note)', '第 1 次 · 听写（不是笔记）')}</text>
-            <text x="34" y="170" class="mono">{noteBase[0].text}▌</text>
-            <text x="34" y="192" class="detail">{t('typed where the blinking line is', '打在闪动的竖线处')}</text>
-            <text x="34" y="212" class="detail">{t('History (past dictations) · 1 row', '历史（过去的听写）· 一条')}</text>
+            <rect x="16" y="108" width="268" height="74" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+            <text x="32" y="128" class="boxtitle">{t('RUN 1 · DICTATION (not a note)', '第 1 次 · 听写（不是笔记）')}</text>
+            <text x="32" y="150" class="mono">{noteBase[0].text}▌</text>
+            <text x="32" y="172" class="detail">{t('History (past dictations) · 1 row', '历史（过去的听写）· 一条')}</text>
           {/if}
 
           {#if phase >= 2}
-            <rect x="20" y="232" width="260" height="184" rx="9" fill="var(--bg)" stroke="var(--accent)" />
-            <text x="34" y="254" class="boxtitle">{t('RUN 2 · CLEAN NOTE', '第 2 次 · 干净的笔记')}</text>
-            <text x="34" y="272" class="detail">{t('clean = speech-to-text did not fail', '干净 = 语音识别没有失败')}</text>
-            <text x="34" y="290" class="detail">{t('the words may still be wrong', '文字仍可能不对')}</text>
-            <text x="34" y="310" class="mono">{t("id · note (this note's unique name)", 'id · note（这条笔记唯一的编号）')}</text>
-            <text x="34" y="328" class="mono">text · {noteBase[0].text}</text>
-            <text x="34" y="346" class="mono">when · now</text>
-            <text x="34" y="364" class="mono">{t('from · Notes (the app it came from)', 'from · Notes（它来自哪个 app）')}</text>
+            <rect x="16" y="192" width="268" height="168" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+            <text x="32" y="212" class="boxtitle">{t('RUN 2 · CLEAN NOTE', '第 2 次 · 干净的笔记')}</text>
+            <text x="32" y="230" class="detail">{t('clean = speech-to-text did not fail', '干净 = 语音识别没有失败')}</text>
+            <text x="32" y="248" class="detail">{t('the words may still be wrong', '文字仍可能不对')}</text>
+            <text x="32" y="270" class="mono">{t('text · buy oat milk · when · now', 'text · buy oat milk · when · now')}</text>
+            <text x="32" y="288" class="mono">{t('from · Notes · id · note', 'from · Notes · id · note')}</text>
             {#if phase >= 3}
-              <text x="34" y="386" class="detail" fill="var(--eos)">{t('History · no row · no recording kept', '不写历史 · 不留录音')}</text>
-              <text x="34" y="404" class="detail" fill="var(--muted)">{t('the note itself is the copy', '笔记本身就是那份记录')}</text>
+              <text x="32" y="316" class="detail" fill="var(--eos)">{t('History · no row · no recording kept', '不写历史 · 不留录音')}</text>
+              <text x="32" y="336" class="detail" fill="var(--muted)">{t('the note itself is the copy', '笔记本身就是那份记录')}</text>
             {/if}
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('two separate runs; each run takes one path', '两次单独的运行；每次只走一条路')}</text>
@@ -346,7 +343,7 @@
         {/if}
       {/if}
 
-      <LoopProgress ms={lapMs} {lap} x={phone ? W - 84 : 640} y={phone ? 14 : 20} minPx={10} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? W - 72 : 640} y={phone ? 14 : 20} label={phone ? '' : 'loops'} minPx={10} />
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
