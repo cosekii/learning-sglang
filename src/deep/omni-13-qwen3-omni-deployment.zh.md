@@ -196,18 +196,21 @@ $$
 
 ### 图上是什么
 
-- context 上限是这份 KV 算例使用的 token 上限。两栏在 KV 前共用 82.6 GB：61.0 GB thinker 权重、4.0 GB 视频预留、4.8 GB 其他 stages、4.8 GB 比例外预留和 8.0 GB talker。权重来自 `30.5B × 2 B`，其他四行使用第 4 步的份额。
-- 当前默认栏使用 65,536 token。KV 是 6.291456 GB，移卡前合计 88.891456 GB；移走 talker 后剩 80.891456 GB，仍超出 0.891456 GB。
-- 选择的修复栏把 context 上限降到 32,768 token。KV 从 6.291456 GB 降到 3.145728 GB，少了 3.145728 GB。从当前的 80.891456 GB 减去这部分，得到 77.745728 GB，空余 2.254272 GB。
-- 四根柱共用 0–90 GB 刻度和同一条 80 GB 虚线。蓝色留在 GPU 0，橙色是 talker，红色是超出显卡的部分。
-- 收尾把 32,768 token 上限交给第 10 步。开始计时前，每种 checkpoint 仍要分别检查显存并通过 readiness。
+- 构造显卡有 80 GB。context 上限是这份 KV 算例使用的 token 上限。PR #2735 之后，当前默认从 Instruct checkpoint 的 context 取得 65,536 token。
+- Learning SGLang 第 19 章第 1 步从 checkpoint tensor 形状数出 30.5B 个 thinker 权重。这里 `30.5B = 30.5 × 10^9 个权重`，`2 B` 是每个 BF16 权重占 2 字节，所以权重账为 61.0 GB。
+- Learning SGLang 第 19 章第 4 步给出 KV 结构：`48 层 × 4 组 × 每组 128 个数 × 2 (K, V) × 2 B = 每 token 98,304 B`。这份构造下限账把精确结构取小为 `96,000 B = 每 token 96 KB`，并使用 `1 GB = 1,000,000 KB`，不声称这是精确字节实测。
+- 第 4 步给出同一张 80 GB 构造卡上的另外四项：视频预留 `5% × 80 = 4.0 GB`、其他 stages `(2% + 2% + 2%) × 80 = 4.8 GB`、比例外预留 `6% × 80 = 4.8 GB`、talker `10% × 80 = 8.0 GB`。加上 61.0 GB 权重，KV 前合计 82.6 GB。
+- 当前默认的 KV 是 6.291456 GB，移卡前合计 88.891456 GB；移走 talker 后剩 80.891456 GB，仍超出 0.891456 GB。选择的修复栏沿用第 19 章第 4 步此前的 32,768 token 上限。KV 减少 3.145728 GB，得到 77.745728 GB，空余 2.254272 GB。
+- 四根柱共用 0–90 GB 刻度和同一条 80 GB 虚线。蓝色留在 GPU 0，橙色是 talker，红色是超出显卡的部分。收尾把 32,768 token 上限交给第 10 步；每种 checkpoint 仍要分别检查显存并通过 readiness。
 
 ### 公式
 
 $$
 \begin{gathered}
+K_{layout}=L\times H_{kv}\times d\times2\times b=98{,}304\ \mathrm{B}\\
+k=96\ \mathrm{KB}=96{,}000\ \mathrm{B}\le K_{layout}\\
 B=W+V+O+H+X\\
-K_n=n\times96\times10^{-6}\ \mathrm{GB}
+K_n=n\times k\times10^{-6}\ \mathrm{GB}
 \end{gathered}
 $$
 $$
@@ -220,6 +223,12 @@ $$
 
 | 符号 | 含义、大小和来源 |
 |---|---|
+| $L$ | thinker 层数：48，来自 Learning SGLang 第 19 章第 4 步的 `OMNI_LAYERS`。 |
+| $H_{kv}$ | 每层的 K/V 组数：4，来自第 19 章第 4 步的 `OMNI_KV_HEADS`。 |
+| $d$ | 每组保存的数值个数：128，来自 `HEAD_DIM`。 |
+| $b$ | 每个 BF16 数值的字节数：2 B，来自 `BYTES` 和 `16 bit ÷ 8`。 |
+| $K_{layout}$ | 一个 token 在所有层的 K、V 精确字节数：$L\times H_{kv}\times d\times2\times b=98{,}304$ B。 |
+| $k$ | 这份下限账使用的取小速率：每 token 96 KB = 96,000 B，由 $K_{layout}$ 取小；`1 GB = 1,000,000 KB`。 |
 | $B$ | KV 前的共用合计：$W+V+O+H+X$，82.6 GB。 |
 | $W$ | thinker 权重：`30.5B × 2 B`，61.0 GB。 |
 | $V$ | 视频 encoder 预留：`5% × 80 GB`，4.0 GB。 |
@@ -244,7 +253,7 @@ $$
 
 ### 边界与出处
 
-数值由 `src/omni/numbers.ts` 推导。所选修复沿用 Learning SGLang 第 19 章第 4 步的 32,768 token 教程快照，把它作为新的 context 上限。PR #2735 之后，SGLang-Omni 默认从 checkpoint context 读取 thinker 上限，Instruct checkpoint 是 65,536 token。这些是配置构造下限，不是实测峰值显存，也不证明任一 checkpoint 能运行。
+数值由 `src/omni/numbers.ts` 推导，其中权重数量和 KV 结构从 `src/numbers.ts` 导入。Learning SGLang 第 19 章第 1 步从 Instruct checkpoint 的 tensor 形状数出 30.5B 个 thinker 参数，并按每个 BF16 参数 2 字节保存。第 19 章第 4 步推出精确的 98,304 字节 KV 结构，也提供此前的 32,768 token 教程快照。本步把精确结构取小为 96,000 字节的教学速率，再按十进制 `1 GB = 1,000,000 KB` 换算，所以后续合计仍是构造下限，不是精确字节总量。PR #2735 之后，SGLang-Omni 默认从 checkpoint context 读取 thinker 上限，Instruct checkpoint 是 65,536 token。80 GB 构造卡和另外四项 GB 数值都由第 4 步的百分比推出，不是实测占用。这些是配置构造下限，不是实测峰值显存，也不证明任一 checkpoint 能运行。
 
 ### 接下来
 

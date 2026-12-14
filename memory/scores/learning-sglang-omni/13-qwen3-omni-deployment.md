@@ -1,5 +1,19 @@
 # 第 13 章评分卡 · Deploy and tune Qwen3-Omni
 
+## 2026-12-14 作者 scoped 复审 · Omni-132 Step 5
+
+**Scoped GO，不扩成其他步、全章或协调 verdict；Omni-132 保持开放。** 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 内容洞 / 显示洞 |
+|---|---:|---|---:|---:|
+| 5 | 12 | talker 移到另一张卡后，第一张卡还多出 0.9 GB；把可保存的 token 数减半，就能装下。 | 24 | 0 / 0 |
+
+- 台上先列出 `30.5B`、`2 B`、`65,536` 和四项 GB 常量的含义与来源，再由 `48 × 4 × 128 × 2 × 2 B = 98,304 B` 推出 KV 结构。构造下限账明确取小为 `96,000 B = 96 KB/token`，按 `1 GB = 1,000,000 KB` 计算，不冒充精确字节或实测占用。既有 `80.891456`、`77.745728` 和 `2.254272 GB` 结论保持不变。
+- 独立 reviewer 终审 **GO、must-fix 0**，同样无法读取 PNG，只按源码、算术、DOM 与几何证据判断；不转成协调 verdict，真人儿童冷读未运行。
+- `.bot/out/omni132-step5/report.json`：**18 entries、82 stage states（含 2 reduced）、8 drawer states、failures=[]**，M=1/X=0。英中 × 1440／360／390／430 × direct／previous 全相位一致，末相常量、算式和柱宽均通过。最低桌面字 **11.578125 CSS px**，最低手机字 **10.760416666666666 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
+- build **137 页**；transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `084a9b7466d404d83442a5af2a15d6066844e5a3669f3eba9e0623f49773c3d9`；Step 5 readability **0 mechanical problems**；英中目标 mobile、deep-check、zh-check、真实模块算术断言和 `git diff --check` 全过。第 1 本受保护路径零 diff。
+- 当前模型不能读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。
+
 ## 2026-12-14 协调固定复审 `5d333c45` · Steps 7／9／10 与相邻接缝
 
 **Step 7 scoped GO；Steps 9／10 scoped NO-GO；不扩成其他步或全章 verdict。** Omni-148 的 Step 7 子项通过，但 Steps 9／10 的最终手机画面仍缺本步关键证据，finding 保持开放；Omni-149 也保持开放。

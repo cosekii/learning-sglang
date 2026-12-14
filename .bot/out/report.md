@@ -1,3 +1,19 @@
+## lane k1 · 2026-12-14 14:38 · Omni-132 Ch.13 Step 5：先解释常量，再代入同一张 80 GB 构造卡
+
+- **起点与范围**：HEAD＝`e072842c`，工作树干净；Omni-131 已推，本轮只修 **Omni-132 / Ch.13 Step 5**，不改其他步、其他书或 `.bot/memory/`。改动为共享数字、组件、双语 deep、双语出处、生成 transcript、定向审计、评分卡和本报告。类型为「修旧」。Omni-132 保持开放，下一单元 Omni-133。
+- **常量与 KV 推导**：台上先标出构造 80 GB 卡、当前默认 65,536 来自 checkpoint context、`30.5B = 30.5 × 10^9` 个权重、每个权重 2 B，以及四项 GB 输入分别来自 Step 4 的 5%、三个 2%、6% 和 10%。KV 先由 `48 layers × 4 head groups × 128 values × 2 (K,V) × 2 B = 98,304 B` 推导，再把构造下限账明确取小为 `96,000 B = 96 KB/token`，按 `1 GB = 1,000,000 KB` 计算；不冒充精确字节总量或实测占用。既有 `80.891456`、`77.745728` 和 `2.254272 GB` 结论不变。
+- **共享数据源**：`src/omni/numbers.ts` 现在从 `src/numbers.ts` 导入权重数量、层数、KV head 数、head 大小和元素字节，组件不再直接写死这些结构常量。真实 Node 模块断言已核对精确 98,304 B、取小后的 96,000 B 和全部显示结果；浮点比较使用 `1e-9` 容差。
+- **手机修复与矩阵**：首轮英文手机 `constructed … current cap …` 出界 6–7 px，中文权重来源行出界 26–31 px；缩短这两行后复跑全部检查。`.bot/out/omni132-step5/report.json` 为 **18 entries、82 stage states（含 2 reduced）、8 drawer states、failures=[]**，M=1/X=0。英中 × 1440／360／390／430 × direct／previous 全相位一致，常量、算式、柱宽和末相身份均通过。最低桌面字 **11.578125 CSS px**，最低手机字 **10.760416666666666 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
+- **独立冷审**：general reviewer 对 Omni-132 范围终审 **GO、must-fix 0**。儿童式复述为「talker 移到另一张卡后，第一张卡还多出 0.9 GB；把可保存的 token 数减半，就能装下」。作者记录易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**；不转成协调 verdict，真人儿童冷读未运行。
+- **硬门**：build **137 页**；transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `084a9b7466d404d83442a5af2a15d6066844e5a3669f3eba9e0623f49773c3d9`；本章英文及 Step 5 中文 360／390／430 px mobile 均 **no layout breaks**；Step 5 readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/omni132-step5/zh-390-direct-p4.png`，同目录有英文桌面和中文手机全部相位、reduced motion 与 drawer 图。当前模型不能读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。`node_modules` 原是指向协调 checkout 的符号链接，本树只删除该链接并运行 `npm ci`，未改目标目录或 package 文件。检查使用本树 4922 dev server，轮末关闭。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-132 的 Ch.13 Step 5，先解释全部常量并推导 KV，再代入同一 80 GB 构造例。
+独立 reviewer 终审 GO；本步 12/12、24/24、0＋0 洞，finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；18 组入口、82 组舞台与 8 组 drawer 状态零失败。
+截图 `.bot/out/omni132-step5/zh-390-direct-p4.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 Omni-133；本地页 `http://localhost:4922/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=5`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-14 13:09 · ML-177 Ch.30 Step 7：同一批请求拆成更小的 microbatch
 
 - **范围**：本提交只修 **ML-177 / Ch.30 Steps 6→7**，不改其他书或 `.bot/memory/`。Step 6 的交棒改问更小 microbatch；Step 7 的四个请求组 microbatch 拆成八个更小 microbatch，明确 `A = A1 + A2`，每个蓝框都不是时间片。双语 deep 和 MDX 同步，交接仍从 4 次变 8 次，每次工作量减半。
