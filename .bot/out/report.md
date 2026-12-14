@@ -14,6 +14,20 @@ build 137、双跑 transcript、英中 mobile、readability、deep／zh-check �
 截图 `.bot/out/ml176-shots-zh390/s5.png`；PNG 目检和真实儿童冷读未跑，Ch.38 保持 draft。
 本提交推 `origin/tutorials`，下一单元 ML-177；本地页 `http://localhost:4872/learning-sglang/ml-sys/ch/38-benchmark-traffic/?step=5`（server 轮末关闭）。
 
+## lane k1 · 2026-12-14 12:01 · Omni-148 Ch.13 Step 9 跟进：补齐英中三宽双入口与描边间距
+
+- **范围与纠错**：先 fast-forward 到 `8e5a845f`，保留 `1bb66a1e` 的 Step 9 手机分支，只继续修该分支和本报告，不改其他步、其他书、共享 `loops` 或 `.bot/memory/`。上一轮 7-entry 矩阵漏掉 en-360／430，且只查文字—文字重叠；本节用完整矩阵取代那组覆盖和几何结论。Omni-148 保持开放，不写新的协调分数或 verdict，下一单元 Step 10。
+- **英文复现与压缩**：改前 en-360 direct／previous 的 controls 底边均为 **821.578125**、文档高 **873**；en-390 为 **837.203125／889**；en-430 为 **879.875／931**，其中 en-430 超过 844 首屏。手机 viewBox 高由 320 收至 **290**，只压缩面板和行距，不改字号、相位、机制或桌面。readiness 面板、预热卡、状态和底部两行之间还逐轮修掉文字—面板及描边相碰；独立 explore 最终复核 **GO、no must-fix**，不转成协调 verdict。
+- **最终矩阵**：`.bot/out/omni148-s9-final/report.json` 为 **14 entries、112 stage states、failures=[]**，覆盖英中桌面 direct，以及英中 × 360／390／430 × direct／previous 的全部八相。每行保存 SVG height、caption、controls、document height、字号、文字重叠和描边净距。en-360 两入口 controls 均为 **792.40625**、文档高 **844**；en-390 为 **801.921875／854**；en-430 为 **840.59375／892**。en-430 末相 SVG 高 **379.71875**，caption `y=642.421875`、`height=121.796875`、`bottom=764.21875`，controls `y=636.03125`、`bottom=840.59375`，均在 844 首屏内。
+- **描边与字号证据**：最低可见 SVG 字 **10.7604 CSS px**。全部英中宽度与入口中，readiness 状态到 warmup 卡描边的最小净距 **2.0578 CSS px**，状态到面板描边 **1.7998 CSS px**，面板到证据链 **2.0578 CSS px**；文字出界、文字重叠、面板与摘要相碰均为 0。代表图 `.bot/out/omni148-s9-final/en-430-direct-p7.png`，同目录有全部入口首末相截图。
+- **硬门与未跑项**：build **137 页**；transcript **10 steps、0 flags**，SHA-256 `f139403c56508394c5a4fd601282bdc9060c28752be77ed423b73192dc4a917f`；本章英文及 Step 9 中文 360／390／430 px mobile 均 **no layout breaks**；readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。当前模型不能读取 PNG，未目检；真人儿童冷读、真实模型／GPU 和全站回归未运行。检查使用本树 4332 dev server，轮末关闭。
+
+**本轮总结（≤5 行）**：lane k1 跟进 Omni-148 的 Ch.13 Step 9，英文 430 direct／previous 的 controls 均回到 844 首屏内。
+矩阵补齐英中三宽双入口，14 组入口、112 组舞台状态零失败，并加入描边净距检查；不写新的协调评分。
+build 137、transcript、英中 mobile、readability、deep／zh-check 全过；独立 explore 终审 GO。
+截图 `.bot/out/omni148-s9-final/en-430-direct-p7.png`，PNG 目检和真人儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 Step 10；本地页 `http://localhost:4332/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=9`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-14 11:24 · Omni-148 Ch.13 Step 9：手机依次展示 readiness、A/B 和听者时钟
 
 - **起点与范围**：HEAD＝`880e5820`，工作树干净；Steps 7–8 已推，本轮只修 **Omni-148 / Ch.13 Step 9**，不改其他步、其他书、Omni-149／150 或 `.bot/memory/`。改动为本章组件、双语 deep 和本报告。类型为「修旧」。Omni-148 保持开放，下一单元 Step 10。
