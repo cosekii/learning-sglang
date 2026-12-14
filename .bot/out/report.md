@@ -1,3 +1,24 @@
+## lane k1 · 2026-12-14 06:12 · Omni-127 Ch.13 Steps 5→10：先修复显存超出，再比较精度
+
+- **起点与范围**：HEAD＝`67317fb5`，工作树干净；只修 **Omni-127 / Ch.13 Step 5→Step 10**。改动为本章组件、共享数字、双语 deep、双语出处、生成 transcript 和本报告；没有改其他章、其他书或 `.bot/memory/`。Omni-127 保持开放，下一单元按 direction 取最老合格 Omni 项。
+- **Step 5 先给可行起点**：先画当前默认 65,536 token 在 talker 移卡后仍需 80.891456 GB，比 80 GB 卡多 0.891456 GB；再画修复，把 context cap 降回 32,768。台上定义 context cap 是这份 KV 算例的 token 上限，并直接写出 `80.891456 − 3.145728 = 77.745728 GB`、`80 − 77.745728 = 2.254272 GB free`。末相把这个上限交给 Step 10。
+- **Step 10 先 fit 再 A/B**：固定同一 32,768 context cap、两卡摆法和 c=8。BF16 行复算同一账目并保留 `32−8=24` 请求余量；A BF16 与 B FP8 都必须先分别通过显存检查和 readiness HTTP 200，随后才出现精度比较。相位顺序是 route→placement→fit→precision→records→decision。
+- **证据边界**：77.745728 GB 是构造下限，不是实测占用，也不证明 checkpoint 能运行。Step 6 的 FP8 约 40 GB 没有说明量的是权重、加载 stage、峰值还是总 footprint，不能替代 FP8 自己的显存检查。双语 deep 和 MDX 同步写明这些限制，没有声称实测 OOM、可运行或优胜者。
+- **独立复审与作者评分**：专用 reviewer 因配置模型不存在未运行，改用 explore 只读冷审，结论 **no must-fix findings**。儿童式复述为「默认配置太大；把 token 上限减半，先确认 BF16 和 FP8 都能跑，再只换精度比较」。两步作者评分均为 R1–R6 **12/12**、原十二项 **24/24**、内容洞 **0**、最终 DOM 显示洞 **0**；这不是协调 verdict，finding 不自行关闭。
+- **硬门**：build **137 页**；transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `e83a2869d333ccb3e56740e8d15f29e7c214f138f61ceae976318aa4d2c189d6`；Steps 5／10 英中 360／390／430 px mobile 均 **no layout breaks**；两步 readability 各 **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **动画与 drawer 矩阵（`.bot/out/omni127-audit/`）**：Step 5 为 **13 stage entries、57 states、8 deep entries、2 reduced states**；Step 10 为 **13／79／8／2**。合计 **M=2/S=0/F=0/X=0、failures=[]**。覆盖英中桌面、英中三宽手机、direct、前步进入和 reduced motion；逐相核对修复先于 A/B、精确算式、ARIA、文本出界／重叠、字号、caption 和 drawer 公式／表格／焦点。最低可见 SVG 字为桌面 **10.32950 CSS px**、手机 **10.76036 CSS px**。
+- **负控**：Steps 5／10 各用 `NEGATIVE=1` 要求不存在的 `NOT_A_FIT`，分别报 `final missing NOT_A_FIT` 并以 **exit=1** 结束；正常报告均为 `failures=[]`。证据为 `report-negative-s5.json`、`report-negative-s10.json`。
+- **手机纵向记录**：自定义矩阵记录到 Steps 5／10 的 controls 最大底边分别为 **1678.59375／1791.25 CSS px**；本轮没有重排这两张既有长手机页，也不把横向 mobile 通过写成首屏同上下文通过。手机文本出界、重叠、caption、controls 横向边界和字号检查均通过。
+- **证据图像与环境**：代表图 `.bot/out/omni127-audit/s5-en-1440-direct-final.png`，同目录有两步 early／final、中文手机、前步进入、reduced 和 drawer 图。当前模型不能读取 PNG，未目检或声称视觉通过；独立复审未重跑动画或上游 pin。真人儿童冷读、真实模型／GPU、部署 benchmark 和全站回归均未运行。`node_modules` 原指向协调 checkout，已移除符号链接并在本树 `npm install`，package 文件未变。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-127 的 Ch.13 Steps 5→10，先把 context cap 降回 32,768，算出 77.745728 GB 与 2.254272 GB 空余，再让 BF16／FP8 分别过 fit 和 readiness 后才比较精度。
+独立冷审 no must-fix；两步作者各 12/12、24/24、0＋0 洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；26 组动画矩阵、16 组 drawer 和 4 组 reduced 零失败，两个负控均 exit=1。
+截图 `.bot/out/omni127-audit/s5-en-1440-direct-final.png`；PNG 真人目检和真实儿童冷读未跑，手机长页纵向预算已记录但未重排。
+已推 `origin/tutorials`，本地页 `http://localhost:4331/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=10`（preview 已关，复看先 build 再 `npx astro preview --background --port 4331`）。下一单元取最老合格 Omni 项。
+
+
+
 ## lane k2 · 2026-12-14 05:32 · ML-169 Ch.28 Step 2：逐相展示发送后递增与 D 的回绕
 
 - **起点与范围**：HEAD＝`a9c4b34f`，工作树干净；只修 **ML-169 / Ch.28 Step 2** 及它与 Step 4 的同一个 D 接缝，不返工 ML-168，不改 ML-170～176、其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript 和本报告。ML-169 保持开放，下一单元按 direction 取 ML-170。

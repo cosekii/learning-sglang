@@ -149,16 +149,17 @@ The config values come from `examples/configs/qwen3_omni_colocated_h100_bf16.yam
 
 The next step tests a separate video example in GB and asks whether it fits on one card.
 
-## Step 5 · The current default still overflows after the talker moves
+## Step 5 · Lower the context cap until the BF16 bound fits
 
-> **In one line:** At 65,536 tokens, moving the 8 GB talker leaves 80.891456 GB, still 0.891456 GB above the card.
+> **In one line:** The 65,536-token default stays 0.891456 GB over after the talker moves; capping context at 32,768 removes 3.145728 GB of KV and leaves 2.254272 GB free.
 
 ### On the stage
 
-- Both panels share 82.6 GB before KV: 61.0 GB of thinker weights, 4.0 GB of video reserve, 4.8 GB for other stages, 4.8 GB held back and 8.0 GB for the talker. The weight row uses `30.5B × 2 B`; the other rows use Step 4's shares.
-- The previous panel uses 32,768 tokens. Its KV entry is 3.145728 GB, its before total is 85.745728 GB and moving the talker leaves 77.745728 GB, which fits with 2.254272 GB free.
+- The context cap is the token limit used to size this KV example. Both panels share 82.6 GB before KV: 61.0 GB of thinker weights, 4.0 GB of video reserve, 4.8 GB for other stages, 4.8 GB held back and 8.0 GB for the talker. The weight row uses `30.5B × 2 B`; the other rows use Step 4's shares.
 - The current-default panel uses 65,536 tokens. Its KV entry is 6.291456 GB, its before total is 88.891456 GB and moving the talker leaves 80.891456 GB, still 0.891456 GB over.
+- The chosen-fix panel caps context at 32,768 tokens. Its KV entry falls by 3.145728 GB, from 6.291456 to 3.145728 GB. Subtracting that reduction from the current 80.891456 GB leaves 77.745728 GB and 2.254272 GB free.
 - All four bars use the same 0–90 GB scale and the same 80 GB dashed card line. Blue stays on GPU 0, orange is the talker and red is overflow.
+- The closing line carries the 32,768-token cap to Step 10. Each checkpoint still needs its own memory check and readiness result before timing.
 
 ### Formula
 
@@ -184,29 +185,29 @@ $$
 | $O$ | Other stages: 4.8 GB from `(2% + 2% + 2%) × 80 GB`. |
 | $H$ | Held back outside declarations: 4.8 GB from `6% × 80 GB`. |
 | $X$ | Talker: 8.0 GB from `10% × 80 GB`. |
-| $n$ | Token limit: 32,768 from the tutorial snapshot or 65,536 from PR #2735. |
-| $K_n$ | KV cache at limit $n$: 3.145728 or 6.291456 GB from $n\times96\ \mathrm{KB}$. |
-| $T_n$ | Total before the move: $B+K_n$, 85.745728 or 88.891456 GB. |
-| $S_n$ | What remains after the move: $T_n-X$, 77.745728 or 80.891456 GB. |
+| $n$ | Token limit: 65,536 from the current default or 32,768 for the chosen fix. |
+| $K_n$ | KV cache at limit $n$: 6.291456 or 3.145728 GB from $n\times96\ \mathrm{KB}$. |
+| $T_n$ | Total before the move: $B+K_n$, 88.891456 or 85.745728 GB. |
+| $S_n$ | What remains after the move: $T_n-X$, 80.891456 or 77.745728 GB. |
 | $C$ | H100 capacity in this example: 80 GB from Learning SGLang Ch. 19 Step 4. |
-| $D_n$ | Remaining demand minus card capacity: −2.254272 GB fits; +0.891456 GB overflows. |
+| $D_n$ | Remaining demand minus card capacity: +0.891456 GB overflows; −2.254272 GB fits in this lower-bound arithmetic. |
 
 ### The numbers on the stage
 
-- Previous, $n=32{,}768$: `K_n = 32,768 × 96 KB = 3.145728 GB` and `T_n = 82.6 + 3.145728 = 85.745728 GB`.
-- After the previous move: `S_n = 85.745728 − 8 = 77.745728 GB` and `D_n = 77.745728 − 80 = −2.254272 GB`, so it fits.
 - Current default, $n=65{,}536$: `K_n = 65,536 × 96 KB = 6.291456 GB` and `T_n = 82.6 + 6.291456 = 88.891456 GB`.
 - After the current move: `S_n = 88.891456 − 8 = 80.891456 GB` and `D_n = 80.891456 − 80 = 0.891456 GB`, so it still overflows.
+- Chosen fix, $n=32{,}768$: `K_n = 32,768 × 96 KB = 3.145728 GB`. Halving the cap removes `6.291456 − 3.145728 = 3.145728 GB`.
+- Apply that reduction after the move: `80.891456 − 3.145728 = 77.745728 GB` and `80 − 77.745728 = 2.254272 GB free`.
 
-Here `30.5B` means 30.5 billion saved values and `2 B` means 2 bytes per value. Before the move, the two examples overflow by `85.745728 − 80 = 5.745728 GB` and `88.891456 − 80 = 8.891456 GB`. The current default still overflows after the move.
+Here `30.5B` means 30.5 billion saved values and `2 B` means 2 bytes per value. Before the move, the default and fixed examples total 88.891456 and 85.745728 GB. The fixed panel's after total is also `85.745728 − 8 = 77.745728 GB`.
 
 ### Boundaries and sources
 
-The values come from `src/omni/numbers.ts`. The previous panel reproduces Learning SGLang Ch. 19 Step 4's 32,768-token tutorial snapshot. Since PR #2735, SGLang-Omni takes the thinker limit from the checkpoint context by default; the Instruct checkpoint uses 65,536 tokens. These are constructed configuration lower bounds, not measured peak-memory occupancy.
+The values come from `src/omni/numbers.ts`. The chosen fix reuses Learning SGLang Ch. 19 Step 4's 32,768-token tutorial snapshot as the new context cap. Since PR #2735, SGLang-Omni takes the thinker limit from the checkpoint context by default; the Instruct checkpoint uses 65,536 tokens. These are constructed configuration lower bounds, not measured peak-memory occupancy or proof that either checkpoint runs.
 
 ### Next
 
-Memory also depends on the checkpoint's precision, so the next step compares BF16, FP8 and INT4.
+The next step compares checkpoint precision. Step 10 later reuses this 32,768-token cap and checks both checkpoints before their A/B timing.
 
 ## Step 6 · Fewer bits, smaller documented estimates
 
@@ -365,16 +366,17 @@ The benchmark client records request wall time (`benchmarks/metrics/performance.
 
 The final step applies this method to one eight-request BF16/FP8 comparison.
 
-## Step 10 · The first A/B changes precision only
+## Step 10 · Fit both checkpoints, then change precision only
 
-> **In one line:** An eight-request example holds the two-GPU layout fixed, compares only BF16 with FP8 weight precision, and decides from the recorded evidence.
+> **In one line:** Cap context at 32,768 and require each checkpoint to pass its memory check and readiness before the eight-request BF16/FP8 comparison.
 
 ### On the stage
 
-- The goal is `c = 8`, meaning eight spoken requests running together, with earlier first audio. The fixed route requests text and audio from the default speech graph.
+- The goal is `c = 8`, meaning eight spoken requests running together, with earlier first audio. The fixed route requests text and audio from the default speech graph. The top line fixes the context cap at 32,768.
 - The fixed placement keeps input encoders, thinker and code2wav on GPU 0 and the talker on GPU 1. `TP1 = one thinker process` means the thinker is not split across GPUs. This two-GPU starting hypothesis is motivated by Step 3's different H200/TP2 experiment.
-- The fixed capacity leaves `32 − 8 = 24` requests of talker-cap headroom. No second pair is added before a queue is measured.
-- The first A/B changes only the precision used to store weights, using Step 6's BF16 and FP8 labels. Both choices use the same cards and the same eight requests. Five repeats make five runs per choice. INT4 needs separate memory and quality evidence and is not part of this A/B.
+- The BF16 fit row reuses Step 5's arithmetic: `80.891456 − 3.145728 = 77.745728 GB`, leaving 2.254272 GB free in the constructed lower bound. The same row leaves `32 − 8 = 24` requests of talker-cap headroom.
+- Before timing, both A and B must pass their own fit check and readiness HTTP 200. These are required gates on the plan, not results already measured.
+- Only after those gates does the A/B change the precision used to store weights, using Step 6's BF16 and FP8 labels. Both choices use the same cards and the same eight requests. Five repeats make five runs per choice. INT4 needs separate memory and quality evidence and is not part of this A/B.
 - The first-audio record keeps two summaries of the same waits. The median is the middle wait, and p90 uses Step 3's definition. For an odd number of results, the median is the middle value; for an even number, it is the mean of the two middle values. The off-stage procedure below calculates p90 because the shipped summary does not provide it.
 - The other records are total time, playback stalls, failures, memory and raw per-run results. Output-quality checks run separately, following Ch. 8 Step 8; they sit outside generate-only.
 - The decision rule compares all records before keeping BF16 or switching to FP8. Any later change needs another comparison. No local model run has produced a measured winner. The closing line defines `queued audio` as sound waiting in the API process for the client to read, then asks what happens when that reader is too slow.
@@ -382,11 +384,20 @@ The final step applies this method to one eight-request BF16/FP8 comparison.
 ### Formula
 
 $$
+\begin{gathered}
+S_{fix}=S_{current}-\Delta K\\
+F=C-S_{fix}\\
 V=X-I
+\end{gathered}
 $$
 
 | Symbol | Meaning | Size | Source |
 |---|---|---:|---|
+| $S_{current}$ | Current default after the talker moves | 80.891456 GB | Step 5 |
+| $\Delta K$ | KV removed by halving the context cap | 3.145728 GB | Step 5 |
+| $S_{fix}$ | BF16 lower bound after the context fix | 77.745728 GB | This step |
+| $C$ | H100 capacity in this constructed example | 80 GB | Step 5 |
+| $F$ | Card capacity left by the BF16 lower bound | 2.254272 GB | This step |
 | $V$ | Requests of talker-cap headroom | 24 | This step |
 | $X$ | Running-request cap per talker | 32 | Step 7 |
 | $I$ | Expected concurrent requests in this example | 8 | Constructed goal |
@@ -394,14 +405,26 @@ $$
 ### The numbers on the stage
 
 $$
-V=32-8=24\ \text{requests of headroom}
+S_{fix}=80.891456-3.145728=77.745728\ \text{GB}
 $$
 
-This headroom sits below the configured cap. It is not measured spare throughput or free GPU memory. A real queue, rising first audio tails or another bottleneck must be observed before adding replicas.
+$$
+F=80-77.745728=2.254272\ \text{GB}
+$$
+
+$$
+V=32-8=24\ \text{requests}
+$$
+
+The BF16 figures are a constructed lower bound, not measured occupancy. The request headroom is not measured spare throughput. A real queue, rising first-audio tails or another bottleneck must be observed before adding replicas.
 
 ### Decision boundary
 
-This is a constructed TP1 starting hypothesis from H200/TP2 evidence, not a benchmark winner. INT4 is outside this first A/B; the chapter neither rejects it nor claims to have measured it. First resolve the configuration and run readiness. The stage's BF16 and FP8 labels name weight precision. The actual choice A uses the default BF16 checkpoint, and choice B uses the native FP8 checkpoint. Hold the starting layout and Step 9's other controls fixed at target concurrency 8. With only `c = 8`, five repeats give five runs per arm. Off the stage, the shipped summary provides first-audio median, p95 and p99. For the p90 shown on this slide, apply `numpy.percentile(..., 90)` to non-null `per_request.audio_ttfp_s` values from successful streaming requests, separately for each arm at `c = 8` (`benchmarks/metrics/performance.py:219-223,480`). Keep separate first-audio, total-time and listener results, and run the output-quality checks outside the generate-only sweep. Compare all records before keeping BF16 or switching to FP8; memory or quality can outweigh a first-audio gain. Retest after any later change.
+This is a constructed TP1 starting hypothesis from H200/TP2 evidence, not a benchmark winner. INT4 is outside this first A/B; the chapter neither rejects it nor claims to have measured it. First set the 32,768-token context cap and resolve each arm's configuration separately. Choice A uses the default BF16 checkpoint, and choice B uses the native FP8 checkpoint. Check each arm's memory and run its readiness check. Start timing only after both arms pass.
+
+Step 5 proves only that BF16's constructed lower bound fits. Step 6's approximate 40 GB FP8 value has no stated quantity, so it cannot prove FP8 fits. FP8 needs its own resolved memory check and HTTP 200 just like BF16. The stage does not claim that either check has run.
+
+After both arms pass, hold the starting layout, context cap and Step 9's other controls fixed at target concurrency 8. With only `c = 8`, five repeats give five runs per arm. Off the stage, the shipped summary provides first-audio median, p95 and p99. For the p90 shown on this slide, apply `numpy.percentile(..., 90)` to non-null `per_request.audio_ttfp_s` values from successful streaming requests, separately for each arm at `c = 8` (`benchmarks/metrics/performance.py:219-223,480`). Keep separate first-audio, total-time and listener results, and run the output-quality checks outside the generate-only sweep. Compare all records before keeping BF16 or switching to FP8; memory or quality can outweigh a first-audio gain. Retest after any later change.
 
 ### Next
 

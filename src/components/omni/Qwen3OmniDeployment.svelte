@@ -62,6 +62,8 @@
     QWEN_VIDEO_TEST_CURRENT_TOTAL_GB,
     QWEN_VIDEO_TEST_CURRENT_OVERFLOW_GB,
     QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB,
+    QWEN_VIDEO_TEST_KV_REDUCTION_GB,
+    QWEN_VIDEO_TEST_FIXED_FREE_GB,
     QWEN_STREAM_CHUNK_FRAMES,
     QWEN_STREAM_FRAME_MS,
     QWEN_STREAM_CHUNK_MS,
@@ -82,8 +84,8 @@
     caption: 'This config has no explicit AR fraction. Its thinker declares 78%, subtracts 5 percentage points, and keeps 73% for AR.',
     captionZh: '这份配置没有显式 AR 比例。78% 减 5 个百分点，AR 得 73%。',
   }, {
-    caption: `The current default leaves ${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(1)} GB after moving the talker. That still exceeds the ${QWEN_VIDEO_TEST_CARD_GB} GB card by ${(QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB - QWEN_VIDEO_TEST_CARD_GB).toFixed(1)} GB.`,
-    captionZh: `当前默认移走 talker 后仍需 ${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(1)} GB。${QWEN_VIDEO_TEST_CARD_GB} GB 显卡仍超出 ${(QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB - QWEN_VIDEO_TEST_CARD_GB).toFixed(1)} GB。`,
+    caption: `The default exceeds the ${QWEN_VIDEO_TEST_CARD_GB} GB card by ${(QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB - QWEN_VIDEO_TEST_CARD_GB).toFixed(1)} GB after the talker moves. Capping context at ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} leaves ${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} GB and ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB free.`,
+    captionZh: `默认移走 talker 后仍超 ${(QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB - QWEN_VIDEO_TEST_CARD_GB).toFixed(1)} GB。context 降到 ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} 后剩 ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB 空余。`,
   }, {
     caption: "Precision is the bits used to store each weight. INT4's estimate is half BF16's: 30 versus 60 GB.",
     captionZh: '精度是保存每个权重所用的 bit 数。INT4 的估计是 30 GB，约为 BF16 60 GB 的一半。',
@@ -97,8 +99,8 @@
     caption: 'For replica2, readiness finishes two small requests in order. A/B then changes one choice and records client time and listener stalls separately.',
     captionZh: 'replica2 要依次跑完两个小请求，才算就绪。A/B 只改一个选择，分别记录客户端耗时和听者卡顿。',
   }, {
-    caption: 'Keep the same two-GPU layout and compare only BF16 with FP8 at c=8. Next: what happens when the client reads too slowly?',
-    captionZh: '固定两卡摆法，只比 c=8 的 BF16 和 FP8。接下来，客户端读得太慢会怎样？',
+    caption: `Cap context at ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')}, then require BF16/FP8 memory checks and readiness. Compare precision at c=8 only after both pass.`,
+    captionZh: `先把 context 降到 ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')}，BF16 和 FP8 分别查显存和 readiness。都通过后，再只比 c=8 的精度。`,
   }];
   let step = $state(0);
   $effect(() => {
@@ -233,20 +235,22 @@
   };
   const videoMemoryExamples = [
     {
-      label: 'PREVIOUS', labelZh: '旧例',
-      tokens: QWEN_VIDEO_TEST_MAX_TOKENS,
-      kv: QWEN_VIDEO_TEST_KV_GB,
-      total: QWEN_VIDEO_TEST_TOTAL_GB,
-      overflow: QWEN_VIDEO_TEST_OVERFLOW_GB,
-      remaining: QWEN_VIDEO_TEST_WITHOUT_TALKER_GB,
-    },
-    {
+      kind: 'default',
       label: 'CURRENT DEFAULT', labelZh: '当前默认',
       tokens: QWEN_VIDEO_TEST_CURRENT_MAX_TOKENS,
       kv: QWEN_VIDEO_TEST_CURRENT_KV_GB,
       total: QWEN_VIDEO_TEST_CURRENT_TOTAL_GB,
       overflow: QWEN_VIDEO_TEST_CURRENT_OVERFLOW_GB,
       remaining: QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB,
+    },
+    {
+      kind: 'fix',
+      label: 'CHOSEN FIX', labelZh: '选择的修复',
+      tokens: QWEN_VIDEO_TEST_MAX_TOKENS,
+      kv: QWEN_VIDEO_TEST_KV_GB,
+      total: QWEN_VIDEO_TEST_TOTAL_GB,
+      overflow: QWEN_VIDEO_TEST_OVERFLOW_GB,
+      remaining: QWEN_VIDEO_TEST_WITHOUT_TALKER_GB,
     },
   ];
 
@@ -427,8 +431,8 @@
         </g>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('6% is undeclared, not measured free memory.', '6% 在申报比例之外，不是实测空闲显存。') : t('The 6% grey segment is outside declarations, not measured free memory.', '灰色 6% 在申报比例之外，不是实测空闲显存。')}</text>
       {:else if step === 4}
-        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '2/5 · PLACEMENT · CHECK THE MOVE' : '2 of 5 · PLACEMENT · CHECK THE TALKER MOVE', phone ? '2/5 · 摆卡 · 检查移卡结果' : '2/5 · 摆卡 · 检查 TALKER 移卡结果')}</text>
-        <text x={phone ? 15 : 20} y="49" class="tag">{t('video-test minimum = the least this example needs', '视频测试最低需求 = 这个算例至少需要多少显存')}</text>
+        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '2/5 · PLACEMENT · FIX THE OVERFLOW' : '2 of 5 · PLACEMENT · FIX THE OVERFLOW', phone ? '2/5 · 摆卡 · 修复超出' : '2/5 · 摆卡 · 修复显存超出')}</text>
+        <text x={phone ? 15 : 20} y="49" class="tag">{t('context cap = the token limit used to size this KV example', 'context 上限 = 这份 KV 算例使用的 token 上限')}</text>
         <text x={phone ? 15 : 20} y="72" class="tag">{t('blue = stays on GPU 0 · orange = talker · red = overflow', '蓝 = 留在 GPU 0 · 橙 = talker · 红 = 超出显卡')}</text>
         <text x={phone ? 15 : 20} y="95" class="tag">{t('all four bars: 0–90 GB · dashed line = 80 GB card', '四根柱共用 0–90 GB · 虚线 = 80 GB 显卡')}</text>
         <text x={phone ? 15 : 20} y="126" class="tag">{t('thinker weights', 'thinker 权重')} = {QWEN_VIDEO_TEST_THINKER_PARAMS_B}B × 2 B = {QWEN_VIDEO_TEST_THINKER_WEIGHT_GB.toFixed(1)} GB</text>
@@ -466,10 +470,16 @@
               <rect x={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * barWidth} y={panelY + 187} width={(example.remaining - QWEN_VIDEO_TEST_CARD_GB) / 90 * barWidth} height="24" fill="var(--eos)" fill-opacity="0.65" />
             {/if}
             <line x1={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * barWidth} y1={panelY + 181} x2={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * barWidth} y2={panelY + 217} stroke="var(--text)" stroke-dasharray="4 3" />
-            <text x={panelX + 15} y={panelY + 234} class={phone ? 'tag' : 'formula'}>{example.total.toFixed(6)} − {QWEN_VIDEO_TEST_TALKER_GB.toFixed(1)} = {example.remaining.toFixed(6)} GB</text>
+            <text x={panelX + 15} y={panelY + 234} class={phone ? 'tag' : 'formula'}>{example.kind === 'fix' ? `${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(6)} − ${QWEN_VIDEO_TEST_KV_REDUCTION_GB.toFixed(6)} = ${example.remaining.toFixed(6)} GB` : `${example.total.toFixed(6)} − ${QWEN_VIDEO_TEST_TALKER_GB.toFixed(1)} = ${example.remaining.toFixed(6)} GB`}</text>
             <text x={panelX + 15} y={panelY + 257} class={phone ? 'tag' : 'formula'}>{example.remaining <= QWEN_VIDEO_TEST_CARD_GB ? `${QWEN_VIDEO_TEST_CARD_GB} − ${example.remaining.toFixed(6)} = ${(QWEN_VIDEO_TEST_CARD_GB - example.remaining).toFixed(6)} GB ${t('free', '空余')}` : `${example.remaining.toFixed(6)} − ${QWEN_VIDEO_TEST_CARD_GB} = ${(example.remaining - QWEN_VIDEO_TEST_CARD_GB).toFixed(6)} GB ${t('over', '超出')}`}</text>
           </g>
         {/each}
+        {#if phone}
+          <text x={W / 2} y={H - 70} text-anchor="middle" class="tag strong" opacity={phase >= 4 ? 1 : 0.12} style="transition: opacity 350ms">{t(`Step 10: context cap = ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')}`, `第 10 步：context 上限 = ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')}`)}</text>
+          <text x={W / 2} y={H - 48} text-anchor="middle" class="tag strong" opacity={phase >= 4 ? 1 : 0.12} style="transition: opacity 350ms">{t('each checkpoint: readiness required', '每种 checkpoint 仍须通过 readiness')}</text>
+        {:else}
+          <text x={W / 2} y={H - 50} text-anchor="middle" class="tag strong" opacity={phase >= 4 ? 1 : 0.12} style="transition: opacity 350ms">{t(`Step 10 uses the ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')}-token cap; each checkpoint must still pass readiness.`, `第 10 步沿用 ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} token 上限；每种 checkpoint 仍须通过 readiness。`)}</text>
+        {/if}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('Constructed bounds · not measured memory', '构造下限 · 不是实测显存') : t('Constructed lower bounds, not measured memory occupancy.', '构造下限，不是实测显存占用。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(`PR #2735 · current default = ${QWEN_VIDEO_TEST_CURRENT_MAX_TOKENS.toLocaleString('en-US')} tokens`, `PR #2735 · 当前默认 = ${QWEN_VIDEO_TEST_CURRENT_MAX_TOKENS.toLocaleString('en-US')} token`) : t(`Ch. 19 Step 4: previous ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · PR #2735: current default ${QWEN_VIDEO_TEST_CURRENT_MAX_TOKENS.toLocaleString('en-US')}`, `第 19 章第 4 步：旧例 ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · PR #2735：当前默认 ${QWEN_VIDEO_TEST_CURRENT_MAX_TOKENS.toLocaleString('en-US')}`)}</text>
       {:else if step === 5}
@@ -650,11 +660,11 @@
       {:else if step === 9}
         <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '5/5 · EVIDENCE · PRECISION A/B' : '5 of 5 · EVIDENCE · FIRST A/B CHANGES PRECISION ONLY', phone ? '5/5 · 证据 · 只比精度' : '5/5 · 证据 · 首轮 A/B 只改精度')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">{t('blue = fixed for this A/B · orange = evidence to collect', '蓝 = 本次 A/B 固定 · 橙 = 要收集的证据')}</text>
-        <text x={phone ? 15 : 20} y="72" class="tag strong">{phone ? t('EXAMPLE: c = 8 requests at once · earlier first audio', '算例：c = 8 路同时请求 · 首音更早') : t('EXAMPLE: c = 8 spoken requests at once · earlier first audio', '算例：c = 8 路语音请求同时运行 · 首音更早')}</text>
+        <text x={phone ? 15 : 20} y="72" class="tag strong">{phone ? t(`c=8 · context cap=${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · earlier first audio`, `c=8 · context 上限=${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · 首音更早`) : t(`EXAMPLE: c = 8 spoken requests · context cap = ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · earlier first audio`, `算例：c = 8 路语音请求 · context 上限 = ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · 首音更早`)}</text>
         {#each [
           { label: 'FIXED ROUTE', labelZh: '固定路线', a: 'modalities=["text", "audio"]', aZh: 'modalities=["text", "audio"]', b: 'default speech graph · text + sound', bZh: '默认语音图 · 文字 + 声音', evidence: false },
           { label: 'FIXED PLACEMENT', labelZh: '固定摆卡', a: 'GPU 0: encoders + thinker + code2wav', aZh: 'GPU 0：encoders + thinker + code2wav', b: 'GPU 1: talker · TP1 = one thinker process', bZh: 'GPU 1：talker · TP1 = 一个 thinker 进程', evidence: false },
-          { label: 'FIXED CAPACITY', labelZh: '固定容量', a: `8 ≤ ${QWEN_TALKER_MAX_RUNNING_REQUESTS} talker running cap`, aZh: `8 ≤ talker 运行上限 ${QWEN_TALKER_MAX_RUNNING_REQUESTS}`, b: `32 − 8 = ${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} requests of headroom · no replica yet`, bZh: `32 − 8 = ${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} 个请求余量 · 先不加副本`, evidence: false },
+          { label: 'BF16 FIT + LIMITS', labelZh: 'BF16 账目 + 上限', a: `${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(6)}−${QWEN_VIDEO_TEST_KV_REDUCTION_GB.toFixed(6)}=${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} GB`, aZh: `${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(6)}−${QWEN_VIDEO_TEST_KV_REDUCTION_GB.toFixed(6)}=${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} GB`, b: phone ? `${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB free · 32−8=${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} · both: fit+HTTP 200` : `${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB free · 32 − 8 = ${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} headroom · both: fit + HTTP 200 first`, bZh: phone ? `空余 ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB · 32−8=${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} · 两者先查显存+HTTP 200` : `空余 ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB · 32 − 8 = ${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} 个请求余量 · 两者先查显存 + HTTP 200`, evidence: false },
           { label: 'A/B · PRECISION', labelZh: 'A/B · 精度', a: 'A BF16 ↔ B FP8 weights · same 8 requests', aZh: 'A：BF16 ↔ B：FP8 权重 · 同样 8 路请求', b: 'same cards · 5 repeats = 5 runs / choice', bZh: '同样摆卡 · 重复 5 次 = 每种选择 5 次', evidence: true },
           { label: 'FIRST AUDIO', labelZh: '首音记录', a: 'median = middle wait · p90 from Step 3', aZh: '中位数 = 正中间的等待 · p90 见第 3 步', b: 'two summaries of the same first-audio waits', bZh: '两个数总结同一批首音等待', evidence: true },
           { label: 'OTHER RECORDS', labelZh: '其他记录', a: 'total time · stalls · failures · memory · raw results', aZh: '总耗时 · 卡顿 · 失败 · 显存 · 原始结果', b: 'quality checks run separately · Ch. 8 Step 8', bZh: '质量检查另做 · 第 8 章第 8 步', evidence: true },
@@ -681,7 +691,7 @@
           {/if}
         </g>
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('BF16 starts · INT4 needs separate evidence', '先比 BF16/FP8 · INT4 另需证据') : t('BF16 is the default start; INT4 needs separate memory and quality evidence.', '先用默认 BF16；INT4 另需显存和质量证据。')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Constructed starting plan · local A/B required', '构造的起步方案 · 仍需本地 A/B') : t('Constructed starting plan from Step 3; local A/B required.', '由第 3 步构造的起步方案，仍需本地 A/B。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Steps 3 + 5 · local fit, readiness and A/B required', '第 3、5 步 · 仍需本地显存、readiness 和 A/B') : t('Constructed plan from Steps 3 and 5; local fit, readiness and A/B required.', '由第 3、5 步构造的方案，仍需本地显存检查、readiness 和 A/B。')}</text>
       {/if}
       {#if PHASE_COUNTS[step] > 0}
         <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={step === 0 ? 6 : 4} label="loops" />
