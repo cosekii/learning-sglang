@@ -83,21 +83,21 @@ This is the pinned `round_robin_scheduler` behavior with four constructed tokeni
 
 ### Next
 
-Step 3 keeps the eight-row total and compares this uneven batch with a separate constructed batch of four two-row requests. It does not move or split A, B or C.
+Step 3 keeps the eight-row total and compares this uneven batch with a separate constructed E/F/G/H batch of two-row requests. It does not move or split A, B or C.
 
 Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/data_parallel_controller.py:35-177`, `python/sglang/srt/managers/scheduler.py:405-443`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:111-194,214-257`.
 
-## Step 3 · Same row total, less padding
+## Step 3 · Two different batches, same eight rows
 
-**One sentence.** A separate constructed batch of four two-row requests holds eight real rows in eight buffer slots per GPU, removing the uneven batch's 16 padding rows.
+**One sentence.** The separate E/F/G/H batch holds eight real rows in eight buffer slots per GPU, while the A/B/C batch needs 24 slots and 16 padding rows.
 
 ### On the stage
 
-- Two constructed batches each contain eight real rows. Both panels use one 24-row scale; no request is migrated or split.
-- The uneven panel reuses Step 2's A, B and C with local counts `[6,1,1,0]`. Every local tensor pads to six rows, producing 24 buffer rows per GPU: eight real and 16 padding.
-- Unsplit A already contributes six rows to one worker, so A, B and C cannot produce `[2,2,2,2]`. The separate even batch contains four different two-row requests instead.
-- In that even batch, every local tensor already has two rows, producing eight buffer rows per GPU: eight real and zero padding.
-- Blue real segments have equal length on the shared scale. The even track ends after eight rows; grey marks padding only in the uneven panel.
+- The title and the `NOT A REBALANCING OF A/B/C` label introduce two different constructed batches. Both contain eight real rows and use one 24-row scale.
+- Batch 1 keeps A, B and C whole. Their assignments are A→0, B→1 and C→2, with local counts `[6,1,1,0]`. Every local tensor pads to six rows, producing 24 buffer rows per GPU: eight real and 16 padding.
+- Batch 2 introduces new requests E, F, G and H. Their assignments are E→0, F→1, G→2 and H→3. Each request contributes two rows, giving local counts `[2,2,2,2]`, eight buffer rows per GPU and zero padding.
+- Unsplit A already contributes six rows to one worker, so A, B and C cannot produce Batch 2's layout. Nothing moves between the two batches.
+- Blue real segments have equal length on the shared scale. Batch 2's track ends after eight rows; grey marks padding only in Batch 1.
 
 ### Formula and symbols
 
@@ -107,8 +107,8 @@ $$\Delta B=B_u-B_e$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $B_u$ | Buffer rows per GPU in the uneven batch | Step 1: 24 |
-| $B_e$ | Buffer rows per GPU in the separate even batch | $4\times2=8$ |
+| $B_u$ | Buffer rows per GPU in the A/B/C batch | Step 1: 24 |
+| $B_e$ | Buffer rows per GPU in the separate E/F/G/H batch | $4\times2=8$ |
 | $\Delta B$ | Buffer rows removed by the constructed comparison | $24-8=16$ |
 
 ### The numbers on the stage
@@ -121,7 +121,7 @@ The padding removal equals the buffer reduction because each constructed batch h
 
 ### Scope
 
-The even batch is a separate constructed comparison, not a layout produced from A, B and C. The controller neither migrates nor splits those requests, and this step does not claim that round robin rebalances an existing batch. Buffer rows are not network bytes or elapsed time. Throughput still requires a separate measurement.
+E, F, G and H form a separate constructed comparison, not a layout produced from A, B and C. The controller neither migrates nor splits those requests, and this step does not claim that round robin rebalances an existing batch. Buffer rows are not network bytes or elapsed time. Throughput still requires a separate measurement.
 
 ### Next
 
@@ -208,7 +208,7 @@ Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/
 
 ### On the stage
 
-- This closing map is scoped to the pinned DeepSeek-V2 path. The buffer panel is labelled `before D`. It repeats Steps 1–3 on one 24-row scale: A, B and C produce 24 rows and 16 padding rows per GPU, while a separate batch of four two-row requests produces eight rows and no padding. Each constructed batch has eight real rows.
+- This closing map is scoped to the pinned DeepSeek-V2 path. The buffer panel is labelled `before D`. It repeats Steps 1–3 on one 24-row scale: A, B and C produce 24 rows and 16 padding rows per GPU, while the separate E/F/G/H batch of two-row requests produces eight rows and no padding. Each constructed batch has eight real rows.
 - The full consumer chain is `raw [24,H] → concat only real [8,H] → MLP [8,H] → local slice [n_r,H]`. The raw buffer reserves `4×max(n_r)×H=24H` elements per GPU, or `24÷8=3×` the real element slots. Padding does not enter the MLP. Each rank slices the MLP output to its own rows.
 - The dispatch panel shows the round-robin deliveries A→0, B→1 and C→2 with counter 3. In the alternative `SHORTEST_QUEUE` configuration, the first request raises `NotImplementedError` with zero deliveries.
 - Returning to round robin, the message panel shows D going only to rank 3 and wrapping the counter to zero. CTRL then goes to all four workers and leaves that counter unchanged.
@@ -237,7 +237,7 @@ The MLP consumes the concatenated `[8,H]` tensor. Local output slices are `[0:6]
 
 ### Scope
 
-This is a constructed summary of the pinned initial controller and DeepSeek-V2 decoder path, not a production configuration recommendation or a rule for other models. The even batch is separate; it is not produced by splitting or migrating A, B and C. The $3\times$ slot amplification is an element-count ratio, not a byte, traffic, time or throughput measurement. The chapter does not claim that round robin balances request cost or improves throughput.
+This is a constructed summary of the pinned initial controller and DeepSeek-V2 decoder path, not a production configuration recommendation or a rule for other models. The E/F/G/H batch is separate; it is not produced by splitting or migrating A, B and C. The $3\times$ slot amplification is an element-count ratio, not a byte, traffic, time or throughput measurement. The chapter does not claim that round robin balances request cost or improves throughput.
 
 ### Next
 

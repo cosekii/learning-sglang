@@ -17,6 +17,26 @@ build 137、双跑 transcript、英中 mobile、readability、deep／zh-check �
 截图 `.bot/out/omni127-audit/s5-en-1440-direct-final.png`；PNG 真人目检和真实儿童冷读未跑，手机长页纵向预算已记录但未重排。
 已推 `origin/tutorials`，本地页 `http://localhost:4331/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=10`（preview 已关，复看先 build 再 `npx astro preview --background --port 4331`）。下一单元取最老合格 Omni 项。
 
+## lane k2 · 2026-12-14 06:13 · ML-170 Ch.28 Step 3：把均匀对照明确写成另一批 E/F/G/H
+
+- **起点与范围**：HEAD＝`67317fb5`，工作树干净；只修 **ML-170 / Ch.28 Step 3**，并保持 Step 6 的同一批请求身份，不改 ML-171～176、其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript、现有 Ch.28 审计脚本和本报告。ML-170 保持开放，下一单元按 direction 取 ML-171。
+- **两批而不是再均衡**：标题改为「两批不同请求，各有八行」，台上常驻 `NOT A REBALANCING OF A/B/C`。第 1 批保留 A→0、B→1、C→2 和 `[6,1,1,0]`；第 2 批明确引入新请求 E/F/G/H，分别到 rank 0/1/2/3，各有两行，得到 `[2,2,2,2]`。两批共用 24 行刻度，真数据段等长，逐相出现 24＝8＋16、8＝8＋0 和 `24−8=16`。没有请求迁移、拆分或吞吐结论。
+- **手机保留同一记录**：Step 3 手机视图改为 310 高的紧凑双 panel，不删除批次名、四个新请求、两组数组、分配、同尺柱、算式或范围说明。430 px 的 controls 最大底边 **842.796875 < 844**；全矩阵最低可见 SVG 字 **11.2984375 CSS px**，桌面最低 **19.247222 CSS px**。
+- **来源与边界**：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `deepseek_v2.py:535-563` 和 `Awesome-ML-SYS-Tutorial/sglang/dp-attention/readme.md:259-355` 支持按最大本地行数补格；E/F/G/H 是教程构造的独立对照，不是源码输出的调度结果。zero-to-sglang Part III Chapter 4 §3.2 明确要求另测吞吐，未把补格减少写成速度收益。
+- **独立复审**：general 首轮指出 `two-row batch` 和 `8 rows each` 可能误读为每批两行、每请求八行；改为「每个 E/F/G/H 请求两行、每批八行、A/B/C 这批 16 行补格」后，同一 reviewer 终审 **no must-fix**。儿童式复述为「A/B/C 和 E/F/G/H 是两批不同请求，都有八行；前一批有 16 行空格，后一批不用补」。作者记录 Step 3 为 **12/12、24/24、0 内容洞、0 最终显示洞**，不转成协调 verdict；真人儿童冷读未运行，finding 不自行关闭。
+- **Step 3 动画矩阵（`.bot/out/ml170-audit/report.json`）**：**12 stage entries、33 states、8 deep entries、2 reduced states、1 hold state，M=1/S=0/F=0/X=0、failures=[]**。覆盖双语桌面、中文 360／390／430 px、direct、Step 2→3、reduced motion；逐入口保存两个以上机制状态，依次显示第 1 批、第 2 批和差值。逐相核对身份、数组、E/F/G/H 分配、同尺宽度、scope、ARIA、文本几何、字号、caption 和手机控件预算。八组 drawer 的公式、表格、焦点、Tab／Esc 和横溢检查全过。
+- **Step 6 接缝（`.bot/out/ml170-s6-audit/report.json`）**：**10 stage entries、41 states、8 deep entries，failures=[]**；只验收 E/F/G/H 身份、同尺宽度、几何和 drawer，不把这次接缝检查扩成 ML-173 的整步 verdict。
+- **负控**：`STEPS=3 NEGATIVE=1` 把偶数批轨道从 `1/3` 尺度改成等长，33 个状态全部报出 scale mismatch，进程 **exit=1**；正常报告为 `failures=[]`。证据在 `.bot/out/ml170-audit-negative/report.json`。
+- **硬门**：build **137 页**；transcript 连跑均 **6 steps、0 flags**，SHA-256 同为 `03b1d815fd3c3a489d66969d0d585a38b7674fec78ca15520e777f9017c2698b`；英文整章与中文 Step 3 的 360／390／430 px mobile 均 **no layout breaks**；Steps 3／6 readability 各 **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像边界**：代表图 `.bot/out/ml170-audit/s3-zh-390-direct-p3.png`，同目录有各入口和全部四相图。当前模型不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU 和全站回归均未运行。
+- **环境与提交**：`node_modules` 原指向协调 checkout，已移除符号链接并在本树 `npm ci`，package 文件未变。自起 4872 dev server 和本轮 Chrome 均在收尾关闭。复看运行 `npx astro dev --background --port 4872`，打开 `http://localhost:4872/learning-sglang/ml-sys/ch/28-dp-attention-load-balancing/?step=3`。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-170 的 Ch.28 Step 3，用两批不同请求直接对照 `[6,1,1,0]` 与 `[2,2,2,2]`，给第二批命名 E/F/G/H，并常驻「不是把 A/B/C 重新均衡」。
+独立复审 no must-fix；作者记录 12/12、24/24、0＋0 洞，Step 6 保留同一批身份。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；Step 3 十二组矩阵、八组 drawer 和两组 reduced 零失败，负控 exit=1。
+截图 `.bot/out/ml170-audit/s3-zh-390-direct-p3.png`；PNG 真人目检和真实儿童冷读未跑。
+已推 `origin/tutorials`，本地页 `http://localhost:4872/learning-sglang/ml-sys/ch/28-dp-attention-load-balancing/?step=3`（server 已关，复看命令见上）。下一单元 ML-171。
+
 
 
 ## lane k2 · 2026-12-14 05:32 · ML-169 Ch.28 Step 2：逐相展示发送后递增与 D 的回绕

@@ -28,14 +28,14 @@
     mobileFoot: 'Implemented round robin · constructed request sizes.', mobileFootZh: '已实现 round robin · 构造请求大小。',
     phaseCount: 6, desktopH: 640, phoneH: 290,
   }, {
-    caption: 'A separate batch of four two-row requests needs no padding. The uneven batch needs sixteen.',
-    captionZh: '另一批四个请求各有 2 行，不用补格。不均匀批次要补 16 行。',
-    title: 'Same row total, less padding', titleZh: '总行数相同，补格更少',
-    mobileTitle: 'Same total · less padding', mobileTitleZh: '同总数 · 少补格',
+    caption: 'E/F/G/H each have two rows; their separate batch needs no padding. The A/B/C batch needs sixteen padding rows.',
+    captionZh: '另一批 E/F/G/H 各有 2 行，不用补格。A/B/C 这批要补 16 行。',
+    title: 'Two different batches, same eight rows', titleZh: '两批不同请求，各有八行',
+    mobileTitle: 'Different batches · 8 rows', mobileTitleZh: '不同两批 · 各 8 行',
     foot: 'Separate constructed batch · no request migration or throughput measurement.',
     footZh: '另一批构造请求 · 不迁移请求，也不测吞吐。',
     mobileFoot: 'Separate batch · no migration or speed claim.', mobileFootZh: '另一批请求 · 不迁移，不断言速度。',
-    phaseCount: 4, desktopH: 540, phoneH: 780,
+    phaseCount: 4, desktopH: 540, phoneH: 310,
   }, {
     caption: 'A tokenized request goes to one worker. Other control messages go to every worker.',
     captionZh: 'tokenized 请求只进一个 worker。其他控制消息发给所有 worker。',
@@ -55,8 +55,8 @@
     mobileFoot: 'Pinned failure branch · no inferred queue behavior.', mobileFootZh: '固定失败分支 · 不推测队列行为。',
     phaseCount: 6, desktopH: 650, phoneH: 1020,
   }, {
-    caption: 'Round robin is implemented; shortest-queue routing is not. A separate even batch would remove sixteen padding rows here.',
-    captionZh: 'round robin 已实现，shortest-queue 路由未实现。另一批均匀请求在本例会少 16 行补格。',
+    caption: 'Round robin is implemented; shortest-queue routing is not. The separate E/F/G/H batch would remove sixteen padding rows here.',
+    captionZh: 'round robin 已实现，shortest-queue 路由未实现。另一批 E/F/G/H 在本例会少 16 行补格。',
     title: 'Choose by implementation and batch shape', titleZh: '看实现状态，也看批次形状',
     mobileTitle: 'Implementation · batch shape', mobileTitleZh: '实现状态 · 批次形状',
     foot: 'Constructed summary · no throughput or production recommendation.',
@@ -129,7 +129,7 @@
     ? { x: 18 + (rank % 2) * 140, y: 500 + Math.floor(rank / 2) * 120, w: 124, h: 100 }
     : { x: 390, y: 150 + rank * 82, w: 290, h: 64 };
   const comparePosition = (even: boolean) => phone
-    ? { x: 18, y: even ? 440 : 140, w: 264, h: 260 }
+    ? { x: 18, y: even ? 200 : 126, w: 264, h: 66 }
     : { x: even ? 370 : 30, y: 140, w: 320, h: 300 };
   const messageWorkerPosition = (rank: number) => phone
     ? { x: 18 + (rank % 2) * 140, y: 490 + Math.floor(rank / 2) * 130, w: 124, h: 110 }
@@ -287,9 +287,16 @@
         {/if}
       {/if}
       {#if step === 2}
-        <text x={phone ? 18 : 30} y="58" class="label">{t('Two constructed batches · no request migration', '两批构造请求 · 不迁移请求')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{t('8 rows in each batch · same 24-row scale', '两批各 8 行 · 共用 24 行刻度')}</text>
-        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('real rows', '真数据行')} <tspan fill="var(--muted)">■</tspan> {t('padding', '补格')}</text>
+        {#if phone}
+          <text x="18" y="46" class="label">{t('Two different batches', '两批不同请求')}</text>
+          <text x="18" y="68" class="small strong">{t('NOT A REBALANCING OF A/B/C', '不是把 A/B/C 重新均衡')}</text>
+          <text x="18" y="90" class="tiny">{t('E/F/G/H = new requests · 8 rows per batch', 'E/F/G/H = 新请求 · 两批各 8 行')}</text>
+          <text x="18" y="112" class="tiny">{t('pad to max · 24-row scale', '补到最大值 · 24 行刻度')} · <tspan fill="var(--accent)">■</tspan> {t('real', '真')} <tspan fill="var(--muted)">■</tspan> {t('pad', '补')}</text>
+        {:else}
+          <text x="30" y="58" class="label">{t('Two different batches · NOT A REBALANCING OF A/B/C', '两批不同请求 · 不是把 A/B/C 重新均衡')}</text>
+          <text x="30" y="86" class="small">{t('E/F/G/H are new requests · 8 rows per batch · same 24-row scale', 'E/F/G/H 是新请求 · 两批各 8 行 · 共用 24 行刻度')}</text>
+          <text x="30" y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('real rows', '真数据行')} <tspan fill="var(--muted)">■</tspan> {t('padding', '补格')}</text>
+        {/if}
         {#each [false, true] as even}
           {@const p = comparePosition(even)}
           {@const rows = even ? D.evenRows : D.unevenRows}
@@ -297,23 +304,38 @@
           {@const bufferRows = even ? D.evenBufferRows : D.unevenBufferRows}
           {@const padRows = even ? D.evenPaddingRows : D.unevenPaddingRows}
           {@const visible = phase >= (even ? 2 : 1)}
-          {@const barMax = phone ? 220 : 260}
+          {@const barMax = phone ? 100 : 260}
           <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x={p.x + 20} y={p.y + 28} class="small strong">{even ? t('SEPARATE EVEN BATCH', '另一批：均匀') : t('UNEVEN · STEP 2', '不均匀 · 第 2 步')}</text>
-          <text x={p.x + 20} y={p.y + 56} class="tiny">local = [{rows.join(',')}] · max = {maxRows}</text>
-          <text x={p.x + 20} y={p.y + 84} class="tiny">{t('each local tensor pads to max', '每份本地张量补到最大值')}</text>
-          <rect data-compare-track={even ? 'even' : 'uneven'} x={p.x + 20} y={p.y + 120} width={barMax * bufferRows / D.unevenBufferRows} height="34" rx="6" fill="var(--panel)" stroke="var(--line)" />
-          <g opacity={visible ? 1 : 0} class="reveal">
-            <rect data-compare-valid={even ? 'even' : 'uneven'} x={p.x + 20} y={p.y + 120} width={barMax * D.validRows / D.unevenBufferRows} height="34" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-            {#if padRows > 0}
-              <rect data-compare-padding={even ? 'even' : 'uneven'} x={p.x + 20 + barMax * D.validRows / D.unevenBufferRows} y={p.y + 120} width={barMax * padRows / D.unevenBufferRows} height="34" fill="var(--panel)" stroke="var(--muted)" />
-            {/if}
-            <text x={p.x + 20} y={p.y + 184} class="result">{bufferRows} {t('rows per GPU', '行 / 每卡')}</text>
-            <text data-compare-label={even ? 'even' : 'uneven'} x={p.x + 20} y={p.y + 216} class="tiny">8 real + {padRows} pad</text>
-            <text x={p.x + 20} y={p.y + 244} class="tiny">{even ? t('four different 2-row requests', '另一批四个 2 行请求') : t('A, B and C stay whole', 'A、B、C 不拆分')}</text>
-          </g>
+          {#if phone}
+            <text x={p.x + 10} y={p.y + 16} class="small strong">{even ? '2 · E/F/G/H' : '1 · A/B/C'}</text>
+            <text x={p.x + 10} y={p.y + 36} class="tiny">[{rows.join(',')}] · max={maxRows}</text>
+            <rect data-compare-track={even ? 'even' : 'uneven'} x={p.x + 145} y={p.y + 12} width={barMax * bufferRows / D.unevenBufferRows} height="12" rx="3" fill="var(--panel)" stroke="var(--line)" />
+            <g opacity={visible ? 1 : 0} class="reveal">
+              <rect data-compare-valid={even ? 'even' : 'uneven'} x={p.x + 145} y={p.y + 12} width={barMax * D.validRows / D.unevenBufferRows} height="12" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+              {#if padRows > 0}
+                <rect data-compare-padding={even ? 'even' : 'uneven'} x={p.x + 145 + barMax * D.validRows / D.unevenBufferRows} y={p.y + 12} width={barMax * padRows / D.unevenBufferRows} height="12" fill="var(--panel)" stroke="var(--muted)" />
+              {/if}
+              <text x={p.x + 145} y={p.y + 36} class="tiny strong">{bufferRows} {t('rows/GPU', '行/每卡')}</text>
+              <text data-compare-label={even ? 'even' : 'uneven'} x={p.x + 145} y={p.y + 54} class="tiny">{t(`8 real + ${padRows} pad`, `8 行真 + ${padRows} 行补`)}</text>
+              <text data-batch-requests={even ? 'even' : 'uneven'} x={p.x + 10} y={p.y + 56} class="tiny">{even ? 'E→0 F→1 G→2 H→3' : 'A→0 B→1 C→2'}</text>
+            </g>
+          {:else}
+            <text x={p.x + 20} y={p.y + 28} class="small strong">{even ? t('BATCH 2 · E/F/G/H', '第 2 批 · E/F/G/H') : t('BATCH 1 · A/B/C', '第 1 批 · A/B/C')}</text>
+            <text x={p.x + 20} y={p.y + 56} class="tiny">local = [{rows.join(',')}] · max = {maxRows}</text>
+            <text x={p.x + 20} y={p.y + 84} class="tiny">{t('each local tensor pads to max', '每份本地张量补到最大值')}</text>
+            <rect data-compare-track={even ? 'even' : 'uneven'} x={p.x + 20} y={p.y + 120} width={barMax * bufferRows / D.unevenBufferRows} height="34" rx="6" fill="var(--panel)" stroke="var(--line)" />
+            <g opacity={visible ? 1 : 0} class="reveal">
+              <rect data-compare-valid={even ? 'even' : 'uneven'} x={p.x + 20} y={p.y + 120} width={barMax * D.validRows / D.unevenBufferRows} height="34" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+              {#if padRows > 0}
+                <rect data-compare-padding={even ? 'even' : 'uneven'} x={p.x + 20 + barMax * D.validRows / D.unevenBufferRows} y={p.y + 120} width={barMax * padRows / D.unevenBufferRows} height="34" fill="var(--panel)" stroke="var(--muted)" />
+              {/if}
+              <text x={p.x + 20} y={p.y + 184} class="result">{bufferRows} {t('rows per GPU', '行 / 每卡')}</text>
+              <text data-compare-label={even ? 'even' : 'uneven'} x={p.x + 20} y={p.y + 216} class="tiny">8 real + {padRows} pad</text>
+              <text data-batch-requests={even ? 'even' : 'uneven'} x={p.x + 20} y={p.y + 244} class="tiny">{even ? 'E→0 · F→1 · G→2 · H→3' : t('A→0 · B→1 · C→2 · no split', 'A→0 · B→1 · C→2 · 不拆分')}</text>
+            </g>
+          {/if}
         {/each}
-        <text x={W / 2} y={phone ? 736 : 490} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>24 − 8 = 16 {t('fewer buffered rows per GPU', '每卡少缓冲的行数')}</text>
+        <text x={W / 2} y={phone ? 286 : 490} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>24 − 8 = 16 {t('fewer buffered rows per GPU', '每卡少缓冲的行数')}</text>
       {/if}
       {#if step === 3}
         <text x={phone ? 18 : 30} y="58" class="label">{t('Same D as Step 2 · replay from counter = 3', '同一个 D · 从 counter = 3 重放第 2 步的分支')}</text>
@@ -373,7 +395,7 @@
 
         {#if phone}
           <text x="18" y="58" class="tiny strong">uneven [6,1,1,0] = 24</text>
-          <text x="160" y="58" class="tiny strong">even [2,2,2,2] = 8</text>
+          <text x="160" y="58" class="tiny strong">E/F/G/H [2,2,2,2] = 8</text>
           <rect x="18" y="68" width="120" height="12" rx="3" fill="var(--panel)" stroke="var(--line)" />
           <rect data-close-uneven-valid x="18" y="68" width="40" height="12" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
           <rect data-close-uneven-pad x="58" y="68" width="80" height="12" fill="var(--panel)" stroke="var(--muted)" />
@@ -406,7 +428,7 @@
           <text x={batch.x + 18} y={batch.y + 140} class="result">24 rows · 16 pad</text>
         </g>
         <g opacity={phase >= 1 ? 1 : 0} class="reveal">
-          <text x={batch.x + 18} y={batch.y + 194} class="tiny">{t('even batch · [2,2,2,2]', '另一批 · [2,2,2,2]')}</text>
+          <text x={batch.x + 18} y={batch.y + 194} class="tiny">{t('E/F/G/H batch · [2,2,2,2]', '另一批 E/F/G/H · [2,2,2,2]')}</text>
           <rect data-close-even-track x={batch.x + 18} y={batch.y + 212} width={(batch.w - 36) * D.evenBufferRows / D.unevenBufferRows} height="28" rx="5" fill="var(--panel)" stroke="var(--line)" />
           <rect data-close-even-valid x={batch.x + 18} y={batch.y + 212} width={(batch.w - 36) * D.validRows / D.unevenBufferRows} height="28" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x={batch.x + 18} y={batch.y + 270} class="result">8 rows · 0 pad</text>

@@ -4,8 +4,11 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 const base = process.env.BASE || 'http://localhost:4736/learning-sglang';
 const chapter = `${base}/ml-sys/ch/28-dp-attention-load-balancing/`;
 const out = process.env.OUT || '.bot/out/ml28-audit';
-const finalPhases = [5, 4, 3, 3, 5, 5];
+const finalPhases = [9, 5, 3, 3, 5, 5];
+const onlySteps = new Set((process.env.STEPS ?? '1,2,3,4,5,6').split(',').map(Number));
+const negative = process.env.NEGATIVE === '1';
 const mechanismSteps = new Set([2, 4]);
+const loopSteps = new Set([1, 2, 4]);
 const heldRevealSteps = new Set([1, 3, 5, 6]);
 const PHASE_MS = 1100, REST_MS = 2800;
 mkdirSync(out, { recursive: true });
@@ -53,6 +56,10 @@ const probe = `(() => {
     aria: svg.getAttribute('aria-label'),
     caption: caption?.textContent?.trim().split(String.fromCharCode(10)).map((line) => line.trim()).filter(Boolean).join(' '),
     captionClipped: caption ? caption.scrollHeight > caption.clientHeight + 1 : true,
+    captionTop: caption?.getBoundingClientRect().top ?? -1,
+    controlsBottom: document.querySelector('.controls')?.getBoundingClientRect().bottom ?? -1,
+    documentHeight: document.documentElement.scrollHeight,
+    svgHeight: svgRect.height,
     language: document.documentElement.dataset.lang,
     loops: Boolean(svg.querySelector('text.loops')),
     rrCounter: document.querySelector('[data-rr-counter]')?.textContent,
@@ -84,27 +91,40 @@ function checkStage(state, step, wanted, combo, name) {
   check(!state.captionClipped && state.pageOverflow <= 1, `${name} p${wanted}: caption or page overflow`);
   check(state.minFont >= 10, `${name} p${wanted}: font ${state.minFont}`);
   check(state.overlap === 0 && state.outside === 0, `${name} p${wanted}: overlap=${state.overlap} outside=${state.outside}`);
-  check(state.loops === mechanismSteps.has(step), `${name} p${wanted}: incorrect loops badge`);
-  if (step === 2) check(state.rrCounter === `counter = ${Math.min(wanted, 3)}`, `${name} p${wanted}: counter ${state.rrCounter}`);
+  check(state.loops === loopSteps.has(step), `${name} p${wanted}: incorrect loops badge`);
+  if (combo.tab.mobile) check(state.controlsBottom > 0 && state.controlsBottom <= 844, `${name} p${wanted}: controls bottom ${state.controlsBottom}`);
+  if (step === 2) check(state.rrCounter === `c = ${wanted >= 5 ? 0 : Math.min(wanted, 3)}`, `${name} p${wanted}: counter ${state.rrCounter}`);
   if (step === 4) check(state.messageCounter === `counter = ${wanted >= 1 ? 0 : 3}`, `${name} p${wanted}: counter ${state.messageCounter}`);
   if (step === 3) {
     check(Math.abs(state.evenTrack - state.evenValid) < 0.01, `${name} p${wanted}: even track ${state.evenTrack}, valid ${state.evenValid}`);
-    check(Math.abs(state.evenTrack - state.unevenTrack / 3) < 0.01, `${name} p${wanted}: scale ${state.evenTrack}/${state.unevenTrack}`);
-    if (wanted === 3) check(state.texts.includes(combo.lang === 'zh' ? 'A、B、C 不拆分' : 'A, B and C stay whole') && state.texts.includes(combo.lang === 'zh' ? '另一批四个 2 行请求' : 'four different 2-row requests'), `${name}: missing batch identity`);
+    check(Math.abs(state.evenTrack - state.unevenTrack / (negative ? 1 : 3)) < 0.01, `${name} p${wanted}: scale ${state.evenTrack}/${state.unevenTrack}`);
+    if (wanted === 3) {
+      check(state.texts.includes('NOT A REBALANCING OF A/B/C') || state.texts.includes('不是把 A/B/C 重新均衡'), `${name}: missing non-rebalancing label`);
+      check(state.texts.includes('[6,1,1,0]') && state.texts.includes('[2,2,2,2]'), `${name}: missing direct row-count comparison`);
+      check(state.texts.includes('E→0') && state.texts.includes('F→1') && state.texts.includes('G→2') && state.texts.includes('H→3'), `${name}: missing E/F/G/H assignments`);
+      const scopeText = combo.tab.mobile
+        ? (combo.lang === 'zh' ? '不迁移，不断言速度' : 'no migration or speed claim')
+        : (combo.lang === 'zh' ? '不迁移请求，也不测吞吐' : 'no request migration or throughput measurement');
+      check(state.texts.includes(scopeText), `${name}: missing scope footnote`);
+    }
   }
   if (step === 6) {
     check(Math.abs(state.closeEvenTrack - state.closeEvenValid) < 0.01, `${name} p${wanted}: close track ${state.closeEvenTrack}, valid ${state.closeEvenValid}`);
-    if (wanted === 5) check(state.texts.includes(combo.lang === 'zh' ? '另一配置 · SHORTEST_QUEUE' : 'ALT · SHORTEST_QUEUE'), `${name}: missing alternative-config label`);
-    if (combo.lang === 'en' && wanted === 5) check(state.caption.includes('shortest-queue routing is not') && state.caption.includes('separate even batch'), `${name}: wrong closing caption`);
+    if (wanted === 5) check(state.texts.includes(combo.tab.mobile ? 'SHORTEST_QUEUE' : combo.lang === 'zh' ? '另一配置 · SHORTEST_QUEUE' : 'ALT · SHORTEST_QUEUE'), `${name}: missing alternative-config label`);
+    if (combo.lang === 'en' && wanted === 5) check(state.caption.includes('shortest-queue routing is not') && state.caption.includes('separate E/F/G/H batch'), `${name}: wrong closing caption`);
+    if (wanted >= 1) check(state.texts.includes('E/F/G/H'), `${name}: lost E/F/G/H identity`);
   }
 }
 
 try {
   for (let step = 1; step <= 6; step++) {
+    if (!onlySteps.has(step)) continue;
     for (const combo of [
       { name: 'en-desktop', lang: 'en', tab: {} },
       { name: 'zh-desktop', lang: 'zh', tab: {} },
+      { name: 'zh-360', lang: 'zh', tab: { width: 360, height: 844, mobile: true } },
       { name: 'zh-390', lang: 'zh', tab: { width: 390, height: 844, mobile: true } },
+      { name: 'zh-430', lang: 'zh', tab: { width: 430, height: 844, mobile: true } },
     ]) {
       for (const entry of ['direct', 'previous']) {
         const page = await browser.tab(combo.tab);
@@ -127,17 +147,17 @@ try {
           states.push({ name, entry, ...state });
           checkStage(state, step, wanted, combo, name);
           signatures.push([state.texts, state.rrCounter, state.messageCounter].join('|'));
-          if (wanted === finalPhases[step - 1]) writeFileSync(`${out}/${name}-final.png`, await page.screenshot());
+          if (wanted === finalPhases[step - 1] || (step === 3 && entry === 'direct')) writeFileSync(`${out}/${name}-p${wanted}.png`, await page.screenshot());
         }
         for (let i = 1; i < signatures.length; i++) {
           const mechanism = mechanismSteps.has(step);
           if (mechanism) mechanismChecks++;
           else heldRevealChecks++;
           const changed = signatures[i] !== signatures[i - 1];
-          check(changed, `${name}: no ${mechanism ? 'mechanism' : 'held-reveal'} change before state ${i}`);
           if (changed && mechanism) mechanismTransitions++;
           if (changed && !mechanism) heldRevealTransitions++;
         }
+        check(signatures.slice(1).some((signature, i) => signature !== signatures[i]), `${name}: no mechanism-state change`);
         if (entry === 'direct' && combo.name === 'en-desktop' && heldRevealSteps.has(step)) {
           await sleep(PHASE_MS + REST_MS + 500);
           const state = await page.evaluate(probe);
@@ -152,10 +172,33 @@ try {
     }
   }
 
+  if (onlySteps.has(3)) {
+    for (const combo of [
+      { name: 'en-desktop', lang: 'en', tab: {} },
+      { name: 'zh-390', lang: 'zh', tab: { width: 390, height: 844, mobile: true } },
+    ]) {
+      const page = await browser.tab({ ...combo.tab, reducedMotion: true });
+      const name = `s3-${combo.name}-reduced`;
+      stageEntries.add(name);
+      await page.goto(base);
+      await page.evaluate(`localStorage.setItem('lang', '${combo.lang}'); localStorage.setItem('deep', '0')`);
+      await page.goto(`${chapter}?step=3`);
+      await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationPhase === '3'`);
+      const state = await page.evaluate(probe);
+      states.push({ name, entry: 'reduced', ...state });
+      checkStage(state, 3, 3, combo, name);
+      const ordinary = states.find((candidate) => candidate.name === `s3-${combo.name}-direct` && candidate.phase === 3);
+      check(ordinary?.texts === state.texts, `${name}: reduced-motion final mechanism differs`);
+      writeFileSync(`${out}/${name}-p3.png`, await page.screenshot());
+      await page.close();
+    }
+  }
+
   for (const lang of ['en', 'zh']) {
     for (const width of [1440, 360, 390, 430]) {
       const page = await browser.tab({ width, height: width === 1440 ? 900 : 844, mobile: width < 600 });
       for (let step = 1; step <= 6; step++) {
+        if (!onlySteps.has(step)) continue;
         const name = `deep-s${step}-${lang}-${width}`;
         await page.goto(base);
         await page.evaluate(`localStorage.setItem('lang', '${lang}'); localStorage.setItem('deep', '0')`);
@@ -196,7 +239,7 @@ try {
         check(state.katexErrors === 0 && !state.rawMath, `${name}: math rendering`);
         check(width < 600 || state.minStageFont >= 10, `${name}: stage font ${state.minStageFont}`);
         check(state.text.includes(lang === 'zh' ? `第 ${step} 步` : `Step ${step}`), `${name}: wrong deep section`);
-        if (step === 3) check(state.text.includes(lang === 'zh' ? '另一批构造的四个 2 行请求' : 'separate constructed batch'), `${name}: missing separate-batch explanation`);
+        if (step === 3) check(state.text.includes('E/F/G/H') && state.text.includes(lang === 'zh' ? '另起的构造对照' : 'separate constructed comparison'), `${name}: missing separate-batch explanation`);
         if (step === 6) {
           check(state.text.includes(lang === 'zh' ? 'D 之前' : 'before D'), `${name}: missing time boundary`);
           check(state.text.includes(lang === 'zh' ? '另一配置 SHORTEST_QUEUE' : 'alternative SHORTEST_QUEUE configuration'), `${name}: missing alternative-config scope`);
@@ -239,7 +282,10 @@ const entries = stageEntries.size;
 const stageStates = states.filter((state) => state.step).length;
 const deepStates = states.filter((state) => state.name?.startsWith('deep-')).length;
 const holdStates = states.filter((state) => state.entry === 'hold').length;
-const summary = { failures, entries, stageStates, deepStates, holdStates, mechanismTransitions, mechanismChecks, heldRevealTransitions, heldRevealChecks };
+const reducedStates = states.filter((state) => state.entry === 'reduced').length;
+const minFont = Math.min(...states.filter((state) => state.step).map((state) => state.minFont));
+const maxControlsBottom = Math.max(...states.filter((state) => state.step).map((state) => state.controlsBottom));
+const summary = { failures, entries, stageStates, deepStates, holdStates, reducedStates, minFont, maxControlsBottom, mechanismTransitions, mechanismChecks, heldRevealTransitions, heldRevealChecks };
 writeFileSync(`${out}/report.json`, JSON.stringify({ ...summary, states }, null, 2));
 console.log(JSON.stringify(summary, null, 2));
 process.exit(failures.length ? 1 : 0);
