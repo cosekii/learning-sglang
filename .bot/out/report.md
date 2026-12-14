@@ -17950,3 +17950,24 @@ build 137、transcript 无差异、mobile、三步中文字号门、zh-check、r
 扩展探针新增 focus 描边 vs 文本检查，en/zh × 360/390/430 × 6/8/9 × direct/prev + 桌面 Step 8 = 38 runs，FAILS 0（focusEver=false、edge=0、ov=0、controlsBottom ≤844、stored=clip）。
 build 137、transcript 无差异、mobile、中文三宽字号门、zh-check、readability 6/8/9、deep-check 全过；教程源码与本报告同一 `[d]` 提交推送。
 无图像输入，以上为 DOM 几何/属性断言，真实儿童冷读与终验收待协调/主人；Voxt-154 保持开放，下一单元 Voxt-155。
+
+### 2026-12-14 12:15 d · Voxt-155（Ch.25 `dictation-collection` Step 4 zip 隐私边界）
+
+- **选单元**：起始 HEAD＝`398b2074`（`origin/tutorials` 同步），工作树干净，direction 的 Voxt-129→134 等已全部推。按「本书最老且无已推修复的开放 P1」取 **Voxt-155（P1 · dictation-collection Step 4）**，一次一个 scoped 单元；上一批 Voxt-154 Steps 6/8/9 已推待审，不返工。
+- **finding（原文）**：`NEVER IN THE ZIP · dictionary terms` 把「结构化 dictionary 字段被排除」误写成「所有词条永不出现」；custom／scene prompt 原文仍可含同一词条。改为明确字段边界，并在 consent 前给出提示词含名字／词条的反例。
+- **源码复核（`sglang-omni origin/main`）**：`Voxt/scripts/collect-dictations.py:175-215` 的 `settings_snapshot` 注释写「Endpoints, dictionary terms and notes stay out」，但快照抄 `transcribe` 设置（`TRANSCRIBE_SETTINGS` 含 `prompt`，`:70`）和命中组的 `scenes[].prompt`（`:209`），所以写在自定义／场景提示词里的一个词照样进 `manifest.json`；`Voxt/docs/dictation-collection.md` 的「never holds · dictionary terms」也只指结构化字段。
+- **修复（只改本章组件、双语 deep、MDX 与生成的 transcript）**：
+  - 桌面与手机 Step 4 的 zip 面板新增一行 `custom prompt: "Preeya"`（中文「自定义提示词：「Preeya」」），把「提示词会抄进 manifest、可带一个词」画出来。
+  - `NEVER IN THE ZIP` 第三行由 `dictionary terms`／`词典词条` 改为 `the dictionary list`／`词条清单`；新增末行 `but a typed prompt can still name a word, like Preeya`／「但你打的提示词仍可能带着一个词，比如 Preeya」。
+  - 桌面 Step 4 H 560→580、手机 H 900→940，仅给新增末行留位；focus 帧相应收短避免压到脚注。
+  - caption 收成两句（英文每句 ≤15 词、中文每句 ≤25 字）：「The page lists entries; untick what you do not share, set an alias and consent. Pack one zip: your dictionary list stays out, but a prompt can name a word.」
+  - ARIA、双语 deep「On the stage／图上是什么」和「In code」、MDX 中英 Step 4 段落同步同一边界：`terms stay out` 指结构化词条字段，设置快照里的 prompt 仍可写出一个词。
+- **作者自检（非协调 verdict）**：Step 4 R1「zip 不含结构化词条，但打包的 prompt 可以带同一个词」，R2「先讲排除字段，再给 prompt 反例」成立；R3 数字（`127.0.0.1`、`1–32`、`16 kHz`）均已有来源；R4 caption 两句；R5 新词 `custom prompt` 在 zip 面板与 deep 同位置解释。R6 观感、EVAL #4／#5 与真实儿童冷读仍 **unrun**，交协调复审与主人最终确认。
+- **硬门（本树，dev `http://localhost:4328/learning-sglang`，本轮临时 `astro.config` 覆盖 cacheDir 与 `server.fs.allow` 跑完已还原；`src/voxt/chapters.ts` 仅为跑门临时置 `ready:true`，已还原 `ready:false`）**：`npm run build` **137 页** 通过；`BOOK=voxt ONLY=25 npm run transcript` **4 steps** 无 clipped／overlap／footnote-cross／caption 超行，`transcript/voxt/dictation-collection.md` 已重生成；`BOOK=voxt ONLY=25 npm run readability` **0 mechanical problem(s)**；`BOOK=voxt node scripts/deep-check.mjs 25` `ok`；`BASE=… BOOK=voxt ONLY=25 node scripts/zh-check.mjs` **all clear**；`BOOK=voxt ONLY=25 node scripts/mobile.mjs` 三宽（360／390／430）**no layout breaks**；`BOOK=voxt ONLY=25 STEP=4 LANG=zh node scripts/mobile.mjs` 三宽无断裂且可见 SVG 字号过门；`git diff --check` 通过；第 1 本受保护英文路径零 diff。
+- **范围与限制**：只改 Voxt Ch.25 Step 4；`transcript/README.md` 因本章仍 `ready:false` 已还原为不含该章的索引。本模型无图像输入，未写「已看图／视觉通过」；截图与真实儿童冷读仍交协调／主人。未跑真实 Voxt、collector、模型或音频评测。
+- **保持开放**：`Voxt-155` 待协调复评。下一单元（按最老无已推修复的开放 P1）为 **Voxt-156（compose-and-cleanup Step 5 固定分片插画缺实际规则）**。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-155（Ch.25 Step 4）：stage 把「词条字段不进 zip」与「你打的 prompt 仍可带一个词」分开，zip 面板画 `custom prompt: "Preeya"`，never 行为 `the dictionary list` 并加「prompt 仍可能带一个词」，桌面／手机都画；双语 deep、MDX、ARIA 与 transcript 同步。
+caption 收成英文 ≤15 词／句、中文 ≤25 字／句的两句；作者 R1–R5 成立，R6／#4／#5／儿童冷读未跑。
+build 137、transcript 4 步无 flag、readability 0 问题、deep-check ok、zh-check all clear、三宽 mobile 与 Step 4 中文字号门全过。
+教程源码、transcript 与本报告同一 `[d]` 提交推送；`Voxt-155` 保持开放，下一单元 Voxt-156。

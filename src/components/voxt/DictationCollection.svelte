@@ -29,8 +29,8 @@
     caption: 'The export script reads the database without writing. It keeps finished Transcribe entries with text and a recording, and counts the rest.',
     captionZh: '导出脚本只读数据库，不写入。只留完成的识别条目：有文字、有录音；其他都计数。',
   }, {
-    caption: 'A local page lists the entries; untick what you do not want to share. Add an alias and consent, then pack one zip.',
-    captionZh: '本机页面列出条目；不要分享的取消勾选。填代号、勾同意，再打成 zip。',
+    caption: 'The page lists entries; untick what you do not share, set an alias and consent. Pack one zip: your dictionary list stays out, but a prompt can name a word.',
+    captionZh: '页面列出条目，取消不要分享的，填代号、勾同意。打包时词条清单不进，但你写的提示词可能带同一个词。',
   }];
   const ariaLabels = [{
     en: 'The picture builds one benchmark item from three parts, each filling in place: the recording shows a waveform and 32,000 bytes, the recognised text fills, and the delivered text fills. A counter goes from zero to three parts, the outer card groups them into one item, and a dashed box marks that the item stays on this Mac until the person hands in a zip.',
@@ -42,8 +42,8 @@
     en: 'The picture builds in order: the database file with a read-only lock; rows queue up; each row moves to a verdict chip and a counter. One finished Transcribe row with text and a recording reads IN; four other rows read left out with reasons: not Transcribe, imported from Voxt 1.x, not done, and no saved recording. The counters show one in and four left out.',
     zh: '画面按顺序形成：带只读锁的数据库文件；一行行记录进入队列；每行走到一个判定小框并更新计数。一行完成、有文字、有录音的 Transcribe 判为「收」；另外四行判为「不收」并给出原因：不是 Transcribe、从旧版 Voxt 导入、没完成、没存录音。计数显示收 1 条、不收 4 条。',
   }, {
-    en: 'The picture builds in order: the local page lists three entries, each ticked; one entry is unticked; an alias is typed and the consent box is ticked, covering the recording, text and app info; Pack becomes enabled; the zip fills with audio/<id>.wav, entries.jsonl and manifest.json. The manifest holds hashes for the recordings and entries.jsonl, and the current settings; a last line lists what is never in the zip.',
-    zh: '画面按顺序形成：本机页面列出三个条目，先都勾上；取消勾选其中一个；填上代号、勾选同意，授权范围是录音、文字和应用信息；Pack 变成可点；zip 里同时出现 audio/<id>.wav、entries.jsonl 和 manifest.json。manifest 存的是录音和 entries.jsonl 的哈希，以及当前设置；最后一行列出 zip 里永远没有的东西。',
+    en: 'The picture builds in order: the local page lists three entries, each ticked; one entry is unticked; an alias is typed and the consent box is ticked, covering the recording, text and app info; Pack becomes enabled; the zip fills with audio/<id>.wav, entries.jsonl and manifest.json. The manifest holds hashes for the recordings and entries.jsonl, and the current settings, including any custom prompt you typed. A last line lists what is never in the zip: the dictionary list itself (not every use of a word, since a typed prompt can still contain one), plus selected text, Translate/Rewrite, notes, meetings, provider addresses, API keys and errors.',
+    zh: '画面按顺序形成：本机页面列出三个条目，先都勾上；取消勾选其中一个；填上代号、勾选同意，授权范围是录音、文字和应用信息；Pack 变成可点；zip 里同时出现 audio/<id>.wav、entries.jsonl 和 manifest.json。manifest 存的是录音和 entries.jsonl 的哈希，以及当前设置，包括你打的自定义提示词；最后一行列出 zip 里永远没有的东西：词条清单本身（不是每个词都不出现，因为提示词里仍可能带着一个），以及选中的文字、翻译/改写、备注、会议、服务地址、API key 和错误信息。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -60,7 +60,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [800, 800, 840, 900] : [520, 520, 540, 560])[step]);
+  const H = $derived((phone ? [800, 800, 840, 940] : [520, 520, 540, 580])[step]);
 
   const PHASE_COUNTS = [6, 6, 7, 6];
   const PHASE_MS = 900;
@@ -88,12 +88,12 @@
     [{ x: 15, y: 70, w: 270, h: 360 }, { x: 28, y: 110, w: 244, h: 100 }, { x: 28, y: 220, w: 244, h: 90 }, { x: 28, y: 320, w: 244, h: 90 }, { x: 15, y: 440, w: 270, h: 24 }, { x: 15, y: 470, w: 270, h: 150 }],
     [{ x: 15, y: 64, w: 270, h: 170 }, { x: 15, y: 64, w: 270, h: 170 }, { x: 15, y: 250, w: 270, h: 200 }, { x: 15, y: 466, w: 270, h: 170 }, { x: 15, y: 466, w: 270, h: 170 }, { x: 15, y: 640, w: 270, h: 40 }],
     [{ x: 15, y: 64, w: 270, h: 80 }, { x: 15, y: 156, w: 270, h: 84 }, { x: 15, y: 156, w: 270, h: 84 }, { x: 15, y: 244, w: 270, h: 84 }, { x: 15, y: 332, w: 270, h: 84 }, { x: 15, y: 504, w: 270, h: 84 }, { x: 15, y: 598, w: 270, h: 60 }],
-    [{ x: 15, y: 64, w: 270, h: 380 }, { x: 15, y: 92, w: 270, h: 80 }, { x: 15, y: 344, w: 270, h: 100 }, { x: 15, y: 344, w: 270, h: 100 }, { x: 15, y: 460, w: 270, h: 240 }, { x: 15, y: 710, w: 270, h: 40 }],
+    [{ x: 15, y: 64, w: 270, h: 380 }, { x: 15, y: 92, w: 270, h: 80 }, { x: 15, y: 344, w: 270, h: 100 }, { x: 15, y: 344, w: 270, h: 100 }, { x: 15, y: 460, w: 270, h: 304 }, { x: 15, y: 764, w: 270, h: 112 }],
   ] : [
     [{ x: 20, y: 84, w: 680, h: 230 }, { x: 36, y: 130, w: 200, h: 96 }, { x: 256, y: 130, w: 200, h: 96 }, { x: 476, y: 130, w: 200, h: 96 }, { x: 20, y: 320, w: 680, h: 26 }, { x: 20, y: 350, w: 680, h: 104 }],
     [{ x: 20, y: 84, w: 300, h: 180 }, { x: 20, y: 84, w: 300, h: 180 }, { x: 340, y: 84, w: 360, h: 180 }, { x: 20, y: 290, w: 680, h: 120 }, { x: 20, y: 290, w: 680, h: 120 }, { x: 20, y: 424, w: 680, h: 28 }],
     [{ x: 20, y: 84, w: 190, h: 120 }, { x: 230, y: 84, w: 300, h: 56 }, { x: 230, y: 84, w: 300, h: 56 }, { x: 230, y: 146, w: 300, h: 56 }, { x: 230, y: 208, w: 300, h: 56 }, { x: 230, y: 332, w: 300, h: 56 }, { x: 550, y: 84, w: 150, h: 150 }],
-    [{ x: 20, y: 80, w: 380, h: 380 }, { x: 36, y: 198, w: 348, h: 70 }, { x: 20, y: 366, w: 380, h: 46 }, { x: 20, y: 400, w: 380, h: 60 }, { x: 420, y: 80, w: 280, h: 300 }, { x: 20, y: 456, w: 680, h: 60 }],
+    [{ x: 20, y: 80, w: 380, h: 380 }, { x: 36, y: 198, w: 348, h: 70 }, { x: 20, y: 366, w: 380, h: 46 }, { x: 20, y: 400, w: 380, h: 60 }, { x: 420, y: 80, w: 280, h: 312 }, { x: 20, y: 456, w: 680, h: 72 }],
   ])[s];
   const frames = $derived(motionFrames(phone, step));
   const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
@@ -352,7 +352,7 @@
           <rect x="36" y="430" width="150" height="30" rx="8" fill={phase >= 3 ? 'var(--accent)' : 'var(--accent-soft)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
           <text x="111" y="450" text-anchor="middle" class={phase >= 3 ? 'cta' : 'detail muted'}>{phase >= 1 ? t('Pack · 2 selected', '打包 · 选 2 条') : t('Pack · 3 selected', '打包 · 选 3 条')}</text>
 
-          <rect x="420" y="80" width="280" height="300" rx="12" fill="var(--bg)" stroke={phase >= 4 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
+          <rect x="420" y="80" width="280" height="312" rx="12" fill="var(--bg)" stroke={phase >= 4 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
           <text x="436" y="106" class="label amber">{t('ZIP → ~/Downloads', 'ZIP → 下载')}</text>
           {#if phase >= 4}
             <rect x="436" y="122" width="248" height="46" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
@@ -365,9 +365,10 @@
             <text x="448" y="250" class="mono">manifest.json</text>
             <text x="448" y="268" class="detail muted">{t('consent · counts · settings', '授权 · 计数 · 设置')}</text>
             <text x="436" y="300" class="detail">{t('SHA-256: recordings + entries.jsonl', 'SHA-256：录音 + entries.jsonl')}</text>
-            <text x="436" y="322" class="detail muted">{t('entries: app · tab · rule · models · timings', 'entries：app · 标签 · 规则 · 模型 · 计时')}</text>
-            <text x="436" y="348" class="detail">{t('settings: current switches · custom prompt', '设置：当前开关 · 自定义提示词')}</text>
-            <text x="436" y="368" class="detail muted">{t('scene prompts · may differ from an old entry', '场景提示词 · 可能和旧条目不同')}</text>
+            <text x="436" y="320" class="detail muted">{t('entries: app · tab · rule · models · timings', 'entries：app · 标签 · 规则 · 模型 · 计时')}</text>
+            <text x="436" y="340" class="detail">{t('settings: switches · languages · models', '设置：开关 · 语言 · 模型')}</text>
+            <text x="436" y="358" class="detail">{t('custom prompt: "Preeya"', '自定义提示词：「Preeya」')}</text>
+            <text x="436" y="376" class="detail muted">{t('scene prompts · may differ from an old entry', '场景提示词 · 可能和旧条目不同')}</text>
           {:else}
             <text x="436" y="150" class="detail muted">{t('nothing packed yet', '还没打包')}</text>
           {/if}
@@ -375,7 +376,8 @@
           {#if phase >= 5}
             <text x={W / 2} y="466" text-anchor="middle" class="cut">{t('NEVER IN THE ZIP', 'ZIP 里永远没有')}</text>
             <text x={W / 2} y="486" text-anchor="middle" class="detail">{t('selected text · Translate/Rewrite · notes · meetings', '选中的文字 · 翻译/改写 · 备注 · 会议')}</text>
-            <text x={W / 2} y="504" text-anchor="middle" class="detail">{t('dictionary terms · provider addresses · API keys · errors', '词典词条 · 服务地址 · API key · 错误信息')}</text>
+            <text x={W / 2} y="504" text-anchor="middle" class="detail">{t('the dictionary list · provider addresses · API keys · errors', '词条清单 · 服务地址 · API key · 错误信息')}</text>
+            <text x={W / 2} y="522" text-anchor="middle" class="detail">{t('but a typed prompt can still name a word, like Preeya', '但你打的提示词仍可能带着一个词，比如 Preeya')}</text>
           {/if}
           <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('manifest = contents list · SHA-256 = file fingerprint · alias = nickname · consent = agree to share', 'manifest = 清单 · SHA-256 = 文件指纹 · alias = 昵称 · consent = 同意分享')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: scripts/collect-dictations.py:322-532; docs/dictation-collection.md.', '出处：scripts/collect-dictations.py:322-532；docs/dictation-collection.md。')}</text>
@@ -418,15 +420,17 @@
             <text x="42" y="626" class="detail muted">{t('consent · counts · settings', '授权 · 计数 · 设置')}</text>
             <text x="30" y="656" class="detail">{t('SHA-256: recordings + entries.jsonl', 'SHA-256：录音 + entries.jsonl')}</text>
             <text x="30" y="678" class="detail muted">{t('entries: app · tab · rule · models', 'entries：app · 标签 · 规则 · 模型')}</text>
-            <text x="30" y="700" class="detail">{t('settings: current switches', '设置：当前开关')}</text>
-            <text x="30" y="722" class="detail muted">{t('scene prompts · may differ', '场景提示词 · 可能不同')}</text>
+            <text x="30" y="700" class="detail">{t('settings: switches · languages · models', '设置：开关 · 语言 · 模型')}</text>
+            <text x="30" y="722" class="detail">{t('custom prompt: "Preeya"', '自定义提示词：「Preeya」')}</text>
+            <text x="30" y="744" class="detail muted">{t('scene prompts · may differ', '场景提示词 · 可能不同')}</text>
           {:else}
             <text x="30" y="520" class="detail muted">{t('nothing packed yet', '还没打包')}</text>
           {/if}
           {#if phase >= 5}
             <text x="150" y="790" text-anchor="middle" class="cut">{t('NEVER IN THE ZIP', 'ZIP 里永远没有')}</text>
             <text x="150" y="812" text-anchor="middle" class="detail">{t('selected text · Translate/Rewrite', '选中的文字 · 翻译/改写')}</text>
-            <text x="150" y="834" text-anchor="middle" class="detail">{t('notes · meetings · terms · keys · errors', '备注 · 会议 · 词条 · 钥匙 · 错误')}</text>
+            <text x="150" y="834" text-anchor="middle" class="detail">{t('notes · meetings · the dictionary list · keys · errors', '备注 · 会议 · 词条清单 · 钥匙 · 错误')}</text>
+            <text x="150" y="856" text-anchor="middle" class="detail">{t('but a typed prompt can still name a word, e.g. Preeya', '但你打的提示词仍可能带一个词，比如 Preeya')}</text>
           {/if}
           <text x={W / 2} y={H - 40} text-anchor="middle" class="footnote">{t('manifest = zip contents · SHA-256 = fingerprint', 'manifest = zip 清单 · SHA-256 = 指纹')}</text>
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('alias = 1–32 letters/digits/-_ · consent = agree', 'alias = 1–32 字母/数字/-_ · consent = 同意')}</text>
