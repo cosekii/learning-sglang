@@ -1,5 +1,14 @@
 # 第 25 章评分卡 · What leaves for the benchmark（为评测送出的那些话）
 
+## 2026-12-14 协调固定复审 `5d333c45` · Step 4 与 Step 3→4→5 接缝
+
+**Step 4 scoped NO-GO：易读 12/12、原十二项 23/24、0 内容洞、1 最终显示洞；不扩成其他步或全章 verdict。** Voxt-155 的隐私边界子项通过并关闭；新增 **Voxt-183（P2）** 记录红框穿过 ZIP 内容文字。本章保持 `ready:false`。
+
+- 固定实现明确 dictionary list 字段不进 ZIP，同时说明 custom／scene prompt 原文仍可含同一个词；consent 前也有提示词可能带名字的反例。隐私承诺不再过宽，故内容洞为 0。
+- 作者探针 **6 组、0 failures** 只证明 consent、ZIP 行和新增文本存在。协调实图 `state/coord-1214-1231-quality/voxt25-s4/zh-desktop-final.png` 可见红框穿过 `entries: app · tab · rule · models · timings` 与 SHA-256 区域文字，故最终显示洞为 1；作者零失败不转成协调通过。
+- 本章 `ready:false`，`deep-check` 的 `no ready chapters matched` 是 roster 选择结果，不记通过，也不据此判章节失败。
+- 独立冷读因 API key 未授权未运行；真实儿童冷读和真实 Voxt／部署／辅助技术验证未运行。证据 `state/coord-1214-1231-quality/fixed-review.md`、`voxt25-s4/`。
+
 日期：2026-12-03（第四轮修正后）。评分办法：`.bot/EVAL.md` 第 0 节 R1–R6 与第 2 节原 12 项，每项 0 / 1 / 2。
 
 > **状态：`ready: false`（草稿）。** 按复审要求，本章在有图像能力的复审者看过每步 early/late 图、补完 #4／#5 与视觉 R6 之前不标 ready。本模型 `Read` PNG 返回 `this model does not support image input`；`pstack-reviewer` 模型配置不存在；`general` 子代理返回 `NO_IMAGE_INPUT`。因此视觉项仍 **unrun**，本章不是完成章。

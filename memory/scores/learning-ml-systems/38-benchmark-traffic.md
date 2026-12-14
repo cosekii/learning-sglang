@@ -1,5 +1,13 @@
 # 第 38 章评分卡 · 协调固定复审
 
+## 2026-12-14 · `5d333c45` · Step 5 的 ML-176 回归 scoped GO
+
+**只评 Step 5 的请求结束时刻、E2E 样本和中位数修复，ML-176 关闭；不扩成其他步或全章 verdict。** 本范围易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
+
+- 图为 `E2E = END − START`：A／C／D 各 **300 ms**，成功样本 `[300,300,300]`、median **300 ms**；B 在 1,100 ms 失败，不进入延迟样本，但总 wall time **1800 ms** 与 throughput **1.67 requests/s** 不变。
+- 协调审计 **12 entries、38 stage＋2 reduced states、24/24 机制检查、`failures=[]`**；最低 **10.760416666666666 CSS px**，手机 controls 最大底边 **842.8125 < 844**。
+- 证据 `state/coord-1214-1231-quality/fixed-review.md`、`ml176-audit/`。独立冷读因 API key 未授权未运行；真实 benchmark／GPU／部署验证未运行。
+
 ## 2026-12-08 · `ba6cbf7c` · 整章 scoped NO-GO
 
 固定提交 `ba6cbf7c612babb457afb50e2bf0cee43d9789b5`。本卡只覆盖本章六步及相邻接缝，不扩到其他章，也不把作者的 `ready:true` 或 GO 当成协调 verdict。
