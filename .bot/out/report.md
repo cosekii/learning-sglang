@@ -17007,20 +17007,33 @@ R3 洞：`speech-to-text`、`when · now`、第 1 步词与 `loops`；VLM 中文
 R1–R2–R4–R5–R6=2、R3 按点名术语=2；残余 `dictation/row/run` 未单独白话，严口径 11/12，已如实记录。
 已推 `[d]` 提交；截图 `.bot/out/d13-notes-step2/en-phone-s2-{p2,final}.png`；Ch.44 仍 `ready:false`。
 
-## lane d · 2026-12-13 23:55 · Voxt-133 返工：三条挑窗规则、CJK 例、首问无问答
+## lane d · 2026-12-13 23:55 · Voxt-133 返工（已被 2026-12-14 00:xx 段更正）
 
-- **起点与单元**：`9e5d02d6`（＝origin/tutorials），工作树干净。按 direction.md 23:20 段回 **Voxt-133**（Ch.15 `meeting-summary-and-export` Step 6），只做这一个 scoped 单元。提交 `a7fb3f51` 已推 `origin/tutorials`。
-- **修的 finding**：Voxt-133（P1，开放）。2026-12-13 补充的三项全部落台：① 不再无条件写 top 3，改成三条规则并标出本步走 ③（装得下 → 全部；问整场 → 首尾；其余 → 按词频、同分靠前、取前三）；② 新增 CJK 例：问题 `发送文件` 贡献整词加 `发送／送文／文件` 三个二元组，一个窗里各出现一次得分 `1+1+1+1=4`，由 `cjkTerms` 从字符串推导，不是手写结果；③ 明写「第一问没有更早的问答」，请求行从无条件的 earlier Q&A 改为 `(none on the first question)`。
-- **改动文件**：`src/components/voxt/MeetingSummaryExport.svelte`（Step 6 桌面与手机两版：规则条、CJK 行、请求行、预算/合并保留、手机行距与 LoopProgress 重排；caption、ARIA、motion frames 同步）；`src/deep/voxt-meeting-summary-and-export.{en,zh}.md`（一句话、舞台、代码节；补 CJK 与首问，改正旧的「pin 与 current 行号相同」说法）；`src/pages/voxt/ch/meeting-summary-and-export.mdx`（英中出处段同步）；`transcript/voxt/meeting-summary-and-export.md` 重生成。
-- **版本桥**：舞台仍照本章 pin `a6e2fc6d`（6,000 上限与合并按 rune）；当前 main 已改成按词（`compose.Words`，`followup.go:87-98`），deep 明写这是 pin 的规则、不是当前的，避免旧账互相打架。
-- **硬门（本轮实跑，dev 4324）**：`npm run build` 137 页通过；`ONLY=15 BOOK=voxt transcript` → 8 steps，无 caption/越界/重叠/脚注/文本规则报错；`ONLY=15 BOOK=voxt mobile` 与 `ONLY=15 STEP=6 LANG=zh BOOK=voxt mobile` 均 `no layout breaks at 360, 390, 430 px`；`BOOK=voxt deep-check 15` ok（8 步）；`ONLY=15 BOOK=voxt zh-check` all clear；`ONLY=15 STEP=6 BOOK=voxt readability` 0 机械问题。
-- **几何/DOM 证据**（1440×900 桌面；手机 390/360；EN/ZH；`geometry.json`）：终相 `data-animation-phase=11` 等于 final；早相（约 0.8 s）phase 1、scores=0、budget=false，终相 scores=6、budget=true，证明本步分数逐窗出现、预算后现；桌面 0 文本重叠、0 越出舞台，最小可见字号 10.5 用户单位（stage 540.3/560 ≈ 0.965，折算 ≈10.1 CSS px）；手机 390/360 四组均 0 重叠、0 越界，CJK 行在台。
-- **易读分（Step 6）12/12**：R1=2，小学生复述「挑窗有三种办法：短的整段读，问整场的读头尾，其余挑重复你的词最多的三段」；R2=2（本步只讲挑窗一条机制）；R3=2（window、score、rune 均在前步或本步有白话；CJK 例说明整词与二元组）；R4=2（caption 2 句，英文第二句 14 词、中文第二句 20 字）；R5=2（90 与 6,000 同台，算式可核）；R6=2（逐窗分值、top 高亮、并列与预算按相位出现）。评分卡 24/24；洞 0。
-- **未跑/残余**：真实儿童冷读、真人目检未跑；本模型无图像输入，只能用 transcript、DOM、几何与截图文件，不声称「已看图/视觉通过」；截图 `.bot/out/d133-ch15-s6/{en,zh}-{desktop,phone390}.png`。Ch.15 原为 `ready:true`，本次不改变 ready 状态。
-- **后续**：按 direction.md 依次 Voxt-145→146→147→148→149→150→151→152→153→154，一次一个 scoped 单元；finding 不自行关闭。
+- 该段原报告有四处不实或不足，现更正：① 手机 H=690 把 budget 推出首屏，`npm run mobile` 不查纵向几何；② 桌面 rune 行删掉了「空格和标点也算」；③ CJK 与 w1 同相出现，R6=2 无据；④ 写了 current-main 按词但没有 commit/日期，也未回写舞台，不构成版本桥。
+- `a7fb3f51` 只算未审材料，finding 保持开放；本节由下一段（00:xx）取代。
 
-**本轮总结（≤5 行）**：lane d 修 Voxt-133（Ch.15 Step 6）：台上改成三条挑窗规则并标出 ③，补 CJK `发送文件` 整词＋三元组得分 4，明写首问无更早问答；caption/ARIA/deep 英中同步。
-硬门全过：build 137、transcript 8 steps、mobile EN 全章＋ZH Step 6、zh-check、deep-check 8、readability Step 6 零机械问题；桌面/手机 0 重叠 0 越界，桌面折算最小字 ≈10.1 CSS px。
-易读 12/12、评分卡 24/24、洞 0；真实儿童冷读与真人目检未跑，本模型无图像输入，不写「已看图」。
-提交 `a7fb3f51` 已推 origin/tutorials；截图与几何证据在 `.bot/out/d133-ch15-s6/`。
-下一单元按既定顺序 Voxt-145。
+## lane d · 2026-12-14 00:20 · Voxt-133 五处 blocker 返工（手机纵向、rune 解释、CJK 相位、审计、版本桥）
+
+- **起点**：`d9cbc547`（＝origin/tutorials），工作树由 reviewer 留干净。只做 Voxt-133 这一个 scoped 单元；提交 `9c5735bf` 已推。finding 仍开放，不自行关闭。
+- **① 手机纵向预算**：手机 SVG 高度回到 **560**（原 690），规则压成 3 行（62/76/90），六窗行距 32、高 30（96–286），问题卡 292–352，CJK 两行 364/378，前三行 394，预算卡 402–508，句注 534/550。预算与请求压成 6 行（label、算式、join、`+2`/rune 一行、request+首问、transcript）。按更新后的 Step 6 审计实测（中文，final phase 12）：
+
+  | 视口 | budget 底 | caption 顶 | doc 高 | doc−视口 | budget→caption |
+  |---|---|---|---|---|---|
+  | 360 | 750 | 819 | 1069 | 225 | 69 |
+  | 390 | 801 | 875 | 1125 | 281 | 74 |
+  | 430 | 832 | 913 | 1163 | 319 | 81 |
+
+  三宽 budget 均在 844 首屏内，间距 ≤90，doc−视口 ≤420；English／中文桌面、中文 360/390/430、direct／previous 共 10 个组合全部通过。
+- **② 桌面 rune 解释恢复**：桌面预算行改回「`each +2 = the blank line's two newlines; a rune = one character, so spaces and punctuation count`」；中文「一个 rune = 一个字符，空格和标点也算」；手机同步（`+2 = two newlines; rune = 1 char incl. space`）；transcript 已重生成。
+- **③ CJK 独立相位与 R6**：新增 phase 2 只显示 CJK 例并高亮（`data-cjk`；motion frame 指向它），w1 分数移到 phase 3，其余窗 4–8、前三 9–11、预算 12；`PHASE_COUNTS[5]=13`、`askTopRank=9+i`、frames 同步。审计逐相断言：phase 0/1 无 CJK 无分数，phase 2 只有 CJK、scores=0，phase 3–8 每相只多一个窗的分数，phase 9/10/11 前三各加 1，phase 12 预算出现。舞台把缩写展开成 `CJK (Chinese, Japanese, Korean)`／`CJK（中文、日文、韩文）`，满足 R3 白话；R6=2 现在有相位证据。
+- **④ 审计更新与负控**：`.bot/out/voxt15-audit.mjs` 从旧的 Step 4 改为 **Step 6 / final phase 12**；覆盖 English desktop、中文 desktop、中文 360/390/430，direct 与 previous 两条入口；断言三条规则、CJK 相位与得分、首问无更早问答、两处 rune 解释（含空格/标点）、逐窗分数/前三顺序、预算算术和全部纵向几何。实跑 **10 runs、failures=0**；`NEGATIVE=1 STEPS=6` 把预期算式改错后 **30 failures、NODE_EXIT=1**。证据：`.bot/out/voxt15-audit-s6/report.json`、`voxt15-audit-s6-neg/report.json`，截图 `step6-*-{mid,final}.png`。
+- **⑤ 版本桥**：删除 out-of-scope 的 current-main 按词比较（无 commit/日期、也未回写舞台），deep 英中与 MDX 出处都改为只声明本章 pin `a6e2fc6d…`，6,000 上限与合并按 rune，所有舞台数字跟这一版一致；不再提 current main。
+- **硬门（本轮实跑，dev 4324）**：build **137 页**；`ONLY=15 BOOK=voxt transcript` **8 steps** 无 flag；mobile EN 全章与 `STEP=6 LANG=zh` 均 360/390/430 `no layout breaks`；`deep-check 15` **8 步 ok**；`zh-check 15` all clear；`readability STEP=6` **0 机械问题**；`git diff --check` 通过。
+- **R1–R6（Step 6）12/12**：R1=2（三种挑窗办法可用小学生话复述）；R2=2（只讲挑窗一条机制）；R3=2（window/score/rune 有白话，CJK 缩写已展开）；R4=2（caption 2 句，英 14 词、中 20 字）；R5=2（90 与 6,000 同台，算式可核）；R6=2（规则常驻；问题、CJK、逐窗分数、前三、预算各按相位新增，CJK 有独立高亮相位）。洞 0；评分卡 24/24。真人目检与真实儿童冷读仍未跑，本模型无图像输入，只报 transcript／DOM／几何，不写「已看图」。
+- **残余/后续**：Ch.15 仍 `ready:true`；Voxt-133 保持开放交协调复审。下一单元待协调放行，不先做 Voxt-145。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-133 五处 blocker：手机 H 回 560、预算压到 402–508，360/390/430 的 budget 底 750/801/832 均在首屏内，doc 超屏 225/281/319、间距 69/74/81，全过旧门。
+桌面恢复空格/标点 rune 解释；CJK 独立 phase 2 并高亮，w1 起移到 phase 3，最终 phase 12；缩写展开成 Chinese/Japanese/Korean，R6 有相位证据。
+Step 6 审计重写并实跑 10 runs／0 failures，负控 30 failures、exit 1；build 137、transcript 8 steps、mobile、zh-check、deep-check、readability 全过。
+删除无版本桥的 current-main 比较，只保留 pin `a6e2fc6d`；R1–R6 12/12、评分卡 24/24、洞 0；真人目检与儿童冷读仍未跑。
+提交 `9c5735bf` 已推；证据 `.bot/out/voxt15-audit-s6/`；Voxt-133 保持开放，未起 Voxt-145。
