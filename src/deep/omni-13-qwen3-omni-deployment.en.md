@@ -1,31 +1,41 @@
-## Step 1 · Start with the shared realtime profile
+## Step 1 · Follow one request before counting processes
 
-> **In one line:** Qwen's shared realtime session has its own seven-stage, one-GPU profile, distinct from the text-only and default-speech HTTP servers beside it.
+> **In one line:** A constructed image-and-audio request produces text through six stages in one `pipeline` process; `text-only` limits the output, not the input modalities.
 
 ### On the stage
 
-- A profile is the list of stages, processes and cards the server starts. The blue panel appears first because it receives Chapter 12's shared-session handoff and its two clocks.
-- The shared realtime session puts `image_encoder`, `audio_encoder`, `thinker`, `talker_ar` and `code2wav` on GPU 0. `dialog` and `preprocessing` use CPU. These seven stages use seven processes. `max_sessions` is a required cap on open sessions; the config supplies no default.
-- The text-only HTTP profile puts six stages in one `pipeline` process on GPU 0. Four stages use the GPU and two use CPU. The default-speech HTTP profile gives each of its seven stages a process, with four on GPU 0, one on GPU 1 and two on CPU.
-- The shared session has `dialog` and no `decode`. Default speech has `decode` and no `dialog`. The closing line keeps Chapter 12's clocks on the shared session and sends the next step to the separate HTTP profiles.
+- A stage is one job in the request's path. A process is the program that runs stages. The constructed request R contains an image, audio and a question, and asks only for text.
+- The text-only walk reveals R's jobs in order. `preprocessing` prepares the request. `image_encoder` turns the image into features, and `audio_encoder` does the same for sound. `mm_aggregate` joins the features. `thinker` writes answer tokens, and `decode` turns those tokens into text.
+- Only after those jobs appear does the count arrive: `4 + 2 = 6 stages` share one `pipeline` process on one GPU. Text-only describes the output. R still uses image, audio and text input.
+- Default speech then adds sound output. Its thinker joins the inputs without a separate `mm_aggregate`; `decode` returns text, `talker_ar` writes sound codes and `code2wav` turns codes into sound. Its seven stages use seven processes on two GPUs.
+- The blue shared realtime panel appears last and receives Chapter 12's handoff. `dialog` controls the session, and there is no `decode`. Its seven stages use seven processes on one GPU. `max_sessions` is a required cap on open sessions.
 
-### The numbers on the stage
+### The request and process counts on the stage
 
-| Profile | GPU stages | CPU stages | Stage processes | GPUs |
-|---|---|---|---:|---:|
-| Shared realtime session | 5 on GPU 0 | `dialog`, `preprocessing` | 5 + 2 = 7 | 1 |
-| Text-only HTTP | 4 on GPU 0 | `preprocessing`, `decode` | 4 + 2 = 6 stages in 1 process | 1 |
-| Default-speech HTTP | 4 on GPU 0, 1 on GPU 1 | `preprocessing`, `decode` | 4 + 1 + 2 = 7 | 2 |
+| Text-only stage | Job for request R |
+|---|---|
+| `preprocessing` | Prepare the image, audio and question |
+| `image_encoder` | Turn the image into features |
+| `audio_encoder` | Turn the sound into features |
+| `mm_aggregate` | Join the features |
+| `thinker` | Write answer tokens |
+| `decode` | Turn answer tokens into text |
 
-The shared session's five GPU stages and two CPU stages sum to seven. The default-speech sum groups processes by device, not by model accuracy or speed. These are startup shapes, not measured utilization.
+| Profile | Stages and work | Processes and GPUs |
+|---|---|---|
+| Text-only HTTP | 6, ending in text | 6 in one `pipeline` process; 1 GPU |
+| Default-speech HTTP | 7, ending in text and sound | 7, one per stage; 2 GPUs |
+| Shared realtime | 7, with `dialog` and no `decode` | 7, one per stage; 1 GPU |
+
+The default-speech sum is `4 + 1 + 2 = 7`: four stage processes on GPU 0, one on GPU 1 and two on CPU. The shared realtime sum is `5 + 2 = 7`: five on GPU 0 and two on CPU. These are startup shapes, not measured utilization.
 
 ### Boundaries and sources
 
-The shared session stage list comes from `sglang_omni/models/qwen3_omni/config.py:524-604`. Its session class selects the realtime deployment factory and requires `max_sessions` at `config.py:607-622`; `sglang_omni/models/qwen3_omni/realtime.py:12-19` applies that value as the connection cap. The HTTP counts come from `config.py:136-147,257-318,412-452`. The counts exclude the HTTP server and coordinator.
+The text-only route and process grouping come from `sglang_omni/models/qwen3_omni/config.py:136-147,257-265,412-422`; both HTTP modes accept multimodal input (`docs/cookbook/qwen3_omni.md:206-208`). Default speech comes from `config.py:268-318,425-452`. The shared session stage list comes from `config.py:524-604`. Its session class selects the realtime deployment factory and requires `max_sessions` at `config.py:607-622`; `sglang_omni/models/qwen3_omni/realtime.py:12-19` applies that value as the connection cap. The counts exclude the HTTP server and coordinator.
 
 ### Next
 
-Step 2 leaves the shared session profile and follows requests through the text-only and default-speech HTTP profiles. It opens with a five-axis map, then shows when the speech stages actually run.
+Step 2 follows the text-only and default-speech HTTP routes. It opens with a five-axis map, then shows when the speech stages actually run. Chapter 12's clocks stay with the shared realtime profile.
 
 ## Step 2 · The requested output picks the route
 

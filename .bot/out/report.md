@@ -18,6 +18,24 @@ build 137、双跑 transcript、英中 mobile、readability、deep／zh-check �
 静态负控 36 失败、分支负控 14 失败，均 exit=1；截图 `.bot/out/ml171-audit/s4-zh-390-direct-p3.png`，PNG 目检和真实儿童冷读未跑。
 已推 `origin/tutorials`，本地页 `http://localhost:4872/learning-sglang/ml-sys/ch/28-dp-attention-load-balancing/?step=4`（server 已关，复看命令见上）。下一单元 ML-172。
 
+## lane k1 · 2026-12-14 06:45 · Omni-128 Ch.13 Step 1：先跟一条请求，再数 stage 和进程
+
+- **起点与范围**：HEAD＝`df758b76`，工作树干净；只修 **Omni-128 / Ch.13 Step 1**，不返工已接受的 Omni-127，不改其他章、其他书或 `.bot/memory/`。改动为本章组件、双语 deep、双语出处、生成 transcript 和本报告。Omni-128 保持开放，下一单元是 Omni-129。
+- **请求先于名称和计数**：构造请求 R 同时包含图像、声音和问题，只要求文字。台上先定义 stage 是请求路上的一件工作、process 是运行这些工作的程序，再逐相显示 `preprocessing` 准备请求、两个 encoders 产生特征、`mm_aggregate` 汇合、`thinker` 写回答 token、`decode` 输出文字。职责出现后才数 `4+2=6 stages · 1 process: pipeline`，并明确 text-only 只限定输出，不限定输入模态。
+- **另外两种配置**：默认语音保留 thinker 汇合、decode 文字、talker 写 codes、code2wav 输出声音，得到 `4+1+2=7 stages · 7 processes · 2 GPUs`。共享 realtime 最后承接第 12 章，保留 dialog、无 decode、`5+2=7 stages · 7 processes · 1 GPU` 和 `max_sessions` 上限。realtime 的 thinker 只写回答 token，不与 talker 的 codes 职责混写。
+- **手机同一职责链**：手机终态保留同一请求、六个 text-only stage 的职责和 process 计数；另外两张卡也保留准备与编码、thinker、decode、talker、code2wav、dialog、no decode 和第 12 章，不用裸名称替代职责。手机图高压到 256，controls 最大底边 **843.25 < 844**。
+- **独立复审与作者评分**：explore 首轮指出 realtime 的 thinker 职责误写及手机缺少职责，修复后再次指出 transcript 未刷新；重新生成后终审 **no must-fix findings**。儿童式复述为「图像和声音也能只回答文字；六件工作可以在一个进程里完成，换声音输出才换另一种分法」。本步作者评分为 R1–R6 **12/12**、原十二项 **24/24**、内容洞 **0**、最终 DOM 显示洞 **0**；这不是协调 verdict，finding 不自行关闭。
+- **硬门**：build **137 页**；transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `88ab6df4760c37a406712fef99cc5cd7d312a4b00af16086cd827c973834afd9`；Step 1 英中 360／390／430 px mobile 均 **no layout breaks**；readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **动画与 drawer 矩阵（`.bot/out/omni128-audit/report-s1.json`）**：**10 stage entries、58 states、8 deep entries、2 reduced states，M=1/S=0/F=0/X=0、failures=[]**。覆盖英中桌面、英中三宽手机、direct 和 reduced motion；逐相核对请求职责先于计数、三种配置、ARIA、文本出界／重叠、字号、caption 和 drawer。桌面最低可见 SVG 字 **10.99999 CSS px**，手机 **10.75989 CSS px**。
+- **负控与证据边界**：`NEGATIVE=1` 要求不存在的 `NOT_A_FIT`，报 `final missing NOT_A_FIT` 并以 **exit=1** 结束；正常报告为 `failures=[]`。代表图 `.bot/out/omni128-audit/s1-en-1440-direct-final.png`，同目录有 early／final、中文手机和 drawer 图。当前模型不能读取 PNG，未目检或声称视觉通过；真人儿童冷读、真实模型／GPU 和全站回归均未运行。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-128 的 Ch.13 Step 1，用同一条图像＋声音请求先讲清六个 stage 的职责，再数它们共用一个 pipeline 进程。
+独立冷审三项问题已修，终审 no must-fix；本步作者 12/12、24/24、0＋0 洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；10 组动画矩阵、8 组 drawer 和 2 组 reduced 零失败，负控 exit=1。
+截图 `.bot/out/omni128-audit/s1-en-1440-direct-final.png`；PNG 真人目检和真实儿童冷读未跑，手机 controls 最大底边 843.25 < 844。
+已推 `origin/tutorials`，本地页 `http://localhost:4331/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=1`（preview 已关，复看先 build 再 `npx astro preview --background --port 4331`）。下一单元 Omni-129。
+
+
 
 
 ## lane k1 · 2026-12-14 06:12 · Omni-127 Ch.13 Steps 5→10：先修复显存超出，再比较精度

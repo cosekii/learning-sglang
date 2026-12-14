@@ -1,31 +1,41 @@
-## 第 1 步 · 先看共享 realtime 配置
+## 第 1 步 · 先跟一条请求，再数进程
 
-> **一句话：** Qwen 的共享 realtime session 有自己独立的一卡七 stage 配置，和旁边的纯文字、默认语音 HTTP 服务器不同。
+> **一句话：** 构造的图像＋声音请求经过六个 stage，在同一个 `pipeline` 进程里输出文字；text-only 只限定输出，不限定输入模态。
 
 ### 图上是什么
 
-- profile 是服务器启动的 stage、进程和卡的清单。蓝色面板先出现，因为它承接第 12 章的共享 session 和两类时钟。
-- 共享 realtime session 把 `image_encoder`、`audio_encoder`、`thinker`、`talker_ar` 和 `code2wav` 放在 GPU 0。`dialog` 和 `preprocessing` 使用 CPU。这七个 stage 各用一个进程。`max_sessions` 是必填的已打开 session 上限，配置没有给它默认值。
-- 纯文字 HTTP 配置把六个 stage 放进 GPU 0 上的一个 `pipeline` 进程，其中四个用 GPU，两个用 CPU。默认语音 HTTP 配置的七个 stage 各用一个进程，四个在 GPU 0，一个在 GPU 1，两个在 CPU。
-- 共享 session 有 `dialog`、没有 `decode`。默认语音有 `decode`、没有 `dialog`。收尾把第 12 章的两类时钟留在共享 session 上，下一步转去看单独的 HTTP 配置。
+- stage 是请求路上的一件工作，process 是运行这些工作的程序。构造请求 R 有一张图、一段声音和一个问题，只要求文字回答。
+- 纯文字路线依次出现 R 的工作。`preprocessing` 准备请求，`image_encoder` 把图像变成特征，`audio_encoder` 把声音变成特征，`mm_aggregate` 汇合特征，`thinker` 写出回答 token，`decode` 把 token 变成文字。
+- 这些工作出现后，才数出 `4 + 2 = 6 个 stage` 共用 GPU 0 上的一个 `pipeline` 进程。text-only 说的是输出；R 的输入仍有图像、声音和文字。
+- 默认语音随后增加声音输出。它的 thinker 自己汇合输入，没有单独的 `mm_aggregate`；`decode` 返回文字，`talker_ar` 写声音 codes，`code2wav` 把 codes 变成声音。七个 stage 用七个进程和两张 GPU。
+- 蓝色共享 realtime 面板最后出现，承接第 12 章。`dialog` 控制 session，没有 `decode`。七个 stage 用七个进程和一张 GPU。`max_sessions` 是必填的已打开 session 上限。
 
-### 代入图上的数
+### 图上的请求与进程数
 
-| 配置 | GPU stage | CPU stage | stage 进程数 | GPU 数 |
-|---|---|---|---:|---:|
-| 共享 realtime session | 5 个，都在 GPU 0 | `dialog`、`preprocessing` | 5 + 2 = 7 | 1 |
-| 纯文字 HTTP | 4 个，都在 GPU 0 | `preprocessing`、`decode` | 4 + 2 = 6 个 stage，同住 1 个进程 | 1 |
-| 默认语音 HTTP | GPU 0 上 4 个，GPU 1 上 1 个 | `preprocessing`、`decode` | 4 + 1 + 2 = 7 | 2 |
+| 纯文字 stage | 为请求 R 做的工作 |
+|---|---|
+| `preprocessing` | 准备图像、声音和问题 |
+| `image_encoder` | 把图像变成特征 |
+| `audio_encoder` | 把声音变成特征 |
+| `mm_aggregate` | 汇合特征 |
+| `thinker` | 写出回答 token |
+| `decode` | 把回答 token 变成文字 |
 
-共享 session 的五个 GPU stage 加两个 CPU stage 得到七个。默认语音的加法按设备给进程分组，不表示模型质量或速度。图中画的是启动形态，不是实测占用率。
+| 配置 | stage 与工作 | 进程与 GPU |
+|---|---|---|
+| 纯文字 HTTP | 6 个，最后是文字 | 6 个共用一个 `pipeline` 进程；1 张卡 |
+| 默认语音 HTTP | 7 个，最后是文字和声音 | 7 个，每个 stage 一个；2 张卡 |
+| 共享 realtime | 7 个，有 `dialog`、没有 `decode` | 7 个，每个 stage 一个；1 张卡 |
+
+默认语音的 `4 + 1 + 2 = 7` 分别是 GPU 0 上四个 stage 进程、GPU 1 上一个和两个 CPU 进程。共享 realtime 的 `5 + 2 = 7` 是 GPU 0 上五个和 CPU 上两个。图中画的是启动形态，不是实测占用率。
 
 ### 边界与出处
 
-共享 session 的 stage 清单来自 `sglang_omni/models/qwen3_omni/config.py:524-604`。它的 session 类选择 realtime deployment 工厂，并要求填写 `max_sessions`，见 `config.py:607-622`；`sglang_omni/models/qwen3_omni/realtime.py:12-19` 把这个值用作连接上限。HTTP 数量来自 `config.py:136-147,257-318,412-452`。进程数不含 HTTP server 和 coordinator。
+纯文字路线和进程分组来自 `sglang_omni/models/qwen3_omni/config.py:136-147,257-265,412-422`；两种 HTTP 模式都接受多模态输入（`docs/cookbook/qwen3_omni.md:206-208`）。默认语音来自 `config.py:268-318,425-452`。共享 session 的 stage 清单来自 `config.py:524-604`。session 类选择 realtime deployment 工厂，并要求填写 `max_sessions`，见 `config.py:607-622`；`sglang_omni/models/qwen3_omni/realtime.py:12-19` 把这个值用作连接上限。进程数不含 HTTP server 和 coordinator。
 
 ### 接下来
 
-第 2 步离开共享 session 配置，跟随请求穿过纯文字和默认语音 HTTP 配置。它先给出五轴地图，再展示语音 stage 什么时候才真正运行。
+第 2 步跟随纯文字和默认语音 HTTP 路线，先给出五轴地图，再展示语音 stage 什么时候才真正运行。第 12 章的两类时钟留在共享 realtime 配置。
 
 ## 第 2 步 · 请求输出选择路线
 
