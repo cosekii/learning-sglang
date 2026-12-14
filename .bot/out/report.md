@@ -1,3 +1,19 @@
+## lane d · 2026-12-13 19:50 · Ch.43 Steps 1–2 更正：GITHUB'S ANSWER 的 beta 规则也升为正文，探针改逐条断言（更正 19:40 段）
+
+- **起点**：HEAD＝`223388da`。复审指出 19:40 段只把 `WHAT SURVIVES` 那条升为正文（组件 259 行），`GITHUB'S ANSWER` 面板里的同一条规则仍在 249 行 `fill:var(--muted)`；而探针 60–63 行用宽 `/both beta forms|…/` 的 `find()` 选到较早的灰行并断言 `f === MUT`，等于把错误行为当通过，192 条断言没有证明所要求的去灰。
+- **修（组件）**：249 行去掉 `style="fill:var(--muted)"`，两处 beta 存活规则（`both beta forms count: -beta.N and -beta.YYYYMMDD.N` 与 `both beta forms; off drops, on counts`）都成正文色；`capped at 8 MB`、`an empty answer`、`older releases stay` 三条仍是灰字旁注。
+- **修（探针，`.bot/out/d13-uc43-review.mjs`）**：把宽 `find` 替换为两条精确断言——`answerRule` 匹配 `both beta forms count: -beta.N|两种 beta 写法都算：-beta.N`，`survivesRule` 匹配 `both beta forms; off drops, on counts|两种 beta 写法；关着丢，开着算`，每条都要求 `f !== MUT && f !== EOS && f !== ACC`；再单列 `capped at 8 MB` 必须为 MUT。新增 `NEG=betagrey`：把两条规则改灰后，断言 `ASSERT s2 answer beta rule foreground en-desktop-s2 f=rgb(122, 119, 111)`，**exit=1**。
+- **证据**：正常跑 `SKIP_READ=1 SKIP_VLM=1` **196 条断言、exit 0**；`colors.json` 里 en／zh desktop 的 `answer` 与 `survives` 两条 computed fill 都是 `rgb(28,27,25)`（正文色）。探针 base 改为读 `BASE` 环境变量（本轮 dev 在 4326；4324 被别的 node 进程占用）。模型冷读／VLM 未重跑（11434 不可用），沿用旧 `coldread.json`，不据此声称新通过。
+- **硬门（临时 `ready:true` 跑完恢复；最终 `git diff src/voxt/chapters.ts` 为零、`transcript/README.md` 已还原）**：`npm run build` **136 页**；transcript **6 steps**、无 flag；readability Step 1／2 **ok、0**；deep-check **ok（6 steps）**；zh-check **all clear**；mobile 整章与 zh Step 1／2 均 **no layout breaks at 360, 390, 430 px**。
+- **环境**：dev server 4326 收尾已停；探针 `finally { browser.close() }` 已关浏览器。
+- **提交**：`[d] Un-grey both beta rules and assert each by name`（组件、探针、`colors.json`／`assertions.json`、本报告），推 `origin/tutorials`。新增／关闭协调 finding **0／0**。
+- **剩余**：视觉 #4 与真实儿童冷读仍待人工；Ch.43 保持 `ready:false`。
+
+**本轮总结（≤5 行）**：lane d 修复审指的漏改：`GITHUB'S ANSWER` 面板 249 行的 beta 规则也去掉灰字，和 259 行一样成正文。
+探针不再用宽 `find`，改为逐条精确断言两条规则都必须是前景色，并保留 `capped at 8 MB` 灰字旁注；新增 `NEG=betagrey` 改灰即 exit=1。
+正常 **196 条断言、exit 0**，`colors.json` en／zh 两处均 `rgb(28,27,25)`；build 136、transcript、readability、deep-check、zh-check、三宽 mobile 全过。
+已推新 `[d]` 提交；视觉 #4 与儿童冷读仍人工，Ch.43 保持 `ready:false`。
+
 ## lane d · 2026-12-13 19:40 · Ch.43 Steps 1–2：去掉冒号链、把「两种 beta 写法」从灰字升为正文
 
 - **起点**：HEAD＝`658bcae7`，工作树干净。direction 的 Voxt-135→143 均已在 12-10／12-11 推送待审，review.md 开放的 Voxt P0／P1 都能对到已推修复，Voxt-116～125 仍暂缓；按 owner 规则不重复返工，接本章（Ch.43 `update-checks`）当前单元，只做 **Steps 1–2**，`ready` 保持 `false`。

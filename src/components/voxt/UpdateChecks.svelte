@@ -246,7 +246,7 @@
           <text x="42" y="174" class="mono" style="fill:{phase >= 2 ? 'var(--eos)' : 'var(--fg)'}">{t('voxt-v2.0.4-beta.1 · beta', 'voxt-v2.0.4-beta.1 · beta')}</text>
           <text x="42" y="206" class="mono">{t('voxt-v2.0.4 · release', 'voxt-v2.0.4 · 正式')}</text>
           <text x="42" y="238" class="mono" style="fill:var(--muted)">{t('voxt-v1.16.3 · older', 'voxt-v1.16.3 · 更旧')}</text>
-          <text x="42" y="268" class="detail" style="fill:var(--muted)">{t('both beta forms count: -beta.N and -beta.YYYYMMDD.N', '两种 beta 写法都算：-beta.N 和 -beta.YYYYMMDD.N')}</text>
+          <text x="42" y="268" class="detail">{t('both beta forms count: -beta.N and -beta.YYYYMMDD.N', '两种 beta 写法都算：-beta.N 和 -beta.YYYYMMDD.N')}</text>
           <text x="42" y="292" class="detail" style="fill:var(--muted)">{t(`the answer is capped at ${VOXT_UPDATE_LIST_MAX_MB} MB`, `回答最多 ${VOXT_UPDATE_LIST_MAX_MB} MB`)}</text>
           <text x="42" y="314" class="detail" style="fill:var(--muted)">{t('an empty answer is still an answer', '空回答也算一个回答')}</text>
 

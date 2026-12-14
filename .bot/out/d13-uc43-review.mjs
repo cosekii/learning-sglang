@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
-const base = 'http://localhost:4324/learning-sglang/voxt/ch/update-checks/';
+const base = process.env.BASE || 'http://localhost:4324/learning-sglang/voxt/ch/update-checks/';
 const out = '.bot/out/d13-uc43-review';
 mkdirSync(out, { recursive: true });
 
@@ -58,8 +58,14 @@ function checkStep(s, k) {
     const sub = find(list, /drafts drop|草稿丢掉/);
     assert(sub && sub.f !== EOS && sub.f !== ACC, `s2 subtitle neutral ${k}`);
     if (k.includes('desktop')) {
-      const note = find(list, /both beta forms|capped|回答最多|两种 beta 写法|answer capped/);
-      assert(note && note.f === MUT, `s2 explanatory note muted ${k}`);
+      // Both copies of the beta survival rule carry the step's point, so both must be foreground
+      // (AGENTS.md: grey is only for footnotes). Only the cap aside stays muted.
+      const answerRule = find(list, /both beta forms count: -beta\.N|两种 beta 写法都算：-beta\.N/);
+      const survivesRule = find(list, /both beta forms; off drops, on counts|两种 beta 写法；关着丢，开着算/);
+      assert(answerRule && answerRule.f !== MUT && answerRule.f !== EOS && answerRule.f !== ACC, `s2 answer beta rule foreground ${k} f=${answerRule && answerRule.f}`);
+      assert(survivesRule && survivesRule.f !== MUT && survivesRule.f !== EOS && survivesRule.f !== ACC, `s2 survives beta rule foreground ${k} f=${survivesRule && survivesRule.f}`);
+      const aside = find(list, /capped at 8 MB|回答最多|answer capped|the answer is capped/);
+      assert(aside && aside.f === MUT, `s2 cap aside muted ${k}`);
     }
     // The full accepted shape and the two-number rejection must be visible on desktop and phone.
     const stage2 = texts[k].stage;
@@ -175,6 +181,7 @@ for (const c of configs) {
         .replace(/(两部分：voxt-v2\.0 )✗/, '$1✓'));
       colors[key] = colors[key].map((e) => (e.tag === 'tspan' && /two|两个/.test(e.text) ? { ...e, fill: 'rgb(120, 119, 111)' } : e));
     }
+    if (process.env.NEG === 'betagrey') colors[key] = colors[key].map((e) => (/both beta forms|两种 beta 写法/.test(e.text) ? { ...e, fill: 'rgb(122, 119, 111)' } : e));
     if (process.env.NEG === 'aria') last.aria = '';
     checkStep(s, `${c.tag}-s${s}`);
     checkAria(s, `${c.tag}-s${s}`, last.aria);

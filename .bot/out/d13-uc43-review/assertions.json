@@ -1,6 +1,6 @@
 {
   "project": "voxt update-checks steps 1-2",
-  "checks": 192,
+  "checks": 196,
   "pass": true,
   "neg": false
 }

@@ -233,7 +233,7 @@
     {
       "tag": "text",
       "text": "both beta forms count: -beta.N and -beta",
-      "fill": "rgb(122, 119, 111)",
+      "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
@@ -603,7 +603,7 @@
     {
       "tag": "text",
       "text": "两种 beta 写法都算：-beta.N 和 -beta.YYYYMMDD.N",
-      "fill": "rgb(122, 119, 111)",
+      "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
