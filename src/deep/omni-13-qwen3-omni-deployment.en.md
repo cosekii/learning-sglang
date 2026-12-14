@@ -68,52 +68,77 @@ Route construction and terminal stages: `sglang_omni/models/qwen3_omni/config.py
 
 Once audio activates the talker, its GPU placement changes the first audio wait.
 
-## Step 3 · Isolate the talker, then check both clocks
+## Step 3 · Put first audio and request end on explicit rulers
 
-> **In one line:** Talker isolation nearly halved mean p90 first-audio wait at concurrency eight, but increased single-stream total time.
+> **In one line:** At concurrency eight, one seconds ruler compares start, first audio and request end; at concurrency one, an index ruler preserves the relative-only total-time evidence.
 
 ### On the stage
 
-- The public H200 experiment splits the thinker across GPU 4 and GPU 5. Code2wav stays with the thinker process on GPU 5 in both panels.
-- In the shared panel, the talker also uses GPU 4. Its next step first becomes ready, then waits through the thinker's current turn, then runs when that turn ends. The red dashed link marks that wait.
-- In the isolated panel, the talker moves to GPU 2. This preserves the experiment's TP2 topology. The comparison holds the first two bars back until this final topology is visible, so a 2.68-second shared measurement never appears under the isolated label.
-- First audio means the first returned audio chunk, not proof of acoustic playback. The p90 boundary has 90% of measured first-audio waits at or below it.
-- The two dark bars use the same scale. Their means of two measured p90 values fall from 2.680 to 1.439 seconds.
-- The orange card reports a different workload. With one request at a time, total time rises 14–17% after isolation. Its last line limits this to a relative change because the source does not publish the two absolute total times.
+- The public H200 experiment splits the thinker across GPU 4 and GPU 5. Code2wav stays with the thinker process on GPU 5. The shared talker uses GPU 4 and waits for the current thinker turn; the isolated talker moves to GPU 2.
+- First audio is the first returned audio chunk, not proof of acoustic playback. The p90 marker has 90% of measured waits at or below it; p50 has 50%. Each marker is the mean of two measured summary values. The p90 and p50 markers do not identify one request's trace.
+- The concurrency-8 rows share a 0–11 second ruler. Both start at zero. The mean-of-two p90 first-audio markers are 2.680 and 1.439 seconds. The mean-of-two p50 request-end markers are 10.0475 and 9.1875 seconds. These end markers use end-to-end latency, the time from request start to request completion.
+- The concurrency-1 panel uses a separate 0–120 index ruler, with shared = 100 for each metric. First audio falls to index 70.5, from a mean of 0.4885 to 0.3445 seconds. Request end rises to index 114–117. The source does not publish the absolute single-stream total seconds, so the stage does not place that total on a seconds ruler.
+- With one request in flight, there is no contention to escape. The thinker-to-talker handoff also crosses a device boundary after isolation. PR #1235 names that handoff as part of the 14–17% total-time increase; it does not publish a finer latency decomposition.
 
 ### Formula
 
 $$
-\overline{T}=\frac{T_1+T_2}{2},\qquad \rho=\left(1-\frac{\overline{T}_{alone}}{\overline{T}_{shared}}\right)\times100\%
+\overline{F}=\frac{F_1+F_2}{2},\qquad \overline{E}=\frac{E_1+E_2}{2}
+$$
+
+$$
+\overline{U}=\frac{U_1+U_2}{2},\qquad I_F=100\frac{\overline{U}_{alone}}{\overline{U}_{shared}},\qquad I_E=100+r
 $$
 
 | Symbol | Meaning | Size | Source |
 |---|---|---:|---|
-| $T_1,T_2$ | Two measured p90 first-audio values | seconds | PR #1235 placement runs |
-| $\overline{T}$ | Arithmetic mean of two p90 values | seconds | This step |
-| $\overline{T}_{shared}$ | Mean with the talker on thinker GPU 4 | 2.680 s | This step |
-| $\overline{T}_{alone}$ | Mean with the talker on its own GPU | 1.439 s | This step |
-| $\rho$ | First-audio wait reduction | percent | This step |
+| $F_1,F_2$ | Two concurrency-8 p90 first-audio summaries | seconds | PR #1235 placement runs |
+| $E_1,E_2$ | Matching concurrency-8 p50 end-to-end summaries | seconds | PR #1235 placement runs |
+| $U_1,U_2$ | Two single-stream TTFA values, with no percentile claimed | seconds | PR #1235 single-stream runs |
+| $\overline{F}$ | Mean of two first-audio summaries | seconds | This step |
+| $\overline{E}$ | Mean of two request-end summaries | seconds | This step |
+| $\overline{U}$ | Mean of two single-stream TTFA values | seconds | This step |
+| $I_F$ | Isolated first audio as an index, shared = 100 | 70.5 | This step |
+| $r$ | Published single-stream total-time increase | 14–17% | PR #1235 |
+| $I_E$ | Isolated request-end index, shared = 100 | 114–117 | This step |
 
 ### The numbers on the stage
 
+Concurrency 8 places these markers on the same seconds ruler:
+
 $$
-\overline{T}_{shared}=(2.697+2.663)\div2=2.680\ \text{s}
+\overline{F}_{shared}=(2.697+2.663)\div2=2.680\ \text{s},\qquad
+\overline{F}_{alone}=(1.463+1.415)\div2=1.439\ \text{s}
 $$
 
 $$
-\overline{T}_{alone}=(1.463+1.415)\div2=1.439\ \text{s}
+\overline{E}_{shared}=(10.043+10.052)\div2=10.0475\ \text{s}
 $$
 
 $$
-\rho=(1-1.439\div2.680)\times100\%\approx46\%
+\overline{E}_{alone}=(8.937+9.438)\div2=9.1875\ \text{s}
 $$
 
-The single-stream 14–17% increase is the source's reported range. The stage states this relative-only boundary beside the number. The guide does not provide the underlying pair of total times, so the chapter does not invent an absolute bar.
+The first-audio reduction is $(1-1.439\div2.680)\times100\%\approx46\%$. The stage keeps the raw pairs beside the markers so each mean can be checked.
+
+Concurrency 1 gives these first-audio means and normalized indices:
+
+$$
+\overline{U}_{shared}=(0.484+0.493)\div2=0.4885\ \text{s},\qquad
+\overline{U}_{alone}=(0.346+0.343)\div2=0.3445\ \text{s}
+$$
+
+$$
+I_F=100\times0.3445\div0.4885\approx70.5,\qquad I_E=100+(14\text{ to }17)=114\text{–}117
+$$
+
+The two workloads deliberately use different, labelled rulers. The chapter does not convert the single-stream index into invented seconds or combine it with the concurrency-8 measurements.
 
 ### Boundaries and sources
 
-The exact four raw values come from Chapter 8 Step 1's PR #1235 data. The pinned tuning guide reports the rounded shared range 2.66–2.70 seconds and isolated range 1.42–1.46 seconds, plus the single-stream comparison (`docs/cookbook/qwen3_omni/tuning.md:52-69`). These are H200, thinker-TP2 public experiments. Step 10's TP1 plan is a different topology and needs its own A/B comparison.
+PR #1235 reports 16 requests per arm at concurrency 8, interleaved arms and one server running at a time. Its table supplies the four p90 first-audio values and the four p50 end-to-end values used above. It also reports the single-stream TTFA pairs and the relative 14–17% total-time increase. For these benchmark rows, the PR does not report successful/total counts, non-empty sample counts or null/infinity handling; the single-stream sample count is also not reported. The separate 8/8 smoke test is not substituted for those missing boundaries.
+
+The two p50 end-to-end changes are −11.0% and −6.1%. Both directions agree, but PR #1235 places each delta inside the host's calibrated 10–30% noise band. The stage preserves that caveat instead of claiming a firm end-to-end win. The pinned tuning guide publishes the rounded ranges and the same measurement boundary (`docs/cookbook/qwen3_omni/tuning.md:52-69`). These are H200, thinker-TP2 public experiments. Step 10's TP1 plan is a different topology and needs its own A/B comparison.
 
 ### Next
 

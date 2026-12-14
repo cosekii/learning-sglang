@@ -21,9 +21,20 @@
     STREAM_P90_ALONE_S,
     STREAM_P90_SHARED_RUNS_S,
     STREAM_P90_ALONE_RUNS_S,
-    STREAM_P90_SOONER_PERCENT,
+    STREAM_E2E_P50_SHARED_S,
+    STREAM_E2E_P50_ALONE_S,
+    STREAM_E2E_P50_SHARED_RUNS_S,
+    STREAM_E2E_P50_ALONE_RUNS_S,
+    STREAM_E2E_RULER_S,
     QWEN_PLACEMENT_CONCURRENCY,
-    QWEN_SINGLE_STREAM_ISOLATION_E2E_INCREASE_PERCENT,
+    QWEN_SINGLE_STREAM_TTFA_SHARED_RUNS_S,
+    QWEN_SINGLE_STREAM_TTFA_ALONE_RUNS_S,
+    QWEN_SINGLE_STREAM_TTFA_SHARED_S,
+    QWEN_SINGLE_STREAM_TTFA_ALONE_S,
+    QWEN_SINGLE_STREAM_TTFA_ALONE_INDEX,
+    QWEN_SINGLE_STREAM_E2E_SHARED_INDEX,
+    QWEN_SINGLE_STREAM_E2E_ALONE_INDEX_RANGE,
+    QWEN_SINGLE_STREAM_INDEX_RULER,
     COLOCATED_STAGE_SHARES,
     COLOCATED_USED_PERCENT,
     COLOCATED_FREE_PERCENT,
@@ -78,8 +89,8 @@
     caption: 'A speech server skips the talker for text-only requests. Adding audio to output modalities sends the request through talker and code2wav.',
     captionZh: '语音服务器处理纯文字请求时，会跳过 talker。要声音才继续走 talker 和 code2wav。',
   }, {
-    caption: 'Eight concurrent requests: mean p90 first audio fell from 2.68 to 1.44 seconds. Single-stream total time rose 14–17% instead.',
-    captionZh: '8 路并发时，p90 首音几乎减半。单请求总耗时却增加 14–17%。',
+    caption: 'One ruler places request start, first audio and request end for both placements. At c=1, first audio improves but total time rises 14–17%.',
+    captionZh: '8 路并发共用一把秒尺，标出开始、首音和结束。单请求首音更早，总耗时却增加 14–17%。',
   }, {
     caption: 'This config has no explicit AR fraction. Its thinker declares 78%, subtracts 5 percentage points, and keeps 73% for AR.',
     captionZh: '这份配置没有显式 AR 比例。78% 减 5 个百分点，AR 得 73%。',
@@ -117,7 +128,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [256, 820, 900, 560, 930, 850, 850, 980, 1050, 980][step] : [560, 600, 650, 480, 560, 600, 580, 650, 650, 680][step]);
+  const H = $derived(phone ? [256, 820, 325, 560, 930, 850, 850, 980, 1050, 980][step] : [560, 600, 700, 480, 560, 600, 580, 650, 650, 680][step]);
   const budgetSegments = [
     ...COLOCATED_STAGE_SHARES.flatMap((stage) => stage.name === 'thinker' ? [
       { name: 'thinker AR', percent: QWEN_THINKER_EFFECTIVE_AR_PERCENT, kind: 'stage' },
@@ -218,6 +229,31 @@
       remaining: QWEN_VIDEO_TEST_WITHOUT_TALKER_GB,
     },
   ];
+
+  const placementTimelines = [
+    {
+      id: 'shared', name: 'shared', nameZh: '共用',
+      firstRuns: STREAM_P90_SHARED_RUNS_S, endRuns: STREAM_E2E_P50_SHARED_RUNS_S,
+      first: STREAM_P90_SHARED_S, end: STREAM_E2E_P50_SHARED_S,
+    },
+    {
+      id: 'alone', name: 'isolated', nameZh: '独占',
+      firstRuns: STREAM_P90_ALONE_RUNS_S, endRuns: STREAM_E2E_P50_ALONE_RUNS_S,
+      first: STREAM_P90_ALONE_S, end: STREAM_E2E_P50_ALONE_S,
+    },
+  ];
+  const singleStreamComparisons = [
+    {
+      id: 'first', label: 'first audio', labelZh: '首音',
+      aloneMin: QWEN_SINGLE_STREAM_TTFA_ALONE_INDEX, aloneMax: QWEN_SINGLE_STREAM_TTFA_ALONE_INDEX,
+    },
+    {
+      id: 'end', label: 'request end', labelZh: '请求结束',
+      aloneMin: QWEN_SINGLE_STREAM_E2E_ALONE_INDEX_RANGE[0], aloneMax: QWEN_SINGLE_STREAM_E2E_ALONE_INDEX_RANGE[1],
+    },
+  ];
+  const timelineX = (seconds: number, width: number) => seconds / STREAM_E2E_RULER_S * width;
+  const singleStreamIndexX = (index: number, width: number) => index / QWEN_SINGLE_STREAM_INDEX_RULER * width;
 
   const axes = [
     { label: '1 of 5 · route', labelZh: '1/5 · 输出路线', steps: 'Step 2', stepsZh: '第 2 步', detail: 'text or text + sound', detailZh: '文字，或文字 + 声音' },
@@ -339,54 +375,87 @@
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('Default: ["text"] · text-only audio request: no audio', '默认 ["text"] · 纯文字服务器不返回声音') : t('The public request default is ["text"]. A text-only server returns no audio for an audio request.', '公开请求默认 ["text"]；向纯文字服务器请求声音，也不会返回声音。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Both accept text, image, audio and video input.', '两种服务器都能输入文字、图像、声音和视频。') : t('Both server modes accept text, image, audio and video input.', '两种服务器都能输入文字、图像、声音和视频。')}</text>
       {:else if step === 2}
-        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '2/5 · PLACEMENT · ONE MOVE, TWO RESULTS' : '2 of 5 · PLACEMENT · ONE MOVE, TWO DIFFERENT RESULTS', phone ? '2/5 · 摆卡 · 同一次移卡，两种结果' : '2/5 · 摆卡 · 同一次移卡，两种不同结果')}</text>
-        <text x={phone ? 15 : 20} y="49" class="tag">{phone ? t('talker isolation = talker uses its own GPU', 'talker 独占 = talker 自己用一张 GPU') : t('talker isolation = move talker off the thinker GPU it shares', 'talker 独占 = 把 talker 移出它共用的 thinker GPU')}</text>
-        <text x={phone ? 15 : 20} y="72" class="tag">{phone ? t('blue=talker · amber=thinker turn · red=wait', '蓝=talker · 橙=thinker 轮次 · 红=等待') : t('blue = talker · amber = thinker turn · red dashes = ready talker waiting', '蓝 = talker · 橙 = thinker 轮次 · 红虚线 = talker 就绪后在等')}</text>
-        {#each phone ? [
-          { x: 15, y: 102, w: 270, isolated: false },
-          { x: 15, y: 287, w: 270, isolated: true },
-        ] : [
-          { x: 20, y: 105, w: 320, isolated: false },
-          { x: 380, y: 105, w: 320, isolated: true },
-        ] as panel}
-          <rect x={panel.x} y={panel.y} width={panel.w} height={phone ? 175 : 165} rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x={panel.x + 14} y={panel.y + 25} class="tag strong">{panel.isolated ? t(phase >= 3 ? 'TALKER ALONE' : 'COMPARE: START SHARED', phase >= 3 ? 'TALKER 独占' : '对照：先从共用开始') : t('TALKER SHARES GPU 4', 'TALKER 共用 GPU 4')}</text>
-          <rect x={panel.x + 14} y={panel.y + 42} width={panel.w - 28} height="32" rx="6" fill={!panel.isolated && phase === 1 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={!panel.isolated && phase === 1 ? 'var(--gen)' : 'var(--faint)'} style="transition: fill 350ms, stroke 350ms" />
-          <text x={panel.x + 24} y={panel.y + 63} class="tag">{!panel.isolated && phase === 1 ? t("GPU 4 · thinker's turn", 'GPU 4 · thinker 的轮次') : 'GPU 4 · thinker TP process'}</text>
-          <rect x={panel.x + 14} y={panel.y + 81} width={panel.w - 28} height="32" rx="6" fill="var(--bg)" stroke="var(--faint)" />
-          <text x={panel.x + 24} y={panel.y + 102} class="tag">GPU 5 · thinker TP process + code2wav</text>
-          <rect x={panel.x + 14} y={panel.y + 120} width={panel.w - 28} height="32" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={panel.x + 24} y={panel.y + 141} class="tag strong">{panel.isolated && phase >= 3 ? 'GPU 2 · talker_ar' : 'GPU 4 · talker_ar'}</text>
-          {#if !panel.isolated && phase < 3}
-            <text x={panel.x + panel.w - 24} y={panel.y + 141} text-anchor="end" class="tag strong" fill={phase === 1 ? 'var(--eos)' : 'var(--accent)'}>{t(phase === 0 ? 'ready' : phase === 1 ? 'waits' : 'turn', phase === 0 ? '就绪' : phase === 1 ? '等待' : '轮次')}</text>
-            {#if phase === 1}
-              <line x1={panel.x + panel.w - 35} y1={panel.y + 119} x2={panel.x + panel.w - 35} y2={panel.y + 75} stroke="var(--eos)" stroke-width="1.5" stroke-dasharray="4 3" />
-            {/if}
-          {/if}
-        {/each}
-        <text x={phone ? 15 : 20} y={phone ? 493 : 285} class="rowlabel">{QWEN_PLACEMENT_CONCURRENCY} {t('CONCURRENT REQUESTS · P90 FIRST AUDIO', '路并发 · P90 首音')}</text>
-        <text x={phone ? 15 : 20} y={phone ? 517 : 309} class="tag">{phone ? t('p90 = 90% at/below · mean of two', 'p90 = 90% 请求不超过 · 两次均值') : t('same scale · p90 = 90% at or below · mean of two measured values', '同一比例 · p90 = 90% 请求不超过 · 两次实测均值')}</text>
-        {#each [
-          { name: 'shared', nameZh: '共用', value: STREAM_P90_SHARED_S, runs: STREAM_P90_SHARED_RUNS_S },
-          { name: 'alone', nameZh: '独占', value: STREAM_P90_ALONE_S, runs: STREAM_P90_ALONE_RUNS_S },
-        ] as bar, i}
-          {@const y = (phone ? 545 : 340) + i * (phone ? 65 : 55)}
-          <g opacity={phase >= 4 ? 1 : 0} style="transition: opacity 450ms">
-            <text x={phone ? 15 : 20} y={y + 22} class="tag strong">{t(bar.name, bar.nameZh)}</text>
-            <rect x={phone ? 70 : 100} y={y} width={bar.value / 3 * (phone ? 165 : 430)} height="34" rx="5" fill="var(--muted)" style="transition: width 700ms" />
-            <text x={phone ? 282 : 690} y={y + 23} text-anchor="end" class="formula">{bar.value.toFixed(2)} s</text>
-            <text x={phone ? 70 : 100} y={y + 49} class="tag">({bar.runs[0].toFixed(3)} + {bar.runs[1].toFixed(3)}) ÷ 2 = {bar.value.toFixed(3)} s</text>
-          </g>
-        {/each}
-        <text x={W / 2} y={phone ? 690 : 463} text-anchor="middle" class="formula" opacity={phase >= 5 ? 1 : 0.12} style="transition: opacity 350ms">{STREAM_P90_SHARED_S.toFixed(2)} → {STREAM_P90_ALONE_S.toFixed(2)} s · {phone ? t(`${STREAM_P90_SOONER_PERCENT.toFixed(0)}% less wait`, `首音等待减少 ${STREAM_P90_SOONER_PERCENT.toFixed(0)}%`) : t(`${STREAM_P90_SOONER_PERCENT.toFixed(0)}% less first-audio wait`, `首音等待减少 ${STREAM_P90_SOONER_PERCENT.toFixed(0)}%`)}</text>
-        <g opacity={phase >= 5 ? 1 : 0.12} style="transition: opacity 350ms">
-          <rect x={phone ? 15 : 20} y={phone ? 725 : 495} width={phone ? 270 : 680} height={phone ? 125 : 90} rx="10" fill="var(--bg)" stroke="var(--gen)" />
-          <text x={W / 2} y={phone ? 757 : 524} text-anchor="middle" class="tag strong" fill="var(--gen)">{t('ONE REQUEST AT A TIME · TOTAL TIME', '每次一个请求 · 总耗时')}</text>
-          <text x={W / 2} y={phone ? 791 : 552} text-anchor="middle" class="formula" fill="var(--gen)">+{QWEN_SINGLE_STREAM_ISOLATION_E2E_INCREASE_PERCENT[0]}–{QWEN_SINGLE_STREAM_ISOLATION_E2E_INCREASE_PERCENT[1]}% {t('with talker isolation', 'talker 独占后增加')}</text>
-          <text x={W / 2} y={phone ? 821 : 578} text-anchor="middle" class="tag">{t('relative change only · no absolute total-time pair published', '只有相对增幅 · 来源未给两个绝对总耗时')}</text>
+        <text x={phone ? 15 : 20} y={phone ? 24 : 24} class="rowlabel">{t(phone ? '2/5 · PLACEMENT · START → FIRST AUDIO → END' : '2 of 5 · PLACEMENT · START → FIRST AUDIO → REQUEST END', phone ? '2/5 · 摆卡 · 开始 → 首音 → 结束' : '2/5 · 摆卡 · 开始 → 首音 → 请求结束')}</text>
+        <text x={phone ? 15 : 20} y={phone ? 40 : 49} class="tag">p90 = 90% {t('at/below', '不超过')} · p50 = 50% {t('at/below', '不超过')}</text>
+        <text x={phone ? 15 : 20} y={phone ? 56 : 72} class="tag">{t('mean of 2 runs · summary markers, not one request trace', '两次测量的均值 · 汇总标记，不是同一条请求轨迹')}</text>
+        <line x1={phone ? 15 : 20} y1={phone ? 73 : 87} x2={phone ? 27 : 32} y2={phone ? 73 : 87} stroke="var(--accent)" stroke-width="3" />
+        <text x={phone ? 32 : 38} y={phone ? 76 : 90} class="tag">{t('first audio', '首音')}</text>
+        <line x1={phone ? 103 : 114} y1={phone ? 73 : 87} x2={phone ? 115 : 126} y2={phone ? 73 : 87} stroke="var(--gen)" stroke-width="3" />
+        <text x={phone ? 120 : 132} y={phone ? 76 : 90} class="tag">{t('total-time increase', '总耗时增加')}</text>
+        {#if phone}
+          <text x="15" y="90" class="tag">{phase < 3 ? 'shared: GPU 4 thinker + talker · GPU 5 thinker + code2wav' : 'before: GPU 4 thinker + talker · GPU 5 thinker + code2wav'}</text>
+          <text x="15" y="105" class="tag strong" fill={phase === 1 ? 'var(--eos)' : 'var(--text)'}>{phase < 3 ? t(`next: talker→GPU2 · code2wav stays · ${phase === 0 ? 'ready' : phase === 1 ? 'waits' : 'runs'}`, `随后：talker→GPU2 · code2wav 不动 · ${phase === 0 ? '就绪' : phase === 1 ? '等待' : '运行'}`) : t('now: GPU2 isolated · GPU5 code2wav · TP2 same', '现在：GPU2 独占 · code2wav 留在 GPU5 · TP2 不变')}</text>
+        {:else}
+          {#each [
+            { x: 20, isolated: false },
+            { x: 380, isolated: true },
+          ] as panel}
+            <rect x={panel.x} y="104" width="320" height="142" rx="11" fill="var(--bg)" stroke="var(--line)" />
+            <text x={panel.x + 14} y="128" class="tag strong">{panel.isolated ? t(phase >= 3 ? 'TALKER ISOLATED' : 'COMPARE: START SHARED', phase >= 3 ? 'TALKER 独占' : '对照：先共用') : t('TALKER SHARES GPU 4', 'TALKER 共用 GPU 4')}</text>
+            <text x={panel.x + 14} y="153" class="tag">GPU 4 · thinker TP process</text>
+            <text x={panel.x + 14} y="177" class="tag">GPU 5 · thinker TP process + code2wav</text>
+            <text x={panel.x + 14} y="201" class="tag strong">{panel.isolated && phase >= 3 ? 'GPU 2 · talker_ar' : 'GPU 4 · talker_ar'}</text>
+            <text x={panel.x + 14} y="226" class="tag" fill={!panel.isolated && phase === 1 ? 'var(--eos)' : 'var(--muted)'}>{panel.isolated ? t('code2wav stays on GPU 5', 'code2wav 留在 GPU 5') : t(`talker: ${phase === 0 ? 'ready' : phase === 1 ? 'waits for thinker turn' : phase === 2 ? 'runs after thinker' : 'moves to GPU 2'}`, `talker：${phase === 0 ? '就绪' : phase === 1 ? '等 thinker 轮次' : phase === 2 ? 'thinker 后运行' : '移到 GPU 2'}`)}</text>
+          {/each}
+        {/if}
+
+        <g opacity={phase >= 4 ? 1 : 0} style="transition: opacity 450ms">
+          <text x={phone ? 15 : 20} y={phone ? 120 : 274} class="rowlabel">c={QWEN_PLACEMENT_CONCURRENCY} · {t(`SAME 0–${STREAM_E2E_RULER_S} s RULER · REQUEST START = 0`, `同一把 0–${STREAM_E2E_RULER_S} 秒尺 · 请求开始 = 0`)}</text>
+          {#each placementTimelines as row, i}
+            {@const base = phone ? 150 : 318 + i * 88}
+            {@const x0 = phone ? 15 + i * 140 : 130}
+            {@const width = phone ? 125 : 540}
+            <text x={phone ? x0 : 20} y={base - 14} class="tag strong">{t(row.name, row.nameZh)}</text>
+            <line data-c8-track={row.id} x1={x0} y1={base + 5} x2={x0 + width} y2={base + 5} stroke="var(--faint)" stroke-width="4" />
+            <line data-c8-first={row.id} x1={x0} y1={base + 5} x2={x0 + timelineX(row.first, width)} y2={base + 5} stroke="var(--accent)" stroke-width="5" />
+            <circle cx={x0} cy={base + 5} r="4" fill="var(--text)" />
+            <circle cx={x0 + timelineX(row.first, width)} cy={base + 5} r="5" fill="var(--accent)" />
+            <circle data-c8-end={row.id} cx={x0 + timelineX(row.end, width)} cy={base + 5} r="5" fill="var(--text)" />
+            <text x={x0} y={base + 23} text-anchor="middle" class="tag">0</text>
+            <text x={x0 + timelineX(row.first, width)} y={base - 2} text-anchor="middle" class="tag strong">{row.first.toFixed(3)} s</text>
+            <text x={x0 + timelineX(row.end, width)} y={base - 2} text-anchor="middle" class="tag strong">{row.end.toFixed(4)} s</text>
+            <text x={x0} y={base + 41} class="tag">p90: {row.firstRuns[0].toFixed(3)}, {row.firstRuns[1].toFixed(3)}</text>
+            <text x={phone ? x0 : 420} y={base + (phone ? 56 : 38)} class="tag">p50: {row.endRuns[0].toFixed(3)}, {row.endRuns[1].toFixed(3)}</text>
+          {/each}
         </g>
-        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('PR #1235 · H200 · thinker TP2 · code2wav fixed', 'PR #1235 · H200 · thinker TP2 · code2wav 位置不变') : t('PR #1235 · H200 · thinker TP2 · code2wav stayed on the same thinker GPU.', 'PR #1235 · H200 · thinker TP2 · code2wav 留在同一个 thinker GPU 上。')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Public TP2 evidence · final TP1 plan needs A/B', '公开 TP2 证据 · 最终 TP1 方案仍需 A/B') : t('Public TP2 evidence; the final TP1 starting plan needs its own A/B comparison.', '公开 TP2 证据；最后的 TP1 起步方案仍需自己的 A/B 比较。')}</text>
+
+        <g opacity={phase >= 5 ? 1 : 0} style="transition: opacity 450ms">
+          <text x={phone ? 15 : 20} y={phone ? 221 : 510} class="rowlabel">c=1 · {t(`SAME 0–${QWEN_SINGLE_STREAM_INDEX_RULER} INDEX RULER · SHARED = 100`, `同一把 0–${QWEN_SINGLE_STREAM_INDEX_RULER} 指数尺 · 共用 = 100`)}</text>
+          {#each singleStreamComparisons as row, i}
+            {@const base = phone ? 241 : 548 + i * 62}
+            {@const x0 = phone ? 15 + i * 140 : 130}
+            {@const width = phone ? 125 : 540}
+            <text x={x0} y={base + 8} class="tag strong">{t(row.label, row.labelZh)}</text>
+            <line data-c1-track={row.id} x1={x0} y1={base + 5} x2={x0 + width} y2={base + 5} stroke="var(--faint)" stroke-width="4" />
+            <line data-c1-shared={row.id} x1={x0 + singleStreamIndexX(QWEN_SINGLE_STREAM_E2E_SHARED_INDEX, width)} y1={base - 2} x2={x0 + singleStreamIndexX(QWEN_SINGLE_STREAM_E2E_SHARED_INDEX, width)} y2={base + 12} stroke="var(--text)" stroke-width="2" />
+            {#if row.id === 'first'}
+              <line data-c1-alone={row.id} x1={x0} y1={base + 5} x2={x0 + singleStreamIndexX(row.aloneMin, width)} y2={base + 5} stroke="var(--accent)" stroke-width="5" />
+            {:else}
+              <line data-c1-alone={row.id} x1={x0 + singleStreamIndexX(row.aloneMin, width)} y1={base + 5} x2={x0 + singleStreamIndexX(row.aloneMax, width)} y2={base + 5} stroke="var(--gen)" stroke-width="7" />
+            {/if}
+            <text x={x0 + singleStreamIndexX(QWEN_SINGLE_STREAM_E2E_SHARED_INDEX, width) - (row.id === 'end' ? 12 : 0)} y={base - 6} text-anchor={row.id === 'end' ? 'end' : 'middle'} class="tag">100</text>
+            <text x={x0 + singleStreamIndexX((row.aloneMin + row.aloneMax) / 2, width)} y={base - 6} text-anchor="middle" class="tag strong" fill={row.id === 'end' ? 'var(--gen)' : 'var(--accent)'}>{row.aloneMin === row.aloneMax ? row.aloneMin.toFixed(1) : `${row.aloneMin}–${row.aloneMax}`}</text>
+            {#if row.id === 'first'}
+              {#if phone}
+                <text x={x0} y={base + 26} class="tag">{QWEN_SINGLE_STREAM_TTFA_SHARED_RUNS_S[0].toFixed(3)}, {QWEN_SINGLE_STREAM_TTFA_SHARED_RUNS_S[1].toFixed(3)} → {QWEN_SINGLE_STREAM_TTFA_SHARED_S.toFixed(4)}</text>
+                <text x={x0} y={base + 40} class="tag">{QWEN_SINGLE_STREAM_TTFA_ALONE_RUNS_S[0].toFixed(3)}, {QWEN_SINGLE_STREAM_TTFA_ALONE_RUNS_S[1].toFixed(3)} → {QWEN_SINGLE_STREAM_TTFA_ALONE_S.toFixed(4)} s</text>
+              {:else}
+                <text x={x0} y={base + 26} class="tag">{QWEN_SINGLE_STREAM_TTFA_SHARED_RUNS_S[0].toFixed(3)}, {QWEN_SINGLE_STREAM_TTFA_SHARED_RUNS_S[1].toFixed(3)} → {QWEN_SINGLE_STREAM_TTFA_SHARED_S.toFixed(4)} s</text>
+                <text x="410" y={base + 26} class="tag">{QWEN_SINGLE_STREAM_TTFA_ALONE_RUNS_S[0].toFixed(3)}, {QWEN_SINGLE_STREAM_TTFA_ALONE_RUNS_S[1].toFixed(3)} → {QWEN_SINGLE_STREAM_TTFA_ALONE_S.toFixed(4)} s</text>
+              {/if}
+            {:else}
+              {#if phone}
+                <text x={x0} y={base + 26} class="tag">{t('total s unknown', '总秒数未知')}</text>
+                <text x={x0} y={base + 40} class="tag">{t('GPU handoff: part of +14–17%', '跨 GPU 交接是部分原因')}</text>
+              {:else}
+                <text x={x0} y={base + 26} class="tag">{t('absolute total seconds not published', '来源未给绝对总耗时秒数')}</text>
+              {/if}
+            {/if}
+          {/each}
+          {#if !phone}<text x={W / 2} y="652" text-anchor="middle" class="tag strong" fill="var(--gen)">{t('thinker→talker crosses GPUs; this contributes to +14–17%', 'thinker→talker 跨 GPU 交接是 +14–17% 的部分原因')}</text>{/if}
+        </g>
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('c=8:16/arm · c=1:count? · success/null/∞: unreported', 'c=8：16/组 · c=1：数量未知 · 成功/null/∞ 处理未报') : t('c=8: 16 requests/arm · c=1: sample count not reported · success and null/∞ handling not reported', 'c=8：每组 16 请求 · c=1：样本数未报 · 成功与 null/∞ 处理未报')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('p50 end: 10–30% noise · no finer split · TP1: A/B', 'p50 结束：10–30% 噪声带内 · 无更细分解 · TP1 另测') : t('PR #1235: p50 end deltas lie inside the 10–30% noise band · no finer split · TP1 needs A/B', 'PR #1235：p50 结束差值在 10–30% 噪声带内 · 无更细分解 · TP1 另测')}</text>
       {:else if step === 3}
         <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '2/5 · PLACEMENT · SPLIT THE THINKER SHARE' : '2 of 5 · PLACEMENT · ONE H100 SPLITS THE THINKER SHARE', phone ? '2/5 · 摆卡 · 拆分 THINKER 份额' : '2/5 · 摆卡 · 一张 H100 拆分 THINKER 份额')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">encoder reserve = {phone ? t('encoder headroom outside thinker AR', 'thinker AR 之外的 encoder 余量') : t('headroom for encoder work outside thinker AR', 'thinker AR 之外的 encoder 工作余量')}</text>

@@ -12,6 +12,28 @@
 build 137、transcript 9 steps、英中三宽 mobile、Step 3 zh 字号门、zh／deep-check、readability 全过；截图在 `/tmp/ls-d-shots/`。
 PNG 目检和真实儿童冷读未跑；已推 `origin/tutorials` `f7c5f250`，下一单元 Voxt-154。
 
+## lane k1 · 2026-12-14 07:40 · Omni-129 Ch.13 Step 3：首音与结束各自共用一把尺
+
+- **起点与范围**：HEAD＝`33714470`，工作树干净；上一单元已推 Omni-128，本轮只修 **Omni-129 / Ch.13 Step 3**，不改其他步、其他书或 `.bot/memory/`。改动为本章组件、共享数字、双语 deep、双语出处、生成 transcript 和本报告。类型为「修旧」。Omni-129 保持开放，下一单元 Omni-130。
+- **8 路并发共用秒尺**：两种摆卡都从请求开始 0 起，在同一把 0–11 秒尺上标出两次 p90 首音均值 **2.680／1.439 s** 和两次 p50 请求结束均值 **10.0475／9.1875 s**。原始数对分别是 `2.697/2.663 → 1.463/1.415` 与 `10.043/10.052 → 8.937/9.438`。台上明确这些是汇总标记，不是同一条请求轨迹；p50 结束差值 −11.0%／−6.1% 都在 PR #1235 校准的 10–30% 噪声带内。
+- **单请求使用指数尺**：每项以 shared = 100，TTFA 从 **0.4885 s → 0.3445 s**，指数为 **70.5**；总耗时只有相对增幅，指数为 **114–117**。没有编造绝对总耗时。thinker→talker 跨 GPU 交接只写为部分原因，不写更细的耗时分解。deep 用 `F` 表示 c=8 p90，用 `U` 表示不声称百分位的 c=1 TTFA，避免混用。
+- **测量边界**：台上和 deep 均写明 c=8 每组 16 请求，c=1 样本数未报，successful/total、非空样本数和 null/infinity 处理未报；不拿另一项 8/8 smoke test 补齐这些边界。手机按相位写 `shared/next → before/now`，终态保留 `GPU2 isolated · GPU5 code2wav · TP2 same`，不再同时声称 talker 仍在 GPU 4 又已独占。
+- **独立复审**：专用 reviewer 因配置模型不存在未运行，explore 首轮给出 **NO-GO**，指出手机拓扑自相矛盾、TTFA 被误称 p90、样本与噪声边界缺失；逐项修复并补入审计断言后，同一 reviewer 终审 **GO、no must-fix**。儿童式复述为「8 路请求时 talker 独占让首音更早；单请求首音也更早，但完整回答更晚结束」。作者记录本步 R1–R6 **12/12**、原十二项 **24/24**、内容洞 **0**、最终 DOM 显示洞 **0**，不转成协调 verdict；真人儿童冷读未运行，finding 不自行关闭。
+- **动画与 drawer 矩阵（`.bot/out/omni129-audit/report.json`）**：**14 stage entries、50 stage states、8 deep entries、2 reduced states，M=1/S=0/F=0/X=0、failures=[]，机制相变 36/36**。覆盖双语桌面、英文 390、中文 360／390／430、direct、Step 2→3 和 reduced motion；逐相验算秒尺与指数尺几何、拓扑身份、raw pairs、ARIA、文本出界／重叠、caption、样本／噪声边界和手机控件预算。最低可见 SVG 字 **10.7604167 CSS px**，手机 controls 最大底边 **843.078125 < 844**。八组 drawer 的公式、表格、焦点、Tab／Esc 和横溢检查全过。
+- **负控**：`NEGATIVE=1` 改错 shared 首音期望，14 个终态全部报尺度错误并以 **exit=1** 结束，证据在 `.bot/out/omni129-audit-negative/report.json`；`STATIC_MECHANISM=1` 抹平相变，产生 **36 failures、exit=1**，证据在 `.bot/out/omni129-audit-static-negative/report.json`。
+- **硬门**：build **137 页**；transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `c3afd00a9fd344a64046b28f34bc9167e03083e3fe77af4f9be71cabb201faac`；Step 3 英中 360／390／430 px mobile 均 **no layout breaks**；readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **来源**：公开 PR #1235 的 H200、thinker TP2 摆卡表与 single-stream 说明，以及 `sglang-omni@9725235249df851281d4dc62a04b2d34b02ac0fe` 的 `docs/cookbook/qwen3_omni/tuning.md:52-69`。没有运行真实模型、GPU 或部署 benchmark。
+- **图像与环境边界**：代表图 `.bot/out/omni129-audit/s3-en-desktop-direct-p5.png`，同目录有各入口、中文手机和 drawer 图。当前模型不能读取 PNG，未目检或声称视觉通过；独立 reviewer 同样只核对源码、transcript、DOM 几何和公开来源。真人目检、真人儿童冷读和全站回归未运行。`node_modules` 原指向协调 checkout，已只在本树移除符号链接并 `npm install`，package 文件未变。自起 4331 dev server 和本轮 Chrome 均在收尾关闭。复看运行 `npx astro dev --background --port 4331`，打开 `http://localhost:4331/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=3`。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-129 的 Ch.13 Step 3，8 路并发用同一秒尺画出开始、首音和结束，单请求改用 shared = 100 的指数尺保留相对证据边界。
+独立复审三项 NO-GO 已修，终审 GO；作者记录 12/12、24/24、0＋0 洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；14 组矩阵、8 组 drawer、2 组 reduced 零失败，机制相变 36/36。
+负控 14 个尺度失败与 36 个静态失败均 exit=1；截图 `.bot/out/omni129-audit/s3-en-desktop-direct-p5.png`，PNG 目检和真人儿童冷读未跑。
+已推 `origin/tutorials`，本地页 `http://localhost:4331/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=3`（server 已关，复看命令见上）。下一单元 Omni-130。
+
+
+
+
 ## lane k2 · 2026-12-14 06:47 · ML-171 Ch.28 Step 4：按 message class 解释分支与 counter 不变
 
 - **起点与 P0 核对**：HEAD＝`df758b76`，工作树干净。direction 要求先清开放 P0，但 ML-115／116 已分别有本线修复 `a5a6bdff／7d7c6a08`，两者均为当前 `origin/tutorials` 祖先，且方向与历次归并明确要求不重复返工；本轮不重开它们，只修 **ML-171 / Ch.28 Step 4**，不改其他步、其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript、现有 Ch.28 审计脚本和本报告。ML-171 保持开放，下一单元 ML-172。

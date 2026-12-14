@@ -903,11 +903,23 @@ export const STREAM_P90_SHARED_RUNS_S = [2.697, 2.663] as const;
 export const STREAM_P90_ALONE_RUNS_S = [1.463, 1.415] as const;
 export const STREAM_P90_SHARED_S = mean(STREAM_P90_SHARED_RUNS_S);
 export const STREAM_P90_ALONE_S = mean(STREAM_P90_ALONE_RUNS_S);
+export const STREAM_E2E_P50_SHARED_RUNS_S = [10.043, 10.052] as const;
+export const STREAM_E2E_P50_ALONE_RUNS_S = [8.937, 9.438] as const;
+export const STREAM_E2E_P50_SHARED_S = mean(STREAM_E2E_P50_SHARED_RUNS_S);
+export const STREAM_E2E_P50_ALONE_S = mean(STREAM_E2E_P50_ALONE_RUNS_S);
 export const STREAM_P90_EXTRA_S = STREAM_P90_SHARED_S - STREAM_P90_ALONE_S;
 export const STREAM_P90_SOONER_PERCENT = (1 - STREAM_P90_ALONE_S / STREAM_P90_SHARED_S) * 100;
 export const QWEN_PLACEMENT_CONCURRENCY = 8;
 export const QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS = QWEN_TALKER_MAX_RUNNING_REQUESTS - QWEN_PLACEMENT_CONCURRENCY;
+export const QWEN_SINGLE_STREAM_TTFA_SHARED_RUNS_S = [0.484, 0.493] as const;
+export const QWEN_SINGLE_STREAM_TTFA_ALONE_RUNS_S = [0.346, 0.343] as const;
+export const QWEN_SINGLE_STREAM_TTFA_SHARED_S = mean(QWEN_SINGLE_STREAM_TTFA_SHARED_RUNS_S);
+export const QWEN_SINGLE_STREAM_TTFA_ALONE_S = mean(QWEN_SINGLE_STREAM_TTFA_ALONE_RUNS_S);
+export const QWEN_SINGLE_STREAM_TTFA_ALONE_INDEX = QWEN_SINGLE_STREAM_TTFA_ALONE_S / QWEN_SINGLE_STREAM_TTFA_SHARED_S * 100;
 export const QWEN_SINGLE_STREAM_ISOLATION_E2E_INCREASE_PERCENT = [14, 17] as const;
+export const QWEN_SINGLE_STREAM_E2E_SHARED_INDEX = 100;
+export const QWEN_SINGLE_STREAM_E2E_ALONE_INDEX_RANGE = QWEN_SINGLE_STREAM_ISOLATION_E2E_INCREASE_PERCENT.map((increase) => QWEN_SINGLE_STREAM_E2E_SHARED_INDEX + increase);
+export const QWEN_SINGLE_STREAM_INDEX_RULER = Math.ceil(Math.max(...QWEN_SINGLE_STREAM_E2E_ALONE_INDEX_RANGE) / 10) * 10;
 
 // Constructed request R for timer boundaries, not a measured response.
 // Steps 2-5 of 08-measure-streaming place their events on this one clock.
@@ -917,8 +929,9 @@ export const STREAM_TEACHING_TEXT_DELTA_S = STREAM_TEACHING_FIRST_AUDIO_S / 2;
 export const STREAM_TEACHING_DONE_S = 3.2;
 export const STREAM_TEACHING_TTFT_S = STREAM_TEACHING_FIRST_AUDIO_S - STREAM_TEACHING_SUBMIT_S;
 export const STREAM_TEACHING_TOTAL_S = STREAM_TEACHING_DONE_S - STREAM_TEACHING_SUBMIT_S;
-// The p90 ruler runs from 0 to the next whole second above the slower mean.
+// Each ruler runs from zero to the next whole unit above the slower mean.
 export const STREAM_P90_RULER_S = Math.ceil(STREAM_P90_SHARED_S);
+export const STREAM_E2E_RULER_S = Math.ceil(STREAM_E2E_P50_SHARED_S);
 
 // Constructed two-chunk playback example; chunk duration follows Learning SGLang Ch. 20.
 export const STREAM_CHUNK_DURATION_S = 0.8;
