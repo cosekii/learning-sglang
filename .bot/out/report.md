@@ -17104,3 +17104,13 @@ R1–R2–R4–R5–R6=2、R3 按点名术语=2；残余 `dictation/row/run` 未
 R6 实图用 qwen2.5vl:7b 代理五帧（含 reading 帧），无重叠/出框/过小；儿童冷读 qwen3:30b 的 Q1–Q4 全对，Q5 仍列出前几步的 batch/JSON/constructed 等词，已如实保留。
 build 137、transcript 8 steps、mobile、zh-check、deep-check、readability 全过；Step 6 记 12/12 但不再写「洞 0」，真人目检与真实儿童未跑。
 代码提交 `93079f2b`（rebase 前 `6e01822d`）已推；证据 `.bot/out/voxt15-audit-s6-r6/`、`.bot/out/d133-ch15-s6/`；Voxt-133 开放，未起 Voxt-145。
+
+## 2026-12-14 02:0x lane d · Voxt-145／146（Ch.15 `meeting-summary-and-export` Step 2）
+
+- 本轮单元：`Voxt-145（P1，Step 2 原始稿与纠正稿的时间关系不清）`；同一步的 `Voxt-146（P1，台上分批算式）` 由同一处修改一并满足，未合并其他 finding。方向说的 Voxt-133 已推未审，不重复返工。
+- 改动：顶栏改成 `STORED · BEFORE CORRECTION`，始终显示识别原文（不再在 phase 3 悄悄换成 Priya）；答案框改成 `AFTER CORRECTION → STORED`，由一个改好的 `i:1` 行显示唯一变更。批上限旁补台面算式 `24 + 28 + 21 + 12 + 21 = 106 ≤ 20,000 runes`，并写 `text only, no speaker labels`；手机窄屏把算式与上限分两行，保留同一信息。双语 deep、MDX 出处和英文 aria 同步说明 before／after 标签与 text-only。
+- 文件：`src/components/voxt/MeetingSummaryExport.svelte`、`src/deep/voxt-meeting-summary-and-export.{en,zh}.md`、`src/pages/voxt/ch/meeting-summary-and-export.mdx`、`transcript/voxt/meeting-summary-and-export.md`（重新生成）。第 1 本受保护路径零 diff。
+- 硬门（base `http://localhost:4324/learning-sglang`，本树自带 node_modules，未写协调树）：build 137 页；transcript 8 steps 无 flag；mobile 全章与 `STEP=2 LANG=zh` 三宽 `no layout breaks`；readability `STEP=2` 0 问题；deep-check 8 步 ok；zh-check all clear；`git diff --check` 通过。
+- 新增证据 `.bot/out/voxt145-probe.mjs`（新文件，`.bot/` 被 exclude，只留本地）：Step 2 在 en／zh 桌面与 zh 360／390／430、direct／previous 共 **10 views / 0 failures**，断言 before／after 标签、`= 106` 算式、Preeya 原文与 Priya 答案、无重叠／出框、手机无横滚；负控 `NEGATIVE=1` 报 **16 failures、exit 1**。报告 `.bot/out/voxt145-probe/report.json`，截图 `.bot/out/voxt145-shots/{en,zh}-s2.png`。
+- 既有 `voxt15-audit`：`STEPS=2` 为 **3 runs / 0 failures**；整轮 `STEPS=1,2,3` 会在第 3 步报 `not final phase at 6200ms`，那是该步 lap 5800 ms 在 T2 前已重启的旧计时口径，与本次 Step 2 无关，未改。
+- 限制：本模型不能读图，桌面／手机截图已生成但**未由我目检**；R1–R5 按 transcript、DOM 几何和算式判断，R6 只有相位与重叠断言，真人与真实儿童冷读仍未跑。Voxt-145／146 保持开放交协调复审。

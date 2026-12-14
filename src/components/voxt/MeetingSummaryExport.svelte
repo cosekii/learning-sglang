@@ -55,6 +55,8 @@
   const spColor = (sp: string) => (sp === 'me' ? 'var(--muted)' : 'var(--gen)');
   const spSoft = (sp: string) => (sp === 'me' ? 'var(--bg)' : 'var(--gen-soft)');
   // The batch counts text runes only; the summary's record adds labels and newlines.
+  const textLineRunes = meet.map((l) => [...l.raw].length);
+  const textSum = textLineRunes.join(' + ');
   const textRunes = meet.reduce((n, l) => n + [...l.raw].length, 0);
   const recordLines = meet.map((l) => `${spName(l.sp)}：${l.fixed}`);
   const recordLineRunes = recordLines.map((l) => [...l].length);
@@ -65,8 +67,8 @@
     en: 'The picture builds in order: a stored transcript of five lines, each with a speaker tag. Two boxes appear one at a time, correct and summarize, then two more marked you click, ask and export. A chain line says transcript to correct to summary runs by itself, a failed correction still leads to a summary, and two lines list the chapter\'s eight steps.',
     zh: '画面按顺序形成：一份存好的五行终稿，每行带说话人标签。两个框逐个出现：纠正、总结；再出现两个写着你点的框：追问、导出。一行链说明终稿到纠正到总结自己跑，纠正失败也照常总结，最后两行列出本章八步。',
   }, {
-    en: 'The picture builds in order: the five stored lines pack into one batch, five lines and 106 runes against the limits 250 lines and 20,000 runes. A rune is one character; a space or punctuation mark counts too. The request goes out as a JSON list with the dictionary riding along, the answer fixes Preeya to Priya but leaves line 4 out, and the stored transcript changes only that one word. A last line says a failed batch keeps its lines and the rest land in one save.',
-    zh: '画面按顺序形成：五行存稿打进一批，5 行、106 字对照上限 250 行、20,000 字。一个 rune 是一个字符，空格和标点也各算一个。请求以 JSON 清单发出，词典跟着走；答案把 Preeya 改成 Priya，但漏了第 4 行；存回的终稿只改了那一个词。最后一行说失败的一批保留原文，其余批次一次存回。',
+    en: 'The picture builds in order: the stored transcript before correction, five lines, line 1 with the misheard Preeya. The five lines pack into one batch: 5 against 250 lines, and 24 + 28 + 21 + 12 + 21 = 106 text runes against 20,000, so one request. A rune is one character; a space or punctuation mark counts too, and the count is text only, with no speaker labels. The request goes out as a JSON list with the dictionary riding along, Preeya to Priya. After correction the answer fixes Preeya to Priya but leaves line 4 out, and the stored transcript changes only that one word. A last line says a failed batch keeps its lines and the rest land in one save.',
+    zh: '画面按顺序形成：纠正前存好的终稿，五行，第 1 行是听错的 Preeya。五行打进一批：5 行对照 250 行，24 + 28 + 21 + 12 + 21 = 106 字正文对照 20,000 字，所以一个请求。一个 rune 是一个字符，空格和标点也各算一个，这个数只算正文、不算说话人标签。请求以 JSON 清单发出，词典跟着走，Preeya 改成 Priya。纠正后答案把 Preeya 改成 Priya，但漏了第 4 行；存回的终稿只改了那一个词。最后一行说失败的一批保留原文，其余批次一次存回。',
   }, {
     en: `The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and the five lines plus the four line breaks between them are ${recordRunes} runes, which fit one 12,000-rune window (${recordLineSum} + ${recordNewlines} line breaks = ${recordRunes}). Then a constructed long call of 100,000 runes appears as one bar and splits into 9 windows, one per 12,000-rune chunk; this constructed input cuts at the cap, while real text also cuts at sentence boundaries.`,
     zh: `画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——五行加上它们之间的四个换行共 ${recordRunes} 字，装进一个 12,000 字的窗（${recordLineSum} + ${recordNewlines} = ${recordRunes}）。接着一场构造的长会议 100,000 字画成一根长条，再切成 9 个窗，每窗 12,000 字一块；这个构造输入按上限切，真实文字还会在句末切。`,
@@ -321,16 +323,16 @@
         <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('batch = the lines one request carries', '一批 = 一个请求装的行')}</text>
         {#if !phone}
           <rect x="20" y="70" width="680" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="40" y="94" class="label">{t('THE STORED TRANSCRIPT (constructed)', '存好的终稿（构造例）')}</text>
+          <text x="40" y="94" class="label">{t('STORED · BEFORE CORRECTION (constructed)', '存好的终稿 · 纠正前（构造例）')}</text>
           {#each meet as line, i}
-            {@const landed = phase >= 3 && line.fixed !== line.raw}
-            <text x="40" y={118 + i * 20} class="mono">{line.span} · {spName(line.sp)} · {#if landed}<tspan font-weight="700" fill="var(--gen)">{line.fixed}</tspan>{:else}{phase >= 3 ? line.fixed : line.raw}{/if}</text>
+            <text x="40" y={118 + i * 20} class="mono">{line.span} · {spName(line.sp)} · {line.raw}</text>
           {/each}
+          <text x="680" y="210" text-anchor="end" class="detail">{t('the recognized text — correct reads exactly these lines', '识别原文 —— 纠正读的就是这几行')}</text>
           {#if phase >= 1}
             <rect x="20" y="236" width="680" height="76" rx="10" fill="var(--bg)" stroke="var(--line)" />
             <text x="40" y="262" class="label">{t('ONE BATCH HOLDS', '一批的上限')}</text>
-            <text x="40" y="290" class="formula">{VOXT_POST_MEETING_LINES} ≤ {VOXT_CORRECT_BATCH_LINES} {t('lines', '行')} · {textRunes} ≤ {(VOXT_CORRECT_BATCH_RUNES / 1000).toFixed(0)},000 {t('runes', '字')} → 1 {t('request', '个请求')}</text>
-            <text x="40" y="308" class="detail">{t('rune = one character; a space or punctuation mark counts too', 'rune = 一个字符；空格和标点也各算一个')}</text>
+            <text x="40" y="290" class="formula">{VOXT_POST_MEETING_LINES} ≤ {VOXT_CORRECT_BATCH_LINES} {t('lines', '行')} · {textSum} = {textRunes} ≤ {(VOXT_CORRECT_BATCH_RUNES / 1000).toFixed(0)},000 {t('runes', '字')} → 1 {t('request', '个请求')}</text>
+            <text x="40" y="308" class="detail">{t('text only, no speaker labels · a rune is one character; a space or punctuation mark counts too', '只算正文、不算说话人标签 · rune 是一个字符；空格和标点也各算一个')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="20" y="328" width="680" height="72" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
@@ -340,7 +342,7 @@
           {/if}
           {#if phase >= 3}
             <rect x="20" y="416" width="680" height="100" rx="10" fill="var(--bg)" stroke="var(--gen)" stroke-width="1.5" />
-            <text x="40" y="440" class="label">{t('THE ANSWER → STORED', '答案 → 存回')}</text>
+            <text x="40" y="440" class="label">{t('AFTER CORRECTION → STORED', '纠正后 → 存回')}</text>
             <text x="40" y="464" class="mono">i:1 · can <tspan font-weight="700" fill="var(--gen)">Priya</tspan> join Thursday · {t('fixed', '改好了')}</text>
             <text x="40" y="486" class="mono">i:4 · {t('missing from the answer → stays as recognized', '答案里没提 → 保留识别的原文')}</text>
             <text x="40" y="508" class="detail">{t('times, speakers and order never change — only words', '时间、说话人、顺序都不动 —— 只改文字')}</text>
@@ -351,19 +353,17 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/meeting/correct.go (CorrectTranscript).', '出处：internal/meeting/correct.go（CorrectTranscript）。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="180" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="30" y="88" class="label">{t('STORED TRANSCRIPT', '存好的终稿')}</text>
+          <text x="30" y="88" class="label">{t('STORED · BEFORE CORRECTION', '存好的终稿 · 纠正前')}</text>
           {#each meet as line, i}
-            {@const landed = phase >= 3 && line.fixed !== line.raw}
-            {@const shown = phase >= 3 ? line.fixed : line.raw}
-            <text x="30" y={114 + i * 25} class="mono">{line.span} · {#if landed}<tspan font-weight="700" fill="var(--gen)">{shown.length > 24 ? shown.slice(0, 23) + '…' : shown}</tspan>{:else}{shown.length > 24 ? shown.slice(0, 23) + '…' : shown}{/if}</text>
+            <text x="30" y={114 + i * 25} class="mono">{line.span} · {line.raw.length > 24 ? line.raw.slice(0, 23) + '…' : line.raw}</text>
           {/each}
           {#if phase >= 1}
             <rect x="15" y="260" width="270" height="108" rx="10" fill="var(--bg)" stroke="var(--line)" />
             <text x="30" y="284" class="label">{t('ONE BATCH HOLDS', '一批的上限')}</text>
             <text x="30" y="310" class="formula">{VOXT_POST_MEETING_LINES} ≤ {VOXT_CORRECT_BATCH_LINES} {t('lines', '行')}</text>
             <text x="30" y="334" class="formula">{textRunes} ≤ {(VOXT_CORRECT_BATCH_RUNES / 1000).toFixed(0)},000 {t('runes → 1 request', '字 → 1 个请求')}</text>
-            <text x="30" y="350" class="detail">{t('rune = 1 character', 'rune = 1 个字符')}</text>
-            <text x="30" y="364" class="detail">{t('a space or punctuation mark counts too', '空格和标点也各算一个')}</text>
+            <text x="30" y="350" class="detail">{textSum} = {textRunes}</text>
+            <text x="30" y="364" class="detail">{t('text only · a space or punctuation counts', '只算正文 · 空格和标点也各算一个')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="15" y="372" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
@@ -374,7 +374,7 @@
           {/if}
           {#if phase >= 3}
             <rect x="15" y="488" width="270" height="140" rx="10" fill="var(--bg)" stroke="var(--gen)" stroke-width="1.5" />
-            <text x="30" y="512" class="label">{t('THE ANSWER → STORED', '答案 → 存回')}</text>
+            <text x="30" y="512" class="label">{t('AFTER CORRECTION → STORED', '纠正后 → 存回')}</text>
             <text x="30" y="536" class="mono">i:1 · can Priya… · {t('fixed', '改好了')}</text>
             <text x="30" y="560" class="mono">i:4 · {t('missing → stays', '没提 → 保留')}</text>
             <text x="30" y="590" class="detail">{t('times, speakers and order', '时间、说话人、顺序')}</text>
