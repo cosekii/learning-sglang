@@ -155,24 +155,31 @@ $$\mathrm{lateness}_i=t_{\mathrm{actual},i}-t_{\mathrm{planned},i}$$
 
 ### 图上是什么
 
-- A 在 20 ms 启动并成功，E2E 为 320 ms。B 在 500 ms 启动、1,100 ms 失败，所以 E2E 格写「无样本」。
-- C 成功，E2E 为 1,360 ms；D 成功，E2E 为 1,800 ms。结果行显示 3/4 成功、1 个失败。
-- 成功请求的 E2E 列表是 `[320, 1360, 1800] ms`；B 不会被改写成 0、null 或 infinity。中位数是 1,360 ms。
+- A 在 20 ms 启动、320 ms 完成，所以 E2E 是 $320-20=300$ ms。B 在 500 ms 启动、1,100 ms 失败，所以 E2E 格写「无样本」。
+- C 在 1,060 ms 启动、1,360 ms 完成；D 在 1,500 ms 启动、1,800 ms 完成。两者的 E2E 都是 300 ms。结果行显示 3/4 成功、1 个失败。
+- 成功请求的 E2E 列表是 `[300, 300, 300] ms`；B 不会被改写成 0、null 或 infinity。中位数是 300 ms。
 - 吞吐量使用完整的 1,800 ms 墙钟时间：3 个成功请求 ÷ 1.8 s = 1.67 requests/s。
+- 副标题定义 `E2E = END − START`，手机用「完成 − 启动」表达同一规则。所有视口都展示 `START`、`END`、`OUTCOME` 和 `E2E` 列。手机使用 17-unit 行距，再逐相展示相同的样本、中位数、吞吐量和完整墙钟说明。
 
 ### 公式
+
+$$\mathrm{E2E}_i=t_{\mathrm{end},i}-t_{\mathrm{actual},i}$$
 
 $$\mathrm{throughput}=\frac{N_{\mathrm{success}}}{t_{\mathrm{wall}}}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
+| $\mathrm{E2E}_i$ | 请求 $i$ 的端到端延迟 | 完成时间戳减实际启动时间戳 |
+| $t_{\mathrm{end},i}$ | 请求 $i$ 的完成时间戳 | 构造运行中的 320、1,100、1,360 和 1,800 ms |
+| $t_{\mathrm{actual},i}$ | 第 4 步的客户端实际启动时刻 | 20、500、1,060 和 1,500 ms |
 | $N_{\mathrm{success}}$ | 成功请求数，这里为 3 | 结果行 |
 | $t_{\mathrm{wall}}$ | benchmark 的总墙钟时间，这里为 1.8 s | 整段构造运行，包含失败请求经过的时间 |
 | $\mathrm{throughput}$ | 每秒成功完成的请求数 | 蓝色结果卡 |
 
 ### 代入图上的数
 
-- 成功列表有 3 个值，中间值是 $1360\ \mathrm{ms}$。
+- A：$320-20=300\ \mathrm{ms}$；C：$1360-1060=300\ \mathrm{ms}$；D：$1800-1500=300\ \mathrm{ms}$。B 的 $1100-500=600\ \mathrm{ms}$ 经过时长随失败被排除。
+- 成功列表是 $[300,300,300]\ \mathrm{ms}$，所以中间值是 $300\ \mathrm{ms}$。
 - $t_{\mathrm{wall}}=1800\ \mathrm{ms}=1.8\ \mathrm{s}$。
 - $\mathrm{throughput}=3÷1.8=1.666\ldots\approx1.67\ \mathrm{requests/s}$。
 - B 的失败不增加分子，也不提供延迟样本；墙钟不会因此重置或缩短。

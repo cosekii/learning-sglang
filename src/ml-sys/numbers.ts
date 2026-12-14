@@ -1935,7 +1935,8 @@ export const BENCH_TRACE_SUCCESS = [true, false, true, true];
 export const BENCH_TRACE_SUCCESS_COUNT = BENCH_TRACE_SUCCESS.filter(Boolean).length;
 export const BENCH_TRACE_TOTAL_COUNT = BENCH_TRACE_SUCCESS.length;
 export const BENCH_TRACE_FAILURE_COUNT = BENCH_TRACE_TOTAL_COUNT - BENCH_TRACE_SUCCESS_COUNT;
-export const BENCH_TRACE_LATENCY_SAMPLES = BENCH_TRACE_END_MS.filter((_, i) => BENCH_TRACE_SUCCESS[i]);
+export const BENCH_TRACE_E2E_MS = BENCH_TRACE_END_MS.map((end, i) => end - BENCH_TRACE_ACTUAL_MS[i]);
+export const BENCH_TRACE_LATENCY_SAMPLES = BENCH_TRACE_E2E_MS.filter((_, i) => BENCH_TRACE_SUCCESS[i]);
 export const BENCH_TRACE_DURATION_MS = Math.max(...BENCH_TRACE_END_MS);
 export const BENCH_TRACE_MEDIAN_MS = [...BENCH_TRACE_LATENCY_SAMPLES].sort((a, b) => a - b)[Math.floor(BENCH_TRACE_SUCCESS_COUNT / 2)];
 export const BENCH_TRACE_THROUGHPUT = BENCH_TRACE_SUCCESS_COUNT / (BENCH_TRACE_DURATION_MS / 1000);
@@ -1947,7 +1948,7 @@ if (BENCH_CLOSED_END_MS.join(',') !== '300,600,600,900' || BENCH_CLOSED_DURATION
 if (BENCH_TRACE_ON_TIME_END_MS.join(',') !== '300,1100,1300,1800' || BENCH_DISPATCH_LATENESS_MS.join(',') !== '20,0,60,0') {
   throw new Error('Trace schedule or dispatch-lateness arithmetic drifted');
 }
-if (BENCH_TRACE_LATENCY_SAMPLES.join(',') !== '320,1360,1800' || BENCH_TRACE_MEDIAN_MS !== 1360 || BENCH_TRACE_SUCCESS_COUNT !== 3 || BENCH_TRACE_FAILURE_COUNT !== 1) {
+if (BENCH_TRACE_E2E_MS.join(',') !== '300,600,300,300' || BENCH_TRACE_LATENCY_SAMPLES.join(',') !== '300,300,300' || BENCH_TRACE_MEDIAN_MS !== 300 || BENCH_TRACE_DURATION_MS !== 1800 || BENCH_TRACE_SUCCESS_COUNT !== 3 || BENCH_TRACE_FAILURE_COUNT !== 1 || Math.abs(BENCH_TRACE_THROUGHPUT - 3 / 1.8) > 1e-9) {
   throw new Error('Benchmark failure accounting drifted');
 }
 

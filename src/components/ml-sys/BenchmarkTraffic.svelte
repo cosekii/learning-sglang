@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { BENCH_BASE_SERVICE_MS, BENCH_CLOSED_CAP, BENCH_CLOSED_DURATION_MS, BENCH_CLOSED_END_MS, BENCH_CLOSED_START_MS, BENCH_REQUEST_IDS, BENCH_SERVICE_MS, BENCH_SHARED_TIME_AXIS_MS, BENCH_SGLANG_COMMIT, BENCH_TRACE_ACTUAL_MS, BENCH_DISPATCH_LATENESS_MS, BENCH_TRACE_DURATION_MS, BENCH_TRACE_END_MS, BENCH_TRACE_FAILURE_COUNT, BENCH_TRACE_LATENCY_SAMPLES, BENCH_TRACE_MEDIAN_MS, BENCH_TRACE_ON_TIME_END_MS, BENCH_TRACE_PLANNED_MS, BENCH_TRACE_RATE, BENCH_TRACE_SUCCESS, BENCH_TRACE_SUCCESS_COUNT, BENCH_TRACE_THROUGHPUT, BENCH_TRACE_TOTAL_COUNT } from '../../ml-sys/numbers';
+  import { BENCH_BASE_SERVICE_MS, BENCH_CLOSED_CAP, BENCH_CLOSED_DURATION_MS, BENCH_CLOSED_END_MS, BENCH_CLOSED_START_MS, BENCH_REQUEST_IDS, BENCH_SERVICE_MS, BENCH_SHARED_TIME_AXIS_MS, BENCH_SGLANG_COMMIT, BENCH_TRACE_ACTUAL_MS, BENCH_DISPATCH_LATENESS_MS, BENCH_TRACE_DURATION_MS, BENCH_TRACE_E2E_MS, BENCH_TRACE_END_MS, BENCH_TRACE_FAILURE_COUNT, BENCH_TRACE_LATENCY_SAMPLES, BENCH_TRACE_MEDIAN_MS, BENCH_TRACE_ON_TIME_END_MS, BENCH_TRACE_PLANNED_MS, BENCH_TRACE_RATE, BENCH_TRACE_SUCCESS, BENCH_TRACE_SUCCESS_COUNT, BENCH_TRACE_THROUGHPUT, BENCH_TRACE_TOTAL_COUNT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -155,7 +155,7 @@
   const animationPhase = $derived(`${phase}`);
   const animationFinalPhase = $derived(`${cur.actions.length - 1}`);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? cur.phoneH : cur.desktopH);
+  const H = $derived(phone && step === 4 ? 306 : phone ? cur.phoneH : cur.desktopH);
   const panel = (index: number) => phone
     ? { x: 12, y: 104 + index * 286, w: 276, h: 264 }
     : { x: 20 + index * 350, y: 112, w: 330, h: 360 };
@@ -186,7 +186,7 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={10} />{/if}
       <text x={phone ? 14 : 20} y="32" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
-      <text x={phone ? 14 : 20} y="56" class="label">{t(cur.subtitle.en, cur.subtitle.zh)}</text>
+      <text x={phone ? 14 : 20} y="56" class="label">{step === 4 ? (phone ? t('E2E = END − START · B fails at 1,100 ms', 'E2E = 完成 − 启动 · B 在 1,100 ms 失败') : t('E2E = END − START · same trace as Step 4 · B fails at 1,100 ms', 'E2E = 完成 − 启动 · 与第 4 步相同 · B 在 1,100 ms 失败')) : t(cur.subtitle.en, cur.subtitle.zh)}</text>
       <text x={phone ? 14 : 20} y="82" class="action">{t(current.en, current.zh)}</text>
       {#if step === 0}
       {#each kinds as kind, panelIndex}
@@ -291,12 +291,39 @@
         <text x={W / 2} y="485" text-anchor="middle" class="formula">{t('lateness = actual start − planned start', '发送延迟 = 实际启动 − 计划启动')}</text>
         {#if phase >= 4}<text x={W / 2} y="525" text-anchor="middle" class="total">{phone ? t(`C +${BENCH_DISPATCH_LATENESS_MS[2]} ms · D target ${BENCH_TRACE_PLANNED_MS[3]}`, `C 晚 ${BENCH_DISPATCH_LATENESS_MS[2]} ms · D 目标 ${BENCH_TRACE_PLANNED_MS[3]}`) : t(`C: ${BENCH_TRACE_ACTUAL_MS[2]} − ${BENCH_TRACE_PLANNED_MS[2]} = +${BENCH_DISPATCH_LATENESS_MS[2]} ms · D target: ${BENCH_TRACE_PLANNED_MS[3]} ms`, `C：${BENCH_TRACE_ACTUAL_MS[2]} − ${BENCH_TRACE_PLANNED_MS[2]} = +${BENCH_DISPATCH_LATENESS_MS[2]} ms · D 目标：${BENCH_TRACE_PLANNED_MS[3]} ms`)}</text>{/if}
       {:else if step === 4}
-        {@const actualX = phone ? 90 : W * 0.30}
-        {@const outcomeX = phone ? 175 : W * 0.58}
-        {@const sampleX = phone ? 260 : W * 0.85}
+        {#if phone}
+          <text x="34" y="98" class="boxtitle">REQ</text>
+          <text x="78" y="98" text-anchor="middle" class="boxtitle">{t('START', '启动')}</text>
+          <text x="132" y="98" text-anchor="middle" class="boxtitle">END</text>
+          <text x="196" y="98" text-anchor="middle" class="boxtitle">{t('OUTCOME', '结果')}</text>
+          <text x="260" y="98" text-anchor="middle" class="boxtitle">E2E</text>
+          {#each BENCH_REQUEST_IDS as id, i}
+            {@const y = 108 + i * 17}
+            {@const success = BENCH_TRACE_SUCCESS[i]}
+            <rect x="25" y={y} width="250" height="17" rx="4" fill={success ? 'var(--bg)' : 'var(--eos-soft)'} stroke={success ? 'var(--line)' : 'var(--eos)'} />
+            <text x="34" y={y + 12} class="mono">{id}</text>
+            <text x="78" y={y + 12} text-anchor="middle" class="mono">{BENCH_TRACE_ACTUAL_MS[i]}</text>
+            <text data-end={id} x="132" y={y + 12} text-anchor="middle" class="mono">{BENCH_TRACE_END_MS[i]}</text>
+            <text x="196" y={y + 12} text-anchor="middle" class={success ? 'ontime' : 'failure'}>{success ? t('success', '成功') : t('failed', '失败')}</text>
+            <text data-e2e={success ? id : undefined} x="260" y={y + 12} text-anchor="middle" class="mono">{success ? BENCH_TRACE_E2E_MS[i] : t('no sample', '无样本')}</text>
+          {/each}
+          {#if phase >= 1}
+            <text x="150" y="190" text-anchor="middle" class="total" data-metric="outcomes">{BENCH_TRACE_SUCCESS_COUNT} / {BENCH_TRACE_TOTAL_COUNT} {t('succeeded', '成功')} · {BENCH_TRACE_FAILURE_COUNT} {t('failed', '失败')}</text>
+            <text x="150" y="213" text-anchor="middle" class="formula" data-metric={phase >= 2 ? 'median' : 'samples'}>E2E [{BENCH_TRACE_LATENCY_SAMPLES.join(',')}] ms{phase >= 2 ? ` · median ${BENCH_TRACE_MEDIAN_MS} ms` : ''}</text>
+            <text x="150" y="232" text-anchor="middle" class="small">{t('B is excluded, not counted as 0, null or ∞.', 'B 被排除，不记成 0、null 或 ∞。')}</text>
+          {/if}
+          {#if phase >= 3}
+            <text x="150" y="254" text-anchor="middle" class="formula" data-metric="throughput">{BENCH_TRACE_SUCCESS_COUNT} ÷ ({BENCH_TRACE_DURATION_MS} ms ÷ 1000) = {BENCH_TRACE_THROUGHPUT.toFixed(2)} requests/s</text>
+          {/if}
+        {:else}
+        {@const actualX = W * 0.23}
+        {@const endX = W * 0.40}
+        {@const outcomeX = W * 0.58}
+        {@const sampleX = W * 0.85}
         <rect x="20" y="112" width={W - 40} height="225" rx="12" fill="var(--panel)" stroke="var(--line)" />
         <text x="34" y="139" class="boxtitle">{t('REQUEST', '请求')}</text>
         <text x={actualX} y="139" text-anchor="middle" class="boxtitle">{t('START', '启动')}</text>
+        <text x={endX} y="139" text-anchor="middle" class="boxtitle">END</text>
         <text x={outcomeX} y="139" text-anchor="middle" class="boxtitle">{t('OUTCOME', '结果')}</text>
         <text x={sampleX} y="139" text-anchor="middle" class="boxtitle">E2E</text>
         {#each BENCH_REQUEST_IDS as id, i}
@@ -305,8 +332,9 @@
           <rect x="30" y={y} width={W - 60} height="37" rx="6" fill={success ? 'var(--bg)' : 'var(--eos-soft)'} stroke={success ? 'var(--line)' : 'var(--eos)'} />
           <text x="42" y={y + 25} class="mono">{id}</text>
           <text x={actualX} y={y + 25} text-anchor="middle" class="mono">{BENCH_TRACE_ACTUAL_MS[i]}</text>
+          <text data-end={id} x={endX} y={y + 25} text-anchor="middle" class="mono">{BENCH_TRACE_END_MS[i]}</text>
           <text x={outcomeX} y={y + 25} text-anchor="middle" class={success ? 'ontime' : 'failure'}>{success ? t('success', '成功') : t('failed', '失败')}</text>
-          <text x={sampleX} y={y + 25} text-anchor="middle" class="mono">{success ? BENCH_TRACE_END_MS[i] : t('no sample', '无样本')}</text>
+          <text data-e2e={success ? id : undefined} x={sampleX} y={y + 25} text-anchor="middle" class="mono">{success ? BENCH_TRACE_E2E_MS[i] : t('no sample', '无样本')}</text>
         {/each}
         {#if phase >= 1}
           <text x={W / 2} y="365" text-anchor="middle" class="total" data-metric="outcomes">{BENCH_TRACE_SUCCESS_COUNT} / {BENCH_TRACE_TOTAL_COUNT} {t('succeeded', '成功')} · {BENCH_TRACE_FAILURE_COUNT} {t('failed', '失败')}</text>
@@ -320,6 +348,7 @@
           <rect x="20" y="482" width={W - 40} height="62" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x={W / 2} y="508" text-anchor="middle" class="formula" data-metric="throughput">{BENCH_TRACE_SUCCESS_COUNT} ÷ ({BENCH_TRACE_DURATION_MS} ms ÷ 1000) = {BENCH_TRACE_THROUGHPUT.toFixed(2)} requests/s</text>
           <text x={W / 2} y="532" text-anchor="middle" class="small">{t('the full 1,800 ms stays in the denominator', '分母保留完整的 1,800 ms')}</text>
+        {/if}
         {/if}
       {:else if step === 5}
         {@const reviewPanels = [{
@@ -399,7 +428,7 @@
       <text x={W / 2} y={H - 34} text-anchor="middle" class="note"
         data-review-check={step === 5 && phone && phase >= 3 ? 'true' : undefined}
         data-visible={step === 5 && phone && phase >= 3 ? 'true' : undefined}>
-        {step === 5 && phone && phase >= 3 ? t('Cap + trace can combine · no server-speed test', 'cap 可与 trace 同用；未测服务器。') : t(cur.note.en, cur.note.zh)}
+        {step === 4 && phone ? t('the full 1,800 ms stays in the denominator', '分母保留完整的 1,800 ms') : step === 5 && phone && phase >= 3 ? t('Cap + trace can combine · no server-speed test', 'cap 可与 trace 同用；未测服务器。') : t(cur.note.en, cur.note.zh)}
       </text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">SGLang {BENCH_SGLANG_COMMIT.slice(0, 7)} · {t(cur.footnote.en, cur.footnote.zh)}</text>
     </svg>

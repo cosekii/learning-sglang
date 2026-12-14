@@ -155,24 +155,31 @@ The next step adds a failed request. It shows which records enter latency statis
 
 ### On the stage
 
-- A starts at 20 ms and succeeds with E2E 320 ms. B starts at 500 ms and fails at 1,100 ms, so its E2E cell says `no sample`.
-- C succeeds with E2E 1,360 ms, and D succeeds with E2E 1,800 ms. The outcome line reports 3/4 succeeded and one failed.
-- The successful E2E list is `[320, 1360, 1800] ms`; B is not converted to 0, null or infinity. The median is 1,360 ms.
+- A starts at 20 ms and ends at 320 ms, so its E2E is $320-20=300$ ms. B starts at 500 ms and fails at 1,100 ms, so its E2E cell says `no sample`.
+- C starts at 1,060 ms and ends at 1,360 ms; D starts at 1,500 ms and ends at 1,800 ms. Both E2E values are 300 ms. The outcome line reports 3/4 succeeded and one failed.
+- The successful E2E list is `[300, 300, 300] ms`; B is not converted to 0, null or infinity. The median is 300 ms.
 - Throughput uses all 1,800 ms of wall time: 3 successful requests ÷ 1.8 s = 1.67 requests/s.
+- The subtitle defines `E2E = END − START`; phones use the same short rule. All views show the `START`, `END`, `OUTCOME` and `E2E` columns. Phones use 17-unit rows, then reveal the same samples, median, throughput and full-wall-time note.
 
 ### Formula
+
+$$\mathrm{E2E}_i=t_{\mathrm{end},i}-t_{\mathrm{actual},i}$$
 
 $$\mathrm{throughput}=\frac{N_{\mathrm{success}}}{t_{\mathrm{wall}}}$$
 
 | Symbol | What it means | From where |
 |---|---|---|
+| $\mathrm{E2E}_i$ | End-to-end latency of request $i$ | Completion timestamp minus actual start timestamp |
+| $t_{\mathrm{end},i}$ | Completion timestamp of request $i$ | 320, 1,100, 1,360 and 1,800 ms in this constructed run |
+| $t_{\mathrm{actual},i}$ | Actual client-side start from Step 4 | 20, 500, 1,060 and 1,500 ms |
 | $N_{\mathrm{success}}$ | The number of successful requests, 3 here | The outcome line |
 | $t_{\mathrm{wall}}$ | Total benchmark wall time, 1.8 s here | The full constructed run, including the failed request’s elapsed time |
 | $\mathrm{throughput}$ | Successful requests per second | The blue result card |
 
 ### The numbers on the stage
 
-- The successful list contains three values, so its middle value is $1360\ \mathrm{ms}$.
+- A: $320-20=300\ \mathrm{ms}$; C: $1360-1060=300\ \mathrm{ms}$; D: $1800-1500=300\ \mathrm{ms}$. B's $1100-500=600\ \mathrm{ms}$ elapsed duration is excluded with its failure.
+- The successful list is $[300,300,300]\ \mathrm{ms}$, so its middle value is $300\ \mathrm{ms}$.
 - $t_{\mathrm{wall}}=1800\ \mathrm{ms}=1.8\ \mathrm{s}$.
 - $\mathrm{throughput}=3÷1.8=1.666\ldots\approx1.67\ \mathrm{requests/s}$.
 - B’s failure adds no numerator and no latency sample. It does not reset or shorten the wall clock.

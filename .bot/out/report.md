@@ -1,3 +1,19 @@
+## lane k2 · 2026-12-14 11:51 · ML-176 Ch.38 Step 5：用 END−START 推出每条 E2E
+
+- **起点与范围**：HEAD＝`8e5a845f`，工作树干净；ML-175 已被主人验收，ledger 没有新的 ML-172／187 返工标记，不重复返工。本轮只修 **ML-176 / Ch.38 Step 5**，不改其他章、其他书或 `.bot/memory/`。改动为共享数字、组件、双语 deep、双语出处、生成 transcript、定向审计和本报告。类型为「修旧」。Ch.38 保持 `ready:false`，下一单元 ML-177。
+- **共享算术**：新增 `BENCH_TRACE_E2E_MS = END − ACTUAL_START`，得到 `[300,600,300,300]`；成功过滤后为 `[300,300,300]`，median 300 ms。A/C/D 的 300 ms 都在图上由 START 与 END 列及 `E2E = END − START` 推出，B 的 600 ms 随失败排除且仍写 `no sample`。wall time 1800 ms 与 `3 ÷ 1.8 = 1.67 requests/s` 不变，numbers 断言覆盖整条账。
+- **手机同一记录**：Step 5 手机改为 306-unit 紧凑表，保留 REQ、START、END、OUTCOME、E2E 五列和全部四行，再逐相展示成功数、样本、median、throughput 与完整墙钟说明。样本与 median 同行以省去重复行，没有删数值。改前 controls 最大 **1274.890625**，最终 **842.8125 < 844**；最低可见 SVG 字 **10.7604 CSS px**，REQUEST／START 碰撞和后续文本碰撞均消除。
+- **定向矩阵**：`.bot/out/ml176-audit/report.json` 为 **12 entries、38 stage states（含 2 reduced）、24/24 机制相变、failures=[]**。覆盖英中桌面、英文 390、中文 360／390／430、direct、前步进入和 reduced motion；逐相检查 E2E 定义、四个 END 值、A/C/D 的 300、B 无样本、成功样本、median、wall time、throughput、ARIA、文字几何和手机 controls。改前审计复现错误样本／median、缺失逐请求映射和手机越界。
+- **独立冷审整改**：general reviewer 首轮 **NO-GO（22/24）**，指出 deep 把 END 与减法写成图上内容，舞台却只有 START／OUTCOME／E2E。补 END 列、双语公式和逐值断言后，同一 reviewer 终审 **GO、must-fix 0**，易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终 DOM 显示洞 **0**。R1 为「每个请求的时长是完成减启动；B 失败不进列表，整段仍是 1.8 秒」。该结果是作者材料，不转成协调 verdict，真人儿童冷读未运行。
+- **硬门与 draft 边界**：build **137 页**；transcript 连跑均 **6 steps、0 flags**，SHA-256 同为 `10df45d5eca99edc54e6b067f3024bddb5ba4583f25135c58ef289998ec7fe8a`；英文整章与中文 Step 5 的 360／390／430 px mobile 均 **no layout breaks**；Step 5 readability **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；`.bot/out/ml176-deep-s5/report.json` 为 **8 drawer states、failures=[]**，覆盖英中 × 1440／360／390／430 px；`git diff --check` 通过，第 1 本受保护路径零 diff。这些 roster 检查用临时 `ready:true` 运行，已恢复 `ready:false`，并移除 transcript README 的临时索引项；没有发布本章。
+- **图像与环境边界**：代表图 `.bot/out/ml176-shots-zh390/s5.png`，英文桌面图在 `.bot/out/ml176-shots-en/`。当前模型不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实 benchmark／服务器／GPU 和全站回归未运行，数字仍是构造例。检查使用本树 4872 dev server，轮末关闭。复看运行 `npx astro dev --background --config .bot/out/astro-k2.mjs --port 4872`，打开 `http://localhost:4872/learning-sglang/ml-sys/ch/38-benchmark-traffic/?step=5`。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-176 的 Ch.38 Step 5，用 START／END 列推出 A/C/D 各 300 ms，样本 `[300,300,300]`、median 300 ms，B 仍排除。
+独立冷审先发现 END 未画，补齐后终审 GO；本步 12/12、24/24、0＋0 洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；38 组舞台与 8 组 drawer 状态零失败。
+截图 `.bot/out/ml176-shots-zh390/s5.png`；PNG 目检和真实儿童冷读未跑，Ch.38 保持 draft。
+本提交推 `origin/tutorials`，下一单元 ML-177；本地页 `http://localhost:4872/learning-sglang/ml-sys/ch/38-benchmark-traffic/?step=5`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-14 11:24 · Omni-148 Ch.13 Step 9：手机依次展示 readiness、A/B 和听者时钟
 
 - **起点与范围**：HEAD＝`880e5820`，工作树干净；Steps 7–8 已推，本轮只修 **Omni-148 / Ch.13 Step 9**，不改其他步、其他书、Omni-149／150 或 `.bot/memory/`。改动为本章组件、双语 deep 和本报告。类型为「修旧」。Omni-148 保持开放，下一单元 Step 10。
