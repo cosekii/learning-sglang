@@ -18094,3 +18094,22 @@ build `npx astro build --config .bot/out/astro-k2.mjs` 137 页、两章 transcri
 新增 `numbers.ts` 常量并从常量推导；caption/ARIA、双语 deep 的舞台与数字表、MDX 出处段同步；只改 Step 5。
 build 137、`ONLY=6` transcript 10 步无 flag、三宽 mobile（en/zh）与中文字号门全过；`node_modules` 改为工作区本地副本以解 `EPERM`（不改跟踪文件）。
 无图像输入，视觉仅机械门，真实儿童冷读/真实 Voxt 未跑；Voxt-156 待协调复评，下一单元 Voxt-157。
+
+### 2026-12-14 15:06 d · Voxt-156 复审返工（分片规则、部分草稿、源码引用、共享 system）
+
+- **复审来源**：协调 15:00 直指上轮 `5222e28c` 五处内容错误（非机械门）。逐项修正，只动 Voxt Ch.6 Step 5 与相邻说明。
+- **① 分片规则写错**：改为 `whole sentences change language`（不是任意语言变化；`LanguagePieces` 只按整句单元的多数语言分类切，中文句里夹外来词不切）与 `300-word soft cap`（`PieceWords` 是软上限，单句超 300 不再切）。舞台/ caption / ARIA / MDX 同步；构造输入改为确定式：**两句各 300 计数词的中文，再一句 20 词的英文**，`300 + 300 + 20 = 620`；三片各标 `one whole sentence · N words`，`① past the 300-word soft cap → cut`、`② whole sentences change language → new piece`。脚注补 `Soft cap: a sentence over 300 words is not cut further.`
+- **② 部分草稿缺失**：按 pinned `cleanup_together.go:42-48` 的 `publish()`：`answers[:n] + PartialOutput(drafts[n])`（n=第一个未完成片）。动画改为第 3、2 片先答完，而实时文字在第 1 片（第一个未完成片）里逐相长大：phase2「我」→ phase3「我们先把」→ phase4「我们先把这段讲完，」，第 2、3 片即使 ✓ 也不进实时文字；phase5 第 1 片答完→整段按原话顺序合回。相数 8→7。
+- **③ 源码引用混版**：pinned `3a31bd72…` 没有 `Voxt/internal/llm/together.go`，也没有导出的 `PartsTogether`；常数是 `Voxt/internal/session/cleanup_together.go` 里未导出的 `partsTogether = 4`。`numbers.ts` 注释、deep en/zh 数字表与正文全部改成 `partsTogether`（未导出，cleanup_together.go）。不混 `d42f8d03` 标识。
+- **④ 丢共享 system**：恢复共享 system 标签，舞台显示 `3 REQUESTS · SAME SYSTEM · sent together · a remote service runs at most 4 at once`（手机两行），接回 Step 2 的消息构造；deep 也写回 each piece has the whole input's system prompt。
+- **⑤ 记录补全**：本节记录 readability / deep-check / zh-check 与 R1–R6、12 项评分与冷读边界；最终回复补保留截图路径与本地地址。
+- **提交范围（同一 `[d]` 提交）**：`src/components/voxt/ComposeAndCleanup.svelte`、`src/voxt/numbers.ts`、`src/deep/voxt-compose-and-cleanup.{en,zh}.md`、`src/pages/voxt/ch/compose-and-cleanup.mdx`、`transcript/voxt/compose-and-cleanup.md`、`.bot/out/voxt156/*.png` 与本报告节。
+- **硬门（dev `http://localhost:4328/learning-sglang`，`node_modules` 为本线本地副本）**：`npm run build` **137 页**；`BOOK=voxt ONLY=6 npm run transcript` **10 steps、无 flag**（英文 stage 无越界/重叠）；`BOOK=voxt ONLY=6 STEP=5 npm run readability` **ok、0 机械问题**（R2/R4 通过；中文 caption 两句分别 19/11 字）；`BOOK=voxt node scripts/deep-check.mjs 6` **ok（10 steps）**；`BASE=… BOOK=voxt ONLY=6 node scripts/zh-check.mjs` **all clear**；`BOOK=voxt ONLY=6` en/zh 三宽 mobile **no breaks**；`ONLY=6 STEP=5 LANG=zh` 三宽 **no breaks（含 SVG 字号门）**。
+- **评分（作者记录，非协调 verdict）**：readability 机械门 R2（新词 0）、R4（各句 ≤15 英文词 / ≤25 中文字、≤2 句）通过；R1/R3/R5/R6 需截图冷读，**unrun**（本模型无图像输入）。12 项中 #4（图自说话）、#5（颜色一义）**unrun**；其余项依 stage/transcript 作者核对，交协调复评。冷读：本步新词 `soft cap`、`whole sentence` 已在同屏解释；未做真实儿童冷读。
+- **保留证据**：截图 `.bot/out/voxt156/en-desktop-final.png`、`en-desktop-mid.png`（phase4 部分草稿）、`en-phone-final.png`；本地地址 `http://localhost:4328/learning-sglang/voxt/ch/compose-and-cleanup/?step=5`（本轮 dev 已关）。截图未人眼目检。
+- **保持开放**：`Voxt-156` 交协调复评；下一单元仍不启动 Voxt-157，等本条 verdict。
+
+**本轮总结（≤5 行）**：按复审返工 Voxt-156：分片改 `whole sentences change language` + `300-word soft cap`，确定输入为两句各 300 词中文 + 一句 20 词英文（300+300+20=620）；恢复 `3 REQUESTS · SAME SYSTEM`；实时文字改为第 1 片部分草稿逐相长大（我→我们先把→我们先把这段讲完，），第 2、3 片先完成也不进，之后整段按序合回。
+源码引用改为 pinned 的未导出 `partsTogether`（`cleanup_together.go`），去掉不存在的 `llm/together.go`/`PartsTogether`。
+硬门：build 137、transcript 10 步无 flag、readability step5 ok（0 问题）、deep-check ok、zh-check all clear、en/zh 三宽与中文字号门 mobile 全过。
+R1/R3/R5/R6 与 #4/#5 因无图像输入 unrun，未做真实儿童冷读；截图 `.bot/out/voxt156/`，本地 `http://localhost:4328/learning-sglang/voxt/ch/compose-and-cleanup/?step=5`；Voxt-156 待协调复评，暂不启动 Voxt-157。

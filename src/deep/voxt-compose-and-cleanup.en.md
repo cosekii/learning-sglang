@@ -189,11 +189,12 @@ Public baseline: same as Step 1.
 
 ### On the stage
 
-- The stage builds in order: one long bilingual dictation of 620 words appears, it splits into three pieces, the three pieces are asked together, piece answers come back, and the ordered result joins them in speech order.
-- The long bar is a constructed dictation from Ch. 4 recognition: 300 + 300 Chinese words + 20 English words, 620 words in all.
-- The first cut is the 300-word cap; the second is a whole-sentence language change, so the English tail starts its own piece.
-- The three pieces are asked at once because a remote service runs at most `4` at a time. On this stage pieces 3 and 2 answer before piece 1.
-- The live text grows only to the first unfinished piece, so a later finished piece cannot appear before it. Once every answer has arrived, they join in speech order.
+- The stage builds in order: one constructed long dictation appears, it splits into three whole sentences, the three pieces share one system and are asked together, piece answers come back, and the ordered result joins them in speech order.
+- The long bar is a constructed dictation from Ch. 4 recognition: two Chinese sentences of 300 counted words each, then one English sentence of 20 words, 620 words in all.
+- One cut is the 300-word soft cap: the 600-word Chinese stretch splits into its two 300-word sentences. A single sentence over 300 words is not cut further.
+- The other cut is a whole-sentence language change: the English sentence starts its own piece, even though it is short. A foreign word inside a Chinese sentence does not split it.
+- The three pieces share one `system` prompt and are asked at once because a remote service runs at most `4` at a time. On this stage pieces 3 and 2 answer before piece 1.
+- The live text grows inside the first unfinished piece (a partial draft of it), so a later finished piece cannot appear before that one. After piece 1 finishes, every answer joins in speech order.
 - The footnote limits the scope: `Translate` and `Rewrite` each use one request rather than this splitting route.
 
 ### Formula
@@ -213,17 +214,17 @@ $$
 | Quantity | Arithmetic | Result |
 |---|---|---:|
 | Piece words | $300 + 300 + 20$ | 620 |
-| Pieces | cut at the 300-word cap and the language change | 3 |
-| Asked at once | at most `PartsTogether = 4` | 3 |
+| Pieces | two Chinese sentences over the 300-word soft cap, one English sentence after a whole-sentence language change | 3 |
+| Asked at once | at most `partsTogether = 4` (unexported, `Voxt/internal/session/cleanup_together.go`) | 3 |
 | Ordered results | $J(p_1,p_2,p_3)$ | 1 |
 
 The join skips empty answers and uses the original spaces, line breaks or paragraph boundaries. Parallel work can change completion order, but it cannot change delivery order.
 
 ### Splitting and draft boundaries
 
-Only `Transcribe` takes this route. A whole-sentence language change can create a piece at any length. Text over `LongWords = 300` also splits. `PieceWords = 300` is a soft limit, so an unavoidable long unit can exceed it.
+Only `Transcribe` takes this route. A whole-sentence language change can create a piece at any length. A single sentence that keeps one language, even with a foreign word inside it, does not split there. Text over `LongWords = 300` also splits. `PieceWords = 300` is a soft cap, so an unavoidable long unit can exceed it.
 
-An eligible remote path works on at most 4 pieces concurrently. Drafts publish only through the first unfinished piece, at most once every `40ms`. A later piece cannot appear before an earlier unfinished piece.
+An eligible remote path works on at most `partsTogether = 4` pieces concurrently. Drafts publish only through the first unfinished piece, at most once every `40ms`: the draft is the answered pieces before it plus a partial of that first unfinished piece. A later piece, even one already answered, cannot appear until that first unfinished piece finishes.
 
 ### Next
 
