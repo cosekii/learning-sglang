@@ -143,7 +143,7 @@ PR #1235 说明每组在 8 路并发下测量 16 个请求，两组交错执行�
 
 ### 接下来
 
-下一步把五个 GPU stage 装进一张卡，并核算它们申报的显存份额。
+下一步离开这些 H200 TP2 测量，换用新的 H100 TP1 同卡示例，把五个 GPU stage 装进一张卡并核算它们申报的显存份额。
 
 ## 第 4 步 · 同一个整卡分母与 73% AR 预算
 
@@ -151,9 +151,9 @@ PR #1235 说明每组在 8 路并发下测量 16 个请求，两组交错执行�
 
 ### 图上是什么
 
-- AR 是 auto-regressive：每个新 token 或 code 都利用前面的 token 或 code 计算。所有百分比的分母都是整张物理 H100，不是某个 stage 分到的份额。
+- 本步换用新的 H100 TP1 同卡构造例，不再沿用第 3 步的 H200 TP2 测量。AR 是 auto-regressive：每个新 token 或 code 都利用前面的 token 或 code 计算。所有百分比的分母都是整张物理 H100，不是某个 stage 分到的份额。
 - thinker 为整个 stage 申报 78%。这份预算拆成 73% 的有效 AR-stage 预算和整卡 5 个百分点的 encoder 余量。AR-stage 预算覆盖权重、工作显存和 KV cache，但来源没有给出三者的实测拆分。
-- 显式 AR 比例是用 `thinker.engine.mem_fraction_static` 直接指定 AR-stage 预算。这份配置没有指定，所以由工厂推导 73%。显式写 0.78 会匹配 stage 申报，让 AR 保持 78% 并跳过预留；显式写 0.73 会与申报的 0.78 冲突并被拒绝。5 个百分点是整卡 100 等份中的 5 份，不是 78% 的 5%。
+- 第一行分支说的是本例配置：`thinker.engine.mem_fraction_static` 未设置，所以由工厂推导 73%。第二行列的是其他显式设置，不是本例配置：显式写 0.78 会匹配 stage 申报，让 AR 保持 78% 并跳过预留；显式写 0.73 会与申报的 0.78 冲突并被拒绝。5 个百分点是整卡 100 等份中的 5 份，不是 78% 的 5%。
 - `image_encoder` 和 `audio_encoder` 各自申报 2%，用于自己的 encoder 权重和工作显存。`talker_ar` 申报 10%，用于声音 code 权重、工作显存和 KV。`code2wav` 申报 2%，用于 codec 权重和工作显存。
 - `encoder_mem_reserve` 是 thinker AR 之外的 encoder 工作余量，不同于两个 encoder stage 自己的 2% + 2%。其余 6% 没有 stage 申报内容，也不是实测空闲显存。
 - 手机上的行标签缩短后，仍保留同样的 stage、百分比和内容。表头说明这些是预算内容，不是实测占用。

@@ -143,7 +143,7 @@ The two p50 end-to-end changes are −11.0% and −6.1%. Both directions agree, 
 
 ### Next
 
-The next step packs all five GPU stages onto one card and accounts for their declared memory shares.
+The next step leaves these H200 TP2 measurements and starts a new H100 TP1 colocated example. It packs all five GPU stages onto one card and accounts for their declared memory shares.
 
 ## Step 4 · One whole-card denominator and the 73% AR budget
 
@@ -151,9 +151,9 @@ The next step packs all five GPU stages onto one card and accounts for their dec
 
 ### On the stage
 
-- AR means auto-regressive: each new token or code is computed using earlier ones. Every percentage has the same denominator, the whole physical H100, rather than one stage's allocation.
+- This is a new constructed H100 TP1 colocated example, separate from Step 3's H200 TP2 measurements. AR means auto-regressive: each new token or code is computed using earlier ones. Every percentage has the same denominator, the whole physical H100, rather than one stage's allocation.
 - The thinker declares 78% for its whole stage. That declaration becomes a 73% effective AR-stage budget plus five whole-card percentage points of encoder headroom. The AR-stage budget covers weights, working memory and KV cache; the source supplies no measured split among them.
-- `Explicit AR fraction` means pinning the AR-stage budget directly with `thinker.engine.mem_fraction_static`. This config leaves it unset, so the factory derives 73%. An explicit 0.78 matches the declared stage budget, keeps AR at 78% and skips the reserve. An explicit 0.73 conflicts with the declared 0.78 and is rejected. Five percentage points means five of the card's 100 equal shares, not 5% of 78%.
+- The first branch row describes this config: `thinker.engine.mem_fraction_static` is unset, so the factory derives 73%. The second row lists alternative explicit settings, not this config: an explicit 0.78 matches the declared stage budget, keeps AR at 78% and skips the reserve; an explicit 0.73 conflicts with the declared 0.78 and is rejected. Five percentage points means five of the card's 100 equal shares, not 5% of 78%.
 - `image_encoder` and `audio_encoder` each declare 2% for that encoder's own weights and working memory. `talker_ar` declares 10% for speech-code weights, working memory and KV. `code2wav` declares 2% for codec weights and working memory.
 - `encoder_mem_reserve` is headroom for encoder work outside thinker AR. It is separate from the two encoder stages' own 2% + 2% declarations. The remaining 6% has no declared stage content and is not measured free memory.
 - On phones, abbreviated row labels retain the same stages, percentages and contents. The table labels these as budget contents, not measured usage.

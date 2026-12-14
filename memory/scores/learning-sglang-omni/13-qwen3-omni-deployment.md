@@ -1,5 +1,19 @@
 # 第 13 章评分卡 · Deploy and tune Qwen3-Omni
 
+## 2026-12-14 作者 scoped 复审 · Omni-131 Step 4 后续
+
+**Scoped GO，不扩成其他步、全章或协调 verdict；Omni-131 保持开放。** 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 内容洞 / 显示洞 |
+|---|---:|---|---:|---:|
+| 4 | 12 | 把新的 H100 想成 100 格：不填设置时，73 格给逐个写新 token/code 的 AR，5 格给输入处理；显式写 0.78 时 AR 拿全部 78 格，不再另留 5 格；写 0.73 会被拒绝。 | 24 | 0 / 0 |
+
+- 台上把本例 `thinker.engine.mem_fraction_static = unset → AR 73%` 与显式替代设置分行：0.78 保持 78% 并跳过预留，0.73 被拒绝。手机也保留 `skip reserve／跳过预留`，不靠 deep 补这条区别。Step 4 标题明说新的 H100 TP1 同卡示例，双语 deep 和出处把它与 Step 3 的 H200 TP2 测量分开。
+- 独立 general reviewer 初审发现手机漏写 `skip reserve／跳过预留`，补回后终审 **GO、must-fix 0**。该结论是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- `.bot/out/omni131-step4/report.json`：**18 entries、50 stage states（含 2 reduced）、8 drawer states、failures=[]**，M=1/X=0。最低桌面字 **13.5078125 CSS px**，最低手机字 **10.760416666666666 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
+- build **137 页**；transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `9f654ea8c1d6e38f075e838b4f1df6a68cb96070f9abdcde4afee1a51a5b206e`；本章英文及 Step 4 中文 360／390／430 px mobile 均 **no layout breaks**；Step 4 readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- 当前模型不能读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。
+
 ## 2026-12-14 协调固定复审 `e072842c` · Omni-131 Step 4 与 Step 3→4→5 接缝
 
 **Step 4 scoped NO-GO；不扩成其他步或全章 verdict。** 易读 **11/12**、原十二项 **22/24**、内容洞 **2**、最终显示洞 **0**。统一分母、逐段内容账和 94%／6% 的边界已补齐，但 **Omni-131 保持开放**，只收窄到配置状态与换例接缝，不新增重复 finding。

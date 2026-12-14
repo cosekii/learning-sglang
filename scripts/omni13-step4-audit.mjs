@@ -95,15 +95,15 @@ new Function(stateExpression);
 function requiredContent(lang, width) {
   const phone = width < 600;
   if (lang === 'zh') return [
-    'auto-regressive', '整张 H100 = 100%', '显式 AR 比例',
-    '匹配申报 78%',
+    'auto-regressive', '新例', 'H100 TP1 同卡', '整卡 = 100%',
+    '本例', 'mem_fraction_static', '未设置', phone ? '显式' : '显式设置', '0.78', '0.73', '被拒绝', '跳过预留',
     phone ? '权重+工作显存+KV' : '权重 + 工作显存 + KV',
     phone ? 'AR 外工作' : 'AR 之外的 encoder 工作',
     phone ? '未申报' : '没有 stage 申报内容',
   ];
   return [
-    'auto-regressive', 'WHOLE H100 = 100%', 'explicit AR fraction',
-    phone ? 'match 78%, not 73%' : 'match declared 78%, skip reserve',
+    'auto-regressive', 'NEW EXAMPLE', 'H100 TP1', phone ? 'ONE CARD' : 'WHOLE CARD = 100%',
+    'THIS CONFIG', 'mem_fraction_static', 'unset', phone ? 'SET' : 'EXPLICIT', '0.78', '0.73', 'rejected', 'skip reserve',
     phone ? 'weights+work+KV' : 'weights + working memory + KV',
     phone ? 'outside AR' : 'encoder work outside AR',
     phone ? 'undeclared' : 'no declared stage content',
