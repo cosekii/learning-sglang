@@ -1,3 +1,21 @@
+## lane d · 2026-12-13 19:40 · Ch.43 Steps 1–2：去掉冒号链、把「两种 beta 写法」从灰字升为正文
+
+- **起点**：HEAD＝`658bcae7`，工作树干净。direction 的 Voxt-135→143 均已在 12-10／12-11 推送待审，review.md 开放的 Voxt P0／P1 都能对到已推修复，Voxt-116～125 仍暂缓；按 owner 规则不重复返工，接本章（Ch.43 `update-checks`）当前单元，只做 **Steps 1–2**，`ready` 保持 `false`。
+- **真因与改法（按 AGENTS.md「no chains of colons」「grep 只用于 footnote」）**：
+  1. Step 1 副标题原为 `no feed: it can't install itself; you get the dmg`／「没有更新源：装不了自己；dmg 由你下载」，含冒号链且「no feed」与左边 `THIS BUILD` 框重复。改为 `it can't install itself; you get the dmg`／「装不了自己；dmg 由你下载。」（英文 8 词、中文两句，R4 通过）。
+  2. 手机 Step 1 框内 `no update feed: update list`／「没有更新源：更新清单」是冒号碎片，与桌面 `no update feed` 不一致；改为 `no update feed`／「没有更新源」。feed 是什么由本步 caption「An update feed is the list of new versions」给出，台面不再重复定义。
+  3. Step 2 桌面 `WHAT SURVIVES` 的 `both beta forms; off drops, on counts`／「两种 beta 写法；关着丢，开着算」原来用 `fill:var(--muted)`，但它正是本步要讲的存活规则，不是脚注；改为普通 `detail`（正文色）。保留下方 `capped at 8 MB`、`an empty answer`、`older releases stay` 三条灰字当旁注。
+- **探针**：`.bot/out/d13-uc43-review.mjs` 同步两处断言（副标题匹配 `it can't install itself|装不了自己`；手机 feed 断言改为 `no update feed|没有更新源`）。`SKIP_READ=1 SKIP_VLM=1` 跑完 **192 条断言、exit 0**，`texts.json`／`colors.json`／`phaseTexts.json` 已重生成：桌面与手机构造与美国，`both beta forms; off drops, on counts` 的 computed fill＝`rgb(28,27,25)`（正文色），手机不再出现 `no update feed: update list`。模型冷读与 VLM 本轮未重跑（`localhost:11434` 不可用），沿用上一轮 `coldread.json` 原文，不据此声称新通过。
+- **硬门（临时 `ready:true` 跑完恢复；最终 `git diff src/voxt/chapters.ts` 为零、`transcript/README.md` 已还原）**：`npm run build` **136 页**；`BOOK=voxt ONLY=43 node scripts/transcript.mjs …` 输出 **6 steps**、无 flag（桌面 transcript 只反映副标题改动）；`BOOK=voxt ONLY=43 STEP=1|STEP=2 node scripts/readability.mjs` 均 **ok、0**；`BOOK=voxt node scripts/deep-check.mjs 43` **ok（6 steps）**；`BASE=… BOOK=voxt ONLY=43 node scripts/zh-check.mjs` **all clear**；`BOOK=voxt ONLY=43 node scripts/mobile.mjs …` 与 `STEP=1|STEP=2 LANG=zh` 均 **no layout breaks at 360, 390, 430 px**。
+- **环境**：dev server 收尾已停（`npx astro dev stop`，端口 4324 已释放）；探针 `finally { browser.close() }` 已关本轮浏览器；原 `node_modules` 是指向协调 checkout 的符号链接，本轮删除该链接并 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。
+- **提交**：`[d] Clear colon chains and un-grey the beta rule on Voxt Step 1-2`（`UpdateChecks.svelte`、生成 transcript、探针与证据、本报告），推 `origin/tutorials`。新增／关闭协调 finding **0／0**。
+- **剩余**：视觉 #4（图能否脱离 caption 自解释）仍只能靠可信人工／儿童冷读闭合，本轮未获新证据；Ch.43 保持 `ready:false`，不转 Ch.44。
+
+**本轮总结（≤5 行）**：lane d 在 Ch.43 `update-checks` Steps 1–2 去掉两条冒号链（副标题、手机 feed 碎片），并把 Step 2 的「两种 beta 写法；关着丢，开着算」从灰字升为正文。
+探针两处断言同步到新措辞，`SKIP_READ` 跑 **192 条断言、exit 0**；computed fill 证明该行已非灰、手机不再有 `update list` 碎片。
+build 136、transcript 6 步、readability 两步 0、deep-check、zh-check、整章与中文两步三宽 mobile 全过；模型冷读／VLM 未重跑（11434 不可用）。
+已推新 `[d]` 提交；视觉 #4 与儿童冷读仍待人工，Ch.43 保持 `ready:false`。
+
 ## lane d · 2026-12-13 18:28 · Ch.43 Steps 1–2：手机补回 8 MB 上限与 voxt-vjunk、ARIA 写全 beta 形状并按 direct／previous 断言；七问冷读英中全过
 
 - **起点**：`f25af457`。本轮改 Ch.43 Steps 1–2 的 caption、桌面／手机舞台、ARIA、双语 deep，以及探针证据；Ch.43 仍 `ready:false`（视觉 #4 未闭合），不转 Ch.44。

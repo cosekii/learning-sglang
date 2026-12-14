@@ -33,7 +33,7 @@ function checkStep(s, k) {
     assert(reds.some((x) => /app installs: no|app 自装：不行/.test(x.t)), `s1 cannot-install red ${k}`);
     assert(reds.length === 2, `s1 red count=${reds.length} ${k}`);
     assert(list.filter((x) => x.f === ACC).length === 0, `s1 unexpected blue text ${k}`);
-    const sub = find(list, /no feed:|没有更新源：/);
+    const sub = find(list, /it can't install itself|装不了自己/);
     assert(sub && sub.f !== EOS && sub.f !== ACC, `s1 subtitle neutral ${k}`);
     // The download distinction must be visible on desktop and phone: self-install missing, download still yes.
     const stage1 = texts[k].stage;
@@ -43,7 +43,7 @@ function checkStep(s, k) {
       const note = find(list, /feed = the update list|更新源＝/);
       assert(note && note.f === MUT, `s1 explanatory note muted ${k}`);
     } else {
-      assert(texts[k].stage.some((x) => /no update feed: update list|没有更新源：更新清单/.test(x)), `s1 feed defined ${k}`);
+      assert(texts[k].stage.some((x) => /no update feed|没有更新源/.test(x)), `s1 feed defined ${k}`);
     }
     const rects = colors[k].filter((e) => e.tag === 'rect');
     assert(!rects.some((r) => r.fill === 'rgb(227, 234, 255)'), `s1 outcome bar must be neutral (blue = route only) ${k}`);

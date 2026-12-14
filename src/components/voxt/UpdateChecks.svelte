@@ -142,13 +142,13 @@
 
       {#if step === 0}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('TWO CHECKS, ONE CAN ONLY TELL', '两条检查，一个只会说')}</text>
-        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t("no feed: it can't install itself; you get the dmg", '没有更新源：装不了自己；dmg 由你下载')}</text>
+        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t("it can't install itself; you get the dmg", '装不了自己；dmg 由你下载')}</text>
 
         {#if phone}
           <rect x="12" y="44" width="276" height="88" rx="9" style="fill:var(--bg)" stroke="var(--line)" />
           <text x="24" y="60" class="boxtitle">{t('THIS BUILD', '这个版本')}</text>
           <text x="24" y="78" class="mono strong">Voxt {VOXT_UPDATE_RUNNING}</text>
-          <text x="24" y="94" class="detail" style={phase >= 1 ? 'fill:var(--eos)' : 'fill:var(--muted)'}>{t('no update feed: update list', '没有更新源：更新清单')}</text>
+          <text x="24" y="94" class="detail" style={phase >= 1 ? 'fill:var(--eos)' : 'fill:var(--muted)'}>{t('no update feed', '没有更新源')}</text>
           <text x="24" y="110" class="detail" style={phase >= 1 ? 'fill:var(--eos)' : 'fill:var(--muted)'}>{t('app installs: no', 'app 自装：不行')}</text>
           <text x="24" y="126" class="detail">{t('you download: yes', '你下载：可以')}</text>
 
@@ -256,7 +256,7 @@
           <text x="376" y="108" class="boxtitle">{t('WHAT SURVIVES', '留下什么')}</text>
           <text x="376" y="144" class="detail" style="fill:{phase >= 1 ? 'var(--eos)' : 'var(--muted)'}">{phase >= 1 ? '✗ ' : '· '}{t('draft → dropped', '草稿 → 丢掉')}</text>
           <text x="376" y="176" class="detail" style="fill:{phase >= 2 ? 'var(--eos)' : 'var(--muted)'}">{phase >= 2 ? '✗ ' : '· '}{t('beta → dropped', 'beta → 丢掉')}</text>
-          <text x="376" y="200" class="detail" style="fill:var(--muted)">{t('both beta forms; off drops, on counts', '两种 beta 写法；关着丢，开着算')}</text>
+          <text x="376" y="200" class="detail">{t('both beta forms; off drops, on counts', '两种 beta 写法；关着丢，开着算')}</text>
           {#if phase >= 3}
             <text x="376" y="240" class="detail" style="fill:var(--accent)">{t(`the highest version wins: ${VOXT_UPDATE_FOUND}`, `版本号最高的留下：${VOXT_UPDATE_FOUND}`)}</text>
             <text x="376" y="266" class="detail" style="fill:var(--muted)">{t('older releases stay in the list, unused', '更旧的版本还留在清单里，不用')}</text>

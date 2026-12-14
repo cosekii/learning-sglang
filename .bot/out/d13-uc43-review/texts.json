@@ -4,7 +4,7 @@
     "aria": "A card for this build reads no update feed, app installs: no, and you download: yes, joined by one arrow to a GitHub releases card. To the right two check cards appear: you ask, through Check for Updates, and once a day in the background. A footer says a newer version means you download its dmg.",
     "stage": [
       "TWO CHECKS, ONE CAN ONLY TELL",
-      "no feed: it can't install itself; you get the dmg",
+      "it can't install itself; you get the dmg",
       "THIS BUILD",
       "Voxt 2.0.3",
       "no update feed",
@@ -60,7 +60,7 @@
     "aria": "一张卡写着这个版本没有更新源、app 自装：不行、你下载：可以，一支箭头把它连到 GitHub 的发布清单卡。右边出现两张检查卡：「你点」走检查更新，「每天一次」在后台。页脚说明有新版本时你自己下载它的 dmg。",
     "stage": [
       "两条检查，一个只会说",
-      "没有更新源：装不了自己；dmg 由你下载",
+      "装不了自己；dmg 由你下载",
       "这个版本",
       "Voxt 2.0.3",
       "没有更新源",
@@ -116,10 +116,10 @@
     "aria": "A card for this build reads no update feed, app installs: no, and you download: yes, joined by one arrow to a GitHub releases card. To the right two check cards appear: you ask, through Check for Updates, and once a day in the background. A footer says a newer version means you download its dmg.",
     "stage": [
       "TWO CHECKS, ONE CAN ONLY TELL",
-      "no feed: it can't install itself; you get the dmg",
+      "it can't install itself; you get the dmg",
       "THIS BUILD",
       "Voxt 2.0.3",
-      "no update feed: update list",
+      "no update feed",
       "app installs: no",
       "you download: yes",
       "GITHUB RELEASES",
@@ -161,10 +161,10 @@
     "aria": "一张卡写着这个版本没有更新源、app 自装：不行、你下载：可以，一支箭头把它连到 GitHub 的发布清单卡。右边出现两张检查卡：「你点」走检查更新，「每天一次」在后台。页脚说明有新版本时你自己下载它的 dmg。",
     "stage": [
       "两条检查，一个只会说",
-      "没有更新源：装不了自己；dmg 由你下载",
+      "装不了自己；dmg 由你下载",
       "这个版本",
       "Voxt 2.0.3",
-      "没有更新源：更新清单",
+      "没有更新源",
       "app 自装：不行",
       "你下载：可以",
       "GITHUB 的发布清单",

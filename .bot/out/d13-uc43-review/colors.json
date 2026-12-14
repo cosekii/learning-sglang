@@ -8,7 +8,7 @@
     },
     {
       "tag": "text",
-      "text": "no feed: it can't install itself; you ge",
+      "text": "it can't install itself; you get the dmg",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
@@ -275,7 +275,7 @@
     {
       "tag": "text",
       "text": "both beta forms; off drops, on counts",
-      "fill": "rgb(122, 119, 111)",
+      "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
@@ -378,7 +378,7 @@
     },
     {
       "tag": "text",
-      "text": "没有更新源：装不了自己；dmg 由你下载",
+      "text": "装不了自己；dmg 由你下载",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
@@ -645,7 +645,7 @@
     {
       "tag": "text",
       "text": "两种 beta 写法；关着丢，开着算",
-      "fill": "rgb(122, 119, 111)",
+      "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
@@ -748,7 +748,7 @@
     },
     {
       "tag": "text",
-      "text": "no feed: it can't install itself; you ge",
+      "text": "it can't install itself; you get the dmg",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
@@ -772,7 +772,7 @@
     },
     {
       "tag": "text",
-      "text": "no update feed: update list",
+      "text": "no update feed",
       "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
@@ -1040,7 +1040,7 @@
     },
     {
       "tag": "text",
-      "text": "没有更新源：装不了自己；dmg 由你下载",
+      "text": "装不了自己；dmg 由你下载",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
@@ -1064,7 +1064,7 @@
     },
     {
       "tag": "text",
-      "text": "没有更新源：更新清单",
+      "text": "没有更新源",
       "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
