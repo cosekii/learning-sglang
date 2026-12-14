@@ -124,10 +124,10 @@
     ],
     formulas: [
       { en: `${N.PROFILE_PEAK_TRAIN_BATCH} prompts × ${N.PROFILE_PEAK_SAMPLES_PER_PROMPT} samples ÷ ${N.PROFILE_PEAK_WORKERS} workers = ${N.PROFILE_PEAK_REQS_PER_WORKER} requests each`, zh: `${N.PROFILE_PEAK_TRAIN_BATCH} × ${N.PROFILE_PEAK_SAMPLES_PER_PROMPT} ÷ ${N.PROFILE_PEAK_WORKERS} = 每个 worker ${N.PROFILE_PEAK_REQS_PER_WORKER} 条` },
-      { en: `worker 0: ~${N.PROFILE_PEAK_EARLY_REQS_APPROX} done in ${N.PROFILE_PEAK_EARLY_S} s → ${N.PROFILE_PEAK_GAP_S} s silence → the rest`, zh: `0 号：${N.PROFILE_PEAK_EARLY_S} 秒约 ${N.PROFILE_PEAK_EARLY_REQS_APPROX} 条 → 静默 ${N.PROFILE_PEAK_GAP_S} 秒 → 其余才完成` },
       { en: `one request: turn 1 generates ${N.PROFILE_PEAK_TURN_ONE_S} s, turn 2 generates ${N.PROFILE_PEAK_TURN_TWO_S} s`, zh: `一条请求：第 1 轮生成 ${N.PROFILE_PEAK_TURN_ONE_S} 秒，第 2 轮 ${N.PROFILE_PEAK_TURN_TWO_S} 秒` },
       { en: 'the reward check is a CPU string compare, yet one call was slow', zh: 'reward 只是 CPU 字符串比较，却有一次很慢' },
-      { en: 'Next: if the tail is the problem, shorten it — changing one thing', zh: '下一步：既然是长尾拖慢，就只改一个变量砍掉它' },
+      { en: `step ${N.PROFILE_PEAK_STEP} used cap ${N.PROFILE_CAP_TUNED}; the source does not report turn 2's response length`, zh: `第 ${N.PROFILE_PEAK_STEP} 步使用上限 ${N.PROFILE_CAP_TUNED}；原文未报告第 2 轮的响应长度` },
+      { en: 'Next: a separate cap experiment; it does not prove the slow CPU reward was fixed', zh: '下一步：独立上限实验；它不能证明慢 CPU reward 已修好' },
     ],
     mobile: {
       title: 'One slow step, seven waiting', titleZh: '一个慢 step，七个空等',
@@ -135,19 +135,19 @@
       foot: `Approximate counts; absent in ${N.PROFILE_PEAK_REPEATS} repeats.`, footZh: `约数；${N.PROFILE_PEAK_REPEATS} 次重复没再出现。`,
       legend: 'Blue = done · orange = waiting · red = current', legendZh: '蓝 = 已完成 · 橙 = 等待 · 红 = 当前',
       formulas: [
-        { en: `${N.PROFILE_PEAK_TRAIN_BATCH} × ${N.PROFILE_PEAK_SAMPLES_PER_PROMPT} ÷ ${N.PROFILE_PEAK_WORKERS} = ${N.PROFILE_PEAK_REQS_PER_WORKER} requests each`, zh: `${N.PROFILE_PEAK_TRAIN_BATCH} × ${N.PROFILE_PEAK_SAMPLES_PER_PROMPT} ÷ ${N.PROFILE_PEAK_WORKERS} = 每个 worker ${N.PROFILE_PEAK_REQS_PER_WORKER} 条` },
-        { en: `worker 0: ${N.PROFILE_PEAK_EARLY_S} s → ${N.PROFILE_PEAK_GAP_S} s silence`, zh: `0 号：${N.PROFILE_PEAK_EARLY_S} 秒 → 静默 ${N.PROFILE_PEAK_GAP_S} 秒` },
-        { en: `one req: turn 1 = ${N.PROFILE_PEAK_TURN_ONE_S} s, turn 2 = ${N.PROFILE_PEAK_TURN_TWO_S} s`, zh: `一条请求：第 1 轮 ${N.PROFILE_PEAK_TURN_ONE_S} 秒，第 2 轮 ${N.PROFILE_PEAK_TURN_TWO_S} 秒` },
+        { en: `${N.PROFILE_PEAK_TRAIN_BATCH} × ${N.PROFILE_PEAK_SAMPLES_PER_PROMPT} ÷ ${N.PROFILE_PEAK_WORKERS} = ${N.PROFILE_PEAK_REQS_PER_WORKER} each`, zh: `${N.PROFILE_PEAK_TRAIN_BATCH} × ${N.PROFILE_PEAK_SAMPLES_PER_PROMPT} ÷ ${N.PROFILE_PEAK_WORKERS} = 每个 worker ${N.PROFILE_PEAK_REQS_PER_WORKER} 条` },
+        { en: `turn 1 = ${N.PROFILE_PEAK_TURN_ONE_S} s · turn 2 = ${N.PROFILE_PEAK_TURN_TWO_S} s`, zh: `第 1 轮 ${N.PROFILE_PEAK_TURN_ONE_S} 秒 · 第 2 轮 ${N.PROFILE_PEAK_TURN_TWO_S} 秒` },
         { en: 'one reward call was slow on CPU', zh: '一次 reward 计算在 CPU 上很慢' },
-        { en: 'Next: shorten the tail, changing one thing', zh: '下一步：只改一个变量砍长尾' },
+        { en: `cap ${N.PROFILE_CAP_TUNED} here · turn-2 length unreported`, zh: `第 ${N.PROFILE_PEAK_STEP} 步上限 ${N.PROFILE_CAP_TUNED}；第 2 轮长度未报告` },
+        { en: 'Next: separate cap test · no CPU-reward fix shown', zh: '下一步：独立上限实验；没说 CPU reward 修好' },
       ],
     },
   }, {
-    caption: 'The response cap drops from 1,000 to 600. Final reward stays just as good, and steps stay faster.',
-    captionZh: '长度上限从 1,000 降到 600，最终 reward 一样好。每步时间稳定更短。',
+    caption: 'A separate experiment drops the response cap from 1,000 to 600. Final reward stays just as good, and steps stay faster.',
+    captionZh: '另一个实验把长度上限从 1,000 降到 600。最终 reward 一样好，每步也更短。',
     title: 'Cut the cap, keep the reward', titleZh: '砍长度上限，保住 reward',
-    subtitle: 'one variable changes: the max response length', subtitleZh: '只改一个变量：响应长度上限',
-    foot: 'Reported on the same GSM8K run; curves are summarized, time labels have no scale.', footZh: '来自同一 GSM8K 运行的报告；曲线是概括，时间标签不表示比例。',
+    subtitle: 'separate from step 67 · one variable changes: the max response length', subtitleZh: '独立于第 67 步 · 只改一个变量：响应长度上限',
+    foot: 'Separate cap experiment; curves are summarized, time labels have no scale.', footZh: '独立上限实验；曲线是概括，时间标签不表示比例。',
     legend: 'Blue = reward · orange = time per step', legendZh: '蓝 = reward · 橙 = 每步时间',
     compare: true,
     nodes: [
@@ -156,17 +156,19 @@
     ],
     formulas: [
       { en: `cap ${N.PROFILE_CAP_ORIGINAL}: mean ≈ ${N.PROFILE_MEAN_RESPONSE_TOKENS} while reward rises; each run's max hits its cap`, zh: `上限 ${N.PROFILE_CAP_ORIGINAL}：reward 上升期平均约 ${N.PROFILE_MEAN_RESPONSE_TOKENS}；两次运行的最大值都顶到各自上限` },
-      { en: `cap ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED}: similar final reward, faster steps`, zh: `上限 ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED}：最终 reward 相近，每步更快` },
+      { en: `cap ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED}: similar final reward, faster steps in this separate experiment`, zh: `上限 ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED}：独立实验中最终 reward 相近，每步更快` },
+      { en: 'this cap result does not show a step-67 cap hit or a CPU-reward fix', zh: '这组结果没证明第 67 步顶到上限，也没证明 CPU reward 修好' },
       { en: 'Next: the timeline names the slow event; kernel proof needs a trace', zh: '下一步：时间线指出慢的事件；要看 kernel 得抓 trace' },
     ],
     mobile: {
       title: 'Cut the cap, keep the reward', titleZh: '砍上限，保住 reward',
-      subtitle: 'one variable: the length cap', subtitleZh: '只改长度上限',
+      subtitle: 'separate from step 67 · one variable: length cap', subtitleZh: '独立于第 67 步 · 只改长度上限',
       foot: 'Reported curves; time labels have no scale.', footZh: '报告曲线概括；时间标签不表示比例。',
       legend: 'Blue = reward · orange = step time', legendZh: '蓝 = reward · 橙 = 每步时间',
       formulas: [
         { en: `cap ${N.PROFILE_CAP_ORIGINAL}: mean ≈ ${N.PROFILE_MEAN_RESPONSE_TOKENS}; both max at cap`, zh: `上限 ${N.PROFILE_CAP_ORIGINAL}：平均约 ${N.PROFILE_MEAN_RESPONSE_TOKENS}；最大值都顶到上限` },
         { en: `cap ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED}: similar reward, faster`, zh: `上限 ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED}：reward 相近，更快` },
+        { en: 'not shown: step-67 cap hit or CPU-reward fix', zh: '没证明第 67 步顶到上限或 CPU reward 修好' },
         { en: 'Next: kernel proof needs a trace', zh: '下一步：看 kernel 要抓 trace' },
       ],
     },
@@ -363,7 +365,7 @@
   const formulaGap = $derived(step === 8 ? 25 : 29);
   const phoneFormulaStart = $derived(start + cur.nodes.length * phoneStride + 10);
   const legendY = $derived(phone ? phoneFormulaStart + (formulas.length - 1) * 27 + 30 : formulaStart + (cur.formulas.length - 1) * formulaGap + 45);
-  const H = $derived(phone && step === 8 ? 358 : phone ? legendY + 55 : Math.max(500, legendY + 55));
+  const H = $derived(phone && (step === 3 || step === 4) ? 300 : phone && step === 8 ? 358 : phone ? legendY + 55 : Math.max(500, legendY + 55));
   const nodeW = (count: number) => count === 2 ? 260 : 200;
   const nodeX = (i: number, count: number) => count === 2 ? 65 + i * 330 : 35 + i * 225;
   const finalPhase = $derived(cur.phases ?? cur.nodes.length);
@@ -636,6 +638,68 @@
           {@render remainingWork(18, 298, 264)}
         {/if}
         <text x="150" y="335" text-anchor="middle" class="small">{t('Next: why does reserved memory grow?', '下一章：reserved 为什么还涨？')}</text>
+      {:else if phone && (step === 3 || step === 4)}
+        {#if step === 3}
+          <g data-card="0" data-ml175-mechanism="worker-zero">
+            <rect x="18" y="68" width="264" height="52" rx="8" fill="var(--bg)" stroke={currentNode(0) ? 'var(--eos)' : 'var(--line)'} stroke-width={currentNode(0) ? 2 : 1} />
+            <text x="26" y="82" class="tiny strong">{t(`WORKER 0 · ~${N.PROFILE_PEAK_EARLY_REQS_APPROX} requests`, `0 号 worker · 约 ${N.PROFILE_PEAK_EARLY_REQS_APPROX} 条`)}</text>
+            <rect x="26" y="92" width="31" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="57" y="92" width="186" height="10" fill="var(--gen-soft)" stroke="var(--gen)" stroke-dasharray="4 3" />
+            <rect x="243" y="92" width="31" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="26" y="114" class="tiny">{t(`blue: ${N.PROFILE_PEAK_EARLY_S} s done`, `蓝：${N.PROFILE_PEAK_EARLY_S} 秒完成`)}</text>
+            <text x="274" y="114" text-anchor="end" class="tiny">{t(`orange: ${N.PROFILE_PEAK_GAP_S} s silence`, `橙：静默 ${N.PROFILE_PEAK_GAP_S} 秒`)}</text>
+          </g>
+          {#if shown(1)}
+            <g data-card="1" data-ml175-mechanism="waiting-workers" in:fly={{ y: -4, duration: 250 }}>
+              <rect x="18" y="126" width="264" height="36" rx="8" fill="var(--bg)" stroke={currentNode(1) ? 'var(--eos)' : 'var(--line)'} stroke-width={currentNode(1) ? 2 : 1} />
+              <text x="26" y="140" class="tiny strong">{t('7 WORKERS · done → barrier wait', '7 个 worker · 完成 → barrier 等待')}</text>
+              {#each Array(7) as _, j}
+                <rect x={26 + j * 36} y="150" width="14" height="6" rx="1" fill="var(--accent-soft)" stroke="var(--accent)" />
+                <line x1={40 + j * 36} y1="153" x2={58 + j * 36} y2="153" stroke="var(--gen)" stroke-width="2" stroke-dasharray="3 2" />
+              {/each}
+            </g>
+          {/if}
+          {#if shown(2)}
+            <g data-card="2" data-ml175-mechanism="outliers" in:fly={{ y: -4, duration: 250 }}>
+              <rect x="18" y="168" width="264" height="48" rx="8" fill="var(--bg)" stroke={currentNode(2) ? 'var(--eos)' : 'var(--line)'} stroke-width={currentNode(2) ? 2 : 1} />
+              <text x="26" y="182" class="tiny strong">{t('TWO OUTLIERS · slow turn 2 + slow CPU reward', '两条异常：第 2 轮慢 + CPU reward 慢')}</text>
+              <text x="26" y="197" class="tiny">{t(`turn 1 · ${N.PROFILE_PEAK_TURN_ONE_S} s`, `第 1 轮 · ${N.PROFILE_PEAK_TURN_ONE_S} 秒`)}</text>
+              <rect x="105" y="189" width="24" height="7" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x="26" y="211" class="tiny">{t(`turn 2 · ${N.PROFILE_PEAK_TURN_TWO_S} s`, `第 2 轮 · ${N.PROFILE_PEAK_TURN_TWO_S} 秒`)}</text>
+              <rect x="105" y="203" width="169" height="7" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+            </g>
+          {/if}
+          <text x="150" y="232" text-anchor="middle" class="result">{t(formulas[0].en, formulas[0].zh)}</text>
+          <text x="150" y="253" text-anchor="middle" class="small">{t(formulas[3].en, formulas[3].zh)}</text>
+          <text x="150" y="274" text-anchor="middle" class="small">{t(formulas[4].en, formulas[4].zh)}</text>
+        {:else}
+          <g data-card="0" data-ml175-mechanism="cap-original">
+            <rect x="18" y="68" width="264" height="70" rx="8" fill="var(--bg)" stroke={currentNode(0) ? 'var(--eos)' : 'var(--line)'} stroke-width={currentNode(0) ? 2 : 1} />
+            <text x="150" y="84" text-anchor="middle" class="tiny strong">{t(`CAP ${N.PROFILE_CAP_ORIGINAL} · mean ≈ ${N.PROFILE_MEAN_RESPONSE_TOKENS} while reward rises`, `上限 ${N.PROFILE_CAP_ORIGINAL} · 平均约 ${N.PROFILE_MEAN_RESPONSE_TOKENS}（reward 上升期）`)}</text>
+            <path d="M34 104 C90 100 154 94 266 92" fill="none" stroke="var(--accent)" stroke-width="2" />
+            <text x="26" y="116" class="tiny">{t('blue: reward ↑ · training steps →', '蓝：reward ↑ · 训练步 →')}</text>
+            <rect x="26" y="122" width="248" height="12" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="131" text-anchor="middle" class="tiny">{t('orange: reported slower · max hits 1,000', '橙：报告较慢 · 最大顶到 1,000')}</text>
+          </g>
+          {#if shown(1)}
+            <g data-card="1" data-ml175-mechanism="cap-tuned" in:fly={{ y: -4, duration: 250 }}>
+              <rect x="18" y="144" width="264" height="70" rx="8" fill="var(--bg)" stroke={currentNode(1) ? 'var(--eos)' : 'var(--line)'} stroke-width={currentNode(1) ? 2 : 1} />
+              <text x="150" y="160" text-anchor="middle" class="tiny strong">{t(`CAP ${N.PROFILE_CAP_TUNED} · the only changed setting`, `上限 ${N.PROFILE_CAP_TUNED} · 唯一改动的设置`)}</text>
+              {#if phase >= 2}
+                <path d="M34 180 C90 176 154 170 266 168" fill="none" stroke="var(--accent)" stroke-width="2" />
+                <text x="26" y="194" class="tiny">{t('blue: similar final reward', '蓝：最终 reward 相近')}</text>
+                <rect x="26" y="200" width="248" height="12" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
+                <text x="150" y="209" text-anchor="middle" class="tiny">{t('orange: reported faster · max hits 600', '橙：报告更快 · 最大顶到 600')}</text>
+              {:else}
+                <text x="150" y="184" text-anchor="middle" class="small">{resultFor(cur.nodes[1], 1)}</text>
+                <text x="150" y="206" text-anchor="middle" class="tiny">{bodyFor(cur.nodes[1], 1)}</text>
+              {/if}
+            </g>
+          {/if}
+          <text x="150" y="232" text-anchor="middle" class="result">{t(formulas[1].en, formulas[1].zh)}</text>
+          <text x="150" y="254" text-anchor="middle" class="small">{t(formulas[2].en, formulas[2].zh)}</text>
+          <text x="150" y="276" text-anchor="middle" class="small">{t(formulas[3].en, formulas[3].zh)}</text>
+        {/if}
       {:else if phone}
         {#each cur.nodes as node, i}
           {@const y = start + i * phoneStride}

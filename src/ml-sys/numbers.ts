@@ -516,7 +516,7 @@ export const PROFILE_EVENT_PREPROCESS_SHARE = 18.57;
 export const PROFILE_EVENT_BARRIER_SHARE = 6.39;
 export const PROFILE_EVENT_OTHERS_SHARE = Number((100 - PROFILE_EVENT_GENERATE_SHARE - PROFILE_EVENT_PREPROCESS_SHARE - PROFILE_EVENT_BARRIER_SHARE).toFixed(2));
 
-// One anomalous step in the same article: step 67, worker 0 against seven waiting workers.
+// One anomalous step in a later cap-600 repeat run: step 67, worker 0 against seven waiting workers.
 export const PROFILE_PEAK_STEP = 67;
 export const PROFILE_PEAK_WORKERS = 8;
 export const PROFILE_PEAK_TRAIN_BATCH = 256;
@@ -531,7 +531,7 @@ export const PROFILE_PEAK_TURN_ONE_S = 20;
 export const PROFILE_PEAK_TURN_TWO_S = 150;
 export const PROFILE_PEAK_REPEATS = 6;
 
-// The controlled fix in the same article: only the response-length cap changes.
+// Separate response-length experiment in the same article, not a diagnosis of step 67.
 export const PROFILE_CAP_ORIGINAL = 1000;
 export const PROFILE_CAP_TUNED = 600;
 export const PROFILE_MEAN_RESPONSE_TOKENS = 500;

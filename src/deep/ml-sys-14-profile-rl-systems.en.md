@@ -99,6 +99,7 @@ Sources: `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafac
 - The first card is worker 0's timeline for step 67. The dense blue ticks on the left are about 400 requests completing within 25 seconds; the dashed orange block is 150 seconds with no completions at all; the last requests arrive only after it.
 - The middle card holds the seven other workers. Each finished its own requests early — solid blue bars — and then waited at the barrier, drawn as dashed orange extensions, because training cannot start until every worker returns.
 - The last card opens two outlier requests. In one, turn 1 generated for 20 seconds but turn 2 for 150 seconds, on the same scale. In another, the reward call was slow even though this reward is a CPU string compare.
+- The boundary lines state that this run used cap 600, the turn-2 response length is unreported, and the next cap experiment is separate rather than a shown CPU-reward fix. Phones keep the same three records in compact rows and print these boundary lines below them; the rows carry the colour meanings directly, without a separate legend line.
 
 ### Formula and symbols
 
@@ -115,17 +116,17 @@ $$R=\frac{B \times n}{W}$$
 
 $$R=\frac{256 \times 16}{8}=512$$
 
-Worker 0 held 512 requests; roughly 400 completed in the first 25 seconds. The turn-2 outlier took $150/20=7.5$ times its own turn 1. The authors repeated the experiment six more times and never saw this peak again, so it stays an observed anomaly, not a diagnosed cause; the request-level log is what made it visible at all.
+Worker 0 held 512 requests; roughly 400 completed in the first 25 seconds. The turn-2 outlier took $150/20=7.5$ times its own turn 1. This investigation used cap 600, but the report gives no response length for that outlier, so the 150 seconds do not prove a cap hit. The authors repeated the experiment six more times and never saw this peak again, so it stays an observed anomaly, not a diagnosed cause; the request-level log is what made it visible at all.
 
 ### Next
 
-If a long tail of requests stretches the step, one candidate fix is to shorten the requests — changing exactly one variable. The next step runs that comparison.
+The next step returns to the article's separate response-cap experiment. It does not diagnose these two outliers or prove that the slow CPU reward was fixed.
 
 Sources: `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `rlhf/verl/multi-turn/tool_examples/profile.md:215-259`.
 
 ## Step 5 · Cut the cap, keep the reward
 
-**One sentence.** Lowering the max response length from 1,000 to 600 cuts the tail requests, and the report reaches a similar final reward while steps stay faster.
+**One sentence.** In a separate experiment from Step 4's anomaly, lowering the max response length from 1,000 to 600 cuts the tail requests, and the report reaches a similar final reward while steps stay faster.
 
 ### On the stage
 
@@ -133,6 +134,7 @@ Sources: `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafac
 - The cap-600 card then names the only changed setting. In the final phase, its blue path and orange faster-step label appear. The paths are schematic summaries, not identical trajectories; the report says the final reward is similarly good and can be better with cap 600 after step 80.
 - The orange labels report slower steps with cap 1,000 and faster steps with cap 600. Their equal widths are labels, not durations; the report supplies no per-run times or speedup ratio.
 - Each run has responses that reach its own cap. Those tail requests are what Step 1 showed stretching a step.
+- The subtitle and boundary line mark this as a separate cap experiment, not evidence of a Step-67 cap hit or a CPU-reward fix. Phones use two compact cap rows with the same values and phase order, then repeat the boundary below them.
 
 ### Formula and symbols
 
@@ -150,6 +152,10 @@ The stage names cap 1,000 → 600 and a mean response length around 500 only for
 ### Report curves · not drawn
 
 The report also says caps 500, 700 and 800 reach a similar final reward. The cap-1,000 run already has a mean response length above 420 at step 0. With cap 400, step-0 reward falls by 0.1 and final reward reaches 0.95; the cited section does not define the reward scale, so these values stay report readings rather than stage axes. The mean never reaches 400 during that cap-400 run, and cutting 600 to 400 gives no further speedup. None of these curve details appears on this slide. The report supplies no per-run times, so this chapter does not derive a time ratio from the cap values or the label widths.
+
+### Evidence boundary
+
+The article presents this cap comparison before the later Step-67 investigation. Step 67 used cap 600, but the report does not give the 150-second turn's response length, so it does not establish a cap hit. Similar final reward and faster steps belong only to this cap comparison. They do not show that Step 67's slow generation or slow CPU reward was fixed; no before/after Step-67 trace or reward-repair measurement is supplied.
 
 ### Next
 

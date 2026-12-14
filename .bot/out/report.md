@@ -13,6 +13,23 @@ build 137、transcript、英中 mobile、readability、deep／zh-check 全过；
 截图 `.bot/out/omni148-s9-final/zh-390-p7.png`，PNG 目检和真人儿童冷读未跑。
 本提交推 `origin/tutorials`，下一单元 Step 10；本地页 `http://localhost:4332/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=9`（server 轮末关闭）。
 
+## lane k2 · 2026-12-14 11:26 · ML-175 Ch.14 Steps 4→5：分开异常观察与独立上限实验
+
+- **起点与范围**：HEAD＝`880e5820`，工作树干净；ML-174 已由 `53d3a7d1` 交付，ML-172／187 已有后续修复，均不重复返工。开放 P0 ML-115／116 已有 `a5a6bdff／7d7c6a08`，不重开。本轮只修 **ML-175 / Ch.14 Steps 4→5**，不改其他章、其他书或 `.bot/memory/`。改动为组件、共享注释、双语 deep、双语出处、生成 transcript、现有 Ch.14 审计和本报告。类型为「修旧」。ML-175 保持开放，下一单元 ML-176。
+- **来源与内容修复**：固定原文 `profile.md:194-259` 显示，上限对照在前，使用上限 600 的第 67 步调查在后。原文未给 150 秒第 2 轮的响应长度，也没说上限实验修好慢 CPU reward。Step 4 台上现在写明这三项边界；Step 5 的 caption、副标题、算式和脚注只把相近 reward 与更快 step 归给独立上限实验。双语 deep 和 MDX 同步，不再把两组观察称为同一次运行。
+- **手机同一记录**：Steps 4／5 改用 300-unit 紧凑布局，依次保留 worker 0、七个等待 worker、两条异常，以及两条 cap 曲线和各自快慢标签。动画相位、数值、颜色含义和边界行均保留，只删重复算式与装饰空间。改前 390 px controls 分别为 **1273.515625／1097.109375**，最终所有手机宽度最大 **829.703125 < 844**。
+- **定向矩阵**：`.bot/out/ml175-audit/report.json` 为 **28 stage states（含 4 reduced）、failures=[]**。覆盖英中桌面、英文 390、中文 360／390／430、direct、前步进入和 reduced motion；直接与前步终态一致，reduced 保留完整因果链。最低可见 SVG 字 **10.76 CSS px**，文字重叠、出界、caption 与页面横向溢出均为 0。改前探针复现 **20 个失败**，包括缺少证据桥、one-run 措辞和手机纵向越界。
+- **深入讲解矩阵**：`.bot/out/ml175-deep-s4/report.json` 与 `ml175-deep-s5/report.json` 各 **8 states、failures=[]**，覆盖英中 × 1440／360／390／430 px。drawer 打开、焦点进入、KaTeX／表格／页面无横向溢出、Esc 关闭和焦点返回均通过。
+- **独立冷审与评分**：最初 pstack explorer 因配置模型不存在未运行；general reviewer 完成 scoped 只读冷审，终审 **GO、must-fix 0**。Steps 4／5 各为易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终 DOM 显示洞 **0**。R1 分别为「一个 worker 150 秒没有请求完成，另外七个只能等」和「另一个实验让回答更早停止，最终 reward 相近，每步更快」。该结果是作者材料，不转成协调 verdict，真人儿童冷读未运行。
+- **硬门**：build **137 页**；transcript 连跑均 **9 steps、0 flags**，SHA-256 同为 `3c8c5a42d26af327360e889c83669bb72fd9456f94d2e0c699db674007c6ee7e`；英文整章与中文 Steps 4／5 的 360／390／430 px mobile 均 **no layout breaks**；两步 readability 均 **0 mechanical problems**；deep-check **ok（9 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。默认 build 的共享 Vite cache 出现 EPERM，最终使用本树 `--config .bot/out/astro-k2.mjs` 通过。
+- **图像与环境边界**：代表图 `.bot/out/ml175-shots-zh390/s5.png`，同目录有 Step 4，英文桌面图在 `.bot/out/ml175-shots-en/`。当前模型不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实训练／profiler／GPU 和全站回归未运行。检查使用本树 4872 dev server，轮末关闭。复看运行 `npx astro dev --background --config .bot/out/astro-k2.mjs --port 4872`，打开 `http://localhost:4872/learning-sglang/ml-sys/ch/14-profile-rl-systems/?step=5`。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-175 的 Ch.14 Steps 4→5，把第 67 步异常与独立长度上限实验分开，不再暗示 150 秒顶到上限或 CPU reward 已修好。
+独立冷审 GO；两步各 12/12、24/24、0＋0 洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；28 组舞台与 16 组 drawer 状态零失败。
+截图 `.bot/out/ml175-shots-zh390/s5.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 ML-176；本地页 `http://localhost:4872/learning-sglang/ml-sys/ch/14-profile-rl-systems/?step=5`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-14 10:44 · Omni-148 Ch.13 Step 8：手机分别展示两个独立 codec 状态池
 
 - **起点与范围**：HEAD＝`eb5dea9b`，工作树干净；Step 7 已通过复核，本轮只修 **Omni-148 / Ch.13 Step 8**，不改其他步、其他书、Omni-149 或 `.bot/memory/`。改动为本章组件、双语 deep 和本报告。类型为「修旧」。Omni-148 保持开放，下一单元 Step 9。
