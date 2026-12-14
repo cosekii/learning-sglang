@@ -16968,3 +16968,22 @@ Ch.44 保持 `ready:false`，Steps 3／4 留后续单元。
 R3 洞：`speech-to-text`、`when · now`、第 1 步词与 `loops`；VLM 中文「重叠」与 DOM 几何冲突，不采纳；真人目检未跑。
 本轮只改探针与报告，未动教程 src；Ch.44 保持 `ready:false`。早/终相截图 `.bot/out/d13-notes-step2/en-phone-s2-{p2,final}.png`。
 已推后续 `[d]` 提交；本地 http://localhost:4321/learning-sglang/voxt/ch/notes/ 。
+
+## lane d · 2026-12-13 23:16 · Voxt-144 实质返工：共享记录、可读性白话、探针补桌面门、冷读重评
+
+- **更正上一段（不实）**：`4a7d1897` 是纯探针＋报告轮，无 src 变更，违反「不提交无教程文件的轮次」，以后不再这样报。上一段「EN/ZH Q1–Q3 全对」也被原始证据否定：旧 EN 说「every time」漏掉 History-on，旧 ZH Q2「没有出错、能听懂」把「识别没失败」当「识别正确」。本段按新证据重评。
+- **共享记录（EVAL 响应式记录）**：新增 `noteRecord = { text: noteBase[0].text, when: 'now', id: 'note', from: 'Notes' }`，手机与桌面两支都从它渲染 `text／when／id／from`；不再各自硬编码 `when · now`、`note`、`Notes`。`Notes.svelte:174-176,204-207` 已同源。
+- **可读性白话（R3 四个被点名的洞）**：`speech-to-text (voice→words)`；`when · now (time)`；Step 1 `right ⌘ (Command)`、`session`（原 card）、`no note key`（原 note key off）、`one tap, not two keys at once`（去 idle/chord）、`note:true (this is a note)`、`cleanup (tidying the words)`；`cursor`（原 blinking line）；去掉 loop 徽标的 `loops` 词。`History` 行改为 `on → 1 row, off → none`，把 History-on 条件写在台上。
+- **Step 2 caption 重写（修「没失败≠正确」）**：「History is on by default: a dictation writes one History row, a clean note none. Clean means speech-to-text did not fail; the words can still be wrong.」中英同步；deep Step 1/2 的 card→session、blinking line→cursor、新 gloss 字符串、subtitle→caption 同步。
+- **探针加固**：`READ` 加 `counter`，断言 `02 / 04`；`readDesktopRecord` 返回桌面 overflow／overlap／font，`checkConfig` 逐项断言桌面不出界、不重叠、≥10px（回击旧 VLM 的桌面「重叠」）；共享记录断言从只比 `text` 扩到 `when／id／from`。默认 **6/6**；`NEG=height|gloss|caret|static|desktop` 五负控各自正确失败（`exit 0`）。
+- **最终机械门（临时 `ready:true` 跑后还原 `ready:false`，dist＝本轮代码）**：build **137 页**；transcript `notes: 4 steps`；readability Step 1／2 各 **0 机械问题**；mobile EN 全章与 ZH Step 2 **no layout breaks at 360,390,430**；`deep-check 44 ok`；`zh-check all clear`。transcript 已按新文案重生成并提交。
+- **冷读（qwen3:30b，newcomer：当前章 Steps 1–2，五六年级；原文 `.bot/out/d13-notes-step2/coldread.json`）**：**EN Q1「when History is turned on (which it is by default)」、Q2「doesn't mean the words are correct」、Q3 id／from 正确**；**ZH Q1「只有历史功能开着才写」、Q2「不表示文字一定对」、Q3 正确**。四个被点名的 R3 洞已补白话并被读者理解。
+- **R1–R6 与残余**：R1=2、R2=2、R4=2、R5=2、R6=2；**R3 按被点名术语记 2**（每题白话就位、Q1–Q3 读对）。**诚实残余**：读者仍主动列出 `dictation`、`整理`、`id`、`from`、`now` 等通用词（多数已有白话，属谨慎复述）；`dictation／row／run` 未单独加白话，若按更严口径计 R3=1（11/12）。不声称「零问题」。
+- **视觉**：本轮 VLM 代理 6 图超时未完成；改用探针桌面 DOM 检查（overflow／overlap／small 全空）回应旧 VLM「桌面重叠」报告；真人目检与真实儿童冷读仍未跑。PNG：`.bot/out/d13-notes-step2/en-phone-s2-p2.png`、`…-s2-final.png`。
+- **环境/提交**：preview 4400 已停；`cacheDir`、`transcript/README.md` 临时改动已还原。Ch.44 保持 `ready:false`。
+
+**本轮总结（≤5 行）**：lane d 实质改教程：Step 2 用共享 `noteRecord` 供两支、caption 重写「History 默认＋clean≠正确」、Step 1/2 补 speech-to-text／when／cursor／right⌘／session／note:true／cleanup 白话并去掉 loops 词。
+探针加 `02/04`、桌面 overflow/overlap/font、整套记录比对与 `NEG=desktop`；默认 6/6、五负控全过。
+最终 build 137、transcript 4 步、readability 1/2、mobile EN＋ZH、deep-check 44、zh-check 全过；冷读 EN/ZH Q1–Q3 全对。
+R1–R2–R4–R5–R6=2、R3 按点名术语=2；残余 `dictation/row/run` 未单独白话，严口径 11/12，已如实记录。
+已推 `[d]` 提交；截图 `.bot/out/d13-notes-step2/en-phone-s2-{p2,final}.png`；Ch.44 仍 `ready:false`。

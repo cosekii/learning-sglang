@@ -10,11 +10,11 @@
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
 
   const steps = [{
-    caption: 'A note starts with one key: a single tap of right ⌘ from idle. It uses the same microphone and cleanup as a dictation.',
-    captionZh: '空闲时单按右 ⌘，就开始一条笔记。它用的麦克风和整理和听写一样。',
+    caption: 'A note starts with one key: a single tap of right ⌘ when nothing is running. It uses the same microphone and cleanup as a dictation.',
+    captionZh: '没在忙的时候单按右 ⌘，就开始一条笔记。它用的麦克风和整理和听写一样。',
   }, {
-    caption: 'A dictation is not a note: it adds one History row. A clean note (speech-to-text did not fail) adds no History row.',
-    captionZh: '听写不是笔记：多一条历史。干净的笔记（语音识别没有失败）不写历史。',
+    caption: 'History is on by default: a dictation writes one History row, a clean note none. Clean means speech-to-text did not fail; the words can still be wrong.',
+    captionZh: '历史默认开着：听写写一条历史，干净笔记不写。干净表示语音识别没有失败，文字仍可能不对。',
   }, {
     caption: 'A clean note writes no History row. A failed Final can save live text and keep a History row, which Retry updates.',
     captionZh: '干净识别时笔记不写历史。Final 失败时，笔记和历史都可能留下。',
@@ -24,11 +24,11 @@
   }];
 
   const ariaLabels = [{
-    en: 'From idle, a tap of right Command opens a note session card with the same microphone and cleanup as a dictation and the flag note true; a second tap stops that same card. A footnote says an older settings document that already used right Command for another shortcut leaves the note key off.',
-    zh: '空闲时单按右 Command，打开一张笔记会话卡，用同一支麦克风、同样的整理，并标着 note。再按一次同一个键，这张卡停下。页脚说，旧设置里别的快捷键已经单按右 Command 时，笔记键是关的。',
+    en: 'From idle, a tap of right Command opens a note session with the same microphone and cleanup as a dictation and the flag note true; a second tap stops that same session. A footnote says an older settings document that already used right Command for another shortcut leaves no note key.',
+    zh: '空闲时单按右 Command，打开一个笔记会话，用同一支麦克风、同样的整理，并标着 note。再按一次同一个键，这个会话停下。页脚说，旧设置里别的快捷键已经单按右 Command 时，没有笔记键。',
   }, {
-    en: 'The same sentence is used in two separate runs, with History on by default. Run 1 is a dictation, not a note: it types the sentence where the blinking line is and writes one row in History, the list of past dictations. Run 2 is a clean note, where clean means the speech-to-text did not fail (the words can still be wrong): it writes one row with id (the note\'s unique name), text, when and from (the source app), writes no History row, and keeps no recording. A footnote says each run takes one path.',
-    zh: '同一句话分两次单独的运行，历史默认开着。第 1 次是听写，不是笔记，把它打进闪动的竖线处，并在历史（过去的听写）里写一条；第 2 次是干净的笔记，干净表示语音识别没有失败（文字仍可能不对），写成一行，带 id（这条笔记唯一的编号）、text、when 和 from（它来自哪个 app），不写历史，也不留录音。页脚说每次运行只走一条路。',
+    en: 'The same sentence is used in two separate runs, with History on by default. Run 1 is a dictation, not a note: it types the sentence at the cursor and writes one row in History, the list of past dictations. Run 2 is a clean note, where clean means the speech-to-text did not fail (the words can still be wrong): it writes one row with id (the note\'s unique name), text, when and from (the source app), writes no History row, and keeps no recording. A footnote says each run takes one path.',
+    zh: '同一句话分两次单独的运行，历史默认开着。第 1 次是听写，不是笔记，把它打在光标处，并在历史（过去的听写）里写一条；第 2 次是干净的笔记，干净表示语音识别没有失败（文字仍可能不对），写成一行，带 id（这条笔记唯一的编号）、text、when 和 from（它来自哪个 app），不写历史，也不留录音。页脚说每次运行只走一条路。',
   }, {
     en: 'Two labelled runs. Run 1 is a clean recognition: one note row, History empty, no recording, and the Saved to Notes notice. Run 2 is a Final that failed while live text was kept: the note is saved from that live text, and one History row keeps the recording; Retry updates that row while the note stays. Two footnotes say History off keeps no row or recording, and Retry can fail again.',
     zh: '两次标好的运行。第 1 次识别干净：一条笔记，历史空着，不留录音，并提示已存到笔记。第 2 次 Final 失败但保住了实时文字：笔记由这段文字存下，同时一条历史留着录音；重试更新这条历史，笔记不动。两个页脚说，历史关着时不留记录和录音；重试也可能再失败。',
@@ -85,6 +85,7 @@
   ];
   const rows = $derived(phase >= 3 ? [noteBase[0], noteBase[2]] : noteBase);
   const editedText = 'buy oat milk soon';
+  const noteRecord = { text: noteBase[0].text, when: 'now', id: 'note', from: 'Notes' };
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}
@@ -106,11 +107,11 @@
 
       {#if step === 0}
         <text x={W / 2} y={phone ? 24 : 28} text-anchor="middle" class="title">{t('ONE KEY STARTS A NOTE', '一个键开始一条笔记')}</text>
-        <text x={W / 2} y={phone ? 44 : 50} text-anchor="middle" class="subtitle">{t('from idle, a single tap, not a chord', '空闲时单按，不是组合键')}</text>
+        <text x={W / 2} y={phone ? 44 : 50} text-anchor="middle" class="subtitle">{t('one tap, not two keys at once', '单按，不是两个键一起按')}</text>
 
         {#if phone}
           <rect x="72" y="66" width="156" height="72" rx="9" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke="var(--accent)" stroke-width={phase >= 1 ? 2 : 1} />
-          <text x="150" y="96" text-anchor="middle" class="mono strong">{t('right ⌘', '右 ⌘')}</text>
+          <text x="150" y="96" text-anchor="middle" class="mono strong">{t('right ⌘ (Command)', '右 ⌘（Command）')}</text>
           <text x="150" y="118" text-anchor="middle" class="detail">{phase >= 3 ? t('tap 2: stop', '第 2 下：停') : t('tap once', '单按一次')}</text>
 
           {#if phase >= 1}
@@ -119,20 +120,20 @@
             <rect x="20" y="168" width="260" height="128" rx="9" fill="var(--bg)" stroke="var(--accent)" />
             <text x="34" y="190" class="boxtitle">{t('NOTE SESSION', '笔记会话')}</text>
             <text x="34" y="214" class="detail">{t('same microphone', '同一支麦克风')}</text>
-            <text x="34" y="236" class="detail">{t('same cleanup', '同样的整理')}</text>
-            <text x="34" y="258" class="mono">{t('note: true', 'note：true')}</text>
+            <text x="34" y="236" class="detail">{t('same cleanup (tidying the words)', '同样的整理（把文字理顺）')}</text>
+            <text x="34" y="258" class="mono">{t('note: true (this is a note)', 'note：true（这是一条笔记）')}</text>
             {#if phase === 2}
               <circle cx="40" cy="280" r="4" fill="var(--accent)" />
               <text x="52" y="284" class="detail accent">{t('recording; tap again to stop', '录音中；再按一次停下')}</text>
             {/if}
             {#if phase >= 3}
-              <text x="34" y="284" class="detail accent">{t('stopped; the same card ends', '停下；同一张卡结束')}</text>
+              <text x="34" y="284" class="detail accent">{t('stopped; the same session ends', '停下；同一个会话结束')}</text>
             {/if}
           {/if}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('older settings: right ⌘ taken → note key off', '旧设置里右 ⌘ 被占用：笔记键是关的')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('older settings: right ⌘ taken → no note key', '旧设置里右 ⌘ 被占用：没有笔记键')}</text>
         {:else}
           <rect x="60" y="104" width="190" height="104" rx="9" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke="var(--accent)" stroke-width={phase >= 1 ? 2 : 1} />
-          <text x="155" y="146" text-anchor="middle" class="mono strong" style="font-size:15px">{t('right ⌘', '右 ⌘')}</text>
+          <text x="155" y="146" text-anchor="middle" class="mono strong" style="font-size:15px">{t('right ⌘ (Command)', '右 ⌘（Command）')}</text>
           <text x="155" y="172" text-anchor="middle" class="detail">{phase >= 3 ? t('tap 2: stop', '第 2 下：停') : t('tap 1: start', '第 1 下：开始')}</text>
 
           {#if phase >= 1}
@@ -140,40 +141,40 @@
 
             <rect x="308" y="88" width="250" height="150" rx="9" fill="var(--bg)" stroke="var(--accent)" />
             <text x="324" y="112" class="boxtitle">{t('NOTE SESSION', '笔记会话')}</text>
-            <text x="324" y="140" class="detail">{t('same microphone and cleanup', '同一支麦克风、同样的整理')}</text>
-            <text x="324" y="164" class="mono">{t('note: true', 'note：true')}</text>
+            <text x="324" y="140" class="detail">{t('same microphone and cleanup (tidying the words)', '同一支麦克风、同样的整理（把文字理顺）')}</text>
+            <text x="324" y="164" class="mono">{t('note: true (this is a note)', 'note：true（这是一条笔记）')}</text>
             {#if phase === 2}
               <circle cx="330" cy="198" r="4" fill="var(--accent)" />
               <text x="342" y="202" class="detail accent">{t('recording; tap it again to stop', '录音中；再按一次停下')}</text>
             {/if}
             {#if phase >= 3}
-              <text x="324" y="202" class="detail accent">{t('stopped; the same card ends', '停下；同一张卡结束')}</text>
+              <text x="324" y="202" class="detail accent">{t('stopped; the same session ends', '停下；同一个会话结束')}</text>
             {/if}
           {/if}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('older settings: right ⌘ taken → note key off', '旧设置里右 ⌘ 被占用：笔记键是关的')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('older settings: right ⌘ taken → no note key', '旧设置里右 ⌘ 被占用：没有笔记键')}</text>
         {/if}
       {/if}
 
       {#if step === 1}
         <text x={W / 2} y={phone ? 24 : 28} text-anchor="middle" class="title">{t('WHERE THE WORDS GO', '文字去了哪里')}</text>
-        <text x={W / 2} y={phone ? 44 : 50} text-anchor="middle" class="subtitle">{t('same sentence, two runs; History is on by default', '同一句话，两次运行；历史默认开着')}</text>
+        <text x={W / 2} y={phone ? 44 : 50} text-anchor="middle" class="subtitle">{t('same sentence, two runs', '同一句话，两次运行')}</text>
 
         {#if phone}
           {#if phase >= 1}
             <rect x="16" y="50" width="268" height="68" rx="9" fill="var(--bg)" stroke="var(--accent)" />
             <text x="32" y="68" class="boxtitle">{t('RUN 1 · DICTATION (not a note)', '第 1 次 · 听写（不是笔记）')}</text>
-            <text x="32" y="90" class="mono">{noteBase[0].text}▌ <tspan class="detail" fill="var(--muted)">{t('typed at the blinking line', '打在闪动的竖线处')}</tspan></text>
-            <text x="32" y="110" class="detail">{t('History (past dictations) · 1 row', '历史（过去的听写）· 一条')}</text>
+            <text x="32" y="90" class="mono">{noteBase[0].text}▌ <tspan class="detail" fill="var(--muted)">{t('typed at the cursor', '打在光标处')}</tspan></text>
+            <text x="32" y="110" class="detail">{t('History (past dictations): on → 1 row, off → none', '历史（过去的听写）：开 → 一条，关 → 没有')}</text>
           {/if}
 
           {#if phase >= 2}
             <rect x="16" y="124" width="268" height="138" rx="9" fill="var(--bg)" stroke="var(--accent)" />
             <text x="32" y="142" class="boxtitle">{t('RUN 2 · CLEAN NOTE', '第 2 次 · 干净的笔记')}</text>
-            <text x="32" y="159" class="detail">{t('clean = speech-to-text did not fail', '干净 = 语音识别没有失败')}</text>
+            <text x="32" y="159" class="detail">{t('clean = speech-to-text (voice→words) did not fail', '干净 = 语音识别（声音→文字）没有失败')}</text>
             <text x="32" y="175" class="detail">{t('the words may still be wrong', '文字仍可能不对')}</text>
-            <text x="32" y="193" class="mono">text · {noteBase[0].text} · when · now</text>
-            <text x="32" y="210" class="mono">{t("id · note (this note's unique name)", 'id · note（这条笔记唯一的编号）')}</text>
-            <text x="32" y="226" class="mono">{t('from · Notes (the app it came from)', 'from · Notes（它来自哪个 app）')}</text>
+            <text x="32" y="193" class="mono">text · {noteRecord.text} · when · {noteRecord.when} (time)</text>
+            <text x="32" y="210" class="mono">{t(`id · ${noteRecord.id} (this note's unique name)`, `id · ${noteRecord.id}（这条笔记唯一的编号）`)}</text>
+            <text x="32" y="226" class="mono">{t(`from · ${noteRecord.from} (the app it came from)`, `from · ${noteRecord.from}（它来自哪个 app）`)}</text>
             {#if phase >= 3}
               <text x="32" y="244" class="detail" fill="var(--eos)">{t('History · no row · no recording kept', '不写历史 · 不留录音')}</text>
               <text x="32" y="258" class="detail" fill="var(--muted)">{t('the note itself is the copy', '笔记本身就是那份记录')}</text>
@@ -191,20 +192,20 @@
             <text x="56" y="202" class="boxtitle">{t('RUN 1 · DICTATION (not a note)', '第 1 次 · 听写（不是笔记）')}</text>
             <rect x="56" y="216" width="254" height="34" rx="6" fill="var(--bg)" stroke="var(--line)" />
             <text x="68" y="239" class="mono">{noteBase[0].text}▌</text>
-            <text x="56" y="272" class="detail">{t('typed where the blinking line is', '打在闪动的竖线处')}</text>
-            <text x="56" y="296" class="detail">{t('History (past dictations) · 1 row', '历史（过去的听写）· 一条')}</text>
+            <text x="56" y="272" class="detail">{t('typed where the cursor is', '打在光标处')}</text>
+            <text x="56" y="296" class="detail">{t('History (past dictations): on → 1 row, off → none', '历史（过去的听写）：开 → 一条，关 → 没有')}</text>
           {/if}
 
           {#if phase >= 2}
             <line x1="428" y1="126" x2="428" y2="170" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#ntArrow)" />
             <rect x="374" y="178" width="306" height="200" rx="9" fill="var(--bg)" stroke="var(--accent)" />
             <text x="390" y="202" class="boxtitle">{t('RUN 2 · CLEAN NOTE', '第 2 次 · 干净的笔记')}</text>
-            <text x="390" y="220" class="detail">{t('clean = speech-to-text did not fail', '干净 = 语音识别没有失败')}</text>
+            <text x="390" y="220" class="detail">{t('clean = speech-to-text (voice→words) did not fail', '干净 = 语音识别（声音→文字）没有失败')}</text>
             <text x="390" y="238" class="detail">{t('the words may still be wrong', '文字仍可能不对')}</text>
-            <text x="390" y="260" class="mono">{t("id · note (this note's unique name)", 'id · note（这条笔记唯一的编号）')}</text>
-            <text x="390" y="278" class="mono">text · {noteBase[0].text}</text>
-            <text x="390" y="296" class="mono">when · now</text>
-            <text x="390" y="314" class="mono">{t('from · Notes (the app it came from)', 'from · Notes（它来自哪个 app）')}</text>
+            <text x="390" y="260" class="mono">{t(`id · ${noteRecord.id} (this note's unique name)`, `id · ${noteRecord.id}（这条笔记唯一的编号）`)}</text>
+            <text x="390" y="278" class="mono">text · {noteRecord.text}</text>
+            <text x="390" y="296" class="mono">{t(`when · ${noteRecord.when} (time saved)`, `when · ${noteRecord.when}（保存的时间）`)}</text>
+            <text x="390" y="314" class="mono">{t(`from · ${noteRecord.from} (the app it came from)`, `from · ${noteRecord.from}（它来自哪个 app）`)}</text>
             {#if phase >= 3}
               <text x="390" y="338" class="detail" fill="var(--eos)">{t('History · no row · no recording kept', '不写历史 · 不留录音')}</text>
               <text x="390" y="358" class="detail" fill="var(--muted)">{t('the note itself is the copy', '笔记本身就是那份记录')}</text>
@@ -340,7 +341,7 @@
         {/if}
       {/if}
 
-      <LoopProgress ms={lapMs} {lap} x={phone ? W - 72 : 640} y={phone ? 14 : 20} label={phone ? '' : 'loops'} minPx={10} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? W - 72 : 640} y={phone ? 14 : 20} label="" minPx={10} />
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

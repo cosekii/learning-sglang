@@ -40,11 +40,11 @@ const PHASES = ['0', '1', '2', '3'];
 
 const TEXT = {
   en: {
-    row: 'History (past dictations) · 1 row',
+    row: 'History (past dictations): on → 1 row, off → none',
     run1: 'RUN 1 · DICTATION (not a note)',
-    caret: 'typed at the blinking line',
+    caret: 'typed at the cursor',
     clean: 'RUN 2 · CLEAN NOTE',
-    gloss1: 'clean = speech-to-text did not fail',
+    gloss1: 'clean = speech-to-text (voice→words) did not fail',
     gloss2: 'the words may still be wrong',
     id: "id · note (this note's unique name)",
     from: 'from · Notes (the app it came from)',
@@ -52,11 +52,11 @@ const TEXT = {
     copy: 'the note itself is the copy',
   },
   zh: {
-    row: '历史（过去的听写）· 一条',
+    row: '历史（过去的听写）：开 → 一条，关 → 没有',
     run1: '第 1 次 · 听写（不是笔记）',
-    caret: '打在闪动的竖线处',
+    caret: '打在光标处',
     clean: '第 2 次 · 干净的笔记',
-    gloss1: '干净 = 语音识别没有失败',
+    gloss1: '干净 = 语音识别（声音→文字）没有失败',
     gloss2: '文字仍可能不对',
     id: 'id · note（这条笔记唯一的编号）',
     from: 'from · Notes（它来自哪个 app）',
@@ -105,6 +105,7 @@ const READ = `(() => {
   return {
     phase: document.querySelector('.viz')?.dataset.animationPhase,
     finalPhase: document.querySelector('.viz')?.dataset.animationFinalPhase,
+    counter: (document.querySelector('.counter')?.textContent ?? '').replace(/\\s+/g, ' ').trim(),
     stage: document.querySelector('.viz .canvas')?.innerText ?? '',
     texts: nodes.map((n) => ({ t: n.t, f: n.f })),
     vh,
@@ -165,12 +166,16 @@ function checkConfig(lang, w, seen, desk) {
   const fin = seen.get('3');
   if (!fin) return { tag, phases, fails: [...fails, `${tag} no final phase 3 capture`] };
   if (String(fin.finalPhase) !== '3') fails.push(`${tag} finalPhase ${fin.finalPhase} != 3`);
+  if (fin.counter !== '02 / 04') fails.push(`${tag} counter ${JSON.stringify(fin.counter)} != "02 / 04"`);
 
   // a missing desktop record is a failure even when every phone case is healthy
   if (!desk.token) fails.push(`${tag} desktop RUN 1 caret token missing`);
   if (!desk.when) fails.push(`${tag} desktop when missing`);
   if (!desk.id) fails.push(`${tag} desktop id missing`);
   if (!desk.from) fails.push(`${tag} desktop from missing`);
+  for (const t of desk.overflow) fails.push(`${tag} desktop text past SVG: ${t}`);
+  for (const t of desk.overlap) fails.push(`${tag} desktop text overlap: ${t}`);
+  for (const t of desk.small) fails.push(`${tag} desktop font ${t.size}<10: ${t.t}`);
 
   // geometry on the final capture
   if (!(fin.svgBottom <= fin.capTop + 0.5)) fails.push(`${tag} figure bottom ${fin.svgBottom} not above caption top ${fin.capTop}`);
@@ -215,18 +220,20 @@ async function readDesktopRecord(page, lang) {
   await page.goto(`${base}/voxt/ch/notes/`);
   await page.evaluate(`localStorage.setItem('lang', ${JSON.stringify(lang)})`);
   await page.goto(URL_STEP);
-  let stage = '';
+  let last = null;
   for (let i = 0; i < 200; i++) {
     const r = await page.evaluate(READ);
-    if (String(r.phase) === String(r.finalPhase)) { stage = r.stage; break; }
+    if (String(r.phase) === String(r.finalPhase)) { last = r; break; }
     await sleep(80);
   }
+  if (!last) return { token: '', when: '', id: '', from: '', overflow: [], overlap: [], small: [] };
+  let record = recordOf(last.stage);
   // negative control: delete the desktop RUN 1 caret record from the live DOM
   if (NEG === 'desktop') {
     await page.evaluate(`(() => { for (const t of document.querySelectorAll('.viz .canvas svg text')) if (t.textContent.includes('▌')) t.remove(); })()`);
-    stage = await page.evaluate(`document.querySelector('.viz .canvas')?.innerText ?? ''`);
+    record = recordOf(await page.evaluate(`document.querySelector('.viz .canvas')?.innerText ?? ''`));
   }
-  return recordOf(stage);
+  return { ...record, overflow: last.overflow, overlap: last.overlap, small: last.small };
 }
 
 const heightFor = () => (NEG === 'height' ? 700 : VH);
