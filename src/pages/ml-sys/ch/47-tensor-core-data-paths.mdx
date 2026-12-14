@@ -15,11 +15,15 @@ export const deep = await deepFor('ml-sys-47-tensor-core-data-paths');
 
 Step 1 follows `mlc-ai/modern-gpu-programming-for-mlsys@3a24144defa6da03d4ab8a1dfcf513b18007d15f`, `chapter_layout_generations/index.md`, especially “Comparing the Three Data Paths” and the Ampere fragment mapping. One misplaced value is read as another matrix element and produces a wrong result. All three generations compute `D = A × B + C`; C is the incoming running result and D is the updated result. Ampere's `mma.sync` reads A, B and C from registers and writes D to registers. Hopper's `wgmma.mma_async` reads B from shared memory, permits A in registers or shared memory, and keeps C/D in registers. The common Blackwell path reads A and B from shared memory and keeps C/D in TMEM; some modes instead read A from TMEM. Blackwell later moves D into registers for the epilogue. The closing Ampere preview uses the documented `m16n8k16` C/D shape: `16 × 8 = 128` values distributed across 32 lanes, four values per lane. This is a constructed layout comparison, not a timing measurement. No instruction, kernel, model or GPU ran.
 
+Step 2 uses the same source's “A Concrete Fragment Mapping” for `mma.sync.aligned.m16n8k16`. Every four consecutive lanes form a group. For lane `l`, `g = l // 4` selects rows `g` and `g + 8`; `t = l mod 4` selects columns `2t` and `2t + 1`. Lane 5 therefore has `g = 1` and `t = 1`, giving `(1,2)`, `(1,3)`, `(9,2)` and `(9,3)` for both C and D. The `16 × 8` grid labels every cell with its owner lane. The animation substitutes the group, substitutes the position, and then marks their four intersections. A and B fragment coordinates are deferred to Step 3. This is a documented layout example, not a timing measurement. No instruction, kernel, model or GPU ran.
+
 </details>
 
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
 第 1 步依据 `mlc-ai/modern-gpu-programming-for-mlsys@3a24144defa6da03d4ab8a1dfcf513b18007d15f` 的 `chapter_layout_generations/index.md`，主要是「Comparing the Three Data Paths」和 Ampere fragment 映射。一个值放错位置，就会被读成另一个矩阵元素，结果也会算错。三代 GPU 都计算 `D = A × B + C`；C 是原来的累计结果，D 是更新后的结果。Ampere 的 `mma.sync` 从 register 读取 A、B、C，并把 D 写回 register。Hopper 的 `wgmma.mma_async` 从 shared memory 读取 B，A 可以来自 register 或 shared memory，C/D 仍在 register。Blackwell 的常见路径从 shared memory 读取 A、B，把 C/D 放在 TMEM；有些模式改从 TMEM 读取 A。Blackwell 随后把 D 装入 register，交给收尾计算。结尾的 Ampere 预览使用文档中的 `m16n8k16` C/D 形状：`16 × 8 = 128` 个值分给 32 个 lane，每个 lane 持有 4 个值。这是构造的布局对照，不是耗时测量。本例没有运行指令、kernel、模型或 GPU。
+
+第 2 步使用同一来源的「A Concrete Fragment Mapping」，对应 `mma.sync.aligned.m16n8k16`。每四个连续 lane 组成一组。对 lane `l`，`g = l // 4` 选出第 `g` 和 `g + 8` 行；`t = l mod 4` 选出第 `2t` 和 `2t + 1` 列。因此 lane 5 的 `g = 1`、`t = 1`，C 和 D 的四个坐标都是 `(1,2)`、`(1,3)`、`(9,2)`、`(9,3)`。`16 × 8` 网格在每格标出持有该值的 lane。动画依次代入分组、代入组内位置，再标出四个交点。A、B fragment 的坐标留给第 3 步。这是固定文档中的布局算例，不是耗时测量。本例没有运行指令、kernel、模型或 GPU。
 
 </details>

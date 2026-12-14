@@ -6,7 +6,12 @@
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
   import {
-    TENSOR_PATH_AMPERE_LANES, TENSOR_PATH_AMPERE_OUTPUT_COLUMNS,
+    TENSOR_PATH_AMPERE_CD_LANE, TENSOR_PATH_AMPERE_EXAMPLE_COLUMNS,
+    TENSOR_PATH_AMPERE_EXAMPLE_COORDINATES, TENSOR_PATH_AMPERE_EXAMPLE_GROUP,
+    TENSOR_PATH_AMPERE_EXAMPLE_LANE, TENSOR_PATH_AMPERE_EXAMPLE_POSITION,
+    TENSOR_PATH_AMPERE_EXAMPLE_ROWS, TENSOR_PATH_AMPERE_GROUP_COUNT,
+    TENSOR_PATH_AMPERE_GROUP_SIZE, TENSOR_PATH_AMPERE_LANES,
+    TENSOR_PATH_AMPERE_LOCAL_ROWS, TENSOR_PATH_AMPERE_OUTPUT_COLUMNS,
     TENSOR_PATH_AMPERE_OUTPUT_ROWS, TENSOR_PATH_AMPERE_OUTPUT_VALUES,
     TENSOR_PATH_AMPERE_VALUES_PER_LANE, TENSOR_PATH_GENERATION_COUNT,
   } from '../../ml-sys/numbers';
@@ -46,10 +51,46 @@
       phoneZh: `下一步：${TENSOR_PATH_AMPERE_OUTPUT_VALUES} 个结果各属哪个 lane？`,
     },
   ];
+  const fragmentActions: Localized[] = [
+    {
+      en: `Each grid number names the lane that owns that C/D value.`,
+      phoneEn: 'grid number = owner lane',
+      zh: '每个格子里的数字，就是持有这个 C/D 值的 lane。',
+      phoneZh: '格中数字 = 持有该值的 lane',
+    },
+    {
+      en: `Group lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE}: ${TENSOR_PATH_AMPERE_EXAMPLE_LANE} // ${TENSOR_PATH_AMPERE_GROUP_SIZE} = ${TENSOR_PATH_AMPERE_EXAMPLE_GROUP}, so group ${TENSOR_PATH_AMPERE_EXAMPLE_GROUP} owns rows ${TENSOR_PATH_AMPERE_EXAMPLE_ROWS.join(' and ')}.`,
+      phoneEn: `${TENSOR_PATH_AMPERE_EXAMPLE_LANE} // ${TENSOR_PATH_AMPERE_GROUP_SIZE} = ${TENSOR_PATH_AMPERE_EXAMPLE_GROUP} → rows ${TENSOR_PATH_AMPERE_EXAMPLE_ROWS.join(', ')}`,
+      zh: `给 lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE} 分组：${TENSOR_PATH_AMPERE_EXAMPLE_LANE} // ${TENSOR_PATH_AMPERE_GROUP_SIZE} = ${TENSOR_PATH_AMPERE_EXAMPLE_GROUP}，所以第 ${TENSOR_PATH_AMPERE_EXAMPLE_GROUP} 组持有第 ${TENSOR_PATH_AMPERE_EXAMPLE_ROWS.join('、')} 行。`,
+      phoneZh: `${TENSOR_PATH_AMPERE_EXAMPLE_LANE} // ${TENSOR_PATH_AMPERE_GROUP_SIZE} = ${TENSOR_PATH_AMPERE_EXAMPLE_GROUP} → 第 ${TENSOR_PATH_AMPERE_EXAMPLE_ROWS.join('、')} 行`,
+    },
+    {
+      en: `Find its position: ${TENSOR_PATH_AMPERE_EXAMPLE_LANE} % ${TENSOR_PATH_AMPERE_GROUP_SIZE} = ${TENSOR_PATH_AMPERE_EXAMPLE_POSITION}, so position ${TENSOR_PATH_AMPERE_EXAMPLE_POSITION} owns columns ${TENSOR_PATH_AMPERE_EXAMPLE_COLUMNS.join(' and ')}.`,
+      phoneEn: `${TENSOR_PATH_AMPERE_EXAMPLE_LANE} % ${TENSOR_PATH_AMPERE_GROUP_SIZE} = ${TENSOR_PATH_AMPERE_EXAMPLE_POSITION} → columns ${TENSOR_PATH_AMPERE_EXAMPLE_COLUMNS.join(', ')}`,
+      zh: `找组内位置：${TENSOR_PATH_AMPERE_EXAMPLE_LANE} % ${TENSOR_PATH_AMPERE_GROUP_SIZE} = ${TENSOR_PATH_AMPERE_EXAMPLE_POSITION}，所以位置 ${TENSOR_PATH_AMPERE_EXAMPLE_POSITION} 持有第 ${TENSOR_PATH_AMPERE_EXAMPLE_COLUMNS.join('、')} 列。`,
+      phoneZh: `${TENSOR_PATH_AMPERE_EXAMPLE_LANE} % ${TENSOR_PATH_AMPERE_GROUP_SIZE} = ${TENSOR_PATH_AMPERE_EXAMPLE_POSITION} → 第 ${TENSOR_PATH_AMPERE_EXAMPLE_COLUMNS.join('、')} 列`,
+    },
+    {
+      en: `The row and column rules meet at lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE}'s four coordinates.`,
+      phoneEn: `rows + columns → lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE}'s 4 cells`,
+      zh: `行规则和列规则相交，得到 lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE} 的四个坐标。`,
+      phoneZh: `行 + 列 → lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE} 的 4 格`,
+    },
+    {
+      en: `Next: which eight A values and four B values belong to lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE}?`,
+      phoneEn: `next: 8 A + 4 B values for lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE}`,
+      zh: `下一步：lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE} 持有哪八个 A 值和四个 B 值？`,
+      phoneZh: `下一步：lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE} 的 8 个 A、4 个 B`,
+    },
+  ];
   const steps = [{
     caption: `D = A × B + C stays unchanged. ${TENSOR_PATH_GENERATION_COUNT} GPU generations place A, B and the running result differently.`,
     captionZh: `公式 D = A × B + C 不变。${TENSOR_PATH_GENERATION_COUNT} 代 GPU 把 A、B 和累计结果放在不同位置。`,
     actions, desktopH: 600, phoneH: 384,
+  }, {
+    caption: `Lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE} owns four C/D values. Its group picks two rows; its position picks two columns.`,
+    captionZh: `lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE} 持有 4 个 C/D 值。所在组选两行，组内位置选两列。`,
+    actions: fragmentActions, desktopH: 600, phoneH: 360,
   }];
   const generations = [
     { id: 'ampere', name: 'AMPERE', subtitleEn: 'earlier GPU generation', subtitleZh: '较早的 GPU 代' },
@@ -106,12 +147,29 @@
   const actionText = $derived(phone ? t(current.phoneEn, current.phoneZh) : t(current.en, current.zh));
   const generationState = (index: number) => phase < index + 1 ? 'waiting' : phase === index + 1 ? 'current' : 'complete';
   const generationValues = (id: string) => id === 'ampere' ? 'A,B,C,D=registers' : id === 'hopper' ? 'A=registers|SMEM;B=SMEM;C,D=registers' : 'A,B=SMEM;C,D=TMEM';
+  const gridCells = Array.from({ length: TENSOR_PATH_AMPERE_OUTPUT_ROWS * TENSOR_PATH_AMPERE_OUTPUT_COLUMNS }, (_, index) => ({
+    row: Math.floor(index / TENSOR_PATH_AMPERE_OUTPUT_COLUMNS),
+    column: index % TENSOR_PATH_AMPERE_OUTPUT_COLUMNS,
+  }));
+  const gridX = (row: number, column: number) => phone
+    ? (row < TENSOR_PATH_AMPERE_LOCAL_ROWS ? 16 : 164) + column * 15
+    : 40 + column * 34;
+  const gridY = (row: number) => phone ? 90 + (row % TENSOR_PATH_AMPERE_LOCAL_ROWS) * 14 : 132 + row * 20;
+  const exampleCoordinateText = TENSOR_PATH_AMPERE_EXAMPLE_COORDINATES.map(({ row, column }) => `(${row},${column})`).join(' ');
+  const cellState = (row: number, column: number) => {
+    if (phase >= 3 && TENSOR_PATH_AMPERE_CD_LANE(row, column) === TENSOR_PATH_AMPERE_EXAMPLE_LANE) return 'value';
+    if (phase === 1 && TENSOR_PATH_AMPERE_EXAMPLE_ROWS.includes(row)) return 'rows';
+    if (phase === 2 && TENSOR_PATH_AMPERE_EXAMPLE_COLUMNS.includes(column)) return 'columns';
+    return 'idle';
+  };
+  const ruleState = (at: number) => phase < at ? 'waiting' : phase === at ? 'current' : 'complete';
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? captionZh : caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={8} />{/if}
+      {#if step === 0}
       {#if phone}
         <text x="8" y="20" class="title">{t('Wrong slot → another element', '放错位置 → 读成另一元素')}</text>
         <text x="8" y="34" class="title">{t('→ wrong result', '→ 结果出错')}</text>
@@ -194,6 +252,117 @@
       </g>
       {#if !phone}<text x="360" y="574" class="footnote" text-anchor="middle">{t('common instruction paths · some Blackwell modes read A from TMEM', '常见指令路径 · 部分 Blackwell 模式从 TMEM 读取 A')}</text>{/if}
       <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('common paths · Blackwell A can also use TMEM · no GPU ran', '常见路径 · Blackwell 的 A 也可在 TMEM · 未运行 GPU') : t('constructed map from the pinned source · no kernel or GPU ran', '依据固定来源构造对照 · 未运行 kernel 或 GPU')}</text>
+      {:else}
+        <text x={phone ? 8 : 20} y={phone ? 18 : 30} class="title">{phone ? t('Ampere C/D · owner lanes', 'Ampere C/D · 持有 lane') : t(`Ampere C/D · ${TENSOR_PATH_AMPERE_OUTPUT_VALUES} values, ${TENSOR_PATH_AMPERE_LANES} owner lanes`, `Ampere C/D · ${TENSOR_PATH_AMPERE_OUTPUT_VALUES} 个值，${TENSOR_PATH_AMPERE_LANES} 个持有 lane`)}</text>
+        <text x={phone ? 8 : 20} y={phone ? 34 : 52} class="label">{phone ? t('C/D owner map · number = lane ID', 'C/D 所有者图 · 数字 = lane ID') : t('C and D share this map; each grid number is a lane ID.', 'C 和 D 共用这张图；格中数字是 lane ID。')}</text>
+        {#if phase === FINAL_PHASE}
+          <g data-mech="next-ab" data-state="current" data-values="A=8;B=4"><text x={phone ? 8 : 20} y={phone ? 52 : 74} class="action">{actionText}</text></g>
+        {:else}
+          <text x={phone ? 8 : 20} y={phone ? 52 : 74} class="action">{actionText}</text>
+        {/if}
+
+        {#if phone}
+          {#each [0, 1] as half}
+            <text x={half === 0 ? 16 : 164} y="66" class="small">{half === 0 ? t('rows 0–7 · columns →', '第 0–7 行 · 列 →') : t('rows 8–15 · columns →', '第 8–15 行 · 列 →')}</text>
+            {#each Array(TENSOR_PATH_AMPERE_OUTPUT_COLUMNS) as _, column}
+              <text x={(half === 0 ? 16 : 164) + column * 15 + 7.5} y="80" class="small" text-anchor="middle">{column}</text>
+            {/each}
+          {/each}
+        {:else}
+          <text x="90" y="98" class="small">{t('column →', '列 →')}</text>
+          <text x="12" y="98" class="small">{t('row ↓', '行 ↓')}</text>
+          {#each Array(TENSOR_PATH_AMPERE_OUTPUT_COLUMNS) as _, column}
+            <text x={gridX(0, column) + 17} y="122" class="small" text-anchor="middle">{column}</text>
+          {/each}
+        {/if}
+        {#each Array(TENSOR_PATH_AMPERE_OUTPUT_ROWS) as _, row}
+          <text x={phone ? (row < TENSOR_PATH_AMPERE_LOCAL_ROWS ? 8 : 156) : 28} y={gridY(row) + (phone ? 10 : 14)} class="small" text-anchor="end">{row}</text>
+        {/each}
+        <g data-mech="cd-grid" data-state={phase === 0 ? 'current' : 'complete'} data-values={`${TENSOR_PATH_AMPERE_OUTPUT_ROWS}x${TENSOR_PATH_AMPERE_OUTPUT_COLUMNS};${TENSOR_PATH_AMPERE_LANES}lanes;${TENSOR_PATH_AMPERE_VALUES_PER_LANE}each`}>
+          {#each gridCells as { row, column }}
+            {@const state = cellState(row, column)}
+            {@const owner = TENSOR_PATH_AMPERE_CD_LANE(row, column)}
+            {@const isExample = owner === TENSOR_PATH_AMPERE_EXAMPLE_LANE}
+            <g data-owner={owner} data-coordinate={`${row},${column}`}
+              data-mech={isExample ? 'cd-value' : undefined} data-id={isExample ? `${row},${column}` : undefined}
+              data-state={isExample ? (phase < 3 ? 'waiting' : 'selected') : undefined}
+              data-values={isExample ? `${row},${column};lane=${owner}` : undefined}>
+              <rect x={gridX(row, column)} y={gridY(row)} width={phone ? 15 : 34} height={phone ? 14 : 20}
+                fill={state === 'idle' ? 'var(--panel)' : 'var(--accent-soft)'}
+                stroke={state === 'idle' ? 'var(--line)' : 'var(--accent)'} stroke-width={state === 'idle' ? 0.6 : 1.6} />
+              <text x={gridX(row, column) + (phone ? 7.5 : 17)} y={gridY(row) + (phone ? 10 : 14)} class="cellvalue" text-anchor="middle">{owner}</text>
+            </g>
+          {/each}
+        </g>
+
+        {#if !phone}
+          <g data-mech="group-rule" data-state={ruleState(1)} data-values={`${TENSOR_PATH_AMPERE_EXAMPLE_LANE}//${TENSOR_PATH_AMPERE_GROUP_SIZE}=${TENSOR_PATH_AMPERE_EXAMPLE_GROUP};rows=${TENSOR_PATH_AMPERE_EXAMPLE_ROWS.join(',')}`} class:current-field={phase === 1}>
+            <rect x="340" y="118" width="350" height="92" rx="9" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="354" y="139" class="boxtitle">{t(`GROUP · ${TENSOR_PATH_AMPERE_GROUP_SIZE} consecutive lanes`, `分组 · 每 ${TENSOR_PATH_AMPERE_GROUP_SIZE} 个连续 lane 一组`)}</text>
+            <text x="354" y="163" class="total">g = lane // {TENSOR_PATH_AMPERE_GROUP_SIZE}</text>
+            <text x="354" y="183" class="small">{t('// = whole groups, without the remainder', '// = 整组数，不要余数')}</text>
+            {#if phase >= 1}<text x="354" y="201" class="mono">{TENSOR_PATH_AMPERE_EXAMPLE_LANE} // {TENSOR_PATH_AMPERE_GROUP_SIZE} = {TENSOR_PATH_AMPERE_EXAMPLE_GROUP} → {t('rows', '行')} {TENSOR_PATH_AMPERE_EXAMPLE_ROWS.join(', ')}</text>{/if}
+          </g>
+          <g data-mech="position-rule" data-state={ruleState(2)} data-values={`${TENSOR_PATH_AMPERE_EXAMPLE_LANE}%${TENSOR_PATH_AMPERE_GROUP_SIZE}=${TENSOR_PATH_AMPERE_EXAMPLE_POSITION};columns=${TENSOR_PATH_AMPERE_EXAMPLE_COLUMNS.join(',')}`} class:current-field={phase === 2}>
+            <rect x="340" y="220" width="350" height="92" rx="9" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="354" y="241" class="boxtitle">{t('POSITION · place inside that group', '组内位置 · 在这一组里的第几个')}</text>
+            <text x="354" y="265" class="total">t = lane % {TENSOR_PATH_AMPERE_GROUP_SIZE}</text>
+            <text x="354" y="285" class="small">{t('% = remainder after whole groups', '% = 分完整组后剩下的个数')}</text>
+            {#if phase >= 2}<text x="354" y="303" class="mono">{TENSOR_PATH_AMPERE_EXAMPLE_LANE} % {TENSOR_PATH_AMPERE_GROUP_SIZE} = {TENSOR_PATH_AMPERE_EXAMPLE_POSITION} → {t('columns', '列')} {TENSOR_PATH_AMPERE_EXAMPLE_COLUMNS.join(', ')}</text>{/if}
+          </g>
+          <g data-mech="coordinate-rule" data-state={ruleState(3)} data-values={exampleCoordinateText} class:current-field={phase === 3}>
+            <rect x="340" y="322" width="350" height="70" rx="9" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="354" y="343" class="boxtitle">{t('THE TWO RULES TOGETHER', '两条规则合起来')}</text>
+            <text x="354" y="365" class="mono">{t('rows', '行')} = g, g + {TENSOR_PATH_AMPERE_LOCAL_ROWS} · {t('columns', '列')} = 2t, 2t + 1</text>
+            <text x="354" y="385" class="small">{t('(row, column) · same C/D map', '（行，列）· C 和 D 共用')}</text>
+            {#if phase >= 3}
+              <rect x="340" y="402" width="350" height="62" rx="9" fill="var(--panel)" stroke="var(--line)" />
+              <text x="354" y="426" class="total">lane {TENSOR_PATH_AMPERE_EXAMPLE_LANE} C/D: ({TENSOR_PATH_AMPERE_EXAMPLE_ROWS[0]},{TENSOR_PATH_AMPERE_EXAMPLE_COLUMNS[0]}) ({TENSOR_PATH_AMPERE_EXAMPLE_ROWS[0]},{TENSOR_PATH_AMPERE_EXAMPLE_COLUMNS[1]})</text>
+              <text x="354" y="450" class="total">({TENSOR_PATH_AMPERE_EXAMPLE_ROWS[1]},{TENSOR_PATH_AMPERE_EXAMPLE_COLUMNS[0]}) ({TENSOR_PATH_AMPERE_EXAMPLE_ROWS[1]},{TENSOR_PATH_AMPERE_EXAMPLE_COLUMNS[1]})</text>
+            {/if}
+          </g>
+          {#if phase >= 1}
+            <g data-mech="blue-key">
+              <rect x="40" y="466" width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x="60" y="477" class="tag">{t('blue = the row or column selection for lane 5', '蓝色 = lane 5 的行或列选择')}</text>
+            </g>
+          {/if}
+          <g>
+            {#if phase === FINAL_PHASE}
+              <text x="365" y="522" class="total" text-anchor="middle">{t(`Next · lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE} also owns A and B values`, `下一步 · lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE} 也持有 A、B 值`)}</text>
+              <text x="365" y="543" class="small" text-anchor="middle">{t('Their coordinate rules come next.', '下一页推导它们的坐标规则。')}</text>
+            {/if}
+          </g>
+        {:else}
+          {#if phase >= 1}
+            <g data-mech="blue-key">
+              <text x="232" y="52" class="tag">{t('blue', '蓝色')}</text>
+              <rect x="270" y="44" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+            </g>
+          {/if}
+          <g data-mech="group-rule" data-state={ruleState(1)} data-values={`${TENSOR_PATH_AMPERE_EXAMPLE_LANE}//${TENSOR_PATH_AMPERE_GROUP_SIZE}=${TENSOR_PATH_AMPERE_EXAMPLE_GROUP};rows=${TENSOR_PATH_AMPERE_EXAMPLE_ROWS.join(',')}`} class:current-field={phase === 1}>
+            <rect x="6" y="210" width="138" height="60" rx="7" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="14" y="223" class="boxtitle">{t(`GROUPS OF ${TENSOR_PATH_AMPERE_GROUP_SIZE}`, `每 ${TENSOR_PATH_AMPERE_GROUP_SIZE} 个一组`)}</text>
+            <text x="14" y="238" class="mono">g = lane // {TENSOR_PATH_AMPERE_GROUP_SIZE}</text>
+            <text x="14" y="252" class="small">{t('// = whole groups', '// = 整组数')}</text>
+            {#if phase >= 1}<text x="14" y="265" class="small">{TENSOR_PATH_AMPERE_EXAMPLE_LANE}//{TENSOR_PATH_AMPERE_GROUP_SIZE}={TENSOR_PATH_AMPERE_EXAMPLE_GROUP} → {t('rows', '行')} {TENSOR_PATH_AMPERE_EXAMPLE_ROWS.join(',')}</text>{/if}
+          </g>
+          <g data-mech="position-rule" data-state={ruleState(2)} data-values={`${TENSOR_PATH_AMPERE_EXAMPLE_LANE}%${TENSOR_PATH_AMPERE_GROUP_SIZE}=${TENSOR_PATH_AMPERE_EXAMPLE_POSITION};columns=${TENSOR_PATH_AMPERE_EXAMPLE_COLUMNS.join(',')}`} class:current-field={phase === 2}>
+            <rect x="156" y="210" width="138" height="60" rx="7" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="164" y="223" class="boxtitle">{t('POSITION IN GROUP', '组内位置')}</text>
+            <text x="164" y="238" class="mono">t = lane % {TENSOR_PATH_AMPERE_GROUP_SIZE}</text>
+            <text x="164" y="252" class="small">{t('% = remainder', '% = 余数')}</text>
+            {#if phase >= 2}<text x="164" y="265" class="small">{TENSOR_PATH_AMPERE_EXAMPLE_LANE}%{TENSOR_PATH_AMPERE_GROUP_SIZE}={TENSOR_PATH_AMPERE_EXAMPLE_POSITION} → {t('cols', '列')} {TENSOR_PATH_AMPERE_EXAMPLE_COLUMNS.join(',')}</text>{/if}
+          </g>
+          <g data-mech="coordinate-rule" data-state={ruleState(3)} data-values={exampleCoordinateText} class:current-field={phase === 3}>
+            <rect x="6" y="276" width="288" height="44" rx="7" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="14" y="289" class="mono">{t('rows', '行')} = g,g+{TENSOR_PATH_AMPERE_LOCAL_ROWS} · {t('cols', '列')} = 2t,2t+1</text>
+            <text x="14" y="303" class="small">{t('(row,column) · same map for C and D', '（行，列）· C 和 D 共用')}</text>
+            {#if phase >= 3}<text x="14" y="317" class="mono">lane {TENSOR_PATH_AMPERE_EXAMPLE_LANE}: {exampleCoordinateText}</text>{/if}
+          </g>
+        {/if}
+        <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('pinned m16n8k16 map · no GPU ran', '固定 m16n8k16 映射 · 未运行 GPU') : t('constructed from the pinned m16n8k16 C/D map · no instruction or GPU ran', '按固定的 m16n8k16 C/D 映射构造 · 未运行指令或 GPU')}</text>
+      {/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} {caption} {captionZh}
@@ -203,11 +372,13 @@
 <style>
   @media (min-width: 601px) {
     .mono, .boxtitle, .tag, .footnote { font-size: 12px; }
+    .cellvalue { font-size: 11px; }
   }
   @media (max-width: 600px) {
-    .canvas > svg { max-height: 390px; }
+    .canvas > svg { max-height: 400px; }
     .boxtitle, .mono, .tag, .small, .footnote { font-size: 10px; }
-    .title { font-size: 10.5px; }
+    .cellvalue { font-size: 10.5px; }
+    .title, .label { font-size: 10.5px; }
     .action { font-size: 11px; }
     .total { font-size: 12px; }
     :global(.controls .buttons > .chapter) { max-width: 132px; }

@@ -45,3 +45,58 @@ The data paths come from [Modern GPU Programming for ML Systems, “The Evolutio
 ### Next
 
 Step 2 stays on Ampere’s `16 × 8` result tile. It derives the four C/D coordinates owned by lane 5: `(1,2)`, `(1,3)`, `(9,2)` and `(9,3)`, then connects them to the 32-lane fragment map.
+
+## Step 2 · Lane 5’s four C/D values
+
+> **In one line:** Lane 5’s group selects rows 1 and 9, and its position within that group selects columns 2 and 3, producing four C/D coordinates.
+
+### On the stage
+
+- The `16 × 8` grid contains one cell for each of the 128 C/D values. The number inside a cell is the ID of the lane that owns that value. C and D use the same owner map. Row numbers run down the left edge and column numbers run across the top. The phone shows the same cells as two 8-row grids, rows 0–7 and rows 8–15, without changing any owner or coordinate.
+- The first rule puts every four consecutive lanes into one group. On the stage, `g = lane // 4`, where `//` gives the whole-group count without the remainder. Substituting lane 5 gives `5 // 4 = 1`. Group 1 owns rows 1 and `1 + 8 = 9`; the blue row selection marks those two rows.
+- The second rule finds the lane’s position inside its four-lane group. On the stage, `t = lane % 4`, where `%` gives the remainder after complete groups. Substituting lane 5 gives `5 % 4 = 1`. Position 1 owns the adjacent columns `2 × 1 = 2` and `2 × 1 + 1 = 3`; the blue column selection marks those two columns.
+- The general coordinate rule remains visible with the grid; on phones it sits below the two 8-row grids. The rows are `g` and `g + 8`, while the columns are `2t` and `2t + 1`. Each coordinate is written as `(row, column)`. At the intersection of the selected rows and columns, the same four cells change to blue and the answer appears: lane 5 owns `(1,2)`, `(1,3)`, `(9,2)` and `(9,3)` for both C and D.
+- The animation keeps the grid and both general rules in place while it substitutes the group, substitutes the position, then reveals their intersection. The final frame retains the rules, selected cells and coordinates. Reduced motion displays this complete mapping immediately.
+- The closing line stays on lane 5 and asks for its eight A values and four B values. Their coordinate rules are not shown on this slide.
+
+### Formula and symbols
+
+$$g=l\mathbin{//}4,\qquad t=l\bmod4$$
+
+$$\operatorname{rows}(l)=\{g,g+8\},\qquad \operatorname{columns}(l)=\{2t,2t+1\}$$
+
+$$F(l)=\{(g,2t),(g,2t+1),(g+8,2t),(g+8,2t+1)\}$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $l$ | The lane ID whose four C/D values we want | The example uses lane 5 |
+| $g$ | The lane’s four-lane group | $g=l\mathbin{//}4$ on the stage |
+| $t$ | The lane’s position inside that group | $t=l\bmod4$ on the stage |
+| $//$ | Whole groups, discarding the remainder | The stage’s `whole groups` gloss |
+| $\bmod$ | The remainder after complete groups | The stage’s `remainder` gloss |
+| $8$ | The row offset between a group’s two rows | Half of the tile’s 16 rows |
+| $F(l)$ | The four `(row,column)` coordinates owned by lane $l$ | The coordinate card on the stage |
+
+### The numbers on the stage
+
+For $l=5$:
+
+$$g=5\mathbin{//}4=1,\qquad t=5\bmod4=1$$
+
+$$\operatorname{rows}(5)=\{1,1+8\}=\{1,9\}$$
+
+$$\operatorname{columns}(5)=\{2\times1,2\times1+1\}=\{2,3\}$$
+
+$$F(5)=\{(1,2),(1,3),(9,2),(9,3)\}$$
+
+The grid provides a second way to check the result: each of those four cells contains owner ID 5. Across the whole grid, each lane ID appears four times, so $32\times4=128$ values are accounted for exactly once.
+
+### Source and scope
+
+The mapping comes from [Modern GPU Programming for ML Systems, “A Concrete Fragment Mapping”](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_layout_generations/index.md#a-concrete-fragment-mapping), pinned at commit `3a24144defa6da03d4ab8a1dfcf513b18007d15f`. It specifies `mma.sync.aligned.m16n8k16`, eight four-lane groups, rows $g$ and $g+8$, and columns $2t$ and $2t+1$. The worked lane-5 coordinates are the same four coordinates shown on this slide.
+
+**Not expanded in this deep dive:** the A and B fragment mappings, packed 32-bit registers, `ldmatrix`, matrix descriptors, asynchronous completion and performance. The closing question names the A and B value counts, but this slide does not derive their coordinates. No instruction, kernel, model or GPU ran.
+
+### Next
+
+Step 3 keeps lane 5 and derives its eight A coordinates and four B coordinates, then shows how `ldmatrix` places shared-memory values into the required register fragments.

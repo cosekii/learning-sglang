@@ -1,3 +1,17 @@
+## lane k2 · 2026-12-13 22:26 · ML Systems Ch.47 Step 2：用行列规则推出 lane 5 的四个 C/D 值
+
+- **起点与范围**：HEAD＝`8f033013`，工作树干净；只做 direction.md 指定的 Ch.47 Step 2，Step 1 不改写，章节保持 `ready:false`。来源固定为 `mlc-ai/modern-gpu-programming-for-mlsys@3a24144defa6da03d4ab8a1dfcf513b18007d15f` 的 `chapter_layout_generations/index.md`「A Concrete Fragment Mapping」。没有新增／关闭协调 finding。
+- **舞台与动画**：128 格写出每格的 owner lane；`g = lane // 4` 选行，`t = lane % 4` 选列。逐相代入 lane 5 后，蓝色数量从 0→16（第 1、9 行）→32（第 2、3 列）→4（四个交点），最终得到 `(1,2)`、`(1,3)`、`(9,2)`、`(9,3)`。手机把同一记录排成第 0–7 行与第 8–15 行两张八行网格，owner 和坐标不变；末相保留两条规则、四个交点与下一步 A/B 问题。减少动态效果直接显示完整因果链。
+- **数字与文案**：分组、行偏移、lane 5 的行列和坐标都由 `src/ml-sys/numbers.ts` 推导；自检逐格验证 32 个 lane 各持有 4 个值。中文舞台统一用「行／列」，不出现未解释的 `rows／columns／cols`。双语 deep、MDX 出处、`docs/z2s-map.md` 和 transcript 已同步；下一步是 Step 3 的 A/B fragment 与 `ldmatrix`，尚未制作。
+- **独立复审**：专用 reviewer 因配置模型不存在而未运行；改用 general 只读复审。首轮指出中文混用 `rows／columns／cols`，已修六处并澄清手机 deep 的位置描述；同一 reviewer 复验为机械与中文文本冷读通过，无剩余 scoped blocker。这是源码／DOM 复审，不是协调 verdict。
+- **作者评分卡（scoped，非协调 verdict）**：R1–R6 **12/12**，原十二项 **24/24**，内容洞 **0**、最终显示洞 **0**。R1 复述：「lane 5 先找到第 1 组和组内位置 1，选出第 1、9 行与第 2、3 列，四个交点就是它的 C/D 值。」英文与中文文本冷读均通过；真人儿童冷读未运行。
+- **机制矩阵**：最终 `.bot/out/ml47-audit-final-r2/report-s2.json` 为 **13 stage entries、57 stage states、8 deep entries、2 reduced states，M=1/S=0/F=0/X=0、failures=[]**；桌面／手机最低可见 SVG 字号 **10.609557／10.760416 CSS px**，手机 controls 最大 bottom **818.5625 < 844**。直接打开与 Step 1→2 入口都覆盖；128 格 owner 逐格验算，drawer 的公式、表格、焦点和横溢检查全过。Step 1 回归为 **10／42／8／2、failures=[]**。
+- **负控与硬门**：`NEGATIVE=1` 把 lane 5 的期望数故意改为 3，13 个入口均在五相检出实际 4，审计非零退出。`npm run build` **137 页**；transcript 连跑两次同 SHA-256 `b57ac4662f38709e25da9743c0aad748918752e52712965772cf806521034188` 且无 flag；英文整章与中文 Step 2 的 360／390／430 px mobile、Step 2 readability、deep-check、zh-check、`git diff --check` 全过。临时 `ready:true` 已还原，`transcript/README.md` 无 diff，第 1 本受保护路径零 diff。
+- **图像边界**：`qwen2.5vl:7b` 对英文桌面、中文手机和两个中间相未报重叠／出框／小字，但把中文手机蓝格数量误读为八格；该语义读数不采用，蓝格以实时 DOM 的 0→16→32→4→4 为准。本模型不能直接读 PNG，真人目检、真实儿童冷读和真实指令／GPU 验证均未运行。
+- **证据与剩余**：代表图 `.bot/out/ml47-audit-final-r2/s2-zh-390-direct-final.png`，VLM 原始答在 `.bot/out/ml47-audit-final/vlm.json`。本轮把指向协调 checkout 的 `node_modules` 符号链接换成本地 `npm ci`，package 文件未变。Ch.47 仍为草稿；下一单元只做 Step 3。
+- **提交**：`[k2] Map Ampere C/D values to their owner lanes`（本步组件、共享数字、双语 deep、MDX、transcript、审计和本报告），推 `origin/tutorials`。
+
+
 ## lane d · 2026-12-13 21:36 · Ch.44 `notes` Step 2：把「听写不是笔记」写上台，补 History 与光标的大白话，冷读英文 Q1 读对
 
 - **起点**：HEAD＝`b6417c84`，工作树干净。上一单元剩余：EN 冷读把「听写什么时候写历史」读反，R3 未满；本轮只改 Ch.44 Step 2，`ready` 保持 `false`。
