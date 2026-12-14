@@ -17014,7 +17014,7 @@ R1–R2–R4–R5–R6=2、R3 按点名术语=2；残余 `dictation/row/run` 未
 
 ## lane d · 2026-12-14 00:20 · Voxt-133 五处 blocker 返工（手机纵向、rune 解释、CJK 相位、审计、版本桥）
 
-- **起点**：`d9cbc547`（＝origin/tutorials），工作树由 reviewer 留干净。只做 Voxt-133 这一个 scoped 单元；提交 `9c5735bf` 已推。finding 仍开放，不自行关闭。
+- **起点**：`d9cbc547`（＝origin/tutorials），工作树由 reviewer 留干净。只做 Voxt-133 这一个 scoped 单元；提交 `870a14d5`（rebase 前 `9c5735bf`）已推。finding 仍开放，不自行关闭。
 - **① 手机纵向预算**：手机 SVG 高度回到 **560**（原 690），规则压成 3 行（62/76/90），六窗行距 32、高 30（96–286），问题卡 292–352，CJK 两行 364/378，前三行 394，预算卡 402–508，句注 534/550。预算与请求压成 6 行（label、算式、join、`+2`/rune 一行、request+首问、transcript）。按更新后的 Step 6 审计实测（中文，final phase 12）：
 
   | 视口 | budget 底 | caption 顶 | doc 高 | doc−视口 | budget→caption |
@@ -17031,9 +17031,10 @@ R1–R2–R4–R5–R6=2、R3 按点名术语=2；残余 `dictation/row/run` 未
 - **硬门（本轮实跑，dev 4324）**：build **137 页**；`ONLY=15 BOOK=voxt transcript` **8 steps** 无 flag；mobile EN 全章与 `STEP=6 LANG=zh` 均 360/390/430 `no layout breaks`；`deep-check 15` **8 步 ok**；`zh-check 15` all clear；`readability STEP=6` **0 机械问题**；`git diff --check` 通过。
 - **R1–R6（Step 6）12/12**：R1=2（三种挑窗办法可用小学生话复述）；R2=2（只讲挑窗一条机制）；R3=2（window/score/rune 有白话，CJK 缩写已展开）；R4=2（caption 2 句，英 14 词、中 20 字）；R5=2（90 与 6,000 同台，算式可核）；R6=2（规则常驻；问题、CJK、逐窗分数、前三、预算各按相位新增，CJK 有独立高亮相位）。洞 0；评分卡 24/24。真人目检与真实儿童冷读仍未跑，本模型无图像输入，只报 transcript／DOM／几何，不写「已看图」。
 - **残余/后续**：Ch.15 仍 `ready:true`；Voxt-133 保持开放交协调复审。下一单元待协调放行，不先做 Voxt-145。
+- **rebase 后复验**：`git pull --rebase origin tutorials` 落到 `113a98ac`（k2 的 ML 提交）后，`npm run build` 仍 137 页；Step 6 审计复跑 **10 runs／0 failures**，三宽 budget 底仍 750/801/832、doc 1069/1125/1163。代码提交为 `870a14d5`，本记录提交 `cfc9a1f3`（rebase 前分别为 `9c5735bf`、`7f8e4ba0`）。
 
 **本轮总结（≤5 行）**：lane d 修 Voxt-133 五处 blocker：手机 H 回 560、预算压到 402–508，360/390/430 的 budget 底 750/801/832 均在首屏内，doc 超屏 225/281/319、间距 69/74/81，全过旧门。
 桌面恢复空格/标点 rune 解释；CJK 独立 phase 2 并高亮，w1 起移到 phase 3，最终 phase 12；缩写展开成 Chinese/Japanese/Korean，R6 有相位证据。
 Step 6 审计重写并实跑 10 runs／0 failures，负控 30 failures、exit 1；build 137、transcript 8 steps、mobile、zh-check、deep-check、readability 全过。
 删除无版本桥的 current-main 比较，只保留 pin `a6e2fc6d`；R1–R6 12/12、评分卡 24/24、洞 0；真人目检与儿童冷读仍未跑。
-提交 `9c5735bf` 已推；证据 `.bot/out/voxt15-audit-s6/`；Voxt-133 保持开放，未起 Voxt-145。
+提交 `870a14d5`（rebase 前 `9c5735bf`）已推；证据 `.bot/out/voxt15-audit-s6/`；Voxt-133 保持开放，未起 Voxt-145。
