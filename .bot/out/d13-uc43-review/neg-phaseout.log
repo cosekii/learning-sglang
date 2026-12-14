@@ -1,0 +1,12 @@
+captured en-desktop step 1 [en]
+file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:24
+const assert = (c, m) => { assertCount++; if (!c) throw new Error('ASSERT ' + m); };
+                                                        ^
+
+Error: ASSERT phase0 no outcome en-desktop-s2
+    at assert (file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:24:57)
+    at checkPhases (file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:87:5)
+    at file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:161:5
+
+Node.js v26.12.0
+phaseout exit=1

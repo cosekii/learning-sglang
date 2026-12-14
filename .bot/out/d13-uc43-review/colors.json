@@ -298,7 +298,7 @@
     },
     {
       "tag": "text",
-      "text": "also -beta.N / -beta.YYYYMMDD.N",
+      "text": "also -beta.N / -beta.YYYYMMDD.N if Beta ",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
@@ -668,7 +668,7 @@
     },
     {
       "tag": "text",
-      "text": "也留 -beta.N / -beta.YYYYMMDD.N",
+      "text": "也留 -beta.N / -beta.YYYYMMDD.N（Beta 开着）",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
@@ -924,20 +924,20 @@
     },
     {
       "tag": "text",
-      "text": "voxt-v2.0.5 · draft ✗",
+      "text": "✗ voxt-v2.0.5 · draft",
       "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "voxt-v2.0.4-beta.1 · beta ✗",
+      "text": "✗ voxt-v2.0.4-beta.1 · beta",
       "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "voxt-v2.0.4 · release ✓",
-      "fill": "rgb(47, 91, 234)",
+      "text": "voxt-v2.0.4 · release",
+      "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
@@ -960,7 +960,7 @@
     },
     {
       "tag": "text",
-      "text": "also -beta.N / -beta.YYYYMMDD.N",
+      "text": "also -beta.N / -beta.YYYYMMDD.N if Beta ",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
@@ -1222,20 +1222,20 @@
     },
     {
       "tag": "text",
-      "text": "voxt-v2.0.5 · 草稿 ✗",
+      "text": "✗ voxt-v2.0.5 · 草稿",
       "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "voxt-v2.0.4-beta.1 · beta ✗",
+      "text": "✗ voxt-v2.0.4-beta.1 · beta",
       "fill": "rgb(220, 38, 38)",
       "stroke": "none"
     },
     {
       "tag": "text",
-      "text": "voxt-v2.0.4 · 正式 ✓",
-      "fill": "rgb(47, 91, 234)",
+      "text": "voxt-v2.0.4 · 正式",
+      "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
@@ -1258,7 +1258,7 @@
     },
     {
       "tag": "text",
-      "text": "也留 -beta.N / -beta.YYYYMMDD.N",
+      "text": "也留 -beta.N / -beta.YYYYMMDD.N（Beta 开着）",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },

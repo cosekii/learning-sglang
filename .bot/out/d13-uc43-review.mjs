@@ -17,6 +17,7 @@ const configs = [
 const steps = [1, 2];
 const texts = {};
 const colors = {};
+const phaseTexts = {};
 
 const ACC = 'rgb(47, 91, 234)', EOS = 'rgb(220, 38, 38)', MUT = 'rgb(122, 119, 111)';
 let assertCount = 0;
@@ -48,8 +49,8 @@ function checkStep(s, k) {
     assert(!rects.some((r) => r.fill === 'rgb(227, 234, 255)'), `s1 outcome bar must be neutral (blue = route only) ${k}`);
   } else {
     const reds = list.filter((x) => x.f === EOS);
-    assert(reds.some((x) => /draft → dropped|草稿 → 丢掉|\bdraft ✗|草稿 ✗/.test(x.t)), `s2 draft dropped red ${k}`);
-    assert(reds.some((x) => /beta → dropped|beta → 丢掉|\bbeta ✗/.test(x.t)), `s2 beta dropped red ${k}`);
+    assert(reds.some((x) => /draft → dropped|草稿 → 丢掉|✗[^\n]*(draft|草稿)/.test(x.t)), `s2 draft dropped red ${k}`);
+    assert(reds.some((x) => /beta → dropped|beta → 丢掉|✗[^\n]*beta/.test(x.t)), `s2 beta dropped red ${k}`);
     const win = find(list, /wins:? ?2\.0\.4|留下：2\.0\.4|最高者胜：2\.0\.4/);
     assert(win && win.f === (process.env.NEG === '1' ? EOS : ACC), `s2 winner colour=${win && win.f} ${k}`);
     const older = find(list, /voxt-v1\.16\.3 · (older|更旧)/);
@@ -64,6 +65,30 @@ function checkStep(s, k) {
     assert(stage2.some((x) => /two( parts)?: voxt-v2\.0 ✗|两部分：voxt-v2\.0 ✗/.test(x)), `s2 two-number rejected text ${k}`);
     assert(colors[k].some((e) => e.tag === 'tspan' && /two( parts)?: voxt-v2\.0 ✗|两部分：voxt-v2\.0 ✗/.test(e.text) && e.fill === EOS), `s2 two-number rejected red ${k}`);
     assert(stage2.some((x) => /-beta\.N (or|\/) -beta\.YYYYMMDD\.N|-beta\.N (或|\/) -beta\.YYYYMMDD\.N/.test(x)), `s2 beta forms ${k}`);
+  }
+}
+
+// Every phase must show the same reveal order as desktop: a middle phase that loses it fails here.
+function checkPhases(s, k, phases) {
+  const has = (p, re) => phases[p].stage.some((x) => re.test(x));
+  const winner = (p) => has(p, /wins:? ?2\.0\.4|最高者胜：2\.0\.4|留下：2\.0\.4/);
+  const draftGone = (p) => has(p, /✗[^\n]*(draft|草稿)/);
+  const betaGone = (p) => has(p, /✗[^\n]*beta/);
+  if (s === 1) {
+    const cards = (p) => has(p, /YOU ASK|你点的时候/) && has(p, /ONCE A DAY|每天一次/);
+    const result = (p) => has(p, /newer( version)? found|有新版本/);
+    assert(!cards(0), `phase0 no check cards ${k}`);
+    assert(!cards(1), `phase1 no check cards ${k}`);
+    assert(cards(2), `phase2 check cards appear ${k}`);
+    assert(!result(2), `phase2 no result yet ${k}`);
+    assert(result(3), `phase3 result appears ${k}`);
+    for (const p of [0, 1, 2, 3]) assert(phases[p].marks >= 1, `s1 route arrow shown in phase ${p} ${k}`);
+  } else {
+    assert(!draftGone(0) && !betaGone(0) && !winner(0), `phase0 no outcome ${k}`);
+    assert(has(0, /^· (draft|草稿|voxt-v2\.0\.5)/), `phase0 pending marks ${k}`);
+    assert(draftGone(1) && !betaGone(1) && !winner(1), `phase1 draft only ${k}`);
+    assert(draftGone(2) && betaGone(2) && !winner(2), `phase2 draft and beta ${k}`);
+    for (let p = 3; p < phases.length; p++) assert(winner(p), `phase${p} winner stays ${k}`);
   }
 }
 
@@ -87,19 +112,33 @@ for (const c of configs) {
       await sleep(80);
     }
     if (!onStep) throw new Error(`hydration/step mismatch for ${c.tag} step ${s}`);
-    await sleep(140);
-    writeFileSync(`${out}/${c.tag}-s${s}-early.png`, await page.screenshot());
-    // EVAL: require the final phase; never accept a non-final capture.
-    let atFinal = false;
-    for (let i = 0; i < 120; i++) {
-      const ph = await page.evaluate(`(()=>{const v=document.querySelector('.viz');return v?[+v.dataset.animationPhase,+v.dataset.animationFinalPhase]:[-1,-1]})()`);
-      if (ph[0] === ph[1] && ph[1] >= 0) { atFinal = true; break; }
-      await sleep(120);
+    const readPhase = async () => page.evaluate(`(()=>{const cap=document.querySelector('.caption');const v=document.querySelector('.viz');const svg=[...document.querySelectorAll('.viz svg text')].map(t=>t.textContent.trim()).filter(Boolean);const marks=document.querySelectorAll('.viz svg line[marker-end]').length;return {caption:cap?cap.innerText.trim():'',stage:svg,marks,phase:v?+v.dataset.animationPhase:null,final:v?+v.dataset.animationFinalPhase:null};})()`);
+    const first = await readPhase();
+    const finalPhase = first.final;
+    if (!(finalPhase >= 0)) throw new Error(`no final phase for ${c.tag} step ${s}`);
+    // EVAL: capture every phase in order, not only early/final — a middle phase can lose its reveal.
+    const phaseData = [];
+    for (let p = 0; p <= finalPhase; p++) {
+      let hit = false;
+      for (let i = 0; i < 400; i++) {
+        const st = await readPhase();
+        if (st.phase === p) {
+          hit = true;
+          if (p === 0) writeFileSync(`${out}/${c.tag}-s${s}-early.png`, await page.screenshot());
+          phaseData.push(st);
+          break;
+        }
+        await sleep(40);
+      }
+      if (!hit) throw new Error(`missed phase ${p} for ${c.tag} step ${s}`);
     }
-    if (!atFinal) throw new Error(`never reached final phase for ${c.tag} step ${s}`);
-    await sleep(160);
+    // Settle on the final phase again for the final screenshot and computed colours.
+    for (let i = 0; i < 400; i++) { const st = await readPhase(); if (st.phase === finalPhase) break; await sleep(40); }
+    await sleep(140);
     writeFileSync(`${out}/${c.tag}-s${s}-final.png`, await page.screenshot());
-    texts[`${c.tag}-s${s}`] = await page.evaluate(`(()=>{const cap=document.querySelector('.caption');const svg=[...document.querySelectorAll('.viz svg text')].map(t=>t.textContent.trim()).filter(Boolean);return {caption:cap?cap.innerText.trim():'',stage:svg};})()`);
+    const last = phaseData[finalPhase];
+    texts[`${c.tag}-s${s}`] = { caption: last.caption, stage: last.stage };
+    phaseTexts[`${c.tag}-s${s}`] = phaseData.map((d) => ({ phase: d.phase, marks: d.marks, stage: d.stage }));
     colors[`${c.tag}-s${s}`] = await page.evaluate(`(()=>[...document.querySelectorAll('.viz svg text, .viz svg tspan, .viz svg rect')].map(e=>{const s=getComputedStyle(e);return {tag:e.tagName,text:(e.textContent||'').trim().slice(0,40),fill:s.fill,stroke:s.stroke};}))()`);
     const capText = texts[`${c.tag}-s${s}`].caption;
     const hasCJK = /[\u3400-\u9fff]/.test(capText);
@@ -107,6 +146,9 @@ for (const c of configs) {
     if (c.lang === 'zh' && !hasCJK) throw new Error(`non-Chinese caption for ${c.tag} step ${s}: ${capText}`);
     // Negative controls break one captured stage fact each; the matching assertion must then exit non-zero.
     const key = `${c.tag}-s${s}`;
+    if (process.env.NEG === 'phasecards') phaseTexts[key].forEach((d) => { d.stage = d.stage.filter((x) => !/YOU ASK|你点的时候|ONCE A DAY|每天一次/.test(x)); });
+    if (process.env.NEG === 'phaseout') if (phaseTexts[key][0]) phaseTexts[key][0].stage.push('✗ voxt-v2.0.5 · draft');
+    if (process.env.NEG === 'arrow') phaseTexts[key].forEach((d) => { d.marks = 0; });
     if (process.env.NEG === 'download') texts[key].stage = texts[key].stage.filter((x) => !/you download: yes|你下载：可以/.test(x));
     if (process.env.NEG === 'shape') texts[key].stage = texts[key].stage.filter((x) => !/three( numbers)?: voxt-v2\.0\.4 ✓|三个(数字)?：voxt-v2\.0\.4 ✓/.test(x));
     if (process.env.NEG === 'two') {
@@ -116,6 +158,7 @@ for (const c of configs) {
       colors[key] = colors[key].map((e) => (e.tag === 'tspan' && /two|两个/.test(e.text) ? { ...e, fill: 'rgb(120, 119, 111)' } : e));
     }
     checkStep(s, `${c.tag}-s${s}`);
+    checkPhases(s, `${c.tag}-s${s}`, phaseTexts[`${c.tag}-s${s}`]);
     console.log(`captured ${c.tag} step ${s} [${c.lang}]`);
   }
   page.close();

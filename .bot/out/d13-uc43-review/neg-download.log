@@ -1,11 +1,11 @@
-file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:23
+file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:24
 const assert = (c, m) => { assertCount++; if (!c) throw new Error('ASSERT ' + m); };
                                                         ^
 
 Error: ASSERT s1 download line en-desktop-s1
-    at assert (file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:23:57)
-    at checkStep (file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:39:5)
-    at file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:118:5
+    at assert (file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:24:57)
+    at checkStep (file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:40:5)
+    at file:///Volumes/Dev/shuohuang/code/hmz-work/ls-d-1213-165818/.bot/out/d13-uc43-review.mjs:160:5
 
 Node.js v26.12.0
 download exit=1

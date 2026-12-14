@@ -1,7 +1,27 @@
+## lane d · 2026-12-13 17:52 · Ch.43 Steps 1–2：手机恢复逐相揭示与路线箭头，Step 2 用待定点，探针按每一相断言；冷读 Q2 仍不完整
+
+- **起点**：`d26b6144`。本轮只改 Ch.43 Steps 1–2 的组件、双语 deep 的同步句、探针／几何测试与报告；Ch.43 保持 `ready:false`，不转 Ch.44。
+- **第 1 条（手机逐相揭示）**：手机 Step 1 的 `YOU ASK`／`ONCE A DAY` 恢复为 `{#if phase >= 2}`，与桌面同序；phase 0–1 不出现，phase 2 出现，phase 3 才出结果条。探针不再只拍早／末两相：现在按 `data-animation-phase` 顺序逐相采集（Step 1 四相、Step 2 七相），并断言 phase0／1 无卡片、phase2 有卡片、phase3 有结果；`NEG=phasecards` 删掉 phase2 卡片 → **exit=1**（`neg-phasecards.log`）。
+- **第 2 条（手机路线箭头）**：手机 Step 1 恢复 build → GitHub 的短箭头（`line` + `#ucArrow`，y132→144，始终可见）。探针在每一相断言存在带 `marker-end` 的线；`NEG=arrow` 清零该计数 → **exit=1**（`neg-arrow.log`）。aria 与双语 deep 的「一支箭头、两条路到清单」重新对两个视口都成立。
+- **第 3 条（手机 Step 2 待定与逐相结果）**：手机清单行改为 phase 0 显示 `· voxt-v2.0.5 · draft` / `· voxt-v2.0.4-beta.1 · beta`，draft 在 phase 1 变红打 `✗`，beta 在 phase 2 变红打 `✗`，release 行不预打勾；winner 行 phase 3 出现。逐相断言：phase0 无结果且有待定点、phase1 只有 draft 打叉、phase2 draft+beta 打叉、phase3–6（本章 7 相）winner 一直在；`NEG=phaseout` 往 phase0 塞一个 `✗` → **exit=1**（`neg-phaseout.log`）。
+- **第 4 条（beta 形状与冷读）**：舞台把条件写全：`keeps: voxt-vX.Y.Z`、`also -beta.N / -beta.YYYYMMDD.N if Beta on`、`three numbers: voxt-v2.0.4 ✓`、`two parts: voxt-v2.0 ✗`。同一七问、同一 `qwen3:30b` 非引导 prompt 重跑并保留原文：EN 与 ZH 的 Q1、Q4 都答对；**Q2 两语言仍只答 `voxt-vX.Y.Z`，漏两种 beta 后缀**，如实记未完成。图片代理 `qwen2.5vl:7b` 的 #4 为 **2 Yes / 6 No**，没有可信人工或图像复审；#4 继续开放。
+- **第 5 条（证据与清理更正）**：17:40 段的 caption 最高值与清理说法已改：committed `geometry.json` 的 caption 顶最大 **645.75**、controls 底最大 **843.92**、文档高最大 **896**；正文不再暗示整页塞进 844。17:40 的 pid 92424 实际未停，由复审方停掉；本轮收尾后用 `lsof`／`pgrep` 核实无 4324 监听、无本树 astro dev、无本 fence Chrome worker，再写报告。
+- **断言与负控**：探针 **132 条**断言；负控 8 个逐一命中预期并 exit=1：`NEG=1`（winner 颜色）、`download`、`shape`、`two`、`phasecards`、`phaseout`、`arrow`，以及几何 `NEG=1`（caption 上限）。早／末截图仍保存，但结论不再依赖两相截图。
+- **硬门（临时 `ready:true`，跑完恢复；`git diff src/voxt/chapters.ts` 为零、`transcript/README.md` 已还原）**：build **136 页**；transcript **6 steps、0 flag**；`STEP=1`／`STEP=2 readability` **ok、0**；`deep-check 43` **ok**；`zh-check 43` **all clear**；`ONLY=43 mobile` 与 `STEP=1`／`STEP=2 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；12 组几何全过；`git diff --check` 通过。
+- **环境**：本轮 dev server 10206 已停；`lsof -nP -iTCP:4324` 无输出、本树无 astro dev、无本 fence Chrome。
+- **提交**：`[d] Restore update-checks' phone phase reveals and assert every phase`（组件、双语 deep、生成 transcript、探针／几何证据、本报告），推 `origin/tutorials`。
+- **剩余**：冷读 Q2（两种 beta 后缀）两语言仍不完整；视觉 #4 六组 No、#5 代理仍不可作证；真人冷读与人工 PNG 目检未跑；Ch.43 保持 `ready:false`，继续本单元返工。
+
+**本轮总结（≤5 行）**：lane d 恢复 Ch.43 手机 Step 1 的逐相揭示（phase 2 出两张检查卡、phase 3 出结果）和 build→GitHub 短箭头；Step 2 手机改为 `·` 待定，draft 在 phase 1、beta 在 phase 2 各自打叉，phase 3 才出 winner。
+探针改为逐相采集并断言（Step 1 四相、Step 2 七相），共 132 条；phasecards／phaseout／arrow／download／shape／two／winner 与几何 NEG 共 8 个负控全部 exit=1。
+舞台写全 `also -beta.N / -beta.YYYYMMDD.N if Beta on`；同一七问冷读重跑，EN／ZH 的 Q1、Q4 对，Q2 仍漏两种 beta 后缀，如实记未完成。
+更正 17:40 的数字与清理：caption 最大 645.75、controls 843.92、文档最高 896；92424 当时未停由复审方停掉，本轮用 lsof／pgrep 复核无残留。
+build 136、transcript 6 步 0 flag、readability 两步 0、deep／zh、三宽 mobile、12 组几何全过；视觉 #4 仍开，Ch.43 保持 `ready:false`；已推新 `[d]` 提交。
+
 ## lane d · 2026-12-13 17:40 · Ch.43 Steps 1–2 复审五条：手机纵向预算进 844、deep 跨视口一致、tag 完整形状、断言与负控、冷读 Q2 如实记未完成
 
 - **起点**：`f9723433`。本轮只改 Ch.43 Steps 1–2 的组件、双语 deep、探针与本地几何测试；Ch.43 保持 `ready:false`，不转 Ch.44。
-- **第 1 条（手机纵向预算，EVAL 167）**：手机 Step 1 把两张检查卡并排、去掉重复脚注；Step 2 合成一张清单（每行带 `✗`／`✓` 状态），不再上下叠两个大框。两个手机场景从 `H=600／560` 收到 **294**。360／390／430 × EN／ZH × Steps 1–2 共 12 组终相实测（`.bot/out/d13-uc43-review/geometry.json`）：caption 顶最高 **660.0**、controls 底最高 **843.9**、可见最小 SVG 字号 **11.0 CSS px**；`uc43-geometry.mjs` 对 SVG 底、caption 顶、controls 底、字号逐组断言，`NEG=1` 把 caption 上限改成 400 → **exit=1**（`neg-geometry.log`）。
+- **第 1 条（手机纵向预算，EVAL 167）**：手机 Step 1 把两张检查卡并排、去掉重复脚注；Step 2 合成一张清单（每行带 `✗`／`✓` 状态），不再上下叠两个大框。两个手机场景从 `H=600／560` 收到 **294**。360／390／430 × EN／ZH × Steps 1–2 共 12 组终相实测（`.bot/out/d13-uc43-review/geometry.json`）：caption 顶最高 **645.75**、controls 底最高 **843.92**、可见最小 SVG 字号 **11.0000 CSS px**；文档高最高 **896 px**（整页比 844 高，滚动存在；舞台、caption 与 controls 在首屏内）；`uc43-geometry.mjs` 对 SVG 底、caption 顶、controls 底、字号逐组断言，`NEG=1` 把 caption 上限改成 400 → **exit=1**（`neg-geometry.log`）。
 - **第 2 条（deep 跨视口）**：原先 deep 只写桌面卡片的 `you download the dmg: yes`，手机没有这句。现在桌面与手机卡片都写 **`app installs: no` + `you download: yes`**，手机结果条仍写 `newer found: you download its dmg`；EN／ZH deep 的 On the stage 同时点名桌面与手机这两处，不再把桌面字段说成每个视口都有。
 - **第 3 条（tag 完整形状与冷读 Q2）**：舞台现在直接写 **`keeps: voxt-vX.Y.Z`**、**`also -beta.N / -beta.YYYYMMDD.N`**、`three numbers: voxt-v2.0.4 ✓` / `two parts: voxt-v2.0 ✗`（桌面与手机同口径）。按同一七问、同一 `qwen3:30b` 非引导 prompt 重跑一次并保留原文：
   - EN：Q1「cannot download automatically / cannot install by itself」仍混；Q2 只答 `voxt-vX.Y.Z`，**漏 beta 后缀**；Q4「Yes…but only two parts, not kept」自相矛盾。
@@ -10,7 +30,7 @@
 - **第 4 条（断言与负控）**：探针断言 **76 条**（原 52）。新增：四个视口都断言 `you download: yes`／`你下载：可以` 与结果条下载句；`keeps: voxt-vX.Y.Z`、`also -beta.N / -beta.YYYYMMDD.N`、`three numbers: voxt-v2.0.4 ✓`、`two parts: voxt-v2.0 ✗` 且两数字 tspan 为红（computed）。负控逐个破坏再跑：`NEG=download` → `ASSERT s1 download line`、`NEG=shape` → `ASSERT s2 three-number rule`、`NEG=two` → `ASSERT s2 two-number rejected text`、`NEG=1` → `ASSERT s2 winner colour`，**四次均 exit=1**（`neg-download.log`、`neg-shape.log`、`neg-two.log`、`neg.log`）。文本冷读仍只作文字理解代理，不当可见舞台或纵向布局的证据。
 - **第 5 条（图能否自解释）**：重跑 `qwen2.5vl:7b` 两帧复审，`vlm.json` 八组 **#4 三 Yes、五 No**（zh desktop s2、en／zh phone s2 为 Yes），#5 代理仍与 computed 颜色不一致。没有可信的人工或图像复审，**#4 继续开放**；Ch.43 不判完成、不转 Ch.44。
 - **硬门（临时 `ready:true`，跑完恢复；`git diff src/voxt/chapters.ts` 为零、`transcript/README.md` 已还原）**：build **136 页**；transcript **6 steps、0 flag**；`STEP=1`／`STEP=2 readability` **ok、0**；`deep-check 43` **ok**；`zh-check 43` **all clear**；`ONLY=43 mobile` 与 `STEP=1`／`STEP=2 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；`git diff --check` 通过。
-- **环境**：dev server 4324（pid 92424）收尾已停；探针与几何测试的 Chrome 均关闭。
+- **环境（17:52 更正）**：17:40 报告写「pid 92424 已停」是错的；该 dev server 当时仍在 4324 监听，由复审方停止。现在 `lsof -nP -iTCP:4324` 无监听、`pgrep` 无本树 astro dev、本 fence 无 Chrome worker。
 - **提交**：`[d] Fit update-checks Steps 1-2 on phones and assert the tag and download rules`（组件、双语 deep、生成 transcript、探针／几何证据、本报告），推 `origin/tutorials`。
 - **剩余**：冷读 Q2（beta 后缀）两语言仍不完整；EN Q1／Q4 代理不稳；视觉 #4 五组 No、#5 仍不可作证；真人冷读与人工 PNG 目检未跑；Ch.43 保持 `ready:false`，继续本单元返工。
 
