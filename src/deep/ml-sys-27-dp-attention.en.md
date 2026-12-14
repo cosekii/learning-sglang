@@ -227,23 +227,27 @@ These are tensor and buffer sizes, not measured network traffic or elapsed time.
 
 ### Next
 
-Step 6 sends the six valid rows through toy TP arithmetic, then slices the outputs back to their request owners, including an empty slice for rank 2.
+Step 6 maps the six valid rows through the real dense FFN's matrix shards, then uses toy scalars to check the same reduce-and-slice order, including rank 2's empty slice.
 
 Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:259-355`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/model_executor/forward_batch_info.py:218-235`, `python/sglang/srt/models/deepseek_v2.py:535-563`.
 
-## Step 6 · Shared TP work, local slices
+## Step 6 · Real FFN partials, toy reduce, local slices
 
-**One sentence.** All ranks compute the six valid rows with toy TP shards, reduce the partial products to the same outputs and keep only their own slice.
+**One sentence.** The dense FFN's row-parallel `down_proj` produces one 6-row activation partial per rank, all-reduce adds those outputs, and each rank keeps its own slice.
 
 ### On the stage
 
-- FFN is the next matrix block after attention. TP splits that block's work across the same four GPUs.
-- Every rank starts with `x=[1,2,3,4,5,6]`, explicitly mapped to Step 5's `E1,E2,E3,F,G,H`. Rank $r$ has toy scalar weight $w_r=r+1$ and computes $(r+1)x$.
-- TP reduction sums the four partial contributions: $1+2+3+4=10$, so every rank receives `y=[10,20,30,40,50,60]`.
-- The stage defines `start = sum of earlier row counts` and `end = start + own row count`, then shows the start arithmetic on each card. Local slices are `[0,3)`, `[3,4)`, `[4,4)` and `[4,6)`, containing `[10,20,30]`, `[40]`, `[]` and `[50,60]`. Rank 2 joined the reduction despite having no output row.
-- The final lines return each local slice to the next decoder layer's attention. Historical KV stays with its owner.
+- The real dense-FFN panel starts with column-parallel `gate_up_proj`, glossed as the first FFN matrix. It gives each rank a different intermediate slice, so this projection has no rank sum. A local value change then produces the activation slice $X_r[6,h/4]$. The stage defines $h$ as the full matrix width in this shape sketch and $P_r$ as a 6-row activation partial.
+- Row-parallel `down_proj` is the last FFN matrix, and $W_r$ is this rank's weight shard. It computes $X_r[6,h/4]\times W_r[h/4,h]\rightarrow P_r[6,h]$. Every $P_r$ contains six rows of activation outputs on one rank. Four visible chips pair $P_0$–$P_3$ with the four toy partials.
+- All-reduce computes $Y=P_0+P_1+P_2+P_3$. Every rank receives the summed activation output; the weights are not summed.
+- The toy panel is an analogue for the same reduce-then-slice order, not a real FFN weight matrix. Every toy $p_r=(r+1)x$ stands for a real $P_r$. It starts with `x=[1,2,3,4,5,6]`, mapped to Step 5's `E1,E2,E3,F,G,H`, and reduces to `y=10x`.
+- The stage defines `start = sum of earlier row counts` and `end = start + own row count`. Local slices are `[0,3)`, `[3,4)`, `[4,4)` and `[4,6)`, containing `[10,20,30]`, `[40]`, `[]` and `[50,60]`. Rank 2 joined the reduction despite having no output row. The next decoder layer consumes each local slice; historical KV stays with its owner.
 
 ### Formula and symbols
+
+$$X_r[6,h/4]\times W_r[h/4,h]\rightarrow P_r[6,h]$$
+
+$$Y=\sum_{r=0}^{3}P_r=P_0+P_1+P_2+P_3$$
 
 $$p_{r,j}=w_r x_j,\qquad y_j=\sum_{r=0}^{3}p_{r,j}=\left(\sum_{r=0}^{3}w_r\right)x_j$$
 
@@ -251,35 +255,42 @@ $$s_r=\sum_{k<r}n_k,\qquad e_r=s_r+n_r$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
+| $X_r$ | Rank $r$'s local activation slice after `gate_up_proj` and `act_fn` | 6 rows by $h/4$ columns |
+| $W_r$ | Rank $r$'s row-parallel `down_proj` weight shard | $h/4$ rows by $h$ columns |
+| $P_r$ | Rank $r$'s 6-row activation partial | $X_rW_r$ |
+| $Y$ | Reduced activation output on every rank | $\sum_rP_r$ |
+| $h$ | Full matrix width in the stage's shape sketch | Defined on the stage |
 | $x_j$ | Toy scalar in valid row $j$ | 1, 2, 3, 4, 5, 6 |
 | $w_r$ | Toy scalar shard on rank $r$ | 1, 2, 3, 4 |
-| $p_{r,j}$ | Rank $r$'s partial product for row $j$ | $w_r x_j$ |
-| $y_j$ | Reduced output for row $j$ | Sum of four partial products |
+| $p_{r,j}$ | Toy analogue of one entry in $P_r$ | $w_r x_j$ |
+| $y_j$ | Toy reduced output for row $j$ | Sum of four toy partials |
 | $n_r$ | Valid rows owned by rank $r$ | Step 4: 3, 1, 0, 2 |
 | $s_r,e_r$ | Start and end indices for the local slice | Prefix sum and $s_r+n_r$ |
 
 ### The numbers on the stage
 
+The matrix shapes preserve all six valid rows on every rank. Four input slices of width $h/4$ produce four activation partials of shape $[6,h]$; their sum has the same $[6,h]$ shape. The weights themselves are not summed.
+
 $$y_j=(1+2+3+4)x_j=10x_j$$
 
-| Rank | Slice | Values | Rows |
-|---:|---|---|---:|
-| 0 | $[0,3)$ | 10, 20, 30 | 3 |
-| 1 | $[3,4)$ | 40 | 1 |
-| 2 | $[4,4)$ | Empty | 0 |
-| 3 | $[4,6)$ | 50, 60 | 2 |
+| Rank | Start arithmetic | Slice | Values | Rows |
+|---:|---|---|---|---:|
+| 0 | $0=0$ | $[0,3)$ | 10, 20, 30 | 3 |
+| 1 | $3=3$ | $[3,4)$ | 40 | 1 |
+| 2 | $3+1=4$ | $[4,4)$ | Empty | 0 |
+| 3 | $3+1+0=4$ | $[4,6)$ | 50, 60 | 2 |
 
 The six outputs are produced before any local slice. Rank 2's empty interval has equal start and end indices, not a missing reduction.
 
 ### Scope
 
-These scalars make the data movement checkable; they are not the shape or weights of the real FFN. The pinned dense MLP and MoE use matrix shards and a TP reduction. The initial implementation then slices locally, not with a second scatter collective. Expert Parallelism and historical-KV migration are not expanded.
+The stage uses one symbol $h$ for both full matrix widths to keep the sharding visible. The pinned dense MLP names the down projection's full input width `intermediate_size` and its output width `hidden_size`; they need not be equal. Its `act_fn` is `SiluAndMul`; the stage names only the resulting local value change, not this code identifier. The scalar example checks data movement, not real FFN weights, shapes or timing. The pinned MoE also reduces activation outputs, but its expert internals are not expanded. The initial implementation slices locally, not with a second scatter collective. Historical-KV migration is not expanded.
 
 ### Next
 
 Step 7 places the 12 GB KV saving beside the remaining attention-weight copies, padded gather buffers and reduction dependency. It closes without inferring a speedup.
 
-Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:73-95,320-355`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/models/deepseek_v2.py:57-88,91-158,668-674`.
+Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:73-95,320-355`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/models/deepseek_v2.py:57-88,91-158,668-674`, `python/sglang/srt/layers/linear.py:252-389,1001-1146`.
 
 ## Step 7 · Less KV, other costs remain
 

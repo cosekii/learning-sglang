@@ -1,3 +1,25 @@
+## lane k2 · 2026-12-14 01:27 · ML-159 Ch.27 Step 6：把教学部分积映射到真实 FFN 矩阵
+
+- **起点与范围**：HEAD＝`a8a28bfe`，工作树干净；只修 **ML-159 / Ch.27 Step 6**，不重开 ML-157／158，不改其他步、其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript 和本报告。ML-159 保持开放，下一单元是 ML-160。
+- **真实矩阵与教学标量**：舞台先给 column-parallel `gate_up_proj`（第一个 FFN 矩阵，留下不同激活切片），再给 row-parallel `down_proj` 的 `X_r[6,h/4] × W_r[h/4,h] → P_r[6,h]`。四个可见小格一一对应 `P0…P3` 与教学 `p0…p3`，随后 `Y=P0+P1+P2+P3` 明确求和的是激活，不是权重，每卡都得到结果。教学面板保留 `x=[1,2,3,4,5,6]`、E/F/G/H、`y=10x` 和 `[0,3)`、`[3,4)`、`[4,4)`、`[4,6)` 四个切片，终相仍能看到完整的归约→切片→下一层 consumer 链。
+- **易读与手机**：`h`、FFN、两个 projection、`W_r`、`P_r` 都有台内白话；不再把 `act_fn` 当作新词搬上台，pinned `SiluAndMul` 只在 deep 的范围说明中保留。all-reduce 早在本书 Ch.4 已讲。reviewer 确认剩余的符号组成 ML-159 要求的同一个部分矩阵映射。手机用同一批记录压缩为 286 高（旧值 1090），四个部分积小格、输入、边界和全部切片均保留；390×844 的 controls bottom 为 792 px，三宽最大值为 835.34375 px。
+- **来源**：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `models/deepseek_v2.py:57-88,668-674`（`gate_up_proj → act_fn → down_proj` 与收集后的本地切片）、`layers/linear.py:252-389,1001-1146`（column 与 row 的切分和 row 输出归约）；zero-to-sglang Part III Chapter 4 §§2.1、3.3。`h` 是台上共用的符号宽度；实际 `intermediate_size` 与 `hidden_size` 可以不同，构造形状和标量都不是实测模型维度或耗时。
+- **独立复审**：专用 reviewer 因配置模型不存在未运行，改用 general 只读复审。首轮指出手机缺四个部分积、终相丢失教学边界、多个新词缺白话；次轮指出 `P_r` 手机 gloss 与英文末行垂直出界，并误把 Ch.4 已讲的 all-reduce 算作新词。逐项修复并说明前置范围后，终审只指出 transcript 未重生成；重生成后 **no other must-fix**。儿童式复述为「四张卡各算一份 6 行激活，合成一份结果，再各取回自己请求的行；相加的不是权重」。真人儿童冷读未运行，finding 不自行关闭。
+- **作者评分卡（非协调 verdict）**：R1–R6 **12/12**、原十二项 **24/24**、内容洞 **0**、最终 DOM 显示洞 **0**。
+- **动画与几何矩阵（`.bot/out/ml159-audit/report-s6.json`）**：**13 stage entries、57 states、8 deep entries、2 reduced states，M=1/S=0/F=0/X=0、failures=[]**。覆盖双语桌面、双语 360／390／430 px、direct、前步进入和 reduced motion；逐相检查 gate→四个部分积→归约→四个切片→下一层，以及终相真实／教学边界和完整输入。桌面／手机最低实际缩放字号 **10.32625 CSS px**，手机 controls 最大 bottom **835.34375 < 844**。drawer 的公式、表格、焦点、Esc 和横溢检查全过。
+- **负控**：`NEGATIVE=1` 把首个切片的 30 改成 31，12 个入口在 Phase 3／4 及两个 reduced 入口共报 **24 failures**，进程以 **exit=1** 结束；正常报告为 `failures=[]`。
+- **硬门**：build **137 页**；transcript 连跑两次均 **7 steps、0 flags**，SHA-256 同为 `2ead79ccef07302e70596b260ef5e8bc6466bb2b0143832e18cec0eab5f15c81`；英文整章与中文 Step 6 的 360／390／430 px mobile 均 **no layout breaks**；Step 6 readability **0 mechanical problems**；deep-check **ok（7 steps）**；zh-check **all clear**；`git diff --check` 通过。
+- **图像边界**：代表图 `.bot/out/ml159-audit/s6-en-1440-direct-p4.png`，另有中间相与中文手机图。当前模型不能直接读取 PNG；`qwen2.5vl:7b` 对英中代表图均未报重叠、出框、过小字或一色两义，但中文回答误读了两个标签，故不采用其语义结论，以实时 DOM 为准。真人目检、真实儿童冷读、真实模型／GPU 和全站回归均未运行。
+- **环境与提交**：`node_modules` 原指向协调 checkout，已移除符号链接并在本树 `npm ci`，package 文件未变。复看运行 `npx astro dev --background --port 4872`，打开 `http://localhost:4872/learning-sglang/ml-sys/ch/27-dp-attention/?step=6`。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-159 的 Ch.27 Step 6，把 `X_r×W_r→P_r`、四个激活部分积和归约后切片画清，教学标量与真实 FFN 分开。
+独立复审全部问题已修，最终 no other must-fix；作者 12/12、24/24、0＋0 洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；13 组动画矩阵与 8 组 drawer 均零失败，负控 exit=1。
+截图 `.bot/out/ml159-audit/s6-en-1440-direct-p4.png`；PNG 真人目检和真实儿童冷读未跑。
+已推 `origin/tutorials`，本地页 `http://localhost:4872/learning-sglang/ml-sys/ch/27-dp-attention/?step=6`（启动命令见上）。下一单元 ML-160。
+
+
+
 ## lane k2 · 2026-12-14 00:35 · ML-158 Ch.27 Steps 2–4：先搭 DP→TP decoder 桥，再算容量与激活
 
 - **起点与范围**：HEAD＝`113a98ac`，工作树干净；只修 **ML-158 / Ch.27 Steps 2–4**，不重开 ML-157 或其两个 P2 建议，不改其他步、其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript 和本报告。ML-158 保持开放，下一单元是 ML-159。

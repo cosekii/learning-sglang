@@ -55,14 +55,14 @@
     mobileFoot: 'Buffer bytes · traffic and time unmeasured.', mobileFootZh: '只算字节 · 流量与耗时不测。',
     phaseCount: 7, desktopH: 760, phoneH: 1120,
   }, {
-    caption: 'TP computes six rows, then each rank keeps its own slice. The idle rank keeps an empty slice.',
-    captionZh: 'TP 计算 6 行，再按原归属切回。空闲卡拿到空切片。',
-    title: 'Shared TP work, local slices', titleZh: '一起做 TP，再切回各自行',
-    mobileTitle: 'TP together · slice back', mobileTitleZh: '一起 TP · 切回本地',
-    foot: 'Toy scalar TP arithmetic · real FFN uses matrix shards.',
-    footZh: '教学标量 TP 算例 · 真实 FFN 使用矩阵分片。',
-    mobileFoot: 'Toy scalars · real FFN uses matrices.', mobileFootZh: '教学标量 · 真实 FFN 用矩阵。',
-    phaseCount: 5, desktopH: 700, phoneH: 1090,
+    caption: 'Four 6-row activation partials sum into one output. Each rank then keeps its own slice, even an empty one.',
+    captionZh: '四个 6 行激活部分矩阵求和成输出。随后各卡切回自己的行，空闲卡留下空切片。',
+    title: 'Real FFN partials, toy reduce, local slices', titleZh: '真实 FFN 部分积，教学归约，再切回本地',
+    mobileTitle: 'FFN partials · reduce · slice', mobileTitleZh: 'FFN 部分积 · 归约 · 切片',
+    foot: 'Constructed matrix shapes and scalar values · no FFN timing measured.',
+    footZh: '矩阵形状与标量均为构造例 · 未测 FFN 耗时。',
+    mobileFoot: '', mobileFootZh: '',
+    phaseCount: 5, desktopH: 700, phoneH: 286,
   }, {
     caption: 'This example saves 12 GB of KV. Attention weights, padding and collective waits remain.',
     captionZh: '本例 KV 省 12 GB。attention 权重、补格和集合等待仍在。',
@@ -131,9 +131,6 @@
   const gatherBufferPosition = (rank: number) => phone
     ? { x: 18 + (rank % 2) * 140, y: 480 + Math.floor(rank / 2) * 200, w: 124, h: 180 }
     : { x: 25 + rank * 172, y: 340, w: 150, h: 180 };
-  const tpPosition = (rank: number) => phone
-    ? { x: 18 + (rank % 2) * 140, y: 160 + Math.floor(rank / 2) * 390, w: 124, h: 370 }
-    : { x: 25 + rank * 172, y: 160, w: 150, h: 370 };
   const tpInput = [1, 2, 3, 4, 5, 6];
   const tpSliceStartText = ['0 = 0', '3 = 3', '3+1 = 4', '3+1+0 = 4'];
   const tpOutput = tpInput.map((value) => 10 * value);
@@ -467,38 +464,91 @@
         </g>
       {/if}
       {#if step === 5}
-        <text x={phone ? 18 : 30} y="54" class="label">{t('FFN = the next matrix block after attention', 'FFN = attention 后的下一个矩阵块')}</text>
-        <text x={phone ? 18 : 30} y="82" class="small">{phone ? t('TP = split that block across the same 4 GPUs', 'TP = 同四卡分算这个矩阵块') : t('TP = split the matrix work in that block across the same four GPUs', 'TP = 用同样四张 GPU 分算这个矩阵块')}</text>
-        <text x={phone ? 18 : 30} y="110" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('current activations · w_r = toy weight shard', '当前激活 · w_r = 教学权重分片')}</text>
-        <text x={phone ? 18 : 30} y="136" class="tiny">{phone ? t('slice: start = earlier rows · end = start + own', '切片：起点 = 前面行数 · 终点 = 起点 + 本地') : t('slice: start = sum of earlier row counts · end = start + own row count', '切片：起点 = 前面行数之和 · 终点 = 起点 + 本地行数')}</text>
-        {#each D.localRows as _, rank}
-          {@const p = tpPosition(rank)}
-          <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x={p.x + 12} y={p.y + 25} class="small strong">rank {rank}</text>
-          <text x={p.x + 12} y={p.y + 55} class="tiny strong">{t('6 rows on this GPU', '此卡 6 行')}</text>
-          <text data-tp-input={rank} x={p.x + 12} y={p.y + 80} class="tiny" fill="var(--accent)">x = [{tpInput.join(',')}]</text>
-          <text x={p.x + 12} y={p.y + 104} class="tiny">= {D.gatheredOrder.join(',')}</text>
+        {@const real = phone ? { x: 18, y: 64, w: 264, h: 192 } : { x: 30, y: 70, w: 660, h: 180 }}
+        {@const toy = phone ? { x: 18, y: 268, w: 264, h: 206 } : { x: 30, y: 270, w: 660, h: 330 }}
+        <text x={phone ? 18 : 30} y={phone ? 48 : 52} class="label">{phone ? t('FFN after attention · Step 1 cuts · h = full width', 'FFN 在 attention 后 · 沿用第 1 步切法 · h = 全宽') : t('FFN = next matrix block after attention · h = full matrix width in this shape sketch', 'FFN = attention 后的矩阵块 · h = 本形状图的矩阵全宽')}</text>
+
+        {#if phone}
+          <rect x="18" y="56" width="264" height="116" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text data-real-gateup x="30" y="70" class="tiny strong">{t('REAL FFN · gate_up_proj = first matrix · COLUMN', '真实 FFN · gate_up_proj = 第一个矩阵 · 按列切')}</text>
+          <text x="30" y="84" class="tiny">{t('local change → X_r activations · P_r = 6-row partial', '本地变换 → X_r = 激活 · P_r = 6 行部分矩阵')}</text>
           <g opacity={phase >= 1 ? 1 : 0} class="reveal">
-            <text x={p.x + 12} y={p.y + 140} class="tiny strong">TP FFN shard · w{rank}</text>
-            <text data-tp-partial={rank} x={p.x + 12} y={p.y + 166} class="tiny" fill="var(--accent)">partial = {rank + 1} × x</text>
+            <text data-real-down x="30" y="98" class="tiny strong">{t('down_proj = last matrix · ROW · W_r = shard', 'down_proj = 最后的矩阵 · 按行切 · W_r = 分片')}</text>
+            <text x="30" y="112" class="tiny">X_r[6,h/4] × W_r[h/4,h] → P_r[6,h]</text>
+            {#each D.localRows as _, rank}
+              <rect x={30 + rank * 60} y="148" width="56" height="16" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text data-real-partial={rank} data-tp-partial={rank} x={33 + rank * 60} y="159" class="tiny">P{rank}·p{rank}={rank + 1}x</text>
+            {/each}
           </g>
           <g opacity={phase >= 2 ? 1 : 0} class="reveal">
-            <text x={p.x + 12} y={p.y + 205} class="tiny strong">reduce · Σw = 10</text>
-            <text data-tp-output={rank} x={p.x + 12} y={p.y + 231} class="tiny" fill="var(--accent)">y = [10,20,30,</text>
-            <text x={p.x + 12} y={p.y + 254} class="tiny" fill="var(--accent)">40,50,60]</text>
+            <text data-real-reduce x="30" y="126" class="tiny strong">Y = P₀+P₁+P₂+P₃</text>
+            <text x="30" y="140" class="tiny">{t('every rank gets activation sum · not weights', '每卡得到激活求和 · 不是权重')}</text>
           </g>
-          <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-            <text x={p.x + 12} y={p.y + 290} class="tiny strong">local slice · [{D.sliceStarts[rank]},{D.sliceEnds[rank]})</text>
-            <text x={p.x + 12} y={p.y + 313} class="tiny">start: {tpSliceStartText[rank]}</text>
-            <text data-tp-slice={rank} x={p.x + 12} y={p.y + 336} class="tiny" fill="var(--accent)">{tpSlices[rank].length ? `[${tpSlices[rank].join(',')}]` : '[]'}</text>
-            <text x={p.x + 12} y={p.y + 355} class="tiny">{D.localRows[rank]} {D.localRows[rank] === 1 ? t('row', '行') : t('rows', '行')}</text>
+
+          <rect x="18" y="174" width="264" height="82" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text data-tp-input x="30" y="188" class="tiny" fill="var(--accent)">{t(`TOY · x = [${tpInput.join(',')}] · not real weights`, `教学 · x = [${tpInput.join(',')}] · 不是真实权重`)}</text>
+          <text data-tp-output x="30" y="202" class="tiny">= {D.gatheredOrder.join(',')}{phase >= 2 ? ' · y = 10x' : ''}</text>
+          {#each D.localRows as _, rank}
+            {@const x = rank % 2 === 0 ? 30 : 158}
+            {@const y = 216 + Math.floor(rank / 2) * 24}
+            <text x={x} y={y} class="tiny strong">r{rank} · {tpSliceStartText[rank]} · {D.localRows[rank]} {D.localRows[rank] === 1 ? t('row', '行') : t('rows', '行')}</text>
+            <text data-tp-slice={rank} x={x} y={y + 12} class="tiny" fill="var(--accent)">[{D.sliceStarts[rank]},{D.sliceEnds[rank]})→{phase >= 3 ? tpSlices[rank].length ? `[${tpSlices[rank].join(',')}]` : '[]' : '?'}</text>
+          {/each}
+          <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+            <text data-local-next x="150" y="268" text-anchor="middle" class="small strong">{t('next layer · local slices → attention', '下一层 · 本地切片 → attention')}</text>
+            <text x="150" y="282" text-anchor="middle" class="tiny">{t('rank 2 joined reduce · empty slice · KV stays with owner', 'rank 2 参加归约 · 空切片 · KV 留在 owner')}</text>
           </g>
+        {:else}
+        <rect x={real.x} y={real.y} width={real.w} height={real.h} rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text data-real-gateup x={real.x + 12} y={real.y + 20} class="tiny strong">{phone ? t('REAL FFN · gate_up_proj = first matrix · COLUMN', '真实 FFN · gate_up_proj = 第一个矩阵 · 按列切') : t('REAL FFN · gate_up_proj = first matrix · COLUMN CUT → local change → X_r[6,h/4]', '真实 FFN · gate_up_proj = 第一个矩阵 · 按输出列切 → 本地变换 → X_r[6,h/4]')}</text>
+        <text x={real.x + 12} y={real.y + (phone ? 42 : 52)} class="tiny">{phone ? t('local change → X_r = activations · P_r = 6-row partial', '本地变换 → X_r = 激活 · P_r = 6 行部分矩阵') : t('column gives different activation slices · P_r = 6-row activation partial', '按列切得到不同激活切片 · P_r = 6 行激活部分矩阵')}</text>
+        <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+          <text data-real-down x={real.x + 12} y={real.y + (phone ? 64 : 82)} class="tiny strong">{phone ? t('down_proj = last matrix · ROW · W_r = rank shard', 'down_proj = 最后的矩阵 · 按行切 · W_r = 本卡分片') : t('down_proj = last matrix · ROW CUT: X_r[6,h/4] × W_r[h/4,h] → P_r[6,h]', 'down_proj = 最后的矩阵 · 按输入行切：X_r[6,h/4] × W_r[h/4,h] → P_r[6,h]')}</text>
+          {#if phone}
+            <text x={real.x + 12} y={real.y + 84} class="tiny">X_r[6,h/4] × W_r[h/4,h] → P_r[6,h]</text>
+            {#each D.localRows as _, rank}
+              {@const x = real.x + 12 + (rank % 2) * 126}
+              {@const y = real.y + 94 + Math.floor(rank / 2) * 26}
+              <rect data-real-partial={rank} x={x} y={y} width="112" height="20" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x={x + 6} y={y + 14} class="tiny">P{rank} ↔ p{rank}={rank + 1}x</text>
+            {/each}
+          {:else}
+            <text x={real.x + 16} y={real.y + 106} class="tiny">{t('ROW splits input width · W_r = this rank\'s weight shard · P_r = 6-row activation partial', '按行切分输入宽度 · W_r = 本卡权重分片 · P_r = 6 行激活部分矩阵')}</text>
+          {/if}
+        </g>
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <text data-real-reduce x={real.x + 12} y={real.y + (phone ? 156 : 136)} class="tiny strong">Y = P₀ + P₁ + P₂ + P₃</text>
+          <text x={real.x + (phone ? 12 : 320)} y={real.y + (phone ? 178 : 136)} class="tiny">{phone ? t('all-reduce: every rank gets activation Y, not weights', 'all-reduce：每卡得到激活 Y，不是权重') : t('all-reduce: every rank gets activations, not weights', 'all-reduce：每卡得到激活求和，不是权重')}</text>
+        </g>
+        {#if !phone}<text x={real.x + 16} y={real.y + 162} class="tiny">h = {t('full matrix width in this shape sketch', '本形状图的矩阵全宽')}</text>{/if}
+
+        <rect x={toy.x} y={toy.y} width={toy.w} height={toy.h} rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text data-tp-input x={toy.x + 12} y={toy.y + (phone ? 22 : 30)} class="tiny" fill="var(--accent)">{phone ? `TOY · x = [${tpInput.join(',')}]` : `TOY ANALOGUE · x = [${tpInput.join(',')}] = ${D.gatheredOrder.join(',')}`}</text>
+        <text x={toy.x + 12} y={toy.y + (phone ? 44 : 52)} class="tiny">{phone ? t(`= ${D.gatheredOrder.join(',')} · not real weights`, `= ${D.gatheredOrder.join(',')} · 不是真实权重`) : t('TOY ANALOGUE · same reduce → slice order, not a real weight matrix', '教学类比 · 只沿用归约再切片顺序，不是真实权重矩阵')}</text>
+        <text data-tp-output x={toy.x + 12} y={toy.y + (phone ? 66 : 82)} class="tiny strong" opacity={phase >= 1 ? 1 : 0}>{phase >= 2 ? 'p_r = (r+1)x → y = 10x' : t('p_r = (r+1)x · stands for real P_r', 'p_r = (r+1)x · 代表真实 P_r')}</text>
+        <text x={toy.x + 12} y={toy.y + (phone ? 88 : 108)} class="tiny">{phone ? t('start=earlier rows · end=start+own', '起点=前面行数 · 终点=起点+本地') : t('slice after reduce · start = earlier row counts · end = start + own rows', '归约后切片 · 起点 = 前面行数 · 终点 = 起点 + 本地行数')}</text>
+        {#if !phone}
+          <text x={toy.x + 16} y={toy.y + 138} class="tiny strong">rank</text>
+          <text x={toy.x + 80} y={toy.y + 138} class="tiny strong">{t('toy partial', '教学部分积')}</text>
+          <text x={toy.x + 215} y={toy.y + 138} class="tiny strong">start</text>
+          <text x={toy.x + 350} y={toy.y + 138} class="tiny strong">{t('local slice of y', 'y 的本地切片')}</text>
+          <text x={toy.x + 590} y={toy.y + 138} class="tiny strong">{t('rows', '行数')}</text>
+        {/if}
+        {#each D.localRows as _, rank}
+          {@const y = toy.y + (phone ? 114 + rank * 26 : 174 + rank * 42)}
+          <text x={toy.x + 12} y={y} class="tiny strong">r{rank}{phone ? ` · ${tpSliceStartText[rank]}` : ''}</text>
+          {#if !phone}
+            <text data-tp-partial={rank} x={toy.x + 80} y={y} class="tiny" fill="var(--accent)">p{rank} = {phase >= 1 ? `${rank + 1}x` : '?'}</text>
+            <text x={toy.x + 215} y={y} class="tiny">{tpSliceStartText[rank]}</text>
+          {/if}
+          <text data-tp-slice={rank} x={toy.x + (phone ? 98 : 350)} y={y} class="tiny" fill="var(--accent)">[{D.sliceStarts[rank]},{D.sliceEnds[rank]})→{phase >= 3 ? tpSlices[rank].length ? `[${tpSlices[rank].join(',')}]` : '[]' : '?'}</text>
+          <text x={toy.x + toy.w - 12} y={y} text-anchor="end" class="tiny">{D.localRows[rank]} {D.localRows[rank] === 1 ? t('row', '行') : t('rows', '行')}</text>
         {/each}
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
-          <text x={W / 2} y={phone ? 960 : 570} text-anchor="middle" class="small strong">{t('next decoder layer · local slices feed attention', '下一个 decoder layer · 本地切片回到 attention')}</text>
-          <text x={W / 2} y={phone ? 1000 : 615} text-anchor="middle" class="tiny">{t('rank 2 still joined the TP reduction · its slice is empty', 'rank 2 仍参加 TP 归约 · 它的切片为空')}</text>
-          <text x={W / 2} y={phone ? 1040 : 655} text-anchor="middle" class="tiny">{t('historical KV stays with its owner', '历史 KV 留在各自 owner')}</text>
+          <text data-local-next x={W / 2} y={phone ? 498 : 630} text-anchor="middle" class="small strong">{t('next decoder layer · local slices feed attention', '下一个 decoder layer · 本地切片回到 attention')}</text>
+          <text x={W / 2} y={phone ? 522 : 660} text-anchor="middle" class="tiny">{t('rank 2 joined the reduction · empty slice · historical KV stays with its owner', 'rank 2 仍参加归约 · 切片为空 · 历史 KV 留在各自 owner')}</text>
         </g>
+        {/if}
       {/if}
       {#if step === 6}
         {@const kv = summaryPanel('kv')}
@@ -583,6 +633,7 @@
     .title { font-size: 16px; }
     .label, .small { font-size: 11px; }
     .tiny { font-size: 11px; }
+    figure[data-animation-step="5"] .tiny { font-size: 10px; }
     .result { font-size: 13px; }
   }
   @media (prefers-reduced-motion: reduce) { .reveal { transition: none; } }
