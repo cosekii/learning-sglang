@@ -147,14 +147,16 @@ thinker 读取修复后的 18 行和「伦敦」纠正，生成下次回答。�
 
 ## 第 5 步 · cascade 对齐句子
 
-> **一句话：** 默认句子对齐在 1.2 秒切点只保留第 1 句。
+> **一句话：** 默认句子对齐只保留「Paris is cold.」，再把它和「伦敦」纠正交给 LLM 生成下次回答。
 
 ### 图上是什么
 
 - 同样三句构造回答分别在 1.0、2.0、2.5 秒结束。句间无空档，所以第 2 句跨 1.0–2.0 秒。
 - 客户端 H 到达以前，D 保留第 1、2 句。
 - 客户端 H 到达以后，较小的 1.2 秒切点只保留第 1 句。
-- 蓝色句子卡留在 dialog 记录里，灰色句子卡被删除。
+- 蓝色句子卡留在 dialog 记录里，灰色句子卡被删除。手机用一张表把 D 和 H 的决定放在同样三句话旁边。
+- 第 2 句已听的 200 ms 前缀和已交付未播放的 800 ms 后半段都会被删除，不进入保留的 assistant 文字。
+- 最后的面板写出下一次 messages 输入：assistant「Paris is cold.」加上 user「不对，我说的是伦敦。」。LLM 读取这些消息，生成下次回答。
 
 ### 公式
 
@@ -177,7 +179,7 @@ $$
 
 - D = 2,000 ms 时，1,000 和 2,000 ms 都符合，所以 dialog 保留两句。
 - min(D,H) = 1,200 ms 时，只有 1,000 ms 符合，所以 dialog 保留第 1 句。
-- 听者已经听到第 2 句的 `1,200 − 1,000 = 200 ms`，但句子模式不能保留这句的一部分，因此保留前缀会标成不确定。
+- 听者已经听到第 2 句的 `1,200 − 1,000 = 200 ms`，另有 `D − H = 800 ms` 已交付但未播放。句子模式删除整句，所以两段都不进入下一次输入。保留前缀会标成不确定。
 
 **空输入检查，本步未画。** 如果 `min(D,H) = 0`，或者切点前没有说完的句子，候选集为空，`E = 0`，没有完整句子可保留。遇到缺失端点时，只对已知位置取较小值：只有 H 就用 H，只有 D 就用 D，两者都未知就用 0。如果裁切后留下的空 assistant 条目后面还有消息，`join_around` 会删除它，并合并前后两条 user 消息。
 
@@ -185,9 +187,9 @@ $$
 
 ### 接下来
 
-native MiniCPM-o 不裁切文字句子或 80 ms 行。客户端 truncate 保留完整的一秒单元。
+LLM 读取保留的 assistant 句子和「伦敦」纠正，生成下次回答。下一步换成 native MiniCPM-o，它的客户端 truncate 保留完整的一秒单元，不裁切文字句子或 80 ms 行。
 
-出处：<code>sglang_omni/<wbr>models/<wbr>streaming_cascade/<wbr>dialog.py:66-78,857-917</code>；<code>sglang_omni/<wbr>models/<wbr>streaming_cascade/<wbr>alignment.py:98-138,219-229,389-522</code>；<code>tests/<wbr>unit_test/<wbr>models/<wbr>test_streaming_cascade.py:320-348</code>。
+出处：<code>sglang_omni/<wbr>models/<wbr>streaming_cascade/<wbr>dialog.py:66-78,857-962</code>；<code>sglang_omni/<wbr>models/<wbr>streaming_cascade/<wbr>alignment.py:98-138,219-229,389-522</code>；<code>tests/<wbr>unit_test/<wbr>models/<wbr>test_streaming_cascade.py:320-348</code>。
 
 ## 第 6 步 · MiniCPM-o 保留完整单元
 

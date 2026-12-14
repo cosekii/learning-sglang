@@ -60,8 +60,8 @@
     caption: 'Qwen keeps the smaller of delivered and played positions. Those 18 rows and the London correction feed the next answer.',
     captionZh: 'Qwen 取交付和播放位置的较小者。18 行旧回答和「伦敦」纠正一起生成下次回答。',
   }, {
-    caption: 'Sentence alignment keeps every sentence whose audio ended by the cut. At 1.2 seconds, only sentence 1 remains.',
-    captionZh: '句子对齐保留声音结束不晚于切点的所有句子。1.2 秒时只剩第 1 句。',
+    caption: 'Sentence alignment keeps every sentence whose audio ended by the cut. Sentence 1 and the London correction feed the next answer.',
+    captionZh: '句子对齐保留声音结束不晚于切点的所有句子。第 1 句和「伦敦」纠正一起生成下次回答。',
   }, {
     caption: 'MiniCPM-o truncates at complete one-second units. At 1.2 seconds, only unit 0 enters repaired history.',
     captionZh: 'MiniCPM-o 只按完整的一秒单元裁切。1.2 秒时只保留 unit 0。',
@@ -110,7 +110,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [650, 790, 885, 360, 830, 830, 760, 1170, 850][step] : [540, 590, 570, 610, 640, 640, 590, 700, 600][step]);
+  const H = $derived(phone ? [650, 790, 885, 360, 360, 830, 760, 1170, 850][step] : [540, 590, 570, 610, 640, 640, 590, 700, 600][step]);
   const seconds = (ms: number) => (ms / 1000).toFixed(1);
   const fdbSamples = [
     { id: 'A', outcome: 'response', stopMs: DUPLEX_STOP_WAIT_MS, responseMs: DUPLEX_RESPONSE_WAIT_MS, gloss: 'finite stop and reply', glossZh: '停答和回应都有限' },
@@ -459,41 +459,36 @@
           </g>
           <g opacity={show(5)} style="transition: opacity 300ms">
             <text x="360" y="486" text-anchor="middle" class="result">{t('last sentence end ≤ min(D, H) = 1,200 ms', '最后保留句的结束时刻 ≤ min(D, H) = 1,200 ms')}</text>
-            <text x="360" y="526" text-anchor="middle" class="small strong">{t('No gaps · sentence 2 = 1.0–2.0 s · 1,200 − 1,000 = 200 ms heard · DROP sentence 2', '句间无空档 · 第 2 句 = 1.0–2.0 秒 · 1,200 − 1,000 = 200 ms 已听 · 删除第 2 句')}</text>
+            <text x="360" y="510" text-anchor="middle" class="small">{t('No gaps · sentence 2 = 1.0–2.0 s', '句间无空档 · 第 2 句 = 1.0–2.0 秒')}</text>
+            <text x="360" y="534" text-anchor="middle" class="small strong">{t('1,200 − 1,000 = 200 ms heard + 800 ms delivered but unheard · both drop sentence 2', '1,200 − 1,000 = 200 ms 已听 + 800 ms 已交付未播放 · 第 2 句都删除')}</text>
           </g>
           <g opacity={show(6)} style="transition: opacity 300ms">
-            <text x="360" y="586" text-anchor="middle" class="result">{t('How does native MiniCPM-o cut one-second units?', 'native MiniCPM-o 怎样裁切一秒单元？')}</text>
+            <rect x="30" y="550" width="660" height="62" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="360" y="575" text-anchor="middle" class="small strong">{t('NEXT MODEL INPUT · assistant: “Paris is cold.”', '下一次模型输入 · assistant：「Paris is cold.」')}</text>
+            <text x="360" y="599" text-anchor="middle" class="small">{t('+ user: “No, I meant London.” → LLM → next answer', '+ user：「不对，我说的是伦敦。」→ LLM → 下次回答')}</text>
           </g>
         {:else}
-          <g opacity={show(1)} style="transition: opacity 300ms">
-            <rect x="18" y="108" width="264" height="217" rx="11" fill="var(--bg)" stroke="var(--line)" />
-            <text x="32" y="136" class="small strong">{t('BEFORE H · D = 2.0 s', 'H 之前 · D = 2.0 秒')}</text>
-            {#each DUPLEX_CASCADE_SENTENCE_ENDS_MS as end, i}
-              <rect x="32" y={154 + i * 43} width="236" height="35" rx="6" fill={i < cascadeLeftKept ? 'var(--accent-soft)' : 'var(--bg)'} stroke={i < cascadeLeftKept ? 'var(--accent)' : 'var(--faint)'} style="transition: fill 300ms, stroke 300ms" />
-              <text x="42" y={177 + i * 43} class="small">{i + 1} · {seconds(end)} s · {i < cascadeLeftKept ? t('KEEP', '保留') : t('DROP', '删除')}</text>
-            {/each}
-          </g>
-          <g opacity={show(2)} style="transition: opacity 300ms">
-            <text x="150" y="307" text-anchor="middle" class="result">{t(`KEEP ${DUPLEX_CASCADE_DELIVERED_SENTENCES}`, `保留 ${DUPLEX_CASCADE_DELIVERED_SENTENCES} 句`)}</text>
-          </g>
-          <g opacity={show(3)} style="transition: opacity 300ms">
-            <rect x="18" y="347" width="264" height="217" rx="11" fill="var(--bg)" stroke="var(--line)" />
-            <text x="32" y="375" class="small strong">{t('AFTER H · min = 1.2 s', 'H 之后 · 较小值 = 1.2 秒')}</text>
-            {#each DUPLEX_CASCADE_SENTENCE_ENDS_MS as end, i}
-              <rect x="32" y={393 + i * 43} width="236" height="35" rx="6" fill={i < cascadeRightKept ? 'var(--accent-soft)' : 'var(--bg)'} stroke={i < cascadeRightKept ? 'var(--accent)' : 'var(--faint)'} style="transition: fill 300ms, stroke 300ms" />
-              <text x="42" y={416 + i * 43} class="small">{i + 1} · {seconds(end)} s · {i < cascadeRightKept ? t('KEEP', '保留') : t('DROP', '删除')}</text>
-            {/each}
-          </g>
-          <g opacity={show(4)} style="transition: opacity 300ms">
-            <text x="150" y="546" text-anchor="middle" class="result">{t(`KEEP ${DUPLEX_CASCADE_HEARD_SENTENCES}`, `保留 ${DUPLEX_CASCADE_HEARD_SENTENCES} 句`)}</text>
-          </g>
+          <text x="18" y="96" class="small strong">{t('sentence · audio end', '句子 · 声音结束')}</text>
+          <text x="206" y="96" text-anchor="middle" class="small strong">D = 2.0 s</text>
+          <text x="264" y="96" text-anchor="middle" class="small strong" opacity={show(3)}>H = 1.2 s</text>
+          {#each ['Paris is cold.', 'Bring a coat.', 'See you there.'] as sentence, i}
+            <g opacity={show(1)} style="transition: opacity 300ms">
+              <rect x="18" y={108 + i * 35} width="264" height="30" rx="6" fill="var(--bg)" stroke="var(--line)" />
+              <text x="26" y={128 + i * 35} class="small">{i + 1} · {sentence} · {seconds(DUPLEX_CASCADE_SENTENCE_ENDS_MS[i])} s</text>
+              <text x="206" y={128 + i * 35} text-anchor="middle" class="small" fill={i < cascadeLeftKept ? 'var(--accent)' : 'var(--muted)'}>{i < cascadeLeftKept ? t('KEEP', '留') : t('DROP', '删')}</text>
+              <text x="264" y={128 + i * 35} text-anchor="middle" class="small" fill={i < cascadeRightKept ? 'var(--accent)' : 'var(--muted)'} opacity={show(3)}>{i < cascadeRightKept ? t('KEEP', '留') : t('DROP', '删')}</text>
+            </g>
+          {/each}
           <g opacity={show(5)} style="transition: opacity 300ms">
-            <text x="150" y="607" text-anchor="middle" class="result">min(D, H) = 1,200 ms</text>
-            <text x="150" y="638" text-anchor="middle" class="small">{t('No gaps · sentence 2 = 1.0–2.0 s', '句间无空档 · 第 2 句 = 1.0–2.0 秒')}</text>
+            <text x="150" y="226" text-anchor="middle" class="small">{t('min = 1,200 ms · sentence 2 = 1.0–2.0 s', '较小值 = 1,200 ms · 第 2 句 = 1.0–2.0 秒')}</text>
+            <text x="150" y="247" text-anchor="middle" class="result">1,200 − 1,000 = 200 ms {t('heard · DROP', '已听 · 删除')}</text>
+            <text x="150" y="268" text-anchor="middle" class="small">{t('800 ms delivered, unheard · DROP', '800 ms 已交付未播放 · 删除')}</text>
           </g>
           <g opacity={show(6)} style="transition: opacity 300ms">
-            <text x="150" y="663" text-anchor="middle" class="small">{t('1,200 − 1,000 = 200 ms heard · DROP', '1,200 − 1,000 = 200 ms 已听 · 删除')}</text>
-            <text x="150" y="723" text-anchor="middle" class="small strong">{t('Next: native one-second units', '下一步：native 的一秒单元')}</text>
+            <rect x="18" y="276" width="264" height="64" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="295" text-anchor="middle" class="small strong">{t('NEXT · assistant: “Paris is cold.”', '下次 · assistant：「Paris is cold.」')}</text>
+            <text x="150" y="315" text-anchor="middle" class="small">{t('+ user: “No, I meant London.”', '+ user：「不对，我说的是伦敦。」')}</text>
+            <text x="150" y="334" text-anchor="middle" class="small">{t('→ LLM → next answer', '→ LLM → 下次回答')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Default: sentence alignment' : 'Default method: sentence. Forced or ASR alignment can retain finer prefixes; not drawn here.', phone ? '默认使用句子对齐' : '默认 method: sentence。forced 或 ASR 对齐能保留更细前缀，本图不展开。')}</text>

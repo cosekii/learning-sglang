@@ -147,14 +147,16 @@ Sources: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>thinker_session.py:3
 
 ## Step 5 · The cascade aligns sentences
 
-> **In one line:** Default sentence alignment retains only sentence 1 at the 1.2-second cut.
+> **In one line:** Default sentence alignment retains “Paris is cold.”, then feeds it and the London correction to the LLM for the next answer.
 
 ### On the stage
 
 - The same three constructed sentences end at 1.0, 2.0 and 2.5 seconds. The reply has no gaps, so sentence 2 spans 1.0–2.0 seconds.
 - Before client H arrives, D retains sentences 1 and 2.
 - After client H arrives, the smaller 1.2-second cut retains only sentence 1.
-- Blue sentence cards remain in dialog history. Grey cards are removed.
+- Blue sentence cards remain in dialog history. Grey cards are removed. On a phone, one table places the D and H decisions beside the same three sentences.
+- Sentence 2 loses both its 200 ms heard prefix and its 800 ms delivered-but-unheard remainder. Neither interval enters the retained assistant text.
+- The final panel shows the next messages input: assistant `Paris is cold.` followed by user `No, I meant London.`. The LLM consumes those messages to produce the next answer.
 
 ### Formula
 
@@ -177,7 +179,7 @@ $$
 
 - At D = 2,000 ms, eligible endings are 1,000 and 2,000 ms, so the dialog retains two sentences.
 - At min(D,H) = 1,200 ms, only 1,000 ms qualifies, so the dialog retains sentence 1.
-- The listener heard `1,200 − 1,000 = 200 ms` into sentence 2, but sentence mode cannot retain part of that sentence. The retained prefix is marked uncertain.
+- The listener heard `1,200 − 1,000 = 200 ms` into sentence 2, and `D − H = 800 ms` more was delivered but unheard. Sentence mode drops the whole sentence, so neither interval enters the next input. The retained prefix is marked uncertain.
 
 **Empty-input check · not drawn.** If `min(D,H) = 0`, or no sentence has ended by the cut, the candidate set is empty, `E = 0`, and no complete sentence remains. For missing endpoints, the minimum ranges over known positions only: H alone gives H, D alone gives D, and neither gives 0. When another message follows an assistant entry left empty by the cut, `join_around` deletes that entry and joins the adjacent user messages.
 
@@ -185,9 +187,9 @@ The default is `method: sentence`. `forced` adds word-ending information for com
 
 ### Next
 
-Native MiniCPM-o does not cut text sentences or 80 ms rows. Its client truncate keeps complete one-second units.
+The LLM consumes the retained assistant sentence and the London correction for its next answer. The next step switches to native MiniCPM-o, whose client truncate keeps complete one-second units instead of text sentences or 80 ms rows.
 
-Sources: <code>sglang_omni/<wbr>models/<wbr>streaming_cascade/<wbr>dialog.py:66-78,857-917</code>; <code>sglang_omni/<wbr>models/<wbr>streaming_cascade/<wbr>alignment.py:98-138,219-229,389-522</code>; <code>tests/<wbr>unit_test/<wbr>models/<wbr>test_streaming_cascade.py:320-348</code>.
+Sources: <code>sglang_omni/<wbr>models/<wbr>streaming_cascade/<wbr>dialog.py:66-78,857-962</code>; <code>sglang_omni/<wbr>models/<wbr>streaming_cascade/<wbr>alignment.py:98-138,219-229,389-522</code>; <code>tests/<wbr>unit_test/<wbr>models/<wbr>test_streaming_cascade.py:320-348</code>.
 
 ## Step 6 · MiniCPM-o keeps whole units
 
