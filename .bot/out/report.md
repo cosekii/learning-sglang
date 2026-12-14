@@ -50,6 +50,24 @@ fallback reviewer 整改后 GO，文本冷读无剩余洞；build、双跑 trans
 PNG 目检、R6 人眼节奏、#4／#5 与真实儿童冷读 unrun；Ch.23 保持 `ready:false`。
 
 ---
+
+## 2026-12-13 19:42 PST · lane k2 · ML Systems Ch.47 Step 1：同一个公式，三代数据路径
+
+- **范围与选单**：开始 HEAD＝`c6d76418`，工作树干净。Ch.46 五步已由 `c6d76418` 完成；最近报告中的开放 P0／P1 均已有待审材料，不重复返工。按 owner order 扩展 `tensor-core-data` 第 47–48 章规划，本单元只制作 **Ch.47 `tensor-core-data-paths` Step 1**、双语 deep／MDX、共享数字、z2s-map、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`，`transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
+- **机制与来源**：固定 `mlc-ai/modern-gpu-programming-for-mlsys@3a24144defa6da03d4ab8a1dfcf513b18007d15f` 的 `chapter_layout_generations/index.md`，链接复测 HTTP 200。舞台固定 `D = A × B + C`，把 A、B 解释为输入的小块数，C／D 解释为原／新累计结果；Ampere 从 register 读 A、B、C 并写 D，Hopper 从 SMEM 读 B、允许 A 在 register 或 SMEM、C／D 留在 register，Blackwell 常见路径从 SMEM 读 A、B 并把 C／D 放进 TMEM，再把 D 装入 register 做输出处理。脚注限定部分 Blackwell 模式改从 TMEM 读 A。收尾用 Ampere `m16n8k16` 的 `16 × 8` 结果 tile：`128 ÷ 32 = 4` 个结果值 per lane，lane 解释为计算单元／worker。没有运行指令、kernel、模型或 GPU。
+- **图、动画与接缝**：三个并排 generation 卡是本章地图，逐相加入 Ampere→Hopper→Blackwell 的实际输入／结果记录，末相加入 128÷32 预览；蓝色每次只标当前变化，reduced-motion 直接到完整地图。手机保留同一记录，不替换字段。新 part 独立开场，无上一章必须回答的问题；单步草稿只有 direct `?step=1` 入口，不伪造章内 previous。末相问 Ampere 的 128 个结果分别属于哪个 lane，留给 Step 2 的 lane 5 四坐标。
+- **冷读与易读整改**：独立 general 冷读范围声明为 `sequential: Ch.44 Step 1 + Ch.46 Steps 1–5 + current Step 1 transcript`，只读 transcript，未看组件、deep、规划、来源、报告或图片。首轮指出 A／B 含义和 lane worker 定义两个 must-fix 洞；已在持久舞台文本补齐「A、B = 输入的小块数」及「32 lanes = 32 workers／计算单元」。第二轮只读重生成 transcript，确认两个洞闭合、无新增 must-fix 洞。复述：「三代 GPU 算同一个公式，但把输入和累计结果放在不同地方；Ampere 把 128 个结果分给 32 个计算单元，每个 4 个。」作者侧记 **R1–R5＝10/10、原十二项非视觉项＝20/20、文本洞 0、最终 DOM／几何洞 0**；R6 人眼节奏、#4／#5、PNG 目检和真实儿童冷读 unrun，不记整步总分。scoped M/S/F/X＝**1/0/0/0**。另一 general reviewer 只读组件、双语 deep／MDX、transcript、共享数字和审计 JSON，给出 **scoped nonvisual GO、剩余 must-fix 0**；它不重跑机械门，不声称 PNG 或真实儿童验收。
+- **最终机械门**：最终 `ready:false` 树上 `npm run build` **137 页**通过。Ch.47 transcript 连跑两次 SHA-256 均为 `b7f24995d2b1c527288dea47b41c4ed4732291aa7088243a4a1416eb80023db2`，**1 步、0 flags**；Step 1 readability **0 机械问题**；deep-check **ok（1 step）**；zh-check **all clear**；英文整章及中文 Step 1 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 检查临时使用 `ready:true`，结束后已恢复并移除生成索引。
+- **逐相、drawer 与负控**：`.bot/out/ml47-audit/report-s1.json` 记录 **10 stage entries、40 ordinary＋2 reduced＝42 stage states、8 deep entries、`failures=[]`**，覆盖英中桌面、英中三宽手机、direct、reduced-motion 和英中四宽 drawer。探针逐相核对三条路径的出现顺序、唯一当前高亮、A／B 与 lane 定义、caption／ARIA、出界／重叠、颜色变量、字号、手机控件及 drawer 焦点／公式／表格。最低可见 SVG 桌面 **10.999989 CSS px**、手机 **10.15625 CSS px**，手机 controls 最大底边 **821.1875 px**。最终 `NEGATIVE=1 SKIP_DEEP=1 OUT=.bot/out/ml47-negative node scripts/ml47-step-audit.mjs` 在 10 个入口均检出 `128 ≠ 129`，shell 断言进程退出码严格为 **1**。复跑：`BASE=http://localhost:4995/learning-sglang/ml-sys/ch/47-tensor-core-data-paths/ node scripts/ml47-step-audit.mjs`。
+- **图像、环境与剩余**：代表图 `.bot/out/ml47-audit/s1-en-1440-direct-final.png` 与 `s1-zh-390-direct-final.png` 及 early／drawer 图已生成并由探针验明 `01 / 01` 和终相；读取工具报告当前模型不支持 PNG 输入，**PNG 视觉检查、R6 人眼节奏、#4／#5 与真实儿童冷读继续 unrun**。未运行真实模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4995** dev server pid 21221 将于收尾停止；复看前运行 `npx astro dev --background --port 4995`，打开 `http://localhost:4995/learning-sglang/ml-sys/ch/47-tensor-core-data-paths/?step=1`。下一单元制作 Step 2，推出 Ampere lane 5 的 `(1,2)`、`(1,3)`、`(9,2)`、`(9,3)`，不自行把本章改为 ready。
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.47 Step 1，用同一个 `D = A × B + C` 对照 Ampere、Hopper、Blackwell 的输入和累计结果位置，并以 `128 ÷ 32 = 4` 预览 Ampere fragment。
+顺序文本冷读两个洞已修并复测为零；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 42 stage states＋8 deep states 零失败，负控退出码 1；Ch.47 保持 `ready:false`。
+PNG 目检、R6 人眼节奏、#4／#5 和真实儿童冷读 unrun。
+
+---
+
 ## lane d · 2026-12-13 18:28 · Ch.43 Steps 1–2：手机补回 8 MB 上限与 voxt-vjunk、ARIA 写全 beta 形状并按 direct／previous 断言；七问冷读英中全过
 
 - **起点**：`f25af457`。本轮改 Ch.43 Steps 1–2 的 caption、桌面／手机舞台、ARIA、双语 deep，以及探针证据；Ch.43 仍 `ready:false`（视觉 #4 未闭合），不转 Ch.44。

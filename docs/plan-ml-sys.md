@@ -34,6 +34,7 @@
 - `model-loading`（第 41–42 章）：第 41 章从 Llama-3.2-1B-Instruct 的一层 Q、K、V 权重开始，先核对形状、元素数和 bf16 字节账，再对照 legacy 与 v2 名称映射，跟随未量化 legacy 写入 fused qkv_proj 的行区间，最后回到 `forward_prepare_native` 中重新拆开并旋转 Q、K、V。第 42 章扩大到整个 Hugging Face `state_dict`，先按 147 个名字求和，再检查 embedding 与 lm_head 的权重共享，分开名字总和、不同参数 payload 和实测进程 VRAM。只讲固定模型与固定实现，不展开其他模型、量化打包、多卡切分、`forward_prepare_npu` 路径或加载和前向性能。
 - `data-layout`（第 43–44 章）：第 43 章用 12 个值建立 shape–stride 地址规则，依次讲 row-major、零复制转置视图、`2 × 4` tile 和 XOR swizzle。第 44 章再区分线性地址与 TMEM、register fragment 的具名坐标，以及 replication 和 offset。只讲公开映射与可手算例子，不把简化的 bank 模型写成硬件性能实测。
 - `tile-data-movement`（第 45–46 章）：第 45 章从一个小矩阵的重复读取开始，推导 tile 复用、算术强度和方形 tile 的读取账，再区分 tile 内复用与跨 CTA 的 L2 复用。第 46 章跟随一个跨步矩形 tile 从 global memory 到 SMEM，讲清 TMA descriptor 怎样保存地址规则并把多维搬运交给硬件。只讲构造算例和公开机制，不声称实际 kernel 性能。
+- `tensor-core-data`（第 47–48 章）：第 47 章固定同一个 `D = A × B + C`，比较 Ampere、Hopper、Blackwell 的输入路径和累计结果位置，再用可手算的 fragment 例子说明指令为何要求特定布局。第 48 章聚焦 Blackwell 的 `tcgen05.mma`，跟随 K 分片累计、CTA 范围和 TMEM 结果映射。只讲固定文档中的数据路径和构造算例，不声称实际 kernel 性能。
 
 ## 章节表
 
@@ -85,6 +86,8 @@
 | 44 | `dataLayout` | `named-axes-layout` | 线性地址之外的具名坐标 | TMEM 需要 lane 和 column 两个坐标，register fragment 需要 lane ID 和 slot；replication 与 offset 也不是同一件事。 | 一个线性整数无法定位值时，怎样写出它的物理位置与副本？ | 本书第 43 章；第 1 本 Ch. 14 Steps 8–10 | `Awesome/kernels/data_layout.md` 的 Named Axes、Replication 与 Offset 节；`mlc-ai/modern-gpu-programming-for-mlsys@3a24144defa6da03d4ab8a1dfcf513b18007d15f` 的 `chapter_data_layout/index.md` 同名节 | 本部分闭环：区分线性地址、TMEM 坐标、register fragment 坐标和多物理副本；不展开 block-scaled MMA 或多 GPU 性能。 |
 | 45 | `tileDataMovement` | `tile-reuse` | 方形 tile 为什么少读数据 | 同样 16 FLOPs，重复读取要 32 bytes，复用一个 2 × 2 tile 只要 16 bytes。 | tile 怎样复用 A 的行和 B 的列，形状又怎样改变每字节的计算量？ | 本书第 43 章 Step 3（本章自含 tile 定义）；第 1 本 Ch. 4 Steps 3–4、Ch. 13 Steps 4–7 | `Awesome/kernels/data_layout.md:464-487`；zero-to-sglang Part I Chapter 3 §§3.3、4.2.3 | 第 46 章回答：这些跨步分布的 tile 值怎样由 TMA 从 global memory 搬进 SMEM？ |
 | 46 | `tileDataMovement` | `tensor-memory-transfer` | 一条指令搬走整个 tile | 逻辑上连续的矩形在 global memory 中分成多段；descriptor 保存寻找这些段的规则。 | TMA 怎样用 base、shape、stride、tile shape 和 swizzle mode 找到并搬运一个 tile？ | 本书第 43–45 章；第 1 本 Ch. 14 Step 7 | `Awesome/kernels/data_layout.md:489-513`；NVIDIA PTX ISA 的 `cp.async.bulk.tensor` 文档（制作时固定版本） | 本部分闭环：descriptor 提供地址规则，TMA 完成 gather + swizzle，SMEM tile 再交给 register fragment 或 TMEM；不展开实际 kernel 性能。 |
+| 47 | `tensorCoreData` | `tensor-core-data-paths` | 矩阵数据路径 | 同一个 `D = A × B + C`，Ampere、Hopper、Blackwell 却用不同的数据路径。 | 三代 GPU 的矩阵指令分别从哪里读取 A、B、C，又把 D 放在哪里？ | 本书第 44–46 章 | `mlc-ai/modern-gpu-programming-for-mlsys@3a24144defa6da03d4ab8a1dfcf513b18007d15f` 的 `chapter_layout_generations/index.md` | 规划六步：三代路径地图→Ampere 的 C/D fragment→A/B fragment 与 `ldmatrix`→Hopper descriptor 与 register 结果→Blackwell TMEM 结果与完成等待→scale-factor 路径和三代对照；不展开实际 kernel 性能。 |
+| 48 | `tensorCoreData` | `blackwell-tcgen05-mma` | 一个 Blackwell tile 怎样累计 | K 分片反复更新同一 TMEM 结果区，`cta_group` 决定使用一个 CTA 还是一对 CTA。 | 一个线程怎样发起整个 tile 的 MMA，结果怎样按 CTA、TLane 和 TCol 放回原逻辑位置？ | 本书第 46–47 章 | 同一固定版本的 `chapter_tensor_cores/index.md`；制作时固定 NVIDIA PTX ISA 版本 | 规划：`accum=0→1` 的 K 分片累计、单线程发起与完成等待、`cta_group::1` 的 M=128／64、`cta_group::2` 的 M=256／128、block-scaled 输入路径；不展开异步协调细节或实际 kernel 性能。 |
 
 ## 来源限制
 
@@ -95,4 +98,4 @@
 
 ## 制作顺序
 
-按 01 → 42 制作，每轮一整章并逐步提交；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。
+按 01 → 48 制作，每轮一整章并逐步提交；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。

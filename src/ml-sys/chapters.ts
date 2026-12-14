@@ -25,6 +25,7 @@ export const mlSysParts: Part[] = [
   { id: 'modelLoading', title: 'Load model weights', blurb: 'Map checkpoint tensors into the parameters the model actually runs.', titleZh: '装入模型权重', blurbZh: '把 checkpoint 中的张量装进模型实际运行的参数。' },
   { id: 'dataLayout', title: 'Map values to storage', blurb: 'Locate values with strides, transpose views, spread bank reads, then name coordinates and physical copies.', titleZh: '把值映射到存储', blurbZh: '用 stride 找到值、转置视图、分散 bank 读取，再写出具名坐标和物理副本。' },
   { id: 'tileDataMovement', title: 'Reuse and move tiles', blurb: 'Count input reuse, then follow a tiled transfer into shared memory.', titleZh: '复用并搬运 tile', blurbZh: '先算输入复用，再跟随分块数据进入 shared memory。' },
+  { id: 'tensorCoreData', title: 'Feed matrix instructions', blurb: 'Compare where each GPU generation reads matrix inputs and keeps the running result.', titleZh: '为矩阵指令准备数据', blurbZh: '比较各代 GPU 从哪里读取矩阵输入，又把累计结果放在哪里。' },
 ];
 
 export const mlSysChapters: Chapter[] = [
@@ -74,6 +75,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'dataLayout', slug: '44-named-axes-layout', title: 'Named coordinates beyond linear addresses', hook: 'Use named coordinates for TMEM and fragments, then separate physical copies from a fixed offset.', titleZh: '线性地址之外的具名坐标', hookZh: '用具名坐标定位 TMEM 和 fragment，再区分物理副本与固定平移。', ready: false },
   { part: 'tileDataMovement', slug: '45-tile-reuse', title: 'Reuse values inside a tile', hook: 'Compare reading inputs again with loading one 2 × 2 tile once.', titleZh: '复用 tile 里的值', hookZh: '对照逐个输出重复读取与一次装入 2 × 2 tile。', ready: false },
   { part: 'tileDataMovement', slug: '46-tensor-memory-transfer', title: 'Move a whole tile', hook: 'Follow a 128 × 64 tile as global memory splits it into 128 strided segments, then see how one instruction moves it.', titleZh: '一条指令搬走整个 tile', hookZh: '跟随一个 128 × 64 tile，看 global memory 怎样把它分成 128 个跨步段。', ready: false },
+  { part: 'tensorCoreData', slug: '47-tensor-core-data-paths', title: 'Matrix data paths', hook: 'One equation, three storage paths.', titleZh: '矩阵数据路径', hookZh: '一个公式，三条存储路径。', ready: false },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

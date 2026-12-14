@@ -2751,3 +2751,17 @@ if (TMA_SWIZZLE_SLOTS_PER_ROW !== 8 || TMA_SWIZZLE_PATTERN_BYTES !== 1024
   || new Set(TMA_SWIZZLE_SLOT_SEQUENCE).size !== TMA_SWIZZLE_SLOTS_PER_ROW) {
   throw new Error('TMA 128-byte swizzle account drifted');
 }
+
+// Chapter 47 Step 1: one logical matrix operation, three documented data paths.
+// The Ampere preview uses mma.sync.m16n8k16's 16×8 C/D tile across one 32-lane warp.
+export const TENSOR_PATH_GENERATION_COUNT = 3;
+export const TENSOR_PATH_AMPERE_OUTPUT_ROWS = 16;
+export const TENSOR_PATH_AMPERE_OUTPUT_COLUMNS = 8;
+export const TENSOR_PATH_AMPERE_OUTPUT_VALUES = TENSOR_PATH_AMPERE_OUTPUT_ROWS * TENSOR_PATH_AMPERE_OUTPUT_COLUMNS;
+export const TENSOR_PATH_AMPERE_LANES = 32;
+export const TENSOR_PATH_AMPERE_VALUES_PER_LANE = TENSOR_PATH_AMPERE_OUTPUT_VALUES / TENSOR_PATH_AMPERE_LANES;
+
+if (TENSOR_PATH_GENERATION_COUNT !== 3 || TENSOR_PATH_AMPERE_OUTPUT_VALUES !== 128
+  || TENSOR_PATH_AMPERE_VALUES_PER_LANE !== 4 || !Number.isInteger(TENSOR_PATH_AMPERE_VALUES_PER_LANE)) {
+  throw new Error('tensor-core data-path account drifted');
+}
