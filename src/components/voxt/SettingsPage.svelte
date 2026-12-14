@@ -78,8 +78,8 @@
     return () => query.removeEventListener('change', update);
   });
   const cur = $derived(steps[step]);
-  const W = $derived(phone ? 300 : 720);
-  const HEIGHTS = [620, 700, 680, 660, 700, 310, 300];
+  const W = $derived(phone ? (step === 6 ? 320 : 300) : 720);
+  const HEIGHTS = [620, 700, 680, 660, 700, 310, 325];
   const H = $derived(phone ? HEIGHTS[step] : 560);
   const LP_PHONE = HEIGHTS.map((h) => h - 44);
 
@@ -596,12 +596,19 @@
             <text x="32" y="316" class="label">{t('3 · DELETE THE ROW', '3 · 删掉那一行')}</text>
             <text x="32" y="340" class="mono">DELETE FROM documents WHERE key='settings:app'</text>
             <text x="32" y="362" class="detail" fill="var(--muted)">{t('before: the page as it is now', '之前：现在这张纸')}</text>
-            <rect x="430" y="300" width="258" height="76" rx="6" fill="var(--bg)" stroke="var(--line)" />
-            <text x="446" y="322" class="tag">settings:app</text>
-            <text x="446" y="346" class="mono">modelSetups: <tspan id="sp-r3" fill={phase >= 3 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 3 ? '0' : '2'}</tspan></text>
-            {#if phase >= 3}
-              <text x="446" y="366" class="tag red">{t('row removed · guide starts empty', '那一行删了 · 向导从空白开始')}</text>
-            {/if}
+            <g id="sp-r3-record" data-row-state={phase >= 3 ? 'removed' : 'present'}>
+              <rect x="430" y="300" width="258" height="76" rx="6" fill={phase >= 3 ? 'var(--eos-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--eos)' : 'var(--line)'} stroke-dasharray={phase >= 3 ? '5 4' : 'none'} />
+              <text x="446" y="322" class="tag" fill={phase >= 3 ? 'var(--eos)' : 'var(--fg)'}>settings:app</text>
+              {#if phase >= 3}
+                <line x1="444" y1="317" x2="524" y2="317" stroke="var(--eos)" stroke-width="2" />
+              {/if}
+              <text x="446" y="346" class="mono">modelSetups: <tspan id="sp-r3" fill={phase >= 3 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 3 ? '0' : '2'}</tspan></text>
+              {#if phase >= 3}
+                <text x="446" y="366" class="tag red">{t('row removed · guide makes a fresh page', '那一行删了 · 向导生成一张新纸')}</text>
+              {:else}
+                <text x="446" y="366" class="tag">{t('row: present', '那一行：在')}</text>
+              {/if}
+            </g>
           {/if}
           <rect x="16" y="398" width="688" height="56" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="32" y="422" class="label">{t('KEYCHAIN · VoxtNew', '钥匙串 · VoxtNew')}</text>
@@ -613,32 +620,41 @@
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: docs/settings.md (Rolling back). Values are constructed.', '出处：docs/settings.md（Rolling back）。数值是构造的。')}</text>
         {:else}
+          <text x="12" y="54" class="tag">{t('settings:app · modelSetups = saved model setups count', 'settings:app · modelSetups 是保存的模型设置个数')}</text>
           {#if phase >= 0}
-            <rect x="10" y="46" width="280" height="58" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="22" y="64" class="label">{t('1 · RESTORE A BACKUP', '1 · 用备份恢复')}</text>
-            <text x="22" y="82" class="mono">modelSetups: <tspan id="sp-r1" fill={phase >= 1 ? 'var(--accent)' : 'var(--muted)'}>{phase >= 1 ? '2' : '—'}</tspan></text>
-            <text x="22" y="98" class="tag" fill={phase >= 1 ? 'var(--accent)' : 'var(--muted)'}>{t('page lost → from the backup', '纸丢了 → 来自备份')}</text>
+            <rect x="8" y="60" width="304" height="60" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="20" y="78" class="label">{t('1 · RESTORE A BACKUP', '1 · 用备份恢复')}</text>
+            <text x="20" y="96" class="detail">{t('quit Voxt, copy the backup back', '先退出 Voxt，把备份复制回去')}</text>
+            <text x="20" y="114" class="mono">settings:app · modelSetups: <tspan id="sp-r1" fill={phase >= 1 ? 'var(--accent)' : 'var(--muted)'}>{phase >= 1 ? '2' : '—'}</tspan></text>
           {/if}
           {#if phase >= 1}
-            <rect x="10" y="108" width="280" height="58" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="22" y="126" class="label">{t('2 · RESET ALL', '2 · 恢复全部')}</text>
-            <text x="22" y="144" class="mono">modelSetups: <tspan id="sp-r2" fill={phase >= 2 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 2 ? '0' : '2'}</tspan></text>
-            <text x="22" y="160" class="tag">{t('Settings → Storage', '设置 → 存储')}</text>
+            <rect x="8" y="124" width="304" height="76" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="20" y="142" class="label">{t('2 · RESET ALL', '2 · 恢复全部')}</text>
+            <text x="20" y="160" class="detail">{t('Settings → Storage → Reset all', '设置 → 存储 → 恢复全部')}</text>
+            <text x="20" y="178" class="mono">settings:app · modelSetups: <tspan id="sp-r2" fill={phase >= 2 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 2 ? '0' : '2'}</tspan></text>
+            <text x="20" y="196" class="tag" fill={phase >= 2 ? 'var(--eos)' : 'var(--muted)'}>{t('defaults replace the page', '默认值替换整张纸')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="10" y="170" width="280" height="64" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="22" y="188" class="label">{t('3 · DELETE THE ROW', '3 · 删掉那一行')}</text>
-            <text x="22" y="206" class="mono">modelSetups: <tspan id="sp-r3" fill={phase >= 3 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 3 ? '0' : '2'}</tspan></text>
-            <text x="22" y="222" class="tag">{t('row removed · guide runs empty', '那一行删了 · 向导从空白重跑')}</text>
+            <rect x="8" y="204" width="304" height="80" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="20" y="222" class="label">{t('3 · DELETE THE ROW', '3 · 删掉那一行')}</text>
+            <text x="20" y="240" class="mono">DELETE FROM documents WHERE key='settings:app'</text>
+            <g id="sp-r3-record" data-row-state={phase >= 3 ? 'removed' : 'present'}>
+              <text x="20" y="258" class="mono" fill={phase >= 3 ? 'var(--eos)' : 'var(--fg)'}>settings:app · modelSetups: <tspan id="sp-r3" fill={phase >= 3 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 3 ? '0' : '2'}</tspan></text>
+              {#if phase >= 3}
+                <line x1="18" y1="254" x2="82" y2="254" stroke="var(--eos)" stroke-width="2" />
+                <text x="20" y="276" class="tag red">{t('row removed · guide makes a fresh page', '那一行删了 · 向导生成一张新纸')}</text>
+              {:else}
+                <text x="20" y="276" class="tag">{t('row: present', '那一行：在')}</text>
+              {/if}
+            </g>
           {/if}
-          <rect x="10" y="240" width="280" height="42" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x="22" y="258" class="label">{t('KEYCHAIN · VoxtNew · keys: 2', '钥匙串 · VoxtNew · keys: 2')}</text>
-          <text x="22" y="276" class="mono">{t('llm.openai · asr.whisper · unchanged', 'llm.openai · asr.whisper · 不变')}</text>
+          <rect x="8" y="288" width="304" height="26" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="20" y="306" class="mono">{t('keys: 2 · llm.openai · asr.whisper · unchanged', 'keys: 2 · llm.openai · asr.whisper · 不变')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: docs/settings.md. Values constructed.', '出处：docs/settings.md。数值构造。')}</text>
         {/if}
       {/if}
       {#if !reduced}
-        <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? (step === 5 || step === 6 ? 8 : LP_PHONE[step]) : 20} />
+        <LoopProgress ms={lapMs} {lap} x={phone ? (step === 6 ? 256 : 236) : 640} y={phone ? (step === 5 || step === 6 ? 8 : LP_PHONE[step]) : 20} />
       {/if}
     </svg>
   </div>

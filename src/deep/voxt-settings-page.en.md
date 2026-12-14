@@ -126,8 +126,9 @@ The page can be lost and restored. Step 7 shows the three ways back.
 - The stage shows one `settings:app` record per way, each a separate page, and the count of saved model setups (`modelSetups`) changes on that same record:
   - **Restore a backup:** the page starts gone; the count goes `— → 2` because the backup held 2 setups. The count is constructed.
   - **Reset all settings** (Settings → Storage): the count goes `2 → 0`, because the page becomes the defaults.
-  - **Delete the `settings:app` row:** the count goes `2 → 0` and the row goes `present → removed`; the setup guide then runs from empty.
+  - **Delete the `settings:app` row:** the same record's row goes `present → removed` and is struck out; the count goes `2 → 0`, and the setup guide makes a fresh page.
 - **The Keychain record does not change:** `keys: 2` and `llm.openai · asr.whisper` stay the same in all three, because the keys were never on the page.
+- Both desktop and phone draw the same three records and the same Keychain record; the phone only compresses the spacing.
 - The closing line says this is the one page behind every switch the book met. No question is left open for another chapter.
 
 ### In code
