@@ -1,26 +1,30 @@
-## 第 1 步 · 各卡工作不均，补格变多
+## 第 1 步 · 请求成行，再一起做 TP 计算
 
-**一句话。** 四个 DP worker 只贡献八行真数据，但最大的本地批次让每张 GPU 的收集缓冲区装进 24 行，其中 16 行是补格。
+**一句话。** A、B、C 带来 6、1、1 个 prompt 位置；本地补格让四张卡的原始接收缓冲区都装进 24 行，随后只有八行真数据进入共享 TP 计算。
 
 ### 图上是什么
 
-- 这是四个 DP worker 的新构造例，本地行数为 `[6,1,1,0]`。
-- 收集缓冲区保存共享 TP 计算前收到的行。蓝格是真激活行，灰格是补格。
-- 动画依次显示 rank 0 的六行、rank 1 的一行、rank 2 的一行和 rank 3 的空闲零行。
-- 最后一相把每份本地张量补到六行。rank 0 不用补，rank 1 和 rank 2 各补五行，rank 3 补六行。
+- 这是固定 DeepSeek-V2 DP-attention 路径上的新构造 prefill 批次。第一相先显示等待中的 A、B、C 和它们的 6、1、1 个 prompt 位置，此时尚未分配 worker。本例中，一个 prefill 位置是一行，也是一格；decode 时，一个活跃请求贡献一行。
+- `DP worker r = rank r = GPU r` 用三个名字指同一个 worker。请求卡接到形状为 `[6,H]`、`[1,H]`、`[1,H]`、`[0,H]` 的本地张量；$H$ 是每个激活行里的数值个数。
+- 蓝格是真激活行，灰格是补格。每份本地张量都在真数据格右侧补到 $L=6$ 行。四个 rank 的补格数分别为 0、5、5、6。
+- all-gather 把每份补格后的本地张量复制到每张 GPU。每张卡都有自己的原始 `[4L,H]=[24,H]` 接收缓冲区，里面保留四段本地数据：`AAAAAA | Bppppp | Cppppp | pppppp`。这里不是先合并 A、B、C，再统一补一条 16 格的尾巴。
+- concat 删除补格，按 rank 顺序只拼接真数据：`[6,H]+[1,H]+[1,H]=[8,H]`。这八行进入第 27 章第 2 步介绍的共享 TP 矩阵计算。本步停在本地切片之前。
 
 ### 公式与符号
 
-$$L=\max_r n_r,\qquad B=L\times G,\qquad P=B-N$$
+$$[n_r,H]\rightarrow[L,H],\qquad L=\max_r n_r$$
+
+$$B=L\times G,\qquad N=\sum_r n_r,\qquad P=B-N$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $n_r$ | rank $r$ 贡献的真数据行数 | 本例构造为 6、1、1、0 |
+| $n_r$ | rank $r$ 贡献的真数据行数 | 构造请求：6、1、1、0 |
+| $H$ | 每个激活行里的数值个数 | 共用形状符号，不假定具体宽度 |
 | $L$ | 每份本地张量补格后的行数 | $\max(6,1,1,0)=6$ |
-| $G$ | DP worker 数和收集张量份数 | 四 |
+| $G$ | DP worker 数和接收缓冲区数 | 四 |
+| $B$ | 每张 GPU 的原始接收缓冲区行数 | $L\times G=24$ |
 | $N$ | 整个服务的真数据行数 | $6+1+1+0=8$ |
-| $B$ | 每张 GPU 的收集缓冲区行数 | $L\times G=24$ |
-| $P$ | 这个缓冲区里的补格行数 | $B-N=16$ |
+| $P$ | 每个原始接收缓冲区里的补格行数 | $B-N=16$ |
 
 ### 代入图上的数
 
@@ -28,17 +32,17 @@ $$L=\max(6,1,1,0)=6,\qquad B=4\times6=24$$
 
 $$N=6+1+1+0=8,\qquad P=24-8=16$$
 
-各卡补格为 $0+5+5+6=16$，与整体减法一致。
+原始缓冲区里的补格为 $0+5+5+6=16$ 行。concat 留下 $6+1+1=8$ 行真数据，交给共享 TP 计算。
 
 ### 范围
 
-固定的 scheduler 对 prefill 位置和 decode 请求采用不同计数方式，本步直接给出计数结果。每行字节数、网络流量和耗时都不测量。
+scheduler 对 prefill 位置和 decode 请求采用不同计数方式，图上分别定义了本例的两种对应关系。每行字节数、$H$ 的具体数值、网络流量和耗时都不测量。共享 TP 计算后的本地切片属于下一段机制，不在本图展开。
 
 ### 接下来
 
-第 2 步用已经实现的 round-robin 分配器，让三个新请求形成同样的 `[6,1,1,0]` 布局。
+第 2 步用已经实现的 round-robin 分配器得到同样的 A→0、B→1、C→2，再让这些本地行走过同样的补格、all-gather 和真行 concat 路径。
 
-来源：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/scheduler.py:405-443`、`python/sglang/srt/models/deepseek_v2.py:535-563`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:249-273,320-355`。
+来源：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/scheduler.py:405-443`、`python/sglang/srt/models/deepseek_v2.py:535-563,650-678`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:249-273,320-355`。
 
 ## 第 2 步 · round robin 先发一个，再前进一格
 
@@ -49,7 +53,7 @@ $$N=6+1+1+0=8,\qquad P=24-8=16$$
 - round robin 把请求发给当前 rank，然后让计数器前进；越过最后一个 rank 后回绕到 0。
 - A、B、C 分别带有构造的 6、1、1 个 prompt 位置。请求卡从「等待」依次变成 `→ rank 0`、`→ rank 1`、`→ rank 2`。
 - 三次发送后，计数器从 0 变为 1、2、3。没有第四个请求，所以 rank 3 空闲。
-- 最后的 worker 行数与第 1 步相同：`[6,1,1,0]`。
+- 最后的 worker 行数与第 1 步相同：`[6,1,1,0]`。收尾路径把形状和计数连在一起：本地 `[n,H]` 张量补到六行，all-gather 让每卡得到 `[24,H]` 接收缓冲区，concat 只把八行真数据 `[8,H]` 交给共享 TP 计算。
 
 ### 公式与符号
 
@@ -66,7 +70,7 @@ $$r_i=i\bmod G,\qquad c_{i+1}=(c_i+1)\bmod G$$
 
 $$r_A=0,\qquad r_B=1,\qquad r_C=2,\qquad c_3=3$$
 
-所以本地行数为 $[6,1,1,0]$。计数器在发送后前进，它不表示队列长度或请求成本。
+所以本地行数为 $[6,1,1,0]$。补格把它们变成四份 `[6,H]` 张量；all-gather 让每卡得到 `[24,H]`，真行 concat 得到交给共享 TP 计算的 `[8,H]`。计数器在发送后前进，它不表示队列长度或请求成本。
 
 ### 范围
 

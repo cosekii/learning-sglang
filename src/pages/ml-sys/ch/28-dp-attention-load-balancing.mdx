@@ -13,9 +13,9 @@ export const deep = await deepFor('ml-sys-28-dp-attention-load-balancing');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-Step 1 constructs local row counts `[6,1,1,0]` over four DP workers. The pinned `scheduler.py:405-443` counts prefill positions, decode requests and zero for an idle worker. `deepseek_v2.py:535-563` pads every local tensor to the maximum count before all-gather. Thus `max(6,1,1,0)=6`, every GPU's gather buffer has `4 × 6 = 24` rows, and `24 − 8 = 16` rows are padding. These are buffer counts, not network-traffic or elapsed-time measurements.
+Step 1 starts with constructed requests A, B and C carrying 6, 1 and 1 prompt positions. This example maps one prefill position to one row and one cell, and one active decode request to one row. The requests reach DP workers 0, 1 and 2, with worker, rank and GPU numbers equal here; worker 3 is idle. Their local shapes are `[6,H]`, `[1,H]`, `[1,H]` and `[0,H]`. The pinned `scheduler.py:405-443` supplies these counting rules. In `deepseek_v2.py:535-563`, each local tensor pads on the right of its real rows to `max(6,1,1,0)=6` before all-gather. Every GPU receives every padded tensor in its own raw `[4L,H]=[24,H]` buffer, preserving `AAAAAA | Bppppp | Cppppp | pppppp`. Concat then joins only the eight real rows for shared TP work. The `24 − 8 = 16` padding rows do not enter that concat. These are buffer counts, not network-traffic or elapsed-time measurements.
 
-Step 2 follows `data_parallel_controller.py:35-177`: `round_robin_scheduler` sends to the current worker and then increments its counter modulo four. Constructed requests A, B and C carry 6, 1 and 1 prompt positions and go to ranks 0, 1 and 2. The counter ends at 3, and rank 3 remains idle because no fourth request arrives. The dispatcher does not inspect those prompt sizes.
+Step 2 follows `data_parallel_controller.py:35-177`: `round_robin_scheduler` sends to the current worker and then increments its counter modulo four. Constructed requests A, B and C carry 6, 1 and 1 prompt positions and go to ranks 0, 1 and 2. The counter ends at 3, and rank 3 remains idle because no fourth request arrives. The dispatcher does not inspect those prompt sizes. The closing path reuses Step 1: local `[n,H]` tensors pad to six rows, all-gather produces `[24,H]` per GPU, and real-row concat produces `[8,H]` for shared TP work.
 
 Step 3 compares two constructed batches with eight real rows each. A, B and C stay whole in the uneven `[6,1,1,0]` batch, which needs 24 buffer rows per GPU. Unsplit A already gives one worker six rows, so those requests cannot form `[2,2,2,2]`. A separate batch of four two-row requests needs eight buffer rows per GPU. Both bars use one 24-row scale, so the real segments have equal length and the padding reduction is `24 − 8 = 16` rows per GPU. The even batch is not produced by controller migration or splitting, and it is not a throughput result.
 
@@ -32,9 +32,9 @@ Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-t
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-第 1 步在四个 DP worker 上构造本地行数 `[6,1,1,0]`。固定的 `scheduler.py:405-443` 分别计算 prefill 位置数、decode 请求数和空闲 worker 的 0。`deepseek_v2.py:535-563` 在 all-gather 前把每份本地张量补到最大计数。因此 `max(6,1,1,0)=6`，每张 GPU 的收集缓冲区有 `4 × 6 = 24` 行，其中 `24 − 8 = 16` 行是补格。这些只是缓冲区计数，不是网络流量或耗时实测。
+第 1 步先给构造请求 A、B、C，分别带 6、1、1 个 prompt 位置。本例把一个 prefill 位置对应为一行和一格，把一个活跃 decode 请求对应为一行。请求进入 DP worker 0、1、2，这里 worker、rank 和 GPU 编号相同；worker 3 空闲。本地形状为 `[6,H]`、`[1,H]`、`[1,H]`、`[0,H]`，计数规则来自固定的 `scheduler.py:405-443`。`deepseek_v2.py:535-563` 在 all-gather 前把每份本地张量在真数据行右侧补到 `max(6,1,1,0)=6`。每张 GPU 都把自己的原始 `[4L,H]=[24,H]` 接收缓冲区装满四份补格张量，保留 `AAAAAA | Bppppp | Cppppp | pppppp`。随后 concat 只拼接八行真数据，交给共享 TP 计算；`24 − 8 = 16` 行补格不进入 concat。这些只是缓冲区计数，不是网络流量或耗时实测。
 
-第 2 步依据 `data_parallel_controller.py:35-177`：`round_robin_scheduler` 先发给当前 worker，再让计数器按四取模前进。构造请求 A、B、C 带有 6、1、1 个 prompt 位置，分别进入 rank 0、1、2。计数器末值为 3；没有第四个请求，所以 rank 3 空闲。分配器不会读取这些 prompt 大小。
+第 2 步依据 `data_parallel_controller.py:35-177`：`round_robin_scheduler` 先发给当前 worker，再让计数器按四取模前进。构造请求 A、B、C 带有 6、1、1 个 prompt 位置，分别进入 rank 0、1、2。计数器末值为 3；没有第四个请求，所以 rank 3 空闲。分配器不会读取这些 prompt 大小。收尾路径复用第 1 步：本地 `[n,H]` 张量补到六行，all-gather 让每卡得到 `[24,H]`，真行 concat 得到交给共享 TP 计算的 `[8,H]`。
 
 第 3 步对照两批各有八行真数据的构造请求。A、B、C 在不均匀的 `[6,1,1,0]` 批次里保持完整，每卡需要 24 个缓冲区行。A 不拆分就已经给一个 worker 六行，所以这三个请求不能形成 `[2,2,2,2]`。另一批四个 2 行请求只需要每卡八行。两条柱共用 24 行刻度，真数据段等长，补格减少 `24 − 8 = 16` 行 / 每卡。均匀批次不是由 controller 迁移或拆分得到的，也不是吞吐结果。
 

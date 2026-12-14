@@ -1,3 +1,26 @@
+## lane k2 · 2026-12-14 04:16 · ML-167 Ch.28 Steps 1→2：先给请求，再走完补格与共享 TP 数据路
+
+- **起点与范围**：HEAD＝`d023bdd6`，工作树干净；只修 **ML-167 / Ch.28 Steps 1→2**，不重开 ML-157～160，不改其他步、其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript 和本报告。ML-167 保持开放，下一单元按 direction 取 ML-168。
+- **请求先于派生结果**：Step 1 首相先显示等待中的 A/B/C 及 6/1/1 个 prompt positions，再出现分配和形状。台上定义本例 prefill 1 position＝1 row＝1 cell、decode 1 active request＝1 row，并用 `DP worker r = rank r = GPU r` 和 `H = 每行数值个数` 解释对象与单位。
+- **完整数据路**：动画依次演示 `request → DP worker/rank/GPU → local [n,H] → 右侧补到 L=6 → all-gather → 每卡 [4L,H]=[24,H] 原始接收 buffer → concat 真行 [8,H] → shared TP work`。桌面画出四份原始缓冲区，每份都保留 `AAAAAA | Bppppp | Cppppp | pppppp`；手机用标明 GPU 0,1,2,3 的同一份代表缓冲区保留相同顺序，不画成先合并八行再统一补 16 格。补格相位同时保留真实形状和补后形状，避免 `[1,H]` 旁出现六格的矛盾。Step 2 末相用双语回收同一形状链。
+- **动画与手机**：Steps 1／2 分别有 10／5 个机制相位并循环，A、B、C 和空闲 rank 3 逐个出现后再补格；末相保留原始序列、真行 concat、共享 TP 消费者和 `24−8=16` 补格账。手机 Stage 高分别缩到 255／290，保留请求、分配、形状迁移、原始序列和消费者。英中 360／390／430 px 的逐相矩阵中，controls 最大底边 **841.953125 < 844**，最低实际 SVG 字 **10.999975 CSS px**；桌面最低 **10.32625 CSS px**。
+- **来源**：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `scheduler.py:405-443` 给 prefill／decode 计数；`data_parallel_controller.py:35-177` 给 worker/rank/GPU 与 round-robin 分配；`deepseek_v2.py:535-563,650-678` 给本地补格、`all_gather_into_tensor`、按 rank 取真行 concat 和后续 TP MLP。zero-to-sglang Part III Chapter 4 §§3.1–3.3 限定 DP attention 后仍有共享计算与激活交换。行字节数、H 数值、流量、耗时和吞吐均未测。
+- **独立复审**：专用 reviewer 因配置模型不存在未运行，改用 general 只读复审。首轮指出请求大小未先于分配、补格后形状矛盾、Step 2 中文链缺失；次轮指出英文手机控件越出 844 和一条 `local rows` 未翻译。逐项修复并扩大英中三宽矩阵后，终审 **no must-fix**。儿童式复述为「三个请求变成 6、1、1 行，各卡补齐后收到 24 行，只把八行真数据交给下一步共享计算」。真人儿童冷读未运行，finding 不自行关闭。
+- **作者评分卡（非协调 verdict）**：Steps 1、2 各为 R1–R6 **12/12**、原十二项 **24/24**、内容洞 **0**、最终 DOM 显示洞 **0**。
+- **动画与几何矩阵（`.bot/out/ml167-audit/report.json`）**：**21 stage entries、58 states、16 deep entries、4 reduced states，M=2/S=0/F=0/X=0、failures=[]**。覆盖双语桌面、双语 360／390／430 px、direct、前步进入和 reduced motion；逐相核对请求先于分配、真实→补后形状、四份或代表接收序列、真行消费者、SVG 色变量、文本出界／重叠、字号、caption／ARIA 和手机控件预算。16 组 drawer 的公式、表格、焦点、Esc 和横溢检查全过。
+- **负控**：`NEGATIVE=1` 把原始序列的期望删去一格，21 个 Step 1 终态全部报出 raw sequence mismatch，进程以 **exit=1** 结束；正常报告为 `failures=[]`。证据为同目录 `report-negative.json`。
+- **硬门**：build **137 页**；transcript 连跑均 **6 steps、0 flags**，SHA-256 同为 `36dc6be7715759d22d45fa02a3848f4bbc5737d4a8c28a6f4da899eab2b9b01d`；英文整章与中文 Steps 1／2 的 360／390／430 px mobile 均 **no layout breaks**；两步 readability 各 **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像边界**：代表图 `.bot/out/ml167-audit/s1-en-desktop-direct-p9.png`，同目录有首相、补格相、英中三宽手机及 reduced-motion 图。当前模型不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU 和全站回归均未运行。
+- **环境与提交**：`node_modules` 原指向协调 checkout，已移除符号链接并在本树 `npm ci`，package 文件未变。自起 4872 dev server 和本轮 Chrome 均在收尾关闭。复看运行 `npx astro dev --background --port 4872`，打开 `http://localhost:4872/learning-sglang/ml-sys/ch/28-dp-attention-load-balancing/?step=1`。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-167 的 Ch.28 Steps 1→2，先给 A/B/C 的 6/1/1 prompt positions，再演完整 DP→补格→all-gather→真行 concat→shared TP 路径。
+独立复审五项问题已修，终审 no must-fix；两步作者各 12/12、24/24、0＋0 洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；21 组动画矩阵、16 组 drawer 和 4 组 reduced 零失败，负控 exit=1。
+截图 `.bot/out/ml167-audit/s1-en-desktop-direct-p9.png`；PNG 真人目检和真实儿童冷读未跑。
+已推 `origin/tutorials`，本地页 `http://localhost:4872/learning-sglang/ml-sys/ch/28-dp-attention-load-balancing/?step=1`（server 已关，复看命令见上）。下一单元 ML-168。
+
+
+
 ## lane k2 · 2026-12-14 03:18 · ML-160 Ch.27 Step 7：闭合 TP→DP 的 KV 收益与机制代价账
 
 - **起点与范围**：HEAD＝`6bb6af21`，工作树干净；只修 **ML-160 / Ch.27 Step 7**，不重开 ML-157／158／159，不改其他步、其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript 和本报告。ML-160 保持开放，下一单元按 direction 取 ML-167～176 中最老合格项。

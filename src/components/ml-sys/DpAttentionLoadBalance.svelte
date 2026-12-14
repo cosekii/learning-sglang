@@ -10,14 +10,14 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: "Eight real rows become 24 rows in each GPU's gather buffer. Sixteen cells are padding.",
-    captionZh: '8 行真数据进入每卡 24 行收集缓冲区。16 行是补格。',
-    title: 'Uneven local work creates padding', titleZh: '各卡工作不均，补格变多',
-    mobileTitle: 'Uneven work → padding', mobileTitleZh: '工作不均 → 补格',
-    foot: 'Constructed rows · buffer counts, not network traffic or elapsed time.',
-    footZh: '构造行数 · 只算缓冲区，不是网络流量或耗时。',
-    mobileFoot: 'Constructed buffers · traffic and time unmeasured.', mobileFootZh: '构造缓冲区 · 流量与耗时不测。',
-    phaseCount: 6, desktopH: 630, phoneH: 920,
+    caption: 'A, B and C bring 6, 1 and 1 rows. Padding makes every receive buffer 24 rows.',
+    captionZh: 'A、B、C 带来 6、1、1 行。补格后，每卡接收缓冲区都是 24 行。',
+    title: 'Requests become rows for shared TP work', titleZh: '请求成行，再一起做 TP 计算',
+    mobileTitle: 'Requests → rows → shared TP', mobileTitleZh: '请求 → 行 → 共享 TP',
+    foot: 'Pinned DeepSeek-V2 path · constructed rows, not network traffic or elapsed time.',
+    footZh: '固定 DeepSeek-V2 路径 · 构造行数，不是网络流量或耗时。',
+    mobileFoot: 'Pinned DeepSeek-V2 path · constructed rows only.', mobileFootZh: '固定 DeepSeek-V2 路径 · 只算构造行数。',
+    phaseCount: 10, desktopH: 650, phoneH: 255,
   }, {
     caption: 'Round robin sends A, B and C to ranks 0, 1 and 2. Rank 3 receives no request.',
     captionZh: 'round robin 把 A、B、C 分给 rank 0、1、2。rank 3 没收到请求。',
@@ -26,7 +26,7 @@
     foot: 'Implemented round_robin_scheduler · request sizes are constructed.',
     footZh: '已实现 round_robin_scheduler · 请求大小为构造值。',
     mobileFoot: 'Implemented round robin · constructed request sizes.', mobileFootZh: '已实现 round robin · 构造请求大小。',
-    phaseCount: 5, desktopH: 600, phoneH: 850,
+    phaseCount: 5, desktopH: 600, phoneH: 290,
   }, {
     caption: 'A separate batch of four two-row requests needs no padding. The uneven batch needs sixteen.',
     captionZh: '另一批四个请求各有 2 行，不用补格。不均匀批次要补 16 行。',
@@ -85,7 +85,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [1, 3].includes(index);
+  const repeats = (index: number) => [0, 1, 3].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -108,10 +108,21 @@
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
   const H = $derived(phone ? cur.phoneH : cur.desktopH);
-  const rowPosition = (rank: number) => phone
-    ? { x: 18 + (rank % 2) * 140, y: 140 + Math.floor(rank / 2) * 320, w: 124, h: 280 }
-    : { x: 25 + rank * 172, y: 140, w: 150, h: 310 };
   const requestNames = ['A', 'B', 'C'];
+  const requestAtRank = [...requestNames, ''];
+  const localPosition = (rank: number) => phone
+    ? { x: 18 + (rank % 2) * 140, y: 160 + Math.floor(rank / 2) * 76, w: 124, h: 68 }
+    : { x: 25 + rank * 172, y: 160, w: 150, h: 132 };
+  const receivePosition = (rank: number) => phone
+    ? { x: 18, y: 370 + rank * 30, w: 264, h: 28 }
+    : { x: 25, y: 366 + rank * 42, w: 670, h: 34 };
+  const receiveCells = D.unevenRows.flatMap((count, rank) =>
+    Array.from({ length: D.unevenMax }, (_, i) => ({
+      rank,
+      real: i < count,
+      label: i < count ? requestAtRank[rank] : 'p',
+    })),
+  );
   const rrWorkerPosition = (rank: number) => phone
     ? { x: 18 + (rank % 2) * 140, y: 500 + Math.floor(rank / 2) * 120, w: 124, h: 100 }
     : { x: 390, y: 150 + rank * 82, w: 290, h: 64 };
@@ -151,29 +162,84 @@
       {#if !reduceMotion && repeats(step)}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
       <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       {#if step === 0}
-        <text x={phone ? 18 : 30} y="58" class="label">{t('New constructed example · four DP workers', '新构造例 · 四个 DP worker')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{t('gather buffer = received rows before shared TP work', '收集缓冲区 = 共享 TP 计算前收到的行')}</text>
-        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('real activation row', '真激活行')} <tspan fill="var(--muted)">■</tspan> {t('padding', '补格')}</text>
+        {#if !phone}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('Constructed prefill · A, B and C are requests', '构造 prefill · A、B、C 是请求') : t('Pinned DeepSeek-V2 path · constructed requests A, B and C', '固定 DeepSeek-V2 路径 · 构造请求 A、B、C')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 80 : 86} class="small">{t('prefill: 1 prompt position = 1 row = 1 cell', 'prefill：1 个 prompt 位置 = 1 行 = 1 格')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 104 : 110} class="small">{t('decode: 1 active request = 1 row', 'decode：1 个活跃请求 = 1 行')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 126 : 136} class="tiny">{phone ? t('worker r = rank r = GPU r · H = values per row', 'worker r = rank r = GPU r · H = 每行的数') : t('DP worker r = rank r = GPU r · H = numbers per activation row', 'DP worker r = rank r = GPU r · H = 每个激活行的数')}</text>
+        {#if !phone}
+          <text x="690" y="136" text-anchor="end" class="tiny"><tspan fill="var(--accent)">■</tspan> real <tspan fill="var(--muted)">■</tspan> p = pad</text>
+        {:else}
+          <text x="18" y="148" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('real row', '真数据行')} <tspan fill="var(--muted)">■</tspan> p = {t('pad', '补格')}</text>
+        {/if}
         {#each D.unevenRows as count, rank}
-          {@const p = rowPosition(rank)}
-          <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x={p.x + 12} y={p.y + 28} class="small strong">rank {rank}</text>
-          <text data-local-count={rank} x={p.x + 12} y={p.y + 52} class="tiny" opacity={phase >= rank + 1 ? 1 : 0}>{count} {count === 1 ? t('real row', '行真数据') : t('real rows', '行真数据')}{count === 0 ? t(' · idle', ' · 空闲') : ''}</text>
+          {@const p = localPosition(rank)}
+          <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x={p.x + 10} y={p.y + (phone ? 18 : 24)} class="small strong">{rank < 3 && phase < rank + 1 ? `${requestAtRank[rank]} · ${count}` : `${rank < 3 ? `${requestAtRank[rank]} → ` : phase < 4 ? '' : t('idle → ', '空闲 → ')}${phone ? '' : 'DP '}worker ${rank}`}</text>
+          <text x={p.x + 10} y={p.y + (phone ? 35 : 48)} class="tiny" opacity={phase >= 5 ? 0 : 1}>{rank < 3 && phase < rank + 1 ? t('prompt positions', 'prompt 位置') : `rank ${rank} = GPU ${rank}`}</text>
+          <text data-real-local-count={rank} x={p.x + 10} y={p.y + (phone ? 35 : 48)} class="tiny" opacity={phase >= 5 ? 1 : 0}>local [{count},H]</text>
+          {#if rank < 3 && phase < rank + 1}
+            <text x={p.x + 10} y={p.y + (phone ? 52 : 72)} class="tiny">{t('waiting', '等待')}</text>
+          {/if}
+          <text data-local-count={rank} x={p.x + 10} y={p.y + (phone ? 52 : 72)} class="tiny" opacity={phase >= rank + 1 ? 1 : 0}>{phase >= 5 ? `→ padded [${D.unevenMax},H]` : `local [${count},H]${count === 0 ? t(' · idle', ' · 空闲') : ''}`}</text>
           {#each Array(D.unevenMax) as _, i}
             {@const real = i < count}
             {@const visible = real ? phase >= rank + 1 : phase >= 5}
-            <rect data-row-cell={`${rank}-${i}`} x={p.x + 12} y={p.y + 68 + i * 36} width={p.w - 24} height="27" rx="5" fill={visible ? real ? 'var(--accent-soft)' : 'var(--panel)' : 'var(--bg)'} stroke={visible && real ? 'var(--accent)' : 'var(--line)'} opacity={visible ? 1 : 0.35} />
-            <text x={p.x + 22} y={p.y + 87 + i * 36} class="tiny" opacity={visible ? 1 : 0}>{real ? t('real', '真') : 'pad'}</text>
+            <rect data-row-cell={`${rank}-${i}`} x={p.x + 10 + i * (phone ? 17 : 20)} y={p.y + (phone ? 58 : 88)} width={phone ? 15 : 18} height={phone ? 8 : 26} rx="2" fill={real ? 'var(--accent-soft)' : 'var(--panel)'} stroke={real ? 'var(--accent)' : 'var(--line)'} opacity={visible ? 1 : 0} />
+            {#if !phone}
+              <text x={p.x + 19 + i * 20} y={p.y + 106} class="tiny" text-anchor="middle" opacity={visible ? 1 : 0}>{real ? requestAtRank[rank] : 'p'}</text>
+            {/if}
           {/each}
-          
         {/each}
-        <g opacity={phase >= 5 ? 1 : 0} class="reveal">
-          <text x={W / 2} y={phone ? 790 : 500} text-anchor="middle" class="result">max(6,1,1,0) = 6 · 4 × 6 = {D.unevenBufferRows}</text>
-          <text x={W / 2} y={phone ? 830 : 540} text-anchor="middle" class="small">{t('rows in each GPU’s gather buffer', '每张 GPU 的收集缓冲区行数')}</text>
-          <text data-padding-total x={W / 2} y={phone ? 872 : 580} text-anchor="middle" class="result">24 − 8 = {D.unevenPaddingRows} {t('padding rows', '行补格')}</text>
-        </g>
+        <text x={phone ? 18 : 30} y={phone ? 328 : 322} class="small" opacity={phase >= 5 ? 1 : 0}>{phone ? t('pad to L = max(6,1,1,0) = 6 rows', '补到 L = max(6,1,1,0) = 6 行') : t('pad each local tensor to L = max(6,1,1,0) = 6 rows', '每份本地张量补到 L = max(6,1,1,0) = 6 行')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 350 : 344} class="small" opacity={phase >= 6 ? 1 : 0}>{phone ? t('all-gather = every GPU gets every local tensor', 'all-gather = 每卡收到所有本地张量') : t('all-gather = every GPU receives every padded local tensor', 'all-gather = 每张 GPU 都收到每份补格后的本地张量')}</text>
+        {#each D.unevenRows as _, gpu}
+          {@const p = receivePosition(gpu)}
+          <g opacity={phase >= 6 ? 1 : 0}>
+            <text x={p.x + (phone ? 0 : 5)} y={p.y + (phone ? 10 : 14)} class="tiny strong">GPU {gpu} · {phone ? '' : 'raw '}receive [4L,H] = [24,H]</text>
+            {#each receiveCells as cell, i}
+              <rect data-receive-cell={`${gpu}-${i}`} x={p.x + (phone ? i * 11 : 275 + i * 16)} y={p.y + (phone ? 14 : 18)} width={phone ? 10 : 15} height={phone ? 12 : 14} fill={cell.real ? 'var(--accent-soft)' : 'var(--panel)'} stroke={cell.real ? 'var(--accent)' : 'var(--line)'} />
+              <text x={p.x + (phone ? i * 11 + 5 : 275 + i * 16 + 7.5)} y={p.y + (phone ? 24 : 29)} class="tiny" text-anchor="middle">{cell.label}</text>
+            {/each}
+          </g>
+        {/each}
+        <text x={phone ? 18 : 30} y={phone ? 508 : 552} class="small" opacity={phase >= 7 ? 1 : 0}>{phone ? t('concat = join real rows → [8,H]', 'concat = 拼接真数据行 → [8,H]') : t('concat = join only real rows in rank order · [6,H] + [1,H] + [1,H] = [8,H]', 'concat = 按 rank 顺序只拼接真数据行 · [6,H] + [1,H] + [1,H] = [8,H]')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 532 : 580} class="result" opacity={phase >= 8 ? 1 : 0}>→ {phone ? t('shared TP work (Ch.27 Step 2)', '共享 TP 计算（第 27 章第 2 步）') : t('shared TP work (the next matrix work from Ch.27 Step 2)', '共享 TP 计算（接第 27 章第 2 步的矩阵工作）')}</text>
+        <text data-padding-total x={W / 2} y={phone ? 556 : 614} text-anchor="middle" class="result" opacity={phase >= 9 ? 1 : 0}>{phone ? `4×6=${D.unevenBufferRows} ${t('rows/GPU', '行/卡')} · 24−8=${D.unevenPaddingRows} ${t('pad', '补格')}` : `4 × 6 = ${D.unevenBufferRows} ${t('rows per GPU', '行 / 每卡')} · 24 − 8 = ${D.unevenPaddingRows} ${t('padding rows', '行补格')}`}</text>
+        {:else}
+        {#if phase <= 5}
+          <text x="18" y="52" class="small">{t('prefill: 1 position = 1 row = 1 cell', 'prefill：1 个 prompt 位置 = 1 行 = 1 格')}</text>
+          <text x="18" y="74" class="small">{t('decode: 1 active request = 1 row', 'decode：1 个活跃请求 = 1 行')}</text>
+          <text x="18" y="96" class="tiny">{t('worker r = rank r = GPU r · H = values per row', 'worker r = rank r = GPU r · H = 每行的数')}</text>
+          <text x="18" y="116" class="tiny">A/B/C = 6/1/1 · <tspan fill="var(--accent)">■</tspan> {t('real', '真')} <tspan fill="var(--muted)">■</tspan> p = {t('pad', '补格')}</text>
+          {#each D.unevenRows as count, rank}
+            {@const y = 126 + rank * 23}
+            <rect x="18" {y} width="264" height="20" rx="4" fill={phase > rank && count > 0 ? 'var(--accent-soft)' : 'var(--bg)'} stroke="var(--line)" />
+            <text x="26" y={y + 10} class="tiny strong">{rank < 3 ? `${requestAtRank[rank]} · ${count} ${t('positions', '个 prompt 位置')}` : t('idle · 0', '空闲 · 0')}</text>
+            <text data-local-count={rank} x="145" y={y + 10} class="tiny">{phase < rank + 1 ? t('waiting', '等待') : phase < 5 ? `worker ${rank} · [${count},H]` : `[${count},H] → [${D.unevenMax},H]`}</text>
+            {#if phase > rank}
+              {#each Array(D.unevenMax) as _, i}
+                {@const real = i < count}
+                <rect data-row-cell={`${rank}-${i}`} x={150 + i * 20} y={y + 12} width="18" height="7" fill={real ? 'var(--accent-soft)' : 'var(--panel)'} stroke={real ? 'var(--accent)' : 'var(--line)'} opacity={real || phase >= 5 ? 1 : 0} />
+              {/each}
+            {/if}
+          {/each}
+          <text x="18" y="228" class="small" opacity={phase >= 5 ? 1 : 0}>{t('pad to L = max(6,1,1,0) = 6 rows', '补到 L = max(6,1,1,0) = 6 行')}</text>
+        {:else}
+          <text x="18" y="56" class="small">{t('local [n,H] → pad to L = 6 → all-gather', '本地 [n,H] → 补到 L = 6 → all-gather')}</text>
+          <text x="18" y="80" class="tiny">GPU 0,1,2,3 · {t('each raw receive', '各自原始接收')} [4L,H]=[24,H]</text>
+          {#each receiveCells as cell, i}
+            <rect data-receive-cell={`0-${i}`} x={18 + i * 11} y="90" width="10" height="12" fill={cell.real ? 'var(--accent-soft)' : 'var(--panel)'} stroke={cell.real ? 'var(--accent)' : 'var(--line)'} />
+            <text x={18 + i * 11 + 5} y="100" class="tiny" text-anchor="middle">{cell.label}</text>
+          {/each}
+          <text x="18" y="126" class="small" opacity={phase >= 7 ? 1 : 0}>{t('concat real rows → [8,H]', '拼接真数据行 → [8,H]')}</text>
+          <text x="18" y="152" class="result" opacity={phase >= 8 ? 1 : 0}>→ {t('shared TP work (Ch.27 Step 2)', '共享 TP 计算（第 27 章第 2 步）')}</text>
+          <text data-padding-total x={W / 2} y="180" text-anchor="middle" class="result" opacity={phase >= 9 ? 1 : 0}>4×6={D.unevenBufferRows} {t('rows/GPU', '行/卡')} · 24−8={D.unevenPaddingRows} {t('pad', '补格')}</text>
+        {/if}
+        {/if}
       {/if}
       {#if step === 1}
+        {#if !phone}
         <text x={phone ? 18 : 30} y="58" class="label">{t('round robin = send to the next rank, then wrap to 0', 'round robin = 发给下一个 rank，再回绕到 0')}</text>
         <text x={phone ? 18 : 30} y="86" class="small">{t('A, B and C bring 6, 1 and 1 prompt positions', 'A、B、C 分别带来 6、1、1 个 prompt 位置')}</text>
         <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('assigned request and its local rows', '已分配请求及其本地行')}</text>
@@ -190,7 +256,28 @@
           <text x={p.x + 12} y={p.y + 26} class="small strong">rank {rank}</text>
           <text data-rr-worker={rank} x={p.x + 12} y={p.y + (phone ? 60 : 45)} class="tiny">{phase > rank ? `${count} ${count === 1 ? t('row', '行') : t('rows', '行')}${count === 0 ? t(' · idle', ' · 空闲') : ''}` : t('no assignment yet', '尚未分配')}</text>
         {/each}
-        <text x={W / 2} y={phone ? 790 : 550} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>local rows = [6,1,1,0]</text>
+        {#if phone}
+          <text x="18" y="730" class="tiny" opacity={phase >= 4 ? 1 : 0}>local [n,H] · {t('rows', '行数')} = [6,1,1,0]</text>
+          <text x="18" y="766" class="tiny" opacity={phase >= 4 ? 1 : 0}>{t('pad to 6', '补到 6 行')} → all-gather [24,H] / GPU</text>
+          <text x="18" y="802" class="tiny" opacity={phase >= 4 ? 1 : 0}>{t('concat real', '拼接真数据')} [8,H] → {t('shared TP work', '共享 TP 计算')}</text>
+        {:else}
+          <text x={W / 2} y="510" text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>local [n,H] · {t('rows', '行数')} = [6,1,1,0]</text>
+          <text x={W / 2} y="550" text-anchor="middle" class="tiny" opacity={phase >= 4 ? 1 : 0}>{t('pad to 6', '补到 6 行')} → all-gather [24,H] / GPU → {t('concat real', '拼接真数据')} [8,H] → {t('shared TP work', '共享 TP 计算')}</text>
+        {/if}
+        {:else}
+        <text x="18" y="56" class="label">{t('round robin = send, advance, then wrap to 0', 'round robin = 发送、前进，再回绕到 0')}</text>
+        <text x="18" y="80" class="small">{t('A, B and C bring 6, 1 and 1 prompt positions', 'A、B、C 分别带来 6、1、1 个 prompt 位置')}</text>
+        <text data-rr-counter x="282" y="102" text-anchor="end" class="tiny strong">counter = {Math.min(phase, 3)}</text>
+        <text x="18" y="102" class="tiny" opacity={phase >= 4 ? 1 : 0}>{t('local rows', '本地行数')} = [6,1,1,0]</text>
+        {#each D.unevenRows as count, rank}
+          {@const y = 110 + rank * 32}
+          <rect x="18" {y} width="264" height="26" rx="5" fill={phase > rank && count > 0 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase > rank && count > 0 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="26" y={y + 17} class="tiny strong">{rank < 3 ? `${requestAtRank[rank]} · ${count} ${count === 1 ? t('row', '行') : t('rows', '行')}` : t('no fourth request', '没有第四个请求')}</text>
+          <text data-rr-worker={rank} x="154" y={y + 17} class="tiny">{phase > rank ? `rank ${rank} · ${count} ${count === 1 ? t('row', '行') : t('rows', '行')}${count === 0 ? t(' · idle', ' · 空闲') : ''}` : t('waiting', '等待')}</text>
+        {/each}
+        <text x="18" y="244" class="tiny" opacity={phase >= 4 ? 1 : 0}>{t('local [n,H] → pad 6 → all-gather [24,H]/GPU', '本地 [n,H] → 补 6 行 → all-gather [24,H]/GPU')}</text>
+        <text x="18" y="266" class="tiny" opacity={phase >= 4 ? 1 : 0}>{t('concat [8,H] → shared TP work · 16 pad', '拼接 [8,H] → 共享 TP 计算 · 16 行补格')}</text>
+        {/if}
       {/if}
       {#if step === 2}
         <text x={phone ? 18 : 30} y="58" class="label">{t('Two constructed batches · no request migration', '两批构造请求 · 不迁移请求')}</text>
