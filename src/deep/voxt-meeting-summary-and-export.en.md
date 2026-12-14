@@ -106,21 +106,36 @@ Proofreading once waited for the meeting to end, and each recognition chunk was 
 
 ## Step 3 · Correct: overlap with the other track
 
-> **In one line:** The mic track finishes transcribing first, so its correction batch runs while the system track still transcribes; one request is in flight at a time, and the correction after the final pass reuses the finished batch instead of asking again.
+> **In one line:** The mic track finishes transcribing first, so its correction runs while the system track still transcribes; at the final pass a 250-line mic batch is reused and a 1-line system batch is asked again.
 
 ### On the stage
 
+- **A new constructed example**: 250 short mic lines on track 1 and 1 system line on track 2. It is separate from Step 2's five-line meeting; these numbers are constructed to cross the 250-line batch boundary.
 - **Two tracks**: the microphone and the system audio are each one **track**, one audio source's recording. That is the plain meaning the stage uses; a track is not a speaker and not a whole meeting.
 - **Speculative overlap** is correcting track 1 while track 2 still transcribes. It runs only when more than one track has to be finalized and a remote language model is configured.
-- Track 1 (**mic**, the five-line constructed meeting) finishes first. Its one correction batch (all five lines — the one batch Step 2 made) starts while track 2 still shows `transcribing`. One request is in flight at a time (`reqMu`), so a second batch would wait for the first.
-- The finished batch is kept by recognised line text. Echo dropping only removes whole mic lines and never rewrites a line, so a line that survives keeps its speculative fix; a dropped line's fix is dropped with it.
-- When track 2 is done, the correction runs. It reuses the finished batch (`speculativelyCorrected` returns true only when every line of that batch is in the map) and does not ask the language model again. A batch that failed during the overlap is left out and asked again here.
+- Track 1 (**mic**, 250 lines) finishes first. Its lines fill one correction batch; the next line starts a new batch because the current one already holds 250 (`correctionBatches`, `len(cur) == correctBatchLines`). That batch starts while track 2 still shows `transcribing`. One request is in flight at a time (`reqMu`), so a second batch would wait for the first.
+- The finished batch is kept in a map from recognised line text to corrected text. Echo dropping only removes whole mic lines and never rewrites a line, so a line that survives keeps its speculative fix; a dropped line's fix is dropped with it.
+- When track 2 is done, the final correction makes `[250 mic]` and `[1 system]`. `speculativelyCorrected` returns true only when every line of a batch is in that map; the 250 mic lines are, so that batch is reused and not asked again. The system line is not in the mic-only map, so `[1 system]` is asked. A batch that failed during the overlap is also asked again here.
 - Then the summary re-reads the stored transcript, corrected where the correction landed and recognised where it failed — the same store read Step 4 shows.
 - A language model served on this Mac does not overlap: it shares the GPU and memory with recognition. The stage says so in a footnote.
 
+### The numbers on the stage
+
+<div style="overflow-x:auto">
+
+| Quantity | Value | Where it comes from |
+|---|---|---|
+| mic lines | 250 | new constructed example |
+| system lines | 1 | new constructed example |
+| early batch | `[250 mic]` | `correctionBatches`; the system line starts a new batch because the mic batch already holds 250 |
+| reused | 250 mic lines | `speculativelyCorrected` is true for that batch |
+| asked again | 1 system line | the mic-only map has no system line |
+
+</div>
+
 ### The overlap, in code
 
-`runFinalize` arms the overlap before the final pass (`manager_finalize.go:60-75`). `startCorrectOverlap` returns nil when there is no language model, or when the model is local (`correct_overlap.go` `startCorrectOverlap`). `speculate` takes the first track's final segments and runs `correctionBatches` on them in the background; `correctBatch` holds `reqMu` so only one request is out at a time. A batch whose request fails is skipped. `take` waits for the background work and returns the corrected text keyed by recognised line text. After echo dropping, `CorrectTranscript` checks `speculativelyCorrected` per batch; a fully covered batch is reused, and any other batch is sent again (`correct.go` `CorrectTranscript`, `speculativelyCorrected`). `dropCorrectOverlap` cancels and clears the overlap when the final pass fails, so a later correction asks afresh (`manager_finalize.go` `dropCorrectOverlap`).
+`runFinalize` arms the overlap before the final pass (`manager_finalize.go:60-75`). `startCorrectOverlap` returns nil when there is no language model, or when the model is local (`correct_overlap.go` `startCorrectOverlap`). `speculate` takes the first track's final segments and runs `correctionBatches` on them in the background; that splitter starts a new batch when the current one already holds 250 lines. `correctBatch` holds `reqMu` so only one request is out at a time; two batches never race for the same language model. A batch whose request fails is skipped. `take` waits for the background work and returns the corrected text keyed by recognised line text. After echo dropping, `CorrectTranscript` runs `correctionBatches` over every stored line; the store keeps the mic track first, so the example gives `[250 mic]` then `[1 system]`. It checks `speculativelyCorrected` per batch; a fully covered batch is reused, and any other batch is sent again (`correct.go` `CorrectTranscript`, `speculativelyCorrected`). `dropCorrectOverlap` cancels and clears the overlap when the final pass fails, so a later correction asks afresh (`manager_finalize.go` `dropCorrectOverlap`).
 
 ### Not a measured speedup
 
@@ -173,7 +188,7 @@ $$
 
 ### Not expanded in this deep dive
 
-What the answer holds, how each answer is capped and regrouped, and which language it is written in are Steps 4 and 5.
+What the answer holds, how each answer is capped and regrouped, and which language it is written in are Steps 5 and 6.
 
 ### Next
 

@@ -1,16 +1,19 @@
-## lane d · 2026-12-14 07:36 · Voxt-153 Ch.15：把音轨重叠讲成一条 worked step
+## lane d · 2026-12-14 07:58 · Voxt-153 Ch.15：音轨重叠的 250 行构造例
 
-- **起点与范围**：HEAD＝`49961af7`，工作树干净；按 direction 续 **Voxt-153**，不返工未审的 Voxt-152。只改 Inside Voxt Ch.15 `meeting-summary-and-export`：组件、双语 deep、双语出处、生成本章 transcript；同时把 Ch.16 对「第 15 章第 8 步」的收尾问题回指改为第 9 步。第 1 本受保护路径零 diff，`.bot/memory/` 未改。
-- **首次出现就定义**：deep 第 1 步原「Not expanded」改成白话定义：`track = 一个音源的录音`（麦克风和系统声音各一条），`speculative overlap = 第二条音轨还在转写时先纠正第一条`；中英同义句同时写入，并指向新的第 3 步。MDX 出处第 1 步同步改掉「图上没画」，写明第 3 步会画。
-- **新 worked step（Step 3，原后八步顺延为 4–9）**：台上先分两条音轨；麦克风音轨先转完，它那一批矫正在系统音轨仍 `transcribing` 时跑，一次只有一个请求；结果按识别行文字留着。音轨 2 完成后，正式纠正复用跑完的批次、不再问；失败批次跳过并在此时重问。回声剔除只删整行，所以留下的行保留纠正。随后总结重读存好的终稿。Mac 本机模型不重叠（与识别共用 GPU／内存）。相关提案标 `#4640 closed-unmerged`、`#4644 open`，舞台不画成实测速度收益。
-- **来源与口径**：`manager_finalize.go:60-75` 的 `startCorrectOverlap`／`speculate`／`take`／`dropCorrectOverlap`，`correct_overlap.go` 的单请求锁 `reqMu` 与按行文字复用，`correct.go` 的 `speculativelyCorrected`／`CorrectTranscript`；发布口径来自 2.1.4 changelog 的「Meetings are proofread sooner」。未把两条未落地提案画成 shipped path，也没有实测加速数字。
-- **硬门（本树）**：`npm run build` **137 页**；本章 `transcript` **9 steps、0 flags**；`mobile` 本章 360／390／430 px **no layout breaks**；`ONLY=15 STEP=3 LANG=zh mobile` **no layout breaks**；`zh-check` **all clear（9 steps）**；`deep-check 15` **ok（9 steps）**；readability Step 3 **0 mechanical problems**；`git diff --check` 通过。build 需临时把 Vite cacheDir 指到 `/tmp`（本树 `node_modules` 是只读符号链接），检查完已还原 `astro.config.mjs`。
-- **截图与未跑项**：代表图 `/tmp/ls-d-shots/s3-en.png`、`s3-zh.png`、`s3-phone-en.png`、`s3-phone-zh.png`。当前模型不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU 和全站回归未运行。Voxt-153 保持开放，不自行关闭；下一单元 **Voxt-154**。
+- **起点与范围**：HEAD＝`3d0170ee`，工作树干净；按 direction 续 **Voxt-153**，不返工未审的 Voxt-152。只改 Inside Voxt Ch.15 `meeting-summary-and-export` 的组件、双语 deep、双语出处、生成本章 transcript；Ch.16 的出处与回指已改到第 9 步，并补生成 `transcript/voxt/logs-tests-and-evaluation.md`。第 1 本受保护路径零 diff，`.bot/memory/` 未改。
+- **首次出现就定义**：deep 第 1 步把原「Not expanded」改成白话定义：`track = 一个音源的录音`（麦克风和系统声音各一条；前面 Ch.13／14 已出现过 track），`speculative overlap = 第二条音轨还在转写时先纠正第一条`；中英同义句同时写入，并指向新的第 3 步。MDX 出处第 1 步同步改掉「图上没画」。
+- **有效构造例（修正上一版）**：上一版借用第 2 步那五行（两行 Me、三行 Speaker 1），混合文本无法证明只装麦克风的表会被复用；本版改成**新构造例**：音轨 1 有 250 行短麦克风文字，音轨 2 有 1 行系统文字。250 行恰好填满 `correctBatchLines`；系统行到来时 `correctionBatches` 另起一批。重叠期间先跑 `[250 mic]`，结果按「识别行文字 → 纠正文字」存表；正式纠正得到 `[250 mic]` 与 `[1 system]`，前者被 `speculativelyCorrected` 接受并复用，后者不在只装麦克风的表里，所以再问一次。回声剔除只删整行，留下的行保留纠正；随后总结重读存稿。Mac 本机模型不重叠（与识别共用 GPU／内存）。相关提案标 `#4640 closed-unmerged`、`#4644 open`，不画成实测速度收益。
+- **来源与口径**：`manager_finalize.go:60-75` 的 `startCorrectOverlap`／`speculate`／`take`／`dropCorrectOverlap`，`correct_overlap.go` 的单请求锁 `reqMu` 与按行文字复用，`correct.go` 的 `speculativelyCorrected`／`CorrectTranscript`；`correctionBatches` 在当前批已满 250 行时另起一批；发布口径来自 2.1.4 changelog 的「Meetings are proofread sooner」。未把两条未落地提案画成 shipped path，也没有实测加速数字。
+- **顺带修正编号**：deep 第 4 步「answer / capping / language 是 Steps 4 and 5」改为 **Steps 5 and 6**（中英）；组件 `Step 6 uses pre-cut windows` 注释改为 **Step 7**。Ch.16 transcript 的两处「Ch.15 Step 8」已重新生成为 **Step 9**。
+- **EVAL 冷读（sequential：前面 ready 章 + 本章 transcript）**：R1 复述为「麦克风那一路先转写完，就趁系统那一路还在转写时先纠正它；系统那一路转完以后，已经纠好的 250 行直接用，剩下那 1 行再问一次语言模型」。R2–R6 各 2 分（新概念只有 speculative overlap；track 在前面章节已出现），易读 **12/12**；评分卡 12 项各 2 分，**24/24**，内容洞 **0**，最终显示洞 **0**（由 transcript／mobile／zh-check 机械检查；模型不能读 PNG，未做图像目检）。读者追问「250 哪来」「为什么系统行要再问」「map 是什么」分别由第 2 步上限、只装麦克风的表和 deep 的「识别行文字 → 纠正文字」表回答。
+- **动画两态（`.viz` 探针，英文桌面 direct）**：`phase 2` 时 track 1 `transcribed / done first`，track 2 `transcribing / still transcribing`，批次行为 `runs while track 2 still transcribes`，复用、再问、总结面板都未出现；`phase 4` 时 track 2 `transcribed / both done`，批次行为 `done · kept`，出现 `batch [250 mic] reused`、`batch [1 system] asked` 和 `SUMMARY · re-reads the stored transcript`。`data-animation-final-phase=4`，两次读数均由探针断言；截图 `/tmp/ls-d-shots/s3-phase2.png`、`s3-phase4.png`。
+- **硬门（本树）**：`npm run build` **137 页**；本章 `transcript` **9 steps、0 flags**；`mobile` 本章 360／390／430 px **no layout breaks**；`ONLY=15 STEP=3 LANG=zh mobile` **no layout breaks**；`zh-check` **all clear（9 steps）**；`deep-check 15` **ok（9 steps）**、`deep-check 16` **ok（7 steps）**；readability Step 3 **0 mechanical problems**；`git diff --check` 通过。build 需临时把 Vite cacheDir 指到 `/tmp`（本树 `node_modules` 是只读符号链接），检查完已还原 `astro.config.mjs`。
+- **未跑项**：PNG 目检、真实儿童冷读、真实模型／GPU 和全站回归未运行；动画矩阵只做了英文桌面 direct 两态，中文／手机／前步进入的两态未做。Voxt-153 保持开放，不自行关闭；下一单元 **Voxt-154**。
 
-**本轮总结（≤5 行）**：lane d 修 Voxt-153：第 1 步首次出现就定义 track 与 speculative overlap，并在第 2 步后新增 worked step 演「麦克风音轨先纠正、系统音轨还在转写、之后复用」。
-标了 #4640 closed-unmerged／#4644 open，不画成 shipped 加速；原 3–8 步顺延为 4–9，Ch.16 回指同步改第 9 步。
-build 137、transcript 9 steps、英中三宽 mobile、Step 3 zh 字号门、zh／deep-check、readability 全过；截图在 `/tmp/ls-d-shots/`。
-PNG 目检和真实儿童冷读未跑；已推 `origin/tutorials` `f7c5f250`，下一单元 Voxt-154。
+**本轮总结（≤5 行）**：lane d 修 Voxt-153：第 1 步首次出现就定义 track 与 speculative overlap；第 3 步换成 250 行麦克风 + 1 行系统的新构造例，演清 `[250 mic]` 复用、`[1 system]` 再问。
+顺带修正 Steps 5／6、Step 7 注释，并重新生成 Ch.16 transcript 的 Step 9 回指；Ch.16 源文件与生成稿一致。
+EVAL sequential 冷读：R1 可复述，易读 12/12、评分 24/24、内容洞 0；动画两态 phase 2／4 已用探针记录，截图在 `/tmp/ls-d-shots/`。
+build 137、transcript 9 steps、英中三宽 mobile、Step 3 zh 字号门、zh／deep-check、readability 全过；已推 `origin/tutorials`，下一单元 Voxt-154。
 
 ## lane k1 · 2026-12-14 07:40 · Omni-129 Ch.13 Step 3：首音与结束各自共用一把尺
 
