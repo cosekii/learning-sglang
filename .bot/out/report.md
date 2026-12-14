@@ -17438,3 +17438,37 @@ build 137、transcript 8 steps、mobile、zh-check、deep-check、readability �
 - **重跑硬门（dev 4326）**：`npm run build` 137 页；`transcript` 8 steps 无 flag；`mobile STEP=1` en 与 `LANG=zh` 360/390/430 无 break；`readability STEP=1` 0；`deep-check 15` ok；`zh-check` all clear；`git diff --check`。
 - **截图**：改用断言式捕获（先确认 counter 与终相再拍），替换原 1800 ms 说法；6 张在 `.bot/out/d151-shots/`，`measure.json` 同目录。本模型无图像输入，未目检。
 - **Voxt-151 跟进已推，finding 保持开放待协调复审**。下一单元：**Voxt-152**。
+
+### 2026-12-14 06:03 d · Voxt-151 复审二跟进：手机标签补回完整语义 + EVAL 评分卡与冷读
+
+- **缺陷 2（语义）**：上一版手机英标签 `STORED · CONSTRUCTED (INVENTED)` 删掉了 `NOT REAL`，不满足 `review.md:2674` 要的「invented for this chapter, not recorded from a real meeting」。改为 `CONSTRUCTED = INVENTED HERE, NOT REAL`（不降字号，单行）；中文仍 `存好的终稿 · 构造例（本章编的，非真实录音）`。
+- **语义断言**：`.bot/out/d151-verify.mjs` 现同时断言几何与语义——英文须含 CONSTRUCTED、INVENTED、`NOT (A) REAL`（正则接受 not real / not a real），中文须含 构造、本章编的、真实录音；再断言 `step=0`、`phase==final==5`、counter `01 / 08`，然后截图。
+- **复测（base `http://localhost:4326/learning-sglang`，终相 5）**：
+
+| 组 | 语义 | label→panel | label→svg |
+|---|---|---|---|
+| en-phone-360 | ok | **+9.41** | +25.55 |
+| en-phone-390 | ok | **+10.27** | +27.91 |
+| en-phone-430 | ok | **+11.34** | +30.98 |
+| zh-phone-390 | ok | +30.84 | +48.48 |
+| en/zh-desktop | ok | 无 phone 面板（桌面面板无 data-role） | +292.02 / +518.86 |
+
+  三档英标签由上一版的正边距缩到 9–11 px，仍在面板内；probe 六组全 PASS，退出 0。
+- **复跑硬门（命令带 `BOOK=voxt` 与非默认端口 4326）**：
+  - `npm run build` → 137 页。
+  - `BOOK=voxt ONLY=15 node scripts/transcript.mjs http://localhost:4326/learning-sglang` → 8 steps，无 flag。
+  - `BOOK=voxt ONLY=15 STEP=1 LANG=en node scripts/mobile.mjs http://localhost:4326/learning-sglang` 与 `… LANG=zh …` → 360/390/430 `no layout breaks`。
+  - `BOOK=voxt ONLY=15 STEP=1 npm run readability` → 0 机械问题。
+  - `BOOK=voxt node scripts/deep-check.mjs 15` → ok（8 steps）。**注意：不带 `BOOK=voxt` 会去查第 1 本第 15 章，不是 Voxt。**
+  - `BOOK=voxt ONLY=15 BASE=http://localhost:4326/learning-sglang node scripts/zh-check.mjs` → all clear。
+  - `node .bot/out/d151-verify.mjs http://localhost:4326/learning-sglang` → 6/6 PASS（几何+语义）。
+- **EVAL §0 易读分（6×2，满分 12）：12/12**
+  - R1 小学生复述（EN）: *The saved meeting text may still have a wrong name and no title or summary, so the app fixes the name and writes a summary by itself, while asking questions or saving waits for a click.*
+  - R1 小学生复述（ZH）: 「会后存下来的文字还可能写错名字、也没有标题和总结，所以电脑先自己把名字改对、再自己写总结；想问问题或把文字存出来，得我们自己点。」
+  - R2 一步一件新事 = 2（只立这条链；constructed 是对示例的澄清，不是新机制）；R3 新词有白话 = 2（`chain = jobs that run one after another`、`CONSTRUCTED = INVENTED HERE, NOT REAL`、纠正＝修听错的词、总结＝写标题和待办）；R4 句短 = 2（英 13/13 词、中 15/17 字，各两句）；R5 数字有感觉 = 2（本步只有时间戳，无大数）；R6 动画跟得上 = 2（纠正→总结→你点→链→触发逐相出现，终相 4500–7600 ms 停留，`loops`）。
+- **12 项评分（0/1/2，满分 24）：23/24**
+  1 动机在先 **1**（问题讲清了：还可能听错名字、还没有标题总结；但本步没用可核对数字，量化上限在 Step 2–6，故不给 2）；2 不假设 2（Me／Speaker 1、final pass、recognized text 由前章与 deep 交代；constructed 本步自释）；3 数字有来源 2（时间戳+出处脚注）；4 图自己说话 2；5 颜色一个意思 2（Me 灰、Speaker 1 琥珀，自动两框 accent 实线、你点两框描边）；6 前后对比 2（本步无 reduce 比较，N/A）；7 步步相连 2（接第 14 章终稿、指向分批）；8 无修辞 2；9 深度说明 2（deep 写明不展开 speculative overlap）；10 事实对 2（deep 有 `文件:行号`）；11 中文说人话 2；12 深入讲解完整 2（舞台上／代码里的链／接下来，带出处）。→ **23/24，≥20，易读 12/12，达标。**
+- **洞数：内容洞 0、显示洞 0**（本步范围内）。两处「仅 deep／前章交代」不算洞：`final pass` 见第 14 章；`auto-summary switch` 位置见 deep（Voxt-150 已定此边界）；手机故意省掉「纠正失败边界」与「本章地图」，deep 已注明。
+- **模拟小学生冷读（本地 `qwen3:4b-instruct-2507-q4_K_M`，读的是 `measure.json` 里 en/zh × 桌面/手机的终相 DOM；**不是真人小孩**，仅模型角色扮演）**：四份都复述出「会后电脑自动改错名、写总结，问问题／导出要自己点」。模型标为「不懂」的词多在前章已解释（transcript、summary、clipboard、终稿、待办、导出）或本步自释（constructed → invented here, not real；构造例 → 本章编的）。它提的问题逐条落点：chain→副标题已给；何时自动总结→触发行已给；纠正失败→桌面边界行已给、手机留 deep；「为什么要点」→`you click` 已给；final pass→第 14 章；loop→全站循环标记。**本步范围内无未答问题 → 新洞 0**。原始输出 `.bot/out/d151-shots/coldread.json`。
+- **限制**：本模型**无图像输入**，PNG 未目检（几何与 DOM 由 probe 断言）；真实儿童冷读未运行（用 qwen3:4b 模拟，不作为真人结论）。
+- **Voxt-151 语义修复已推，finding 保持开放待协调复审**。下一单元：**Voxt-152**。
