@@ -19,14 +19,14 @@
     mobileFoot: 'Pinned DeepSeek-V2 path · constructed rows only.', mobileFootZh: '固定 DeepSeek-V2 路径 · 只算构造行数。',
     phaseCount: 10, desktopH: 650, phoneH: 255,
   }, {
-    caption: 'Round robin sends A, B and C to ranks 0, 1 and 2. Rank 3 receives no request.',
-    captionZh: 'round robin 把 A、B、C 分给 rank 0、1、2。rank 3 没收到请求。',
+    caption: 'Round robin sends A, B, C and D by arrival order, ignoring their prompt sizes. The counter wraps to 0 after D.',
+    captionZh: 'round robin 按到达顺序发请求，不看 prompt 大小。D 后 counter 回绕到 0。',
     title: 'Round robin sends, then advances', titleZh: 'round robin 先发一个，再前进一格',
     mobileTitle: 'Send · advance · wrap', mobileTitleZh: '发送 · 前进 · 回绕',
     foot: 'Implemented round_robin_scheduler · request sizes are constructed.',
     footZh: '已实现 round_robin_scheduler · 请求大小为构造值。',
     mobileFoot: 'Implemented round robin · constructed request sizes.', mobileFootZh: '已实现 round robin · 构造请求大小。',
-    phaseCount: 5, desktopH: 600, phoneH: 290,
+    phaseCount: 6, desktopH: 640, phoneH: 290,
   }, {
     caption: 'A separate batch of four two-row requests needs no padding. The uneven batch needs sixteen.',
     captionZh: '另一批四个请求各有 2 行，不用补格。不均匀批次要补 16 行。',
@@ -110,6 +110,8 @@
   const H = $derived(phone ? cur.phoneH : cur.desktopH);
   const requestNames = ['A', 'B', 'C'];
   const requestAtRank = [...requestNames, ''];
+  const rrCounter = (p: number) => p >= 5 ? 0 : Math.min(p, 3);
+  const rrTransition = (i: number) => `c=${i} → send ${requestNames[i]} to rank ${i} → c=${i + 1}`;
   const localPosition = (rank: number) => phone
     ? { x: 18 + (rank % 2) * 140, y: 160 + Math.floor(rank / 2) * 76, w: 124, h: 68 }
     : { x: 25 + rank * 172, y: 160, w: 150, h: 132 };
@@ -243,40 +245,42 @@
       {/if}
       {#if step === 1}
         {#if !phone}
-        <text x={phone ? 18 : 30} y="58" class="label">{t('round robin = send to the next rank, then wrap to 0', 'round robin = 发给下一个 rank，再回绕到 0')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{t('A, B and C bring 6, 1 and 1 prompt positions', 'A、B、C 分别带来 6、1、1 个 prompt 位置')}</text>
-        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('assigned request and its local rows', '已分配请求及其本地行')}</text>
-        <text data-rr-counter x={phone ? 282 : 690} y="114" text-anchor="end" class="tiny strong">counter = {Math.min(phase, 3)}</text>
+        <text x="30" y="58" class="label">{t('round robin = send to the next rank, then wrap to 0', 'round robin = 发给下一个 rank，再回绕到 0')}</text>
+        <text x="30" y="86" class="small">{t('A, B and C bring 6, 1 and 1 prompt positions', 'A、B、C 分别带来 6、1、1 个 prompt 位置')}</text>
+        <text x="30" y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('assigned by arrival order only · prompt size does not choose rank', '只按请求到达序号分配 · prompt 大小不参与选 rank')}</text>
+        <text data-rr-counter x="690" y="114" text-anchor="end" class="tiny strong">c = {rrCounter(phase)}</text>
         {#each D.requestRows as count, i}
-          {@const y = phone ? 140 + i * 100 : 150 + i * 100}
-          <rect x={phone ? 18 : 35} {y} width={phone ? 264 : 310} height={phone ? 82 : 76} rx="10" fill={phase > i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase > i ? 'var(--accent)' : 'var(--line)'} />
-          <text x={phone ? 32 : 52} y={y + 27} class="small strong">{requestNames[i]} · {count} {count === 1 ? t('row', '行') : t('rows', '行')}</text>
-          <text data-rr-request={i} x={phone ? 32 : 52} y={y + 55} class="tiny">{phase > i ? `→ rank ${i}` : t('waiting', '等待')}</text>
+          {@const y = 150 + i * 100}
+          <rect x="35" {y} width="310" height="76" rx="10" fill={phase > i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase > i ? 'var(--accent)' : 'var(--line)'} />
+          <text x="52" y={y + 27} class="small strong">{requestNames[i]} · {count} {count === 1 ? t('row', '行') : t('rows', '行')}</text>
+          <text data-rr-request={i} x="52" y={y + 55} class="tiny">{phase > i ? rrTransition(i) : t('waiting', '等待')}</text>
         {/each}
+        <g opacity={phase >= 4 ? 1 : 0}>
+          <rect x="35" y="450" width="310" height="76" rx="10" fill={phase >= 5 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 5 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="52" y="477" class="small strong">D · 2 {t('prompt positions', 'prompt 位置')}</text>
+          <text data-rr-request="3" x="52" y="505" class="tiny">{phase >= 5 ? 'c=3 → send D to rank 3 → c=0' : t('waiting · c=3', '等待 · c=3')}</text>
+        </g>
         {#each D.unevenRows as count, rank}
           {@const p = rrWorkerPosition(rank)}
-          <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="10" fill={phase > rank ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase > rank ? 'var(--accent)' : 'var(--line)'} />
+          {@const assigned = rank < 3 ? phase > rank : phase >= 5}
+          {@const workerRows = rank === 3 && phase >= 5 ? 2 : count}
+          <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="10" fill={assigned ? 'var(--accent-soft)' : 'var(--bg)'} stroke={assigned ? 'var(--accent)' : 'var(--line)'} />
           <text x={p.x + 12} y={p.y + 26} class="small strong">rank {rank}</text>
-          <text data-rr-worker={rank} x={p.x + 12} y={p.y + (phone ? 60 : 45)} class="tiny">{phase > rank ? `${count} ${count === 1 ? t('row', '行') : t('rows', '行')}${count === 0 ? t(' · idle', ' · 空闲') : ''}` : t('no assignment yet', '尚未分配')}</text>
+          <text data-rr-worker={rank} x={p.x + 12} y={p.y + 45} class="tiny">{assigned ? `${workerRows} ${workerRows === 1 ? t('row', '行') : t('rows', '行')}${workerRows === 0 ? t(' · idle', ' · 空闲') : ''}` : rank === 3 && phase >= 4 ? t('D waiting · 0 rows', 'D 等待 · 0 行') : rank === 3 ? t('no fourth request yet', '还没有第四个请求') : t('no assignment yet', '尚未分配')}</text>
         {/each}
-        {#if phone}
-          <text x="18" y="730" class="tiny" opacity={phase >= 4 ? 1 : 0}>local [n_r,H] · {t('rows', '行数')} = [6,1,1,0]</text>
-          <text x="18" y="766" class="tiny" opacity={phase >= 4 ? 1 : 0}>{t('pad to 6', '补到 6 行')} → all-gather [24,H] / GPU</text>
-          <text x="18" y="802" class="tiny" opacity={phase >= 4 ? 1 : 0}>{t('concat real', '拼接真数据')} [8,H] → {t('shared TP work', '共享 TP 计算')}</text>
-        {:else}
-          <text x={W / 2} y="510" text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>local [n_r,H] · {t('rows', '行数')} = [6,1,1,0]</text>
-          <text x={W / 2} y="550" text-anchor="middle" class="tiny" opacity={phase >= 4 ? 1 : 0}>{t('pad to 6', '补到 6 行')} → all-gather [24,H] / GPU → {t('concat real', '拼接真数据')} [8,H] → {t('shared TP work', '共享 TP 计算')}</text>
-        {/if}
+        <text x={W / 2} y="560" text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('before D', 'D 之前')} · local [n_r,H] · {t('rows', '行数')} = [6,1,1,0]</text>
+        <text x={W / 2} y="600" text-anchor="middle" class="tiny" opacity={phase >= 4 ? 1 : 0}>{t('before D', 'D 之前')} · {t('pad to 6', '补到 6 行')} → all-gather [24,H] / GPU → {t('concat real', '拼接真数据')} [8,H] → {t('shared TP work', '共享 TP 计算')}</text>
         {:else}
         <text x="18" y="56" class="label">{t('round robin = send, advance, then wrap to 0', 'round robin = 发送、前进，再回绕到 0')}</text>
-        <text x="18" y="80" class="small">{t('A, B and C bring 6, 1 and 1 prompt positions', 'A、B、C 分别带来 6、1、1 个 prompt 位置')}</text>
-        <text data-rr-counter x="282" y="102" text-anchor="end" class="tiny strong">counter = {Math.min(phase, 3)}</text>
-        <text x="18" y="102" class="tiny" opacity={phase >= 4 ? 1 : 0}>{t('local rows', '本地行数')} = [6,1,1,0]</text>
+        <text x="18" y="80" class="small">{t('arrival order only · prompt size ignored', '只看到达序号 · prompt 大小不参与选 rank')}</text>
+        <text data-rr-counter x="282" y="102" text-anchor="end" class="tiny strong">c = {rrCounter(phase)}</text>
+        <text x="18" y="102" class="tiny" opacity={phase >= 4 ? 1 : 0}>{t('before D', 'D 之前')} · {t('local rows', '本地行数')} = [6,1,1,0]</text>
         {#each D.unevenRows as count, rank}
           {@const y = 110 + rank * 32}
-          <rect x="18" {y} width="264" height="26" rx="5" fill={phase > rank && count > 0 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase > rank && count > 0 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="26" y={y + 17} class="tiny strong">{rank < 3 ? `${requestAtRank[rank]} · ${count} ${count === 1 ? t('row', '行') : t('rows', '行')}` : t('no fourth request', '没有第四个请求')}</text>
-          <text data-rr-worker={rank} x="154" y={y + 17} class="tiny">{phase > rank ? `rank ${rank} · ${count} ${count === 1 ? t('row', '行') : t('rows', '行')}${count === 0 ? t(' · idle', ' · 空闲') : ''}` : t('waiting', '等待')}</text>
+          {@const assigned = rank < 3 ? phase > rank : phase >= 5}
+          <rect x="18" {y} width="264" height="26" rx="5" fill={assigned && (rank < 3 || phase >= 5) ? 'var(--accent-soft)' : 'var(--bg)'} stroke={assigned ? 'var(--accent)' : 'var(--line)'} />
+          <text x="26" y={y + 17} class="tiny strong">{rank < 3 ? `${requestAtRank[rank]} · ${count} ${count === 1 ? t('row', '行') : t('rows', '行')}` : phase >= 4 ? `D · 2 ${t('prompt positions', 'prompt 位置')}` : t('no fourth request', '没有第四个请求')}</text>
+          <text data-rr-worker={rank} x="154" y={y + 17} class="tiny">{rank < 3 && phase > rank ? `c${rank}→send ${requestAtRank[rank]}→${rank}→c${rank + 1}` : rank === 3 && phase >= 5 ? 'c3→send D→3→c0' : rank === 3 && phase >= 4 ? t('D waiting · c3', 'D 等待 · c3') : t('waiting', '等待')}</text>
         {/each}
         <text x="18" y="244" class="tiny" opacity={phase >= 4 ? 1 : 0}>{t('local [n_r,H] → pad 6 → all-gather [24,H]/GPU', '本地 [n_r,H] → 补 6 行 → all-gather [24,H]/GPU')}</text>
         <text x="18" y="266" class="tiny" opacity={phase >= 4 ? 1 : 0}>{t('concat [8,H] → shared TP work · 16 pad', '拼接 [8,H] → 共享 TP 计算 · 16 行补格')}</text>
@@ -312,7 +316,7 @@
         <text x={W / 2} y={phone ? 736 : 490} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>24 − 8 = 16 {t('fewer buffered rows per GPU', '每卡少缓冲的行数')}</text>
       {/if}
       {#if step === 3}
-        <text x={phone ? 18 : 30} y="58" class="label">{t('After A, B and C · counter = 3 · D is a new request', 'A、B、C 之后 · counter = 3 · D 是新请求')}</text>
+        <text x={phone ? 18 : 30} y="58" class="label">{t('Same D as Step 2 · replay from counter = 3', '同一个 D · 从 counter = 3 重放第 2 步的分支')}</text>
         <text x={phone ? 18 : 30} y="86" class="small">{t('D brings 2 prompt positions · no request migration', 'D 带来 2 个 prompt 位置 · 不迁移请求')}</text>
         <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> D <tspan fill="var(--gen)">■</tspan> CTRL · {t('delivery destinations', '送达去处')}</text>
         <text data-message-counter x={phone ? 282 : 690} y="114" text-anchor="end" class="tiny strong">counter = {phase >= 1 ? 0 : 3}</text>

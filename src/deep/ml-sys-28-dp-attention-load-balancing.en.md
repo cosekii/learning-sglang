@@ -51,14 +51,14 @@ Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/
 
 ## Step 2 · Round robin sends, then advances
 
-**One sentence.** The implemented dispatcher sends A, B and C to ranks 0, 1 and 2 in order, leaving rank 3 idle when no fourth request arrives.
+**One sentence.** The implemented dispatcher sends A, B, C and D to ranks 0, 1, 2 and 3 by arrival order, advancing the counter after each send and wrapping it to zero after D.
 
 ### On the stage
 
-- Round robin sends a request to the current rank and then advances the counter, wrapping to zero after the last rank.
-- A, B and C contain 6, 1 and 1 constructed prompt positions. The request cards change from `waiting` to `→ rank 0`, `→ rank 1` and `→ rank 2`.
-- The counter changes from 0 to 1, 2 and 3 after those sends. No fourth request arrives, so rank 3 remains idle.
-- The final worker counts reproduce Step 1: `[6,1,1,0]`. The closing path keeps the shapes attached to those counts: local `[n_r,H]` tensors pad to six rows, all-gather gives every GPU a `[24,H]` receive buffer, and concat sends only the real `[8,H]` rows to shared TP work.
+- A persistent rule says that only request arrival order chooses the rank; prompt size does not participate. A, B and C contain 6, 1 and 1 constructed prompt positions, and D contains two.
+- Each request card shows the counter before and after its send: `c=0 → send A to rank 0 → c=1`, `c=1 → send B to rank 1 → c=2`, and `c=2 → send C to rank 2 → c=3`. The global `c` value changes in the same phases.
+- D then arrives with `c=3`. Its card changes to `c=3 → send D to rank 3 → c=0`, and rank 3 receives two rows. The modulo-four counter has wrapped.
+- The closing buffer path is explicitly labelled `before D`. It preserves Step 1's `[6,1,1,0]` counts: local `[n_r,H]` tensors pad to six rows, all-gather gives every GPU a `[24,H]` receive buffer, and concat sends only the real `[8,H]` rows to shared TP work. D's later arrival does not rewrite that earlier ledger.
 
 ### Formula and symbols
 
@@ -66,20 +66,20 @@ $$r_i=i\bmod G,\qquad c_{i+1}=(c_i+1)\bmod G$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $i$ | Zero-based incoming request index | A is 0, B is 1, C is 2 |
+| $i$ | Zero-based incoming request index | A is 0, B is 1, C is 2, D is 3 |
 | $G$ | Number of DP workers | Four |
 | $r_i$ | Rank selected for request $i$ | $i\bmod4$ |
 | $c_i$ | Counter before request $i$ | Initially 0, then incremented after each send |
 
 ### The numbers on the stage
 
-$$r_A=0,\qquad r_B=1,\qquad r_C=2,\qquad c_3=3$$
+$$r_A=0,\quad r_B=1,\quad r_C=2,\quad r_D=3,\qquad c_0=0,\quad c_1=1,\quad c_2=2,\quad c_3=3,\quad c_4=0$$
 
-The local row counts are therefore $[6,1,1,0]$. Padding changes their shapes to four `[6,H]` tensors; all-gather produces `[24,H]` per GPU, and real-row concat produces `[8,H]` for shared TP work. The counter advances after sending; it does not measure queue length or request cost.
+The local row counts before D are $[6,1,1,0]$. Padding changes their shapes to four `[6,H]` tensors; all-gather produces `[24,H]` per GPU, and real-row concat produces `[8,H]` for shared TP work. The counter advances after sending; it does not measure queue length, prompt size or request cost.
 
 ### Scope
 
-This is the pinned `round_robin_scheduler` behavior with three constructed tokenized requests. The controller does not inspect these prompt sizes when choosing a rank. Request migration and the even alternative layout are not performed by this step.
+This is the pinned `round_robin_scheduler` behavior with four constructed tokenized requests. The function sends to the worker at the current counter and then increments that counter modulo the worker count. It does not inspect prompt sizes when choosing a rank. Request migration and the even alternative layout are not performed by this step.
 
 ### Next
 
@@ -135,7 +135,7 @@ Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/
 
 ### On the stage
 
-- The counter is 3 after A, B and C. D is a new `TokenizedGenerateReqInput` carrying two constructed prompt positions, not a migrated request.
+- This step replays Step 2's D from the state just before its delivery, when the counter was 3. D is the same constructed `TokenizedGenerateReqInput` carrying two prompt positions, not a second request.
 - D goes only to rank 3. Its local count becomes two, and the counter wraps to zero.
 - CTRL stands for an unnamed message outside `TokenizedGenerateReqInput` and `TokenizedEmbeddingReqInput`. It goes to ranks 0, 1, 2 and 3 and leaves the counter at zero.
 - Blue D and orange CTRL marks distinguish the two delivery paths.

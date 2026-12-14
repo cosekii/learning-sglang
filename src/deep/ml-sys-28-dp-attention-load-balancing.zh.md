@@ -51,14 +51,14 @@ scheduler 对 prefill 位置和 decode 请求采用不同计数方式，图上�
 
 ## 第 2 步 · round robin 先发一个，再前进一格
 
-**一句话。** 已实现的分配器把 A、B、C 依次发给 rank 0、1、2；没有第四个请求时，rank 3 保持空闲。
+**一句话。** 已实现的分配器按到达顺序把 A、B、C、D 发给 rank 0、1、2、3，每次发送后推进 counter，并在 D 后回绕到 0。
 
 ### 图上是什么
 
-- round robin 把请求发给当前 rank，然后让计数器前进；越过最后一个 rank 后回绕到 0。
-- A、B、C 分别带有构造的 6、1、1 个 prompt 位置。请求卡从「等待」依次变成 `→ rank 0`、`→ rank 1`、`→ rank 2`。
-- 三次发送后，计数器从 0 变为 1、2、3。没有第四个请求，所以 rank 3 空闲。
-- 最后的 worker 行数与第 1 步相同：`[6,1,1,0]`。收尾路径把形状和计数连在一起：本地 `[n_r,H]` 张量补到六行，all-gather 让每卡得到 `[24,H]` 接收缓冲区，concat 只把八行真数据 `[8,H]` 交给共享 TP 计算。
+- 常驻规则写明：只有请求到达序号决定 rank，prompt 大小不参与。A、B、C 分别带有构造的 6、1、1 个 prompt 位置，D 带两个。
+- 每张请求卡都写出发送前后的 counter：`c=0 → 发 A 到 rank 0 → c=1`、`c=1 → 发 B 到 rank 1 → c=2`、`c=2 → 发 C 到 rank 2 → c=3`。全局 `c` 在同一批相位里逐步变化。
+- 随后 D 带着 `c=3` 到来。请求卡变成 `c=3 → 发 D 到 rank 3 → c=0`，rank 3 收到两行。按四取模的 counter 已回绕。
+- 收尾缓冲区路径明确标为「D 之前」，保留第 1 步的 `[6,1,1,0]`：本地 `[n_r,H]` 张量补到六行，all-gather 让每卡得到 `[24,H]` 接收缓冲区，concat 只把八行真数据 `[8,H]` 交给共享 TP 计算。D 后来的到达不改写这笔旧账。
 
 ### 公式与符号
 
@@ -66,20 +66,20 @@ $$r_i=i\bmod G,\qquad c_{i+1}=(c_i+1)\bmod G$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $i$ | 从 0 开始的请求序号 | A 为 0，B 为 1，C 为 2 |
+| $i$ | 从 0 开始的请求序号 | A 为 0，B 为 1，C 为 2，D 为 3 |
 | $G$ | DP worker 数 | 四 |
 | $r_i$ | 请求 $i$ 选择的 rank | $i\bmod4$ |
 | $c_i$ | 请求 $i$ 到来前的计数器 | 初始为 0，每次发送后加一 |
 
 ### 代入图上的数
 
-$$r_A=0,\qquad r_B=1,\qquad r_C=2,\qquad c_3=3$$
+$$r_A=0,\quad r_B=1,\quad r_C=2,\quad r_D=3,\qquad c_0=0,\quad c_1=1,\quad c_2=2,\quad c_3=3,\quad c_4=0$$
 
-所以本地行数为 $[6,1,1,0]$。补格把它们变成四份 `[6,H]` 张量；all-gather 让每卡得到 `[24,H]`，真行 concat 得到交给共享 TP 计算的 `[8,H]`。计数器在发送后前进，它不表示队列长度或请求成本。
+D 之前的本地行数为 $[6,1,1,0]$。补格把它们变成四份 `[6,H]` 张量；all-gather 让每卡得到 `[24,H]`，真行 concat 得到交给共享 TP 计算的 `[8,H]`。计数器在发送后前进，它不表示队列长度、prompt 大小或请求成本。
 
 ### 范围
 
-这是固定 `round_robin_scheduler` 对三个构造 tokenized 请求的行为。controller 选择 rank 时不读取这些 prompt 大小。本步不迁移请求，也不生成均匀布局。
+这是固定 `round_robin_scheduler` 对四个构造 tokenized 请求的行为。函数先发给当前 counter 指向的 worker，再让 counter 按 worker 数取模前进。选择 rank 时不读取 prompt 大小。本步不迁移请求，也不生成均匀布局。
 
 ### 接下来
 
@@ -135,7 +135,7 @@ $$\Delta B=24-8=16\ \text{行 / 每卡}$$
 
 ### 图上是什么
 
-- A、B、C 之后，计数器为 3。D 是新的 `TokenizedGenerateReqInput`，带有构造的两个 prompt 位置，不是迁移来的请求。
+- 本步从第 2 步的 D 即将发送前的状态重放，当时 counter 为 3。这是同一个构造的 `TokenizedGenerateReqInput`，带两个 prompt 位置，不是第二个请求。
 - D 只到 rank 3。这卡的本地行数变为 2，计数器回绕到 0。
 - CTRL 表示一种不点名的消息，它不属于 `TokenizedGenerateReqInput` 或 `TokenizedEmbeddingReqInput`。它发往 rank 0、1、2、3，计数器保持 0。
 - 蓝色 D 和橙色 CTRL 标记区分两条送达路径。
