@@ -129,42 +129,43 @@ Step 4 returns to the live counter and distinguishes a tokenized request, which 
 
 Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/models/deepseek_v2.py:535-563`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:259-355`.
 
-## Step 4 · One request, or a broadcast
+## Step 4 · Message class selects the delivery path
 
-**One sentence.** A tokenized request takes the dispatcher's single-worker path, while a non-tokenized control message is sent to every worker without advancing the request counter.
+**One sentence.** The two tokenized request classes take `dispatching` to one rank, while any other message class visits every worker without calling `round_robin_scheduler` or advancing its counter.
 
 ### On the stage
 
-- This step replays Step 2's D from the state just before its delivery, when the counter was 3. D is the same constructed `TokenizedGenerateReqInput` carrying two prompt positions, not a second request.
-- D goes only to rank 3. Its local count becomes two, and the counter wraps to zero.
-- CTRL stands for an unnamed message outside `TokenizedGenerateReqInput` and `TokenizedEmbeddingReqInput`. It goes to ranks 0, 1, 2 and 3 and leaves the counter at zero.
-- Blue D and orange CTRL marks distinguish the two delivery paths.
+- `message class` means the message's Python type. This step replays Step 2's D just before delivery, when the counter was 3. D is the same constructed `TokenizedGenerateReqInput` carrying two prompt positions, not a second request.
+- `TokenizedGenerateReqInput` and `TokenizedEmbeddingReqInput` both enter `dispatching`. In this round-robin configuration, that calls `round_robin_scheduler`: D goes only to rank 3, its local count becomes two, and the counter wraps from 3 to 0.
+- CTRL is an unnamed message outside those two classes. Its branch loops over every worker and sends CTRL to ranks 0, 1, 2 and 3. That branch calls neither `dispatching` nor `round_robin_scheduler`, so the request counter stays at zero.
+- Blue D and orange CTRL marks distinguish the two delivery paths. The compact phone cards retain both class names, both branches, the function name and the unchanged counter.
 
 ### Formula and symbols
 
-$$|\operatorname{dest}(D)|=1,\qquad |\operatorname{dest}(CTRL)|=G=4$$
+$$\operatorname{dest}(D)=\{3\},\qquad \operatorname{dest}(CTRL)=\{0,1,2,3\},\qquad \Delta c_{\mathrm{CTRL}}=0$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $\operatorname{dest}(D)$ | Workers receiving tokenized request D | Round-robin branch: rank 3 only |
-| $\operatorname{dest}(CTRL)$ | Workers receiving the other control message | Broadcast branch: all four |
-| $G$ | Number of DP workers | Four |
+| $\operatorname{dest}(D)$ | Workers receiving tokenized request D | `dispatching` selects round-robin rank 3 only |
+| $\operatorname{dest}(CTRL)$ | Workers receiving the other message class | The `else` loop sends to all four workers |
+| $\Delta c_{\mathrm{CTRL}}$ | Counter change caused by CTRL | Zero because this branch never calls `round_robin_scheduler` |
+| `dispatching` | Function selected by the configured load-balancing method | Here it is `round_robin_scheduler` |
 
 ### The numbers on the stage
 
-$$r_D=3,\qquad c_{\mathrm{after\ D}}=(3+1)\bmod4=0$$
+$$r_D=3,\qquad c_{\mathrm{after\ D}}=(3+1)\bmod4=0,\qquad c_{\mathrm{after\ CTRL}}=0$$
 
-D changes only rank 3's local count from 0 to 2. CTRL has four destinations and does not increment the request counter.
+D changes only rank 3's local count from 0 to 2. CTRL has four destinations. Its `else` branch has no counter increment, so the value produced by D remains zero.
 
 ### Scope
 
-The stage does not invent a concrete control-message type. It shows only the pinned `else` branch for messages outside the two tokenized request classes. It does not claim that CTRL carries work rows or changes scheduler state.
+The stage does not invent a concrete control-message subtype or a reason for the fan-out. It shows only the pinned `else` branch for messages outside the two tokenized request classes. It does not claim that CTRL carries work rows or changes scheduler state.
 
 ### Next
 
 Step 5 selects the other named configuration, `SHORTEST_QUEUE`, and follows the first request into its pinned failure branch.
 
-Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/data_parallel_controller.py:35-177`.
+Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/data_parallel_controller.py:35-177`, especially `event_loop` and `round_robin_scheduler`.
 
 ## Step 5 · A named option that is not implemented
 

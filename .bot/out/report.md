@@ -1,3 +1,25 @@
+## lane k2 · 2026-12-14 06:47 · ML-171 Ch.28 Step 4：按 message class 解释分支与 counter 不变
+
+- **起点与 P0 核对**：HEAD＝`df758b76`，工作树干净。direction 要求先清开放 P0，但 ML-115／116 已分别有本线修复 `a5a6bdff／7d7c6a08`，两者均为当前 `origin/tutorials` 祖先，且方向与历次归并明确要求不重复返工；本轮不重开它们，只修 **ML-171 / Ch.28 Step 4**，不改其他步、其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript、现有 Ch.28 审计脚本和本报告。ML-171 保持开放，下一单元 ML-172。
+- **消息类别与 counter 因果**：台上先定义 `message class = 消息的 Python 类型`，再写 `TokenizedGenerateReqInput | TokenizedEmbeddingReqInput → dispatching → one rank`。D 沿用第 2 步的两个 prompt 位置，经 `round_robin_scheduler` 只到 rank 3，`c=3→0`。CTRL 是不属于这两个类的不具名消息，`for each worker` 发到四个 rank；该分支不调用 `round_robin_scheduler`，所以 counter 保持 0。没有虚构控制消息子类型、广播理由或工作行。
+- **手机同一机制记录**：手机明确写 `TokenizedGenerateReqInput = D` 和 `TokenizedEmbeddingReqInput`，保留 Step 2 回指、D 的 scheduler 调用、CTRL 的 `counter stays 0`、四个 rank 的行数及 D／CTRL 到达标记。紧凑视图高 307，最低可见 SVG 字 **10.7604167 CSS px**，手机 controls 最大底边 **843.984375 < 844**。桌面结果拆成两行，避免长行出界。
+- **审计断言修复**：`mechanismSteps`（Steps 2、4）恢复逐相邻相 `check(changed)`，要求每个机制相都前进；held reveal 只要求整步至少一次变化，允许某些相保持。Step 4 正常 **mechanismTransitions = mechanismChecks = 24**，Step 2 为 **36／36**。`STATIC_MECHANISM=1` 人为抹平 Step 4 相变，得到 **36 failures、exit=1**，证明机制断言和整步断言都会触发。
+- **来源**：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `data_parallel_controller.py:35-177`：`event_loop` 只对两个 tokenized class 调用 `self.dispatching(recv_req)`；`else` 对每个 worker 执行 `send_pyobj`，不经过 `round_robin_scheduler`。后者发送后才按 worker 数取模递增。
+- **独立复审**：general 首轮指出手机因果记录缺口和四处文字出界，次轮指出手机缺少 D 的 generate-class 身份及静态负控计数；逐项修复并加入 D 身份断言后，终审 **no must-fix**。儿童式复述为「两种 tokenized 请求经 dispatching 去一个 rank；其他消息逐个发给所有 worker，不走 round-robin 函数，所以计数不变」。作者记录 Step 4 为 **12/12、24/24、0 内容洞、0 最终显示洞**，不转成协调 verdict；真人儿童冷读未运行，finding 不自行关闭。
+- **Step 4 机制矩阵（`.bot/out/ml171-audit/report.json`）**：**14 stage entries、38 states、8 deep entries、2 reduced states，M=1/S=0/F=0/X=0、failures=[]**。覆盖双语桌面、英文 390、中文 360／390／430、direct、Step 3→4 和 reduced motion；逐相核对两个类名、D 身份、dispatching、worker 遍历、函数名、counter、ARIA、文本几何、字号和手机控件预算。八组 drawer 的公式、表格、焦点、Tab／Esc 和横溢检查全过。Step 2 回归在 `.bot/out/ml171-s2-audit/report.json`，**12 entries、48 states、36／36 机制相变、failures=[]**。
+- **负控**：`NEGATIVE=1` 要求不存在的 `NOT_A_BRANCH`，14 个终态全部报错并以 **exit=1** 结束，证据在 `.bot/out/ml171-audit-negative/report.json`；`STATIC_MECHANISM=1` 的 36 个失败在 `.bot/out/ml171-static-negative/report.json`。
+- **硬门**：build **137 页**；transcript 连跑均 **6 steps、0 flags**，SHA-256 同为 `fe961c208a4a1344d9d19ef74fc93ade826aca492fb0e214cc203a54180bcd7b`；英文整章与中文 Step 4 的 360／390／430 px mobile 均 **no layout breaks**；Step 4 readability **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像边界**：代表图 `.bot/out/ml171-audit/s4-zh-390-direct-p3.png`，同目录有各入口和全部四相图。当前模型不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU 和全站回归均未运行。
+- **环境与提交**：使用本树已有本地 `node_modules`。自起 4872 dev server 和本轮 Chrome 均在收尾关闭。复看运行 `npx astro dev --background --port 4872`，打开 `http://localhost:4872/learning-sglang/ml-sys/ch/28-dp-attention-load-balancing/?step=4`。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-171 的 Ch.28 Step 4，明确两个 tokenized class 经 dispatching 到一个 rank，其他 class 遍历所有 worker 且不调用 round_robin_scheduler，所以 counter 不变。
+P0 ML-115／116 已核明有已推修复，不返工；独立复审终审 no must-fix，作者记录 12/12、24/24、0＋0 洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；Step 4 十四组矩阵、八组 drawer 和两组 reduced 零失败，机制相变 24／24。
+静态负控 36 失败、分支负控 14 失败，均 exit=1；截图 `.bot/out/ml171-audit/s4-zh-390-direct-p3.png`，PNG 目检和真实儿童冷读未跑。
+已推 `origin/tutorials`，本地页 `http://localhost:4872/learning-sglang/ml-sys/ch/28-dp-attention-load-balancing/?step=4`（server 已关，复看命令见上）。下一单元 ML-172。
+
+
+
 ## lane k1 · 2026-12-14 06:12 · Omni-127 Ch.13 Steps 5→10：先修复显存超出，再比较精度
 
 - **起点与范围**：HEAD＝`67317fb5`，工作树干净；只修 **Omni-127 / Ch.13 Step 5→Step 10**。改动为本章组件、共享数字、双语 deep、双语出处、生成 transcript 和本报告；没有改其他章、其他书或 `.bot/memory/`。Omni-127 保持开放，下一单元按 direction 取最老合格 Omni 项。

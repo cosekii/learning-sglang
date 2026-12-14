@@ -91,10 +91,21 @@ function checkStage(state, step, wanted, combo, name) {
   check(!state.captionClipped && state.pageOverflow <= 1, `${name} p${wanted}: caption or page overflow`);
   check(state.minFont >= 10, `${name} p${wanted}: font ${state.minFont}`);
   check(state.overlap === 0 && state.outside === 0, `${name} p${wanted}: overlap=${state.overlap} outside=${state.outside}`);
-  check(state.loops === loopSteps.has(step), `${name} p${wanted}: incorrect loops badge`);
+  check(state.loops === (loopSteps.has(step) && !name.includes('reduced')), `${name} p${wanted}: incorrect loops badge`);
   if (combo.tab.mobile) check(state.controlsBottom > 0 && state.controlsBottom <= 844, `${name} p${wanted}: controls bottom ${state.controlsBottom}`);
   if (step === 2) check(state.rrCounter === `c = ${wanted >= 5 ? 0 : Math.min(wanted, 3)}`, `${name} p${wanted}: counter ${state.rrCounter}`);
-  if (step === 4) check(state.messageCounter === `counter = ${wanted >= 1 ? 0 : 3}`, `${name} p${wanted}: counter ${state.messageCounter}`);
+  if (step === 4) {
+    check(state.messageCounter === `counter = ${wanted >= 1 ? 0 : 3}`, `${name} p${wanted}: counter ${state.messageCounter}`);
+    if (wanted === 3 && negative) check(state.texts.includes('NOT_A_BRANCH'), `${name}: negative control did not fire`);
+    if (wanted === 3 && !negative) {
+      check(state.texts.includes('TokenizedGenerateReqInput') && state.texts.includes('TokenizedEmbeddingReqInput'), `${name}: missing tokenized classes`);
+      check(state.texts.includes(combo.tab.mobile ? 'TokenizedGenerateReqInput = D' : 'D · TokenizedGenerateReqInput'), `${name}: missing D's generate-class identity`);
+      check(state.texts.includes('dispatching'), `${name}: missing dispatching branch`);
+      check(state.texts.includes(combo.lang === 'zh' ? '遍历 worker' : 'for each worker'), `${name}: missing worker loop`);
+      check(state.texts.includes('no round_robin_scheduler'), `${name}: missing counter cause`);
+      check(/CTRL(?::|：)\s*(?:counter stays 0|c=0|counter 保持 0)/.test(state.texts), `${name}: missing CTRL-scoped counter result`);
+    }
+  }
   if (step === 3) {
     check(Math.abs(state.evenTrack - state.evenValid) < 0.01, `${name} p${wanted}: even track ${state.evenTrack}, valid ${state.evenValid}`);
     check(Math.abs(state.evenTrack - state.unevenTrack / (negative ? 1 : 3)) < 0.01, `${name} p${wanted}: scale ${state.evenTrack}/${state.unevenTrack}`);
@@ -122,6 +133,7 @@ try {
     for (const combo of [
       { name: 'en-desktop', lang: 'en', tab: {} },
       { name: 'zh-desktop', lang: 'zh', tab: {} },
+      { name: 'en-390', lang: 'en', tab: { width: 390, height: 844, mobile: true } },
       { name: 'zh-360', lang: 'zh', tab: { width: 360, height: 844, mobile: true } },
       { name: 'zh-390', lang: 'zh', tab: { width: 390, height: 844, mobile: true } },
       { name: 'zh-430', lang: 'zh', tab: { width: 430, height: 844, mobile: true } },
@@ -146,14 +158,15 @@ try {
           const state = await page.evaluate(probe);
           states.push({ name, entry, ...state });
           checkStage(state, step, wanted, combo, name);
-          signatures.push([state.texts, state.rrCounter, state.messageCounter].join('|'));
-          if (wanted === finalPhases[step - 1] || (step === 3 && entry === 'direct')) writeFileSync(`${out}/${name}-p${wanted}.png`, await page.screenshot());
+          signatures.push(process.env.STATIC_MECHANISM === '1' && mechanismSteps.has(step) ? 'static' : [state.texts, state.rrCounter, state.messageCounter].join('|'));
+          if (wanted === finalPhases[step - 1] || ([3, 4].includes(step) && entry === 'direct')) writeFileSync(`${out}/${name}-p${wanted}.png`, await page.screenshot());
         }
         for (let i = 1; i < signatures.length; i++) {
           const mechanism = mechanismSteps.has(step);
           if (mechanism) mechanismChecks++;
           else heldRevealChecks++;
           const changed = signatures[i] !== signatures[i - 1];
+          if (mechanism) check(changed, `${name}: mechanism transition ${i} did not advance`);
           if (changed && mechanism) mechanismTransitions++;
           if (changed && !mechanism) heldRevealTransitions++;
         }
@@ -172,24 +185,24 @@ try {
     }
   }
 
-  if (onlySteps.has(3)) {
+  for (const step of [3, 4].filter((candidate) => onlySteps.has(candidate))) {
     for (const combo of [
       { name: 'en-desktop', lang: 'en', tab: {} },
       { name: 'zh-390', lang: 'zh', tab: { width: 390, height: 844, mobile: true } },
     ]) {
       const page = await browser.tab({ ...combo.tab, reducedMotion: true });
-      const name = `s3-${combo.name}-reduced`;
+      const name = `s${step}-${combo.name}-reduced`;
       stageEntries.add(name);
       await page.goto(base);
       await page.evaluate(`localStorage.setItem('lang', '${combo.lang}'); localStorage.setItem('deep', '0')`);
-      await page.goto(`${chapter}?step=3`);
-      await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationPhase === '3'`);
+      await page.goto(`${chapter}?step=${step}`);
+      await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationPhase === '${finalPhases[step - 1]}'`);
       const state = await page.evaluate(probe);
       states.push({ name, entry: 'reduced', ...state });
-      checkStage(state, 3, 3, combo, name);
-      const ordinary = states.find((candidate) => candidate.name === `s3-${combo.name}-direct` && candidate.phase === 3);
-      check(ordinary?.texts === state.texts, `${name}: reduced-motion final mechanism differs`);
-      writeFileSync(`${out}/${name}-p3.png`, await page.screenshot());
+      checkStage(state, step, finalPhases[step - 1], combo, name);
+      const ordinary = states.find((candidate) => candidate.name === `s${step}-${combo.name}-direct` && candidate.phase === finalPhases[step - 1]);
+      check(ordinary?.texts.replace(/^(loops|循环)\|/, '') === state.texts.replace(/^(loops|循环)\|/, ''), `${name}: reduced-motion final mechanism differs`);
+      writeFileSync(`${out}/${name}-p${finalPhases[step - 1]}.png`, await page.screenshot());
       await page.close();
     }
   }
@@ -240,6 +253,7 @@ try {
         check(width < 600 || state.minStageFont >= 10, `${name}: stage font ${state.minStageFont}`);
         check(state.text.includes(lang === 'zh' ? `第 ${step} 步` : `Step ${step}`), `${name}: wrong deep section`);
         if (step === 3) check(state.text.includes('E/F/G/H') && state.text.includes(lang === 'zh' ? '另起的构造对照' : 'separate constructed comparison'), `${name}: missing separate-batch explanation`);
+        if (step === 4) check(state.text.includes('TokenizedEmbeddingReqInput') && state.text.includes('round_robin_scheduler') && state.text.includes(lang === 'zh' ? '不调用' : 'calls neither'), `${name}: missing message-class counter cause`);
         if (step === 6) {
           check(state.text.includes(lang === 'zh' ? 'D 之前' : 'before D'), `${name}: missing time boundary`);
           check(state.text.includes(lang === 'zh' ? '另一配置 SHORTEST_QUEUE' : 'alternative SHORTEST_QUEUE configuration'), `${name}: missing alternative-config scope`);

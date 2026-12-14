@@ -129,42 +129,43 @@ E、F、G、H 是另起的构造对照，不是从 A、B、C 变换来的。cont
 
 来源：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/models/deepseek_v2.py:535-563`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:259-355`。
 
-## 第 4 步 · 一个请求，或一次广播
+## 第 4 步 · 消息类别决定分配路径
 
-**一句话。** tokenized 请求只进入一个 worker；非 tokenized 的控制消息发给所有 worker，而且不让请求计数器前进。
+**一句话。** 两个 tokenized 请求类经 `dispatching` 只进一个 rank；其他消息类遍历所有 worker，不调用 `round_robin_scheduler`，所以 counter 不前进。
 
 ### 图上是什么
 
-- 本步从第 2 步的 D 即将发送前的状态重放，当时 counter 为 3。这是同一个构造的 `TokenizedGenerateReqInput`，带两个 prompt 位置，不是第二个请求。
-- D 只到 rank 3。这卡的本地行数变为 2，计数器回绕到 0。
-- CTRL 表示一种不点名的消息，它不属于 `TokenizedGenerateReqInput` 或 `TokenizedEmbeddingReqInput`。它发往 rank 0、1、2、3，计数器保持 0。
-- 蓝色 D 和橙色 CTRL 标记区分两条送达路径。
+- `message class` 是消息的 Python 类型。本步从第 2 步的 D 即将发送前的状态重放，当时 counter 为 3。这是同一个构造的 `TokenizedGenerateReqInput`，带两个 prompt 位置，不是第二个请求。
+- `TokenizedGenerateReqInput` 和 `TokenizedEmbeddingReqInput` 都进入 `dispatching`。在当前 round-robin 配置下，这会调用 `round_robin_scheduler`：D 只到 rank 3，这卡的本地行数变为 2，counter 从 3 回绕到 0。
+- CTRL 是不属于这两个类的不具名消息。它的分支遍历每个 worker，把 CTRL 发给 rank 0、1、2、3。这个分支既不调用 `dispatching`，也不调用 `round_robin_scheduler`，所以请求 counter 保持 0。
+- 蓝色 D 和橙色 CTRL 标记区分两条送达路径。手机紧凑卡片保留两个类名、两条分支、函数名和不变的 counter。
 
 ### 公式与符号
 
-$$|\operatorname{dest}(D)|=1,\qquad |\operatorname{dest}(CTRL)|=G=4$$
+$$\operatorname{dest}(D)=\{3\},\qquad \operatorname{dest}(CTRL)=\{0,1,2,3\},\qquad \Delta c_{\mathrm{CTRL}}=0$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $\operatorname{dest}(D)$ | 收到 tokenized 请求 D 的 worker | round-robin 分支：只有 rank 3 |
-| $\operatorname{dest}(CTRL)$ | 收到其他控制消息的 worker | 广播分支：全部四个 |
-| $G$ | DP worker 数 | 四 |
+| $\operatorname{dest}(D)$ | 收到 tokenized 请求 D 的 worker | `dispatching` 选择 round-robin 的 rank 3 |
+| $\operatorname{dest}(CTRL)$ | 收到其他消息类的 worker | `else` 循环发给全部四个 worker |
+| $\Delta c_{\mathrm{CTRL}}$ | CTRL 引起的 counter 变化 | 零，因为该分支不调用 `round_robin_scheduler` |
+| `dispatching` | 按负载均衡配置选出的函数 | 这里是 `round_robin_scheduler` |
 
 ### 代入图上的数
 
-$$r_D=3,\qquad c_{\mathrm{after\ D}}=(3+1)\bmod4=0$$
+$$r_D=3,\qquad c_{\mathrm{after\ D}}=(3+1)\bmod4=0,\qquad c_{\mathrm{after\ CTRL}}=0$$
 
-D 只把 rank 3 的本地行数从 0 改为 2。CTRL 有四个去处，不让请求计数器前进。
+D 只把 rank 3 的本地行数从 0 改为 2。CTRL 有四个去处。它的 `else` 分支没有 counter 递增操作，所以 D 写下的 0 保持不变。
 
 ### 范围
 
-本步不虚构具体的控制消息类型，只展示固定源码对两类 tokenized 请求之外消息采用的 `else` 分支。CTRL 不表示新增工作行，也不表示 scheduler 状态改变。
+本步不虚构具体的控制消息子类型，也不解释为什么要发给全部 worker。这里只展示固定源码对两类 tokenized 请求之外消息采用的 `else` 分支。CTRL 不表示新增工作行，也不表示 scheduler 状态改变。
 
 ### 接下来
 
 第 5 步选择另一个具名配置 `SHORTEST_QUEUE`，跟随第一个请求进入固定源码的失败分支。
 
-来源：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/data_parallel_controller.py:35-177`。
+来源：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/data_parallel_controller.py:35-177`，重点是 `event_loop` 和 `round_robin_scheduler`。
 
 ## 第 5 步 · 有名字，但没有实现的选项
 

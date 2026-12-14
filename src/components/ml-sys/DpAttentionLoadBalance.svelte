@@ -37,14 +37,14 @@
     mobileFoot: 'Separate batch · no migration or speed claim.', mobileFootZh: '另一批请求 · 不迁移，不断言速度。',
     phaseCount: 4, desktopH: 540, phoneH: 310,
   }, {
-    caption: 'A tokenized request goes to one worker. Other control messages go to every worker.',
-    captionZh: 'tokenized 请求只进一个 worker。其他控制消息发给所有 worker。',
-    title: 'One request, or a broadcast', titleZh: '一个请求，或一次广播',
-    mobileTitle: 'One destination · all destinations', mobileTitleZh: '一个去处 · 全部去处',
+    caption: 'Two tokenized classes use dispatching for one rank. Other classes visit every worker without advancing the counter.',
+    captionZh: '两个 tokenized 请求类经 dispatching 进一个 rank。其他类遍历所有 worker，不推进 counter。',
+    title: 'Message class selects the delivery path', titleZh: '消息类别决定分配路径',
+    mobileTitle: 'Message class → path', mobileTitleZh: '消息类别 → 路径',
     foot: 'Control-message types are not named; only their pinned branch is shown.',
     footZh: '不点名控制消息类型，只展示固定源码中的分支。',
     mobileFoot: 'Unnamed control type · pinned branch only.', mobileFootZh: '不点名类型 · 只画固定分支。',
-    phaseCount: 4, desktopH: 600, phoneH: 850,
+    phaseCount: 4, desktopH: 600, phoneH: 307,
   }, {
     caption: 'SHORTEST_QUEUE exists in the enum, but its first request raises NotImplementedError.',
     captionZh: 'SHORTEST_QUEUE 虽在枚举里，首个请求就抛出 NotImplementedError。',
@@ -338,28 +338,61 @@
         <text x={W / 2} y={phone ? 286 : 490} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>24 − 8 = 16 {t('fewer buffered rows per GPU', '每卡少缓冲的行数')}</text>
       {/if}
       {#if step === 3}
-        <text x={phone ? 18 : 30} y="58" class="label">{t('Same D as Step 2 · replay from counter = 3', '同一个 D · 从 counter = 3 重放第 2 步的分支')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{t('D brings 2 prompt positions · no request migration', 'D 带来 2 个 prompt 位置 · 不迁移请求')}</text>
-        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> D <tspan fill="var(--gen)">■</tspan> CTRL · {t('delivery destinations', '送达去处')}</text>
-        <text data-message-counter x={phone ? 282 : 690} y="114" text-anchor="end" class="tiny strong">counter = {phase >= 1 ? 0 : 3}</text>
-        <rect x={phone ? 18 : 40} y={phone ? 140 : 150} width={phone ? 264 : 300} height="120" rx="11" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
-        <text x={phone ? 34 : 58} y={phone ? 168 : 178} class="small strong">D · TokenizedGenerateReqInput</text>
-        <text x={phone ? 34 : 58} y={phone ? 196 : 206} class="tiny">2 prompt positions</text>
-        <text data-request-destination x={phone ? 34 : 58} y={phone ? 230 : 240} class="tiny strong">{phase >= 1 ? t('→ rank 3 only · counter wraps to 0', '只到 rank 3 · counter 回绕到 0') : t('waiting to dispatch', '等待分配')}</text>
-        <rect x={phone ? 18 : 380} y={phone ? 290 : 150} width={phone ? 264 : 300} height="120" rx="11" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} />
-        <text x={phone ? 34 : 398} y={phone ? 318 : 178} class="small strong">CTRL · {t('other message type', '其他消息类型')}</text>
-        <text x={phone ? 34 : 398} y={phone ? 346 : 206} class="tiny">{t('not a tokenized request', '不是 tokenized 请求')}</text>
-        <text data-control-destination x={phone ? 34 : 398} y={phone ? 380 : 240} class="tiny strong">{phase >= 2 ? t('→ ranks 0, 1, 2, 3', '发到 rank 0、1、2、3') : t('waiting for its branch', '等待进入分支')}</text>
+        {#if phone}
+          <text x="18" y="46" class="tiny">{t('message class = the message\'s Python type', 'message class = 消息的 Python 类型')}</text>
+          <text x="18" y="62" class="tiny classname">TokenizedGenerateReqInput = D</text>
+          <text x="18" y="76" class="tiny classname">TokenizedEmbeddingReqInput</text>
+          <text x="18" y="92" class="tiny">{t('both → dispatching → one rank', '两个类 → dispatching → 一个 rank')}</text>
+          <text x="18" y="108" class="tiny">{t('other class → every worker', '其他类 → 每个 worker')}</text>
+          <text x="18" y="124" class="tiny"><tspan fill="var(--accent)">■</tspan> D: tokenized · <tspan fill="var(--gen)">■</tspan> CTRL: other</text>
+          <text data-message-counter x="282" y="124" text-anchor="end" class="tiny strong">counter = {phase >= 1 ? 0 : 3}</text>
+          <rect x="18" y="132" width="264" height="42" rx="8" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="28" y="146" class="tiny strong">{t('D · Step 2 · 2 prompt positions', 'D · 第 2 步 · 2 个 prompt 位置')}</text>
+          <text data-request-destination x="28" y="164" class="tiny strong">{phase >= 1 ? 'round_robin_scheduler → rank 3 · c=3→0' : t('waiting for dispatching', '等待 dispatching')}</text>
+          <rect x="18" y="180" width="264" height="54" rx="8" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} />
+          <text x="28" y="194" class="tiny strong">CTRL · {t('other class · outside both', '其他类 · 不属于这两个类')}</text>
+          <text data-control-destination x="28" y="210" class="tiny strong">{phase >= 2 ? t('for each worker → ranks 0,1,2,3', '遍历 worker → rank 0,1,2,3') : t('waiting for its class branch', '等待进入对应类分支')}</text>
+          <text data-control-counter-reason x="28" y="226" class="tiny">{phase >= 2 ? 'no round_robin_scheduler → counter stays 0' : 'no round_robin_scheduler in this branch'}</text>
+        {:else}
+          <text x="30" y="58" class="label">{t('message class = the message\'s Python type', 'message class = 消息的 Python 类型')}</text>
+          <text x="30" y="86" class="small">TokenizedGenerateReqInput | TokenizedEmbeddingReqInput → dispatching → one rank</text>
+          <text x="30" y="114" class="tiny">{t('other class → for each worker · no round_robin_scheduler call', '其他类 → 遍历每个 worker · 不调用 round_robin_scheduler')}</text>
+          <text x="30" y="136" class="tiny"><tspan fill="var(--accent)">■</tspan> D = tokenized example · <tspan fill="var(--gen)">■</tspan> CTRL = other class</text>
+          <text data-message-counter x="690" y="136" text-anchor="end" class="tiny strong">counter = {phase >= 1 ? 0 : 3}</text>
+          <rect x="40" y="160" width="300" height="140" rx="11" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="58" y="188" class="small strong">D · TokenizedGenerateReqInput</text>
+          <text x="58" y="216" class="tiny">{t('same D as Step 2 · 2 prompt positions', '第 2 步的同一个 D · 2 个 prompt 位置')}</text>
+          <text data-request-destination x="58" y="242" class="tiny strong">{phase >= 1 ? t('dispatching → rank 3 only', 'dispatching → 只到 rank 3') : t('waiting for dispatching', '等待 dispatching')}</text>
+          <text data-request-counter-reason x="58" y="268" class="tiny">{phase >= 1 ? 'round_robin_scheduler → c=3→0' : 'round_robin_scheduler selected'}</text>
+          <rect x="380" y="160" width="300" height="140" rx="11" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} />
+          <text x="398" y="188" class="small strong">CTRL · {t('other message class', '其他消息类')}</text>
+          <text x="398" y="216" class="tiny">{t('outside both tokenized classes', '不属于两个 tokenized 类')}</text>
+          <text data-control-destination x="398" y="242" class="tiny strong">{phase >= 2 ? t('for each worker → ranks 0,1,2,3', '遍历 worker → rank 0,1,2,3') : t('waiting for its class branch', '等待进入对应类分支')}</text>
+          <text data-control-counter-reason x="398" y="268" class="tiny">{phase >= 2 ? 'no round_robin_scheduler → c=0' : 'no round_robin_scheduler in this branch'}</text>
+        {/if}
         {#each D.unevenRows as count, rank}
           {@const p = messageWorkerPosition(rank)}
           {@const newCount = count + (rank === 3 && phase >= 1 ? 2 : 0)}
-          <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="10" fill="var(--bg)" stroke={phase >= 2 ? 'var(--gen)' : phase >= 1 && rank === 3 ? 'var(--accent)' : 'var(--line)'} />
-          <text x={p.x + 12} y={p.y + 26} class="small strong">rank {rank}</text>
-          <text data-message-worker={rank} x={p.x + 12} y={p.y + 52} class="tiny">{newCount} {newCount === 1 ? t('row', '行') : t('rows', '行')}</text>
-          {#if phase >= 1 && rank === 3}<text x={p.x + 12} y={p.y + 78} class="tiny" fill="var(--accent)">D ✓</text>{/if}
-          {#if phase >= 2}<text x={p.x + 12} y={p.y + 102} class="tiny" fill="var(--gen)">CTRL ✓</text>{/if}
+          {#if phone}
+            {@const x = rank % 2 === 0 ? 18 : 150}
+            {@const y = 248 + Math.floor(rank / 2) * 16}
+            <text data-message-worker={rank} {x} {y} class="tiny strong">r{rank} · {newCount}</text>
+            {#if phase >= 1 && rank === 3}<text x={x + 52} {y} class="tiny" fill="var(--accent)">D ✓</text>{/if}
+            {#if phase >= 2}<text x={x + (rank === 3 ? 82 : 52)} {y} class="tiny" fill="var(--gen)">CTRL ✓</text>{/if}
+          {:else}
+            <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="10" fill="var(--bg)" stroke={phase >= 2 ? 'var(--gen)' : phase >= 1 && rank === 3 ? 'var(--accent)' : 'var(--line)'} />
+            <text x={p.x + 12} y={p.y + 26} class="small strong">rank {rank}</text>
+            <text data-message-worker={rank} x={p.x + 12} y={p.y + 52} class="tiny">{newCount} {newCount === 1 ? t('row', '行') : t('rows', '行')}</text>
+            {#if phase >= 1 && rank === 3}<text x={p.x + 12} y={p.y + 78} class="tiny" fill="var(--accent)">D ✓</text>{/if}
+            {#if phase >= 2}<text x={p.x + 12} y={p.y + 102} class="tiny" fill="var(--gen)">CTRL ✓</text>{/if}
+          {/if}
         {/each}
-        <text x={W / 2} y={phone ? 790 : 540} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>{t('request: 1 destination · control: 4 destinations', '请求：1 个去处 · 控制消息：4 个去处')}</text>
+        {#if phone}
+          <text x={W / 2} y="283" text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>{t('1 rank / 4 workers · CTRL: c=0', '1 个 rank / 4 个 worker · CTRL：c=0')}</text>
+        {:else}
+          <text x={W / 2} y="526" text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>{t('tokenized → 1 rank · other class → every worker', 'tokenized → 1 个 rank · 其他类 → 每个 worker')}</text>
+          <text x={W / 2} y="552" text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>{t('CTRL: counter stays 0', 'CTRL：counter 保持 0')}</text>
+        {/if}
       {/if}
       {#if step === 4}
         <text x={phone ? 18 : 30} y="58" class="label">{t('SHORTEST_QUEUE is a name in LoadBalanceMethod', 'SHORTEST_QUEUE 是 LoadBalanceMethod 里的名字')}</text>
@@ -497,6 +530,7 @@
     .title { font-size: 16px; }
     .label, .small { font-size: 11px; }
     .tiny { font-size: 11px; }
+    .classname { font-size: 10px; }
     .result { font-size: 13px; }
   }
   @media (prefers-reduced-motion: reduce) { .reveal { transition: none; } }
