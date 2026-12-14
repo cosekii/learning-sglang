@@ -232,16 +232,18 @@ The summary is one compressed reading of the transcript. Step 6 shows what a que
 
 ## Step 6 · Ask: picking windows
 
-> **In one line:** A question splits into its words, scores each window by how often they appear, keeps the top three — a tie goes to the earlier window — and joins them under 6,000 runes; the transcript outranks the summary.
+> **In one line:** Three ways pick the windows: all of them when the transcript fits, the first and last for a whole-meeting question, otherwise the top three by how often the question's words appear (a tie goes to the earlier window), joined under 6,000 runes; the transcript outranks the summary.
 
 ### On the stage
 
+- **PICK WINDOWS · three rules**: ① fits (≤ 3 windows, ≤ 6,000 runes) → all · ② whole meeting → first + last · ③ else → score, tie → earlier, top 3. This fixture takes ③.
 - A **pre-windowed fixture** (constructed): six windows, and each window is exactly one displayed line. This fixture shows ranking and joining only; how `SummaryWindows` cuts a raw transcript into 6,000-rune chunks (`summary.go:15-17`) is not exercised here.
-- **The question** `who will send the file?` splits into its words of two or more letters: who · will · send · the · file.
+- **The question** `who will send the file?` splits into its words of two or more letters: who · will · send · the · file. The first question has no earlier Q&A; later questions carry the stored chat.
 - The scores appear **one window at a time**: w1 `0`, then w2 `2`, w3 `4`, w4 `1`, w5 `4`, w6 `3`.
 - Then the top windows fill **one at a time**: w3 at `4`; w5 also scores `4` but the earlier w3 wins; w6 at `3` makes the top three w3 · w5 · w6.
+- **A CJK question** also contributes its two-character runs: 发送文件 becomes the whole word plus 发送 · 送文 · 文件, so a window holding it once scores `1 + 1 + 1 + 1 = 4`.
 - **The budget** joins the three in order: w3 is 35 runes, + 2 and w5 26 gives 63, + 2 and w6 25 gives 90, so `35 + 26 + 25 + 2 + 2 = 90`, under 6,000. Each `+ 2` is the blank line between two windows that the join adds: `strings.Join(parts, "\n\n")`, two newline runes. A rune is one character, so a space or a punctuation mark also counts as one; the three window texts are 35, 26 and 25 runes.
-- **The request carries** the question, the earlier Q&A, the summary and w3 · w5 · w6; the transcript outranks the summary, and the answer "Speaker 1, on Friday" is read from w3.
+- **The request carries** the question, the earlier Q&A (none on the first question), the summary and w3 · w5 · w6; the transcript outranks the summary, and the answer "Speaker 1, on Friday" is read from w3.
 - A whole-meeting question ("overall", "总结", …) skips scoring and takes the first and last window; if the transcript does not mention the answer, the model says so.
 
 ### Formula
@@ -287,7 +289,7 @@ $$
 
 **Derived · not drawn (the over-budget path):** if the middle window in the fixture were a full 6,000 runes instead of w5's 26, the join would take w3 (35), then find 35 + 2 + 6,000 > 6,000, so it would append the 6,000-rune window's first `6,000 − 35 − 2 = 5,963` runes and stop; w6 would get no room. The stage fixture never overflows, so it only shows the fitting path.
 
-The system prompt names the transcript the primary source and the summary and chat only compressed context, and asks the model to say when the transcript does not answer (`followup.go:22-38`); the question and answer are appended to the meeting's stored chat (`manager_followup.go:38-63`). The `followup.go` line numbers here are identical at the chapter pin `a6e2fc6d…` and current `b8494adbe5`; the code matched at both revisions (fetched and compared).
+The system prompt names the transcript the primary source and the summary and chat only compressed context, and asks the model to say when the transcript does not answer (`followup.go:22-38`); the question and answer are appended to the meeting's stored chat (`manager_followup.go:38-63`). On the first question `ParseChatMessages` returns no history, so only the question is appended after the system message; later questions replay the stored chat (`followup.go:255-266`). The chapter pins `a6e2fc6d…`, where the 6,000 cap and the join count runes; current main counts words (`compose.Words`, `followup.go:87-98`), so the rune arithmetic here is the pinned rule, not the current one.
 
 ### Next
 
